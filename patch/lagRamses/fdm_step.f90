@@ -352,13 +352,19 @@ subroutine fdm_drift_fft(ilevel, dt_half)
   dx_kinetic = dx_fft * scale
   if(scale <= 0d0)then
      write(*,'(A)') 'ERROR: FDM FFT requires positive box scale'
-     call clean_stop
+     call fdm_fft_abort()
   endif
 
   ! This isolated trial has not validated the distributed non-unit-box path.
   if(ncpu>1.and.abs(scale-1d0)>1d-12)then
-     if(myid==1)write(*,'(A)') 'ERROR: non-unit-box FDM FFT MPI path is not validated'
-     call clean_stop
+     if(myid==1)then
+        write(*,'(A)') 'ERROR: non-unit-box FDM FFT MPI path is not validated'
+        flush(6)
+     endif
+#ifndef WITHOUTMPI
+     call MPI_BARRIER(MPI_COMM_WORLD,info)
+#endif
+     call fdm_fft_abort()
   endif
 
   ! Supercomoving time (dt_code = H0*dt/a^2) already absorbs the 1/a^2 of
@@ -395,12 +401,12 @@ subroutine fdm_drift_fft(ilevel, dt_half)
                 - dble(kcoarse_min)) / dx_fft) + 1
            if(ix<1.or.ix>fft_Nx.or.iy<1.or.iy>fft_Ny.or.iz<1.or.iz>fft_Nz)then
               write(*,'(A,3I10)') 'ERROR: FDM FFT grid index outside domain: ',ix,iy,iz
-              call clean_stop
+              call fdm_fft_abort()
            endif
            idx_3d = ix + (iy-1)*fft_Nx + (iz-1)*fft_Nx*fft_Ny
            if(fft_map(idx_3d)/=0)then
               write(*,'(A,I0)') 'ERROR: duplicate FDM FFT cell index ',idx_3d
-              call clean_stop
+              call fdm_fft_abort()
            endif
            fft_map(idx_3d) = icell
            igrid = next(igrid)
@@ -408,7 +414,7 @@ subroutine fdm_drift_fft(ilevel, dt_half)
      end do
      if(ncpu==1.and.count(fft_map/=0,kind=i8b)/=N_total)then
         write(*,'(A,I0,A,I0)') 'ERROR: incomplete FDM FFT map ',count(fft_map/=0,kind=i8b),' / ',N_total
-        call clean_stop
+        call fdm_fft_abort()
      endif
      if(myid==1)write(*,'(A,I0,A,I0,A,ES24.16)') &
           'FDM_FFT_MAP local=',count(fft_map/=0,kind=i8b),' total=',N_total,' dx_kinetic=',dx_kinetic
@@ -496,6 +502,18 @@ subroutine fdm_drift_fft(ilevel, dt_half)
   end do
 
 end subroutine fdm_drift_fft
+
+! The active patch's clean_stop finalizes MPI and executes a zero-status STOP.
+! FFT safety failures must be visible to Slurm and must terminate every rank.
+subroutine fdm_fft_abort()
+  implicit none
+#ifndef WITHOUTMPI
+  include 'mpif.h'
+  integer::ierr
+  call MPI_ABORT(MPI_COMM_WORLD,2,ierr)
+#endif
+  error stop 2
+end subroutine fdm_fft_abort
 !################################################################
 !################################################################
 ! Distributed FFTW-MPI kinetic drift for the base (uniform) level.
