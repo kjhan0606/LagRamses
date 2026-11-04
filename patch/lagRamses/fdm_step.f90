@@ -318,7 +318,7 @@ subroutine fdm_drift_fft(ilevel, dt_half)
   ! Grid dimensions
   integer::fft_Nx, fft_Ny, fft_Nz, nx_loc
   integer(i8b)::N_total
-  real(dp)::dx_fft, twopi, alpha
+  real(dp)::dx_fft, dx_kinetic, twopi, alpha
   real(dp)::denom, phase, cos_p, sin_p
 
   ! FFTW plans (cached) -- single complex-to-complex transform of psi.
@@ -349,6 +349,17 @@ subroutine fdm_drift_fft(ilevel, dt_half)
   twopi = 2.0d0*acos(-1.0d0)
   nx_loc = icoarse_max - icoarse_min + 1
   scale = boxlen / dble(nx_loc)
+  dx_kinetic = dx_fft * scale
+  if(scale <= 0d0)then
+     write(*,'(A)') 'ERROR: FDM FFT requires positive box scale'
+     call clean_stop
+  endif
+
+  ! This isolated trial has not validated the distributed non-unit-box path.
+  if(ncpu>1.and.abs(scale-1d0)>1d-12)then
+     if(myid==1)write(*,'(A)') 'ERROR: non-unit-box FDM FFT MPI path is not validated'
+     call clean_stop
+  endif
 
   ! Supercomoving time (dt_code = H0*dt/a^2) already absorbs the 1/a^2 of
   ! the comoving kinetic term: no aexp factor in code units.
@@ -377,19 +388,30 @@ subroutine fdm_drift_fft(ilevel, dt_half)
         do while(igrid > 0)
            icell = ICELL_OF(igrid,ind)
            ix = int((xg(igrid,1) + (dble(iand(ind-1,1)) - 0.5d0)*dx_fft &
-                - dble(icoarse_min)*scale) / dx_fft / scale) + 1
+                - dble(icoarse_min)) / dx_fft) + 1
            iy = int((xg(igrid,2) + (dble(iand(ishft(ind-1,-1),1)) - 0.5d0)*dx_fft &
-                - dble(jcoarse_min)*scale) / dx_fft / scale) + 1
+                - dble(jcoarse_min)) / dx_fft) + 1
            iz = int((xg(igrid,3) + (dble(iand(ishft(ind-1,-2),1)) - 0.5d0)*dx_fft &
-                - dble(kcoarse_min)*scale) / dx_fft / scale) + 1
-           ix = max(1, min(ix, fft_Nx))
-           iy = max(1, min(iy, fft_Ny))
-           iz = max(1, min(iz, fft_Nz))
+                - dble(kcoarse_min)) / dx_fft) + 1
+           if(ix<1.or.ix>fft_Nx.or.iy<1.or.iy>fft_Ny.or.iz<1.or.iz>fft_Nz)then
+              write(*,'(A,3I10)') 'ERROR: FDM FFT grid index outside domain: ',ix,iy,iz
+              call clean_stop
+           endif
            idx_3d = ix + (iy-1)*fft_Nx + (iz-1)*fft_Nx*fft_Ny
+           if(fft_map(idx_3d)/=0)then
+              write(*,'(A,I0)') 'ERROR: duplicate FDM FFT cell index ',idx_3d
+              call clean_stop
+           endif
            fft_map(idx_3d) = icell
            igrid = next(igrid)
         end do
      end do
+     if(ncpu==1.and.count(fft_map/=0,kind=i8b)/=N_total)then
+        write(*,'(A,I0,A,I0)') 'ERROR: incomplete FDM FFT map ',count(fft_map/=0,kind=i8b),' / ',N_total
+        call clean_stop
+     endif
+     if(myid==1)write(*,'(A,I0,A,I0,A,ES24.16)') &
+          'FDM_FFT_MAP local=',count(fft_map/=0,kind=i8b),' total=',N_total,' dx_kinetic=',dx_kinetic
 
      ! Create complex-to-complex forward / backward plans (full spectrum)
      if(c_associated(plan_fwd)) call dfftw_destroy_plan(plan_fwd)
@@ -445,7 +467,8 @@ subroutine fdm_drift_fft(ilevel, dt_half)
                          + cos(twopi*dble(iy)/dble(fft_Ny)) &
                          + cos(twopi*dble(iz)/dble(fft_Nz)) - 3.0d0 )
 
-           phase = 0.5d0 * alpha * denom / (dx_fft**2)
+           ! Match the physical cell-width convention of the FD/CN drift.
+           phase = 0.5d0 * alpha * denom / (dx_kinetic**2)
            cos_p = cos(phase)
            sin_p = sin(phase)
 
