@@ -740,8 +740,13 @@ recursive subroutine amr_step(ilevel,icount)
         call system_clock(pt_t2)
         pt_synchro = pt_synchro + dble(pt_t2-pt_t1)/dble(pt_rate)
 
-        ! FDM Schrödinger-Poisson step (after Poisson solve, using latest Phi)
-        if(use_fdm) call fdm_step(ilevel)
+     end if
+
+     ! FDM is a wave/fluid field and must also evolve when PIC is disabled.
+     ! For PIC runs this remains after the particle gravity synchronization.
+     if(use_fdm) call fdm_step(ilevel)
+
+     if(pic)then
 
         ! SIDM scattering (after velocity sync, before timestep)
         if(sidm) call sidm_scatter(ilevel)
