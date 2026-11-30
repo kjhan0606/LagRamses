@@ -32,8 +32,20 @@ gfortran -cpp -DNDIM=3 -DWITHOUTMPI -ffree-line-length-none \
   "$SOURCE_ROOT/patch/cuRamses/sidm_angular.f90" \
   scatter_routine.f90 -o ./test_sidm_production_pairing
 ./test_sidm_production_pairing
-for case_name in zero one; do
+for case_name in zero one weight_near_equal weight_zero; do
   ./test_sidm_production_pairing "$case_name"
+done
+for case_name in weight_unequal weight_above_tol weight_invalid; do
+  if ./test_sidm_production_pairing "$case_name" > "$case_name.log" 2>&1; then
+    echo "Invalid SIDM computational masses were accepted: $case_name" >&2
+    exit 1
+  fi
+  if ! grep -Fq 'ERROR: SIDM pair requires finite, positive, equal macro masses' "$case_name.log"; then
+    echo "Mass fixture failed for the wrong reason: $case_name" >&2
+    cat "$case_name.log" >&2
+    exit 1
+  fi
+  echo "Invalid SIDM computational masses rejected before the acceptance draw: $case_name"
 done
 for case_name in above_one negative nonfinite; do
   if ./test_sidm_production_pairing "$case_name" > "$case_name.log" 2>&1; then

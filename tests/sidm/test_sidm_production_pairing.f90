@@ -156,9 +156,36 @@ program test_sidm_production_pairing
         call MPI_FINALIZE(mpi_test_ierr)
         stop
      endif
+     if(trim(requested_case)=='mpi_unequal') then
+        call MPI_INIT(mpi_test_ierr)
+        call MPI_COMM_RANK(MPI_COMM_WORLD,mpi_test_rank,mpi_test_ierr)
+        call MPI_COMM_SIZE(MPI_COMM_WORLD,mpi_test_size,mpi_test_ierr)
+        if(mpi_test_size/=2) call MPI_ABORT(MPI_COMM_WORLD,2,mpi_test_ierr)
+        call setup_single_cell(2)
+        myid=mpi_test_rank+1
+        if(mpi_test_rank==1) mp(2)=2.0d0*mp(1)
+        ! The draw would reject the event: the guard must run before it.
+        call rng_set(2,(/0.90d0,0.999999d0/))
+        write(*,'(A,I0)') 'MPI_WEIGHT_GUARD_READY_RANK=',mpi_test_rank
+        flush(6)
+        call MPI_BARRIER(MPI_COMM_WORLD,mpi_test_ierr)
+        call run_production_scatter(16,myid,2,1,seeds,0,1)
+        call MPI_BARRIER(MPI_COMM_WORLD,mpi_test_ierr)
+        print '(A)', 'UNEXPECTED: unequal pair did not abort MPI'
+        call MPI_FINALIZE(mpi_test_ierr)
+        stop
+     endif
 #endif
      if(trim(requested_case)=='zero'.or.trim(requested_case)=='one') then
         call test_probability_boundary(trim(requested_case))
+        stop
+     endif
+     if(trim(requested_case)=='weight_unequal'.or. &
+          trim(requested_case)=='weight_above_tol'.or. &
+          trim(requested_case)=='weight_invalid'.or. &
+          trim(requested_case)=='weight_near_equal'.or. &
+          trim(requested_case)=='weight_zero') then
+        call test_weight_guard(trim(requested_case))
         stop
      endif
      call test_invalid_probability(trim(requested_case))
@@ -518,6 +545,41 @@ contains
     end do
     call link_particles(.false.)
   end subroutine setup_single_cell
+
+  subroutine test_weight_guard(which)
+    character(len=*),intent(in)::which
+    call setup_single_cell(2)
+    select case(which)
+    case('weight_unequal')
+       mp(2)=2.0d0*mp(1)
+    case('weight_above_tol')
+       mp(2)=mp(1)*(1.0d0+128.0d0*epsilon(1.0d0))
+    case('weight_invalid')
+       ! Its mean with mp(1) is positive, so the probability remains positive.
+       mp(2)=-0.5d0*mp(1)
+    case('weight_near_equal')
+       mp(2)=mp(1)*(1.0d0+32.0d0*epsilon(1.0d0))
+    case('weight_zero')
+       mp(2)=2.0d0*mp(1)
+       sidm_cross_section=0.0d0
+    case default
+       error stop 'unknown weight-guard fixture'
+    end select
+    ! A high acceptance draw rejects the event if reached. The mixed-mass
+    ! positive-rate case must abort even on this path.
+    call rng_set(2,(/0.90d0,0.999999d0/))
+    call run_production_scatter(16,1,2,1,seeds,0,1)
+    if(which=='weight_unequal'.or.which=='weight_above_tol'.or. &
+         which=='weight_invalid') error stop 'UNEXPECTED: invalid masses accepted'
+    call rng_require_consumed()
+    call assert_integer(sidm_n_scatter,0,'weight guard no-scatter path')
+    if(which=='weight_near_equal') then
+       call assert_true(sidm_Pmax_level>0.0d0,'near-equal pair has positive probability')
+    else
+       call assert_close(sidm_Pmax_level,0.0d0,'zero-rate unequal pair')
+    endif
+    print '(A,A)', 'Weight guard path passed: ',which
+  end subroutine test_weight_guard
 
   subroutine test_invalid_probability(which)
     character(len=*),intent(in) :: which

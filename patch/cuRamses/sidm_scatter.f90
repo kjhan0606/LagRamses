@@ -641,7 +641,7 @@ subroutine sub_sidm_scatter(ilevel,icpu,kgrid,subnump,thread_seeds, &
   integer,dimension(:),allocatable::ind_dm
   integer::itemp,ipair
   integer,dimension(IRandNumSize)::seed_loc
-  logical::invalid_probability
+  logical::invalid_probability,invalid_pair_mass
 #ifndef WITHOUTMPI
   integer::mpi_abort_ierr
 #endif
@@ -881,6 +881,33 @@ subroutine sub_sidm_scatter(ilevel,icpu,kgrid,subnump,thread_seeds, &
               call MPI_ABORT(MPI_COMM_WORLD,1,mpi_abort_ierr)
 #endif
               error stop 1
+           end if
+           ! Macro masses encode statistical weights for one microscopic DM
+           ! species.  The present two-record recoil assumes equal weights;
+           ! treating different weights as different microscopic masses can
+           ! conserve total momentum/energy while changing the distribution.
+           ! Fail before the acceptance draw rather than skipping the pair.
+           if(P_scatter>0.0d0) then
+              invalid_pair_mass=.not.ieee_is_finite(m1) .or. &
+                   .not.ieee_is_finite(m2)
+              if(.not.invalid_pair_mass) then
+                 invalid_pair_mass=(m1<=0.0d0.or.m2<=0.0d0)
+              end if
+              if(.not.invalid_pair_mass) then
+                 invalid_pair_mass=abs(m1-m2)> &
+                      64.0d0*epsilon(1.0d0)*max(m1,m2)
+              end if
+              if(invalid_pair_mass) then
+                 write(error_unit,'(A,I0,A,I0,A,I0,A,I0,A,I0,A,ES24.16,A,ES24.16)') &
+                      'ERROR: SIDM pair requires finite, positive, equal macro masses: rank=',myid, &
+                      ' level=',ilevel,' cell=',icell,' id1=',idp(ind_dm(ipair)), &
+                      ' id2=',idp(ind_dm(ipair+1)),' m1=',m1,' m2=',m2
+                 flush(error_unit)
+#ifndef WITHOUTMPI
+                 call MPI_ABORT(MPI_COMM_WORLD,1,mpi_abort_ierr)
+#endif
+                 error stop 1
+              end if
            end if
            if(sidm_probability_guard) then
               if(P_scatter>min(0.1d0,sidm_courant)) &

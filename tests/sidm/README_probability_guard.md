@@ -35,3 +35,20 @@ simulation setup. Check convergence and conservation for the intended model.
 Run the local deterministic regression with
 `bash tests/sidm/run_sidm_subcycle_test.sh`; MPI and full RAMSES runs require
 separate integration tests.
+
+## Computational particle masses
+
+The current collision update represents one microscopic SIDM species with
+equal-mass computational particles.  A sampled pair with positive collision
+probability must therefore have finite, positive macro-particle masses that
+agree to within 64 double-precision machine epsilons in relative terms.  A
+larger difference aborts before the acceptance draw, even if the optional
+probability guard is disabled.  This prevents treating unequal statistical
+weights as unequal microscopic masses.  It does not implement a weighted
+particle collision operator.  Pairs with zero probability preserve the
+existing no-scatter path.
+
+The check applies to each sampled pair, not to all particles at startup.
+Initially separated mass groups can therefore encounter one another and abort
+later.  Passing this check does not establish transport accuracy or validate
+a multi-mass SIDM simulation.
