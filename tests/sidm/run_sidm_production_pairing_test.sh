@@ -32,7 +32,7 @@ gfortran -cpp -DNDIM=3 -DWITHOUTMPI -ffree-line-length-none \
   "$SOURCE_ROOT/patch/cuRamses/sidm_angular.f90" \
   scatter_routine.f90 -o ./test_sidm_production_pairing
 ./test_sidm_production_pairing
-for case_name in zero one weight_near_equal weight_zero; do
+for case_name in zero one weight_near_equal weight_zero angular_high_eps; do
   ./test_sidm_production_pairing "$case_name"
 done
 for case_name in weight_unequal weight_above_tol weight_invalid; do

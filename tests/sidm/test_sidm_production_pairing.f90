@@ -131,9 +131,22 @@ program test_sidm_production_pairing
   velocity_fixture(3,:)=(/ 0.03d0,-0.12d0, 0.08d0 /)
   velocity_fixture(4,:)=(/ 0.22d0, 0.05d0,-0.03d0 /)
 
+  production_calls=0
   call get_command_argument(1,requested_case)
   if(len_trim(requested_case)>0) then
 #ifndef WITHOUTMPI
+     if(trim(requested_case)=='mpi_angular') then
+        call MPI_INIT(mpi_test_ierr)
+        call MPI_COMM_RANK(MPI_COMM_WORLD,mpi_test_rank,mpi_test_ierr)
+        call MPI_COMM_SIZE(MPI_COMM_WORLD,mpi_test_size,mpi_test_ierr)
+        if(mpi_test_size/=2) call MPI_ABORT(MPI_COMM_WORLD,2,mpi_test_ierr)
+        call test_angular_high_eps()
+        write(*,'(A,I0)') 'MPI_ANGULAR_PASS_RANK=',mpi_test_rank
+        flush(6)
+        call MPI_BARRIER(MPI_COMM_WORLD,mpi_test_ierr)
+        call MPI_FINALIZE(mpi_test_ierr)
+        stop
+     endif
      if(trim(requested_case)=='mpi_invalid') then
         call MPI_INIT(mpi_test_ierr)
         call MPI_COMM_RANK(MPI_COMM_WORLD,mpi_test_rank,mpi_test_ierr)
@@ -180,6 +193,10 @@ program test_sidm_production_pairing
         call test_probability_boundary(trim(requested_case))
         stop
      endif
+     if(trim(requested_case)=='angular_high_eps') then
+        call test_angular_high_eps()
+        stop
+     endif
      if(trim(requested_case)=='weight_unequal'.or. &
           trim(requested_case)=='weight_above_tol'.or. &
           trim(requested_case)=='weight_invalid'.or. &
@@ -193,7 +210,6 @@ program test_sidm_production_pairing
      stop
   endif
 
-  production_calls=0
   call test_membership_and_eligibility()
   call test_pairing_and_conservation(3)
   call test_pairing_and_conservation(4)
@@ -626,6 +642,44 @@ contains
     endif
     print '(A,A)', 'Valid probability boundary passed: ',which
   end subroutine test_probability_boundary
+
+  subroutine test_angular_high_eps()
+    integer :: icase
+    real(dp) :: before(3),after(3),momentum_before(3),kinetic_before,actual
+    do icase=1,2
+       call setup_single_cell(2)
+       unit_scale_l=1.0d0; unit_scale_t=1.0d0
+       unit_scale_d=1.0d0; unit_scale_v=1.0d5
+       dtnew(16)=1.0d0; mp(1:2)=1.0d0
+       vp(1,:)=(/0.0d0,0.0d0,0.0d0/)
+       vp(2,:)=(/1.0d0,0.0d0,0.0d0/)
+       sidm_cross_section=0.5d0*dx_local**3/1.0d5
+       sidm_angular='yukawa'
+       if(icase==1) then
+          ! Benchmark mediator-to-particle mass ratio at v_rel = 1 km/s.
+          sidm_v0=(7.3d0/2.3d0)*299792.458d0
+       else
+          ! A positive finite stress case where the old inverse collapsed.
+          sidm_v0=1.0d10
+       endif
+       before=vp(1,:)-vp(2,:)
+       momentum_before=vp(1,:)+vp(2,:)
+       kinetic_before=sum(vp(1,:)**2)+sum(vp(2,:)**2)
+       call rng_set(4,(/0.90d0,0.10d0,0.20d0,0.30d0/))
+       call run_production_scatter(16,1,2,1,seeds,0,1)
+       call rng_require_consumed()
+       call assert_integer(sidm_n_scatter,1,'large-epsilon angular scatter')
+       after=vp(1,:)-vp(2,:)
+       actual=dot_product(before,after)/sum(before**2)
+       ! At these eps2 values the exact u=0.2 cosine is within 4e-13 of -0.6.
+       call assert_close(actual,-0.6d0,'large-epsilon production cosine')
+       call assert_close(maxval(abs(vp(1,:)+vp(2,:)-momentum_before)),0.0d0, &
+            'large-epsilon production momentum')
+       call assert_close(sum(vp(1,:)**2)+sum(vp(2,:)**2),kinetic_before, &
+            'large-epsilon production kinetic energy')
+    end do
+    print '(A)', 'Large-epsilon Yukawa production angular path: PASS'
+  end subroutine test_angular_high_eps
 
   subroutine matching_case(n,case_id,order,shuffle,nshuffle)
     integer,intent(in)::n,case_id

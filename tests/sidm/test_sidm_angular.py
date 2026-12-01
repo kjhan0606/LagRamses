@@ -28,7 +28,7 @@ def compact_fortran(source: str) -> str:
 
 
 def verify_archived_production_formula() -> None:
-    """Tie the refactored helper to the formula in the archived run binary."""
+    """Check the historical formula recorded for the archived run binary."""
     archive = subprocess.run(
         [
             "git",
@@ -125,7 +125,7 @@ def main() -> None:
         )
     print(
         "archived-production-formula="
-        f"{ARCHIVE_PRODUCTION_REVISION[:12]} matches tested Rutherford CDF"
+        f"{ARCHIVE_PRODUCTION_REVISION[:12]} recorded; equivalent CDF tested"
     )
 
 
