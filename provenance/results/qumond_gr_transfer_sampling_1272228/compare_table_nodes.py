@@ -18,7 +18,7 @@ TRANSFER_HASHES = (
 )
 
 
-def read_transfer(path, expected_hash):
+def read_transfer(path, expected_hash, columns=(0, 2, 11)):
     digest = hashlib.sha256()
     with path.open('rb') as handle:
         for chunk in iter(lambda: handle.read(1024 * 1024), b''):
@@ -26,7 +26,7 @@ def read_transfer(path, expected_hash):
         if digest.hexdigest() != expected_hash:
             raise ValueError(f'transfer digest mismatch: {path}')
         handle.seek(0)
-        table = np.loadtxt(handle, usecols=(0, 2, 11))
+        table = np.loadtxt(handle, usecols=columns)
     if not np.isfinite(table).all() or table[0, 0] <= 0 or np.any(np.diff(table[:, 0]) <= 0):
         raise ValueError(f'unusable transfer table: {path}')
     return table

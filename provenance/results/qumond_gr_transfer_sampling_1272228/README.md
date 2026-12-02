@@ -112,7 +112,19 @@ LagMUSIC prints its input diagnostic as \(\mathrm{pnorm}\ k_h^{n_s}\widetilde T_
 | \(\Lambda\)CDM | 0.98126 | 0.96709 | 399.75977 | 1.00730074 |
 | Baryon-only QUMOND prescription | 0.89891 | 0.82192 | 164.19436 | 1.04579206 |
 
-The [normalization audit](audit_primordial_normalization.py) verified the six input hashes and reconstructed the printed density and velocity diagnostics with a relative \(L_2\) error below \(1.7\times10^{-6}\) across 300 wavenumbers in each branch. The [recorded ratios](primordial_normalization.json) measure constant power offsets for fixed transfer tables and the archived uniform configurations. A future same-\(A_s\) preview can use `force_pnorm` and `vfact_scale` under LagMUSIC's `[setup]` section. The velocity multiplier depends on the unscaled velocity factor of the exact run configuration and requires verification on generated fields. The archived \(\Lambda\)CDM parent lineage keeps its original normalization. High-\(k\) convergence, transfer-gauge consistency and the choice of relativistic MOND perturbations remain open.
+The [normalization audit](audit_primordial_normalization.py) verified the six input hashes and reconstructed the printed density and velocity diagnostics with a relative \(L_2\) error below \(1.7\times10^{-6}\) across 300 wavenumbers in each branch. The [recorded ratios](primordial_normalization.json) measure constant power offsets for fixed transfer tables and the archived uniform configurations. A future same-\(A_s\) preview can use `force_pnorm` and `vfact_scale` under LagMUSIC's `[setup]` section. The velocity multiplier depends on the unscaled velocity factor of the exact run configuration and requires verification on generated fields. The archived \(\Lambda\)CDM parent lineage keeps its original normalization.
+
+### Density-gauge sensitivity on the parent grid
+
+The CAMB table pairs a synchronous baryon density with a Newtonian-gauge velocity. With the synchronous-frame shear \(\sigma\), the shift to the zero-shear frame is \(-\sigma\). For nonrelativistic baryon rest mass, the density shift is \(-3\mathcal H\sigma/k\). The CAMB CDM-velocity column stores \(-k\sigma/\mathcal H\), using the same \(k^{-2}\) storage factor as the density column. Thus the Newtonian-gauge density transfer equals the synchronous transfer plus \(3(\mathcal H/k)^2\) times the stored CDM-velocity column. This column encodes the coordinate shift also in the archived zero-CDM GR calculation. The native columns reproduce the signed baryon–CDM relative-velocity identity to a relative \(L_2\) residual below \(2.3\times10^{-7}\), scaled by the CDM-velocity column. [CAMB transfer conventions](https://camb.info/readme.html) · [CAMB 1.6.5 source](https://github.com/cmbant/CAMB/blob/1.6.5/fortran/equations.f90) · [CAMB frame transformations](https://github.com/cmbant/CAMB/blob/master/camb/symbolic.py)
+
+| CAMB table | RMS gauge shift / synchronous RMS, all parent modes | Largest RMS ratio in the tabulated bands | Change in total density variance |
+|---|---:|---:|---:|
+| Archived \(\Lambda\)CDM | \(1.27\times10^{-5}\) | \(7.07\times10^{-5}\), below 0.5 \(h\,\mathrm{Mpc}^{-1}\) | \(+6.03\times10^{-6}\) |
+| Archived baryon-only GR | \(1.60\times10^{-5}\) | \(1.33\times10^{-4}\), 2–8 \(h\,\mathrm{Mpc}^{-1}\) | \(+3.19\times10^{-5}\) |
+| Dense 102,400-sample baryon-only GR | \(1.60\times10^{-5}\) | \(5.53\times10^{-4}\), 2–8 \(h\,\mathrm{Mpc}^{-1}\) | \(+3.20\times10^{-5}\) |
+
+The audit used every nonzero mode on the \(256^3\), \(25\,h^{-1}\,\mathrm{Mpc}\) periodic parent mesh and weighted variances by the mode multiplicity and the primordial factor \(k_h^{n_s}\). The largest band change in density variance is \(3.59\times10^{-4}\) in magnitude on the dense table. The result measures the two GR density conventions in this box at \(z=49\). It leaves relativistic MOND perturbations and the level-12 transfer band open. [Reproducible audit](audit_primordial_normalization.py) · [Band results and input hashes](primordial_normalization.json)
 
 ### Group 434 field replay
 
