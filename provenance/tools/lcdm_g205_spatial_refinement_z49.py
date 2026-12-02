@@ -70,96 +70,112 @@ def verify_nested_mesh(handle, level):
     return int(len(child_parent_keys))
 
 
-def analyze(label, snapshot, snapshot_sha256):
+def spatial_levels(xyz, grid_keys):
+    levels = np.zeros(len(xyz), dtype=np.int8)
+    for level, keys in grid_keys.items():
+        nside = 2 ** (level - 1)
+        parent_cell = np.floor(xyz * nside).astype(np.int64)
+        query = cell_keys(parent_cell, nside)
+        locations = np.searchsorted(keys, query)
+        valid = locations < len(keys)
+        inside = np.zeros(len(locations), dtype=bool)
+        inside[valid] = keys[locations[valid]] == query[valid]
+        levels[inside] = level
+    return levels
+
+
+def analyze(label, snapshot, snapshot_sha256, *, levels=LEVELS,
+            expected_a=EXPECTED_A, mass_fine=MASS_FINE,
+            expected_finest=6_272_696, expected_total=None, count_coarse=False):
     with h5py.File(snapshot, "r") as handle:
         aexp = float(np.asarray(handle["header"].attrs["aexp"]).item())
-        if abs(aexp - EXPECTED_A) > 1e-6:
-            raise ValueError(f"{label}: expected a={EXPECTED_A}, found {aexp}")
+        if not np.isfinite(aexp) or abs(aexp - expected_a) > 1e-6:
+            raise ValueError(f"{label}: expected a={expected_a}, found {aexp}")
 
         grid_keys = {}
         grid_counts = {}
-        for level in LEVELS:
+        for level in levels:
             grid_keys[level], _ = read_grid_keys(handle, level)
             grid_counts[level] = int(len(grid_keys[level]))
-        base_nside = 2 ** (LEVELS[0] - 1)
-        if grid_counts[LEVELS[0]] != base_nside**3:
-            raise ValueError(f"{label}: level-8 grid blocks do not cover the full base mesh")
+        base_nside = 2 ** (levels[0] - 1)
+        if grid_counts[levels[0]] != base_nside**3:
+            raise ValueError(f"{label}: level-{levels[0]} grid blocks do not cover the full base mesh")
         nested_counts = {
-            str(level): verify_nested_mesh(handle, level) for level in LEVELS[1:]
+            str(level): verify_nested_mesh(handle, level) for level in levels[1:]
         }
 
-        highest_son = np.asarray(handle[f"amr/level_{LEVELS[-1]}/son_flag"][:]).reshape(-1)
-        if not np.isin(highest_son, (0, 1)).all() or np.any(highest_son != 0):
-            raise ValueError(f"{label}: level 11 is not the leaf-only maximum level")
+        highest_son = np.asarray(handle[f"amr/level_{levels[-1]}/son_flag"][:]).reshape(-1)
+        if len(highest_son) != 8 * grid_counts[levels[-1]] or np.any(highest_son != 0):
+            raise ValueError(f"{label}: level {levels[-1]} is not the leaf-only maximum level")
 
         particles = handle["particles"]
         if not all(name in particles for name in ("mass", "levelp", "x_1", "x_2", "x_3")):
             raise ValueError(f"{label}: particle positions, masses, or levelp are missing")
-        counts = np.zeros((len(LEVELS), len(LEVELS)), dtype=np.int64)
-        spatial_counts = np.zeros(len(LEVELS), dtype=np.int64)
-        integration_counts = np.zeros(len(LEVELS), dtype=np.int64)
+        counts = np.zeros((len(levels), len(levels)), dtype=np.int64)
+        coarse_counts = np.zeros(len(levels), dtype=np.int64)
+        spatial_counts = np.zeros(len(levels), dtype=np.int64)
+        integration_counts = np.zeros(len(levels), dtype=np.int64)
         finest_particles = 0
         total_particles = len(particles["mass"])
+        if expected_total is not None and total_particles != expected_total:
+            raise ValueError(f"{label}: expected {expected_total} particles, found {total_particles}")
         for start in range(0, total_particles, 500_000):
             end = min(start + 500_000, total_particles)
             mass = np.asarray(particles["mass"][start:end])
             integration_level = np.asarray(particles["levelp"][start:end])
-            fine = np.isclose(mass, MASS_FINE, rtol=1e-5, atol=0.0)
-            if not fine.any():
+            fine = np.isclose(mass, mass_fine, rtol=1e-5, atol=0.0)
+            if count_coarse and (not np.isfinite(mass).all() or np.any((~fine) & (mass <= mass_fine))):
+                raise ValueError(f"{label}: invalid CDM mass family")
+            if not count_coarse and not fine.any():
                 continue
 
             xyz = np.column_stack(
                 [particles[f"x_{axis}"][start:end] for axis in (1, 2, 3)]
-            )[fine]
-            integration_level = integration_level[fine]
+            )
+            if not count_coarse:
+                xyz = xyz[fine]
             if not np.isfinite(xyz).all() or np.any((xyz < 0.0) | (xyz >= 1.0)):
                 raise ValueError(f"{label}: invalid periodic particle coordinates")
-            if np.any((integration_level < LEVELS[0]) | (integration_level > LEVELS[-1])):
-                raise ValueError(f"{label}: finest-mass integration levels outside 8--11")
-
-            spatial_level = np.zeros(len(xyz), dtype=np.int8)
-            for level in LEVELS:
-                nside = 2 ** (level - 1)
-                parent_cell = np.floor(xyz * nside).astype(np.int64)
-                query = cell_keys(parent_cell, nside)
-                keys = grid_keys[level]
-                locations = np.searchsorted(keys, query)
-                valid = locations < len(keys)
-                inside = np.zeros(len(locations), dtype=bool)
-                inside[valid] = keys[locations[valid]] == query[valid]
-                spatial_level[inside] = level
-
-            if np.any(spatial_level < LEVELS[0]):
-                raise ValueError(f"{label}: particles fall outside the level-8 base mesh")
-            finest_particles += len(xyz)
-            for idx, level in enumerate(LEVELS):
+            spatial_level = spatial_levels(xyz, grid_keys)
+            if np.any(spatial_level < levels[0]):
+                raise ValueError(f"{label}: particles fall outside the base mesh")
+            if count_coarse:
+                coarse_counts += np.bincount(spatial_level[~fine] - levels[0], minlength=len(levels))
+                spatial_level = spatial_level[fine]
+            integration_level = integration_level[fine]
+            if np.any((integration_level < levels[0]) | (integration_level > levels[-1])):
+                raise ValueError(f"{label}: finest-mass integration levels outside the expected range")
+            finest_particles += len(spatial_level)
+            for idx, level in enumerate(levels):
                 spatial_counts[idx] += np.count_nonzero(spatial_level == level)
                 integration_counts[idx] += np.count_nonzero(integration_level == level)
-            for integration in LEVELS:
+            for integration in levels:
                 selected = integration_level == integration
                 if selected.any():
                     hist = np.bincount(
-                        spatial_level[selected] - LEVELS[0], minlength=len(LEVELS)
+                        spatial_level[selected] - levels[0], minlength=len(levels)
                     )
-                    counts[integration - LEVELS[0], :] += hist
+                    counts[integration - levels[0], :] += hist
 
-    if finest_particles != 6_272_696:
-        raise ValueError(f"{label}: expected 6,272,696 finest-mass particles, found {finest_particles}")
+    if expected_finest is not None and finest_particles != expected_finest:
+        raise ValueError(f"{label}: expected {expected_finest} finest-mass particles, found {finest_particles}")
+    if not finest_particles:
+        raise ValueError(f"{label}: no particles in the finest mass family")
     if int(counts.sum()) != finest_particles:
         raise ValueError(f"{label}: incomplete integration/spatial-level cross-tabulation")
 
-    spatial_level_counts = {str(level): int(spatial_counts[i]) for i, level in enumerate(LEVELS)}
+    spatial_level_counts = {str(level): int(spatial_counts[i]) for i, level in enumerate(levels)}
     integration_level_counts = {
-        str(level): int(integration_counts[i]) for i, level in enumerate(LEVELS)
+        str(level): int(integration_counts[i]) for i, level in enumerate(levels)
     }
     cross_tab = {
         str(integration): {
-            str(spatial): int(counts[integration - LEVELS[0], spatial - LEVELS[0]])
-            for spatial in LEVELS
+            str(spatial): int(counts[integration - levels[0], spatial - levels[0]])
+            for spatial in levels
         }
-        for integration in LEVELS
+        for integration in levels
     }
-    return {
+    result = {
         "label": label,
         "snapshot": str(snapshot),
         "snapshot_sha256": snapshot_sha256,
@@ -170,7 +186,7 @@ def analyze(label, snapshot, snapshot_sha256):
         "saved_integration_level_counts": integration_level_counts,
         "spatial_refinement_level_counts_from_grid_geometry": spatial_level_counts,
         "integration_level_by_spatial_level": cross_tab,
-        "fraction_of_finest_mass_particles_in_level11_spatial_mesh": (
+        f"fraction_of_finest_mass_particles_in_level{levels[-1]}_spatial_mesh": (
             spatial_counts[-1] / finest_particles
         ),
         "interpretation": (
@@ -185,6 +201,20 @@ def analyze(label, snapshot, snapshot_sha256):
             "mesh histories, so their counts are descriptive rather than a matched convergence test."
         ),
     }
+    if count_coarse:
+        if int(coarse_counts.sum()) + finest_particles != total_particles:
+            raise ValueError(f"{label}: particle inventory is incomplete")
+        result.update(
+            total_cdm_particles=total_particles,
+            coarser_mass_particles_by_spatial_level={
+                str(level): int(coarse_counts[i]) for i, level in enumerate(levels)
+            },
+            limits=(
+                "This is a whole-domain mesh inventory for a CDM-only particle population. "
+                "It does not measure force convergence or low-resolution contamination inside the final halo."
+            ),
+        )
+    return result
 
 
 def main():
