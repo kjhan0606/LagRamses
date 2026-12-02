@@ -35,6 +35,7 @@ subroutine init_flow_fine(ilevel)
   use amr_commons
   use hydro_commons
   use cooling_module
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
 #include "amr_index.h"
   implicit none
 #ifndef WITHOUTMPI
@@ -69,8 +70,12 @@ subroutine init_flow_fine(ilevel)
   integer,parameter::tag=1107
   integer::dummy_io,info2
   integer::density_diag_status
-  integer(kind=8)::density_floor_local(2),density_floor_global(2)
+  ! Rows are active and leaf cells. Columns are floored, nonpositive and nonfinite.
+  integer,parameter::diag_floor=1,diag_nonpositive=2,diag_nonfinite=3
+  integer(kind=8)::density_counts_local(2,3),density_counts_global(2,3)
   real(dp)::density_min_local,density_min_global,density_floor_value
+  real(dp)::density_added_local(2),density_added_global(2),density_added,cell_volume
+  integer(kind=8)::leaf_cell
   logical,save::density_diag_checked=.false.,density_diag_enabled=.false.
   character(len=8)::density_diag_env
   
@@ -493,9 +498,10 @@ subroutine init_flow_fine(ilevel)
      ! For cosmology runs: compute pressure, prevent negative density
      !----------------------------------------------------------------
      if(cosmo)then
-        density_floor_local=0_8
+        density_counts_local=0_8
         density_min_local=huge(1.0d0)
         density_floor_value=0.1*omega_b/omega_m
+        density_added_local=0.0d0
         ! Loop over grids by vector sweeps
         do igrid=1,ncache,nvector
            ngrid=MIN(nvector,ncache-igrid+1)
@@ -511,11 +517,20 @@ subroutine init_flow_fine(ilevel)
               ! Prevent negative density
               do i=1,ngrid
                  if(density_diag_enabled)then
-                    density_min_local=min(density_min_local,uold(ind_cell(i),1))
-                    if(uold(ind_cell(i),1)<density_floor_value)then
-                       density_floor_local(1)=density_floor_local(1)+1_8
-                       if(son(ind_cell(i))==0) &
-                            & density_floor_local(2)=density_floor_local(2)+1_8
+                    rr=uold(ind_cell(i),1)
+                    leaf_cell=merge(1_8,0_8,son(ind_cell(i))==0)
+                    if(ieee_is_finite(rr))then
+                       density_min_local=min(density_min_local,rr)
+                       if(rr<=0.0d0)then
+                          density_counts_local(:,diag_nonpositive)=density_counts_local(:,diag_nonpositive)+[1_8,leaf_cell]
+                       endif
+                       if(rr<density_floor_value)then
+                          density_counts_local(:,diag_floor)=density_counts_local(:,diag_floor)+[1_8,leaf_cell]
+                          density_added=density_floor_value-rr
+                          density_added_local=density_added_local+[density_added,density_added*leaf_cell]
+                       endif
+                    else
+                       density_counts_local(:,diag_nonfinite)=density_counts_local(:,diag_nonfinite)+[1_8,leaf_cell]
                     endif
                  endif
                  rr=max(uold(ind_cell(i),1),0.1*omega_b/omega_m)
@@ -531,19 +546,31 @@ subroutine init_flow_fine(ilevel)
         ! End loop over grids
         if(density_diag_enabled)then
 #ifndef WITHOUTMPI
-           call MPI_ALLREDUCE(density_floor_local,density_floor_global,2, &
+           call MPI_ALLREDUCE(density_counts_local,density_counts_global,size(density_counts_local), &
                 & MPI_INTEGER8,MPI_SUM,MPI_COMM_WORLD,info)
            call MPI_ALLREDUCE(density_min_local,density_min_global,1, &
                 & MPI_DOUBLE_PRECISION,MPI_MIN,MPI_COMM_WORLD,info)
+           call MPI_ALLREDUCE(density_added_local,density_added_global,2, &
+                & MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,info)
 #else
-           density_floor_global=density_floor_local
+           density_counts_global=density_counts_local
            density_min_global=density_min_local
+           density_added_global=density_added_local
 #endif
+           cell_volume=dx_loc**ndim
            if(myid==1)write(*,'(A,I0,A,ES16.8,A,ES16.8,A,ES16.8,A,I0,A,I0)') &
                 & '[RAR_IC_DENSITY] level=',ilevel,' dfact=',dfact(ilevel), &
                 & ' minimum=',density_min_global,' floor=',density_floor_value, &
-                & ' active_floored=',density_floor_global(1), &
-                & ' leaf_floored=',density_floor_global(2)
+                & ' active_floored=',density_counts_global(1,diag_floor), &
+                & ' leaf_floored=',density_counts_global(2,diag_floor)
+           if(myid==1)write(*,'(A,I0,4(A,I0),2(A,ES24.16))') &
+                & '[RAR_IC_DENSITY_DETAIL] level=',ilevel, &
+                & ' active_nonpositive=',density_counts_global(1,diag_nonpositive), &
+                & ' leaf_nonpositive=',density_counts_global(2,diag_nonpositive), &
+                & ' active_nonfinite=',density_counts_global(1,diag_nonfinite), &
+                & ' leaf_nonfinite=',density_counts_global(2,diag_nonfinite), &
+                & ' active_added_mass_code=',density_added_global(1)*cell_volume, &
+                & ' leaf_added_mass_code=',density_added_global(2)*cell_volume
         endif
      end if
 
