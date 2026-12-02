@@ -18,17 +18,37 @@ base=/gpfs/kjhan/RAR_QUMOND
 build=$base/builds/rar_ic_density_diag_20261111
 source=provenance/results/ddo154_fixed_source_inputs_20261202
 revision=${1:?Pass the committed full RAR Git revision}
-mode=${2:-}
+shift
 run_name=ddo154_fixed_field
 mode_arguments=()
 case_count=2
-if [[ "$mode" == --external-fields && "$#" -eq 2 ]]; then
-    run_name=ddo154_external_fields
-    mode_arguments=(--external-fields)
-    case_count=6
-elif [[ "$#" -ne 1 ]]; then
-    printf 'usage: %s FULL_GIT_REVISION [--external-fields]\n' "$0" >&2
+variant=reference
+usage() {
+    printf 'usage: %s FULL_GIT_REVISION [--external-fields] [--baryon-variant {ml070|thick_hi}]\n' "$0" >&2
     exit 2
+}
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --external-fields)
+            run_name=ddo154_external_fields
+            mode_arguments=(--external-fields)
+            case_count=6
+            shift
+            ;;
+        --baryon-variant)
+            [[ "$variant" == reference && ( "${2:-}" == ml070 || "${2:-}" == thick_hi ) ]] || usage
+            variant=$2
+            shift 2
+            ;;
+        *) usage ;;
+    esac
+done
+contract_source=$source
+stellar_source=$source
+if [[ "$variant" != reference ]]; then
+    run_name=${run_name}_${variant}
+    contract_source=$source/variants/$variant
+    if [[ "$variant" == ml070 ]]; then stellar_source=$contract_source; fi
 fi
 root=$base/runs/${run_name}_${SLURM_JOB_ID:?}
 binary_revision=632d466645a66dabb79f8349cd7a8b0224cbeefa
@@ -50,9 +70,9 @@ cp -p "$build/ramses_final3d" "$root/"
 printf '%s  %s\n' "$binary_sha" "$root/ramses_final3d" | sha256sum -c --status
 printf '%s\n' "$revision" > "$root/source_revision.txt"
 printf '%s\n' "$binary_revision" > "$root/binary_revision.txt"
-for file in star_profile_code.dat hi_profile_code.dat source_contract.json; do
-    git -C "$repo" show "$revision:$source/$file" > "$root/$file"
-done
+git -C "$repo" show "$revision:$stellar_source/star_profile_code.dat" > "$root/star_profile_code.dat"
+git -C "$repo" show "$revision:$source/hi_profile_code.dat" > "$root/hi_profile_code.dat"
+git -C "$repo" show "$revision:$contract_source/source_contract.json" > "$root/source_contract.json"
 for file in ddo154_fixed_field.nml.in ddo154_fixed_field.py ddo154_prepare_fixed_source.py ddo154_hi_force.py \
     analyze_qumond_spherical_reference.py analyze_qumond_source_diagnostic.py; do
     git -C "$repo" show "$revision:provenance/tools/$file" > "$root/$file"
@@ -67,8 +87,8 @@ printf '%s  %s\n' \
     203c7398ea8b0eee70d5d8d2855595e543512d5cf14d751f290b1376c73b5853 ddo154_onlinetab.txt > "$root/observations.sha256"
 (cd "$root" && sha256sum cb1989_table6.csv >> observations.sha256)
 (cd "$root" && sha256sum -c observations.sha256 --status)
-printf 'purpose=fixed-source noncosmological CPU FFTW field comparison\ncases=%s\nbox_kpc=64\nmesh=256^3\n' \
-    "$case_count" > "$root/output_policy.txt"
+printf 'purpose=fixed-source noncosmological CPU FFTW field comparison\ncases=%s\nbaryon_variant=%s\nbox_kpc=64\nmesh=256^3\n' \
+    "$case_count" "$variant" > "$root/output_policy.txt"
 printf 'nstepmax=1; noutput=1; aout=1.1; tout=1.0d100; foutput=1; fbackup=1000000000\nexpected_dump_per_case=1; snapshot_scale_factor=1\n' >> "$root/output_policy.txt"
 printf 'observed_comparable_dump_bytes=3585642320\nper_dump_budget_bytes=%s\ntotal_dump_budget_bytes=%s\nfree_bytes_before=%s\n' \
     "$dump_budget" "$((case_count*dump_budget))" "$free_bytes" >> "$root/output_policy.txt"

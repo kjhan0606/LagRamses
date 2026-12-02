@@ -1,0 +1,26 @@
+{
+  "scope": "axisymmetric fixed-source pilot using SPARC stellar light and Iorio 2017 atomic gas",
+  "distance_mpc": 4.04,
+  "unit_length_cm": 1.974833652154475e+23,
+  "unit_density_g_cm3": 1e-24,
+  "surface_density_to_code_per_msun_pc2": 0.0010575171849970127,
+  "stellar_mass_to_light": 0.7,
+  "stellar_mass_msun": 37100000.00000001,
+  "gas_mass_msun_including_helium": 319419241.7787669,
+  "gas_helium_factor": 1.33,
+  "star_exp_scaleheight_code": 0.0016321038479571958,
+  "gas_exp_scaleheight_code": 0.003125,
+  "gas_taper_start_code": 0.12165037351465685,
+  "gas_taper_end_code": 0.12946287351465685,
+  "gas_last_annular_edge_kpc": 7.785622904938038,
+  "gas_ring_transition_half_width_kpc": 1e-06,
+  "catalogue_luminosity_lsun_3p6um": 53000000.0,
+  "raw_profile_luminosity_lsun_3p6um": 58093350.42153374,
+  "stellar_light_normalization": 0.9123247259010601,
+  "stellar_outer_edge_kpc": 5.86341,
+  "inputs_sha256": {
+    "DDO154.dens": "a5debe6b267cfc59794174aff53431ed23871b31f98d8454570be624abef6bef",
+    "SPARC_Lelli2016c.mrt": "5aa0501f6b0d881fa579030e315e7b5b6ef561a5bd3a07472f9929c7e5728243",
+    "ddo154_onlinetab.txt": "203c7398ea8b0eee70d5d8d2855595e543512d5cf14d751f290b1376c73b5853"
+  }
+}

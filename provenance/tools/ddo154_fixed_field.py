@@ -262,6 +262,12 @@ def analyze(root, angular_radii=None, external_fields=False, catalogue=None):
         "box_kpc": BOX_KPC,
         "mesh": MESH,
         "dx_kpc": BOX_KPC / MESH,
+        "baryon_source": {
+            "stellar_mass_to_light": source["stellar_mass_to_light"],
+            "stellar_mass_msun": source["stellar_mass_msun"],
+            "gas_mass_msun_including_helium": source["gas_mass_msun_including_helium"],
+            "gas_exp_scaleheight_kpc": source["gas_exp_scaleheight_code"] * BOX_KPC,
+        },
         "gravity_diagnostics": cases,
         "qumond_source_calls": cases["qumond"]["source_calls"],
         "rotation_rows": len(rows),

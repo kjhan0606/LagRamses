@@ -47,3 +47,19 @@ At fixed angular geometry, a distance change scales the whole model, including t
 For each case and ring, the table gives the radial force-equivalent speed and its offset from isolated QUMOND, the difference from the adjusted observed speed, and the change in the inferred log acceleration. The inclination trials keep the published baryonic source fixed. A change of the deprojected mass map, the gas thickness relative to the angular radii, or stellar M/L requires a new mass-source solve. No likelihood combines the reductions or treats the radius conventions as independent measurements. Earlier work also tested the external-field effect for DDO 154 and fitted its amplitude from the curve. Here the proposed field amplitudes come from the independent baryonic environment prescriptions. [Haghi et al., Sections 3–4](https://doi.org/10.1093/mnras/stw573)
 
 A synthetic fixture verified the distance scaling, the pressure and rotation terms, and the paired radius bookkeeping. The archived catalogue and Iorio source passed their checksums. Actual geometry-dependent force residuals await the fixed-source calculations.
+
+## Stellar normalization and H I thickness
+
+The runner accepts `--baryon-variant ml070` or `--baryon-variant thick_hi`, with or without `--external-fields`. Each variant uses the original input photometry and annuli. The default remains the reference source. The variant tables were regenerated with the [same source converter](../../tools/ddo154_prepare_fixed_source.py) using `--stellar-ml 0.7` and `--gas-height-kpc 0.65`, respectively.
+
+| Model | Stellar M/L | Stellar mass (solar masses) | H I exponential height (kpc) |
+| --- | ---: | ---: | ---: |
+| Reference | 0.5 | 2.65 × 10⁷ | 0.20 |
+| `ml070` | 0.7 | 3.71 × 10⁷ | 0.20 |
+| `thick_hi` | 0.5 | 2.65 × 10⁷ | 0.65 |
+
+The higher stellar M/L is a sensitivity value. The thicker layer is motivated by a fitted height in earlier DDO 154 work. In all three cases the gas surface density, integrated gas mass including helium (3.19 × 10⁸ solar masses), radius convention, stellar height, mesh and box stay fixed. The 0.20 kpc height is smaller than the 0.25 kpc mesh spacing, so a resolution check is needed to interpret the measured thickness response. [Angus et al., Section 5.1](https://doi.org/10.1111/j.1365-2966.2012.20532.x)
+
+Each variant recomputes the full force for the chosen set of cases. At a given radius and fixed gravity model, the difference from the reference source measures the baryonic-source sensitivity. Within each source, the difference between the environmental and isolated QUMOND forces measures the external-field response. Comparing that response across sources measures the interaction between the baryonic-source change and the external field. `analysis.json` records the physical mass-source parameters alongside the external vectors.
+
+The regenerated reference files match the archived files byte for byte. The stellar variant preserves all radii and multiplies only the stellar surface-density column by 1.4. The thicker variant preserves both tables and changes only the second `gravity_params` entry in each effective namelist. The render-only check verified all six matched cases, snapshot clocks, and source selection. Each variant uses a fresh, variant-labelled run directory and the same job envelope as its reference variant. The six-case configuration uses four CPUs and 96 GiB. Set the wall limit to two hours at submission with `--time=02:00:00`. The six initial snapshots total an estimated 21.5 GB per job, with a 36 GiB cap and a 64 GiB free-space check. The underlying force calculations await their respective submission approvals.
