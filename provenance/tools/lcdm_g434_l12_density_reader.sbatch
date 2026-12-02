@@ -48,6 +48,9 @@ elif [[ "$#" -eq 3 && "$1" =~ ^--enclosing(-detail|-thermal)?$ ]]; then
     if [[ "$1" == --enclosing-thermal ]]; then
         thermal=1
         run_name=lcdm_g434_l12_enclosing_thermal
+        build=$project/build/rar_cooling_level_d6a7f13
+        source_revision=d6a7f13f5b843422a20b01a9d836114fb86b0752
+        executable_sha=1c0899fa6fd11c1c26b78f0e3965c08e45c33d7f555968a17c4113d9b22c76fe
     fi
 elif [[ "$#" -ne 0 ]]; then
     printf 'usage: %s [--coverage FULL_GIT_REVISION | {--enclosing|--enclosing-detail|--enclosing-thermal} FULL_GIT_REVISION POSTPROCESS_JOB_ID]\n' "$0" >&2
@@ -68,6 +71,10 @@ if (( detailed )); then
     (cd "$build" && sha256sum -c PAYLOAD.sha256 --status)
     test "$(git -C "$repo" show "$source_revision:patch/lagRamses/init_flow_fine.f90" | sha256sum | cut -d ' ' -f1)" = \
         "$(cat "$build/init_flow_fine.sha256")"
+fi
+if (( thermal )); then
+    test "$(git -C "$repo" show "$source_revision:patch/cuRamses/cooling_fine.kjhan.f90" | sha256sum | cut -d ' ' -f1)" = \
+        "$(cat "$build/cooling_fine.sha256")"
 fi
 if [[ -n "$postprocess" ]]; then
     grep -Fxq 'read_only_IC_analysis=complete' "$postprocess/COMPLETE"
@@ -155,7 +162,7 @@ if (( thermal )); then
     for setting in "cooling_method='original'" 'cooling_varmax=4.0d0' 'J21=0.0d0' 'z_reion=8.5d0'; do
         grep -Fxq "  $setting" "$root/effective.nml"
     done
-    summary_arguments=(--expect-thermal)
+    summary_arguments=(--require-thermal-budget)
 fi
 
 for setting in 'cosmo=.true.' 'hydro=.true.' 'pic=.true.' 'poisson=.true.' \
@@ -175,7 +182,8 @@ else
 fi
 if (( detailed )); then printf 'density_detail=required\n' >> "$root/output_policy.txt"; fi
 if (( thermal )); then
-    printf 'thermal=original_equilibrium_cooling_and_background_heating\nreionization_z=8.5\n' >> "$root/output_policy.txt"
+    printf 'thermal=original_equilibrium_cooling_and_background_heating\nreionization_z=8.5\nthermal_level_summary=required\n' \
+        >> "$root/output_policy.txt"
 fi
 printf 'minimum_free_bytes=536870912000\nfree_bytes_before=%s\n' "$free_bytes" >> "$root/output_policy.txt"
 (cd "$root" && sha256sum ramses_final3d effective.nml template.nml.in job.sbatch solver_revision.txt \
@@ -185,6 +193,10 @@ export OMP_NUM_THREADS=1 OMP_DYNAMIC=FALSE
 export I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
 export RAR_AMR_MAP_DIAGNOSTICS=1 RAR_IC_DENSITY_DIAGNOSTICS=1
+if (( thermal )); then
+    unset RAR_COOLING_COMMIT_LEDGER
+    export RAR_COOLING_LEVEL_SUMMARY=1
+fi
 (cd "$root" && srun --mpi=pmi2 --ntasks=8 --cpu-bind=cores ./ramses_final3d effective.nml > run.log 2>&1)
 for marker in 'Run completed' 'IC/namelist omega_b consistent' \
     'FFTW3 CPU direct Poisson solver enabled' 'FFT direct solve DONE' 'IC refinement map fixed'; do
