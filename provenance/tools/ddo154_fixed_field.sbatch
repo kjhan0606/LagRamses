@@ -47,9 +47,11 @@ for file in ddo154_fixed_field.nml.in ddo154_fixed_field.py ddo154_prepare_fixed
 done
 cp -p "$project/data/sparc/MassModels_Lelli2016c.mrt" "$root/"
 cp -p "$project/data/littlethings/iorio2017/ddo154_onlinetab.txt" "$root/"
+git -C "$repo" show "$revision:provenance/results/ddo154_littlethings_inputs_20261202/cb1989_table6.csv" > "$root/cb1989_table6.csv"
 printf '%s  %s\n' \
     9108994b12cc401b94a1768beca61c53ec354779385c9c9cc571049f3043244c MassModels_Lelli2016c.mrt \
     203c7398ea8b0eee70d5d8d2855595e543512d5cf14d751f290b1376c73b5853 ddo154_onlinetab.txt > "$root/observations.sha256"
+(cd "$root" && sha256sum cb1989_table6.csv >> observations.sha256)
 (cd "$root" && sha256sum -c observations.sha256 --status)
 printf 'purpose=fixed-source noncosmological CPU FFTW field comparison\ncases=2\nbox_kpc=64\nmesh=256^3\n' > "$root/output_policy.txt"
 printf 'nstepmax=1; noutput=1; aout=1.1; tout=1.0d100; foutput=1; fbackup=1000000000\nexpected_dump_per_case=1; snapshot_scale_factor=1\n' >> "$root/output_policy.txt"
@@ -91,7 +93,8 @@ for model in newtonian qumond; do
     (cd "$case_dir" && sha256sum -c inputs.sha256 --status)
 done
 
-env -u LD_LIBRARY_PATH OMP_NUM_THREADS=1 "$python" "$root/ddo154_fixed_field.py" "$root"
+env -u LD_LIBRARY_PATH OMP_NUM_THREADS=1 "$python" "$root/ddo154_fixed_field.py" "$root" \
+    --angular-radii "$root/cb1989_table6.csv"
 (
     cd "$root"
     find . -type f ! -name artifacts.sha256 ! -path './COMPLETE' -print0 | sort -z | xargs -0 sha256sum > artifacts.sha256

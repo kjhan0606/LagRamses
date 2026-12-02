@@ -26,6 +26,7 @@ cp -p "$sparc" "$out/MassModels_Lelli2016c.mrt"
 cp -p "$iorio" "$out/ddo154_onlinetab.txt"
 git -C "$repo" show "$revision:provenance/tools/ddo154_hi_force.py" > "$out/analysis.py"
 git -C "$repo" show "$revision:provenance/results/ddo154_hi_annuli_1595549/annuli.csv" > "$out/annuli.csv"
+git -C "$repo" show "$revision:provenance/results/ddo154_littlethings_inputs_20261202/cb1989_table6.csv" > "$out/cb1989_table6.csv"
 printf '%s\n' "$revision" > "$out/source_revision.txt"
 printf '%s  %s\n' \
     9108994b12cc401b94a1768beca61c53ec354779385c9c9cc571049f3043244c MassModels_Lelli2016c.mrt \
@@ -33,11 +34,13 @@ printf '%s  %s\n' \
 git -C "$repo" show "$revision:provenance/results/ddo154_littlethings_inputs_20261202/kinematic_inputs.sha256" |
     awk '$2 == "iorio2017/ddo154_onlinetab.txt" {print $1 "  ddo154_onlinetab.txt"}' >> "$out/observations.sha256"
 test "$(wc -l < "$out/observations.sha256")" -eq 3
+(cd "$out" && sha256sum cb1989_table6.csv >> observations.sha256)
 (cd "$out" && sha256sum -c observations.sha256 --status)
 
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python3 "$out/analysis.py" \
-    "$out/annuli.csv" "$out/MassModels_Lelli2016c.mrt" "$out/results" --iorio "$out/ddo154_onlinetab.txt"
+    "$out/annuli.csv" "$out/MassModels_Lelli2016c.mrt" "$out/results" --iorio "$out/ddo154_onlinetab.txt" \
+    --angular-radii "$out/cb1989_table6.csv"
 (cd "$out" && sha256sum job.sbatch analysis.py source_revision.txt observations.sha256 \
     results/gas_force.csv results/observed_rotation_comparison.csv results/summary.json > artifacts.sha256 &&
     sha256sum -c artifacts.sha256 --status)

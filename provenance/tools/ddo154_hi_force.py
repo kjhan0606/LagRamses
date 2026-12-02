@@ -53,6 +53,20 @@ def observations(path):
     return r[keep], (vgas * np.abs(vgas))[keep], vobs[keep], error[keep]
 
 
+def original_angular_radii(path, vobs, errors):
+    """Locate the same velocity/error pairs in the original 1989 table."""
+    values = np.loadtxt(path, delimiter=",", skiprows=1)
+    if (values.shape != (13, 3) or not np.isfinite(values).all()
+            or not np.array_equal(values[:, 0], np.arange(30, 391, 30))):
+        raise ValueError(f"Original DDO 154 angular-radius table is invalid: {path}")
+    reported = np.column_stack((vobs, errors))
+    match = np.all(values[None, :, 1:] == reported[:, None, :], axis=2)
+    indices = np.argmax(match, axis=1)
+    if not np.all(match.sum(axis=1) == 1) or np.any(np.diff(indices) <= 0):
+        raise ValueError("The DDO 154 velocity/error pairs do not match the original rows uniquely")
+    return values[indices, 0] * KPC_PER_ARCSEC
+
+
 def force_case(radii, reference, edges, sigma, case):
     height = case["sheet_height_kpc"]
     tail = case["exponential_tail"]
@@ -115,7 +129,10 @@ def main():
     parser.add_argument("sparc", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--iorio", type=Path, help="Iorio et al. DDO 154 online table")
+    parser.add_argument("--angular-radii", type=Path, help="Carignan & Beaulieu Table 6")
     args = parser.parse_args()
+    if args.angular_radii and not args.iorio:
+        parser.error("--angular-radii requires --iorio")
     radii, reference, speeds, errors = observations(args.sparc)
 
     with args.annuli.open() as handle:
@@ -169,6 +186,16 @@ def main():
                 [row["iorio_vc_minus_sparc_vobs_km_s"] ** 2 for row in rotation_rows]
             ))),
         }
+        if args.angular_radii:
+            original = original_angular_radii(args.angular_radii, speeds, errors)
+            original_rows = kinematic_comparison(original, speeds, errors, iorio_radii, iorio_speed, iorio_error)
+            rotation_rows = (
+                [{"radius_source": "SPARC_catalogue"} | row for row in rotation_rows]
+                + [{"radius_source": "Carignan_Beaulieu_1989"} | row for row in original_rows]
+            )
+            summary["iorio_2017"]["original_radius_rms_rotation_difference_km_s"] = float(np.sqrt(
+                np.mean([row["iorio_vc_minus_sparc_vobs_km_s"] ** 2 for row in original_rows])
+            ))
     args.output.mkdir()
     write_csv(args.output / "gas_force.csv", results)
     if args.iorio:

@@ -12,7 +12,7 @@ from scipy.ndimage import map_coordinates
 
 from analyze_qumond_spherical_reference import A0_CGS, UNITS_TIME_S, discrete_reference, read_uniform_snapshot
 from analyze_qumond_source_diagnostic import parse_log
-from ddo154_hi_force import iorio_profile, observations, write_csv
+from ddo154_hi_force import iorio_profile, observations, original_angular_radii, write_csv
 from ddo154_prepare_fixed_source import BOX_KPC, PC_CM
 
 
@@ -91,7 +91,7 @@ def circular_speed(force, radius_kpc, source):
     return np.sqrt(accel_cgs * radius_kpc * KPC_CM) / 1e5
 
 
-def analyze(root):
+def analyze(root, angular_radii=None):
     source = json.loads((root / "source_contract.json").read_text())
     sparc_r, _, sparc_v, sparc_e = observations(root / "MassModels_Lelli2016c.mrt")
     _, _, iorio_r, iorio_v, iorio_e = iorio_profile(root / "ddo154_onlinetab.txt")
@@ -100,6 +100,11 @@ def analyze(root):
     radii = np.r_[sparc_r, iorio_r[use_iorio]]
     observed = np.r_[sparc_v, iorio_v[use_iorio]]
     errors = np.r_[sparc_e, iorio_e[use_iorio]]
+    if angular_radii:
+        labels += ["Carignan_Beaulieu_1989_paired_SPARC"] * sparc_r.size
+        radii = np.r_[radii, original_angular_radii(angular_radii, sparc_v, sparc_e)]
+        observed = np.r_[observed, sparc_v]
+        errors = np.r_[errors, sparc_e]
     density = density_reference(root, source, MESH)
     a0_code = A0_CGS * UNITS_TIME_S**2 / source["unit_length_cm"]
     reference = discrete_reference(density, 1 / MESH, a0_code)
@@ -154,8 +159,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("--render", type=Path, metavar="TEMPLATE")
+    parser.add_argument("--angular-radii", type=Path, help="Carignan & Beaulieu Table 6")
     options = parser.parse_args()
     if options.render:
         render(options.root, options.render)
     else:
-        analyze(options.root)
+        analyze(options.root, options.angular_radii)
