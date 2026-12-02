@@ -1,0 +1,188 @@
+{
+  "qumond": {
+    "snapshot_sha256": "7a5c3f920b9a62b81496a9bfa85ab5b2e0cfbffa76f5394f84883e75b80d40ee",
+    "whole_box": {
+      "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/qch_1269213/output_00002/data_00002.h5",
+      "model": "qumond",
+      "aexp": 0.06503906202900964,
+      "physical_box_kpc": 2413.86063735059,
+      "one_code_mass_unit_msun": 317565046312769.75,
+      "selection": "whole_box",
+      "center_in_unit_box": null,
+      "radius_physical_kpc": null,
+      "particle_families": {
+        "stars": {
+          "count": 1071158,
+          "total_mass_msun": 796096805635.5897,
+          "mean_mass_msun": 743211.3709047496,
+          "effective_number_by_mass": 866126.6885972879,
+          "count_with_recorded_birth_mass": 1071158,
+          "mean_recorded_birth_mass_msun": 966226.0752086459
+        },
+        "cdm": {
+          "count": 0,
+          "total_mass_msun": 0.0,
+          "mean_mass_msun": null
+        },
+        "zero_mass_dm_placeholders": {
+          "count": 32768,
+          "total_mass_msun": 0.0,
+          "mean_mass_msun": 0.0
+        },
+        "sink_cloud_records": {
+          "count": 2109,
+          "total_mass_msun": 3501357131.4464083,
+          "mean_mass_msun": 1660197.7863662438
+        },
+        "zero_mass_star_records": {
+          "count": 0,
+          "total_mass_msun": 0.0,
+          "mean_mass_msun": null
+        }
+      },
+      "physical_stars_plus_cdm_count": 1071158,
+      "aperture_particle_target": 1000000,
+      "aperture_meets_particle_target": null
+    },
+    "test_sphere": {
+      "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/qch_1269213/output_00002/data_00002.h5",
+      "model": "qumond",
+      "aexp": 0.06503906202900964,
+      "physical_box_kpc": 2413.86063735059,
+      "one_code_mass_unit_msun": 317565046312769.75,
+      "selection": "physical_periodic_sphere",
+      "center_in_unit_box": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "radius_physical_kpc": 100.0,
+      "particle_families": {
+        "stars": {
+          "count": 16,
+          "total_mass_msun": 16728359.352433762,
+          "mean_mass_msun": 1045522.4595271101,
+          "effective_number_by_mass": 15.1251512828084,
+          "count_with_recorded_birth_mass": 16,
+          "mean_recorded_birth_mass_msun": 1437736.426948646
+        },
+        "cdm": {
+          "count": 0,
+          "total_mass_msun": 0.0,
+          "mean_mass_msun": null
+        },
+        "zero_mass_dm_placeholders": {
+          "count": 8,
+          "total_mass_msun": 0.0,
+          "mean_mass_msun": 0.0
+        },
+        "sink_cloud_records": {
+          "count": 10,
+          "total_mass_msun": 16601977.863662442,
+          "mean_mass_msun": 1660197.7863662443
+        },
+        "zero_mass_star_records": {
+          "count": 0,
+          "total_mass_msun": 0.0,
+          "mean_mass_msun": null
+        }
+      },
+      "physical_stars_plus_cdm_count": 16,
+      "aperture_particle_target": 1000000,
+      "aperture_meets_particle_target": false
+    }
+  },
+  "lcdm": {
+    "snapshot_sha256": "c0951ca192d1fb7c29bba5bfb1b8e61b686475110a225051a3a4c2fb1c391688",
+    "whole_box": {
+      "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/lch_1269214/output_00002/data_00002.h5",
+      "model": "lcdm",
+      "aexp": 0.0650625532262107,
+      "physical_box_kpc": 2414.7324899646787,
+      "one_code_mass_unit_msun": 2028996794395894.2,
+      "selection": "whole_box",
+      "center_in_unit_box": null,
+      "radius_physical_kpc": null,
+      "particle_families": {
+        "stars": {
+          "count": 676819,
+          "total_mass_msun": 346103645145.7166,
+          "mean_mass_msun": 511368.09862860915,
+          "effective_number_by_mass": 534770.985724613,
+          "count_with_recorded_birth_mass": 676819,
+          "mean_recorded_birth_mass_msun": 629408.8187232757
+        },
+        "cdm": {
+          "count": 32768,
+          "total_mass_msun": 1711431748083125.2,
+          "mean_mass_msun": 52228752077.73209
+        },
+        "zero_mass_dm_placeholders": {
+          "count": 0,
+          "total_mass_msun": 0.0,
+          "mean_mass_msun": null
+        },
+        "sink_cloud_records": {
+          "count": 2109,
+          "total_mass_msun": 5726465941.743461,
+          "mean_mass_msun": 2715251.750471058
+        },
+        "zero_mass_star_records": {
+          "count": 0,
+          "total_mass_msun": 0.0,
+          "mean_mass_msun": null
+        }
+      },
+      "physical_stars_plus_cdm_count": 709587,
+      "aperture_particle_target": 1000000,
+      "aperture_meets_particle_target": null
+    },
+    "test_sphere": {
+      "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/lch_1269214/output_00002/data_00002.h5",
+      "model": "lcdm",
+      "aexp": 0.0650625532262107,
+      "physical_box_kpc": 2414.7324899646787,
+      "one_code_mass_unit_msun": 2028996794395894.2,
+      "selection": "physical_periodic_sphere",
+      "center_in_unit_box": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "radius_physical_kpc": 100.0,
+      "particle_families": {
+        "stars": {
+          "count": 16,
+          "total_mass_msun": 7652074.174384041,
+          "mean_mass_msun": 478254.63589900255,
+          "effective_number_by_mass": 13.363990361052135,
+          "count_with_recorded_birth_mass": 16,
+          "mean_recorded_birth_mass_msun": 620561.4492385184
+        },
+        "cdm": {
+          "count": 9,
+          "total_mass_msun": 470058768699.5886,
+          "mean_mass_msun": 52228752077.73207
+        },
+        "zero_mass_dm_placeholders": {
+          "count": 0,
+          "total_mass_msun": 0.0,
+          "mean_mass_msun": null
+        },
+        "sink_cloud_records": {
+          "count": 8,
+          "total_mass_msun": 21722014.003768463,
+          "mean_mass_msun": 2715251.750471058
+        },
+        "zero_mass_star_records": {
+          "count": 0,
+          "total_mass_msun": 0.0,
+          "mean_mass_msun": null
+        }
+      },
+      "physical_stars_plus_cdm_count": 25,
+      "aperture_particle_target": 1000000,
+      "aperture_meets_particle_target": false
+    }
+  }
+}
