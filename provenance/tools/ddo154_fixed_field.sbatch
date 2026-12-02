@@ -1,0 +1,100 @@
+#!/bin/bash
+#SBATCH --job-name=rar-ddo154-fixed-field
+#SBATCH --partition=normal
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=96G
+#SBATCH --time=01:00:00
+#SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/ddo154_fixed_field_%j.out
+#SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/ddo154_fixed_field_%j.err
+set -Eeuo pipefail
+umask 077
+ulimit -c 0
+
+project=/home/kjhan/BackUP/rar
+repo=$project/build/rar_qumond_amr_history_20261107
+base=/gpfs/kjhan/RAR_QUMOND
+build=$base/builds/rar_ic_density_diag_20261111
+source=provenance/results/ddo154_fixed_source_inputs_20261202
+root=$base/runs/ddo154_fixed_field_${SLURM_JOB_ID:?}
+revision=${1:?Pass the committed full RAR Git revision}
+binary_revision=632d466645a66dabb79f8349cd7a8b0224cbeefa
+binary_sha=1f9b29d95bfbc2e5c7f83948a6d2cd011640366c3ad493178c562c65d5fab4e5
+python=/home/kjhan/miniconda3/bin/python3
+free_min=$((64*1024**3))
+dump_budget=$((6*1024**3))
+
+test "$(git -C "$repo" rev-parse "$revision^{commit}")" = "$revision"
+cmp -s "$0" <(git -C "$repo" show "$revision:provenance/tools/ddo154_fixed_field.sbatch")
+test -f "$build/COMPLETE"
+grep -Fxq "commit $binary_revision" "$build/source.txt"
+free_bytes=$(df -B1 "$base" | awk 'END {print $4}')
+test "$free_bytes" -ge "$free_min"
+mkdir "$root"
+trap 'touch "$root/FAILED"' ERR
+cp "$0" "$root/job.sbatch"
+cp -p "$build/ramses_final3d" "$root/"
+printf '%s  %s\n' "$binary_sha" "$root/ramses_final3d" | sha256sum -c --status
+printf '%s\n' "$revision" > "$root/source_revision.txt"
+printf '%s\n' "$binary_revision" > "$root/binary_revision.txt"
+for file in star_profile_code.dat hi_profile_code.dat source_contract.json; do
+    git -C "$repo" show "$revision:$source/$file" > "$root/$file"
+done
+for file in ddo154_fixed_field.nml.in ddo154_fixed_field.py ddo154_prepare_fixed_source.py ddo154_hi_force.py \
+    analyze_qumond_spherical_reference.py analyze_qumond_source_diagnostic.py; do
+    git -C "$repo" show "$revision:provenance/tools/$file" > "$root/$file"
+done
+cp -p "$project/data/sparc/MassModels_Lelli2016c.mrt" "$root/"
+cp -p "$project/data/littlethings/iorio2017/ddo154_onlinetab.txt" "$root/"
+printf '%s  %s\n' \
+    9108994b12cc401b94a1768beca61c53ec354779385c9c9cc571049f3043244c MassModels_Lelli2016c.mrt \
+    203c7398ea8b0eee70d5d8d2855595e543512d5cf14d751f290b1376c73b5853 ddo154_onlinetab.txt > "$root/observations.sha256"
+(cd "$root" && sha256sum -c observations.sha256 --status)
+printf 'purpose=fixed-source noncosmological CPU FFTW field comparison\ncases=2\nbox_kpc=64\nmesh=256^3\n' > "$root/output_policy.txt"
+printf 'nstepmax=1; noutput=1; aout=1.1; tout=1.0d100; foutput=1; fbackup=1000000000\nexpected_dump_per_case=1; snapshot_scale_factor=1\n' >> "$root/output_policy.txt"
+printf 'observed_comparable_dump_bytes=3585642320\nper_dump_budget_bytes=%s\ntotal_dump_budget_bytes=%s\nfree_bytes_before=%s\n' \
+    "$dump_budget" "$((2*dump_budget))" "$free_bytes" >> "$root/output_policy.txt"
+
+module purge
+module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
+module load intel/compiler/2025.3.0 intel/mpi/2021.17
+export OMP_NUM_THREADS="$SLURM_CPUS_PER_TASK" OMP_DYNAMIC=FALSE
+export I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
+export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+env -u LD_LIBRARY_PATH "$python" "$root/ddo154_fixed_field.py" "$root" --render "$root/ddo154_fixed_field.nml.in"
+cmp -s "$root/newtonian/effective.nml" \
+    <(sed 's/^ use_mond=.true.$/ use_mond=.false./' "$root/qumond/effective.nml")
+cat "$root/"{newtonian,qumond}/effective_namelist_path.txt
+for model in newtonian qumond; do
+    case_dir=$root/$model
+    cp -p "$root/"{star_profile_code.dat,hi_profile_code.dat} "$case_dir/"
+    (cd "$case_dir" && sha256sum effective.nml star_profile_code.dat hi_profile_code.dat > inputs.sha256)
+    (
+        cd "$case_dir"
+        unset RAMSES_QUMOND_SOURCE_DIAG
+        if [[ "$model" == qumond ]]; then export RAMSES_QUMOND_SOURCE_DIAG=1; fi
+        srun --mpi=pmi2 --ntasks=1 --cpu-bind=cores "$root/ramses_final3d" effective.nml > run.log 2>&1
+    )
+    for marker in 'Run completed' 'FFTW3 CPU direct Poisson solver enabled' 'FFT direct solve DONE'; do
+        grep -Fq "$marker" "$case_dir/run.log"
+    done
+    if [[ "$model" == qumond ]]; then grep -Fq 'full QUMOND with phantom density' "$case_dir/run.log"; fi
+    if grep -Eiq 'ERROR:|FATAL:|Aborting|failed to converge|NaN/Inf detected|NaN detected|GRID_(CAPACITY_FIXED|GROW)' "$case_dir/run.log"; then
+        exit 1
+    fi
+    test "$(find "$case_dir" -maxdepth 1 -type d -name 'output_[0-9]*' | wc -l)" -eq 1
+    test -f "$case_dir/output_00001/COMPLETE"
+    test "$(stat -c %s "$case_dir/output_00001/data_00001.h5")" -le "$dump_budget"
+    if compgen -G "$case_dir/backup_[0-9]*" >/dev/null; then exit 1; fi
+    (cd "$case_dir" && sha256sum -c inputs.sha256 --status)
+done
+
+env -u LD_LIBRARY_PATH OMP_NUM_THREADS=1 "$python" "$root/ddo154_fixed_field.py" "$root"
+(
+    cd "$root"
+    find . -type f ! -name artifacts.sha256 ! -path './COMPLETE' -print0 | sort -z | xargs -0 sha256sum > artifacts.sha256
+    sha256sum -c artifacts.sha256 --status
+)
+printf 'FIELD_COMPARISON_COMPLETE\n' > "$root/COMPLETE"
