@@ -114,8 +114,18 @@ def main():
     parser.add_argument("log", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--allow-legacy", action="store_true", help="Allow upper bounds from a log without detailed counts")
+    parser.add_argument("--expect-thermal", action="store_true", help="Verify thermal initialization and one cooling step")
     args = parser.parse_args()
-    report = summarize(args.log.read_text(), args.allow_legacy)
+    log = args.log.read_text()
+    report = summarize(log, args.allow_legacy)
+    if args.expect_thermal:
+        table_updates = log.count("Computing new cooling table")
+        if "Computing cooling model" not in log or table_updates == 0:
+            raise ValueError("Missing cosmological cooling initialization or coarse-step update")
+        report["thermal"] = {
+            "initial_T_over_mu_K": unique_logged_value(r"^\s*Starting with T/mu \(K\)\s*=\s*(\S+)", log),
+            "coarse_table_updates": table_updates,
+        }
     with args.output.open("x") as handle:
         json.dump(report, handle, indent=2, allow_nan=False)
         handle.write("\n")

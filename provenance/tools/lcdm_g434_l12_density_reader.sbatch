@@ -26,26 +26,31 @@ coverage_revision=
 reader_revision=
 postprocess=
 detailed=0
+thermal=0
 analysis_inputs=()
 if [[ "$#" -eq 2 && "$1" == --coverage ]]; then
     coverage_revision=$2
     reader_revision=$coverage_revision
     run_name=lcdm_g434_l12_coverage
-elif [[ "$#" -eq 3 && ( "$1" == --enclosing || "$1" == --enclosing-detail ) ]]; then
+elif [[ "$#" -eq 3 && "$1" =~ ^--enclosing(-detail|-thermal)?$ ]]; then
     reader_revision=$2
     [[ "$3" =~ ^[1-9][0-9]*$ ]]
     postprocess=$base/analysis/lcdm_g434_enclosing_audit_$3
     ic=$base/initial_conditions/lcdm_g434_multifluid_l12_enclosing_1596136
     run_name=lcdm_g434_l12_enclosing_reader
-    if [[ "$1" == --enclosing-detail ]]; then
+    if [[ "$1" != --enclosing ]]; then
         detailed=1
         run_name=lcdm_g434_l12_enclosing_detail
         build=$project/build/rar_ic_density_detail_cf884fa
         source_revision=cf884fa669782cf38b48424d0c011dd8ea7315df
         executable_sha=1a8ce92bd0cc8197b5937c3f2cbf753a7aac9dd0d7fccf3703e8edb56e1b02f5
     fi
+    if [[ "$1" == --enclosing-thermal ]]; then
+        thermal=1
+        run_name=lcdm_g434_l12_enclosing_thermal
+    fi
 elif [[ "$#" -ne 0 ]]; then
-    printf 'usage: %s [--coverage FULL_GIT_REVISION | {--enclosing|--enclosing-detail} FULL_GIT_REVISION POSTPROCESS_JOB_ID]\n' "$0" >&2
+    printf 'usage: %s [--coverage FULL_GIT_REVISION | {--enclosing|--enclosing-detail|--enclosing-thermal} FULL_GIT_REVISION POSTPROCESS_JOB_ID]\n' "$0" >&2
     exit 2
 fi
 if [[ "$#" -gt 0 ]]; then
@@ -137,8 +142,25 @@ if (( detailed )); then
     analysis_inputs+=(lcdm_g434_density_floor_summary.py solver_build_payload.sha256 solver_binary_source.txt)
 fi
 
+cooling=.false.
+haardt_madau=.false.
+summary_arguments=()
+if (( thermal )); then
+    cooling=.true.
+    haardt_madau=.true.
+    sed -i -e 's/^  cooling=.false.$/  cooling=.true./' \
+        -e 's/^  haardt_madau=.false.$/  haardt_madau=.true./' \
+        -e '/^  haardt_madau=.true.$/a\  cooling_method=\x27original\x27\n  cooling_varmax=4.0d0\n  J21=0.0d0\n  z_reion=8.5d0' \
+        "$root/effective.nml"
+    for setting in "cooling_method='original'" 'cooling_varmax=4.0d0' 'J21=0.0d0' 'z_reion=8.5d0'; do
+        grep -Fxq "  $setting" "$root/effective.nml"
+    done
+    summary_arguments=(--expect-thermal)
+fi
+
 for setting in 'cosmo=.true.' 'hydro=.true.' 'pic=.true.' 'poisson=.true.' \
-    'sink=.false.' 'rt=.false.' 'dust_mass_enabled=.false.' 'cooling=.false.' \
+    'sink=.false.' 'rt=.false.' "radiation_transport='none'" 'dust_mass_enabled=.false.' \
+    "cooling=$cooling" "haardt_madau=$haardt_madau" 'neq_chem=.false.' 'self_shielding=.false.' \
     'metal=.false.' 't_star=0.0' 'eps_star=0.0' 'use_fftw=.true.' 'use_mond=.false.' \
     'levelmin=8' 'levelmax=12' 'boxlen=1.0' 'ivar_refine=0' 'ic_refmap_fixed=.true.' \
     "nstepmax=$nstepmax" 'noutput=1' "aout=$aout" 'tout=1.0d100' "outformat='hdf5'" \
@@ -152,6 +174,9 @@ else
     printf 'purpose=level-12 hydro initialization density diagnostic\nnstepmax=0 (initial coarse step possible)\nnoutput=1; aout=1.1; tout=1.0d100; foutput=fbackup=1000000000\nexpected_RAMSES_dumps=0\n' > "$root/output_policy.txt"
 fi
 if (( detailed )); then printf 'density_detail=required\n' >> "$root/output_policy.txt"; fi
+if (( thermal )); then
+    printf 'thermal=original_equilibrium_cooling_and_background_heating\nreionization_z=8.5\n' >> "$root/output_policy.txt"
+fi
 printf 'minimum_free_bytes=536870912000\nfree_bytes_before=%s\n' "$free_bytes" >> "$root/output_policy.txt"
 (cd "$root" && sha256sum ramses_final3d effective.nml template.nml.in job.sbatch solver_revision.txt \
     effective_namelist_path.txt output_policy.txt ic_source.txt selected_inputs.sha256 "${analysis_inputs[@]}" > inputs.sha256)
@@ -195,7 +220,7 @@ done > "$root/density_floor_final_pass.txt"
 analysis_artifacts=()
 if (( detailed )); then
     (cd "$root" && env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python3 -B \
-        lcdm_g434_density_floor_summary.py run.log density_floor_summary.json)
+        lcdm_g434_density_floor_summary.py run.log density_floor_summary.json "${summary_arguments[@]}")
     analysis_artifacts+=(density_floor_summary.json)
 fi
 snapshots=0
