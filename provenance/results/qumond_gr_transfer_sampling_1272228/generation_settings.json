@@ -1,0 +1,17 @@
+{
+  "camb_version": "1.6.5",
+  "H0": 67.36,
+  "omega_b": 0.0493017,
+  "omega_cdm": 0,
+  "ns": 0.965,
+  "As": 2.1e-09,
+  "mnu": 0,
+  "nnu": 3.046,
+  "k_per_logint": 102400,
+  "accuracy_boost": 5,
+  "l_accuracy_boost": 10,
+  "l_sample_boost": 5,
+  "kmax_Mpc_inv": 80,
+  "redshift": 49,
+  "scope": "full-range experimental GR CAMB transfer, not MOND perturbations or validated production IC."
+}

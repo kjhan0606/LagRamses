@@ -1,0 +1,613 @@
+{
+  "reference": "q_camb_full_l10_k102400_1272226",
+  "candidate_against_reference": "q_camb_full_l10_k51200_1271319",
+  "sampling_gate_limits": {
+    "rms_difference_over_reference_rms_max": 0.01,
+    "sign_disagreement_fraction_excluding_reference_near_zero_max": 0.001,
+    "near_zero_definition": "abs(reference transfer) < 0.01 times the weighted reference RMS in each k band"
+  },
+  "candidate_sampling_gate_pass": false,
+  "candidate_sampling_gate_by_field": {
+    "baryon_density": [
+      {
+        "k_range_h_Mpc": [
+          0.25,
+          0.5
+        ],
+        "rms_pass": true,
+        "sign_pass": true
+      },
+      {
+        "k_range_h_Mpc": [
+          0.5,
+          1.0
+        ],
+        "rms_pass": true,
+        "sign_pass": true
+      },
+      {
+        "k_range_h_Mpc": [
+          1.0,
+          2.0
+        ],
+        "rms_pass": true,
+        "sign_pass": true
+      },
+      {
+        "k_range_h_Mpc": [
+          2.0,
+          4.0
+        ],
+        "rms_pass": true,
+        "sign_pass": true
+      },
+      {
+        "k_range_h_Mpc": [
+          4.0,
+          8.0
+        ],
+        "rms_pass": true,
+        "sign_pass": true
+      },
+      {
+        "k_range_h_Mpc": [
+          8.0,
+          16.0
+        ],
+        "rms_pass": true,
+        "sign_pass": true
+      },
+      {
+        "k_range_h_Mpc": [
+          16.0,
+          32.0
+        ],
+        "rms_pass": false,
+        "sign_pass": false
+      },
+      {
+        "k_range_h_Mpc": [
+          32.0,
+          56.0
+        ],
+        "rms_pass": false,
+        "sign_pass": false
+      }
+    ],
+    "newtonian_baryon_velocity": [
+      {
+        "k_range_h_Mpc": [
+          0.25,
+          0.5
+        ],
+        "rms_pass": true,
+        "sign_pass": true
+      },
+      {
+        "k_range_h_Mpc": [
+          0.5,
+          1.0
+        ],
+        "rms_pass": true,
+        "sign_pass": true
+      },
+      {
+        "k_range_h_Mpc": [
+          1.0,
+          2.0
+        ],
+        "rms_pass": true,
+        "sign_pass": true
+      },
+      {
+        "k_range_h_Mpc": [
+          2.0,
+          4.0
+        ],
+        "rms_pass": true,
+        "sign_pass": true
+      },
+      {
+        "k_range_h_Mpc": [
+          4.0,
+          8.0
+        ],
+        "rms_pass": true,
+        "sign_pass": true
+      },
+      {
+        "k_range_h_Mpc": [
+          8.0,
+          16.0
+        ],
+        "rms_pass": true,
+        "sign_pass": true
+      },
+      {
+        "k_range_h_Mpc": [
+          16.0,
+          32.0
+        ],
+        "rms_pass": false,
+        "sign_pass": false
+      },
+      {
+        "k_range_h_Mpc": [
+          32.0,
+          56.0
+        ],
+        "rms_pass": false,
+        "sign_pass": false
+      }
+    ]
+  },
+  "runs": {
+    "q_camb_full_l10_k51200_1271319": {
+      "settings": {
+        "camb_version": "1.6.5",
+        "H0": 67.36,
+        "omega_b": 0.0493017,
+        "omega_cdm": 0,
+        "ns": 0.965,
+        "As": 2.1e-09,
+        "mnu": 0,
+        "nnu": 3.046,
+        "k_per_logint": 51200,
+        "accuracy_boost": 5,
+        "l_accuracy_boost": 10,
+        "l_sample_boost": 5,
+        "kmax_Mpc_inv": 80,
+        "redshift": 49,
+        "scope": "full-range experimental GR CAMB transfer, not MOND perturbations or validated production IC."
+      },
+      "fields": {
+        "baryon_density": [
+          {
+            "k_range_h_Mpc": [
+              0.25,
+              0.5
+            ],
+            "distinct_modes": 3,
+            "weighted_modes": 26,
+            "rms_difference_over_reference_rms": 1.429162236858212e-06,
+            "max_absolute_difference_over_reference_rms": 2.92487465906322e-06,
+            "sign_disagreement_fraction": 0.0,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0,
+            "reference_near_zero_fraction_below_1pct_rms": 0.3076923076923077
+          },
+          {
+            "k_range_h_Mpc": [
+              0.5,
+              1.0
+            ],
+            "distinct_modes": 10,
+            "weighted_modes": 224,
+            "rms_difference_over_reference_rms": 3.6398961035363315e-05,
+            "max_absolute_difference_over_reference_rms": 7.18649285376975e-05,
+            "sign_disagreement_fraction": 0.0,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0,
+            "reference_near_zero_fraction_below_1pct_rms": 0.21428571428571427
+          },
+          {
+            "k_range_h_Mpc": [
+              1.0,
+              2.0
+            ],
+            "distinct_modes": 40,
+            "weighted_modes": 1852,
+            "rms_difference_over_reference_rms": 0.0010329970373353888,
+            "max_absolute_difference_over_reference_rms": 0.002558336430783357,
+            "sign_disagreement_fraction": 0.0,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0,
+            "reference_near_zero_fraction_below_1pct_rms": 0.0
+          },
+          {
+            "k_range_h_Mpc": [
+              2.0,
+              4.0
+            ],
+            "distinct_modes": 159,
+            "weighted_modes": 14776,
+            "rms_difference_over_reference_rms": 0.00259074220958019,
+            "max_absolute_difference_over_reference_rms": 0.007000429428664892,
+            "sign_disagreement_fraction": 0.0,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0,
+            "reference_near_zero_fraction_below_1pct_rms": 0.008121277747698972
+          },
+          {
+            "k_range_h_Mpc": [
+              4.0,
+              8.0
+            ],
+            "distinct_modes": 634,
+            "weighted_modes": 118164,
+            "rms_difference_over_reference_rms": 0.004813604471994674,
+            "max_absolute_difference_over_reference_rms": 0.015564669488455847,
+            "sign_disagreement_fraction": 0.0,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0,
+            "reference_near_zero_fraction_below_1pct_rms": 0.008327409363257845
+          },
+          {
+            "k_range_h_Mpc": [
+              8.0,
+              16.0
+            ],
+            "distinct_modes": 2533,
+            "weighted_modes": 945708,
+            "rms_difference_over_reference_rms": 0.009393436377883462,
+            "max_absolute_difference_over_reference_rms": 0.028035671893069606,
+            "sign_disagreement_fraction": 0.00406044994860993,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 5.1380200639683496e-05,
+            "reference_near_zero_fraction_below_1pct_rms": 0.012155972033650979
+          },
+          {
+            "k_range_h_Mpc": [
+              16.0,
+              32.0
+            ],
+            "distinct_modes": 10133,
+            "weighted_modes": 7566332,
+            "rms_difference_over_reference_rms": 0.019026916363636865,
+            "max_absolute_difference_over_reference_rms": 0.057866570769037305,
+            "sign_disagreement_fraction": 0.007977445346040855,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0033166345549995226,
+            "reference_near_zero_fraction_below_1pct_rms": 0.009195472786549677
+          },
+          {
+            "k_range_h_Mpc": [
+              32.0,
+              56.0
+            ],
+            "distinct_modes": 20230,
+            "weighted_modes": 8130133,
+            "rms_difference_over_reference_rms": 0.03385469776141828,
+            "max_absolute_difference_over_reference_rms": 0.07264531701289674,
+            "sign_disagreement_fraction": 0.011741751334203266,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.008078843004802227,
+            "reference_near_zero_fraction_below_1pct_rms": 0.007369867135014889
+          }
+        ],
+        "newtonian_baryon_velocity": [
+          {
+            "k_range_h_Mpc": [
+              0.25,
+              0.5
+            ],
+            "distinct_modes": 3,
+            "weighted_modes": 26,
+            "rms_difference_over_reference_rms": 1.5307554048563112e-06,
+            "max_absolute_difference_over_reference_rms": 3.138660558892474e-06,
+            "sign_disagreement_fraction": 0.0,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0,
+            "reference_near_zero_fraction_below_1pct_rms": 0.3076923076923077
+          },
+          {
+            "k_range_h_Mpc": [
+              0.5,
+              1.0
+            ],
+            "distinct_modes": 10,
+            "weighted_modes": 224,
+            "rms_difference_over_reference_rms": 3.751924066482876e-05,
+            "max_absolute_difference_over_reference_rms": 7.409753223279957e-05,
+            "sign_disagreement_fraction": 0.0,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0,
+            "reference_near_zero_fraction_below_1pct_rms": 0.21428571428571427
+          },
+          {
+            "k_range_h_Mpc": [
+              1.0,
+              2.0
+            ],
+            "distinct_modes": 40,
+            "weighted_modes": 1852,
+            "rms_difference_over_reference_rms": 0.0010511136319230237,
+            "max_absolute_difference_over_reference_rms": 0.002602862605563499,
+            "sign_disagreement_fraction": 0.0,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0,
+            "reference_near_zero_fraction_below_1pct_rms": 0.0
+          },
+          {
+            "k_range_h_Mpc": [
+              2.0,
+              4.0
+            ],
+            "distinct_modes": 159,
+            "weighted_modes": 14776,
+            "rms_difference_over_reference_rms": 0.002601408484653646,
+            "max_absolute_difference_over_reference_rms": 0.007029344317929312,
+            "sign_disagreement_fraction": 0.0032485110990795887,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0,
+            "reference_near_zero_fraction_below_1pct_rms": 0.017866811044937737
+          },
+          {
+            "k_range_h_Mpc": [
+              4.0,
+              8.0
+            ],
+            "distinct_modes": 634,
+            "weighted_modes": 118164,
+            "rms_difference_over_reference_rms": 0.004840693217367229,
+            "max_absolute_difference_over_reference_rms": 0.01560550685442912,
+            "sign_disagreement_fraction": 0.0016248603635625064,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0,
+            "reference_near_zero_fraction_below_1pct_rms": 0.010358484817710978
+          },
+          {
+            "k_range_h_Mpc": [
+              8.0,
+              16.0
+            ],
+            "distinct_modes": 2533,
+            "weighted_modes": 945708,
+            "rms_difference_over_reference_rms": 0.009451840329371823,
+            "max_absolute_difference_over_reference_rms": 0.02822827850923633,
+            "sign_disagreement_fraction": 0.003992775782799765,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.00016265069265653523,
+            "reference_near_zero_fraction_below_1pct_rms": 0.011832404928371124
+          },
+          {
+            "k_range_h_Mpc": [
+              16.0,
+              32.0
+            ],
+            "distinct_modes": 10133,
+            "weighted_modes": 7566332,
+            "rms_difference_over_reference_rms": 0.019144267225933962,
+            "max_absolute_difference_over_reference_rms": 0.058385049321247294,
+            "sign_disagreement_fraction": 0.007377947465165419,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0034119343088061696,
+            "reference_near_zero_fraction_below_1pct_rms": 0.008050400114612999
+          },
+          {
+            "k_range_h_Mpc": [
+              32.0,
+              56.0
+            ],
+            "distinct_modes": 20230,
+            "weighted_modes": 8130133,
+            "rms_difference_over_reference_rms": 0.034119225997894576,
+            "max_absolute_difference_over_reference_rms": 0.07336446423210002,
+            "sign_disagreement_fraction": 0.011500672867221238,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.007750054003998341,
+            "reference_near_zero_fraction_below_1pct_rms": 0.007538130065030916
+          }
+        ]
+      }
+    },
+    "q_camb_full_l10_k102400_1272226": {
+      "settings": {
+        "camb_version": "1.6.5",
+        "H0": 67.36,
+        "omega_b": 0.0493017,
+        "omega_cdm": 0,
+        "ns": 0.965,
+        "As": 2.1e-09,
+        "mnu": 0,
+        "nnu": 3.046,
+        "k_per_logint": 102400,
+        "accuracy_boost": 5,
+        "l_accuracy_boost": 10,
+        "l_sample_boost": 5,
+        "kmax_Mpc_inv": 80,
+        "redshift": 49,
+        "scope": "full-range experimental GR CAMB transfer, not MOND perturbations or validated production IC."
+      },
+      "fields": {
+        "baryon_density": [
+          {
+            "k_range_h_Mpc": [
+              0.25,
+              0.5
+            ],
+            "distinct_modes": 3,
+            "weighted_modes": 26,
+            "rms_difference_over_reference_rms": 0.0,
+            "max_absolute_difference_over_reference_rms": 0.0,
+            "sign_disagreement_fraction": 0.0,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0,
+            "reference_near_zero_fraction_below_1pct_rms": 0.3076923076923077
+          },
+          {
+            "k_range_h_Mpc": [
+              0.5,
+              1.0
+            ],
+            "distinct_modes": 10,
+            "weighted_modes": 224,
+            "rms_difference_over_reference_rms": 0.0,
+            "max_absolute_difference_over_reference_rms": 0.0,
+            "sign_disagreement_fraction": 0.0,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0,
+            "reference_near_zero_fraction_below_1pct_rms": 0.21428571428571427
+          },
+          {
+            "k_range_h_Mpc": [
+              1.0,
+              2.0
+            ],
+            "distinct_modes": 40,
+            "weighted_modes": 1852,
+            "rms_difference_over_reference_rms": 0.0,
+            "max_absolute_difference_over_reference_rms": 0.0,
+            "sign_disagreement_fraction": 0.0,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0,
+            "reference_near_zero_fraction_below_1pct_rms": 0.0
+          },
+          {
+            "k_range_h_Mpc": [
+              2.0,
+              4.0
+            ],
+            "distinct_modes": 159,
+            "weighted_modes": 14776,
+            "rms_difference_over_reference_rms": 0.0,
+            "max_absolute_difference_over_reference_rms": 0.0,
+            "sign_disagreement_fraction": 0.0,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0,
+            "reference_near_zero_fraction_below_1pct_rms": 0.008121277747698972
+          },
+          {
+            "k_range_h_Mpc": [
+              4.0,
+              8.0
+            ],
+            "distinct_modes": 634,
+            "weighted_modes": 118164,
+            "rms_difference_over_reference_rms": 0.0,
+            "max_absolute_difference_over_reference_rms": 0.0,
+            "sign_disagreement_fraction": 0.0,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0,
+            "reference_near_zero_fraction_below_1pct_rms": 0.008327409363257845
+          },
+          {
+            "k_range_h_Mpc": [
+              8.0,
+              16.0
+            ],
+            "distinct_modes": 2533,
+            "weighted_modes": 945708,
+            "rms_difference_over_reference_rms": 0.0,
+            "max_absolute_difference_over_reference_rms": 0.0,
+            "sign_disagreement_fraction": 0.0,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0,
+            "reference_near_zero_fraction_below_1pct_rms": 0.012155972033650979
+          },
+          {
+            "k_range_h_Mpc": [
+              16.0,
+              32.0
+            ],
+            "distinct_modes": 10133,
+            "weighted_modes": 7566332,
+            "rms_difference_over_reference_rms": 0.0,
+            "max_absolute_difference_over_reference_rms": 0.0,
+            "sign_disagreement_fraction": 0.0,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0,
+            "reference_near_zero_fraction_below_1pct_rms": 0.009195472786549677
+          },
+          {
+            "k_range_h_Mpc": [
+              32.0,
+              56.0
+            ],
+            "distinct_modes": 20230,
+            "weighted_modes": 8130133,
+            "rms_difference_over_reference_rms": 0.0,
+            "max_absolute_difference_over_reference_rms": 0.0,
+            "sign_disagreement_fraction": 0.0,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0,
+            "reference_near_zero_fraction_below_1pct_rms": 0.007369867135014889
+          }
+        ],
+        "newtonian_baryon_velocity": [
+          {
+            "k_range_h_Mpc": [
+              0.25,
+              0.5
+            ],
+            "distinct_modes": 3,
+            "weighted_modes": 26,
+            "rms_difference_over_reference_rms": 0.0,
+            "max_absolute_difference_over_reference_rms": 0.0,
+            "sign_disagreement_fraction": 0.0,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0,
+            "reference_near_zero_fraction_below_1pct_rms": 0.3076923076923077
+          },
+          {
+            "k_range_h_Mpc": [
+              0.5,
+              1.0
+            ],
+            "distinct_modes": 10,
+            "weighted_modes": 224,
+            "rms_difference_over_reference_rms": 0.0,
+            "max_absolute_difference_over_reference_rms": 0.0,
+            "sign_disagreement_fraction": 0.0,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0,
+            "reference_near_zero_fraction_below_1pct_rms": 0.21428571428571427
+          },
+          {
+            "k_range_h_Mpc": [
+              1.0,
+              2.0
+            ],
+            "distinct_modes": 40,
+            "weighted_modes": 1852,
+            "rms_difference_over_reference_rms": 0.0,
+            "max_absolute_difference_over_reference_rms": 0.0,
+            "sign_disagreement_fraction": 0.0,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0,
+            "reference_near_zero_fraction_below_1pct_rms": 0.0
+          },
+          {
+            "k_range_h_Mpc": [
+              2.0,
+              4.0
+            ],
+            "distinct_modes": 159,
+            "weighted_modes": 14776,
+            "rms_difference_over_reference_rms": 0.0,
+            "max_absolute_difference_over_reference_rms": 0.0,
+            "sign_disagreement_fraction": 0.0,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0,
+            "reference_near_zero_fraction_below_1pct_rms": 0.017866811044937737
+          },
+          {
+            "k_range_h_Mpc": [
+              4.0,
+              8.0
+            ],
+            "distinct_modes": 634,
+            "weighted_modes": 118164,
+            "rms_difference_over_reference_rms": 0.0,
+            "max_absolute_difference_over_reference_rms": 0.0,
+            "sign_disagreement_fraction": 0.0,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0,
+            "reference_near_zero_fraction_below_1pct_rms": 0.010358484817710978
+          },
+          {
+            "k_range_h_Mpc": [
+              8.0,
+              16.0
+            ],
+            "distinct_modes": 2533,
+            "weighted_modes": 945708,
+            "rms_difference_over_reference_rms": 0.0,
+            "max_absolute_difference_over_reference_rms": 0.0,
+            "sign_disagreement_fraction": 0.0,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0,
+            "reference_near_zero_fraction_below_1pct_rms": 0.011832404928371124
+          },
+          {
+            "k_range_h_Mpc": [
+              16.0,
+              32.0
+            ],
+            "distinct_modes": 10133,
+            "weighted_modes": 7566332,
+            "rms_difference_over_reference_rms": 0.0,
+            "max_absolute_difference_over_reference_rms": 0.0,
+            "sign_disagreement_fraction": 0.0,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0,
+            "reference_near_zero_fraction_below_1pct_rms": 0.008050400114612999
+          },
+          {
+            "k_range_h_Mpc": [
+              32.0,
+              56.0
+            ],
+            "distinct_modes": 20230,
+            "weighted_modes": 8130133,
+            "rms_difference_over_reference_rms": 0.0,
+            "max_absolute_difference_over_reference_rms": 0.0,
+            "sign_disagreement_fraction": 0.0,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0,
+            "reference_near_zero_fraction_below_1pct_rms": 0.007538130065030916
+          }
+        ]
+      }
+    }
+  },
+  "scope": "Signed transfer comparisons at all distinct parent 256^3 lattice k up to the 256^3 parent corner, 55.72 h/Mpc; logarithmic-k linear interpolation, weighted by mode multiplicity. The sampling gate evaluates only 51200-versus-102400 interpolation sensitivity for this baryon-only GR CAMB calculation. Passing does not validate a MOND transfer or cosmological QUMOND initial conditions."
+}

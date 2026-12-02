@@ -1,0 +1,9 @@
+purpose=compare signed baryon-only GR CAMB transfer sampling
+candidate_k_per_logint=51200
+reference_k_per_logint=102400
+kmax_Mpc_inv=80
+redshift=49
+ramses_snapshot_count=0
+reference_path=/gpfs/kjhan/RAR_QUMOND/analysis/q_camb_full_l10_k102400_1272226
+candidate_path=/gpfs/kjhan/RAR_QUMOND/analysis/q_camb_full_l10_k51200_1271319
+free_bytes_before=157252476469248
