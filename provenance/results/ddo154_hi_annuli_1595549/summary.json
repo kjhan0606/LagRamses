@@ -1,0 +1,73 @@
+{
+  "scope": "fixed-geometry HI sensitivity analysis, without helium; no adopted mass model",
+  "mask": "exported zeros include blanked pixels; the signed and positivity-clipped profiles are scenarios, not confidence bounds",
+  "geometry": "SPARC distance and one inclination; Iorio et al. Table 2 center, PA and alternative inclination; no warp fit",
+  "published_fluxes_jy_km_s": {
+    "hunter_2012_robust_map": 89.54568045240823,
+    "iorio_2017_smoothed_natural_cube": 77.82067388362987,
+    "carignan_purton_1998_combined_drao_vla": 105.0
+  },
+  "published_flux_scope": "different weighting, masking and baseline coverage; comparisons are descriptive and do not rescale either map",
+  "maps": [
+    {
+      "file": "DDO154_NA_X0_P_R.FITS",
+      "distance_mpc": 4.04,
+      "inclination_deg": 64.0,
+      "pa_deg": 226.1,
+      "signed_map_sum_jy_beam_inv_m_s": 7096008.563234968,
+      "total_signed_flux_jy_km_s": 79.21732963050258,
+      "total_signed_hi_mass_msun": 304619860.45522285,
+      "hi_mass_inside_420_arcsec_msun": 278220580.0601579,
+      "fractional_flux_difference_from_published": {
+        "hunter_2012_robust_map": -0.11534169788787274,
+        "iorio_2017_smoothed_natural_cube": 0.0179471042484316,
+        "carignan_purton_1998_combined_drao_vla": -0.24554924161426117
+      }
+    },
+    {
+      "file": "DDO154_NA_X0_P_R.FITS",
+      "distance_mpc": 4.04,
+      "inclination_deg": 67.9,
+      "pa_deg": 226.1,
+      "signed_map_sum_jy_beam_inv_m_s": 7096008.563234968,
+      "total_signed_flux_jy_km_s": 79.21732963050258,
+      "total_signed_hi_mass_msun": 304619860.45522285,
+      "hi_mass_inside_420_arcsec_msun": 269916564.5678457,
+      "fractional_flux_difference_from_published": {
+        "hunter_2012_robust_map": -0.11534169788787274,
+        "iorio_2017_smoothed_natural_cube": 0.0179471042484316,
+        "carignan_purton_1998_combined_drao_vla": -0.24554924161426117
+      }
+    },
+    {
+      "file": "DDO154_R_X0_P_R.FITS",
+      "distance_mpc": 4.04,
+      "inclination_deg": 64.0,
+      "pa_deg": 226.1,
+      "signed_map_sum_jy_beam_inv_m_s": 2220598.2116365163,
+      "total_signed_flux_jy_km_s": 88.65203044499874,
+      "total_signed_hi_mass_msun": 340899766.1141732,
+      "hi_mass_inside_420_arcsec_msun": 304029880.4023976,
+      "fractional_flux_difference_from_published": {
+        "hunter_2012_robust_map": -0.009979822621197787,
+        "iorio_2017_smoothed_natural_cube": 0.13918353595299982,
+        "carignan_purton_1998_combined_drao_vla": -0.1556949481428691
+      }
+    },
+    {
+      "file": "DDO154_R_X0_P_R.FITS",
+      "distance_mpc": 4.04,
+      "inclination_deg": 67.9,
+      "pa_deg": 226.1,
+      "signed_map_sum_jy_beam_inv_m_s": 2220598.2116365163,
+      "total_signed_flux_jy_km_s": 88.65203044499874,
+      "total_signed_hi_mass_msun": 340899766.1141732,
+      "hi_mass_inside_420_arcsec_msun": 295191980.57682097,
+      "fractional_flux_difference_from_published": {
+        "hunter_2012_robust_map": -0.009979822621197787,
+        "iorio_2017_smoothed_natural_cube": 0.13918353595299982,
+        "carignan_purton_1998_combined_drao_vla": -0.1556949481428691
+      }
+    }
+  ]
+}

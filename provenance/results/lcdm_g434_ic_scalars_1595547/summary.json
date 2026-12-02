@@ -1,0 +1,65 @@
+{
+  "scope": "raw IC arrays and same-level refmap overlap; not an AMR leaf inventory",
+  "levels": {
+    "8": {
+      "cells": 16777216,
+      "delta_min": -0.7381674647331238,
+      "delta_le_minus_one_count": 0,
+      "refmap_one_count": 12397,
+      "delta_le_minus_one_in_refmap_one": 0,
+      "tracer_min": 0.0,
+      "tracer_max": 1.0,
+      "tracer_nonzero_count": 12397,
+      "tracer_above_half_count": 12397,
+      "tracer_above_half_in_refmap_one": 12397
+    },
+    "9": {
+      "cells": 705888,
+      "delta_min": -0.7566648721694946,
+      "delta_le_minus_one_count": 0,
+      "refmap_one_count": 91327,
+      "delta_le_minus_one_in_refmap_one": 0,
+      "tracer_min": 0.0,
+      "tracer_max": 1.0,
+      "tracer_nonzero_count": 91327,
+      "tracer_above_half_count": 91327,
+      "tracer_above_half_in_refmap_one": 91327
+    },
+    "10": {
+      "cells": 3006640,
+      "delta_min": -0.9135082364082336,
+      "delta_le_minus_one_count": 0,
+      "refmap_one_count": 700107,
+      "delta_le_minus_one_in_refmap_one": 0,
+      "tracer_min": 0.0,
+      "tracer_max": 1.0,
+      "tracer_nonzero_count": 700107,
+      "tracer_above_half_count": 700107,
+      "tracer_above_half_in_refmap_one": 700107
+    },
+    "11": {
+      "cells": 16497744,
+      "delta_min": -1.1017513275146484,
+      "delta_le_minus_one_count": 1,
+      "refmap_one_count": 5481071,
+      "delta_le_minus_one_in_refmap_one": 1,
+      "tracer_min": 0.0,
+      "tracer_max": 1.0,
+      "tracer_nonzero_count": 5481071,
+      "tracer_above_half_count": 5481071,
+      "tracer_above_half_in_refmap_one": 5481071
+    },
+    "12": {
+      "cells": 105383424,
+      "delta_min": -1.3994160890579224,
+      "delta_le_minus_one_count": 88,
+      "refmap_one_count": 43848568,
+      "delta_le_minus_one_in_refmap_one": 33,
+      "tracer_min": 0.0,
+      "tracer_max": 1.0,
+      "tracer_nonzero_count": 43848568,
+      "tracer_above_half_count": 43848568,
+      "tracer_above_half_in_refmap_one": 43848568
+    }
+  }
+}
