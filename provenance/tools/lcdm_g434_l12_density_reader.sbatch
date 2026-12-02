@@ -13,14 +13,27 @@ umask 077
 ulimit -c 0
 
 project=/home/kjhan/BackUP/rar
+repo=$project/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 ic=$base/initial_conditions/lcdm_g434_multifluid_l12_1594575
 template=$project/configs/lcdm_grafic_n256_reader_preflight_20261103.nml.in
 build=$base/builds/rar_ic_density_diag_20261111
-root=$base/runs/lcdm_g434_l12_density_reader_${SLURM_JOB_ID:?}
 source_revision=632d466645a66dabb79f8349cd7a8b0224cbeefa
 executable_sha=1f9b29d95bfbc2e5c7f83948a6d2cd011640366c3ad493178c562c65d5fab4e5
 template_sha=b8782fd4e0e06eae478c97d4206c22a10370c0b9747d2187eca9a15ac56658fd
+run_name=lcdm_g434_l12_density_reader
+coverage_revision=
+analysis_inputs=()
+if [[ "$#" -eq 2 && "$1" == --coverage ]]; then
+    coverage_revision=$2
+    test "$(git -C "$repo" rev-parse "$coverage_revision^{commit}")" = "$coverage_revision"
+    cmp "$0" <(git -C "$repo" show "$coverage_revision:provenance/tools/lcdm_g434_l12_density_reader.sbatch")
+    run_name=lcdm_g434_l12_coverage
+elif [[ "$#" -ne 0 ]]; then
+    printf 'usage: %s [--coverage FULL_GIT_REVISION]\n' "$0" >&2
+    exit 2
+fi
+root=$base/runs/${run_name}_${SLURM_JOB_ID:?}
 
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
@@ -49,7 +62,7 @@ for level in 8 9 10 11 12; do
     ln -s "$ic/ics/level_$padded" "$root/ic$level"
 done
 
-# Keep the tested group 205 hydro reader physics and output schedule.
+# Keep the tested group 205 hydro reader physics.
 # The extra rank and memory headroom covers the larger level-12 region.
 # Fixed capacities turn insufficient headroom into an explicit failed run.
 awk '
@@ -65,19 +78,40 @@ awk '
   {print}
 ' "$root/template.nml.in" > "$root/effective.nml"
 
+if [[ -n "$coverage_revision" ]]; then
+    sed -i -e 's/^  nstepmax=0$/  nstepmax=8/' \
+        -e 's/^  aout=1.1$/  aout=0.022\n  match_aout=.true./' "$root/effective.nml"
+    nstepmax=8
+    aout=0.022
+    grep -Fxq '  match_aout=.true.' "$root/effective.nml"
+    for tool in lcdm_g205_spatial_refinement_z49.py lcdm_g434_spatial_refinement.py; do
+        git -C "$repo" show "$coverage_revision:provenance/tools/$tool" > "$root/$tool"
+        analysis_inputs+=("$tool")
+    done
+    printf '%s\n' "$coverage_revision" > "$root/analysis_revision.txt"
+    analysis_inputs+=(analysis_revision.txt)
+else
+    nstepmax=0
+    aout=1.1
+fi
+
 for setting in 'cosmo=.true.' 'hydro=.true.' 'pic=.true.' 'poisson=.true.' \
     'sink=.false.' 'rt=.false.' 'dust_mass_enabled=.false.' 'cooling=.false.' \
     'metal=.false.' 't_star=0.0' 'eps_star=0.0' 'use_fftw=.true.' 'use_mond=.false.' \
     'levelmin=8' 'levelmax=12' 'boxlen=1.0' 'ivar_refine=0' 'ic_refmap_fixed=.true.' \
-    'nstepmax=0' 'noutput=1' 'aout=1.1' 'tout=1.0d100' \
+    "nstepmax=$nstepmax" 'noutput=1' "aout=$aout" 'tout=1.0d100' "outformat='hdf5'" \
     'foutput=1000000000' 'fbackup=1000000000' 'abort_on_mg_nonconvergence=.true.'; do
     grep -Fxq "  $setting" "$root/effective.nml"
 done
 printf '%s\n' "$root/effective.nml" > "$root/effective_namelist_path.txt"
-printf 'purpose=level-12 hydro initialization density diagnostic\nnstepmax=0 (initial coarse step possible)\nnoutput=1; aout=1.1; tout=1.0d100; foutput=fbackup=1000000000\nexpected_RAMSES_dumps=0\nminimum_free_bytes=536870912000\nfree_bytes_before=%s\n' \
-    "$free_bytes" > "$root/output_policy.txt"
+if [[ -n "$coverage_revision" ]]; then
+    printf 'purpose=measure early spatial coverage of fine and coarse CDM particles\nnstepmax=8; noutput=1; aout=0.022 (z=44.4545); match_aout=true\ntout=1.0d100; foutput=fbackup=1000000000\nexpected_RAMSES_dumps=1\nexpected_dump_bytes=20900000000..28100000000\npostrun_dump_budget_bytes=51539607552\n' > "$root/output_policy.txt"
+else
+    printf 'purpose=level-12 hydro initialization density diagnostic\nnstepmax=0 (initial coarse step possible)\nnoutput=1; aout=1.1; tout=1.0d100; foutput=fbackup=1000000000\nexpected_RAMSES_dumps=0\n' > "$root/output_policy.txt"
+fi
+printf 'minimum_free_bytes=536870912000\nfree_bytes_before=%s\n' "$free_bytes" >> "$root/output_policy.txt"
 (cd "$root" && sha256sum ramses_final3d effective.nml template.nml.in job.sbatch solver_revision.txt \
-    effective_namelist_path.txt output_policy.txt selected_inputs.sha256 > inputs.sha256)
+    effective_namelist_path.txt output_policy.txt selected_inputs.sha256 "${analysis_inputs[@]}" > inputs.sha256)
 
 export OMP_NUM_THREADS=1 OMP_DYNAMIC=FALSE
 export I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
@@ -91,7 +125,7 @@ done
 if grep -Eiq 'ERROR:|FATAL:|Aborting|GRID_CAPACITY_FIXED|GRID_GROW|WARN: Fine multigrid Poisson failed to converge|NaN/Inf detected|NaN detected|Floating point exception|segmentation fault|\[RAR_AMR_MAP\] source=density' "$root/run.log"; then
     exit 1
 fi
-if compgen -G "$root/output_[0-9]*" >/dev/null || compgen -G "$root/backup_[0-9]*" >/dev/null; then
+if compgen -G "$root/backup_[0-9]*" >/dev/null; then
     exit 1
 fi
 awk '
@@ -115,7 +149,30 @@ for level in 8 9 10 11 12; do
     grep -Fq "[RAR_IC_DENSITY] level=$level " "$root/density_floor_all_passes.txt"
     grep -F "[RAR_IC_DENSITY] level=$level " "$root/density_floor_all_passes.txt" | tail -n 1
 done > "$root/density_floor_final_pass.txt"
+analysis_artifacts=()
+snapshots=0
+mapfile -t output_dirs < <(compgen -G "$root/output_[0-9]*" || true)
+if [[ -n "$coverage_revision" ]]; then
+    snapshots=1
+    test "${#output_dirs[@]}" -eq "$snapshots"
+    test "${output_dirs[0]}" = "$root/output_00001"
+    test -f "$root/output_00001/COMPLETE"
+    snapshot=output_00001/data_00001.h5
+    test -s "$root/$snapshot"
+    bytes=$(stat -c %s "$root/$snapshot")
+    test "$bytes" -le 51539607552
+    (cd "$root" && sha256sum "$snapshot" > snapshot.sha256)
+    snapshot_sha256=$(awk 'NR==1 {print $1}' "$root/snapshot.sha256")
+    export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+    (cd "$root" && env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python3 -B \
+        lcdm_g434_spatial_refinement.py "$snapshot" "$snapshot_sha256" spatial_coverage.json)
+    printf 'RAMSES_dump_bytes=%s\n' "$bytes" > measured_output.txt
+    analysis_artifacts+=(snapshot.sha256 spatial_coverage.json measured_output.txt)
+else
+    test "${#output_dirs[@]}" -eq 0
+fi
 (cd "$root" && sha256sum -c inputs.sha256 --status &&
-    sha256sum inputs.sha256 run.log density_floor_all_passes.txt density_floor_final_pass.txt > artifacts.sha256 &&
+    sha256sum inputs.sha256 run.log density_floor_all_passes.txt density_floor_final_pass.txt \
+        "${analysis_artifacts[@]}" > artifacts.sha256 &&
     sha256sum -c artifacts.sha256 --status)
-printf 'diagnostic=complete\nphysics_review=required\nRAMSES_dumps=0\n' > "$root/COMPLETE"
+printf 'diagnostic=complete\nphysics_review=required\nRAMSES_dumps=%s\n' "$snapshots" > "$root/COMPLETE"
