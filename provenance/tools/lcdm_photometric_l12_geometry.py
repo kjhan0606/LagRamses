@@ -2,6 +2,7 @@
 """Check traced-region coverage and the generated GRAFIC fields."""
 
 import configparser
+from contextlib import ExitStack
 import json
 import re
 import struct
@@ -69,51 +70,83 @@ def read_plane(stream, nx, ny, path):
     return plane.reshape(ny, nx)
 
 
+def update_extrema(limit, data):
+    limit["min"] = min(limit["min"], float(data.min()))
+    limit["max"] = max(limit["max"], float(data.max()))
+
+
+def scan_fields(directory, trace):
+    paths = {field: directory / field for field in fields}
+    stats = {field: {"min": float("inf"), "max": float("-inf")} for field in fields}
+    stats["ic_refmap"].update(one_count=0, trace_cells_covered=0)
+    stats["ic_deltab"]["delta_le_minus_one_count"] = 0
+    density_marked = {"min": float("inf"), "max": float("-inf"), "delta_le_minus_one_count": 0}
+    velocity_names = ("baryon_speed_km_s", "cdm_speed_km_s", "baryon_cdm_relative_speed_km_s")
+    sum_squares = np.zeros(3, dtype=np.float64)
+    max_squares = np.zeros(3, dtype=np.float64)
+
+    with ExitStack() as stack:
+        streams = {name: stack.enter_context(FortranFile(path, "r")) for name, path in paths.items()}
+        headers = {name: read_header(streams[name], path) for name, path in paths.items()}
+        if len(set(headers.values())) != 1:
+            raise ValueError(f"Field headers differ in {directory}")
+        nx, ny, nz = headers["ic_refmap"][:3]
+        for z in range(nz):
+            mask = read_plane(streams["ic_refmap"], nx, ny, paths["ic_refmap"])
+            selected = mask == 1
+            if not np.all((mask == 0) | selected):
+                raise ValueError(f"Nonbinary refinement mask in {paths['ic_refmap']}")
+            update_extrema(stats["ic_refmap"], mask)
+            count = int(np.count_nonzero(selected))
+            stats["ic_refmap"]["one_count"] += count
+            if trace is not None:
+                in_plane = trace[trace[:, 2] == z]
+                stats["ic_refmap"]["trace_cells_covered"] += int(selected[in_plane[:, 1], in_plane[:, 0]].sum())
+
+            components = {}
+            for name in fields[1:]:
+                plane = read_plane(streams[name], nx, ny, paths[name])
+                update_extrema(stats[name], plane)
+                if name == "ic_deltab":
+                    nonpositive = plane <= -1
+                    stats[name]["delta_le_minus_one_count"] += int(np.count_nonzero(nonpositive))
+                    if count:
+                        update_extrema(density_marked, plane[selected])
+                        density_marked["delta_le_minus_one_count"] += int(np.count_nonzero(nonpositive & selected))
+                elif count and name.startswith("ic_vel"):
+                    components[name] = plane[selected].astype(np.float64)
+
+            if count:
+                baryon = np.stack([components[f"ic_velb{axis}"] for axis in "xyz"])
+                cdm = np.stack([components[f"ic_velc{axis}"] for axis in "xyz"])
+                for i, velocity in enumerate((baryon, cdm, baryon - cdm)):
+                    speed_squared = np.einsum("ij,ij->j", velocity, velocity)
+                    sum_squares[i] += speed_squared.sum()
+                    max_squares[i] = max(max_squares[i], speed_squared.max())
+
+    active = stats["ic_refmap"]["one_count"]
+    if not active:
+        raise ValueError(f"Empty refinement mask in {directory}")
+    if trace is None:
+        del stats["ic_refmap"]["trace_cells_covered"]
+    velocities_marked = {
+        name: {"rms": float(np.sqrt(total / active)), "max": float(np.sqrt(maximum))}
+        for name, total, maximum in zip(velocity_names, sum_squares, max_squares)
+    }
+    return {"shape_xyz": [nx, ny, nz], "fields": stats, "refmap_marked_fields": {
+        "cell_count": active, "ic_deltab": density_marked, **velocities_marked,
+    }}
+
+
 levels = {}
 for level in range(levelmin, levelmax + 1):
-    directory = root / "ics" / f"level_{level:03d}"
-    headers = {}
-    stats = {}
-    for field in fields:
-        path = directory / field
-        with FortranFile(path, "r") as stream:
-            header = read_header(stream, path)
-            headers[field] = header
-            nx, ny, nz = header[:3]
-            minimum, maximum = float("inf"), float("-inf")
-            nonpositive_density = 0
-            active = 0
-            covered = 0
-            for z in range(nz):
-                plane = read_plane(stream, nx, ny, path)
-                minimum = min(minimum, float(plane.min()))
-                maximum = max(maximum, float(plane.max()))
-                if field == "ic_refmap":
-                    if not np.all((plane == 0) | (plane == 1)):
-                        raise ValueError(f"Nonbinary refinement mask in {path}")
-                    active += int(np.count_nonzero(plane))
-                    if level == 8:
-                        in_plane = registered[registered[:, 2] == z]
-                        covered += int(np.count_nonzero(plane[in_plane[:, 1], in_plane[:, 0]]))
-                elif field == "ic_deltab":
-                    nonpositive_density += int(np.count_nonzero(plane <= -1))
-            stats[field] = {"min": minimum, "max": maximum}
-            if field == "ic_refmap":
-                stats[field]["one_count"] = active
-                if level == 8:
-                    stats[field]["trace_cells_covered"] = covered
-            if field == "ic_deltab":
-                stats[field]["delta_le_minus_one_count"] = nonpositive_density
-    if len(set(headers.values())) != 1:
-        raise ValueError(f"Field headers differ at level {level}")
-    if stats["ic_refmap"]["one_count"] == 0:
-        raise ValueError(f"Empty refinement mask at level {level}")
+    result = scan_fields(root / "ics" / f"level_{level:03d}", registered if level == 8 else None)
     if level == 8:
-        if headers["ic_refmap"][:3] != (256, 256, 256):
+        if result["shape_xyz"] != [256, 256, 256]:
             raise ValueError("Unexpected base grid")
-        if stats["ic_refmap"]["trace_cells_covered"] != len(cells):
+        if result["fields"]["ic_refmap"]["trace_cells_covered"] != len(cells):
             raise ValueError("Base refinement mask does not cover all trace points")
-    levels[str(level)] = {"shape_xyz": list(headers["ic_refmap"][:3]), "fields": stats}
+    levels[str(level)] = result
 
 report = {
     "status": "GRAFIC_GEOMETRY_AND_FINITE_FIELDS_CHECKED",
@@ -122,8 +155,8 @@ report = {
     "traced_parent_cells": len(cells),
     "levels": levels,
     "scope": (
-        "The density counts cover raw arrays, including possible buffer or covered cells. "
-        "They are not an AMR leaf inventory or proof of a physical hydro state. "
+        "The field statistics cover full arrays, and the marked statistics apply the same-level GRAFIC mask. "
+        "Both precede the RAMSES hierarchy construction and hydro initialization. "
         "Power normalization, evolved halo membership and contamination require additional checks."
     ),
 }
