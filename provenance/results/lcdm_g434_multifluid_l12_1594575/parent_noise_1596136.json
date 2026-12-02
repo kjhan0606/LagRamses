@@ -1,0 +1,22 @@
+{
+  "slurm_job": 1596136,
+  "run": "/gpfs/kjhan/RAR_QUMOND/initial_conditions/lcdm_g434_multifluid_l12_enclosing_1596136",
+  "shift_in_base_cells_xyz": [
+    -50,
+    119,
+    10
+  ],
+  "level_8_white_noise_sha256": "29770383bde826f685e2c70c33b807cccc5cf1e7e9a3e5133320e86a9b2efc8f",
+  "registered_level_8_white_noise_sha256": "77e0880f34eb99740251fa6f85127b3e98ce066af441304deb3a3b8747201ff9",
+  "reference_registered_level_8_white_noise_sha256": "a15a81df64e8095399851cc8ce48a0c20434534da920d51f23416e13128c7bbf",
+  "registered_parent_noise_bitwise_equal": false,
+  "registered_noise_comparison": {
+    "exactly_equal_samples": 13465952,
+    "total_samples": 16777216,
+    "rms_difference": 1.0278642776323657e-17,
+    "max_absolute_difference": 2.7755575615628914e-17,
+    "reference_rms": 1.0001424328725788,
+    "max_absolute_difference_limit": 1.776609851007611e-15,
+    "agrees_to_roundoff": true
+  }
+}

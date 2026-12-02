@@ -124,7 +124,8 @@ printf 'actual_ic_and_work_bytes=%s\n' "$output_bytes" >> "$root/storage_policy.
 
 if [[ "$variant" == --enclosing ]]; then
     grep -Eq 'Density calculation took .* with 1 threads' "$root/music.log"
-    env -u LD_LIBRARY_PATH "$python" "$root/lcdm_g434_enclosing.py" verify "$root" "$root/parent_noise_hashes.json"
+    env -u LD_LIBRARY_PATH "$python" "$root/lcdm_g434_enclosing.py" verify "$root" "$root/parent_noise_hashes.json" \
+        "$base/initial_conditions" "$root/enclosing_audit.json"
 fi
 env -u LD_LIBRARY_PATH "$python" \
     "$root/lcdm_photometric_l12_geometry.py" "$root" 434 2196 > "$root/geometry_audit.log"

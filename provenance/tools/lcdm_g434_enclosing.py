@@ -49,7 +49,55 @@ def noise_digests(path, shift):
         return sha256(data).hexdigest(), registered_hash(data, shift, GRID_SIZE)
 
 
-def verify(root, reference):
+def compare_noise(path, shift, reference_path, reference_shift):
+    shape = (GRID_SIZE,) * 3
+    first, second = [np.memmap(file, dtype='<f8', mode='r', offset=HEADER.size, shape=shape)
+                     for file in (path, reference_path)]
+    dx, dy, dz = np.asarray(shift) - reference_shift
+    sum_squared, reference_sum_squared, max_abs, exact_count = 0.0, 0.0, 0.0, 0
+    for x in range(GRID_SIZE):
+        candidate = np.roll(first[(x + dx) % GRID_SIZE], (-dy, -dz), axis=(0, 1))
+        anchor = second[x]
+        if not np.isfinite(candidate).all() or not np.isfinite(anchor).all():
+            raise ValueError('nonfinite level-8 white noise')
+        diff = candidate - anchor
+        sum_squared += float(np.sum(diff**2))
+        reference_sum_squared += float(np.sum(anchor**2))
+        max_abs = max(max_abs, float(np.max(np.abs(diff))))
+        exact_count += int(np.count_nonzero(diff == 0))
+    count = GRID_SIZE**3
+    reference_rms = (reference_sum_squared / count)**0.5
+    tolerance = 8 * np.finfo(float).eps * reference_rms
+    return {
+        'exactly_equal_samples': exact_count,
+        'total_samples': count,
+        'rms_difference': (sum_squared / count)**0.5,
+        'max_absolute_difference': max_abs,
+        'reference_rms': reference_rms,
+        'max_absolute_difference_limit': tolerance,
+        'agrees_to_roundoff': bool(reference_rms > 0 and max_abs <= tolerance),
+    }
+
+
+def audit_parent_noise(run, reference, archive, shift):
+    candidate = run / 'g434/wnoise_0008.bin'
+    raw, registered = noise_digests(candidate, shift)
+    anchor = json.loads(reference.read_text())['cases']['group434_lcdm_zoom']
+    reference_path = archive / anchor['file']
+    reference_shift = anchor['domain_shift_xyz_cells']
+    reference_raw, reference_registered = noise_digests(reference_path, reference_shift)
+    if (reference_raw != anchor['raw_sha256'] or reference_registered != anchor['registered_sha256']):
+        raise ValueError('the archived Group 434 phase reference failed its checksums')
+    return {
+        'level_8_white_noise_sha256': raw,
+        'registered_level_8_white_noise_sha256': registered,
+        'reference_registered_level_8_white_noise_sha256': reference_registered,
+        'registered_parent_noise_bitwise_equal': registered == reference_registered,
+        'registered_noise_comparison': compare_noise(candidate, shift, reference_path, reference_shift),
+    }
+
+
+def verify(root, reference, archive, output):
     points = np.loadtxt(root / 'g434/points.txt')
     if points.shape != (2196, 3) or not np.isfinite(points).all() or np.any((points < 0) | (points >= 1)):
         raise ValueError('invalid Group 434 trace points')
@@ -62,24 +110,18 @@ def verify(root, reference):
     shift = tuple(map(int, matches[0]))
     mask, offset, _ = read_finest_mask(root / 'ics/level_012/ic_refmap')
     counts = coverage(mask, offset, (cells + shift) % BASE_N)
-    raw_noise, registered_noise = noise_digests(root / 'g434/wnoise_0008.bin', shift)
-    reference_data = json.loads(reference.read_text())
-    expected = reference_data['cases']['group434_lcdm_zoom']['registered_sha256']
     full_coverage = bool(np.all(counts == CHILDREN))
-    same_noise = registered_noise == expected
+    noise = audit_parent_noise(root, reference, archive, shift)
     report = {
         'scope': 'Lagrangian mask geometry and level-8 phases before RAMSES initialization.',
         'domain_shift_xyz_base_cells': shift,
         'level_12_trace_coverage': summarize(counts),
         'all_trace_cells_fully_marked': full_coverage,
-        'level_8_white_noise_sha256': raw_noise,
-        'registered_level_8_white_noise_sha256': registered_noise,
-        'reference_registered_level_8_white_noise_sha256': expected,
-        'registered_parent_noise_matches': same_noise,
+        **noise,
     }
-    with (root / 'enclosing_audit.json').open('x', encoding='utf-8') as handle:
+    with output.open('x', encoding='utf-8') as handle:
         handle.write(json.dumps(report, indent=2, allow_nan=False) + '\n')
-    return full_coverage and same_noise
+    return full_coverage and noise['registered_noise_comparison']['agrees_to_roundoff']
 
 
 def main():
@@ -91,10 +133,12 @@ def main():
     verify_parser = commands.add_parser('verify')
     verify_parser.add_argument('root', type=Path)
     verify_parser.add_argument('reference', type=Path)
+    verify_parser.add_argument('archive', type=Path, help='initial_conditions directory containing the archived phase reference')
+    verify_parser.add_argument('output', type=Path)
     args = parser.parse_args()
     if args.command == 'prepare':
         prepare(args.original, args.fragment, args.output)
-    elif not verify(args.root, args.reference):
+    elif not verify(args.root, args.reference, args.archive, args.output):
         raise SystemExit('enclosing mask or registered parent white noise failed verification')
 
 
