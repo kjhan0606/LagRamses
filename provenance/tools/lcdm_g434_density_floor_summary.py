@@ -11,6 +11,7 @@ import re
 LEVELS = tuple(range(8, 13))
 BASE = "[RAR_IC_DENSITY]"
 DETAIL = "[RAR_IC_DENSITY_DETAIL]"
+THERMAL = "[RAR_COOLING_LEVEL]"
 RHO_CRIT_H2 = 1.88e-29
 MPC_CM = 3.0856776e24
 MSUN_G = 1.98847e33
@@ -109,6 +110,34 @@ def summarize(log, allow_legacy=False):
     }
 
 
+def thermal_budget(log):
+    calls = []
+    for line in log.splitlines():
+        if not line.lstrip().startswith(THERMAL):
+            continue
+        row = parse_record(line, ("level", "step", "leaf_updates", "heating_rhs_cells",
+                                 "cooling_rhs_cells", "nonfinite_cells"),
+                           ("aexp", "time_code", "heating_rhs_code", "cooling_rhs_code",
+                            "committed_energy_code", "energy_unit_erg"))
+        if (row["level"] not in LEVELS or row["aexp"] <= 0 or row["energy_unit_erg"] <= 0
+                or min(row["heating_rhs_code"], row["cooling_rhs_code"]) < 0
+                or row["heating_rhs_cells"] + row["cooling_rhs_cells"] + row["nonfinite_cells"] > row["leaf_updates"]):
+            raise ValueError("Inconsistent cooling level summary")
+        calls.append(row)
+    if not calls:
+        return None
+    if not any(row["leaf_updates"] for row in calls):
+        raise ValueError("Cooling level summary contains no leaf updates")
+    return {
+        "calls": calls,
+        "leaf_updates": sum(row["leaf_updates"] for row in calls),
+        "nonfinite_updates": sum(row["nonfinite_cells"] for row in calls),
+        "heating_rhs_erg": math.fsum(row["heating_rhs_code"] * row["energy_unit_erg"] for row in calls),
+        "cooling_rhs_erg": math.fsum(row["cooling_rhs_code"] * row["energy_unit_erg"] for row in calls),
+        "committed_energy_erg": math.fsum(row["committed_energy_code"] * row["energy_unit_erg"] for row in calls),
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("log", type=Path)
@@ -126,11 +155,18 @@ def main():
             "initial_T_over_mu_K": unique_logged_value(r"^\s*Starting with T/mu \(K\)\s*=\s*(\S+)", log),
             "coarse_table_updates": table_updates,
         }
+        budget = thermal_budget(log)
+        if budget is not None:
+            report["thermal"]["budget"] = budget
+            if budget["nonfinite_updates"] and report["status"] != "nonfinite_initial_density":
+                report["status"] = "nonfinite_thermal_update"
     with args.output.open("x") as handle:
         json.dump(report, handle, indent=2, allow_nan=False)
         handle.write("\n")
     if report["status"] == "nonfinite_initial_density":
         raise SystemExit("Detected nonfinite pre-floor gas densities")
+    if report["status"] == "nonfinite_thermal_update":
+        raise SystemExit("Detected nonfinite thermal energy updates")
 
 
 if __name__ == "__main__":

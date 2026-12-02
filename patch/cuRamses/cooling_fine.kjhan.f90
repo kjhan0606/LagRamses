@@ -23,25 +23,55 @@ subroutine cooling_fine(ilevel)
   !-------------------------------------------------------------------
   ! Compute cooling for fine levels
   !-------------------------------------------------------------------
-  integer::ncache,i,igrid,ngrid,info
+  integer::ncache,i,igrid,ngrid,info,summary_status
+  logical::measure_thermal
+  character(len=8)::summary_env
+  ! Counts are leaf updates, positive/negative RHS and nonfinite.
+  ! Energies are the separated RHS magnitudes and the signed committed change.
+  integer(kind=8)::thermal_cells(4),global_cells(4)
+  real(dp)::thermal_energy(3),global_energy(3)
+  real(dp)::scale_nH,scale_T2,scale_l,scale_d,scale_t,scale_v
 
 #ifdef grackle
   integer:: iresult, initialize_grackle
   real(kind=8)::density_units,length_units,time_units,velocity_units,temperature_units,a_units=1.0,a_value=1.0
-  real(dp)::scale_nH,scale_T2,scale_l,scale_d,scale_t,scale_v
 #endif
 
   if(numbtot(1,ilevel)==0)return
   if(verbose)write(*,111)ilevel
+  summary_env=''
+  call get_environment_variable('RAR_COOLING_LEVEL_SUMMARY',summary_env,status=summary_status)
+  measure_thermal=summary_status==0.and.trim(summary_env)=='1'.and. &
+       & cooling.and..not.neq_chem.and..not.isothermal.and.ndim==3
+  thermal_cells=0_8
+  thermal_energy=0d0
 
   ! Operator splitting step for cooling source term
   ! by vector sweeps
   ncache=active(ilevel)%ngrid
-!$omp parallel do private(igrid,ngrid) schedule(dynamic)
+!$omp parallel do private(igrid,ngrid) schedule(dynamic) reduction(+:thermal_cells,thermal_energy)
   do igrid=1,ncache,nvector
      ngrid=MIN(nvector,ncache-igrid+1)
-     call sub_cooling_fine(ilevel,igrid,ngrid)
+     call sub_cooling_fine(ilevel,igrid,ngrid,measure_thermal,thermal_cells,thermal_energy)
   end do
+  if(measure_thermal)then
+#ifndef WITHOUTMPI
+     call MPI_ALLREDUCE(thermal_cells,global_cells,4,MPI_INTEGER8,MPI_SUM,MPI_COMM_WORLD,info)
+     call MPI_ALLREDUCE(thermal_energy,global_energy,3,MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,info)
+#else
+     global_cells=thermal_cells
+     global_energy=thermal_energy
+#endif
+     if(myid==1)then
+        call units(scale_l,scale_t,scale_d,scale_v,scale_nH,scale_T2)
+        write(*,'(A,I0,A,I0,2(A,ES24.16E3),4(A,I0),4(A,ES24.16E3))') &
+             & '[RAR_COOLING_LEVEL] level=',ilevel,' step=',nstep_coarse,' aexp=',aexp,' time_code=',t, &
+             & ' leaf_updates=',global_cells(1),' heating_rhs_cells=',global_cells(2), &
+             & ' cooling_rhs_cells=',global_cells(3),' nonfinite_cells=',global_cells(4), &
+             & ' heating_rhs_code=',global_energy(1),' cooling_rhs_code=',global_energy(2), &
+             & ' committed_energy_code=',global_energy(3),' energy_unit_erg=',scale_d*scale_l**3*scale_v**2
+     endif
+  endif
 
   ! Report comparison statistics at end of coarse step
   if(ilevel==levelmin .and. cooling_method=='compare') then
@@ -87,21 +117,25 @@ end subroutine cooling_fine
 
 !###########################################################
 !###########################################################
-subroutine sub_cooling_fine(ilevel,igrid,ngrid)
+subroutine sub_cooling_fine(ilevel,igrid,ngrid,measure_thermal,thermal_cells,thermal_energy)
   use amr_commons
   use hydro_commons
   use cooling_module
   integer,dimension(1:nvector)::ind_grid
   integer:: i,ilevel,igrid,ngrid
+  logical,intent(in)::measure_thermal
+  integer(kind=8),intent(inout)::thermal_cells(4)
+  real(dp),intent(inout)::thermal_energy(3)
   do i = 1,ngrid
      ind_grid(i)=active(ilevel)%igrid(igrid+i-1)
   enddo
-  call coolfine1(ind_grid,ngrid,ilevel)
+  call coolfine1(ind_grid,ngrid,ilevel,measure_thermal,thermal_cells,thermal_energy)
 end subroutine sub_cooling_fine
 
 !###########################################################
 !###########################################################
-subroutine coolfine1(ind_grid,ngrid,ilevel)
+subroutine coolfine1(ind_grid,ngrid,ilevel,measure_thermal,thermal_cells,thermal_energy)
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use poisson_commons, only: qh_evolve
 #ifdef DUST_DYNAMICS
   use dust_phase_state, only: dust_phase_kinetic
@@ -126,6 +160,10 @@ subroutine coolfine1(ind_grid,ngrid,ilevel)
   implicit none
   integer::ilevel,ngrid
   integer,dimension(1:nvector)::ind_grid
+  logical,intent(in)::measure_thermal
+  integer(kind=8),intent(inout)::thermal_cells(4)
+  real(dp),intent(inout)::thermal_energy(3)
+  real(dp)::rhs_energy,committed_energy
   !-------------------------------------------------------------------
   !-------------------------------------------------------------------
   integer::i,ind,idim,nleaf,nx_loc,ix,iy,iz,cie_status
@@ -493,7 +531,7 @@ subroutine coolfine1(ind_grid,ngrid,ilevel)
         end do
      endif
 
-     if(rar_cooling_record)then
+     if(rar_cooling_record.or.measure_thermal)then
         do i=1,nleaf
            rar_energy_before(i)=uold(ind_leaf(i),ndim+2)
         enddo
@@ -512,6 +550,22 @@ subroutine coolfine1(ind_grid,ngrid,ilevel)
 
      ! Record the accepted thermal update before subsequent floor/velocity
      ! corrections. delta_T2 is the effective RHS after delayed suppression.
+     if(measure_thermal)then
+        thermal_cells(1)=thermal_cells(1)+int(nleaf,8)
+        do i=1,nleaf
+           rhs_energy=delta_T2(i)*vol_loc
+           committed_energy=(uold(ind_leaf(i),ndim+2)-rar_energy_before(i))*vol_loc
+           if(ieee_is_finite(rhs_energy).and.ieee_is_finite(committed_energy))then
+              thermal_cells(2)=thermal_cells(2)+merge(1_8,0_8,rhs_energy>0d0)
+              thermal_cells(3)=thermal_cells(3)+merge(1_8,0_8,rhs_energy<0d0)
+              thermal_energy(1)=thermal_energy(1)+max(rhs_energy,0d0)
+              thermal_energy(2)=thermal_energy(2)+max(-rhs_energy,0d0)
+              thermal_energy(3)=thermal_energy(3)+committed_energy
+           else
+              thermal_cells(4)=thermal_cells(4)+1_8
+           endif
+        enddo
+     endif
      if(rar_cooling_record .and. cooling .and. .not.neq_chem .and. .not.isothermal)then
 !$omp critical(rar_cooling_commit_output)
         do i=1,nleaf
