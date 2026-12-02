@@ -1,0 +1,471 @@
+{
+  "input_sha256": {
+    "summary.json": "23f61d154ad13bd36dd1f832dce89ba6e8e544c1fc027b6f5f7155f435143301",
+    "holdout.csv": "4d2b1108d3f0806820c0d235e169e405472b7bbca84d412b5674edee026d799a"
+  },
+  "bands": {
+    "all_shared_pilot_radii": {
+      "point_count": 11,
+      "median_hi_minus_halpha_log_acceleration_dex": 0.015810929648126453,
+      "largest_absolute_hi_minus_halpha_log_acceleration_dex": 0.08693138756218069,
+      "predictions": {
+        "qumond_vs_halpha": {
+          "mean_speed_residual_km_s": 0.21555722391823517,
+          "rms_speed_residual_km_s": 8.065285994806835,
+          "rms_log_acceleration_residual_dex": 0.06999716950635292
+        },
+        "qumond_vs_hi": {
+          "mean_speed_residual_km_s": -2.5662609578999493,
+          "rms_speed_residual_km_s": 7.4006129169894805,
+          "rms_log_acceleration_residual_dex": 0.06155761406032025
+        },
+        "nfw_vs_halpha": {
+          "mean_speed_residual_km_s": 4.538347521814381,
+          "rms_speed_residual_km_s": 15.303302107384411,
+          "rms_log_acceleration_residual_dex": 0.12991547593701921
+        },
+        "nfw_vs_hi": {
+          "mean_speed_residual_km_s": 1.7565293399961968,
+          "rms_speed_residual_km_s": 13.808534428979774,
+          "rms_log_acceleration_residual_dex": 0.11730894384710729
+        }
+      }
+    },
+    "outer_pilot_radii_at_or_beyond_240_arcsec": {
+      "point_count": 5,
+      "median_hi_minus_halpha_log_acceleration_dex": 0.023422228078566067,
+      "largest_absolute_hi_minus_halpha_log_acceleration_dex": 0.08693138756218069,
+      "predictions": {
+        "qumond_vs_halpha": {
+          "mean_speed_residual_km_s": 3.072325835439662,
+          "rms_speed_residual_km_s": 10.89031911170191,
+          "rms_log_acceleration_residual_dex": 0.0957826154067071
+        },
+        "qumond_vs_hi": {
+          "mean_speed_residual_km_s": -0.9476741645603397,
+          "rms_speed_residual_km_s": 8.772081324754728,
+          "rms_log_acceleration_residual_dex": 0.07206254281918882
+        },
+        "nfw_vs_halpha": {
+          "mean_speed_residual_km_s": 10.623610123826126,
+          "rms_speed_residual_km_s": 20.90748231710778,
+          "rms_log_acceleration_residual_dex": 0.17268831624125275
+        },
+        "nfw_vs_hi": {
+          "mean_speed_residual_km_s": 6.603610123826124,
+          "rms_speed_residual_km_s": 17.62497701571566,
+          "rms_log_acceleration_residual_dex": 0.14092406928683499
+        }
+      }
+    }
+  },
+  "matched_rows": [
+    {
+      "radius_arcsec": 60.0,
+      "radius_kpc": 1.0501064332832548,
+      "halpha_velocity_km_s": 62.6,
+      "halpha_quoted_error_km_s": 5.5,
+      "hi_velocity_km_s": 59.7,
+      "hi_quoted_error_km_s": 1.4,
+      "hi_minus_halpha_km_s": -2.8999999999999986,
+      "pilot_radius_kpc": 1.05,
+      "original_fold": 1,
+      "pilot_prediction_km_s": {
+        "qumond": 62.25933756763667,
+        "nfw": 70.66213722364436
+      },
+      "residual_model_minus_observation": {
+        "qumond": {
+          "halpha": {
+            "speed_km_s": -0.34066243236333094,
+            "log_acceleration_dex": -0.004739675367780382
+          },
+          "hi": {
+            "speed_km_s": 2.5593375676366676,
+            "log_acceleration_dex": 0.03646032879434077
+          }
+        },
+        "nfw": {
+          "halpha": {
+            "speed_km_s": 8.062137223644363,
+            "log_acceleration_dex": 0.1052248712287731
+          },
+          "hi": {
+            "speed_km_s": 10.962137223644362,
+            "log_acceleration_dex": 0.14642487539089416
+          }
+        }
+      }
+    },
+    {
+      "radius_arcsec": 90.0,
+      "radius_kpc": 1.5751596499248826,
+      "halpha_velocity_km_s": 73.9,
+      "halpha_quoted_error_km_s": 4.0,
+      "hi_velocity_km_s": 75.9,
+      "hi_quoted_error_km_s": 3.8,
+      "hi_minus_halpha_km_s": 2.0,
+      "pilot_radius_kpc": 1.57,
+      "original_fold": 1,
+      "pilot_prediction_km_s": {
+        "qumond": 73.65804543722805,
+        "nfw": 81.36145882299735
+      },
+      "residual_model_minus_observation": {
+        "qumond": {
+          "halpha": {
+            "speed_km_s": -0.2419545627719515,
+            "log_acceleration_dex": -0.00284849600298329
+          },
+          "hi": {
+            "speed_km_s": -2.2419545627719515,
+            "log_acceleration_dex": -0.026043171004292598
+          }
+        },
+        "nfw": {
+          "halpha": {
+            "speed_km_s": 7.4614588229973435,
+            "log_acceleration_dex": 0.08354857710801113
+          },
+          "hi": {
+            "speed_km_s": 5.4614588229973435,
+            "log_acceleration_dex": 0.06035390210670182
+          }
+        }
+      }
+    },
+    {
+      "radius_arcsec": 120.0,
+      "radius_kpc": 2.1002128665665096,
+      "halpha_velocity_km_s": 87.1,
+      "halpha_quoted_error_km_s": 4.9,
+      "hi_velocity_km_s": 88.7,
+      "hi_quoted_error_km_s": 4.5,
+      "hi_minus_halpha_km_s": 1.6000000000000085,
+      "pilot_radius_kpc": 2.1,
+      "original_fold": 2,
+      "pilot_prediction_km_s": {
+        "qumond": 88.18898538977383,
+        "nfw": 89.62606641769032
+      },
+      "residual_model_minus_observation": {
+        "qumond": {
+          "halpha": {
+            "speed_km_s": 1.088985389773839,
+            "log_acceleration_dex": 0.010792382172152379
+          },
+          "hi": {
+            "speed_km_s": -0.5110146102261695,
+            "log_acceleration_dex": -0.005018547475974106
+          }
+        },
+        "nfw": {
+          "halpha": {
+            "speed_km_s": 2.5260664176903305,
+            "log_acceleration_dex": 0.024832362322449997
+          },
+          "hi": {
+            "speed_km_s": 0.9260664176903219,
+            "log_acceleration_dex": 0.009021432674323593
+          }
+        }
+      }
+    },
+    {
+      "radius_arcsec": 150.0,
+      "radius_kpc": 2.625266083208137,
+      "halpha_velocity_km_s": 98.1,
+      "halpha_quoted_error_km_s": 5.0,
+      "hi_velocity_km_s": 99.7,
+      "hi_quoted_error_km_s": 3.2,
+      "hi_minus_halpha_km_s": 1.6000000000000085,
+      "pilot_radius_kpc": 2.62,
+      "original_fold": 2,
+      "pilot_prediction_km_s": {
+        "qumond": 95.39169001771903,
+        "nfw": 95.24265867227348
+      },
+      "residual_model_minus_observation": {
+        "qumond": {
+          "halpha": {
+            "speed_km_s": -2.7083099822809658,
+            "log_acceleration_dex": -0.02431692859367051
+          },
+          "hi": {
+            "speed_km_s": -4.308309982280974,
+            "log_acceleration_dex": -0.038369230457085
+          }
+        },
+        "nfw": {
+          "halpha": {
+            "speed_km_s": -2.857341327726516,
+            "log_acceleration_dex": -0.02567499453693416
+          },
+          "hi": {
+            "speed_km_s": -4.457341327726525,
+            "log_acceleration_dex": -0.03972729640034874
+          }
+        }
+      }
+    },
+    {
+      "radius_arcsec": 180.0,
+      "radius_kpc": 3.150319299849765,
+      "halpha_velocity_km_s": 101.1,
+      "halpha_quoted_error_km_s": 8.7,
+      "hi_velocity_km_s": 108.6,
+      "hi_quoted_error_km_s": 6.5,
+      "hi_minus_halpha_km_s": 7.5,
+      "pilot_radius_kpc": 3.16,
+      "original_fold": 3,
+      "pilot_prediction_km_s": {
+        "qumond": 100.98066406055646,
+        "nfw": 98.4708348683917
+      },
+      "residual_model_minus_observation": {
+        "qumond": {
+          "halpha": {
+            "speed_km_s": -0.11933593944353049,
+            "log_acceleration_dex": -0.0010258665025392405
+          },
+          "hi": {
+            "speed_km_s": -7.6193359394435305,
+            "log_acceleration_dex": -0.06318320582619338
+          }
+        },
+        "nfw": {
+          "halpha": {
+            "speed_km_s": -2.629165131608289,
+            "log_acceleration_dex": -0.0228870711265689
+          },
+          "hi": {
+            "speed_km_s": -10.12916513160829,
+            "log_acceleration_dex": -0.085044410450223
+          }
+        }
+      }
+    },
+    {
+      "radius_arcsec": 210.0,
+      "radius_kpc": 3.6753725164913926,
+      "halpha_velocity_km_s": 114.0,
+      "halpha_quoted_error_km_s": 7.4,
+      "hi_velocity_km_s": 114.7,
+      "hi_quoted_error_km_s": 10.6,
+      "hi_minus_halpha_km_s": 0.7000000000000028,
+      "pilot_radius_kpc": 3.68,
+      "original_fold": 4,
+      "pilot_prediction_km_s": {
+        "qumond": 103.33077781298822,
+        "nfw": 98.24061611583033
+      },
+      "residual_model_minus_observation": {
+        "qumond": {
+          "halpha": {
+            "speed_km_s": -10.669222187011783,
+            "log_acceleration_dex": -0.08535030564581975
+          },
+          "hi": {
+            "speed_km_s": -11.369222187011786,
+            "log_acceleration_dex": -0.09066743877540998
+          }
+        },
+        "nfw": {
+          "halpha": {
+            "speed_km_s": -15.759383884169665,
+            "log_acceleration_dex": -0.12922754770770412
+          },
+          "hi": {
+            "speed_km_s": -16.459383884169668,
+            "log_acceleration_dex": -0.13454468083729434
+          }
+        }
+      }
+    },
+    {
+      "radius_arcsec": 240.0,
+      "radius_kpc": 4.200425733133019,
+      "halpha_velocity_km_s": 116.5,
+      "halpha_quoted_error_km_s": 7.2,
+      "hi_velocity_km_s": 116.7,
+      "hi_quoted_error_km_s": 12.5,
+      "hi_minus_halpha_km_s": 0.20000000000000284,
+      "pilot_radius_kpc": 4.2,
+      "original_fold": 4,
+      "pilot_prediction_km_s": {
+        "qumond": 105.01196029813839,
+        "nfw": 99.03465014375472
+      },
+      "residual_model_minus_observation": {
+        "qumond": {
+          "halpha": {
+            "speed_km_s": -11.48803970186161,
+            "log_acceleration_dex": -0.09017431933331865
+          },
+          "hi": {
+            "speed_km_s": -11.688039701861612,
+            "log_acceleration_dex": -0.09166418069998344
+          }
+        },
+        "nfw": {
+          "halpha": {
+            "speed_km_s": -17.465349856245282,
+            "log_acceleration_dex": -0.14107750731949834
+          },
+          "hi": {
+            "speed_km_s": -17.665349856245285,
+            "log_acceleration_dex": -0.14256736868616315
+          }
+        }
+      }
+    },
+    {
+      "radius_arcsec": 270.0,
+      "radius_kpc": 4.725478949774647,
+      "halpha_velocity_km_s": 105.3,
+      "halpha_quoted_error_km_s": 6.4,
+      "hi_velocity_km_s": 113.7,
+      "hi_quoted_error_km_s": 11.4,
+      "hi_minus_halpha_km_s": 8.400000000000006,
+      "pilot_radius_kpc": 4.73,
+      "original_fold": 5,
+      "pilot_prediction_km_s": {
+        "qumond": 105.50769005174244,
+        "nfw": 111.11978501189425
+      },
+      "residual_model_minus_observation": {
+        "qumond": {
+          "halpha": {
+            "speed_km_s": 0.20769005174244626,
+            "log_acceleration_dex": 0.0017114873291257451
+          },
+          "hi": {
+            "speed_km_s": -8.19230994825756,
+            "log_acceleration_dex": -0.06495269967537087
+          }
+        },
+        "nfw": {
+          "halpha": {
+            "speed_km_s": 5.819785011894254,
+            "log_acceleration_dex": 0.04672604259429504
+          },
+          "hi": {
+            "speed_km_s": -2.5802149881057517,
+            "log_acceleration_dex": -0.019938144410201586
+          }
+        }
+      }
+    },
+    {
+      "radius_arcsec": 300.0,
+      "radius_kpc": 5.250532166416274,
+      "halpha_velocity_km_s": 106.1,
+      "halpha_quoted_error_km_s": 7.8,
+      "hi_velocity_km_s": 109.0,
+      "hi_quoted_error_km_s": 9.9,
+      "hi_minus_halpha_km_s": 2.9000000000000057,
+      "pilot_radius_kpc": 5.25,
+      "original_fold": 5,
+      "pilot_prediction_km_s": {
+        "qumond": 106.35086178110389,
+        "nfw": 113.72820452190182
+      },
+      "residual_model_minus_observation": {
+        "qumond": {
+          "halpha": {
+            "speed_km_s": 0.2508617811038931,
+            "log_acceleration_dex": 0.0020512590436275635
+          },
+          "hi": {
+            "speed_km_s": -2.6491382188961126,
+            "log_acceleration_dex": -0.02137096903493845
+          }
+        },
+        "nfw": {
+          "halpha": {
+            "speed_km_s": 7.6282045219018215,
+            "log_acceleration_dex": 0.06030559779478579
+          },
+          "hi": {
+            "speed_km_s": 4.728204521901816,
+            "log_acceleration_dex": 0.03688336971621997
+          }
+        }
+      }
+    },
+    {
+      "radius_arcsec": 390.0,
+      "radius_kpc": 6.825691816341157,
+      "halpha_velocity_km_s": 101.0,
+      "halpha_quoted_error_km_s": 19.5,
+      "hi_velocity_km_s": 100.6,
+      "hi_quoted_error_km_s": 5.2,
+      "hi_minus_halpha_km_s": -0.4000000000000057,
+      "pilot_radius_kpc": 6.82,
+      "original_fold": 5,
+      "pilot_prediction_km_s": {
+        "qumond": 106.68994064988453,
+        "nfw": 120.72777772630035
+      },
+      "residual_model_minus_observation": {
+        "qumond": {
+          "halpha": {
+            "speed_km_s": 5.689940649884534,
+            "log_acceleration_dex": 0.04760419950868887
+          },
+          "hi": {
+            "speed_km_s": 6.089940649884539,
+            "log_acceleration_dex": 0.05105098563415693
+          }
+        },
+        "nfw": {
+          "halpha": {
+            "speed_km_s": 19.727777726300346,
+            "log_acceleration_dex": 0.15497166545960542
+          },
+          "hi": {
+            "speed_km_s": 20.12777772630035,
+            "log_acceleration_dex": 0.15841845158507342
+          }
+        }
+      }
+    },
+    {
+      "radius_arcsec": 420.0,
+      "radius_kpc": 7.350745032982785,
+      "halpha_velocity_km_s": 85.5,
+      "halpha_quoted_error_km_s": 14.7,
+      "hi_velocity_km_s": 94.5,
+      "hi_quoted_error_km_s": 4.6,
+      "hi_minus_halpha_km_s": 9.0,
+      "pilot_radius_kpc": 7.35,
+      "original_fold": 5,
+      "pilot_prediction_km_s": {
+        "qumond": 106.20117639632905,
+        "nfw": 122.90763321527949
+      },
+      "residual_model_minus_observation": {
+        "qumond": {
+          "halpha": {
+            "speed_km_s": 20.701176396329046,
+            "log_acceleration_dex": 0.188326425496035
+          },
+          "hi": {
+            "speed_km_s": 11.701176396329046,
+            "log_acceleration_dex": 0.1013950379338544
+          }
+        },
+        "nfw": {
+          "halpha": {
+            "speed_km_s": 37.40763321527949,
+            "log_acceleration_dex": 0.31522548196882383
+          },
+          "hi": {
+            "speed_km_s": 28.40763321527949,
+            "log_acceleration_dex": 0.22829409440664314
+          }
+        }
+      }
+    }
+  ]
+}
