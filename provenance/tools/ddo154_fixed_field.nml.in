@@ -40,9 +40,9 @@
  p_region=1.0d-5
 /
 &AMR_PARAMS
- levelmin=8
- levelmax=8
- ngridtot=3200000
+ levelmin=${level}
+ levelmax=${level}
+ ngridtot=${ngridtot}
  nparttot=1
  boxlen=1.0
 /

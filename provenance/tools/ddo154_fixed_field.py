@@ -18,7 +18,7 @@ from ddo154_prepare_fixed_source import BOX_KPC, PC_CM
 
 
 LEVEL = 8
-MESH = 2**LEVEL
+GRID_CAPACITY = {8: 3_200_000, 9: 25_600_000}
 KPC_CM = 1e3 * PC_CM
 MODELS = ("newtonian", "qumond")
 # Chae et al. (2021) Table 3, DDO 154 log10(g_N,ext/a0) medians.
@@ -39,16 +39,48 @@ def gravity_cases(external_fields):
     return cases
 
 
-def render(root, template, external_fields=False):
-    source = json.loads((root / "source_contract.json").read_text())
+def source_for_box(root, box_kpc):
+    metadata = root / "source_contract.json"
+    source = json.loads(metadata.read_text())
+    conversion = source["unit_length_cm"] / (box_kpc * KPC_CM)
+    if np.isclose(conversion, 1, rtol=0, atol=2e-15):
+        return source
+    if source["gas_taper_end_code"] * conversion >= 0.5:
+        raise ValueError("Resized box does not contain the baryonic disc")
+    original = root / "original_box_source"
+    original.mkdir()
+    metadata.rename(original / metadata.name)
+    # The length unit changes while the physical density unit stays fixed.
+    # Both radius and surface density in the profile carry one inverse length.
+    for name in ("star_profile_code.dat", "hi_profile_code.dat"):
+        path = root / name
+        path.rename(original / name)
+        table = np.loadtxt(original / name, skiprows=1)
+        with path.open("x") as handle:
+            handle.write(f"{len(table)}\n")
+            np.savetxt(handle, table * conversion, fmt="%.17e")
+    source["unit_length_cm"] = box_kpc * KPC_CM
+    source["surface_density_to_code_per_msun_pc2"] *= conversion
+    for key in GEOMETRY:
+        source[key] *= conversion
+    metadata.write_text(json.dumps(source, indent=2, allow_nan=False) + "\n")
+    return source
+
+
+def render(root, template, external_fields=False, level=LEVEL, box_kpc=BOX_KPC):
+    cases = gravity_cases(external_fields)
+    if any((root / case).exists() for case in cases):
+        raise FileExistsError("The DDO 154 run directory already contains rendered cases")
+    source = source_for_box(root, box_kpc)
     text = Template(template.read_text())
     values = {
         "unit_length": source["unit_length_cm"],
         "unit_density": source["unit_density_g_cm3"],
         "unit_time": UNITS_TIME_S,
+        "level": level,
+        "ngridtot": GRID_CAPACITY[level],
         "profiles": ",".join(format(source[key], ".17e") for key in GEOMETRY),
     }
-    cases = gravity_cases(external_fields)
     for model, vector in cases.items():
         case = root / model
         case.mkdir()
@@ -181,8 +213,11 @@ def geometry_sensitivity(root, catalogue, labels, radii, observed, disc_force):
     }
 
 
-def analyze(root, angular_radii=None, external_fields=False, catalogue=None):
+def analyze(root, angular_radii=None, external_fields=False, catalogue=None, level=LEVEL, box_kpc=BOX_KPC):
     source = json.loads((root / "source_contract.json").read_text())
+    cells = 2**level
+    if not np.isclose(source["unit_length_cm"], box_kpc * KPC_CM, rtol=2e-15, atol=0):
+        raise ValueError("The source does not use the requested physical box size")
     sparc_r, _, sparc_v, sparc_e = observations(root / "MassModels_Lelli2016c.mrt")
     _, _, iorio_r, iorio_v, iorio_e = iorio_profile(root / "ddo154_onlinetab.txt")
     use_iorio = iorio_r >= 1
@@ -195,9 +230,9 @@ def analyze(root, angular_radii=None, external_fields=False, catalogue=None):
         radii = np.r_[radii, original_angular_radii(angular_radii, sparc_v, sparc_e)]
         observed = np.r_[observed, sparc_v]
         errors = np.r_[errors, sparc_e]
-    density = density_reference(root, source, MESH)
+    density = density_reference(root, source, cells)
     a0_code = A0_CGS * UNITS_TIME_S**2 / source["unit_length_cm"]
-    reference = discrete_reference(density, 1 / MESH, a0_code)
+    reference = discrete_reference(density, 1 / cells, a0_code)
 
     disc_force = {}
     cases = {}
@@ -206,12 +241,12 @@ def analyze(root, angular_radii=None, external_fields=False, catalogue=None):
             ref = reference[MODELS.index(model)]
         else:
             external_code = np.asarray(vector) * (UNITS_TIME_S**2 / source["unit_length_cm"])
-            _, ref = discrete_reference(density, 1 / MESH, a0_code, external_code)
+            _, ref = discrete_reference(density, 1 / cells, a0_code, external_code)
         output = root / model / "output_00001"
         check_units(output, source)
         force, positions, box, mesh = read_uniform_snapshot(output / "data_00001.h5")
         del positions
-        if box != 1 or mesh != MESH:
+        if box != 1 or mesh != cells:
             raise ValueError(f"Unexpected grid in {model}")
         normalized_error = float(np.linalg.norm(force - ref) / np.linalg.norm(ref))
         if not np.isfinite(normalized_error) or normalized_error > 1e-6:
@@ -223,7 +258,7 @@ def analyze(root, angular_radii=None, external_fields=False, catalogue=None):
         if model.startswith("qumond"):
             diagnostics, _, _ = parse_log((root / model / "run.log").read_text(), allow_source_only=True)
             if not diagnostics or any(
-                item["cells"] != MESH**3 or item["updated_cells"] != MESH**3
+                item["cells"] != cells**3 or item["updated_cells"] != cells**3
                 or item["skipped_cells"] != 0 or item["missing_face_links"] != 0
                 or not item["fields"]["phantom_source"]["rms"] > 0
                 for item in diagnostics
@@ -259,14 +294,14 @@ def analyze(root, angular_radii=None, external_fields=False, catalogue=None):
         write_csv(root / "external_force_response.csv", external_rows)
     report = {
         "scope": "native periodic uniform fixed-source forces and observational residuals",
-        "box_kpc": BOX_KPC,
-        "mesh": MESH,
-        "dx_kpc": BOX_KPC / MESH,
+        "box_kpc": box_kpc,
+        "mesh": cells,
+        "dx_kpc": box_kpc / cells,
         "baryon_source": {
             "stellar_mass_to_light": source["stellar_mass_to_light"],
             "stellar_mass_msun": source["stellar_mass_msun"],
             "gas_mass_msun_including_helium": source["gas_mass_msun_including_helium"],
-            "gas_exp_scaleheight_kpc": source["gas_exp_scaleheight_code"] * BOX_KPC,
+            "gas_exp_scaleheight_kpc": source["gas_exp_scaleheight_code"] * box_kpc,
         },
         "gravity_diagnostics": cases,
         "qumond_source_calls": cases["qumond"]["source_calls"],
@@ -284,8 +319,11 @@ if __name__ == "__main__":
     parser.add_argument("--angular-radii", type=Path, help="Carignan & Beaulieu Table 6")
     parser.add_argument("--catalogue", type=Path, help="SPARC catalogue for the distance and inclination sensitivity")
     parser.add_argument("--external-fields", action="store_true", help="test both DDO 154 environment magnitudes and directions")
+    parser.add_argument("--level", type=int, choices=GRID_CAPACITY, default=LEVEL)
+    parser.add_argument("--box-kpc", type=float, choices=(32., BOX_KPC), default=BOX_KPC)
     options = parser.parse_args()
     if options.render:
-        render(options.root, options.render, options.external_fields)
+        render(options.root, options.render, options.external_fields, options.level, options.box_kpc)
     else:
-        analyze(options.root, options.angular_radii, options.external_fields, options.catalogue)
+        analyze(options.root, options.angular_radii, options.external_fields, options.catalogue,
+                options.level, options.box_kpc)

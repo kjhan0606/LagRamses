@@ -23,8 +23,9 @@ run_name=ddo154_fixed_field
 mode_arguments=()
 case_count=2
 variant=reference
+grid=reference
 usage() {
-    printf 'usage: %s FULL_GIT_REVISION [--external-fields] [--baryon-variant {ml070|thick_hi}]\n' "$0" >&2
+    printf 'usage: %s FULL_GIT_REVISION [--external-fields] [--baryon-variant {ml070|thick_hi}] [--grid {64kpc512|32kpc256}]\n' "$0" >&2
     exit 2
 }
 while [[ $# -gt 0 ]]; do
@@ -40,6 +41,11 @@ while [[ $# -gt 0 ]]; do
             variant=$2
             shift 2
             ;;
+        --grid)
+            [[ "$grid" == reference && ( "${2:-}" == 64kpc512 || "${2:-}" == 32kpc256 ) ]] || usage
+            grid=$2
+            shift 2
+            ;;
         *) usage ;;
     esac
 done
@@ -50,12 +56,30 @@ if [[ "$variant" != reference ]]; then
     contract_source=$source/variants/$variant
     if [[ "$variant" == ml070 ]]; then stellar_source=$contract_source; fi
 fi
+box_kpc=64
+level=8
+free_min=$((64*1024**3))
+dump_budget=$((6*1024**3))
+expected_dump_bytes=3585642320
+case "$grid" in
+    64kpc512)
+        level=9
+        free_min=$((256*1024**3))
+        dump_budget=$((36*1024**3))
+        expected_dump_bytes=28684370544
+        ;;
+    32kpc256) box_kpc=32 ;;
+esac
+if [[ "$grid" != reference ]]; then run_name=${run_name}_${grid}; fi
+if [[ "$level" -eq 9 && "${SLURM_MEM_PER_NODE:-0}" -lt 196608 ]]; then
+    printf 'The CPU 512^3 run and readback require a 192 GiB allocation.\n' >&2
+    exit 2
+fi
+grid_arguments=(--level "$level" --box-kpc "$box_kpc")
 root=$base/runs/${run_name}_${SLURM_JOB_ID:?}
 binary_revision=632d466645a66dabb79f8349cd7a8b0224cbeefa
 binary_sha=1f9b29d95bfbc2e5c7f83948a6d2cd011640366c3ad493178c562c65d5fab4e5
 python=/home/kjhan/miniconda3/bin/python3
-free_min=$((64*1024**3))
-dump_budget=$((6*1024**3))
 
 test "$(git -C "$repo" rev-parse "$revision^{commit}")" = "$revision"
 cmp -s "$0" <(git -C "$repo" show "$revision:provenance/tools/ddo154_fixed_field.sbatch")
@@ -87,11 +111,11 @@ printf '%s  %s\n' \
     203c7398ea8b0eee70d5d8d2855595e543512d5cf14d751f290b1376c73b5853 ddo154_onlinetab.txt > "$root/observations.sha256"
 (cd "$root" && sha256sum cb1989_table6.csv >> observations.sha256)
 (cd "$root" && sha256sum -c observations.sha256 --status)
-printf 'purpose=fixed-source noncosmological CPU FFTW field comparison\ncases=%s\nbaryon_variant=%s\nbox_kpc=64\nmesh=256^3\n' \
-    "$case_count" "$variant" > "$root/output_policy.txt"
+printf 'purpose=fixed-source noncosmological CPU FFTW field comparison\ncases=%s\nbaryon_variant=%s\nbox_kpc=%s\nmesh=%s^3\n' \
+    "$case_count" "$variant" "$box_kpc" "$((2**level))" > "$root/output_policy.txt"
 printf 'nstepmax=1; noutput=1; aout=1.1; tout=1.0d100; foutput=1; fbackup=1000000000\nexpected_dump_per_case=1; snapshot_scale_factor=1\n' >> "$root/output_policy.txt"
-printf 'observed_comparable_dump_bytes=3585642320\nper_dump_budget_bytes=%s\ntotal_dump_budget_bytes=%s\nfree_bytes_before=%s\n' \
-    "$dump_budget" "$((case_count*dump_budget))" "$free_bytes" >> "$root/output_policy.txt"
+printf 'observed_comparable_dump_bytes=%s\nper_dump_budget_bytes=%s\ntotal_dump_budget_bytes=%s\nfree_bytes_before=%s\n' \
+    "$expected_dump_bytes" "$dump_budget" "$((case_count*dump_budget))" "$free_bytes" >> "$root/output_policy.txt"
 
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
@@ -101,7 +125,7 @@ export I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
 export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
 env -u LD_LIBRARY_PATH "$python" "$root/ddo154_fixed_field.py" "$root" \
-    --render "$root/ddo154_fixed_field.nml.in" "${mode_arguments[@]}"
+    --render "$root/ddo154_fixed_field.nml.in" "${mode_arguments[@]}" "${grid_arguments[@]}"
 cmp -s "$root/newtonian/effective.nml" \
     <(sed 's/^ use_mond=.true.$/ use_mond=.false./' "$root/qumond/effective.nml")
 mapfile -t models < "$root/cases.txt"
@@ -139,7 +163,8 @@ for model in "${models[@]}"; do
 done
 
 env -u LD_LIBRARY_PATH OMP_NUM_THREADS=1 "$python" "$root/ddo154_fixed_field.py" "$root" \
-    --angular-radii "$root/cb1989_table6.csv" --catalogue "$root/SPARC_Lelli2016c.mrt" "${mode_arguments[@]}"
+    --angular-radii "$root/cb1989_table6.csv" --catalogue "$root/SPARC_Lelli2016c.mrt" \
+    "${mode_arguments[@]}" "${grid_arguments[@]}"
 (
     cd "$root"
     find . -type f ! -name artifacts.sha256 ! -path './COMPLETE' -print0 | sort -z | xargs -0 sha256sum > artifacts.sha256

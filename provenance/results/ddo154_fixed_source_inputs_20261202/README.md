@@ -67,3 +67,19 @@ The regenerated reference files match the archived files byte for byte. The stel
 After the six-case reference and at least one variant complete, the [paired analysis](../../tools/ddo154_compare_baryon_sources.py) reads their compact products and writes a new CSV. For example, use `python ddo154_compare_baryon_sources.py REF matched.csv --ml070 ML070 --thick-hi THICK_HI` with the corresponding run directories. The tool verifies the product hashes, compares the recorded executable checksum, and requires the same mesh, box, external vectors, observation IDs, radii, and velocities. The Iorio and SPARC reductions and the paired radius conventions keep their own rows.
 
 The CSV gives the acceleration residual relative to the observed speed and the change in the Newtonian baryonic acceleration at each radius. For each external field it also gives the acceleration offset from isolated QUMOND, in dex, for both sources. Subtracting the reference offset from the variant offset measures how that single mass-source change alters the external-field response. These are radial force diagnostics. The in-plane cases still require a gas-kinematic model to predict the measured rotation. Synthetic inputs recovered both an imposed zero interaction and a nonzero interaction. The test also verified rejection of a different mesh spacing, a modified input file, and an attempt to overwrite the result.
+
+## Mesh and periodic-box sensitivity
+
+The [same runner](../../tools/ddo154_fixed_field.sbatch) accepts the following grid options with the reference source or either baryon variant. Comparing the two 64 kpc runs isolates a change in cell width. Comparing the two fine runs at 0.125 kpc isolates a change in periodic box size at that cell width. Two resolutions measure sensitivity over this interval. The measured response still requires a higher-resolution check if the fine and coarse results differ appreciably at the radii used to assess the external field.
+
+| Option | Box (kpc) | Mesh | Cell width (kpc) | Estimate per HDF5 dump | Six-case estimate |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Default | 64 | 256³ | 0.250 | 3.59 GB | 21.5 GB |
+| `--grid 64kpc512` | 64 | 512³ | 0.125 | 28.68 GB | 172.1 GB |
+| `--grid 32kpc256` | 32 | 256³ | 0.125 | 3.59 GB | 21.5 GB |
+
+The smaller box changes code units while preserving the physical stellar and gas radii, scale heights, surface densities, total masses, and external acceleration vector. The source and radius conventions stay fixed. In the 32 kpc run the staged original tables are retained under `original_box_source/`. The profile in the field solve continues to use the analytic vertical cell average. The 512³ option uses the tested uniform-grid capacity of 25.6 million octs and retains CPU FFTW and full-cell source diagnostics. [512³ reference namelists](../rar_ngc2403_fr02_recovery_20261108/gate512/qumond/effective.nml)
+
+The 512³ check uses four CPUs and an initial 192 GiB memory allocation. For six cases, submit with `--mem=192G --time=04:00:00` when approved. The runner checks 256 GiB of available space and caps each snapshot at 36 GiB, or 216 GiB for six. The 512³ size estimate comes from the archived two compiled snapshots in Syntax job 451793. The measured runtime and peak memory of those GPU solves do not establish the CPU cost of the new configuration. Each run retains one initial noncosmological dump per case and records the effective namelist path and clocks. [Archived snapshot measurements](../../rar_ngc2403_512_analysis_recovery_2026-11-08.md)
+
+The original case namelists match byte for byte. Render checks covered both alternative grids with all three sources, checked the external vectors and clocks, and recovered identical physical profiles in both box sizes. Synthetic readback verified the recorded box, cell width, and phantom-source cell counts and rejected inconsistent snapshot meshes. Slurm runs and the resulting changes in the force remain unmeasured.
