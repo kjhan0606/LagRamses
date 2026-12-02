@@ -15,6 +15,22 @@ The two tables differ in `k_per_logint` (51,200 versus 102,400). They use the sa
 
 Both fields met the limits in each band below 16 h/Mpc and failed them in the last two bands. The denser table serves as the comparison reference. Its convergence, the numerical accuracy of the realized GRAFIC fields and the validity of the GR perturbation prescription under QUMOND remain open. The [original result](summary.json) includes the CAMB settings, mode counts and all bands.
 
+### Differences at identical CAMB output nodes
+
+The two archived runs used the same patched CAMB 1.6.5 library, with matching `camblib.so` SHA-256 `80f1c00e1eec8a7ece819b762a2c4a5d7fd70b385bd4397d93b15088d3de7ee0`. Of the 302,252 rows in the 51,200-sample table, 301,396 have exactly the same reported `k/h` as rows of the 102,400-sample table. We compared the signed transfer values directly on those rows. We also evaluated both tables on the parent Fourier lattice using natural cubic splines in log wavenumber, matching LagMUSIC's signed interpolation rule. To isolate the impact of point spacing, we sampled the dense spline at the coarser table's wavenumbers and splined those samples back to the same lattice. [Reproducible analysis](compare_table_nodes.py) · [Results and input hashes](table_node_comparison.json)
+
+| Wavenumber (h/Mpc) | Identical table nodes, density / velocity | Parent modes, two cubic splines | Parent modes, dense solution on both grids |
+|---:|---:|---:|---:|
+| 8–16 | 0.851% / 0.856% | 0.932% / 0.937% | 0.017% / 0.017% |
+| 16–32 | 1.684% / 1.694% | 1.830% / 1.842% | 0.033% / 0.033% |
+| 32–56 | 3.239% / 3.261% | 3.087% / 3.111% | 0.061% / 0.061% |
+| 56–100 | 5.815% / 5.840% | — | — |
+| 100–118 | 9.902% / 9.989% | — | — |
+
+The entries are RMS differences divided by the RMS of the denser reference. The table-node comparison weights each reported node equally. The Fourier-lattice comparisons weight each distinct wavenumber by its mode multiplicity. The 32–56 h/Mpc parent band also has 0.759% density and 0.849% velocity sign disagreement under cubic interpolation, with the prior near-zero cut. The sign and RMS criteria still fail in both parent bands above 16 h/Mpc. The table-node differences show that the discrepancy arises primarily in the CAMB outputs before LagMUSIC interpolation. The dense solution used to isolate interpolation serves as a numerical control, with its own physical and numerical accuracy still open.
+
+CAMB's `InitVars` in `fortran/cmbmain.f90` sets the early time for the shared thermal-history calculation with `GetTauStart(maxq)`, and `maxq` can be set by `Transfer%kmax * exp(1 / Transfer%k_per_logint)`. Consequently, changing the requested sampling at fixed `kmax` can also change the history used to evolve the same Fourier mode. To test this mechanism, set `kmax = Q * exp(-1 / k_per_logint)` for both sampling settings, with a common `Q` chosen so this branch determines `maxq`. Compare shared nodes for fixed and variable `maxq` at the same perturbation integration tolerance, then vary that tolerance independently. The first comparison can use the existing parent-grid band before an expensive extension beyond `600.53 Mpc^-1` for level 12. No fixed-history CAMB rerun or realized initial-condition fields are included in this audit.
+
 ## Implications for Group 434
 
 - The historical gas-only QUMOND level-8/9 diagnostic (`1269585`) used an exploratory region derived from a different z=4 ΛCDM member trace. Its transfer file is byte-identical to the sparse GR table used in the historical uniform pair (`1260246`). The Group 434 ΛCDM zoom (`1594575`) has a separate target trace and reaches level 12. A [direct byte comparison](#common-parent-white-noise) now establishes that both zooms and the uniform pair share their entire level-8 white noise after registration.

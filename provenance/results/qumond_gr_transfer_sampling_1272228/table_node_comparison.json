@@ -1,0 +1,539 @@
+{
+  "scope": "Archived baryon-only GR CAMB output at z=49, with no extrapolation, ODE rerun or realized IC fields.",
+  "columns": {
+    "baryon_density": 3,
+    "newtonian_baryon_velocity": 12
+  },
+  "transfer_sha256": {
+    "51200": "d4f6f048a782ba3de46f19f57cc02449c9c9aef43ac6905fd5401f6bc48d663d",
+    "102400": "5164770087306c4952b44305efd62d0b90cd4f76985c476eeec866dfd3ddc5b1"
+  },
+  "total_table_rows": [
+    302252,
+    603602
+  ],
+  "exact_shared_table_nodes_total": 301396,
+  "parent_mesh": {
+    "side_cells": 256,
+    "box_h_inv_Mpc": 25.0,
+    "last_mode_h_Mpc": 55.71991646927517
+  },
+  "bands": [
+    {
+      "k_range_h_Mpc": [
+        0.25,
+        0.5
+      ],
+      "exact_shared_table_nodes": 21307,
+      "parent_mode_count": 26,
+      "native_coarse_vs_fine_at_exact_nodes": {
+        "baryon_density": {
+          "rms_difference_over_reference_rms": 9.500506085888211e-07,
+          "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+        },
+        "newtonian_baryon_velocity": {
+          "rms_difference_over_reference_rms": 9.741158627710715e-07,
+          "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+        }
+      },
+      "parent_modes": {
+        "native_coarse_vs_fine_cubic": {
+          "baryon_density": {
+            "rms_difference_over_reference_rms": 1.4407531204412576e-06,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          },
+          "newtonian_baryon_velocity": {
+            "rms_difference_over_reference_rms": 1.561321231736595e-06,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          }
+        },
+        "fine_linear_vs_cubic": {
+          "baryon_density": {
+            "rms_difference_over_reference_rms": 0.00034202165851022847,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          },
+          "newtonian_baryon_velocity": {
+            "rms_difference_over_reference_rms": 0.0003415050931811088,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          }
+        },
+        "coarsened_fine_vs_fine_cubic": {
+          "baryon_density": {
+            "rms_difference_over_reference_rms": 1.3010123785492038e-07,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          },
+          "newtonian_baryon_velocity": {
+            "rms_difference_over_reference_rms": 1.3041013068238595e-07,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          }
+        },
+        "native_coarse_vs_coarsened_fine_cubic": {
+          "baryon_density": {
+            "rms_difference_over_reference_rms": 1.4251438212824153e-06,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          },
+          "newtonian_baryon_velocity": {
+            "rms_difference_over_reference_rms": 1.5466884881811563e-06,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          }
+        }
+      }
+    },
+    {
+      "k_range_h_Mpc": [
+        0.5,
+        1
+      ],
+      "exact_shared_table_nodes": 35489,
+      "parent_mode_count": 224,
+      "native_coarse_vs_fine_at_exact_nodes": {
+        "baryon_density": {
+          "rms_difference_over_reference_rms": 2.9529203440347184e-05,
+          "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+        },
+        "newtonian_baryon_velocity": {
+          "rms_difference_over_reference_rms": 3.0452905584855167e-05,
+          "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+        }
+      },
+      "parent_modes": {
+        "native_coarse_vs_fine_cubic": {
+          "baryon_density": {
+            "rms_difference_over_reference_rms": 3.628690262099894e-05,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          },
+          "newtonian_baryon_velocity": {
+            "rms_difference_over_reference_rms": 3.74096959469019e-05,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          }
+        },
+        "fine_linear_vs_cubic": {
+          "baryon_density": {
+            "rms_difference_over_reference_rms": 8.216740409374345e-07,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          },
+          "newtonian_baryon_velocity": {
+            "rms_difference_over_reference_rms": 8.492292731349807e-07,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          }
+        },
+        "coarsened_fine_vs_fine_cubic": {
+          "baryon_density": {
+            "rms_difference_over_reference_rms": 6.499061788966241e-07,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          },
+          "newtonian_baryon_velocity": {
+            "rms_difference_over_reference_rms": 7.392064408362167e-07,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          }
+        },
+        "native_coarse_vs_coarsened_fine_cubic": {
+          "baryon_density": {
+            "rms_difference_over_reference_rms": 3.64689592654879e-05,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          },
+          "newtonian_baryon_velocity": {
+            "rms_difference_over_reference_rms": 3.7610694560351244e-05,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          }
+        }
+      }
+    },
+    {
+      "k_range_h_Mpc": [
+        1,
+        2
+      ],
+      "exact_shared_table_nodes": 35489,
+      "parent_mode_count": 1852,
+      "native_coarse_vs_fine_at_exact_nodes": {
+        "baryon_density": {
+          "rms_difference_over_reference_rms": 0.000877450908659685,
+          "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+        },
+        "newtonian_baryon_velocity": {
+          "rms_difference_over_reference_rms": 0.0008940723534520504,
+          "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+        }
+      },
+      "parent_modes": {
+        "native_coarse_vs_fine_cubic": {
+          "baryon_density": {
+            "rms_difference_over_reference_rms": 0.0010317474068250857,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          },
+          "newtonian_baryon_velocity": {
+            "rms_difference_over_reference_rms": 0.001049898861660681,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          }
+        },
+        "fine_linear_vs_cubic": {
+          "baryon_density": {
+            "rms_difference_over_reference_rms": 6.2361955067664565e-06,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          },
+          "newtonian_baryon_velocity": {
+            "rms_difference_over_reference_rms": 6.339943138473429e-06,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          }
+        },
+        "coarsened_fine_vs_fine_cubic": {
+          "baryon_density": {
+            "rms_difference_over_reference_rms": 1.6136444272684165e-05,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          },
+          "newtonian_baryon_velocity": {
+            "rms_difference_over_reference_rms": 1.6347788345953833e-05,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          }
+        },
+        "native_coarse_vs_coarsened_fine_cubic": {
+          "baryon_density": {
+            "rms_difference_over_reference_rms": 0.001027490374595548,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          },
+          "newtonian_baryon_velocity": {
+            "rms_difference_over_reference_rms": 0.0010455874439319552,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          }
+        }
+      }
+    },
+    {
+      "k_range_h_Mpc": [
+        2,
+        4
+      ],
+      "exact_shared_table_nodes": 35489,
+      "parent_mode_count": 14776,
+      "native_coarse_vs_fine_at_exact_nodes": {
+        "baryon_density": {
+          "rms_difference_over_reference_rms": 0.0022567652775416286,
+          "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+        },
+        "newtonian_baryon_velocity": {
+          "rms_difference_over_reference_rms": 0.002268384798083405,
+          "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+        }
+      },
+      "parent_modes": {
+        "native_coarse_vs_fine_cubic": {
+          "baryon_density": {
+            "rms_difference_over_reference_rms": 0.002598808463190024,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          },
+          "newtonian_baryon_velocity": {
+            "rms_difference_over_reference_rms": 0.002609549364173369,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          }
+        },
+        "fine_linear_vs_cubic": {
+          "baryon_density": {
+            "rms_difference_over_reference_rms": 3.1993100033880874e-05,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          },
+          "newtonian_baryon_velocity": {
+            "rms_difference_over_reference_rms": 3.208785700773516e-05,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          }
+        },
+        "coarsened_fine_vs_fine_cubic": {
+          "baryon_density": {
+            "rms_difference_over_reference_rms": 4.203547123396873e-05,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          },
+          "newtonian_baryon_velocity": {
+            "rms_difference_over_reference_rms": 4.207488724800789e-05,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          }
+        },
+        "native_coarse_vs_coarsened_fine_cubic": {
+          "baryon_density": {
+            "rms_difference_over_reference_rms": 0.0025938326014853063,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          },
+          "newtonian_baryon_velocity": {
+            "rms_difference_over_reference_rms": 0.00260456067109972,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          }
+        }
+      }
+    },
+    {
+      "k_range_h_Mpc": [
+        4,
+        8
+      ],
+      "exact_shared_table_nodes": 35489,
+      "parent_mode_count": 118164,
+      "native_coarse_vs_fine_at_exact_nodes": {
+        "baryon_density": {
+          "rms_difference_over_reference_rms": 0.004359196003136999,
+          "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+        },
+        "newtonian_baryon_velocity": {
+          "rms_difference_over_reference_rms": 0.004383235533187622,
+          "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+        }
+      },
+      "parent_modes": {
+        "native_coarse_vs_fine_cubic": {
+          "baryon_density": {
+            "rms_difference_over_reference_rms": 0.004805899824590836,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          },
+          "newtonian_baryon_velocity": {
+            "rms_difference_over_reference_rms": 0.0048329108102887885,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          }
+        },
+        "fine_linear_vs_cubic": {
+          "baryon_density": {
+            "rms_difference_over_reference_rms": 0.00011375423456228084,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          },
+          "newtonian_baryon_velocity": {
+            "rms_difference_over_reference_rms": 0.00011432709080849894,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          }
+        },
+        "coarsened_fine_vs_fine_cubic": {
+          "baryon_density": {
+            "rms_difference_over_reference_rms": 8.374318763023912e-05,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          },
+          "newtonian_baryon_velocity": {
+            "rms_difference_over_reference_rms": 8.367230826386216e-05,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          }
+        },
+        "native_coarse_vs_coarsened_fine_cubic": {
+          "baryon_density": {
+            "rms_difference_over_reference_rms": 0.0048024374274691865,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          },
+          "newtonian_baryon_velocity": {
+            "rms_difference_over_reference_rms": 0.00482944478076437,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          }
+        }
+      }
+    },
+    {
+      "k_range_h_Mpc": [
+        8,
+        16
+      ],
+      "exact_shared_table_nodes": 35489,
+      "parent_mode_count": 945708,
+      "native_coarse_vs_fine_at_exact_nodes": {
+        "baryon_density": {
+          "rms_difference_over_reference_rms": 0.008505519240436887,
+          "sign_disagreement_fraction_excluding_reference_near_zero": 0.00034167592038951053
+        },
+        "newtonian_baryon_velocity": {
+          "rms_difference_over_reference_rms": 0.00855734926154248,
+          "sign_disagreement_fraction_excluding_reference_near_zero": 0.000284608378870674
+        }
+      },
+      "parent_modes": {
+        "native_coarse_vs_fine_cubic": {
+          "baryon_density": {
+            "rms_difference_over_reference_rms": 0.009315171824484002,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          },
+          "newtonian_baryon_velocity": {
+            "rms_difference_over_reference_rms": 0.009373087295490188,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0001627342784768928
+          }
+        },
+        "fine_linear_vs_cubic": {
+          "baryon_density": {
+            "rms_difference_over_reference_rms": 0.0004268259104647393,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          },
+          "newtonian_baryon_velocity": {
+            "rms_difference_over_reference_rms": 0.0004293599870533356,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          }
+        },
+        "coarsened_fine_vs_fine_cubic": {
+          "baryon_density": {
+            "rms_difference_over_reference_rms": 0.00017225386520791297,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          },
+          "newtonian_baryon_velocity": {
+            "rms_difference_over_reference_rms": 0.000171502096723361,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          }
+        },
+        "native_coarse_vs_coarsened_fine_cubic": {
+          "baryon_density": {
+            "rms_difference_over_reference_rms": 0.009317747163004644,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          },
+          "newtonian_baryon_velocity": {
+            "rms_difference_over_reference_rms": 0.009375712082174815,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0001627342784768928
+          }
+        }
+      }
+    },
+    {
+      "k_range_h_Mpc": [
+        16,
+        32
+      ],
+      "exact_shared_table_nodes": 35490,
+      "parent_mode_count": 7566332,
+      "native_coarse_vs_fine_at_exact_nodes": {
+        "baryon_density": {
+          "rms_difference_over_reference_rms": 0.016835491611802596,
+          "sign_disagreement_fraction_excluding_reference_near_zero": 0.0029310492017870864
+        },
+        "newtonian_baryon_velocity": {
+          "rms_difference_over_reference_rms": 0.01693890864892631,
+          "sign_disagreement_fraction_excluding_reference_near_zero": 0.0027613299931678434
+        }
+      },
+      "parent_modes": {
+        "native_coarse_vs_fine_cubic": {
+          "baryon_density": {
+            "rms_difference_over_reference_rms": 0.018303748145230926,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0035441938346395057
+          },
+          "newtonian_baryon_velocity": {
+            "rms_difference_over_reference_rms": 0.01841750031346372,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0030546233830620333
+          }
+        },
+        "fine_linear_vs_cubic": {
+          "baryon_density": {
+            "rms_difference_over_reference_rms": 0.0016735226468243426,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          },
+          "newtonian_baryon_velocity": {
+            "rms_difference_over_reference_rms": 0.0016823648116609008,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          }
+        },
+        "coarsened_fine_vs_fine_cubic": {
+          "baryon_density": {
+            "rms_difference_over_reference_rms": 0.0003341386326418177,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          },
+          "newtonian_baryon_velocity": {
+            "rms_difference_over_reference_rms": 0.00033254949539183255,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          }
+        },
+        "native_coarse_vs_coarsened_fine_cubic": {
+          "baryon_density": {
+            "rms_difference_over_reference_rms": 0.01830656401292376,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0035441938346395057
+          },
+          "newtonian_baryon_velocity": {
+            "rms_difference_over_reference_rms": 0.018420311940800172,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0030544670647957477
+          }
+        }
+      }
+    },
+    {
+      "k_range_h_Mpc": [
+        32,
+        56
+      ],
+      "exact_shared_table_nodes": 28652,
+      "parent_mode_count": 8130133,
+      "native_coarse_vs_fine_at_exact_nodes": {
+        "baryon_density": {
+          "rms_difference_over_reference_rms": 0.03238626050534066,
+          "sign_disagreement_fraction_excluding_reference_near_zero": 0.009055034881262773
+        },
+        "newtonian_baryon_velocity": {
+          "rms_difference_over_reference_rms": 0.03261289206268657,
+          "sign_disagreement_fraction_excluding_reference_near_zero": 0.009296429326008875
+        }
+      },
+      "parent_modes": {
+        "native_coarse_vs_fine_cubic": {
+          "baryon_density": {
+            "rms_difference_over_reference_rms": 0.030870881533098946,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.007589549132099772
+          },
+          "newtonian_baryon_velocity": {
+            "rms_difference_over_reference_rms": 0.03111365939306101,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.008488755032570378
+          }
+        },
+        "fine_linear_vs_cubic": {
+          "baryon_density": {
+            "rms_difference_over_reference_rms": 0.004574612084733901,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          },
+          "newtonian_baryon_velocity": {
+            "rms_difference_over_reference_rms": 0.004607543196527753,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          }
+        },
+        "coarsened_fine_vs_fine_cubic": {
+          "baryon_density": {
+            "rms_difference_over_reference_rms": 0.000612288220647612,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          },
+          "newtonian_baryon_velocity": {
+            "rms_difference_over_reference_rms": 0.0006126229783565859,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0
+          }
+        },
+        "native_coarse_vs_coarsened_fine_cubic": {
+          "baryon_density": {
+            "rms_difference_over_reference_rms": 0.030860725084690444,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.0075195043885261555
+          },
+          "newtonian_baryon_velocity": {
+            "rms_difference_over_reference_rms": 0.03110355537818112,
+            "sign_disagreement_fraction_excluding_reference_near_zero": 0.008455792569791017
+          }
+        }
+      }
+    },
+    {
+      "k_range_h_Mpc": [
+        56,
+        100
+      ],
+      "exact_shared_table_nodes": 29687,
+      "parent_mode_count": 0,
+      "native_coarse_vs_fine_at_exact_nodes": {
+        "baryon_density": {
+          "rms_difference_over_reference_rms": 0.058145132253593294,
+          "sign_disagreement_fraction_excluding_reference_near_zero": 0.02210057461493999
+        },
+        "newtonian_baryon_velocity": {
+          "rms_difference_over_reference_rms": 0.058401828208240844,
+          "sign_disagreement_fraction_excluding_reference_near_zero": 0.021500986595903927
+        }
+      }
+    },
+    {
+      "k_range_h_Mpc": [
+        100,
+        118
+      ],
+      "exact_shared_table_nodes": 8474,
+      "parent_mode_count": 0,
+      "native_coarse_vs_fine_at_exact_nodes": {
+        "baryon_density": {
+          "rms_difference_over_reference_rms": 0.09902189095382995,
+          "sign_disagreement_fraction_excluding_reference_near_zero": 0.034016830627000116
+        },
+        "newtonian_baryon_velocity": {
+          "rms_difference_over_reference_rms": 0.09989343724910354,
+          "sign_disagreement_fraction_excluding_reference_near_zero": 0.03295400663821717
+        }
+      }
+    }
+  ]
+}
