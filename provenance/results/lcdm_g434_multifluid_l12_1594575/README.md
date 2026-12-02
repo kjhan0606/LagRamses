@@ -39,7 +39,9 @@ The existing [Grammar generator](../../tools/lcdm_photometric_g434_l12_ic.sbatch
 
 The [preparation and verification tool](../../tools/lcdm_g434_enclosing.py) replaces the geometry keys in a private copy of the MUSIC configuration and preserves the cosmology, transfer table, and five white-noise seeds. The effective file is written to `/gpfs/kjhan/RAR_QUMOND/initial_conditions/lcdm_g434_multifluid_l12_enclosing_JOBID/g434/music.conf`. The existing field checks measure finite density and velocity arrays, base-grid coherence and CAMB shell spectra. The additional check requires all 2,196 traced cells to have 4,096 marked level-12 children and verifies the entire level-8 white noise byte for byte after reversing the recorded periodic shift. The matched-parent check applies to level 8. Fine-level phase matching and the evolved halo inventory require their own measurements.
 
-The shell syntax and effective settings passed verification. The geometric check reproduced the twelve partly covered cells in the archived run while confirming the registered parent phases. A fully covered synthetic mask passed with the matching reference and failed with the wrong phase checksum. The enclosing-region MUSIC run awaits submission approval.
+The shell syntax and effective settings passed verification. The geometric check reproduced the twelve partly covered cells in the archived run while confirming the registered parent phases. A fully covered synthetic mask passed with the matching reference and failed with the wrong phase checksum.
+
+After user approval, Grammar job `1596136` started on `grammar002` at 22:45:39 KST on 2 December 2026. It uses revision `465a0495c93a48a9c2d730ce8d81384e53543d4c`, one CPU, 128 GiB, and a three-hour limit. The effective file under `/gpfs/kjhan/RAR_QUMOND/initial_conditions/lcdm_g434_multifluid_l12_enclosing_1596136/g434/music.conf` contains the explicit center and matrix. The launch check observed MUSIC generating the white-noise grids. The final ICs and coverage audit were still in progress at that check.
 
 ## Hydro readiness is not established
 
