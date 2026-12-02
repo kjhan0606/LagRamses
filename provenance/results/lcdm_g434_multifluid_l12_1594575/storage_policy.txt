@@ -1,0 +1,9 @@
+purpose=group434 two-fluid Lambda-CDM MUSIC IC generation and validation
+parent_box=25 Mpc/h; zstart=49; levels=8-12
+RAMSES_evolution=none; RAMSES_dumps=0
+prior_g205_L11_IC_and_work_bytes=4924539990
+L12_eightfold_scaling_planning_bytes=39396319920
+IC_and_work_budget_bytes=103079215104
+minimum_free_before_bytes=137438953472
+free_before_bytes=73062141657088
+actual_ic_and_work_bytes=26501272945

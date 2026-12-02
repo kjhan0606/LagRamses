@@ -1,0 +1,163 @@
+{
+  "status": "BASE_FIELDS_MATCHED_DESCRIPTIVE_AUDIT_COMPLETE",
+  "purpose": "Compare realized level-8 baryon density, velocity, and CDM displacement modes against the two-fluid Lambda-CDM parent.",
+  "scope": {
+    "candidate_group": 434,
+    "zoom_ic": "/gpfs/kjhan/RAR_QUMOND/initial_conditions/lcdm_g434_multifluid_l12_1594575",
+    "parent_ic": "/gpfs/kjhan/RAR_QUMOND/initial_conditions/qumond_lcdm_grafic_z49_n256_1260246",
+    "grid": [
+      256,
+      256,
+      256
+    ],
+    "box_length_mpc_h": 25.0,
+    "start_redshift": 49,
+    "registered_parent_shift_xyz_base_cells": [
+      -50,
+      119,
+      10
+    ],
+    "zoom_transfer_sha256": "2382c3c8a00d8302f06e23db2b108f3218bfd8d8dda2fb61c4d355621e0c3e8f",
+    "parent_transfer_sha256": "96d94a9ba8b69f102511435032698bdc53199f15b3d6d89012e7ce9224d28493",
+    "transfer_relative_l2_at_parent_nodes": {
+      "cdm_density": 2.8963729427680324e-07,
+      "gas_density": 2.5616859829475846e-07,
+      "total_density": 2.517453168373447e-07,
+      "cdm_velocity": 2.7798626467786397e-07,
+      "gas_velocity": 2.904104848753017e-07
+    },
+    "base_level_random_seed": 20261103,
+    "fields": [
+      "ic_deltab",
+      "ic_velbx",
+      "ic_velby",
+      "ic_velbz",
+      "ic_velcx",
+      "ic_velcy",
+      "ic_velcz",
+      "ic_poscx",
+      "ic_poscy",
+      "ic_poscz"
+    ],
+    "shells_csv": "shell_coherence.csv"
+  },
+  "field_results": {
+    "ic_deltab": {
+      "zoom_mean": -7.911332179644237e-13,
+      "parent_mean": -1.7443295072250287e-14,
+      "zoom_rms_after_mean_removal": 0.13919686189206162,
+      "parent_rms_after_mean_removal": 0.13924621545921284,
+      "zoom_to_parent_rms_ratio": 0.9996455661865677,
+      "difference_rms_over_parent_rms": 0.01886988612137859,
+      "registered_pearson_correlation": 0.9998219634083593,
+      "zoom_file_sha256": "9c47e12ee6b399b8f3dcb7a94734d4220ac1d82950c09c6563812c4a8ea255a2",
+      "parent_file_sha256": "57b3beb5241318fddf7044e3c8088af26efb0ad3187f877a76089e4d51268f48"
+    },
+    "ic_velbx": {
+      "zoom_mean": 0.00010213551977714951,
+      "parent_mean": 1.3741131903123247e-10,
+      "zoom_rms_after_mean_removal": 23.299969578585525,
+      "parent_rms_after_mean_removal": 23.3069367191333,
+      "zoom_to_parent_rms_ratio": 0.9997010700877711,
+      "difference_rms_over_parent_rms": 0.011612439832562856,
+      "registered_pearson_correlation": 0.9999326001522832,
+      "zoom_file_sha256": "c7be2ad89942dd4ff1148babdd2041c0085a3e3cb2f8920b4028326909b76703",
+      "parent_file_sha256": "7c08b420aac6ef54eb9bf6b7976e03bd52c555d57a81d40ed62689fd29ef540b"
+    },
+    "ic_velby": {
+      "zoom_mean": 2.13116393381306e-05,
+      "parent_mean": 1.1571718236402795e-10,
+      "zoom_rms_after_mean_removal": 26.29496910377317,
+      "parent_rms_after_mean_removal": 26.301608115301228,
+      "zoom_to_parent_rms_ratio": 0.9997475815357391,
+      "difference_rms_over_parent_rms": 0.010292081296793985,
+      "registered_pearson_correlation": 0.9999470550245412,
+      "zoom_file_sha256": "c1c1017a837e5ef400b54141507d7841a87405876b6bd77160500b8543bfcf3e",
+      "parent_file_sha256": "e3fb4c3b85063868bb55394aacd5a7eb32f9b071905860c4861bad6c92c23b3c"
+    },
+    "ic_velbz": {
+      "zoom_mean": 1.2341086630840437e-05,
+      "parent_mean": 1.8898127507327445e-10,
+      "zoom_rms_after_mean_removal": 28.55085796669996,
+      "parent_rms_after_mean_removal": 28.5569858992083,
+      "zoom_to_parent_rms_ratio": 0.9997854138903186,
+      "difference_rms_over_parent_rms": 0.009408761888039826,
+      "registered_pearson_correlation": 0.9999557511282731,
+      "zoom_file_sha256": "f58bea4ffc6bcbc8a627a174dfc11c7007004aec77451a1b8f5be9d20caf885f",
+      "parent_file_sha256": "9919fb06ac9b35e4dccc61001741a9cfb3f1252e1f2c6b7e989ba06800c1adc9"
+    },
+    "ic_velcx": {
+      "zoom_mean": 0.00010025270040834523,
+      "parent_mean": -8.490449257897372e-11,
+      "zoom_rms_after_mean_removal": 23.62555733011372,
+      "parent_rms_after_mean_removal": 23.638292460233632,
+      "zoom_to_parent_rms_ratio": 0.9994612499975902,
+      "difference_rms_over_parent_rms": 0.011645627843884456,
+      "registered_pearson_correlation": 0.999932298327567,
+      "zoom_file_sha256": "be8aa44909cc64e04ef2a8312fd330c5051b5a24cdefd933a1b8af214700c07c",
+      "parent_file_sha256": "e66288c065df67984eaa3160991b5aeab4bf59a17f8050e24b654e3a2487715b"
+    },
+    "ic_velcy": {
+      "zoom_mean": 2.064679342391254e-05,
+      "parent_mean": -3.99380424564999e-11,
+      "zoom_rms_after_mean_removal": 26.661786358246182,
+      "parent_rms_after_mean_removal": 26.676038529061497,
+      "zoom_to_parent_rms_ratio": 0.9994657313603822,
+      "difference_rms_over_parent_rms": 0.010325020932401667,
+      "registered_pearson_correlation": 0.999946811275795,
+      "zoom_file_sha256": "58302618080271e77eb17e203402bccb787594838ad482676b1fef7bb55dc50b",
+      "parent_file_sha256": "bfbc0f252b656d702ee2174af6ea47c3c5dc090cc03c79946e7f5a713df97361"
+    },
+    "ic_velcz": {
+      "zoom_mean": 1.2868993815473573e-05,
+      "parent_mean": -2.326405734720538e-10,
+      "zoom_rms_after_mean_removal": 28.94257808670245,
+      "parent_rms_after_mean_removal": 28.95822289164395,
+      "zoom_to_parent_rms_ratio": 0.9994597456825981,
+      "difference_rms_over_parent_rms": 0.009443590330927404,
+      "registered_pearson_correlation": 0.9999555312137408,
+      "zoom_file_sha256": "a1cc599ff4208d07760ab03f81f6e62f1db817f7a6ff5472eb0747f7180365a5",
+      "parent_file_sha256": "d067c950125014069bb14565b3833769877c70df44e15991c0fc5ff48948f70c"
+    },
+    "ic_poscx": {
+      "zoom_mean": 2.611318757295674e-07,
+      "parent_mean": -4.711280828310533e-13,
+      "zoom_rms_after_mean_removal": 0.06151213769825471,
+      "parent_rms_after_mean_removal": 0.061545254031145934,
+      "zoom_to_parent_rms_ratio": 0.9994619189828274,
+      "difference_rms_over_parent_rms": 0.01164791102588886,
+      "registered_pearson_correlation": 0.9999322714064867,
+      "zoom_file_sha256": "290fe7e2c2b11561e29cdffad146374b5f3c298495f518bccc50e6d782023e18",
+      "parent_file_sha256": "bf971bc35c95a032670330cfe232dc431eb3fd778bf6797eb29bb11ec386684f"
+    },
+    "ic_poscy": {
+      "zoom_mean": 5.3762534964222556e-08,
+      "parent_mean": -5.973615631554678e-13,
+      "zoom_rms_after_mean_removal": 0.06941842172234974,
+      "parent_rms_after_mean_removal": 0.06945548056549515,
+      "zoom_to_parent_rms_ratio": 0.9994664374525426,
+      "difference_rms_over_parent_rms": 0.010326879409070204,
+      "registered_pearson_correlation": 0.999946791735394,
+      "zoom_file_sha256": "5f2a122591cde0ad322397209d4a8a09074612fe46e22d99fcedfb3ec0afef96",
+      "parent_file_sha256": "ce001e42c8913f8aaf5db79cea74644e61bd0e2997e3657fe31a1e29caa73b17"
+    },
+    "ic_poscz": {
+      "zoom_mean": 3.347866289055146e-08,
+      "parent_mean": -3.72556152594683e-13,
+      "zoom_rms_after_mean_removal": 0.07534747316850514,
+      "parent_rms_after_mean_removal": 0.07538818363854691,
+      "zoom_to_parent_rms_ratio": 0.999459988713391,
+      "difference_rms_over_parent_rms": 0.009446452081835782,
+      "registered_pearson_correlation": 0.9999555040493121,
+      "zoom_file_sha256": "f18cecaf851af5264d5b7173efe0275a34ac9f4e5fd2c5c7ad5a616cf248577c",
+      "parent_file_sha256": "5785b3b36fa5b8169e2ac19160ba0c0a953730ad8276314d6323deeb16bedf28"
+    }
+  },
+  "limits": [
+    "This comparison checks parent-to-zoom base-field coherence, not absolute physical transfer-function normalization against an independent CAMB solution.",
+    "It does not validate level-9 through level-12 short-wavelength modes or the velocity growth law outside the matched base field.",
+    "CDM displacement components are reported directly. They are not an absolute CDM density power spectrum.",
+    "It is a Lambda-CDM IC integrity analysis, not a QUMOND IC or simulation.",
+    "It does not measure evolved halo membership, the one-million-CDM-particle target, contamination, galaxy formation, rotation curves, or RAR residuals."
+  ]
+}
