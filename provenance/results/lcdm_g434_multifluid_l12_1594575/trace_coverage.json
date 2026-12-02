@@ -1,0 +1,206 @@
+{
+  "scope": "Coverage by the stored finest GRAFIC mask before displacements or RAMSES initialization.",
+  "parent_snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/lcdm_z0_parent_direct_1271100/output_00003/data_00003.h5",
+  "verified_input_sha256": {
+    "provenance/results/lcdm_photometric_zoom_1578501/summary.json": "2a18cddb2040ba004532992bea11a21617d1113132483f7c4e187edbe08e623d",
+    "provenance/results/lcdm_photometric_zoom_1578501/candidate_traces.npz": "2a9ab84a73b4783618e4965bfd55d4e0ccae03a3732fe16a350452f0fa9a4116",
+    "/gpfs/kjhan/RAR_QUMOND/initial_conditions/lcdm_g434_multifluid_l12_1594575/music.log": "13417ffa39297a256b70be84f4b6cf6ca4362c9fe35e89d611cb262825b387e5",
+    "/gpfs/kjhan/RAR_QUMOND/initial_conditions/lcdm_g434_multifluid_l12_1594575/ics/level_012/ic_refmap": "df43b731d3b80b6eae6b2ae41f6f30d469e3d9b9fa3fc6358d2649adbf847227",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/hop_lcdm_z0_1271118/converted/id_by_row.npy": "1b773e14c999490f22fba616c0edc98475469da8994d633a26b28526883c2525"
+  },
+  "MUSIC_shift_base_cells_xyz": [
+    -50,
+    119,
+    10
+  ],
+  "finest_origin_cells_xyz": [
+    1826,
+    1722,
+    1862
+  ],
+  "finest_cdm_particle_mass_msun_from_header": 24891.276593457595,
+  "spheres_in_parent_R200c_units": {
+    "1": {
+      "trace": {
+        "parent_cells": 1336,
+        "fully_marked_parent_cells": 1334,
+        "partially_marked_parent_cells": 2,
+        "unmarked_parent_cells": 0,
+        "marked_finest_cells": 5471440,
+        "possible_finest_cells": 5472256,
+        "finest_marked_volume_fraction": 0.9998508841691617
+      },
+      "trace_and_one_parent_cell_buffer": {
+        "parent_cells": 3164,
+        "fully_marked_parent_cells": 3003,
+        "partially_marked_parent_cells": 155,
+        "unmarked_parent_cells": 6,
+        "marked_finest_cells": 12740096,
+        "possible_finest_cells": 12959744,
+        "finest_marked_volume_fraction": 0.9830515170670038
+      }
+    },
+    "2": {
+      "trace": {
+        "parent_cells": 1907,
+        "fully_marked_parent_cells": 1902,
+        "partially_marked_parent_cells": 5,
+        "unmarked_parent_cells": 0,
+        "marked_finest_cells": 7808248,
+        "possible_finest_cells": 7811072,
+        "finest_marked_volume_fraction": 0.999638461916623
+      },
+      "trace_and_one_parent_cell_buffer": {
+        "parent_cells": 4007,
+        "fully_marked_parent_cells": 3789,
+        "partially_marked_parent_cells": 208,
+        "unmarked_parent_cells": 10,
+        "marked_finest_cells": 16094648,
+        "possible_finest_cells": 16412672,
+        "finest_marked_volume_fraction": 0.980623264755428
+      }
+    },
+    "3": {
+      "trace": {
+        "parent_cells": 2196,
+        "fully_marked_parent_cells": 2184,
+        "partially_marked_parent_cells": 12,
+        "unmarked_parent_cells": 0,
+        "marked_finest_cells": 8983880,
+        "possible_finest_cells": 8994816,
+        "finest_marked_volume_fraction": 0.9987841885815119
+      },
+      "trace_and_one_parent_cell_buffer": {
+        "parent_cells": 4373,
+        "fully_marked_parent_cells": 4045,
+        "partially_marked_parent_cells": 294,
+        "unmarked_parent_cells": 34,
+        "marked_finest_cells": 17310568,
+        "possible_finest_cells": 17911808,
+        "finest_marked_volume_fraction": 0.9664333159444317
+      }
+    }
+  },
+  "incomplete_cells": [
+    {
+      "parent_id": 14253122,
+      "initial_cell_xyz": [
+        172,
+        5,
+        126
+      ],
+      "parent_final_radius_over_R200c": 1.7067669483125574,
+      "marked_finest_cells": 2352
+    },
+    {
+      "parent_id": 14253154,
+      "initial_cell_xyz": [
+        173,
+        5,
+        126
+      ],
+      "parent_final_radius_over_R200c": 0.8068356925767439,
+      "marked_finest_cells": 3824
+    },
+    {
+      "parent_id": 14253314,
+      "initial_cell_xyz": [
+        174,
+        4,
+        126
+      ],
+      "parent_final_radius_over_R200c": 1.8258822943359485,
+      "marked_finest_cells": 3864
+    },
+    {
+      "parent_id": 14253570,
+      "initial_cell_xyz": [
+        172,
+        6,
+        126
+      ],
+      "parent_final_radius_over_R200c": 0.5234672962078972,
+      "marked_finest_cells": 3552
+    },
+    {
+      "parent_id": 14407074,
+      "initial_cell_xyz": [
+        187,
+        12,
+        123
+      ],
+      "parent_final_radius_over_R200c": 2.850668018386846,
+      "marked_finest_cells": 4056
+    },
+    {
+      "parent_id": 14407138,
+      "initial_cell_xyz": [
+        187,
+        13,
+        123
+      ],
+      "parent_final_radius_over_R200c": 2.568466327080868,
+      "marked_finest_cells": 3656
+    },
+    {
+      "parent_id": 14407458,
+      "initial_cell_xyz": [
+        187,
+        14,
+        122
+      ],
+      "parent_final_radius_over_R200c": 1.0345406378901358,
+      "marked_finest_cells": 4064
+    },
+    {
+      "parent_id": 14407586,
+      "initial_cell_xyz": [
+        187,
+        14,
+        123
+      ],
+      "parent_final_radius_over_R200c": 2.6850736351317583,
+      "marked_finest_cells": 2544
+    },
+    {
+      "parent_id": 14440194,
+      "initial_cell_xyz": [
+        170,
+        22,
+        114
+      ],
+      "parent_final_radius_over_R200c": 2.991299731508153,
+      "marked_finest_cells": 2208
+    },
+    {
+      "parent_id": 14440226,
+      "initial_cell_xyz": [
+        171,
+        22,
+        114
+      ],
+      "parent_final_radius_over_R200c": 2.788304095854079,
+      "marked_finest_cells": 3784
+    },
+    {
+      "parent_id": 16245428,
+      "initial_cell_xyz": [
+        185,
+        250,
+        109
+      ],
+      "parent_final_radius_over_R200c": 2.586581875949359,
+      "marked_finest_cells": 2128
+    },
+    {
+      "parent_id": 16634644,
+      "initial_cell_xyz": [
+        170,
+        254,
+        120
+      ],
+      "parent_final_radius_over_R200c": 2.9226047532382853,
+      "marked_finest_cells": 2184
+    }
+  ]
+}
