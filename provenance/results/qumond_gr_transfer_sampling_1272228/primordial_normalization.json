@@ -1,0 +1,57 @@
+{
+  "reference": {
+    "z": 49,
+    "h": 0.6736,
+    "n_s": 0.965,
+    "A_s": 2.1e-09,
+    "pivot_Mpc_inverse": 0.05,
+    "T_CMB_K": 2.7255,
+    "N_eff": 3.046,
+    "omega_r": 9.22054646899653e-05,
+    "force_pnorm": 3.141142378358898e-11
+  },
+  "lcdm": {
+    "archive_sha256": {
+      "lcdm_control_transfer_out_z49.dat": "96d94a9ba8b69f102511435032698bdc53199f15b3d6d89012e7ce9224d28493",
+      "lcdm_n256.conf_log.txt": "2f1d3eaf12baeec48fe79a434755e2ff16bc7f28ebb8291d16956fc8c7e65b4e",
+      "work_lcdm/input_powerspec.txt": "001509b3d4b50738dbe46a9ae7347b60189572c99ab043258ee3e9acc53127ec"
+    },
+    "omega_m": 0.315,
+    "music_pnorm": 3.08228450916e-11,
+    "music_vfact_km_s_per_Mpc_h": 396.862382871,
+    "camb_H_km_s_Mpc": 13463.909160512927,
+    "target_vfact_km_s_per_Mpc_h": 399.75977317437435,
+    "vfact_scale": 1.0073007430999479,
+    "legacy_over_primordial_density_power": 0.9812622727309647,
+    "legacy_over_primordial_velocity_power": 0.9670897779767664,
+    "music_diagnostic_rows": 300,
+    "music_diagnostic_k_h_Mpc": [
+      1.15828e-05,
+      118.638
+    ],
+    "music_diagnostic_relative_l2_density": 1.0775937549379955e-06,
+    "music_diagnostic_relative_l2_velocity": 9.606065888642107e-07
+  },
+  "qumond_baryon_only_gr": {
+    "archive_sha256": {
+      "qumond_baryon_transfer_out_z49.dat": "ffdf7a937487566942427918948e22420193d60d112316e93723e647b5ad39c6",
+      "qumond_n256.conf_log.txt": "0071a02861e4faac53baa3ee998455b88f28ee633e34011175894bc2cf18fc6e",
+      "work_qumond/input_powerspec.txt": "5428f1e64b655aaef66fb6146f000993e1b77d73b98ac3ff40b17504ab5e5a39"
+    },
+    "omega_m": 0.0493017,
+    "music_pnorm": 2.82361935462e-11,
+    "music_vfact_km_s_per_Mpc_h": 157.004790743,
+    "camb_H_km_s_Mpc": 5530.066166419094,
+    "target_vfact_km_s_per_Mpc_h": 164.19436361101825,
+    "vfact_scale": 1.0457920604460205,
+    "legacy_over_primordial_density_power": 0.8989147942078355,
+    "legacy_over_primordial_velocity_power": 0.8219167805931259,
+    "music_diagnostic_rows": 300,
+    "music_diagnostic_k_h_Mpc": [
+      5.83329e-06,
+      118.003
+    ],
+    "music_diagnostic_relative_l2_density": 1.6061803373531025e-06,
+    "music_diagnostic_relative_l2_velocity": 1.4941050842530969e-06
+  }
+}

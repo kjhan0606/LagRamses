@@ -94,6 +94,26 @@ The linked CAMB plugin passed `tests/test_camb_thread_replay.cc` against GSL 2.8
 
 This software test measures cache isolation and spline evaluation only. The full Fourier convolution, GRAFIC fields, and the impact on archived runs remain unmeasured.
 
+### Primordial amplitude and velocity normalization
+
+The archived paired uniform-grid test, Grammar job 1260246, used the same seed and CAMB primordial parameters at redshift 49. LagMUSIC's default normalization recovered its global coefficient from each model's CAMB \(\sigma_8(z=0)\) and its own growth factor. This introduces a constant power offset at fixed transfer shape.
+
+For \(k_h=k/h\) in \(h\,\mathrm{Mpc}^{-1}\), the CAMB column is \(\widetilde T_b=T_b/k^2\) with \(k\) in \(\mathrm{Mpc}^{-1}\). Combining this column with the primordial curvature power gives the density power in \((\mathrm{Mpc}/h)^3\).
+
+\[
+P_{\delta_b}(k_h)=2\pi^2 A_s h^4(h/k_\star)^{n_s-1}
+k_h^{n_s}\widetilde T_b^2 .
+\]
+
+LagMUSIC prints its input diagnostic as \(\mathrm{pnorm}\ k_h^{n_s}\widetilde T_b^2\), smaller than that Fourier convention by \((2\pi)^3\). The corresponding setting is \(\mathrm{pnorm}=A_s h^4(h/k_\star)^{n_s-1}/(4\pi)=3.141142378358898\times10^{-11}\) in both branches for \(A_s=2.1\times10^{-9}\), \(k_\star=0.05\,\mathrm{Mpc}^{-1}\), \(h=0.6736\), and \(n_s=0.965\). The input velocity column is the CAMB Newtonian velocity transfer normalized by \(-k/(aH)\), with the same \(k^{-2}\) storage factor. Converting the corresponding velocity power multiplies the input diagnostic by \((2\pi)^3(a_i H_{\rm CAMB}/[h k_h])^2\). LagMUSIC applies the inverse \(k_h\) in the velocity generator. The remaining factor to configure is \(a_i H_{\rm CAMB}/h\), including photons and massless neutrinos in the reference expansion.
+
+| GR transfer branch | Archived density power / common-\(A_s\) density power | Archived velocity power / common-\(A_s\) velocity power | Target velocity factor, \((\mathrm{km/s})/(\mathrm{Mpc}/h)\) | Candidate velocity multiplier |
+|---|---:|---:|---:|---:|
+| \(\Lambda\)CDM | 0.98126 | 0.96709 | 399.75977 | 1.00730074 |
+| Baryon-only QUMOND prescription | 0.89891 | 0.82192 | 164.19436 | 1.04579206 |
+
+The [normalization audit](audit_primordial_normalization.py) verified the six input hashes and reconstructed the printed density and velocity diagnostics with a relative \(L_2\) error below \(1.7\times10^{-6}\) across 300 wavenumbers in each branch. The [recorded ratios](primordial_normalization.json) measure constant power offsets for fixed transfer tables and the archived uniform configurations. A future same-\(A_s\) preview can use `force_pnorm` and `vfact_scale` under LagMUSIC's `[setup]` section. The velocity multiplier depends on the unscaled velocity factor of the exact run configuration and requires verification on generated fields. The archived \(\Lambda\)CDM parent lineage keeps its original normalization. High-\(k\) convergence, transfer-gauge consistency and the choice of relativistic MOND perturbations remain open.
+
 ### Group 434 field replay
 
 The [Grammar job script](../../tools/lcdm_g434_music_replay.sbatch) prepares three realizations on one node at redshift 49 and levels 8–12. It uses the archived executable at four threads and a build pinned to `2da3622` at one and four threads. Each case reads the same byte-verified copies of the five archived white-noise arrays via MUSIC's restart path. The original input directory is read-only to this workflow. Checksums pin the effective configuration, target points, transfer table, historical executable, and reference GRAFIC fields.
