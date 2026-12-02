@@ -10,26 +10,34 @@ import numpy as np
 
 
 H = 0.6736
-KMAX_MPC_INV = 40.0
 PARENT_BAND_EDGE = math.sqrt(3) * math.pi * 256 / 25
-COARSE = 1600
-FINE = 3200
-FIXED_MAXQ = KMAX_MPC_INV * math.exp(1 / FINE)
-ADJUSTED_COARSE_KMAX = FIXED_MAXQ * math.exp(-1 / COARSE)
 TRANSFER_NAMES = ('delta_baryon', 'v_newtonian_baryon')
 THERMAL_NAMES = ('x_e', 'opacity', 'cs2b', 'T_b')
-CASES = {
-    'coarse': (COARSE, KMAX_MPC_INV, 1.0),
-    'fine': (FINE, KMAX_MPC_INV, 1.0),
-    'coarse_fixed': (COARSE, ADJUSTED_COARSE_KMAX, 1.0),
-    'coarse_fixed_tighter': (COARSE, ADJUSTED_COARSE_KMAX, 1.2),
+PROFILE_SAMPLING = {
+    'parent': (40.0, 1600, 3200, 8),
+    'zoom': (640.0, 256, 512, 12),
 }
 
 
-def solve(case, run):
+def profile_settings(profile):
+    kmax, coarse, fine, finest_level = PROFILE_SAMPLING[profile]
+    fixed_maxq = kmax * math.exp(1 / fine)
+    adjusted_coarse_kmax = fixed_maxq * math.exp(-1 / coarse)
+    cases = {'fine': (fine, kmax, 1.0), 'coarse_fixed': (coarse, adjusted_coarse_kmax, 1.0)}
+    if profile == 'parent':
+        cases['coarse'] = (coarse, kmax, 1.0)
+        cases['coarse_fixed_tighter'] = (coarse, adjusted_coarse_kmax, 1.2)
+    else:
+        cases['fine_tighter'] = (fine, kmax, 1.2)
+    band_edges = [16, 32] + [PARENT_BAND_EDGE * 2**(level - 8) for level in range(8, finest_level + 1)]
+    return cases, fixed_maxq, band_edges
+
+
+def solve(profile, case, run):
     import camb
 
-    sampling, kmax, tolerance_boost = CASES[case]
+    cases, _, band_edges = profile_settings(profile)
+    sampling, kmax, tolerance_boost = cases[case]
     run.mkdir()
     params = camb.CAMBparams()
     params.set_cosmology(H0=100 * H, ombh2=0.0493017 * H**2, omch2=0.0, omk=0.0,
@@ -55,9 +63,11 @@ def solve(case, run):
     transfer = results.get_matter_transfer_data()
     q = transfer.q  # Fortran double precision, k in Mpc^-1 in this flat model.
     values = np.column_stack([transfer.transfer_z(name, z_index=0) for name in TRANSFER_NAMES])
+    first_fft_k = 2 * math.pi / 25
     if (q.ndim != 1 or not np.isfinite(q).all() or np.any(np.diff(q) <= 0)
-            or q[0] / H >= 16 or q[-1] / H < PARENT_BAND_EDGE or not np.isfinite(values).all()):
-        raise ValueError('invalid or incomplete parent-band transfer')
+            or not 0 < q[0] / H <= first_fft_k or q[-1] / H < band_edges[-1]
+            or not np.isfinite(values).all()):
+        raise ValueError('invalid or incomplete transfer table for the requested Fourier band')
     sampled_eta = np.geomspace(1e-3, 1e4, 2048)
     thermal = results.get_background_time_evolution(sampled_eta, list(THERMAL_NAMES), format='array')
     if results.tau0 <= sampled_eta[-1] or not np.isfinite(thermal).all() or np.any(thermal[:, (0, 1, 3)] <= 0):
@@ -66,6 +76,7 @@ def solve(case, run):
     np.savez_compressed(run / 'samples.npz', q_Mpc_inv=q, transfer=values, eta_Mpc=sampled_eta, thermal=thermal)
     settings = {
         'case': case,
+        'profile': profile,
         'camb_version': camb.__version__,
         'camb_module': camb.__file__,
         'h': H,
@@ -85,8 +96,8 @@ def solve(case, run):
     (run / 'settings.json').write_text(json.dumps(settings, indent=2, allow_nan=False) + '\n')
 
 
-def compare_pair(first, second):
-    # exp(i/1600) and exp(2i/3200) should give the same q up to roundoff.
+def compare_pair(first, second, band_edges, check_interpolation=False):
+    # With a factor of two in sampling, coarse nodes should match even fine nodes.
     finder = np.searchsorted(second['q_Mpc_inv'], first['q_Mpc_inv'])
     q = first['q_Mpc_inv']
     other_q = second['q_Mpc_inv']
@@ -95,27 +106,36 @@ def compare_pair(first, second):
     nearest = np.where(abs(other_q[left] - q) < abs(other_q[right] - q), left, right)
     matched = np.isclose(q, other_q[nearest], rtol=8 * np.finfo(float).eps, atol=0)
     k_h = q / H
+    if check_interpolation:
+        from scipy.interpolate import CubicSpline
+
+        # Resample the fine solution itself. This leaves the ODE solution fixed.
+        shared = nearest[matched]
+        fine_x = np.log(other_q)
+        reconstructed = CubicSpline(fine_x[shared], second['transfer'][shared],
+                                    bc_type='natural', extrapolate=False)
+        unshared = np.ones(len(other_q), dtype=bool)
+        unshared[shared] = False
+        fine_k_h = other_q / H
+
     bands = []
-    for low, high in ((16, 32), (32, PARENT_BAND_EDGE)):
+    for low, high in zip(band_edges, band_edges[1:]):
         band = (k_h >= low) & (k_h < high)
         indices = np.flatnonzero(band & matched)
         if len(indices) != np.count_nonzero(band) or len(indices) == 0:
             raise ValueError(f'shared CAMB nodes do not cover the first table in {low:g}–{high:g} h/Mpc')
-        candidate = first['transfer'][indices]
-        reference = second['transfer'][nearest[indices]]
-        scale = np.sqrt(np.mean(reference**2, axis=0, dtype=float))
-        rms = np.sqrt(np.mean((candidate - reference)**2, axis=0, dtype=float)) / scale
-        sign = np.sign(candidate) != np.sign(reference)
-        eligible = abs(reference) >= 0.01 * scale
-        bands.append({
+        result = {
             'k_h_Mpc': [low, high],
             'matched_nodes': len(indices),
-            'rms_over_reference_rms': dict(zip(TRANSFER_NAMES, rms.tolist())),
-            'nonzero_sign_disagreement_fraction': {
-                name: float(np.mean(sign[eligible[:, index], index]))
-                for index, name in enumerate(TRANSFER_NAMES)
-            },
-        })
+            **transfer_difference(first['transfer'][indices], second['transfer'][nearest[indices]]),
+        }
+        if check_interpolation:
+            held_out = unshared & (fine_k_h >= low) & (fine_k_h < high)
+            result['fine_nodes_reconstructed_from_shared_nodes'] = {
+                'held_out_nodes': int(np.count_nonzero(held_out)),
+                **transfer_difference(reconstructed(fine_x[held_out]), second['transfer'][held_out]),
+            }
+        bands.append(result)
     if not np.array_equal(first['eta_Mpc'], second['eta_Mpc']):
         raise ValueError('thermal histories use different time probes')
     thermal_reference = second['thermal']
@@ -126,29 +146,57 @@ def compare_pair(first, second):
             'sampled_thermal_max_fractional_difference': dict(zip(THERMAL_NAMES, thermal_difference.tolist()))}
 
 
-def compare(root):
+def transfer_difference(candidate, reference):
+    candidate, reference = np.asarray(candidate, dtype=float), np.asarray(reference, dtype=float)
+    if not len(reference) or not np.isfinite(candidate).all() or not np.isfinite(reference).all():
+        raise ValueError('missing or nonfinite transfer comparisons')
+    scale = np.sqrt(np.mean(reference**2, axis=0))
+    if np.any(scale <= 0):
+        raise ValueError('transfer reference has a zero band RMS')
+    rms = np.sqrt(np.mean((candidate - reference)**2, axis=0)) / scale
+    sign = np.sign(candidate) != np.sign(reference)
+    eligible = abs(reference) >= 0.01 * scale
+    return {
+        'rms_over_reference_rms': dict(zip(TRANSFER_NAMES, rms.tolist())),
+        'nonzero_sign_disagreement_fraction': {
+            name: float(np.mean(sign[eligible[:, index], index]))
+            for index, name in enumerate(TRANSFER_NAMES)
+        },
+    }
+
+
+def compare(profile, root):
+    cases, fixed_maxq, band_edges = profile_settings(profile)
     settings, data = {}, {}
-    for case in CASES:
+    for case, (sampling, kmax, tolerance) in cases.items():
         run = root / case
         settings[case] = json.loads((run / 'settings.json').read_text())
+        saved = settings[case]
+        if (saved['case'] != case or saved['profile'] != profile or saved['k_per_logint'] != sampling
+                or saved['requested_kmax_Mpc_inv'] != kmax or saved['integration_tolerance_boost'] != tolerance):
+            raise ValueError(f'wrong parameters for {profile} case {case}')
+        expected_maxq = kmax * math.exp(1 / sampling) if case == 'coarse' else fixed_maxq
+        if not math.isclose(saved['init_vars_maxq_Mpc_inv'], expected_maxq, rel_tol=1e-14):
+            raise ValueError(f'unexpected InitVars maxq for {profile} case {case}')
         with np.load(run / 'samples.npz') as arrays:
             data[case] = dict(arrays)
-    nominal_q = settings['coarse']['init_vars_maxq_Mpc_inv']
-    if nominal_q <= FIXED_MAXQ or any(
-        not math.isclose(settings[case]['init_vars_maxq_Mpc_inv'], FIXED_MAXQ, rel_tol=1e-14)
-        for case in ('fine', 'coarse_fixed', 'coarse_fixed_tighter')
-    ):
-        raise ValueError('unexpected variable or fixed InitVars maxq')
     report = {
-        'scope': 'Baryon-only GR at z=49, diagnostic parent-band solver comparison on native CAMB nodes.',
+        'scope': 'Baryon-only GR at z=49, diagnostic CAMB comparison.',
+        'profile': profile,
+        'band_edges_h_Mpc': band_edges,
         'settings': settings,
-        'vary_sampling_and_thermal_start': compare_pair(data['coarse'], data['fine']),
-        'vary_sampling_with_fixed_thermal_start': compare_pair(data['coarse_fixed'], data['fine']),
-        'vary_thermal_start_at_fixed_sampling': compare_pair(data['coarse'], data['coarse_fixed']),
-        'tighten_integration_tolerance_at_fixed_sampling_and_thermal_start': compare_pair(
-            data['coarse_fixed'], data['coarse_fixed_tighter']
-        ),
+        'vary_sampling_with_fixed_thermal_start': compare_pair(
+            data['coarse_fixed'], data['fine'], band_edges, check_interpolation=profile == 'zoom'),
     }
+    if profile == 'parent':
+        report['vary_sampling_and_thermal_start'] = compare_pair(data['coarse'], data['fine'], band_edges)
+        report['vary_thermal_start_at_fixed_sampling'] = compare_pair(
+            data['coarse'], data['coarse_fixed'], band_edges)
+        tolerance_pair = ('coarse_fixed', 'coarse_fixed_tighter')
+    else:
+        tolerance_pair = ('fine', 'fine_tighter')
+    report['tighten_integration_tolerance_at_fixed_sampling_and_thermal_start'] = compare_pair(
+        data[tolerance_pair[0]], data[tolerance_pair[1]], band_edges)
     with (root / 'comparison.json').open('x') as handle:
         json.dump(report, handle, indent=2, allow_nan=False)
         handle.write('\n')
@@ -156,16 +204,19 @@ def compare(root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--profile', choices=PROFILE_SAMPLING, default='parent')
     commands = parser.add_subparsers(dest='command', required=True)
     solve_parser = commands.add_parser('solve')
-    solve_parser.add_argument('case', choices=CASES)
+    solve_parser.add_argument('case')
     solve_parser.add_argument('directory', type=Path)
     commands.add_parser('compare').add_argument('directory', type=Path)
     args = parser.parse_args()
     if args.command == 'solve':
-        solve(args.case, args.directory)
+        if args.case not in profile_settings(args.profile)[0]:
+            solve_parser.error(f'unknown {args.profile} case: {args.case}')
+        solve(args.profile, args.case, args.directory)
     else:
-        compare(args.directory)
+        compare(args.profile, args.directory)
 
 
 if __name__ == '__main__':
