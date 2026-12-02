@@ -70,7 +70,9 @@ The [read-only postprocessing script](../../tools/lcdm_g434_enclosing_postproces
 
 The MUSIC step `1596136.0` completed at 23:35:31 KST on 2 December 2026 with exit code `0:0`, elapsed time 49 min 49 s, and peak resident memory 65,581,984 KiB. The run wrote 32,548,245,277 bytes of IC and working files. All 60 expected GRAFIC files exist with matching headers within each level and the expected total record sizes. At level 12, each field has a rectangular shape of \(488\times676\times392\). The generator's input manifest and the parent-input manifest both verify. [Slurm accounting](slurm_accounting_1596136.txt)
 
-The original verifier found that all 2,196 traced parent cells have all 4,096 of their finest children marked, for 8,994,816 of 8,994,816 possible marked children. The original batch exited `1:0` because the registered white-noise bytes fail its exact hash test. Both recorded hashes match the arrays compared earlier to numerical roundoff. The original files and failure marker remain preserved. The read-only audit remains pending for the generated density and velocity fields and parent-grid power spectra. These checks must precede a lagRamses reader run. [Original geometry and hash report](enclosing_audit_1596136.json) · [Independent phase comparison](parent_noise_1596136.json)
+The original verifier found that all 2,196 traced parent cells have all 4,096 of their finest children marked, for 8,994,816 of 8,994,816 possible marked children. The original batch exited `1:0` because the registered white-noise bytes fail its exact hash test. Both recorded hashes match the arrays compared earlier to numerical roundoff. The original files and failure marker remain preserved. [Original geometry and hash report](enclosing_audit_1596136.json) · [Independent phase comparison](parent_noise_1596136.json)
+
+After approval, Grammar job `1596320` completed the read-only audit of these generated fields and the parent-grid spectra. [Verified results](../lcdm_g434_enclosing_audit_1596320/README.md)
 
 ### Gas and dark-matter fields inside the refinement mask
 

@@ -1,0 +1,6 @@
+analysis_revision=30fe7a18f413e60fea1614763798745e92852145
+source_job=1596136
+source_path=/gpfs/kjhan/RAR_QUMOND/initial_conditions/lcdm_g434_multifluid_l12_enclosing_1596136
+free_before_bytes=71988013957120
+RAMSES_snapshots=0
+new_IC_fields=0
