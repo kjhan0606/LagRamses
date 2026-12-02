@@ -31,6 +31,21 @@ The entries are RMS differences divided by the RMS of the denser reference. The 
 
 CAMB's `InitVars` in `fortran/cmbmain.f90` sets the early time for the shared thermal-history calculation with `GetTauStart(maxq)`, and `maxq` can be set by `Transfer%kmax * exp(1 / Transfer%k_per_logint)`. Consequently, changing the requested sampling at fixed `kmax` can also change the history used to evolve the same Fourier mode. To test this mechanism, set `kmax = Q * exp(-1 / k_per_logint)` for both sampling settings, with a common `Q` chosen so this branch determines `maxq`. Compare shared nodes for fixed and variable `maxq` at the same perturbation integration tolerance, then vary that tolerance independently. The first comparison can use the existing parent-grid band before an expensive extension beyond `600.53 Mpc^-1` for level 12. No fixed-history CAMB rerun or realized initial-condition fields are included in this audit.
 
+### Thermal-history comparison prepared for Grammar
+
+The [CAMB probe](../../tools/qumond_camb_thermo_probe.py) uses the archived CAMB 1.6.5 library and the same baryon-only GR cosmology as the original runs. It calculates at redshifts 49 and 0 and retains the redshift-49 baryon density and Newtonian velocity transfers. The nominal upper wavenumber is 40 Mpc⁻¹, enough to cover the 37.53 Mpc⁻¹ parent corner. At the previous cutoff of 80 Mpc⁻¹, the archived 1600 and 3200 tables differ by 10.79% in density and 10.85% in velocity across 1,109 identical nodes at 16–32 h/Mpc. Across 887 identical nodes at 32 h/Mpc to the parent corner the differences reach 21.02% and 21.17%. These RMS differences motivate the choice of two smaller samplings for the diagnostic. The magnitude of the offset at the new cutoff remains to be measured.
+
+| Case | `k_per_logint` | `Transfer.kmax` (Mpc⁻¹) | `InitVars` upper scale (Mpc⁻¹) | `IntTolBoost` |
+|---|---:|---:|---:|---:|
+| Coarse | 1600 | 40.000000 | 40.025008 | 1.0 |
+| Fine | 3200 | 40.000000 | 40.012502 | 1.0 |
+| Coarse, fixed start | 1600 | 39.987502 | 40.012502 | 1.0 |
+| Coarse, fixed start and tighter integration | 1600 | 39.987502 | 40.012502 | 1.2 |
+
+The probe checks that the intended `InitVars` branch supplies the upper scale. It compares the electron fraction, opacity, baryon temperature and sound speed squared at 2,048 common conformal times. It also compares transfers at native, double-precision shared wavenumbers in the two parent bands from 16 h/Mpc to the corner, with no interpolation. The transfer statistics use equal weights per shared node. The separate comparisons measure the effects of changing the upper scale at fixed sampling, changing sampling at fixed upper scale, and tightening the scalar ODE tolerance at fixed sampling and upper scale. `Thermo_Init` in `fortran/results.f90` uses the initial conformal time to set both the number and spacing of its thermal-history samples. Similar sampled histories and a reduced transfer discrepancy in the fixed-start comparison would support this mechanism. These tests address neither absolute perturbation accuracy nor the missing level-12 Fourier band.
+
+The [Grammar job](../../tools/qumond_camb_thermo_probe.sbatch) requests four CPUs, 8 GiB and up to four hours. The archived 1600 and 3200 runs at the larger cutoff of 80 Mpc⁻¹ took 26:31 and 52:25, respectively, at four CPUs. The new job runs four cases in fresh directories, estimates less than 25 MB of output, checks for 2 GiB of free disk space, and writes zero GRAFIC sets and zero RAMSES snapshots. The library hash, actual Python bindings, settings, and shell syntax were checked. A synthetic four-case check recovered the imposed transfer and thermal differences and rejected a mismatched wavenumber grid. The relevant scientific calculations await submission approval.
+
 ## Implications for Group 434
 
 - The historical gas-only QUMOND level-8/9 diagnostic (`1269585`) used an exploratory region derived from a different z=4 ΛCDM member trace. Its transfer file is byte-identical to the sparse GR table used in the historical uniform pair (`1260246`). The Group 434 ΛCDM zoom (`1594575`) has a separate target trace and reaches level 12. A [direct byte comparison](#common-parent-white-noise) now establishes that both zooms and the uniform pair share their entire level-8 white noise after registration.
