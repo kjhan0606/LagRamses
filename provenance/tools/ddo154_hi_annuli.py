@@ -18,6 +18,22 @@ MAPS = ("DDO154_NA_X0_P_R.FITS", "DDO154_R_X0_P_R.FITS")
 CENTER = SkyCoord("12h54m06.2s", "+27d09m02s", frame="icrs")  # Iorio et al. Table 2
 # Hunter et al. (2012), section 4.1; optically thin, hydrogen only.
 HI_MASS_PER_FLUX = 235600.0  # Msun per (Mpc^2 Jy km/s)
+LITTLE_THINGS_DISTANCE = 3.7  # Mpc; Hunter et al. and Iorio et al.
+HUNTER_ROBUST_LOG_MAP_SUM = 6.35  # log10(Jy beam^-1 m/s), Table 4
+HUNTER_ROBUST_MASS_PER_MAP_UNIT = 129.01  # Msun at 3.7 Mpc, Table 4
+IORIO_HI_MASS = 25.1e7  # Msun at 3.7 Mpc, Table 1
+CARIGNAN_PURTON_FLUX = 105.0  # Jy km/s, Table 1
+
+
+def published_fluxes():
+    mass_per_flux = HI_MASS_PER_FLUX * LITTLE_THINGS_DISTANCE ** 2
+    return {
+        "hunter_2012_robust_map": (
+            10 ** HUNTER_ROBUST_LOG_MAP_SUM * HUNTER_ROBUST_MASS_PER_MAP_UNIT / mass_per_flux
+        ),
+        "iorio_2017_smoothed_natural_cube": IORIO_HI_MASS / mass_per_flux,
+        "carignan_purton_1998_combined_drao_vla": CARIGNAN_PURTON_FLUX,
+    }
 
 
 def read_map(path):
@@ -73,11 +89,16 @@ def measure(data, offsets, pixel_area, beam_area, distance, inclination, pa):
             "sigma_hi_signed_msun_pc2": signed_mass / disk_area_pc2,
             "sigma_hi_positive_clipped_msun_pc2": positive_mass / disk_area_pc2,
         })
-    integrated_flux = float(data.sum()) * flux_per_map_unit
+    map_sum = float(data.sum())
+    integrated_flux = map_sum * flux_per_map_unit
     summary = {
+        "signed_map_sum_jy_beam_inv_m_s": map_sum,
         "total_signed_flux_jy_km_s": integrated_flux,
         "total_signed_hi_mass_msun": integrated_flux * HI_MASS_PER_FLUX * distance ** 2,
         "hi_mass_inside_420_arcsec_msun": sum(row["hi_mass_signed_msun"] for row in rows),
+        "fractional_flux_difference_from_published": {
+            key: integrated_flux / reference - 1 for key, reference in published_fluxes().items()
+        },
     }
     return rows, summary
 
@@ -108,6 +129,8 @@ def main():
         "scope": "fixed-geometry HI sensitivity analysis, without helium; no adopted mass model",
         "mask": "exported zeros include blanked pixels; the signed and positivity-clipped profiles are scenarios, not confidence bounds",
         "geometry": "SPARC distance and one inclination; Iorio et al. Table 2 center, PA and alternative inclination; no warp fit",
+        "published_fluxes_jy_km_s": published_fluxes(),
+        "published_flux_scope": "different weighting, masking and baseline coverage; comparisons are descriptive and do not rescale either map",
         "maps": summaries,
     }
     (args.out_dir / "summary.json").write_text(json.dumps(report, indent=2) + "\n")
