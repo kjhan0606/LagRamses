@@ -1,0 +1,17 @@
+# DDO 154 axisymmetric LagRamses source
+
+The two density tables give a fixed source for the Newtonian baryon-only diagnostic and the QUMOND field solve. They use a 64 kpc code length, density unit of 10⁻²⁴ g cm⁻³, and the file format accepted by the LagRamses `gravity_type=-5` source. The [source contract](source_contract.json) records the inputs and the four required exponential-height and gas-taper parameters. The [converter](../../tools/ddo154_prepare_fixed_source.py) regenerates the tables directly from the observational data.
+
+## Stars
+
+The stellar profile comes from the public SPARC `DDO154.dens` decomposition, with 82 radii from 0.01273 to 5.86341 kpc and zero bulge intensity. The public archive identifies this decomposition as uncorrected for inclination. Its radial integral, interpreted on circular disc radii, is 5.81 × 10⁷ solar luminosities at 3.6 μm. We normalize the profile shape by 0.9123 to the aperture luminosity of 5.30 × 10⁷ solar luminosities in the SPARC catalogue, 4.04 Mpc. This choice preserves the catalogue luminosity under the adopted axisymmetric geometry. The stellar normalization uses photometry alone. The original sky profile `DDO154.sfb` is preserved with the decomposition under `data/sparc/ddo154_photometry/`. [SPARC photometry and decompositions](https://astroweb.case.edu/SPARC/) · [SPARC catalogue](https://astroweb.case.edu/SPARC/SPARC_Lelli2016c.mrt)
+
+At M/L = 0.5, the total stellar mass is 2.65 × 10⁷ solar masses. The stellar exponential scale height is 0.1045 kpc, from SPARC's relation for the catalogue scale length of 0.37 kpc. The density holds the first measured value to the centre and ends at the last tabulated radius. Comparing the resulting Newtonian stellar force with the published SPARC stellar contribution remains an independent check. [SPARC mass-model method](https://arxiv.org/html/1606.09251#S3.SS3)
+
+## Atomic gas
+
+The gas uses the intrinsic Iorio et al. profile, represented as the measured densities in midpoint annuli at 4.04 Mpc. The inner annulus extends to the centre and the last edge is 397.5 arcsec (7.786 kpc). LagRamses linearly interpolates its input tables, so each annular step is represented by two points 2 × 10⁻⁶ kpc apart. The conversion preserves the continuum annular mass to within a relative tolerance of 10⁻¹⁰. The final step goes to zero and defines this candidate's outer truncation. Its exponential height of 0.2 kpc is an assumed pilot value. [Iorio inputs](../ddo154_littlethings_inputs_20261202/README.md#published-tilted-ring-profile-from-iorio-et-al)
+
+The truncated annuli contain 2.40 × 10⁸ solar masses of H I, or 3.19 × 10⁸ after the single helium factor of 1.33. Scaling Iorio et al.'s independently integrated total H I mass from 3.7 to 4.04 Mpc gives 2.99 × 10⁸ solar masses. The difference leaves the treatment of the emission outside the adopted annular model and the profile normalization as sources of uncertainty. The density here retains the published ring values. The [gas-force sensitivity comparison](../ddo154_hi_annuli_1595549/README.md) also includes the two moment maps and an exponential outer continuation.
+
+The tables define a candidate radial mass source. They omit the detailed sky morphology and warp and have yet to be tested by the compiled LagRamses solver. The geometry and forces at the observed radii still need a grid and box-size comparison. A ΛCDM prediction also requires an independently constrained CDM halo.
