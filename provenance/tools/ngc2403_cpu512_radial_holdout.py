@@ -33,8 +33,8 @@ def empirical_rar(gbar):
     return gbar / (-np.expm1(-np.sqrt(gbar / G_DAGGER)))
 
 
-def nfw_curve(radius, vbar2, v200, c200):
-    x = radius * H0 / (100.0 * v200)
+def nfw_curve(radius, vbar2, v200, c200, *, h0=H0):
+    x = radius * h0 / (100.0 * v200)
     vhalo2 = v200**2 * nfw_f(c200 * x) / (x * float(nfw_f(c200)))
     return np.sqrt(vbar2 + vhalo2)
 
@@ -50,7 +50,7 @@ def velocity_summary(predicted, observed, error):
     }
 
 
-def fit_nfw(radius, vbar2, observed, error, *, v200_grid=None, c200_grid=None):
+def fit_nfw(radius, vbar2, observed, error, *, v200_grid=None, c200_grid=None, h0=H0):
     v200_grid = V200_GRID if v200_grid is None else np.asarray(v200_grid)
     c200_grid = C200_GRID if c200_grid is None else np.asarray(c200_grid)
     best_score = math.inf
@@ -60,7 +60,7 @@ def fit_nfw(radius, vbar2, observed, error, *, v200_grid=None, c200_grid=None):
     fc = nfw_f(c200_grid)[None, :, None]
     for start in range(0, len(v200_grid), 24):
         v200 = v200_grid[start:start + 24]
-        x = radius[None, None, :] * H0 / (100.0 * v200[:, None, None])
+        x = radius[None, None, :] * h0 / (100.0 * v200[:, None, None])
         vhalo2 = v200[:, None, None]**2 * nfw_f(c * x) / (x * fc)
         model = np.sqrt(vbar2[None, None, :] + vhalo2)
         score = np.sum(((model - observed[None, None, :]) /

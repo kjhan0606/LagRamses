@@ -11,7 +11,7 @@ from pathlib import Path
 
 PRODUCTS = (
     "analysis.json", "source_contract.json", "observations.sha256",
-    "rotation_curves.csv", "external_force_response.csv",
+    "rotation_curves.csv",
     "star_profile_code.dat", "hi_profile_code.dat",
 )
 VARIANTS = {
@@ -22,7 +22,13 @@ ISOLATED = "qumond"
 NEWTONIAN = "newtonian"
 
 
-def read_run(root):
+def verify_product(root, name, manifest):
+    with (root / name).open("rb") as handle:
+        if file_digest(handle, "sha256").hexdigest() != manifest.get(name):
+            raise ValueError(f"Checksum mismatch: {root / name}")
+
+
+def read_run(root, *, require_external=True):
     if (root / "COMPLETE").read_text().strip() != "FIELD_COMPARISON_COMPLETE":
         raise ValueError(f"Field comparison has not completed in {root}")
     manifest = {}
@@ -30,17 +36,16 @@ def read_run(root):
         digest, path = line.split(maxsplit=1)
         manifest[path.removeprefix("./")] = digest
     for name in PRODUCTS:
-        with (root / name).open("rb") as handle:
-            if file_digest(handle, "sha256").hexdigest() != manifest.get(name):
-                raise ValueError(f"Checksum mismatch: {root / name}")
+        verify_product(root, name, manifest)
 
     report = json.loads((root / "analysis.json").read_text())
     contract = json.loads((root / "source_contract.json").read_text())
     vectors = {model: data["external_newtonian_acceleration_cgs"]
                for model, data in report["gravity_diagnostics"].items()}
     external = set(vectors) - {ISOLATED, NEWTONIAN}
-    if len(external) != 4 or set(vectors) != {ISOLATED, NEWTONIAN} | external:
-        raise ValueError(f"Expected the full six-case external-field comparison in {root}")
+    expected_counts = (4,) if require_external else (0, 4)
+    if len(external) not in expected_counts or set(vectors) != {ISOLATED, NEWTONIAN} | external:
+        raise ValueError(f"Incomplete Newtonian/QUMOND field cases in {root}")
 
     curves = {}
     with (root / "rotation_curves.csv").open(newline="") as handle:
@@ -55,15 +60,17 @@ def read_run(root):
             )
     if not curves or len(curves) != report["rotation_rows"]:
         raise ValueError(f"Incomplete rotation curves in {root}")
-    with (root / "external_force_response.csv").open(newline="") as handle:
-        for row in csv.DictReader(handle):
-            key = row["observation"], positive(row, "radius_kpc")
-            observed, error, speeds = curves[key]
-            model = row["model"]
-            if (model not in external or model in speeds or observed != positive(row, "vobs_km_s")
-                    or error != positive(row, "vobs_error_km_s")):
-                raise ValueError(f"Unexpected or mismatched external-field row in {root}: {key}, {model}")
-            speeds[model] = positive(row, "radial_force_equivalent_speed_km_s")
+    if external:
+        verify_product(root, "external_force_response.csv", manifest)
+        with (root / "external_force_response.csv").open(newline="") as handle:
+            for row in csv.DictReader(handle):
+                key = row["observation"], positive(row, "radius_kpc")
+                observed, error, speeds = curves[key]
+                model = row["model"]
+                if (model not in external or model in speeds or observed != positive(row, "vobs_km_s")
+                        or error != positive(row, "vobs_error_km_s")):
+                    raise ValueError(f"Unexpected or mismatched external-field row in {root}: {key}, {model}")
+                speeds[model] = positive(row, "radial_force_equivalent_speed_km_s")
     if any(speeds.keys() != vectors.keys() for _, _, speeds in curves.values()):
         raise ValueError(f"Missing external-field results in {root}")
     setup = ({key: report[key] for key in ("box_kpc", "mesh", "dx_kpc")},
