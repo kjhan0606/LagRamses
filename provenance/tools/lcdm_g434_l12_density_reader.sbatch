@@ -25,19 +25,27 @@ run_name=lcdm_g434_l12_density_reader
 coverage_revision=
 reader_revision=
 postprocess=
+detailed=0
 analysis_inputs=()
 if [[ "$#" -eq 2 && "$1" == --coverage ]]; then
     coverage_revision=$2
     reader_revision=$coverage_revision
     run_name=lcdm_g434_l12_coverage
-elif [[ "$#" -eq 3 && "$1" == --enclosing ]]; then
+elif [[ "$#" -eq 3 && ( "$1" == --enclosing || "$1" == --enclosing-detail ) ]]; then
     reader_revision=$2
     [[ "$3" =~ ^[1-9][0-9]*$ ]]
     postprocess=$base/analysis/lcdm_g434_enclosing_audit_$3
     ic=$base/initial_conditions/lcdm_g434_multifluid_l12_enclosing_1596136
     run_name=lcdm_g434_l12_enclosing_reader
+    if [[ "$1" == --enclosing-detail ]]; then
+        detailed=1
+        run_name=lcdm_g434_l12_enclosing_detail
+        build=$project/build/rar_ic_density_detail_cf884fa
+        source_revision=cf884fa669782cf38b48424d0c011dd8ea7315df
+        executable_sha=1a8ce92bd0cc8197b5937c3f2cbf753a7aac9dd0d7fccf3703e8edb56e1b02f5
+    fi
 elif [[ "$#" -ne 0 ]]; then
-    printf 'usage: %s [--coverage FULL_GIT_REVISION | --enclosing FULL_GIT_REVISION POSTPROCESS_JOB_ID]\n' "$0" >&2
+    printf 'usage: %s [--coverage FULL_GIT_REVISION | {--enclosing|--enclosing-detail} FULL_GIT_REVISION POSTPROCESS_JOB_ID]\n' "$0" >&2
     exit 2
 fi
 if [[ "$#" -gt 0 ]]; then
@@ -51,6 +59,11 @@ module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
 module load intel/compiler/2025.3.0 intel/mpi/2021.17
 test -f "$build/COMPLETE"
+if (( detailed )); then
+    (cd "$build" && sha256sum -c PAYLOAD.sha256 --status)
+    test "$(git -C "$repo" show "$source_revision:patch/lagRamses/init_flow_fine.f90" | sha256sum | cut -d ' ' -f1)" = \
+        "$(cat "$build/init_flow_fine.sha256")"
+fi
 if [[ -n "$postprocess" ]]; then
     grep -Fxq 'read_only_IC_analysis=complete' "$postprocess/COMPLETE"
     grep -Fxq 'source_job=1596136' "$postprocess/output_policy.txt"
@@ -117,6 +130,12 @@ else
     nstepmax=0
     aout=1.1
 fi
+if (( detailed )); then
+    git -C "$repo" show "$reader_revision:provenance/tools/lcdm_g434_density_floor_summary.py" > "$root/lcdm_g434_density_floor_summary.py"
+    cp -p "$build/PAYLOAD.sha256" "$root/solver_build_payload.sha256"
+    printf '%s\n' "$build" > "$root/solver_binary_source.txt"
+    analysis_inputs+=(lcdm_g434_density_floor_summary.py solver_build_payload.sha256 solver_binary_source.txt)
+fi
 
 for setting in 'cosmo=.true.' 'hydro=.true.' 'pic=.true.' 'poisson=.true.' \
     'sink=.false.' 'rt=.false.' 'dust_mass_enabled=.false.' 'cooling=.false.' \
@@ -132,6 +151,7 @@ if [[ -n "$coverage_revision" ]]; then
 else
     printf 'purpose=level-12 hydro initialization density diagnostic\nnstepmax=0 (initial coarse step possible)\nnoutput=1; aout=1.1; tout=1.0d100; foutput=fbackup=1000000000\nexpected_RAMSES_dumps=0\n' > "$root/output_policy.txt"
 fi
+if (( detailed )); then printf 'density_detail=required\n' >> "$root/output_policy.txt"; fi
 printf 'minimum_free_bytes=536870912000\nfree_bytes_before=%s\n' "$free_bytes" >> "$root/output_policy.txt"
 (cd "$root" && sha256sum ramses_final3d effective.nml template.nml.in job.sbatch solver_revision.txt \
     effective_namelist_path.txt output_policy.txt ic_source.txt selected_inputs.sha256 "${analysis_inputs[@]}" > inputs.sha256)
@@ -173,6 +193,11 @@ for level in 8 9 10 11 12; do
     grep -F "[RAR_IC_DENSITY] level=$level " "$root/density_floor_all_passes.txt" | tail -n 1
 done > "$root/density_floor_final_pass.txt"
 analysis_artifacts=()
+if (( detailed )); then
+    (cd "$root" && env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python3 -B \
+        lcdm_g434_density_floor_summary.py run.log density_floor_summary.json)
+    analysis_artifacts+=(density_floor_summary.json)
+fi
 snapshots=0
 mapfile -t output_dirs < <(compgen -G "$root/output_[0-9]*" || true)
 if [[ -n "$coverage_revision" ]]; then
