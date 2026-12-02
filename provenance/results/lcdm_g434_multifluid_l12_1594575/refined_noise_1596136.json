@@ -1,0 +1,167 @@
+{
+  "scope": "Common-coordinate samples of stored random fields. The runs differ in geometry and thread count.",
+  "trace_sha256": "2a9ab84a73b4783618e4965bfd55d4e0ccae03a3732fe16a350452f0fa9a4116",
+  "parent_cells": 2196,
+  "levels": {
+    "9": {
+      "sample_cube_side_cells_per_parent_cell": 2,
+      "sample_count": 17568,
+      "reference_source": {
+        "file": "/gpfs/kjhan/RAR_QUMOND/initial_conditions/lcdm_g434_multifluid_l12_1594575/g434/wnoise_0009.bin",
+        "cache_start_xyz_in_unshifted_level_cells": [
+          242,
+          -100,
+          120
+        ],
+        "cache_shape_xyz": [
+          232,
+          232,
+          232
+        ],
+        "cache_bytes": 99897356,
+        "sampled_values_sha256": "cc667ec26fc17fc10f26b6fbbe132af84d899b142a31331690a6861aa5fc2e9e"
+      },
+      "enclosing_source": {
+        "file": "/gpfs/kjhan/RAR_QUMOND/initial_conditions/lcdm_g434_multifluid_l12_enclosing_1596136/g434/wnoise_0009.bin",
+        "cache_start_xyz_in_unshifted_level_cells": [
+          234,
+          -106,
+          112
+        ],
+        "cache_shape_xyz": [
+          248,
+          248,
+          248
+        ],
+        "cache_bytes": 122023948,
+        "sampled_values_sha256": "0f056a4c772e142070f19a249784d77ec205d33462737ab6cfcf66951b5800c1"
+      },
+      "reference_rms": 1.0048755450259532,
+      "difference_rms": 0.014856660687345417,
+      "difference_rms_over_reference_rms": 0.014784577812530715,
+      "difference_rms_over_reference_rms_after_local_mean_removal": 0.01131536726843571,
+      "pearson_correlation": 0.9998906947861352,
+      "different_sign_count": 80
+    },
+    "10": {
+      "sample_cube_side_cells_per_parent_cell": 4,
+      "sample_count": 140544,
+      "reference_source": {
+        "file": "/gpfs/kjhan/RAR_QUMOND/initial_conditions/lcdm_g434_multifluid_l12_1594575/g434/wnoise_0010.bin",
+        "cache_start_xyz_in_unshifted_level_cells": [
+          522,
+          -158,
+          280
+        ],
+        "cache_shape_xyz": [
+          384,
+          384,
+          384
+        ],
+        "cache_bytes": 452984844,
+        "sampled_values_sha256": "b424700762524635c7a9eb8e775918128614c636c2e94b5efc1520f40a00b8a8"
+      },
+      "enclosing_source": {
+        "file": "/gpfs/kjhan/RAR_QUMOND/initial_conditions/lcdm_g434_multifluid_l12_enclosing_1596136/g434/wnoise_0010.bin",
+        "cache_start_xyz_in_unshifted_level_cells": [
+          510,
+          -170,
+          268
+        ],
+        "cache_shape_xyz": [
+          408,
+          408,
+          408
+        ],
+        "cache_bytes": 543338508,
+        "sampled_values_sha256": "3664b5c4e4bfbfa3e097283f7e88549b93dafb1bd08cd16495e2452d00a5628d"
+      },
+      "reference_rms": 1.0011943242483752,
+      "difference_rms": 0.01204699758171013,
+      "difference_rms_over_reference_rms": 0.012032626723842197,
+      "difference_rms_over_reference_rms_after_local_mean_removal": 0.011678569763942003,
+      "pearson_correlation": 0.9999276068521403,
+      "different_sign_count": 502
+    },
+    "11": {
+      "sample_cube_side_cells_per_parent_cell": 4,
+      "sample_count": 140544,
+      "reference_source": {
+        "file": "/gpfs/kjhan/RAR_QUMOND/initial_conditions/lcdm_g434_multifluid_l12_1594575/g434/wnoise_0011.bin",
+        "cache_start_xyz_in_unshifted_level_cells": [
+          1088,
+          -274,
+          604
+        ],
+        "cache_shape_xyz": [
+          680,
+          680,
+          680
+        ],
+        "cache_bytes": 2515456012,
+        "sampled_values_sha256": "d5e26e903d166b0da31516368814dcff836ca5bd617dd0a09e7466bfae78b968"
+      },
+      "enclosing_source": {
+        "file": "/gpfs/kjhan/RAR_QUMOND/initial_conditions/lcdm_g434_multifluid_l12_enclosing_1596136/g434/wnoise_0011.bin",
+        "cache_start_xyz_in_unshifted_level_cells": [
+          1064,
+          -298,
+          580
+        ],
+        "cache_shape_xyz": [
+          728,
+          728,
+          728
+        ],
+        "cache_bytes": 3086626828,
+        "sampled_values_sha256": "1f003d0c440948608657cde77cea2ece6cf57c21e06184e5a065ba58ba144496"
+      },
+      "reference_rms": 0.9980613942874929,
+      "difference_rms": 0.00970590164532848,
+      "difference_rms_over_reference_rms": 0.009724754109197297,
+      "difference_rms_over_reference_rms_after_local_mean_removal": 0.009506762728443604,
+      "pearson_correlation": 0.9999527215354569,
+      "different_sign_count": 453
+    },
+    "12": {
+      "sample_cube_side_cells_per_parent_cell": 4,
+      "sample_count": 140544,
+      "reference_source": {
+        "file": "/gpfs/kjhan/RAR_QUMOND/initial_conditions/lcdm_g434_multifluid_l12_1594575/g434/wnoise_0012.bin",
+        "cache_start_xyz_in_unshifted_level_cells": [
+          2218,
+          -504,
+          1250
+        ],
+        "cache_shape_xyz": [
+          1272,
+          1272,
+          1272
+        ],
+        "cache_bytes": 16464605196,
+        "sampled_values_sha256": "243fb11af8140c38fc45608bfa9363a392246734038bd14bf4e2401436e7a7ad"
+      },
+      "enclosing_source": {
+        "file": "/gpfs/kjhan/RAR_QUMOND/initial_conditions/lcdm_g434_multifluid_l12_enclosing_1596136/g434/wnoise_0012.bin",
+        "cache_start_xyz_in_unshifted_level_cells": [
+          2170,
+          -552,
+          1202
+        ],
+        "cache_shape_xyz": [
+          1368,
+          1368,
+          1368
+        ],
+        "cache_bytes": 20480864268,
+        "sampled_values_sha256": "dfbb87027eb37a4805f09556ec162ca6e5a9312ae0e5d7df864cfecbfeaf8f9c"
+      },
+      "reference_rms": 1.0001491112067136,
+      "difference_rms": 0.0075470444938736175,
+      "difference_rms_over_reference_rms": 0.007545919312739131,
+      "difference_rms_over_reference_rms_after_local_mean_removal": 0.00741730951273509,
+      "pearson_correlation": 0.9999715427847374,
+      "different_sign_count": 347
+    }
+  }
+}

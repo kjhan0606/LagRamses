@@ -51,6 +51,21 @@ The enclosing check now verifies the original reference hashes and records both 
 
 The [read-only postprocessing script](../../tools/lcdm_g434_enclosing_postprocess.sbatch) is prepared for the strict-hash failure case. It requires Slurm to record a successful MUSIC step and the original check to report full trace coverage. It then repeats the numerical phase check and performs the density, velocity, and spectral audits on the generated fields. It writes a new analysis directory, verifies the source files before and after the analysis, and requests no new MUSIC fields or RAMSES snapshots. The Grammar request is two CPUs, 16 GiB, and at most one hour. The source job was still in its level-12 FFT progression when the recovery was prepared.
 
+### White noise at common refined coordinates
+
+Both runs stored all five noise caches and proceeded to the displacement calculation. To compare finer levels we use the separate density-convolution hierarchy in the MUSIC log. Its relative offsets give absolute offsets by the rule `absolute[level] = 2 * (absolute[level-1] + offset[level])`. The origin of each full cache then subtracts the domain shift in same-level cells and one quarter of the cache width. The two runs have different convolution dimensions. In particular, the level-12 cache grows from a cube of side 1,272 to side 1,368. [Sampling and coordinate code](audit_refined_noise.py) · [Measured statistics and sample hashes](refined_noise_1596136.json)
+
+For each of the 2,196 traced parent cells we compare the central cube of side two at level 9 and of side four at levels 10–12. We register both noise arrays to the same original periodic coordinates. All requested sample points lie within both caches. The samples include every level-9 descendant of the selected parent cells. At levels 10–12 they measure a central subset. The statistics describe the stored constrained random fields.
+
+| Level | Samples | Relative RMS difference | Relative RMS after subtracting each sample cube's mean | Pearson correlation | Different signs |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 9 | 17,568 | 1.478% | 1.132% | 0.999891 | 80 |
+| 10 | 140,544 | 1.203% | 1.168% | 0.999928 | 502 |
+| 11 | 140,544 | 0.972% | 0.951% | 0.999953 | 453 |
+| 12 | 140,544 | 0.755% | 0.742% | 0.999972 | 347 |
+
+Relative RMS uses the original run's RMS as denominator, with local means removed in both the difference and reference for the centered statistic. The expanded run uses the same seeds but has measurable differences in the refined noise, beyond a constant shift of the white-noise mean. MUSIC reports Fourier replacement of the coarse modes on its refined patches. Geometry and OpenMP thread count both changed between the two runs, so the separate contributions remain unmeasured. For a matched-geometry cosmology comparison, reuse verified noise caches on the same patch hierarchy before applying model-specific density and velocity transfers. Field convergence and phase coherence after convolution remain to be measured.
+
 ## Hydro readiness is not established
 
 The geometry audit reports one level-11 raw-array cell with gas density contrast `delta_b <= -1` (minimum −1.10175) and 88 at level 12 (minimum −1.39942). The generation marker covers only the listed generation and audit steps. A separate lagRamses run subsequently measured the density correction on the actual AMR hierarchy and completed one main step. See the [initialization test](../lcdm_g434_density_reader_1595548/README.md) for those results and the limits on using this realization in a full hydro calculation.
