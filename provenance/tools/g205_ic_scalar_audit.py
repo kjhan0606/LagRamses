@@ -1,14 +1,20 @@
 #!/usr/bin/env python3
 """Inspect raw GRAFIC gas contrast, passive field and refinement masks."""
+import argparse
 import json
 import struct
-import sys
 from pathlib import Path
 
 import numpy as np
 from scipy.io import FortranFile
 
-root, output = map(Path, sys.argv[1:])
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("root", type=Path)
+parser.add_argument("output", type=Path)
+parser.add_argument("--max-level", type=int, default=11)
+args = parser.parse_args()
+if args.max_level < 8:
+    parser.error("--max-level must be at least 8")
 
 
 def read_field(path):
@@ -28,8 +34,8 @@ def read_field(path):
 
 
 report = {"scope": "raw IC arrays and same-level refmap overlap; not an AMR leaf inventory", "levels": {}}
-for level in (8, 9, 10, 11):
-    directory = root / "ics" / f"level_{level:03d}"
+for level in range(8, args.max_level + 1):
+    directory = args.root / "ics" / f"level_{level:03d}"
     headers, arrays = zip(*(read_field(directory / name) for name in
                             ("ic_deltab", "ic_pvar_00001", "ic_refmap")))
     if len(set(headers)) != 1:
@@ -52,4 +58,4 @@ for level in (8, 9, 10, 11):
         "tracer_above_half_in_refmap_one": int(np.count_nonzero((tracer > 0.5) & flagged)),
     }
     del headers, arrays, delta, tracer, refmap, flagged, nonpositive
-output.write_text(json.dumps(report, indent=2) + "\n")
+args.output.write_text(json.dumps(report, indent=2) + "\n")
