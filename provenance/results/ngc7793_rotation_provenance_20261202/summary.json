@@ -1,0 +1,605 @@
+{
+  "input_sha256": {
+    "primary_curves.csv": "ab6ab30b178a3869896e54496738664475901301fd9413bc3f85edb333dec41e",
+    "MassModels_Lelli2016c.mrt": "9108994b12cc401b94a1768beca61c53ec354779385c9c9cc571049f3043244c",
+    "ngc7793_observed.csv": "121ce3e6c14b05f11266ef3cf1600146c41ba5ec0904fdbd5682ef6e1f37a467"
+  },
+  "matched_sparc_rows_by_source": {
+    "Dicaire2008_T2_Halpha_3p6m": 18,
+    "Dicaire2008_T3_Halpha_36cm": 21,
+    "CarignanPuche1990_T3_HI_pressure_corrected": 7
+  },
+  "compiled_pilot_rows_by_source": {
+    "Dicaire2008_T3_Halpha_36cm": 20,
+    "CarignanPuche1990_T3_HI_pressure_corrected": 5
+  },
+  "distance_mpc": 3.61,
+  "max_radius_difference_kpc": 0.010283822088680061,
+  "speed_rounded_rows": 10,
+  "crosswalk": [
+    {
+      "source": "Dicaire2008_T2_Halpha_3p6m",
+      "used_in_compiled_pilot": false,
+      "sparc_radius_kpc": 0.11,
+      "primary_radius_arcsec": 6.0,
+      "primary_radius_at_3p61_mpc_kpc": 0.1050106433283255,
+      "sparc_speed_km_s": 9.1,
+      "primary_speed_km_s": 9.1,
+      "shared_quoted_error_km_s": 8.5
+    },
+    {
+      "source": "Dicaire2008_T2_Halpha_3p6m",
+      "used_in_compiled_pilot": false,
+      "sparc_radius_kpc": 0.14,
+      "primary_radius_arcsec": 8.0,
+      "primary_radius_at_3p61_mpc_kpc": 0.140014191104434,
+      "sparc_speed_km_s": 17.6,
+      "primary_speed_km_s": 17.6,
+      "shared_quoted_error_km_s": 7.4
+    },
+    {
+      "source": "Dicaire2008_T2_Halpha_3p6m",
+      "used_in_compiled_pilot": false,
+      "sparc_radius_kpc": 0.17,
+      "primary_radius_arcsec": 10.0,
+      "primary_radius_at_3p61_mpc_kpc": 0.1750177388805425,
+      "sparc_speed_km_s": 19.3,
+      "primary_speed_km_s": 19.3,
+      "shared_quoted_error_km_s": 7.4
+    },
+    {
+      "source": "Dicaire2008_T2_Halpha_3p6m",
+      "used_in_compiled_pilot": false,
+      "sparc_radius_kpc": 0.21,
+      "primary_radius_arcsec": 12.0,
+      "primary_radius_at_3p61_mpc_kpc": 0.210021286656651,
+      "sparc_speed_km_s": 24.8,
+      "primary_speed_km_s": 24.8,
+      "shared_quoted_error_km_s": 6.4
+    },
+    {
+      "source": "Dicaire2008_T2_Halpha_3p6m",
+      "used_in_compiled_pilot": false,
+      "sparc_radius_kpc": 0.24,
+      "primary_radius_arcsec": 14.0,
+      "primary_radius_at_3p61_mpc_kpc": 0.24502483443275946,
+      "sparc_speed_km_s": 30.0,
+      "primary_speed_km_s": 30.0,
+      "shared_quoted_error_km_s": 7.2
+    },
+    {
+      "source": "Dicaire2008_T2_Halpha_3p6m",
+      "used_in_compiled_pilot": false,
+      "sparc_radius_kpc": 0.28,
+      "primary_radius_arcsec": 16.0,
+      "primary_radius_at_3p61_mpc_kpc": 0.280028382208868,
+      "sparc_speed_km_s": 35.0,
+      "primary_speed_km_s": 35.0,
+      "shared_quoted_error_km_s": 7.3
+    },
+    {
+      "source": "Dicaire2008_T2_Halpha_3p6m",
+      "used_in_compiled_pilot": false,
+      "sparc_radius_kpc": 0.32,
+      "primary_radius_arcsec": 18.0,
+      "primary_radius_at_3p61_mpc_kpc": 0.3150319299849765,
+      "sparc_speed_km_s": 38.3,
+      "primary_speed_km_s": 38.3,
+      "shared_quoted_error_km_s": 7.6
+    },
+    {
+      "source": "Dicaire2008_T2_Halpha_3p6m",
+      "used_in_compiled_pilot": false,
+      "sparc_radius_kpc": 0.35,
+      "primary_radius_arcsec": 20.0,
+      "primary_radius_at_3p61_mpc_kpc": 0.350035477761085,
+      "sparc_speed_km_s": 42.7,
+      "primary_speed_km_s": 42.7,
+      "shared_quoted_error_km_s": 8.8
+    },
+    {
+      "source": "Dicaire2008_T2_Halpha_3p6m",
+      "used_in_compiled_pilot": false,
+      "sparc_radius_kpc": 0.39,
+      "primary_radius_arcsec": 22.0,
+      "primary_radius_at_3p61_mpc_kpc": 0.3850390255371935,
+      "sparc_speed_km_s": 47.0,
+      "primary_speed_km_s": 47.0,
+      "shared_quoted_error_km_s": 5.3
+    },
+    {
+      "source": "Dicaire2008_T2_Halpha_3p6m",
+      "used_in_compiled_pilot": false,
+      "sparc_radius_kpc": 0.42,
+      "primary_radius_arcsec": 24.0,
+      "primary_radius_at_3p61_mpc_kpc": 0.420042573313302,
+      "sparc_speed_km_s": 49.8,
+      "primary_speed_km_s": 49.8,
+      "shared_quoted_error_km_s": 5.6
+    },
+    {
+      "source": "Dicaire2008_T2_Halpha_3p6m",
+      "used_in_compiled_pilot": false,
+      "sparc_radius_kpc": 0.46,
+      "primary_radius_arcsec": 26.0,
+      "primary_radius_at_3p61_mpc_kpc": 0.4550461210894104,
+      "sparc_speed_km_s": 52.2,
+      "primary_speed_km_s": 52.2,
+      "shared_quoted_error_km_s": 6.2
+    },
+    {
+      "source": "Dicaire2008_T2_Halpha_3p6m",
+      "used_in_compiled_pilot": false,
+      "sparc_radius_kpc": 0.49,
+      "primary_radius_arcsec": 28.0,
+      "primary_radius_at_3p61_mpc_kpc": 0.49004966886551893,
+      "sparc_speed_km_s": 53.4,
+      "primary_speed_km_s": 53.4,
+      "shared_quoted_error_km_s": 6.3
+    },
+    {
+      "source": "Dicaire2008_T2_Halpha_3p6m",
+      "used_in_compiled_pilot": false,
+      "sparc_radius_kpc": 0.53,
+      "primary_radius_arcsec": 30.0,
+      "primary_radius_at_3p61_mpc_kpc": 0.5250532166416274,
+      "sparc_speed_km_s": 54.6,
+      "primary_speed_km_s": 54.6,
+      "shared_quoted_error_km_s": 5.9
+    },
+    {
+      "source": "Dicaire2008_T2_Halpha_3p6m",
+      "used_in_compiled_pilot": false,
+      "sparc_radius_kpc": 0.56,
+      "primary_radius_arcsec": 32.0,
+      "primary_radius_at_3p61_mpc_kpc": 0.560056764417736,
+      "sparc_speed_km_s": 55.5,
+      "primary_speed_km_s": 55.5,
+      "shared_quoted_error_km_s": 6.9
+    },
+    {
+      "source": "Dicaire2008_T2_Halpha_3p6m",
+      "used_in_compiled_pilot": false,
+      "sparc_radius_kpc": 0.6,
+      "primary_radius_arcsec": 34.0,
+      "primary_radius_at_3p61_mpc_kpc": 0.5950603121938445,
+      "sparc_speed_km_s": 55.9,
+      "primary_speed_km_s": 55.9,
+      "shared_quoted_error_km_s": 7.5
+    },
+    {
+      "source": "Dicaire2008_T2_Halpha_3p6m",
+      "used_in_compiled_pilot": false,
+      "sparc_radius_kpc": 0.63,
+      "primary_radius_arcsec": 36.0,
+      "primary_radius_at_3p61_mpc_kpc": 0.630063859969953,
+      "sparc_speed_km_s": 58.3,
+      "primary_speed_km_s": 58.3,
+      "shared_quoted_error_km_s": 7.4
+    },
+    {
+      "source": "Dicaire2008_T2_Halpha_3p6m",
+      "used_in_compiled_pilot": false,
+      "sparc_radius_kpc": 0.66,
+      "primary_radius_arcsec": 38.0,
+      "primary_radius_at_3p61_mpc_kpc": 0.6650674077460615,
+      "sparc_speed_km_s": 59.3,
+      "primary_speed_km_s": 59.3,
+      "shared_quoted_error_km_s": 6.3
+    },
+    {
+      "source": "Dicaire2008_T2_Halpha_3p6m",
+      "used_in_compiled_pilot": false,
+      "sparc_radius_kpc": 0.7,
+      "primary_radius_arcsec": 40.0,
+      "primary_radius_at_3p61_mpc_kpc": 0.70007095552217,
+      "sparc_speed_km_s": 59.5,
+      "primary_speed_km_s": 59.5,
+      "shared_quoted_error_km_s": 6.7
+    },
+    {
+      "source": "Dicaire2008_T3_Halpha_36cm",
+      "used_in_compiled_pilot": false,
+      "sparc_radius_kpc": 0.87,
+      "primary_radius_arcsec": 50.0,
+      "primary_radius_at_3p61_mpc_kpc": 0.8750886944027124,
+      "sparc_speed_km_s": 59.1,
+      "primary_speed_km_s": 59.1,
+      "shared_quoted_error_km_s": 5.1
+    },
+    {
+      "source": "Dicaire2008_T3_Halpha_36cm",
+      "used_in_compiled_pilot": true,
+      "sparc_radius_kpc": 1.05,
+      "primary_radius_arcsec": 60.0,
+      "primary_radius_at_3p61_mpc_kpc": 1.0501064332832548,
+      "sparc_speed_km_s": 62.6,
+      "primary_speed_km_s": 62.6,
+      "shared_quoted_error_km_s": 5.5
+    },
+    {
+      "source": "Dicaire2008_T3_Halpha_36cm",
+      "used_in_compiled_pilot": true,
+      "sparc_radius_kpc": 1.22,
+      "primary_radius_arcsec": 70.0,
+      "primary_radius_at_3p61_mpc_kpc": 1.2251241721637975,
+      "sparc_speed_km_s": 65.6,
+      "primary_speed_km_s": 65.6,
+      "shared_quoted_error_km_s": 4.8
+    },
+    {
+      "source": "Dicaire2008_T3_Halpha_36cm",
+      "used_in_compiled_pilot": true,
+      "sparc_radius_kpc": 1.4,
+      "primary_radius_arcsec": 80.0,
+      "primary_radius_at_3p61_mpc_kpc": 1.40014191104434,
+      "sparc_speed_km_s": 70.7,
+      "primary_speed_km_s": 70.7,
+      "shared_quoted_error_km_s": 4.6
+    },
+    {
+      "source": "Dicaire2008_T3_Halpha_36cm",
+      "used_in_compiled_pilot": true,
+      "sparc_radius_kpc": 1.57,
+      "primary_radius_arcsec": 90.0,
+      "primary_radius_at_3p61_mpc_kpc": 1.5751596499248826,
+      "sparc_speed_km_s": 73.9,
+      "primary_speed_km_s": 73.9,
+      "shared_quoted_error_km_s": 4.0
+    },
+    {
+      "source": "Dicaire2008_T3_Halpha_36cm",
+      "used_in_compiled_pilot": true,
+      "sparc_radius_kpc": 1.75,
+      "primary_radius_arcsec": 100.0,
+      "primary_radius_at_3p61_mpc_kpc": 1.7501773888054248,
+      "sparc_speed_km_s": 78.5,
+      "primary_speed_km_s": 78.5,
+      "shared_quoted_error_km_s": 4.2
+    },
+    {
+      "source": "Dicaire2008_T3_Halpha_36cm",
+      "used_in_compiled_pilot": true,
+      "sparc_radius_kpc": 1.92,
+      "primary_radius_arcsec": 110.0,
+      "primary_radius_at_3p61_mpc_kpc": 1.9251951276859673,
+      "sparc_speed_km_s": 82.4,
+      "primary_speed_km_s": 82.4,
+      "shared_quoted_error_km_s": 4.6
+    },
+    {
+      "source": "Dicaire2008_T3_Halpha_36cm",
+      "used_in_compiled_pilot": true,
+      "sparc_radius_kpc": 2.1,
+      "primary_radius_arcsec": 120.0,
+      "primary_radius_at_3p61_mpc_kpc": 2.1002128665665096,
+      "sparc_speed_km_s": 87.1,
+      "primary_speed_km_s": 87.1,
+      "shared_quoted_error_km_s": 4.9
+    },
+    {
+      "source": "Dicaire2008_T3_Halpha_36cm",
+      "used_in_compiled_pilot": true,
+      "sparc_radius_kpc": 2.27,
+      "primary_radius_arcsec": 130.0,
+      "primary_radius_at_3p61_mpc_kpc": 2.275230605447052,
+      "sparc_speed_km_s": 89.6,
+      "primary_speed_km_s": 89.6,
+      "shared_quoted_error_km_s": 5.4
+    },
+    {
+      "source": "Dicaire2008_T3_Halpha_36cm",
+      "used_in_compiled_pilot": true,
+      "sparc_radius_kpc": 2.45,
+      "primary_radius_arcsec": 140.0,
+      "primary_radius_at_3p61_mpc_kpc": 2.450248344327595,
+      "sparc_speed_km_s": 94.9,
+      "primary_speed_km_s": 94.9,
+      "shared_quoted_error_km_s": 5.7
+    },
+    {
+      "source": "Dicaire2008_T3_Halpha_36cm",
+      "used_in_compiled_pilot": true,
+      "sparc_radius_kpc": 2.62,
+      "primary_radius_arcsec": 150.0,
+      "primary_radius_at_3p61_mpc_kpc": 2.625266083208137,
+      "sparc_speed_km_s": 98.1,
+      "primary_speed_km_s": 98.1,
+      "shared_quoted_error_km_s": 5.0
+    },
+    {
+      "source": "Dicaire2008_T3_Halpha_36cm",
+      "used_in_compiled_pilot": true,
+      "sparc_radius_kpc": 2.79,
+      "primary_radius_arcsec": 160.0,
+      "primary_radius_at_3p61_mpc_kpc": 2.80028382208868,
+      "sparc_speed_km_s": 99.3,
+      "primary_speed_km_s": 99.3,
+      "shared_quoted_error_km_s": 5.7
+    },
+    {
+      "source": "Dicaire2008_T3_Halpha_36cm",
+      "used_in_compiled_pilot": true,
+      "sparc_radius_kpc": 2.97,
+      "primary_radius_arcsec": 170.0,
+      "primary_radius_at_3p61_mpc_kpc": 2.975301560969222,
+      "sparc_speed_km_s": 98.6,
+      "primary_speed_km_s": 98.6,
+      "shared_quoted_error_km_s": 7.2
+    },
+    {
+      "source": "Dicaire2008_T3_Halpha_36cm",
+      "used_in_compiled_pilot": true,
+      "sparc_radius_kpc": 3.16,
+      "primary_radius_arcsec": 180.0,
+      "primary_radius_at_3p61_mpc_kpc": 3.150319299849765,
+      "sparc_speed_km_s": 101.0,
+      "primary_speed_km_s": 101.1,
+      "shared_quoted_error_km_s": 8.7
+    },
+    {
+      "source": "Dicaire2008_T3_Halpha_36cm",
+      "used_in_compiled_pilot": true,
+      "sparc_radius_kpc": 3.33,
+      "primary_radius_arcsec": 190.0,
+      "primary_radius_at_3p61_mpc_kpc": 3.325337038730307,
+      "sparc_speed_km_s": 103.0,
+      "primary_speed_km_s": 103.2,
+      "shared_quoted_error_km_s": 9.4
+    },
+    {
+      "source": "Dicaire2008_T3_Halpha_36cm",
+      "used_in_compiled_pilot": true,
+      "sparc_radius_kpc": 3.51,
+      "primary_radius_arcsec": 200.0,
+      "primary_radius_at_3p61_mpc_kpc": 3.5003547776108497,
+      "sparc_speed_km_s": 107.0,
+      "primary_speed_km_s": 107.0,
+      "shared_quoted_error_km_s": 9.1
+    },
+    {
+      "source": "Dicaire2008_T3_Halpha_36cm",
+      "used_in_compiled_pilot": true,
+      "sparc_radius_kpc": 3.68,
+      "primary_radius_arcsec": 210.0,
+      "primary_radius_at_3p61_mpc_kpc": 3.6753725164913926,
+      "sparc_speed_km_s": 114.0,
+      "primary_speed_km_s": 114.0,
+      "shared_quoted_error_km_s": 7.4
+    },
+    {
+      "source": "Dicaire2008_T3_Halpha_36cm",
+      "used_in_compiled_pilot": true,
+      "sparc_radius_kpc": 3.85,
+      "primary_radius_arcsec": 220.0,
+      "primary_radius_at_3p61_mpc_kpc": 3.8503902553719347,
+      "sparc_speed_km_s": 112.0,
+      "primary_speed_km_s": 112.3,
+      "shared_quoted_error_km_s": 8.1
+    },
+    {
+      "source": "Dicaire2008_T3_Halpha_36cm",
+      "used_in_compiled_pilot": true,
+      "sparc_radius_kpc": 4.03,
+      "primary_radius_arcsec": 230.0,
+      "primary_radius_at_3p61_mpc_kpc": 4.025407994252477,
+      "sparc_speed_km_s": 114.0,
+      "primary_speed_km_s": 113.9,
+      "shared_quoted_error_km_s": 7.6
+    },
+    {
+      "source": "Dicaire2008_T3_Halpha_36cm",
+      "used_in_compiled_pilot": true,
+      "sparc_radius_kpc": 4.2,
+      "primary_radius_arcsec": 240.0,
+      "primary_radius_at_3p61_mpc_kpc": 4.200425733133019,
+      "sparc_speed_km_s": 116.0,
+      "primary_speed_km_s": 116.5,
+      "shared_quoted_error_km_s": 7.2
+    },
+    {
+      "source": "Dicaire2008_T3_Halpha_36cm",
+      "used_in_compiled_pilot": true,
+      "sparc_radius_kpc": 4.38,
+      "primary_radius_arcsec": 250.0,
+      "primary_radius_at_3p61_mpc_kpc": 4.375443472013563,
+      "sparc_speed_km_s": 114.0,
+      "primary_speed_km_s": 114.5,
+      "shared_quoted_error_km_s": 7.8
+    },
+    {
+      "source": "CarignanPuche1990_T3_HI_pressure_corrected",
+      "used_in_compiled_pilot": true,
+      "sparc_radius_kpc": 4.73,
+      "primary_radius_arcsec": 270.0,
+      "primary_radius_at_3p61_mpc_kpc": 4.725478949774647,
+      "sparc_speed_km_s": 114.0,
+      "primary_speed_km_s": 113.7,
+      "shared_quoted_error_km_s": 11.4
+    },
+    {
+      "source": "CarignanPuche1990_T3_HI_pressure_corrected",
+      "used_in_compiled_pilot": true,
+      "sparc_radius_kpc": 5.25,
+      "primary_radius_arcsec": 300.0,
+      "primary_radius_at_3p61_mpc_kpc": 5.250532166416274,
+      "sparc_speed_km_s": 109.0,
+      "primary_speed_km_s": 109.0,
+      "shared_quoted_error_km_s": 9.9
+    },
+    {
+      "source": "CarignanPuche1990_T3_HI_pressure_corrected",
+      "used_in_compiled_pilot": false,
+      "sparc_radius_kpc": 5.78,
+      "primary_radius_arcsec": 330.0,
+      "primary_radius_at_3p61_mpc_kpc": 5.775585383057902,
+      "sparc_speed_km_s": 107.0,
+      "primary_speed_km_s": 107.2,
+      "shared_quoted_error_km_s": 12.6
+    },
+    {
+      "source": "CarignanPuche1990_T3_HI_pressure_corrected",
+      "used_in_compiled_pilot": false,
+      "sparc_radius_kpc": 6.3,
+      "primary_radius_arcsec": 360.0,
+      "primary_radius_at_3p61_mpc_kpc": 6.30063859969953,
+      "sparc_speed_km_s": 105.0,
+      "primary_speed_km_s": 105.2,
+      "shared_quoted_error_km_s": 12.5
+    },
+    {
+      "source": "CarignanPuche1990_T3_HI_pressure_corrected",
+      "used_in_compiled_pilot": true,
+      "sparc_radius_kpc": 6.82,
+      "primary_radius_arcsec": 390.0,
+      "primary_radius_at_3p61_mpc_kpc": 6.825691816341157,
+      "sparc_speed_km_s": 101.0,
+      "primary_speed_km_s": 100.6,
+      "shared_quoted_error_km_s": 5.2
+    },
+    {
+      "source": "CarignanPuche1990_T3_HI_pressure_corrected",
+      "used_in_compiled_pilot": true,
+      "sparc_radius_kpc": 7.35,
+      "primary_radius_arcsec": 420.0,
+      "primary_radius_at_3p61_mpc_kpc": 7.350745032982785,
+      "sparc_speed_km_s": 94.5,
+      "primary_speed_km_s": 94.5,
+      "shared_quoted_error_km_s": 4.6
+    },
+    {
+      "source": "CarignanPuche1990_T3_HI_pressure_corrected",
+      "used_in_compiled_pilot": true,
+      "sparc_radius_kpc": 7.87,
+      "primary_radius_arcsec": 450.0,
+      "primary_radius_at_3p61_mpc_kpc": 7.875798249624412,
+      "sparc_speed_km_s": 90.8,
+      "primary_speed_km_s": 90.8,
+      "shared_quoted_error_km_s": 6.1
+    }
+  ],
+  "halpha_and_hi_at_common_angular_radii": [
+    {
+      "radius_arcsec": 60.0,
+      "radius_kpc": 1.0501064332832548,
+      "halpha_velocity_km_s": 62.6,
+      "halpha_quoted_error_km_s": 5.5,
+      "hi_velocity_km_s": 59.7,
+      "hi_quoted_error_km_s": 1.4,
+      "hi_minus_halpha_km_s": -2.8999999999999986
+    },
+    {
+      "radius_arcsec": 90.0,
+      "radius_kpc": 1.5751596499248826,
+      "halpha_velocity_km_s": 73.9,
+      "halpha_quoted_error_km_s": 4.0,
+      "hi_velocity_km_s": 75.9,
+      "hi_quoted_error_km_s": 3.8,
+      "hi_minus_halpha_km_s": 2.0
+    },
+    {
+      "radius_arcsec": 120.0,
+      "radius_kpc": 2.1002128665665096,
+      "halpha_velocity_km_s": 87.1,
+      "halpha_quoted_error_km_s": 4.9,
+      "hi_velocity_km_s": 88.7,
+      "hi_quoted_error_km_s": 4.5,
+      "hi_minus_halpha_km_s": 1.6000000000000085
+    },
+    {
+      "radius_arcsec": 150.0,
+      "radius_kpc": 2.625266083208137,
+      "halpha_velocity_km_s": 98.1,
+      "halpha_quoted_error_km_s": 5.0,
+      "hi_velocity_km_s": 99.7,
+      "hi_quoted_error_km_s": 3.2,
+      "hi_minus_halpha_km_s": 1.6000000000000085
+    },
+    {
+      "radius_arcsec": 180.0,
+      "radius_kpc": 3.150319299849765,
+      "halpha_velocity_km_s": 101.1,
+      "halpha_quoted_error_km_s": 8.7,
+      "hi_velocity_km_s": 108.6,
+      "hi_quoted_error_km_s": 6.5,
+      "hi_minus_halpha_km_s": 7.5
+    },
+    {
+      "radius_arcsec": 210.0,
+      "radius_kpc": 3.6753725164913926,
+      "halpha_velocity_km_s": 114.0,
+      "halpha_quoted_error_km_s": 7.4,
+      "hi_velocity_km_s": 114.7,
+      "hi_quoted_error_km_s": 10.6,
+      "hi_minus_halpha_km_s": 0.7000000000000028
+    },
+    {
+      "radius_arcsec": 240.0,
+      "radius_kpc": 4.200425733133019,
+      "halpha_velocity_km_s": 116.5,
+      "halpha_quoted_error_km_s": 7.2,
+      "hi_velocity_km_s": 116.7,
+      "hi_quoted_error_km_s": 12.5,
+      "hi_minus_halpha_km_s": 0.20000000000000284
+    },
+    {
+      "radius_arcsec": 270.0,
+      "radius_kpc": 4.725478949774647,
+      "halpha_velocity_km_s": 105.3,
+      "halpha_quoted_error_km_s": 6.4,
+      "hi_velocity_km_s": 113.7,
+      "hi_quoted_error_km_s": 11.4,
+      "hi_minus_halpha_km_s": 8.400000000000006
+    },
+    {
+      "radius_arcsec": 300.0,
+      "radius_kpc": 5.250532166416274,
+      "halpha_velocity_km_s": 106.1,
+      "halpha_quoted_error_km_s": 7.8,
+      "hi_velocity_km_s": 109.0,
+      "hi_quoted_error_km_s": 9.9,
+      "hi_minus_halpha_km_s": 2.9000000000000057
+    },
+    {
+      "radius_arcsec": 330.0,
+      "radius_kpc": 5.775585383057902,
+      "halpha_velocity_km_s": 98.2,
+      "halpha_quoted_error_km_s": 4.8,
+      "hi_velocity_km_s": 107.2,
+      "hi_quoted_error_km_s": 12.6,
+      "hi_minus_halpha_km_s": 9.0
+    },
+    {
+      "radius_arcsec": 360.0,
+      "radius_kpc": 6.30063859969953,
+      "halpha_velocity_km_s": 96.2,
+      "halpha_quoted_error_km_s": 11.6,
+      "hi_velocity_km_s": 105.2,
+      "hi_quoted_error_km_s": 12.5,
+      "hi_minus_halpha_km_s": 9.0
+    },
+    {
+      "radius_arcsec": 390.0,
+      "radius_kpc": 6.825691816341157,
+      "halpha_velocity_km_s": 101.0,
+      "halpha_quoted_error_km_s": 19.5,
+      "hi_velocity_km_s": 100.6,
+      "hi_quoted_error_km_s": 5.2,
+      "hi_minus_halpha_km_s": -0.4000000000000057
+    },
+    {
+      "radius_arcsec": 420.0,
+      "radius_kpc": 7.350745032982785,
+      "halpha_velocity_km_s": 85.5,
+      "halpha_quoted_error_km_s": 14.7,
+      "hi_velocity_km_s": 94.5,
+      "hi_quoted_error_km_s": 4.6,
+      "hi_minus_halpha_km_s": 9.0
+    }
+  ],
+  "median_hi_minus_halpha_at_240_to_420_arcsec_km_s": 8.400000000000006,
+  "velocity_fall_between_240_and_420_arcsec_km_s": {
+    "Dicaire2008_T3_Halpha_36cm": 31.0,
+    "CarignanPuche1990_T3_HI_pressure_corrected": 22.200000000000003
+  }
+}
