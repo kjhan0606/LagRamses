@@ -20,6 +20,21 @@ Every traced parent cell has some finest coverage. The two partly covered cells 
 
 The count of 5.47 million marked cells supports the previously estimated particle budget if the descendants of the traced volumes stay in the halo. The density initialization expanded the AMR hierarchy beyond the geometric mask. A saved state is still needed to measure how particles of each mass occupy the mesh. The evolved zoom must count the finest CDM particles and measure the low-resolution mass fraction in the new halo's $R_{200c}$. If the extent of the finest region needs increasing, the MUSIC ellipsoid can be specified using vertices of the traced cells. The current point file uses cell centers, and the ellipsoid plugin expands the finest region by one finest-cell width. The general padding parameter sets coarser-level envelopes. Coverage should be checked on the new mask before using a larger region. [AMR spatial check](../lcdm_g434_density_reader_1595548/README.md)
 
+### Physical force-resolution budget
+
+The MUSIC box spans \(25\,h^{-1}\,\mathrm{Mpc}\) with \(h=0.6736\). The level-12 initial cell is 0.181 kpc at \(z=49\) and 9.061 kpc at \(z=0\) if the mesh stays at that level. In the evolved analogue of NGC 2403, the innermost comparison radius of 1.06 kpc and the fixed-source vertical scales of 0.241 kpc for stars and 0.200 kpc for gas place distinct demands on force sampling. The DDO 154 pilot uses the same box only to translate its comparison scales into equivalent AMR levels. Its Iorio rings retained after the 1 kpc cut start at 1.175 kpc, and its adopted stellar and gas heights are 0.1045 and 0.200 kpc. [NGC 2403 force inputs](../ngc2403_fr02_boxes_20261118/README.md) · [DDO 154 source and radius selection](../ddo154_fixed_source_inputs_20261202/README.md)
+
+| AMR level at \(z=0\) | Cell width (kpc) | NGC 2403 innermost radius / cell | NGC 2403 gas height / cell | DDO 154 stellar height / cell | NGC 2403 estimated finest octs in source cylinder |
+|---:|---:|---:|---:|---:|---:|
+| 12 | 9.0610 | 0.12 | 0.02 | 0.01 | — |
+| 18 | 0.1416 | 7.49 | 1.41 | 0.74 | 0.152 million |
+| 19 | 0.0708 | 14.97 | 2.83 | 1.48 | 1.217 million |
+| 20 | 0.0354 | 29.95 | 5.65 | 2.95 | 9.734 million |
+
+The oct estimate divides the volume of a disk-aligned cylinder by the volume of an oct at the requested level. Its radius reaches the edge of the fixed-source gas taper, 23.855 kpc, and its half-height is four times the larger of the two scale heights, 0.966 kpc. Increasing the level by one increases this geometric estimate by a factor of eight. The estimate describes the finest layer of a fully covered cylindrical region. Boundary octs, parent levels, ghost grids, particle storage, time stepping, and additional adaptive refinement require separate measurements.
+
+Level 19 is the first AMR level in this box with cells finer than the 0.125 kpc uniform NGC 2403 force calculation at \(z=0\). Levels 18 and 19 bracket the uniform cell size. A force comparison on levels 19 and 20 can measure the remaining resolution sensitivity while keeping the prescribed stars, gas, analysis radii, and boundary treatment fixed. Evaluate changes in circular speed and radial acceleration at each retained radius, with special attention to the inner rings, against the observational error and the measured model differences. Record the actual mesh levels at the force sample locations and keep the evolved halo particle inventory separate. [Geometry calculation](audit_force_geometry.py) · [Measured inputs and estimates](force_geometry.json)
+
 ### Ellipsoid covering the full traced cells
 
 We reconstructed the geometric mask from the center and quadratic-form matrix in the original MUSIC log. The calculation adds one finest-cell width to each principal semiaxis, applies minimum-image coordinates and tests the first child-cell center in each oct. An accepted oct marks eight cells. The reconstructed counts match the stored counts in all 2,196 traced parent cells, including the twelve incomplete blocks. The reconstruction gives 43,848,592 marked cells across the entire fine mask, compared with 43,848,568 in the GRAFIC file. The geometry uses the log's six-decimal coefficients and double-precision arithmetic. [Design script](design_enclosing_ellipsoid.py) · [Full measurements and coefficients](ellipsoid_design.json)

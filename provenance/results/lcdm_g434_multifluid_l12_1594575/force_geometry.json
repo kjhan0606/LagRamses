@@ -1,0 +1,136 @@
+{
+  "input_sha256": {
+    "music_config": "c11b7bb6cff46b75170426f8fab7b3905b23497d236b6659b4fe480a3b7710fc",
+    "ngc_rings": "c17d16e441c54bacb6f1e2f86c0540ad7e03bda8def439e3e09f33843e9038a8",
+    "ngc_source": "007e745db540161b701e924f3d66475721953a11010cfcd7c658e5a1e7eeb591",
+    "ddo_rotation": "203c7398ea8b0eee70d5d8d2855595e543512d5cf14d751f290b1376c73b5853",
+    "ddo_source": "7b2c3a1f2eda5f867becafa9a41d555714d9d4e9defbb3d8fa70954ed4105a88"
+  },
+  "comoving_box_kpc": 37114.014251781475,
+  "ic_level": 12,
+  "ic_scale_factor": 0.02,
+  "ic_physical_cell_kpc": 0.18122077271377673,
+  "ngc2403": {
+    "compared_radius_kpc": [
+      1.06,
+      20.87
+    ],
+    "compared_radius_count": 64,
+    "stellar_height_kpc": 0.2414262228976889,
+    "gas_height_kpc": 0.2,
+    "cylinder_radius_kpc": 23.85508666666667,
+    "cylinder_half_height_kpc": 0.9657048915907556,
+    "levels": [
+      {
+        "level": 12,
+        "cell_kpc_at_z0": 9.061038635688837,
+        "first_radius_in_cells": 0.11698438144,
+        "stellar_height_in_cells": 0.02664443146139783,
+        "gas_height_in_cells": 0.0220725248,
+        "uniform_cylinder_oct_estimate": 0.580179478586512
+      },
+      {
+        "level": 17,
+        "cell_kpc_at_z0": 0.28315745736527614,
+        "first_radius_in_cells": 3.74350020608,
+        "stellar_height_in_cells": 0.8526218067647305,
+        "gas_height_in_cells": 0.7063207936,
+        "uniform_cylinder_oct_estimate": 19011.321154322824
+      },
+      {
+        "level": 18,
+        "cell_kpc_at_z0": 0.14157872868263807,
+        "first_radius_in_cells": 7.48700041216,
+        "stellar_height_in_cells": 1.705243613529461,
+        "gas_height_in_cells": 1.4126415872,
+        "uniform_cylinder_oct_estimate": 152090.5692345826
+      },
+      {
+        "level": 19,
+        "cell_kpc_at_z0": 0.07078936434131904,
+        "first_radius_in_cells": 14.97400082432,
+        "stellar_height_in_cells": 3.410487227058922,
+        "gas_height_in_cells": 2.8252831744,
+        "uniform_cylinder_oct_estimate": 1216724.5538766608
+      },
+      {
+        "level": 20,
+        "cell_kpc_at_z0": 0.03539468217065952,
+        "first_radius_in_cells": 29.94800164864,
+        "stellar_height_in_cells": 6.820974454117844,
+        "gas_height_in_cells": 5.6505663488,
+        "uniform_cylinder_oct_estimate": 9733796.431013286
+      },
+      {
+        "level": 21,
+        "cell_kpc_at_z0": 0.01769734108532976,
+        "first_radius_in_cells": 59.89600329728,
+        "stellar_height_in_cells": 13.641948908235689,
+        "gas_height_in_cells": 11.3011326976,
+        "uniform_cylinder_oct_estimate": 77870371.44810629
+      }
+    ]
+  },
+  "ddo154": {
+    "compared_radius_kpc": [
+      1.1751883630095152,
+      7.638724359561849
+    ],
+    "compared_radius_count": 23,
+    "stellar_height_kpc": 0.10445464626926053,
+    "gas_height_kpc": 0.2,
+    "cylinder_radius_kpc": 7.785622904938038,
+    "cylinder_half_height_kpc": 0.8,
+    "levels": [
+      {
+        "level": 12,
+        "cell_kpc_at_z0": 9.061038635688837,
+        "first_radius_in_cells": 0.12969687143599462,
+        "stellar_height_in_cells": 0.011527888851267402,
+        "gas_height_in_cells": 0.0220725248,
+        "uniform_cylinder_oct_estimate": 0.0511956016955426
+      },
+      {
+        "level": 17,
+        "cell_kpc_at_z0": 0.28315745736527614,
+        "first_radius_in_cells": 4.150299885951828,
+        "stellar_height_in_cells": 0.36889244324055687,
+        "gas_height_in_cells": 0.7063207936,
+        "uniform_cylinder_oct_estimate": 1677.57747635954
+      },
+      {
+        "level": 18,
+        "cell_kpc_at_z0": 0.14157872868263807,
+        "first_radius_in_cells": 8.300599771903656,
+        "stellar_height_in_cells": 0.7377848864811137,
+        "gas_height_in_cells": 1.4126415872,
+        "uniform_cylinder_oct_estimate": 13420.61981087632
+      },
+      {
+        "level": 19,
+        "cell_kpc_at_z0": 0.07078936434131904,
+        "first_radius_in_cells": 16.60119954380731,
+        "stellar_height_in_cells": 1.4755697729622275,
+        "gas_height_in_cells": 2.8252831744,
+        "uniform_cylinder_oct_estimate": 107364.95848701056
+      },
+      {
+        "level": 20,
+        "cell_kpc_at_z0": 0.03539468217065952,
+        "first_radius_in_cells": 33.20239908761462,
+        "stellar_height_in_cells": 2.951139545924455,
+        "gas_height_in_cells": 5.6505663488,
+        "uniform_cylinder_oct_estimate": 858919.6678960845
+      },
+      {
+        "level": 21,
+        "cell_kpc_at_z0": 0.01769734108532976,
+        "first_radius_in_cells": 66.40479817522925,
+        "stellar_height_in_cells": 5.90227909184891,
+        "gas_height_in_cells": 11.3011326976,
+        "uniform_cylinder_oct_estimate": 6871357.343168676
+      }
+    ],
+    "innermost_uncut_iorio_radius_kpc": 0.2937970907523788
+  }
+}
