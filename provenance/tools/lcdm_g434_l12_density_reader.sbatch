@@ -23,15 +23,27 @@ executable_sha=1f9b29d95bfbc2e5c7f83948a6d2cd011640366c3ad493178c562c65d5fab4e5
 template_sha=b8782fd4e0e06eae478c97d4206c22a10370c0b9747d2187eca9a15ac56658fd
 run_name=lcdm_g434_l12_density_reader
 coverage_revision=
+reader_revision=
+postprocess=
 analysis_inputs=()
 if [[ "$#" -eq 2 && "$1" == --coverage ]]; then
     coverage_revision=$2
-    test "$(git -C "$repo" rev-parse "$coverage_revision^{commit}")" = "$coverage_revision"
-    cmp "$0" <(git -C "$repo" show "$coverage_revision:provenance/tools/lcdm_g434_l12_density_reader.sbatch")
+    reader_revision=$coverage_revision
     run_name=lcdm_g434_l12_coverage
+elif [[ "$#" -eq 3 && "$1" == --enclosing ]]; then
+    reader_revision=$2
+    [[ "$3" =~ ^[1-9][0-9]*$ ]]
+    postprocess=$base/analysis/lcdm_g434_enclosing_audit_$3
+    ic=$base/initial_conditions/lcdm_g434_multifluid_l12_enclosing_1596136
+    run_name=lcdm_g434_l12_enclosing_reader
 elif [[ "$#" -ne 0 ]]; then
-    printf 'usage: %s [--coverage FULL_GIT_REVISION]\n' "$0" >&2
+    printf 'usage: %s [--coverage FULL_GIT_REVISION | --enclosing FULL_GIT_REVISION POSTPROCESS_JOB_ID]\n' "$0" >&2
     exit 2
+fi
+if [[ "$#" -gt 0 ]]; then
+    [[ "$reader_revision" =~ ^[0-9a-f]{40}$ ]]
+    test "$(git -C "$repo" rev-parse "$reader_revision^{commit}")" = "$reader_revision"
+    cmp "$0" <(git -C "$repo" show "$reader_revision:provenance/tools/lcdm_g434_l12_density_reader.sbatch")
 fi
 root=$base/runs/${run_name}_${SLURM_JOB_ID:?}
 
@@ -39,8 +51,17 @@ module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
 module load intel/compiler/2025.3.0 intel/mpi/2021.17
 test -f "$build/COMPLETE"
-test -f "$ic/COMPLETE"
-grep -Fxq 'generation=complete' "$ic/COMPLETE"
+if [[ -n "$postprocess" ]]; then
+    grep -Fxq 'read_only_IC_analysis=complete' "$postprocess/COMPLETE"
+    grep -Fxq 'source_job=1596136' "$postprocess/output_policy.txt"
+    grep -Fxq "source_path=$ic" "$postprocess/output_policy.txt"
+    test "$(readlink -f "$postprocess/ics")" = "$(readlink -f "$ic/ics")"
+    (cd "$postprocess" && sha256sum -c artifacts.sha256 --status)
+    field_manifest=$postprocess/source_fields.sha256
+else
+    grep -Fxq 'generation=complete' "$ic/COMPLETE"
+    field_manifest=$ic/artifacts.sha256
+fi
 grep -Fxq "commit $source_revision" "$build/source.txt"
 free_bytes=$(df -B1 "$base" | awk 'END {print $4}')
 test "$free_bytes" -ge 536870912000
@@ -52,9 +73,11 @@ cp -p "$template" "$root/template.nml.in"
 (cd "$root" && printf '%s  %s\n' "$executable_sha" ramses_final3d "$template_sha" template.nml.in |
     sha256sum -c --status)
 printf '%s\n' "$source_revision" > "$root/solver_revision.txt"
+printf 'IC_source=%s\nchecksum_manifest=%s\npostprocessing=%s\n' "$ic" "$field_manifest" "$postprocess" \
+    > "$root/ic_source.txt"
 awk '$2 ~ /^\.\/ics\/level_0(08|09|10|11|12)\/ic_(refmap|deltab|vel[bc][xyz]|posc[xyz]|pvar_00001)$/ {print}' \
-    "$ic/artifacts.sha256" > "$root/selected_inputs.sha256"
-test "$(awk 'END {print NR}' "$root/selected_inputs.sha256")" -eq 60
+    "$field_manifest" > "$root/selected_inputs.sha256"
+awk 'seen[$2]++ {exit 1} END {if (NR != 60) exit 1}' "$root/selected_inputs.sha256"
 (cd "$ic" && sha256sum -c "$root/selected_inputs.sha256" --status)
 
 for level in 8 9 10 11 12; do
@@ -111,7 +134,7 @@ else
 fi
 printf 'minimum_free_bytes=536870912000\nfree_bytes_before=%s\n' "$free_bytes" >> "$root/output_policy.txt"
 (cd "$root" && sha256sum ramses_final3d effective.nml template.nml.in job.sbatch solver_revision.txt \
-    effective_namelist_path.txt output_policy.txt selected_inputs.sha256 "${analysis_inputs[@]}" > inputs.sha256)
+    effective_namelist_path.txt output_policy.txt ic_source.txt selected_inputs.sha256 "${analysis_inputs[@]}" > inputs.sha256)
 
 export OMP_NUM_THREADS=1 OMP_DYNAMIC=FALSE
 export I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so

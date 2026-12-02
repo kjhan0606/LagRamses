@@ -60,8 +60,11 @@ git -C "$repo" show "$revision:$noise/verify_parent_noise.py" > "$root/verify_pa
 git -C "$repo" show "$revision:$noise/parent_noise_hashes.json" > "$root/parent_noise_hashes.json"
 printf 'analysis_revision=%s\nsource_job=%s\nsource_path=%s\nfree_before_bytes=%s\nRAMSES_snapshots=0\nnew_IC_fields=0\n' \
     "$revision" "$source_job" "$source" "$free_bytes" > "$root/output_policy.txt"
-find "$source/ics" -type f -print0 | sort -z | xargs -0 sha256sum > "$root/source_fields.sha256"
-sha256sum "$source/music.log" "$source/g434/"{wnoise_0008.bin,input_powerspec.txt,music.conf_log.txt} >> "$root/source_fields.sha256"
+(
+    cd "$source"
+    find ./ics -type f -print0 | sort -z | xargs -0 sha256sum
+    sha256sum ./music.log ./g434/{wnoise_0008.bin,input_powerspec.txt,music.conf_log.txt}
+) > "$root/source_fields.sha256"
 
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
 srun --mpi=pmi2 env -u LD_LIBRARY_PATH "$python" "$root/lcdm_g434_enclosing.py" verify \
@@ -73,7 +76,7 @@ srun --mpi=pmi2 env -u LD_LIBRARY_PATH "$python" "$root/lcdm_photometric_base_co
 srun --mpi=pmi2 env -u LD_LIBRARY_PATH "$python" "$root/lcdm_base_spectra_camb.py" \
     "$root/ics/level_008" "$root/200/transfer_z49.dat" "$root/g434/input_powerspec.txt" \
     "$root/g434/music.conf_log.txt" "$root/analysis/camb" > "$root/camb_spectra.log"
-sha256sum -c "$root/source_fields.sha256" --status
+(cd "$source" && sha256sum -c "$root/source_fields.sha256" --status)
 (
     cd "$root"
     find . -type f ! -name artifacts.sha256 ! -name COMPLETE -print0 | sort -z | xargs -0 sha256sum > artifacts.sha256
