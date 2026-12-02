@@ -76,7 +76,7 @@
  a0_mond=1.2d-8
  mond_mu_type=1
  mond_type=1
- g_ext_mond=0.0,0.0,0.0
+ g_ext_mond=${external_field}
 /
 &STELLAR_ENRICHMENT_PARAMS
  feedback_mode='legacy'

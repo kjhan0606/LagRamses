@@ -17,8 +17,20 @@ repo=$project/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 build=$base/builds/rar_ic_density_diag_20261111
 source=provenance/results/ddo154_fixed_source_inputs_20261202
-root=$base/runs/ddo154_fixed_field_${SLURM_JOB_ID:?}
 revision=${1:?Pass the committed full RAR Git revision}
+mode=${2:-}
+run_name=ddo154_fixed_field
+mode_arguments=()
+case_count=2
+if [[ "$mode" == --external-fields && "$#" -eq 2 ]]; then
+    run_name=ddo154_external_fields
+    mode_arguments=(--external-fields)
+    case_count=6
+elif [[ "$#" -ne 1 ]]; then
+    printf 'usage: %s FULL_GIT_REVISION [--external-fields]\n' "$0" >&2
+    exit 2
+fi
+root=$base/runs/${run_name}_${SLURM_JOB_ID:?}
 binary_revision=632d466645a66dabb79f8349cd7a8b0224cbeefa
 binary_sha=1f9b29d95bfbc2e5c7f83948a6d2cd011640366c3ad493178c562c65d5fab4e5
 python=/home/kjhan/miniconda3/bin/python3
@@ -53,10 +65,11 @@ printf '%s  %s\n' \
     203c7398ea8b0eee70d5d8d2855595e543512d5cf14d751f290b1376c73b5853 ddo154_onlinetab.txt > "$root/observations.sha256"
 (cd "$root" && sha256sum cb1989_table6.csv >> observations.sha256)
 (cd "$root" && sha256sum -c observations.sha256 --status)
-printf 'purpose=fixed-source noncosmological CPU FFTW field comparison\ncases=2\nbox_kpc=64\nmesh=256^3\n' > "$root/output_policy.txt"
+printf 'purpose=fixed-source noncosmological CPU FFTW field comparison\ncases=%s\nbox_kpc=64\nmesh=256^3\n' \
+    "$case_count" > "$root/output_policy.txt"
 printf 'nstepmax=1; noutput=1; aout=1.1; tout=1.0d100; foutput=1; fbackup=1000000000\nexpected_dump_per_case=1; snapshot_scale_factor=1\n' >> "$root/output_policy.txt"
 printf 'observed_comparable_dump_bytes=3585642320\nper_dump_budget_bytes=%s\ntotal_dump_budget_bytes=%s\nfree_bytes_before=%s\n' \
-    "$dump_budget" "$((2*dump_budget))" "$free_bytes" >> "$root/output_policy.txt"
+    "$dump_budget" "$((case_count*dump_budget))" "$free_bytes" >> "$root/output_policy.txt"
 
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
@@ -65,24 +78,34 @@ export OMP_NUM_THREADS="$SLURM_CPUS_PER_TASK" OMP_DYNAMIC=FALSE
 export I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
 export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
-env -u LD_LIBRARY_PATH "$python" "$root/ddo154_fixed_field.py" "$root" --render "$root/ddo154_fixed_field.nml.in"
+env -u LD_LIBRARY_PATH "$python" "$root/ddo154_fixed_field.py" "$root" \
+    --render "$root/ddo154_fixed_field.nml.in" "${mode_arguments[@]}"
 cmp -s "$root/newtonian/effective.nml" \
     <(sed 's/^ use_mond=.true.$/ use_mond=.false./' "$root/qumond/effective.nml")
-cat "$root/"{newtonian,qumond}/effective_namelist_path.txt
-for model in newtonian qumond; do
+mapfile -t models < "$root/cases.txt"
+test "${#models[@]}" -eq "$case_count"
+for model in "${models[@]}"; do
+    if [[ "$model" == qumond_* ]]; then
+        cmp -s "$root/qumond/effective.nml" \
+            <(sed 's/^ g_ext_mond=.*/ g_ext_mond=0.0,0.0,0.0/' "$root/$model/effective.nml")
+    fi
+    cat "$root/$model/effective_namelist_path.txt"
+done
+for model in "${models[@]}"; do
     case_dir=$root/$model
     cp -p "$root/"{star_profile_code.dat,hi_profile_code.dat} "$case_dir/"
     (cd "$case_dir" && sha256sum effective.nml star_profile_code.dat hi_profile_code.dat > inputs.sha256)
     (
         cd "$case_dir"
         unset RAMSES_QUMOND_SOURCE_DIAG
-        if [[ "$model" == qumond ]]; then export RAMSES_QUMOND_SOURCE_DIAG=1; fi
+        if [[ "$model" == qumond* ]]; then export RAMSES_QUMOND_SOURCE_DIAG=1; fi
         srun --mpi=pmi2 --ntasks=1 --cpu-bind=cores "$root/ramses_final3d" effective.nml > run.log 2>&1
     )
     for marker in 'Run completed' 'FFTW3 CPU direct Poisson solver enabled' 'FFT direct solve DONE'; do
         grep -Fq "$marker" "$case_dir/run.log"
     done
-    if [[ "$model" == qumond ]]; then grep -Fq 'full QUMOND with phantom density' "$case_dir/run.log"; fi
+    if [[ "$model" == qumond* ]]; then grep -Fq 'full QUMOND with phantom density' "$case_dir/run.log"; fi
+    if [[ "$model" == qumond_* ]]; then grep -Fq 'g_ext = (' "$case_dir/run.log"; fi
     if grep -Eiq 'ERROR:|FATAL:|Aborting|failed to converge|NaN/Inf detected|NaN detected|GRID_(CAPACITY_FIXED|GROW)' "$case_dir/run.log"; then
         exit 1
     fi
@@ -94,7 +117,7 @@ for model in newtonian qumond; do
 done
 
 env -u LD_LIBRARY_PATH OMP_NUM_THREADS=1 "$python" "$root/ddo154_fixed_field.py" "$root" \
-    --angular-radii "$root/cb1989_table6.csv"
+    --angular-radii "$root/cb1989_table6.csv" "${mode_arguments[@]}"
 (
     cd "$root"
     find . -type f ! -name artifacts.sha256 ! -path './COMPLETE' -print0 | sort -z | xargs -0 sha256sum > artifacts.sha256
