@@ -17,11 +17,23 @@ Both fields met the limits in each band below 16 h/Mpc and failed them in the la
 
 ## Implications for Group 434
 
-- The historical gas-only QUMOND level-8/9 diagnostic (`1269585`) used an exploratory region derived from a different z=4 ΛCDM member trace. Its transfer file is byte-identical to the sparse GR table used in the historical uniform pair (`1260246`). The Group 434 ΛCDM zoom (`1594575`) has a separate target trace and reaches level 12. The uniform QUMOND and ΛCDM pair has identical archived level-8 white-noise hashes. For the two zoom directories, the level-8 seed matches and the archived white-noise hashes differ. Their logged domain shifts also differ: `(119, -82, -117)` and `(-50, 119, 10)`, respectively. Establish common base phases by comparing the fields after undoing those translations, and verify fine phases separately when generating a matched pair.
+- The historical gas-only QUMOND level-8/9 diagnostic (`1269585`) used an exploratory region derived from a different z=4 ΛCDM member trace. Its transfer file is byte-identical to the sparse GR table used in the historical uniform pair (`1260246`). The Group 434 ΛCDM zoom (`1594575`) has a separate target trace and reaches level 12. A [direct byte comparison](#common-parent-white-noise) now establishes that both zooms and the uniform pair share their entire level-8 white noise after registration.
 - The 102,400-sample table ends at 118.77 h/Mpc. The comparison checked modes through 55.72 h/Mpc, the level-8 grid corner. The [code trace below](#lagmusic-fourier-band-and-extrapolation) establishes which finer grids exceed the tabulated range.
 - A fixed high-resolution region from the Group 434 trace could test QUMOND within that selected initial patch. A comparison of galaxies formed in both models requires tracing each galaxy to its own initial region and checking the achieved resolution. For cosmological QUMOND, the starting density and velocity, background and physical acceleration scale must be specified consistently. The selected baryon-only Λ-like background with GR transfers remains a conditional model.
 
 The [Group 434 initialization result](../lcdm_g434_density_reader_1595548/README.md) supports a short ΛCDM initialization step. The [Astra review](../astra_topjournal_review_20261202/README.md) describes the separate test of rotation-curve features in observed galaxies using prescribed baryon fields. That test can proceed independently of the cosmological transfer prescription.
+
+## Common parent white noise
+
+The compact `wnoise_0008.bin` files contain a 12-byte dimension header followed by `256³` doubles. The LagMUSIC cache writer stores the values in x-major order with z varying fastest, starting at unshifted index `−shift` on each axis. The [verification script](verify_parent_noise.py) checks each file's archived checksum, reverses the logged cyclic shift by reindexing the bytes, and hashes the registered file. It does not regenerate perturbations.
+
+| Archived case | Logged shift in level-8 cells (x, y, z) | Matches uniform ΛCDM noise after registration |
+|---|---:|---|
+| Uniform ΛCDM and QUMOND `1260246` | (0, 0, 0) | Both match |
+| QUMOND diagnostic zoom `1269585` | (119, −82, −117) | Yes |
+| Group 434 ΛCDM zoom `1594575` | (−50, 119, 10) | Yes |
+
+The registered SHA-256 is identical for all four files. This verifies the parent realization across models and permits reuse of the unshifted parent noise for future paired initial conditions. The initial density and velocity still depend on the model's transfer functions and normalization. The two zooms refine different regions: the log's unshifted ellipsoid x bounds are `0.6414–0.7524` for Group 434 and `0.9296–1.1383` for the QUMOND diagnostic, with the latter interval wrapping at the box boundary. These bounds are disjoint even with wrapping. A matched high-resolution comparison still needs a common, explicitly chosen focus and separate fine-noise verification. [File and checksum results](parent_noise_hashes.json)
 
 ## LagMUSIC Fourier band and extrapolation
 

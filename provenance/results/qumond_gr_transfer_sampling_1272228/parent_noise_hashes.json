@@ -1,0 +1,54 @@
+{
+  "grid": [
+    256,
+    256,
+    256
+  ],
+  "cases": {
+    "uniform_lcdm": {
+      "file": "qumond_lcdm_grafic_z49_n256_1260246/work_lcdm/wnoise_0008.bin",
+      "shift_log": "qumond_lcdm_grafic_z49_n256_1260246/lcdm_music.out",
+      "domain_shift_xyz_cells": [
+        0,
+        0,
+        0
+      ],
+      "raw_sha256": "a15a81df64e8095399851cc8ce48a0c20434534da920d51f23416e13128c7bbf",
+      "registered_sha256": "a15a81df64e8095399851cc8ce48a0c20434534da920d51f23416e13128c7bbf"
+    },
+    "uniform_qumond": {
+      "file": "qumond_lcdm_grafic_z49_n256_1260246/work_qumond/wnoise_0008.bin",
+      "shift_log": "qumond_lcdm_grafic_z49_n256_1260246/qumond_music.out",
+      "domain_shift_xyz_cells": [
+        0,
+        0,
+        0
+      ],
+      "raw_sha256": "a15a81df64e8095399851cc8ce48a0c20434534da920d51f23416e13128c7bbf",
+      "registered_sha256": "a15a81df64e8095399851cc8ce48a0c20434534da920d51f23416e13128c7bbf"
+    },
+    "qumond_zoom": {
+      "file": "q_z4_zoom_ellipsoid_1269585/work/wnoise_0008.bin",
+      "shift_log": "q_z4_zoom_ellipsoid_1269585/music.log",
+      "domain_shift_xyz_cells": [
+        119,
+        -82,
+        -117
+      ],
+      "raw_sha256": "c6e4a5b89d76685016d9aac7d7150fe87b247ef17f203828978df621489294cb",
+      "registered_sha256": "a15a81df64e8095399851cc8ce48a0c20434534da920d51f23416e13128c7bbf"
+    },
+    "group434_lcdm_zoom": {
+      "file": "lcdm_g434_multifluid_l12_1594575/g434/wnoise_0008.bin",
+      "shift_log": "lcdm_g434_multifluid_l12_1594575/music.log",
+      "domain_shift_xyz_cells": [
+        -50,
+        119,
+        10
+      ],
+      "raw_sha256": "f3d35887f1f913f42ffa8a399b6375869cc6be62010712a3b9c5053c6d258dae",
+      "registered_sha256": "a15a81df64e8095399851cc8ce48a0c20434534da920d51f23416e13128c7bbf"
+    }
+  },
+  "registered_hashes_match": true
+}
