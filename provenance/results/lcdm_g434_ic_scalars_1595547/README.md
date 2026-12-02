@@ -10,4 +10,4 @@ Grammar job 1595547 completed with exit code 0 in seven seconds at source revisi
 | 11 | −1.10175 | 1 | 1 |
 | 12 | −1.39942 | 88 | 33 |
 
-These counts describe raw rectangular arrays, including padding. The same-level indicator does not specify which cells the RAMSES hydro reader brings onto the final AMR hierarchy. The density floor also acts on positive densities below its threshold, so the number of floored leaf cells may exceed the count of nonpositive cells. Grammar job 1595548 reads the same ICs to measure the pre-floor minima and actual number of floored active and leaf cells by level.
+These counts describe raw rectangular arrays, including padding. The same-level indicator does not specify which cells the RAMSES hydro reader brings onto the final AMR hierarchy. The density floor also acts on positive densities below its threshold, so the number of floored leaf cells may exceed the count of nonpositive cells. [The completed AMR check](../lcdm_g434_density_reader_1595548/README.md) found four floored initial leaves at level 11 and 262 at level 12.

@@ -1,0 +1,6 @@
+purpose=level-12 hydro initialization density diagnostic
+nstepmax=0 (initial coarse step possible)
+noutput=1; aout=1.1; tout=1.0d100; foutput=fbackup=1000000000
+expected_RAMSES_dumps=0
+minimum_free_bytes=536870912000
+free_bytes_before=68366551220224

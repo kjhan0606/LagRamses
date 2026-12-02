@@ -1,0 +1,5 @@
+[RAR_IC_DENSITY] level=8 dfact=  1.00000000E+00 minimum=  4.09802822E-02 floor=  1.56513333E-02 active_floored=0 leaf_floored=0
+[RAR_IC_DENSITY] level=9 dfact=  1.00000000E+00 minimum=  5.17357544E-02 floor=  1.56513333E-02 active_floored=0 leaf_floored=0
+[RAR_IC_DENSITY] level=10 dfact=  1.00000000E+00 minimum=  2.86710408E-02 floor=  1.56513333E-02 active_floored=0 leaf_floored=0
+[RAR_IC_DENSITY] level=11 dfact=  1.00000000E+00 minimum= -1.59254392E-02 floor=  1.56513333E-02 active_floored=7 leaf_floored=4
+[RAR_IC_DENSITY] level=12 dfact=  1.00000000E+00 minimum= -6.25139424E-02 floor=  1.56513333E-02 active_floored=262 leaf_floored=262

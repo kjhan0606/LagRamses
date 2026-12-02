@@ -1,0 +1,1 @@
+/gpfs/kjhan/RAR_QUMOND/runs/lcdm_g434_l12_density_reader_1595548/effective.nml

@@ -8,6 +8,6 @@ All 2,196 traced parent cells are covered by the level-8 refinement map. After r
 
 ## Hydro readiness is not established
 
-The geometry audit reports one level-11 raw-array cell with gas density contrast `delta_b <= -1` (minimum −1.10175) and 88 at level 12 (minimum −1.39942). Raw MUSIC rectangles include padding. Their overlap with the actual initialized AMR leaves and the RAMSES reader's treatment have not been determined. The generation completion marker confirms the listed generation and audit steps only. Resolve the density initialization before any hydro evolution.
+The geometry audit reports one level-11 raw-array cell with gas density contrast `delta_b <= -1` (minimum −1.10175) and 88 at level 12 (minimum −1.39942). The generation marker covers only the listed generation and audit steps. A separate lagRamses run subsequently measured the density correction on the actual AMR hierarchy and completed one main step. See the [initialization test](../lcdm_g434_density_reader_1595548/README.md) for those results and the limits on using this realization in a full hydro calculation.
 
 The parent-normalized transfer functions also differ from an independently recomputed CAMB reference in the high-k base-grid bands by approximately 1.9% in density power and 3.3% in velocity power. This follows from the chosen parent normalization and growth conventions; it is a separate modeling uncertainty. [Reference calculation](../lcdm_base_camb_spectra_1578580/README.md)
