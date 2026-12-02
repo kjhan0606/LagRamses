@@ -2,6 +2,7 @@
 """Render fixed-source cases and measure their compiled forces at observed radii."""
 
 import argparse
+from itertools import product
 import json
 from pathlib import Path
 import re
@@ -116,7 +117,71 @@ def disc_force_measures(force, radius_kpc, source):
     }
 
 
-def analyze(root, angular_radii=None, external_fields=False):
+def geometry_sensitivity(root, catalogue, labels, radii, observed, disc_force):
+    catalogue_rows = [line.split() for line in catalogue.read_text().splitlines()
+                      if line.split()[:1] == ["DDO154"]]
+    if len(catalogue_rows) != 1:
+        raise ValueError("Expected one DDO 154 SPARC catalogue record")
+    record = catalogue_rows[0]
+    distance, distance_error = map(float, record[2:4])
+    sparc_i, sparc_i_error = map(float, record[5:7])
+    source = json.loads((root / "source_contract.json").read_text())
+    if distance != source["distance_mpc"] or not 0 < distance_error < distance:
+        raise ValueError("SPARC geometry disagrees with the reference source distance")
+
+    # Iorio et al. Table 2 gives a common inclination of 67.9 +/- 1.1 deg.
+    iorio = root / "ddo154_onlinetab.txt"
+    inclinations = re.findall(r"(?m)^# Mean Inclination: ([0-9.]+) degree$", iorio.read_text())
+    if inclinations != ["67.9"]:
+        raise ValueError("The DDO 154 Iorio inclination differs from the published input")
+    iorio_mask = np.asarray(labels) == "Iorio2017"
+    rotation_sq = observed**2
+    if np.any(iorio_mask):
+        # Match the radius cut in analyze() while preserving measured Vc rounding.
+        _, _, iorio_radius, _, _ = iorio_profile(iorio)
+        rotation_sq[iorio_mask] = np.loadtxt(iorio, usecols=2)[iorio_radius >= 1]**2
+    inclination = np.where(iorio_mask, 67.9, sparc_i)
+    inclination_error = np.where(iorio_mask, 1.1, sparc_i_error)
+    if not np.all((inclination_error > 0) & (inclination - inclination_error > 0)
+                  & (inclination + inclination_error < 90)):
+        raise ValueError("Invalid DDO 154 inclination bounds")
+
+    speed_key = "radial_force_equivalent_speed_km_s"
+    isolated = disc_force["qumond"][speed_key]
+    rows = []
+    for distance_offset, inclination_offset in product((-1, 0, 1), repeat=2):
+        d = distance + distance_offset * distance_error
+        ratio = d / distance
+        trial_i = inclination + inclination_offset * inclination_error
+        sin_ratio = np.sin(np.deg2rad(inclination)) / np.sin(np.deg2rad(trial_i))
+        # Keep the Iorio pressure term fixed. For SPARC the whole tabulated
+        # velocity is treated as the rotation term in this projection test.
+        target_speed = np.sqrt(observed**2 + (sin_ratio**2 - 1) * rotation_sq)
+        for model, forces in disc_force.items():
+            speed = forces[speed_key] * np.sqrt(ratio)
+            for j, label in enumerate(labels):
+                rows.append({
+                    "model": model, "observation": label, "reference_radius_kpc": radii[j],
+                    "distance_offset_in_catalogue_errors": distance_offset,
+                    "inclination_offset_in_reported_errors": inclination_offset,
+                    "distance_mpc": d, "inclination_deg": trial_i[j], "radius_kpc": radii[j] * ratio,
+                    "adjusted_observed_speed_km_s": target_speed[j],
+                    "radial_force_equivalent_speed_km_s": speed[j],
+                    "model_minus_observed_speed_km_s": speed[j] - target_speed[j],
+                    "model_minus_isolated_qumond_speed_km_s": speed[j] - isolated[j] * np.sqrt(ratio),
+                    "log10_gobs_change_dex": 2 * np.log10(target_speed[j] / observed[j]) - np.log10(ratio),
+                })
+    write_csv(root / "geometry_sensitivity.csv", rows)
+    return {
+        "rows": len(rows), "distance_mpc_and_error": [distance, distance_error],
+        "inclination_deg_and_error": {"SPARC": [sparc_i, sparc_i_error], "Iorio2017": [67.9, 1.1]},
+        "distance": "Angular homology of all lengths including heights and box, fixed surface densities and external acceleration.",
+        "inclination": "Kinematic projection only, fixed mass geometry and Iorio asymmetric-drift term.",
+        "scope": "Common changes across all rings, reported separately by tracer and paired radius convention.",
+    }
+
+
+def analyze(root, angular_radii=None, external_fields=False, catalogue=None):
     source = json.loads((root / "source_contract.json").read_text())
     sparc_r, _, sparc_v, sparc_e = observations(root / "MassModels_Lelli2016c.mrt")
     _, _, iorio_r, iorio_v, iorio_e = iorio_profile(root / "ddo154_onlinetab.txt")
@@ -201,6 +266,8 @@ def analyze(root, angular_radii=None, external_fields=False):
         "qumond_source_calls": cases["qumond"]["source_calls"],
         "rotation_rows": len(rows),
     }
+    if catalogue is not None:
+        report["geometry_sensitivity"] = geometry_sensitivity(root, catalogue, labels, radii, observed, disc_force)
     (root / "analysis.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
 
 
@@ -209,9 +276,10 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path)
     parser.add_argument("--render", type=Path, metavar="TEMPLATE")
     parser.add_argument("--angular-radii", type=Path, help="Carignan & Beaulieu Table 6")
+    parser.add_argument("--catalogue", type=Path, help="SPARC catalogue for the distance and inclination sensitivity")
     parser.add_argument("--external-fields", action="store_true", help="test both DDO 154 environment magnitudes and directions")
     options = parser.parse_args()
     if options.render:
         render(options.root, options.render, options.external_fields)
     else:
-        analyze(options.root, options.angular_radii, options.external_fields)
+        analyze(options.root, options.angular_radii, options.external_fields, options.catalogue)

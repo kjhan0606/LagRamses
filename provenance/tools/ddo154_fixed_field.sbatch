@@ -58,10 +58,12 @@ for file in ddo154_fixed_field.nml.in ddo154_fixed_field.py ddo154_prepare_fixed
     git -C "$repo" show "$revision:provenance/tools/$file" > "$root/$file"
 done
 cp -p "$project/data/sparc/MassModels_Lelli2016c.mrt" "$root/"
+cp -p "$project/data/sparc/SPARC_Lelli2016c.mrt" "$root/"
 cp -p "$project/data/littlethings/iorio2017/ddo154_onlinetab.txt" "$root/"
 git -C "$repo" show "$revision:provenance/results/ddo154_littlethings_inputs_20261202/cb1989_table6.csv" > "$root/cb1989_table6.csv"
 printf '%s  %s\n' \
     9108994b12cc401b94a1768beca61c53ec354779385c9c9cc571049f3043244c MassModels_Lelli2016c.mrt \
+    5aa0501f6b0d881fa579030e315e7b5b6ef561a5bd3a07472f9929c7e5728243 SPARC_Lelli2016c.mrt \
     203c7398ea8b0eee70d5d8d2855595e543512d5cf14d751f290b1376c73b5853 ddo154_onlinetab.txt > "$root/observations.sha256"
 (cd "$root" && sha256sum cb1989_table6.csv >> observations.sha256)
 (cd "$root" && sha256sum -c observations.sha256 --status)
@@ -117,7 +119,7 @@ for model in "${models[@]}"; do
 done
 
 env -u LD_LIBRARY_PATH OMP_NUM_THREADS=1 "$python" "$root/ddo154_fixed_field.py" "$root" \
-    --angular-radii "$root/cb1989_table6.csv" "${mode_arguments[@]}"
+    --angular-radii "$root/cb1989_table6.csv" --catalogue "$root/SPARC_Lelli2016c.mrt" "${mode_arguments[@]}"
 (
     cd "$root"
     find . -type f ! -name artifacts.sha256 ! -path './COMPLETE' -print0 | sort -z | xargs -0 sha256sum > artifacts.sha256
