@@ -1,0 +1,34 @@
+{
+  "maps": {
+    "NA": {
+      "shape": [
+        1024,
+        1024
+      ],
+      "valid_pixels": 200524,
+      "blanked_pixels": 848052,
+      "finite_zero_moment2_pixels": 30203
+    },
+    "R": {
+      "shape": [
+        1024,
+        1024
+      ],
+      "valid_pixels": 198872,
+      "blanked_pixels": 849704,
+      "finite_zero_moment2_pixels": 70880
+    }
+  },
+  "between_weightings_footprint_difference_pixels": 1724,
+  "iorio_2017_ddo154": {
+    "rows": 26,
+    "distance_mpc": 3.7,
+    "radius_arcsec": [
+      15.0,
+      390.0
+    ],
+    "mean_inclination_deg": 67.9,
+    "mean_pa_deg": 226.1,
+    "max_drift_rounding_km_s": 0.007467245731298533
+  }
+}
