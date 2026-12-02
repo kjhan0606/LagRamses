@@ -1,0 +1,1404 @@
+   _/_/_/   _/    _/   _/_/_/         _/_/     _/    _/    _/_/_/    _/_/_/_/   
+  _/_/_/ 
+  _/        _/    _/    _/    _/     _/  _/    _/_/_/_/   _/    _/   _/         
+ _/    _/
+ _/         _/    _/    _/    _/    _/    _/   _/ _/ _/   _/         _/         
+ _/      
+ _/         _/    _/    _/_/_/     _/_/_/_/    _/    _/     _/_/     _/_/_/     
+   _/_/  
+ _/         _/    _/    _/    _/   _/    _/    _/    _/         _/   _/         
+       _/
+  _/        _/    _/    _/    _/   _/    _/    _/    _/   _/    _/   _/         
+ _/    _/
+   _/_/_/    _/_/_/     _/    _/   _/    _/    _/    _/    _/_/_/    _/_/_/_/   
+  _/_/_/ 
+                               Version 3.0                                      
+        
+              written by Romain Teyssier (University of Zurich)                 
+        
+              GPU acceleration by Juhan Kim (KIAS)                              
+          
+                      (c) CEA 1999-2007, UZH 2008-2014                          
+        
+         GPU & optimization by Juhan Kim (KIAS) 2026                            
+        
+  
+ Working with nproc =    8 for ndim = 3
+  
+ IOGROUPSIZECONE=           2
+  
+  
+ compile date = 11/11/26-12:25:42
+ patch dir    = ../patch/lagRamses
+ remote repo  = git@github.com:kjhan0606/LagRamses.git
+ local branch = HEAD
+ last commit  = 632d466645a66dabb79f8349cd7a8b0224cbeefa
+  
+Radiation transport selector: none
+ Fine MG max iterations = 100
+ Restart phi policy = cold predictor; checkpoint phi I/O retained
+ Abort on fine MG nonconvergence = T
+ FFTW3 CPU direct Poisson solver enabled (use_fftw=T)
+ Multigrid GPU smoother in merged red/black mode (mg_merged_rb=T)
+ Memory balance: mem_weight_grid=  3228 (nvar= 18)
+ Load-balance grid headroom= 0.850 x ngridmax
+ Memory balance particle placement: exact linked-list mode
+ Particle-tree rebuild: exact remove/add path
+ IC refinement map fixed: initialize from GRAFIC ic_refmap and preserve existing refined cells
+ Stellar feedback mode: legacy
+ Stellar IMF id: 2
+ Stellar population model id: 0
+ Stellar yield source basis: per_star_cumulative
+ Stellar IMF mass support:   8.0000E-02   1.2000E+02
+ Stellar binary fraction:   0.0000E+00
+ Stellar terminal-fate policy: review_only_unresolved
+ Stellar fate-map SHA256: 
+ Stellar fate approval id: 
+ High-mass endpoint preset: source_consistent
+ Maximum remnant correction / initial mass:    0.0000000E+00
+ Stellar terminal-fate policy is review-only; production admission is blocked
+ Hydro var indices:
+    ichem   =            6
+Physics switches: Haardt-Madau UV=F J21=  0.0000E+00 self-shielding=F
+  RAMSES non-equilibrium chemistry (neq_chem)=F
+ K-section comm tree (non-ksection ordering):
+   nksec_levels  =  3
+   ksec_kmax     =  2
+   ksec_nbinodes =    15
+ Morton hash: building per-level hash tables...
+ Morton hash: inserted          0 grids total
+ Morton [init] self-lookups=         0 mismatch=         0
+ Morton hash: ALL CHECKS PASSED
+ Diagnostic: testing MPI after init_amr...
+ Diagnostic: ALLREDUCE OK, sum=    36
+ Reading file ic8/ic_deltab
+ IC/namelist omega_b consistent:  0.049302
+ Reading file ic9/ic_deltab
+ IC/namelist omega_b consistent:  0.049302
+ Reading file ic10/ic_deltab
+ IC/namelist omega_b consistent:  0.049302
+ Reading file ic11/ic_deltab
+ IC/namelist omega_b consistent:  0.049302
+ Reading file ic12/ic_deltab
+ IC/namelist omega_b consistent:  0.049302
+ Cosmological parameters:
+ aexp= 2.000E-02 H0= 6.736E+01 km s-1 Mpc-1
+ omega_m=  0.315 omega_l=  0.685
+ box size= 2.500E+01 h-1 Mpc
+ Initial conditions for level =   8
+ dx= 9.766E-02 h-1 Mpc
+ n1= 256 n2= 256 n3= 256
+ xoff= 0.000E+00 yoff= 0.000E+00 zoff= 0.000E+00 h-1 Mpc
+ Initial conditions for level =   9
+ dx= 4.883E-02 h-1 Mpc
+ n1=  86 n2= 108 n3=  76
+ xoff= 1.045E+01 yoff= 9.766E+00 zoff= 1.064E+01 h-1 Mpc
+ Initial conditions for level =  10
+ dx= 2.441E-02 h-1 Mpc
+ n1= 140 n2= 182 n3= 118
+ xoff= 1.084E+01 yoff= 1.021E+01 zoff= 1.104E+01 h-1 Mpc
+ Initial conditions for level =  11
+ dx= 1.221E-02 h-1 Mpc
+ n1= 246 n2= 332 n3= 202
+ xoff= 1.104E+01 yoff= 1.040E+01 zoff= 1.125E+01 h-1 Mpc
+ Initial conditions for level =  12
+ dx= 6.104E-03 h-1 Mpc
+ n1= 456 n2= 628 n3= 368
+ xoff= 1.115E+01 yoff= 1.051E+01 zoff= 1.136E+01 h-1 Mpc
+ Computing Friedman model
+ Building initial AMR grid
+ Reading file ic8/ic_deltab
+ Reading file ic8/ic_velbx
+ Reading file ic8/ic_velby
+ Reading file ic8/ic_velbz
+ File ic8/ic_tempb not found
+ Initialize corresponding variable to default value
+ Reading file ic8/ic_pvar_00001
+ File ic8/ic_pvar_00002 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00003 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00004 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00005 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00006 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00007 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00008 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00009 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00010 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00011 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00012 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00013 not found
+ Initialize corresponding variable to default value
+[RAR_IC_DENSITY] level=8 dfact=  1.00000000E+00 minimum=  4.09802822E-02 floor=  1.56513333E-02 active_floored=0 leaf_floored=0
+ DEBUG init_refine: ilevel=           9  ivar_refine=           0  initfile=ic9
+ Reading file ic8/ic_refmap
+[RAR_AMR_MAP] source=ic_refmap level=8 active=2097152 flagged=1409
+ Load balancing AMR grid...
+ cmp key/cost max-rank thread-work: particles=     0.001 s keys=     0.953 s costs=     0.030 s
+ cmp exact particle linked-list visits=0
+ LB grid usage: own=302710 ghost+bnd=35053 ngridmax=5000000 ghost share=  10.4%
+ cmp_new_cpu_map stages [hilbert]: key/cost=    0.991 s sort=    0.538 s boundary=    0.018 s cpumap=    1.692 s virtual=    0.003 s
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      0.05 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      1.63 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      0.41 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      0.11 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      0.03 MiB
+ [xchg auto-tune] fine_dp: P2P= 1.494E+00ms Ksec= 3.464E-01ms -> ksection
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [grid-forward-dp]: k-section density= 0.125 max_partners=     7 max_rank_payload=      0.00 MiB
+ load_balance total:            4.151 s
+   particle_tree_collapse:      0.000 s
+   fast_child_numbp_sync:       0.000 s
+   cmp_new_cpu_map:             3.243 s
+   expand_pass:                 0.441 s
+     flag_fine:                 0.008 s
+     refine:                    0.271 s
+     build_comm:                0.044 s
+     virtual_int_pair:          0.023 s
+     phys_boundary:             0.094 s
+   grid_migration:              0.001 s
+   grid_stats_allreduce:        0.001 s
+   cpumap_owner_update:         0.066 s
+   particle_tree_rebuild:       0.000 s
+   shrink_pass:                 0.399 s
+     flag_fine:                 0.027 s
+     refine:                    0.329 s
+     build_comm:                0.043 s
+ Reading file ic9/ic_deltab
+ Reading file ic9/ic_velbx
+ Reading file ic9/ic_velby
+ Reading file ic9/ic_velbz
+ File ic9/ic_tempb not found
+ Initialize corresponding variable to default value
+ Reading file ic9/ic_pvar_00001
+ File ic9/ic_pvar_00002 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00003 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00004 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00005 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00006 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00007 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00008 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00009 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00010 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00011 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00012 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00013 not found
+ Initialize corresponding variable to default value
+[RAR_IC_DENSITY] level=9 dfact=  1.00000000E+00 minimum=  6.48356311E-02 floor=  1.56513333E-02 active_floored=0 leaf_floored=0
+ Reading file ic8/ic_deltab
+ Reading file ic8/ic_velbx
+ Reading file ic8/ic_velby
+ Reading file ic8/ic_velbz
+ File ic8/ic_tempb not found
+ Initialize corresponding variable to default value
+ Reading file ic8/ic_pvar_00001
+ File ic8/ic_pvar_00002 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00003 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00004 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00005 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00006 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00007 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00008 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00009 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00010 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00011 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00012 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00013 not found
+ Initialize corresponding variable to default value
+[RAR_IC_DENSITY] level=8 dfact=  1.00000000E+00 minimum=  4.09802822E-02 floor=  1.56513333E-02 active_floored=0 leaf_floored=0
+ DEBUG init_refine: ilevel=          10  ivar_refine=           0  initfile=ic10
+ Reading file ic9/ic_refmap
+[RAR_AMR_MAP] source=ic_refmap level=9 active=16216 flagged=10364
+ Reading file ic8/ic_refmap
+[RAR_AMR_MAP] source=ic_refmap level=8 active=2098248 flagged=1409
+ Load balancing AMR grid...
+ cmp key/cost max-rank thread-work: particles=     0.001 s keys=     1.036 s costs=     0.029 s
+ cmp exact particle linked-list visits=0
+ LB grid usage: own=323755 ghost+bnd=38589 ngridmax=5000000 ghost share=  10.6%
+ cmp_new_cpu_map stages [hilbert]: key/cost=    1.073 s sort=    0.567 s boundary=    0.022 s cpumap=    1.772 s virtual=    0.003 s
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      0.15 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      0.06 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      2.09 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      0.48 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      0.12 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      0.03 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [grid-forward-dp]: k-section density= 0.125 max_partners=     7 max_rank_payload=      0.00 MiB
+ load_balance total:            4.644 s
+   particle_tree_collapse:      0.000 s
+   fast_child_numbp_sync:       0.000 s
+   cmp_new_cpu_map:             3.437 s
+   expand_pass:                 0.610 s
+     flag_fine:                 0.010 s
+     refine:                    0.395 s
+     build_comm:                0.053 s
+     virtual_int_pair:          0.026 s
+     phys_boundary:             0.125 s
+   grid_migration:              0.001 s
+   grid_stats_allreduce:        0.001 s
+   cpumap_owner_update:         0.080 s
+   particle_tree_rebuild:       0.000 s
+   shrink_pass:                 0.515 s
+     flag_fine:                 0.027 s
+     refine:                    0.439 s
+     build_comm:                0.049 s
+ Reading file ic10/ic_deltab
+ Reading file ic10/ic_velbx
+ Reading file ic10/ic_velby
+ Reading file ic10/ic_velbz
+ File ic10/ic_tempb not found
+ Initialize corresponding variable to default value
+ Reading file ic10/ic_pvar_00001
+ File ic10/ic_pvar_00002 not found
+ Initialize corresponding variable to default value
+ File ic10/ic_pvar_00003 not found
+ Initialize corresponding variable to default value
+ File ic10/ic_pvar_00004 not found
+ Initialize corresponding variable to default value
+ File ic10/ic_pvar_00005 not found
+ Initialize corresponding variable to default value
+ File ic10/ic_pvar_00006 not found
+ Initialize corresponding variable to default value
+ File ic10/ic_pvar_00007 not found
+ Initialize corresponding variable to default value
+ File ic10/ic_pvar_00008 not found
+ Initialize corresponding variable to default value
+ File ic10/ic_pvar_00009 not found
+ Initialize corresponding variable to default value
+ File ic10/ic_pvar_00010 not found
+ Initialize corresponding variable to default value
+ File ic10/ic_pvar_00011 not found
+ Initialize corresponding variable to default value
+ File ic10/ic_pvar_00012 not found
+ Initialize corresponding variable to default value
+ File ic10/ic_pvar_00013 not found
+ Initialize corresponding variable to default value
+[RAR_IC_DENSITY] level=10 dfact=  1.00000000E+00 minimum=  2.86710408E-02 floor=  1.56513333E-02 active_floored=0 leaf_floored=0
+ Reading file ic9/ic_deltab
+ Reading file ic9/ic_velbx
+ Reading file ic9/ic_velby
+ Reading file ic9/ic_velbz
+ File ic9/ic_tempb not found
+ Initialize corresponding variable to default value
+ Reading file ic9/ic_pvar_00001
+ File ic9/ic_pvar_00002 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00003 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00004 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00005 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00006 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00007 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00008 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00009 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00010 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00011 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00012 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00013 not found
+ Initialize corresponding variable to default value
+[RAR_IC_DENSITY] level=9 dfact=  1.00000000E+00 minimum=  5.17357544E-02 floor=  1.56513333E-02 active_floored=0 leaf_floored=0
+ Reading file ic8/ic_deltab
+ Reading file ic8/ic_velbx
+ Reading file ic8/ic_velby
+ Reading file ic8/ic_velbz
+ File ic8/ic_tempb not found
+ Initialize corresponding variable to default value
+ Reading file ic8/ic_pvar_00001
+ File ic8/ic_pvar_00002 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00003 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00004 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00005 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00006 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00007 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00008 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00009 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00010 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00011 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00012 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00013 not found
+ Initialize corresponding variable to default value
+[RAR_IC_DENSITY] level=8 dfact=  1.00000000E+00 minimum=  4.09802822E-02 floor=  1.56513333E-02 active_floored=0 leaf_floored=0
+ DEBUG init_refine: ilevel=          11  ivar_refine=           0  initfile=ic11
+ Reading file ic10/ic_refmap
+[RAR_AMR_MAP] source=ic_refmap level=10 active=101008 flagged=79188
+ Reading file ic9/ic_refmap
+[RAR_AMR_MAP] source=ic_refmap level=9 active=25456 flagged=10364
+ Reading file ic8/ic_refmap
+[RAR_AMR_MAP] source=ic_refmap level=8 active=2106152 flagged=1409
+ Load balancing AMR grid...
+ cmp key/cost max-rank thread-work: particles=     0.001 s keys=     1.660 s costs=     0.043 s
+ cmp exact particle linked-list visits=0
+ LB grid usage: own=469363 ghost+bnd=49592 ngridmax=5000000 ghost share=   9.6%
+ cmp_new_cpu_map stages [hilbert]: key/cost=    1.716 s sort=    0.738 s boundary=    0.116 s cpumap=    2.558 s virtual=    0.005 s
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      1.21 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      0.35 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      0.13 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      4.61 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      0.82 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      0.17 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      0.04 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ [xchg re-tune] fine_dp: switch to P2P (probe= 1.488E-02ms ema= 1.488E-02ms)
+ Dynamic exchange [grid-forward-dp]: k-section density= 0.125 max_partners=     7 max_rank_payload=      0.00 MiB
+ load_balance total:            8.157 s
+   particle_tree_collapse:      0.000 s
+   fast_child_numbp_sync:       0.000 s
+   cmp_new_cpu_map:             5.132 s
+   expand_pass:                 1.722 s
+     flag_fine:                 0.018 s
+     refine:                    1.285 s
+     build_comm:                0.088 s
+     virtual_int_pair:          0.030 s
+     phys_boundary:             0.300 s
+   grid_migration:              0.002 s
+   grid_stats_allreduce:        0.003 s
+   cpumap_owner_update:         0.136 s
+   particle_tree_rebuild:       0.000 s
+   shrink_pass:                 1.162 s
+     flag_fine:                 0.032 s
+     refine:                    1.050 s
+     build_comm:                0.080 s
+ Reading file ic11/ic_deltab
+ Reading file ic11/ic_velbx
+ Reading file ic11/ic_velby
+ Reading file ic11/ic_velbz
+ File ic11/ic_tempb not found
+ Initialize corresponding variable to default value
+ Reading file ic11/ic_pvar_00001
+ File ic11/ic_pvar_00002 not found
+ Initialize corresponding variable to default value
+ File ic11/ic_pvar_00003 not found
+ Initialize corresponding variable to default value
+ File ic11/ic_pvar_00004 not found
+ Initialize corresponding variable to default value
+ File ic11/ic_pvar_00005 not found
+ Initialize corresponding variable to default value
+ File ic11/ic_pvar_00006 not found
+ Initialize corresponding variable to default value
+ File ic11/ic_pvar_00007 not found
+ Initialize corresponding variable to default value
+ File ic11/ic_pvar_00008 not found
+ Initialize corresponding variable to default value
+ File ic11/ic_pvar_00009 not found
+ Initialize corresponding variable to default value
+ File ic11/ic_pvar_00010 not found
+ Initialize corresponding variable to default value
+ File ic11/ic_pvar_00011 not found
+ Initialize corresponding variable to default value
+ File ic11/ic_pvar_00012 not found
+ Initialize corresponding variable to default value
+ File ic11/ic_pvar_00013 not found
+ Initialize corresponding variable to default value
+[RAR_IC_DENSITY] level=11 dfact=  1.00000000E+00 minimum= -1.59254392E-02 floor=  1.56513333E-02 active_floored=3 leaf_floored=3
+ Reading file ic10/ic_deltab
+ Reading file ic10/ic_velbx
+ Reading file ic10/ic_velby
+ Reading file ic10/ic_velbz
+ File ic10/ic_tempb not found
+ Initialize corresponding variable to default value
+ Reading file ic10/ic_pvar_00001
+ File ic10/ic_pvar_00002 not found
+ Initialize corresponding variable to default value
+ File ic10/ic_pvar_00003 not found
+ Initialize corresponding variable to default value
+ File ic10/ic_pvar_00004 not found
+ Initialize corresponding variable to default value
+ File ic10/ic_pvar_00005 not found
+ Initialize corresponding variable to default value
+ File ic10/ic_pvar_00006 not found
+ Initialize corresponding variable to default value
+ File ic10/ic_pvar_00007 not found
+ Initialize corresponding variable to default value
+ File ic10/ic_pvar_00008 not found
+ Initialize corresponding variable to default value
+ File ic10/ic_pvar_00009 not found
+ Initialize corresponding variable to default value
+ File ic10/ic_pvar_00010 not found
+ Initialize corresponding variable to default value
+ File ic10/ic_pvar_00011 not found
+ Initialize corresponding variable to default value
+ File ic10/ic_pvar_00012 not found
+ Initialize corresponding variable to default value
+ File ic10/ic_pvar_00013 not found
+ Initialize corresponding variable to default value
+[RAR_IC_DENSITY] level=10 dfact=  1.00000000E+00 minimum=  2.86710408E-02 floor=  1.56513333E-02 active_floored=0 leaf_floored=0
+ Reading file ic9/ic_deltab
+ Reading file ic9/ic_velbx
+ Reading file ic9/ic_velby
+ Reading file ic9/ic_velbz
+ File ic9/ic_tempb not found
+ Initialize corresponding variable to default value
+ Reading file ic9/ic_pvar_00001
+ File ic9/ic_pvar_00002 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00003 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00004 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00005 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00006 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00007 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00008 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00009 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00010 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00011 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00012 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00013 not found
+ Initialize corresponding variable to default value
+[RAR_IC_DENSITY] level=9 dfact=  1.00000000E+00 minimum=  5.17357544E-02 floor=  1.56513333E-02 active_floored=0 leaf_floored=0
+ Reading file ic8/ic_deltab
+ Reading file ic8/ic_velbx
+ Reading file ic8/ic_velby
+ Reading file ic8/ic_velbz
+ File ic8/ic_tempb not found
+ Initialize corresponding variable to default value
+ Reading file ic8/ic_pvar_00001
+ File ic8/ic_pvar_00002 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00003 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00004 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00005 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00006 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00007 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00008 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00009 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00010 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00011 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00012 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00013 not found
+ Initialize corresponding variable to default value
+[RAR_IC_DENSITY] level=8 dfact=  1.00000000E+00 minimum=  4.09802822E-02 floor=  1.56513333E-02 active_floored=0 leaf_floored=0
+ DEBUG init_refine: ilevel=          12  ivar_refine=           0  initfile=ic12
+ Reading file ic11/ic_refmap
+[RAR_AMR_MAP] source=ic_refmap level=11 active=702048 flagged=619254
+ Reading file ic10/ic_refmap
+[RAR_AMR_MAP] source=ic_refmap level=10 active=131080 flagged=79188
+ Reading file ic9/ic_refmap
+[RAR_AMR_MAP] source=ic_refmap level=9 active=30680 flagged=10364
+ Reading file ic8/ic_refmap
+[RAR_AMR_MAP] source=ic_refmap level=8 active=2167584 flagged=1409
+ Load balancing AMR grid...
+ cmp key/cost max-rank thread-work: particles=     0.003 s keys=     6.687 s costs=     0.146 s
+ cmp exact particle linked-list visits=0
+ LB grid usage: own=1548598 ghost+bnd=99576 ngridmax=5000000 ghost share=   6.0%
+ cmp_new_cpu_map stages [hilbert]: key/cost=    6.876 s sort=    1.970 s boundary=    0.892 s cpumap=    8.384 s virtual=    0.009 s
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=     21.22 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      4.24 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      1.01 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      0.30 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=     12.24 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      1.79 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      0.30 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      0.06 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [grid-forward-dp]: k-section density= 0.125 max_partners=     7 max_rank_payload=      0.00 MiB
+ load_balance total:           29.295 s
+   particle_tree_collapse:      0.000 s
+   fast_child_numbp_sync:       0.000 s
+   cmp_new_cpu_map:            18.131 s
+   expand_pass:                 7.377 s
+     flag_fine:                 0.025 s
+     refine:                    5.771 s
+     build_comm:                0.229 s
+     virtual_int_pair:          0.221 s
+     phys_boundary:             1.130 s
+   grid_migration:              0.005 s
+   grid_stats_allreduce:        0.011 s
+   cpumap_owner_update:         0.444 s
+   particle_tree_rebuild:       0.000 s
+   shrink_pass:                 3.327 s
+     flag_fine:                 0.105 s
+     refine:                    3.020 s
+     build_comm:                0.202 s
+ Reading file ic12/ic_deltab
+ Reading file ic12/ic_velbx
+ Reading file ic12/ic_velby
+ Reading file ic12/ic_velbz
+ File ic12/ic_tempb not found
+ Initialize corresponding variable to default value
+ Reading file ic12/ic_pvar_00001
+ File ic12/ic_pvar_00002 not found
+ Initialize corresponding variable to default value
+ File ic12/ic_pvar_00003 not found
+ Initialize corresponding variable to default value
+ File ic12/ic_pvar_00004 not found
+ Initialize corresponding variable to default value
+ File ic12/ic_pvar_00005 not found
+ Initialize corresponding variable to default value
+ File ic12/ic_pvar_00006 not found
+ Initialize corresponding variable to default value
+ File ic12/ic_pvar_00007 not found
+ Initialize corresponding variable to default value
+ File ic12/ic_pvar_00008 not found
+ Initialize corresponding variable to default value
+ File ic12/ic_pvar_00009 not found
+ Initialize corresponding variable to default value
+ File ic12/ic_pvar_00010 not found
+ Initialize corresponding variable to default value
+ File ic12/ic_pvar_00011 not found
+ Initialize corresponding variable to default value
+ File ic12/ic_pvar_00012 not found
+ Initialize corresponding variable to default value
+ File ic12/ic_pvar_00013 not found
+ Initialize corresponding variable to default value
+[RAR_IC_DENSITY] level=12 dfact=  1.00000000E+00 minimum= -6.25139424E-02 floor=  1.56513333E-02 active_floored=262 leaf_floored=262
+ Reading file ic11/ic_deltab
+ Reading file ic11/ic_velbx
+ Reading file ic11/ic_velby
+ Reading file ic11/ic_velbz
+ File ic11/ic_tempb not found
+ Initialize corresponding variable to default value
+ Reading file ic11/ic_pvar_00001
+ File ic11/ic_pvar_00002 not found
+ Initialize corresponding variable to default value
+ File ic11/ic_pvar_00003 not found
+ Initialize corresponding variable to default value
+ File ic11/ic_pvar_00004 not found
+ Initialize corresponding variable to default value
+ File ic11/ic_pvar_00005 not found
+ Initialize corresponding variable to default value
+ File ic11/ic_pvar_00006 not found
+ Initialize corresponding variable to default value
+ File ic11/ic_pvar_00007 not found
+ Initialize corresponding variable to default value
+ File ic11/ic_pvar_00008 not found
+ Initialize corresponding variable to default value
+ File ic11/ic_pvar_00009 not found
+ Initialize corresponding variable to default value
+ File ic11/ic_pvar_00010 not found
+ Initialize corresponding variable to default value
+ File ic11/ic_pvar_00011 not found
+ Initialize corresponding variable to default value
+ File ic11/ic_pvar_00012 not found
+ Initialize corresponding variable to default value
+ File ic11/ic_pvar_00013 not found
+ Initialize corresponding variable to default value
+[RAR_IC_DENSITY] level=11 dfact=  1.00000000E+00 minimum= -1.59254392E-02 floor=  1.56513333E-02 active_floored=7 leaf_floored=4
+ Reading file ic10/ic_deltab
+ Reading file ic10/ic_velbx
+ Reading file ic10/ic_velby
+ Reading file ic10/ic_velbz
+ File ic10/ic_tempb not found
+ Initialize corresponding variable to default value
+ Reading file ic10/ic_pvar_00001
+ File ic10/ic_pvar_00002 not found
+ Initialize corresponding variable to default value
+ File ic10/ic_pvar_00003 not found
+ Initialize corresponding variable to default value
+ File ic10/ic_pvar_00004 not found
+ Initialize corresponding variable to default value
+ File ic10/ic_pvar_00005 not found
+ Initialize corresponding variable to default value
+ File ic10/ic_pvar_00006 not found
+ Initialize corresponding variable to default value
+ File ic10/ic_pvar_00007 not found
+ Initialize corresponding variable to default value
+ File ic10/ic_pvar_00008 not found
+ Initialize corresponding variable to default value
+ File ic10/ic_pvar_00009 not found
+ Initialize corresponding variable to default value
+ File ic10/ic_pvar_00010 not found
+ Initialize corresponding variable to default value
+ File ic10/ic_pvar_00011 not found
+ Initialize corresponding variable to default value
+ File ic10/ic_pvar_00012 not found
+ Initialize corresponding variable to default value
+ File ic10/ic_pvar_00013 not found
+ Initialize corresponding variable to default value
+[RAR_IC_DENSITY] level=10 dfact=  1.00000000E+00 minimum=  2.86710408E-02 floor=  1.56513333E-02 active_floored=0 leaf_floored=0
+ Reading file ic9/ic_deltab
+ Reading file ic9/ic_velbx
+ Reading file ic9/ic_velby
+ Reading file ic9/ic_velbz
+ File ic9/ic_tempb not found
+ Initialize corresponding variable to default value
+ Reading file ic9/ic_pvar_00001
+ File ic9/ic_pvar_00002 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00003 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00004 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00005 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00006 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00007 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00008 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00009 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00010 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00011 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00012 not found
+ Initialize corresponding variable to default value
+ File ic9/ic_pvar_00013 not found
+ Initialize corresponding variable to default value
+[RAR_IC_DENSITY] level=9 dfact=  1.00000000E+00 minimum=  5.17357544E-02 floor=  1.56513333E-02 active_floored=0 leaf_floored=0
+ Reading file ic8/ic_deltab
+ Reading file ic8/ic_velbx
+ Reading file ic8/ic_velby
+ Reading file ic8/ic_velbz
+ File ic8/ic_tempb not found
+ Initialize corresponding variable to default value
+ Reading file ic8/ic_pvar_00001
+ File ic8/ic_pvar_00002 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00003 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00004 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00005 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00006 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00007 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00008 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00009 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00010 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00011 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00012 not found
+ Initialize corresponding variable to default value
+ File ic8/ic_pvar_00013 not found
+ Initialize corresponding variable to default value
+[RAR_IC_DENSITY] level=8 dfact=  1.00000000E+00 minimum=  4.09802822E-02 floor=  1.56513333E-02 active_floored=0 leaf_floored=0
+GRAFIC slab I/O: concurrent readers=1, rank stride=8
+ Reading file ic8/ic_poscx
+ Reading file ic8/ic_poscy
+ Reading file ic8/ic_poscz
+ Reading file ic8/ic_velcx
+ Reading file ic8/ic_velcy
+ Reading file ic8/ic_velcz
+GRAFIC slab I/O: concurrent readers=1, rank stride=8
+ Reading file ic9/ic_poscx
+ Reading file ic9/ic_poscy
+ Reading file ic9/ic_poscz
+ Reading file ic9/ic_velcx
+ Reading file ic9/ic_velcy
+ Reading file ic9/ic_velcz
+GRAFIC slab I/O: concurrent readers=1, rank stride=8
+ Reading file ic10/ic_poscx
+ Reading file ic10/ic_poscy
+ Reading file ic10/ic_poscz
+ Reading file ic10/ic_velcx
+ Reading file ic10/ic_velcy
+ Reading file ic10/ic_velcz
+GRAFIC slab I/O: concurrent readers=1, rank stride=8
+ Reading file ic11/ic_poscx
+ Reading file ic11/ic_poscy
+ Reading file ic11/ic_poscz
+ Reading file ic11/ic_velcx
+ Reading file ic11/ic_velcy
+ Reading file ic11/ic_velcz
+GRAFIC slab I/O: concurrent readers=1, rank stride=8
+ Reading file ic12/ic_poscx
+ Reading file ic12/ic_poscy
+ Reading file ic12/ic_poscz
+ Reading file ic12/ic_velcx
+ Reading file ic12/ic_velcy
+ Reading file ic12/ic_velcz
+ npart=     7838416 /    32000000  for PE=           2
+ npart=     7847722 /    32000000  for PE=           3
+ npart=     8472174 /    32000000  for PE=           1
+ npart=     8213626 /    32000000  for PE=           4
+ npart=     7894051 /    32000000  for PE=           7
+ npart=     7737201 /    32000000  for PE=           6
+ npart=     8267364 /    32000000  for PE=           5
+ npart=     8361868 /    32000000  for PE=           8
+ Used memory:   5.7 Gb
+ Morton hash: building per-level hash tables...
+ Morton hash: inserted    1239345 grids total
+ Morton [init] self-lookups=  10069074 mismatch=         0
+ Morton hash: ALL CHECKS PASSED
+ Time elapsed since startup:   130.283034314867     
+ Initial mesh structure
+ Level  1 has          1 grids (       0,       1,       0,)
+ Level  2 has          8 grids (       0,       2,       1,)
+ Level  3 has         64 grids (       2,      12,       8,)
+ Level  4 has        512 grids (      22,      92,      64,)
+ Level  5 has       4096 grids (     178,     732,     512,)
+ Level  6 has      32768 grids (    1431,    5851,    4096,)
+ Level  7 has     262144 grids (   11450,   46811,   32768,)
+ Level  8 has    2097152 grids (   91599,  374486,  262144,)
+ Level  9 has      34953 grids (    2481,    5421,    4369,)
+ Level 10 has     157866 grids (   16281,   23389,   19733,)
+ Level 11 has     884114 grids (   96306,  134916,  110514,)
+ Level 12 has    5759525 grids (  606561,  886193,  719940,)
+ Starting time integration
+ Load balancing AMR grid...
+ cmp key/cost max-rank thread-work: particles=     0.799 s keys=     5.063 s costs=     0.116 s
+ cmp exact particle linked-list visits=393246544
+ LB grid usage: own=1154152 ghost+bnd=123921 ngridmax=5000000 ghost share=   9.7%
+ cmp_new_cpu_map stages [hilbert]: key/cost=    5.630 s sort=    2.089 s boundary=    0.104 s cpumap=    6.259 s virtual=    0.013 s
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 0.964 max_partners=     7 max_rank_payload=      3.82 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 0.964 max_partners=     7 max_rank_payload=      1.09 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 0.964 max_partners=     7 max_rank_payload=      0.35 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 0.964 max_partners=     7 max_rank_payload=      0.13 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      2.47 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      0.64 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      0.17 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      0.05 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      0.02 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 1.000 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 0.750 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [grid-forward-dp]: k-section density= 0.125 max_partners=     7 max_rank_payload=      0.00 MiB
+ load_balance total:           21.174 s
+   particle_tree_collapse:      0.948 s
+   fast_child_numbp_sync:       0.000 s
+   cmp_new_cpu_map:            14.095 s
+   expand_pass:                 1.344 s
+     flag_fine:                 0.019 s
+     refine:                    0.638 s
+     build_comm:                0.187 s
+     virtual_int_pair:          0.086 s
+     phys_boundary:             0.414 s
+   grid_migration:              0.004 s
+   grid_stats_allreduce:        0.004 s
+   cpumap_owner_update:         0.280 s
+   particle_tree_rebuild:       3.621 s
+     level  1: kill=   0.489 s virtual=   0.277 s merge=   0.000 s
+     level  2: kill=   0.493 s virtual=   0.284 s merge=   0.000 s
+     level  3: kill=   0.493 s virtual=   0.284 s merge=   0.000 s
+     level  4: kill=   0.337 s virtual=   0.128 s merge=   0.000 s
+     level  5: kill=   0.260 s virtual=   0.054 s merge=   0.000 s
+     level  6: kill=   0.248 s virtual=   0.042 s merge=   0.000 s
+     level  7: kill=   0.256 s virtual=   0.047 s merge=   0.000 s
+     level  8: kill=   0.259 s virtual=   0.045 s merge=   0.015 s
+     level  9: kill=   0.221 s virtual=   0.054 s merge=   0.001 s
+     level 10: kill=   0.241 s virtual=   0.060 s merge=   0.004 s
+     level 11: kill=   0.275 s virtual=   0.070 s merge=   0.026 s
+     level 12: kill=   0.000 s virtual=   0.012 s merge=   0.000 s
+   shrink_pass:                 0.878 s
+     flag_fine:                 0.079 s
+     refine:                    0.615 s
+     build_comm:                0.184 s
+ defrag total:    4.063 s
+ NaN_CHK post_maketree: uold=         0 f=         0 d0=         0
+ NaN_CHK post_kinfb: uold=         0 f=         0 d0=         0
+ NaN_CHK post_agnfb: uold=         0 f=         0 d0=         0
+ NaN_CHK pre_rho: uold=         0 f=         0 d0=         0
+[RAR_AMR_MAP] source=ic_refmap_preserved level=8 step=0 active=2626440 flagged=4207
+ NaN_CHK post_rho: uold=         0 f=         0 d0=         0
+ NaN_CHK pre_sync1: uold=         0 f=         0 d0=         0
+ NaN_CHK post_sync1: uold=         0 f=         0 d0=         0
+ FFTW3 Poisson: level=  8 grid=  256x  256x  256 N=       16777216 distributed=T
+   FFTW3 initialized with   1 threads
+   FFTW3 MPI: local_nx=    32 nx_start=     0 block=    32
+   FFTW3 sparse P2P: n_send=   6, n_recv=   8 partners
+   ==> Level=    8 FFT direct solve DONE (fast path)
+ NaN_CHK post_force: uold=         0 f=         0 d0=         0
+ NaN_CHK post_sync2: uold=         0 f=         0 d0=         0
+ SGS_DT: level= 8 dt= 1.260E+00
+[RAR_AMR_MAP] source=ic_refmap_preserved level=9 step=0 active=33656 flagged=18453
+ Dynamic exchange [MG forward L1 cached]: sparse-p2p density= 0.107 max_partners=     6 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L1 cached]: sparse-p2p density= 0.107 max_partners=     6 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L2 cached]: sparse-p2p density= 0.750 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L2 cached]: sparse-p2p density= 0.750 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L3 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L3 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L4 cached]: sparse-p2p density= 0.982 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L4 cached]: sparse-p2p density= 0.982 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L5 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L5 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L6 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG reverse L6 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L7 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG reverse L7 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L8 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.04 MiB
+ Dynamic exchange [MG reverse L8 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.04 MiB
+   ==> Level=    9 Step=    4 Error= 5.103E-05
+ SGS_DT: level= 9 dt= 1.260E+00
+[RAR_AMR_MAP] source=ic_refmap_preserved level=10 step=0 active=147624 flagged=101425
+ Dynamic exchange [MG forward L1 cached]: sparse-p2p density= 0.107 max_partners=     6 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L1 cached]: sparse-p2p density= 0.107 max_partners=     6 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L2 cached]: sparse-p2p density= 0.750 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L2 cached]: sparse-p2p density= 0.750 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L3 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L3 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L4 cached]: sparse-p2p density= 0.982 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L4 cached]: sparse-p2p density= 0.982 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L5 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L5 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L6 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG reverse L6 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L7 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG reverse L7 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L8 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.03 MiB
+ Dynamic exchange [MG reverse L8 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.03 MiB
+ Dynamic exchange [MG forward L9 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.10 MiB
+ Dynamic exchange [MG reverse L9 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.09 MiB
+   ==> Level=   10 Step=    4 Error= 5.165E-05
+ SGS_DT: level=10 dt= 1.260E+00
+[RAR_AMR_MAP] source=ic_refmap_preserved level=11 step=0 active=811400 flagged=652702
+ Dynamic exchange [MG forward L1 cached]: sparse-p2p density= 0.107 max_partners=     6 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L1 cached]: sparse-p2p density= 0.107 max_partners=     6 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L2 cached]: sparse-p2p density= 0.750 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L2 cached]: sparse-p2p density= 0.750 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L3 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L3 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L4 cached]: sparse-p2p density= 0.982 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L4 cached]: sparse-p2p density= 0.982 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L5 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L5 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L6 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L6 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L7 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG reverse L7 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L8 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.03 MiB
+ Dynamic exchange [MG reverse L8 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.03 MiB
+ Dynamic exchange [MG forward L9 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.08 MiB
+ Dynamic exchange [MG reverse L9 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.08 MiB
+ Dynamic exchange [MG forward L10 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.29 MiB
+ Dynamic exchange [MG reverse L10 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.28 MiB
+   ==> Level=   11 Step=    4 Error= 5.403E-05
+ SGS_DT: level=11 dt= 8.020E-01
+[RAR_AMR_MAP] source=ic_refmap_preserved level=12 step=0 active=5221616 flagged=0
+ Dynamic exchange [MG forward L1 cached]: sparse-p2p density= 0.107 max_partners=     6 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L1 cached]: sparse-p2p density= 0.107 max_partners=     6 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L2 cached]: sparse-p2p density= 0.750 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L2 cached]: sparse-p2p density= 0.750 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L3 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L3 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L4 cached]: sparse-p2p density= 0.982 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L4 cached]: sparse-p2p density= 0.982 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L5 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L5 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L6 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L6 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L7 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG reverse L7 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L8 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.03 MiB
+ Dynamic exchange [MG reverse L8 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.02 MiB
+ Dynamic exchange [MG forward L9 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.08 MiB
+ Dynamic exchange [MG reverse L9 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.08 MiB
+ Dynamic exchange [MG forward L10 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.27 MiB
+ Dynamic exchange [MG reverse L10 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.26 MiB
+ Dynamic exchange [MG forward L11 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.96 MiB
+ Dynamic exchange [MG reverse L11 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.95 MiB
+   ==> Level=   12 Step=    4 Error= 4.901E-05
+ SGS_DT: level=12 dt= 4.171E-01
+ Fine step=      0 t=-2.11419E+01 dt= 1.575E-01 a= 2.000E-02 mem=25.6% 26.4%
+ Mtot= 1.57E-01 Ekin_tot=-1.03E-07 Epop_tot= 6.71E-08 Eint_tot= 4.24E-12
+[RAR_AMR_MAP] source=ic_refmap_preserved level=12 step=0 active=5221616 flagged=0
+ Dynamic exchange [MG forward L1 cached]: sparse-p2p density= 0.107 max_partners=     6 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L1 cached]: sparse-p2p density= 0.107 max_partners=     6 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L2 cached]: sparse-p2p density= 0.750 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L2 cached]: sparse-p2p density= 0.750 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L3 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L3 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L4 cached]: sparse-p2p density= 0.982 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L4 cached]: sparse-p2p density= 0.982 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L5 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L5 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L6 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L6 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L7 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG reverse L7 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L8 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.03 MiB
+ Dynamic exchange [MG reverse L8 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.02 MiB
+ Dynamic exchange [MG forward L9 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.08 MiB
+ Dynamic exchange [MG reverse L9 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.08 MiB
+ Dynamic exchange [MG forward L10 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.27 MiB
+ Dynamic exchange [MG reverse L10 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.26 MiB
+ Dynamic exchange [MG forward L11 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.96 MiB
+ Dynamic exchange [MG reverse L11 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.95 MiB
+   ==> Level=   12 Step=    4 Error= 6.014E-05
+ SGS_DT: level=12 dt= 4.109E-01
+ Fine step=      1 t=-2.09844E+01 dt= 1.575E-01 a= 2.025E-02 mem=25.6% 26.4%
+ Mtot= 1.57E-01 Ekin_tot=-1.03E-07 Epop_tot= 6.71E-08 Eint_tot= 4.24E-12
+[RAR_AMR_MAP] source=ic_refmap_preserved level=11 step=0 active=811400 flagged=686980
+ Dynamic exchange [MG forward L1 cached]: sparse-p2p density= 0.107 max_partners=     6 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L1 cached]: sparse-p2p density= 0.107 max_partners=     6 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L2 cached]: sparse-p2p density= 0.750 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L2 cached]: sparse-p2p density= 0.750 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L3 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L3 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L4 cached]: sparse-p2p density= 0.982 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L4 cached]: sparse-p2p density= 0.982 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L5 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L5 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L6 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L6 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L7 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG reverse L7 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L8 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.03 MiB
+ Dynamic exchange [MG reverse L8 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.03 MiB
+ Dynamic exchange [MG forward L9 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.08 MiB
+ Dynamic exchange [MG reverse L9 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.08 MiB
+ Dynamic exchange [MG forward L10 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.29 MiB
+ Dynamic exchange [MG reverse L10 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.28 MiB
+   ==> Level=   11 Step=    4 Error= 7.333E-05
+ SGS_DT: level=11 dt= 7.786E-01
+[RAR_AMR_MAP] source=ic_refmap_preserved level=12 step=0 active=5495840 flagged=0
+ Dynamic exchange [MG forward L1 cached]: sparse-p2p density= 0.107 max_partners=     6 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L1 cached]: sparse-p2p density= 0.107 max_partners=     6 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L2 cached]: sparse-p2p density= 0.750 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L2 cached]: sparse-p2p density= 0.750 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L3 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L3 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L4 cached]: sparse-p2p density= 0.982 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L4 cached]: sparse-p2p density= 0.982 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L5 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L5 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L6 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L6 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L7 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG reverse L7 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L8 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.03 MiB
+ Dynamic exchange [MG reverse L8 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.02 MiB
+ Dynamic exchange [MG forward L9 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.08 MiB
+ Dynamic exchange [MG reverse L9 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.08 MiB
+ Dynamic exchange [MG forward L10 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.27 MiB
+ Dynamic exchange [MG reverse L10 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.27 MiB
+ Dynamic exchange [MG forward L11 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.99 MiB
+ Dynamic exchange [MG reverse L11 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.98 MiB
+   ==> Level=   12 Step=    4 Error= 4.951E-05
+ SGS_DT: level=12 dt= 4.041E-01
+ Fine step=      2 t=-2.08269E+01 dt= 1.575E-01 a= 2.051E-02 mem=26.5% 26.4%
+ Mtot= 1.57E-01 Ekin_tot=-1.03E-07 Epop_tot= 6.72E-08 Eint_tot= 4.24E-12
+[RAR_AMR_MAP] source=ic_refmap_preserved level=12 step=0 active=5495840 flagged=0
+ Dynamic exchange [MG forward L1 cached]: sparse-p2p density= 0.107 max_partners=     6 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L1 cached]: sparse-p2p density= 0.107 max_partners=     6 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L2 cached]: sparse-p2p density= 0.750 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L2 cached]: sparse-p2p density= 0.750 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L3 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L3 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L4 cached]: sparse-p2p density= 0.982 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L4 cached]: sparse-p2p density= 0.982 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L5 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L5 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L6 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L6 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L7 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG reverse L7 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L8 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.03 MiB
+ Dynamic exchange [MG reverse L8 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.02 MiB
+ Dynamic exchange [MG forward L9 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.08 MiB
+ Dynamic exchange [MG reverse L9 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.08 MiB
+ Dynamic exchange [MG forward L10 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.27 MiB
+ Dynamic exchange [MG reverse L10 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.27 MiB
+ Dynamic exchange [MG forward L11 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.99 MiB
+ Dynamic exchange [MG reverse L11 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.98 MiB
+   ==> Level=   12 Step=    4 Error= 4.943E-05
+ SGS_DT: level=12 dt= 3.975E-01
+ Fine step=      3 t=-2.06694E+01 dt= 1.575E-01 a= 2.077E-02 mem=26.5% 26.5%
+ Mtot= 1.57E-01 Ekin_tot=-1.03E-07 Epop_tot= 6.72E-08 Eint_tot= 4.25E-12
+[RAR_AMR_MAP] source=ic_refmap_preserved level=10 step=0 active=147624 flagged=111069
+ Dynamic exchange [MG forward L1 cached]: sparse-p2p density= 0.107 max_partners=     6 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L1 cached]: sparse-p2p density= 0.107 max_partners=     6 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L2 cached]: sparse-p2p density= 0.750 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L2 cached]: sparse-p2p density= 0.750 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L3 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L3 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L4 cached]: sparse-p2p density= 0.982 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L4 cached]: sparse-p2p density= 0.982 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L5 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L5 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L6 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG reverse L6 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L7 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG reverse L7 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L8 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.03 MiB
+ Dynamic exchange [MG reverse L8 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.03 MiB
+ Dynamic exchange [MG forward L9 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.10 MiB
+ Dynamic exchange [MG reverse L9 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.09 MiB
+   ==> Level=   10 Step=    4 Error= 8.304E-05
+ SGS_DT: level=10 dt= 1.228E+00
+[RAR_AMR_MAP] source=ic_refmap_preserved level=11 step=0 active=888552 flagged=722105
+ Dynamic exchange [MG forward L1 cached]: sparse-p2p density= 0.107 max_partners=     6 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L1 cached]: sparse-p2p density= 0.107 max_partners=     6 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L2 cached]: sparse-p2p density= 0.750 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L2 cached]: sparse-p2p density= 0.750 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L3 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L3 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L4 cached]: sparse-p2p density= 0.982 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L4 cached]: sparse-p2p density= 0.982 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L5 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L5 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L6 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG reverse L6 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L7 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG reverse L7 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L8 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.03 MiB
+ Dynamic exchange [MG reverse L8 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.03 MiB
+ Dynamic exchange [MG forward L9 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.09 MiB
+ Dynamic exchange [MG reverse L9 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.09 MiB
+ Dynamic exchange [MG forward L10 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.30 MiB
+ Dynamic exchange [MG reverse L10 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.29 MiB
+   ==> Level=   11 Step=    4 Error= 5.376E-05
+ SGS_DT: level=11 dt= 7.558E-01
+[RAR_AMR_MAP] source=ic_refmap_preserved level=12 step=0 active=5776840 flagged=0
+ Dynamic exchange [MG forward L1 cached]: sparse-p2p density= 0.107 max_partners=     6 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L1 cached]: sparse-p2p density= 0.107 max_partners=     6 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L2 cached]: sparse-p2p density= 0.750 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L2 cached]: sparse-p2p density= 0.750 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L3 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L3 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L4 cached]: sparse-p2p density= 0.982 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L4 cached]: sparse-p2p density= 0.982 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L5 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L5 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L6 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L6 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L7 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG reverse L7 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L8 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.03 MiB
+ Dynamic exchange [MG reverse L8 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.02 MiB
+ Dynamic exchange [MG forward L9 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.08 MiB
+ Dynamic exchange [MG reverse L9 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.08 MiB
+ Dynamic exchange [MG forward L10 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.28 MiB
+ Dynamic exchange [MG reverse L10 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.27 MiB
+ Dynamic exchange [MG forward L11 cached]: mpi-alltoallv density= 0.964 max_partners=     7 max_rank_payload=      1.01 MiB
+ Dynamic exchange [MG reverse L11 cached]: mpi-alltoallv density= 0.964 max_partners=     7 max_rank_payload=      1.00 MiB
+   ==> Level=   12 Step=    4 Error= 5.001E-05
+ SGS_DT: level=12 dt= 3.912E-01
+ Fine step=      4 t=-2.05119E+01 dt= 1.575E-01 a= 2.104E-02 mem=27.8% 26.5%
+ Mtot= 1.57E-01 Ekin_tot=-1.03E-07 Epop_tot= 6.72E-08 Eint_tot= 4.25E-12
+[RAR_AMR_MAP] source=ic_refmap_preserved level=12 step=0 active=5776840 flagged=0
+ Dynamic exchange [MG forward L1 cached]: sparse-p2p density= 0.107 max_partners=     6 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L1 cached]: sparse-p2p density= 0.107 max_partners=     6 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L2 cached]: sparse-p2p density= 0.750 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L2 cached]: sparse-p2p density= 0.750 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L3 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L3 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L4 cached]: sparse-p2p density= 0.982 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L4 cached]: sparse-p2p density= 0.982 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L5 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L5 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L6 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L6 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L7 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG reverse L7 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L8 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.03 MiB
+ Dynamic exchange [MG reverse L8 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.02 MiB
+ Dynamic exchange [MG forward L9 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.08 MiB
+ Dynamic exchange [MG reverse L9 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.08 MiB
+ Dynamic exchange [MG forward L10 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.28 MiB
+ Dynamic exchange [MG reverse L10 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.27 MiB
+ Dynamic exchange [MG forward L11 cached]: mpi-alltoallv density= 0.964 max_partners=     7 max_rank_payload=      1.01 MiB
+ Dynamic exchange [MG reverse L11 cached]: mpi-alltoallv density= 0.964 max_partners=     7 max_rank_payload=      1.00 MiB
+   ==> Level=   12 Step=    4 Error= 4.986E-05
+ SGS_DT: level=12 dt= 3.851E-01
+ Fine step=      5 t=-2.03544E+01 dt= 1.575E-01 a= 2.131E-02 mem=27.8% 26.5%
+ Mtot= 1.57E-01 Ekin_tot=-1.03E-07 Epop_tot= 6.72E-08 Eint_tot= 4.25E-12
+[RAR_AMR_MAP] source=ic_refmap_preserved level=11 step=0 active=888552 flagged=758096
+ Dynamic exchange [MG forward L1 cached]: sparse-p2p density= 0.107 max_partners=     6 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L1 cached]: sparse-p2p density= 0.107 max_partners=     6 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L2 cached]: sparse-p2p density= 0.750 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L2 cached]: sparse-p2p density= 0.750 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L3 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L3 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L4 cached]: sparse-p2p density= 0.982 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L4 cached]: sparse-p2p density= 0.982 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L5 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L5 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L6 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG reverse L6 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L7 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG reverse L7 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L8 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.03 MiB
+ Dynamic exchange [MG reverse L8 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.03 MiB
+ Dynamic exchange [MG forward L9 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.09 MiB
+ Dynamic exchange [MG reverse L9 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.09 MiB
+ Dynamic exchange [MG forward L10 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.30 MiB
+ Dynamic exchange [MG reverse L10 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.29 MiB
+   ==> Level=   11 Step=    4 Error= 5.441E-05
+ SGS_DT: level=11 dt= 7.322E-01
+[RAR_AMR_MAP] source=ic_refmap_preserved level=12 step=0 active=6064768 flagged=0
+ Dynamic exchange [MG forward L1 cached]: sparse-p2p density= 0.107 max_partners=     6 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L1 cached]: sparse-p2p density= 0.107 max_partners=     6 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L2 cached]: sparse-p2p density= 0.750 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L2 cached]: sparse-p2p density= 0.750 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L3 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L3 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L4 cached]: sparse-p2p density= 0.982 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L4 cached]: sparse-p2p density= 0.982 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L5 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L5 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L6 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L6 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L7 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG reverse L7 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L8 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.03 MiB
+ Dynamic exchange [MG reverse L8 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.03 MiB
+ Dynamic exchange [MG forward L9 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.08 MiB
+ Dynamic exchange [MG reverse L9 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.08 MiB
+ Dynamic exchange [MG forward L10 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.29 MiB
+ Dynamic exchange [MG reverse L10 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.28 MiB
+ Dynamic exchange [MG forward L11 cached]: mpi-alltoallv density= 0.964 max_partners=     7 max_rank_payload=      1.04 MiB
+ Dynamic exchange [MG reverse L11 cached]: mpi-alltoallv density= 0.964 max_partners=     7 max_rank_payload=      1.03 MiB
+   ==> Level=   12 Step=    4 Error= 4.674E-05
+ SGS_DT: level=12 dt= 3.789E-01
+ Fine step=      6 t=-2.01970E+01 dt= 1.575E-01 a= 2.159E-02 mem=28.8% 26.5%
+ Mtot= 1.57E-01 Ekin_tot=-1.03E-07 Epop_tot= 6.72E-08 Eint_tot= 4.26E-12
+[RAR_AMR_MAP] source=ic_refmap_preserved level=12 step=0 active=6064768 flagged=0
+ Dynamic exchange [MG forward L1 cached]: sparse-p2p density= 0.107 max_partners=     6 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L1 cached]: sparse-p2p density= 0.107 max_partners=     6 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L2 cached]: sparse-p2p density= 0.750 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L2 cached]: sparse-p2p density= 0.750 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L3 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L3 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L4 cached]: sparse-p2p density= 0.982 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L4 cached]: sparse-p2p density= 0.982 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L5 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L5 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L6 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L6 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L7 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG reverse L7 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L8 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.03 MiB
+ Dynamic exchange [MG reverse L8 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.03 MiB
+ Dynamic exchange [MG forward L9 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.08 MiB
+ Dynamic exchange [MG reverse L9 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.08 MiB
+ Dynamic exchange [MG forward L10 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.29 MiB
+ Dynamic exchange [MG reverse L10 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.28 MiB
+ Dynamic exchange [MG forward L11 cached]: mpi-alltoallv density= 0.964 max_partners=     7 max_rank_payload=      1.04 MiB
+ Dynamic exchange [MG reverse L11 cached]: mpi-alltoallv density= 0.964 max_partners=     7 max_rank_payload=      1.03 MiB
+   ==> Level=   12 Step=    4 Error= 4.650E-05
+ SGS_DT: level=12 dt= 3.727E-01
+ Fine step=      7 t=-2.00395E+01 dt= 1.575E-01 a= 2.187E-02 mem=28.8% 26.5%
+ Mtot= 1.57E-01 Ekin_tot=-1.03E-07 Epop_tot= 6.72E-08 Eint_tot= 4.26E-12
+ === Direct cooling timings ===
+   cooling_fine :      0.000 s
+   cooling_table:      0.000 s
+ === Direct SNRT timings ===
+   snrt_advance :      0.000 s
+   snrt_diagnose:      0.000 s
+ === Particle sub-timers ===
+   make_tree  :     15.941 s
+   kill+virt  :      2.463 s
+   synchro    :     20.979 s
+   move       :     18.841 s
+   merge      :      0.083 s
+   TOTAL      :     58.307 s
+ === Sink sub-timers ===
+   AGN_feedback :      0.280 s
+   create_sink  :      0.000 s
+   grow_bondi   :      0.000 s
+   bondi_hoyle  :      0.000 s
+   TOTAL        :      0.280 s
+ Time elapsed since last coarse step:  941.93 s       18.04 mus/pt       18.04 mus/pt (av)
+ Used memory:   6.7 Gb
+ Memory min/max:      5.9 /      6.7 Gb
+ Total running time:   1072.210     s
+ NaN_CHK post_maketree: uold=         0 f=         0 d0=         0
+ NaN_CHK post_kinfb: uold=         0 f=         0 d0=         0
+ NaN_CHK post_agnfb: uold=         0 f=         0 d0=         0
+ NaN_CHK pre_rho: uold=         0 f=         0 d0=         0
+[RAR_AMR_MAP] source=ic_refmap_preserved level=8 step=1 active=2626440 flagged=5248
+ NaN_CHK post_rho: uold=         0 f=         0 d0=         0
+ NaN_CHK pre_sync1: uold=         0 f=         0 d0=         0
+ NaN_CHK post_sync1: uold=         0 f=         0 d0=         0
+ FFTW3 Poisson: level=  8 grid=  256x  256x  256 N=       16777216 distributed=T
+   ==> Level=    8 FFT direct solve DONE (fast path)
+ NaN_CHK post_force: uold=         0 f=         0 d0=         0
+ NaN_CHK post_sync2: uold=         0 f=         0 d0=         0
+ SGS_DT: level= 8 dt= 1.197E+00
+[RAR_AMR_MAP] source=ic_refmap_preserved level=9 step=1 active=41984 flagged=21406
+ Dynamic exchange [MG forward L1 cached]: sparse-p2p density= 0.107 max_partners=     6 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L1 cached]: sparse-p2p density= 0.107 max_partners=     6 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L2 cached]: sparse-p2p density= 0.750 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L2 cached]: sparse-p2p density= 0.750 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L3 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L3 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L4 cached]: sparse-p2p density= 0.982 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L4 cached]: sparse-p2p density= 0.982 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L5 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L5 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L6 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG reverse L6 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L7 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG reverse L7 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.02 MiB
+ Dynamic exchange [MG forward L8 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.04 MiB
+ Dynamic exchange [MG reverse L8 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.04 MiB
+   ==> Level=    9 Step=    4 Error= 5.965E-05
+ SGS_DT: level= 9 dt= 1.197E+00
+[RAR_AMR_MAP] source=ic_refmap_preserved level=10 step=1 active=171248 flagged=121142
+ Dynamic exchange [MG forward L1 cached]: sparse-p2p density= 0.107 max_partners=     6 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L1 cached]: sparse-p2p density= 0.107 max_partners=     6 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L2 cached]: sparse-p2p density= 0.750 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L2 cached]: sparse-p2p density= 0.750 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L3 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L3 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L4 cached]: sparse-p2p density= 0.982 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L4 cached]: sparse-p2p density= 0.982 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L5 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L5 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L6 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG reverse L6 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L7 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG reverse L7 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L8 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.03 MiB
+ Dynamic exchange [MG reverse L8 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.03 MiB
+ Dynamic exchange [MG forward L9 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.10 MiB
+ Dynamic exchange [MG reverse L9 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.10 MiB
+   ==> Level=   10 Step=    4 Error= 5.301E-05
+ SGS_DT: level=10 dt= 1.197E+00
+[RAR_AMR_MAP] source=ic_refmap_preserved level=11 step=1 active=969136 flagged=794935
+ Dynamic exchange [MG forward L1 cached]: sparse-p2p density= 0.107 max_partners=     6 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L1 cached]: sparse-p2p density= 0.107 max_partners=     6 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L2 cached]: sparse-p2p density= 0.750 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L2 cached]: sparse-p2p density= 0.750 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L3 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L3 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L4 cached]: sparse-p2p density= 0.982 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L4 cached]: sparse-p2p density= 0.982 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L5 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L5 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L6 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG reverse L6 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L7 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG reverse L7 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L8 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.03 MiB
+ Dynamic exchange [MG reverse L8 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.03 MiB
+ Dynamic exchange [MG forward L9 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.09 MiB
+ Dynamic exchange [MG reverse L9 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.09 MiB
+ Dynamic exchange [MG forward L10 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.31 MiB
+ Dynamic exchange [MG reverse L10 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.31 MiB
+   ==> Level=   11 Step=    4 Error= 5.543E-05
+ SGS_DT: level=11 dt= 6.993E-01
+[RAR_AMR_MAP] source=ic_refmap_preserved level=12 step=1 active=6359480 flagged=0
+ Dynamic exchange [MG forward L1 cached]: sparse-p2p density= 0.107 max_partners=     6 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L1 cached]: sparse-p2p density= 0.107 max_partners=     6 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L2 cached]: sparse-p2p density= 0.750 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L2 cached]: sparse-p2p density= 0.750 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L3 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L3 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L4 cached]: sparse-p2p density= 0.982 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L4 cached]: sparse-p2p density= 0.982 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L5 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L5 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L6 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L6 cached]: sparse-p2p density= 1.000 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L7 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG reverse L7 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L8 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.03 MiB
+ Dynamic exchange [MG reverse L8 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.03 MiB
+ Dynamic exchange [MG forward L9 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.09 MiB
+ Dynamic exchange [MG reverse L9 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.08 MiB
+ Dynamic exchange [MG forward L10 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.29 MiB
+ Dynamic exchange [MG reverse L10 cached]: sparse-p2p density= 0.964 max_partners=     7 max_rank_payload=      0.29 MiB
+ Dynamic exchange [MG forward L11 cached]: mpi-alltoallv density= 0.964 max_partners=     7 max_rank_payload=      1.06 MiB
+ Dynamic exchange [MG reverse L11 cached]: mpi-alltoallv density= 0.964 max_partners=     7 max_rank_payload=      1.06 MiB
+   ==> Level=   12 Step=    4 Error= 3.770E-05
+ SGS_DT: level=12 dt= 3.621E-01
+ Mesh structure
+ Level  1 has          1 grids (       0,       1,       0,)
+ Level  2 has          8 grids (       0,       2,       1,)
+ Level  3 has         64 grids (       2,      12,       8,)
+ Level  4 has        512 grids (      22,      92,      64,)
+ Level  5 has       4096 grids (     178,     732,     512,)
+ Level  6 has      32768 grids (    1431,    5851,    4096,)
+ Level  7 has     262144 grids (   11450,   46811,   32768,)
+ Level  8 has    2097152 grids (   91600,  374488,  262144,)
+ Level  9 has      43246 grids (    2634,    6952,    5405,)
+ Level 10 has     181861 grids (   17270,   26655,   22732,)
+ Level 11 has    1045805 grids (  118103,  158331,  130725,)
+ Level 12 has    6936111 grids (  752144, 1064820,  867013,)
+ Main step=      1 mcons= 0.00E+00 econs= 0.00E+00 epot=-1.39E-07 ekin= 9.17E-08 eint= 1.08E-11
+ Fine step=      8 t=-1.98820E+01 dt= 1.496E-01 a= 2.216E-02 mem=30.3% 26.5%
+ Run completed
+ Total elapsed time:   926.676902045961     
+ --------------------------------------------------------------------
+
+     minimum       average       maximum  standard dev        std/av       %   rmn   rmx  TIMER
+       7.475         7.484         7.492         0.005         0.001     0.7     8   1    refine                  
+      25.231        25.250        25.279         0.013         0.001     2.5     7   6    loadbalance             
+      64.987        69.320        75.741         3.390         0.049     6.9     5   6    particles               
+       1.306         1.306         1.306         0.000         0.000     0.1     1   5    sinks                   
+     151.242       154.081       156.530         1.568         0.010    15.3     6   5    poisson                 
+       5.391        14.400        19.242         4.547         0.316     1.4     6   5    hydro - ghostzones      
+       6.147         6.165         6.179         0.009         0.001     0.6     6   1    courant                 
+       6.761         9.091        11.149         1.343         0.148     0.9     1   6    hydro - set unew        
+     194.284       194.629       194.950         0.219         0.001    19.3     6   1    poisson - mg AMR        
+     332.518       389.707       476.213        41.034         0.105    38.6     1   6    hydro - godunov         
+      16.907       105.665       165.028        42.210         0.399    10.5     6   1    hydro - rev ghostzones  
+      21.794        25.106        30.641         2.719         0.108     2.5     1   6    hydro - set uold        
+       1.591         1.974         2.563         0.316         0.160     0.2     1   8    hydro upload fine       
+       2.333         2.333         2.333         0.000         0.000     0.2     6   1    flag                    
+    1009.109     100.0    TOTAL
