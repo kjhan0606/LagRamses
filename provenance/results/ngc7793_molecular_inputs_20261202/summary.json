@@ -1,0 +1,116 @@
+{
+  "input_sha256": {
+    "finn2024_vizier_table8.tsv": "4d79dec3dbe00e9918ee7f04a211a8bc965680e0fb626e2d37c3bdbdff92a681",
+    "summary.json": "ddf313b3e7b7d75757e931559887b58fadbd23d1c6c27fdbc44bb6ea3d7e641c",
+    "SPARC_Lelli2016c.mrt": "5aa0501f6b0d881fa579030e315e7b5b6ef561a5bd3a07472f9929c7e5728243"
+  },
+  "distance_mpc": 3.61,
+  "baseline_sparc_stellar_mass_ml_0p5_msun": 3525000000.0,
+  "sparc_hi_including_helium_msun": 1145130000.0,
+  "phangs_co_luminosity_in_map_k_km_s_pc2": 16888740.501851834,
+  "phangs_molecular_in_map_including_helium_msun": 113024647.97393149,
+  "phangs_molecular_with_aperture_correction_msun": 151453028.2850682,
+  "phangs_aperture_corrected_molecular_over_sparc_atomic": 0.13225837091427892,
+  "phangs_aperture_corrected_fraction_of_sparc_stars_plus_atomic": 0.03243015254073617,
+  "legus_field_mass_including_helium_msun": 13327202.337472605,
+  "finn_clump_count": 965,
+  "things_center_deg": [
+    359.45708333333334,
+    -32.59108333333334
+  ],
+  "things_position_angle_deg": 290,
+  "clumps_things_inclination": {
+    "inclination_deg": 50,
+    "clump_mass_msun": 9006713.728268808,
+    "half_detected_mass_radius_kpc": 1.0737148622988115,
+    "outermost_detected_clump_kpc": 3.0420853246610524,
+    "annuli": [
+      {
+        "r_lo_kpc": 0.0,
+        "r_hi_kpc": 0.5,
+        "clumps": 128,
+        "detected_clump_mass_msun": 1580796.585829072
+      },
+      {
+        "r_lo_kpc": 0.5,
+        "r_hi_kpc": 1.0,
+        "clumps": 231,
+        "detected_clump_mass_msun": 2329785.3571950323
+      },
+      {
+        "r_lo_kpc": 1.0,
+        "r_hi_kpc": 1.5,
+        "clumps": 312,
+        "detected_clump_mass_msun": 2666773.187728268
+      },
+      {
+        "r_lo_kpc": 1.5,
+        "r_hi_kpc": 2.0,
+        "clumps": 214,
+        "detected_clump_mass_msun": 1818020.7874360844
+      },
+      {
+        "r_lo_kpc": 2.0,
+        "r_hi_kpc": 2.5,
+        "clumps": 72,
+        "detected_clump_mass_msun": 566025.3221329437
+      },
+      {
+        "r_lo_kpc": 2.5,
+        "r_hi_kpc": 3.0,
+        "clumps": 7,
+        "detected_clump_mass_msun": 37696.94375456537
+      },
+      {
+        "r_lo_kpc": 3.0,
+        "r_hi_kpc": 3.5,
+        "clumps": 1,
+        "detected_clump_mass_msun": 7615.544192841488
+      }
+    ]
+  },
+  "clumps_sparc_inclination": {
+    "inclination_deg": 47.0,
+    "clump_mass_msun": 9006713.728268808,
+    "half_detected_mass_radius_kpc": 1.0409521137200126,
+    "outermost_detected_clump_kpc": 2.9209292001843923,
+    "annuli": [
+      {
+        "r_lo_kpc": 0.0,
+        "r_hi_kpc": 0.5,
+        "clumps": 131,
+        "detected_clump_mass_msun": 1616780.032140248
+      },
+      {
+        "r_lo_kpc": 0.5,
+        "r_hi_kpc": 1.0,
+        "clumps": 253,
+        "detected_clump_mass_msun": 2603849.7538349153
+      },
+      {
+        "r_lo_kpc": 1.0,
+        "r_hi_kpc": 1.5,
+        "clumps": 317,
+        "detected_clump_mass_msun": 2537213.7421475523
+      },
+      {
+        "r_lo_kpc": 1.5,
+        "r_hi_kpc": 2.0,
+        "clumps": 189,
+        "detected_clump_mass_msun": 1666185.875091307
+      },
+      {
+        "r_lo_kpc": 2.0,
+        "r_hi_kpc": 2.5,
+        "clumps": 69,
+        "detected_clump_mass_msun": 547843.2103725346
+      },
+      {
+        "r_lo_kpc": 2.5,
+        "r_hi_kpc": 3.0,
+        "clumps": 6,
+        "detected_clump_mass_msun": 34841.11468224981
+      }
+    ]
+  }
+}
