@@ -1,0 +1,81 @@
+{
+  "center_in_unshifted_box": [
+    0.696901,
+    0.032335,
+    0.460515
+  ],
+  "archived_unpadded_matrix": [
+    [
+      397.358673,
+      82.194168,
+      18.75679
+    ],
+    [
+      82.194168,
+      212.882309,
+      -84.264824
+    ],
+    [
+      18.75679,
+      -84.264824,
+      610.264648
+    ]
+  ],
+  "archived_unpadded_axes_in_box_units": [
+    0.07781255745668168,
+    0.04834056146118289,
+    0.039922993548728775
+  ],
+  "trace_cells_reproduced": 2196,
+  "analytic_archived_level12_marked_cells": 43848592,
+  "scope": "Analytic oct geometry from printed MUSiC coefficients and the archived mask. No regenerated initial fields.",
+  "options": {
+    "entire_trace": {
+      "parent_cells": 2196,
+      "unpadded_axis_scale": 1.0734578761269487,
+      "music_input_matrix": [
+        [
+          344.8360668739048,
+          71.32979733172445,
+          16.277529925161062
+        ],
+        [
+          71.32979733172445,
+          184.74366644211958,
+          -73.12675539356309
+        ],
+        [
+          16.277529925161062,
+          -73.12675539356309,
+          529.6002711598243
+        ]
+      ],
+      "largest_vertex_radius_squared_after_expansion": 0.9891930182077069,
+      "analytic_level12_marked_cells_after_expansion": 54186456
+    },
+    "trace_and_one_parent_cell_buffer": {
+      "parent_cells": 4373,
+      "unpadded_axis_scale": 1.2211952846068792,
+      "music_input_matrix": [
+        [
+          266.447996656363,
+          55.115121145063156,
+          12.577324867410411
+        ],
+        [
+          55.115121145063156,
+          142.74777074421834,
+          -56.50359503641944
+        ],
+        [
+          12.577324867410411,
+          -56.50359503641944,
+          409.21163658557043
+        ]
+      ],
+      "largest_vertex_radius_squared_after_expansion": 0.9905205389733953,
+      "analytic_level12_marked_cells_after_expansion": 79650328
+    }
+  },
+  "archived_level12_marked_cells": 43848568
+}
