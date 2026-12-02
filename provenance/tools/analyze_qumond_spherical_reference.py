@@ -115,12 +115,20 @@ def central_divergence(vector: np.ndarray, dx: float) -> np.ndarray:
     return result
 
 
-def discrete_reference(density: np.ndarray, dx: float, a0_code: float) -> tuple[np.ndarray, np.ndarray]:
+def discrete_reference(density: np.ndarray, dx: float, a0_code: float,
+                       external_newtonian: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
+    """Return internal Newtonian and QUMOND forces, using a constant external Newtonian field in the source."""
     newtonian = fourth_order_force(periodic_poisson(density, dx), dx)
-    gnorm = np.sqrt(np.sum(newtonian**2, axis=0))
+    total_newtonian = newtonian
+    if external_newtonian is not None:
+        external = np.asarray(external_newtonian, dtype=np.float64)
+        if external.shape != (3,) or not np.isfinite(external).all():
+            raise ValueError("The external Newtonian field must have three finite components")
+        total_newtonian = newtonian + external[:, None, None, None]
+    gnorm = np.sqrt(np.sum(total_newtonian**2, axis=0))
     x = np.maximum(gnorm / a0_code, 1.0e-30)
     nu_minus_one = 0.5 * (np.sqrt(1.0 + 4.0 / x) - 1.0)
-    phantom_density = -central_divergence(nu_minus_one[None, ...] * newtonian, dx) / FOURPI
+    phantom_density = -central_divergence(nu_minus_one[None, ...] * total_newtonian, dx) / FOURPI
     qumond = fourth_order_force(periodic_poisson(density + phantom_density, dx), dx)
     return newtonian, qumond
 
