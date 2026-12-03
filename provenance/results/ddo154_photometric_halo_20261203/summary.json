@@ -1,0 +1,216 @@
+{
+  "scope": "Spherical uncontracted NFW halo calibrated without the DDO 154 rotation curve",
+  "distance_mpc": 4.04,
+  "baryon_force": "SPARC_catalogue_mass_model",
+  "h0_km_s_mpc": 70.4,
+  "dark_fraction_of_dmo_halo": 0.8308823529411765,
+  "stellar_mass_anchors_msun": {
+    "sparc_m_l_0p5": 26500000.0,
+    "zhang_photometry": 9955102.994886778
+  },
+  "inputs_sha256": {
+    "source_contract": "7b2c3a1f2eda5f867becafa9a41d555714d9d4e9defbb3d8fa70954ed4105a88",
+    "sparc_rotmod_archive": "0a80cc90714828cc28b7dd57923576714d209f2490328c087c4a4ad607faf588"
+  },
+  "observations": {
+    "SPARC": {
+      "observed_feature_contrast_dex": 0.10539428292941366,
+      "observed_feature_diagonal_error_dex": 0.016791606925409992,
+      "newtonian_baryon_feature_contrast_dex": 0.13601185933308058,
+      "feature_radius_kpc": [
+        1.97,
+        3.95,
+        5.92
+      ],
+      "outer_radius_kpc": 5.92,
+      "outer_observed_km_s": 45.5,
+      "outer_required_spherical_dark_mass_msun": 2485933860.3157578,
+      "anchors": {
+        "sparc_m_l_0p5": [
+          {
+            "stellar_offset_dex": -0.15,
+            "concentration_offset_dex": -0.11,
+            "dmo_m200c_msun": 24307464516.754322,
+            "r200c_kpc": 59.52761421703233,
+            "c200c": 8.019309159709842,
+            "outer_nfw_plus_baryons_km_s": 43.1576849599646,
+            "outer_nfw_dark_mass_msun": 2200094315.4280252,
+            "nfw_plus_baryons_feature_contrast_dex": 0.038944661310403195
+          },
+          {
+            "stellar_offset_dex": -0.15,
+            "concentration_offset_dex": 0,
+            "dmo_m200c_msun": 24307464516.754322,
+            "r200c_kpc": 59.52761421703233,
+            "c200c": 10.330871429884846,
+            "outer_nfw_plus_baryons_km_s": 46.90629037363895,
+            "outer_nfw_dark_mass_msun": 2664803716.5036736,
+            "nfw_plus_baryons_feature_contrast_dex": 0.03755336391291997
+          },
+          {
+            "stellar_offset_dex": -0.15,
+            "concentration_offset_dex": 0.11,
+            "dmo_m200c_msun": 24307464516.754322,
+            "r200c_kpc": 59.52761421703233,
+            "c200c": 13.30874048814856,
+            "outer_nfw_plus_baryons_km_s": 50.81967532982152,
+            "outer_nfw_dark_mass_msun": 3191212539.553165,
+            "nfw_plus_baryons_feature_contrast_dex": 0.036300105815723294
+          },
+          {
+            "stellar_offset_dex": 0,
+            "concentration_offset_dex": -0.11,
+            "dmo_m200c_msun": 21009787305.548367,
+            "r200c_kpc": 56.70384065376289,
+            "c200c": 8.148681830266606,
+            "outer_nfw_plus_baryons_km_s": 41.93879303968756,
+            "outer_nfw_dark_mass_msun": 2057324170.0019438,
+            "nfw_plus_baryons_feature_contrast_dex": 0.04049085341085834
+          },
+          {
+            "stellar_offset_dex": 0,
+            "concentration_offset_dex": 0,
+            "dmo_m200c_msun": 21009787305.548367,
+            "r200c_kpc": 56.70384065376289,
+            "c200c": 10.49753571473094,
+            "outer_nfw_plus_baryons_km_s": 45.44227287001828,
+            "outer_nfw_dark_mass_msun": 2478707720.035222,
+            "nfw_plus_baryons_feature_contrast_dex": 0.03893731565333303
+          },
+          {
+            "stellar_offset_dex": 0,
+            "concentration_offset_dex": 0.11,
+            "dmo_m200c_msun": 21009787305.548367,
+            "r200c_kpc": 56.70384065376289,
+            "c200c": 13.523445678384798,
+            "outer_nfw_plus_baryons_km_s": 49.07982007798219,
+            "outer_nfw_dark_mass_msun": 2951970756.253248,
+            "nfw_plus_baryons_feature_contrast_dex": 0.037487925411956224
+          },
+          {
+            "stellar_offset_dex": 0.15,
+            "concentration_offset_dex": -0.11,
+            "dmo_m200c_msun": 18161449558.044163,
+            "r200c_kpc": 54.015959267253045,
+            "c200c": 8.280059276732526,
+            "outer_nfw_plus_baryons_km_s": 40.74133023418198,
+            "outer_nfw_dark_mass_msun": 1921046792.9540708,
+            "nfw_plus_baryons_feature_contrast_dex": 0.042081017383191144
+          },
+          {
+            "stellar_offset_dex": 0.15,
+            "concentration_offset_dex": 0,
+            "dmo_m200c_msun": 18161449558.044163,
+            "r200c_kpc": 54.015959267253045,
+            "c200c": 10.666782651243253,
+            "outer_nfw_plus_baryons_km_s": 44.00841087733699,
+            "outer_nfw_dark_mass_msun": 2302164259.3398857,
+            "nfw_plus_baryons_feature_contrast_dex": 0.04035856647494929
+          },
+          {
+            "stellar_offset_dex": 0.15,
+            "concentration_offset_dex": 0.11,
+            "dmo_m200c_msun": 18161449558.044163,
+            "r200c_kpc": 54.015959267253045,
+            "c200c": 13.74147796847222,
+            "outer_nfw_plus_baryons_km_s": 47.38213189844383,
+            "outer_nfw_dark_mass_msun": 2726560024.5993404,
+            "nfw_plus_baryons_feature_contrast_dex": 0.03870742561252283
+          }
+        ],
+        "zhang_photometry": [
+          {
+            "stellar_offset_dex": -0.15,
+            "concentration_offset_dex": -0.11,
+            "dmo_m200c_msun": 16083012718.292147,
+            "r200c_kpc": 51.87137081094868,
+            "c200c": 8.391289811407901,
+            "outer_nfw_plus_baryons_km_s": 39.75900300589857,
+            "outer_nfw_dark_mass_msun": 1812200290.5837617,
+            "nfw_plus_baryons_feature_contrast_dex": 0.04344261094747015
+          },
+          {
+            "stellar_offset_dex": -0.15,
+            "concentration_offset_dex": 0,
+            "dmo_m200c_msun": 16083012718.292147,
+            "r200c_kpc": 51.87137081094868,
+            "c200c": 10.810075337673391,
+            "outer_nfw_plus_baryons_km_s": 42.83561549484563,
+            "outer_nfw_dark_mass_msun": 2161972393.5004535,
+            "nfw_plus_baryons_feature_contrast_dex": 0.041574877832939894
+          },
+          {
+            "stellar_offset_dex": -0.15,
+            "concentration_offset_dex": 0.11,
+            "dmo_m200c_msun": 16083012718.292147,
+            "r200c_kpc": 51.87137081094868,
+            "c200c": 13.92607470752675,
+            "outer_nfw_plus_baryons_km_s": 45.99837723947512,
+            "outer_nfw_dark_mass_msun": 2548700981.4547544,
+            "nfw_plus_baryons_feature_contrast_dex": 0.03975206423299715
+          },
+          {
+            "stellar_offset_dex": 0,
+            "concentration_offset_dex": -0.11,
+            "dmo_m200c_msun": 13904448693.95705,
+            "r200c_kpc": 49.41474002121806,
+            "c200c": 8.526482051839462,
+            "outer_nfw_plus_baryons_km_s": 38.60360609289545,
+            "outer_nfw_dark_mass_msun": 1687576571.2929761,
+            "nfw_plus_baryons_feature_contrast_dex": 0.04511581718423363
+          },
+          {
+            "stellar_offset_dex": 0,
+            "concentration_offset_dex": 0,
+            "dmo_m200c_msun": 13904448693.95705,
+            "r200c_kpc": 49.41474002121806,
+            "c200c": 10.984236680801741,
+            "outer_nfw_plus_baryons_km_s": 41.46039938160551,
+            "outer_nfw_dark_mass_msun": 2002407034.4115648,
+            "nfw_plus_baryons_feature_contrast_dex": 0.04307000239420722
+          },
+          {
+            "stellar_offset_dex": 0,
+            "concentration_offset_dex": 0.11,
+            "dmo_m200c_msun": 13904448693.95705,
+            "r200c_kpc": 49.41474002121806,
+            "c200c": 14.150437979734122,
+            "outer_nfw_plus_baryons_km_s": 44.38152231643809,
+            "outer_nfw_dark_mass_msun": 2347558628.7693977,
+            "nfw_plus_baryons_feature_contrast_dex": 0.041038939153506204
+          },
+          {
+            "stellar_offset_dex": 0.15,
+            "concentration_offset_dex": -0.11,
+            "dmo_m200c_msun": 12021558742.714302,
+            "r200c_kpc": 47.07520115752122,
+            "c200c": 8.663821071796962,
+            "outer_nfw_plus_baryons_km_s": 37.47274396534561,
+            "outer_nfw_dark_mass_msun": 1569157964.871469,
+            "nfw_plus_baryons_feature_contrast_dex": 0.04683550217530685
+          },
+          {
+            "stellar_offset_dex": 0.15,
+            "concentration_offset_dex": 0,
+            "dmo_m200c_msun": 12021558742.714302,
+            "r200c_kpc": 47.07520115752122,
+            "c200c": 11.161163611691963,
+            "outer_nfw_plus_baryons_km_s": 40.1190100464816,
+            "outer_nfw_dark_mass_msun": 1851782393.671151,
+            "nfw_plus_baryons_feature_contrast_dex": 0.04460860737584693
+          },
+          {
+            "stellar_offset_dex": 0.15,
+            "concentration_offset_dex": 0.11,
+            "dmo_m200c_msun": 12021558742.714302,
+            "r200c_kpc": 47.07520115752122,
+            "c200c": 14.378364019135892,
+            "outer_nfw_plus_baryons_km_s": 42.810593656609306,
+            "outer_nfw_dark_mass_msun": 2159022624.718161,
+            "nfw_plus_baryons_feature_contrast_dex": 0.042368099868542286
+          }
+        ]
+      }
+    }
+  }
+}
