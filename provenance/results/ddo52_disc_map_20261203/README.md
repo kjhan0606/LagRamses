@@ -25,3 +25,5 @@ From the LagRamses checkout, regenerate the archives and their diagnostics into 
 python3 provenance/tools/ddo52_prepare_disc_map.py /home/kjhan/BackUP/rar/data/littlethings/ddo52 "$OUT"
 python3 tests/test_rar_disc_map.py
 ~~~
+
+The [Grammar Slurm build script](../../tools/rar_disc_map_build.sbatch) accepts the full Git revision containing the script and compiles a CPU FFTW/HDF5 executable in an isolated checkout under `/gpfs/kjhan/RAR_QUMOND/builds/disc_map_JOBID`. It requests one CPU, 32 GiB and two hours for compilation. It produces the executable, build log and checksums. A subsequent field run needs its own submission and effective namelist.
