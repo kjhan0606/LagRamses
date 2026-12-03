@@ -9,13 +9,15 @@ import shutil
 from string import Template
 
 import numpy as np
+from scipy.optimize import brentq
+from scipy.special import hyp2f1
 
 from analyze_qumond_spherical_reference import A0_CGS, MSUN_G, UNITS_TIME_S, discrete_reference, read_uniform_snapshot
 from analyze_qumond_source_diagnostic import parse_log
 from ddo154_fixed_field import GRID_CAPACITY, KPC_CM, MODELS, check_units, disc_plane_force_components
 from ddo154_hi_force import write_csv
-from ngc2403_cpu512_radial_holdout import M_PER_KPC, sha256
-from ngc2403_external_halo import dm_v2, halo_parameters
+from ngc2403_cpu512_radial_holdout import M_PER_KPC, nfw_f, sha256
+from ngc2403_external_halo import DARK_FRACTION, G, dm_v2, halo_parameters
 from ngc2403_radial_contrast import contrast_weights
 
 
@@ -26,6 +28,48 @@ LIGHT = RESULTS / "ddo52_stellar_source_20261203/summary.json"
 REDUCTIONS = ("natural", "robust")
 LEVEL = 8
 PRIMARY = (36, 72, 108)  # arcsec, one third, two thirds and all of the kinematic extent
+DC14_OVERDENSITY = 92.8  # Relative to the critical density, using the project's H0.
+
+
+def integrated_density(x, alpha, beta, gamma):
+    """Integral of the dimensionless DC14 density times radius squared, from 0 to x."""
+    power = 3 - gamma
+    return (x**power / power
+            * hyp2f1(power / alpha, (beta - gamma) / alpha, 1 + power / alpha, -(x**alpha)))
+
+
+def dc14_dm_v2(radius, stellar_mass, m200, r200, c200):
+    """Predict the dark-only force-equivalent squared speed from the same DMO parent as NFW."""
+    # Find the outer aperture on the unmodified, total-equivalent NFW halo.
+    nfw_scale = r200 / c200
+    nfw_norm = nfw_f(c200)
+
+    def overdensity(concentration):
+        return 200 * nfw_f(concentration) / nfw_norm * (c200 / concentration)**3
+
+    cvir = brentq(lambda c: overdensity(c) - DC14_OVERDENSITY, c200, 3 * c200)
+    rvir = cvir * nfw_scale
+    dark_mass = DARK_FRACTION * m200 * nfw_f(cvir) / nfw_norm
+    # DC14 Table 1 tabulates dark mass inside the halo's virial aperture.
+    efficiency = np.log10(stellar_mass / dark_mass)
+    if not -4.1 < efficiency < -1.3:
+        raise ValueError(f"Stellar-to-dark mass ratio outside DC14 calibration: {efficiency}")
+    a = 10**(efficiency + 2.33)
+    g = 10**(efficiency + 2.56)
+    alpha = 2.94 - np.log10(a**-1.08 + a**2.29)
+    beta = 4.23 + 1.34 * efficiency + 0.26 * efficiency**2
+    gamma = -0.06 + np.log10(g**-0.68 + g)
+    concentration_boost = 1 + 0.00003 * np.exp(3.4 * (efficiency + 4.5))
+    r_minus_two = rvir / (cvir * concentration_boost)
+    scale = r_minus_two * ((beta - 2) / (2 - gamma))**(1 / alpha)
+    normalization = integrated_density(rvir / scale, alpha, beta, gamma)
+    enclosed = dark_mass * integrated_density(radius / scale, alpha, beta, gamma) / normalization
+    if np.any(~np.isfinite(enclosed)) or np.any(enclosed <= 0):
+        raise ValueError("Invalid enclosed mass in the DC14 prediction")
+    parameters = dict(dc14_r92p8c_kpc=rvir, dc14_mdark_at_r92p8c_msun=dark_mass,
+                      dc14_log_stellar_to_dark_mass=efficiency, dc14_alpha=alpha, dc14_beta=beta,
+                      dc14_gamma=gamma, dc14_r_minus_two_kpc=r_minus_two, dc14_scale_kpc=scale)
+    return G * enclosed / radius, parameters
 
 
 def setup(root, meta):
@@ -91,6 +135,32 @@ def contrast(radii, accel):
     return float(weights[0] @ np.log10(accel))
 
 
+def halo_predictions(r, primary, stellar, baryon_acceleration, weighting):
+    """Add each spherical force to the same Newtonian acceleration at every ring."""
+    scenarios = []
+    nominal = {}
+    # The sphere contributes the same inward acceleration at every azimuth of a ring.
+    for ds, dc in product((-.15, 0., .15), (-.11, 0., .11)):
+        m200, r200, c200 = halo_parameters(stellar, ds, dc)
+        halo = dm_v2(r, m200, r200, c200) * 1e6 / (r*M_PER_KPC)
+        total = baryon_acceleration + halo
+        response_v2, response = dc14_dm_v2(r, stellar, m200, r200, c200)
+        response_total = baryon_acceleration + response_v2 * 1e6 / (r * M_PER_KPC)
+        response_min_r = 0.01 * response["dc14_r92p8c_kpc"]
+        primary_calibrated = np.all((response_min_r < r[primary]) & (r[primary] < response["dc14_r92p8c_kpc"]))
+        scenarios.append(dict(weighting=weighting, stellar_offset_dex=ds, concentration_offset_dex=dc,
+            m200c_msun=m200, r200c_kpc=r200, c200=c200, primary_contrast_dex=contrast(r[primary],total[primary]),
+            g_outer_m_s2=total[-1], **response,
+            dc14_primary_within_fit_radius=primary_calibrated,
+            dc14_primary_contrast_dex=contrast(r[primary], response_total[primary]) if primary_calibrated else None,
+            dc14_g_outer_m_s2=response_total[-1]))
+        if ds == dc == 0:
+            nominal["nfw_plus_baryons"] = total
+            nominal["dc14_plus_baryons"] = response_total
+            nominal_rvir = response["dc14_r92p8c_kpc"]
+    return nominal, scenarios, nominal_rvir
+
+
 def predictions(root, meta):
     source = meta["source"]
     light = json.loads(LIGHT.read_text())
@@ -139,20 +209,15 @@ def predictions(root, meta):
             diagnostics[f"{weighting}/{model}"] = record
         del refs, reference
 
-        # The sphere contributes the same inward acceleration at every azimuth of a ring.
-        for ds, dc in product((-.15, 0., .15), (-.11, 0., .11)):
-            m200, r200, c200 = halo_parameters(stellar, ds, dc)
-            halo = dm_v2(r, m200, r200, c200) * 1e6 / (r*M_PER_KPC)
-            total = fields["newtonian"] + halo
-            scenarios.append(dict(weighting=weighting, stellar_offset_dex=ds, concentration_offset_dex=dc,
-                m200c_msun=m200, r200c_kpc=r200, c200=c200, primary_contrast_dex=contrast(r[primary],total[primary]),
-                g_outer_m_s2=total[-1]))
-            if ds == dc == 0:
-                fields["nfw_plus_baryons"] = total
+        nominal, halo_rows, nominal_rvir = halo_predictions(r, primary, stellar, fields["newtonian"], weighting)
+        fields.update(nominal)
+        scenarios.extend(halo_rows)
         for model, radial in fields.items():
+            in_fit_radius = (0.01 * nominal_rvir < r) & (r < nominal_rvir)
             for i, acceleration in enumerate(radial):
                 base = model if model in MODELS else "newtonian"
                 rings.append(dict(weighting=weighting, model=model, angle_arcsec=angles[i], radius_kpc=r[i],
+                    dc14_within_fit_radius=in_fit_radius[i] if model == "dc14_plus_baryons" else None,
                     g_radial_m_s2=acceleration, force_equivalent_km_s=(np.sqrt(acceleration*r[i]*M_PER_KPC)/1000
                     if acceleration > 0 else None), g_radial_std_m_s2=scatter[base][0][i],
                     g_tangential_rms_m_s2=scatter[base][1][i]))
@@ -161,9 +226,11 @@ def predictions(root, meta):
                 for t in triplets:
                     if r[t[0]] < 1:
                         continue
-                    features.append(dict(weighting=weighting, model=model,
+                    calibrated = np.all(in_fit_radius[t]) if model == "dc14_plus_baryons" else None
+                    features.append(dict(weighting=weighting, model=model, dc14_within_fit_radius=calibrated,
                         left_arcsec=angles[t[0]], centre_arcsec=angles[t[1]], right_arcsec=angles[t[2]],
-                        primary=tuple(angles[t]) == PRIMARY, contrast_dex=contrast(r[t], radial[t])))
+                        primary=tuple(angles[t]) == PRIMARY,
+                        contrast_dex=contrast(r[t], radial[t]) if calibrated is None or calibrated else None))
     write_csv(root / "predicted_rings.csv", rings)
     write_csv(root / "halo_sensitivity.csv", scenarios)
     write_csv(root / "predicted_features.csv", features)

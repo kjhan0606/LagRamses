@@ -6,12 +6,64 @@ import tempfile
 import unittest
 
 import numpy as np
+from scipy.integrate import quad
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"provenance/tools"))
-from ddo52_fixed_field import KPC_CM, MSUN_G, UNITS_TIME_S, contrast, density_reference, ring_accelerations
+from ddo52_fixed_field import (KPC_CM, MSUN_G, UNITS_TIME_S, contrast, dc14_dm_v2,
+                               density_reference, halo_predictions, integrated_density, ring_accelerations)
+from ngc2403_external_halo import DARK_FRACTION, G, H, dm_v2, halo_parameters
 
 
 class Ddo52FieldTest(unittest.TestCase):
+    def test_feedback_profile_radius_mass_and_density(self):
+        # A synthetic stellar mass and collisionless halo. No target files are read.
+        stellar = 2e8
+        m200, r200, c200 = halo_parameters(stellar, 0., 0.)
+        radius = np.array([1.5, 3., 6., 12.])
+        v2, profile = dc14_dm_v2(radius, stellar, m200, r200, c200)
+        vir = profile["dc14_r92p8c_kpc"]
+        mass = profile["dc14_mdark_at_r92p8c_msun"]
+        self.assertAlmostEqual(mass / (DARK_FRACTION * 92.8 * H**2 * vir**3 / (2 * G)), 1., places=11)
+        at_edge, _ = dc14_dm_v2(vir, stellar, m200, r200, c200)
+        self.assertAlmostEqual(at_edge / dm_v2(vir, m200, r200, c200), 1., places=11)
+        self.assertAlmostEqual(profile["dc14_log_stellar_to_dark_mass"], np.log10(stellar / mass))
+        alpha, beta, gamma = (profile["dc14_" + key] for key in ("alpha", "beta", "gamma"))
+        scale = profile["dc14_scale_kpc"]
+        def density(r):
+            x = r / scale
+            return x**(-gamma) * (1 + x**alpha)**((gamma - beta) / alpha)
+        r2 = profile["dc14_r_minus_two_kpc"]
+        epsilon = 1e-5
+        slope = np.log(density(r2 * np.exp(epsilon)) / density(r2 * np.exp(-epsilon))) / (2 * epsilon)
+        self.assertAlmostEqual(slope, -2, places=8)
+        def mass_integral(r):
+            return quad(lambda x: x**2 * density(x), 0, r, epsabs=0, epsrel=1e-11)[0]
+        expected = [G * mass * mass_integral(r) / (r * mass_integral(vir)) for r in radius]
+        np.testing.assert_allclose(v2, expected, rtol=2e-10)
+        x = np.array([0.01, 1., 25.])
+        np.testing.assert_allclose(integrated_density(x, 1, 3, 1), np.log1p(x) - x/(1+x), rtol=1e-10)
+        with self.assertRaisesRegex(ValueError, "outside DC14 calibration"):
+            dc14_dm_v2(radius, 1e4, m200, r200, c200)
+
+    def test_two_halo_predictions_share_the_signed_baryonic_field(self):
+        radius = np.array([1.5, 3., 6.])
+        primary = [0, 1, 2]
+        baryons = np.array([-1e-12, 4e-12, 2e-12])
+        nominal, scenarios, _ = halo_predictions(radius, primary, 2e8, baryons, "synthetic")
+        dark_only, _, _ = halo_predictions(radius, primary, 2e8, np.zeros(3), "synthetic")
+        self.assertEqual(len(scenarios), 9)
+        for name, full in nominal.items():
+            np.testing.assert_allclose(full - dark_only[name], baryons, atol=1e-25)
+        row, = [s for s in scenarios if s["stellar_offset_dex"] == s["concentration_offset_dex"] == 0]
+        for name, key in (("nfw_plus_baryons", "primary_contrast_dex"),
+                          ("dc14_plus_baryons", "dc14_primary_contrast_dex")):
+            self.assertAlmostEqual(row[key], contrast(radius, nominal[name]), places=13)
+        _, unresolved, _ = halo_predictions(np.array([0.1, 3., 6.]), primary, 2e8, baryons, "synthetic")
+        for scenario in unresolved:
+            self.assertFalse(scenario["dc14_primary_within_fit_radius"])
+            self.assertIsNone(scenario["dc14_primary_contrast_dex"])
+            self.assertIsNotNone(scenario["primary_contrast_dex"])
+
     def test_surface_mass_placement_and_vertical_integral(self):
         # The stellar source occupies the upper-left pixel, gas the lower right.
         source = dict(box_kpc=1., step_kpc=.25, pixels_per_axis=2, unit_length_cm=1.,
