@@ -50,3 +50,28 @@ The calculation reads only the two checksum-verified archived CSV files. To repr
 ```sh
 python provenance/tools/ngc2403_radial_contrast.py NEW_RADIAL_CONTRAST.json
 ```
+
+## Joint shape comparison on the 64 SPARC rings
+
+The three strides above give 178 overlapping contrasts from 64 measurements. A change of speed normalization or a constant change of slope in log radius leaves every contrast unchanged. The stride-one triplets already span the other 62 independent dimensions. Thus one can combine weak features, but counting 178 independent measurements would misstate the precision.
+
+We specified a retrospective pilot comparison at 3.16 Mpc for the four archived stellar M/L choices and the nine photometric halo mass and concentration choices. The whole-curve test removes one normalization and one slope in log radius over 1.06–20.87 kpc. To ask what nearby rings contribute, we also remove an independent normalization and slope within each 2 or 4 kpc bin. We repeat with the bin edges shifted by half a bin. A bin with fewer than three rings contributes no shape information. Separate unshifted-bin results for the nominal halo locate the informative radii.
+
+Let $y=2\log_{10} V-\log_{10} R$, with linearized marginal error $s_i=2\sigma_{V,i}/(V_i\ln 10)$. For contrast matrix $W$ and ring covariance $C$, the expected squared separation between two fixed shapes is
+
+\[
+D^2=(W\delta)^T(WCW^T)^+(W\delta),\qquad \delta=y_{\rm QUMOND}-y_{\rm NFW}.
+\]
+
+The superscript $+$ denotes the pseudoinverse. We propagate a diagonal ring covariance and two sensitivity cases with fixed marginals and correlations $0.5\delta_{ij}+0.5\exp[-|R_i-R_j|/\ell]$ for $\ell=0.5,2$ kpc. The latter are assumed error models. Under a fixed Gaussian covariance, $D$ measures the separation in standard deviations along the optimal contrast of the two predictions. The table also reports the squared residual of each prediction against the observed curve in the same coordinates. The different M/L values, halo choices, bin offsets and covariance cases describe one galaxy.
+
+A second calculation uses ringwise error bounds without assigning them a joint probability. Around each predicted profile, allow a deviation of $t s_i$ at each ring and a free affine function of log radius in each bin. For a triplet $i<j<k$ within a bin, let $w=\ln(R_j/R_i)/\ln(R_k/R_i)$. The smallest $t$ at which both profiles allow a common observed curve is the maximum over all allowed triplets of
+
+\[
+\frac{|\delta_j-(1-w)\delta_i-w\delta_k|}
+{2[(1-w)s_i+s_j+ws_k]}.
+\]
+
+Each ring imposes a strip on the intercept and slope of the difference between the two affine functions. A line can meet all strips if and only if it can meet every triple. The factor of two allows each model the same error half-width. A value above one gives disjoint quoted-error boxes under these assumptions. A value below one allows overlap for at least one possible curve. The output includes the three radii that attain this limit. Field and halo uncertainties beyond the stated cases still require separate physical tests.
+
+The software regression compares the joint calculation to a direct generalized least-squares fit on the original rings and the error-box calculation to a linear program. The Grammar job reads two checksummed tables and writes a CSV without RAMSES snapshots. [Analysis](../../tools/ngc2403_joint_shape.py) · [Regression](../../tools/test_ngc2403_joint_shape.py) · [Grammar job](../../tools/ngc2403_joint_shape.sbatch)
