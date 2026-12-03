@@ -101,11 +101,28 @@ The GRAFIC gas and refinement-map readers used integer truncation to locate cell
 
 We tested the compiled `init_cosmo`, `init_flow_fine` and `init_refmap_fine` routines on a single MPI rank without advancing the gas. For each of three synthetic layouts, 24 interior and 48 exterior cells on the six faces matched the expected density, three momenta and refinement flags. A second test used the original level-8 and level-9 files from Grammar IC job 1269612 at redshift 49. The 72 selected level-9 cells passed the same comparison, including eight flagged cells. The reference reads the field records by byte offset and converts the file velocities with the input epoch, Hubble constant and box size. Relative to the previous reader, density or momentum changed in 12 of the 48 deliberately selected exterior cells. The largest change in density was 0.000340724 in units of the mean matter density.
 
-These are selected reader cells. Their counts do not measure how many exterior cells an actual AMR run refines. The earlier unpadded test 1269610 logged level-9 cells outside the file, while the padded test 1269614 reported full file coverage. The new check does not measure an error in any published force. A field calculation still requires checking coverage on the realized hierarchy. The collisionless particle reader is a separate path and also uses truncation at the lower face. Its treatment of exterior particles must be checked before interpreting a mixed-matter zoom that crosses a file edge.
+These are selected reader cells. Their counts do not measure how many exterior cells an actual AMR run refines. The earlier unpadded test 1269610 logged level-9 cells outside the file, while the padded test 1269614 reported full file coverage. The new check does not measure an error in any published force. A field calculation still requires checking coverage on the realized hierarchy. The separate collisionless particle path is tested below.
 
 Run `make check_grafic_zoom_reader` with the normal CPU build options. To repeat the archived-input test from the configured build directory, run the following command. The test reads the original files through temporary symlinks. [Reader test](../tests/test_grafic_zoom_reader.f90) · [Independent record comparison](../tests/check_grafic_zoom_reader.py)
 
 ```sh
 python3 ../tests/check_grafic_zoom_reader.py ./test_grafic_zoom_reader \
   --archive /gpfs/kjhan/RAR_QUMOND/initial_conditions/q_z4_zoom_pad24_1269612/ics
+```
+
+## CDM particles at the Group 434 IC file boundary
+
+The collisionless reader also assigned the first plane of a file to particles half a cell below its lower face. We exercised the native `init_cosmo` and `init_part` routines with the level-8 and level-9 files of the Group 434 ΛCDM zoom (Grammar IC job 1594575, redshift 49). We selected eight coarse and 72 fine particle origins. Of the deliberately selected 48 exterior fine particles, 12 moved and acquired a peculiar velocity when read by the previous code. The largest change in the norm of the position difference was 108.22 comoving kpc. The largest change in peculiar velocity was 27.98 km/s. These are three-dimensional initial particle differences in a reader test. They do not measure a change in the galaxy's circular speed.
+
+The revised reader uses the same half-open cell bounds for positions, velocities and supplied IDs. Split files are copied only where the rank's cells overlap a file plane. When two levels differ in the availability of explicit displacements, each level now uses its own position data or its own velocity-derived displacement. For inputs without stored IDs the existing exterior convention gives an undisplaced particle at its lattice position, with zero peculiar velocity. Such cells lack the intended fine initial perturbations. If a live particle requires a stored Lagrangian ID outside the file, initialization stops and identifies the rank and level.
+
+All 80 sampled masses, identities, types, positions and velocities agreed with individual GRAFIC records and the expected exterior values after the fix. Synthetic cases exercised both orderings of explicit and velocity-derived displacements across two levels, split files, and stored 64-bit IDs. A case with covered exterior cells preserved the 32 live particle IDs. A live exterior cell with a required file ID stopped initialization in both layouts. The tests passed with the optimized CPU reader and with Fortran array bounds checks on the particle reader.
+
+For the original eight-rank initialization 1595548, the archived log records the three explicit displacement files at every level from 8 through 12. Their origins and extents are aligned with pairs of cells along every axis (offset rounding below 0.0001 cell). On this grid an oct touching the lower exterior half-cell also contains its neighbour 1.5 cells outside. The old rank-local bounds check included all eight children and would have reported the latter. The combined log contains no out-of-file warning. These records give no evidence that the boundary error or the mixed displacement handling altered that run. The independent density-floor finding still applies. [Group 434 initialization record](results/lcdm_g434_density_reader_1595548/README.md)
+
+To repeat the Group 434 comparison, use the same build as the gas reader above. The test initializes selected particle origins on one rank without a gravity solve or time evolution. [Particle record comparison](../tests/check_grafic_zoom_particles.py)
+
+```sh
+python3 ../tests/check_grafic_zoom_particles.py ./test_grafic_zoom_reader \
+  --archive /gpfs/kjhan/RAR_QUMOND/initial_conditions/lcdm_g434_multifluid_l12_1594575/ics
 ```

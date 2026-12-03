@@ -848,6 +848,7 @@ test_grafic_zoom_reader: $(MODOBJ) $(AMRLIB) $(CUDA_OBJS) test_grafic_zoom_reade
 .PHONY: check_grafic_zoom_reader
 check_grafic_zoom_reader: test_grafic_zoom_reader
 	python3 ../tests/check_grafic_zoom_reader.py ./test_grafic_zoom_reader
+	python3 ../tests/check_grafic_zoom_particles.py ./test_grafic_zoom_reader
 
 test_qumond_fixed_epoch.o: ../tests/test_qumond_fixed_epoch.f90 qumond_composite_runtime.o
 	$(F90) $(FFLAGS) -c $< -o $@

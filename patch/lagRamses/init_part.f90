@@ -30,6 +30,8 @@ subroutine init_part
   integer::i1,i2,i3,i1_min,i1_max,i2_min,i2_max,i3_min,i3_max
   integer(kind=8)::byte_pos,hdr_bytes,plane_bytes
   integer::buf_count,indglob,npart_new,nDMloc,grafic_io_group_size
+  integer::ii1lo,ii1hi,ii2lo,ii2hi
+  logical::particle_outside_file
   integer(kind=8)::bimond_nonbaryon_loc,bimond_nonbaryon_all
   integer(kind=8)::bimond_twin_loc,bimond_twin_all
   integer::bimond_ptype,bimond_read_status
@@ -499,6 +501,7 @@ subroutine init_part
            i2_min=n2(ilevel)+1; i2_max=0
            i3_min=n3(ilevel)+1; i3_max=0
            ipart_old=ipart
+           particle_outside_file=.false.
            
            ! Loop over grids by vector sweeps
            ncache=active(ilevel)%ngrid
@@ -520,14 +523,20 @@ subroutine init_part
                     xx2=(xx2*(dxini(ilevel)/dx)-xoff2(ilevel))/dxini(ilevel)
                     xx3=xg(ind_grid(i),3)+xc(ind,3)
                     xx3=(xx3*(dxini(ilevel)/dx)-xoff3(ilevel))/dxini(ilevel)
-                    i1_min=MIN(i1_min,int(xx1)+1)
-                    i1_max=MAX(i1_max,int(xx1)+1)
-                    i2_min=MIN(i2_min,int(xx2)+1)
-                    i2_max=MAX(i2_max,int(xx2)+1)
-                    i3_min=MIN(i3_min,int(xx3)+1)
-                    i3_max=MAX(i3_max,int(xx3)+1)
+                    ! Convert half-open file coordinates before computing the occupied bounds.
+                    i1=floor(xx1)+1
+                    i2=floor(xx2)+1
+                    i3=floor(xx3)+1
+                    i1_min=MIN(i1_min,i1)
+                    i1_max=MAX(i1_max,i1)
+                    i2_min=MIN(i2_min,i2)
+                    i2_max=MAX(i2_max,i2)
+                    i3_min=MIN(i3_min,i3)
+                    i3_max=MAX(i3_max,i3)
                     keep_part=son(ind_cell(i))==0
                     if(keep_part)then
+                       if(i1<1.or.i1>n1(ilevel).or.i2<1.or.i2>n2(ilevel).or.i3<1.or.i3>n3(ilevel)) &
+                            particle_outside_file=.true.
                        ipart=ipart+1
                        if(ipart>npartmax)then
                           if(cosmo.and.pic.and.npartmax_auto)then
@@ -616,6 +625,17 @@ subroutine init_part
               if(ok)read_pos=.true.
            endif
 
+           if(read_ids.and.particle_outside_file)then
+              write(*,*)'Missing GRAFIC particle ID outside file coverage on rank/level ',myid,ilevel
+#ifndef WITHOUTMPI
+              call MPI_ABORT(MPI_COMM_WORLD,1,info)
+#else
+              call clean_stop
+#endif
+           endif
+           ii1lo=max(1,i1_min); ii1hi=min(n1(ilevel),i1_max)
+           ii2lo=max(1,i2_min); ii2hi=min(n2(ilevel),i2_max)
+
            if(multiple)then
               !================================================================
               ! ORIGINAL FULL-BBOX READ (per-cpu files): unchanged. EVERY rank
@@ -660,9 +680,8 @@ subroutine init_part
                  do i3=1,n3(ilevel)
                     read(ilun)((init_plane_id(i1,i2),i1=1,n1(ilevel)),i2=1,n2(ilevel))
                     if(active(ilevel)%ngrid>0)then
-                       if(i3.ge.i3_min.and.i3.le.i3_max)then
-                          init_array_id(i1_min:i1_max,i2_min:i2_max,i3) = &
-                               & init_plane_id(i1_min:i1_max,i2_min:i2_max)
+                       if(i3.ge.i3_min.and.i3.le.i3_max.and.ii1lo<=ii1hi.and.ii2lo<=ii2hi)then
+                          init_array_id(ii1lo:ii1hi,ii2lo:ii2hi,i3)=init_plane_id(ii1lo:ii1hi,ii2lo:ii2hi)
                        end if
                     endif
                  end do
@@ -699,9 +718,8 @@ subroutine init_part
                  do i3=1,n3(ilevel)
                     read(ilun)((init_plane(i1,i2),i1=1,n1(ilevel)),i2=1,n2(ilevel))
                     if(active(ilevel)%ngrid>0)then
-                       if(i3.ge.i3_min.and.i3.le.i3_max)then
-                          init_array(i1_min:i1_max,i2_min:i2_max,i3) = &
-                               & init_plane(i1_min:i1_max,i2_min:i2_max)
+                       if(i3.ge.i3_min.and.i3.le.i3_max.and.ii1lo<=ii1hi.and.ii2lo<=ii2hi)then
+                          init_array(ii1lo:ii1hi,ii2lo:ii2hi,i3)=init_plane(ii1lo:ii1hi,ii2lo:ii2hi)
                        end if
                     endif
                  end do
@@ -736,9 +754,9 @@ subroutine init_part
                              xx2=(xx2*(dxini(ilevel)/dx)-xoff2(ilevel))/dxini(ilevel)
                              xx3=xg(ind_grid(i),3)+xc(ind,3)
                              xx3=(xx3*(dxini(ilevel)/dx)-xoff3(ilevel))/dxini(ilevel)
-                             i1=int(xx1)+1
-                             i2=int(xx2)+1
-                             i3=int(xx3)+1
+                             i1=floor(xx1)+1
+                             i2=floor(xx2)+1
+                             i3=floor(xx3)+1
                              keep_part=son(ind_cell(i))==0
                              if(keep_part)then
                                 ipart=ipart+1
@@ -761,7 +779,6 @@ subroutine init_part
               !================================================================
               block
                 integer::nslab3,k0,k1,kk,nk
-                integer::ii1lo,ii1hi,ii2lo,ii2hi
                 real(kind=4),allocatable,dimension(:,:,:)::vx_s,vy_s,vz_s
                 real(kind=4),allocatable,dimension(:,:,:)::px_s,py_s,pz_s
                 integer(i8b),allocatable,dimension(:,:,:)::id_s
@@ -810,9 +827,6 @@ subroutine init_part
                 ! Empty ranks still participate in the token chain, but have
                 ! no local IC window to allocate or read.
                 if(active(ilevel)%ngrid>0)then
-                ! Clamp the i1/i2 window once (i3 clamped per slab).
-                ii1lo=max(1,i1_min); ii1hi=min(n1(ilevel),i1_max)
-                ii2lo=max(1,i2_min); ii2hi=min(n2(ilevel),i2_max)
 
                 ! Slab thickness: target ~64 MB working set for the velocity slab
                 ! (3 r4 + opt 3 r4 + opt i8 over the i1*i2 window). Always >=1.
@@ -913,9 +927,9 @@ subroutine init_part
                             xx2=(xx2*(dxini(ilevel)/dx)-xoff2(ilevel))/dxini(ilevel)
                             xx3=xg(ind_grid(i),3)+xc(ind,3)
                             xx3=(xx3*(dxini(ilevel)/dx)-xoff3(ilevel))/dxini(ilevel)
-                            i1=int(xx1)+1
-                            i2=int(xx2)+1
-                            i3=int(xx3)+1
+                            i1=floor(xx1)+1
+                            i2=floor(xx2)+1
+                            i3=floor(xx3)+1
                             keep_part=son(ind_cell(i))==0
                             if(keep_part)then
                                ipart=ipart+1
@@ -961,6 +975,9 @@ subroutine init_part
               end block
            endif
            
+           ! Position files are optional per level. Apply the Zel'dovich
+           ! displacement only to particles whose level supplied velocities alone.
+           if(.not.read_pos)xp(ipart_old+1:ipart,:)=xp(ipart_old+1:ipart,:)+vp(ipart_old+1:ipart,:)
            if(debug)write(*,*)'npart=',ipart,'/',npartmax,' forPE=',myid,dispmax
       
            
@@ -978,11 +995,6 @@ subroutine init_part
         call MPI_ALLREDUCE(tmp_long,nDM,1,MPI_INTEGER8,MPI_SUM,MPI_COMM_WORLD,info)
 #endif
 
-
-        ! Move particle according to Zeldovich approximation
-        if(.not. read_pos)then
-           xp(1:npart,1:ndim)=xp(1:npart,1:ndim)+vp(1:npart,1:ndim)
-        endif
 
         ! Scale displacement to velocity
         vp(1:npart,1:ndim)=vfact(1)*vp(1:npart,1:ndim)
