@@ -1531,6 +1531,7 @@ subroutine init_refmap_fine(ilevel)
   ! First step: compute level boundaries in terms of initial condition array
   !-------------------------------------------------------------------------
   if(ncache>0)then
+     ! Cell centres one half-cell below the file origin belong to index zero.
      i1_min=n1(ilevel)+1; i1_max=0
      i2_min=n2(ilevel)+1; i2_max=0
      i3_min=n3(ilevel)+1; i3_max=0
@@ -1543,12 +1544,12 @@ subroutine init_refmap_fine(ilevel)
            xx2=(xx2*(dxini(ilevel)/dx)-xoff2(ilevel))/dxini(ilevel)
            xx3=xg(igrid,3)+xc(ind,3)-skip_loc(3)
            xx3=(xx3*(dxini(ilevel)/dx)-xoff3(ilevel))/dxini(ilevel)
-           i1_min=MIN(i1_min,int(xx1)+1)
-           i1_max=MAX(i1_max,int(xx1)+1)
-           i2_min=MIN(i2_min,int(xx2)+1)
-           i2_max=MAX(i2_max,int(xx2)+1)
-           i3_min=MIN(i3_min,int(xx3)+1)
-           i3_max=MAX(i3_max,int(xx3)+1)
+           i1_min=MIN(i1_min,floor(xx1)+1)
+           i1_max=MAX(i1_max,floor(xx1)+1)
+           i2_min=MIN(i2_min,floor(xx2)+1)
+           i2_max=MAX(i2_max,floor(xx2)+1)
+           i3_min=MIN(i3_min,floor(xx3)+1)
+           i3_max=MAX(i3_max,floor(xx3)+1)
         end do
      end do
      error=.false.
@@ -1661,12 +1662,9 @@ subroutine init_refmap_fine(ilevel)
            xx2=(xx2*(dxini(ilevel)/dx)-xoff2(ilevel))/dxini(ilevel)
            xx3=xg(igrid,3)+xc(ind,3)-skip_loc(3)
            xx3=(xx3*(dxini(ilevel)/dx)-xoff3(ilevel))/dxini(ilevel)
-           i1=int(xx1)+1
-           i1=int(xx1)+1
-           i2=int(xx2)+1
-           i2=int(xx2)+1
-           i3=int(xx3)+1
-           i3=int(xx3)+1
+           i1=floor(xx1)+1
+           i2=floor(xx2)+1
+           i3=floor(xx3)+1
            ! Scatter to corresponding primitive variable
            cpu_map2(icell)=int(init_array(i1,i2,i3))
         end do

@@ -841,6 +841,14 @@ slope_types.o: amr_parameters.jaehyun.o
 endif
 
 qumond_composite_runtime.o: poisson_commons.o hydro_commons.o qumond_composite_particles.o qumond_composite_sinks.o dark_energy_commons.o
+test_grafic_zoom_reader.o: ../tests/test_grafic_zoom_reader.f90 init_flow_fine.o flag_utils.kjhan.o
+	$(F90) $(FFLAGS) -c $< -o $@
+test_grafic_zoom_reader: $(MODOBJ) $(AMRLIB) $(CUDA_OBJS) test_grafic_zoom_reader.o
+	$(F90) $^ -o $@ $(LIBS)
+.PHONY: check_grafic_zoom_reader
+check_grafic_zoom_reader: test_grafic_zoom_reader
+	python3 ../tests/check_grafic_zoom_reader.py ./test_grafic_zoom_reader
+
 test_qumond_fixed_epoch.o: ../tests/test_qumond_fixed_epoch.f90 qumond_composite_runtime.o
 	$(F90) $(FFLAGS) -c $< -o $@
 test_qumond_fixed_epoch: $(MODOBJ) $(AMRLIB) $(CUDA_OBJS) test_qumond_fixed_epoch.o
