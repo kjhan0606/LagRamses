@@ -38,7 +38,7 @@ contains
     type(composite_mesh_t),intent(out)::mesh
     integer,intent(out)::ierr
     integer,allocatable::lookup(:)
-    real(dp),allocatable::coverage(:,:,:),matrix(:,:,:)
+    real(dp),allocatable::coverage(:,:,:)
     integer::lev,g,grid,c,cell,i,j,a,b,d,sgn1,sgn2,tangent(2),k,f,l,r
     real(dp)::point(3),delta(3),w,det,mat(3,3),scale
     ierr=1
@@ -118,8 +118,11 @@ contains
           endif
        enddo
     enddo
-    allocate(coverage(3,2,mesh%n),matrix(3,3,mesh%n),mesh%inverse(3,3,mesh%n))
-    coverage=0d0;matrix=0d0
+    deallocate(lookup)
+    allocate(coverage(3,2,mesh%n),mesh%inverse(3,3,mesh%n))
+    ! Accumulate the local least-squares matrices in their final storage.
+    ! Each cell's matrix is replaced by its inverse after the face pass.
+    coverage=0d0;mesh%inverse=0d0
     do f=1,mesh%nface
        l=mesh%left(f);r=mesh%right(f);a=mesh%axis(f)
        coverage(a,1,l)=coverage(a,1,l)+mesh%area(f)
@@ -129,14 +132,14 @@ contains
        w=mesh%area(f)/mesh%distance(f)
        do a=1,3
           do b=1,3
-             matrix(a,b,l)=matrix(a,b,l)+w*delta(a)*delta(b)
-             matrix(a,b,r)=matrix(a,b,r)+w*delta(a)*delta(b)
+             mesh%inverse(a,b,l)=mesh%inverse(a,b,l)+w*delta(a)*delta(b)
+             mesh%inverse(a,b,r)=mesh%inverse(a,b,r)+w*delta(a)*delta(b)
           enddo
        enddo
     enddo
     do i=1,mesh%n
        if(any(abs(coverage(:,:,i)-mesh%width(i)**2)>1d-12*mesh%width(i)**2))return
-       mat=matrix(:,:,i);scale=maxval(abs(mat))
+       mat=mesh%inverse(:,:,i);scale=maxval(abs(mat))
        det=mat(1,1)*(mat(2,2)*mat(3,3)-mat(2,3)*mat(3,2)) &
           -mat(1,2)*(mat(2,1)*mat(3,3)-mat(2,3)*mat(3,1)) &
           +mat(1,3)*(mat(2,1)*mat(3,2)-mat(2,2)*mat(3,1))
