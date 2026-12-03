@@ -1,0 +1,109 @@
+{
+  "input_sha256": {
+    "MassModels_Lelli2016c.mrt": "9108994b12cc401b94a1768beca61c53ec354779385c9c9cc571049f3043244c",
+    "SPARC_Lelli2016c.mrt": "5aa0501f6b0d881fa579030e315e7b5b6ef561a5bd3a07472f9929c7e5728243"
+  },
+  "galaxy": "UGCA442",
+  "sparc_kinematic_reference": "Co00",
+  "distance_mpc": 4.35,
+  "radius_kpc": [
+    1.26,
+    2.96,
+    4.65
+  ],
+  "radius_arcsec": [
+    59.745666345510855,
+    140.35488097907543,
+    220.48988131498515
+  ],
+  "speed_km_s": [
+    28.6,
+    49.0,
+    56.4
+  ],
+  "speed_error_km_s": [
+    1.82,
+    1.91,
+    3.12
+  ],
+  "weights": [
+    -0.34591311446527584,
+    1.0,
+    -0.6540868855347242
+  ],
+  "selection": {
+    "r_left_kpc": 1.26,
+    "r_center_kpc": 2.96,
+    "r_right_kpc": 4.65,
+    "stride": 2,
+    "min_abs_dex": 0.1659689695589026,
+    "contrast_ml03_dex": 0.17673053381493742,
+    "contrast_ml05_dex": 0.17090193185525093,
+    "contrast_ml07_dex": 0.1659689695589026,
+    "signed_gas_force_fraction_ml05": 0.8505638498975707
+  },
+  "observed_contrast_dex": 0.08186254976180085,
+  "diagonal_sigma_dex": 0.049996431134477395,
+  "one_error_bar_per_ring_envelope_dex": [
+    -0.0017985498301016367,
+    0.16716336830254486
+  ],
+  "central_inclination_only_change_dex_at_minus_plus_catalogue_error": [
+    0.06013756932592669,
+    -0.04401975688080803
+  ],
+  "lvhis_1_msun_pc2_hi_radius_arcsec": 204,
+  "beams": [
+    {
+      "source": "Cote 2000 Table 2",
+      "disc_pa_deg": 228,
+      "disc_inclination_deg": 64.0,
+      "sky_fwhm_along_disc_axes_arcsec": [
+        40.0,
+        40.0
+      ],
+      "disc_plane_fwhm_along_disc_axes_kpc": [
+        0.8435758051305927,
+        1.924341534130392
+      ],
+      "gap_in_projected_major_axis_fwhm": [
+        2.0152303658391144,
+        2.003375008397743
+      ]
+    },
+    {
+      "source": "LVHIS, Cote kinematic geometry",
+      "disc_pa_deg": 228,
+      "disc_inclination_deg": 64.0,
+      "sky_fwhm_along_disc_axes_arcsec": [
+        65.51474823655651,
+        65.8348521947199
+      ],
+      "disc_plane_fwhm_along_disc_axes_kpc": [
+        1.3816664122895308,
+        3.1672185117908724
+      ],
+      "gap_in_projected_major_axis_fwhm": [
+        1.2303979913424365,
+        1.2231597082013248
+      ]
+    },
+    {
+      "source": "LVHIS, H I isophote geometry",
+      "disc_pa_deg": 43,
+      "disc_inclination_deg": 67,
+      "sky_fwhm_along_disc_axes_arcsec": [
+        68.30807562318259,
+        62.93184253347083
+      ],
+      "disc_plane_fwhm_along_disc_axes_kpc": [
+        1.4405759972686913,
+        3.396695058490949
+      ],
+      "gap_in_projected_major_axis_fwhm": [
+        1.1800832317139263,
+        1.1731409442416392
+      ]
+    }
+  ]
+}
