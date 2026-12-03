@@ -1,0 +1,4 @@
+JobID|JobName|State|AllocCPUS|ReqMem|Elapsed|NodeList|ExitCode|MaxRSS
+1607059|rar-joint-shape|COMPLETED|1|1024M|00:00:04|grammar019|0:0|
+1607059.batch|batch|COMPLETED|1||00:00:04|grammar019|0:0|7.39M
+1607059.0|env|COMPLETED|1||00:00:02|grammar019|0:0|85.29M
