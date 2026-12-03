@@ -1,0 +1,9 @@
+               JobID                  JobName      State    Elapsed ExitCode     MaxRSS
+-------------------- ------------------------ ---------- ---------- -------- ----------
+             1607453           rar-cosmo-step     FAILED   00:02:47      1:0
+       1607453.batch                    batch     FAILED   00:02:47      1:0    381472K
+           1607453.0           ramses_final3d  COMPLETED   00:00:04      0:0     90716K
+           1607453.1           ramses_final3d  COMPLETED   00:00:04      0:0     88612K
+           1607453.2           ramses_final3d  COMPLETED   00:00:04      0:0     87616K
+             1607463        rar-cooling-audit  COMPLETED   00:00:00      0:0
+       1607463.batch                    batch  COMPLETED   00:00:00      0:0     63184K

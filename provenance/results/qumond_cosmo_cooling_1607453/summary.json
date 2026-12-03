@@ -1,0 +1,409 @@
+{
+  "newtonian": {
+    "leaves": 1016,
+    "time": [
+      -50.46518669207643,
+      -50.445186692076426,
+      -50.42518669207642
+    ],
+    "a": [
+      0.019999999552965164,
+      0.020012598145358974,
+      0.020025196737752774
+    ],
+    "mass_relative_error": 1.1102230246251565e-15,
+    "frw_relative_error": 0.0020108519232411304,
+    "gravity_kick_max_relative_internal_energy_error": [
+      2.220446049250313e-16,
+      4.440892098500626e-16
+    ],
+    "max_energy_join_error_code": 3.970466940254533e-23,
+    "thermal": {
+      "calls": [
+        {
+          "step": 0,
+          "level": 3,
+          "time": -50.445186692076426,
+          "leaf_records": 448,
+          "owned_volume": 0.875,
+          "effective_rhs_code": -9.553338349764664e-08,
+          "accepted_energy_code": -9.553338349764663e-08,
+          "whole_call_energy_code": -9.553338349764616e-08,
+          "whole_call_residual_code": 4.632211430296955e-22,
+          "tolerance": 9.560114613342697e-18
+        },
+        {
+          "step": 0,
+          "level": 4,
+          "time": -50.445186692076426,
+          "leaf_records": 504,
+          "owned_volume": 0.123046875,
+          "effective_rhs_code": -1.1989629637654927e-08,
+          "accepted_energy_code": -1.1989629637654927e-08,
+          "whole_call_energy_code": -1.1989629637654894e-08,
+          "whole_call_residual_code": 3.3087224502121107e-23,
+          "tolerance": 1.205739227343527e-18
+        },
+        {
+          "step": 0,
+          "level": 5,
+          "time": -50.445186692076426,
+          "leaf_records": 64,
+          "owned_volume": 0.001953125,
+          "effective_rhs_code": -1.7940131961480648e-10,
+          "accepted_energy_code": -1.7940131961480648e-10,
+          "whole_call_energy_code": -1.7940131961500833e-10,
+          "whole_call_residual_code": -2.0185791885708103e-22,
+          "tolerance": 2.471639553951505e-20
+        },
+        {
+          "step": 1,
+          "level": 3,
+          "time": -50.42518669207642,
+          "leaf_records": 448,
+          "owned_volume": 0.875,
+          "effective_rhs_code": -1.2466041541704875e-08,
+          "accepted_energy_code": -1.246604154170487e-08,
+          "whole_call_energy_code": -1.2466041541704996e-08,
+          "whole_call_residual_code": -1.257314531080602e-22,
+          "tolerance": 1.2499922859595043e-18
+        },
+        {
+          "step": 1,
+          "level": 4,
+          "time": -50.42518669207642,
+          "leaf_records": 504,
+          "owned_volume": 0.123046875,
+          "effective_rhs_code": -1.8083919497000593e-09,
+          "accepted_energy_code": -1.8083919497000585e-09,
+          "whole_call_energy_code": -1.8083919496997338e-09,
+          "whole_call_residual_code": 3.2466839042706336e-22,
+          "tolerance": 1.8422732675902306e-19
+        },
+        {
+          "step": 1,
+          "level": 5,
+          "time": -50.42518669207642,
+          "leaf_records": 64,
+          "owned_volume": 0.001953125,
+          "effective_rhs_code": -2.9132574635239303e-11,
+          "accepted_energy_code": -2.913257463523929e-11,
+          "whole_call_energy_code": -2.913257463525996e-11,
+          "whole_call_residual_code": -2.066659061675455e-23,
+          "tolerance": 6.3013892525411305e-21
+        }
+      ],
+      "records": 2032,
+      "heating_records": 0,
+      "cooling_records": 2032,
+      "effective_rhs_code": -1.2200598052095654e-07,
+      "accepted_energy_code": -1.2200598052095654e-07,
+      "max_whole_call_residual_code": 4.632211430296955e-22
+    }
+  },
+  "qumond": {
+    "leaves": 1016,
+    "time": [
+      -50.46518669207643,
+      -50.445186692076426,
+      -50.42518669207642
+    ],
+    "a": [
+      0.019999999552965164,
+      0.020012598145358974,
+      0.020025196737752774
+    ],
+    "mass_relative_error": 8.881784197001252e-16,
+    "frw_relative_error": 0.0020108519232411304,
+    "gravity_kick_max_relative_internal_energy_error": [
+      2.220446049250313e-16,
+      4.440892098500626e-16
+    ],
+    "max_energy_join_error_code": 3.970466940254533e-23,
+    "thermal": {
+      "calls": [
+        {
+          "step": 0,
+          "level": 3,
+          "time": -50.445186692076426,
+          "leaf_records": 448,
+          "owned_volume": 0.875,
+          "effective_rhs_code": -9.553338409095707e-08,
+          "accepted_energy_code": -9.553338409095707e-08,
+          "whole_call_energy_code": -9.553338409095705e-08,
+          "whole_call_residual_code": 2.6469779601696886e-23,
+          "tolerance": 9.560114672673742e-18
+        },
+        {
+          "step": 0,
+          "level": 4,
+          "time": -50.445186692076426,
+          "leaf_records": 504,
+          "owned_volume": 0.123046875,
+          "effective_rhs_code": -1.1989629093327018e-08,
+          "accepted_energy_code": -1.1989629093327018e-08,
+          "whole_call_energy_code": -1.1989629093326905e-08,
+          "whole_call_residual_code": 1.1249656330721176e-22,
+          "tolerance": 1.2057391729107362e-18
+        },
+        {
+          "step": 0,
+          "level": 5,
+          "time": -50.445186692076426,
+          "leaf_records": 64,
+          "owned_volume": 0.001953125,
+          "effective_rhs_code": -1.7940130279425423e-10,
+          "accepted_energy_code": -1.7940130279425423e-10,
+          "whole_call_energy_code": -1.7940130279409867e-10,
+          "whole_call_residual_code": 1.5556165394825377e-22,
+          "tolerance": 2.4716393857459827e-20
+        },
+        {
+          "step": 1,
+          "level": 3,
+          "time": -50.42518669207642,
+          "leaf_records": 448,
+          "owned_volume": 0.875,
+          "effective_rhs_code": -1.24660414806884e-08,
+          "accepted_energy_code": -1.2466041480688395e-08,
+          "whole_call_energy_code": -1.246604148068821e-08,
+          "whole_call_residual_code": 1.852884572118782e-22,
+          "tolerance": 1.2499922798578568e-18
+        },
+        {
+          "step": 1,
+          "level": 4,
+          "time": -50.42518669207642,
+          "leaf_records": 504,
+          "owned_volume": 0.123046875,
+          "effective_rhs_code": -1.8083914185122645e-09,
+          "accepted_energy_code": -1.8083914185122637e-09,
+          "whole_call_energy_code": -1.8083914185122833e-09,
+          "whole_call_residual_code": -1.9645539548134407e-23,
+          "tolerance": 1.8422727364024357e-19
+        },
+        {
+          "step": 1,
+          "level": 5,
+          "time": -50.42518669207642,
+          "leaf_records": 64,
+          "owned_volume": 0.001953125,
+          "effective_rhs_code": -2.913255860352889e-11,
+          "accepted_energy_code": -2.913255860352888e-11,
+          "whole_call_energy_code": -2.9132558603546774e-11,
+          "whole_call_residual_code": -1.7894243094994794e-23,
+          "tolerance": 6.301387649370089e-21
+        }
+      ],
+      "records": 2032,
+      "heating_records": 0,
+      "cooling_records": 2032,
+      "effective_rhs_code": -1.2200597994488253e-07,
+      "accepted_energy_code": -1.2200597994488253e-07,
+      "max_whole_call_residual_code": 1.852884572118782e-22
+    }
+  },
+  "qumond_half": {
+    "leaves": 1016,
+    "time": [
+      -50.46518669207643,
+      -50.45518669207643,
+      -50.44518669207643,
+      -50.435186692076435,
+      -50.42518669207644
+    ],
+    "a": [
+      0.019999999552965164,
+      0.020006298849162066,
+      0.020012598145358964,
+      0.02001889744155587,
+      0.020025196737752764
+    ],
+    "mass_relative_error": 1.1102230246251565e-15,
+    "frw_relative_error": 0.0020108519228276833,
+    "gravity_kick_max_relative_internal_energy_error": [
+      2.220446049250313e-16,
+      4.440892098500626e-16
+    ],
+    "max_energy_join_error_code": 2.6469779601696886e-23,
+    "thermal": {
+      "calls": [
+        {
+          "step": 0,
+          "level": 3,
+          "time": -50.45518669207643,
+          "leaf_records": 448,
+          "owned_volume": 0.875,
+          "effective_rhs_code": -5.898267043917094e-08,
+          "accepted_energy_code": -5.8982670439170946e-08,
+          "whole_call_energy_code": -5.8982670439171204e-08,
+          "whole_call_residual_code": -2.5808035111654463e-22,
+          "tolerance": 5.905043307495129e-18
+        },
+        {
+          "step": 0,
+          "level": 4,
+          "time": -50.45518669207643,
+          "leaf_records": 504,
+          "owned_volume": 0.123046875,
+          "effective_rhs_code": -7.05664822997337e-09,
+          "accepted_energy_code": -7.05664822997337e-09,
+          "whole_call_energy_code": -7.056648229973576e-09,
+          "whole_call_residual_code": -2.059679725257039e-22,
+          "tolerance": 7.124410865753715e-19
+        },
+        {
+          "step": 0,
+          "level": 5,
+          "time": -50.45518669207643,
+          "leaf_records": 64,
+          "owned_volume": 0.001953125,
+          "effective_rhs_code": -1.0322423111501895e-10,
+          "accepted_energy_code": -1.0322423111501893e-10,
+          "whole_call_energy_code": -1.0322423111498074e-10,
+          "whole_call_residual_code": 3.8192479845221825e-23,
+          "tolerance": 1.7098686689536298e-20
+        },
+        {
+          "step": 1,
+          "level": 3,
+          "time": -50.44518669207643,
+          "leaf_records": 448,
+          "owned_volume": 0.875,
+          "effective_rhs_code": -3.6531584917475475e-08,
+          "accepted_energy_code": -3.6531584917475475e-08,
+          "whole_call_energy_code": -3.653158491747561e-08,
+          "whole_call_residual_code": -1.3234889800848443e-22,
+          "tolerance": 3.656546623536565e-18
+        },
+        {
+          "step": 1,
+          "level": 4,
+          "time": -50.44518669207643,
+          "leaf_records": 504,
+          "owned_volume": 0.123046875,
+          "effective_rhs_code": -4.930016751471537e-09,
+          "accepted_energy_code": -4.930016751471537e-09,
+          "whole_call_energy_code": -4.9300167514716e-09,
+          "whole_call_residual_code": -6.369290716658313e-23,
+          "tolerance": 4.9638980693617085e-19
+        },
+        {
+          "step": 1,
+          "level": 5,
+          "time": -50.44518669207643,
+          "leaf_records": 64,
+          "owned_volume": 0.001953125,
+          "effective_rhs_code": -7.612826464641353e-11,
+          "accepted_energy_code": -7.612826464641354e-11,
+          "whole_call_energy_code": -7.612826464639957e-11,
+          "whole_call_residual_code": 1.3971597533903483e-23,
+          "tolerance": 1.1000958253658556e-20
+        },
+        {
+          "step": 2,
+          "level": 3,
+          "time": -50.435186692076435,
+          "leaf_records": 448,
+          "owned_volume": 0.875,
+          "effective_rhs_code": -9.012677976354165e-09,
+          "accepted_energy_code": -9.012677976354161e-09,
+          "whole_call_energy_code": -9.012677976354254e-09,
+          "whole_call_residual_code": -9.26442286059391e-23,
+          "tolerance": 9.046559294244333e-19
+        },
+        {
+          "step": 2,
+          "level": 4,
+          "time": -50.435186692076435,
+          "leaf_records": 504,
+          "owned_volume": 0.123046875,
+          "effective_rhs_code": -1.312932346757004e-09,
+          "accepted_energy_code": -1.3129323467570035e-09,
+          "whole_call_energy_code": -1.3129323467571284e-09,
+          "whole_call_residual_code": -1.2490427249550718e-22,
+          "tolerance": 1.3468136646471756e-19
+        },
+        {
+          "step": 2,
+          "level": 5,
+          "time": -50.435186692076435,
+          "leaf_records": 64,
+          "owned_volume": 0.001953125,
+          "effective_rhs_code": -2.1184169754871512e-11,
+          "accepted_energy_code": -2.1184169754871505e-11,
+          "whole_call_energy_code": -2.1184169754881868e-11,
+          "whole_call_residual_code": -1.0362375876787343e-23,
+          "tolerance": 5.5065487645043516e-21
+        },
+        {
+          "step": 3,
+          "level": 3,
+          "time": -50.42518669207644,
+          "leaf_records": 448,
+          "owned_volume": 0.875,
+          "effective_rhs_code": -3.477226951496226e-09,
+          "accepted_energy_code": -3.477226951496228e-09,
+          "whole_call_energy_code": -3.477226951496248e-09,
+          "whole_call_residual_code": -1.9852334701272664e-23,
+          "tolerance": 3.4941676104413145e-19
+        },
+        {
+          "step": 3,
+          "level": 4,
+          "time": -50.42518669207644,
+          "leaf_records": 504,
+          "owned_volume": 0.123046875,
+          "effective_rhs_code": -4.98847682831214e-10,
+          "accepted_energy_code": -4.988476828312144e-10,
+          "whole_call_energy_code": -4.988476828313001e-10,
+          "whole_call_residual_code": -8.561319339923836e-23,
+          "tolerance": 5.1578834177630045e-20
+        },
+        {
+          "step": 3,
+          "level": 5,
+          "time": -50.42518669207644,
+          "leaf_records": 64,
+          "owned_volume": 0.001953125,
+          "effective_rhs_code": -8.002133033161462e-12,
+          "accepted_energy_code": -8.00213303316147e-12,
+          "whole_call_energy_code": -8.002133033171372e-12,
+          "whole_call_residual_code": -9.901933543627943e-24,
+          "tolerance": 2.4942791978247476e-21
+        }
+      ],
+      "records": 4064,
+      "heating_records": 0,
+      "cooling_records": 4064,
+      "effective_rhs_code": -1.220111440940794e-07,
+      "accepted_energy_code": -1.220111440940794e-07,
+      "max_whole_call_residual_code": 2.5808035111654463e-22
+    }
+  },
+  "half_step_density_difference_relative_to_evolution": 0.003751370712071729,
+  "newtonian_qumond_relative_density_difference": 9.71359156964029e-08,
+  "newtonian_qumond_relative_x_force_difference": 0.4989169602591074,
+  "matched_endpoint_volume_weighted_l2": {
+    "density": {
+      "half_step_difference_over_qumond_norm": 1.1231581522236313e-07,
+      "newtonian_difference_over_qumond_norm": 9.71359156964029e-08,
+      "half_step_difference_over_model_gap": 1.156274838376001
+    },
+    "peculiar_velocity": {
+      "half_step_difference_over_qumond_norm": 3.0400360882172527e-06,
+      "newtonian_difference_over_qumond_norm": 0.006620797072204152,
+      "half_step_difference_over_model_gap": 0.0004591646677981
+    },
+    "internal_energy": {
+      "half_step_difference_over_qumond_norm": 0.00011238235155214498,
+      "newtonian_difference_over_qumond_norm": 1.0002880815511618e-07,
+      "half_step_difference_over_model_gap": 1123.4998559402202
+    },
+    "acceleration": {
+      "half_step_difference_over_qumond_norm": 1.007608614784786e-06,
+      "newtonian_difference_over_qumond_norm": 0.48993702395708094,
+      "half_step_difference_over_model_gap": 2.0566084323381402e-06
+    }
+  }
+}

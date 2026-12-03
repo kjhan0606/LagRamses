@@ -1,0 +1,3 @@
+/gpfs/kjhan/RAR_QUMOND/runs/qumond_cosmo_step_1607453/newtonian/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/qumond_cosmo_step_1607453/qumond/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/qumond_cosmo_step_1607453/qumond_half/effective.nml

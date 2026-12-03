@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/gpfs/kjhan/RAR_QUMOND/runs/qumond_cosmo_step_1607453/source/tests/check_qumond_cosmo_step.py", line 240, in <module>
+    verify(args.root, args.cooling)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/gpfs/kjhan/RAR_QUMOND/runs/qumond_cosmo_step_1607453/source/tests/check_qumond_cosmo_step.py", line 199, in verify
+    stats[name], fields[name], endpoints[name] = check_case(root/name, steps, dt, cooling)
+                                                 ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/gpfs/kjhan/RAR_QUMOND/runs/qumond_cosmo_step_1607453/source/tests/check_qumond_cosmo_step.py", line 133, in check_case
+    thermal = cooling_receipts(log, init, steps, dt, times[1:], a[1:], h)
+  File "/gpfs/kjhan/RAR_QUMOND/runs/qumond_cosmo_step_1607453/source/tests/check_qumond_cosmo_step.py", line 89, in cooling_receipts
+    audit = thermal_accounting(log, initial, steps, dt, time_units, records,
+                               end_times=times, scale_factors=scale_factors)
+  File "/gpfs/kjhan/RAR_QUMOND/runs/qumond_cosmo_step_1607453/source/provenance/tools/rar_evolving_thermal.py", line 35, in thermal_accounting
+    or v[2]!=factors[step] or int(v[4])!=nv):raise ValueError('inventory source clock/UV epoch mismatch')
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: inventory source clock/UV epoch mismatch
