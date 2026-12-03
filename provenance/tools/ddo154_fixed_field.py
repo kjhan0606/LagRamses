@@ -74,6 +74,7 @@ def render(root, template, external_fields=False, level=LEVEL, box_kpc=BOX_KPC):
     source = source_for_box(root, box_kpc)
     text = Template(template.read_text())
     values = {
+        "gravity_type": -5,
         "unit_length": source["unit_length_cm"],
         "unit_density": source["unit_density_g_cm3"],
         "unit_time": UNITS_TIME_S,
@@ -121,7 +122,7 @@ def check_units(output, source):
             raise ValueError(f"Snapshot has wrong {key} in {output}")
 
 
-def disc_force_measures(force, radius_kpc, source):
+def disc_plane_force_components(force, radius_kpc, source):
     cells = force.shape[1]
     extent = radius_kpc * KPC_CM / source["unit_length_cm"]
     if np.any(extent <= 0) or np.any(extent + 1 / cells >= 0.5):
@@ -134,8 +135,11 @@ def disc_force_measures(force, radius_kpc, source):
     zi = np.full_like(xi, origin)
     gx = map_coordinates(force[0], [xi, yi, zi], order=1)
     gy = map_coordinates(force[1], [xi, yi, zi], order=1)
-    inward = -(gx * x + gy * y)
-    tangential = -gx * y + gy * x
+    return -(gx * x + gy * y), -gx * y + gy * x
+
+
+def disc_force_measures(force, radius_kpc, source):
+    inward, tangential = disc_plane_force_components(force, radius_kpc, source)
     radial_median = np.median(inward, axis=1)
     accel_cgs = radial_median * source["unit_length_cm"] / UNITS_TIME_S**2
     if np.any(accel_cgs <= 0) or not np.isfinite(accel_cgs).all():

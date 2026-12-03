@@ -53,7 +53,7 @@
  courant_factor=0.5
 /
 &POISSON_PARAMS
- gravity_type=-5
+ gravity_type=${gravity_type}
  gravity_params=${profiles}
  epsilon=1.0d-8
  maxiter_fine=100
