@@ -1,25 +1,32 @@
 #!/usr/bin/env python3
 """Check traced-region coverage and the generated GRAFIC fields."""
 
+import argparse
 import configparser
 from contextlib import ExitStack
 import json
 import re
 import struct
-import sys
 from pathlib import Path
 
 import numpy as np
 from scipy.io import FortranFile
 
 
-root = Path(sys.argv[1])
-group = int(sys.argv[2])
-expected_points = int(sys.argv[3])
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("root", type=Path)
+parser.add_argument("group", type=int)
+parser.add_argument("expected_points", type=int)
+parser.add_argument("--redshift", type=int, choices=(49, 99), default=49)
+parser.add_argument("--output", type=Path)
+args = parser.parse_args()
+root, group, expected_points = args.root, args.group, args.expected_points
 candidate_dir = root / f"g{group}"
 config = configparser.ConfigParser(interpolation=None)
 if not config.read(candidate_dir / "music.conf"):
     raise ValueError("Missing effective MUSIC configuration")
+if config.getfloat("setup", "zstart") != args.redshift:
+    raise ValueError("MUSIC configuration differs from the requested initial redshift")
 levelmin = config.getint("setup", "levelmin")
 levelmax = config.getint("setup", "levelmax")
 if levelmin != 8 or levelmax < levelmin:
@@ -47,7 +54,7 @@ fields = (
     "ic_poscx", "ic_poscy", "ic_poscz", "ic_velcx", "ic_velcy",
     "ic_velcz", "ic_pvar_00001",
 )
-expected_cosmology = np.array([0.02, 0.315, 0.685, 67.36, 0.0493017])
+expected_cosmology = np.array([1 / (1 + args.redshift), 0.315, 0.685, 67.36, 0.0493017])
 cosmology_atol = np.array([1.0e-6, 2.0e-6, 2.0e-6, 1.0e-3, 2.0e-6])
 
 
@@ -75,12 +82,23 @@ def update_extrema(limit, data):
     limit["max"] = max(limit["max"], float(data.max()))
 
 
+def add_density_counts(stats, delta):
+    stats["delta_le_minus_one_count"] += int(np.count_nonzero(delta <= -1))
+    # Compare in float64 as the reader promotes the float32 input to double.
+    low = delta.astype(np.float64)
+    low = low[low < -0.9]
+    stats["below_tenth_background_count"] += low.size
+    stats["deficit_sum_background_cell_units"] += float(np.sum(-0.9 - low))
+
+
 def scan_fields(directory, trace):
     paths = {field: directory / field for field in fields}
     stats = {field: {"min": float("inf"), "max": float("-inf")} for field in fields}
     stats["ic_refmap"].update(one_count=0, trace_cells_covered=0)
-    stats["ic_deltab"]["delta_le_minus_one_count"] = 0
-    density_marked = {"min": float("inf"), "max": float("-inf"), "delta_le_minus_one_count": 0}
+    counts = dict(delta_le_minus_one_count=0, below_tenth_background_count=0,
+                  deficit_sum_background_cell_units=0.0)
+    stats["ic_deltab"].update(counts)
+    density_marked = dict(stats["ic_deltab"])
     velocity_names = ("baryon_speed_km_s", "cdm_speed_km_s", "baryon_cdm_relative_speed_km_s")
     sum_squares = np.zeros(3, dtype=np.float64)
     max_squares = np.zeros(3, dtype=np.float64)
@@ -108,11 +126,11 @@ def scan_fields(directory, trace):
                 plane = read_plane(streams[name], nx, ny, paths[name])
                 update_extrema(stats[name], plane)
                 if name == "ic_deltab":
-                    nonpositive = plane <= -1
-                    stats[name]["delta_le_minus_one_count"] += int(np.count_nonzero(nonpositive))
+                    add_density_counts(stats[name], plane)
                     if count:
-                        update_extrema(density_marked, plane[selected])
-                        density_marked["delta_le_minus_one_count"] += int(np.count_nonzero(nonpositive & selected))
+                        marked = plane[selected]
+                        update_extrema(density_marked, marked)
+                        add_density_counts(density_marked, marked)
                 elif count and name.startswith("ic_vel"):
                     components[name] = plane[selected].astype(np.float64)
 
@@ -151,6 +169,7 @@ for level in range(levelmin, levelmax + 1):
 report = {
     "status": "GRAFIC_GEOMETRY_AND_FINITE_FIELDS_CHECKED",
     "candidate_group": group,
+    "initial_redshift": args.redshift,
     "domain_shift_base_cells_xyz": shift.tolist(),
     "traced_parent_cells": len(cells),
     "levels": levels,
@@ -160,5 +179,5 @@ report = {
         "Power normalization, evolved halo membership and contamination require additional checks."
     ),
 }
-(root / "geometry_audit.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+(args.output or root / "geometry_audit.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
 print(json.dumps(report, indent=2, allow_nan=False))

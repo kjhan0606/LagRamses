@@ -25,3 +25,16 @@ At level 12 the minimum marked contrast is −1.3945. The full rectangle has 120
 After undoing the periodic zoom shift, the gas density has correlation 0.999793 with the uniform parent, with an RMS difference of 2.034% of the parent's RMS. The point-trace ICs gave 0.999822 and 1.887%, respectively. The six baryonic and CDM velocity-component correlations remain above 0.99993. [Parent-grid comparison](analysis/summary.json)
 
 In the highest audited shell, \(12.06\)–\(16.08\,h\,\mathrm{Mpc}^{-1}\), the ratios of measured power to the MUSIC input are 1.0018 for gas density, 0.9454 for CDM density, and about 0.9485 for both velocity fields. The ratios differ from those of the point-trace ICs by less than \(10^{-4}\) in this shell. This power deficit persists after the geometry change and is already present on the parent grid. The comparison spans the reported shells and leaves the full level-12 spectrum and evolved force convergence open. [CAMB and MUSIC shell comparison](analysis/camb/summary.json) · [Previous shell comparison](../lcdm_g434_multifluid_l12_1594575/camb_summary.json)
+
+## Testing an earlier starting epoch
+
+At redshift 49 the expanded L12 refinement mask contains 34 cells with nonpositive gas density. Moving the start to redshift 99 changes the relative growth of the baryonic and CDM perturbations. The two archived GR CAMB tables give the following transfer-amplitude ratios, evaluated by linear interpolation of each signed transfer in log wavenumber. Both tables use CAMB 1.6.5 and 200 samples per log interval. The velocity columns give the transfer of the dimensionless Newtonian-gauge velocity divergence. [CAMB variable definitions](https://camb.readthedocs.io/en/latest/transfer_variables.html)
+
+| Wavenumber (h/Mpc) | Baryon density, z99/z49 | CDM density | Baryon velocity divergence | CDM velocity divergence |
+| ---: | ---: | ---: | ---: | ---: |
+| 0.1 | 0.41733 | 0.51788 | 0.48314 | 0.50287 |
+| 1 | 0.43722 | 0.51547 | 0.48899 | 0.50189 |
+| 100 | 0.43927 | 0.51588 | 0.48913 | 0.50258 |
+| 500 | 0.47340 | 0.52384 | 0.45716 | 0.51530 |
+
+The earlier z99 table from job 1290351_1 reaches 595.78 h/Mpc. In the 25 Mpc/h box, the level-12 axis Nyquist wavenumber is 514.72 h/Mpc and the cube corner is 891.52 h/Mpc. The [Grammar job script](../../tools/lcdm_g434_enclosing_z99.sbatch) requests a fresh z99 transfer with the z49 upper limit and normalization settings. It restarts the same single-thread MUSIC executable from private copies of all five white-noise caches from job 1596136. It checks the registered masks cell by cell and measures both the number of cells below one tenth of the background baryon density and the sum required to reach that threshold at each level and epoch. The masks include cells that RAMSES may later refine. Measuring the actual change in gas mass requires the reader's leaf hierarchy. The z99 fields await generation.
