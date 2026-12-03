@@ -35,7 +35,7 @@ def empirical_rar(gbar):
 
 def nfw_curve(radius, vbar2, v200, c200, *, h0=H0):
     x = radius * h0 / (100.0 * v200)
-    vhalo2 = v200**2 * nfw_f(c200 * x) / (x * float(nfw_f(c200)))
+    vhalo2 = v200**2 * nfw_f(c200 * x) / (x * nfw_f(c200))
     return np.sqrt(vbar2 + vhalo2)
 
 
@@ -50,12 +50,8 @@ def velocity_summary(predicted, observed, error):
     }
 
 
-def fit_nfw(radius, vbar2, observed, error, *, v200_grid=None, c200_grid=None, h0=H0):
-    v200_grid = V200_GRID if v200_grid is None else np.asarray(v200_grid)
-    c200_grid = C200_GRID if c200_grid is None else np.asarray(c200_grid)
-    best_score = math.inf
-    best_v200 = None
-    best_c200 = None
+def nfw_grid_scores(radius, vbar2, observed, error, v200_grid, c200_grid, *, h0=H0):
+    """Yield diagonal chi-squared slices over the halo parameter grid."""
     c = c200_grid[None, :, None]
     fc = nfw_f(c200_grid)[None, :, None]
     for start in range(0, len(v200_grid), 24):
@@ -65,11 +61,21 @@ def fit_nfw(radius, vbar2, observed, error, *, v200_grid=None, c200_grid=None, h
         model = np.sqrt(vbar2[None, None, :] + vhalo2)
         score = np.sum(((model - observed[None, None, :]) /
                         error[None, None, :])**2, axis=2)
+        yield start, score
+
+
+def fit_nfw(radius, vbar2, observed, error, *, v200_grid=None, c200_grid=None, h0=H0):
+    v200_grid = V200_GRID if v200_grid is None else np.asarray(v200_grid)
+    c200_grid = C200_GRID if c200_grid is None else np.asarray(c200_grid)
+    best_score = math.inf
+    best_v200 = None
+    best_c200 = None
+    for start, score in nfw_grid_scores(radius, vbar2, observed, error, v200_grid, c200_grid, h0=h0):
         iv, ic = np.unravel_index(int(np.argmin(score)), score.shape)
         candidate = float(score[iv, ic])
         if candidate < best_score:
             best_score = candidate
-            best_v200 = float(v200[iv])
+            best_v200 = float(v200_grid[start + iv])
             best_c200 = float(c200_grid[ic])
 
     return best_v200, best_c200, best_score
