@@ -1,0 +1,166 @@
+group,model,stellar_ml,halo_anchor,stellar_offset_dex,concentration_offset_dex,mesh,tracer,min_error_multiplier,optimal_speed_scale,limiting_lower_ring_arcsec,limiting_upper_ring_arcsec
+halo offsets,baryons + NFW,0.5,things_kroupa_ml_with_sparc_luminosity,-0.15,-0.11,,halpha,0.7743852325474869,1.3047670954875092,240.0,270.0
+halo offsets,baryons + NFW,0.5,things_kroupa_ml_with_sparc_luminosity,-0.15,-0.11,,hi,0.7812240342083141,1.2578372680358043,240.0,390.0
+halo offsets,baryons + NFW,0.5,things_kroupa_ml_with_sparc_luminosity,-0.15,-0.11,,THINGS,1.2475990369956034,1.3219696660615958,240.0,390.0
+halo offsets,baryons + NFW,0.5,things_kroupa_ml_with_sparc_luminosity,-0.15,0,,halpha,0.8002786516750343,1.2368502812647866,240.0,270.0
+halo offsets,baryons + NFW,0.5,things_kroupa_ml_with_sparc_luminosity,-0.15,0,,hi,0.84819478264632,1.1850205966901945,240.0,390.0
+halo offsets,baryons + NFW,0.5,things_kroupa_ml_with_sparc_luminosity,-0.15,0,,THINGS,1.3836080689951464,1.2485299213696965,240.0,390.0
+halo offsets,baryons + NFW,0.5,things_kroupa_ml_with_sparc_luminosity,-0.15,0.11,,halpha,0.820838609403654,1.1632568335275355,240.0,270.0
+halo offsets,baryons + NFW,0.5,things_kroupa_ml_with_sparc_luminosity,-0.15,0.11,,hi,0.8940785120528829,1.1099699602331192,240.0,390.0
+halo offsets,baryons + NFW,0.5,things_kroupa_ml_with_sparc_luminosity,-0.15,0.11,,THINGS,1.4771822620731998,1.1714480689066706,240.0,390.0
+halo offsets,baryons + NFW,0.5,things_kroupa_ml_with_sparc_luminosity,0,-0.11,,halpha,0.7642317442478465,1.3168835519207098,240.0,270.0
+halo offsets,baryons + NFW,0.5,things_kroupa_ml_with_sparc_luminosity,0,-0.11,,hi,0.7450457693035942,1.2740470637942616,240.0,390.0
+halo offsets,baryons + NFW,0.5,things_kroupa_ml_with_sparc_luminosity,0,-0.11,,THINGS,1.1744052638451186,1.3372183615237523,240.0,390.0
+halo offsets,baryons + NFW,0.5,things_kroupa_ml_with_sparc_luminosity,0,0,,halpha,0.7885551096736492,1.2513004803755643,240.0,270.0
+halo offsets,baryons + NFW,0.5,things_kroupa_ml_with_sparc_luminosity,0,0,,hi,0.8078178564555376,1.2036508530559118,240.0,390.0
+halo offsets,baryons + NFW,0.5,things_kroupa_ml_with_sparc_luminosity,0,0,,THINGS,1.30152703530943,1.266264774556014,240.0,390.0
+halo offsets,baryons + NFW,0.5,things_kroupa_ml_with_sparc_luminosity,0,0.11,,halpha,0.8076592773266217,1.1801814171003573,240.0,270.0
+halo offsets,baryons + NFW,0.5,things_kroupa_ml_with_sparc_luminosity,0,0.11,,hi,0.8501249374991614,1.1310120317692338,240.0,390.0
+halo offsets,baryons + NFW,0.5,things_kroupa_ml_with_sparc_luminosity,0,0.11,,THINGS,1.3875379719495111,1.1917120547798894,240.0,390.0
+halo offsets,baryons + NFW,0.5,things_kroupa_ml_with_sparc_luminosity,0.15,-0.11,,halpha,0.7543190961041809,1.3287174761977167,240.0,270.0
+halo offsets,baryons + NFW,0.5,things_kroupa_ml_with_sparc_luminosity,0.15,-0.11,,hi,0.7095444757993091,1.2899787827444613,240.0,390.0
+halo offsets,baryons + NFW,0.5,things_kroupa_ml_with_sparc_luminosity,0.15,-0.11,,THINGS,1.1027708282552007,1.3521686546436036,240.0,390.0
+halo offsets,baryons + NFW,0.5,things_kroupa_ml_with_sparc_luminosity,0.15,0,,halpha,0.7770850881817795,1.2654884429959024,240.0,270.0
+halo offsets,baryons + NFW,0.5,things_kroupa_ml_with_sparc_luminosity,0.15,0,,hi,0.7681288172478166,1.2220530181340785,240.0,390.0
+halo offsets,baryons + NFW,0.5,things_kroupa_ml_with_sparc_luminosity,0.15,0,,THINGS,1.2210829655452529,1.2837397504080141,240.0,390.0
+halo offsets,baryons + NFW,0.5,things_kroupa_ml_with_sparc_luminosity,0.15,0.11,,halpha,0.7947522461995887,1.1968850253549235,240.0,270.0
+halo offsets,baryons + NFW,0.5,things_kroupa_ml_with_sparc_luminosity,0.15,0.11,,hi,0.806900687887376,1.1518951379210383,240.0,390.0
+halo offsets,baryons + NFW,0.5,things_kroupa_ml_with_sparc_luminosity,0.15,0.11,,THINGS,1.299665398594445,1.211775620205197,240.0,390.0
+halo offsets,baryons + NFW,0.5,phangs_chabrier_stellar_mass,-0.15,-0.11,,halpha,0.7878644722249512,1.2886668699288706,240.0,270.0
+halo offsets,baryons + NFW,0.5,phangs_chabrier_stellar_mass,-0.15,-0.11,,hi,0.8289432684359528,1.23646821142339,240.0,390.0
+halo offsets,baryons + NFW,0.5,phangs_chabrier_stellar_mass,-0.15,-0.11,,THINGS,1.3444416444698257,1.3018064613183726,240.0,390.0
+halo offsets,baryons + NFW,0.5,phangs_chabrier_stellar_mass,-0.15,0,,halpha,0.8157932087783225,1.2177757119595563,240.0,270.0
+halo offsets,baryons + NFW,0.5,phangs_chabrier_stellar_mass,-0.15,0,,hi,0.9013169651218329,1.1606138378571054,240.0,390.0
+halo offsets,baryons + NFW,0.5,phangs_chabrier_stellar_mass,-0.15,0,,THINGS,1.4919732969842632,1.22522604060015,240.0,390.0
+halo offsets,baryons + NFW,0.5,phangs_chabrier_stellar_mass,-0.15,0.11,,halpha,0.8382499056141012,1.1410607641972528,240.0,270.0
+halo offsets,baryons + NFW,0.5,phangs_chabrier_stellar_mass,-0.15,0.11,,hi,0.9518518400737189,1.082566547071795,240.0,390.0
+halo offsets,baryons + NFW,0.5,phangs_chabrier_stellar_mass,-0.15,0.11,,THINGS,1.5954579566056086,1.144981313818939,240.0,390.0
+halo offsets,baryons + NFW,0.5,phangs_chabrier_stellar_mass,0,-0.11,,halpha,0.7772998360015979,1.3012880570931735,240.0,270.0
+halo offsets,baryons + NFW,0.5,phangs_chabrier_stellar_mass,0,-0.11,,hi,0.7915728994267713,1.253202878817126,240.0,390.0
+halo offsets,baryons + NFW,0.5,phangs_chabrier_stellar_mass,0,-0.11,,THINGS,1.2685722711632927,1.3176028258997086,240.0,390.0
+halo offsets,baryons + NFW,0.5,phangs_chabrier_stellar_mass,0,0,,halpha,0.8036384437156272,1.2327160343478283,240.0,270.0
+halo offsets,baryons + NFW,0.5,phangs_chabrier_stellar_mass,0,0,,hi,0.8597295067389034,1.1797122678034206,240.0,390.0
+halo offsets,baryons + NFW,0.5,phangs_chabrier_stellar_mass,0,0,,THINGS,1.4071017696512254,1.243468392139971,240.0,390.0
+halo offsets,baryons + NFW,0.5,phangs_chabrier_stellar_mass,0,0.11,,halpha,0.8246123941378719,1.1584317169902245,240.0,270.0
+halo offsets,baryons + NFW,0.5,phangs_chabrier_stellar_mass,0,0.11,,hi,0.9066293344873215,1.103993742591779,240.0,390.0
+halo offsets,baryons + NFW,0.5,phangs_chabrier_stellar_mass,0,0.11,,THINGS,1.5028336354074638,1.1656836985561223,240.0,390.0
+halo offsets,baryons + NFW,0.5,phangs_chabrier_stellar_mass,0.15,-0.11,,halpha,0.7670677247939458,1.3134993612679664,240.0,270.0
+halo offsets,baryons + NFW,0.5,phangs_chabrier_stellar_mass,0.15,-0.11,,hi,0.7551701376726241,1.269508899340924,240.0,390.0
+halo offsets,baryons + NFW,0.5,phangs_chabrier_stellar_mass,0.15,-0.11,,THINGS,1.1948686004867546,1.3329531666910344,240.0,390.0
+halo offsets,baryons + NFW,0.5,phangs_chabrier_stellar_mass,0.15,0,,halpha,0.7918324296103812,1.2472564919508058,240.0,270.0
+halo offsets,baryons + NFW,0.5,phangs_chabrier_stellar_mass,0.15,0,,hi,0.8191249454695942,1.1984253303130654,240.0,390.0
+halo offsets,baryons + NFW,0.5,phangs_chabrier_stellar_mass,0.15,0,,THINGS,1.3244881506113648,1.261294903853593,240.0,390.0
+halo offsets,baryons + NFW,0.5,phangs_chabrier_stellar_mass,0.15,0.11,,halpha,0.8113451278799971,1.17543579374825,240.0,270.0
+halo offsets,baryons + NFW,0.5,phangs_chabrier_stellar_mass,0.15,0.11,,hi,0.8624362508521679,1.1250996055088116,240.0,390.0
+halo offsets,baryons + NFW,0.5,phangs_chabrier_stellar_mass,0.15,0.11,,THINGS,1.4126177229937873,1.1860232187958157,240.0,390.0
+stellar normalization,QUMOND,0.4,,,,,halpha,0.8877632698449318,1.1139496545218053,240.0,270.0
+stellar normalization,QUMOND,0.4,,,,,hi,1.080506582489428,1.0439971795995908,240.0,390.0
+stellar normalization,QUMOND,0.4,,,,,THINGS,1.8606793384229536,1.1094960319904486,240.0,390.0
+stellar normalization,baryons + NFW,0.4,things_kroupa_ml_with_sparc_luminosity,0,0,,halpha,0.827469865735466,1.317288491089581,240.0,270.0
+stellar normalization,baryons + NFW,0.4,things_kroupa_ml_with_sparc_luminosity,0,0,,hi,0.9196126245578482,1.2536850773448103,240.0,390.0
+stellar normalization,baryons + NFW,0.4,things_kroupa_ml_with_sparc_luminosity,0,0,,THINGS,1.5293940504934664,1.3243779257240338,240.0,390.0
+stellar normalization,baryons + NFW,0.4,phangs_chabrier_stellar_mass,0,0,,halpha,0.8428698665562712,1.2956609898950058,240.0,270.0
+stellar normalization,baryons + NFW,0.4,phangs_chabrier_stellar_mass,0,0,,hi,0.9713948168516954,1.2267456106601344,240.0,390.0
+stellar normalization,baryons + NFW,0.4,phangs_chabrier_stellar_mass,0,0,,THINGS,1.635582170101265,1.298416493129568,240.0,390.0
+stellar normalization,QUMOND,0.425,,,,,halpha,0.8805958795790094,1.0966105210459924,240.0,270.0
+stellar normalization,QUMOND,0.425,,,,,hi,1.059337212192977,1.0298996247916996,240.0,390.0
+stellar normalization,QUMOND,0.425,,,,,THINGS,1.8168636203754334,1.0936489896718478,240.0,390.0
+stellar normalization,baryons + NFW,0.425,things_kroupa_ml_with_sparc_luminosity,0,0,,halpha,0.8169699638125404,1.299816594890432,240.0,270.0
+stellar normalization,baryons + NFW,0.425,things_kroupa_ml_with_sparc_luminosity,0,0,,hi,0.8898371060071067,1.2405848198653913,240.0,390.0
+stellar normalization,baryons + NFW,0.425,things_kroupa_ml_with_sparc_luminosity,0,0,,THINGS,1.4685190758694135,1.3090912976651674,240.0,390.0
+stellar normalization,baryons + NFW,0.425,phangs_chabrier_stellar_mass,0,0,,halpha,0.8323091115789882,1.2790241230455084,240.0,270.0
+stellar normalization,baryons + NFW,0.425,phangs_chabrier_stellar_mass,0,0,,hi,0.9417240979445606,1.214453043614684,240.0,390.0
+stellar normalization,baryons + NFW,0.425,phangs_chabrier_stellar_mass,0,0,,THINGS,1.5746873483410624,1.283988109341417,240.0,390.0
+stellar normalization,QUMOND,0.45,,,,,halpha,0.8739203365238765,1.0802907689344816,240.0,270.0
+stellar normalization,QUMOND,0.45,,,,,hi,1.0395730624256103,1.0165518666358797,240.0,390.0
+stellar normalization,QUMOND,0.45,,,,,THINGS,1.7760188532758512,1.0786791006441465,240.0,390.0
+stellar normalization,baryons + NFW,0.45,things_kroupa_ml_with_sparc_luminosity,0,0,,halpha,0.8070099476485114,1.283022461843198,240.0,270.0
+stellar normalization,baryons + NFW,0.45,things_kroupa_ml_with_sparc_luminosity,0,0,,hi,0.8613314967338862,1.227892805873544,240.0,390.0
+stellar normalization,baryons + NFW,0.45,things_kroupa_ml_with_sparc_luminosity,0,0,,THINGS,1.4103662600924656,1.2943296280569605,240.0,390.0
+stellar normalization,baryons + NFW,0.45,phangs_chabrier_stellar_mass,0,0,,halpha,0.8222746307782339,1.263012592753181,240.0,270.0
+stellar normalization,baryons + NFW,0.45,phangs_chabrier_stellar_mass,0,0,,hi,0.9132710762846239,1.2025285988791516,240.0,390.0
+stellar normalization,baryons + NFW,0.45,phangs_chabrier_stellar_mass,0,0,,THINGS,1.5164177022776784,1.2700377083169923,240.0,390.0
+stellar normalization,QUMOND,0.475,,,,,halpha,0.8676764526365598,1.0648864649026888,240.0,270.0
+stellar normalization,QUMOND,0.475,,,,,hi,1.021050604459163,1.003884110684097,240.0,390.0
+stellar normalization,QUMOND,0.475,,,,,THINGS,1.7377948141204662,1.0645015743180948,240.0,390.0
+stellar normalization,baryons + NFW,0.475,things_kroupa_ml_with_sparc_luminosity,0,0,,halpha,0.7975492002382473,1.2668633466844244,240.0,270.0
+stellar normalization,baryons + NFW,0.475,things_kroupa_ml_with_sparc_luminosity,0,0,,hi,0.8340153344531913,1.215587948027578,240.0,390.0
+stellar normalization,baryons + NFW,0.475,things_kroupa_ml_with_sparc_luminosity,0,0,,THINGS,1.3547551400178925,1.280063153731474,240.0,390.0
+stellar normalization,baryons + NFW,0.475,phangs_chabrier_stellar_mass,0,0,,halpha,0.8127280204599573,1.2475881524262844,240.0,270.0
+stellar normalization,baryons + NFW,0.475,phangs_chabrier_stellar_mass,0,0,,hi,0.8859613762373253,1.1909539645490725,240.0,390.0
+stellar normalization,baryons + NFW,0.475,phangs_chabrier_stellar_mass,0,0,,THINGS,1.460605176860356,1.256539099250805,240.0,390.0
+stellar normalization,QUMOND,0.5,,,,,halpha,0.8618139047727694,1.050308360804798,240.0,270.0
+stellar normalization,QUMOND,0.5,,,,,hi,1.0036316781284669,0.9918356321288554,240.0,390.0
+stellar normalization,QUMOND,0.5,,,,,THINGS,1.7018962221490663,1.0510430425392765,240.0,390.0
+stellar normalization,baryons + NFW,0.5,things_kroupa_ml_with_sparc_luminosity,0,0,,halpha,0.7885551096736442,1.2513004803755652,240.0,270.0
+stellar normalization,baryons + NFW,0.5,things_kroupa_ml_with_sparc_luminosity,0,0,,hi,0.8078178564555312,1.2036508530559136,240.0,390.0
+stellar normalization,baryons + NFW,0.5,things_kroupa_ml_with_sparc_luminosity,0,0,,THINGS,1.3015270353094177,1.2662647745560154,240.0,390.0
+stellar normalization,baryons + NFW,0.5,phangs_chabrier_stellar_mass,0,0,,halpha,0.8036384437156235,1.2327160343478294,240.0,270.0
+stellar normalization,baryons + NFW,0.5,phangs_chabrier_stellar_mass,0,0,,hi,0.8597295067388981,1.1797122678034222,240.0,390.0
+stellar normalization,baryons + NFW,0.5,phangs_chabrier_stellar_mass,0,0,,THINGS,1.4071017696512107,1.2434683921399723,240.0,390.0
+stellar normalization,QUMOND,0.525,,,,,halpha,0.8562902680088444,1.0364792926733626,240.0,270.0
+stellar normalization,QUMOND,0.525,,,,,hi,0.9871986996481019,0.9803532882969047,240.0,390.0
+stellar normalization,QUMOND,0.525,,,,,THINGS,1.6680722522083082,1.0382396211056981,240.0,390.0
+stellar normalization,baryons + NFW,0.525,things_kroupa_ml_with_sparc_luminosity,0,0,,halpha,0.779992142859972,1.2362979049002445,240.0,270.0
+stellar normalization,baryons + NFW,0.525,things_kroupa_ml_with_sparc_luminosity,0,0,,hi,0.7826696133878541,1.1920632194402028,240.0,390.0
+stellar normalization,baryons + NFW,0.525,things_kroupa_ml_with_sparc_luminosity,0,0,,THINGS,1.250527715203388,1.2529089688699715,240.0,390.0
+stellar normalization,baryons + NFW,0.525,phangs_chabrier_stellar_mass,0,0,,halpha,0.7949720514542902,1.2183638805017745,240.0,270.0
+stellar normalization,baryons + NFW,0.525,phangs_chabrier_stellar_mass,0,0,,hi,0.8345108136924598,1.1687875238666863,240.0,390.0
+stellar normalization,baryons + NFW,0.525,phangs_chabrier_stellar_mass,0,0,,THINGS,1.355762850927815,1.2308029964085507,240.0,390.0
+stellar normalization,QUMOND,0.55,,,,,halpha,0.8510695035360164,1.0233321257189876,240.0,270.0
+stellar normalization,QUMOND,0.55,,,,,hi,0.9716509215788629,0.9693903220816328,240.0,390.0
+stellar normalization,QUMOND,0.55,,,,,THINGS,1.636108373034333,1.026035362870896,240.0,390.0
+stellar normalization,baryons + NFW,0.55,things_kroupa_ml_with_sparc_luminosity,0,0,,halpha,0.7718283439772703,1.2218226431146317,240.0,270.0
+stellar normalization,baryons + NFW,0.55,things_kroupa_ml_with_sparc_luminosity,0,0,,hi,0.758506924986884,1.180808022999498,240.0,390.0
+stellar normalization,baryons + NFW,0.55,things_kroupa_ml_with_sparc_luminosity,0,0,,THINGS,1.2016162546437117,1.2399721594513669,240.0,390.0
+stellar normalization,baryons + NFW,0.55,phangs_chabrier_stellar_mass,0,0,,halpha,0.7866983195595482,1.204501941946138,240.0,270.0
+stellar normalization,baryons + NFW,0.55,phangs_chabrier_stellar_mass,0,0,,hi,0.8102458501384123,1.1581648275156027,240.0,390.0
+stellar normalization,baryons + NFW,0.55,phangs_chabrier_stellar_mass,0,0,,THINGS,1.3064559018612458,1.2185219923238064,240.0,390.0
+stellar normalization,QUMOND,0.575,,,,,halpha,0.8461207828806313,1.0108081142240362,240.0,270.0
+stellar normalization,QUMOND,0.575,,,,,hi,0.9569014842543518,0.9589053908686362,240.0,390.0
+stellar normalization,QUMOND,0.575,,,,,THINGS,1.6058199290635724,1.0143810116219232,240.0,390.0
+stellar normalization,baryons + NFW,0.575,things_kroupa_ml_with_sparc_luminosity,0,0,,halpha,0.7640393067235397,1.2078446962726532,240.0,270.0
+stellar normalization,baryons + NFW,0.575,things_kroupa_ml_with_sparc_luminosity,0,0,,hi,0.7352745484023775,1.1698695922407567,240.0,390.0
+stellar normalization,baryons + NFW,0.575,things_kroupa_ml_with_sparc_luminosity,0,0,,THINGS,1.154670201712744,1.2274328711428877,240.0,390.0
+stellar normalization,baryons + NFW,0.575,phangs_chabrier_stellar_mass,0,0,,halpha,0.7787939474141001,1.1911031099564713,240.0,270.0
+stellar normalization,baryons + NFW,0.575,phangs_chabrier_stellar_mass,0,0,,hi,0.7868830226638892,1.1478304395829975,240.0,390.0
+stellar normalization,baryons + NFW,0.575,phangs_chabrier_stellar_mass,0,0,,THINGS,1.2590656776157123,1.2066063036518344,240.0,390.0
+stellar normalization,QUMOND,0.6,,,,,halpha,0.8414175641181332,0.9988555803784236,240.0,270.0
+stellar normalization,QUMOND,0.6,,,,,hi,0.9428750693835247,0.9488617720211678,240.0,390.0
+stellar normalization,QUMOND,0.6,,,,,THINGS,1.5770470450414134,1.0032329895012073,240.0,390.0
+stellar normalization,baryons + NFW,0.6,things_kroupa_ml_with_sparc_luminosity,0,0,,halpha,0.7565976367027971,1.194336049412825,240.0,270.0
+stellar normalization,baryons + NFW,0.6,things_kroupa_ml_with_sparc_luminosity,0,0,,hi,0.7129176441096093,1.1592330644798414,240.0,390.0
+stellar normalization,baryons + NFW,0.6,things_kroupa_ml_with_sparc_luminosity,0,0,,THINGS,1.1095691404593677,1.2152707553998283,240.0,390.0
+stellar normalization,baryons + NFW,0.6,phangs_chabrier_stellar_mass,0,0,,halpha,0.7712326220539472,1.178141990491106,240.0,270.0
+stellar normalization,baryons + NFW,0.6,phangs_chabrier_stellar_mass,0,0,,hi,0.7643708429292301,1.137771283599065,240.0,390.0
+stellar normalization,baryons + NFW,0.6,phangs_chabrier_stellar_mass,0,0,,THINGS,1.21347830333282,1.1950377872389335,240.0,390.0
+stellar normalization,QUMOND,0.7,,,,,halpha,0.8246417045048818,0.9559190619043363,240.0,270.0
+stellar normalization,QUMOND,0.7,,,,,hi,0.8928012079810226,0.9124939342753038,240.0,390.0
+stellar normalization,QUMOND,0.7,,,,,THINGS,1.4745730471460357,0.962988762344815,240.0,390.0
+stellar normalization,baryons + NFW,0.7,things_kroupa_ml_with_sparc_luminosity,0,0,,halpha,0.7298739729320416,1.144508047545547,240.0,270.0
+stellar normalization,baryons + NFW,0.7,things_kroupa_ml_with_sparc_luminosity,0,0,,hi,0.6313166988040374,1.1194422651400184,240.0,390.0
+stellar normalization,baryons + NFW,0.7,things_kroupa_ml_with_sparc_luminosity,0,0,,THINGS,0.9455826525428085,1.1700374917576586,240.0,390.0
+stellar normalization,baryons + NFW,0.7,phangs_chabrier_stellar_mass,0,0,,halpha,0.7440029158749145,1.1302322835298975,240.0,270.0
+stellar normalization,baryons + NFW,0.7,phangs_chabrier_stellar_mass,0,0,,hi,0.6819544977521796,1.100054193302712,240.0,390.0
+stellar normalization,baryons + NFW,0.7,phangs_chabrier_stellar_mass,0,0,,THINGS,1.0472291356588526,1.1519165819489638,240.0,390.0
+stellar normalization,QUMOND,0.8,,,,,halpha,0.8103917135816041,0.9192412108010367,240.0,270.0
+stellar normalization,QUMOND,0.8,,,,,hi,0.8502501469366739,0.8810868731806909,240.0,390.0
+stellar normalization,QUMOND,0.8,,,,,THINGS,1.3877929247597272,0.9283780267846446,240.0,390.0
+stellar normalization,baryons + NFW,0.8,things_kroupa_ml_with_sparc_luminosity,0,0,,halpha,0.7071907037183526,1.1004399980724955,240.0,270.0
+stellar normalization,baryons + NFW,0.8,things_kroupa_ml_with_sparc_luminosity,0,0,,hi,0.5603833629343478,1.0835195726799198,240.0,390.0
+stellar normalization,baryons + NFW,0.8,things_kroupa_ml_with_sparc_luminosity,0,0,,THINGS,0.8038308752604052,1.1295469869965222,240.0,390.0
+stellar normalization,baryons + NFW,0.8,phangs_chabrier_stellar_mass,0,0,,halpha,0.7207959469843372,1.0877314498004338,240.0,270.0
+stellar normalization,baryons + NFW,0.8,phangs_chabrier_stellar_mass,0,0,,hi,0.6099931159791434,1.0658890896478876,240.0,390.0
+stellar normalization,baryons + NFW,0.8,phangs_chabrier_stellar_mass,0,0,,THINGS,0.9028924045208274,1.1131916234928274,240.0,390.0
+QUMOND grid,QUMOND,0.5,,,,64_kpc_0.25_kpc,halpha,0.8725832915022876,1.053670468381636,240.0,270.0
+QUMOND grid,QUMOND,0.5,,,,64_kpc_0.25_kpc,hi,1.014330864178922,0.9944320261702186,240.0,390.0
+QUMOND grid,QUMOND,0.5,,,,64_kpc_0.25_kpc,THINGS,1.7239406072175025,1.0542146492042046,240.0,390.0
+QUMOND grid,QUMOND,0.5,,,,64_kpc_0.125_kpc,halpha,0.8618139047727973,1.0503083608047943,240.0,270.0
+QUMOND grid,QUMOND,0.5,,,,64_kpc_0.125_kpc,hi,1.0036316781284709,0.9918356321288531,240.0,390.0
+QUMOND grid,QUMOND,0.5,,,,64_kpc_0.125_kpc,THINGS,1.7018962221490754,1.0510430425392743,240.0,390.0
+QUMOND grid,QUMOND,0.5,,,,32_kpc_0.25_kpc,halpha,0.8589715736881223,1.0589628056346556,240.0,270.0
+QUMOND grid,QUMOND,0.5,,,,32_kpc_0.25_kpc,hi,0.9583199624749388,1.0052598256597114,240.0,390.0
+QUMOND grid,QUMOND,0.5,,,,32_kpc_0.25_kpc,THINGS,1.6087313754355197,1.06347329657252,240.0,390.0
+QUMOND grid,QUMOND,0.5,,,,128_kpc_0.25_kpc,halpha,0.8736093511416281,1.053079085569602,240.0,270.0
+QUMOND grid,QUMOND,0.5,,,,128_kpc_0.25_kpc,hi,1.0199459187630984,0.9932698507958135,240.0,390.0
+QUMOND grid,QUMOND,0.5,,,,128_kpc_0.25_kpc,THINGS,1.735516787418966,1.0532030201503533,240.0,390.0

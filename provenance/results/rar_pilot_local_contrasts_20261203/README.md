@@ -36,3 +36,25 @@ Run from the LagRamses checkout with NumPy, SciPy and Matplotlib. The script ver
 python provenance/tools/rar_pilot_feature_comparison.py \
     /path/to/deblok-src.tar NEW_SUMMARY.json --figure NEW_COMPARISON.pdf
 ~~~
+
+## NGC 7793 outer slope with a free speed normalization
+
+The 240″, 270″, 300″ and 390″ rings have published velocities in all three tracers. We tested whether a single positive multiplier A on each predicted speed curve can put all four speeds inside the quoted observational intervals. For measured speeds Vᵢ, quoted errors eᵢ and predicted speeds uᵢ, define t as the smallest multiplier on the errors for which |Vᵢ − A uᵢ| ≤ t eᵢ at every ring. Each ring sets a lower and upper limit on A. All four intervals first overlap at
+
+\[
+t=\max_{i,j}\frac{V_i/u_i-V_j/u_j}{e_i/u_i+e_j/u_j}.
+\]
+
+Values at or below one permit a common speed normalization within the quoted intervals. The test assigns no joint coverage probability to the intervals. It keeps the ring assignments and the shape of each mass model fixed. The THINGS errors come from the plotted bars of Bacchini et al. [Four-ring observations](../ngc7793_things_outer_20261203/README.md) · [Bacchini et al., Appendix C](https://arxiv.org/pdf/1810.03616#page=21)
+
+| Velocity curve | QUMOND, M/L = 0.5 | Baryons + NFW, 18 photometric halo choices at M/L = 0.5 |
+| --- | ---: | ---: |
+| THINGS H I | 1.702 | 1.103–1.595 |
+| Carignan–Puche H I | 1.004 | 0.710–0.952 |
+| Dicaire Hα | 0.862 | 0.754–0.838 |
+
+In THINGS the 240″ and 390″ rings set the two limits on A for every tested model. The middle rings permit the same normalization at the minimum t. The outer decline therefore supplies the shape constraint even though both models reproduce the three-ring curvature within the quoted error ranges. The four stored QUMOND grids give t = 1.61–1.74 at M/L = 0.5. For Carignan–Puche H I the grid choices span 0.958–1.020. Rounding the latter comparison to a binary acceptance would conceal its numerical sensitivity. [Grid and source controls](../ngc7793_photometric_halo_20261203/README.md)
+
+The eleven stored disc normalizations span M/L = 0.4–0.8. For THINGS, QUMOND gives t = 1.39–1.86. At M/L = 0.7 the nominal halo anchored by THINGS photometry gives 0.946 and the PHANGS anchor gives 1.047. At M/L = 0.8 both nominal haloes allow all four speeds (0.804 and 0.903). The halo assignments stay fixed in the M/L scan. Each tracer measures the same galaxy, and a radial warp can change the inferred slope. A change of A alone cannot represent a radial warp. [Photometric halo assignments](../ngc7793_photometric_halo_20261203/README.md) · [Per-model scales and limiting rings](ngc7793_outer_shape.csv)
+
+The [analysis script](../../tools/ngc7793_outer_shape.py) reads the archived scalar ring tables. To reproduce the CSV, run `python provenance/tools/ngc7793_outer_shape.py NEW_SHAPE.csv` from the science checkout.
