@@ -33,6 +33,23 @@ class FeatureScoreTest(unittest.TestCase):
         box = method.observed_contrast(np.ones(3), np.full(3, f))["ringwise_box_dex"]
         np.testing.assert_allclose(box, [-delta/2, delta/2])
 
+    def test_inclination_midpoint_from_projected_speeds(self):
+        base_speeds = np.array([24., 36., 41.])
+        inclination = method.REFERENCE_INCLINATION_DEG
+        projected = base_speeds * np.sin(np.deg2rad(inclination))
+        _, (weights,) = method.contrast_weights(np.log10(method.PRIMARY), 1)
+        base = method.speed_contrast(base_speeds, weights)
+        self.assertEqual(method.inclination_half_range_at_midpoint(0.), 0.)
+        for gap in (.02, .05, .10, 4.):
+            delta = method.inclination_half_range_at_midpoint(gap)
+            limits = (inclination - delta, min(inclination + delta, 90.))
+            self.assertGreater(limits[0], 0.)
+            shifts = [method.speed_contrast(projected / np.sin(np.deg2rad(corner)), weights) - base
+                      for corner in product(limits, repeat=3)]
+            np.testing.assert_allclose((min(shifts), max(shifts)), (-gap/2, gap/2), atol=1e-14)
+            self.assertAlmostEqual(shifts[0], 0.)
+            self.assertAlmostEqual(shifts[-1], 0.)
+
     def test_ordering_at_the_boundary_and_when_speeds_can_reach_zero(self):
         case = dict(qumond_dex=.1, halo_dex=-.1)
         for bounds, expected in (([.01,.03], "qumond closer"), ([-.04,-.01], "halo closer"),
@@ -97,6 +114,11 @@ class FeatureScoreTest(unittest.TestCase):
                 self.assertEqual(len(result["sensitivity"]), 36)
                 self.assertEqual(result["primary"]["weighting"], "natural")
                 self.assertEqual(result["primary"]["halo_model"], "nfw_plus_baryons")
+                self.assertAlmostEqual(
+                    result["primary"]["independent_inclination_half_range_at_midpoint_deg"],
+                    method.inclination_half_range_at_midpoint(.07),
+                )
+                self.assertEqual(json.loads(frozen.read_text())["inclination_reference_deg"], 55.1)
                 self.assertIn("unavailable", result["orderings_across_halo_offsets"]["natural"]["dc14_plus_baryons"])
                 self.assertTrue(any(r["box_ordering"] == "unavailable" for r in result["sensitivity"]))
                 self.assertEqual(result["frozen_sha256"], method.sha256(frozen))

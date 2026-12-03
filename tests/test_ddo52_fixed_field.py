@@ -163,9 +163,10 @@ class Ddo52FieldTest(unittest.TestCase):
         source = dict(unit_length_cm=KPC_CM)
         unit = KPC_CM/(100*UNITS_TIME_S**2)
         radial, std, tangent = ring_accelerations(force, radius, source)
-        np.testing.assert_allclose(radial/unit, radius, rtol=1e-13)
+        np.testing.assert_allclose(radial/unit, np.tile(radius, (3, 1)), rtol=1e-13)
         np.testing.assert_allclose(std/unit, 0, atol=1e-13)
         np.testing.assert_allclose(tangent/unit, radius/2, rtol=1e-13)
+        radial = radial[0]
         self.assertAlmostEqual(contrast(radius, radial), 0., places=13)
         radial[1] *= 2
         self.assertAlmostEqual(contrast(radius, radial), np.log10(2.), places=13)

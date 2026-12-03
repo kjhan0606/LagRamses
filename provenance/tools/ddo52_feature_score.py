@@ -21,6 +21,7 @@ MEMBER = "finalrot/ddo52_onlinetab.txt"
 HALO_COLUMNS = {"nfw_plus_baryons": "primary_contrast_dex", "dc14_plus_baryons": "dc14_primary_contrast_dex"}
 OFFSETS = set(product((-.15, 0., .15), (-.11, 0., .11)))
 AZIMUTH_TABLE = "primary_azimuthal_sensitivity.csv"
+REFERENCE_INCLINATION_DEG = 55.1  # Geometry of the fixed DDO 52 baryonic maps.
 
 
 def optional_contrast(value):
@@ -52,6 +53,20 @@ def freeze_azimuth_table(path, nominal):
     if seen != expected:
         raise ValueError("Incomplete azimuthal prediction grid")
     return rows
+
+
+
+def inclination_half_range_at_midpoint(gap_dex):
+    """Return the symmetric per-ring angle bound that reaches half the model gap."""
+    # With projected speeds held fixed, the largest contrast shift is
+    # 2 log10(sin(i_high) / sin(i_low)). The two endpoint weights sum to -1.
+    inclination = math.radians(REFERENCE_INCLINATION_DEG)
+    log_ratio = math.log(10) * gap_dex / 4
+    half_range = math.atan(math.tan(inclination) * math.tanh(log_ratio / 2))
+    if inclination + half_range > math.pi / 2:
+        # The upper inclination saturates at edge-on.
+        half_range = inclination - math.asin(math.exp(-log_ratio))
+    return math.degrees(half_range)
 
 
 def freeze(run):
@@ -97,11 +112,14 @@ def freeze(run):
                 cases.append(dict(weighting=weighting, halo_model=model, stellar_offset_dex=ds,
                                   concentration_offset_dex=dc, qumond_dex=q, halo_dex=h, gap_dex=gap,
                                   equal_fractional_speed_error_at_midpoint=(
-                                      math.tanh(math.log(10) * gap / 8) if gap is not None else None)))
+                                      math.tanh(math.log(10) * gap / 8) if gap is not None else None),
+                                  independent_inclination_half_range_at_midpoint_deg=(
+                                      inclination_half_range_at_midpoint(gap) if gap is not None else None)))
     if seen != {(w, ds, dc) for w in REDUCTIONS for ds, dc in OFFSETS}:
         raise ValueError("Incomplete halo sensitivity grid")
     report = dict(target="DDO 52", primary_arcsec=list(PRIMARY), primary_map="natural",
                 primary_halo="nfw_plus_baryons", archive_sha256=ARCHIVE_SHA256,
+                inclination_reference_deg=REFERENCE_INCLINATION_DEG,
                 analysis_revision=(run / "analysis_revision.txt").read_text().strip(),
                 binary_revision=(run / "binary_revision.txt").read_text().strip(),
                 inputs_sha256={name: manifest[name] for name in inputs}, cases=cases)
