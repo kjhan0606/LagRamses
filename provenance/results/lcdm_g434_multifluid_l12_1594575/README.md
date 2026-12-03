@@ -49,6 +49,16 @@ The oct estimate divides the volume of a disk-aligned cylinder by the volume of 
 
 Level 19 is the first AMR level in this box with cells finer than the 0.125 kpc uniform NGC 2403 force calculation at \(z=0\). Levels 18 and 19 bracket the uniform cell size. A force comparison on levels 19 and 20 can measure the remaining resolution sensitivity while keeping the prescribed stars, gas, analysis radii, and boundary treatment fixed. Evaluate changes in circular speed and radial acceleration at each retained radius, with special attention to the inner rings, against the observational error and the measured model differences. Record the actual mesh levels at the force sample locations and keep the evolved halo particle inventory separate. [Geometry calculation](audit_force_geometry.py) · [Measured inputs and estimates](force_geometry.json)
 
+The [ring reader](../../tools/rar_zoom_ring_forces.py) follows the saved `son_flag` hierarchy for each sampled position. It records the leaf-level histogram and minimum, median, and maximum physical cell width for each radius and height. It reads the containing leaf's stored gravity, subtracts the acceleration at the chosen centre, and projects onto radial and tangential directions. The cosmological unit conversion uses the snapshot scale factor and the lagRamses unit definitions. The force-equivalent speed uses the median inward radial force and describes only gravitational support. The code uses the containing leaf value without interpolation. Across models, match the output epoch and physical sample radii and derive the centre and disc orientation at that epoch. [Cosmological units](../../../amr/units.f90)
+
+```sh
+python provenance/tools/rar_zoom_ring_forces.py SNAPSHOT NEW_RINGS.json \
+    --center-box X Y Z --normal NX NY NZ --radius-kpc 1.06 5 10 20.87 \
+    --height-kpc 0 0.2 -0.2
+```
+
+A synthetic two-level periodic snapshot recovered the expected wrapped ring positions, mixed leaf coverage, forces and physical cell widths at scale factor 0.5. The code rejected a refined cell with a missing deeper leaf. Direct field reads from one stored leaf per level in the archived stellar/AGN snapshot matched the traced forces exactly. This prepares the spatial and force-sampling checks for future cosmological zoom snapshots. [Archived stellar and AGN output](../rar_native_sink_1279535/README.md)
+
 ### Ellipsoid covering the full traced cells
 
 We reconstructed the geometric mask from the center and quadratic-form matrix in the original MUSIC log. The calculation adds one finest-cell width to each principal semiaxis, applies minimum-image coordinates and tests the first child-cell center in each oct. An accepted oct marks eight cells. The reconstructed counts match the stored counts in all 2,196 traced parent cells, including the twelve incomplete blocks. The reconstruction gives 43,848,592 marked cells across the entire fine mask, compared with 43,848,568 in the GRAFIC file. The geometry uses the log's six-decimal coefficients and double-precision arithmetic. [Design script](design_enclosing_ellipsoid.py) · [Full measurements and coefficients](ellipsoid_design.json)
