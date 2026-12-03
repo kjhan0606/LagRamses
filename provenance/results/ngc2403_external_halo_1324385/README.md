@@ -43,6 +43,8 @@ At M/L = 0.5 and 0.7 every window has a model separation below its individual di
 
 NGC 2403 remains a useful pilot for the absolute velocity normalization and radial force convergence. For the local feature test, these results favor prioritizing galaxies with better resolved baryonic features. This is consistent with the mock tests of Ko et al., which identify baryonic feature resolution as a limit on the test of Renzo's rule. [Ko et al.](https://doi.org/10.1093/mnras/staf2004)
 
+At the reported 15 kpc outer-arm feature, a comparison on matched angular radii gives +0.0404 dex for the THINGS acceleration contrast and +0.0023 dex for SPARC. With a 2 kpc offset on either side, the nominal QUMOND–NFW separation is 0.0021 dex at M/L = 0.5. [Published velocity curves, propagated errors, and three-pilot comparison](../rar_pilot_local_contrasts_20261203/README.md)
+
 The calculation reads only the two checksum-verified archived CSV files. To reproduce it, run
 
 ```sh

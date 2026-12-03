@@ -1,0 +1,1055 @@
+{
+  "NGC2403": {
+    "radius_convention": "At THINGS distance 3.2 Mpc in all observed rows",
+    "figure_7_calibration": {
+      "pixels_per_arcsec": 1.501535579569783,
+      "figure_implied_distance_mpc": 3.223948078345761,
+      "figure25_speed_max_difference_km_s": 0.2751742924419318,
+      "figure25_error_max_difference_km_s": 0.10856588814943624
+    },
+    "native_coverage": {
+      "THINGS": {
+        "count": 288,
+        "first_kpc": 0.062056151182020604,
+        "last_kpc": 17.872171540421935
+      },
+      "Begeman": {
+        "count": 31,
+        "first_kpc": 0.35129189892277274,
+        "last_kpc": 18.504817381490763
+      },
+      "Sicking": {
+        "count": 88,
+        "first_kpc": 0.29963132555177674,
+        "last_kpc": 17.853894157016214
+      },
+      "Fraternali": {
+        "count": 37,
+        "first_kpc": 0.5269378483841591,
+        "last_kpc": 18.59780641355856
+      },
+      "SPARC": {
+        "count": 64,
+        "first_kpc": 1.0734177215189875,
+        "last_kpc": 21.134177215189876
+      }
+    },
+    "windows_by_halfwidth_kpc": {
+      "1.0": {
+        "things_radius_kpc": [
+          14.0,
+          15.0,
+          16.0
+        ],
+        "force_radius_kpc": [
+          13.825,
+          14.812500000000002,
+          15.8
+        ],
+        "full_aperture_kpc_at_things_distance": 0.0,
+        "observed": {
+          "THINGS": {
+            "radius_kpc": [
+              14.0,
+              15.0,
+              16.0
+            ],
+            "sampled_speed_km_s": [
+              142.66025726736981,
+              140.2252354768454,
+              136.8043746887737
+            ],
+            "contrast_dex": 0.003856585391119438,
+            "diagonal_sigma_dex": 0.02475737570511404,
+            "all_correlations_sigma_bounds_dex": [
+              0.0,
+              0.05308146667048019
+            ],
+            "ringwise_error_box_dex": [
+              -0.04910872890839668,
+              0.057087931144364834
+            ],
+            "native_support_overlap": false
+          },
+          "Begeman": {
+            "radius_kpc": [
+              14.0,
+              15.0,
+              16.0
+            ],
+            "sampled_speed_km_s": [
+              133.99695276790248,
+              133.99695276790248,
+              134.15269208356594
+            ],
+            "contrast_dex": -0.0005212982052240633,
+            "diagonal_sigma_dex": 0.014452692365244617,
+            "native_support_overlap": true,
+            "all_correlations_sigma_bounds_dex": [
+              0.00014381761446733213,
+              0.02572210324089217
+            ],
+            "ringwise_error_box_dex": [
+              -0.026240427194631266,
+              0.02520754185707763
+            ],
+            "conservative_box_enclosure": false
+          },
+          "Sicking": {
+            "radius_kpc": [
+              14.0,
+              15.0,
+              16.0
+            ],
+            "sampled_speed_km_s": [
+              135.9963362833817,
+              129.1225912451707,
+              133.5230907742979
+            ],
+            "contrast_dex": -0.03681322801067899,
+            "diagonal_sigma_dex": 0.025320790217165455,
+            "all_correlations_sigma_bounds_dex": [
+              0.0,
+              0.04769360792160446
+            ],
+            "ringwise_error_box_dex": [
+              -0.0843966987559095,
+              0.01101535810287424
+            ],
+            "native_support_overlap": false
+          },
+          "Fraternali": {
+            "radius_kpc": [
+              14.0,
+              15.0,
+              16.0
+            ],
+            "sampled_speed_km_s": [
+              133.61186381190373,
+              133.42813610970035,
+              134.8471163850457
+            ],
+            "contrast_dex": -0.005325167670165332,
+            "diagonal_sigma_dex": 0.01508601878840172,
+            "all_correlations_sigma_bounds_dex": [
+              0.0,
+              0.026837803964899026
+            ],
+            "ringwise_error_box_dex": [
+              -0.0320294758641666,
+              0.02165426047603347
+            ],
+            "native_support_overlap": false
+          },
+          "SPARC": {
+            "radius_kpc": [
+              14.0,
+              15.0,
+              16.0
+            ],
+            "sampled_speed_km_s": [
+              133.0,
+              133.805,
+              133.2
+            ],
+            "contrast_dex": 0.004567049994972816,
+            "diagonal_sigma_dex": 0.011172101075511691,
+            "all_correlations_sigma_bounds_dex": [
+              0.0,
+              0.020290264952908737
+            ],
+            "ringwise_error_box_dex": [
+              -0.015576752519669501,
+              0.02501022162119959
+            ],
+            "native_support_overlap": false
+          }
+        },
+        "fixed_models": {
+          "0.29": {
+            "QUMOND": 0.002344264261157969,
+            "NFW_nominal": 0.0010624689969922496,
+            "NFW_grid_range": [
+              0.0009576965060322795,
+              0.001174808652269821
+            ],
+            "baryons": 0.003580725909261062
+          },
+          "0.41": {
+            "QUMOND": 0.0020211110466561433,
+            "NFW_nominal": 0.0009729512437697263,
+            "NFW_grid_range": [
+              0.0008863940070382714,
+              0.0010651889952115745
+            ],
+            "baryons": 0.003094197047900593
+          },
+          "0.5": {
+            "QUMOND": 0.0018267701213645626,
+            "NFW_nominal": 0.0009125694042926291,
+            "NFW_grid_range": [
+              0.0008375196352938818,
+              0.000992464064223153
+            ],
+            "baryons": 0.0028060850851483465
+          },
+          "0.7": {
+            "QUMOND": 0.0014944616411636247,
+            "NFW_nominal": 0.0007958015143720854,
+            "NFW_grid_range": [
+              0.0007411090317401836,
+              0.0008546110453881983
+            ],
+            "baryons": 0.0023211000463883025
+          }
+        }
+      },
+      "1.5": {
+        "things_radius_kpc": [
+          13.5,
+          15.0,
+          16.5
+        ],
+        "force_radius_kpc": [
+          13.33125,
+          14.812500000000002,
+          16.29375
+        ],
+        "full_aperture_kpc_at_things_distance": 0.0,
+        "observed": {
+          "THINGS": {
+            "radius_kpc": [
+              13.5,
+              15.0,
+              16.5
+            ],
+            "sampled_speed_km_s": [
+              137.11401139338756,
+              140.2252354768454,
+              135.17091663085097
+            ],
+            "contrast_dex": 0.025997708256924268,
+            "diagonal_sigma_dex": 0.023102117365747656,
+            "all_correlations_sigma_bounds_dex": [
+              0.0,
+              0.04892830794493741
+            ],
+            "ringwise_error_box_dex": [
+              -0.02293701493601752,
+              0.07494561245351439
+            ],
+            "native_support_overlap": false
+          },
+          "Begeman": {
+            "radius_kpc": [
+              13.5,
+              15.0,
+              16.5
+            ],
+            "sampled_speed_km_s": [
+              134.33735526761663,
+              133.99695276790248,
+              132.88260639664196
+            ],
+            "contrast_dex": 0.002761741148347596,
+            "diagonal_sigma_dex": 0.015209715465931225,
+            "all_correlations_sigma_bounds_dex": [
+              0.0,
+              0.02621862500071588
+            ],
+            "ringwise_error_box_dex": [
+              -0.023460658743608365,
+              0.028980573626100403
+            ],
+            "native_support_overlap": false
+          },
+          "Sicking": {
+            "radius_kpc": [
+              13.5,
+              15.0,
+              16.5
+            ],
+            "sampled_speed_km_s": [
+              142.7069512861504,
+              129.1225912451707,
+              127.18542555548797
+            ],
+            "contrast_dex": -0.03437343387290759,
+            "diagonal_sigma_dex": 0.025197688435796787,
+            "all_correlations_sigma_bounds_dex": [
+              0.0,
+              0.050514115663082254
+            ],
+            "ringwise_error_box_dex": [
+              -0.08461363903211616,
+              0.01645594021577068
+            ],
+            "native_support_overlap": false
+          },
+          "Fraternali": {
+            "radius_kpc": [
+              13.5,
+              15.0,
+              16.5
+            ],
+            "sampled_speed_km_s": [
+              133.83833953995736,
+              133.42813610970035,
+              136.02125326394395
+            ],
+            "contrast_dex": -0.010044373203795143,
+            "diagonal_sigma_dex": 0.014863878768137048,
+            "all_correlations_sigma_bounds_dex": [
+              0.0,
+              0.02808320913289253
+            ],
+            "ringwise_error_box_dex": [
+              -0.037993648730334284,
+              0.018180070957277028
+            ],
+            "native_support_overlap": false
+          },
+          "SPARC": {
+            "radius_kpc": [
+              13.5,
+              15.0,
+              16.5
+            ],
+            "sampled_speed_km_s": [
+              133.0,
+              133.805,
+              133.78750000000002
+            ],
+            "contrast_dex": 0.0025490958021354704,
+            "diagonal_sigma_dex": 0.011627239992030478,
+            "all_correlations_sigma_bounds_dex": [
+              0.0,
+              0.023033752072395452
+            ],
+            "ringwise_error_box_dex": [
+              -0.02033553221945561,
+              0.02573718967974714
+            ],
+            "native_support_overlap": false
+          }
+        },
+        "fixed_models": {
+          "0.29": {
+            "QUMOND": 0.00405350581464714,
+            "NFW_nominal": 0.0019288157990460242,
+            "NFW_grid_range": [
+              0.0017724156898684118,
+              0.0020929234962885346
+            ],
+            "baryons": 0.006159310773065085
+          },
+          "0.41": {
+            "QUMOND": 0.0034359000589516686,
+            "NFW_nominal": 0.0017306017644120875,
+            "NFW_grid_range": [
+              0.0016126175386281805,
+              0.001853394794544272
+            ],
+            "baryons": 0.005260229576813602
+          },
+          "0.5": {
+            "QUMOND": 0.0030677641065173233,
+            "NFW_nominal": 0.0015972352527651168,
+            "NFW_grid_range": [
+              0.0015025946241167265,
+              0.0016950903271577555
+            ],
+            "baryons": 0.004730824777019027
+          },
+          "0.7": {
+            "QUMOND": 0.002442394648067392,
+            "NFW_nominal": 0.0013400312936446834,
+            "NFW_grid_range": [
+              0.0012207715825338639,
+              0.0014314997576756472
+            ],
+            "baryons": 0.0038443796687570586
+          }
+        }
+      },
+      "2.0": {
+        "things_radius_kpc": [
+          13.0,
+          15.0,
+          17.0
+        ],
+        "force_radius_kpc": [
+          12.837499999999999,
+          14.812500000000002,
+          16.787499999999998
+        ],
+        "full_aperture_kpc_at_things_distance": 0.0,
+        "observed": {
+          "THINGS": {
+            "radius_kpc": [
+              13.0,
+              15.0,
+              17.0
+            ],
+            "sampled_speed_km_s": [
+              134.51813971867554,
+              140.2252354768454,
+              133.261184016002
+            ],
+            "contrast_dex": 0.04044046007724589,
+            "diagonal_sigma_dex": 0.022112708594514204,
+            "all_correlations_sigma_bounds_dex": [
+              0.0,
+              0.04625101978973736
+            ],
+            "ringwise_error_box_dex": [
+              -0.005861881884760889,
+              0.08666499205429035
+            ],
+            "native_support_overlap": false
+          },
+          "Begeman": {
+            "radius_kpc": [
+              13.0,
+              15.0,
+              17.0
+            ],
+            "sampled_speed_km_s": [
+              135.7830817925074,
+              133.99695276790248,
+              132.13082860369877
+            ],
+            "contrast_dex": 0.0011318166491469661,
+            "diagonal_sigma_dex": 0.015199107239566455,
+            "all_correlations_sigma_bounds_dex": [
+              0.0,
+              0.026106138540517916
+            ],
+            "ringwise_error_box_dex": [
+              -0.024979741303233993,
+              0.027236468611420594
+            ],
+            "native_support_overlap": false
+          },
+          "Sicking": {
+            "radius_kpc": [
+              13.0,
+              15.0,
+              17.0
+            ],
+            "sampled_speed_km_s": [
+              139.85534493719115,
+              129.1225912451707,
+              118.24538919605723
+            ],
+            "contrast_dex": 0.008415358745740953,
+            "diagonal_sigma_dex": 0.06421020744460187,
+            "all_correlations_sigma_bounds_dex": [
+              0.02286393976881161,
+              0.09756634777651536
+            ],
+            "ringwise_error_box_dex": [
+              -0.0850226943377197,
+              0.11102133676604287
+            ],
+            "native_support_overlap": false
+          },
+          "Fraternali": {
+            "radius_kpc": [
+              13.0,
+              15.0,
+              17.0
+            ],
+            "sampled_speed_km_s": [
+              133.2149626984816,
+              133.42813610970035,
+              135.7301783218919
+            ],
+            "contrast_dex": -0.0072777674709672,
+            "diagonal_sigma_dex": 0.016450431828509724,
+            "all_correlations_sigma_bounds_dex": [
+              0.0,
+              0.031170477287762715
+            ],
+            "ringwise_error_box_dex": [
+              -0.03825979201097662,
+              0.024090479568611878
+            ],
+            "native_support_overlap": false
+          },
+          "SPARC": {
+            "radius_kpc": [
+              13.0,
+              15.0,
+              17.0
+            ],
+            "sampled_speed_km_s": [
+              132.835,
+              133.805,
+              134.0
+            ],
+            "contrast_dex": 0.002273792353318038,
+            "diagonal_sigma_dex": 0.014068346543105703,
+            "all_correlations_sigma_bounds_dex": [
+              0.0,
+              0.027335962599939458
+            ],
+            "ringwise_error_box_dex": [
+              -0.024823941450387688,
+              0.029857224915719627
+            ],
+            "native_support_overlap": false
+          }
+        },
+        "fixed_models": {
+          "0.29": {
+            "QUMOND": 0.0060813163554944705,
+            "NFW_nominal": 0.003012238589284122,
+            "NFW_grid_range": [
+              0.0028058751556709893,
+              0.0032242887973388257
+            ],
+            "baryons": 0.009294845376687455
+          },
+          "0.41": {
+            "QUMOND": 0.005097409885416404,
+            "NFW_nominal": 0.0026680401675589493,
+            "NFW_grid_range": [
+              0.0025032000446074676,
+              0.0028112320507978072
+            ],
+            "baryons": 0.007883688268419675
+          },
+          "0.5": {
+            "QUMOND": 0.0045141928717002955,
+            "NFW_nominal": 0.0024371426141747143,
+            "NFW_grid_range": [
+              0.0022469899091335233,
+              0.0025733471130244823
+            ],
+            "baryons": 0.007057008556291988
+          },
+          "0.7": {
+            "QUMOND": 0.0035287275371715943,
+            "NFW_nominal": 0.0019934805926313803,
+            "NFW_grid_range": [
+              0.001761115237248978,
+              0.0021706357309123625
+            ],
+            "baryons": 0.005679633429583886
+          }
+        }
+      },
+      "2.5": {
+        "things_radius_kpc": [
+          12.5,
+          15.0,
+          17.5
+        ],
+        "force_radius_kpc": [
+          12.34375,
+          14.812500000000002,
+          17.28125
+        ],
+        "full_aperture_kpc_at_things_distance": 0.0,
+        "observed": {
+          "THINGS": {
+            "radius_kpc": [
+              12.5,
+              15.0,
+              17.5
+            ],
+            "sampled_speed_km_s": [
+              133.25323520541184,
+              140.2252354768454,
+              137.24798329083646
+            ],
+            "contrast_dex": 0.03039459046703974,
+            "diagonal_sigma_dex": 0.02502236450530294,
+            "all_correlations_sigma_bounds_dex": [
+              0.0,
+              0.04997821228359593
+            ],
+            "ringwise_error_box_dex": [
+              -0.019556016794676223,
+              0.08042874224248608
+            ],
+            "native_support_overlap": false
+          },
+          "Begeman": {
+            "radius_kpc": [
+              12.5,
+              15.0,
+              17.5
+            ],
+            "sampled_speed_km_s": [
+              136.0284408329101,
+              133.99695276790248,
+              134.25456600401273
+            ],
+            "contrast_dex": -0.006891657916672678,
+            "diagonal_sigma_dex": 0.01447701374147875,
+            "all_correlations_sigma_bounds_dex": [
+              0.0,
+              0.025971757130383882
+            ],
+            "ringwise_error_box_dex": [
+              -0.03287080699718392,
+              0.019076580432964896
+            ],
+            "native_support_overlap": false
+          },
+          "Sicking": {
+            "radius_kpc": [
+              12.5,
+              15.0,
+              17.5
+            ],
+            "sampled_speed_km_s": [
+              135.35643667141449,
+              129.1225912451707,
+              141.9904802170486
+            ],
+            "contrast_dex": -0.06347349071163566,
+            "diagonal_sigma_dex": 0.029178111700325953,
+            "all_correlations_sigma_bounds_dex": [
+              0.0,
+              0.05478244379409587
+            ],
+            "ringwise_error_box_dex": [
+              -0.11771896809474303,
+              -0.008081845340981664
+            ],
+            "native_support_overlap": false
+          },
+          "Fraternali": {
+            "radius_kpc": [
+              12.5,
+              15.0,
+              17.5
+            ],
+            "sampled_speed_km_s": [
+              133.54797915600466,
+              133.42813610970035,
+              133.63543863312927
+            ],
+            "contrast_dex": -0.0010879302631565668,
+            "diagonal_sigma_dex": 0.0159017447188818,
+            "all_correlations_sigma_bounds_dex": [
+              0.0,
+              0.03033860219238463
+            ],
+            "ringwise_error_box_dex": [
+              -0.031249321338436387,
+              0.02943701509375729
+            ],
+            "native_support_overlap": false
+          },
+          "SPARC": {
+            "radius_kpc": [
+              12.5,
+              15.0,
+              17.5
+            ],
+            "sampled_speed_km_s": [
+              131.695,
+              133.805,
+              135.565
+            ],
+            "contrast_dex": 0.0001747119872896885,
+            "diagonal_sigma_dex": 0.01377605811955379,
+            "all_correlations_sigma_bounds_dex": [
+              0.0,
+              0.027798378507977936
+            ],
+            "ringwise_error_box_dex": [
+              -0.027371686895987457,
+              0.02823515830912604
+            ],
+            "native_support_overlap": false
+          }
+        },
+        "fixed_models": {
+          "0.29": {
+            "QUMOND": 0.008172373235174613,
+            "NFW_nominal": 0.004195763587991896,
+            "NFW_grid_range": [
+              0.003962510188651569,
+              0.004428513523661914
+            ],
+            "baryons": 0.012599335138919532
+          },
+          "0.41": {
+            "QUMOND": 0.006787724599301104,
+            "NFW_nominal": 0.0036737131413659974,
+            "NFW_grid_range": [
+              0.003384834841762663,
+              0.003872675072101872
+            ],
+            "baryons": 0.010635525057890671
+          },
+          "0.5": {
+            "QUMOND": 0.005971025362043969,
+            "NFW_nominal": 0.0033246053572142387,
+            "NFW_grid_range": [
+              0.002997483026717429,
+              0.003559656346990625
+            ],
+            "baryons": 0.009490313236409476
+          },
+          "0.7": {
+            "QUMOND": 0.004597446335076638,
+            "NFW_nominal": 0.002656767733210552,
+            "NFW_grid_range": [
+              0.0022665766733591663,
+              0.002954074064327239
+            ],
+            "baryons": 0.007591251838237945
+          }
+        }
+      },
+      "2.0_aperture_0.5": {
+        "things_radius_kpc": [
+          13.0,
+          15.0,
+          17.0
+        ],
+        "force_radius_kpc": [
+          12.837499999999999,
+          14.812500000000002,
+          16.787499999999998
+        ],
+        "full_aperture_kpc_at_things_distance": 0.5,
+        "observed": {
+          "THINGS": {
+            "radius_kpc": [
+              13.0,
+              15.0,
+              17.0
+            ],
+            "sampled_speed_km_s": [
+              134.1329266291832,
+              139.57039694149756,
+              134.23351533651118
+            ],
+            "contrast_dex": 0.034168493981157066,
+            "diagonal_sigma_dex": 0.010584146639781643,
+            "all_correlations_sigma_bounds_dex": [
+              0.0,
+              0.04944089846036632
+            ],
+            "ringwise_error_box_dex": [
+              -0.015282500165805901,
+              0.08362708784342288
+            ],
+            "native_support_overlap": false
+          },
+          "Begeman": {
+            "radius_kpc": [
+              13.0,
+              15.0,
+              17.0
+            ],
+            "sampled_speed_km_s": [
+              135.7042251491025,
+              134.07636541432507,
+              132.275372335202
+            ],
+            "contrast_dex": 0.0013752669090019154,
+            "diagonal_sigma_dex": 0.013224626388247254,
+            "all_correlations_sigma_bounds_dex": [
+              0.0,
+              0.02607744551422258
+            ],
+            "ringwise_error_box_dex": [
+              -0.02470714320812606,
+              0.027451667316655604
+            ],
+            "native_support_overlap": false
+          },
+          "Sicking": {
+            "radius_kpc": [
+              13.0,
+              15.0,
+              17.0
+            ],
+            "sampled_speed_km_s": [
+              139.4963023227362,
+              130.39621161883719,
+              121.70302968166872
+            ],
+            "contrast_dex": 0.004628420561338498,
+            "diagonal_sigma_dex": 0.036383335860338026,
+            "all_correlations_sigma_bounds_dex": [
+              0.0,
+              0.0847957371686176
+            ],
+            "ringwise_error_box_dex": [
+              -0.0774037389523341,
+              0.0926955123813864
+            ],
+            "native_support_overlap": false
+          },
+          "Fraternali": {
+            "radius_kpc": [
+              13.0,
+              15.0,
+              17.0
+            ],
+            "sampled_speed_km_s": [
+              133.3348778482995,
+              133.4787292013412,
+              135.63217317775354
+            ],
+            "contrast_dex": -0.006978435833636443,
+            "diagonal_sigma_dex": 0.013944802832873457,
+            "all_correlations_sigma_bounds_dex": [
+              0.0,
+              0.031220786469393615
+            ],
+            "ringwise_error_box_dex": [
+              -0.03802459753110887,
+              0.024425909513987154
+            ],
+            "native_support_overlap": false
+          },
+          "SPARC": {
+            "radius_kpc": [
+              13.0,
+              15.0,
+              17.0
+            ],
+            "sampled_speed_km_s": [
+              132.78027768987343,
+              133.75980933544304,
+              134.08443196202532
+            ],
+            "contrast_dex": 0.0018555219227751607,
+            "diagonal_sigma_dex": 0.01293848260680175,
+            "all_correlations_sigma_bounds_dex": [
+              0.0,
+              0.02780719419647313
+            ],
+            "ringwise_error_box_dex": [
+              -0.025724268965121144,
+              0.029899063028074657
+            ],
+            "native_support_overlap": false
+          }
+        },
+        "fixed_models": {
+          "0.29": {
+            "QUMOND": 0.006023445922431758,
+            "NFW_nominal": 0.0029920348939649344,
+            "NFW_grid_range": [
+              0.0027894504964858235,
+              0.0031998663309924513
+            ],
+            "baryons": 0.009213594263347336
+          },
+          "0.41": {
+            "QUMOND": 0.0050455213587674574,
+            "NFW_nominal": 0.002647842859281102,
+            "NFW_grid_range": [
+              0.0024816362154083116,
+              0.002787757441582661
+            ],
+            "baryons": 0.0078110087928171534
+          },
+          "0.5": {
+            "QUMOND": 0.00446600383246909,
+            "NFW_nominal": 0.0024170029190808684,
+            "NFW_grid_range": [
+              0.002225505286963303,
+              0.002554123569310729
+            ],
+            "baryons": 0.006989625035940916
+          },
+          "0.7": {
+            "QUMOND": 0.003487026107930502,
+            "NFW_nominal": 0.0019735254929553747,
+            "NFW_grid_range": [
+              0.0017398753731596717,
+              0.0021515802264986394
+            ],
+            "baryons": 0.005621398106847364
+          }
+        }
+      }
+    }
+  },
+  "NGC7793": {
+    "angles_arcsec": [
+      240.0,
+      300.0,
+      390.0
+    ],
+    "observed": {
+      "halpha": {
+        "radius_kpc": [
+          4.20042573313302,
+          5.250532166416275,
+          6.825691816341157
+        ],
+        "sampled_speed_km_s": [
+          116.5,
+          106.1,
+          101.0
+        ],
+        "contrast_dex": -0.024225436765648478,
+        "diagonal_sigma_dex": 0.10420920135118517,
+        "all_correlations_sigma_bounds_dex": [
+          0.0,
+          0.16993894517329045
+        ],
+        "ringwise_error_box_dex": [
+          -0.18916923419271203,
+          0.15297288702617795
+        ],
+        "native_support_overlap": false
+      },
+      "hi": {
+        "radius_kpc": [
+          4.20042573313302,
+          5.250532166416275,
+          6.825691816341157
+        ],
+        "sampled_speed_km_s": [
+          116.7,
+          109.0,
+          100.6
+        ],
+        "contrast_dex": -2.4144575777373944e-05,
+        "diagonal_sigma_dex": 0.09579750524401665,
+        "all_correlations_sigma_bounds_dex": [
+          0.00797889379063918,
+          0.1498014867907257
+        ],
+        "ringwise_error_box_dex": [
+          -0.15061095476557274,
+          0.14985206909129678
+        ],
+        "native_support_overlap": false
+      },
+      "THINGS": {
+        "radius_kpc": [
+          4.20042573313302,
+          5.250532166416275,
+          6.825691816341157
+        ],
+        "sampled_speed_km_s": [
+          117.92,
+          111.72,
+          104.13
+        ],
+        "contrast_dex": 0.002735303098458486,
+        "diagonal_sigma_dex": 0.042949207424569265,
+        "all_correlations_sigma_bounds_dex": [
+          0.0,
+          0.07044038552154043
+        ],
+        "ringwise_error_box_dex": [
+          -0.06770009560236301,
+          0.0732590274980458
+        ],
+        "native_support_overlap": false
+      }
+    },
+    "QUMOND": 0.004675954049627062,
+    "NFW_grid_range": [
+      0.0016706130156352028,
+      0.003374257592563712
+    ]
+  },
+  "DDO154": {
+    "observed": {
+      "SPARC": {
+        "radius_kpc": [
+          1.97,
+          3.95,
+          5.92
+        ],
+        "sampled_speed_km_s": [
+          34.3,
+          46.3,
+          45.5
+        ],
+        "contrast_dex": 0.10539428292941366,
+        "diagonal_sigma_dex": 0.016791606925409992,
+        "all_correlations_sigma_bounds_dex": [
+          0.007282643241679945,
+          0.024098935441503155
+        ],
+        "ringwise_error_box_dex": [
+          0.08154080502853156,
+          0.12974792566885585
+        ],
+        "ringwise_box_minimum_minus_nfw_maximum_dex": 0.03470530285322471
+      },
+      "Iorio": {
+        "radius_kpc": [
+          1.97,
+          3.95,
+          5.92
+        ],
+        "sampled_speed_km_s": [
+          31.655350712841926,
+          46.12345233111118,
+          47.51201239349012
+        ],
+        "contrast_dex": 0.10394184175671395,
+        "diagonal_sigma_dex": 0.03183963525319245,
+        "all_correlations_sigma_bounds_dex": [
+          0.0,
+          0.06799614935483664
+        ],
+        "ringwise_error_box_dex": [
+          0.036571860110296894,
+          0.1726467801408207
+        ],
+        "inclination_endpoint_contrast_dex": {
+          "66.8": 0.10404965628871077,
+          "69.0": 0.1038384778344803
+        },
+        "ringwise_box_minimum_minus_nfw_maximum_dex": -0.010263642065009959
+      },
+      "THINGS": {
+        "radius_kpc": [
+          1.97,
+          3.95,
+          5.92
+        ],
+        "sampled_speed_km_s": [
+          34.68235373497296,
+          44.44536044972393,
+          47.26259706738362
+        ],
+        "contrast_dex": 0.04547174142938504,
+        "diagonal_sigma_dex": 0.04214054440763209,
+        "all_correlations_sigma_bounds_dex": [
+          0.0,
+          0.09099277949948452
+        ],
+        "ringwise_error_box_dex": [
+          -0.04384133870288176,
+          0.13840291647687253
+        ]
+      }
+    },
+    "NFW_grid_range": [
+      0.036300105815723294,
+      0.04683550217530685
+    ]
+  },
+  "input_sha256": {
+    "de Blok et al. Figure 7": "1d15fc64c1676126d6761b8cd2881258fa5d959a7a3df97810db8f376b872c81",
+    "de Blok et al. Figure 25": "22c0b5f5fdd5f572e75947fdd58c0f2cdf7cb6f1cab225c2120d867fc0f37fd8",
+    "NGC2403 fixed fields": "5aa666ca0adbbf86e5555e28ca71de2e3830fa1421f56d7d87eddbfbb55e56ec",
+    "NGC2403 halo": "ad1feb7af72e86ddda798eebb28b411b703528b43aefbd3ff97f77b0621271fa",
+    "ngc7793_photometric_halo_20261203": "a6d3c1ae3cdc05c7d69c92722493671641fa647f33880c062bbbb701fcb92717",
+    "ngc7793_outer_holdout_20261203": "291dec2764719f6c76610aa0142832df6f45a3ff5f9bb757f6a72db569323aeb",
+    "ngc7793_things_outer_20261203": "0eda8e152463d8446ca8a3266ebaa498ab7d8bcd2d160dc3e96550f2fdab0969",
+    "ddo154_feature_uncertainty_20261203": "8af073fa3887bc7e3ef32727542c73fc60913ef5c28b537907a9cf35aa87a3ee",
+    "ddo154_things_feature_20261203": "02dc5f837fb41bd205c71e9e793eaa9774152c1daa1c6c46fca59e34e0eaaa65"
+  }
+}
