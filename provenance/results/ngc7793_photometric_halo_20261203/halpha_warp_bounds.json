@@ -1,0 +1,876 @@
+{
+  "scope": "Fixed gravitational speeds, radii, and projected H-alpha error intervals. Projection only.",
+  "input_sha256": {
+    "ngc7793_photometric_halo_20261203": "a6d3c1ae3cdc05c7d69c92722493671641fa647f33880c062bbbb701fcb92717",
+    "ngc7793_outer_holdout_20261203": "291dec2764719f6c76610aa0142832df6f45a3ff5f9bb757f6a72db569323aeb"
+  },
+  "angles_arcsec": [
+    240.0,
+    270.0,
+    300.0,
+    390.0,
+    420.0
+  ],
+  "radii_kpc": [
+    4.20042573313302,
+    4.725478949774647,
+    5.250532166416275,
+    6.825691816341157,
+    7.350745032982785
+  ],
+  "reference_inclination_deg": 47.0,
+  "models": [
+    {
+      "model": "QUMOND",
+      "physical_projection_possible": true,
+      "ring_intervals_deg": [
+        [
+          49.57166276563472,
+          59.48611977539648
+        ],
+        [
+          43.27893968325276,
+          50.73955518997255
+        ],
+        [
+          42.53103996165086,
+          51.56073716804723
+        ],
+        [
+          33.96442445565492,
+          55.6921320438781
+        ],
+        [
+          29.180578243704492,
+          43.632217683674476
+        ]
+      ],
+      "central_inclination_deg": [
+        54.22920937234039,
+        46.87918859307386,
+        46.85526522797376,
+        43.81637873316675,
+        36.07155753454325
+      ],
+      "minimum_peak_to_peak_deg": 5.939445081960244,
+      "minimum_decline_gradient_deg_per_kpc": 1.885347012997536,
+      "example_declining_inclination_deg": [
+        49.57166276563472,
+        48.58175525197468,
+        47.59184773831464,
+        44.62212519733452,
+        43.632217683674476
+      ]
+    },
+    {
+      "model": "baryons + NFW",
+      "halo_anchor": "things_kroupa_ml_with_sparc_luminosity",
+      "stellar_offset_dex": -0.15,
+      "concentration_offset_dex": -0.11,
+      "physical_projection_possible": true,
+      "ring_intervals_deg": [
+        [
+          70.09725881631914,
+          90.0
+        ],
+        [
+          58.86612650091198,
+          75.18203271843619
+        ],
+        [
+          58.426612052187345,
+          80.81427575517633
+        ],
+        [
+          45.753095695527016,
+          90.0
+        ],
+        [
+          38.779384158740726,
+          62.42514042907627
+        ]
+      ],
+      "central_inclination_deg": [
+        null,
+        65.69291696451077,
+        66.86375800803658,
+        62.589843232611564,
+        49.14478969472396
+      ],
+      "minimum_peak_to_peak_deg": 7.672118387242868,
+      "minimum_decline_gradient_deg_per_kpc": 2.435346279854471,
+      "example_declining_inclination_deg": [
+        70.09725881631914,
+        68.81857241844533,
+        67.53988602057152,
+        63.703826826950085,
+        62.42514042907627
+      ]
+    },
+    {
+      "model": "baryons + NFW",
+      "halo_anchor": "things_kroupa_ml_with_sparc_luminosity",
+      "stellar_offset_dex": -0.15,
+      "concentration_offset_dex": 0,
+      "physical_projection_possible": true,
+      "ring_intervals_deg": [
+        [
+          63.23087172043698,
+          90.0
+        ],
+        [
+          54.1143627195118,
+          66.21228602282399
+        ],
+        [
+          53.57313988524812,
+          68.79722396818858
+        ],
+        [
+          42.270560688019565,
+          83.99105383749705
+        ],
+        [
+          35.95527096765734,
+          56.19866190059333
+        ]
+      ],
+      "central_inclination_deg": [
+        72.1089848345573,
+        59.611746119295475,
+        60.28027547151343,
+        56.467123065286245,
+        45.15868788510055
+      ],
+      "minimum_peak_to_peak_deg": 7.032209819843651,
+      "minimum_decline_gradient_deg_per_kpc": 2.2322212926730978,
+      "example_declining_inclination_deg": [
+        63.23087172043698,
+        62.05883675046304,
+        60.886801780489094,
+        57.37069687056727,
+        56.19866190059333
+      ]
+    },
+    {
+      "model": "baryons + NFW",
+      "halo_anchor": "things_kroupa_ml_with_sparc_luminosity",
+      "stellar_offset_dex": -0.15,
+      "concentration_offset_dex": 0.11,
+      "physical_projection_possible": true,
+      "ring_intervals_deg": [
+        [
+          57.22773250239102,
+          72.1021190816986
+        ],
+        [
+          49.559049663820566,
+          59.26900813194306
+        ],
+        [
+          48.997408308537494,
+          60.97947662890268
+        ],
+        [
+          38.94723726325,
+          68.34288381324231
+        ],
+        [
+          33.245059214281234,
+          50.88418098765087
+        ]
+      ],
+      "central_inclination_deg": [
+        63.66521069322898,
+        54.127739879588404,
+        54.544170056372664,
+        51.1697248801149,
+        41.45615180686561
+      ],
+      "minimum_peak_to_peak_deg": 6.343551514740149,
+      "minimum_decline_gradient_deg_per_kpc": 2.013621766861113,
+      "example_declining_inclination_deg": [
+        57.22773250239102,
+        56.170473916601,
+        55.113215330810974,
+        51.941439573440896,
+        50.88418098765087
+      ]
+    },
+    {
+      "model": "baryons + NFW",
+      "halo_anchor": "things_kroupa_ml_with_sparc_luminosity",
+      "stellar_offset_dex": 0,
+      "concentration_offset_dex": -0.11,
+      "physical_projection_possible": true,
+      "ring_intervals_deg": [
+        [
+          71.50989759381923,
+          90.0
+        ],
+        [
+          59.81651320334088,
+          77.50002676940602
+        ],
+        [
+          59.470534659198584,
+          86.43537283339809
+        ],
+        [
+          46.625273387678966,
+          90.0
+        ],
+        [
+          39.52008346185661,
+          64.23640469325632
+        ]
+      ],
+      "central_inclination_deg": [
+        null,
+        66.97846430246308,
+        68.39069198673111,
+        64.26252585108605,
+        50.216863551235235
+      ],
+      "minimum_peak_to_peak_deg": 7.273492900562914,
+      "minimum_decline_gradient_deg_per_kpc": 2.308811332524223,
+      "example_declining_inclination_deg": [
+        71.50989759381923,
+        70.29764877705875,
+        69.08539996029826,
+        65.44865351001681,
+        64.23640469325632
+      ]
+    },
+    {
+      "model": "baryons + NFW",
+      "halo_anchor": "things_kroupa_ml_with_sparc_luminosity",
+      "stellar_offset_dex": 0,
+      "concentration_offset_dex": 0,
+      "physical_projection_possible": true,
+      "ring_intervals_deg": [
+        [
+          64.49818142173741,
+          90.0
+        ],
+        [
+          55.105962878909715,
+          67.87527314155668
+        ],
+        [
+          54.64909899134481,
+          70.91975481708299
+        ],
+        [
+          43.20226400508348,
+          90.0
+        ],
+        [
+          36.755366828744535,
+          57.87474857816254
+        ]
+      ],
+      "central_inclination_deg": [
+        74.15994076258839,
+        60.84309779245992,
+        61.68374173679803,
+        58.03483756225018,
+        46.27317827223216
+      ],
+      "minimum_peak_to_peak_deg": 6.623432843574875,
+      "minimum_decline_gradient_deg_per_kpc": 2.1024639768707694,
+      "example_declining_inclination_deg": [
+        64.49818142173741,
+        63.39427594780827,
+        62.29037047387912,
+        58.978654052091684,
+        57.87474857816254
+      ]
+    },
+    {
+      "model": "baryons + NFW",
+      "halo_anchor": "things_kroupa_ml_with_sparc_luminosity",
+      "stellar_offset_dex": 0,
+      "concentration_offset_dex": 0.11,
+      "physical_projection_possible": true,
+      "ring_intervals_deg": [
+        [
+          58.46609702912752,
+          74.71430885670807
+        ],
+        [
+          50.600360882268674,
+          60.779573639413826
+        ],
+        [
+          50.11587097519377,
+          62.76268218318009
+        ],
+        [
+          39.934772931595184,
+          71.63873823616808
+        ],
+        [
+          34.09976526339281,
+          52.50833697867444
+        ]
+      ],
+      "central_inclination_deg": [
+        65.29573437009732,
+        55.360312032167094,
+        55.91740827549088,
+        52.70271147564786,
+        42.61267218550519
+      ],
+      "minimum_peak_to_peak_deg": 5.957760050453075,
+      "minimum_decline_gradient_deg_per_kpc": 1.8911606994050392,
+      "example_declining_inclination_deg": [
+        58.46609702912752,
+        57.473137020718674,
+        56.480177012309824,
+        53.50129698708329,
+        52.50833697867444
+      ]
+    },
+    {
+      "model": "baryons + NFW",
+      "halo_anchor": "things_kroupa_ml_with_sparc_luminosity",
+      "stellar_offset_dex": 0.15,
+      "concentration_offset_dex": -0.11,
+      "physical_projection_possible": true,
+      "ring_intervals_deg": [
+        [
+          72.99632249425747,
+          90.0
+        ],
+        [
+          60.77277028663509,
+          80.27738023524905
+        ],
+        [
+          60.52562326290504,
+          90.0
+        ],
+        [
+          47.49936989914755,
+          90.0
+        ],
+        [
+          40.26008015414687,
+          66.1517801120385
+        ]
+      ],
+      "central_inclination_deg": [
+        null,
+        68.30479306764742,
+        69.99371333477424,
+        66.01781910345197,
+        51.3007859703094
+      ],
+      "minimum_peak_to_peak_deg": 6.844542382218975,
+      "minimum_decline_gradient_deg_per_kpc": 2.172650366756596,
+      "example_declining_inclination_deg": [
+        72.99632249425747,
+        71.85556543055431,
+        70.71480836685114,
+        67.29253717574166,
+        66.1517801120385
+      ]
+    },
+    {
+      "model": "baryons + NFW",
+      "halo_anchor": "things_kroupa_ml_with_sparc_luminosity",
+      "stellar_offset_dex": 0.15,
+      "concentration_offset_dex": 0,
+      "physical_projection_possible": true,
+      "ring_intervals_deg": [
+        [
+          65.80079218535792,
+          90.0
+        ],
+        [
+          56.10527621042009,
+          69.63479790744339
+        ],
+        [
+          55.73742725213564,
+          73.2605985207392
+        ],
+        [
+          44.13996815172856,
+          90.0
+        ],
+        [
+          37.558501638429334,
+          59.620896624573795
+        ]
+      ],
+      "central_inclination_deg": [
+        76.46103142418617,
+        62.10158572538524,
+        63.13141232016381,
+        59.659662228230616,
+        47.403181043703654
+      ],
+      "minimum_peak_to_peak_deg": 6.179895560784125,
+      "minimum_decline_gradient_deg_per_kpc": 1.9616727615765286,
+      "example_declining_inclination_deg": [
+        65.80079218535792,
+        64.7708095918939,
+        63.74082699842988,
+        60.650879218037815,
+        59.620896624573795
+      ]
+    },
+    {
+      "model": "baryons + NFW",
+      "halo_anchor": "things_kroupa_ml_with_sparc_luminosity",
+      "stellar_offset_dex": 0.15,
+      "concentration_offset_dex": 0.11,
+      "physical_projection_possible": true,
+      "ring_intervals_deg": [
+        [
+          59.73108064668873,
+          77.8106998351566
+        ],
+        [
+          51.65237193190018,
+          62.34554008293
+        ],
+        [
+          51.249364261187225,
+          64.6410583371692
+        ],
+        [
+          40.93251759790697,
+          75.62381981387261
+        ],
+        [
+          34.961371761577816,
+          54.19127218138767
+        ]
+      ],
+      "central_inclination_deg": [
+        67.00841434183364,
+        56.61707272468936,
+        57.32643927858159,
+        54.28473962338031,
+        43.78858566582326
+      ],
+      "minimum_peak_to_peak_deg": 5.539808465301064,
+      "minimum_decline_gradient_deg_per_kpc": 1.7584911045573224,
+      "example_declining_inclination_deg": [
+        59.73108064668873,
+        58.80777923580522,
+        57.88447782492171,
+        55.11457359227118,
+        54.19127218138767
+      ]
+    },
+    {
+      "model": "baryons + NFW",
+      "halo_anchor": "phangs_chabrier_stellar_mass",
+      "stellar_offset_dex": -0.15,
+      "concentration_offset_dex": -0.11,
+      "physical_projection_possible": true,
+      "ring_intervals_deg": [
+        [
+          68.35429664098305,
+          90.0
+        ],
+        [
+          57.64392291254708,
+          72.56693265870202
+        ],
+        [
+          57.09075409938117,
+          76.59710503876232
+        ],
+        [
+          44.62827954109456,
+          90.0
+        ],
+        [
+          37.82113073969396,
+          60.20763436955739
+        ]
+      ],
+      "central_inclination_deg": [
+        82.18447916307267,
+        64.07970650448505,
+        64.97837085480832,
+        60.52707337106933,
+        47.77530786277793
+      ],
+      "minimum_peak_to_peak_deg": 8.146662271425662,
+      "minimum_decline_gradient_deg_per_kpc": 2.585979862998067,
+      "example_declining_inclination_deg": [
+        68.35429664098305,
+        66.99651959574544,
+        65.63874255050783,
+        61.565411414795,
+        60.20763436955739
+      ]
+    },
+    {
+      "model": "baryons + NFW",
+      "halo_anchor": "phangs_chabrier_stellar_mass",
+      "stellar_offset_dex": -0.15,
+      "concentration_offset_dex": 0,
+      "physical_projection_possible": true,
+      "ring_intervals_deg": [
+        [
+          61.63598908311469,
+          84.79594106441346
+        ],
+        [
+          52.84241843863105,
+          64.1745067408976
+        ],
+        [
+          52.19871287538393,
+          66.28181458200761
+        ],
+        [
+          41.075306481656774,
+          76.28018945885793
+        ],
+        [
+          34.926215160980206,
+          54.12162202832554
+        ]
+      ],
+      "central_inclination_deg": [
+        69.70390268750104,
+        58.05443456682178,
+        58.52171258703779,
+        54.51413874547833,
+        43.740396282875174
+      ],
+      "minimum_peak_to_peak_deg": 7.5143670547891475,
+      "minimum_decline_gradient_deg_per_kpc": 2.3852715675987186,
+      "example_declining_inclination_deg": [
+        61.63598908311469,
+        60.38359457398316,
+        59.13120006485164,
+        55.37401653745707,
+        54.12162202832554
+      ]
+    },
+    {
+      "model": "baryons + NFW",
+      "halo_anchor": "phangs_chabrier_stellar_mass",
+      "stellar_offset_dex": -0.15,
+      "concentration_offset_dex": 0.11,
+      "physical_projection_possible": true,
+      "ring_intervals_deg": [
+        [
+          55.66164652560215,
+          69.14872936603211
+        ],
+        [
+          48.22795460171801,
+          57.38649925865202
+        ],
+        [
+          47.572792342670596,
+          58.79018555340597
+        ],
+        [
+          37.686472076478545,
+          64.67331021999372
+        ],
+        [
+          32.15152006685531,
+          48.86327039432003
+        ]
+      ],
+      "central_inclination_deg": [
+        61.65614393815264,
+        52.56686817259283,
+        52.81662202965029,
+        49.25410885608838,
+        39.98978005433297
+      ],
+      "minimum_peak_to_peak_deg": 6.798376131282119,
+      "minimum_decline_gradient_deg_per_kpc": 2.1579958995287636,
+      "example_declining_inclination_deg": [
+        55.66164652560215,
+        54.52858383705513,
+        53.39552114850811,
+        49.996333082867054,
+        48.86327039432003
+      ]
+    },
+    {
+      "model": "baryons + NFW",
+      "halo_anchor": "phangs_chabrier_stellar_mass",
+      "stellar_offset_dex": 0,
+      "concentration_offset_dex": -0.11,
+      "physical_projection_possible": true,
+      "ring_intervals_deg": [
+        [
+          69.70878840925181,
+          90.0
+        ],
+        [
+          58.598242346030595,
+          74.57994931678276
+        ],
+        [
+          58.133185850820176,
+          79.75498040605196
+        ],
+        [
+          45.50679600235248,
+          90.0
+        ],
+        [
+          38.56982961548598,
+          61.92906711587587
+        ]
+      ],
+      "central_inclination_deg": [
+        88.66336180975557,
+        65.3357339130607,
+        66.44356767435451,
+        62.129751221519435,
+        48.843679591978194
+      ],
+      "minimum_peak_to_peak_deg": 7.7797212933759425,
+      "minimum_decline_gradient_deg_per_kpc": 2.4695024703517983,
+      "example_declining_inclination_deg": [
+        69.70878840925181,
+        68.41216819368915,
+        67.1155479781265,
+        63.22568733143852,
+        61.92906711587587
+      ]
+    },
+    {
+      "model": "baryons + NFW",
+      "halo_anchor": "phangs_chabrier_stellar_mass",
+      "stellar_offset_dex": 0,
+      "concentration_offset_dex": 0,
+      "physical_projection_possible": true,
+      "ring_intervals_deg": [
+        [
+          62.87811296871609,
+          90.0
+        ],
+        [
+          53.83522784366343,
+          65.7566941560066
+        ],
+        [
+          53.27096483023042,
+          68.22761262037105
+        ],
+        [
+          42.00820805831921,
+          81.68401245370657
+        ],
+        [
+          35.729636079271515,
+          55.73613543260601
+        ]
+      ],
+      "central_inclination_deg": [
+        71.56244304894855,
+        59.267961840024455,
+        59.89054979013296,
+        56.03318031740034,
+        44.8462986732763
+      ],
+      "minimum_peak_to_peak_deg": 7.141977536110076,
+      "minimum_decline_gradient_deg_per_kpc": 2.267064654827423,
+      "example_declining_inclination_deg": [
+        62.87811296871609,
+        61.68778337936441,
+        60.49745379001273,
+        56.926465021957696,
+        55.73613543260601
+      ]
+    },
+    {
+      "model": "baryons + NFW",
+      "halo_anchor": "phangs_chabrier_stellar_mass",
+      "stellar_offset_dex": 0,
+      "concentration_offset_dex": 0.11,
+      "physical_projection_possible": true,
+      "ring_intervals_deg": [
+        [
+          56.881965110375354,
+          71.42211667992731
+        ],
+        [
+          49.266457947477654,
+          58.85083665537379
+        ],
+        [
+          48.68376683587177,
+          60.49019827208253
+        ],
+        [
+          38.669896210274935,
+          67.4929048921378
+        ],
+        [
+          33.004715447619134,
+          50.43481154472484
+        ]
+      ],
+      "central_inclination_deg": [
+        63.21694441430908,
+        53.783287342495974,
+        54.161862476308684,
+        50.74453849060013,
+        41.13262435109383
+      ],
+      "minimum_peak_to_peak_deg": 6.447153565650517,
+      "minimum_decline_gradient_deg_per_kpc": 2.046507973321299,
+      "example_declining_inclination_deg": [
+        56.881965110375354,
+        55.80743951610027,
+        54.73291392182518,
+        51.509337138999925,
+        50.43481154472484
+      ]
+    },
+    {
+      "model": "baryons + NFW",
+      "halo_anchor": "phangs_chabrier_stellar_mass",
+      "stellar_offset_dex": 0.15,
+      "concentration_offset_dex": -0.11,
+      "physical_projection_possible": true,
+      "ring_intervals_deg": [
+        [
+          71.10529903530272,
+          90.0
+        ],
+        [
+          59.54825625811683,
+          76.81202413055776
+        ],
+        [
+          59.175410021149,
+          84.27967477557327
+        ],
+        [
+          46.379388665177075,
+          90.0
+        ],
+        [
+          39.311488737013086,
+          63.7165723016446
+        ]
+      ],
+      "central_inclination_deg": [
+        null,
+        66.61254519920259,
+        67.95359786280403,
+        63.7836675788525,
+        49.91369037961412
+      ],
+      "minimum_peak_to_peak_deg": 7.388726733658125,
+      "minimum_decline_gradient_deg_per_kpc": 2.3453897939838937,
+      "example_declining_inclination_deg": [
+        71.10529903530272,
+        69.87384457969303,
+        68.64239012408335,
+        64.94802675725428,
+        63.7165723016446
+      ]
+    },
+    {
+      "model": "baryons + NFW",
+      "halo_anchor": "phangs_chabrier_stellar_mass",
+      "stellar_offset_dex": 0.15,
+      "concentration_offset_dex": 0,
+      "physical_projection_possible": true,
+      "ring_intervals_deg": [
+        [
+          64.13786632389801,
+          90.0
+        ],
+        [
+          54.82588749889653,
+          67.39800570950972
+        ],
+        [
+          54.34479828678519,
+          70.30293731018745
+        ],
+        [
+          42.93918544878057,
+          90.0
+        ],
+        [
+          36.52964971631988,
+          57.39592536564772
+        ]
+      ],
+      "central_inclination_deg": [
+        73.56118893236288,
+        60.49364232402097,
+        61.28419734824557,
+        57.58775627329461,
+        45.957669463346086
+      ],
+      "minimum_peak_to_peak_deg": 6.741940958250289,
+      "minimum_decline_gradient_deg_per_kpc": 2.1400817874466895,
+      "example_declining_inclination_deg": [
+        64.13786632389801,
+        63.01420949752296,
+        61.890552671147915,
+        58.51958219202277,
+        57.39592536564772
+      ]
+    },
+    {
+      "model": "baryons + NFW",
+      "halo_anchor": "phangs_chabrier_stellar_mass",
+      "stellar_offset_dex": 0.15,
+      "concentration_offset_dex": 0.11,
+      "physical_projection_possible": true,
+      "ring_intervals_deg": [
+        [
+          58.114687556211415,
+          73.94048212311186
+        ],
+        [
+          50.3059610318117,
+          60.34879114564834
+        ],
+        [
+          49.79930535866849,
+          62.25149168430481
+        ],
+        [
+          39.655528994330396,
+          70.65699685435825
+        ],
+        [
+          33.85826309814207,
+          52.045109865116906
+        ]
+      ],
+      "central_inclination_deg": [
+        64.82880380899618,
+        55.010741578302266,
+        55.5270983424047,
+        52.266095994754416,
+        42.2849171288425
+      ],
+      "minimum_peak_to_peak_deg": 6.0695776910945085,
+      "minimum_decline_gradient_deg_per_kpc": 1.9266547652436243,
+      "example_declining_inclination_deg": [
+        58.114687556211415,
+        57.10309127436233,
+        56.09149499251325,
+        53.05670614696599,
+        52.045109865116906
+      ]
+    }
+  ]
+}

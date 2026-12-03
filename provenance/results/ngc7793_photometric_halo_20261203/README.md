@@ -16,6 +16,18 @@ The full outer interval includes the same five angles from 240″ to 420″ for 
 
 At the published geometry the smallest NFW RMS across the grid is 11.70 km/s for Hα, 12.86 km/s for Carignan–Puche H I, and 15.74 km/s for THINGS. QUMOND has smaller residuals at the same radii. The published Hα and Carignan–Puche H I curves drop by 31.0 and 22.2 km/s over the full interval. The largest NFW drop in the grid is 3.47 km/s. The photometry-based halo removes the sizable rise found when fitting the inner Hα speeds. Both predicted families leave a large discrepancy in the published outer slope. [Inner-fit reference](../ngc7793_outer_holdout_20261203/README.md) · [THINGS comparison and warp sensitivity](../ngc7793_things_outer_20261203/README.md)
 
+## Radial inclination variation in Hα
+
+We multiply the five published Hα speeds and marginal errors by sin 47° and hold the predicted circular speeds fixed. At each ring we invert the projected speed interval for the inclinations compatible with the model. The smallest peak-to-peak variation is the gap between the largest lower limit and the smallest upper limit, with zero for overlapping intervals. For a monotonically declining inclination, we also minimize the largest allowed gradient between rings. An independent constrained linear optimization reproduces the gradient bounds. [Per-ring bounds](halpha_warp_bounds.json) · [Analysis](../../tools/ngc7793_halpha_warp_bounds.py)
+
+| Model | Minimum inclination span (degrees) | Minimum maximum decline (degrees/kpc) |
+| --- | ---: | ---: |
+| QUMOND | 5.94 | 1.89 |
+| Baryons + NFW, THINGS stellar anchor | 5.54–7.67 | 1.76–2.44 |
+| Baryons + NFW, PHANGS stellar anchor | 6.07–8.15 | 1.93–2.59 |
+
+Every tested model allows a declining inclination consistent with all five marginal velocity intervals, and none allows a single inclination within all five intervals at the fixed force normalization. The Hα velocity errors allow overlapping required gradients for QUMOND and the THINGS-anchored NFW family. The bounds describe projection with fixed ring positions, position angle and mass distribution. An inference about the galaxy's warp would require fitting a velocity field and accounting for correlations between rings.
+
 ## Coherent Hα inclination sensitivity
 
 We hold the inferred projected speed \(V_{\mathrm{H}\alpha}\sin47^\circ\) fixed at each of the five rings. Dividing by \(\sin i\) evaluates a coherent change from the SPARC inclination of \(47^\circ\pm9^\circ\). We use the same physical force radii and mass maps. The calculation measures sensitivity to velocity deprojection alone. A new tilted-ring fit would have to account for ring assignments, radial changes in orientation, and noncircular motion. [Dicaire et al., Table 3](https://arxiv.org/html/0802.2545) · [SPARC inclination](https://astroweb.case.edu/SPARC/SPARC_Lelli2016c.mrt)
