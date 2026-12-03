@@ -32,3 +32,5 @@ python provenance/tools/eso444_mhongoose_hi.py /path/to/eso444-g084 NEW_OUTPUT
 ```
 
 [Annular data](annuli.csv) · [Flux and geometry results](summary.json)
+
+The [matched fixed-source inputs](../eso444_fixed_source_inputs_20261203/README.md) now combine these gas profiles with the SPARC stellar geometry and two independently specified stellar masses at the same distance.

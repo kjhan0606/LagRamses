@@ -1,0 +1,32 @@
+{
+  "scope": "Axisymmetric fixed-source pilot with SPARC stellar light and detected MHONGOOSE atomic gas",
+  "galaxy": "ESO444-G084",
+  "distance_mpc": 4.6,
+  "unit_length_cm": 1.974833652154475e+23,
+  "unit_density_g_cm3": 1e-24,
+  "surface_density_to_code_per_msun_pc2": 0.0010575171849970127,
+  "stellar_normalization": "wise",
+  "stellar_mass_msun": 4897788.193684467,
+  "effective_sparc_stellar_mass_to_light": 0.07605368286672005,
+  "sparc_luminosity_at_adopted_distance_lsun": 64399092.97052154,
+  "raw_circularized_light_integral_lsun": 80852823.5976904,
+  "stellar_outer_edge_kpc": 4.037676190476191,
+  "scaled_sparc_disk_scale_length_kpc": 0.4380952380952381,
+  "star_exp_scaleheight_code": 0.001816305836554058,
+  "gas_exp_scaleheight_code": 0.003125,
+  "mhongoose_configuration": "r10_t00",
+  "fixed_geometry": "Namumba2025",
+  "gas_taper_start_code": 0.11499176061316807,
+  "gas_taper_end_code": 0.12280426061316807,
+  "detected_hi_mass_from_signed_annuli_msun": 105963608.19777283,
+  "hi_mass_added_by_clipping_negative_annuli_msun": 231.11991218180668,
+  "gas_mass_msun_including_helium": 140931906.29252106,
+  "gas_helium_factor": 1.33,
+  "gas_ring_transition_half_width_kpc": 1e-06,
+  "gas_last_annular_edge_kpc": 7.359471679242756,
+  "inputs_sha256": {
+    "stars": "786f9c4e7ea13724fe8650c2f972aabe28cee334cd05f388c22616321f86b3df",
+    "catalogue": "5aa0501f6b0d881fa579030e315e7b5b6ef561a5bd3a07472f9929c7e5728243",
+    "annuli": "ddf9b8b5cd29e5c5818a06dd32dbaa6cdce825099e24f2c0e7c5f31843882266"
+  }
+}
