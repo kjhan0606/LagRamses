@@ -95,3 +95,7 @@ sha256sum predicted_rings.csv predicted_features.csv primary_azimuthal_sensitivi
     ramses_final3d binary_revision.txt analysis_revision.txt output_policy.txt \
     {natural,robust}/{newtonian,qumond}/{run.log,inputs.sha256,output_00001/data_00001.h5} > results.sha256
 printf 'FIELD_PREDICTIONS_COMPLETE\n' > COMPLETE
+env -u LD_LIBRARY_PATH OMP_NUM_THREADS=1 "$python" "$root/revision/provenance/tools/ddo52_feature_score.py" \
+    freeze "$root" "$root/.frozen_prediction.json.tmp"
+mv -T "$root/.frozen_prediction.json.tmp" "$root/frozen_prediction.json"
+sha256sum frozen_prediction.json > frozen_prediction.sha256

@@ -93,7 +93,7 @@ A useful precision scale follows before seeing any DDO 52 rotation data. If ever
 
 The NGC 2403 development data illustrate this distinction. At the previously chosen 13, 15 and 17 kpc, the fixed QUMOND and nominal NFW contrasts give a midpoint of +0.00348 dex at stellar M/L = 0.5. The THINGS and Sicking central measurements lie on the QUMOND side. Begeman, Fraternali and SPARC lie on the NFW side. All five published-curve error boxes include both predictions. Each therefore leaves the ordering unresolved under the same midpoint criterion. These are reductions of one pilot galaxy. [Archived pilot contrasts and error boxes](../rar_pilot_local_contrasts_20261203/summary.json)
 
-The first command reads simulation outputs only. The second is the subsequent observational comparison. Each writes a new JSON file.
+The field job writes `frozen_prediction.json` and `frozen_prediction.sha256` after completing the field checks. The frozen file records the 36 halo scenarios, the azimuthal predictions, and the hashes of the contributing tables. Archive the file and checksum before scoring the observed velocities. The first command below can reproduce the freeze from existing field outputs. The second performs the observational comparison. Each writes a new JSON file.
 
 ~~~sh
 python provenance/tools/ddo52_feature_score.py freeze "$COMPLETED_FIELD_RUN" "$FROZEN_JSON"
