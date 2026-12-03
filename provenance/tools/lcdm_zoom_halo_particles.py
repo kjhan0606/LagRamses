@@ -7,11 +7,11 @@ from pathlib import Path
 import h5py
 import numpy as np
 
+from ramses_snapshot_units import physical_units
 
 CHUNK_SIZE = 500_000
 PTYPE_DM = 0  # Native cuRamses/lagRamses ptypep, not the RAMSES FAM_DM field.
 CDM_TARGET = 1_000_000
-CRITICAL_DENSITY_H1 = 2.77536627e11  # Msun / Mpc^3 at H0 = 100 km/s/Mpc.
 
 
 def inventory(snapshot, center_box, r200c_kpc, expected_a, fine_mass_code):
@@ -31,13 +31,12 @@ def inventory(snapshot, center_box, r200c_kpc, expected_a, fine_mass_code):
         if (abs(epoch - expected_a) > 1e-6 or abs(code_box - 1) > 1e-12
                 or min(epoch, width_mpc_h, h0, omega_m) <= 0):
             raise ValueError("Expected the given epoch and a periodic cosmological unit-box snapshot")
-        h = h0 / 100
-        box_mpc = width_mpc_h / h
+        units = physical_units(snapshot, epoch, width_mpc_h, h0, omega_m)
         radius_kpc = np.arange(1, 4) * r200c_kpc
-        radius_box = radius_kpc / (1000 * epoch * box_mpc)
+        radius_box = radius_kpc / units.box_kpc
         if radius_box[-1] >= 0.5:
             raise ValueError("The 3R200c aperture must fit within half the physical box width")
-        mass_unit = CRITICAL_DENSITY_H1 * h**2 * omega_m * box_mpc**3
+        mass_unit = units.mass_msun
 
         particles = handle["particles"]
         particle_count = len(particles["mass"])
@@ -84,11 +83,12 @@ def inventory(snapshot, center_box, r200c_kpc, expected_a, fine_mass_code):
         })
     return {
         "snapshot": str(snapshot.resolve()), "scale_factor": epoch, "center_box": center_box.tolist(),
+        "unit_source": units.source, "physical_box_kpc": units.box_kpc, "mass_unit_msun": mass_unit,
         "r200c_physical_kpc": r200c_kpc, "finest_cdm_particle_mass_code": fine_mass_code,
         "finest_cdm_particle_mass_msun": fine_mass_code * mass_unit, "particle_rows": particle_count,
         "domain_cdm_count": int(cdm_count), "apertures": apertures,
         "nearest_coarser_cdm_distance_physical_kpc": (
-            float(nearest_coarse_box * epoch * box_mpc * 1000) if np.isfinite(nearest_coarse_box) else None
+            float(nearest_coarse_box * units.box_kpc) if np.isfinite(nearest_coarse_box) else None
         ),
         "finest_cdm_target_inside_r200c": CDM_TARGET,
         "finest_cdm_target_met_inside_r200c": apertures[0]["finest_cdm_count"] >= CDM_TARGET,

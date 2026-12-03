@@ -3,43 +3,15 @@
 import argparse
 import json
 from pathlib import Path
-import re
 
 import h5py
 import numpy as np
 
 from lcdm_g205_spatial_refinement_z49 import cell_keys, grid_parent_coordinates
-from ngc2403_cpu512_radial_holdout import M_PER_KPC
+from ramses_snapshot_units import M_PER_KPC, physical_units
 
 
 GRID_CHUNK = 200_000
-
-
-def physical_units(snapshot, epoch, box_mpc_h, h0):
-    """Prefer the conversion recorded by the executable at this snapshot."""
-    match = re.fullmatch(r"data_(\d+)\.h5", snapshot.name)
-    info = snapshot.with_name(f"info_{match[1]}.txt") if match else None
-    if info is None or not info.is_file():
-        box_kpc = epoch * 1000 * box_mpc_h / (h0 / 100)
-        seconds = epoch**2 * (1000 * M_PER_KPC) / (1000 * h0)
-        return box_kpc, seconds, "HDF5 cosmology and standard Mpc"
-    fields = {}
-    keys = {"aexp", "H0", "unit_l", "unit_t"}
-    for line in info.read_text().splitlines():
-        key, separator, value = line.partition("=")
-        key = key.strip()
-        if separator and key in keys:
-            if key in fields:
-                raise ValueError(f"Duplicate snapshot quantity {key} in {info}")
-            fields[key] = float(value.replace("D", "E"))
-    if fields.keys() != keys or any(not np.isfinite(v) or v <= 0 for v in fields.values()):
-        raise ValueError(f"Incomplete or invalid snapshot units in {info}")
-    if not np.allclose([fields["aexp"], fields["H0"]], [epoch, h0], rtol=1e-12, atol=0):
-        raise ValueError(f"Snapshot epoch or Hubble constant disagrees with {info}")
-    velocity_unit_cm_s = 1e7 * box_mpc_h / epoch
-    if not np.isclose(fields["unit_l"] / fields["unit_t"], velocity_unit_cm_s, rtol=1e-12, atol=0):
-        raise ValueError(f"Recorded units disagree with the cosmological box in {info}")
-    return fields["unit_l"] / (100 * M_PER_KPC), fields["unit_t"], str(info.resolve())
 
 
 def locate_grid_rows(amr, level, parent_cell):
@@ -133,7 +105,8 @@ def measure(snapshot, radii, heights, center, normal, azimuths):
         if (not np.all(np.isfinite([epoch, code_box, box_mpc_h, h0])) or min(epoch, box_mpc_h, h0) <= 0
                 or abs(code_box - 1) > 1e-12 or int(np.asarray(attrs["nboundary"]).item()) != 0):
             raise ValueError("Expected a periodic cosmological unit-box snapshot")
-        physical_box_kpc, seconds, unit_source = physical_units(snapshot, epoch, box_mpc_h, h0)
+        units = physical_units(snapshot, epoch, box_mpc_h, h0)
+        physical_box_kpc, seconds = units.box_kpc, units.time_seconds
         if np.hypot(radii.max(), np.abs(heights).max()) >= physical_box_kpc / 2:
             raise ValueError("Ring samples must fit within half of the physical box width")
         force_unit_si = physical_box_kpc * M_PER_KPC / seconds**2
@@ -175,7 +148,7 @@ def measure(snapshot, radii, heights, center, normal, azimuths):
                 "force_equivalent_speed_km_s": speed,
             })
     return {"snapshot": str(snapshot.resolve()), "scale_factor": epoch, "center_box": center.tolist(),
-            "unit_source": unit_source, "physical_box_kpc": physical_box_kpc, "time_unit_seconds": seconds,
+            "unit_source": units.source, "physical_box_kpc": physical_box_kpc, "time_unit_seconds": seconds,
             "disc_normal": normal.tolist(), "azimuths_per_ring": azimuths, "rings": rings}
 
 

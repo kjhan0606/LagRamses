@@ -1,0 +1,101 @@
+{
+  "catalogue_radius_convention": "fixed previously catalogued physical R200c; no halo refit",
+  "recorded_units": {
+    "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/lcdm_z0_group205_zoom_1272151/output_00001/data_00001.h5",
+    "scale_factor": 1.0000000000000007,
+    "center_box": [
+      0.42265878234647797,
+      0.3715417312034813,
+      0.39134076953868435
+    ],
+    "unit_source": "/gpfs/kjhan/RAR_QUMOND/runs/lcdm_z0_group205_zoom_1272151/output_00001/info_00001.txt",
+    "physical_box_kpc": 37045.724671637996,
+    "mass_unit_msun": 2018456717555751.0,
+    "r200c_physical_kpc": 142.82201958642233,
+    "finest_cdm_particle_mass_code": 7.450580596923828e-09,
+    "finest_cdm_particle_mass_msun": 15038674.455551438,
+    "particle_rows": 16898099,
+    "domain_cdm_count": 16898099,
+    "apertures": [
+      {
+        "r200c_multiple": 1,
+        "radius_physical_kpc": 142.82201958642233,
+        "finest_cdm_count": 20377,
+        "coarser_cdm_count": 0,
+        "finest_cdm_mass_msun": 306443069380.77167,
+        "coarser_cdm_mass_msun": 0.0,
+        "coarser_fraction_of_cdm_mass": 0.0
+      },
+      {
+        "r200c_multiple": 2,
+        "radius_physical_kpc": 285.64403917284466,
+        "finest_cdm_count": 33283,
+        "coarser_cdm_count": 0,
+        "finest_cdm_mass_msun": 500532201904.1185,
+        "coarser_cdm_mass_msun": 0.0,
+        "coarser_fraction_of_cdm_mass": 0.0
+      },
+      {
+        "r200c_multiple": 3,
+        "radius_physical_kpc": 428.46605875926696,
+        "finest_cdm_count": 36661,
+        "coarser_cdm_count": 0,
+        "finest_cdm_mass_msun": 551332844214.9713,
+        "coarser_cdm_mass_msun": 0.0,
+        "coarser_fraction_of_cdm_mass": 0.0
+      }
+    ],
+    "nearest_coarser_cdm_distance_physical_kpc": 677.3691140958847,
+    "finest_cdm_target_inside_r200c": 1000000,
+    "finest_cdm_target_met_inside_r200c": false
+  },
+  "header_only_units": {
+    "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/lcdm_z0_group205_zoom_1272151/output_00001/data_00001.h5",
+    "scale_factor": 1.0000000000000007,
+    "center_box": [
+      0.42265878234647797,
+      0.3715417312034813,
+      0.39134076953868435
+    ],
+    "unit_source": "HDF5 cosmology and standard Mpc",
+    "physical_box_kpc": 37114.01367187502,
+    "mass_unit_msun": 2027910535035734.8,
+    "r200c_physical_kpc": 142.82201958642233,
+    "finest_cdm_particle_mass_code": 7.450580596923828e-09,
+    "finest_cdm_particle_mass_msun": 15109110.884634664,
+    "particle_rows": 16898099,
+    "domain_cdm_count": 16898099,
+    "apertures": [
+      {
+        "r200c_multiple": 1,
+        "radius_physical_kpc": 142.82201958642233,
+        "finest_cdm_count": 20341,
+        "coarser_cdm_count": 0,
+        "finest_cdm_mass_msun": 307334424504.3537,
+        "coarser_cdm_mass_msun": 0.0,
+        "coarser_fraction_of_cdm_mass": 0.0
+      },
+      {
+        "r200c_multiple": 2,
+        "radius_physical_kpc": 285.64403917284466,
+        "finest_cdm_count": 33253,
+        "coarser_cdm_count": 0,
+        "finest_cdm_mass_msun": 502423264246.7565,
+        "coarser_cdm_mass_msun": 0.0,
+        "coarser_fraction_of_cdm_mass": 0.0
+      },
+      {
+        "r200c_multiple": 3,
+        "radius_physical_kpc": 428.46605875926696,
+        "finest_cdm_count": 36644,
+        "coarser_cdm_count": 0,
+        "finest_cdm_mass_msun": 553658259256.5526,
+        "coarser_cdm_mass_msun": 0.0,
+        "coarser_fraction_of_cdm_mass": 0.0
+      }
+    ],
+    "nearest_coarser_cdm_distance_physical_kpc": 678.617756415695,
+    "finest_cdm_target_inside_r200c": 1000000,
+    "finest_cdm_target_met_inside_r200c": false
+  }
+}
