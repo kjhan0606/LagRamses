@@ -14,6 +14,38 @@ from analyze_qumond_spherical_reference import (
 )
 
 
+A0_CODE = A0_CGS / (UNITS_LENGTH_CM / UNITS_TIME_S**2)
+WAVE_CASES = {"equalwave64": 0., "wave64_low": 1e-6, "wave64_high": 4e-6}
+
+
+def wave_density_difference(x, relative_amplitude):
+    return -.5 * A0_CODE * relative_amplitude * np.cos(2 * np.pi * x)
+
+
+def wave_metrics(densities, forces, relative_amplitude):
+    """Project the saved fields over the full cube, including all transverse cells."""
+    n = densities[0].shape[0]
+    phase = 2 * np.pi * (np.arange(n) + .5) / n
+    expected = wave_density_difference(phase / (2 * np.pi), relative_amplitude)
+    np.testing.assert_allclose(densities[0] - densities[1],
+                               np.broadcast_to(expected[:, None, None], densities[0].shape),
+                               rtol=0., atol=2e-17)
+    difference = forces[0] - forces[1]
+    common = .5 * (forces[0] + forces[1])
+    if relative_amplitude == 0.:
+        np.testing.assert_array_equal(forces, np.zeros_like(forces))
+        return {"common_fundamental_code": 0., "relative_fundamental_code": 0.}
+    wave = np.sin(phase)
+    common_x = common[0].mean(axis=(1, 2))
+    fundamental = float(2 / n * (wave @ common_x))
+    third = float(2 / n * (np.sin(3 * phase) @ common_x))
+    relative_fundamental = float(2 / n * (wave @ difference[0].mean(axis=(1, 2))))
+    np.testing.assert_allclose(relative_fundamental, relative_amplitude * A0_CODE, rtol=.002)
+    np.testing.assert_allclose(third / fundamental, 1 / 7, rtol=0., atol=.002)
+    return {"common_fundamental_code": fundamental, "relative_fundamental_code": relative_fundamental,
+            "common_third_over_fundamental": third / fundamental}
+
+
 def deposit(position, mass, n):
     scaled = position * n - 0.5
     left = np.floor(scaled).astype(int)
@@ -41,8 +73,10 @@ def interpolate(position, field):
     return result
 
 
-def prepare(root, template, cases=None):
-    if cases is None:
+def prepare(root, template, cases=None, *, plane_wave=False):
+    if plane_wave:
+        cases = [(name, 6, False, 0) for name in WAVE_CASES]
+    elif cases is None:
         cases = [("equal32", 5, False, 0), ("pair32", 5, True, 0),
                  ("pair64", 6, True, 0), ("shift32", 5, True, 0.27)]
     for name, level, displaced, shift in cases:
@@ -51,11 +85,15 @@ def prepare(root, template, cases=None):
         n = 2**level
         grid = np.moveaxis(np.indices((n,) * 3), 0, -1).reshape(-1, 3)
         position = (grid + 0.5) / n
-        masses = []
-        for center_x in [0.4, 0.6 if displaced else 0.4]:
-            delta = position - [center_x, 0.5, 0.5]
-            profile = np.exp(np.sum(np.cos(2 * np.pi * delta) - 1, axis=1) / (2 * np.pi * 0.08)**2)
-            masses.append(1e-3 * profile / np.sum(profile))
+        if plane_wave:
+            half_difference = .5 * wave_density_difference(position[:, 0], WAVE_CASES[name])
+            masses = [(1e-3 + half_difference) / n**3, (1e-3 - half_difference) / n**3]
+        else:
+            masses = []
+            for center_x in [0.4, 0.6 if displaced else 0.4]:
+                delta = position - [center_x, 0.5, 0.5]
+                profile = np.exp(np.sum(np.cos(2 * np.pi * delta) - 1, axis=1) / (2 * np.pi * 0.08)**2)
+                masses.append(1e-3 * profile / np.sum(profile))
         position = (position + shift / n) % 1
         records = np.empty((2 * len(position), 8))
         for sector, ptype in enumerate([1, 30]):
@@ -81,7 +119,7 @@ def prepare(root, template, cases=None):
     (root / "output_policy.json").write_text(json.dumps({
         "purpose": "static two-sector particle-mesh force verification", "cases": [c[0] for c in cases],
         "noutput_per_case": 1, "aout": [1.1], "tout": ["1e100"], "foutput": 1,
-        "fbackup": 1000000000, "nstepmax": 1, "expected_dumps": 4,
+        "fbackup": 1000000000, "nstepmax": 1, "expected_dumps": len(cases),
         "estimated_maximum_bytes_per_dump": 150000000, "reserved_total_bytes": 1073741824,
         "physics": "collisionless static sources; hydro, feedback, metals, dust and RT inactive",
     }, indent=2) + "\n")
@@ -131,7 +169,7 @@ def assess(directory):
     nu[active] = 0.5 * (np.sqrt(1 + 4 / y[active]) - 1)
     reference_phantom = -central_divergence(nu * difference_force, 1 / n) / FOURPI
     reference = [fourth_order_force(periodic_poisson(d + reference_phantom, 1 / n), 1 / n) for d in densities]
-    common_norm = max(np.linalg.norm(f) for f in reference)
+    common_norm = max(np.finfo(float).tiny, *(np.linalg.norm(f) for f in reference))
     errors = [float(np.linalg.norm(f - ref) / common_norm) for f, ref in zip(measured, reference)]
     assert max(errors) < 1e-9
     phantom_error = np.linalg.norm(phantom - reference_phantom) / max(np.linalg.norm(densities[0]), np.linalg.norm(reference_phantom))
@@ -141,7 +179,7 @@ def assess(directory):
     net_force = []
     for field_values, mask in zip(measured, masks):
         acceleration = interpolate(position[mask], field_values)
-        kick_errors.append(float(np.linalg.norm(velocity[mask] - acceleration) / np.linalg.norm(acceleration)))
+        kick_errors.append(float(np.linalg.norm(velocity[mask] - acceleration) / max(np.finfo(float).tiny, np.linalg.norm(acceleration))))
         net_force.append(np.sum(mass[mask, None] * acceleration, axis=0))
     assert max(kick_errors) < 1e-10
     signed_force = np.linalg.norm(net_force[0] - net_force[1])
@@ -154,6 +192,8 @@ def assess(directory):
         assert np.array_equal(densities[0], densities[1])
         assert np.count_nonzero(phantom) == 0
         result["equal_sector_cancellation_exact"] = True
+    if directory.name in WAVE_CASES:
+        result.update(wave_metrics(densities, measured, WAVE_CASES[directory.name]))
     return result
 
 
@@ -162,9 +202,18 @@ def main():
     parser.add_argument("mode", choices=["prepare", "assess"])
     parser.add_argument("root", type=Path)
     parser.add_argument("--template", type=Path)
+    parser.add_argument("--plane-wave", action="store_true")
     args = parser.parse_args()
     if args.mode == "prepare":
-        prepare(args.root, args.template)
+        prepare(args.root, args.template, plane_wave=args.plane_wave)
+    elif args.plane_wave:
+        results = {name: assess(args.root / name) for name in WAVE_CASES}
+        low, high = (results[f"wave64_{name}"] for name in ("low", "high"))
+        for key, expected in (("common_fundamental_code", 2.), ("relative_fundamental_code", 4.)):
+            ratio = high[key] / low[key]
+            np.testing.assert_allclose(ratio, expected, rtol=0., atol=.003)
+            results[f"high_over_low_{key}"] = ratio
+        (args.root / "summary.json").write_text(json.dumps(results, indent=2, allow_nan=False) + "\n")
     else:
         results = {name: assess(args.root / name) for name in ["equal32", "pair32", "pair64", "shift32"]}
         results["signed_force_resolution_decreases"] = results["pair64"]["signed_force_relative"] < results["pair32"]["signed_force_relative"]

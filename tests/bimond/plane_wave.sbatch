@@ -1,0 +1,82 @@
+#!/bin/bash
+#SBATCH --job-name=rar-bimond-wave
+#SBATCH --partition=normal
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=8G
+#SBATCH --time=00:15:00
+#SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/bimond_wave_%j.out
+#SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/bimond_wave_%j.err
+set -eo pipefail
+source /opt/ohpc/pub/intel/oneapi-2025.03/setvars.sh >/dev/null 2>&1
+set -u
+umask 077
+ulimit -c 0
+
+repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
+base=/gpfs/kjhan/RAR_QUMOND
+build=$base/builds/1273975
+revision=$1
+test "$(git -C "$repo" rev-parse --verify "$revision^{commit}")" = "$revision"
+cmp "$0" <(git -C "$repo" show "$revision:tests/bimond/plane_wave.sbatch")
+test -f "$build/COMPLETE"
+grep -Fxq 'commit b289ba6accac98ccd6910c1e418a93c9adbeddb4' "$build/source.txt"
+test "$(sha256sum "$build/source.patch" | cut -d' ' -f1)" = d5e2b97ce35da247f2e26594bd6abc24ddb9ea90eae0ac66dc1319909154d3e8
+IFS= read -r executable < "$build/executable_path.txt"
+test "$(sha256sum "$executable" | cut -d' ' -f1)" = 6049485b1ba40c2a356f67085be582bf8fd98ddccc16642b1e9503195dac6ed2
+free_bytes=$(df -B1 --output=avail "$base" | tail -1)
+test "$free_bytes" -gt "$((5*1024**3))"
+root=$base/runs/bimond_wave_${SLURM_JOB_ID:?}
+mkdir "$root"
+trap 'touch "$root/FAILED"' ERR
+cd "$root"
+git -C "$repo" archive "$revision" tests/bimond/verify_bimond_two_sector.py \
+    provenance/tools/analyze_qumond_spherical_reference.py | tar -xf -
+cp "$0" job.sbatch
+printf '%s\n' "$revision" > analysis_revision.txt
+cp "$build/source.txt" "$build/source.patch" "$build/executable.sha256" .
+cp "$executable" ramses_final3d
+sha256sum --status -c executable.sha256
+cp /home/kjhan/BackUP/rar/configs/qumond_spherical_reference/qumond_source_diagnostic.nml template.nml
+printf '%s  %s\n' cab8af45923afa4b7aa5a8798caec444bed389535f9a6d22113bcbef59ea2b83 template.nml | sha256sum --status -c
+
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 I_MPI_FABRICS=shm PYTHONDONTWRITEBYTECODE=1
+export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
+export PYTHONPATH="$root/provenance/tools"
+python=/home/kjhan/miniconda3/bin/python
+checker=$root/tests/bimond/verify_bimond_two_sector.py
+env -u LD_LIBRARY_PATH "$python" "$checker" prepare "$root" --template template.nml --plane-wave
+printf 'purpose=static, noncosmological BIMOND force check\nmesh=periodic, fixed 64^3\nnoutput=1 aout=1.1 tout=1.0d100 foutput=1 fbackup=1000000000 nstepmax=1\nsnapshots=3 scale_factor=1 estimate_bytes_per_dump=75000000 cap_bytes_per_dump=150000000 cap_bytes_total=450000000\nfree_bytes=%s\n' "$free_bytes" > launch.txt
+cat launch.txt
+cases=(equalwave64 wave64_low wave64_high)
+for name in "${cases[@]}"; do
+    path=$root/$name/effective.nml
+    printf '%s\n' "$path" >> effective_namelist_paths.txt
+    for setting in 'cosmo=.false.' 'hydro=.false.' 'pic=.true.' 'poisson=.true.' 'static=.true.' \
+        'use_fftw=.true.' 'use_bimond=.true.' 'bimond_twin_matter=.true.' 'bimond_output_fields=.true.' \
+        'levelmin=6' 'levelmax=6' 'nstepmax=1' 'noutput=1' 'aout=1.1' 'tout=1.0d100' \
+        'foutput=1' 'fbackup=1000000000' 'abort_on_mg_nonconvergence=.true.'; do
+        grep -Fxq " $setting" "$path"
+    done
+    sha256sum "$name/effective.nml" "$name/ic_part" >> inputs.sha256
+done
+cat effective_namelist_paths.txt
+for name in "${cases[@]}"; do
+    (cd "$name" && mpirun -np 1 "$root/ramses_final3d" effective.nml > run.log 2>&1)
+    for marker in 'Run completed' 'FFT direct solve DONE' 'BIMOND IC check passed; tagged twin count='; do
+        grep -Fq "$marker" "$name/run.log"
+    done
+    if grep -Eiq 'ERROR:|failed to converge|NaN/Inf detected|Aborting' "$name/run.log"; then
+        touch FAILED
+        exit 1
+    fi
+    test "$(find "$name" -maxdepth 1 -type d -name 'output_[0-9]*' | wc -l)" -eq 1
+    test -f "$name/output_00001/COMPLETE"
+    test "$(stat -c %s "$name/output_00001/data_00001.h5")" -le 150000000
+    test -z "$(find "$name" -maxdepth 1 -type d -name 'backup_[0-9]*' -print -quit)"
+done
+sha256sum --status -c inputs.sha256
+env -u LD_LIBRARY_PATH "$python" "$checker" assess "$root" --plane-wave
+sha256sum summary.json launch.txt template.nml source.patch */run.log */output_00001/data_00001.h5 > results.sha256
+printf 'BIMOND_PLANE_WAVE_VERIFIED\n' > COMPLETE

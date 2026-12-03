@@ -8,6 +8,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "provenance/tools"))
 from analyze_qumond_spherical_reference import FOURPI, discrete_reference
+from verify_bimond_two_sector import A0_CODE, WAVE_CASES, wave_density_difference, wave_metrics
 
 
 class SmallAmplitudeBimondTest(unittest.TestCase):
@@ -42,6 +43,27 @@ class SmallAmplitudeBimondTest(unittest.TestCase):
             self.assertAlmostEqual(third_harmonic / fundamental, 1 / 7, delta=.002)
             amplitudes.append(fundamental)
         self.assertAlmostEqual(amplitudes[1] / amplitudes[0], 2., delta=.003)
+
+
+    def test_native_metric_contract_with_reference_sector_fields(self):
+        cells = 64
+        x = (np.arange(cells) + .5) / cells
+        for amplitude in WAVE_CASES.values():
+            density = wave_density_difference(x, amplitude)
+            cube = np.broadcast_to(density[:, None, None], (cells,) * 3)
+            ordinary, twin = 1e-3 + .5 * cube, 1e-3 - .5 * cube
+            difference, boosted = discrete_reference(ordinary - twin, 1 / cells, A0_CODE)
+            shared = boosted - difference
+            report = wave_metrics((ordinary, twin), (shared + .5 * difference, shared - .5 * difference),
+                                  amplitude)
+            if amplitude:
+                self.assertAlmostEqual(report["relative_fundamental_code"] / (amplitude * A0_CODE),
+                                       1., delta=.002)
+                with self.assertRaises(AssertionError):
+                    wave_metrics((twin, ordinary), (shared - .5 * difference, shared + .5 * difference),
+                                 amplitude)
+            else:
+                self.assertEqual(report["common_fundamental_code"], 0.)
 
 
 if __name__ == "__main__":
