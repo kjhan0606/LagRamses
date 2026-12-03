@@ -2165,7 +2165,7 @@ end subroutine fdm_compute_hbar
 ! Initialize psi from the grafic initial conditions (Madelung transform)
 ! For fresh start (nrestart=0):
 !   amplitude  |psi| = sqrt(rho),  rho = 1 + dfact*delta   (from ic_deltac)
-!   phase      theta = (aexp^2/hbar_code) * phi_v,
+!   phase      theta = phi_v / hbar_code,
 !              where phi_v is the velocity potential, nabla phi_v = v_code,
 !              solved by FFT on the periodic base grid from ic_velc{x,y,z}.
 !   psi_re = |psi|*cos(theta),  psi_im = |psi|*sin(theta)
@@ -2828,7 +2828,7 @@ contains
 end subroutine fdm_init_psi_distributed
 !################################################################
 ! Distributed velocity-potential FFT (FFTW-MPI slabs along i3).
-! Fills theta_slab(0:locsize-1) = (aexp^2/hbar_code)*phi_v on the local slab.
+! Fills theta_slab(0:locsize-1) = phi_v/hbar_code on the local slab.
 ! Logical FFT dims (ng3,ng2,ng1): i1 contiguous (last), i3 distributed (first).
 !   phi_v(k) = (i*dx_loc/denom)*[Sx*Vx + Sy*Vy + Sz*Vz]
 !   Sx=sin(2pi K1/ng1) (x-vel, last axis), Sz=sin(2pi K3/ng3) (z-vel, first axis)
@@ -2963,7 +2963,7 @@ end subroutine fdm_init_phase_fft_dist
 #ifdef USE_FFTW
 !################################################################
 ! Solve the velocity potential phi_v (nabla phi_v = v_code) on the
-! periodic base grid by FFT, return theta = (aexp^2/hbar_code)*phi_v.
+! periodic base grid by FFT, return theta = phi_v/hbar_code.
 ! Serial: executed on rank 1 only over the full ng1*ng2*ng3 grid.
 !   phi_v(k) = (i*dx_loc/denom) * [Sx*Vx + Sy*Vy + Sz*Vz]
 !   Sd = sin(2pi Kd/Nd),  denom = 2(cosKx+cosKy+cosKz-3),  k=0 -> 0

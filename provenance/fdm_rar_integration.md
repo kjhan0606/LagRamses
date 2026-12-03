@@ -12,3 +12,18 @@ Both changed Fortran files compiled in an isolated FFTW-enabled Intel MPI CPU bu
 | 1269402 | At the same saved expansion factor the phase-aligned complex RMS difference on halving the timestep was 0.0232 on the 32³ grid and 0.0231 on the 64³ grid. The spatial and temporal convergence of a galaxy calculation remains open. |
 
 The completed diagnostics remain in `/gpfs/kjhan/RAR_QUMOND/analysis/fdm_fft_afterphi_1267359`, `/gpfs/kjhan/RAR_QUMOND/runs/fmg_1267467`, `/gpfs/kjhan/RAR_QUMOND/analysis/fdm_density_wave_mpi_1267732`, and `/gpfs/kjhan/RAR_QUMOND/analysis/fdm_n64_compare_1269402`. The integrated revision still requires a scheduled wave evolution replay. An FDM RAR calculation also requires model-specific transfer functions, a declared FDM mass and abundance, and verified force and phase convergence with the chosen baryonic model.
+
+## Velocity transfer through phase initialization
+
+The [serial and distributed initialization](../patch/lagRamses/fdm_step.f90) first rescales each GRAFIC velocity component to the code velocity. The FFT then solves for a scalar potential using a centred divergence and a seven-point Laplacian. Both paths set the phase to the velocity potential divided by the effective code Planck constant. The GRAFIC velocity rescaling already supplies the code convention. The implementation applies no separate scale-factor multiplier when writing the phase.
+
+A weak-phase mode provides a direct test of velocity recovery independent of galaxy dynamics. Let \(q_i=k_i\Delta x\) on a uniform periodic grid. In Fourier space the centred divergence uses \(i\sin q_i/\Delta x\) and the Laplacian has eigenvalue \(-4\sum_i\sin^2(q_i/2)/\Delta x^2\). Reconstructing the code velocity as the centred phase gradient times the code Planck constant gives the response
+\[
+R_{ij}(\mathbf q)=
+\frac{\sin q_i\,\sin q_j}{4\sum_\ell\sin^2(q_\ell/2)}.
+\]
+This describes the phase-gradient diagnostic in the small-phase linear limit. The bulk velocity mode is absent from the periodic potential. The response to an oblique longitudinal input can include a component transverse to the continuum wavevector because the direction of the discrete derivative differs from the continuum direction.
+
+For axis-aligned longitudinal velocity modes the amplitude fraction is \(\cos^2(q/2)\). A mode at half the axis Nyquist wavenumber spans four cells per wavelength. The recovered velocity amplitude is one half and the recovered longitudinal velocity power is one quarter of the input. At one quarter of Nyquist the power fraction is approximately 0.729. At three quarters it is approximately 0.0214. The exact axis Nyquist mode has zero centred divergence. A fine-grid FDM initial condition therefore needs a signed velocity and phase audit on the resolved bands. A comparison of density power alone cannot establish matched velocities between FDM and CDM. These fractions describe the stated discretization and do not measure the physical suppression in an FDM cosmological transfer table.
+
+The [response calculator](tools/fdm_phase_velocity_response.py) evaluates a supplied dimensionless wavevector. The regression checks the axis limits and reproduces the oblique-mode response using a separate real-space finite-difference divergence, FFT Laplacian inversion, and finite-difference gradient. A native nonzero-velocity GRAFIC replay on the RAR branch remains necessary to measure IO, unit conversion, and phase reconstruction together. The FDM jobs under the separate assembly-time project do not supply that evidence.
