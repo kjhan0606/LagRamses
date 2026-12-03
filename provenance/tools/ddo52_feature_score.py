@@ -1,6 +1,7 @@
 """Freeze DDO 52 primary predictions and compare their curvature with the released circular speeds."""
 import argparse
 import csv
+from hashlib import sha256 as digest_bytes
 import json
 import math
 from itertools import product
@@ -70,7 +71,9 @@ def inclination_half_range_at_midpoint(gap_dex):
 
 
 def freeze(run):
-    if (run / "COMPLETE").read_text().strip() != "FIELD_PREDICTIONS_COMPLETE":
+    markers = {"FIELD_CHECKS_COMPLETE": "FIELD_CHECKS_COMPLETE", "COMPLETE": "FIELD_PREDICTIONS_COMPLETE"}
+    if not any((run / name).is_file() and (run / name).read_text().strip() == expected
+               for name, expected in markers.items()):
         raise ValueError("The DDO 52 field comparison must finish before freezing predictions")
     manifest = {}
     for line in (run / "results.sha256").read_text().splitlines():
@@ -197,8 +200,29 @@ def compare(observed, case):
                 predictions_inside_ringwise_box=inside, box_ordering=status)
 
 
+def frozen_digest(path, payload):
+    digest = digest_bytes(payload).hexdigest()
+    receipt = path.with_suffix(".sha256")
+    if not receipt.is_file() or receipt.read_text().strip() != f"{digest}  {path.name}":
+        raise ValueError(f"Frozen prediction does not match the recorded checksum at {receipt}")
+    return digest
+
+
+def write_frozen(path, report):
+    receipt = path.with_suffix(".sha256")
+    if receipt.exists():
+        raise FileExistsError(receipt)
+    payload = (json.dumps(report, indent=2, allow_nan=False) + "\n").encode()
+    with path.open("xb") as stream:
+        stream.write(payload)
+    with receipt.open("x") as stream:
+        stream.write(f"{digest_bytes(payload).hexdigest()}  {path.name}\n")
+
+
 def score(frozen, archive, *, pressure=False):
-    comparison = json.loads(frozen.read_text())
+    payload = frozen.read_bytes()
+    registered_digest = frozen_digest(frozen, payload)
+    comparison = json.loads(payload)
     if (comparison["target"] != "DDO 52" or comparison["primary_arcsec"] != list(PRIMARY)
             or comparison["primary_map"] != "natural" or comparison["primary_halo"] != "nfw_plus_baryons"
             or comparison["archive_sha256"] != ARCHIVE_SHA256 or sha256(archive) != ARCHIVE_SHA256):
@@ -223,7 +247,7 @@ def score(frozen, archive, *, pressure=False):
         subset = [r for r in rows if (r["weighting"], r["halo_model"]) == (weighting, model)]
         ordering = sorted({r["box_ordering"] for r in subset})
         across_offsets.setdefault(weighting, {})[model] = ordering
-    report = dict(frozen_sha256=sha256(frozen), archive_sha256=ARCHIVE_SHA256, primary_arcsec=list(PRIMARY),
+    report = dict(frozen_sha256=registered_digest, archive_sha256=ARCHIVE_SHA256, primary_arcsec=list(PRIMARY),
                 circular_speed_km_s=[float(v) if np.isfinite(v) else None for v in speed],
                 marginal_error_km_s=[float(e) if np.isfinite(e) else None for e in error], observation=observed,
                 primary=primary, orderings_across_halo_offsets=across_offsets, sensitivity=rows)
@@ -255,7 +279,9 @@ if __name__ == "__main__":
     for cmd in (freezing, scoring):
         cmd.add_argument("output", type=Path)
     args = parser.parse_args()
-    report = freeze(args.run) if args.action == "freeze" else score(args.frozen, args.archive, pressure=args.pressure)
-    payload = json.dumps(report, indent=2, allow_nan=False)
-    with args.output.open("x") as stream:
-        stream.write(payload + "\n")
+    if args.action == "freeze":
+        write_frozen(args.output, freeze(args.run))
+    else:
+        report = score(args.frozen, args.archive, pressure=args.pressure)
+        with args.output.open("x") as stream:
+            stream.write(json.dumps(report, indent=2, allow_nan=False) + "\n")
