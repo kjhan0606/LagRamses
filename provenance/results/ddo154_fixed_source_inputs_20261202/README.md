@@ -28,6 +28,14 @@ The job requests four CPUs, 96 GiB, and one hour. It writes one HDF5 snapshot pe
 
 Local checks verified the exact namelist pair and the full force readback and rotation analysis on a synthetic HDF5 snapshot pair. The compiled DDO 154 run awaits submission.
 
+### Grammar submission preflight
+
+On 3 December 2026, Grammar accepted the default two-case request in partition \`normal\` through \`sbatch --test-only\` with source revision \`3b1ac179cb23ca24802e5fb060bb86bc67162dfb\`. The test identifier was absent from the scheduler after validation. The actual run awaits approval. Runtime module loading, executable and observation checksums, Python imports, and the run and log paths passed checks on Grammar. The shared filesystem had 44.92 TiB free.
+
+We rendered both effective namelists from the pinned source and confirmed byte equality after substituting the QUMOND switch. The settings specify a uniform \(256^3\) grid in a 64 kpc periodic box, a static baryonic source and one main step. Both cases request one snapshot at scale factor 1 through periodic output, with the dummy \`aout=1.1\` and the backup clock disabled over the run. The two snapshots should total 7.17 GB. The solver will stage the effective namelists under \`/gpfs/kjhan/RAR_QUMOND/runs/ddo154_fixed_field_JOBID/{newtonian,qumond}/effective.nml\`. The Newtonian run measures the baryonic force for the comparison with the separate NFW halo prediction.
+
+The rendered SHA-256 values are \`c8902ff85aa5a2b5f2cd0e7908204ff7156426acf27ab8e413e764cea9e3dfe2\` for the Newtonian case and \`d3a5c357639fec54b3ca3e575bde8e4b3ae79953966919de6f2bda754ea83575\` for QUMOND.
+
 ## External-field comparison
 
 The [same runner](../../tools/ddo154_fixed_field.sbatch) accepts `--external-fields` after the full Git revision. The six cases use the same stellar and atomic gas mass source, mesh, and boundary conditions. Two cases give the Newtonian baryonic and isolated QUMOND references. Four QUMOND cases use two Newtonian environmental magnitudes in two directions. The field points along the \(x\) axis in the disc or the \(z\) axis normal to the disc. The adopted magnitudes are \(1.06\times10^{-11}\) and \(8.19\times10^{-11}\,\mathrm{cm\,s^{-2}}\), from \(\log_{10}(g_{\rm N,ext}/a_0)=-3.052\) and \(-2.166\) in the no-clustering and maximum-clustering prescriptions. The directions are sensitivity cases for the same observational magnitudes. [Environment estimates and analytic comparison](../rar_qumond_efe_reference_20261203/README.md)
