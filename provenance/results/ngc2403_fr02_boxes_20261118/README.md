@@ -48,3 +48,11 @@ We test a common velocity scale by measuring the factor needed to set the mean r
 | 1324373 | `a717f9e` | Inner and outer velocity scales and logarithmic acceleration residuals |
 
 All five jobs completed with exit code 0. The two grid records preserve the masses and the comparison with the compiled lagRamses reference. The residual and population directories each include a checksum manifest for the original result tables and figures. The calculations use a prescribed disc at a single epoch. The conclusions apply to the adopted gas profile, stellar distribution, and force law for NGC 2403. A comparison of cosmological galaxy formation requires live galaxy simulations.
+
+## Cell-width sensitivity at fixed box size
+
+The [prepared Grammar calculation](../../tools/ngc2403_fr02_resolution.sbatch) holds the box side at 64 kpc and changes the uniform cell width from 0.25 to 0.125 to 0.0625 kpc. It evaluates both stellar mass-to-light ratios on the same 64 radii. The gas and stellar profiles, taper and physical vertical heights remain fixed. The source samples the surface density at cell centres and averages the exponential vertical profile in each cell. The report retains the resulting masses at each width to measure the density quadrature error.
+
+The same reflection-even Newtonian and QUMOND operators run at each width. The 0.125 kpc calculation must reproduce the archived compiled reference at both stellar normalizations. The comparison holds the nominal halo acceleration inferred from photometry fixed as the Newtonian field of the baryons changes. The per-ring output includes signed speed changes, changes in the model separation and speed changes relative to the published marginal errors. The 64 kpc test measures sensitivity to cell width in the periodic box. The finite-box effect at large radii and the adopted physical gas and stellar thicknesses remain separate limitations.
+
+The spacing-dependent operators reproduce the independent full periodic FFT Newtonian potential and phantom source on two synthetic grids. The default width reproduces the legacy operator exactly. The staged job requests four CPUs, 12 GiB and 30 minutes, reads the archived input tables, and writes compact radial tables with no full snapshots. The finest solve holds a \(512^3\) octant in memory. The galaxy calculation awaits submission.

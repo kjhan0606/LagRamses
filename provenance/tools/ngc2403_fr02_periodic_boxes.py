@@ -25,11 +25,11 @@ def slabs(n):
         yield slice(lower, min(lower + SLAB, n))
 
 
-def poisson(rhs, workers):
+def poisson(rhs, workers, *, dx=DX):
     """Invert the seven-point periodic Laplacian in its reflection-even subspace."""
     n = rhs.shape[0]
     spec = fft.dctn(rhs, type=2, norm="ortho", overwrite_x=True, workers=workers)
-    eigen = -4 * np.sin(np.pi * np.arange(n) / (2 * n))**2 / DX**2
+    eigen = -4 * np.sin(np.pi * np.arange(n) / (2 * n))**2 / dx**2
     yz = eigen[:, None] + eigen[None, :]
     for block in slabs(n):
         denom = eigen[block, None, None] + yz
@@ -45,22 +45,22 @@ def reflect(indices, n):
     return np.minimum(folded, 2 * n - 1 - folded)
 
 
-def force_on_slab(tile, axis):
+def force_on_slab(tile, axis, *, dx=DX):
     indices = [slice(2, -2)] * 3
     def view(offset):
         indices[axis] = slice(2 + offset, tile.shape[axis] - 2 + offset)
         return tile[tuple(indices)]
-    return ((view(-1) - view(1)) * 8 - (view(-2) - view(2))) / (12 * DX)
+    return ((view(-1) - view(1)) * 8 - (view(-2) - view(2))) / (12 * dx)
 
 
-def phantom_rhs(phi, a0, rhs):
+def phantom_rhs(phi, a0, rhs, *, dx=DX):
     """Add -div[(nu-1)g_N] to the baryonic Poisson RHS, in place."""
     n = len(phi)
     yz = reflect(np.arange(-3, n + 3), n)
     for block in slabs(n):
         x = reflect(np.arange(block.start - 3, block.stop + 3), n)
         tile = phi[np.ix_(x, yz, yz)]
-        force = [force_on_slab(tile, axis) for axis in range(3)]
+        force = [force_on_slab(tile, axis, dx=dx) for axis in range(3)]
         norm = np.hypot(np.hypot(force[0], force[1]), force[2])
         nu1 = 0.5 * (np.sqrt(1 + 4 / np.maximum(norm / a0, 1.e-30)) - 1)
         for axis, component in enumerate(force):
@@ -68,11 +68,11 @@ def phantom_rhs(phi, a0, rhs):
             left = [slice(1, -1)] * 3
             right = left.copy()
             left[axis], right[axis] = slice(None, -2), slice(2, None)
-            rhs[block] -= (component[tuple(right)] - component[tuple(left)]) / (2 * DX)
+            rhs[block] -= (component[tuple(right)] - component[tuple(left)]) / (2 * dx)
 
 
-def disc_source(stars, gas, contract, ml, n):
-    coord = (np.arange(n) + 0.5) * DX
+def disc_source(stars, gas, contract, ml, n, *, dx=DX):
+    coord = (np.arange(n) + 0.5) * dx
     radius = np.hypot(coord[:, None], coord[None, :])
     sigma_s = np.interp(radius, *stars.T, right=0) * (ml / contract['stellar_mass_to_light'])
     sigma_g = np.interp(radius, *gas.T)
@@ -80,11 +80,11 @@ def disc_source(stars, gas, contract, ml, n):
     upper = contract['gas_taper_end_code']
     sigma_g *= np.clip((upper - radius) / (upper - lower), 0, 1)
     def vertical(height):
-        return np.exp(-(coord - DX/2) / height) * (-np.expm1(-DX/height)) / (2 * DX)
+        return np.exp(-(coord - dx/2) / height) * (-np.expm1(-dx/height)) / (2 * dx)
     z_s = vertical(contract['star_exp_scaleheight_code'])
     z_g = vertical(contract['gas_exp_scaleheight_code'])
     mass_unit = contract['unit_density_g_cm3'] * contract['unit_length_cm']**3 / 1.98847e33
-    masses = [float(8 * s.sum() * z.sum() * DX**3 * mass_unit)
+    masses = [float(8 * s.sum() * z.sum() * dx**3 * mass_unit)
               for s, z in [(sigma_s, z_s), (sigma_g, z_g)]]
     def rhs():
         array = np.empty((n, n, n))
@@ -95,7 +95,7 @@ def disc_source(stars, gas, contract, ml, n):
     return rhs, masses
 
 
-def ring_speeds(phi, radii, unit_length, unit_time):
+def ring_speeds(phi, radii, unit_length, unit_time, *, dx=DX):
     # Mirror phi back onto the full x,y plane before taking its gradient.
     # The two z cells bracketing the midplane have identical in-plane forces.
     plane = phi[:, :, 0]
@@ -104,7 +104,7 @@ def ring_speeds(phi, radii, unit_length, unit_time):
     full_n = len(plane)
     az = 2 * np.pi * np.arange(64) / 64
     cx, cy = np.cos(az), np.sin(az)
-    radius_cells = radii[:, None] * KPC_CM / unit_length / DX
+    radius_cells = radii[:, None] * KPC_CM / unit_length / dx
     x = (full_n - 1) / 2 + radius_cells * cx
     y = (full_n - 1) / 2 + radius_cells * cy
     ix, iy = np.floor(x).astype(int), np.floor(y).astype(int)
@@ -112,7 +112,7 @@ def ring_speeds(phi, radii, unit_length, unit_time):
     inward = np.zeros_like(x)
     for axis, direction in enumerate((cx, cy)):
         grad = ((np.roll(plane, 1, axis) - np.roll(plane, -1, axis)) * 8 -
-                (np.roll(plane, 2, axis) - np.roll(plane, -2, axis))) / (12 * DX)
+                (np.roll(plane, 2, axis) - np.roll(plane, -2, axis))) / (12 * dx)
         val = ((1 - fx) * ((1 - fy) * grad[ix, iy] + fy * grad[ix, iy + 1]) +
                fx * ((1 - fy) * grad[ix + 1, iy] + fy * grad[ix + 1, iy + 1]))
         inward -= direction * val
@@ -122,18 +122,18 @@ def ring_speeds(phi, radii, unit_length, unit_time):
     return np.sqrt(accel_cgs * radii * KPC_CM) / 1.e5
 
 
-def solve_disc(stars, gas, contract, ml, n, radii, unit_time, workers):
+def solve_disc(stars, gas, contract, ml, n, radii, unit_time, workers, *, dx=DX):
     unit_length = contract['unit_length_cm']
     a0 = 1.2e-8 / (unit_length / unit_time**2)
-    make_rhs, masses = disc_source(stars, gas, contract, ml, n)
-    phi = poisson(make_rhs(), workers)
-    vb = ring_speeds(phi, radii, unit_length, unit_time)
+    make_rhs, masses = disc_source(stars, gas, contract, ml, n, dx=dx)
+    phi = poisson(make_rhs(), workers, dx=dx)
+    vb = ring_speeds(phi, radii, unit_length, unit_time, dx=dx)
     rhs = make_rhs()
-    phantom_rhs(phi, a0, rhs)
+    phantom_rhs(phi, a0, rhs, dx=dx)
     del phi
-    total_phi = poisson(rhs, workers)
+    total_phi = poisson(rhs, workers, dx=dx)
     del rhs
-    vq = ring_speeds(total_phi, radii, unit_length, unit_time)
+    vq = ring_speeds(total_phi, radii, unit_length, unit_time, dx=dx)
     return masses, vb, vq
 
 
