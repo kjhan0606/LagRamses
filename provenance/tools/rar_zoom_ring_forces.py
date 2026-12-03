@@ -47,10 +47,11 @@ def take_cells(dataset, cell_rows):
 
 
 def leaf_forces(handle, points, levelmin, levelmax):
-    """Follow the stored son flags and read only the sampled leaf accelerations."""
+    """Return the storage level, row and acceleration of each sampled leaf."""
     if not 1 <= levelmin <= levelmax <= 22:
         raise ValueError("AMR levels exceed the supported 64-bit coordinate key range")
     level_at_point = np.zeros(len(points), dtype=int)
+    row_at_point = np.empty(len(points), dtype=np.int64)
     force_at_point = np.empty((len(points), 3))
     active = np.arange(len(points))
     for level in range(levelmin, levelmax + 1):
@@ -72,10 +73,11 @@ def leaf_forces(handle, points, levelmin, levelmax):
                 raise ValueError(f"Level {level} has inconsistent gravity and mesh arrays")
             force_at_point[finished] = np.column_stack([take_cells(axis, cell_rows[is_leaf]) for axis in axes])
             level_at_point[finished] = level
+            row_at_point[finished] = cell_rows[is_leaf]
         active = active[~is_leaf]
     if len(active) or not np.isfinite(force_at_point).all():
         raise ValueError("Missing leaf or nonfinite force in the sampled region")
-    return level_at_point, force_at_point
+    return level_at_point, row_at_point, force_at_point
 
 
 def measure(snapshot, radii, heights, center, normal, azimuths):
@@ -114,10 +116,12 @@ def measure(snapshot, radii, heights, center, normal, azimuths):
         positions = (center + displacement.reshape(-1, 3) / physical_box_kpc) % 1
         positions = np.minimum(positions, np.nextafter(1., 0.))
         levelmin, levelmax = [int(np.asarray(attrs[key]).item()) for key in ("levelmin", "nlevelmax")]
-        levels, forces = leaf_forces(handle, np.vstack((center, positions)), levelmin, levelmax)
+        levels, rows, forces = leaf_forces(handle, np.vstack((center, positions)), levelmin, levelmax)
 
     shape = (len(heights), len(radii), azimuths)
-    leaf_levels = levels[1:].reshape(shape)
+    leaf_addresses = np.column_stack((levels[1:], rows[1:])).reshape(*shape, 2)
+    leaf_levels = leaf_addresses[..., 0]
+    center_address = (levels[0], rows[0])
     physical_force = (forces[1:] - forces[0]).reshape(*shape, 3) * force_unit_si
     g_radial = -np.sum(physical_force * radial, axis=-1)
     g_tangent = np.sum(physical_force * tangent, axis=-1)
@@ -125,12 +129,18 @@ def measure(snapshot, radii, heights, center, normal, azimuths):
     for i, height in enumerate(heights):
         for j, radius in enumerate(radii):
             level, count = np.unique(leaf_levels[i, j], return_counts=True)
+            addresses = leaf_addresses[i, j]
+            _, leaf_counts = np.unique(addresses, axis=0, return_counts=True)
+            center_samples = np.count_nonzero(np.all(addresses == center_address, axis=1))
             cell = physical_box_kpc / np.exp2(leaf_levels[i, j])
             inward = float(np.median(g_radial[i, j]))
             speed = float(np.sqrt(radius * M_PER_KPC * inward) / 1000) if inward > 0 else None
             rings.append({
                 "radius_physical_kpc": float(radius), "height_physical_kpc": float(height),
                 "azimuths_by_leaf_level": {str(k): int(n) for k, n in zip(level, count)},
+                "distinct_leaf_cells": len(leaf_counts),
+                "max_azimuths_in_one_leaf": int(leaf_counts.max()),
+                "azimuths_in_center_leaf": int(center_samples),
                 "cell_width_physical_min_median_max_kpc": list(map(float, (cell.min(), np.median(cell), cell.max()))),
                 "inward_force_median_m_s2": inward,
                 "outward_or_zero_force_azimuths": int(np.count_nonzero(g_radial[i, j] <= 0)),

@@ -1,0 +1,97 @@
+{
+  "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/lcdm_z0_group205_zoom_1272151/output_00001/data_00001.h5",
+  "scale_factor": 1.0000000000000007,
+  "center_box": [
+    0.42265878234647797,
+    0.3715417312034813,
+    0.39134076953868435
+  ],
+  "disc_normal": [
+    0.0,
+    0.0,
+    1.0
+  ],
+  "azimuths_per_ring": 64,
+  "rings": [
+    {
+      "radius_physical_kpc": 1.06,
+      "height_physical_kpc": 0.0,
+      "azimuths_by_leaf_level": {
+        "9": 64
+      },
+      "distinct_leaf_cells": 1,
+      "max_azimuths_in_one_leaf": 64,
+      "azimuths_in_center_leaf": 64,
+      "cell_width_physical_min_median_max_kpc": [
+        72.4883079528809,
+        72.4883079528809,
+        72.4883079528809
+      ],
+      "inward_force_median_m_s2": 0.0,
+      "outward_or_zero_force_azimuths": 64,
+      "radial_force_rms_about_median_m_s2": 0.0,
+      "tangential_force_rms_m_s2": 0.0,
+      "force_equivalent_speed_km_s": null
+    },
+    {
+      "radius_physical_kpc": 5.0,
+      "height_physical_kpc": 0.0,
+      "azimuths_by_leaf_level": {
+        "9": 64
+      },
+      "distinct_leaf_cells": 1,
+      "max_azimuths_in_one_leaf": 64,
+      "azimuths_in_center_leaf": 64,
+      "cell_width_physical_min_median_max_kpc": [
+        72.4883079528809,
+        72.4883079528809,
+        72.4883079528809
+      ],
+      "inward_force_median_m_s2": 0.0,
+      "outward_or_zero_force_azimuths": 64,
+      "radial_force_rms_about_median_m_s2": 0.0,
+      "tangential_force_rms_m_s2": 0.0,
+      "force_equivalent_speed_km_s": null
+    },
+    {
+      "radius_physical_kpc": 10.0,
+      "height_physical_kpc": 0.0,
+      "azimuths_by_leaf_level": {
+        "9": 64
+      },
+      "distinct_leaf_cells": 1,
+      "max_azimuths_in_one_leaf": 64,
+      "azimuths_in_center_leaf": 64,
+      "cell_width_physical_min_median_max_kpc": [
+        72.4883079528809,
+        72.4883079528809,
+        72.4883079528809
+      ],
+      "inward_force_median_m_s2": 0.0,
+      "outward_or_zero_force_azimuths": 64,
+      "radial_force_rms_about_median_m_s2": 0.0,
+      "tangential_force_rms_m_s2": 0.0,
+      "force_equivalent_speed_km_s": null
+    },
+    {
+      "radius_physical_kpc": 20.87,
+      "height_physical_kpc": 0.0,
+      "azimuths_by_leaf_level": {
+        "9": 64
+      },
+      "distinct_leaf_cells": 2,
+      "max_azimuths_in_one_leaf": 51,
+      "azimuths_in_center_leaf": 51,
+      "cell_width_physical_min_median_max_kpc": [
+        72.4883079528809,
+        72.4883079528809,
+        72.4883079528809
+      ],
+      "inward_force_median_m_s2": 0.0,
+      "outward_or_zero_force_azimuths": 51,
+      "radial_force_rms_about_median_m_s2": 1.3623152304445006e-12,
+      "tangential_force_rms_m_s2": 5.266520046307299e-13,
+      "force_equivalent_speed_km_s": null
+    }
+  ]
+}

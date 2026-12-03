@@ -59,6 +59,23 @@ python provenance/tools/rar_zoom_ring_forces.py SNAPSHOT NEW_RINGS.json \
 
 A synthetic two-level periodic snapshot recovered the expected wrapped ring positions, mixed leaf coverage, forces and physical cell widths at scale factor 0.5. The code rejected a refined cell with a missing deeper leaf. Direct field reads from one stored leaf per level in the archived stellar/AGN snapshot matched the traced forces exactly. This prepares the spatial and force-sampling checks for future cosmological zoom snapshots. [Archived stellar and AGN output](../rar_native_sink_1279535/README.md)
 
+#### Readback from the evolved Group 205 feasibility run
+
+The ring reader also counts the distinct stored leaf cells at each radius, the largest number of azimuths sharing a leaf, and the number that share the centre's leaf. It identifies a leaf by its level and its row within that level. These counts show repeated samples of the stored field. They do not measure force convergence.
+
+The [readback](group205_z0_ring_readback.json) uses the final DMO snapshot of Grammar job 1272151 and the selected halo centre in the zoom frame from analysis job 1272778. It places 64 equally spaced samples per ring in a box-aligned plane through that centre, with normal `(0, 0, 1)`. The plane serves as a geometry check because the snapshot has no disc. Each sample lies at level 9 with a cell width of 72.49 kpc.
+
+| Radius (kpc) | Distinct leaf cells | Azimuths sharing the centre's leaf |
+|---:|---:|---:|
+| 1.06 | 1 | 64 |
+| 5.00 | 1 | 64 |
+| 10.00 | 1 | 64 |
+| 20.87 | 2 | 51 |
+
+Sampling the centre's leaf returns the same stored acceleration as at the centre, so the centre-subtracted force is zero at those samples. The median inward force is zero on all four rings and yields no force-equivalent speed. The measurement confirms that this feasibility run cannot resolve the radii used in the NGC 2403 comparison, even though the halo passed the coarse-particle contamination check. The final Group 434 snapshot will need its own cell-occupancy and force-convergence measurements.
+
+A direct coordinate calculation reproduced the four level-9 cell histograms. A separate two-level fixture verified shared samples when a ring crosses a refinement boundary and the periodic face. The HDF5 snapshot path and the exact centre are in the JSON. The original run manifest records snapshot SHA-256 `ddc50bec7b13f7c4fcdc1e68d17d9073a90ad3951dab737876b45c99b9e7a2fc`. The centre's source is `/gpfs/kjhan/RAR_QUMOND/analysis/lcdm_z0_group205_zoom_contamination_shifted_1272778/summary.json`, with SHA-256 `87fbce2bb4af01eea30756aa31dffa98fc893c1924db3a0c2f546ded1d4e1585`.
+
 ### Ellipsoid covering the full traced cells
 
 We reconstructed the geometric mask from the center and quadratic-form matrix in the original MUSIC log. The calculation adds one finest-cell width to each principal semiaxis, applies minimum-image coordinates and tests the first child-cell center in each oct. An accepted oct marks eight cells. The reconstructed counts match the stored counts in all 2,196 traced parent cells, including the twelve incomplete blocks. The reconstruction gives 43,848,592 marked cells across the entire fine mask, compared with 43,848,568 in the GRAFIC file. The geometry uses the log's six-decimal coefficients and double-precision arithmetic. [Design script](design_enclosing_ellipsoid.py) · [Full measurements and coefficients](ellipsoid_design.json)
