@@ -113,3 +113,9 @@ The comparison with the compiled run checks the two completion records and produ
 ~~~sh
 python provenance/tools/ddo52_force_resolution.py NEW_BRIDGE.json --bridge COMPILED_RUN REFERENCE_RUN
 ~~~
+
+### Stellar luminosity normalization
+
+The same reference runner accepts `--photometry` as the second batch argument after the Git revision. It holds the mesh at 256³ and the stellar profile shape and gas map fixed. At M/L = 0.5, the stellar mass is rescaled from the baseline 9.467 × 10⁷ solar masses to the S⁴G asymptotic estimate of 8.656 × 10⁷ solar masses or the Dale aperture estimate of 1.605 × 10⁸ solar masses. The calculation treats the published fluxes as alternative normalizations of the same profile. The estimates share the same Spitzer observation and do not define independent statistical errors. [Photometry and mass conversion](../ddo52_stellar_source_20261203/README.md)
+
+For each normalization and gas reduction, the solver recalculates the Newtonian baryonic field and the QUMOND phantom-density field. The halo comparison first retains the original nominal halo forces. A second comparison estimates new halo parameters from the rescaled stellar mass and repeats the declared grid of relation and concentration offsets. The two comparisons distinguish the change due to the stellar force from the change due to reassignment of the halo. The calculation records the signed curvature differences at the registered triplet and uses no observed velocities. It produces compact tables and no snapshots. [Reference runner](../../tools/ddo52_force_resolution.sbatch)

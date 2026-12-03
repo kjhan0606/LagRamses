@@ -93,8 +93,10 @@ def setup(root, meta):
             (case / "effective.nml").write_text(effective)
 
 
-def density_reference(path, source, cells, masses):
+def density_reference(path, source, cells, masses, *, stellar_scale=1.):
     """Average the piecewise constant map by rectangle intersections on each horizontal axis."""
+    if not np.isfinite(stellar_scale) or stellar_scale <= 0:
+        raise ValueError("Stellar density scale must be finite and positive")
     opener = gzip.open if path.suffix == ".gz" else open
     with opener(path, "rt") as stream:
         if stream.readline().strip() != "LAGRAMSES_DISC_MAP_V1":
@@ -104,6 +106,7 @@ def density_reference(path, source, cells, masses):
         if n != source["pixels_per_axis"] or step != source["step_kpc"]/source["box_kpc"]:
             raise ValueError("Map geometry disagrees with manifest")
         surface = np.loadtxt(stream).reshape(n, n, 2)
+    surface[:, :, 0] *= stellar_scale
     dx = 1 / cells
     edges = (np.arange(cells + 1) - cells/2) * dx
     pixel_edges = (np.arange(n + 1) - n/2) * step

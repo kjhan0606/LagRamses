@@ -47,33 +47,45 @@ def gap_rows(weighting, by_mesh):
             )
 
 
-def profiles(output):
+def source_inputs():
     metadata = json.loads((MAPS / "sources.json").read_text())
     source = metadata["source"]
     light = json.loads(LIGHT.read_text())
+    if sha256(LIGHT) != metadata["stars"]["input_sha256"]["summary.json"]:
+        raise ValueError("Stellar photometry differs from the source map provenance")
     angles = np.asarray(light["ring_centers_arcsec"])
     np.testing.assert_array_equal(angles, np.arange(9, 109, 9))
     radii = angles * light["kpc_per_arcsec"]
     primary = np.flatnonzero(np.isin(angles, PRIMARY))
-    stellar_mass = light["mass_Msun_ML05"]["measured_inner_plus_outer_exponential"]
-    a0_code = A0_CGS * UNITS_TIME_S**2 / source["unit_length_cm"]
+    return metadata, source, light, angles, radii, primary
 
+
+def mass_map(metadata, weighting):
+    gas = metadata["gas"][weighting]
+    path = MAPS / f"{weighting}_disc_map_code.dat.gz"
+    if sha256(path) != gas["packed_map_sha256"]:
+        raise ValueError(f"Unexpected prepared mass map {path}")
+    return path, metadata["stars"]["mass_msun"], gas["gas_mass_with_helium_msun"]
+
+
+def radial_fields(path, source, mesh, radii, stellar_mass, gas_mass, *, stellar_scale=1.):
+    masses = [stellar_mass * stellar_scale, gas_mass]
+    density = density_reference(path, source, mesh, masses, stellar_scale=stellar_scale)
+    a0_code = A0_CGS * UNITS_TIME_S**2 / source["unit_length_cm"]
+    forces = discrete_reference(density, 1 / mesh, a0_code)
+    return {model: ring_accelerations(force, radii, source)[0][0]
+            for model, force in zip(MODELS, forces, strict=True)}
+
+
+def profiles(output):
+    metadata, source, light, angles, radii, primary = source_inputs()
+    stellar_mass = light["mass_Msun_ML05"]["measured_inner_plus_outer_exponential"]
     rings, gaps = [], []
     for weighting in REDUCTIONS:
-        gas = metadata["gas"][weighting]
-        path = MAPS / f"{weighting}_disc_map_code.dat.gz"
-        if sha256(path) != gas["packed_map_sha256"]:
-            raise ValueError(f"Unexpected prepared mass map {path}")
-        masses = [metadata["stars"]["mass_msun"], gas["gas_mass_with_helium_msun"]]
+        path, map_stars, gas_mass = mass_map(metadata, weighting)
         by_mesh = {}
         for mesh in MESHES:
-            density = density_reference(path, source, mesh, masses)
-            forces = discrete_reference(density, 1 / mesh, a0_code)
-            radial = {
-                model: ring_accelerations(force, radii, source)[0][0]
-                for model, force in zip(MODELS, forces, strict=True)
-            }
-            del density, forces
+            radial = radial_fields(path, source, mesh, radii, map_stars, gas_mass)
             nominal, scenarios, _ = halo_predictions(radii, primary, stellar_mass, radial["newtonian"], weighting)
             q = contrast(radii[primary], radial["qumond"][primary])
             if q is None:
@@ -99,6 +111,64 @@ def profiles(output):
         "smallest_fine_gap_dex": min(abs(row["gap_512_dex"]) for row in gaps),
         "scope": "periodic reference, fixed source and halo family, no observed velocities",
     }, indent=2, allow_nan=False) + "\n")
+
+
+def photometry_profiles(output):
+    metadata, source, light, angles, radii, primary = source_inputs()
+    stellar_masses = light["mass_Msun_ML05"]
+    baseline = "measured_inner_plus_outer_exponential"
+    photometries = (baseline, "S4G_asymptotic", "Dale_aperture")
+    mesh = 256
+    profiles = []
+    comparisons = []
+    for weighting in REDUCTIONS:
+        path, map_stars, gas_mass = mass_map(metadata, weighting)
+        for method in photometries:
+            stellar_mass = stellar_masses[method]
+            stellar_scale = stellar_mass / stellar_masses[baseline]
+            radial = radial_fields(path, source, mesh, radii, map_stars, gas_mass, stellar_scale=stellar_scale)
+            adjusted_halo, scenarios, rvir = halo_predictions(
+                radii, primary, stellar_mass, radial["newtonian"], weighting
+            )
+            if method == baseline:
+                baseline_halo_force = {
+                    model: force - radial["newtonian"] for model, force in adjusted_halo.items()
+                }
+                baseline_is_calibrated = bool(np.all(radii[primary] > .01 * rvir)
+                                              and np.all(radii[primary] < rvir))
+            fixed_halo = {model: radial["newtonian"] + force for model, force in baseline_halo_force.items()}
+            q = contrast(radii[primary], radial["qumond"][primary])
+            if q is None:
+                raise ValueError("Expected positive QUMOND acceleration on the primary triplet")
+            for row in scenarios:
+                for halo, column in HALO_COLUMNS.items():
+                    h = row[column]
+                    comparisons.append(dict(
+                        weighting=weighting, photometry=method, stellar_scale=stellar_scale,
+                        stellar_mass_msun=stellar_mass, halo=halo, halo_assignment="from_rescaled_light",
+                        stellar_offset_dex=row["stellar_offset_dex"],
+                        concentration_offset_dex=row["concentration_offset_dex"],
+                        qumond_contrast_dex=q, halo_contrast_dex=h,
+                        qumond_minus_halo_dex=q - h if h is not None else None,
+                    ))
+            for model, force in fixed_halo.items():
+                h = (contrast(radii[primary], force[primary])
+                     if model != "dc14_plus_baryons" or baseline_is_calibrated else None)
+                comparisons.append(dict(
+                    weighting=weighting, photometry=method, stellar_scale=stellar_scale,
+                    stellar_mass_msun=stellar_mass, halo=model.removesuffix("_plus_baryons"),
+                    halo_assignment="fixed_baseline_nominal", stellar_offset_dex=0., concentration_offset_dex=0.,
+                    qumond_contrast_dex=q, halo_contrast_dex=h,
+                    qumond_minus_halo_dex=q - h if h is not None else None,
+                ))
+            for model, force in (radial | adjusted_halo).items():
+                for angle, radius, value in zip(angles, radii, force, strict=True):
+                    profiles.append(dict(weighting=weighting, photometry=method, stellar_scale=stellar_scale,
+                                         model=model, angle_arcsec=angle, radius_kpc=radius, g_m_s2=value))
+            print(f"{weighting} {method} {stellar_scale:.6g} QUMOND contrast {q:.10g} dex", flush=True)
+
+    write_csv(output / "photometry_rings.csv", profiles)
+    write_csv(output / "photometry_gaps.csv", comparisons)
 
 
 def checked_products(run, marker, products):
@@ -218,9 +288,13 @@ def bridge(native_run, reference_run, output):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="Run directory or new bridge JSON file")
-    parser.add_argument("--bridge", type=Path, nargs=2, metavar=("COMPILED_RUN", "REFERENCE_RUN"))
+    actions = parser.add_mutually_exclusive_group()
+    actions.add_argument("--bridge", type=Path, nargs=2, metavar=("COMPILED_RUN", "REFERENCE_RUN"))
+    actions.add_argument("--photometry", action="store_true", help="Hold the mesh fixed and vary stellar light")
     args = parser.parse_args()
     if args.bridge:
         bridge(*args.bridge, args.output)
+    elif args.photometry:
+        photometry_profiles(args.output)
     else:
         profiles(args.output)
