@@ -258,9 +258,9 @@ contains
     ierr=0
   end subroutine
 
-  ! Restarted flexible GMRES for L phi = rhs on the volume-weighted zero-mean
-  ! space. A two-point face diagonal preconditions the reconstructed operator;
-  ! this is not an AMR multigrid preconditioner.
+  ! Restarted right-preconditioned GMRES for L phi = rhs on the
+  ! volume-weighted zero-mean space. The preconditioner divides by the fixed
+  ! two-point face diagonal and projects out the volume-weighted mean.
   ! Success requires the independently recomputed, unpreconditioned residual.
   subroutine composite_solve(mesh,rhs,x,rtol,maxiter,restart,iterations,relative_residual,ierr)
     type(composite_mesh_t),intent(in)::mesh
@@ -269,7 +269,7 @@ contains
     integer,intent(in)::maxiter,restart
     integer,intent(out)::iterations,ierr
     real(dp),intent(out)::relative_residual
-    real(dp),allocatable::v(:,:),z(:,:),h(:,:),cs(:),sn(:),g(:),y(:),b(:),r(:),w(:),diagonal(:)
+    real(dp),allocatable::v(:,:),h(:,:),cs(:),sn(:),g(:),y(:),b(:),r(:),w(:),diagonal(:)
     real(dp)::bnorm,beta,hn,entry,tmp,radius,volume_sum,mean_rhs
     integer::n,m,f,l,rr,i,j,k,pass,status
     logical::happy
@@ -278,7 +278,7 @@ contains
     if(n<=0.or.size(rhs)/=n.or.size(x)/=n.or.m<1.or.rtol<=0d0.or.rtol>=1d0)return
     if(.not.all(ieee_is_finite(rhs)).or..not.all(ieee_is_finite(x)))return
     if(.not.ieee_is_finite(rtol))return
-    allocate(v(n,m+1),z(n,m),h(m+1,m),cs(m),sn(m),g(m+1),y(m),b(n),r(n),w(n),diagonal(n))
+    allocate(v(n,m+1),h(m+1,m),cs(m),sn(m),g(m+1),y(m),b(n),r(n),w(n),diagonal(n))
     volume_sum=sum(mesh%volume)
     b=-rhs;bnorm=weighted_norm(b)
     if(.not.ieee_is_finite(bnorm))return
@@ -317,8 +317,9 @@ contains
        endif
        h=0d0;g=0d0;g(1)=beta;v(:,1)=r/beta;k=0
        do j=1,min(m,maxiter-iterations)
-          z(:,j)=v(:,j)/diagonal;call project(z(:,j))
-          call composite_apply(mesh,z(:,j),w,status)
+          ! Reuse the residual vector after seeding the Arnoldi basis.
+          r=v(:,j)/diagonal;call project(r)
+          call composite_apply(mesh,r,w,status)
           if(status/=0)return
           w=-w;call project(w)
           ! Two modified Gram-Schmidt passes control loss of orthogonality.
@@ -351,7 +352,10 @@ contains
           endif
           y(i)=(g(i)-dot_product(h(i,i+1:k),y(i+1:k)))/h(i,i)
        enddo
-       x=x+matmul(z(:,1:k),y(1:k));call project(x)
+       ! A fixed linear preconditioner commutes with forming the weighted sum.
+       ! Apply it once here to avoid retaining a second Krylov basis.
+       r=matmul(v(:,1:k),y(1:k))/diagonal;call project(r)
+       x=x+r;call project(x)
        if(.not.all(ieee_is_finite(x)))return
        call composite_apply(mesh,x,w,status)
        if(status/=0)return
