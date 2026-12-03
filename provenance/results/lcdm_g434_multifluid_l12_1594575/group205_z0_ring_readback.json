@@ -6,6 +6,9 @@
     0.3715417312034813,
     0.39134076953868435
   ],
+  "unit_source": "/gpfs/kjhan/RAR_QUMOND/runs/lcdm_z0_group205_zoom_1272151/output_00001/info_00001.txt",
+  "physical_box_kpc": 37045.724671637996,
+  "time_unit_seconds": 4.57244651438837e+17,
   "disc_normal": [
     0.0,
     0.0,
@@ -23,9 +26,9 @@
       "max_azimuths_in_one_leaf": 64,
       "azimuths_in_center_leaf": 64,
       "cell_width_physical_min_median_max_kpc": [
-        72.4883079528809,
-        72.4883079528809,
-        72.4883079528809
+        72.35493099929296,
+        72.35493099929296,
+        72.35493099929296
       ],
       "inward_force_median_m_s2": 0.0,
       "outward_or_zero_force_azimuths": 64,
@@ -43,9 +46,9 @@
       "max_azimuths_in_one_leaf": 64,
       "azimuths_in_center_leaf": 64,
       "cell_width_physical_min_median_max_kpc": [
-        72.4883079528809,
-        72.4883079528809,
-        72.4883079528809
+        72.35493099929296,
+        72.35493099929296,
+        72.35493099929296
       ],
       "inward_force_median_m_s2": 0.0,
       "outward_or_zero_force_azimuths": 64,
@@ -63,9 +66,9 @@
       "max_azimuths_in_one_leaf": 64,
       "azimuths_in_center_leaf": 64,
       "cell_width_physical_min_median_max_kpc": [
-        72.4883079528809,
-        72.4883079528809,
-        72.4883079528809
+        72.35493099929296,
+        72.35493099929296,
+        72.35493099929296
       ],
       "inward_force_median_m_s2": 0.0,
       "outward_or_zero_force_azimuths": 64,
@@ -83,14 +86,14 @@
       "max_azimuths_in_one_leaf": 51,
       "azimuths_in_center_leaf": 51,
       "cell_width_physical_min_median_max_kpc": [
-        72.4883079528809,
-        72.4883079528809,
-        72.4883079528809
+        72.35493099929296,
+        72.35493099929296,
+        72.35493099929296
       ],
       "inward_force_median_m_s2": 0.0,
       "outward_or_zero_force_azimuths": 51,
-      "radial_force_rms_about_median_m_s2": 1.3623152304445006e-12,
-      "tangential_force_rms_m_s2": 5.266520046307299e-13,
+      "radial_force_rms_about_median_m_s2": 1.3648264823074146e-12,
+      "tangential_force_rms_m_s2": 5.276228194599121e-13,
       "force_equivalent_speed_km_s": null
     }
   ]
