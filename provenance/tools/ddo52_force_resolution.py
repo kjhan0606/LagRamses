@@ -14,6 +14,7 @@ from ddo52_fixed_field import (
     halo_predictions, ring_accelerations, setup,
 )
 from analyze_qumond_spherical_reference import fourth_order_force, periodic_poisson
+from ddo52_prepare_disc_map import OH2015_CENTER, OH2015_INC, OH2015_PA, prepare
 from ddo154_compare_baryon_sources import verify_product
 from ddo154_hi_force import write_csv
 from ngc2403_cpu512_radial_holdout import sha256
@@ -66,9 +67,9 @@ def source_inputs():
     return metadata, source, light, angles, radii, primary
 
 
-def mass_map(metadata, weighting):
+def mass_map(metadata, weighting, directory=MAPS):
     gas = metadata["gas"][weighting]
-    path = MAPS / f"{weighting}_disc_map_code.dat.gz"
+    path = directory / f"{weighting}_disc_map_code.dat.gz"
     if sha256(path) != gas["packed_map_sha256"]:
         raise ValueError(f"Unexpected prepared mass map {path}")
     return path, metadata["stars"]["mass_msun"], gas["gas_mass_with_helium_msun"]
@@ -252,6 +253,46 @@ def photometry_profiles(output):
     write_csv(output / "photometry_gaps.csv", comparisons)
 
 
+def geometry_profiles(output, radio_directory):
+    metadata, source, light, angles, radii, primary = source_inputs()
+    alternate = output / "oh2015"
+    alternate.mkdir()
+    prepare(radio_directory, alternate, center=OH2015_CENTER, inclination=OH2015_INC, position_angle=OH2015_PA)
+    other = json.loads((alternate / "sources.json").read_text())
+    if other["source"] != source or other["stars"] != metadata["stars"]:
+        raise ValueError("Only the H I geometry should change in the DDO 52 geometry comparison")
+    stellar_mass = light["mass_Msun_ML05"]["measured_inner_plus_outer_exponential"]
+    rings, gaps = [], []
+    for weighting in REDUCTIONS:
+        reference_map, _, _ = mass_map(metadata, weighting)
+        alternate_map, _, _ = mass_map(other, weighting, alternate)
+        np.testing.assert_array_equal(
+            np.loadtxt(reference_map, skiprows=2, usecols=(0,)),
+            np.loadtxt(alternate_map, skiprows=2, usecols=(0,)),
+        )
+        by_geometry = {}
+        for label, case, directory in (("iorio2017", metadata, MAPS), ("oh2015", other, alternate)):
+            path, stars, gas = mass_map(case, weighting, directory)
+            radial = radial_fields(path, source, 256, radii, stars, gas)
+            nominal, halos, _ = halo_predictions(radii, primary, stellar_mass, radial["newtonian"], weighting)
+            q = contrast(radii[primary], radial["qumond"][primary])
+            if q is None:
+                raise ValueError("Expected positive QUMOND acceleration on the primary triplet")
+            by_geometry[label] = dict(qumond=q, halos=halos)
+            for model, acceleration in (radial | nominal).items():
+                for angle, radius, value in zip(angles, radii, acceleration, strict=True):
+                    rings.append(dict(weighting=weighting, geometry=label, model=model, angle_arcsec=angle,
+                                      radius_kpc=radius, g_m_s2=value))
+        for halo, identity, (reference, changed) in matched_gaps(by_geometry):
+            gaps.append(dict(
+                weighting=weighting, halo=halo, stellar_offset_dex=identity[0],
+                concentration_offset_dex=identity[1], gap_iorio2017_dex=reference, gap_oh2015_dex=changed,
+                signed_change_dex=changed-reference, same_sign=bool(changed * reference > 0),
+            ))
+    write_csv(output / "geometry_rings.csv", rings)
+    write_csv(output / "geometry_gaps.csv", gaps)
+
+
 def checked_products(run, marker, products):
     if (run / "COMPLETE").read_text().strip() != marker:
         raise ValueError(f"Incomplete DDO 52 run at {run}")
@@ -376,6 +417,8 @@ if __name__ == "__main__":
                          help="Keep the physical cell width fixed and enlarge the periodic box")
     actions.add_argument("--external-field", action="store_true",
                          help="Vary the imposed Newtonian field in the QUMOND source")
+    actions.add_argument("--geometry", type=Path, metavar="RADIO_DIRECTORY",
+                         help="Reproject the H I maps at the alternative literature geometry")
     args = parser.parse_args()
     if args.bridge:
         bridge(*args.bridge, args.output)
@@ -385,5 +428,7 @@ if __name__ == "__main__":
         box_profiles(args.output)
     elif args.external_field:
         external_field_profiles(args.output)
+    elif args.geometry:
+        geometry_profiles(args.output, args.geometry)
     else:
         profiles(args.output)

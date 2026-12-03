@@ -44,6 +44,14 @@ case "${2:-}" in
         complete=DDO52_EXTERNAL_FIELD_COMPLETE
         suffix=external_field
         ;;
+    --geometry)
+        options=(--geometry /home/kjhan/BackUP/rar/data/littlethings/ddo52)
+        products=(geometry_rings.csv geometry_gaps.csv oh2015/sources.json oh2015/hi_structure.csv
+                  oh2015/natural_disc_map_code.dat.gz oh2015/robust_disc_map_code.dat.gz)
+        program='Same archived stars and 0.25 kpc cells, original and alternative H I geometry'
+        complete=DDO52_GEOMETRY_COMPLETE
+        suffix=geometry
+        ;;
     *) exit 2 ;;
 esac
 free=$(df -B1 --output=avail "$base" | tail -1)
@@ -57,7 +65,8 @@ printf '%s\n' "$program" \
     'No RAMSES evolution or snapshots. Outputs are small CSV/JSON files.' \
     "free_bytes=$free" > output_policy.txt
 git -C "$repo" archive "$revision" provenance/tools provenance/results/ddo52_disc_map_20261203 \
-    provenance/results/ddo52_stellar_source_20261203/summary.json | tar -xf -
+    provenance/results/ddo52_stellar_source_20261203/{summary.json,stellar_annuli.csv} \
+    provenance/results/rar_feature_sample_20261203/ddo52_maps.json | tar -xf -
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
 srun --ntasks=1 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B \
     provenance/tools/ddo52_force_resolution.py "$root" "${options[@]}" > analysis.log

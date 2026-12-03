@@ -9,6 +9,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import numpy as np
+from astropy.coordinates import SkyCoord
 from astropy.io import fits
 from astropy.wcs import WCS
 
@@ -26,6 +27,10 @@ N = 256
 STEP = 0.125  # kpc
 ML = 0.5
 KPC_PER_ARCSEC = DISTANCE_MPC * 1000 * np.deg2rad(1 / 3600)
+# Oh et al. 2015, Table 1. The geometry is a sensitivity case for the same H I data.
+OH2015_CENTER = SkyCoord("08h28m28.4s", "+41d51m26.5s")
+OH2015_INC = np.deg2rad(43.)
+OH2015_PA = np.deg2rad(8.2)
 
 
 def stellar_pixels():
@@ -86,7 +91,7 @@ def annular_structure(x, y, mass, reduction, stage, edges):
     return rows
 
 
-def gas_pixels(path, meta, reduction, edges):
+def gas_pixels(path, meta, reduction, edges, *, center=CENTER, inclination=INC, position_angle=PA):
     if sha256(path) != meta["sha256"]:
         raise ValueError(f"Unexpected H I file checksum for {path}")
     with fits.open(path) as hdu:
@@ -96,7 +101,9 @@ def gas_pixels(path, meta, reduction, edges):
     if header["BUNIT"].strip() != "JY/B*M/S" or not np.isfinite(image).all():
         raise ValueError(f"Unexpected H I units or pixel mask in {path}")
     row, col = np.nonzero(image)
-    x, y = disc_plane_arcsec(wcs, col, row)
+    x, y = disc_plane_arcsec(
+        wcs, col, row, center=center, inclination=inclination, position_angle=position_angle
+    )
     x, y = x*KPC_PER_ARCSEC, y*KPC_PER_ARCSEC
     pixel_area = abs(np.linalg.det(wcs.pixel_scale_matrix)) * 3600**2
     beam_area = np.pi * np.prod(meta["beam_arcsec"])/(4*np.log(2))
@@ -149,11 +156,11 @@ def write_map(path, stars, gas):
     return sha256(path)
 
 
-def prepare(radio_directory, output_directory):
+def prepare(radio_directory, output_directory, *, center=CENTER, inclination=INC, position_angle=PA):
     stars, stellar_summary = stellar_pixels()
     summary = dict(stars=stellar_summary, gas={}, geometry=dict(
-        centre_deg=[CENTER.ra.deg, CENTER.dec.deg], distance_mpc=DISTANCE_MPC,
-        inclination_deg=np.rad2deg(INC), pa_deg=np.rad2deg(PA), last_ring_kpc=108*KPC_PER_ARCSEC),
+        centre_deg=[center.ra.deg, center.dec.deg], distance_mpc=DISTANCE_MPC,
+        inclination_deg=np.rad2deg(inclination), pa_deg=np.rad2deg(position_angle), last_ring_kpc=108*KPC_PER_ARCSEC),
         source=dict(box_kpc=BOX_KPC, pixels_per_axis=N, step_kpc=STEP, gravity_type=-6,
                     helium_factor=HELIUM_FACTOR, unit_length_cm=UNIT_LENGTH_CM,
                     unit_density_g_cm3=UNIT_DENSITY, exponential_heights_kpc=[0.196 * 1.53**.633, .2]))
@@ -166,7 +173,9 @@ def prepare(radio_directory, output_directory):
             continue
         path = radio_directory / meta["file"]
         name = {"DDO52_NA_X0_P_R.FITS": "natural", "DDO52_R_X0_P_R.FITS": "robust"}[path.name]
-        gas, rows, info = gas_pixels(path, meta, name, edges)
+        gas, rows, info = gas_pixels(
+            path, meta, name, edges, center=center, inclination=inclination, position_angle=position_angle
+        )
         rings.extend(rows)
         info["packed_map_sha256"] = write_map(output_directory / f"{name}_disc_map_code.dat.gz", stars, gas)
         summary["gas"][name] = info
