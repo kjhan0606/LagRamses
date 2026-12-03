@@ -1,0 +1,146 @@
+{
+  "panel_sha256": "2daf272aa0ace8d1caf70f09496ca59f5d0cf288b826fac9d6d8c8f190a47a2b",
+  "pilot_sha256": "3f4fa07cff646af9113b44fbf22025f8df8de4d15865e6d0f418ed0a8e7e3444",
+  "radius_kpc": [
+    13.0,
+    15.0,
+    17.0
+  ],
+  "radius_arcsec": [
+    837.950775378829,
+    966.8662792832641,
+    1095.7817831876996
+  ],
+  "image_columns": [
+    452,
+    475,
+    498
+  ],
+  "inclination": [
+    {
+      "central_deg": 64.31519699812361,
+      "digitization_band_deg": [
+        62.603189493433206,
+        66.02720450281402
+      ],
+      "dark_rows": [
+        591,
+        592,
+        593,
+        594,
+        595
+      ],
+      "degrees_per_pixel": 0.6848030018761684
+    },
+    {
+      "central_deg": 62.603189493433206,
+      "digitization_band_deg": [
+        60.54878048780466,
+        64.65759849906169
+      ],
+      "dark_rows": [
+        593,
+        594,
+        595,
+        596,
+        597,
+        598
+      ],
+      "degrees_per_pixel": 0.6848030018761684
+    },
+    {
+      "central_deg": 64.65759849906169,
+      "digitization_band_deg": [
+        63.28799249530937,
+        66.02720450281402
+      ],
+      "dark_rows": [
+        591,
+        592,
+        593,
+        594
+      ],
+      "degrees_per_pixel": 0.6848030018761684
+    }
+  ],
+  "position_angle": [
+    {
+      "central_deg": 123.9450305385896,
+      "digitization_band_deg": [
+        122.92476401998886,
+        124.96529705719041
+      ],
+      "dark_rows": [
+        662,
+        663,
+        664,
+        665,
+        666
+      ],
+      "degrees_per_pixel": 0.4081066074403094
+    },
+    {
+      "central_deg": 124.14908384230978,
+      "digitization_band_deg": [
+        122.92476401998886,
+        125.3734036646307
+      ],
+      "dark_rows": [
+        661,
+        662,
+        663,
+        664,
+        665,
+        666
+      ],
+      "degrees_per_pixel": 0.4081066074403094
+    },
+    {
+      "central_deg": 126.39367018323145,
+      "digitization_band_deg": [
+        125.3734036646307,
+        127.41393670183226
+      ],
+      "dark_rows": [
+        656,
+        657,
+        658,
+        659,
+        660
+      ],
+      "degrees_per_pixel": 0.4081066074403094
+    }
+  ],
+  "figure7_contrast_dex": 0.04044046007724589,
+  "common_inclination_major_axis_contrast_dex": 0.026154678601405544,
+  "common_inclination_digitization_extrema_dex": [
+    -0.0013918409565475964,
+    0.05305378033848384
+  ],
+  "fixed_endpoint_equivalent_shifts_by_mass_to_light": {
+    "0.29": {
+      "qumond_minus_nominal_nfw_dex": 0.0030690777662103486,
+      "central_speed_fraction_change": 0.0035396561960048256,
+      "at_things_central_speed_km_s": 0.4963491235918515,
+      "central_inclination_shift_deg": -0.39230100559966985
+    },
+    "0.41": {
+      "qumond_minus_nominal_nfw_dex": 0.0024293697178574547,
+      "central_speed_fraction_change": 0.0028008302654485284,
+      "at_things_central_speed_km_s": 0.3927470835031953,
+      "central_inclination_shift_deg": -0.311072583872388
+    },
+    "0.5": {
+      "qumond_minus_nominal_nfw_dex": 0.002077050257525581,
+      "central_speed_fraction_change": 0.0023941539004281864,
+      "at_things_central_speed_km_s": 0.3357207944553503,
+      "central_inclination_shift_deg": -0.2662154117092115
+    },
+    "0.7": {
+      "qumond_minus_nominal_nfw_dex": 0.001535246944540214,
+      "central_speed_fraction_change": 0.0017690813455959464,
+      "at_things_central_speed_km_s": 0.2480698482638861,
+      "central_inclination_shift_deg": -0.1970648905424639
+    }
+  }
+}
