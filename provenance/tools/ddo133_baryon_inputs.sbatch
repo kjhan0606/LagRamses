@@ -18,14 +18,14 @@ revision="${1:?Pass a full lagRamses source revision}"
 root="/gpfs/kjhan/RAR_QUMOND/analysis/ddo133_baryons_${SLURM_JOB_ID:?}"
 mkdir "$root"
 printf '%s\n' "$revision" > "$root/revision.txt"
-git -C "$repo" archive "$revision" provenance/tools provenance/results/ddo133_public_inputs/maps.sha256 |
+git -C "$repo" archive "$revision" provenance/tools provenance/results/ddo133_public_inputs/{maps,s4g}.sha256 |
   tar -xf - -C "$root"
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 srun --ntasks=1 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B \
   "$root/provenance/tools/ddo133_baryon_inputs.py" "$project/data/littlethings" "$root"
 (
   cd "$root"
-  sha256sum revision.txt ddo133_rings.csv ddo133_maps.json > artifacts.sha256
+  sha256sum revision.txt ddo133_rings.csv ddo133_stellar_annuli.csv ddo133_maps.json > artifacts.sha256
   sha256sum -c artifacts.sha256
 )
 touch "$root/COMPLETE"
