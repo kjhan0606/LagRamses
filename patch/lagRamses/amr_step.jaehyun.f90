@@ -10,7 +10,7 @@ recursive subroutine amr_step(ilevel,icount)
   use hydro_commons
   use poisson_commons
   use qumond_composite_runtime, only: qumond_publish_fixed_source,qumond_restore_published, &
-       qumond_evolution_begin,qumond_evolution_end,qumond_stellar_endpoint
+       qumond_evolution_begin,qumond_evolution_end,qumond_stellar_endpoint,qumond_regrid_endpoint
   use pbh_commons, only: use_pbh, pbh_mark_level
 #ifdef PHASE0_STELLAR_ENRICHMENT
   use stellar_enrichment_config, only: use_channel_resolved_feedback
@@ -1196,6 +1196,7 @@ recursive subroutine amr_step(ilevel,icount)
   ! All child lists have merged into the canonical base lists here. Advance
   ! particles once, publish the new source, then synchronize gas and particles.
   if(qh_evolve.and.ilevel==levelmin)call qumond_evolution_end()
+  if(qh_regrid.and.ilevel==levelmin)call qumond_regrid_endpoint()
   if(qh_stellar_sources.and.ilevel==levelmin)call qumond_stellar_endpoint()
 
   !---------------

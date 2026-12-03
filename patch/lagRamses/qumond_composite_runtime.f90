@@ -1,4 +1,4 @@
-! Native serial periodic fixed-mesh gravity publication and common-time evolution.
+! Native serial periodic gravity publication and common-time evolution.
 ! Stellar and physical-sink endpoint transactions are separately enabled.
 module qumond_composite_runtime
   use amr_commons
@@ -17,7 +17,7 @@ module qumond_composite_runtime
   public :: qumond_publish_fixed_source,qumond_restore_published
   public :: qumond_fixed_epoch_fields
   public :: qumond_evolution_begin,qumond_evolution_end
-  public :: qumond_stellar_endpoint
+  public :: qumond_stellar_endpoint,qumond_regrid_endpoint
   real(dp),allocatable :: saved_phi(:),saved_force(:,:),saved_rho(:)
   real(dp),allocatable :: saved_gas(:)
   real(dp) :: saved_time=-huge(1d0),physical_rho_max=0d0,evolution_start=0d0,evolution_dt=0d0
@@ -70,13 +70,14 @@ contains
     if(ierr/=0)call fail('QUMOND solve did not converge')
   end subroutine qumond_fixed_epoch_fields
 
-  subroutine qumond_publish_fixed_source()
+  subroutine qumond_publish_fixed_source(regridded)
+    logical,optional,intent(in)::regridded
     real(dp),allocatable :: density(:),pn(:),pq(:),phantom(:),gradient(:,:),draft_n(:)
     real(dp)::xx(nvector,3),dd(nvector),fourpi,a0,external(3),residual(2),balance
     integer::i,j,k,lev,ids(nvector),ierr,iterations(2),cell,export_status,unit
     character(len=8)::export_env
     character(len=80)::leaf_file
-    logical :: same_time_refresh,have_q_guess
+    logical :: same_time_refresh,have_q_guess,export_new_faces
     if(.not.qh_publish)call clean_stop
     if(qh_composite_mesh%n==0)then
        call composite_native_build(qh_composite_mesh,ierr)
@@ -223,8 +224,12 @@ contains
                mesh%width(i),density(i),pn(i),pq(i),phantom(i),-gradient(:,i)
        enddo
        close(unit)
-       if(.not.qh_evolve.or.export_count==0)then
-       open(newunit=unit,file='composite_faces.tsv',status='new',action='write',iostat=ierr)
+       export_new_faces=.false.
+       if(present(regridded))export_new_faces=regridded
+       if(.not.qh_evolve.or.export_count==0.or.export_new_faces)then
+       leaf_file='composite_faces.tsv'
+       if(export_new_faces)write(leaf_file,'("composite_epoch_",I5.5,"_faces.tsv")')export_count
+       open(newunit=unit,file=trim(leaf_file),status='new',action='write',iostat=ierr)
        if(ierr/=0)call fail('face export exists or cannot be created')
        do i=1,mesh%nface
           write(unit,'(3(I0,1X),2(ES24.16,1X))') mesh%left(i),mesh%right(i),mesh%axis(i), &
@@ -399,6 +404,53 @@ contains
     call restrict_gas_and_ghosts()
     evolution_open=.false.
   end subroutine qumond_evolution_end
+
+  subroutine qumond_regrid_endpoint()
+    integer::lev,created,destroyed,previous_leaves,ierr,v
+    real(dp)::before(nvar),after(nvar),scale(nvar),mass_error
+    if(.not.qh_regrid.or.evolution_open.or.saved_time/=t.or.published_epoch/=nstep_coarse) &
+         call fail('regridding requires a synchronized completed endpoint')
+    ! The previous gravity half-kick and gas restriction have completed at
+    ! every level. Mark from fine to coarse, then apply from coarse to fine.
+    do lev=nlevelmax-1,levelmin,-1
+       call flag_fine(lev,1)
+    enddo
+    do v=1,nvar
+       before(v)=sum(uold(qh_composite_mesh%cell,v)*qh_composite_mesh%volume)
+       scale(v)=sum(abs(uold(qh_composite_mesh%cell,v))*qh_composite_mesh%volume)
+    enddo
+    created=0;destroyed=0
+    do lev=levelmin,nlevelmax-1
+       if(numbtot(1,lev)==0)exit
+       ncreate=0;nkill=0
+       call refine_fine(lev)
+       created=created+ncreate
+       destroyed=destroyed+nkill
+       call build_comm(lev+1)
+    enddo
+    if(created==0.and.destroyed==0)return
+    previous_leaves=qh_composite_mesh%n
+    ! Cell addresses may be reused. Never use an old potential as a guess on
+    ! the new topology and do not change the epoch or apply another kick.
+    call qumond_discard_cell_history()
+    deallocate(saved_phi,saved_force,saved_rho,saved_gas)
+    published_epoch=-1
+    call restrict_gas_and_ghosts()
+    call qumond_history_enter(1,levelmin)
+    call composite_native_build(qh_composite_mesh,ierr)
+    if(ierr/=0)call fail('regridded native geometry')
+    do v=1,nvar
+       after(v)=sum(uold(qh_composite_mesh%cell,v)*qh_composite_mesh%volume)
+    enddo
+    if(.not.all(ieee_is_finite(after)))call fail('nonfinite gas inventory after regrid')
+    mass_error=abs(after(1)-before(1))/before(1)
+    if(mass_error>1d-12)call fail('gas mass changed during regrid')
+    call qumond_publish_fixed_source(regridded=.true.)
+    call refresh_gas_and_gravity_ghosts()
+    write(*,*) 'RAR_QUMOND_REGRID_V1',nstep_coarse,t,created,destroyed,previous_leaves,qh_composite_mesh%n
+    write(*,*) 'RAR_QUMOND_REGRID_INVENTORY_V1',nstep_coarse,t, &
+         (after-before)/max(scale,tiny(1d0))
+  end subroutine qumond_regrid_endpoint
 
   subroutine qumond_stellar_endpoint()
     integer :: lev,ivar,i

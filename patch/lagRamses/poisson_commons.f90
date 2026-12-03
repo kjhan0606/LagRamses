@@ -6,7 +6,7 @@ module poisson_commons
   ! Experimental fixed-hierarchy history path; the shared solver state remains
   ! authoritative unless explicitly enabled. This does not repair AMR source loss.
   logical :: qh_checked=.false.,qh_enabled=.false.,qh_publish=.false.,qh_evolve=.false.
-  logical :: qh_stellar_sources=.false.,qh_sink_sources=.false.
+  logical :: qh_stellar_sources=.false.,qh_sink_sources=.false.,qh_regrid=.false.
   integer :: qh_kick_unit=0
   integer :: qh_stage=0
   type(composite_mesh_t) :: qh_composite_mesh
@@ -126,6 +126,14 @@ contains
     call get_environment_variable('RAR_QUMOND_COMPOSITE_EVOLVE',env,status=status)
     qh_evolve=status==0.and.trim(env)=='1'
     env=''
+    call get_environment_variable('RAR_QUMOND_COMPOSITE_REGRID',env,status=status)
+    qh_regrid=status==0.and.trim(env)=='1'
+    if(qh_regrid.and.(.not.qh_evolve.or..not.poisson.or..not.hydro.or.static.or. &
+         pic.or.star.or.sink.or.ic_refmap_fixed.or.ngridmax_auto))then
+       write(*,*) 'QUMOND regrid requires evolving gas only and fixed grid capacity'
+       call clean_stop
+    endif
+    env=''
     call get_environment_variable('RAR_QUMOND_STELLAR_SOURCES',env,status=status)
     qh_stellar_sources=status==0.and.trim(env)=='1'
     env=''
@@ -182,7 +190,7 @@ contains
     if(ncpu/=1.or.nrestart/=0.or.nremap/=0.or.(.not.static.and..not.qh_evolve).or. &
          (.not.use_mond.and..not.qh_publish).or.mond_type/=1.or.bimond_twin_matter.or. &
          nlevelmax<=levelmin.or.any(nsubcycle(levelmin:nlevelmax)/=1).or..not.use_fftw)then
-       write(*,*) 'QUMOND stage history requires serial fixed AMR, CPU FFTW and no restart/remap/subcycling'
+       write(*,*) 'QUMOND stage history requires serial AMR, CPU FFTW and no restart/remap/subcycling'
        call clean_stop
     endif
     if(.not.multilevel_publication.and.(cosmo.or.nlevelmax/=levelmin+1))then
@@ -212,7 +220,7 @@ contains
     if(qh_evolve)then
        if(static.or.remap_thresh>0d0.or.lb_force_remap.or.use_sgs.or.pressure_fix.or. &
             eeos_poly_coeff>0d0.or.simple_boundary.or.jeans_ncells>0d0.or.isothermal.or.delayed_cooling)then
-          write(*,*) 'QUMOND evolving gas requires nonstatic fixed topology, no remap/SGS/pressure fix/eEOS/boundary'
+          write(*,*) 'QUMOND evolving gas requires nonstatic gas, no remap/SGS/pressure fix/eEOS/boundary'
           call clean_stop
        endif
 #ifdef SOLVERmhd
@@ -292,6 +300,12 @@ contains
     deallocate(levels)
     qh_stage=stage
   end subroutine qumond_history_enter
+
+  subroutine qumond_discard_cell_history()
+    if(.not.allocated(qh_current))return
+    deallocate(qh_current,qh_previous,qh_rho_newton,qh_time,qh_old_time,qh_valid,qh_epoch)
+    deallocate(qh_cell_level,qh_grid_level,qh_son,qh_xg)
+  end subroutine qumond_discard_cell_history
 
   subroutine qumond_history_capture(stage,ilevel)
     use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
