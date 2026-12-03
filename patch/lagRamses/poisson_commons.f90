@@ -201,8 +201,11 @@ contains
           write(*,*) 'Cosmological composite publication requires baryons only, a Lambda background and a unit code box'
           call clean_stop
        endif
-       if(qh_evolve.and.(pic.or.cooling.or.nener/=0.or.real(gamma,sp)/=real(5d0/3d0,sp)))then
-          write(*,*) 'Cosmological composite evolution requires adiabatic monatomic gas as the sole source'
+       ! The original level-local thermal update runs at the shared endpoint
+       ! after transport and before the second gravity kick. The restrictions
+       ! below also apply to cosmological cooling.
+       if(qh_evolve.and.(pic.or.nener/=0.or.real(gamma,sp)/=real(5d0/3d0,sp)))then
+          write(*,*) 'Cosmological composite evolution requires monatomic gas as the sole source'
           call clean_stop
        endif
     endif

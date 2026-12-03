@@ -17,7 +17,7 @@ BOX_MPC = 16.
 CASES = {"newtonian": (2, .02), "qumond": (2, .02), "qumond_half": (4, .01)}
 
 
-def write_inputs(root):
+def write_inputs(root, cooling=False):
     for level in (3, 4, 5):
         n = 2**level
         path = root / f"ic{level}"
@@ -29,8 +29,11 @@ def write_inputs(root):
         # proper-nesting buffer still leaves level-3 cells in the small box.
         extent = {3: .125, 4: .0625, 5: 0.}[level]
         mask = np.maximum.reduce([abs(x-.5), abs(y-.5), abs(z-.5)]) < extent
+        # GRAFIC stores fractional temperatures relative to the initialized
+        # background. Use a hot perturbation to exercise active thermal rates.
+        tempb = np.full_like(x, 1023. if cooling else 0.)
         fields = dict(deltab=delta, velbx=8*np.sin(2*np.pi*x), velby=3*np.cos(2*np.pi*y),
-                      velbz=np.ones_like(x), tempb=np.zeros_like(x), refmap=mask)
+                      velbz=np.ones_like(x), tempb=tempb, refmap=mask)
         for name, values in fields.items():
             with (path / f"ic_{name}").open("xb") as stream:
                 stream.write(record(header))
@@ -41,6 +44,10 @@ def write_inputs(root):
         path = root / name
         path.mkdir()
         nml = template.replace("@STEPS@", str(steps)).replace("@MOND@", ".false." if name == "newtonian" else ".true.")
+        if cooling:
+            nml = nml.replace(" cooling=.false.",
+                              " cooling=.true.\n cooling_method='original'\n cooling_varmax=256.\n"
+                              " haardt_madau=.true.\n J21=0.\n z_reion=8.5")
         (path / "effective.nml").write_text(nml)
 
 
@@ -206,11 +213,9 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("command", choices=("prepare", "check"))
     cli.add_argument("root", type=Path)
-    cli.add_argument("--cooling", action="store_true", help="Require a complete active cooling ledger")
+    cli.add_argument("--cooling", action="store_true", help="Prepare or verify an active original cooling run")
     args = cli.parse_args()
     if args.command == "prepare":
-        if args.cooling:
-            cli.error("--cooling applies only to check")
-        write_inputs(args.root)
+        write_inputs(args.root, args.cooling)
     else:
         verify(args.root, args.cooling)

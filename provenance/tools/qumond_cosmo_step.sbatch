@@ -12,6 +12,13 @@ umask 077
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 revision=${1:?Pass the full source revision}
+build_mode=${2:-build}
+thermal_args=()
+cooling_setting='cooling=.false.'
+if [[ "$build_mode" == --cooling ]]; then
+    thermal_args=(--cooling)
+    cooling_setting='cooling=.true.'
+fi
 test "$(git -C "$repo" rev-parse --verify "$revision^{commit}")" = "$revision"
 cmp "$0" <(git -C "$repo" show "$revision:provenance/tools/qumond_cosmo_step.sbatch")
 free=$(df -B1 --output=avail "$base" | tail -1)
@@ -19,7 +26,7 @@ root=$base/runs/qumond_cosmo_step_${SLURM_JOB_ID:?}
 mkdir "$root"
 trap 'touch "$root/FAILED"' ERR
 cd "$root"
-printf '%s\n' 'purpose=short cosmological adiabatic gas evolution at z=49' \
+printf '%s\n' "purpose=short cosmological monatomic gas evolution at z=49; $cooling_setting" \
     'mesh=fixed periodic, levels 3/4/5, 1 rank' 'steps=2 Newtonian, 2 QUMOND, 4 QUMOND half steps' \
     'noutput=1 aout=1.1 tout=1e100 foutput=1000000000 fbackup=1000000000' \
     'expected full dumps=0; planned full dump bytes=0; reserve for worktree, build, field and kick tables=2 GiB' \
@@ -75,8 +82,8 @@ for name in ("amr_parameters", "const", "hydro_parameters", "dust_mass_physics")
         raise ValueError(f"Module interface changed for the archived kernel: {mod}")
 PY
 }
-case "${2:-build}" in
-    build) build_solver ;;
+case "$build_mode" in
+    build|--cooling) build_solver ;;
     --reuse-1607241)
         built=$base/runs/qumond_cosmo_step_1607241
         built_revision=503c95747d7fafc7108e0c62d1156a5de0a20ce5
@@ -92,18 +99,26 @@ case "${2:-build}" in
 esac
 sha256sum "$exe" > executable.sha256
 test_script=$root/source/tests/check_qumond_cosmo_step.py
-env -u LD_LIBRARY_PATH "$python" -B "$test_script" prepare "$root"
+env -u LD_LIBRARY_PATH "$python" -B "$test_script" prepare "$root" "${thermal_args[@]}"
 export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
 export RAR_QUMOND_COMPOSITE_EXPORT=1 RAR_QUMOND_GRAVITY_KICKS=1
 unset RAR_QUMOND_STELLAR_SOURCES RAR_QUMOND_SINK_SOURCES RAR_QUMOND_COMPOSITE_CONTINUUM
+unset RAR_GLOBAL_INVENTORY RAR_COOLING_COMMIT_LEDGER
+if [[ "$build_mode" == --cooling ]]; then
+    export RAR_GLOBAL_INVENTORY=1 RAR_COOLING_COMMIT_LEDGER=1
+fi
 sha256sum ic*/ic_* */effective.nml > inputs.sha256
 for name in newtonian qumond qumond_half; do
     path=$root/$name/effective.nml
     printf '%s\n' "$path" >> effective_namelist_paths.txt
-    for setting in 'cosmo=.true.' 'hydro=.true.' 'pic=.false.' 'noutput=1' 'aout=1.1' 'tout=1.0d100' \
+    for setting in 'cosmo=.true.' 'hydro=.true.' 'pic=.false.' "$cooling_setting" 'noutput=1' 'aout=1.1' 'tout=1.0d100' \
             'foutput=1000000000' 'fbackup=1000000000' 'abort_on_mg_nonconvergence=.true.'; do
         grep -Fxq " $setting" "$path"
     done
+    if [[ "$build_mode" == --cooling ]]; then
+        grep -Fxq " cooling_method='original'" "$path"
+        grep -Fxq ' cooling_varmax=256.' "$path"
+    fi
 done
 for name in newtonian qumond qumond_half; do
     export RAR_QUMOND_EVOLVE_DT=0.02
@@ -114,7 +129,7 @@ for name in newtonian qumond qumond_half; do
     if grep -Eiq 'failed to converge|NaN/Inf detected|QUMOND composite publication failed|FATAL:' "$name/run.log"; then exit 1; fi
     if compgen -G "$name/output_*" >/dev/null; then exit 1; fi
 done
-env -u LD_LIBRARY_PATH "$python" -B "$test_script" check "$root" > summary.json
+env -u LD_LIBRARY_PATH "$python" -B "$test_script" check "$root" "${thermal_args[@]}" > summary.json
 sha256sum -c --status inputs.sha256
 sha256sum summary.json */run.log */composite_*.tsv */gravity_kicks_*.tsv > results.sha256
 printf 'COSMO_STEP_VERIFIED\n' > COMPLETE
