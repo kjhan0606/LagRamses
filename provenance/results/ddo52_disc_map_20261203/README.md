@@ -101,3 +101,9 @@ The field job writes `frozen_prediction.json` and `frozen_prediction.sha256` aft
 python provenance/tools/ddo52_feature_score.py freeze "$COMPLETED_FIELD_RUN" "$FROZEN_JSON"
 python provenance/tools/ddo52_feature_score.py score "$FROZEN_JSON" "$IORIO_FINALROT_ZIP" "$SCORE_JSON"
 ~~~
+
+## Force-grid sensitivity at fixed inputs
+
+The staged periodic reference uses the exact cell averages of the same stellar and gas maps and the same exponential vertical distributions in a 64 kpc box. The 128³, 256³ and 512³ grids have cell widths of 0.50, 0.25 and 0.125 kpc. Each QUMOND solution computes the phantom source from the three-dimensional Newtonian field and solves its Poisson equation. The paired predictions keep the photometric NFW and DC14 halo families fixed while changing the mesh for the baryonic force.
+
+The job records changes in the signed QUMOND-minus-halo acceleration contrast at 36″, 72″ and 108″ for each H I reduction and halo scenario. A sign reversal across resolutions means the prediction's ordering depends on the mesh. The fine-grid change and the three-grid span are diagnostics of discretization sensitivity. They are not formal truncation-error bounds. This calculation holds the box, prepared source pixels, force geometry and halo parameters fixed. Tests of boundaries, input gridding and disc thickness remain separate. The compiled 256³ lagRamses validation uses the same force stencil and must independently pass before applying the reference calculation to native predictions. The resolution job uses no observed velocities or RAMSES snapshots and requests one CPU, 32 GiB and 30 minutes on Grammar. [Resolution analysis](../../tools/ddo52_force_resolution.py) · [Batch script](../../tools/ddo52_force_resolution.sbatch)

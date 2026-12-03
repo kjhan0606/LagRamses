@@ -95,7 +95,8 @@ def setup(root, meta):
 
 def density_reference(path, source, cells, masses):
     """Average the piecewise constant map by rectangle intersections on each horizontal axis."""
-    with path.open() as stream:
+    opener = gzip.open if path.suffix == ".gz" else open
+    with opener(path, "rt") as stream:
         if stream.readline().strip() != "LAGRAMSES_DISC_MAP_V1":
             raise ValueError("Unexpected map version")
         n, step = stream.readline().split()
