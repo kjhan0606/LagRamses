@@ -22,15 +22,25 @@ fi
 test "$(git -C "$repo" rev-parse --verify "$revision^{commit}")" = "$revision"
 cmp "$0" <(git -C "$repo" show "$revision:provenance/tools/qumond_cosmo_step.sbatch")
 free=$(df -B1 --output=avail "$base" | tail -1)
-root=$base/runs/qumond_cosmo_step_${SLURM_JOB_ID:?}
+run_kind=qumond_cosmo_step
+if [[ "$build_mode" == --regrid ]]; then run_kind=qumond_regrid_step; fi
+root=$base/runs/${run_kind}_${SLURM_JOB_ID:?}
 mkdir "$root"
 trap 'touch "$root/FAILED"' ERR
 cd "$root"
-printf '%s\n' "purpose=short cosmological monatomic gas evolution at z=49; $cooling_setting" \
-    'mesh=fixed periodic, levels 3/4/5, 1 rank' 'steps=2 Newtonian, 2 QUMOND, 4 QUMOND half steps' \
-    'noutput=1 aout=1.1 tout=1e100 foutput=1000000000 fbackup=1000000000' \
-    'expected full dumps=0; planned full dump bytes=0; reserve for worktree, build, field and kick tables=2 GiB' \
-    "free_bytes=$free" > output_policy.txt
+if [[ "$build_mode" == --regrid ]]; then
+    printf '%s\n' 'purpose=short noncosmological QUMOND gas evolution with endpoint regridding' \
+        'mesh=periodic, levels 3/4, 1 rank, fixed capacity; 24 completed hierarchy steps' \
+        'noutput=1 aout=1.1 tout=1e100 foutput=1000000000 fbackup=1000000000' \
+        'expected full dumps=0; planned full dump bytes=0; reserve for build and diagnostics=2 GiB' \
+        "free_bytes=$free" > output_policy.txt
+else
+    printf '%s\n' "purpose=short cosmological monatomic gas evolution at z=49; $cooling_setting" \
+        'mesh=fixed periodic, levels 3/4/5, 1 rank' 'steps=2 Newtonian, 2 QUMOND, 4 QUMOND half steps' \
+        'noutput=1 aout=1.1 tout=1e100 foutput=1000000000 fbackup=1000000000' \
+        'expected full dumps=0; planned full dump bytes=0; reserve for worktree, build, field and kick tables=2 GiB' \
+        "free_bytes=$free" > output_policy.txt
+fi
 test "$free" -gt 2147483648
 printf '%s\n' "$revision" > revision.txt
 cp "$0" job.sbatch
@@ -83,7 +93,7 @@ for name in ("amr_parameters", "const", "hydro_parameters", "dust_mass_physics")
 PY
 }
 case "$build_mode" in
-    build|--cooling) build_solver ;;
+    build|--cooling|--regrid) build_solver ;;
     --reuse-1607241)
         built=$base/runs/qumond_cosmo_step_1607241
         built_revision=503c95747d7fafc7108e0c62d1156a5de0a20ce5
@@ -99,11 +109,37 @@ case "$build_mode" in
 esac
 sha256sum "$exe" > executable.sha256
 test_script=$root/source/tests/check_qumond_cosmo_step.py
-env -u LD_LIBRARY_PATH "$python" -B "$test_script" prepare "$root" "${thermal_args[@]}"
 export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
 export RAR_QUMOND_COMPOSITE_EXPORT=1 RAR_QUMOND_GRAVITY_KICKS=1
 unset RAR_QUMOND_STELLAR_SOURCES RAR_QUMOND_SINK_SOURCES RAR_QUMOND_COMPOSITE_CONTINUUM
-unset RAR_GLOBAL_INVENTORY RAR_COOLING_COMMIT_LEDGER
+unset RAR_GLOBAL_INVENTORY RAR_COOLING_COMMIT_LEDGER RAR_QUMOND_COMPOSITE_REGRID
+if [[ "$build_mode" == --regrid ]]; then
+    mkdir adaptive
+    cp source/tests/qumond_regrid_step.nml adaptive/effective.nml
+    path=$root/adaptive/effective.nml
+    printf '%s\n' "$path" > effective_namelist_paths.txt
+    cat output_policy.txt effective_namelist_paths.txt
+    sha256sum adaptive/effective.nml > inputs.sha256
+    for setting in 'cosmo=.false.' 'hydro=.true.' 'pic=.false.' 'use_mond=.true.' 'use_fftw=.true.' \
+            'levelmin=3' 'levelmax=4' 'ngridmax_auto=.false.' 'ic_refmap_fixed=.false.' 'cooling=.false.' \
+            'noutput=1' 'aout=1.1' 'tout=1.0d100' 'foutput=1000000000' 'fbackup=1000000000' \
+            'abort_on_mg_nonconvergence=.true.'; do
+        grep -Fxq " $setting" "$path"
+    done
+    export RAR_QUMOND_COMPOSITE_REGRID=1 RAR_QUMOND_EVOLVE_DT=0.01
+    (cd adaptive && srun --mpi=pmi2 --ntasks=1 --cpu-bind=cores "$exe" effective.nml > run.log 2>&1)
+    grep -Fq 'Run completed' adaptive/run.log
+    if grep -Eiq 'failed to converge|NaN/Inf detected|QUMOND composite publication failed|FATAL:|ERROR:' adaptive/run.log; then
+        touch "$root/FAILED"
+        exit 1
+    fi
+    env -u LD_LIBRARY_PATH "$python" -B source/tests/check_qumond_regrid_step.py adaptive > summary.json
+    sha256sum -c --status inputs.sha256
+    sha256sum summary.json adaptive/run.log adaptive/composite_*.tsv adaptive/gravity_kicks_*.tsv > results.sha256
+    printf 'QUMOND_REGRID_STEP_VERIFIED\n' > COMPLETE
+    exit 0
+fi
+env -u LD_LIBRARY_PATH "$python" -B "$test_script" prepare "$root" "${thermal_args[@]}"
 if [[ "$build_mode" == --cooling ]]; then
     export RAR_GLOBAL_INVENTORY=1 RAR_COOLING_COMMIT_LEDGER=1
 fi

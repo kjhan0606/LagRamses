@@ -1,0 +1,120 @@
+"""Audit actual AMR changes in the bounded QUMOND gas regression."""
+
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+
+
+def records(lines, tag, count):
+    found = []
+    for line in lines:
+        if line.split(maxsplit=1)[0] != tag:
+            continue
+        fields = line.split()[1:]
+        while len(fields) < count:
+            fields.extend(next(lines).split())
+        if len(fields) != count:
+            raise ValueError(f"Malformed {tag} record")
+        values = [float(item.replace("D", "E")) for item in fields]
+        if not np.isfinite(values).all():
+            raise ValueError(f"Nonfinite {tag} record")
+        found.append(values)
+    return np.array(found)
+
+
+def read_field(path, expected):
+    with path.open() as stream:
+        constants = stream.readline().split()
+        epoch = stream.readline().split()
+        if constants[:2] != ["#", "constants"] or epoch[:2] != ["#", "epoch"]:
+            raise ValueError(f"Missing field metadata in {path}")
+        np.testing.assert_allclose([float(value) for value in epoch[2:]], expected[:2], rtol=0., atol=1e-14)
+        data = np.loadtxt(stream, ndmin=2)
+    if data.shape != (int(expected[2]), 13) or not np.isfinite(data).all() or np.any(data[:, 6] <= 0.):
+        raise ValueError(f"Malformed or nonphysical leaf state in {path}")
+    np.testing.assert_allclose(np.sum(data[:, 5]**3), 1., rtol=0., atol=1e-14)
+    coords = np.column_stack((data[:, 1], np.rint(data[:, 2:5] / data[:, 5, None] - .5)))
+    leaves = set(map(tuple, coords))
+    if len(leaves) != len(data) or len(np.unique(data[:, 0])) != len(data):
+        raise ValueError(f"Duplicated physical or storage leaf address in {path}")
+    return data, leaves
+
+
+def verify(run):
+    if list(run.glob("output_*")) or list(run.glob("backup_*")):
+        raise ValueError("Unexpected full snapshot or backup")
+    lines = [row.strip() for row in (run / "run.log").read_text().splitlines() if row.strip()]
+    pub = records(iter(lines), "RAR_QUMOND_PUBLICATION_V1", 10)
+    updates = records(iter(lines), "RAR_QUMOND_REGRID_V1", 6)
+    budget = records(iter(lines), "RAR_QUMOND_REGRID_INVENTORY_V1", 20)
+    ends = records(iter(lines), "RAR_QUMOND_EVOLVE_END_V1", 5)
+    if (len(ends) != 24 or not len(updates) or len(budget) != len(updates)
+            or len(pub) != 1 + len(ends) + len(updates)):
+        raise ValueError("Incomplete integration or missing topology changes")
+    if not np.array_equal(ends[:, 0], np.arange(len(ends))) or not np.all(np.diff(ends[:, 2]) > 0.):
+        raise ValueError("Wrong number or order of completed hierarchy steps")
+    np.testing.assert_allclose(ends[:, 2] - ends[:, 1], ends[:, 3], rtol=0., atol=1e-14)
+    np.testing.assert_allclose(ends[1:, 1], ends[:-1, 2], rtol=0., atol=1e-14)
+    np.testing.assert_allclose(budget[:, :2], updates[:, :2], rtol=0., atol=1e-14)
+    if np.max(np.abs(pub[:, 5:7])) > 1e-9 or np.max(np.abs(pub[:, 7])) > 1e-12:
+        raise ValueError("Composite force solver or phantom flux failed the residual check")
+    if np.max(np.abs(budget[:, 2:])) > 1e-12:
+        raise ValueError("Remapping changed the global hydro inventory")
+    if min(updates[:, 2:4].sum(axis=0)) <= 0:
+        raise ValueError("The regression must exercise both grid creation and destruction")
+
+    publications = sorted(run.glob("composite_epoch_*_leaf.tsv"))
+    if len(publications) != len(pub):
+        raise ValueError("Number of field exports differs from publication log")
+    field = [read_field(path, expected) for path, expected in zip(publications, pub)]
+    measured = []
+    next_pub = 1
+    update_index = 0
+    for step, _, time, dt, _ in ends:
+        current, leaves = field[next_pub]
+        previous, prior_leaves = field[next_pub - 1]
+        np.testing.assert_allclose(pub[next_pub, :2], [step, time], rtol=0., atol=1e-14)
+        if leaves != prior_leaves:
+            raise ValueError("Leaf geometry changed before the second gravity kick")
+        kick = np.loadtxt(run / f"gravity_kicks_{int(step):05d}.tsv", ndmin=2)
+        if kick.shape != (2*len(current), 17) or not np.isfinite(kick).all():
+            raise ValueError("Missing, extra or nonfinite gravity kick records")
+        for phase, source in enumerate((previous, current)):
+            phase_rows = kick[kick[:, 0] == phase]
+            phase_rows = phase_rows[np.argsort(phase_rows[:, 1])]
+            source = source[np.argsort(source[:, 0])]
+            np.testing.assert_array_equal(phase_rows[:, 1:3], source[:, :2])
+            np.testing.assert_allclose(phase_rows[:, 5], .5*dt, rtol=0., atol=1e-14)
+            np.testing.assert_array_equal(phase_rows[:, 6:9], source[:, 10:13])
+        next_pub += 1
+        if update_index == len(updates) or updates[update_index, 0] != step:
+            continue
+        _, regrid_time, created, destroyed, old_count, new_count = updates[update_index]
+        post, post_leaves = field[next_pub]
+        np.testing.assert_allclose([pub[next_pub, 0], pub[next_pub, 1], regrid_time], [step, time, time],
+                                   rtol=0., atol=1e-14)
+        if (leaves == post_leaves or (old_count, new_count) != (len(current), len(post))
+                or new_count - old_count != 7 * (created - destroyed)):
+            raise ValueError("Grid transaction counts disagree with the change in physical leaves")
+        face_path = publications[next_pub].with_name(publications[next_pub].name.replace("_leaf", "_faces"))
+        faces = np.loadtxt(face_path, ndmin=2)
+        if (faces.shape[1] != 5 or not np.isfinite(faces).all() or np.any(faces[:, 3:] <= 0.)
+                or np.any(faces[:, :2] < 1) or np.any(faces[:, :2] > new_count)):
+            raise ValueError("Rebuilt face export is invalid")
+        measured.append(dict(step=int(step), time=time, grids_created=int(created), grids_destroyed=int(destroyed),
+                             leaves_before=int(old_count), leaves_after=int(new_count), faces_after=len(faces)))
+        update_index += 1
+        next_pub += 1
+    if update_index != len(updates) or next_pub != len(pub):
+        raise ValueError("Some topology changes did not match completed steps")
+    return dict(steps=len(ends), regrids=measured, maximum_field_residual=float(np.max(abs(pub[:, 5:7]))),
+                maximum_inventory_relative_residual=float(np.max(abs(budget[:, 2:]))), full_snapshots=0)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("run", type=Path)
+    args = parser.parse_args()
+    print(json.dumps(verify(args.run), indent=2, allow_nan=False))
