@@ -22,6 +22,8 @@ The SPARC score for NGC 2403 is 0.038 dex. This is the baryonic contrast in the 
 
 NGC 2903 is useful for testing whether a stellar mass feature can be distinguished from bar-driven streaming, which contaminates part of the selected window. DDO 64 and UGCA 442 remain candidates for checking beam size and the underlying gas maps. NGC 1560 provides a literature example for testing the feature statistic on multiple reductions. It is outside the local SPARC inventory, and its reported feature depends on the reduction. [THINGS NGC 2903 kinematics](https://doi.org/10.1088/0004-6256/136/6/2648) · [Ko et al.](https://doi.org/10.1093/mnras/staf2004)
 
+The [ESO 444-G084 mask and flux audit](../eso444_mhongoose_hi_20261203/README.md) now supplies measured H I profiles at two resolutions and both literature geometries.
+
 ## Reproduction
 
 ```sh
