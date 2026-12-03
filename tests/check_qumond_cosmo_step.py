@@ -1,0 +1,140 @@
+"""Exercise two gravity epochs in the RAMSES cosmological AMR gas step."""
+
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+from scipy.integrate import quad
+
+from check_grafic_zoom_reader import HEADER, record
+
+
+OMEGA = 0.0493017
+H0 = 67.36
+BOX_MPC = 16.
+CASES = {"newtonian": (2, .02), "qumond": (2, .02), "qumond_half": (4, .01)}
+
+
+def write_inputs(root):
+    for level in (3, 4, 5):
+        n = 2**level
+        path = root / f"ic{level}"
+        path.mkdir()
+        header = HEADER.pack(n, n, n, BOX_MPC/n, 0., 0., 0., .02, OMEGA, 1.-OMEGA, H0, OMEGA)
+        z, y, x = (np.indices((n, n, n)) + .5)/n
+        delta = (.12*np.cos(2*np.pi*x) + .04*np.sin(2*np.pi*y))*np.sinc(1/n)
+        extent = {3: .195, 4: .10, 5: 0.}[level]
+        mask = np.maximum.reduce([abs(x-.5), abs(y-.5), abs(z-.5)]) < extent
+        fields = dict(deltab=delta, velbx=8*np.sin(2*np.pi*x), velby=3*np.cos(2*np.pi*y),
+                      velbz=np.ones_like(x), tempb=np.zeros_like(x), refmap=mask)
+        for name, values in fields.items():
+            with (path / f"ic_{name}").open("xb") as stream:
+                stream.write(record(header))
+                for plane in np.asarray(values, dtype="<f4"):
+                    stream.write(record(plane.tobytes()))
+    template = Path(__file__).with_name("qumond_cosmo_step.nml.in").read_text()
+    for name, (steps, _) in CASES.items():
+        path = root / name
+        path.mkdir()
+        nml = template.replace("@STEPS@", str(steps)).replace("@MOND@", ".false." if name == "newtonian" else ".true.")
+        (path / "effective.nml").write_text(nml)
+
+
+def read_epoch(path):
+    with path.open() as stream:
+        constants, scale, epoch = [stream.readline().split() for _ in range(3)]
+        if constants[:2] != ["#", "constants"] or scale[:2] != ["#", "source_aexp"] or epoch[:2] != ["#", "epoch"]:
+            raise ValueError(f"missing field epoch information in {path}")
+        data = np.loadtxt(stream)
+    assert np.isfinite(data).all() and (data[:, 6] > 0).all()
+    return float(scale[2]), float(epoch[3]), np.array(constants[2:], dtype=float), data[data[:, 0].argsort()]
+
+
+def check_case(path, steps, dt):
+    log = (path / "run.log").read_text()
+    assert "Run completed" in log and "IC/namelist omega_b consistent" in log
+    assert log.count("RAR_QUMOND_EVOLVE_END_V1") == steps and not list(path.glob("output_*"))
+    files = sorted(path.glob("composite_epoch_*_leaf.tsv"))
+    assert len(files) == steps+1
+    epochs = [read_epoch(f) for f in files]
+    a, times, constants, states = zip(*epochs)
+    assert np.all(np.diff(a) > 0)
+    np.testing.assert_allclose(a[0], float(np.float32(.02)), rtol=1e-10)
+    np.testing.assert_allclose(np.diff(times), dt, rtol=1e-10)
+    om, ol, h = map(lambda value: float(np.float32(value)), (OMEGA, 1.-OMEGA, H0))
+    # Supercomoving dt = da / (a^3 H/H0). RAMSES interpolates a discrete FRW table.
+    tau_interval = quad(lambda v: 1/(v**3*np.sqrt(om/v**3+(1-om-ol)/v**2+ol)), a[0], a[-1])[0]
+    np.testing.assert_allclose(tau_interval, steps*dt, rtol=.02)
+    init = states[0]
+    assert set(init[:, 1]) == {3, 4, 5}
+    volume = init[:, 5]**3
+    np.testing.assert_allclose(volume.sum(), 1., rtol=0., atol=2e-14)
+    expected_delta = (.12*np.cos(2*np.pi*init[:, 2])+.04*np.sin(2*np.pi*init[:, 3]))*np.sinc(init[:, 5])
+    np.testing.assert_allclose(init[:, 6], (1+expected_delta)*OMEGA/om, rtol=1e-8)
+    model_q = path.name != "newtonian"
+    mass = []
+    for scale, coeffs, state in zip(a, constants, states):
+        np.testing.assert_array_equal(state[:, :6], init[:, :6])
+        p = 1.5*om*scale
+        a0 = 1.2e-8*3.08e24*scale**3/(1e12*h*(BOX_MPC*h/100)) if model_q else 0.
+        np.testing.assert_allclose(coeffs, [p, a0, 0., a0/2, 0.], rtol=2e-12, atol=0.)
+        if model_q:
+            assert np.linalg.norm(state[:, 9]) > 0.
+        else:
+            np.testing.assert_array_equal(state[:, 7], state[:, 8])
+            assert not np.any(state[:, 9])
+        mass.append(volume @ state[:, 6])
+    mass_error = max(abs(np.asarray(mass)/mass[0]-1))
+    assert mass_error < 1e-11
+    for step in range(steps):
+        rows = np.loadtxt(path / f"gravity_kicks_{step:05d}.tsv")
+        assert len(rows) == 2*len(init) and np.isfinite(rows).all()
+        for phase in (0, 1):
+            kick = rows[rows[:, 0] == phase]
+            kick = kick[kick[:, 1].argsort()]
+            source = states[step+phase]
+            np.testing.assert_array_equal(kick[:, 1:3], source[:, :2])
+            np.testing.assert_allclose(kick[:, 3], source[:, 6], rtol=2e-14)
+            np.testing.assert_allclose(kick[:, 4], states[step+1][:, 6], rtol=2e-14)
+            np.testing.assert_array_equal(kick[:, 5], .5*dt)
+            np.testing.assert_array_equal(kick[:, 6:9], source[:, 10:13])
+            dp = kick[:, 3, None]*kick[:, 5, None]*kick[:, 6:9]
+            np.testing.assert_allclose(kick[:, 13:16], kick[:, 9:12]+dp, atol=2e-16, rtol=1e-13)
+            assert np.all(kick[:, 16] - np.sum(kick[:, 13:16]**2, axis=1)/(2*kick[:, 4]) > 0.)
+    assert np.linalg.norm(states[-1][:, 6]-init[:, 6]) > 0.
+    return dict(leaves=len(init), time=list(times), a=list(a), mass_relative_error=mass_error,
+                frw_relative_error=abs(tau_interval/(steps*dt)-1)), states
+
+
+def verify(root):
+    stats, fields = {}, {}
+    for name, (steps, dt) in CASES.items():
+        stats[name], fields[name] = check_case(root/name, steps, dt)
+    for name in ("newtonian", "qumond_half"):
+        np.testing.assert_array_equal(fields[name][0][:, :8], fields["qumond"][0][:, :8])
+        np.testing.assert_allclose(stats[name]["a"][-1], stats["qumond"]["a"][-1], rtol=1e-12)
+    density = fields["qumond"][-1][:, 6]
+    weight = fields["qumond"][-1][:, 5]**3
+    norm = lambda x: np.sqrt(weight @ (x*x))
+    change = norm(density-fields["qumond"][0][:, 6])
+    refinement = norm(density-fields["qumond_half"][-1][:, 6])
+    assert refinement < change
+    stats["half_step_density_difference_relative_to_evolution"] = refinement/change
+    for col, name in ((6, "density"), (10, "x_force")):
+        q = fields["qumond"][-1][:, col]
+        diff = norm(q-fields["newtonian"][-1][:, col])/norm(q)
+        assert diff > 0.
+        stats[f"newtonian_qumond_relative_{name}_difference"] = diff
+    print(json.dumps(stats, indent=2, allow_nan=False))
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("command", choices=("prepare", "check"))
+    cli.add_argument("root", type=Path)
+    args = cli.parse_args()
+    if args.command == "prepare":
+        write_inputs(args.root)
+    else:
+        verify(args.root)

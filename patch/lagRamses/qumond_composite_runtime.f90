@@ -321,12 +321,13 @@ contains
     call qumond_publish_fixed_source()
     call refresh_gas_and_gravity_ghosts()
     old_dt=dtnew(levelmin)
-    if(any(dtnew(levelmin:nlevelmax)/=old_dt))call fail('previous hierarchy timestep differs')
+    if(any(dtnew(levelmin:nlevelmax)/=old_dt.and.numbtot(1,levelmin:nlevelmax)>0)) &
+         call fail('previous hierarchy timestep differs')
     rho_max(levelmin:nlevelmax)=max(physical_rho_max,tiny(1d0))
     do lev=levelmin,nlevelmax
        call newdt_fine(lev)
     enddo
-    dt=minval(dtnew(levelmin:nlevelmax))
+    dt=minval(dtnew(levelmin:nlevelmax),mask=numbtot(1,levelmin:nlevelmax)>0)
     amax=maxval(sqrt(sum(saved_force(qh_composite_mesh%cell,:)**2,dim=2)))
     if(amax>0d0)dt=min(dt,courant_factor*sqrt(minval(qh_composite_mesh%width)/amax))
     env=''
@@ -361,6 +362,13 @@ contains
     if(clock_error>16d0*spacing(max(abs(t),abs(evolution_start),evolution_dt))) &
          call fail('hierarchy clock did not advance exactly once')
     if(any(dtnew(levelmin:nlevelmax)/=evolution_dt))call fail('recursive hierarchy timestep changed')
+    if(cosmo)then
+       ! update_time records the pre-advance factor once at the deepest occupied level.
+       ! The old half-kick used the cached field in supercomoving units. Publish
+       ! the transported gas with the new Poisson coefficient and a0 conversion.
+       if(aexp_old_fine/=published_aexp.or..not.ieee_is_finite(aexp).or.aexp<published_aexp) &
+            call fail('cosmological clock does not join the two gravity epochs')
+    endif
     if(qh_sink_sources)call native_sinks_drift(evolution_dt)
     if(pic)call native_particles_drift(evolution_dt)
     call restrict_gas_and_ghosts()

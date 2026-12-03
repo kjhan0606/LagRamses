@@ -2,7 +2,7 @@
 program test_qumond_fixed_epoch
   use amr_commons, only: dp,active,son,xg,ncpu,ncoarse,levelmin,nlevelmax,boxlen, &
        aexp,h0,boxlen_ini,omega_m,omega_b,omega_l,cosmo,use_mond,a0_mond,g_ext_mond,units_time,units_length, &
-       t,nstep_coarse,mond_type,hydro,static,nsubcycle,nremap,use_fftw
+       t,nstep_coarse,mond_type,hydro,static,nsubcycle,nremap,use_fftw,filetype,sp
   use qumond_composite, only: composite_mesh_t,composite_native_build,composite_slopes,composite_apply
   use qumond_composite_runtime, only: qumond_fixed_epoch_fields,qumond_publish_fixed_source,qumond_restore_published
   use poisson_commons, only: phi,phi_old,rho,f,qh_publish,qh_current,qh_previous, &
@@ -116,7 +116,9 @@ contains
     real(dp) :: g_n(m%n),g_q(m%n),error2(m%n),p,a0,err(2),rn,rph
     integer :: step,face,l,r,k,lev,g,c,parent,child,children(8),ierr
     logical :: interface(m%n,2)
-    cosmo=.true.;omega_b=omega_m;use_mond=.true.;mond_type=1;use_fftw=.true.
+    ! The GRAFIC header rounds Omega_m to binary32. The namelist retains Omega_b.
+    cosmo=.true.;omega_b=omega_m;omega_m=real(real(omega_b,sp),dp);filetype='grafic'
+    use_mond=.true.;mond_type=1;use_fftw=.true.
     hydro=.true.;static=.true.;nremap=0;nsubcycle=1
     allocate(phi(size(son)),phi_old(size(son)),rho(size(son)),f(size(son),3),uold(size(son),1))
     density=1d0-(compact_force(m%center(1,:)+0.5d0*m%width)- &

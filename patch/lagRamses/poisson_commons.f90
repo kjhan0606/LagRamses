@@ -164,12 +164,13 @@ contains
 
   subroutine qumond_history_enter(stage,ilevel)
     use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+    use hydro_parameters, only: gamma,nener
 #include "amr_index.h"
     integer,intent(in)::stage,ilevel
     character(len=8)::env
     integer::status,lev,g,grid,child,cell
     integer,allocatable::levels(:)
-    logical::frozen_publication
+    logical::multilevel_publication
     call qumond_history_configure()
     if(.not.qh_enabled)return
     if(stage<1.or.stage>2)call clean_stop
@@ -177,26 +178,31 @@ contains
     write(*,*) 'QUMOND stage history: GPU build unsupported'
     call clean_stop
 #endif
-    frozen_publication=qh_publish.and.static.and..not.qh_evolve
+    multilevel_publication=qh_publish.and.(static.or.(cosmo.and.qh_evolve))
     if(ncpu/=1.or.nrestart/=0.or.nremap/=0.or.(.not.static.and..not.qh_evolve).or. &
          (.not.use_mond.and..not.qh_publish).or.mond_type/=1.or.bimond_twin_matter.or. &
          nlevelmax<=levelmin.or.any(nsubcycle(levelmin:nlevelmax)/=1).or..not.use_fftw)then
        write(*,*) 'QUMOND stage history requires serial fixed AMR, CPU FFTW and no restart/remap/subcycling'
        call clean_stop
     endif
-    if(.not.frozen_publication.and.(cosmo.or.nlevelmax/=levelmin+1))then
-       write(*,*) 'QUMOND cosmology or additional AMR levels require frozen-source composite publication'
+    if(.not.multilevel_publication.and.(cosmo.or.nlevelmax/=levelmin+1))then
+       write(*,*) 'QUMOND history needs composite publication for cosmology or additional AMR levels'
        call clean_stop
     endif
     if(cosmo)then
-       ! The supplied gas represents all gravitating matter in a unit comoving box.
-       ! The cosmological clock alone does not evolve the prescribed density.
+       ! GRAFIC stores Omega_m as binary32, while Omega_b comes from the namelist.
        if(.not.all(ieee_is_finite([aexp,h0,boxlen_ini,omega_b,omega_m])).or. &
-            min(aexp,h0,boxlen_ini,omega_m)<=0d0.or.boxlen/=1d0.or.abs(omega_b-omega_m)>1d-10*omega_m.or. &
+            min(aexp,h0,boxlen_ini,omega_m,omega_b)<=0d0.or.boxlen/=1d0.or. &
+            (abs(omega_b-omega_m)>1d-10*omega_m.and. &
+             .not.(filetype=='grafic'.and.real(real(omega_b,sp),dp)==omega_m)).or. &
             gravity_type/=0.or.use_neutrino.or.omega_nu/=0d0.or.use_bimond.or.de_perturb.or. &
             use_coupled_de.or.use_quintessence.or.use_kessence.or.use_chaplygin.or.use_rvm.or. &
             use_horndeski.or.use_ede.or.w0/=-1d0.or.wa/=0d0)then
           write(*,*) 'Cosmological composite publication requires baryons only, a Lambda background and a unit code box'
+          call clean_stop
+       endif
+       if(qh_evolve.and.(pic.or.cooling.or.nener/=0.or.real(gamma,sp)/=real(5d0/3d0,sp)))then
+          write(*,*) 'Cosmological composite evolution requires adiabatic monatomic gas as the sole source'
           call clean_stop
        endif
     endif
