@@ -1,0 +1,117 @@
+{
+  "distance_mpc": 4.04,
+  "inputs_sha256": {
+    "sparc": "9108994b12cc401b94a1768beca61c53ec354779385c9c9cc571049f3043244c",
+    "original_angles": "27a5483c8cd14008c8ebdb0a0f5818c85f79e0077852e0fd0937cec9f2c98e8f",
+    "iorio": "203c7398ea8b0eee70d5d8d2855595e543512d5cf14d751f290b1376c73b5853",
+    "photometric_nfw": "14fa53cb68a88edce0178e42f95b286caa01f67b67131ed71f7f8d7fc26cae98"
+  },
+  "catalogue_photometric_nfw_contrast_range_dex": [
+    0.036300105815723294,
+    0.04683550217530685
+  ],
+  "observational_contrasts": {
+    "catalogue": {
+      "SPARC": {
+        "radius_kpc": [
+          1.97,
+          3.95,
+          5.92
+        ],
+        "sampled_speed_km_s": [
+          34.3,
+          46.3,
+          45.5
+        ],
+        "contrast_dex": 0.10539428292941366,
+        "diagonal_sigma_dex": 0.016791606925409992,
+        "all_correlations_sigma_bounds_dex": [
+          0.007282643241679945,
+          0.024098935441503155
+        ],
+        "ringwise_error_box_dex": [
+          0.08154080502853156,
+          0.12974792566885585
+        ],
+        "ringwise_box_minimum_minus_nfw_maximum_dex": 0.03470530285322471
+      },
+      "Iorio": {
+        "radius_kpc": [
+          1.97,
+          3.95,
+          5.92
+        ],
+        "sampled_speed_km_s": [
+          31.655350712841926,
+          46.12345233111118,
+          47.51201239349012
+        ],
+        "contrast_dex": 0.10394184175671395,
+        "diagonal_sigma_dex": 0.03183963525319245,
+        "all_correlations_sigma_bounds_dex": [
+          0.0,
+          0.06799614935483664
+        ],
+        "ringwise_error_box_dex": [
+          0.036571860110296894,
+          0.1726467801408207
+        ],
+        "inclination_endpoint_contrast_dex": {
+          "66.8": 0.10404965628871077,
+          "69.0": 0.1038384778344803
+        },
+        "ringwise_box_minimum_minus_nfw_maximum_dex": -0.010263642065009959
+      }
+    },
+    "original_angles": {
+      "SPARC": {
+        "radius_kpc": [
+          2.3503767260190305,
+          4.700753452038061,
+          7.0511301780570905
+        ],
+        "sampled_speed_km_s": [
+          34.3,
+          46.3,
+          45.5
+        ],
+        "contrast_dex": 0.10572177976387098,
+        "diagonal_sigma_dex": 0.01676536887203039,
+        "all_correlations_sigma_bounds_dex": [
+          0.00723263365047757,
+          0.024082716114626708
+        ],
+        "ringwise_error_box_dex": [
+          0.08188417890670263,
+          0.1300588452567102
+        ]
+      },
+      "Iorio": {
+        "radius_kpc": [
+          2.3503767260190305,
+          4.700753452038061,
+          7.0511301780570905
+        ],
+        "sampled_speed_km_s": [
+          34.78,
+          47.95,
+          46.97
+        ],
+        "contrast_dex": 0.11425678079504231,
+        "diagonal_sigma_dex": 0.0580510239147462,
+        "all_correlations_sigma_bounds_dex": [
+          0.0,
+          0.09391198604883125
+        ],
+        "ringwise_error_box_dex": [
+          0.021043740771611974,
+          0.20907991740990783
+        ],
+        "inclination_endpoint_contrast_dex": {
+          "66.8": 0.1141573838604002,
+          "69.0": 0.11435213303453651
+        }
+      }
+    }
+  }
+}

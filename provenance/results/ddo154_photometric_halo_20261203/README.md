@@ -13,6 +13,8 @@ The observed speed at 5.92 kpc is 45.50 ± 1.30 km/s. With the same SPARC disc f
 
 At the preselected radii 1.97, 3.95, and 5.92 kpc, the observed contrast is +0.1054 dex with a propagated diagonal error of 0.0168 dex. The tabulated Newtonian baryon term has contrast +0.1360 dex. Adding the smooth NFW force reduces the feature. Across both stellar anchors, forward stellar-mass offsets of ±0.15 dex, and concentration offsets of ±0.11 dex, the contrast is +0.0363 to +0.0468 dex. These offsets form a sensitivity grid for fixed spherical haloes. Radial covariance, halo response, gas reconstruction and the compiled force comparison remain open. [All scenarios](summary.json) · [Nominal predictions](nominal_rings.csv)
 
+The radial velocity-error audit bounds the effect of unknown correlations and compares both velocity reductions at these radii. [Sensitivity results](../ddo154_feature_uncertainty_20261203/README.md)
+
 ## Reproduction
 
 ```sh
