@@ -1,0 +1,836 @@
+{
+  "sparc": {
+    "population_fit_sha256": "9095be1e6d594f974e9c8b67aca7c1e67c48c44e015ac3b70b15843e915b6cd1",
+    "galaxies": {
+      "NGC2903": {
+        "radius_kpc": 3.2,
+        "gbar_m_s2": [
+          2.770036285350933e-10,
+          4.5994213740942985e-10,
+          6.428806462837664e-10
+        ],
+        "signed_gas_fraction": [
+          0.00937123184023417,
+          0.005643895204317158,
+          0.004037864942107238
+        ],
+        "in_previous_population_fit": true
+      },
+      "UGC00731": {
+        "radius_kpc": 5.45,
+        "gbar_m_s2": [
+          2.377096326600517e-12,
+          2.6414821931530773e-12,
+          2.9058680597056378e-12
+        ],
+        "signed_gas_fraction": [
+          0.8331667104143031,
+          0.7497750815452509,
+          0.6815579668721441
+        ],
+        "in_previous_population_fit": true
+      },
+      "UGC04325": {
+        "radius_kpc": 2.79,
+        "gbar_m_s2": [
+          1.2346337038159853e-11,
+          1.7423703121160745e-11,
+          2.2501069204161643e-11
+        ],
+        "signed_gas_fraction": [
+          0.3831328999879245,
+          0.2714857961459218,
+          0.21022502845258684
+        ],
+        "in_previous_population_fit": true
+      },
+      "D631-7": {
+        "radius_kpc": 3.14,
+        "gbar_m_s2": [
+          5.36837958521435e-12,
+          5.9904638897673006e-12,
+          6.612548194320253e-12
+        ],
+        "signed_gas_fraction": [
+          0.8261809840348375,
+          0.740385587827525,
+          0.6707328246309824
+        ],
+        "in_previous_population_fit": true
+      },
+      "UGC05721": {
+        "radius_kpc": 1.89,
+        "gbar_m_s2": [
+          1.5390423979563502e-11,
+          2.007258701218426e-11,
+          2.4754750044805017e-11
+        ],
+        "signed_gas_fraction": [
+          0.5436613989155139,
+          0.4168460909175984,
+          0.3380029859113154
+        ],
+        "in_previous_population_fit": true
+      },
+      "UGC00891": {
+        "radius_kpc": 4.45,
+        "gbar_m_s2": [
+          4.621216683374026e-12,
+          5.142605490311984e-12,
+          5.6639942972499436e-12
+        ],
+        "signed_gas_fraction": [
+          0.8307624887574141,
+          0.7465347050633241,
+          0.6778137956161282
+        ],
+        "in_previous_population_fit": true
+      },
+      "NGC5055": {
+        "radius_kpc": 2.87,
+        "gbar_m_s2": [
+          2.6731347641157813e-10,
+          4.4530779688594945e-10,
+          6.233021173603208e-10
+        ],
+        "signed_gas_fraction": [
+          0.0012045621655281315,
+          0.0007230856999875348,
+          0.0005165965124341832
+        ],
+        "in_previous_population_fit": true
+      },
+      "UGC05829": {
+        "radius_kpc": 5.65,
+        "gbar_m_s2": [
+          6.3208881983783895e-12,
+          6.821987243129608e-12,
+          7.323086287880827e-12
+        ],
+        "signed_gas_fraction": [
+          0.8810849767411388,
+          0.8163661749529534,
+          0.7605044392919754
+        ],
+        "in_previous_population_fit": true
+      },
+      "UGC08490": {
+        "radius_kpc": 4.06,
+        "gbar_m_s2": [
+          8.053418910728033e-12,
+          1.0085790467422781e-11,
+          1.2118162024117528e-11
+        ],
+        "signed_gas_fraction": [
+          0.6214579958108088,
+          0.49622898590365044,
+          0.4130050056869393
+        ],
+        "in_previous_population_fit": true
+      },
+      "UGC06446": {
+        "radius_kpc": 7.62,
+        "gbar_m_s2": [
+          5.7553833838114635e-12,
+          6.305019891540523e-12,
+          6.854656399269584e-12
+        ],
+        "signed_gas_fraction": [
+          0.8567506790403249,
+          0.7820639279558381,
+          0.7193546014565081
+        ],
+        "in_previous_population_fit": true
+      },
+      "UGC05764": {
+        "radius_kpc": 2.54,
+        "gbar_m_s2": [
+          5.620598735214793e-12,
+          5.9516484225030805e-12,
+          6.282698109791369e-12
+        ],
+        "signed_gas_fraction": [
+          0.9116509549380856,
+          0.8609420181656756,
+          0.8155770203723057
+        ],
+        "in_previous_population_fit": true
+      },
+      "UGC04499": {
+        "radius_kpc": 3.63,
+        "gbar_m_s2": [
+          8.38217608754984e-12,
+          1.0994552202790996e-11,
+          1.3606928318032149e-11
+        ],
+        "signed_gas_fraction": [
+          0.5325123056431577,
+          0.40598396663713227,
+          0.32803964350814196
+        ],
+        "in_previous_population_fit": true
+      },
+      "NGC4559": {
+        "radius_kpc": 3.93,
+        "gbar_m_s2": [
+          3.407542147398252e-11,
+          5.555047776081592e-11,
+          7.702553404764934e-11
+        ],
+        "signed_gas_fraction": [
+          0.05466805583475317,
+          0.03353413181707012,
+          0.024184668977173727
+        ],
+        "in_previous_population_fit": true
+      },
+      "NGC1003": {
+        "radius_kpc": 26.08,
+        "gbar_m_s2": [
+          1.2192752606398125e-12,
+          1.5035374325220107e-12,
+          1.7877996044042088e-12
+        ],
+        "signed_gas_fraction": [
+          0.6502895846508456,
+          0.5273443717902966,
+          0.4434960164792889
+        ],
+        "in_previous_population_fit": true
+      },
+      "UGC07323": {
+        "radius_kpc": 4.65,
+        "gbar_m_s2": [
+          1.2069584964199432e-11,
+          1.7269838935328428e-11,
+          2.2470092906457417e-11
+        ],
+        "signed_gas_fraction": [
+          0.3537158916540356,
+          0.24720578017508613,
+          0.18999494240093093
+        ],
+        "in_previous_population_fit": true
+      },
+      "UGC05414": {
+        "radius_kpc": 2.74,
+        "gbar_m_s2": [
+          8.803736376654528e-12,
+          1.143631270301805e-11,
+          1.4068889029381568e-11
+        ],
+        "signed_gas_fraction": [
+          0.5514558454956972,
+          0.4245137408518083,
+          0.3450785543172811
+        ],
+        "in_previous_population_fit": true
+      },
+      "UGC12732": {
+        "radius_kpc": 10.6,
+        "gbar_m_s2": [
+          3.0917120943991592e-12,
+          3.5776309333984836e-12,
+          4.063549772397808e-12
+        ],
+        "signed_gas_fraction": [
+          0.7642476931084891,
+          0.6604465021370038,
+          0.581470381376901
+        ],
+        "in_previous_population_fit": true
+      },
+      "NGC2915": {
+        "radius_kpc": 6.03,
+        "gbar_m_s2": [
+          2.0432596400099876e-12,
+          2.5512801168590076e-12,
+          3.0593005937080277e-12
+        ],
+        "signed_gas_fraction": [
+          0.627051452320663,
+          0.5021906125752411,
+          0.41879798519031547
+        ],
+        "in_previous_population_fit": true
+      },
+      "NGC6946": {
+        "radius_kpc": 1.96,
+        "gbar_m_s2": [
+          2.0013610744824592e-10,
+          2.634695066252094e-10,
+          3.268029058021729e-10
+        ],
+        "signed_gas_fraction": [
+          0.0035013047410313736,
+          0.002659653144820743,
+          0.0021442205360447217
+        ],
+        "in_previous_population_fit": true
+      },
+      "UGC02259": {
+        "radius_kpc": 4.07,
+        "gbar_m_s2": [
+          7.151771881330596e-12,
+          9.989140398093407e-12,
+          1.282650891485622e-11
+        ],
+        "signed_gas_fraction": [
+          0.40489533981719034,
+          0.2898867160520713,
+          0.2257605031430205
+        ],
+        "in_previous_population_fit": true
+      },
+      "NGC0024": {
+        "radius_kpc": 1.7,
+        "gbar_m_s2": [
+          2.7312159869610305e-11,
+          4.3714499145696765e-11,
+          6.01168384217832e-11
+        ],
+        "signed_gas_fraction": [
+          0.09917381006891718,
+          0.061962301030898864,
+          0.04505644386147826
+        ],
+        "in_previous_population_fit": true
+      },
+      "DDO168": {
+        "radius_kpc": 2.47,
+        "gbar_m_s2": [
+          7.860833850859332e-12,
+          8.621881402459346e-12,
+          9.382928954059358e-12
+        ],
+        "signed_gas_fraction": [
+          0.854777324001674,
+          0.7793267165032775,
+          0.7161156773495919
+        ],
+        "in_previous_population_fit": true
+      },
+      "UGC07399": {
+        "radius_kpc": 3.07,
+        "gbar_m_s2": [
+          8.491861475410557e-12,
+          1.1212870436992832e-11,
+          1.3933879398575106e-11
+        ],
+        "signed_gas_fraction": [
+          0.5193617495772819,
+          0.39332908177434994,
+          0.31651975066528504
+        ],
+        "in_previous_population_fit": true
+      },
+      "UGC07690": {
+        "radius_kpc": 2.95,
+        "gbar_m_s2": [
+          9.624991230179839e-12,
+          1.2821079843651992e-11,
+          1.6017168457124144e-11
+        ],
+        "signed_gas_fraction": [
+          0.5019078141935459,
+          0.37679028357065253,
+          0.30160501357672453
+        ],
+        "in_previous_population_fit": true
+      },
+      "UGC07261": {
+        "radius_kpc": 4.76,
+        "gbar_m_s2": [
+          6.242821193927528e-12,
+          8.89461866813153e-12,
+          1.1546416142335532e-11
+        ],
+        "signed_gas_fraction": [
+          0.36283675477119864,
+          0.25466240511661564,
+          0.19617558857213938
+        ],
+        "in_previous_population_fit": true
+      },
+      "NGC5585": {
+        "radius_kpc": 4.79,
+        "gbar_m_s2": [
+          9.213153933351864e-12,
+          1.3594105680866674e-11,
+          1.7975057428381487e-11
+        ],
+        "signed_gas_fraction": [
+          0.2867341988628378,
+          0.19432880500537864,
+          0.14696622375784626
+        ],
+        "in_previous_population_fit": true
+      }
+    },
+    "matches": [
+      {
+        "max_log_gap_dex": 0.1,
+        "ml_case": "nominal",
+        "pairs": [
+          [
+            "DDO168",
+            "UGC07261"
+          ]
+        ]
+      },
+      {
+        "max_log_gap_dex": 0.1,
+        "ml_case": "common",
+        "pairs": []
+      },
+      {
+        "max_log_gap_dex": 0.1,
+        "ml_case": "independent",
+        "pairs": []
+      },
+      {
+        "max_log_gap_dex": 0.15,
+        "ml_case": "nominal",
+        "pairs": [
+          [
+            "UGC05829",
+            "UGC07261"
+          ],
+          [
+            "UGC06446",
+            "UGC07261"
+          ],
+          [
+            "DDO168",
+            "UGC07261"
+          ]
+        ]
+      },
+      {
+        "max_log_gap_dex": 0.15,
+        "ml_case": "common",
+        "pairs": []
+      },
+      {
+        "max_log_gap_dex": 0.15,
+        "ml_case": "independent",
+        "pairs": []
+      },
+      {
+        "max_log_gap_dex": 0.2,
+        "ml_case": "nominal",
+        "pairs": [
+          [
+            "UGC05829",
+            "UGC02259"
+          ],
+          [
+            "UGC05829",
+            "UGC07261"
+          ],
+          [
+            "UGC06446",
+            "UGC07261"
+          ],
+          [
+            "UGC05764",
+            "UGC07261"
+          ],
+          [
+            "DDO168",
+            "UGC07261"
+          ],
+          [
+            "DDO168",
+            "NGC5585"
+          ]
+        ]
+      },
+      {
+        "max_log_gap_dex": 0.2,
+        "ml_case": "common",
+        "pairs": [
+          [
+            "UGC05829",
+            "UGC07261"
+          ]
+        ]
+      },
+      {
+        "max_log_gap_dex": 0.2,
+        "ml_case": "independent",
+        "pairs": []
+      }
+    ]
+  },
+  "little_things": {
+    "finalrot_sha256": "d4c456c65801f65742a6c5b2b377cbd7c05b30db1acca75523554d0b98ce2285",
+    "galaxies": [
+      {
+        "galaxy": "CVn I dwA",
+        "nearest_sparc": "UGC07524",
+        "separation_arcmin": 168.16204084294088,
+        "within_two_arcmin": false,
+        "iorio": {
+          "table": "finalrot/cvidwa_onlinetab.txt",
+          "inclination_deg": 49.2,
+          "n_rings": 9,
+          "min_radius_kpc": 0.17,
+          "max_radius_kpc": 1.57
+        }
+      },
+      {
+        "galaxy": "DDO 43",
+        "nearest_sparc": "UGC04278",
+        "separation_arcmin": 580.6175344127515,
+        "within_two_arcmin": false
+      },
+      {
+        "galaxy": "DDO 46",
+        "nearest_sparc": "UGC04278",
+        "separation_arcmin": 491.34101596685105,
+        "within_two_arcmin": false
+      },
+      {
+        "galaxy": "DDO 47",
+        "nearest_sparc": "D631-7",
+        "separation_arcmin": 261.5104786973782,
+        "within_two_arcmin": false,
+        "iorio": {
+          "table": "finalrot/ddo47_onlinetab.txt",
+          "inclination_deg": 37.4,
+          "n_rings": 14,
+          "min_radius_kpc": 0.38,
+          "max_radius_kpc": 5.29
+        }
+      },
+      {
+        "galaxy": "DDO 50",
+        "nearest_sparc": "UGC04305",
+        "separation_arcmin": 0.37494014857543745,
+        "within_two_arcmin": true,
+        "iorio": {
+          "table": "finalrot/ddo50_onlinetab.txt",
+          "inclination_deg": 33.1,
+          "n_rings": 26,
+          "min_radius_kpc": 0.25,
+          "max_radius_kpc": 6.43
+        }
+      },
+      {
+        "galaxy": "DDO 52",
+        "nearest_sparc": "UGC04278",
+        "separation_arcmin": 280.9880879150015,
+        "within_two_arcmin": false,
+        "iorio": {
+          "table": "finalrot/ddo52_onlinetab.txt",
+          "inclination_deg": 55.1,
+          "n_rings": 12,
+          "min_radius_kpc": 0.45,
+          "max_radius_kpc": 5.39
+        }
+      },
+      {
+        "galaxy": "DDO 53",
+        "nearest_sparc": "UGC04483",
+        "separation_arcmin": 216.49063065231056,
+        "within_two_arcmin": false,
+        "iorio": {
+          "table": "finalrot/ddo53_onlinetab.txt",
+          "inclination_deg": 37.0,
+          "n_rings": 9,
+          "min_radius_kpc": 0.21,
+          "max_radius_kpc": 1.05
+        }
+      },
+      {
+        "galaxy": "DDO 63",
+        "nearest_sparc": "UGC05253",
+        "separation_arcmin": 80.39667365897873,
+        "within_two_arcmin": false
+      },
+      {
+        "galaxy": "DDO 69",
+        "nearest_sparc": "DDO064",
+        "separation_arcmin": 124.3237250412513,
+        "within_two_arcmin": false
+      },
+      {
+        "galaxy": "DDO 70",
+        "nearest_sparc": "UGC05999",
+        "separation_arcmin": 801.1552805274979,
+        "within_two_arcmin": false
+      },
+      {
+        "galaxy": "DDO 75",
+        "nearest_sparc": "NGC3521",
+        "separation_arcmin": 867.7550175867852,
+        "within_two_arcmin": false
+      },
+      {
+        "galaxy": "DDO 87",
+        "nearest_sparc": "UGC05918",
+        "separation_arcmin": 0.3074760937868673,
+        "within_two_arcmin": true,
+        "iorio": {
+          "table": "finalrot/ddo87_onlinetab.txt",
+          "inclination_deg": 42.7,
+          "n_rings": 12,
+          "min_radius_kpc": 0.43,
+          "max_radius_kpc": 5.17
+        }
+      },
+      {
+        "galaxy": "DDO 101",
+        "nearest_sparc": "UGC06786",
+        "separation_arcmin": 282.8815025921785,
+        "within_two_arcmin": false,
+        "iorio": {
+          "table": "finalrot/ddo101_onlinetab.txt",
+          "inclination_deg": 52.4,
+          "n_rings": 10,
+          "min_radius_kpc": 0.19,
+          "max_radius_kpc": 1.86
+        }
+      },
+      {
+        "galaxy": "DDO 126",
+        "nearest_sparc": "UGC07559",
+        "separation_arcmin": 0.22314978657444343,
+        "within_two_arcmin": true,
+        "iorio": {
+          "table": "finalrot/ddo126_onlinetab.txt",
+          "inclination_deg": 62.2,
+          "n_rings": 13,
+          "min_radius_kpc": 0.48,
+          "max_radius_kpc": 3.33
+        }
+      },
+      {
+        "galaxy": "DDO 133",
+        "nearest_sparc": "UGC07524",
+        "separation_arcmin": 150.37921555705427,
+        "within_two_arcmin": false,
+        "iorio": {
+          "table": "finalrot/ddo133_onlinetab.txt",
+          "inclination_deg": 38.9,
+          "n_rings": 15,
+          "min_radius_kpc": 0.19,
+          "max_radius_kpc": 2.8
+        }
+      },
+      {
+        "galaxy": "DDO 154",
+        "nearest_sparc": "DDO154",
+        "separation_arcmin": 0.21892400946762888,
+        "within_two_arcmin": true,
+        "iorio": {
+          "table": "finalrot/ddo154_onlinetab.txt",
+          "inclination_deg": 67.9,
+          "n_rings": 26,
+          "min_radius_kpc": 0.27,
+          "max_radius_kpc": 7.0
+        }
+      },
+      {
+        "galaxy": "DDO 155",
+        "nearest_sparc": "F574-2",
+        "separation_arcmin": 485.48378769817697,
+        "within_two_arcmin": false
+      },
+      {
+        "galaxy": "DDO 165",
+        "nearest_sparc": "UGC08490",
+        "separation_arcmin": 578.5293391669152,
+        "within_two_arcmin": false
+      },
+      {
+        "galaxy": "DDO 167",
+        "nearest_sparc": "DDO168",
+        "separation_arcmin": 26.5167121622201,
+        "within_two_arcmin": false
+      },
+      {
+        "galaxy": "DDO 168",
+        "nearest_sparc": "DDO168",
+        "separation_arcmin": 0.5972732973103649,
+        "within_two_arcmin": true,
+        "iorio": {
+          "table": "finalrot/ddo168_onlinetab.txt",
+          "inclination_deg": 62.0,
+          "n_rings": 15,
+          "min_radius_kpc": 0.31,
+          "max_radius_kpc": 4.69
+        }
+      },
+      {
+        "galaxy": "DDO 187",
+        "nearest_sparc": "F579-V1",
+        "separation_arcmin": 233.54039152362736,
+        "within_two_arcmin": false
+      },
+      {
+        "galaxy": "DDO 210",
+        "nearest_sparc": "UGC11820",
+        "separation_arcmin": 1872.1805553950817,
+        "within_two_arcmin": false,
+        "iorio": {
+          "table": "finalrot/ddo210_onlinetab.txt",
+          "inclination_deg": 63.2,
+          "n_rings": 8,
+          "min_radius_kpc": 0.13,
+          "max_radius_kpc": 0.44
+        }
+      },
+      {
+        "galaxy": "DDO 216",
+        "nearest_sparc": "UGC12506",
+        "separation_arcmin": 153.68903744083278,
+        "within_two_arcmin": false,
+        "iorio": {
+          "table": "finalrot/ddo216_onlinetab.txt",
+          "inclination_deg": 70.0,
+          "n_rings": 12,
+          "min_radius_kpc": 0.16,
+          "max_radius_kpc": 1.04
+        }
+      },
+      {
+        "galaxy": "F564-V3",
+        "nearest_sparc": "D564-8",
+        "separation_arcmin": 0.13837125392201924,
+        "within_two_arcmin": true
+      },
+      {
+        "galaxy": "IC 10",
+        "nearest_sparc": "UGC00731",
+        "separation_arcmin": 726.2653336133699,
+        "within_two_arcmin": false
+      },
+      {
+        "galaxy": "IC 1613",
+        "nearest_sparc": "UGC00634",
+        "separation_arcmin": 333.64983776653,
+        "within_two_arcmin": false
+      },
+      {
+        "galaxy": "LGS 3",
+        "nearest_sparc": "UGC01230",
+        "separation_arcmin": 611.7421159312868,
+        "within_two_arcmin": false
+      },
+      {
+        "galaxy": "M81dwA",
+        "nearest_sparc": "UGC04305",
+        "separation_arcmin": 30.340902849359377,
+        "within_two_arcmin": false
+      },
+      {
+        "galaxy": "NGC 1569",
+        "nearest_sparc": "CamB",
+        "separation_arcmin": 191.65411564235137,
+        "within_two_arcmin": false,
+        "iorio": {
+          "table": "finalrot/ngc1569_onlinetab.txt",
+          "inclination_deg": 67.0,
+          "n_rings": 10,
+          "min_radius_kpc": 0.25,
+          "max_radius_kpc": 2.47
+        }
+      },
+      {
+        "galaxy": "NGC 2366",
+        "nearest_sparc": "NGC2366",
+        "separation_arcmin": 0.31027432099537733,
+        "within_two_arcmin": true,
+        "iorio": {
+          "table": "finalrot/ngc2366_onlinetab.txt",
+          "inclination_deg": 65.1,
+          "n_rings": 23,
+          "min_radius_kpc": 0.53,
+          "max_radius_kpc": 6.33
+        }
+      },
+      {
+        "galaxy": "NGC 3738",
+        "nearest_sparc": "UGC06446",
+        "separation_arcmin": 92.86671389292239,
+        "within_two_arcmin": false
+      },
+      {
+        "galaxy": "NGC 4163",
+        "nearest_sparc": "UGC07232",
+        "separation_arcmin": 33.61786068083955,
+        "within_two_arcmin": false
+      },
+      {
+        "galaxy": "NGC 4214",
+        "nearest_sparc": "NGC4214",
+        "separation_arcmin": 0.02067187284294572,
+        "within_two_arcmin": true
+      },
+      {
+        "galaxy": "NGC 6822",
+        "nearest_sparc": "UGC11820",
+        "separation_arcmin": 2539.2847589052053,
+        "within_two_arcmin": false
+      },
+      {
+        "galaxy": "SagDIG",
+        "nearest_sparc": "NGC6674",
+        "separation_arcmin": 2690.422128448818,
+        "within_two_arcmin": false
+      },
+      {
+        "galaxy": "UGC 8508",
+        "nearest_sparc": "UGC08490",
+        "separation_arcmin": 210.84945271358077,
+        "within_two_arcmin": false,
+        "iorio": {
+          "table": "finalrot/ugc8508_onlinetab.txt",
+          "inclination_deg": 67.6,
+          "n_rings": 11,
+          "min_radius_kpc": 0.13,
+          "max_radius_kpc": 1.39
+        }
+      },
+      {
+        "galaxy": "WLM",
+        "nearest_sparc": "UGCA444",
+        "separation_arcmin": 0.3473014404766146,
+        "within_two_arcmin": true,
+        "iorio": {
+          "table": "finalrot/wlm_onlinetab.txt",
+          "inclination_deg": 74.0,
+          "n_rings": 24,
+          "min_radius_kpc": 0.12,
+          "max_radius_kpc": 2.87
+        }
+      },
+      {
+        "galaxy": "Haro 29",
+        "nearest_sparc": "UGCA281",
+        "separation_arcmin": 0.115049214516479,
+        "within_two_arcmin": true
+      },
+      {
+        "galaxy": "Haro 36",
+        "nearest_sparc": "UGCA281",
+        "separation_arcmin": 273.145563592547,
+        "within_two_arcmin": false
+      },
+      {
+        "galaxy": "Mrk 178",
+        "nearest_sparc": "NGC3769",
+        "separation_arcmin": 91.16875066225586,
+        "within_two_arcmin": false
+      },
+      {
+        "galaxy": "VIIZw 403",
+        "nearest_sparc": "UGC05253",
+        "separation_arcmin": 534.244496690826,
+        "within_two_arcmin": false
+      }
+    ]
+  }
+}

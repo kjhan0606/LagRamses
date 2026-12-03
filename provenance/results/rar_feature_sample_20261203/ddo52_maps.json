@@ -1,0 +1,46 @@
+[
+  {
+    "file": "DDO52_NA_X0_P_R.FITS",
+    "sha256": "15eb27b5f248d67e9b6a1bdb14ed57a8b5662cf46b64d64b779d67848c1f0039",
+    "shape": [
+      1024,
+      1024
+    ],
+    "pixel_area_arcsec2": 2.2500001094400033,
+    "unit": "JY/B*M/S",
+    "beam_arcsec": [
+      11.76084,
+      7.1452800000000005
+    ],
+    "beam_pa_deg": 72.92,
+    "signed_flux_jy_km_s": 10.08734904916846,
+    "signed_hi_mass_msun": 252131312.36355203
+  },
+  {
+    "file": "DDO52_R_X0_P_R.FITS",
+    "sha256": "342172c07e794382d5e5d6ff562ccceac401360574abd9de30391669422ebe41",
+    "shape": [
+      1024,
+      1024
+    ],
+    "pixel_area_arcsec2": 2.2500001094400033,
+    "unit": "JY/B*M/S",
+    "beam_arcsec": [
+      6.82632,
+      5.1868799999999995
+    ],
+    "beam_pa_deg": 65.94,
+    "signed_flux_jy_km_s": 10.743326032688923,
+    "signed_hi_mass_msun": 268527328.4951573
+  },
+  {
+    "file": "ddo52_irac1.fits",
+    "sha256": "41c0c89f9a17245312c0347a889aeb3029ae50213297bee5fedd7a5cc5291ba3",
+    "shape": [
+      817,
+      811
+    ],
+    "pixel_area_arcsec2": 0.562482000144,
+    "unit": "MJy/sr"
+  }
+]
