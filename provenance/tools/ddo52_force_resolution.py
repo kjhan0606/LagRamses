@@ -1,15 +1,18 @@
 """Measure mesh sensitivity of the frozen-radius DDO 52 force predictions."""
 
 import argparse
+import csv
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
 
 from ddo52_fixed_field import (
     A0_CGS, LIGHT, MAPS, MODELS, PRIMARY, REDUCTIONS, UNITS_TIME_S,
-    contrast, density_reference, discrete_reference, halo_predictions, ring_accelerations,
+    contrast, density_reference, discrete_reference, halo_predictions, ring_accelerations, setup,
 )
+from ddo154_compare_baryon_sources import verify_product
 from ddo154_hi_force import write_csv
 from ngc2403_cpu512_radial_holdout import sha256
 
@@ -98,7 +101,126 @@ def profiles(output):
     }, indent=2, allow_nan=False) + "\n")
 
 
+def checked_products(run, marker, products):
+    if (run / "COMPLETE").read_text().strip() != marker:
+        raise ValueError(f"Incomplete DDO 52 run at {run}")
+    manifest = {}
+    for line in (run / "results.sha256").read_text().splitlines():
+        digest, name = line.split(maxsplit=1)
+        if name in manifest:
+            raise ValueError(f"Duplicate manifest entry at {run / name}")
+        manifest[name] = digest
+    for name in products:
+        verify_product(run, name, manifest)
+    return manifest
+
+
+def read_profiles(path, *, reference):
+    models = (*MODELS, "nfw_plus_baryons", "dc14_plus_baryons")
+    angles = tuple(range(9, 109, 9))
+    rows = {}
+    with path.open(newline="") as stream:
+        for row in csv.DictReader(stream):
+            if reference and int(row["mesh"]) != 256:
+                continue
+            key = row["weighting"], row["model"], float(row["angle_arcsec"])
+            if key in rows:
+                raise ValueError(f"Duplicate ring in {path}: {key}")
+            column = "g_m_s2" if reference else "g_radial_m_s2"
+            values = float(row["radius_kpc"]), float(row[column])
+            if not np.isfinite(values).all():
+                raise ValueError(f"Nonfinite ring in {path}: {key}")
+            rows[key] = values
+    expected = {(weighting, model, angle) for weighting in REDUCTIONS for model in models for angle in angles}
+    if rows.keys() != expected:
+        raise ValueError(f"Incomplete or unexpected ring set at {path}")
+    return {
+        (weighting, model): np.asarray([rows[weighting, model, angle] for angle in angles])
+        for weighting in REDUCTIONS for model in models
+    }
+
+
+def compare_profiles(compiled, reference):
+    records = []
+    primary = np.flatnonzero(np.isin(np.arange(9, 109, 9), PRIMARY))
+    for (weighting, model), native in compiled.items():
+        expected = reference[weighting, model]
+        np.testing.assert_array_equal(native[:, 0], expected[:, 0])
+        accelerations = expected[:, 1]
+        diff = native[:, 1] - accelerations
+        scale = np.linalg.norm(accelerations)
+        if not np.isfinite(scale) or scale <= 0 or np.any(accelerations[primary] <= 0):
+            raise ValueError(f"Invalid reference accelerations for {weighting}/{model}")
+        relative_l2 = np.linalg.norm(diff) / scale
+        primary_max = np.max(np.abs(diff[primary]) / accelerations[primary])
+        if max(relative_l2, primary_max) > 1e-6:
+            raise ValueError(
+                f"LagRamses/reference disagreement for {weighting}/{model}: "
+                f"L2={relative_l2:.3g}, primary max={primary_max:.3g}"
+            )
+        r = native[primary, 0]
+        records.append(dict(weighting=weighting, model=model, relative_l2=relative_l2,
+                            primary_max_relative=primary_max,
+                            contrast_difference_dex=contrast(r, native[primary, 1])
+                            - contrast(r, accelerations[primary])))
+    return records
+
+
+def bridge(native_run, reference_run, output):
+    native_manifest = checked_products(native_run, "FIELD_PREDICTIONS_COMPLETE", (
+        "predicted_rings.csv", "field_checks.json", "analysis_revision.txt", "binary_revision.txt",
+    ))
+    reference_manifest = checked_products(reference_run, "DDO52_FORCE_GRID_COMPLETE", (
+        "resolution_rings.csv", "resolution_summary.json", "revision.txt",
+    ))
+    for source in (MAPS / "sources.json", LIGHT, MAPS / "natural_disc_map_code.dat.gz",
+                   MAPS / "robust_disc_map_code.dat.gz"):
+        reference_source = reference_run / "provenance/results" / source.relative_to(MAPS.parent)
+        if sha256(source) != sha256(reference_source):
+            raise ValueError(f"Reference inputs differ from the replay source: {source}")
+    archived_light = native_run / "revision/provenance/results" / LIGHT.relative_to(MAPS.parent)
+    if sha256(LIGHT) != sha256(archived_light):
+        raise ValueError("Compiled run and reference use different stellar photometry")
+    with TemporaryDirectory() as tmp:
+        expected = Path(tmp)
+        setup(expected, json.loads((MAPS / "sources.json").read_text()))
+        for weighting in REDUCTIONS:
+            for model in MODELS:
+                case = Path(weighting) / model
+                name = str(case / "inputs.sha256")
+                verify_product(native_run, name, native_manifest)
+                checksums = dict(
+                    (name, digest) for digest, name in
+                    (line.split(maxsplit=1) for line in (native_run / name).read_text().splitlines())
+                )
+                for filename in ("effective.nml", "disc_map_code.dat"):
+                    digest = checksums.get(filename)
+                    if digest != sha256(expected / case / filename) or digest != sha256(native_run / case / filename):
+                        raise ValueError(f"Compiled run input differs from the reference: {case / filename}")
+
+    native = read_profiles(native_run / "predicted_rings.csv", reference=False)
+    reference = read_profiles(reference_run / "resolution_rings.csv", reference=True)
+    results = compare_profiles(native, reference)
+    with output.open("x") as stream:
+        json.dump({
+            "mesh": 256,
+            "scope": "compiled-to-reference agreement at the shared grid and fixed source",
+            "binary_revision": (native_run / "binary_revision.txt").read_text().strip(),
+            "native_analysis_revision": (native_run / "analysis_revision.txt").read_text().strip(),
+            "reference_revision": (reference_run / "revision.txt").read_text().strip(),
+            "native_rings_sha256": native_manifest["predicted_rings.csv"],
+            "reference_rings_sha256": reference_manifest["resolution_rings.csv"],
+            "records": results,
+        }, stream, indent=2, allow_nan=False)
+        stream.write("\n")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("output_directory", type=Path)
-    profiles(parser.parse_args().output_directory)
+    parser.add_argument("output", type=Path, help="Run directory or new bridge JSON file")
+    parser.add_argument("--bridge", type=Path, nargs=2, metavar=("COMPILED_RUN", "REFERENCE_RUN"))
+    args = parser.parse_args()
+    if args.bridge:
+        bridge(*args.bridge, args.output)
+    else:
+        profiles(args.output)
