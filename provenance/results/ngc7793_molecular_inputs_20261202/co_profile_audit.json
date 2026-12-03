@@ -1,0 +1,185 @@
+{
+  "inputs_sha256": {
+    "lizee_arxiv_pdf": "f28f491e53bfadf492ff7a22203b47a9981b8c7c28bb83d260c58d97f66ceea2",
+    "molecular_mass": "d5c7617d051c4d2450d88d155716d8c17d14e94a224b480b333e0939e0b53598",
+    "halo": "a6d3c1ae3cdc05c7d69c92722493671641fa647f33880c062bbbb701fcb92717"
+  },
+  "distance_mpc": 3.61,
+  "lizee_fig_b16_co21_plotted_bars": [
+    {
+      "radius_pc_at_3p9mpc": 100,
+      "radius_kpc_at_sparc_distance": 0.09256410256410257,
+      "lower_plotted_intensity_k_km_s": 2.695909210778141,
+      "upper_plotted_intensity_k_km_s": 3.1405151670094744,
+      "lower_cap_clipped_at_plot_floor": false
+    },
+    {
+      "radius_pc_at_3p9mpc": 300,
+      "radius_kpc_at_sparc_distance": 0.2776923076923077,
+      "lower_plotted_intensity_k_km_s": 1.5813550977874522,
+      "upper_plotted_intensity_k_km_s": 3.0315068265161877,
+      "lower_cap_clipped_at_plot_floor": false
+    },
+    {
+      "radius_pc_at_3p9mpc": 500,
+      "radius_kpc_at_sparc_distance": 0.46282051282051284,
+      "lower_plotted_intensity_k_km_s": 0.9891779163773784,
+      "upper_plotted_intensity_k_km_s": 2.3885189720033506,
+      "lower_cap_clipped_at_plot_floor": false
+    },
+    {
+      "radius_pc_at_3p9mpc": 700,
+      "radius_kpc_at_sparc_distance": 0.647948717948718,
+      "lower_plotted_intensity_k_km_s": 0.7019386158692865,
+      "upper_plotted_intensity_k_km_s": 1.9130635796857614,
+      "lower_cap_clipped_at_plot_floor": false
+    },
+    {
+      "radius_pc_at_3p9mpc": 900,
+      "radius_kpc_at_sparc_distance": 0.833076923076923,
+      "lower_plotted_intensity_k_km_s": 0.32318524825789746,
+      "upper_plotted_intensity_k_km_s": 1.8701444409009358,
+      "lower_cap_clipped_at_plot_floor": false
+    },
+    {
+      "radius_pc_at_3p9mpc": 1000,
+      "radius_kpc_at_sparc_distance": 0.9256410256410257,
+      "lower_plotted_intensity_k_km_s": 0.14880033998723477,
+      "upper_plotted_intensity_k_km_s": 1.5458777620466402,
+      "lower_cap_clipped_at_plot_floor": false
+    },
+    {
+      "radius_pc_at_3p9mpc": 1200,
+      "radius_kpc_at_sparc_distance": 1.1107692307692307,
+      "lower_plotted_intensity_k_km_s": 0.14786312407410104,
+      "upper_plotted_intensity_k_km_s": 1.0859573595422964,
+      "lower_cap_clipped_at_plot_floor": false
+    },
+    {
+      "radius_pc_at_3p9mpc": 1400,
+      "radius_kpc_at_sparc_distance": 1.295897435897436,
+      "lower_plotted_intensity_k_km_s": 0.052967638451763104,
+      "upper_plotted_intensity_k_km_s": 0.9101701105940582,
+      "lower_cap_clipped_at_plot_floor": false
+    },
+    {
+      "radius_pc_at_3p9mpc": 1600,
+      "radius_kpc_at_sparc_distance": 1.481025641025641,
+      "lower_plotted_intensity_k_km_s": null,
+      "upper_plotted_intensity_k_km_s": 1.20881803578167,
+      "lower_cap_clipped_at_plot_floor": true
+    },
+    {
+      "radius_pc_at_3p9mpc": 1800,
+      "radius_kpc_at_sparc_distance": 1.666153846153846,
+      "lower_plotted_intensity_k_km_s": null,
+      "upper_plotted_intensity_k_km_s": 1.0562238134809674,
+      "lower_cap_clipped_at_plot_floor": true
+    },
+    {
+      "radius_pc_at_3p9mpc": 2000,
+      "radius_kpc_at_sparc_distance": 1.8512820512820514,
+      "lower_plotted_intensity_k_km_s": null,
+      "upper_plotted_intensity_k_km_s": 0.7162298163265676,
+      "lower_cap_clipped_at_plot_floor": true
+    },
+    {
+      "radius_pc_at_3p9mpc": 2200,
+      "radius_kpc_at_sparc_distance": 2.036410256410256,
+      "lower_plotted_intensity_k_km_s": null,
+      "upper_plotted_intensity_k_km_s": 0.621902879548987,
+      "lower_cap_clipped_at_plot_floor": true
+    },
+    {
+      "radius_pc_at_3p9mpc": 2400,
+      "radius_kpc_at_sparc_distance": 2.2215384615384615,
+      "lower_plotted_intensity_k_km_s": null,
+      "upper_plotted_intensity_k_km_s": 0.49684589163682724,
+      "lower_cap_clipped_at_plot_floor": true
+    },
+    {
+      "radius_pc_at_3p9mpc": 2600,
+      "radius_kpc_at_sparc_distance": 2.4066666666666667,
+      "lower_plotted_intensity_k_km_s": null,
+      "upper_plotted_intensity_k_km_s": 0.37033725636951426,
+      "lower_cap_clipped_at_plot_floor": true
+    },
+    {
+      "radius_pc_at_3p9mpc": 2700,
+      "radius_kpc_at_sparc_distance": 2.499230769230769,
+      "lower_plotted_intensity_k_km_s": null,
+      "upper_plotted_intensity_k_km_s": 0.32033611949009777,
+      "lower_cap_clipped_at_plot_floor": true
+    },
+    {
+      "radius_pc_at_3p9mpc": 2900,
+      "radius_kpc_at_sparc_distance": 2.6843589743589744,
+      "lower_plotted_intensity_k_km_s": null,
+      "upper_plotted_intensity_k_km_s": 0.2454929426703361,
+      "lower_cap_clipped_at_plot_floor": true
+    },
+    {
+      "radius_pc_at_3p9mpc": 3100,
+      "radius_kpc_at_sparc_distance": 2.8694871794871797,
+      "lower_plotted_intensity_k_km_s": null,
+      "upper_plotted_intensity_k_km_s": 0.21369362334343966,
+      "lower_cap_clipped_at_plot_floor": true
+    },
+    {
+      "radius_pc_at_3p9mpc": 3300,
+      "radius_kpc_at_sparc_distance": 3.0546153846153845,
+      "lower_plotted_intensity_k_km_s": null,
+      "upper_plotted_intensity_k_km_s": 0.1996222877935404,
+      "lower_cap_clipped_at_plot_floor": true
+    },
+    {
+      "radius_pc_at_3p9mpc": 3500,
+      "radius_kpc_at_sparc_distance": 3.23974358974359,
+      "lower_plotted_intensity_k_km_s": null,
+      "upper_plotted_intensity_k_km_s": 0.0939032433868244,
+      "lower_cap_clipped_at_plot_floor": true
+    }
+  ],
+  "conditional_newtonian_bound": {
+    "assumed_max_cylindrical_gas_radius_kpc": 3.5,
+    "assumed_total_gas_mass_including_helium_msun": 151453028.2850682,
+    "outer_radii_kpc": [
+      4.2,
+      4.73,
+      5.25,
+      6.82,
+      7.35
+    ],
+    "maximum_newtonian_speed_squared_term_km2_s2": [
+      402.2891556882918,
+      256.99211204850076,
+      195.93605000475193,
+      120.64687460918576,
+      107.81003783767913
+    ],
+    "fixed_nominal_nfw_plus_baryons": {
+      "things_kroupa_ml_with_sparc_luminosity": {
+        "maximum_speed_increase_km_s": [
+          2.242735801953117,
+          1.4452652188470836,
+          1.1045381217764145,
+          0.6900887731480196,
+          0.6207330622416407
+        ],
+        "maximum_additional_drop_km_s": 2.242735801953117,
+        "upper_bound_on_corrected_speed_drop_km_s": 4.277980627254891
+      },
+      "phangs_chabrier_stellar_mass": {
+        "maximum_speed_increase_km_s": [
+          2.2123473916241494,
+          1.4229132899024677,
+          1.0856053289179641,
+          0.6747439730054481,
+          0.605858602689267
+        ],
+        "maximum_additional_drop_km_s": 2.2123473916241494,
+        "upper_bound_on_corrected_speed_drop_km_s": 3.3552413438313664
+      }
+    }
+  }
+}
