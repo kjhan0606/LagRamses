@@ -17,7 +17,6 @@ from scipy.io import FortranFile
 from scipy.optimize import brentq
 
 
-snapshot, catalog_path, tags_path, ids_path, m200_path, m200_summary_path, map_path, map_audit_path, out = map(Path, sys.argv[1:10])
 N = 256
 MAX_CANDIDATES = 12
 RADIUS_MULTIPLIERS = (2.0, 3.0)
@@ -53,14 +52,9 @@ def tag_catalog(path, n):
     return tags, counts, ngroups
 
 
-def photometric_reference(path, parent_h0, distance):
+def convert_200c_profile(mass, radius, c, parent_h0):
     # Express the same physical DMO NFW density profile at the parent's
     # critical density. This conversion does not change the SHMR calibration.
-    with path.open(newline="") as stream:
-        row, = [r for r in csv.DictReader(stream)
-                if float(r["distance_mpc"]) == distance and
-                float(r["stellar_offset_dex"]) == float(r["c_offset_dex"]) == 0]
-    mass, radius, c = (float(row[k]) for k in ("dmo_m200c_msun","r200c_kpc","concentration"))
     def profile(x):
         return math.log1p(x) - x / (1+x)
     def ratio(x):
@@ -71,13 +65,41 @@ def photometric_reference(path, parent_h0, distance):
     g_kpc = 4.30091727003628e-6
     if not math.isclose(converted, 100*(parent_h0/1000)**2*(radius*x)**3/g_kpc, rel_tol=1e-9):
         raise ValueError("converted mass and radius do not satisfy the parent 200c definition")
+    return converted, radius*x
+
+
+def photometric_reference(path, parent_h0, distance):
+    with path.open(newline="") as stream:
+        row, = [r for r in csv.DictReader(stream)
+                if float(r["distance_mpc"]) == distance and
+                float(r["stellar_offset_dex"]) == float(r["c_offset_dex"]) == 0]
+    mass, radius, c = (float(row[k]) for k in ("dmo_m200c_msun","r200c_kpc","concentration"))
+    converted, parent_radius = convert_200c_profile(mass, radius, c, parent_h0)
     return dict(source="NGC 2403 Kroupa photometry and Moster z=0 relation",
-                original_m200c_msun=mass, original_r200c_kpc=radius, original_h0=wmap_h0,
-                original_concentration=c, parent_h0=parent_h0, r200c_kpc=radius*x,
+                original_m200c_msun=mass, original_r200c_kpc=radius, original_h0=70.4,
+                original_concentration=c, parent_h0=parent_h0, r200c_kpc=parent_radius,
                 comparison_m200c_msun=converted, reference_distance_mpc=distance)
 
 
+def shared_anchor_reference(path, galaxy, parent_h0):
+    with path.open(newline="") as stream:
+        rows = [r for r in csv.DictReader(stream) if r["galaxy"] == galaxy]
+    if [int(r["rank"]) for r in rows] != list(range(1, len(rows)+1)) or len(rows) < 3:
+        raise ValueError("Expected ranked candidates in the common photometric mass interval")
+    lo, hi = (float(rows[0][k]) for k in ("min_nominal_target_msun", "max_nominal_target_msun"))
+    if not 0 < lo <= hi:
+        raise ValueError("Invalid photometric mass interval")
+    expected_ids = [int(r["group_id"]) for r in rows]
+    if len(set(expected_ids)) != len(rows):
+        raise ValueError("Duplicate halo in the common photometric mass interval")
+    # Within the common interval minimax offset has the same ordering as
+    # distance in log mass from the geometric mean of the extreme anchors.
+    return dict(source=f"{galaxy} common photometric mass interval", parent_h0=parent_h0,
+                nominal_targets_min_max_msun=[lo, hi], comparison_m200c_msun=math.sqrt(lo*hi)), expected_ids
+
+
 def main():
+    snapshot, catalog_path, tags_path, ids_path, m200_path, m200_summary_path, map_path, map_audit_path, out = map(Path, sys.argv[1:10])
     if not out.is_dir():
         raise ValueError("Slurm runner must create a new output directory first")
     parent_summary = json.loads(m200_summary_path.read_text())
@@ -95,7 +117,11 @@ def main():
     target_mass = float(parent_summary["ngc2403_reference_m200c_msun"])
     reference = {"source": "conditional analytic NFW rotation-curve fit",
                  "comparison_m200c_msun": target_mass}
-    if len(sys.argv) > 10:
+    ranked_ids = None
+    if sys.argv[10:11] == ["--shared-anchor"]:
+        reference, ranked_ids = shared_anchor_reference(Path(sys.argv[11]), sys.argv[12], parent_summary["parent_h0_km_s_mpc"])
+        target_mass = reference["comparison_m200c_msun"]
+    elif len(sys.argv) > 10:
         reference = photometric_reference(Path(sys.argv[10]), parent_summary["parent_h0_km_s_mpc"],
                                           float(sys.argv[11]))
         target_mass = reference["comparison_m200c_msun"]
@@ -111,7 +137,10 @@ def main():
             raise ValueError(f"M200c candidate {gid} is missing from HOP catalogue")
         eligible.append((abs(math.log10(mass / target_mass)), gid, row))
     eligible.sort(key=lambda item: (item[0], item[1]))
-    candidates = eligible[:MAX_CANDIDATES]
+    pool = eligible if ranked_ids is None else [row for row in eligible if row[1] in ranked_ids]
+    candidates = pool[:MAX_CANDIDATES]
+    if ranked_ids is not None and [gid for _, gid, _ in candidates] != ranked_ids:
+        raise ValueError("Catalogue and preselected photometric candidates disagree")
     if len(candidates) < 3:
         raise ValueError("fewer than three resolved mass-screen candidates")
 
@@ -202,7 +231,8 @@ def main():
             "provisional_M200c_msun": float(mrow["m200c_msun"]),
             "provisional_R200c_mpc": r200_mpc,
             "equivalent_particles_inside_M200c": float(mrow["n200c_equiv"]),
-            "log10_mass_offset_from_NGC2403_NFW_reference_dex": float(mass_delta),
+            ("log10_mass_offset_from_NGC2403_NFW_reference_dex" if ranked_ids is None else
+             "absolute_log10_mass_offset_from_shared_anchor_midpoint_dex"): float(mass_delta),
             "nearest_HOP_neighbor": neighbor,
             "traces": [],
         }

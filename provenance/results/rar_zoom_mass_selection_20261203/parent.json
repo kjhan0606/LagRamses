@@ -1,0 +1,13 @@
+{
+  "input_sha256": {
+    "summary.json": "8daaa94a20698726a2f4341df567c9f3f1883968cb74da09d1548582de7b1fa6",
+    "candidate_m200c.csv": "581c4ef7d1f247fca1192a3472711d66dba34bdea37b91471bf16092244e050b",
+    "catalog.csv": "c1ec7d1b42feb93eb90851c56d534554551d912f11cafb676e775b09fc2540b8"
+  },
+  "parent_particles": 16777216,
+  "parent_particle_mass_msun": 120872887.07707731,
+  "eligible_m200c_min_msun": 60591390788.931274,
+  "eligible_m200c_max_msun": 1751785009572.1643,
+  "eligible_groups": 830,
+  "l12_million_particle_total_mass_msun": 29509982196.55208
+}
