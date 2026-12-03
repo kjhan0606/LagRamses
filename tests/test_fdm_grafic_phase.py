@@ -1,0 +1,82 @@
+"""Check GRAFIC xyz ordering and signed phase recovery from a native-layout file."""
+
+from pathlib import Path
+import tempfile
+import unittest
+
+import h5py
+import numpy as np
+
+from check_fdm_grafic_phase import native_readback
+from check_grafic_zoom_reader import HEADER, record
+
+
+def stage_fixture(run):
+    size = 8
+    redshift_scale, omega_m, omega_b, h0 = .5, .3125, .0625, 100.
+    dx_mpc = .0125
+    dx_code = 1. / size
+    time_unit = 1e16
+    velocity_unit = h0 * dx_mpc * size * 1e5 / redshift_scale
+    length_unit = time_unit * velocity_unit
+    mass_ev = 1e-22
+    mass_g = mass_ev * 1.602176634e-12 / (2.99792458e10)**2
+    hbar_code = 1.0545718e-27 / (mass_g * length_unit * velocity_unit)
+    ijk = np.indices((size,) * 3)
+    angles = np.pi / 2 * ijk
+    delta = .125 * np.cos(angles[1])
+    velocity_x, velocity_z = .25 * np.sin(angles[0]), -.5 * np.sin(angles[2])
+
+    ic = run / "ic"
+    ic.mkdir()
+    header = HEADER.pack(size, size, size, dx_mpc, 0., 0., 0., redshift_scale, omega_m, 1.-omega_m, h0, omega_b)
+    for name, values in (("deltac", delta), ("velcx", velocity_x), ("velcy", np.zeros_like(delta)), ("velcz", velocity_z)):
+        with (ic / f"ic_{name}").open("wb") as handle:
+            handle.write(record(header))
+            for plane in values.T.astype("<f4"):
+                handle.write(record(plane.tobytes()))
+
+    amplitude = np.sqrt((1 - omega_b / omega_m) * (1 + delta))
+    # Sinusoidal components with q=pi/2 have sin(q)=1 and D(q)=2.
+    phase = -(dx_code / (2 * hbar_code)) * (1e5 / velocity_unit) * (
+        .25 * np.cos(angles[0]) - .5 * np.cos(angles[2])
+    )
+    output = run / "output_00001"
+    output.mkdir()
+    (output / "info_00001.txt").write_text(f"nstep_coarse = 0\nunit_t = {time_unit}\nunit_l = {length_unit}\ntime = -1.\n")
+    path = output / "data_00001.h5"
+    parents = np.indices((size // 2,) * 3).reshape(3, -1).T
+    child_bits = (np.arange(8)[:, None] >> np.arange(3)) % 2
+    coordinates = (2 * parents[:, None] + child_bits).reshape(-1, 3)
+    ordered = tuple(coordinates.T)
+    with h5py.File(path, "w") as handle:
+        header_group = handle.create_group("header")
+        header_group.attrs.update(levelmin=3, nlevelmax=3, boxlen=1., aexp=redshift_scale,
+                                  omega_m=omega_m, omega_b=omega_b, time=-1.)
+        amr = handle.create_group("amr/level_3")
+        amr["son_flag"] = np.zeros(size**3, dtype=int)
+        for axis in range(3):
+            amr[f"xg_{axis+1}"] = (parents[:, axis] + .5) / (size // 2)
+        gravity = handle.create_group("gravity/level_3")
+        wave = amplitude * np.exp(1j * (phase + .375))
+        gravity["psi_re"], gravity["psi_im"] = wave.real[ordered], wave.imag[ordered]
+    return path, mass_ev
+
+
+class NativeGraficPhaseTest(unittest.TestCase):
+    def test_matching_phase_and_opposite_signed_velocity(self):
+        with tempfile.TemporaryDirectory() as directory:
+            run = Path(directory)
+            path, mass = stage_fixture(run)
+            report = native_readback(run, mass)
+            self.assertLess(report["relative_phase_l2"], 1e-9)
+            self.assertGreater(report["largest_principal_neighbor_phase_rad"], 0.)
+            with h5py.File(path, "r+") as handle:
+                values = handle["gravity/level_3/psi_im"]
+                values[:] *= -1.
+            with self.assertRaisesRegex(ValueError, "Wrong signed FDM phase"):
+                native_readback(run, mass)
+
+
+if __name__ == "__main__":
+    unittest.main()

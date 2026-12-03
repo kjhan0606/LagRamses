@@ -1,0 +1,120 @@
+"""Audit a saved initial FDM wave against signed velocity and density GRAFIC fields."""
+
+import argparse
+import json
+from pathlib import Path
+import sys
+
+import h5py
+import numpy as np
+
+from check_grafic_zoom_reader import INT, read_header
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "provenance/tools"))
+from analyze_qumond_spherical_reference import read_uniform_gravity_fields
+
+
+def read_grafic(path):
+    with path.open("rb") as stream:
+        header = read_header(stream)
+        nx, ny, nz = header[:3]
+        plane_bytes = 4 * nx * ny
+        planes = []
+        for _ in range(nz):
+            leading = stream.read(4)
+            values = stream.read(plane_bytes)
+            trailing = stream.read(4)
+            if leading != INT.pack(plane_bytes) or len(values) != plane_bytes or trailing != leading:
+                raise ValueError(f"Malformed GRAFIC plane in {path}")
+            planes.append(np.frombuffer(values, dtype="<f4").reshape(ny, nx))
+        if stream.read(1):
+            raise ValueError(f"Unexpected extra GRAFIC records in {path}")
+    cube = np.asarray(planes, dtype=float).transpose(2, 1, 0)
+    if not np.isfinite(cube).all():
+        raise ValueError(f"Nonfinite GRAFIC input in {path}")
+    return header, cube
+
+
+def phase_reference(velocity, dx, hbar_code):
+    """Apply the periodic centred-divergence and seven-point Laplacian symbols."""
+    q = np.array(np.meshgrid(*(2 * np.pi * np.fft.fftfreq(n) for n in velocity.shape[1:]), indexing="ij"))
+    sine = np.where(abs(q) == np.pi, 0., np.sin(q))
+    laplacian = -4 * np.sum(np.sin(q / 2)**2, axis=0)
+    divergence = 1j * dx * np.sum(sine * np.fft.fftn(velocity, axes=(1, 2, 3)), axis=0)
+    potential = np.divide(divergence, laplacian, out=np.zeros_like(divergence), where=laplacian != 0.)
+    return np.fft.ifftn(potential).real / hbar_code
+
+
+def phase_metrics(wave, density, phase):
+    np.testing.assert_allclose(abs(wave)**2, density, rtol=1e-10, atol=0.)
+    if np.linalg.norm(phase) == 0.:
+        raise ValueError("The signed phase test requires nonzero reconstructed phase")
+    unit_wave = wave / abs(wave)
+    reference = np.exp(1j * phase)
+    # The scalar velocity does not determine the global phase of the wave.
+    alignment = np.angle(np.vdot(reference, unit_wave))
+    difference = np.angle(unit_wave * np.conj(reference) * np.exp(-1j * alignment))
+    phase_error = np.linalg.norm(difference) / np.linalg.norm(phase)
+    if not np.isfinite(phase_error) or phase_error > 1e-8:
+        raise ValueError(f"Wrong signed FDM phase: relative L2={phase_error}")
+    return {
+        "relative_phase_l2": float(phase_error),
+        "maximum_phase_error_rad": float(np.max(abs(difference))),
+        "maximum_wave_density_relative_error": float(np.max(abs(abs(wave)**2 / density - 1))),
+        "largest_principal_neighbor_phase_rad": float(max(
+            np.max(abs(np.angle(np.roll(unit_wave, 1, axis=axis) * np.conj(unit_wave)))) for axis in range(3)
+        )),
+    }
+
+
+def native_readback(run, axion_mass_ev):
+    if not np.isfinite(axion_mass_ev) or axion_mass_ev <= 0:
+        raise ValueError("Expected a positive axion mass in eV")
+    output = run / "output_00001"
+    path = output / "data_00001.h5"
+    info_keys = {"time", "unit_l", "unit_t", "nstep_coarse"}
+    info = {}
+    for line in (output / "info_00001.txt").read_text().splitlines():
+        key, separator, value = line.partition("=")
+        if separator and key.strip() in info_keys:
+            info[key.strip()] = float(value.replace("D", "E"))
+    if info.keys() != info_keys or info["nstep_coarse"] != 0 or min(info["unit_l"], info["unit_t"]) <= 0:
+        raise ValueError("Expected recorded units for the initial, unevolved wave")
+
+    header, delta = read_grafic(run / "ic/ic_deltac")
+    velocity = []
+    for axis in "xyz":
+        component_header, component = read_grafic(run / f"ic/ic_velc{axis}")
+        if component_header != header:
+            raise ValueError("Density and velocity GRAFIC headers differ")
+        velocity.append(component)
+    cube, _, box, size = read_uniform_gravity_fields(path, ("psi_re", "psi_im"))
+    with h5py.File(path, "r") as handle:
+        attrs = handle["header"].attrs
+        aexp, omega_m, omega_b, time = [float(np.asarray(attrs[key]).item()) for key in
+                                       ("aexp", "omega_m", "omega_b", "time")]
+    if ((size, size, size) != header[:3] or box != 1.
+            or not np.isclose(aexp, header[7], rtol=1e-12, atol=0.)
+            or not np.isclose(time, info["time"], rtol=1e-12, atol=1e-14)
+            or not np.allclose([omega_m, omega_b], [header[8], header[11]], rtol=1e-7, atol=0.)):
+        raise ValueError("Wave output and GRAFIC input do not share the same initial epoch and geometry")
+    if not 0 < omega_b < omega_m or np.any(delta <= -1):
+        raise ValueError("Invalid two-fluid density")
+    velocity_unit_cgs = info["unit_l"] / info["unit_t"]
+    header_velocity_unit_cgs = header[10] * header[3] * size * 1e5 / aexp
+    if not np.isclose(velocity_unit_cgs, header_velocity_unit_cgs, rtol=5e-7, atol=0.):
+        raise ValueError("Recorded velocity units disagree with the GRAFIC box")
+    mass_g = axion_mass_ev * 1.602176634e-12 / (2.99792458e10)**2
+    hbar_code = 1.0545718e-27 / (mass_g * info["unit_l"] * velocity_unit_cgs)
+    phase = phase_reference(np.asarray(velocity) * (1e5 / velocity_unit_cgs), box / size, hbar_code)
+    density = (1 - omega_b / omega_m) * (1 + delta)
+    report = phase_metrics(cube[0] + 1j * cube[1], density, phase)
+    return dict(mesh=size, scale_factor=aexp, axion_mass_ev=axion_mass_ev, hbar_code=hbar_code, **report)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("run", type=Path)
+    parser.add_argument("axion_mass_ev", type=float)
+    args = parser.parse_args()
+    print(json.dumps(native_readback(args.run, args.axion_mass_ev), indent=2, allow_nan=False))
