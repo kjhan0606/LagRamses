@@ -81,12 +81,52 @@ def integrate_on_common_cells(leaves, other):
     return result
 
 
+
+def read_leaf_table(path):
+    with path.open() as stream:
+        header = stream.readline().split()
+        if len(header) != 7 or header[:2] != ["#", "remap"]:
+            raise ValueError(f"Invalid remap table header in {path}")
+        step, time, scale_factor, box, nvar = map(float, header[2:])
+        if (not np.isfinite([step, time, scale_factor, box, nvar]).all()
+                or step < 0 or step != int(step) or scale_factor <= 0 or box <= 0
+                or nvar < 5 or nvar != int(nvar)):
+            raise ValueError(f"Invalid remap table metadata in {path}")
+        data = np.loadtxt(stream, ndmin=2)
+    if data.shape[1] != 4 + nvar or not np.isfinite(data).all() or np.any(data[:, 4] <= 0):
+        raise ValueError(f"Invalid remap leaf state in {path}")
+    address = data[:, :4]
+    levels = address[:, 0]
+    if (not np.all((1 <= levels) & (levels <= 22)) or np.any(address != np.rint(address))
+            or np.any(address[:, 1:] < 0) or np.any(address[:, 1:] >= np.exp2(levels[:, None]))):
+        raise ValueError(f"Invalid remap leaf addresses in {path}")
+
+    cell_volumes = np.exp2(-3 * levels)
+    if not np.isclose(cell_volumes.sum(), 1., rtol=0., atol=1e-14):
+        raise ValueError(f"Remap leaf volumes do not fill the box in {path}")
+    integrated = data[:, 4:] * (box**3 * cell_volumes[:, None])
+    leaves = {cell: state for cell, state in zip(map(tuple, address.astype(int)), integrated)}
+    if len(leaves) != len(data):
+        raise ValueError(f"Duplicate remap leaf addresses in {path}")
+    for cell in leaves:
+        ancestor = parent(cell)
+        while ancestor[0] > 0:
+            if ancestor in leaves:
+                raise ValueError(f"Overlapping remap leaves in {path}")
+            ancestor = parent(ancestor)
+    fields = [f"uold_{i}" for i in range(1, int(nvar) + 1)]
+    return dict(step=int(step), time=time, aexp=scale_factor, boxlen=box), fields, leaves
+
+
 def compare(before, after):
     """Compare each integrated conserved field before and after pure repartition."""
     if before.resolve() == after.resolve():
         raise ValueError("Expected separate before and after snapshots")
-    epoch, fields, old = read_leaves(before)
-    new_epoch, new_fields, new = read_leaves(after)
+    if before.suffix != after.suffix or before.suffix not in {".h5", ".tsv"}:
+        raise ValueError("Provide two HDF5 snapshots or two remap leaf tables")
+    read = read_leaf_table if before.suffix == ".tsv" else read_leaves
+    epoch, fields, old = read(before)
+    new_epoch, new_fields, new = read(after)
     if epoch != new_epoch or fields != new_fields:
         raise ValueError("Expected the same physical epoch, code box, and hydro variables")
     old_regions = integrate_on_common_cells(old, new)
@@ -97,6 +137,9 @@ def compare(before, after):
     first = np.stack(list(old_regions.values()))
     second = np.stack([new_regions[key] for key in old_regions])
     change = second - first
+    before_magnitude = np.sum(np.abs(np.stack(list(old.values()))), axis=0)
+    local_change = np.sum(np.abs(change), axis=0)
+    scaled = np.divide(local_change, before_magnitude, out=np.zeros_like(local_change), where=before_magnitude > 0)
     return dict(
         before=str(before.resolve()), after=str(after.resolve()), epoch=epoch,
         leaves_before=len(old), leaves_after=len(new), unchanged_leaf_keys=len(old.keys() & new.keys()),
@@ -107,7 +150,10 @@ def compare(before, after):
                 total_after_code=float(second[:, i].sum()),
                 total_change_code=float(change[:, i].sum()),
                 maximum_local_absolute_change_code=float(abs(change[:, i]).max()),
-                sum_local_absolute_changes_code=float(abs(change[:, i]).sum()),
+                sum_local_absolute_changes_code=float(local_change[i]),
+                sum_local_absolute_changes_over_initial_magnitude=(
+                    float(scaled[i]) if before_magnitude[i] > 0 or local_change[i] == 0 else None
+                ),
             )
             for i, field in enumerate(fields)
         },

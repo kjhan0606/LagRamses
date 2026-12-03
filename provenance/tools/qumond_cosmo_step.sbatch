@@ -135,7 +135,8 @@ if [[ "$build_mode" == --regrid ]]; then
     fi
     env -u LD_LIBRARY_PATH "$python" -B source/tests/check_qumond_regrid_step.py adaptive > summary.json
     sha256sum -c --status inputs.sha256
-    sha256sum summary.json adaptive/run.log adaptive/composite_*.tsv adaptive/gravity_kicks_*.tsv > results.sha256
+    sha256sum summary.json adaptive/run.log adaptive/composite_*.tsv adaptive/gravity_kicks_*.tsv \
+        adaptive/gas_regrid_*.tsv > results.sha256
     printf 'QUMOND_REGRID_STEP_VERIFIED\n' > COMPLETE
     exit 0
 fi

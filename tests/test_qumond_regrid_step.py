@@ -53,6 +53,14 @@ def stage_receipts(run):
         if step in (3, 4):
             after = (refined_mesh if step == 3 else base).copy()
             after[:, 10] = 2 * stop
+            for direction, cells in (("before", current), ("after", after)):
+                table = run / f"gas_regrid_{step:05d}_{direction}.tsv"
+                gas = np.zeros((len(cells), 18))
+                gas[:, 0], gas[:, 4] = 1., 4.
+                indices = np.floor(cells[:, 2:5] / cells[:, 5, None])
+                with table.open("w") as stream:
+                    stream.write(f"# remap {step} {stop} 1 1 {gas.shape[1]}\n")
+                    np.savetxt(stream, np.column_stack((cells[:, 1], indices, gas)))
             publish(step, stop, after, write_faces=True)
             created, destroyed = int(step == 3), int(step == 4)
             lines.append(f"RAR_QUMOND_REGRID_V1 {step} {stop} {created} {destroyed} {len(current)} {len(after)}")
@@ -69,6 +77,20 @@ class QumondRegridVerifierTest(unittest.TestCase):
             result = verify(run)
             self.assertEqual([(r["grids_created"], r["grids_destroyed"]) for r in result["regrids"]],
                              [(1, 0), (0, 1)])
+            self.assertEqual(result["regrids"][0]["maximum_local_inventory_residual"], 0.)
+            # Transfer equal energy between two common volumes, leaving
+            # the mass and global energy unchanged.
+            gas_path = run / "gas_regrid_00003_after.tsv"
+            original = gas_path.read_text()
+            rows = np.loadtxt(gas_path)
+            rows[0, 8] += 1.
+            rows[1, 8] -= 1.
+            with gas_path.open("w") as stream:
+                stream.write(original.splitlines()[0] + "\n")
+                np.savetxt(stream, rows)
+            with self.assertRaisesRegex(ValueError, "Local remap conservation failed"):
+                verify(run)
+            gas_path.write_text(original)
             kick_path = run / "gravity_kicks_00004.tsv"
             kick = np.loadtxt(kick_path)
             kick[kick[:, 0] == 0, 6] = .04

@@ -406,10 +406,17 @@ contains
   end subroutine qumond_evolution_end
 
   subroutine qumond_regrid_endpoint()
-    integer::lev,created,destroyed,previous_leaves,ierr,v
+    integer::lev,created,destroyed,previous_leaves,ierr,v,export_status
+    real(dp),allocatable::before_cells(:,:)
+    character(len=8)::export_env
+    logical::export_remap
     real(dp)::before(nvar),after(nvar),scale(nvar),mass_error
     if(.not.qh_regrid.or.evolution_open.or.saved_time/=t.or.published_epoch/=nstep_coarse) &
          call fail('regridding requires a synchronized completed endpoint')
+    export_env=''
+    call get_environment_variable('RAR_QUMOND_COMPOSITE_EXPORT',export_env,status=export_status)
+    export_remap=export_status==0.and.trim(export_env)=='1'
+    if(export_remap)before_cells=uold(qh_composite_mesh%cell,:)
     ! The previous gravity half-kick and gas restriction have completed at
     ! every level. Mark from fine to coarse, then apply from coarse to fine.
     do lev=nlevelmax-1,levelmin,-1
@@ -430,6 +437,7 @@ contains
     enddo
     if(created==0.and.destroyed==0)return
     previous_leaves=qh_composite_mesh%n
+    if(export_remap)call export_regrid_gas('before',qh_composite_mesh,before_cells)
     ! Cell addresses may be reused. Never use an old potential as a guess on
     ! the new topology and do not change the epoch or apply another kick.
     call qumond_discard_cell_history()
@@ -445,12 +453,30 @@ contains
     if(.not.all(ieee_is_finite(after)))call fail('nonfinite gas inventory after regrid')
     mass_error=abs(after(1)-before(1))/before(1)
     if(mass_error>1d-12)call fail('gas mass changed during regrid')
+    if(export_remap)call export_regrid_gas('after',qh_composite_mesh,uold(qh_composite_mesh%cell,:))
     call qumond_publish_fixed_source(regridded=.true.)
     call refresh_gas_and_gravity_ghosts()
     write(*,*) 'RAR_QUMOND_REGRID_V1',nstep_coarse,t,created,destroyed,previous_leaves,qh_composite_mesh%n
     write(*,*) 'RAR_QUMOND_REGRID_INVENTORY_V1',nstep_coarse,t, &
          (after-before)/max(scale,tiny(1d0))
   end subroutine qumond_regrid_endpoint
+
+  subroutine export_regrid_gas(phase,mesh,gas)
+    character(len=*),intent(in)::phase
+    type(composite_mesh_t),intent(in)::mesh
+    real(dp),intent(in)::gas(:,:)
+    character(len=80)::filename
+    integer::unit,ios,i,ijk(3)
+    write(filename,'("gas_regrid_",I5.5,"_",A,".tsv")')nstep_coarse,phase
+    open(newunit=unit,file=trim(filename),status='new',action='write',iostat=ios)
+    if(ios/=0)call fail('cannot create remap gas inventory')
+    write(unit,'(A,1X,I0,3(1X,ES24.16),1X,I0)') '# remap',nstep_coarse,t,aexp,mesh%box,nvar
+    do i=1,mesh%n
+       ijk=floor(mesh%center(:,i)/mesh%width(i))
+       write(unit,'(4(I0,1X),*(ES24.16,1X))') mesh%level(i),ijk,gas(i,:)
+    enddo
+    close(unit)
+  end subroutine export_regrid_gas
 
   subroutine qumond_stellar_endpoint()
     integer :: lev,ivar,i

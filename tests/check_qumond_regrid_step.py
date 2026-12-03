@@ -3,8 +3,12 @@
 import argparse
 import json
 from pathlib import Path
+import sys
 
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "provenance/tools"))
+from rar_amr_remap_inventory import compare
 
 
 def records(lines, tag, count):
@@ -103,8 +107,22 @@ def verify(run):
         if (faces.shape[1] != 5 or not np.isfinite(faces).all() or np.any(faces[:, 3:] <= 0.)
                 or np.any(faces[:, :2] < 1) or np.any(faces[:, :2] > new_count)):
             raise ValueError("Rebuilt face export is invalid")
+        gas_base = run / f"gas_regrid_{int(step):05d}"
+        remap = compare(gas_base.with_name(gas_base.name + "_before.tsv"),
+                        gas_base.with_name(gas_base.name + "_after.tsv"))
+        if (remap["epoch"]["step"] != step or abs(remap["epoch"]["time"] - time) > 1e-14
+                or remap["epoch"]["boxlen"] != 1. or remap["epoch"]["aexp"] != 1.
+                or (remap["leaves_before"], remap["leaves_after"]) != (old_count, new_count)):
+            raise ValueError("Conserved gas tables do not match this regrid epoch")
+        for direction, state in (("before", current), ("after", post)):
+            np.testing.assert_allclose(remap["fields"]["uold_1"][f"total_{direction}_code"],
+                                       state[:, 5]**3 @ state[:, 6], rtol=1e-12, atol=0.)
+        changes = [item["sum_local_absolute_changes_over_initial_magnitude"]
+                   for item in remap["fields"].values()]
+        if any(change is None or change > 1e-12 for change in changes):
+            raise ValueError("Local remap conservation failed")
         measured.append(dict(step=int(step), time=time, grids_created=int(created), grids_destroyed=int(destroyed),
-                             leaves_before=int(old_count), leaves_after=int(new_count), faces_after=len(faces)))
+                             leaves_before=int(old_count), leaves_after=int(new_count), faces_after=len(faces), maximum_local_inventory_residual=max(changes)))
         update_index += 1
         next_pub += 1
     if update_index != len(updates) or next_pub != len(pub):
