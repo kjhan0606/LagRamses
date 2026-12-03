@@ -1,0 +1,996 @@
+{
+  "scope": "Illustrative Gaussian power for equal signed injected contrasts and one preselected triplet per galaxy",
+  "significance_two_sided": 0.05,
+  "target_power": 0.8,
+  "inputs_sha256": {
+    "rotation_model_archive": "0a80cc90714828cc28b7dd57923576714d209f2490328c087c4a4ad607faf588",
+    "baryonic_ranking": "146ca7cd628d0ae64c8acc1ad3e0ffbb67a865d243e171c7424c94e312dbbc5d"
+  },
+  "number_ranked": 43,
+  "excluded_pilots_or_audited_galaxies": [
+    "DDO154",
+    "ESO444-G084",
+    "NGC2403",
+    "NGC2976",
+    "NGC7793"
+  ],
+  "failed_fractional_velocity_error_cut": {
+    "DDO064": [
+      0.17433962264150943,
+      0.09978401727861771,
+      0.18443496801705758
+    ],
+    "KK98-251": [
+      0.10152284263959391,
+      0.066006600660066,
+      0.05847953216374269
+    ],
+    "UGC12632": [
+      0.14940476190476187,
+      0.05330882352941176,
+      0.056026058631921824
+    ],
+    "NGC0300": [
+      0.1497584541062802,
+      0.12244897959183675,
+      0.058762886597938144
+    ],
+    "UGC07524": [
+      0.11164383561643836,
+      0.0647450110864745,
+      0.0477198697068404
+    ],
+    "CamB": [
+      0.10204081632653061,
+      0.08928571428571429,
+      0.07462686567164178
+    ],
+    "UGC05918": [
+      0.10796703296703297,
+      0.09874371859296484,
+      0.0953883495145631
+    ],
+    "NGC4068": [
+      0.05625,
+      0.04722222222222222,
+      0.11861575178997613
+    ],
+    "UGC09992": [
+      0.1715151515151515,
+      0.1694610778443114,
+      0.16501457725947524
+    ],
+    "UGC07559": [
+      0.15093457943925234,
+      0.10875420875420876,
+      0.10062305295950155
+    ],
+    "UGC07866": [
+      0.17029288702928871,
+      0.15653846153846154,
+      0.1443262411347518
+    ]
+  },
+  "planning_pool_in_baryonic_rank_order": [
+    {
+      "galaxy": "NGC2903",
+      "ranked_baryonic_score_dex": 0.18219759938161229,
+      "triplet_kpc": [
+        1.92,
+        3.2,
+        5.76
+      ],
+      "quoted_fractional_velocity_error": [
+        0.042328042328042326,
+        0.018604651162790697,
+        0.009523809523809525
+      ],
+      "sigma_diagonal_dex": 0.025746193153218994,
+      "sigma_max_over_radial_correlations_dex": 0.03967679110612264
+    },
+    {
+      "galaxy": "UGCA442",
+      "ranked_baryonic_score_dex": 0.1659689695589026,
+      "triplet_kpc": [
+        1.26,
+        2.96,
+        4.65
+      ],
+      "quoted_fractional_velocity_error": [
+        0.06363636363636363,
+        0.03897959183673469,
+        0.055319148936170216
+      ],
+      "sigma_diagonal_dex": 0.04999643113447739,
+      "sigma_max_over_radial_correlations_dex": 0.08440580520493837
+    },
+    {
+      "galaxy": "UGC00731",
+      "ranked_baryonic_score_dex": 0.12098972488428661,
+      "triplet_kpc": [
+        3.64,
+        5.45,
+        7.28
+      ],
+      "quoted_fractional_velocity_error": [
+        0.060387323943661975,
+        0.03802163833075734,
+        0.035244755244755246
+      ],
+      "sigma_diagonal_dex": 0.043455934430494884,
+      "sigma_max_over_radial_correlations_dex": 0.07275995814833276
+    },
+    {
+      "galaxy": "UGC04325",
+      "ranked_baryonic_score_dex": 0.08763960009065785,
+      "triplet_kpc": [
+        1.4,
+        2.79,
+        4.19
+      ],
+      "quoted_fractional_velocity_error": [
+        0.04468704512372634,
+        0.034385569334836524,
+        0.03329694323144105
+      ],
+      "sigma_diagonal_dex": 0.03781970009637476,
+      "sigma_max_over_radial_correlations_dex": 0.06245832824570521
+    },
+    {
+      "galaxy": "D631-7",
+      "ranked_baryonic_score_dex": 0.0798098860470704,
+      "triplet_kpc": [
+        1.35,
+        3.14,
+        4.94
+      ],
+      "quoted_fractional_velocity_error": [
+        0.09038461538461538,
+        0.036941176470588234,
+        0.03996350364963504
+      ],
+      "sigma_diagonal_dex": 0.04787215839728043,
+      "sigma_max_over_radial_correlations_dex": 0.08209654301175132
+    },
+    {
+      "galaxy": "UGC05721",
+      "ranked_baryonic_score_dex": 0.07078126299683851,
+      "triplet_kpc": [
+        1.17,
+        1.89,
+        3.15
+      ],
+      "quoted_fractional_velocity_error": [
+        0.06740412979351033,
+        0.0553268765133172,
+        0.05762925598991173
+      ],
+      "sigma_diagonal_dex": 0.06171516417582009,
+      "sigma_max_over_radial_correlations_dex": 0.10249158249489523
+    },
+    {
+      "galaxy": "UGC00891",
+      "ranked_baryonic_score_dex": 0.06818693912010532,
+      "triplet_kpc": [
+        2.97,
+        4.45,
+        5.94
+      ],
+      "quoted_fractional_velocity_error": [
+        0.03214695752009185,
+        0.012373037857802402,
+        0.00798004987531172
+      ],
+      "sigma_diagonal_dex": 0.016346295348044944,
+      "sigma_max_over_radial_correlations_dex": 0.026424572487904384
+    },
+    {
+      "galaxy": "NGC5055",
+      "ranked_baryonic_score_dex": 0.0668898409526979,
+      "triplet_kpc": [
+        1.43,
+        2.87,
+        4.3
+      ],
+      "quoted_fractional_velocity_error": [
+        0.05246913580246913,
+        0.009740932642487045,
+        0.005105263157894737
+      ],
+      "sigma_diagonal_dex": 0.018962214328182705,
+      "sigma_max_over_radial_correlations_dex": 0.0280031587737727
+    },
+    {
+      "galaxy": "UGC05829",
+      "ranked_baryonic_score_dex": 0.06654038493272663,
+      "triplet_kpc": [
+        4.4,
+        5.65,
+        6.91
+      ],
+      "quoted_fractional_velocity_error": [
+        0.09749518304431598,
+        0.08336079077429982,
+        0.07376093294460641
+      ],
+      "sigma_diagonal_dex": 0.08904472544692503,
+      "sigma_max_over_radial_correlations_dex": 0.14566886264600498
+    },
+    {
+      "galaxy": "UGC08490",
+      "ranked_baryonic_score_dex": 0.06615055127974356,
+      "triplet_kpc": [
+        2.7,
+        4.06,
+        5.41
+      ],
+      "quoted_fractional_velocity_error": [
+        0.04755154639175258,
+        0.046590909090909086,
+        0.04700636942675159
+      ],
+      "sigma_diagonal_dex": 0.050030425711447724,
+      "sigma_max_over_radial_correlations_dex": 0.08149315494905415
+    },
+    {
+      "galaxy": "UGC06446",
+      "ranked_baryonic_score_dex": 0.06396093154772742,
+      "triplet_kpc": [
+        6.4,
+        7.62,
+        8.9
+      ],
+      "quoted_fractional_velocity_error": [
+        0.04428044280442805,
+        0.05555555555555555,
+        0.06524317912218268
+      ],
+      "sigma_diagonal_dex": 0.05962912925820082,
+      "sigma_max_over_radial_correlations_dex": 0.09635062655285842
+    },
+    {
+      "galaxy": "UGC05764",
+      "ranked_baryonic_score_dex": 0.06043966866850603,
+      "triplet_kpc": [
+        1.81,
+        2.54,
+        3.26
+      ],
+      "quoted_fractional_velocity_error": [
+        0.007312252964426877,
+        0.013620071684587814,
+        0.053
+      ],
+      "sigma_diagonal_dex": 0.029154540597603355,
+      "sigma_max_over_radial_correlations_dex": 0.04103400932774977
+    },
+    {
+      "galaxy": "UGC04499",
+      "ranked_baryonic_score_dex": 0.056638723816941905,
+      "triplet_kpc": [
+        1.82,
+        3.63,
+        5.45
+      ],
+      "quoted_fractional_velocity_error": [
+        0.06696230598669622,
+        0.04596774193548387,
+        0.04050991501416431
+      ],
+      "sigma_diagonal_dex": 0.05048943352401059,
+      "sigma_max_over_radial_correlations_dex": 0.08362679184614955
+    },
+    {
+      "galaxy": "NGC4559",
+      "ranked_baryonic_score_dex": 0.053521962307633286,
+      "triplet_kpc": [
+        2.62,
+        3.93,
+        5.22
+      ],
+      "quoted_fractional_velocity_error": [
+        0.0997624703087886,
+        0.04696078431372549,
+        0.05066037735849057
+      ],
+      "sigma_diagonal_dex": 0.060058189884243586,
+      "sigma_max_over_radial_correlations_dex": 0.10235541653709629
+    },
+    {
+      "galaxy": "NGC1003",
+      "ranked_baryonic_score_dex": 0.052040609324719656,
+      "triplet_kpc": [
+        24.44,
+        26.08,
+        27.73
+      ],
+      "quoted_fractional_velocity_error": [
+        0.03,
+        0.021818181818181816,
+        0.01929824561403509
+      ],
+      "sigma_diagonal_dex": 0.02436504176176024,
+      "sigma_max_over_radial_correlations_dex": 0.040228450544851274
+    },
+    {
+      "galaxy": "UGC07323",
+      "ranked_baryonic_score_dex": 0.04485673650302857,
+      "triplet_kpc": [
+        3.5,
+        4.65,
+        5.82
+      ],
+      "quoted_fractional_velocity_error": [
+        0.057503714710252604,
+        0.04867924528301887,
+        0.04521028037383178
+      ],
+      "sigma_diagonal_dex": 0.05248797440863856,
+      "sigma_max_over_radial_correlations_dex": 0.08626390752513219
+    },
+    {
+      "galaxy": "UGC05414",
+      "ranked_baryonic_score_dex": 0.04209935363865647,
+      "triplet_kpc": [
+        1.37,
+        2.74,
+        4.11
+      ],
+      "quoted_fractional_velocity_error": [
+        0.0708092485549133,
+        0.047490347490347494,
+        0.03973941368078176
+      ],
+      "sigma_diagonal_dex": 0.05187550190193208,
+      "sigma_max_over_radial_correlations_dex": 0.08572687548870041
+    },
+    {
+      "galaxy": "UGC12732",
+      "ranked_baryonic_score_dex": 0.041821881065640776,
+      "triplet_kpc": [
+        8.64,
+        10.6,
+        12.5
+      ],
+      "quoted_fractional_velocity_error": [
+        0.041220423412204235,
+        0.046309523809523814,
+        0.039021615472127416
+      ],
+      "sigma_diagonal_dex": 0.047175018009871686,
+      "sigma_max_over_radial_correlations_dex": 0.07497028622049065
+    },
+    {
+      "galaxy": "NGC2915",
+      "ranked_baryonic_score_dex": 0.0394258558678362,
+      "triplet_kpc": [
+        4.68,
+        6.03,
+        7.36
+      ],
+      "quoted_fractional_velocity_error": [
+        0.097636815920398,
+        0.09740420271940667,
+        0.08167741935483872
+      ],
+      "sigma_diagonal_dex": 0.10064185829685406,
+      "sigma_max_over_radial_correlations_dex": 0.16165066095435443
+    },
+    {
+      "galaxy": "NGC6946",
+      "ranked_baryonic_score_dex": 0.03933603061947366,
+      "triplet_kpc": [
+        1.22,
+        1.96,
+        2.71
+      ],
+      "quoted_fractional_velocity_error": [
+        0.022388059701492536,
+        0.05343511450381679,
+        0.03597122302158273
+      ],
+      "sigma_diagonal_dex": 0.05060609397538219,
+      "sigma_max_over_radial_correlations_dex": 0.07286764257507175
+    },
+    {
+      "galaxy": "UGC02259",
+      "ranked_baryonic_score_dex": 0.035839013751545634,
+      "triplet_kpc": [
+        3.05,
+        4.07,
+        5.09
+      ],
+      "quoted_fractional_velocity_error": [
+        0.01858736059479554,
+        0.018115942028985508,
+        0.017921146953405017
+      ],
+      "sigma_diagonal_dex": 0.019344104253592908,
+      "sigma_max_over_radial_correlations_dex": 0.03155410411796761
+    },
+    {
+      "galaxy": "NGC0024",
+      "ranked_baryonic_score_dex": 0.0335700803335659,
+      "triplet_kpc": [
+        1.28,
+        1.7,
+        2.13
+      ],
+      "quoted_fractional_velocity_error": [
+        0.07004830917874397,
+        0.0922077922077922,
+        0.09559559559559559
+      ],
+      "sigma_diagonal_dex": 0.09633780665255796,
+      "sigma_max_over_radial_correlations_dex": 0.15329850194713626
+    },
+    {
+      "galaxy": "DDO168",
+      "ranked_baryonic_score_dex": 0.03240315276872874,
+      "triplet_kpc": [
+        1.64,
+        2.47,
+        3.3
+      ],
+      "quoted_fractional_velocity_error": [
+        0.03038674033149171,
+        0.023032629558541264,
+        0.04014598540145986
+      ],
+      "sigma_diagonal_dex": 0.03060900100774558,
+      "sigma_max_over_radial_correlations_dex": 0.051364140291538185
+    },
+    {
+      "galaxy": "UGC07399",
+      "ranked_baryonic_score_dex": 0.03196979559968893,
+      "triplet_kpc": [
+        1.84,
+        3.07,
+        4.3
+      ],
+      "quoted_fractional_velocity_error": [
+        0.02986857825567503,
+        0.027044711014176662,
+        0.03735810113519092
+      ],
+      "sigma_diagonal_dex": 0.032261401527193534,
+      "sigma_max_over_radial_correlations_dex": 0.0533573884662113
+    },
+    {
+      "galaxy": "UGC07690",
+      "ranked_baryonic_score_dex": 0.02887062697286158,
+      "triplet_kpc": [
+        1.77,
+        2.95,
+        4.13
+      ],
+      "quoted_fractional_velocity_error": [
+        0.07100494233937396,
+        0.07443868739205527,
+        0.07710196779964221
+      ],
+      "sigma_diagonal_dex": 0.08006549353809995,
+      "sigma_max_over_radial_correlations_dex": 0.12952351079893493
+    },
+    {
+      "galaxy": "UGC07261",
+      "ranked_baryonic_score_dex": 0.02354263881329377,
+      "triplet_kpc": [
+        2.86,
+        4.76,
+        6.67
+      ],
+      "quoted_fractional_velocity_error": [
+        0.0847305389221557,
+        0.0771117166212534,
+        0.07437582128777924
+      ],
+      "sigma_diagonal_dex": 0.08280249617777408,
+      "sigma_max_over_radial_correlations_dex": 0.13516369315444574
+    },
+    {
+      "galaxy": "NGC5585",
+      "ranked_baryonic_score_dex": 0.02319461367564446,
+      "triplet_kpc": [
+        3.42,
+        4.79,
+        6.16
+      ],
+      "quoted_fractional_velocity_error": [
+        0.03283173734610123,
+        0.04846938775510203,
+        0.03409090909090909
+      ],
+      "sigma_diagonal_dex": 0.046993800115834455,
+      "sigma_max_over_radial_correlations_dex": 0.0712434236037989
+    }
+  ],
+  "power_scenarios": [
+    {
+      "radial_error_case": "sigma_diagonal_dex",
+      "independent_extra_scatter_dex": 0.0,
+      "shared_offset_sigma_dex": 0.0,
+      "injected_signed_separation_dex": 0.02,
+      "power_using_all_eligible_galaxies": 0.841832517054922,
+      "minimum_ranked_prefix_size_for_target_power": 23,
+      "power_limit_as_independent_precision_increases": 1.0
+    },
+    {
+      "radial_error_case": "sigma_diagonal_dex",
+      "independent_extra_scatter_dex": 0.0,
+      "shared_offset_sigma_dex": 0.0,
+      "injected_signed_separation_dex": 0.04,
+      "power_using_all_eligible_galaxies": 0.9999631472809274,
+      "minimum_ranked_prefix_size_for_target_power": 7,
+      "power_limit_as_independent_precision_increases": 1.0
+    },
+    {
+      "radial_error_case": "sigma_diagonal_dex",
+      "independent_extra_scatter_dex": 0.0,
+      "shared_offset_sigma_dex": 0.0,
+      "injected_signed_separation_dex": 0.06,
+      "power_using_all_eligible_galaxies": 0.9999999999978351,
+      "minimum_ranked_prefix_size_for_target_power": 3,
+      "power_limit_as_independent_precision_increases": 1.0
+    },
+    {
+      "radial_error_case": "sigma_diagonal_dex",
+      "independent_extra_scatter_dex": 0.0,
+      "shared_offset_sigma_dex": 0.01,
+      "injected_signed_separation_dex": 0.02,
+      "power_using_all_eligible_galaxies": 0.381307520266374,
+      "minimum_ranked_prefix_size_for_target_power": null,
+      "power_limit_as_independent_precision_increases": 0.5160052739761748
+    },
+    {
+      "radial_error_case": "sigma_diagonal_dex",
+      "independent_extra_scatter_dex": 0.0,
+      "shared_offset_sigma_dex": 0.01,
+      "injected_signed_separation_dex": 0.04,
+      "power_using_all_eligible_galaxies": 0.9123050421004362,
+      "minimum_ranked_prefix_size_for_target_power": 8,
+      "power_limit_as_independent_precision_increases": 0.9793266319025757
+    },
+    {
+      "radial_error_case": "sigma_diagonal_dex",
+      "independent_extra_scatter_dex": 0.0,
+      "shared_offset_sigma_dex": 0.01,
+      "injected_signed_separation_dex": 0.06,
+      "power_using_all_eligible_galaxies": 0.9987049487130101,
+      "minimum_ranked_prefix_size_for_target_power": 4,
+      "power_limit_as_independent_precision_increases": 0.9999732785029949
+    },
+    {
+      "radial_error_case": "sigma_diagonal_dex",
+      "independent_extra_scatter_dex": 0.0,
+      "shared_offset_sigma_dex": 0.02,
+      "injected_signed_separation_dex": 0.02,
+      "power_using_all_eligible_galaxies": 0.15747069468714786,
+      "minimum_ranked_prefix_size_for_target_power": null,
+      "power_limit_as_independent_precision_increases": 0.17007504575308752
+    },
+    {
+      "radial_error_case": "sigma_diagonal_dex",
+      "independent_extra_scatter_dex": 0.0,
+      "shared_offset_sigma_dex": 0.02,
+      "injected_signed_separation_dex": 0.04,
+      "power_using_all_eligible_galaxies": 0.47412748087336837,
+      "minimum_ranked_prefix_size_for_target_power": null,
+      "power_limit_as_independent_precision_increases": 0.5160052739761748
+    },
+    {
+      "radial_error_case": "sigma_diagonal_dex",
+      "independent_extra_scatter_dex": 0.0,
+      "shared_offset_sigma_dex": 0.02,
+      "injected_signed_separation_dex": 0.06,
+      "power_using_all_eligible_galaxies": 0.8112249456473395,
+      "minimum_ranked_prefix_size_for_target_power": 21,
+      "power_limit_as_independent_precision_increases": 0.8508387683270562
+    },
+    {
+      "radial_error_case": "sigma_diagonal_dex",
+      "independent_extra_scatter_dex": 0.02,
+      "shared_offset_sigma_dex": 0.0,
+      "injected_signed_separation_dex": 0.02,
+      "power_using_all_eligible_galaxies": 0.6504522028954728,
+      "minimum_ranked_prefix_size_for_target_power": null,
+      "power_limit_as_independent_precision_increases": 1.0
+    },
+    {
+      "radial_error_case": "sigma_diagonal_dex",
+      "independent_extra_scatter_dex": 0.02,
+      "shared_offset_sigma_dex": 0.0,
+      "injected_signed_separation_dex": 0.04,
+      "power_using_all_eligible_galaxies": 0.9968620061645724,
+      "minimum_ranked_prefix_size_for_target_power": 8,
+      "power_limit_as_independent_precision_increases": 1.0
+    },
+    {
+      "radial_error_case": "sigma_diagonal_dex",
+      "independent_extra_scatter_dex": 0.02,
+      "shared_offset_sigma_dex": 0.0,
+      "injected_signed_separation_dex": 0.06,
+      "power_using_all_eligible_galaxies": 0.9999998107708724,
+      "minimum_ranked_prefix_size_for_target_power": 4,
+      "power_limit_as_independent_precision_increases": 1.0
+    },
+    {
+      "radial_error_case": "sigma_diagonal_dex",
+      "independent_extra_scatter_dex": 0.02,
+      "shared_offset_sigma_dex": 0.01,
+      "injected_signed_separation_dex": 0.02,
+      "power_using_all_eligible_galaxies": 0.33099848793519676,
+      "minimum_ranked_prefix_size_for_target_power": null,
+      "power_limit_as_independent_precision_increases": 0.5160052739761748
+    },
+    {
+      "radial_error_case": "sigma_diagonal_dex",
+      "independent_extra_scatter_dex": 0.02,
+      "shared_offset_sigma_dex": 0.01,
+      "injected_signed_separation_dex": 0.04,
+      "power_using_all_eligible_galaxies": 0.8608791017813372,
+      "minimum_ranked_prefix_size_for_target_power": 18,
+      "power_limit_as_independent_precision_increases": 0.9793266319025757
+    },
+    {
+      "radial_error_case": "sigma_diagonal_dex",
+      "independent_extra_scatter_dex": 0.02,
+      "shared_offset_sigma_dex": 0.01,
+      "injected_signed_separation_dex": 0.06,
+      "power_using_all_eligible_galaxies": 0.9954249734983726,
+      "minimum_ranked_prefix_size_for_target_power": 6,
+      "power_limit_as_independent_precision_increases": 0.9999732785029949
+    },
+    {
+      "radial_error_case": "sigma_diagonal_dex",
+      "independent_extra_scatter_dex": 0.02,
+      "shared_offset_sigma_dex": 0.02,
+      "injected_signed_separation_dex": 0.02,
+      "power_using_all_eligible_galaxies": 0.15115406413046698,
+      "minimum_ranked_prefix_size_for_target_power": null,
+      "power_limit_as_independent_precision_increases": 0.17007504575308752
+    },
+    {
+      "radial_error_case": "sigma_diagonal_dex",
+      "independent_extra_scatter_dex": 0.02,
+      "shared_offset_sigma_dex": 0.02,
+      "injected_signed_separation_dex": 0.04,
+      "power_using_all_eligible_galaxies": 0.4522831683398845,
+      "minimum_ranked_prefix_size_for_target_power": null,
+      "power_limit_as_independent_precision_increases": 0.5160052739761748
+    },
+    {
+      "radial_error_case": "sigma_diagonal_dex",
+      "independent_extra_scatter_dex": 0.02,
+      "shared_offset_sigma_dex": 0.02,
+      "injected_signed_separation_dex": 0.06,
+      "power_using_all_eligible_galaxies": 0.7881067752138505,
+      "minimum_ranked_prefix_size_for_target_power": null,
+      "power_limit_as_independent_precision_increases": 0.8508387683270562
+    },
+    {
+      "radial_error_case": "sigma_diagonal_dex",
+      "independent_extra_scatter_dex": 0.04,
+      "shared_offset_sigma_dex": 0.0,
+      "injected_signed_separation_dex": 0.02,
+      "power_using_all_eligible_galaxies": 0.41250068000043594,
+      "minimum_ranked_prefix_size_for_target_power": null,
+      "power_limit_as_independent_precision_increases": 1.0
+    },
+    {
+      "radial_error_case": "sigma_diagonal_dex",
+      "independent_extra_scatter_dex": 0.04,
+      "shared_offset_sigma_dex": 0.0,
+      "injected_signed_separation_dex": 0.04,
+      "power_using_all_eligible_galaxies": 0.9353885241644511,
+      "minimum_ranked_prefix_size_for_target_power": 17,
+      "power_limit_as_independent_precision_increases": 1.0
+    },
+    {
+      "radial_error_case": "sigma_diagonal_dex",
+      "independent_extra_scatter_dex": 0.04,
+      "shared_offset_sigma_dex": 0.0,
+      "injected_signed_separation_dex": 0.06,
+      "power_using_all_eligible_galaxies": 0.9994345167045644,
+      "minimum_ranked_prefix_size_for_target_power": 7,
+      "power_limit_as_independent_precision_increases": 1.0
+    },
+    {
+      "radial_error_case": "sigma_diagonal_dex",
+      "independent_extra_scatter_dex": 0.04,
+      "shared_offset_sigma_dex": 0.01,
+      "injected_signed_separation_dex": 0.02,
+      "power_using_all_eligible_galaxies": 0.2590754093730453,
+      "minimum_ranked_prefix_size_for_target_power": null,
+      "power_limit_as_independent_precision_increases": 0.5160052739761748
+    },
+    {
+      "radial_error_case": "sigma_diagonal_dex",
+      "independent_extra_scatter_dex": 0.04,
+      "shared_offset_sigma_dex": 0.01,
+      "injected_signed_separation_dex": 0.04,
+      "power_using_all_eligible_galaxies": 0.7467428336188642,
+      "minimum_ranked_prefix_size_for_target_power": null,
+      "power_limit_as_independent_precision_increases": 0.9793266319025757
+    },
+    {
+      "radial_error_case": "sigma_diagonal_dex",
+      "independent_extra_scatter_dex": 0.04,
+      "shared_offset_sigma_dex": 0.01,
+      "injected_signed_separation_dex": 0.06,
+      "power_using_all_eligible_galaxies": 0.9759443380713584,
+      "minimum_ranked_prefix_size_for_target_power": 8,
+      "power_limit_as_independent_precision_increases": 0.9999732785029949
+    },
+    {
+      "radial_error_case": "sigma_diagonal_dex",
+      "independent_extra_scatter_dex": 0.04,
+      "shared_offset_sigma_dex": 0.02,
+      "injected_signed_separation_dex": 0.02,
+      "power_using_all_eligible_galaxies": 0.139519733481231,
+      "minimum_ranked_prefix_size_for_target_power": null,
+      "power_limit_as_independent_precision_increases": 0.17007504575308752
+    },
+    {
+      "radial_error_case": "sigma_diagonal_dex",
+      "independent_extra_scatter_dex": 0.04,
+      "shared_offset_sigma_dex": 0.02,
+      "injected_signed_separation_dex": 0.04,
+      "power_using_all_eligible_galaxies": 0.4105982283388825,
+      "minimum_ranked_prefix_size_for_target_power": null,
+      "power_limit_as_independent_precision_increases": 0.5160052739761748
+    },
+    {
+      "radial_error_case": "sigma_diagonal_dex",
+      "independent_extra_scatter_dex": 0.04,
+      "shared_offset_sigma_dex": 0.02,
+      "injected_signed_separation_dex": 0.06,
+      "power_using_all_eligible_galaxies": 0.7390937218675033,
+      "minimum_ranked_prefix_size_for_target_power": null,
+      "power_limit_as_independent_precision_increases": 0.8508387683270562
+    },
+    {
+      "radial_error_case": "sigma_max_over_radial_correlations_dex",
+      "independent_extra_scatter_dex": 0.0,
+      "shared_offset_sigma_dex": 0.0,
+      "injected_signed_separation_dex": 0.02,
+      "power_using_all_eligible_galaxies": 0.4620413531527913,
+      "minimum_ranked_prefix_size_for_target_power": null,
+      "power_limit_as_independent_precision_increases": 1.0
+    },
+    {
+      "radial_error_case": "sigma_max_over_radial_correlations_dex",
+      "independent_extra_scatter_dex": 0.0,
+      "shared_offset_sigma_dex": 0.0,
+      "injected_signed_separation_dex": 0.04,
+      "power_using_all_eligible_galaxies": 0.9615571996820542,
+      "minimum_ranked_prefix_size_for_target_power": 12,
+      "power_limit_as_independent_precision_increases": 1.0
+    },
+    {
+      "radial_error_case": "sigma_max_over_radial_correlations_dex",
+      "independent_extra_scatter_dex": 0.0,
+      "shared_offset_sigma_dex": 0.0,
+      "injected_signed_separation_dex": 0.06,
+      "power_using_all_eligible_galaxies": 0.9998602292654963,
+      "minimum_ranked_prefix_size_for_target_power": 7,
+      "power_limit_as_independent_precision_increases": 1.0
+    },
+    {
+      "radial_error_case": "sigma_max_over_radial_correlations_dex",
+      "independent_extra_scatter_dex": 0.0,
+      "shared_offset_sigma_dex": 0.01,
+      "injected_signed_separation_dex": 0.02,
+      "power_using_all_eligible_galaxies": 0.27597421334128114,
+      "minimum_ranked_prefix_size_for_target_power": null,
+      "power_limit_as_independent_precision_increases": 0.5160052739761748
+    },
+    {
+      "radial_error_case": "sigma_max_over_radial_correlations_dex",
+      "independent_extra_scatter_dex": 0.0,
+      "shared_offset_sigma_dex": 0.01,
+      "injected_signed_separation_dex": 0.04,
+      "power_using_all_eligible_galaxies": 0.778644852939798,
+      "minimum_ranked_prefix_size_for_target_power": null,
+      "power_limit_as_independent_precision_increases": 0.9793266319025757
+    },
+    {
+      "radial_error_case": "sigma_max_over_radial_correlations_dex",
+      "independent_extra_scatter_dex": 0.0,
+      "shared_offset_sigma_dex": 0.01,
+      "injected_signed_separation_dex": 0.06,
+      "power_using_all_eligible_galaxies": 0.9834723842820277,
+      "minimum_ranked_prefix_size_for_target_power": 7,
+      "power_limit_as_independent_precision_increases": 0.9999732785029949
+    },
+    {
+      "radial_error_case": "sigma_max_over_radial_correlations_dex",
+      "independent_extra_scatter_dex": 0.0,
+      "shared_offset_sigma_dex": 0.02,
+      "injected_signed_separation_dex": 0.02,
+      "power_using_all_eligible_galaxies": 0.14260521109741778,
+      "minimum_ranked_prefix_size_for_target_power": null,
+      "power_limit_as_independent_precision_increases": 0.17007504575308752
+    },
+    {
+      "radial_error_case": "sigma_max_over_radial_correlations_dex",
+      "independent_extra_scatter_dex": 0.0,
+      "shared_offset_sigma_dex": 0.02,
+      "injected_signed_separation_dex": 0.04,
+      "power_using_all_eligible_galaxies": 0.4218326097068313,
+      "minimum_ranked_prefix_size_for_target_power": null,
+      "power_limit_as_independent_precision_increases": 0.5160052739761748
+    },
+    {
+      "radial_error_case": "sigma_max_over_radial_correlations_dex",
+      "independent_extra_scatter_dex": 0.0,
+      "shared_offset_sigma_dex": 0.02,
+      "injected_signed_separation_dex": 0.06,
+      "power_using_all_eligible_galaxies": 0.7529490275777223,
+      "minimum_ranked_prefix_size_for_target_power": null,
+      "power_limit_as_independent_precision_increases": 0.8508387683270562
+    },
+    {
+      "radial_error_case": "sigma_max_over_radial_correlations_dex",
+      "independent_extra_scatter_dex": 0.02,
+      "shared_offset_sigma_dex": 0.0,
+      "injected_signed_separation_dex": 0.02,
+      "power_using_all_eligible_galaxies": 0.38063277449501276,
+      "minimum_ranked_prefix_size_for_target_power": null,
+      "power_limit_as_independent_precision_increases": 1.0
+    },
+    {
+      "radial_error_case": "sigma_max_over_radial_correlations_dex",
+      "independent_extra_scatter_dex": 0.02,
+      "shared_offset_sigma_dex": 0.0,
+      "injected_signed_separation_dex": 0.04,
+      "power_using_all_eligible_galaxies": 0.9117386589447871,
+      "minimum_ranked_prefix_size_for_target_power": 18,
+      "power_limit_as_independent_precision_increases": 1.0
+    },
+    {
+      "radial_error_case": "sigma_max_over_radial_correlations_dex",
+      "independent_extra_scatter_dex": 0.02,
+      "shared_offset_sigma_dex": 0.0,
+      "injected_signed_separation_dex": 0.06,
+      "power_using_all_eligible_galaxies": 0.9986820616399232,
+      "minimum_ranked_prefix_size_for_target_power": 7,
+      "power_limit_as_independent_precision_increases": 1.0
+    },
+    {
+      "radial_error_case": "sigma_max_over_radial_correlations_dex",
+      "independent_extra_scatter_dex": 0.02,
+      "shared_offset_sigma_dex": 0.01,
+      "injected_signed_separation_dex": 0.02,
+      "power_using_all_eligible_galaxies": 0.24741703889844333,
+      "minimum_ranked_prefix_size_for_target_power": null,
+      "power_limit_as_independent_precision_increases": 0.5160052739761748
+    },
+    {
+      "radial_error_case": "sigma_max_over_radial_correlations_dex",
+      "independent_extra_scatter_dex": 0.02,
+      "shared_offset_sigma_dex": 0.01,
+      "injected_signed_separation_dex": 0.04,
+      "power_using_all_eligible_galaxies": 0.7226881860566748,
+      "minimum_ranked_prefix_size_for_target_power": null,
+      "power_limit_as_independent_precision_increases": 0.9793266319025757
+    },
+    {
+      "radial_error_case": "sigma_max_over_radial_correlations_dex",
+      "independent_extra_scatter_dex": 0.02,
+      "shared_offset_sigma_dex": 0.01,
+      "injected_signed_separation_dex": 0.06,
+      "power_using_all_eligible_galaxies": 0.9689958608922195,
+      "minimum_ranked_prefix_size_for_target_power": 8,
+      "power_limit_as_independent_precision_increases": 0.9999732785029949
+    },
+    {
+      "radial_error_case": "sigma_max_over_radial_correlations_dex",
+      "independent_extra_scatter_dex": 0.02,
+      "shared_offset_sigma_dex": 0.02,
+      "injected_signed_separation_dex": 0.02,
+      "power_using_all_eligible_galaxies": 0.13723501343386305,
+      "minimum_ranked_prefix_size_for_target_power": null,
+      "power_limit_as_independent_precision_increases": 0.17007504575308752
+    },
+    {
+      "radial_error_case": "sigma_max_over_radial_correlations_dex",
+      "independent_extra_scatter_dex": 0.02,
+      "shared_offset_sigma_dex": 0.02,
+      "injected_signed_separation_dex": 0.04,
+      "power_using_all_eligible_galaxies": 0.4021980758263421,
+      "minimum_ranked_prefix_size_for_target_power": null,
+      "power_limit_as_independent_precision_increases": 0.5160052739761748
+    },
+    {
+      "radial_error_case": "sigma_max_over_radial_correlations_dex",
+      "independent_extra_scatter_dex": 0.02,
+      "shared_offset_sigma_dex": 0.02,
+      "injected_signed_separation_dex": 0.06,
+      "power_using_all_eligible_galaxies": 0.7284167977401745,
+      "minimum_ranked_prefix_size_for_target_power": null,
+      "power_limit_as_independent_precision_increases": 0.8508387683270562
+    },
+    {
+      "radial_error_case": "sigma_max_over_radial_correlations_dex",
+      "independent_extra_scatter_dex": 0.04,
+      "shared_offset_sigma_dex": 0.0,
+      "injected_signed_separation_dex": 0.02,
+      "power_using_all_eligible_galaxies": 0.27193941279295614,
+      "minimum_ranked_prefix_size_for_target_power": null,
+      "power_limit_as_independent_precision_increases": 1.0
+    },
+    {
+      "radial_error_case": "sigma_max_over_radial_correlations_dex",
+      "independent_extra_scatter_dex": 0.04,
+      "shared_offset_sigma_dex": 0.0,
+      "injected_signed_separation_dex": 0.04,
+      "power_using_all_eligible_galaxies": 0.7713367180285844,
+      "minimum_ranked_prefix_size_for_target_power": null,
+      "power_limit_as_independent_precision_increases": 1.0
+    },
+    {
+      "radial_error_case": "sigma_max_over_radial_correlations_dex",
+      "independent_extra_scatter_dex": 0.04,
+      "shared_offset_sigma_dex": 0.0,
+      "injected_signed_separation_dex": 0.06,
+      "power_using_all_eligible_galaxies": 0.9819082200452741,
+      "minimum_ranked_prefix_size_for_target_power": 12,
+      "power_limit_as_independent_precision_increases": 1.0
+    },
+    {
+      "radial_error_case": "sigma_max_over_radial_correlations_dex",
+      "independent_extra_scatter_dex": 0.04,
+      "shared_offset_sigma_dex": 0.01,
+      "injected_signed_separation_dex": 0.02,
+      "power_using_all_eligible_galaxies": 0.20146080944190153,
+      "minimum_ranked_prefix_size_for_target_power": null,
+      "power_limit_as_independent_precision_increases": 0.5160052739761748
+    },
+    {
+      "radial_error_case": "sigma_max_over_radial_correlations_dex",
+      "independent_extra_scatter_dex": 0.04,
+      "shared_offset_sigma_dex": 0.01,
+      "injected_signed_separation_dex": 0.04,
+      "power_using_all_eligible_galaxies": 0.6101814346212084,
+      "minimum_ranked_prefix_size_for_target_power": null,
+      "power_limit_as_independent_precision_increases": 0.9793266319025757
+    },
+    {
+      "radial_error_case": "sigma_max_over_radial_correlations_dex",
+      "independent_extra_scatter_dex": 0.04,
+      "shared_offset_sigma_dex": 0.01,
+      "injected_signed_separation_dex": 0.06,
+      "power_using_all_eligible_galaxies": 0.9191861302729722,
+      "minimum_ranked_prefix_size_for_target_power": 15,
+      "power_limit_as_independent_precision_increases": 0.9999732785029949
+    },
+    {
+      "radial_error_case": "sigma_max_over_radial_correlations_dex",
+      "independent_extra_scatter_dex": 0.04,
+      "shared_offset_sigma_dex": 0.02,
+      "injected_signed_separation_dex": 0.02,
+      "power_using_all_eligible_galaxies": 0.12668274026944568,
+      "minimum_ranked_prefix_size_for_target_power": null,
+      "power_limit_as_independent_precision_increases": 0.17007504575308752
+    },
+    {
+      "radial_error_case": "sigma_max_over_radial_correlations_dex",
+      "independent_extra_scatter_dex": 0.04,
+      "shared_offset_sigma_dex": 0.02,
+      "injected_signed_separation_dex": 0.04,
+      "power_using_all_eligible_galaxies": 0.3625345270750817,
+      "minimum_ranked_prefix_size_for_target_power": null,
+      "power_limit_as_independent_precision_increases": 0.5160052739761748
+    },
+    {
+      "radial_error_case": "sigma_max_over_radial_correlations_dex",
+      "independent_extra_scatter_dex": 0.04,
+      "shared_offset_sigma_dex": 0.02,
+      "injected_signed_separation_dex": 0.06,
+      "power_using_all_eligible_galaxies": 0.6742720534223527,
+      "minimum_ranked_prefix_size_for_target_power": null,
+      "power_limit_as_independent_precision_increases": 0.8508387683270562
+    }
+  ]
+}
