@@ -12,8 +12,8 @@ import numpy as np
 from scipy.optimize import brentq
 from scipy.special import hyp2f1
 
-from analyze_qumond_spherical_reference import A0_CGS, MSUN_G, UNITS_TIME_S, discrete_reference, read_uniform_snapshot
-from analyze_qumond_source_diagnostic import parse_log
+from analyze_qumond_spherical_reference import (A0_CGS, FOURPI, MSUN_G, UNITS_TIME_S,
+    discrete_phantom_density, discrete_reference, read_uniform_gravity_fields)
 from ddo154_fixed_field import GRID_CAPACITY, KPC_CM, MODELS, check_units, disc_plane_force_components
 from ddo154_hi_force import write_csv
 from ngc2403_cpu512_radial_holdout import M_PER_KPC, nfw_f, sha256
@@ -161,6 +161,28 @@ def halo_predictions(r, primary, stellar, baryon_acceleration, weighting):
     return nominal, scenarios, nominal_rvir
 
 
+def check_poisson_source(potential, source, dx):
+    """Compare the periodic seven-point Laplacian with the mean-free source in every cell."""
+    if potential.ndim != 3 or potential.shape != source.shape or dx <= 0:
+        raise ValueError("Inconsistent periodic potential and source grids")
+    recovered = np.zeros_like(potential)
+    for axis in range(3):
+        recovered += (np.roll(potential, 1, axis) - potential) + (np.roll(potential, -1, axis) - potential)
+    recovered /= FOURPI * dx**2
+    expected = source - source.mean()
+    norm = np.linalg.norm(expected)
+    if not np.isfinite(norm) or norm <= 0:
+        raise ValueError("Expected a finite, nonzero spatially varying source")
+    residual = recovered - expected
+    rms = norm / np.sqrt(source.size)
+    relative = np.linalg.norm(residual) / norm
+    peak = np.max(np.abs(residual)) / rms
+    if not np.isfinite(peak) or max(relative, peak) > 1e-6:
+        raise ValueError(f"Periodic Poisson source mismatch: relative L2={relative}, max/RMS={peak}")
+    return dict(cells=source.size, source_rms_code=rms, source_mean_code=source.mean(),
+                recovered_mean_code=recovered.mean(), relative_l2=relative, max_error_over_source_rms=peak)
+
+
 def predictions(root, meta):
     source = meta["source"]
     light = json.loads(LIGHT.read_text())
@@ -181,31 +203,30 @@ def predictions(root, meta):
         density = density_reference(maps[0], source, cells, [meta["stars"]["mass_msun"],
                                     meta["gas"][weighting]["gas_mass_with_helium_msun"]])
         refs = discrete_reference(density, 1/cells, a0_code)
-        del density
         fields, scatter = {}, {}
         for model, reference in zip(MODELS, refs):
             out = pair / model / "output_00001"
             check_units(out, source)
-            force, positions, box, mesh = read_uniform_snapshot(out / "data_00001.h5")
-            del positions
+            cube, _, box, mesh = read_uniform_gravity_fields(out / "data_00001.h5", ("f_1", "f_2", "f_3", "phi"))
+            force, potential = cube[:3], cube[3]
             if (box, mesh) != (1, cells):
                 raise ValueError(f"Unexpected {weighting} {model} grid")
             error = np.linalg.norm(force-reference)/np.linalg.norm(reference)
             if not np.isfinite(error) or error > 1e-6:
                 raise ValueError(f"{weighting} {model} force differs from the discrete reference: {error}")
             radial, radial_std, tangential_rms = ring_accelerations(force, r, source)
-            del force
             fields[model] = radial
             scatter[model] = radial_std, tangential_rms
             record = dict(discrete_force_relative_l2=error)
-            if model == "qumond":
-                records, _, _ = parse_log((pair/model/"run.log").read_text(), allow_source_only=True)
-                if not records or any(
-                    d["cells"] != cells**3 or d["updated_cells"] != cells**3 or d["skipped_cells"] or
-                    d["missing_face_links"] or not d["fields"]["phantom_source"]["rms"] > 0 for d in records
-                ):
-                    raise ValueError("Incomplete phantom-density source in " + weighting)
-                record["source_calls"] = len(records)
+            if model == "newtonian":
+                record["baryon_poisson_source"] = check_poisson_source(potential, density, box / mesh)
+                phi_n = potential.copy()
+                phantom = discrete_phantom_density(force, box / mesh, a0_code)
+                del density
+            else:
+                record["phantom_poisson_source"] = check_poisson_source(potential - phi_n, phantom, box / mesh)
+                del phi_n, phantom
+            del cube, force, potential
             diagnostics[f"{weighting}/{model}"] = record
         del refs, reference
 

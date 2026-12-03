@@ -72,8 +72,6 @@ for weighting in natural robust; do
         dir=$root/$weighting/$model
         (
             cd "$dir"
-            unset RAMSES_QUMOND_SOURCE_DIAG
-            if [[ "$model" == qumond ]]; then export RAMSES_QUMOND_SOURCE_DIAG=1; fi
             srun --mpi=pmi2 --ntasks=1 --cpu-bind=cores "$root/ramses_final3d" effective.nml > run.log 2>&1
         )
         for marker in 'Run completed' 'FFTW3 CPU direct Poisson solver enabled' 'FFT direct solve DONE'; do

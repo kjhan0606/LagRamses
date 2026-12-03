@@ -1,10 +1,13 @@
 """Small synthetic geometry and force checks for the prospective DDO 52 comparison."""
 
 from pathlib import Path
+import json
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
+import h5py
 import numpy as np
 from scipy.integrate import quad
 
@@ -12,9 +15,76 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"provenance/tools"))
 from ddo52_fixed_field import (KPC_CM, MSUN_G, UNITS_TIME_S, contrast, dc14_dm_v2,
                                density_reference, halo_predictions, integrated_density, ring_accelerations)
 from ngc2403_external_halo import DARK_FRACTION, G, H, dm_v2, halo_parameters
+import ddo52_fixed_field as field_analysis
+from analyze_qumond_spherical_reference import (
+    A0_CGS, discrete_phantom_density, fourth_order_force, periodic_poisson, read_uniform_snapshot)
 
 
 class Ddo52FieldTest(unittest.TestCase):
+    def test_prediction_from_snapshot_without_source_logs(self):
+        n = 16
+        source = dict(box_kpc=32., step_kpc=2., pixels_per_axis=4, unit_length_cm=32*KPC_CM,
+                      unit_density_g_cm3=1e-24, exponential_heights_kpc=[0.3, 0.2])
+        # Asymmetric inputs and shuffled oct order expose coordinate-order mistakes.
+        surface = np.zeros((4, 4, 2))
+        surface[1:3, 1:3, 0] = 0.1
+        surface[2, 1:3, 1] = 0.07
+        step = source["step_kpc"]/source["box_kpc"]
+        unit_mass = source["unit_length_cm"]**3 * source["unit_density_g_cm3"] / MSUN_G
+        masses = surface.sum(axis=(0, 1)) * step**2 * unit_mass
+        meta = dict(source=source, stars=dict(mass_msun=masses[0]), geometry=dict(last_ring_kpc=5.4),
+                    gas={w: dict(gas_mass_with_helium_msun=masses[1]) for w in field_analysis.REDUCTIONS})
+        parents = np.indices((n//2,)*3).reshape(3, -1).T
+        parents = np.random.default_rng(31).permutation(parents)
+        child = np.arange(8)
+        xyz = 2*parents[:, None, :] + np.column_stack((child%2, child//2%2, child//4))
+        idx = tuple(xyz[..., axis] for axis in range(3))
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            light = root/"light.json"
+            light.write_text(json.dumps(dict(ring_centers_arcsec=list(range(9, 109, 9)), kpc_per_arcsec=0.05,
+                mass_Msun_ML05=dict(measured_inner_plus_outer_exponential=float(masses[0])))))
+            for w in field_analysis.REDUCTIONS:
+                for model in field_analysis.MODELS:
+                    case = root/w/model
+                    out = case/"output_00001"
+                    out.mkdir(parents=True)
+                    with (case/"disc_map_code.dat").open("w") as f:
+                        f.write(f"LAGRAMSES_DISC_MAP_V1\n4 {step}\n")
+                        np.savetxt(f, surface.reshape(-1, 2))
+                    (out/"info_00001.txt").write_text(f"unit_l = {source['unit_length_cm']}\n"
+                        f"unit_d = {source['unit_density_g_cm3']}\nunit_t = {UNITS_TIME_S}\n")
+                    density = density_reference(case/"disc_map_code.dat", source, n, masses)
+                    phi = periodic_poisson(density, 1/n)
+                    if model == "qumond":
+                        a0 = A0_CGS * UNITS_TIME_S**2 / source["unit_length_cm"]
+                        phantom = discrete_phantom_density(fourth_order_force(phi, 1/n), 1/n, a0)
+                        phi = periodic_poisson(density + phantom, 1/n)
+                    snapshot = out/"data_00001.h5"
+                    with h5py.File(snapshot, "w") as f:
+                        f.create_group("header").attrs.update(levelmin=4, nlevelmax=4, boxlen=1.)
+                        amr, grav = f.create_group("amr/level_4"), f.create_group("gravity/level_4")
+                        amr["son_flag"] = np.zeros(8*len(parents))
+                        for axis, force in enumerate(fourth_order_force(phi, 1/n)):
+                            amr[f"xg_{axis+1}"] = (2*parents[:, axis]+1)/n
+                            grav[f"f_{axis+1}"] = force[idx].ravel()
+                        grav["phi"] = phi[idx].ravel() + (0.02 if model == "qumond" else -0.01)
+            # Existing force-reader users still receive coordinates in Cartesian order.
+            f, coords, _, _ = read_uniform_snapshot(snapshot)
+            np.testing.assert_allclose(f, fourth_order_force(phi, 1/n))
+            np.testing.assert_allclose(coords[..., 1], np.broadcast_to((np.arange(n)[None,:,None]+.5)/n,(n,n,n)))
+            with patch.object(field_analysis, "LIGHT", light), patch.object(field_analysis, "LEVEL", 4):
+                field_analysis.predictions(root, meta)
+                checks = json.loads((root/"field_checks.json").read_text())
+                for w in field_analysis.REDUCTIONS:
+                    self.assertEqual(checks[f"{w}/qumond"]["phantom_poisson_source"]["cells"], n**3)
+                    self.assertLess(checks[f"{w}/newtonian"]["baryon_poisson_source"]["relative_l2"], 1e-10)
+                # A Nyquist error in the saved potential is invisible to the centred force.
+                with h5py.File(snapshot, "r+") as f:
+                    f["gravity/level_4/phi"][:] += (1e-4 * (-1.)**idx[0]).ravel()
+                with self.assertRaisesRegex(ValueError, "Poisson source mismatch"):
+                    field_analysis.predictions(root, meta)
+
     def test_feedback_profile_radius_mass_and_density(self):
         # A synthetic stellar mass and collisionless halo. No target files are read.
         stellar = 2e8

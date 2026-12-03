@@ -24,7 +24,8 @@ A0_CGS = 1.2e-8
 FOURPI = 4.0 * math.pi
 
 
-def read_uniform_snapshot(path: Path) -> tuple[np.ndarray, np.ndarray, float, int]:
+def read_uniform_gravity_fields(path: Path, names: tuple[str, ...], *, coordinates=False):
+    """Read named cell-centred fields in Cartesian order using the saved oct centres."""
     with h5py.File(path, "r") as handle:
         header = handle["header"].attrs
         levelmin = int(np.asarray(header["levelmin"]).item())
@@ -55,18 +56,22 @@ def read_uniform_snapshot(path: Path) -> tuple[np.ndarray, np.ndarray, float, in
         if not np.all(counts == 1):
             raise ValueError("AMR coordinates do not map one-to-one onto the uniform grid")
 
-        forces = np.empty((3, nmesh, nmesh, nmesh), dtype=np.float64)
-        coordinate_grid = np.empty((nmesh, nmesh, nmesh, 3), dtype=np.float64)
-        coordinate_grid[ijk[..., 0], ijk[..., 1], ijk[..., 2]] = positions
-        for axis in range(3):
-            values = np.asarray(gravity[f"f_{axis + 1}"]).reshape(ngrid, 8)
-            grid = np.empty((nmesh, nmesh, nmesh), dtype=np.float64)
-            grid[ijk[..., 0], ijk[..., 1], ijk[..., 2]] = values
-            forces[axis] = grid
+        fields = np.empty((len(names), nmesh, nmesh, nmesh), dtype=np.float64)
+        indices = (ijk[..., 0], ijk[..., 1], ijk[..., 2])
+        coordinate_grid = None
+        if coordinates:
+            coordinate_grid = np.empty((nmesh, nmesh, nmesh, 3), dtype=np.float64)
+            coordinate_grid[indices] = positions
+        for field, name in zip(fields, names):
+            field[indices] = np.asarray(gravity[name]).reshape(ngrid, 8)
+            if not np.all(np.isfinite(field)):
+                raise ValueError(f"non-finite {name} values in {path}")
 
-    if not np.all(np.isfinite(forces)):
-        raise ValueError(f"non-finite force values in {path}")
-    return forces, coordinate_grid, boxlen, nmesh
+    return fields, coordinate_grid, boxlen, nmesh
+
+
+def read_uniform_snapshot(path: Path) -> tuple[np.ndarray, np.ndarray, float, int]:
+    return read_uniform_gravity_fields(path, ("f_1", "f_2", "f_3"), coordinates=True)
 
 
 def source_density(radius: np.ndarray) -> np.ndarray:
@@ -90,7 +95,7 @@ def periodic_poisson(density: np.ndarray, dx: float) -> np.ndarray:
     green[nonzero] = dx**2 / eigenvalue[nonzero]
     rhs_k = np.fft.rfftn(FOURPI * (density - np.mean(density)))
     phi_k = rhs_k * green
-    return np.fft.irfftn(phi_k, s=density.shape).real
+    return np.fft.irfftn(phi_k, s=density.shape, axes=(0, 1, 2)).real
 
 
 def fourth_order_force(phi: np.ndarray, dx: float) -> np.ndarray:
@@ -119,6 +124,13 @@ def discrete_reference(density: np.ndarray, dx: float, a0_code: float,
                        external_newtonian: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
     """Return internal Newtonian and QUMOND forces, using a constant external Newtonian field in the source."""
     newtonian = fourth_order_force(periodic_poisson(density, dx), dx)
+    phantom_density = discrete_phantom_density(newtonian, dx, a0_code, external_newtonian)
+    qumond = fourth_order_force(periodic_poisson(density + phantom_density, dx), dx)
+    return newtonian, qumond
+
+
+def discrete_phantom_density(newtonian, dx, a0_code, external_newtonian=None):
+    """Simple-nu phantom density in a periodic box with Poisson prefactor 4 pi."""
     total_newtonian = newtonian
     if external_newtonian is not None:
         external = np.asarray(external_newtonian, dtype=np.float64)
@@ -128,9 +140,7 @@ def discrete_reference(density: np.ndarray, dx: float, a0_code: float,
     gnorm = np.sqrt(np.sum(total_newtonian**2, axis=0))
     x = np.maximum(gnorm / a0_code, 1.0e-30)
     nu_minus_one = 0.5 * (np.sqrt(1.0 + 4.0 / x) - 1.0)
-    phantom_density = -central_divergence(nu_minus_one[None, ...] * total_newtonian, dx) / FOURPI
-    qumond = fourth_order_force(periodic_poisson(density + phantom_density, dx), dx)
-    return newtonian, qumond
+    return -central_divergence(nu_minus_one[None, ...] * total_newtonian, dx) / FOURPI
 
 
 def enclosed_source_mass(radius: np.ndarray) -> np.ndarray:

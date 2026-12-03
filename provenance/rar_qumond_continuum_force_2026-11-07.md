@@ -45,3 +45,16 @@ results establish discrete publication at higher resolution, not continuum
 convergence; the current analytic-source measurement addresses that gap.
 
 Independent publication verifiers1275698 and1275699 pass at both resolutions after the optional private-array continuum check. The high-resolution publication results are identical to previous1275684; history/default-off audit1275700 also passes. All inspected artifact manifests verify. This closes this smooth continuum measurement within the reviewed spatial bundle. Compact disc/galaxy forces, physical boundary effects, particle coupling and evolving hierarchy support remain open; no production or full-project completion is claimed.
+
+## Cosmological source normalization checked on 3 December
+
+The fixed two-level solver uses a Poisson coefficient of 4π in code units. Its activation guard rejects cosmology. The ordinary cosmological path uses a different coefficient, P(a) = 3 Ωₘ a / 2 for the selected baryon-only matter content and Λ background. In supercomoving units a constant physical MOND acceleration gives a₀,code = a₀,phys × unit_t² / unit_l, proportional to a³. Two archived uniform-grid initializations with the same executable (`fd43ea8`) recorded both quantities before the second Poisson solve.
+
+| Initial redshift | Grammar calculation | Initial a | Logged P(a) | Logged a₀,code |
+| ---: | ---: | ---: | ---: | ---: |
+| 49 | 1260251, audited by 1260255 | 0.02 | 0.0014790509311 | 0.00017558193553 |
+| 19 | 1259930 | 0.05 | 0.0036976274654 | 0.0027434680493 |
+
+The measured ratios are 2.50000009 and 15.62500175, as expected from the scale-factor ratio 2.5. The checks concern source coefficients. Both historical namelists set `boxlen=25`; the later GRAFIC coordinate audit selected a unit code box for physical force comparisons. For an evolving zoom, both Poisson stages and the conversion of the MOND flux divergence to density must use the coefficient at the source epoch. Substituting 4π for P(a) at z=49 in the Newtonian stage alone would multiply its density-to-potential normalization by about 8,496. This is a prospective error that the current two-level guard prevents. The two logged coefficients do not test multilevel forces or their time integration. [Cosmological prefactor](../patch/cuRamses/dark_energy_commons.f90) · [Native composite solve](../patch/lagRamses/qumond_composite_runtime.f90) · [Activation guard](../patch/lagRamses/poisson_commons.f90)
+
+The source records are in `/gpfs/kjhan/RAR_QUMOND/runs/qb_n256_z49_reader_1260251/run.log` and `/gpfs/kjhan/RAR_QUMOND/runs/qbr_20261103_006/run.log`. The DDO 52 snapshot-source comparison uses 4π only for its noncosmological periodic box. [Static source reconstruction](results/ddo52_disc_map_20261203/README.md#prospective-force-and-feature-measurements)
