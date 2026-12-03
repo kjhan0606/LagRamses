@@ -41,6 +41,9 @@ export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
 helpers='dust_pah_atomization.o dust_pah_hydrogen.o dust_pah_live_model.o dust_pah_radiation.o dust_stochastic.o snrt_dust_contract.o snrt_dust_ir.o snrt_moving_scatter.o'
 args=(NVECTOR=32 HDF5=1 USE_FFTW=1 USE_CUDA=0 SNRT=0 "SNRT_MODOBJ=$helpers")
 printf '%s\n' "${args[@]}" > build_options.txt
+python=/home/kjhan/miniconda3/bin/python
+exe=$root/source/bin/ramses_final3d
+build_solver() {
 # Reuse the CPU hydro kernel from Grammar build 1602168. Intel's front end
 # exceeded 8 GiB for this single file even with optimization disabled.
 donor=$base/builds/disc_map_1602168
@@ -61,7 +64,6 @@ printf '%s  %s\n' 5ccf5ff457a8124952940fbea4157f82053a944f8ecbc0feb67353da0ac797
 sha256sum -c --status hydro_object.sha256
 make -C source/bin -j1 -o umuscl.kjhan.o "${args[@]}" > make.log 2>&1
 sha256sum -c --status hydro_object.sha256
-python=/home/kjhan/miniconda3/bin/python
 env -u LD_LIBRARY_PATH "$python" - "$donor/source/bin" <<'PY'
 from pathlib import Path
 import sys
@@ -72,7 +74,22 @@ for name in ("amr_parameters", "const", "hydro_parameters", "dust_mass_physics")
     if len(new) < 52 or old[:48] != new[:48] or old[52:] != new[52:]:
         raise ValueError(f"Module interface changed for the archived kernel: {mod}")
 PY
-exe=$root/source/bin/ramses_final3d
+}
+case "${2:-build}" in
+    build) build_solver ;;
+    --reuse-1607241)
+        built=$base/runs/qumond_cosmo_step_1607241
+        built_revision=503c95747d7fafc7108e0c62d1156a5de0a20ce5
+        test "$(cat "$built/revision.txt")" = "$built_revision"
+        git -C "$repo" diff --quiet "$built_revision" "$revision" -- . ':(exclude)tests' ':(exclude)provenance'
+        for spec in build_options.txt compiler.txt modules.txt; do cmp "$spec" "$built/$spec"; done
+        sha256sum --status -c "$built/executable.sha256"
+        cp "$built/source/bin/ramses_final3d" "$exe"
+        printf '%s  %s\n' dd98d3cb6fa56193596c8008b36f92a1e6b80ae2bc024caa8859336390ce1a1e "$exe" | sha256sum --status -c
+        printf '%s\n' "$built_revision" > executable_revision.txt
+        ;;
+    *) echo "Unknown build mode" >&2; exit 2 ;;
+esac
 sha256sum "$exe" > executable.sha256
 test_script=$root/source/tests/check_qumond_cosmo_step.py
 env -u LD_LIBRARY_PATH "$python" -B "$test_script" prepare "$root"

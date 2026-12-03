@@ -73,6 +73,12 @@
  gravity_type=0
  abort_on_mg_nonconvergence=.true.
 /
+&STELLAR_ENRICHMENT_PARAMS
+ feedback_mode='legacy'
+ use_h=.false., use_he=.false., use_c=.false., use_n=.false., use_o=.false.
+ use_ne=.false., use_mg=.false., use_si=.false., use_s=.false., use_ca=.false., use_fe=.false.
+ use_wind=.false., use_agb=.false., use_snii=.false., use_snia=.false., use_pisn=.false.
+/
 &MOND_PARAMS
  mond_type=1
  mond_mu_type=1
