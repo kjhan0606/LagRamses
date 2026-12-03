@@ -91,7 +91,7 @@ for weighting in natural robust; do
 done
 env -u LD_LIBRARY_PATH OMP_NUM_THREADS=1 "$python" "$script" analyze "$root"
 cd "$root"
-sha256sum predicted_rings.csv predicted_features.csv halo_sensitivity.csv field_checks.json \
+sha256sum predicted_rings.csv predicted_features.csv primary_azimuthal_sensitivity.csv halo_sensitivity.csv field_checks.json \
     ramses_final3d binary_revision.txt analysis_revision.txt output_policy.txt \
     {natural,robust}/{newtonian,qumond}/{run.log,inputs.sha256,output_00001/data_00001.h5} > results.sha256
 printf 'FIELD_PREDICTIONS_COMPLETE\n' > COMPLETE

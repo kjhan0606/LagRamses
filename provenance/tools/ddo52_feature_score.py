@@ -11,7 +11,7 @@ import numpy as np
 
 from ddo154_compare_baryon_sources import verify_product
 from ddo154_feature_uncertainty import correlation_sigma_bounds
-from ddo52_fixed_field import PRIMARY, REDUCTIONS
+from ddo52_fixed_field import AZIMUTH_SELECTIONS, PRIMARY, REDUCTIONS
 from ngc2403_cpu512_radial_holdout import sha256
 from ngc2403_radial_contrast import contrast_weights
 
@@ -20,6 +20,7 @@ ARCHIVE_SHA256 = "d4c456c65801f65742a6c5b2b377cbd7c05b30db1acca75523554d0b98ce22
 MEMBER = "finalrot/ddo52_onlinetab.txt"
 HALO_COLUMNS = {"nfw_plus_baryons": "primary_contrast_dex", "dc14_plus_baryons": "dc14_primary_contrast_dex"}
 OFFSETS = set(product((-.15, 0., .15), (-.11, 0., .11)))
+AZIMUTH_TABLE = "primary_azimuthal_sensitivity.csv"
 
 
 def optional_contrast(value):
@@ -29,6 +30,28 @@ def optional_contrast(value):
     if not math.isfinite(result):
         raise ValueError("Unexpected nonfinite predicted contrast")
     return result
+
+
+def freeze_azimuth_table(path, nominal):
+    expected = set(product(REDUCTIONS, AZIMUTH_SELECTIONS, ("newtonian", "qumond", *HALO_COLUMNS)))
+    seen = set()
+    rows = []
+    with path.open() as stream:
+        for row in csv.DictReader(stream):
+            weighting, selection, model = (row[key] for key in ("weighting", "selection", "model"))
+            key = weighting, selection, model
+            if key not in expected or key in seen:
+                raise ValueError("Unexpected or duplicate azimuthal selection")
+            seen.add(key)
+            measured = optional_contrast(row["contrast_dex"])
+            full = nominal[weighting, model]
+            if selection == "full_ring" and measured != full:
+                raise ValueError("Full-ring values disagree across prediction tables")
+            rows.append(dict(weighting=weighting, selection=selection, model=model, contrast_dex=measured,
+                             offset_from_full_ring_dex=measured-full if measured is not None and full is not None else None))
+    if seen != expected:
+        raise ValueError("Incomplete azimuthal prediction grid")
+    return rows
 
 
 def freeze(run):
@@ -77,11 +100,16 @@ def freeze(run):
                                       math.tanh(math.log(10) * gap / 8) if gap is not None else None)))
     if seen != {(w, ds, dc) for w in REDUCTIONS for ds, dc in OFFSETS}:
         raise ValueError("Incomplete halo sensitivity grid")
-    return dict(target="DDO 52", primary_arcsec=list(PRIMARY), primary_map="natural",
+    report = dict(target="DDO 52", primary_arcsec=list(PRIMARY), primary_map="natural",
                 primary_halo="nfw_plus_baryons", archive_sha256=ARCHIVE_SHA256,
                 analysis_revision=(run / "analysis_revision.txt").read_text().strip(),
                 binary_revision=(run / "binary_revision.txt").read_text().strip(),
                 inputs_sha256={name: manifest[name] for name in inputs}, cases=cases)
+    if AZIMUTH_TABLE in manifest:
+        verify_product(run, AZIMUTH_TABLE, manifest)
+        report["azimuthal_sensitivity"] = freeze_azimuth_table(run / AZIMUTH_TABLE, nominal)
+        report["inputs_sha256"][AZIMUTH_TABLE] = manifest[AZIMUTH_TABLE]
+    return report
 
 
 def observed_rings(lines, include_rotation=False):

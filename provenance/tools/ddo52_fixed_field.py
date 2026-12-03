@@ -28,6 +28,7 @@ LIGHT = RESULTS / "ddo52_stellar_source_20261203/summary.json"
 REDUCTIONS = ("natural", "robust")
 LEVEL = 8
 PRIMARY = (36, 72, 108)  # arcsec, one third, two thirds and all of the kinematic extent
+AZIMUTH_SELECTIONS = ("full_ring", "positive_major_axis", "negative_major_axis")
 DC14_OVERDENSITY = 92.8  # Relative to the critical density, using the project's H0.
 
 
@@ -124,8 +125,16 @@ def density_reference(path, source, cells, masses):
 def ring_accelerations(force, radii, source):
     inward, tangential = disc_plane_force_components(force, radii, source)
     to_si = source["unit_length_cm"] / (100 * UNITS_TIME_S**2)
-    radial = np.median(inward, axis=1) * to_si
+    radial = azimuthal_medians(inward) * to_si
     return radial, np.std(inward, axis=1) * to_si, np.sqrt((tangential**2).mean(axis=1)) * to_si
+
+
+def azimuthal_medians(inward):
+    """Return full-ring and opposite major-axis sector medians."""
+    cosine = np.cos(2 * np.pi * np.arange(inward.shape[1]) / inward.shape[1])
+    edge = np.cos(np.pi / 6)
+    return np.stack([np.median(inward[:, selected], axis=1)
+                     for selected in (np.ones(cosine.size, dtype=bool), cosine >= edge, cosine <= -edge)])
 
 
 def contrast(radii, accel):
@@ -194,7 +203,7 @@ def predictions(root, meta):
     stellar = light["mass_Msun_ML05"]["measured_inner_plus_outer_exponential"]
     cells = 2**LEVEL
     a0_code = A0_CGS * UNITS_TIME_S**2 / source["unit_length_cm"]
-    rings, scenarios, features, diagnostics = [], [], [], {}
+    rings, scenarios, features, azimuthal, diagnostics = [], [], [], [], {}
     for weighting in REDUCTIONS:
         pair = root / weighting
         maps = [pair / model / "disc_map_code.dat" for model in MODELS]
@@ -203,7 +212,7 @@ def predictions(root, meta):
         density = density_reference(maps[0], source, cells, [meta["stars"]["mass_msun"],
                                     meta["gas"][weighting]["gas_mass_with_helium_msun"]])
         refs = discrete_reference(density, 1/cells, a0_code)
-        fields, scatter = {}, {}
+        fields, sectors, scatter = {}, {}, {}
         for model, reference in zip(MODELS, refs):
             out = pair / model / "output_00001"
             check_units(out, source)
@@ -215,7 +224,8 @@ def predictions(root, meta):
             if not np.isfinite(error) or error > 1e-6:
                 raise ValueError(f"{weighting} {model} force differs from the discrete reference: {error}")
             radial, radial_std, tangential_rms = ring_accelerations(force, r, source)
-            fields[model] = radial
+            fields[model] = radial[0]
+            sectors[model] = radial
             scatter[model] = radial_std, tangential_rms
             record = dict(discrete_force_relative_l2=error)
             if model == "newtonian":
@@ -233,6 +243,19 @@ def predictions(root, meta):
         nominal, halo_rows, nominal_rvir = halo_predictions(r, primary, stellar, fields["newtonian"], weighting)
         fields.update(nominal)
         scenarios.extend(halo_rows)
+        # A spherical halo adds the same acceleration at every azimuth.
+        for model, acceleration in nominal.items():
+            sectors[model] = sectors["newtonian"] + (acceleration - fields["newtonian"])
+            sectors[model][0] = acceleration
+        primary_in_dc14 = np.all((.01 * nominal_rvir < r[primary]) & (r[primary] < nominal_rvir))
+        for index, selection in enumerate(AZIMUTH_SELECTIONS):
+            for model, medians in sectors.items():
+                acceleration = medians[index, primary]
+                calibrated = model != "dc14_plus_baryons" or primary_in_dc14
+                azimuthal.append(dict(weighting=weighting, selection=selection, model=model,
+                    g_left_m_s2=acceleration[0], g_centre_m_s2=acceleration[1],
+                    g_right_m_s2=acceleration[2],
+                    contrast_dex=contrast(r[primary], acceleration) if calibrated else None))
         for model, radial in fields.items():
             in_fit_radius = (0.01 * nominal_rvir < r) & (r < nominal_rvir)
             for i, acceleration in enumerate(radial):
@@ -255,6 +278,7 @@ def predictions(root, meta):
     write_csv(root / "predicted_rings.csv", rings)
     write_csv(root / "halo_sensitivity.csv", scenarios)
     write_csv(root / "predicted_features.csv", features)
+    write_csv(root / "primary_azimuthal_sensitivity.csv", azimuthal)
     (root / "field_checks.json").write_text(json.dumps(diagnostics, indent=2, allow_nan=False) + "\n")
 
 
