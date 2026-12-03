@@ -89,6 +89,7 @@ def check_case(path, steps, dt):
         mass.append(volume @ state[:, 6])
     mass_error = max(abs(np.asarray(mass)/mass[0]-1))
     assert mass_error < 1e-11
+    thermal_error = np.zeros(2)
     for step in range(steps):
         rows = np.loadtxt(path / f"gravity_kicks_{step:05d}.tsv")
         assert len(rows) == 2*len(init) and np.isfinite(rows).all()
@@ -103,10 +104,26 @@ def check_case(path, steps, dt):
             np.testing.assert_array_equal(kick[:, 6:9], source[:, 10:13])
             dp = kick[:, 3, None]*kick[:, 5, None]*kick[:, 6:9]
             np.testing.assert_allclose(kick[:, 13:16], kick[:, 9:12]+dp, atol=2e-16, rtol=1e-13)
-            assert np.all(kick[:, 16] - np.sum(kick[:, 13:16]**2, axis=1)/(2*kick[:, 4]) > 0.)
+            # During either kick the receiver density is fixed. Gravity
+            # changes kinetic energy and leaves the gas internal energy intact.
+            # The first kick uses the old density for the impulse, but acts
+            # on gas already updated by the hydrodynamic fluxes.
+            receiver_density = kick[:, 4]
+            old_kinetic = np.sum(kick[:, 9:12]**2, axis=1) / (2*receiver_density)
+            new_kinetic = np.sum(kick[:, 13:16]**2, axis=1) / (2*receiver_density)
+            old_internal = kick[:, 12] - old_kinetic
+            new_internal = kick[:, 16] - new_kinetic
+            assert np.all(old_internal > 0.) and np.all(new_internal > 0.)
+            np.testing.assert_allclose(
+                new_internal, old_internal, rtol=2e-12, atol=0.,
+                err_msg=f"{path.name} step {step} phase {phase}: internal energy changed during gravity kick",
+            )
+            thermal_error[phase] = max(thermal_error[phase],
+                                       np.max(np.abs(new_internal/old_internal-1)))
     assert np.linalg.norm(states[-1][:, 6]-init[:, 6]) > 0.
     return dict(leaves=len(init), time=list(times), a=list(a), mass_relative_error=mass_error,
-                frw_relative_error=abs(tau_interval/(steps*dt)-1)), states
+                frw_relative_error=abs(tau_interval/(steps*dt)-1),
+                gravity_kick_max_relative_internal_energy_error=thermal_error.tolist()), states
 
 
 def verify(root):

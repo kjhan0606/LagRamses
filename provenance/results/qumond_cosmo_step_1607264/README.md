@@ -12,6 +12,10 @@ Grammar job 1607264 finished in 10 seconds on one CPU. The three runs evolved th
 
 The QUMOND runs took two steps of 0.02 and four steps of 0.01 in supercomoving time. Both reached a = 0.0200251967. The field comparisons use volume-weighted L2 norms over the same 1,016 leaves. Each half-kick used the source density and the field published at the corresponding end of the step. The run saved zero full snapshots. The brief interval tests the timing of the gravity terms. A galaxy formation calculation still requires evolving refinement, parallel gravity and coupled source physics. [Verifier](../../../tests/check_qumond_cosmo_step.py) · [Execution log](qumond/run.log)
 
+## Internal energy during gravity half-kicks
+
+The archived kick tables contain 16,256 updates over the completed steps in the three integrations. The verifier subtracts the kinetic energy before and after each kick using the density of the gas receiving the momentum increment. The largest relative change in the remaining internal energy was $6.1\times10^{-14}$. Deliberately increasing one cell's energy by $10^{-5}$ of the total cell energy triggered the check while the internal energy remained positive. The test isolates the gravity update from the preceding hydrodynamic transport. [Replay of the archived kick tables](energy_recheck.json)
+
 ## Build and reproduction
 
 Jobs 1607205 and 1607225 exhausted the 8 GiB allowance while compiling the hydro kernel. Job 1607241 rebuilt the solver at revision 503c957 and linked the matching hydro object from Grammar build 1602168. The source, compiler, command, module interfaces and object hash were checked. Startup required an explicit namelist disabling stellar enrichment. Job 1607260 completed all three integrations, but mesh expansion left no leaves at level 3. The final inputs prescribed a smaller central refinement region and kept the three-level mesh fixed. The final run used the binary built in 1607241. [Binary identity](executable.sha256) · [Kernel identity](hydro_object.sha256) · [Kernel build command](kernel_command.txt)
