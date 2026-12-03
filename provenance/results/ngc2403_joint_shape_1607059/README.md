@@ -20,6 +20,17 @@ The table assumes the nominal photometric halo and independent ring velocity err
 
 With independent ring errors and the nominal halo, the full-curve shape residual gives χ² of 700.3 for QUMOND and 625.4 for baryons plus NFW at M/L = 0.5. At M/L = 0.7 the values are 597.7 and 625.3. The model closer to SPARC changes with the stellar mass, and all four values greatly exceed 62. The calculation conditions on the quoted velocity errors, the adopted baryonic profiles and the prescribed halo. Measured inter-ring covariance and uncertainties in disc geometry and the mass model would be needed to interpret the residuals as a gravity test.
 
+## Sensitivity to periodic box size
+
+The archived 64, 96, 128, 192 and 256 kpc boxes use the same baryonic source and 0.125 kpc cells. We recomputed the shape comparison with the baryonic acceleration from each box and held the nominal photometric halo fixed. At 256 kpc the recomputation reproduces the ten corresponding independent-error rows of Grammar job 1607059. [Input field tables](../ngc2403_fr02_boxes_20261118/README.md)
+
+| Stellar M/L | Full-curve D at 64 kpc | Full-curve D at 256 kpc | Largest local D over all five boxes | Largest local change in the model difference from 192 to 256 kpc |
+| ---: | ---: | ---: | ---: | ---: |
+| 0.5 | 4.218 | 5.793 | 0.946 | 0.0028 |
+| 0.7 | 2.937 | 3.732 | 0.709 | 0.0027 |
+
+The last column is the norm of the change in the signed model difference after projection and normalization by the assumed ring errors. The local rows use the same 2–4 kpc intervals and bin origins as above. All five boxes give local distances below one. The cell width stays fixed, so the comparison measures the box effect at the sampled resolution. [Numerical results and hashes](periodic_shape.json) · [Calculation](../../tools/ngc2403_joint_box_shape.py)
+
 ## Reproduction
 
 The [CSV](joint_shape.csv) contains 720 distinct scenarios and radial selections, including individual unshifted bins and two further stellar M/L values. A separate check fitted an intercept and log-radius slope by generalized least squares on the original rings. The rank, model distance and both χ² values agreed for all 240 nominal-halo rows across all three covariance assumptions. The signed χ² differences agree with direct subtraction in all 720 rows.
