@@ -26,6 +26,13 @@ def interpolation_weights(source_radius, target_radius):
     return projection
 
 
+def correlation_sigma_bounds(contributions):
+    """Sharp first-order standard-deviation limits from the absolute marginal contributions."""
+    upper = float(contributions.sum())
+    lower = max(0.0, float(2 * contributions.max()) - upper)
+    return [lower, upper]
+
+
 def sensitivity(radius, projection, speed, error):
     log_radius = np.log10(radius)
     _, (weights,) = contrast_weights(log_radius, 1)
@@ -41,15 +48,13 @@ def sensitivity(radius, projection, speed, error):
     sampled_speed = projection @ speed
     jacobian = (2 * weights / (np.log(10) * sampled_speed)) @ projection
     contributions = np.abs(jacobian) * error
-    upper = float(contributions.sum())
-    lower = max(0.0, float(2 * contributions.max()) - upper)
     corners = np.sign(jacobian) * error
     return {
         "radius_kpc": radius.tolist(),
         "sampled_speed_km_s": sampled_speed.tolist(),
         "contrast_dex": contrast(speed),
         "diagonal_sigma_dex": float(np.linalg.norm(contributions)),
-        "all_correlations_sigma_bounds_dex": [lower, upper],
+        "all_correlations_sigma_bounds_dex": correlation_sigma_bounds(contributions),
         "ringwise_error_box_dex": [contrast(speed - corners), contrast(speed + corners)],
     }, contrast
 

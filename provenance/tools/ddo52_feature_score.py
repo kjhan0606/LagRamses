@@ -1,0 +1,197 @@
+"""Freeze DDO 52 primary predictions and compare their curvature with the released circular speeds."""
+import argparse
+import csv
+import json
+import math
+from itertools import product
+from pathlib import Path
+from zipfile import ZipFile
+
+import numpy as np
+
+from ddo154_compare_baryon_sources import verify_product
+from ddo154_feature_uncertainty import correlation_sigma_bounds
+from ddo52_fixed_field import PRIMARY, REDUCTIONS
+from ngc2403_cpu512_radial_holdout import sha256
+from ngc2403_radial_contrast import contrast_weights
+
+
+ARCHIVE_SHA256 = "d4c456c65801f65742a6c5b2b377cbd7c05b30db1acca75523554d0b98ce2285"
+MEMBER = "finalrot/ddo52_onlinetab.txt"
+HALO_COLUMNS = {"nfw_plus_baryons": "primary_contrast_dex", "dc14_plus_baryons": "dc14_primary_contrast_dex"}
+OFFSETS = set(product((-.15, 0., .15), (-.11, 0., .11)))
+
+
+def optional_contrast(value):
+    if value == "":
+        return None
+    result = float(value)
+    if not math.isfinite(result):
+        raise ValueError("Unexpected nonfinite predicted contrast")
+    return result
+
+
+def freeze(run):
+    if (run / "COMPLETE").read_text().strip() != "FIELD_PREDICTIONS_COMPLETE":
+        raise ValueError("The DDO 52 field comparison must finish before freezing predictions")
+    manifest = {}
+    for line in (run / "results.sha256").read_text().splitlines():
+        digest, name = line.split(maxsplit=1)
+        manifest[name] = digest
+    inputs = ("predicted_features.csv", "halo_sensitivity.csv", "analysis_revision.txt", "binary_revision.txt")
+    for name in inputs:
+        verify_product(run, name, manifest)
+
+    nominal = {}
+    with (run / "predicted_features.csv").open() as stream:
+        for row in csv.DictReader(stream):
+            if row["primary"] != "True":
+                continue
+            angles = tuple(float(row[col]) for col in ("left_arcsec", "centre_arcsec", "right_arcsec"))
+            key = row["weighting"], row["model"]
+            if angles != PRIMARY or key in nominal:
+                raise ValueError("Unexpected or duplicate primary feature")
+            nominal[key] = optional_contrast(row["contrast_dex"])
+    if set(nominal) != set(product(REDUCTIONS, ("newtonian", "qumond", *HALO_COLUMNS))):
+        raise ValueError("Incomplete nominal model comparison")
+
+    cases = []
+    seen = set()
+    with (run / "halo_sensitivity.csv").open() as stream:
+        for row in csv.DictReader(stream):
+            ds, dc = float(row["stellar_offset_dex"]), float(row["concentration_offset_dex"])
+            weighting = row["weighting"]
+            key = weighting, ds, dc
+            if key in seen:
+                raise ValueError("Duplicate halo realization")
+            seen.add(key)
+            q = nominal[weighting, "qumond"]
+            for model, column in HALO_COLUMNS.items():
+                h = optional_contrast(row[column])
+                if ds == dc == 0 and h != nominal[weighting, model]:
+                    raise ValueError("Nominal feature and halo scenario disagree")
+                gap = None if q is None or h is None else abs(q - h)
+                cases.append(dict(weighting=weighting, halo_model=model, stellar_offset_dex=ds,
+                                  concentration_offset_dex=dc, qumond_dex=q, halo_dex=h, gap_dex=gap,
+                                  equal_fractional_speed_error_at_midpoint=(
+                                      math.tanh(math.log(10) * gap / 8) if gap is not None else None)))
+    if seen != {(w, ds, dc) for w in REDUCTIONS for ds, dc in OFFSETS}:
+        raise ValueError("Incomplete halo sensitivity grid")
+    return dict(target="DDO 52", primary_arcsec=list(PRIMARY), primary_map="natural",
+                primary_halo="nfw_plus_baryons", archive_sha256=ARCHIVE_SHA256,
+                analysis_revision=(run / "analysis_revision.txt").read_text().strip(),
+                binary_revision=(run / "binary_revision.txt").read_text().strip(),
+                inputs_sha256={name: manifest[name] for name in inputs}, cases=cases)
+
+
+def observed_rings(lines):
+    selected = {}
+    for raw in lines:
+        line = raw.strip()
+        if not line or line.startswith(b"#"):
+            continue
+        cells = line.split()
+        radius = float(cells[0])
+        if radius in PRIMARY:
+            if radius in selected or len(cells) != 12:
+                raise ValueError("Malformed or duplicate primary ring")
+            selected[radius] = float(cells[6]), float(cells[7])
+    if set(selected) != set(PRIMARY):
+        raise ValueError("Missing primary rings in the Iorio release")
+    return np.array([selected[r] for r in PRIMARY]).T
+
+
+def observed_contrast(speed, error):
+    if not np.isfinite(speed).all() or np.any(speed <= 0):
+        return {"contrast_dex": None, "uncertainty_status": "undefined circular speed"}
+    _, (weights,) = contrast_weights(np.log10(PRIMARY), 1)
+    def curvature(velocity):
+        # Both a shared speed scale and the term linear in log R cancel.
+        return float(2 * weights @ (np.log10(velocity) - np.log10(velocity[1])))
+
+    c = curvature(speed)
+    if not np.isfinite(error).all() or np.any(error < 0):
+        return {"contrast_dex": c, "uncertainty_status": "missing or invalid marginal error"}
+    contributions = 2 / np.log(10) * abs(weights) * error / speed
+    box = []
+    for direction in (-1, 1):
+        corner = speed + direction * np.sign(weights) * error
+        # Positive velocities can approach zero, giving an open infinite bound.
+        box.append(curvature(corner) if np.all(corner > 0) else None)
+    return dict(contrast_dex=c, uncertainty_status="reported marginals", ringwise_box_dex=box,
+                diagonal_sigma_dex=float(np.linalg.norm(contributions)),
+                all_correlations_sigma_bounds_dex=correlation_sigma_bounds(contributions))
+
+
+def compare(observed, case):
+    q, h, c = case["qumond_dex"], case["halo_dex"], observed["contrast_dex"]
+    if any(v is None for v in (q, h, c)):
+        return dict(box_ordering="unavailable")
+    midpoint = (q + h) / 2
+    box = observed.get("ringwise_box_dex")
+    status = "unavailable"
+    inside = None
+    if box is not None:
+        lo = -math.inf if box[0] is None else box[0]
+        hi = math.inf if box[1] is None else box[1]
+        inside = {"qumond": lo <= q <= hi, "halo": lo <= h <= hi}
+    if q == h:
+        status = "identical predictions"
+    elif box is not None:
+        if lo > midpoint:
+            status = "qumond closer" if q > h else "halo closer"
+        elif hi < midpoint:
+            status = "qumond closer" if q < h else "halo closer"
+        else:
+            status = "ordering unresolved"
+    return dict(observed_minus_qumond_dex=c-q, observed_minus_halo_dex=c-h,
+                absolute_error_qumond_minus_halo_dex=abs(c-q)-abs(c-h), midpoint_dex=midpoint,
+                predictions_inside_ringwise_box=inside, box_ordering=status)
+
+
+def score(frozen, archive):
+    comparison = json.loads(frozen.read_text())
+    if (comparison["target"] != "DDO 52" or comparison["primary_arcsec"] != list(PRIMARY)
+            or comparison["primary_map"] != "natural" or comparison["primary_halo"] != "nfw_plus_baryons"
+            or comparison["archive_sha256"] != ARCHIVE_SHA256 or sha256(archive) != ARCHIVE_SHA256):
+        raise ValueError("Unexpected prediction target, ring selection or observation release")
+    expected = {(w, model, ds, dc) for w, model in product(REDUCTIONS, HALO_COLUMNS) for ds, dc in OFFSETS}
+    cases = comparison["cases"]
+    if len(cases) != len(expected) or {
+        (r["weighting"], r["halo_model"], r["stellar_offset_dex"], r["concentration_offset_dex"])
+        for r in cases
+    } != expected:
+        raise ValueError("Missing or duplicate case in frozen prediction grid")
+    with ZipFile(archive) as data, data.open(MEMBER) as stream:
+        speed, error = observed_rings(stream)
+    observed = observed_contrast(speed, error)
+    rows = [dict(**case, **compare(observed, case)) for case in cases]
+    primary, = [row for row in rows if row["weighting"] == comparison["primary_map"]
+                and row["halo_model"] == comparison["primary_halo"]
+                and row["stellar_offset_dex"] == row["concentration_offset_dex"] == 0]
+    across_offsets = {}
+    for weighting, model in product(REDUCTIONS, HALO_COLUMNS):
+        subset = [r for r in rows if (r["weighting"], r["halo_model"]) == (weighting, model)]
+        ordering = sorted({r["box_ordering"] for r in subset})
+        across_offsets.setdefault(weighting, {})[model] = ordering
+    return dict(frozen_sha256=sha256(frozen), archive_sha256=ARCHIVE_SHA256, primary_arcsec=list(PRIMARY),
+                circular_speed_km_s=[float(v) if np.isfinite(v) else None for v in speed],
+                marginal_error_km_s=[float(e) if np.isfinite(e) else None for e in error], observation=observed,
+                primary=primary, orderings_across_halo_offsets=across_offsets, sensitivity=rows)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="action", required=True)
+    freezing = commands.add_parser("freeze", help="Read completed field products and write the prospective predictions")
+    freezing.add_argument("run", type=Path)
+    scoring = commands.add_parser("score", help="Open the three registered circular velocities and evaluate predictions")
+    scoring.add_argument("frozen", type=Path)
+    scoring.add_argument("archive", type=Path)
+    for cmd in (freezing, scoring):
+        cmd.add_argument("output", type=Path)
+    args = parser.parse_args()
+    report = freeze(args.run) if args.action == "freeze" else score(args.frozen, args.archive)
+    payload = json.dumps(report, indent=2, allow_nan=False)
+    with args.output.open("x") as stream:
+        stream.write(payload + "\n")
