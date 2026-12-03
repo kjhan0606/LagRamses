@@ -24,6 +24,13 @@ PA = np.deg2rad(6.5)
 DISTANCE_MPC = 10.3
 
 
+def disc_plane_arcsec(wcs, x, y):
+    offsets = wcs.pixel_to_world(x, y).transform_to(CENTER.skyoffset_frame())
+    east, north = offsets.lon.arcsec, offsets.lat.arcsec
+    return (east * np.sin(PA) + north * np.cos(PA),
+            (east * np.cos(PA) - north * np.sin(PA)) / np.cos(INC))
+
+
 def measure(path, radii, edges):
     with fits.open(path) as hdul:
         hdul.verify("exception")
@@ -31,9 +38,7 @@ def measure(path, radii, edges):
         image = np.asarray(hdul[0].data.squeeze(), dtype=float)
     wcs = WCS(h).celestial
     y, x = np.indices(image.shape)
-    offsets = wcs.pixel_to_world(x, y).transform_to(CENTER.skyoffset_frame())
-    major = offsets.lon.arcsec * np.sin(PA) + offsets.lat.arcsec * np.cos(PA)
-    minor = (offsets.lon.arcsec * np.cos(PA) - offsets.lat.arcsec * np.sin(PA)) / np.cos(INC)
+    major, minor = disc_plane_arcsec(wcs, x, y)
     radius = np.hypot(major, minor)
     pixel_area = abs(np.linalg.det(wcs.pixel_scale_matrix)) * 3600**2
     meta = {"file": path.name, "sha256": sha256(path), "shape": list(image.shape),

@@ -3,9 +3,8 @@
 !#########################################################
 !#########################################################
 subroutine rho_ana(x,d,dx,ncell)
-  use amr_parameters
-  use hydro_parameters
-  use poisson_parameters
+  use amr_parameters, only: dp, nvector, ndim, boxlen
+  use poisson_parameters, only: gravity_type, gravity_params
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   implicit none
   integer ::ncell                         ! Number of cells
@@ -28,6 +27,38 @@ subroutine rho_ana(x,d,dx,ncell)
   real(dp),save::rstar(max_profile),sstar(max_profile),rgas(max_profile),sgas(max_profile)
   logical,save::profiles_loaded=.false.
   real(dp)::star_sigma,gas_sigma,gas_taper,star_average,gas_average
+#if NDIM==3
+  real(dp),allocatable,save::disc_map(:,:,:)
+  real(dp),save::map_step
+  real(dp)::cell_sigma(2)
+#endif
+
+  if(gravity_type==-6)then
+#if NDIM==3
+     ! Two centred face-on surface-density maps with independent exponential heights.
+     if(any(.not.ieee_is_finite(gravity_params(1:2))).or.any(gravity_params(1:2)<=0d0))then
+        write(*,'(A)') 'ERROR: invalid disc map scale heights'
+        call clean_stop
+     end if
+!$omp critical(disc_map_initialization)
+     if(.not.allocated(disc_map))call read_disc_map()
+!$omp end critical(disc_map_initialization)
+!$omp parallel do private(i,rx,ry,rz,cell_sigma)
+     do i=1,ncell
+        rx=x(i,1)-0.5d0*boxlen
+        ry=x(i,2)-0.5d0*boxlen
+        rz=x(i,3)-0.5d0*boxlen
+        cell_sigma=surface_cell_average(rx,ry,dx)
+        d(i)=cell_sigma(1)*exponential_cell_average(rz,dx,gravity_params(1)) &
+             +cell_sigma(2)*exponential_cell_average(rz,dx,gravity_params(2))
+     end do
+!$omp end parallel do
+#else
+     write(*,'(A)') 'ERROR: gravity_type=-6 requires a 3D build'
+     call clean_stop
+#endif
+     return
+  end if
 
   if(gravity_type==-5)then
      ! Fixed tabulated surface density, normalized to code units.
@@ -158,6 +189,63 @@ subroutine rho_ana(x,d,dx,ncell)
   end do
 
 contains
+
+#if NDIM==3
+  subroutine read_disc_map()
+    use iso_fortran_env, only: int64
+    integer::unit,ios,n,j,k
+    integer(int64)::file_bytes
+    character(len=80)::header
+    character(len=256)::row
+    open(newunit=unit,file='disc_map_code.dat',status='old',action='read',iostat=ios)
+    if(ios/=0)goto 900
+    read(unit,'(A)',iostat=ios)header
+    if(ios/=0)goto 900
+    if(header/='LAGRAMSES_DISC_MAP_V1')goto 900
+    n=0
+    map_step=0d0
+    read(unit,*,iostat=ios)n,map_step
+    if(ios/=0.or.n<1.or..not.ieee_is_finite(map_step))goto 900
+    if(map_step<=0d0.or.n*map_step>boxlen*(1d0+8*epsilon(boxlen)))goto 900
+    inquire(unit=unit,size=file_bytes)
+    if(int(n,int64)*n>file_bytes/3_int64)goto 900
+    allocate(disc_map(2,n,n),stat=ios)
+    if(ios/=0)goto 900
+    do k=1,n
+       do j=1,n
+          disc_map(:,j,k)=-1d0
+          read(unit,'(A)',iostat=ios)row
+          if(ios/=0)goto 900
+          read(row,*,iostat=ios)disc_map(:,j,k)
+          if(ios/=0.or.any(.not.ieee_is_finite(disc_map(:,j,k))).or.any(disc_map(:,j,k)<0d0))goto 900
+       end do
+    end do
+    close(unit)
+    return
+900 write(*,'(A)') 'ERROR: invalid or missing disc_map_code.dat'
+    call clean_stop
+  end subroutine read_disc_map
+
+  function surface_cell_average(cx,cy,width) result(sigma)
+    real(dp),intent(in)::cx,cy,width
+    real(dp)::sigma(2),lo(2),hi(2),wx,wy
+    integer::n,j,k
+    n=size(disc_map,2)
+    ! Work in map pixel coordinates. Portions outside the map have zero mass.
+    lo=max(0d0,([cx,cy]-0.5d0*width)/map_step+0.5d0*n)
+    hi=min(real(n,dp),([cx,cy]+0.5d0*width)/map_step+0.5d0*n)
+    sigma=0d0
+    if(any(hi<=lo))return
+    do k=floor(lo(2))+1,ceiling(hi(2))
+       wy=min(hi(2),real(k,dp))-max(lo(2),real(k-1,dp))
+       do j=floor(lo(1))+1,ceiling(hi(1))
+          wx=min(hi(1),real(j,dp))-max(lo(1),real(j-1,dp))
+          sigma=sigma+wx*wy*disc_map(:,j,k)
+       end do
+    end do
+    sigma=sigma*(map_step/width)**2
+  end function surface_cell_average
+#endif
 
   subroutine read_profile(filename,n,radius,surface)
     character(len=*),intent(in)::filename

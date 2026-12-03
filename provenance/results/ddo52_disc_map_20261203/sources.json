@@ -1,0 +1,86 @@
+{
+  "stars": {
+    "mass_msun": 94667890.14604153,
+    "mass_to_light": 0.5,
+    "truncation_radius_kpc": 16.0,
+    "truncated_mass_msun": 24.012618675460967,
+    "annular_subpixels_per_axis": 8,
+    "input_sha256": {
+      "summary.json": "8a4f2297d8908eab0422e1f2965e28a8ce4c5b9df6914ef6f2092a2c90616ffa",
+      "stellar_annuli.csv": "dd9ee68b9eddc87acb054aeca581e56c429680e62f2ffbdd438c483835e3a70a"
+    }
+  },
+  "gas": {
+    "natural": {
+      "file": "DDO52_NA_X0_P_R.FITS",
+      "sha256": "15eb27b5f248d67e9b6a1bdb14ed57a8b5662cf46b64d64b779d67848c1f0039",
+      "signed_hi_mass_msun": 252131312.36355203,
+      "gas_mass_with_helium_msun": 335334645.44352424,
+      "native": {
+        "fraction_outside_last_ring": 0.21257847074783046,
+        "harmonic_amplitudes": [
+          0.03532054970416087,
+          0.10450946918648153
+        ]
+      },
+      "prepared": {
+        "fraction_outside_last_ring": 0.2134772274097519,
+        "harmonic_amplitudes": [
+          0.035258320556141975,
+          0.10430667157639668
+        ]
+      },
+      "largest_native_radius_kpc": 11.371181691113552,
+      "negative_mass_removed_after_deposition_msun": 68929.75157339184,
+      "hi_renormalization": 0.9997266864179222,
+      "packed_map_sha256": "f7c0c7147c16720c71aebd694195562293bc3380321ac634792ea053e369247b"
+    },
+    "robust": {
+      "file": "DDO52_R_X0_P_R.FITS",
+      "sha256": "342172c07e794382d5e5d6ff562ccceac401360574abd9de30391669422ebe41",
+      "signed_hi_mass_msun": 268527328.49515724,
+      "gas_mass_with_helium_msun": 357141346.89855915,
+      "native": {
+        "fraction_outside_last_ring": 0.1998506656685224,
+        "harmonic_amplitudes": [
+          0.028535445170340776,
+          0.0936823651850272
+        ]
+      },
+      "prepared": {
+        "fraction_outside_last_ring": 0.20797344192608677,
+        "harmonic_amplitudes": [
+          0.0271805304413555,
+          0.0907930515193742
+        ]
+      },
+      "largest_native_radius_kpc": 11.371181691113552,
+      "negative_mass_removed_after_deposition_msun": 3442610.459633353,
+      "hi_renormalization": 0.9873419449485349,
+      "packed_map_sha256": "4db69972d9dcdac1fa127f60dc1a182c1b9c9d676c80ed87322b8ee482de8b30"
+    }
+  },
+  "geometry": {
+    "centre_deg": [
+      127.11874999999999,
+      41.85583333333334
+    ],
+    "distance_mpc": 10.3,
+    "inclination_deg": 55.1,
+    "pa_deg": 6.5,
+    "last_ring_kpc": 5.3930673886624785
+  },
+  "source": {
+    "box_kpc": 64.0,
+    "pixels_per_axis": 256,
+    "step_kpc": 0.125,
+    "gravity_type": -6,
+    "helium_factor": 1.33,
+    "unit_length_cm": 1.974833652154475e+23,
+    "unit_density_g_cm3": 1e-24,
+    "exponential_heights_kpc": [
+      0.2565462950223418,
+      0.2
+    ]
+  }
+}
