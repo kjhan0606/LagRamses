@@ -44,6 +44,37 @@ class SmallAmplitudeBimondTest(unittest.TestCase):
             amplitudes.append(fundamental)
         self.assertAlmostEqual(amplitudes[1] / amplitudes[0], 2., delta=.003)
 
+    def test_imposed_field_linearizes_the_shared_force_anisotropically(self):
+        cells = 64
+        phase = 2 * np.pi * (np.arange(cells) + .5) / cells
+        wave = np.sin(phase)
+        a0 = 1.
+        # Test a fixed external differential acceleration of magnitude a0.
+        nu_minus_one = (np.sqrt(5.) - 1) / 2
+        y_nu_prime = -1 / np.sqrt(5.)
+        for angle in (0., np.pi / 4, np.pi / 2):
+            with self.subTest(angle=angle):
+                external = a0 * np.array([np.cos(angle), np.sin(angle), 0.])
+                response = nu_minus_one + y_nu_prime * np.cos(angle)**2
+                fundamentals = []
+                for amplitude in (1e-4, 4e-4):
+                    density = -amplitude * (2 * np.pi / FOURPI) * np.cos(phase)
+                    cube = np.broadcast_to(density[:, None, None], (cells,) * 3)
+                    differential, boosted = discrete_reference(
+                        cube, 1 / cells, a0, external_newtonian=external,
+                    )
+                    shared = boosted - differential
+                    np.testing.assert_array_equal(shared[1:], 0.)
+                    common_fundamental = 2 / cells * np.dot(shared[0, :, 0, 0], wave)
+                    relative_fundamental = 2 / cells * np.dot(differential[0, :, 0, 0], wave)
+                    self.assertAlmostEqual(common_fundamental / relative_fundamental, response, delta=.002)
+                    fundamentals.append(common_fundamental)
+                self.assertAlmostEqual(fundamentals[1] / fundamentals[0], 4., delta=1e-5)
+
+        _, uniform_response = discrete_reference(
+            np.zeros((8,) * 3), 1 / 8, a0, external_newtonian=[0., a0, 0.],
+        )
+        np.testing.assert_array_equal(uniform_response, 0.)
 
     def test_native_metric_contract_with_reference_sector_fields(self):
         cells = 64
