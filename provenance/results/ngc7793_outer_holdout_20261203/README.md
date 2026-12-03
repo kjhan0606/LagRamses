@@ -18,6 +18,8 @@ The large best-fit halo speeds reflect degeneracy in extrapolating the inner ris
 
 The adopted THINGS rotation curve declines on the shorter shared interval of 240″–390″. Published reanalyses of the same H I data show sensitivity to the assumed outer warp. [THINGS cross-check and projection sensitivity](../ngc7793_things_outer_20261203/README.md)
 
+The [photometry-based comparison](../ngc7793_photometric_halo_20261203/README.md) uses the same compiled force pair, sets the NFW halo from two stellar mass estimates, and tests the Hα projection across the catalogue inclination range.
+
 The [analysis](../../tools/ngc7793_outer_holdout.py) verifies the archived force table against the pilot manifest. Reproduce the [results](summary.json) from the lagRamses checkout.
 
 ```sh

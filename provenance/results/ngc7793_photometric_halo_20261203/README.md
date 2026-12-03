@@ -1,0 +1,37 @@
+# NGC 7793 rotation-independent NFW comparison
+
+We use the Newtonian and QUMOND forces from the same compiled periodic \(512^3\) LagRamses run pair, with a 64 kpc box, stellar M/L = 0.5, and the prescribed atomic gas profile. We add a spherical uncontracted NFW halo to the Newtonian baryonic term in squared speed. The halo assignment uses photometry and population relations before comparing either model with a velocity. The two halo anchors vary the population-based halo estimate while keeping the stellar force fixed. [Compiled force and radial crosswalk](../ngc7793_outer_holdout_20261203/README.md)
+
+The first anchor multiplies the SPARC luminosity \(7.05\times10^9\,L_\odot\) by the THINGS Kroupa M/L = 0.22 at 3.6 μm and divides the mass by 1.06 to put the estimate on the Chabrier scale. The second anchor uses the PHANGS Chabrier mass \(10^{9.36}\,M_\odot\), rescaled from 3.62 to 3.61 Mpc. The resulting stellar masses are \(1.46\times10^9\) and \(2.28\times10^9\,M_\odot\). Both enter the same Moster and Klypin prescriptions previously applied to NGC 2403. The nominal halo concentrations are 8.69 and 8.50. To measure sensitivity, we vary the forward stellar-mass relation by ±0.15 dex at fixed halo mass and the concentration by ±0.11 dex. The 18 combinations form a deterministic grid. [SPARC catalogue](https://astroweb.case.edu/SPARC/SPARC_Lelli2016c.mrt) · [THINGS Table 4](https://arxiv.org/html/0810.2100#S6.T4) · [PHANGS Tables 3–4 and Section 4.3](https://arxiv.org/html/2104.07739) · [IMF conversion, Eq. 2](https://doi.org/10.1088/0067-0049/214/2/15) · [Halo prescriptions](../ngc2403_external_halo_1324385/README.md)
+
+## Outer velocities at the published geometry
+
+The full outer interval includes the same five angles from 240″ to 420″ for Hα and Carignan–Puche H I. The THINGS comparison uses the four shared angles from 240″ to 390″. The mass column is the total-matter-equivalent halo mass within \(R_{200c}\). The speed drop is positive for a declining profile. All speeds, drops, and unweighted RMS residuals are in km/s.
+
+| Model | Nominal halo mass (\(10^{11}\,M_\odot\)) | Drop to 420″ | Hα RMS to 420″ | H I RMS to 420″ | THINGS RMS to 390″ |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| QUMOND | | −1.19 | 10.89 | 8.77 | 8.33 |
+| NFW with THINGS M/L | 1.18 | +2.04 | 17.84 | 20.61 | 24.42 |
+| NFW with PHANGS mass | 1.45 | +1.14 | 16.62 | 19.20 | 22.95 |
+
+At the published geometry the smallest NFW RMS across the grid is 11.70 km/s for Hα, 12.86 km/s for Carignan–Puche H I, and 15.74 km/s for THINGS. QUMOND has smaller residuals at the same radii. The published Hα and Carignan–Puche H I curves drop by 31.0 and 22.2 km/s over the full interval. The largest NFW drop in the grid is 3.47 km/s. The photometry-based halo removes the sizable rise found when fitting the inner Hα speeds. Both predicted families leave a large discrepancy in the published outer slope. [Inner-fit reference](../ngc7793_outer_holdout_20261203/README.md) · [THINGS comparison and warp sensitivity](../ngc7793_things_outer_20261203/README.md)
+
+## Coherent Hα inclination sensitivity
+
+We hold the inferred projected speed \(V_{\mathrm{H}\alpha}\sin47^\circ\) fixed at each of the five rings. Dividing by \(\sin i\) evaluates a coherent change from the SPARC inclination of \(47^\circ\pm9^\circ\). We use the same physical force radii and mass maps. The calculation measures sensitivity to velocity deprojection alone. A new tilted-ring fit would have to account for ring assignments, radial changes in orientation, and noncircular motion. [Dicaire et al., Table 3](https://arxiv.org/html/0802.2545) · [SPARC inclination](https://astroweb.case.edu/SPARC/SPARC_Lelli2016c.mrt)
+
+| Model | Hα RMS at 38° (km/s) | Hα RMS at 47° (km/s) | Hα RMS at 56° (km/s) |
+| --- | ---: | ---: | ---: |
+| QUMOND | 20.41 | 10.89 | 17.80 |
+| NFW with THINGS M/L | 36.30 | 17.84 | 8.73 |
+| NFW with PHANGS mass | 34.82 | 16.62 | 8.60 |
+
+At 56° the ordering reverses across all 18 NFW cases. The best RMS and the outer slope therefore probe different aspects of the curves. The Hα speed still drops by about 27.35 km/s at 56° because the coherent projection rescales every speed by the same factor. Uncertainty in the radial warp and the spatial distribution of molecular gas limits the shape comparison. The calculations use a spherical halo and a fixed disc. Predicting the profile of a live halo or performing formal model selection requires further evidence. [Molecular-gas inputs](../ngc7793_molecular_inputs_20261202/README.md) · [Grid and per-ring predictions](summary.json)
+
+The [comparison script](../../tools/ngc7793_photometric_halo.py) reads the checksummed force table from Grammar job 1273169 and the archived observational crosswalk and THINGS comparison. Run it from the LagRamses checkout.
+
+~~~sh
+python provenance/tools/ngc7793_photometric_halo.py \
+    /gpfs/kjhan/RAR_QUMOND/analysis/ngc7793_compiled512_nfw_holdout_1273169 \
+    /home/kjhan/BackUP/rar/data/sparc/SPARC_Lelli2016c.mrt NEW_SUMMARY.json
+~~~

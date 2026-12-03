@@ -1,0 +1,1097 @@
+{
+  "scope": "Spherical uncontracted NFW referenced to photometry, with both models using the archived fixed baryonic source",
+  "distance_mpc": 3.61,
+  "force_source_stellar_mass_to_light": 0.5,
+  "sparc_luminosity_lsun_3p6um": 7050000000.0,
+  "stellar_mass_anchors_chabrier_msun": {
+    "things_kroupa_ml_with_sparc_luminosity": 1463207547.1698112,
+    "phangs_chabrier_stellar_mass": 2278228407.0720406
+  },
+  "h0_km_s_mpc": 70.4,
+  "dark_fraction_of_dmo_halo": 0.8308823529411765,
+  "inputs_sha256": {
+    "compiled_fields.csv": "730e8eb70e48a88ff2ff8a16319351b4f5f63c4e33845ce8bec4b83f85ac43ba",
+    "result.sha256": "ffad2e0818357d1a8c683d4d8d07f125ca4717ae1e3ae1dcee7c2936dfd39626",
+    "rotation_crosswalk": "23f61d154ad13bd36dd1f832dce89ba6e8e544c1fc027b6f5f7155f435143301",
+    "source_contract": "e37f62ab0c7e97f1af9d6b4fb881b36b63cbe4124d57589fd88c8c47ede51324",
+    "outer_holdout": "291dec2764719f6c76610aa0142832df6f45a3ff5f9bb757f6a72db569323aeb",
+    "things_check": "0eda8e152463d8446ca8a3266ebaa498ab7d8bcd2d160dc3e96550f2fdab0969",
+    "sparc_catalogue": "5aa0501f6b0d881fa579030e315e7b5b6ef561a5bd3a07472f9929c7e5728243"
+  },
+  "outer_angles_arcsec": [
+    240.0,
+    270.0,
+    300.0,
+    390.0,
+    420.0
+  ],
+  "outer_force_radii_kpc": [
+    4.2,
+    4.73,
+    5.25,
+    6.82,
+    7.35
+  ],
+  "shared_angles_arcsec": [
+    240.0,
+    270.0,
+    300.0,
+    390.0
+  ],
+  "halpha_outer_inclinations_deg": [
+    38.0,
+    47.0,
+    56.0
+  ],
+  "outer_observations_km_s": {
+    "halpha": [
+      116.5,
+      105.3,
+      106.1,
+      101.0,
+      85.5
+    ],
+    "hi": [
+      116.7,
+      113.7,
+      109.0,
+      100.6,
+      94.5
+    ]
+  },
+  "shared_observations_km_s": {
+    "things_deblok08": [
+      117.92000501688715,
+      114.19000294102598,
+      111.71999377079737,
+      104.1300036584631
+    ],
+    "halpha": [
+      116.5,
+      105.3,
+      106.1,
+      101.0
+    ],
+    "hi": [
+      116.7,
+      113.7,
+      109.0,
+      100.6
+    ]
+  },
+  "outer_compiled_baryonic_speed_km_s": [
+    68.48981606222227,
+    66.20218484458141,
+    64.50562027936901,
+    58.617857469446406,
+    56.5050704234868
+  ],
+  "qumond": {
+    "speed_km_s": [
+      105.01196029813839,
+      105.50769005174244,
+      106.35086178110389,
+      106.68994064988453,
+      106.20117639632905
+    ],
+    "outer_240_to_420_arcsec": {
+      "halpha": {
+        "rms_velocity_residual_km_s": 10.89031911170191,
+        "mean_velocity_residual_km_s": 3.072325835439662,
+        "rms_log_acceleration_residual_dex": 0.0957826154067071,
+        "speed_drop_km_s": -1.1892160981906557
+      },
+      "hi": {
+        "rms_velocity_residual_km_s": 8.772081324754728,
+        "mean_velocity_residual_km_s": -0.9476741645603397,
+        "rms_log_acceleration_residual_dex": 0.07206254281918882,
+        "speed_drop_km_s": -1.1892160981906557
+      }
+    },
+    "shared_240_to_390_arcsec": {
+      "things_deblok08": {
+        "rms_velocity_residual_km_s": 8.327380009514313,
+        "mean_velocity_residual_km_s": -6.099888151576085,
+        "rms_log_acceleration_residual_dex": 0.06544678131766678,
+        "speed_drop_km_s": -1.6779803517461431
+      },
+      "halpha": {
+        "rms_velocity_residual_km_s": 6.412030637433987,
+        "mean_velocity_residual_km_s": -1.334886804782684,
+        "rms_log_acceleration_residual_dex": 0.05100172676153279,
+        "speed_drop_km_s": -1.6779803517461431
+      },
+      "hi": {
+        "rms_velocity_residual_km_s": 7.871301111991353,
+        "mean_velocity_residual_km_s": -4.109886804782686,
+        "rms_log_acceleration_residual_dex": 0.06261808179397811,
+        "speed_drop_km_s": -1.6779803517461431
+      }
+    },
+    "halpha_outer_inclination_scan_rms_km_s": [
+      20.412101258069434,
+      10.890319111701908,
+      17.795127024558433
+    ]
+  },
+  "nfw_plus_baryons": {
+    "things_kroupa_ml_with_sparc_luminosity": [
+      {
+        "stellar_offset_dex": -0.15,
+        "concentration_offset_dex": -0.11,
+        "dmo_m200c_msun": 138108905314.78555,
+        "r200c_kpc": 106.22151333015933,
+        "c200c": 6.628298559569552,
+        "speed_km_s": [
+          85.0147330579429,
+          84.50248773870878,
+          84.38331228256624,
+          83.20819205915276,
+          82.67269894327912
+        ],
+        "outer_240_to_420_arcsec": {
+          "halpha": {
+            "rms_velocity_residual_km_s": 21.07137934335111,
+            "mean_velocity_residual_km_s": -18.923715183670037,
+            "rms_log_acceleration_residual_dex": 0.1898249011736377,
+            "speed_drop_km_s": 2.3420341146637895
+          },
+          "hi": {
+            "rms_velocity_residual_km_s": 24.103079518405735,
+            "mean_velocity_residual_km_s": -22.94371518367004,
+            "rms_log_acceleration_residual_dex": 0.21552926363132796,
+            "speed_drop_km_s": 2.3420341146637895
+          }
+        },
+        "shared_240_to_390_arcsec": {
+          "things_deblok08": {
+            "rms_velocity_residual_km_s": 28.058518479090854,
+            "mean_velocity_residual_km_s": -27.712820062200727,
+            "rms_log_acceleration_residual_dex": 0.24825457662284475,
+            "speed_drop_km_s": 1.8065409987901404
+          },
+          "halpha": {
+            "rms_velocity_residual_km_s": 23.516066347774263,
+            "mean_velocity_residual_km_s": -22.947818715407326,
+            "rms_log_acceleration_residual_dex": 0.21172763069554054,
+            "speed_drop_km_s": 1.8065409987901404
+          },
+          "hi": {
+            "rms_velocity_residual_km_s": 26.29119225646984,
+            "mean_velocity_residual_km_s": -25.72281871540733,
+            "rms_log_acceleration_residual_dex": 0.2338674627883818,
+            "speed_drop_km_s": 1.8065409987901404
+          }
+        },
+        "halpha_outer_inclination_scan_rms_km_s": [
+          39.850966019416624,
+          21.071379343351115,
+          10.563111351533735
+        ]
+      },
+      {
+        "stellar_offset_dex": -0.15,
+        "concentration_offset_dex": 0,
+        "dmo_m200c_msun": 138108905314.78555,
+        "r200c_kpc": 106.22151333015933,
+        "c200c": 8.538902647853721,
+        "speed_km_s": [
+          89.53225413402548,
+          89.27659640243958,
+          89.34959302858684,
+          88.61501071210012,
+          88.18791368192885
+        ],
+        "outer_240_to_420_arcsec": {
+          "halpha": {
+            "rms_velocity_residual_km_s": 16.8831143647904,
+            "mean_velocity_residual_km_s": -13.887726408183827,
+            "rms_log_acceleration_residual_dex": 0.14749041867735432,
+            "speed_drop_km_s": 1.3443404520966311
+          },
+          "hi": {
+            "rms_velocity_residual_km_s": 19.51517335197165,
+            "mean_velocity_residual_km_s": -17.907726408183827,
+            "rms_log_acceleration_residual_dex": 0.1689158538025129,
+            "speed_drop_km_s": 1.3443404520966311
+          }
+        },
+        "shared_240_to_390_arcsec": {
+          "things_deblok08": {
+            "rms_velocity_residual_km_s": 23.27924000604981,
+            "mean_velocity_residual_km_s": -22.796637777505396,
+            "rms_log_acceleration_residual_dex": 0.20014414904721173,
+            "speed_drop_km_s": 0.9172434219253631
+          },
+          "halpha": {
+            "rms_velocity_residual_km_s": 18.827990289137734,
+            "mean_velocity_residual_km_s": -18.031636430711995,
+            "rms_log_acceleration_residual_dex": 0.16435043808941147,
+            "speed_drop_km_s": 0.9172434219253631
+          },
+          "hi": {
+            "rms_velocity_residual_km_s": 21.58916117581193,
+            "mean_velocity_residual_km_s": -20.806636430711997,
+            "rms_log_acceleration_residual_dex": 0.1864519835107629,
+            "speed_drop_km_s": 0.9172434219253631
+          }
+        },
+        "halpha_outer_inclination_scan_rms_km_s": [
+          35.15239623017862,
+          16.883114364790405,
+          8.597160854053213
+        ]
+      },
+      {
+        "stellar_offset_dex": -0.15,
+        "concentration_offset_dex": 0.11,
+        "dmo_m200c_msun": 138108905314.78555,
+        "r200c_kpc": 106.22151333015933,
+        "c200c": 11.00023750804887,
+        "speed_km_s": [
+          95.06925626813945,
+          95.0377972549142,
+          95.26167124480232,
+          94.82167268794394,
+          94.45065309943017
+        ],
+        "outer_240_to_420_arcsec": {
+          "halpha": {
+            "rms_velocity_residual_km_s": 12.651836796045925,
+            "mean_velocity_residual_km_s": -7.951789888953982,
+            "rms_log_acceleration_residual_dex": 0.10803176099976233,
+            "speed_drop_km_s": 0.618603168709285
+          },
+          "hi": {
+            "rms_velocity_residual_km_s": 14.410413348130254,
+            "mean_velocity_residual_km_s": -11.971789888953984,
+            "rms_log_acceleration_residual_dex": 0.12024163177360703,
+            "speed_drop_km_s": 0.618603168709285
+          }
+        },
+        "shared_240_to_390_arcsec": {
+          "things_deblok08": {
+            "rms_velocity_residual_km_s": 17.652797985361477,
+            "mean_velocity_residual_km_s": -16.94240198284342,
+            "rms_log_acceleration_residual_dex": 0.14680793313856538,
+            "speed_drop_km_s": 0.24758358019550997
+          },
+          "halpha": {
+            "rms_velocity_residual_km_s": 13.418556933055147,
+            "mean_velocity_residual_km_s": -12.17740063605002,
+            "rms_log_acceleration_residual_dex": 0.11277844888486861,
+            "speed_drop_km_s": 0.24758358019550997
+          },
+          "hi": {
+            "rms_velocity_residual_km_s": 16.11131302224664,
+            "mean_velocity_residual_km_s": -14.952400636050022,
+            "rms_log_acceleration_residual_dex": 0.13443403979881377,
+            "speed_drop_km_s": 0.24758358019550997
+          }
+        },
+        "halpha_outer_inclination_scan_rms_km_s": [
+          29.700435112356473,
+          12.651836796045929,
+          9.606346044165832
+        ]
+      },
+      {
+        "stellar_offset_dex": 0,
+        "concentration_offset_dex": -0.11,
+        "dmo_m200c_msun": 117869806178.47855,
+        "r200c_kpc": 100.75643203774094,
+        "c200c": 6.744356540651856,
+        "speed_km_s": [
+          84.28803843705288,
+          83.67564694879026,
+          83.46266154513003,
+          82.0018670968419,
+          81.37023914557854
+        ],
+        "outer_240_to_420_arcsec": {
+          "halpha": {
+            "rms_velocity_residual_km_s": 21.88906660164956,
+            "mean_velocity_residual_km_s": -19.920309365321277,
+            "rms_log_acceleration_residual_dex": 0.19846925199684606,
+            "speed_drop_km_s": 2.9177992914743385
+          },
+          "hi": {
+            "rms_velocity_residual_km_s": 24.989733297648698,
+            "mean_velocity_residual_km_s": -23.940309365321276,
+            "rms_log_acceleration_residual_dex": 0.22492889794171383,
+            "speed_drop_km_s": 2.9177992914743385
+          }
+        },
+        "shared_240_to_390_arcsec": {
+          "things_deblok08": {
+            "rms_velocity_residual_km_s": 28.941174604054495,
+            "mean_velocity_residual_km_s": -28.63294783983963,
+            "rms_log_acceleration_residual_dex": 0.25748517432111956,
+            "speed_drop_km_s": 2.28617134021097
+          },
+          "halpha": {
+            "rms_velocity_residual_km_s": 24.38545293173032,
+            "mean_velocity_residual_km_s": -23.86794649304623,
+            "rms_log_acceleration_residual_dex": 0.22085126787958284,
+            "speed_drop_km_s": 2.28617134021097
+          },
+          "hi": {
+            "rms_velocity_residual_km_s": 27.15715021566034,
+            "mean_velocity_residual_km_s": -26.64294649304623,
+            "rms_log_acceleration_residual_dex": 0.2429416641367349,
+            "speed_drop_km_s": 2.28617134021097
+          }
+        },
+        "halpha_outer_inclination_scan_rms_km_s": [
+          40.75544972937763,
+          21.889066601649567,
+          11.091396599370325
+        ]
+      },
+      {
+        "stellar_offset_dex": 0,
+        "concentration_offset_dex": 0,
+        "dmo_m200c_msun": 117869806178.47855,
+        "r200c_kpc": 100.75643203774094,
+        "c200c": 8.68841428995341,
+        "speed_km_s": [
+          88.56578012108459,
+          88.18565519034404,
+          88.14365104444565,
+          87.06898066619041,
+          86.53053529578281
+        ],
+        "outer_240_to_420_arcsec": {
+          "halpha": {
+            "rms_velocity_residual_km_s": 17.83696840270711,
+            "mean_velocity_residual_km_s": -15.181079536430499,
+            "rms_log_acceleration_residual_dex": 0.15690769500945193,
+            "speed_drop_km_s": 2.035244825301774
+          },
+          "hi": {
+            "rms_velocity_residual_km_s": 20.6111827069711,
+            "mean_velocity_residual_km_s": -19.201079536430502,
+            "rms_log_acceleration_residual_dex": 0.17986687009603083,
+            "speed_drop_km_s": 2.035244825301774
+          }
+        },
+        "shared_240_to_390_arcsec": {
+          "things_deblok08": {
+            "rms_velocity_residual_km_s": 24.41730463761821,
+            "mean_velocity_residual_km_s": -23.998984591277228,
+            "rms_log_acceleration_residual_dex": 0.2113936739764339,
+            "speed_drop_km_s": 1.4967994548941732
+          },
+          "halpha": {
+            "rms_velocity_residual_km_s": 19.93567910807157,
+            "mean_velocity_residual_km_s": -19.233983244483827,
+            "rms_log_acceleration_residual_dex": 0.17535095341681395,
+            "speed_drop_km_s": 1.4967994548941732
+          },
+          "hi": {
+            "rms_velocity_residual_km_s": 22.696871454172705,
+            "mean_velocity_residual_km_s": -22.00898324448383,
+            "rms_log_acceleration_residual_dex": 0.19742365880247867,
+            "speed_drop_km_s": 1.4967994548941732
+          }
+        },
+        "halpha_outer_inclination_scan_rms_km_s": [
+          36.303072257469715,
+          17.836968402707114,
+          8.731517045594932
+        ]
+      },
+      {
+        "stellar_offset_dex": 0,
+        "concentration_offset_dex": 0.11,
+        "dmo_m200c_msun": 117869806178.47855,
+        "r200c_kpc": 100.75643203774094,
+        "c200c": 11.192845813956701,
+        "speed_km_s": [
+          93.7863040372175,
+          93.60342213005426,
+          93.68963708870935,
+          92.85546636556342,
+          92.35917570118738
+        ],
+        "outer_240_to_420_arcsec": {
+          "halpha": {
+            "rms_velocity_residual_km_s": 13.565550082245784,
+            "mean_velocity_residual_km_s": -9.621198935453616,
+            "rms_log_acceleration_residual_dex": 0.11614155618389216,
+            "speed_drop_km_s": 1.4271283360301226
+          },
+          "hi": {
+            "rms_velocity_residual_km_s": 15.670852223962541,
+            "mean_velocity_residual_km_s": -13.64119893545362,
+            "rms_log_acceleration_residual_dex": 0.13199225508903747,
+            "speed_drop_km_s": 1.4271283360301226
+          }
+        },
+        "shared_240_to_390_arcsec": {
+          "things_deblok08": {
+            "rms_velocity_residual_km_s": 19.094840832768668,
+            "mean_velocity_residual_km_s": -18.506293941407268,
+            "rms_log_acceleration_residual_dex": 0.1601991037203425,
+            "speed_drop_km_s": 0.9308376716540891
+          },
+          "halpha": {
+            "rms_velocity_residual_km_s": 14.773899737965543,
+            "mean_velocity_residual_km_s": -13.741292594613867,
+            "rms_log_acceleration_residual_dex": 0.1254507576827394,
+            "speed_drop_km_s": 0.9308376716540891
+          },
+          "hi": {
+            "rms_velocity_residual_km_s": 17.48781660505373,
+            "mean_velocity_residual_km_s": -16.51629259461387,
+            "rms_log_acceleration_residual_dex": 0.14723588802134277,
+            "speed_drop_km_s": 0.9308376716540891
+          }
+        },
+        "halpha_outer_inclination_scan_rms_km_s": [
+          31.13782583241843,
+          13.565550082245789,
+          8.74214526790769
+        ]
+      },
+      {
+        "stellar_offset_dex": 0.15,
+        "concentration_offset_dex": -0.11,
+        "dmo_m200c_msun": 100944680361.01926,
+        "r200c_kpc": 95.68262231145448,
+        "c200c": 6.859880514244268,
+        "speed_km_s": [
+          83.59106017472335,
+          82.88266255834168,
+          82.5799048625282,
+          80.84600511977234,
+          80.1225243156744
+        ],
+        "outer_240_to_420_arcsec": {
+          "halpha": {
+            "rms_velocity_residual_km_s": 22.68845948071546,
+            "mean_velocity_residual_km_s": -20.875568593792003,
+            "rms_log_acceleration_residual_dex": 0.20703326797892452,
+            "speed_drop_km_s": 3.4685358590489557
+          },
+          "hi": {
+            "rms_velocity_residual_km_s": 25.84903762696523,
+            "mean_velocity_residual_km_s": -24.895568593792007,
+            "rms_log_acceleration_residual_dex": 0.2341512892483761,
+            "speed_drop_km_s": 3.4685358590489557
+          }
+        },
+        "shared_240_to_390_arcsec": {
+          "things_deblok08": {
+            "rms_velocity_residual_km_s": 29.79058318221198,
+            "mean_velocity_residual_km_s": -29.515093167952006,
+            "rms_log_acceleration_residual_dex": 0.2664684671099564,
+            "speed_drop_km_s": 2.7450550549510098
+          },
+          "halpha": {
+            "rms_velocity_residual_km_s": 25.223568954971572,
+            "mean_velocity_residual_km_s": -24.750091821158605,
+            "rms_log_acceleration_residual_dex": 0.22974459586694582,
+            "speed_drop_km_s": 2.7450550549510098
+          },
+          "hi": {
+            "rms_velocity_residual_km_s": 27.99174844551492,
+            "mean_velocity_residual_km_s": -27.525091821158608,
+            "rms_log_acceleration_residual_dex": 0.2517854522848689,
+            "speed_drop_km_s": 2.7450550549510098
+          }
+        },
+        "halpha_outer_inclination_scan_rms_km_s": [
+          41.627578380669185,
+          22.688459480715462,
+          11.659635208803493
+        ]
+      },
+      {
+        "stellar_offset_dex": 0.15,
+        "concentration_offset_dex": 0,
+        "dmo_m200c_msun": 100944680361.01926,
+        "r200c_kpc": 95.68262231145448,
+        "c200c": 8.837237997143644,
+        "speed_km_s": [
+          87.63808786948384,
+          87.13895822177844,
+          86.98730364273011,
+          85.58897879029091,
+          84.94470425424065
+        ],
+        "outer_240_to_420_arcsec": {
+          "halpha": {
+            "rms_velocity_residual_km_s": 18.7932780559247,
+            "mean_velocity_residual_km_s": -16.420393444295208,
+            "rms_log_acceleration_residual_dex": 0.1665255000841641,
+            "speed_drop_km_s": 2.6933836152431923
+          },
+          "hi": {
+            "rms_velocity_residual_km_s": 21.68537254690774,
+            "mean_velocity_residual_km_s": -20.44039344429521,
+            "rms_log_acceleration_residual_dex": 0.19076270120846325,
+            "speed_drop_km_s": 2.6933836152431923
+          }
+        },
+        "shared_240_to_390_arcsec": {
+          "things_deblok08": {
+            "rms_velocity_residual_km_s": 25.515823966012267,
+            "mean_velocity_residual_km_s": -25.151669215722574,
+            "rms_log_acceleration_residual_dex": 0.22240149009993446,
+            "speed_drop_km_s": 2.049109079192931
+          },
+          "halpha": {
+            "rms_velocity_residual_km_s": 21.00968911640083,
+            "mean_velocity_residual_km_s": -20.386667868929173,
+            "rms_log_acceleration_residual_dex": 0.18615966244145887,
+            "speed_drop_km_s": 2.049109079192931
+          },
+          "hi": {
+            "rms_velocity_residual_km_s": 23.76958789978264,
+            "mean_velocity_residual_km_s": -23.161667868929175,
+            "rms_log_acceleration_residual_dex": 0.2081939886420668,
+            "speed_drop_km_s": 2.049109079192931
+          }
+        },
+        "halpha_outer_inclination_scan_rms_km_s": [
+          37.41658335542801,
+          18.793278055924702,
+          9.042274345193995
+        ]
+      },
+      {
+        "stellar_offset_dex": 0.15,
+        "concentration_offset_dex": 0.11,
+        "dmo_m200c_msun": 100944680361.01926,
+        "r200c_kpc": 95.68262231145448,
+        "c200c": 11.38456788802583,
+        "speed_km_s": [
+          92.55507545055382,
+          92.22808543614576,
+          92.18379215907034,
+          90.97693021445676,
+          90.36242510330825
+        ],
+        "outer_240_to_420_arcsec": {
+          "halpha": {
+            "rms_velocity_residual_km_s": 14.573951478761545,
+            "mean_velocity_residual_km_s": -11.218738327293014,
+            "rms_log_acceleration_residual_dex": 0.12542606219672903,
+            "speed_drop_km_s": 2.1926503472455607
+          },
+          "hi": {
+            "rms_velocity_residual_km_s": 16.950093455839223,
+            "mean_velocity_residual_km_s": -15.238738327293015,
+            "rms_log_acceleration_residual_dex": 0.1441596002186483,
+            "speed_drop_km_s": 2.1926503472455607
+          }
+        },
+        "shared_240_to_390_arcsec": {
+          "things_deblok08": {
+            "rms_velocity_residual_km_s": 20.496170293701734,
+            "mean_velocity_residual_km_s": -20.00403053173673,
+            "rms_log_acceleration_residual_dex": 0.17342770945215177,
+            "speed_drop_km_s": 1.5781452360970576
+          },
+          "halpha": {
+            "rms_velocity_residual_km_s": 16.111774658934976,
+            "mean_velocity_residual_km_s": -15.23902918494333,
+            "rms_log_acceleration_residual_dex": 0.13815779473872303,
+            "speed_drop_km_s": 1.5781452360970576
+          },
+          "hi": {
+            "rms_velocity_residual_km_s": 18.83752116642928,
+            "mean_velocity_residual_km_s": -18.014029184943332,
+            "rms_log_acceleration_residual_dex": 0.1599981921061324,
+            "speed_drop_km_s": 1.5781452360970576
+          }
+        },
+        "halpha_outer_inclination_scan_rms_km_s": [
+          32.53783706517807,
+          14.57395147876155,
+          8.166768612898824
+        ]
+      }
+    ],
+    "phangs_chabrier_stellar_mass": [
+      {
+        "stellar_offset_dex": -0.15,
+        "concentration_offset_dex": -0.11,
+        "dmo_m200c_msun": 170452535242.00735,
+        "r200c_kpc": 113.93917710272008,
+        "c200c": 6.477319251853307,
+        "speed_km_s": [
+          86.0015713805831,
+          85.62517994144612,
+          85.63348588969494,
+          84.8469083366864,
+          84.44222983078447
+        ],
+        "outer_240_to_420_arcsec": {
+          "halpha": {
+            "rms_velocity_residual_km_s": 19.990858613034867,
+            "mean_velocity_residual_km_s": -17.570124924160993,
+            "rms_log_acceleration_residual_dex": 0.17858356610291878,
+            "speed_drop_km_s": 1.5593415497986314
+          },
+          "hi": {
+            "rms_velocity_residual_km_s": 22.91681330559824,
+            "mean_velocity_residual_km_s": -21.590124924160996,
+            "rms_log_acceleration_residual_dex": 0.20313498110360154,
+            "speed_drop_km_s": 1.5593415497986314
+          }
+        },
+        "shared_240_to_390_arcsec": {
+          "things_deblok08": {
+            "rms_velocity_residual_km_s": 26.865773660049406,
+            "mean_velocity_residual_km_s": -26.46321495969076,
+            "rms_log_acceleration_residual_dex": 0.23594594046066597,
+            "speed_drop_km_s": 1.1546630438967043
+          },
+          "halpha": {
+            "rms_velocity_residual_km_s": 22.344200940629257,
+            "mean_velocity_residual_km_s": -21.69821361289736,
+            "rms_log_acceleration_residual_dex": 0.1995892863028054,
+            "speed_drop_km_s": 1.1546630438967043
+          },
+          "hi": {
+            "rms_velocity_residual_km_s": 25.123409997656868,
+            "mean_velocity_residual_km_s": -24.47321361289736,
+            "rms_log_acceleration_residual_dex": 0.22179109994001867,
+            "speed_drop_km_s": 1.1546630438967043
+          }
+        },
+        "halpha_outer_inclination_scan_rms_km_s": [
+          38.63185054553527,
+          19.990858613034874,
+          9.969158953306497
+        ]
+      },
+      {
+        "stellar_offset_dex": -0.15,
+        "concentration_offset_dex": 0,
+        "dmo_m200c_msun": 170452535242.00735,
+        "r200c_kpc": 113.93917710272008,
+        "c200c": 8.344403622373328,
+        "speed_km_s": [
+          90.8429095853655,
+          90.75651242734902,
+          90.98635144249134,
+          90.71651981422991,
+          90.44181096539292
+        ],
+        "outer_240_to_420_arcsec": {
+          "halpha": {
+            "rms_velocity_residual_km_s": 15.674138907061337,
+            "mean_velocity_residual_km_s": -12.131179153034259,
+            "rms_log_acceleration_residual_dex": 0.135831546721166,
+            "speed_drop_km_s": 0.40109861997258633
+          },
+          "hi": {
+            "rms_velocity_residual_km_s": 18.075598799948633,
+            "mean_velocity_residual_km_s": -16.15117915303426,
+            "rms_log_acceleration_residual_dex": 0.1547874412654185,
+            "speed_drop_km_s": 0.40109861997258633
+          }
+        },
+        "shared_240_to_390_arcsec": {
+          "things_deblok08": {
+            "rms_velocity_residual_km_s": 21.749155430153756,
+            "mean_velocity_residual_km_s": -21.164428029434454,
+            "rms_log_acceleration_residual_dex": 0.18526065540018835,
+            "speed_drop_km_s": 0.12638977113559235
+          },
+          "halpha": {
+            "rms_velocity_residual_km_s": 17.349147362129877,
+            "mean_velocity_residual_km_s": -16.399426682641053,
+            "rms_log_acceleration_residual_dex": 0.14989078807877948,
+            "speed_drop_km_s": 0.12638977113559235
+          },
+          "hi": {
+            "rms_velocity_residual_km_s": 20.10701035486701,
+            "mean_velocity_residual_km_s": -19.174426682641055,
+            "rms_log_acceleration_residual_dex": 0.1720045314087745,
+            "speed_drop_km_s": 0.12638977113559235
+          }
+        },
+        "halpha_outer_inclination_scan_rms_km_s": [
+          33.6102159628494,
+          15.67413890706134,
+          8.738568610668796
+        ]
+      },
+      {
+        "stellar_offset_dex": -0.15,
+        "concentration_offset_dex": 0.11,
+        "dmo_m200c_msun": 170452535242.00735,
+        "r200c_kpc": 113.93917710272008,
+        "c200c": 10.749674225669004,
+        "speed_km_s": [
+          96.80869253031531,
+          96.98414218438577,
+          97.39690356928578,
+          97.49943765940456,
+          97.30124981704205
+        ],
+        "outer_240_to_420_arcsec": {
+          "halpha": {
+            "rms_velocity_residual_km_s": 11.697592936173772,
+            "mean_velocity_residual_km_s": -5.681914847913302,
+            "rms_log_acceleration_residual_dex": 0.10004747859821767,
+            "speed_drop_km_s": -0.49255728672673627
+          },
+          "hi": {
+            "rms_velocity_residual_km_s": 12.862164277532884,
+            "mean_velocity_residual_km_s": -9.701914847913304,
+            "rms_log_acceleration_residual_dex": 0.10617272248303758,
+            "speed_drop_km_s": -0.49255728672673627
+          }
+        },
+        "shared_240_to_390_arcsec": {
+          "things_deblok08": {
+            "rms_velocity_residual_km_s": 15.738841107837988,
+            "mean_velocity_residual_km_s": -14.81770736094554,
+            "rms_log_acceleration_residual_dex": 0.12937348294147194,
+            "speed_drop_km_s": -0.690745129089251
+          },
+          "halpha": {
+            "rms_velocity_residual_km_s": 11.671534873977347,
+            "mean_velocity_residual_km_s": -10.05270601415214,
+            "rms_log_acceleration_residual_dex": 0.09674084567359553,
+            "speed_drop_km_s": -0.690745129089251
+          },
+          "hi": {
+            "rms_velocity_residual_km_s": 14.311964828193025,
+            "mean_velocity_residual_km_s": -12.827706014152142,
+            "rms_log_acceleration_residual_dex": 0.11802482226300146,
+            "speed_drop_km_s": -0.690745129089251
+          }
+        },
+        "halpha_outer_inclination_scan_rms_km_s": [
+          27.795063687030293,
+          11.697592936173775,
+          11.098127919307426
+        ]
+      },
+      {
+        "stellar_offset_dex": 0,
+        "concentration_offset_dex": -0.11,
+        "dmo_m200c_msun": 144534207850.49844,
+        "r200c_kpc": 107.84387202038626,
+        "c200c": 6.5953695224192685,
+        "speed_km_s": [
+          85.22589643105262,
+          84.74274266125417,
+          84.65084602561897,
+          83.55884019023223,
+          83.05132498502766
+        ],
+        "outer_240_to_420_arcsec": {
+          "halpha": {
+            "rms_velocity_residual_km_s": 20.837114264639332,
+            "mean_velocity_residual_km_s": -18.634069941362867,
+            "rms_log_acceleration_residual_dex": 0.18737002793226104,
+            "speed_drop_km_s": 2.174571446024956
+          },
+          "hi": {
+            "rms_velocity_residual_km_s": 23.847417195913636,
+            "mean_velocity_residual_km_s": -22.65406994136287,
+            "rms_log_acceleration_residual_dex": 0.2128406038668143,
+            "speed_drop_km_s": 2.174571446024956
+          }
+        },
+        "shared_240_to_390_arcsec": {
+          "things_deblok08": {
+            "rms_velocity_residual_km_s": 27.80268602263969,
+            "mean_velocity_residual_km_s": -27.4454200197539,
+            "rms_log_acceleration_residual_dex": 0.2455986875995675,
+            "speed_drop_km_s": 1.6670562408203864
+          },
+          "halpha": {
+            "rms_velocity_residual_km_s": 23.26440760614393,
+            "mean_velocity_residual_km_s": -22.6804186729605,
+            "rms_log_acceleration_residual_dex": 0.20910561012632078,
+            "speed_drop_km_s": 1.6670562408203864
+          },
+          "hi": {
+            "rms_velocity_residual_km_s": 26.040470305763176,
+            "mean_velocity_residual_km_s": -25.4554186729605,
+            "rms_log_acceleration_residual_dex": 0.23125926756332463,
+            "speed_drop_km_s": 1.6670562408203864
+          }
+        },
+        "halpha_outer_inclination_scan_rms_km_s": [
+          39.58916615684747,
+          20.837114264639336,
+          10.423349196996968
+        ]
+      },
+      {
+        "stellar_offset_dex": 0,
+        "concentration_offset_dex": 0,
+        "dmo_m200c_msun": 144534207850.49844,
+        "r200c_kpc": 107.84387202038626,
+        "c200c": 8.496481830507182,
+        "speed_km_s": [
+          89.8129010415776,
+          89.59345296275824,
+          89.69996088205174,
+          89.06459337807833,
+          88.67000708937039
+        ],
+        "outer_240_to_420_arcsec": {
+          "halpha": {
+            "rms_velocity_residual_km_s": 16.615420728330783,
+            "mean_velocity_residual_km_s": -13.51181692923274,
+            "rms_log_acceleration_residual_dex": 0.14488097609944564,
+            "speed_drop_km_s": 1.142893952207217
+          },
+          "hi": {
+            "rms_velocity_residual_km_s": 19.202018819302037,
+            "mean_velocity_residual_km_s": -17.53181692923274,
+            "rms_log_acceleration_residual_dex": 0.16581770989099504,
+            "speed_drop_km_s": 1.142893952207217
+          }
+        },
+        "shared_240_to_390_arcsec": {
+          "things_deblok08": {
+            "rms_velocity_residual_km_s": 22.95020697101688,
+            "mean_velocity_residual_km_s": -22.447274280676922,
+            "rms_log_acceleration_residual_dex": 0.19692048321516553,
+            "speed_drop_km_s": 0.7483076634992756
+          },
+          "halpha": {
+            "rms_velocity_residual_km_s": 18.508863315656114,
+            "mean_velocity_residual_km_s": -17.68227293388352,
+            "rms_log_acceleration_residual_dex": 0.16120839175467505,
+            "speed_drop_km_s": 0.7483076634992756
+          },
+          "hi": {
+            "rms_velocity_residual_km_s": 21.269689797609626,
+            "mean_velocity_residual_km_s": -20.457272933883523,
+            "rms_log_acceleration_residual_dex": 0.1833155435415152,
+            "speed_drop_km_s": 0.7483076634992756
+          }
+        },
+        "halpha_outer_inclination_scan_rms_km_s": [
+          34.8202883746071,
+          16.615420728330786,
+          8.596058421019057
+        ]
+      },
+      {
+        "stellar_offset_dex": 0,
+        "concentration_offset_dex": 0.11,
+        "dmo_m200c_msun": 144534207850.49844,
+        "r200c_kpc": 107.84387202038626,
+        "c200c": 10.945588909119737,
+        "speed_km_s": [
+          95.44178490680976,
+          95.45449913075498,
+          95.71862580774965,
+          95.39408465494893,
+          95.05980592788414
+        ],
+        "outer_240_to_420_arcsec": {
+          "halpha": {
+            "rms_velocity_residual_km_s": 12.417499076960537,
+            "mean_velocity_residual_km_s": -7.466239914370507,
+            "rms_log_acceleration_residual_dex": 0.1060132527714406,
+            "speed_drop_km_s": 0.3819789789256163
+          },
+          "hi": {
+            "rms_velocity_residual_km_s": 14.061435549823983,
+            "mean_velocity_residual_km_s": -11.48623991437051,
+            "rms_log_acceleration_residual_dex": 0.1170330753473611,
+            "speed_drop_km_s": 0.3819789789256163
+          }
+        },
+        "shared_240_to_390_arcsec": {
+          "things_deblok08": {
+            "rms_velocity_residual_km_s": 17.238398561544056,
+            "mean_velocity_residual_km_s": -16.48775272172757,
+            "rms_log_acceleration_residual_dex": 0.14300060152547084,
+            "speed_drop_km_s": 0.0477002518608316
+          },
+          "halpha": {
+            "rms_velocity_residual_km_s": 13.034392268655742,
+            "mean_velocity_residual_km_s": -11.72275137493417,
+            "rms_log_acceleration_residual_dex": 0.1092230601338151,
+            "speed_drop_km_s": 0.0477002518608316
+          },
+          "hi": {
+            "rms_velocity_residual_km_s": 15.718670951549738,
+            "mean_velocity_residual_km_s": -14.497751374934172,
+            "rms_log_acceleration_residual_dex": 0.13082181046224495,
+            "speed_drop_km_s": 0.0477002518608316
+          }
+        },
+        "halpha_outer_inclination_scan_rms_km_s": [
+          29.287813893626414,
+          12.41749907696054,
+          9.89875359491107
+        ]
+      },
+      {
+        "stellar_offset_dex": 0.15,
+        "concentration_offset_dex": -0.11,
+        "dmo_m200c_msun": 123206125923.67615,
+        "r200c_kpc": 102.2545615320076,
+        "c200c": 6.711720951750347,
+        "speed_km_s": [
+          84.48965842994666,
+          83.90505293606878,
+          83.71807967420897,
+          82.3364726077648,
+          81.73148776127003
+        ],
+        "outer_240_to_420_arcsec": {
+          "halpha": {
+            "rms_velocity_residual_km_s": 21.660494103247654,
+            "mean_velocity_residual_km_s": -19.64384971814815,
+            "rms_log_acceleration_residual_dex": 0.1960410333095535,
+            "speed_drop_km_s": 2.7581706686766267
+          },
+          "hi": {
+            "rms_velocity_residual_km_s": 24.74272340531308,
+            "mean_velocity_residual_km_s": -23.66384971814815,
+            "rms_log_acceleration_residual_dex": 0.22229849639310048,
+            "speed_drop_km_s": 2.7581706686766267
+          }
+        },
+        "shared_240_to_390_arcsec": {
+          "things_deblok08": {
+            "rms_velocity_residual_km_s": 28.695955544537053,
+            "mean_velocity_residual_km_s": -28.377685434796096,
+            "rms_log_acceleration_residual_dex": 0.2549101670008342,
+            "speed_drop_km_s": 2.153185822181854
+          },
+          "halpha": {
+            "rms_velocity_residual_km_s": 24.14375353735762,
+            "mean_velocity_residual_km_s": -23.612684088002695,
+            "rms_log_acceleration_residual_dex": 0.2183045140206237,
+            "speed_drop_km_s": 2.153185822181854
+          },
+          "hi": {
+            "rms_velocity_residual_km_s": 26.916430403976957,
+            "mean_velocity_residual_km_s": -26.387684088002697,
+            "rms_log_acceleration_residual_dex": 0.240408885372678,
+            "speed_drop_km_s": 2.153185822181854
+          }
+        },
+        "halpha_outer_inclination_scan_rms_km_s": [
+          40.50397839737298,
+          21.66049410324766,
+          10.93783381377735
+        ]
+      },
+      {
+        "stellar_offset_dex": 0.15,
+        "concentration_offset_dex": 0,
+        "dmo_m200c_msun": 123206125923.67615,
+        "r200c_kpc": 102.2545615320076,
+        "c200c": 8.646371507181799,
+        "speed_km_s": [
+          88.83401868168058,
+          88.48839694302394,
+          88.47824093049586,
+          87.4976913989705,
+          86.99004760497498
+        ],
+        "outer_240_to_420_arcsec": {
+          "halpha": {
+            "rms_velocity_residual_km_s": 17.567558121589375,
+            "mean_velocity_residual_km_s": -14.822320888170827,
+            "rms_log_acceleration_residual_dex": 0.15422951067176605,
+            "speed_drop_km_s": 1.8439710767056
+          },
+          "hi": {
+            "rms_velocity_residual_km_s": 20.304434562402275,
+            "mean_velocity_residual_km_s": -18.84232088817083,
+            "rms_log_acceleration_residual_dex": 0.17678503682659946,
+            "speed_drop_km_s": 1.8439710767056
+          }
+        },
+        "shared_240_to_390_arcsec": {
+          "things_deblok08": {
+            "rms_velocity_residual_km_s": 24.100726328034643,
+            "mean_velocity_residual_km_s": -23.66541435825068,
+            "rms_log_acceleration_residual_dex": 0.2082487408772511,
+            "speed_drop_km_s": 1.336327282710073
+          },
+          "halpha": {
+            "rms_velocity_residual_km_s": 19.626991936565396,
+            "mean_velocity_residual_km_s": -18.900413011457278,
+            "rms_log_acceleration_residual_dex": 0.1722705013457479,
+            "speed_drop_km_s": 1.336327282710073
+          },
+          "hi": {
+            "rms_velocity_residual_km_s": 22.388339205481717,
+            "mean_velocity_residual_km_s": -21.67541301145728,
+            "rms_log_acceleration_residual_dex": 0.19435252468500386,
+            "speed_drop_km_s": 1.336327282710073
+          }
+        },
+        "halpha_outer_inclination_scan_rms_km_s": [
+          35.9826814377897,
+          17.56755812158938,
+          8.674214878948897
+        ]
+      },
+      {
+        "stellar_offset_dex": 0.15,
+        "concentration_offset_dex": 0.11,
+        "dmo_m200c_msun": 123206125923.67615,
+        "r200c_kpc": 102.2545615320076,
+        "c200c": 11.13868421789924,
+        "speed_km_s": [
+          94.14237312477518,
+          94.00139880553682,
+          94.12566018781405,
+          93.40032472672328,
+          92.93859770283953
+        ],
+        "outer_240_to_420_arcsec": {
+          "halpha": {
+            "rms_velocity_residual_km_s": 13.29657461472649,
+            "mean_velocity_residual_km_s": -9.158329090462226,
+            "rms_log_acceleration_residual_dex": 0.11371980172134381,
+            "speed_drop_km_s": 1.2037754219356458
+          },
+          "hi": {
+            "rms_velocity_residual_km_s": 15.312744399897502,
+            "mean_velocity_residual_km_s": -13.178329090462228,
+            "rms_log_acceleration_residual_dex": 0.1286288894001508,
+            "speed_drop_km_s": 1.2037754219356458
+          }
+        },
+        "shared_240_to_390_arcsec": {
+          "things_deblok08": {
+            "rms_velocity_residual_km_s": 18.692525909730513,
+            "mean_velocity_residual_km_s": -18.072562135581066,
+            "rms_log_acceleration_residual_dex": 0.15644070975619478,
+            "speed_drop_km_s": 0.7420483980518924
+          },
+          "halpha": {
+            "rms_velocity_residual_km_s": 14.393242743039657,
+            "mean_velocity_residual_km_s": -13.307560788787665,
+            "rms_log_acceleration_residual_dex": 0.12187136120831688,
+            "speed_drop_km_s": 0.7420483980518924
+          },
+          "hi": {
+            "rms_velocity_residual_km_s": 17.10235896118854,
+            "mean_velocity_residual_km_s": -16.082560788787667,
+            "rms_log_acceleration_residual_dex": 0.14362932754218452,
+            "speed_drop_km_s": 0.7420483980518924
+          }
+        },
+        "halpha_outer_inclination_scan_rms_km_s": [
+          30.736515087551155,
+          13.296574614726493,
+          8.957624344563408
+        ]
+      }
+    ]
+  }
+}
