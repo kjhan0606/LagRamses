@@ -16,6 +16,8 @@ The observed speed drops from 240″ to 420″ are **31.0 km/s in Hα** and **22
 
 The large best-fit halo speeds reflect degeneracy in extrapolating the inner rise. Over both grids and error prescriptions, every halo within an inner $\Delta\chi^2\le2.30$ predicts an endpoint rise. A wider cut of $\Delta\chi^2\le6.18$ admits some declining curves. The largest drop in this wider set is 5.74 km/s. These cuts define sensitivity sets on the tested grid. Their predictive coverage is unknown with radial covariance, deprojection errors, and uncertain baryonic profiles. The two observed endpoint differences and RMS comparisons are descriptive. The calculation uses a static spherical halo and a prescribed disc, with no halo response or galaxy evolution. The molecular-gas constraints still lack a complete radial map for this mass model. [Molecular-gas constraints](../ngc7793_molecular_inputs_20261202/README.md)
 
+The adopted THINGS rotation curve declines on the shorter shared interval of 240″–390″. Published reanalyses of the same H I data show sensitivity to the assumed outer warp. [THINGS cross-check and projection sensitivity](../ngc7793_things_outer_20261203/README.md)
+
 The [analysis](../../tools/ngc7793_outer_holdout.py) verifies the archived force table against the pilot manifest. Reproduce the [results](summary.json) from the lagRamses checkout.
 
 ```sh
