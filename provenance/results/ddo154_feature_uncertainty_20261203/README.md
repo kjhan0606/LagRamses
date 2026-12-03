@@ -15,6 +15,8 @@ For each native ring let $u_i=\sigma_i |\partial C/\partial V_i|$ for contrast $
 
 A coherent change from 67.9° to either 66.8° or 69.0° shifts the Iorio contrast by less than 0.00011 dex when the pressure contribution to $V_c^2$ is held fixed. A uniform velocity or distance rescaling cancels from the contrast if the same rings are used. Radius-dependent inclination, beam smearing, and pressure-model errors can change the shape and are outside the bounds. [Iorio et al., Table 2 and section 4.3](https://arxiv.org/html/1611.03865)
 
+The published THINGS curve gives smaller central contrasts and error boxes that include zero. Varying the amplitude of the Iorio pressure correction at fixed shape has a smaller effect than exchanging the two reductions. [THINGS cross-check and pressure sensitivity](../ddo154_things_feature_20261203/README.md)
+
 The [machine-readable result](summary.json) records the input hashes. Reproduce it from the lagRamses checkout with the archived observation files.
 
 ```bash
