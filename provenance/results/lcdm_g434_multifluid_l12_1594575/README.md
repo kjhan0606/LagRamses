@@ -20,6 +20,20 @@ Every traced parent cell has some finest coverage. The two partly covered cells 
 
 The count of 5.47 million marked cells supports the previously estimated particle budget if the descendants of the traced volumes stay in the halo. The density initialization expanded the AMR hierarchy beyond the geometric mask. A saved state is still needed to measure how particles of each mass occupy the mesh. The evolved zoom must count the finest CDM particles and measure the low-resolution mass fraction in the new halo's $R_{200c}$. If the extent of the finest region needs increasing, the MUSIC ellipsoid can be specified using vertices of the traced cells. The current point file uses cell centers, and the ellipsoid plugin expands the finest region by one finest-cell width. The general padding parameter sets coarser-level envelopes. Coverage should be checked on the new mask before using a larger region. [AMR spatial check](../lcdm_g434_density_reader_1595548/README.md)
 
+### Evolved halo particle inventory
+
+The [snapshot reader](../../tools/lcdm_zoom_halo_particles.py) measures the finest and coarser CDM counts, masses and coarse fraction of CDM mass inside $R_{200c}$, $2R_{200c}$ and $3R_{200c}$. It uses the native `ptypep` code for CDM, the physical-to-comoving radius conversion at the snapshot epoch, and minimum-image periodic distances. It reports the distance to the closest coarse CDM particle and whether the count inside $R_{200c}$ reaches one million finest CDM particles. For the Group 434 two-fluid ICs the input finest mass is `1.2274346469591062e-11` in code units, corresponding to approximately 24,891 solar masses.
+
+Supply the evolved halo centre in the snapshot's translated box frame and the physical $R_{200c}$ from the halo catalogue at the same epoch. In a hydro run the catalogue needs the total enclosed gravitating mass to define $R_{200c}$. The reported contamination denominator is CDM mass. This particle inventory addresses the CDM sampling requirement. The gas and stellar resolution and the convergence of the measured rotation curve require their own checks.
+
+```sh
+python provenance/tools/lcdm_zoom_halo_particles.py SNAPSHOT NEW_INVENTORY.json \
+    --center-box X Y Z --r200c-kpc R200C_KPC --aexp CATALOGUE_AEXP \
+    --finest-mass-code 1.2274346469591062e-11
+```
+
+The native HDF5 particle layout was checked against archived DMO and seeded stellar/AGN outputs. A synthetic snapshot at $a=0.5$ recovered the expected counts and mass fractions with a halo crossing a box face and excluded non-CDM particles even when they shared a CDM mass. It rejected an incorrect epoch and invalid mass and radius inputs. The evolved Group 434 catalogue and snapshot are still needed for the measured halo counts.
+
 ### Physical force-resolution budget
 
 The MUSIC box spans \(25\,h^{-1}\,\mathrm{Mpc}\) with \(h=0.6736\). The level-12 initial cell is 0.181 kpc at \(z=49\) and 9.061 kpc at \(z=0\) if the mesh stays at that level. In the evolved analogue of NGC 2403, the innermost comparison radius of 1.06 kpc and the fixed-source vertical scales of 0.241 kpc for stars and 0.200 kpc for gas place distinct demands on force sampling. The DDO 154 pilot uses the same box only to translate its comparison scales into equivalent AMR levels. Its Iorio rings retained after the 1 kpc cut start at 1.175 kpc, and its adopted stellar and gas heights are 0.1045 and 0.200 kpc. [NGC 2403 force inputs](../ngc2403_fr02_boxes_20261118/README.md) · [DDO 154 source and radius selection](../ddo154_fixed_source_inputs_20261202/README.md)
