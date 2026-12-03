@@ -100,4 +100,12 @@ A single NFW fit uses the Iorio points outside 1.970–7.051 kpc, excluding the 
 
 Synthetic products at the actual observed radii recovered an injected 0.04 dex QUMOND–NFW contrast for both the two- and six-case paths. Modifying the central observed speeds changed their contrast and left the outer NFW fit unchanged. The check also covered an older two-case archive without the paired angular radii when using the original command. Measured feature contrasts require the compiled DDO 154 force outputs.
 
+Use `--compare-reductions` to add the published SPARC, Iorio, and THINGS comparisons. This option includes the feature holdout, applies its one Iorio-trained halo, and evaluates one set of force predictions per radius convention. Each of the three reductions is scored at those same radii using its own measured speeds and ringwise error box. For a model contrast $C_m$ and observational box $[C_{\min}, C_{\max}]$, the reported residual box is $[C_m-C_{\max}, C_m-C_{\min}]$. These are sensitivity bounds with no joint confidence level. THINGS and Iorio share VLA observations, and the two SPARC entries use the same velocities. [Archived observational contrasts](../ddo154_feature_uncertainty_20261203/README.md) · [Published THINGS recovery](../ddo154_things_feature_20261203/README.md)
+
+The post-processing checks the run's three velocity-input checksums against the archived source identities. It checks the force and observed radii and verifies the directly matched velocities. The same command consumes the compact products of either the two-case or six-case job.
+
+```sh
+python provenance/tools/ddo154_nfw_radial_holdout.py RUN NEW_OUTPUT --compare-reductions
+```
+
 The [photometry-based halo reference](../ddo154_photometric_halo_20261203/README.md) adds a separate NFW prediction whose parameters depend on the stellar photometry and population relations. Its archive includes the preliminary calculation with the SPARC baryonic accelerations and the command for applying the same reference to the compiled forces.

@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 
 from ddo154_compare_baryon_sources import ISOLATED, NEWTONIAN, read_run
-from ngc2403_cpu512_radial_holdout import M_PER_KPC, fit_nfw, nfw_curve, velocity_summary
+from ngc2403_cpu512_radial_holdout import M_PER_KPC, fit_nfw, nfw_curve, sha256, velocity_summary
 from ngc2403_radial_contrast import contrast_weights
 
 
@@ -17,6 +17,7 @@ H0 = 67.36
 V200_GRID = np.arange(8, 140.125, 0.125)
 C200_GRID = np.arange(2, 40.1, 0.1)
 RADII_PER_OBSERVATION = {"Iorio2017": 23, "SPARC": 10, "Carignan_Beaulieu_1989_paired_SPARC": 10}
+RESULTS = Path(__file__).resolve().parents[1] / "results"
 
 
 def scores(predicted, observed, error):
@@ -146,11 +147,65 @@ def feature_holdout(observations):
     }
 
 
+def compare_reductions(feature, source, observed_manifest):
+    uncertainty_file = RESULTS / "ddo154_feature_uncertainty_20261203/summary.json"
+    things_file = RESULTS / "ddo154_things_feature_20261203/summary.json"
+    archived = json.loads(uncertainty_file.read_text())
+    things = json.loads(things_file.read_text())
+    uncertainty_hash = sha256(uncertainty_file)
+    archived_hashes = archived["inputs_sha256"]
+    run_hashes = {name: digest for digest, name in (row.split() for row in observed_manifest.read_text().splitlines())}
+    if (source["distance_mpc"] != archived["distance_mpc"]
+            or things["inputs_sha256"][uncertainty_file.name] != uncertainty_hash
+            or run_hashes.get("MassModels_Lelli2016c.mrt") != archived_hashes["sparc"]
+            or run_hashes.get("cb1989_table6.csv") != archived_hashes["original_angles"]
+            or run_hashes.get("ddo154_onlinetab.txt") != archived_hashes["iorio"]):
+        raise ValueError("The compiled run and the feature archives must use the same observation inputs and distance")
+
+    results = {}
+    for convention, label in (("catalogue", "SPARC"), ("original_angles", "Carignan_Beaulieu_1989_paired_SPARC")):
+        predicted = feature["observations"][label]
+        reductions = archived["observational_contrasts"][convention] | {
+            "THINGS": things["feature_contrasts"][convention]["THINGS"],
+        }
+        for data in reductions.values():
+            if not np.allclose(data["radius_kpc"], predicted["radius_kpc"], rtol=0, atol=1e-8):
+                raise ValueError(f"Mismatched force and observation radii for {convention}")
+        native_observations = {"SPARC": predicted}
+        if convention == "original_angles":
+            native_observations["Iorio"] = feature["observations"]["Iorio2017"]
+        for tracer, native in native_observations.items():
+            if not np.allclose(reductions[tracer]["sampled_speed_km_s"], native["speeds_km_s"]["observed"],
+                               rtol=0, atol=1e-10):
+                raise ValueError(f"Archived {tracer} speeds disagree with the output at {convention} radii")
+
+        model = {name: value for name, value in predicted["contrast_dex"].items() if name != "observed"}
+        comparisons = {}
+        for tracer, data in reductions.items():
+            low, high = data["ringwise_error_box_dex"]
+            comparisons[tracer] = data | {
+                "contrast_residual_model_minus_observed_dex": {
+                    name: value - data["contrast_dex"] for name, value in model.items()
+                },
+                "contrast_residual_ringwise_error_box_dex": {
+                    name: [value - high, value - low] for name, value in model.items()
+                },
+            }
+        results[convention] = {"radius_kpc": predicted["radius_kpc"], "model_contrast_dex": model,
+                               "observations": comparisons}
+    return {
+        "input_archives_sha256": {uncertainty_file.parent.name: uncertainty_hash, things_file.parent.name: sha256(things_file)},
+        "radius_conventions": results,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path, help="Completed two- or six-case DDO 154 force result")
     parser.add_argument("output", type=Path, help="New directory for held-out rows and fit summary")
     parser.add_argument("--feature", action="store_true", help="Also score the preselected positive baryonic feature")
+    parser.add_argument("--compare-reductions", action="store_true",
+                        help="Score the feature on both radius grids against archived SPARC, Iorio, and THINGS")
     args = parser.parse_args()
     if args.output.exists():
         raise FileExistsError(args.output)
@@ -177,8 +232,12 @@ def main():
         "h0_km_s_Mpc": H0, "v200_sampling": V200_GRID[[0, -1]].tolist() + [len(V200_GRID)],
         "c200_sampling": C200_GRID[[0, -1]].tolist() + [len(C200_GRID)], "observations": groups,
     }
-    if args.feature:
+    if args.feature or args.compare_reductions:
         summary["feature_holdout"] = feature_holdout(by_observation)
+    if args.compare_reductions:
+        summary["feature_holdout"]["matched_reductions"] = compare_reductions(
+            summary["feature_holdout"], source, args.run / "observations.sha256"
+        )
     args.output.mkdir()
     with (args.output / "heldout.csv").open("x", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(rows[0]), lineterminator="\n")
