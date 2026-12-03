@@ -35,3 +35,33 @@ python provenance/tools/ngc7793_photometric_halo.py \
     /gpfs/kjhan/RAR_QUMOND/analysis/ngc7793_compiled512_nfw_holdout_1273169 \
     /home/kjhan/BackUP/rar/data/sparc/SPARC_Lelli2016c.mrt NEW_SUMMARY.json
 ~~~
+
+## Grid and stellar mass sensitivity of the outer slope
+
+The five matched radii from 240″ to 420″ give published speed drops of 31.0 km/s in Hα and 22.2 km/s in H I. The grid comparisons hold the same input stars and gas fixed at M/L = 0.5. The first two pairs use the independent periodic operator at a fixed 0.25 kpc cell width. The last pair uses the compiled periodic LagRamses grids at a fixed 64 kpc box side. We verified the stored checksums and matched the 64 kpc control and the compiled fine-grid velocities within a relative tolerance of \(10^{-13}\). [Per-ring differences and source hashes](force_sensitivity.json)
+
+| Change | Largest speed difference over five rings (km/s) | Change in \(V_{240''}-V_{420''}\) (km/s) |
+| --- | ---: | ---: |
+| 32 to 64 kpc box | 1.76 | −1.33 |
+| 64 to 128 kpc box | 0.19 | −0.14 |
+| 0.25 to 0.125 kpc cells | 0.41 | +0.20 |
+
+The last box-size and cell-size changes are small relative to the published drops. The box comparison at the finer cell width and the limiting isolated field remain unmeasured.
+
+The archived 512³ field solutions span eleven discrete M/L values from 0.4 to 0.8. At each M/L, both gravity predictions use the same stellar normalization, the same atomic gas, and the same radial samples. Both nominal NFW haloes keep their photometry-based mass and concentration fixed when the stellar force changes. The M/L values are sensitivity cases, with no population weights. The 512³ reference at M/L = 0.5 reproduces the compiled force curves within the same numerical tolerance.
+
+| M/L | QUMOND drop (km/s) | NFW drop with THINGS M/L anchor (km/s) | NFW drop with PHANGS mass anchor (km/s) |
+| ---: | ---: | ---: | ---: |
+| 0.40 | −2.50 | +0.19 | −0.70 |
+| 0.50 | −1.19 | +2.04 | +1.14 |
+| 0.60 | −0.05 | +3.73 | +2.85 |
+| 0.70 | +0.98 | +5.31 | +4.43 |
+| 0.80 | +1.93 | +6.78 | +5.91 |
+
+At the published Hα inclination, the sampled cases up to M/L = 0.6 yield a smaller outer Hα RMS in QUMOND. At M/L = 0.7 and 0.8 both nominal NFW haloes give a smaller RMS. The largest predicted drop is 1.93 km/s in QUMOND and 6.78 km/s for the two nominal NFW haloes. These responses quantify the limited slope change in the tested stellar and atomic-gas profiles. The radial warp, molecular-gas distribution, and halo response still limit the interpretation of the observed drops. [Observed outer curves](../ngc7793_outer_holdout_20261203/README.md) · [Molecular-gas constraints](../ngc7793_molecular_inputs_20261202/README.md)
+
+The [analysis](../../tools/ngc7793_outer_force_sensitivity.py) reads the completed small radial products for all seven control and M/L jobs and the compiled reference. The run names and file hashes are in [the result](force_sensitivity.json).
+
+~~~sh
+python provenance/tools/ngc7793_outer_force_sensitivity.py /gpfs/kjhan/RAR_QUMOND/analysis NEW_SUMMARY.json
+~~~

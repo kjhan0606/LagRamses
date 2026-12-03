@@ -1,0 +1,899 @@
+{
+  "outer_angles_arcsec": [
+    240.0,
+    270.0,
+    300.0,
+    390.0,
+    420.0
+  ],
+  "outer_radii_kpc": [
+    4.2,
+    4.73,
+    5.25,
+    6.82,
+    7.35
+  ],
+  "inputs_sha256": {
+    "ngc7793_compiled512_nfw_holdout_1273169": {
+      "compiled_fields.csv": "730e8eb70e48a88ff2ff8a16319351b4f5f63c4e33845ce8bec4b83f85ac43ba",
+      "result.sha256": "ffad2e0818357d1a8c683d4d8d07f125ca4717ae1e3ae1dcee7c2936dfd39626",
+      "rotation_crosswalk": "23f61d154ad13bd36dd1f832dce89ba6e8e544c1fc027b6f5f7155f435143301"
+    },
+    "ngc7793_resolution512_1268174": {
+      "results/radii.csv": "47f52ba31828502fbedb61097f30d310c88a3db9b9ef75bddf6cf01884d2c4f4",
+      "results/summary.json": "cb9db934c10994148aa65e7c859b27532f307dcd393c36a35b700a10e834dce0"
+    },
+    "photometric_summary": "a6d3c1ae3cdc05c7d69c92722493671641fa647f33880c062bbbb701fcb92717",
+    "ngc7793_box_1267964": {
+      "results/radii.csv": "6c4b418de2d84008d9e2a0d19e8bb103287ddd118921ae8f36538719daff1d29",
+      "results/summary.json": "aec0d0f6086b16a5a0c917d9581719b78e474c87b6b5a8a6221cac85ff871fbd"
+    },
+    "ngc7793_large_box_1267971": {
+      "results/radii.csv": "30577d164b79fabdb4ca3bb6b2eaade7f38a422e185f64b2ddf6bc20c81a82dc",
+      "results/summary.json": "56af179175871fb556a89ffce7b02e70c2800cbe71af17c41cfa96fc4ee8aa6e"
+    },
+    "ngc7793_cpu512_ml_1267999": {
+      "results/radii.csv": "4d3ad50b3c0147494c66d2c2d14f6e5a72541b251bb6846707490e8f83bcddbc",
+      "results/summary.json": "907e62f7874aef067afa6aaf14678b65f02d4567e0bb9f3273160390512ccd0c"
+    },
+    "ngc7793_cpu512_mid_1268006": {
+      "results/radii.csv": "1fc562a6a21cab774cb32ea107236accfb2e871b3c73ab70b7f502f7cf8029f5",
+      "results/summary.json": "22c95e47fc4ec52bb438a9a94018ea278de751edd301aff899a7351d6f9e14c4"
+    },
+    "ngc7793_cpu512_mlouter_1268083": {
+      "results/radii.csv": "563c0169bf09cf5e04d62f0423961328176f95041b60a6bbdadd67a13df03218",
+      "results/summary.json": "825fec4a970d65defc3f4caab5181b98afc3ae895d4213acb963933a0ea28ad6"
+    },
+    "ngc7793_cpu512_quarter_1268090": {
+      "results/radii.csv": "d85fc2dc69596d6a2f111240c8754fe5a1d17226ebd95e8e5d13de8d9b759bc7",
+      "results/summary.json": "e8a855253dc3cd049b16cadb84086e2f5b2c2fc3e702d8b499e1ffd84765b3cc"
+    }
+  },
+  "baryonic_source_sha256": {
+    "source_contract.json": "e37f62ab0c7e97f1af9d6b4fb881b36b63cbe4124d57589fd88c8c47ede51324",
+    "star_profile_code.dat": "3334bb648b2e9d78a6276e57a0800084fd28a6752afee795b2cc4ace5b6f7978",
+    "hi_profile_code.dat": "043212e0bfc0dc43fc05c54404682893a9d5ad7dd6ddc40f6eb403fbdaef0748"
+  },
+  "observed_velocity_km_s": {
+    "halpha": [
+      116.5,
+      105.3,
+      106.1,
+      101.0,
+      85.5
+    ],
+    "hi": [
+      116.7,
+      113.7,
+      109.0,
+      100.6,
+      94.5
+    ]
+  },
+  "grid_controls": {
+    "64_kpc_0.25_kpc": {
+      "speed_km_s": [
+        104.60329259343267,
+        105.23644383421461,
+        106.06453395260282,
+        106.46732778858399,
+        105.99746825094614
+      ],
+      "halpha": {
+        "rms_velocity_residual_km_s": 10.877268243364867,
+        "mean_velocity_residual_km_s": 2.7938132839560468,
+        "rms_log_acceleration_residual_dex": 0.09559524851204178,
+        "speed_drop_km_s": -1.3941756575134718
+      },
+      "hi": {
+        "rms_velocity_residual_km_s": 8.867878951892962,
+        "mean_velocity_residual_km_s": -1.226186716043955,
+        "rms_log_acceleration_residual_dex": 0.07277512560316116,
+        "speed_drop_km_s": -1.3941756575134718
+      }
+    },
+    "64_kpc_0.125_kpc": {
+      "speed_km_s": [
+        105.01196029813839,
+        105.50769005174244,
+        106.35086178110389,
+        106.68994064988453,
+        106.20117639632905
+      ],
+      "halpha": {
+        "rms_velocity_residual_km_s": 10.89031911170191,
+        "mean_velocity_residual_km_s": 3.072325835439662,
+        "rms_log_acceleration_residual_dex": 0.0957826154067071,
+        "speed_drop_km_s": -1.1892160981906557
+      },
+      "hi": {
+        "rms_velocity_residual_km_s": 8.772081324754728,
+        "mean_velocity_residual_km_s": -0.9476741645603397,
+        "rms_log_acceleration_residual_dex": 0.07206254281918882,
+        "speed_drop_km_s": -1.1892160981906557
+      }
+    },
+    "32_kpc_0.25_kpc": {
+      "speed_km_s": [
+        104.17306829141323,
+        104.62824329812139,
+        105.30954994420178,
+        105.03082000275863,
+        104.24194254790726
+      ],
+      "halpha": {
+        "rms_velocity_residual_km_s": 10.203305680700618,
+        "mean_velocity_residual_km_s": 1.7967248168804588,
+        "rms_log_acceleration_residual_dex": 0.08977905885975292,
+        "speed_drop_km_s": -0.06887425649402701
+      },
+      "hi": {
+        "rms_velocity_residual_km_s": 8.571788842564766,
+        "mean_velocity_residual_km_s": -2.2232751831195428,
+        "rms_log_acceleration_residual_dex": 0.07000501998986544,
+        "speed_drop_km_s": -0.06887425649402701
+      }
+    },
+    "128_kpc_0.25_kpc": {
+      "speed_km_s": [
+        104.65501991445265,
+        105.30177777419853,
+        106.15005656304545,
+        106.62129600804597,
+        106.19028841884358
+      ],
+      "halpha": {
+        "rms_velocity_residual_km_s": 10.95438784882117,
+        "mean_velocity_residual_km_s": 2.903687735717239,
+        "rms_log_acceleration_residual_dex": 0.0962499259795644,
+        "speed_drop_km_s": -1.5352685043909275
+      },
+      "hi": {
+        "rms_velocity_residual_km_s": 8.906769429386586,
+        "mean_velocity_residual_km_s": -1.116312264282763,
+        "rms_log_acceleration_residual_dex": 0.07312635540004667,
+        "speed_drop_km_s": -1.5352685043909275
+      }
+    }
+  },
+  "grid_pair_larger_box_or_finer_cell_minus_reference_km_s": {
+    "ngc7793_box_1267964": [
+      0.4302243020194396,
+      0.6082005360932214,
+      0.7549840084010384,
+      1.4365077858253557,
+      1.7555257030388844
+    ],
+    "ngc7793_large_box_1267971": [
+      0.05172732101998179,
+      0.06533393998391546,
+      0.08552261044263787,
+      0.15396821946198713,
+      0.1928201678974375
+    ],
+    "ngc7793_resolution512_1268174": [
+      0.40866770470557867,
+      0.2712462175277608,
+      0.2863278285009727,
+      0.22261286130029134,
+      0.20370814538267723
+    ]
+  },
+  "stellar_mass_to_light": {
+    "0.4": {
+      "qumond": {
+        "speed_km_s": [
+          98.84477634169521,
+          99.62899532892231,
+          100.70219851349063,
+          101.74226166940753,
+          101.34282885164912
+        ],
+        "halpha": {
+          "rms_velocity_residual_km_s": 11.176311159773872,
+          "mean_velocity_residual_km_s": -2.427787858967039,
+          "rms_log_acceleration_residual_dex": 0.09652682225292605,
+          "speed_drop_km_s": -2.498052509953908
+        },
+        "hi": {
+          "rms_velocity_residual_km_s": 11.258639014245494,
+          "mean_velocity_residual_km_s": -6.447787858967041,
+          "rms_log_acceleration_residual_dex": 0.09217847341813021,
+          "speed_drop_km_s": -2.498052509953908
+        }
+      },
+      "things_kroupa_ml_with_sparc_luminosity": {
+        "speed_km_s": [
+          83.91648277080962,
+          83.9571649557409,
+          84.23979590584034,
+          84.05778097868898,
+          83.72202973293712
+        ],
+        "halpha": {
+          "rms_velocity_residual_km_s": 21.378824520662253,
+          "mean_velocity_residual_km_s": -18.901349131196607,
+          "rms_log_acceleration_residual_dex": 0.19278777189109855,
+          "speed_drop_km_s": 0.19445303787250623
+        },
+        "hi": {
+          "rms_velocity_residual_km_s": 24.340388650955376,
+          "mean_velocity_residual_km_s": -22.92134913119661,
+          "rms_log_acceleration_residual_dex": 0.21768843354452166,
+          "speed_drop_km_s": 0.19445303787250623
+        }
+      },
+      "phangs_chabrier_stellar_mass": {
+        "speed_km_s": [
+          85.23165999598682,
+          85.43466848911633,
+          85.86689104104238,
+          86.12319630862663,
+          85.93145455103786
+        ],
+        "halpha": {
+          "rms_velocity_residual_km_s": 20.01611661581837,
+          "mean_velocity_residual_km_s": -17.162425922837993,
+          "rms_log_acceleration_residual_dex": 0.17866652499445018,
+          "speed_drop_km_s": -0.6997945550510423
+        },
+        "hi": {
+          "rms_velocity_residual_km_s": 22.83560349263766,
+          "mean_velocity_residual_km_s": -21.182425922837997,
+          "rms_log_acceleration_residual_dex": 0.20203319804086398,
+          "speed_drop_km_s": -0.6997945550510423
+        }
+      }
+    },
+    "0.425": {
+      "qumond": {
+        "speed_km_s": [
+          100.45472622491006,
+          101.16245604090183,
+          102.17432960673976,
+          103.02805336477742,
+          102.60576660335015
+        ],
+        "halpha": {
+          "rms_velocity_residual_km_s": 10.832370194064206,
+          "mean_velocity_residual_km_s": -0.9949336318641542,
+          "rms_log_acceleration_residual_dex": 0.09406758669348823,
+          "speed_drop_km_s": -2.1510403784400864
+        },
+        "hi": {
+          "rms_velocity_residual_km_s": 10.385447513146143,
+          "mean_velocity_residual_km_s": -5.014933631864156,
+          "rms_log_acceleration_residual_dex": 0.08478728807240735,
+          "speed_drop_km_s": -2.1510403784400864
+        }
+      },
+      "things_kroupa_ml_with_sparc_luminosity": {
+        "speed_km_s": [
+          85.1026342450061,
+          85.0340026453634,
+          85.23253103651632,
+          84.82060336886481,
+          84.43291468139532
+        ],
+        "halpha": {
+          "rms_velocity_residual_km_s": 20.468844776868703,
+          "mean_velocity_residual_km_s": -17.955462804570807,
+          "rms_log_acceleration_residual_dex": 0.1833970864590578,
+          "speed_drop_km_s": 0.6697195636107836
+        },
+        "hi": {
+          "rms_velocity_residual_km_s": 23.389574911809753,
+          "mean_velocity_residual_km_s": -21.97546280457081,
+          "rms_log_acceleration_residual_dex": 0.2078780433912022,
+          "speed_drop_km_s": 0.6697195636107836
+        }
+      },
+      "phangs_chabrier_stellar_mass": {
+        "speed_km_s": [
+          86.39975775710946,
+          86.4931132422194,
+          86.8410278018825,
+          86.86788333562222,
+          86.62420966594766
+        ],
+        "halpha": {
+          "rms_velocity_residual_km_s": 19.139551465575845,
+          "mean_velocity_residual_km_s": -16.234801639443752,
+          "rms_log_acceleration_residual_dex": 0.1697939748399977,
+          "speed_drop_km_s": -0.22445190883820487
+        },
+        "hi": {
+          "rms_velocity_residual_km_s": 21.90862166990669,
+          "mean_velocity_residual_km_s": -20.254801639443752,
+          "rms_log_acceleration_residual_dex": 0.19263812679712103,
+          "speed_drop_km_s": -0.22445190883820487
+        }
+      }
+    },
+    "0.45": {
+      "qumond": {
+        "speed_km_s": [
+          102.0167687684019,
+          102.65115035938842,
+          103.60444303124417,
+          104.27975532170612,
+          103.83498074747995
+        ],
+        "halpha": {
+          "rms_velocity_residual_km_s": 10.676483596124076,
+          "mean_velocity_residual_km_s": 0.3974196456441149,
+          "rms_log_acceleration_residual_dex": 0.09323301710520722,
+          "speed_drop_km_s": -1.8182119790780433
+        },
+        "hi": {
+          "rms_velocity_residual_km_s": 9.669217730178133,
+          "mean_velocity_residual_km_s": -3.622580354355887,
+          "rms_log_acceleration_residual_dex": 0.078916987890333,
+          "speed_drop_km_s": -1.8182119790780433
+        }
+      },
+      "things_kroupa_ml_with_sparc_luminosity": {
+        "speed_km_s": [
+          86.27247898521858,
+          86.0973731560833,
+          86.21382908610354,
+          85.57662629862975,
+          85.13786408284362
+        ],
+        "halpha": {
+          "rms_velocity_residual_km_s": 19.5750621801162,
+          "mean_velocity_residual_km_s": -17.02036567822424,
+          "rms_log_acceleration_residual_dex": 0.17428967644946458,
+          "speed_drop_km_s": 1.1346149023749632
+        },
+        "hi": {
+          "rms_velocity_residual_km_s": 22.45128047577291,
+          "mean_velocity_residual_km_s": -21.04036567822424,
+          "rms_log_acceleration_residual_dex": 0.19831065345263527,
+          "speed_drop_km_s": 1.1346149023749632
+        }
+      },
+      "phangs_chabrier_stellar_mass": {
+        "speed_km_s": [
+          87.5522724736651,
+          87.53876111082205,
+          87.80435119334625,
+          87.60624046269947,
+          87.31146842908457
+        ],
+        "halpha": {
+          "rms_velocity_residual_km_s": 18.280248977989242,
+          "mean_velocity_residual_km_s": -15.31738126607651,
+          "rms_log_acceleration_residual_dex": 0.16120602308936965,
+          "speed_drop_km_s": 0.2408040445805284
+        },
+        "hi": {
+          "rms_velocity_residual_km_s": 20.994136045859744,
+          "mean_velocity_residual_km_s": -19.337381266076513,
+          "rms_log_acceleration_residual_dex": 0.1834756923067818,
+          "speed_drop_km_s": 0.2408040445805284
+        }
+      }
+    },
+    "0.475": {
+      "qumond": {
+        "speed_km_s": [
+          103.53472710453867,
+          104.0985428498276,
+          104.99568999825573,
+          105.49969066749709,
+          105.03276540518061
+        ],
+        "halpha": {
+          "rms_velocity_residual_km_s": 10.700817179957966,
+          "mean_velocity_residual_km_s": 1.752283205059942,
+          "rms_log_acceleration_residual_dex": 0.0938693671150332,
+          "speed_drop_km_s": -1.4980383006419373
+        },
+        "hi": {
+          "rms_velocity_residual_km_s": 9.126806715674025,
+          "mean_velocity_residual_km_s": -2.2677167949400596,
+          "rms_log_acceleration_residual_dex": 0.07465906429380857,
+          "speed_drop_km_s": -1.4980383006419373
+        }
+      },
+      "things_kroupa_ml_with_sparc_luminosity": {
+        "speed_km_s": [
+          87.42667158865584,
+          87.14776946579897,
+          87.18407981143359,
+          86.32602841236452,
+          85.83702417710975
+        ],
+        "halpha": {
+          "rms_velocity_residual_km_s": 18.69766275399979,
+          "mean_velocity_residual_km_s": -16.095685308927465,
+          "rms_log_acceleration_residual_dex": 0.16546080850204764,
+          "speed_drop_km_s": 1.589647411546082
+        },
+        "hi": {
+          "rms_velocity_residual_km_s": 21.525224697021272,
+          "mean_velocity_residual_km_s": -20.115685308927464,
+          "rms_log_acceleration_residual_dex": 0.1889764919334368,
+          "speed_drop_km_s": 1.589647411546082
+        }
+      },
+      "phangs_chabrier_stellar_mass": {
+        "speed_km_s": [
+          88.68981164777944,
+          88.57206532143056,
+          88.75721680721536,
+          88.33842641119072,
+          87.9933596258036
+        ],
+        "halpha": {
+          "rms_velocity_residual_km_s": 17.438662744814028,
+          "mean_velocity_residual_km_s": -14.409824037316062,
+          "rms_log_acceleration_residual_dex": 0.1529013733761827,
+          "speed_drop_km_s": 0.6964520219758299
+        },
+        "hi": {
+          "rms_velocity_residual_km_s": 20.091971431197674,
+          "mean_velocity_residual_km_s": -18.429824037316063,
+          "rms_log_acceleration_residual_dex": 0.174537860025256,
+          "speed_drop_km_s": 0.6964520219758299
+        }
+      }
+    },
+    "0.5": {
+      "qumond": {
+        "speed_km_s": [
+          105.0119602981382,
+          105.50769005174189,
+          106.3508617811036,
+          106.68994064988426,
+          106.20117639632895
+        ],
+        "halpha": {
+          "rms_velocity_residual_km_s": 10.890319111701878,
+          "mean_velocity_residual_km_s": 3.0723258354393836,
+          "rms_log_acceleration_residual_dex": 0.09578261540670684,
+          "speed_drop_km_s": -1.189216098190741
+        },
+        "hi": {
+          "rms_velocity_residual_km_s": 8.772081324754833,
+          "mean_velocity_residual_km_s": -0.9476741645606183,
+          "rms_log_acceleration_residual_dex": 0.07206254281918961,
+          "speed_drop_km_s": -1.189216098190741
+        }
+      },
+      "things_kroupa_ml_with_sparc_luminosity": {
+        "speed_km_s": [
+          88.56578012108453,
+          88.18565519034394,
+          88.14365104444545,
+          87.06898066619027,
+          86.53053529578271
+        ],
+        "halpha": {
+          "rms_velocity_residual_km_s": 17.83696840270721,
+          "mean_velocity_residual_km_s": -15.18107953643062,
+          "rms_log_acceleration_residual_dex": 0.15690769500945292,
+          "speed_drop_km_s": 2.0352448253018167
+        },
+        "hi": {
+          "rms_velocity_residual_km_s": 20.61118270697121,
+          "mean_velocity_residual_km_s": -19.20107953643062,
+          "rms_log_acceleration_residual_dex": 0.17986687009603192,
+          "speed_drop_km_s": 2.0352448253018167
+        }
+      },
+      "phangs_chabrier_stellar_mass": {
+        "speed_km_s": [
+          89.81290104157755,
+          89.59345296275814,
+          89.69996088205156,
+          89.06459337807817,
+          88.67000708937027
+        ],
+        "halpha": {
+          "rms_velocity_residual_km_s": 16.61542072833087,
+          "mean_velocity_residual_km_s": -13.511816929232861,
+          "rms_log_acceleration_residual_dex": 0.1448809760994465,
+          "speed_drop_km_s": 1.1428939522072739
+        },
+        "hi": {
+          "rms_velocity_residual_km_s": 19.20201881930214,
+          "mean_velocity_residual_km_s": -17.531816929232864,
+          "rms_log_acceleration_residual_dex": 0.16581770989099606,
+          "speed_drop_km_s": 1.1428939522072739
+        }
+      }
+    },
+    "0.525": {
+      "qumond": {
+        "speed_km_s": [
+          106.45143694646617,
+          106.88130336837133,
+          107.6724436098975,
+          107.8523778115265,
+          107.34206384862729
+        ],
+        "halpha": {
+          "rms_velocity_residual_km_s": 11.224772189486849,
+          "mean_velocity_residual_km_s": 4.35992511697776,
+          "rms_log_acceleration_residual_dex": 0.09876145715137008,
+          "speed_drop_km_s": -0.8906269021611166
+        },
+        "hi": {
+          "rms_velocity_residual_km_s": 8.611685807072696,
+          "mean_velocity_residual_km_s": 0.3399251169777585,
+          "rms_log_acceleration_residual_dex": 0.07110293348124376,
+          "speed_drop_km_s": -0.8906269021611166
+        }
+      },
+      "things_kroupa_ml_with_sparc_luminosity": {
+        "speed_km_s": [
+          89.69040239565504,
+          89.21146697502746,
+          89.09286864662131,
+          87.80564678337295,
+          87.21853219108691
+        ],
+        "halpha": {
+          "rms_velocity_residual_km_s": 16.993423699599358,
+          "mean_velocity_residual_km_s": -14.276216601647263,
+          "rms_log_acceleration_residual_dex": 0.14862932583905014,
+          "speed_drop_km_s": 2.471870204568134
+        },
+        "hi": {
+          "rms_velocity_residual_km_s": 19.70896110335871,
+          "mean_velocity_residual_km_s": -18.296216601647266,
+          "rms_log_acceleration_residual_dex": 0.17097389443696942,
+          "speed_drop_km_s": 2.471870204568134
+        }
+      },
+      "phangs_chabrier_stellar_mass": {
+        "speed_km_s": [
+          90.92209889208692,
+          90.60332704860309,
+          90.63288038278785,
+          89.78488740539494,
+          89.34152996351665
+        ],
+        "halpha": {
+          "rms_velocity_residual_km_s": 15.811319446206356,
+          "mean_velocity_residual_km_s": -12.623055261522108,
+          "rms_log_acceleration_residual_dex": 0.13714793132935774,
+          "speed_drop_km_s": 1.5805689285702726
+        },
+        "hi": {
+          "rms_velocity_residual_km_s": 18.324213726855497,
+          "mean_velocity_residual_km_s": -16.64305526152211,
+          "rms_log_acceleration_residual_dex": 0.1573091849806521,
+          "speed_drop_km_s": 1.5805689285702726
+        }
+      }
+    },
+    "0.55": {
+      "qumond": {
+        "speed_km_s": [
+          107.8557946150608,
+          108.22180017540286,
+          108.9626587429405,
+          108.98869360005126,
+          108.45709934874257
+        ],
+        "halpha": {
+          "rms_velocity_residual_km_s": 11.681623637355095,
+          "mean_velocity_residual_km_s": 5.6172092964396025,
+          "rms_log_acceleration_residual_dex": 0.10259912651118405,
+          "speed_drop_km_s": -0.6013047336817721
+        },
+        "hi": {
+          "rms_velocity_residual_km_s": 8.641791933677807,
+          "mean_velocity_residual_km_s": 1.5972092964396012,
+          "rms_log_acceleration_residual_dex": 0.07166876405461872,
+          "speed_drop_km_s": -0.6013047336817721
+        }
+      },
+      "things_kroupa_ml_with_sparc_luminosity": {
+        "speed_km_s": [
+          90.8010966637119,
+          90.22561664140956,
+          90.03207535654735,
+          88.53618367562213,
+          87.90114434158771
+        ],
+        "halpha": {
+          "rms_velocity_residual_km_s": 16.167628646120416,
+          "mean_velocity_residual_km_s": -13.380776664224268,
+          "rms_log_acceleration_residual_dex": 0.14062674667406755,
+          "speed_drop_km_s": 2.899952322124193
+        },
+        "hi": {
+          "rms_velocity_residual_km_s": 18.8184090383701,
+          "mean_velocity_residual_km_s": -17.40077666422427,
+          "rms_log_acceleration_residual_dex": 0.1622905287362098,
+          "speed_drop_km_s": 2.899952322124193
+        }
+      },
+      "phangs_chabrier_stellar_mass": {
+        "speed_km_s": [
+          92.01792727713803,
+          91.60206837600514,
+          91.55629064025928,
+          90.49944872316345,
+          90.00804294736618
+        ],
+        "halpha": {
+          "rms_velocity_residual_km_s": 15.0273665414571,
+          "mean_velocity_residual_km_s": -11.743244407213584,
+          "rms_log_acceleration_residual_dex": 0.12970784858387874,
+          "speed_drop_km_s": 2.0098843297718503
+        },
+        "hi": {
+          "rms_velocity_residual_km_s": 17.45855152320041,
+          "mean_velocity_residual_km_s": -15.763244407213586,
+          "rms_log_acceleration_residual_dex": 0.1490072016003892,
+          "speed_drop_km_s": 2.0098843297718503
+        }
+      }
+    },
+    "0.575": {
+      "qumond": {
+        "speed_km_s": [
+          109.22738827439663,
+          109.53134571483767,
+          110.22350479968846,
+          110.10042150507195,
+          109.5477987039245
+        ],
+        "halpha": {
+          "rms_velocity_residual_km_s": 12.238568166067152,
+          "mean_velocity_residual_km_s": 6.846091799583843,
+          "rms_log_acceleration_residual_dex": 0.10710852678968918,
+          "speed_drop_km_s": -0.32041042952786825
+        },
+        "hi": {
+          "rms_velocity_residual_km_s": 8.84769826738631,
+          "mean_velocity_residual_km_s": 2.8260917995838413,
+          "rms_log_acceleration_residual_dex": 0.07357479560761096,
+          "speed_drop_km_s": -0.32041042952786825
+        }
+      },
+      "things_kroupa_ml_with_sparc_luminosity": {
+        "speed_km_s": [
+          91.89833538544109,
+          91.22849311924858,
+          90.96158498140812,
+          89.26074183335318,
+          88.57849623669182
+        ],
+        "halpha": {
+          "rms_velocity_residual_km_s": 15.360391520790818,
+          "mean_velocity_residual_km_s": -12.49446968877144,
+          "rms_log_acceleration_residual_dex": 0.13290352893423635,
+          "speed_drop_km_s": 3.319839148749267
+        },
+        "hi": {
+          "rms_velocity_residual_km_s": 17.939445856081637,
+          "mean_velocity_residual_km_s": -16.51446968877144,
+          "rms_log_acceleration_residual_dex": 0.15381081755786674,
+          "speed_drop_km_s": 3.319839148749267
+        }
+      },
+      "phangs_chabrier_stellar_mass": {
+        "speed_km_s": [
+          93.1008261599376,
+          92.59003720297613,
+          92.47048018219945,
+          91.20841206815038,
+          90.66965652415314
+        ],
+        "halpha": {
+          "rms_velocity_residual_km_s": 14.2648438054391,
+          "mean_velocity_residual_km_s": -10.872117572516657,
+          "rms_log_acceleration_residual_dex": 0.12256938512246954,
+          "speed_drop_km_s": 2.4311696357844568
+        },
+        "hi": {
+          "rms_velocity_residual_km_s": 16.605119786721833,
+          "mean_velocity_residual_km_s": -14.892117572516659,
+          "rms_log_acceleration_residual_dex": 0.14090792227934507,
+          "speed_drop_km_s": 2.4311696357844568
+        }
+      }
+    },
+    "0.6": {
+      "qumond": {
+        "speed_km_s": [
+          110.56833010484635,
+          110.8118877089541,
+          111.45678393984413,
+          111.18895657063176,
+          110.61554114512333
+        ],
+        "halpha": {
+          "rms_velocity_residual_km_s": 12.875294101883393,
+          "mean_velocity_residual_km_s": 8.048299893879937,
+          "rms_log_acceleration_residual_dex": 0.11212959772092504,
+          "speed_drop_km_s": -0.0472110402769772
+        },
+        "hi": {
+          "rms_velocity_residual_km_s": 9.206639161939481,
+          "mean_velocity_residual_km_s": 4.028299893879935,
+          "rms_log_acceleration_residual_dex": 0.07659509530008152,
+          "speed_drop_km_s": -0.0472110402769772
+        }
+      },
+      "things_kroupa_ml_with_sparc_luminosity": {
+        "speed_km_s": [
+          92.98262165856664,
+          92.22046418932716,
+          91.8816918197137,
+          89.97946568766442,
+          89.25070764171333
+        ],
+        "halpha": {
+          "rms_velocity_residual_km_s": 14.572725297138906,
+          "mean_velocity_residual_km_s": -11.617009800602949,
+          "rms_log_acceleration_residual_dex": 0.12546570784888686,
+          "speed_drop_km_s": 3.7319140168533096
+        },
+        "hi": {
+          "rms_velocity_residual_km_s": 17.072034373970727,
+          "mean_velocity_residual_km_s": -15.63700980060295,
+          "rms_log_acceleration_residual_dex": 0.14552960082024702,
+          "speed_drop_km_s": 3.7319140168533096
+        }
+      },
+      "phangs_chabrier_stellar_mass": {
+        "speed_km_s": [
+          94.17126799373607,
+          93.56757476676786,
+          93.37571983363478,
+          91.91190698049178,
+          91.32647717502776
+        ],
+        "halpha": {
+          "rms_velocity_residual_km_s": 13.525314426034216,
+          "mean_velocity_residual_km_s": -10.00941065006835,
+          "rms_log_acceleration_residual_dex": 0.11574424677184295,
+          "speed_drop_km_s": 2.8447908187083044
+        },
+        "hi": {
+          "rms_velocity_residual_km_s": 15.764077199348296,
+          "mean_velocity_residual_km_s": -14.029410650068352,
+          "rms_log_acceleration_residual_dex": 0.13300853379303515,
+          "speed_drop_km_s": 2.8447908187083044
+        }
+      }
+    },
+    "0.7": {
+      "qumond": {
+        "speed_km_s": [
+          115.66102626649933,
+          115.6768510176412,
+          116.14474098944504,
+          115.33508588753986,
+          114.68059513439759
+        ],
+        "halpha": {
+          "rms_velocity_residual_km_s": 15.914028750216808,
+          "mean_velocity_residual_km_s": 12.619659859104607,
+          "rms_log_acceleration_residual_dex": 0.13506714656655355,
+          "speed_drop_km_s": 0.9804311321017423
+        },
+        "hi": {
+          "rms_velocity_residual_km_s": 11.66545246668776,
+          "mean_velocity_residual_km_s": 8.599659859104605,
+          "rms_log_acceleration_residual_dex": 0.095587393039567,
+          "speed_drop_km_s": 0.9804311321017423
+        }
+      },
+      "things_kroupa_ml_with_sparc_luminosity": {
+        "speed_km_s": [
+          97.19888613580254,
+          96.08599403263578,
+          95.4735155676618,
+          92.7987535121228,
+          91.89039172034516
+        ],
+        "halpha": {
+          "rms_velocity_residual_km_s": 11.648610423998553,
+          "mean_velocity_residual_km_s": -8.19049180628638,
+          "rms_log_acceleration_residual_dex": 0.09880448695003632,
+          "speed_drop_km_s": 5.308494415457375
+        },
+        "hi": {
+          "rms_velocity_residual_km_s": 13.71992661349822,
+          "mean_velocity_residual_km_s": -12.210491806286381,
+          "rms_log_acceleration_residual_dex": 0.11432454673584223,
+          "speed_drop_km_s": 5.308494415457375
+        }
+      },
+      "phangs_chabrier_stellar_mass": {
+        "speed_km_s": [
+          98.33658144906512,
+          97.37964510964002,
+          96.91218673441008,
+          94.67366609969594,
+          93.90783092571544
+        ],
+        "halpha": {
+          "rms_velocity_residual_km_s": 10.842249113007853,
+          "mean_velocity_residual_km_s": -6.638017936294676,
+          "rms_log_acceleration_residual_dex": 0.09194699737675087,
+          "speed_drop_km_s": 4.428750523349677
+        },
+        "hi": {
+          "rms_velocity_residual_km_s": 12.531212645856106,
+          "mean_velocity_residual_km_s": -10.658017936294678,
+          "rms_log_acceleration_residual_dex": 0.10340484642597207,
+          "speed_drop_km_s": 4.428750523349677
+        }
+      }
+    },
+    "0.8": {
+      "qumond": {
+        "speed_km_s": [
+          120.38753089167707,
+          120.19316112975737,
+          120.49918457951887,
+          119.19517128310822,
+          118.4624577481188
+        ],
+        "halpha": {
+          "rms_velocity_residual_km_s": 19.296857465628317,
+          "mean_velocity_residual_km_s": 16.867501126436068,
+          "rms_log_acceleration_residual_dex": 0.15946959696213156,
+          "speed_drop_km_s": 1.9250731435582793
+        },
+        "hi": {
+          "rms_velocity_residual_km_s": 14.886034044744225,
+          "mean_velocity_residual_km_s": 12.847501126436066,
+          "rms_log_acceleration_residual_dex": 0.11906519846553626,
+          "speed_drop_km_s": 1.9250731435582793
+        }
+      },
+      "things_kroupa_ml_with_sparc_luminosity": {
+        "speed_km_s": [
+          101.23971059609597,
+          99.80191623002263,
+          98.93504813509576,
+          95.53495487970983,
+          94.4563357667995
+        ],
+        "halpha": {
+          "rms_velocity_residual_km_s": 9.214386160710307,
+          "mean_velocity_residual_km_s": -4.8864068784552614,
+          "rms_log_acceleration_residual_dex": 0.07816863883868531,
+          "speed_drop_km_s": 6.783374829296477
+        },
+        "hi": {
+          "rms_velocity_residual_km_s": 10.574848704434984,
+          "mean_velocity_residual_km_s": -8.906406878455263,
+          "rms_log_acceleration_residual_dex": 0.08620521932184633,
+          "speed_drop_km_s": 6.783374829296477
+        }
+      },
+      "phangs_chabrier_stellar_mass": {
+        "speed_km_s": [
+          102.33249135357343,
+          101.04800599529004,
+          100.32409238209097,
+          97.3571877327051,
+          96.42010156157608
+        ],
+        "halpha": {
+          "rms_velocity_residual_km_s": 8.771289100276778,
+          "mean_velocity_residual_km_s": -3.3836241949528754,
+          "rms_log_acceleration_residual_dex": 0.07516383325958242,
+          "speed_drop_km_s": 5.912389791997356
+        },
+        "hi": {
+          "rms_velocity_residual_km_s": 9.549578539417709,
+          "mean_velocity_residual_km_s": -7.403624194952878,
+          "rms_log_acceleration_residual_dex": 0.07723555842013564,
+          "speed_drop_km_s": 5.912389791997356
+        }
+      }
+    }
+  }
+}
