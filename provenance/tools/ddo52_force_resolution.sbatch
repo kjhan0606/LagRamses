@@ -37,6 +37,13 @@ case "${2:-}" in
         complete=DDO52_BOX_SENSITIVITY_COMPLETE
         suffix=box_force
         ;;
+    --external-field)
+        options=(--external-field)
+        products=(external_field_rings.csv external_field_gaps.csv)
+        program='Fixed 64 kpc periodic box and 0.25 kpc cells, uniform Newtonian external field sensitivity'
+        complete=DDO52_EXTERNAL_FIELD_COMPLETE
+        suffix=external_field
+        ;;
     *) exit 2 ;;
 esac
 free=$(df -B1 --output=avail "$base" | tail -1)

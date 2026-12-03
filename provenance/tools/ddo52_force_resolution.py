@@ -10,8 +10,10 @@ import numpy as np
 
 from ddo52_fixed_field import (
     A0_CGS, LIGHT, MAPS, MODELS, PRIMARY, REDUCTIONS, UNITS_TIME_S,
-    contrast, density_reference, discrete_reference, halo_predictions, ring_accelerations, setup,
+    AZIMUTH_SELECTIONS, contrast, density_reference, discrete_phantom_density, discrete_reference,
+    halo_predictions, ring_accelerations, setup,
 )
+from analyze_qumond_spherical_reference import fourth_order_force, periodic_poisson
 from ddo154_compare_baryon_sources import verify_product
 from ddo154_hi_force import write_csv
 from ngc2403_cpu512_radial_holdout import sha256
@@ -148,6 +150,48 @@ def box_profiles(output):
             ))
     write_csv(output / "box_rings.csv", rings)
     write_csv(output / "box_gaps.csv", gaps)
+
+
+def external_field_profiles(output):
+    metadata, source, light, angles, radii, primary = source_inputs()
+    stellar_mass = light["mass_Msun_ML05"]["measured_inner_plus_outer_exponential"]
+    fields = (
+        ("isolated", (0., 0., 0.)),
+        ("axis_0p001", (0., 0., .001)), ("major_0p001", (.001, 0., 0.)),
+        ("axis_0p01", (0., 0., .01)), ("major_0p01", (.01, 0., 0.)),
+    )
+    mesh = 256
+    dx = 1 / mesh
+    a0_code = A0_CGS * UNITS_TIME_S**2 / source["unit_length_cm"]
+    profiles, comparisons = [], []
+    for weighting in REDUCTIONS:
+        path, map_stars, gas_mass = mass_map(metadata, weighting)
+        density = density_reference(path, source, mesh, [map_stars, gas_mass])
+        newtonian = fourth_order_force(periodic_poisson(density, dx), dx)
+        radial_n = ring_accelerations(newtonian, radii, source)[0]
+        normalizations, _, _ = halo_predictions(radii, primary, stellar_mass, radial_n[0], weighting)
+        nfw_force = normalizations["nfw_plus_baryons"] - radial_n[0]
+        nfw_contrasts = [contrast(radii[primary], a[primary]) for a in radial_n + nfw_force]
+        for name, vector in fields:
+            external = a0_code * np.asarray(vector)
+            phantom = discrete_phantom_density(newtonian, dx, a0_code, external)
+            qumond = fourth_order_force(periodic_poisson(density + phantom, dx), dx)
+            radial, _, tangential = ring_accelerations(qumond, radii, source)
+            del phantom, qumond
+            for selection, acceleration, nfw in zip(AZIMUTH_SELECTIONS, radial, nfw_contrasts, strict=True):
+                q = contrast(radii[primary], acceleration[primary])
+                comparisons.append(dict(
+                    weighting=weighting, field_case=name, g_next_over_a0=float(np.linalg.norm(vector)),
+                    selection=selection, qumond_contrast_dex=q,
+                    nfw_contrast_dex=nfw, qumond_minus_nfw_dex=q - nfw if q is not None and nfw is not None else None,
+                ))
+                for angle, value, transverse in zip(angles, acceleration, tangential, strict=True):
+                    profiles.append(dict(
+                        weighting=weighting, field_case=name, selection=selection, angle_arcsec=angle,
+                        g_radial_m_s2=value, full_ring_g_tangential_rms_m_s2=transverse,
+                    ))
+    write_csv(output / "external_field_rings.csv", profiles)
+    write_csv(output / "external_field_gaps.csv", comparisons)
 
 
 def photometry_profiles(output):
@@ -330,6 +374,8 @@ if __name__ == "__main__":
     actions.add_argument("--photometry", action="store_true", help="Hold the mesh fixed and vary stellar light")
     actions.add_argument("--box-sensitivity", action="store_true",
                          help="Keep the physical cell width fixed and enlarge the periodic box")
+    actions.add_argument("--external-field", action="store_true",
+                         help="Vary the imposed Newtonian field in the QUMOND source")
     args = parser.parse_args()
     if args.bridge:
         bridge(*args.bridge, args.output)
@@ -337,5 +383,7 @@ if __name__ == "__main__":
         photometry_profiles(args.output)
     elif args.box_sensitivity:
         box_profiles(args.output)
+    elif args.external_field:
+        external_field_profiles(args.output)
     else:
         profiles(args.output)
