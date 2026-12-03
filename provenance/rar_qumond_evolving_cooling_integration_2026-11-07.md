@@ -92,6 +92,12 @@ result: rar_qumond_evolving_cooling_result_1276133.json; full immutable evidence
 authoritative; later tracked tool wording clarifies scope without changing its
 numerical calculation. Original result JSON is preserved unchanged.
 
+## Thermal accounting in an expanding box
+
+In the common-timestep cosmological path, the deepest active level advances the shared clock before any level applies cooling. Each level then runs the original thermal operator after its gas update. The coarse call refreshes the rate table after applying cooling, so all levels use the table already available at entry. The physical duration in a cooling receipt uses the endpoint time unit. Under the supercomoving convention, the duration equals the code step times \(a_{\rm end}^2/H_0\).
+
+The thermal verifier now accepts explicit endpoints, scale factors and time units per step. It checks both the inventory and individual cooling receipts against the same clock and retains the energy reconciliation. Replaying the original nonexpanding QUMOND log reproduced the accepted-energy array and all thermal statistics for 32,304 updates. A software fixture with changing scale factors and time units passed with consistent receipts and rejected a wrong scale factor or physical duration. The cosmological evolution path currently restricts the gas to adiabatic dynamics. Extending admission to cooling requires testing the shared cosmological table, transport and endpoint energy updates together.
+
 ## Regression and remaining scope
 
 Latest default/frozen run1276114 and audits1276134/1276135 pass, including all
