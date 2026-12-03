@@ -14,7 +14,23 @@ The floor was 0.0156513333 in units of the background total matter density, or 1
 | 11 | 884,114 | −0.0159254 | 7 | 4 |
 | 12 | 5,759,525 | −0.0625139 | 262 | 262 |
 
-At level 12, the 262 cells account for 5.69 cells per million among 46,076,200 initial leaves. Summing the eight rank counts gives 64,632,422 initialized particles across the box. This includes coarse and fine particles and does not measure the high-resolution particle count of the evolved target halo.
+At level 12, the 262 cells account for 5.69 cells per million among 46,076,200 initial leaves.
+
+### CDM masses on the initial mesh
+
+The GRAFIC hydro reader assigns one CDM particle to each initial leaf. At level `l` the particle mass in box units is `(1 − Ωb/Ωm) / 8^l`. Each oct contains eight cells, and one child oct refines one parent cell. The initial count in a mass class is therefore eight times the oct count at the birth level minus the oct count one level finer. We used the mesh block immediately before time integration in the point-trace run. [Output log](run.log) · [Particle initialization at the solver revision](https://github.com/kjhan0606/LagRamses/blob/632d466645a66dabb79f8349cd7a8b0224cbeefa/patch/lagRamses/init_part.f90#L529)
+
+| Birth level | Mass in units of the finest CDM mass | Expected particles from the initial leaves |
+| ---: | ---: | ---: |
+| 8 | 4,096 | 16,742,263 |
+| 9 | 512 | 121,758 |
+| 10 | 64 | 378,814 |
+| 11 | 8 | 1,313,387 |
+| 12 | 1 | 46,076,200 |
+
+The five counts sum to 64,632,422, exactly the independently logged sum over eight MPI ranks. Weighting by particle mass recovers the CDM mass of the periodic box. Level 12 accounts for 71.29% of the initial particles and 0.06705% of the box CDM mass. These are initial counts inferred from the mesh and the seeding prescription. The eight-rank log supplies a direct count only for the total.
+
+The point-trace MUSIC mask marks 43,848,568 finest lattice cells. Even if every marked cell hosted a finest particle, at least 2,227,632 finest particle origins lay outside the marked set before applying the initial displacements. This bound follows from the two counts and requires no assumption about which cells overlap. It describes the extra extent of the initialized fine population. Measuring coarse-particle contamination in the formed halo requires particle positions and masses inside its measured virial radius. [Point-trace and expanded mask counts](../lcdm_g434_enclosing_audit_1596320/README.md)
 
 ### Mass added on the initial leaves
 
@@ -58,7 +74,7 @@ The global count over levels 8–12 rose from 8,933,610 to 10,304,175 (+15.34%).
 
 ## Follow-up snapshot for particle coverage
 
-The [group 434 spatial inventory](../../tools/lcdm_g434_spatial_refinement.py) reuses the group 205 HDF5 mesh traversal. It checks that child grids map to refined parent cells, classifies the 64,632,422 CDM particles by finest or coarser mass, and independently finds their spatial mesh level from particle coordinates. The stored integration level is cross-tabulated for the finest particles. The new mode was checked with a synthetic nested grid containing fine and coarse particles on both sides of a refinement boundary. It awaits group 434 snapshot data.
+The [Group 434 spatial inventory](../../tools/lcdm_g434_spatial_refinement.py) stages the checksummed log from 1595548 and checks each of the five predicted mass counts against saved CDM particles. It locates particles in the current mesh and reports a five-by-five table of birth level and current spatial level. It also compares the saved particle integration level with the current spatial level for the finest mass. Refined parent cells and child octs must have identical coordinates in the two consecutive levels' representations. A missing child could otherwise cause particles in the refined region to be assigned to a coarser grid. The [regression](../../tools/test_g434_spatial_refinement.py) reproduces the log counts, recovers a prescribed spatial distribution on a synthetic grid, and detects missing or misplaced octs, incorrect mass families, and non-CDM rows. The Group 434 snapshot for the spatial measurement awaits submission approval.
 
 The proposed run repeats the no-cooling, no-feedback fixed-map setup for a single HDF5 output at `aout=0.022` (redshift 44.45), with exact epoch matching and periodic snapshots and backups disabled. The slight difference from the first-step scale factor 0.02216 in job 1595548 makes this a nearby epoch rather than a step-for-step reproduction. The follow-up measures occupancy of the finest spatial mesh before the target halo forms. The one-million-particle count within the evolved halo and the low-resolution mass fraction inside its virial radius are separate measurements.
 

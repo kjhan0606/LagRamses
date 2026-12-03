@@ -136,6 +136,8 @@ if [[ -n "$coverage_revision" ]]; then
         git -C "$repo" show "$coverage_revision:provenance/tools/$tool" > "$root/$tool"
         analysis_inputs+=("$tool")
     done
+    git -C "$repo" show "$coverage_revision:provenance/results/lcdm_g434_density_reader_1595548/run.log" > "$root/point_trace_initialization.log"
+    analysis_inputs+=(point_trace_initialization.log)
     printf '%s\n' "$coverage_revision" > "$root/analysis_revision.txt"
     analysis_inputs+=(analysis_revision.txt)
 else
@@ -250,7 +252,8 @@ if [[ -n "$coverage_revision" ]]; then
     snapshot_sha256=$(awk 'NR==1 {print $1}' "$root/snapshot.sha256")
     export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
     (cd "$root" && env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python3 -B \
-        lcdm_g434_spatial_refinement.py "$snapshot" "$snapshot_sha256" spatial_coverage.json)
+        lcdm_g434_spatial_refinement.py "$snapshot" "$snapshot_sha256" spatial_coverage.json \
+        --initial-log point_trace_initialization.log)
     printf 'RAMSES_dump_bytes=%s\n' "$bytes" > measured_output.txt
     analysis_artifacts+=(snapshot.sha256 spatial_coverage.json measured_output.txt)
 else

@@ -40,33 +40,24 @@ def read_grid_keys(handle, level):
     return np.sort(keys), centres
 
 
-def verify_nested_mesh(handle, level):
-    """Verify every level-l grid has a refined parent cell at level l-1."""
+def verify_nested_mesh(handle, level, child_parent_keys=None):
+    """Match stored child octs and refined parent cells in both directions."""
     parent_level = level - 1
     group = handle[f"amr/level_{parent_level}"]
     centres = np.column_stack([group[f"xg_{axis}"][:] for axis in (1, 2, 3)])
     parent = grid_parent_coordinates(centres, parent_level)
+    if child_parent_keys is None:
+        if len(np.unique(cell_keys(parent, 2**(parent_level - 1)))) != len(parent):
+            raise ValueError(f"level {parent_level}: duplicate AMR grid coordinates")
+        child_parent_keys, _ = read_grid_keys(handle, level)
     nside = 2**parent_level
-    cells = (2 * parent[:, None, :] + CHILD_BITS[None, :, :]).reshape(-1, 3) % nside
-    cell_key_array = cell_keys(cells, nside)
     son = np.asarray(group["son_flag"][:]).reshape(-1)
-    if len(son) != len(cell_key_array) or not np.isin(son, (0, 1)).all():
+    if len(son) != 8 * len(parent) or not np.isin(son, (0, 1)).all():
         raise ValueError(f"level {parent_level}: malformed son_flag data")
-    order = np.argsort(cell_key_array, kind="mergesort")
-    sorted_cell_keys = cell_key_array[order]
-    if len(sorted_cell_keys) > 1 and np.any(sorted_cell_keys[1:] == sorted_cell_keys[:-1]):
-        raise ValueError(f"level {parent_level}: duplicate AMR cell coordinates")
-    child_parent_keys, _ = read_grid_keys(handle, level)
-    positions = np.searchsorted(sorted_cell_keys, child_parent_keys)
-    found = positions < len(sorted_cell_keys)
-    inside = np.zeros(len(positions), dtype=bool)
-    inside[found] = sorted_cell_keys[positions[found]] == child_parent_keys[found]
-    refined = np.zeros(len(positions), dtype=bool)
-    refined[inside] = son[order[positions[inside]]] == 1
-    if not np.all(refined):
-        raise ValueError(
-            f"level {level}: {np.count_nonzero(~refined)} grids lack a refined parent cell"
-        )
+    refined = np.flatnonzero(son)
+    cells = 2 * parent[refined // 8] + CHILD_BITS[refined % 8]
+    if not np.array_equal(np.sort(cell_keys(cells, nside)), child_parent_keys):
+        raise ValueError(f"level {level}: child octs and refined parent cells disagree")
     return int(len(child_parent_keys))
 
 
@@ -86,7 +77,10 @@ def spatial_levels(xyz, grid_keys):
 
 def analyze(label, snapshot, snapshot_sha256, *, levels=LEVELS,
             expected_a=EXPECTED_A, mass_fine=MASS_FINE,
-            expected_finest=6_272_696, expected_total=None, count_coarse=False):
+            expected_finest=6_272_696, expected_total=None, count_coarse=False,
+            expected_mass_counts=None):
+    if expected_mass_counts is not None and (not count_coarse or set(expected_mass_counts) != set(levels)):
+        raise ValueError("Mass-family counts require all initial levels and an all-particle inventory")
     with h5py.File(snapshot, "r") as handle:
         aexp = float(np.asarray(handle["header"].attrs["aexp"]).item())
         if not np.isfinite(aexp) or abs(aexp - expected_a) > 1e-6:
@@ -101,7 +95,7 @@ def analyze(label, snapshot, snapshot_sha256, *, levels=LEVELS,
         if grid_counts[levels[0]] != base_nside**3:
             raise ValueError(f"{label}: level-{levels[0]} grid blocks do not cover the full base mesh")
         nested_counts = {
-            str(level): verify_nested_mesh(handle, level) for level in levels[1:]
+            str(level): verify_nested_mesh(handle, level, grid_keys[level]) for level in levels[1:]
         }
 
         highest_son = np.asarray(handle[f"amr/level_{levels[-1]}/son_flag"][:]).reshape(-1)
@@ -117,6 +111,11 @@ def analyze(label, snapshot, snapshot_sha256, *, levels=LEVELS,
         integration_counts = np.zeros(len(levels), dtype=np.int64)
         finest_particles = 0
         total_particles = len(particles["mass"])
+        if expected_mass_counts is not None:
+            if ("ptypep" not in particles or particles["ptypep"].shape != (total_particles,)
+                    or particles["ptypep"].dtype.kind not in "iu"):
+                raise ValueError(f"{label}: expected the native CDM particle-type field")
+            family_counts = np.zeros_like(counts)
         if expected_total is not None and total_particles != expected_total:
             raise ValueError(f"{label}: expected {expected_total} particles, found {total_particles}")
         for start in range(0, total_particles, 500_000):
@@ -140,6 +139,15 @@ def analyze(label, snapshot, snapshot_sha256, *, levels=LEVELS,
             if np.any(spatial_level < levels[0]):
                 raise ValueError(f"{label}: particles fall outside the base mesh")
             if count_coarse:
+                if expected_mass_counts is not None:
+                    if np.any(particles["ptypep"][start:end] != 0):
+                        raise ValueError(f"{label}: non-CDM particle in the CDM initialization control")
+                    # Each initial oct partitions one parent mass among eight children.
+                    for index, birth_level in enumerate(levels):
+                        birth_mass = mass_fine * 8**(levels[-1] - birth_level)
+                        selected = np.isclose(mass, birth_mass, rtol=1e-5, atol=0)
+                        family_counts[index] += np.bincount(spatial_level[selected] - levels[0],
+                                                           minlength=len(levels))
                 coarse_counts += np.bincount(spatial_level[~fine] - levels[0], minlength=len(levels))
                 spatial_level = spatial_level[fine]
             integration_level = integration_level[fine]
@@ -214,6 +222,16 @@ def analyze(label, snapshot, snapshot_sha256, *, levels=LEVELS,
                 "It does not measure force convergence or low-resolution contamination inside the final halo."
             ),
         )
+    if expected_mass_counts is not None:
+        if family_counts.sum() != total_particles:
+            raise ValueError(f"{label}: particle mass outside the initial CDM mass families")
+        measured = dict(zip(levels, map(int, family_counts.sum(axis=1))))
+        if measured != expected_mass_counts:
+            raise ValueError(f"{label}: expected initial family counts {expected_mass_counts}, found {measured}")
+        result["cdm_counts_by_birth_level_and_current_spatial_level"] = {
+            str(level): dict(zip(map(str, levels), map(int, row))) for level, row in zip(levels, family_counts)
+        }
+        result["expected_initial_cdm_counts_by_birth_level"] = expected_mass_counts
     return result
 
 
