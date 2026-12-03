@@ -15,6 +15,7 @@ module qumond_composite_runtime
   implicit none
   private
   public :: qumond_publish_fixed_source,qumond_restore_published
+  public :: qumond_fixed_epoch_fields
   public :: qumond_evolution_begin,qumond_evolution_end
   public :: qumond_stellar_endpoint
   real(dp),allocatable :: saved_phi(:),saved_force(:,:),saved_rho(:)
@@ -25,14 +26,56 @@ module qumond_composite_runtime
   integer :: published_epoch=-1
   integer :: source_generation=0,published_generation=-1
 contains
+  ! Solve the instantaneous periodic fields in private arrays. The caller owns
+  ! the source epoch and mesh. No time histories or hierarchy fields are published here.
+  subroutine qumond_fixed_epoch_fields(mesh,density,pn,pq,have_q_guess,phantom, &
+       fourpi,a0,external,iterations,residual,balance)
+    use dark_energy_commons, only: cosmo_poisson_fourpi
+    type(composite_mesh_t),intent(in) :: mesh
+    real(dp),intent(in) :: density(:)
+    real(dp),intent(inout) :: pn(:),pq(:)
+    logical,intent(in) :: have_q_guess
+    real(dp),intent(out) :: phantom(:),fourpi,a0,external(3),residual(2),balance
+    integer,intent(out) :: iterations(2)
+    real(dp),allocatable :: rhs(:)
+    real(dp) :: volume,scale_l,scale_t,scale_d,scale_v,scale_nH,scale_T2
+    integer :: ierr
+
+    fourpi=cosmo_poisson_fourpi(aexp,1d0)
+    if(.not.ieee_is_finite(fourpi).or.fourpi<=0d0)call fail('invalid Poisson coefficient')
+    volume=sum(mesh%volume)
+    allocate(rhs(mesh%n))
+    rhs=fourpi*(density-sum(density*mesh%volume)/volume)
+    call composite_solve(mesh,rhs,pn,1d-9,1200,40,iterations(1),residual(1),ierr)
+    if(ierr/=0)call fail('Newtonian solve did not converge')
+
+    if(.not.use_mond)then
+       a0=0d0;external=0d0;phantom=0d0;balance=0d0
+       pq=pn;iterations(2)=0;residual(2)=residual(1)
+       return
+    endif
+    call units(scale_l,scale_t,scale_d,scale_v,scale_nH,scale_T2)
+    a0=a0_mond*scale_t**2/scale_l
+    external=g_ext_mond*scale_t**2/scale_l
+    call composite_phantom(mesh,pn,a0,fourpi,external,phantom,ierr)
+    if(ierr/=0)call fail('phantom source')
+    balance=abs(sum(phantom*mesh%volume))/max(sum(abs(phantom)*mesh%volume),tiny(1d0))
+    if(balance>1d-12)call fail('phantom flux is not conservative')
+
+    rhs=rhs+fourpi*phantom
+    rhs=rhs-sum(rhs*mesh%volume)/volume
+    if(.not.have_q_guess)pq=pn
+    call composite_solve(mesh,rhs,pq,1d-9,1200,40,iterations(2),residual(2),ierr)
+    if(ierr/=0)call fail('QUMOND solve did not converge')
+  end subroutine qumond_fixed_epoch_fields
+
   subroutine qumond_publish_fixed_source()
-    real(dp),allocatable :: density(:),rhs(:),pn(:),pq(:),phantom(:),gradient(:,:),draft_n(:)
-    real(dp)::xx(nvector,3),dd(nvector),mean_density,mean_source,fourpi,a0,external(3)
-    real(dp)::scale_l,scale_t,scale_d,scale_v,scale_nH,scale_T2,res_n,res_q,balance
-    integer::i,j,k,lev,ids(nvector),ierr,it_n,it_q,cell,export_status,unit
+    real(dp),allocatable :: density(:),pn(:),pq(:),phantom(:),gradient(:,:),draft_n(:)
+    real(dp)::xx(nvector,3),dd(nvector),fourpi,a0,external(3),residual(2),balance
+    integer::i,j,k,lev,ids(nvector),ierr,iterations(2),cell,export_status,unit
     character(len=8)::export_env
     character(len=80)::leaf_file
-    logical :: same_time_refresh
+    logical :: same_time_refresh,have_q_guess
     if(.not.qh_publish)call clean_stop
     if(qh_composite_mesh%n==0)then
        call composite_native_build(qh_composite_mesh,ierr)
@@ -65,7 +108,7 @@ contains
        if(any(uold(mesh%cell,5)-0.5d0*sum(uold(mesh%cell,2:4)**2,dim=2)/uold(mesh%cell,1)<=0d0)) &
             call fail('nonpositive raw evolving gas internal energy')
     endif
-    allocate(density(mesh%n),rhs(mesh%n),pn(mesh%n),pq(mesh%n),phantom(mesh%n),gradient(3,mesh%n))
+    allocate(density(mesh%n),pn(mesh%n),pq(mesh%n),phantom(mesh%n),gradient(3,mesh%n))
     density=max(uold(mesh%cell,1),smallr)
     if(gravity_type<0)then
        do lev=levelmin,nlevelmax
@@ -84,39 +127,12 @@ contains
     if(qh_sink_sources)call native_sinks_source(mesh,density)
     if(.not.all(ieee_is_finite(density)))call fail('source is nonfinite')
     physical_rho_max=maxval(abs(density))
-    fourpi=4d0*acos(-1d0)
-    mean_density=sum(density*mesh%volume)/sum(mesh%volume)
-    rhs=fourpi*(density-mean_density)
     pn=0d0
     if(all(qh_valid(1,levelmin:nlevelmax)))pn=qh_current(mesh%cell,1)
-    call composite_solve(mesh,rhs,pn,1d-9,1200,40,it_n,res_n,ierr)
-    if(ierr/=0)call fail('Newtonian solve did not converge')
-    call units(scale_l,scale_t,scale_d,scale_v,scale_nH,scale_T2)
-    a0=a0_mond*scale_t**2/scale_l;external=g_ext_mond*scale_t**2/scale_l
-    if(.not.use_mond)then
-       a0=0d0;external=0d0
-    endif
-    if(use_mond)then
-       call composite_phantom(mesh,pn,a0,fourpi,external,phantom,ierr)
-       if(ierr/=0)call fail('phantom source')
-    else
-       phantom=0d0
-    endif
-    balance=abs(sum(phantom*mesh%volume))/max(sum(abs(phantom)*mesh%volume),tiny(1d0))
-    if(balance>1d-12)call fail('phantom flux is not conservative')
-    rhs=rhs+fourpi*phantom
-    mean_source=sum(rhs*mesh%volume)/sum(mesh%volume)
-    rhs=rhs-mean_source
-    pq=pn
-    if(all(qh_valid(2,levelmin:nlevelmax)))pq=qh_current(mesh%cell,2)
-    if(use_mond)then
-       call composite_solve(mesh,rhs,pq,1d-9,1200,40,it_q,res_q,ierr)
-       if(ierr/=0)call fail('QUMOND solve did not converge')
-    else
-       ! A matched Newtonian control uses precisely the same native operator.
-       ! The second history slot mirrors N; it is not a second physics solve.
-       pq=pn;it_q=0;res_q=res_n
-    endif
+    have_q_guess=all(qh_valid(2,levelmin:nlevelmax))
+    if(have_q_guess)pq=qh_current(mesh%cell,2)
+    call qumond_fixed_epoch_fields(mesh,density,pn,pq,have_q_guess,phantom, &
+         fourpi,a0,external,iterations,residual,balance)
     call composite_slopes(mesh,pq,gradient,ierr)
     if(ierr/=0)call fail('force reconstruction')
     if(.not.allocated(saved_phi))then
@@ -183,7 +199,7 @@ contains
     write(*,*) 'RAR_COMPOSITE_MODEL_V1',use_mond,gravity_type
     if(qh_stellar_sources)write(*,*) 'RAR_QUMOND_SOURCE_GENERATION_V1', &
          nstep_coarse,t,source_generation,same_time_refresh
-    write(*,*) 'RAR_QUMOND_PUBLICATION_V1',nstep_coarse,t,mesh%n,it_n,it_q,res_n,res_q,balance, &
+    write(*,*) 'RAR_QUMOND_PUBLICATION_V1',nstep_coarse,t,mesh%n,iterations,residual,balance, &
          sum(saved_phi(mesh%cell)*mesh%volume),sqrt(sum(mesh%volume*sum(gradient**2,dim=1)))
     export_env=''
     call get_environment_variable('RAR_QUMOND_COMPOSITE_EXPORT',export_env,status=export_status)

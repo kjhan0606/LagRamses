@@ -840,7 +840,11 @@ amr_constants.o: amr_parameters.jaehyun.o
 slope_types.o: amr_parameters.jaehyun.o
 endif
 
-qumond_composite_runtime.o: poisson_commons.o hydro_commons.o qumond_composite_particles.o qumond_composite_sinks.o
+qumond_composite_runtime.o: poisson_commons.o hydro_commons.o qumond_composite_particles.o qumond_composite_sinks.o dark_energy_commons.o
+test_qumond_fixed_epoch.o: ../tests/test_qumond_fixed_epoch.f90 qumond_composite_runtime.o
+	$(F90) $(FFLAGS) -c $< -o $@
+test_qumond_fixed_epoch: $(MODOBJ) $(AMRLIB) $(CUDA_OBJS) test_qumond_fixed_epoch.o
+	$(F90) $^ -o $@ $(LIBS)
 ifeq ($(PHASE0_STELLAR_ENRICHMENT),1)
 qumond_composite_runtime.o: stellar_enrichment_config.o
 endif

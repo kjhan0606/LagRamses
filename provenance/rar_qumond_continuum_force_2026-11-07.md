@@ -48,7 +48,7 @@ Independent publication verifiers1275698 and1275699 pass at both resolutions aft
 
 ## Cosmological source normalization checked on 3 December
 
-The fixed two-level solver uses a Poisson coefficient of 4π in code units. Its activation guard rejects cosmology. The ordinary cosmological path uses a different coefficient, P(a) = 3 Ωₘ a / 2 for the selected baryon-only matter content and Λ background. In supercomoving units a constant physical MOND acceleration gives a₀,code = a₀,phys × unit_t² / unit_l, proportional to a³. Two archived uniform-grid initializations with the same executable (`fd43ea8`) recorded both quantities before the second Poisson solve.
+At revision `e6bef98`, the fixed two-level solver used a Poisson coefficient of 4π in code units. Its activation guard rejected cosmology. The ordinary cosmological path uses a different coefficient, P(a) = 3 Ωₘ a / 2 for the selected baryon-only matter content and Λ background. In supercomoving units a constant physical MOND acceleration gives a₀,code = a₀,phys × unit_t² / unit_l, proportional to a³. Two archived uniform-grid initializations with the same executable (`fd43ea8`) recorded both quantities before the second Poisson solve.
 
 | Initial redshift | Grammar calculation | Initial a | Logged P(a) | Logged a₀,code |
 | ---: | ---: | ---: | ---: | ---: |
@@ -58,3 +58,22 @@ The fixed two-level solver uses a Poisson coefficient of 4π in code units. Its 
 The measured ratios are 2.50000009 and 15.62500175, as expected from the scale-factor ratio 2.5. The checks concern source coefficients. Both historical namelists set `boxlen=25`; the later GRAFIC coordinate audit selected a unit code box for physical force comparisons. For an evolving zoom, both Poisson stages and the conversion of the MOND flux divergence to density must use the coefficient at the source epoch. Substituting 4π for P(a) at z=49 in the Newtonian stage alone would multiply its density-to-potential normalization by about 8,496. This is a prospective error that the current two-level guard prevents. The two logged coefficients do not test multilevel forces or their time integration. [Cosmological prefactor](../patch/cuRamses/dark_energy_commons.f90) · [Native composite solve](../patch/lagRamses/qumond_composite_runtime.f90) · [Activation guard](../patch/lagRamses/poisson_commons.f90)
 
 The source records are in `/gpfs/kjhan/RAR_QUMOND/runs/qb_n256_z49_reader_1260251/run.log` and `/gpfs/kjhan/RAR_QUMOND/runs/qbr_20261103_006/run.log`. The DDO 52 snapshot-source comparison uses 4π only for its noncosmological periodic box. [Static source reconstruction](results/ddo52_disc_map_20261203/README.md#prospective-force-and-feature-measurements)
+
+## Forces on each side of a refinement boundary at two fixed epochs
+
+The native two-level solver now obtains the Poisson coefficient at the source epoch from `cosmo_poisson_fourpi` and converts the physical MOND and external accelerations with the RAMSES unit routine. The same coefficient enters the Newtonian source, the conversion of MOND flux divergence to phantom density, and the second Poisson source. The field routine acts on a prescribed density. The RAMSES evolution guard still excludes cosmology on this composite path. [Field routine](../patch/lagRamses/qumond_composite_runtime.f90) · [Activation conditions](../patch/lagRamses/poisson_commons.f90)
+
+The regression prescribes identical cell averages of 1 − 0.5 cos(kx + 0.37) at z = 49 and 19, with k = 2π in a unit periodic box. The matter density parameter is 0.0493017, h = 0.6736, and the comoving length unit is 25 h⁻¹ Mpc. A uniform transverse Newtonian external field of 0.5 a₀ keeps the interpolation function smooth. The exact Newtonian internal force is gₓ = P(a) sin(kx + 0.37)/(2k). The exact internal QUMOND force is ν(√[gₓ² + (0.5 a₀,code)²]/a₀,code) gₓ, with zero transverse components. This analytic prediction follows from planar symmetry. Both numerical forces come from solving on the native octree. [Regression source](../tests/test_qumond_fixed_epoch.f90)
+
+One quarter of the box, x < 0.5 and y < 0.5, is refined by a factor of two. Each leaf sharing any coarse–fine face enters the column for its own level, including across the periodic seams. The interior column includes all remaining leaves. Entries give the volume-weighted relative L2 error in the three-component QUMOND force, normalized by the exact force in that same region.
+
+| Redshift | Base/fine cells per axis | Leaves | Coarse side | Fine side | Interior |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 49 | 8/16 | 1,408 | 9.19% | 8.84% | 6.67% |
+| 49 | 16/32 | 11,264 | 4.55% | 4.04% | 1.76% |
+| 19 | 8/16 | 1,408 | 9.24% | 8.63% | 6.78% |
+| 19 | 16/32 | 11,264 | 4.17% | 4.00% | 1.71% |
+
+On the finer mesh, the Newtonian force errors are 4.12%, 3.93% and 1.70% at both epochs. The largest recomputed Poisson residual over both stages and resolutions is 9.89 × 10⁻¹⁰ or less. Applying the native Laplacian to the difference between the QUMOND and Newtonian potentials recovers the phantom density to a relative error below 2.64 × 10⁻⁹. A repeat at the same epoch takes zero solver iterations. An isolated box with the same accelerations and a density rescaled by P(a)/(4π) reproduces both potentials within the test tolerance of 10⁻⁷. Restoring the old constant 4π in a temporary executable makes the epoch-coefficient test fail.
+
+These measurements use a static two-level mesh and one smooth prescribed wave. For a galaxy zoom, force convergence still needs to be measured at the comparison radii as the refinement boundary moves. The benchmark has no particles, hydrodynamic timestep or regridding. To reproduce it in a configured CPU build, use the same make variables as for RAMSES, build target `test_qumond_fixed_epoch` in `bin/`, and run `OMP_NUM_THREADS=1 ./test_qumond_fixed_epoch` there. The recorded run used Intel Fortran 2025.3 and the object configuration of Grammar build 1602168 with the revised field routine and unit driver.
