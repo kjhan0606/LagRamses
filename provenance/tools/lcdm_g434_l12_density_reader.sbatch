@@ -25,6 +25,7 @@ run_name=lcdm_g434_l12_density_reader
 coverage_revision=
 reader_revision=
 postprocess=
+early_start=0
 detailed=0
 thermal=0
 analysis_inputs=()
@@ -32,11 +33,16 @@ if [[ "$#" -eq 2 && "$1" == --coverage ]]; then
     coverage_revision=$2
     reader_revision=$coverage_revision
     run_name=lcdm_g434_l12_coverage
-elif [[ "$#" -eq 3 && "$1" =~ ^--enclosing(-detail|-thermal)?$ ]]; then
+elif [[ "$#" -eq 3 && "$1" =~ ^--enclosing(-detail|-thermal|-z99)?$ ]]; then
     reader_revision=$2
     [[ "$3" =~ ^[1-9][0-9]*$ ]]
-    postprocess=$base/analysis/lcdm_g434_enclosing_audit_$3
-    ic=$base/initial_conditions/lcdm_g434_multifluid_l12_enclosing_1596136
+    if [[ "$1" == --enclosing-z99 ]]; then
+        early_start=1
+        ic=$base/initial_conditions/lcdm_g434_enclosing_z99_$3
+    else
+        postprocess=$base/analysis/lcdm_g434_enclosing_audit_$3
+        ic=$base/initial_conditions/lcdm_g434_multifluid_l12_enclosing_1596136
+    fi
     run_name=lcdm_g434_l12_enclosing_reader
     if [[ "$1" != --enclosing ]]; then
         detailed=1
@@ -52,8 +58,9 @@ elif [[ "$#" -eq 3 && "$1" =~ ^--enclosing(-detail|-thermal)?$ ]]; then
         source_revision=d6a7f13f5b843422a20b01a9d836114fb86b0752
         executable_sha=1c0899fa6fd11c1c26b78f0e3965c08e45c33d7f555968a17c4113d9b22c76fe
     fi
+    if (( early_start )); then run_name=lcdm_g434_l12_enclosing_z99_reader; fi
 elif [[ "$#" -ne 0 ]]; then
-    printf 'usage: %s [--coverage FULL_GIT_REVISION | {--enclosing|--enclosing-detail|--enclosing-thermal} FULL_GIT_REVISION POSTPROCESS_JOB_ID]\n' "$0" >&2
+    printf 'usage: %s [--coverage FULL_GIT_REVISION | {--enclosing|--enclosing-detail|--enclosing-thermal|--enclosing-z99} FULL_GIT_REVISION IC_OR_AUDIT_JOB_ID]\n' "$0" >&2
     exit 2
 fi
 if [[ "$#" -gt 0 ]]; then
@@ -76,7 +83,10 @@ if (( thermal )); then
     test "$(git -C "$repo" show "$source_revision:patch/cuRamses/cooling_fine.kjhan.f90" | sha256sum | cut -d ' ' -f1)" = \
         "$(cat "$build/cooling_fine.sha256")"
 fi
-if [[ -n "$postprocess" ]]; then
+if (( early_start )); then
+    grep -Fxq Z99_GROUP434_IC_AND_RAW_FIELD_COMPARISON_COMPLETE "$ic/COMPLETE"
+    field_manifest=$ic/artifacts.sha256
+elif [[ -n "$postprocess" ]]; then
     grep -Fxq 'read_only_IC_analysis=complete' "$postprocess/COMPLETE"
     grep -Fxq 'source_job=1596136' "$postprocess/output_policy.txt"
     grep -Fxq "source_path=$ic" "$postprocess/output_policy.txt"
@@ -100,7 +110,8 @@ cp -p "$template" "$root/template.nml.in"
 printf '%s\n' "$source_revision" > "$root/solver_revision.txt"
 printf 'IC_source=%s\nchecksum_manifest=%s\npostprocessing=%s\n' "$ic" "$field_manifest" "$postprocess" \
     > "$root/ic_source.txt"
-awk '$2 ~ /^\.\/ics\/level_0(08|09|10|11|12)\/ic_(refmap|deltab|vel[bc][xyz]|posc[xyz]|pvar_00001)$/ {print}' \
+awk '{sub(/^\.\//, "", $2)}
+     $2 ~ /^ics\/level_0(08|09|10|11|12)\/ic_(refmap|deltab|vel[bc][xyz]|posc[xyz]|pvar_00001)$/ {print $1 "  " $2}' \
     "$field_manifest" > "$root/selected_inputs.sha256"
 awk 'seen[$2]++ {exit 1} END {if (NR != 60) exit 1}' "$root/selected_inputs.sha256"
 (cd "$ic" && sha256sum -c "$root/selected_inputs.sha256" --status)
@@ -154,6 +165,7 @@ fi
 cooling=.false.
 haardt_madau=.false.
 summary_arguments=()
+if (( early_start )); then summary_arguments+=(--expected-redshift 99); fi
 if (( thermal )); then
     cooling=.true.
     haardt_madau=.true.
@@ -183,6 +195,7 @@ else
     printf 'purpose=level-12 hydro initialization density diagnostic\nnstepmax=0 (initial coarse step possible)\nnoutput=1; aout=1.1; tout=1.0d100; foutput=fbackup=1000000000\nexpected_RAMSES_dumps=0\n' > "$root/output_policy.txt"
 fi
 if (( detailed )); then printf 'density_detail=required\n' >> "$root/output_policy.txt"; fi
+if (( early_start )); then printf 'expected_initial_redshift=99\n' >> "$root/output_policy.txt"; fi
 if (( thermal )); then
     printf 'thermal=original_equilibrium_cooling_and_background_heating\nreionization_z=8.5\nthermal_level_summary=required\n' \
         >> "$root/output_policy.txt"

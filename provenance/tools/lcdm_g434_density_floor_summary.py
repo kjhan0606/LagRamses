@@ -38,7 +38,10 @@ def parse_record(text, integer_fields, real_fields):
     return values
 
 
-def summarize(log, allow_legacy=False):
+def summarize(log, allow_legacy=False, expected_redshift=None):
+    aexp = unique_logged_value(r"^\s*aexp=\s*(\S+) H0=\s*\S+ km s-1 Mpc-1$", log)
+    if expected_redshift is not None and not math.isclose(aexp, 1/(1+expected_redshift), rel_tol=5e-4):
+        raise ValueError(f"RAMSES started at a={aexp:g}, expected z={expected_redshift}")
     h = unique_logged_value(r"^\s*aexp=\s*\S+ H0=\s*(\S+) km s-1 Mpc-1$", log) / 100
     omega_m = unique_logged_value(r"^\s*omega_m=\s*(\S+) omega_l=", log)
     box = unique_logged_value(r"^\s*box size=\s*(\S+) h-1 Mpc\s*$", log)
@@ -104,7 +107,7 @@ def summarize(log, allow_legacy=False):
         "status": "nonfinite_initial_density" if nonfinite else ("detailed" if detailed else "legacy_bounds_only"),
         "active_nonfinite_detections_over_all_passes": nonfinite if detailed else None,
         "mass_unit_msun": mass_unit,
-        "cosmology": {"h": h, "omega_m": omega_m, "box_h_inv_Mpc": box},
+        "cosmology": {"h": h, "omega_m": omega_m, "box_h_inv_Mpc": box, "initial_aexp": aexp},
         "levels": rows,
         "total_leaf_added_mass_bound_msun": sum(row["leaf_added_mass_bound_msun"] for row in rows),
         "total_leaf_added_mass_msun": sum(row["leaf_added_mass_msun"] for row in rows) if detailed else None,
@@ -144,12 +147,14 @@ def main():
     parser.add_argument("log", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--allow-legacy", action="store_true", help="Allow upper bounds from a log without detailed counts")
+    parser.add_argument("--expected-redshift", type=int, choices=(49, 99),
+                        help="Check the starting scale factor reported by RAMSES")
     parser.add_argument("--expect-thermal", action="store_true", help="Verify thermal initialization and one cooling step")
     parser.add_argument("--require-thermal-budget", action="store_true",
                         help="Verify thermal initialization and require the AMR energy summary")
     args = parser.parse_args()
     log = args.log.read_text()
-    report = summarize(log, args.allow_legacy)
+    report = summarize(log, args.allow_legacy, args.expected_redshift)
     if args.expect_thermal or args.require_thermal_budget:
         table_updates = log.count("Computing new cooling table")
         if "Computing cooling model" not in log or table_updates == 0:
