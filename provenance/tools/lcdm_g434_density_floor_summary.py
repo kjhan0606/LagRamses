@@ -13,7 +13,8 @@ BASE = "[RAR_IC_DENSITY]"
 DETAIL = "[RAR_IC_DENSITY_DETAIL]"
 THERMAL = "[RAR_COOLING_LEVEL]"
 RHO_CRIT_H2 = 1.88e-29
-MPC_CM = 3.0856776e24
+# The Group 434 builds compile patch/cuRamses/units.f90.
+MPC_CM = 3.08e24
 MSUN_G = 1.98847e33
 
 
