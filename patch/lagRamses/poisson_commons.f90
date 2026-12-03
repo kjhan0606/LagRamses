@@ -163,11 +163,13 @@ contains
   end subroutine qumond_record_kick
 
   subroutine qumond_history_enter(stage,ilevel)
+    use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
 #include "amr_index.h"
     integer,intent(in)::stage,ilevel
     character(len=8)::env
     integer::status,lev,g,grid,child,cell
     integer,allocatable::levels(:)
+    logical::frozen_publication
     call qumond_history_configure()
     if(.not.qh_enabled)return
     if(stage<1.or.stage>2)call clean_stop
@@ -175,11 +177,28 @@ contains
     write(*,*) 'QUMOND stage history: GPU build unsupported'
     call clean_stop
 #endif
-    if(ncpu/=1.or.cosmo.or.nrestart/=0.or.nremap/=0.or.(.not.static.and..not.qh_evolve).or. &
+    frozen_publication=qh_publish.and.static.and..not.qh_evolve
+    if(ncpu/=1.or.nrestart/=0.or.nremap/=0.or.(.not.static.and..not.qh_evolve).or. &
          (.not.use_mond.and..not.qh_publish).or.mond_type/=1.or.bimond_twin_matter.or. &
-         nlevelmax/=levelmin+1.or.any(nsubcycle(levelmin:nlevelmax)/=1).or..not.use_fftw)then
-       write(*,*) 'QUMOND stage history requires serial fixed two-level static CPU FFTW, no restart/remap/subcycling'
+         nlevelmax<=levelmin.or.any(nsubcycle(levelmin:nlevelmax)/=1).or..not.use_fftw)then
+       write(*,*) 'QUMOND stage history requires serial fixed AMR, CPU FFTW and no restart/remap/subcycling'
        call clean_stop
+    endif
+    if(.not.frozen_publication.and.(cosmo.or.nlevelmax/=levelmin+1))then
+       write(*,*) 'QUMOND cosmology or additional AMR levels require frozen-source composite publication'
+       call clean_stop
+    endif
+    if(cosmo)then
+       ! The supplied gas represents all gravitating matter in a unit comoving box.
+       ! The cosmological clock alone does not evolve the prescribed density.
+       if(.not.all(ieee_is_finite([aexp,h0,boxlen_ini,omega_b,omega_m])).or. &
+            min(aexp,h0,boxlen_ini,omega_m)<=0d0.or.boxlen/=1d0.or.abs(omega_b-omega_m)>1d-10*omega_m.or. &
+            gravity_type/=0.or.use_neutrino.or.omega_nu/=0d0.or.use_bimond.or.de_perturb.or. &
+            use_coupled_de.or.use_quintessence.or.use_kessence.or.use_chaplygin.or.use_rvm.or. &
+            use_horndeski.or.use_ede.or.w0/=-1d0.or.wa/=0d0)then
+          write(*,*) 'Cosmological composite publication requires baryons only, a Lambda background and a unit code box'
+          call clean_stop
+       endif
     endif
     if(qh_evolve)then
        if(static.or.remap_thresh>0d0.or.lb_force_remap.or.use_sgs.or.pressure_fix.or. &
@@ -213,7 +232,8 @@ contains
        endif
     endif
     allocate(levels(size(xg,1)));levels=0
-    do lev=levelmin,nlevelmax
+    ! The native face lookup descends from the root, including covered ancestors below levelmin.
+    do lev=1,nlevelmax
        do g=1,active(lev)%ngrid
           levels(active(lev)%igrid(g))=lev
        enddo
@@ -226,7 +246,7 @@ contains
        qh_current=0d0;qh_previous=0d0;qh_time=0d0;qh_old_time=0d0;qh_valid=.false.
        qh_epoch=-1
        qh_grid_level=levels;qh_son=son;qh_xg=0d0;qh_cell_level=0
-       do lev=levelmin,nlevelmax
+       do lev=1,nlevelmax
           do g=1,active(lev)%ngrid
              grid=active(lev)%igrid(g)
              qh_xg(grid,:)=xg(grid,:)
@@ -237,7 +257,7 @@ contains
           enddo
        enddo
     else
-       if(size(phi)/=size(qh_current,1).or.size(xg,1)/=size(qh_grid_level))then
+       if(size(phi)/=size(qh_current,1).or.size(xg,1)/=size(qh_grid_level).or.size(son)/=size(qh_son))then
           write(*,*) 'QUMOND stage history: allocation changed; reconstruction not implemented'
           call clean_stop
        endif
@@ -253,7 +273,7 @@ contains
           endif
        enddo
        do cell=1,size(phi)
-          if(qh_cell_level(cell)==0)cycle
+          if(cell>ncoarse.and.qh_cell_level(cell)==0)cycle
           if(son(cell)/=qh_son(cell))then
              write(*,*) 'QUMOND stage history: refinement changed; reconstruction not implemented'
              call clean_stop

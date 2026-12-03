@@ -43,7 +43,7 @@ contains
     real(dp)::point(3),delta(3),w,det,mat(3,3),scale
     ierr=1
     if(ndim/=3.or.ncpu/=1.or.nx/=1.or.ny/=1.or.nz/=1.or.simple_boundary.or. &
-         nlevelmax/=levelmin+1.or.levelmin<2.or.boxlen<=0d0)return
+         nlevelmax<=levelmin.or.levelmin<2.or.boxlen<=0d0)return
     mesh%box=boxlen
     mesh%n=0
     do lev=levelmin,nlevelmax
@@ -79,13 +79,17 @@ contains
     allocate(mesh%area(12*mesh%n),mesh%distance(12*mesh%n))
     do i=1,mesh%n
        do a=1,3
-          point=mesh%center(:,i);point(a)=point(a)+mesh%width(i)*(0.5d0+1d-7)
+          ! Probe one eighth of a cell beyond the face, inside the adjacent
+          ! octant even for a fine neighbour. A tiny offset rounds away at depth.
+          point=mesh%center(:,i);point(a)=point(a)+mesh%width(i)*0.625d0
           cell=locate_leaf(point)
           if(cell<=0)return
           j=lookup(cell)
           if(j<=0)return
           if(mesh%width(j)<mesh%width(i))then
-             if(mesh%width(i)/=2d0*mesh%width(j))return
+             if(mesh%level(j)/=mesh%level(i)+1)then
+                ierr=2;return
+             endif
              k=0
              do d=1,3
                 if(d==a)cycle
@@ -93,19 +97,23 @@ contains
              enddo
              do sgn1=-1,1,2
                 do sgn2=-1,1,2
-                   point=mesh%center(:,i);point(a)=point(a)+mesh%width(i)*(0.5d0+1d-7)
+                   point=mesh%center(:,i);point(a)=point(a)+mesh%width(i)*0.625d0
                    point(tangent(1))=point(tangent(1))+sgn1*mesh%width(i)*0.25d0
                    point(tangent(2))=point(tangent(2))+sgn2*mesh%width(i)*0.25d0
                    cell=locate_leaf(point)
                    if(cell<=0)return
                    j=lookup(cell)
                    if(j<=0)return
-                   if(mesh%width(i)/=2d0*mesh%width(j))return
+                   if(mesh%level(j)/=mesh%level(i)+1)then
+                      ierr=2;return
+                   endif
                    call append_face(i,j,a)
                 enddo
              enddo
           else
-             if(mesh%width(j)>2d0*mesh%width(i))return
+             if(mesh%level(j)<mesh%level(i)-1)then
+                ierr=2;return
+             endif
              call append_face(i,j,a)
           endif
        enddo

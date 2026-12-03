@@ -1,13 +1,18 @@
 ! Two frozen source epochs on a periodic octree. No RAMSES timestep or file I/O.
 program test_qumond_fixed_epoch
   use amr_commons, only: dp,active,son,xg,ncpu,ncoarse,levelmin,nlevelmax,boxlen, &
-       aexp,h0,boxlen_ini,omega_m,omega_l,cosmo,use_mond,a0_mond,g_ext_mond,units_time,units_length
+       aexp,h0,boxlen_ini,omega_m,omega_b,omega_l,cosmo,use_mond,a0_mond,g_ext_mond,units_time,units_length, &
+       t,nstep_coarse,mond_type,hydro,static,nsubcycle,nremap,use_fftw
   use qumond_composite, only: composite_mesh_t,composite_native_build,composite_slopes,composite_apply
-  use qumond_composite_runtime, only: qumond_fixed_epoch_fields
+  use qumond_composite_runtime, only: qumond_fixed_epoch_fields,qumond_publish_fixed_source,qumond_restore_published
+  use poisson_commons, only: phi,phi_old,rho,f,qh_publish,qh_current,qh_previous, &
+       qh_valid,qh_epoch,qh_time,qh_old_time,qumond_history_enter,qumond_history_configure
+  use hydro_commons, only: uold,smallr
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
 #include "amr_index.h"
   implicit none
-  integer :: base,epoch,status
+  integer :: base,epoch,status,publication_base
+  character(len=16) :: option
   type(composite_mesh_t) :: mesh
   real(dp),parameter :: epochs(2)=[0.02d0,0.05d0]
   real(dp) :: errors(3,2),previous(3,2,2)
@@ -15,8 +20,14 @@ program test_qumond_fixed_epoch
   ncpu=1;ncoarse=1;amr_block_size=8;boxlen=1d0
   omega_m=0.0493017d0;omega_l=1d0-omega_m;h0=67.36d0;boxlen_ini=25d0
   a0_mond=1.2d-8;g_ext_mond=[0d0,0.5d0*a0_mond,0d0]
+  publication_base=3
+  if(command_argument_count()>0)then
+     call get_command_argument(1,option)
+     if(option/='4'.or.command_argument_count()/=1)error stop 'optional argument 4 doubles the three-level mesh'
+     publication_base=4
+  endif
   do base=3,4
-     call populate_octree(base)
+     call populate_octree(base,1,.false.)
      call composite_native_build(mesh,status)
      if(status/=0)error stop 'native octree geometry'
      do epoch=1,size(epochs)
@@ -26,18 +37,38 @@ program test_qumond_fixed_epoch
         endif
         previous(:,:,epoch)=errors
      enddo
-     do epoch=1,nlevelmax
-        deallocate(active(epoch)%igrid)
-     enddo
-     deallocate(active,xg,son)
+     call release_octree()
   enddo
+  call populate_octree(3,2,.true.)
+  call composite_native_build(mesh,status)
+  if(status/=2)error stop 'a direct 4:1 face must fail the level-balance check'
+  call release_octree()
+  call qumond_history_configure()
+  if(qh_publish)then
+     call populate_octree(publication_base,2,.false.)
+     call composite_native_build(mesh,status)
+     if(status/=0)error stop 'three-level native geometry'
+     call check_publication(mesh)
+     print '(a)','PASS three-level frozen publication'
+  else if(command_argument_count()>0)then
+     error stop 'the publication resolution argument requires composite publication'
+  endif
   print '(a)','PASS fixed-epoch QUMOND interface regression'
 contains
-  subroutine populate_octree(level)
-    integer,intent(in) :: level
+  subroutine release_octree()
+    integer :: lev
+    do lev=1,nlevelmax
+       deallocate(active(lev)%igrid)
+    enddo
+    deallocate(active,xg,son)
+  end subroutine
+
+  subroutine populate_octree(level,extra_levels,unbalanced)
+    integer,intent(in) :: level,extra_levels
+    logical,intent(in) :: unbalanced
     integer :: capacity,lev,g,grid,child,cell,d,next_grid
     real(dp) :: position(3)
-    levelmin=level;nlevelmax=level+1
+    levelmin=level;nlevelmax=level+extra_levels
     capacity=(8**nlevelmax-1)/7
     allocate(active(nlevelmax),xg(capacity,3),son(1+8*(capacity+amr_block_size)))
     son=0;son(1)=1;xg(1,:)=0.5d0;next_grid=1
@@ -46,7 +77,7 @@ contains
        active(lev)%ngrid=0
     enddo
     active(1)%igrid(1)=1;active(1)%ngrid=1
-    do lev=1,levelmin
+    do lev=1,nlevelmax-1
        do g=1,active(lev)%ngrid
           grid=active(lev)%igrid(g)
           do child=1,8
@@ -55,6 +86,10 @@ contains
              enddo
              ! Faces normal and tangential to the wave, including periodic seams.
              if(lev==levelmin.and.(position(1)>=0.5d0.or.position(2)>=0.5d0))cycle
+             if(lev>levelmin)then
+                if(any(position(1:2)<0.125d0).or.position(2)>=0.375d0)cycle
+                if(.not.unbalanced.and.position(1)>=0.375d0)cycle
+             endif
              next_grid=next_grid+1
              cell=ICELL_OF(grid,child)
              son(cell)=next_grid;xg(next_grid,:)=position
@@ -62,6 +97,102 @@ contains
              active(lev+1)%igrid(active(lev+1)%ngrid)=next_grid
           enddo
        enddo
+    enddo
+  end subroutine
+
+  elemental real(dp) function compact_force(x) result(value)
+    real(dp),intent(in) :: x
+    real(dp),parameter :: half_width=0.25d0
+    real(dp) :: u,pi
+    pi=acos(-1d0)
+    u=(modulo(x-0.375d0+0.5d0,1d0)-0.5d0)/half_width
+    value=0d0
+    if(abs(u)<1d0)value=0.4d0*half_width/(2d0*pi)*sin(pi*u)*(1d0+cos(pi*u))
+  end function
+
+  subroutine check_publication(m)
+    type(composite_mesh_t),intent(in) :: m
+    real(dp) :: density(m%n),saved_n(m%n),saved_q(m%n),saved_force(m%n,3),saved_rho(m%n),lap(m%n)
+    real(dp) :: g_n(m%n),g_q(m%n),error2(m%n),p,a0,err(2),rn,rph
+    integer :: step,face,l,r,k,lev,g,c,parent,child,children(8),ierr
+    logical :: interface(m%n,2)
+    cosmo=.true.;omega_b=omega_m;use_mond=.true.;mond_type=1;use_fftw=.true.
+    hydro=.true.;static=.true.;nremap=0;nsubcycle=1
+    allocate(phi(size(son)),phi_old(size(son)),rho(size(son)),f(size(son),3),uold(size(son),1))
+    density=1d0-(compact_force(m%center(1,:)+0.5d0*m%width)- &
+         compact_force(m%center(1,:)-0.5d0*m%width))/m%width
+    if(minval(density)<=0d0.or.abs(sum(density*m%volume)-1d0)>1d-12)error stop 'compact source'
+    smallr=0.9d0
+    if(minval(density)>=smallr)error stop 'fixture must exercise raw prescribed gas below the hydro floor'
+    uold=0d0;uold(m%cell,1)=density
+    phi=0d0;phi_old=0d0;rho=0d0;f=0d0
+    interface=.false.
+    do face=1,m%nface
+       l=m%left(face);r=m%right(face)
+       if(m%level(l)==m%level(r))cycle
+       k=1+min(m%level(l),m%level(r))-levelmin
+       interface(l,k)=.true.;interface(r,k)=.true.
+    enddo
+    if(any(count(interface,dim=1)==0))error stop 'missing interface level pair'
+    do step=1,size(epochs)
+       aexp=epochs(step);nstep_coarse=step-1;t=real(step-1,dp)
+       call qumond_history_enter(1,levelmin)
+       call qumond_publish_fixed_source()
+       if(.not.all(qh_valid(:,levelmin:nlevelmax)).or.any(qh_epoch(:,levelmin:nlevelmax)/=nstep_coarse)) &
+            error stop 'missing potential on a published level'
+       if(any(qh_time(:,levelmin:nlevelmax)/=t).or.any(qh_old_time(:,levelmin:nlevelmax)/=0d0)) &
+            error stop 'published source times'
+       if(any(qh_current(m%cell,2)/=phi(m%cell)))error stop 'published Q potential'
+       p=1.5d0*omega_m*aexp
+       if(step==2)then
+          if(any(qh_previous(m%cell,1)/=saved_n).or.any(phi_old(m%cell)/=saved_q))error stop 'previous source epoch'
+          if(maxval(abs(qh_current(m%cell,1)-saved_n*epochs(2)/epochs(1)))>1d-7*maxval(abs(saved_n))) &
+               error stop 'Newtonian potential at second epoch'
+       endif
+       saved_n=qh_current(m%cell,1);saved_q=phi(m%cell);saved_force=f(m%cell,:);saved_rho=rho(m%cell)
+       call composite_apply(m,saved_n,lap,ierr)
+       if(ierr/=0)error stop 'Newtonian source reconstruction'
+       rn=sqrt(sum(m%volume*(lap/p-(density-1d0))**2)/sum(m%volume*(density-1d0)**2))
+       call composite_apply(m,saved_q-saved_n,lap,ierr)
+       if(ierr/=0)error stop 'phantom source reconstruction'
+       rph=sqrt(sum(m%volume*(lap/p-(rho(m%cell)-density))**2)/sum(m%volume*(rho(m%cell)-density)**2))
+       if(.not.all(ieee_is_finite([rn,rph])).or.max(rn,rph)>2d-8)error stop 'published density normalization'
+
+       a0=a0_mond*3.08d24*aexp**3/(1d12*h0*boxlen_ini)
+       g_n=p*compact_force(m%center(1,:))
+       g_q=0.5d0*(1d0+sqrt(1d0+4d0/sqrt((g_n/a0)**2+0.25d0)))*g_n
+       error2=(saved_force(:,1)-g_q)**2+saved_force(:,2)**2+saved_force(:,3)**2
+       do k=1,2
+          err(k)=sqrt(sum(m%volume*error2,mask=interface(:,k))/sum(m%volume*g_q**2,mask=interface(:,k)))
+       enddo
+       if(.not.all(ieee_is_finite(err)).or.any(err>0.5d0))error stop 'published compact force'
+       if(levelmin==4.and.any(err>0.15d0))error stop 'refined compact force regression'
+
+       ! Restore the hierarchy as the refined-level gravity hook does after rho_fine.
+       phi=-1d0;rho=-1d0;f=-1d0
+       do lev=levelmin+1,nlevelmax
+          call qumond_history_enter(1,lev)
+          call qumond_restore_published()
+       enddo
+       if(any(phi(m%cell)/=saved_q).or.any(f(m%cell,:)/=saved_force).or.any(rho(m%cell)/=saved_rho)) &
+            error stop 'restored leaf fields'
+       if(abs(rho(1)-1d0)>1d-12)error stop 'restricted box density'
+       do lev=1,nlevelmax-1
+          do g=1,active(lev)%ngrid
+             do c=1,8
+                parent=ICELL_OF(active(lev)%igrid(g),c)
+                if(son(parent)==0)cycle
+                do child=1,8
+                   children(child)=ICELL_OF(son(parent),child)
+                enddo
+                if(abs(rho(parent)-sum(rho(children))/8)>1d-13.or. &
+                     abs(phi(parent)-sum(phi(children))/8)>1d-13.or. &
+                     any(abs(f(parent,:)-sum(f(children,:),dim=1)/8)>1d-13))error stop 'covered cell restriction'
+             enddo
+          enddo
+       enddo
+       print '(a,2i8,f7.3,4es13.5)','three levels: base, leaves, a, interface errors, N/phantom source residuals ', &
+            levelmin,m%n,aexp,err,rn,rph
     enddo
   end subroutine
 

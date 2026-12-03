@@ -21,6 +21,7 @@ module qumond_composite_runtime
   real(dp),allocatable :: saved_phi(:),saved_force(:,:),saved_rho(:)
   real(dp),allocatable :: saved_gas(:)
   real(dp) :: saved_time=-huge(1d0),physical_rho_max=0d0,evolution_start=0d0,evolution_dt=0d0
+  real(dp) :: published_aexp=0d0
   logical :: evolution_open=.false.
   integer :: export_count=0,evolution_epoch=-1
   integer :: published_epoch=-1
@@ -109,7 +110,12 @@ contains
             call fail('nonpositive raw evolving gas internal energy')
     endif
     allocate(density(mesh%n),pn(mesh%n),pq(mesh%n),phantom(mesh%n),gradient(3,mesh%n))
-    density=max(uold(mesh%cell,1),smallr)
+    if(cosmo)then
+       density=uold(mesh%cell,1)
+       if(any(density<0d0))call fail('negative prescribed cosmological gas density')
+    else
+       density=max(uold(mesh%cell,1),smallr)
+    endif
     if(gravity_type<0)then
        do lev=levelmin,nlevelmax
           k=0
@@ -190,6 +196,7 @@ contains
     enddo
     published_epoch=nstep_coarse
     published_generation=source_generation
+    if(cosmo)published_aexp=aexp
     saved_time=t
     if(qh_evolve)then
        if(.not.allocated(saved_gas))allocate(saved_gas(mesh%n))
@@ -209,6 +216,7 @@ contains
        open(newunit=unit,file=trim(leaf_file),status='new',action='write',iostat=ierr)
        if(ierr/=0)call fail('leaf export exists or cannot be created')
        write(unit,'(A,5(1X,ES24.16))') '# constants',fourpi,a0,external
+       if(cosmo)write(unit,'(A,1X,ES24.16)') '# source_aexp',published_aexp
        if(qh_evolve)write(unit,'(A,1X,I0,1X,ES24.16)') '# epoch',nstep_coarse,t
        do i=1,mesh%n
           write(unit,'(2(I0,1X),11(ES24.16,1X))') mesh%cell(i),mesh%level(i),mesh%center(:,i), &
@@ -507,6 +515,7 @@ contains
 
   subroutine qumond_restore_published()
     if(.not.allocated(saved_phi).or.published_epoch/=nstep_coarse)call fail('stale publication')
+    if(cosmo.and.aexp/=published_aexp)call fail('scale factor changed since gravity publication')
     phi=saved_phi;f=saved_force;rho=saved_rho
   end subroutine
 

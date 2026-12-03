@@ -845,6 +845,16 @@ test_qumond_fixed_epoch.o: ../tests/test_qumond_fixed_epoch.f90 qumond_composite
 	$(F90) $(FFLAGS) -c $< -o $@
 test_qumond_fixed_epoch: $(MODOBJ) $(AMRLIB) $(CUDA_OBJS) test_qumond_fixed_epoch.o
 	$(F90) $^ -o $@ $(LIBS)
+.PHONY: check_qumond_fixed_epoch
+check_qumond_fixed_epoch: test_qumond_fixed_epoch
+	@set -e; export OMP_NUM_THREADS=1 RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1; \
+	export RAR_QUMOND_COMPOSITE_EVOLVE=0 RAR_QUMOND_STELLAR_SOURCES=0 RAR_QUMOND_SINK_SOURCES=0 \
+	       RAR_QUMOND_COMPOSITE_EXPORT=0 RAR_QUMOND_COMPOSITE_CONTINUUM=0; \
+	for resolution in '' 4; do \
+	  log=$$(./test_qumond_fixed_epoch $$resolution) || { echo "$$log"; exit 1; }; \
+	  printf '%s\n' "$$log"; \
+	  printf '%s\n' "$$log" | grep -Fxq 'PASS three-level frozen publication'; \
+	done
 ifeq ($(PHASE0_STELLAR_ENRICHMENT),1)
 qumond_composite_runtime.o: stellar_enrichment_config.o
 endif
