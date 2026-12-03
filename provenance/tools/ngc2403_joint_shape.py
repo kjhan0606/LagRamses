@@ -5,6 +5,7 @@ import csv
 import io
 from itertools import combinations, product
 from pathlib import Path
+from statistics import NormalDist
 
 import numpy as np
 from scipy.linalg import solve_triangular
@@ -83,7 +84,7 @@ def radial_tests(radius):
                 yield "single bin", width, 0., label
 
 
-def measure(rings, haloes):
+def model_profiles(rings, haloes):
     nominal = haloes[haloes["distance_mpc"] == 3.16]
     offsets = {(h["stellar_offset_dex"], h["c_offset_dex"]) for h in nominal}
     if len(nominal) != 9 or offsets != set(product((-.15, 0., .15), (-.11, 0., .11))):
@@ -92,8 +93,6 @@ def measure(rings, haloes):
     radius, speed, error = (ref[k] for k in ("radius_kpc", "vobs", "sigma_vobs"))
     if len(radius) != 64 or not np.all(np.isfinite([radius,speed,error])) or np.any(np.minimum(speed,error) <= 0):
         raise ValueError("Unexpected NGC 2403 ring sample")
-    sigma = 2*error/(np.log(10)*speed)
-    observed = 2*np.log10(speed) - np.log10(radius)
     profiles = []
     for ml in (0.29, 0.41, 0.5, 0.7):
         tab = np.sort(rings[rings["stellar_ml"] == ml], order="radius_kpc")
@@ -109,12 +108,24 @@ def measure(rings, haloes):
                 raise ValueError("Nonfinite model acceleration")
             profiles.append((ml, ds, dc, q, n))
 
+    return radius, speed, error, profiles
+
+
+def ring_covariances(radius, sigma):
     covariance = {}
     for length in (0., 0.5, 2.):
         corr = np.eye(len(radius))
         if length:
             corr = 0.5*corr + 0.5*np.exp(-np.abs(radius[:,None]-radius[None,:])/length)
         covariance[length] = sigma[:, None] * corr * sigma[None, :]
+    return covariance
+
+
+def measure(rings, haloes):
+    radius, speed, error, profiles = model_profiles(rings, haloes)
+    sigma = 2*error/(np.log(10)*speed)
+    observed = 2*np.log10(speed) - np.log10(radius)
+    covariance = ring_covariances(radius, sigma)
     for kind, width, origin, label in radial_tests(radius):
         select = np.ones(len(radius), dtype=bool) if label is None else np.floor(radius/width) == label
         radii = radius[select]
@@ -138,9 +149,49 @@ def measure(rings, haloes):
                            concentration_offset_dex=dc, **bounds, **scores(T, observed[select], q[select], n[select]))
 
 
+
+def closest_model_pair(q_curves, nfw_curves, allowed):
+    """Return the closest allowed pair of whitened shape predictions."""
+    q_index, n_index = np.nonzero(allowed)
+    if not len(q_index):
+        raise ValueError("No admissible pairing of QUMOND and halo predictions")
+    distances = np.linalg.norm(q_curves[q_index] - nfw_curves[n_index], axis=1)
+    index = np.argmin(distances)
+    return q_index[index], n_index[index], float(distances[index])
+
+
+def family_separation(rings, haloes):
+    radius, speed, error, profiles = model_profiles(rings, haloes)
+    sigma = 2 * error / (np.log(10) * speed)
+    covariance = ring_covariances(radius, sigma)
+    q_profiles = {ml: q for ml, ds, dc, q, _ in profiles if ds == dc == 0.}
+    q_ml = np.array(list(q_profiles))
+    nfw_ml = np.array([ml for ml, *_ in profiles])
+    shared_ml = q_ml[:, None] == nfw_ml
+    for kind, width, origin, label in radial_tests(radius):
+        if label is not None:
+            continue
+        windows, _ = contrasts(radius, width, origin)
+        for length, cov in covariance.items():
+            transform = shape_coordinates(windows, np.linalg.cholesky(cov))
+            q = np.stack(list(q_profiles.values())) @ transform.T
+            nfw = np.stack([row[-1] for row in profiles]) @ transform.T
+            for assumption, allowed in (("shared stellar M/L", shared_ml),
+                                        ("independent stellar M/L", np.ones_like(shared_ml))):
+                q_index, nfw_index, distance = closest_model_pair(q, nfw, allowed)
+                ml, ds, dc, _, _ = profiles[nfw_index]
+                yield dict(scope=kind, width_kpc=width, origin_kpc=origin, rank=len(transform),
+                           correlation_length_kpc=length, stellar_ml_assumption=assumption,
+                           admissible_pairs=int(allowed.sum()), qumond_ml=q_ml[q_index], nfw_ml=ml,
+                           nfw_stellar_offset_dex=ds, nfw_concentration_offset_dex=dc,
+                           closest_pair_distance=distance,
+                           worst_pair_balanced_accuracy_ceiling=NormalDist().cdf(distance/2))
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("output", type=Path)
+    cli.add_argument("--family-separation", action="store_true")
     args = cli.parse_args()
     data, _ = read_rings(HALO_CURVES)
     directory = RESULTS / HALO_CURVES
@@ -149,7 +200,8 @@ def main():
     if sha256(path) != hashes[path.name]:
         raise ValueError("Halo table checksum mismatch")
     haloes = np.genfromtxt(io.BytesIO(path.read_bytes()), names=True, delimiter=",")
-    rows = list(measure(data, haloes))
+    analysis = family_separation if args.family_separation else measure
+    rows = list(analysis(data, haloes))
     with args.output.open("x", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator="\n")
         writer.writeheader()

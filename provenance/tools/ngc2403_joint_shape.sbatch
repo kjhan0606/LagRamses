@@ -13,6 +13,12 @@ umask 077
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 revision=${1:?Pass the full RAR commit}
+mode=${2:-matched}
+case "$mode" in
+    matched) output=joint_shape.csv; options=() ;;
+    family) output=family_separation.csv; options=(--family-separation) ;;
+    *) echo "Unknown comparison mode: $mode" >&2; exit 2 ;;
+esac
 test "$(git -C "$repo" rev-parse --verify "$revision^{commit}")" = "$revision"
 cmp "$0" <(git -C "$repo" show "$revision:provenance/tools/ngc2403_joint_shape.sbatch")
 root=$base/analysis/ngc2403_joint_shape_${SLURM_JOB_ID:?}
@@ -30,7 +36,7 @@ cp "$0" job.sbatch
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 export MPLCONFIGDIR="$root/mpl-cache"
 srun --ntasks=1 --cpu-bind=cores env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B \
-    revision/provenance/tools/ngc2403_joint_shape.py joint_shape.csv
-sha256sum joint_shape.csv revision.txt job.sbatch > artifacts.sha256
+    revision/provenance/tools/ngc2403_joint_shape.py "$output" "${options[@]}"
+sha256sum "$output" revision.txt job.sbatch > artifacts.sha256
 sha256sum -c --status artifacts.sha256
 printf 'JOINT_SHAPE_COMPLETE\n' > COMPLETE

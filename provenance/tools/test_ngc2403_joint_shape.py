@@ -5,7 +5,7 @@ import unittest
 import numpy as np
 from scipy.optimize import linprog
 
-from ngc2403_joint_shape import box_contact, contrasts, interval_triplets, scores, shape_coordinates
+from ngc2403_joint_shape import box_contact, closest_model_pair, contrasts, interval_triplets, scores, shape_coordinates
 
 
 class JointShapeTest(unittest.TestCase):
@@ -49,6 +49,15 @@ class JointShapeTest(unittest.TestCase):
             self.assertAlmostEqual(bounds['box_contact'], fit.fun)
             self.assertLess(bounds['left_kpc'], bounds['middle_kpc'])
             self.assertLess(bounds['middle_kpc'], bounds['right_kpc'])
+
+    def test_exact_pair_overlap_can_require_different_stellar_normalizations(self):
+        qumond = np.array([[0., 0.], [3., 0.]])
+        halo = np.array([[3., 0.], [.5, 0.]])
+        shared = np.eye(2, dtype=bool)
+        self.assertEqual(closest_model_pair(qumond, halo, shared), (1, 1, 2.5))
+        self.assertEqual(closest_model_pair(qumond, halo, np.ones_like(shared)), (1, 0, 0.))
+        with self.assertRaisesRegex(ValueError, "No admissible pairing"):
+            closest_model_pair(qumond, halo, np.zeros_like(shared))
 
     def test_no_shape_with_two_rings_per_bin(self):
         r = np.array([1., 1.1, 2., 2.2, 3.])
