@@ -24,7 +24,9 @@ def write_inputs(root):
         header = HEADER.pack(n, n, n, BOX_MPC/n, 0., 0., 0., .02, OMEGA, 1.-OMEGA, H0, OMEGA)
         z, y, x = (np.indices((n, n, n)) + .5)/n
         delta = (.12*np.cos(2*np.pi*x) + .04*np.sin(2*np.pi*y))*np.sinc(1/n)
-        extent = {3: .195, 4: .10, 5: 0.}[level]
+        # Mark the central 2^3 cells at each refined level so the required
+        # proper-nesting buffer still leaves level-3 cells in the small box.
+        extent = {3: .125, 4: .0625, 5: 0.}[level]
         mask = np.maximum.reduce([abs(x-.5), abs(y-.5), abs(z-.5)]) < extent
         fields = dict(deltab=delta, velbx=8*np.sin(2*np.pi*x), velby=3*np.cos(2*np.pi*y),
                       velbz=np.ones_like(x), tempb=np.zeros_like(x), refmap=mask)

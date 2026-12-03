@@ -42,13 +42,14 @@
  levelmin=3
  levelmax=5
  boxlen=1.
- nexpand=1
+ nexpand=5*0
  ngridtot=15000
  nparttot=0
 /
 &REFINE_PARAMS
  ivar_refine=0
- m_refine=3*8.
+ ic_refmap_fixed=.true.
+ m_refine=5*-1.
 /
 &HYDRO_PARAMS
  gamma=1.6666666666666667
