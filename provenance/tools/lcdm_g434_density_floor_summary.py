@@ -38,7 +38,7 @@ def parse_record(text, integer_fields, real_fields):
     return values
 
 
-def summarize(log, allow_legacy=False, expected_redshift=None):
+def summarize(log, allow_legacy=False, expected_redshift=None, levels=LEVELS):
     aexp = unique_logged_value(r"^\s*aexp=\s*(\S+) H0=\s*\S+ km s-1 Mpc-1$", log)
     if expected_redshift is not None and not math.isclose(aexp, 1/(1+expected_redshift), rel_tol=5e-4):
         raise ValueError(f"RAMSES started at a={aexp:g}, expected z={expected_redshift}")
@@ -49,7 +49,7 @@ def summarize(log, allow_legacy=False, expected_redshift=None):
     # the volume of a unit comoving box, so the factors cancel.
     mass_unit = omega_m * RHO_CRIT_H2 * (box * MPC_CM)**3 / h / MSUN_G
 
-    history = {level: [] for level in LEVELS}
+    history = {level: [] for level in levels}
     pending = None
     for line in log.splitlines():
         line = line.lstrip()
@@ -86,8 +86,8 @@ def summarize(log, allow_legacy=False, expected_redshift=None):
     if pending is not None and not allow_legacy:
         raise ValueError("Missing detail for the last density initialization pass")
     if any(not passes for passes in history.values()):
-        raise ValueError("Missing one or more Group 434 levels")
-    rows = [history[level][-1].copy() for level in LEVELS]
+        raise ValueError("Missing one or more expected refinement levels")
+    rows = [history[level][-1].copy() for level in levels]
     detail_count = sum("leaf_added_mass_code" in row for passes in history.values() for row in passes)
     if detail_count not in (0, sum(len(passes) for passes in history.values())):
         raise ValueError("Mixed legacy and detailed density outputs")

@@ -1,0 +1,130 @@
+{
+  "scope": "Direct gas density correction during initialization, before evolution.",
+  "z49": {
+    "run": "lcdm_g205_multifluid_l11_density_diag_1290049",
+    "ranks": 4,
+    "input_sha256": {
+      "run.log": "59f4f76f5efdc772e04e6c474914e2d6b25aedbbdb825a3255873290f00ecad7",
+      "effective.nml": "a1927fcfbbef7e51e5442d2f2079be0f1d330b89ea21579dea69ec57b338941b",
+      "ramses_final3d": "1f9b29d95bfbc2e5c7f83948a6d2cd011640366c3ad493178c562c65d5fab4e5"
+    },
+    "scope": "Final initialization pass per level, unit code box, before evolution.",
+    "status": "legacy_bounds_only",
+    "active_nonfinite_detections_over_all_passes": null,
+    "mass_unit_msun": 2018456790869672.5,
+    "cosmology": {
+      "h": 0.6736,
+      "omega_m": 0.315,
+      "box_h_inv_Mpc": 25.0,
+      "initial_aexp": 0.02
+    },
+    "levels": [
+      {
+        "level": 8,
+        "active_floored": 0,
+        "leaf_floored": 0,
+        "dfact": 1.0,
+        "minimum": 0.040978547,
+        "floor": 0.0156513333,
+        "initialization_passes_on_level": 4,
+        "leaf_added_mass_bound_msun": 0.0
+      },
+      {
+        "level": 9,
+        "active_floored": 0,
+        "leaf_floored": 0,
+        "dfact": 1.0,
+        "minimum": 0.0579537977,
+        "floor": 0.0156513333,
+        "initialization_passes_on_level": 3,
+        "leaf_added_mass_bound_msun": 0.0
+      },
+      {
+        "level": 10,
+        "active_floored": 0,
+        "leaf_floored": 0,
+        "dfact": 1.0,
+        "minimum": 0.0228677054,
+        "floor": 0.0156513333,
+        "initialization_passes_on_level": 2,
+        "leaf_added_mass_bound_msun": 0.0
+      },
+      {
+        "level": 11,
+        "active_floored": 19,
+        "leaf_floored": 19,
+        "dfact": 1.0,
+        "minimum": -0.00198446684,
+        "floor": 0.0156513333,
+        "initialization_passes_on_level": 1,
+        "leaf_added_mass_bound_msun": 78736.91042711298
+      }
+    ],
+    "total_leaf_added_mass_bound_msun": 78736.91042711298,
+    "total_leaf_added_mass_msun": null
+  },
+  "z99": {
+    "run": "lcdm_g205_multifluid_l11_z99_highk_reader_1290755",
+    "ranks": 4,
+    "input_sha256": {
+      "run.log": "362b9ce404efc9c9fcf6dc6a15d903ed64bed52c11b15d16da46c37e6d42045c",
+      "effective.nml": "a1927fcfbbef7e51e5442d2f2079be0f1d330b89ea21579dea69ec57b338941b",
+      "ramses_final3d": "1f9b29d95bfbc2e5c7f83948a6d2cd011640366c3ad493178c562c65d5fab4e5"
+    },
+    "scope": "Final initialization pass per level, unit code box, before evolution.",
+    "status": "legacy_bounds_only",
+    "active_nonfinite_detections_over_all_passes": null,
+    "mass_unit_msun": 2018456790869672.5,
+    "cosmology": {
+      "h": 0.6736,
+      "omega_m": 0.315,
+      "box_h_inv_Mpc": 25.0,
+      "initial_aexp": 0.01
+    },
+    "levels": [
+      {
+        "level": 8,
+        "active_floored": 0,
+        "leaf_floored": 0,
+        "dfact": 1.0,
+        "minimum": 0.106465719,
+        "floor": 0.0156513333,
+        "initialization_passes_on_level": 4,
+        "leaf_added_mass_bound_msun": 0.0
+      },
+      {
+        "level": 9,
+        "active_floored": 0,
+        "leaf_floored": 0,
+        "dfact": 1.0,
+        "minimum": 0.113807469,
+        "floor": 0.0156513333,
+        "initialization_passes_on_level": 3,
+        "leaf_added_mass_bound_msun": 0.0
+      },
+      {
+        "level": 10,
+        "active_floored": 0,
+        "leaf_floored": 0,
+        "dfact": 1.0,
+        "minimum": 0.0985500922,
+        "floor": 0.0156513333,
+        "initialization_passes_on_level": 2,
+        "leaf_added_mass_bound_msun": 0.0
+      },
+      {
+        "level": 11,
+        "active_floored": 0,
+        "leaf_floored": 0,
+        "dfact": 1.0,
+        "minimum": 0.0882480102,
+        "floor": 0.0156513333,
+        "initialization_passes_on_level": 1,
+        "leaf_added_mass_bound_msun": 0.0
+      }
+    ],
+    "total_leaf_added_mass_bound_msun": 0.0,
+    "total_leaf_added_mass_msun": null
+  },
+  "leaf_floor_count_change_z99_minus_z49": -19
+}
