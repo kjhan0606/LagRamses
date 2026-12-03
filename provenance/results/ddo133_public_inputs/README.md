@@ -1,0 +1,19 @@
+# DDO 133 as a second external candidate
+
+DDO 52 remains the first prospective comparison. DDO 133 is a candidate for a subsequent prediction using the same primary method. DDO 133 lies outside the SPARC coordinate match and has 15 released LITTLE THINGS rings from 11 to 165 arcsec at a distance of 3.5 Mpc. The ten rings outside 1 kpc run from 66 to 165 arcsec or 1.12 to 2.80 kpc. We read only the two radius columns and the mean inclination from the released ring table. The one-kpc lower radius is a planning selection shared with earlier pilot work. The shape statistic and final ring selection still depend on the checked mass map and available angular resolution. [Coordinate crossmatch](../rar_feature_sample_20261203/summary.json) · [Iorio et al., Tables 1 and 2](https://arxiv.org/html/1611.03865#S2.T1)
+
+The published kinematic analysis used a robust-weighted cube with a beam near 12.4 × 10.8 arcsec. The 11-arcsec ring spacing is smaller than the major axis of the sky beam. The intrinsic radial resolution also depends on deprojection and the relative beam and disc orientation. Adjacent ring velocities require allowance for covariance. Iorio et al. give a mean inclination of 38.9 degrees and use a radially varying position angle. The inner position angle approaches 20 degrees and the outer disc approaches zero. Their analysis reports evidence of bar-region noncircular motion. A mass-model sensitivity calculation should retain the azimuthal information, check both reductions of the H I map, and propagate the geometry uncertainty into the velocity comparison. [Iorio et al., DDO 133 notes](https://arxiv.org/html/1611.03865#S5)
+
+The DDO 47 alternative extends to 5.29 kpc. The same release flags the circular speeds inside 120 arcsec as uncertain because of noncircular motion and a large H I hole on the approaching side. The NRAO page supplies optical photometry and lists no IRAC data. The combination makes DDO 47 an alternate for an outer-disc comparison with its own stellar mass calibration. The addition of DDO 133 or DDO 47 to the final test sample requires a recorded selection and prediction before reading the local circular-speed contrast. [DDO 47 data](https://science.nrao.edu/science/surveys/littlethings/data/d47.html) · [Iorio et al., galaxy notes](https://arxiv.org/html/1611.03865#S5)
+
+## Verified files
+
+The three public files are stored under /home/kjhan/BackUP/rar/data/littlethings/ddo133. FITS verification passed and all three headers define celestial coordinates.
+
+| File | Verified map format |
+| --- | --- |
+| DDO133_NA_X0_P_R.FITS | Primary-beam-corrected natural-weighted H I moment zero, 1024 × 1024, Jy beam⁻¹ m s⁻¹ |
+| DDO133_R_X0_P_R.FITS | Primary-beam-corrected robust-weighted H I moment zero, 1024 × 1024, Jy beam⁻¹ m s⁻¹ |
+| ddo133_irac1.fits | Spitzer IRAC channel 1, 1983 × 1964, MJy sr⁻¹ |
+
+The restoring beams from the AIPS CLEAN headers are 19.17 × 18.13 arcsec at PA −83.95 degrees for the natural map and 12.36 × 10.78 arcsec at PA −87.87 degrees for the robust map. The maps are observation products. Deriving a baryonic mass map requires foreground masking and sky subtraction for the stellar light, H I flux conversion and helium correction, and an adopted three-dimensional disc geometry. The archive here records the file identities and does not use the released velocity values. [Original H I maps](https://things.cv.nrao.edu/littlethings/ddo133/HI/) · [Original IRAC data](https://science.nrao.edu/science/surveys/littlethings/data/d133.html) · [Local checksums](maps.sha256)
