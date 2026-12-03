@@ -184,15 +184,22 @@ def check_case(path, steps, dt, cooling=False):
                 max_energy_join_error_code=max_energy_join_error)
     if thermal is not None:
         report["thermal"] = thermal["statistics"]
-    return report, states
+    density = states[-1][:, 6]
+    momentum = end_kick[:, 13:16]
+    velocity = momentum / density[:, None]
+    internal_energy = end_kick[:, 16] - 0.5*np.sum(momentum*velocity, axis=1)
+    endpoint = dict(density=density, peculiar_velocity=velocity, internal_energy=internal_energy,
+                    acceleration=states[-1][:, 10:13])
+    return report, states, endpoint
 
 
 def verify(root, cooling=False):
-    stats, fields = {}, {}
+    stats, fields, endpoints = {}, {}, {}
     for name, (steps, dt) in CASES.items():
-        stats[name], fields[name] = check_case(root/name, steps, dt, cooling)
+        stats[name], fields[name], endpoints[name] = check_case(root/name, steps, dt, cooling)
     for name in ("newtonian", "qumond_half"):
         np.testing.assert_array_equal(fields[name][0][:, :8], fields["qumond"][0][:, :8])
+        np.testing.assert_array_equal(fields[name][-1][:, :6], fields["qumond"][-1][:, :6])
         np.testing.assert_allclose(stats[name]["a"][-1], stats["qumond"]["a"][-1], rtol=1e-12)
     density = fields["qumond"][-1][:, 6]
     weight = fields["qumond"][-1][:, 5]**3
@@ -206,6 +213,18 @@ def verify(root, cooling=False):
         diff = norm(q-fields["newtonian"][-1][:, col])/norm(q)
         assert diff > 0.
         stats[f"newtonian_qumond_relative_{name}_difference"] = diff
+    metrics = {}
+    for quantity, q in endpoints["qumond"].items():
+        amplitudes = [q, endpoints["qumond_half"][quantity]-q, endpoints["newtonian"][quantity]-q]
+        # Treat components of a vector as a single field with the same leaf volume.
+        reference, temporal, model_gap = (
+            norm(np.linalg.norm(value, axis=1)) if value.ndim == 2 else norm(value)
+            for value in amplitudes
+        )
+        metrics[quantity] = dict(half_step_difference_over_qumond_norm=temporal/reference if reference else None,
+                                 newtonian_difference_over_qumond_norm=model_gap/reference if reference else None,
+                                 half_step_difference_over_model_gap=temporal/model_gap if model_gap else None)
+    stats["matched_endpoint_volume_weighted_l2"] = metrics
     print(json.dumps(stats, indent=2, allow_nan=False))
 
 

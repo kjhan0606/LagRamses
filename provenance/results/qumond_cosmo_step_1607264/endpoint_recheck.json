@@ -1,0 +1,91 @@
+{
+  "newtonian": {
+    "leaves": 1016,
+    "time": [
+      -50.46518669207643,
+      -50.445186692076426,
+      -50.42518669207642
+    ],
+    "a": [
+      0.019999999552965164,
+      0.020012598145358974,
+      0.020025196737752774
+    ],
+    "mass_relative_error": 8.881784197001252e-16,
+    "frw_relative_error": 0.0020108519232411304,
+    "gravity_kick_max_relative_internal_energy_error": [
+      6.039613253960852e-14,
+      3.6193270602780103e-14
+    ],
+    "max_energy_join_error_code": 0.0
+  },
+  "qumond": {
+    "leaves": 1016,
+    "time": [
+      -50.46518669207643,
+      -50.445186692076426,
+      -50.42518669207642
+    ],
+    "a": [
+      0.019999999552965164,
+      0.020012598145358974,
+      0.020025196737752774
+    ],
+    "mass_relative_error": 8.881784197001252e-16,
+    "frw_relative_error": 0.0020108519232411304,
+    "gravity_kick_max_relative_internal_energy_error": [
+      5.728750807065808e-14,
+      3.6193270602780103e-14
+    ],
+    "max_energy_join_error_code": 0.0
+  },
+  "qumond_half": {
+    "leaves": 1016,
+    "time": [
+      -50.46518669207643,
+      -50.45518669207643,
+      -50.44518669207643,
+      -50.435186692076435,
+      -50.42518669207644
+    ],
+    "a": [
+      0.019999999552965164,
+      0.020006298849162066,
+      0.020012598145358964,
+      0.02001889744155587,
+      0.020025196737752764
+    ],
+    "mass_relative_error": 8.881784197001252e-16,
+    "frw_relative_error": 0.0020108519228276833,
+    "gravity_kick_max_relative_internal_energy_error": [
+      6.061817714453355e-14,
+      3.708144902248023e-14
+    ],
+    "max_energy_join_error_code": 0.0
+  },
+  "half_step_density_difference_relative_to_evolution": 5.273695184911105e-05,
+  "newtonian_qumond_relative_density_difference": 9.713853485753025e-08,
+  "newtonian_qumond_relative_x_force_difference": 0.4989169388946099,
+  "matched_endpoint_volume_weighted_l2": {
+    "density": {
+      "half_step_difference_over_qumond_norm": 1.5331090342336166e-09,
+      "newtonian_difference_over_qumond_norm": 9.713853485753025e-08,
+      "half_step_difference_over_model_gap": 0.015782707001728766
+    },
+    "peculiar_velocity": {
+      "half_step_difference_over_qumond_norm": 2.3760326070202398e-09,
+      "newtonian_difference_over_qumond_norm": 0.006620865431204915,
+      "half_step_difference_over_model_gap": 3.588703971873102e-07
+    },
+    "internal_energy": {
+      "half_step_difference_over_qumond_norm": 2.0035749533679704e-06,
+      "newtonian_difference_over_qumond_norm": 5.607307269473902e-06,
+      "half_step_difference_over_model_gap": 0.3573149922201344
+    },
+    "acceleration": {
+      "half_step_difference_over_qumond_norm": 2.4773681315907215e-09,
+      "newtonian_difference_over_qumond_norm": 0.48993700037859506,
+      "half_step_difference_over_model_gap": 5.056503447741963e-09
+    }
+  }
+}

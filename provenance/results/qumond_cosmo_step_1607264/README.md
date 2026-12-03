@@ -16,6 +16,19 @@ The QUMOND runs took two steps of 0.02 and four steps of 0.01 in supercomoving t
 
 The archived kick tables contain 16,256 updates over the completed steps in the three integrations. The verifier subtracts the kinetic energy before and after each kick using the density of the gas receiving the momentum increment. The largest relative change in the remaining internal energy was $6.1\times10^{-14}$. Deliberately increasing one cell's energy by $10^{-5}$ of the total cell energy triggered the check while the internal energy remained positive. The test isolates the gravity update from the preceding hydrodynamic transport. [Replay of the archived kick tables](energy_recheck.json)
 
+## Sensitivity of the final gas state to the time step
+
+We matched the cells at the common final scale factor and reconstructed gas velocity and internal energy from the momentum and total energy after the last gravity kick. The comparison uses volume-weighted L2 norms and combines all three components of the acceleration and velocity. The same scale factor and units apply to the two differences in each row. [Endpoint reanalysis](endpoint_recheck.json)
+
+| Final field | QUMOND difference on halving the step, relative to the full-step QUMOND norm | Newtonian–QUMOND difference relative to the QUMOND norm | Step-size difference divided by model difference |
+| --- | ---: | ---: | ---: |
+| Density | 1.53 × 10⁻⁹ | 9.71 × 10⁻⁸ | 0.0158 |
+| Peculiar velocity | 2.38 × 10⁻⁹ | 6.62 × 10⁻³ | 3.59 × 10⁻⁷ |
+| Internal energy density | 2.00 × 10⁻⁶ | 5.61 × 10⁻⁶ | 0.357 |
+| Acceleration | 2.48 × 10⁻⁹ | 0.490 | 5.06 × 10⁻⁹ |
+
+The step-size change is small relative to the total thermal energy, but is 36% of the small internal-energy gap between the models. The acceleration gap is much larger than the corresponding step-size sensitivity. The comparison uses one timestep pair on a fixed mesh and gives no convergence order.
+
 ## Build and reproduction
 
 Jobs 1607205 and 1607225 exhausted the 8 GiB allowance while compiling the hydro kernel. Job 1607241 rebuilt the solver at revision 503c957 and linked the matching hydro object from Grammar build 1602168. The source, compiler, command, module interfaces and object hash were checked. Startup required an explicit namelist disabling stellar enrichment. Job 1607260 completed all three integrations, but mesh expansion left no leaves at level 3. The final inputs prescribed a smaller central refinement region and kept the three-level mesh fixed. The final run used the binary built in 1607241. [Binary identity](executable.sha256) · [Kernel identity](hydro_object.sha256) · [Kernel build command](kernel_command.txt)
