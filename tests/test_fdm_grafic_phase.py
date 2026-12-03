@@ -69,10 +69,18 @@ class NativeGraficPhaseTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             run = Path(directory)
             path, mass = stage_fixture(run)
-            report = native_readback(run, mass, modes=[(2, 0, 0), (0, 0, 2)])
+            report = native_readback(run, mass, modes=[(2, 0, 0), (0, 0, 2)], report_bands=True)
             for mode in report["velocity_modes"]:
                 self.assertAlmostEqual(mode["signed_velocity_fraction"], .5, places=9)
                 self.assertAlmostEqual(mode["quadrature_fraction"], 0., places=9)
+            bands = report["velocity_bands"]
+            self.assertEqual(sum(band["fourier_mode_count"] for band in bands), 8**3 - 1)
+            self.assertIsNone(bands[0]["recovered_to_input_power"])
+            occupied = bands[2]  # |k| is exactly half the axis Nyquist wavenumber.
+            self.assertEqual(occupied["k_per_axis_nyquist_min_inclusive"], .5)
+            self.assertAlmostEqual(occupied["recovered_to_input_power"], .25, places=9)
+            self.assertAlmostEqual(occupied["in_phase_amplitude_over_input"], .5, places=9)
+            self.assertLess(occupied["residual_l2_over_input_l2"], 1e-8)
             self.assertLess(report["relative_phase_l2"], 1e-9)
             self.assertGreater(report["largest_principal_neighbor_phase_rad"], 0.)
             with h5py.File(path, "r+") as handle:

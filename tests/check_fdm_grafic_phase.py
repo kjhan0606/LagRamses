@@ -69,16 +69,22 @@ def phase_metrics(wave, density, phase):
 
 
 
-def mode_readback(wave, velocity, phase, dx, hbar_code, modes):
-    """Compare selected signed modes of the observed and expected velocity response."""
+def wave_velocity(wave, phase, dx, hbar_code):
+    """Recover the periodic centred velocity from the signed neighbour phase jumps."""
     if any(np.max(abs(np.roll(phase, -1, axis=axis) - phase)) >= np.pi for axis in range(3)):
         raise ValueError("Reference phase jumps exceed the unambiguous range")
-    recovered = []
+    velocity = np.empty((3, *wave.shape))
     for axis in range(3):
         jump = np.angle(np.roll(wave, -1, axis=axis) * np.conj(wave))
-        recovered.append(hbar_code * (jump + np.roll(jump, 1, axis=axis)) / (2 * dx))
+        velocity[axis] = hbar_code * (jump + np.roll(jump, 1, axis=axis)) / (2 * dx)
+    return velocity
+
+
+def mode_readback(wave, velocity, phase, dx, hbar_code, modes):
+    """Compare selected signed modes of the observed and expected velocity response."""
+    measured = wave_velocity(wave, phase, dx, hbar_code)
     initial_fft = np.fft.fftn(velocity, axes=(1, 2, 3))
-    measured_fft = np.fft.fftn(recovered, axes=(1, 2, 3))
+    measured_fft = np.fft.fftn(measured, axes=(1, 2, 3))
     results = []
     for mode in modes:
         q = 2 * np.pi * np.asarray(mode) / np.asarray(wave.shape)
@@ -99,7 +105,55 @@ def mode_readback(wave, velocity, phase, dx, hbar_code, modes):
     return results
 
 
-def native_readback(run, axion_mass_ev, *, modes=()):
+def velocity_bands(wave, velocity, phase, dx, hbar_code):
+    """Separate numerical loss of input power from disagreement with the phase stencil."""
+    measured = wave_velocity(wave, phase, dx, hbar_code)
+    frequencies = np.meshgrid(*(2 * np.fft.fftfreq(n) for n in wave.shape), indexing="ij", sparse=True)
+    radius = np.sqrt(sum(q**2 for q in frequencies))
+    edges = np.array([0., .25, .5, .75, 1., np.inf])
+    band = (np.searchsorted(edges, radius, side="right") - 1).ravel()
+    counts = np.bincount(band, minlength=len(edges) - 1)
+    counts[0] -= 1  # The periodic phase has no homogeneous velocity degree of freedom.
+    powers = np.zeros((5, len(edges) - 1))
+    for axis in range(3):
+        expected = (hbar_code / (2 * dx)) * (
+            np.roll(phase, -1, axis=axis) - np.roll(phase, 1, axis=axis)
+        )
+        original_fft, measured_fft, expected_fft = (
+            np.fft.fftn(field, norm="forward") for field in (velocity[axis], measured[axis], expected)
+        )
+        spectra = (abs(original_fft)**2, abs(measured_fft)**2, abs(expected_fft)**2,
+                   abs(measured_fft - expected_fft)**2, (original_fft.conj() * measured_fft).real)
+        for total, spectrum in zip(powers, spectra, strict=True):
+            spectrum[0, 0, 0] = 0.
+            total += np.bincount(band, weights=spectrum.ravel(), minlength=len(total))
+
+    total_input_power = powers[0].sum()
+    residual = np.sqrt(powers[3].sum() / total_input_power) if total_input_power > 0 else np.inf
+    if not np.isfinite(residual) or residual > 1e-8:
+        raise ValueError("Recovered FDM velocity differs from the discrete phase gradient")
+    power_floor = 1e-12 * total_input_power
+
+    records = []
+    for lo, hi, count, (original, measured, expected, error, cross) in zip(
+        edges[:-1], edges[1:], counts, powers.T, strict=True
+    ):
+        resolved_input = original > power_floor
+        records.append({
+            "k_per_axis_nyquist_min_inclusive": lo,
+            "k_per_axis_nyquist_max_exclusive": hi if np.isfinite(hi) else None,
+            "fourier_mode_count": int(count),
+            "input_velocity_power_code": original,
+            "recovered_velocity_power_code": measured,
+            "expected_discrete_velocity_power_code": expected,
+            "recovered_to_input_power": measured / original if resolved_input else None,
+            "in_phase_amplitude_over_input": cross / original if resolved_input else None,
+            "residual_l2_over_input_l2": np.sqrt(error / original) if resolved_input else None,
+        })
+    return records
+
+
+def native_readback(run, axion_mass_ev, *, modes=(), report_bands=False):
     if not np.isfinite(axion_mass_ev) or axion_mass_ev <= 0:
         raise ValueError("Expected a positive axion mass in eV")
     output = run / "output_00001"
@@ -145,6 +199,8 @@ def native_readback(run, axion_mass_ev, *, modes=()):
     report = phase_metrics(wave, density, phase)
     if modes:
         report["velocity_modes"] = mode_readback(wave, velocity_code, phase, box / size, hbar_code, modes)
+    if report_bands:
+        report["velocity_bands"] = velocity_bands(wave, velocity_code, phase, box / size, hbar_code)
     return dict(mesh=size, scale_factor=aexp, axion_mass_ev=axion_mass_ev, hbar_code=hbar_code, **report)
 
 
@@ -153,5 +209,7 @@ if __name__ == "__main__":
     parser.add_argument("run", type=Path)
     parser.add_argument("axion_mass_ev", type=float)
     parser.add_argument("--mode", type=int, nargs=3, action="append", default=[])
+    parser.add_argument("--velocity-bands", action="store_true", help="Also measure signed velocity and power in Fourier shells")
     args = parser.parse_args()
-    print(json.dumps(native_readback(args.run, args.axion_mass_ev, modes=args.mode), indent=2, allow_nan=False))
+    report = native_readback(args.run, args.axion_mass_ev, modes=args.mode, report_bands=args.velocity_bands)
+    print(json.dumps(report, indent=2, allow_nan=False))

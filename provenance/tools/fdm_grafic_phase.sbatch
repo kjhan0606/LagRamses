@@ -74,7 +74,7 @@ test "$(find . -maxdepth 1 -type d -name 'output_[0-9]*' | wc -l)" -eq 1
 test -z "$(find . -maxdepth 1 -type d -name 'backup_[0-9]*' -print -quit)"
 test -f output_00001/COMPLETE
 test "$(stat -c %s output_00001/data_00001.h5)" -le "$((32*1024**2))"
-env -u LD_LIBRARY_PATH "$python" -B tests/check_fdm_grafic_phase.py "$root" 1e-22 --mode 1 0 0 --mode 0 0 8 > summary.json
+env -u LD_LIBRARY_PATH "$python" -B tests/check_fdm_grafic_phase.py "$root" 1e-22 --mode 1 0 0 --mode 0 0 8 --velocity-bands > summary.json
 sha256sum -c --status inputs.sha256
 sha256sum run.log summary.json output_00001/{info_00001.txt,data_00001.h5} > results.sha256
 printf 'FDM_SIGNED_PHASE_VERIFIED\n' > COMPLETE
