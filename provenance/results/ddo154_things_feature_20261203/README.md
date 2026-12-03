@@ -15,6 +15,8 @@ Iorio's pressure correction changes the contrast by −0.0074 dex at catalogue r
 
 Reproduce this result with the original [de Blok et al. arXiv source archive](https://arxiv.org/src/0810.2100). The script reads the relevant vectors as text and verifies the two PostScript hashes. Run it from the lagRamses checkout.
 
+The adopted inclination from the summary panel supports a separate projection sensitivity on both radius assignments. [Inclination results](../ddo154_things_inclination_20261203/README.md)
+
 ```sh
 python provenance/tools/ddo154_things_feature.py \
   /path/to/deblok-src.tar \
