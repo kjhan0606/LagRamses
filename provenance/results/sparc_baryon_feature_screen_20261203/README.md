@@ -24,6 +24,8 @@ NGC 2903 is useful for testing whether a stellar mass feature can be distinguish
 
 The [ESO 444-G084 mask and flux audit](../eso444_mhongoose_hi_20261203/README.md) now supplies measured H I profiles at two resolutions and both literature geometries.
 
+The [kinematic provenance check](../eso444_kinematics_crosscheck_20261203/README.md) traced the SPARC curve to the original ATCA measurements. It found that a single speed rescaling leaves radius-dependent differences from the MeerKAT curve, and that the observed local contrast is smaller than the propagated catalogue errors.
+
 ## Reproduction
 
 ```sh

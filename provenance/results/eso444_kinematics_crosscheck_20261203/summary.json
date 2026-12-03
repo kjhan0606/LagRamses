@@ -1,0 +1,89 @@
+{
+  "cote_sparc_max_abs_velocity_difference_km_s": 0.041329787661794626,
+  "cote_sparc_max_abs_radius_difference_at_4p83_mpc_kpc": 0.009586738522524563,
+  "distances_mpc": {
+    "Cote2000": 3.5,
+    "SPARC": 4.83,
+    "MeerKAT": 4.6
+  },
+  "overlap_radius_kpc": [
+    0.2476190476190476,
+    0.7333333333333333,
+    1.2285714285714284,
+    1.7238095238095235,
+    2.2095238095238092,
+    3.228571428571428
+  ],
+  "nonoverlap_radius_kpc": [
+    4.228571428571429
+  ],
+  "sparc_circular_speed_km_s": [
+    18.3,
+    35.3,
+    47.8,
+    52.8,
+    58.0,
+    63.1
+  ],
+  "meerkat_circular_speed_interpolated_km_s": [
+    7.5365664160401,
+    17.700166666666664,
+    26.49328571428571,
+    34.90588972431077,
+    39.48909645909646,
+    50.10167701863354
+  ],
+  "sparc_minus_meerkat_km_s": [
+    10.763433583959902,
+    17.599833333333333,
+    21.306714285714285,
+    17.89411027568923,
+    18.51090354090354,
+    12.998322981366464
+  ],
+  "sin_inclination_scale": 0.7021499105348386,
+  "sin_scaled_sparc_minus_meerkat_km_s": [
+    5.312776946747447,
+    7.085725175213135,
+    7.069480009279566,
+    2.167625551928708,
+    1.2355983519241747,
+    -5.796017663885223
+  ],
+  "uniform_scale_least_squares": 0.6660296213900226,
+  "best_scaled_sparc_minus_meerkat_km_s": [
+    4.651775655397315,
+    5.810678968401135,
+    5.342930188157368,
+    0.26047428508242376,
+    -0.8593784184751456,
+    -8.075207908923112
+  ],
+  "feature_triplet_radius_kpc": [
+    1.2285714285714284,
+    2.2095238095238092,
+    4.228571428571429
+  ],
+  "full_triplet_sparc": {
+    "contrast_dex": 0.056087007807811506,
+    "propagated_diagonal_error_dex": 0.08040708776210967
+  },
+  "overlap_triplet_radius_kpc": [
+    1.2285714285714284,
+    2.2095238095238092,
+    3.228571428571428
+  ],
+  "overlap_triplet_sparc": {
+    "contrast_dex": 0.02147792024605666,
+    "propagated_diagonal_error_dex": 0.05820024321299923
+  },
+  "overlap_triplet_meerkat": {
+    "contrast_dex": 0.010491783980972613,
+    "propagated_diagonal_error_dex": 0.02798593310441882
+  },
+  "input_sha256": {
+    "cote2000_AJ120_3027.pdf": "0f4302e567e25a7113e2e69094343f2fbaf1b5a4fc449dd0f81334e31bc9c1b1",
+    "Rotmod_LTG_official.zip": "0a80cc90714828cc28b7dd57923576714d209f2490328c087c4a4ad607faf588",
+    "namumba2025_table5.csv": "49b6da976c42492470a4c1003f82562aac5fecad56044a24fb1eb3fb58406531"
+  }
+}
