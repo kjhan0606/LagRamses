@@ -111,3 +111,17 @@ old/new-default-off gravity arrays are bitwise equal. The frozen-source native
 publication verifier also passes. No disc survey rerun was needed for this
 coupling change; numerical implementation and evolving results are evaluated
 within their stated activation, and existing default/frozen behavior remains.
+
+## Conservation check for a changing hierarchy
+
+The evolving composite path currently bypasses the native refinement sweep at the start of the coarse step. The stored Newtonian and QUMOND fields use native cell addresses. Reusing those arrays after grid relocation or reuse of a cell address would attach potentials to the wrong volume. The stage-history check therefore rejects changes to grid membership, positions, and child links.
+
+A synchronized refinement step belongs between completed gravity intervals. The first bounded regrid calculation should perform the gas remap at fixed physical time, rebuild the leaf and face geometry, and solve the two force stages from the remapped source before starting the next gravity interval. A cold field reconstruction at the remap epoch avoids importing the old geometry's potentials as new cell values. Remapping and field reconstruction require their own validation before the physical timestep advances. Later restart and particle support also require reconstructing their mesh-dependent state.
+
+The [remap inventory](tools/rar_amr_remap_inventory.py) reads two small periodic hydro outputs at the identical code time and scale factor. It validates the AMR child links and integrates the stored conserved variables over the common coarsening of both hierarchies. Each comparison region is a leaf of at least one mesh. Covered parent cells do not add to the integrals. The output records each variable's signed global change and the sum and maximum of absolute local changes. The test uses outputs immediately before and after pure gas remapping, with no transport step or source update between them. Hydro variable positions above the standard density, momentum, and energy entries follow the run's recorded build and physics configuration.
+
+```sh
+python provenance/tools/rar_amr_remap_inventory.py BEFORE.h5 AFTER.h5 NEW_REMAP_INVENTORY.json
+```
+
+A synthetic HDF5 pair refines one region and coarsens another at the same time. All conserved variables close exactly per region. A second fixture moves mass between two regions while preserving the global mass and the inventory detects both local changes. An offset code time is rejected even when the scale factor is unchanged. The synthetic pair verifies the inventory and supplies no measurement of native QUMOND regridding.
