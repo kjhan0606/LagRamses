@@ -92,6 +92,8 @@ The 512³ check uses four CPUs and an initial 192 GiB memory allocation. For six
 
 The original case namelists match byte for byte. Render checks covered both alternative grids with all three sources, checked the external vectors and clocks, and recovered identical physical profiles in both box sizes. Synthetic readback verified the recorded box, cell width, and phantom-source cell counts and rejected inconsistent snapshot meshes. Slurm runs and the resulting changes in the force remain unmeasured.
 
+The [grid comparison](../../tools/ddo154_compare_grids.py) reads compact outputs from the three completed grids in the order 64 kpc at 256³, 64 kpc at 512³, and 32 kpc at 256³. The script verifies the physical source profiles, solver identity, applied external field and observational sampling. It reports signed speed and acceleration changes per ring and the change in the selected SPARC curvature at 1.97, 3.95, and 5.92 kpc. Dividing absolute speed changes by marginal velocity errors gives a scale for the numerical sensitivity. The comparison still requires the three field runs.
+
 ## NFW radial holdout
 
 The [holdout tool](../../tools/ddo154_nfw_radial_holdout.py) reads the checksum-verified compact products of a completed two-case or six-case job. It adds an analytic spherical NFW halo to the native Newtonian baryon force of that job. The search covers 8–140 km/s in V200c and 2–40 in c200c, using H0 of 67.36 km/s/Mpc. Fits at a search boundary are flagged. This is a fixed-source halo comparison at nominal observational geometry. An independently constrained halo and its hydrodynamic evolution remain part of the cosmological comparison.
