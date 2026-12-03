@@ -40,6 +40,9 @@ export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
 # Common modules in the project's radiation-free CPU configuration link these objects.
 helpers='dust_pah_atomization.o dust_pah_hydrogen.o dust_pah_live_model.o dust_pah_radiation.o dust_stochastic.o snrt_dust_contract.o snrt_dust_ir.o snrt_moving_scatter.o'
 args=(NVECTOR=32 HDF5=1 USE_FFTW=1 USE_CUDA=0 SNRT=0 "SNRT_MODOBJ=$helpers")
+# Intel's optimizer exceeded the 8 GiB allocation while compiling umuscl.
+# Keep the normal preprocessor and MPI/OpenMP flags for this small regression.
+args+=('--eval=%.o: private FFLAGS += -O0')
 printf '%s\n' "${args[@]}" > build_options.txt
 make -C source/bin -j1 "${args[@]}" > make.log 2>&1
 exe=$root/source/bin/ramses_final3d
