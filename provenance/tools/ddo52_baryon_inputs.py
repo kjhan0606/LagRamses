@@ -24,28 +24,31 @@ PA = np.deg2rad(6.5)
 DISTANCE_MPC = 10.3
 
 
-def disc_plane_arcsec(wcs, x, y):
-    offsets = wcs.pixel_to_world(x, y).transform_to(CENTER.skyoffset_frame())
+def disc_plane_arcsec(wcs, x, y, *, center=CENTER, inclination=INC, position_angle=PA):
+    offsets = wcs.pixel_to_world(x, y).transform_to(center.skyoffset_frame())
     east, north = offsets.lon.arcsec, offsets.lat.arcsec
-    return (east * np.sin(PA) + north * np.cos(PA),
-            (east * np.cos(PA) - north * np.sin(PA)) / np.cos(INC))
+    return (east * np.sin(position_angle) + north * np.cos(position_angle),
+            (east * np.cos(position_angle) - north * np.sin(position_angle)) / np.cos(inclination))
 
 
-def measure(path, radii, edges):
+def measure(path, radii, edges, *, center=CENTER, inclination=INC,
+            position_angle=PA, distance_mpc=DISTANCE_MPC, radio_object="DDO52"):
     with fits.open(path) as hdul:
         hdul.verify("exception")
         h = hdul[0].header
         image = np.asarray(hdul[0].data.squeeze(), dtype=float)
     wcs = WCS(h).celestial
     y, x = np.indices(image.shape)
-    major, minor = disc_plane_arcsec(wcs, x, y)
+    major, minor = disc_plane_arcsec(
+        wcs, x, y, center=center, inclination=inclination, position_angle=position_angle
+    )
     radius = np.hypot(major, minor)
     pixel_area = abs(np.linalg.det(wcs.pixel_scale_matrix)) * 3600**2
     meta = {"file": path.name, "sha256": sha256(path), "shape": list(image.shape),
             "pixel_area_arcsec2": float(pixel_area), "unit": h["BUNIT"]}
     radio = path.suffix == ".FITS"
     if radio:
-        if h["OBJECT"].strip() != "DDO52" or h["BUNIT"].strip() != "JY/B*M/S":
+        if h["OBJECT"].strip() != radio_object or h["BUNIT"].strip() != "JY/B*M/S":
             raise ValueError(f"Unexpected radio input {path}")
         beam, = [line for line in h["HISTORY"] if "CLEAN BMAJ" in line]
         major_deg, minor_deg, beam_pa = map(float, re.findall(r"(?:BMAJ|BMIN|BPA)=\s*([-+.E0-9]+)", beam))
@@ -55,7 +58,7 @@ def measure(path, radii, edges):
         total_flux = np.nansum(image) * scale
         meta.update(beam_arcsec=beam_axes.tolist(), beam_pa_deg=beam_pa,
                     signed_flux_jy_km_s=float(total_flux),
-                    signed_hi_mass_msun=float(total_flux * HI_MASS_PER_FLUX * DISTANCE_MPC**2))
+                    signed_hi_mass_msun=float(total_flux * HI_MASS_PER_FLUX * distance_mpc**2))
     elif h["BUNIT"].strip() != "MJy/sr" or h["INSTRUME"].strip() != "IRAC":
         raise ValueError(f"Unexpected infrared input {path}")
     rows = []
@@ -63,14 +66,14 @@ def measure(path, radii, edges):
         values = image[(radius >= inner) & (radius < outer)]
         valid = values[np.isfinite(values)]
         face_on_area_arcsec2 = np.pi * (outer**2 - inner**2)
-        area_pc2 = face_on_area_arcsec2 * (1e6 * DISTANCE_MPC * np.deg2rad(1/3600))**2
+        area_pc2 = face_on_area_arcsec2 * (1e6 * distance_mpc * np.deg2rad(1/3600))**2
         row = {"map": path.name, "radius_arcsec": center, "inner_arcsec": inner, "outer_arcsec": outer,
                "finite_pixels": valid.size, "pixels": values.size,
-               "finite_area_over_nominal": valid.size * pixel_area / (face_on_area_arcsec2 * np.cos(INC)),
+               "finite_area_over_nominal": valid.size * pixel_area / (face_on_area_arcsec2 * np.cos(inclination)),
                "nonzero_finite_pixels": np.count_nonzero(valid), "sigma_hi_msun_pc2": None,
                "median_irac_mjy_sr": None}
         if radio:
-            row["sigma_hi_msun_pc2"] = valid.sum() * scale * HI_MASS_PER_FLUX * DISTANCE_MPC**2 / area_pc2
+            row["sigma_hi_msun_pc2"] = valid.sum() * scale * HI_MASS_PER_FLUX * distance_mpc**2 / area_pc2
         elif valid.size:
             row["median_irac_mjy_sr"] = float(np.median(valid))
         rows.append(row)

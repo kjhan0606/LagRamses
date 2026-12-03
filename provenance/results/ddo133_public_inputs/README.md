@@ -17,3 +17,9 @@ The three public files are stored under /home/kjhan/BackUP/rar/data/littlethings
 | ddo133_irac1.fits | Spitzer IRAC channel 1, 1983 × 1964, MJy sr⁻¹ |
 
 The restoring beams from the AIPS CLEAN headers are 19.17 × 18.13 arcsec at PA −83.95 degrees for the natural map and 12.36 × 10.78 arcsec at PA −87.87 degrees for the robust map. The maps are observation products. Deriving a baryonic mass map requires foreground masking and sky subtraction for the stellar light, H I flux conversion and helium correction, and an adopted three-dimensional disc geometry. The archive here records the file identities and does not use the released velocity values. [Original H I maps](https://things.cv.nrao.edu/littlethings/ddo133/HI/) · [Original IRAC data](https://science.nrao.edu/science/surveys/littlethings/data/d133.html) · [Local checksums](maps.sha256)
+
+## Annular map checks
+
+The staged Grammar job measures the three maps on the published ring grid at a fixed inclination of 38.9 degrees. It repeats the projection with position angles of 0 and 20 degrees to bracket the effect of the reported orientation change. The two projections test sensitivity to a fixed position angle. They do not construct a warped three-dimensional disc. The job verifies the released map and table checksums and uses only the first table column (angular radius). It emits signed H I surface densities, finite pixel coverage and raw IRAC medians. The raw medians require sky subtraction, foreground masking and a stellar mass-to-light calibration before use as a mass model. The H I surface densities measure hydrogen only. [Analysis script](../../tools/ddo133_baryon_inputs.py)
+
+The batch job requests one CPU, 2 GiB of memory and five minutes. It reads existing maps and produces no simulation snapshots. Pass the full Git revision to the batch script when submitting it. [Batch script](../../tools/ddo133_baryon_inputs.sbatch)
