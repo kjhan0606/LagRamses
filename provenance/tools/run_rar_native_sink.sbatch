@@ -15,6 +15,12 @@ project=/home/kjhan/BackUP/rar
 build=$base/builds/rar_effective_ssp_${RAR_NATIVE_SINK_BUILD_ID:?}
 old=$base/runs/rar_q_ssp_hydro_1274983
 out=$base/runs/rar_native_sink_${SLURM_JOB_ID:?}
+export RAR_NATIVE_SINK_GRAVITY=${RAR_NATIVE_SINK_GRAVITY:-qumond}
+case "$RAR_NATIVE_SINK_GRAVITY" in
+    qumond) model_marker=T ;;
+    newtonian) model_marker=F ;;
+    *) printf 'Unknown gravity fixture: %s\n' "$RAR_NATIVE_SINK_GRAVITY" >&2; exit 2 ;;
+esac
 test -f "$build/COMPLETE"
 (cd "$build/source/bin" && sha256sum -c "$build/executable.sha256")
 free_bytes=$(df -B1 "$base" | awk 'END {print $4}')
@@ -34,7 +40,8 @@ python3 - "$out" "$old" <<'PY'
 import os,re,sys
 from pathlib import Path
 out,old=map(Path,sys.argv[1:]);s=(out/'template.nml').read_text()
-changes={'static':'.false.','pic':'.true.','sink':'.true.','levelmin':'3','levelmax':'4',
+use_mond = '.true.' if os.environ['RAR_NATIVE_SINK_GRAVITY'] == 'qumond' else '.false.'
+changes={'use_mond':use_mond,'static':'.false.','pic':'.true.','sink':'.true.','levelmin':'3','levelmax':'4',
  'void_refine_min_level':'4','r_refine':'0.25','ngridtot':'30000','nparttot':'20000',
  'nstepmax':'4','nsubcycle':'1,1','use_fftw':'.true.','gpu_fft':'.false.',
  'gravity_type':'0','d_region':'1.0','p_region':'0.001','courant_factor':'0.1','foutput':'2'}
@@ -84,7 +91,7 @@ stellar=re.search(r'(?ims)^&stellar_enrichment_params\b.*?^/',(out/'stellar_temp
 stellar=stellar.replace(str(old),str(out))
 s,n=re.subn(r'(?ims)^&STELLAR_ENRICHMENT_PARAMS\b.*?^/',lambda m:stellar,s);assert n==1
 required={'cosmo':'.false.','pic':'.true.','hydro':'.true.','poisson':'.true.',
- 'sink':'.true.','use_mond':'.true.','noutput':'1','aout':'1.1','tout':'1.0d100',
+ 'sink':'.true.','use_mond':use_mond,'noutput':'1','aout':'1.1','tout':'1.0d100',
  'foutput':'2','fbackup':'1000000000','nremap':'0','remap_thresh':'0.0',
  'levelmin':'3','levelmax':'4','nsubcycle':'1,1','f_w':'0.0'}
 for key,value in required.items():
@@ -104,7 +111,7 @@ for key,value in checks.items():
 (out/'effective.nml').write_text(s)
 PY
 printf '%s\n' 'purpose=short noncosmological native stellar endpoint integration; seeded physical-BH source coupling and synthetic stellar stress, not calibration' \
- 'model=QUMOND; fixed levels3,4; periodic; baryons only; initially one physical BH with sampling clouds, no stars/CDM; original cooling/heating, channel-resolved SSP, Bondi and switchable AGN; no dust/RT' \
+ "model=$RAR_NATIVE_SINK_GRAVITY; fixed levels3,4; periodic; baryons only; initially one physical BH with sampling clouds, no stars/CDM; original cooling/heating, channel-resolved SSP, Bondi and switchable AGN; no dust/RT" \
  'steps=4;dt_cap=0.002;maximum_end_time=0.008;eps_star=1000 deliberately stresses the accepted 50-percent depletion cap;star_mass_quantum=1e-5 code units' \
  'noutput=1;aout=1.1;tout=1e100;foutput=2;fbackup=1e9;expected_full_dumps=2;upper_dump_bytes=134217728;expected_total_dump_bytes=268435456;reserve_including_copied_SSP_tables_exports_and_ledgers=1073741824' \
  "free_bytes_before=$free_bytes" "effective_namelist=$out/effective.nml" > "$out/output_policy.txt"
@@ -129,9 +136,14 @@ cat effective.nml
 sha256sum effective.nml ramses_final3d source_commit.txt phase0_yields.dat history.nml snia_effective_ssp_runtime.nml legacy_yield_table_parser_only.asc ic/ic_part ic_sink >inputs.sha256
 srun --mpi=pmi2 --ntasks=1 ./ramses_final3d effective.nml >run.log 2>&1
 grep -Fq 'Run completed' run.log
+grep -Eq "RAR_COMPOSITE_MODEL_V1[[:space:]]+$model_marker[[:space:]]+0" run.log
+if grep -Eq "RAR_COMPOSITE_MODEL_V1[[:space:]]+[^$model_marker]" run.log; then exit 1; fi
 for marker in RAR_NATIVE_STELLAR_ENDPOINT_V1 RAR_STELLAR_BIRTH_V1 RAR_STELLAR_COMMIT_V1 RAR_COOLING_COMMIT_V2 RAR_NATIVE_SINK_SOURCE_V1 RAR_NATIVE_SINK_INVENTORY_V1;do grep -Fq "$marker" run.log;done
 if grep -Eiq 'failed to converge|NaN/Inf detected|segmentation fault|FATAL:|ERROR:|QUMOND stage history:|QUMOND composite publication|QUMOND evolving gas|Native composite particles failed|Native composite sinks failed|Native composite cloud failed|Phase 0 .*failed' run.log;then exit 1;fi
 test "$(find . -name 'data_*.h5' | wc -l)" -eq 2
+for dump in output_*/data_*.h5; do
+ test "$(stat -c %s "$dump")" -le 134217728
+done
 sha256sum -c inputs.sha256
 sha256sum run.log composite_*.tsv gravity_kicks_*.tsv particle_step_*.tsv particles_epoch_*.tsv sinks_epoch_*.tsv sink_step_*.tsv output_*/data_*.h5 >outputs.sha256
 if [ -f agn_coarse_state_v1.jsonl ];then sha256sum agn_coarse_state_v1.jsonl >> outputs.sha256;fi

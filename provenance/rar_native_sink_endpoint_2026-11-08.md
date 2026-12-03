@@ -137,3 +137,9 @@ MPI/regrid/restart, cosmological IC, galaxy-RAR or calibrated accretion
 result follows from these tests. Global gravitational energy conservation
 and exact AMR self-force cancellation are not asserted. These limitations
 do not erase the measured native coupling result; they define subsequent work.
+
+### Matched Newtonian source control
+
+The archived AGN-on/off validation uses QUMOND. The fixed-geometry runner also accepts `RAR_NATIVE_SINK_GRAVITY=newtonian` to exercise the same seeded gas, stars, accretion, AGN, cooling and metal enrichment under baryon-only Newtonian gravity. The initial inputs and empirical source prescriptions follow the QUMOND fixture. The Newtonian composite branch must publish identical first and second potentials with zero phantom density. The existing field verifier checks those conditions from the published arrays. The run wrapper checks the native model declaration, and the paired audit checks equality of the effective inputs outside the AGN switch and run-local paths. Without an explicit gravity setting the runner uses QUMOND.
+
+The Newtonian pair is a source-coupling control on a noncosmological fixed mesh. A CDM halo, cosmological regridding with particle sources, and production feedback calibration remain beyond the fixture. The adaptive QUMOND gravity path separately admits gas only and rejects particles, stellar formation, and sinks. The cosmological composite path requires baryon-only monatomic gas and rejects the particle branch. Thus the completed fixed-mesh QUMOND source budgets and the expanding gas cooling budgets do not demonstrate a single run with all the production physics. [Run wrapper](tools/run_rar_native_sink.sbatch) · [Paired audit](tools/audit_rar_native_sink.sbatch) · [Cosmological cooling evidence](results/qumond_cosmo_cooling_1607453/README.md)
