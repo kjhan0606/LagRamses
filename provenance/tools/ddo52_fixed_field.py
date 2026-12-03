@@ -93,10 +93,12 @@ def setup(root, meta):
             (case / "effective.nml").write_text(effective)
 
 
-def density_reference(path, source, cells, masses, *, stellar_scale=1.):
+def density_reference(path, source, cells, masses, *, stellar_scale=1., box_scale=1.):
     """Average the piecewise constant map by rectangle intersections on each horizontal axis."""
     if not np.isfinite(stellar_scale) or stellar_scale <= 0:
         raise ValueError("Stellar density scale must be finite and positive")
+    if not np.isfinite(box_scale) or box_scale < 1:
+        raise ValueError("The reference box cannot be smaller than the prepared box")
     opener = gzip.open if path.suffix == ".gz" else open
     with opener(path, "rt") as stream:
         if stream.readline().strip() != "LAGRAMSES_DISC_MAP_V1":
@@ -106,17 +108,20 @@ def density_reference(path, source, cells, masses, *, stellar_scale=1.):
         if n != source["pixels_per_axis"] or step != source["step_kpc"]/source["box_kpc"]:
             raise ValueError("Map geometry disagrees with manifest")
         surface = np.loadtxt(stream).reshape(n, n, 2)
+    # The physical surface density is unchanged. Its code unit is rho_unit * L_unit.
+    surface /= box_scale
     surface[:, :, 0] *= stellar_scale
+    step /= box_scale
     dx = 1 / cells
     edges = (np.arange(cells + 1) - cells/2) * dx
     pixel_edges = (np.arange(n + 1) - n/2) * step
     overlap = np.maximum(0, np.minimum(edges[1:, None], pixel_edges[None, 1:]) -
                          np.maximum(edges[:-1, None], pixel_edges[None, :-1])) / dx
-    unit_mass = source["unit_density_g_cm3"] * source["unit_length_cm"]**3 / MSUN_G
+    unit_mass = source["unit_density_g_cm3"] * (source["unit_length_cm"] * box_scale)**3 / MSUN_G
     density = np.zeros((cells, cells, cells))
     mid_z = (edges[1:] + edges[:-1])/2
     for component, h in enumerate(source["exponential_heights_kpc"]):
-        height = h / source["box_kpc"]
+        height = h / (source["box_kpc"] * box_scale)
         vertical = np.exp(-(np.abs(mid_z)-dx/2)/height)*(-np.expm1(-dx/height))/(2*dx)
         # Input row order [y,x] becomes snapshot order [x,y,z].
         sigma = overlap @ surface[:, :, component].T @ overlap.T

@@ -21,9 +21,9 @@ MESHES = (128, 256, 512)
 HALO_COLUMNS = {"nfw": "primary_contrast_dex", "dc14": "dc14_primary_contrast_dex"}
 
 
-def gap_rows(weighting, by_mesh):
+def matched_gaps(by_case):
     for halo_key, column in HALO_COLUMNS.items():
-        scenarios = [by_mesh[mesh]["halos"] for mesh in MESHES]
+        scenarios = [case["halos"] for case in by_case.values()]
         for matched in zip(*scenarios, strict=True):
             scenario = matched[0]
             identity = (scenario["stellar_offset_dex"], scenario["concentration_offset_dex"])
@@ -35,16 +35,20 @@ def gap_rows(weighting, by_mesh):
                 if not all(value is None for value in halo_contrasts):
                     raise ValueError("Halo calibration radius changed across meshes")
                 continue
-            gap = [by_mesh[mesh]["qumond"] - value for mesh, value in zip(MESHES, halo_contrasts)]
-            span = max(gap) - min(gap)
-            yield dict(
-                weighting=weighting, halo=halo_key,
-                stellar_offset_dex=identity[0], concentration_offset_dex=identity[1],
-                gap_128_dex=gap[0], gap_256_dex=gap[1], gap_512_dex=gap[2],
-                coarse_difference_dex=gap[1] - gap[0], fine_difference_dex=gap[2] - gap[1],
-                three_grid_span_dex=span,
-                same_sign=bool(min(gap) > 0 or max(gap) < 0),
-            )
+            gap = [case["qumond"] - value for case, value in zip(by_case.values(), halo_contrasts)]
+            yield halo_key, identity, gap
+
+
+def gap_rows(weighting, by_mesh):
+    for halo, identity, gap in matched_gaps(by_mesh):
+        yield dict(
+            weighting=weighting, halo=halo,
+            stellar_offset_dex=identity[0], concentration_offset_dex=identity[1],
+            gap_128_dex=gap[0], gap_256_dex=gap[1], gap_512_dex=gap[2],
+            coarse_difference_dex=gap[1] - gap[0], fine_difference_dex=gap[2] - gap[1],
+            three_grid_span_dex=max(gap) - min(gap),
+            same_sign=bool(min(gap) > 0 or max(gap) < 0),
+        )
 
 
 def source_inputs():
@@ -68,12 +72,13 @@ def mass_map(metadata, weighting):
     return path, metadata["stars"]["mass_msun"], gas["gas_mass_with_helium_msun"]
 
 
-def radial_fields(path, source, mesh, radii, stellar_mass, gas_mass, *, stellar_scale=1.):
+def radial_fields(path, source, mesh, radii, stellar_mass, gas_mass, *, stellar_scale=1., box_scale=1.):
     masses = [stellar_mass * stellar_scale, gas_mass]
-    density = density_reference(path, source, mesh, masses, stellar_scale=stellar_scale)
-    a0_code = A0_CGS * UNITS_TIME_S**2 / source["unit_length_cm"]
+    density = density_reference(path, source, mesh, masses, stellar_scale=stellar_scale, box_scale=box_scale)
+    geometry = {**source, "unit_length_cm": source["unit_length_cm"] * box_scale}
+    a0_code = A0_CGS * UNITS_TIME_S**2 / geometry["unit_length_cm"]
     forces = discrete_reference(density, 1 / mesh, a0_code)
-    return {model: ring_accelerations(force, radii, source)[0][0]
+    return {model: ring_accelerations(force, radii, geometry)[0][0]
             for model, force in zip(MODELS, forces, strict=True)}
 
 
@@ -111,6 +116,38 @@ def profiles(output):
         "smallest_fine_gap_dex": min(abs(row["gap_512_dex"]) for row in gaps),
         "scope": "periodic reference, fixed source and halo family, no observed velocities",
     }, indent=2, allow_nan=False) + "\n")
+
+
+def box_profiles(output):
+    metadata, source, light, angles, radii, primary = source_inputs()
+    if source["box_kpc"] != 64:
+        raise ValueError("The DDO 52 box comparison requires the archived 64 kpc source")
+    stellar_mass = light["mass_Msun_ML05"]["measured_inner_plus_outer_exponential"]
+    rings, gaps = [], []
+    for weighting in REDUCTIONS:
+        path, map_stars, gas_mass = mass_map(metadata, weighting)
+        by_box = {}
+        for scale in (1, 2):
+            mesh, box = 256 * scale, 64 * scale
+            radial = radial_fields(path, source, mesh, radii, map_stars, gas_mass, box_scale=scale)
+            nominal, scenarios, _ = halo_predictions(radii, primary, stellar_mass, radial["newtonian"], weighting)
+            q = contrast(radii[primary], radial["qumond"][primary])
+            if q is None:
+                raise ValueError("Expected positive QUMOND acceleration on the primary triplet")
+            by_box[box] = dict(qumond=q, halos=scenarios)
+            for model, force in (radial | nominal).items():
+                for angle, radius, value in zip(angles, radii, force, strict=True):
+                    rings.append(dict(weighting=weighting, box_kpc=box, cell_width_kpc=box / mesh,
+                                      model=model, angle_arcsec=angle, radius_kpc=radius, g_m_s2=value))
+            print(f"{weighting} {box} kpc QUMOND contrast {q:.10g} dex", flush=True)
+        for halo, identity, (small, large) in matched_gaps(by_box):
+            gaps.append(dict(
+                weighting=weighting, halo=halo, stellar_offset_dex=identity[0],
+                concentration_offset_dex=identity[1], gap_64_kpc_dex=small, gap_128_kpc_dex=large,
+                signed_change_dex=large-small, same_sign=bool(small * large > 0),
+            ))
+    write_csv(output / "box_rings.csv", rings)
+    write_csv(output / "box_gaps.csv", gaps)
 
 
 def photometry_profiles(output):
@@ -291,10 +328,14 @@ if __name__ == "__main__":
     actions = parser.add_mutually_exclusive_group()
     actions.add_argument("--bridge", type=Path, nargs=2, metavar=("COMPILED_RUN", "REFERENCE_RUN"))
     actions.add_argument("--photometry", action="store_true", help="Hold the mesh fixed and vary stellar light")
+    actions.add_argument("--box-sensitivity", action="store_true",
+                         help="Keep the physical cell width fixed and enlarge the periodic box")
     args = parser.parse_args()
     if args.bridge:
         bridge(*args.bridge, args.output)
     elif args.photometry:
         photometry_profiles(args.output)
+    elif args.box_sensitivity:
+        box_profiles(args.output)
     else:
         profiles(args.output)

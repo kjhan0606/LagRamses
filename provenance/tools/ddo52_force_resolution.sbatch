@@ -30,6 +30,13 @@ case "${2:-}" in
         complete=DDO52_PHOTOMETRY_COMPLETE
         suffix=photometry
         ;;
+    --box-sensitivity)
+        options=(--box-sensitivity)
+        products=(box_rings.csv box_gaps.csv)
+        program='Compare 64 and 128 kpc periodic boxes at fixed 0.25 kpc cell width'
+        complete=DDO52_BOX_SENSITIVITY_COMPLETE
+        suffix=box_force
+        ;;
     *) exit 2 ;;
 esac
 free=$(df -B1 --output=avail "$base" | tail -1)
