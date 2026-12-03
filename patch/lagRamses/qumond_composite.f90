@@ -2,6 +2,7 @@
 ! composite_solve reports its residual; hierarchy force publication is separate.
 module qumond_composite
   use amr_commons
+  use, intrinsic :: iso_fortran_env, only: int64
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
 #include "amr_index.h"
   implicit none
@@ -37,7 +38,8 @@ contains
   subroutine composite_native_build(mesh,ierr)
     type(composite_mesh_t),intent(out)::mesh
     integer,intent(out)::ierr
-    integer,allocatable::lookup(:)
+    integer,allocatable::lookup(:),forward(:,:)
+    integer(int64)::face_count
     real(dp),allocatable::coverage(:,:,:)
     integer::lev,g,grid,c,cell,i,j,a,b,d,sgn1,sgn2,tangent(2),k,f,l,r
     real(dp)::point(3),delta(3),w,det,mat(3,3),scale
@@ -75,8 +77,10 @@ contains
        enddo
     enddo
     if(abs(sum(mesh%volume)-boxlen**3)>1d-12*boxlen**3)return
-    allocate(mesh%left(12*mesh%n),mesh%right(12*mesh%n),mesh%axis(12*mesh%n))
-    allocate(mesh%area(12*mesh%n),mesh%distance(12*mesh%n))
+    ! Each positive face contributes one edge, or four subfaces when the
+    ! neighbor is finer. Keep the first probe to avoid repeating the tree walk.
+    face_count=3_int64*mesh%n
+    allocate(forward(3,mesh%n))
     do i=1,mesh%n
        do a=1,3
           ! Probe one eighth of a cell beyond the face, inside the adjacent
@@ -86,10 +90,20 @@ contains
           if(cell<=0)return
           j=lookup(cell)
           if(j<=0)return
+          if(abs(mesh%level(j)-mesh%level(i))>1)then
+             ierr=2;return
+          endif
+          forward(a,i)=j
+          if(mesh%level(j)>mesh%level(i))face_count=face_count+3_int64
+       enddo
+    enddo
+    if(face_count>huge(mesh%nface))return
+    allocate(mesh%left(face_count),mesh%right(face_count),mesh%axis(face_count))
+    allocate(mesh%area(face_count),mesh%distance(face_count))
+    do i=1,mesh%n
+       do a=1,3
+          j=forward(a,i)
           if(mesh%width(j)<mesh%width(i))then
-             if(mesh%level(j)/=mesh%level(i)+1)then
-                ierr=2;return
-             endif
              k=0
              do d=1,3
                 if(d==a)cycle
@@ -111,14 +125,12 @@ contains
                 enddo
              enddo
           else
-             if(mesh%level(j)<mesh%level(i)-1)then
-                ierr=2;return
-             endif
              call append_face(i,j,a)
           endif
        enddo
     enddo
-    deallocate(lookup)
+    if(mesh%nface/=face_count)return
+    deallocate(lookup,forward)
     allocate(coverage(3,2,mesh%n),mesh%inverse(3,3,mesh%n))
     ! Accumulate the local least-squares matrices in their final storage.
     ! Each cell's matrix is replaced by its inverse after the face pass.

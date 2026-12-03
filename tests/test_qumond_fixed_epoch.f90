@@ -48,6 +48,8 @@ program test_qumond_fixed_epoch
      call populate_octree(publication_base,2,.false.)
      call composite_native_build(mesh,status)
      if(status/=0)error stop 'three-level native geometry'
+     if(any([size(mesh%left),size(mesh%right),size(mesh%axis),size(mesh%area),size(mesh%distance)]/=mesh%nface)) &
+          error stop 'face arrays must match the assembled subface count'
      call check_publication(mesh)
      print '(a)','PASS three-level frozen publication'
   else if(command_argument_count()>0)then
