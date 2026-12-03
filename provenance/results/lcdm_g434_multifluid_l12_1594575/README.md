@@ -59,6 +59,14 @@ python provenance/tools/rar_zoom_ring_forces.py SNAPSHOT NEW_RINGS.json \
 
 A synthetic two-level periodic snapshot recovered the expected wrapped ring positions, mixed leaf coverage, forces and physical cell widths at scale factor 0.5. The code rejected a refined cell with a missing deeper leaf. Direct field reads from one stored leaf per level in the archived stellar/AGN snapshot matched the traced forces exactly. This prepares the spatial and force-sampling checks for future cosmological zoom snapshots. [Archived stellar and AGN output](../rar_native_sink_1279535/README.md)
 
+For a controlled force comparison, apply the ring reader to each resolution with the same source, gravity law, box, epoch, and ring arguments. The [paired readback](../../tools/rar_zoom_force_convergence.py) checks the ring coordinates and snapshot units and reports the signed changes in the median inward acceleration and force-equivalent speed. It reports the measured maximum leaf width and the number of azimuths sharing the centre cell at each resolution. A small force change alone cannot establish convergence at radii with unchanged cell coverage. Compare the measured changes with the observational uncertainties and the model separation for the selected rings. The source equality and intended resolution change are properties of the simulation inputs and need verification independently of the readback.
+
+\`\`\`sh
+python provenance/tools/rar_zoom_force_convergence.py COARSER_RINGS.json FINER_RINGS.json NEW_COMPARISON.json
+\`\`\`
+
+The regression uses two synthetic HDF5 meshes of 1 and 0.5 kpc with the same harmonic force and samples both at 2.25 kpc. The discrete sampling changes the median acceleration from 0.3125 to 0.28125 in the test's dimensionless force units. The reader reproduces both values and rejects a mismatched centre, normal, epoch, or ring set. The Group 434 applications await the corresponding force outputs.
+
 #### Readback from the evolved Group 205 feasibility run
 
 The ring reader also counts the distinct stored leaf cells at each radius, the largest number of azimuths sharing a leaf, and the number that share the centre's leaf. It identifies a leaf by its level and its row within that level. These counts show repeated samples of the stored field. They do not measure force convergence.
