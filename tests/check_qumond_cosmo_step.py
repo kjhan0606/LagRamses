@@ -3,6 +3,7 @@
 import argparse
 import json
 from pathlib import Path
+import sys
 
 import numpy as np
 from scipy.integrate import quad
@@ -53,7 +54,39 @@ def read_epoch(path):
     return float(scale[2]), float(epoch[3]), np.array(constants[2:], dtype=float), data[data[:, 0].argsort()]
 
 
-def check_case(path, steps, dt):
+def cooling_receipts(log, initial, steps, dt, times, scale_factors, h0):
+    tools_dir = str(Path(__file__).resolve().parents[1] / "provenance/tools")
+    if tools_dir not in sys.path:
+        sys.path.insert(0, tools_dir)
+    from rar_evolving_thermal import thermal_accounting
+
+    def records(text, tag, columns):
+        rows = []
+        lines = iter(text.splitlines())
+        for line in lines:
+            if tag not in line:
+                continue
+            fields = line.split(tag, 1)[1].split()
+            while len(fields) < columns:
+                fields.extend(next(lines).split())
+            if len(fields) != columns:
+                raise ValueError(f"Malformed {tag} record")
+            rows.append([float(field.replace("D", "E")) for field in fields])
+        result = np.asarray(rows)
+        if not np.isfinite(result).all():
+            raise ValueError(f"Nonfinite {tag} record")
+        return result
+
+    scale_factors = np.asarray(scale_factors)
+    time_units = scale_factors**2 * 3.08e24/(1e5*h0)
+    audit = thermal_accounting(log, initial, steps, dt, time_units, records,
+                               end_times=times, scale_factors=scale_factors)
+    if not np.any(audit["accepted"]):
+        raise ValueError("Cooling fixture did not exchange energy")
+    return audit
+
+
+def check_case(path, steps, dt, cooling=False):
     log = (path / "run.log").read_text()
     assert "Run completed" in log and "IC/namelist omega_b consistent" in log
     assert log.count("RAR_QUMOND_EVOLVE_END_V1") == steps and not list(path.glob("output_*"))
@@ -89,13 +122,21 @@ def check_case(path, steps, dt):
         mass.append(volume @ state[:, 6])
     mass_error = max(abs(np.asarray(mass)/mass[0]-1))
     assert mass_error < 1e-11
+    if cooling:
+        thermal = cooling_receipts(log, init, steps, dt, times[1:], a[1:], h)
+    else:
+        assert "RAR_COOLING_COMMIT_V2" not in log
+        thermal = None
     thermal_error = np.zeros(2)
+    max_energy_join_error = 0.
     for step in range(steps):
         rows = np.loadtxt(path / f"gravity_kicks_{step:05d}.tsv")
         assert len(rows) == 2*len(init) and np.isfinite(rows).all()
+        kicks = []
         for phase in (0, 1):
             kick = rows[rows[:, 0] == phase]
             kick = kick[kick[:, 1].argsort()]
+            kicks.append(kick)
             source = states[step+phase]
             np.testing.assert_array_equal(kick[:, 1:3], source[:, :2])
             np.testing.assert_allclose(kick[:, 3], source[:, 6], rtol=2e-14)
@@ -120,16 +161,29 @@ def check_case(path, steps, dt):
             )
             thermal_error[phase] = max(thermal_error[phase],
                                        np.max(np.abs(new_internal/old_internal-1)))
+        start_kick, end_kick = kicks
+        np.testing.assert_array_equal(start_kick[:, 13:16], end_kick[:, 9:12])
+        expected_energy = start_kick[:, 16].copy()
+        if thermal is not None:
+            expected_energy += thermal["accepted"][step]
+        np.testing.assert_allclose(end_kick[:, 12], expected_energy, rtol=2e-12, atol=0.,
+                                   err_msg=f"{path.name} step {step}: energy between kicks")
+        max_energy_join_error = max(max_energy_join_error,
+                                    float(np.max(np.abs(end_kick[:, 12]-expected_energy))))
     assert np.linalg.norm(states[-1][:, 6]-init[:, 6]) > 0.
-    return dict(leaves=len(init), time=list(times), a=list(a), mass_relative_error=mass_error,
+    report = dict(leaves=len(init), time=list(times), a=list(a), mass_relative_error=mass_error,
                 frw_relative_error=abs(tau_interval/(steps*dt)-1),
-                gravity_kick_max_relative_internal_energy_error=thermal_error.tolist()), states
+                gravity_kick_max_relative_internal_energy_error=thermal_error.tolist(),
+                max_energy_join_error_code=max_energy_join_error)
+    if thermal is not None:
+        report["thermal"] = thermal["statistics"]
+    return report, states
 
 
-def verify(root):
+def verify(root, cooling=False):
     stats, fields = {}, {}
     for name, (steps, dt) in CASES.items():
-        stats[name], fields[name] = check_case(root/name, steps, dt)
+        stats[name], fields[name] = check_case(root/name, steps, dt, cooling)
     for name in ("newtonian", "qumond_half"):
         np.testing.assert_array_equal(fields[name][0][:, :8], fields["qumond"][0][:, :8])
         np.testing.assert_allclose(stats[name]["a"][-1], stats["qumond"]["a"][-1], rtol=1e-12)
@@ -152,8 +206,11 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("command", choices=("prepare", "check"))
     cli.add_argument("root", type=Path)
+    cli.add_argument("--cooling", action="store_true", help="Require a complete active cooling ledger")
     args = cli.parse_args()
     if args.command == "prepare":
+        if args.cooling:
+            cli.error("--cooling applies only to check")
         write_inputs(args.root)
     else:
-        verify(args.root)
+        verify(args.root, args.cooling)

@@ -100,6 +100,8 @@ The thermal verifier now accepts explicit endpoints, scale factors and time unit
 
 ## Regression and remaining scope
 
+The [fixed cosmological mesh checker](../tests/check_qumond_cosmo_step.py) now also compares the energy and momentum between the gravity half-kicks for every leaf. The three archived adiabatic runs from Grammar job 1607264 had identical momentum and zero energy discrepancy between the kicks. The optional cooling check requires complete thermal receipts at the endpoint scale factors and adds the recorded internal energy exchange before making the comparison. A synthetic replay with 2,032 thermal receipts passed on the archived cosmological leaf layout and rejected an energy change absent from the cooling records. An actual cosmological cooling run remains required.
+
 Latest default/frozen run1276114 and audits1276134/1276135 pass, including all
 sixteen bitwise-equal default-off gravity arrays; manifests verify. A separate
 legacy PIC/star/AGN/metals/cooling execution1276100 completed in23s and audit
