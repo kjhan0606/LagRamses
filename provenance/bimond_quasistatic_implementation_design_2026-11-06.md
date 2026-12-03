@@ -188,3 +188,25 @@ We replayed the archived checkpoint verifier with Python 3.13.11. The result rep
 The available linear BIMOND cosmology calculation by Milgrom treats the matter-twin-matter symmetric branch (`alpha=beta`) with equal mean sector populations. In that branch the sum mode is Newtonian while the difference mode has nonlinear MOND growth, including at arbitrarily small perturbation amplitude. Those transfer/growth equations are not initial conditions for the selected `alpha+beta=0`, `beta=1` branch ([Milgrom 2010](https://arxiv.org/abs/1006.3809)). The extended BIMOND formalism has multiple relativistic scalar couplings and possible cosmological solutions; the galactic nonrelativistic limit does not fix how those scalars behave in cosmology ([Milgrom 2022](https://journals.aps.org/prd/abstract/10.1103/PhysRevD.106.084010)).
 
 Connecting the two codes requires a stable action and background, physical regular modes for the ordinary and twin sectors, and a documented gauge conversion for both density and velocity. The local limit must also match the force equations in the receiving code. The lagRamses `alpha=-1`, `beta=1` implementation uses two linear Poisson solves and a shared phantom source. The positive Einstein–Hilbert coefficient candidate studied in lagCAMB instead requires a nonlinear modified-Poisson equation for the difference potential. Both the stability and force-law checks must pass before generation of theory-matched simulation initial conditions.
+
+### Plane-wave limit at equal sector densities
+
+The implemented quasi-static equations have an exact one-dimensional test at fixed physical scale. Let the mean densities be equal and perturb the two sectors with opposite sinusoids of the same amplitude. The Newtonian field of the sum then vanishes. Choose the phase so the differential acceleration is \(g_\star=A\sin(kx)\), with \(A>0\). Use periodic boundaries and zero imposed external field. The ordinary and twin accelerations are
+\[
+g_{\rm ord}=\tfrac12 g_\star+g_{\rm ph},\qquad
+g_{\rm twin}=-\tfrac12 g_\star+g_{\rm ph},\qquad
+g_{\rm ph}=[\nu(|g_\star|/a_0)-1]g_\star .
+\]
+The last relation follows by integrating the one-dimensional phantom Poisson equation. The sinusoidal force and the phantom flux have zero spatial mean, fixing the integration constant.
+
+For the simple interpolation function, \(\nu(y)=(1+\sqrt{1+4/y})/2\). As \(A/a_0\) tends to zero, the common force is
+\[
+\tfrac12(g_{\rm ord}+g_{\rm twin})=
+\sqrt{a_0 A}\,\operatorname{sgn}(\sin kx)\sqrt{|\sin kx|}
++O(A).
+\]
+The relative force remains \(g_\star\) exactly. The third sine harmonic of the leading common force is one seventh of the fundamental. The ratio follows by writing \(\sin 3u=3\sin u-4\sin^3u\) and using
+\(\int_0^\pi\sin^{7/2}u\,du / \int_0^\pi\sin^{3/2}u\,du=5/7\).
+The [uniform-grid reference test](../tests/bimond/test_bimond_small_amplitude.py) compares both harmonics at \(A/a_0=10^{-6}\) and \(4\times10^{-6}\). The test also checks the exact zero force at equal densities and the factor of two increase in the common fundamental when the source amplitude quadruples.
+
+The common force has no finite linear derivative with respect to the density difference at exact equality in zero external field. A Fourier-diagonal, amplitude-independent transfer for the common force cannot be derived by linearizing the implemented quasi-static equations there. The result is a matching condition on a proposed relativistic completion. It applies to the declared branch, source geometry, and external field. A nonzero external field or a relativistic background requires a separate perturbation analysis. The numerical test exercises the independent discrete reference, while native lagRamses tests establish the two-sector solver on different perturbations.

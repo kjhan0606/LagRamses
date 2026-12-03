@@ -1,0 +1,48 @@
+"""Check the shared phantom force of a plane wave near equal sector densities."""
+
+from pathlib import Path
+import sys
+import unittest
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "provenance/tools"))
+from analyze_qumond_spherical_reference import FOURPI, discrete_reference
+
+
+class SmallAmplitudeBimondTest(unittest.TestCase):
+    def test_shared_force_scales_as_square_root_and_generates_third_harmonic(self):
+        cells = 64
+        phase = 2 * np.pi * (np.arange(cells) + .5) / cells
+        wave = np.sin(phase)
+        cosine = np.cos(phase)
+        a0 = 1.
+        amplitudes = []
+
+        # Equal background densities and opposite single-mode perturbations
+        # give zero Newtonian sum. The BIMOND common force equals the
+        # QUMOND-minus-Newtonian reference evaluated on the density difference.
+        for amplitude in (0., 1e-6, 4e-6):
+            density_difference = -amplitude * (2 * np.pi / FOURPI) * cosine
+            cube = np.broadcast_to(density_difference[:, None, None], (cells,) * 3)
+            differential_force, boosted_force = discrete_reference(cube, 1 / cells, a0)
+            common_force = boosted_force[0, :, 0, 0] - differential_force[0, :, 0, 0]
+            if amplitude == 0.:
+                np.testing.assert_array_equal(common_force, np.zeros(cells))
+                continue
+
+            expected = np.sqrt(a0 * amplitude) * np.sign(wave) * np.sqrt(abs(wave))
+            np.testing.assert_allclose(
+                2 / cells * np.dot(common_force, wave),
+                2 / cells * np.dot(expected, wave),
+                rtol=.003,
+            )
+            fundamental = 2 / cells * np.dot(common_force, wave)
+            third_harmonic = 2 / cells * np.dot(common_force, np.sin(3 * phase))
+            self.assertAlmostEqual(third_harmonic / fundamental, 1 / 7, delta=.002)
+            amplitudes.append(fundamental)
+        self.assertAlmostEqual(amplitudes[1] / amplitudes[0], 2., delta=.003)
+
+
+if __name__ == "__main__":
+    unittest.main()
