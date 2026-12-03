@@ -1,0 +1,1 @@
+mpiifx -qopenmp -fpp -I../patch/lagRamses -O3 -DNVECTOR=32 -DNDIM=3 -DNPRE=8 -DNENER=0 -DNVAR=18 -DSOLVER=hydro -DLONGINT -DQUADHILBERT -DOUTPUT_PARTICLE_POTENTIAL -DHDF5 -I/home/kjhan/local/hdf5/include -DUSE_FFTW -I/home/kjhan/local/include -DPHASE0_STELLAR_ENRICHMENT -c ../patch/cuRamses/umuscl.kjhan.f90 -o umuscl.kjhan.o

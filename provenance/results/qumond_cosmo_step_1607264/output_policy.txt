@@ -1,0 +1,6 @@
+purpose=short cosmological adiabatic gas evolution at z=49
+mesh=fixed periodic, levels 3/4/5, 1 rank
+steps=2 Newtonian, 2 QUMOND, 4 QUMOND half steps
+noutput=1 aout=1.1 tout=1e100 foutput=1000000000 fbackup=1000000000
+expected full dumps=0; planned full dump bytes=0; reserve for worktree, build, field and kick tables=2 GiB
+free_bytes=40998163972096
