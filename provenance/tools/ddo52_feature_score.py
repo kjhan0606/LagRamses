@@ -84,8 +84,9 @@ def freeze(run):
                 inputs_sha256={name: manifest[name] for name in inputs}, cases=cases)
 
 
-def observed_rings(lines):
+def observed_rings(lines, include_rotation=False):
     selected = {}
+    columns = (6, 7, 2) if include_rotation else (6, 7)
     for raw in lines:
         line = raw.strip()
         if not line or line.startswith(b"#"):
@@ -95,21 +96,22 @@ def observed_rings(lines):
         if radius in PRIMARY:
             if radius in selected or len(cells) != 12:
                 raise ValueError("Malformed or duplicate primary ring")
-            selected[radius] = float(cells[6]), float(cells[7])
+            selected[radius] = tuple(float(cells[k]) for k in columns)
     if set(selected) != set(PRIMARY):
         raise ValueError("Missing primary rings in the Iorio release")
     return np.array([selected[r] for r in PRIMARY]).T
+
+
+def speed_contrast(speed, weights):
+    # Both a shared speed scale and the term linear in log R cancel.
+    return float(2 * weights @ (np.log10(speed) - np.log10(speed[1])))
 
 
 def observed_contrast(speed, error):
     if not np.isfinite(speed).all() or np.any(speed <= 0):
         return {"contrast_dex": None, "uncertainty_status": "undefined circular speed"}
     _, (weights,) = contrast_weights(np.log10(PRIMARY), 1)
-    def curvature(velocity):
-        # Both a shared speed scale and the term linear in log R cancel.
-        return float(2 * weights @ (np.log10(velocity) - np.log10(velocity[1])))
-
-    c = curvature(speed)
+    c = speed_contrast(speed, weights)
     if not np.isfinite(error).all() or np.any(error < 0):
         return {"contrast_dex": c, "uncertainty_status": "missing or invalid marginal error"}
     contributions = 2 / np.log(10) * abs(weights) * error / speed
@@ -117,7 +119,7 @@ def observed_contrast(speed, error):
     for direction in (-1, 1):
         corner = speed + direction * np.sign(weights) * error
         # Positive velocities can approach zero, giving an open infinite bound.
-        box.append(curvature(corner) if np.all(corner > 0) else None)
+        box.append(speed_contrast(corner, weights) if np.all(corner > 0) else None)
     return dict(contrast_dex=c, uncertainty_status="reported marginals", ringwise_box_dex=box,
                 diagonal_sigma_dex=float(np.linalg.norm(contributions)),
                 all_correlations_sigma_bounds_dex=correlation_sigma_bounds(contributions))
@@ -149,7 +151,7 @@ def compare(observed, case):
                 predictions_inside_ringwise_box=inside, box_ordering=status)
 
 
-def score(frozen, archive):
+def score(frozen, archive, *, pressure=False):
     comparison = json.loads(frozen.read_text())
     if (comparison["target"] != "DDO 52" or comparison["primary_arcsec"] != list(PRIMARY)
             or comparison["primary_map"] != "natural" or comparison["primary_halo"] != "nfw_plus_baryons"
@@ -163,7 +165,8 @@ def score(frozen, archive):
     } != expected:
         raise ValueError("Missing or duplicate case in frozen prediction grid")
     with ZipFile(archive) as data, data.open(MEMBER) as stream:
-        speed, error = observed_rings(stream)
+        measurements = observed_rings(stream, include_rotation=pressure)
+    speed, error = measurements[:2]
     observed = observed_contrast(speed, error)
     rows = [dict(**case, **compare(observed, case)) for case in cases]
     primary, = [row for row in rows if row["weighting"] == comparison["primary_map"]
@@ -174,10 +177,23 @@ def score(frozen, archive):
         subset = [r for r in rows if (r["weighting"], r["halo_model"]) == (weighting, model)]
         ordering = sorted({r["box_ordering"] for r in subset})
         across_offsets.setdefault(weighting, {})[model] = ordering
-    return dict(frozen_sha256=sha256(frozen), archive_sha256=ARCHIVE_SHA256, primary_arcsec=list(PRIMARY),
+    report = dict(frozen_sha256=sha256(frozen), archive_sha256=ARCHIVE_SHA256, primary_arcsec=list(PRIMARY),
                 circular_speed_km_s=[float(v) if np.isfinite(v) else None for v in speed],
                 marginal_error_km_s=[float(e) if np.isfinite(e) else None for e in error], observation=observed,
                 primary=primary, orderings_across_halo_offsets=across_offsets, sensitivity=rows)
+    if pressure:
+        rotation = measurements[2]
+        # The difference of central contrasts measures the published pressure
+        # correction. Both curves share velocities, so no independent-error sum.
+        raw = corrected_minus_raw = None
+        if np.isfinite(rotation).all() and np.all(rotation > 0):
+            _, (weights,) = contrast_weights(np.log10(PRIMARY), 1)
+            raw = speed_contrast(rotation, weights)
+            if observed["contrast_dex"] is not None:
+                corrected_minus_raw = observed["contrast_dex"] - raw
+        report["pressure_correction"] = dict(rotation_contrast_dex=raw,
+                                             circular_minus_rotation_contrast_dex=corrected_minus_raw)
+    return report
 
 
 if __name__ == "__main__":
@@ -188,10 +204,12 @@ if __name__ == "__main__":
     scoring = commands.add_parser("score", help="Open the three registered circular velocities and evaluate predictions")
     scoring.add_argument("frozen", type=Path)
     scoring.add_argument("archive", type=Path)
+    scoring.add_argument("--pressure", action="store_true",
+                         help="Also measure the shift from fitted rotation to corrected circular speed at the same rings")
     for cmd in (freezing, scoring):
         cmd.add_argument("output", type=Path)
     args = parser.parse_args()
-    report = freeze(args.run) if args.action == "freeze" else score(args.frozen, args.archive)
+    report = freeze(args.run) if args.action == "freeze" else score(args.frozen, args.archive, pressure=args.pressure)
     payload = json.dumps(report, indent=2, allow_nan=False)
     with args.output.open("x") as stream:
         stream.write(payload + "\n")

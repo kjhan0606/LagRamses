@@ -51,12 +51,17 @@ class FeatureScoreTest(unittest.TestCase):
         self.assertEqual(method.compare(no_error, case)["box_ordering"], "unavailable")
 
     def test_freeze_then_score_with_synthetic_files(self):
-        # Non-primary rows and non-circular speed columns contain no readable velocities.
+        # Default scoring can use a table with all fitted rotation speeds masked.
         lines = [b"# table\n", b"9 hidden\n"]
         for angle, v in zip(method.PRIMARY, (10., 15., 20.)):
             lines.append(f"{angle} - - - - - {v} 0.3 - - - -\n".encode())
         with self.assertRaisesRegex(ValueError, "duplicate"):
             method.observed_rings(BytesIO(b"".join(lines + lines[2:3])))
+        np.testing.assert_equal(method.observed_rings(BytesIO(b"".join(lines)))[0], [10.,15.,20.])
+        # Only the middle ring has a pressure correction in this synthetic table.
+        raw_rotation = [10., 12., 20.]
+        for i, v in enumerate(raw_rotation, start=2):
+            lines[i] = lines[i].replace(b" - - -", f" - {v} -".encode(), 1)
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             archive = root / "synthetic.zip"
@@ -95,6 +100,12 @@ class FeatureScoreTest(unittest.TestCase):
                 self.assertIn("unavailable", result["orderings_across_halo_offsets"]["natural"]["dc14_plus_baryons"])
                 self.assertTrue(any(r["box_ordering"] == "unavailable" for r in result["sensitivity"]))
                 self.assertEqual(result["frozen_sha256"], method.sha256(frozen))
+                augmented = method.score(frozen, archive, pressure=True)
+                shift = augmented.pop("pressure_correction")
+                self.assertEqual(augmented, result)
+                self.assertAlmostEqual(shift["circular_minus_rotation_contrast_dex"], 2*np.log10(15/12))
+                self.assertAlmostEqual(shift["rotation_contrast_dex"] + shift["circular_minus_rotation_contrast_dex"],
+                                       result["observation"]["contrast_dex"])
                 json.dumps(result, allow_nan=False)
                 with (root/"halo_sensitivity.csv").open("a") as stream:
                     stream.write("\n")
