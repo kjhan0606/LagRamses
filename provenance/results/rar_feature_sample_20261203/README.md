@@ -31,6 +31,8 @@ We prioritized DDO 52 for input preparation because the 12 published rings at 9â
 
 The higher-resolution map gives 6.5% greater total flux. The stored profiles preserve both reductions. Finite-pixel area describes footprint coverage and includes zero-valued radio pixels in the released maps. The IRAC medians retain sky and foreground uncertainties. Stellar masking and sky subtraction, a check on the gas profile and helium normalization, and propagation of geometry and beam effects are still needed for a mass model. The archive supplies kinematics for eventual scoring. All numbers reported here concern the baryonic inputs, source geometry, and selection. DDO 52 remains available for a prospective radial-feature prediction if the model parameters, chosen radii, and scoring rule are fixed before inspecting its measured local contrast. [Profiles](ddo52_rings.csv) Â· [Map metadata and checksums](ddo52_maps.json)
 
+The [DDO 52 stellar photometry](../ddo52_stellar_source_20261203/README.md) supplies a masked estimate of the radial light distribution, an outer continuation, and measured sensitivity to the aperture and sky.
+
 ## Reproduction
 
 Use Python 3.11 or newer with NumPy, SciPy, and Astropy. ROOT is the RAR project root, OUT an existing empty directory. The coordinate inputs are the Name, _RAJ2000 and _DEJ2000 columns of VizieR tables J/AJ/152/157/table1 and J/AJ/144/134/galaxies. The archived Iorio data are under data/littlethings/iorio2017 and the three DDO 52 maps under data/littlethings/ddo52. Reproduce the products from the LagRamses checkout with

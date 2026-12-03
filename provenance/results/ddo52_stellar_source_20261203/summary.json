@@ -1,0 +1,147 @@
+{
+  "projected_axis_ratio": 0.5550885,
+  "kpc_per_arcsec": 0.04993580915428221,
+  "profile_semimajor_axis_max_arcsec": 124.0,
+  "join_arcsec": 63.0,
+  "join_kpc": 3.145955976719779,
+  "join_intensity_MJy_sr": 0.0061181505,
+  "join_cumulative_mJy": 1.8623303127764288,
+  "outer_h_kpc": 0.84,
+  "luminosity_Lsun_per_mJy": 74665969.7826513,
+  "model_luminosity_beyond_last_shell_Lsun": 4295345.207092022,
+  "flux_mJy": {
+    "measured_inner_plus_outer_exponential": 2.535771367712319,
+    "S4G_asymptotic": 2.3186022283212626,
+    "Dale_aperture": 4.3
+  },
+  "mass_Msun_ML05": {
+    "measured_inner_plus_outer_exponential": 94667914.15866019,
+    "S4G_asymptotic": 86560341.95891169,
+    "Dale_aperture": 160531835.0327003
+  },
+  "ring_centers_arcsec": [
+    9.0,
+    18.0,
+    27.0,
+    36.0,
+    45.0,
+    54.0,
+    63.0,
+    72.0,
+    81.0,
+    90.0,
+    99.0,
+    108.0
+  ],
+  "ring_intensity_MJy_sr": [
+    0.04751460199543199,
+    0.03053476,
+    0.0205277,
+    0.01608745,
+    0.010859710949349998,
+    0.00899619,
+    0.0061181505,
+    0.004652292533899995,
+    0.0025148775109900003,
+    0.0015125403219500013,
+    0.00041379935234900063,
+    -0.000565055
+  ],
+  "ring_sky_term_MJy_sr": [
+    0.0019927015123265123,
+    0.001935771,
+    0.001916932,
+    0.001907364,
+    0.001901643505105,
+    0.001897801,
+    0.0018950640000000001,
+    0.00189300099611,
+    0.00189140049683,
+    0.001890114996235,
+    0.00188906599682,
+    0.001888189
+  ],
+  "outer_join_sensitivity": [
+    {
+      "intensity_over_sky_term": 2,
+      "join_arcsec": 72.0,
+      "total_flux_mJy": 2.599260220584502,
+      "tail_fraction": 0.21922741004971147
+    },
+    {
+      "intensity_over_sky_term": 3,
+      "join_arcsec": 63.0,
+      "total_flux_mJy": 2.535771367712319,
+      "tail_fraction": 0.26557640941558713
+    },
+    {
+      "intensity_over_sky_term": 4,
+      "join_arcsec": 54.0,
+      "total_flux_mJy": 2.5115843714411583,
+      "tail_fraction": 0.3498127079149672
+    }
+  ],
+  "inputs_sha256": {
+    "UGC04426.phot.1.fits": "ba7a60d621da78d2aac11b000998d00240d5a38c4b3ce9fc1253c493dcf3fbbb",
+    "UGC04426.1.final_mask.fits": "3292a40aebcb461fa24c9e512d588c68c410b20fd7ca9d77910c58c00f02253d",
+    "UGC04426.1fx2a_noclean_fin.dat": "34ee91e6859c48636e25472a82f5e0e4e94d0f8c96c7c028ee449edf3c2b30e7",
+    "ddo52_irac1.fits": "41c0c89f9a17245312c0347a889aeb3029ae50213297bee5fedd7a5cc5291ba3"
+  },
+  "common_Dale_aperture": {
+    "UGC04426.phot.1.fits": {
+      "masked_or_missing_fraction": 0.11516793325821684,
+      "extended_aperture_factor": 0.9144947304548047,
+      "measurements": [
+        {
+          "sky_region": "130-160 arcsec",
+          "sky_MJy_sr": 0.061609309166669846,
+          "unmasked_mJy": 8.034817379463725,
+          "masked_mJy": 2.9082698298249925
+        },
+        {
+          "sky_region": "160-190 arcsec",
+          "sky_MJy_sr": 0.06173187866806984,
+          "unmasked_mJy": 7.973000466598816,
+          "masked_mJy": 2.846452916960085
+        },
+        {
+          "sky_region": "190-220 arcsec",
+          "sky_MJy_sr": 0.06208404153585434,
+          "unmasked_mJy": 7.795390040975502,
+          "masked_mJy": 2.6688424913367705
+        },
+        {
+          "sky_region": "P3 catalogue",
+          "sky_MJy_sr": 0.061046,
+          "unmasked_mJy": 8.318917692137713,
+          "masked_mJy": 3.192370142498983
+        }
+      ],
+      "flux_change_mJy_for_one_large_scale_sky_rms": 0.9562318966231069
+    },
+    "ddo52_irac1.fits": {
+      "masked_or_missing_fraction": 0.11533665835411466,
+      "extended_aperture_factor": 0.9144947304548047,
+      "measurements": [
+        {
+          "sky_region": "130-160 arcsec",
+          "sky_MJy_sr": 0.00199807807803154,
+          "unmasked_mJy": 7.802761019440493,
+          "masked_mJy": 2.7185961085894843
+        },
+        {
+          "sky_region": "160-190 arcsec",
+          "sky_MJy_sr": 0.0021745823323726654,
+          "unmasked_mJy": 7.713764615220015,
+          "masked_mJy": 2.629599704369006
+        },
+        {
+          "sky_region": "190-220 arcsec",
+          "sky_MJy_sr": 0.0024764351546764374,
+          "unmasked_mJy": 7.561565361501634,
+          "masked_mJy": 2.4774004506506255
+        }
+      ]
+    }
+  }
+}
