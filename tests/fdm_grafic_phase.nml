@@ -1,0 +1,73 @@
+&RUN_PARAMS
+ cosmo=.true.
+ hydro=.true.
+ pic=.false.
+ poisson=.true.
+ sink=.false.
+ rt=.false.
+ radiation_transport='none'
+ nrestart=0
+ nstepmax=0
+ ncontrol=1
+ nremap=0
+ nsubcycle=1
+ use_fftw=.true.
+ gpu_fft=.false.
+ gpu_hydro=.false.
+ gpu_poisson=.false.
+ use_mond=.false.
+ use_fdm=.true.
+/
+&COSMO_PARAMS
+ omega_b=0.0493017
+ omega_m=0.315
+ omega_l=0.685
+ h0=67.36
+/
+&OUTPUT_PARAMS
+ noutput=1
+ aout=0.05
+ tout=1.0d100
+ foutput=1000000000
+ fbackup=1000000000
+ outformat='hdf5'
+/
+&INIT_PARAMS
+ filetype='grafic'
+ initfile(1)='ic'
+ grafic_nreaders=1
+/
+&AMR_PARAMS
+ levelmin=5
+ levelmax=5
+ boxlen=1.0
+ ngridtot=10000
+ nparttot=1
+/
+&POISSON_PARAMS
+ gravity_type=0
+ abort_on_mg_nonconvergence=.true.
+/
+&HYDRO_PARAMS
+ gamma=1.666666666666667d0
+ courant_factor=0.5
+ riemann='llf'
+ pressure_fix=.false.
+/
+&PHYSICS_PARAMS
+ cooling=.false.
+ metal=.false.
+ t_star=0.0
+ eps_star=0.0
+ dust_mass_enabled=.false.
+/
+&STELLAR_ENRICHMENT_PARAMS
+ feedback_mode='legacy'
+ use_h=.false., use_he=.false., use_c=.false., use_n=.false., use_o=.false.
+ use_ne=.false., use_mg=.false., use_si=.false., use_s=.false., use_ca=.false., use_fe=.false.
+ use_wind=.false., use_agb=.false., use_snii=.false., use_snia=.false., use_pisn=.false.
+/
+&FDM_PARAMS
+ m_axion=1.0d-22
+ fdm_use_hjm=.false.
+/

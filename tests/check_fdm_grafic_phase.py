@@ -12,6 +12,7 @@ from check_grafic_zoom_reader import INT, read_header
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "provenance/tools"))
 from analyze_qumond_spherical_reference import read_uniform_gravity_fields
+from fdm_phase_velocity_response import response
 
 
 def read_grafic(path):
@@ -67,7 +68,38 @@ def phase_metrics(wave, density, phase):
     }
 
 
-def native_readback(run, axion_mass_ev):
+
+def mode_readback(wave, velocity, phase, dx, hbar_code, modes):
+    """Compare selected signed modes of the observed and expected velocity response."""
+    if any(np.max(abs(np.roll(phase, -1, axis=axis) - phase)) >= np.pi for axis in range(3)):
+        raise ValueError("Reference phase jumps exceed the unambiguous range")
+    recovered = []
+    for axis in range(3):
+        jump = np.angle(np.roll(wave, -1, axis=axis) * np.conj(wave))
+        recovered.append(hbar_code * (jump + np.roll(jump, 1, axis=axis)) / (2 * dx))
+    initial_fft = np.fft.fftn(velocity, axes=(1, 2, 3))
+    measured_fft = np.fft.fftn(recovered, axes=(1, 2, 3))
+    results = []
+    for mode in modes:
+        q = 2 * np.pi * np.asarray(mode) / np.asarray(wave.shape)
+        if not np.any(q) or np.any(abs(q) >= np.pi):
+            raise ValueError("Choose a nonzero mode in the interior of the Nyquist band")
+        index = (slice(None), *mode)
+        original = initial_fft[index]
+        recovered = measured_fft[index]
+        scale = np.vdot(original, original).real
+        if scale <= np.finfo(float).tiny:
+            raise ValueError(f"Mode {mode} is absent from the input velocities")
+        expected = response(q) @ original
+        np.testing.assert_allclose(np.linalg.norm(recovered - expected) / np.sqrt(scale), 0., atol=1e-8)
+        fraction = np.vdot(original, recovered) / scale
+        results.append(dict(mode=list(mode), signed_velocity_fraction=float(fraction.real),
+                            quadrature_fraction=float(fraction.imag),
+                            expected_signed_velocity_fraction=float(np.vdot(original, expected).real/scale)))
+    return results
+
+
+def native_readback(run, axion_mass_ev, *, modes=()):
     if not np.isfinite(axion_mass_ev) or axion_mass_ev <= 0:
         raise ValueError("Expected a positive axion mass in eV")
     output = run / "output_00001"
@@ -106,9 +138,13 @@ def native_readback(run, axion_mass_ev):
         raise ValueError("Recorded velocity units disagree with the GRAFIC box")
     mass_g = axion_mass_ev * 1.602176634e-12 / (2.99792458e10)**2
     hbar_code = 1.0545718e-27 / (mass_g * info["unit_l"] * velocity_unit_cgs)
-    phase = phase_reference(np.asarray(velocity) * (1e5 / velocity_unit_cgs), box / size, hbar_code)
+    velocity_code = np.asarray(velocity) * (1e5 / velocity_unit_cgs)
+    phase = phase_reference(velocity_code, box / size, hbar_code)
     density = (1 - omega_b / omega_m) * (1 + delta)
-    report = phase_metrics(cube[0] + 1j * cube[1], density, phase)
+    wave = cube[0] + 1j * cube[1]
+    report = phase_metrics(wave, density, phase)
+    if modes:
+        report["velocity_modes"] = mode_readback(wave, velocity_code, phase, box / size, hbar_code, modes)
     return dict(mesh=size, scale_factor=aexp, axion_mass_ev=axion_mass_ev, hbar_code=hbar_code, **report)
 
 
@@ -116,5 +152,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
     parser.add_argument("axion_mass_ev", type=float)
+    parser.add_argument("--mode", type=int, nargs=3, action="append", default=[])
     args = parser.parse_args()
-    print(json.dumps(native_readback(args.run, args.axion_mass_ev), indent=2, allow_nan=False))
+    print(json.dumps(native_readback(args.run, args.axion_mass_ev, modes=args.mode), indent=2, allow_nan=False))

@@ -7,8 +7,9 @@ import unittest
 import h5py
 import numpy as np
 
-from check_fdm_grafic_phase import native_readback
+from check_fdm_grafic_phase import native_readback, read_grafic
 from check_grafic_zoom_reader import HEADER, record
+from prepare_fdm_grafic_phase import prepare
 
 
 def stage_fixture(run):
@@ -68,7 +69,10 @@ class NativeGraficPhaseTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             run = Path(directory)
             path, mass = stage_fixture(run)
-            report = native_readback(run, mass)
+            report = native_readback(run, mass, modes=[(2, 0, 0), (0, 0, 2)])
+            for mode in report["velocity_modes"]:
+                self.assertAlmostEqual(mode["signed_velocity_fraction"], .5, places=9)
+                self.assertAlmostEqual(mode["quadrature_fraction"], 0., places=9)
             self.assertLess(report["relative_phase_l2"], 1e-9)
             self.assertGreater(report["largest_principal_neighbor_phase_rad"], 0.)
             with h5py.File(path, "r+") as handle:
@@ -76,6 +80,23 @@ class NativeGraficPhaseTest(unittest.TestCase):
                 values[:] *= -1.
             with self.assertRaisesRegex(ValueError, "Wrong signed FDM phase"):
                 native_readback(run, mass)
+
+
+    def test_native_stage_writes_legacy_and_two_fluid_fields(self):
+        with tempfile.TemporaryDirectory() as directory:
+            run = Path(directory)
+            prepare(run)
+            expected_shape = (32, 32, 32)
+            parsed = [read_grafic(path) for path in (run / "ic").glob("ic_*")]
+            self.assertEqual(len(parsed), 12)
+            self.assertTrue(all(header == parsed[0][0] and field.shape == expected_shape
+                                for header, field in parsed))
+            for axis, name, frequency, amplitude in ((0, "velcx", 1, .001), (2, "velcz", 8, -.002)):
+                header, values = read_grafic(run / "ic" / f"ic_{name}")
+                mode = [0, 0, 0]
+                mode[axis] = frequency
+                observed = np.fft.fftn(values)[tuple(mode)] / values.size
+                np.testing.assert_allclose(observed, amplitude / (2j), rtol=1e-7, atol=1e-12)
 
 
 if __name__ == "__main__":
