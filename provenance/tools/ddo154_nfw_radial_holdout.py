@@ -8,8 +8,9 @@ from pathlib import Path
 
 import numpy as np
 
-from ddo154_compare_baryon_sources import NEWTONIAN, read_run
+from ddo154_compare_baryon_sources import ISOLATED, NEWTONIAN, read_run
 from ngc2403_cpu512_radial_holdout import M_PER_KPC, fit_nfw, nfw_curve, velocity_summary
+from ngc2403_radial_contrast import contrast_weights
 
 
 H0 = 67.36
@@ -26,7 +27,7 @@ def scores(predicted, observed, error):
     }
 
 
-def holdout(label, entries):
+def curve_arrays(label, entries):
     radius = np.asarray([r for r, _ in entries])
     observed = np.asarray([row[0] for _, row in entries])
     error = np.asarray([row[1] for _, row in entries])
@@ -36,6 +37,11 @@ def holdout(label, entries):
         raise ValueError(f"Unexpected number of radii in {label}: {len(radius)}")
     if not np.all(np.diff(radius) > 0):
         raise ValueError(f"Unexpected radii ordering in {label}")
+    return radius, observed, error, forces
+
+
+def holdout(label, entries):
+    radius, observed, error, forces = curve_arrays(label, entries)
     vbar2 = forces.pop(NEWTONIAN)**2
     nfw = np.full(len(radius), np.nan)
     folds, rows = [], []
@@ -70,10 +76,81 @@ def holdout(label, entries):
     }
 
 
+def feature_holdout(observations):
+    """Use one halo fitted outside the full feature window for all three contrasts."""
+    from ddo154_hi_force import KPC_PER_ARCSEC
+
+    original_radii = np.array([120, 240, 360]) * KPC_PER_ARCSEC
+    triplets = {
+        "Iorio2017": original_radii,
+        "SPARC": np.array([1.97, 3.95, 5.92]),
+        "Carignan_Beaulieu_1989_paired_SPARC": original_radii,
+    }
+    if not triplets.keys() <= observations.keys():
+        raise ValueError("Feature holdout requires Iorio and both SPARC radius conventions")
+    # Use the union of the two conventions so that the same training set
+    # excludes the full feature in both physical coordinate choices.
+    lower = min(radii[0] for radii in triplets.values())
+    upper = max(radii[-1] for radii in triplets.values())
+    radius, observed, sigma, forces = curve_arrays("Iorio2017", observations["Iorio2017"])
+    inner = radius < lower - 1e-8
+    outer = radius > upper + 1e-8
+    train = inner | outer
+    if not inner.any() or not outer.any() or train.sum() < 3:
+        raise ValueError("Iorio training radii must bracket the excluded feature window")
+    training_radii = radius[train]
+    v200, c200, chi2 = fit_nfw(
+        training_radii, forces[NEWTONIAN][train]**2, observed[train], sigma[train],
+        v200_grid=V200_GRID, c200_grid=C200_GRID, h0=H0,
+    )
+
+    results = {}
+    for label, requested in triplets.items():
+        radius, observed, sigma, forces = curve_arrays(label, observations[label])
+        matches = np.isclose(radius[:, None], requested, rtol=0, atol=1e-8)
+        if not np.all(matches.sum(axis=0) == 1):
+            raise ValueError(f"The fixed feature triplet is unavailable for {label}")
+        keep = np.argmax(matches, axis=0)
+        radius, observed, sigma = radius[keep], observed[keep], sigma[keep]
+        speeds = {model: values[keep] for model, values in forces.items()}
+        speeds["nfw_plus_baryons"] = nfw_curve(radius, speeds[NEWTONIAN]**2, v200, c200, h0=H0)
+        speeds["observed"] = observed
+        log_radius = np.log10(radius)
+        _, weights = contrast_weights(log_radius, 1)
+        weights = weights[0]
+        contrast = {
+            model: float(weights @ (2 * np.log10(velocity) - log_radius))
+            for model, velocity in speeds.items()
+        }
+        results[label] = {
+            "radius_kpc": radius.tolist(),
+            "contrast_weights": weights.tolist(),
+            "speeds_km_s": {model: velocity.tolist() for model, velocity in speeds.items()},
+            "observed_speed_errors_km_s": sigma.tolist(),
+            "observed_diagonal_contrast_error_dex": float(np.linalg.norm(weights * 2 * sigma / (observed * np.log(10)))),
+            "contrast_dex": contrast,
+            "contrast_residual_model_minus_observed_dex": {
+                model: value - contrast["observed"] for model, value in contrast.items() if model != "observed"
+            },
+            "qumond_minus_nfw_contrast_dex": contrast[ISOLATED] - contrast["nfw_plus_baryons"],
+        }
+    return {
+        "training_observation": "Iorio2017",
+        "excluded_interval_kpc": [lower, upper],
+        "training_radius_kpc": training_radii.tolist(),
+        "nfw_v200_km_s": v200,
+        "nfw_c200": c200,
+        "training_diagonal_chi2": chi2,
+        "fit_at_grid_edge": v200 in (V200_GRID[0], V200_GRID[-1]) or c200 in (C200_GRID[0], C200_GRID[-1]),
+        "observations": results,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path, help="Completed two- or six-case DDO 154 force result")
     parser.add_argument("output", type=Path, help="New directory for held-out rows and fit summary")
+    parser.add_argument("--feature", action="store_true", help="Also score the preselected positive baryonic feature")
     args = parser.parse_args()
     if args.output.exists():
         raise FileExistsError(args.output)
@@ -86,7 +163,8 @@ def main():
 
     rows, groups = [], {}
     for label, entries in by_observation.items():
-        contained, groups[label] = holdout(label, sorted(entries, key=lambda entry: entry[0]))
+        entries.sort(key=lambda entry: entry[0])
+        contained, groups[label] = holdout(label, entries)
         rows.extend(contained)
     summary = {
         "scope": "Fixed baryons and analytic spherical NFW with within-curve radial holdouts. Separate scores per observation.",
@@ -99,6 +177,8 @@ def main():
         "h0_km_s_Mpc": H0, "v200_sampling": V200_GRID[[0, -1]].tolist() + [len(V200_GRID)],
         "c200_sampling": C200_GRID[[0, -1]].tolist() + [len(C200_GRID)], "observations": groups,
     }
+    if args.feature:
+        summary["feature_holdout"] = feature_holdout(by_observation)
     args.output.mkdir()
     with (args.output / "heldout.csv").open("x", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(rows[0]), lineterminator="\n")
