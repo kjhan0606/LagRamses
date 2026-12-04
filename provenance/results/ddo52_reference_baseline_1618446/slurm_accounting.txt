@@ -1,0 +1,4 @@
+JobID|JobName|State|ExitCode|Elapsed|AllocCPUS|ReqMem|MaxRSS
+1618446|rar-ddo52-force-grid|COMPLETED|0:0|00:00:29|1|32G|
+1618446.batch|batch|COMPLETED|0:0|00:00:29|1||9456K
+1618446.0|env|COMPLETED|0:0|00:00:18|1||1963184K

@@ -1,0 +1,3 @@
+Initial DDO 52 reference predictions in a 64 kpc box on a 256-cubed mesh
+No RAMSES evolution or snapshots. Outputs are small CSV/JSON files.
+free_bytes=259555711778816
