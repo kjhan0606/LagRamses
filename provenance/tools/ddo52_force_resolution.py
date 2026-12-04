@@ -85,26 +85,38 @@ def radial_fields(path, source, mesh, radii, stellar_mass, gas_mass, *, stellar_
             for model, force in zip(MODELS, forces, strict=True)}
 
 
-def profiles(output):
+def profiles(output, *, baseline_only=False):
     metadata, source, light, angles, radii, primary = source_inputs()
     stellar_mass = light["mass_Msun_ML05"]["measured_inner_plus_outer_exponential"]
-    rings, gaps = [], []
+    meshes = (256,) if baseline_only else MESHES
+    rings, gaps, baseline = [], [], []
     for weighting in REDUCTIONS:
         path, map_stars, gas_mass = mass_map(metadata, weighting)
         by_mesh = {}
-        for mesh in MESHES:
+        for mesh in meshes:
             radial = radial_fields(path, source, mesh, radii, map_stars, gas_mass)
             nominal, scenarios, _ = halo_predictions(radii, primary, stellar_mass, radial["newtonian"], weighting)
             q = contrast(radii[primary], radial["qumond"][primary])
             if q is None:
                 raise ValueError("Expected positive radial QUMOND acceleration on the primary triplet")
             by_mesh[mesh] = dict(qumond=q, halos=scenarios)
+            if baseline_only:
+                for halo, identity, (gap,) in matched_gaps(by_mesh):
+                    baseline.append(dict(weighting=weighting, halo=halo,
+                        stellar_offset_dex=identity[0], concentration_offset_dex=identity[1],
+                        qumond_contrast_dex=q, halo_contrast_dex=q-gap, qumond_minus_halo_dex=gap))
             for model, acceleration in (radial | nominal).items():
                 for angle, radius, value in zip(angles, radii, acceleration, strict=True):
                     rings.append(dict(weighting=weighting, mesh=mesh, angle_arcsec=angle,
                                       radius_kpc=radius, model=model, g_m_s2=value))
             print(f"{weighting} {mesh} QUMOND contrast {q:.10g} dex", flush=True)
-        gaps.extend(gap_rows(weighting, by_mesh))
+        if not baseline_only:
+            gaps.extend(gap_rows(weighting, by_mesh))
+
+    if baseline_only:
+        write_csv(output / "baseline_rings.csv", rings)
+        write_csv(output / "baseline_gaps.csv", baseline)
+        return
 
     write_csv(output / "resolution_rings.csv", rings)
     write_csv(output / "resolution_gaps.csv", gaps)
@@ -419,6 +431,8 @@ if __name__ == "__main__":
                          help="Vary the imposed Newtonian field in the QUMOND source")
     actions.add_argument("--geometry", type=Path, metavar="RADIO_DIRECTORY",
                          help="Reproject the H I maps at the alternative literature geometry")
+    actions.add_argument("--baseline", action="store_true",
+                         help="Calculate the original 256-cubed reference forces without snapshots")
     args = parser.parse_args()
     if args.bridge:
         bridge(*args.bridge, args.output)
@@ -431,4 +445,4 @@ if __name__ == "__main__":
     elif args.geometry:
         geometry_profiles(args.output, args.geometry)
     else:
-        profiles(args.output)
+        profiles(args.output, baseline_only=args.baseline)

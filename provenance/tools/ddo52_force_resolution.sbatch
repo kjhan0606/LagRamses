@@ -52,6 +52,13 @@ case "${2:-}" in
         complete=DDO52_GEOMETRY_COMPLETE
         suffix=geometry
         ;;
+    --baseline)
+        options=(--baseline)
+        products=(baseline_rings.csv baseline_gaps.csv)
+        program='Initial DDO 52 reference predictions in a 64 kpc box on a 256-cubed mesh'
+        complete=DDO52_REFERENCE_BASELINE_COMPLETE
+        suffix=reference_baseline
+        ;;
     *) exit 2 ;;
 esac
 free=$(df -B1 --output=avail "$base" | tail -1)
