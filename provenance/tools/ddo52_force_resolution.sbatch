@@ -77,6 +77,8 @@ git -C "$repo" archive "$revision" provenance/tools provenance/results/ddo52_dis
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
 srun --ntasks=1 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B \
     provenance/tools/ddo52_force_resolution.py "$root" "${options[@]}" > analysis.log
-sha256sum revision.txt output_policy.txt analysis.log "${products[@]}" > results.sha256
+sha256sum revision.txt output_policy.txt analysis.log "${products[@]}" \
+    provenance/results/ddo52_disc_map_20261203/{sources.json,natural_disc_map_code.dat.gz,robust_disc_map_code.dat.gz} \
+    provenance/results/ddo52_stellar_source_20261203/summary.json > results.sha256
 sha256sum -c --status results.sha256
 printf '%s\n' "$complete" > COMPLETE

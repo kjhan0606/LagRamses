@@ -141,3 +141,5 @@ The reference runner accepts `--geometry` after the Git revision. It builds a se
 ### Snapshot-free baseline
 
 The reference runner accepts `--baseline` after the Git revision. It runs only the registered 64 kpc, 256³ reference calculation for the two H I reductions. It writes the 12-ring forces and the contrasts at (36'',72'',108'') for the same halo family as the compiled lagRamses comparison. The program reads the same prescribed baryon sources and no observed velocities. It writes compact CSV tables and no snapshots. The baseline uses the independent periodic force solver. A compiled lagRamses match and the other grid sizes remain separate measurements. [Runner](../../tools/ddo52_force_resolution.sbatch)
+
+The same `--bridge` command accepts a completed snapshot-free baseline as the reference directory. The baseline manifest records the checksums of both mass maps and the stellar photometry. The comparison still requires completed lagRamses force products at the shared resolution.
