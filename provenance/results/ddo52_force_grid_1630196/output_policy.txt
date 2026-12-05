@@ -1,0 +1,3 @@
+Fixed 64 kpc periodic box, same mass maps and halo family on 128/256/512 meshes
+No RAMSES evolution or snapshots. Outputs are small CSV/JSON files.
+free_bytes=252315890089984

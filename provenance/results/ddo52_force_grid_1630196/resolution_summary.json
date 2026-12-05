@@ -1,0 +1,111 @@
+{
+  "box_kpc": 64.0,
+  "meshes": [
+    128,
+    256,
+    512
+  ],
+  "primary_arcsec": [
+    36,
+    72,
+    108
+  ],
+  "signed_gap": "QUMOND minus halo contrast in log10 inward acceleration",
+  "n_scenarios": 36,
+  "n_with_same_sign_at_all_meshes": 36,
+  "largest_fine_change_dex": 0.01327541193399906,
+  "smallest_fine_gap_dex": 0.0540893526287336,
+  "independent_model_ranges_dex": {
+    "by_mesh": {
+      "128": {
+        "qumond": [
+          -0.03775415131915416,
+          -0.030788602008736454
+        ],
+        "nfw": {
+          "contrast_range_dex": [
+            0.00785502838126284,
+            0.01446877779584721
+          ],
+          "halo_min_minus_qumond_max_dex": 0.038643630389999295,
+          "qumond_min_minus_halo_max_dex": -0.05222292911500137
+        },
+        "dc14": {
+          "contrast_range_dex": [
+            0.009611164947300743,
+            0.045509361460324804
+          ],
+          "halo_min_minus_qumond_max_dex": 0.0403997669560372,
+          "qumond_min_minus_halo_max_dex": -0.08326351277947897
+        }
+      },
+      "256": {
+        "qumond": [
+          -0.0437825556615028,
+          -0.03527695511741946
+        ],
+        "nfw": {
+          "contrast_range_dex": [
+            0.006681916070717442,
+            0.01382332987874424
+          ],
+          "halo_min_minus_qumond_max_dex": 0.041958871188136904,
+          "qumond_min_minus_halo_max_dex": -0.05760588554024704
+        },
+        "dc14": {
+          "contrast_range_dex": [
+            0.007733427247623936,
+            0.04423596404656305
+          ],
+          "halo_min_minus_qumond_max_dex": 0.0430103823650434,
+          "qumond_min_minus_halo_max_dex": -0.08801851970806585
+        }
+      },
+      "512": {
+        "qumond": [
+          -0.04946048929285585,
+          -0.04810286957660459
+        ],
+        "nfw": {
+          "contrast_range_dex": [
+            0.00598648305212901,
+            0.012915207637306914
+          ],
+          "halo_min_minus_qumond_max_dex": 0.0540893526287336,
+          "qumond_min_minus_halo_max_dex": -0.06237569693016276
+        },
+        "dc14": {
+          "contrast_range_dex": [
+            0.006523002829839086,
+            0.04287825986535321
+          ],
+          "halo_min_minus_qumond_max_dex": 0.054625872406443676,
+          "qumond_min_minus_halo_max_dex": -0.09233874915820905
+        }
+      }
+    },
+    "all_meshes": {
+      "qumond": [
+        -0.04946048929285585,
+        -0.030788602008736454
+      ],
+      "nfw": {
+        "contrast_range_dex": [
+          0.00598648305212901,
+          0.01446877779584721
+        ],
+        "halo_min_minus_qumond_max_dex": 0.036775085060865464,
+        "qumond_min_minus_halo_max_dex": -0.06392926708870306
+      },
+      "dc14": {
+        "contrast_range_dex": [
+          0.006523002829839086,
+          0.045509361460324804
+        ],
+        "halo_min_minus_qumond_max_dex": 0.03731160483857554,
+        "qumond_min_minus_halo_max_dex": -0.09496985075318065
+      }
+    }
+  },
+  "scope": "periodic reference, fixed source and halo family, no observed velocities"
+}
