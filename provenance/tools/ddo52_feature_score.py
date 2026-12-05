@@ -1,5 +1,6 @@
 """Freeze DDO 52 primary predictions and compare their curvature with the released circular speeds."""
 import argparse
+from collections import Counter
 import csv
 from hashlib import sha256 as digest_bytes
 import json
@@ -200,6 +201,19 @@ def compare(observed, case):
                 predictions_inside_ringwise_box=inside, box_ordering=status)
 
 
+def independent_map_orderings(observed, cases):
+    qumond_by_map = {case["weighting"]: case["qumond_dex"] for case in cases}
+    result = {}
+    for model in HALO_COLUMNS:
+        orderings = Counter(
+            compare(observed, {"qumond_dex": q, "halo_dex": halo["halo_dex"]})["box_ordering"]
+            for q, halo in product(qumond_by_map.values(), cases)
+            if halo["halo_model"] == model
+        )
+        result[model] = dict(sorted(orderings.items()))
+    return result
+
+
 def frozen_digest(path, payload):
     digest = digest_bytes(payload).hexdigest()
     receipt = path.with_suffix(".sha256")
@@ -250,7 +264,9 @@ def score(frozen, archive, *, pressure=False):
     report = dict(frozen_sha256=registered_digest, archive_sha256=ARCHIVE_SHA256, primary_arcsec=list(PRIMARY),
                 circular_speed_km_s=[float(v) if np.isfinite(v) else None for v in speed],
                 marginal_error_km_s=[float(e) if np.isfinite(e) else None for e in error], observation=observed,
-                primary=primary, orderings_across_halo_offsets=across_offsets, sensitivity=rows)
+                primary=primary, orderings_across_halo_offsets=across_offsets,
+                ordering_counts_across_independent_maps=independent_map_orderings(observed, cases),
+                sensitivity=rows)
     if pressure:
         rotation = measurements[2]
         # The difference of central contrasts measures the published pressure
