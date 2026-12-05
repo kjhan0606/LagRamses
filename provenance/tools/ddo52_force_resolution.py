@@ -399,19 +399,20 @@ def bridge(native_run, reference_run, output):
     ))
     reference_kind = (reference_run / "COMPLETE").read_text().strip()
     reference_products = {
-        "DDO52_FORCE_GRID_COMPLETE": ("resolution_rings.csv", "resolution_summary.json"),
+        "DDO52_FORCE_GRID_COMPLETE": ("resolution_rings.csv", "resolution_gaps.csv", "resolution_summary.json"),
         "DDO52_REFERENCE_BASELINE_COMPLETE": ("baseline_rings.csv", "baseline_gaps.csv"),
     }
     if reference_kind not in reference_products:
         raise ValueError("Expected a completed DDO 52 fixed-source reference")
-    rings_name, companion = reference_products[reference_kind]
-    reference_manifest = checked_products(reference_run, reference_kind, (rings_name, companion, "revision.txt"))
-    for source in (MAPS / "sources.json", LIGHT, MAPS / "natural_disc_map_code.dat.gz",
-                   MAPS / "robust_disc_map_code.dat.gz"):
-        name = str(Path("provenance/results") / source.relative_to(MAPS.parent))
-        if reference_kind == "DDO52_REFERENCE_BASELINE_COMPLETE":
-            verify_product(reference_run, name, reference_manifest)
-        if sha256(source) != sha256(reference_run / name):
+    rings_name, *companions = reference_products[reference_kind]
+    sources = (MAPS / "sources.json", LIGHT, MAPS / "natural_disc_map_code.dat.gz",
+               MAPS / "robust_disc_map_code.dat.gz")
+    source_paths = {str(Path("provenance/results") / source.relative_to(MAPS.parent)): source
+                    for source in sources}
+    reference_manifest = checked_products(reference_run, reference_kind,
+                                          (rings_name, *companions, "revision.txt", *source_paths))
+    for name, source in source_paths.items():
+        if sha256(source) != reference_manifest[name]:
             raise ValueError(f"Reference inputs differ from the replay source: {source}")
     archived_light = native_run / "revision/provenance/results" / LIGHT.relative_to(MAPS.parent)
     if sha256(LIGHT) != sha256(archived_light):
@@ -446,6 +447,7 @@ def bridge(native_run, reference_run, output):
             "native_rings_sha256": native_manifest["predicted_rings.csv"],
             "reference_products": reference_kind,
             "reference_rings_sha256": reference_manifest[rings_name],
+            "reference_inputs_sha256": {name: reference_manifest[name] for name in source_paths},
             "records": results,
         }, stream, indent=2, allow_nan=False)
         stream.write("\n")
