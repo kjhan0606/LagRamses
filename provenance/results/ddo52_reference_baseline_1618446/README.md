@@ -10,3 +10,5 @@ The reference calculation used the same 64 kpc periodic box and 0.25 kpc cells f
 | Robust | −0.03528 | +0.01104 | +0.02928 | −0.04632 |
 
 The QUMOND contrast is smaller than the halo contrast in all 36 map and halo cases. For the natural map the nominal QUMOND force-equivalent speeds at 36, 72, and 108 arcsec are 28.14, 40.89, and 55.11 km/s. The nominal NFW plus baryons speeds are 36.84, 46.12, and 51.64 km/s. The speeds are calculated from the median inward acceleration on each ring. Independent fits to the observed velocities and the validation of force convergence and periodic boundary sensitivity remain separate. The compiled lagRamses comparison at 256³ has yet to run. [All halo cases](baseline_gaps.csv)
+
+Allowing each model to select either H I map independently gives a QUMOND range of −0.04378 to −0.03528 dex. Across both maps and the sampled halo parameters, the ranges are +0.00668 to +0.01382 dex for NFW and +0.00773 to +0.04424 dex for DC14. The closest approaches to the QUMOND range are 0.04196 dex for NFW and 0.04301 dex for DC14. These intervals describe the sampled cases at 256³ with the prescribed stellar map. [Case table](baseline_gaps.csv)

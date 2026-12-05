@@ -54,6 +54,23 @@ def gap_rows(weighting, by_mesh):
         )
 
 
+def model_ranges(cases):
+    qumond = [case["qumond"] for case in cases]
+    qumond_min, qumond_max = min(qumond), max(qumond)
+    ranges = {"qumond": [qumond_min, qumond_max]}
+    for halo_key, column in HALO_COLUMNS.items():
+        values = [scenario[column] for case in cases for scenario in case["halos"]
+                  if scenario[column] is not None]
+        if values:
+            halo_min, halo_max = min(values), max(values)
+            ranges[halo_key] = {
+                "contrast_range_dex": [halo_min, halo_max],
+                "halo_min_minus_qumond_max_dex": halo_min - qumond_max,
+                "qumond_min_minus_halo_max_dex": qumond_min - halo_max,
+            }
+    return ranges
+
+
 def source_inputs():
     metadata = json.loads((MAPS / "sources.json").read_text())
     source = metadata["source"]
@@ -90,6 +107,7 @@ def profiles(output, *, baseline_only=False):
     stellar_mass = light["mass_Msun_ML05"]["measured_inner_plus_outer_exponential"]
     meshes = (256,) if baseline_only else MESHES
     rings, gaps, baseline = [], [], []
+    cases_by_mesh = {mesh: [] for mesh in meshes}
     for weighting in REDUCTIONS:
         path, map_stars, gas_mass = mass_map(metadata, weighting)
         by_mesh = {}
@@ -100,6 +118,7 @@ def profiles(output, *, baseline_only=False):
             if q is None:
                 raise ValueError("Expected positive radial QUMOND acceleration on the primary triplet")
             by_mesh[mesh] = dict(qumond=q, halos=scenarios)
+            cases_by_mesh[mesh].append(by_mesh[mesh])
             if baseline_only:
                 for halo, identity, (gap,) in matched_gaps(by_mesh):
                     baseline.append(dict(weighting=weighting, halo=halo,
@@ -129,6 +148,10 @@ def profiles(output, *, baseline_only=False):
         "n_with_same_sign_at_all_meshes": sum(row["same_sign"] for row in gaps),
         "largest_fine_change_dex": max(abs(row["fine_difference_dex"]) for row in gaps),
         "smallest_fine_gap_dex": min(abs(row["gap_512_dex"]) for row in gaps),
+        "independent_model_ranges_dex": {
+            "by_mesh": {mesh: model_ranges(cases) for mesh, cases in cases_by_mesh.items()},
+            "all_meshes": model_ranges([case for cases in cases_by_mesh.values() for case in cases]),
+        },
         "scope": "periodic reference, fixed source and halo family, no observed velocities",
     }, indent=2, allow_nan=False) + "\n")
 
