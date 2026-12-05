@@ -1,0 +1,6 @@
+natural 128 QUMOND contrast -0.03775415132 dex
+natural 256 QUMOND contrast -0.04378255566 dex
+natural 512 QUMOND contrast -0.04810286958 dex
+robust 128 QUMOND contrast -0.03078860201 dex
+robust 256 QUMOND contrast -0.03527695512 dex
+robust 512 QUMOND contrast -0.04946048929 dex
