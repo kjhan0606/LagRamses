@@ -1,0 +1,701 @@
+   _/_/_/   _/    _/   _/_/_/         _/_/     _/    _/    _/_/_/    _/_/_/_/   
+  _/_/_/ 
+  _/        _/    _/    _/    _/     _/  _/    _/_/_/_/   _/    _/   _/         
+ _/    _/
+ _/         _/    _/    _/    _/    _/    _/   _/ _/ _/   _/         _/         
+ _/      
+ _/         _/    _/    _/_/_/     _/_/_/_/    _/    _/     _/_/     _/_/_/     
+   _/_/  
+ _/         _/    _/    _/    _/   _/    _/    _/    _/         _/   _/         
+       _/
+  _/        _/    _/    _/    _/   _/    _/    _/    _/   _/    _/   _/         
+ _/    _/
+   _/_/_/    _/_/_/     _/    _/   _/    _/    _/    _/    _/_/_/    _/_/_/_/   
+  _/_/_/ 
+                               Version 3.0                                      
+        
+              written by Romain Teyssier (University of Zurich)                 
+        
+              GPU acceleration by Juhan Kim (KIAS)                              
+          
+                      (c) CEA 1999-2007, UZH 2008-2014                          
+        
+         GPU & optimization by Juhan Kim (KIAS) 2026                            
+        
+  
+ Working with nproc =    1 for ndim = 3
+  
+ IOGROUPSIZECONE=           2
+  
+  
+ compile date = 12/03/26-18:47:43
+ patch dir    = ../patch/lagRamses
+ remote repo  = /home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
+ local branch = HEAD
+ last commit  = 29b3889c3d95520f2a027f0f2f10bc41ee1ea1ac
+  
+Radiation transport selector: none
+ Fine MG max iterations = 100
+ Restart phi policy = cold predictor; checkpoint phi I/O retained
+ Abort on fine MG nonconvergence = T
+ FFTW3 CPU direct Poisson solver enabled (use_fftw=T)
+ Multigrid GPU smoother in merged red/black mode (mg_merged_rb=T)
+ Memory balance: mem_weight_grid=  3228 (nvar= 18)
+ Load-balance grid headroom= 0.850 x ngridmax
+ Work balance weights grid/part/SIDM-pair: 80 1 0
+ Work timing: every 4 steps, EMA= 0.25, remap min/horizon=8/16, safety= 1.20
+ Stellar feedback mode: legacy
+ Stellar IMF id: 2
+ Stellar population model id: 0
+ Stellar yield source basis: per_star_cumulative
+ Stellar IMF mass support:   8.0000E-02   1.2000E+02
+ Stellar binary fraction:   0.0000E+00
+ Stellar terminal-fate policy: review_only_unresolved
+ Stellar fate-map SHA256: 
+ Stellar fate approval id: 
+ High-mass endpoint preset: source_consistent
+ Maximum remnant correction / initial mass:    0.0000000E+00
+ Stellar terminal-fate policy is review-only; production admission is blocked
+ Hydro var indices:
+    ichem   =            6
+Physics switches: Haardt-Madau UV=F J21=  0.0000E+00 self-shielding=F
+  RAMSES non-equilibrium chemistry (neq_chem)=F
+ Entering init_amr
+ K-section comm tree (non-ksection ordering):
+   nksec_levels  =  0
+   ksec_kmax     =  0
+   ksec_nbinodes =     1
+ Morton hash: building per-level hash tables...
+ Morton hash: inserted          0 grids total
+ Morton [init] self-lookups=         0 mismatch=         0
+ Morton hash: ALL CHECKS PASSED
+ Diagnostic: testing MPI after init_amr...
+ Diagnostic: ALLREDUCE OK, sum=     1
+ Entering init_hydro
+ Entering init_poisson
+ Building initial AMR grid
+ Entering flag
+   Entering flag_coarse
+   ==> Flag      1 cells
+ Complete flag
+ Entering refine
+   Entering refine_coarse
+   Entering authorize_coarse
+   ==> Make      1 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  1
+   Entering refine_fine for level  1   0   0
+  +Entering authorize_fine for level  1
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  2
+   Entering build_comm for level  3
+   Entering build_comm for level  4
+   Entering build_comm for level  5
+   Entering build_comm for level  6
+   Entering build_comm for level  7
+   Entering build_comm for level  8
+ Complete refine
+ Entering flag
+  +Entering flag_fine for level  1
+  +==> end step 1           8
+   Entering flag_coarse
+   ==> Flag      1 cells
+ Complete flag
+ Entering refine
+   Entering refine_coarse
+   Entering authorize_coarse
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  1
+   Entering refine_fine for level  1   0   0
+  +Entering authorize_fine for level  1
+   ==> Make      8 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  2
+   Entering refine_fine for level  2   0   0
+  +Entering authorize_fine for level  2
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  3
+   Entering build_comm for level  4
+   Entering build_comm for level  5
+   Entering build_comm for level  6
+   Entering build_comm for level  7
+   Entering build_comm for level  8
+ Complete refine
+ Entering flag
+  +Entering flag_fine for level  2
+  +==> end step 1          64
+  +Entering flag_fine for level  1
+  +==> end step 1           8
+   Entering flag_coarse
+   ==> Flag      1 cells
+ Complete flag
+ Entering refine
+   Entering refine_coarse
+   Entering authorize_coarse
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  1
+   Entering refine_fine for level  1   0   0
+  +Entering authorize_fine for level  1
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  2
+   Entering refine_fine for level  2   0   0
+  +Entering authorize_fine for level  2
+   ==> Make     64 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  3
+   Entering refine_fine for level  3   0   0
+  +Entering authorize_fine for level  3
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  4
+   Entering build_comm for level  5
+   Entering build_comm for level  6
+   Entering build_comm for level  7
+   Entering build_comm for level  8
+ Complete refine
+ Entering flag
+  +Entering flag_fine for level  3
+  +==> end step 1         512
+  +Entering flag_fine for level  2
+  +==> end step 1          64
+  +Entering flag_fine for level  1
+  +==> end step 1           8
+   Entering flag_coarse
+   ==> Flag      1 cells
+ Complete flag
+ Entering refine
+   Entering refine_coarse
+   Entering authorize_coarse
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  1
+   Entering refine_fine for level  1   0   0
+  +Entering authorize_fine for level  1
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  2
+   Entering refine_fine for level  2   0   0
+  +Entering authorize_fine for level  2
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  3
+   Entering refine_fine for level  3   0   0
+  +Entering authorize_fine for level  3
+   ==> Make    512 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  4
+   Entering refine_fine for level  4   0   0
+  +Entering authorize_fine for level  4
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  5
+   Entering build_comm for level  6
+   Entering build_comm for level  7
+   Entering build_comm for level  8
+ Complete refine
+ Entering flag
+  +Entering flag_fine for level  4
+  +==> end step 1        4096
+  +Entering flag_fine for level  3
+  +==> end step 1         512
+  +Entering flag_fine for level  2
+  +==> end step 1          64
+  +Entering flag_fine for level  1
+  +==> end step 1           8
+   Entering flag_coarse
+   ==> Flag      1 cells
+ Complete flag
+ Entering refine
+   Entering refine_coarse
+   Entering authorize_coarse
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  1
+   Entering refine_fine for level  1   0   0
+  +Entering authorize_fine for level  1
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  2
+   Entering refine_fine for level  2   0   0
+  +Entering authorize_fine for level  2
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  3
+   Entering refine_fine for level  3   0   0
+  +Entering authorize_fine for level  3
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  4
+   Entering refine_fine for level  4   0   0
+  +Entering authorize_fine for level  4
+   ==> Make   4096 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  5
+   Entering refine_fine for level  5   0   0
+  +Entering authorize_fine for level  5
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  6
+   Entering build_comm for level  7
+   Entering build_comm for level  8
+ Complete refine
+ Entering flag
+  +Entering flag_fine for level  5
+  +==> end step 1       32768
+  +Entering flag_fine for level  4
+  +==> end step 1        4096
+  +Entering flag_fine for level  3
+  +==> end step 1         512
+  +Entering flag_fine for level  2
+  +==> end step 1          64
+  +Entering flag_fine for level  1
+  +==> end step 1           8
+   Entering flag_coarse
+   ==> Flag      1 cells
+ Complete flag
+ Entering refine
+   Entering refine_coarse
+   Entering authorize_coarse
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  1
+   Entering refine_fine for level  1   0   0
+  +Entering authorize_fine for level  1
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  2
+   Entering refine_fine for level  2   0   0
+  +Entering authorize_fine for level  2
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  3
+   Entering refine_fine for level  3   0   0
+  +Entering authorize_fine for level  3
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  4
+   Entering refine_fine for level  4   0   0
+  +Entering authorize_fine for level  4
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  5
+   Entering refine_fine for level  5   0   0
+  +Entering authorize_fine for level  5
+   ==> Make  32768 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  6
+   Entering refine_fine for level  6   0   0
+  +Entering authorize_fine for level  6
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  7
+   Entering build_comm for level  8
+ Complete refine
+ Entering flag
+  +Entering flag_fine for level  6
+  +==> end step 1      262144
+  +Entering flag_fine for level  5
+  +==> end step 1       32768
+  +Entering flag_fine for level  4
+  +==> end step 1        4096
+  +Entering flag_fine for level  3
+  +==> end step 1         512
+  +Entering flag_fine for level  2
+  +==> end step 1          64
+  +Entering flag_fine for level  1
+  +==> end step 1           8
+   Entering flag_coarse
+   ==> Flag      1 cells
+ Complete flag
+ Entering refine
+   Entering refine_coarse
+   Entering authorize_coarse
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  1
+   Entering refine_fine for level  1   0   0
+  +Entering authorize_fine for level  1
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  2
+   Entering refine_fine for level  2   0   0
+  +Entering authorize_fine for level  2
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  3
+   Entering refine_fine for level  3   0   0
+  +Entering authorize_fine for level  3
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  4
+   Entering refine_fine for level  4   0   0
+  +Entering authorize_fine for level  4
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  5
+   Entering refine_fine for level  5   0   0
+  +Entering authorize_fine for level  5
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  6
+   Entering refine_fine for level  6   0   0
+  +Entering authorize_fine for level  6
+   ==> Make 262144 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  7
+   Entering refine_fine for level  7   0   0
+  +Entering authorize_fine for level  7
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  8
+ Complete refine
+ Entering flag
+  +Entering flag_fine for level  7
+  +==> end step 1     2097152
+  +Entering flag_fine for level  6
+  +==> end step 1      262144
+  +Entering flag_fine for level  5
+  +==> end step 1       32768
+  +Entering flag_fine for level  4
+  +==> end step 1        4096
+  +Entering flag_fine for level  3
+  +==> end step 1         512
+  +Entering flag_fine for level  2
+  +==> end step 1          64
+  +Entering flag_fine for level  1
+  +==> end step 1           8
+   Entering flag_coarse
+   ==> Flag      1 cells
+ Complete flag
+ Entering refine
+   Entering refine_coarse
+   Entering authorize_coarse
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  1
+   Entering refine_fine for level  1   0   0
+  +Entering authorize_fine for level  1
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  2
+   Entering refine_fine for level  2   0   0
+  +Entering authorize_fine for level  2
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  3
+   Entering refine_fine for level  3   0   0
+  +Entering authorize_fine for level  3
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  4
+   Entering refine_fine for level  4   0   0
+  +Entering authorize_fine for level  4
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  5
+   Entering refine_fine for level  5   0   0
+  +Entering authorize_fine for level  5
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  6
+   Entering refine_fine for level  6   0   0
+  +Entering authorize_fine for level  6
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  7
+   Entering refine_fine for level  7   0   0
+  +Entering authorize_fine for level  7
+   ==> Make ****** sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  8
+ Complete refine
+ Entering init_flow
+   Entering init_flow_fine for level  8
+   Entering upload_fine for level 7
+   Entering upload_fine for level 6
+   Entering upload_fine for level 5
+   Entering upload_fine for level 4
+   Entering upload_fine for level 3
+   Entering upload_fine for level 2
+   Entering upload_fine for level 1
+ Complete init_flow
+   Entering refine_coarse
+   Entering authorize_coarse
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  1
+   Entering refine_fine for level  1   0   0
+  +Entering authorize_fine for level  1
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering init_flow_fine for level  1
+   Entering build_comm for level  2
+   Entering refine_fine for level  2   0   0
+  +Entering authorize_fine for level  2
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering init_flow_fine for level  2
+   Entering build_comm for level  3
+   Entering refine_fine for level  3   0   0
+  +Entering authorize_fine for level  3
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering init_flow_fine for level  3
+   Entering build_comm for level  4
+   Entering refine_fine for level  4   0   0
+  +Entering authorize_fine for level  4
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering init_flow_fine for level  4
+   Entering build_comm for level  5
+   Entering refine_fine for level  5   0   0
+  +Entering authorize_fine for level  5
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering init_flow_fine for level  5
+   Entering build_comm for level  6
+   Entering refine_fine for level  6   0   0
+  +Entering authorize_fine for level  6
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering init_flow_fine for level  6
+   Entering build_comm for level  7
+   Entering refine_fine for level  7   0   0
+  +Entering authorize_fine for level  7
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering init_flow_fine for level  7
+   Entering build_comm for level  8
+   Entering init_flow_fine for level  8
+  +Entering rho_fine for level  8
+  +Entering multipole_fine for level 8
+  +Entering cic_from_multipole for level 8
+  +Entering flag_fine for level  7
+  +==> end step 1     2097152
+  +Entering flag_fine for level  6
+  +==> end step 1      262144
+  +Entering flag_fine for level  5
+  +==> end step 1       32768
+  +Entering flag_fine for level  4
+  +==> end step 1        4096
+  +Entering flag_fine for level  3
+  +==> end step 1         512
+  +Entering flag_fine for level  2
+  +==> end step 1          64
+  +Entering flag_fine for level  1
+  +==> end step 1           8
+   Entering flag_coarse
+   ==> Flag      1 cells
+   Entering refine_coarse
+   Entering authorize_coarse
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering build_comm for level  1
+   Entering refine_fine for level  1   0   0
+  +Entering authorize_fine for level  1
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering init_flow_fine for level  1
+   Entering build_comm for level  2
+   Entering refine_fine for level  2   0   0
+  +Entering authorize_fine for level  2
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering init_flow_fine for level  2
+   Entering build_comm for level  3
+   Entering refine_fine for level  3   0   0
+  +Entering authorize_fine for level  3
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering init_flow_fine for level  3
+   Entering build_comm for level  4
+   Entering refine_fine for level  4   0   0
+  +Entering authorize_fine for level  4
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering init_flow_fine for level  4
+   Entering build_comm for level  5
+   Entering refine_fine for level  5   0   0
+  +Entering authorize_fine for level  5
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering init_flow_fine for level  5
+   Entering build_comm for level  6
+   Entering refine_fine for level  6   0   0
+  +Entering authorize_fine for level  6
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering init_flow_fine for level  6
+   Entering build_comm for level  7
+   Entering refine_fine for level  7   0   0
+  +Entering authorize_fine for level  7
+   ==> Make      0 sub-grids
+   ==> Kill      0 sub-grids
+   Entering init_flow_fine for level  7
+   Entering build_comm for level  8
+   Entering init_flow_fine for level  8
+  +Entering rho_fine for level  8
+  +Entering multipole_fine for level 8
+  +Entering cic_from_multipole for level 8
+  +Entering flag_fine for level  7
+  +==> end step 1     2097152
+  +Entering flag_fine for level  6
+  +==> end step 1      262144
+  +Entering flag_fine for level  5
+  +==> end step 1       32768
+  +Entering flag_fine for level  4
+  +==> end step 1        4096
+  +Entering flag_fine for level  3
+  +==> end step 1         512
+  +Entering flag_fine for level  2
+  +==> end step 1          64
+  +Entering flag_fine for level  1
+  +==> end step 1           8
+   Entering flag_coarse
+   ==> Flag      1 cells
+ Morton hash: building per-level hash tables...
+ Morton hash: inserted    2396745 grids total
+ Morton [init] self-lookups=   2396745 mismatch=         0
+ Morton hash: ALL CHECKS PASSED
+ Time elapsed since startup:   20.8846329054795     
+ Initial mesh structure
+ Level  1 has          1 grids (       1,       1,       1,)
+ Level  2 has          8 grids (       8,       8,       8,)
+ Level  3 has         64 grids (      64,      64,      64,)
+ Level  4 has        512 grids (     512,     512,     512,)
+ Level  5 has       4096 grids (    4096,    4096,    4096,)
+ Level  6 has      32768 grids (   32768,   32768,   32768,)
+ Level  7 has     262144 grids (  262144,  262144,  262144,)
+ Level  8 has    2097152 grids ( 2097152, 2097152, 2097152,)
+ Starting time integration
+ Entering amr_step_coarse
+ Entering amr_step1 for level 8  for a levelmin   8
+ NaN_CHK post_maketree: uold=         0 f=         0 d0=         0
+ NaN_CHK post_kinfb: uold=         0 f=         0 d0=         0
+ NaN_CHK post_agnfb: uold=         0 f=         0 d0=         0
+ NaN_CHK pre_rho: uold=         0 f=         0 d0=         0
+  +Entering rho_fine for level  8
+  +Entering multipole_fine for level 8
+  +Entering cic_from_multipole for level 8
+ NaN_CHK post_rho: uold=         0 f=         0 d0=         0
+ NaN_CHK pre_sync1: uold=         0 f=         0 d0=         0
+   Entering synchro_hydro_fine for level 8
+ NaN_CHK post_sync1: uold=         0 f=         0 d0=         0
+Entering fine multigrid at level  8
+ FFTW3 Poisson: level=  8 grid=  256x  256x  256 N=       16777216 distributed=F
+   FFTW3 initialized with   4 threads
+   ==> Level=    8 FFT direct solve DONE (fast path)
+   Entering force_fine for level  8
+ NaN_CHK post_force: uold=         0 f=         0 d0=         0
+   Entering synchro_hydro_fine for level 8
+ NaN_CHK post_sync2: uold=         0 f=         0 d0=         0
+  +Entering newdt_fine for level  8
+   Entering courant_fine for level  8
+ SGS_DT: level= 8 dt= 1.595E-04
+  +Entering set_unew for level  8
+ Fine step=      0 t= 0.00000E+00 dt= 1.595E-04 a= 1.000E+00 mem=74.9% 
+  +Entering set_uold for level  8
+  +Entering add_gravity_source_terms for level  8
+   Entering synchro_hydro_fine for level 8
+ LB process timing step=       0 wall-max=   10.01 s, compute-balance=100.00%, OMP-active= 50.34%, level-scale=  1.000  1.000
+ LB rank process-CPU min/mean/max=    20.152    20.152    20.152 s
+ === Direct cooling timings ===
+   cooling_fine :      0.000 s
+   cooling_table:      0.000 s
+ === Direct SNRT timings ===
+   snrt_advance :      0.000 s
+   snrt_diagnose:      0.000 s
+ === Particle sub-timers ===
+   make_tree  :      0.000 s
+   kill+virt  :      0.000 s
+   synchro    :      0.000 s
+   move       :      0.000 s
+   merge      :      0.000 s
+   TOTAL      :      0.000 s
+ === Sink sub-timers ===
+   AGN_feedback :      0.292 s
+   create_sink  :      0.000 s
+   grow_bondi   :      0.000 s
+   bondi_hoyle  :      0.000 s
+   TOTAL        :      0.292 s
+ Time elapsed since last coarse step:   10.03 s        0.60 mus/pt        0.60 mus/pt (av)
+ Used memory:   6.6 Gb
+ Memory min/max:      6.6 /      6.6 Gb
+ Total running time:   30.92000     s
+ Entering amr_step_coarse
+ Entering amr_step1 for level 8  for a levelmin   8
+ NaN_CHK post_maketree: uold=         0 f=         0 d0=         0
+ Defragmenting main memory...
+   Entering build_comm for level  1
+   Entering build_comm for level  2
+   Entering build_comm for level  3
+   Entering build_comm for level  4
+   Entering build_comm for level  5
+   Entering build_comm for level  6
+   Entering build_comm for level  7
+   Entering build_comm for level  8
+ defrag total:    3.644 s
+ Entering dump_all
+ Start backup header
+ Entering output_header
+ End backup header
+ Start backup info etc.
+ Entering output_info
+ Entering file_descriptor_hydro
+ End backup info etc.
+ HDF5 output: output_00001/data_00001.h5
+ HDF5 output done.
+ Poisson checkpoint marker: valid warm-start phi
+ NaN_CHK post_kinfb: uold=         0 f=         0 d0=         0
+ NaN_CHK post_agnfb: uold=         0 f=         0 d0=         0
+ NaN_CHK pre_rho: uold=         0 f=         0 d0=         0
+  +Entering rho_fine for level  8
+  +Entering multipole_fine for level 8
+  +Entering cic_from_multipole for level 8
+ NaN_CHK post_rho: uold=         0 f=         0 d0=         0
+ NaN_CHK pre_sync1: uold=         0 f=         0 d0=         0
+   Entering synchro_hydro_fine for level 8
+ NaN_CHK post_sync1: uold=         0 f=         0 d0=         0
+Entering fine multigrid at level  8
+ FFTW3 Poisson: level=  8 grid=  256x  256x  256 N=       16777216 distributed=F
+   ==> Level=    8 FFT direct solve DONE (fast path)
+   Entering force_fine for level  8
+ NaN_CHK post_force: uold=         0 f=         0 d0=         0
+   Entering synchro_hydro_fine for level 8
+ NaN_CHK post_sync2: uold=         0 f=         0 d0=         0
+  +Entering newdt_fine for level  8
+   Entering courant_fine for level  8
+ SGS_DT: level= 8 dt= 1.595E-04
+  +Entering set_unew for level  8
+ Mesh structure
+ Level  1 has          1 grids (       1,       1,       1,)
+ Level  2 has          8 grids (       8,       8,       8,)
+ Level  3 has         64 grids (      64,      64,      64,)
+ Level  4 has        512 grids (     512,     512,     512,)
+ Level  5 has       4096 grids (    4096,    4096,    4096,)
+ Level  6 has      32768 grids (   32768,   32768,   32768,)
+ Level  7 has     262144 grids (  262144,  262144,  262144,)
+ Level  8 has    2097152 grids ( 2097152, 2097152, 2097152,)
+ Main step=      1 mcons= 0.00E+00 econs= 0.00E+00 epot=-9.69E-08 ekin= 1.50E-05
+ Fine step=      1 t= 1.59468E-04 dt= 1.595E-04 a= 1.000E+00 mem=74.9% 
+ Run completed
+ Total elapsed time:   14.8356910482980     
+
+     seconds         %    STEP (rank=      1)
+       0.657       2.8    particles               
+       0.617       2.6    feedback                
+       1.233       5.3    sinks                   
+      12.741      54.6    poisson                 
+       1.344       5.8    poisson-fftw3 base      
+       0.432       1.9    courant                 
+       0.554       2.4    hydro - set unew        
+       0.666       2.9    hydro - set uold        
+       0.132       0.6    cooling                 
+       0.023       0.1    flag                    
+       4.934      21.1    io                      
+      23.336     100.0    TOTAL

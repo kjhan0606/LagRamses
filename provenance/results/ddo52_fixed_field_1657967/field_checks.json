@@ -1,0 +1,46 @@
+{
+  "natural/newtonian": {
+    "discrete_force_relative_l2": 3.6833557535127226e-13,
+    "baryon_poisson_source": {
+      "cells": 16777216,
+      "source_rms_code": 0.005838702566602732,
+      "source_mean_code": 0.0001110193044380506,
+      "recovered_mean_code": -3.3881317890172014e-21,
+      "relative_l2": 1.5143054425927278e-13,
+      "max_error_over_source_rms": 1.2112486611862442e-11
+    }
+  },
+  "natural/qumond": {
+    "discrete_force_relative_l2": 1.5818149352848553e-12,
+    "phantom_poisson_source": {
+      "cells": 16777216,
+      "source_rms_code": 0.031295956580461685,
+      "source_mean_code": 2.168404344971009e-19,
+      "recovered_mean_code": 0.0,
+      "relative_l2": 7.144906936048102e-13,
+      "max_error_over_source_rms": 1.1018524727371874e-11
+    }
+  },
+  "robust/newtonian": {
+    "discrete_force_relative_l2": 3.680839376087855e-13,
+    "baryon_poisson_source": {
+      "cells": 16777216,
+      "source_rms_code": 0.006310864140432346,
+      "source_mean_code": 0.00011664942200074563,
+      "recovered_mean_code": -3.3881317890172014e-21,
+      "relative_l2": 1.4818916816963038e-13,
+      "max_error_over_source_rms": 1.196273030040837e-11
+    }
+  },
+  "robust/qumond": {
+    "discrete_force_relative_l2": 1.5808492512018276e-12,
+    "phantom_poisson_source": {
+      "cells": 16777216,
+      "source_rms_code": 0.03245732144221755,
+      "source_mean_code": -2.168404344971009e-19,
+      "recovered_mean_code": -2.168404344971009e-19,
+      "relative_l2": 7.075023753047882e-13,
+      "max_error_over_source_rms": 1.3230736451543449e-11
+    }
+  }
+}

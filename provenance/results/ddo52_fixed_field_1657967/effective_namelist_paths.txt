@@ -1,0 +1,4 @@
+/gpfs/kjhan/RAR_QUMOND/runs/ddo52_fixed_field_1657967/natural/newtonian/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/ddo52_fixed_field_1657967/natural/qumond/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/ddo52_fixed_field_1657967/robust/newtonian/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/ddo52_fixed_field_1657967/robust/qumond/effective.nml

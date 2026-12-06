@@ -1,0 +1,5 @@
+purpose=DDO52 noncosmological fixed-source field and radius predictions
+levelmin=8 levelmax=8 cell_kpc=0.25
+noutput=1 aout=1.1 tout=1.0d100 foutput=1 fbackup=1000000000 nstepmax=1
+step_1_snapshots=4 scale_factor=1
+comparable_bytes_per_file=3585642320 budget_bytes_each=6442450944 budget_bytes_total=25769803776 free_bytes=232965300813824

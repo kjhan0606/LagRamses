@@ -1,0 +1,74 @@
+{
+  "mesh": 256,
+  "scope": "compiled-to-reference agreement at the shared grid and fixed source",
+  "binary_revision": "29b3889c3d95520f2a027f0f2f10bc41ee1ea1ac",
+  "native_analysis_revision": "9ac19c4bb6527dd474f2f7e3a759c6d014417084",
+  "reference_revision": "a72bfa9fb63eaf49e0ac5949005a61537cb6d685",
+  "native_rings_sha256": "d635f39404ac7c2029b0b8cdbb9327b3c169f10e23b5e89ee68216298ce1be8b",
+  "reference_products": "DDO52_FORCE_GRID_COMPLETE",
+  "reference_rings_sha256": "6c79d836092653cbd9676f395f2605fa1d2711c1264e6a9771c7ebb643d27383",
+  "reference_inputs_sha256": {
+    "provenance/results/ddo52_disc_map_20261203/sources.json": "4448b21eb6ec6d64d303de2665a2becd2cfad578ce4f4dd77ef47059bb566857",
+    "provenance/results/ddo52_stellar_source_20261203/summary.json": "8a4f2297d8908eab0422e1f2965e28a8ce4c5b9df6914ef6f2092a2c90616ffa",
+    "provenance/results/ddo52_disc_map_20261203/natural_disc_map_code.dat.gz": "f7c0c7147c16720c71aebd694195562293bc3380321ac634792ea053e369247b",
+    "provenance/results/ddo52_disc_map_20261203/robust_disc_map_code.dat.gz": "4db69972d9dcdac1fa127f60dc1a182c1b9c9d676c80ed87322b8ee482de8b30"
+  },
+  "records": [
+    {
+      "weighting": "natural",
+      "model": "newtonian",
+      "relative_l2": 1.9346161320607317e-14,
+      "primary_max_relative": 2.5058454689882894e-14,
+      "contrast_difference_dex": 0.0
+    },
+    {
+      "weighting": "natural",
+      "model": "qumond",
+      "relative_l2": 2.6330544643164266e-14,
+      "primary_max_relative": 3.4312542769638906e-14,
+      "contrast_difference_dex": 7.105427357601002e-15
+    },
+    {
+      "weighting": "natural",
+      "model": "nfw_plus_baryons",
+      "relative_l2": 2.1407214785489873e-15,
+      "primary_max_relative": 3.831285529636899e-15,
+      "contrast_difference_dex": -1.7763568394002505e-15
+    },
+    {
+      "weighting": "natural",
+      "model": "dc14_plus_baryons",
+      "relative_l2": 4.433659842201845e-15,
+      "primary_max_relative": 4.927458050873433e-15,
+      "contrast_difference_dex": 0.0
+    },
+    {
+      "weighting": "robust",
+      "model": "newtonian",
+      "relative_l2": 1.8535577312127288e-14,
+      "primary_max_relative": 2.880586472585786e-14,
+      "contrast_difference_dex": 2.6645352591003757e-15
+    },
+    {
+      "weighting": "robust",
+      "model": "qumond",
+      "relative_l2": 2.4750621390749615e-14,
+      "primary_max_relative": 3.26904066521077e-14,
+      "contrast_difference_dex": 5.329070518200751e-15
+    },
+    {
+      "weighting": "robust",
+      "model": "nfw_plus_baryons",
+      "relative_l2": 2.203435743899612e-15,
+      "primary_max_relative": 4.613170373665841e-15,
+      "contrast_difference_dex": -1.7763568394002505e-15
+    },
+    {
+      "weighting": "robust",
+      "model": "dc14_plus_baryons",
+      "relative_l2": 4.456677934103933e-15,
+      "primary_max_relative": 5.795238308965032e-15,
+      "contrast_difference_dex": 8.881784197001252e-16
+    }
+  ]
+}
