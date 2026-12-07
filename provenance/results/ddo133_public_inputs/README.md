@@ -18,6 +18,19 @@ The three public files are stored under /home/kjhan/BackUP/rar/data/littlethings
 
 The restoring beams from the AIPS CLEAN headers are 19.17 × 18.13 arcsec at PA −83.95 degrees for the natural map and 12.36 × 10.78 arcsec at PA −87.87 degrees for the robust map. The maps are observation products. Deriving a baryonic mass map requires foreground masking and sky subtraction for the stellar light, H I flux conversion and helium correction, and an adopted three-dimensional disc geometry. The archive here records the file identities and does not use the released velocity values. [Original H I maps](https://things.cv.nrao.edu/littlethings/ddo133/HI/) · [Original IRAC data](https://science.nrao.edu/science/surveys/littlethings/data/d133.html) · [Local checksums](maps.sha256)
 
+## Angular resolution on the disc plane
+
+We transformed the released CLEAN beam covariance to disc coordinates at the mean inclination of 38.9° and at each of the two trial position angles. The table lists the FWHM on the transformed ellipse and the number of triplets with both pairwise adjacent spacings at least one or two major-axis FWHM. The counts use all 120 ordered triplets from the ten distinct radii outside 1 kpc. The major-axis FWHM bounds the beam width in any radial direction.
+
+| H I weighting | Disc PA | Disc-plane beam (arcsec) | Triplets at least one FWHM apart | Triplets at least two FWHM apart |
+| --- | ---: | ---: | ---: | ---: |
+| Natural | 0° | 24.62 × 18.14 | 20 | 0 |
+| Natural | 20° | 24.57 × 18.17 | 20 | 0 |
+| Robust | 0° | 15.88 × 10.78 | 56 | 20 |
+| Robust | 20° | 15.75 × 10.87 | 56 | 20 |
+
+The largest possible smaller spacing in a triplet is 44 arcsec (0.747 kpc). No triplet reaches two natural-beam widths when the largest disc-plane beam width is used. Twenty reach two robust-beam widths for either trial orientation. Beam spacing alone does not give the covariance of the tilted-ring velocities. The counts characterize angular resolution and do not select the primary triplet. We used only the map headers, ring radii, and adopted projection. [Beam covariance](../../tools/ddo52_hi_common_beam.py) · [Disc projection](../../tools/ddo52_baryon_inputs.py)
+
 ## Annular map checks
 
 The staged Grammar job measures the three maps on the published ring grid at a fixed inclination of 38.9 degrees. It repeats the projection with position angles of 0 and 20 degrees to bracket the effect of the reported orientation change. The two projections test sensitivity to a fixed position angle. They do not construct a warped three-dimensional disc. The job verifies the released map and table checksums and uses only the first table column (angular radius). It emits signed H I surface densities, finite pixel coverage and raw IRAC medians. The raw medians require sky subtraction, foreground masking and a stellar mass-to-light calibration before use as a mass model. The H I surface densities measure hydrogen only. [Analysis script](../../tools/ddo133_baryon_inputs.py)
