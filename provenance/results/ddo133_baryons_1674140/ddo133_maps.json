@@ -1,0 +1,116 @@
+{
+  "center_icrs_deg": [
+    188.23083333333332,
+    31.537222222222223
+  ],
+  "distance_mpc": 3.5,
+  "inclination_deg": 38.9,
+  "ring_archive_sha256": "d4c456c65801f65742a6c5b2b377cbd7c05b30db1acca75523554d0b98ce2285",
+  "ring_archive_columns_used": [
+    0
+  ],
+  "maps": [
+    {
+      "position_angle_deg": 0,
+      "file": "DDO133_NA_X0_P_R.FITS",
+      "sha256": "e29c0b9d43cf3cf54449beba2932d975d6cfb961cc65217734e502053016f867",
+      "shape": [
+        1024,
+        1024
+      ],
+      "pixel_area_arcsec2": 2.2500001094400033,
+      "unit": "JY/B*M/S",
+      "beam_arcsec": [
+        19.17144,
+        18.12564
+      ],
+      "beam_pa_deg": -83.95,
+      "signed_flux_jy_km_s": 32.2711307362438,
+      "signed_hi_mass_msun": 93137710.41787323
+    },
+    {
+      "position_angle_deg": 20,
+      "file": "DDO133_NA_X0_P_R.FITS",
+      "sha256": "e29c0b9d43cf3cf54449beba2932d975d6cfb961cc65217734e502053016f867",
+      "shape": [
+        1024,
+        1024
+      ],
+      "pixel_area_arcsec2": 2.2500001094400033,
+      "unit": "JY/B*M/S",
+      "beam_arcsec": [
+        19.17144,
+        18.12564
+      ],
+      "beam_pa_deg": -83.95,
+      "signed_flux_jy_km_s": 32.2711307362438,
+      "signed_hi_mass_msun": 93137710.41787323
+    },
+    {
+      "position_angle_deg": 0,
+      "file": "DDO133_R_X0_P_R.FITS",
+      "sha256": "435fcfe7c0717c69d118463c2f427d5d89dfeb0beb4974fd59cd200085032a77",
+      "shape": [
+        1024,
+        1024
+      ],
+      "pixel_area_arcsec2": 2.2500001094400033,
+      "unit": "JY/B*M/S",
+      "beam_arcsec": [
+        12.35952,
+        10.77768
+      ],
+      "beam_pa_deg": -87.87,
+      "signed_flux_jy_km_s": 36.43599681077636,
+      "signed_hi_mass_msun": 105157930.39558165
+    },
+    {
+      "position_angle_deg": 20,
+      "file": "DDO133_R_X0_P_R.FITS",
+      "sha256": "435fcfe7c0717c69d118463c2f427d5d89dfeb0beb4974fd59cd200085032a77",
+      "shape": [
+        1024,
+        1024
+      ],
+      "pixel_area_arcsec2": 2.2500001094400033,
+      "unit": "JY/B*M/S",
+      "beam_arcsec": [
+        12.35952,
+        10.77768
+      ],
+      "beam_pa_deg": -87.87,
+      "signed_flux_jy_km_s": 36.43599681077636,
+      "signed_hi_mass_msun": 105157930.39558165
+    },
+    {
+      "position_angle_deg": 0,
+      "file": "ddo133_irac1.fits",
+      "sha256": "c06b30b264129928c74202f7092f1a1298803c2456b46a095e9aef5f2c73d529",
+      "shape": [
+        1983,
+        1964
+      ],
+      "pixel_area_arcsec2": 0.562482000144,
+      "unit": "MJy/sr"
+    },
+    {
+      "position_angle_deg": 20,
+      "file": "ddo133_irac1.fits",
+      "sha256": "c06b30b264129928c74202f7092f1a1298803c2456b46a095e9aef5f2c73d529",
+      "shape": [
+        1983,
+        1964
+      ],
+      "pixel_area_arcsec2": 0.562482000144,
+      "unit": "MJy/sr"
+    }
+  ],
+  "stellar_photometry": {
+    "profile": "UGC07698.1fx2a_noclean_fin.dat",
+    "stellar_ellipse_axis_ratio": 0.5452475,
+    "stellar_ellipse_pa_deg_in_p3_pixel_convention": -7.444079,
+    "last_p3_radius_arcsec": 413.9996,
+    "signed_flux_to_last_p3_radius_mJy": 14.15292642331905,
+    "nonpositive_shells": 0
+  }
+}

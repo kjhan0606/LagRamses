@@ -1,0 +1,8 @@
+WARNING: FITSFixedWarning: 'datfix' made the change 'Set MJD-OBS to 53177.000000 from DATE-OBS'. [astropy.wcs.wcs]
+WARNING: FITSFixedWarning: 'spcfix' made the change 'Changed CTYPE4 from 'FELO-HEL' to 'VOPT-F2W', and SPECSYS to 'BARYCENT' (VELREF=2)'. [astropy.wcs.wcs]
+WARNING: FITSFixedWarning: 'datfix' made the change 'Set MJD-OBS to 53177.000000 from DATE-OBS'. [astropy.wcs.wcs]
+WARNING: FITSFixedWarning: 'spcfix' made the change 'Changed CTYPE4 from 'FELO-HEL' to 'VOPT-F2W', and SPECSYS to 'BARYCENT' (VELREF=2)'. [astropy.wcs.wcs]
+WARNING: FITSFixedWarning: 'datfix' made the change 'Set MJD-OBS to 53177.000000 from DATE-OBS'. [astropy.wcs.wcs]
+WARNING: FITSFixedWarning: 'spcfix' made the change 'Changed CTYPE4 from 'FELO-HEL' to 'VOPT-F2W', and SPECSYS to 'BARYCENT' (VELREF=2)'. [astropy.wcs.wcs]
+WARNING: FITSFixedWarning: 'datfix' made the change 'Set MJD-OBS to 53177.000000 from DATE-OBS'. [astropy.wcs.wcs]
+WARNING: FITSFixedWarning: 'spcfix' made the change 'Changed CTYPE4 from 'FELO-HEL' to 'VOPT-F2W', and SPECSYS to 'BARYCENT' (VELREF=2)'. [astropy.wcs.wcs]

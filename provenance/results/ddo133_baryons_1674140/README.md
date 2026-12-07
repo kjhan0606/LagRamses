@@ -1,0 +1,5 @@
+# DDO 133 gas and stellar profiles
+
+Grammar job 1674140 completed in 10 seconds. It measured the natural and robust H I maps and the IRAC mosaic at 15 radii for each of two trial position angles. It also measured the S⁴G stellar luminosity in 15 annuli, all with positive integrated light. The job used only the angular-radius column of the kinematic release and created no snapshots. [Accounting](slurm_accounting.txt) · [Radial profiles](ddo133_rings.csv) · [Stellar annuli](ddo133_stellar_annuli.csv)
+
+At 3.5 Mpc the integrated signed H I masses are 9.31 × 10⁷ solar masses for the natural map and 1.05 × 10⁸ solar masses for the robust map. The robust value is about 13% higher. The estimates exclude helium. The tables contain measured H I and stellar light. A gravity calculation still requires a stellar mass-to-light ratio and a three-dimensional baryonic source. Astropy reported standard FITS date and spectral-header normalizations during the celestial WCS read. [Metadata](ddo133_maps.json) · [Warnings](stderr.txt)
