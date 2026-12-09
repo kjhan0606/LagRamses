@@ -7,3 +7,4 @@ simulation/snrt/data/draine_d03/callindex.out_* export-ignore
 patch/lagRamses/*dust_d03_*data.inc export-ignore
 simulation/snrt/config/dust_dl01_bulk_030*reference_v4.nml export-ignore
 simulation/snrt/data/kl16_stellar_lifetimes.csv export-ignore
+simulation/snrt/data/furlanetto_stoever_2010/*.dat export-ignore
