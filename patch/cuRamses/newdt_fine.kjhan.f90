@@ -38,6 +38,7 @@ subroutine newdt_fine(ilevel)
   real(dp)::aton_time_step,dt_aton,dt_rt
   real(dp)::dx_min,dx,scale,dt_fact,limiting_dt_fact
   logical::highest_level
+  real(dp)::sidm_dt_before,sidm_dt_candidate
   integer::sidm_dt_invalid
   real(dp)::sidm_scale_l,sidm_scale_t,sidm_scale_d,sidm_scale_v
   real(dp)::sidm_scale_nH,sidm_scale_T2,sidm_dt_rate
@@ -173,6 +174,9 @@ subroutine newdt_fine(ilevel)
   if(hydro)call courant_fine(ilevel)
   if(use_adm .and. adm_hpm) call adm_hpm_timestep(ilevel)
 
+  ! SIDM timestep constraint: keep P_scatter < sidm_courant
+  ! SIDM_DT_DIAGNOSTIC_BEGIN
+  if(sidm .and. sidm_estimator_diagnostics) sidm_dt_before=dtnew(ilevel)
   ! The guard records a physical rate over the entire preceding interval;
   ! its per-substep Pmax must never be treated as a whole-step probability.
   if(sidm .and. sidm_probability_guard .and. sidm_rate_bound(ilevel)>0.0d0) then
@@ -190,6 +194,20 @@ subroutine newdt_fine(ilevel)
      dtnew(ilevel) = MIN(dtnew(ilevel), &
           sidm_courant / sidm_Pmax(ilevel) * dtold(ilevel))
   end if
+  ! Optional local-limiter telemetry; preserve the physical expression above.
+  ! Parent/subcycle limits are applied later by amr_step and logged separately.
+  if(sidm .and. sidm_estimator_diagnostics .and. myid==1)then
+     sidm_dt_candidate=0.0d0 ! inactive bound, not a physical zero timestep
+     if(sidm_Pmax(ilevel)>0.0d0) &
+          sidm_dt_candidate=sidm_courant/sidm_Pmax(ilevel)*dtold(ilevel)
+     write(*,'(A,I0,A,I0,A,I0,7(A,ES22.14E3),A,L1,A,L1)') &
+          ' SIDM_DT: coarse=',nstep_coarse,' fine=',nstep,' level=',ilevel, &
+          ' a=',aexp,' dt_other=',sidm_dt_before,' dt_old=',dtold(ilevel), &
+          ' pmax=',sidm_Pmax(ilevel),' courant=',sidm_courant,' dt_sidm=',sidm_dt_candidate, &
+          ' dt_local=',dtnew(ilevel),' bound_active=',sidm_Pmax(ilevel)>0.0d0, &
+          ' sidm_limited=',dtnew(ilevel)<sidm_dt_before
+  end if
+  ! SIDM_DT_DIAGNOSTIC_END
 
   ! SGS dt diagnostic: print per-level dt for first 20 coarse steps
   if(myid==1 .and. nstep_coarse_old < 80) then
