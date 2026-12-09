@@ -921,6 +921,7 @@ test_grafic_zoom_reader: $(MODOBJ) $(AMRLIB) $(CUDA_OBJS) test_grafic_zoom_reade
 .PHONY: check_grafic_zoom_reader
 check_grafic_zoom_reader: test_grafic_zoom_reader
 	python3 ../tests/check_grafic_zoom_reader.py ./test_grafic_zoom_reader
+	python3 ../tests/check_grafic_zoom_particles.py ./test_grafic_zoom_reader
 
 init_part.o backup_hdf5.o restore_hdf5.o: stellar_ramses_runtime.o
 read_hydro_params.o: stellar_enrichment_config.o

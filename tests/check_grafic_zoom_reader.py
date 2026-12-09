@@ -22,7 +22,7 @@ def record(payload):
     return marker + payload + marker
 
 
-def write_fixture(root, layout):
+def write_fixture(root, layout, omega_m=0.0493017):
     for name, dims, dx, origin in (("base", (8, 8, 8), 2.0, (0, 0, 0)),
                                    ("fine", (4, 6, 8), 1.0, (2, 4, 6))):
         for field in FIELDS:
@@ -31,7 +31,7 @@ def write_fixture(root, layout):
                 directory = field.replace("velb", "velc") if layout == "legacy" else field
                 path = path.parent / ("dir_" + directory) / (path.name + ".00001")
             path.parent.mkdir(exist_ok=True, parents=True)
-            header = HEADER.pack(*dims, dx, *origin, 0.02, 0.0493017, 0.9506983, 67.36, 0.0493017)
+            header = HEADER.pack(*dims, dx, *origin, 0.02, omega_m, 1-omega_m, 67.36, 0.0493017)
             with path.open("xb") as stream:
                 stream.write(record(header))
                 for z in range(dims[2]):
@@ -56,17 +56,17 @@ def read_header(stream):
     return values
 
 
-def sample(stream, dims, x, y, z):
+def sample(stream, dims, x, y, z, dtype=FLOAT):
     nx, ny, nz = dims
     if not (0 <= x < nx and 0 <= y < ny and 0 <= z < nz):
         return 0.
-    plane_size = nx * ny * FLOAT.size
+    plane_size = nx * ny * dtype.size
     plane_start = HEADER.size + 8 + z * (plane_size + 8)
     stream.seek(plane_start)
     if INT.unpack(stream.read(4))[0] != plane_size:
         raise ValueError("bad GRAFIC plane marker")
-    stream.seek(plane_start + 4 + (x + y*nx)*FLOAT.size)
-    return FLOAT.unpack(stream.read(FLOAT.size))[0]
+    stream.seek(plane_start + 4 + (x + y*nx)*dtype.size)
+    return dtype.unpack(stream.read(dtype.size))[0]
 
 
 def verify(binary, root, layout, base_level):
