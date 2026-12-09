@@ -285,7 +285,9 @@ subroutine newdt_fine(ilevel)
           call sidm_probability_guard_abort('invalid probability timestep bound')
      dtnew(ilevel)=min(dtnew(ilevel),sidm_dt_rate)
   end if
-  if(sidm .and. .not.sidm_probability_guard .and. sidm_Pmax(ilevel) > 0.0d0) then
+  ! [SIDM] Per-cell collision subcycling bounds P inside sidm_scatter.
+  if(sidm .and. .not.sidm_probability_guard .and. .not.sidm_cell_subcycle .and. &
+       sidm_Pmax(ilevel) > 0.0d0) then
      dtnew(ilevel) = MIN(dtnew(ilevel), &
           sidm_courant / sidm_Pmax(ilevel) * dtold(ilevel))
   end if

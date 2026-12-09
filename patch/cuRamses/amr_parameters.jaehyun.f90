@@ -340,6 +340,11 @@ module amr_parameters
   ! Optional all-pair probability preflight and collision-only subcycling.
   logical::sidm_probability_guard=.false.
   real(dp),dimension(1:MAXLEVEL)::sidm_rate_bound=0.0d0
+  ! [SIDM] Multi-mass zoom policy: 'equal_only' aborts on unequal macro
+  ! masses; 'finest_only' lets only the lightest DM particles collide.
+  character(len=16)::sidm_mass_policy='equal_only'
+  ! [SIDM] Per-cell collision subcycling that leaves the gravity step free.
+  logical::sidm_cell_subcycle=.false.
   ! Optional estimator accounting for controlled convergence tests
   logical::sidm_estimator_diagnostics=.false.
   ! Angular distribution: 'isotropic' or 'rutherford'

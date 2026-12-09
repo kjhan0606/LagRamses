@@ -41,6 +41,14 @@ subroutine sidm_scatter(ilevel)
   integer,dimension(1:ncpu,1:IRandNumSize)::allseed
   integer,dimension(IRandNumSize,0:0)::sidm_seeds
   logical,save::sidm_excited_init = .false.
+  ! [SIDM] zoom mass policy and per-cell collision subcycling
+  real(dp)::sidm_mass_cut
+  integer::sidm_cell_nsub_max
+  integer(int64)::sidm_cell_nsub_visits
+  logical,save::sidm_mass_cut_ready = .false.
+  real(dp),save::sidm_mass_cut_saved = 0.0d0
+  common /sidm_mass_cut_c/ sidm_mass_cut
+  common /sidm_cellsub_c/ sidm_cell_nsub_visits,sidm_cell_nsub_max
   common /sidm_diag/ sidm_n_scatter,sidm_n_pairs,sidm_n_up,sidm_n_down,sidm_n_vrel_reject
   common /sidm_cons/ sidm_dp,sidm_dEk,sidm_dp_max,sidm_dEk_max
   common /sidm_pmax_c/ sidm_Pmax_level
@@ -50,6 +58,19 @@ subroutine sidm_scatter(ilevel)
   common /sidm_estimator_rate/ sidm_expected_rate
 
   if(.not.sidm) return
+  ! [SIDM] 'finest_only': only the lightest DM macro particles collide.
+  ! Macro masses never change in a DMO run, so the cut is computed once.
+  if(trim(sidm_mass_policy)=='finest_only') then
+     if(.not.sidm_mass_cut_ready) then
+        call sidm_compute_mass_cut(sidm_mass_cut_saved)
+        sidm_mass_cut_ready=.true.
+     end if
+     sidm_mass_cut=sidm_mass_cut_saved
+  else
+     sidm_mass_cut=huge(1.0d0)
+  end if
+  sidm_cell_nsub_max=0
+  sidm_cell_nsub_visits=0_int64
   sidm_dt_interval=dtnew(ilevel)
   sidm_dt_elapsed=0.0d0
   sidm_n_substeps=0
@@ -188,6 +209,16 @@ subroutine sidm_scatter(ilevel)
           ' Pmax=',sidm_Pmax_level
   end if
 
+  ! [SIDM] per-cell collision subcycling diagnostics
+  if(sidm_cell_subcycle) then
+     call MPI_ALLREDUCE(MPI_IN_PLACE,sidm_cell_nsub_max,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
+     call MPI_ALLREDUCE(MPI_IN_PLACE,sidm_cell_nsub_visits,1,MPI_INTEGER8,MPI_SUM,MPI_COMM_WORLD,info)
+     if(myid==1 .and. sidm_cell_nsub_visits>0_int64) then
+        write(*,'(A,I2,A,I0,A,I0)') ' SIDM cellsub level ',ilevel, &
+             ': nsub_max=',sidm_cell_nsub_max,' cell_substeps=',sidm_cell_nsub_visits
+     end if
+  end if
+
   ! Store P_max for timestep constraint in newdt_fine
   sidm_Pmax(ilevel) = sidm_Pmax_level
 
@@ -264,6 +295,9 @@ subroutine sidm_preflight_rate_gate(ilevel,dt_remaining_code,dt_sub_code, &
   real(dp)::dt_code_min,dt_code_max,scale_t_min,scale_t_max
   real(dp)::courant_min,courant_max
   real(dp)::v_min(1:3),v_upper(1:3),v_phys(1:3)
+  ! [SIDM] same eligibility as sub_sidm_scatter
+  real(dp)::sidm_mass_cut
+  common /sidm_mass_cut_c/ sidm_mass_cut
   real(dp)::bad_mass,bad_rate,bad_velocity(1:3)
   real(dp)::bad_v_min(1:3),bad_v_upper(1:3)
   external sidm_probability_rate_bound
@@ -417,7 +451,7 @@ subroutine sidm_preflight_rate_gate(ilevel,dt_remaining_code,dt_sub_code, &
            end if
            if(cell_index_from_part(ipart,igrid,ilevel)==ind) then
               if(idp(ipart)>0 .and. ptypep(ipart)/=PTYPE_STAR .and. &
-                   ptypep(ipart)/=PTYPE_SINK) then
+                   ptypep(ipart)/=PTYPE_SINK .and. mp(ipart)<=sidm_mass_cut) then
                  ndm_cell=ndm_cell+1
                  mass_phys=mp(ipart)*scale_d*scale_l**3
                  v_phys(1:3)=vp(ipart,1:3)*scale_v
@@ -645,6 +679,17 @@ subroutine sub_sidm_scatter(ilevel,icpu,kgrid,subnump,thread_seeds, &
 #ifndef WITHOUTMPI
   integer::mpi_abort_ierr
 #endif
+  ! [SIDM] mass policy and per-cell collision subcycling
+  real(dp)::sidm_mass_cut
+  integer::sidm_cell_nsub_max
+  integer(kind=8)::sidm_cell_nsub_visits
+  common /sidm_mass_cut_c/ sidm_mass_cut
+  common /sidm_cellsub_c/ sidm_cell_nsub_visits,sidm_cell_nsub_max
+  integer,parameter::cell_nsub_limit=1000000
+  integer::isub,nsub_cell,nsub_max_loc
+  integer(kind=8)::nsub_visits_loc
+  real(dp)::dt_pair_phys,u2_sum,v_bound,P_bound,p_target,m_cell_max
+  real(dp),dimension(1:3)::v_cell_cm
 
   ! Scattering counters (thread-local)
   integer::n_scatter_loc,n_pairs_loc,n_up_loc,n_down_loc
@@ -719,6 +764,9 @@ subroutine sub_sidm_scatter(ilevel,icpu,kgrid,subnump,thread_seeds, &
   dEdiss_loc    = 0.0d0
   P_max_loc     = 0.0d0
   expected_rate_loc = 0.0d0
+  nsub_max_loc  = 0
+  nsub_visits_loc = 0
+  p_target      = 0.5d0*min(0.1d0,sidm_courant)
 
   allocate(ind_dm(1024))
 
@@ -749,7 +797,8 @@ subroutine sub_sidm_scatter(ilevel,icpu,kgrid,subnump,thread_seeds, &
         do jp=1,npart1
            ! Check if this particle belongs to subcell 'ind'
            if(cell_index_from_part(ipart,igrid,ilevel)==ind) then
-              if(idp(ipart)>0 .and. ptypep(ipart)/=PTYPE_STAR .and. ptypep(ipart)/=PTYPE_SINK) then
+              if(idp(ipart)>0 .and. ptypep(ipart)/=PTYPE_STAR .and. ptypep(ipart)/=PTYPE_SINK &
+                   & .and. mp(ipart)<=sidm_mass_cut) then
                  ndm_cell = ndm_cell+1
                  ind_dm(ndm_cell) = ipart
               end if
@@ -766,6 +815,53 @@ subroutine sub_sidm_scatter(ilevel,icpu,kgrid,subnump,thread_seeds, &
         if(ndm_cell<sidm_npart_min) cycle
         n_leaf_active_loc = n_leaf_active_loc + 1
 
+        ! [SIDM] Per-cell collision subcycling.  For equal masses and
+        ! elastic collisions the cell-frame kinetic energy sum(|v_i-v_cm|^2)
+        ! is conserved, and |v_i-v_j|^2 <= 2*(|u_i|^2+|u_j|^2) <= 2*sum,
+        ! so v_bound bounds every pair's v_rel in every substep.
+        nsub_cell = 1
+        if(sidm_cell_subcycle) then
+           v_cell_cm(1:3) = 0.0d0
+           m_cell_max = 0.0d0
+           do ip=1,ndm_cell
+              v_cell_cm(1:3) = v_cell_cm(1:3) + vp(ind_dm(ip),1:3)
+              m_cell_max = max(m_cell_max, mp(ind_dm(ip)))
+           end do
+           v_cell_cm(1:3) = v_cell_cm(1:3)/dble(ndm_cell)
+           u2_sum = 0.0d0
+           do ip=1,ndm_cell
+              u2_sum = u2_sum + sum((vp(ind_dm(ip),1:3)-v_cell_cm(1:3))**2)
+           end do
+           v_bound = sqrt(2.0d0*u2_sum)*scale_v
+           if(sidm_vrel_max > 0.0d0) v_bound = min(v_bound, sidm_vrel_max)
+           m_cell_max = m_cell_max*scale_d*scale_l**3
+           call sidm_pair_probability(sidm_cross_section,m_cell_max,m_cell_max, &
+                & v_bound,dt_phys,vol_phys,ndm_cell,ndm_cell/2,P_bound)
+           if(.not.ieee_is_finite(P_bound) .or. P_bound<0.0d0) then
+              write(error_unit,'(A,ES24.16,A,I0,A,I0)') 'ERROR: invalid SIDM cell bound ', &
+                   P_bound,' rank=',myid,' level=',ilevel
+              flush(error_unit)
+#ifndef WITHOUTMPI
+              call MPI_ABORT(MPI_COMM_WORLD,1,mpi_abort_ierr)
+#endif
+              error stop 1
+           end if
+           if(P_bound > p_target*dble(cell_nsub_limit)) then
+              write(error_unit,'(A,ES24.16,A,I0,A,I0,A,I0)') 'ERROR: SIDM cell needs too many substeps, P_bound=', &
+                   P_bound,' rank=',myid,' level=',ilevel,' ndm=',ndm_cell
+              flush(error_unit)
+#ifndef WITHOUTMPI
+              call MPI_ABORT(MPI_COMM_WORLD,1,mpi_abort_ierr)
+#endif
+              error stop 1
+           end if
+           nsub_cell = max(1, ceiling(P_bound/p_target))
+           nsub_max_loc = max(nsub_max_loc, nsub_cell)
+           nsub_visits_loc = nsub_visits_loc + nsub_cell
+        end if
+        dt_pair_phys = dt_phys/dble(nsub_cell)
+
+        do isub=1,nsub_cell
         ! Fisher-Yates shuffle
         do ip=ndm_cell,2,-1
            call ranf(seed_loc, R1)
@@ -780,7 +876,9 @@ subroutine sub_sidm_scatter(ilevel,icpu,kgrid,subnump,thread_seeds, &
 
         ! Sequential pairing: (1,2), (3,4), ...
         npairs = ndm_cell/2
-        n_pairs_loc = n_pairs_loc + npairs
+        ! [SIDM] count sampled pairs once per cell (not per substep): no overflow,
+        ! and the same per-cell unit as the occupied/active counters
+        if(isub==1) n_pairs_loc = n_pairs_loc + npairs
 
         do ip=1,npairs
            ! Pair index into ind_dm array
@@ -818,7 +916,7 @@ subroutine sub_sidm_scatter(ilevel,icpu,kgrid,subnump,thread_seeds, &
 
            ! Pathological-pair rejection: skip if relative velocity exceeds cap
            if(sidm_vrel_max > 0.0d0 .and. v_rel_mag > sidm_vrel_max) then
-              n_vrel_reject_loc = n_vrel_reject_loc + 1
+              if(isub==1) n_vrel_reject_loc = n_vrel_reject_loc + 1
               cycle
            end if
 
@@ -863,7 +961,7 @@ subroutine sub_sidm_scatter(ilevel,icpu,kgrid,subnump,thread_seeds, &
            ! times N/(2*floor(N/2)) so that floor(N/2) sampled pairs
            ! reproduce the exact N(N-1)/2 pair rate for odd N too
            call sidm_pair_probability(sigma_over_m,m1,m2,v_rel_mag, &
-                & dt_phys,vol_phys,ndm_cell,npairs,P_scatter)
+                & dt_pair_phys,vol_phys,ndm_cell,npairs,P_scatter)
            ! A Bernoulli draw cannot represent an invalid probability.  The
            ! next-step Pmax constraint cannot repair the current sweep.
            invalid_probability=.not.ieee_is_finite(P_scatter)
@@ -1108,6 +1206,7 @@ subroutine sub_sidm_scatter(ilevel,icpu,kgrid,subnump,thread_seeds, &
            vp(ind_dm(ipair),   1:3) = v1_new(1:3) / scale_v
            vp(ind_dm(ipair+1), 1:3) = v2_new(1:3) / scale_v
         end do  ! pairs
+        end do  ! [SIDM] per-cell collision substeps
 
      end do  ! subcells (ind)
 
@@ -1136,10 +1235,73 @@ subroutine sub_sidm_scatter(ilevel,icpu,kgrid,subnump,thread_seeds, &
   if(P_max_loc > sidm_Pmax_level) sidm_Pmax_level = P_max_loc
   sidm_dEdiss = sidm_dEdiss + dEdiss_loc
   sidm_expected_rate = sidm_expected_rate + expected_rate_loc
+  if(nsub_max_loc > sidm_cell_nsub_max) sidm_cell_nsub_max = nsub_max_loc
+  sidm_cell_nsub_visits = sidm_cell_nsub_visits + nsub_visits_loc
   !$omp end critical
 
 end subroutine sub_sidm_scatter
 !################################################################
+!################################################################
+subroutine sidm_compute_mass_cut(mass_cut)
+  ! [SIDM] Lightest DM macro mass over all ranks, with a relative tolerance,
+  ! and a one-time report of how many particles are eligible to collide.
+  use pm_commons
+  use amr_commons
+#include "amr_index.h"
+  implicit none
+#ifndef WITHOUTMPI
+  include 'mpif.h'
+#endif
+  real(dp),intent(out)::mass_cut
+  integer::ilev,igrid,jgrid,ipart,jp,info
+  real(dp)::mmin_loc,mmin
+  integer(kind=8)::counts_loc(2),counts(2)
+
+  mmin_loc=huge(1.0d0)
+  do ilev=1,nlevelmax
+     igrid=headl(myid,ilev)
+     do jgrid=1,numbl(myid,ilev)
+        ipart=headp(igrid)
+        do jp=1,numbp(igrid)
+           if(idp(ipart)>0 .and. ptypep(ipart)/=PTYPE_STAR .and. ptypep(ipart)/=PTYPE_SINK) &
+                mmin_loc=min(mmin_loc,mp(ipart))
+           ipart=nextp(ipart)
+        end do
+        igrid=next(igrid)
+     end do
+  end do
+  mmin=mmin_loc
+#ifndef WITHOUTMPI
+  call MPI_ALLREDUCE(mmin_loc,mmin,1,MPI_DOUBLE_PRECISION,MPI_MIN,MPI_COMM_WORLD,info)
+#endif
+  if(.not.(mmin>0.0d0) .or. mmin>=huge(1.0d0)) then
+     if(myid==1) write(*,*) 'ERROR: sidm_mass_policy=finest_only found no positive DM mass'
+     call clean_stop
+  end if
+  mass_cut=mmin*(1.0d0+1.0d-10)
+
+  counts_loc=0
+  do ilev=1,nlevelmax
+     igrid=headl(myid,ilev)
+     do jgrid=1,numbl(myid,ilev)
+        ipart=headp(igrid)
+        do jp=1,numbp(igrid)
+           if(idp(ipart)>0 .and. ptypep(ipart)/=PTYPE_STAR .and. ptypep(ipart)/=PTYPE_SINK) then
+              counts_loc(1)=counts_loc(1)+1
+              if(mp(ipart)<=mass_cut) counts_loc(2)=counts_loc(2)+1
+           end if
+           ipart=nextp(ipart)
+        end do
+        igrid=next(igrid)
+     end do
+  end do
+  counts=counts_loc
+#ifndef WITHOUTMPI
+  call MPI_ALLREDUCE(counts_loc,counts,2,MPI_INTEGER8,MPI_SUM,MPI_COMM_WORLD,info)
+#endif
+  if(myid==1) write(*,'(A,ES24.16,A,I0,A,I0)') ' SIDM mass policy finest_only: m_min(code)=',mmin, &
+       ' eligible=',counts(2),' of DM=',counts(1)
+end subroutine sidm_compute_mass_cut
 !################################################################
 ! Initialize excited DM fraction for iSIDM
 !################################################################
