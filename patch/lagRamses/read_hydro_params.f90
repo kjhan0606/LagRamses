@@ -488,6 +488,12 @@ subroutine read_hydro_params(nml_ok)
      pic=.true.
   endif
 
+#ifndef PHASE0_STELLAR_ENRICHMENT
+  if(myid==1.and.hydro.and.star)then
+     write(*,'(A)') ' WARNING: SNIa events are disabled in this build (PHASE0_STELLAR_ENRICHMENT=0).'
+  endif
+#endif
+
   !--------------------------------------------------
   ! Check for metal
   !--------------------------------------------------
