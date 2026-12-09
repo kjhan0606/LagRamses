@@ -29,6 +29,20 @@ subroutine dump_all
   ifout=ifout+1
   if(t>=tout(iout).or.aexp>=aout(iout))iout=iout+1
   output_done=.true.
+
+  ! The HDF5 normal-output path stores the AMR/particle/Poisson payload in
+  ! data_<output>.h5 and jumps over backup_psi.  A pure-FDM outer ledger is
+  ! only consumable when the complete per-rank wave shards are present, so
+  ! fail closed instead of advertising an available field that was not
+  ! written.  Operators must select the original binary output format until
+  ! an equivalent HDF5 FDM-field writer is implemented.
+  if(use_fdm .and. fdm_outer_ledger .and. trim(outformat)=='hdf5')then
+     if(myid==1)then
+        write(*,'(A)') 'ERROR: fdm_outer_ledger requires outformat=original; HDF5 FDM field shards are unavailable'
+        call flush(6)
+     endif
+     call clean_stop
+  endif
   
   if(IOGROUPSIZEREP>0)call title(((myid-1)/IOGROUPSIZEREP)+1,ncharcpu)
 
@@ -231,15 +245,12 @@ subroutine dump_all
      end if
 
      if(use_fdm)then
-        if(myid==1) write(*,*)'Start backup fdm (psi)'
-        if(myid==1) call flush(6)
-        filename=TRIM(filedir)//'fdm_'//TRIM(nchar)//'.out'
-        call backup_psi(filename)
-#ifndef WITHOUTMPI
-        if(synchro_when_io) call MPI_BARRIER(MPI_COMM_WORLD,info)
-#endif
-        if(myid==1) write(*,*)'End backup fdm (psi)'
-        if(myid==1) call flush(6)
+        ! Compute the compact diagnostic before backup_psi.  The diagnostic
+        ! refreshes same-level ghost cells; backup_psi uses the output-token
+        ! point-to-point protocol.  Keeping those communication phases in
+        ! this order avoids carrying requests from the ghost refresh into the
+        ! token protocol (which otherwise can fail in MPI_Waitall after a
+        ! successful shard write).
         if(fdm_outer_ledger)then
            if(myid==1) write(*,*)'Start FDM outer-wave provenance'
            call output_fdm_outer_wave_provenance(nchar)
@@ -249,6 +260,15 @@ subroutine dump_all
            if(myid==1) write(*,*)'End FDM outer-wave provenance'
            if(myid==1) call flush(6)
         end if
+        if(myid==1) write(*,*)'Start backup fdm (psi)'
+        if(myid==1) call flush(6)
+        filename=TRIM(filedir)//'fdm_'//TRIM(nchar)//'.out'
+        call backup_psi(filename)
+#ifndef WITHOUTMPI
+        if(synchro_when_io) call MPI_BARRIER(MPI_COMM_WORLD,info)
+#endif
+        if(myid==1) write(*,*)'End backup fdm (psi)'
+        if(myid==1) call flush(6)
      end if
 #ifdef ATON
      if(aton)then
