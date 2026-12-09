@@ -306,59 +306,65 @@ subroutine read_hydro_params(nml_ok)
      write(*,'(A,ES12.4,A)')' Delayed cooling duration: ',t_diss,' Myr'
   endif
 #ifdef PHASE0_STELLAR_ENRICHMENT
-  rewind(1)
-  call read_enrichment_namelist(1,stellar_nml_iostat)
-  if(stellar_nml_iostat==0.and.stellar_fate_policy=='user_selected_model_v1')then
-     if(.not.user_source_model_requested().or..not.pic)stellar_nml_iostat=1013
-  endif
-  if(stellar_nml_iostat/=0)then
-     if(myid==1)then
-        write(*,*) 'ERROR: invalid &STELLAR_ENRICHMENT_PARAMS namelist'
-        if(stellar_nml_iostat==1001) &
-             write(*,*) '  feedback_mode must be channel_resolved or legacy'
-        if(stellar_nml_iostat==1002) &
-             write(*,*) '  imf_id must be in the supported range 0:4'
-        if(stellar_nml_iostat==1012) &
-             write(*,*) '  invalid high-mass preset/adjustment limit, or override requested in legacy mode'
-        if(stellar_nml_iostat==1013) &
-             write(*,*) '  user source requires PIC, wind+SNII; SNIa requires matching binary SSP and AGB WD source; PISN off'
-        if(stellar_nml_iostat==1003) &
-             write(*,*) '  population_model must be single_star_ssp or binary_ssp'
-        if(stellar_nml_iostat==1004) &
-             write(*,*) '  every channel mass window must be finite and increasing'
-        if(stellar_nml_iostat==1005) &
-             write(*,*) '  &STELLAR_ENRICHMENT_PARAMS is required in this build'
-        if(stellar_nml_iostat==1006) &
-             write(*,*) '  yield_source_basis is required and must be recognized'
-        if(stellar_nml_iostat==1007) &
-             write(*,*) '  IMF mass bounds must be finite, positive, and increasing'
-        if(stellar_nml_iostat==1008) &
-             write(*,*) '  binary_fraction is invalid for the selected population model'
-        if(stellar_nml_iostat==1009) &
-             write(*,*) '  an enabled channel mass window lies outside the IMF support'
-     end if
-     nml_ok=.false.
-  end if
-  if(myid==1 .and. stellar_nml_iostat==0)then
-     write(*,'(A,A)') ' Stellar feedback mode: ',trim(stellar_feedback_mode)
-     write(*,'(A,I0)') ' Stellar IMF id: ',default_imf_id
-     write(*,'(A,I0)') ' Stellar population model id: ',population_model_id
-     write(*,'(A,A)') ' Stellar yield source basis: ',trim(yield_source_basis_name())
-     write(*,'(A,2(1X,ES12.4))') ' Stellar IMF mass support:', &
-          configured_imf_mass_min,configured_imf_mass_max
-     write(*,'(A,1X,ES12.4)') ' Stellar binary fraction:', &
-          configured_binary_fraction
-     write(*,'(A,A)') ' Stellar terminal-fate policy: ',trim(stellar_fate_policy)
-     write(*,'(A,A)') ' Stellar fate-map SHA256: ',trim(stellar_fate_map_sha256)
-     write(*,'(A,A)') ' Stellar fate approval id: ',trim(stellar_fate_approval_id)
-     write(*,'(A,A)') ' High-mass endpoint preset: ',trim(high_mass_model)
-     write(*,'(A,ES16.7)') ' Maximum remnant correction / initial mass: ',high_mass_max_remnant_adjust_fraction
-     if(user_source_model_requested())then
-        write(*,*) 'Stellar source: USER_SELECTED_MODEL, not an automatic physical approval'
-        write(*,*) 'High-mass history: ',trim(high_mass_history_file)
-     else if(.not.production_fate_policy_supported())then
-        write(*,'(A)') ' Stellar terminal-fate policy is review-only; production admission is blocked'
+  ! A positive star-formation timescale or efficiency sets star below.
+  if(.not.(hydro.or.star.or.sink.or.t_star>0d0.or.eps_star>0d0))then
+     ! DMO has no stellar sources. Keep the runtime and output metadata inactive.
+     stellar_feedback_mode='inactive'
+  else
+     rewind(1)
+     call read_enrichment_namelist(1,stellar_nml_iostat)
+     if(stellar_nml_iostat==0.and.stellar_fate_policy=='user_selected_model_v1')then
+        if(.not.user_source_model_requested().or..not.pic)stellar_nml_iostat=1013
      endif
+     if(stellar_nml_iostat/=0)then
+        if(myid==1)then
+           write(*,*) 'ERROR: invalid &STELLAR_ENRICHMENT_PARAMS namelist'
+           if(stellar_nml_iostat==1001) &
+                write(*,*) '  feedback_mode must be channel_resolved or legacy'
+           if(stellar_nml_iostat==1002) &
+                write(*,*) '  imf_id must be in the supported range 0:4'
+           if(stellar_nml_iostat==1012) &
+                write(*,*) '  invalid high-mass preset/adjustment limit, or override requested in legacy mode'
+           if(stellar_nml_iostat==1013) &
+                write(*,*) '  user source requires PIC, wind+SNII; SNIa requires matching binary SSP and AGB WD source; PISN off'
+           if(stellar_nml_iostat==1003) &
+                write(*,*) '  population_model must be single_star_ssp or binary_ssp'
+           if(stellar_nml_iostat==1004) &
+                write(*,*) '  every channel mass window must be finite and increasing'
+           if(stellar_nml_iostat==1005) &
+                write(*,*) '  &STELLAR_ENRICHMENT_PARAMS is required in this build'
+           if(stellar_nml_iostat==1006) &
+                write(*,*) '  yield_source_basis is required and must be recognized'
+           if(stellar_nml_iostat==1007) &
+                write(*,*) '  IMF mass bounds must be finite, positive, and increasing'
+           if(stellar_nml_iostat==1008) &
+                write(*,*) '  binary_fraction is invalid for the selected population model'
+           if(stellar_nml_iostat==1009) &
+                write(*,*) '  an enabled channel mass window lies outside the IMF support'
+        end if
+        nml_ok=.false.
+     end if
+     if(myid==1 .and. stellar_nml_iostat==0)then
+        write(*,'(A,A)') ' Stellar feedback mode: ',trim(stellar_feedback_mode)
+        write(*,'(A,I0)') ' Stellar IMF id: ',default_imf_id
+        write(*,'(A,I0)') ' Stellar population model id: ',population_model_id
+        write(*,'(A,A)') ' Stellar yield source basis: ',trim(yield_source_basis_name())
+        write(*,'(A,2(1X,ES12.4))') ' Stellar IMF mass support:', &
+             configured_imf_mass_min,configured_imf_mass_max
+        write(*,'(A,1X,ES12.4)') ' Stellar binary fraction:', &
+             configured_binary_fraction
+        write(*,'(A,A)') ' Stellar terminal-fate policy: ',trim(stellar_fate_policy)
+        write(*,'(A,A)') ' Stellar fate-map SHA256: ',trim(stellar_fate_map_sha256)
+        write(*,'(A,A)') ' Stellar fate approval id: ',trim(stellar_fate_approval_id)
+        write(*,'(A,A)') ' High-mass endpoint preset: ',trim(high_mass_model)
+        write(*,'(A,ES16.7)') ' Maximum remnant correction / initial mass: ',high_mass_max_remnant_adjust_fraction
+        if(user_source_model_requested())then
+           write(*,*) 'Stellar source: USER_SELECTED_MODEL, not an automatic physical approval'
+           write(*,*) 'High-mass history: ',trim(high_mass_history_file)
+        else if(.not.production_fate_policy_supported())then
+           write(*,'(A)') ' Stellar terminal-fate policy is review-only; production admission is blocked'
+        endif
+     end if
   end if
 #endif
 #ifdef grackle

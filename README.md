@@ -349,7 +349,12 @@ the previous full-result transfer for comparison; paired rate verification
 and flux callbacks automatically use full results. Compact results do not
 change the chemical network, CVODE tolerances, or thermal formulas.
 
-### Binary particle restart compatibility
+### DMO startup and binary particle restart
+
+When hydro, star formation, and sinks are all disabled, the run skips stellar
+enrichment initialization and does not need a `STELLAR_ENRICHMENT_PARAMS` group.
+A DMO build can also use `PHASE0_STELLAR_ENRICHMENT=0`. Plain `make` builds the
+`ramses` target.
 
 The binary particle reader supports both legacy RAMSES part files without a
 compact `ptypep` record and LagRamses files that store `ptypep` immediately

@@ -1,6 +1,8 @@
 #############################################################################
 # If you have problems with this makefile, contact Romain.Teyssier@gmail.com
 #############################################################################
+.DEFAULT_GOAL := ramses
+
 # Compilation time parameters
 #NVECTOR = 32
 #NDIM = 3
