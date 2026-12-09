@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Fail-closed audit for the G0 production-readiness manifest.
 
-The migration registry is intentionally left untouched.  This tool audits the
-production overlay against that registry and an environment fingerprint.  It
-does not copy, hash large files, edit manifests, or make missing assets appear
-available.
+The migration registry is intentionally left untouched. This tool audits the
+production overlay against that registry and an environment fingerprint.
+Before admitting a native production launch, it verifies the files in the
+approved input inventory.
 """
 
 from __future__ import annotations
@@ -26,6 +26,18 @@ BLOCKING_STATUSES = {
     "hash_pending",
     "available_external_dirty",
 }
+
+
+def _reject_reference_opt_ins(blockers: list[str]) -> None:
+    # Declaring a diagnostic override in a manifest does not promote the
+    # reference or candidate contracts that it admits in RAMSES.
+    for flag in (
+        "SNRT_ALLOW_REFERENCE_CONTROL",
+        "SNRT_ALLOW_25G_AGN_DIAGNOSTIC",
+        "SNRT_ALLOW_25G_AGN_DIAGNOSTIC_RESTART",
+    ):
+        if os.environ.get(flag, "").rstrip(" ") == "1":
+            blockers.append(f"production_launch_reference_opt_in:{flag}")
 
 
 def _load(path: Path) -> dict[str, Any]:
@@ -293,6 +305,7 @@ def audit_manifest(
 
     launch_requested = any(value is not None for value in (launch_root, binary, namelist))
     if launch_requested:
+        _reject_reference_opt_ins(blockers)
         if launch_root is None or binary is None or namelist is None:
             blockers.append("production_launch_arguments_incomplete")
         else:
@@ -369,6 +382,224 @@ def audit_manifest(
     }
 
 
+_NATIVE_INPUT_FILE_BINDINGS = (
+    "SNRT_GROUP_CONTRACT", "SNRT_SECONDARY_TABLE_CONTRACT", "SNRT_STELLAR_SED",
+    "SNRT_DUST_CONTRACT", "SNRT_CHIMES_BINARY", "SNRT_CHIMES_MAIN_DATA",
+    "SNRT_CHIMES_BAND_TABLE", "SNRT_CHIMES_MOLECULAR_TABLE",
+    "SNRT_PAH_NEUTRAL_TABLE", "SNRT_PAH_ION_TABLE", "PHASE0_YIELD_TABLE",
+    "PHASE0_SNIA_RUNTIME_CONTRACT",
+)
+
+
+_NAMELIST_TOKEN = re.compile(
+    r"""(?P<comment>![^\n]*)|(?P<string>'(?:[^']|'')*'|"(?:[^"]|"")*")"""
+    r"""|(?P<group>[&$]\w+)|(?P<assignment>[a-z_]\w*(?:\s|![^\n]*\n)*=)"""
+    r"""|(?P<repeat_one>1\s*\*)|(?P<end>/)|(?P<separator>[,;])|(?P<other>\S)""",
+    re.IGNORECASE,
+)
+
+
+def _namelist_strings(path: Path, group: str, names: set[str]) -> dict[str, str]:
+    """Read selected character scalars from the first matching namelist group."""
+    values: dict[str, str] = {}
+    active = False
+    pending = None
+    for token in _NAMELIST_TOKEN.finditer(path.read_text(encoding="utf-8")):
+        kind, text = token.lastgroup, token.group()
+        if kind == "comment" or kind == "repeat_one":
+            continue
+        if pending is not None:
+            if kind == "string":
+                values[pending] = text[1:-1].replace(text[0] * 2, text[0]).rstrip(" ")
+            elif kind not in {"assignment", "separator", "end", "group"}:
+                raise ValueError(f"{pending} is not a namelist character scalar")
+            pending = None
+        if kind in {"group", "end"}:
+            if active:
+                return values
+            active = kind == "group" and text[1:].lower() == group
+        elif active and kind == "assignment":
+            name = re.match(r"\w+", text).group().lower()
+            if name in names:
+                pending = name
+    if active:
+        raise ValueError(f"unterminated namelist group {group}")
+    return values
+
+
+def _audit_secondary_payload(contract: Path) -> list[str]:
+    """Follow the FS2010 contract to its pinned manifest and numeric tables."""
+    try:
+        fields = _namelist_strings(
+            contract, "snrt_secondary_table_contract", {"table_directory", "manifest_sha256"},
+        )
+        directory = Path(fields["table_directory"])
+        expected = fields["manifest_sha256"]
+    except (OSError, ValueError, KeyError):
+        return [f"native_secondary_contract_invalid:{contract}"]
+    if not directory.is_absolute() or re.fullmatch(r"[0-9a-f]{64}", expected) is None:
+        return [f"native_secondary_contract_invalid:{contract}"]
+
+    manifest = directory / "TABLE_MANIFEST.json"
+    try:
+        contents = manifest.read_bytes()
+    except OSError:
+        return [f"native_secondary_manifest_unavailable:{manifest}"]
+    if hashlib.sha256(contents).hexdigest() != expected:
+        return [f"native_secondary_manifest_sha256_mismatch:{manifest}"]
+    try:
+        record = json.loads(contents)
+        if record["schema"] != "snrt_furlanetto_stoever_2010_table_manifest_v1":
+            raise ValueError("unsupported secondary table manifest")
+        files = record["files"]
+        if not isinstance(files, dict) or len(files) != 14:
+            raise ValueError("unsupported secondary table set")
+    except (ValueError, KeyError, TypeError):
+        return [f"native_secondary_manifest_invalid:{manifest}"]
+
+    blockers: list[str] = []
+    for filename, metadata in files.items():
+        if Path(filename).name != filename or not filename.endswith(".dat"):
+            return [f"native_secondary_manifest_invalid:{manifest}"]
+        digest = metadata.get("vendored_sha256") if isinstance(metadata, dict) else None
+        if not isinstance(digest, str) or re.fullmatch(r"[0-9a-f]{64}", digest) is None:
+            return [f"native_secondary_manifest_invalid:{manifest}"]
+        table = directory / filename
+        try:
+            if _sha256(table) != digest:
+                blockers.append(f"native_secondary_table_sha256_mismatch:{table}")
+        except OSError:
+            blockers.append(f"native_secondary_table_unavailable:{table}")
+    return blockers
+
+
+def _audit_native_chimes_library(binary: Path, verified_files: dict[Path, str]) -> list[str]:
+    """Verify the libchimes actually resolved by the approved native executable."""
+    locale = {**os.environ, "LC_ALL": "C"}
+    try:
+        dynamic = subprocess.run(
+            ["readelf", "-W", "-d", str(binary)], env=locale,
+            capture_output=True, text=True, check=True, timeout=30,
+        )
+        needed = re.findall(r"\(NEEDED\).*?\[([^\]]+)\]", dynamic.stdout)
+        chimes = {Path(name).name for name in needed
+                  if re.fullmatch(r"libchimes\.so(?:\.\d+)*", Path(name).name)}
+        if not chimes:
+            return []
+        # This runs only after the approved binary's contents have verified.
+        # As in the reference runner, use the system loader's dependency trace
+        # under the caller's actual library-search environment.
+        resolution = subprocess.run(
+            ["ldd", str(binary)], env=locale, capture_output=True,
+            text=True, check=True, timeout=30,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return ["native_candidate_chimes_library_probe_failed"]
+
+    loaded: dict[str, list[Path]] = {}
+    for line in resolution.stdout.splitlines():
+        entry = re.sub(r"\s+\(0x[0-9a-fA-F]+\)$", "", line.strip())
+        name, arrow, target = entry.partition(" => ")
+        if (soname := Path(name).name) in chimes:
+            loaded.setdefault(soname, []).append(Path(target if arrow else name))
+
+    try:
+        approved = {path.resolve(strict=True) for path in verified_files}
+        blockers: list[str] = []
+        for soname in sorted(chimes):
+            candidates = loaded.get(soname, [])
+            if len(candidates) != 1 or not candidates[0].is_absolute():
+                blockers.append(f"native_candidate_chimes_library_unresolved:{soname}")
+            elif candidates[0].resolve(strict=True) not in approved:
+                blockers.append(f"native_candidate_chimes_library_unbound:{candidates[0]}")
+    except OSError:
+        return ["native_candidate_chimes_library_unavailable"]
+    return blockers
+
+
+def _audit_native_input_contents(
+    contents: bytes,
+    environment: dict[str, str],
+    contracts: list[dict[str, Any]],
+    binary: Path,
+    namelist: Path,
+) -> list[str]:
+    """Compare the exact native launch inputs with a verified sha256sum listing."""
+    try:
+        lines = contents.decode("utf-8").splitlines()
+    except UnicodeError:
+        return ["native_candidate_input_inventory_format_invalid"]
+    hashes: dict[Path, str] = {}
+    for number, line in enumerate(lines, 1):
+        match = re.fullmatch(r"([0-9a-fA-F]{64}) [ *](/.+)", line)
+        if not match:
+            return [f"native_candidate_input_inventory_line_invalid:{number}"]
+        value, filename = match.groups()
+        path = Path(filename)
+        if hashes.setdefault(path, value.lower()) != value.lower():
+            return [f"native_candidate_input_inventory_conflicting_hash:{path}"]
+
+    required = {binary.absolute(), namelist.absolute()}
+    for name in _NATIVE_INPUT_FILE_BINDINGS:
+        if value := environment.get(name, "").rstrip(" "):
+            required.add(Path(value))
+    if directory := environment.get("SNRT_CHIMES_GROUP_DIR", "").rstrip(" "):
+        group_dir = Path(directory)
+        if not group_dir.is_absolute() or not group_dir.is_dir():
+            return ["native_candidate_chimes_group_dir_invalid"]
+        groups = list(group_dir.glob("group_[0-9][0-9].hdf5"))
+        if not groups:
+            return ["native_candidate_chimes_group_files_missing"]
+        required.update(groups)
+        required.add(group_dir / "manifest.json")
+
+    blockers: list[str] = []
+    for contract in contracts:
+        role = contract.get("role", "unknown")
+        filename, value = contract.get("path"), contract.get("sha256")
+        if not isinstance(filename, str) or not isinstance(value, str):
+            blockers.append(f"native_source_input_identity_missing:{role}")
+            continue
+        if hashes.get(Path(filename)) != value.lower():
+            blockers.append(f"native_source_input_inventory_mismatch:{role}")
+    blockers.extend(f"native_candidate_input_unbound:{path}" for path in sorted(required - hashes.keys()))
+    if blockers:
+        return blockers
+
+    for path, expected in hashes.items():
+        try:
+            if not path.is_file():
+                blockers.append(f"native_candidate_input_unavailable:{path}")
+            elif _sha256(path) != expected:
+                blockers.append(f"native_candidate_input_sha256_mismatch:{path}")
+        except OSError:
+            blockers.append(f"native_candidate_input_unavailable:{path}")
+    if blockers:
+        return blockers
+
+    # These descriptors select additional runtime files after their own
+    # contents are validated. The stellar files belong to the tested launch
+    # inventory. The FS2010 contract already pins a manifest for its tables.
+    references = [(namelist, "stellar_enrichment_params",
+                   {"high_mass_history_path", "radioactive_companion_path"})]
+    if stellar_sed := environment.get("SNRT_STELLAR_SED", "").rstrip(" "):
+        references.append((Path(stellar_sed), "snrt_stellar_sed", {"node_history_file"}))
+    for path, group, fields in references:
+        try:
+            values = _namelist_strings(path, group, fields)
+        except (OSError, ValueError):
+            blockers.append(f"native_candidate_input_descriptor_invalid:{path}")
+            continue
+        for value in values.values():
+            if value and Path(value) not in hashes:
+                blockers.append(f"native_candidate_input_unbound:{value}")
+    if secondary_contract := environment.get("SNRT_SECONDARY_TABLE_CONTRACT", "").rstrip(" "):
+        blockers.extend(_audit_secondary_payload(Path(secondary_contract)))
+    if not blockers:
+        blockers.extend(_audit_native_chimes_library(binary, hashes))
+    return blockers
+
+
 def audit_native_release_candidate(
     manifest_path: Path,
     *,
@@ -439,20 +670,22 @@ def audit_native_release_candidate(
             else:
                 blockers.append("native_candidate_repository_origin_missing")
             actual_head = head.stdout.strip().lower()
-            for field, reason in (
-                ("implementation_commit", "native_candidate_implementation_commit_invalid"),
-                ("release_commit", "native_candidate_release_commit_missing"),
-            ):
-                expected = repository.get(field)
-                if not isinstance(expected, str) or re.fullmatch(r"[0-9a-fA-F]{40}", expected) is None:
-                    blockers.append(reason)
-                    continue
+            implementation = repository.get("implementation_commit")
+            if not isinstance(implementation, str) or re.fullmatch(r"[0-9a-fA-F]{40}", implementation) is None:
+                blockers.append("native_candidate_implementation_commit_invalid")
+            else:
                 ancestor = subprocess.run(
-                    ["git", "-C", str(root), "merge-base", "--is-ancestor", expected, actual_head],
+                    ["git", "-C", str(root), "merge-base", "--is-ancestor", implementation.lower(), actual_head],
                     capture_output=True, text=True, check=False, timeout=30,
                 )
                 if ancestor.returncode:
-                    blockers.append(f"{field}_not_in_current_history")
+                    blockers.append("implementation_commit_not_in_current_history")
+
+            release = repository.get("release_commit")
+            if not isinstance(release, str) or re.fullmatch(r"[0-9a-fA-F]{40}", release) is None:
+                blockers.append("native_candidate_release_commit_missing")
+            elif release.lower() != actual_head:
+                blockers.append("native_candidate_release_commit_mismatch")
             if status.stdout.strip():
                 blockers.append("native_candidate_repository_dirty")
 
@@ -543,27 +776,41 @@ def audit_native_release_candidate(
         digest = inputs.get(hash_key)
         if isinstance(path_value, str) and isinstance(digest, str):
             declared_namelists.append((Path(path_value), digest))
+    selected_namelist = None
     if namelist is None or not namelist.is_file():
         blockers.append("native_candidate_launch_namelist_unavailable")
     else:
         try:
-            if not any(namelist.resolve(strict=True) == path.resolve(strict=True) and _sha256(namelist) == digest
-                       for path, digest in declared_namelists):
+            resolved_namelist = namelist.resolve(strict=True)
+            namelist_hash = _sha256(namelist)
+            selected_namelist = next(
+                (path for path, digest in declared_namelists
+                 if resolved_namelist == path.resolve(strict=True) and namelist_hash == digest),
+                None,
+            )
+            if selected_namelist is None:
                 blockers.append("native_candidate_launch_namelist_identity_mismatch")
         except OSError:
             blockers.append("native_candidate_launch_namelist_unavailable")
 
     inventory_path = inputs.get("complete_tested_input_inventory")
     inventory_hash = inputs.get("inventory_sha256")
+    inventory_contents = None
     if not isinstance(inventory_path, str) or not isinstance(inventory_hash, str):
         blockers.append("native_candidate_input_inventory_missing")
     else:
-        inventory = Path(inventory_path)
-        if not inventory.is_file():
+        try:
+            inventory = Path(inventory_path)
+            if not inventory.is_file():
+                raise FileNotFoundError(inventory)
+            inventory_contents = inventory.read_bytes()
+        except OSError:
             blockers.append("native_candidate_input_inventory_unavailable")
-        elif _sha256(inventory) != inventory_hash:
-            blockers.append("native_candidate_input_inventory_sha256_mismatch")
+        else:
+            if hashlib.sha256(inventory_contents).hexdigest() != inventory_hash:
+                blockers.append("native_candidate_input_inventory_sha256_mismatch")
 
+    _reject_reference_opt_ins(blockers)
     environment = candidate.get("environment_bindings", {})
     if not isinstance(environment, dict) or any(not isinstance(k, str) or not isinstance(v, str) for k, v in environment.items()):
         blockers.append("native_candidate_environment_record_invalid")
@@ -592,6 +839,17 @@ def audit_native_release_candidate(
         if not artifact.is_file() or _sha256(artifact) != artifact_hash:
             blockers.append(f"native_candidate_verification_artifact_mismatch:{section}")
 
+    # Read potentially large input files only for a launch otherwise eligible
+    # for production. The contents used here are the same bytes checksummed
+    # above, so a replacement inventory cannot change the verified paths.
+    inventory_inputs_verified = False
+    if not blockers and inventory_contents is not None and selected_namelist is not None:
+        # The launch arguments may alias the same approved files.
+        blockers.extend(_audit_native_input_contents(
+            inventory_contents, environment, contracts, Path(expected_binary), selected_namelist,
+        ))
+        inventory_inputs_verified = not blockers
+
     return {
         "schema": "snrt_native_release_candidate_audit_v1",
         "manifest": str(manifest_path),
@@ -599,6 +857,7 @@ def audit_native_release_candidate(
         "production_gate_pass": not blockers,
         "blocking_reasons": sorted(set(blockers)),
         "launch_identity_checked": all(value is not None for value in (launch_root, binary, namelist)),
+        "input_inventory_contents_verified": inventory_inputs_verified,
     }
 
 

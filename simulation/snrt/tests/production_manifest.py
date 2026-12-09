@@ -8,6 +8,7 @@ import hashlib
 import sys
 import subprocess
 import os
+import shutil
 from unittest.mock import patch
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -256,6 +257,11 @@ def main() -> None:
             assert "production_launch_environment_mismatch:SNRT_STELLAR_SED" in launch_report()["blocking_reasons"]
             with patch.dict(os.environ, {"SNRT_STELLAR_SED": "approved-source"}):
                 assert launch_report()["production_gate_pass"] is True
+            flag = "SNRT_ALLOW_REFERENCE_CONTROL"
+            production["release_record"]["environment_variables"] = {flag: "1"}
+            write(paths[1], production)
+            with patch.dict(os.environ, {flag: "1"}):
+                assert launch_report()["blocking_reasons"] == [f"production_launch_reference_opt_in:{flag}"]
             production["release_record"]["environment_variables"] = {}
             production["repository"]["production_clean_tree_required"] = False
             write(paths[1], production)
@@ -318,17 +324,60 @@ def main() -> None:
         subprocess.run(["git", "-C", str(repository), "remote", "add", "origin",
                         "git@github.com:kjhan0606/LagRamses.git"], check=True)
         binary = root / "native-binary"
-        binary.write_bytes(b"native test executable\n")
-        binary.chmod(0o755)
+        driver_source = root / "driver.c"
+        driver_source.write_text("int chimes_fixture(void); int main(void) { return chimes_fixture(); }\n")
+        library_source = root / "library.c"
+        for variant, return_value in (("qualified library", 0), ("alternate library", 1)):
+            library_dir = root / variant
+            library_dir.mkdir()
+            library_source.write_text(f"int chimes_fixture(void) {{ return {return_value}; }}\n")
+            subprocess.run(["cc", "-shared", "-fPIC", "-Wl,-soname,libchimes.so",
+                            "-o", str(library_dir / "libchimes.so"), str(library_source)], check=True)
+        qualified_library = root / "qualified library/libchimes.so"
+        alternate_library = root / "alternate library/libchimes.so"
+        subprocess.run(["cc", str(driver_source), str(qualified_library), "-o", str(binary),
+                        "-Wl,--enable-new-dtags", "-Wl,-rpath," + str(qualified_library.parent)],
+                       check=True)
         namelist = root / "run.nml"
-        namelist.write_text("&RUN_PARAMS\n hydro=.true.\n/\n", encoding="utf-8")
+        source_data = root / "main rates.hdf5"
+        source_data.write_bytes(b"qualified chemistry data")
+        group_dir = root / "groups"
+        group_dir.mkdir()
+        group_manifest = group_dir / "manifest.json"
+        group_manifest.write_bytes(b'{"groups":[{"path":"group_01.hdf5"}]}')
+        group_table = group_dir / "group_01.hdf5"
+        group_table.write_bytes(b"qualified spectral group")
+        secondary_dir = root / "FS2010 ! tables"
+        shutil.copytree(SNRT_ROOT / "data/furlanetto_stoever_2010", secondary_dir)
+        secondary_contract = root / "secondary.nml"
+        secondary_digest = hashlib.sha256((secondary_dir / "TABLE_MANIFEST.json").read_bytes()).hexdigest()
+        secondary_contract.write_text(
+            f'&SNRT_SECONDARY_TABLE_CONTRACT table_directory="{secondary_dir}",'
+            f" manifest_sha256='{secondary_digest}' / ! comment\n",
+            encoding="utf-8",
+        )
+        history = root / "stellar history.nml"
+        history.write_text("qualified stellar release history\n", encoding="utf-8")
+        namelist.write_text(
+            "&RUN_PARAMS\n hydro=.true.\n/\n"
+            "&STELLAR_ENRICHMENT_PARAMS high_mass_history_path ! path follows\n"
+            f" = 1*'{history}' /\n",
+            encoding="utf-8",
+        )
+        nodes = root / "quoted 'nodes'.dat"
+        nodes.write_text("qualified stellar spectral nodes\n", encoding="utf-8")
+        sed = root / "stellar source.nml"
+        quoted_nodes = str(nodes).replace("'", "''")
+        sed.write_text(f"&SNRT_STELLAR_SED node_history_file='{quoted_nodes}' /\n", encoding="utf-8")
         inventory = root / "inputs.sha256"
-        inventory.write_text("test inventory\n", encoding="utf-8")
         restart_artifact = root / "restart.json"
         restart_artifact.write_text("restart pass\n", encoding="utf-8")
         amr_artifact = root / "amr.json"
         amr_artifact.write_text("AMR pass\n", encoding="utf-8")
         digest = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+        inventory_entries = [binary, qualified_library, namelist, source_data, group_manifest,
+                             group_table, secondary_contract, history, sed, nodes]
+        inventory.write_text("".join(f"{digest(path)}  {path}\n" for path in inventory_entries), encoding="utf-8")
         candidate = {
             "schema": "lagramses-native-release-candidate-v1",
             "project_root": str(repository),
@@ -348,9 +397,16 @@ def main() -> None:
                 "complete_tested_input_inventory": str(inventory),
                 "inventory_sha256": digest(inventory),
             },
-            "environment_bindings": {},
+            "environment_bindings": {
+                "SNRT_CHIMES_MAIN_DATA": str(source_data),
+                "SNRT_CHIMES_GROUP_DIR": str(group_dir),
+                "SNRT_SECONDARY_TABLE_CONTRACT": str(secondary_contract),
+                "SNRT_STELLAR_SED": str(sed),
+            },
             "source_contracts": [{
                 "role": "test_source",
+                "path": str(source_data),
+                "sha256": digest(source_data),
                 "license_record_for_this_release": {
                     "license_status": "verified", "provenance_status": "recorded",
                 },
@@ -368,11 +424,97 @@ def main() -> None:
         }
         candidate_path = root / "candidate.json"
         write(candidate_path, candidate)
-        with patch.dict(os.environ, {}, clear=True):
+        bindings = dict(candidate["environment_bindings"])
+        with patch.dict(os.environ, bindings, clear=True):
+            def native_launch():
+                return audit_native_release_candidate(candidate_path, launch_root=repository,
+                                                      binary=binary, namelist=namelist)
+
+            report = native_launch()
+            assert report["production_gate_pass"] and report["input_inventory_contents_verified"], report
+            with patch.dict(os.environ, {"LD_LIBRARY_PATH": str(alternate_library.parent)}):
+                report = native_launch()
+                assert report["blocking_reasons"] == [
+                    f"native_candidate_chimes_library_unbound:{alternate_library}"
+                ], report
+            namelist_alias = root / "launch.nml"
+            namelist_alias.symlink_to(namelist)
+            alias_report = audit_native_release_candidate(
+                candidate_path, launch_root=repository, binary=binary, namelist=namelist_alias,
+            )
+            assert alias_report["production_gate_pass"], alias_report
+            table = secondary_dir / "xi_0.999.dat"
+            table_payload = table.read_bytes()
+            table.write_bytes(table_payload + b"replacement table")
+            assert native_launch()["blocking_reasons"] == [f"native_secondary_table_sha256_mismatch:{table}"]
+            table.write_bytes(table_payload)
+            secondary_manifest = secondary_dir / "TABLE_MANIFEST.json"
+            secondary_payload = secondary_manifest.read_bytes()
+            secondary_manifest.write_bytes(secondary_payload + b" ")
+            assert native_launch()["blocking_reasons"] == [f"native_secondary_manifest_sha256_mismatch:{secondary_manifest}"]
+            secondary_manifest.write_bytes(secondary_payload)
+
+            inventory_payload = inventory.read_text(encoding="utf-8")
+            for missing in (history, nodes):
+                inventory.write_text("".join(line for line in inventory_payload.splitlines(keepends=True)
+                                             if not line.endswith(f"  {missing}\n")), encoding="utf-8")
+                candidate["inputs"]["inventory_sha256"] = digest(inventory)
+                write(candidate_path, candidate)
+                assert native_launch()["blocking_reasons"] == [f"native_candidate_input_unbound:{missing}"]
+            inventory.write_text(inventory_payload, encoding="utf-8")
+            candidate["inputs"]["inventory_sha256"] = digest(inventory)
+            write(candidate_path, candidate)
+            data = source_data.read_bytes()
+            source_data.write_bytes(b"replacement chemistry data")
+            report = native_launch()
+            assert report["blocking_reasons"] == [f"native_candidate_input_sha256_mismatch:{source_data}"]
+            assert not report["input_inventory_contents_verified"]
+            source_data.write_bytes(data)
+
+            group = group_table.read_bytes()
+            group_table.unlink()
+            assert native_launch()["blocking_reasons"] == ["native_candidate_chimes_group_files_missing"]
+            group_table.write_bytes(group)
+            inventory_contents = inventory.read_text()
+            inventory.write_text("".join(line for line in inventory_contents.splitlines(keepends=True)
+                                         if str(group_table) not in line), encoding="utf-8")
+            candidate["inputs"]["inventory_sha256"] = digest(inventory)
+            write(candidate_path, candidate)
+            assert native_launch()["blocking_reasons"] == [f"native_candidate_input_unbound:{group_table}"]
+            inventory.write_text(inventory_contents, encoding="utf-8")
+            candidate["inputs"]["inventory_sha256"] = digest(inventory)
+            write(candidate_path, candidate)
+
+            # The release commit identifies the qualified checkout exactly.
+            # Even a clean descendant with identical tracked bytes needs its
+            # own release binding. The implementation commit may be older.
+            subprocess.run(["git", "-C", str(repository), "-c", "user.name=Manifest Test",
+                            "-c", "user.email=manifest-test@example.invalid", "commit", "--quiet",
+                            "--allow-empty", "-m", "unbound descendant"], check=True)
+            report = audit_native_release_candidate(
+                candidate_path, launch_root=repository, binary=binary, namelist=namelist,
+            )
+            assert report["blocking_reasons"] == ["native_candidate_release_commit_mismatch"]
+            candidate["repository"]["release_commit"] = subprocess.run(
+                ["git", "-C", str(repository), "rev-parse", "HEAD"],
+                capture_output=True, text=True, check=True,
+            ).stdout.strip()
+            write(candidate_path, candidate)
             report = audit_native_release_candidate(
                 candidate_path, launch_root=repository, binary=binary, namelist=namelist,
             )
             assert report["production_gate_pass"] is True, report["blocking_reasons"]
+
+            for flag in ("SNRT_ALLOW_REFERENCE_CONTROL", "SNRT_ALLOW_25G_AGN_DIAGNOSTIC",
+                         "SNRT_ALLOW_25G_AGN_DIAGNOSTIC_RESTART"):
+                candidate["environment_bindings"] = {**bindings, flag: "1"}
+                write(candidate_path, candidate)
+                with patch.dict(os.environ, {flag: "1"}):
+                    report = audit_native_release_candidate(
+                        candidate_path, launch_root=repository, binary=binary, namelist=namelist,
+                    )
+                assert report["blocking_reasons"] == [f"production_launch_reference_opt_in:{flag}"]
+            candidate["environment_bindings"] = bindings
 
             candidate["launch_admission_manifest"] = False
             candidate["source_contracts"][0]["license_record_for_this_release"]["license_status"] = "pending"
