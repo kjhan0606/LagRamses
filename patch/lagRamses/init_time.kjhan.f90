@@ -3,6 +3,7 @@ subroutine init_time
   use hydro_commons
   use pm_commons
   use cooling_module
+  use dust_mass_physics, only: dust_mass_enabled,dust_cooling
 #ifdef RT
   use rt_cooling_module
 #endif
@@ -68,6 +69,17 @@ subroutine init_time
   end if                                                                   
 
   ! Initialize cooling model
+#ifdef GRACKLE_NEQ
+  if(cooling_method=='grackle_neq')then
+     if(cosmo)then
+        ! Keep the same effective reionization redshift used by the tabulated
+        ! Grackle/RAMSes path, and pass it into the local-API NEQ solver.
+        z_reion=min(1.d0/(1.1d0*aexp_ini)-1.d0,z_reion)
+        if(nrestart==0)T2_start=1.356d-2/aexp_ini**2
+     endif
+     call initialize_grackle_neq_runtime
+  endif
+#endif
 
 #ifdef grackle
   if(myid==1)write(*,*)'Grackle: Computing cooling model'
@@ -113,7 +125,7 @@ subroutine init_time
      &     UVbackground, grackle_h2_on_dust,            &
      &     grackle_cmb_temperature_floor, gamma) 
 #else
-  if(cooling.and..not.(neq_chem.or.rt))then
+  if(cooling.and..not.(neq_chem.or.rt).and.cooling_method/='grackle_neq')then
      if(myid==1)write(*,*)'Computing cooling model'
      call flush(6)
 #ifndef WITHOUTMPI
@@ -142,6 +154,12 @@ subroutine init_time
              & -1,2, &
              & dble(70./100.),dble(0.04),dble(0.3),dble(0.7), &
              & dble(aexp_ini),T2_sim)
+        ! J21=0 otherwise leaves a residual UV/electron floor. The admitted
+        ! isolated dust comparison uses SNRT radiation, not that background.
+        if(dust_mass_enabled.and.trim(dust_cooling)/='none')then
+           J0min=0d0
+           J0min_ref=0d0
+        endif
      endif
   end if
 #endif
@@ -477,15 +495,19 @@ subroutine init_cosmo
      call gadgetreadheader(TRIM(initfile(levelmin)), 0, gadgetheader, ok)
      if(.not.ok) call clean_stop
      do i=1,6
-        if (i .ne. 2) then
+        if (i .ne. 2 .and. i .ne. 3) then
            if (gadgetheader%nparttotal(i) .ne. 0) then
-              write(*,*) 'Non DM particles present in bin ', i
+              write(*,*) 'Unsupported Gadget particle type in bin ', i
               call clean_stop
            endif
         endif
      enddo
      if (gadgetheader%mass(2) == 0) then
-        write(*,*) 'Particles have different masses, not supported'
+        write(*,*) 'Per-particle Gadget masses are not supported for type 1'
+        call clean_stop
+     endif
+     if (gadgetheader%nparttotal(3) .ne. 0 .and. gadgetheader%mass(3) == 0) then
+        write(*,*) 'Per-particle Gadget masses are not supported for type 2'
         call clean_stop
      endif
      omega_m = gadgetheader%omega0
@@ -898,6 +920,3 @@ function de_matfac(a)
      de_matfac = 1.0d0
   end if
 end function de_matfac
-
-
-

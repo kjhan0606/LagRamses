@@ -66,6 +66,29 @@ contains
   end subroutine scatter_buf_trim
 
 end module hydro_scatter_commons
+
+! CPU gather and reflux scratch can exceed an OpenMP worker's stack when
+! many passive fields are compiled in. Retain one heap workspace per worker
+! for both CPU dispatch paths.
+module hydro_godunov_workspace
+  use amr_parameters, only: dp,nvector,ndim,twondim,twotondim
+  use hydro_parameters, only: nvar,iu1,iu2,ju1,ju2,ku1,ku2,if1,if2,jf1,jf2,kf1,kf2
+  implicit none
+  private
+  public :: u1,u2,uloc,uouter,flux,ensure_godunov_workspace
+  real(dp), allocatable, save :: u1(:,:,:),u2(:,:,:),uloc(:,:,:,:,:)
+  real(dp), allocatable, save :: uouter(:,:,:,:,:,:),flux(:,:,:,:,:,:)
+!$omp threadprivate(u1,u2,uloc,uouter,flux)
+contains
+  subroutine ensure_godunov_workspace()
+    if (allocated(uloc)) return
+    allocate(u1(nvector,0:twondim,nvar),u2(nvector,twotondim,nvar))
+    allocate(uloc(nvector,iu1:iu2,ju1:ju2,ku1:ku2,nvar))
+    ! Axial slabs for five-point reconstruction, with transverse cells 0:3.
+    allocate(uouter(nvector,2,0:3,0:3,nvar,ndim))
+    allocate(flux(nvector,if1:if2,jf1:jf2,kf1:kf2,nvar,ndim))
+  end subroutine ensure_godunov_workspace
+end module hydro_godunov_workspace
 #ifdef HYDRO_CUDA
 !###########################################################
 ! Module for hybrid CPU/GPU hydro dispatch data structures
@@ -175,11 +198,15 @@ subroutine godunov_fine(ilevel)
 
   if(numbtot(1,ilevel)==0)return
   if(static)return
+  if(dust_relative_motion.and.gpu_hydro)then
+     write(*,*)'ERROR: forced hydro CUDA is unsupported for relative dust'
+     call clean_stop;return
+  endif
   if(verbose)write(*,111)ilevel
 
 #ifdef HYDRO_CUDA
   ! One-time CUDA initialization (after hydro parameters are read)
-  if (.not. cuda_init_done) then
+  if (gpu_hydro .and. .not. cuda_init_done) then
      !$omp single
      call cuda_pool_init_f()
      if (cuda_available) then
@@ -199,7 +226,8 @@ subroutine godunov_fine(ilevel)
   ncache=active(ilevel)%ngrid
 
 #ifdef HYDRO_CUDA
-  if (cuda_available .and. hydro_cuda_initialized .and. &
+  ! A GPU used by SNRT/dust must not implicitly enable the hydro dispatcher.
+  if (gpu_hydro .and. cuda_available .and. hydro_cuda_initialized .and. &
        & scheme/='weno5' .and. scheme/='weno5ppm' .and. scheme/='ppm') then
      call godunov_fine_hybrid(ilevel, ncache)
   else
@@ -293,6 +321,9 @@ end subroutine set_unew
 !###########################################################
 !###########################################################
 subroutine set_uold(ilevel)
+#ifdef DUST_DYNAMICS
+  use dust_dynamics_runtime, only: dust_dynamics_eos
+#endif
   use amr_commons
   use hydro_commons
   use poisson_commons
@@ -306,6 +337,15 @@ subroutine set_uold(ilevel)
   integer::i,ivar,irad,ind,nx_loc,ind_cell
   real(dp)::scale,d,u,v,w
   real(dp)::e_kin,e_cons,e_prim,e_trunc,div,dx,fact,d_old
+#ifdef GRACKLE_CLOSURE_TRACE
+  logical,save::closure_reported=.false.
+  real(dp)::closure_old,closure_new
+#endif
+#ifdef DUST_DYNAMICS
+  integer::phase_status,phase_bad,phase_all_bad,phase_info
+  real(dp)::phase_thermal,phase_ke,phase_v(3),phase_speed(3)
+  include 'mpif.h'
+#endif
 
   if(numbtot(1,ilevel)==0)return
   if(verbose)write(*,111)ilevel
@@ -325,6 +365,49 @@ subroutine set_uold(ilevel)
      call add_pdv_source_terms(ilevel)
   endif
 
+#ifdef DUST_DYNAMICS
+  if(dust_relative_motion)then
+     phase_bad=0
+     do ind=1,twotondim
+        do i=1,active(ilevel)%ngrid
+           ind_cell=ICELL_OF(active(ilevel)%igrid(i),ind)
+           call dust_dynamics_eos(unew(ind_cell,:),phase_thermal,phase_ke,phase_v,phase_speed,phase_status)
+           if(phase_status/=0)phase_bad=1
+           if(any(unew(ind_cell,ndim+3+nener:idust_momentum-1)<0))phase_bad=1
+        enddo
+     enddo
+     call MPI_ALLREDUCE(phase_bad,phase_all_bad,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,phase_info)
+     if(phase_all_bad/=0.or.phase_info/=0)then
+        if(myid==1)write(*,*)'ERROR: relative dust hydro update rejected before uold commit'
+        call MPI_ABORT(MPI_COMM_WORLD,11,phase_info)
+     endif
+  endif
+#endif
+#ifdef GRACKLE_CLOSURE_TRACE
+  ! Inspect the complete conservative update after reverse exchange, before
+  ! committing it. Limit output to the first affected leaf on this rank.
+  if(cooling_method=='grackle_neq'.and..not.closure_reported)then
+     do ind=1,twotondim
+        do i=1,active(ilevel)%ngrid
+           ind_cell=ICELL_OF(active(ilevel)%igrid(i),ind)
+           if(son(ind_cell)/=0)cycle
+           closure_old=uold(ind_cell,ichem)+uold(ind_cell,ichem+1)+ &
+                uold(ind_cell,imetal)-uold(ind_cell,1)
+           closure_new=unew(ind_cell,ichem)+unew(ind_cell,ichem+1)+ &
+                unew(ind_cell,imetal)-unew(ind_cell,1)
+           if(abs(closure_new)<=1d-8*unew(ind_cell,1))cycle
+           write(*,*)'GRACKLE_CLOSURE_HYDRO rank/step/level/cell:',myid,nstep_coarse,ilevel,ind_cell
+           write(*,'(A,5ES25.16)')'GRACKLE_CLOSURE_OLD rho/H/He/Z/residual ', &
+                uold(ind_cell,1),uold(ind_cell,ichem),uold(ind_cell,ichem+1),uold(ind_cell,imetal),closure_old
+           write(*,'(A,5ES25.16)')'GRACKLE_CLOSURE_NEW rho/H/He/Z/residual ', &
+                unew(ind_cell,1),unew(ind_cell,ichem),unew(ind_cell,ichem+1),unew(ind_cell,imetal),closure_new
+           closure_reported=.true.
+           exit
+        enddo
+        if(closure_reported)exit
+     enddo
+  endif
+#endif
   ! Set uold to unew for myid cells
 !$omp parallel do private(ind,ivar,i,ind_cell,d,u,v,w,e_kin,e_cons,e_prim,div,e_trunc)
   do ind=1,twotondim
@@ -389,6 +472,9 @@ end subroutine set_uold
 !###########################################################
 !###########################################################
 subroutine add_gravity_source_terms(ilevel)
+#ifdef DUST_DYNAMICS
+  use dust_phase_state, only: dust_phase_gravity
+#endif
   use amr_commons
   use hydro_commons
   use poisson_commons
@@ -401,6 +487,9 @@ subroutine add_gravity_source_terms(ilevel)
   ! total energy are modified in array unew.
   !--------------------------------------------------------------------------
   integer::i,ivar,ind,nx_loc,ind_cell
+#ifdef DUST_DYNAMICS
+  integer::phase_status
+#endif
   real(dp)::d,u,v,w,e_kin,e_prim,d_old,fact
 
   if(numbtot(1,ilevel)==0)return
@@ -410,10 +499,21 @@ subroutine add_gravity_source_terms(ilevel)
 ! do ind=1,twotondim
 !    iskip=ncoarse+(ind-1)*ngridmax
 !    do i=1,active(ilevel)%ngrid
-!$omp parallel do private(ind,i,ind_cell,d,u,v,w,e_kin,d_old,e_prim,fact)
+!$omp parallel do private(ind,i,ind_cell,d,u,v,w,e_kin,d_old,e_prim,fact) &
+#ifdef DUST_DYNAMICS
+!$omp& private(phase_status) &
+#endif
+!$omp& schedule(static)
   do i=1,active(ilevel)%ngrid
      do ind=1,twotondim
         ind_cell=ICELL_OF(active(ilevel)%igrid(i),ind)
+#ifdef DUST_DYNAMICS
+        if(dust_relative_motion)then
+           call dust_phase_gravity(unew(ind_cell,:),uold(ind_cell,:),f(ind_cell,:),.5d0*dtnew(ilevel),phase_status)
+           if(phase_status/=0)call clean_stop
+           cycle
+        endif
+#endif
         d=max(unew(ind_cell,1),smallr)
         u=0.0; v=0.0; w=0.0
         if(ndim>0)u=unew(ind_cell,2)/d
@@ -466,6 +566,9 @@ subroutine add_pdv_source_terms(ilevel)
 end subroutine add_pdv_source_terms
 
 subroutine sub_add_pdv_source_terms(ilevel,igrid,ngrid)
+#ifdef DUST_DYNAMICS
+  use dust_phase_state, only: dust_phase_gas_velocity
+#endif
   use amr_commons
   use hydro_commons
   use morton_hash
@@ -534,9 +637,15 @@ subroutine sub_add_pdv_source_terms(ilevel,igrid,ngrid)
            do i=1,ngrid
               if(igridn(i,ig1)>0)then
                  velg(i,idim,1:ndim) = uold(ICELL_OF(igridn(i,ig1),id1),2:ndim+1)/max(uold(ICELL_OF(igridn(i,ig1),id1),1),smallr)
+#ifdef DUST_DYNAMICS
+                 if(dust_relative_motion)velg(i,idim,:)=dust_phase_gas_velocity(uold(ICELL_OF(igridn(i,ig1),id1),:))
+#endif
                  dx_g(i,idim) = dx_loc
               else
                  velg(i,idim,1:ndim) = uold(ind_left(i,idim),2:ndim+1)/max(uold(ind_left(i,idim),1),smallr)
+#ifdef DUST_DYNAMICS
+                 if(dust_relative_motion)velg(i,idim,:)=dust_phase_gas_velocity(uold(ind_left(i,idim),:))
+#endif
                  dx_g(i,idim) = dx_loc*1.5_dp
               end if
            enddo
@@ -544,9 +653,15 @@ subroutine sub_add_pdv_source_terms(ilevel,igrid,ngrid)
            do i=1,ngrid
               if(igridn(i,ig2)>0)then
                  veld(i,idim,1:ndim)= uold(ICELL_OF(igridn(i,ig2),id2),2:ndim+1)/max(uold(ICELL_OF(igridn(i,ig2),id2),1),smallr)
+#ifdef DUST_DYNAMICS
+                 if(dust_relative_motion)veld(i,idim,:)=dust_phase_gas_velocity(uold(ICELL_OF(igridn(i,ig2),id2),:))
+#endif
                  dx_d(i,idim)=dx_loc
               else
                  veld(i,idim,1:ndim)= uold(ind_right(i,idim),2:ndim+1)/max(uold(ind_right(i,idim),1),smallr)
+#ifdef DUST_DYNAMICS
+                 if(dust_relative_motion)veld(i,idim,:)=dust_phase_gas_velocity(uold(ind_right(i,idim),:))
+#endif
                  dx_d(i,idim)=dx_loc*1.5_dp
               end if
            enddo
@@ -610,6 +725,7 @@ end subroutine sub_add_pdv_source_terms
 subroutine godfine1(ilevel, jgrid, mgrid, sbuf)
   use amr_commons
   use hydro_commons
+  use hydro_godunov_workspace, only: u1,u2,uloc,uouter,flux,ensure_godunov_workspace
   use hydro_scatter_commons
   use poisson_commons
   use morton_hash
@@ -637,17 +753,10 @@ subroutine godfine1(ilevel, jgrid, mgrid, sbuf)
   integer ,dimension(1:nvector,1:threetondim     )::nbors_father_cells
   integer ,dimension(1:nvector,1:twotondim       )::nbors_father_grids
   integer ,dimension(1:nvector,0:twondim         )::ibuffer_father
-  real(dp),dimension(1:nvector,0:twondim  ,1:nvar)::u1
-  real(dp),dimension(1:nvector,1:twotondim,1:nvar)::u2
 ! real(dp),dimension(1:nvector,0:twondim  ,1:ndim)::g1=0.0d0
 ! real(dp),dimension(1:nvector,1:twotondim,1:ndim)::g2=0.0d0
 
-  real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2,1:nvar)::uloc
   real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2,1:ndim)::gloc
-  ! Extra axial slabs used only by five-point reconstructions.  The two
-  ! transverse indices cover trace cells 0:3; the final index is direction.
-  real(dp),dimension(1:nvector,1:2,0:3,0:3,1:nvar,1:ndim)::uouter
-  real(dp),dimension(1:nvector,if1:if2,jf1:jf2,kf1:kf2,1:nvar,1:ndim)::flux
   real(dp),dimension(1:nvector,if1:if2,jf1:jf2,kf1:kf2,1:2,1:ndim)::tmp
   logical ,dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2)::ok
 
@@ -670,6 +779,7 @@ subroutine godfine1(ilevel, jgrid, mgrid, sbuf)
 #endif
 
 
+  call ensure_godunov_workspace()
   gloc = 0.0d0
   ngrid = mgrid
 
@@ -815,7 +925,7 @@ subroutine godfine1(ilevel, jgrid, mgrid, sbuf)
   !-----------------------------------------------
 #ifdef HYDRO_CUDA
   use_gpu = .false.
-  if (cuda_available .and. hydro_cuda_initialized .and. &
+  if (gpu_hydro .and. cuda_available .and. hydro_cuda_initialized .and. &
        & scheme/='weno5' .and. scheme/='weno5ppm' .and. scheme/='ppm') then
      stream_slot = int(cuda_acquire_stream_c())
      if (stream_slot >= 0) then
@@ -1397,6 +1507,7 @@ end subroutine godunov_fine_hybrid
 subroutine hybrid_cpu_process_batch(ilevel, igrid_start, ngrid, sbuf)
   use amr_commons
   use hydro_commons
+  use hydro_godunov_workspace, only: u1,u2,uloc,uouter,flux,ensure_godunov_workspace
   use hydro_parameters
   use poisson_commons
   use morton_hash
@@ -1414,12 +1525,7 @@ subroutine hybrid_cpu_process_batch(ilevel, igrid_start, ngrid, sbuf)
   integer ,dimension(1:nvector,1:threetondim     )::nbors_father_cells
   integer ,dimension(1:nvector,1:twotondim       )::nbors_father_grids
   integer ,dimension(1:nvector,0:twondim         )::ibuffer_father
-  real(dp),dimension(1:nvector,0:twondim  ,1:nvar)::u1
-  real(dp),dimension(1:nvector,1:twotondim,1:nvar)::u2
-  real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2,1:nvar)::uloc
   real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2,1:ndim)::gloc
-  real(dp),dimension(1:nvector,1:2,0:3,0:3,1:nvar,1:ndim)::uouter
-  real(dp),dimension(1:nvector,if1:if2,jf1:jf2,kf1:kf2,1:nvar,1:ndim)::flux
   real(dp),dimension(1:nvector,if1:if2,jf1:jf2,kf1:kf2,1:2,1:ndim)::tmp
   logical ,dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2)::ok
   integer ,dimension(1:nvector)::igrid_nbor,ind_cell,ind_buffer,ind_exist,ind_nexist
@@ -1433,6 +1539,7 @@ subroutine hybrid_cpu_process_batch(ilevel, igrid_start, ngrid, sbuf)
   real(dp) :: dx,scale,oneontwotondim
   real(dp) :: acc_unew(1:nvar), acc_ddivu, acc_denew
 
+  call ensure_godunov_workspace()
   gloc = 0.0d0
 
   do i=1,ngrid

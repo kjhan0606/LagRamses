@@ -4,7 +4,7 @@
 !################################################################
 subroutine init_flow  
   use amr_commons
-  use hydro_commons, ONLY: nvar, uold
+  use hydro_commons, ONLY: nvar_all, uold
   implicit none
 
   integer::ilevel,ivar
@@ -13,7 +13,7 @@ subroutine init_flow
   do ilevel=nlevelmax,1,-1
      if(ilevel>=levelmin)call init_flow_fine(ilevel)
      call upload_fine(ilevel)
-     do ivar=1,nvar
+     do ivar=1,nvar_all
         call make_virtual_fine_dp(uold(1,ivar),ilevel)
      end do
      if(simple_boundary)call make_boundary_hydro(ilevel)
@@ -26,6 +26,15 @@ end subroutine init_flow
 !################################################################
 !################################################################
 subroutine init_flow_fine(ilevel)
+#ifdef GRACKLE_NEQ
+  use grackle_neq_runtime, only: grackle_neq_seed
+#endif
+#ifdef PHASE0_STELLAR_ENRICHMENT
+  use stellar_enrichment_config, only: use_channel_resolved_feedback,elem_h,elem_he
+#endif
+#ifdef DUST_DYNAMICS
+  use dust_phase_state, only: dust_phase_comoving
+#endif
   use amr_commons
   use hydro_commons
   use cooling_module
@@ -40,16 +49,20 @@ subroutine init_flow_fine(ilevel)
   integer::ind,idim,ivar,ix,iy,iz,nx_loc
   integer::i1,i2,i3,i1_min,i1_max,i2_min,i2_max,i3_min,i3_max
   integer::buf_count,info,nvar_in
+  integer(kind=4)::header_record_bytes
   integer(kind=8)::byte_pos,hdr_bytes,plane_bytes
   integer ,dimension(1:nvector),save::ind_grid,ind_cell
 
   real(dp)::scale_nH,scale_T2,scale_l,scale_d,scale_t,scale_v
   real(dp)::dx,rr,vx,vy,vz,ek,ei,pp,xx1,xx2,xx3,dx_loc,scale,xval
+#ifdef GRACKLE_NEQ
+  real(dp)::gr_h,gr_he,gr_z,gr_species(9)
+#endif
   real(dp),dimension(1:3)::skip_loc
   real(dp),dimension(1:twotondim,1:3)::xc
   real(dp),dimension(1:nvector)       ,save::vv
   real(dp),dimension(1:nvector,1:ndim),save::xx
-  real(dp),dimension(1:nvector,1:nvar),save::uu
+  real(dp),dimension(1:nvector,1:nvar_all),save::uu
 
   real(dp),allocatable,dimension(:,:,:)::init_array
   real(kind=4),allocatable,dimension(:,:)  ::init_plane
@@ -58,6 +71,8 @@ subroutine init_flow_fine(ilevel)
   logical::void_web_use_velc_ic
   character(LEN=80)::filename
   character(LEN=5)::nchar,ncharvar
+  character(len=3),parameter::velocity_axes='xyz'
+  character(len=1)::axis
 
   integer,parameter::tag=1107
   integer::dummy_io,info2
@@ -108,13 +123,22 @@ subroutine init_flow_fine(ilevel)
   ! iHelium stay -1 and the H/He default-abundance lines below are no-ops.
   iHydrogen=-1
   iHelium=-1
+#ifdef PHASE0_STELLAR_ENRICHMENT
+  if(use_channel_resolved_feedback())then
+     ! Native element ordering is owned by the compiled enrichment contract,
+     ! not by an optional, unrelated legacy text yield table.
+     iHydrogen=ichem+elem_h-1
+     iHelium=ichem+elem_he-1
+  else
+#endif
   inquire(file=trim(yieldtablefilename),exist=ok_file)
   if(ok_file)then
      open(34,file=trim(yieldtablefilename),status='old', form='formatted')
      read(34,'(a8,I10)')a1,dum
      read(34,'(a8,I10)')a1,dum
      read(34,'(a11,I10)')a1,nelt
-     allocate(elem_list_local(dum))
+     ! This record contains nelt element names, not the preceding table count.
+     allocate(elem_list_local(nelt))
      write(nelt_str,'(I2.2)') nelt
      if(nelt.gt.0)then
         format_string = '(a15,'//trim(nelt_str)//'a3)'
@@ -128,6 +152,9 @@ subroutine init_flow_fine(ilevel)
         if(elem_list_local(ielt)=='He') iHelium=ichem+ielt-1
      enddo
   endif
+#ifdef PHASE0_STELLAR_ENRICHMENT
+  endif
+#endif
 
   !--------------------------------------
   ! Compute initial conditions from files
@@ -206,6 +233,7 @@ subroutine init_flow_fine(ilevel)
      ! First step: compute level boundaries in terms of initial condition array
      !-------------------------------------------------------------------------
      if(ncache>0)then
+     ! Cell centres one half-cell below the file origin belong to index zero.
      i1_min=n1(ilevel)+1; i1_max=0
      i2_min=n2(ilevel)+1; i2_max=0
      i3_min=n3(ilevel)+1; i3_max=0
@@ -218,12 +246,12 @@ subroutine init_flow_fine(ilevel)
            xx2=(xx2*(dxini(ilevel)/dx)-xoff2(ilevel))/dxini(ilevel)
            xx3=xg(igrid,3)+xc(ind,3)-skip_loc(3)
            xx3=(xx3*(dxini(ilevel)/dx)-xoff3(ilevel))/dxini(ilevel)
-           i1_min=MIN(i1_min,int(xx1)+1)
-           i1_max=MAX(i1_max,int(xx1)+1)
-           i2_min=MIN(i2_min,int(xx2)+1)
-           i2_max=MAX(i2_max,int(xx2)+1)
-           i3_min=MIN(i3_min,int(xx3)+1)
-           i3_max=MAX(i3_max,int(xx3)+1)
+           i1_min=MIN(i1_min,floor(xx1)+1)
+           i1_max=MAX(i1_max,floor(xx1)+1)
+           i2_min=MIN(i2_min,floor(xx2)+1)
+           i2_max=MAX(i2_max,floor(xx2)+1)
+           i3_min=MIN(i3_min,floor(xx3)+1)
+           i3_max=MAX(i3_max,floor(xx3)+1)
         end do
      end do
      error=.false.
@@ -259,8 +287,10 @@ subroutine init_flow_fine(ilevel)
      ! because every cell is scattered exactly once, with the same value.
      allocate(init_plane(1:n1(ilevel),1:n2(ilevel)))
      block
-       integer::nslab3,k0,k1
+       integer::nslab3,k0,k1,i1_lo,i1_hi,i2_lo,i2_hi
        if(ncache>0)then
+          i1_lo=max(1,i1_min); i1_hi=min(n1(ilevel),i1_max)
+          i2_lo=max(1,i2_min); i2_hi=min(n2(ilevel),i2_max)
           nslab3=max(1, 32*1024*1024 / max(1,(i1_max-i1_min+1)*(i2_max-i2_min+1)*8))
           nslab3=min(nslab3, i3_max-i3_min+1)
        else
@@ -275,25 +305,26 @@ subroutine init_flow_fine(ilevel)
         if(ncache>0)allocate(init_array(i1_min:i1_max,i2_min:i2_max,k0:k1))
      ! Loop over input variables
      do ivar=1,nvar
+#ifdef SOLVERmhd
+        if(ivar>=6.and.ivar<=8)cycle
+#endif
         if(cosmo)then
            ! Read baryons initial overdensity and displacement at a=aexp
            if(multiple)then
               call title(myid,nchar)
               if(ivar==1)filename=TRIM(initfile(ilevel))//'/dir_deltab/ic_deltab.'//TRIM(nchar)
-              if(void_web_refine)then
+              if(ivar>=2.and.ivar<=4)then
+                 axis=velocity_axes(ivar-1:ivar-1)
                  if(void_web_use_velc_ic)then
-                    if(ivar==2)filename=TRIM(initfile(ilevel))//'/dir_velcx/ic_velcx.'//TRIM(nchar)
-                    if(ivar==3)filename=TRIM(initfile(ilevel))//'/dir_velcy/ic_velcy.'//TRIM(nchar)
-                    if(ivar==4)filename=TRIM(initfile(ilevel))//'/dir_velcz/ic_velcz.'//TRIM(nchar)
+                    filename=trim(initfile(ilevel))//'/dir_velc'//axis//'/ic_velc'//axis//'.'//trim(nchar)
                  else
-                    if(ivar==2)filename=TRIM(initfile(ilevel))//'/dir_velbx/ic_velbx.'//TRIM(nchar)
-                    if(ivar==3)filename=TRIM(initfile(ilevel))//'/dir_velby/ic_velby.'//TRIM(nchar)
-                    if(ivar==4)filename=TRIM(initfile(ilevel))//'/dir_velbz/ic_velbz.'//TRIM(nchar)
+                    filename=trim(initfile(ilevel))//'/dir_velb'//axis//'/ic_velb'//axis//'.'//trim(nchar)
+                    if(.not.void_web_refine)then
+                       inquire(file=filename,exist=ok_velb)
+                       ! Older split ICs store the baryon file inside dir_velc*.
+                       if(.not.ok_velb)filename=trim(initfile(ilevel))//'/dir_velc'//axis//'/ic_velb'//axis//'.'//trim(nchar)
+                    endif
                  endif
-              else
-                 if(ivar==2)filename=TRIM(initfile(ilevel))//'/dir_velcx/ic_velbx.'//TRIM(nchar)
-                 if(ivar==3)filename=TRIM(initfile(ilevel))//'/dir_velcy/ic_velby.'//TRIM(nchar)
-                 if(ivar==4)filename=TRIM(initfile(ilevel))//'/dir_velcz/ic_velbz.'//TRIM(nchar)
               endif
               if(ivar==5)filename=TRIM(initfile(ilevel))//'/dir_tempb/ic_tempb.'//TRIM(nchar)
            else
@@ -319,7 +350,7 @@ subroutine init_flow_fine(ilevel)
         endif
         call title(ivar,ncharvar)
         if(ivar>5)then
-           call title(ivar-5,ncharvar)
+           call title(ivar-nhydro,ncharvar)
            filename=TRIM(initfile(ilevel))//'/ic_pvar_'//TRIM(ncharvar)
         endif
 
@@ -340,15 +371,15 @@ subroutine init_flow_fine(ilevel)
               endif
 #endif
 
+              if(ncache>0)init_array=0d0
               open(ilun,file=filename,form='unformatted')
               rewind ilun
               read(ilun) ! skip first line
               do i3=1,n3(ilevel)
                  read(ilun) ((init_plane(i1,i2),i1=1,n1(ilevel)),i2=1,n2(ilevel))
                  if(ncache>0)then
-                    if(i3.ge.k0.and.i3.le.k1)then
-                       init_array(i1_min:i1_max,i2_min:i2_max,i3) = &
-                            & init_plane(i1_min:i1_max,i2_min:i2_max)
+                    if(i3.ge.k0.and.i3.le.k1.and.i1_lo<=i1_hi.and.i2_lo<=i2_hi)then
+                       init_array(i1_lo:i1_hi,i2_lo:i2_hi,i3)=init_plane(i1_lo:i1_hi,i2_lo:i2_hi)
                     end if
                  endif
               end do
@@ -369,13 +400,21 @@ subroutine init_flow_fine(ilevel)
                  ! Clamp to valid IC sub-grid range for zoom-in ICs
                  init_array=0d0
                  open(10,file=filename,access='stream',form='unformatted',status='old')
-                 hdr_bytes = 52_8   ! 4 + 44 + 4 (GRAFIC2 header record)
+                 ! GRAFIC headers can include the omega_b extension (48,
+                 ! not 44 payload bytes). Derive the slab offset from the
+                 ! record marker rather than shifting every density plane.
+                 read(10,pos=1)header_record_bytes
+                 if(header_record_bytes/=44.and.header_record_bytes/=48)then
+                    write(*,*)'ERROR: unsupported GRAFIC header size ',header_record_bytes
+                    call clean_stop
+                 endif
+                 hdr_bytes = int(header_record_bytes,8)+8_8
                  plane_bytes = int(n1(ilevel),8) * int(n2(ilevel),8) * 4_8 + 8_8
                  do i3=max(1,k0),min(n3(ilevel),k1)
                     byte_pos = hdr_bytes + int(i3-1,8)*plane_bytes + 5_8
                     read(10, pos=byte_pos) ((init_plane(i1,i2),i1=1,n1(ilevel)),i2=1,n2(ilevel))
-                    init_array(max(1,i1_min):min(n1(ilevel),i1_max),max(1,i2_min):min(n2(ilevel),i2_max),i3) = &
-                         & init_plane(max(1,i1_min):min(n1(ilevel),i1_max),max(1,i2_min):min(n2(ilevel),i2_max))
+                    if(i1_lo<=i1_hi.and.i2_lo<=i2_hi) &
+                         init_array(i1_lo:i1_hi,i2_lo:i2_hi,i3)=init_plane(i1_lo:i1_hi,i2_lo:i2_hi)
                  end do
                  close(10)
               endif
@@ -425,9 +464,9 @@ subroutine init_flow_fine(ilevel)
               xx2=(xx2*(dxini(ilevel)/dx)-xoff2(ilevel))/dxini(ilevel)
               xx3=xg(igrid,3)+xc(ind,3)-skip_loc(3)
               xx3=(xx3*(dxini(ilevel)/dx)-xoff3(ilevel))/dxini(ilevel)
-              i1=int(xx1)+1
-              i2=int(xx2)+1
-              i3=int(xx3)+1
+              i1=floor(xx1)+1
+              i2=floor(xx2)+1
+              i3=floor(xx3)+1
               if(i3.ge.k0.and.i3.le.k1)then
                  ! Scatter to corresponding primitive variable
                  uold(icell,ivar)=init_array(i1,i2,i3)
@@ -528,7 +567,7 @@ subroutine init_flow_fine(ilevel)
            end do
 #if NVAR > NDIM + 2
            ! Compute passive variable density
-           do ivar=ndim+3,nvar
+           do ivar=nhydro+1,nvar
               do i=1,ngrid
                  rr=uold(ind_cell(i),1)
                  uold(ind_cell(i),ivar)=rr*uold(ind_cell(i),ivar)
@@ -573,7 +612,7 @@ subroutine init_flow_fine(ilevel)
            ! Call initial condition routine
            call condinit(xx,uu,dx_loc,ngrid)
            ! Scatter variables
-           do ivar=1,nvar
+           do ivar=1,nvar_all
               do i=1,ngrid
                  uold(ind_cell(i),ivar)=uu(i,ivar)
               end do
@@ -585,6 +624,52 @@ subroutine init_flow_fine(ilevel)
 
   end if
   
+#ifdef SOLVERmhd
+  ! Uniform face seed is exactly discrete-divergence-free, including AMR.
+  ! Code units are explicit; no automatic physical/comoving conversion.
+  if(mhd_initial_condition=='uniform')then
+  do ind=1,twotondim
+     do i=1,active(ilevel)%ngrid
+        ivar=ICELL_OF(active(ilevel)%igrid(i),ind)
+        uold(ivar,6:8)=mhd_seed
+        uold(ivar,nvar+1:nvar+3)=mhd_seed
+        uold(ivar,5)=uold(ivar,5)+.5d0*sum(mhd_seed**2)
+     enddo
+  enddo
+  endif
+#endif
+#ifdef DUST_DYNAMICS
+  if(dust_relative_motion.and.nrestart==0)then
+     ! Both file-backed and condinit fresh states enter here after conversion
+     ! to conserved rho/p/E and after all independent solid masses are set.
+     do ind=1,twotondim
+        do i=1,active(ilevel)%ngrid
+           call dust_phase_comoving(uold(ICELL_OF(active(ilevel)%igrid(i),ind),:),ivar)
+           if(ivar/=0)then
+              write(*,*)'ERROR: relative dust co-moving initialization rejected'
+              call clean_stop
+           endif
+        enddo
+     enddo
+  endif
+#endif
+#ifdef GRACKLE_NEQ
+  if(igrackle>0.and.nrestart==0)then
+     do igrid=1,ncache
+        do ind=1,twotondim
+           icell=ICELL_OF(active(ilevel)%igrid(igrid),ind)
+           rr=uold(icell,1);gr_z=uold(icell,imetal)
+           gr_h=uold(icell,ichem);gr_he=uold(icell,ichem+1)
+           if(gr_h+gr_he==0d0)then
+              gr_h=.76d0*(rr-gr_z);gr_he=.24d0*(rr-gr_z)
+              uold(icell,ichem)=gr_h;uold(icell,ichem+1)=gr_he
+           endif
+           call grackle_neq_seed(gr_h,gr_he,grackle_neq_initial_hii,grackle_neq_initial_h2,gr_species)
+           uold(icell,igrackle:igrackle+8)=gr_species
+        enddo
+     enddo
+  endif
+#endif
 111 format('   Entering init_flow_fine for level ',I2)
 
 end subroutine init_flow_fine
@@ -657,12 +742,12 @@ subroutine region_condinit(x,q,dx,nn)
               q(i,ndim+2)=p_region(k)
 #if NENER>0
               do ivar=1,nener
-                 q(i,ndim+2+ivar)=prad_region(k,ivar)
+                 q(i,nhydro+ivar)=prad_region(k,ivar)
               enddo
 #endif
 #if NVAR>NDIM+2+NENER
-              do ivar=ndim+3+nener,nvar
-                 q(i,ivar)=var_region(k,ivar-ndim-2-nener)
+              do ivar=nhydro+1+nener,nvar
+                 q(i,ivar)=var_region(k,ivar-nhydro-nener)
               end do
 #endif
            end if
@@ -697,12 +782,12 @@ subroutine region_condinit(x,q,dx,nn)
            q(i,ndim+2)=q(i,ndim+2)+p_region(k)*r/vol
 #if NENER>0
            do ivar=1,nener
-              q(i,ndim+2+ivar)=q(i,ndim+2+ivar)+prad_region(k,ivar)*r/vol
+              q(i,nhydro+ivar)=q(i,nhydro+ivar)+prad_region(k,ivar)*r/vol
            enddo
 #endif
 #if NVAR>NDIM+2+NENER
-           do ivar=ndim+3+nener,nvar
-              q(i,ivar)=var_region(k,ivar-ndim-2-nener)
+           do ivar=nhydro+1+nener,nvar
+              q(i,ivar)=var_region(k,ivar-nhydro-nener)
            end do
 #endif
         end do

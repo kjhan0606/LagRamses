@@ -6,6 +6,9 @@
 !###########################################################################
 #ifdef HDF5
 subroutine dump_all_hdf5(filedir, nchar)
+#ifdef SNRT
+  use snrt_hdf5, only: snrt_hdf5_write
+#endif
   use amr_commons
   use pm_commons
   use hydro_commons
@@ -30,11 +33,19 @@ subroutine dump_all_hdf5(filedir, nchar)
   call backup_header_hdf5()
   call backup_amr_hdf5()
   if(hydro) call backup_hydro_hdf5()
+#ifdef SNRT
+  if(hydro) call snrt_hdf5_write()
+#endif
   if(poisson) call backup_poisson_hdf5()
   if(pic) call backup_part_hdf5()
   if(sink) call backup_sink_hdf5()
 
   call hdf5_close_file()
+
+#ifdef SNRT
+  call snrt_agn_restart_hydro_fingerprint('continuous_checkpoint')
+  call snrt_agn_restart_donor_snapshot('continuous_checkpoint')
+#endif
 
 #ifndef WITHOUTMPI
   call MPI_BARRIER(MPI_COMM_WORLD, info)
@@ -46,9 +57,498 @@ end subroutine dump_all_hdf5
 !###########################################################################
 ! Header: simulation parameters as attributes
 !###########################################################################
+subroutine stellar_feedback_hdf5_identity(grp,writing)
+  use amr_commons
+  use ramses_hdf5_io
+  use stellar_enrichment_config, only: user_source_model_requested
+  use stellar_ramses_runtime, only: phase0_source_identity
+  implicit none
+  include 'mpif.h'
+  integer(HID_T),intent(in)::grp
+  logical,intent(in)::writing
+  real(dp),allocatable::values(:),saved(:)
+  logical::exists
+  integer::enabled,stored,status,nlocal
+  enabled=merge(1,0,user_source_model_requested())
+  if(writing)then
+     call hdf5_write_attr_int(grp,'stellar_source_model_enabled',enabled)
+  else
+     call h5aexists_f(grp,'stellar_source_model_enabled',exists,status)
+     call require_ok(status)
+     stored=0
+     if(exists)then
+        call hdf5_read_attr_int_checked(grp,'stellar_source_model_enabled',stored,status)
+        call require_ok(status)
+     endif
+     ! No silent activation, deactivation or legacy migration on restart.
+     call require_ok(merge(0,1,enabled==stored))
+  endif
+  if(enabled==0)return
+  call phase0_source_identity(values,status)
+  call require_ok(status)
+  if(writing)then
+     nlocal=0
+     if(myid==1)nlocal=size(values)
+     call hdf5_write_dataset_1d_dp(grp,'stellar_source_model_values',values,nlocal,0_i8b,int(size(values),i8b))
+  else
+     allocate(saved(size(values)))
+     call hdf5_read_dataset_1d_dp_checked(grp,'stellar_source_model_values',saved,size(saved), &
+          0_i8b,int(size(saved),i8b),status)
+     call require_ok(status)
+     call require_ok(merge(0,1,all(saved==values)))
+     if(myid==1)write(*,*) 'STELLAR_SOURCE_RESTART_IDENTITY_PASS'
+  endif
+contains
+  subroutine require_ok(local_status)
+    integer,intent(in)::local_status
+    integer::global_status,info
+    call MPI_Allreduce(abs(local_status),global_status,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
+    if(global_status/=0.or.info/=0)then
+       if(myid==1)write(*,*) 'ERROR: stellar source restart identity mismatch or invalid source input'
+       call MPI_Abort(MPI_COMM_WORLD,1,info)
+    endif
+  end subroutine require_ok
+end subroutine stellar_feedback_hdf5_identity
+
+subroutine dust_mass_hdf5_identity(grp,writing)
+#ifdef GRACKLE_NEQ
+  ! This build rejects dust at admission. Do not pull inactive dust/RT
+  ! runtime identities into its otherwise independent HDF5 link.
+  use ramses_hdf5_io, only: HID_T
+  implicit none
+  integer(HID_T),intent(in)::grp
+  logical,intent(in)::writing
+  return
+#else
+#ifdef SNRT_CHIMES
+  use snrt_chimes_runtime, only: chimes_live_identity,chimes_live_identity_n
+#endif
+  use amr_commons
+  use hydro_parameters, only: idust_species,idust_bins,idust_shock,idust_fresh,idust_iron, &
+       dust_relative_motion,idust_momentum,ndust_phase,dust_drag_collision_cross_section_cm2
+  use dust_iron_compare, only: iron_material_identity,iron_identity_n,fe_optics_identity,fe_optics_identity_n
+  use hydro_parameters, only: idust_pah
+  use dust_mass_physics, only: dust_pah_enabled,dust_pah_condensation,dust_pah_hydrogenated
+  use dust_mass_physics, only: dust_fe_photon_comparison,dust_fe_photon_identity,dust_fe_uv_enabled
+  use dust_iron_photons, only: fe_photon_data_identity
+  use dust_pah_live_model, only: pah_live_identity
+  use ramses_hdf5_io
+  use dust_mass_physics, only: dust_mass_enabled,dust_mass_identity,dust_composition_enabled,dust_cooling, &
+       dust_two_size_enabled,dust_size_identity,dust_optics_enabled, &
+       dust_sublimation_enabled,dust_sublimation_identity,dust_silicate_sublimation_enabled, &
+       dust_iron_enabled,dust_fe_condensation,dust_fe_sticking,dust_fe_kinetics, &
+       dust_fe_sputter_coeff,dust_fe_sputter_min_t,dust_fe_sputter_max_t,dust_fe_max_temperature,dust_fe_max_primary_ev
+  use dust_element_cooling, only: cie_n,wss09_identity
+#ifdef SNRT
+  use snrt_atomic_cooling, only: atomic_identity
+#endif
+  use dust_composition_material, only: dust_material_composition_enabled,dl01_n,dl01_t,dust_material_identity, &
+       dust_olivine_phase_identity
+  use snrt_dust_contract, only: snrt_dust_contract_temperature_k,snrt_dust_contract_number_temperature
+  use dust_composition_optics, only: d03_identity_size,d03_identity
+  implicit none
+  integer(HID_T),intent(in)::grp
+  logical,intent(in)::writing
+  real(dp)::values(13),saved(13)
+  real(dp)::dynamics(9),saved_dynamics(9)
+  real(dp),allocatable::pah(:),saved_pah(:),pah_definition(:)
+  real(dp)::extra(4),saved_extra(4)
+  real(dp),allocatable::iron(:),saved_iron(:)
+  real(dp)::atomic(18),saved_atomic(18)
+  real(dp)::sizes(16),saved_sizes(16)
+  real(dp)::sublimation(6),saved_sublimation(6)
+  real(dp)::olivine_phase(15),saved_olivine_phase(15)
+  real(dp)::material(1+3*dl01_n),saved_material(1+3*dl01_n)
+  real(dp)::optics(d03_identity_size),saved_optics(d03_identity_size)
+  real(dp)::cie_a(15*cie_n+30),cie_b(10*cie_n),saved_a(15*cie_n+30),saved_b(10*cie_n)
+  integer::status,bad,all_bad,info,pah_first,pah_last
+  logical::exists,extended,uses_cie,uses_atomic,uses_chimes,pah_dataset,pah_attribute
+#ifdef SNRT_CHIMES
+  real(dp)::chemical(chimes_live_identity_n),saved_chemical(chimes_live_identity_n)
+#endif
+  include 'mpif.h'
+  values=dust_mass_identity();bad=0
+  ! Version 1: absolute p_d, total rho/p/E, all-component KE, common-T bulk
+  ! enthalpy, first-order conserved faces and conservative prolongation.
+  dynamics=[1d0,real(idust_momentum,dp),real(ndust_phase,dp),3d0,1d0,1d0,1d0, &
+       dust_drag_collision_cross_section_cm2,1d0] ! last: PAH equal-volume carbon sphere
+  if(writing)then
+     if(dust_relative_motion)call hdf5_write_attr_1d_dp(grp,'dust_absolute_phase_dynamics',dynamics,size(dynamics))
+  else
+     exists=.false.
+     call h5aexists_f(grp,'dust_absolute_phase_dynamics',exists,status)
+     if(status/=0.or.(exists.neqv.dust_relative_motion))bad=1
+     if(exists.and.dust_relative_motion.and.status==0)then
+        call hdf5_read_attr_1d_dp_checked(grp,'dust_absolute_phase_dynamics',saved_dynamics,size(dynamics),status)
+        if(status/=0)then
+           bad=1
+        else if(any(saved_dynamics/=dynamics))then
+           bad=1
+        endif
+     endif
+  endif
+  if(dust_pah_enabled())then
+     call pah_live_identity(pah_definition,status)
+     if(status/=0)call MPI_ABORT(MPI_COMM_WORLD,11,info)
+     pah=[real(idust_pah,dp),dust_pah_condensation,pah_definition]
+     allocate(saved_pah(size(pah)))
+  endif
+  allocate(iron(6+iron_identity_n+fe_optics_identity_n+merge(12,0,dust_fe_kinetics)))
+  ! Kinetics appends its exact law. The embedded material identity separately
+  ! versions the zero-temperature continuation; old material restarts reject.
+  iron(1:6)=[1d0,real(idust_iron,dp),dust_fe_condensation,dust_fe_max_temperature,dust_fe_max_primary_ev, &
+       merge(1d0,0d0,dust_fe_kinetics)]
+  call iron_material_identity(iron(7:6+iron_identity_n))
+  iron(7+iron_identity_n:6+iron_identity_n+fe_optics_identity_n)=fe_optics_identity()
+  if(dust_fe_kinetics)iron(size(iron)-11:)=[dust_fe_sticking,dust_fe_sputter_coeff, &
+       dust_fe_sputter_min_t,dust_fe_sputter_max_t,56d0,31557600d0,1d0] ! final: resolved clumping C2
+  ! Opt-in photon closures extend the identity; old Fe restarts retain their
+  ! original vector. Never switch UV charge cycles/full-retention on restart.
+  if(dust_fe_photon_comparison())iron=[iron,dust_fe_photon_identity()]
+  if(dust_fe_uv_enabled())iron=[iron,fe_photon_data_identity()]
+  allocate(saved_iron(size(iron)))
+  sublimation=dust_sublimation_identity()
+  if(dust_silicate_sublimation_enabled())then
+     call dust_olivine_phase_identity(olivine_phase,status)
+     if(status/=0)call MPI_ABORT(MPI_COMM_WORLD,11,info)
+  endif
+  call dust_material_identity(any(snrt_dust_contract_temperature_k(1:snrt_dust_contract_number_temperature) &
+       >dl01_t(dl01_n)),material)
+  optics=d03_identity()
+  uses_atomic=trim(dust_cooling)=='snrt_hhe_cie_metals'
+  uses_chimes=trim(dust_cooling)=='chimes_neq_v1'
+#ifdef SNRT_CHIMES
+  if(uses_chimes)then
+     call chimes_live_identity(chemical,status)
+     if(status/=0)then
+        if(myid==1)write(*,*)'ERROR: CHIMES table/ABI identity unavailable'
+        call MPI_ABORT(MPI_COMM_WORLD,31,info)
+     endif
+  endif
+#endif
+  uses_cie=trim(dust_cooling)=='wss09_cie'.or.uses_atomic
+  atomic=0
+#ifdef SNRT
+  atomic=atomic_identity()
+#endif
+  extended=dust_composition_enabled().or.trim(dust_cooling)/='none'
+  extra=[1d0,merge(2d0,1d0,dust_composition_enabled()), &
+       merge(1d0,0d0,trim(dust_cooling)=='depleted_scalar'),real(idust_species,dp)]
+  sizes=[dust_size_identity(),real(idust_bins,dp),real(idust_shock,dp),real(idust_fresh,dp)]
+  if(dust_two_size_enabled())extra(2)=3d0
+  if(uses_cie)then
+     extra(3)=2d0
+     call wss09_identity(cie_a,cie_b)
+  endif
+  if(uses_atomic)extra(3)=3d0
+  if(uses_chimes)extra(3)=4d0
+  if(writing)then
+     if(dust_pah_enabled())then
+        if(dust_pah_hydrogenated())then
+           ! H-resolved rates exceed the legacy HDF5 object-header attribute
+           ! limit. Store one distributed dataset, not truncated coefficients
+           ! or a weaker path-only identity. Older PAH formats stay unchanged.
+           pah_first=int(int(size(pah),i8b)*int(myid-1,i8b)/int(ncpu,i8b))+1
+           pah_last=int(int(size(pah),i8b)*int(myid,i8b)/int(ncpu,i8b))
+           call hdf5_write_dataset_1d_dp(grp,'dust_pah_absolute_comparison',pah(pah_first:pah_last), &
+                pah_last-pah_first+1,int(pah_first-1,i8b),int(size(pah),i8b))
+           ! The legacy writer has no status return. Check this restart-
+           ! critical payload immediately, so failed I/O cannot mark a dump
+           ! complete. All ranks read the same small physical definition.
+           call hdf5_read_dataset_1d_dp_checked(grp,'dust_pah_absolute_comparison',saved_pah, &
+                size(pah),0_i8b,int(size(pah),i8b),status)
+           if(status/=0)then
+              bad=1
+           else if(any(saved_pah/=pah))then
+              bad=1
+           endif
+           call MPI_ALLREDUCE(bad,all_bad,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
+           if(all_bad/=0.or.info/=0)then
+              if(myid==1)write(*,*)'ERROR: PAH H-state checkpoint identity write failed'
+              call MPI_ABORT(MPI_COMM_WORLD,11,info)
+           endif
+        else
+           call hdf5_write_attr_1d_dp(grp,'dust_pah_absolute_comparison',pah,size(pah))
+        endif
+     endif
+     if(dust_iron_enabled())call hdf5_write_attr_1d_dp(grp,'dust_iron_electric_comparison',iron,size(iron))
+     if(dust_mass_enabled)call hdf5_write_attr_1d_dp(grp,'dust_mass_values',values,13)
+     if(dust_sublimation_enabled())call hdf5_write_attr_1d_dp(grp,'dust_sublimation_values',sublimation,6)
+     if(dust_silicate_sublimation_enabled()) &
+          call hdf5_write_attr_1d_dp(grp,'dust_olivine_phase',olivine_phase,15)
+     if(extended)call hdf5_write_attr_1d_dp(grp,'dust_composition_values',extra,4)
+     if(dust_two_size_enabled())call hdf5_write_attr_1d_dp(grp,'dust_size_values',sizes,size(sizes))
+     if(dust_material_composition_enabled())call hdf5_write_attr_1d_dp(grp,'dust_material_composition',material,size(material))
+     if(dust_optics_enabled())call hdf5_write_attr_1d_dp(grp,'dust_optics_d03',optics,size(optics))
+     if(uses_atomic)call hdf5_write_attr_1d_dp(grp,'dust_atomic_cooling',atomic,size(atomic))
+#ifdef SNRT_CHIMES
+     if(uses_chimes)call hdf5_write_attr_1d_dp(grp,'dust_chimes_neq',chemical,size(chemical))
+#endif
+     if(uses_cie)then
+        call hdf5_write_attr_1d_dp(grp,'dust_cie_hhe_values',cie_a,size(cie_a))
+        call hdf5_write_attr_1d_dp(grp,'dust_cie_metal_values',cie_b,size(cie_b))
+     endif
+  else
+     pah_attribute=.false.;pah_dataset=.false.
+     call h5aexists_f(grp,'dust_pah_absolute_comparison',pah_attribute,status)
+     if(status/=0)bad=1
+     call h5lexists_f(grp,'dust_pah_absolute_comparison',pah_dataset,status)
+     if(status/=0)bad=1
+     if((pah_attribute.neqv.(dust_pah_enabled().and..not.dust_pah_hydrogenated())).or. &
+          (pah_dataset.neqv.dust_pah_hydrogenated()))bad=1
+     ! The dataset read is collective: no rank may skip it alone after a
+     ! metadata error (including a preceding dust-dynamics mismatch).
+     call MPI_ALLREDUCE(bad,all_bad,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
+     if(all_bad/=0.or.info/=0)then
+        if(myid==1)write(*,*)'ERROR: PAH/dust checkpoint identity layout mismatch'
+        call MPI_ABORT(MPI_COMM_WORLD,11,info)
+     endif
+     if(dust_pah_enabled())then
+        if(dust_pah_hydrogenated())then
+           call hdf5_read_dataset_1d_dp_checked(grp,'dust_pah_absolute_comparison',saved_pah, &
+                size(pah),0_i8b,int(size(pah),i8b),status)
+        else
+           call hdf5_read_attr_1d_dp_checked(grp,'dust_pah_absolute_comparison',saved_pah,size(saved_pah),status)
+        endif
+        if(status/=0)then
+           bad=1
+        else if(any(saved_pah/=pah))then
+           bad=1
+        endif
+     endif
+     exists=.false.
+     call h5aexists_f(grp,'dust_iron_electric_comparison',exists,status)
+     if(status/=0.or.(exists.neqv.dust_iron_enabled()))bad=1
+     if(exists.and.dust_iron_enabled().and.status==0)then
+        call hdf5_read_attr_1d_dp_checked(grp,'dust_iron_electric_comparison',saved_iron,size(saved_iron),status)
+        if(status/=0)then
+           bad=1
+        else if(any(saved_iron/=iron))then
+           bad=1
+        endif
+     endif
+     exists=.false.
+     call h5aexists_f(grp,'dust_olivine_phase',exists,status)
+     if(status/=0.or.(exists.neqv.dust_silicate_sublimation_enabled()))bad=1
+     if(exists.and.dust_silicate_sublimation_enabled().and.status==0)then
+        call hdf5_read_attr_1d_dp_checked(grp,'dust_olivine_phase',saved_olivine_phase,15,status)
+        if(status/=0)then
+           bad=1
+        else if(any(saved_olivine_phase/=olivine_phase))then
+           bad=1
+        endif
+     endif
+     exists=.false.
+     call h5aexists_f(grp,'dust_sublimation_values',exists,status)
+     if(status/=0.or.(exists.neqv.dust_sublimation_enabled()))bad=1
+     if(exists.and.dust_sublimation_enabled().and.status==0)then
+        call hdf5_read_attr_1d_dp_checked(grp,'dust_sublimation_values',saved_sublimation,6,status)
+        if(status/=0)then
+           bad=1
+        else if(any(saved_sublimation/=sublimation))then
+           bad=1
+        endif
+     endif
+     exists=.false.
+     call h5aexists_f(grp,'dust_chimes_neq',exists,status)
+     if(status/=0.or.(exists.neqv.uses_chimes))bad=1
+#ifdef SNRT_CHIMES
+     if(exists.and.uses_chimes.and.status==0)then
+        call hdf5_read_attr_1d_dp_checked(grp,'dust_chimes_neq',saved_chemical,size(saved_chemical),status)
+        if(status/=0)then
+           bad=1
+        else if(any(saved_chemical/=chemical))then
+           bad=1
+        endif
+     endif
+#endif
+     exists=.false.
+     call h5aexists_f(grp,'dust_mass_values',exists,status)
+     if(status/=0)bad=1
+     if(exists.neqv.dust_mass_enabled)bad=1
+     if(exists.and.status==0)then
+        call hdf5_read_attr_1d_dp_checked(grp,'dust_mass_values',saved,13,status)
+        if(status/=0)bad=1
+        if(status==0)then
+           if(any(saved/=values))bad=1
+        endif
+     endif
+     exists=.false.
+     call h5aexists_f(grp,'dust_composition_values',exists,status)
+     if(status/=0.or.(exists.neqv.extended))bad=1
+     if(exists.and.status==0)then
+        call hdf5_read_attr_1d_dp_checked(grp,'dust_composition_values',saved_extra,4,status)
+        if(status/=0)bad=1
+        if(status==0)then
+           if(any(saved_extra/=extra))bad=1
+        endif
+     endif
+     exists=.false.
+     call h5aexists_f(grp,'dust_size_values',exists,status)
+     if(status/=0.or.(exists.neqv.dust_two_size_enabled()))bad=1
+     if(exists.and.status==0)then
+        call hdf5_read_attr_1d_dp_checked(grp,'dust_size_values',saved_sizes,size(saved_sizes),status)
+        if(status/=0)then
+           bad=1
+        else if(any(saved_sizes/=sizes))then
+           bad=1
+        endif
+     endif
+     exists=.false.
+     call h5aexists_f(grp,'dust_material_composition',exists,status)
+     if(status/=0.or.(exists.neqv.dust_material_composition_enabled()))bad=1
+     if(exists.and.status==0)then
+        call hdf5_read_attr_1d_dp_checked(grp,'dust_material_composition',saved_material,size(saved_material),status)
+        if(status/=0)then
+           bad=1
+        else if(any(saved_material/=material))then
+           bad=1
+        endif
+     endif
+     exists=.false.
+     call h5aexists_f(grp,'dust_optics_d03',exists,status)
+     if(status/=0.or.(exists.neqv.dust_optics_enabled()))bad=1
+     if(exists.and.status==0)then
+        call hdf5_read_attr_1d_dp_checked(grp,'dust_optics_d03',saved_optics,size(saved_optics),status)
+        if(status/=0)then
+           bad=1
+        else if(any(saved_optics/=optics))then
+           bad=1
+        endif
+     endif
+     exists=.false.
+     call h5aexists_f(grp,'dust_cie_hhe_values',exists,status)
+     if(status/=0.or.(exists.neqv.uses_cie))bad=1
+     if(exists.and.uses_cie.and.status==0)then
+        call hdf5_read_attr_1d_dp_checked(grp,'dust_cie_hhe_values',saved_a,size(saved_a),status)
+        if(status/=0)then
+           bad=1
+        else if(any(saved_a/=cie_a))then
+           bad=1
+        endif
+     endif
+     exists=.false.
+     call h5aexists_f(grp,'dust_cie_metal_values',exists,status)
+     if(status/=0.or.(exists.neqv.uses_cie))bad=1
+     if(exists.and.uses_cie.and.status==0)then
+        call hdf5_read_attr_1d_dp_checked(grp,'dust_cie_metal_values',saved_b,size(saved_b),status)
+        if(status/=0)then
+           bad=1
+        else if(any(saved_b/=cie_b))then
+           bad=1
+        endif
+     endif
+     exists=.false.
+     call h5aexists_f(grp,'dust_atomic_cooling',exists,status)
+     if(status/=0.or.(exists.neqv.uses_atomic))bad=1
+     if(exists.and.uses_atomic.and.status==0)then
+        call hdf5_read_attr_1d_dp_checked(grp,'dust_atomic_cooling',saved_atomic,size(saved_atomic),status)
+        if(status/=0)then
+           bad=1
+        else if(any(saved_atomic/=atomic))then
+           bad=1
+        endif
+     endif
+     call MPI_ALLREDUCE(bad,all_bad,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
+     if(all_bad/=0.or.info/=0)then
+        if(myid==1)write(*,*)'ERROR: dust mass-evolution restart identity mismatch'
+        call MPI_ABORT(MPI_COMM_WORLD,11,info)
+     endif
+  endif
+#endif
+end subroutine dust_mass_hdf5_identity
+
+subroutine cosmic_ray_hdf5_identity(grp,writing)
+  use amr_commons
+  use ramses_hdf5_io
+  use cosmic_ray_physics, only: cr_enabled,cr_identity
+  implicit none
+  integer(HID_T),intent(in)::grp
+  logical,intent(in)::writing
+  real(dp)::values(6),saved(6)
+  integer::status,bad,all_bad,info
+  logical::exists
+  include 'mpif.h'
+  values=cr_identity();bad=0
+  if(writing)then
+     if(cr_enabled)call hdf5_write_attr_1d_dp(grp,'cosmic_ray_values',values,6)
+  else
+     exists=.false.
+     call h5aexists_f(grp,'cosmic_ray_values',exists,status)
+     if(status/=0)bad=1
+     if(exists.neqv.cr_enabled)bad=1
+     if(exists.and.status==0)then
+        call hdf5_read_attr_1d_dp_checked(grp,'cosmic_ray_values',saved,6,status)
+        if(status/=0)bad=1
+        if(status==0)then
+           if(any(saved/=values))bad=1
+        endif
+     endif
+     call MPI_ALLREDUCE(bad,all_bad,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
+     if(all_bad/=0)then
+        if(myid==1)write(*,*)'ERROR: CR model/source/SF restart identity mismatch'
+        call MPI_ABORT(MPI_COMM_WORLD,10,info)
+     endif
+  endif
+end subroutine cosmic_ray_hdf5_identity
+
+subroutine delayed_cooling_hdf5_identity(grp,writing)
+  use amr_commons, only: myid,dp
+  use amr_parameters, only: delayed_cooling,delayed_cooling_model,t_diss
+  use delayed_cooling_runtime, only: delayed_cooling_model_id, &
+       delayed_cooling_legacy_accumulating
+  use ramses_hdf5_io
+  implicit none
+  integer(HID_T),intent(in)::grp
+  logical,intent(in)::writing
+  real(dp)::values(3),saved(3)
+  integer::status,bad,all_bad,info,model
+  logical::exists
+  include 'mpif.h'
+
+  model=delayed_cooling_model_id(delayed_cooling_model)
+  values=0d0
+  if(delayed_cooling)then
+     values(1)=1d0
+     values(2)=real(model,dp)
+     values(3)=t_diss
+  endif
+  bad=0
+  if(writing)then
+     call hdf5_write_attr_1d_dp(grp,'delayed_cooling_identity',values,size(values))
+  else
+     exists=.false.
+     call h5aexists_f(grp,'delayed_cooling_identity',exists,status)
+     if(status/=0)bad=1
+     if(exists.and.status==0)then
+        call hdf5_read_attr_1d_dp_checked(grp,'delayed_cooling_identity',saved,size(saved),status)
+        if(status/=0)then
+           bad=1
+        else if(any(saved/=values))then
+           bad=1
+        endif
+     else if(delayed_cooling.and.model/=delayed_cooling_legacy_accumulating)then
+        ! Historical checkpoints used the mass-proxy/exponential semantics.
+        ! They can only be resumed through that explicitly selected model.
+        bad=1
+     endif
+     call MPI_ALLREDUCE(bad,all_bad,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
+     if(all_bad/=0.or.info/=0)then
+        if(myid==1)write(*,*)'ERROR: delayed-cooling model/t_diss restart identity mismatch; ', &
+             'old checkpoints require delayed_cooling_model=legacy_accumulating'
+        call MPI_ABORT(MPI_COMM_WORLD,12,info)
+     else if(.not.exists.and.delayed_cooling.and.myid==1)then
+        write(*,*)'WARNING: accepting legacy HDF5 checkpoint without delayed-cooling identity'
+     endif
+  endif
+end subroutine delayed_cooling_hdf5_identity
+
 subroutine backup_header_hdf5()
   use amr_commons
   use hydro_commons
+#ifdef DUST_LIVE
+  use hydro_parameters, only: idust, idust_energy
+#endif
   use hydro_parameters, only: gamma
   use pm_commons
   use ramses_hdf5_io
@@ -59,6 +559,9 @@ subroutine backup_header_hdf5()
   integer(HID_T) :: grp_id
 
   call hdf5_create_group('/header', grp_id)
+  call cosmic_ray_hdf5_identity(grp_id,.true.)
+  call dust_mass_hdf5_identity(grp_id,.true.)
+  call delayed_cooling_hdf5_identity(grp_id,.true.)
 
   ! Grid parameters
   call hdf5_write_attr_int(grp_id, 'ncpu', ncpu)
@@ -75,6 +578,17 @@ subroutine backup_header_hdf5()
 
   ! Hydro
   call hdf5_write_attr_int(grp_id, 'nvar', nvar)
+#ifdef GRACKLE_NEQ
+  call hdf5_write_attr_int(grp_id, 'grackle_neq_field_index', igrackle)
+#endif
+#ifdef SOLVERmhd
+  call hdf5_write_attr_int(grp_id, 'mhd_ct_layout', 1)
+  call hdf5_write_attr_int(grp_id, 'nvar_all', nvar_all)
+#endif
+#ifdef DUST_LIVE
+  call hdf5_write_attr_int(grp_id, 'dust_mass_field_index', idust)
+  call hdf5_write_attr_int(grp_id, 'dust_energy_field_index', idust_energy)
+#endif
   call hdf5_write_attr_dp(grp_id, 'gamma', gamma)
 
   ! Time
@@ -365,7 +879,7 @@ subroutine backup_hydro_hdf5()
         allocate(ubuf(1))
      end if
 
-     do ivar = 1, nvar
+     do ivar = 1, nvar_all
         igrid = headl(myid, ilevel)
         do i = 1, ngrid_loc
            do ind = 1, twotondim
@@ -515,6 +1029,7 @@ end subroutine backup_poisson_hdf5
 subroutine backup_part_hdf5()
   use amr_commons
   use pm_commons
+  use stellar_enrichment_config, only: stellar_hdf5_state_schema_version
   use ramses_hdf5_io
   implicit none
 #ifndef WITHOUTMPI
@@ -554,6 +1069,7 @@ subroutine backup_part_hdf5()
   end do
 
   call hdf5_create_group('/particles', grp_id)
+  call stellar_feedback_hdf5_identity(grp_id,.true.)
   call hdf5_write_attr_int8(grp_id, 'npart_total', npart_total)
   call hdf5_write_attr_int8(grp_id, 'nstar_tot', int(nstar_tot, i8b))
   call hdf5_write_attr_dp(grp_id, 'mstar_tot', mstar_tot)
@@ -646,6 +1162,13 @@ subroutine backup_part_hdf5()
 
   ! Birth epoch (tp) and metallicity (zp)
   if(star .or. sink) then
+     ! HDF5 stellar state schema 1 is the first payload that preserves the
+     ! binary-restart-equivalent stellar release state.  The three arrays
+     ! below are packed in exactly the same active-particle order as every
+     ! other particle dataset in this group.
+     call hdf5_write_attr_int(grp_id, 'stellar_state_schema_version', &
+          stellar_hdf5_state_schema_version)
+
      ipart = 0
      do i = 1, npartmax
         if(levelp(i) > 0) then
@@ -667,6 +1190,39 @@ subroutine backup_part_hdf5()
         call hdf5_write_dataset_1d_dp(grp_id, 'metallicity', &
              dbuf, npart_loc, offset_part, npart_total)
      end if
+
+     ! Stellar population formation time, initial mass, and cumulative
+     ! release cursor.  These are not derivable from birth_epoch/mass after
+     ! a restart and therefore must be persisted bitwise.
+     ipart = 0
+     do i = 1, npartmax
+        if(levelp(i) > 0) then
+           ipart = ipart + 1
+           dbuf(ipart) = tpp(i)
+        end if
+     end do
+     call hdf5_write_dataset_1d_dp(grp_id, 'tpp', &
+          dbuf, npart_loc, offset_part, npart_total)
+
+     ipart = 0
+     do i = 1, npartmax
+        if(levelp(i) > 0) then
+           ipart = ipart + 1
+           dbuf(ipart) = mp0(i)
+        end if
+     end do
+     call hdf5_write_dataset_1d_dp(grp_id, 'mp0', &
+          dbuf, npart_loc, offset_part, npart_total)
+
+     ipart = 0
+     do i = 1, npartmax
+        if(levelp(i) > 0) then
+           ipart = ipart + 1
+           dbuf(ipart) = indtab(i)
+        end if
+     end do
+     call hdf5_write_dataset_1d_dp(grp_id, 'indtab', &
+          dbuf, npart_loc, offset_part, npart_total)
   end if
 
   ! Atomic Dark Matter: dark internal energy
@@ -704,23 +1260,54 @@ end subroutine backup_part_hdf5
 !###########################################################################
 subroutine backup_sink_hdf5()
   use amr_commons
+  use amr_parameters, only: radiation_transport
   use pm_commons
+  use snrt_agn_efficiency, only: snrt_agn_model, snrt_transport_selected
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use ramses_hdf5_io
   implicit none
 #ifndef WITHOUTMPI
   include 'mpif.h'
 #endif
-  integer :: idim, ilevel
+  integer :: idim, ilevel, pending_status, pending_status_all, info
   integer(HID_T) :: grp_id
-  real(dp), allocatable :: dbuf(:)
+  real(dp), allocatable :: dbuf(:), stat_global(:)
   integer, allocatable :: ibuf(:)
   character(len=10) :: dstr
+  character(len=24),parameter :: pending_names(4)=[character(len=24):: &
+       'agn_heat_pending_erg','agn_jet_pending_erg','agn_loading_pending_mass','agn_deferred_pending_erg']
+
+  pending_status=0
+  if(nsink<0.or.nsink>nsinkmax)pending_status=1
+  if(nsink>0.and.pending_status==0)then
+     if(.not.allocated(agn_pending_erg).or..not.allocated(agn_mechanical_pending))then
+        pending_status=1
+     else if(size(agn_pending_erg)<nsink.or.size(agn_mechanical_pending,1)/=4.or. &
+          size(agn_mechanical_pending,2)<nsink)then
+        pending_status=1
+     else if(any(.not.ieee_is_finite(agn_pending_erg(1:nsink))).or. &
+          any(agn_pending_erg(1:nsink)<0d0).or. &
+          any(.not.ieee_is_finite(agn_mechanical_pending(:,1:nsink))).or. &
+          any(agn_mechanical_pending(:,1:nsink)<0d0))then
+        pending_status=1
+     endif
+  endif
+  call MPI_Allreduce(pending_status,pending_status_all,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
+  if(pending_status_all/=0)then
+     if(myid==1)write(*,*)'ERROR: invalid AGN pending state at HDF5 output'
+     call clean_stop
+  endif
 
   call hdf5_create_group('/sinks', grp_id)
   call hdf5_write_attr_int(grp_id, 'nsink', nsink)
   call hdf5_write_attr_int(grp_id, 'nindsink', nindsink)
   call hdf5_write_attr_int(grp_id, 'levelmin', levelmin)
   call hdf5_write_attr_int(grp_id, 'nlevelmax', nlevelmax)
+  call hdf5_write_attr_int(grp_id, 'agn_state_schema', 2)
+  call hdf5_write_attr_int(grp_id, 'agn_model', snrt_agn_model())
+  call hdf5_write_attr_int(grp_id, 'agn_rt_enabled', merge(1,0,snrt_transport_selected()))
+  call hdf5_write_attr_string(grp_id, 'radiation_transport', trim(radiation_transport))
+  call hdf5_write_attr_int(grp_id, 'sink_stat_global_schema', 1)
 
   if(nsink > 0) then
      allocate(ibuf(nsink))
@@ -731,6 +1318,12 @@ subroutine backup_sink_hdf5()
      call hdf5_write_dataset_serial_dp(grp_id, 'msink', msink, nsink, myid)
 
      allocate(dbuf(nsink))
+     dbuf=agn_pending_erg(1:nsink)
+     call hdf5_write_dataset_serial_dp(grp_id,'agn_radiation_pending_erg',dbuf,nsink,myid)
+     do idim=1,4
+        dbuf=agn_mechanical_pending(idim,1:nsink)
+        call hdf5_write_dataset_serial_dp(grp_id,trim(pending_names(idim)),dbuf,nsink,myid)
+     enddo
      ! Position
      do idim = 1, ndim
         dbuf(1:nsink) = xsink(1:nsink, idim)
@@ -773,14 +1366,18 @@ subroutine backup_sink_hdf5()
      ! BH efficiency
      dbuf(1:nsink) = eps_sink(1:nsink)
      call hdf5_write_dataset_serial_dp(grp_id, 'eps_sink', dbuf, nsink, myid)
-     ! Sink statistics
+     ! Unlike xsink, cloud statistics are rank-local. Save their global sum;
+     ! writing rank 0 alone biases the first post-restart BH/source position.
+     allocate(stat_global(nsink))
      do idim = 1, ndim*2+1
         do ilevel = levelmin, nlevelmax
            dbuf(1:nsink) = sink_stat(1:nsink, ilevel, idim)
+           call MPI_Allreduce(dbuf,stat_global,nsink,MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,info)
            write(dstr, '(I0,"_",I0)') idim, ilevel
-           call hdf5_write_dataset_serial_dp(grp_id, 'sink_stat_'//trim(dstr), dbuf, nsink, myid)
+           call hdf5_write_dataset_serial_dp(grp_id, 'sink_stat_'//trim(dstr), stat_global, nsink, myid)
         end do
      end do
+     deallocate(stat_global)
      deallocate(dbuf)
   end if
 

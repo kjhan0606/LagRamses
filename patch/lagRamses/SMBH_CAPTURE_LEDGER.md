@@ -25,13 +25,22 @@ any rank enters the irreversible sink-compaction section.  A partially
 written tail from that failed run remains invalid and must not be consumed as
 a capture event.
 
+The JSONL file is not atomic across several FOF groups in one `merge_sink`
+call. If a later group's I/O fails, earlier groups from that call may already
+have complete `event_end` rows even though compaction never occurred. Do not
+promote events from an aborted run to a physical catalogue; require a
+successful run/checkpoint provenance gate. A file-level batch commit marker is
+still needed before individual completed rows can prove a whole merge call
+committed after an I/O failure.
+
 ## Transaction layout
 
 Every event is a contiguous JSONL transaction:
 
 1. `event_begin`: integration time, cosmology, code-unit conversions, merge
    radius, FOF group size, classification, group COM, and maximum separation.
-2. one `member` row for every original sink: ID, mass, position, velocity,
+2. one `member` row for every original sink: ID, the surviving primary ID,
+   a primary flag, mass, position, velocity,
    formation time, accretion/feedback accumulators, BH spin, gas angular
    momentum, and the last available Bondi gas context.
 3. one `pair` row for every unordered member pair: minimum-image separation,
@@ -42,6 +51,12 @@ Every event is a contiguous JSONL transaction:
 
 Two-member groups are `BINARY`; larger transitive FOF groups are `MULTIPLE`.
 No arbitrary binary ordering is inferred for a multiple.
+
+`primary_sink_id` is the global ID retained by `merge_sink`: the most massive
+member, with the lowest pre-compaction sink index breaking exact mass ties.
+It is stored in both `event_begin` and every `member` row.  Thus each captured
+sink row carries the requested `(sink_id, primary_sink_id)` relation without
+having to reconstruct the compaction order.
 
 The deterministic event UID contains coarse step, level, minimum/maximum sink
 ID, and member count.  A restart may append the same complete transaction

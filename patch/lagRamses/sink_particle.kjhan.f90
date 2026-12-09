@@ -7,6 +7,7 @@ subroutine create_sink
   use pm_commons
   use hydro_commons
   use cooling_module, ONLY: XH=>X, rhoc, mH
+  use omp_lib, only: omp_get_wtime
   implicit none
 #ifndef WITHOUTMPI
   include 'mpif.h'
@@ -22,56 +23,96 @@ subroutine create_sink
   integer::ilevel,ivar,info,icpu,igrid,npartbound,isink,nelvelmax_loc
   real(dp)::dx_min,vol_min,dx,dx_temp
   integer::nx_loc
+  real(dp)::t_stage,t_kill_tree,t_rho_star,t_make_sink,t_kill_cloud
+  real(dp)::t_update_pos,t_merge_sink,t_create_cloud,t_tree_rebuild
+  real(dp)::t_hydro_sync,t_final_bondi
+
+  t_kill_tree=0d0
+  t_rho_star=0d0
+  t_make_sink=0d0
+  t_kill_cloud=0d0
+  t_update_pos=0d0
+  t_merge_sink=0d0
+  t_create_cloud=0d0
+  t_tree_rebuild=0d0
+  t_hydro_sync=0d0
+  t_final_bondi=0d0
 
   if(verbose)write(*,*)' Entering create_sink'
   ! Remove particles to finer levels
+  t_stage=omp_get_wtime()
   do ilevel=levelmin,nlevelmax
      call kill_tree_fine(ilevel)
      call virtual_tree_fine(ilevel)
   end do
+  t_kill_tree=t_kill_tree+omp_get_wtime()-t_stage
 
   call diag_check_nan('sink_post_killtree')
 
-  ! Get the star density value in each cell
-  do ilevel=levelmin,nlevelmax
-     call kjhan_get_rho_star(ilevel)
-  enddo
+  ! Star density and formation-site scans are needed only when new sinks
+  ! may be created. Existing sinks still pass through merge/cloud and
+  ! Bondi maintenance when create_sinks is false.
+  t_stage=omp_get_wtime()
+  if(create_sinks)then
+     do ilevel=levelmin,nlevelmax
+        call kjhan_get_rho_star(ilevel)
+     enddo
+  endif
+  t_rho_star=t_rho_star+omp_get_wtime()-t_stage
 
   call diag_check_nan('sink_post_rhostar')
 
-  ! Create new sink particles
-  ! and gather particle from the grid
-  call kjhan_make_sink(nlevelmax)
+  ! Create new sink particles and gather all particles back to level 1.
+  t_stage=omp_get_wtime()
+  if(create_sinks)call kjhan_make_sink(nlevelmax)
   do ilevel=nlevelmax-1,1,-1
-     if(ilevel>=levelmin)call kjhan_make_sink(ilevel)
+     if(create_sinks.and.ilevel>=levelmin)call kjhan_make_sink(ilevel)
      call merge_tree_fine(ilevel)
   end do
+  t_make_sink=t_make_sink+omp_get_wtime()-t_stage
 
   call diag_check_nan('sink_post_makesink')
 
   ! Remove particle clouds around old sinks
+  t_stage=omp_get_wtime()
   call kjhan_kill_cloud(1)
+  t_kill_cloud=t_kill_cloud+omp_get_wtime()-t_stage
 
   ! update sink position before merging sinks and creating clouds
+  t_stage=omp_get_wtime()
   call kjhan_update_sink_position_velocity
+  t_update_pos=t_update_pos+omp_get_wtime()-t_stage
 
   ! Merge sink using FOF
+  t_stage=omp_get_wtime()
   call merge_sink(1)
+  t_merge_sink=t_merge_sink+omp_get_wtime()-t_stage
 
   ! Create new particle clouds
+  t_stage=omp_get_wtime()
   call kjhan_create_cloud(1)
+  call kjhan_sync_sink_particle_coordinates
+  t_create_cloud=t_create_cloud+omp_get_wtime()-t_stage
 
   ! Scatter particle to the grid
+  t_stage=omp_get_wtime()
   do ilevel=1,nlevelmax
      call make_tree_fine(ilevel)
-     call kill_tree_fine(ilevel)
+     ! Receive migrated parents before descending their particles.
      call virtual_tree_fine(ilevel)
+     call kill_tree_fine(ilevel)
   end do
+  t_tree_rebuild=t_tree_rebuild+omp_get_wtime()-t_stage
+
+  ! Tree migration changes local particle slots. The pre-migration map used
+  ! for coordinate synchronization cannot be used for Bondi sampling.
+  if(bondi)call kjhan_refresh_canonical_sink_map
 
   call diag_check_nan('sink_pre_virt')
 
   ! Update hydro quantities for split cells
   if(hydro)then
+     t_stage=omp_get_wtime()
      do ilevel=nlevelmax,levelmin,-1
         call upload_fine(ilevel)
 #ifdef SOLVERmhd
@@ -84,20 +125,119 @@ subroutine create_sink
         ! Update boundaries
         if(simple_boundary)call make_boundary_hydro(ilevel)
      end do
+     t_hydro_sync=t_hydro_sync+omp_get_wtime()-t_stage
   end if
 
   call diag_check_nan('sink_post_virt')
 
   jsink=0d0
   ! Compute Bondi parameters and gather particle
+  t_stage=omp_get_wtime()
   do ilevel=nlevelmax,levelmin,-1
      if(bondi)call bondi_hoyle(ilevel)
      call merge_tree_fine(ilevel)
   end do
+  t_final_bondi=t_final_bondi+omp_get_wtime()-t_stage
 
   call diag_check_nan('sink_post_bondi')
 
+  if(myid==1)then
+     write(*,'(A)') ' === create_sink internal timings ==='
+     write(*,'(A,F10.3,A)') '   kill_tree    : ',t_kill_tree,' s'
+     write(*,'(A,F10.3,A)') '   rho_star     : ',t_rho_star,' s'
+     write(*,'(A,F10.3,A)') '   make_sink    : ',t_make_sink,' s'
+     write(*,'(A,F10.3,A)') '   kill_cloud   : ',t_kill_cloud,' s'
+     write(*,'(A,F10.3,A)') '   update_pos   : ',t_update_pos,' s'
+     write(*,'(A,F10.3,A)') '   merge_sink   : ',t_merge_sink,' s'
+     write(*,'(A,F10.3,A)') '   create_cloud : ',t_create_cloud,' s'
+     write(*,'(A,F10.3,A)') '   tree_rebuild : ',t_tree_rebuild,' s'
+     write(*,'(A,F10.3,A)') '   hydro_sync   : ',t_hydro_sync,' s'
+     write(*,'(A,F10.3,A)') '   final_bondi  : ',t_final_bondi,' s'
+  endif
+
 end subroutine create_sink
+!################################################################
+!################################################################
+!################################################################
+!################################################################
+subroutine kjhan_sync_sink_particle_coordinates
+  use amr_commons
+  use pm_commons
+  implicit none
+  integer::isink,ipart,idim
+
+  ! kjhan_update_sink_position_velocity updates the cloud-averaged sink
+  ! center.  Synchronize only the canonical PTYPE_SINK particle before the
+  ! particle tree is rebuilt, so Bondi sampling uses the same physical center.
+  ! create_sink has gathered particles to level 1. Fine-level list headers
+  ! are not a valid all-level traversal until the tree is rebuilt below this
+  ! call. Use the local canonical map freshly populated by kjhan_create_cloud
+  ! instead; zero entries belong to another rank and are not local particles.
+  if(nsink==0)return
+  if(.not.allocated(canonical_sink_part))return
+  if(size(canonical_sink_part)<nsink)then
+     write(*,*) 'ERROR: incomplete canonical sink map during coordinate sync'
+     call clean_stop
+  endif
+  do isink=1,nsink
+     ipart=canonical_sink_part(isink)
+     if(ipart==0)cycle
+     if(ipart<1.or.ipart>size(idp))then
+        write(*,*) 'ERROR: invalid canonical sink particle during coordinate sync',isink,ipart
+        call clean_stop
+     endif
+     if(ptypep(ipart)/=PTYPE_SINK.or.idp(ipart)/=-int(isink,i8b))then
+        write(*,*) 'ERROR: canonical sink identity mismatch during coordinate sync',isink,ipart
+        call clean_stop
+     endif
+     do idim=1,ndim
+        xp(ipart,idim)=xsink(isink,idim)
+        vp(ipart,idim)=vsink(isink,idim)
+     enddo
+  end do
+
+end subroutine kjhan_sync_sink_particle_coordinates
+! Rebuild only from owned particles after tree migration. Coordinates were
+! synchronized exactly before migration; no nearest-cloud approximation.
+subroutine kjhan_refresh_canonical_sink_map
+  use amr_commons
+  use pm_commons
+  implicit none
+#ifndef WITHOUTMPI
+  include 'mpif.h'
+#endif
+  integer::ilevel,igrid,i,ipart,isink,info
+  integer,allocatable::counts(:),global_counts(:)
+  if(nsink==0)return
+  if(.not.allocated(canonical_sink_part))allocate(canonical_sink_part(nsinkmax))
+  canonical_sink_part=0
+  allocate(counts(nsink),global_counts(nsink));counts=0
+  do ilevel=levelmin,nlevelmax
+     do i=1,active(ilevel)%ngrid
+        igrid=active(ilevel)%igrid(i)
+        ipart=headp(igrid)
+        do while(ipart>0)
+           if(ptypep(ipart)==PTYPE_SINK.and.idp(ipart)<0.and.idp(ipart)>=-int(nsink,i8b))then
+              isink=int(-idp(ipart))
+              if(all(xp(ipart,1:ndim)==xsink(isink,1:ndim)))then
+                 counts(isink)=counts(isink)+1
+                 canonical_sink_part(isink)=ipart
+              endif
+           endif
+           ipart=nextp(ipart)
+        enddo
+     enddo
+  enddo
+  global_counts=counts
+#ifndef WITHOUTMPI
+  call MPI_ALLREDUCE(counts,global_counts,nsink,MPI_INTEGER,MPI_SUM,MPI_COMM_WORLD,info)
+#endif
+  if(any(global_counts/=1))then
+     if(myid==1)write(*,*)'ERROR: Bondi requires one owned central particle per sink after migration',global_counts
+     call clean_stop
+  endif
+  deallocate(counts,global_counts)
+end subroutine kjhan_refresh_canonical_sink_map
 !################################################################
 !################################################################
 !################################################################
@@ -1001,6 +1141,8 @@ subroutine kjhan_make_sink(ilevel)
         msink(isink) =msink_all(isink)
         dMsmbh(isink)=dMsmbh_all(isink)
         Esave (isink)=Esave_all (isink)
+        agn_pending_erg(isink)=0d0 ! Newly created sinks have no accepted radiative fuel.
+        agn_mechanical_pending(:,isink)=0d0
         xsink(isink,1:ndim)=xsink_all(isink,1:ndim)
         vsink(isink,1:ndim)=vsink_all(isink,1:ndim)
         bhspin(isink,1:ndim)=bhspin_all(isink,1:ndim)
@@ -1023,6 +1165,7 @@ end subroutine kjhan_make_sink
 !################################################################
 !################################################################
 subroutine merge_sink(ilevel)
+  use agn_feedback_deposition, only: agn_merge_pending
   use pm_commons
   use amr_commons
   use cooling_module, ONLY: XH=>X, rhoc, mH, twopi
@@ -1035,6 +1178,9 @@ subroutine merge_sink(ilevel)
   ! This routine merges sink usink the FOF algorithm.
   ! It keeps only the group centre of mass and remove other sinks.
   !------------------------------------------------------------------------
+  real(dp), allocatable :: pending_new(:)
+  integer :: pending_error,pending_error_all,pending_channel,channel_error
+  real(dp),allocatable::mechanical_merged(:,:)
   integer::j,isink,ii,jj,kk,ind,idim,new_sink
   real(dp)::dx_loc,scale,dx_min,xx,yy,zz,rr,rmax2,rmax
   integer::igrid,jgrid,ipart,jpart,next_part,info
@@ -1059,7 +1205,7 @@ subroutine merge_sink(ilevel)
   real(dp)::d0,mstar,nISM,nCOM,vr,cs,factG
   real(dp)::egrav,ekin,uxcom,uycom,uzcom,v2rel1,v2rel2,dx_min2
   real(dp)::xc,yc,zc,vxc,vyc,vzc,xx1,yy1,zz1,xx2,yy2,zz2,vvx1,vvy1,vvz1,vvx2,vvy2,vvz2,Lx1,Ly1,Lz1,Lx2,Ly2,Lz2
-  real(dp)::q,M1,M2,a1,a2,a1a2,a1L,a2L,Lx,Ly,Lz,Lmod,a1mod,a2mod,mu,af,Lmodana
+  real(dp)::q,M1,M2,a1,a2,a1a2,a1L,a2L,Lx,Ly,Lz,Lmod,a1mod,a2mod,mu,Lmodana
   real(dp)::ax1,ay1,az1,ax2,ay2,az2,x1,y1,z1,x2,y2,z2,vx1,vy1,vz1,vx2,vy2,vz2
   real(dp)::s4=-0.129d0,s5=-0.384d0,t0=-2.686d0,t2=-3.454d0,t3=+2.353d0,pi
 !#ifdef _OPENMP
@@ -1067,7 +1213,14 @@ subroutine merge_sink(ilevel)
 !  integer:: nthreads,mythread,npart3
 !  common /omp1_threads/ mythread
 !!$omp threadprivate(/omp1_threads/)
-  integer, external:: Do_FoF_Tree
+  integer, external:: Do_FoF_Tree, Do_FoF_Sequential, Omp_Do_FoF_Tree
+  integer:: icanon_pos, icanon_grp
+  integer, allocatable:: icanon_cnt(:), icanon_off(:), icanon_new(:)
+  ! Below this many sinks the sequential O(N^2) search is the fastest of the
+  ! three FoF implementations; above it the OMP tree is.  A fixed threshold
+  ! rather than a timing probe, so which sinks coalesce cannot depend on how
+  ! busy the machine was when the run happened to measure itself.
+  integer, parameter:: FOF_OMP_MIN = 300
   integer, dimension(:,:), allocatable:: GroupData
   integer:: ngrp,sisink, fisink,ijsink
 !#endif
@@ -1206,7 +1359,84 @@ subroutine merge_sink(ilevel)
     end do
 #else
 ! if(myid==1) then
-     igrp = Do_FoF_Tree(nsink, psink, gsink, dx_min2, factG)
+     if(nsink < FOF_OMP_MIN)then
+        igrp = Do_FoF_Sequential(nsink, psink, gsink, dx_min2, factG)
+     else
+        igrp = Omp_Do_FoF_Tree(nsink, psink, gsink, dx_min2, factG)
+     endif
+
+     ! Canonicalise the grouping, so that nothing downstream depends on which
+     ! FoF implementation ran.  Two things vary between them.
+     !
+     ! The member order: the loop further down walks psink under _OPENMP but
+     ! plain sink index otherwise, and gives the group identity to the first
+     ! strictly-heavier member, so an exact mass tie is decided by whichever
+     ! member is met first.  With every sink seeded at exactly Mseed those ties
+     ! are ordinary, and a measured 13 per cent of groups changed which sink
+     ! survived purely from that order.
+     !
+     ! The group number: Do_FoF_Sequential numbers groups in the order its own
+     ! tail-swapped psink presents them, while both tree methods number them by
+     ! increasing lowest member.  Group numbers become slots in the compacted
+     ! sink arrays and then the new sink indices, so a call in which nothing
+     ! merges at all can still permute every sink index.
+     !
+     ! Renumber groups by their lowest member, then emit each group's members in
+     ! increasing sink index.  Counting sort, linear in nsink.
+     allocate(icanon_cnt(0:igrp), icanon_off(0:igrp), icanon_new(0:igrp))
+
+     icanon_new = 0
+     icanon_pos = 0
+     do isink = 1, nsink
+        icanon_grp = gsink(isink)
+        if(icanon_grp >= 1 .and. icanon_grp <= igrp) then
+           if(icanon_new(icanon_grp) == 0) then
+              icanon_pos = icanon_pos + 1
+              icanon_new(icanon_grp) = icanon_pos
+           end if
+        end if
+     end do
+     if(icanon_pos /= igrp) then
+        if(myid == 1) write(*,*) 'merge_sink: FoF returned ', igrp, &
+             & ' groups but only ', icanon_pos, ' are occupied'
+        call clean_stop
+     end if
+     do isink = 1, nsink
+        icanon_grp = gsink(isink)
+        if(icanon_grp >= 1 .and. icanon_grp <= igrp) &
+             & gsink(isink) = icanon_new(icanon_grp)
+     end do
+
+     icanon_cnt = 0
+     do isink = 1, nsink
+        icanon_grp = gsink(isink)
+        if(icanon_grp >= 1 .and. icanon_grp <= igrp) &
+             & icanon_cnt(icanon_grp) = icanon_cnt(icanon_grp) + 1
+     end do
+     icanon_pos = 0
+     do icanon_grp = 1, igrp
+        icanon_off(icanon_grp) = icanon_pos
+        icanon_pos = icanon_pos + icanon_cnt(icanon_grp)
+     end do
+     icanon_pos = 0
+     do isink = 1, nsink
+        icanon_grp = gsink(isink)
+        if(icanon_grp >= 1 .and. icanon_grp <= igrp) then
+           icanon_off(icanon_grp) = icanon_off(icanon_grp) + 1
+           psink(icanon_off(icanon_grp)) = isink
+           icanon_pos = icanon_pos + 1
+        end if
+     end do
+     ! Every sink must land in exactly one group.  A sink with gsink outside
+     ! 1..igrp would previously have indexed GroupData out of bounds further
+     ! down; here it would instead be dropped from psink and leave a stale
+     ! entry behind, which is quieter and worse.  Stop instead.
+     if(icanon_pos /= nsink) then
+        if(myid == 1) write(*,*) 'merge_sink: ', icanon_pos, ' of ', nsink, &
+             & ' sinks carry a group id in 1..', igrp
+        call clean_stop
+     end if
+     deallocate(icanon_cnt, icanon_off, icanon_new)
 ! endif
 ! call MPI_Bcast(igrp, 1, MPI_INTEGER, 0, MPI_COMM_WORLD, info)
 ! call MPI_Bcast(psink, nsink, MPI_INTEGER, 0, MPI_COMM_WORLD, info)
@@ -1221,23 +1451,25 @@ subroutine merge_sink(ilevel)
      !end do
   endif
 
-  ! Record every member of each group before the irreversible COM
-  ! compaction below.  The ledger is diagnostic only: it does not alter
-  ! the existing FOF grouping or sink dynamics.
-  if(smbh .and. smbh_capture_ledger .and. new_sink < nsink) then
-     call write_smbh_capture_ledger(ilevel,new_sink,gsink,dx_min,scale, &
-          & xbound,factG)
-#ifndef WITHOUTMPI
-     ! Rank 1 performs the I/O.  Do not let any rank enter irreversible
-     ! compaction until the complete transaction has been flushed and closed.
-     call MPI_BARRIER(MPI_COMM_WORLD,info)
-#endif
-  endif
-
-
   !----------------------------------------------------
   ! Compute group centre of mass and average velocity
   !----------------------------------------------------
+  allocate(pending_new(new_sink))
+  call agn_merge_pending(agn_pending_erg(1:nsink),gsink,pending_new,pending_error)
+  allocate(mechanical_merged(4,new_sink))
+  do pending_channel=1,4
+     call agn_merge_pending(agn_mechanical_pending(pending_channel,1:nsink),gsink, &
+          mechanical_merged(pending_channel,:),channel_error)
+     pending_error=max(pending_error,channel_error)
+  enddo
+#ifndef WITHOUTMPI
+  call MPI_ALLREDUCE(pending_error,pending_error_all,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
+  pending_error=pending_error_all
+#endif
+  if(pending_error/=0)then
+     if(myid==1)write(*,*) 'Invalid AGN pending energy/merger map before sink compaction'
+     call clean_stop
+  endif
   xsink_new=0d0; vsink_new=0d0; msink_new=0d0; dMsmbh_new=0d0; Esave_new=0d0; idsink_new=0
   oksink_all=0d0; oksink_new=0d0; tsink_new=0d0
   rank_old=0; idsink_old=0d0; tsink_old=0d0
@@ -1259,7 +1491,7 @@ subroutine merge_sink(ilevel)
 !$omp ax2,ay2,az2,xx1,yy1,zz1,xx2,yy2,zz2,vvx1,vvy1,vvz1,vvx2,vvy2, &
 !$omp vvz2,q,mu,a1mod,a2mod,a1a2,xx,yy,zz,xc,yc,zc,vxc,vyc,vzc,x1,y1, &
 !$omp z1,x2,y2,z2,vx1,vy1,vz1,vx2,vy2,vz2,Lx1,Ly1,Lz1,Lx2,Ly2,Lz2,Lx, &
-!$omp Ly,Lz,Lmod,a1L,a2L,Lmodana,af)
+!$omp Ly,Lz,Lmod,a1L,a2L,Lmodana)
   do igrp=1, ngrp
   do ijsink = GroupData(igrp, 1), GroupData(igrp,2)
      isink = psink(ijsink)
@@ -1422,21 +1654,31 @@ subroutine merge_sink(ilevel)
         Lmodana = s4 / ( 1d0 + q**2 )**2 * ( a1**2 + a2**2*q**4 + 2d0*a1*a2*q**2*a1a2 ) &
              & + ( s5*mu + t0 + 2d0 ) / ( 1d0 + q**2 ) * ( a1*a1L + a2*q**2*a2L ) &
              & + 2d0*SQRT(3d0) + t2*mu + t3*mu**2
-        af = 1d0 / ( 1d0 + q )**2 * SQRT( a1**2 + a2**2*q**4 + 2d0*a1*a2*q**2*a1a2 &
-             & + 2d0 * ( a1*a1L + a2*q**2*a2L ) * Lmodana*q + Lmodana**2*q**2 )
-        bhspin_new(igrp,1)=1d0/(1d0+q)**2 * ( a1*ax1+a2*ax2*q**2+(Lx/Lmod)*Lmodana*q )
-        bhspin_new(igrp,2)=1d0/(1d0+q)**2 * ( a1*ay1+a2*ay2*q**2+(Ly/Lmod)*Lmodana*q )
-        bhspin_new(igrp,3)=1d0/(1d0+q)**2 * ( a1*az1+a2*az2*q**2+(Lz/Lmod)*Lmodana*q )
-        spinmag_new(igrp)=SQRT(bhspin_new(igrp,1)**2 + bhspin_new(igrp,2)**2 + bhspin_new(igrp,3)**2 )
-        if(spinmag_new(igrp).gt.+maxspin) spinmag_new(igrp)=+maxspin
-        if(spinmag_new(igrp).lt.-maxspin) spinmag_new(igrp)=-maxspin
+        if(Lmod>0d0)then
+           bhspin_new(igrp,1)=1d0/(1d0+q)**2 * ( a1*ax1+a2*ax2*q**2+(Lx/Lmod)*Lmodana*q )
+           bhspin_new(igrp,2)=1d0/(1d0+q)**2 * ( a1*ay1+a2*ay2*q**2+(Ly/Lmod)*Lmodana*q )
+           bhspin_new(igrp,3)=1d0/(1d0+q)**2 * ( a1*az1+a2*az2*q**2+(Lz/Lmod)*Lmodana*q )
+        else
+           ! A zero-angular-momentum encounter has no orbital direction.  Do
+           ! not infer one: this finite progenitor-spin fallback is not a
+           ! physical coalescence-spin prediction from the quasi-circular fit.
+           bhspin_new(igrp,1)=1d0/(1d0+q)**2 * (a1*ax1+a2*ax2*q**2)
+           bhspin_new(igrp,2)=1d0/(1d0+q)**2 * (a1*ay1+a2*ay2*q**2)
+           bhspin_new(igrp,3)=1d0/(1d0+q)**2 * (a1*az1+a2*az2*q**2)
+        endif
         ax1=bhspin_new(igrp,1)
         ay1=bhspin_new(igrp,2)
         az1=bhspin_new(igrp,3)
         a1mod=SQRT(ax1**2+ay1**2+az1**2)
-        bhspin_new(igrp,1)=ax1/a1mod
-        bhspin_new(igrp,2)=ay1/a1mod
-        bhspin_new(igrp,3)=az1/a1mod
+        if(a1mod>0d0)then
+           spinmag_new(igrp)=MIN(a1mod,maxspin)
+           bhspin_new(igrp,1)=ax1/a1mod
+           bhspin_new(igrp,2)=ay1/a1mod
+           bhspin_new(igrp,3)=az1/a1mod
+        else
+           spinmag_new(igrp)=0d0
+           bhspin_new(igrp,1:ndim)=0d0
+        endif
      else
         if ( msink(isink) .gt. msink_new(igrp) )then
            ! Case it's not a merger
@@ -1505,6 +1747,24 @@ subroutine merge_sink(ilevel)
   end do
 ! call MPI_BARRIER(MPI_COMM_WORLD, info) if(verbose) print *,'###4'
 
+  ! Record every member only after all pre-compaction validation and
+  ! calculations have succeeded.  The ledger is diagnostic only: it does not
+  ! alter the existing FOF grouping or sink dynamics.
+  if(smbh .and. smbh_capture_ledger .and. new_sink < nsink) then
+     call write_smbh_capture_ledger(ilevel,new_sink,gsink,dx_min,scale, &
+          & xbound,factG)
+#ifndef WITHOUTMPI
+     ! Rank 1 performs the I/O.  Do not let any rank enter irreversible
+     ! compaction until the complete transaction has been flushed and closed.
+     call MPI_BARRIER(MPI_COMM_WORLD,info)
+#endif
+  endif
+
+  agn_pending_erg(1:new_sink)=pending_new(1:new_sink)
+  agn_pending_erg(new_sink+1:nsinkmax)=0d0
+  agn_mechanical_pending(:,1:new_sink)=mechanical_merged
+  agn_mechanical_pending(:,new_sink+1:nsinkmax)=0d0
+  deallocate(pending_new,mechanical_merged)
   nsink=new_sink
   msink (1:nsink)=msink_new (1:nsink)
   dMsmbh(1:nsink)=dMsmbh_new(1:nsink)
@@ -1630,6 +1890,9 @@ subroutine write_smbh_capture_ledger(ilevel,ngrp,gsink,dx_min,scale,xbound,factG
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use, intrinsic :: iso_fortran_env, only: error_unit
   implicit none
+#ifndef WITHOUTMPI
+  include 'mpif.h'
+#endif
 
   integer,intent(in)::ilevel,ngrp
   integer,dimension(:),intent(in)::gsink
@@ -1638,6 +1901,7 @@ subroutine write_smbh_capture_ledger(ilevel,ngrp,gsink,dx_min,scale,xbound,factG
 
   integer::ledger_unit,ios,igrp,isink,jsink_member,idim
   integer::nmember,member_index,pair_index,anchor,min_id,max_id
+  integer::primary_index,primary_sink_id
   integer::expected_pairs
   real(dp)::box_size,total_mass,max_separation
   real(dp)::scale_nH,scale_T2,scale_l,scale_d,scale_t,scale_v,scale_m
@@ -1661,6 +1925,40 @@ subroutine write_smbh_capture_ledger(ilevel,ngrp,gsink,dx_min,scale,xbound,factG
   redshift=0d0
   if(aexp > 0d0) redshift=1d0/aexp-1d0
 
+  ! Validate every recordable group before opening the append-only ledger.
+  ! Otherwise a bad later group could leave earlier groups marked complete
+  ! even though merge_sink subsequently stops without compacting any sinks.
+  do igrp=1,ngrp
+     nmember=count(gsink(1:nsink) == igrp)
+     if(nmember < 2) cycle
+     anchor=0
+     primary_index=0
+     total_mass=0d0
+     do isink=1,nsink
+        if(gsink(isink) /= igrp) cycle
+        if(.not.ieee_is_finite(msink(isink)) .or. msink(isink) <= 0d0) then
+           call ledger_group_fatal(igrp,isink, &
+                & 'non-finite or non-positive member mass')
+        endif
+        if(anchor == 0) anchor=isink
+        if(primary_index == 0) then
+           primary_index=isink
+        else if(msink(isink) > msink(primary_index)) then
+           primary_index=isink
+        endif
+        total_mass=total_mass+msink(isink)
+     enddo
+     if(.not.ieee_is_finite(total_mass) .or. total_mass <= 0d0) then
+        call ledger_group_fatal(igrp,0,'non-finite or non-positive total mass')
+     endif
+     if(anchor < 1 .or. anchor > nsink) then
+        call ledger_group_fatal(igrp,anchor,'invalid anchor index')
+     endif
+     if(primary_index < 1 .or. primary_index > nsink) then
+        call ledger_group_fatal(igrp,primary_index,'invalid primary index')
+     endif
+  enddo
+
   iomsg=''
   open(newunit=ledger_unit,file=trim(smbh_capture_ledger_file), &
        & status='unknown',position='append',action='write', &
@@ -1674,6 +1972,7 @@ subroutine write_smbh_capture_ledger(ilevel,ngrp,gsink,dx_min,scale,xbound,factG
      if(nmember < 2) cycle
 
      anchor=0
+     primary_index=0
      min_id=huge(min_id)
      max_id=-huge(max_id)
      total_mass=0d0
@@ -1681,17 +1980,34 @@ subroutine write_smbh_capture_ledger(ilevel,ngrp,gsink,dx_min,scale,xbound,factG
      com_vel=0d0
      do isink=1,nsink
         if(gsink(isink) /= igrp) cycle
+        if(.not.ieee_is_finite(msink(isink)) .or. msink(isink) <= 0d0) then
+           call ledger_group_fatal(igrp,isink, &
+                & 'non-finite or non-positive member mass')
+        endif
         if(anchor == 0) anchor=isink
+        ! This is exactly the survivor rule used by merge_sink below:
+        ! strictly larger mass replaces the primary; a mass tie keeps the
+        ! first member, and members are traversed in increasing sink index.
+        if(primary_index == 0) then
+           primary_index=isink
+        else if(msink(isink) > msink(primary_index)) then
+           primary_index=isink
+        endif
         min_id=min(min_id,idsink(isink))
         max_id=max(max_id,idsink(isink))
         total_mass=total_mass+msink(isink)
      enddo
 
-     if(total_mass <= 0d0 .or. anchor == 0) then
-        write(*,'(A,I0,A,I0)') 'WARNING: invalid SMBH capture group ',igrp, &
-             & ' at coarse step ',nstep_coarse
-        cycle
+     if(.not.ieee_is_finite(total_mass) .or. total_mass <= 0d0) then
+        call ledger_group_fatal(igrp,0,'non-finite or non-positive total mass')
      endif
+     if(anchor < 1 .or. anchor > nsink) then
+        call ledger_group_fatal(igrp,anchor,'invalid anchor index')
+     endif
+     if(primary_index < 1 .or. primary_index > nsink) then
+        call ledger_group_fatal(igrp,primary_index,'invalid primary index')
+     endif
+     primary_sink_id=idsink(primary_index)
 
      do isink=1,nsink
         if(gsink(isink) /= igrp) cycle
@@ -1744,6 +2060,7 @@ subroutine write_smbh_capture_ledger(ilevel,ngrp,gsink,dx_min,scale,xbound,factG
           & '","nstep_coarse":'//trim(json_int(nstep_coarse))// &
           & ',"ilevel":'//trim(json_int(ilevel))// &
           & ',"group_index":'//trim(json_int(igrp))// &
+          & ',"primary_sink_id":'//trim(json_int(primary_sink_id))// &
           & ',"nmember":'//trim(json_int(nmember))// &
           & ',"expected_pairs":'//trim(json_int(expected_pairs))// &
           & ',"aexp":'//trim(json_real(aexp))// &
@@ -1795,6 +2112,8 @@ subroutine write_smbh_capture_ledger(ilevel,ngrp,gsink,dx_min,scale,xbound,factG
              & '{"schema_version":1,"record_type":"member","event_uid":"'// &
              & trim(event_uid)//'","member_index":'//trim(json_int(member_index))// &
              & ',"sink_id":'//trim(json_int(idsink(isink)))// &
+             & ',"primary_sink_id":'//trim(json_int(primary_sink_id))// &
+             & ',"is_primary":'//trim(json_logical(isink == primary_index))// &
              & ',"mass_code":'//trim(json_real(msink(isink)))// &
              & ',"position_code":['//trim(json_real(xsink(isink,1)))//','// &
              & trim(json_real(xsink(isink,2)))//','//trim(json_real(xsink(isink,3)))//']'// &
@@ -1929,6 +2248,26 @@ contains
     call clean_stop
   end subroutine ledger_io_fatal
 
+  subroutine ledger_group_fatal(group_index,sink_index,message)
+    integer,intent(in)::group_index,sink_index
+    character(len=*),intent(in)::message
+    integer::log_ios
+#ifndef WITHOUTMPI
+    integer::mpi_ios
+#endif
+
+    write(error_unit,'(A,I0,1X,A,I0,1X,A,I0,1X,A)') &
+         & 'FATAL: invalid SMBH capture ledger group',group_index, &
+         & 'sink_index=',sink_index,'nstep_coarse=',nstep_coarse,trim(message)
+    flush(error_unit,iostat=log_ios)
+#ifndef WITHOUTMPI
+    ! This writer runs on rank 1 only; a collective MPI_FINALIZE here can
+    ! deadlock while other ranks continue. Abort the communicator instead.
+    call MPI_ABORT(MPI_COMM_WORLD,1,mpi_ios)
+#endif
+    error stop 1
+  end subroutine ledger_group_fatal
+
   function json_int(value) result(text)
     integer,intent(in)::value
     character(len=32)::text
@@ -1969,6 +2308,276 @@ contains
   end function json_logical
 
 end subroutine write_smbh_capture_ledger
+!################################################################
+!################################################################
+!################################################################
+!################################################################
+subroutine dump_agn_coarse_state
+  use pm_commons
+  use amr_commons
+  use amr_parameters, only: spin_bh,mad_jet,X_floor
+  use snrt_agn_efficiency, only: snrt_agn_resolve_efficiency, &
+       snrt_agn_efficiency_status_name, snrt_agn_efficiency_mode_name
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+  use, intrinsic :: iso_fortran_env, only: error_unit
+  implicit none
+
+  integer::isink,ilun,ios
+  real(dp)::scale_nH,scale_T2,scale_l,scale_d,scale_t,scale_v,scale_m
+  real(dp)::mass_g,mass_msun,bondi_rate,edd_rate,inflow_rate,mdot_msun_yr
+  real(dp)::edd_ratio,coarse_edd_ratio,epsilon_r,epsilon_eff,luminosity
+  real(dp)::raw_epsilon
+  real(dp)::jgas_norm,jbh_norm,cos_angle,angle_rad,angle_deg
+  real(dp)::jbh_physical_norm,jbh_physical(1:3)
+  real(dp)::alpha_visc,nu_ratio,amod,chieps,mass_8,t_nu1
+  real(dp)::rwarp,rsg,msg,dmacc,disk_mass_g,disk_mass_msun
+  real(dp)::prefact,redshift
+  logical::angle_valid,disk_valid,efficiency_contract_ok
+  integer::efficiency_status,efficiency_mode
+  integer,save::last_dump_step=-huge(0)
+  character(len=8)::feedback_mode
+  character(len=256)::efficiency_status_text
+  character(len=32)::efficiency_mode_text
+  character(len=512)::iomsg
+  ! Use the declared Julian year at the ledger boundary.  The disk episode
+  ! diagnostic and the source-rate conversion must not disagree by silently
+  ! using different year lengths.
+  real(dp),parameter::solar_mass_g=1.98847d33
+  real(dp),parameter::year_s=3600d0*24d0*365.25d0
+  real(dp),parameter::clight_cgs=2.99792458d10
+  real(dp),parameter::proton_mass_cgs=1.66d-24
+  real(dp),parameter::sigma_thomson_cgs=6.652d-25
+  real(dp),parameter::grav_cgs=6.67d-8
+
+  if(.not.agn_coarse_dump .or. myid /= 1 .or. nsink <= 0) return
+  ! AGN_feedback is a coarse-step routine.  Preserve its restart guard so a
+  ! repeated entry in the same in-memory step cannot emit a duplicate block.
+  if(nstep_coarse == nstep_coarse_old .and. nstep_coarse > 0) return
+  if(nstep_coarse == last_dump_step) return
+
+  call units(scale_l,scale_t,scale_d,scale_v,scale_nH,scale_T2)
+  scale_m=scale_d*scale_l**3
+  redshift=0d0
+  if(aexp > 0d0) redshift=1d0/aexp-1d0
+  prefact=4d0*acos(-1d0)*grav_cgs*proton_mass_cgs/ &
+       & (sigma_thomson_cgs*clight_cgs)
+  alpha_visc=0.1d0
+  nu_ratio=4d0*(1d0+7d0*alpha_visc**2)/ &
+       & (4d0+alpha_visc**2)/(2d0*alpha_visc**2)
+
+  iomsg=''
+  open(newunit=ilun,file=trim(agn_coarse_dump_file),status='unknown', &
+       & position='append',action='write',form='formatted',iostat=ios,iomsg=iomsg)
+  if(ios /= 0) call agn_dump_io_fatal('open',ios,iomsg)
+
+  do isink=1,nsink
+     mass_g=msink(isink)*scale_m
+     mass_msun=mass_g/solar_mass_g
+     bondi_rate=0d0
+     if(ieee_is_finite(dMBHoverdt(isink))) bondi_rate=max(dMBHoverdt(isink),0d0)
+     edd_rate=0d0
+     if(ieee_is_finite(dMEdoverdt(isink))) edd_rate=max(dMEdoverdt(isink),0d0)
+     raw_epsilon=0d0
+     if(allocated(eps_sink)) then
+        if(size(eps_sink)>=isink) raw_epsilon=eps_sink(isink)
+     endif
+     call snrt_agn_resolve_efficiency(raw_epsilon,spin_bh,dMBHoverdt(isink), &
+          dMEdoverdt(isink),mad_jet,X_floor,epsilon_r,epsilon_eff,inflow_rate, &
+          edd_ratio,efficiency_status,efficiency_contract_ok,efficiency_mode)
+     efficiency_status_text=snrt_agn_efficiency_status_name(efficiency_status)
+     efficiency_mode_text=snrt_agn_efficiency_mode_name(efficiency_mode)
+     mdot_msun_yr=inflow_rate*scale_m/scale_t*year_s/solar_mass_g
+     coarse_edd_ratio=0d0
+     if(ieee_is_finite(dMBH_coarse(isink)) .and. &
+          ieee_is_finite(dMEd_coarse(isink)) .and. &
+          dMEd_coarse(isink) > tiny(dMEd_coarse(isink))) &
+          & coarse_edd_ratio=dMBH_coarse(isink)/dMEd_coarse(isink)
+     luminosity=epsilon_eff*inflow_rate*scale_m/scale_t*clight_cgs**2
+
+     jgas_norm=sqrt(sum(jsink(isink,1:ndim)**2))
+     jbh_norm=sqrt(sum(bhspin(isink,1:ndim)**2))
+     jbh_physical=0d0
+     jbh_physical_norm=abs(spinmag(isink))*grav_cgs*mass_g**2/clight_cgs
+     if(jbh_norm>tiny(jbh_norm)) &
+          & jbh_physical(1:ndim)=bhspin(isink,1:ndim)/jbh_norm*jbh_physical_norm
+     angle_valid=jgas_norm>tiny(jgas_norm) .and. jbh_norm>tiny(jbh_norm)
+     angle_rad=0d0
+     angle_deg=0d0
+     if(angle_valid) then
+        cos_angle=sum(jsink(isink,1:ndim)*bhspin(isink,1:ndim))/ &
+             & (jgas_norm*jbh_norm)
+        cos_angle=max(-1d0,min(1d0,cos_angle))
+        angle_rad=acos(cos_angle)
+        angle_deg=angle_rad*180d0/acos(-1d0)
+     endif
+
+     ! Re-evaluate the coherent accretion-episode disk model used by
+     ! kjhan_growspin.  This is a diagnostic episode mass, not a persistent
+     ! sub-grid disk reservoir.
+     amod=abs(spinmag(isink))
+     disk_valid=mass_g>0d0 .and. amod>tiny(amod) .and. &
+          & edd_ratio>tiny(edd_ratio) .and. epsilon_r>tiny(epsilon_r)
+     disk_mass_g=0d0
+     disk_mass_msun=0d0
+     t_nu1=0d0
+     rwarp=0d0
+     rsg=0d0
+     if(disk_valid) then
+        chieps=min(edd_ratio,1d0)/(epsilon_r/0.1d0)
+        mass_8=mass_g/(1d8*2d33)
+        if(chieps>tiny(chieps) .and. mass_8>tiny(mass_8)) then
+           t_nu1=5.3d5*amod**0.875d0*chieps**(-0.75d0)* &
+                & nu_ratio**(-0.875d0)*mass_8**1.375d0
+           rwarp=6.4d3*amod**0.625d0*mass_8**0.125d0* &
+                & chieps**(-0.25d0)*nu_ratio**(-0.625d0)
+           dmacc=prefact*mass_g/epsilon_r*min(edd_ratio,1d0)
+           if(selfgrav) then
+              rsg=5d2*mass_8**(-52d0/45d0)*chieps**(-22d0/45d0)
+              if(rsg<rwarp) then
+                 msg=6d5*mass_8**(34d0/45d0)*chieps**(4d0/45d0)*2d33
+                 disk_mass_g=msg
+              else
+                 disk_mass_g=dmacc*t_nu1*year_s
+              endif
+           else
+              disk_mass_g=dmacc*t_nu1*year_s
+           endif
+           disk_valid=ieee_is_finite(disk_mass_g) .and. disk_mass_g>=0d0
+           if(disk_valid) disk_mass_msun=disk_mass_g/solar_mass_g
+        else
+           disk_valid=.false.
+        endif
+     endif
+
+     feedback_mode='INACTIVE'
+     if(dMsmbh(isink)>0d0 .and. dMEd_coarse(isink)>tiny(dMEd_coarse(isink))) then
+        feedback_mode='THERMAL'
+        if(coarse_edd_ratio<X_floor) feedback_mode='JET'
+     endif
+     iomsg=''
+     write(ilun,'(A)',iostat=ios,iomsg=iomsg) &
+          & '{"schema_version":1,"record_type":"agn_coarse_state"'// &
+          & ',"ledger_phase":"pre_feedback_pre_reset"'// &
+          & ',"source_interval_kind":"instantaneous_pre_reset_state"'// &
+          & ',"julian_year_days":365.25'// &
+          & ',"nstep_coarse":'//trim(agn_json_int(nstep_coarse))// &
+          & ',"sink_id":'//trim(agn_json_int(idsink(isink)))// &
+          & ',"aexp":'//trim(agn_json_real(aexp))// &
+          & ',"redshift":'//trim(agn_json_real(redshift))// &
+          & ',"t_code":'//trim(agn_json_real(t))// &
+          & ',"mass_code":'//trim(agn_json_real(msink(isink)))// &
+          & ',"mass_msun":'//trim(agn_json_real(mass_msun))// &
+          & ',"position_code":['//trim(agn_json_real(xsink(isink,1)))//','// &
+          & trim(agn_json_real(xsink(isink,2)))//','//trim(agn_json_real(xsink(isink,3)))//']'// &
+          & ',"velocity_code":['//trim(agn_json_real(vsink(isink,1)))//','// &
+          & trim(agn_json_real(vsink(isink,2)))//','//trim(agn_json_real(vsink(isink,3)))//']'// &
+          & ',"gas_angular_momentum_code":['//trim(agn_json_real(jsink(isink,1)))//','// &
+          & trim(agn_json_real(jsink(isink,2)))//','//trim(agn_json_real(jsink(isink,3)))//']'// &
+          & ',"gas_angular_momentum_norm_code":'//trim(agn_json_real(jgas_norm))// &
+          & ',"bh_spin_direction":['//trim(agn_json_real(bhspin(isink,1)))//','// &
+          & trim(agn_json_real(bhspin(isink,2)))//','//trim(agn_json_real(bhspin(isink,3)))//']'// &
+          & ',"bh_spin_magnitude":'//trim(agn_json_real(spinmag(isink)))// &
+          & ',"bh_angular_momentum_cgs":['//trim(agn_json_real(jbh_physical(1)))//','// &
+          & trim(agn_json_real(jbh_physical(2)))//','// &
+          & trim(agn_json_real(jbh_physical(3)))//']'// &
+          & ',"bh_angular_momentum_norm_cgs":'//trim(agn_json_real(jbh_physical_norm))// &
+          & ',"spin_gas_angle_rad":'//trim(agn_json_optional(angle_rad,angle_valid))// &
+          & ',"spin_gas_angle_deg":'//trim(agn_json_optional(angle_deg,angle_valid))// &
+          & ',"bondi_rate_code":'//trim(agn_json_real(bondi_rate))// &
+          & ',"eddington_rate_code":'//trim(agn_json_real(edd_rate))// &
+          & ',"inflow_rate_code":'//trim(agn_json_real(inflow_rate))// &
+          & ',"inflow_rate_msun_per_yr":'//trim(agn_json_real(mdot_msun_yr))// &
+          & ',"eddington_ratio":'//trim(agn_json_real(edd_ratio))// &
+          & ',"coarse_bondi_supply_mass_code":'// &
+          & trim(agn_json_real(dMBH_coarse(isink)))// &
+          & ',"coarse_eddington_limit_mass_code":'// &
+          & trim(agn_json_real(dMEd_coarse(isink)))// &
+          & ',"coarse_accreted_bh_mass_code":'//trim(agn_json_real(dMsmbh(isink)))// &
+          & ',"coarse_eddington_ratio":'//trim(agn_json_real(coarse_edd_ratio))// &
+          & ',"raw_radiative_efficiency":'//trim(agn_json_real(raw_epsilon))// &
+          & ',"radiative_efficiency":'//trim(agn_json_real(epsilon_r))// &
+          & ',"effective_radiative_efficiency":'//trim(agn_json_real(epsilon_eff))// &
+          & ',"efficiency_status":'//trim(agn_json_int(efficiency_status))// &
+          & ',"efficiency_status_name":"'//trim(efficiency_status_text)//'"'// &
+          & ',"efficiency_mode":"'//trim(efficiency_mode_text)//'"'// &
+          & ',"efficiency_contract_ok":'//trim(agn_json_logical(efficiency_contract_ok))// &
+          & ',"bolometric_luminosity_erg_s":'//trim(agn_json_real(luminosity))// &
+          & ',"feedback_mode":"'//trim(feedback_mode)//'"'// &
+          & ',"feedback_energy_deferred":'//trim(agn_json_logical(Esave(isink)>0d0))// &
+          & ',"disk_model":"coherent_episode"'// &
+          & ',"disk_model_valid":'//trim(agn_json_logical(disk_valid))// &
+          & ',"disk_episode_mass_g":'//trim(agn_json_optional(disk_mass_g,disk_valid))// &
+          & ',"disk_episode_mass_msun":'//trim(agn_json_optional(disk_mass_msun,disk_valid))// &
+          & ',"disk_viscous_time_yr":'//trim(agn_json_optional(t_nu1,disk_valid))// &
+          & ',"disk_warp_radius_rg":'//trim(agn_json_optional(rwarp,disk_valid))// &
+          & ',"disk_self_gravity_radius_rg":'// &
+          & trim(agn_json_optional(rsg,disk_valid .and. selfgrav))// &
+          & ',"saved_feedback_energy_code":'//trim(agn_json_real(Esave(isink)))// &
+          & ',"mean_gas_density_code":'//trim(agn_json_real(d_avgptr(isink)))// &
+          & ',"mean_sound_speed_code":'//trim(agn_json_real(c_avgptr(isink)))// &
+          & ',"gas_relative_speed_code":'//trim(agn_json_real(v_avgptr(isink)))// &
+          & ',"unit_mass_cgs":'//trim(agn_json_real(scale_m))// &
+          & ',"unit_time_cgs":'//trim(agn_json_real(scale_t))//'}'
+     if(ios /= 0) call agn_dump_io_fatal('write',ios,iomsg)
+  enddo
+
+  flush(ilun,iostat=ios,iomsg=iomsg)
+  if(ios /= 0) call agn_dump_io_fatal('flush',ios,iomsg)
+  close(ilun,iostat=ios,iomsg=iomsg)
+  if(ios /= 0) call agn_dump_io_fatal('close',ios,iomsg)
+  last_dump_step=nstep_coarse
+
+contains
+
+  function agn_json_int(value) result(text)
+    integer,intent(in)::value
+    character(len=32)::text
+    write(text,'(I0)') value
+  end function agn_json_int
+
+  function agn_json_real(value) result(text)
+    real(dp),intent(in)::value
+    character(len=40)::text
+    if(.not.ieee_is_finite(value)) then
+       text='null'
+    else
+       write(text,'(ES24.16E3)') value
+       text=adjustl(text)
+    endif
+  end function agn_json_real
+
+  function agn_json_optional(value,available) result(text)
+    real(dp),intent(in)::value
+    logical,intent(in)::available
+    character(len=40)::text
+    if(available .and. ieee_is_finite(value)) then
+       write(text,'(ES24.16E3)') value
+       text=adjustl(text)
+    else
+       text='null'
+    endif
+  end function agn_json_optional
+
+  function agn_json_logical(value) result(text)
+    logical,intent(in)::value
+    character(len=5)::text
+    if(value) then
+       text='true'
+    else
+       text='false'
+    endif
+  end function agn_json_logical
+
+  subroutine agn_dump_io_fatal(operation,status,message)
+    character(len=*),intent(in)::operation,message
+    integer,intent(in)::status
+    write(error_unit,'(A,1X,A,1X,A,1X,I0,1X,A)') &
+         & 'FATAL: AGN coarse-state dump I/O failure during',trim(operation), &
+         & trim(agn_coarse_dump_file),status,trim(message)
+    call clean_stop
+  end subroutine agn_dump_io_fatal
+
+end subroutine dump_agn_coarse_state
 !################################################################
 !################################################################
 !################################################################
@@ -2053,6 +2662,11 @@ subroutine kjhan_create_cloud(ilevel)
   if(numbtot(1,ilevel)==0)return
   if(verbose)write(*,111)ilevel
 
+  if(nsinkmax>0)then
+     if(.not.allocated(canonical_sink_part))allocate(canonical_sink_part(nsinkmax))
+     canonical_sink_part=0
+  endif
+
   if(cosmo.and.pic.and.npartmax_auto)then
      ! Cloud creation below may run in an OpenMP region.  Count its complete
      ! demand first and grow here, before entering that region, so remove_free
@@ -2080,24 +2694,11 @@ subroutine kjhan_create_cloud(ilevel)
 #if NDIM==3
   end do
 #endif
-     ncloud_needed=0
-     do icpu=1,ncpu
-        if(numbl(icpu,ilevel)==0)cycle
-        igrid=headl(icpu,ilevel)
-        do jgrid=1,numbl(icpu,ilevel)
-           npart1=numbp(igrid)
-           if(npart1>0)then
-              ipart=headp(igrid)
-              do jpart=1,npart1
-                 next_part=nextp(ipart)
-                 if(ptypep(ipart)==PTYPE_SINK .and. idp(ipart).ge.-nsinkmax) &
-                      ncloud_needed=ncloud_needed+ncloud-1
-                 ipart=next_part
-              end do
-           endif
-           igrid=next(igrid)
-        end do
-     end do
+     ! kjhan_kill_cloud leaves one canonical particle per sink. Do not scan
+     ! headl here: its local/virtual representation can duplicate particles.
+     ! The cloud demand is therefore the global sink count times the number
+     ! of non-central cloud particles.
+     ncloud_needed=nsink*(ncloud-1)
      if(ncloud_needed>numbp_free)then
         call grow_particle_bundle(npartmax-numbp_free+ncloud_needed)
      endif
@@ -2260,6 +2861,14 @@ subroutine kjhan_mk_cloud(ind_grid,ind_part,ind_grid_part,ng,np,ilevel)
 #if NDIM==3
   end do
 #endif
+
+  if(nsinkmax>0)then
+     if(.not.allocated(canonical_sink_part))allocate(canonical_sink_part(nsinkmax))
+     do j=1,np
+        ksink=-idp(ind_part(j))
+        if(ksink>=1 .and. ksink<=nsink)canonical_sink_part(ksink)=ind_part(j)
+     enddo
+  endif
 
 
 
@@ -2480,11 +3089,16 @@ subroutine kjhan_rm_cloud(ind_grid,ind_part,ind_grid_part,ng,np,ilevel)
 
   do j=1,np
      ksink=-idp(ind_part(j))
-     r2=0d0
-     do idim=1,ndim
-        r2=r2+(xp(ind_part(j),idim)-xsink(ksink,idim))**2
-     end do
-     ok(j)=r2>r2_eps
+     if(ksink>=1 .and. ksink<=nsink)then
+        r2=0d0
+        do idim=1,ndim
+           r2=r2+(xp(ind_part(j),idim)-xsink(ksink,idim))**2
+        end do
+        ok(j)=r2>r2_eps
+     else
+        ! A stale/free slot is not a valid canonical sink or cloud member.
+        ok(j)=.true.
+     endif
   end do
 
   ! Remove particles from parent linked list
@@ -2514,6 +3128,7 @@ subroutine bondi_hoyle(ilevel)
   !------------------------------------------------------------------------
   integer::igrid,jgrid,ipart,jpart,next_part,idim,info
   integer::i,ig,ip,npart1,npart2,icpu,nx_loc,isink
+  logical::is_canonical
   integer::npack,ip_buf
   real(dp),allocatable,dimension(:)::sink_sbuf,sink_rbuf
   integer(i8b):: ksink
@@ -2523,9 +3138,13 @@ subroutine bondi_hoyle(ilevel)
   common /openmp_b_h/ ind_grid, ind_part, ind_grid_part
 !$omp threadprivate(/openmp_b_h/)
   integer, dimension(:), allocatable:: nparticles, ptrhead
-  integer:: mythread, nthreads,npart3
+  integer:: mythread, nthreads,npart3,ithread
+  integer::agn_stencil_status
+  character(len=8)::agn_stencil_env
   common /omp1_threads/ mythread
 !$omp threadprivate(/omp1_threads/)
+  real(dp),allocatable::density_thread(:,:,:)
+  logical::trace_agn_stencil
 
   real(dp)::r2,dx_loc,dx_min,scale
   real(dp)::dx,factG,pi
@@ -2551,6 +3170,12 @@ subroutine bondi_hoyle(ilevel)
 !$omp end parallel
 ! allocate(Pind_grid(1:nvector, 0: nthreads-1), Pind_part(1:nvector, 0: nthreads-1),Pind_grid_part(1:nvector, 0: nthreads-1))
   allocate(nparticles(0:nthreads-1), ptrhead(0:nthreads-1))
+  allocate(density_thread(1:max(nsink,1),1:3+ndim,0:nthreads-1))
+  density_thread=0d0
+  trace_agn_stencil=.false.
+  call get_environment_variable('SNRT_AGN_RESTART_STENCIL_TRACE',agn_stencil_env, &
+       status=agn_stencil_status)
+  trace_agn_stencil=agn_stencil_status==0.and.trim(agn_stencil_env)=='1'
 !!$omp parallel
 ! ind_grid => Pind_grid(:, mythread)
 ! ind_part => Pind_part(:, mythread)
@@ -2580,7 +3205,7 @@ subroutine bondi_hoyle(ilevel)
 
      call pthreadLinkedList(headl(icpu,ilevel), numbl(icpu,ilevel), nthreads, nparticles, ptrhead, next)
 !$omp parallel private(idim,npart3,igrid,jgrid, npart1, npart2, ipart,jpart,next_part, &
-!$omp              isink, r2,ip,ig,ksink)
+!$omp              isink, r2,ip,ig,ksink,is_canonical)
      npart3 = nparticles(mythread)
      igrid = ptrhead(mythread)
 
@@ -2590,23 +3215,30 @@ subroutine bondi_hoyle(ilevel)
        npart1=numbp(igrid)  ! Number of particles in the grid
        npart2=0
 
-       ! Count only sink particles
+       ! Count only canonical sink particles. Cloud-only grids must not
+       ! consume entries in ind_grid while the canonical list is gathered.
        if(npart1>0)then
           ipart=headp(igrid)
           ! Loop over particles
           do jpart=1,npart1
              ! Save next particle   <--- Very important !!!
              next_part=nextp(ipart)
+             is_canonical=.false.
              if(ptypep(ipart)==PTYPE_SINK .and. idp(ipart).ge.-nsinkmax)then
                ksink=-idp(ipart)
-               r2=0.0
-               do idim=1,ndim
-                  r2=r2+(xp(ipart,idim)-xsink(ksink,idim))**2
-               end do
-               if(r2==0.0)then
-                  npart2=npart2+1
+               if(ksink>=1 .and. ksink<=nsink)then
+                  if(allocated(canonical_sink_part))then
+                     is_canonical=(canonical_sink_part(ksink)==ipart)
+                  else
+                     r2=0.0
+                     do idim=1,ndim
+                        r2=r2+(xp(ipart,idim)-xsink(ksink,idim))**2
+                     end do
+                     is_canonical=(r2==0.0)
+                  endif
                end if
              endif
+             if(is_canonical)npart2=npart2+1
              ipart=next_part  ! Go to next particle
           end do
        endif
@@ -2621,13 +3253,21 @@ subroutine bondi_hoyle(ilevel)
              ! Save next particle   <--- Very important !!!
              next_part=nextp(ipart)
              ! Select only sink particles
+             is_canonical=.false.
              if(ptypep(ipart)==PTYPE_SINK .and. idp(ipart).ge.-nsinkmax)then
                ksink=-idp(ipart)
-               r2=0.0
-               do idim=1,ndim
-                  r2=r2+(xp(ipart,idim)-xsink(ksink,idim))**2
-               end do
-               if(r2==0.0)then
+               if(ksink>=1 .and. ksink<=nsink)then
+                  if(allocated(canonical_sink_part))then
+                     is_canonical=(canonical_sink_part(ksink)==ipart)
+                  else
+                     r2=0.0
+                     do idim=1,ndim
+                        r2=r2+(xp(ipart,idim)-xsink(ksink,idim))**2
+                     end do
+                     is_canonical=(r2==0.0)
+                  endif
+               endif
+               if(is_canonical)then
                   if(ig==0)then
                      ig=1
                      ind_grid(ig)=igrid
@@ -2749,7 +3389,8 @@ subroutine bondi_hoyle(ilevel)
                  ind_grid_part(ip)=ig
               endif
               if(ip==nvector)then
-                 call kjhan_average_density(ind_grid,ind_part,ind_grid_part,ig,ip,ilevel)
+                 call kjhan_average_density(ind_grid,ind_part,ind_grid_part,ig,ip,ilevel, &
+                      & density_thread(:,:,mythread),trace_agn_stencil)
                  if((.not.random_jet)) call kjhan_jet_AGN(ind_grid,ind_part,ind_grid_part,ig,ip,ilevel)
                  ip=0
                  ig=0
@@ -2762,13 +3403,31 @@ subroutine bondi_hoyle(ilevel)
         igrid=next(igrid)   ! Go to next grid
      end do
      ! End loop over grids
-     if(ip>0)call kjhan_average_density(ind_grid,ind_part,ind_grid_part,ig,ip,ilevel)
+     if(ip>0)call kjhan_average_density(ind_grid,ind_part,ind_grid_part,ig,ip,ilevel, &
+          & density_thread(:,:,mythread),trace_agn_stencil)
      if(ip>0 .and.(.not.random_jet)) call kjhan_jet_AGN(ind_grid,ind_part,ind_grid_part,ig,ip,ilevel)
 #ifndef OMP_TEST
 !$omp end parallel
 #endif
 12  end do
   ! End loop over cpus
+
+  ! Deterministic reduction of thread-private cloud samples.  Keeping the
+  ! particle interpolation outside a global critical lets independent sink
+  ! clouds progress concurrently.
+  wdens=0d0; wvol=0d0; wc2=0d0; wmom=0d0
+  !$omp parallel do schedule(static) private(isink,ithread)
+  do isink=1,nsink
+     do ithread=0,nthreads-1
+        wdens(isink)=wdens(isink)+density_thread(isink,1,ithread)
+        wvol (isink)=wvol (isink)+density_thread(isink,2,ithread)
+        wc2  (isink)=wc2  (isink)+density_thread(isink,3,ithread)
+        wmom(isink,1:ndim)=wmom(isink,1:ndim) &
+             & +density_thread(isink,4:3+ndim,ithread)
+     end do
+  end do
+  !$omp end parallel do
+  deallocate(density_thread)
 
   if(random_jet)then
      if(myid==1)then
@@ -2870,7 +3529,7 @@ subroutine kjhan_bondi_velocity(ind_grid,ind_part,ind_grid_part,ng,np,ilevel)
   ! It computes the gas velocity and soud speed in the cell
   ! each sink particle sits in.
   !-----------------------------------------------------------------------
-  integer::i,j,idim,nx_loc,isink
+  integer::i,j,jbad,idim,nx_loc,isink
   integer(i8b):: ksink
   real(dp)::xxx,mmm,r2,v2,c2,d,u,v,w,e,bx1,bx2,by1,by2,bz1,bz2
   real(dp)::dx,dx_loc,scale,vol_loc
@@ -2951,17 +3610,21 @@ subroutine kjhan_bondi_velocity(ind_grid,ind_part,ind_grid_part,ng,np,ilevel)
 
   ! Check for illegal moves
   error=.false.
+  jbad=0
   do idim=1,ndim
      do j=1,np
-       if(x(j,idim)<=0.0D0.or.x(j,idim)>=6.0D0)error=.true.
+       if(x(j,idim)<=0.0D0.or.x(j,idim)>=6.0D0)then
+          error=.true.
+          if(jbad==0)jbad=j
+       endif
      end do
   end do
   if(error)then
      write(*,*)'problem in kjhan_bondi_velocity'
      write(*,*)ilevel,ng,np
-     write(*,*)-idp(ind_part(j))
-     write(*,*)x(j,1:3)
-     write(*,*)vp(ind_part(j),1:3)
+     write(*,*)-idp(ind_part(jbad))
+     write(*,*)x(jbad,1:3)
+     write(*,*)vp(ind_part(jbad),1:3)
      stop
   end if
 
@@ -3053,7 +3716,8 @@ end subroutine kjhan_bondi_velocity
 !################################################################
 !################################################################
 !################################################################
-subroutine kjhan_average_density(ind_grid,ind_part,ind_grid_part,ng,np,ilevel)
+subroutine kjhan_average_density(ind_grid,ind_part,ind_grid_part,ng,np,ilevel, &
+     & density_thread,trace_stencil)
   use amr_commons
   use pm_commons
   use hydro_commons
@@ -3061,15 +3725,18 @@ subroutine kjhan_average_density(ind_grid,ind_part,ind_grid_part,ng,np,ilevel)
 #include "amr_index.h"
   implicit none
   integer, intent(in)::ng,np,ilevel
+  logical, intent(in)::trace_stencil
   integer,dimension(1:nvector), intent(in)::ind_grid
   integer,dimension(1:nvector), intent(in)::ind_grid_part,ind_part
+  real(dp),dimension(1:max(nsink,1),1:3+ndim),intent(inout)::density_thread
   !-----------------------------------------------------------------------
   ! This routine is called by subroutine bondi_hoyle. Each cloud particle
   ! reads up the value of density, sound speed and velocity from its
   ! position in the grid.
   !-----------------------------------------------------------------------
   logical::error
-  integer::i,j,ind,idim,nx_loc,isink
+  integer::i,j,ind,idim,nx_loc,isink,donor_grid,donor_owner,donor_level,trace_cell_index
+  integer::donor_child,donor_grid_key(1:3)
   integer(i8b):: ksink
   real(dp)::dx,length,scale,weight,r2
   ! Grid-based arrays
@@ -3087,6 +3754,9 @@ subroutine kjhan_average_density(ind_grid,ind_part,ind_grid_part,ng,np,ilevel)
   real(dp),dimension(1:3)::skip_loc
   real(dp)::u,v,w,d,e,v2,c2
   real(dp)::bx1,bx2,by1,by2,bz1,bz2
+  real(dp)::trace_xyz(1:ndim),trace_rho,trace_e,trace_c2,trace_v2
+  real(dp)::trace_momentum(1:ndim)
+  real(dp)::trace_axis_weight(1:ndim)
 
   ! Mesh spacing in that level
   dx=0.5D0**ilevel
@@ -3363,7 +4033,6 @@ subroutine kjhan_average_density(ind_grid,ind_part,ind_grid_part,ng,np,ilevel)
         c2gas(j)=c2gas(j)+d*c2*vol(j,ind)
      end do
   end do
-!$omp critical (average_density)
   do j=1,np
      ksink=-idp(ind_part(j))
      r2=0d0
@@ -3371,25 +4040,411 @@ subroutine kjhan_average_density(ind_grid,ind_part,ind_grid_part,ng,np,ilevel)
         r2=r2+(xp(ind_part(j),idim)-xsink(ksink,idim))**2
      end do
      weight=exp(-r2/r2k(ksink))
-     wdens(ksink)=wdens(ksink)+weight*dgas(j)
-     wmom(ksink,1)=wmom(ksink,1)+weight*ugas(j)
-     wmom(ksink,2)=wmom(ksink,2)+weight*vgas(j)
-     wmom(ksink,3)=wmom(ksink,3)+weight*wgas(j)
-     wc2  (ksink)=wc2  (ksink)+weight*c2gas(j)
-     wvol (ksink)=wvol (ksink)+weight
+#if NDIM==3
+     if(trace_stencil.and.nstep_coarse==2.and.ilevel==3)then
+        do ind=1,twotondim
+           trace_rho=uold(indp(j,ind),1)
+           trace_momentum(1:ndim)=uold(indp(j,ind),2:ndim+1)/trace_rho
+           trace_e=uold(indp(j,ind),ndim+2)/trace_rho
+           trace_v2=sum(trace_momentum(1:ndim)**2)
+           trace_e=trace_e-0.5d0*trace_v2
+#ifdef SOLVERmhd
+           bx1=uold(indp(j,ind),6)
+           by1=uold(indp(j,ind),7)
+           bz1=uold(indp(j,ind),8)
+           bx2=uold(indp(j,ind),nvar+1)
+           by2=uold(indp(j,ind),nvar+2)
+           bz2=uold(indp(j,ind),nvar+3)
+           trace_e=trace_e-0.125d0*((bx1+bx2)**2+(by1+by2)**2+(bz1+bz2)**2)/trace_rho
+#endif
+           trace_c2=max(gamma*(gamma-1d0)*trace_e,smallc**2)
+           if(ok(j))then
+              donor_level=ilevel
+              donor_grid=igrid(j,ind)
+           else
+              donor_level=ilevel-1
+              donor_grid=nbors_father_grids(ind_grid_part(j),kg(j,ind))
+           endif
+           donor_owner=-1
+           donor_child=ICHILD_OF(indp(j,ind))
+           donor_grid_key=0
+           if(donor_grid>0)then
+              donor_owner=cpu_map(donor_grid)
+              do idim=1,ndim
+                 donor_grid_key(idim)=nint(xg(donor_grid,idim)/(0.5d0**donor_level))
+              enddo
+           endif
+           do idim=1,ndim
+              if(btest(ind-1,idim-1))then
+                 trace_cell_index=id(j,idim)
+                 trace_axis_weight(idim)=dd(j,idim)
+              else
+                 trace_cell_index=ig(j,idim)
+                 trace_axis_weight(idim)=dg(j,idim)
+              endif
+              if(ok(j))then
+                 trace_xyz(idim)=x0(ind_grid_part(j),idim) &
+                      +(dble(trace_cell_index)+0.5d0)*dx
+              else
+                 trace_xyz(idim)=x0(ind_grid_part(j),idim) &
+                      +(2d0*dble(trace_cell_index)+1d0)*dx
+              endif
+           enddo
+           write(*,'(A,5(1X,I0),A,5(1X,I0),A,5(1X,I0),A,3(1X,ES24.16),A,3(1X,ES24.16),A,14(1X,ES24.16))') &
+                'SNRT_AGN_RESTART_STENCIL',myid,nstep_coarse,ilevel,ksink,idp(ind_part(j)), &
+                ' donor(level,grid,cell_addr,owner,ghost)=',donor_level,donor_grid, &
+                indp(j,ind),donor_owner,merge(1,0,donor_owner/=myid), &
+                ' donor_key(level,ix,iy,iz,child)=',donor_level,donor_grid_key,donor_child, &
+                ' cell_xyz=',trace_xyz(1),trace_xyz(2),trace_xyz(3), &
+                ' particle_xyz=',xp(ind_part(j),1),xp(ind_part(j),2),xp(ind_part(j),3), &
+                ' rho/mom_xyz/Econs/eint/c2/CICxyz/CIC/Gaussian/rho_c/c2_c=', &
+                trace_rho,uold(indp(j,ind),2),uold(indp(j,ind),3),uold(indp(j,ind),4), &
+                uold(indp(j,ind),ndim+2),trace_e,trace_c2,trace_axis_weight(1), &
+                trace_axis_weight(2),trace_axis_weight(3),vol(j,ind),weight, &
+                trace_rho*vol(j,ind)*weight,trace_rho*trace_c2*vol(j,ind)*weight
+        enddo
+     endif
+#endif
+     density_thread(ksink,1)=density_thread(ksink,1)+weight*dgas(j)
+     density_thread(ksink,2)=density_thread(ksink,2)+weight
+     density_thread(ksink,3)=density_thread(ksink,3)+weight*c2gas(j)
+     density_thread(ksink,4)=density_thread(ksink,4)+weight*ugas(j)
+#if NDIM>1
+     density_thread(ksink,5)=density_thread(ksink,5)+weight*vgas(j)
+#endif
+#if NDIM>2
+     density_thread(ksink,6)=density_thread(ksink,6)+weight*wgas(j)
+#endif
   end do
-!$omp end critical (average_density)
 
 end subroutine kjhan_average_density
 !################################################################
 !################################################################
+
+subroutine snrt_agn_restart_hydro_fingerprint(stage)
+  use amr_commons
+  use hydro_commons
+#include "amr_index.h"
+  implicit none
+  character(len=*),intent(in)::stage
+  character(len=8)::trace_env
+  integer::env_status,ilevel,igrid_index,igrid,ind,idim,cell,owner,grid_key(1:3)
+  real(dp)::dx,cell_xyz(1:3),rho,velocity(1:3),eint,c2,state(1:7)
+  real(dp)::bx1,by1,bz1,bx2,by2,bz2
+
+  call get_environment_variable('SNRT_AGN_RESTART_STENCIL_TRACE',trace_env, &
+       status=env_status)
+  if(env_status/=0.or.trim(trace_env)/='1')return
+  if(nstep_coarse/=2)return
+  if(.not.allocated(active))return
+
+  do ilevel=2,min(3,nlevelmax)
+     if(active(ilevel)%ngrid<=0)cycle
+     dx=0.5d0**ilevel
+     do igrid_index=1,active(ilevel)%ngrid
+        igrid=active(ilevel)%igrid(igrid_index)
+        owner=cpu_map(igrid)
+        grid_key=0
+        cell_xyz=0d0
+        do idim=1,ndim
+           grid_key(idim)=nint(xg(igrid,idim)/dx)
+        enddo
+        do ind=1,twotondim
+           cell=ICELL_OF(igrid,ind)
+           rho=uold(cell,1)
+           velocity=0d0
+           velocity(1:ndim)=uold(cell,2:ndim+1)/rho
+           eint=uold(cell,ndim+2)/rho-0.5d0*sum(velocity**2)
+#ifdef SOLVERmhd
+           bx1=uold(cell,6)
+           by1=uold(cell,7)
+           bz1=uold(cell,8)
+           bx2=uold(cell,nvar+1)
+           by2=uold(cell,nvar+2)
+           bz2=uold(cell,nvar+3)
+           eint=eint-0.125d0*((bx1+bx2)**2+(by1+by2)**2+(bz1+bz2)**2)/rho
+#endif
+           c2=max(gamma*(gamma-1d0)*eint,smallc**2)
+           do idim=1,ndim
+              if(btest(ind-1,idim-1))then
+                 cell_xyz(idim)=xg(igrid,idim)+0.5d0*dx
+              else
+                 cell_xyz(idim)=xg(igrid,idim)-0.5d0*dx
+              endif
+           enddo
+           state(1)=rho
+           state(2:4)=velocity
+           state(5)=uold(cell,ndim+2)
+           state(6)=eint
+           state(7)=c2
+           write(*,'(A,A,6(A,I0),A,3(1X,I0),A,3(1X,ES25.16),A,7(1X,ES25.16))') &
+                'SNRT_AGN_RESTART_HYDRO stage=',trim(stage), &
+                ' rank=',myid,' step=',nstep_coarse,' level=',ilevel,' owner=',owner, &
+                ' grid=',igrid,' child=',ind,' grid_key(ix,iy,iz)=',grid_key, &
+                ' cell_xyz=',cell_xyz,' rho/vx/vy/vz/E/eint/c2=',state
+        enddo
+     enddo
+  enddo
+end subroutine snrt_agn_restart_hydro_fingerprint
+!################################################################
+!################################################################
+subroutine snrt_agn_restart_donor_snapshot(stage)
+  use amr_commons
+  use hydro_commons
+  use poisson_commons, only: f
+#include "amr_index.h"
+  implicit none
+  character(len=*),intent(in)::stage
+  character(len=8)::trace_env,donor_env
+  character(len=64)::target_env
+  character(len=1024)::key_file,key_line
+  character(len=160)::input_error
+  integer,parameter::max_donor_keys=4096
+  integer::env_status,key_status,target_status,unit,ios,nkeys,k,ilevel,igrid_index,igrid
+  integer::idim,ind,cell,owner,copy_kind,grid_key(1:3),extra,icpu,nremote,remote_index
+  integer::target_oct(1:3),target_count
+  integer::donor_keys(1:6,1:max_donor_keys)
+  logical::found(1:max_donor_keys),target_enabled
+  logical::bad_input
+  real(dp)::dx,rho,velocity(1:3),eint,c2,state(1:7),force(1:3)
+  real(dp)::bx1,by1,bz1,bx2,by2,bz2
+
+  donor_env=''
+  call get_environment_variable('SNRT_AGN_RESTART_DONOR_SNAPSHOT',donor_env, &
+       status=env_status)
+  if(env_status/=0.or.trim(donor_env)/='1')then
+     ! Preserve the earlier coupled diagnostic switch for existing run scripts.
+     trace_env=''
+     call get_environment_variable('SNRT_AGN_RESTART_STENCIL_TRACE',trace_env, &
+          status=env_status)
+     if(env_status/=0)return
+     if(trim(trace_env)/='1')return
+  endif
+  target_env=''
+  call get_environment_variable('SNRT_AGN_RESTART_DONOR_OCT',target_env, &
+       status=target_status)
+  target_enabled=target_status==0.and.len_trim(target_env)>0
+  target_oct=0
+  if(target_enabled)then
+     read(target_env,*,iostat=ios)target_oct
+     if(ios/=0)then
+        if(myid==1)write(*,'(A,A)')'SNRT_AGN_RESTART_DONOR_OCT invalid: ',trim(target_env)
+        call clean_stop
+        return
+     endif
+     read(target_env,*,iostat=ios)target_oct,extra
+     if(ios>=0.or.any(target_oct<0))then
+        if(myid==1)write(*,'(A,A)')'SNRT_AGN_RESTART_DONOR_OCT invalid: ',trim(target_env)
+        call clean_stop
+        return
+     endif
+     if(trim(stage)/='pre_gravity_sync'.and.trim(stage)/='post_gravity_sync'.and. &
+          trim(stage)/='pre_level3_recursion'.and. &
+          index(trim(stage),'pre_level3_recursion_i')/=1.and. &
+          trim(stage)/='pre_level3_entry'.and. &
+          index(trim(stage),'pre_level3_entry_i')/=1.and. &
+          trim(stage)/='post_level3_repartition'.and. &
+          trim(stage)/='post_level3_output'.and. &
+          trim(stage)/='pre_level3_feedback_operators'.and. &
+          trim(stage)/='post_level3_kinetic_feedback'.and. &
+          trim(stage)/='post_level3_agn_feedback'.and. &
+          trim(stage)/='post_level3_create_sink'.and. &
+          trim(stage)/='post_level3_eeos'.and. &
+          trim(stage)/='post_level3_feedback'.and. &
+          trim(stage)/='post_level3_particle_sort'.and. &
+          trim(stage)/='pre_level3_negative_sync')return
+  endif
+  ! restore_hydro_hdf5 calls this before Hilbert balancing rebuilds the
+  ! reception lists. The active-cell hydro fingerprint covers this restore
+  ! boundary; defer donor/reception snapshots until post_hilbert_balance.
+  if(.not.target_enabled.and.trim(stage)=='restore_prebalance')return
+  if(nstep_coarse/=2)return
+  key_file=''
+  call get_environment_variable('SNRT_AGN_RESTART_DONOR_KEYS',key_file, &
+       status=key_status)
+  if(key_status/=0)return
+  if(len_trim(key_file)==0)return
+  open(newunit=unit,file=trim(key_file),status='old',action='read',iostat=ios)
+  if(ios/=0)then
+     bad_input=.true.
+     input_error='cannot open donor-key file: '//trim(key_file)
+  else
+     bad_input=.false.
+  endif
+  nkeys=0
+  if(.not.bad_input)then
+     do
+        read(unit,'(A)',iostat=ios)key_line
+        if(ios<0)exit
+        if(ios/=0)then
+           bad_input=.true.
+           input_error='I/O failure while reading donor-key file'
+           exit
+        endif
+        if(len_trim(key_line)==0)cycle
+        if(nkeys>=max_donor_keys)then
+           bad_input=.true.
+           input_error='donor-key file exceeds the 4096-row limit'
+           exit
+        endif
+        read(key_line,*,iostat=ios)donor_keys(:,nkeys+1)
+        if(ios/=0)then
+           bad_input=.true.
+           input_error='donor-key row must contain six integers'
+           exit
+        endif
+        read(key_line,*,iostat=ios)donor_keys(:,nkeys+1),extra
+        if(ios==0)then
+           bad_input=.true.
+           input_error='donor-key row has extra fields'
+           exit
+        else if(ios>0)then
+           bad_input=.true.
+           input_error='donor-key row has malformed trailing content'
+           exit
+        endif
+        nkeys=nkeys+1
+     enddo
+     close(unit)
+  endif
+  if(.not.bad_input.and.ncpu/=2)then
+     bad_input=.true.
+     input_error='donor-key masks are valid only for the recorded MPI2 run'
+  endif
+  if(.not.bad_input.and.nkeys/=462)then
+     bad_input=.true.
+     input_error='expected exactly 462 unique level-3 donor cells'
+  endif
+  if(.not.bad_input)then
+     do k=1,nkeys
+        if(donor_keys(1,k)<1.or.donor_keys(1,k)>3.or.donor_keys(2,k)/=3.or. &
+             donor_keys(3,k)<0.or.donor_keys(4,k)<0.or.donor_keys(5,k)<0.or. &
+             donor_keys(6,k)<1.or.donor_keys(6,k)>twotondim)then
+           bad_input=.true.
+           input_error='donor-key mask, level, coordinate, or child is out of range'
+           exit
+        endif
+        do idim=1,k-1
+           if(all(donor_keys(2:6,idim)==donor_keys(2:6,k)))then
+              bad_input=.true.
+              input_error='donor-key file contains a duplicate physical cell key'
+              exit
+           endif
+        enddo
+        if(bad_input)exit
+     enddo
+  endif
+  if(.not.bad_input.and..not.allocated(active))then
+     bad_input=.true.
+     input_error='AMR active-grid lists are not initialized at donor snapshot'
+  endif
+  if(bad_input)then
+     if(myid==1)write(*,'(A,A)')'SNRT_AGN_RESTART_DONOR_KEYS invalid: ',trim(input_error)
+     call clean_stop
+     return
+  endif
+  found=.false.
+  target_count=0
+
+  do k=1,nkeys
+     if(target_enabled)then
+        if(any(donor_keys(3:5,k)/=target_oct))cycle
+        target_count=target_count+1
+     endif
+     ilevel=donor_keys(2,k)
+     dx=0.5d0**ilevel
+     do igrid_index=1,active(ilevel)%ngrid
+        igrid=active(ilevel)%igrid(igrid_index)
+        call emit_donor_copy(k,igrid,0)
+     enddo
+#ifndef WITHOUTMPI
+     do icpu=1,ncpu
+        if(icpu==myid)cycle
+        nremote=reception(icpu,ilevel)%ngrid
+        do remote_index=1,nremote
+#ifdef LIGHT_MPI_COMM
+           igrid=reception(icpu,ilevel)%pcomm%igrid(remote_index)
+#else
+           igrid=reception(icpu,ilevel)%igrid(remote_index)
+#endif
+           call emit_donor_copy(k,igrid,1)
+        enddo
+     enddo
+#endif
+     if(btest(donor_keys(1,k),myid-1).and..not.found(k)) &
+          write(*,'(A,A,A,I0,A,I0,A,6(1X,I0))') &
+          'SNRT_AGN_RESTART_DONOR missing stage=',trim(stage),' rank=',myid, &
+          ' step=',nstep_coarse,' consumer_mask/level/ix/iy/iz/child=',donor_keys(:,k)
+  enddo
+  if(target_enabled.and.target_count/=twotondim)then
+     if(myid==1)write(*,'(A,I0,A,3(1X,I0),A,I0)') &
+          'SNRT_AGN_RESTART_DONOR_OCT expected_cells=',twotondim, &
+          ' oct=',target_oct,' found=',target_count
+     call clean_stop
+     return
+  endif
+
+contains
+
+  subroutine emit_donor_copy(key_index,grid_index,storage_kind)
+    integer,intent(in)::key_index,grid_index,storage_kind
+
+    grid_key=0
+    do idim=1,ndim
+       grid_key(idim)=nint(xg(grid_index,idim)/dx)
+    enddo
+    if(any(grid_key(1:3)/=donor_keys(3:5,key_index)))return
+    ind=donor_keys(6,key_index)
+    cell=ICELL_OF(grid_index,ind)
+    owner=cpu_map(grid_index)
+    if(.not.btest(donor_keys(1,key_index),myid-1).and.owner/=myid)return
+    if(target_enabled.and.any(donor_keys(3:5,key_index)/=target_oct))return
+    rho=uold(cell,1)
+    velocity=0d0
+    if(rho>0d0)velocity(1:ndim)=uold(cell,2:ndim+1)/rho
+    eint=0d0
+    if(rho>0d0)eint=uold(cell,ndim+2)/rho-0.5d0*sum(velocity**2)
+#ifdef SOLVERmhd
+    bx1=uold(cell,6)
+    by1=uold(cell,7)
+    bz1=uold(cell,8)
+    bx2=uold(cell,nvar+1)
+    by2=uold(cell,nvar+2)
+    bz2=uold(cell,nvar+3)
+    if(rho>0d0)eint=eint-0.125d0*((bx1+bx2)**2+(by1+by2)**2+ &
+         (bz1+bz2)**2)/rho
+#endif
+    c2=max(gamma*(gamma-1d0)*eint,smallc**2)
+    state(1)=rho
+    state(2:4)=0d0
+    state(2:ndim+1)=uold(cell,2:ndim+1)
+    state(5)=uold(cell,ndim+2)
+    state(6)=eint
+    state(7)=c2
+    force=0d0
+    force(1:ndim)=f(cell,1:ndim)
+    write(*,'(A,A,A,I0,A,I0,A,I0,A,I0,A,I0,A,I0,A,I0,A,I0,A,I0,A,3(1X,I0),A,7(1X,ES25.16),A,3(1X,ES25.16),A,ES25.16)') &
+         'SNRT_AGN_RESTART_DONOR stage=',trim(stage),' rank=',myid, &
+         ' step=',nstep_coarse,' consumer_mask=',donor_keys(1,key_index), &
+         ' level=',donor_keys(2,key_index),' cpu_map_grid=',owner, &
+         ' copy_kind=',storage_kind,' grid=',grid_index,' cell_addr=',cell, &
+         ' child=',ind,' grid_key(ix,iy,iz)=',grid_key(1:3), &
+         ' rho/mx/my/mz/E/eint/c2=',state,' f_xyz=',force, &
+         ' dtnew=',dtnew(ilevel)
+    if(btest(donor_keys(1,key_index),myid-1))found(key_index)=.true.
+  end subroutine emit_donor_copy
+end subroutine snrt_agn_restart_donor_snapshot
 !################################################################
 !################################################################
 subroutine grow_bondi(ilevel)
+  use snrt_agn_efficiency, only: snrt_transport_selected
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use pm_commons
   use amr_commons
   use hydro_commons
   use cooling_module, ONLY: XH=>X, rhoc, mH, twopi
+  use omp_lib, ONLY: omp_get_thread_num, omp_get_num_threads, omp_lock_kind, &
+       & omp_init_lock
 #include "amr_index.h"
   implicit none
 #ifndef WITHOUTMPI
@@ -3408,23 +4463,65 @@ subroutine grow_bondi(ilevel)
   integer,dimension(1:nvector)::ind_grid,ind_part,ind_grid_part
   real(dp)::r2,density,volume
   real(dp)::scale_nH,scale_T2,scale_l,scale_d,scale_t,scale_v,scale_m
-  integer::ind,ivar
+  integer::ind,ivar,channel
   real(dp)::alpha,d_star,pi,factG,c2mean,nfloor,sigmav2,v2mean
   real(dp)::ZZ1,ZZ2,r_lso,epsilon_r,onethird
   real(dp),dimension(1:3)::xdum,vdum,jdum
   real(dp)::dmaccdum,cdum,vvdum,dmEdddum,mbhdum,ddum,fourpi,prefact
   integer:: mythread, nthreads,npart3
   integer,allocatable,dimension(:)::nparticles_omp,ptrhead_omp
+  integer,parameter::n_bondi_locks=4096
+  integer(omp_lock_kind),save::bondi_cell_locks(1:n_bondi_locks)
+  logical,save::bondi_locks_initialized=.false.
+  real(dp),allocatable::sink_thread(:,:,:),radiated_new(:),radiated_all(:),mechanical_new(:,:),mechanical_all(:,:)
+  integer,allocatable::accretion_error(:),accretion_notice(:,:)
+  integer::notice_sum(2),notice_all(2)
+  logical,save::notice_reported(2)=.false.
+  integer :: scalar_fields(nvar),nscalar,metal_slot,receipt_error,receipt_error_all
+  logical :: capture_radiation
+  logical :: trace_agn_restart
+  integer :: agn_trace_status,agn_trace_sink
+  character(len=8) :: agn_trace_env
 
   call MPI_BARRIER(MPI_COMM_WORLD,info)
 
   if(numbtot(1,ilevel)==0)return
 
-  !$omp parallel shared(nthreads)
+  call agn_select_scalar_fields(scalar_fields,nscalar,metal_slot,receipt_error)
+#ifndef WITHOUTMPI
+  call MPI_ALLREDUCE(receipt_error,receipt_error_all,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
+  receipt_error=receipt_error_all
+#endif
+  if(receipt_error/=0)then
+     if(myid==1)write(*,*) 'Invalid accretion constituent layout'
+     call clean_stop
+  endif
+  capture_radiation=.false.
+#ifdef SNRT
+  capture_radiation=snrt_transport_selected()
+#endif
+  trace_agn_restart=.false.
+  call get_environment_variable('SNRT_AGN_RESTART_TRACE',agn_trace_env,status=agn_trace_status)
+  trace_agn_restart=agn_trace_status==0.and.trim(agn_trace_env)=='1'
+
+  !$omp parallel shared(nthreads) private(mythread)
      mythread = omp_get_thread_num()
      if(mythread==0) nthreads = omp_get_num_threads()
   !$omp end parallel
   allocate(nparticles_omp(0:nthreads-1), ptrhead_omp(0:nthreads-1))
+  allocate(sink_thread(1:max(nsink,1),1:8+ndim,0:nthreads-1))
+  sink_thread=0d0
+  allocate(accretion_error(0:nthreads-1),accretion_notice(2,0:nthreads-1),radiated_new(nsink),radiated_all(nsink))
+  allocate(mechanical_new(3,nsink),mechanical_all(3,nsink))
+  mechanical_new=0d0; mechanical_all=0d0
+  accretion_notice=0
+  accretion_error=0; radiated_new=0d0; radiated_all=0d0
+  if(.not.bondi_locks_initialized)then
+     do i=1,n_bondi_locks
+        call omp_init_lock(bondi_cell_locks(i))
+     end do
+     bondi_locks_initialized=.true.
+  endif
   if(verbose)write(*,111)ilevel
 
   ! Conversion factor from user units to cgs units
@@ -3461,12 +4558,17 @@ subroutine grow_bondi(ilevel)
   c_avgptr=0d0;v_avgptr=0d0;d_avgptr=0d0
 
   ! Compute Bondi-Hoyle accretion rate
+  !$omp parallel do schedule(static) private(isink,density,c2mean,velocity, &
+  !$omp & volume,i,v2mean,alpha,ZZ1,ZZ2,r_lso,epsilon_r)
   do isink=1,nsink
      density=0d0
      c2mean=0d0
      velocity=0d0
      volume=0d0
      do i=levelmin,nlevelmax
+        ! A globally empty level has no donor gas. Ignore both never-filled
+        ! buffers and stale contributions left after derefinement.
+        if(numbtot(1,i)==0)cycle
         density=density+weighted_density(isink,i)
         c2mean =c2mean +weighted_c2   (isink,i)
         velocity(1)=velocity(1)+weighted_momentum(isink,i,1)
@@ -3474,28 +4576,37 @@ subroutine grow_bondi(ilevel)
         velocity(3)=velocity(3)+weighted_momentum(isink,i,3)
         volume =volume +weighted_volume (isink,i)
      end do
-     density=density/volume
-     ! --------------------------
-     ! If volume-weighted
-     ! --------------------------
-     !velocity(1:3)=velocity(1:3)/volume
-     !c2mean =c2mean /volume
-     ! --------------------------
-     ! If mass-weighted
-     ! --------------------------
-     velocity(1:3)=velocity(1:3)/volume/density
-     c2mean =c2mean /volume/density
-     ! --------------------------
-     v_avgptr(isink)=dsqrt(SUM((velocity(1:3)-vsink(isink,1:3))**2))
-     v2mean =min(SUM((velocity(1:3)-vsink(isink,1:3))**2),sigmav2)
      total_volume(isink)=volume
-     alpha=max((density/d_star)**boost_acc,1d0)
-     if(Esave(isink).eq.0d0)then
-        dMBHoverdt(isink)=alpha * fourpi *density* (factG*msink(isink))**2 &
-             & / (c2mean+v2mean)**1.5d0
+     if(volume>0d0)then
+        density=density/volume
+        ! Mass-weighted gas velocity and sound speed.
+        if(density>0d0)then
+           velocity(1:3)=velocity(1:3)/volume/density
+           c2mean=c2mean/volume/density
+        else
+           velocity(1:3)=vsink(isink,1:3)
+           c2mean=0d0
+        endif
+        v_avgptr(isink)=dsqrt(SUM((velocity(1:3)-vsink(isink,1:3))**2))
+        v2mean=min(SUM((velocity(1:3)-vsink(isink,1:3))**2),sigmav2)
+        alpha=1d0
+        if(d_star>0d0.and.density>0d0) &
+             alpha=max((density/d_star)**boost_acc,1d0)
+        if(Esave(isink)==0d0.and.agn_mechanical_pending(4,isink)==0d0.and. &
+             & density>0d0.and.c2mean+v2mean>0d0)then
+           dMBHoverdt(isink)=alpha * fourpi *density* (factG*msink(isink))**2 &
+                & / (c2mean+v2mean)**1.5d0
+        else
+           dMBHoverdt(isink)=0d0
+        endif
      else
-        ! Prevent the accretion of new material onto the BH if
-        ! energy has not been released in the previous coarse time step
+        ! No cloud contributed a gas sample.  There is no measured inflow;
+        ! leave the physical accretion rate at zero rather than forming 0/0.
+        density=0d0
+        c2mean=0d0
+        velocity(1:3)=vsink(isink,1:3)
+        v_avgptr(isink)=0d0
+        v2mean=0d0
         dMBHoverdt(isink)=0d0
      endif
 !!$     dMEdoverdt(isink)=fourpi*6.67d-8*msink(isink)*scale_m*1.66d-24/(0.1*6.652d-25*3d10) &
@@ -3517,7 +4628,13 @@ subroutine grow_bondi(ilevel)
      if(dMBHoverdt(isink)/dMEdoverdt(isink) .lt. X_floor)dMBHoverdt(isink)=f_bondi*dMBHoverdt(isink)
      c_avgptr(isink)=dsqrt(c2mean)
      d_avgptr(isink)=density
+     if(trace_agn_restart.and.myid==1)write(*,'(A,I0,A,I0,A,I0,9(1X,ES25.16))') &
+          'SNRT_AGN_RESTART_TRACE stage=grow_bondi_input sink=',isink, &
+          ' ilevel=',ilevel,' nstep_coarse=',nstep_coarse, &
+          density,volume,c2mean,velocity(1),velocity(2),velocity(3), &
+          v2mean,dMBHoverdt(isink),dMEdoverdt(isink)
   end do
+  !$omp end parallel do
 
   ! Loop over cpus
   do icpu=1,ncpu
@@ -3569,7 +4686,9 @@ subroutine grow_bondi(ilevel)
                     ind_grid_part(ip)=ig
                  endif
                  if(ip==nvector)then
-                    call accrete_bondi(ind_grid,ind_part,ind_grid_part,ig,ip,ilevel)
+                    call accrete_bondi(ind_grid,ind_part,ind_grid_part,ig,ip,ilevel, &
+                         & bondi_cell_locks,n_bondi_locks,sink_thread(:,:,mythread),nscalar, &
+                         & scalar_fields(1:nscalar),metal_slot,capture_radiation,accretion_error(mythread),accretion_notice(:,mythread))
                     ip=0
                     ig=0
                  end if
@@ -3582,17 +4701,64 @@ subroutine grow_bondi(ilevel)
         end do
         ! End loop over grids
         if(ip>0) then
-           call accrete_bondi(ind_grid,ind_part,ind_grid_part,ig,ip,ilevel)
+           call accrete_bondi(ind_grid,ind_part,ind_grid_part,ig,ip,ilevel, &
+                & bondi_cell_locks,n_bondi_locks,sink_thread(:,:,mythread),nscalar, &
+                         & scalar_fields(1:nscalar),metal_slot,capture_radiation,accretion_error(mythread),accretion_notice(:,mythread))
         endif
      !$omp end parallel
 102  end do
   ! End loop over cpus
   deallocate(nparticles_omp, ptrhead_omp)
 
+  receipt_error=maxval(accretion_error)
+#ifndef WITHOUTMPI
+  call MPI_ALLREDUCE(receipt_error,receipt_error_all,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
+  receipt_error=receipt_error_all
+#endif
+  notice_sum=sum(accretion_notice,dim=2)
+#ifndef WITHOUTMPI
+  call MPI_ALLREDUCE(notice_sum,notice_all,2,MPI_INTEGER,MPI_SUM,MPI_COMM_WORLD,info)
+  notice_sum=notice_all
+#endif
+  if(myid==1)then
+     if(notice_sum(1)>0.and..not.notice_reported(1))write(*,*) &
+          'AGN accretion skipped for finite invalid composition: ',notice_sum(1),' events; further notices suppressed'
+     if(notice_sum(2)>0.and..not.notice_reported(2))write(*,*) &
+          'AGN accretion used current donor density for zero initial reference: ',notice_sum(2), &
+          ' events; further notices suppressed'
+  endif
+  notice_reported=notice_reported.or.notice_sum>0
+  deallocate(accretion_error,accretion_notice)
+  if(receipt_error/=0)then
+     if(myid==1)write(*,*) 'Invalid accretion event rejected before donor mutation'
+     call clean_stop
+  endif
+
+  ! Deterministic per-sink reduction of thread-private accretion ledgers.
+  msink_new=0d0; vsink_new=0d0; dMBH_coarse_new=0d0; dMEd_coarse_new=0d0; dMsmbh_new=0d0
+  !$omp parallel do schedule(static) private(isink,mythread)
+  do isink=1,nsink
+     do mythread=0,nthreads-1
+        msink_new(isink)=msink_new(isink)+sink_thread(isink,1,mythread)
+        vsink_new(isink,1:ndim)=vsink_new(isink,1:ndim) &
+             & +sink_thread(isink,2:1+ndim,mythread)
+        dMBH_coarse_new(isink)=dMBH_coarse_new(isink) &
+             & +sink_thread(isink,2+ndim,mythread)
+        dMEd_coarse_new(isink)=dMEd_coarse_new(isink) &
+             & +sink_thread(isink,3+ndim,mythread)
+        dMsmbh_new(isink)=dMsmbh_new(isink) &
+             & +sink_thread(isink,4+ndim,mythread)
+        radiated_new(isink)=radiated_new(isink)+sink_thread(isink,5+ndim,mythread)
+        mechanical_new(:,isink)=mechanical_new(:,isink)+sink_thread(isink,6+ndim:8+ndim,mythread)
+     end do
+  end do
+  !$omp end parallel do
+  deallocate(sink_thread)
+
   if(nsink>0)then
 #ifndef WITHOUTMPI
-     ! Pack 7 fields: msink(1)+vsink(3)+dMBH_coarse(1)+dMEd_coarse(1)+dMsmbh(1)
-     npack = (4+ndim)*nsink
+     ! Pack 8+ndim fields: legacy receipts plus EM, heat, jet erg and jet loading mass.
+     npack = (8+ndim)*nsink
      allocate(sink_sbuf(1:npack), sink_rbuf(1:npack))
      ip_buf = 0
      sink_sbuf(ip_buf+1:ip_buf+nsink) = msink_new(1:nsink); ip_buf = ip_buf + nsink
@@ -3602,6 +4768,10 @@ subroutine grow_bondi(ilevel)
      sink_sbuf(ip_buf+1:ip_buf+nsink) = dMBH_coarse_new(1:nsink); ip_buf = ip_buf + nsink
      sink_sbuf(ip_buf+1:ip_buf+nsink) = dMEd_coarse_new(1:nsink); ip_buf = ip_buf + nsink
      sink_sbuf(ip_buf+1:ip_buf+nsink) = dMsmbh_new(1:nsink);      ip_buf = ip_buf + nsink
+     sink_sbuf(ip_buf+1:ip_buf+nsink) = radiated_new; ip_buf = ip_buf + nsink
+     do channel=1,3
+        sink_sbuf(ip_buf+1:ip_buf+nsink)=mechanical_new(channel,:); ip_buf=ip_buf+nsink
+     enddo
      call MPI_ALLREDUCE(sink_sbuf, sink_rbuf, npack, MPI_DOUBLE_PRECISION, MPI_SUM, MPI_COMM_WORLD, info)
      ip_buf = 0
      msink_all=0d0; vsink_all=0d0; dMBH_coarse_all=0d0; dMEd_coarse_all=0d0; dMsmbh_all=0d0
@@ -3612,17 +4782,39 @@ subroutine grow_bondi(ilevel)
      dMBH_coarse_all(1:nsink) = sink_rbuf(ip_buf+1:ip_buf+nsink); ip_buf = ip_buf + nsink
      dMEd_coarse_all(1:nsink) = sink_rbuf(ip_buf+1:ip_buf+nsink); ip_buf = ip_buf + nsink
      dMsmbh_all(1:nsink)      = sink_rbuf(ip_buf+1:ip_buf+nsink); ip_buf = ip_buf + nsink
+     radiated_all = sink_rbuf(ip_buf+1:ip_buf+nsink); ip_buf=ip_buf+nsink
+     do channel=1,3
+        mechanical_all(channel,:)=sink_rbuf(ip_buf+1:ip_buf+nsink); ip_buf=ip_buf+nsink
+     enddo
      deallocate(sink_sbuf, sink_rbuf)
 #else
      msink_all=msink_new
      vsink_all=vsink_new
      dMBH_coarse_all=dMBH_coarse_new
      dMEd_coarse_all=dMEd_coarse_new
-     dMsmbh_all       =dMBsmbh_new
+     dMsmbh_all       =dMsmbh_new
+     radiated_all=radiated_new
+     mechanical_all=mechanical_new
 #endif
   endif
 
-!!$omp parallel do private(isink)
+  receipt_error=0
+  if(.not.all(ieee_is_finite(radiated_all)).or.any(radiated_all<0d0))receipt_error=1
+  if(.not.all(ieee_is_finite(agn_pending_erg(1:nsink)+radiated_all)))receipt_error=1
+  if(.not.all(ieee_is_finite(mechanical_all)).or.any(mechanical_all<0d0))receipt_error=1
+  if(.not.all(ieee_is_finite(agn_mechanical_pending(1:3,1:nsink)+mechanical_all)))receipt_error=1
+#ifndef WITHOUTMPI
+  call MPI_ALLREDUCE(receipt_error,receipt_error_all,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
+  receipt_error=receipt_error_all
+#endif
+  if(receipt_error/=0)then
+     if(myid==1)write(*,*) 'Invalid reduced AGN accepted energy'
+     call clean_stop
+  endif
+  agn_pending_erg(1:nsink)=agn_pending_erg(1:nsink)+radiated_all
+  agn_mechanical_pending(1:3,1:nsink)=agn_mechanical_pending(1:3,1:nsink)+mechanical_all
+  deallocate(radiated_new,radiated_all,mechanical_new,mechanical_all)
+  !$omp parallel do schedule(static) private(isink)
   do isink=1,nsink
      vsink(isink,1:ndim)=vsink(isink,1:ndim)*msink(isink)+vsink_all(isink,1:ndim)
      msink(isink)   =msink(isink)       +msink_all(isink)
@@ -3631,11 +4823,22 @@ subroutine grow_bondi(ilevel)
      dMEd_coarse(isink)=dMEd_coarse(isink)+dMEd_coarse_all(isink)
      dMsmbh   (isink)=dMsmbh      (isink)+dMsmbh_all     (isink)
   end do
+  !$omp end parallel do
+
+  if(trace_agn_restart.and.myid==1)then
+     do agn_trace_sink=1,nsink
+        write(*,'(A,I0,A,I0,A,I0,11(1X,ES25.16))') &
+             'SNRT_AGN_RESTART_TRACE stage=grow_bondi_output sink=',agn_trace_sink, &
+             ' ilevel=',ilevel,' nstep_coarse=',nstep_coarse,msink(agn_trace_sink), &
+             dMBH_coarse(agn_trace_sink),dMEd_coarse(agn_trace_sink),dMsmbh(agn_trace_sink), &
+             Esave(agn_trace_sink),agn_pending_erg(agn_trace_sink), &
+             agn_mechanical_pending(:,agn_trace_sink),sum(sink_stat(agn_trace_sink,:,:))
+     end do
+  end if
 
   ! YDspin
   if(spin_bh)call kjhan_growspin
   ! YDspin
-
 
 111 format('  +Entering grow_bondi for level ',I2)
 
@@ -3644,20 +4847,34 @@ end subroutine grow_bondi
 !################################################################
 !################################################################
 !################################################################
-subroutine accrete_bondi(ind_grid,ind_part,ind_grid_part,ng,np,ilevel)
+subroutine accrete_bondi(ind_grid,ind_part,ind_grid_part,ng,np,ilevel, &
+     & bondi_cell_locks,n_bondi_locks,sink_thread,nscalar,scalar_fields,metal_slot,capture_radiation,receipt_error,notice)
+  use agn_feedback_deposition, only: agn_accretion_receipt, agn_accrete_scalars, agn_eddington_ratio, agn_partition_release
+  use snrt_agn_efficiency, only: snrt_agn_reference_active
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use amr_commons
   use pm_commons
   use hydro_commons
   use cooling_module, ONLY: XH=>X, rhoc, mH, twopi
+  use omp_lib, ONLY: omp_lock_kind, omp_set_lock, omp_unset_lock
 #include "amr_index.h"
   implicit none
-  integer::ng,np,ilevel
+  integer::ng,np,ilevel,n_bondi_locks
+  integer,intent(in)::nscalar,scalar_fields(nscalar),metal_slot
+  integer,intent(inout)::receipt_error,notice(2)
+  logical,intent(in)::capture_radiation
+  integer::cell_ierr
+  real(dp)::donor_row(nvar),gross_mass,radiated_erg
+  real(dp)::event_radiated(nvector),event_mechanical(3,nvector),partitioned(4)
+  logical::reference_model
   integer,dimension(1:nvector)::ind_grid
   integer,dimension(1:nvector)::ind_grid_part,ind_part
+  integer(omp_lock_kind),dimension(1:n_bondi_locks),intent(inout)::bondi_cell_locks
+  real(dp),dimension(1:max(nsink,1),1:8+ndim),intent(inout)::sink_thread
   !-----------------------------------------------------------------------
   ! This routine is called by subroutine bondi_hoyle.
   !-----------------------------------------------------------------------
-  integer::i,j,idim,nx_loc,isink
+  integer::i,j,idim,nx_loc,isink,ilock
   integer(i8b)::ksink
   real(dp)::xxx,mmm,r2,v2,c2,d,u,v,w,e,bx1,bx2,by1,by2,bz1,bz2,z
   real(dp)::dx,dx_loc,scale,vol_loc,weight,acc_mass,temp
@@ -3685,6 +4902,11 @@ subroutine accrete_bondi(ind_grid,ind_part,ind_grid_part,ng,np,ilevel)
   real(dp),dimension(1:ndim)::dpdrag,vrel,fdrag
   real(dp)::scale_nH,scale_T2,scale_l,scale_d,scale_t,scale_v,pi,d_star
   real(dp)::epsilon_r
+  logical,dimension(1:nvector)::event_ok
+  integer,dimension(1:nvector)::event_sink
+  real(dp),dimension(1:nvector)::event_mp,event_dmbh,event_dmed,event_dmsmbh
+  real(dp),dimension(1:nvector,1:ndim)::event_vp,event_momentum
+  real(dp)::dmsink_net,mp_old
 
   ! Conversion factor from user units to cgs units
   call units(scale_l,scale_t,scale_d,scale_v,scale_nH,scale_T2)
@@ -3855,19 +5077,58 @@ subroutine accrete_bondi(ind_grid,ind_part,ind_grid_part,ng,np,ilevel)
      end if
   end do
 
-  ! Remove mass from hydro cells
-  ! Critical section protects uold R-M-W against cross-grid cell races
-  ! (cloud particles from different grids can NGP-map to the same cell)
-!$omp critical (accrete_bondi_kjhan)
+  ! Build one event record per cloud particle.  The coupled hydro state
+  ! update remains atomic at cell granularity, while unrelated cells can
+  ! proceed concurrently.  Particle and sink updates are deferred until
+  ! after the cell lock is released.
+  event_radiated=0d0; event_mechanical=0d0
+  reference_model=snrt_agn_reference_active()
+  event_ok(1:np)=.false.
+  event_mp(1:np)=0d0
+  event_vp(1:np,1:ndim)=0d0
+  event_momentum(1:np,1:ndim)=0d0
+  event_dmbh(1:np)=0d0
+  event_dmed(1:np)=0d0
+  event_dmsmbh(1:np)=0d0
   do j=1,np
      if(ok(j))then
         ksink=-idp(ind_part(j))
+        event_sink(j)=ksink
         r2=0d0
         do idim=1,ndim
            r2=r2+(xp(ind_part(j),idim)-xsink(ksink,idim))**2
         end do
+        if(.not.all(ieee_is_finite([r2k(ksink),total_volume(ksink), &
+             dMBHoverdt(ksink),dMEdoverdt(ksink),dtnew(ilevel)])))then
+           if(receipt_error==0)write(*,*)'Bondi invalid inputs rank/sink/r2k/volume/rates/dt:', &
+                myid,ksink,r2k(ksink),total_volume(ksink),dMBHoverdt(ksink),dMEdoverdt(ksink),dtnew(ilevel)
+           receipt_error=1
+           cycle
+        endif
+        if(min(dMBHoverdt(ksink),dMEdoverdt(ksink))<0d0.or.dtnew(ilevel)<0d0)then
+           receipt_error=1
+           cycle
+        endif
+        if(r2k(ksink)<=0d0.or.total_volume(ksink)<=0d0)then
+           if(receipt_error==0)write(*,*)'Bondi invalid support rank/sink/r2k/volume:', &
+                myid,ksink,r2k(ksink),total_volume(ksink)
+           receipt_error=1
+           cycle
+        endif
         weight=exp(-r2/r2k(ksink))
 
+        ! A striped lock is sufficient: collisions merely serialize two
+        ! unrelated cells, whereas equal cell indices always share a lock.
+        ilock=1+mod(indp(j)-1,n_bondi_locks)
+        call omp_set_lock(bondi_cell_locks(ilock))
+
+        donor_row=uold(indp(j),1:nvar)
+        if(.not.all(ieee_is_finite(donor_row(1:ndim+2))).or.donor_row(1)<=0d0)then
+           if(receipt_error==0)write(*,*)'Bondi invalid donor rank/cell/hydro:',myid,indp(j),donor_row(1:ndim+2)
+           receipt_error=1
+           call omp_unset_lock(bondi_cell_locks(ilock))
+           cycle
+        endif
         d=uold(indp(j),1)
         u=uold(indp(j),2)/d
 #if NDIM>1
@@ -3877,9 +5138,6 @@ subroutine accrete_bondi(ind_grid,ind_part,ind_grid_part,ng,np,ilevel)
         w=uold(indp(j),4)/d
 #endif
         e=uold(indp(j),ndim+2)/d
-        if(metal)then
-           z=uold(indp(j),imetal)/d
-        endif
 
 #ifdef SOLVERmhd
         bx1=uold(indp(j),6)
@@ -3893,47 +5151,73 @@ subroutine accrete_bondi(ind_grid,ind_part,ind_grid_part,ng,np,ilevel)
         d_ini=unew(indp(j),1)
         acc_mass=min(dMBHoverdt(ksink),dMEdoverdt(ksink)) &
              & *weight/total_volume(ksink)*dtnew(ilevel)
-        dmsink=max( min(acc_mass, (d-floorB*d_ini)*vol_loc), 0d0)
         if(spin_bh)then
            epsilon_r=eps_sink(ksink)
         else
            epsilon_r=0.1d0
         endif
         if(mad_jet)then
-           if(dMBHoverdt(ksink)/dMEdoverdt(ksink).lt.X_floor)then
+           if(agn_eddington_ratio(dMBHoverdt(ksink),dMEdoverdt(ksink)).lt.X_floor)then
               ! from Benson & Babul 2009, for an ADAF
-              epsilon_r=epsilon_r*(dMBHoverdt(ksink)/(X_floor*dMEdoverdt(ksink)))
+              epsilon_r=epsilon_r*agn_eddington_ratio(dMBHoverdt(ksink),dMEdoverdt(ksink))/X_floor
            endif
         endif
-        dmsink=dmsink*(1d0-epsilon_r)
+        call agn_accretion_receipt(d,d_ini,vol_loc,acc_mass,floorB,epsilon_r, &
+             scale_d*scale_l**3,gross_mass,dmsink_net,radiated_erg,cell_ierr)
+        if(cell_ierr==0)then
+           if(d_ini==0d0)notice(2)=notice(2)+1
+           call agn_accrete_scalars(donor_row,scalar_fields,metal_slot,gross_mass,vol_loc,cell_ierr,ndim+2)
+        endif
+        if(cell_ierr/=0)then
+           if(cell_ierr==2)then
+              notice(1)=notice(1)+1
+           else
+              if(receipt_error==0)write(*,*)'Bondi invalid receipt rank/cell/status/rho/rho0/volume/request:', &
+                   myid,indp(j),cell_ierr,d,d_ini,vol_loc,acc_mass
+              receipt_error=1
+           endif
+           call omp_unset_lock(bondi_cell_locks(ilock))
+           cycle
+        endif
+        if(reference_model)then
+           call agn_partition_release(radiated_erg,dmsink_net, &
+                agn_eddington_ratio(dMBHoverdt(ksink),dMEdoverdt(ksink)),X_floor,partitioned,cell_ierr)
+           if(cell_ierr/=0)then
+              receipt_error=1
+              call omp_unset_lock(bondi_cell_locks(ilock))
+              cycle
+           endif
+           event_radiated(j)=partitioned(1)
+           event_mechanical(:,j)=partitioned(2:4)
+        else if(capture_radiation)then
+           event_radiated(j)=radiated_erg
+        endif
 
-        ! Add the accreted mass to the total accreted mass over
-        ! a coarse time step
-        dMBH_coarse_new(ksink)=dMBH_coarse_new(ksink) + &
-             & dMBHoverdt(ksink)*weight/total_volume(ksink)*dtnew(ilevel)
-        dMEd_coarse_new(ksink)=dMEd_coarse_new(ksink) + &
-             & dMEdoverdt(ksink)*weight/total_volume(ksink)*dtnew(ilevel)
-        dMsmbh_new     (ksink)=dMsmbh_new     (ksink) + dmsink
-
-        msink_new(ksink    )=msink_new(ksink  )+dmsink
-        vsink_new(ksink,1)=vsink_new(ksink,1)+dmsink*u
+        ! Save the sink ledger contribution in this event.  It is reduced
+        ! into a thread-private sink array after the hydro transaction.
+        event_dmbh(j)=dMBHoverdt(ksink)*weight/total_volume(ksink)*dtnew(ilevel)
+        event_dmed(j)=dMEdoverdt(ksink)*weight/total_volume(ksink)*dtnew(ilevel)
+        event_dmsmbh(j)=dmsink_net
+        event_momentum(j,1)=dmsink_net*u
 #if NDIM>1
-        vsink_new(ksink,2)=vsink_new(ksink,2)+dmsink*v
+        event_momentum(j,2)=dmsink_net*v
 #endif
 #if NDIM>2
-        vsink_new(ksink,3)=vsink_new(ksink,3)+dmsink*w
+        event_momentum(j,3)=dmsink_net*w
 #endif
 
-        vp(ind_part(j),1)=mp(ind_part(j))*vp(ind_part(j),1)+dmsink*u
-        vp(ind_part(j),2)=mp(ind_part(j))*vp(ind_part(j),2)+dmsink*v
-        vp(ind_part(j),3)=mp(ind_part(j))*vp(ind_part(j),3)+dmsink*w
-        mp(ind_part(j))=mp(ind_part(j))+dmsink
-        vp(ind_part(j),1)=vp(ind_part(j),1)/mp(ind_part(j))
-        vp(ind_part(j),2)=vp(ind_part(j),2)/mp(ind_part(j))
-        vp(ind_part(j),3)=vp(ind_part(j),3)/mp(ind_part(j))
+        mp_old=mp(ind_part(j))
+        event_mp(j)=mp_old+dmsink_net
+        event_vp(j,1)=(mp_old*vp(ind_part(j),1)+dmsink_net*u)/event_mp(j)
+#if NDIM>1
+        event_vp(j,2)=(mp_old*vp(ind_part(j),2)+dmsink_net*v)/event_mp(j)
+#endif
+#if NDIM>2
+        event_vp(j,3)=(mp_old*vp(ind_part(j),3)+dmsink_net*w)/event_mp(j)
+#endif
 
-        dmsink=dmsink/(1d0-epsilon_r)
-        d=d-dmsink/vol_loc
+        dmsink=gross_mass
+        d=d-gross_mass/vol_loc
 #ifdef SOLVERmhd
         e=e+0.125d0*((bx1+bx2)**2+(by1+by2)**2+(bz1+bz2)**2)/d
 #endif
@@ -3946,9 +5230,7 @@ subroutine accrete_bondi(ind_grid,ind_part,ind_grid_part,ng,np,ilevel)
         uold(indp(j),4)=d*w
 #endif
         uold(indp(j),ndim+2)=d*e
-        if(metal)then
-           uold(indp(j),imetal)=d*z
-        endif
+        uold(indp(j),scalar_fields)=donor_row(scalar_fields)
 
 
         if(drag)then
@@ -3963,9 +5245,9 @@ subroutine accrete_bondi(ind_grid,ind_part,ind_grid_part,ng,np,ilevel)
 #endif
            cgas=sqrt(gamma*(gamma-1d0)*e/d)
            ! Compute the drag force exerted by the gas on the sink particle
-           vrel(1)=vp(ind_part(j),1)-u
-           vrel(2)=vp(ind_part(j),2)-v
-           vrel(3)=vp(ind_part(j),3)-w
+           vrel(1)=event_vp(j,1)-u
+           vrel(2)=event_vp(j,2)-v
+           vrel(3)=event_vp(j,3)-w
            vnorm_rel=sqrt( vrel(1)**2 + vrel(2)**2 + vrel(3)**2 )
            mach=vnorm_rel/cgas
            alpha=max((d/d_star)**boost_drag,1d0)
@@ -3978,9 +5260,9 @@ subroutine accrete_bondi(ind_grid,ind_part,ind_grid_part,ng,np,ilevel)
            enddo
            do idim=1,ndim
               dvdrag=fdrag(idim)*dtnew(ilevel)
-              dpdrag(idim)=mp(ind_part(j))*dvdrag
-              vp(ind_part(j),idim)=vp(ind_part(j),idim)+dvdrag
-              vsink_new(ksink,idim)=vsink_new(ksink,idim)+dvdrag*mp(ind_part(j))
+              dpdrag(idim)=event_mp(j)*dvdrag
+              event_vp(j,idim)=event_vp(j,idim)+dvdrag
+              event_momentum(j,idim)=event_momentum(j,idim)+dpdrag(idim)
            enddo
 
            ekk=0.0d0
@@ -3997,10 +5279,29 @@ subroutine accrete_bondi(ind_grid,ind_part,ind_grid_part,ng,np,ilevel)
            uold(indp(j),ndim+2)=e
 
         endif
+        event_ok(j)=.true.
+        call omp_unset_lock(bondi_cell_locks(ilock))
      endif
 
   end do
-!$omp end critical (accrete_bondi_kjhan)
+
+  ! The cloud particles are unique entries in the linked lists, and this
+  ! sink ledger belongs to the calling thread.  No atomics are required.
+  do j=1,np
+     if(event_ok(j))then
+        ksink=event_sink(j)
+        mp(ind_part(j))=event_mp(j)
+        vp(ind_part(j),1:ndim)=event_vp(j,1:ndim)
+        sink_thread(ksink,1)=sink_thread(ksink,1)+event_dmsmbh(j)
+        sink_thread(ksink,2:1+ndim)=sink_thread(ksink,2:1+ndim) &
+             & +event_momentum(j,1:ndim)
+        sink_thread(ksink,2+ndim)=sink_thread(ksink,2+ndim)+event_dmbh(j)
+        sink_thread(ksink,3+ndim)=sink_thread(ksink,3+ndim)+event_dmed(j)
+        sink_thread(ksink,4+ndim)=sink_thread(ksink,4+ndim)+event_dmsmbh(j)
+        sink_thread(ksink,5+ndim)=sink_thread(ksink,5+ndim)+event_radiated(j)
+        sink_thread(ksink,6+ndim:8+ndim)=sink_thread(ksink,6+ndim:8+ndim)+event_mechanical(:,j)
+     endif
+  end do
 
 end subroutine accrete_bondi
 !################################################################
@@ -5550,6 +6851,10 @@ end subroutine kjhan_growspin
 !###########################################################
 !###########################################################
 subroutine AGN_feedback
+  use agn_feedback_deposition, only: agn_eddington_ratio, agn_reference_event, agn_reference_commit, agn_heat_ready, &
+       agn_reference_receiver_ready, agn_reference_jet_speed_ok
+  use snrt_agn_efficiency, only: snrt_transport_selected, snrt_agn_reference_active
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use amr_commons
   use pm_commons
   use hydro_commons
@@ -5560,32 +6865,104 @@ subroutine AGN_feedback
   ! Yohan Dubois, December 15th, 2010
   !----------------------------------------------------------------------
   ! local constants
-  integer::nAGN,iAGN,ilevel,ivar,info
+  integer::nAGN,iAGN,ilevel,ivar,info,feedback_error,feedback_error_all
+  integer::nscalar,metal_slot,fields_work(nvar)
+  integer,allocatable::scalar_fields(:)
 #ifndef WITHOUTMPI
   include 'mpif.h'
 #endif
   logical ,dimension(:),allocatable::ok_blast_agn
   integer ,dimension(:),allocatable::ind_blast,iAGN_myid
-  real(dp),dimension(:),allocatable::mAGN,ZAGN,vol_gas,mass_gas,vol_blast,mass_blast,psy_norm
+  real(dp),dimension(:),allocatable::mAGN,vol_gas,mass_gas,vol_blast,mass_blast
   real(dp),dimension(:),allocatable::dMBH_AGN,dMEd_AGN,dMsmbh_AGN,EsaveAGN,Msmbh,spinmagAGN,eps_AGN
-  real(dp),dimension(:,:),allocatable::xAGN,vAGN,jAGN
+  real(dp),dimension(:,:),allocatable::xAGN,vAGN,jAGN,vloadAGN,cloadAGN,psy_norm
+  real(dp),dimension(:,:),allocatable::reference_pending
+  real(dp),dimension(:,:),allocatable::reference_pending_send,reference_pending_all
+  real(dp),dimension(:),allocatable::reference_energy,reference_load,reference_deferred,reference_deferred_all
+  logical,dimension(:),allocatable::reference_jet,reference_replay
   real(dp)::temp_blast
   integer,dimension(1:nsink)::itemp
+  integer,dimension(:),allocatable::reference_touched_send,reference_touched_all
   integer::isort,isink,idim,ilun
-  real(dp)::scale_nH,scale_T2,scale_l,scale_d,scale_t,scale_v,Mfrac
+  real(dp)::scale_nH,scale_T2,scale_l,scale_d,scale_t,scale_v,scale_e,Mfrac
+  logical::reference_model
   character(LEN=5)::nchar,ncharcpu
   character(LEN=80)::filename,filedir,filecmd
   real(dp),allocatable,dimension(:)::xdp
   integer::nblock,nresidual,istart,iend,nsink_loc
 
+  ! Reference mode adds optional assumed-shape dummies to these external
+  ! routines.  Keep an explicit interface here so the caller and callee
+  ! agree on descriptors for the optional arrays while retaining the legacy
+  ! explicit-shape contract for all mandatory arguments.
+  interface
+     subroutine average_AGN(xAGN,dMBH_AGN,dMEd_AGN,mAGN,jAGN,vol_gas,mass_gas,psy_norm,vol_blast, &
+          mass_blast,ind_blast,nAGN,iAGN_myid,ok_blast_agn,EsaveAGN,vloadAGN,nscalar,scalar_fields, &
+          metal_slot,cloadAGN,is_replay_ref,is_jet_ref,mload_ref)
+       import :: dp
+       integer :: nAGN,nscalar,metal_slot
+       real(dp) :: xAGN(1:nAGN,1:3),dMBH_AGN(1:nAGN),dMEd_AGN(1:nAGN),mAGN(1:nAGN),jAGN(1:nAGN,1:3)
+       real(dp) :: vol_gas(1:nAGN),mass_gas(1:nAGN),psy_norm(1:nAGN,2),vol_blast(1:nAGN),mass_blast(1:nAGN)
+       integer :: ind_blast(1:nAGN),iAGN_myid(1:nAGN),scalar_fields(nscalar)
+       logical :: ok_blast_agn(1:nAGN)
+       real(dp) :: EsaveAGN(1:nAGN),vloadAGN(1:nAGN,1:3),cloadAGN(nAGN,nscalar)
+       logical, optional, intent(in) :: is_replay_ref(:),is_jet_ref(:)
+       real(dp), optional, intent(in) :: mload_ref(:)
+     end subroutine average_AGN
+
+     subroutine AGN_blast(xAGN,vAGN,dMsmbh_AGN,dMBH_AGN,dMEd_AGN,mAGN,jAGN,ind_blast,vol_gas, &
+          psy_norm,vol_blast,nAGN,iAGN_myid,ok_blast_agn,EsaveAGN,spinmagAGN,eps_AGN,vloadAGN, &
+          nscalar,scalar_fields,metal_slot,cloadAGN,is_replay_ref,is_jet_ref,EAGN_ref)
+       import :: dp
+       integer :: nAGN,nscalar,metal_slot
+       real(dp) :: xAGN(1:nAGN,1:3),vAGN(1:nAGN,1:3),dMsmbh_AGN(1:nAGN),dMBH_AGN(1:nAGN)
+       real(dp) :: dMEd_AGN(1:nAGN),mAGN(1:nAGN),jAGN(1:nAGN,1:3),vol_gas(1:nAGN)
+       real(dp) :: psy_norm(1:nAGN,2),vol_blast(1:nAGN),EsaveAGN(1:nAGN)
+       real(dp) :: spinmagAGN(1:nAGN),eps_AGN(1:nAGN),vloadAGN(1:nAGN,1:3),cloadAGN(nAGN,nscalar)
+       integer :: ind_blast(1:nAGN),iAGN_myid(1:nAGN),scalar_fields(nscalar)
+       logical :: ok_blast_agn(1:nAGN)
+       logical, optional, intent(in) :: is_replay_ref(:),is_jet_ref(:)
+       real(dp), optional, intent(in) :: EAGN_ref(:)
+     end subroutine AGN_blast
+  end interface
+
+#ifdef SNRT
+  reference_model=snrt_agn_reference_active()
+  if (snrt_transport_selected().and..not.reference_model) then
+     if (myid == 1) write(*,*) 'AGN source ownership conflict: legacy feedback plus live SNRT is not approved'
+     call clean_stop
+  end if
+#else
+  reference_model=.false.
+#endif
   if(.not. hydro)return
   if(ndim.ne.3)return
   if(nsink.eq.0)return
+
+  call agn_select_scalar_fields(fields_work,nscalar,metal_slot,feedback_error)
+  allocate(scalar_fields(nscalar))
+  scalar_fields=fields_work(1:nscalar)
+  if(nener/=0)feedback_error=1
+#ifndef WITHOUTMPI
+  call MPI_ALLREDUCE(feedback_error,feedback_error_all,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
+  feedback_error=feedback_error_all
+#endif
+  if(feedback_error/=0)then
+     if(myid==1)write(*,*)'AGN requires a disjoint chemistry map and NENER=0'
+     call clean_stop
+  endif
 
   if(verbose)write(*,*)'  +Entering make_AGN'
 
   ! Conversion factor from user units to cgs units
   call units(scale_l,scale_t,scale_d,scale_v,scale_nH,scale_T2)
+  scale_e=scale_d*scale_l**3d0*scale_v**2d0
+
+  ! Persist the complete pre-feedback AGN state once per coarse step.  This
+  ! call precedes the feedback/reset section below, so rates, saved energy,
+  ! gas angular momentum and the disk/spin diagnostics describe the same
+  ! physical state.
+  call dump_agn_coarse_state
 
   if(myid==1.and.nsink>0.and.sinkprops)then
      if(.not.(nstep_coarse==nstep_coarse_old.and.nstep_coarse>0))then
@@ -5637,10 +7014,10 @@ subroutine AGN_feedback
   call kjhan_getAGNonmyid(itemp,nAGN)
 
   ! Allocate the arrays for the position and the mass of the AGN in myid
-  allocate(xAGN(1:nAGN,1:3),vAGN(1:nAGN,1:3),mAGN(1:nAGN),ZAGN(1:nAGN),iAGN_myid(1:nAGN) &
+  allocate(xAGN(1:nAGN,1:3),vAGN(1:nAGN,1:3),mAGN(1:nAGN),iAGN_myid(1:nAGN) &
        & ,dMBH_AGN(1:nAGN),dMEd_AGN(1:nAGN),dMsmbh_AGN(1:nAGN),Msmbh(1:nAGN),EsaveAGN(1:nAGN),jAGN(1:nAGN,1:3) &
-       & ,spinmagAGN(1:nAGN),eps_AGN(1:nAGN))
-  xAGN=0d0; vAGN=0d0; mAGN=0d0; ZAGN=0d0; iAGN_myid=0; dMBH_AGN=0d0; dMEd_AGN=0d0; EsaveAGN=0d0; jAGN=0d0; spinmagAGN=0d0; eps_AGN=0d0
+       & ,spinmagAGN(1:nAGN),eps_AGN(1:nAGN),vloadAGN(1:nAGN,1:3),cloadAGN(1:nAGN,1:nscalar))
+  xAGN=0d0; vAGN=0d0; mAGN=0d0; iAGN_myid=0; dMBH_AGN=0d0; dMEd_AGN=0d0; EsaveAGN=0d0; jAGN=0d0; spinmagAGN=0d0; eps_AGN=0d0
 
 !$omp parallel do private(iAGN, isort)
   do iAGN=1,nAGN
@@ -5671,79 +7048,228 @@ subroutine AGN_feedback
   enddo
 
   ! Allocate arrays that are outputs of average_AGN (initialised in average_AGN)
-  allocate(vol_gas(1:nAGN),mass_gas(1:nAGN),psy_norm(1:nAGN),vol_blast(1:nAGN),mass_blast(1:nAGN))
+  allocate(vol_gas(1:nAGN),mass_gas(1:nAGN),psy_norm(1:nAGN,1:2),vol_blast(1:nAGN),mass_blast(1:nAGN))
   allocate(ind_blast(1:nAGN),ok_blast_agn(1:nAGN))
 
-  ! Check if AGN goes into jet mode
-  ok_blast_agn(1:nAGN)=.false.
-!$omp parallel do private(iAGN, Mfrac)
-  do iAGN=1,nAGN
-     if(dMBH_AGN(iAGN)/dMEd_AGN(iAGN).lt.X_floor .and. EsaveAGN(iAGN).eq.0d0)then
-        Mfrac=dMsmbh_AGN(iAGN)/(Msmbh(iAGN)-dMsmbh_AGN(iAGN))
-        if(Mfrac.ge.jetfrac)ok_blast_agn(iAGN)=.true.
-     endif
-  enddo
-
-  ! Compute some averaged quantities before doing the AGN energy input
-  call average_AGN(xAGN,dMBH_AGN,dMEd_AGN,mAGN,ZAGN,jAGN,vol_gas,mass_gas,psy_norm,vol_blast &
-       & ,mass_blast,ind_blast,nAGN,iAGN_myid,ok_blast_agn,EsaveAGN)
-
-  ! Check if AGN goes into thermal blast wave mode
-!!$omp parallel do private(iAGN, temp_blast)
-  do iAGN=1,nAGN
-     if(dMBH_AGN(iAGN)/dMEd_AGN(iAGN) .ge. X_floor .and. EsaveAGN(iAGN).eq.0d0)then
-   ! Compute estimated average temperature in the blast
-   temp_blast=0.0
-   if(vol_gas(iAGN)>0.0)then
-      temp_blast=eAGN_T*1d12*dMsmbh_AGN(iAGN)/mass_gas(iAGN)
-   else
-      if(ind_blast(iAGN)>0)then
-         temp_blast=eAGN_T*1d12*dMsmbh_AGN(iAGN)/mass_blast(iAGN)
-      endif
-   endif
-   if(temp_blast>TAGN)then
-      ok_blast_agn(iAGN)=.true.
-   endif
-     endif
-  end do
-
-  ! Modify hydro quantities to account for a Sedov blast wave
-  call AGN_blast(xAGN,vAGN,dMsmbh_AGN,dMBH_AGN,dMEd_AGN,mAGN,ZAGN,jAGN,ind_blast,vol_gas &
-       & ,psy_norm,vol_blast,nAGN,iAGN_myid,ok_blast_agn,EsaveAGN,spinmagAGN,eps_AGN)
-
-  ! Reset total accreted mass if AGN input has been done
-!!$omp parallel do private(iAGN, isort)
-  do iAGN=1,nAGN
-     if(ok_blast_agn(iAGN))then
-   isort=iAGN_myid(iAGN)
-   dMsmbh(isort)=0d0
-     endif
-  end do
-  ! Important: initialise coarse Bondi and Eddington mass for the next coarse step
+  ! Reject invalid budgets before average_AGN removes any loaded gas.
+  feedback_error=0
+  if (.not. all(ieee_is_finite(dMBH_AGN)) .or. .not. all(ieee_is_finite(dMEd_AGN)) .or. &
+       .not. all(ieee_is_finite(dMsmbh_AGN)) .or. .not. all(ieee_is_finite(EsaveAGN)) .or. &
+       .not. all(ieee_is_finite(jAGN)) .or. .not. all(ieee_is_finite(vAGN)) .or. &
+       .not. all(ieee_is_finite([f_ekAGN,eAGN_K,eAGN_T,T2maxAGN,X_floor,mloadAGN])) .or. &
+       any(dMBH_AGN < 0d0) .or. any(dMEd_AGN < 0d0) .or. any(dMsmbh_AGN < 0d0) .or. &
+       any(EsaveAGN < 0d0) .or. f_ekAGN < 0d0 .or. f_ekAGN > 1d0 .or. &
+       mloadAGN < 0d0 .or. eAGN_K < 0d0 .or. eAGN_T < 0d0 .or. T2maxAGN <= 0d0 .or. X_floor <= 0d0) then
+     feedback_error=1
+  end if
+  if(reference_model)then
+     if(.not.all(ieee_is_finite(agn_mechanical_pending(:,1:nsink))).or. &
+          any(agn_mechanical_pending(:,1:nsink)<0d0))feedback_error=1
+  endif
 #ifndef WITHOUTMPI
-  dMsmbh_new=dMsmbh
-  call MPI_ALLREDUCE(dMsmbh_new,dMsmbh_all,nsink,MPI_DOUBLE_PRECISION,MPI_MIN,MPI_COMM_WORLD,info)
-  dMsmbh=dMsmbh_all
+  call MPI_ALLREDUCE(feedback_error,feedback_error_all,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
+  feedback_error=feedback_error_all
 #endif
-  dMBH_coarse=0d0; dMEd_coarse=0d0
-  ! Important: save the energy for the next time step that has not been put in the current time step
+  if (feedback_error/=0) then
+     if (myid==1) write(*,*) 'Invalid AGN feedback budget/configuration'
+     call clean_stop
+  end if
+
+  if(reference_model)then
+     ! Reference control keeps the physical partition separate from the
+     ! legacy Esave ledger.  All four channels are physical/code-unit
+     ! entitlements carried by the canonical sink slot.
+     allocate(reference_pending(4,nAGN),reference_pending_send(4,nsink),reference_pending_all(4,nsink), &
+          reference_energy(nAGN),reference_load(nAGN),reference_deferred(nsink),reference_deferred_all(nsink), &
+          reference_jet(nAGN),reference_replay(nAGN),reference_touched_send(nsink),reference_touched_all(nsink))
+     reference_pending=0d0; reference_energy=0d0; reference_load=0d0
+     reference_jet=.false.; reference_replay=.false.; ok_blast_agn=.false.; EsaveAGN=0d0
+     do iAGN=1,nAGN
+        isort=iAGN_myid(iAGN)
+        reference_pending(:,iAGN)=agn_mechanical_pending(:,isort)
+        call agn_reference_event(reference_pending(:,iAGN),Msmbh(iAGN),jetfrac,reference_energy(iAGN), &
+             reference_load(iAGN),reference_jet(iAGN),reference_replay(iAGN))
+        reference_energy(iAGN)=reference_energy(iAGN)/scale_e
+        if(reference_energy(iAGN)>0d0)ok_blast_agn(iAGN)=.true.
+     enddo
+
+     ! The same averaging/deposition geometry is used, but its mode and
+     ! energy/loading inputs are explicit rather than reconstructed from
+     ! legacy rates or Esave.
+     call average_AGN(xAGN,dMBH_AGN,dMEd_AGN,mAGN,jAGN,vol_gas,mass_gas,psy_norm,vol_blast, &
+          mass_blast,ind_blast,nAGN,iAGN_myid,ok_blast_agn,EsaveAGN,vloadAGN,nscalar,scalar_fields, &
+          metal_slot,cloadAGN,reference_replay,reference_jet,reference_load)
+     ! Every rank with positive global bubble volume participates in spatial
+     ! deposition. The unique donor owner is handled separately by average_AGN.
+     do iAGN=1,nAGN
+        ok_blast_agn(iAGN)=agn_reference_receiver_ready(ok_blast_agn(iAGN),vol_gas(iAGN))
+     enddo
+     feedback_error=0
+     do iAGN=1,nAGN
+        if(reference_jet(iAGN).and.ok_blast_agn(iAGN).and.sum(jAGN(iAGN,:)**2)<=0d0)feedback_error=1
+     enddo
 #ifndef WITHOUTMPI
-  Esave_new=0d0
-!!$omp parallel do private(iAGN, isink)
-  do iAGN=1,nAGN
-     isink=iAGN_myid(iAGN)
-     Esave_new(isink)=EsaveAGN(iAGN)
-  enddo
-  call MPI_ALLREDUCE(Esave_new,Esave_all,nsink,MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,info)
-  Esave= Esave_all
+     call MPI_ALLREDUCE(feedback_error,feedback_error_all,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
+     feedback_error=feedback_error_all
+#endif
+     if(feedback_error/=0)then
+        if(myid==1)write(*,*)'Reference AGN jet has no finite direction; refusing starvation fallback'
+        call clean_stop
+     endif
+
+     ! Heat is released only when the existing temperature trigger is met.
+     ! Replay and jet events are selected by the channel-priority ledger and
+     ! do not pass through this thermal gate.
+     do iAGN=1,nAGN
+        if(ok_blast_agn(iAGN).and..not.reference_replay(iAGN).and..not.reference_jet(iAGN))then
+           ok_blast_agn(iAGN)=agn_heat_ready(reference_energy(iAGN),mass_gas(iAGN), &
+                scale_T2,gamma,TAGN)
+        endif
+     enddo
+
+     call AGN_blast(xAGN,vAGN,dMsmbh_AGN,dMBH_AGN,dMEd_AGN,mAGN,jAGN,ind_blast,vol_gas, &
+          psy_norm,vol_blast,nAGN,iAGN_myid,ok_blast_agn,EsaveAGN,spinmagAGN,eps_AGN,vloadAGN, &
+          nscalar,scalar_fields,metal_slot,cloadAGN,reference_replay,reference_jet,reference_energy)
+
+     ! AGN_blast returns deferred code energy per local AGN.  Reference
+     ! liability is stored in physical erg and reduced once by sink slot.
+     reference_deferred=0d0
+     do iAGN=1,nAGN
+        if(ok_blast_agn(iAGN))then
+           isort=iAGN_myid(iAGN)
+           reference_deferred(isort)=reference_deferred(isort)+EsaveAGN(iAGN)*scale_e
+        endif
+     enddo
+#ifndef WITHOUTMPI
+     call MPI_ALLREDUCE(reference_deferred,reference_deferred_all,nsink,MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,info)
 #else
-  Esave=EsaveAGN
+     reference_deferred_all=reference_deferred
 #endif
+     feedback_error=0
+     reference_pending_send=0d0
+     reference_touched_send=0
+     do iAGN=1,nAGN
+        if(ok_blast_agn(iAGN))then
+           isort=iAGN_myid(iAGN)
+           call agn_reference_commit(reference_pending(:,iAGN),reference_jet(iAGN),reference_replay(iAGN),.true., &
+                reference_deferred_all(isort),feedback_error_all)
+           feedback_error=max(feedback_error,feedback_error_all)
+           reference_pending_send(:,isort)=reference_pending(:,iAGN)
+           reference_touched_send(isort)=1
+           dMsmbh(isort)=0d0
+        endif
+     enddo
+#ifndef WITHOUTMPI
+     call MPI_ALLREDUCE(feedback_error,feedback_error_all,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
+     feedback_error=feedback_error_all
+#endif
+     if(feedback_error/=0)then
+        if(myid==1)write(*,*)'Invalid AGN reference event commit'
+        call clean_stop
+     endif
+     ! The border-list optimization means a sink is not present in every
+     ! rank's local iAGN list.  Publish the committed state by sink slot;
+     ! MAX is safe because all ranks that touched one sink commit the same
+     ! post-event value, while untouched ranks send zero.
+#ifndef WITHOUTMPI
+     call MPI_ALLREDUCE(reference_touched_send,reference_touched_all,nsink,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
+     call MPI_ALLREDUCE(reference_pending_send,reference_pending_all,4*nsink,MPI_DOUBLE_PRECISION,MPI_MAX,MPI_COMM_WORLD,info)
+#else
+     reference_touched_all=reference_touched_send
+     reference_pending_all=reference_pending_send
+#endif
+     if(.not.all(ieee_is_finite(reference_pending_all)).or.any(reference_pending_all<0d0))then
+        if(myid==1)write(*,*)'Invalid rank-consensus AGN reference pending ledger'
+        call clean_stop
+     endif
+     do isink=1,nsink
+        if(reference_touched_all(isink)>0)agn_mechanical_pending(:,isink)=reference_pending_all(:,isink)
+     enddo
+     ! dMsmbh remains a diagnostic only; deferred/channel ledgers are the
+     ! authoritative replay state for this comparison model.
+#ifndef WITHOUTMPI
+     dMsmbh_new=dMsmbh
+     call MPI_ALLREDUCE(dMsmbh_new,dMsmbh_all,nsink,MPI_DOUBLE_PRECISION,MPI_MIN,MPI_COMM_WORLD,info)
+     dMsmbh=dMsmbh_all
+#endif
+     dMBH_coarse=0d0; dMEd_coarse=0d0
+     deallocate(reference_pending,reference_pending_send,reference_pending_all,reference_energy,reference_load, &
+          reference_deferred,reference_deferred_all,reference_jet,reference_replay,reference_touched_send, &
+          reference_touched_all)
+  else
+     ! Legacy/MAD path remains unchanged and retains its Esave semantics.
+     ok_blast_agn(1:nAGN)=.false.
+!$omp parallel do private(iAGN, Mfrac)
+     do iAGN=1,nAGN
+        if(agn_eddington_ratio(dMBH_AGN(iAGN),dMEd_AGN(iAGN)).lt.X_floor .and. EsaveAGN(iAGN).eq.0d0)then
+           Mfrac=0d0
+           if (Msmbh(iAGN)>dMsmbh_AGN(iAGN)) &
+                Mfrac=dMsmbh_AGN(iAGN)/(Msmbh(iAGN)-dMsmbh_AGN(iAGN))
+           if(Mfrac.ge.jetfrac)ok_blast_agn(iAGN)=.true.
+        endif
+     enddo
+
+     ! Compute some averaged quantities before doing the AGN energy input
+     call average_AGN(xAGN,dMBH_AGN,dMEd_AGN,mAGN,jAGN,vol_gas,mass_gas,psy_norm,vol_blast &
+          & ,mass_blast,ind_blast,nAGN,iAGN_myid,ok_blast_agn,EsaveAGN,vloadAGN,nscalar,scalar_fields,metal_slot,cloadAGN)
+
+     ! Check if AGN goes into thermal blast wave mode
+!!$omp parallel do private(iAGN, temp_blast)
+     do iAGN=1,nAGN
+        if(agn_eddington_ratio(dMBH_AGN(iAGN),dMEd_AGN(iAGN)) .ge. X_floor .and. EsaveAGN(iAGN).eq.0d0)then
+           ! Compute estimated average temperature in the blast
+           temp_blast=0.0
+           if(vol_gas(iAGN)>0.0)then
+              temp_blast=eAGN_T*1d12*dMsmbh_AGN(iAGN)/mass_gas(iAGN)
+           else
+              if(ind_blast(iAGN)>0)then
+                 temp_blast=eAGN_T*1d12*dMsmbh_AGN(iAGN)/mass_blast(iAGN)
+              endif
+           endif
+           if(temp_blast>TAGN)then
+              ok_blast_agn(iAGN)=.true.
+           endif
+        endif
+     end do
+
+     ! Modify hydro quantities to account for a Sedov blast wave
+     call AGN_blast(xAGN,vAGN,dMsmbh_AGN,dMBH_AGN,dMEd_AGN,mAGN,jAGN,ind_blast,vol_gas &
+          & ,psy_norm,vol_blast,nAGN,iAGN_myid,ok_blast_agn,EsaveAGN,spinmagAGN,eps_AGN,vloadAGN,nscalar,scalar_fields,metal_slot,cloadAGN)
+
+     ! Reset total accreted mass if AGN input has been done
+!!$omp parallel do private(iAGN, isort)
+     do iAGN=1,nAGN
+        if(ok_blast_agn(iAGN))then
+           isort=iAGN_myid(iAGN)
+           dMsmbh(isort)=0d0
+        endif
+     end do
+     ! Important: initialise coarse Bondi and Eddington mass for the next coarse step
+#ifndef WITHOUTMPI
+     dMsmbh_new=dMsmbh
+     call MPI_ALLREDUCE(dMsmbh_new,dMsmbh_all,nsink,MPI_DOUBLE_PRECISION,MPI_MIN,MPI_COMM_WORLD,info)
+     dMsmbh=dMsmbh_all
+#endif
+     dMBH_coarse=0d0; dMEd_coarse=0d0
+     ! Important: save the energy for the next time step that has not been put in the current time step
+#ifndef WITHOUTMPI
+     Esave_new=0d0
+!!$omp parallel do private(iAGN, isink)
+     do iAGN=1,nAGN
+        isink=iAGN_myid(iAGN)
+        Esave_new(isink)=EsaveAGN(iAGN)
+     enddo
+     call MPI_ALLREDUCE(Esave_new,Esave_all,nsink,MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,info)
+     Esave= Esave_all
+#else
+     Esave=EsaveAGN
+#endif
+  endif
 
   ! Deallocate everything
   deallocate(vol_gas,mass_gas,psy_norm,vol_blast,mass_blast)
   deallocate(ind_blast)
-  deallocate(xAGN,vAGN,mAGN,ZAGN,jAGN)
+  deallocate(xAGN,vAGN,vloadAGN,cloadAGN,scalar_fields,mAGN,jAGN)
   deallocate(iAGN_myid,ok_blast_agn,dMBH_AGN,dMEd_AGN,dMsmbh_AGN,Msmbh,EsaveAGN)
   deallocate(spinmagAGN,eps_AGN)
 
@@ -5764,8 +7290,12 @@ end subroutine AGN_feedback
 !################################################################
 !################################################################
 !################################################################
-subroutine average_AGN(xAGN,dMBH_AGN,dMEd_AGN,mAGN,ZAGN,jAGN,vol_gas,mass_gas,psy_norm,vol_blast &
-     & ,mass_blast,ind_blast,nAGN,iAGN_myid,ok_blast_agn,EsaveAGN)
+subroutine average_AGN(xAGN,dMBH_AGN,dMEd_AGN,mAGN,jAGN,vol_gas,mass_gas,psy_norm,vol_blast &
+     & ,mass_blast,ind_blast,nAGN,iAGN_myid,ok_blast_agn,EsaveAGN,vloadAGN,nscalar,scalar_fields,metal_slot,cloadAGN, &
+     & is_replay_ref,is_jet_ref,mload_ref)
+  use agn_feedback_deposition, only: agn_eddington_ratio, agn_jet_geometry, agn_contains_donor, &
+       agn_withdraw_cell, agn_pack_load, agn_unpack_load
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use pm_commons
   use amr_commons
   use hydro_commons
@@ -5781,7 +7311,11 @@ subroutine average_AGN(xAGN,dMBH_AGN,dMEd_AGN,mAGN,ZAGN,jAGN,vol_gas,mass_gas,ps
   ! Yohan Dubois, December 15th, 2010
   !------------------------------------------------------------------------
   integer::ilevel,ncache,nAGN,j,iAGN,ind,ix,iy,iz,ngrid
-  integer::i,isink,nx_loc,igrid,info
+  integer::i,isink,nx_loc,igrid,info,nscalar,metal_slot,donor_error,donor_error_all,cell_ierr
+  integer::scalar_fields(nscalar),owner_hits(nAGN),owner_send(nsink),owner_all(nsink)
+  real(dp)::cloadAGN(nAGN,nscalar),donor_row(nvar),weights(2),axis(3)
+  real(dp)::geometry_send(4,nsink),geometry_all(4,nsink)
+  real(dp)::load_send(4+nscalar,nsink),load_all(4+nscalar,nsink)
 ! integer,dimension(1:nvector)::ind_grid,ind_cell
 ! logical ,dimension(1:nvector)::ok
   integer,target, allocatable, dimension(:,:)::Pind_grid,Pind_cell
@@ -5793,12 +7327,15 @@ subroutine average_AGN(xAGN,dMBH_AGN,dMEd_AGN,mAGN,ZAGN,jAGN,vol_gas,mass_gas,ps
   integer:: mythread, nthreads
   common /omp_threads_agn/ mythread
 !$omp threadprivate(/omp_threads_agn/)
-  real(dp),target, allocatable, dimension(:,:)::Pvol_gas,Pmass_gas,Ppsy_norm
-  real(dp),pointer,  dimension(:)::Tvol_gas,Tmass_gas,Tpsy_norm
+  real(dp),target, allocatable, dimension(:,:)::Pvol_gas,Pmass_gas
+  real(dp),target, allocatable::Ppsy_norm(:,:,:)
+  real(dp),pointer,  dimension(:)::Tvol_gas,Tmass_gas
+  real(dp),pointer::Tpsy_norm(:,:)
   common /com_av_agn/ Tvol_gas,Tmass_gas,Tpsy_norm
 !$omp threadprivate(/com_av_agn/)
 
-  real(dp), dimension(1:nAGN)::vol_gas,mass_gas,psy_norm
+  real(dp), dimension(1:nAGN)::vol_gas,mass_gas
+  real(dp)::psy_norm(nAGN,2)
   real(dp)::x,y,z,dr_AGN,d,u,v,w,ek,u2,v2,w2,dr_cell
   real(dp)::scale,dx,dxx,dyy,dzz,dx_min,dx_loc,vol_loc,rmax2,rmax
   real(dp)::x_half,y_half,z_half,x_box,y_box,z_box
@@ -5808,22 +7345,34 @@ subroutine average_AGN(xAGN,dMBH_AGN,dMEd_AGN,mAGN,ZAGN,jAGN,vol_gas,mass_gas,ps
   integer ,dimension(1:nAGN)::ind_blast,iAGN_myid
   real(dp),dimension(1:nAGN)::vol_blast,mass_blast,mAGN
   real(dp):: mAGNi
-  real(dp),dimension(1:nAGN)::dMBH_AGN,dMEd_AGN,ZAGN,EsaveAGN,X_radio
-  real(dp),dimension(1:nAGN,1:3)::xAGN,vAGN,jAGN
-#ifndef WITHOUTMPI
-  real(dp),dimension(1:nsink)::vol_gas_mpi,mass_gas_mpi,mAGN_mpi,psy_norm_mpi,ZAGN_mpi
-  real(dp),dimension(:),allocatable::allreduce_sbuf,allreduce_rbuf
-#endif
+  real(dp),dimension(1:nAGN)::dMBH_AGN,dMEd_AGN,EsaveAGN,X_radio
+  real(dp),dimension(1:nAGN,1:3)::xAGN,vloadAGN,jAGN
+
   logical ,dimension(1:nAGN)::ok_blast_agn
   real(dp)::jtot,j_x,j_y,j_z,drjet,dzjet,psy
   real(dp)::eint,ekk
   integer :: nbin, nbx, nby, nbz, ibx, iby, ibz, jbx, jby, jbz
+  integer :: donor_bin_reach
   real(dp) :: inv_bin_size, bin_xmin, bin_ymin, bin_zmin
   integer, allocatable :: bin_head(:,:,:), agn_next(:)
   integer :: nAGN_local
   integer, allocatable :: agn_local(:)
+  logical, optional, intent(in) :: is_replay_ref(:),is_jet_ref(:)
+  real(dp), optional, intent(in) :: mload_ref(:)
+  logical :: reference_call,replay_i,jet_i
 
   if(verbose)write(*,*)'  +Entering average_AGN'
+  reference_call=present(is_replay_ref).or.present(is_jet_ref).or.present(mload_ref)
+  if(reference_call.and..not.(present(is_replay_ref).and.present(is_jet_ref).and.present(mload_ref)))then
+     if(myid==1)write(*,*)'Incomplete AGN reference averaging arguments'
+     call clean_stop
+  endif
+  if(reference_call)then
+     if(size(is_replay_ref)/=nAGN.or.size(is_jet_ref)/=nAGN.or.size(mload_ref)/=nAGN)then
+        if(myid==1)write(*,*)'AGN reference event arrays have inconsistent size'
+        call clean_stop
+     endif
+  endif
 !$omp parallel shared(nthreads)
   mythread = omp_get_thread_num()
   if(mythread.eq.0) nthreads = omp_get_num_threads()
@@ -5833,14 +7382,14 @@ subroutine average_AGN(xAGN,dMBH_AGN,dMEd_AGN,mAGN,ZAGN,jAGN,vol_gas,mass_gas,ps
   allocate(Pok(1:nvector, 0: nthreads-1))
   allocate(Pvol_gas(1:nAGN, 0: nthreads-1))
   allocate(Pmass_gas(1:nAGN, 0: nthreads-1))
-  allocate(Ppsy_norm(1:nAGN, 0: nthreads-1))
+  allocate(Ppsy_norm(1:nAGN,1:2, 0: nthreads-1))
 !$omp parallel
   ind_grid => Pind_grid(:, mythread)
   ind_cell => Pind_cell(:, mythread)
   ok => Pok(:, mythread)
   Tvol_gas => Pvol_gas(:, mythread)
   Tmass_gas => Pmass_gas(:,  mythread)
-  Tpsy_norm => Ppsy_norm(:, mythread)
+  Tpsy_norm => Ppsy_norm(:,:, mythread)
 !$omp end parallel
 
 
@@ -5861,7 +7410,7 @@ subroutine average_AGN(xAGN,dMBH_AGN,dMEd_AGN,mAGN,ZAGN,jAGN,vol_gas,mass_gas,ps
 
 !$omp parallel do private(iAGN)
   do iAGN=1,nAGN
-     X_radio(iAGN)=dMBH_AGN(iAGN)/dMEd_AGN(iAGN)
+     X_radio(iAGN)=agn_eddington_ratio(dMBH_AGN(iAGN),dMEd_AGN(iAGN))
   enddo
 
   ! Maximum radius of the ejecta
@@ -5916,7 +7465,8 @@ subroutine average_AGN(xAGN,dMBH_AGN,dMEd_AGN,mAGN,ZAGN,jAGN,vol_gas,mass_gas,ps
   end if
 
   ! Initialize the averaged variables
-  vol_gas=0d0;mass_gas=0d0;vol_blast=0d0;mass_blast=0d0;ind_blast=-1;psy_norm=0d0;ZAGN=0d0
+  vol_gas=0d0;mass_gas=0d0;vol_blast=0d0;mass_blast=0d0;ind_blast=-1;psy_norm=0d0
+  vloadAGN=0d0;cloadAGN=0d0;mAGN=0d0;owner_hits=0
 !#########################################################################################################
 ! STATUS:
 ! mass_blast, ind_blast, vol_blast: global return variables of iAGN but only once saved when iAGN is completely contained by
@@ -5935,6 +7485,10 @@ subroutine average_AGN(xAGN,dMBH_AGN,dMEd_AGN,mAGN,ZAGN,jAGN,vol_gas,mass_gas,ps
      dx=0.5D0**ilevel
      dx_loc=dx*scale
      vol_loc=dx_loc**ndim
+     ! A coarse donor centre can lie farther than rmax from its sink. The
+     ! containing-cell lookup must cover half a cell, not only the physical
+     ! injection radius. Geometry below still uses the unchanged rmax.
+     donor_bin_reach=max(1,ceiling(0.5d0*dx_loc*inv_bin_size))
      ! Cells center position relative to grid center position
      do ind=1,twotondim
         iz=(ind-1)/4
@@ -5946,9 +7500,9 @@ subroutine average_AGN(xAGN,dMBH_AGN,dMEd_AGN,mAGN,ZAGN,jAGN,vol_gas,mass_gas,ps
      end do
      ! Loop over grids
      ncache=active(ilevel)%ngrid
-!$omp parallel do private(iAGN,igrid,ngrid,i,ind,x,y,z,dxx,dyy,dzz,&
+!$omp parallel do private(iAGN,igrid,ngrid,i,ind,x,y,z,dxx,dyy,dzz,replay_i,jet_i,&
 !$omp                  dr_AGN,dr_cell,jtot,j_x,j_y,j_z,dzjet,drjet,psy,d,u,v,w,&
-!$omp                  ekk,eint,ibx,iby,ibz,jbx,jby,jbz) schedule(dynamic)
+!$omp                  ekk,eint,ibx,iby,ibz,jbx,jby,jbz,weights,axis) schedule(dynamic)
      do igrid=1,ncache,nvector
        ngrid=MIN(nvector,ncache-igrid+1)
        do i=1,ngrid
@@ -5973,29 +7527,43 @@ subroutine average_AGN(xAGN,dMBH_AGN,dMEd_AGN,mAGN,ZAGN,jAGN,vol_gas,mass_gas,ps
                ibx=max(1,min(nbx,int((x-bin_xmin)*inv_bin_size)+1))
                iby=max(1,min(nby,int((y-bin_ymin)*inv_bin_size)+1))
                ibz=max(1,min(nbz,int((z-bin_zmin)*inv_bin_size)+1))
-               ! Loop over 27 neighbor bins
-               do jbz=max(1,ibz-1),min(nbz,ibz+1)
-               do jby=max(1,iby-1),min(nby,iby+1)
-               do jbx=max(1,ibx-1),min(nbx,ibx+1)
+               ! Include the containing donor even when its cell is coarse.
+               do jbz=max(1,ibz-donor_bin_reach),min(nbz,ibz+donor_bin_reach)
+               do jby=max(1,iby-donor_bin_reach),min(nby,iby+donor_bin_reach)
+               do jbx=max(1,ibx-donor_bin_reach),min(nbx,ibx+donor_bin_reach)
                   iAGN=bin_head(jbx,jby,jbz)
                   do while(iAGN > 0)
                   dxx=x-xAGN(iAGN,1)
                   dyy=y-xAGN(iAGN,2)
                   dzz=z-xAGN(iAGN,3)
                   dr_AGN=dxx*dxx+dyy*dyy+dzz*dzz
+                  ! Fortran logical operators need not short-circuit. Read
+                  ! optional event arrays only after the presence branch.
+                  replay_i=.false.; jet_i=.false.
+                  if(reference_call)then
+                     replay_i=is_replay_ref(iAGN)
+                     jet_i=is_jet_ref(iAGN)
+                  endif
+                  if(agn_contains_donor([dxx,dyy,dzz],dx_loc))then
+                     ! One half-open leaf should own the donor. Record ties
+                     ! without an OMP race and reject before any mass removal.
+!$omp critical(agn_donor_location)
+                     owner_hits(iAGN)=owner_hits(iAGN)+1
+                     ind_blast(iAGN)=ind_cell(i)
+                     vol_blast(iAGN)=vol_loc
+                     mass_blast(iAGN)=vol_loc*uold(ind_cell(i),1)
+!$omp end critical(agn_donor_location)
+                  endif
 
                   ! ------------------------------------------
                   ! case 0: Some energy has not been released
                   ! ------------------------------------------
-                  if(EsaveAGN(iAGN).gt.0d0)then
+                  if((.not.reference_call.and.EsaveAGN(iAGN).gt.0d0).or. &
+                       (reference_call.and.replay_i))then
                      if(dr_AGN.le.rmax2)then
                        Tvol_gas (iAGN)=Tvol_gas (iAGN)+vol_loc*uold(ind_cell(i),1)
                      endif
-                     dr_cell=MAX(ABS(dxx),ABS(dyy),ABS(dzz))
-                     if(dr_cell.le.dx_loc/2.0)then
-                       ind_blast(iAGN)=ind_cell(i)
-                       vol_blast (iAGN)=vol_loc
-                     endif
+
 
                   ! ------------------------------------------
                   ! case 1: All energy has been released in
@@ -6007,34 +7575,24 @@ subroutine average_AGN(xAGN,dMBH_AGN,dMEd_AGN,mAGN,ZAGN,jAGN,vol_gas,mass_gas,ps
                      ! ------------------------------------------
                      ! Jet feedback
                      ! ------------------------------------------
-                     if(X_radio(iAGN).lt.X_floor)then
+                     if((.not.reference_call.and.X_radio(iAGN).lt.X_floor).or. &
+                          (reference_call.and.jet_i))then
 
                        if(ok_blast_agn(iAGN))then
                           jtot=sqrt(jAGN(iAGN,1)**2+jAGN(iAGN,2)**2+jAGN(iAGN,3)**2)
                           if(jtot.gt.0d0)then
-                            j_x=jAGN(iAGN,1)/jtot
-                            j_y=jAGN(iAGN,2)/jtot
-                            j_z=jAGN(iAGN,3)/jtot
-                            dr_cell=MAX(ABS(dxx),ABS(dyy),ABS(dzz))
-                            dzjet= dxx*j_x + dyy*j_y + dzz*j_z
-                            drjet=sqrt(dr_AGN-dzjet*dzjet)
-                            ! Check if the cell lies within the AGN jet cylindre
-                            if (drjet .le. rmax .and. abs(dzjet) .le. rmax)then
+                            call agn_jet_geometry([dxx,dyy,dzz],jAGN(iAGN,:),rmax,weights,axis)
+                            if(any(weights>0d0))then
                                Tvol_gas(iAGN)=Tvol_gas(iAGN)+vol_loc
-                               psy=exp(-drjet**2/2d0/rmax**2d0)
-                               Tpsy_norm(iAGN)=Tpsy_norm(iAGN)+psy
+                               Tpsy_norm(iAGN,:)=Tpsy_norm(iAGN,:)+weights*vol_loc
                             endif
-                            if(dr_cell.le.dx_loc/2.0)then
-                               ind_blast(iAGN)=ind_cell(i)
-                               vol_blast(iAGN)=vol_loc
-                               ! Deferred: uold jet mass removal after parallel loop
-                            endif
+
                             ! If no spin for the jet then put all thermal
                           else
                             if(dr_AGN.le.rmax2) then
                                Tvol_gas(iAGN)=Tvol_gas(iAGN)+vol_loc
                             endif
-                            dr_cell=MAX(ABS(dxx),ABS(dyy),ABS(dzz))
+
                           endif
                         endif
 
@@ -6046,12 +7604,7 @@ subroutine average_AGN(xAGN,dMBH_AGN,dMEd_AGN,mAGN,ZAGN,jAGN,vol_gas,mass_gas,ps
                             Tvol_gas (iAGN)=Tvol_gas (iAGN)+vol_loc*uold(ind_cell(i),1)
                             Tmass_gas(iAGN)=Tmass_gas(iAGN)+vol_loc*uold(ind_cell(i),1)
                          endif
-                         dr_cell=MAX(ABS(dxx),ABS(dyy),ABS(dzz))
-                         if(dr_cell.le.dx_loc/2.0)then
-                            ind_blast(iAGN)=ind_cell(i)
-                            vol_blast (iAGN)=vol_loc
-                            mass_blast(iAGN)=vol_loc*uold(ind_cell(i),1)
-                         endif
+
                       endif
                    endif
                   iAGN=agn_next(iAGN)
@@ -6069,91 +7622,89 @@ subroutine average_AGN(xAGN,dMBH_AGN,dMEd_AGN,mAGN,ZAGN,jAGN,vol_gas,mass_gas,ps
   end do
   ! End loop over levels
 
-  ! Deferred uold update: apply jet mass removal sequentially
-  ! to avoid OMP race when two AGN share a cell.
+  ! Geometry/owner consensus FIRST, before sequential donor extraction.
+  geometry_send=0d0; owner_send=0
   do iAGN=1,nAGN
-     if(EsaveAGN(iAGN).le.0d0 .and. X_radio(iAGN).lt.X_floor &
-        & .and. ok_blast_agn(iAGN) .and. ind_blast(iAGN).gt.0)then
-        jtot=sqrt(jAGN(iAGN,1)**2+jAGN(iAGN,2)**2+jAGN(iAGN,3)**2)
-        if(jtot.gt.0d0)then
-           d=uold(ind_blast(iAGN),1)
-           u=uold(ind_blast(iAGN),2)/d
-           v=uold(ind_blast(iAGN),3)/d
-           w=uold(ind_blast(iAGN),4)/d
-           ekk=0.5d0*d*(u*u+v*v+w*w)
-           eint=uold(ind_blast(iAGN),5)-ekk
-           mAGN(iAGN)=min(mloadAGN*dMsmbh(iAGN_myid(iAGN)),0.25d0*d*vol_blast(iAGN))
-           if(metal)then
-              ZAGN(iAGN)=uold(ind_blast(iAGN),imetal)/d
-              uold(ind_blast(iAGN),imetal)=uold(ind_blast(iAGN),imetal) &
-              & - ZAGN(iAGN)*mAGN(iAGN)/vol_blast(iAGN)
-           endif
-           d=d-mAGN(iAGN)/vol_blast(iAGN)
-           uold(ind_blast(iAGN),1)=d
-           uold(ind_blast(iAGN),2)=d*u
-           uold(ind_blast(iAGN),3)=d*v
-           uold(ind_blast(iAGN),4)=d*w
-           uold(ind_blast(iAGN),5)=eint+0.5d0*d*(u*u+v*v+w*w)
-        endif
+     isink=iAGN_myid(iAGN)
+     geometry_send(1,isink)=sum(Pvol_gas(iAGN,:))
+     geometry_send(2,isink)=sum(Pmass_gas(iAGN,:))
+     geometry_send(3,isink)=sum(Ppsy_norm(iAGN,1,:))
+     geometry_send(4,isink)=sum(Ppsy_norm(iAGN,2,:))
+     owner_send(isink)=owner_hits(iAGN)
+  enddo
+#ifndef WITHOUTMPI
+  call MPI_ALLREDUCE(geometry_send,geometry_all,4*nsink,MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,info)
+  call MPI_ALLREDUCE(owner_send,owner_all,nsink,MPI_INTEGER,MPI_SUM,MPI_COMM_WORLD,info)
+#else
+  geometry_all=geometry_send; owner_all=owner_send
+#endif
+  donor_error=0
+  do iAGN=1,nAGN
+     isink=iAGN_myid(iAGN)
+     vol_gas(iAGN)=geometry_all(1,isink)
+     mass_gas(iAGN)=geometry_all(2,isink)
+     psy_norm(iAGN,:)=geometry_all(3:4,isink)
+     if(reference_call)then
+        jet_i=is_jet_ref(iAGN)
+     else
+        jet_i=EsaveAGN(iAGN)<=0d0.and.X_radio(iAGN)<X_floor
+     endif
+     if(jet_i)then
+        if(ok_blast_agn(iAGN).and.sum(jAGN(iAGN,:)**2)>0d0.and.owner_all(isink)/=1)donor_error=1
      endif
   enddo
-
-  deallocate(bin_head, agn_next)
-
-!$omp parallel do private(iAGN)
-  do iAGN = 1, nAGN
-  vol_gas(iAGN) = sum(Pvol_gas(iAGN,0:nthreads-1))
-  mass_gas(iAGN) = sum(Pmass_gas(iAGN,0:nthreads-1))
-  psy_norm(iAGN) = sum(Ppsy_norm(iAGN,0:nthreads-1))
-  enddo
-
-
-  deallocate(Pind_cell)
-  deallocate(Pind_grid)
-  deallocate(Pok)
-  deallocate(Pvol_gas)
-  deallocate(Pmass_gas)
-  deallocate(Ppsy_norm)
-
-  !################################################################
+  if(.not.all(ieee_is_finite(geometry_all)) .or. any(geometry_all<0d0))donor_error=1
 #ifndef WITHOUTMPI
-  vol_gas_mpi=0d0; mass_gas_mpi=0d0; mAGN_mpi=0d0; ZAGN_mpi=0d0; psy_norm_mpi=0d0
-  ! Put the nAGN size arrays into nsink size arrays to synchronize processors
-!$omp parallel do private(iAGN,isink)
-  do iAGN=1,nAGN
-     isink=iAGN_myid(iAGN)
-     vol_gas_mpi (isink)=vol_gas (iAGN)
-     mass_gas_mpi(isink)=mass_gas(iAGN)
-     mAGN_mpi    (isink)=mAGN    (iAGN)
-     ZAGN_mpi    (isink)=ZAGN    (iAGN)
-     psy_norm_mpi(isink)=psy_norm(iAGN)
-  enddo
-  ! Pack 5 ALLREDUCE calls into 1
-  allocate(allreduce_sbuf(5*nsink), allreduce_rbuf(5*nsink))
-  allreduce_sbuf(1:nsink)=vol_gas_mpi
-  allreduce_sbuf(nsink+1:2*nsink)=mass_gas_mpi
-  allreduce_sbuf(2*nsink+1:3*nsink)=mAGN_mpi
-  allreduce_sbuf(3*nsink+1:4*nsink)=ZAGN_mpi
-  allreduce_sbuf(4*nsink+1:5*nsink)=psy_norm_mpi
-  call MPI_ALLREDUCE(allreduce_sbuf,allreduce_rbuf,5*nsink,MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,info)
-  vol_gas_mpi =allreduce_rbuf(1:nsink)
-  mass_gas_mpi=allreduce_rbuf(nsink+1:2*nsink)
-  mAGN_mpi    =allreduce_rbuf(2*nsink+1:3*nsink)
-  ZAGN_mpi    =allreduce_rbuf(3*nsink+1:4*nsink)
-  psy_norm_mpi=allreduce_rbuf(4*nsink+1:5*nsink)
-  deallocate(allreduce_sbuf, allreduce_rbuf)
-  ! Put the nsink size arrays into nAGN size arrays
-!$omp parallel do private(iAGN,isink)
-  do iAGN=1,nAGN
-     isink=iAGN_myid(iAGN)
-     vol_gas (iAGN)=vol_gas_mpi (isink)
-     mass_gas(iAGN)=mass_gas_mpi(isink)
-     mAGN    (iAGN)=mAGN_mpi   (isink)
-     ZAGN    (iAGN)=ZAGN_mpi   (isink)
-     psy_norm(iAGN)=psy_norm_mpi(isink)
-  enddo
+  call MPI_ALLREDUCE(donor_error,donor_error_all,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
+  donor_error=donor_error_all
 #endif
-  !################################################################
+  if(donor_error/=0)then
+     if(myid==1)write(*,*)'AGN donor ownership/geometry rejected before loading'
+     call clean_stop
+  endif
+
+  ! Shared donors are updated sequentially; every payload is captured from
+  ! the actual pre-withdrawal cell, not a stale snapshot from the AMR pass.
+  load_send=0d0
+  do iAGN=1,nAGN
+     if(reference_call)then
+        if(.not.is_jet_ref(iAGN))cycle
+     else
+        if(EsaveAGN(iAGN)>0d0)cycle
+        if(X_radio(iAGN)>=X_floor)cycle
+     endif
+     if(.not.ok_blast_agn(iAGN).or.ind_blast(iAGN)<=0)cycle
+     if(sum(jAGN(iAGN,:)**2)<=0d0)cycle
+     donor_row=uold(ind_blast(iAGN),1:nvar)
+     if(reference_call)then
+        mAGNi=mload_ref(iAGN)
+     else
+        mAGNi=mloadAGN*dMsmbh(iAGN_myid(iAGN))
+     endif
+     call agn_withdraw_cell(donor_row,scalar_fields,metal_slot,mAGNi,vol_blast(iAGN), &
+          mAGN(iAGN),vloadAGN(iAGN,:),cloadAGN(iAGN,:),cell_ierr,magnetic_energy(uold(ind_blast(iAGN),:)))
+     donor_error=max(donor_error,cell_ierr)
+     if(cell_ierr/=0)cycle
+     uold(ind_blast(iAGN),1:nvar)=donor_row
+     call agn_pack_load(mAGN(iAGN),vloadAGN(iAGN,:),cloadAGN(iAGN,:),load_send(:,iAGN_myid(iAGN)))
+  enddo
+#ifndef WITHOUTMPI
+  call MPI_ALLREDUCE(donor_error,donor_error_all,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
+  donor_error=donor_error_all
+#endif
+  if(donor_error/=0)then
+     if(myid==1)write(*,*)'AGN donor withdrawal rejected: ',donor_error
+     call clean_stop
+  endif
+#ifndef WITHOUTMPI
+  call MPI_ALLREDUCE(load_send,load_all,(4+nscalar)*nsink,MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,info)
+#else
+  load_all=load_send
+#endif
+  do iAGN=1,nAGN
+     call agn_unpack_load(load_all(:,iAGN_myid(iAGN)),mAGN(iAGN),vloadAGN(iAGN,:),cloadAGN(iAGN,:))
+  enddo
+  deallocate(bin_head,agn_next,Pind_cell,Pind_grid,Pok,Pvol_gas,Pmass_gas,Ppsy_norm)
 
   if(verbose)write(*,*)'  +Exiting average_AGN', nAGN
 
@@ -6162,12 +7713,16 @@ end subroutine average_AGN
 !################################################################
 !################################################################
 !################################################################
-subroutine AGN_blast(xAGN,vAGN,dMsmbh_AGN,dMBH_AGN,dMEd_AGN,mAGN,ZAGN,jAGN,ind_blast,vol_gas &
-     & ,psy_norm,vol_blast,nAGN,iAGN_myid,ok_blast_agn,EsaveAGN,spinmagAGN,eps_AGN)
+subroutine AGN_blast(xAGN,vAGN,dMsmbh_AGN,dMBH_AGN,dMEd_AGN,mAGN,jAGN,ind_blast,vol_gas &
+     & ,psy_norm,vol_blast,nAGN,iAGN_myid,ok_blast_agn,EsaveAGN,spinmagAGN,eps_AGN,vloadAGN,nscalar,scalar_fields,metal_slot,cloadAGN, &
+     & is_replay_ref,is_jet_ref,EAGN_ref)
   use pm_commons
   use amr_commons
   use hydro_commons
   use cooling_module, ONLY: XH=>X, rhoc, mH
+  use agn_feedback_deposition, only: agn_deposit_material, agn_jet_delta, agn_eddington_ratio, agn_jet_geometry, agn_legacy_energy, &
+       agn_reference_jet_speed_ok
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
 #include "amr_index.h"
   implicit none
 #ifndef WITHOUTMPI
@@ -6182,22 +7737,29 @@ subroutine AGN_blast(xAGN,vAGN,dMsmbh_AGN,dMBH_AGN,dMEd_AGN,mAGN,ZAGN,jAGN,ind_b
   ! Yohan Dubois, December 15th, 2010
   !------------------------------------------------------------------------
   integer::ilevel,j,iAGN,nAGN,ind,ix,iy,iz,ngrid
-  integer::i,nx_loc,igrid,info,ncache
+  integer::i,nx_loc,igrid,info,ncache,nscalar,metal_slot
+  integer::scalar_fields(nscalar)
+  real(dp)::cloadAGN(nAGN,nscalar),weights(2),axis(3),psy_norm(nAGN,2)
+  logical::jet_fallback(nAGN)
   real(dp)::x,y,z,dx,dxx,dyy,dzz,dr_AGN,d,u,v,w,ek,u_r,d_gas,dT
   real(dp)::scale,dx_min,dx_loc,vol_loc,rmax2,rmax,x_half,y_half,z_half,x_box,y_box,z_box
   real(dp)::scale_nH,scale_T2,scale_l,scale_d,scale_t,scale_v,scale_m
   real(dp),dimension(1:3)::xbound,skip_loc
   real(dp),dimension(1:twotondim,1:3)::xc
-  real(dp),dimension(1:nAGN)::mAGN,ZAGN,p_gas,vol_gas,uBlast,vol_blast
-  real(dp),dimension(1:nAGN)::EAGN,X_radio,psy_norm,dMsmbh_AGN,dMBH_AGN,dMEd_AGN,spinmagAGN,eps_AGN
+  real(dp),dimension(1:nAGN)::mAGN,p_gas,vol_gas,uBlast,vol_blast
+  real(dp),dimension(1:nAGN)::EAGN,X_radio,dMsmbh_AGN,dMBH_AGN,dMEd_AGN,spinmagAGN,eps_AGN
 
   real(dp),dimension(1:nAGN)::EsaveAGN
   real(dp), target, allocatable, dimension(:,:):: PEsaveAGN
   real(dp), pointer,  dimension(:):: TEsaveAGN
 
-  real(dp),dimension(1:nAGN,1:3)::xAGN,vAGN,jAGN
+  real(dp),dimension(1:nAGN,1:3)::xAGN,vAGN,jAGN,vloadAGN
   integer ,dimension(1:nAGN)::ind_blast,iAGN_myid
   logical ,dimension(1:nAGN)::ok_blast_agn,ok_save
+  logical, optional, intent(in) :: is_replay_ref(:),is_jet_ref(:)
+  real(dp), optional, intent(in) :: EAGN_ref(:)
+  logical :: reference_call
+  logical,dimension(1:nAGN)::jet_event
 #ifndef _OPENMP
   logical ,dimension(1:nvector),save::ok
   integer,dimension(1:nvector),save::ind_grid,ind_cell
@@ -6213,8 +7775,9 @@ subroutine AGN_blast(xAGN,vAGN,dMsmbh_AGN,dMBH_AGN,dMEd_AGN,mAGN,ZAGN,jAGN,ind_b
 !$omp threadprivate(/omp_threads_agn_blast/)
 #endif
   real(dp)::jtot,j_x,j_y,j_z,drjet,dzjet,psy,nCOM,T2_1,T2_2,ekk,eint,vm_,dr_cell,T2,etot
-  real(dp)::eint1,ekkold,T2maxAGNz,epsilon_r,ZZ1,ZZ2,onethird,r_lso,eff_mad
-  integer::idim,isink
+  real(dp)::eint1,ekkold,T2maxAGNz,epsilon_r,ZZ1,ZZ2,onethird,r_lso
+  integer::idim,isink,cell_ierr,deposition_error,deposition_error_all
+  real(dp)::dm_cell,dp_cell(3),de_cell,deferred_cell,rho_ref
   integer :: nbin, nbx, nby, nbz, ibx, iby, ibz, jbx, jby, jbz
   real(dp) :: inv_bin_size, bin_xmin, bin_ymin, bin_zmin
   integer, allocatable :: bin_head(:,:,:), agn_next(:)
@@ -6224,6 +7787,17 @@ subroutine AGN_blast(xAGN,vAGN,dMsmbh_AGN,dMBH_AGN,dMEd_AGN,mAGN,ZAGN,jAGN,ind_b
 
 
   if(verbose)write(*,*)' +Entering AGN_blast'
+  reference_call=present(is_replay_ref).or.present(is_jet_ref).or.present(EAGN_ref)
+  if(reference_call.and..not.(present(is_replay_ref).and.present(is_jet_ref).and.present(EAGN_ref)))then
+     if(myid==1)write(*,*)'Incomplete AGN reference blast arguments'
+     call clean_stop
+  endif
+  if(reference_call)then
+     if(size(is_replay_ref)/=nAGN.or.size(is_jet_ref)/=nAGN.or.size(EAGN_ref)/=nAGN)then
+        if(myid==1)write(*,*)'AGN reference event arrays have inconsistent size'
+        call clean_stop
+     endif
+  endif
 
 #ifdef _OPENMP
 !$omp parallel shared(nthreads)
@@ -6308,43 +7882,63 @@ subroutine AGN_blast(xAGN,vAGN,dMsmbh_AGN,dMBH_AGN,dMEd_AGN,mAGN,ZAGN,jAGN,ind_b
 
 !!$omp parallel do private(iAGN)
   do iAGN=1,nAGN
-     X_radio(iAGN)=dMBH_AGN(iAGN)/dMEd_AGN(iAGN)
+     X_radio(iAGN)=agn_eddington_ratio(dMBH_AGN(iAGN),dMEd_AGN(iAGN))
   enddo
 
   uBlast=0d0
+  EAGN=0d0
+  p_gas=0d0
   ok_save=.false.
-!$omp parallel do private(iAGN, epsilon_r,eff_mad)
+  jet_fallback=.false.
+  deposition_error=0
   do iAGN=1,nAGN
-     if(EsaveAGN(iAGN).gt.0d0)then
+     if(reference_call)then
+        ok_save(iAGN)=is_replay_ref(iAGN)
+        if(ok_save(iAGN).or.ok_blast_agn(iAGN))EAGN(iAGN)=EAGN_ref(iAGN)
+     else if(EsaveAGN(iAGN).gt.0d0)then
         ok_save(iAGN)=.true.
-        EAGN (iAGN)=EsaveAGN(iAGN)
-        p_gas(iAGN)=EAGN    (iAGN) / vol_gas(iAGN)
+        EAGN(iAGN)=EsaveAGN(iAGN)
      else if(ok_blast_agn(iAGN))then
-        if(spin_bh)then
-           epsilon_r=eps_AGN(iAGN)
-        else
-           epsilon_r=0.1d0
-        endif
-        if(X_radio(iAGN).lt.X_floor)then
-           if(mad_jet)then
-              ! Fourth-order polynomial fit to McKinney et al, 2012 (jet+wind)
-              eff_mad=4.10507+0.328712*spinmagAGN(iAGN)+76.0849*spinmagAGN(iAGN)**2d0 &
-                   & +47.9235*spinmagAGN(iAGN)**3d0+3.86634*spinmagAGN(iAGN)**4d0
-              eff_mad=eff_mad/100d0
-              EAGN(iAGN)=eff_mad*dMsmbh_AGN(iAGN)*(3d10/scale_v)**2d0
-              p_gas(iAGN)=(1d0-f_ekAGN)*EAGN(iAGN) / vol_gas(iAGN)
-              if(mAGN(iAGN).gt.0d0)uBlast(iAGN)=sqrt(f_ekAGN*EAGN(iAGN)/mAGN(iAGN))
-           else
-              EAGN(iAGN)=eAGN_K*epsilon_r*dMsmbh_AGN(iAGN)*(3d10/scale_v)**2d0
-              p_gas(iAGN)=(1d0-f_ekAGN)*EAGN(iAGN) / vol_gas(iAGN)
-              if(mAGN(iAGN).gt.0d0)uBlast(iAGN)=sqrt(f_ekAGN*EAGN(iAGN)/mAGN(iAGN))
+        epsilon_r=0.1d0
+        if(spin_bh) epsilon_r=eps_AGN(iAGN)
+        EAGN(iAGN)=agn_legacy_energy(X_radio(iAGN)<X_floor,epsilon_r,spinmagAGN(iAGN),mad_jet, &
+             dMsmbh_AGN(iAGN),eAGN_K,eAGN_T,scale_v)
+     endif
+     if (.not. ieee_is_finite(EAGN(iAGN)) .or. EAGN(iAGN)<0d0) then
+        deposition_error=1
+        cycle
+     end if
+     if(reference_call)then
+        jet_event(iAGN)=is_jet_ref(iAGN).and..not.ok_save(iAGN)
+     else
+        jet_event(iAGN)=.not.ok_save(iAGN).and.X_radio(iAGN)<X_floor
+     endif
+     jet_fallback(iAGN)=.not.ok_save(iAGN) .and. ok_blast_agn(iAGN) .and. &
+          jet_event(iAGN) .and. sum(jAGN(iAGN,:)**2)>0d0 .and. any(psy_norm(iAGN,:)<=0d0)
+     ! No division by zero in the single-cell fallback. Thermal/saved
+     ! vol_gas is a mass; resolved jet vol_gas is a geometrical volume.
+     if (vol_gas(iAGN)>0d0) then
+        p_gas(iAGN)=EAGN(iAGN)/vol_gas(iAGN)
+        if (.not.ok_save(iAGN) .and. jet_event(iAGN) .and. &
+             mAGN(iAGN)>0d0 .and. all(psy_norm(iAGN,:)>0d0)) then
+           ! One total loaded mass, hence E_kin = m_load*v_jet^2/2.
+           if(reference_call.and..not.agn_reference_jet_speed_ok(EAGN(iAGN),mAGN(iAGN),f_ekAGN,scale_v))then
+              deposition_error=1
+              cycle
            endif
-        else
-           EAGN    (iAGN)=eAGN_T*epsilon_r*dMsmbh_AGN(iAGN)*(3d10/scale_v)**2d0
-           p_gas (iAGN)=EAGN(iAGN) / vol_gas(iAGN)
+           uBlast(iAGN)=sqrt(2d0*f_ekAGN*EAGN(iAGN)/mAGN(iAGN))
+           p_gas(iAGN)=(1d0-f_ekAGN)*EAGN(iAGN)/vol_gas(iAGN)
         endif
      endif
   end do
+#ifndef WITHOUTMPI
+  call MPI_ALLREDUCE(deposition_error,deposition_error_all,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
+  deposition_error=deposition_error_all
+#endif
+  if (deposition_error/=0) then
+     if (myid==1) write(*,*) 'Invalid AGN injected energy'
+     call clean_stop
+  end if
   EsaveAGN=0d0
   PEsaveAGN=0d0
 
@@ -6370,9 +7964,9 @@ subroutine AGN_blast(xAGN,vAGN,dMsmbh_AGN,dMBH_AGN,dMEd_AGN,mAGN,ZAGN,jAGN,ind_b
      ! Loop over grids
      ncache=active(ilevel)%ngrid
 !$omp parallel do private(igrid,ngrid,i,ind,x,y,z,iAGN,dxx,dyy,dzz,&
-!$omp               dr_AGN,ekk,d,idim,etot,eint,T2_1,T2_2,jtot,j_x,j_y,j_z,&
-!$omp               dzjet,drjet,psy,u,v,w,ekkold,d_gas,&
-!$omp               ibx,iby,ibz,jbx,jby,jbz) schedule(dynamic)
+!$omp               dr_AGN,jtot,weights,axis,&
+!$omp               ibx,iby,ibz,jbx,jby,jbz,dm_cell,dp_cell,de_cell,deferred_cell,cell_ierr,rho_ref) &
+!$omp               reduction(max:deposition_error) schedule(dynamic)
      do igrid=1,ncache,nvector
         ngrid=MIN(nvector,ncache-igrid+1)
         do i=1,ngrid
@@ -6401,6 +7995,21 @@ subroutine AGN_blast(xAGN,vAGN,dMsmbh_AGN,dMBH_AGN,dMEd_AGN,mAGN,ZAGN,jAGN,ind_b
                  ibx=max(1,min(nbx,int((x-bin_xmin)*inv_bin_size)+1))
                  iby=max(1,min(nby,int((y-bin_ymin)*inv_bin_size)+1))
                  ibz=max(1,min(nbz,int((z-bin_zmin)*inv_bin_size)+1))
+                 ! Restore the density measure used by average_AGN. All
+                 ! donor withdrawals are complete; no receiver in this cell
+                 ! has been deposited yet. Include shared/fallback donors.
+                 rho_ref=uold(ind_cell(i),1)
+                 do jbz=max(1,ibz-1),min(nbz,ibz+1)
+                 do jby=max(1,iby-1),min(nby,iby+1)
+                 do jbx=max(1,ibx-1),min(nbx,ibx+1)
+                    iAGN=bin_head(jbx,jby,jbz)
+                    do while(iAGN>0)
+                       if(ind_blast(iAGN)==ind_cell(i))rho_ref=rho_ref+mAGN(iAGN)/vol_loc
+                       iAGN=agn_next(iAGN)
+                    enddo
+                 enddo
+                 enddo
+                 enddo
                  ! Loop over 27 neighbor bins
                  do jbz=max(1,ibz-1),min(nbz,ibz+1)
                  do jby=max(1,iby-1),min(nby,iby+1)
@@ -6413,163 +8022,37 @@ subroutine AGN_blast(xAGN,vAGN,dMsmbh_AGN,dMBH_AGN,dMEd_AGN,mAGN,ZAGN,jAGN,ind_b
                     dzz=z-xAGN(iAGN,3)
                     dr_AGN=dxx*dxx+dyy*dyy+dzz*dzz
 
-                    ! ------------------------------------------
-                    ! case 0: Some energy has not been released
-                    ! in previous time step -> do thermal input
-                    ! ------------------------------------------
-                    if(ok_save(iAGN))then
-                       if(dr_AGN.le.rmax2)then
-                          ekk=0d0
-                          d=uold(ind_cell(i),1)
-                          do idim=1,ndim
-                             ekk=ekk+0.5d0*uold(ind_cell(i),idim+1)**2/d
-                          end do
-                          etot=uold(ind_cell(i),5)
-                          eint=etot - ekk
-                          T2_1=(gamma-1d0)*eint/d*scale_T2
-                          if(T2_1 .lt. T2maxAGNz)then
-                             eint=eint + p_gas(iAGN)*d
-                             T2_2=(gamma-1d0)*eint/d*scale_T2
-                             if(T2_2 .le. T2maxAGNz)then
-                                uold(ind_cell(i),5)=uold(ind_cell(i),5)+p_gas(iAGN)*d
-                             else
-                                uold(ind_cell(i),5)=uold(ind_cell(i),5)+T2maxAGNz/scale_T2/(gamma-1d0)*d
-                                TEsaveAGN(iAGN)=TEsaveAGN(iAGN)+(T2_2-T2maxAGNz)/scale_T2/(gamma-1d0)*d*vol_loc
-                             endif
-                          else
-                             TEsaveAGN(iAGN)=TEsaveAGN(iAGN)+p_gas(iAGN)*d*vol_loc
-                          endif
-                       endif
-
-                       ! ------------------------------------------
-                       ! case 1: All energy has been released in
-                       ! previous time step -> choose between kinetic
-                       ! or thermal feedback
-                       ! ------------------------------------------
+                    dm_cell=0d0; dp_cell=0d0; de_cell=0d0
+                    deferred_cell=0d0; cell_ierr=0
+                    if(jet_fallback(iAGN))then
+                       ! Whole event goes to the donor fallback, never half a jet.
+                    else if(ok_save(iAGN))then
+                       if(dr_AGN<=rmax2 .and. vol_gas(iAGN)>0d0) &
+                            de_cell=p_gas(iAGN)*rho_ref
                     else if(ok_blast_agn(iAGN))then
-                       ! ------------------------------------------
-                       ! Jet case
-                       ! ------------------------------------------
-                       if(X_radio(iAGN).lt.X_floor)then
-
-                          jtot=sqrt(jAGN(iAGN,1)**2+jAGN(iAGN,2)**2+jAGN(iAGN,3)**2)
-                          if(jtot.gt.0d0)then
-                             j_x=jAGN(iAGN,1)/jtot
-                             j_y=jAGN(iAGN,2)/jtot
-                             j_z=jAGN(iAGN,3)/jtot
-                             dzjet= dxx*j_x + dyy*j_y + dzz*j_z
-                             drjet=sqrt(dr_AGN-dzjet*dzjet)
-
-                             ! Check if the cell lies within the AGN jet cylindre
-                             if (drjet .le. rmax .and. abs(dzjet) .le. rmax)then
-                                psy=exp(-drjet**2/2d0/rmax**2d0) / psy_norm(iAGN)
-                                if (dzjet.lt.0d0)then
-                                   u=-j_x*uBlast(iAGN)
-                                   v=-j_y*uBlast(iAGN)
-                                   w=-j_z*uBlast(iAGN)
-                                endif
-                                if (dzjet.gt.0d0)then
-                                   u= j_x*uBlast(iAGN)
-                                   v= j_y*uBlast(iAGN)
-                                   w= j_z*uBlast(iAGN)
-                                endif
-
-                                ekk=0d0
-                                ! Compute kinetic energy before velocity input
-                                do idim=1,ndim
-                                   ekk=ekk+0.5d0*uold(ind_cell(i),idim+1)**2/uold(ind_cell(i),1)
-                                end do
-                                ekkold=ekk
-                                ! Compute total energy before energy input
-                                etot=uold(ind_cell(i),5)
-                                ! Compute internal energy before energy input
-                                eint=etot - ekk
-                                ! Compute temperature T2=T/mu in Kelvin before energy input
-                                T2_1=(gamma-1d0)*eint/uold(ind_cell(i),1)*scale_T2
-
-                                d_gas=mAGN(iAGN)/vol_gas(iAGN)
-                                ! Compute the density and the metal density of the cell
-                                uold(ind_cell(i),1)=uold(ind_cell(i),1) + d_gas * psy
-                                d=uold(ind_cell(i),1)
-                                if(metal)then
-                                   uold(ind_cell(i),imetal)=uold(ind_cell(i),imetal)+ZAGN(iAGN)*d_gas*psy
-                                endif
-                                ! Velocity at a given dr_AGN linearly interpolated between zero and uBlast
-                                u= u + vAGN(iAGN,1)
-                                v= v + vAGN(iAGN,2)
-                                w= w + vAGN(iAGN,3)
-
-                                ! Add each momentum component of the jet to the gas
-                                uold(ind_cell(i),2)=uold(ind_cell(i),2)+d_gas*u * psy
-                                uold(ind_cell(i),3)=uold(ind_cell(i),3)+d_gas*v * psy
-                                uold(ind_cell(i),4)=uold(ind_cell(i),4)+d_gas*w * psy
-
-                                ekk=0d0
-                                ! Compute kinetic energy after velocity input
-                                do idim=1,ndim
-                                   ekk=ekk+0.5*uold(ind_cell(i),idim+1)**2/d
-                                end do
-                                if(T2_1 .ge. T2maxAGNz)then
-                                   etot=uold(ind_cell(i),5)+0.5*d_gas*(u*u+v*v+w*w)*psy &
-                                   & + p_gas(iAGN)
-                                   ! Update total energy with new kinetic energy and
-                                   ! old internal energy (Temperature does not increase!)
-                                   uold(ind_cell(i),5)=ekk+eint
-                                   T2_2=(gamma-1d0)*(etot-uold(ind_cell(i),5))/d*scale_T2
-                                   TEsaveAGN(iAGN)=TEsaveAGN(iAGN)+T2_2/scale_T2/(gamma-1d0)*d*vol_loc
-                                else
-                                   ! Compute new total energy
-                                   etot=uold(ind_cell(i),5)+0.5*d_gas*(u*u+v*v+w*w)*psy &
-                                   & + p_gas(iAGN)
-                                   ! Compute new internal energy
-                                   eint=etot - ekk
-                                   ! Compute T2=T/mu in Kelvin
-                                   T2_2=(gamma-1d0)*eint/d*scale_T2
-                                   if(T2_2 .le. T2maxAGNz)then
-                                      uold(ind_cell(i),5)=ekk+T2_2/scale_T2/(gamma-1d0)*d
-                                   else
-                                      uold(ind_cell(i),5)=ekk+T2maxAGNz/scale_T2/(gamma-1d0)*d
-                                      TEsaveAGN(iAGN)=TEsaveAGN(iAGN)+(T2_2-T2maxAGNz)/scale_T2/(gamma-1d0)*d*vol_loc
-                                   endif
-                                endif
-
+                       if(jet_event(iAGN))then
+                          jtot=sqrt(sum(jAGN(iAGN,:)**2))
+                          if(jtot>0d0)then
+                             call agn_jet_geometry([dxx,dyy,dzz],jAGN(iAGN,:),rmax,weights,axis)
+                             if(any(weights>0d0) .and. all(psy_norm(iAGN,:)>0d0))then
+                                call agn_jet_delta(mAGN(iAGN),weights,psy_norm(iAGN,:),vloadAGN(iAGN,:), &
+                                     axis,uBlast(iAGN),dm_cell,dp_cell,de_cell)
+                                de_cell=de_cell+p_gas(iAGN)
                              endif
-                             ! Jet case with jsink=0
                           else
-                             if(dr_AGN.le.rmax2)then
-                                uold(ind_cell(i),5)=uold(ind_cell(i),5)+p_gas(iAGN)
-                             endif
+                             ! No directed jet/no loaded mass: all EAGN is thermal.
+                             if(dr_AGN<=rmax2 .and. vol_gas(iAGN)>0d0) de_cell=p_gas(iAGN)
                           endif
-
-                       ! ------------------------------------------
-                       ! Thermal case
-                       ! ------------------------------------------
                        else
-                          if(dr_AGN.le.rmax2)then
-                             ekk=0d0
-                             d=uold(ind_cell(i),1)
-                             do idim=1,ndim
-                                ekk=ekk+0.5d0*uold(ind_cell(i),idim+1)**2/d
-                             end do
-                             etot=uold(ind_cell(i),5)
-                             eint=etot - ekk
-                             T2_1=(gamma-1d0)*eint/d*scale_T2
-                             if(T2_1 .lt. T2maxAGNz)then
-                                eint=eint + p_gas(iAGN)*d
-                                T2_2=(gamma-1d0)*eint/d*scale_T2
-                                if(T2_2 .le. T2maxAGNz)then
-                                   uold(ind_cell(i),5)=uold(ind_cell(i),5)+p_gas(iAGN)*d
-                                else
-                                   uold(ind_cell(i),5)=uold(ind_cell(i),5)+T2maxAGNz/scale_T2/(gamma-1d0)*d
-                                   TEsaveAGN(iAGN)=TEsaveAGN(iAGN)+(T2_2-T2maxAGNz)/scale_T2/(gamma-1d0)*d*vol_loc
-                                endif
-                             else
-                                TEsaveAGN(iAGN)=TEsaveAGN(iAGN)+p_gas(iAGN)*d*vol_loc
-                             endif
-
-                          endif
+                          if(dr_AGN<=rmax2 .and. vol_gas(iAGN)>0d0) &
+                               de_cell=p_gas(iAGN)*rho_ref
                        endif
-
+                    endif
+                    if(dm_cell>0d0 .or. de_cell/=0d0)then
+                       call deposit_agn_cell(ind_cell(i),dm_cell,dp_cell,de_cell,vol_loc, &
+                            cloadAGN(iAGN,:),deferred_cell,cell_ierr)
+                       TEsaveAGN(iAGN)=TEsaveAGN(iAGN)+deferred_cell
+                       deposition_error=max(deposition_error,cell_ierr)
                     endif
                     !End of ok_blast_agn
 
@@ -6593,116 +8076,57 @@ subroutine AGN_blast(xAGN,vAGN,dMsmbh_AGN,dMBH_AGN,dMEd_AGN,mAGN,ZAGN,jAGN,ind_b
      EsaveAGN(iAGN) = sum(PEsaveAGN(iAGN,0:nthreads-1))
   enddo
 
-!$omp parallel do private(iAGN,ekk,d,etot,eint,T2_1,T2_2, d_gas,u,v,w)
+  ! Fallbacks can share a donor cell: keep this short loop serial.
   do iAGN=1,nAGN
-
-     if(ind_blast(iAGN)>0)then
-
-     ! ------------------------------------------
-     ! case 0: Some energy has not been released
-     ! in previous time step -> do thermal input
-     ! ------------------------------------------
-     if(ok_save(iAGN))then
-        if(vol_gas(iAGN)==0d0)then
-           ekk=0d0
-           d=uold(ind_blast(iAGN),1)
-           do idim=1,ndim
-              ekk=ekk+0.5d0*uold(ind_blast(iAGN),idim+1)**2/d
-           end do
-           etot=uold(ind_blast(iAGN),5)
-           eint=etot - ekk
-           T2_1=(gamma-1d0)*eint/d*scale_T2
-           if(T2_1 .lt. T2maxAGNz)then
-              eint=eint + EAGN(iAGN)/vol_blast(iAGN)
-              T2_2=(gamma-1d0)*eint/d*scale_T2
-              if(T2_2 .le. T2maxAGNz)then
-                 uold(ind_blast(iAGN),5)=uold(ind_blast(iAGN),5)+EAGN(iAGN)/vol_blast(iAGN)
-              else
-                 uold(ind_blast(iAGN),5)=uold(ind_blast(iAGN),5)+T2maxAGNz/scale_T2/(gamma-1d0)*d
-                 EsaveAGN(iAGN)=EsaveAGN(iAGN)+(T2_2-T2maxAGNz)/scale_T2/(gamma-1d0)*d*vol_loc
-              endif
-           else
-              EsaveAGN(iAGN)=EsaveAGN(iAGN)+EAGN(iAGN)
-           endif
-
-        endif
-     ! ------------------------------------------
-     ! case 1: All energy has been released in
-     ! previous time step -> choose between kinetic
-     ! or thermal feedback
-     ! ------------------------------------------
-     else
-        if(vol_gas(iAGN)==0d0.and.ok_blast_agn(iAGN))then
-           ! ------------------------------------------
-           ! Jet case
-           ! ------------------------------------------
-           if(X_radio(iAGN).lt.X_floor)then
-              ! Here vol_blast lies for the cell volume where the AGN sits in
-              d_gas=mAGN(iAGN)/vol_blast(iAGN)
-              u=vAGN(iAGN,1)
-              v=vAGN(iAGN,2)
-              w=vAGN(iAGN,3)
-              uold(ind_blast(iAGN),1)=uold(ind_blast(iAGN),1)+d_gas
-              if(metal)then
-                 uold(ind_blast(iAGN),imetal)=uold(ind_blast(iAGN),imetal)+d_gas*ZAGN(iAGN)
-              endif
-              ekk=0d0
-              d=uold(ind_blast(iAGN),1)
-              do idim=1,ndim
-                 ekk=ekk+0.5d0*uold(ind_blast(iAGN),idim+1)**2/d
-              end do
-              etot=uold(ind_blast(iAGN),5)
-              eint=etot - ekk
-              T2_1=(gamma-1d0)*eint/d*scale_T2
-              if(T2_1 .lt. T2maxAGNz)then
-                 eint=eint + EAGN(iAGN)/vol_blast(iAGN)
-                 T2_2=(gamma-1d0)*eint/d*scale_T2
-                 if(T2_2 .le. T2maxAGNz)then
-                    uold(ind_blast(iAGN),5)=uold(ind_blast(iAGN),5)+EAGN(iAGN)/vol_blast(iAGN)
-                 else
-                    uold(ind_blast(iAGN),5)=uold(ind_blast(iAGN),5)+T2maxAGNz/scale_T2/(gamma-1d0)*d
-                    EsaveAGN(iAGN)=EsaveAGN(iAGN)+(T2_2-T2maxAGNz)/scale_T2/(gamma-1d0)*d*vol_loc
-                 endif
-              else
-                 EsaveAGN(iAGN)=EsaveAGN(iAGN)+EAGN(iAGN)
-              endif
-
-           ! ------------------------------------------
-           ! Thermal case
-           ! ------------------------------------------
-           else
-              ekk=0d0
-              d=uold(ind_blast(iAGN),1)
-              do idim=1,ndim
-                 ekk=ekk+0.5d0*uold(ind_blast(iAGN),idim+1)**2/d
-              end do
-              etot=uold(ind_blast(iAGN),5)
-              eint=etot - ekk
-              T2_1=(gamma-1d0)*eint/d*scale_T2
-              if(T2_1 .lt. T2maxAGNz)then
-                 eint=eint + EAGN(iAGN)/vol_blast(iAGN)
-                 T2_2=(gamma-1d0)*eint/d*scale_T2
-                 if(T2_2 .le. T2maxAGNz)then
-                    uold(ind_blast(iAGN),5)=uold(ind_blast(iAGN),5)+EAGN(iAGN)/vol_blast(iAGN)
-                 else
-                    uold(ind_blast(iAGN),5)=uold(ind_blast(iAGN),5)+T2maxAGNz/scale_T2/(gamma-1d0)*d
-                    EsaveAGN(iAGN)=EsaveAGN(iAGN)+(T2_2-T2maxAGNz)/scale_T2/(gamma-1d0)*d*vol_loc
-                 endif
-              else
-                 EsaveAGN(iAGN)=EsaveAGN(iAGN)+EAGN(iAGN)
-              endif
-
-           endif
-        endif
+     if(ind_blast(iAGN)<=0)cycle
+     if(vol_gas(iAGN)>0d0 .and. .not.jet_fallback(iAGN))cycle
+     if(.not.ok_save(iAGN) .and. .not.ok_blast_agn(iAGN)) cycle
+     if(vol_blast(iAGN)<=0d0)then
+        deposition_error=1
+        cycle
      endif
-    endif
+     dm_cell=0d0; dp_cell=0d0
+     de_cell=EAGN(iAGN)/vol_blast(iAGN)
+     if(.not.ok_save(iAGN) .and. jet_event(iAGN))then
+        dm_cell=mAGN(iAGN)/vol_blast(iAGN)
+        dp_cell=dm_cell*vloadAGN(iAGN,:)
+        de_cell=de_cell+0.5d0*dm_cell*sum(vloadAGN(iAGN,:)**2)
+     endif
+     call deposit_agn_cell(ind_blast(iAGN),dm_cell,dp_cell,de_cell,vol_blast(iAGN), &
+          cloadAGN(iAGN,:),deferred_cell,cell_ierr)
+     EsaveAGN(iAGN)=EsaveAGN(iAGN)+deferred_cell
+     deposition_error=max(deposition_error,cell_ierr)
   end do
+  if (.not.all(ieee_is_finite(EsaveAGN))) deposition_error=1
+#ifndef WITHOUTMPI
+  call MPI_ALLREDUCE(deposition_error,deposition_error_all,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
+  deposition_error=deposition_error_all
+#endif
+  if (deposition_error/=0) then
+     if(myid==1)write(*,*) 'AGN cell deposition rejected: code ',deposition_error, &
+          ' (1=source/budget, 2=invalid incoming gas)'
+     call clean_stop
+  end if
 #ifdef _OPENMP
   deallocate(Pind_grid, Pind_cell, Pok, PEsaveAGN)
 #endif
 
   if(verbose)write(*,*)' +Exiting AGN_blast', nAGN
 
+contains
+
+  subroutine deposit_agn_cell(cell,drho,dmomentum,denergy,volume,fractions,deferred,ierr)
+    integer, intent(in) :: cell
+    real(dp), intent(in) :: drho,dmomentum(3),denergy,volume,fractions(nscalar)
+    real(dp), intent(out) :: deferred
+    integer, intent(out) :: ierr
+    real(dp) :: row(nvar)
+
+    row=uold(cell,1:nvar)
+    call agn_deposit_material(row,scalar_fields,metal_slot,fractions,drho,dmomentum,denergy, &
+         volume,gamma,scale_T2,T2maxAGNz,deferred,ierr,magnetic_energy(uold(cell,:)))
+    if(ierr==0)uold(cell,1:nvar)=row
+  end subroutine deposit_agn_cell
 end subroutine AGN_blast
 !################################################################
 !################################################################
@@ -7036,7 +8460,6 @@ subroutine kjhan_update_sink_position_velocity
   xbound(1:3)=(/dble(nx),dble(ny),dble(nz)/)
   nx_loc=(icoarse_max-icoarse_min+1)
   scale=boxlen/dble(nx_loc)
-
   ! update the sink particle position based on total sink particles
 #ifndef WITHOUTMPI
   size_mpi=nsinkmax*(nlevelmax-levelmin+1)*(ndim*2+1)
@@ -7197,3 +8620,50 @@ subroutine true_max(x,y,z,ilevel)
 
 #endif
 end subroutine true_max
+
+! Shared layout-only selector: called before either accretion or AGN loading.
+subroutine agn_select_scalar_fields(fields,nscalar,metal_slot,ierr)
+  use agn_feedback_deposition, only: agn_scalar_map
+  use amr_commons
+  use hydro_commons
+#ifdef SNRT_CHIMES
+  use dust_mass_physics, only: dust_mass_enabled
+#endif
+#ifdef PHASE0_STELLAR_ENRICHMENT
+  use stellar_enrichment_config, only: use_channel_resolved_feedback, n_stellar_elements
+#endif
+  implicit none
+  integer,intent(out)::fields(nvar),nscalar,metal_slot,ierr
+  integer::nelements,reserved_fields(4),material_fields(165),nmaterial,i
+  nelements=nelt
+#ifdef PHASE0_STELLAR_ENRICHMENT
+  if(use_channel_resolved_feedback())nelements=n_stellar_elements
+#endif
+  metal_slot=merge(1,0,metal)
+  nscalar=metal_slot+max(0,nelements)
+  nmaterial=0
+#ifdef SNRT_CHIMES
+  if(dust_mass_enabled)then
+     ! Admission is restricted by read_hydro_params to coadvected C/silicate
+     ! kind7 without CR, Fe/PAH, shocks or sink formation. Carry redundant
+     ! aggregate/bin/element descriptors and solid thermal energy as densities,
+     ! never as extra baryon mass or part of the gas mechanical-energy input.
+     nmaterial=165
+     material_fields(1:8)=[(idust+i,i=0,7)]
+     material_fields(9:165)=[(ichimes+i,i=0,156)]
+  endif
+#endif
+  nscalar=nscalar+nmaterial
+  fields=0; ierr=1
+  if(nscalar>nvar)then
+     nscalar=0
+     return
+  endif
+  reserved_fields=0
+  if(delayed_cooling)reserved_fields(1)=idelay
+  if(sf_virial)reserved_fields(2)=ivirial
+  if(aton)reserved_fields(3)=ixion
+  if(use_sgs)reserved_fields(4)=isgs
+  call agn_scalar_map(nvar,merge(imetal,0,metal),ichem,nelements,reserved_fields,fields(1:nscalar),ierr, &
+       nhydro+nener,material_fields(:nmaterial))
+end subroutine agn_select_scalar_fields

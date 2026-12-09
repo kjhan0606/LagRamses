@@ -182,6 +182,10 @@ subroutine reset_timer
 end subroutine
 !=======================================================================
 subroutine update_time(ilevel)
+#ifdef DUST_LIVE
+  use dust_mass_runtime, only: dust_expansion_level
+  use snrt_dust_live, only: snrt_dust_live_expand
+#endif
   use amr_commons
   use pm_commons
   use hydro_commons
@@ -200,6 +204,17 @@ subroutine update_time(ilevel)
   ! Local constants
   dt=dtnew(ilevel)
   itest=0
+
+  ! Output-aligned steps must make representable progress in the global
+  ! clock.  Do not silently repeat a zero-advance step if a physical limit
+  ! becomes smaller than one ULP of t; report the limiting level and stop.
+  if(cosmo.and.(match_aout.or.(use_fdm.and.fdm_match_aout)))then
+     if(dt>0.0d0.and.t+dt<=t)then
+        if(myid==1)write(*,'("ERROR: match_aout timestep cannot advance time: level=",I4, &
+             & " t=",ES24.16," dt=",ES24.16)')ilevel,t,dt
+        call clean_stop
+     end if
+  end if
 
 #ifndef WITHOUTMPI
   if(myid==1)then
@@ -330,6 +345,28 @@ subroutine update_time(ilevel)
           & hexp_frw(i-1)*(t-tau_frw(i  ))/(tau_frw(i-1)-tau_frw(i  ))
      texp =    t_frw(i  )*(t-tau_frw(i-1))/(tau_frw(i  )-tau_frw(i-1))+ &
           &    t_frw(i-1)*(t-tau_frw(i  ))/(tau_frw(i-1)-tau_frw(i  ))
+#ifdef SOLVERmhd
+     ! Supercomoving B scales as sqrt(a) for a homogeneous Hubble flow.
+     ! unew is the in-flight state; update its magnetic energy consistently.
+     if(hydro)then
+        do i=1,ilevel
+           call update_cosmomag(i,sqrt(aexp/aexp_old_fine))
+        enddo
+     endif
+#endif
+#ifdef DUST_LIVE
+     if(hydro)then
+        do i=1,ilevel
+           call dust_expansion_level(i,aexp/aexp_old_fine)
+        enddo
+        ! Slot-indexed radiation is global to this rank, not one field/level.
+        call snrt_dust_live_expand(aexp/aexp_old_fine,info)
+        if(info/=0)then
+           write(*,*)'ERROR: invalid cosmological IR dilution'
+           call clean_stop
+        endif
+     endif
+#endif
   else
      aexp = 1.0
      hexp = 0.0
@@ -340,8 +377,8 @@ subroutine update_time(ilevel)
          & ' epot=',1pe9.2,' ekin=',1pe9.2)
 778 format(' Main step=',i7,' mcons=',1pe9.2,' econs=',1pe9.2, &
          & ' epot=',1pe9.2,' ekin=',1pe9.2,' eint=',1pe9.2)
-779 format(' Mtot=',1pe9.2,' Ekin_tot=',1pe9.2, &
-         & ' Epop_tot=',1pe9.2,' Eint_tot=',1pe9.2)
+779 format(' Mtot=',1pe9.2,' Epot_tot=',1pe9.2, &
+         & ' Ekin_tot=',1pe9.2,' Eint_tot=',1pe9.2)
 888 format(' Fine step=',i7,' t=',1pe12.5,' dt=',1pe10.3, &
          & ' a=',1pe10.3,' mem=',0pF4.1,'% ',0pF4.1,'%')
 999 format(' Level ',I2,' has ',I10,' grids (',3(I8,','),')')
@@ -614,9 +651,4 @@ SUBROUTINE getAgeSec(t_birth_proper, age)
   age = (texp - t_birth_proper) * scale_t_sec
 END SUBROUTINE getAgeSec
 !------------------------------------------------------------------------
-
-
-
-
-
 

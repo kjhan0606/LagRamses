@@ -18,6 +18,14 @@
 !
 ! ------------------------------------------------------------------------
 
+#if defined(MG_PROFILE) && !defined(FDMDEBUG)
+! Reuse the existing MG-only instrumentation guards without enabling the
+! debug compiler flags or diagnostics in any other translation unit.  The
+! alias is removed below before the independent FFTW profiler section.
+#define MG_PROFILE_ONLY
+#define FDMDEBUG
+#endif
+
 #ifdef FDMDEBUG
 module mg_omp_profile_m
    use omp_lib, only: omp_get_wtime
@@ -379,12 +387,9 @@ subroutine multigrid_fine(ilevel,icount)
    call make_virtual_fine_dp_mg_profile(f(:,3),ilevel) ! Communicate mask
    call make_boundary_mask(ilevel)          ! Set mask to -1 in phys bounds
 
-   ! The flat neighbor cache is consumed only by the CUDA MG upload path.
-   ! CPU MG performs its own Morton lookup and must not pay this serial setup
-   ! or retain the otherwise-unused (twondim+1)*ngrid integer array.
-#ifdef HYDRO_CUDA
+   ! Cache the six face-neighbor grids once for both CPU MG kernels and the
+   ! optional CUDA upload path.  The V-cycle reuses this topology many times.
    call precompute_nbor_grid_fine(ilevel)
-#endif
 
    call make_fine_bc_rhs(ilevel,icount)            ! Fill BC-modified RHS
 
@@ -398,6 +403,7 @@ subroutine multigrid_fine(ilevel,icount)
    do ifine=(ilevel-1),2,-1
       call build_parent_comms_mg(active_mg(myid,ifine),ifine)
    end do
+   call configure_mg_exchange_backends(1,ilevel-1)
 
    ! ---------------------------------------------------------------------
    ! Restrict mask up, then set scan flag
@@ -624,6 +630,7 @@ subroutine multigrid_fine(ilevel,icount)
       do ifine=1,ilevel-1
          call cleanup_mg_level(ifine)
       end do
+      call cleanup_mg_exchange_backends()
       if(myid==1) write(*,'(A,I5,A)') &
            '   ==> Level=',ilevel,' FFT direct solve DONE'
 #ifdef HYDRO_CUDA
@@ -646,16 +653,37 @@ subroutine multigrid_fine(ilevel,icount)
          if(use_mg_gpu) then
             safe_int = 0
             if(safe_mode(ilevel)) safe_int = 1
-            call cuda_mg_gauss_seidel_c(int(active(ilevel)%ngrid,c_int), &
-                 int(ngridmax,c_int), int(ncoarse,c_int), &
-                 int(amr_block_size,c_int), int(twotondim,c_int), &
-                 dx2_mg, 0, safe_int)
-            if(.not.mg_merged_rb) call make_virtual_fine_dp_gpu(ilevel)
-            call cuda_mg_gauss_seidel_c(int(active(ilevel)%ngrid,c_int), &
-                 int(ngridmax,c_int), int(ncoarse,c_int), &
-                 int(amr_block_size,c_int), int(twotondim,c_int), &
-                 dx2_mg, 1, safe_int)
-            call make_virtual_fine_dp_gpu(ilevel)
+            if(mg_dynamic_hybrid.and.twotondim==8)then
+#ifdef FDMDEBUG
+               call mgp_start(mgp_phase_wall,mgp_phase_cpu)
+#endif
+               call gauss_seidel_mg_fine_hybrid(ilevel,.true.,dx2_mg)
+#ifdef FDMDEBUG
+               call mgp_stop(MGP_FINE_SMOOTH,mgp_phase_wall,mgp_phase_cpu, &
+                    int(active(ilevel)%ngrid,kind=8)*int(twotondim/2,kind=8))
+#endif
+               if(.not.mg_merged_rb) call make_virtual_fine_dp_gpu(ilevel)
+#ifdef FDMDEBUG
+               call mgp_start(mgp_phase_wall,mgp_phase_cpu)
+#endif
+               call gauss_seidel_mg_fine_hybrid(ilevel,.false.,dx2_mg)
+#ifdef FDMDEBUG
+               call mgp_stop(MGP_FINE_SMOOTH,mgp_phase_wall,mgp_phase_cpu, &
+                    int(active(ilevel)%ngrid,kind=8)*int(twotondim/2,kind=8))
+#endif
+               call make_virtual_fine_dp_gpu(ilevel)
+            else
+               call cuda_mg_gauss_seidel_c(int(active(ilevel)%ngrid,c_int), &
+                    int(ngridmax,c_int), int(ncoarse,c_int), &
+                    int(amr_block_size,c_int), int(twotondim,c_int), &
+                    dx2_mg, 0, safe_int)
+               if(.not.mg_merged_rb) call make_virtual_fine_dp_gpu(ilevel)
+               call cuda_mg_gauss_seidel_c(int(active(ilevel)%ngrid,c_int), &
+                    int(ngridmax,c_int), int(ncoarse,c_int), &
+                    int(amr_block_size,c_int), int(twotondim,c_int), &
+                    dx2_mg, 1, safe_int)
+               call make_virtual_fine_dp_gpu(ilevel)
+            endif
          else
 #endif
 #ifdef FDMDEBUG
@@ -789,6 +817,8 @@ subroutine multigrid_fine(ilevel,icount)
             call cuda_mg_interp_execute_c(int(active(ilevel)%ngrid,c_int), &
                  int(ngridmax,c_int), int(ncoarse,c_int), &
                  int(amr_block_size,c_int), int(twotondim,c_int))
+            ! Hybrid CPU batches must see the GPU coarse-grid correction.
+            if(mg_dynamic_hybrid)call cuda_mg_download_phi_c(phi,ncell_tot_c)
             call make_virtual_fine_dp_gpu(ilevel)
          else
 #endif
@@ -820,16 +850,37 @@ subroutine multigrid_fine(ilevel,icount)
          if(use_mg_gpu) then
             safe_int = 0
             if(safe_mode(ilevel)) safe_int = 1
-            call cuda_mg_gauss_seidel_c(int(active(ilevel)%ngrid,c_int), &
-                 int(ngridmax,c_int), int(ncoarse,c_int), &
-                 int(amr_block_size,c_int), int(twotondim,c_int), &
-                 dx2_mg, 0, safe_int)
-            if(.not.mg_merged_rb) call make_virtual_fine_dp_gpu(ilevel)
-            call cuda_mg_gauss_seidel_c(int(active(ilevel)%ngrid,c_int), &
-                 int(ngridmax,c_int), int(ncoarse,c_int), &
-                 int(amr_block_size,c_int), int(twotondim,c_int), &
-                 dx2_mg, 1, safe_int)
-            call make_virtual_fine_dp_gpu(ilevel)
+            if(mg_dynamic_hybrid.and.twotondim==8)then
+#ifdef FDMDEBUG
+               call mgp_start(mgp_phase_wall,mgp_phase_cpu)
+#endif
+               call gauss_seidel_mg_fine_hybrid(ilevel,.true.,dx2_mg)
+#ifdef FDMDEBUG
+               call mgp_stop(MGP_FINE_SMOOTH,mgp_phase_wall,mgp_phase_cpu, &
+                    int(active(ilevel)%ngrid,kind=8)*int(twotondim/2,kind=8))
+#endif
+               if(.not.mg_merged_rb) call make_virtual_fine_dp_gpu(ilevel)
+#ifdef FDMDEBUG
+               call mgp_start(mgp_phase_wall,mgp_phase_cpu)
+#endif
+               call gauss_seidel_mg_fine_hybrid(ilevel,.false.,dx2_mg)
+#ifdef FDMDEBUG
+               call mgp_stop(MGP_FINE_SMOOTH,mgp_phase_wall,mgp_phase_cpu, &
+                    int(active(ilevel)%ngrid,kind=8)*int(twotondim/2,kind=8))
+#endif
+               call make_virtual_fine_dp_gpu(ilevel)
+            else
+               call cuda_mg_gauss_seidel_c(int(active(ilevel)%ngrid,c_int), &
+                    int(ngridmax,c_int), int(ncoarse,c_int), &
+                    int(amr_block_size,c_int), int(twotondim,c_int), &
+                    dx2_mg, 0, safe_int)
+               if(.not.mg_merged_rb) call make_virtual_fine_dp_gpu(ilevel)
+               call cuda_mg_gauss_seidel_c(int(active(ilevel)%ngrid,c_int), &
+                    int(ngridmax,c_int), int(ncoarse,c_int), &
+                    int(amr_block_size,c_int), int(twotondim,c_int), &
+                    dx2_mg, 1, safe_int)
+               call make_virtual_fine_dp_gpu(ilevel)
+            endif
          else
 #endif
 #ifdef FDMDEBUG
@@ -977,6 +1028,7 @@ subroutine multigrid_fine(ilevel,icount)
    do ifine=1,ilevel-1
       call cleanup_mg_level(ifine)
    end do
+   call cleanup_mg_exchange_backends()
 
 #ifdef FDMDEBUG
    call mgp_stop(MGP_TOTAL,mgp_wall_start,mgp_cpu_start, &
@@ -1537,6 +1589,9 @@ subroutine build_parent_comms_mg(active_f_comm, ifinelevel)
    use amr_commons
    use poisson_commons
    use ksection
+   use morton_hash, only: grid_level
+   use omp_lib, only: omp_lock_kind, omp_init_lock, omp_destroy_lock, &
+        omp_set_lock, omp_unset_lock
 #ifdef FDMDEBUG
    use mg_omp_profile_m
 #endif
@@ -1555,7 +1610,13 @@ subroutine build_parent_comms_mg(active_f_comm, ifinelevel)
 
    integer :: icoarselevel
    integer :: ngrids, cur_grid, cur_cpu, cur_cell, newgrids
-   integer :: i, nbatch, ind, icpu, istart, info
+   integer :: cur_father
+   integer :: i, nbatch, ind, icpu, istart, info, ilock, islot
+   integer :: ierr_nbor, invalid_nbor, invalid_level
+   integer :: source_grid, source_level, source_level0, parent_mode, parent_mode0
+   integer, dimension(1:nvector) :: parent_modes
+   integer, parameter :: nbuild_locks=256
+   integer(omp_lock_kind), allocatable :: build_locks(:)
 
    integer :: nact_tot, nreq_tot, nreq_tot2
    integer, dimension(1:ncpu) :: nreq, nreq2
@@ -1601,6 +1662,10 @@ subroutine build_parent_comms_mg(active_f_comm, ifinelevel)
    allocate(P_icf_bp(1:nvector, 0:nthreads-1))
    allocate(P_nfg_bp(1:nvector, 1:twotondim, 0:nthreads-1))
    allocate(P_nfc_bp(1:nvector, 1:threetondim, 0:nthreads-1))
+   allocate(build_locks(0:nbuild_locks-1))
+   do i=0,nbuild_locks-1
+      call omp_init_lock(build_locks(i))
+   end do
 !$omp parallel
    ind_cell_father => P_icf_bp(:, mythread)
    nbors_father_grids => P_nfg_bp(:, :, mythread)
@@ -1613,46 +1678,147 @@ subroutine build_parent_comms_mg(active_f_comm, ifinelevel)
 
    ! Loop over the AMR active communicator first
    ngrids = active_f_comm%ngrid
-!$omp parallel do private(istart,nbatch,i,ind,cur_grid,cur_cpu) schedule(dynamic,128)
+   invalid_nbor=0
+!$omp parallel do private(istart,nbatch,i,ind,cur_grid,cur_cpu,cur_father,ilock,islot, &
+!$omp& source_grid,source_level,source_level0,parent_mode,parent_mode0,parent_modes,invalid_level,ierr_nbor) &
+!$omp& reduction(max:invalid_nbor) schedule(dynamic,128)
    do istart=1,ngrids,nvector
       nbatch=min(nvector,ngrids-istart+1)
-      ! Gather grid indices and retrieve parent cells
+      ! Gather parent cells. MG communicator levels can mix AMR levels, so
+      ! one batch can contain both coarse-cell and refined-cell father indices.
+      ! The mixed-mode helper groups those cells before neighbor lookup.
+      source_level0=0
+      parent_mode0=0
+      invalid_level=0
       do i=1,nbatch
-         ind_cell_father(i)=father( active_f_comm%igrid(istart+i-1) )
+         source_grid=active_f_comm%igrid(istart+i-1)
+         if(source_grid<1.or.source_grid>ngridmax)then
+            invalid_level=1
+            if(i==1)source_level0=-1
+            cycle
+         end if
+         source_level=grid_level(source_grid)
+         parent_mode=2
+         if(father(source_grid)<=ncoarse)parent_mode=1
+         parent_modes(i)=parent_mode
+         if(i==1)then
+            source_level0=source_level
+            parent_mode0=parent_mode
+         end if
+         if(father(source_grid)<1.or. &
+              & ((source_level==1).neqv.(father(source_grid)<=ncoarse)))then
+            invalid_level=1
+            !$omp critical(mg_parent_level_diagnostic)
+            write(*,*)'FATAL: inconsistent source-grid/father relation in MG stage=1', &
+                 & ' rank=',myid,' array_level=',ifinelevel, &
+                 & ' source_grid=',source_grid,' source_level=',source_level, &
+                 & ' father=',father(source_grid),' ncoarse=',ncoarse
+            flush(6)
+            !$omp end critical(mg_parent_level_diagnostic)
+         end if
+         ind_cell_father(i)=father(source_grid)
       end do
+      if(invalid_level/=0)then
+         invalid_nbor=1
+         cycle
+      end if
+      if(istart==1.and.source_level0/=ifinelevel)then
+         !$omp critical(mg_parent_level_diagnostic)
+         write(*,*)'MG source-level mapping stage=1 rank=',myid, &
+              & ' array_level=',ifinelevel,' source_level=',source_level0, &
+              & ' father_mode=',parent_mode0
+         flush(6)
+         !$omp end critical(mg_parent_level_diagnostic)
+      end if
 
       ! Compute neighbouring father cells and grids
-      call get3cubefather(ind_cell_father,nbors_father_cells, &
-         & nbors_father_grids,nbatch,ifinelevel)
+      ierr_nbor=0
+      call get3cubefather_mixed_status(ind_cell_father,parent_modes, &
+         & nbors_father_cells,nbors_father_grids,nbatch,ierr_nbor)
+      if(ierr_nbor/=0)then
+         invalid_nbor=1
+         cycle
+      end if
 
       ! Now process the twotondim father grids
       do ind=1,twotondim
          do i=1,nbatch
             cur_grid = nbors_father_grids(i,ind)
+            ! Missing same-level neighbor grids are represented by zero by
+            ! get3cubefather_status.  They are not MG candidates; never index
+            ! lookup_mg/father/cpu_map with that sentinel.
+            if(cur_grid==0) cycle
+            if(cur_grid<1.or.cur_grid>ngridmax)then
+               invalid_nbor=1
+               !$omp critical(mg_parent_level_diagnostic)
+               write(*,*)'FATAL: invalid MG stage=1 neighbor index', &
+                    & ' rank=',myid,' fine_level=',ifinelevel, &
+                    & ' source_grid=',active_f_comm%igrid(istart+i-1), &
+                    & ' source_level=',grid_level(active_f_comm%igrid(istart+i-1)), &
+                    & ' parent_cell=',ind_cell_father(i), &
+                    & ' neighbor_slot=',ind,' neighbor_grid=',cur_grid
+               flush(6)
+               !$omp end critical(mg_parent_level_diagnostic)
+               cycle
+            end if
+            cur_father=father(cur_grid)
+            if(grid_level(cur_grid)<=0.or.cur_father<1.or. &
+                 & cur_father>ncoarse+ngridmax*twotondim)then
+               invalid_nbor=1
+               !$omp critical(mg_parent_level_diagnostic)
+               write(*,*)'FATAL: stale MG stage=1 neighbor grid', &
+                    & ' rank=',myid,' fine_level=',ifinelevel, &
+                    & ' source_grid=',active_f_comm%igrid(istart+i-1), &
+                    & ' source_level=',grid_level(active_f_comm%igrid(istart+i-1)), &
+                    & ' parent_cell=',ind_cell_father(i), &
+                    & ' neighbor_slot=',ind,' neighbor_grid=',cur_grid, &
+                    & ' neighbor_level=',grid_level(cur_grid), &
+                    & ' neighbor_father=',cur_father
+               flush(6)
+               !$omp end critical(mg_parent_level_diagnostic)
+               cycle
+            end if
             if(lookup_mg(cur_grid)>0) cycle ! Grid already active (pre-check)
 
-            cur_cpu=cpu_map(father(cur_grid))
+            cur_cpu=cpu_map(cur_father)
             if(cur_cpu==0) cycle
 
-            !$omp critical(stage1_update)
+            ilock=mod(cur_grid,nbuild_locks)
+            call omp_set_lock(build_locks(ilock))
             if(lookup_mg(cur_grid)<=0) then  ! Definitive check under lock
                if(cur_cpu==myid) then
                   ! Stack grid for local activation
+                  !$omp atomic capture
                   nact_tot=nact_tot+1
-                  flag2(nact_tot)=cur_grid
-                  lookup_mg(cur_grid)=nact_tot
+                  islot=nact_tot
+                  !$omp end atomic
+                  flag2(islot)=cur_grid
+                  lookup_mg(cur_grid)=islot
                else
                   ! Stack grid for remote activation
+                  !$omp atomic capture
                   nreq_tot=nreq_tot+1
+                  islot=nreq_tot
+                  !$omp end atomic
+                  !$omp atomic update
                   nreq(cur_cpu)=nreq(cur_cpu)+1
-                  flag2(ngridmax+nreq_tot)=cur_grid
+                  flag2(ngridmax+islot)=cur_grid
                   lookup_mg(cur_grid)=abs(lookup_mg(cur_grid))
                end if
             end if
-            !$omp end critical(stage1_update)
+            call omp_unset_lock(build_locks(ilock))
          end do
       end do
    end do
+   if(invalid_nbor/=0)then
+      write(*,*)'FATAL: invalid MG neighbor grid in build_parent_comms_mg', &
+           & ' stage=1 rank=',myid,' fine_level=',ifinelevel
+      flush(6)
+#ifndef WITHOUTMPI
+      call MPI_ABORT(MPI_COMM_WORLD,1,info)
+#endif
+      stop 1
+   end if
 
 
    ! ---------------------------------------------------------------------
@@ -1741,6 +1907,23 @@ subroutine build_parent_comms_mg(active_f_comm, ifinelevel)
       if(ngrids>0) then
          do i=1,ngrids
             cur_grid=comm_receive(icpu)%igrid(i) ! Local AMR index
+            if(cur_grid<1.or.cur_grid>ngridmax)then
+               write(*,*)'FATAL: invalid MG stage=2 received grid', &
+                    & ' rank=',myid,' sender=',icpu,' grid=',cur_grid
+               flush(6)
+               call MPI_ABORT(MPI_COMM_WORLD,1,info)
+               stop 1
+            end if
+            cur_father=father(cur_grid)
+            if(grid_level(cur_grid)<=0.or.cur_father<1.or. &
+                 & cur_father>ncoarse+ngridmax*twotondim)then
+               write(*,*)'FATAL: stale MG stage=2 received grid', &
+                    & ' rank=',myid,' sender=',icpu,' grid=',cur_grid, &
+                    & ' level=',grid_level(cur_grid),' father=',cur_father
+               flush(6)
+               call MPI_ABORT(MPI_COMM_WORLD,1,info)
+               stop 1
+            end if
             if(lookup_mg(cur_grid)>0) cycle      ! Already active: cycle
             ! Activate grid
             nact_tot=nact_tot+1
@@ -1777,40 +1960,149 @@ subroutine build_parent_comms_mg(active_f_comm, ifinelevel)
    ngrids = active_mg(myid,icoarselevel)%ngrid
    nreq2 = 0
    nreq_tot2 = 0
-!$omp parallel do private(istart,nbatch,i,ind,cur_cell,cur_cpu,cur_grid) schedule(dynamic,128)
+   invalid_nbor=0
+!$omp parallel do private(istart,nbatch,i,ind,cur_cell,cur_cpu,cur_grid,cur_father,ilock,islot, &
+!$omp& source_grid,source_level,source_level0,parent_mode,parent_mode0,parent_modes,invalid_level,ierr_nbor) &
+!$omp& reduction(max:invalid_nbor) schedule(dynamic,128)
    do istart=1,ngrids,nvector
       nbatch=min(nvector,ngrids-istart+1)
-      ! Gather grid indices and retrieve parent cells
+      ! active_mg is indexed by MG level, not the AMR level of each grid;
+      ! therefore this batch may contain both father-cell encodings.
+      source_level0=0
+      parent_mode0=0
+      invalid_level=0
       do i=1,nbatch
-         ind_cell_father(i)=father( active_mg(myid,icoarselevel)%igrid(istart+i-1) )
+         source_grid=active_mg(myid,icoarselevel)%igrid(istart+i-1)
+         if(source_grid<1.or.source_grid>ngridmax)then
+            invalid_level=1
+            if(i==1)source_level0=-1
+            cycle
+         end if
+         source_level=grid_level(source_grid)
+         parent_mode=2
+         if(father(source_grid)<=ncoarse)parent_mode=1
+         parent_modes(i)=parent_mode
+         if(i==1)then
+            source_level0=source_level
+            parent_mode0=parent_mode
+         end if
+         if(father(source_grid)<1.or. &
+              & ((source_level==1).neqv.(father(source_grid)<=ncoarse)))then
+            invalid_level=1
+            !$omp critical(mg_parent_level_diagnostic)
+            write(*,*)'FATAL: inconsistent source-grid/father relation in MG stage=4', &
+                 & ' rank=',myid,' array_level=',icoarselevel, &
+                 & ' source_grid=',source_grid,' source_level=',source_level, &
+                 & ' father=',father(source_grid),' ncoarse=',ncoarse
+            flush(6)
+            !$omp end critical(mg_parent_level_diagnostic)
+         end if
+         ind_cell_father(i)=father(source_grid)
       end do
+      if(invalid_level/=0)then
+         invalid_nbor=1
+         cycle
+      end if
+      if(istart==1.and.source_level0/=icoarselevel)then
+         !$omp critical(mg_parent_level_diagnostic)
+         write(*,*)'MG source-level mapping stage=4 rank=',myid, &
+              & ' array_level=',icoarselevel,' source_level=',source_level0, &
+              & ' father_mode=',parent_mode0
+         flush(6)
+         !$omp end critical(mg_parent_level_diagnostic)
+      end if
 
       ! Compute neighbouring father cells
-      call get3cubefather(ind_cell_father,nbors_father_cells,nbors_father_grids,nbatch,icoarselevel)
+      ierr_nbor=0
+      call get3cubefather_mixed_status(ind_cell_father,parent_modes, &
+           & nbors_father_cells,nbors_father_grids,nbatch,ierr_nbor)
+      if(ierr_nbor/=0)then
+         invalid_nbor=1
+         cycle
+      end if
 
       ! Now process the father grids
       do ind=1,threetondim
          do i=1,nbatch
             cur_cell = nbors_father_cells(i,ind)
+            ! An absent neighboring father grid is encoded as cell index 0.
+            ! Skip it before touching cpu_map(0) or son(0).
+            if(cur_cell==0) cycle
+            if(cur_cell<1.or.cur_cell>ncoarse+ngridmax*twotondim)then
+               invalid_nbor=1
+               !$omp critical(mg_parent_level_diagnostic)
+               write(*,*)'FATAL: invalid MG stage=4 neighbor cell', &
+                    & ' rank=',myid,' fine_level=',ifinelevel, &
+                    & ' source_grid=',active_mg(myid,icoarselevel)%igrid(istart+i-1), &
+                    & ' source_level=',grid_level(active_mg(myid,icoarselevel)%igrid(istart+i-1)), &
+                    & ' neighbor_slot=',ind,' neighbor_cell=',cur_cell
+               flush(6)
+               !$omp end critical(mg_parent_level_diagnostic)
+               cycle
+            end if
             cur_cpu  = cpu_map(cur_cell)
             if(cur_cpu==0) cycle
             cur_grid = son(cur_cell)
+            if(cur_grid<0.or.cur_grid>ngridmax)then
+               invalid_nbor=1
+               !$omp critical(mg_parent_level_diagnostic)
+               write(*,*)'FATAL: invalid MG stage=4 son grid', &
+                    & ' rank=',myid,' fine_level=',ifinelevel, &
+                    & ' source_grid=',active_mg(myid,icoarselevel)%igrid(istart+i-1), &
+                    & ' source_level=',grid_level(active_mg(myid,icoarselevel)%igrid(istart+i-1)), &
+                    & ' neighbor_slot=',ind,' neighbor_cell=',cur_cell, &
+                    & ' neighbor_cpu=',cur_cpu,' son_grid=',cur_grid
+               flush(6)
+               !$omp end critical(mg_parent_level_diagnostic)
+               cycle
+            end if
+            if(cur_grid>0)then
+               cur_father=father(cur_grid)
+               if(grid_level(cur_grid)<=0.or.cur_father/=cur_cell)then
+                  invalid_nbor=1
+                  !$omp critical(mg_parent_level_diagnostic)
+                  write(*,*)'FATAL: stale MG stage=4 son grid', &
+                       & ' rank=',myid,' fine_level=',ifinelevel, &
+                       & ' source_grid=',active_mg(myid,icoarselevel)%igrid(istart+i-1), &
+                       & ' source_level=',grid_level(active_mg(myid,icoarselevel)%igrid(istart+i-1)), &
+                       & ' neighbor_slot=',ind,' neighbor_cell=',cur_cell, &
+                       & ' neighbor_cpu=',cur_cpu,' son_grid=',cur_grid, &
+                       & ' son_level=',grid_level(cur_grid),' son_father=',cur_father
+                  flush(6)
+                  !$omp end critical(mg_parent_level_diagnostic)
+                  cycle
+               end if
+            end if
             if(cur_cpu/=myid) then
                ! Neighbor cell is not managed by current CPU
                if (cur_grid==0) cycle              ! No grid there
                if (lookup_mg(cur_grid)>0) cycle    ! Already selected (pre-check)
-               !$omp critical(stage4_update)
+               ilock=mod(cur_grid,nbuild_locks)
+               call omp_set_lock(build_locks(ilock))
                if(lookup_mg(cur_grid)<=0) then  ! Definitive check under lock
+                  !$omp atomic capture
                   nreq_tot2=nreq_tot2+1
+                  islot=nreq_tot2
+                  !$omp end atomic
+                  !$omp atomic update
                   nreq2(cur_cpu)=nreq2(cur_cpu)+1
-                  flag2(ngridmax+nreq_tot+nreq_tot2)=cur_grid
+                  flag2(ngridmax+nreq_tot+islot)=cur_grid
                   lookup_mg(cur_grid)=abs(lookup_mg(cur_grid))
                end if
-               !$omp end critical(stage4_update)
+               call omp_unset_lock(build_locks(ilock))
             end if
          end do
       end do
    end do
+   if(invalid_nbor/=0)then
+      write(*,*)'FATAL: invalid MG neighbor grid in build_parent_comms_mg', &
+           & ' stage=4 rank=',myid,' fine_level=',ifinelevel
+      flush(6)
+#ifndef WITHOUTMPI
+      call MPI_ABORT(MPI_COMM_WORLD,1,info)
+#endif
+      stop 1
+   end if
 
    ! ---------------------------------------------------------------------
    ! STAGE 5 : Share new reception grid requests, build emission comms
@@ -2024,6 +2316,10 @@ subroutine build_parent_comms_mg(active_f_comm, ifinelevel)
    end do
 #endif
 
+   do i=0,nbuild_locks-1
+      call omp_destroy_lock(build_locks(i))
+   end do
+   deallocate(build_locks)
    deallocate(P_icf_bp, P_nfg_bp, P_nfc_bp)
 #ifdef FDMDEBUG
    call mgp_stop(MGP_BUILD,mgp_wall_start,mgp_cpu_start, &
@@ -2031,6 +2327,68 @@ subroutine build_parent_comms_mg(active_f_comm, ifinelevel)
 #endif
 
 end subroutine build_parent_comms_mg
+
+! ########################################################################
+! Father cells at a single MG communicator level can still use different
+! encodings because their source AMR grids need not share a level. Group the
+! cells by decoder mode, call the existing uniform-mode neighbor routine,
+! then restore results to the original source order.
+recursive subroutine get3cubefather_mixed_status(ind_cell_father,parent_modes, &
+     & nbors_father_cells,nbors_father_grids,ncell,ierr)
+   use amr_commons
+   implicit none
+
+   integer, intent(in) :: ncell
+   integer, dimension(1:nvector), intent(in) :: ind_cell_father,parent_modes
+   integer, dimension(1:nvector,1:threetondim), intent(out) :: nbors_father_cells
+   integer, dimension(1:nvector,1:twotondim), intent(out) :: nbors_father_grids
+   integer, intent(out) :: ierr
+
+   integer :: parent_mode,nmode,i,j,ierr_mode
+   integer, dimension(1:nvector) :: mode_index,mode_cells
+   integer, dimension(1:nvector,1:threetondim) :: mode_nbors_father_cells
+   integer, dimension(1:nvector,1:twotondim) :: mode_nbors_father_grids
+
+   ierr=0
+   nbors_father_cells=0
+   nbors_father_grids=0
+   do i=1,ncell
+      if(parent_modes(i)<1.or.parent_modes(i)>2)then
+         ierr=1
+         return
+      end if
+   end do
+
+   do parent_mode=1,2
+      nmode=0
+      do i=1,ncell
+         if(parent_modes(i)==parent_mode)then
+            nmode=nmode+1
+            mode_index(nmode)=i
+            mode_cells(nmode)=ind_cell_father(i)
+         end if
+      end do
+      if(nmode==0)cycle
+
+      ierr_mode=0
+      call get3cubefather_status(mode_cells,mode_nbors_father_cells, &
+           & mode_nbors_father_grids,nmode,parent_mode,ierr_mode)
+      if(ierr_mode/=0)then
+         ierr=ierr_mode
+         nbors_father_cells=0
+         nbors_father_grids=0
+         return
+      end if
+
+      do j=1,nmode
+         i=mode_index(j)
+         nbors_father_cells(i,1:threetondim)= &
+              & mode_nbors_father_cells(j,1:threetondim)
+         nbors_father_grids(i,1:twotondim)= &
+              & mode_nbors_father_grids(j,1:twotondim)
+      end do
+   end do
+end subroutine get3cubefather_mixed_status
 
 
 ! ########################################################################
@@ -2395,12 +2753,10 @@ subroutine make_fine_bc_rhs(ilevel,icount)
                ! Get neighbor grid shift
                igshift = iii(idim,inbor,ind)
 
-               ! Get neighbor grid using precomputed array
-               if(igshift==0) then
-                  igrid_nbor_amr = igrid_amr
-               else
-                  igrid_nbor_amr = morton_nbor_grid(igrid_amr,ilevel,igshift)
-               end if
+               ! Reuse the face-neighbor cache built before this routine.
+               ! Slot zero is the grid itself; slots 1:twondim are Morton
+               ! neighbors, so this also removes the per-cell hash lookup.
+               igrid_nbor_amr = nbor_grid_fine(igshift,igrid_mg)
 
                if(igrid_nbor_amr==0) then
                   ! No neighbor (rare boundary case): interp. phi
@@ -2443,6 +2799,110 @@ end subroutine make_fine_bc_rhs
 ! ########################################################################
 
 ! ------------------------------------------------------------------------
+! Select and retain one communication backend per MG level and direction.
+! The communicator topology is unchanged inside a V-cycle, so repeating the
+! global density decision in every halo exchange would only add collectives.
+! ------------------------------------------------------------------------
+subroutine configure_mg_exchange_backends(lmin,lmax)
+  use amr_commons
+  use amr_parameters,only:i8b
+  use poisson_commons
+  use dynamic_exchange, only: choose_exchange_backend
+  implicit none
+  integer,intent(in)::lmin,lmax
+  integer::ilevel,icpu
+  integer,dimension(ncpu)::nsend,nrecv
+  integer(i8b),parameter::MG_P2P_PAYLOAD_LIMIT=1024_i8b*1024_i8b
+  character(len=48)::label
+
+  call cleanup_mg_exchange_backends()
+  if(lmax<lmin) return
+  allocate(mg_forward_backend(lmin:lmax),mg_reverse_backend(lmin:lmax))
+
+  do ilevel=lmin,lmax
+     nsend=0
+     nrecv=0
+     do icpu=1,ncpu
+        if(icpu==myid) cycle
+        nsend(icpu)=emission_mg(icpu,ilevel)%ngrid
+        nrecv(icpu)=active_mg(icpu,ilevel)%ngrid
+     end do
+     write(label,'(A,I0,A)') 'MG forward L',ilevel,' cached'
+     call choose_exchange_backend(nsend,nrecv,8*twotondim, &
+          mg_forward_backend(ilevel),trim(label),MG_P2P_PAYLOAD_LIMIT)
+     write(label,'(A,I0,A)') 'MG reverse L',ilevel,' cached'
+     call choose_exchange_backend(nrecv,nsend,8*twotondim, &
+          mg_reverse_backend(ilevel),trim(label),MG_P2P_PAYLOAD_LIMIT)
+  end do
+end subroutine configure_mg_exchange_backends
+
+! ########################################################################
+! ########################################################################
+
+subroutine cleanup_mg_exchange_backends()
+  use poisson_commons
+  implicit none
+
+  if(allocated(mg_forward_backend)) deallocate(mg_forward_backend)
+  if(allocated(mg_reverse_backend)) deallocate(mg_reverse_backend)
+  if(allocated(mg_exchange_send_dp)) deallocate(mg_exchange_send_dp)
+  if(allocated(mg_exchange_recv_dp)) deallocate(mg_exchange_recv_dp)
+  if(allocated(mg_exchange_send_int)) deallocate(mg_exchange_send_int)
+  if(allocated(mg_exchange_recv_int)) deallocate(mg_exchange_recv_int)
+end subroutine cleanup_mg_exchange_backends
+
+! ########################################################################
+! ########################################################################
+
+subroutine ensure_mg_exchange_dp(nsend,nrecv)
+  use amr_parameters,only:dp
+  use poisson_commons
+  implicit none
+  integer,intent(in)::nsend,nrecv
+  integer::send_need,recv_need
+
+  send_need=max(1,nsend)
+  recv_need=max(1,nrecv)
+  if(.not.allocated(mg_exchange_send_dp))then
+     allocate(mg_exchange_send_dp(send_need))
+  else if(size(mg_exchange_send_dp)<send_need)then
+     deallocate(mg_exchange_send_dp)
+     allocate(mg_exchange_send_dp(send_need))
+  end if
+  if(.not.allocated(mg_exchange_recv_dp))then
+     allocate(mg_exchange_recv_dp(recv_need))
+  else if(size(mg_exchange_recv_dp)<recv_need)then
+     deallocate(mg_exchange_recv_dp)
+     allocate(mg_exchange_recv_dp(recv_need))
+  end if
+end subroutine ensure_mg_exchange_dp
+
+! ########################################################################
+! ########################################################################
+
+subroutine ensure_mg_exchange_int(nsend,nrecv)
+  use poisson_commons
+  implicit none
+  integer,intent(in)::nsend,nrecv
+  integer::send_need,recv_need
+
+  send_need=max(1,nsend)
+  recv_need=max(1,nrecv)
+  if(.not.allocated(mg_exchange_send_int))then
+     allocate(mg_exchange_send_int(send_need))
+  else if(size(mg_exchange_send_int)<send_need)then
+     deallocate(mg_exchange_send_int)
+     allocate(mg_exchange_send_int(send_need))
+  end if
+  if(.not.allocated(mg_exchange_recv_int))then
+     allocate(mg_exchange_recv_int(recv_need))
+  else if(size(mg_exchange_recv_int)<recv_need)then
+     deallocate(mg_exchange_recv_int)
+     allocate(mg_exchange_recv_int(recv_need))
+  end if
+end subroutine ensure_mg_exchange_int
+
+! ------------------------------------------------------------------------
 ! MPI routines for MG communication for CPU boundaries,
 ! Those are the MG versions of the make_virtual_* AMR routines
 ! ------------------------------------------------------------------------
@@ -2450,7 +2910,7 @@ end subroutine make_fine_bc_rhs
 subroutine make_virtual_mg_dp(ivar,ilevel)
   use amr_commons
   use poisson_commons
-  use ksection
+  use dynamic_exchange,only:EXCHANGE_SPARSE_P2P
 #ifdef FDMDEBUG
   use mg_omp_profile_m
 #endif
@@ -2463,7 +2923,7 @@ subroutine make_virtual_mg_dp(ivar,ilevel)
   integer::ilevel,ivar,icell
   integer::icpu,i,j,ncache,iskip,step
   integer::countsend,countrecv
-  integer::info,tag=101
+  integer::info,tag=101,backend
   integer,dimension(ncpu)::reqsend,reqrecv
 #ifdef FDMDEBUG
   real(kind=8) :: mgp_wall_start,mgp_cpu_start
@@ -2478,8 +2938,10 @@ subroutine make_virtual_mg_dp(ivar,ilevel)
 #endif
 
 #ifndef WITHOUTMPI
-  if(ordering=='ksection') then
-     call make_virtual_mg_dp_ksec(ivar,ilevel)
+  backend=EXCHANGE_SPARSE_P2P
+  if(allocated(mg_forward_backend)) backend=mg_forward_backend(ilevel)
+  if(backend/=EXCHANGE_SPARSE_P2P) then
+     call make_virtual_mg_dp_dynamic(ivar,ilevel,backend)
 #ifdef FDMDEBUG
      call mgp_stop(MGP_MG_FORWARD,mgp_wall_start,mgp_cpu_start,mgp_nwork)
 #endif
@@ -2545,7 +3007,7 @@ end subroutine make_virtual_mg_dp
 subroutine make_virtual_mg_int(ilevel)
   use amr_commons
   use poisson_commons
-  use ksection
+  use dynamic_exchange,only:EXCHANGE_SPARSE_P2P
 #ifdef FDMDEBUG
   use mg_omp_profile_m
 #endif
@@ -2557,7 +3019,7 @@ subroutine make_virtual_mg_int(ilevel)
   integer::ilevel
   integer::icpu,i,j,ncache,iskip,step,icell
   integer::countsend,countrecv
-  integer::info,tag=101
+  integer::info,tag=101,backend
   integer,dimension(ncpu)::reqsend,reqrecv
 #ifdef FDMDEBUG
   real(kind=8) :: mgp_wall_start,mgp_cpu_start
@@ -2572,8 +3034,10 @@ subroutine make_virtual_mg_int(ilevel)
 #endif
 
 #ifndef WITHOUTMPI
-  if(ordering=='ksection') then
-     call make_virtual_mg_int_ksec(ilevel)
+  backend=EXCHANGE_SPARSE_P2P
+  if(allocated(mg_forward_backend)) backend=mg_forward_backend(ilevel)
+  if(backend/=EXCHANGE_SPARSE_P2P) then
+     call make_virtual_mg_int_dynamic(ilevel,backend)
 #ifdef FDMDEBUG
      call mgp_stop(MGP_MG_FORWARD,mgp_wall_start,mgp_cpu_start,mgp_nwork)
 #endif
@@ -2639,7 +3103,7 @@ end subroutine make_virtual_mg_int
 subroutine make_reverse_mg_dp(ivar,ilevel)
   use amr_commons
   use poisson_commons
-  use ksection
+  use dynamic_exchange,only:EXCHANGE_SPARSE_P2P
 #ifdef FDMDEBUG
   use mg_omp_profile_m
 #endif
@@ -2651,7 +3115,7 @@ subroutine make_reverse_mg_dp(ivar,ilevel)
   integer::ilevel,ivar,icell
   integer::icpu,i,j,ncache,iskip,step
   integer::countsend,countrecv
-  integer::info,tag=101
+  integer::info,tag=101,backend
   integer,dimension(ncpu)::reqsend,reqrecv
 #ifdef FDMDEBUG
   real(kind=8) :: mgp_wall_start,mgp_cpu_start
@@ -2666,8 +3130,10 @@ subroutine make_reverse_mg_dp(ivar,ilevel)
 #endif
 
 #ifndef WITHOUTMPI
-  if(ordering=='ksection') then
-     call make_reverse_mg_dp_ksec(ivar,ilevel)
+  backend=EXCHANGE_SPARSE_P2P
+  if(allocated(mg_reverse_backend)) backend=mg_reverse_backend(ilevel)
+  if(backend/=EXCHANGE_SPARSE_P2P) then
+     call make_reverse_mg_dp_dynamic(ivar,ilevel,backend)
 #ifdef FDMDEBUG
      call mgp_stop(MGP_MG_REVERSE,mgp_wall_start,mgp_cpu_start,mgp_nwork)
 #endif
@@ -2734,7 +3200,7 @@ end subroutine make_reverse_mg_dp
 subroutine make_reverse_mg_int(ilevel)
   use amr_commons
   use poisson_commons
-  use ksection
+  use dynamic_exchange,only:EXCHANGE_SPARSE_P2P
 #ifdef FDMDEBUG
   use mg_omp_profile_m
 #endif
@@ -2746,7 +3212,7 @@ subroutine make_reverse_mg_int(ilevel)
   integer::ilevel,icell
   integer::icpu,i,j,ncache,iskip,step
   integer::countsend,countrecv
-  integer::info,tag=101
+  integer::info,tag=101,backend
   integer,dimension(ncpu)::reqsend,reqrecv
 #ifdef FDMDEBUG
   real(kind=8) :: mgp_wall_start,mgp_cpu_start
@@ -2761,8 +3227,10 @@ subroutine make_reverse_mg_int(ilevel)
 #endif
 
 #ifndef WITHOUTMPI
-  if(ordering=='ksection') then
-     call make_reverse_mg_int_ksec(ilevel)
+  backend=EXCHANGE_SPARSE_P2P
+  if(allocated(mg_reverse_backend)) backend=mg_reverse_backend(ilevel)
+  if(backend/=EXCHANGE_SPARSE_P2P) then
+     call make_reverse_mg_int_dynamic(ilevel,backend)
 #ifdef FDMDEBUG
      call mgp_stop(MGP_MG_REVERSE,mgp_wall_start,mgp_cpu_start,mgp_nwork)
 #endif
@@ -2825,279 +3293,195 @@ end subroutine make_reverse_mg_int
 
 ! ########################################################################
 ! ########################################################################
-! Ksection-based MG communication routines
+! Cached non-P2P MG communication routines.  Buffers are destination-sorted
+! once per call, while the selected k-section or Alltoallv backend is reused.
 ! ########################################################################
 ! ########################################################################
 
-subroutine make_virtual_mg_dp_ksec(ivar,ilevel)
+subroutine make_virtual_mg_dp_dynamic(ivar,ilevel,backend)
   use amr_commons
   use poisson_commons
-  use ksection
+  use dynamic_exchange,only:exchange_dp_sorted
   implicit none
-#ifndef WITHOUTMPI
-  include 'mpif.h'
-#endif
-  integer,intent(in)::ivar,ilevel
-  ! -------------------------------------------------------------------
-  ! Ksection-based forward MG ghost zone exchange for double precision.
-  ! Packs emission_mg data with metadata, exchanges via ksection tree,
-  ! then scatters to active_mg(sender) grids on the receiver.
-  ! -------------------------------------------------------------------
-  integer::icpu,i,j,idx,ntotal,nrecv,nprops_ksec,sender,ridx,step
-  real(dp),allocatable::sendbuf(:,:),recvbuf(:,:)
-  integer,allocatable::dest_cpu(:)
+  integer,intent(in)::ivar,ilevel,backend
+  integer::icpu,i,j,step,iskip,ngrid
+  integer,dimension(ncpu)::ns,nr,sd,rd
 
-#ifndef WITHOUTMPI
-  nprops_ksec = twotondim + 2
-
-  ! Count total emission items
-  ntotal = 0
-  do icpu = 1, ncpu
-     ntotal = ntotal + emission_mg(icpu,ilevel)%ngrid
+  ns=0; nr=0
+  do icpu=1,ncpu
+     if(icpu==myid) cycle
+     ns(icpu)=emission_mg(icpu,ilevel)%ngrid*twotondim
+     nr(icpu)=active_mg(icpu,ilevel)%ngrid*twotondim
   end do
+  sd(1)=0; rd(1)=0
+  do icpu=2,ncpu
+     sd(icpu)=sd(icpu-1)+ns(icpu-1)
+     rd(icpu)=rd(icpu-1)+nr(icpu-1)
+  end do
+  call ensure_mg_exchange_dp(sum(ns),sum(nr))
 
-  ! Pack sendbuf + dest_cpu
-  allocate(sendbuf(1:nprops_ksec, 1:max(ntotal,1)))
-  allocate(dest_cpu(1:max(ntotal,1)))
-  idx = 0
-  do icpu = 1, ncpu
-     do i = 1, emission_mg(icpu,ilevel)%ngrid
-        idx = idx + 1
-        dest_cpu(idx) = icpu
-        do j = 1, twotondim
-           step = (j-1)*active_mg(myid,ilevel)%ngrid
-           sendbuf(j, idx) = active_mg(myid,ilevel)%u( &
-                & emission_mg(icpu,ilevel)%igrid(i) + step, ivar)
+  do icpu=1,ncpu
+     if(icpu==myid) cycle
+     ngrid=emission_mg(icpu,ilevel)%ngrid
+     do j=1,twotondim
+        step=(j-1)*ngrid
+        iskip=(j-1)*active_mg(myid,ilevel)%ngrid
+        do i=1,ngrid
+           mg_exchange_send_dp(sd(icpu)+step+i)=active_mg(myid,ilevel)%u( &
+                emission_mg(icpu,ilevel)%igrid(i)+iskip,ivar)
         end do
-        sendbuf(twotondim+1, idx) = dble(myid)
-        sendbuf(twotondim+2, idx) = dble(i)
      end do
   end do
-
-  ! Exchange via ksection tree
-  call ksection_exchange_dp(sendbuf, ntotal, dest_cpu, nprops_ksec, &
-       & recvbuf, nrecv)
-
-  ! Scatter received data to active_mg(sender) on this CPU
-  do i = 1, nrecv
-     sender = nint(recvbuf(twotondim+1, i))
-     ridx   = nint(recvbuf(twotondim+2, i))
-     do j = 1, twotondim
-        step = (j-1)*active_mg(sender,ilevel)%ngrid
-        active_mg(sender,ilevel)%u(ridx + step, ivar) = recvbuf(j, i)
-     end do
+  call exchange_dp_sorted(mg_exchange_send_dp,mg_exchange_recv_dp, &
+       ns,nr,sd,rd,backend,611)
+  do icpu=1,ncpu
+     if(icpu==myid .or. nr(icpu)==0) cycle
+     active_mg(icpu,ilevel)%u(1:nr(icpu),ivar)= &
+          mg_exchange_recv_dp(rd(icpu)+1:rd(icpu)+nr(icpu))
   end do
-
-  deallocate(sendbuf, dest_cpu, recvbuf)
-#endif
-
-end subroutine make_virtual_mg_dp_ksec
+end subroutine make_virtual_mg_dp_dynamic
 
 ! ########################################################################
 ! ########################################################################
 
-subroutine make_virtual_mg_int_ksec(ilevel)
+subroutine make_virtual_mg_int_dynamic(ilevel,backend)
   use amr_commons
   use poisson_commons
-  use ksection
+  use dynamic_exchange,only:exchange_int_sorted
   implicit none
-#ifndef WITHOUTMPI
-  include 'mpif.h'
-#endif
-  integer,intent(in)::ilevel
-  ! -------------------------------------------------------------------
-  ! Ksection-based forward MG ghost zone exchange for integer arrays.
-  ! Converts int to dp, exchanges via ksection tree, converts back.
-  ! -------------------------------------------------------------------
-  integer::icpu,i,j,idx,ntotal,nrecv,nprops_ksec,sender,ridx,step
-  real(dp),allocatable::sendbuf(:,:),recvbuf(:,:)
-  integer,allocatable::dest_cpu(:)
+  integer,intent(in)::ilevel,backend
+  integer::icpu,i,j,step,iskip,ngrid
+  integer,dimension(ncpu)::ns,nr,sd,rd
 
-#ifndef WITHOUTMPI
-  nprops_ksec = twotondim + 2
-
-  ! Count total emission items
-  ntotal = 0
-  do icpu = 1, ncpu
-     ntotal = ntotal + emission_mg(icpu,ilevel)%ngrid
+  ns=0; nr=0
+  do icpu=1,ncpu
+     if(icpu==myid) cycle
+     ns(icpu)=emission_mg(icpu,ilevel)%ngrid*twotondim
+     nr(icpu)=active_mg(icpu,ilevel)%ngrid*twotondim
   end do
+  sd(1)=0; rd(1)=0
+  do icpu=2,ncpu
+     sd(icpu)=sd(icpu-1)+ns(icpu-1)
+     rd(icpu)=rd(icpu-1)+nr(icpu-1)
+  end do
+  call ensure_mg_exchange_int(sum(ns),sum(nr))
 
-  ! Pack sendbuf (int->dp) + dest_cpu
-  allocate(sendbuf(1:nprops_ksec, 1:max(ntotal,1)))
-  allocate(dest_cpu(1:max(ntotal,1)))
-  idx = 0
-  do icpu = 1, ncpu
-     do i = 1, emission_mg(icpu,ilevel)%ngrid
-        idx = idx + 1
-        dest_cpu(idx) = icpu
-        do j = 1, twotondim
-           step = (j-1)*active_mg(myid,ilevel)%ngrid
-           sendbuf(j, idx) = dble(active_mg(myid,ilevel)%f( &
-                & emission_mg(icpu,ilevel)%igrid(i) + step, 1))
+  do icpu=1,ncpu
+     if(icpu==myid) cycle
+     ngrid=emission_mg(icpu,ilevel)%ngrid
+     do j=1,twotondim
+        step=(j-1)*ngrid
+        iskip=(j-1)*active_mg(myid,ilevel)%ngrid
+        do i=1,ngrid
+           mg_exchange_send_int(sd(icpu)+step+i)=active_mg(myid,ilevel)%f( &
+                emission_mg(icpu,ilevel)%igrid(i)+iskip,1)
         end do
-        sendbuf(twotondim+1, idx) = dble(myid)
-        sendbuf(twotondim+2, idx) = dble(i)
      end do
   end do
-
-  ! Exchange via ksection tree
-  call ksection_exchange_dp(sendbuf, ntotal, dest_cpu, nprops_ksec, &
-       & recvbuf, nrecv)
-
-  ! Scatter received data (dp->int) to active_mg(sender)%f
-  do i = 1, nrecv
-     sender = nint(recvbuf(twotondim+1, i))
-     ridx   = nint(recvbuf(twotondim+2, i))
-     do j = 1, twotondim
-        step = (j-1)*active_mg(sender,ilevel)%ngrid
-        active_mg(sender,ilevel)%f(ridx + step, 1) = nint(recvbuf(j, i))
-     end do
+  call exchange_int_sorted(mg_exchange_send_int,mg_exchange_recv_int, &
+       ns,nr,sd,rd,backend,612)
+  do icpu=1,ncpu
+     if(icpu==myid .or. nr(icpu)==0) cycle
+     active_mg(icpu,ilevel)%f(1:nr(icpu),1)= &
+          mg_exchange_recv_int(rd(icpu)+1:rd(icpu)+nr(icpu))
   end do
-
-  deallocate(sendbuf, dest_cpu, recvbuf)
-#endif
-
-end subroutine make_virtual_mg_int_ksec
+end subroutine make_virtual_mg_int_dynamic
 
 ! ########################################################################
 ! ########################################################################
 
-subroutine make_reverse_mg_dp_ksec(ivar,ilevel)
+subroutine make_reverse_mg_dp_dynamic(ivar,ilevel,backend)
   use amr_commons
   use poisson_commons
-  use ksection
+  use dynamic_exchange,only:exchange_dp_sorted
   implicit none
-#ifndef WITHOUTMPI
-  include 'mpif.h'
-#endif
-  integer,intent(in)::ivar,ilevel
-  ! -------------------------------------------------------------------
-  ! Ksection-based reverse MG ghost zone exchange for double precision.
-  ! Packs active_mg(icpu) data, exchanges via ksection tree,
-  ! then accumulates (+=) into local active_mg(myid) using emission_mg.
-  ! -------------------------------------------------------------------
-  integer::icpu,i,j,idx,ntotal,nrecv,nprops_ksec,sender,ridx,step,icell
-  real(dp),allocatable::sendbuf(:,:),recvbuf(:,:)
-  integer,allocatable::dest_cpu(:)
+  integer,intent(in)::ivar,ilevel,backend
+  integer::icpu,i,j,step,iskip,icell,ngrid
+  integer,dimension(ncpu)::ns,nr,sd,rd
 
-#ifndef WITHOUTMPI
-  nprops_ksec = twotondim + 2
-
-  ! Count total items from remote active_mg
-  ntotal = 0
-  do icpu = 1, ncpu
-     if(icpu == myid) cycle
-     ntotal = ntotal + active_mg(icpu,ilevel)%ngrid
+  ns=0; nr=0
+  do icpu=1,ncpu
+     if(icpu==myid) cycle
+     ns(icpu)=active_mg(icpu,ilevel)%ngrid*twotondim
+     nr(icpu)=emission_mg(icpu,ilevel)%ngrid*twotondim
   end do
+  sd(1)=0; rd(1)=0
+  do icpu=2,ncpu
+     sd(icpu)=sd(icpu-1)+ns(icpu-1)
+     rd(icpu)=rd(icpu-1)+nr(icpu-1)
+  end do
+  call ensure_mg_exchange_dp(sum(ns),sum(nr))
 
-  ! Pack sendbuf from active_mg(icpu) + dest_cpu
-  allocate(sendbuf(1:nprops_ksec, 1:max(ntotal,1)))
-  allocate(dest_cpu(1:max(ntotal,1)))
-  idx = 0
-  do icpu = 1, ncpu
-     if(icpu == myid) cycle
-     do i = 1, active_mg(icpu,ilevel)%ngrid
-        idx = idx + 1
-        dest_cpu(idx) = icpu
-        do j = 1, twotondim
-           step = (j-1)*active_mg(icpu,ilevel)%ngrid
-           sendbuf(j, idx) = active_mg(icpu,ilevel)%u(i + step, ivar)
+  do icpu=1,ncpu
+     if(icpu==myid .or. ns(icpu)==0) cycle
+     mg_exchange_send_dp(sd(icpu)+1:sd(icpu)+ns(icpu))= &
+          active_mg(icpu,ilevel)%u(1:ns(icpu),ivar)
+  end do
+  call exchange_dp_sorted(mg_exchange_send_dp,mg_exchange_recv_dp, &
+       ns,nr,sd,rd,backend,613)
+  do icpu=1,ncpu
+     if(icpu==myid) cycle
+     ngrid=emission_mg(icpu,ilevel)%ngrid
+     do j=1,twotondim
+        step=(j-1)*ngrid
+        iskip=(j-1)*active_mg(myid,ilevel)%ngrid
+        do i=1,ngrid
+           icell=emission_mg(icpu,ilevel)%igrid(i)+iskip
+           active_mg(myid,ilevel)%u(icell,ivar)= &
+                active_mg(myid,ilevel)%u(icell,ivar)+ &
+                mg_exchange_recv_dp(rd(icpu)+step+i)
         end do
-        sendbuf(twotondim+1, idx) = dble(myid)
-        sendbuf(twotondim+2, idx) = dble(i)
      end do
   end do
-
-  ! Exchange via ksection tree
-  call ksection_exchange_dp(sendbuf, ntotal, dest_cpu, nprops_ksec, &
-       & recvbuf, nrecv)
-
-  ! Accumulate received data into local active_mg(myid) using emission_mg
-  do i = 1, nrecv
-     sender = nint(recvbuf(twotondim+1, i))
-     ridx   = nint(recvbuf(twotondim+2, i))
-     do j = 1, twotondim
-        step  = (j-1)*active_mg(myid,ilevel)%ngrid
-        icell = emission_mg(sender,ilevel)%igrid(ridx) + step
-        active_mg(myid,ilevel)%u(icell, ivar) = &
-             & active_mg(myid,ilevel)%u(icell, ivar) + recvbuf(j, i)
-     end do
-  end do
-
-  deallocate(sendbuf, dest_cpu, recvbuf)
-#endif
-
-end subroutine make_reverse_mg_dp_ksec
+end subroutine make_reverse_mg_dp_dynamic
 
 ! ########################################################################
 ! ########################################################################
 
-subroutine make_reverse_mg_int_ksec(ilevel)
+subroutine make_reverse_mg_int_dynamic(ilevel,backend)
   use amr_commons
   use poisson_commons
-  use ksection
+  use dynamic_exchange,only:exchange_int_sorted
   implicit none
-#ifndef WITHOUTMPI
-  include 'mpif.h'
-#endif
-  integer,intent(in)::ilevel
-  ! -------------------------------------------------------------------
-  ! Ksection-based reverse MG ghost zone exchange for integer arrays.
-  ! Packs active_mg(icpu)%f, exchanges via ksection tree,
-  ! then accumulates (+=) into local active_mg(myid)%f using emission_mg.
-  ! -------------------------------------------------------------------
-  integer::icpu,i,j,idx,ntotal,nrecv,nprops_ksec,sender,ridx,step,icell
-  real(dp),allocatable::sendbuf(:,:),recvbuf(:,:)
-  integer,allocatable::dest_cpu(:)
+  integer,intent(in)::ilevel,backend
+  integer::icpu,i,j,step,iskip,icell,ngrid
+  integer,dimension(ncpu)::ns,nr,sd,rd
 
-#ifndef WITHOUTMPI
-  nprops_ksec = twotondim + 2
-
-  ! Count total items from remote active_mg
-  ntotal = 0
-  do icpu = 1, ncpu
-     if(icpu == myid) cycle
-     ntotal = ntotal + active_mg(icpu,ilevel)%ngrid
+  ns=0; nr=0
+  do icpu=1,ncpu
+     if(icpu==myid) cycle
+     ns(icpu)=active_mg(icpu,ilevel)%ngrid*twotondim
+     nr(icpu)=emission_mg(icpu,ilevel)%ngrid*twotondim
   end do
+  sd(1)=0; rd(1)=0
+  do icpu=2,ncpu
+     sd(icpu)=sd(icpu-1)+ns(icpu-1)
+     rd(icpu)=rd(icpu-1)+nr(icpu-1)
+  end do
+  call ensure_mg_exchange_int(sum(ns),sum(nr))
 
-  ! Pack sendbuf from active_mg(icpu)%f (int->dp) + dest_cpu
-  allocate(sendbuf(1:nprops_ksec, 1:max(ntotal,1)))
-  allocate(dest_cpu(1:max(ntotal,1)))
-  idx = 0
-  do icpu = 1, ncpu
-     if(icpu == myid) cycle
-     do i = 1, active_mg(icpu,ilevel)%ngrid
-        idx = idx + 1
-        dest_cpu(idx) = icpu
-        do j = 1, twotondim
-           step = (j-1)*active_mg(icpu,ilevel)%ngrid
-           sendbuf(j, idx) = dble(active_mg(icpu,ilevel)%f(i + step, 1))
+  do icpu=1,ncpu
+     if(icpu==myid .or. ns(icpu)==0) cycle
+     mg_exchange_send_int(sd(icpu)+1:sd(icpu)+ns(icpu))= &
+          active_mg(icpu,ilevel)%f(1:ns(icpu),1)
+  end do
+  call exchange_int_sorted(mg_exchange_send_int,mg_exchange_recv_int, &
+       ns,nr,sd,rd,backend,614)
+  do icpu=1,ncpu
+     if(icpu==myid) cycle
+     ngrid=emission_mg(icpu,ilevel)%ngrid
+     do j=1,twotondim
+        step=(j-1)*ngrid
+        iskip=(j-1)*active_mg(myid,ilevel)%ngrid
+        do i=1,ngrid
+           icell=emission_mg(icpu,ilevel)%igrid(i)+iskip
+           active_mg(myid,ilevel)%f(icell,1)= &
+                active_mg(myid,ilevel)%f(icell,1)+ &
+                mg_exchange_recv_int(rd(icpu)+step+i)
         end do
-        sendbuf(twotondim+1, idx) = dble(myid)
-        sendbuf(twotondim+2, idx) = dble(i)
      end do
   end do
-
-  ! Exchange via ksection tree
-  call ksection_exchange_dp(sendbuf, ntotal, dest_cpu, nprops_ksec, &
-       & recvbuf, nrecv)
-
-  ! Accumulate received data (dp->int) into active_mg(myid)%f
-  do i = 1, nrecv
-     sender = nint(recvbuf(twotondim+1, i))
-     ridx   = nint(recvbuf(twotondim+2, i))
-     do j = 1, twotondim
-        step  = (j-1)*active_mg(myid,ilevel)%ngrid
-        icell = emission_mg(sender,ilevel)%igrid(ridx) + step
-        active_mg(myid,ilevel)%f(icell, 1) = &
-             & active_mg(myid,ilevel)%f(icell, 1) + nint(recvbuf(j, i))
-     end do
-  end do
-
-  deallocate(sendbuf, dest_cpu, recvbuf)
-#endif
-
-end subroutine make_reverse_mg_int_ksec
+end subroutine make_reverse_mg_int_dynamic
 
 ! ########################################################################
 ! ########################################################################
@@ -3670,6 +4054,9 @@ subroutine fft_poisson_solve_uniform(ilevel, icount)
 end subroutine fft_poisson_solve_uniform
 #endif
 
+#ifdef MG_PROFILE_ONLY
+#undef FDMDEBUG
+#endif
 
 #ifdef USE_FFTW
 ! ########################################################################
@@ -3799,6 +4186,15 @@ subroutine fftw_uniform_solve_engine(ilevel,icount,solve_mode,m2,step_frac,relax
    real(dp) :: my_xmin, my_xmax
    logical :: overlap
    logical :: local_changed, global_changed
+   ! Opt-in one-rank trace of the source read by each uniform FFTW solve.
+   logical :: qumond_diag_on
+   character(len=8) :: qumond_diag_env
+   integer :: qumond_diag_status, qumond_diag_igrid, qumond_diag_ind
+   integer :: qumond_diag_cell
+   integer, save :: qumond_diag_call = 0
+   integer(i8b) :: qumond_diag_ncell
+   real(dp) :: qumond_diag_value, qumond_diag_sum, qumond_diag_sum2
+   real(dp) :: qumond_diag_min, qumond_diag_max
 #ifdef FDMDEBUG
    integer :: fftp_path
    real(kind=8) :: fftp_total_wall,fftp_total_cpu
@@ -3816,6 +4212,45 @@ subroutine fftw_uniform_solve_engine(ilevel,icount,solve_mode,m2,step_frac,relax
    dx2_fft = dx_fft * dx_fft
    twopi   = 2.0d0 * acos(-1.0d0)
    use_distributed = (N_total >= 256_i8b**3 .and. ncpu > 1)
+   qumond_diag_on=.false.
+   if(solve_mode==0) then
+      qumond_diag_env=''
+      call get_environment_variable('RAMSES_QUMOND_SOURCE_DIAG', &
+           qumond_diag_env,status=qumond_diag_status)
+      qumond_diag_on=(qumond_diag_status==0 .and. trim(qumond_diag_env)=='1')
+      if(qumond_diag_on) then
+         if(ncpu/=1) then
+            if(myid==1) write(*,'(A)') ' [QUMOND_FFT_DIAG] requires one MPI rank'
+            call clean_stop
+         end if
+         qumond_diag_call=qumond_diag_call+1
+         qumond_diag_ncell=int(active(ilevel)%ngrid,i8b)*int(twotondim,i8b)
+         qumond_diag_sum=0d0
+         qumond_diag_sum2=0d0
+         qumond_diag_min=huge(1d0)
+         qumond_diag_max=-huge(1d0)
+         do qumond_diag_igrid=1,active(ilevel)%ngrid
+            do qumond_diag_ind=1,twotondim
+               qumond_diag_cell=ICELL_OF(active(ilevel)%igrid(qumond_diag_igrid),qumond_diag_ind)
+               qumond_diag_value=rho(qumond_diag_cell)
+               qumond_diag_sum=qumond_diag_sum+qumond_diag_value
+               qumond_diag_sum2=qumond_diag_sum2+qumond_diag_value**2
+               qumond_diag_min=min(qumond_diag_min,qumond_diag_value)
+               qumond_diag_max=max(qumond_diag_max,qumond_diag_value)
+            end do
+         end do
+         if(qumond_diag_ncell>0_i8b) then
+            write(*,'(A,I0,A,I0,A,I0,A,I0,A,ES18.10)') &
+                 ' [QUMOND_FFT_DIAG] call=',qumond_diag_call,' step=',nstep_coarse, &
+                 ' level=',ilevel,' cells=',qumond_diag_ncell,' rho_tot=',rho_tot
+            write(*,'(A,4(1X,ES18.10))') &
+                 ' [QUMOND_FFT_DIAG] input_source mean rms min max=', &
+                 qumond_diag_sum/dble(qumond_diag_ncell), &
+                 sqrt(qumond_diag_sum2/dble(qumond_diag_ncell)), &
+                 qumond_diag_min,qumond_diag_max
+         end if
+      end if
+   end if
 #ifdef FDMDEBUG
    fftp_path=merge(2,1,use_distributed)
    call fftp_start(fftp_total_wall,fftp_total_cpu)
@@ -4609,6 +5044,13 @@ subroutine fftw_uniform_solve_engine(ilevel,icount,solve_mode,m2,step_frac,relax
             end if
          end do
       end do
+      if(qumond_diag_on) then
+         write(*,'(A,I0,A,4(1X,ES18.10))') &
+              ' [QUMOND_FFT_DIAG] call=',qumond_diag_call,' packed_rhs mean rms min max=', &
+              sum(rhs_local(0:N_total-1))/dble(N_total), &
+              sqrt(sum(rhs_local(0:N_total-1)**2)/dble(N_total)), &
+              minval(rhs_local(0:N_total-1)),maxval(rhs_local(0:N_total-1))
+      end if
 #ifdef FDMDEBUG
       call fftp_stop(fftp_path,FFTP_PACK,fftp_phase_wall,fftp_phase_cpu, &
            int(ngrid_loc,kind=8)*int(twotondim,kind=8))

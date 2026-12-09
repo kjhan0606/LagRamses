@@ -1,5 +1,6 @@
 subroutine read_params
   use amr_commons
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use pm_parameters
   use poisson_parameters
   use hydro_parameters
@@ -55,7 +56,7 @@ subroutine read_params
   ! Non-standard model namelists (read only when enabled)
   namelist/cpl_params/w0,wa,cs2_de,de_table
   namelist/neutrino_params/omega_nu,neutrino_table
-  namelist/fR_params/fR0,fR_n,n_iter_fR,fR_eps
+  namelist/fR_params/fR0,fR_n,n_iter_fR,fR_eps,fR_fft_refined
   namelist/nDGP_params/omega_rc,nDGP_branch,n_iter_nDGP,nDGP_eps
   namelist/symmetron_params/a_ssb,beta_symmetron,L_symmetron, &
        & n_iter_symmetron,symmetron_eps
@@ -71,7 +72,7 @@ subroutine read_params
   namelist/sgs_params/sgs_C_prod,sgs_C_diss,sgs_C_smag,sgs_floor,sgs_cap,sgs_e_init,sgs_hydro
   namelist/sidm_params/sidm,sidm_cross_section,sidm_npart_min, &
        & sidm_type,sidm_v0,sidm_power, &
-       & sidm_courant, &
+       & sidm_probability_guard,sidm_courant, &
        & sidm_estimator_diagnostics, &
        & sidm_angular,sidm_epsilon, &
        & sidm_inelastic,sidm_delta,sidm_frac_excited, &
@@ -476,8 +477,30 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
   !-------------------------------------------------
   if(sidm) then
      if(.not. pic) then
-        if(myid==1) write(*,*) 'ERROR: sidm=T requires pic=T'
-        call clean_stop
+        if(myid==1) then
+           write(*,*) 'ERROR: sidm=T requires pic=T'
+           flush(6)
+        end if
+#ifndef WITHOUTMPI
+        call MPI_ABORT(MPI_COMM_WORLD,1,ierr)
+#endif
+        error stop 1
+     end if
+     if(sidm_probability_guard) then
+        if(.not.ieee_is_finite(sidm_cross_section) .or. &
+             .not.ieee_is_finite(sidm_courant) .or. &
+             .not.ieee_is_finite(sidm_fdiss)) then
+           call sidm_probability_guard_abort('nonfinite guard parameter')
+        end if
+        if(sidm_cross_section<=0.0d0 .or. sidm_courant<=0.0d0 .or. &
+             sidm_courant>1.0d0 .or. sidm_npart_min<2 .or. &
+             trim(sidm_type)/='constant' .or. trim(sidm_a_type)/='none' .or. &
+             sidm_inelastic .or. sidm_fdiss/=0.0d0) then
+           call sidm_probability_guard_abort('unsupported mode or parameters')
+        end if
+#if NDIM != 3
+        call sidm_probability_guard_abort('guard requires 3D')
+#endif
      end if
      if(sidm_cross_section <= 0.0d0) then
         if(myid==1) write(*,*) 'ERROR: sidm=T but sidm_cross_section<=0'
@@ -748,6 +771,7 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
         write(*,'(A)') ' f(R) Hu-Sawicki gravity enabled'
         write(*,'(A,ES10.3,A,I2)') '   fR0=', fR0, '  n=', fR_n
         write(*,'(A,I3,A,ES10.3)') '   max_iter=', n_iter_fR, '  eps=', fR_eps
+        write(*,'(A,L1)') '   FFT on full periodic refined levels = ', fR_fft_refined
      end if
   end if
 

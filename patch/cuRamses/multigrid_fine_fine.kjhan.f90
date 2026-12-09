@@ -135,7 +135,6 @@ subroutine cmp_residual_mg_fine(ilevel)
    ! Computes the residual the fine (AMR) level, and stores it into f(:,1)
    use amr_commons
    use poisson_commons
-   use morton_hash
 #include "amr_index.h"
    implicit none
    integer, intent(in) :: ilevel
@@ -173,7 +172,8 @@ subroutine cmp_residual_mg_fine(ilevel)
    ! Boundary cells take the checked Morton path while interior cells use
    ! the fast path.  Guided chunks balance that variable cost without a
    ! compact work array or per-cell flattening arithmetic.
-!$omp parallel default(firstprivate) shared(active,flag2,son,phi,f)
+!$omp parallel default(firstprivate) &
+!$omp shared(active,flag2,son,phi,f,nbor_grid_fine)
    do ind=1,twotondim
 
 !$omp do schedule(guided,256)
@@ -190,11 +190,7 @@ subroutine cmp_residual_mg_fine(ilevel)
                do idim=1,ndim
                   ! Get neighbor grid
                   igshift = iii(idim,inbor,ind)
-                  if(igshift==0) then
-                     igrid_nbor_amr = igrid_amr
-                  else
-                     igrid_nbor_amr = morton_nbor_grid(igrid_amr,ilevel,igshift)
-                  end if
+                  igrid_nbor_amr = nbor_grid_fine(igshift,igrid_mg)
                   icell_nbor_amr = ICELL_OF(igrid_nbor_amr,jjj(idim,inbor,ind))
                   nb_sum = nb_sum + phi(icell_nbor_amr)
                end do
@@ -208,11 +204,7 @@ subroutine cmp_residual_mg_fine(ilevel)
                do inbor=1,2
                   ! Get neighbor grid
                   igshift = iii(idim,inbor,ind)
-                  if(igshift==0) then
-                     igrid_nbor_amr = igrid_amr
-                  else
-                     igrid_nbor_amr = morton_nbor_grid(igrid_amr,ilevel,igshift)
-                  end if
+                  igrid_nbor_amr = nbor_grid_fine(igshift,igrid_mg)
 
                   if(igrid_nbor_amr==0) then
                      nb_sum = nb_sum - phi_c/f(icell_amr,3)
@@ -335,7 +327,6 @@ subroutine gauss_seidel_mg_fine(ilevel,redstep)
    use amr_commons
    use pm_commons
    use poisson_commons
-   use morton_hash
 #include "amr_index.h"
    implicit none
    integer, intent(in) :: ilevel
@@ -378,7 +369,8 @@ subroutine gauss_seidel_mg_fine(ilevel,redstep)
 #endif
    ! Cells within one red or black color do not share faces.  Guided chunks
    ! distribute the checked boundary path without allocating a work buffer.
-!$omp parallel default(firstprivate) shared(active,flag2,son,phi,f,safe_mode)
+!$omp parallel default(firstprivate) &
+!$omp shared(active,flag2,son,phi,f,safe_mode,nbor_grid_fine)
    do ind0=1,twotondim/2
       if(redstep) then
          ind = ired  (ndim,ind0)
@@ -403,12 +395,7 @@ subroutine gauss_seidel_mg_fine(ilevel,redstep)
                do idim=1,ndim
                   ! Get neighbor grid shift
                   igshift = iii(idim,inbor,ind)
-                  ! Get neighbor grid
-                  if(igshift==0) then
-                     igrid_nbor_amr = igrid_amr
-                  else
-                     igrid_nbor_amr = morton_nbor_grid(igrid_amr,ilevel,igshift)
-                  end if
+                  igrid_nbor_amr = nbor_grid_fine(igshift,igrid_mg)
                   icell_nbor_amr = ICELL_OF(igrid_nbor_amr,jjj(idim,inbor,ind))
                   nb_sum = nb_sum + phi(icell_nbor_amr)
                end do
@@ -426,13 +413,7 @@ subroutine gauss_seidel_mg_fine(ilevel,redstep)
                do idim=1,ndim
                   ! Get neighbor grid shift
                   igshift = iii(idim,inbor,ind)
-
-                  ! Get neighbor grid
-                  if(igshift==0) then
-                     igrid_nbor_amr = igrid_amr
-                  else
-                     igrid_nbor_amr = morton_nbor_grid(igrid_amr,ilevel,igshift)
-                  end if
+                  igrid_nbor_amr = nbor_grid_fine(igshift,igrid_mg)
 
                   if(igrid_nbor_amr==0) then
                      ! No neighbor cell,
@@ -466,6 +447,157 @@ subroutine gauss_seidel_mg_fine(ilevel,redstep)
         dble(smooth_clock1-smooth_clock0)/dble(smooth_clock_rate),' s'
 #endif
 end subroutine gauss_seidel_mg_fine
+
+! ------------------------------------------------------------------------
+! Dynamic CPU/GPU red-black smoother (experimental, 3-D GPU path)
+! Each OpenMP worker claims independent batches dynamically. Free pool streams
+! receive asynchronous batches; workers compute CPU batches while streams are
+! busy. At each color barrier
+! GPU results are merged to phi and CPU-owned color cells are sparsely uploaded
+! to d_mg_phi before the next color can read them.
+! ------------------------------------------------------------------------
+#ifdef HYDRO_CUDA
+subroutine gauss_seidel_mg_fine_hybrid(ilevel,redstep,dx2)
+   use amr_commons
+   use pm_commons
+   use poisson_commons
+   use poisson_cuda_interface
+   use iso_c_binding
+#include "amr_index.h"
+   implicit none
+   integer, intent(in) :: ilevel
+   logical, intent(in) :: redstep
+   real(dp), intent(in) :: dx2
+
+   integer, parameter :: gpu_batch_capacity=4096
+   integer, dimension(1:3,1:2,1:8) :: iii,jjj
+   integer, dimension(1:3,1:4) :: ired,iblack
+   integer(c_int), allocatable :: cpu_work(:),gpu_work(:)
+   integer(c_int) :: gpu_lane,done
+   integer(c_int) :: cpu_count
+   integer :: ngrid,ind,ind0,igrid_mg,igrid_amr,icell_amr
+   integer :: idim,inbor,igshift,igrid_nbor_amr,icell_nbor_amr
+   integer :: gpu_count,cpu_pos,color,ibatch,first_grid,last_grid
+   real(dp) :: nb_sum,weight,u_mask
+   real(dp) :: dtwondim
+
+   ngrid=active(ilevel)%ngrid
+   if(ngrid<=0)return
+   if(twotondim/=8)then
+      call gauss_seidel_mg_fine(ilevel,redstep)
+      return
+   endif
+
+   ired(1,1:4)=(/1,0,0,0/); iblack(1,1:4)=(/2,0,0,0/)
+   ired(2,1:4)=(/1,4,0,0/); iblack(2,1:4)=(/2,3,0,0/)
+   ired(3,1:4)=(/1,4,6,7/); iblack(3,1:4)=(/2,3,5,8/)
+   iii(1,1,1:8)=(/1,0,1,0,1,0,1,0/); jjj(1,1,1:8)=(/2,1,4,3,6,5,8,7/)
+   iii(1,2,1:8)=(/0,2,0,2,0,2,0,2/); jjj(1,2,1:8)=(/2,1,4,3,6,5,8,7/)
+   iii(2,1,1:8)=(/3,3,0,0,3,3,0,0/); jjj(2,1,1:8)=(/3,4,1,2,7,8,5,6/)
+   iii(2,2,1:8)=(/0,0,4,4,0,0,4,4/); jjj(2,2,1:8)=(/3,4,1,2,7,8,5,6/)
+   iii(3,1,1:8)=(/5,5,5,5,0,0,0,0/); jjj(3,1,1:8)=(/5,6,7,8,1,2,3,4/)
+   iii(3,2,1:8)=(/0,0,0,0,6,6,6,6/); jjj(3,2,1:8)=(/5,6,7,8,1,2,3,4/)
+   dtwondim=dble(twondim)
+   color=merge(0,1,redstep)
+   allocate(cpu_work(ngrid))
+   cpu_count=0
+   call cuda_mg_hybrid_prepare_c(int(gpu_batch_capacity,c_int),int(ngridmax,c_int), &
+        int(ncoarse,c_int),int(amr_block_size,c_int),int(twotondim,c_int))
+
+!$omp parallel default(shared) &
+!$omp private(gpu_lane,done,gpu_work,gpu_count,igrid_mg,igrid_amr,icell_amr,ind,ind0, &
+!$omp& ibatch,first_grid,last_grid, &
+!$omp& idim,inbor,igshift,igrid_nbor_amr,icell_nbor_amr,nb_sum,weight,u_mask,cpu_pos)
+   gpu_lane=0
+   allocate(gpu_work(gpu_batch_capacity))
+   gpu_count=0
+!$omp do schedule(dynamic,1)
+   do ibatch=1,(ngrid+gpu_batch_capacity-1)/gpu_batch_capacity
+      first_grid=(ibatch-1)*gpu_batch_capacity+1
+      last_grid=min(ngrid,ibatch*gpu_batch_capacity)
+      if(gpu_lane/=0)then
+         done=cuda_mg_hybrid_finish_c(gpu_lane,0_c_int,phi,int(ncoarse,c_int), &
+              int(amr_block_size,c_int),int(twotondim,c_int))
+         if(done/=0)gpu_lane=0
+      endif
+      if(gpu_lane==0)then
+         gpu_lane=cuda_mg_hybrid_try_acquire_c()
+         if(gpu_lane/=0)then
+            gpu_count=last_grid-first_grid+1
+            do igrid_mg=first_grid,last_grid
+               gpu_work(igrid_mg-first_grid+1)=int(igrid_mg-1,c_int)
+            enddo
+            call cuda_mg_gauss_seidel_hybrid_batch_c(gpu_lane,gpu_work,int(gpu_count,c_int), &
+                 int(ngridmax,c_int),int(ncoarse,c_int),int(amr_block_size,c_int), &
+                 int(twotondim,c_int),dx2,color,merge(1,0,safe_mode(ilevel)),phi)
+            cycle
+         endif
+      endif
+!$omp atomic capture
+      cpu_pos=cpu_count
+      cpu_count=cpu_count+last_grid-first_grid+1
+!$omp end atomic
+      do igrid_mg=first_grid,last_grid
+         igrid_amr=active(ilevel)%igrid(igrid_mg)
+         do ind0=1,twotondim/2
+            if(redstep)then
+               ind=ired(ndim,ind0)
+            else
+               ind=iblack(ndim,ind0)
+            endif
+            icell_amr=ICELL_OF(igrid_amr,ind)
+            nb_sum=0d0
+            if(flag2(icell_amr)/ngridmax==0)then
+               do inbor=1,2
+                  do idim=1,ndim
+                     igshift=iii(idim,inbor,ind)
+                     igrid_nbor_amr=nbor_grid_fine(igshift,igrid_mg)
+                     icell_nbor_amr=ICELL_OF(igrid_nbor_amr,jjj(idim,inbor,ind))
+                     nb_sum=nb_sum+phi(icell_nbor_amr)
+                  enddo
+               enddo
+               phi(icell_amr)=(nb_sum-dx2*f(icell_amr,2))/dtwondim
+            else
+               u_mask=f(icell_amr,3)
+               if(u_mask<=0d0)cycle
+               if(safe_mode(ilevel).and.u_mask<1d0)cycle
+               weight=0d0
+               do inbor=1,2
+                  do idim=1,ndim
+                     igshift=iii(idim,inbor,ind)
+                     igrid_nbor_amr=nbor_grid_fine(igshift,igrid_mg)
+                     if(igrid_nbor_amr==0)then
+                        weight=weight-1d0/u_mask
+                     else
+                        icell_nbor_amr=ICELL_OF(igrid_nbor_amr,jjj(idim,inbor,ind))
+                        if(f(icell_nbor_amr,3)<=0d0)then
+                           weight=weight+f(icell_nbor_amr,3)/u_mask
+                        else
+                           nb_sum=nb_sum+phi(icell_nbor_amr)
+                        endif
+                     endif
+                  enddo
+               enddo
+               phi(icell_amr)=(nb_sum-dx2*f(icell_amr,2))/(dtwondim-weight)
+            endif
+         enddo
+         cpu_work(cpu_pos+igrid_mg-first_grid+1)=int(igrid_mg-1,c_int)
+      enddo
+   enddo
+!$omp end do nowait
+   if(gpu_lane/=0)then
+      done=cuda_mg_hybrid_finish_c(gpu_lane,1_c_int,phi,int(ncoarse,c_int), &
+           int(amr_block_size,c_int),int(twotondim,c_int))
+   endif
+   deallocate(gpu_work)
+!$omp end parallel
+
+   if(cpu_count>0)call cuda_mg_hybrid_upload_cpu_subset_c(phi,cpu_work, &
+        cpu_count,color,int(ngridmax,c_int),int(ncoarse,c_int), &
+        int(amr_block_size,c_int),int(twotondim,c_int))
+   deallocate(cpu_work)
+end subroutine gauss_seidel_mg_fine_hybrid
+#endif
 
 ! ------------------------------------------------------------------------
 ! Residual restriction (top-down, OBSOLETE, UNUSED)
@@ -608,6 +740,7 @@ subroutine interpolate_and_correct_fine(ifinelevel)
    integer,  dimension(1:nvector)                :: igrid_f_amr, icell_amr
    integer,  dimension(1:nvector,1:threetondim)  :: nbors_father_cells
    integer,  dimension(1:nvector,1:twotondim)    :: nbors_father_grids
+   integer,  dimension(1:nvector,1:threetondim)  :: coarse_cell_mg, coarse_cpu_mg
    real(dp), dimension(1:nvector)                :: corr
 
    ! Local constants
@@ -648,6 +781,23 @@ subroutine interpolate_and_correct_fine(ifinelevel)
       call get3cubefather_fine_mg(icell_amr,nbors_father_cells,nbors_father_grids, &
               nbatch,ifinelevel)
 
+      ! Convert the 27 parent-cell addresses once per batch.  Each address is
+      ! reused by several of the eight child interpolation stencils below.
+      do ind_father=1,threetondim
+         do i=1,nbatch
+            coarse_cell_mg(i,ind_father)=0
+            icell_c_amr = nbors_father_cells(i,ind_father)
+            if(icell_c_amr<=0) cycle
+            ind_c       = ICHILD_OF(icell_c_amr)
+            igrid_c_amr = IGRID_OF(icell_c_amr)
+            cpu_amr     = cpu_map(father(igrid_c_amr))
+            igrid_c_mg  = lookup_mg(igrid_c_amr)
+            if(igrid_c_mg<=0) cycle
+            coarse_cpu_mg(i,ind_father)=cpu_amr
+            coarse_cell_mg(i,ind_father)=(ind_c-1)*active_mg(cpu_amr,icoarselevel)%ngrid+igrid_c_mg
+         end do
+      end do
+
       ! Update solution for fine grid cells
       do ind_f=1,twotondim
 
@@ -666,14 +816,9 @@ subroutine interpolate_and_correct_fine(ifinelevel)
                   corr(i)=0.0d0        ! Fine cell is masked : no correction
                   cycle
                end if
-               icell_c_amr = nbors_father_cells(i,ind_father)
-               ind_c       = ICHILD_OF(icell_c_amr)
-               igrid_c_amr = IGRID_OF(icell_c_amr)
-               cpu_amr     = cpu_map(father(igrid_c_amr))
-               igrid_c_mg  = lookup_mg(igrid_c_amr)
-               if(igrid_c_mg<=0) cycle
-
-               icell_c_mg=(ind_c-1)*active_mg(cpu_amr,icoarselevel)%ngrid+igrid_c_mg
+               icell_c_mg = coarse_cell_mg(i,ind_father)
+               if(icell_c_mg<=0) cycle
+               cpu_amr = coarse_cpu_mg(i,ind_father)
                corr(i)=corr(i)+coeff*active_mg(cpu_amr,icoarselevel)%u(icell_c_mg,1)
             end do
          end do
@@ -699,7 +844,6 @@ end subroutine interpolate_and_correct_fine
 subroutine set_scan_flag_fine(ilevel)
    use amr_commons
    use poisson_commons
-   use morton_hash
 #include "amr_index.h"
    implicit none
 
@@ -746,11 +890,7 @@ subroutine set_scan_flag_fine(ilevel)
             scan_flag_loop: do inbor=1,2
                do idim=1,ndim
                   igshift = iii(idim,inbor,ind)
-                  if(igshift==0) then
-                     igrid_nbor_amr = igrid_amr
-                  else
-                     igrid_nbor_amr = morton_nbor_grid(igrid_amr,ilevel,igshift)
-                  end if
+                  igrid_nbor_amr = nbor_grid_fine(igshift,igrid_mg)
 
                   if(igrid_nbor_amr==0) then
                      scan_flag=1
@@ -791,7 +931,9 @@ subroutine get3cubefather_fine_mg(ind_cell_father,nbors_father_cells,&
   use amr_commons
   implicit none
   integer::ncell,ilevel
-  integer, parameter::nvector_cg=32
+  ! Keep the helper workspace consistent with the compile-time RAMSES
+  ! vector sweep.  A fixed extent of 32 corrupts memory when NVECTOR>32.
+  integer, parameter::nvector_cg=nvector
   integer,dimension(1:nvector_cg)::ind_cell_father
   integer,dimension(1:nvector_cg,1:threetondim)::nbors_father_cells
   integer,dimension(1:nvector_cg,1:twotondim)::nbors_father_grids
@@ -802,6 +944,11 @@ subroutine get3cubefather_fine_mg(ind_cell_father,nbors_father_cells,&
   integer,dimension(1:nvector_cg,1:threetondim)::nbors_father_ok
   integer,dimension(1:nvector_cg,1:twotondim)::nbors_grids_ok
   logical::oups
+
+  if(ncell<0 .or. ncell>nvector_cg)then
+     write(*,*)'get3cubefather_fine_mg: invalid batch size',ncell,nvector_cg
+     call clean_stop
+  endif
 
   nxny=nx*ny
 
@@ -969,7 +1116,8 @@ subroutine get3cubepos_fine_mg(ind_grid,ind,nbors_father_cells,nbors_father_grid
 #include "amr_index.h"
   implicit none
   integer::ng,ind,ilevel
-  integer, parameter::nvector_cg=32
+  ! This routine is called with subsets of the enclosing nvector batch.
+  integer, parameter::nvector_cg=nvector
   integer,dimension(1:nvector_cg)::ind_grid
   integer,dimension(1:nvector_cg,1:threetondim)::nbors_father_cells
   integer,dimension(1:nvector_cg,1:twotondim)::nbors_father_grids
@@ -984,6 +1132,11 @@ subroutine get3cubepos_fine_mg(ind_grid,ind,nbors_father_cells,nbors_father_grid
   integer,dimension(1:27,1:8,1:3)::lll,mmm
   integer,dimension(1:nvector_cg)::ind_grid1,ind_grid2,ind_grid3
   integer,dimension(1:nvector_cg,1:twotondim)::nbors_grids
+
+  if(ng<0 .or. ng>nvector_cg)then
+     write(*,*)'get3cubepos_fine_mg: invalid batch size',ng,nvector_cg
+     call clean_stop
+  endif
 
   lll=0; mmm=0
   lll(1:3,1,1)=(/2,1,1/)
@@ -1093,8 +1246,8 @@ subroutine get3cubepos_fine_mg(ind_grid,ind,nbors_father_cells,nbors_father_grid
 end subroutine get3cubepos_fine_mg
 
 ! ------------------------------------------------------------------------
-! Precompute neighbor grid cache for GPU MG Poisson
-! Builds nbor_grid_fine(0:twondim, 1:ngrid) for cuda_mg_upload
+! Precompute neighbor grid cache for CPU and GPU fine-level MG Poisson
+! Builds nbor_grid_fine(0:twondim, 1:ngrid) for hot CPU loops and cuda upload
 ! ------------------------------------------------------------------------
 subroutine precompute_nbor_grid_fine(ilevel)
    use amr_commons
@@ -1115,6 +1268,8 @@ subroutine precompute_nbor_grid_fine(ilevel)
    if(allocated(nbor_grid_fine)) deallocate(nbor_grid_fine)
    allocate(nbor_grid_fine(0:twondim, 1:ngrid))
 
+!$omp parallel do default(shared) private(igrid_mg,igrid_amr,j,igridn) &
+!$omp schedule(static)
    do igrid_mg = 1, ngrid
       igrid_amr = active(ilevel)%igrid(igrid_mg)
       nbor_grid_fine(0, igrid_mg) = igrid_amr  ! Self-reference
@@ -1123,4 +1278,5 @@ subroutine precompute_nbor_grid_fine(ilevel)
          nbor_grid_fine(j, igrid_mg) = igridn
       end do
    end do
+!$omp end parallel do
 end subroutine precompute_nbor_grid_fine

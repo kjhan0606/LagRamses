@@ -20,6 +20,12 @@
 !  ndim        => (const)  number of dimensions
 ! ----------------------------------------------------------------
 subroutine unsplit(uin,gravin,flux,tmp,dx,dy,dz,dt,ngrid,uouter)
+#ifdef STELLAR_RADIOACTIVE
+  use stellar_radioactive_runtime, only: radioactive_limit_faces
+#endif
+#ifdef DUST_DYNAMICS
+  use dust_dynamics_runtime, only: dust_dynamics_unsplit
+#endif
   use amr_parameters
   use const             
   use hydro_parameters
@@ -32,48 +38,23 @@ subroutine unsplit(uin,gravin,flux,tmp,dx,dy,dz,dt,ngrid,uouter)
   real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2,1:nvar)::uin 
   real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2,1:ndim)::gravin 
   real(dp),dimension(1:nvector,1:2,0:3,0:3,1:nvar,1:ndim),intent(in)::uouter
-  real(dp),dimension(1:nvector,1:2,0:3,0:3,1:nvar,1:ndim)::qouter
-
   ! Output fluxes
   real(dp),dimension(1:nvector,if1:if2,jf1:jf2,kf1:kf2,1:nvar,1:ndim)::flux
-  real(dp),dimension(1:nvector,if1:if2,jf1:jf2,kf1:kf2,1:2   ,1:ndim)::tmp 
-#ifndef _OPENMP
-  ! Primitive variables
-  real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2,1:nvar),save::qin 
-  real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2       ),save::cin
+  real(dp),dimension(1:nvector,if1:if2,jf1:jf2,kf1:kf2,1:2   ,1:ndim)::tmp
 
-  ! Slopes
-  real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2,1:nvar,1:ndim),save::dq
-
-  ! Left and right state arrays
-  real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2,1:nvar,1:ndim),save::qm
-  real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2,1:nvar,1:ndim),save::qp
-  
-  ! Intermediate fluxes
-  real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2,1:nvar),save::fx
-  real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2,1:2   ),save::tx
-#else
-  ! Primitive variables
-  real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2,1:nvar)::qin 
-  real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2       )::cin
-
-  ! Slopes
-  real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2,1:nvar,1:ndim)::dq
-
-  ! Left and right state arrays
-  real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2,1:nvar,1:ndim)::qm
-  real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2,1:nvar,1:ndim)::qp
-  
-  ! Intermediate fluxes
-  real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2,1:nvar)::fx
-  real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2,1:2   )::tx
-#endif
+  ! Reuse the large passive-field work arrays on each worker's heap.
+  real(dp), allocatable, save :: qin(:,:,:,:,:),fx(:,:,:,:,:)
+  real(dp), allocatable, save :: dq(:,:,:,:,:,:),qm(:,:,:,:,:,:),qp(:,:,:,:,:,:),qouter(:,:,:,:,:,:)
+!$omp threadprivate(qin,fx,dq,qm,qp,qouter)
+  real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2)::cin
+  real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2,1:2)::tx
 
   ! Velocity divergence
   real(dp),dimension(1:nvector,if1:if2,jf1:jf2,kf1:kf2)::divu_kjhan
 
   ! Local scalar variables
-  integer::i,j,k,l,ivar
+  integer::i,j,k,l,ivar,composition_direction
+  integer::composition_lo(3),composition_hi(3),composition_left(3)
   integer::ilo,ihi,jlo,jhi,klo,khi
 
 
@@ -81,7 +62,24 @@ subroutine unsplit(uin,gravin,flux,tmp,dx,dy,dz,dt,ngrid,uouter)
   jlo=MIN(1,ju1+2); jhi=MAX(1,ju2-2)
   klo=MIN(1,ku1+2); khi=MAX(1,ku2-2)
 
-  ! Translate to primative variables, compute sound speeds  
+  ! The reference relative-phase path consumes CONSERVED states and returns
+  ! the same dt/dx-scaled face arrays used by the AMR/MPI reflux machinery.
+#ifdef DUST_DYNAMICS
+  if(dust_relative_motion)then
+     call dust_dynamics_unsplit(uin,flux,tmp,dx,dy,dz,dt,ngrid)
+     return
+  endif
+#endif
+  if (.not. allocated(qin)) then
+     allocate(qin(nvector,iu1:iu2,ju1:ju2,ku1:ku2,nvar))
+     allocate(fx(nvector,iu1:iu2,ju1:ju2,ku1:ku2,nvar))
+     allocate(dq(nvector,iu1:iu2,ju1:ju2,ku1:ku2,nvar,ndim))
+     allocate(qm(nvector,iu1:iu2,ju1:ju2,ku1:ku2,nvar,ndim))
+     allocate(qp(nvector,iu1:iu2,ju1:ju2,ku1:ku2,nvar,ndim))
+     allocate(qouter(nvector,2,0:3,0:3,nvar,ndim))
+  end if
+
+  ! Translate to primitive variables and compute sound speeds.
   call ctoprim(uin,qin,cin,gravin,dt,ngrid)
   if(scheme=='weno5'.or.scheme=='weno5ppm'.or.scheme=='ppm')then
      call ctoprim_outer(uouter,qouter,ngrid)
@@ -119,6 +117,45 @@ subroutine unsplit(uin,gravin,flux,tmp,dx,dy,dz,dt,ngrid,uouter)
 #endif
   endif
 
+#ifdef STELLAR_RADIOACTIVE
+  call radioactive_limit_faces(qin,qm,qp,ngrid)
+#endif
+#ifdef GRACKLE_NEQ
+  if(cooling_method=='grackle_neq')then
+     ! Close temporary reconstructed compositions before the Riemann solve.
+     ! Unlike normalizing signed fluxes, this also works at zero net mass
+     ! flux. Shared conservative face fluxes retain each elemental inventory.
+     ! Only correct the states actually consumed by cmpflxm below. Its qm
+     ! dummy has a +1 lower-bound shift along the normal axis, hence the
+     ! left donor is face-1; qp uses the face index itself. Edge/corner
+     ! predictions outside these face slabs are never Riemann inputs.
+     do composition_direction=1,ndim
+        composition_lo=[ilo,jlo,klo];composition_hi=[ihi,jhi,khi]
+        select case(composition_direction)
+        case(1)
+           composition_lo(1)=if1;composition_hi(1)=if2
+        case(2)
+           composition_lo(2)=jf1;composition_hi(2)=jf2
+        case(3)
+           composition_lo(3)=kf1;composition_hi(3)=kf2
+        end select
+        do k=composition_lo(3),composition_hi(3)
+           do j=composition_lo(2),composition_hi(2)
+              do i=composition_lo(1),composition_hi(1)
+                 composition_left=[i,j,k]
+                 composition_left(composition_direction)=composition_left(composition_direction)-1
+                 do l=1,ngrid
+                    call grackle_consistent_face( &
+                         qin(l,composition_left(1),composition_left(2),composition_left(3),:), &
+                         qm(l,composition_left(1),composition_left(2),composition_left(3),:,composition_direction))
+                    call grackle_consistent_face(qin(l,i,j,k,:),qp(l,i,j,k,:,composition_direction))
+                 enddo
+              enddo
+           enddo
+        enddo
+     enddo
+  endif
+#endif
   ! Solve for 1D flux in X direction
   call cmpflxm(qm,iu1+1,iu2+1,ju1  ,ju2  ,ku1  ,ku2  , &
        &       qp,iu1  ,iu2  ,ju1  ,ju2  ,ku1  ,ku2  , &
@@ -194,6 +231,88 @@ subroutine unsplit(uin,gravin,flux,tmp,dx,dy,dz,dt,ngrid,uouter)
     call consup(uin,flux,divu_kjhan,dt,ngrid)
   endif
 
+#ifdef GRACKLE_NEQ
+contains
+  pure subroutine grackle_consistent_face(parent,face)
+    use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+    real(dp),intent(in)::parent(nvar)
+    real(dp),intent(inout)::face(nvar)
+    real(dp)::candidate(nvar),theta,parent_sum
+    integer::carriers(21),index,carrier
+    logical::closed
+    carriers(1)=imetal
+    do index=0,10
+       carriers(index+2)=ichem+index
+    enddo
+    do index=0,8
+       carriers(index+13)=igrackle+index
+    enddo
+    ! Invalid cell averages are left for existing admission/error handling.
+    ! This numerical reconstruction never repairs a polluted restart state.
+    if(.not.all(ieee_is_finite(parent(carriers))))return
+    if(.not.all(ieee_is_finite(face(carriers))))return
+    if(any(parent(carriers)<0d0))return
+    parent_sum=parent(ichem)+parent(ichem+1)+parent(imetal)
+    if(abs(parent_sum-1d0)>1d-8)return
+    theta=1d0
+    do index=1,size(carriers)
+       carrier=carriers(index)
+       if(face(carrier)<0d0)theta=min(theta,parent(carrier)/(parent(carrier)-face(carrier)))
+    enddo
+    if(theta<1d0)theta=theta*(1d0-64d0*epsilon(1d0))
+    candidate=face
+    candidate(carriers)=parent(carriers)+theta*(face(carriers)-parent(carriers))
+    ! Keep the originating cell's admitted composition sum. Forcing every
+    ! face to sum to one gives zero flux for C=H+He+Z-rho, stranding C in
+    ! the cell while rho evolves. With this target C is advected with rho;
+    ! exactly closed parents still use the original unit-sum reconstruction.
+    call grackle_close_face(candidate,parent_sum,closed)
+    if(.not.closed)then
+       ! A charge-inadmissible predicted composition uses the originating
+       ! cell composition (common theta=0), retaining the traced hydro state.
+       candidate(carriers)=parent(carriers)
+       call grackle_close_face(candidate,parent_sum,closed)
+       if(.not.closed)return
+    endif
+    face(carriers)=candidate(carriers)
+  end subroutine grackle_consistent_face
+
+  pure subroutine grackle_close_face(face,target_sum,valid)
+    use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+    real(dp),intent(inout)::face(nvar)
+    real(dp),intent(in)::target_sum
+    logical,intent(out)::valid
+    real(dp)::total,metal_sum,h,he,factor
+    integer::hydrogen(5)
+    valid=.false.
+    total=face(ichem)+face(ichem+1)+face(imetal)
+    if(.not.ieee_is_finite(total).or.total<=0d0)return
+    factor=target_sum/total
+    face(imetal)=face(imetal)*factor
+    face(ichem:ichem+10)=face(ichem:ichem+10)*factor
+    face(igrackle:igrackle+8)=face(igrackle:igrackle+8)*factor
+    metal_sum=sum(face(ichem+2:ichem+10))
+    if(metal_sum>face(imetal))face(ichem+2:ichem+10)= &
+         face(ichem+2:ichem+10)*(face(imetal)/metal_sum)
+    hydrogen=igrackle+[0,1,2,6,7]
+    h=sum(face(hydrogen));he=sum(face(igrackle+3:igrackle+5))
+    ! Same neutral-ejecta convention as the Grackle caller: add missing
+    ! nuclei to HI/HeI; a reduced budget retains the existing phase fractions.
+    if(h<=face(ichem))then
+       face(igrackle)=face(igrackle)+face(ichem)-h
+    else
+       face(hydrogen)=face(hydrogen)*(face(ichem)/h)
+    endif
+    if(he<=face(ichem+1))then
+       face(igrackle+3)=face(igrackle+3)+face(ichem+1)-he
+    else
+       face(igrackle+3:igrackle+5)=face(igrackle+3:igrackle+5)*(face(ichem+1)/he)
+    endif
+    face(igrackle+8)=face(igrackle+1)-face(igrackle+2)+ &
+         face(igrackle+7)/2d0+face(igrackle+4)/4d0+face(igrackle+5)/2d0
+    valid=ieee_is_finite(face(igrackle+8)).and.face(igrackle+8)>=0d0
+  end subroutine grackle_close_face
+#endif
 end subroutine unsplit
 !###########################################################
 !###########################################################
@@ -1148,6 +1267,10 @@ subroutine cmpflxm(qm,im1,im2,jm1,jm2,km1,km2, &
      &             qp,ip1,ip2,jp1,jp2,kp1,kp2, &
      &                ilo,ihi,jlo,jhi,klo,khi, ln,lt1,lt2, &
      &            flx,tmp,ngrid)
+  use dust_mass_physics, only: dust_composition_enabled,dust_two_size_enabled
+#ifdef SNRT_CHIMES
+  use snrt_chimes_runtime, only: chimes_consistent_carriers
+#endif
   use amr_parameters
   use hydro_parameters
   use const
@@ -1238,7 +1361,27 @@ subroutine cmpflxm(qm,im1,im2,jm1,jm2,km1,km2, &
               stop
            end if
            
+           ! Aggregate dust is a dependent sum, not a third independently
+           ! slope-limited carrier. Share the species face flux exactly so
+           ! conservative advection cannot separate D from C+silicate.
+           if(dust_composition_enabled())then
+              if(dust_two_size_enabled())then
+                 do l=1,ngrid
+                    fgdnv(l,idust_species)=fgdnv(l,idust_bins)+fgdnv(l,idust_bins+1)
+                    fgdnv(l,idust_species+1)=fgdnv(l,idust_bins+2)+fgdnv(l,idust_bins+3)
+                 enddo
+              endif
+              do l=1,ngrid
+                 fgdnv(l,idust)=fgdnv(l,idust_species)+fgdnv(l,idust_species+1)
+                 if(idust_iron>0)fgdnv(l,idust)=fgdnv(l,idust)+fgdnv(l,idust_iron)+fgdnv(l,idust_iron+1)
+              enddo
+           endif
            ! Compute fluxes
+#ifdef SNRT_CHIMES
+           do l=1,ngrid
+              call chimes_consistent_carriers(fgdnv(l,:))
+           enddo
+#endif
            
            ! Mass density
            do l = 1, ngrid 

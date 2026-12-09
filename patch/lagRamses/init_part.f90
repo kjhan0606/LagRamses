@@ -1,9 +1,14 @@
 subroutine init_part
+  use amr_parameters, ONLY: grafic_nreaders
   use amr_commons
   use pm_commons
   use hydro_parameters, ONLY: ichem
   use clfind_commons
   use ksection
+#ifdef PHASE0_STELLAR_ENRICHMENT
+  use stellar_enrichment_config, only: user_source_model_requested
+  use stellar_ramses_runtime, only: phase0_check_source_consensus
+#endif
 
 #ifdef RT
   use rt_parameters,only: convert_birth_times
@@ -17,13 +22,15 @@ subroutine init_part
   ! Allocate particle-based arrays.
   ! Read particles positions and velocities from grafic files
   !------------------------------------------------------------
-  integer::npart2,ndim2,ncpu2
+  integer::npart2,ndim2,ncpu2,ptype_layout_status
   integer::ipart,jpart,ipart_old,ilevel,idim
   integer::i,igrid,ncache,ngrid,isink
   integer::ind,ix,iy,iz,ilun,info,icpu,nx_loc
   integer::i1,i2,i3,i1_min,i1_max,i2_min,i2_max,i3_min,i3_max
   integer(kind=8)::byte_pos,hdr_bytes,plane_bytes
-  integer::buf_count,indglob,npart_new,nDMloc
+  integer::buf_count,indglob,npart_new,nDMloc,grafic_io_group_size
+  integer::ii1lo,ii1hi,ii2lo,ii2hi
+  logical::particle_outside_file
   integer(i8b)::tmp_long
   real(dp)::dx,xx1,xx2,xx3,vv1,vv2,vv3,mm1,ll1,ll2,ll3
   real(dp)::scale,dx_loc,rr,rmax,dx_min
@@ -68,6 +75,7 @@ subroutine init_part
 #endif
 
   logical::error,keep_part,eof,jumped,ic_sink=.false.,read_pos=.false.,ok
+  logical::has_ptype_record
   character(LEN=80)::filename,filename_x
   character(LEN=80)::fileloc
   character(LEN=20)::filetype_loc
@@ -97,6 +105,20 @@ subroutine init_part
      return
   end if
 
+#ifdef PHASE0_STELLAR_ENRICHMENT
+  if(user_source_model_requested())then
+     if(trim(outformat)/='hdf5'.or.(nrestart>0.and.trim(informat)/='hdf5'))then
+        if(myid==1)write(*,*) 'ERROR: selected stellar source model requires HDF5 output/restart identity'
+        call MPI_Abort(MPI_COMM_WORLD,1,info)
+     endif
+     call phase0_check_source_consensus(info)
+     if(info/=0)then
+        if(myid==1)write(*,*) 'ERROR: selected stellar source inputs invalid or differ between MPI ranks'
+        call MPI_Abort(MPI_COMM_WORLD,1,i)
+     endif
+  endif
+#endif
+
   ! Allocate particle variables
   allocate(xp    (npartmax,ndim))
   allocate(vp    (npartmax,ndim))
@@ -113,11 +135,14 @@ subroutine init_part
 #ifdef OUTPUT_PARTICLE_POTENTIAL
   allocate(ptcl_phi(npartmax))
 #endif
-  ! Under FDM there are no N-body particles, so no IC reader writes levelp.
-  ! npartmax is small here, so zero the slot-occupancy marker explicitly:
-  ! full-array "levelp>0" scans (backup_part, etc.) must find an empty set,
-  ! otherwise dirty-heap garbage forges phantom particles and corrupts memory.
-  if(use_fdm) levelp = 0
+  ! Readers initialize only active slots (none in a pure FDM run).
+  ! Full-array "levelp>0" scans must not find inactive dirty-heap entries:
+  ! these would forge phantom particles in dumps or particle bookkeeping.
+  ! The occupancy marker must be initialized for *all* IC types: native
+  ! chemistry/library allocations can expose reused heap pages even in a
+  ! small non-FDM stellar run. Only this integer marker is touched, not the
+  ! large inactive position/velocity/chemistry arrays.
+  levelp = 0
   ! Particle arrays: active particles initialized by restart/IC reader.
   ! Free-list particles get zero from mmap lazy page allocation.
   ! Skip full-array zeroing to avoid paging in ~1.7 GB.
@@ -296,6 +321,17 @@ subroutine init_part
            call clean_stop
         endif
      endif
+     call detect_binary_part_ptype_record(fileloc,npart2,ndim2, &
+          has_ptype_record,ptype_layout_status)
+     if(ptype_layout_status/=0)then
+        write(*,*)'ERROR: cannot determine binary particle-type record layout: ',TRIM(fileloc)
+        call clean_stop
+     endif
+     if((sidm.or.use_adm).and..not.has_ptype_record)then
+        write(*,*)'ERROR: binary restart lacks ptypep required to restore SIDM/ADM states: ',TRIM(fileloc)
+        call clean_stop
+     endif
+     if(myid==1)write(*,*)'Binary restart particle-type record present=',has_ptype_record
      ! Read position
      allocate(xdp(1:npart2))
      do idim=1,ndim
@@ -321,11 +357,15 @@ subroutine init_part
      read(ilun)isp
      levelp(1:npart2)=isp
      deallocate(isp)
-     ! Read particle type (mandatory; no backward compat)
-     allocate(isp1(1:npart2))
-     read(ilun)isp1
-     ptypep(1:npart2)=isp1
-     deallocate(isp1)
+     ! The self-describing LagRamses format stores ptypep after levelp.  Older
+     ! standard RAMSES binary outputs omit it; detect the layout before reading
+     ! so the optional potential and stellar records remain aligned.
+     if(has_ptype_record)then
+        allocate(isp1(1:npart2))
+        read(ilun)isp1
+        ptypep(1:npart2)=isp1
+        deallocate(isp1)
+     endif
 #ifdef OUTPUT_PARTICLE_POTENTIAL
      allocate(xdp(1:npart2))
      read(ilun)xdp
@@ -358,6 +398,22 @@ subroutine init_part
         indtab(1:npart2)=xdp
         deallocate(xdp)
      end if
+
+     if(.not.has_ptype_record)then
+        ! Legacy files without a ptypep record can recover only the standard
+        ! DM/star/sink classes from identity and birth time.
+        ptypep(1:npart2)=PTYPE_DM
+        do i=1,npart2
+           if(idp(i)<0_i8b)then
+              ptypep(i)=PTYPE_SINK
+           else if(star.or.sink)then
+              ! Fortran .and. need not short-circuit; guard tp separately.
+              if(idp(i)>0_i8b.and.tp(i)/=0.0d0)then
+                 ptypep(i)=PTYPE_STAR
+              endif
+           endif
+        enddo
+     endif
      close(ilun)
 
      !determine NDM
@@ -439,6 +495,7 @@ subroutine init_part
            i2_min=n2(ilevel)+1; i2_max=0
            i3_min=n3(ilevel)+1; i3_max=0
            ipart_old=ipart
+           particle_outside_file=.false.
            
            ! Loop over grids by vector sweeps
            ncache=active(ilevel)%ngrid
@@ -460,14 +517,20 @@ subroutine init_part
                     xx2=(xx2*(dxini(ilevel)/dx)-xoff2(ilevel))/dxini(ilevel)
                     xx3=xg(ind_grid(i),3)+xc(ind,3)
                     xx3=(xx3*(dxini(ilevel)/dx)-xoff3(ilevel))/dxini(ilevel)
-                    i1_min=MIN(i1_min,int(xx1)+1)
-                    i1_max=MAX(i1_max,int(xx1)+1)
-                    i2_min=MIN(i2_min,int(xx2)+1)
-                    i2_max=MAX(i2_max,int(xx2)+1)
-                    i3_min=MIN(i3_min,int(xx3)+1)
-                    i3_max=MAX(i3_max,int(xx3)+1)
+                    ! Convert half-open file coordinates before computing the occupied bounds.
+                    i1=floor(xx1)+1
+                    i2=floor(xx2)+1
+                    i3=floor(xx3)+1
+                    i1_min=MIN(i1_min,i1)
+                    i1_max=MAX(i1_max,i1)
+                    i2_min=MIN(i2_min,i2)
+                    i2_max=MAX(i2_max,i2)
+                    i3_min=MIN(i3_min,i3)
+                    i3_max=MAX(i3_max,i3)
                     keep_part=son(ind_cell(i))==0
                     if(keep_part)then
+                       if(i1<1.or.i1>n1(ilevel).or.i2<1.or.i2>n2(ilevel).or.i3<1.or.i3>n3(ilevel)) &
+                            particle_outside_file=.true.
                        ipart=ipart+1
                        if(ipart>npartmax)then
                           if(cosmo.and.pic.and.npartmax_auto)then
@@ -554,6 +617,17 @@ subroutine init_part
               if(ok)read_pos=.true.
            endif
 
+           if(read_ids.and.particle_outside_file)then
+              write(*,*)'Missing GRAFIC particle ID outside file coverage on rank/level ',myid,ilevel
+#ifndef WITHOUTMPI
+              call MPI_ABORT(MPI_COMM_WORLD,1,info)
+#else
+              call clean_stop
+#endif
+           endif
+           ii1lo=max(1,i1_min); ii1hi=min(n1(ilevel),i1_max)
+           ii2lo=max(1,i2_min); ii2hi=min(n2(ilevel),i2_max)
+
            if(multiple)then
               !================================================================
               ! ORIGINAL FULL-BBOX READ (per-cpu files): unchanged. EVERY rank
@@ -598,9 +672,8 @@ subroutine init_part
                  do i3=1,n3(ilevel)
                     read(ilun)((init_plane_id(i1,i2),i1=1,n1(ilevel)),i2=1,n2(ilevel))
                     if(active(ilevel)%ngrid>0)then
-                       if(i3.ge.i3_min.and.i3.le.i3_max)then
-                          init_array_id(i1_min:i1_max,i2_min:i2_max,i3) = &
-                               & init_plane_id(i1_min:i1_max,i2_min:i2_max)
+                       if(i3.ge.i3_min.and.i3.le.i3_max.and.ii1lo<=ii1hi.and.ii2lo<=ii2hi)then
+                          init_array_id(ii1lo:ii1hi,ii2lo:ii2hi,i3)=init_plane_id(ii1lo:ii1hi,ii2lo:ii2hi)
                        end if
                     endif
                  end do
@@ -637,9 +710,8 @@ subroutine init_part
                  do i3=1,n3(ilevel)
                     read(ilun)((init_plane(i1,i2),i1=1,n1(ilevel)),i2=1,n2(ilevel))
                     if(active(ilevel)%ngrid>0)then
-                       if(i3.ge.i3_min.and.i3.le.i3_max)then
-                          init_array(i1_min:i1_max,i2_min:i2_max,i3) = &
-                               & init_plane(i1_min:i1_max,i2_min:i2_max)
+                       if(i3.ge.i3_min.and.i3.le.i3_max.and.ii1lo<=ii1hi.and.ii2lo<=ii2hi)then
+                          init_array(ii1lo:ii1hi,ii2lo:ii2hi,i3)=init_plane(ii1lo:ii1hi,ii2lo:ii2hi)
                        end if
                     endif
                  end do
@@ -674,9 +746,9 @@ subroutine init_part
                              xx2=(xx2*(dxini(ilevel)/dx)-xoff2(ilevel))/dxini(ilevel)
                              xx3=xg(ind_grid(i),3)+xc(ind,3)
                              xx3=(xx3*(dxini(ilevel)/dx)-xoff3(ilevel))/dxini(ilevel)
-                             i1=int(xx1)+1
-                             i2=int(xx2)+1
-                             i3=int(xx3)+1
+                             i1=floor(xx1)+1
+                             i2=floor(xx2)+1
+                             i3=floor(xx3)+1
                              keep_part=son(ind_cell(i))==0
                              if(keep_part)then
                                 ipart=ipart+1
@@ -699,11 +771,38 @@ subroutine init_part
               !================================================================
               block
                 integer::nslab3,k0,k1,kk,nk
-                integer::ii1lo,ii1hi,ii2lo,ii2hi
-                integer(kind=8)::byte_pos_s,hdr_s,pb4,pb8
                 real(kind=4),allocatable,dimension(:,:,:)::vx_s,vy_s,vz_s
                 real(kind=4),allocatable,dimension(:,:,:)::px_s,py_s,pz_s
                 integer(i8b),allocatable,dimension(:,:,:)::id_s
+
+                ! Limit concurrent access to the shared GRAFIC files.  For a
+                ! requested R readers, ceil(ncpu/R) consecutive ranks share a
+                ! token.  The simultaneously active ranks are therefore
+                ! separated by grafic_io_group_size in rank-id space.
+                if(grafic_nreaders>0)then
+                   grafic_io_group_size=(ncpu+min(grafic_nreaders,ncpu)-1) &
+                        & /min(grafic_nreaders,ncpu)
+                else
+                   grafic_io_group_size=IOGROUPSIZE
+                endif
+                if(myid==1)then
+                   if(grafic_io_group_size>0)then
+                      write(*,'(A,I0,A,I0)')'GRAFIC slab I/O: concurrent readers=', &
+                           & (ncpu+grafic_io_group_size-1)/grafic_io_group_size, &
+                           & ', rank stride=',grafic_io_group_size
+                   else
+                      write(*,'(A,I0)')'GRAFIC slab I/O: concurrent readers=',ncpu
+                   endif
+                endif
+
+#ifndef WITHOUTMPI
+                if(grafic_io_group_size>0)then
+                   if(mod(myid-1,grafic_io_group_size)/=0)then
+                      call MPI_RECV(dummy_io,1,MPI_INTEGER,myid-1-1,tagg3, &
+                           & MPI_COMM_WORLD,MPI_STATUS_IGNORE,info2)
+                   endif
+                endif
+#endif
 
                 if(read_ids.and.myid==1)write(*,*)'Reading file '//TRIM(filename_id)
                 if(read_pos.and.myid==1)then
@@ -717,13 +816,9 @@ subroutine init_part
                    write(*,*)'Reading file '//TRIM(initfile(ilevel))//'/ic_velcz'
                 endif
 
-                ! Clamp the i1/i2 window once (i3 clamped per slab).
-                ii1lo=max(1,i1_min); ii1hi=min(n1(ilevel),i1_max)
-                ii2lo=max(1,i2_min); ii2hi=min(n2(ilevel),i2_max)
-
-                hdr_s=52_8
-                pb4=int(n1(ilevel),8)*int(n2(ilevel),8)*4_8+8_8
-                pb8=int(n1(ilevel),8)*int(n2(ilevel),8)*8_8+8_8
+                ! Empty ranks still participate in the token chain, but have
+                ! no local IC window to allocate or read.
+                if(active(ilevel)%ngrid>0)then
 
                 ! Slab thickness: target ~64 MB working set for the velocity slab
                 ! (3 r4 + opt 3 r4 + opt i8 over the i1*i2 window). Always >=1.
@@ -754,28 +849,28 @@ subroutine init_part
                    ! --- read this slab's planes for all needed fields ---
                    call read_grafic_slab_r4(TRIM(initfile(ilevel))//'/ic_velcx', &
                         & n1(ilevel),n2(ilevel),n3(ilevel),i1_min,i1_max,i2_min,i2_max,k0,k1, &
-                        & ii1lo,ii1hi,ii2lo,ii2hi,hdr_s,pb4,init_plane,vx_s)
+                        & ii1lo,ii1hi,ii2lo,ii2hi,init_plane,vx_s)
                    call read_grafic_slab_r4(TRIM(initfile(ilevel))//'/ic_velcy', &
                         & n1(ilevel),n2(ilevel),n3(ilevel),i1_min,i1_max,i2_min,i2_max,k0,k1, &
-                        & ii1lo,ii1hi,ii2lo,ii2hi,hdr_s,pb4,init_plane,vy_s)
+                        & ii1lo,ii1hi,ii2lo,ii2hi,init_plane,vy_s)
                    call read_grafic_slab_r4(TRIM(initfile(ilevel))//'/ic_velcz', &
                         & n1(ilevel),n2(ilevel),n3(ilevel),i1_min,i1_max,i2_min,i2_max,k0,k1, &
-                        & ii1lo,ii1hi,ii2lo,ii2hi,hdr_s,pb4,init_plane,vz_s)
+                        & ii1lo,ii1hi,ii2lo,ii2hi,init_plane,vz_s)
                    if(read_pos)then
                       call read_grafic_slab_r4(TRIM(initfile(ilevel))//'/ic_poscx', &
                            & n1(ilevel),n2(ilevel),n3(ilevel),i1_min,i1_max,i2_min,i2_max,k0,k1, &
-                           & ii1lo,ii1hi,ii2lo,ii2hi,hdr_s,pb4,init_plane,px_s)
+                           & ii1lo,ii1hi,ii2lo,ii2hi,init_plane,px_s)
                       call read_grafic_slab_r4(TRIM(initfile(ilevel))//'/ic_poscy', &
                            & n1(ilevel),n2(ilevel),n3(ilevel),i1_min,i1_max,i2_min,i2_max,k0,k1, &
-                           & ii1lo,ii1hi,ii2lo,ii2hi,hdr_s,pb4,init_plane,py_s)
+                           & ii1lo,ii1hi,ii2lo,ii2hi,init_plane,py_s)
                       call read_grafic_slab_r4(TRIM(initfile(ilevel))//'/ic_poscz', &
                            & n1(ilevel),n2(ilevel),n3(ilevel),i1_min,i1_max,i2_min,i2_max,k0,k1, &
-                           & ii1lo,ii1hi,ii2lo,ii2hi,hdr_s,pb4,init_plane,pz_s)
+                           & ii1lo,ii1hi,ii2lo,ii2hi,init_plane,pz_s)
                    endif
                    if(read_ids)then
                       call read_grafic_slab_i8(TRIM(filename_id), &
                            & n1(ilevel),n2(ilevel),n3(ilevel),i1_min,i1_max,i2_min,i2_max,k0,k1, &
-                           & ii1lo,ii1hi,ii2lo,ii2hi,hdr_s,pb8,id_s)
+                           & ii1lo,ii1hi,ii2lo,ii2hi,id_s)
                    endif
 
                    ! Rescale velocity slab to code units; position slab to box units.
@@ -824,9 +919,9 @@ subroutine init_part
                             xx2=(xx2*(dxini(ilevel)/dx)-xoff2(ilevel))/dxini(ilevel)
                             xx3=xg(ind_grid(i),3)+xc(ind,3)
                             xx3=(xx3*(dxini(ilevel)/dx)-xoff3(ilevel))/dxini(ilevel)
-                            i1=int(xx1)+1
-                            i2=int(xx2)+1
-                            i3=int(xx3)+1
+                            i1=floor(xx1)+1
+                            i2=floor(xx2)+1
+                            i3=floor(xx3)+1
                             keep_part=son(ind_cell(i))==0
                             if(keep_part)then
                                ipart=ipart+1
@@ -858,9 +953,23 @@ subroutine init_part
                    if(read_ids)deallocate(id_s)
                 end do
                 deallocate(init_plane)
+                endif
+
+#ifndef WITHOUTMPI
+                if(grafic_io_group_size>0)then
+                   if(mod(myid,grafic_io_group_size)/=0 .and. myid<ncpu)then
+                      dummy_io=1
+                      call MPI_SEND(dummy_io,1,MPI_INTEGER,myid-1+1,tagg3, &
+                           & MPI_COMM_WORLD,info2)
+                   endif
+                endif
+#endif
               end block
            endif
            
+           ! Position files are optional per level. Apply the Zel'dovich
+           ! displacement only to particles whose level supplied velocities alone.
+           if(.not.read_pos)xp(ipart_old+1:ipart,:)=xp(ipart_old+1:ipart,:)+vp(ipart_old+1:ipart,:)
            if(debug)write(*,*)'npart=',ipart,'/',npartmax,' forPE=',myid,dispmax
       
            
@@ -878,11 +987,6 @@ subroutine init_part
         call MPI_ALLREDUCE(tmp_long,nDM,1,MPI_INTEGER8,MPI_SUM,MPI_COMM_WORLD,info)
 #endif
 
-
-        ! Move particle according to Zeldovich approximation
-        if(.not. read_pos)then
-           xp(1:npart,1:ndim)=xp(1:npart,1:ndim)+vp(1:npart,1:ndim)
-        endif
 
         ! Scale displacement to velocity
         vp(1:npart,1:ndim)=vfact(1)*vp(1:npart,1:ndim)
@@ -907,11 +1011,15 @@ subroutine init_part
 
         ! Compute particle Hilbert ordering
         sendbuf=0
-        do ipart=1,npart
-           xx(1,1:3)=xp(ipart,1:3)
-           xx_dp(1,1:3)=xx(1,1:3)
-           call cmp_cpumap(xx_dp,cc,1)
-           if(cc(1).ne.myid)sendbuf(cc(1))=sendbuf(cc(1))+1
+        do ipart=1,npart,nvector
+           npart2=min(nvector,npart-ipart+1)
+           do i=1,npart2
+              xx_dp(i,1:3)=xp(ipart+i-1,1:3)
+           end do
+           call cmp_cpumap(xx_dp,cc,npart2)
+           do i=1,npart2
+              if(cc(i).ne.myid)sendbuf(cc(i))=sendbuf(cc(i))+1
+           end do
         end do
            
         ! Allocate communication buffer in emission
@@ -926,29 +1034,34 @@ subroutine init_part
         ! Fill communicators
         jpart=0
         sendbuf=0
-        do ipart=1,npart
-           xx(1,1:3)=xp(ipart,1:3)
-           xx_dp(1,1:3)=xx(1,1:3)
-           call cmp_cpumap(xx_dp,cc,1)
-           if(cc(1).ne.myid)then
-              icpu=cc(1)
-              sendbuf(icpu)=sendbuf(icpu)+1
-              ibuf=sendbuf(icpu)
-              emission(icpu,1)%up(ibuf,1)=xp(ipart,1)
-              emission(icpu,1)%up(ibuf,2)=xp(ipart,2)
-              emission(icpu,1)%up(ibuf,3)=xp(ipart,3)
-              emission(icpu,1)%up(ibuf,4)=vp(ipart,1)
-              emission(icpu,1)%up(ibuf,5)=vp(ipart,2)
-              emission(icpu,1)%up(ibuf,6)=vp(ipart,3)
-              emission(icpu,1)%up(ibuf,7)=mp(ipart)
-              if(read_ids)emission(icpu,1)%up(ibuf,twondim+2)=dble(idp(ipart))
-           else
-              jpart=jpart+1
-              xp(jpart,1:3)=xp(ipart,1:3)
-              vp(jpart,1:3)=vp(ipart,1:3)
-              mp(jpart)    =mp(ipart)
-              if(read_ids)idp(jpart)=idp(ipart)
-           endif
+        do ipart=1,npart,nvector
+           npart2=min(nvector,npart-ipart+1)
+           do i=1,npart2
+              xx_dp(i,1:3)=xp(ipart+i-1,1:3)
+           end do
+           call cmp_cpumap(xx_dp,cc,npart2)
+           do i=1,npart2
+              ind=ipart+i-1
+              if(cc(i).ne.myid)then
+                 icpu=cc(i)
+                 sendbuf(icpu)=sendbuf(icpu)+1
+                 ibuf=sendbuf(icpu)
+                 emission(icpu,1)%up(ibuf,1)=xp(ind,1)
+                 emission(icpu,1)%up(ibuf,2)=xp(ind,2)
+                 emission(icpu,1)%up(ibuf,3)=xp(ind,3)
+                 emission(icpu,1)%up(ibuf,4)=vp(ind,1)
+                 emission(icpu,1)%up(ibuf,5)=vp(ind,2)
+                 emission(icpu,1)%up(ibuf,6)=vp(ind,3)
+                 emission(icpu,1)%up(ibuf,7)=mp(ind)
+                 if(read_ids)emission(icpu,1)%up(ibuf,twondim+2)=dble(idp(ind))
+              else
+                 jpart=jpart+1
+                 xp(jpart,1:3)=xp(ind,1:3)
+                 vp(jpart,1:3)=vp(ind,1:3)
+                 mp(jpart)    =mp(ind)
+                 if(read_ids)idp(jpart)=idp(ind)
+              endif
+           end do
         end do
 
         ! Communicate virtual particle number to parent cpu
@@ -1071,7 +1184,7 @@ subroutine init_part
            if(recvbuf(icpu)>0)deallocate(reception(icpu,1)%up)
         end do
 
-        write(*,*)'npart=',ipart,'/',npartmax,' for PE=',myid
+        write(*,*)'npart=',npart,'/',npartmax,' for PE=',myid
 #endif
         
 
@@ -1269,23 +1382,41 @@ end subroutine init_part
 ! in init_part to bound peak memory for multi-zoom union ICs.
 !################################################################
 subroutine read_grafic_slab_r4(fname,nn1,nn2,nn3,i1_min,i1_max,i2_min,i2_max,k0,k1, &
-     & ii1lo,ii1hi,ii2lo,ii2hi,hdr_bytes,plane_bytes,plane_buf,slab)
+     & ii1lo,ii1hi,ii2lo,ii2hi,plane_buf,slab)
   implicit none
   character(LEN=*),intent(in)::fname
   integer,intent(in)::nn1,nn2,nn3,i1_min,i1_max,i2_min,i2_max,k0,k1
   integer,intent(in)::ii1lo,ii1hi,ii2lo,ii2hi
-  integer(kind=8),intent(in)::hdr_bytes,plane_bytes
   real(kind=4),intent(inout)::plane_buf(1:nn1,1:nn2)
   ! explicit-shape slab (no interface needed); matches caller's bounds exactly
   real(kind=4),intent(inout)::slab(i1_min:i1_max,i2_min:i2_max,k0:k1)
-  integer::i3,i1,i2
-  integer(kind=8)::byte_pos
+  integer::i3,i1,i2,ios
+  integer(kind=4)::header_payload,plane_payload
+  integer(kind=8)::byte_pos,hdr_bytes,plane_bytes,expected_plane_payload
   ! Only planes that EXIST in the IC sub-grid (i3 in [1,nn3]) are read; out-of-IC
   ! i3 slices are left at the slab's pre-zeroed value, exactly as the original
   ! full-bbox reader does (do i3=max(1,i3_min),min(n3,i3_max)). This avoids the
   ! out-of-file byte_pos (severe 24 EOF) that a multi-zoom union offset level hits
   ! when the rank bounding box runs below 1 or above n3.
   open(10,file=fname,access='stream',form='unformatted',status='old')
+  header_payload=0
+  read(10,pos=1,iostat=ios)header_payload
+  if(ios/=0 .or. (header_payload/=44 .and. header_payload/=48))then
+     write(*,*)'Invalid GRAFIC header record in ',TRIM(fname),header_payload,ios
+     close(10)
+     call clean_stop
+  endif
+  hdr_bytes=int(header_payload,8)+8_8
+  plane_payload=0
+  read(10,pos=hdr_bytes+1_8,iostat=ios)plane_payload
+  expected_plane_payload=int(nn1,8)*int(nn2,8)*4_8
+  if(ios/=0 .or. int(plane_payload,8)/=expected_plane_payload)then
+     write(*,*)'Invalid GRAFIC r4 plane record in ',TRIM(fname), &
+          & plane_payload,expected_plane_payload,ios
+     close(10)
+     call clean_stop
+  endif
+  plane_bytes=int(plane_payload,8)+8_8
   do i3=max(1,k0),min(nn3,k1)
      byte_pos=hdr_bytes+int(i3-1,8)*plane_bytes+5_8
      read(10,pos=byte_pos)((plane_buf(i1,i2),i1=1,nn1),i2=1,nn2)
@@ -1299,21 +1430,39 @@ subroutine read_grafic_slab_r4(fname,nn1,nn2,nn3,i1_min,i1_max,i2_min,i2_max,k0,
 end subroutine read_grafic_slab_r4
 !################################################################
 subroutine read_grafic_slab_i8(fname,nn1,nn2,nn3,i1_min,i1_max,i2_min,i2_max,k0,k1, &
-     & ii1lo,ii1hi,ii2lo,ii2hi,hdr_bytes,plane_bytes,slab)
+     & ii1lo,ii1hi,ii2lo,ii2hi,slab)
   use amr_parameters, ONLY: i8b
   implicit none
   character(LEN=*),intent(in)::fname
   integer,intent(in)::nn1,nn2,nn3,i1_min,i1_max,i2_min,i2_max,k0,k1
   integer,intent(in)::ii1lo,ii1hi,ii2lo,ii2hi
-  integer(kind=8),intent(in)::hdr_bytes,plane_bytes
   integer(i8b),intent(inout)::slab(i1_min:i1_max,i2_min:i2_max,k0:k1)
   integer(i8b),allocatable::plane_buf(:,:)
-  integer::i3,i1,i2
-  integer(kind=8)::byte_pos
+  integer::i3,i1,i2,ios
+  integer(kind=4)::header_payload,plane_payload
+  integer(kind=8)::byte_pos,hdr_bytes,plane_bytes,expected_plane_payload
   allocate(plane_buf(1:nn1,1:nn2))
   ! See read_grafic_slab_r4: clamp i3 to the IC sub-grid [1,nn3]; out-of-IC i3
   ! planes are left pre-zeroed, matching the original full-bbox reader.
   open(10,file=fname,access='stream',form='unformatted',status='old')
+  header_payload=0
+  read(10,pos=1,iostat=ios)header_payload
+  if(ios/=0 .or. (header_payload/=44 .and. header_payload/=48))then
+     write(*,*)'Invalid GRAFIC header record in ',TRIM(fname),header_payload,ios
+     close(10)
+     call clean_stop
+  endif
+  hdr_bytes=int(header_payload,8)+8_8
+  plane_payload=0
+  read(10,pos=hdr_bytes+1_8,iostat=ios)plane_payload
+  expected_plane_payload=int(nn1,8)*int(nn2,8)*8_8
+  if(ios/=0 .or. int(plane_payload,8)/=expected_plane_payload)then
+     write(*,*)'Invalid GRAFIC i8 plane record in ',TRIM(fname), &
+          & plane_payload,expected_plane_payload,ios
+     close(10)
+     call clean_stop
+  endif
+  plane_bytes=int(plane_payload,8)+8_8
   do i3=max(1,k0),min(nn3,k1)
      byte_pos=hdr_bytes+int(i3-1,8)*plane_bytes+5_8
      read(10,pos=byte_pos)((plane_buf(i1,i2),i1=1,nn1),i2=1,nn2)
@@ -1336,7 +1485,7 @@ subroutine restore_part_binary_varcpu
   include 'mpif.h'
 #endif
   integer :: icpu_file, idim, i, info, ilun
-  integer :: ncpu2, ndim2, npart2, npart_this
+  integer :: ncpu2, ndim2, npart2, npart_this, ptype_layout_status
   integer :: ipart, nread, read_start, read_end
   integer :: nDMloc
   integer(i8b) :: npart_total, npp, remainder, my_offset, tmp_long
@@ -1347,6 +1496,7 @@ subroutine restore_part_binary_varcpu
   integer(i8b), allocatable :: isp8(:)
   integer, allocatable :: isp(:)
   integer(kind=1), allocatable :: isp1(:)
+  logical :: has_ptype_record
   character(LEN=80) :: fileloc
   character(LEN=5) :: nchar, ncharcpu
 
@@ -1462,6 +1612,17 @@ subroutine restore_part_binary_varcpu
      call title(icpu_file, ncharcpu)
      fileloc=TRIM(fileloc)//TRIM(ncharcpu)
 
+     call detect_binary_part_ptype_record(fileloc,npart_this,ndim, &
+          has_ptype_record,ptype_layout_status)
+     if(ptype_layout_status/=0)then
+        write(*,*)'ERROR: cannot determine binary particle-type record layout: ',TRIM(fileloc)
+        call clean_stop
+     endif
+     if((sidm.or.use_adm).and..not.has_ptype_record)then
+        write(*,*)'ERROR: binary restart lacks ptypep required to restore SIDM/ADM states: ',TRIM(fileloc)
+        call clean_stop
+     endif
+
      open(unit=ilun, file=fileloc, form='unformatted')
      ! Skip header (8 records)
      do i = 1, 8
@@ -1496,11 +1657,14 @@ subroutine restore_part_binary_varcpu
      levelp(ipart+1:ipart+nread) = isp(read_start:read_end)
      deallocate(isp)
 
-     ! Read particle type
-     allocate(isp1(1:npart_this))
-     read(ilun) isp1
-     ptypep(ipart+1:ipart+nread) = isp1(read_start:read_end)
-     deallocate(isp1)
+     ! The standard RAMSES layout omits ptypep; LagRamses writes it after
+     ! levelp.  Keep the following optional records aligned for either format.
+     if(has_ptype_record)then
+        allocate(isp1(1:npart_this))
+        read(ilun) isp1
+        ptypep(ipart+1:ipart+nread) = isp1(read_start:read_end)
+        deallocate(isp1)
+     endif
 
 #ifdef OUTPUT_PARTICLE_POTENTIAL
      allocate(xdp(1:npart_this))
@@ -1531,6 +1695,17 @@ subroutine restore_part_binary_varcpu
         deallocate(xdp)
      end if
 
+     if(.not.has_ptype_record)then
+        ptypep(ipart+1:ipart+nread)=PTYPE_DM
+        do i=ipart+1,ipart+nread
+           if(idp(i)<0_i8b)then
+              ptypep(i)=PTYPE_SINK
+           else if(star.or.sink)then
+              if(idp(i)>0_i8b.and.tp(i)/=0.0d0)ptypep(i)=PTYPE_STAR
+           endif
+        enddo
+     endif
+
      close(ilun)
      ipart = ipart + nread
      global_offset = global_offset + npart_this
@@ -1559,6 +1734,129 @@ subroutine restore_part_binary_varcpu
   if(myid==1) write(*,*) 'Binary varcpu particle restore done. npart_total=', npart_total
 
 end subroutine restore_part_binary_varcpu
+!################################################################
+! Detect whether a binary part file has the compact ptypep record.  Newer
+! outputs carry part_file_descriptor.txt; older files are distinguished by
+! their exact sequential-unformatted size without attempting a mismatched
+! READ (which can leave a Fortran unit's position undefined).
+!################################################################
+subroutine detect_binary_part_ptype_record(filename,npart_in,ndim_in,has_record,status)
+  use amr_commons
+  use pm_commons
+  implicit none
+  character(len=*),intent(in)::filename
+  integer,intent(in)::npart_in,ndim_in
+  logical,intent(out)::has_record
+  integer,intent(out)::status
+  character(len=512)::descriptor,line
+  integer::idesc,unit,ios,version,header_iolen,header_int_probe
+  integer::i1_iolen,int_iolen,i8_iolen,dp_iolen,nreal_records,nrecords
+  integer(kind=8)::file_size,base_payload,expected_without,expected_with
+  integer(kind=8)::probe_size,marker_overhead
+  integer::probe_unit,probe_int
+  integer(kind=8)::probe_i8
+  integer(kind=1)::probe_i1
+  real(dp)::probe_dp
+  logical::descriptor_exists,found_version,found_columns,found_ptype
+
+  has_record=.false.
+  status=0
+  descriptor=' '
+  idesc=index(trim(filename),'part_',back=.true.)
+  if(idesc>1)then
+     descriptor=filename(1:idesc-1)//'part_file_descriptor.txt'
+     inquire(file=trim(descriptor),exist=descriptor_exists,iostat=ios)
+     if(ios/=0)then
+        status=1
+        return
+     endif
+     if(descriptor_exists)then
+        open(newunit=unit,file=trim(descriptor),status='old',form='formatted', &
+             action='read',iostat=ios)
+        if(ios/=0)then
+           status=2
+           return
+        endif
+        found_version=.false.
+        found_columns=.false.
+        found_ptype=.false.
+        version=-1
+        do
+           read(unit,'(A)',iostat=ios)line
+           if(ios<0)exit
+           if(ios>0)exit
+           if(index(line,'# version:')==1)then
+              read(line(11:),*,iostat=ios)version
+              if(ios/=0)exit
+              found_version=.true.
+           endif
+           if(index(line,'# ivar, variable_name, variable_type')==1)found_columns=.true.
+           if(index(line,'ptypep')>0)found_ptype=.true.
+        enddo
+        close(unit)
+        if(ios>0.or..not.found_version.or..not.found_columns.or.version/=1)then
+           status=3
+           return
+        endif
+        has_record=found_ptype
+        return
+     endif
+  endif
+
+  ! Header and array payload lengths, all in Fortran file-storage units.
+  inquire(iolength=header_iolen)header_int_probe,header_int_probe,header_int_probe,localseed, &
+       nstar_tot,mstar_tot,mstar_lost,nsink
+  inquire(iolength=i1_iolen)probe_i1
+  inquire(iolength=int_iolen)probe_int
+  inquire(iolength=i8_iolen)probe_i8
+  inquire(iolength=dp_iolen)probe_dp
+
+  ! Measure this compiler's sequential-unformatted record framing on a
+  ! scratch file, rather than assuming a particular marker width.
+  open(newunit=probe_unit,status='scratch',form='unformatted', &
+       access='sequential',action='write',iostat=ios)
+  if(ios/=0)then
+     status=4
+     return
+  endif
+  write(probe_unit,iostat=ios)probe_int
+  if(ios==0)inquire(unit=probe_unit,size=probe_size,iostat=ios)
+  close(probe_unit)
+  if(ios/=0)then
+     status=4
+     return
+  endif
+  marker_overhead=probe_size-int(int_iolen,8)
+  if(marker_overhead<=0)then
+     status=4
+     return
+  endif
+
+  inquire(file=trim(filename),size=file_size,iostat=ios)
+  if(ios/=0)then
+     status=5
+     return
+  endif
+
+  nreal_records=2*ndim_in+1
+#ifdef OUTPUT_PARTICLE_POTENTIAL
+  nreal_records=nreal_records+1
+#endif
+  if(star.or.sink)nreal_records=nreal_records+4+merge(1,0,metal)
+  nrecords=8+nreal_records+2
+  base_payload=int(header_iolen,8)+int(npart_in,8)*( &
+       int(nreal_records,8)*int(dp_iolen,8)+int(i8_iolen,8)+int(int_iolen,8))
+  expected_without=base_payload+int(nrecords,8)*marker_overhead
+  expected_with=expected_without+int(npart_in,8)*int(i1_iolen,8)+marker_overhead
+
+  if(file_size==expected_with)then
+     has_record=.true.
+  else if(file_size==expected_without)then
+     has_record=.false.
+  else
+     status=6
+  endif
+end subroutine detect_binary_part_ptype_record
 !################################################################
 !################################################################
 !################################################################
@@ -1824,6 +2122,8 @@ end subroutine redistribute_particles_by_position
 #define TIME_END(ce) call SYSTEM_CLOCK(COUNT=ce)
 #define TIME_SPENT(cs,ce,cr) REAL((ce-cs)/cr)
 subroutine load_gadget
+  ! Gadget type 1 and type 2 are both collisionless FAM_DM here.  Type 2
+  ! supplies the low-mass X component in the Paper-Ib bounded species test.
   use amr_commons
   use pm_commons
   use gadgetreadfilemod
@@ -1838,11 +2138,12 @@ subroutine load_gadget
   integer::ifile
   real(dp),dimension(1:nvector,1:3)::xx_dp
   real, dimension(:, :), allocatable:: pos, vel
-  real(dp)::massparticles
-  integer(kind=8)::allparticles
+  real(dp),dimension(2)::massparticles
+  integer(kind=8),dimension(2)::allparticles
+  real(dp)::totalmass
   integer(i8b) :: tmp_long
   integer(i8b), dimension(:), allocatable:: ids  
-  integer::nparticles, arraysize
+  integer::nparticles,nparticles_type1,arraysize
   integer::i, icpu, ipart, info, np, start
   integer(i8b),dimension(1:ncpu)::npart_cpu,npart_all
   character(LEN=256)::filename
@@ -1862,15 +2163,26 @@ subroutine load_gadget
      numfiles = gadgetheader%numfiles
      gadgetvfact = SQRT(aexp) / gadgetheader%boxsize * aexp / 100.
 #ifndef LONGINT
-     allparticles=int(gadgetheader%nparttotal(2),kind=8)
+     allparticles(1)=int(gadgetheader%nparttotal(2),kind=8)
+     allparticles(2)=int(gadgetheader%nparttotal(3),kind=8)
 #else
-     allparticles=int(gadgetheader%nparttotal(2),kind=8) &
+     allparticles(1)=int(gadgetheader%nparttotal(2),kind=8) &
           & +int(gadgetheader%totalhighword(2),kind=8)*4294967296_8 !2^32
+     allparticles(2)=int(gadgetheader%nparttotal(3),kind=8) &
+          & +int(gadgetheader%totalhighword(3),kind=8)*4294967296_8 !2^32
 #endif
-     massparticles=1d0/dble(allparticles)
+     totalmass=dble(allparticles(1))*gadgetheader%mass(2) &
+          & +dble(allparticles(2))*gadgetheader%mass(3)
+     if(totalmass<=0d0)then
+        write(*,*) 'Invalid total collisionless mass in Gadget header'
+        call clean_stop
+     endif
+     massparticles(1)=gadgetheader%mass(2)/totalmass
+     massparticles(2)=gadgetheader%mass(3)/totalmass
      do ifile=0,numfiles-1
         call gadgetreadheader(filename, ifile, gadgetheader, ok)
-        nparticles = gadgetheader%npart(2)
+        nparticles_type1 = gadgetheader%npart(2)
+        nparticles = nparticles_type1+gadgetheader%npart(3)
         allocate(pos(3,nparticles))
         allocate(vel(3,nparticles))
         allocate(ids(nparticles))
@@ -1902,7 +2214,11 @@ subroutine load_gadget
               vp(ipart,1)  =vel(1, i) * gadgetvfact
               vp(ipart,2)  =vel(2, i) * gadgetvfact
               vp(ipart,3)  =vel(3, i) * gadgetvfact
-              mp(ipart)    = massparticles
+              if(i<=nparticles_type1)then
+                 mp(ipart)=massparticles(1)
+              else
+                 mp(ipart)=massparticles(2)
+              endif
               levelp(ipart)=levelmin
               idp(ipart)   =ids(i)
 #ifndef WITHOUTMPI

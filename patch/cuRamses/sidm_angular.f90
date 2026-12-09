@@ -9,12 +9,16 @@ subroutine sidm_sample_rutherford_cosine(uniform, eps2, cos_theta)
 
   real(kind(1.0d0)),intent(in)::uniform,eps2
   real(kind(1.0d0)),intent(out)::cos_theta
-  real(kind(1.0d0))::cdf_lower,cdf_upper
-
-  cdf_lower = 1.0d0/(2.0d0+eps2)
-  cdf_upper = 1.0d0/eps2
-  cos_theta = 1.0d0+eps2 &
-       - 1.0d0/(cdf_lower+uniform*(cdf_upper-cdf_lower))
+  ! Algebraically invert the same CDF without subtracting nearly equal
+  ! 1/eps2 values or subtracting two O(eps2) quantities.  Branching keeps
+  ! the ratio finite both in the isotropic and forward-peaked limits.
+  if(eps2>=1.0d0) then
+     cos_theta = 1.0d0 - 2.0d0*(1.0d0-uniform) &
+          / (1.0d0+2.0d0*uniform/eps2)
+  else
+     cos_theta = 1.0d0 - 2.0d0*(1.0d0-uniform)*eps2 &
+          / (eps2+2.0d0*uniform)
+  end if
   cos_theta = max(-1.0d0,min(1.0d0,cos_theta))
 end subroutine sidm_sample_rutherford_cosine
 !################################################################

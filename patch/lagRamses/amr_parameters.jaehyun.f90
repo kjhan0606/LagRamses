@@ -55,13 +55,21 @@ module amr_parameters
   logical::star    =.false.   ! Star formation activated
   logical::sink    =.false.   ! Sink particles activated
   logical::sinkprops=.false.  ! Write sink properties at each coarse step
-  logical::rt      =.false.   ! Radiative transfer activated
+  ! The only user-facing local-radiation transport selector. The legacy
+  ! rt/aton booleans are retained solely for rejecting active old namelists;
+  ! they are never independent runtime controls.
+  character(len=16)::radiation_transport='none'
+  logical::rt      =.false.   ! Internal dispatch flag derived from selector
+  ! Internal SNRT representation.  A nonblank value read from an old
+  ! namelist is rejected; read_params sets this from radiation_transport.
+  character(len=16)::snrt_transport_model=''
+  integer::snrt_moment_order=3 ! M1--M5: 4/9/16/25/36 real harmonics
   logical::debug   =.false.   ! Debug mode activated
   logical::static  =.false.   ! Static mode activated
   logical::tracer  =.false.   ! Tracer particles activated
   logical::lightcone=.false.  ! Enable lightcone generation
   logical::clumpfind=.false.  ! Enable clump finder
-  logical::aton=.false.       ! Enable ATON coarse grid radiation transfer
+  logical::aton=.false.       ! Internal dispatch flag derived from selector
 
   ! GPU acceleration (requires USE_CUDA compilation)
   logical::gpu_hydro=.true.    ! GPU hydro solver (hybrid CPU/GPU).
@@ -69,8 +77,9 @@ module amr_parameters
                                ! paths and keeps whichever is faster.
   logical::gpu_poisson=.false. ! GPU Poisson MG for AMR levels
   logical::gpu_fft=.false.     ! cuFFT direct solve for uniform base level
-  logical::gpu_sink=.true.     ! GPU AGN feedback (average_AGN + AGN_blast).
-                               ! On by default, also guarded by gpu_auto_tune.
+  logical::gpu_sink=.false.    ! Retained for namelist compatibility only.
+                               ! No equivalent CUDA AGN feedback path exists;
+                               ! this is not a backend selector.
   logical::gpu_scalar=.true.   ! GPU nGR scalar-field Newton-GS sweeps.
                                ! On by default: measured 1.8x (f(R), 6-point) to
                                ! 13.7x (Galileon, 18-point) on an A100, and the
@@ -89,7 +98,7 @@ module amr_parameters
   integer::n_cuda_streams=1   ! Number of CUDA streams (runtime, max 16)
 
   ! FFTW3 CPU direct Poisson solver (requires USE_FFTW compilation)
-  logical::use_fftw=.false.    ! FFTW3 CPU direct solve for uniform base level
+  logical::use_fftw=.true.     ! Project baseline: direct solve on uniform base level
 
   ! Multigrid merged red/black smoother
   ! .true.  -> GPU MG performs red then black with a single phi communication
@@ -97,6 +106,11 @@ module amr_parameters
   ! .false. -> GPU MG communicates phi between red and black, restoring bitwise
   !            independence of the residual from the rank count (slightly slower)
   logical::mg_merged_rb=.true.
+
+  ! Experimental Godunov-style dynamic OMP/CUDA dispatch for MG red-black
+  ! smoothing. CPU workers process independent active grids while one worker
+  ! batches grids on the rank-local MG GPU lane. Disabled by default.
+  logical::mg_dynamic_hybrid=.false.
 
   ! Power spectrum measurement at output time (requires USE_FFTW)
   logical::dump_pk=.false.     ! Dump P(k) at each output snapshot
@@ -148,6 +162,13 @@ module amr_parameters
   real(dp)::bisec_tol=0.05d0  ! Tolerance for bisection load balancing
   logical::use_cpubox_decomp=.false. ! True for bisection or ksection
   logical::memory_balance=.true.     ! Memory-based load balancing
+  ! Avoid linked-list walks in memory balance by preserving each grid's exact
+  ! direct-leaf total and approximating only its within-grid distribution.
+  logical::memory_balance_fast_particles=.false.
+  ! Optional parent-at-a-time particle relink during tree rebuild.
+  ! Keep the exact remove/add path as the conservative default.
+  logical::particle_tree_fast_relink=.false.
+  integer::particle_tree_fast_relink_maxlevel=4
   integer::mem_weight_grid=0          ! 0 = auto from nvar; >0 = user override
   integer::mem_weight_part=12        ! Memory per particle in dp-equivalents
   integer::mem_weight_sink=500      ! Computational weight per sink particle
@@ -307,9 +328,28 @@ module amr_parameters
   real(dp)::X_floor=1.0d-2    ! radio/quasar floor
   real(dp)::rmerge=1.0d0      ! Number of dx_min to allow for BH coalescence
   real(dp)::star_ratio_floor=0.25d0
-  real(dp)::d_jeans_thre=0.d0 ! Gas density threshold to trigger Jeans-based refinement criterion
+  real(dp)::d_jeans_thre=0.d0 ! Physical hydrogen number density floor for Jeans AMR [cm^-3]
+  real(dp)::jeans_refine_overdensity=0.d0 ! Density floor in units of the cosmic mean baryon density
   logical ::smbh_capture_ledger=.true. ! Log complete pre-compaction sink groups
   character(len=256)::smbh_capture_ledger_file='smbh_capture_ledger_v1.jsonl'
+  ! Immutable CDM zoom input attestations.  These remain blank for ordinary
+  ! runs; a non-compacting zoom supplies all five SHA-256 values in its input.
+  character(len=64)::cdm_zoom_plan_manifest_sha256=''
+  character(len=64)::cdm_zoom_capture_event_sha256=''
+  character(len=64)::cdm_zoom_host_orbit_initial_conditions_sha256=''
+  character(len=64)::cdm_zoom_initial_conditions_sha256=''
+  character(len=64)::cdm_zoom_sink_initial_conditions_sha256=''
+  ! Common CDM/SIDM/FDM zoom identity.  A materialized model-specific run
+  ! supplies these values so every normal-output sidecar can attest its exact
+  ! manifest case and capture/input package without changing the dynamics.
+  character(len=64)::model_zoom_manifest_sha256=''
+  character(len=256)::model_zoom_case_id=''
+  character(len=64)::model_zoom_capture_event_sha256=''
+  character(len=64)::model_zoom_initial_conditions_sha256=''
+  character(len=64)::model_zoom_baryon_configuration_sha256=''
+  character(len=64)::model_zoom_sink_initial_conditions_sha256=''
+  logical ::agn_coarse_dump=.true. ! Log one physical-state row per AGN/coarse step
+  character(len=256)::agn_coarse_dump_file='agn_coarse_state_v1.jsonl'
 
   logical ::self_shielding=.false.
   logical ::pressure_fix=.false.
@@ -320,6 +360,7 @@ module amr_parameters
   logical ::metal=.false.
   logical ::haardt_madau=.false.
   logical ::delayed_cooling=.false.
+  character(len=32)::delayed_cooling_model='first_event_fixed'
   logical ::smbh=.false.
   logical ::agn=.false.
   logical::convert_birth_times=.false. ! Convert stellar birthtimes: conformal-> proper
@@ -345,6 +386,9 @@ module amr_parameters
   ! 'compare' : run both, use original for physics, report diagnostics
   character(LEN=16)::cooling_method='original'
   character(LEN=256)::grackle_table='grackle_multi_z.bin'
+  character(LEN=256)::grackle_neq_data_file=''
+  integer::grackle_neq_h2_shielding=0 ! 0 off, 2 cell width, 3 local Jeans length
+  real(dp)::grackle_neq_initial_hii=2d-4,grackle_neq_initial_h2=2d-6
 
   ! SIDM (Self-Interacting Dark Matter) parameters
   logical ::sidm=.false.            ! Enable SIDM Monte Carlo scattering
@@ -357,6 +401,9 @@ module amr_parameters
   ! Timestep constraint
   real(dp)::sidm_courant=0.1d0      ! Max allowed scattering probability per step
   real(dp),dimension(1:MAXLEVEL)::sidm_Pmax=0.0d0  ! Max P per level (runtime)
+  ! Optional all-pair probability preflight and collision-only subcycling.
+  logical::sidm_probability_guard=.false.
+  real(dp),dimension(1:MAXLEVEL)::sidm_rate_bound=0.0d0
   logical::sidm_estimator_diagnostics=.false. ! Emit AMR estimator diagnostics
   ! Angular distribution: 'isotropic' or 'rutherford'
   character(len=16)::sidm_angular='isotropic'
@@ -467,7 +514,8 @@ module amr_parameters
   real(dp)::fR0=-1.0d-6                 ! f_{R,0} amplitude (< 0)
   integer ::fR_n=1                       ! Hu-Sawicki power-law index
   integer ::n_iter_fR=200                ! Max Newton-GS iterations per level
-  real(dp)::fR_eps=1.0d-6               ! Convergence threshold
+  real(dp)::fR_eps=1.0d-5               ! Convergence threshold
+  logical ::fR_fft_refined=.false.       ! Opt-in FFT correction on full periodic refined levels
 
   ! nDGP gravity parameters
   logical ::use_nDGP=.false.             ! Enable nDGP gravity
@@ -628,6 +676,7 @@ module amr_parameters
   real(dp)::var_cut_refine=-1.0 ! Threshold for variable-based refinement
   real(dp)::mass_cut_refine=-1.0 ! Mass threshold for particle-based refinement
   integer::ivar_refine=-1 ! Variable index for refinement
+  logical::ic_refmap_fixed=.false. ! Keep the GRAFIC IC refinement region fixed
   logical::sink_refine=.false. ! Fully refine on sink particles
   logical::void_refine=.false. ! Enforce a mesh-level floor inside r_refine
   integer::void_refine_min_level=-1 ! Target minimum level inside the void region
@@ -658,6 +707,11 @@ module amr_parameters
   logical::multiple=.false.
   character(LEN=80),dimension(1:MAXLEVEL)::initfile=' '
   character(LEN=20)::filetype='ascii'
+  ! Maximum number of MPI ranks that may read the shared single-file GRAFIC
+  ! fields concurrently.  Ranks are split into strided token chains at run
+  ! time, so readers active at the same time are spread across the rank space.
+  ! A non-positive value falls back to the legacy IOGROUPSIZE setting.
+  integer::grafic_nreaders=4
 
   ! Initial condition regions parameters
   integer,parameter::MAXREGION=100

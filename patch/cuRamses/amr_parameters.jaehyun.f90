@@ -89,7 +89,7 @@ module amr_parameters
   integer::n_cuda_streams=1   ! Number of CUDA streams (runtime, max 16)
 
   ! FFTW3 CPU direct Poisson solver (requires USE_FFTW compilation)
-  logical::use_fftw=.false.    ! FFTW3 CPU direct solve for uniform base level
+  logical::use_fftw=.true.     ! Project baseline: direct solve on uniform base level
 
   ! Multigrid merged red/black smoother
   ! .true.  -> GPU MG performs red then black with a single phi communication
@@ -337,6 +337,9 @@ module amr_parameters
   ! Timestep constraint
   real(dp)::sidm_courant=0.1d0      ! Max allowed scattering probability per step
   real(dp),dimension(1:MAXLEVEL)::sidm_Pmax=0.0d0  ! Max P per level (runtime)
+  ! Optional all-pair probability preflight and collision-only subcycling.
+  logical::sidm_probability_guard=.false.
+  real(dp),dimension(1:MAXLEVEL)::sidm_rate_bound=0.0d0
   ! Optional estimator accounting for controlled convergence tests
   logical::sidm_estimator_diagnostics=.false.
   ! Angular distribution: 'isotropic' or 'rutherford'
@@ -403,6 +406,7 @@ module amr_parameters
   integer ::fR_n=1                       ! Hu-Sawicki power-law index
   integer ::n_iter_fR=20                 ! Max Newton-GS iterations per level
   real(dp)::fR_eps=1.0d-6               ! Convergence threshold
+  logical ::fR_fft_refined=.false.       ! Opt-in FFT correction on full periodic refined levels
 
   ! nDGP gravity parameters
   logical ::use_nDGP=.false.             ! Enable nDGP gravity

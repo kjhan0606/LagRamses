@@ -13,10 +13,11 @@ subroutine dump_all
 #ifndef WITHOUTMPI
   include 'mpif.h'
 #endif
-  character::nml_char
+  character,dimension(:),allocatable::nml_bytes
   character(LEN=5)::nchar,ncharcpu
   character(LEN=80)::filename,filedir,filedirini,filecmd
-  integer::i,itest,info,irec,ierr,ilevel
+  integer::i,itest,info,ierr,ilevel
+  integer(kind=8)::nml_size
   logical::marker_exists,phi_marker_valid,phi_marker_valid_all
 
   if(nstep_coarse==nstep_coarse_old.and.nstep_coarse>0)return
@@ -28,6 +29,20 @@ subroutine dump_all
   ifout=ifout+1
   if(t>=tout(iout).or.aexp>=aout(iout))iout=iout+1
   output_done=.true.
+
+  ! The HDF5 normal-output path stores the AMR/particle/Poisson payload in
+  ! data_<output>.h5 and jumps over backup_psi.  A pure-FDM outer ledger is
+  ! only consumable when the complete per-rank wave shards are present, so
+  ! fail closed instead of advertising an available field that was not
+  ! written.  Operators must select the original binary output format until
+  ! an equivalent HDF5 FDM-field writer is implemented.
+  if(use_fdm .and. fdm_outer_ledger .and. trim(outformat)=='hdf5')then
+     if(myid==1)then
+        write(*,'(A)') 'ERROR: fdm_outer_ledger requires outformat=original; HDF5 FDM field shards are unavailable'
+        call flush(6)
+     endif
+     call clean_stop
+  endif
   
   if(IOGROUPSIZEREP>0)call title(((myid-1)/IOGROUPSIZEREP)+1,ncharcpu)
 
@@ -111,17 +126,42 @@ subroutine dump_all
         endif
         ! Copy namelist file to output directory
         filename=TRIM(filedir)//'namelist.txt'
-        OPEN(UNIT=10, FILE=namelist_file, ACCESS='DIRECT', STATUS='OLD', &
-             & ACTION='READ',  IOSTAT=IERR, RECL=1)
-        OPEN(UNIT=11, FILE=filename, ACCESS='DIRECT', STATUS='REPLACE', &
-             & ACTION='WRITE', IOSTAT=IERR, RECL=1)
-        IREC = 1
-        DO
-           READ(UNIT=10, REC=IREC, IOSTAT=IERR)nml_char
-           IF (IERR.NE.0) EXIT
-           WRITE(UNIT=11, REC=IREC)nml_char
-           IREC = IREC + 1
-        END DO
+        OPEN(UNIT=10, FILE=namelist_file, ACCESS='STREAM', FORM='UNFORMATTED', STATUS='OLD', &
+             & ACTION='READ', IOSTAT=IERR)
+        if(IERR/=0)then
+           write(*,*)'Cannot open namelist for provenance copy: ',TRIM(namelist_file)
+           call clean_stop
+        endif
+        INQUIRE(UNIT=10, SIZE=nml_size, IOSTAT=IERR)
+        if(IERR/=0 .or. nml_size<=0)then
+           write(*,*)'Cannot size namelist for provenance copy: ',TRIM(namelist_file)
+           close(10)
+           call clean_stop
+        endif
+        allocate(nml_bytes(nml_size))
+        READ(UNIT=10, POS=1, IOSTAT=IERR)nml_bytes
+        if(IERR/=0)then
+           write(*,*)'Cannot read namelist for provenance copy: ',TRIM(namelist_file)
+           deallocate(nml_bytes)
+           close(10)
+           call clean_stop
+        endif
+        OPEN(UNIT=11, FILE=filename, ACCESS='STREAM', FORM='UNFORMATTED', STATUS='REPLACE', &
+             & ACTION='WRITE', IOSTAT=IERR)
+        if(IERR/=0)then
+           write(*,*)'Cannot create namelist provenance copy: ',TRIM(filename)
+           close(10)
+           call clean_stop
+        endif
+        WRITE(UNIT=11, POS=1, IOSTAT=IERR)nml_bytes
+        if(IERR/=0)then
+           write(*,*)'Cannot write namelist provenance copy: ',TRIM(filename)
+           deallocate(nml_bytes)
+           close(10)
+           close(11)
+           call clean_stop
+        endif
+        deallocate(nml_bytes)
         CLOSE(10)
         CLOSE(11)
         ! Copy compilation details to output directory
@@ -133,6 +173,8 @@ subroutine dump_all
         write(11,'(" local branch = ",A)')TRIM(gitbranch)
         write(11,'(" last commit  = ",A)')TRIM(githash)
         CLOSE(11)
+        filename=TRIM(filedir)//'dm_run_provenance_'//TRIM(nchar)//'.txt'
+        call output_dm_run_provenance(filename)
      endif
 #ifndef WITHOUTMPI
      if(synchro_when_io) call MPI_BARRIER(MPI_COMM_WORLD,info)
@@ -203,15 +245,12 @@ subroutine dump_all
      end if
 
      if(use_fdm)then
-        if(myid==1) write(*,*)'Start backup fdm (psi)'
-        if(myid==1) call flush(6)
-        filename=TRIM(filedir)//'fdm_'//TRIM(nchar)//'.out'
-        call backup_psi(filename)
-#ifndef WITHOUTMPI
-        if(synchro_when_io) call MPI_BARRIER(MPI_COMM_WORLD,info)
-#endif
-        if(myid==1) write(*,*)'End backup fdm (psi)'
-        if(myid==1) call flush(6)
+        ! Compute the compact diagnostic before backup_psi.  The diagnostic
+        ! refreshes same-level ghost cells; backup_psi uses the output-token
+        ! point-to-point protocol.  Keeping those communication phases in
+        ! this order avoids carrying requests from the ghost refresh into the
+        ! token protocol (which otherwise can fail in MPI_Waitall after a
+        ! successful shard write).
         if(fdm_outer_ledger)then
            if(myid==1) write(*,*)'Start FDM outer-wave provenance'
            call output_fdm_outer_wave_provenance(nchar)
@@ -221,6 +260,15 @@ subroutine dump_all
            if(myid==1) write(*,*)'End FDM outer-wave provenance'
            if(myid==1) call flush(6)
         end if
+        if(myid==1) write(*,*)'Start backup fdm (psi)'
+        if(myid==1) call flush(6)
+        filename=TRIM(filedir)//'fdm_'//TRIM(nchar)//'.out'
+        call backup_psi(filename)
+#ifndef WITHOUTMPI
+        if(synchro_when_io) call MPI_BARRIER(MPI_COMM_WORLD,info)
+#endif
+        if(myid==1) write(*,*)'End backup fdm (psi)'
+        if(myid==1) call flush(6)
      end if
 #ifdef ATON
      if(aton)then
@@ -302,6 +350,14 @@ subroutine dump_all
      call MPI_BARRIER(MPI_COMM_WORLD,info)
 #endif
      if(myid==1)then
+        filename=TRIM(filedir)//'resolved_physics_inventory_'//TRIM(nchar)//'.txt'
+        call output_resolved_physics_inventory(filename,nchar,filedir,phi_marker_valid_all)
+     endif
+
+     ! The resolved-physics inventory is deliberately written before COMPLETE.
+     ! It indexes raw files only; consumers must still require COMPLETE before
+     ! reading any listed snapshot or treating its diagnostic as durable.
+     if(myid==1)then
         filename='output_'//TRIM(nchar)//'/COMPLETE'
         open(unit=11,file=TRIM(filename),form='formatted')
         write(11,'(A)')TRIM(nchar)
@@ -311,6 +367,395 @@ subroutine dump_all
   end if
 
 end subroutine dump_all
+!#########################################################################
+!#########################################################################
+!#########################################################################
+!#########################################################################
+subroutine output_dm_run_provenance(filename)
+  ! Record the active DM realization at each normal output.  This is a
+  ! run-level sidecar; it deliberately does not alter sink capture/merging.
+  use amr_commons
+  implicit none
+
+  character(LEN=*)::filename
+  character(LEN=16)::dm_model
+  character(LEN=512)::iomsg
+  integer::ilun,ios
+  real(dp)::sidm_pmax_output
+
+  if(use_fdm .and. sidm) then
+     write(*,'(A)') 'ERROR: cannot write DM provenance for simultaneous FDM and SIDM'
+     call clean_stop
+  endif
+  if(use_fdm) then
+     dm_model='fdm'
+  else if(sidm) then
+     dm_model='sidm'
+  else if(pic) then
+     dm_model='cdm'
+  else
+     dm_model='none'
+  endif
+
+  iomsg=''
+  open(newunit=ilun,file=TRIM(filename),status='replace',action='write', &
+       & form='formatted',iostat=ios,iomsg=iomsg)
+  if(ios /= 0) call dm_run_provenance_fatal('open',filename,ios,iomsg)
+
+  write(ilun,'(A)',iostat=ios,iomsg=iomsg) '# dm_run_provenance_v1'
+  if(ios /= 0) call dm_run_provenance_fatal('write schema',filename,ios,iomsg)
+  write(ilun,'(A,A)',iostat=ios,iomsg=iomsg) 'dark_matter_model = ',trim(dm_model)
+  if(ios /= 0) call dm_run_provenance_fatal('write model',filename,ios,iomsg)
+  write(ilun,'(A,L1)',iostat=ios,iomsg=iomsg) 'pic_enabled = ',pic
+  if(ios /= 0) call dm_run_provenance_fatal('write PIC flag',filename,ios,iomsg)
+  write(ilun,'(A,L1)',iostat=ios,iomsg=iomsg) 'sidm_enabled = ',sidm
+  if(ios /= 0) call dm_run_provenance_fatal('write SIDM flag',filename,ios,iomsg)
+  write(ilun,'(A,L1)',iostat=ios,iomsg=iomsg) 'fdm_enabled = ',use_fdm
+  if(ios /= 0) call dm_run_provenance_fatal('write FDM flag',filename,ios,iomsg)
+  write(ilun,'(A,I0)',iostat=ios,iomsg=iomsg) 'nstep_coarse = ',nstep_coarse
+  if(ios /= 0) call dm_run_provenance_fatal('write coarse step',filename,ios,iomsg)
+  write(ilun,'(A,ES24.16)',iostat=ios,iomsg=iomsg) 'time_code = ',t
+  if(ios /= 0) call dm_run_provenance_fatal('write time',filename,ios,iomsg)
+  write(ilun,'(A,ES24.16)',iostat=ios,iomsg=iomsg) 'aexp = ',aexp
+  if(ios /= 0) call dm_run_provenance_fatal('write scale factor',filename,ios,iomsg)
+  if(len_trim(githash)>0) then
+     write(ilun,'(A,A)',iostat=ios,iomsg=iomsg) 'build_git_hash = ',trim(githash)
+  else
+     write(ilun,'(A)',iostat=ios,iomsg=iomsg) 'build_git_hash = unknown'
+  endif
+  if(ios /= 0) call dm_run_provenance_fatal('write git hash',filename,ios,iomsg)
+  write(ilun,'(A)',iostat=ios,iomsg=iomsg) 'namelist_copy = namelist.txt'
+  if(ios /= 0) call dm_run_provenance_fatal('write namelist link',filename,ios,iomsg)
+  write(ilun,'(A)',iostat=ios,iomsg=iomsg) 'compilation_copy = compilation.txt'
+  if(ios /= 0) call dm_run_provenance_fatal('write compilation link',filename,ios,iomsg)
+  write(ilun,'(A,L1)',iostat=ios,iomsg=iomsg) 'smbh_capture_ledger_enabled = ', &
+       & smbh_capture_ledger
+  if(ios /= 0) call dm_run_provenance_fatal('write capture-ledger flag',filename,ios,iomsg)
+  write(ilun,'(A,A)',iostat=ios,iomsg=iomsg) 'smbh_capture_ledger_file = ', &
+       & trim(smbh_capture_ledger_file)
+  if(ios /= 0) call dm_run_provenance_fatal('write capture-ledger path',filename,ios,iomsg)
+  if(rmerge<0d0) then
+     write(*,'(A,1X,ES24.16)') 'ERROR: rmerge must be non-negative for DM provenance',rmerge
+     call clean_stop
+  endif
+  write(ilun,'(A,ES24.16)',iostat=ios,iomsg=iomsg) 'smbh_merge_radius_cells = ',rmerge
+  if(ios /= 0) call dm_run_provenance_fatal('write sink merge radius',filename,ios,iomsg)
+  if(rmerge==0d0) then
+     write(ilun,'(A)',iostat=ios,iomsg=iomsg) 'smbh_compaction_mode = no_finite_radius_rmerge_zero'
+  else
+     write(ilun,'(A)',iostat=ios,iomsg=iomsg) 'smbh_compaction_mode = enabled'
+  endif
+  if(ios /= 0) call dm_run_provenance_fatal('write sink compaction mode',filename,ios,iomsg)
+
+  if(len_trim(model_zoom_manifest_sha256)==64 .and. len_trim(model_zoom_case_id)>0 .and. &
+       & len_trim(model_zoom_capture_event_sha256)==64 .and. &
+       & len_trim(model_zoom_initial_conditions_sha256)==64 .and. &
+       & len_trim(model_zoom_baryon_configuration_sha256)==64 .and. &
+       & len_trim(model_zoom_sink_initial_conditions_sha256)==64) then
+     write(ilun,'(A)',iostat=ios,iomsg=iomsg) 'model_zoom_execution_identity_status = available'
+     if(ios /= 0) call dm_run_provenance_fatal('write model zoom identity status',filename,ios,iomsg)
+     write(ilun,'(A,A)',iostat=ios,iomsg=iomsg) 'model_zoom_manifest_sha256 = ', &
+          & trim(model_zoom_manifest_sha256)
+     if(ios /= 0) call dm_run_provenance_fatal('write model zoom manifest identity',filename,ios,iomsg)
+     write(ilun,'(A,A)',iostat=ios,iomsg=iomsg) 'model_zoom_case_id = ', &
+          & trim(model_zoom_case_id)
+     if(ios /= 0) call dm_run_provenance_fatal('write model zoom case identity',filename,ios,iomsg)
+     write(ilun,'(A,I0)',iostat=ios,iomsg=iomsg) 'model_zoom_levelmax = ',nlevelmax
+     if(ios /= 0) call dm_run_provenance_fatal('write model zoom level',filename,ios,iomsg)
+     write(ilun,'(A,A)',iostat=ios,iomsg=iomsg) 'model_zoom_capture_event_sha256 = ', &
+          & trim(model_zoom_capture_event_sha256)
+     if(ios /= 0) call dm_run_provenance_fatal('write model zoom capture identity',filename,ios,iomsg)
+     write(ilun,'(A,A)',iostat=ios,iomsg=iomsg) 'model_zoom_initial_conditions_sha256 = ', &
+          & trim(model_zoom_initial_conditions_sha256)
+     if(ios /= 0) call dm_run_provenance_fatal('write model zoom IC identity',filename,ios,iomsg)
+     write(ilun,'(A,A)',iostat=ios,iomsg=iomsg) 'model_zoom_baryon_configuration_sha256 = ', &
+          & trim(model_zoom_baryon_configuration_sha256)
+     if(ios /= 0) call dm_run_provenance_fatal('write model zoom baryon identity',filename,ios,iomsg)
+     write(ilun,'(A,A)',iostat=ios,iomsg=iomsg) 'model_zoom_sink_initial_conditions_sha256 = ', &
+          & trim(model_zoom_sink_initial_conditions_sha256)
+     if(ios /= 0) call dm_run_provenance_fatal('write model zoom sink identity',filename,ios,iomsg)
+  else
+     write(ilun,'(A)',iostat=ios,iomsg=iomsg) 'model_zoom_execution_identity_status = unavailable'
+     if(ios /= 0) call dm_run_provenance_fatal('write unavailable model zoom identity',filename,ios,iomsg)
+  endif
+
+  select case(trim(dm_model))
+  case('cdm')
+     write(ilun,'(A)',iostat=ios,iomsg=iomsg) 'dm_transport = collisionless_nbody'
+     if(ios /= 0) call dm_run_provenance_fatal('write CDM transport',filename,ios,iomsg)
+     if(len_trim(cdm_zoom_plan_manifest_sha256)==64 .and. &
+          & len_trim(cdm_zoom_capture_event_sha256)==64 .and. &
+          & len_trim(cdm_zoom_host_orbit_initial_conditions_sha256)==64 .and. &
+          & len_trim(cdm_zoom_initial_conditions_sha256)==64 .and. &
+          & len_trim(cdm_zoom_sink_initial_conditions_sha256)==64) then
+        write(ilun,'(A)',iostat=ios,iomsg=iomsg) &
+             & 'cdm_zoom_execution_identity_status = available'
+        if(ios /= 0) call dm_run_provenance_fatal('write CDM zoom identity status',filename,ios,iomsg)
+        write(ilun,'(A,A)',iostat=ios,iomsg=iomsg) 'cdm_zoom_plan_manifest_sha256 = ', &
+             & trim(cdm_zoom_plan_manifest_sha256)
+        if(ios /= 0) call dm_run_provenance_fatal('write CDM zoom plan identity',filename,ios,iomsg)
+        write(ilun,'(A,A)',iostat=ios,iomsg=iomsg) 'cdm_zoom_capture_event_sha256 = ', &
+             & trim(cdm_zoom_capture_event_sha256)
+        if(ios /= 0) call dm_run_provenance_fatal('write CDM zoom capture identity',filename,ios,iomsg)
+        write(ilun,'(A,A)',iostat=ios,iomsg=iomsg) &
+             & 'cdm_zoom_host_orbit_initial_conditions_sha256 = ', &
+             & trim(cdm_zoom_host_orbit_initial_conditions_sha256)
+        if(ios /= 0) call dm_run_provenance_fatal('write CDM zoom host-orbit identity',filename,ios,iomsg)
+        write(ilun,'(A,A)',iostat=ios,iomsg=iomsg) &
+             & 'cdm_zoom_initial_conditions_sha256 = ', &
+             & trim(cdm_zoom_initial_conditions_sha256)
+        if(ios /= 0) call dm_run_provenance_fatal('write CDM zoom IC identity',filename,ios,iomsg)
+        write(ilun,'(A,A)',iostat=ios,iomsg=iomsg) &
+             & 'cdm_zoom_sink_initial_conditions_sha256 = ', &
+             & trim(cdm_zoom_sink_initial_conditions_sha256)
+        if(ios /= 0) call dm_run_provenance_fatal('write CDM zoom sink identity',filename,ios,iomsg)
+     else
+        write(ilun,'(A)',iostat=ios,iomsg=iomsg) &
+             & 'cdm_zoom_execution_identity_status = unavailable'
+        if(ios /= 0) call dm_run_provenance_fatal('write unavailable CDM zoom identity',filename,ios,iomsg)
+     endif
+  case('sidm')
+     sidm_pmax_output=maxval(sidm_Pmax(1:nlevelmax))
+     write(ilun,'(A,ES24.16)',iostat=ios,iomsg=iomsg) 'sidm_cross_section_cm2_g = ', &
+          & sidm_cross_section
+     if(ios /= 0) call dm_run_provenance_fatal('write SIDM cross section',filename,ios,iomsg)
+     write(ilun,'(A,A)',iostat=ios,iomsg=iomsg) 'sidm_type = ',trim(sidm_type)
+     if(ios /= 0) call dm_run_provenance_fatal('write SIDM type',filename,ios,iomsg)
+     write(ilun,'(A,ES24.16)',iostat=ios,iomsg=iomsg) 'sidm_v0_km_s = ',sidm_v0
+     if(ios /= 0) call dm_run_provenance_fatal('write SIDM velocity scale',filename,ios,iomsg)
+     write(ilun,'(A,ES24.16)',iostat=ios,iomsg=iomsg) 'sidm_power = ',sidm_power
+     if(ios /= 0) call dm_run_provenance_fatal('write SIDM power',filename,ios,iomsg)
+     write(ilun,'(A,A)',iostat=ios,iomsg=iomsg) 'sidm_angular = ',trim(sidm_angular)
+     if(ios /= 0) call dm_run_provenance_fatal('write SIDM angular model',filename,ios,iomsg)
+     write(ilun,'(A,L1)',iostat=ios,iomsg=iomsg) 'sidm_inelastic = ',sidm_inelastic
+     if(ios /= 0) call dm_run_provenance_fatal('write SIDM inelastic flag',filename,ios,iomsg)
+     write(ilun,'(A,ES24.16)',iostat=ios,iomsg=iomsg) 'sidm_max_scatter_probability = ', &
+          & sidm_pmax_output
+     if(ios /= 0) call dm_run_provenance_fatal('write SIDM probability',filename,ios,iomsg)
+  case('fdm')
+     write(ilun,'(A,ES24.16)',iostat=ios,iomsg=iomsg) 'm_axion_ev = ',m_axion
+     if(ios /= 0) call dm_run_provenance_fatal('write FDM axion mass',filename,ios,iomsg)
+     write(ilun,'(A,L1)',iostat=ios,iomsg=iomsg) 'fdm_use_hjm = ',fdm_use_hjm
+     if(ios /= 0) call dm_run_provenance_fatal('write FDM HJM flag',filename,ios,iomsg)
+     write(ilun,'(A,I0)',iostat=ios,iomsg=iomsg) 'fdm_first_wave_level = ',fdm_first_wave_level
+     if(ios /= 0) call dm_run_provenance_fatal('write FDM wave level',filename,ios,iomsg)
+     write(ilun,'(A,L1)',iostat=ios,iomsg=iomsg) 'fdm_outer_ledger_enabled = ', &
+          & fdm_outer_ledger
+     if(ios /= 0) call dm_run_provenance_fatal('write FDM ledger flag',filename,ios,iomsg)
+     write(ilun,'(A)',iostat=ios,iomsg=iomsg) 'fdm_force_accounting = resolved_wave_only'
+     if(ios /= 0) call dm_run_provenance_fatal('write FDM force accounting',filename,ios,iomsg)
+  end select
+
+  flush(unit=ilun,iostat=ios,iomsg=iomsg)
+  if(ios /= 0) call dm_run_provenance_fatal('flush',filename,ios,iomsg)
+  close(ilun,iostat=ios,iomsg=iomsg)
+  if(ios /= 0) call dm_run_provenance_fatal('close',filename,ios,iomsg)
+end subroutine output_dm_run_provenance
+!#########################################################################
+subroutine dm_run_provenance_fatal(operation,filename,status,message)
+  use amr_commons
+  use, intrinsic :: iso_fortran_env, only: error_unit
+  implicit none
+
+  character(LEN=*),intent(in)::operation,filename,message
+  integer,intent(in)::status
+
+  write(error_unit,'(A,1X,A,1X,A,1X,I0,1X,A)') 'DM provenance I/O failure:', &
+       & trim(operation),trim(filename),status,trim(message)
+  call flush(error_unit)
+  call clean_stop
+end subroutine dm_run_provenance_fatal
+!#########################################################################
+subroutine output_resolved_physics_inventory(filename,output_char,output_directory, &
+     & phi_checkpoint_valid)
+  ! Record what raw output evidence exists for a model-specific postprocessor.
+  ! This routine does not measure a profile, decompose a force, or modify any
+  ! CDM/SIDM/FDM dynamics.  In particular, a missing force/conservation/SIDM
+  ! scatter ledger is emitted as unavailable rather than represented by zero.
+  use amr_commons
+  implicit none
+
+  character(LEN=*),intent(in)::filename,output_char,output_directory
+  logical,intent(in)::phi_checkpoint_valid
+  character(LEN=16)::dm_model
+  character(LEN=40)::stars_status,gas_status,dm_status
+  character(LEN=512)::iomsg
+  integer::ilun,ios
+
+  if(use_fdm .and. sidm) then
+     write(*,'(A)') 'ERROR: cannot write resolved inventory for simultaneous FDM and SIDM'
+     call clean_stop
+  endif
+  if(use_fdm) then
+     dm_model='fdm'
+     dm_status='available'
+  else if(sidm) then
+     dm_model='sidm'
+     dm_status='available'
+  else if(pic) then
+     dm_model='cdm'
+     dm_status='available'
+  else
+     dm_model='none'
+     dm_status='absent'
+  endif
+  if(pic) then
+     ! A particle dump alone cannot distinguish stars from collisionless DM.
+     ! Do not infer an available stellar force channel without classification.
+     stars_status='requires_particle_classification'
+  else
+     stars_status='absent'
+  endif
+  if(hydro) then
+     gas_status='available'
+  else
+     gas_status='absent'
+  endif
+
+  iomsg=''
+  open(newunit=ilun,file=TRIM(filename),status='replace',action='write', &
+       & form='formatted',iostat=ios,iomsg=iomsg)
+  if(ios/=0) call resolved_physics_inventory_fatal('open',filename,ios,iomsg)
+
+  write(ilun,'(A)',iostat=ios,iomsg=iomsg) '# lagramses_resolved_physics_inventory_v2'
+  if(ios/=0) call resolved_physics_inventory_fatal('write schema',filename,ios,iomsg)
+  write(ilun,'(A)',iostat=ios,iomsg=iomsg) &
+       & '# Raw file availability only; this record is not a force or delay measurement.'
+  if(ios/=0) call resolved_physics_inventory_fatal('write scope',filename,ios,iomsg)
+  write(ilun,'(A,A)',iostat=ios,iomsg=iomsg) 'output_number = ',trim(output_char)
+  if(ios/=0) call resolved_physics_inventory_fatal('write output number',filename,ios,iomsg)
+  write(ilun,'(A,I0)',iostat=ios,iomsg=iomsg) 'nstep_coarse = ',nstep_coarse
+  if(ios/=0) call resolved_physics_inventory_fatal('write coarse step',filename,ios,iomsg)
+  write(ilun,'(A,ES24.16)',iostat=ios,iomsg=iomsg) 'time_code = ',t
+  if(ios/=0) call resolved_physics_inventory_fatal('write time',filename,ios,iomsg)
+  write(ilun,'(A,ES24.16)',iostat=ios,iomsg=iomsg) 'aexp = ',aexp
+  if(ios/=0) call resolved_physics_inventory_fatal('write scale factor',filename,ios,iomsg)
+  write(ilun,'(A,A)',iostat=ios,iomsg=iomsg) 'dark_matter_model = ',trim(dm_model)
+  if(ios/=0) call resolved_physics_inventory_fatal('write model',filename,ios,iomsg)
+  write(ilun,'(A,A)',iostat=ios,iomsg=iomsg) 'raw_snapshot_directory = ', &
+       & trim(output_directory)
+  if(ios/=0) call resolved_physics_inventory_fatal('write directory',filename,ios,iomsg)
+  write(ilun,'(A)',iostat=ios,iomsg=iomsg) 'completion_marker = COMPLETE'
+  if(ios/=0) call resolved_physics_inventory_fatal('write completion marker',filename,ios,iomsg)
+  write(ilun,'(A,L1)',iostat=ios,iomsg=iomsg) 'star_formation_enabled = ',star
+  if(ios/=0) call resolved_physics_inventory_fatal('write star flag',filename,ios,iomsg)
+  write(ilun,'(A,A)',iostat=ios,iomsg=iomsg) 'stars_channel_status = ',trim(stars_status)
+  if(ios/=0) call resolved_physics_inventory_fatal('write stars status',filename,ios,iomsg)
+  if(pic)then
+     write(ilun,'(A,A)',iostat=ios,iomsg=iomsg) 'stars_particle_snapshot_prefix = part_', &
+          & trim(output_char)//'.out'
+  else
+     write(ilun,'(A)',iostat=ios,iomsg=iomsg) 'stars_particle_snapshot_prefix = none'
+  endif
+  if(ios/=0) call resolved_physics_inventory_fatal('write stars snapshot',filename,ios,iomsg)
+  write(ilun,'(A,A)',iostat=ios,iomsg=iomsg) 'gas_channel_status = ',trim(gas_status)
+  if(ios/=0) call resolved_physics_inventory_fatal('write gas status',filename,ios,iomsg)
+  if(hydro)then
+     write(ilun,'(A,A)',iostat=ios,iomsg=iomsg) 'gas_snapshot_prefix = hydro_', &
+          & trim(output_char)//'.out'
+  else
+     write(ilun,'(A)',iostat=ios,iomsg=iomsg) 'gas_snapshot_prefix = none'
+  endif
+  if(ios/=0) call resolved_physics_inventory_fatal('write gas snapshot',filename,ios,iomsg)
+  write(ilun,'(A,A)',iostat=ios,iomsg=iomsg) 'dark_matter_channel_status = ',trim(dm_status)
+  if(ios/=0) call resolved_physics_inventory_fatal('write DM status',filename,ios,iomsg)
+  if(pic)then
+     write(ilun,'(A,A)',iostat=ios,iomsg=iomsg) 'particle_snapshot_prefix = part_', &
+          & trim(output_char)//'.out'
+  else
+     write(ilun,'(A)',iostat=ios,iomsg=iomsg) 'particle_snapshot_prefix = none'
+  endif
+  if(ios/=0) call resolved_physics_inventory_fatal('write particle snapshot',filename,ios,iomsg)
+  if(poisson)then
+     write(ilun,'(A,A)',iostat=ios,iomsg=iomsg) 'potential_snapshot_prefix = grav_', &
+          & trim(output_char)//'.out'
+  else
+     write(ilun,'(A)',iostat=ios,iomsg=iomsg) 'potential_snapshot_prefix = none'
+  endif
+  if(ios/=0) call resolved_physics_inventory_fatal('write potential snapshot',filename,ios,iomsg)
+  if(.not.poisson)then
+     write(ilun,'(A)',iostat=ios,iomsg=iomsg) 'potential_checkpoint_status = absent'
+  else if(phi_checkpoint_valid)then
+     write(ilun,'(A)',iostat=ios,iomsg=iomsg) 'potential_checkpoint_status = validated'
+  else
+     write(ilun,'(A)',iostat=ios,iomsg=iomsg) 'potential_checkpoint_status = unvalidated'
+  endif
+  if(ios/=0) call resolved_physics_inventory_fatal('write potential status',filename,ios,iomsg)
+  if(sink)then
+     write(ilun,'(A,A)',iostat=ios,iomsg=iomsg) 'sink_info_file = sink_', &
+          & trim(output_char)//'.info'
+  else
+     write(ilun,'(A)',iostat=ios,iomsg=iomsg) 'sink_info_file = none'
+  endif
+  if(ios/=0) call resolved_physics_inventory_fatal('write sink info',filename,ios,iomsg)
+  write(ilun,'(A)',iostat=ios,iomsg=iomsg) 'force_source_ledger_status = unavailable'
+  if(ios/=0) call resolved_physics_inventory_fatal('write force ledger status',filename,ios,iomsg)
+  write(ilun,'(A)',iostat=ios,iomsg=iomsg) 'force_source_ledger_reason = no_source_decomposition_in_normal_output'
+  if(ios/=0) call resolved_physics_inventory_fatal('write force ledger reason',filename,ios,iomsg)
+  write(ilun,'(A)',iostat=ios,iomsg=iomsg) 'force_source_ledger_path = none'
+  if(ios/=0) call resolved_physics_inventory_fatal('write force ledger path',filename,ios,iomsg)
+  write(ilun,'(A)',iostat=ios,iomsg=iomsg) 'force_source_ledger_sha256 = none'
+  if(ios/=0) call resolved_physics_inventory_fatal('write force ledger SHA-256',filename,ios,iomsg)
+  write(ilun,'(A)',iostat=ios,iomsg=iomsg) 'conservation_ledger_status = unavailable'
+  if(ios/=0) call resolved_physics_inventory_fatal('write conservation ledger status',filename,ios,iomsg)
+  write(ilun,'(A)',iostat=ios,iomsg=iomsg) 'conservation_ledger_reason = no_time_series_in_normal_output'
+  if(ios/=0) call resolved_physics_inventory_fatal('write conservation ledger reason',filename,ios,iomsg)
+  write(ilun,'(A)',iostat=ios,iomsg=iomsg) 'conservation_ledger_path = none'
+  if(ios/=0) call resolved_physics_inventory_fatal('write conservation ledger path',filename,ios,iomsg)
+  write(ilun,'(A)',iostat=ios,iomsg=iomsg) 'conservation_ledger_sha256 = none'
+  if(ios/=0) call resolved_physics_inventory_fatal('write conservation ledger SHA-256',filename,ios,iomsg)
+
+  select case(trim(dm_model))
+  case('sidm')
+     write(ilun,'(A)',iostat=ios,iomsg=iomsg) 'sidm_scattering_ledger_status = unavailable'
+     if(ios/=0) call resolved_physics_inventory_fatal('write SIDM ledger status',filename,ios,iomsg)
+     write(ilun,'(A)',iostat=ios,iomsg=iomsg) &
+          & 'sidm_scattering_ledger_reason = no_cumulative_scatter_counter_in_normal_output'
+     if(ios/=0) call resolved_physics_inventory_fatal('write SIDM ledger reason',filename,ios,iomsg)
+     write(ilun,'(A)',iostat=ios,iomsg=iomsg) 'sidm_scattering_ledger_path = none'
+     if(ios/=0) call resolved_physics_inventory_fatal('write SIDM ledger path',filename,ios,iomsg)
+     write(ilun,'(A)',iostat=ios,iomsg=iomsg) 'sidm_scattering_ledger_sha256 = none'
+     if(ios/=0) call resolved_physics_inventory_fatal('write SIDM ledger SHA-256',filename,ios,iomsg)
+  case('fdm')
+     write(ilun,'(A)',iostat=ios,iomsg=iomsg) 'fdm_field_snapshot_status = available'
+     if(ios/=0) call resolved_physics_inventory_fatal('write FDM field status',filename,ios,iomsg)
+     write(ilun,'(A,A)',iostat=ios,iomsg=iomsg) 'fdm_field_snapshot_prefix = fdm_', &
+          & trim(output_char)//'.out'
+     if(ios/=0) call resolved_physics_inventory_fatal('write FDM field prefix',filename,ios,iomsg)
+     if(fdm_outer_ledger)then
+        write(ilun,'(A)',iostat=ios,iomsg=iomsg) 'fdm_wave_provenance_status = available'
+        if(ios/=0) call resolved_physics_inventory_fatal('write FDM provenance status',filename,ios,iomsg)
+        write(ilun,'(A,A)',iostat=ios,iomsg=iomsg) 'fdm_wave_provenance_path = output_', &
+             & trim(output_char)//'/fdm_outer_wave_provenance_'//trim(output_char)//'.txt'
+     else
+        write(ilun,'(A)',iostat=ios,iomsg=iomsg) 'fdm_wave_provenance_status = unavailable'
+        if(ios/=0) call resolved_physics_inventory_fatal('write FDM provenance status',filename,ios,iomsg)
+        write(ilun,'(A)',iostat=ios,iomsg=iomsg) 'fdm_wave_provenance_path = none'
+     endif
+     if(ios/=0) call resolved_physics_inventory_fatal('write FDM provenance path',filename,ios,iomsg)
+     write(ilun,'(A)',iostat=ios,iomsg=iomsg) 'fdm_force_accounting = resolved_wave_only'
+     if(ios/=0) call resolved_physics_inventory_fatal('write FDM force accounting',filename,ios,iomsg)
+  end select
+
+  flush(unit=ilun,iostat=ios,iomsg=iomsg)
+  if(ios/=0) call resolved_physics_inventory_fatal('flush',filename,ios,iomsg)
+  close(ilun,iostat=ios,iomsg=iomsg)
+  if(ios/=0) call resolved_physics_inventory_fatal('close',filename,ios,iomsg)
+end subroutine output_resolved_physics_inventory
+!#########################################################################
+subroutine resolved_physics_inventory_fatal(operation,filename,status,message)
+  use amr_commons
+  use, intrinsic :: iso_fortran_env, only: error_unit
+  implicit none
+
+  character(LEN=*),intent(in)::operation,filename,message
+  integer,intent(in)::status
+
+  write(error_unit,'(A,1X,A,1X,A,1X,I0,1X,A)') 'Resolved inventory I/O failure:', &
+       & trim(operation),trim(filename),status,trim(message)
+  call flush(error_unit)
+  call clean_stop
+end subroutine resolved_physics_inventory_fatal
 !#########################################################################
 !#########################################################################
 !#########################################################################
@@ -531,10 +976,25 @@ subroutine output_info(filename)
   use amr_commons
   use hydro_commons
   use pm_commons
+#ifdef PHASE0_STELLAR_ENRICHMENT
+  use stellar_enrichment_config, only: stellar_feedback_mode, default_imf_id, &
+       population_model_id, configured_channel_mass_min, &
+       configured_channel_mass_max, n_stellar_channels, active_element, &
+       n_stellar_elements, enable_wind, enable_agb, enable_snii, enable_snia, &
+       enable_pisn, yield_source_basis_name, configured_imf_mass_min, &
+       configured_imf_mass_max, configured_binary_fraction, stellar_fate_policy, &
+       stellar_fate_map_sha256, stellar_fate_approval_id
+  use stellar_ramses_runtime, only: phase0_get_runtime_identity
+#endif
   implicit none
   character(LEN=80)::filename
 
   integer::nx_loc,ny_loc,nz_loc,ilun,icpu,idom
+#ifdef PHASE0_STELLAR_ENRICHMENT
+  integer::stellar_channel,stellar_table_rows,stellar_element
+  character(LEN=1024)::stellar_table_path
+  logical::stellar_table_loaded
+#endif
   real(dp)::scale
   real(dp)::scale_nH,scale_T2,scale_l,scale_d,scale_t,scale_v
   character(LEN=80)::fileloc
@@ -579,6 +1039,36 @@ subroutine output_info(filename)
   write(ilun,'("unit_l      =",E23.15)')scale_l
   write(ilun,'("unit_d      =",E23.15)')scale_d
   write(ilun,'("unit_t      =",E23.15)')scale_t
+#ifdef PHASE0_STELLAR_ENRICHMENT
+  write(ilun,'("feedback_mode=",A)')trim(stellar_feedback_mode)
+  write(ilun,'("stellar_imf_id=",I11)')default_imf_id
+  write(ilun,'("stellar_population_model_id=",I11)')population_model_id
+  write(ilun,'("stellar_yield_source_basis=",A)')trim(yield_source_basis_name())
+  write(ilun,'("stellar_imf_mass_support=",2(1X,E23.15))') &
+       configured_imf_mass_min,configured_imf_mass_max
+  write(ilun,'("stellar_binary_fraction=",E23.15)')configured_binary_fraction
+  write(ilun,'("stellar_terminal_fate_policy=",A)')trim(stellar_fate_policy)
+  write(ilun,'("stellar_fate_map_sha256=",A)')trim(stellar_fate_map_sha256)
+  write(ilun,'("stellar_fate_approval_id=",A)')trim(stellar_fate_approval_id)
+  write(ilun,'("stellar_channel_enabled=",5(1X,L1))')enable_wind,enable_agb, &
+       enable_snii,enable_snia,enable_pisn
+  write(ilun,'("stellar_active_elements=",11(1X,L1))') &
+       (active_element(stellar_element),stellar_element=1,n_stellar_elements)
+  do stellar_channel=1,n_stellar_channels
+     write(ilun,'("stellar_channel_mass_window=",I2,2(1X,E23.15))') &
+          stellar_channel,configured_channel_mass_min(stellar_channel), &
+          configured_channel_mass_max(stellar_channel)
+  end do
+  call phase0_get_runtime_identity(stellar_table_path,stellar_table_rows, &
+       stellar_table_loaded)
+  write(ilun,'("phase0_yield_table_loaded=",L1)')stellar_table_loaded
+  write(ilun,'("phase0_yield_table_rows=",I11)')stellar_table_rows
+  if(stellar_table_loaded .and. len_trim(stellar_table_path)>0)then
+     write(ilun,'("phase0_yield_table=",A)')trim(stellar_table_path)
+  else
+     write(ilun,'("phase0_yield_table=<not_loaded>")')
+  endif
+#endif
   write(ilun,*)
   
   ! Write ordering information

@@ -107,7 +107,8 @@ subroutine upload_fine_hybrid(ilevel, ncache)
   end if
 
   !$omp parallel private(igrid, ngrid, stream_slot, gs)
-  stream_slot = cuda_acquire_stream_c()
+  stream_slot = -1
+  if (gpu_hydro) stream_slot = cuda_acquire_stream_c()
   if (stream_slot >= 0) then
      gs => upload_gstates(stream_slot)
      call upload_gstate_ensure(gs, UPLOAD_SUPER_SIZE, nvar)
@@ -399,6 +400,10 @@ end subroutine upl
 !###########################################################
 !###########################################################
 subroutine interpol_hydro(u1,u2,nn)
+#ifdef STELLAR_RADIOACTIVE
+  use stellar_radioactive_runtime, only: radioactive_limit_children
+#endif
+  use dust_mass_physics, only: dust_composition_enabled,dust_two_size_enabled,dust_chimes_enabled
   use amr_commons
   use hydro_commons
   use poisson_commons
@@ -411,14 +416,34 @@ subroutine interpol_hydro(u1,u2,nn)
   ! operation for newly refined cells or buffer cells.
   !----------------------------------------------------------
   integer::i,j,ivar,irad,idim,ind,ix,iy,iz,ind2
+  integer,parameter::thermal_qp=selected_real_kind(33,4931)
   real(dp)::oneover_twotondim
   real(dp),dimension(1:twotondim,1:3)::xc
   real(dp),dimension(1:nvector,0:twondim)::a
   real(dp),dimension(1:nvector,1:ndim)::w
   real(dp),dimension(1:nvector)::ekin,mom
   real(dp),dimension(1:nvector)::erad
+  real(dp)::theta,theta_lo,theta_hi,theta_mid
+  real(dp)::energy_scale,parent_thermal,thermal_reserve
+  real(dp),dimension(1:nvar)::trial_child
+  integer::positivity_iter
+  logical::children_valid,original_cooling_limit
+#ifdef GRACKLE_CLOSURE_TRACE
+  logical,save::closure_reported=.false.
+  logical::closure_seen
+  real(dp)::closure_parent,closure_child
+#endif
 
   oneover_twotondim=1.D0/dble(twotondim)
+
+  ! Piecewise-constant conservative prolongation is the admitted first-order
+  ! reference. It preserves phase mass/momentum, chemical sums and total E.
+  if(dust_relative_motion)then
+     do ind=1,twotondim
+        u2(1:nn,ind,:)=u1(1:nn,0,:)
+     enddo
+     return
+  endif
 
   do ind=1,twotondim
      iz=(ind-1)/4
@@ -489,6 +514,65 @@ subroutine interpol_hydro(u1,u2,nn)
      end do
   end do
 
+  ! Independent slopes for rho, momentum and E can yield negative E-K
+  ! even for a positive-pressure parent. One factor for all child
+  ! deviations preserves the parent volume average of each field.
+  ! Restrict the gas-energy check to Euler hydro without extra energies.
+#ifndef SOLVERmhd
+  original_cooling_limit=cooling.and.cooling_method=='original'
+  if((original_cooling_limit.or.cooling_method=='grackle_neq').and.interpol_var==0.and.nener==0)then
+     do i=1,nn
+        children_valid=.true.
+        do ind=1,twotondim
+           if(.not.thermal_admissible(u2(i,ind,:)))children_valid=.false.
+        enddo
+        if(children_valid)cycle
+        if(.not.thermal_admissible(u1(i,0,:)))then
+           call reject_thermal_parent(i)
+        endif
+        theta_lo=0d0;theta_hi=1d0
+        do positivity_iter=1,52
+           theta_mid=0.5d0*(theta_lo+theta_hi)
+           children_valid=.true.
+           do ind=1,twotondim
+              trial_child=u1(i,0,:)+theta_mid*(u2(i,ind,:)-u1(i,0,:))
+              if(.not.thermal_admissible(trial_child))children_valid=.false.
+           enddo
+           if(children_valid)then
+              theta_lo=theta_mid
+           else
+              theta_hi=theta_mid
+           endif
+        enddo
+        theta=theta_lo*(1d0-64d0*spacing(1d0))
+        if(original_cooling_limit)then
+           ! Concavity of E-K gives at least the added parent weight times
+           ! its thermal energy. Leave room for subsequent kinetic-energy
+           ! subtractions by contracting further without changing any mean.
+           energy_scale=max(abs(u1(i,0,ndim+2)),maxval(abs(u2(i,:,ndim+2))))
+           parent_thermal=u1(i,0,ndim+2)-0.5d0*sum(u1(i,0,2:ndim+1)**2)/u1(i,0,1)
+           thermal_reserve=32d0*spacing(energy_scale)
+           theta=theta*(1d0-min(1d0,thermal_reserve/parent_thermal))
+        endif
+        do ind=1,twotondim
+           u2(i,ind,:)=u1(i,0,:)+theta*(u2(i,ind,:)-u1(i,0,:))
+        enddo
+        if(original_cooling_limit)then
+           ! Near E=K the last rounding can move a contracted child
+           ! onto the pressure boundary. The constant reconstruction
+           ! retains the admissible parent and all of its conserved sums.
+           do ind=1,twotondim
+              if(thermal_admissible(u2(i,ind,:)))cycle
+              do j=1,twotondim
+                 u2(i,j,:)=u1(i,0,:)
+              enddo
+              exit
+           enddo
+        endif
+     enddo
+  endif
+#endif
+
   if(interpol_var==1 .or. interpol_var==2)then
      if(interpol_var==2)then
         do ind=1,twotondim
@@ -532,6 +616,160 @@ subroutine interpol_hydro(u1,u2,nn)
      end do
   end if
 
+#ifdef STELLAR_RADIOACTIVE
+  call radioactive_limit_children(u1,u2,nn)
+#endif
+  ! Same dependent aggregate as the conservative face flux. Each carrier's
+  ! conservative prolongation remains unchanged; do not independently limit
+  ! their sum into an inconsistent extra dust reservoir.
+  if(dust_chimes_enabled())then
+     ! Bounded composition prolongation: retain the parent's abundances,
+     ! with the conservative hydro density interpolation. This preserves
+     ! each species integral, charge and molecular/dust element reservation;
+     ! independent high-order species slopes need not preserve that simplex.
+     do i=1,nn
+        if(u1(i,0,1)<=0)then
+           call clean_stop;return
+        endif
+        do ind=1,twotondim
+           u2(i,ind,ichem:nvar)=u1(i,0,ichem:nvar)*u2(i,ind,1)/u1(i,0,1)
+           u2(i,ind,imetal)=u1(i,0,imetal)*u2(i,ind,1)/u1(i,0,1)
+        enddo
+     enddo
+  endif
+  if(dust_composition_enabled())then
+     if(dust_two_size_enabled())then
+        u2(1:nn,:,idust_species)=u2(1:nn,:,idust_bins)+u2(1:nn,:,idust_bins+1)
+        u2(1:nn,:,idust_species+1)=u2(1:nn,:,idust_bins+2)+u2(1:nn,:,idust_bins+3)
+     endif
+     u2(1:nn,:,idust)=u2(1:nn,:,idust_species)+u2(1:nn,:,idust_species+1)
+     if(idust_iron>0)u2(1:nn,:,idust)=u2(1:nn,:,idust)+u2(1:nn,:,idust_iron)+u2(1:nn,:,idust_iron+1)
+  endif
+#ifdef GRACKLE_NEQ
+  if(cooling_method=='grackle_neq')then
+     ! Transport composition with the final child density. Independent
+     ! nonlinear slopes need not preserve H+He+Z=rho in each child. Symmetric
+     ! density prolongation retains every parent's carrier integral; this
+     ! also preserves charge and H/He species budgets for a consistent parent.
+     ! Restrict to the actual element/Grackle windows, leaving delay and other
+     ! passive fields alone. An inconsistent parent remains inconsistent.
+     do i=1,nn
+        do ind=1,twotondim
+           u2(i,ind,imetal)=u1(i,0,imetal)*(u2(i,ind,1)/u1(i,0,1))
+           u2(i,ind,ichem:ichem+10)=u1(i,0,ichem:ichem+10)*(u2(i,ind,1)/u1(i,0,1))
+           u2(i,ind,igrackle:igrackle+8)=u1(i,0,igrackle:igrackle+8)*(u2(i,ind,1)/u1(i,0,1))
+        enddo
+     enddo
+  endif
+#endif
+#ifdef GRACKLE_CLOSURE_TRACE
+  ! Preserve the first actual stencil whose admitted parent creates a child
+  ! outside the unchanged Grackle mass tolerance. No state is repaired here.
+!$omp atomic read
+  closure_seen=closure_reported
+  if(cooling_method=='grackle_neq'.and..not.closure_seen)then
+     do i=1,nn
+        closure_parent=u1(i,0,ichem)+u1(i,0,ichem+1)+u1(i,0,imetal)-u1(i,0,1)
+        if(abs(closure_parent)>1d-8*u1(i,0,1))cycle
+        do ind=1,twotondim
+           closure_child=u2(i,ind,ichem)+u2(i,ind,ichem+1)+u2(i,ind,imetal)-u2(i,ind,1)
+           if(abs(closure_child)<=1d-8*u2(i,ind,1))cycle
+!$omp critical(grackle_prolongation_trace)
+           if(.not.closure_reported)then
+              write(*,*)'GRACKLE_CLOSURE_PROLONG rank/step/vector/child:',myid,nstep_coarse,i,ind
+              do j=0,twondim
+                 write(*,'(A,I2,4ES25.16)')'GRACKLE_CLOSURE_STENCIL rho/H/He/Z ',j, &
+                      u1(i,j,1),u1(i,j,ichem),u1(i,j,ichem+1),u1(i,j,imetal)
+              enddo
+              do ind2=1,twotondim
+                 write(*,'(A,I2,4ES25.16)')'GRACKLE_CLOSURE_CHILD rho/H/He/Z ',ind2, &
+                      u2(i,ind2,1),u2(i,ind2,ichem),u2(i,ind2,ichem+1),u2(i,ind2,imetal)
+              enddo
+!$omp atomic write
+              closure_reported=.true.
+           endif
+!$omp end critical(grackle_prolongation_trace)
+        enddo
+     enddo
+  endif
+#endif
+contains
+  subroutine reject_thermal_parent(vector_index)
+    use, intrinsic :: iso_fortran_env, only: error_unit
+    use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+    integer,intent(in)::vector_index
+    integer::neighbor
+    real(dp)::density,kinetic,thermal,margin
+    real(thermal_qp)::kinetic_q,thermal_q
+    ! This path is also reached inside Godunov's OpenMP region. clean_stop
+    ! collects MPI timers and finalizes MPI: neither is legal here while
+    ! other threads/ranks are still evolving. Fail the process without MPI;
+    ! the Slurm launcher uses --kill-on-bad-exit for the remaining ranks.
+!$omp critical(grackle_thermal_parent_failure)
+    if(original_cooling_limit)then
+       write(error_unit,*)'ERROR: conservative AMR parent is thermally inadmissible'
+       write(error_unit,*)'AMR_THERMAL_PARENT rank/step/vector:',myid,nstep_coarse,vector_index
+    else
+       write(error_unit,*)'ERROR: conservative Grackle AMR parent is thermally inadmissible'
+       write(error_unit,*)'GRACKLE_THERMAL_PARENT rank/step/vector:',myid,nstep_coarse,vector_index
+    endif
+    density=u1(vector_index,0,1)
+    write(error_unit,'(A,2ES25.16)')'GRACKLE_THERMAL_PARENT density/smallr:',density,smallr
+    if(all(ieee_is_finite(u1(vector_index,0,:))).and.density>0d0)then
+       kinetic=0.5d0*sum(u1(vector_index,0,2:ndim+1)**2)/density
+       thermal=u1(vector_index,0,ndim+2)-kinetic
+       margin=8d0*spacing(max(abs(u1(vector_index,0,ndim+2)),abs(kinetic)))
+       write(error_unit,'(A,4ES25.16)')'GRACKLE_THERMAL_PARENT E/kinetic/thermal/margin:', &
+            u1(vector_index,0,ndim+2),kinetic,thermal,margin
+       kinetic_q=0.5_thermal_qp*sum(real(u1(vector_index,0,2:ndim+1),thermal_qp)**2)/ &
+            real(density,thermal_qp)
+       thermal_q=real(u1(vector_index,0,ndim+2),thermal_qp)-kinetic_q
+       write(error_unit,'(A,2ES25.16)')'GRACKLE_THERMAL_PARENT extended_residual/ULP:', &
+            real(thermal_q,dp),real(thermal_q/real(spacing(max(abs(u1(vector_index,0,ndim+2)), &
+            abs(kinetic))),thermal_qp),dp)
+    endif
+    do neighbor=0,twondim
+       write(error_unit,'(A,I2,*(1X,ES25.16))')'GRACKLE_THERMAL_STENCIL ',neighbor,u1(vector_index,neighbor,:)
+    enddo
+    flush(error_unit)
+    error stop 17
+!$omp end critical(grackle_thermal_parent_failure)
+  end subroutine reject_thermal_parent
+
+  pure logical function thermal_admissible(state)
+    use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+    real(dp),intent(in)::state(nvar)
+    real(dp)::thermal,kinetic,roundoff_margin
+    real(thermal_qp)::kinetic_q,thermal_q
+    thermal_admissible=.false.
+    if(.not.all(ieee_is_finite(state)))return
+    if(state(1)<smallr)return
+    kinetic=0.5d0*sum(state(2:ndim+1)**2)/state(1)
+    thermal=state(ndim+2)-kinetic
+    ! An 8-ULP reserve is the fast path. Near cancellation, evaluate the sign
+    ! of E-K in extended precision rather than turning this reserve into a
+    ! physical floor. The fallback is reached only near cancellation; it
+    ! changes neither total energy nor the state and rejects genuinely
+    ! zero/negative stored-state residuals.
+    roundoff_margin=8d0*spacing(max(abs(state(ndim+2)),abs(kinetic)))
+    if(.not.ieee_is_finite(thermal))return
+    if(original_cooling_limit)then
+       if(thermal<=0d0)return
+       if(thermal<roundoff_margin)then
+          ! Match the velocity-based kinetic energy used by hydro diagnostics.
+          if(state(ndim+2)<=0.5d0*state(1)*sum((state(2:ndim+1)/state(1))**2))return
+       endif
+    endif
+    if(thermal>=roundoff_margin)then
+       thermal_admissible=.true.
+    else if(thermal < -roundoff_margin)then
+       return
+    else
+       kinetic_q=0.5_thermal_qp*sum(real(state(2:ndim+1),thermal_qp)**2)/real(state(1),thermal_qp)
+       thermal_q=real(state(ndim+2),thermal_qp)-kinetic_q
+       thermal_admissible=thermal_q>0._thermal_qp
+    endif
+  end function thermal_admissible
 end subroutine interpol_hydro
 !###########################################################
 !###########################################################

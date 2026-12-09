@@ -244,6 +244,9 @@ void cuda_pool_init(int local_rank, int n_streams) {
         cudaStreamCreateWithFlags(&g_pool[s].stream, cudaStreamNonBlocking);
         g_pool[s].busy = 0;
         g_pool[s].d_uloc = nullptr; g_pool[s].d_gloc = nullptr;
+        g_pool[s].d_mhd_left = nullptr; g_pool[s].d_mhd_right = nullptr;
+        g_pool[s].d_mhd_flux = nullptr; g_pool[s].d_mhd_mask = nullptr;
+        g_pool[s].mhd_face_cap = 0; g_pool[s].mhd_nvar = 0;
         g_pool[s].d_flux = nullptr; g_pool[s].d_tmp  = nullptr;
         g_pool[s].d_ok   = nullptr; g_pool[s].hydro_cap = 0;
         g_pool[s].d_q  = nullptr; g_pool[s].d_c  = nullptr;
@@ -280,16 +283,18 @@ int cuda_acquire_stream(void) {
     // Ensure this OMP thread uses the correct GPU device (per-thread context)
     cudaSetDevice(g_device_id);
     for (int s = 0; s < g_n_active_streams; s++) {
-        if (!g_pool[s].busy) {
-            if (__sync_lock_test_and_set(&g_pool[s].busy, 1) == 0) {
-                return s;
-            }
+        // Check-and-claim atomically. An ordinary read of busy races with
+        // another worker's atomic claim/release even though the field is
+        // volatile; the failed CAS leaves an owned slot untouched.
+        if (__sync_bool_compare_and_swap(&g_pool[s].busy, 0, 1)) {
+            return s;
         }
-        if (cudaStreamQuery(g_pool[s].stream) == cudaSuccess) {
-            if (__sync_lock_test_and_set(&g_pool[s].busy, 1) == 0) {
-                return s;
-            }
-        }
+        // A successful query only says that the stream has no queued CUDA
+        // work at this instant; it does not transfer ownership from the
+        // thread that still holds the lease.  Reusing a busy slot here lets
+        // concurrent OpenMP workers alias its stream-local scratch buffers
+        // and can deadlock or corrupt a transaction.  The caller's hybrid
+        // policy deliberately falls back to CPU when every lease is owned.
     }
     return -1;
 }
@@ -321,6 +326,10 @@ void cuda_pool_finalize(void) {
         cudaStreamSynchronize(g_pool[s].stream);
         cudaStreamDestroy(g_pool[s].stream);
         if (g_pool[s].d_uloc) cudaFree(g_pool[s].d_uloc);
+        if (g_pool[s].d_mhd_left) cudaFree(g_pool[s].d_mhd_left);
+        if (g_pool[s].d_mhd_right) cudaFree(g_pool[s].d_mhd_right);
+        if (g_pool[s].d_mhd_flux) cudaFree(g_pool[s].d_mhd_flux);
+        if (g_pool[s].d_mhd_mask) cudaFree(g_pool[s].d_mhd_mask);
         if (g_pool[s].d_gloc) cudaFree(g_pool[s].d_gloc);
         if (g_pool[s].d_flux) cudaFree(g_pool[s].d_flux);
         if (g_pool[s].d_tmp)  cudaFree(g_pool[s].d_tmp);
@@ -637,4 +646,3 @@ int*      cuda_get_mesh_son()   { return d_mesh_son; }
 long long cuda_get_mesh_ncell() { return g_mesh_ncell; }
 int       cuda_mesh_is_ready()  { return (g_mesh_ncell > 0 && d_mesh_uold && d_mesh_son) ? 1 : 0; }
 cudaEvent_t cuda_get_upload_event() { return g_upload_done_event; }
-

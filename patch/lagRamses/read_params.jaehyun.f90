@@ -1,5 +1,32 @@
 subroutine read_params
   use amr_commons
+  use snrt_agn_efficiency, only: snrt_transport_selected, snrt_agn_model, snrt_agn_model_reference, &
+       snrt_agn_reference_config_ok, snrt_agn_admit_reference
+#ifdef SNRT
+  use dust_mass_physics, only: dust_mass_enabled
+  use dust_mass_runtime, only: dust_injection_specific_energy
+  use snrt_stellar_source, only: stellar_sed_load, stellar_sed_enabled, stellar_sed_consensus, stellar_sed_report
+  use snrt_parsec_source, only: parsec_sed_enabled
+#ifdef PHASE0_STELLAR_ENRICHMENT
+  use stellar_ramses_runtime, only: phase0_bind_radiation
+#endif
+  use snrt_runtime_backend, only: snrt_backend_initialize
+  use snrt_spectral_contract, only: snrt_spectral_contract_load_from_environment, &
+       snrt_spectral_contract_status, snrt_spectral_contract_runtime_allowed, &
+       snrt_spectral_candidate_25g_diagnostic_requested,snrt_spectral_status_candidate, &
+       snrt_spectral_contract_error_name, snrt_spectral_contract_error_message, &
+       snrt_spectral_contract_source_id
+  use snrt_thermochemistry, only: snrt_secondary_tables_load_from_environment, &
+       snrt_secondary_tables_loaded, snrt_secondary_loaded_source_id, &
+       snrt_secondary_loaded_upstream_commit, snrt_thermochemistry_ok, &
+       snrt_thermochemistry_error_name, snrt_thermochemistry_error_message
+  use snrt_dust_contract, only: snrt_dust_contract_load_from_environment, &
+       snrt_dust_contract_loaded, snrt_dust_contract_runtime_allowed, &
+       snrt_dust_contract_reference_control, snrt_dust_contract_version, &
+       snrt_dust_contract_exchange_enabled, &
+       snrt_dust_contract_error_name, snrt_dust_contract_error_message
+#endif
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use pm_parameters
   use pm_commons, only: npartmax_auto
   use poisson_parameters
@@ -13,14 +40,38 @@ subroutine read_params
   !--------------------------------------------------
   ! Local variables
   !--------------------------------------------------
-  integer::i,narg,iargc,ierr,levelmax
+  integer::i,narg,iargc,ierr,levelmax,sink_nml_iostat
+  integer::agn_model_local,agn_model_min,agn_model_max,agn_contract_error
+  integer :: transport_selector_local(16),transport_selector_min(16),transport_selector_max(16)
+  integer :: transport_selector_char
+  logical::agn_snrt_built
+#ifdef SNRT
+  integer :: snrt_requested_local, snrt_requested_min, snrt_requested_max
+  integer :: snrt_candidate_diagnostic_local,snrt_candidate_diagnostic_min,snrt_candidate_diagnostic_max
+  integer :: stellar_requested_local, stellar_requested_min, stellar_requested_max
+  integer :: snrt_thermochemistry_error, snrt_dust_contract_error
+  integer :: snrt_dust_contract_env_length
+  character(len=1024) :: snrt_dust_contract_env
+#endif
+  integer::nlevelmax_sink=0
   character(LEN=80)::infile
   character(LEN=80)::cmdarg
+  character(LEN=15)::accretion_scheme_saved
+  character(LEN=15)::agn_acc_method='mass',agn_inj_method='volume'
   integer(kind=8)::ngridtot=0
   integer(kind=8)::nparttot=0
   real(kind=8)::delta_tout=0,tend=0
   real(kind=8)::delta_aout=0,aend=0
-  logical::nml_ok
+  logical::nml_ok,check_energies=.true.,bondi_use_vrel=.true.
+  integer::legacy_rt_env_length,legacy_rt_env_status
+  character(len=256)::legacy_rt_env
+  logical::sink_descent=.false.
+  real(dp)::mass_smbh_seed=0d0,mass_merger_vel_check=1d100
+  real(dp)::eddington_cap=1d0,AGN_fbk_frac_ener=1d0,AGN_fbk_frac_mom=0d0
+  real(dp)::boost_threshold_density=0.1d0,epsilon_kin=1d0
+  real(dp)::AGN_fbk_mode_switch_threshold=0.01d0,kin_mass_loading=100d0
+  real(dp)::mass_star_AGN=0d0,max_mass_nsc=1d15
+  real(dp)::gamma_grad_descent=0d0,fudge_graddescent=1d0
   integer,parameter::tag=1134
   integer::dummy_io,info2
   !--------------------------------------------------
@@ -28,9 +79,12 @@ subroutine read_params
   !--------------------------------------------------
 !jhshin1
   namelist/run_params/clumpfind,cosmo,pic,sink,sinkprops,lightcone,poisson,hydro,rt,verbose,debug &
+       & ,radiation_transport,snrt_transport_model,snrt_moment_order &
        & ,nrestart,ncontrol,nstepmax,nsubcycle,nremap,remap_thresh,ordering &
        & ,bisec_tol,static,geom,overload,cost_weighting,aton,varcpu_chunk_nfile &
-  & ,memory_balance,mem_weight_grid,mem_weight_part,mem_weight_sink &
+  & ,memory_balance,memory_balance_fast_particles,particle_tree_fast_relink &
+  & ,particle_tree_fast_relink_maxlevel &
+  & ,mem_weight_grid,mem_weight_part,mem_weight_sink &
        & ,lb_grid_headroom &
   & ,work_weight_grid,work_weight_part,work_weight_sidm_pair &
        & ,time_balance_alpha,lb_timing_interval,timer_report_interval,lb_timing_ema_alpha &
@@ -40,7 +94,7 @@ subroutine read_params
   & ,jobcontrolfile &
        & ,gpu_hydro,gpu_poisson,gpu_fft,gpu_sink,gpu_scalar,gpu_particle,pm_gpu_min_part,gpu_auto_tune,n_cuda_streams &
        & ,use_fftw &
-       & ,mg_merged_rb &
+       & ,mg_merged_rb,mg_dynamic_hybrid &
        & ,dump_pk &
        & ,exchange_method &
        & ,use_neutrino &
@@ -67,7 +121,7 @@ subroutine read_params
   ! Non-standard model namelists (read only when enabled)
   namelist/cpl_params/w0,wa,cs2_de,de_table
   namelist/neutrino_params/omega_nu,neutrino_table
-  namelist/fR_params/fR0,fR_n,n_iter_fR,fR_eps
+  namelist/fR_params/fR0,fR_n,n_iter_fR,fR_eps,fR_fft_refined
   namelist/nDGP_params/omega_rc,nDGP_branch,n_iter_nDGP,nDGP_eps
   namelist/symmetron_params/a_ssb,beta_symmetron,L_symmetron, &
        & n_iter_symmetron,symmetron_eps
@@ -85,7 +139,7 @@ subroutine read_params
   namelist/sgs_params/sgs_C_prod,sgs_C_diss,sgs_C_smag,sgs_floor,sgs_cap,sgs_e_init,sgs_hydro
   namelist/sidm_params/sidm,sidm_cross_section,sidm_npart_min, &
        & sidm_type,sidm_v0,sidm_power, &
-       & sidm_courant,sidm_estimator_diagnostics, &
+       & sidm_probability_guard,sidm_courant,sidm_estimator_diagnostics, &
        & sidm_angular,sidm_epsilon, &
        & sidm_inelastic,sidm_delta,sidm_frac_excited, &
        & sidm_nstates,sidm_energy,sidm_frac_init,sidm_mchi, &
@@ -115,10 +169,26 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
        & ,tend,delta_tout,aend,delta_aout,gadget_output,walltime_hrs,minutes_dump &
        & ,informat,outformat,match_aout
   namelist/amr_params/levelmin,levelmax,ngridmax,ngridtot &
-       & ,npartmax,nparttot,nexpand,boxlen,nsinkmax,nlevel_collapse
+       & ,npartmax,nparttot,ngridmax_auto,npartmax_auto &
+       & ,nexpand,boxlen,nsinkmax,nlevel_collapse
   namelist/poisson_params/epsilon,maxiter_fine,restart_phi_warm_start &
        & ,abort_on_mg_nonconvergence,gravity_type,gravity_params &
        & ,cg_levelmin,cic_levelmax
+  ! The active lagRamses VPATH selects sink_particle.kjhan.f90 and the
+  ! cuRamses pm_parameters module, so the upstream read_sink_params routine
+  ! is not linked.  Keep the standard SINK_PARAMS spelling here and connect
+  ! the fields used by the active sink implementation below.
+  namelist/sink_params/n_sink,rho_sink,d_sink,accretion_scheme,merging_timescale &
+       & ,ir_cloud_massive,sink_soft,mass_sink_direct_force,ir_cloud,nsinkmax &
+       & ,create_sinks,check_energies,mass_sink_seed,mass_smbh_seed,c_acc &
+       & ,nlevelmax_sink,eddington_limit,eddington_cap,acc_sink_boost &
+       & ,mass_merger_vel_check,clump_core,verbose_AGN,T2_AGN,T2_min &
+       & ,cone_opening,mass_halo_AGN,mass_clump_AGN,mass_star_AGN &
+       & ,AGN_fbk_frac_ener,AGN_fbk_frac_mom,T2_max,v_max &
+       & ,boost_threshold_density,epsilon_kin,AGN_fbk_mode_switch_threshold &
+       & ,kin_mass_loading,bondi_use_vrel,smbh,agn,max_mass_nsc &
+       & ,agn_acc_method,agn_inj_method,sink_descent,gamma_grad_descent &
+       & ,fudge_graddescent
   namelist/lightcone_params/zmax_cone  &
        & ,elongated_axis_cone1,observer_cone1,minboxr_cone1,maxboxr_cone1 &
        & ,elongated_axis_cone2,observer_cone2,minboxr_cone2,maxboxr_cone2
@@ -236,12 +306,104 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
   open(1,file=infile)
   rewind(1)
   read(1,NML=run_params)
+  legacy_rt_env=''
+  call get_environment_variable('SNRT_RT_ENABLE',legacy_rt_env, &
+       length=legacy_rt_env_length,status=legacy_rt_env_status)
+  if(legacy_rt_env_status/=1)then
+     if(myid==1)write(*,'(A)') &
+          'ERROR: SNRT_RT_ENABLE is obsolete; select radiation_transport in RUN_PARAMS instead.'
+     call clean_stop
+  endif
+  if(len_trim(snrt_transport_model)>0)then
+     if(myid==1)write(*,'(A)') &
+          'ERROR: snrt_transport_model is obsolete; use radiation_transport=snrt_sn or snrt_mn.'
+     call clean_stop
+  endif
+  if(rt.or.aton)then
+     if(myid==1)write(*,'(A)') &
+          'ERROR: legacy rt/aton flags cannot select transport; set radiation_transport only.'
+     call clean_stop
+  endif
+
+  rt=.false.;aton=.false.;snrt_transport_model='sn'
+  select case(trim(radiation_transport))
+  case('none')
+     ! UV background, non-equilibrium chemistry and dust remain independent.
+  case('snrt_sn')
+#ifdef SNRT
+     snrt_transport_model='sn'
+#else
+     if(myid==1)write(*,'(A)')'ERROR: radiation_transport=snrt_sn requires a binary built with SNRT=1.'
+     call clean_stop
+#endif
+  case('snrt_mn')
+     snrt_transport_model='tensor_mn'
+#ifdef SNRT
+     if(myid==1)write(*,*)'SNRT compact M_N selected: MC15/SSPRK2 transport; explicit material capability checks'
+#ifndef HDF5
+     if(myid==1)write(*,*)'ERROR: tensor_mn requires HDF5=1 for typed compact radiation checkpoints'
+     call clean_stop
+#endif
+#else
+     if(myid==1)write(*,*)'ERROR: tensor_mn requires a binary compiled with SNRT=1'
+     call clean_stop
+#endif
+  case('ramses_rt')
+#ifdef RT
+     rt=.true.
+#else
+     if(myid==1)write(*,'(A)')'ERROR: radiation_transport=ramses_rt requires a binary built with RT.'
+     call clean_stop
+#endif
+  case('aton')
+#ifdef ATON
+     aton=.true.
+#else
+     if(myid==1)write(*,'(A)')'ERROR: radiation_transport=aton requires a binary built with ATON.'
+     call clean_stop
+#endif
+  case default
+     if(myid==1)write(*,'(A,A,A)')'ERROR: radiation_transport must be none, snrt_sn, snrt_mn, ', &
+          'ramses_rt or aton; received "',trim(radiation_transport)//'".'
+     call clean_stop
+  end select
+  if(snrt_moment_order<1.or.snrt_moment_order>5)then
+     if(myid==1)write(*,*)'ERROR: snrt_moment_order must be 1, 2, 3, 4 or 5 (4, 9, 16, 25 or 36 moments)'
+     call clean_stop
+  endif
+  if(trim(radiation_transport)/='snrt_mn'.and.snrt_moment_order/=3)then
+     if(myid==1)write(*,'(A)')'ERROR: snrt_moment_order applies only when radiation_transport=snrt_mn.'
+     call clean_stop
+  endif
+  if(myid==1)write(*,'(A,A)')'Radiation transport selector: ',trim(radiation_transport)
+  do transport_selector_char=1,len(radiation_transport)
+     transport_selector_local(transport_selector_char)= &
+          iachar(radiation_transport(transport_selector_char:transport_selector_char))
+  enddo
+  transport_selector_min=transport_selector_local
+  transport_selector_max=transport_selector_local
+#ifndef WITHOUTMPI
+  call MPI_ALLREDUCE(transport_selector_local,transport_selector_min,len(radiation_transport), &
+       MPI_INTEGER,MPI_MIN,MPI_COMM_WORLD,ierr)
+  call MPI_ALLREDUCE(transport_selector_local,transport_selector_max,len(radiation_transport), &
+       MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,ierr)
+#endif
+  if(any(transport_selector_min/=transport_selector_max))then
+     if(myid==1)write(*,'(A)')'ERROR: radiation_transport differs across MPI ranks.'
+     call clean_stop
+  endif
   if(aexp_step_limit<=0.0d0)then
      if(myid==1)write(*,*)'ERROR: aexp_step_limit must be positive'
      call clean_stop
   endif
   rewind(1)
   read(1,NML=output_params)
+  if(trim(snrt_transport_model)=='tensor_mn')then
+     if(trim(outformat)/='hdf5'.or.(nrestart>0.and.trim(informat)/='hdf5'))then
+        if(myid==1)write(*,*)'ERROR: tensor_mn requires HDF5 output and HDF5 restart input (no legacy angular payload)'
+        call clean_stop
+     endif
+  endif
   rewind(1)
   read(1,NML=amr_params)
   rewind(1)
@@ -258,9 +420,10 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
 81 continue
   if(myid==1) write(*,'(A,I0)') ' Fine MG max iterations = ',maxiter_fine
   if(myid==1 .and. restart_phi_warm_start) write(*,'(A)') &
-       ' Restart phi policy = valid-marker warm start (explicit opt-in)'
-  if(myid==1 .and. .not.restart_phi_warm_start) write(*,'(A)') &
-       ' Restart phi policy = predictor (default)'
+       ' WARNING: restart_phi_warm_start is deprecated and ignored; rebuilding AMR boundaries'
+  restart_phi_warm_start=.false.
+  if(myid==1) write(*,'(A)') &
+       ' Restart phi policy = cold predictor; checkpoint phi I/O retained'
   if(myid==1) write(*,'(A,L1)') ' Abort on fine MG nonconvergence = ', &
        abort_on_mg_nonconvergence
   rewind(1)
@@ -433,6 +596,11 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
      else
         write(*,'(A)') ' Multigrid GPU smoother in strict red/black mode (mg_merged_rb=F, bitwise NCPU independent)'
      end if
+     if(mg_dynamic_hybrid) then
+        write(*,'(A)') ' Multigrid red/black smoother: dynamic OpenMP/CUDA hybrid enabled (experimental)'
+        if(.not.gpu_poisson)write(*,'(A)') ' WARNING: mg_dynamic_hybrid requires gpu_poisson; CPU MG will be used'
+        if(ndim/=3)write(*,'(A)') ' WARNING: dynamic MG hybrid is 3-D only; legacy MG backend will be used'
+     end if
   end if
 
   !-------------------------------------------------
@@ -471,6 +639,23 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
   end if
   if(myid==1) write(*,'(A,F6.3,A)') &
        ' Load-balance grid headroom=',lb_grid_headroom,' x ngridmax'
+  if(myid==1 .and. memory_balance)then
+     if(memory_balance_fast_particles)then
+        write(*,'(A)') ' Memory balance particle placement: fast grid-total mode'
+     else
+        write(*,'(A)') ' Memory balance particle placement: exact linked-list mode'
+     end if
+  end if
+  particle_tree_fast_relink_maxlevel=max(0,min(MAXLEVEL-1, &
+       particle_tree_fast_relink_maxlevel))
+  if(myid==1 .and. pic)then
+     if(particle_tree_fast_relink)then
+        write(*,'(A,I0)') ' Particle-tree rebuild: one-pass relink through level ', &
+             particle_tree_fast_relink_maxlevel
+     else
+        write(*,'(A)') ' Particle-tree rebuild: exact remove/add path'
+     end if
+  end if
 
   !-------------------------------------------------
   ! Work-balance model validation
@@ -620,8 +805,30 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
   !-------------------------------------------------
   if(sidm) then
      if(.not. pic) then
-        if(myid==1) write(*,*) 'ERROR: sidm=T requires pic=T'
-        call clean_stop
+        if(myid==1) then
+           write(*,*) 'ERROR: sidm=T requires pic=T'
+           flush(6)
+        end if
+#ifndef WITHOUTMPI
+        call MPI_ABORT(MPI_COMM_WORLD,1,ierr)
+#endif
+        error stop 1
+     end if
+     if(sidm_probability_guard) then
+        if(.not.ieee_is_finite(sidm_cross_section) .or. &
+             .not.ieee_is_finite(sidm_courant) .or. &
+             .not.ieee_is_finite(sidm_fdiss)) then
+           call sidm_probability_guard_abort('nonfinite guard parameter')
+        end if
+        if(sidm_cross_section<=0.0d0 .or. sidm_courant<=0.0d0 .or. &
+             sidm_courant>1.0d0 .or. sidm_npart_min<2 .or. &
+             trim(sidm_type)/='constant' .or. trim(sidm_a_type)/='none' .or. &
+             sidm_inelastic .or. sidm_fdiss/=0.0d0) then
+           call sidm_probability_guard_abort('unsupported mode or parameters')
+        end if
+#if NDIM != 3
+        call sidm_probability_guard_abort('guard requires 3D')
+#endif
      end if
      if(sidm_cross_section <= 0.0d0) then
         if(myid==1) write(*,*) 'ERROR: sidm=T but sidm_cross_section<=0'
@@ -933,6 +1140,7 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
         write(*,'(A)') ' f(R) Hu-Sawicki gravity enabled'
         write(*,'(A,ES10.3,A,I2)') '   fR0=', fR0, '  n=', fR_n
         write(*,'(A,I3,A,ES10.3)') '   max_iter=', n_iter_fR, '  eps=', fR_eps
+        write(*,'(A,L1)') '   FFT on full periodic refined levels = ', fR_fft_refined
      end if
   end if
 
@@ -1341,9 +1549,9 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
      if(myid==1)write(*,*)'levelmax should not be lower than levelmin'
      nml_ok=.false.
   end if
-  ! [RESIZABLE] A derived grid capacity may grow; an explicit one stays fixed.
+  ! [RESIZABLE] ngridmax/ngridtot set the initial capacity.  Runtime growth is
+  ! enabled by default and can be disabled with ngridmax_auto=.false.
   if(ngridmax==0)then
-     ngridmax_auto=.true.
      if(ngridtot==0)then
         if(myid==1)write(*,*)'Error in the namelist:'
         if(myid==1)write(*,*)'Allocate some space for refinements !!!'
@@ -1351,23 +1559,18 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
      else
         ngridmax=ngridtot/int(ncpu,kind=8)
      endif
-  else
-     ngridmax_auto=.false.
   end if
   ! Phase 2 chunk 2: fixed block size for now; make this a namelist key later.
   amr_block_size=64
   if(mod(ngridmax,amr_block_size)/=0) &
        ngridmax=((ngridmax/amr_block_size)+1)*amr_block_size
   if(npartmax==0)then
-     npartmax_auto=.true.
      if(nparttot==0)then
         ! Keep zero as the initial capacity; the bundle grows on first demand.
         npartmax=0
      else
         npartmax=nparttot/int(ncpu,kind=8)
      endif
-  else
-     npartmax_auto=.false.
   endif
   if(myid>1)verbose=.false.
   if(sink.and.(.not.pic))then
@@ -1383,6 +1586,73 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
   call read_hydro_params(nml_ok)
 #ifdef RT
   call rt_read_hydro_params(nml_ok)
+#endif
+  if(sink)then
+     ! Preserve the active default when a SINK_PARAMS group omits the
+     ! optional accretion_scheme key; a sentinel distinguishes that case.
+     accretion_scheme_saved=accretion_scheme
+     accretion_scheme='__unspecified__'
+     rewind(1)
+     read(1,NML=sink_params,IOSTAT=sink_nml_iostat)
+     if(sink_nml_iostat>0)then
+        if(myid==1)write(*,*)'ERROR: invalid &SINK_PARAMS namelist, iostat=', &
+             & sink_nml_iostat
+        nml_ok=.false.
+        accretion_scheme=accretion_scheme_saved
+     else if(sink_nml_iostat<0)then
+        ! SINK_PARAMS is optional for legacy lagRamses inputs.
+        accretion_scheme=accretion_scheme_saved
+     else
+        if(trim(accretion_scheme)=='__unspecified__')then
+           accretion_scheme=accretion_scheme_saved
+        else
+           flux_accretion=.false.
+           threshold_accretion=.false.
+           bondi_accretion=.false.
+           select case(trim(accretion_scheme))
+           case('none')
+              bondi=.false.
+           case('flux')
+              flux_accretion=.true.
+              bondi=.false.
+           case('threshold')
+              threshold_accretion=.true.
+              bondi=.false.
+           case('bondi')
+              bondi_accretion=.true.
+              bondi=.true.
+           case default
+              if(myid==1)write(*,*)'ERROR: unsupported sink accretion_scheme=', &
+                   & trim(accretion_scheme)
+              nml_ok=.false.
+           end select
+        endif
+        ! kjhan_make_sink uses Mseed rather than the upstream mass_sink_seed.
+        if(mass_sink_seed>0d0)Mseed=mass_sink_seed
+        if(myid==1)write(*,'(A,L1,A,A,A,L1)') &
+             & ' Sink parameters: create_sinks=',create_sinks, &
+             & ' accretion_scheme=',trim(accretion_scheme),' bondi=',bondi
+     endif
+     rewind(1)
+  endif
+  ! Fresh sink formation uses hydro state and rho_star, which is allocated
+  ! by init_poisson and populated by kjhan_get_rho_star.  Do not silently
+  ! enable gravity or let this combination reach kjhan_make_sink.
+  if(sink.and.create_sinks)then
+     if(.not.hydro.or..not.poisson)then
+        if(myid==1)write(*,*) &
+             & 'ERROR: sink creation requires hydro=.true. and poisson=.true.; ', &
+             & 'use create_sinks=.false. for existing-sink-only runs.'
+        nml_ok=.false.
+     endif
+  endif
+#ifdef SNRT
+  if(dust_mass_enabled.and.sink)then
+     if(create_sinks.or.trim(accretion_scheme)/='bondi'.or..not.bondi)then
+        if(myid==1)write(*,*)'ERROR: coadvected dust sinks require existing-sink-only Bondi accretion'
+        nml_ok=.false.
+     endif
+  endif
 #endif
   if (clumpfind)call read_clumpfind_params
   if (movie)call set_movie_vars
@@ -1598,6 +1868,302 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
         end if
      end if
   end if
+
+#ifdef SNRT
+  ! The exact selector was checked across ranks immediately after RUN_PARAMS
+  ! parsing, before any source, sink or radiation state is mutated.
+  snrt_requested_local=merge(1,0,snrt_transport_selected())
+  snrt_requested_min=snrt_requested_local
+  snrt_requested_max=snrt_requested_local
+  snrt_candidate_diagnostic_local=merge(1,0,snrt_spectral_candidate_25g_diagnostic_requested())
+  snrt_candidate_diagnostic_min=snrt_candidate_diagnostic_local
+  snrt_candidate_diagnostic_max=snrt_candidate_diagnostic_local
+#ifndef WITHOUTMPI
+  call MPI_ALLREDUCE(snrt_candidate_diagnostic_local,snrt_candidate_diagnostic_min,1, &
+       MPI_INTEGER,MPI_MIN,MPI_COMM_WORLD,ierr)
+  call MPI_ALLREDUCE(snrt_candidate_diagnostic_local,snrt_candidate_diagnostic_max,1, &
+       MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,ierr)
+#endif
+  if(snrt_candidate_diagnostic_min/=snrt_candidate_diagnostic_max)then
+     if(myid==1)write(*,'(A)')'SNRT candidate diagnostic opt-in must agree across MPI ranks'
+     nml_ok=.false.
+     snrt_candidate_diagnostic_min=0
+  endif
+  if (snrt_requested_max==1 .and. sink .and. sink_AGN .and. &
+       snrt_agn_model()/=snrt_agn_model_reference) then
+     if(myid==1)write(*,*)'AGN source ownership conflict: legacy feedback plus live SNRT is not approved'
+     nml_ok=.false.
+  end if
+  if (snrt_requested_max==1 .and. sink) then
+     if(nrestart>0)then
+        if(trim(informat)/='hdf5')then
+           if(myid==1)write(*,*)'Live SNRT AGN restart requires informat=hdf5 and its saved energy ledger'
+           nml_ok=.false.
+        endif
+#ifndef HDF5
+        if(myid==1)write(*,*)'Live SNRT AGN restart requires an HDF5 build'
+        nml_ok=.false.
+#endif
+     endif
+  end if
+  if (snrt_requested_max==1) then
+     call snrt_backend_initialize(agn_contract_error,n_cuda_streams)
+     if(agn_contract_error/=0)then
+        if(myid==1)write(*,*)'SNRT backend startup rejected: invalid controls or forced CUDA unavailable'
+        nml_ok=.false.
+     endif
+     ! Admit the runtime contracts during namelist initialization.  The
+     ! driver also keeps a defensive per-process loader, but waiting until
+     ! the first AMR level would allow a missing or non-admissible contract
+     ! to look like a successful no-op run.
+     call snrt_spectral_contract_load_from_environment(agn_contract_error)
+     if (agn_contract_error/=0 .or. &
+          (.not.snrt_spectral_contract_runtime_allowed.and.snrt_candidate_diagnostic_min/=1)) then
+        if(myid==1)write(*,'(A,I0,A,A)') &
+             'SNRT startup rejected spectral contract: error=',agn_contract_error, &
+             ' (',trim(snrt_spectral_contract_error_name(agn_contract_error))//')'
+        if(myid==1 .and. len_trim(snrt_spectral_contract_error_message)>0) &
+             write(*,'(A,A)') '  detail: ',trim(snrt_spectral_contract_error_message)
+        nml_ok=.false.
+     else if(snrt_candidate_diagnostic_min==1.and. &
+          trim(snrt_spectral_contract_status)/=snrt_spectral_status_candidate)then
+        if(myid==1)write(*,'(A)')'SNRT restricted candidate request does not match loaded candidate identity'
+        nml_ok=.false.
+     else if(myid==1.and.snrt_candidate_diagnostic_min==1)then
+        write(*,'(A,A,A,A)')'SNRT startup accepted restricted diagnostic only: status=', &
+             trim(snrt_spectral_contract_status),' source=',trim(snrt_spectral_contract_source_id)
+     else if(myid==1)then
+        write(*,'(A,A,A,A)') 'SNRT startup spectral contract admitted: status=', &
+             trim(snrt_spectral_contract_status),' source=',trim(snrt_spectral_contract_source_id)
+     end if
+     call stellar_sed_load(agn_contract_error)
+     if(agn_contract_error==0.and.parsec_sed_enabled)then
+#ifdef PHASE0_STELLAR_ENRICHMENT
+        call phase0_bind_radiation(agn_contract_error)
+#else
+        agn_contract_error=1
+#endif
+     endif
+     if(agn_contract_error/=0)then
+        if(myid==1)write(*,*)'SNRT stellar SED rejected: check table, IMF and common transport identity'
+        nml_ok=.false.
+     endif
+     stellar_requested_local=merge(1,0,stellar_sed_enabled)
+     stellar_requested_min=stellar_requested_local
+     stellar_requested_max=stellar_requested_local
+#ifndef WITHOUTMPI
+     call MPI_ALLREDUCE(stellar_requested_local,stellar_requested_min,1,MPI_INTEGER,MPI_MIN,MPI_COMM_WORLD,ierr)
+     call MPI_ALLREDUCE(stellar_requested_local,stellar_requested_max,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,ierr)
+#endif
+     if(stellar_requested_min/=stellar_requested_max)then
+        if(myid==1)write(*,*)'SNRT stellar SED enable must agree across MPI ranks'
+        nml_ok=.false.
+     endif
+     if(stellar_requested_min==1.and.stellar_requested_max==1)then
+        call stellar_sed_consensus(agn_contract_error)
+        if(agn_contract_error/=0)then
+           if(myid==1)write(*,*)'SNRT stellar SED values must agree across MPI ranks'
+           nml_ok=.false.
+        endif
+     endif
+     if(stellar_sed_enabled)then
+        if(.not.star.or..not.metal.or.trim(outformat)/='hdf5')then
+           if(myid==1)write(*,*)'SNRT stellar source requires star, metal and HDF5 output'
+           nml_ok=.false.
+        endif
+        if(nrestart>0.and.trim(informat)/='hdf5')nml_ok=.false.
+#ifndef HDF5
+        nml_ok=.false.
+#endif
+        if(myid==1)write(*,'(A,A)')'SNRT stellar SED photon rates per INITIAL Msun: ', &
+             trim(snrt_spectral_contract_status)
+        if(myid==1)call stellar_sed_report()
+     endif
+     call snrt_secondary_tables_load_from_environment(snrt_thermochemistry_error)
+     if (snrt_thermochemistry_error/=snrt_thermochemistry_ok .or. &
+          .not.snrt_secondary_tables_loaded) then
+        if(myid==1)write(*,'(A,I0,A,A)') &
+             'SNRT startup rejected thermochemistry contract: error=', &
+             snrt_thermochemistry_error,' (', &
+             trim(snrt_thermochemistry_error_name(snrt_thermochemistry_error))//')'
+        if(myid==1 .and. len_trim(snrt_thermochemistry_error_message)>0) &
+             write(*,'(A,A)') '  detail: ',trim(snrt_thermochemistry_error_message)
+        nml_ok=.false.
+     else if(myid==1)then
+        write(*,'(A,A,A,A)') 'SNRT startup thermochemistry contract admitted: source=', &
+             trim(snrt_secondary_loaded_source_id),' upstream=', &
+             trim(snrt_secondary_loaded_upstream_commit)
+     end if
+     ! A supplied dust contract must never be silently ignored.  Candidate
+     ! contracts remain available for inspection in the legacy profile.  The
+     ! DUST_LIVE requires an admitted version-2 contract: physical approval
+     ! or an explicitly opted-in, labelled nonproduction reference control.
+     snrt_dust_contract_env = ''
+     call get_environment_variable('SNRT_DUST_CONTRACT', snrt_dust_contract_env, &
+          length=snrt_dust_contract_env_length)
+     if (snrt_dust_contract_env_length > 0) then
+        call snrt_dust_contract_load_from_environment(snrt_dust_contract_error)
+        if (snrt_dust_contract_error/=0 .or. .not.snrt_dust_contract_loaded) then
+           if(myid==1)write(*,'(A,I0,A,A)') &
+                'SNRT startup rejected dust contract: error=', &
+                snrt_dust_contract_error,' (', &
+                trim(snrt_dust_contract_error_name(snrt_dust_contract_error))//')'
+           if(myid==1 .and. len_trim(snrt_dust_contract_error_message)>0) &
+                write(*,'(A,A)') '  detail: ',trim(snrt_dust_contract_error_message)
+           nml_ok=.false.
+        else if (snrt_dust_contract_runtime_allowed) then
+#ifdef DUST_LIVE
+           if(cosmo.and.(.not.dust_mass_enabled.or.snrt_dust_contract_version/=4.or. &
+                .not.snrt_dust_contract_exchange_enabled))then
+              nml_ok=.false.
+              if(myid==1)write(*,'(A)')'Cosmological IR requires live dust mass and a v4 gas-exchange contract'
+           endif
+           if(snrt_dust_contract_version>=3)then
+              if(levelmin/=nlevelmax)then
+                 call get_environment_variable('SNRT_RT_LEVEL',snrt_dust_contract_env, &
+                      length=snrt_dust_contract_env_length)
+                 if(snrt_dust_contract_env_length>0)then
+                    nml_ok=.false.
+                    if(myid==1)write(*,'(A)')'SNRT IR AMR requires all levels: unset SNRT_RT_LEVEL'
+                 end if
+              end if
+              ! Cosmological material eligibility is checked by read_hydro_params;
+              ! retain the IR layout/output constraints independently here.
+              if(nremap/=0.or.trim(outformat)/='hdf5')then
+                 if(myid==1)write(*,'(A)') &
+                      'SNRT IR requires nremap=0 and HDF5 output'
+                 nml_ok=.false.
+              else if(levelmin/=nlevelmax.and..not.snrt_dust_contract_reference_control)then
+                 if(myid==1)write(*,'(A)')'SNRT IR AMR qualification is reference-control only'
+                 nml_ok=.false.
+              else
+                 if(myid==1)write(*,'(A)')'SNRT live IR enabled; physical input approval still applies'
+                 if(myid==1.and.snrt_dust_contract_reference_control) &
+                      write(*,'(A)')'SNRT live IR reference control: NONPRODUCTION'
+              end if
+              if(nrestart>0.and.trim(informat)/='hdf5')then
+                 nml_ok=.false.
+                 if(myid==1)write(*,'(A)')'SNRT IR restart requires informat=hdf5'
+              end if
+#ifndef HDF5
+              nml_ok=.false.
+              if(myid==1)write(*,'(A)')'SNRT IR requires HDF5 build for persistent radiation'
+#endif
+           else if(myid==1)then
+              if(snrt_dust_contract_reference_control)then
+                 write(*,'(A)') 'SNRT startup admitted DUST_LIVE reference control: NONPRODUCTION'
+              else
+                 write(*,'(A)') 'SNRT startup admitted approved DUST_LIVE contract'
+              end if
+           end if
+#else
+           if(myid==1)write(*,'(A)') &
+                'SNRT startup rejected runtime dust contract: live dust receiver is not wired'
+           nml_ok=.false.
+#endif
+        else
+#ifdef DUST_LIVE
+           if(myid==1)write(*,'(A)') &
+                'SNRT startup rejected dust contract: DUST_LIVE requires admitted version-2 opacity/thermal data'
+           nml_ok=.false.
+#else
+           if(myid==1)write(*,'(A)') &
+                'SNRT dust contract loaded for inspection only; live dust remains ZERO_SCAFFOLD'
+#endif
+        end if
+#ifdef DUST_LIVE
+     else
+        if(myid==1)write(*,'(A)') &
+             'SNRT startup rejected: DUST_LIVE requires SNRT_DUST_CONTRACT'
+        nml_ok=.false.
+#endif
+     end if
+  end if
+#endif
+
+#ifdef SNRT
+  ! Dust mass/thermal evolution is separate from local photon transport.
+  ! It still needs admitted v4 material data for the injection-energy
+  ! closure, while radiative dust submodels are checked against the selector.
+  if(dust_mass_enabled.and..not.snrt_transport_selected())then
+     snrt_dust_contract_env=''
+     call get_environment_variable('SNRT_DUST_CONTRACT',snrt_dust_contract_env, &
+          length=snrt_dust_contract_env_length)
+     if(snrt_dust_contract_env_length<=0)then
+        if(myid==1)write(*,'(A)')'Dust mass without local RT requires SNRT_DUST_CONTRACT v4 material data.'
+        nml_ok=.false.
+     else
+        call snrt_dust_contract_load_from_environment(snrt_dust_contract_error)
+        if(snrt_dust_contract_error/=0.or..not.snrt_dust_contract_loaded.or. &
+             .not.snrt_dust_contract_runtime_allowed.or.snrt_dust_contract_version/=4)then
+           if(myid==1)write(*,'(A)') &
+                'Radiation-free dust/CHIMES startup rejected: require admitted SNRT_DUST_CONTRACT v4 material data.'
+           nml_ok=.false.
+        else if(myid==1)then
+           write(*,'(A)')'Dust material contract admitted independently of local photon transport.'
+        endif
+     endif
+  endif
+#endif
+
+  ! The comparison profile is opt-in and rank-uniform. Accepted receipts
+  ! are replicated; photon ownership and final consumption are collective.
+  agn_model_local=snrt_agn_model()
+  agn_model_min=agn_model_local; agn_model_max=agn_model_local
+#ifndef WITHOUTMPI
+  call MPI_ALLREDUCE(agn_model_local,agn_model_min,1,MPI_INTEGER,MPI_MIN,MPI_COMM_WORLD,ierr)
+  call MPI_ALLREDUCE(agn_model_local,agn_model_max,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,ierr)
+#endif
+  if(agn_model_min<0.or.agn_model_min/=agn_model_max)then
+     if(myid==1)write(*,*) 'Unknown or rank-inconsistent SNRT_AGN_MODEL'
+     nml_ok=.false.
+  endif
+  agn_snrt_built=.false.
+#ifdef SNRT
+  agn_snrt_built=.true.
+#endif
+  if(agn_model_max==snrt_agn_model_reference)then
+     if(.not.snrt_agn_reference_config_ok(agn_snrt_built,snrt_transport_selected(),hydro,sink,bondi, &
+          sink_AGN,mad_jet,ndim,nener,ncpu,nrestart,X_floor))then
+        if(myid==1)write(*,*) 'partition_reference_v1 requires 3D NENER=0 non-MAD Bondi + RT + AGN'
+        nml_ok=.false.
+     endif
+#ifdef SNRT
+     call snrt_spectral_contract_load_from_environment(agn_contract_error)
+     if(agn_contract_error/=0.or. &
+          (.not.snrt_spectral_contract_runtime_allowed.and.snrt_candidate_diagnostic_min/=1).or. &
+          (trim(snrt_spectral_contract_status)/='reference_control'.and. &
+           .not.(snrt_candidate_diagnostic_min==1.and. &
+                 trim(snrt_spectral_contract_status)==snrt_spectral_status_candidate)))then
+        if(myid==1)write(*,*) 'partition_reference_v1 requires explicitly enabled reference_control SED'
+        nml_ok=.false.
+     endif
+#endif
+  endif
+  call snrt_agn_admit_reference(nml_ok.and.agn_model_local==snrt_agn_model_reference)
+#ifdef SNRT
+  if(dust_mass_enabled)then
+     block
+       real(dp)::dust_u
+       integer::dust_status
+       call dust_injection_specific_energy(dust_u,dust_status)
+       if(dust_status/=0)then
+          if(myid==1)write(*,*)'ERROR: dust mass evolution requires an admitted v4 material contract covering injection temperature'
+          nml_ok=.false.
+       endif
+     end block
+  endif
+#endif
+  if(myid==1)then
+     write(*,'(A,L1,A,ES12.4,A,L1)')'Physics switches: Haardt-Madau UV=',haardt_madau, &
+          ' J21=',J21,' self-shielding=',self_shielding
+     write(*,'(A,L1)')'  RAMSES non-equilibrium chemistry (neq_chem)=',neq_chem
+#ifdef SNRT
+     write(*,'(A,L1)')'  Dust mass/thermal evolution (dust_mass_enabled)=',dust_mass_enabled
+#endif
+  endif
+  if(nml_ok.and.agn_model_local==snrt_agn_model_reference.and.myid==1)write(*,*) &
+       'SNRT_AGN_MODEL=partition_reference_v1 comparison only; mechanical shares high=0.15 low=1; MAD excluded'
 
   if(.not. nml_ok)then
      if(myid==1)write(*,*)'Too many errors in the namelist'

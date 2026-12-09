@@ -32,6 +32,7 @@ subroutine newdt_fine(ilevel)
 #endif
 
   real(kind=8)::dt_loc,dt_all,ekin_loc,ekin_all,dt_acc_min,dt_to_out,tau_out
+  real(kind=8)::dt_match_floor
   real(kind=8)::idt_loc,iekin_loc
   real(kind=8)::jdt_loc,jekin_loc
   real(dp)::tff,fourpi,threepi2
@@ -41,6 +42,9 @@ subroutine newdt_fine(ilevel)
   real(dp)::dtheta_max,c1_max,eps_c1,dt_qp
   logical::highest_level
   real(dp)::sidm_dt_before,sidm_dt_candidate
+  integer::sidm_dt_invalid
+  real(dp)::sidm_scale_l,sidm_scale_t,sidm_scale_d,sidm_scale_v
+  real(dp)::sidm_scale_nH,sidm_scale_T2,sidm_dt_rate
 
   if(numbtot(1,ilevel)==0)return
   if(verbose)write(*,111)ilevel
@@ -91,6 +95,16 @@ subroutine newdt_fine(ilevel)
         ! Cross the comparison threshold by round-off only, so dump_all
         ! reliably advances iout while the written epoch remains the target.
         dt_to_out=(tau_out-t)*(1.0d0+1.0d-12)
+        ! A relative epsilon can leave this candidate below the smallest
+        ! representable increment in update_time, especially after AMR
+        ! subcycling.  Floor only the output-alignment candidate: physical
+        ! timestep constraints remain authoritative when candidates are
+        ! combined below.
+        dt_match_floor=2.0d0*(nearest(t,1.0d0)-t)
+        do ilev=levelmin,nlevelmax-1
+           dt_match_floor=dt_match_floor*dble(max(1,nsubcycle(ilev)))
+        end do
+        dt_to_out=max(dt_to_out,dt_match_floor)
         if(dt_to_out>0.0d0) dtnew(ilevel)=MIN(dtnew(ilevel),dt_to_out)
      end if
   end if
@@ -264,7 +278,18 @@ subroutine newdt_fine(ilevel)
   ! SIDM timestep constraint: keep P_scatter < sidm_courant
   ! SIDM_DT_DIAGNOSTIC_BEGIN
   if(sidm .and. sidm_estimator_diagnostics) sidm_dt_before=dtnew(ilevel)
-  if(sidm .and. sidm_Pmax(ilevel) > 0.0d0) then
+  ! The guard records a physical rate over the entire preceding interval;
+  ! its per-substep Pmax must never be treated as a whole-step probability.
+  if(sidm .and. sidm_probability_guard .and. sidm_rate_bound(ilevel)>0.0d0) then
+     call units(sidm_scale_l,sidm_scale_t,sidm_scale_d,sidm_scale_v, &
+          & sidm_scale_nH,sidm_scale_T2)
+     call sidm_probability_timestep(sidm_rate_bound(ilevel),sidm_scale_t, &
+          & sidm_courant,sidm_dt_rate,sidm_dt_invalid)
+     if(sidm_dt_invalid/=0) &
+          call sidm_probability_guard_abort('invalid probability timestep bound')
+     dtnew(ilevel)=min(dtnew(ilevel),sidm_dt_rate)
+  end if
+  if(sidm .and. .not.sidm_probability_guard .and. sidm_Pmax(ilevel) > 0.0d0) then
      dtnew(ilevel) = MIN(dtnew(ilevel), &
           sidm_courant / sidm_Pmax(ilevel) * dtold(ilevel))
   end if

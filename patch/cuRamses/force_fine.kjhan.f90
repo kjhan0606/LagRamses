@@ -246,7 +246,8 @@ subroutine force_gradient_hybrid(ilevel, icount, ncache)
   end if
 
   !$omp parallel private(igrid, ngrid, stream_slot, gs)
-  stream_slot = cuda_acquire_stream_c()
+  stream_slot = -1
+  if (gpu_poisson) stream_slot = cuda_acquire_stream_c()
   if (stream_slot >= 0) then
      gs => force_gstates(stream_slot)
      call force_gstate_ensure(gs, FORCE_SUPER_SIZE)
@@ -664,11 +665,25 @@ subroutine compute_mond_phantom_density(ilevel, is_aqual)
   real(dp)::g_ext_code(1:3)
   real(dp)::dx,scale,dx_loc,fourpi
   integer::nx_loc
-  integer::ig_left,ig_right,ih_left,ih_right
+  integer::ig_left,ig_right
   integer::ind_nb_left,ind_nb_right
   real(dp)::gnorm_nb,x_nb,func_m1
   real(dp)::h_right,h_left,div_h
   logical::skip_cell
+
+  ! Opt-in, single-rank source audit for the uniform QUMOND solver gate.
+  ! The physics update below is unchanged when the diagnostic is enabled.
+  logical::diag_enabled
+  character(len=8)::diag_env
+  character(len=18)::diag_name
+  integer::diag_status,diag_i,diag_igrid,diag_ind,diag_idim,diag_dir
+  integer::diag_missing_cell,diag_nb(0:twondim),diag_field,diag_sample
+  integer::diag_sample_i(3),diag_sample_ind(3)
+  integer(kind=8)::diag_ncell,diag_skipped,diag_missing_faces
+  real(dp),allocatable::diag_rho_before(:,:)
+  real(dp)::diag_sum(3),diag_sum2(3),diag_min(3),diag_max(3),diag_vals(3)
+  real(dp)::diag_old,diag_new,diag_ph,diag_x(3),diag_d2,diag_best_d2(3)
+  real(dp)::diag_target(3,3)
 
   integer,dimension(1:3,1:2,1:8)::ggg,hhh
   integer,dimension(1:nvector)::ind_grid_w,ind_cell_w
@@ -700,9 +715,40 @@ subroutine compute_mond_phantom_density(ilevel, is_aqual)
   ggg(3,1,1:8)=(/5,5,5,5,0,0,0,0/); hhh(3,1,1:8)=(/5,6,7,8,1,2,3,4/)
   ggg(3,2,1:8)=(/0,0,0,0,6,6,6,6/); hhh(3,2,1:8)=(/5,6,7,8,1,2,3,4/)
 
+  diag_env=''
+  call get_environment_variable('RAMSES_QUMOND_SOURCE_DIAG',diag_env,status=diag_status)
+  diag_enabled=(diag_status==0 .and. trim(diag_env)=='1' .and. .not.is_aqual)
+  if(diag_enabled) then
+     if(ncpu/=1) then
+        if(myid==1) write(*,'(A)') ' [QUMOND_SOURCE_DIAG] requires one MPI rank'
+        call clean_stop
+     end if
+     allocate(diag_rho_before(ncache,twotondim))
+     diag_ncell=int(ncache,8)*int(twotondim,8)
+     diag_skipped=0_8
+     diag_missing_faces=0_8
+     do diag_i=1,ncache
+        diag_igrid=active(ilevel)%igrid(diag_i)
+        diag_nb(0)=diag_igrid
+        do diag_dir=1,2*ndim
+           diag_nb(diag_dir)=morton_nbor_grid(diag_igrid,ilevel,diag_dir)
+        end do
+        do diag_ind=1,twotondim
+           diag_rho_before(diag_i,diag_ind)=rho(ICELL_OF(diag_igrid,diag_ind))
+           diag_missing_cell=0
+           do diag_idim=1,ndim
+              if(diag_nb(ggg(diag_idim,1,diag_ind))==0) diag_missing_cell=diag_missing_cell+1
+              if(diag_nb(ggg(diag_idim,2,diag_ind))==0) diag_missing_cell=diag_missing_cell+1
+           end do
+           if(diag_missing_cell>0) diag_skipped=diag_skipped+1_8
+           diag_missing_faces=diag_missing_faces+int(diag_missing_cell,8)
+        end do
+     end do
+  end if
+
 !$omp parallel do private(igrid,ngrid,i,ind,idim, &
 !$omp&  ind_grid_w,ind_cell_w,igridn_w, &
-!$omp&  ig_left,ig_right,ih_left,ih_right, &
+!$omp&  ig_left,ig_right, &
 !$omp&  ind_nb_left,ind_nb_right, &
 !$omp&  gnorm_nb,x_nb,func_m1, &
 !$omp&  h_right,h_left,div_h,skip_cell) schedule(dynamic)
@@ -746,11 +792,11 @@ subroutine compute_mond_phantom_density(ilevel, is_aqual)
            do idim=1,ndim
               ig_left =ggg(idim,1,ind)
               ig_right=ggg(idim,2,ind)
-              ih_left = ICELL_OF(1,hhh(idim,1,ind))-1
-              ih_right = ICELL_OF(1,hhh(idim,2,ind))-1
-
-              ind_nb_left =igridn_w(i,ig_left )+ih_left
-              ind_nb_right=igridn_w(i,ig_right)+ih_right
+              ! Cell storage is blocked in groups of amr_block_size grids.
+              ! A grid index plus a child offset addresses the wrong cell
+              ! outside the first block.
+              ind_nb_left =ICELL_OF(igridn_w(i,ig_left ),hhh(idim,1,ind))
+              ind_nb_right=ICELL_OF(igridn_w(i,ig_right),hhh(idim,2,ind))
 
               ! Left neighbor
               gnorm_nb = sqrt((f(ind_nb_left,1)+g_ext_code(1))**2 &
@@ -790,6 +836,75 @@ subroutine compute_mond_phantom_density(ilevel, is_aqual)
         end do  ! i
      end do  ! ind
   end do  ! igrid
+
+  if(diag_enabled) then
+     diag_sum=0d0
+     diag_sum2=0d0
+     diag_min=huge(1d0)
+     diag_max=-huge(1d0)
+     diag_best_d2=huge(1d0)
+     diag_sample_i=0
+     diag_sample_ind=0
+     diag_target(:,1)=(/0.58d0,0.50d0,0.50d0/)
+     diag_target(:,2)=(/0.50d0,0.50d0,0.70d0/)
+     diag_target(:,3)=(/0.68d0,0.68d0,0.68d0/)
+     do diag_i=1,ncache
+        diag_igrid=active(ilevel)%igrid(diag_i)
+        do diag_ind=1,twotondim
+           diag_old=diag_rho_before(diag_i,diag_ind)
+           diag_new=rho(ICELL_OF(diag_igrid,diag_ind))
+           diag_ph=diag_new-diag_old
+           diag_vals=(/diag_old,diag_ph,diag_new/)
+           diag_sum=diag_sum+diag_vals
+           diag_sum2=diag_sum2+diag_vals**2
+           diag_min=min(diag_min,diag_vals)
+           diag_max=max(diag_max,diag_vals)
+           diag_x(1)=xg(diag_igrid,1)+(dble(mod(diag_ind-1,2))-0.5d0)*dx
+           diag_x(2)=xg(diag_igrid,2)+(dble(mod((diag_ind-1)/2,2))-0.5d0)*dx
+           diag_x(3)=xg(diag_igrid,3)+(dble((diag_ind-1)/4)-0.5d0)*dx
+           do diag_sample=1,3
+              diag_d2=sum((diag_x-diag_target(:,diag_sample))**2)
+              if(diag_d2<diag_best_d2(diag_sample)) then
+                 diag_best_d2(diag_sample)=diag_d2
+                 diag_sample_i(diag_sample)=diag_i
+                 diag_sample_ind(diag_sample)=diag_ind
+              end if
+           end do
+        end do
+     end do
+     write(*,'(A,I0,A,I0,A,ES18.10,A,ES18.10)') &
+          ' [QUMOND_SOURCE_DIAG] step=',nstep_coarse,' level=',ilevel, &
+          ' a0_code=',a0_code,' fourpi=',fourpi
+     write(*,'(A,4(1X,I0))') &
+          ' [QUMOND_SOURCE_DIAG] cells updated skipped missing_faces=', &
+          diag_ncell,diag_ncell-diag_skipped,diag_skipped,diag_missing_faces
+     do diag_field=1,3
+        select case(diag_field)
+        case(1); diag_name='newtonian_source'
+        case(2); diag_name='phantom_source'
+        case(3); diag_name='combined_source'
+        end select
+        write(*,'(A,A,A,4(1X,ES18.10))') &
+             ' [QUMOND_SOURCE_DIAG] ',trim(diag_name),' mean rms min max=', &
+             diag_sum(diag_field)/dble(diag_ncell), &
+             sqrt(diag_sum2(diag_field)/dble(diag_ncell)), &
+             diag_min(diag_field),diag_max(diag_field)
+     end do
+     do diag_sample=1,3
+        diag_i=diag_sample_i(diag_sample)
+        diag_ind=diag_sample_ind(diag_sample)
+        diag_igrid=active(ilevel)%igrid(diag_i)
+        diag_x(1)=xg(diag_igrid,1)+(dble(mod(diag_ind-1,2))-0.5d0)*dx
+        diag_x(2)=xg(diag_igrid,2)+(dble(mod((diag_ind-1)/2,2))-0.5d0)*dx
+        diag_x(3)=xg(diag_igrid,3)+(dble((diag_ind-1)/4)-0.5d0)*dx
+        diag_old=diag_rho_before(diag_i,diag_ind)
+        diag_new=rho(ICELL_OF(diag_igrid,diag_ind))
+        write(*,'(A,I0,A,3(1X,ES17.9),A,3(1X,ES17.9))') &
+             ' [QUMOND_SOURCE_DIAG] sample=',diag_sample,' xyz=',diag_x, &
+             ' rho_N/ph/rho_sum=',diag_old,diag_new-diag_old,diag_new
+     end do
+     deallocate(diag_rho_before)
+  end if
 
 end subroutine compute_mond_phantom_density
 !#########################################################
@@ -989,8 +1104,13 @@ subroutine compute_fifth_force(ilevel, factor)
   use amr_commons
   use poisson_commons
   use morton_hash
+  use iso_fortran_env, only: int32, int64
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
 #include "amr_index.h"
   implicit none
+#ifndef WITHOUTMPI
+  include 'mpif.h'
+#endif
   integer,intent(in)::ilevel
   real(dp),intent(in)::factor
   !-------------------------------------------------------
@@ -1009,6 +1129,21 @@ subroutine compute_fifth_force(ilevel, factor)
   integer,dimension(1:nvector)::ind_grid_w,ind_cell_w
   integer,dimension(1:nvector,0:twondim)::igridn_w
 
+  ! [DE] Paper-I diagnostic: disabled unless the same environment is supplied to
+  ! every MPI rank. Capture the first eligible solve ONCE per level/process.
+  ! No new namelist or force arithmetic; only owned active cells are sampled.
+  logical,save::p1_initialized=.false.,p1_enabled=.false.
+  logical,save::p1_done(1:MAXLEVEL)=.false.
+  character(len=4000),save::p1_dir=''
+  real(dp),save::p1_min_a=0d0
+  logical::p1_capture
+  integer::p1_row,p1_axis,p1_bit
+  integer(int64)::p1_nlocal,p1_nglobal
+  integer(int64),parameter::p1_max_cells=134217728_int64 ! 512^3, per level
+  real(dp),allocatable::p1_samples(:,:)
+  real(dp)::p1_skip(3)
+  character(len=4096)::p1_path
+
   ! NOTE: no early return on ncache==0 — the final make_virtual_fine_dp
   ! must be entered by every rank (matched communication)
   ncache=active(ilevel)%ngrid
@@ -1017,6 +1152,8 @@ subroutine compute_fifth_force(ilevel, factor)
   nx_loc=(icoarse_max-icoarse_min+1)
   scale=boxlen/dble(nx_loc)
   dx_loc=dx*scale
+
+  call paper1_capture_begin
 
   ! Neighbor lookup tables (left=1, right=2)
   ggg(1,1,1:8)=(/1,0,1,0,1,0,1,0/); hhh(1,1,1:8)=(/2,1,4,3,6,5,8,7/)
@@ -1029,7 +1166,8 @@ subroutine compute_fifth_force(ilevel, factor)
 !$omp parallel do private(igrid,ngrid,i,ind,idim, &
 !$omp&  ind_grid_w,ind_cell_w,igridn_w, &
 !$omp&  ig_left,ig_right,ih_left,ih_right, &
-!$omp&  ind_nb_left,ind_nb_right,grad_u,u_cen,u_left,u_right) schedule(static)
+!$omp&  ind_nb_left,ind_nb_right,grad_u,u_cen,u_left,u_right, &
+!$omp&  p1_row,p1_axis,p1_bit) schedule(static)
   do igrid=1,ncache,nvector
      ngrid=MIN(nvector,ncache-igrid+1)
      do i=1,ngrid
@@ -1054,30 +1192,43 @@ subroutine compute_fifth_force(ilevel, factor)
 
         do i=1,ngrid
            u_cen = scalar_gr(ind_cell_w(i))
+           if(p1_capture)then
+              p1_row=(igrid+i-2)*twotondim+ind
+              do p1_axis=1,3
+                 p1_bit=ibits(ind-1,p1_axis-1,1)
+                 p1_samples(p1_axis,p1_row)= &
+                      & (xg(ind_grid_w(i),p1_axis)+(dble(p1_bit)-0.5d0)*dx-p1_skip(p1_axis))*scale
+              end do
+              p1_samples(4,p1_row)=rho(ind_cell_w(i))
+              p1_samples(5,p1_row)=u_cen
+              p1_samples(6,p1_row)=merge(1d0,0d0,son(ind_cell_w(i))==0)
+           end if
            do idim=1,ndim
               ig_left =ggg(idim,1,ind)
               ig_right=ggg(idim,2,ind)
-              ih_left = ICELL_OF(1,hhh(idim,1,ind))-1
-              ih_right = ICELL_OF(1,hhh(idim,2,ind))-1
-
               ! Same-level neighbours are already cached above.  The old
               ! path decoded the cell Morton coordinate and performed a
               ! hash lookup six times per active cell even on a complete
               ! uniform level.  Retain parent-CIC only for a genuinely
               ! missing AMR neighbour.
               if(igridn_w(i,ig_left)>0) then
-                 u_left=scalar_gr(igridn_w(i,ig_left)+ih_left)
+                 ! [DE] Blocked cell layout is not grid+child_offset.
+                 u_left=scalar_gr(ICELL_OF(igridn_w(i,ig_left),hhh(idim,1,ind)))
               else
                  call scalar_sample_axis( &
                       & ind_grid_w(i),ind,ilevel,idim,-1,u_cen,u_left)
               end if
               if(igridn_w(i,ig_right)>0) then
-                 u_right=scalar_gr(igridn_w(i,ig_right)+ih_right)
+                 u_right=scalar_gr(ICELL_OF(igridn_w(i,ig_right),hhh(idim,2,ind)))
               else
                  call scalar_sample_axis( &
                       & ind_grid_w(i),ind,ilevel,idim,1,u_cen,u_right)
               end if
               grad_u=(u_right-u_left)/(2d0*dx_loc)
+              if(p1_capture)then
+                 p1_samples(6+idim,p1_row)=f(ind_cell_w(i),idim)
+                 p1_samples(9+idim,p1_row)=factor*grad_u
+              end if
               f(ind_cell_w(i),idim) = f(ind_cell_w(i),idim) + factor * grad_u
            end do
         end do
@@ -1090,6 +1241,116 @@ subroutine compute_fifth_force(ilevel, factor)
   do idim=1,ndim
      call make_virtual_fine_dp(f(1,idim),ilevel)
   end do
+
+  if(p1_capture)call paper1_capture_write
+
+contains
+
+  subroutine paper1_capture_fail(message)
+    character(len=*),intent(in)::message
+    write(*,'(A,I0,2A)')' PAPER1_FORCE_DIAG rank ',myid,': ',trim(message)
+    call scalar_solver_abort
+    stop 92
+  end subroutine paper1_capture_fail
+
+  subroutine paper1_capture_begin
+    character(len=128)::env_value
+    integer::env_status,env_length,ios,info,present_local,present_global
+    logical::exists
+
+    p1_capture=.false.
+    if(.not.p1_initialized)then
+       p1_initialized=.true.
+       call get_environment_variable('PAPER1_FORCE_DIAG_DIR',p1_dir,length=env_length,status=env_status)
+       if(env_status==1.or.env_length==0)return
+       if(env_status/=0)call paper1_capture_fail('invalid or overlong PAPER1_FORCE_DIAG_DIR')
+       if(len_trim(p1_dir)==0.or.p1_dir(1:1)/='/') &
+            & call paper1_capture_fail('PAPER1_FORCE_DIAG_DIR must be an existing absolute directory')
+       p1_enabled=.true.
+       call get_environment_variable('PAPER1_FORCE_DIAG_MIN_A',env_value,length=env_length,status=env_status)
+       if(env_status/=1.and.env_length>0)then
+          if(env_status/=0)call paper1_capture_fail('invalid PAPER1_FORCE_DIAG_MIN_A')
+          read(env_value,*,iostat=ios)p1_min_a
+          if(ios/=0)call paper1_capture_fail('cannot parse PAPER1_FORCE_DIAG_MIN_A')
+          if(.not.ieee_is_finite(p1_min_a).or.p1_min_a<0d0) &
+               & call paper1_capture_fail('PAPER1_FORCE_DIAG_MIN_A must be finite and nonnegative')
+       end if
+    end if
+    if(.not.p1_enabled)return
+    if(ndim/=3.or.storage_size(0.0_dp)/=64)call paper1_capture_fail('requires 3D and float64')
+    if(ilevel<1.or.ilevel>MAXLEVEL)call paper1_capture_fail('invalid capture level')
+    if(p1_done(ilevel))return
+    if(.not.ieee_is_finite(aexp))call paper1_capture_fail('nonfinite solve scale factor')
+    if(aexp<p1_min_a)return
+    ! The saved pre-addition vector is Newtonian only for unmixed f(R).
+    if(.not.use_fR.or.use_nDGP.or.use_mond.or.use_coupled_de.or. &
+         & use_symmetron.or.use_dilaton.or.use_galileon) &
+         & call paper1_capture_fail('capture requires unmixed f(R) physics')
+    if(ncpu>999999)call paper1_capture_fail('rank count exceeds filename contract')
+
+    p1_nlocal=int(ncache,int64)*int(twotondim,int64)
+#ifndef WITHOUTMPI
+    call MPI_ALLREDUCE(p1_nlocal,p1_nglobal,1,MPI_INTEGER8,MPI_SUM,MPI_COMM_WORLD,info)
+#else
+    p1_nglobal=p1_nlocal
+#endif
+    if(p1_nglobal>p1_max_cells)call paper1_capture_fail('capture exceeds the 512^3 global-cell pilot cap')
+    write(p1_path,'(A,"/force_rank",I6.6,"_level",I3.3,".bin")')trim(p1_dir),myid,ilevel
+    inquire(file=trim(p1_path),exist=exists,iostat=ios)
+    if(ios/=0)call paper1_capture_fail('cannot inspect capture destination')
+    present_local=merge(1,0,exists)
+#ifndef WITHOUTMPI
+    call MPI_ALLREDUCE(present_local,present_global,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
+#else
+    present_global=present_local
+#endif
+    if(present_global/=0)call paper1_capture_fail('capture file already exists; refusing overwrite')
+    allocate(p1_samples(12,int(p1_nlocal)),stat=ios)
+    if(ios/=0)call paper1_capture_fail('cannot allocate bounded capture buffer')
+    p1_skip=(/dble(icoarse_min),dble(jcoarse_min),dble(kcoarse_min)/)
+    p1_capture=.true.
+  end subroutine paper1_capture_begin
+
+  subroutine paper1_capture_write
+    integer::writer,unit_diag,ios,info,first,last
+    integer(int32)::header_i4(8)
+    integer(int64)::header_i8(4)
+    real(dp)::header_r8(6)
+    ! Native-endian stream (no Fortran record markers), fixed 128-byte header:
+    ! magic[16]; i4[8]: version,endian-marker,rank,ncpu,ndim,level,ncol,reserved;
+    ! i8[4]: local cells,global cells,nstep,nstep_coarse;
+    ! r8[6]: a,factor,Lbox[Mpc/h],boxlen,dx_loc,min_a.
+    ! Then local_cells rows of 12 float64: x,y,z,rho,scalar,leaf,FN[3],F5[3].
+    ! Coordinates are cell centres in code-box units, including nonleaf cells.
+    ! Empty ranks still write a header. No cell-formatted I/O or ghost rows.
+    header_i4=[1_int32,16909060_int32,int(myid,int32),int(ncpu,int32), &
+         & int(ndim,int32),int(ilevel,int32),12_int32,0_int32]
+    header_i8=[p1_nlocal,p1_nglobal,int(nstep,int64),int(nstep_coarse,int64)]
+    header_r8=[aexp,factor,boxlen_ini,boxlen,dx_loc,p1_min_a]
+    do writer=1,ncpu
+       if(myid==writer)then
+          open(newunit=unit_diag,file=trim(p1_path),access='stream',form='unformatted', &
+               & status='new',action='write',iostat=ios)
+          if(ios/=0)call paper1_capture_fail('cannot exclusively create '//trim(p1_path))
+          write(unit_diag,iostat=ios)'P1_FORCE_DIAG_V1',header_i4,header_i8,header_r8
+          if(ios/=0)call paper1_capture_fail('capture header write failed')
+          do first=1,int(p1_nlocal),65536
+             last=min(first+65535,int(p1_nlocal))
+             write(unit_diag,iostat=ios)p1_samples(:,first:last)
+             if(ios/=0)call paper1_capture_fail('capture payload write failed')
+          end do
+          close(unit_diag,iostat=ios)
+          if(ios/=0)call paper1_capture_fail('capture close failed')
+       end if
+#ifndef WITHOUTMPI
+       call MPI_BARRIER(MPI_COMM_WORLD,info)
+#endif
+    end do
+    p1_done(ilevel)=.true.
+    deallocate(p1_samples)
+    if(myid==1)write(*,'(A,I0,A,ES24.16,A,I0)') &
+         & ' PAPER1_FORCE_DIAG captured level ',ilevel,' a=',aexp,' cells=',p1_nglobal
+  end subroutine paper1_capture_write
 
 end subroutine compute_fifth_force
 
@@ -1286,6 +1547,40 @@ logical function level_fft_ok(ilevel)
   end if
   level_fft_ok = .true.
 end function level_fft_ok
+
+! The other scalar models retain their domain-level eligibility rule.
+! f(R) may also use the existing Helmholtz engine on a refined level when
+! that level covers the ENTIRE periodic box. A partly refined AMR patch
+! needs a boundary-aware solver; zero-filling it is not a periodic solve.
+logical function fR_level_fft_ok(ilevel)
+  use amr_commons
+  implicit none
+  integer,intent(in)::ilevel
+  integer::l
+  integer(i8b)::expected_grids,ntot
+  logical,external::level_fft_ok
+
+  fR_level_fft_ok=level_fft_ok(ilevel)
+  if(ilevel<=levelmin) return
+  fR_level_fft_ok=.false.
+  if(.not.fR_fft_refined .or. .not.use_fftw) return
+  if(ndim/=3 .or. simple_boundary .or. nboundary/=0) return
+
+  ! numbtot is global and identical on all ranks, including empty ranks.
+  ! Check products before multiplying so an extreme level cannot wrap.
+  expected_grids=int(nx,i8b)*int(ny,i8b)*int(nz,i8b)
+  do l=2,ilevel
+     if(expected_grids>huge(expected_grids)/8_i8b) return
+     expected_grids=8_i8b*expected_grids
+  end do
+  if(numbtot(1,ilevel)/=expected_grids) return
+  if(ncpu<=1) then
+     if(expected_grids>16777216_i8b/8_i8b) return
+     ntot=8_i8b*expected_grids
+     if(ntot>16777216_i8b) return
+  end if
+  fR_level_fft_ok=.true.
+end function fR_level_fft_ok
 
 !=========================================================
 ! level_fft_helmholtz: solve (lap - m2) x = b on the fully
@@ -1735,11 +2030,12 @@ subroutine fR_build_fft_rhs(ilevel, R_bar, fR_bar, m2bar)
            lapl = 0d0
            do idim=1,ndim
               ig_left =ggg(idim,1,ind); ig_right=ggg(idim,2,ind)
-              ih_left = ICELL_OF(1,hhh(idim,1,ind))-1
-              ih_right = ICELL_OF(1,hhh(idim,2,ind))-1
               u_nb_l = u_c; u_nb_r = u_c
-              if(igridn_w(i,ig_left ) > 0) u_nb_l = scalar_gr(igridn_w(i,ig_left )+ih_left)
-              if(igridn_w(i,ig_right) > 0) u_nb_r = scalar_gr(igridn_w(i,ig_right)+ih_right)
+              ! [DE] Respect the blocked cell map on both sides of the stencil.
+              if(igridn_w(i,ig_left ) > 0) &
+                   & u_nb_l = scalar_gr(ICELL_OF(igridn_w(i,ig_left),hhh(idim,1,ind)))
+              if(igridn_w(i,ig_right) > 0) &
+                   & u_nb_r = scalar_gr(ICELL_OF(igridn_w(i,ig_right),hhh(idim,2,ind)))
               lapl = lapl + (u_nb_l + u_nb_r - 2d0*u_c) * dx2_inv
            end do
            if(u_abs > small_fR) then
@@ -2443,7 +2739,7 @@ subroutine fR_solve_level(ilevel, icount)
   real(dp),save::fR_bar_previous(1:MAXLEVEL)=0d0
 #ifdef USE_FFTW
   real(dp)::m2bar
-  logical,external::level_fft_ok
+  logical,external::fR_level_fft_ok
 #endif
 
   ! NOTE: do NOT return when ncache==0 — the relaxation loop and the
@@ -2476,9 +2772,10 @@ subroutine fR_solve_level(ilevel, icount)
   call vain_prepare_uniform_cache(ilevel)
 
 #ifdef USE_FFTW
-  ! Spectral Newton on the uniform domain level: converges the
-  ! long-wavelength modes that the GS sweeps below cannot reach
-  if(level_fft_ok(ilevel)) then
+  ! Spectral Newton on eligible full periodic levels, followed by the
+  ! SAME nonlinear GS residual test. This accelerates the solve without
+  ! replacing R(f_R) with a linear physical model or relaxing fR_eps.
+  if(fR_level_fft_ok(ilevel)) then
      call make_virtual_fine_dp(scalar_gr(1), ilevel)
      do iter=1,8
         call fR_build_fft_rhs(ilevel, R_bar, fR_bar, m2bar)
@@ -2810,15 +3107,14 @@ subroutine fR_gauss_seidel(ilevel, R_bar, fR_bar, res_max, src_max)
               do idim=1,ndim
                  ig_left =ggg(idim,1,ind)
                  ig_right=ggg(idim,2,ind)
-                 ih_left = ICELL_OF(1,hhh(idim,1,ind))-1
-                 ih_right = ICELL_OF(1,hhh(idim,2,ind))-1
                  if(igridn_w(i,ig_left) > 0) then
-                    u_nb_l=scalar_gr(igridn_w(i,ig_left)+ih_left)
+                    ! [DE] Use the full grid/child mapping, including block offset.
+                    u_nb_l=scalar_gr(ICELL_OF(igridn_w(i,ig_left),hhh(idim,1,ind)))
                  else
                     call scalar_sample_axis(ind_grid_w(i),ind,ilevel,idim,-1,u_c,u_nb_l)
                  end if
                  if(igridn_w(i,ig_right) > 0) then
-                    u_nb_r=scalar_gr(igridn_w(i,ig_right)+ih_right)
+                    u_nb_r=scalar_gr(ICELL_OF(igridn_w(i,ig_right),hhh(idim,2,ind)))
                  else
                     call scalar_sample_axis(ind_grid_w(i),ind,ilevel,idim,1,u_c,u_nb_r)
                  end if
