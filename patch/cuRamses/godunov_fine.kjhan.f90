@@ -66,6 +66,29 @@ contains
   end subroutine scatter_buf_trim
 
 end module hydro_scatter_commons
+
+! CPU gather and reflux scratch can exceed an OpenMP worker's stack when
+! many passive fields are compiled in. Retain one heap workspace per worker
+! for both CPU dispatch paths.
+module hydro_godunov_workspace
+  use amr_parameters, only: dp,nvector,ndim,twondim,twotondim
+  use hydro_parameters, only: nvar,iu1,iu2,ju1,ju2,ku1,ku2,if1,if2,jf1,jf2,kf1,kf2
+  implicit none
+  private
+  public :: u1,u2,uloc,uouter,flux,ensure_godunov_workspace
+  real(dp), allocatable, save :: u1(:,:,:),u2(:,:,:),uloc(:,:,:,:,:)
+  real(dp), allocatable, save :: uouter(:,:,:,:,:,:),flux(:,:,:,:,:,:)
+!$omp threadprivate(u1,u2,uloc,uouter,flux)
+contains
+  subroutine ensure_godunov_workspace()
+    if (allocated(uloc)) return
+    allocate(u1(nvector,0:twondim,nvar),u2(nvector,twotondim,nvar))
+    allocate(uloc(nvector,iu1:iu2,ju1:ju2,ku1:ku2,nvar))
+    ! Axial slabs for five-point reconstruction, with transverse cells 0:3.
+    allocate(uouter(nvector,2,0:3,0:3,nvar,ndim))
+    allocate(flux(nvector,if1:if2,jf1:jf2,kf1:kf2,nvar,ndim))
+  end subroutine ensure_godunov_workspace
+end module hydro_godunov_workspace
 #ifdef HYDRO_CUDA
 !###########################################################
 ! Module for hybrid CPU/GPU hydro dispatch data structures
@@ -702,6 +725,7 @@ end subroutine sub_add_pdv_source_terms
 subroutine godfine1(ilevel, jgrid, mgrid, sbuf)
   use amr_commons
   use hydro_commons
+  use hydro_godunov_workspace, only: u1,u2,uloc,uouter,flux,ensure_godunov_workspace
   use hydro_scatter_commons
   use poisson_commons
   use morton_hash
@@ -729,17 +753,10 @@ subroutine godfine1(ilevel, jgrid, mgrid, sbuf)
   integer ,dimension(1:nvector,1:threetondim     )::nbors_father_cells
   integer ,dimension(1:nvector,1:twotondim       )::nbors_father_grids
   integer ,dimension(1:nvector,0:twondim         )::ibuffer_father
-  real(dp),dimension(1:nvector,0:twondim  ,1:nvar)::u1
-  real(dp),dimension(1:nvector,1:twotondim,1:nvar)::u2
 ! real(dp),dimension(1:nvector,0:twondim  ,1:ndim)::g1=0.0d0
 ! real(dp),dimension(1:nvector,1:twotondim,1:ndim)::g2=0.0d0
 
-  real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2,1:nvar)::uloc
   real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2,1:ndim)::gloc
-  ! Extra axial slabs used only by five-point reconstructions.  The two
-  ! transverse indices cover trace cells 0:3; the final index is direction.
-  real(dp),dimension(1:nvector,1:2,0:3,0:3,1:nvar,1:ndim)::uouter
-  real(dp),dimension(1:nvector,if1:if2,jf1:jf2,kf1:kf2,1:nvar,1:ndim)::flux
   real(dp),dimension(1:nvector,if1:if2,jf1:jf2,kf1:kf2,1:2,1:ndim)::tmp
   logical ,dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2)::ok
 
@@ -762,6 +779,7 @@ subroutine godfine1(ilevel, jgrid, mgrid, sbuf)
 #endif
 
 
+  call ensure_godunov_workspace()
   gloc = 0.0d0
   ngrid = mgrid
 
@@ -1489,6 +1507,7 @@ end subroutine godunov_fine_hybrid
 subroutine hybrid_cpu_process_batch(ilevel, igrid_start, ngrid, sbuf)
   use amr_commons
   use hydro_commons
+  use hydro_godunov_workspace, only: u1,u2,uloc,uouter,flux,ensure_godunov_workspace
   use hydro_parameters
   use poisson_commons
   use morton_hash
@@ -1506,12 +1525,7 @@ subroutine hybrid_cpu_process_batch(ilevel, igrid_start, ngrid, sbuf)
   integer ,dimension(1:nvector,1:threetondim     )::nbors_father_cells
   integer ,dimension(1:nvector,1:twotondim       )::nbors_father_grids
   integer ,dimension(1:nvector,0:twondim         )::ibuffer_father
-  real(dp),dimension(1:nvector,0:twondim  ,1:nvar)::u1
-  real(dp),dimension(1:nvector,1:twotondim,1:nvar)::u2
-  real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2,1:nvar)::uloc
   real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2,1:ndim)::gloc
-  real(dp),dimension(1:nvector,1:2,0:3,0:3,1:nvar,1:ndim)::uouter
-  real(dp),dimension(1:nvector,if1:if2,jf1:jf2,kf1:kf2,1:nvar,1:ndim)::flux
   real(dp),dimension(1:nvector,if1:if2,jf1:jf2,kf1:kf2,1:2,1:ndim)::tmp
   logical ,dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2)::ok
   integer ,dimension(1:nvector)::igrid_nbor,ind_cell,ind_buffer,ind_exist,ind_nexist
@@ -1525,6 +1539,7 @@ subroutine hybrid_cpu_process_batch(ilevel, igrid_start, ngrid, sbuf)
   real(dp) :: dx,scale,oneontwotondim
   real(dp) :: acc_unew(1:nvar), acc_ddivu, acc_denew
 
+  call ensure_godunov_workspace()
   gloc = 0.0d0
 
   do i=1,ngrid

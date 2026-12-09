@@ -38,42 +38,16 @@ subroutine unsplit(uin,gravin,flux,tmp,dx,dy,dz,dt,ngrid,uouter)
   real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2,1:nvar)::uin 
   real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2,1:ndim)::gravin 
   real(dp),dimension(1:nvector,1:2,0:3,0:3,1:nvar,1:ndim),intent(in)::uouter
-  real(dp),dimension(1:nvector,1:2,0:3,0:3,1:nvar,1:ndim)::qouter
-
   ! Output fluxes
   real(dp),dimension(1:nvector,if1:if2,jf1:jf2,kf1:kf2,1:nvar,1:ndim)::flux
-  real(dp),dimension(1:nvector,if1:if2,jf1:jf2,kf1:kf2,1:2   ,1:ndim)::tmp 
-#ifndef _OPENMP
-  ! Primitive variables
-  real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2,1:nvar),save::qin 
-  real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2       ),save::cin
+  real(dp),dimension(1:nvector,if1:if2,jf1:jf2,kf1:kf2,1:2   ,1:ndim)::tmp
 
-  ! Slopes
-  real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2,1:nvar,1:ndim),save::dq
-
-  ! Left and right state arrays
-  real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2,1:nvar,1:ndim),save::qm
-  real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2,1:nvar,1:ndim),save::qp
-  
-  ! Intermediate fluxes
-  real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2,1:nvar),save::fx
-  real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2,1:2   ),save::tx
-#else
-  ! Primitive variables
-  real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2,1:nvar)::qin 
-  real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2       )::cin
-
-  ! Slopes
-  real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2,1:nvar,1:ndim)::dq
-
-  ! Left and right state arrays
-  real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2,1:nvar,1:ndim)::qm
-  real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2,1:nvar,1:ndim)::qp
-  
-  ! Intermediate fluxes
-  real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2,1:nvar)::fx
-  real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2,1:2   )::tx
-#endif
+  ! Reuse the large passive-field work arrays on each worker's heap.
+  real(dp), allocatable, save :: qin(:,:,:,:,:),fx(:,:,:,:,:)
+  real(dp), allocatable, save :: dq(:,:,:,:,:,:),qm(:,:,:,:,:,:),qp(:,:,:,:,:,:),qouter(:,:,:,:,:,:)
+!$omp threadprivate(qin,fx,dq,qm,qp,qouter)
+  real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2)::cin
+  real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2,1:2)::tx
 
   ! Velocity divergence
   real(dp),dimension(1:nvector,if1:if2,jf1:jf2,kf1:kf2)::divu_kjhan
@@ -96,7 +70,16 @@ subroutine unsplit(uin,gravin,flux,tmp,dx,dy,dz,dt,ngrid,uouter)
      return
   endif
 #endif
-  ! Translate to primative variables, compute sound speeds  
+  if (.not. allocated(qin)) then
+     allocate(qin(nvector,iu1:iu2,ju1:ju2,ku1:ku2,nvar))
+     allocate(fx(nvector,iu1:iu2,ju1:ju2,ku1:ku2,nvar))
+     allocate(dq(nvector,iu1:iu2,ju1:ju2,ku1:ku2,nvar,ndim))
+     allocate(qm(nvector,iu1:iu2,ju1:ju2,ku1:ku2,nvar,ndim))
+     allocate(qp(nvector,iu1:iu2,ju1:ju2,ku1:ku2,nvar,ndim))
+     allocate(qouter(nvector,2,0:3,0:3,nvar,ndim))
+  end if
+
+  ! Translate to primitive variables and compute sound speeds.
   call ctoprim(uin,qin,cin,gravin,dt,ngrid)
   if(scheme=='weno5'.or.scheme=='weno5ppm'.or.scheme=='ppm')then
      call ctoprim_outer(uouter,qouter,ngrid)
