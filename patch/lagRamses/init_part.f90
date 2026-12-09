@@ -1743,6 +1743,7 @@ end subroutine restore_part_binary_varcpu
 ! READ (which can leave a Fortran unit's position undefined).
 !################################################################
 subroutine detect_binary_part_ptype_record(filename,npart_in,ndim_in,has_record,status)
+  use, intrinsic :: iso_fortran_env, only: file_storage_size
   use amr_commons
   use pm_commons
   implicit none
@@ -1751,8 +1752,8 @@ subroutine detect_binary_part_ptype_record(filename,npart_in,ndim_in,has_record,
   logical,intent(out)::has_record
   integer,intent(out)::status
   character(len=512)::descriptor,line
-  integer::idesc,unit,ios,version,header_iolen,header_int_probe
-  integer::i1_iolen,int_iolen,i8_iolen,dp_iolen,nreal_records,nrecords
+  integer::idesc,unit,ios,version,header_size
+  integer::i1_size,int_size,i8_size,dp_size,nreal_records,nrecords
   integer(kind=8)::file_size,base_payload,expected_without,expected_with
   integer(kind=8)::probe_size,marker_overhead
   integer::probe_unit,probe_int
@@ -1805,13 +1806,14 @@ subroutine detect_binary_part_ptype_record(filename,npart_in,ndim_in,has_record,
      endif
   endif
 
-  ! Header and array payload lengths, all in Fortran file-storage units.
-  inquire(iolength=header_iolen)header_int_probe,header_int_probe,header_int_probe,localseed, &
-       nstar_tot,mstar_tot,mstar_lost,nsink
-  inquire(iolength=i1_iolen)probe_i1
-  inquire(iolength=int_iolen)probe_int
-  inquire(iolength=i8_iolen)probe_i8
-  inquire(iolength=dp_iolen)probe_dp
+  ! INQUIRE(SIZE=...) uses file storage units. Intel IOLENGTH can
+  ! use direct-access RECL units instead, so derive payload sizes from bits.
+  i1_size=storage_size(probe_i1)/file_storage_size
+  int_size=storage_size(probe_int)/file_storage_size
+  i8_size=storage_size(probe_i8)/file_storage_size
+  dp_size=storage_size(probe_dp)/file_storage_size
+  header_size=(3+size(localseed))*int_size+ &
+       (storage_size(nstar_tot)+storage_size(mstar_tot)+storage_size(mstar_lost)+storage_size(nsink))/file_storage_size
 
   ! Measure this compiler's sequential-unformatted record framing on a
   ! scratch file, rather than assuming a particular marker width.
@@ -1821,6 +1823,7 @@ subroutine detect_binary_part_ptype_record(filename,npart_in,ndim_in,has_record,
      status=4
      return
   endif
+  probe_int=0
   write(probe_unit,iostat=ios)probe_int
   if(ios==0)inquire(unit=probe_unit,size=probe_size,iostat=ios)
   close(probe_unit)
@@ -1828,7 +1831,7 @@ subroutine detect_binary_part_ptype_record(filename,npart_in,ndim_in,has_record,
      status=4
      return
   endif
-  marker_overhead=probe_size-int(int_iolen,8)
+  marker_overhead=probe_size-int_size
   if(marker_overhead<=0)then
      status=4
      return
@@ -1846,10 +1849,9 @@ subroutine detect_binary_part_ptype_record(filename,npart_in,ndim_in,has_record,
 #endif
   if(star.or.sink)nreal_records=nreal_records+4+merge(1,0,metal)
   nrecords=8+nreal_records+2
-  base_payload=int(header_iolen,8)+int(npart_in,8)*( &
-       int(nreal_records,8)*int(dp_iolen,8)+int(i8_iolen,8)+int(int_iolen,8))
+  base_payload=int(header_size,8)+int(npart_in,8)*(nreal_records*dp_size+i8_size+int_size)
   expected_without=base_payload+int(nrecords,8)*marker_overhead
-  expected_with=expected_without+int(npart_in,8)*int(i1_iolen,8)+marker_overhead
+  expected_with=expected_without+int(npart_in,8)*i1_size+marker_overhead
 
   if(file_size==expected_with)then
      has_record=.true.
