@@ -356,6 +356,11 @@ enrichment initialization and does not need a `STELLAR_ENRICHMENT_PARAMS` group.
 A DMO build can also use `PHASE0_STELLAR_ENRICHMENT=0`. Plain `make` builds the
 `ramses` target.
 
+For hydrodynamic runs with star formation, a Phase 0-disabled executable
+reports that SNIa events are unavailable. The legacy prompt option requires
+`PHASE0_STELLAR_ENRICHMENT=1`, `feedback_mode='legacy'` and
+`allow_legacy_prompt_snia=.true.` in `STELLAR_ENRICHMENT_PARAMS`.
+
 The binary particle reader supports both legacy RAMSES part files without a
 compact `ptypep` record and LagRamses files that store `ptypep` immediately
 after `levelp`. It uses `part_file_descriptor.txt` when available; for older
