@@ -477,6 +477,9 @@ fi
 test ! -e "$WORK"
 mkdir "$WORK"
 cp "$RANK_BIND" "$WORK/rank-bind.sh"
+# Slurm can run a spooled file, or a wrapper can execute a pinned copy.
+# Retain the actual entry script with the effective inputs in either case.
+cp -- "${BASH_SOURCE[0]}" "$WORK/reference-launcher.sbatch"
 
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
@@ -1114,7 +1117,7 @@ if [[ "$PROFILE" == effective_population && "$EFFECTIVE_AGN_ENABLED" == 0 ]]; th
   fi
 fi
 sha256sum "$TEMPLATE" "$WORK/effective.nml" "$WORK/ic_sink" "$WORK/rank-bind.sh" \
-  "$ROOT/simulation/snrt/runs/m5_source_active_dust_chimes_reference.sbatch" "$BINARY" \
+  "$WORK/reference-launcher.sbatch" "$BINARY" \
   "$CHIMES_REPORTER_SOURCE" "$CHIMES_REPORTER" \
   "$CHIMES_INSTALL/libchimes.so" "$CHIMES_BUILD_RESULT" "$TABLE" "$GROUP_DIR/manifest.json" \
   "$GROUP_DIR"/group_*.hdf5 "$GROUP_CONTRACT" "$SECONDARY" "$DUST_CONTRACT" \
