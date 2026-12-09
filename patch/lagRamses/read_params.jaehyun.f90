@@ -139,7 +139,7 @@ subroutine read_params
   namelist/sgs_params/sgs_C_prod,sgs_C_diss,sgs_C_smag,sgs_floor,sgs_cap,sgs_e_init,sgs_hydro
   namelist/sidm_params/sidm,sidm_cross_section,sidm_npart_min, &
        & sidm_type,sidm_v0,sidm_power, &
-       & sidm_probability_guard,sidm_courant,sidm_estimator_diagnostics, &
+       & sidm_probability_guard,sidm_mass_policy,sidm_cell_subcycle,sidm_courant,sidm_estimator_diagnostics, &
        & sidm_angular,sidm_epsilon, &
        & sidm_inelastic,sidm_delta,sidm_frac_excited, &
        & sidm_nstates,sidm_energy,sidm_frac_init,sidm_mchi, &
@@ -813,6 +813,20 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
         call MPI_ABORT(MPI_COMM_WORLD,1,ierr)
 #endif
         error stop 1
+     end if
+     ! [SIDM] Validate the zoom mass policy and per-cell collision subcycling
+     if(trim(sidm_mass_policy)/='equal_only' .and. trim(sidm_mass_policy)/='finest_only') then
+        if(myid==1) write(*,*) 'ERROR: sidm_mass_policy must be equal_only or finest_only'
+        call clean_stop
+     end if
+     if(sidm_cell_subcycle) then
+        if(sidm_probability_guard .or. trim(sidm_type)/='constant' .or. &
+             trim(sidm_a_type)/='none' .or. sidm_inelastic .or. sidm_fdiss/=0.0d0 .or. &
+             sidm_courant<=0.0d0 .or. sidm_courant>1.0d0 .or. sidm_npart_min<2) then
+           if(myid==1) write(*,*) 'ERROR: sidm_cell_subcycle needs elastic constant sigma, '// &
+                'sidm_a_type=none, 0<sidm_courant<=1 and sidm_probability_guard=F'
+           call clean_stop
+        end if
      end if
      if(sidm_probability_guard) then
         if(.not.ieee_is_finite(sidm_cross_section) .or. &
