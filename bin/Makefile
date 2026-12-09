@@ -912,6 +912,16 @@ stellar_ramses_bridge.o: stellar_enrichment_config.o stellar_enrichment_contract
 stellar_ramses_mapped_bridge.o: stellar_enrichment_config.o stellar_enrichment_contract.o stellar_ramses_field_map.o
 stellar_ramses_runtime.o: amr_commons.kjhan.o pm_commons.o hydro_commons.o stellar_enrichment_config.o stellar_enrichment_contract.o stellar_native_units.o stellar_progress_contract.o stellar_snia_runtime_accounting.o stellar_yield_tables.o stellar_yield_backend.o stellar_yield_audit.o stellar_enrichment_driver.o stellar_population_ledger.o stellar_snia_population_contract.o stellar_snia_physical_contract.o stellar_snia_cell_deposition.o stellar_ramses_field_map.o stellar_ramses_bridge.o
 feedback.kjhan3.o: stellar_ramses_runtime.o
+
+# Reader-only regression for GRAFIC zoom boundaries.
+test_grafic_zoom_reader.o: ../tests/test_grafic_zoom_reader.f90 init_flow_fine.o flag_utils.kjhan.o init_part.o
+	$(F90) $(FFLAGS) -c $< -o $@
+test_grafic_zoom_reader: $(MODOBJ) $(AMRLIB) $(CUDA_OBJS) test_grafic_zoom_reader.o
+	$(F90) $^ -o $@ $(LIBS)
+.PHONY: check_grafic_zoom_reader
+check_grafic_zoom_reader: test_grafic_zoom_reader
+	python3 ../tests/check_grafic_zoom_reader.py ./test_grafic_zoom_reader
+
 init_part.o backup_hdf5.o restore_hdf5.o: stellar_ramses_runtime.o
 read_hydro_params.o: stellar_enrichment_config.o
 output_amr.kjhan.o: stellar_enrichment_config.o stellar_ramses_runtime.o

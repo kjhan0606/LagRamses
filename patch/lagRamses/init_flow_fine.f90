@@ -71,6 +71,8 @@ subroutine init_flow_fine(ilevel)
   logical::void_web_use_velc_ic
   character(LEN=80)::filename
   character(LEN=5)::nchar,ncharvar
+  character(len=3),parameter::velocity_axes='xyz'
+  character(len=1)::axis
 
   integer,parameter::tag=1107
   integer::dummy_io,info2
@@ -231,6 +233,7 @@ subroutine init_flow_fine(ilevel)
      ! First step: compute level boundaries in terms of initial condition array
      !-------------------------------------------------------------------------
      if(ncache>0)then
+     ! Cell centres one half-cell below the file origin belong to index zero.
      i1_min=n1(ilevel)+1; i1_max=0
      i2_min=n2(ilevel)+1; i2_max=0
      i3_min=n3(ilevel)+1; i3_max=0
@@ -243,12 +246,12 @@ subroutine init_flow_fine(ilevel)
            xx2=(xx2*(dxini(ilevel)/dx)-xoff2(ilevel))/dxini(ilevel)
            xx3=xg(igrid,3)+xc(ind,3)-skip_loc(3)
            xx3=(xx3*(dxini(ilevel)/dx)-xoff3(ilevel))/dxini(ilevel)
-           i1_min=MIN(i1_min,int(xx1)+1)
-           i1_max=MAX(i1_max,int(xx1)+1)
-           i2_min=MIN(i2_min,int(xx2)+1)
-           i2_max=MAX(i2_max,int(xx2)+1)
-           i3_min=MIN(i3_min,int(xx3)+1)
-           i3_max=MAX(i3_max,int(xx3)+1)
+           i1_min=MIN(i1_min,floor(xx1)+1)
+           i1_max=MAX(i1_max,floor(xx1)+1)
+           i2_min=MIN(i2_min,floor(xx2)+1)
+           i2_max=MAX(i2_max,floor(xx2)+1)
+           i3_min=MIN(i3_min,floor(xx3)+1)
+           i3_max=MAX(i3_max,floor(xx3)+1)
         end do
      end do
      error=.false.
@@ -284,8 +287,10 @@ subroutine init_flow_fine(ilevel)
      ! because every cell is scattered exactly once, with the same value.
      allocate(init_plane(1:n1(ilevel),1:n2(ilevel)))
      block
-       integer::nslab3,k0,k1
+       integer::nslab3,k0,k1,i1_lo,i1_hi,i2_lo,i2_hi
        if(ncache>0)then
+          i1_lo=max(1,i1_min); i1_hi=min(n1(ilevel),i1_max)
+          i2_lo=max(1,i2_min); i2_hi=min(n2(ilevel),i2_max)
           nslab3=max(1, 32*1024*1024 / max(1,(i1_max-i1_min+1)*(i2_max-i2_min+1)*8))
           nslab3=min(nslab3, i3_max-i3_min+1)
        else
@@ -308,20 +313,18 @@ subroutine init_flow_fine(ilevel)
            if(multiple)then
               call title(myid,nchar)
               if(ivar==1)filename=TRIM(initfile(ilevel))//'/dir_deltab/ic_deltab.'//TRIM(nchar)
-              if(void_web_refine)then
+              if(ivar>=2.and.ivar<=4)then
+                 axis=velocity_axes(ivar-1:ivar-1)
                  if(void_web_use_velc_ic)then
-                    if(ivar==2)filename=TRIM(initfile(ilevel))//'/dir_velcx/ic_velcx.'//TRIM(nchar)
-                    if(ivar==3)filename=TRIM(initfile(ilevel))//'/dir_velcy/ic_velcy.'//TRIM(nchar)
-                    if(ivar==4)filename=TRIM(initfile(ilevel))//'/dir_velcz/ic_velcz.'//TRIM(nchar)
+                    filename=trim(initfile(ilevel))//'/dir_velc'//axis//'/ic_velc'//axis//'.'//trim(nchar)
                  else
-                    if(ivar==2)filename=TRIM(initfile(ilevel))//'/dir_velbx/ic_velbx.'//TRIM(nchar)
-                    if(ivar==3)filename=TRIM(initfile(ilevel))//'/dir_velby/ic_velby.'//TRIM(nchar)
-                    if(ivar==4)filename=TRIM(initfile(ilevel))//'/dir_velbz/ic_velbz.'//TRIM(nchar)
+                    filename=trim(initfile(ilevel))//'/dir_velb'//axis//'/ic_velb'//axis//'.'//trim(nchar)
+                    if(.not.void_web_refine)then
+                       inquire(file=filename,exist=ok_velb)
+                       ! Older split ICs store the baryon file inside dir_velc*.
+                       if(.not.ok_velb)filename=trim(initfile(ilevel))//'/dir_velc'//axis//'/ic_velb'//axis//'.'//trim(nchar)
+                    endif
                  endif
-              else
-                 if(ivar==2)filename=TRIM(initfile(ilevel))//'/dir_velcx/ic_velbx.'//TRIM(nchar)
-                 if(ivar==3)filename=TRIM(initfile(ilevel))//'/dir_velcy/ic_velby.'//TRIM(nchar)
-                 if(ivar==4)filename=TRIM(initfile(ilevel))//'/dir_velcz/ic_velbz.'//TRIM(nchar)
               endif
               if(ivar==5)filename=TRIM(initfile(ilevel))//'/dir_tempb/ic_tempb.'//TRIM(nchar)
            else
@@ -368,15 +371,15 @@ subroutine init_flow_fine(ilevel)
               endif
 #endif
 
+              if(ncache>0)init_array=0d0
               open(ilun,file=filename,form='unformatted')
               rewind ilun
               read(ilun) ! skip first line
               do i3=1,n3(ilevel)
                  read(ilun) ((init_plane(i1,i2),i1=1,n1(ilevel)),i2=1,n2(ilevel))
                  if(ncache>0)then
-                    if(i3.ge.k0.and.i3.le.k1)then
-                       init_array(i1_min:i1_max,i2_min:i2_max,i3) = &
-                            & init_plane(i1_min:i1_max,i2_min:i2_max)
+                    if(i3.ge.k0.and.i3.le.k1.and.i1_lo<=i1_hi.and.i2_lo<=i2_hi)then
+                       init_array(i1_lo:i1_hi,i2_lo:i2_hi,i3)=init_plane(i1_lo:i1_hi,i2_lo:i2_hi)
                     end if
                  endif
               end do
@@ -410,8 +413,8 @@ subroutine init_flow_fine(ilevel)
                  do i3=max(1,k0),min(n3(ilevel),k1)
                     byte_pos = hdr_bytes + int(i3-1,8)*plane_bytes + 5_8
                     read(10, pos=byte_pos) ((init_plane(i1,i2),i1=1,n1(ilevel)),i2=1,n2(ilevel))
-                    init_array(max(1,i1_min):min(n1(ilevel),i1_max),max(1,i2_min):min(n2(ilevel),i2_max),i3) = &
-                         & init_plane(max(1,i1_min):min(n1(ilevel),i1_max),max(1,i2_min):min(n2(ilevel),i2_max))
+                    if(i1_lo<=i1_hi.and.i2_lo<=i2_hi) &
+                         init_array(i1_lo:i1_hi,i2_lo:i2_hi,i3)=init_plane(i1_lo:i1_hi,i2_lo:i2_hi)
                  end do
                  close(10)
               endif
@@ -461,9 +464,9 @@ subroutine init_flow_fine(ilevel)
               xx2=(xx2*(dxini(ilevel)/dx)-xoff2(ilevel))/dxini(ilevel)
               xx3=xg(igrid,3)+xc(ind,3)-skip_loc(3)
               xx3=(xx3*(dxini(ilevel)/dx)-xoff3(ilevel))/dxini(ilevel)
-              i1=int(xx1)+1
-              i2=int(xx2)+1
-              i3=int(xx3)+1
+              i1=floor(xx1)+1
+              i2=floor(xx2)+1
+              i3=floor(xx3)+1
               if(i3.ge.k0.and.i3.le.k1)then
                  ! Scatter to corresponding primitive variable
                  uold(icell,ivar)=init_array(i1,i2,i3)
