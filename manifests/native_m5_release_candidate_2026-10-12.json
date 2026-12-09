@@ -126,7 +126,29 @@
       "approval_id": "FP2-SNIA-PHYSICAL-2026-09-03-N100-MAOZ",
       "accounting_approval_id": "SNIA-EFFECTIVE-SSP-2026-09-07",
       "source_purity": "empirical population, not resolved WD/binary evolution",
-      "nonzero_ia_evidence": "provenance/effective_population_execution_2026-09-11.md Step1; no due event in the young M5 test"
+      "nonzero_ia_evidence": "provenance/effective_population_execution_2026-09-11.md under Naturally aged SSP across the SNIa delay threshold",
+      "natural_onset_verification": {
+        "simulation_job": 489620,
+        "evaluation_job": 1653411,
+        "source_commit": "07a105535a1e395fec269e1f33691e62f2fc1087",
+        "artifact": "/gpfs/kjhan/chimes-cvode-gpu-20261001/.m5-effective-dust-chimes-489620/stellar-event-evaluation.json",
+        "sha256": "08a5d2efffa856d68413c65d4a28c79680a648a1819320ea4d1ba18607e6ea7f",
+        "scope": "Six-step naturally aged stellar-feedback reference with AGN and sinks disabled. The particle-mass comparison resolves both the zero-return control before the SNIa delay and positive SNIa return after it."
+      },
+      "license_record_for_this_release": {
+        "license_status": "verified",
+        "provenance_status": "recorded",
+        "spdx_id": "CC-BY-4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "checked_at": "2026-12-06",
+        "upstream_record": "https://hesma.h-its.org/records/yysd4-xap92",
+        "upstream_record_api": "https://hesma.h-its.org/api/records/yysd4-xap92",
+        "archived_record_sha256": "0d40e111aa41d2b0f57a2a43955727178b71c197414aaab61148a70572f57ea3",
+        "selected_source_package_sha256": "bb9325de2e07bf86acd1ef4abf7c950fb44e74e6513b8c9c88336d910f8814c0",
+        "source_manifest": "manifests/fp2_snia_hesma_yysd4_review_v1.json",
+        "scope": "N100 integrated abundances and ejecta derived from the three checksummed HESMA archives. The Maoz field DTD is a cited parametric prescription without an external runtime data table.",
+        "attribution": "Seitenzahl et al. (2013), MNRAS 429, 1156; HESMA record yysd4-xap92 and Kromer et al. (2017). The LagRamses runtime input uses a derived N100 elemental subset."
+      }
     }
   ],
   "environment_bindings": {
@@ -318,10 +340,34 @@
     "raw_outputs": 0,
     "release_qualification": "Not admitted: reference-control inputs remain nonproduction, upstream data terms remain unresolved, AGN radiation was not selected, and the paired smokes do not qualify scale, cosmology, or production performance."
   },
+  "exact_reference_input_revalidation": {
+    "status": "M5_REFERENCE_INPUT_REVALIDATION_PASS",
+    "validation_job": 1651342,
+    "source_commit": "07a105535a1e395fec269e1f33691e62f2fc1087",
+    "binary": "/gpfs/kjhan/chimes-cvode-gpu-20261001/.m5-exact-commit-07a1055.m5WwEx/build-489364/source/bin/ramses_m5_candidate3d",
+    "binary_sha256": "749f63ae20e207dc0c1ac82c25b17d00164f4277686607c4899001b098d1a741",
+    "libchimes": "/gpfs/kjhan/chimes-cvode-gpu-20261001/.m5-exact-commit-07a1055.m5WwEx/build-489364/chimes-install/libchimes.so",
+    "libchimes_sha256": "64ad78dbd531621904a9fc00dea2c81d8068198fa245fff659bede9ca4d24ab2",
+    "restart": {
+      "job": 489364,
+      "compared_datasets": 401,
+      "bitwise_datasets": 393,
+      "files_verified": 36
+    },
+    "mixed_amr": {
+      "job": 489393,
+      "coarse_leaf_cells": 56,
+      "fine_leaf_cells": 64,
+      "files_verified": 34
+    },
+    "report": "/gpfs/kjhan/chimes-cvode-gpu-20261001/.m5-exact-input-revalidation.J6DTn9/result.json",
+    "report_sha256": "95cb15f9dd109f1aac177f36eef9fd464a0df5b3c3335fc98583efdb3ec878ad",
+    "scope": "AGN and sink particles were disabled in both reference runs. The tested bytes and runtime CHIMES library matched. Physical production admission remains blocked."
+  },
   "release_conditions_remaining": [
     "Record selected external-data license/provenance for this exact release; no approval inferred from public availability.",
-    "Build the release binary from an exact clean release commit and qualify that artifact; builds 441855/1243782 from a18e9ed and runs 441860/1243798 passed only bounded reference-control integration smokes, while the release commit remains unset.",
-    "Promote only after an actual-root native environment/selected-asset release manifest passes the existing launch preflight; the old-root G0 manifest is historical."
+    "Build and qualify the physical-production profile from a clean release commit. The exact 07a1055 reference build passed restart, mixed AMR and input revalidation. The physical release commit remains unset.",
+    "Admit production only after the actual-root native selected-asset manifest passes launch preflight. Admit AGN-on production after the target domain and its SED are designated and approved."
   ],
   "approval_request": {
     "state": "approved_for_conditional_candidate_use",
@@ -335,7 +381,7 @@
   },
   "selected_data_use_review": {
     "checked_at": "2026-10-30",
-    "scope": "source identity and explicit notices only; no legal permission or scientific approval inferred",
+    "scope": "Historical source-identity and license-notice checks plus the operator's separate internal validation and redistribution dispositions.",
     "primary_source_recheck_2026_10_20": [
       {
         "asset": "draine_d03",
@@ -421,7 +467,53 @@
       "current_official_file_sha256": "b56680cc38b85f051f20c4405303e8c480cc9bec714fd5ba722a257a40ae840c",
       "matches_selected_contract_source_table": true,
       "explicit_data_license": "not located in the inspected description/table; unresolved",
-      "raw_data_changed": false
+      "raw_data_changed": false,
+      "internal_use": {
+        "status": "allowed_for_scoped_internal_validation",
+        "basis": "The author provides public downloads of the optics and dielectric tables alongside the model description. The retained copies are pinned to the author files. For this bounded institutional noncommercial validation, record the Article 94 research basis as applicable to the numerical tabulations, plus WD01 and Draine (2003) attribution. No express redistribution license was identified.",
+        "provider_use_url": "https://www.astro.princeton.edu/~draine/dust/dustmix.html"
+      },
+      "redistribution": {
+        "status": "withheld",
+        "authority": "Bruce Draine or the designated data rights holder",
+        "scope": "Original WD01/D03 and dielectric tables, and native opacity arrays and data-bearing dust contracts, are excluded from the public source archive."
+      },
+      "reproduction": {
+        "version": "WD01/RV3.1 60 D03.all (provider index date 2009-10-04); D03 dielectric grids at 20 K",
+        "wd01_table_sha256": "b56680cc38b85f051f20c4405303e8c480cc9bec714fd5ba722a257a40ae840c",
+        "dielectric_files": [
+          {
+            "url": "https://www.astro.princeton.edu/~draine/dust/diel/callindex.out_silD03",
+            "sha256": "31072857d3fe8acf08bf58d02dd2ea12b0fd9480ee284450ad68c7ea416afb6b"
+          },
+          {
+            "url": "https://www.astro.princeton.edu/~draine/dust/diel/callindex.out_CpaD03_0.01",
+            "sha256": "87c609d3ddda2bc0bc5f2343f9b56bbd517fc5833e0754e6a628c8a5c6235a0b"
+          },
+          {
+            "url": "https://www.astro.princeton.edu/~draine/dust/diel/callindex.out_CpeD03_0.01",
+            "sha256": "663d2939905710d61706d75f52e28ca819fcc5ecde1be2d2971b23c127a351d9"
+          },
+          {
+            "url": "https://www.astro.princeton.edu/~draine/dust/diel/callindex.out_CpaD03_0.10",
+            "sha256": "518670c9a850f3a3b5c3d011d3809088a6f6c1aaf0f3ebc8316574f1d55005a5"
+          },
+          {
+            "url": "https://www.astro.princeton.edu/~draine/dust/diel/callindex.out_CpeD03_0.10",
+            "sha256": "7cf5e0dae097e8d8b385606176825501c3f5094dbba2a6a7fb68fda0ca792013"
+          }
+        ],
+        "compiled_sha256": {
+          "dust_d03_band_data.inc": "acb3ff10a7bcaaed59a669b93be508d55461426eaedda8e80dfb7d9a15f2c1b6",
+          "dust_d03_optics_data.inc": "37c462cec715f0e3009e277249558ab364246c78e373d4049d6e88605f284b54"
+        },
+        "conversion_steps": [
+          "Download each author file into private staging and verify SHA-256 before conversion.",
+          "For the WD01 control use simulation/snrt/tools/build_draine_dust_opacity.py --source RAW --photon-index 1 --include-scattering --output NEW_JSON.",
+          "For the native reference contract follow simulation/snrt/NATIVE_RUNTIME.md under DL01 bulk material. Use its thermal exporter with --native-background-k 10 --native-scattering isotropic_elastic --native-gas-exchange hydrogen_accommodation --collision-area-per-h 3.495e-22 --accommodation 0.5 for the scattering/exchange variant.",
+          "With that locally generated contract, run simulation/snrt/tools/build_d03_grain_optics.py --source-directory RAW_DIELECTRICS --contract LOCAL_CONTRACT --output patch/lagRamses/dust_d03_optics_data.inc --manifest NEW_GREY_MANIFEST. Repeat with --band-nodes 128 and output patch/lagRamses/dust_d03_band_data.inc plus a separate manifest. The recorded reference uses NumPy 2.3.3 and miepython 3.3.0."
+        ]
+      }
     },
     "parsec_v2_vms": {
       "official_database": "https://stev.oapd.inaf.it/PARSEC/Database/PARSECv2.0_VMS/",
@@ -430,7 +522,53 @@
       "retained_readme_sha256": "d4dcbc8db36e6d71780a16d9eb21a260d9ec5db3fbc23e8bcab67be247525e31",
       "current_https_check": "certificate issuer verification failed; verification was not disabled",
       "explicit_data_license": "unresolved; paper CC BY notice and embedded Microsoft CSS MIT notice are not attributed to external track archives",
-      "raw_data_changed": false
+      "raw_data_changed": false,
+      "internal_use": {
+        "status": "allowed_for_scoped_internal_validation",
+        "basis": "PARSEC publishes these research inputs and requests citation when used. Record the Nguyen et al. (2022) and Costa et al. (2025) citations. The institutional research exception applies only within its statutory conditions.",
+        "provider_use_url": "https://stev.oapd.inaf.it/PARSEC/tracks_v2_VMS.html"
+      },
+      "redistribution": {
+        "status": "withheld",
+        "authority": "PARSEC data administrator or designated rights holder",
+        "basis": "The linked article's CC-BY-4.0 notice does not establish the scope of the separately hosted archives. Keep original archives and substantial reproductions out of the public bundle."
+      },
+      "reproduction": {
+        "version": "PARSEC v2.0 non-rotating VMS, Costa et al. (2025); selected precision_eleven grid",
+        "citation_url": "https://doi.org/10.1051/0004-6361/202452573",
+        "archive_base_url": "https://stev.oapd.inaf.it/PARSEC/Database/PARSECv2.0_VMS/",
+        "archive_sha256": {
+          "all_ejecta.zip": "49c0f0dac42ffb9643afc82eefe28793b44556cf6bbf0ed7d6df651a5aaa9b63",
+          "Z0.008_Y0.263_tracks.zip": "aa93c7c44c05fe30411c89b6078329e90716b555859163226c415cff3c631c8f",
+          "Z0.014_Y0.273_tracks.zip": "83c31adb07b1d2280745c64b4dd601ae865ed73b90e34c0b0facd505410855e7",
+          "Z0.017_Y0.279_tracks.zip": "a8617cb04eeff29eec752d2fbc3cd2dd993e2b29bf19a87160f034b6d7094d0b",
+          "Z0.02_Y0.284_tracks.zip": "e6a53fdd54cb7690210affcbf3127d0def54d540608c9d75c5a8e87cc812d1c5",
+          "Z0.03_Y0.302_tracks.zip": "d974343f929d30839cb454b1d8a50ec1d15ab45d0f0b0a18284a51f107be5c28",
+          "Z1E-11_Y0.2485_tracks.zip": "8e9837b0392a92f8467980d8c130617c55f9f3aaf77f3df14f588f4996f24a10",
+          "Z0.0001_Y0.2487_tracks.zip": "2fb6b026fc8f7275ea770960836c10d9d27231eb1e481d0a943e3e360151f54b",
+          "Z0.002_Y0.252_tracks.zip": "ef1d2dd3a4495764f91892fb93ef4be0ae682fe70bf6852ddcabbb6e10e7a78d",
+          "Z0.004_Y0.256_tracks.zip": "f49f60a8064da94b06aecae3ed579d002d0fdd64eeebec1ee1dc2be06d9c7137",
+          "Z0.006_Y0.259_tracks.zip": "2705d921e016780a892b526cf33c833175cce53361ea4e13fe826278b99df772",
+          "Z0.01_Y0.267_tracks.zip": "a8b7a2d7091cdadb722b4369a9b627d11d8713402aba33f22c0330783dae5f83",
+          "Z0.008_Y0.263_photons.zip": "f6c78dc93e9aa9118dca8733983251e47040dd97cb3afa55230a6f981029a183",
+          "Z0.014_Y0.273_photons.zip": "3f0caaa8f29fd7707f1538ca9fc8694bb0b5ad475db6350a789db59d4f0ec8d6",
+          "Z0.017_Y0.279_photons.zip": "e38befb640ab2f78e75419b8acd580ee226b91be1740bab04e43388110bc51cc",
+          "Z0.02_Y0.284_photons.zip": "c0e7171fba4de5b6a3b7bccdfe2b31ced926021716e9c59d2088f47e5e6db7e8",
+          "Z0.03_Y0.302_photons.zip": "4e99bb71e0043e3b7cb5698c570ed8d26af238ea889cc631f4a18085fe93676c",
+          "Z1E-11_Y0.2485_photons.zip": "121923f8457f106b1fb216444e9dc3e8c7d2997bda9d83602ed80d572e13878f",
+          "Z0.0001_Y0.2487_photons.zip": "4fe530cbb84a55bf9201b8b9c8ffe2478683221232692fceec701fe937512883",
+          "Z0.002_Y0.252_photons.zip": "97de7c01c9114910815894a45c178aa6fa68b3da749c0bdc933c4f48d3b97196",
+          "Z0.004_Y0.256_photons.zip": "845e268e96570eeb55e2f8f92bd5c3d3d4476f3531e0f24c9f36e0b9194ad14b",
+          "Z0.006_Y0.259_photons.zip": "bdaf060fb592e6161f5aa07fbd036125666b9c59cfd3d8e4e2b586f358bdceac",
+          "Z0.01_Y0.267_photons.zip": "a20cd865960de3a99990ae7b39a8ffecab178c1e496be73c97974927d63656c5"
+        },
+        "conversion_steps": [
+          "Obtain the selected archives from the provider, keep their original filenames and verify each SHA-256.",
+          "Use simulation/snrt/tools/build_parsec_pair_feedback.py with --metallicity-grid precision_eleven --wind-km-s 1000 --imf-id 2. The separate HW02 energy input is https://2sn.org/DATA/HW01/bulk_yields.txt (local filename hw02_bulk_yields.txt, SHA-256 c94f501a0b7c9b7b2b92173068fd387e1405502087bc37c9c874dcf0f43f2f38). Apply its own access conditions.",
+          "Use simulation/snrt/tools/build_parsec_native_sed.py with the same source directory and feedback output, --escape-fraction 1 --order 64 and the snrt_agn9_v1 group geometry. Geometry reuse does not activate AGN.",
+          "The optional build_parsec_mixed_lowmass.py step additionally uses distinct KL16, Fishlock and Sukhbold sources. Run the mixed conversion only when use of those inputs is established."
+        ]
+      }
     },
     "kl16_mirror": {
       "repository": "https://github.com/correac/COLIBRE_yield_tables",
@@ -438,7 +576,46 @@
       "pinned_tree_query": "https://api.github.com/repos/correac/COLIBRE_yield_tables/git/trees/acecc180347d9505780a7985ec2c4a8a11f5c61f",
       "root_tree_query_truncated": false,
       "explicit_data_license": "no root license file or license statement in pinned README; original data terms unresolved",
-      "raw_data_changed": false
+      "raw_data_changed": false,
+      "internal_use": {
+        "status": "primary_publication_only_mirror_held",
+        "basis": "Use lawfully obtained primary publication data within the publisher's educational/noncommercial research access conditions and applicable law. No authorization or whole-supplement equivalence was established for the pinned COLIBRE mirror. The mirror and its mixed runtime table remain held for new verification.",
+        "publisher_terms_url": "https://journals.aas.org/terms/"
+      },
+      "redistribution": {
+        "status": "withheld",
+        "authority": "Ask Karakas and Lugaro or the designated holder for author supplement data. For reproduction of a published ApJ table, obtain an original author's consent and notify IOP under AAS policy.",
+        "journal_policy_url": "https://journals.aas.org/article-charges-and-copyright/",
+        "supplements_policy_url": "https://publishingsupport.iopscience.iop.org/permissionsfaq/"
+      },
+      "reproduction": {
+        "version": "Karakas & Lugaro (2016), ApJ 825:26; the historical mirror snapshot is separately pinned",
+        "official_publication_url": "https://doi.org/10.3847/0004-637X/825/1/26",
+        "historical_mirror_file_sha256": {
+          "data_z007.txt": "770036fb048ad188387e2e5d7b01eafa346be3d0722ea0fce2fc406ea71344b4",
+          "data_z014.txt": "2015681561b804ea4d0be20e1be763289134b8b7865e0c31f30a2308b32fd80a",
+          "data_z030.txt": "4e7d0c2b459b2fcfb8ba5ad4b0ec484cc574aa01b8b5dbb5c31fe71b8201ce60",
+          "initial_z007.txt": "b7625413927416006d1c1ea8e27a97993d1a3c779d609c8cb8a15ca60084217f",
+          "initial_z014.txt": "511f8ca017325c90e7e9cd56eefcc0d56b4c725a6d3e3dd4d74a8edf04369449",
+          "initial_z030.txt": "67ad325d89db25186ea1604d555886351edc0b3750ad6153f9295d8653ce242c",
+          "yield_z007.txt": "df03f1f7046fa3d7a0bf6092e02274becff21097fb16ee31e0e0644fe4826c2e",
+          "yield_z014.txt": "5037f099be9e33fa27a0e5d8ef5193acd72a4ee69442c8e2a24e457a296129d8",
+          "yield_z030.txt": "09daf0292bee3ae69a2ff9751610cc799cfe0ffed8b3257171b545955d6c199f"
+        },
+        "lifetime_source_tables": [
+          {
+            "url": "https://arxiv.org/html/1408.5936v1#S3.T1",
+            "sha256_retained_html": "97b4d24ae5b8e00c644e70b447c266e10e5c2a125bed55da7355a4427c85c556"
+          },
+          {
+            "url": "https://arxiv.org/html/1604.02178v1#S2.T1",
+            "sha256_retained_html": "68aebaa8f1b8a3f9fb53d9ef63f0290e45e9d0c62122f4de98379fb93499d7c9"
+          }
+        ],
+        "lifetime_conversion": "Transcribe canonical-helium Karakas 2014 Table 1 rows and additional/overshoot Karakas & Lugaro 2016 Table 1 rows. Preserve source, initial mass, metallicity, initial helium, overshoot, stellar duration in Myr and core kind. Write the 71 rows to simulation/snrt/data/kl16_stellar_lifetimes.csv using the schema in simulation/snrt/tools/read_karakas_lugaro2016.py. The source mapping is documented in provenance/real_source_integration_progress_2026-09-07.md.",
+        "lifetime_csv_sha256": "62e7fd40ce1d63d9024c1755f8226bb501ce92db95831c945ef18eaa2f80ee13",
+        "yield_conversion": "Obtain the electronic tables from the primary source or authors. Authenticate the files and update a local source-selection matrix to use those paths and hashes. Use simulation/snrt/tools/read_karakas_lugaro2016.py to parse by atomic number and apply the selected all-element gross-ejecta normalization. The recorded mirror hashes identify historical inputs and do not authenticate a different official delivery."
+      }
     },
     "chimes": {
       "official_download": "https://richings.bitbucket.io/chimes/download.html",
@@ -451,7 +628,83 @@
       "software_license_sha256": "a5681bf9b05db14d86776930017c647ad9e6e56ff6bbcfdf21e5848288dfaf1b",
       "explicit_data_license": "not located in inspected data root/README; software notice not promoted to data approval",
       "data_revision_claim": "current master metadata inspection only; selected input bytes remain bound by tested inventories",
-      "raw_data_changed": false
+      "raw_data_changed": false,
+      "internal_use": {
+        "status": "allowed_for_scoped_internal_validation",
+        "basis": "CHIMES explicitly documents downloading and using the data in CHIMES integrations. Use the public upstream checkout privately with Richings et al. (2014a,b) citation. Other input datasets must have their own use basis.",
+        "provider_use_url": "https://richings.bitbucket.io/chimes/user_guide/GettingStarted/download.html"
+      },
+      "redistribution": {
+        "status": "withheld",
+        "authority": "Alex Richings or the designated data rights holder",
+        "scope": "No data redistribution license located. Keep the main HDF5 and derived rate/cross-section banks out of the public archive. The separate CHIMES software license does not cover these data."
+      },
+      "reproduction": {
+        "data_repository": "https://bitbucket.org/richings/chimes-data",
+        "data_revision": "1a837f823eeaa2489d8b11d5a6e7967a4d07ab47",
+        "main_hdf5_sha256": "8bde78faacd59249fad5e810cae43311ed03ef09131c62b0a0a5c39e8407cb0a",
+        "tools_repository": "https://bitbucket.org/richings/chimes-tools",
+        "tools_revision": "411fd88eb38ae05bd47adf598f1db5dc08fb4579",
+        "patched_tools_generator_sha256": "8ecd6bde09a3809102512a1a578bf77a844d20e592fb79ac51e7855b0db8637e",
+        "fit_inputs_sha256": {
+          "cross_section_fits_verner95.dat": "22d3afe50371471ce60838d788fb72433ba2352dc23894798c0157be2d14fd09",
+          "cross_section_fits_verner96.dat": "e8b7883ad2bd683d146c4f96b9598101a32933addffadc4b1927cdbde9e10f2e",
+          "auger_ionisation_probabilities_kaastra93.dat": "48afae9a3bbeca9b9f10db036ea38d85981b6b9facc7e6c8133a119673db1b79"
+        },
+        "historical_grey_group_hdf5_sha256": {
+          "group_01.hdf5": "5bfcdc5c961f37afa141b387adf85c54b4ef238d8018c67894f37dd8330ac159",
+          "group_02.hdf5": "02115233f6ec323d71b815359fda0a02e641bbe4ecd84557ad1352e9e5b52471",
+          "group_03.hdf5": "9b99c626ac821ea98b7f3b2d9f84953526e5935ea48b4222c50548a3248357e2",
+          "group_04.hdf5": "7e4c8a57a085568ddc64c1b4559acc6d98003c032dbd6b7845b67d4015a8bd60",
+          "group_05.hdf5": "4b152f83d418e356d43eee968a1aea1c14a0cd114fb5bd8486f3ac223dc427dc",
+          "group_06.hdf5": "dfff00f3d04e8833bba6e28332c47aba081a9607799bded8247d0c70d9daecdb",
+          "group_07.hdf5": "e414ad1ca2afeefeacf5ea9097e93110fa61ea84249e35e28b874b69f3608027",
+          "group_08.hdf5": "8ea05ad6e838bd610e2fe062ccdb5a9a4b1b3fae6ce57343a7049fbd7c235009",
+          "group_09.hdf5": "da3985050802b695f82cf9a580c5954c376f3a79fd61745af997be66b5dd1847"
+        },
+        "conversion_steps": [
+          "Clone chimes-data privately with Git LFS enabled at the pinned revision. Verify the SHA-256 of the actual chimes_main_data.hdf5 rather than the LFS pointer.",
+          "Pin chimes-tools and use the cross-section adaptation in simulation/snrt/data/chimes_tools_rt.patch as documented in provenance/snrt_chimes_spectrum_implementation_2026-09-10.md.",
+          "Build the standalone native atomic bank with simulation/snrt/tools/build_chimes_group_tables.py --chimes-tools TOOLS --main-data MAIN_HDF5 --band-nodes 128 --profile snrt_agn9_v1 --output NEW_BANK. The optional molecular/grey paths use additional Leiden input, subject to its own access conditions."
+        ]
+      }
+    },
+    "operator_scope_2026_12_09": {
+      "internal_use_scope": "Same-institution noncommercial research and bounded validation from lawfully obtained inputs. Use each source for which the recorded basis covers the intended activity, observe source access conditions, and cite the original providers.",
+      "database_research_exception": "Where applicable, Korean Copyright Act Article 94(2)(1) for noncommercial research consistent with normal exploitation of the database. This records a scoped basis of use and does not grant rights in other protected content.",
+      "database_research_exception_url": "https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1029423833",
+      "release_contents": "Source and provenance metadata only for these four datasets. Exclude original files and selected data-bearing conversions from source exports. The Git archive export-ignore attributes apply to the archive, and existing Git history retains its prior contents.",
+      "combined_profile_status": "Hold new mixed runs that would read the pinned KL16 mirror. Use bounded independently sourced controls for internal validation.",
+      "agn_on_production": {
+        "status": "held_target_not_designated",
+        "target": null,
+        "initial_conditions_or_checkpoint": null,
+        "sed_approval": null
+      }
+    }
+  },
+  "internal_data_validation_2026_12_09": {
+    "partition": "grammar/normal",
+    "scope": "AGN-off input and transform validation. No new integrated mixed-population simulation.",
+    "parsec_v2_vms": {
+      "job": 1684688,
+      "result": "Printed-precision reconstruction passed for 495 admitted nodes; known excluded cases still rejected."
+    },
+    "kl16_primary_publications": {
+      "job": 1684692,
+      "result": "All 71 stored durations matched Table 1 of K14 and KL16 at their published precision. The yield mirror was not used."
+    },
+    "draine_d03": {
+      "job": 1684688,
+      "result": "All fields of the nine-group absorption/scattering closure matched after accounting for checkout-path metadata. The 128-node native optics include matched bitwise."
+    },
+    "chimes": {
+      "job": 1684689,
+      "result": "All six reference HDF5 datasets of the regenerated atomic shell bank matched exactly. No Leiden or molecular-bank comparison was run."
+    },
+    "production_admission_regression": {
+      "job": 1684692,
+      "result": "The existing fail-closed production manifest test passed."
     }
   },
   "not_new_requirements": [

@@ -1,2 +1,9 @@
 # Preserve the byte-for-byte Lageunha metadata snapshot, including whitespace.
 runs/lageunha/snapshot-2026-08-24/** -whitespace
+
+# Source exports carry the provenance and converters for the selected external
+# tables. The research working tree can retain its locally staged inputs.
+simulation/snrt/data/draine_d03/callindex.out_* export-ignore
+patch/lagRamses/*dust_d03_*data.inc export-ignore
+simulation/snrt/config/dust_dl01_bulk_030*reference_v4.nml export-ignore
+simulation/snrt/data/kl16_stellar_lifetimes.csv export-ignore

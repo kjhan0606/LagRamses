@@ -504,6 +504,17 @@ This repository also hosts the HR5 high-redshift SMBH, dual-AGN, and JWST
 little-red-dot simulation programme. Its active scientific scope is recorded
 in [`docs/lrd_zoom_simulation_design.md`](./docs/lrd_zoom_simulation_design.md).
 
+### External research data
+
+Use `git archive` to prepare the public source bundle. It carries the
+[data-use manifest](manifests/native_m5_release_candidate_2026-10-12.json)
+with upstream URLs, versions, SHA-256 checksums and conversion instructions
+for PARSEC, KL16, Draine D03 and CHIMES. The archive excludes D03 raw optical
+tables, the native D03 data includes and reference contracts, and the KL16
+lifetime table. Stage source files and regenerate the required tables
+locally before building or running a profile that uses them. Apply the
+internal-use and redistribution conditions recorded in the manifest.
+
 ### Delayed-cooling feedback
 
 `PHYSICS_PARAMS` supports `delayed_cooling_model='first_event_fixed'` (the
