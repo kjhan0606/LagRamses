@@ -1,14 +1,19 @@
 ! Conservative state transfer at the actual grid creation/destruction hooks.
-! This does not implement coarse-fine transport or load-balance migration.
+! Coarse-fine transport remains separate; migration copies the typed primary
+! and IR payload before the old communication/ownership maps are retired.
 module snrt_regrid
-  use amr_commons, only: dp,ncoarse,ngridmax,myid,ncpu,active,father,headl,next
+  use amr_commons, only: dp,ncoarse,ngridmax,myid,ncpu,active,father,headl,next, &
+       emission,reception,cpu_map,cpu_map2
 #ifndef WITHOUTMPI
   use mpi_mod
 #endif
   use hydro_commons, only: uold
+  use amr_parameters, only: snrt_moment_order
   use snrt_state, only: snrt_nslot,snrt_ndirection,snrt_checkpoint_cell_width, &
        snrt_state_get_slot,snrt_state_pack_cell,snrt_state_restore_cell, &
-       snrt_state_clear_cell,validate_cell_payload,snrt_state_get_cell,snrt_state_rebind_cells,snrt_state_payload_tag
+       snrt_state_clear_cell,validate_cell_payload,snrt_state_get_cell,snrt_state_rebind_cells, &
+       snrt_state_payload_tag,snrt_state_is_moment,snrt_ngroups
+  use snrt_moment_live, only: mn_live_initialize
   use snrt_amr_topology, only: snrt_halo_tile_exchange
 #ifdef DUST_LIVE
   use snrt_dust_contract, only: snrt_dust_contract_version,snrt_dust_contract_number_ir
@@ -20,7 +25,130 @@ module snrt_regrid
   private
   public :: snrt_regrid_refine,snrt_regrid_coarsen,snrt_regrid_check,snrt_regrid_upload
   public :: snrt_regrid_defrag
+  public :: snrt_regrid_migrate
 contains
+  subroutine snrt_regrid_migrate(ilevel,ierr)
+    ! Expanded reception grids still belong to their OLD owners here. Copy
+    ! only grids becoming locally owned, using the existing matched peer
+    ! grid order. Never allocate capacity*full_angular_payload scratch.
+    integer, intent(in) :: ilevel
+    integer, intent(out) :: ierr
+#ifndef WITHOUTMPI
+    integer :: sc(ncpu),rc(ncpu),expected(ncpu),so(ncpu),ro(ncpu),req(2*ncpu)
+    integer :: cpu,i,j,g,k,width,info,global_error,npeer,global_peers,batch
+    integer :: rounds,global_rounds,round,nreq,ns,nr,first,last,err,base
+    integer, allocatable :: sends(:),receives(:)
+    real(dp), allocatable :: sbuf(:),rbuf(:)
+    integer(kind=8), parameter :: scratch_bytes=64_8*1024_8*1024_8
+    ierr=0
+    if(ncpu<=1)return
+    width=twotondim*(snrt_checkpoint_cell_width+ir_width())
+    sc=0;rc=0
+    do cpu=1,ncpu
+       do i=1,emission(cpu,ilevel)%ngrid
+          g=emission(cpu,ilevel)%igrid(i)
+          if(cpu_map(father(g))==myid.and.cpu_map2(father(g))==cpu.and.cpu/=myid)sc(cpu)=sc(cpu)+1
+       end do
+       do i=1,reception(cpu,ilevel)%ngrid
+          g=reception(cpu,ilevel)%igrid(i)
+          if(cpu_map(father(g))==cpu.and.cpu_map2(father(g))==myid.and.cpu/=myid)rc(cpu)=rc(cpu)+1
+       end do
+    end do
+    call MPI_ALLTOALL(sc,1,MPI_INTEGER,expected,1,MPI_INTEGER,MPI_COMM_WORLD,info)
+    ierr=max(abs(info),merge(0,1,all(rc==expected)))
+    call MPI_ALLREDUCE(ierr,global_error,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
+    ierr=max(global_error,abs(info));if(ierr/=0)return
+    npeer=count(sc>0)+count(rc>0)
+    call MPI_ALLREDUCE(npeer,global_peers,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
+    ierr=abs(info);if(ierr/=0.or.global_peers==0)return
+    batch=max(1,min(8,int(scratch_bytes/(8_8*int(width,8)*global_peers))))
+    rounds=(max(maxval(sc),maxval(rc))+batch-1)/batch
+    call MPI_ALLREDUCE(rounds,global_rounds,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
+    ierr=abs(info);if(ierr/=0)return
+    ns=0;nr=0
+    do cpu=1,ncpu
+       so(cpu)=ns;ro(cpu)=nr;ns=ns+sc(cpu);nr=nr+rc(cpu)
+    end do
+    allocate(sends(ns),receives(nr))
+    do cpu=1,ncpu
+       k=so(cpu)
+       do i=1,emission(cpu,ilevel)%ngrid
+          g=emission(cpu,ilevel)%igrid(i)
+          if(cpu_map(father(g))/=myid.or.cpu_map2(father(g))/=cpu.or.cpu==myid)cycle
+          k=k+1;sends(k)=g
+       end do
+       k=ro(cpu)
+       do i=1,reception(cpu,ilevel)%ngrid
+          g=reception(cpu,ilevel)%igrid(i)
+          if(cpu_map(father(g))/=cpu.or.cpu_map2(father(g))/=myid.or.cpu==myid)cycle
+          k=k+1;receives(k)=g
+       end do
+    end do
+    allocate(sbuf(max(1,sum(min(sc,batch))*width)),rbuf(max(1,sum(min(rc,batch))*width)))
+    do round=1,global_rounds
+       first=(round-1)*batch+1;k=0
+       do cpu=1,ncpu
+          last=min(sc(cpu),first+batch-1)
+          do i=first,last
+             g=sends(so(cpu)+i)
+             do j=1,twotondim
+                call pack(ICELL_OF(g,j),sbuf(k+1:k+width/twotondim),err)
+                ierr=max(ierr,err);k=k+width/twotondim
+             end do
+          end do
+       end do
+       call MPI_ALLREDUCE(ierr,global_error,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
+       ierr=max(global_error,abs(info));if(ierr/=0)return
+       nreq=0;k=0
+       do cpu=1,ncpu
+          nr=max(0,min(batch,rc(cpu)-first+1))*width
+          if(nr==0)cycle
+          nreq=nreq+1
+          call MPI_IRECV(rbuf(k+1),nr,MPI_DOUBLE_PRECISION,cpu-1,937,MPI_COMM_WORLD,req(nreq),info)
+          if(info/=0)call MPI_ABORT(MPI_COMM_WORLD,10,err)
+          k=k+nr
+       end do
+       k=0
+       do cpu=1,ncpu
+          ns=max(0,min(batch,sc(cpu)-first+1))*width
+          if(ns==0)cycle
+          nreq=nreq+1
+          call MPI_ISEND(sbuf(k+1),ns,MPI_DOUBLE_PRECISION,cpu-1,937,MPI_COMM_WORLD,req(nreq),info)
+          if(info/=0)call MPI_ABORT(MPI_COMM_WORLD,10,err)
+          k=k+ns
+       end do
+       call MPI_WAITALL(nreq,req,MPI_STATUSES_IGNORE,info)
+       ierr=abs(info)
+       call MPI_ALLREDUCE(ierr,global_error,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
+       ierr=max(global_error,abs(info));if(ierr/=0)return
+       ! Validate the whole received batch on every rank before publication.
+       do base=1,2
+          k=0
+          do cpu=1,ncpu
+             last=min(rc(cpu),first+batch-1)
+             do i=first,last
+                g=receives(ro(cpu)+i)
+                do j=1,twotondim
+                   if(base==1)then
+                      call validate_restore(ICELL_OF(g,j),rbuf(k+1:k+width/twotondim),err)
+                   else if(rbuf(k+1)==0)then
+                      call clear(ICELL_OF(g,j),err)
+                   else
+                      call restore(ICELL_OF(g,j),rbuf(k+1:k+width/twotondim),err,prevalidated=.true.)
+                   endif
+                   ierr=max(ierr,err);k=k+width/twotondim
+                end do
+             end do
+          end do
+          call MPI_ALLREDUCE(ierr,global_error,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
+          ierr=max(global_error,abs(info));if(ierr/=0)return
+       end do
+    end do
+#else
+    ierr=0
+#endif
+  end subroutine
+
   subroutine snrt_regrid_defrag(grid_map,ierr)
     integer, intent(in) :: grid_map(:)
     integer, intent(out) :: ierr
@@ -93,16 +221,31 @@ contains
 #endif
   end subroutine
 
-  subroutine restore(icell,payload,ierr)
+  subroutine restore(icell,payload,ierr,prevalidated)
     integer, intent(in) :: icell
     real(dp), intent(in) :: payload(:)
     integer, intent(out) :: ierr
-    call validate_restore(icell,payload,ierr)
-    if(ierr/=0)return
-    call snrt_state_restore_cell(icell,payload(1:snrt_checkpoint_cell_width),ierr)
+    logical,optional,intent(in) :: prevalidated
+    logical :: trusted
+    ierr=2
+    if(size(payload)/=snrt_checkpoint_cell_width+ir_width())return
+    if(any(.not.ieee_is_finite(payload)))return
+    ! PREVALIDATED is legal only after this exact payload passed the earlier
+    ! full validation phase (and MPI agreement where the operation is collective).
+    trusted=.false.
+    if(present(prevalidated))trusted=prevalidated
+    ! Empty payloads use CLEAR at regrid call sites; never let the trusted path
+    ! reinterpret an invalid zero-tag payload as a valid stored state.
+    if(trusted.and.payload(1)==0.0_dp)trusted=.false.
+    if(.not.trusted)then
+       call validate_restore(icell,payload,ierr)
+       if(ierr/=0)return
+    endif
+    call snrt_state_restore_cell(icell,payload(1:snrt_checkpoint_cell_width),ierr,prevalidated=trusted)
     if(ierr/=0)return
 #ifdef DUST_LIVE
-    if(ir_width()>0)call snrt_dust_live_restore(icell,payload(snrt_checkpoint_cell_width+1:),ierr)
+    if(ir_width()>0)call snrt_dust_live_restore(icell,payload(snrt_checkpoint_cell_width+1:),ierr, &
+         prevalidated=trusted)
 #endif
   end subroutine
 
@@ -157,17 +300,17 @@ contains
     if(ierr/=0)return
     call pack(parent,payload,ierr)
     if(ierr/=0)return
-    do j=1,twotondim
-       call validate_restore(children(j),payload,ierr)
-       if(ierr/=0)return
-    end do
+    ! All children receive the same payload, and cell_ids constructs each from
+    ! this valid grid. Run the expensive M_N realizability check only once.
+    call validate_restore(children(1),payload,ierr)
+    if(ierr/=0)return
     ! First-order, positivity-preserving prolongation of density variables.
     ! Each child has 1/8 the parent volume, so integrated photons/IR are kept.
     do j=1,twotondim
        if(payload(1)==0)then
           call clear(children(j),ierr)
        else
-          call restore(children(j),payload,ierr)
+          call restore(children(j),payload,ierr,prevalidated=.true.)
        end if
        if(ierr/=0)return
     end do
@@ -187,7 +330,7 @@ contains
     if(merged(1)==0)then
        call clear(parent,ierr)
     else
-       call restore(parent,merged,ierr)
+       call restore(parent,merged,ierr,prevalidated=.true.)
     end if
     if(ierr/=0)return
     do j=1,twotondim
@@ -267,6 +410,12 @@ contains
     ncache=active(ilevel)%ngrid
     width=snrt_checkpoint_cell_width+ir_width()
     allocate(parents(ncache),reduced(width,ncache),field(nfield),count_field(nfield))
+    ! Validation below is read-only and cell independent. Initialize the shared
+    ! M_N basis serially first so simultaneous validators never race lazy setup.
+    if(snrt_state_is_moment())then
+       call mn_live_initialize(snrt_moment_order,snrt_ngroups,ierr)
+       if(ierr/=0)return
+    endif
     count_field=0
     do i=1,ncache
        g=active(ilevel)%igrid(i); parent=father(g); parents(i)=parent
@@ -339,10 +488,15 @@ contains
           received(first_column+column-1,:)=tile(owned,column)
        end do
     end do
+    ! Regrid validation can require hundreds of safeguarded Newton iterations
+    ! per group near the realizability boundary. Balance independent parents
+    ! dynamically, and keep the global all-or-nothing commit after this barrier.
+!$omp parallel do default(shared) private(i,j) reduction(max:ierr) schedule(dynamic,1) if(nowned>=4)
     do i=1,nowned
        call validate_restore(owned(i),received(:,i),j)
        ierr=max(ierr,j)
     end do
+!$omp end parallel do
 #ifndef WITHOUTMPI
     call MPI_ALLREDUCE(ierr,global_error,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
     if(info/=0)call MPI_ABORT(MPI_COMM_WORLD,10,j)
@@ -353,7 +507,7 @@ contains
        if(received(1,i)==0)then
           call clear(owned(i),ierr)
        else
-          call restore(owned(i),received(:,i),ierr)
+          call restore(owned(i),received(:,i),ierr,prevalidated=.true.)
        end if
        if(ierr/=0)return
     end do

@@ -157,14 +157,23 @@ contains
     allocate(base(b%nm,mesh%nowned),stage(b%nm,mesh%nowned),candidate(b%nm,mesh%nowned),second_base(b%nm,mesh%nowned))
     allocate(warm(b%nm-1,mesh%nall));warm=0
     call euler(u,stage,base,e1,p1,ierr)
-    if(ierr/=0)return
+    if(ierr/=0)then
+       write(*,*)'M_N Euler stage 1 rejected level/code=',mesh%level,ierr
+       return
+    endif
     call euler(stage,candidate,second_base,e2,p2,ierr)
-    if(ierr/=0)return
+    if(ierr/=0)then
+       write(*,*)'M_N Euler stage 2 rejected level/code=',mesh%level,ierr
+       return
+    endif
     candidate=.5d0*(base+candidate)
     allocate(final_cache(b%nm+1,mesh%nowned))
     call mn_dispatch_closure(b,candidate,stage,final_cache,warm(:,1:mesh%nowned),ierr)
     call mn_collective_status(ierr)
-    if(ierr/=0)return
+    if(ierr/=0)then
+       write(*,*)'M_N final closure rejected level/code=',mesh%level,ierr
+       return
+    endif
     u=candidate;escape=.5d0*(e1+e2);projection=p1+.5d0*p2
   contains
     subroutine exchange(values,reverse,status)
@@ -187,15 +196,16 @@ contains
       ! made each 384-node M5 sweep pay a separate allocation/copy/sync cost
       ! for every face batch; 32 remains a bounded live-kernel payload.
       integer,parameter :: angle_tile=32,field_tile=32
-      real(dp),allocatable :: field(:,:),extended(:,:),cache(:,:),theta(:),samples(:),slopes(:,:)
-      real(dp),allocatable :: donor(:,:,:),delta(:,:)
+      real(dp),allocatable :: field(:,:),extended(:,:),cache(:,:),theta(:)
+      real(dp),allocatable :: donor(:,:,:),integrated_flux(:,:)
       real(dp),allocatable :: all_projected(:,:),left(:,:,:),right(:,:,:),geometry(:,:),face_flux(:,:)
       integer,allocatable :: faces(:,:)
-      real(dp) :: angular(b%nq),moments(b%nm),flux(b%nm),mu,il,ir,signface,flow,dl,dr,s
-      integer :: first,last,col,j,i,q,f,a,r,k,nq,component,ncol,nface,ff,fl,fi,fs
+      real(dp) :: angular(b%nq),moments(b%nm),flux(b%nm),mu,il,ir,signface,flow,dl,dr
+      integer :: first,last,col,j,i,q,f,a,r,k,nq,component,ncol,nface,ff,fl,fi,fs,opposite,reverse_tile
+      integer :: bad_component,bad_q,bad_right_cell,neighbor_left,neighbor_right
       allocate(field(mesh%nfield,field_tile),extended(b%nm,mesh%nall),cache(b%nm+1,mesh%nall))
-      allocate(theta(mesh%nowned),samples(mesh%nall),slopes(3,mesh%nowned))
-      allocate(donor(4,angle_tile,mesh%nall),delta(b%nm,mesh%nall))
+      allocate(theta(mesh%nowned))
+      allocate(donor(4,angle_tile,mesh%nall))
       allocate(all_projected(b%nm,mesh%nall),faces(3,6*mesh%nleaf))
       allocate(left(4,angle_tile,256),right(4,angle_tile,256),geometry(5,256),face_flux(b%nm,256))
       nface=0
@@ -220,30 +230,34 @@ contains
             field(mesh%cells(i),1:ncol)=input(first:last,i)
          enddo
          call exchange(field(:,1:ncol),.false.,status)
-         if(status/=0)return
+         if(status/=0)then
+            write(*,*)'M_N Euler moment halo rejected level/first/status=',mesh%level,first,status
+            return
+         endif
          do i=1,mesh%nall
             extended(first:last,i)=field(mesh%cells(i),1:ncol)
          enddo
       enddo
-      status=0;receipt=0;boundary=0;theta=1;delta=0
+      status=0;receipt=0;boundary=0;theta=1
       call mn_dispatch_closure(b,extended,all_projected,cache,warm,status)
       call mn_collective_status(status)
-      if(status/=0)return
+      if(status/=0)then
+         write(*,*)'M_N Euler moment closure rejected level/status/M0minmax=',mesh%level,status, &
+              minval(input(1,:)),maxval(input(1,:))
+         return
+      endif
       projected_base=all_projected(:,1:mesh%nowned)
+      deallocate(all_projected)
+      ! Integrate each shared face in quadrature order before combining
+      ! faces. Grouping partial cell sums by MPI owner made the otherwise
+      ! identical restart transport depend on the new rank decomposition.
+      allocate(integrated_flux(b%nm,nface));integrated_flux=0
       do i=1,mesh%nowned
          receipt=receipt+mesh%volume(i)*(projected_base(:,i)-input(:,i))
       enddo
       ! The same theta applies to all quadrature nodes of a cell. Coarse
       ! donors use conservative injection, as in the existing AMR interface.
-      do q=1,b%nq
-         call sample_slopes(b,mesh,extended,cache,q,samples,slopes)
-         do i=1,mesh%nleaf
-            do a=1,3
-               s=abs(slopes(a,i))*mesh%dx
-               if(s>0)theta(i)=min(theta(i),samples(i)/s)
-            enddo
-         enddo
-      enddo
+      call sample_slopes_theta(b,mesh,extended,cache,theta)
       ! The first exchange uses moment tiles (field_tile columns), whereas
       ! the angular donor exchange needs four columns per angular node. Grow
       ! the same work array only after the moment exchange has finished; this
@@ -253,17 +267,18 @@ contains
       allocate(field(mesh%nfield,4*angle_tile))
       do first=1,b%nq,angle_tile
          nq=min(angle_tile,b%nq-first+1);donor=0;field=0
+         call sample_slopes_tile(b,mesh,extended,cache,first,nq,theta,donor)
          do k=1,nq
             q=first+k-1
-            call sample_slopes(b,mesh,extended,cache,q,samples,slopes)
             do i=1,mesh%nowned
-               donor(1,k,i)=samples(i)
-               donor(2:4,k,i)=theta(i)*slopes(:,i)
                field(mesh%cells(i),4*(k-1)+1:4*k)=donor(:,k,i)
             enddo
          enddo
          call exchange(field(:,1:4*nq),.false.,status)
-         if(status/=0)return
+         if(status/=0)then
+            write(*,*)'M_N Euler angular halo rejected level/first/status=',mesh%level,first,status
+            return
+         endif
          do i=mesh%nowned+1,mesh%nall
             do k=1,nq
                donor(:,k,i)=field(mesh%cells(i),4*(k-1)+1:4*k)
@@ -284,31 +299,100 @@ contains
             call mn_dispatch_flux(b%harmonic(:,first:first+nq-1),b%weight(first:first+nq-1), &
                  b%direction(:,first:first+nq-1),left(:,1:nq,1:fl-fs+1),right(:,1:nq,1:fl-fs+1), &
                  geometry(:,1:fl-fs+1),face_flux(:,1:fl-fs+1),status)
-            if(status/=0)exit
+            if(status/=0)then
+               face_trace: do fi=1,fl-fs+1
+                  do k=1,nq
+                     do component=1,4
+                        if(ieee_is_finite(left(component,k,fi)).and. &
+                             ieee_is_finite(right(component,k,fi)))cycle
+                        ff=fs+fi-1;i=faces(1,ff);r=faces(2,ff);f=faces(3,ff);a=(f+1)/2
+                        bad_component=component;bad_q=first+k-1
+                        bad_right_cell=0
+                        if(r>=1.and.r<=mesh%nall)bad_right_cell=mesh%cells(r)
+                        write(*,*)'M_N_BAD_DONOR_FACE rank/level/face/cells/slots/kind/owner=', &
+                             myid,mesh%level,ff,i,r,mesh%cells(i),bad_right_cell, &
+                             mesh%kind(f,i),mesh%owner(f,i)
+                        write(*,*)'M_N_BAD_DONOR_COMPONENT q/axis/component=',bad_q,a,bad_component
+                        write(*,*)'M_N_BAD_DONOR_LEFT=',donor(:,k,i)
+                        if(r>=1.and.r<=mesh%nall)then
+                           write(*,*)'M_N_BAD_DONOR_RIGHT=',donor(:,k,r)
+                           write(*,*)'M_N_BAD_DONOR_RIGHT_CACHE M0/top/norm=', &
+                                extended(1,r),cache(b%nm,r),cache(b%nm+1,r)
+                        else
+                           write(*,*)'M_N_BAD_DONOR_RIGHT=physical-boundary'
+                        endif
+                        if(r>=1.and.r<=mesh%nleaf)then
+                           do opposite=1,3
+                              neighbor_left=mesh%neighbor(2*opposite-1,r)
+                              neighbor_right=mesh%neighbor(2*opposite,r)
+                              write(*,*)'M_N_BAD_DONOR_STENCIL axis/indices/center-left-right=', &
+                                   opposite,neighbor_left,r,neighbor_right
+                              if(neighbor_left>0.and.neighbor_left<=mesh%nall) &
+                                   write(*,*)'M_N_BAD_DONOR_STENCIL_VALUES left/center=', &
+                                   donor(1,k,neighbor_left),donor(1,k,r)
+                              if(neighbor_right>0.and.neighbor_right<=mesh%nall) &
+                                   write(*,*)'M_N_BAD_DONOR_STENCIL_VALUES center/right=', &
+                                   donor(1,k,r),donor(1,k,neighbor_right)
+                           enddo
+                        endif
+                        exit face_trace
+                     enddo
+                  enddo
+               enddo face_trace
+               write(*,*)'M_N Euler face flux rejected level/angle/face/status=',mesh%level,first,fs,status
+               exit
+            endif
             do fi=1,fl-fs+1
-               ff=fs+fi-1;i=faces(1,ff);r=faces(2,ff)
-               delta(:,i)=delta(:,i)-face_flux(:,fi)
-               if(r>0)then
-                  delta(:,r)=delta(:,r)+face_flux(:,fi)
-               else
-                  boundary=boundary+face_flux(:,fi)
-               endif
+               ff=fs+fi-1
+               integrated_flux(:,ff)=integrated_flux(:,ff)+face_flux(:,fi)
             enddo
          enddo
          call mn_collective_status(status)
-         if(status/=0)return
+         if(status/=0)then
+            write(*,*)'M_N Euler collective flux rejected level/angle/status=',mesh%level,first,status
+            return
+         endif
       enddo
-      ! Reverse SUM sends the face owner's already integrated flux to the
-      ! remote cell owner, for same-level and coarse receivers separately.
-      do first=1,b%nm,field_tile
-         last=min(b%nm,first+field_tile-1);ncol=last-first+1;field=0
-         do i=1,mesh%nall
-            field(mesh%cells(i),1:ncol)=delta(first:last,i)
+      deallocate(donor,left,right,geometry,face_flux)
+      do ff=1,nface
+         if(faces(2,ff)==0)boundary=boundary+integrated_flux(:,ff)
+      enddo
+      ! Keep -x,+x,-y,+y,-z,+z channels separate through reverse SUM, then
+      ! combine in that physical order at the receiving cell. A face is
+      ! still computed once with equal/opposite conservative increments.
+      ! Fine-to-coarse faces continue to SUM into their coarse face channel.
+      ! Reuse the existing 128-column donor exchange workspace: no new
+      ! mesh-capacity-sized work array and no persistent angular state.
+      reverse_tile=min(field_tile,size(field,2)/6)
+      do first=1,b%nm,reverse_tile
+         last=min(b%nm,first+reverse_tile-1);ncol=last-first+1;field=0
+         do ff=1,nface
+            i=faces(1,ff);r=faces(2,ff);f=faces(3,ff)
+            opposite=f+1
+            if(mod(f,2)==0)opposite=f-1
+            do col=1,ncol
+               component=first+col-1
+               j=6*(col-1)+f
+               field(mesh%cells(i),j)=field(mesh%cells(i),j)-integrated_flux(component,ff)
+               if(r>0)then
+                  j=6*(col-1)+opposite
+                  field(mesh%cells(r),j)=field(mesh%cells(r),j)+integrated_flux(component,ff)
+               endif
+            enddo
          enddo
-         call exchange(field(:,1:ncol),.true.,status)
-         if(status/=0)return
+         call exchange(field(:,1:6*ncol),.true.,status)
+         if(status/=0)then
+            write(*,*)'M_N Euler reverse halo rejected level/first/status=',mesh%level,first,status
+            return
+         endif
          do i=1,mesh%nowned
-            output(first:last,i)=projected_base(first:last,i)+field(mesh%cells(i),1:ncol)/mesh%volume(i)
+            flux(1:ncol)=0
+            do f=1,6
+               do col=1,ncol
+                  flux(col)=flux(col)+field(mesh%cells(i),6*(col-1)+f)
+               enddo
+            enddo
+            output(first:last,i)=projected_base(first:last,i)+flux(1:ncol)/mesh%volume(i)
          enddo
       enddo
       status=0
@@ -317,28 +401,92 @@ contains
     end subroutine
   end subroutine
 
-      subroutine sample_slopes(b,mesh,extended,cache,q,samples,slopes)
+      subroutine sample_slopes_theta(b,mesh,extended,cache,theta)
         type(mn_basis),intent(in) :: b
         type(mn_amr_mesh),intent(in) :: mesh
         real(dp),intent(in) :: extended(:,:),cache(:,:)
-        real(dp),intent(out) :: samples(:),slopes(:,:)
-        integer,intent(in) :: q
-        integer :: i,a,l,r
-        real(dp) :: low,high
-        samples=0;slopes=0
-        do i=1,mesh%nall
-           if(extended(1,i)>0)samples(i)=extended(1,i)* &
-                exp(dot_product(cache(1:b%nm-1,i),b%harmonic(2:,q)- &
-                extended(2:,i)/extended(1,i))-cache(b%nm,i))/cache(b%nm+1,i)
-        enddo
-        do i=1,mesh%nleaf
-           do a=1,3
-              l=mesh%neighbor(2*a-1,i);r=mesh%neighbor(2*a,i)
-              if(l==0.or.r==0)cycle
-              low=(samples(i)-samples(l))/(.5d0*(mesh%width(i)+mesh%width(l)))
-              high=(samples(r)-samples(i))/(.5d0*(mesh%width(i)+mesh%width(r)))
-              slopes(a,i)=mn_limited_slope(low,high,b%spatial_limiter)
+        real(dp),intent(out) :: theta(:)
+        real(dp),allocatable :: samples(:)
+        integer :: i,a,l,r,q
+        real(dp) :: low,high,s,slope
+        allocate(samples(mesh%nall));theta=1
+        ! Keep one OpenMP team alive across all angular nodes. The old helper
+        ! opened a new parallel region twice for every node, in both SSPRK
+        ! stages and every photon group.
+!$omp parallel private(i,a,l,r,q,low,high,s,slope)
+        do q=1,b%nq
+!$omp do schedule(static)
+           do i=1,mesh%nall
+              ! Closure encodes a numerically unresolved all-subnormal
+              ! moment vector as vacuum with a zero cached partition.
+              ! Apply the same interpretation here before dividing by it.
+              if(extended(1,i)>0.and.cache(b%nm+1,i)>0d0)then
+                 samples(i)=extended(1,i)* &
+                      exp(dot_product(cache(1:b%nm-1,i),b%harmonic(2:,q)- &
+                      extended(2:,i)/extended(1,i))-cache(b%nm,i))/cache(b%nm+1,i)
+              else
+                 samples(i)=0
+              endif
            enddo
+!$omp end do
+!$omp do schedule(static)
+           do i=1,mesh%nleaf
+              slope=0
+              do a=1,3
+                 l=mesh%neighbor(2*a-1,i);r=mesh%neighbor(2*a,i)
+                 if(l==0.or.r==0)cycle
+                 low=(samples(i)-samples(l))/(.5d0*(mesh%width(i)+mesh%width(l)))
+                 high=(samples(r)-samples(i))/(.5d0*(mesh%width(i)+mesh%width(r)))
+                 slope=mn_limited_slope(low,high,b%spatial_limiter)
+                 s=abs(slope)*mesh%dx
+                 if(s>0)theta(i)=min(theta(i),samples(i)/s)
+              enddo
+           enddo
+!$omp end do
         enddo
+!$omp end parallel
+      end subroutine
+
+      subroutine sample_slopes_tile(b,mesh,extended,cache,q_first,nq,theta,donor)
+        type(mn_basis),intent(in) :: b
+        type(mn_amr_mesh),intent(in) :: mesh
+        real(dp),intent(in) :: extended(:,:),cache(:,:),theta(:)
+        integer,intent(in) :: q_first,nq
+        real(dp),intent(out) :: donor(:,:,:)
+        integer :: i,a,l,r,q,k
+        real(dp) :: low,high,slope(3)
+        donor=0
+        ! Sample one angular tile per team. The donor array is the bounded
+        ! tile cache, so this removes repeated team creation without storing
+        ! all nq-by-cell samples.
+!$omp parallel private(i,a,l,r,q,k,low,high,slope)
+        do k=1,nq
+           q=q_first+k-1
+!$omp do schedule(static)
+           do i=1,mesh%nall
+              if(extended(1,i)>0.and.cache(b%nm+1,i)>0d0)then
+                 donor(1,k,i)=extended(1,i)* &
+                      exp(dot_product(cache(1:b%nm-1,i),b%harmonic(2:,q)- &
+                      extended(2:,i)/extended(1,i))-cache(b%nm,i))/cache(b%nm+1,i)
+              else
+                 donor(1,k,i)=0
+              endif
+           enddo
+!$omp end do
+!$omp do schedule(static)
+           do i=1,mesh%nleaf
+              slope=0
+              do a=1,3
+                 l=mesh%neighbor(2*a-1,i);r=mesh%neighbor(2*a,i)
+                 if(l==0.or.r==0)cycle
+                 low=(donor(1,k,i)-donor(1,k,l))/(.5d0*(mesh%width(i)+mesh%width(l)))
+                 high=(donor(1,k,r)-donor(1,k,i))/(.5d0*(mesh%width(i)+mesh%width(r)))
+                 slope(a)=mn_limited_slope(low,high,b%spatial_limiter)
+              enddo
+              donor(2:4,k,i)=theta(i)*slope
+           enddo
+!$omp end do
+        enddo
+!$omp end parallel
       end subroutine
 end module

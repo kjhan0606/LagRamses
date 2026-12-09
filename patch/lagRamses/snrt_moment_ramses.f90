@@ -9,18 +9,20 @@ module snrt_moment_ramses
   use snrt_state, only: snrt_ngroups,snrt_hydrogen_ii,snrt_helium_ii,snrt_helium_iii,snrt_neutral_fraction
   use snrt_moment_live
   use snrt_moment_transport, only: mn_ok,mn_reconstruct,mn_project
-  use snrt_moment_spectrum, only: mn_band_split_angular,mn_band_join
+  use snrt_moment_spectrum, only: mn_band_split_angular,mn_band_join,mn_band_err_outside_edges
   use snrt_moment_amr
   use snrt_moment_dispatch
   use snrt_moment_material
   use snrt_spectral_contract, only: snrt_band_enabled,snrt_group_energy_fraction,snrt_group_mean_energy_ev, &
        snrt_group_cross_section_cm2,snrt_group_cross_section_hei_cm2,snrt_group_cross_section_heii_cm2, &
        snrt_group_edges_ev,snrt_d03_band_enabled,snrt_fe_band_enabled,snrt_node_secondaries_enabled, &
-       snrt_chimes_band_enabled,snrt_chimes_cold_enabled
+       snrt_chimes_band_enabled,snrt_chimes_cold_enabled,snrt_group_unrepresented_energy_fraction, &
+       snrt_chimes_d03_absorption_enabled, &
+       snrt_spectral_contract_diagnostic_allowed
   use snrt_agn_source, only: snrt_c_cgs,snrt_ev_to_erg,snrt_agn_photon_budget_energy,snrt_agn_source_commit
   use snrt_agn_locator, only: snrt_agn_find_local_leaf
   use snrt_stellar_source, only: stellar_sed_enabled,stellar_photon_interval,stellar_sed_has_energy
-  use snrt_rt_transaction, only: snrt_rt_iteration_config
+  use snrt_rt_transaction, only: snrt_rt_iteration_config, snrt_transaction_picard_update, snrt_transaction_ok
   use snrt_thermochemistry
   use snrt_atomic_cooling, only: atomic_mh,atomic_temperature,atomic_heat_capacity,atomic_advance
   use dust_mass_physics, only: dust_atomic_cooling_enabled,dust_chimes_enabled,dust_gas_elements, &
@@ -30,7 +32,7 @@ module snrt_moment_ramses
   use snrt_dust_contract
 #ifdef DUST_LIVE
   use snrt_dust_live, only: snrt_dust_live_moment_cell,snrt_dust_live_moment_tile,snrt_dust_live_prepare
-  use snrt_dust_ir, only: dust_ir_diagnostics,snrt_dust_material_temperature
+  use snrt_dust_ir, only: dust_ir_diagnostics,snrt_dust_material_temperature,dust_err_range
   use dust_composition_material, only: dust_material_composition_enabled,dust_composition_curve,dust_composition_area
   use dust_composition_optics, only: d03_cell_weights,d03_opacity_basis,d03_ng,d03_nir, &
        d03_band_abs,d03_band_transport,d03_band_ev
@@ -43,10 +45,11 @@ module snrt_moment_ramses
 #endif
 #ifdef SNRT_CHIMES
   use snrt_chimes_runtime, only: chimes_cell_state,chimes_live_capacity,chimes_live_stage,chimes_live_band_stage, &
-       chimes_live_cold_stage,chimes_live_grain_scatter,chimes_live_fe_uv_stage
-  use snrt_chimes, only: chimes_ns,chimes_boltzmann,chimes_group_binding,chimes_last_split_wall
+       chimes_live_cold_stage,chimes_live_band_dust_stage,chimes_live_grain_scatter,chimes_live_fe_uv_stage
+  use snrt_chimes, only: chimes_ns,chimes_boltzmann,chimes_group_binding,chimes_last_split_wall, &
+       chimes_last_photo_solver
 #endif
-  use iso_c_binding, only: c_int,c_double,c_funptr,c_null_funptr,c_funloc
+  use iso_c_binding, only: c_int,c_double,c_long_long,c_ptr,c_funptr,c_null_funptr,c_funloc,c_loc,c_f_pointer
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use omp_lib, only: omp_get_wtime
 #ifndef WITHOUTMPI
@@ -57,16 +60,30 @@ module snrt_moment_ramses
   public :: mn_ramses_advance
   interface
      function band_material(nd,ng,nb,scatter,n,e,edges,columns,budget,an,ae,returned,secondary,xi,deposition, &
-          grains,kabs,ksca,nodes,weights) bind(C,name='snrt_mn_band_material_c') result(ierr)
+          direction,first,grains,kabs,ksca,nodes,weights) bind(C,name='snrt_mn_band_material_c') result(ierr)
        import c_int,c_double,c_funptr
        integer(c_int),value::nd,ng,nb,scatter
        type(c_funptr),value::secondary
        real(c_double),value::xi
        real(c_double)::n(*),e(*),budget(*),an(*),ae(*),returned(*),deposition(*)
-       real(c_double),intent(in)::edges(*),columns(*),grains(*),kabs(*),ksca(*),nodes(*),weights(*)
+       real(c_double),intent(in)::edges(*),columns(*),direction(*),grains(*),kabs(*),ksca(*),nodes(*),weights(*)
+       real(c_double),intent(out)::first(*)
        integer(c_int)::ierr
      end function
   end interface
+#if defined(DUST_LIVE) && defined(SNRT_CHIMES_CUDA)
+  interface
+     integer(c_int) function mn_chimes_level_requested() bind(C,name='snrt_chimes_rhs_level_requested')
+       import c_int
+     end function
+     integer(c_int) function mn_chimes_level_run(n,callback,context) bind(C,name='snrt_chimes_rhs_level_run')
+       import c_int,c_funptr,c_ptr
+       integer(c_int),value::n
+       type(c_funptr),value::callback
+       type(c_ptr),value::context
+     end function
+  end interface
+#endif
 #ifdef DUST_LIVE
   type :: material_stage_packet
      ! Pre-CHIMES work is kept in the packet while a tile is assembled.
@@ -79,7 +96,7 @@ module snrt_moment_ramses
      real(dp) :: rho=0d0,density=0d0,primary=0d0,material=0d0,capacity=0d0
      real(dp) :: material_next=0d0,temperature=0d0,gas_next=0d0,nonthermal=0d0
      real(dp) :: heat=0d0,primary_work=0d0,projection_n=0d0,projection_e=0d0
-     real(dp) :: electron_cv=0d0,phase_ke=0d0
+     real(dp) :: electron_cv=0d0,phase_ke=0d0,ir_first_before(3)=0d0
      real(dp),allocatable :: nn(:,:),ee(:,:),an(:,:),ae(:,:),old_row(:),next_fraction(:),gasx(:),chemical(:)
      real(dp),allocatable :: gas_energy(:),gas_capacity(:),n_hydrogen(:),transfer(:)
      real(dp),allocatable :: curve(:,:),area(:),weights(:,:)
@@ -88,6 +105,12 @@ module snrt_moment_ramses
      real(dp),allocatable :: phase_mass(:,:),phase_old(:,:,:),phase_next(:,:,:),phase_work(:,:)
      real(dp),allocatable :: electrons(:),hydrogen(:),molecular_h2(:),carbon(:),carbon_ion(:)
      real(dp),allocatable :: gas_momentum(:),irproj(:,:)
+  end type
+#endif
+#if defined(DUST_LIVE) && defined(SNRT_CHIMES_CUDA)
+  type,bind(C) :: material_tile_context
+     integer(c_int) :: first,count
+     real(c_double) :: cell_dt
   end type
 #endif
 contains
@@ -102,10 +125,15 @@ contains
     real(dp),allocatable :: rows(:,:),fraction(:,:),source_n(:,:),source_e(:,:)
     real(dp) :: sl,st,sd,sv,snh,st2,dt,subdt,chat,energy_unit,volume,clock0
     real(dp) :: photons(snrt_ngroups),source_energy(snrt_ngroups),lum,age_scale
-    real(dp) :: escape(36),projection(36),receipt(12),global_receipt(12),initial_n,final_n,initial_e,final_e
+    real(dp) :: agn_source_photons,agn_source_energy_erg,agn_source_input_energy_erg
+    real(dp) :: agn_source_unrepresented_energy_erg,stellar_source_photons,stellar_source_energy_erg
+    real(dp) :: escape(36),projection(36),receipt(20),global_receipt(20),initial_n,final_n,initial_e,final_e
+    real(dp) :: candidate_capture(5),global_candidate_capture(5)
     real(dp) :: pair_escape,pair_projection,lo,hi,source_total_n,source_total_e
+    real(dp) :: source_unit_factor,source_receipt_n,source_receipt_e,source_check_scale
     real(dp) :: state_range(4),global_range(4),balance_scale(2),global_scale(2)
     integer :: nm,ng,ni,i,j,g,s,k,nsub,cell,found,grid,part,ip,ig,status,info
+    integer :: n_agn_sources,n_stellar_sources
     integer :: tile_index,tile_first,tile_last,ntile
     integer :: oldn_stride,olde_stride,oldir_stride
     ! Keep the RAMSES-side transaction large enough to amortize the native
@@ -113,13 +141,24 @@ contains
     ! GPU batch policy; this is only the caller-owned write-set bound.
     integer,parameter :: material_tile_width=256
     integer,allocatable :: accepted(:),owners(:)
+#ifdef DUST_LIVE
+    type(material_stage_packet),allocatable :: material_packet_work(:)
+    integer(c_int),allocatable,target :: material_codes_work(:)
+#ifdef SNRT_CHIMES_CUDA
+    type(material_tile_context),target :: material_context
+#endif
+#endif
     logical :: atomic_on,band_on,chimes_on
     character(len=16) :: perf_env,perf_all_env
     integer :: perf_status,perf_all_status
     logical :: perf_diagnostic,perf_all
     logical,save :: host_reported=.false.
 
-    ierr=0;clock0=omp_get_wtime();receipt=0
+    ierr=0;clock0=omp_get_wtime();receipt=0;candidate_capture=0
+    n_agn_sources=0;n_stellar_sources=0
+    agn_source_photons=0d0;agn_source_energy_erg=0d0
+    agn_source_input_energy_erg=0d0;agn_source_unrepresented_energy_erg=0d0
+    stellar_source_photons=0d0;stellar_source_energy_erg=0d0
     call mn_dispatch_initialize(ierr)
     if(.not.host_reported)then
        if(myid==1)write(*,*)'SNRT M_N live AMR transport: shared-stream CUDA/OpenMP, MPI, FP64, 16x24 quadrature'
@@ -235,6 +274,15 @@ contains
        source_n(:,i)=source_n(:,i)+photons/volume
        source_e(:,i)=source_e(:,i)+photons*snrt_group_mean_energy_ev/volume
        accepted(j)=1
+       agn_source_input_energy_erg=agn_source_input_energy_erg+agn_pending_erg(j)
+       agn_source_unrepresented_energy_erg=agn_source_unrepresented_energy_erg+ &
+            agn_pending_erg(j)*snrt_group_unrepresented_energy_fraction
+       if(sum(photons)>0d0)then
+          n_agn_sources=n_agn_sources+1
+          agn_source_photons=agn_source_photons+sum(photons)
+          agn_source_energy_erg=agn_source_energy_erg+ &
+               sum(photons*snrt_group_mean_energy_ev)*snrt_ev_to_erg
+       endif
     enddo
     owners=accepted
 #ifndef WITHOUTMPI
@@ -242,6 +290,11 @@ contains
     if(info/=0)ierr=1
 #endif
     if(any(owners>1))ierr=1
+    receipt(13)=agn_source_photons
+    receipt(14)=agn_source_energy_erg
+    receipt(15)=real(n_agn_sources,dp)
+    receipt(19)=agn_source_input_energy_erg
+    receipt(20)=agn_source_unrepresented_energy_erg
     if(stellar_sed_enabled)then
        if(.not.present(step_start))then
           ierr=1
@@ -269,6 +322,9 @@ contains
                       else
                          source_n(:,i)=source_n(:,i)+photons/volume
                          source_e(:,i)=source_e(:,i)+source_energy/volume
+                         stellar_source_photons=stellar_source_photons+sum(photons)
+                         stellar_source_energy_erg=stellar_source_energy_erg+sum(source_energy)*snrt_ev_to_erg
+                         n_stellar_sources=n_stellar_sources+1
                       endif
                    endif
                 endif
@@ -278,8 +334,28 @@ contains
        endif
     endif
     call mn_collective_status(ierr)
-    if(ierr/=0)return
+    if(ierr/=0)then
+       if(myid==1)write(*,*)'M_N source staging rejected rank/code=',myid,ierr
+       return
+    endif
     source_total_n=sum(source_n)*mesh%dx**3;source_total_e=sum(source_e)*mesh%dx**3
+    ! Tie the source-class physical receipts to the aggregate injection arrays
+    ! before optional band-moment conversion changes their representation.
+    source_unit_factor=sl**3*snh
+    source_receipt_n=(agn_source_photons+stellar_source_photons)/source_unit_factor
+    source_receipt_e=(agn_source_energy_erg+stellar_source_energy_erg)/ &
+         (snrt_ev_to_erg*source_unit_factor)
+    source_check_scale=max(abs(source_total_n),abs(source_receipt_n),tiny(1d0))
+    if(any(.not.ieee_is_finite([source_total_n,source_total_e,source_unit_factor, &
+         source_receipt_n,source_receipt_e])).or.source_unit_factor<=0d0.or. &
+         abs(source_total_n-source_receipt_n)>1d-10*source_check_scale) ierr=1
+    source_check_scale=max(abs(source_total_e),abs(source_receipt_e),tiny(1d0))
+    if(abs(source_total_e-source_receipt_e)>1d-10*source_check_scale)ierr=1
+    call mn_collective_status(ierr)
+    if(ierr/=0)then
+       if(myid==1)write(*,*)'M_N source-class/aggregate injection closure rejected rank/code=',myid,ierr
+       return
+    endif
     if(band_on)then
        do i=1,mesh%nleaf
           do g=1,ng
@@ -289,10 +365,16 @@ contains
              source_n(g,i)=photons(g)
           enddo
        enddo
-       if(any(source_n<0).or.any(source_e<0))ierr=1
+       if(any(source_n<0).or.any(source_e<0))then
+          write(*,*)'M_N band source interpolation rejected rank/minN/minE=',myid,minval(source_n),minval(source_e)
+          ierr=1
+       endif
     endif
     call mn_collective_status(ierr)
-    if(ierr/=0)return
+    if(ierr/=0)then
+       if(myid==1)write(*,*)'M_N source validation rejected rank/code=',myid,ierr
+       return
+    endif
     initial_n=0;initial_e=0
     do i=1,mesh%nowned
        call inventory(number(:,:,i),energy(:,:,i),lum,volume)
@@ -336,7 +418,12 @@ contains
        do g=1,ni
           call mn_amr_advance(mn_live_basis,mesh,infrared(:,g,:),chat*subdt/sl, &
                escape(1:nm),projection(1:nm),ierr)
-          if(ierr/=0)return
+          if(ierr/=0)then
+             write(*,*)'M_N infrared transport rejected rank/level/group/substep/code=',myid,lev,g,k,ierr, &
+                  ' M0_min/max/higher_max=',minval(infrared(1,g,:)),maxval(infrared(1,g,:)), &
+                  maxval(abs(infrared(2:nm,g,:)))
+             return
+          endif
        enddo
 #ifdef DUST_LIVE
        if(snrt_dust_contract_exchange_enabled)then
@@ -351,6 +438,7 @@ contains
              if(status/=0)then
                 write(*,*)'M_N material tile failure rank/level/tile/substep/code=',myid,lev,tile_index,k,status
                 ierr=max(ierr,status)
+                exit
              endif
           enddo
        else
@@ -382,45 +470,69 @@ contains
     receipt(5)=final_n-initial_n-receipt(1)+receipt(2)+receipt(3)-receipt(4)
     receipt(8)=final_n
     receipt(12)=final_e-initial_e-source_total_e+receipt(9)+receipt(10)-receipt(11)
+    receipt(16)=stellar_source_photons
+    receipt(17)=stellar_source_energy_erg
+    receipt(18)=real(n_stellar_sources,dp)
+    if(any(receipt(13:20)<0d0))ierr=1
     global_receipt=receipt
     balance_scale=[initial_n+receipt(1)+final_n,initial_e+source_total_e+final_e]
     global_scale=balance_scale
+    global_candidate_capture=candidate_capture
 #ifndef WITHOUTMPI
-    call MPI_ALLREDUCE(receipt,global_receipt,12,MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,info)
+    call MPI_ALLREDUCE(receipt,global_receipt,20,MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,info)
     if(info/=0)ierr=1
     call MPI_ALLREDUCE(balance_scale,global_scale,2,MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,info)
+    if(info/=0)ierr=1
+    call MPI_ALLREDUCE(candidate_capture,global_candidate_capture,5,MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,info)
     if(info/=0)ierr=1
 #endif
     if(any(.not.ieee_is_finite(global_receipt)).or. &
          abs(global_receipt(5))>1d-9*max(global_scale(1),tiny(1d0)).or. &
-         abs(global_receipt(12))>1d-9*max(global_scale(2),tiny(1d0)))then
+         abs(global_receipt(12))>1d-9*max(global_scale(2),tiny(1d0)).or. &
+         abs(global_receipt(19)-global_receipt(14)-global_receipt(20))> &
+         1d-10*max(global_receipt(19),tiny(1d0)))then
        if(myid==1)write(*,'(A,4ES22.13)')'M_N accounting rejected N/E residual/scales=', &
             global_receipt(5),global_receipt(12),global_scale
+       if(myid==1.and.abs(global_receipt(19)-global_receipt(14)-global_receipt(20))> &
+            1d-10*max(global_receipt(19),tiny(1d0)))write(*,'(A,3ES22.13)') &
+            'M_N AGN input/injected/unrepresented energy closure rejected=', &
+            global_receipt(19),global_receipt(14),global_receipt(20)
        ierr=1
     endif
     call mn_collective_status(ierr)
-    if(ierr/=0)return
+    if(ierr/=0)then
+       if(myid==1)write(*,*)'M_N accounting transaction rejected rank/code=',myid,ierr
+       return
+    endif
     ! Allocation/realizability is checked collectively BEFORE publication.
     do i=1,mesh%nowned
        call mn_live_write(mesh%slots(i),number(:,:,i),energy(:,:,i),status,reserve_only=.true.)
+       if(status/=0)write(*,*)'M_N photon reservation failed rank/slot/code=',myid,mesh%slots(i),status
        ierr=max(ierr,status)
        if(ni>0)then
           call mn_live_ir_write(mesh%slots(i),infrared(:,:,i),status,reserve_only=.true.)
-          ierr=max(ierr,status)
-       endif
-    enddo
-    call mn_collective_status(ierr)
-    if(ierr/=0)return
-    do i=1,mesh%nowned
-       call mn_live_write(mesh%slots(i),number(:,:,i),energy(:,:,i),status)
-       ierr=max(ierr,status)
-       if(ni>0)then
-          call mn_live_ir_write(mesh%slots(i),infrared(:,:,i),status)
+          if(status/=0)write(*,*)'M_N IR reservation failed rank/slot/code=',myid,mesh%slots(i),status
           ierr=max(ierr,status)
        endif
     enddo
     call mn_collective_status(ierr)
     if(ierr/=0)then
+       if(myid==1)write(*,*)'M_N collective state reservation rejected code=',ierr
+       return
+    endif
+    do i=1,mesh%nowned
+       call mn_live_write(mesh%slots(i),number(:,:,i),energy(:,:,i),status)
+       if(status/=0)write(*,*)'M_N photon publication failed rank/slot/code=',myid,mesh%slots(i),status
+       ierr=max(ierr,status)
+       if(ni>0)then
+          call mn_live_ir_write(mesh%slots(i),infrared(:,:,i),status)
+          if(status/=0)write(*,*)'M_N IR publication failed rank/slot/code=',myid,mesh%slots(i),status
+          ierr=max(ierr,status)
+       endif
+    enddo
+    call mn_collective_status(ierr)
+    if(ierr/=0)then
+       if(myid==1)write(*,*)'M_N collective state publication rejected code=',ierr
        do i=1,mesh%nowned
           call mn_live_write(mesh%slots(i),oldn(:,:,1+(i-1)*oldn_stride), &
                olde(:,:,1+(i-1)*olde_stride),status)
@@ -456,8 +568,18 @@ contains
             ' wall=',omp_get_wtime()-clock0
        write(*,'(A,8ES22.13)')' SNRT_MN_LEDGER source/absorbed/escaped/projection/residual/gas_heat/dust_heat/N=', &
             global_receipt(1:8)
-       write(*,'(A,4ES22.13)')' SNRT_MN_ENERGY absorbed/escaped/projection/residual=',global_receipt(9:12)
+       write(*,'(A,I0,A,2ES22.13)')' SNRT_MN_AGN_SOURCE accepted_packets=',nint(global_receipt(15)), &
+            ' photons/energy_erg=',global_receipt(13:14)
+       write(*,'(A,3ES22.13)')' SNRT_MN_AGN_ENERGY input/injected/unrepresented_erg=', &
+            global_receipt(19),global_receipt(14),global_receipt(20)
+       write(*,'(A,I0,A,2ES22.13)')' SNRT_MN_STELLAR_SOURCE accepted_stars=',nint(global_receipt(18)), &
+            ' photons/energy_erg=',global_receipt(16:17)
+       write(*,'(A,5ES22.13)')' SNRT_MN_ENERGY absorbed/escaped/projection/residual/scale=', &
+            global_receipt(9:12),global_scale(2)
        write(*,'(A,4ES22.13)')' SNRT_MN_STATE max_xHII/gasE_code/dustE_code/IR_erg_cm3=',global_range
+       if(snrt_spectral_contract_diagnostic_allowed)write(*,'(A,5ES22.13)') &
+            ' SNRT_MN_CANDIDATE_CAPTURE gas_N/dust_N/gas_E_erg/dust_E_erg/chem_state_change_code_integral=', &
+            global_candidate_capture
        write(*,'(A,4I12)')' SNRT_MN_DISPATCH rank1 closureCPU/GPU faceCPU/GPU=', &
             mn_cpu_closures,mn_gpu_closures,mn_cpu_faces,mn_gpu_faces
     endif
@@ -497,6 +619,7 @@ contains
 #endif
       real(dp) :: nn(nm,ng),ee(nm,ng),start(3),guess(3),next_fraction(3),gasx(11)
       real(dp) :: tau(3,ng),target_tau(3,ng),dust_tau(ng),available(3),an(4,ng),ae(4,ng),af(3,4,ng)
+      real(dp) :: picard_residual(3),picard_previous_guess(3),picard_previous_residual(3),picard_updated(3)
       real(dp) :: returned(ng),unassigned(ng),excess(3,ng),threshold(3),hcode,hecode,rho,internal,temp
       real(dp) :: nonthermal,heat,gas_next,loss,density,primary,capacity,material,temperature,irproj(nm,ni)
       real(dp) :: gas_energy(1),gas_capacity(1),transfer(1),opacity(ng),scatter(ng),factor,mu,material_next
@@ -504,6 +627,10 @@ contains
       real(dp) :: ia_ray(mn_live_basis%nq),ib_ray(mn_live_basis%nq),in_n,in_e,out_n,out_e,projection_n,projection_e
       real(dp) :: columns(3),deposition(8),solid_fe,solid_pah(2),old_temperature,chemical_area,delta_heat
       real(dp) :: primary_spectrum(ng,1),old_row(nvar_all),total_chemical_energy,gas_mass,gas_momentum(3),phase_ke,primary_work
+      real(dp) :: uv_first_before(3),uv_first_after(3),ir_first_before(3),ir_first_after(3)
+      real(dp) :: radiation_impulse(3),gas_impulse(3),gas_work,gas_mass_cgs,gas_momentum_cgs(3)
+      real(dp) :: momentum_state_change(3),momentum_state_error(3),phase_state_change(3),phase_state_error(3)
+      real(dp) :: momentum_check_scale,momentum_check_tolerance
       type(c_funptr)::secondary
 #ifdef DUST_LIVE
       real(dp),allocatable :: curve(:,:),area(:),weights(:,:)
@@ -514,19 +641,26 @@ contains
       real(dp) :: electron_cv,kick(3),velocity(3),impulse(3,ng),phase_gain,phase_fraction(ng,ndust_phase)
       real(dp) :: phase_sigma(ng,ndust_phase),phase_tau(ndust_phase,ng),work(ndust_phase),channel_heat(ng)
       real(dp) :: pa(d03_ng,6),ps(d03_ng,6),pg(d03_ng,6),ia(d03_nir,6),isc(d03_nir,6),isg(d03_nir,6)
-      real(dp) :: grain_columns(6),dummy(1),ph_e(9,4),ph_p(3,4),events(2)
+      real(dp) :: grain_columns(6),dummy(1),ph_e(snrt_ngroups,4),ph_p(3,4),events(2)
       type(dust_ir_diagnostics) :: ir_diag
 #endif
 #ifdef SNRT_CHIMES
-      real(dp)::chemical(chimes_ns),elements(11),next_photons(9),old_photons(9),photo_ledger(11),gn(9),ge(9),fe_ledger(8)
+      real(dp)::chemical(chimes_ns),elements(11),next_photons(snrt_ngroups),old_photons(snrt_ngroups), &
+           photo_ledger(11),gn(snrt_ngroups),ge(snrt_ngroups),fe_ledger(8)
 #endif
       type(snrt_thermochemistry_result) :: chemistry
-      integer :: iteration,q,a,b,nb,jj
-      logical :: converged,restoring
+      integer :: iteration,q,a,b,nb,jj,picard_ierr,anderson_accepts
+      logical :: converged,restoring,save_packet,picard_have_previous,picard_accelerated
 #ifdef DUST_LIVE
-      restoring=.false.
+      restoring=.false.;save_packet=.false.
       gasx=0
-      if(present(packet).and.present(defer_ir).and..not.defer_ir)then
+      if(present(packet))then
+         if(present(defer_ir))then
+            restoring=.not.defer_ir
+            save_packet=defer_ir
+         endif
+      endif
+      if(restoring)then
          if(.not.packet%valid.or.packet%index/=index)then
             status=1;return
          endif
@@ -537,6 +671,8 @@ contains
          gas_next=packet%gas_next;nonthermal=packet%nonthermal;heat=packet%heat
          primary_work=packet%primary_work;projection_n=packet%projection_n
          projection_e=packet%projection_e;phase_ke=packet%phase_ke
+         ir_first_before=packet%ir_first_before
+         uv_first_before=[-sum(energy(3,:,index)),-sum(energy(4,:,index)),sum(energy(2,:,index))]/sqrt(3d0)
          old_row=packet%old_row;next_fraction=packet%next_fraction
          nn=packet%nn;ee=packet%ee;an=packet%an;ae=packet%ae;gasx=packet%gasx
          gas_energy=packet%gas_energy;gas_capacity=packet%gas_capacity
@@ -583,6 +719,10 @@ contains
       restoring=.false.
 #endif
       status=1;rho=rows(1,index);start=fraction(:,index);guess=start;solid_fe=0
+      uv_first_before=0;ir_first_before=0;radiation_impulse=0;gas_impulse=0;gas_work=0
+#ifdef DUST_LIVE
+      ir_first_before=[-sum(infrared(3,:,index)),-sum(infrared(4,:,index)),sum(infrared(2,:,index))]/sqrt(3d0)
+#endif
       old_row=rows(:,index)
       nonthermal=.5d0*sum(rows(2:4,index)**2)/rho+magnetic_energy(rows(:,index))
 #ifdef DUST_LIVE
@@ -659,11 +799,17 @@ contains
             else if(allocated(curve))then
                call snrt_dust_material_temperature(snrt_dust_contract_temperature_k(1:size(curve,1)), &
                     curve(:,1),material/density,old_temperature,status)
+               if(status==dust_err_range)write(*,*)'SNRT_MN_DUST_U_RANGE stage=pre cell/density/material/u/Umin/Umax=', &
+                    mesh%cells(index),density,material,material/density,curve(1,1),curve(size(curve,1),1)
             else
                call snrt_dust_material_temperature( &
                     snrt_dust_contract_temperature_k(1:snrt_dust_contract_number_temperature), &
                     snrt_dust_contract_internal_energy_per_h_erg(1:snrt_dust_contract_number_temperature), &
                     material/density,old_temperature,status)
+               if(status==dust_err_range)write(*,*)'SNRT_MN_DUST_U_RANGE stage=pre cell/density/material/u/Umin/Umax=', &
+                    mesh%cells(index),density,material,material/density, &
+                    snrt_dust_contract_internal_energy_per_h_erg(1), &
+                    snrt_dust_contract_internal_energy_per_h_erg(snrt_dust_contract_number_temperature)
             endif
             if(status/=0)return
          endif
@@ -701,10 +847,12 @@ contains
       endif
 #endif
       threshold=[13.60d0,24.59d0,54.42d0];converged=.false.
+      picard_have_previous=.false.;anderson_accepts=0
       do iteration=1,config%max_iterations
          nn=number(:,:,index);ee=energy(:,:,index)
+         uv_first_before=[-sum(ee(3,:)),-sum(ee(4,:)),sum(ee(2,:))]/sqrt(3d0)
          available=[hcode*(1-start(1)),hecode*(1-start(2)-start(3)),hecode*start(2)]
-         call opacity_hhe(guess,hcode,hecode,cell_dt,tau)
+         call opacity_hhe(start,guess,hcode,hecode,cell_dt,tau)
          if(chimes_on)then
             tau=0;available=0
          endif
@@ -726,17 +874,18 @@ contains
                if(dust_iron_enabled())then
                   grain_columns(5:6)=rows(idust_iron:idust_iron+1,index)*sd*chat*cell_dt
                   status=band_material(mn_live_basis%nq,ng,6,1,rn,re,snrt_group_edges_ev,columns,available, &
-                       an,ae,returned,secondary,start(1),deposition,grain_columns,fe_six_band_abs, &
+                       an,ae,returned,secondary,start(1),deposition,mn_live_basis%direction,af,grain_columns,fe_six_band_abs, &
                        fe_six_band_transport,fe_band_ev,mn_live_basis%weight)
                else
                   status=band_material(mn_live_basis%nq,ng,4,1,rn,re,snrt_group_edges_ev,columns,available, &
-                       an,ae,returned,secondary,start(1),deposition,grain_columns,d03_band_abs, &
+                       an,ae,returned,secondary,start(1),deposition,mn_live_basis%direction,af,grain_columns,d03_band_abs, &
                        d03_band_transport,d03_band_ev,mn_live_basis%weight)
                endif
             else
 #endif
                status=band_material(mn_live_basis%nq,ng,0,0,rn,re,snrt_group_edges_ev,columns,available, &
-                    an,ae,returned,secondary,start(1),deposition,[0d0],[0d0],[0d0],[0d0],mn_live_basis%weight)
+                    an,ae,returned,secondary,start(1),deposition,mn_live_basis%direction,af, &
+                    [0d0],[0d0],[0d0],[0d0],mn_live_basis%weight)
 #ifdef DUST_LIVE
             endif
 #endif
@@ -749,7 +898,6 @@ contains
                write(*,*)'M_N band angular projection rejected cell/status=',mesh%cells(index),status
                return
             endif
-            af=0
          else
          call mn_absorb_groups(mn_live_basis,nn,ee,tau,dust_tau,available,an,ae,af,returned,unassigned,status, &
               validated_input=.true.)
@@ -785,15 +933,36 @@ contains
             if(status/=0)return
             gas_next=gas_energy(1);next_fraction=available
          endif
-         call opacity_hhe(next_fraction,hcode,hecode,cell_dt,target_tau)
+         call opacity_hhe(start,next_fraction,hcode,hecode,cell_dt,target_tau)
          converged=maxval(abs(next_fraction-guess))<=config%fraction_absolute_tolerance.and. &
-              maxval(abs(target_tau-tau)/max(tau,config%tau_floor))<=config%tau_relative_tolerance
+              maxval(abs(target_tau-tau)/max(config%tau_absolute_tolerance+ &
+                   config%tau_relative_tolerance*max(tau,target_tau),config%tau_floor))<=1.0d0
          if(converged)exit
-         guess=(1-config%relaxation)*guess+config%relaxation*next_fraction
+         picard_residual=next_fraction-guess
+         call snrt_transaction_picard_update(guess,picard_residual,picard_previous_guess, &
+              picard_previous_residual,picard_have_previous,config%relaxation,picard_updated, &
+              picard_accelerated,picard_ierr)
+         if(picard_ierr/=snrt_transaction_ok)then
+            status=4;return
+         endif
+         if(picard_accelerated)anderson_accepts=anderson_accepts+1
+         picard_previous_guess=guess;picard_previous_residual=picard_residual
+         picard_have_previous=.true.;guess=picard_updated
       enddo
       status=1
       if(.not.converged)then
-         write(*,*)'M_N HHe Picard interval did not converge cell=',mesh%cells(index)
+         write(*,'(A,I0,A,I0,A,I0,A,16(1X,ES13.5))')'M_N HHe Picard nonconvergence cell=',mesh%cells(index), &
+              ' max_iter=',config%max_iterations, &
+              ' Anderson_accepts=',anderson_accepts, &
+              ' frac_H/HeII/HeIII,tau_H/HeI/HeII,abs_tau_H/HeI/HeII,tau_max,target_tau_max,guess_min/max,next_min/max,T=', &
+              abs(next_fraction(1)-guess(1)),abs(next_fraction(2)-guess(2)),abs(next_fraction(3)-guess(3)), &
+              maxval(abs(target_tau(1,:)-tau(1,:))/max(tau(1,:),config%tau_floor)), &
+              maxval(abs(target_tau(2,:)-tau(2,:))/max(tau(2,:),config%tau_floor)), &
+              maxval(abs(target_tau(3,:)-tau(3,:))/max(tau(3,:),config%tau_floor)), &
+              maxval(abs(target_tau(1,:)-tau(1,:))),maxval(abs(target_tau(2,:)-tau(2,:))), &
+              maxval(abs(target_tau(3,:)-tau(3,:))), &
+              maxval(tau),maxval(target_tau),minval(guess),maxval(guess),minval(next_fraction), &
+              maxval(next_fraction),temp
          status=4;return
       endif
       primary=sum(ae(4,:))*snh*snrt_ev_to_erg
@@ -804,7 +973,14 @@ contains
             call angular_read(nn,ee,rn,re,status)
             if(status/=0)return
             rn=rn*snh;re=re*snh;pn=rn;pe=re;photo_ledger=0;gn=0;ge=0;ph_e=0;ph_p=0
-            if(snrt_chimes_cold_enabled())then
+            if(snrt_chimes_d03_absorption_enabled().and.snrt_spectral_contract_diagnostic_allowed.and. &
+                 .not.snrt_chimes_cold_enabled())then
+               call chimes_live_band_dust_stage(mesh%cells(index),sd,sv,cell_dt,mesh%dx*sl,old_temperature,chat_factor, &
+                    mn_live_basis%nq,rn,re,chemical,total_chemical_energy,pn,pe,photo_ledger(1:9),gn,ge,status, &
+                    staged_row=rows(:,index))
+               an(4,:)=gn/snh;ae(4,:)=ge/snh
+               primary_spectrum(:,1)=ge*snrt_ev_to_erg;primary=sum(primary_spectrum)
+            else if(snrt_chimes_cold_enabled())then
                if(dust_relative_motion)then
                   call chimes_live_cold_stage(mesh%cells(index),sd,sv,cell_dt,mesh%dx*sl,old_temperature,chat_factor, &
                        mn_live_basis%nq,rn,re,chemical,total_chemical_energy,pn,pe,photo_ledger,gn,ge,status,events, &
@@ -988,7 +1164,7 @@ contains
       if(dust_pah_enabled())pah_spectrum=primary_spectrum
 820   continue
 #ifdef DUST_LIVE
-      if(present(packet).and.present(defer_ir).and.defer_ir)then
+      if(save_packet)then
          packet%valid=.false.;packet%has_exchange=snrt_dust_contract_exchange_enabled
          packet%has_curve=allocated(curve);packet%has_weights=allocated(weights)
          packet%has_sublimation=allocated(sub_bins);packet%has_pah=allocated(pah_number)
@@ -999,6 +1175,7 @@ contains
          packet%primary_work=primary_work;packet%projection_n=projection_n;packet%projection_e=projection_e
          packet%electron_cv=electron_cv;packet%phase_ke=phase_ke
          packet%nn=nn;packet%ee=ee;packet%an=an;packet%ae=ae;packet%old_row=old_row
+         packet%ir_first_before=ir_first_before
          packet%next_fraction=next_fraction;packet%gasx=gasx;packet%gas_energy=gas_energy
          packet%gas_capacity=gas_capacity;packet%n_hydrogen=[hcode*snh];packet%transfer=transfer
          packet%irproj=irproj
@@ -1049,11 +1226,49 @@ contains
          return
       endif
       rows(idust_energy,index)=material_next/energy_unit
+      ! Material recoil is the signed loss of the l=1 radiation-energy
+      ! moment.  UV moments are per H and in eV; the separate IR field is
+      ! already in cgs energy density.  Both impulses use physical c, never
+      ! the reduced transport speed.  With drifting grains, their staged
+      ! momentum changes own the dust share and the gas gets the residual.
+      uv_first_after=[-sum(ee(3,:)),-sum(ee(4,:)),sum(ee(2,:))]/sqrt(3d0)
+      ir_first_after=ir_first_before
+#ifdef DUST_LIVE
+      ir_first_after=[-sum(infrared(3,:,index)),-sum(infrared(4,:,index)),sum(infrared(2,:,index))]/sqrt(3d0)
+#endif
+      radiation_impulse=((uv_first_before-uv_first_after)*snh*snrt_ev_to_erg+ &
+           ir_first_before-ir_first_after)/snrt_c_cgs
+      if(any(.not.ieee_is_finite(radiation_impulse)))then
+         write(*,'(A,I0,A,3ES22.13)')'M_N radiation momentum finite check failed cell=',mesh%cells(index), &
+              ' impulse=',radiation_impulse
+         status=1;return
+      endif
+      gas_impulse=radiation_impulse
+      if(dust_relative_motion)then
+         gas_impulse=gas_impulse-sum(phase_next(:,:,1)-phase_old(:,:,1),dim=2)
+         gas_mass_cgs=gas_mass*sd;gas_momentum_cgs=gas_momentum*sd*sv
+      else
+         gas_mass_cgs=rho*sd;gas_momentum_cgs=old_row(2:4)*sd*sv
+      endif
+      if(.not.ieee_is_finite(gas_mass_cgs).or.gas_mass_cgs<=0)then
+         write(*,'(A,I0,A,ES22.13)')'M_N radiation momentum finite check failed cell=',mesh%cells(index), &
+              ' gas_mass_cgs=',gas_mass_cgs
+         status=1;return
+      endif
+      gas_work=dot_product((gas_momentum_cgs+.5d0*gas_impulse)/gas_mass_cgs,gas_impulse)
+      if(.not.ieee_is_finite(gas_work))then
+         write(*,'(A,I0,A,ES22.13)')'M_N radiation momentum finite check failed cell=',mesh%cells(index), &
+              ' gas_work=',gas_work
+         status=1;return
+      endif
       ! Positive transfer is gas -> dust; the material receiver already
       ! added it to dust. Subtract it exactly once from the gas reservoir.
       gas_next=gas_next-transfer(1)
       if(dust_relative_motion)then
-         rows(2:4,index)=old_row(2:4)+sum(phase_next(:,:,1)-phase_old(:,:,1),dim=2)/(sd*sv)
+         ! RAMSES stores total gas+solid momentum here; phase rows carry the
+         ! dust partition.  The residual impulse above is therefore gas-only
+         ! work, while the mixture row receives the full radiation impulse.
+         rows(2:4,index)=old_row(2:4)+radiation_impulse/(sd*sv)
          do b=1,ndust_phase
             jj=idust_momentum+3*(b-1);rows(jj:jj+2,index)=phase_next(:,b,1)/(sd*sv)
          enddo
@@ -1061,6 +1276,42 @@ contains
 #if NENER>0
          nonthermal=nonthermal+sum(rows(inener:inener+NENER-1,index))
 #endif
+      else
+         rows(2:4,index)=old_row(2:4)+radiation_impulse/(sd*sv)
+         nonthermal=.5d0*sum(rows(2:4,index)**2)/rho+magnetic_energy(rows(:,index))
+#if NENER>0
+         nonthermal=nonthermal+sum(rows(inener:inener+NENER-1,index))
+#endif
+      endif
+      ! Check the accepted RAMSES state, not only the pre-update impulse
+      ! algebra.  Stored mixture momentum must receive the complete UV+IR
+      ! recoil after the code-unit round trip.  In the relative-dust layout,
+      ! every separately stored phase must likewise match its staged impulse.
+      momentum_state_change=(rows(2:4,index)-old_row(2:4))*sd*sv
+      momentum_state_error=momentum_state_change-radiation_impulse
+      momentum_check_scale=max(maxval(abs(radiation_impulse)), &
+           maxval(abs(old_row(2:4)))*sd*sv,tiny(1d0))
+      momentum_check_tolerance=128d0*epsilon(1d0)*momentum_check_scale
+      if(any(.not.ieee_is_finite(momentum_state_change)).or.any(.not.ieee_is_finite(momentum_state_error)).or. &
+           maxval(abs(momentum_state_error))>momentum_check_tolerance)then
+         write(*,'(A,I0,A,3ES22.13)')'M_N RAMSES momentum closure failed cell=',mesh%cells(index), &
+              ' residual=',momentum_state_error
+         status=1;return
+      endif
+      if(dust_relative_motion)then
+         do b=1,ndust_phase
+            jj=idust_momentum+3*(b-1)
+            phase_state_change=(rows(jj:jj+2,index)-old_row(jj:jj+2))*sd*sv
+            phase_state_error=phase_state_change-(phase_next(:,b,1)-phase_old(:,b,1))
+            momentum_check_scale=max(maxval(abs(phase_next(:,b,1))),maxval(abs(phase_old(:,b,1))),tiny(1d0))
+            momentum_check_tolerance=128d0*epsilon(1d0)*momentum_check_scale
+            if(any(.not.ieee_is_finite(phase_state_change)).or.any(.not.ieee_is_finite(phase_state_error)).or. &
+                 maxval(abs(phase_state_error))>momentum_check_tolerance)then
+               write(*,'(A,I0,A,I0,A,3ES22.13)')'M_N RAMSES dust momentum closure failed cell=',mesh%cells(index), &
+                    ' phase=',b,' residual=',phase_state_error
+               status=1;return
+            endif
+         enddo
       endif
       if(dust_pah_enabled())then
          do b=1,dust_pah_nstate()
@@ -1114,17 +1365,44 @@ contains
       endif
 #endif
 #endif
+      gas_next=gas_next-gas_work
       if(.not.ieee_is_finite(gas_next).or.gas_next<=0)then
          status=1;return
       endif
       number(:,:,index)=nn;energy(:,:,index)=ee;fraction(:,index)=next_fraction
       rows(5,index)=nonthermal+gas_next/energy_unit
+      ! Protect shared conservation receipts in dynamic OpenMP cell loops;
+      ! ordered tile transactions reach this point serially.
+!$omp atomic update
       receipt(2)=receipt(2)+sum(an)*mesh%volume(index)
+!$omp atomic update
       receipt(6)=receipt(6)+heat*mesh%volume(index)*sl**3
+!$omp atomic update
       receipt(7)=receipt(7)+primary*mesh%volume(index)*sl**3
+!$omp atomic update
       receipt(9)=receipt(9)+(sum(ae)+primary_work/(snh*snrt_ev_to_erg))*mesh%volume(index)
+!$omp atomic update
       receipt(4)=receipt(4)+projection_n*mesh%volume(index)
+!$omp atomic update
       receipt(11)=receipt(11)+projection_e*mesh%volume(index)
+      if(snrt_spectral_contract_diagnostic_allowed)then
+!$omp atomic update
+         candidate_capture(1)=candidate_capture(1)+sum(an(1,:))*mesh%volume(index)*snh*sl**3
+!$omp atomic update
+         candidate_capture(2)=candidate_capture(2)+sum(an(4,:))*mesh%volume(index)*snh*sl**3
+!$omp atomic update
+         candidate_capture(3)=candidate_capture(3)+sum(ae(1,:))*mesh%volume(index)* &
+              snh*sl**3*snrt_ev_to_erg
+!$omp atomic update
+         candidate_capture(4)=candidate_capture(4)+sum(ae(4,:))*mesh%volume(index)* &
+              snh*sl**3*snrt_ev_to_erg
+#ifdef SNRT_CHIMES
+!$omp atomic update
+         candidate_capture(5)=candidate_capture(5)+ &
+              sum(abs(rows(ichimes:ichimes+chimes_ns-1,index)-old_row(ichimes:ichimes+chimes_ns-1)))* &
+              mesh%volume(index)
+#endif
+      endif
       status=0
     end subroutine
 
@@ -1135,41 +1413,78 @@ contains
       integer,intent(in) :: first,last
       real(dp),intent(in) :: cell_dt
       integer,intent(out) :: status
-      type(material_stage_packet),allocatable :: packet(:)
-      integer,allocatable :: prep_codes(:)
       integer :: nc,j,index,status_cell,stage_first,stage_last,offset,stage_n
       real(dp) :: perf_start,prep_s,perf_chimes(2)
 #ifdef SNRT_CHIMES
       logical :: perf_cold
       real(dp),allocatable :: perf_chimes_cell(:,:)
+      integer(c_long_long),allocatable :: perf_photo_solver(:,:)
+#endif
+#ifdef SNRT_CHIMES_CUDA
+      logical :: use_level_queue
+      integer(c_int) :: dispatch_status
 #endif
 
       status=1;nc=last-first+1
       if(nc<1.or.nc>2*material_tile_width)return
       perf_start=omp_get_wtime()
+#ifdef SNRT_CHIMES_CUDA
+      use_level_queue=mn_chimes_level_requested()/=0
+#endif
 #ifdef SNRT_CHIMES
       perf_cold=perf_diagnostic.and.(perf_all.or.myid==1).and.snrt_chimes_cold_enabled()
+#ifdef SNRT_CHIMES_CUDA
+      ! Per-cell CHIMES timers are thread-private, but a broker can suspend
+      ! several cell continuations on one OpenMP worker. Do not attribute the
+      ! last resumed continuation's timing to a different staged cell.
+      if(use_level_queue)perf_cold=.false.
+#endif
       if(perf_cold)then
          allocate(perf_chimes_cell(2,nc));perf_chimes_cell=0
+         allocate(perf_photo_solver(3,nc));perf_photo_solver=0_c_long_long
       endif
 #endif
-      allocate(packet(nc),prep_codes(nc))
+      allocate(material_packet_work(nc),material_codes_work(nc))
+      material_codes_work=0_c_int
+#ifdef SNRT_CHIMES_CUDA
+      if(use_level_queue)then
+         material_context%first=int(first,c_int)
+         material_context%count=int(nc,c_int)
+         material_context%cell_dt=cell_dt
+         dispatch_status=mn_chimes_level_run(int(nc,c_int),c_funloc(material_level_cell),c_loc(material_context))
+         if(dispatch_status/=0)then
+            status=int(dispatch_status)
+            deallocate(material_packet_work,material_codes_work)
+            return
+         endif
+      else
+#endif
 !$omp parallel do schedule(dynamic,1) private(index,status_cell)
       do j=1,nc
          index=first+j-1
 #ifdef SNRT_CHIMES
          if(perf_cold)chimes_last_split_wall=0
 #endif
-         call material_cell(index,cell_dt,status_cell,packet(j),.true.)
-         prep_codes(j)=status_cell
+         call material_cell(index,cell_dt,status_cell,material_packet_work(j),.true.)
+         material_codes_work(j)=int(status_cell,c_int)
 #ifdef SNRT_CHIMES
-         if(perf_cold.and.status_cell==0)perf_chimes_cell(:,j)=chimes_last_split_wall
+         if(perf_cold.and.status_cell==0)then
+            perf_chimes_cell(:,j)=chimes_last_split_wall
+            perf_photo_solver(:,j)=chimes_last_photo_solver
+         endif
 #endif
       enddo
 !$omp end parallel do
+#ifdef SNRT_CHIMES_CUDA
+      endif
+#endif
       do j=1,nc
-         if(prep_codes(j)==0)cycle
-         status=prep_codes(j);return
+         if(material_codes_work(j)==0_c_int.and.material_packet_work(j)%valid)cycle
+         status=int(material_codes_work(j))
+         if(status==0)status=1
+         write(*,*)'M_N material preparation rejected cell/status=',mesh%cells(first+j-1),status
+         deallocate(material_packet_work,material_codes_work)
+         return
       enddo
       prep_s=omp_get_wtime()-perf_start
       do stage_first=first,last,material_tile_width
@@ -1186,21 +1501,43 @@ contains
                     ' over_1_s=',count(perf_chimes_cell(2,offset+1:offset+stage_n)>1d0)
             endif
             j=maxloc(perf_chimes_cell(1,offset+1:offset+stage_n),dim=1)
-            write(*,'(A,I0,A,I0,A,I0,A,F12.6,A,I0,A,I0,A,I0)') &
+            write(*,'(A,I0,A,I0,A,I0,A,F12.6,A,I0,A,I0,A,I0,A,I0,A,I0,A,I0)') &
                  'SNRT PERF PHOTO rank=',myid,' first=',stage_first,' last=',stage_last, &
                  ' max_s=',perf_chimes_cell(1,offset+j),' cell=',mesh%cells(stage_first+j-1), &
                  ' over_1_s=',count(perf_chimes_cell(1,offset+1:offset+stage_n)>1d0), &
-                 ' over_5_s=',count(perf_chimes_cell(1,offset+1:offset+stage_n)>5d0)
+                 ' over_5_s=',count(perf_chimes_cell(1,offset+1:offset+stage_n)>5d0), &
+                 ' cvode_steps=',sum(perf_photo_solver(1,offset+1:offset+stage_n)), &
+                 ' cvode_rhs=',sum(perf_photo_solver(2,offset+1:offset+stage_n)), &
+                 ' cvode_lin=',sum(perf_photo_solver(3,offset+1:offset+stage_n))
          endif
 #endif
-         call material_tile_commit(stage_first,stage_last,cell_dt,packet(offset+1:offset+stage_n), &
+         call material_tile_commit(stage_first,stage_last,cell_dt,material_packet_work(offset+1:offset+stage_n), &
               prep_s,perf_chimes,status)
-         if(status/=0)return
+         if(status/=0)then
+            deallocate(material_packet_work,material_codes_work)
+            return
+         endif
          ! Charge the shared preparation time once, to keep tile sums valid.
          prep_s=0
       enddo
+      deallocate(material_packet_work,material_codes_work)
       status=0
     end subroutine
+
+#ifdef SNRT_CHIMES_CUDA
+    subroutine material_level_cell(cell_index,c_context) bind(C)
+      integer(c_int),value :: cell_index
+      type(c_ptr),value :: c_context
+      type(material_tile_context),pointer :: work
+      integer :: j,status_cell
+      call c_f_pointer(c_context,work)
+      j=int(cell_index)+1
+      if(j<1.or.j>int(work%count))return
+      call material_cell(int(work%first)+int(cell_index),real(work%cell_dt,dp),status_cell, &
+           material_packet_work(j),.true.)
+      material_codes_work(j)=int(status_cell,c_int)
+    end subroutine
+#endif
 
     subroutine material_tile_commit(first,last,cell_dt,packet,prep_s,perf_chimes,status)
       integer,intent(in) :: first,last
@@ -1236,8 +1573,6 @@ contains
             (packet(j)%has_pah.neqv.has_pah).or.(packet(j)%has_phase.neqv.has_phase).or. &
             (packet(j)%has_chimes.neqv.has_chimes))return
       enddo
-      if(.not.has_exchange)return
-
       allocate(tile_ir(nm,ni,nc),tile_projection(nm,ni,nc),tile_density(nc),tile_primary(nc), &
            tile_old(nc),tile_capacity(nc),tile_material(nc),tile_temperature(nc))
       allocate(tile_transfer(nc),tile_gas_energy(nc),tile_gas_capacity(nc),tile_hydrogen(nc))
@@ -1314,7 +1649,10 @@ contains
            phase_density=tile_phase_density,phase_momentum=tile_phase_momentum,phase_work=tile_phase_work, &
            gas_electrons=tile_electrons,electron_capacity=packet(1)%electron_cv,gas_atomic_h=tile_atomic_h, &
            gas_molecular_h2=tile_molecular_h2,gas_atomic_c=tile_atomic_c,gas_carbon_ion=tile_carbon_ion)
-      if(status/=0)return
+      if(status/=0)then
+         write(*,*)'M_N dust/IR tile transaction rejected first/last/code=',first,last,status
+         return
+      endif
       perf_stage=omp_get_wtime()
 
       do j=1,nc
@@ -1369,13 +1707,26 @@ contains
       real(dp),intent(out)::n(:,:),e(:,:),dn,de
       integer,intent(out)::status
       real(dp)::a(mn_live_basis%nq),b(mn_live_basis%nq),na,ea
+      real(dp)::lower_gap(mn_live_basis%nq),upper_gap(mn_live_basis%nq)
+      real(dp)::edge_scale(mn_live_basis%nq),edge_ulp(mn_live_basis%nq)
       integer::q
       dn=0;de=0
       do q=1,ng
          if(band_on)then
             call mn_band_split_angular(rn(:,q),re(:,q),snrt_group_edges_ev(q),snrt_group_edges_ev(q+1),a,b,status)
             if(status/=0)then
-               write(*,*)'M_N band split rejected group/status/minA/minB=',q,status,minval(a),minval(b)
+               write(*,*)'M_N band split rejected group/status/minN/maxN/minE/maxE/zeroN_E=',q,status, &
+                    minval(rn(:,q)),maxval(rn(:,q)),minval(re(:,q)),maxval(re(:,q)), &
+                    count(rn(:,q)==0._dp.and.re(:,q)/=0._dp)
+               if(status==mn_band_err_outside_edges)then
+                  lower_gap=re(:,q)-snrt_group_edges_ev(q)*rn(:,q)
+                  upper_gap=snrt_group_edges_ev(q+1)*rn(:,q)-re(:,q)
+                  edge_scale=max(abs(re(:,q)),abs(snrt_group_edges_ev(q)*rn(:,q)), &
+                       abs(snrt_group_edges_ev(q+1)*rn(:,q)))
+                  edge_ulp=edge_scale-nearest(edge_scale,-1._dp)
+                  write(*,*)'M_N band split edge gap in ULP lower/upper=', &
+                       minval(lower_gap/edge_ulp),minval(upper_gap/edge_ulp)
+               endif
                return
             endif
          else
@@ -1396,12 +1747,14 @@ contains
       call mn_live_validate(n,e,status)
     end subroutine
 
-    subroutine opacity_hhe(x,h,he,cell_dt,tau)
-      real(dp),intent(in) :: x(3),h,he,cell_dt
+    subroutine opacity_hhe(x_start,x_end,h,he,cell_dt,tau)
+      real(dp),intent(in) :: x_start(3),x_end(3),h,he,cell_dt
       real(dp),intent(out) :: tau(3,ng)
-      tau(1,:)=h*(1-x(1))*snh*chat*cell_dt*snrt_group_cross_section_cm2
-      tau(2,:)=he*(1-x(2)-x(3))*snh*chat*cell_dt*snrt_group_cross_section_hei_cm2
-      tau(3,:)=he*x(2)*snh*chat*cell_dt*snrt_group_cross_section_heii_cm2
+      ! H opacity is time-centered across this interval; He uses the implicit
+      ! endpoint fractions used by its backward-Euler population update.
+      tau(1,:)=h*(1-0.5d0*(x_start(1)+x_end(1)))*snh*chat*cell_dt*snrt_group_cross_section_cm2
+      tau(2,:)=he*(1-x_end(2)-x_end(3))*snh*chat*cell_dt*snrt_group_cross_section_hei_cm2
+      tau(3,:)=he*x_end(2)*snh*chat*cell_dt*snrt_group_cross_section_heii_cm2
     end subroutine
   end subroutine
 end module

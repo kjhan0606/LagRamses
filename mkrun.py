@@ -21,8 +21,11 @@ Run: python3 mkrun.py                 # terminal wizard
      python3 mkrun.py --mode gui      # graphical setup, preview and confirmed save
      python3 mkrun.py --gui            # legacy alias for --mode gui
      python3 mkrun.py --mode text --help  # non-interactive options and templates
+     python3 mkrun.py --hydro --no-dust --no-ray --no-uvb --no-agn --nspecies basic
 """
 import argparse
+import hashlib
+import json
 import math
 import os
 import re
@@ -34,6 +37,39 @@ from collections import OrderedDict
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, 'patch', 'cuRamses', 'aux'))
 import ramses_nml_generator as rng  # noqa: E402
+
+DEFAULT_SIMPLE_OPTIONS = {}
+
+
+def snrt_group_profile_details(profile_id):
+    manifest_path = Path(HERE) / 'simulation/snrt/config/snrt_group_profiles_v1.json'
+    manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+    if manifest.get('schema') != 'snrt_group_profiles_v1':
+        raise ValueError('Unsupported SNRT group-profile manifest.')
+    try:
+        profile = manifest['profiles'][profile_id]
+    except KeyError as exc:
+        raise ValueError(f'Unknown SNRT group profile: {profile_id}') from exc
+    edge_path = (manifest_path.parent / profile['edge_file']).resolve(strict=True)
+    if edge_path.parent != manifest_path.parent:
+        raise ValueError('SNRT group edges must be stored beside their profile manifest.')
+    raw = edge_path.read_bytes()
+    edge_sha256 = hashlib.sha256(raw).hexdigest()
+    if edge_sha256 != profile.get('edges_sha256'):
+        raise ValueError('SNRT group-edge checksum does not match its profile manifest.')
+    edges = [float(line.split('#', 1)[0].strip()) for line in raw.decode().splitlines()
+             if line.split('#', 1)[0].strip()]
+    group_count = profile.get('group_count')
+    if (not isinstance(group_count, int) or group_count < 1 or len(edges) != group_count+1
+            or any(b <= a for a,b in zip(edges,edges[1:]))):
+        raise ValueError('Invalid SNRT group profile dimensions or edges.')
+    runtime_admissible = profile.get('runtime_admissible')
+    if not isinstance(runtime_admissible, bool):
+        raise ValueError('SNRT group profile must declare runtime_admissible explicitly.')
+    blockers = profile.get('blocking_inputs', [])
+    if not isinstance(blockers, list) or not all(isinstance(x, str) for x in blockers):
+        raise ValueError('SNRT group profile blocking_inputs must be a list of strings.')
+    return group_count, edges, edge_sha256, runtime_admissible, blockers
 
 
 # ---------------------------------------------------------------------------
@@ -376,11 +412,12 @@ def save_text(path, text):
 
 def collect_snrt_transport(ui):
     """Select the comparison's sole transport method; placement stays orthogonal."""
-    model = ui.ask_choice('Local radiation transport (this comparison uses SNRT)', OrderedDict([
+    model = ui.ask_choice('Local radiation transport', OrderedDict([
+        ('none', ('No local radiation transport; chemistry/cooling remain independent',)),
         ('snrt_sn', ('SNRT discrete ordinates',)),
         ('snrt_mn', ('SNRT compact M_N moments with conservative transport',)),
     ]), 'snrt_sn')
-    if model not in ('snrt_sn', 'snrt_mn'):
+    if model not in ('none','snrt_sn', 'snrt_mn'):
         raise ValueError('Unknown radiation_transport selection.')
     order = 3
     if model == 'snrt_mn':
@@ -426,6 +463,34 @@ def generate_comparison(name, outdir, ui, write_text, parallel=False, ccsn=False
         raise ValueError('Comparison requires a NEW output directory; existing runs are preserved.')
     root, dest = Path(HERE), Path(outdir)
     config = root / 'simulation/snrt/config'
+    group_profile_id = os.environ.get('SNRT_GROUP_PROFILE', 'snrt_agn9_v1')
+    (group_count, group_edges, group_edges_sha256,
+     group_runtime_admissible, group_blockers) = snrt_group_profile_details(group_profile_id)
+    if not group_runtime_admissible:
+        blocker_text = '; '.join(group_blockers) if group_blockers else 'runtime data are incomplete'
+        raise ValueError(
+            f'SNRT group profile {group_profile_id} is a science candidate and cannot launch a run: '
+            f'{blocker_text}.')
+    supplied_group_contract = os.environ.get('SNRT_GROUP_CONTRACT')
+    if group_profile_id == 'snrt_agn9_v1':
+        group_contract = (Path(supplied_group_contract).resolve() if supplied_group_contract
+                          else config / 'snrt_group_contract_reference_control_v1.nml')
+    else:
+        if not supplied_group_contract:
+            raise ValueError('A nonlegacy SNRT_GROUP_PROFILE requires an explicit matching SNRT_GROUP_CONTRACT.')
+        group_contract = Path(supplied_group_contract).resolve()
+    if not group_contract.is_file():
+        raise ValueError(f'SNRT group contract does not exist: {group_contract}')
+    group_contract_text = group_contract.read_text(encoding='utf-8')
+    group_id_match = re.search(r"\bgroup_set_id\s*=\s*'([^']+)'", group_contract_text)
+    group_sha_match = re.search(r"\bedges_sha256\s*=\s*'([0-9a-f]{64})'", group_contract_text)
+    if group_id_match is None:
+        if group_profile_id != 'snrt_agn9_v1':
+            raise ValueError('Only the registered nine-group legacy contract may omit group_set_id.')
+    elif group_id_match.group(1) != group_profile_id:
+        raise ValueError('SNRT group contract profile ID differs from SNRT_GROUP_PROFILE.')
+    if group_sha_match is None or group_sha_match.group(1) != group_edges_sha256:
+        raise ValueError('SNRT group contract edge checksum differs from the selected profile.')
     source = root / '.agb-physical.4LAOTJ/snia-input'
     binary = root / '.bpass-native.v0ZwR6/ramses_bpass_native3d'
     if parallel:
@@ -761,7 +826,8 @@ def generate_comparison(name, outdir, ui, write_text, parallel=False, ccsn=False
         ('SNRT_HYBRID_BATCH_CELLS', '256'),
         ('SNRT_AGN_MODEL', 'partition_reference_v1'), ('SNRT_REDUCED_C', '.01'),
         ('SNRT_RT_LEVEL', '3'), ('SNRT_ALLOW_REFERENCE_CONTROL', '1'), ('SNRT_P1_DIAGNOSTIC', '0'),
-        ('SNRT_GROUP_CONTRACT', config / 'snrt_group_contract_reference_control_v1.nml'),
+        ('SNRT_GROUP_PROFILE', group_profile_id),
+        ('SNRT_GROUP_CONTRACT', group_contract),
         ('SNRT_SECONDARY_TABLE_CONTRACT', config / 'snrt_secondary_table_contract_v1.nml'),
         ('SNRT_DUST_CONTRACT', dust_contract),
         ('SNRT_STELLAR_SED', config / 'snrt_stellar_sed_bpass_independent_v2.nml'),
@@ -782,9 +848,25 @@ def generate_comparison(name, outdir, ui, write_text, parallel=False, ccsn=False
             if not os.environ.get(key):
                 raise ValueError(f'{key} must select the admitted native CHIMES tables.')
             env[key]=str(Path(os.environ[key]).resolve())
-        if not Path(env['SNRT_CHIMES_MAIN_DATA']).is_file() or not all(
-                (Path(env['SNRT_CHIMES_GROUP_DIR'])/f'group_{i:02d}.hdf5').is_file() for i in range(1,10)):
-            raise ValueError('CHIMES main data or one of the nine group tables is missing.')
+        group_dir=Path(env['SNRT_CHIMES_GROUP_DIR'])
+        table_manifest_path=group_dir/'manifest.json'
+        if not Path(env['SNRT_CHIMES_MAIN_DATA']).is_file() or not table_manifest_path.is_file():
+            raise ValueError('CHIMES main data or its group-table manifest is missing.')
+        table_manifest=json.loads(table_manifest_path.read_text(encoding='utf-8'))
+        if (table_manifest.get('group_set_id')!=group_profile_id or
+                table_manifest.get('group_edges_sha256')!=group_edges_sha256 or
+                table_manifest.get('edges_ev')!=group_edges):
+            raise ValueError('CHIMES group-table manifest differs from the selected SNRT group profile.')
+        table_groups=table_manifest.get('groups')
+        if not isinstance(table_groups,list) or len(table_groups)!=group_count:
+            raise ValueError(f'CHIMES group-table manifest must contain {group_count} groups.')
+        for index,entry in enumerate(table_groups,1):
+            relative=Path(entry.get('path',''))
+            table=(group_dir/relative).resolve()
+            if (entry.get('index')!=index or table.parent!=group_dir.resolve() or
+                    table.name!=f'group_{index:02d}.hdf5' or not table.is_file() or
+                    hashlib.sha256(table.read_bytes()).hexdigest()!=entry.get('sha256')):
+                raise ValueError(f'CHIMES table {index} is missing, reordered or changed.')
         # Deliberate profile opt-in, never inherit the ambient RT selector.
         cold_mode='chimes_cold_d03_maxent128_fs2010_v1'
         transition_mode='chimes_transition_d03_maxent128_fs2010_v1'
@@ -1429,12 +1511,19 @@ def generate_comparison(name, outdir, ui, write_text, parallel=False, ccsn=False
     return {'paths': list(files), 'messages': msgs, 'values': values, 'outdir': outdir}
 
 
-def generate_run(ui=None, write_text=save_text):
+def generate_run(ui=None, write_text=save_text, simple_options=None):
     """Shared wizard; a GUI supplies prompts and an in-memory text sink.
 
     No directories or files are touched except by the supplied text sink.
     """
     ui = ui or ConsoleUI()
+    simple_options = dict(DEFAULT_SIMPLE_OPTIONS if simple_options is None else simple_options)
+    forced_mode = simple_options.pop('run_mode', None)
+    explicit_mode = forced_mode
+    if simple_options.get('dmo') and simple_options.get('nspecies') == 'basic':
+        raise ValueError("DMO has no gas chemistry; omit --nspecies for a DMO run.")
+    if simple_options.get('grackle_data_file') and simple_options.get('nspecies') != 'basic':
+        raise ValueError('--grackle-data-file requires --nspecies basic.')
     ask, ask_bool, ask_choice = ui.ask, ui.ask_bool, ui.ask_choice
     ask_floats, print = ui.ask_floats, ui.info
     print('=== lagRamses run generator (cosmological / fixed RT comparison) ===')
@@ -1452,16 +1541,34 @@ def generate_run(ui=None, write_text=save_text):
     values['pic'] = True
     values['poisson'] = True
 
-    mode = ask_choice('\n=== Run mode ===', OrderedDict([
+    run_modes = OrderedDict([
         ('dmo', ('DMO (dark matter only, N-body + gravity)',)),
         ('hydro', ('Hydro (gas + gravity + N-body)',)),
         ('comparison', ('RT/feedback/dust comparison (fixed non-cosmological reference)',)),
         ('comparison_parallel', ('RT/feedback/dust comparison (MPI + GPU/OpenMP placement)',)),
         ('comparison_ccsn', ('LC18 ordinary CCSN + AGB/SNIa/RT/dust comparison (13--120 Msun)',)),
-    ]), 'dmo')
+    ])
+    if forced_mode is None and any(simple_options.get(key) for key in
+                                   ('no_dust', 'no_ray', 'no_uvb', 'no_agn', 'nspecies')):
+        forced_mode = 'hydro'
+        # Physics-only shortcuts imply a gas run. Keep that mode pinned even
+        # if the advanced editor later changes the hydro flag.
+        explicit_mode = forced_mode
+    if forced_mode is not None:
+        if forced_mode not in ('dmo', 'hydro'):
+            raise ValueError('Quick run mode must be dmo or hydro.')
+        mode = forced_mode
+        print('Run mode selected by shortcut: {}'.format(mode))
+    else:
+        mode = ask_choice('\n=== Run mode ===', run_modes, 'dmo')
     if mode in ('comparison', 'comparison_parallel', 'comparison_ccsn'):
+        if any(simple_options.get(key) for key in
+               ('no_dust', 'no_ray', 'no_uvb', 'no_agn', 'nspecies', 'grackle_data_file')):
+            raise ValueError('Simple physics switches apply to cosmological DMO/hydro runs, not fixed comparison profiles.')
         return generate_comparison(name, outdir, ui, write_text, parallel=(mode != 'comparison'),
                                    ccsn=(mode == 'comparison_ccsn'))
+    if mode != 'hydro' and simple_options.get('grackle_data_file'):
+        raise ValueError('--grackle-data-file requires a hydro run.')
     values['hydro'] = (mode == 'hydro')
 
     dm_choice, extra_dm = collect_dm_sector(values, ui)
@@ -1552,8 +1659,11 @@ def generate_run(ui=None, write_text=save_text):
 
     if values['hydro']:
         print('\n=== Hydro solver ===')
-        values.update(collect_snrt_transport(ui))
-        values['gamma'] = ask('gamma', 1.6666667, float)
+        if simple_options.get('no_ray') or simple_options.get('nspecies') == 'basic':
+            values['radiation_transport'] = 'none'
+        else:
+            values.update(collect_snrt_transport(ui))
+        values['gamma'] = ask('gamma', 5.0/3.0, float)
         values['courant_factor'] = ask('courant_factor', 0.8, float)
         values['slope_type'] = ask('slope_type', 2, int)
         values['riemann'] = "'{}'".format(ask('riemann solver', 'hllc'))
@@ -1570,7 +1680,10 @@ def generate_run(ui=None, write_text=save_text):
             print('Requires a separate SOLVER=mhd HDF5 binary; passive fields shift by 3. '
                   'Dust Lorentz force and field-aligned CR transport are not enabled.')
         values['pressure_fix'] = not values.get('mhd_enabled', False)
-        physics_on = ask_bool('enable cooling + star formation physics?', True)
+        if simple_options.get('nspecies') == 'basic':
+            physics_on = True
+        else:
+            physics_on = ask_bool('enable cooling + star formation physics?', True)
     else:
         physics_on = False
 
@@ -1587,6 +1700,33 @@ def generate_run(ui=None, write_text=save_text):
         ('use_snia', False), ('use_pisn', False),
     ])
     if physics_on:
+        cooling_choices=OrderedDict([
+            ('original',('Existing RAMSES cooling',)),
+            ('exact',('Equilibrium Grackle binary table + analytic energy integration',)),
+            ('grackle_neq',('Nine-species non-equilibrium Grackle + equilibrium metals; dust/RT off',)),
+        ])
+        cooling_default='grackle_neq' if simple_options.get('nspecies') == 'basic' else 'original'
+        if simple_options.get('nspecies') == 'basic':
+            cooling_choice='grackle_neq'
+            ui.info('nspecies=basic selects the existing nine-species Grackle NEQ network.')
+        else:
+            cooling_choice=ui.ask_choice('Cooling solver',cooling_choices,cooling_default)
+        values['cooling_method']=cooling_choice
+        if cooling_choice=='grackle_neq':
+            values.update(cooling=True,metal=True,neq_chem=False,radiation_transport='none',dust_mass_enabled=False,
+                          gamma=5.0/3.0,interpol_var=0,interpol_type=1,gpu_hydro=False,
+                          outformat="'hdf5'",informat="'hdf5'")
+            values['haardt_madau'] = (False if simple_options.get('no_uvb') else
+                                      ask_bool('Enable uniform HM2012 UV background?', True))
+            data_default = ('/home/kjhan/BACKUP/Eunha.A1/Prerequisites/Cooling_Grackle/input/'+
+                ('CloudyData_UVB=HM2012.h5' if values['haardt_madau'] else 'CloudyData_noUVB.h5'))
+            selected_data_file = (simple_options.get('grackle_data_file') or
+                                  os.environ.get('GRACKLE_NEQ_DATA_FILE'))
+            values['grackle_neq_data_file'] = selected_data_file or ask(
+                'Grackle HDF5 data file (absolute path)', data_default)
+            ui.info('Requires GRACKLE_NEQ=1 HDF5=1 build with CPU closure-consistent hydro; GPU Poisson remains available. Local RT/dust are disabled for this route; exact/CHIMES cooling is not also applied.')
+        elif cooling_choice=='exact':
+            values['grackle_table']=ask('Grackle equilibrium binary table (absolute path)','grackle_multi_z.bin')
         values.update(stellar_defaults)
         print('P(P)ISN is opt-in through use_pisn in the full editor: supply a v4 '
               'source_consistent history and matching wind/SNII/PISN windows inside the IMF. '
@@ -1610,6 +1750,13 @@ def generate_run(ui=None, write_text=save_text):
     if advanced:
         values = ui.edit(values)
 
+    if explicit_mode == 'hydro':
+        values['hydro'] = True
+        ui.info('--hydro remains enabled over advanced-editor changes.')
+    if any(value for value in simple_options.values()):
+        values = rng.apply_simple_physics_options(values, **simple_options)
+        ui.info('Quick physics options are final overrides over values edited in the advanced editor.')
+
     # ---- AMR / refine / init defaults not asked above ----
     values.setdefault('ngridtot', 100_000_000)
     values.setdefault('nparttot', 300_000_000)
@@ -1618,9 +1765,10 @@ def generate_run(ui=None, write_text=save_text):
     values.setdefault('nexpand', 1)
     values.setdefault('m_refine', '{}*8.'.format(levelmin))
     values.setdefault('interpol_var', 1)
-    # Match the tested internal-energy path and hydro_parameters default.
-    # Straight injection (0) was not the bounded producer-isolation case;
-    # keep the limited MinMod slope (1) explicit in generated runs.
+    # Grackle chooses conservative variables above, with its scoped
+    # positivity limiter. Other existing modes retain their historical
+    # internal-energy choice. interpol_type=1 is the MinMod slope limiter,
+    # not a switch between conservative and internal-energy variables.
     values.setdefault('interpol_type', 1)
     values.setdefault('use_fftw', True)
     values.setdefault('nrestart', 0)
@@ -1662,11 +1810,20 @@ def generate_run(ui=None, write_text=save_text):
     if physics_on:
         physics_extra = {}
         record(values, physics_extra, 'PHYSICS_PARAMS', [
-            ('cooling', True), ('metal', True), ('haardt_madau', True),
-            ('self_shielding', True), ('t_star', 8.0), ('n_star', 0.1),
+            ('cooling', True), ('metal', True),
+            ('haardt_madau', values.get('haardt_madau', True)),
+            ('agn', values.get('agn', False)),
+            ('self_shielding', cooling_choice!='grackle_neq'), ('t_star', 8.0), ('n_star', 0.1),
             ('eps_star', 0.02), ('T2_star', 1.0e4), ('T2thres_SF', 1.0e4),
             ('yieldtablefilename', 'CHANGE_ME/yield_table.asc'),
         ])
+        if values.get('delayed_cooling'):
+            record(values, physics_extra, 'PHYSICS_PARAMS', [
+                ('delayed_cooling', True),
+                ('delayed_cooling_model', values.get('delayed_cooling_model',
+                                                       default_of('delayed_cooling_model'))),
+                ('t_diss', values.get('t_diss', default_of('t_diss'))),
+            ])
         nml_text = merge_into_group(nml_text, 'PHYSICS_PARAMS',
                                      physics_extra['PHYSICS_PARAMS'], values)
         nml_text = merge_into_group(nml_text, 'STELLAR_ENRICHMENT_PARAMS',
@@ -1679,6 +1836,9 @@ def generate_run(ui=None, write_text=save_text):
                                    ['feedback_mode'], values)
 
     msgs = rng.validate_params(values)
+    if values.get('mg_dynamic_hybrid'):
+        print('MG dynamic hybrid is experimental: asynchronous pool streams and OpenMP CPU workers share '
+              'independent 3-D red/black grids; benchmark against both CPU-only and GPU-only MG before use.')
     if values.get('nrestart', 0) > 0:
         print('Restart input format: {}. Live SNRT AGN needs informat=hdf5, '
               'an HDF5 build and a saved AGN energy ledger.'.format(
@@ -1688,8 +1848,20 @@ def generate_run(ui=None, write_text=save_text):
         raise ValueError('Invalid namelist: ' + '; '.join(errors))
 
     nml_path = os.path.join(outdir, '{}.nml'.format(name))
+    quick = []
+    if explicit_mode == 'dmo':
+        quick.append('--dmo')
+    elif explicit_mode == 'hydro':
+        quick.append('--hydro')
+    for key, flag in (('no_dust', '--no-dust'), ('no_ray', '--no-ray'),
+                      ('no_uvb', '--no-uvb'), ('no_agn', '--no-agn')):
+        if simple_options.get(key):
+            quick.append(flag)
+    if simple_options.get('nspecies'):
+        quick.append('--nspecies {}'.format(simple_options['nspecies']))
+    quick_comment = ('! Simple physics options: {}\n'.format(' '.join(quick)) if quick else '')
     write_text(nml_path, '! Generated by mkrun.py -- dm={} grav={} mode={}\n'.format(
-        dm_choice, grav_choice, mode) + nml_text)
+        dm_choice, grav_choice, mode) + quick_comment + nml_text)
     written = [nml_path]
 
     # ---- lagCAMB transfer function(s) ----
@@ -2010,13 +2182,49 @@ def main(argv=None):
                         help='Select the setup interface (default: cli).')
     parser.add_argument('--gui', action='store_true',
                         help='Legacy alias for --mode gui; never launches simulations or submits jobs')
+    run_group = parser.add_mutually_exclusive_group()
+    run_group.add_argument('--dmo', action='store_true',
+                           help='Select a cosmological dark-matter-only run')
+    run_group.add_argument('--hydro', action='store_true',
+                           help='Select a cosmological hydro run')
+    parser.add_argument('--no-dust', action='store_true',
+                        help='Force dust mass, dust submodels and IR dust feedback off')
+    parser.add_argument('--no-ray', action='store_true',
+                        help='Disable local radiation transport; keep the UV background independent')
+    parser.add_argument('--no-uvb', action='store_true',
+                        help='Disable the metagalactic UV background independently of local radiation transport')
+    parser.add_argument('--no-agn', action='store_true',
+                        help='Disable the whole sink module, including non-AGN sinks, accretion, jets and sink IR feedback')
+    parser.add_argument('--nspecies', choices=('basic',),
+                        help='Select the basic nine-species Grackle non-equilibrium network')
+    parser.add_argument('--grackle-data-file',
+                        help='Grackle HDF5 rate/UV table for --nspecies basic')
     args = parser.parse_args(argv)
     if args.gui and args.mode == 'cli':
         parser.error('--gui conflicts with --mode cli')
+
+    if args.dmo and args.nspecies:
+        parser.error('--dmo and --nspecies basic are incompatible')
+    if args.dmo and args.grackle_data_file:
+        parser.error('--grackle-data-file is not used by DMO')
+    if args.grackle_data_file and not args.nspecies:
+        parser.error('--grackle-data-file requires --nspecies basic')
+    simple_options = {
+        'run_mode': 'dmo' if args.dmo else ('hydro' if args.hydro else None),
+        'dmo': args.dmo,
+        'no_dust': args.no_dust,
+        'no_ray': args.no_ray,
+        'no_uvb': args.no_uvb,
+        'no_agn': args.no_agn,
+        'nspecies': args.nspecies,
+        'grackle_data_file': args.grackle_data_file,
+    }
+    global DEFAULT_SIMPLE_OPTIONS
+    DEFAULT_SIMPLE_OPTIONS = simple_options
     if args.gui or args.mode == 'gui':
         from ramses_run_gui import launch
         return launch(sys.modules[__name__])
-    generate_run()
+    generate_run(simple_options=simple_options)
     return 0
 
 

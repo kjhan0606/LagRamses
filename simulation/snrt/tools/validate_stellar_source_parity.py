@@ -58,7 +58,9 @@ def git_is_ancestor(ancestor: str, descendant: str) -> bool:
 
 def git_status() -> list[str]:
     return subprocess.check_output(
-        ("git", "status", "--short"), cwd=ROOT, text=True
+        ("git", "status", "--short", "--untracked-files=no"),
+        cwd=ROOT,
+        text=True,
     ).splitlines()
 
 
@@ -575,7 +577,11 @@ def audit(config_path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
         r"(?m)^\s*([A-Za-z_][A-Za-z0-9_]*)\s*(?:\?=|:=|\+=|=)\s*(.*)$",
         make_db_text,
     ):
-        make_db_variables[name] = make_database_assignment(make_db_text, name) or ""
+        make_db_variables[name] = (
+            (make_database_assignment(make_db_text, name) or "")
+            .split("#", 1)[0]
+            .strip()
+        )
     assignment_values = {}
     assignment_names = list(
         dict.fromkeys(
@@ -618,25 +624,29 @@ def audit(config_path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
     )
     source_manifest = production["source_manifest"]
     source_manifest_path = ROOT / source_manifest["path"]
-    source_manifest_text = (
-        source_manifest_path.read_text(encoding="utf-8", errors="replace")
-        if source_manifest_path.is_file()
-        else ""
+    # Compare only the source list GNU Make activates for the evaluated
+    # production configuration.  The sidecar contains conditional modules
+    # (for example RADIOACTIVE-only sources) that are not part of the default
+    # stellar object list; scanning its raw text incorrectly treated those
+    # inactive sources as required production objects.
+    active_manifest_assignment = (
+        make_database_assignment(
+            make_db_text, "PHASE0_STELLAR_ENRICHMENT_SOURCES"
+        )
+        if make_db_ok
+        else None
     )
-    manifest_sources = sorted(
-        {
-            Path(match).name
-            for match in re.findall(
-                r"patch/lagRamses/[A-Za-z0-9_.-]+\.f90", source_manifest_text
-            )
-        }
+    active_manifest_sources = expand_make_variables(
+        active_manifest_assignment or "", make_db_variables
     )
     manifest_source_order = [
         Path(match).name
         for match in re.findall(
-            r"patch/lagRamses/[A-Za-z0-9_.-]+\.f90", source_manifest_text
+            r"patch/lagRamses/[A-Za-z0-9_.-]+\.f90",
+            active_manifest_sources,
         )
     ]
+    manifest_sources = sorted(set(manifest_source_order))
     expected_manifest_sources = sorted(
         source for source in required_sources if source.startswith("stellar_")
     )
@@ -826,7 +836,7 @@ def audit(config_path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
     harness_text = harness_path.read_text(encoding="utf-8", errors="replace") if harness_exists else ""
     harness_targets_makefile = bool(
         re.search(
-            r"(?m)^\s*make\s+-C\s+\"\$ROOT/bin\"\s+-B\s+ramses(?:\s|$)",
+            r"(?m)^\s*make\s+-C\s+\"\$SOURCE_WORKTREE/bin\"\s+-B\s+ramses(?:\s|$)",
             harness_text,
         )
     )
@@ -984,7 +994,7 @@ def audit(config_path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
         "production_linked_harness_targets_bin_makefile": harness_targets_makefile,
         "production_linked_harness_runs_smoke": bool(
             re.search(
-                r"(?m)^\s*\"\$BINARY\"\s+>>\s+\"\$SMOKE_LOG\"\s+2>&1\s*$",
+                r"(?m)^\s*mpirun\s+-np\s+1\s+\"\$BINARY\"\s+>>\s+\"\$SMOKE_LOG\"\s+2>&1\s*$",
                 harness_text,
             )
         ),

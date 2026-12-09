@@ -107,6 +107,11 @@ module amr_parameters
   !            independence of the residual from the rank count (slightly slower)
   logical::mg_merged_rb=.true.
 
+  ! Experimental Godunov-style dynamic OMP/CUDA dispatch for MG red-black
+  ! smoothing. CPU workers process independent active grids while one worker
+  ! batches grids on the rank-local MG GPU lane. Disabled by default.
+  logical::mg_dynamic_hybrid=.false.
+
   ! Power spectrum measurement at output time (requires USE_FFTW)
   logical::dump_pk=.false.     ! Dump P(k) at each output snapshot
 
@@ -354,6 +359,7 @@ module amr_parameters
   logical ::metal=.false.
   logical ::haardt_madau=.false.
   logical ::delayed_cooling=.false.
+  character(len=32)::delayed_cooling_model='first_event_fixed'
   logical ::smbh=.false.
   logical ::agn=.false.
   logical::convert_birth_times=.false. ! Convert stellar birthtimes: conformal-> proper
@@ -379,6 +385,9 @@ module amr_parameters
   ! 'compare' : run both, use original for physics, report diagnostics
   character(LEN=16)::cooling_method='original'
   character(LEN=256)::grackle_table='grackle_multi_z.bin'
+  character(LEN=256)::grackle_neq_data_file=''
+  integer::grackle_neq_h2_shielding=0 ! 0 off, 2 cell width, 3 local Jeans length
+  real(dp)::grackle_neq_initial_hii=2d-4,grackle_neq_initial_h2=2d-6
 
   ! SIDM (Self-Interacting Dark Matter) parameters
   logical ::sidm=.false.            ! Enable SIDM Monte Carlo scattering

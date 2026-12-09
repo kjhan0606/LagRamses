@@ -7,6 +7,11 @@ module snrt_moment_spectrum
   implicit none
   private
   public :: mn_band_split,mn_band_split_angular,mn_band_join,mn_band_reconstruct
+  integer,parameter,public :: mn_band_err_nonfinite=11,mn_band_err_negative=12
+  integer,parameter,public :: mn_band_err_zero_n_energy=13,mn_band_err_outside_edges=14
+  ! Bound accumulation error for the receiver's 128-node dust spectrum plus
+  ! the products and final N/E combination (four ULP/node plus scalar work).
+  integer,parameter :: mn_band_roundoff_ulps=528
 contains
   subroutine mn_band_split_angular(n,e,lo,hi,a,b,ierr)
     ! The material receiver independently sums positive N and E packets.
@@ -18,21 +23,61 @@ contains
     real(mn_dp),intent(in)::n(:),e(:),lo,hi
     real(mn_dp),intent(out)::a(:),b(:)
     integer,intent(out)::ierr
-    real(mn_dp)::bound(size(n))
+    real(mn_dp)::lower(size(n)),upper(size(n)),lower_gap(size(n)),upper_gap(size(n))
+    real(mn_dp)::scale(size(n)),roundoff(size(n)),group_scale,group_ulp,subnormal_floor
+    logical::subnormal_pair(size(n))
     ierr=mn_bad_input
     if(size(n)<1.or.size(n)/=size(e).or.size(a)/=size(n).or.size(b)/=size(n))return
+    a=0._mn_dp;b=0._mn_dp
     if(.not.all(ieee_is_finite([lo,hi])).or.lo<=0.or.hi<=lo)return
-    if(any(.not.ieee_is_finite(n)).or.any(.not.ieee_is_finite(e)))return
-    if(any(n<0).or.any(e<0).or.any(n==0.and.e/=0))return
-    a=(e-lo*n)/(hi-lo);b=(hi*n-e)/(hi-lo)
-    bound=8*epsilon(1d0)*max(e,hi*n)/(hi-lo)
-    if(any(.not.ieee_is_finite(a)).or.any(.not.ieee_is_finite(b)).or.any(.not.ieee_is_finite(bound)))return
-    if(any(a < -bound).or.any(b < -bound))return
-    where(a<0)
-       a=0;b=n
+    if(any(.not.ieee_is_finite(n)).or.any(.not.ieee_is_finite(e)))then
+       ierr=mn_band_err_nonfinite;return
+    endif
+    if(any(n<0).or.any(e<0))then
+       ierr=mn_band_err_negative;return
+    endif
+    if(any(n==0.and.e/=0))then
+       ierr=mn_band_err_zero_n_energy;return
+    endif
+    lower=lo*n;upper=hi*n
+    if(any(.not.ieee_is_finite(lower)).or.any(.not.ieee_is_finite(upper)))then
+       ierr=mn_band_err_nonfinite;return
+    endif
+    lower_gap=e-lower;upper_gap=upper-e
+    scale=max(abs(e),abs(lower),abs(upper))
+    ! Independent moment transport can leave a few subnormal N/E units in an
+    ! angular bin after its physical signal has underflowed. Their quotient is
+    ! not a meaningful group mean. Permit endpoint projection only when the
+    ! whole packet is below the receiver's 528-ULP group-sum resolution;
+    ! angular_write books the E change as a projection residual.
+    ! The material receiver sums up to 128 positive spectral-node contributions
+    ! independently for N and E. The operation-count envelope covers the
+    ! observed 9-ULP endpoint cancellation. Its energy correction is booked as
+    ! a projection residual, never deposited as heat. ULP spacing remains
+    ! nonzero when epsilon*scale would underflow for subnormal packets.
+    roundoff=real(mn_band_roundoff_ulps,mn_dp)*(scale-nearest(scale,-1._mn_dp))
+    if(any(.not.ieee_is_finite(roundoff)))then
+       ierr=mn_band_err_nonfinite;return
+    endif
+    group_scale=maxval(scale)
+    group_ulp=group_scale-nearest(group_scale,-1._mn_dp)
+    subnormal_floor=real(mn_band_roundoff_ulps,mn_dp)*group_ulp
+    subnormal_pair=scale<=subnormal_floor
+    if(any((lower_gap < -roundoff).and..not.subnormal_pair).or. &
+         any((upper_gap < -roundoff).and..not.subnormal_pair))then
+       ierr=mn_band_err_outside_edges;return
+    endif
+    a=lower_gap/(hi-lo)
+    if(any(.not.ieee_is_finite(a)))then
+       ierr=mn_band_err_nonfinite;a=0._mn_dp;b=0._mn_dp;return
+    endif
+    a=max(0._mn_dp,min(n,a))
+    b=n-a
+    where(lower_gap<0._mn_dp)
+       a=0._mn_dp;b=n
     endwhere
-    where(b<0)
-       b=0;a=n
+    where(upper_gap<0._mn_dp)
+       a=n;b=0._mn_dp
     endwhere
     ierr=mn_ok
   end subroutine

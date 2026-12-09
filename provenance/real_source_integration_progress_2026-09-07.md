@@ -1876,3 +1876,102 @@ tout=1e30, foutput=2, fbackup=1000000. Each contains two dump directories
 prelaunch free space 167 TB. All prior runs and dumps are preserved.
 No physical model/table changes, multi-node/performance qualification,
 single-rank multi-device pool, commit or push are claimed here.
+
+## Current-commit M5/source/dust/CHIMES CPU integration (2026-10-29)
+
+Both bounded executions below used commit `e63fc6d9235848088f60a458321548d61670c83e`
+and CPU binary SHA256 `2b8fc0a09a3c81475b796b7f4cb2b1976a7b9c2670dcff15de17381fcae0f017`
+(`CHIMES_CUDA=0`). Each run's recorded input checksums verify successfully.
+Both scripts assert that no raw RAMSES output is produced; both run directories
+contain zero `output_NNNNN` snapshots.
+
+- Job `1233106`, grammar `normal`, MPI=1/OMP=8, completed in 45:41. Its
+  effective namelist is `.m5-source-dust-chimes-1233106/effective.nml`.
+  This is the AGN-only source-attribution profile: stellar SED disabled,
+  thermal luminous accretion recorded, and the nonzero M5 source ledger is
+  therefore attributable to the AGN point source. M5 order 5 committed after
+  substep counts 16, 16 and 1; live dust mass and CPU CHIMES were enabled.
+  Result: `M5_SOURCE_ACTIVE_DUST_CHIMES_REFERENCE_PASS`, 16,896 cells in the
+  momentum-assertion coverage, reference controls remain NONPRODUCTION.
+- Job `1233681`, grammar `normal`, MPI=1/OMP=8 on `grammar013`, completed in
+  1:52 (RAMSES-reported elapsed 96.92 s). Its effective namelist is
+  `.m5-effective-amr-1233681/effective.nml`. The stellar SED and
+  `common_imf_mixed_evolution` population were active; the log records
+  `effective_ssp` SNIa accounting and 417 cumulative new stars. M5 order 5
+  committed on both level 2 and level 3 across the four-step AMR-interface
+  run (56 coarse-leaf and 64 fine-leaf cells). Result:
+  `M5_COUPLED_AMR_INTERFACE_PASS`. The AGN sink/accretion path was active and
+  luminous, but this run does not independently attribute M5 photons to AGN.
+
+These runs establish current-commit CPU coupling for the two source scopes,
+not production approval of the reference-control SED, AGN, dust or chemistry
+assets. The second run's AGN-to-M5 attribution is not inferred from its
+nonzero total source ledger. The bounded H100 hybrid reference result is
+recorded separately below; full CUDA production qualification remains open.
+
+### H100 CUDA-hybrid AGN/M5/dust/CHIMES integration (2026-10-29)
+
+Slurm build job `438624` completed successfully with `CHIMES_CUDA=1` from
+source commit `b1fc63c45bbe547616ccebf699ddeeea0dceaf5e`. The executable
+`.m5-ramses-momentum-build-438624/bin/ramses_m5_ramses_momentum_closure_v13d`
+has SHA256
+`25591837c5ff2113b3faf7db60630582c4087448c6c511a1cb0768f26d1921b4`; all
+binary and selected-source checksums in `build.sha256` and `source.sha256`
+verify.
+
+Slurm job `439096` completed on an NVIDIA H100 NVL in `00:40:20` (MPI=1,
+OMP=8). It used the AGN-only point-source profile with live two-size dust,
+M5 order 5, and CHIMES hybrid. Result:
+`M5_SOURCE_ACTIVE_DUST_CHIMES_REFERENCE_PASS`, with 16,896 momentum-asserted
+cells, a nonzero M5 source ledger, and zero raw RAMSES outputs. The runtime log
+records an accreting thermally luminous AGN state and M5 commit/ledger entries;
+all failure-pattern checks are clear. The CHIMES runtime report is
+`gpu_calls=156929`, `cpu_fallback_calls=3121900`, `gpu_batches=46619`,
+`device_errors=0`, `peak_inflight_batches=1`, and `streams_used=1`; the worker
+mask is `255`. The runner's hybrid-runtime assertions were reached and passed.
+
+The run's effective namelist and sink IC hashes exactly match CPU reference
+job `1233106`. All runtime binary and physical-control input hashes verify.
+The one script-hash entry in the run manifest matches the runner as committed
+at source `b1fc63c`; the runner was subsequently changed in `d2f399c` only to
+make the default GPU request explicitly `h100`/`gpu:H100:1`. The effective
+Slurm submission for `439096` already used that typed H100 request.
+
+This is a bounded one-rank, three-step reference-control integration, not
+production input approval, full-L8/cosmological qualification, restart or
+multi-rank qualification, nor a speedup result. The single-stream, one
+peak-inflight-batch observation and the CPU fallback count are retained as
+runtime evidence; a controlled performance comparison would need matched
+hardware and repeated runs.
+
+### A40 CUDA-hybrid effective-population AMR integration (2026-10-29)
+
+Slurm job `439307` completed on A40 node `syn06` in `00:02:07` wall time
+(RAMSES elapsed `109.06 s`; MPI=1, OMP=8). It used the same verified CUDA
+binary from source commit `b1fc63c45bbe547616ccebf699ddeeea0dceaf5e` and
+SHA256 `25591837c5ff2113b3faf7db60630582c4087448c6c511a1cb0768f26d1921b4`.
+The job was moved from the H100 partition to typed A40 GRES while pending;
+the execution log confirms `GPU=NVIDIA A40`, partition `a40`, node `syn06`.
+
+The effective-population profile ran four steps with M5 order 5, live
+two-size dust, and CHIMES hybrid across levels 2 and 3. The log shows eight
+level-3 grids, M5 commits at both levels, nonzero M5 source/absorption ledgers
+after stellar births, and 417 cumulative new stars. The AGN coarse-state
+ledger records positive accretion and bolometric luminosity; the mixed-source
+run does not independently attribute the M5 ledger to AGN. CHIMES reports
+`gpu_calls=3567`, `cpu_fallback_calls=169126`, `gpu_batches=1137`,
+`device_errors=0`, one warm table upload, `peak_inflight_batches=1`, and one
+stream (`worker_mask=255`). These counters confirm the device path but are not
+a GPU/CPU speedup measurement. The run elapsed-time breakdown assigns 97.8%
+to cooling. NaN checks remain zero, fine-MG convergence succeeds, the runner
+emits `M5_COUPLED_AMR_INTERFACE_PASS`, and no raw RAMSES snapshots were
+created.
+
+Every path listed in
+`.m5-effective-amr-439307/inputs.sha256` verifies, including the effective
+namelist, sink IC, source/chemistry/dust controls, tables, runtime libraries,
+reporter, runner and executable. All physical source and dust controls remain
+explicitly `reference_controls=NONPRODUCTION`; this pass does not approve
+those assets. It establishes bounded one-rank A40 hybrid AMR coupling, not
+full-L8/cosmological, restart, multi-rank, production-input, or performance
+qualification.

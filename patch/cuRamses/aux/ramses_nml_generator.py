@@ -109,6 +109,9 @@ PARAMS = [
     # GPU & FFTW
     ParamDef('gpu_hydro',  'bool', False,  'RUN_PARAMS', S_GPU, 'GPU-accelerated hydro'),
     ParamDef('gpu_poisson','bool', False,  'RUN_PARAMS', S_GPU, 'GPU-accelerated Poisson MG'),
+    ParamDef('mg_dynamic_hybrid','bool',False,'RUN_PARAMS',S_GPU,
+             'Experimental dynamic CPU/GPU dispatch inside each MG red/black color; requires gpu_poisson',
+             visible_when='gpu_poisson==True'),
     ParamDef('gpu_fft',    'bool', False,  'RUN_PARAMS', S_GPU, 'GPU FFT for direct Poisson'),
     ParamDef('gpu_sink',   'bool', False,  'RUN_PARAMS', S_GPU, 'GPU sink particle'),
     ParamDef('gpu_auto_tune','bool',True,  'RUN_PARAMS', S_GPU, 'Auto-tune CPU vs GPU (disable for benchmarks)'),
@@ -186,7 +189,7 @@ PARAMS = [
     # ====== REFINE_PARAMS ======
     ParamDef('m_refine',  'real_arr','',   'REFINE_PARAMS', S_REFINE, 'Mass refinement threshold per level'),
     ParamDef('ivar_refine','int', -1,      'REFINE_PARAMS', S_REFINE, 'Variable for refinement (0=mass)'),
-    ParamDef('interpol_var','int', 0,      'REFINE_PARAMS', S_REFINE, 'Interpolation variable (0=cons,1=prim)'),
+    ParamDef('interpol_var','int', 0,      'REFINE_PARAMS', S_REFINE, 'AMR interpolation (0=conserved total energy,1=internal energy,2=internal energy/velocity)'),
     ParamDef('interpol_type','int',1,      'REFINE_PARAMS', S_REFINE, 'Interpolation type (0=minmod,1=linear)'),
     ParamDef('jeans_refine','real_arr','',  'REFINE_PARAMS', S_REFINE, 'Jeans refinement criteria per level'),
     ParamDef('mass_sph',  'real', 0.0,     'REFINE_PARAMS', S_REFINE, 'SPH kernel mass for refinement'),
@@ -263,7 +266,17 @@ PARAMS = [
     ParamDef('metal',     'bool', False,   'PHYSICS_PARAMS', S_COOL, 'Metal cooling'),
     ParamDef('isothermal','bool', False,   'PHYSICS_PARAMS', S_COOL, 'Isothermal EOS'),
     ParamDef('cooling_method','str','original','PHYSICS_PARAMS',S_COOL,'Cooling method',
-             choices=['original','exact']),
+             choices=['original','exact','grackle_neq']),
+    ParamDef('grackle_neq_data_file','str','','PHYSICS_PARAMS',S_COOL,
+             'Modern Grackle HDF5 cooling/UV table (not the exact binary table)',
+             visible_when="cooling_method=='grackle_neq'"),
+    ParamDef('grackle_neq_h2_shielding','int',0,'PHYSICS_PARAMS',S_COOL,
+             'H2 shielding: 0 off, 2 cell width, 3 local Jeans length',
+             choices=[0,2,3],visible_when="cooling_method=='grackle_neq'"),
+    ParamDef('grackle_neq_initial_hii','real',2e-4,'PHYSICS_PARAMS',S_COOL,
+             'Initial ionized fraction of H nuclei',visible_when="cooling_method=='grackle_neq'"),
+    ParamDef('grackle_neq_initial_h2','real',2e-6,'PHYSICS_PARAMS',S_COOL,
+             'Initial fraction of H nuclei in H2',visible_when="cooling_method=='grackle_neq'"),
     ParamDef('grackle_table','str','',     'PHYSICS_PARAMS', S_COOL, 'Grackle/Eunha cooling table file',
              visible_when="cooling_method=='exact'"),
     ParamDef('z_reion',   'real', 8.5,     'PHYSICS_PARAMS', S_COOL, 'Reionization redshift',
@@ -363,6 +376,11 @@ PARAMS = [
     ParamDef('f_w',       'real', 0.0,     'PHYSICS_PARAMS', S_FEED, 'SN mass loading factor'),
     ParamDef('f_ek',      'real', 0.0,     'PHYSICS_PARAMS', S_FEED, 'SN kinetic energy fraction'),
     ParamDef('delayed_cooling','bool',False,'PHYSICS_PARAMS',S_FEED, 'Delayed cooling after SN'),
+    ParamDef('delayed_cooling_model','str','first_event_fixed','PHYSICS_PARAMS',S_FEED,
+             'Delayed-cooling timer semantics',visible_when='delayed_cooling==True',
+             choices=['first_event_fixed','legacy_accumulating']),
+    ParamDef('t_diss','real',20.0,'PHYSICS_PARAMS',S_FEED,
+             'Delayed-cooling duration [Myr]',visible_when='delayed_cooling==True'),
     ParamDef('rbubble',   'real', 0.0,     'PHYSICS_PARAMS', S_FEED, 'SN bubble radius [cells]'),
     ParamDef('ndebris',   'int',  0,       'PHYSICS_PARAMS', S_FEED, 'Number of SN debris particles'),
     ParamDef('mass_gmc',  'real', 0.0,     'PHYSICS_PARAMS', S_FEED, 'GMC mass [Msun]'),
@@ -378,6 +396,7 @@ PARAMS = [
 
     # AGN/Sink feedback
     ParamDef('n_sink',    'real', 0.0,     'PHYSICS_PARAMS', S_FEED, 'Sink formation density [H/cc]'),
+    ParamDef('agn',       'bool', False,   'PHYSICS_PARAMS', S_FEED, 'Legacy AGN physics mode switch'),
     ParamDef('sink_AGN',  'bool', False,   'PHYSICS_PARAMS', S_FEED, 'AGN feedback from sinks',
              visible_when='sink==True'),
     ParamDef('bondi',     'bool', False,   'PHYSICS_PARAMS', S_FEED, 'Bondi accretion',
@@ -703,12 +722,153 @@ class ValidationMsg:
     def __str__(self):
         return '[{}] {}'.format(self.level, self.msg)
 
+
+def apply_simple_physics_options(values, *, dmo=False, hydro=False,
+                                 no_dust=False, no_ray=False, no_uvb=False,
+                                 no_agn=False, nspecies=None,
+                                 grackle_data_file=None):
+    """Expand short run switches into supported low-level namelist fields.
+
+    ``nspecies=basic`` selects the existing nine-species Grackle network; it
+    is a generator convenience, not a new Fortran namelist variable.
+    """
+    result = OrderedDict(values)
+
+    def set_value(name, value):
+        key = next((item for item in result if item.lower() == name.lower()), name)
+        result[key] = value
+
+    if nspecies not in (None, 'basic'):
+        raise ValueError("nspecies must be omitted or 'basic'.")
+    if dmo and hydro:
+        raise ValueError("Choose either DMO or hydro, not both.")
+    if dmo and nspecies == 'basic':
+        raise ValueError("DMO has no gas chemistry; omit --nspecies for a DMO run.")
+    if grackle_data_file and nspecies != 'basic':
+        raise ValueError("--grackle-data-file requires --nspecies basic.")
+
+    if dmo:
+        for name, value in (
+            ('cosmo', True), ('pic', True), ('poisson', True), ('hydro', False),
+            ('sink', False), ('create_sinks', False), ('sink_AGN', False),
+            ('bondi', False), ('drag', False), ('spin_bh', False), ('mad_jet', False),
+            ('cooling', False), ('metal', False), ('haardt_madau', False),
+            ('neq_chem', False), ('isothermal', False), ('cooling_method', 'original'),
+            ('radiation_transport', 'none'), ('snrt_moment_order', 3),
+            ('dust_mass_enabled', False),
+            ('dust_relative_motion', False), ('dust_cooling', 'none'),
+            ('dust_iron_model', 'none'), ('dust_pah_model', 'none'),
+            ('dust_growth', False), ('dust_sputtering', False),
+            ('dust_coagulation', False), ('dust_shattering', False),
+            ('dust_sn_shocks', False), ('ir_feedback', False),
+            ('cr_enabled', False), ('mhd_enabled', False), ('gpu_hydro', False),
+            ('delayed_cooling', False), ('use_sgs', False),
+        ):
+            set_value(name, value)
+        no_dust = True
+        no_ray = True
+        no_uvb = True
+        no_agn = True
+
+    if hydro:
+        for name, value in (
+            ('cosmo', True), ('pic', True), ('poisson', True), ('hydro', True),
+        ):
+            set_value(name, value)
+
+    if nspecies == 'basic':
+        for name, value in (
+            ('hydro', True), ('cooling', True), ('metal', True),
+            ('cooling_method', 'grackle_neq'), ('neq_chem', False),
+            ('radiation_transport', 'none'), ('snrt_moment_order', 3),
+            ('dust_mass_enabled', False),
+            ('dust_relative_motion', False), ('dust_cooling', 'none'),
+            ('gamma', 5.0 / 3.0), ('interpol_var', 0), ('interpol_type', 1),
+            ('self_shielding', False), ('gpu_hydro', False),
+            ('outformat', 'hdf5'), ('informat', 'hdf5'),
+        ):
+            set_value(name, value)
+        data_file = grackle_data_file or result.get('grackle_neq_data_file') or \
+            os.environ.get('GRACKLE_NEQ_DATA_FILE', '')
+        if data_file:
+            set_value('grackle_neq_data_file', data_file)
+        no_dust = True
+        no_ray = True
+    elif grackle_data_file:
+        set_value('grackle_neq_data_file', grackle_data_file)
+
+    if no_dust or nspecies == 'basic':
+        for name, value in (
+            ('dust_mass_enabled', False), ('dust_relative_motion', False),
+            ('dust_mass_model', 'bulk_v1'), ('dust_cooling', 'none'),
+            ('dust_sublimation', 'none'),
+            ('dust_material_model', 'fixed_mix'), ('dust_optics_model', 'fixed_mix'),
+            ('dust_iron_model', 'none'), ('dust_pah_model', 'none'),
+            ('dust_fe_kinetics', False), ('dust_fe_condensation', 0.0),
+            ('dust_pah_condensation', 0.0), ('dust_growth', False),
+            ('dust_sputtering', False), ('dust_coagulation', False),
+            ('dust_shattering', False), ('dust_sn_shocks', False),
+            ('dust_condensation', '0,0,0'), ('ir_feedback', False),
+        ):
+            set_value(name, value)
+
+    if no_ray:
+        # Local transport only; the metagalactic UV background is independent.
+        set_value('radiation_transport', 'none')
+        set_value('snrt_moment_order', 3)
+
+    if no_uvb:
+        set_value('haardt_madau', False)
+
+    if no_agn:
+        for name, value in (
+            ('sink', False), ('create_sinks', False), ('agn', False),
+            ('sink_AGN', False), ('bondi', False), ('drag', False),
+            ('spin_bh', False), ('mad_jet', False), ('random_jet', False),
+            ('ir_feedback', False),
+        ):
+            set_value(name, value)
+
+    return result
+
+
 def validate_params(values):
     """Run all validation rules. Returns list of ValidationMsg."""
     values = _normalize_values(values)
     msgs = []
 
+    if values.get('mg_dynamic_hybrid') and not values.get('gpu_poisson'):
+        msgs.append(ValidationMsg('ERROR',
+            'mg_dynamic_hybrid requires gpu_poisson=.true.; it is an experimental CUDA/OpenMP MG path'))
+    elif values.get('mg_dynamic_hybrid'):
+        msgs.append(ValidationMsg('WARNING',
+            'mg_dynamic_hybrid is experimental and currently supports the 3-D red/black MG smoother only'))
+
     transport = str(values.get('radiation_transport','none')).strip("'\"")
+    delayed_model = str(values.get('delayed_cooling_model','first_event_fixed')).strip("'\"").lower()
+    if delayed_model not in ('first_event_fixed','legacy_accumulating'):
+        msgs.append(ValidationMsg('ERROR',
+            'delayed_cooling_model must be first_event_fixed or legacy_accumulating'))
+    if values.get('delayed_cooling'):
+        try:
+            delayed_duration = float(values.get('t_diss',20.0))
+        except (TypeError,ValueError):
+            delayed_duration = float('nan')
+        if not math.isfinite(delayed_duration) or delayed_duration <= 0.0:
+            msgs.append(ValidationMsg('ERROR',
+                'delayed_cooling requires a finite t_diss > 0 Myr'))
+    if str(values.get('cooling_method','original')).strip("'\"")=='grackle_neq':
+        if values.get('gpu_hydro'):
+            msgs.append(ValidationMsg('ERROR','grackle_neq requires CPU closure-consistent hydro; GPU Poisson remains available'))
+        if not values.get('grackle_neq_data_file'):
+            msgs.append(ValidationMsg('ERROR','grackle_neq requires its HDF5 data file'))
+        if transport!='none' or values.get('dust_mass_enabled') or values.get('neq_chem') or values.get('use_sgs'):
+            msgs.append(ValidationMsg('ERROR','grackle_neq requires dust/RT, SGS and legacy neq_chem off'))
+        if not values.get('hydro') or not values.get('metal') or not values.get('cooling'):
+            msgs.append(ValidationMsg('ERROR','grackle_neq requires hydro, metal and cooling'))
+        if str(values.get('interpol_var',0)).strip()!='0':
+            msgs.append(ValidationMsg('WARNING','Grackle conservative AMR limiter requires interpol_var=0; internal-energy interpolation is not total-energy conservative'))
+        msgs.append(ValidationMsg('WARNING','Rebuild GRACKLE_NEQ=1 HDF5=1; nine species are separate passive densities; equilibrium metal cooling'))
     transports = ('none','snrt_sn','snrt_mn','ramses_rt','aton')
     if transport not in transports:
         msgs.append(ValidationMsg('ERROR','radiation_transport must be one of: '+', '.join(transports)))
@@ -1253,16 +1413,22 @@ def format_namelist(values, emit_defaults=False):
         if val is None:
             if p.name.lower()=='radiation_transport':
                 val=p.default
+            elif (p.name.lower()=='gpu_hydro' and
+                  str(values.get('cooling_method','original')).strip("'\"")=='grackle_neq'):
+                # CUDA builds default to GPU hydro, which does not implement
+                # the Grackle composition closure. Keep this choice explicit.
+                val=False
             elif emit_defaults and p.default is not None:
                 val = p.default
             else:
                 continue
-        # Keep AMR interpolation choices explicit whenever the caller
-        # supplied them.  Their numeric defaults are compiler/runtime
-        # behavior, so hiding an explicitly selected production choice makes
-        # an effective namelist ambiguous.
+        # Preserve supplied GPU hydro and AMR interpolation choices explicitly.
+        # CUDA's gpu_hydro default is True, unlike the setup database's False;
+        # backend/interpolation choices must not depend on hidden build defaults.
         if not emit_defaults:
-            explicit_run_choice = (p.name.lower()=='radiation_transport' or
+            explicit_run_choice = (p.name.lower() in ('radiation_transport','gpu_hydro') or
+                                   (values.get('delayed_cooling',False) and
+                                    p.name.lower() in ('delayed_cooling_model','t_diss')) or
                                    (p.name.lower() in ('interpol_var','interpol_type') and
                                     p.name.lower() in values))
             if val == p.default and not explicit_run_choice:
@@ -1643,6 +1809,9 @@ def main():
   %(prog)s --preset hr5_production -o cosmo.nml     # Non-interactive
   %(prog)s --import old.nml -o new.nml              # Import & re-export
   %(prog)s --import old.nml                         # Import & interactive edit
+  %(prog)s --import old.nml --no-dust --no-ray --no-uvb --no-agn -o lean.nml
+  %(prog)s --import hydro.nml --nspecies basic --grackle-data-file rates.h5 -o basic.nml
+  %(prog)s --import hydro_base.nml --hydro --no-ray --no-dust -o hydro.nml
   %(prog)s --list-presets                            # Show presets
 """)
     parser.add_argument('--preset', '-p', help='Use preset (name or number)')
@@ -1655,8 +1824,32 @@ def main():
                         help='Skip interactive editing')
     parser.add_argument('--emit-defaults', action='store_true',
                         help='Emit all parameters including defaults')
+    run_group = parser.add_mutually_exclusive_group()
+    run_group.add_argument('--dmo', action='store_true',
+                           help='Force cosmological dark-matter-only settings')
+    run_group.add_argument('--hydro', action='store_true',
+                           help='Force cosmological hydro settings')
+    parser.add_argument('--no-dust', action='store_true',
+                        help='Force dust mass, dust submodels and IR dust feedback off')
+    parser.add_argument('--no-ray', action='store_true',
+                        help='Disable local radiation transport; keep the UV background independent')
+    parser.add_argument('--no-uvb', action='store_true',
+                        help='Disable the metagalactic UV background independently of local radiation transport')
+    parser.add_argument('--no-agn', action='store_true',
+                        help='Disable the whole sink module, including non-AGN sinks, accretion, jets and sink IR feedback')
+    parser.add_argument('--nspecies', choices=('basic',),
+                        help='Select the basic nine-species Grackle non-equilibrium network')
+    parser.add_argument('--grackle-data-file',
+                        help='Grackle HDF5 rate/UV table for --nspecies basic')
 
     args = parser.parse_args()
+
+    if args.dmo and args.nspecies:
+        parser.error('--dmo and --nspecies basic are incompatible')
+    if args.grackle_data_file and args.dmo:
+        parser.error('--grackle-data-file is not used by DMO')
+    if args.grackle_data_file and not args.nspecies:
+        parser.error('--grackle-data-file requires --nspecies basic')
 
     if args.list_presets:
         list_presets()
@@ -1737,6 +1930,37 @@ def main():
     if is_interactive and not args.non_interactive:
         values = interactive_edit(values)
 
+    shortcuts = {
+        'dmo': args.dmo,
+        'hydro': args.hydro,
+        'no_dust': args.no_dust,
+        'no_ray': args.no_ray,
+        'no_uvb': args.no_uvb,
+        'no_agn': args.no_agn,
+        'nspecies': args.nspecies,
+        'grackle_data_file': args.grackle_data_file,
+    }
+    chosen = []
+    if args.dmo:
+        chosen.append('--dmo')
+    if args.hydro:
+        chosen.append('--hydro')
+    if args.no_dust:
+        chosen.append('--no-dust')
+    if args.no_ray:
+        chosen.append('--no-ray')
+    if args.no_uvb:
+        chosen.append('--no-uvb')
+    if args.no_agn:
+        chosen.append('--no-agn')
+    if args.nspecies:
+        chosen.append('--nspecies {}'.format(args.nspecies))
+    if args.grackle_data_file:
+        chosen.append('--grackle-data-file {}'.format(args.grackle_data_file))
+    if any(value for value in shortcuts.values()):
+        values = apply_simple_physics_options(values, **shortcuts)
+        print('Applied simple physics options: {}'.format(', '.join(chosen)))
+
     # --- Generate output ---
     output = show_review(values)
     if any(msg.level == 'ERROR' for msg in validate_params(values)):
@@ -1758,6 +1982,8 @@ def main():
         # Non-interactive, no output specified -> stdout
         return 0
 
+    if chosen:
+        output = '! Simple physics options: {}\n'.format(' '.join(chosen)) + output
     with open(outpath, 'w') as f:
         f.write(output)
     print('Written: {}'.format(outpath))

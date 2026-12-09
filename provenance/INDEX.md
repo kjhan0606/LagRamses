@@ -1,10 +1,19 @@
 # High-level RT/feedback/dust provenance index
 
-Project: `/gpfs/kjhan/LRD_JWST` (`kjhan0606/LagRamses`)
+Project: `/gpfs/kjhan/chimes-cvode-gpu-20261001` (`kjhan0606/LagRamses`)
 Index status: active engineering records; historical records remain in place
 until an explicitly approved archive operation.
 Record statuses: `active` = current contract/evidence, `superseded` = retained
 but not a current gate, `long_term_record` = future G5/G6/science work.
+
+Auditor policy (2026-11-05): internal Astra replaces every pending and future
+Fable audit assignment, including plan/design reviews, scientific/technical
+consultations, bundle-end/closeout audits, and fallback reviews. Completed
+Fable links below remain historical records, including unavailable or
+conditional outcomes; their verdicts are not rewritten and they do not assign
+new work. Claude Opus 5 retains its separately assigned code
+implementation/structure audits. See [project instructions](../AGENTS.md) and the
+[audit cadence amendment](audit_cadence_amendment_2026-09-05.md).
 
 This index is deliberately bundle-level. Individual native smokes and Python
 validators are not separate project gates; they are referenced by the bundle
@@ -14,16 +23,146 @@ evidence.
 
 ## Active bundle map
 
-[Full live M5 connection](snrt_m5_full_connection_2026-09-15.md):
-current wiring/evaluation record for native band A/B state, actual stellar/AGN
-sources, H/He/CHIMES, dust/IR/Fe/PAH/relative phases, MHD coadvection,
-MPI/AMR/restart, and live shared-stream CUDA/OpenMP closure/face dispatch.
-The earlier [high-order work log](m5_high_order_coupling_work_2026-09-14.md)
-and fixed-group-only report are historical intermediate scope, not current
-startup exclusions. S_N defaults and existing physical exclusions are retained.
-Completed with final strong-source, parallel and restart controls. This is
-bounded engineering integration, not galaxy calibration or proof of all
-physical combinations; exact control results are in the linked report.
+[M5 wiring and bounded coupling evidence](m5_l8_interpolation_boundary_evidence_2026-09-16.md):
+source inspection records the M_N material-tile adapter connection. CPU
+integration evidence for the current commit is summarized in
+[real-source integration progress](real_source_integration_progress_2026-09-07.md):
+AGN-only source attribution and effective stellar-population profiles both
+completed with M5, live dust and CHIMES under reference-control inputs. The
+effective-population run exercised M5 order 5 on levels 2 and 3; the AGN-only
+run exercised the isolated AGN point source. These are bounded single-rank
+CPU executions, not production qualification. An H100 CUDA-hybrid AGN-only
+M5/live-dust/CHIMES reference integration also passed on source
+`b1fc63c`; it verifies actual device RHS calls, not production assets, full L8,
+cosmological, restart, multi-rank or performance qualification. An A40
+CUDA-hybrid effective-population AMR-interface run on the same source also
+passed: stellar births and a nonzero M5 ledger were observed across levels 2
+and 3, with live dust and hybrid CHIMES. Its mixed M5 ledger does not
+independently attribute photons to AGN; all source assets remain reference
+controls. Details, limitations and hashes are in the same progress record. The
+[M1--M5 dispatch evidence](mn_order_dispatch_efficiency_2026-09-27.md) adds a
+source-active two-step coupled M5 run and bounded backend comparisons; none of
+these establishes full L8 or cosmological production qualification. The earlier
+`snrt_m5_full_connection_2026-09-15.md` entry referenced below is absent from
+this checkout and must not be treated as evidence. Existing physical-asset
+admission blockers remain in force.
+
+[CHIMES dark mode-3 charge projection](chimes_dark_mode3_projection_2026-11-05.md):
+bounded H-/C- roundoff repair with strict charge/element closure, native and
+captured-input production-bridge evidence, plus a current-source CUDA-hybrid
+M5/live-dust/CHIMES candidate run. Syntax job 451493 reached step 4 on both
+continuous and resumed paths but failed the unchanged 626-dataset restart
+comparison: 519 datasets bitwise-identical, with seven out-of-tolerance values
+confined to five CHIMES species and two persistent SNRT He III fractions (the
+payload header, not M5 angular moments). Its 22/31 CVODE warning counts are
+not mapped to individual cells or retries. Raw HDF5 dumps were checksummed
+and removed. The candidate remains nonproduction; the chemistry/ionization
+restart divergence and warning attribution remain unresolved. Same-allocation
+A/B job 451539 captured the prior cell and the exact comparator outlier in turn
+on one A10; all 46 normalized input-manifest entries matched. Both strict
+comparisons passed with zero tolerance violations. The prior-cell capture had
+local CHIMES API differences within the integrated tolerance; the outlier-cell
+capture was bitwise identical at steps 2 and 3. Per Astra's decision rule,
+pass/pass does not implicate the capture target as the cause of job 451493's
+failure, which remains unreproduced and unexplained. Raw HDF5 outputs were
+checksummed then removed. Details and hashes are recorded in the bundle report.
+Context replay job 451130 and integrated A40 replay job 451146 did not start;
+Slurm rejected both with `QOSMaxGRESPerUser`.
+The 2026-11-06 source-level fiber/retry review found no concrete thread-local
+state leak: cooling is consumed inline after continuation resume, adapter
+state is restored per fiber, the CHIMES rate cache is invalidated at switches,
+and whole-cell CPU retry reinitializes from original inputs. Job 451493 remains
+unexplained; no speculative patch or extra runtime matrix is justified. The
+hybrid candidate remains nonproduction and CPU remains the configured default.
+
+Separate AGN-off source-active MPI2 restart smoke 451706 completed both M5
+order-5 + live-dust + CHIMES hybrid branches through step 4 on A100, with
+zero AGN packets and zero CHIMES CPU fallbacks/device errors. Its unchanged
+strict restart comparison failed: 771 values across 68 datasets exceeded
+`rtol=1e-12`, `atol=1e-25`; all clocks were bitwise equal and AMR ownership
+matched. Astra localized the largest paired hydro/SNRT difference to HII at
+one level-2 cell (about `5.60e-9` relative), consistent with the earlier
+MPI2 chemistry restart-drift family but not proving a common root. The JSON
+does not identify every SNRT component. The potential mismatch may be an
+additive offset because forces agree, but raw arrays were removed before
+spatial uniformity could be established. No tolerance was relaxed. Production
+AGN SED admission remains blocked pending an operator-designated AGN-on run.
+Compact evidence and hashes remain in `.m5-effective-restart-451706/`.
+
+[Periodic sink antipode tie convention](sink_periodic_antipode_tie_bundle_2026-11-05.md):
+the one-ULP negative-image rule is implemented and passed GNU/Intel native
+fixtures plus CPU MPI2/OMP4 integration. The fixed-order sink-stat reduction
+passes a native permutation test and CPU/CUDA source-object compilation.
+Matched CPU replays 1271793 and 1271805 both passed the unchanged strict
+626-dataset continuous/restart comparison with zero tolerance violations
+(623 datasets bitwise-identical; three roundoff-level sink differences).
+Together with the matched control failure, this supports sink-stat
+accumulation as the cause of the tested CPU restart mismatch. The earlier
+1271786 attempt stopped at provenance parsing before evolution. CUDA and
+production admission remain unqualified; no production promotion is claimed.
+
+[Event-weighted AGN SED assessment](agn_physical_sed_bundle_plan_2026-10-31.md):
+Astra's plan review permits bounded offline work but keeps runtime admission
+closed until an AGN-on source-state domain and out-of-group energy treatment
+are justified. On 2026-11-06, the operator explicitly chose to keep production
+AGN SED work blocked until a target AGN-on run is designated. The P4 Run0
+snapshot remains diagnostic only. The CHIMES restart-context 2×2 replay and
+integrated A40 replay were rejected at Slurm admission as jobs 451130 and
+451146 (`FAILED`, `ExitCode=2:0`, `QOSMaxGRESPerUser`, 4 s and 29 s elapsed);
+neither produced scientific evidence. Their 2026-11-06 terminal accounting
+supersedes the earlier pending estimate; they were not resubmitted after the
+same-allocation A/B and source review provided no new testable hypothesis. The
+later integrated restart run is recorded separately under the
+CHIMES dark mode-3 evidence. Current source inspection confirms that `mkrun.py`
+rejects the non-admissible 25-group profile, while RAMSES permits only the
+explicitly opted-in, collectively validated diagnostic fixture; diagnostic
+permission does not change the production runtime-admission flag. CPU-only
+grammar job 1271987 passed the existing native spectral-contract smoke for the
+candidate: runtime admission stayed false, diagnostic permission stayed closed
+without the full fixture gate, and the incompatible legacy grey H/He path was
+rejected. It did not run RAMSES or promote the profile; details/hashes are in
+the linked plan and `.snrt-admission-gate-20261106/`.
+The later CPU-only MPI2 source-receipt integration, job 1272009, passed the
+rank-local source-class/aggregate injection check and combined stellar plus
+thermal-AGN attribution for one bounded M5 transaction. It produced no raw
+dumps and leaves production AGN SED admission blocked; see the
+[`M5 source attribution review`](m5_stellar_agn_source_attribution_2026-10-31.md).
+Astra's 2026-11-06 next-bundle triage answered Q-GOAL: the receipt work advances
+the effective-model objective, but current evidence identifies no further
+source-independent code gap to bundle; Q-LEAN: do not add another runtime
+matrix or instrumentation. Keep the strict CHIMES restart limitation and
+AGN/Fe physical blockers unchanged. This is a sequencing disposition, not
+project completion; resume the AGN SED bundle only after a target AGN-on run is
+designated and its source domain is justified.
+
+The already-authorized current-source CUDA build and four-step A40 integrated
+diagnostic, job 451597 on `syn05`, passed M5 + live-dust + hybrid-CHIMES source
+capture and combined-source attribution with zero raw outputs. Its radiation
+closure residual was `1.395e-15`; the AGN energy-partition residual was
+`1.269e-14`. It used commit `f18d15f` and kept the 25-group
+candidate `runtime_admissible=false`; see the appended job record in the
+[`M5 source attribution review`](m5_stellar_agn_source_attribution_2026-10-31.md).
+This remains a fixed-template diagnostic, not production SED qualification.
+
+Historical current-source A40 integration smoke (2026-10-21,
+Slurm job430823): a fresh binary built from source HEAD
+`f459f6dc1febdaf1eb5c9ae25c97924be553e188` plus the recorded dirty working
+tree (`DUST_LIVE=1`, `CHIMES=1`, `USE_CUDA=1`) completed four coupled order-5
+M_N steps. The effective run exercised dust-live material/IR and
+CHIMES photo/dark chemistry paths on 56 coarse and 64 fine leaf cells, with
+CUDA material batches on one A40; `Run completed`, zero raw snapshots and the
+`M5_COUPLED_AMR_INTERFACE_PASS` marker are recorded under
+`/gpfs/kjhan/chimes-cvode-gpu-20261001/.m5-effective-amr-430823/` and the
+binary/build hashes under `.m5-current-source-active-dust-chimes-build-430823/`.
+This was a one-rank, four-step reference-control test
+(CHIMES CPU backend, no restart comparison), not cosmological or production
+qualification; physical-asset admission blockers are unchanged.
+
+The current source does contain a compile-time `DUST_LIVE=1` RAMSES field,
+HDF5 identity/restore contract, and M_N material-coupling path. The queued
+`run_snrt_bundle_gate.sbatch` does not enable that profile (`DUST_LIVE` defaults
+to 0), so its result is native/default-profile evidence only, not live-dust
+runtime qualification.
 
 [128^3 M5 runtime diagnosis](snrt_m5_cost_diagnosis_2026-09-14.md):
 separate short kernel/closure cost measurement; original shadow run unchanged,
@@ -57,6 +196,11 @@ stream-count tuning stopped per operator instruction.
 [CHIMES photo/M5 high-thread tail](chimes_photo_omp_tail_2026-09-28.md):
 bounded two-tile OpenMP preparation queue, 16/31-core A/B timing and physical
 parity; speculative CVODE RHS skip rejected after integrated measurement.
+The 2026-10-30 AGN-only CPU reference integration adds a three-step source and
+ledger pass plus a measured cooling/coupling-dominated runtime; see
+[CHIMES parallel efficiency](chimes_parallel_efficiency_2026-09-27.md). This
+remains NONPRODUCTION reference-control evidence, not a whole-run speedup or
+global energy-conservation qualification.
 
 [CHIMES MPI/OpenMP layout comparison](mpi_omp_decomposition_2026-09-28.md):
 fixed-total-core 1x28/2x14/4x7 comparison on 512- and 4096-cell controls;
@@ -247,7 +391,7 @@ dust-field and CR-field interactions explicitly deferred to long-term work.
 | F-P2.4 native nine-group spectral contract | active, RT group contract | [plan](fp2_4_native_nine_group_spectral_contract_bundle_plan_2026-09-05.md) | [evidence](fp2_4_native_nine_group_spectral_contract_bundle_implementation_evidence_2026-09-05.md) | — | [Opus closure](claude_opus5_fp2_4_native_nine_group_spectral_contract_bundle_closure_audit_2026-09-05.md) |
 | F-P2.5 native H/He thermochemistry | active, chemistry receiver | [plan](fp2_5_native_hhe_thermochemistry_bundle_plan_2026-09-05.md) | [evidence](fp2_5_native_hhe_thermochemistry_bundle_implementation_evidence_2026-09-05.md) | — | [Opus end](claude_opus5_fp2_5_native_hhe_thermochemistry_bundle_end_audit_2026-09-05.md) |
 | F-P2.6 native RT transaction | active, transport/chemistry transaction | [plan](fp2_6_native_rt_chemistry_transaction_bundle_plan_2026-09-05.md) | [evidence](fp2_6_native_rt_chemistry_transaction_bundle_implementation_evidence_2026-09-05.md) | [Fable plan](fable_fp2_6_native_rt_chemistry_transaction_bundle_plan_audit_2026-09-05.md) | [Fable closure](fable_fp2_6_native_rt_chemistry_transaction_bundle_closure_audit_2026-09-05.md), conditional pass |
-| F-P2.7 gate consolidation / initialized-RAMSES | active, current engineering bundle | [plan](fp2_7_gate_consolidation_initialized_ramses_bundle_plan_2026-09-05.md) | pending | [Fable plan](fable_fp2_7_gate_consolidation_initialized_ramses_bundle_plan_audit_2026-09-05.md) | pending; implementation in progress |
+| F-P2.7 gate consolidation / initialized-RAMSES | implemented: D2/D3 PASS; D4 PASS for recorded startup binaries; CPU-vs-CUDA binary-identity caveat retained | [plan](fp2_7_gate_consolidation_initialized_ramses_bundle_plan_2026-09-05.md) | [implementation evidence](fp2_7_gate_consolidation_initialized_ramses_bundle_implementation_evidence_2026-09-05.md) | [Fable plan](fable_fp2_7_gate_consolidation_initialized_ramses_bundle_plan_audit_2026-09-05.md) | [Codex D4 audit](codex_fp2_7_initialized_ramses_bundle_end_audit_2026-09-06.md) covers initialized runtime only; no physical-source or production approval |
 
 ## Next bundle queue
 
@@ -276,11 +420,23 @@ dust-field and CR-field interactions explicitly deferred to long-term work.
   parsed-zero precision interpretation, not the historical audit record.
 - [production/publication readiness plan](production_publication_readiness_plan.md)
   remains the governing high-level RT/stellar/AGN feedback/dust roadmap.
-- [audit cadence amendment](audit_cadence_amendment_2026-09-05.md) governs one
-  plan audit plus one end audit per bundle, with fallback only when needed.
-  Every future plan audit asks **Q-GOAL** (final-objective alignment) first,
-  then **Q-LEAN** (excessive instrumentation/gates); no extra audit or gate.
-- [Fable operational audit](fable_operational_instrumentation_gate_efficiency_audit_2026-09-05.md)
+- [audit cadence amendment](audit_cadence_amendment_2026-09-05.md) governs
+  selective Astra review: request a plan audit for a new physical model,
+  substantive conservation/coupling change, unresolved scientific question,
+  or explicit operator request. The driver performs end evaluation; there is
+  no routine end audit or automatic fallback. Every requested plan audit asks
+  **Q-GOAL** first, then **Q-LEAN**; this adds no audit or gate.
+- [Fe edge quadrature comparison](fe_edge_quadrature_comparison_2026-11-06.json)
+  verifies the current 128-node opacity averages against an edge-split
+  2048-node reference for the checked group N/E means; maximum relative
+  difference is 1.116%. It does not validate photoelectron heating or admit
+  high-energy Fe at runtime.
+- [Astra review of the Fe hard-photon response plan](astra_fe_hard_photon_response_plan_audit_2026-11-06.md)
+  defers the proposed sub-edge extension: AGN25 groups 8–9 cover 25.827462% of
+  `L_grid`, while occupied groups 10–25 cover 33.930488%. Keep hard-photon Fe
+  fail-closed until an effective charged-grain electron/energy-partition model
+  covers the intended source domain.
+- Historical [Fable operational audit](fable_operational_instrumentation_gate_efficiency_audit_2026-09-05.md)
   classified the workspace `OVERINSTRUMENTED`; F-P2.7 is the approved
   consolidation response.
 - SNIa HESMA N100 and Maoz DTD retain their prior physical approval
@@ -292,11 +448,15 @@ dust-field and CR-field interactions explicitly deferred to long-term work.
 
 ## Classification rules
 
-Latest M5 wiring evidence: [full live M5 connection, 2026-09-15](snrt_m5_full_connection_2026-09-15.md).
-This supersedes the [fixed-group-only intermediate report](snrt_m5_live_connection_2026-09-15.md).
-Advanced material connections and live CUDA dispatch are implemented within
-the existing physical admission domain; see the current report for exact tests
-and limits, not the older blanket exclusions.
+Latest M5 wiring evidence: [current-source wiring reconciliation and L8 boundary](m5_l8_interpolation_boundary_evidence_2026-09-16.md), supplemented by the
+[2026-09-27 dispatch/coupled-run record](mn_order_dispatch_efficiency_2026-09-27.md)
+and the current-source CPU, H100 CUDA-hybrid AGN-only, and A40 CUDA-hybrid
+effective-population AMR source/dust/CHIMES executions described above. These
+establish bounded source coupling, not full L8 or cosmological production
+readiness. Full hybrid restart/multi-rank and
+production-input qualification remain pending. The missing
+`snrt_m5_full_connection_2026-09-15.md` artifact is not a valid current
+evidence target. Earlier intermediate reports remain historical.
 
 1. A bundle evidence file is the authoritative entry point for its native
    smokes, build/link, hashes, and conclusions.

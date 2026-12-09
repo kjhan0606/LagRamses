@@ -512,13 +512,13 @@ contains
             'complete spectral split includes entry dissociation cost without inventing photons',failures)
     enddo
     ctl=[1d0,9d4,20d0,1d8,1d18,0d0,1d0,1d-6,.01d0]
-    status=chimes_cell_transition_dark(ctl,el,a,0,t,b,elapsed)
+    status=chimes_cell_transition_dark(ctl,el,a,0,2,n,e,0d0,t,b,elapsed)
     write(*,*)'TRANSITION_ROOT_STATUS_TIME_T=',status,elapsed,t
     call expect(status==51.and.elapsed>0.and.elapsed<ctl(4).and.abs(t-tmax)<1d-7*tmax, &
          'cold dark evolution returns an accepted CVODE thermal root before invalid molecular rates',failures)
     if(status==51)then
        root_time=elapsed;ctl(4)=root_time/2
-       status=chimes_cell_transition_dark(ctl,el,a,0,t,b,elapsed)
+       status=chimes_cell_transition_dark(ctl,el,a,0,2,n,e,0d0,t,b,elapsed)
        call expect(status==0.and.t<tmax.and.elapsed==ctl(4), &
             'root detection never uses an internal overshoot after the requested endpoint',failures)
        ctl(4)=1d8
@@ -913,6 +913,17 @@ contains
     enddo
     status=chimes_reconcile_charged(elem,a,-.002d0,b)
     call expect(status/=0.and.all(b==a),'impossible negative solid charge cannot manufacture electrons',failures)
+    elem(11)=1d-3
+    a(111)=-256d0*epsilon(1d0)*elem(11) ! CHIMES sp_FeI, one-based index 111
+    status=chimes_reconcile_charged(elem,a,0d0,c)
+    if(status==0)status=chimes_budget(c,measured,q)
+    call expect(status==0.and.c(111)>=0d0.and.abs(measured(11)-elem(11))<1d-15, &
+         'bounded negative trace FeI roundoff is repaired with exact elemental closure',failures)
+    a(111)=-1024d0*epsilon(1d0)*elem(11)
+    status=chimes_reconcile_charged(elem,a,0d0,b)
+    call expect(status/=0.and.all(b==a), &
+         'negative CHIMES species beyond elemental roundoff bound reject unchanged',failures)
+    elem(11)=0d0;a(111)=0d0
     if(chimes_charge_supported()==1)then
        !$omp parallel do private(j)
        do j=1,4

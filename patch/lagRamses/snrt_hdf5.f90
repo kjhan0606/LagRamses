@@ -13,10 +13,13 @@ module snrt_hdf5
   use snrt_spectral_contract, only: snrt_spectral_contract_source_sha256, &
        snrt_spectral_contract_source_commit_binding, snrt_spectral_contract_approval_id, &
        snrt_spectral_contract_group_edges_sha256, snrt_spectral_contract_status, &
+       snrt_group_set_id, &
        snrt_spectral_contract_fraction_semantics,snrt_band_enabled,snrt_band_model,snrt_band_kind, &
        snrt_d03_band_enabled,snrt_chimes_band_enabled,snrt_chimes_bank_sha256, &
        snrt_chimes_cold_enabled,snrt_chimes_molecular_sha256, &
-       snrt_chimes_transition_enabled,snrt_chimes_atomization_sha256
+       snrt_chimes_transition_enabled,snrt_chimes_atomization_sha256, &
+       snrt_spectral_contract_diagnostic_allowed, &
+       snrt_spectral_candidate_25g_diagnostic_checkpoint_requested
   use snrt_thermochemistry, only: snrt_secondary_loaded_manifest_sha256
 #ifdef DUST_LIVE
   use snrt_dust_contract
@@ -25,6 +28,9 @@ module snrt_hdf5
 #include "amr_index.h"
   implicit none
   private
+  ! Bound temporary checkpoint I/O to 64 AMR grids per rank, independent of
+  ! the rank's total level size; this does not change the on-disk cell layout.
+  integer, parameter :: snrt_hdf5_grid_chunk=64
   integer :: snrt_checkpoint_cell_width=primary_width
   integer :: snrt_checkpoint_file_width=primary_width
   logical :: legacy_number_only=.false.
@@ -99,11 +105,184 @@ contains
     end if
   end subroutine
 
+  subroutine snrt_hdf5_stream_open_write(grp,name,total,dset,dspace,plist)
+    integer(HID_T), intent(in) :: grp
+    character(len=*), intent(in) :: name
+    integer(i8b), intent(in) :: total
+    integer(HID_T), intent(out) :: dset,dspace,plist
+    integer(HSIZE_T) :: gdims(1)
+    integer :: status
+    gdims(1)=int(total,HSIZE_T)
+    call h5screate_simple_f(1,gdims,dspace,status)
+    call require_ok(abs(status))
+    call h5dcreate_f(grp,trim(name),H5T_NATIVE_DOUBLE,dspace,dset,status)
+    call require_ok(abs(status))
+    call h5pcreate_f(H5P_DATASET_XFER_F,plist,status)
+    call require_ok(abs(status))
+    ! Each rank writes a disjoint, rank-local hyperslab.  Local chunk counts
+    ! may differ (including zero), so the data transfer itself must be
+    ! independent; collective metadata creation above remains collective.
+    call h5pset_dxpl_mpio_f(plist,H5FD_MPIO_INDEPENDENT_F,status)
+    call require_ok(abs(status))
+  end subroutine
+
+  subroutine snrt_hdf5_stream_open_read(grp,name,total,dset,dspace,plist)
+    integer(HID_T), intent(in) :: grp
+    character(len=*), intent(in) :: name
+    integer(i8b), intent(in) :: total
+    integer(HID_T), intent(out) :: dset,dspace,plist
+    integer(HSIZE_T) :: dims(1),maxdims(1)
+    integer :: status,rank
+    dims=0
+    maxdims=0
+    rank=0
+    call h5dopen_f(grp,trim(name),dset,status)
+    call require_ok(abs(status))
+    call h5dget_space_f(dset,dspace,status)
+    call require_ok(abs(status))
+    call h5sget_simple_extent_ndims_f(dspace,rank,status)
+    call require_ok(merge(0,1,status==0))
+    call require_ok(merge(0,1,rank==1))
+    call h5sget_simple_extent_dims_f(dspace,dims,maxdims,status)
+    call require_ok(merge(0,1,status==1))
+    call require_ok(merge(0,1,dims(1)==int(total,HSIZE_T)))
+    call h5pcreate_f(H5P_DATASET_XFER_F,plist,status)
+    call require_ok(abs(status))
+    ! Rank-local restart slabs can differ in size or be empty.  Keep dataset
+    ! metadata operations collective, but make the disjoint data reads
+    ! independent to preserve MPI collective ordering across ranks.
+    call h5pset_dxpl_mpio_f(plist,H5FD_MPIO_INDEPENDENT_F,status)
+    call require_ok(abs(status))
+  end subroutine
+
+  subroutine snrt_hdf5_stream_write_slice(dset,dspace,plist,data,nvalues,offset,total)
+    integer(HID_T), intent(in) :: dset,dspace,plist
+    real(dp), intent(in) :: data(:)
+    integer, intent(in) :: nvalues
+    integer(i8b), intent(in) :: offset,total
+    integer(HID_T) :: mspace
+    integer(HSIZE_T) :: mdims(1),moffset(1),foffset(1),count(1)
+    integer :: status,local_status
+    local_status=0
+    if(nvalues<0.or.nvalues>size(data))local_status=1
+    if(offset<0_i8b)local_status=1
+    if(nvalues>0.and.local_status==0)then
+       if(offset>total)then
+          local_status=1
+       else if(int(nvalues,i8b)>total-offset)then
+          local_status=1
+       end if
+    end if
+    call require_ok(local_status)
+    local_status=0
+    if(nvalues>0)then
+       mdims(1)=size(data)
+       call h5screate_simple_f(1,mdims,mspace,status)
+       local_status=abs(status)
+    end if
+    call require_ok(local_status)
+    local_status=0
+    if(nvalues>0)then
+       moffset(1)=0
+       foffset(1)=int(offset,HSIZE_T)
+       count(1)=int(nvalues,HSIZE_T)
+       call h5sselect_hyperslab_f(mspace,H5S_SELECT_SET_F,moffset,count,status)
+       local_status=abs(status)
+       if(local_status==0)then
+          call h5sselect_hyperslab_f(dspace,H5S_SELECT_SET_F,foffset,count,status)
+          local_status=abs(status)
+       end if
+    end if
+    call require_ok(local_status)
+    local_status=0
+    if(nvalues>0)then
+       call h5dwrite_f(dset,H5T_NATIVE_DOUBLE,data,mdims,status, &
+            mem_space_id=mspace,file_space_id=dspace,xfer_prp=plist)
+       local_status=abs(status)
+    end if
+    call require_ok(local_status)
+    local_status=0
+    if(nvalues>0)then
+       call h5sclose_f(mspace,status)
+       local_status=abs(status)
+    end if
+    ! Empty ranks execute the same five status reductions per chunk as ranks
+    ! transferring data, preserving MPI collective order across the level.
+    call require_ok(local_status)
+  end subroutine
+
+  subroutine snrt_hdf5_stream_read_slice(dset,dspace,plist,data,nvalues,offset,total)
+    integer(HID_T), intent(in) :: dset,dspace,plist
+    real(dp), intent(out) :: data(:)
+    integer, intent(in) :: nvalues
+    integer(i8b), intent(in) :: offset,total
+    integer(HID_T) :: mspace
+    integer(HSIZE_T) :: mdims(1),moffset(1),foffset(1),count(1)
+    integer :: status,local_status
+    local_status=0
+    if(nvalues<0.or.nvalues>size(data))local_status=1
+    if(offset<0_i8b)local_status=1
+    if(nvalues>0.and.local_status==0)then
+       if(offset>total)then
+          local_status=1
+       else if(int(nvalues,i8b)>total-offset)then
+          local_status=1
+       end if
+    end if
+    call require_ok(local_status)
+    local_status=0
+    if(nvalues>0)then
+       mdims(1)=size(data)
+       call h5screate_simple_f(1,mdims,mspace,status)
+       local_status=abs(status)
+    end if
+    call require_ok(local_status)
+    local_status=0
+    if(nvalues>0)then
+       moffset(1)=0
+       foffset(1)=int(offset,HSIZE_T)
+       count(1)=int(nvalues,HSIZE_T)
+       call h5sselect_hyperslab_f(mspace,H5S_SELECT_SET_F,moffset,count,status)
+       local_status=abs(status)
+       if(local_status==0)then
+          call h5sselect_hyperslab_f(dspace,H5S_SELECT_SET_F,foffset,count,status)
+          local_status=abs(status)
+       end if
+    end if
+    call require_ok(local_status)
+    local_status=0
+    if(nvalues>0)then
+       call h5dread_f(dset,H5T_NATIVE_DOUBLE,data,mdims,status, &
+            mem_space_id=mspace,file_space_id=dspace,xfer_prp=plist)
+       local_status=abs(status)
+    end if
+    call require_ok(local_status)
+    local_status=0
+    if(nvalues>0)then
+       call h5sclose_f(mspace,status)
+       local_status=abs(status)
+    end if
+    ! Empty ranks execute the same five status reductions per chunk as ranks
+    ! transferring data, preserving MPI collective order across the level.
+    call require_ok(local_status)
+  end subroutine
+
+  subroutine snrt_hdf5_stream_close(dset,dspace,plist)
+    integer(HID_T), intent(in) :: dset,dspace,plist
+    integer :: status
+    call h5pclose_f(plist,status)
+    call require_ok(abs(status))
+    call h5dclose_f(dset,status)
+    call require_ok(abs(status))
+    call h5sclose_f(dspace,status)
+    call require_ok(abs(status))
+  end subroutine
+
   subroutine identity(grp,writing)
     integer(HID_T), intent(in) :: grp
     logical, intent(in) :: writing
-    character(len=128) :: values(7), loaded,primary_units,ir_units
-    character(len=20) :: names(7)
+    character(len=128) :: values(8), loaded,primary_units,ir_units
+    character(len=20) :: names(8)
     integer :: k,status,width,version,file_version,stellar_switch,count
     logical :: exists
     real(dp),allocatable :: stellar_values(:),saved_stellar(:)
@@ -139,11 +318,12 @@ contains
     legacy_number_only=.false.
     snrt_checkpoint_file_width=snrt_checkpoint_cell_width
     names=[character(len=20)::'source_sha256','source_commit','approval','edges_sha256', &
-         'spectral_status','fraction_semantics','secondary_manifest']
+         'spectral_status','fraction_semantics','secondary_manifest','group_set_id']
     values=[character(len=128)::snrt_spectral_contract_source_sha256, &
          snrt_spectral_contract_source_commit_binding,snrt_spectral_contract_approval_id, &
          snrt_spectral_contract_group_edges_sha256,snrt_spectral_contract_status, &
-         snrt_spectral_contract_fraction_semantics,snrt_secondary_loaded_manifest_sha256]
+         snrt_spectral_contract_fraction_semantics,snrt_secondary_loaded_manifest_sha256, &
+         snrt_group_set_id]
     if(writing)then
        call hdf5_write_attr_int(grp,'cell_width',snrt_checkpoint_cell_width)
        call hdf5_write_attr_int(grp,'format_version',version)
@@ -243,8 +423,19 @@ contains
        if(writing)then
           call hdf5_write_attr_string(grp,trim(names(k)),trim(values(k)))
        else
-          call hdf5_read_attr_string_checked(grp,trim(names(k)),loaded,status)
-          call require_ok(status)
+          if(trim(names(k))=='group_set_id')then
+             call h5aexists_f(grp,trim(names(k)),exists,status)
+             call require_ok(abs(status))
+             if(.not.exists.and.trim(snrt_group_set_id)=='snrt_agn9_v1')then
+                loaded='snrt_agn9_v1'
+             else
+                call hdf5_read_attr_string_checked(grp,trim(names(k)),loaded,status)
+                call require_ok(status)
+             endif
+          else
+             call hdf5_read_attr_string_checked(grp,trim(names(k)),loaded,status)
+             call require_ok(status)
+          endif
           call require_ok(merge(0,1,trim(loaded)==trim(values(k))))
        end if
     end do
@@ -316,11 +507,21 @@ contains
 
   subroutine snrt_hdf5_write()
     integer :: lev,grid,i,ind,nlocal,status,err,info,counts(ncpu),base,pass
-    integer(i8b) :: total,offset
-    integer(HID_T) :: grp
+    integer :: local_chunks,max_chunks,chunk,first_grid,chunk_grids,nvalues,stride
+    integer(i8b) :: total,offset,slice_offset
+    integer(HID_T) :: grp,dset,dspace,plist
     character(len=32) :: name
     real(dp), allocatable :: buffer(:)
+    logical :: candidate_checkpoint
     include 'mpif.h'
+    candidate_checkpoint=.false.
+    if(trim(snrt_group_set_id)=='snrt_agn25_joint_diag_20261102_v1') &
+         candidate_checkpoint=snrt_spectral_contract_diagnostic_allowed.and. &
+         snrt_spectral_candidate_25g_diagnostic_checkpoint_requested()
+    if((snrt_spectral_contract_diagnostic_allowed.or. &
+         trim(snrt_group_set_id)=='snrt_agn25_joint_diag_20261102_v1').and. &
+         .not.candidate_checkpoint)error stop &
+         'restricted SNRT candidate fixture forbids HDF5 checkpoint writes'
     if(.not.snrt_transport_selected())return
     snrt_checkpoint_cell_width=primary_width
 #ifdef DUST_LIVE
@@ -341,27 +542,42 @@ contains
        total=sum(int(counts,i8b))*twotondim*snrt_checkpoint_cell_width
        if(total==0)cycle
        offset=sum(int(counts(1:myid-1),i8b))*twotondim*snrt_checkpoint_cell_width
-       allocate(buffer(max(1,nlocal*twotondim*snrt_checkpoint_cell_width)))
+       stride=twotondim*snrt_checkpoint_cell_width
+       local_chunks=(nlocal+snrt_hdf5_grid_chunk-1)/snrt_hdf5_grid_chunk
+       call MPI_Allreduce(local_chunks,max_chunks,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
+       call require_ok(abs(info))
+       allocate(buffer(max(1,min(snrt_hdf5_grid_chunk,nlocal)*stride)))
+       write(name,'("level_",I0)')lev
+       if(pass==2)call snrt_hdf5_stream_open_write(grp,trim(name),total,dset,dspace,plist)
        grid=headl(myid,lev)
        status=0
-       do i=1,nlocal
-          if(grid<1.or.grid>size(next))then
-             status=1
-             exit
-          end if
-          do ind=1,twotondim
-             base=((i-1)*twotondim+ind-1)*snrt_checkpoint_cell_width
-             call snrt_state_pack_cell(ICELL_OF(grid,ind), &
-                  buffer(base+1:base+snrt_checkpoint_cell_width),err)
-             status=max(status,err)
+       do chunk=0,max_chunks-1
+          first_grid=chunk*snrt_hdf5_grid_chunk
+          chunk_grids=max(0,min(snrt_hdf5_grid_chunk,nlocal-first_grid))
+          nvalues=chunk_grids*stride
+          status=0
+          do i=1,chunk_grids
+             if(grid<1.or.grid>size(next))then
+                status=1
+                exit
+             end if
+             do ind=1,twotondim
+                base=((i-1)*twotondim+ind-1)*snrt_checkpoint_cell_width
+                call snrt_state_pack_cell(ICELL_OF(grid,ind), &
+                     buffer(base+1:base+snrt_checkpoint_cell_width),err)
+                status=max(status,err)
+             end do
+             grid=next(grid)
           end do
-          grid=next(grid)
+          call require_ok(status)
+          if(pass==2)then
+             slice_offset=offset+int(first_grid,i8b)*stride
+             call snrt_hdf5_stream_write_slice(dset,dspace,plist,buffer,nvalues,slice_offset,total)
+          end if
        end do
        if(grid/=0)status=max(status,1)
        call require_ok(status)
-       write(name,'("level_",I0)')lev
-       if(pass==2)call hdf5_write_dataset_1d_dp(grp,trim(name),buffer, &
-            nlocal*twotondim*snrt_checkpoint_cell_width,offset,total)
+       if(pass==2)call snrt_hdf5_stream_close(dset,dspace,plist)
        deallocate(buffer)
     end do
     end do
@@ -370,11 +586,20 @@ contains
 
   subroutine snrt_hdf5_read()
     integer :: lev,grid,ind,i,nlocal,status,err,info,counts(ncpu),base,fidx,first,count,pass,handled,last_fidx
-    integer(i8b) :: total,offset,total_grids
-    integer(HID_T) :: grp
+    integer :: local_chunks,max_chunks,chunk,first_grid,chunk_grids,nvalues,stride
+    integer(i8b) :: total,offset,total_grids,slice_offset
+    integer(HID_T) :: grp,dset,dspace,plist
     character(len=32) :: name
     real(dp), allocatable :: buffer(:)
+    logical :: candidate_checkpoint
     include 'mpif.h'
+    candidate_checkpoint=.false.
+    if(trim(snrt_group_set_id)=='snrt_agn25_joint_diag_20261102_v1') &
+         candidate_checkpoint=snrt_spectral_candidate_25g_diagnostic_checkpoint_requested()
+    if((snrt_spectral_contract_diagnostic_allowed.or. &
+         trim(snrt_group_set_id)=='snrt_agn25_joint_diag_20261102_v1').and. &
+         .not.candidate_checkpoint)error stop &
+         'restricted SNRT candidate fixture forbids HDF5 checkpoint reads'
     if(.not.snrt_transport_selected())return
     call h5gopen_f(hdf5_file_id,'/snrt',grp,status)
     call require_ok(abs(status))
@@ -408,7 +633,7 @@ contains
           ! Reuse the restored AMR file-grid map, in bounded streaming chunks.
           first=0
           do while(int(first,i8b)<total_grids)
-             count=int(min(64_i8b,total_grids-int(first,i8b)))
+             count=int(min(int(snrt_hdf5_grid_chunk,i8b),total_grids-int(first,i8b)))
              allocate(buffer(count*twotondim*snrt_checkpoint_file_width))
              call hdf5_read_dataset_1d_dp_checked(grp,trim(name),buffer,size(buffer), &
                   int(first,i8b)*twotondim*snrt_checkpoint_file_width,total,status)
@@ -441,27 +666,37 @@ contains
           end do
           call require_ok(merge(0,1,handled==nlocal.and.grid==0))
        else
-          allocate(buffer(max(1,nlocal*twotondim*snrt_checkpoint_file_width)))
-          call hdf5_read_dataset_1d_dp_checked(grp,trim(name),buffer, &
-               nlocal*twotondim*snrt_checkpoint_file_width, &
-               offset*twotondim*snrt_checkpoint_file_width,total,status)
-          call require_ok(status)
+          stride=twotondim*snrt_checkpoint_file_width
+          local_chunks=(nlocal+snrt_hdf5_grid_chunk-1)/snrt_hdf5_grid_chunk
+          call MPI_Allreduce(local_chunks,max_chunks,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
+          call require_ok(abs(info))
+          allocate(buffer(max(1,min(snrt_hdf5_grid_chunk,nlocal)*stride)))
+          call snrt_hdf5_stream_open_read(grp,trim(name),total,dset,dspace,plist)
           status=0
-          do i=1,nlocal
-             if(grid<1.or.grid>size(next))then
-                status=1
-                exit
-             end if
-             do ind=1,twotondim
-                base=((i-1)*twotondim+ind-1)*snrt_checkpoint_file_width
-                call snrt_state_restore_cell(ICELL_OF(grid,ind), &
-                     buffer(base+1:base+snrt_checkpoint_file_width),err,validate_only=pass==1)
-                status=max(status,err)
+          do chunk=0,max_chunks-1
+             first_grid=chunk*snrt_hdf5_grid_chunk
+             chunk_grids=max(0,min(snrt_hdf5_grid_chunk,nlocal-first_grid))
+             nvalues=chunk_grids*stride
+             slice_offset=(offset+int(first_grid,i8b))*stride
+             call snrt_hdf5_stream_read_slice(dset,dspace,plist,buffer,nvalues,slice_offset,total)
+             do i=1,chunk_grids
+                if(grid<1.or.grid>size(next))then
+                   status=1
+                   exit
+                end if
+                do ind=1,twotondim
+                   base=((i-1)*twotondim+ind-1)*snrt_checkpoint_file_width
+                   call snrt_state_restore_cell(ICELL_OF(grid,ind), &
+                        buffer(base+1:base+snrt_checkpoint_file_width),err,validate_only=pass==1)
+                   status=max(status,err)
+                end do
+                grid=next(grid)
              end do
-             grid=next(grid)
+             call require_ok(status)
           end do
           if(grid/=0)status=max(status,1)
           call require_ok(status)
+          call snrt_hdf5_stream_close(dset,dspace,plist)
           deallocate(buffer)
        end if
     end do
