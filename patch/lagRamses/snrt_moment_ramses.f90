@@ -1,7 +1,7 @@
 ! Live compact M_N operator. All source/radiation/material changes remain
 ! private until every MPI rank accepts the complete level transaction.
 module snrt_moment_ramses
-  use amr_commons, only: dp,ndim,ncpu,myid,dtnew,texp,aexp,active,cosmo
+  use amr_commons, only: dp,ndim,ncpu,myid,dtnew,texp,aexp,active,cosmo,xg,ncoarse
   use hydro_commons, only: uold,magnetic_energy
   use hydro_parameters, only: gamma,nvar,nvar_all,inener,idust,idust_energy,idust_species,idust_bins,ichem,dust_relative_motion, &
        idust_iron,idust_pah,idust_momentum,ndust_phase,ichimes
@@ -54,6 +54,9 @@ module snrt_moment_ramses
   use omp_lib, only: omp_get_wtime
 #ifndef WITHOUTMPI
   use mpi_mod
+#endif
+#if defined(DUST_LIVE) && defined(SNRT_CHIMES_CUDA)
+#include "amr_index.h"
 #endif
   implicit none
   private
@@ -146,6 +149,7 @@ contains
     integer(c_int),allocatable,target :: material_codes_work(:)
 #ifdef SNRT_CHIMES_CUDA
     type(material_tile_context),target :: material_context
+    integer :: material_order_work(2*material_tile_width)
 #endif
 #endif
     logical :: atomic_on,band_on,chimes_on
@@ -1451,6 +1455,7 @@ contains
          material_context%first=int(first,c_int)
          material_context%count=int(nc,c_int)
          material_context%cell_dt=cell_dt
+         call material_enqueue_order(first,nc)
          dispatch_status=mn_chimes_level_run(int(nc,c_int),c_funloc(material_level_cell),c_loc(material_context))
          if(dispatch_status/=0)then
             status=int(dispatch_status)
@@ -1525,6 +1530,53 @@ contains
     end subroutine
 
 #ifdef SNRT_CHIMES_CUDA
+    subroutine material_enqueue_order(first,nc)
+      ! Restore may renumber/reorder grids without changing physical cells.
+      ! Give the existing dynamic CPU/GPU queue a stable spatial order; keep
+      ! each transaction packet in its original slot for the ordered commit.
+      integer,intent(in)::first,nc
+      real(dp)::position(ndim,nc)
+      integer::scratch(nc),j,d,grid,child,width,lo,mid,hi,left,right,out
+      logical::take_left
+      do j=1,nc
+         material_order_work(j)=j
+         grid=IGRID_OF(mesh%cells(first+j-1));child=ICHILD_OF(mesh%cells(first+j-1))
+         do d=1,ndim
+            ! xg uses coarse-grid coordinates; mesh%dx includes boxlen scaling.
+            position(d,j)=xg(grid,d)+merge(.5d0,-.5d0,btest(child-1,d-1))*.5d0**mesh%level
+         enddo
+      enddo
+      width=1
+      do while(width<nc)
+         do lo=1,nc,2*width
+            mid=min(nc+1,lo+width);hi=min(nc,lo+2*width-1)
+            left=lo;right=mid
+            do out=lo,hi
+               if(left>=mid)then
+                  take_left=.false.
+               else if(right>hi)then
+                  take_left=.true.
+               else
+                  take_left=.true.
+                  do d=1,ndim
+                     if(position(d,material_order_work(left))<position(d,material_order_work(right)))exit
+                     if(position(d,material_order_work(left))>position(d,material_order_work(right)))then
+                        take_left=.false.;exit
+                     endif
+                  enddo
+               endif
+               if(take_left)then
+                  scratch(out)=material_order_work(left);left=left+1
+               else
+                  scratch(out)=material_order_work(right);right=right+1
+               endif
+            enddo
+         enddo
+         material_order_work(1:nc)=scratch
+         width=2*width
+      enddo
+    end subroutine material_enqueue_order
+
     subroutine material_level_cell(cell_index,c_context) bind(C)
       integer(c_int),value :: cell_index
       type(c_ptr),value :: c_context
@@ -1533,7 +1585,8 @@ contains
       call c_f_pointer(c_context,work)
       j=int(cell_index)+1
       if(j<1.or.j>int(work%count))return
-      call material_cell(int(work%first)+int(cell_index),real(work%cell_dt,dp),status_cell, &
+      j=material_order_work(j)
+      call material_cell(int(work%first)+j-1,real(work%cell_dt,dp),status_cell, &
            material_packet_work(j),.true.)
       material_codes_work(j)=int(status_cell,c_int)
     end subroutine

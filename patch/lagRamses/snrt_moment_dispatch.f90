@@ -50,6 +50,10 @@ contains
   subroutine mn_dispatch_initialize(ierr)
     integer,intent(out)::ierr
     call snrt_runtime_mn_policy(choice,sharing,threads,ierr)
+    ! Forced CUDA has no OpenMP fallback. One submitting worker per rank
+    ! prevents other workers from claiming a tile while its only stream is
+    ! leased inside a synchronous closure or projection call.
+    if(choice==2)threads=1
     mn_cpu_closures=0;mn_gpu_closures=0;mn_cpu_faces=0;mn_gpu_faces=0
   end subroutine
 
@@ -88,9 +92,9 @@ contains
        slot=-1;local_error=0;batch_size=256
 #ifdef HYDRO_CUDA
        ! The smallest live closure call that beats four CPU workers on A100
-       ! for every M1--M5 order is 64 cells. Keep tiny calls on CPU in auto
-       ! mode; forced CUDA still probes the device at any valid batch size.
-       if(choice/=1.and.gpu_supported.and.(choice==2.or.nc>=64))slot=acquire(33554432_c_long_long+ &
+       ! for every M1--M5 order is 64 cells. The auto path needs a lease
+       ! before claiming work, since it chooses its tile size by backend.
+       if(choice==0.and.gpu_supported.and.nc>=64)slot=acquire(33554432_c_long_long+ &
             8_c_long_long*(5*b%nq+5*b%nm)*min(nc,256),sharing)
 #endif
        ! All CPU arms, including forced OpenMP and nondefault quadratures,
@@ -108,6 +112,10 @@ contains
        endif
        last=min(nc,first+batch_size-1)
 #ifdef HYDRO_CUDA
+       ! The forced arm knows its tile before leasing. Avoid a pointless
+       ! extra lease at loop exit and reserve for the actual tile width.
+       if(choice==2.and.gpu_supported)slot=acquire(33554432_c_long_long+ &
+            8_c_long_long*(5*b%nq+5*b%nm)*(last-first+1),sharing)
        if(choice==0.and.slot>=0.and.last-first+1<64)then
           call release(slot)
           slot=-1

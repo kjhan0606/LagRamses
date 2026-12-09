@@ -74,7 +74,16 @@ if [[ -z "$CELL_SCHEDULER" ]]; then
   if [[ "$CHIMES_BACKEND" == hybrid ]]; then CELL_SCHEDULER=level_queue; else CELL_SCHEDULER=cohort; fi
 fi
 readonly CELL_SCHEDULER
-readonly TRANSPORT_BACKEND=${M5_TRANSPORT_BACKEND:-auto}
+# Keep the stellar-only restart reference on a fixed transport backend.
+stellar_restart_reference=0
+default_transport_backend=auto
+if [[ "$VERIFY_RESTART" == 1 && "$PROFILE" == effective_population && \
+      "$EFFECTIVE_AGN_ENABLED" == 0 && "$EFFECTIVE_SINK_ENABLED" == 0 && \
+      "$CANDIDATE_25G_DIAGNOSTIC" == 0 && "$CHIMES_BACKEND" == hybrid ]]; then
+  stellar_restart_reference=1
+  default_transport_backend=openmp
+fi
+readonly TRANSPORT_BACKEND=${M5_TRANSPORT_BACKEND:-$default_transport_backend}
 readonly MATERIAL_BACKEND=${M5_MATERIAL_BACKEND:-auto}
 case "$EFFECTIVE_AGN_IC_MODE" in
   small_bh_control|thermal_seed_reference|agn25_m8_candidate) ;;
@@ -181,6 +190,12 @@ if [[ "$CHIMES_BACKEND" == hybrid && "$CELL_SCHEDULER" != level_queue ]]; then
 fi
 case "$TRANSPORT_BACKEND:$MATERIAL_BACKEND" in
   auto:auto|openmp:auto|openmp:openmp|auto:openmp) ;;
+  cuda:auto)
+    if [[ "$stellar_restart_reference" != 1 ]]; then
+      echo 'Forced CUDA requires the AGN-off, sink-free stellar restart reference with hybrid CHIMES' >&2
+      exit 2
+    fi
+    ;;
   *) echo 'Invalid M5 diagnostic backend selection' >&2; exit 2 ;;
 esac
 case "$VERIFY_RESTART" in

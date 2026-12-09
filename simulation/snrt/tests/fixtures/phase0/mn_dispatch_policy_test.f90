@@ -10,7 +10,8 @@ program mn_dispatch_policy_test
   real(mn_dp),allocatable :: harmonic(:,:),flux(:,:)
   real(mn_dp) :: weight(1),direction(3,1),left(4,1,1),right(4,1,1),geometry(5,1)
   real(mn_dp) :: tensor(4,4)
-  integer :: status,order
+  integer, parameter :: batch_cells=513
+  integer :: status,order,i
 
   call mn_initialize(b,5,status)
   if(status/=mn_ok.or.b%nq/=384.or.b%nm/=36)stop 1
@@ -70,39 +71,80 @@ program mn_dispatch_policy_test
          abs(sum([tensor(2,2),tensor(3,3),tensor(4,4)])-1d0)>1d-12)stop 17
     deallocate(angular,moments,input,projected,cache,warm)
   enddo
+  ! A rank with four OpenMP workers and one stream must process all three
+  ! CUDA tiles without treating a different worker's lease as device failure.
+  test_choice=2
+  lease_enabled=.true.
+  allocate(input(b%nm,batch_cells),projected(b%nm,batch_cells),cache(b%nm+1,batch_cells), &
+       warm(b%nm-1,batch_cells),angular(b%nq,batch_cells),moments(b%nm,batch_cells))
+  input=0;warm=0;angular=0
+  do i=1,batch_cells
+    input(1,i)=real(i,mn_dp)
+    angular(1,i)=input(1,i)
+  enddo
+  call mn_dispatch_initialize(status)
+  if(status/=0)stop 18
+  call mn_dispatch_closure(b,input,projected,cache,warm,status)
+  if(status/=0.or.mn_gpu_closures/=batch_cells.or.mn_cpu_closures/=0.or.any(projected/=input))stop 19
+  if(leases/=3.or.releases/=3.or.stream_held)stop 20
+  call mn_dispatch_project(b,angular,moments,status)
+  if(status/=0.or.any(moments/=input).or.leases/=6.or.releases/=6.or.stream_held)stop 21
   print '(A)','MN_DISPATCH_POLICY_PASS'
 end program
 
-function stream_unavailable(bytes,sharers) bind(C,name='snrt_hybrid_try_acquire_c') result(slot)
+function test_acquire(bytes,sharers) bind(C,name='snrt_hybrid_try_acquire_c') result(slot)
   use iso_c_binding, only: c_int,c_long_long
+  use omp_lib, only: omp_get_num_threads
+  use snrt_runtime_backend, only: lease_enabled,stream_held,leases
   integer(c_long_long),value :: bytes
   integer(c_int),value :: sharers
   integer(c_int) :: slot
   slot=-1
+  if(.not.lease_enabled)return
+  ! Fail deterministically if the caller lets multiple workers race for this
+  ! single stream. This models lease contention without relying on timing.
+  if(omp_get_num_threads()/=1.or.stream_held)return
+  stream_held=.true.
+  leases=leases+1
+  slot=0
 end function
 
-subroutine unused_release(slot) bind(C,name='cuda_release_stream')
+subroutine test_release(slot) bind(C,name='cuda_release_stream')
   use iso_c_binding, only: c_int
+  use snrt_runtime_backend, only: stream_held,releases
   integer(c_int),value :: slot
-  stop 10
+  if(slot/=0.or..not.stream_held)stop 10
+  stream_held=.false.
+  releases=releases+1
 end subroutine
 
-function unused_closure(slot,nc,nm,nq,y,w,dir,input,warm,projected,cache) &
+function test_closure(slot,nc,nm,nq,y,w,dir,input,warm,projected,cache) &
     bind(C,name='snrt_mn_cuda_closure_hint_c') result(status)
   use iso_c_binding, only: c_int,c_double
+  use snrt_runtime_backend, only: stream_held
   integer(c_int),value :: slot,nc,nm,nq
   real(c_double) :: y(*),w(*),dir(*),input(*),warm(*),projected(*),cache(*)
   integer(c_int) :: status
-  status=99
+  if(slot/=0.or..not.stream_held)stop 22
+  projected(1:nm*nc)=input(1:nm*nc)
+  cache(1:(nm+1)*nc)=0
+  status=0
 end function
 
-function unused_project(slot,nc,nm,nq,y,w,angular,moments) &
+function test_project(slot,nc,nm,nq,y,w,angular,moments) &
     bind(C,name='snrt_mn_cuda_project_c') result(status)
   use iso_c_binding, only: c_int,c_double
+  use snrt_runtime_backend, only: stream_held
   integer(c_int),value :: slot,nc,nm,nq
   real(c_double) :: y(*),w(*),angular(*),moments(*)
   integer(c_int) :: status
-  status=99
+  integer :: cell
+  if(slot/=0.or..not.stream_held)stop 23
+  moments(1:nm*nc)=0
+  do cell=1,nc
+    moments((cell-1)*nm+1)=angular((cell-1)*nq+1)
+  enddo
+  status=0
 end function
 
 function unused_flux(slot,nf,nm,nq,y,w,dir,left,right,geometry,flux) &
