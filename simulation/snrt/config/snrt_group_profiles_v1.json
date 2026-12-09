@@ -1,0 +1,55 @@
+{
+  "schema": "snrt_group_profiles_v1",
+  "default_profile": "snrt_agn9_v1",
+  "interval_convention": "left_closed_right_open_except_final_closed",
+  "profiles": {
+    "snrt_agn9_v1": {
+      "group_count": 9,
+      "edge_file": "p0_photon_group_edges_ev.txt",
+      "edges_sha256": "d28f78f1703730c6c0b9a7d183edfe0c5e6337979e737ce002a572b66fc53ff1",
+      "chimes_atomic_bank_sha256": "998970ed5bb4cfeda01913a72cc3fc62af8ce2fdb55dc924f2704e3abb5391de",
+      "chimes_molecular_bank_sha256": "c313497b68633b5f2909eb02aa14160baf98dbdde1784b73f5dd50f3d9fdad0b",
+      "status": "legacy_reference_profile",
+      "runtime_admissible": true
+    },
+    "snrt_agn12_g7log4_v1": {
+      "group_count": 12,
+      "edge_file": "snrt_agn12_g7log4_edges_ev.txt",
+      "edges_sha256": "a7edd2597160f992f2bfa021f523effab106a2ccdb008371d3e4c9181bbdeea0",
+      "chimes_atomic_bank_sha256": "3ab6b5942ccf23a91d21592d15dc21c9457bc75e91afc87b8c3b3eaa4bc35042",
+      "chimes_molecular_bank_sha256": "461312e5b926bbbd7f67e6b680acbf142480331d4a8285efa6a4ab120cbde028",
+      "status": "science_candidate_profile",
+      "runtime_admissible": false,
+      "blocking_inputs": [
+        "approved source-family/runtime contract and explicit source-receipt energy closure",
+        "10% material response/transfer screen for full CHIMES, dust absorption/momentum and transmitted N/E",
+        "Fe response screen and AGN coupling: current UV operator rejects populated groups 5-12; magnetic spin response remains absent",
+        "12-group stellar/AGN package coverage, dust/material restart identity fixtures and integrated coupling evidence"
+      ]
+    },
+    "snrt_agn25_joint_diag_20261102_v1": {
+      "group_count": 25,
+      "edge_file": "snrt_agn25_joint_diag_20261102_v1_edges_ev.txt",
+      "edges_sha256": "439a3f1317ebdec5aa0054026b82d9ee0d059104a2ba461ca1aeb44d790ed58e",
+      "chimes_atomic_bank_sha256": "ac98f2a738a944677027b744f7c097fb0cdd3a4297e7e8c6b36dfeb1b8623899",
+      "chimes_molecular_bank_sha256": "30ad6ff74363e7d11c230580597f08d50e9c98def7efaf4026fc31d2de61a7c3",
+      "source_boundary_contract": {
+        "file": "../data/snrt_agn25_joint_diag_20261102_v1_source_boundary_contract_v1.json",
+        "sha256": "283bb8540f0b3063de80b7718b85ecf57775bed3903930d7d2ce99543cf15344"
+      },
+      "status": "restricted_science_candidate",
+      "runtime_admissible": false,
+      "blocking_inputs": [
+        "f_escape=1 for the exact intrinsic M8/mdot=-1 template is declared and identity-bound to the compiled source profile; it remains an approximation rather than a measured escape fraction or bolometric closure",
+        "one-rank M5/RAMSES cold-transition D03-absorption + CHIMES capture and same-job HDF5 restart are now evidenced for the exact mdot=-1 fixture; this does not establish angular-order convergence, multi-rank restart, scattering/IR re-emission, evolving dust, or other SED states",
+        "25-group Fe response above 13.6 eV is unsupported (groups 8-25 fail closed); disable Fe in a restricted fixture or implement and validate the high-energy photoelectron/Auger response",
+        "the short live CHIMES state-change/capture smoke is not a full species-by-species CVODE N/E, molecular shielding/heating, or chemistry/material conservation validation",
+        "integrated evidence is limited to the bounded one-rank fixture; sustained evolution, distributed transport/restart, and broader dust/chemistry coupling remain unvalidated",
+        "bind runtime to this exact M8/mdot=-1 template; do not interpolate to ADAF or other untested states"
+      ],
+      "limitations": [
+        "The 30 empirical CHIMES channels use a shared Habing-energy-density closure, not species-resolved AGN cross sections. The unfiltered fixed-source scalar G0 error is 0.0503%; repeated homogeneous absorption controls pass at up to 7.455%. One short one-rank M5+CHIMES+D03-absorption coupling/restart fixture is available, but it does not validate angular convergence, scattering, IR re-emission, evolved dust, broad chemistry response, or distributed runs."
+      ]
+    }
+  }
+}

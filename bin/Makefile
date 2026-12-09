@@ -15,8 +15,7 @@ SNRT_GROUP_SET ?= snrt_agn9_v1
 SNRT_GROUP_PROFILE_DIR ?= .snrt_group_profiles/$(SNRT_GROUP_SET)
 SNRT_GROUP_PROFILE_MANIFEST = ../simulation/snrt/config/snrt_group_profiles_v1.json
 SNRT_GROUP_PROFILE_GENERATOR = ../simulation/snrt/tools/generate_snrt_group_profile.py
-SNRT_GROUP_PROFILE_SOURCE_CONTRACT = ../simulation/snrt/data/snrt_agn25_joint_diag_20261102_v1_source_boundary_contract_v1.json
-SNRT_GROUP_PROFILE_SOURCE_LEDGER = ../simulation/snrt/data/snrt_agn25_joint_diag_20261102_v1_su_agn_m8_mdot01_moments_v1.json
+SNRT_GROUP_PROFILE_INPUTS = ../simulation/snrt/config/p0_photon_group_edges_ev.txt
 SNRT_GROUP_PROFILE_H = $(SNRT_GROUP_PROFILE_DIR)/snrt_group_profile.h
 SNRT_GROUP_PROFILE_F90 = $(SNRT_GROUP_PROFILE_DIR)/snrt_group_profile_f90.inc
 SNRT_GROUP_PROFILE_STAMP = .snrt_group_profiles/.selected_profile
@@ -26,6 +25,7 @@ SNRT_FE_BASE_DATA = ../patch/lagRamses/dust_fe_electric_base_data.inc
 SNRT_FE_BAND_DATA = ../patch/lagRamses/dust_fe_band_data.inc
 SNRT_FE_PHOTON_DATA = ../patch/lagRamses/dust_fe_photon_data.inc
 ifeq ($(SNRT_GROUP_SET),snrt_agn12_g7log4_v1)
+SNRT_GROUP_PROFILE_INPUTS = ../simulation/snrt/config/snrt_agn12_g7log4_edges_ev.txt
 SNRT_PROFILE_DUST_DATA_DIR = ../simulation/snrt/data/snrt_agn12_g7log4_v1_dust_optics
 SNRT_D03_OPTICS_DATA = $(SNRT_PROFILE_DUST_DATA_DIR)/snrt_agn12_g7log4_v1_dust_d03_optics_data.inc
 SNRT_D03_BAND_DATA = $(SNRT_PROFILE_DUST_DATA_DIR)/snrt_agn12_g7log4_v1_dust_d03_band_data.inc
@@ -34,6 +34,9 @@ SNRT_FE_BAND_DATA = $(SNRT_PROFILE_DUST_DATA_DIR)/snrt_agn12_g7log4_v1_dust_fe_b
 SNRT_FE_PHOTON_DATA = $(SNRT_PROFILE_DUST_DATA_DIR)/snrt_agn12_g7log4_v1_dust_fe_photon_data.inc
 else ifneq ($(SNRT_GROUP_SET),snrt_agn9_v1)
 ifeq ($(SNRT_GROUP_SET),snrt_agn25_joint_diag_20261102_v1)
+SNRT_GROUP_PROFILE_INPUTS = ../simulation/snrt/config/snrt_agn25_joint_diag_20261102_v1_edges_ev.txt \
+  ../simulation/snrt/data/snrt_agn25_joint_diag_20261102_v1_source_boundary_contract_v1.json \
+  ../simulation/snrt/data/snrt_agn25_joint_diag_20261102_v1_su_agn_m8_mdot01_moments_v1.json
 SNRT_PROFILE_DUST_DATA_DIR = ../simulation/snrt/data/snrt_agn25_joint_diag_20261102_v1_dust_optics
 SNRT_D03_OPTICS_DATA = $(SNRT_PROFILE_DUST_DATA_DIR)/snrt_agn25_joint_diag_20261102_v1_dust_d03_optics_data.inc
 SNRT_D03_BAND_DATA = $(SNRT_PROFILE_DUST_DATA_DIR)/snrt_agn25_joint_diag_20261102_v1_dust_d03_band_data.inc
@@ -411,10 +414,7 @@ VPATH = $(PATCH):../patch/cuda:../patch/oct_tree:../patch/cuRamses:../$(SOLVER):
 # The generated headers are selected from one manifest for all language
 # bindings. Keep this adjacent to VPATH without changing source precedence.
 $(SNRT_GROUP_PROFILE_H): $(SNRT_GROUP_PROFILE_MANIFEST) $(SNRT_GROUP_PROFILE_GENERATOR) \
-  $(SNRT_GROUP_PROFILE_SOURCE_CONTRACT) $(SNRT_GROUP_PROFILE_SOURCE_LEDGER) \
-  ../simulation/snrt/config/p0_photon_group_edges_ev.txt \
-  ../simulation/snrt/config/snrt_agn12_g7log4_edges_ev.txt \
-  ../simulation/snrt/config/snrt_agn25_joint_diag_20261102_v1_edges_ev.txt
+  $(SNRT_GROUP_PROFILE_INPUTS)
 	python3 $(SNRT_GROUP_PROFILE_GENERATOR) --manifest $(SNRT_GROUP_PROFILE_MANIFEST) \
 	  --profile $(SNRT_GROUP_SET) --output-dir $(SNRT_GROUP_PROFILE_DIR)
 $(SNRT_GROUP_PROFILE_F90): $(SNRT_GROUP_PROFILE_H)
