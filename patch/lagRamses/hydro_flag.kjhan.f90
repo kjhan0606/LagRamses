@@ -243,6 +243,8 @@ subroutine jeans_length_refine(ind_cell,ok,ncell,ilevel)
   ! compute the size of the pixel
   tail_pix = boxlen / (2.d0)**ilevel
   dthres=d_jeans_thre/scale_nH
+  if(cosmo.and.jeans_refine_overdensity>0d0) &
+       dthres=max(dthres,jeans_refine_overdensity*(omega_b/omega_m))
   do i=1,ncell
      indi = ind_cell(i)
      ! the thermal energy

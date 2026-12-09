@@ -80,7 +80,7 @@ subroutine read_hydro_params(nml_ok)
        & ,void_web_jump_compression_gate,void_web_jump_pressure_min &
        & ,floor_d,floor_u,floor_p,ivar_refine,var_cut_refine &
        & ,ic_refmap_fixed &
-       & ,interpol_var,interpol_type,sink_refine,d_jeans_thre &
+       & ,interpol_var,interpol_type,sink_refine,d_jeans_thre,jeans_refine_overdensity &
        & ,q_refine_holdback,m_refine_effective,ref_fall_rate & !(ONS)
        & ,dr_proper
   namelist/boundary_params/nboundary,bound_type &
@@ -153,6 +153,18 @@ subroutine read_hydro_params(nml_ok)
      if(refine_status>0)then
         if(myid==1)write(*,*)'ERROR: invalid optional &REFINE_PARAMS on uniform grid'
         call clean_stop
+     endif
+  endif
+  if(.not.ieee_is_finite(jeans_refine_overdensity).or.jeans_refine_overdensity<0d0)then
+     if(myid==1)write(*,*) 'ERROR: jeans_refine_overdensity must be finite and nonnegative'
+     nml_ok=.false.
+  else if(jeans_refine_overdensity>0d0)then
+     if(.not.cosmo.or..not.hydro)then
+        if(myid==1)write(*,*) 'ERROR: jeans_refine_overdensity requires cosmological hydro'
+        nml_ok=.false.
+     else if(myid==1)then
+        write(*,'(A,ES12.4,A,ES12.4)') ' Jeans AMR density floors: nH [cm^-3]=',d_jeans_thre, &
+             ', mean baryon overdensity=',jeans_refine_overdensity
      endif
   endif
   if(ic_refmap_fixed)then

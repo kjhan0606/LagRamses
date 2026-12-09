@@ -205,7 +205,10 @@ PARAMS = [
     ParamDef('dr_proper', 'real', 0.0,     'REFINE_PARAMS', S_FPR, 'Proper resolution target [kpc]'),
     ParamDef('jeans_ncells','int', 0,       'PHYSICS_PARAMS',S_FPR, 'Jeans floor: N cells per Jeans length',
              visible_when='dr_proper>0'),
-    ParamDef('d_jeans_thre','real',0.0,    'REFINE_PARAMS', S_FPR, 'Jeans density threshold'),
+    ParamDef('d_jeans_thre','real',0.0,    'REFINE_PARAMS', S_REFINE, 'Jeans AMR minimum hydrogen density [cm^-3]'),
+    ParamDef('jeans_refine_overdensity','real',0.0,'REFINE_PARAMS',S_REFINE,
+             'Jeans AMR minimum density relative to the cosmic mean baryon density (0=off)',
+             visible_when='cosmo==True', validate='x>=0'),
 
     # ====== HYDRO_PARAMS ======
     ParamDef('mhd_enabled','bool',False,'HYDRO_PARAMS',S_HYDRO,
@@ -836,6 +839,15 @@ def validate_params(values):
     """Run all validation rules. Returns list of ValidationMsg."""
     values = _normalize_values(values)
     msgs = []
+
+    try:
+        jeans_overdensity = float(str(values.get('jeans_refine_overdensity',0)).lower().replace('d','e'))
+    except (TypeError, ValueError):
+        jeans_overdensity = float('nan')
+    if not math.isfinite(jeans_overdensity) or jeans_overdensity < 0:
+        msgs.append(ValidationMsg('ERROR','jeans_refine_overdensity must be finite and nonnegative'))
+    elif jeans_overdensity > 0 and not (values.get('cosmo') and values.get('hydro')):
+        msgs.append(ValidationMsg('ERROR','jeans_refine_overdensity requires cosmological hydro'))
 
     if values.get('mg_dynamic_hybrid') and not values.get('gpu_poisson'):
         msgs.append(ValidationMsg('ERROR',

@@ -424,9 +424,10 @@ subroutine interpol_hydro(u1,u2,nn)
   real(dp),dimension(1:nvector)::ekin,mom
   real(dp),dimension(1:nvector)::erad
   real(dp)::theta,theta_lo,theta_hi,theta_mid
+  real(dp)::energy_scale,parent_thermal,thermal_reserve
   real(dp),dimension(1:nvar)::trial_child
   integer::positivity_iter
-  logical::children_valid
+  logical::children_valid,original_cooling_limit
 #ifdef GRACKLE_CLOSURE_TRACE
   logical,save::closure_reported=.false.
   logical::closure_seen
@@ -513,15 +514,13 @@ subroutine interpol_hydro(u1,u2,nn)
      end do
   end do
 
-  ! Cold, kinetic-energy-dominated Grackle gas can acquire negative thermal
-  ! energy under independent conservative-variable slopes. Contract ALL
-  ! child deviations by one common factor about the parent, rather than
-  ! interpolating internal energy and adding unresolved kinetic energy.
-  ! The symmetric child offsets still average to the conserved parent for
-  ! every field. No energy/temperature floor or chemistry update is applied.
-  ! This scope is hydro-only; additional energy reservoirs are not limited.
+  ! Independent slopes for rho, momentum and E can yield negative E-K
+  ! even for a positive-pressure parent. One factor for all child
+  ! deviations preserves the parent volume average of each field.
+  ! Restrict the gas-energy check to Euler hydro without extra energies.
 #ifndef SOLVERmhd
-  if(cooling_method=='grackle_neq'.and.interpol_var==0.and.nener==0)then
+  original_cooling_limit=cooling.and.cooling_method=='original'
+  if((original_cooling_limit.or.cooling_method=='grackle_neq').and.interpol_var==0.and.nener==0)then
      do i=1,nn
         children_valid=.true.
         do ind=1,twotondim
@@ -546,9 +545,30 @@ subroutine interpol_hydro(u1,u2,nn)
            endif
         enddo
         theta=theta_lo*(1d0-64d0*spacing(1d0))
+        if(original_cooling_limit)then
+           ! Concavity of E-K gives at least the added parent weight times
+           ! its thermal energy. Leave room for subsequent kinetic-energy
+           ! subtractions by contracting further without changing any mean.
+           energy_scale=max(abs(u1(i,0,ndim+2)),maxval(abs(u2(i,:,ndim+2))))
+           parent_thermal=u1(i,0,ndim+2)-0.5d0*sum(u1(i,0,2:ndim+1)**2)/u1(i,0,1)
+           thermal_reserve=32d0*spacing(energy_scale)
+           theta=theta*(1d0-min(1d0,thermal_reserve/parent_thermal))
+        endif
         do ind=1,twotondim
            u2(i,ind,:)=u1(i,0,:)+theta*(u2(i,ind,:)-u1(i,0,:))
         enddo
+        if(original_cooling_limit)then
+           ! Near E=K the last rounding can move a contracted child
+           ! onto the pressure boundary. The constant reconstruction
+           ! retains the admissible parent and all of its conserved sums.
+           do ind=1,twotondim
+              if(thermal_admissible(u2(i,ind,:)))cycle
+              do j=1,twotondim
+                 u2(i,j,:)=u1(i,0,:)
+              enddo
+              exit
+           enddo
+        endif
      enddo
   endif
 #endif
@@ -686,8 +706,13 @@ contains
     ! other threads/ranks are still evolving. Fail the process without MPI;
     ! the Slurm launcher uses --kill-on-bad-exit for the remaining ranks.
 !$omp critical(grackle_thermal_parent_failure)
-    write(error_unit,*)'ERROR: conservative Grackle AMR parent is thermally inadmissible'
-    write(error_unit,*)'GRACKLE_THERMAL_PARENT rank/step/vector:',myid,nstep_coarse,vector_index
+    if(original_cooling_limit)then
+       write(error_unit,*)'ERROR: conservative AMR parent is thermally inadmissible'
+       write(error_unit,*)'AMR_THERMAL_PARENT rank/step/vector:',myid,nstep_coarse,vector_index
+    else
+       write(error_unit,*)'ERROR: conservative Grackle AMR parent is thermally inadmissible'
+       write(error_unit,*)'GRACKLE_THERMAL_PARENT rank/step/vector:',myid,nstep_coarse,vector_index
+    endif
     density=u1(vector_index,0,1)
     write(error_unit,'(A,2ES25.16)')'GRACKLE_THERMAL_PARENT density/smallr:',density,smallr
     if(all(ieee_is_finite(u1(vector_index,0,:))).and.density>0d0)then
@@ -728,6 +753,13 @@ contains
     ! zero/negative stored-state residuals.
     roundoff_margin=8d0*spacing(max(abs(state(ndim+2)),abs(kinetic)))
     if(.not.ieee_is_finite(thermal))return
+    if(original_cooling_limit)then
+       if(thermal<=0d0)return
+       if(thermal<roundoff_margin)then
+          ! Match the velocity-based kinetic energy used by hydro diagnostics.
+          if(state(ndim+2)<=0.5d0*state(1)*sum((state(2:ndim+1)/state(1))**2))return
+       endif
+    endif
     if(thermal>=roundoff_margin)then
        thermal_admissible=.true.
     else if(thermal < -roundoff_margin)then

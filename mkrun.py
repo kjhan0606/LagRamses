@@ -1791,6 +1791,11 @@ def generate_run(ui=None, write_text=save_text, simple_options=None):
         ('interpol_var', values['interpol_var']),
         ('interpol_type', values['interpol_type']),
     ])
+    if values.get('jeans_refine_overdensity'):
+        record(values, refine_extra, 'REFINE_PARAMS', [
+            ('d_jeans_thre', values.get('d_jeans_thre', 0.0)),
+            ('jeans_refine_overdensity', values['jeans_refine_overdensity']),
+        ])
     nml_text = merge_into_group(nml_text, 'REFINE_PARAMS',
                                 refine_extra['REFINE_PARAMS'], values)
     for group, names in extra_dm.items():
