@@ -112,10 +112,10 @@ end subroutine thermal_feedback
 subroutine sub_thermal_feedback(ilevel,icpu,kgrid,subnump,n11,n22,feedback_ierr)
   use pm_commons
   use amr_commons
+  use stellar_enrichment_config, only: legacy_prompt_snia_allowed
 #ifdef PHASE0_STELLAR_ENRICHMENT
   use stellar_ramses_runtime, only: phase0_feedback
-  use stellar_enrichment_config, only: use_channel_resolved_feedback, &
-       legacy_prompt_snia_allowed
+  use stellar_enrichment_config, only: use_channel_resolved_feedback
 #endif
   implicit none
   integer,intent(in)::ilevel,icpu,kgrid,subnump,n11,n22
@@ -337,8 +337,7 @@ subroutine sub_thermal_feedback(ilevel,icpu,kgrid,subnump,n11,n22,feedback_ierr)
 
                     !Nb of SNIa                                                                      
                     valsn1=0.
-                    ! Prompt legacy SNIa requires the Phase 0 namelist opt-in.
-#ifdef PHASE0_STELLAR_ENRICHMENT
+                    ! The legacy comparison requires a namelist opt-in in either build.
                     if (legacy_prompt_snia_allowed()) then
                        Xeject(:n11,:n22)=yieldtab%NSN1(:n11,:n22)
                        if (Xeject(ihx,ihy)>0.d0) then
@@ -349,7 +348,6 @@ subroutine sub_thermal_feedback(ilevel,icpu,kgrid,subnump,n11,n22,feedback_ierr)
                           if((yieldval-yieldval1)/(yieldval1+1.d-99)>=tol)valsn1=yieldval-yieldval1
                        endif
                     endif
-#endif
 
 
                     !Amount of ejected chemical elements                                            

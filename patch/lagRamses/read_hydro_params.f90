@@ -18,9 +18,12 @@ subroutine read_hydro_params(nml_ok)
        snrt_chimes_d03_absorption_enabled,snrt_spectral_candidate_25g_diagnostic_requested
 #endif
   use eunha_cooling_mod, only: eunha_load_multi_z
-#ifdef PHASE0_STELLAR_ENRICHMENT
-  use stellar_enrichment_config, only: read_enrichment_namelist, &
-       stellar_feedback_mode, use_channel_resolved_feedback, default_imf_id, active_element, &
+  use stellar_enrichment_config, only: read_enrichment_namelist, stellar_feedback_mode, &
+       enrichment_namelist_err_missing, legacy_prompt_snia_allowed
+#ifndef PHASE0_STELLAR_ENRICHMENT
+  use stellar_enrichment_config, only: set_enrichment_defaults
+#else
+  use stellar_enrichment_config, only: use_channel_resolved_feedback, default_imf_id, active_element, &
        population_model_id, yield_source_basis_name, configured_imf_mass_min, &
        configured_imf_mass_max, configured_binary_fraction, stellar_fate_policy, &
        stellar_fate_map_sha256, stellar_fate_approval_id, production_fate_policy_supported, &
@@ -37,9 +40,7 @@ subroutine read_hydro_params(nml_ok)
   ! Local variables  
   !--------------------------------------------------
   integer::i,idim,ivar,nboundary_true=0,dum,refine_status
-#ifdef PHASE0_STELLAR_ENRICHMENT
   integer::stellar_nml_iostat
-#endif
   integer ,dimension(1:MAXBOUND)::bound_type
   real(dp)::scale,ek_bound,grav_code
   ! This hydro build's source precedence does not compile amr/constants.f90.
@@ -331,7 +332,7 @@ subroutine read_hydro_params(nml_ok)
                 write(*,*) '  population_model must be single_star_ssp or binary_ssp'
            if(stellar_nml_iostat==1004) &
                 write(*,*) '  every channel mass window must be finite and increasing'
-           if(stellar_nml_iostat==1005) &
+           if(stellar_nml_iostat==enrichment_namelist_err_missing) &
                 write(*,*) '  &STELLAR_ENRICHMENT_PARAMS is required in this build'
            if(stellar_nml_iostat==1006) &
                 write(*,*) '  yield_source_basis is required and must be recognized'
@@ -489,10 +490,27 @@ subroutine read_hydro_params(nml_ok)
   endif
 
 #ifndef PHASE0_STELLAR_ENRICHMENT
-  if(myid==1.and.hydro.and.star)then
-     write(*,'(A)') ' WARNING: SNIa events are disabled in this build (PHASE0_STELLAR_ENRICHMENT=0).'
+  if(hydro.and.star)then
+     call set_enrichment_defaults()
+     rewind(1)
+     call read_enrichment_namelist(1,stellar_nml_iostat)
+     if(stellar_nml_iostat==enrichment_namelist_err_missing)then
+        stellar_feedback_mode='legacy'
+     else if(stellar_nml_iostat/=0.or.stellar_feedback_mode/='legacy')then
+        if(myid==1)write(*,'(A)') &
+             "ERROR: hydro with PHASE0_STELLAR_ENRICHMENT=0 requires feedback_mode='legacy' if " // &
+             '&STELLAR_ENRICHMENT_PARAMS is supplied.'
+        nml_ok=.false.
+     endif
   endif
 #endif
+  if(myid==1.and.hydro.and.star.and.nml_ok.and.stellar_feedback_mode=='legacy')then
+     if(legacy_prompt_snia_allowed())then
+        write(*,'(A)') ' Legacy prompt SNIa: enabled (comparison only)'
+     else
+        write(*,'(A)') ' Legacy prompt SNIa: disabled (set allow_legacy_prompt_snia to enable)'
+     endif
+  endif
 
   !--------------------------------------------------
   ! Check for metal

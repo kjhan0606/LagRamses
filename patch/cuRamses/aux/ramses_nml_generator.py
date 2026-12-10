@@ -485,6 +485,8 @@ PARAMS = [
     ParamDef('use_agb', 'bool', True, 'STELLAR_ENRICHMENT_PARAMS', S_FEED, 'Enable AGB source (requires its own rows)'),
     ParamDef('use_snii', 'bool', True, 'STELLAR_ENRICHMENT_PARAMS', S_FEED, 'Enable core-collapse source/remnant accounting'),
     ParamDef('use_snia', 'bool', False, 'STELLAR_ENRICHMENT_PARAMS', S_FEED, 'Enable SNIa; requires matching binary SSP and DTD/event input; strict WD or explicitly approved effective SSP accounting'),
+    ParamDef('allow_legacy_prompt_snia', 'bool', False, 'STELLAR_ENRICHMENT_PARAMS', S_FEED,
+             'Enable prompt-table SNIa for comparison in legacy feedback mode'),
     ParamDef('use_pisn', 'bool', False, 'STELLAR_ENRICHMENT_PARAMS', S_FEED, 'Enable P(P)ISN: requires v4 or explicit mixed v5 history and matching wind/SNII/PISN windows'),
 
     # ====== CPL_PARAMS (Dark Energy) ======
@@ -1175,8 +1177,12 @@ def validate_params(values):
         valid = False
     if not valid:
         msgs.append(ValidationMsg('ERROR', 'Invalid high-mass preset/remnant adjustment limit'))
-    if str(values.get('feedback_mode', '')).strip("'\"").lower() == 'legacy' and preset != 'source_consistent':
+    feedback_mode = str(values.get('feedback_mode', '')).strip("'\"").lower()
+    if feedback_mode == 'legacy' and preset != 'source_consistent':
         msgs.append(ValidationMsg('ERROR', 'Legacy feedback cannot consume a high-mass model override'))
+    if (_fmt_fortran_value(values.get('allow_legacy_prompt_snia', False), 'bool') == '.true.' and
+            feedback_mode != 'legacy'):
+        msgs.append(ValidationMsg('ERROR', 'allow_legacy_prompt_snia requires feedback_mode=legacy'))
     fate = str(values.get('fate_policy') or '').strip("'\"").lower()
     history = str(values.get('high_mass_history_path') or '').strip("'\"")
     radioactive = str(values.get('radioactive_model') or 'none').strip("'\"").lower()

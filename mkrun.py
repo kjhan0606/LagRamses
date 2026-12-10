@@ -1697,7 +1697,7 @@ def generate_run(ui=None, write_text=save_text, simple_options=None):
         ('high_mass_remnant_adjust_max_fraction', 0.0),
         ('radioactive_model', 'none'),
         ('use_wind', True), ('use_agb', True), ('use_snii', True),
-        ('use_snia', False), ('use_pisn', False),
+        ('use_snia', False), ('use_pisn', False), ('allow_legacy_prompt_snia', False),
     ])
     if physics_on:
         cooling_choices=OrderedDict([
