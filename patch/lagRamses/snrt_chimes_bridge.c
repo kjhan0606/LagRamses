@@ -39,6 +39,7 @@ static thermal_root_fn *thermal_floor_root_hook;
 static int receiver_abi;
 static struct globalVariables configuration;
 static int initialized;
+static int dark_fast_enabled;
 static unsigned char table_identity[32*(NG+1)];
 static double *auger_heat_fuv,*auger_heat_euv;
 static double *primary_heat_fuv,*primary_heat_euv;
@@ -107,6 +108,15 @@ int snrt_chimes_cuda_requested(void)
     const char *rhs=getenv("SNRT_CHIMES_RHS_BACKEND");
     return (cvode && *cvode && strcmp(cvode,"cpu")) ||
            (rhs && *rhs && strcmp(rhs,"cpu"));
+}
+
+/* Called once at serial runtime startup, before any cell work. */
+int snrt_chimes_set_dark_fast(int enabled)
+{
+    if(initialized!=1 || (enabled!=0 && enabled!=1))return 1;
+    if(enabled && snrt_chimes_cuda_requested()!=0)return 1;
+    dark_fast_enabled=enabled;
+    return 0;
 }
 
 struct cell_context {
@@ -1127,7 +1137,7 @@ static int cell_charged_impl(const double *controls,const double *elements,const
                      double solid_q,
                      const double *old_photons,double *temperature,double *abundance,double *photons,
                      int mode,int allow_unilluminated_cminus_projection,
-                     int original_zero_incident,double *elapsed,int retry_hot_atomic)
+                     int original_zero_incident,double *elapsed,int retry_hot_atomic,int fast_dark)
 {
     *temperature=controls[1];
     memcpy(abundance,old_abundance,NS*sizeof(double));
@@ -1174,7 +1184,8 @@ static int cell_charged_impl(const double *controls,const double *elements,const
         // Resolve the molecular photo/dark split below the default grey
         // network's thermal truncation error; do not change global tables,
         // tolerances or Tmol_K for other receivers.
-        c.relativeTolerance=1e-10;c.absoluteTolerance=1e-17;c.explicitTolerance=1e-10;
+        c.relativeTolerance=fast_dark?1e-8:1e-10;
+        c.absoluteTolerance=1e-17;c.explicitTolerance=1e-10;
     }
     if(mode>=2 && receiver_abi!=6)return 4;
     if(mode==2){
@@ -1352,6 +1363,17 @@ static int cell_charged_impl(const double *controls,const double *elements,const
     return mode>=3 && context.event_time>=0?51:0; /* accepted upper thermal root */
 }
 
+static int fast_dark_eligible(const double *controls,const double *elements,
+                              int mode,int unilluminated,double solid_q)
+{
+    if(!dark_fast_enabled || mode<3 || unilluminated!=1 || solid_q!=0.0 ||
+       controls[7]!=0.0 || !(controls[5]<=1e-8 && controls[5]*controls[6]<=1e-8))
+        return 0;
+    double heavy_nuclei=0.0;
+    for(int e=2;e<11;e++)heavy_nuclei+=elements[e];
+    return heavy_nuclei<=1e-8;
+}
+
 static int cell_charged(const double *controls,const double *elements,const double *old,
     double solid_q,const double *old_photons,double *temperature,double *next,double *photons,
     int mode,int allow_unilluminated_cminus_projection,int original_zero_incident,double *elapsed)
@@ -1359,14 +1381,21 @@ static int cell_charged(const double *controls,const double *elements,const doub
 #ifdef SNRT_CHIMES_CUDA
     snrt_chimes_rhs_cell_begin();
 #endif
+    const int fast_dark=fast_dark_eligible(controls,elements,mode,original_zero_incident,solid_q);
     int status=cell_charged_impl(controls,elements,old,solid_q,old_photons,temperature,next,photons,
-                                 mode,allow_unilluminated_cminus_projection,original_zero_incident,elapsed,0);
+                                 mode,allow_unilluminated_cminus_projection,original_zero_incident,elapsed,0,fast_dark);
+    /* Failed solves and thermal boundary events are replayed from the
+     * original state at the standard tolerance. Boundary ownership must
+     * follow the strict solver's first event time. */
+    if(fast_dark && status!=0)
+        status=cell_charged_impl(controls,elements,old,solid_q,old_photons,temperature,next,photons,
+                                 mode,allow_unilluminated_cminus_projection,original_zero_incident,elapsed,0,0);
 #ifdef SNRT_CHIMES_CUDA
     if(snrt_chimes_rhs_cell_retry()) {
         /* Fresh private gas/rates/CVODE state and original input/tolerances.
          * Never mix CPU/GPU RHS arithmetic inside a numerical Jacobian. */
         status=cell_charged_impl(controls,elements,old,solid_q,old_photons,temperature,next,photons,
-                                 mode,allow_unilluminated_cminus_projection,original_zero_incident,elapsed,0);
+                                 mode,allow_unilluminated_cminus_projection,original_zero_incident,elapsed,0,0);
     }
 #endif
     /* Hot atomic chemistry can produce trace anions below the free-electron
@@ -1376,7 +1405,7 @@ static int cell_charged(const double *controls,const double *elements,const doub
     if(status==46 && mode==2 && original_zero_incident==1 && solid_q==0 &&
        old[sp_elec]>=0 && old[sp_elec]<=configuration.absoluteTolerance*hot_atomic_retry_tolerance_factor){
         status=cell_charged_impl(controls,elements,old,solid_q,old_photons,temperature,next,photons,
-                                 mode,allow_unilluminated_cminus_projection,original_zero_incident,elapsed,1);
+                                 mode,allow_unilluminated_cminus_projection,original_zero_incident,elapsed,1,0);
     }
 #ifdef SNRT_CHIMES_CUDA
     snrt_chimes_rhs_cell_end();

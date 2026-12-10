@@ -24,7 +24,7 @@ module snrt_chimes
   public::chimes_reconcile,chimes_locked,chimes_identity
   public::chimes_boltzmann
   public::chimes_ng
-  public::chimes_set_expansion,chimes_cmb_temperature
+  public::chimes_set_expansion,chimes_cmb_temperature,chimes_set_dark_fast
   public::chimes_nuclear_sums
   public::chimes_group_binding
   public::chimes_secondary_partition
@@ -54,6 +54,10 @@ module snrt_chimes
        real(c_double),intent(in)::controls(9),elements(11),old(chimes_ns)
        integer(c_int),value::unilluminated
        real(c_double),intent(out)::t,new(chimes_ns),elapsed
+     end function
+     integer(c_int) function chimes_set_dark_fast(enabled) bind(C,name='snrt_chimes_set_dark_fast')
+       import
+       integer(c_int),value::enabled
      end function
      integer(c_int) function chimes_set_expansion(a) bind(C,name='snrt_chimes_set_expansion')
        import

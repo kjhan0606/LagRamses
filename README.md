@@ -342,6 +342,14 @@ depth at the He I edge at least 100 across one cell, He II per H at most
 `1e-5`, and He III per H at most `1e-8`. It uses the He I rate fit at
 3.162--10 K and has a separate restart identity. The tighter original
 limits apply outside these conditions.
+Set `SNRT_CHIMES_DARK_FAST=1` to try a CVODE relative tolerance of
+`1e-8` for source-free CPU chemistry in the primordial modes.
+It requires zero incident photons and energy, zero additional CR ionization
+and solid charge, and trace heavy nuclei, dust mass and grain surface.
+Illuminated cells retain the standard tolerance. Failed solves and thermal
+boundary events replay at the standard tolerance. The fast option changes
+the checkpoint chemistry identity and remains experimental.
+
 New cosmological HDF5 checkpoints store the proper-time endpoint used by
 stellar source intervals. Earlier files reconstruct it from the FRW table.
 

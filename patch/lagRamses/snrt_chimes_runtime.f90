@@ -1,7 +1,7 @@
 ! Native live state adapter. Species are transported as m_H*n_i, in code
 ! density units; their sum is never added to rho, metals or the gas energy.
 module snrt_chimes_runtime
-  use iso_c_binding, only: c_null_char,c_ptr,c_null_ptr
+  use iso_c_binding, only: c_int,c_null_char,c_ptr,c_null_ptr
   use omp_lib, only: omp_get_thread_num
   use amr_commons
   use hydro_commons
@@ -38,6 +38,7 @@ module snrt_chimes_runtime
   logical,save::ready=.false.
   logical,save::capture_one_enabled=.false.
   integer,save::primordial_igm_mode=0
+  logical,save::dark_fast_enabled=.false.
   integer,save::capture_one_done=0
   type(c_ptr),save::band_handle=c_null_ptr
   type(c_ptr),save::molecular_handle=c_null_ptr
@@ -102,7 +103,7 @@ contains
   subroutine chimes_live_initialize(ierr)
     integer,intent(out)::ierr
     character(len=500)::main,dir,paths(chimes_ng)
-    character(len=16)::capture_env,primordial_env
+    character(len=16)::capture_env,primordial_env,dark_env
     character(len=2)::number
     integer::i,n,status,nreaction,nshell
     character(len=64)::bank_hash
@@ -137,6 +138,16 @@ contains
           return
        endif
     endif
+    call get_environment_variable('SNRT_CHIMES_DARK_FAST',dark_env,status=status)
+    dark_fast_enabled=.false.
+    if(status/=1)then
+       if(status/=0.or.(trim(dark_env)/='0'.and.trim(dark_env)/='1'))return
+       dark_fast_enabled=trim(dark_env)=='1'
+    endif
+    if(dark_fast_enabled.and.primordial_igm_mode==0)then
+       if(myid==1)write(*,*)'SNRT_CHIMES_DARK_FAST requires SNRT_CHIMES_PRIMORDIAL_IGM=1 or 2'
+       return
+    endif
     call get_environment_variable('SNRT_CHIMES_MAIN_DATA',main,length=n,status=status)
     if(status/=0.or.n<1.or.n>=len(main))return
     call get_environment_variable('SNRT_CHIMES_GROUP_DIR',dir,length=n,status=status)
@@ -146,6 +157,10 @@ contains
        paths(i)=trim(dir)//'/group_'//number//'.hdf5'//c_null_char
     enddo
     ierr=chimes_initialize(trim(main)//c_null_char,chimes_ng,paths,500)
+    if(ierr==0.and.dark_fast_enabled)then
+       ierr=chimes_set_dark_fast(1_c_int)
+       if(ierr/=0.and.myid==1)write(*,*)'SNRT_CHIMES_DARK_FAST requires the CPU chemistry backend'
+    endif
     if(ierr==0.and.dust_pah_charged())then
        if(chimes_charge_supported()/=1)ierr=1
     endif
@@ -229,6 +244,7 @@ contains
     if(snrt_chimes_cold_enabled())values(chimes_live_identity_n-3)=6d0
     if(snrt_chimes_transition_enabled())values(chimes_live_identity_n-3)=7d0
     if(primordial_igm_mode>0)values(chimes_live_identity_n-3)=8d0+primordial_igm_mode
+    if(dark_fast_enabled)values(chimes_live_identity_n-3)=values(chimes_live_identity_n-3)+10d0
   end subroutine
 
   subroutine chimes_cell_state(cell,grains,state,elements,ierr,previous_state,metallic_iron,pah_hc, &
