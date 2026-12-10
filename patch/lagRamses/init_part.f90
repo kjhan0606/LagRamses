@@ -6,7 +6,8 @@ subroutine init_part
   use clfind_commons
   use ksection
 #ifdef PHASE0_STELLAR_ENRICHMENT
-  use stellar_enrichment_config, only: user_source_model_requested
+  use stellar_enrichment_config, only: user_source_model_requested, &
+       use_channel_resolved_feedback, n_stellar_elements
   use stellar_ramses_runtime, only: phase0_check_source_consensus
 #endif
 
@@ -168,21 +169,62 @@ subroutine init_part
   end if
 
   if(star.or.sink)then
-     !Read the yield table
-     open(33,file=trim(yieldtablefilename),status='old', form='formatted')
-     read(33,'(a8,I10)')a1,nmetal
-     read(33,'(a8,I10)')a1,nsteps
-     read(33,'(a11,I10)')a1,nelt
-     yieldtab%na=nsteps
-     yieldtab%nz=nmetal
-     allocate(elem_list(nelt))
-     write(nelt_str,'(I2.2)') nelt
-     if(nelt.gt.0)then
-        format_string = '(a15,'//trim(nelt_str)//'a3)'
+#ifdef PHASE0_STELLAR_ENRICHMENT
+     if(use_channel_resolved_feedback())then
+        ! The native provider loads and audits its own yields. The catalogue
+        ! still needs the canonical gas-element order used at stellar birth.
+        nelt=n_stellar_elements
+        allocate(elem_list(nelt))
+        elem_list=[character(len=3) :: 'H','He','C','N','O','Ne','Mg','Si','S','Ca','Fe']
+        yieldtab%na=0
+        yieldtab%nz=0
      else
-        format_string = '(a15)'
+#endif
+        ! Read the legacy feedback table.
+        open(33,file=trim(yieldtablefilename),status='old', form='formatted')
+        read(33,'(a8,I10)')a1,nmetal
+        read(33,'(a8,I10)')a1,nsteps
+        read(33,'(a11,I10)')a1,nelt
+        yieldtab%na=nsteps
+        yieldtab%nz=nmetal
+        allocate(elem_list(nelt))
+        write(nelt_str,'(I2.2)') nelt
+        if(nelt.gt.0)then
+           format_string = '(a15,'//trim(nelt_str)//'a3)'
+        else
+           format_string = '(a15)'
+        endif
+        read(33,format_string)a1,elem_list
+
+        call units(scale_l,scale_t,scale_d,scale_v,scale_nH,scale_T2)
+        astarconv = 1d9*365.*24.*3600.*scale_t
+        allocate(yieldtab%astar(nsteps),yieldtab%zstar(nmetal))
+        allocate(yieldtab%Eeject(nsteps,nmetal,nelt))
+        allocate(yieldtab%Zeject(nsteps,nmetal),yieldtab%Meject(nsteps,nmetal))
+        allocate(yieldtab%NSN1(nsteps,nmetal),yieldtab%NSN2(nsteps,nmetal))
+        allocate(yield_table_readline(nelt+5))
+        write(nelt_str,'(I2.2)') nelt+5
+        format_string = '('//trim(nelt_str)//'e19.11)'
+        do i=1,nmetal
+           read(33,'(a1,e16.5)')a1,xc1
+           yieldtab%zstar(i)=xc1
+           do j=1,nsteps
+              !time, NSNII, NSNIa, Mej, MZ, and 8 elements (the names and order are stored in elem_list)
+              read(33,format_string) yield_table_readline
+              yieldtab%astar(j)=yield_table_readline(1)
+              yieldtab%NSN2(j,i)=yield_table_readline(2)
+              yieldtab%NSN1(j,i)=yield_table_readline(3)
+              yieldtab%Meject(j,i)=yield_table_readline(4)
+              yieldtab%Zeject(j,i)=yield_table_readline(5)
+              do ielt=1,nelt
+                 yieldtab%Eeject(j,i,ielt)=yield_table_readline(5+ielt)
+              enddo
+           enddo
+        enddo
+        close(33)
+#ifdef PHASE0_STELLAR_ENRICHMENT
      endif
-     read(33,format_string)a1,elem_list
+#endif
 
      allocate(tpp(npartmax))
      tpp=0.0
@@ -190,34 +232,6 @@ subroutine init_part
      mp0=0.d0
      allocate(indtab(npartmax))
      indtab=0.d0
-!     allocate(cep(npartmax,nelt))
-!     cep=0.d0
-     call units(scale_l,scale_t,scale_d,scale_v,scale_nH,scale_T2)
-     astarconv = 1d9*365.*24.*3600.*scale_t
-     allocate(yieldtab%astar(nsteps),yieldtab%zstar(nmetal))
-     allocate(yieldtab%Eeject(nsteps,nmetal,nelt))
-     allocate(yieldtab%Zeject(nsteps,nmetal),yieldtab%Meject(nsteps,nmetal))
-     allocate(yieldtab%NSN1(nsteps,nmetal),yieldtab%NSN2(nsteps,nmetal))
-     allocate(yield_table_readline(nelt+5))
-     write(nelt_str,'(I2.2)') nelt+5
-     format_string = '('//trim(nelt_str)//'e19.11)'
-     do i=1,nmetal
-        read(33,'(a1,e16.5)')a1,xc1
-        yieldtab%zstar(i)=xc1
-        do j=1,nsteps
-           !time, NSNII, NSNIa, Mej, MZ, and 8 elements (the names and order are stored in elem_list)
-           read(33,format_string) yield_table_readline
-           yieldtab%astar(j)=yield_table_readline(1)
-           yieldtab%NSN2(j,i)=yield_table_readline(2)
-           yieldtab%NSN1(j,i)=yield_table_readline(3)
-           yieldtab%Meject(j,i)=yield_table_readline(4)
-           yieldtab%Zeject(j,i)=yield_table_readline(5)
-           do ielt=1,nelt
-              yieldtab%Eeject(j,i,ielt)=yield_table_readline(5+ielt)
-           enddo
-        enddo
-     enddo
-     close(33)
 
      ilun=2*ncpu+myid+10
 
