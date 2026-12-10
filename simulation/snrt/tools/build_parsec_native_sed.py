@@ -41,6 +41,7 @@ LOW_PHOTONS = dict(zip((
 Q_EDGES = np.array([11.2, 13.6, 24.6, 35.12, 54.4, np.inf])
 EV = 1.602176634e-12
 KB = 8.617333262145e-5
+HC_EV_ANGSTROM = 12398.419843320026
 LSUN = PARSEC_LSUN
 MYR = 31557600e6
 
@@ -86,38 +87,65 @@ class Spectrum:
         result[:,2*ng+2] = scale*self.moment(kt,edges[-1],np.inf)[1]
         return result
 
-    def constrained(self, data, edges):
+    def _constraints(self, data):
         kt = KB*10**data[:,3]
         lum = 10**data[:,2]*LSUN/EV
         q = 10**data[:,[9,5,6,8,7]]
         disjoint = np.column_stack((q[:,:-1]-q[:,1:],q[:,-1]))
         if not np.isfinite(disjoint).all() or np.any(disjoint<0):
             raise ValueError('nonmonotone/nonfinite measured Q; no clipping or inferred sentinel')
-        ng = len(edges)-1
-        result = np.zeros((len(kt),2*ng+3))
+        scales = np.empty_like(disjoint)
         high_energy = np.zeros(len(kt))
         for j,(lo,hi) in enumerate(zip(Q_EDGES[:-1],Q_EDGES[1:])):
             den,energy = self.moment(kt,lo,hi,lo)
             if np.any(den<=0):
                 raise ValueError('unresolved positive Planck constraint denominator')
-            scale = disjoint[:,j]/den
-            high_energy += scale*energy
+            scales[:,j] = disjoint[:,j]/den
+            high_energy += scales[:,j]*energy
+        residual = lum-high_energy
+        if np.any(residual<0):
+            raise ValueError('Q-constrained Planck spectrum exceeds actual Lbol; no fallback')
+        return kt, lum, scales, residual/self.moment(kt,0.,Q_EDGES[0])[1], high_energy
+
+    def constrained(self, data, edges):
+        kt, lum, scales, lower_scale, high_energy = self._constraints(data)
+        ng = len(edges)-1
+        result = np.zeros((len(kt),2*ng+3))
+        for j,(lo,hi) in enumerate(zip(Q_EDGES[:-1],Q_EDGES[1:])):
+            scale = scales[:,j]
             for g,(a,b) in enumerate(zip(edges[:-1],edges[1:])):
                 n,e = self.moment(kt,max(a,lo),min(b,hi),lo)
                 result[:,g] += scale*n;result[:,g+ng] += scale*e
             if np.isinf(hi):
                 result[:,2*ng+2] = scale*self.moment(kt,edges[-1],np.inf,lo)[1]
-        residual = lum-high_energy
-        if np.any(residual<0):
-            raise ValueError('Q-constrained Planck spectrum exceeds actual Lbol; no fallback')
-        den = self.moment(kt,0.,Q_EDGES[0])[1]
-        scale = residual/den
         for g,(lo,hi) in enumerate(zip(edges[:-1],edges[1:])):
             n,e = self.moment(kt,lo,min(hi,Q_EDGES[0]))
-            result[:,g] += scale*n;result[:,g+ng] += scale*e
+            result[:,g] += lower_scale*n;result[:,g+ng] += lower_scale*e
         result[:,2*ng] = lum
-        result[:,2*ng+1] = scale*self.moment(kt,0.,edges[0])[1]
+        result[:,2*ng+1] = lower_scale*self.moment(kt,0.,edges[0])[1]
         return result, high_energy/lum
+
+    @staticmethod
+    def _uv_l_lambda(kt, scale, wavelength_angstrom):
+        """Evaluate erg s^-1 Angstrom^-1 in the sub-11.2 eV continuum."""
+        wavelength = np.asarray(wavelength_angstrom, dtype=np.float64)
+        if (wavelength.ndim != 1 or not wavelength.size or not np.isfinite(wavelength).all()
+                or np.any(wavelength <= HC_EV_ANGSTROM/Q_EDGES[0])):
+            raise ValueError('UV wavelength must lie below the lowest Q threshold in energy')
+        energy = HC_EV_ANGSTROM/wavelength
+        x = energy/kt[:, None]
+        return (scale[:, None]*energy**4/wavelength*EV)*np.exp(-x)/(-np.expm1(-x))
+
+    def uv_constrained(self, data, wavelength_angstrom):
+        """Sample the same bolometric-residual prior as the native Q/E builder."""
+        kt, _, _, lower_scale, _ = self._constraints(data)
+        return self._uv_l_lambda(kt, lower_scale, wavelength_angstrom)
+
+    def uv_planck(self, logl, logt, wavelength_angstrom):
+        """Sample the full-track Planck tail with its native bolometric normalization."""
+        kt = KB*10**logt
+        scale = (10**logl*LSUN/EV)/(np.pi**4*kt**4/15)
+        return self._uv_l_lambda(kt, scale, wavelength_angstrom)
 
 
 def check_rates(values, edges):
@@ -146,6 +174,43 @@ def format_node_header(node, age, profile_bound):
 
 def intervals(age, rates):
     return np.vstack((np.zeros(rates.shape[1]),np.diff(age)[:,None]*(rates[1:]+rates[:-1])*.5*MYR))
+
+
+def upper_radiation_intervals(data, track, death, edges, spectrum, wavelength_angstrom=None):
+    """Build the native upper-mass intervals, with optional sub-Lyman samples."""
+    record_size = 2*(len(edges)-1)+3
+    rates, ratio = spectrum.constrained(data,edges)
+    bolometric_error = check_rates(rates,edges)
+    if wavelength_angstrom is not None:
+        rates = np.column_stack((rates, spectrum.uv_constrained(data,wavelength_angstrom)))
+    measured_end = float(data[-1,0])
+    measured_age = data[:,0]
+    if measured_end > death:
+        j = int(np.searchsorted(measured_age,death))
+        w = (death-measured_age[j-1])/(measured_age[j]-measured_age[j-1])
+        endpoint = (1-w)*rates[j-1]+w*rates[j]
+        rates = np.vstack((rates[:j],endpoint))
+        measured_age = np.r_[measured_age[:j],death]
+        bolometric_error = max(bolometric_error,check_rates(rates[:,:record_size],edges))
+    age=np.r_[0.,measured_age]
+    release=intervals(age,np.vstack((rates[0],rates)))
+    values=np.cumsum(release,axis=0)
+
+    # The full-track phase uses its actual L/Teff Planck closure.
+    t=track[:,1]/1e6
+    tail_age=np.unique(np.r_[age[-1],t[t>age[-1]]])
+    tail_age[-1]=death
+    lt=np.interp(tail_age,t,track[:,4]);ll=np.interp(tail_age,t,track[:,3])
+    tail_rate=spectrum.planck(ll,lt,edges)
+    bolometric_error=max(bolometric_error,check_rates(tail_rate,edges))
+    if wavelength_angstrom is not None:
+        tail_rate=np.column_stack((tail_rate,spectrum.uv_planck(ll,lt,wavelength_angstrom)))
+    tail_release=intervals(tail_age,tail_rate)
+    tail=np.cumsum(tail_release,axis=0)
+    age=np.r_[age,tail_age[1:]]
+    values=np.vstack((values,values[-1]+tail[1:]))
+    release=np.vstack((release,tail_release[1:]))
+    return age,release,values,measured_end,ratio,bolometric_error,tail[-1,record_size-3]
 
 
 def build(args):
@@ -202,43 +267,13 @@ def build(args):
                         (not precision and data[-1,0]>=death) or
                         abs(track[-1,1]/1e6-death)>1e-12*death):
                     raise ValueError('unexpected source timing; no unreviewed extrapolation')
-                rates,ratio=spectrum.constrained(data,edges)
+                age, release, values, measured_end, ratio, bolometric_error, tail_energy = upper_radiation_intervals(
+                    data, track, death, edges, spectrum,
+                )
                 highmax=max(highmax,float(ratio.max()))
-                bolerr=max(bolerr,check_rates(rates,edges))
-                measured_end = float(data[-1,0])
-                measured_age = data[:,0]
-                if measured_end > death:
-                    # Restrict the existing positive piecewise-linear RATE
-                    # integral to the material lifetime, without logQ or Teff
-                    # extrapolation. This preserves the same group energy and
-                    # bolometric convex constraints at the inserted endpoint.
-                    j = int(np.searchsorted(measured_age,death))
-                    w = (death-measured_age[j-1])/(measured_age[j]-measured_age[j-1])
-                    endpoint = (1-w)*rates[j-1]+w*rates[j]
-                    rates = np.vstack((rates[:j],endpoint))
-                    measured_age = np.r_[measured_age[:j],death]
-                    bolerr=max(bolerr,check_rates(rates,edges))
-                age=np.r_[0.,measured_age]
-                release=intervals(age,np.vstack((rates[0],rates)))
-                values=np.cumsum(release,axis=0)
-                # The missing late atmosphere is a distinct full-track Planck
-                # closure, not a hold of the last measured five Q constraints.
-                t=track[:,1]/1e6
-                tail_age=np.r_[age[-1],t[t>age[-1]]]
-                tail_age=np.unique(tail_age);tail_age[-1]=death
-                lt=np.interp(tail_age,t,track[:,4]);ll=np.interp(tail_age,t,track[:,3])
-                tail_rate=spectrum.planck(ll,lt,edges)
-                bolerr=max(bolerr,check_rates(tail_rate,edges))
-                tail_release=intervals(tail_age,tail_rate)
-                tail=np.cumsum(tail_release,axis=0)
-                age=np.r_[age,tail_age[1:]]
-                values=np.vstack((values,values[-1]+tail[1:]))
+                bolerr=max(bolerr,bolometric_error)
                 index,error=compress(age,values,1e-4)
-                release=np.vstack((release,tail_release[1:]))
-                # Store each compressed interval's positive extensive moments,
-                # not the difference of large rounded cumulative endpoints.
-                # This preserves tiny late hard-band photons after a bright
-                # earlier phase, without clipping a physical spectral tail.
+                # Store each positive interval directly rather than subtracting endpoints.
                 compact=np.vstack((np.zeros(nrecord),[release[a+1:b+1].sum(axis=0)
                                                  for a,b in zip(index[:-1],index[1:])]))
                 age=age[index]
@@ -247,7 +282,7 @@ def build(args):
                               'first_photon_age_yr':float(data[0,0]*1e6),
                               'tail_duration_yr':float(max(0.,death-measured_end)*1e6),
                               'tail_lifetime_fraction':float(max(0.,1-measured_end/death)),
-                              'tail_bolometric_fraction':float(tail[-1,2*ng]/values[-1,2*ng]),
+                              'tail_bolometric_fraction':float(tail_energy/values[-1,2*ng]),
                               'compression_relative_final_component_error':error,
                               **({'measured_overlap_discarded_yr':float(max(0.,measured_end-death)*1e6),
                                   'overlap_policy':'positive_QE_rate_interpolation_at_material_death'} if precision else {})})

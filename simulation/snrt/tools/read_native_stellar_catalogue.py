@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """Extract an audited stellar metadata catalogue from native cuRAMSES output.
 
-This reader is deliberately downstream of the native particle audit.  It
-understands the compact Fortran-record layout emitted by ``output_part.f90``
-in the registered Phase 0 build, including the one-byte ``ptypep`` record and
-the eight-byte ``nstar_tot`` header.  It extracts only particles tagged
-``PTYPE_STAR=1`` and never assigns an RT photon luminosity.
+Read the compact Fortran-record layout emitted by ``output_part.f90`` in the
+registered Phase 0 build, or a completed native HDF5 checkpoint written by
+``backup_hdf5.f90``. Both formats select only particles tagged
+``PTYPE_STAR=1`` and produce the same metadata columns.
 
 The catalogue is a metadata hand-off for a later stellar-population/SED step,
 not a photon ledger.  In particular, ``birth_epoch`` is RAMSES conformal
@@ -31,7 +30,25 @@ import numpy as np
 MSUN_G = 1.98847e33
 SECONDS_PER_MYR = 1.0e6 * 365.25 * 86400.0
 _PART_RE = re.compile(r"part_(\d{5})\.out(\d{5})$")
-_INFO_VALUE = re.compile(r"^\s*([A-Za-z_]+)\s*=\s*([^!#]+)")
+_HDF5_RE = re.compile(r"data_(\d{5})\.h5$")
+_HDF5_COLUMNS = {
+    "source_id": "identity",
+    "level": "levelp",
+    "position_x_code": "x_1",
+    "position_y_code": "x_2",
+    "position_z_code": "x_3",
+    "velocity_x_code": "v_1",
+    "velocity_y_code": "v_2",
+    "velocity_z_code": "v_3",
+    "mass_code": "mass",
+    "initial_mass_code": "mp0",
+    "birth_epoch_code": "birth_epoch",
+    "birth_proper_time_code": "tpp",
+    "birth_metallicity_mass_fraction": "metallicity",
+    "yield_table_index_code": "indtab",
+}
+_VELOCITY_COLUMNS = ("velocity_x_code", "velocity_y_code", "velocity_z_code")
+_INFO_VALUE = re.compile(r"^\s*([A-Za-z_][A-Za-z_0-9]*)\s*=\s*([^!#]+)")
 
 _HEADER_RECORD_NAMES = (
     "ncpu",
@@ -353,6 +370,145 @@ def extract_catalogue(
         name: np.concatenate(values) if values else np.empty(0, dtype=np.float64)
         for name, values in columns.items()
     }
+    return _finalize_catalogue(
+        rows, _read_info(info), output, info, len(parts), first.nstar_tot, first.nsink,
+        w0=w0, wa=wa, include_velocity=include_velocity,
+        header_extra={"nstar_tot_record_bytes": _scan_header_nstar_record_length(first.path)},
+    )
+
+
+def _hdf5_scalar(group, name: str, kind: str) -> int | float:
+    value = np.asarray(group.attrs.get(name, []))
+    if value.size != 1 or value.dtype.kind not in kind or not np.isfinite(value).all():
+        raise ValueError(f"invalid HDF5 attribute {group.name}/{name}")
+    return value.item()
+
+
+def extract_hdf5_catalogue(
+    checkpoint_path: str | Path,
+    info_path: str | Path | None = None,
+    *,
+    w0: float = -1.0,
+    wa: float = 0.0,
+    include_velocity: bool = False,
+) -> tuple[dict[str, np.ndarray], dict[str, object]]:
+    """Extract stellar metadata from a completed native RAMSES HDF5 output."""
+
+    import h5py
+
+    checkpoint = Path(checkpoint_path).expanduser().absolute()
+    tag = _HDF5_RE.fullmatch(checkpoint.name)
+    if tag is None:
+        raise ValueError("expected a native HDF5 filename data_NNNNN.h5")
+    output = checkpoint.parent.resolve()
+    marker = output / "COMPLETE"
+    if not marker.is_file() or marker.read_text().strip() != tag[1]:
+        raise ValueError(f"missing or mismatched completion marker for {checkpoint}")
+    info = (output / f"info_{tag[1]}.txt" if info_path is None
+            else Path(info_path).expanduser().resolve())
+    info_values = _read_info(info)
+    if not np.isfinite([info_values[name] for name in ("unit_l", "unit_d", "unit_t")]).all():
+        raise ValueError("native HDF5 units must be finite")
+    with h5py.File(checkpoint, "r") as handle:
+        header = handle["header"]
+        particles = handle["particles"]
+        rank_count = _hdf5_scalar(header, "ncpu", "iu")
+        total = _hdf5_scalar(particles, "npart_total", "iu")
+        stars = _hdf5_scalar(particles, "nstar_tot", "iu")
+        sinks = _hdf5_scalar(handle["sinks"], "nsink", "iu") if "sinks" in handle else 0
+        if (_hdf5_scalar(header, "ndim", "iu") != 3 or rank_count <= 0
+                or sinks < 0 or not 0 <= stars <= total):
+            raise ValueError(f"invalid native HDF5 particle header in {checkpoint}")
+        for attr, key in (
+            ("aexp", "aexp"), ("time", "time"), ("h0", "H0"),
+            ("boxlen", "boxlen"), ("omega_m", "omega_m"),
+            ("omega_l", "omega_l"), ("omega_k", "omega_k"), ("omega_b", "omega_b"),
+        ):
+            if key not in info_values and key not in ("aexp", "time"):
+                continue
+            if key not in info_values or not np.isclose(
+                _hdf5_scalar(header, attr, "f"), info_values[key], rtol=1e-12, atol=1e-14,
+            ):
+                raise ValueError(f"HDF5 {attr} disagrees with {info}")
+
+        proper_time = (
+            _hdf5_scalar(header, "proper_time", "f") if "proper_time" in header.attrs else None
+        )
+        boxlen = _hdf5_scalar(header, "boxlen", "f")
+        if boxlen <= 0:
+            raise ValueError("native HDF5 box length must be positive")
+        rank_sizes = particles["npart_per_cpu"][...]
+        if (rank_sizes.shape != (rank_count,) or rank_sizes.dtype.kind not in "iu"
+                or np.any(rank_sizes < 0) or rank_sizes.sum(dtype=np.int64) != total):
+            raise ValueError(f"invalid HDF5 particle rank partition in {checkpoint}")
+
+        schema = (_hdf5_scalar(particles, "stellar_state_schema_version", "iu")
+                  if "stellar_state_schema_version" in particles.attrs else None)
+        if schema not in (None, 1) or (schema is None and stars):
+            raise ValueError("unsupported native HDF5 stellar state schema")
+        fields = {column: dataset for column, dataset in _HDF5_COLUMNS.items()
+                  if include_velocity or column not in _VELOCITY_COLUMNS}
+        types = particles["ptypep"]
+        if types.shape != (total,) or types.dtype.kind not in "iu":
+            raise ValueError("invalid HDF5 particle type dataset")
+        for column, name in fields.items():
+            if schema is None and name not in particles:
+                continue  # A checkpoint with no stellar payload can contain zero stars.
+            kind = "iu" if column in ("source_id", "level") else "f"
+            dataset = particles[name]
+            if dataset.shape != (total,) or dataset.dtype.kind not in kind:
+                raise ValueError(f"invalid HDF5 particle dataset {name}")
+
+        columns: dict[str, list[np.ndarray]] = {name: [] for name in fields}
+        columns.update(rank=[], local_index=[])
+        sink_cloud_particles = 0
+        offset = 0
+        for rank, size in enumerate(rank_sizes, start=1):
+            for lo in range(offset, offset + int(size), 1 << 20):
+                selection = slice(lo, min(lo + (1 << 20), offset + int(size)))
+                particle_types = types[selection]
+                sink_cloud_particles += int(np.count_nonzero(particle_types == 2))
+                star = particle_types == 1
+                if not np.any(star):
+                    continue
+                if schema != 1:
+                    raise ValueError("HDF5 stellar particles lack registered state metadata")
+                columns["rank"].append(np.full(np.count_nonzero(star), rank, dtype=np.int32))
+                columns["local_index"].append(lo - offset + np.flatnonzero(star))
+                for column, name in fields.items():
+                    columns[column].append(particles[name][selection][star])
+            offset += int(size)
+    rows = {name: np.concatenate(chunks) if chunks else np.empty(0)
+            for name, chunks in columns.items()}
+    if not include_velocity:
+        for column in _VELOCITY_COLUMNS:
+            rows[column] = np.full(len(rows["source_id"]), np.nan)
+    return _finalize_catalogue(
+        rows, info_values, output, info, rank_count, stars, sinks,
+        w0=w0, wa=wa, include_velocity=include_velocity,
+        header_extra={"stellar_state_schema_version": schema,
+                      "sink_cloud_particle_count": sink_cloud_particles},
+        checkpoint=checkpoint.resolve(), proper_time=proper_time, boxlen=boxlen,
+    )
+
+
+def _finalize_catalogue(
+    rows: dict[str, np.ndarray],
+    info_values: dict[str, float],
+    output: Path,
+    info: Path,
+    rank_count: int,
+    nstar_tot: int,
+    nsink: int,
+    *,
+    w0: float,
+    wa: float,
+    include_velocity: bool,
+    header_extra: dict[str, int | float | None],
+    checkpoint: Path | None = None,
+    proper_time: float | None = None,
+    boxlen: float = 1.0,
+) -> tuple[dict[str, np.ndarray], dict[str, object]]:
     rows["rank"] = rows["rank"].astype(np.int32)
     rows["local_index"] = rows["local_index"].astype(np.int64)
     rows["source_id"] = rows["source_id"].astype(np.int64)
@@ -361,9 +517,9 @@ def extract_catalogue(
         raise ValueError("stellar particle identities are not globally unique")
     order = np.argsort(rows["source_id"], kind="stable")
     rows = {name: values[order] for name, values in rows.items()}
-    if len(rows["source_id"]) != first.nstar_tot:
+    if len(rows["source_id"]) != nstar_tot:
         raise ValueError(
-            f"stellar type count {len(rows['source_id'])} disagrees with nstar_tot {first.nstar_tot}"
+            f"stellar type count {len(rows['source_id'])} disagrees with nstar_tot {nstar_tot}"
         )
 
     for name in (
@@ -382,8 +538,8 @@ def extract_catalogue(
     position = np.stack(
         [rows[f"position_{axis}_code"] for axis in "xyz"], axis=1
     )
-    if np.any(position < 0.0) or np.any(position > 1.0):
-        raise ValueError("stellar positions lie outside the normalized RAMSES domain")
+    if np.any(position < 0.0) or np.any(position > boxlen):
+        raise ValueError("stellar positions lie outside the RAMSES domain")
     if np.any(rows["mass_code"] <= 0.0) or np.any(rows["initial_mass_code"] <= 0.0):
         raise ValueError("stellar masses must be positive")
     negative_metallicity = rows["birth_metallicity_mass_fraction"] < 0.0
@@ -397,8 +553,9 @@ def extract_catalogue(
     if np.any(rows["yield_table_index_code"] < 0.0):
         raise ValueError("stellar yield-table indices must be non-negative")
 
-    info_values = _read_info(info)
-    current_proper_time_code = _proper_time_code_from_aexp(info_values, w0, wa)
+    current_proper_time_code = (
+        _proper_time_code_from_aexp(info_values, w0, wa) if proper_time is None else proper_time
+    )
     proper_time_unit_s = (
         info_values["unit_t"] / info_values["aexp"] ** 2
         if _is_cosmological(info_values)
@@ -433,13 +590,8 @@ def extract_catalogue(
         "status": "complete_native_stellar_metadata_extracted",
         "output_dir": str(output),
         "info_path": str(info),
-        "rank_files": len(parts),
-        "native_format": "cuRamses_particle_binary_v1",
-        "header": {
-            "nstar_tot": int(first.nstar_tot),
-            "nstar_tot_record_bytes": int(_scan_header_nstar_record_length(first.path)),
-            "nsink": int(first.nsink),
-        },
+        "native_format": "cuRamses_particle_binary_v1" if checkpoint is None else "lagRamses_checkpoint_hdf5",
+        "header": {"nstar_tot": int(nstar_tot), **header_extra, "nsink": int(nsink)},
         "particle_type_selection": {"field": "ptypep", "star_code": 1, "sink_code": 2},
         "source_catalogue": {
             "photon_luminosity_assigned": False,
@@ -490,6 +642,25 @@ def extract_catalogue(
             "reason": "native star metadata is decoded; SED, escape fraction, and grouped photon luminosity remain explicit downstream inputs",
         },
     }
+    if checkpoint is None:
+        manifest["rank_files"] = rank_count
+    else:
+        manifest["checkpoint"] = str(checkpoint)
+        manifest["mpi_ranks"] = rank_count
+        manifest["scale_factor"] = info_values["aexp"]
+        manifest["redshift"] = 1.0 / info_values["aexp"] - 1.0
+        manifest["time_semantics"]["current_proper_time_source"] = (
+            "header/proper_time" if proper_time is not None else
+            ("cosmology_reconstruction_from_info" if _is_cosmological(info_values) else "info/time")
+        )
+        manifest["unit_conversion"]["position_code"] = f"RAMSES user coordinate in [0, {boxlen:g}]"
+        for key, field in (
+            ("positions", "x_1/x_2/x_3"), ("velocities", "v_1/v_2/v_3"),
+            ("current_mass", "mass"), ("identity", "identity"),
+            ("birth_epoch", "birth_epoch"), ("birth_metallicity", "metallicity"),
+            ("birth_proper_time", "tpp"), ("initial_mass", "mp0"), ("yield_table_index", "indtab"),
+        ):
+            manifest["field_provenance"][key] = f"backup_hdf5.f90 particles/{field}"
     return rows, manifest
 
 
@@ -580,8 +751,10 @@ def write_catalogue(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output-dir", type=Path, required=True)
-    parser.add_argument("--info", type=Path, required=True)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--output-dir", type=Path, help="directory containing native binary rank files")
+    source.add_argument("--checkpoint", type=Path, help="completed native data_NNNNN.h5 checkpoint")
+    parser.add_argument("--info", type=Path, help="matching info file (inferred for HDF5 if omitted)")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--w0", type=float, default=-1.0)
@@ -592,12 +765,12 @@ def main() -> None:
         help="also decode particle velocities; the default source hand-off omits them",
     )
     args = parser.parse_args()
-    rows, manifest = extract_catalogue(
-        args.output_dir,
-        args.info,
-        w0=args.w0,
-        wa=args.wa,
-        include_velocity=args.include_velocity,
+    if args.checkpoint is None and args.info is None:
+        parser.error("--info is required with --output-dir")
+    extractor = extract_catalogue if args.checkpoint is None else extract_hdf5_catalogue
+    rows, manifest = extractor(
+        args.output_dir if args.checkpoint is None else args.checkpoint,
+        args.info, w0=args.w0, wa=args.wa, include_velocity=args.include_velocity,
     )
     write_catalogue(
         args.output,

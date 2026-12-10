@@ -137,12 +137,15 @@ def wind_split(track, initial, m, sm, terminal, gross, returned, speed):
         wind_stop_yr=end, wind_speed_km_s=speed)
 
 
-def lower_radiation(data, track, terminal, edges, scale, spectrum):
+def lower_radiation_intervals(data, track, terminal, edges, scale, spectrum, wavelength_angstrom=None):
+    """Build the uncompressed low-mass intervals and optional UV continuum."""
     if np.any(np.diff(data[:, 0]) < 0) or not np.isfinite(data).all():
         raise ValueError('invalid photon source')
     data = data[np.r_[np.diff(data[:, 0]) > 0, True]]
     rates, ratio = spectrum.constrained(data, edges)
     check_rates(rates, edges)
+    if wavelength_angstrom is not None:
+        rates = np.column_stack((rates, spectrum.uv_constrained(data, wavelength_angstrom)))
     stop = min(track[-1, 1], terminal)/1e6
     t = np.r_[0., data[:, 0]]; rates = np.vstack((rates[0], rates))
     measured_end = t[-1]
@@ -151,22 +154,29 @@ def lower_radiation(data, track, terminal, edges, scale, spectrum):
         rel = intervals(t, rates)
     else:
         rel = intervals(t, rates)
-        # Actual evolving full-track L/Teff only; no fabricated late plateau.
         tt = track[:, 1]/1e6
         tail = np.unique(np.r_[measured_end, tt[(tt > measured_end) & (tt < stop)], stop])
-        tail_rate = spectrum.planck(np.interp(tail, tt, track[:, 3]),
-                                    np.interp(tail, tt, track[:, 4]), edges)
+        ll = np.interp(tail, tt, track[:, 3])
+        lt = np.interp(tail, tt, track[:, 4])
+        tail_rate = spectrum.planck(ll, lt, edges)
         check_rates(tail_rate, edges)
+        if wavelength_angstrom is not None:
+            tail_rate = np.column_stack((tail_rate, spectrum.uv_planck(ll, lt, wavelength_angstrom)))
         rel = np.vstack((rel, intervals(tail, tail_rate)[1:]))
         t = np.r_[t, tail[1:]]
     rel *= scale
+    return t, rel, measured_end, ratio
+
+
+def lower_radiation(data, track, terminal, edges, scale, spectrum):
+    t, rel, measured_end, ratio = lower_radiation_intervals(data, track, terminal, edges, scale, spectrum)
     cumulative = np.cumsum(rel, axis=0)
     index, error = compress(t, cumulative, 1e-4)
     compact = np.vstack((np.zeros(2*(len(edges)-1)+3),
                          [rel[a+1:b+1].sum(axis=0) for a,b in zip(index[:-1], index[1:])]))
     check_rates(compact[1:], edges)
-    # Round-trip Myr->yr must never put the cutoff one ulp AFTER death.
-    return t[index], compact, dict(radiation_stop_yr=min(terminal,stop*1e6),
+    # Round-trip Myr->yr must never place the cutoff after the material death.
+    return t[index], compact, dict(radiation_stop_yr=min(terminal, min(track[-1, 1], terminal)/1e6*1e6),
         omitted_after_track=True, q_compression_error=error,
         measured_Q_end_yr=measured_end*1e6, max_Q_energy_over_Lbol=float(ratio.max()))
 
@@ -176,7 +186,8 @@ def row(channel, m, z, age, ret=0., rem=0., energy=0., gross=None):
     return np.r_[channel,m,z,age,ret,rem,energy,np.zeros(3),g,np.zeros(11)]
 
 
-def load_upper_sed(path, *, group_set_id, group_edges_sha256, group_edges_ev):
+def load_upper_sed(path, *, group_set_id, group_edges_sha256, group_edges_ev, mixed=False):
+    """Read and validate either the upstream or the already-merged native ledger."""
     edges = np.asarray(group_edges_ev, dtype=float)
     if edges.ndim != 1 or edges.size < 2 or not np.isfinite(edges).all() or \
             np.any(edges[1:] <= edges[:-1]):
@@ -185,8 +196,9 @@ def load_upper_sed(path, *, group_set_id, group_edges_sha256, group_edges_ev):
     nodes = {}
     with path.open() as f:
         magic = f.readline().strip()
-        if magic not in ('SNRT_PARSEC_QE_INTERVAL_V1', 'SNRT_POPULATION_QE_INTERVAL_V3'):
-            raise ValueError('upper radiation must be a supported v1 or profile-bound v3 payload')
+        unbound = 'SNRT_POPULATION_QE_INTERVAL_V2' if mixed else 'SNRT_PARSEC_QE_INTERVAL_V1'
+        if magic not in (unbound, 'SNRT_POPULATION_QE_INTERVAL_V3'):
+            raise ValueError('unexpected radiation schema for the selected history')
         try:
             nn, nr = map(int, f.readline().split())
         except (ValueError, TypeError) as exc:
@@ -202,8 +214,9 @@ def load_upper_sed(path, *, group_set_id, group_edges_sha256, group_edges_ev):
             if payload_profile != group_set_id or payload_edges_sha != group_edges_sha256:
                 raise ValueError('upper radiation profile ID or edge hash differs from its manifest')
         elif group_set_id != 'snrt_agn9_v1':
-            raise ValueError('legacy v1 upper radiation is only valid for snrt_agn9_v1')
-        if nn < 2 or nn > 1024 or nr < 2 * nn or nr > 500000:
+            raise ValueError('the unbound radiation schema requires snrt_agn9_v1')
+        maximum_nodes = MIXED_POPULATION_MAX_NODES if mixed else 1024
+        if nn < 2 or nn > maximum_nodes or nr < 2 * nn or nr > 500000:
             raise ValueError('upper radiation node/record count is outside the native contract')
         total = 0
         ncolumns = 2 * ng + 4  # age, group N/E, Lbol, IR tail, X-ray tail
