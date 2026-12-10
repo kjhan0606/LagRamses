@@ -356,10 +356,16 @@ enrichment initialization and does not need a `STELLAR_ENRICHMENT_PARAMS` group.
 A DMO build can also use `PHASE0_STELLAR_ENRICHMENT=0`. Plain `make` builds the
 `ramses` target.
 
-For hydrodynamic runs with star formation, a Phase 0-disabled executable
-reports that SNIa events are unavailable. The legacy prompt option requires
-`PHASE0_STELLAR_ENRICHMENT=1`, `feedback_mode='legacy'` and
-`allow_legacy_prompt_snia=.true.` in `STELLAR_ENRICHMENT_PARAMS`.
+For hydrodynamic runs with star formation, the comparison-only legacy prompt
+SNIa path is available in both builds. Enable it with `feedback_mode='legacy'`
+and `allow_legacy_prompt_snia=.true.` in `STELLAR_ENRICHMENT_PARAMS`.
+The SNIa heating term uses the SNIa column in the legacy yield table and
+defaults to off. With `metal=.false.`, legacy stellar feedback looks up yields
+at the fixed background metallicity `Z=0.02*z_ave`. Values outside the
+table range use its nearest metallicity endpoint.
+Hydro with `PHASE0_STELLAR_ENRICHMENT=0` can omit this group.
+Channel-resolved SNIa with a delay-time distribution requires
+`PHASE0_STELLAR_ENRICHMENT=1`.
 
 The binary particle reader supports both legacy RAMSES part files without a
 compact `ptypep` record and LagRamses files that store `ptypep` immediately
