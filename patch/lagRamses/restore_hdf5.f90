@@ -29,6 +29,7 @@ subroutine restore_amr_hdf5()
   use morton_keys
   use morton_hash
   use ramses_hdf5_io
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
 #include "amr_index.h"
   implicit none
 #ifndef WITHOUTMPI
@@ -136,6 +137,16 @@ subroutine restore_amr_hdf5()
      call clean_stop
   end if
   call hdf5_restore_header_dp_checked(grp_id, 'time', t)
+  proper_time_from_restart=.false.
+  if(cosmo)then
+     call h5aexists_f(grp_id,'proper_time',proper_time_from_restart,hdf5_attr_status)
+     call MPI_Allreduce(abs(hdf5_attr_status),hdf5_attr_status_all,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
+     if(hdf5_attr_status_all/=0)call hdf5_restart_abort
+     if(proper_time_from_restart)then
+        call hdf5_restore_header_dp_checked(grp_id,'proper_time',texp)
+        if(.not.ieee_is_finite(texp))call hdf5_restart_abort
+     endif
+  endif
   call hdf5_restore_header_int_checked(grp_id, 'nstep', nstep)
   call hdf5_restore_header_int_checked(grp_id, 'nstep_coarse', nstep_coarse)
   ! Output scheduling (noutput/tout/aout) is set by the namelist.

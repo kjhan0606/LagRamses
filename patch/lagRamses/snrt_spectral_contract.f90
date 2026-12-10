@@ -67,6 +67,7 @@ module snrt_spectral_contract
   real(dp), save, public :: snrt_group_unrepresented_energy_fraction = 1.0d0
 
   logical, save, public :: snrt_spectral_contract_loaded = .false.
+  logical, save, public :: snrt_spectral_contract_layout_only = .false.
   logical, save, public :: snrt_spectral_contract_runtime_allowed = .false.
   ! A restricted candidate fixture may execute transport without becoming a
   ! production-admissible profile. Checkpoint/source-production paths continue
@@ -252,6 +253,7 @@ contains
     character(len=64) :: group_set_id
     character(len=128) :: edges_sha256, interval_convention
     character(len=64) :: fraction_semantics
+    logical :: layout_only
     real(dp) :: edges_input(snrt_nedges)
     real(dp) :: mean_input(snrt_ngroups), fraction_input(snrt_ngroups)
     real(dp) :: hi_input(snrt_ngroups), hei_input(snrt_ngroups)
@@ -307,12 +309,12 @@ contains
        ierr = snrt_spectral_contract_err_read
        return
     end if
-    if (contract_version /= 1) then
+    if (contract_version /= 1 .and. contract_version /= 2) then
        ierr = snrt_spectral_contract_err_version
-       snrt_spectral_contract_error_message = &
-            'only snrt_group_contract version 1 is supported'
+       snrt_spectral_contract_error_message = 'snrt_group_contract requires version 1 or 2'
        return
     end if
+    layout_only = contract_version == 2
     if (.not. snrt_spectral_status_is_known(contract_status)) then
        ierr = snrt_spectral_contract_err_status
        snrt_spectral_contract_error_message = 'contract status is not recognized'
@@ -360,9 +362,27 @@ contains
             'edge digest or interval convention does not match compiled group profile'
        return
     end if
-    call snrt_spectral_contract_validate_values(edges_input, mean_input, fraction_input, &
-         hi_input, hei_input, heii_input, excess_hi_input, excess_hei_input, &
-         excess_heii_input, ierr)
+    if (layout_only) then
+       if (trim(group_set_id) /= 'snrt_agn9_v1' .or. snrt_group_source_binding_required .or. &
+            trim(source_id) /= 'snrt_agn9_v1_group_layout' .or. &
+            trim(source_sha256) /= trim(snrt_group_edges_sha256) .or. &
+            trim(contract_status) == snrt_spectral_status_candidate) then
+          ierr = snrt_spectral_contract_err_identity
+          snrt_spectral_contract_error_message = 'stellar-only contract requires the compiled nine-group layout identity'
+          return
+       end if
+       if (any([mean_input, fraction_input, hi_input, hei_input, heii_input, &
+            excess_hi_input, excess_hei_input, excess_heii_input] /= -1.0d0)) then
+          ierr = snrt_spectral_contract_err_values
+          snrt_spectral_contract_error_message = 'stellar-only layout cannot supply grey or AGN source coefficients'
+          return
+       end if
+       if (.not. spectral_edges_match(edges_input)) ierr = snrt_spectral_contract_err_edges
+    else
+       call snrt_spectral_contract_validate_values(edges_input, mean_input, fraction_input, &
+            hi_input, hei_input, heii_input, excess_hi_input, excess_hei_input, &
+            excess_heii_input, ierr)
+    end if
     if (ierr /= snrt_spectral_contract_ok) then
        snrt_spectral_contract_error_message = &
             trim(snrt_spectral_contract_error_name(ierr))
@@ -383,17 +403,20 @@ contains
        end if
     end if
 
-    snrt_group_mean_energy_ev = mean_input
-    snrt_group_energy_fraction = fraction_input
-    snrt_group_cross_section_cm2 = hi_input
-    snrt_group_cross_section_hei_cm2 = hei_input
-    snrt_group_cross_section_heii_cm2 = heii_input
-    snrt_group_photoelectron_excess_energy_ev = excess_hi_input
-    snrt_group_photoelectron_excess_hei_ev = excess_hei_input
-    snrt_group_photoelectron_excess_heii_ev = excess_heii_input
-    snrt_group_energy_fraction_sum = sum(fraction_input)
-    snrt_group_unrepresented_energy_fraction = max(0.0d0, &
-         1.0d0 - snrt_group_energy_fraction_sum)
+    if (.not. layout_only) then
+       snrt_group_mean_energy_ev = mean_input
+       snrt_group_energy_fraction = fraction_input
+       snrt_group_cross_section_cm2 = hi_input
+       snrt_group_cross_section_hei_cm2 = hei_input
+       snrt_group_cross_section_heii_cm2 = heii_input
+       snrt_group_photoelectron_excess_energy_ev = excess_hi_input
+       snrt_group_photoelectron_excess_hei_ev = excess_hei_input
+       snrt_group_photoelectron_excess_heii_ev = excess_heii_input
+       snrt_group_energy_fraction_sum = sum(fraction_input)
+       snrt_group_unrepresented_energy_fraction = max(0.0d0, &
+            1.0d0 - snrt_group_energy_fraction_sum)
+    end if
+    snrt_spectral_contract_layout_only = layout_only
     snrt_spectral_contract_status = trim(contract_status)
     snrt_spectral_contract_source_id = trim(source_id)
     snrt_spectral_contract_source_sha256 = trim(source_sha256)
@@ -447,6 +470,7 @@ contains
     snrt_group_energy_fraction_sum = 0.0d0
     snrt_group_unrepresented_energy_fraction = 1.0d0
     snrt_spectral_contract_loaded = .false.
+    snrt_spectral_contract_layout_only = .false.
     snrt_spectral_contract_runtime_allowed = .false.
     snrt_spectral_contract_diagnostic_allowed = .false.
     snrt_spectral_contract_status = ''
@@ -466,9 +490,6 @@ contains
     real(dp), intent(in) :: edges(:), mean_energy(:), fraction(:), hi(:), hei(:)
     real(dp), intent(in) :: heii(:), excess_hi(:), excess_hei(:), excess_heii(:)
     integer, intent(out) :: ierr
-    integer :: igroup
-    real(dp), parameter :: relative_tolerance = 1.0d-12
-    real(dp), parameter :: absolute_tolerance = 1.0d-14
     logical :: candidate_chimes_owns_hhe
 
     ierr = snrt_spectral_contract_ok
@@ -480,19 +501,10 @@ contains
        ierr = snrt_spectral_contract_err_values
        return
     end if
-    if (any(.not. ieee_is_finite(edges)) .or. any(edges <= 0.0d0) .or. &
-         any(edges(2:) <= edges(:snrt_ngroups))) then
+    if (.not. spectral_edges_match(edges)) then
        ierr = snrt_spectral_contract_err_edges
        return
     end if
-    do igroup = 1, snrt_nedges
-       if (abs(edges(igroup)-snrt_group_edges_ev(igroup)) > &
-            absolute_tolerance + relative_tolerance * &
-            max(abs(edges(igroup)),abs(snrt_group_edges_ev(igroup)))) then
-          ierr = snrt_spectral_contract_err_edges
-          return
-       end if
-    end do
     if (any(.not. ieee_is_finite(mean_energy)) .or. &
          any(.not. ieee_is_finite(fraction)) .or. &
          any(.not. ieee_is_finite(hi)) .or. any(.not. ieee_is_finite(hei)) .or. &
@@ -545,6 +557,18 @@ contains
        call validate_species_table(edges, heii, excess_heii, 54.42d0, ierr)
     end if
   end subroutine snrt_spectral_contract_validate_values
+
+  logical function spectral_edges_match(edges) result(matches)
+    real(dp), intent(in) :: edges(:)
+    real(dp), parameter :: relative_tolerance = 1.0d-12, absolute_tolerance = 1.0d-14
+
+    matches = .false.
+    if (size(edges) /= snrt_nedges) return
+    if (any(.not. ieee_is_finite(edges)) .or. any(edges <= 0.0d0) .or. &
+         any(edges(2:) <= edges(:snrt_ngroups))) return
+    matches = all(abs(edges - snrt_group_edges_ev) <= &
+         absolute_tolerance + relative_tolerance * max(abs(edges), abs(snrt_group_edges_ev)))
+  end function spectral_edges_match
 
   subroutine validate_species_table(edges, cross_section, excess_energy, &
        threshold, ierr)

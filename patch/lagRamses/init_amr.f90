@@ -58,9 +58,8 @@ subroutine init_amr
   allocate(flag1(0:ncell)) ! Note: starting from 0
   allocate(flag2(0:ncell)) ! Note: starting from 0
   allocate(son  (1:ncell)) ! Son index
-  ! Only initialize sentinel and coarse cells.
-  ! Fine grid cells get zero from mmap(MAP_ANONYMOUS) lazy page allocation.
-  ! Explicit full-array zeroing would page in ~2.2 GB unnecessarily.
+  ! Initialize only the sentinel and coarse cells here. Grid creation and
+  ! restart set fine-cell son links as the cells enter the active mesh.
   flag1(0)=0; flag2(0)=0  ! Sentinel for index-0 access
   son(1:ncoarse)=0         ! Coarse cells: not refined initially
 

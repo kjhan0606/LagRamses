@@ -147,6 +147,7 @@ contains
          snrt_spectral_contract_error_name, snrt_spectral_contract_loaded, &
          snrt_spectral_contract_error_message, &
          snrt_spectral_contract_runtime_allowed, snrt_spectral_contract_status, &
+         snrt_spectral_contract_layout_only, &
          snrt_spectral_contract_source_id,snrt_spectral_status_candidate
     use snrt_amr_topology, only: snrt_amr_build_same_level_neighbors
 #ifdef DUST_LIVE
@@ -565,9 +566,11 @@ contains
              write(*,'(A,A)') '   source: ', trim(snrt_spectral_contract_source_id)
              write(*,'(A,I0,A,I0,A,I0)') ' SNRT legacy S_N quadrature (not M_N): mu=',snrt_nmu, &
                   ' phi=',snrt_nphi,' directions=',snrt_ndirection
-             write(*,'(A,F12.8,A,F12.8)') '   represented energy fraction=', &
-                  snrt_group_energy_fraction_sum, ' unrepresented=', &
-                  snrt_group_unrepresented_energy_fraction
+             if (.not. snrt_spectral_contract_layout_only) then
+                write(*,'(A,F12.8,A,F12.8)') '   represented energy fraction=', &
+                     snrt_group_energy_fraction_sum, ' unrepresented=', &
+                     snrt_group_unrepresented_energy_fraction
+             end if
           else if (spectral_status == 0 .and. snrt_spectral_contract_loaded) then
              write(*,'(A,A)') ' SNRT RT disabled: spectral contract status is not runtime-admissible: ', &
                   trim(snrt_spectral_contract_status)

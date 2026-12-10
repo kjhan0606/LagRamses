@@ -3,9 +3,11 @@ subroutine read_params
   use snrt_agn_efficiency, only: snrt_transport_selected, snrt_agn_model, snrt_agn_model_reference, &
        snrt_agn_reference_config_ok, snrt_agn_admit_reference
 #ifdef SNRT
-  use dust_mass_physics, only: dust_mass_enabled
+  use dust_mass_physics, only: dust_mass_enabled, dust_chimes_enabled, &
+       dust_optics_enabled, dust_iron_enabled, dust_pah_enabled
   use dust_mass_runtime, only: dust_injection_specific_energy
-  use snrt_stellar_source, only: stellar_sed_load, stellar_sed_enabled, stellar_sed_consensus, stellar_sed_report
+  use snrt_stellar_source, only: stellar_sed_load, stellar_sed_enabled, stellar_sed_has_energy, &
+       stellar_sed_consensus, stellar_sed_report
   use snrt_parsec_source, only: parsec_sed_enabled
 #ifdef PHASE0_STELLAR_ENRICHMENT
   use stellar_ramses_runtime, only: phase0_bind_radiation
@@ -15,7 +17,7 @@ subroutine read_params
        snrt_spectral_contract_status, snrt_spectral_contract_runtime_allowed, &
        snrt_spectral_candidate_25g_diagnostic_requested,snrt_spectral_status_candidate, &
        snrt_spectral_contract_error_name, snrt_spectral_contract_error_message, &
-       snrt_spectral_contract_source_id
+       snrt_spectral_contract_source_id, snrt_spectral_contract_layout_only, snrt_chimes_transition_enabled
   use snrt_thermochemistry, only: snrt_secondary_tables_load_from_environment, &
        snrt_secondary_tables_loaded, snrt_secondary_loaded_source_id, &
        snrt_secondary_loaded_upstream_commit, snrt_thermochemistry_ok, &
@@ -27,6 +29,7 @@ subroutine read_params
        snrt_dust_contract_error_name, snrt_dust_contract_error_message
 #endif
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+  use, intrinsic :: iso_fortran_env, only: error_unit
   use pm_parameters
   use pm_commons, only: npartmax_auto
   use poisson_parameters
@@ -1961,6 +1964,20 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
      if(agn_contract_error/=0)then
         if(myid==1)write(*,*)'SNRT stellar SED rejected: check table, IMF and common transport identity'
         nml_ok=.false.
+     endif
+     if(snrt_spectral_contract_layout_only)then
+        if(trim(radiation_transport)/='snrt_mn'.or.snrt_moment_order/=5.or.sink.or.sink_AGN.or. &
+             snrt_agn_model()==snrt_agn_model_reference.or..not.stellar_sed_enabled.or..not.stellar_sed_has_energy.or. &
+             .not.dust_chimes_enabled().or..not.snrt_chimes_transition_enabled().or..not.dust_optics_enabled().or. &
+             dust_iron_enabled().or.dust_pah_enabled())then
+           write(error_unit,'(A,I0)') &
+                'SNRT stellar-only layout requires sink-free M5 with stellar N/E, D03 and CHIMES kind7. Rank ',myid
+           flush(error_unit)
+#ifndef WITHOUTMPI
+           call MPI_ABORT(MPI_COMM_WORLD,2,ierr)
+#endif
+           error stop 2
+        endif
      endif
      stellar_requested_local=merge(1,0,stellar_sed_enabled)
      stellar_requested_min=stellar_requested_local

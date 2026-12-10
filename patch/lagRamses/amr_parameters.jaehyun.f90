@@ -271,6 +271,7 @@ module amr_parameters
   real(dp)::aexp   =1.0D0     ! Current expansion factor
   real(dp)::hexp   =0.0D0     ! Current Hubble parameter
   real(dp)::texp   =0.0D0     ! Current proper time
+  logical::proper_time_from_restart=.false.
 !jhshin1
   real(dp)::n_sink =-1D0      ! Sink particle density threshold in H/cc
 !jhshin2

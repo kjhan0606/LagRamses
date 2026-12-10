@@ -593,6 +593,7 @@ subroutine backup_header_hdf5()
 
   ! Time
   call hdf5_write_attr_dp(grp_id, 'time', t)
+  if(cosmo)call hdf5_write_attr_dp(grp_id, 'proper_time', texp)
   call hdf5_write_attr_int(grp_id, 'nstep', nstep)
   call hdf5_write_attr_int(grp_id, 'nstep_coarse', nstep_coarse)
   call hdf5_write_attr_int(grp_id, 'noutput', noutput)

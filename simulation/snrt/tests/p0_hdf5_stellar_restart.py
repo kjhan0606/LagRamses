@@ -1503,6 +1503,9 @@ def compare_m5_coupled(
     require_stellar_return: bool = True,
     relative_tolerance: float = 1e-12,
     chimes_proto_header: Path | None = None,
+    *,
+    expected_checkpoint_step: int = 2,
+    expect_gravity: bool = True,
 ) -> dict[str, object]:
     """Compare actual coupled outputs, not synthetic reader/schema fixtures.
 
@@ -1521,7 +1524,7 @@ def compare_m5_coupled(
             and candidate_profile_id != "snrt_agn25_joint_diag_20261102_v1"):
         raise ValueError("non-default restart tolerance is restricted to the AGN25 diagnostic profile")
     rtol, atol = relative_tolerance, 1e-25
-    scopes = ("hydro/", "snrt/", "gravity/", "particles/")
+    scopes = ("hydro/", "snrt/", "particles/") + (("gravity/",) if expect_gravity else ())
     paths = (left, right) if checkpoint is None else (left, right, checkpoint)
     candidate_identity: dict[str, str] = {}
     if candidate_profile_id is not None:
@@ -1575,6 +1578,8 @@ def compare_m5_coupled(
         primary_groups = M5_PRIMARY_GROUPS
     for path in paths:
         assert path.is_file() and (path.parent / "COMPLETE").is_file(), path
+        with h5py.File(path, "r") as handle:
+            assert ("gravity" in handle) == expect_gravity, (path, "gravity output", expect_gravity)
     if checkpoint is not None:
         with h5py.File(checkpoint, "r") as seed:
             expected_ncpu = int(np.asarray(seed["header"].attrs["ncpu"]).flat[0])
@@ -1933,7 +1938,10 @@ def compare_m5_coupled(
                 attribute_count += 1
         clocks = {}
         clock_tolerance_violations = []
-        for key in ("time", "aexp", "dtnew", "dtold", "nstep", "nstep_coarse"):
+        clock_keys = ("time", "aexp", "dtnew", "dtold", "nstep", "nstep_coarse")
+        if any("proper_time" in h["header"].attrs for h in (a, b)):
+            clock_keys += ("proper_time",)
+        for key in clock_keys:
             x, y = a["header"].attrs[key], b["header"].attrs[key]
             clocks[key] = bool(np.array_equal(x, y))
             delta = np.abs(np.asarray(x) - np.asarray(y))
@@ -2058,6 +2066,10 @@ def main() -> None:
                         help="relative tolerance for candidate-only restart comparison (atol remains 1e-25)")
     parser.add_argument("--compare-m5-coupled-pair", nargs=2, type=Path, metavar=("LEFT", "RIGHT"))
     parser.add_argument("--expected-step", type=int)
+    parser.add_argument("--without-gravity", action="store_true",
+                        help="assert that --compare-m5-coupled outputs have no gravity group")
+    parser.add_argument("--expected-checkpoint-step", type=int,
+                        help="expected donor coarse step for --compare-m5-coupled (default 2)")
     parser.add_argument("--source-checkpoint", type=Path)
     parser.add_argument("--chimes-proto-header", type=Path,
                         help="matching CHIMES enum header for candidate chemistry diagnostics")
@@ -2065,6 +2077,10 @@ def main() -> None:
     if (args.compare_m5_candidate_restart is None
             and args.candidate_restart_rtol != 1e-12):
         parser.error("--candidate-restart-rtol is only valid with --compare-m5-candidate-restart")
+    if args.without_gravity and args.compare_m5_coupled is None:
+        parser.error("--without-gravity needs --compare-m5-coupled")
+    if args.expected_checkpoint_step is not None and args.compare_m5_coupled is None:
+        parser.error("--expected-checkpoint-step needs --compare-m5-coupled")
     if args.compare_m5_candidate_restart is not None:
         if (args.source_checkpoint is None or args.chimes_proto_header is None
                 or args.fortran_runtime or args.expected_step is not None
@@ -2084,10 +2100,16 @@ def main() -> None:
         return
     if args.compare_m5_coupled is not None:
         if (args.source_checkpoint is None or args.fortran_runtime
-                or args.expected_step is not None or args.compare_m5_coupled_pair is not None):
+                or args.compare_m5_coupled_pair is not None):
             parser.error("coupled comparison needs --source-checkpoint and cannot run synthetic fixtures")
+        final_step = 4 if args.expected_step is None else args.expected_step
+        donor_step = 2 if args.expected_checkpoint_step is None else args.expected_checkpoint_step
+        if not 0 < donor_step < final_step:
+            parser.error("expected checkpoint step must be positive and precede the expected final step")
         result = compare_m5_coupled(
-            *args.compare_m5_coupled, args.source_checkpoint
+            *args.compare_m5_coupled, args.source_checkpoint,
+            expected_step=final_step, expected_checkpoint_step=donor_step,
+            expect_gravity=not args.without_gravity,
         )
         print(json.dumps(result, indent=2), flush=True)
         if result["status"] != "M5_COUPLED_RESTART_PASS":
@@ -2105,7 +2127,7 @@ def main() -> None:
             raise SystemExit(1)
         return
     if args.expected_step is not None:
-        parser.error("--expected-step needs --compare-m5-coupled-pair")
+        parser.error("--expected-step needs --compare-m5-coupled or --compare-m5-coupled-pair")
     if args.source_checkpoint is not None:
         parser.error("--source-checkpoint needs --compare-m5-coupled")
 

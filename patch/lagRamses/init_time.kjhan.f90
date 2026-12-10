@@ -62,8 +62,12 @@ subroutine init_time
         hexp=hexp_frw(i)*(t-tau_frw(i-1))/(tau_frw(i)-tau_frw(i-1))+ &     
              & hexp_frw(i-1)*(t-tau_frw(i))/(tau_frw(i-1)-tau_frw(i))      
      end if                                                                
-     texp=t_frw(i)*(t-tau_frw(i-1))/(tau_frw(i)-tau_frw(i-1))+ &           
-          & t_frw(i-1)*(t-tau_frw(i))/(tau_frw(i-1)-tau_frw(i))            
+     ! Use the stored proper-time endpoint for the first resumed stellar
+     ! source interval. Older checkpoints still use the FRW reconstruction.
+     if(.not.proper_time_from_restart)then
+        texp=t_frw(i)*(t-tau_frw(i-1))/(tau_frw(i)-tau_frw(i-1))+ &
+             t_frw(i-1)*(t-tau_frw(i))/(tau_frw(i-1)-tau_frw(i))
+     endif
   else                                                                     
      texp=t                                                                
   end if                                                                   

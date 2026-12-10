@@ -99,7 +99,7 @@ sed -i "s/contract_status='reference_control'/contract_status='candidate_explici
 cp "$reference" "$malformed"
 sed -i 's/contract_version=1,/contract_version=not_an_integer,/' "$malformed"
 cp "$reference" "$wrong_version"
-sed -i 's/contract_version=1,/contract_version=2,/' "$wrong_version"
+sed -i 's/contract_version=1,/contract_version=3,/' "$wrong_version"
 cp "$reference" "$bad_identity"
 sed -i 's/source_sha256=.*/source_sha256='"'"'bad'"'"',/' "$bad_identity"
 cp "$reference" "$bad_edges"
@@ -120,6 +120,12 @@ env -u SNRT_GROUP_CONTRACT "$build_dir/snrt_spectral_contract_loader_smoke" unse
 SNRT_ALLOW_REFERENCE_CONTROL=1 "$build_dir/snrt_spectral_contract_loader_smoke" intrinsic "$intrinsic"
 env -u SNRT_ALLOW_REFERENCE_CONTROL "$build_dir/snrt_spectral_contract_loader_smoke" \
   reference_no_opt_in "$reference"
+
+layout="$repo_root/simulation/snrt/config/snrt_group_layout_stellar_reference_v2.nml"
+env -u SNRT_ALLOW_REFERENCE_CONTROL "$build_dir/snrt_spectral_contract_loader_smoke" layout_reference "$layout"
+SNRT_ALLOW_REFERENCE_CONTROL=1 "$build_dir/snrt_spectral_contract_loader_smoke" layout_opt_in "$layout"
+sed '/^\//i\ fraction_input=9*0.1' "$layout" > "$build_dir/layout-with-source.nml"
+"$build_dir/snrt_spectral_contract_loader_smoke" layout_source_payload "$build_dir/layout-with-source.nml"
 
 SNRT_GROUP_CONTRACT="$reference" SNRT_ALLOW_REFERENCE_CONTROL=1 \
 SNRT_SECONDARY_TABLE_CONTRACT="$repo_root/simulation/snrt/config/snrt_secondary_table_contract_v1.nml" \

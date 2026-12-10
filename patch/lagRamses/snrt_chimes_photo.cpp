@@ -18,6 +18,7 @@ namespace {
 constexpr int ns=157,ng=SNRT_GROUP_COUNT,K=128,nledger=8+2*ng;
 constexpr int nphase=4,nphase_energy=ng*nphase,nphase_moment=6*nphase;
 constexpr int ne=258;
+constexpr double hydrogen_normalization_tolerance=1e-10;
 using snrt_chimes_detail::Bank;
 void require(bool ok){if(!ok)throw std::runtime_error("atomic photo integration failed");}
 struct SecondaryTable {
@@ -47,7 +48,17 @@ struct Photo {
   bool phases=false;
   const SecondaryTable *secondary=nullptr;
   std::vector<int> node;
-  std::vector<double> initial;
+  std::vector<double> initial,emitted;
+  std::vector<int> source_slot;
+  int source_count=0;
+
+  int source_index(int k) const {
+    return ns+static_cast<int>(node.size())+source_slot[k];
+  }
+  double source_radiation(int k,const double *state) const {
+    return source_slot[k]<0 ? 0. : emitted[k]*std::max(0.,state[source_index(k)]);
+  }
+  int ledger_base() const {return ns+static_cast<int>(node.size())+source_count;}
   std::vector<double> dust_alpha,node_energy;
   std::vector<std::array<double,nphase>> phase_fraction;
   std::vector<std::array<double,3>> node_direction;
@@ -112,7 +123,7 @@ void partition(Photo &p,const double *state){
 }
 int rhs(realtype,N_Vector y,N_Vector dy,void *context){
   try{
-    auto &p=*static_cast<Photo*>(context);const int nn=p.node.size(),li=ns+nn;
+    auto &p=*static_cast<Photo*>(context);const int nn=p.node.size(),li=p.ledger_base();
     const double *v=N_VGetArrayPointer(y);double *out=N_VGetArrayPointer(dy);
     const int size=li+nledger+(p.phases?nphase_energy+nphase_moment:0);
     for(int j=0;j<size;++j)if(!std::isfinite(v[j]))return 1;
@@ -126,7 +137,7 @@ int rhs(realtype,N_Vector y,N_Vector dy,void *context){
       // Positive trial rates for Newton iterations, not published clipping.
       const double opacity=p.cdt*t.sigma*std::max(0.,v[t.from]);
       const double factor=opacity*p.survival[t.node];
-      const double rate=factor*p.initial[t.node]; // events per H over t/dt
+      const double rate=factor*p.initial[t.node]+opacity*p.source_radiation(t.node,v); // events per H over t/dt
       out[ns+t.node]+=opacity*p.nh;
       out[t.from]-=rate;out[t.to]+=rate;out[0]+=rate*t.electrons;
       const double *f=t.sample<0 ? all_heat : p.fractions[t.sample].data();
@@ -148,7 +159,7 @@ int rhs(realtype,N_Vector y,N_Vector dy,void *context){
     // per H. Normalize grain counters per H like the gas counters here.
     for(int k=0;k<nn;++k){
       const double loss=p.cdt*p.dust_alpha[k]*p.survival[k];
-      const double rate=loss*p.initial[k]/p.nh;
+      const double rate=(loss*p.initial[k]+p.cdt*p.dust_alpha[k]*p.source_radiation(k,v))/p.nh;
       out[ns+k]+=p.cdt*p.dust_alpha[k];
       const int g=p.node[k]/K;
       out[li+8+g]+=rate*p.node_energy[k];out[li+8+ng+g]+=rate;
@@ -170,7 +181,8 @@ int rhs(realtype,N_Vector y,N_Vector dy,void *context){
     for(const auto &t:p.molecular){
       const double opacity=p.cdt*t.sigma*std::max(0.,v[t.from]);
       const double factor=opacity*p.survival[t.node];
-      const double captures=factor*p.initial[t.node],events=captures*t.yield;
+      const double captures=factor*p.initial[t.node]+opacity*p.source_radiation(t.node,v);
+      const double events=captures*t.yield;
       out[ns+t.node]+=opacity*p.nh;
       out[t.from]-=events;out[t.to1]+=events;out[t.to2]+=events;
       const double power=captures*p.node_energy[t.node];
@@ -182,6 +194,13 @@ int rhs(realtype,N_Vector y,N_Vector dy,void *context){
       const double heat=events*t.heat+pump;
       out[li]+=heat;out[li+5]+=power-heat;
       out[li+6]+=power;out[li+7]+=captures;
+    }
+    // Track only source-populated, absorbing nodes. A unit dose is emitted
+    // uniformly on the normalized clock; the same opacity depletes both
+    // the incident beam and the photons emitted during the solve.
+    for(int k=0;k<nn;++k)if(p.source_slot[k]>=0){
+      const int j=p.source_index(k);
+      out[j]=1.-out[ns+k]*std::max(0.,v[j]);
     }
     for(int j=0;j<size;++j)if(!std::isfinite(out[j]))return 1;
     return 0;
@@ -196,16 +215,28 @@ int prec_setup(realtype,N_Vector y,N_Vector,booleantype,booleantype *current,
     realtype gamma,void *context){
   try{
     auto &p=*static_cast<Photo*>(context);
-    const int nn=p.node.size(),size=ns+nn+nledger+(p.phases?nphase_energy+nphase_moment:0);
+    const int nn=p.node.size(),size=p.ledger_base()+nledger+(p.phases?nphase_energy+nphase_moment:0);
     const double *v=N_VGetArrayPointer(y);
     p.inverse_diagonal.assign(size,1.);
     // Many reactions share a spectral node. Compute its trial attenuation
     // once, as in the RHS, instead of repeating exp() for every reaction.
     for(int k=0;k<nn;++k)p.survival[k]=std::exp(-std::max(0.,v[ns+k]));
-    for(const auto &t:p.terms)
+    for(const auto &t:p.terms){
       p.inverse_diagonal[t.from]+=gamma*p.cdt*t.sigma*p.survival[t.node]*p.initial[t.node];
-    for(const auto &t:p.molecular)
+      if(p.source_slot[t.node]>=0){
+        p.inverse_diagonal[t.from]+=gamma*p.cdt*t.sigma*p.source_radiation(t.node,v);
+        p.inverse_diagonal[p.source_index(t.node)]+=gamma*p.cdt*t.sigma*p.nh*std::max(0.,v[t.from]);
+      }
+    }
+    for(const auto &t:p.molecular){
       p.inverse_diagonal[t.from]+=gamma*p.cdt*t.sigma*p.survival[t.node]*p.initial[t.node]*t.yield;
+      if(p.source_slot[t.node]>=0){
+        p.inverse_diagonal[t.from]+=gamma*p.cdt*t.sigma*p.source_radiation(t.node,v)*t.yield;
+        p.inverse_diagonal[p.source_index(t.node)]+=gamma*p.cdt*t.sigma*p.nh*std::max(0.,v[t.from]);
+      }
+    }
+    for(int k=0;k<nn;++k)if(p.source_slot[k]>=0)
+      p.inverse_diagonal[p.source_index(k)]+=gamma*p.cdt*p.dust_alpha[k];
     for(double &d:p.inverse_diagonal){
       if(!std::isfinite(d) || d<=0)return 1;
       d=1./d;
@@ -217,6 +248,51 @@ int prec_solve(realtype,N_Vector,N_Vector,N_Vector r,N_Vector z,realtype,realtyp
   const auto &p=*static_cast<Photo*>(context);
   const double *in=N_VGetArrayPointer(r);double *out=N_VGetArrayPointer(z);
   for(size_t j=0;j<p.inverse_diagonal.size();++j)out[j]=in[j]*p.inverse_diagonal[j];
+  return 0;
+}
+
+int advance_photo(Solver &solver,int size,double dt){
+  // CVODE's constraint correction can lose its final cancellation in a
+  // vanishing molecular tail (observed HCO+ = -1.7e-167 in cv_zn[0]).
+  // Check each accepted step, not only the requested endpoint. Retry a
+  // negative step from the last valid state at half its step size, with
+  // the SAME spectral nodes, chemical rates and absorption counters.
+  // No species clipping or moment reconstruction between internal steps.
+  double *y=N_VGetArrayPointer(solver.y);
+  double reached=0,accepted_time=0;
+  std::vector<double> accepted(y,y+size);
+  int retries=0;
+  for(int steps=0;accepted_time<1. && steps<10000;++steps){
+    const int result=CVode(solver.cv,1.,solver.y,&reached,CV_ONE_STEP);
+    if(result!=CV_SUCCESS && result!=CV_TSTOP_RETURN){
+      std::fprintf(stderr,"CHIMES photo CVODE failure flag=%d step=%d t=%.17g dt=%.17g\n",result,steps,accepted_time,dt);return 4;
+    }
+    bool negative=false;
+    for(int j=0;j<size;++j){
+      if(!std::isfinite(y[j]))return 51;
+      negative=negative || y[j]<0;
+    }
+    if(negative){
+      const double half=.5*(reached-accepted_time);
+      if(++retries>64 || !(half>0) || accepted_time+half==accepted_time){
+        const int j=std::min_element(y,y+size)-y;
+        std::fprintf(stderr,"CHIMES photo negative recovery index=%d value=%.17g previous=%.17g t=%.17g reached=%.17g retry=%d step=%d dt=%.17g\n",j,y[j],accepted[j],accepted_time,reached,retries,steps,dt);
+        return 51;
+      }
+      std::copy(accepted.begin(),accepted.end(),y);
+      require(CVodeReInit(solver.cv,accepted_time,solver.y)==0);
+      require(CVodeSetStopTime(solver.cv,1.)==0);
+      require(CVodeSetInitStep(solver.cv,half)==0 && CVodeSetMaxStep(solver.cv,half)==0);
+      continue;
+    }
+    if(!(reached>accepted_time) || reached>1.)return 4;
+    accepted_time=reached;std::copy(y,y+size,accepted.begin());
+    // Restore ordinary adaptive stepping after a successful recovery.
+    require(CVodeSetMaxStep(solver.cv,0.)==0);
+  }
+  if(accepted_time!=1.){
+    std::fprintf(stderr,"CHIMES photo work limit t=%.17g retries=%d dt=%.17g\n",accepted_time,retries,dt);return 4;
+  }
   return 0;
 }
 }
@@ -242,11 +318,14 @@ static int photo_step(void *handle,int nd,double nh,double dt,double chat,const 
     double *next_number,double *next_energy,double *ledger,
     double *grain_number=nullptr,double *grain_energy=nullptr,
     const double *phase_alpha=nullptr,const double *directions=nullptr,
-    double *phase_energy=nullptr,double *phase_moment=nullptr){
+    double *phase_energy=nullptr,double *phase_moment=nullptr,
+    const double *emitted_number=nullptr,const double *emitted_energy=nullptr,const double *weights=nullptr){
   last_photo_solver_stats={};
   if(!handle || nd<1 || nd>720 || !old || !number || !energy || !next || !next_number || !next_energy || !ledger)return 1;
   const bool phases=phase_alpha || directions || phase_energy || phase_moment;
   if(phases && (!dust_alpha || !phase_alpha || !directions || !phase_energy || !phase_moment))return 1;
+  const bool source=emitted_number || emitted_energy || weights;
+  if(source && (!emitted_number || !emitted_energy || !weights || phases))return 1;
   auto reject=[](const char *reason,int index,double a,double b=0.,double c=0.){
     std::fprintf(stderr,"CHIMES PHOTO INPUT REJECT reason=%s index=%d values=%.17g,%.17g,%.17g\n",
         reason,index,a,b,c);
@@ -257,7 +336,7 @@ static int photo_step(void *handle,int nd,double nh,double dt,double chat,const 
   const auto &b=*static_cast<const Bank*>(handle);
   double nuclei[11],charge;
   const int budget_status=snrt_chimes_budget(old,nuclei,&charge);
-  if(budget_status || std::abs(nuclei[0]-1)>1e-10)
+  if(budget_status || std::abs(nuclei[0]-1)>hydrogen_normalization_tolerance)
     return reject("initial_chemistry_budget",budget_status,nuclei[0],charge,std::abs(nuclei[0]-1));
   // A fixed external solid charge is allowed: preserve the incoming gas
   // charge, do not reinterpret it as a new electron reservoir.
@@ -321,10 +400,38 @@ static int photo_step(void *handle,int nd,double nh,double dt,double chat,const 
       if(rays.empty())rays.resize(size_t(ng)*nd*K,0);
       for(int j=0;j<K;++j){const double q=n*weights[j];rays[i*K+j]=q;initial[g*K+j]+=q;}
     }
+    std::array<double,ng*K> emitted_nodes{};
+    double source_weight=1.;
+    if(source){
+      source_weight=0.;
+      for(int d=0;d<nd;++d){
+        if(!std::isfinite(weights[d]) || weights[d]<=0.)return reject("emission_weight",d,weights[d]);
+        source_weight+=weights[d];
+      }
+      if(!std::isfinite(source_weight) || std::abs(source_weight-1.)>1e-12)
+        return reject("emission_weight_sum",-1,source_weight);
+      for(int g=0;g<ng;++g){
+        const double n=emitted_number[g],e=emitted_energy[g];
+        if(!std::isfinite(n) || !std::isfinite(e) || n<0 || e<0 || (n==0 && e!=0) || (dt==0 && n!=0))
+          return reject("emission_moment",g,n,e);
+        initial_energy+=e;
+        if(n==0 || (n<std::numeric_limits<double>::min() && e<std::numeric_limits<double>::min()))continue;
+        const double mean=e/n;std::array<double,K> spectrum;
+        if(mean<b.grids[g].e.front()*(1-2e-13) || mean>b.grids[g].e.back()*(1+2e-13) ||
+           !b.grids[g].reconstruct(mean,spectrum))
+          return reject("emission_mean_energy",g,n,e,mean);
+        for(int j=0;j<K;++j)emitted_nodes[g*K+j]=n*spectrum[j];
+      }
+    }
     require(std::isfinite(initial_energy));
     auto identity=[&](){
       std::copy(old,old+ns,next);std::copy(number,number+nd*ng,next_number);
       std::copy(energy,energy+nd*ng,next_energy);std::fill(ledger,ledger+10,0.);
+      if(source)for(int g=0;g<ng;++g)for(int d=0;d<nd;++d){
+        const int i=g*nd+d;const double fraction=weights[d]/source_weight;
+        next_number[i]+=fraction*emitted_number[g];
+        next_energy[i]+=fraction*emitted_energy[g];
+      }
       if(grain_number)std::fill(grain_number,grain_number+ng,0.);
       if(grain_energy)std::fill(grain_energy,grain_energy+ng,0.);
       if(phases){
@@ -337,7 +444,7 @@ static int photo_step(void *handle,int nd,double nh,double dt,double chat,const 
     const auto &fs=*p.secondary;
     std::unordered_map<double,int> sample_index;
     for(int node=0;node<ng*K;++node){
-      if(initial[node]==0)continue;
+      if(initial[node]==0 && emitted_nodes[node]==0)continue;
       const int active=p.node.size();bool present=false;
       for(size_t shell=0;shell<b.shell.size();++shell){
         const double sigma=b.sigma[shell*ng*K+node];if(sigma==0)continue;
@@ -371,6 +478,8 @@ static int photo_step(void *handle,int nd,double nh,double dt,double chat,const 
       }
       if(present || alpha>0){
         p.node.push_back(node);p.initial.push_back(initial[node]);
+        p.emitted.push_back(emitted_nodes[node]);
+        p.source_slot.push_back(emitted_nodes[node]>0 ? p.source_count++ : -1);
         p.dust_alpha.push_back(alpha);p.node_energy.push_back(b.energy[node]);
         if(phases){
           std::array<double,nphase> fraction{};
@@ -392,7 +501,7 @@ static int photo_step(void *handle,int nd,double nh,double dt,double chat,const 
     for(const auto &s:p.samples){used_energy[s.index]=true;used_energy[s.index+1]=true;}
     for(int e=0;e<ne;++e)if(used_energy[e])p.active_energy.push_back(e);
     p.fractions.resize(p.samples.size());
-    const int nn=p.node.size(),li=ns+nn,size=li+nledger+(phases?nphase_energy+nphase_moment:0);
+    const int nn=p.node.size(),li=p.ledger_base(),size=li+nledger+(phases?nphase_energy+nphase_moment:0);
     p.survival.resize(nn);
     Solver solver;solver.y=N_VNew_Serial(size);solver.tol=N_VNew_Serial(size);solver.constraints=N_VNew_Serial(size);
     require(solver.y && solver.tol && solver.constraints);
@@ -425,9 +534,7 @@ static int photo_step(void *handle,int nd,double nh,double dt,double chat,const 
     N_VConst(1.,solver.constraints); // nonnegative accepted species/tau/counters
     solver.cv=CVodeCreate(CV_BDF);require(solver.cv);
     require(CVodeInit(solver.cv,rhs,0.,solver.y)==0 && CVodeSetUserData(solver.cv,&p)==0);
-    // Paired long-interval conservation and coupled M5 runs support this
-    // relative tolerance; retain the existing per-component absolute vector.
-    require(CVodeSVtolerances(solver.cv,1e-10,solver.tol)==0 && CVodeSetConstraints(solver.cv,solver.constraints)==0);
+    require(CVodeSetConstraints(solver.cv,solver.constraints)==0);
     require(CVodeSetMaxNumSteps(solver.cv,10000)==0);
     // Keep the requested endpoint; never interpolate backwards from a
     // later step with a different gas/grain capture budget.
@@ -435,56 +542,38 @@ static int photo_step(void *handle,int nd,double nh,double dt,double chat,const 
     solver.linear=SUNLinSol_SPGMR(solver.y,PREC_LEFT,30);require(solver.linear);
     require(CVodeSetLinearSolver(solver.cv,solver.linear,nullptr)==0);
     require(CVodeSetPreconditioner(solver.cv,prec_setup,prec_solve)==0);
-    // CVODE's constraint correction can lose its final cancellation in a
-    // vanishing molecular tail (observed HCO+ = -1.7e-167 in cv_zn[0]).
-    // Check each accepted step, not only the requested endpoint. Retry a
-    // negative step from the last valid state at half its step size, with
-    // the SAME spectral nodes, chemical rates and absorption counters.
-    // No species clipping or moment reconstruction between internal steps.
-    double reached=0,accepted_time=0;
-    std::vector<double> accepted(y,y+size);
-    int retries=0;
-    for(int steps=0;accepted_time<1. && steps<10000;++steps){
-      const int result=CVode(solver.cv,1.,solver.y,&reached,CV_ONE_STEP);
-      if(result!=CV_SUCCESS && result!=CV_TSTOP_RETURN){
-        std::fprintf(stderr,"CHIMES photo CVODE failure flag=%d step=%d t=%.17g dt=%.17g\n",result,steps,accepted_time,dt);return 4;
-      }
-      bool negative=false;
-      for(int j=0;j<size;++j){
-        if(!std::isfinite(y[j]))return 51;
-        negative=negative || y[j]<0;
-      }
-      if(negative){
-        const double half=.5*(reached-accepted_time);
-        if(++retries>64 || !(half>0) || accepted_time+half==accepted_time){
-          const int j=std::min_element(y,y+size)-y;
-          std::fprintf(stderr,"CHIMES photo negative recovery index=%d value=%.17g previous=%.17g t=%.17g reached=%.17g retry=%d step=%d dt=%.17g\n",j,y[j],accepted[j],accepted_time,reached,retries,steps,dt);
-          return 51;
-        }
-        std::copy(accepted.begin(),accepted.end(),y);
-        require(CVodeReInit(solver.cv,accepted_time,solver.y)==0);
-        require(CVodeSetStopTime(solver.cv,1.)==0);
-        require(CVodeSetInitStep(solver.cv,half)==0 && CVodeSetMaxStep(solver.cv,half)==0);
-        continue;
-      }
-      if(!(reached>accepted_time) || reached>1.)return 4;
-      accepted_time=reached;std::copy(y,y+size,accepted.begin());
-      // Restore ordinary adaptive stepping after a successful recovery.
-      require(CVodeSetMaxStep(solver.cv,0.)==0);
-    }
-    if(accepted_time!=1.){
-      std::fprintf(stderr,"CHIMES photo work limit t=%.17g retries=%d dt=%.17g\n",accepted_time,retries,dt);return 4;
-    }
-    long int solver_steps=0,solver_rhs=0,solver_linear_iterations=0;
-    if(CVodeGetNumSteps(solver.cv,&solver_steps)==CV_SUCCESS &&
-       CVodeGetNumRhsEvals(solver.cv,&solver_rhs)==CV_SUCCESS &&
-       CVodeGetNumLinIters(solver.cv,&solver_linear_iterations)==CV_SUCCESS){
-      last_photo_solver_stats.steps=solver_steps;
-      last_photo_solver_stats.rhs=solver_rhs;
-      last_photo_solver_stats.linear_iterations=solver_linear_iterations;
-    }
     double new_nuclei[11],new_charge;
-    if(snrt_chimes_budget(y,new_nuclei,&new_charge))return 5;
+    for(int attempt=0;attempt<2;++attempt){
+      // A successful photo step must itself be admissible as the next
+      // step's input. Repeat the entire coupled solve with tighter error
+      // control on hydrogen drift, keeping species and capture ledgers
+      // together. Never renormalize the published chemistry in isolation.
+      if(attempt==1){
+        std::copy(old,old+ns,y);std::fill(y+ns,y+size,0.);
+        for(int j=0;j<size;++j)tol[j]=std::max(atol_floor,1e-2*tol[j]);
+        require(CVodeReInit(solver.cv,0.,solver.y)==0);
+        require(CVodeSetInitStep(solver.cv,0.)==0 && CVodeSetMaxStep(solver.cv,0.)==0);
+        require(CVodeSetStopTime(solver.cv,1.)==0);
+      }
+      require(CVodeSVtolerances(solver.cv,attempt==0 ? 1e-10 : 1e-12,solver.tol)==0);
+      const int status=advance_photo(solver,size,dt);
+      if(status!=0)return status;
+      long int steps=0,evals=0,linear_iterations=0;
+      if(CVodeGetNumSteps(solver.cv,&steps)==CV_SUCCESS &&
+         CVodeGetNumRhsEvals(solver.cv,&evals)==CV_SUCCESS &&
+         CVodeGetNumLinIters(solver.cv,&linear_iterations)==CV_SUCCESS){
+        last_photo_solver_stats.steps+=steps;
+        last_photo_solver_stats.rhs+=evals;
+        last_photo_solver_stats.linear_iterations+=linear_iterations;
+      }
+      if(snrt_chimes_budget(y,new_nuclei,&new_charge))return 5;
+      if(std::abs(new_nuclei[0]-1.)<=hydrogen_normalization_tolerance)break;
+      if(attempt==1){
+        std::fprintf(stderr,"CHIMES photo hydrogen normalization rejection initial=%.17g final=%.17g nh=%.17g dt=%.17g\n",
+                     nuclei[0],new_nuclei[0],nh,dt);
+        return 6;
+      }
+    }
     for(int e=0;e<11;++e)if(std::abs(new_nuclei[e]-nuclei[e])>1e-8*std::max(nuclei[e],1e-20)){
       std::fprintf(stderr,"CHIMES photo nuclear budget rejection element=%d initial=%.17g final=%.17g nh=%.17g dt=%.17g\n",e,nuclei[e],new_nuclei[e],nh,dt);return 6;
     }
@@ -492,13 +581,24 @@ static int photo_step(void *handle,int nd,double nh,double dt,double chat,const 
       std::fprintf(stderr,"CHIMES photo charge budget rejection initial=%.17g final=%.17g\n",charge,new_charge);return 6;
     }
     std::vector<double> survival(ng*K,1),out_n(number,number+ng*nd),out_e(energy,energy+ng*nd);
-    for(int k=0;k<nn;++k)survival[p.node[k]]=std::exp(-y[ns+k]);
+    std::array<double,ng*K> source_survival;
+    source_survival.fill(1.);
+    for(int k=0;k<nn;++k){
+      survival[p.node[k]]=std::exp(-y[ns+k]);
+      if(p.source_slot[k]>=0){
+        const double remaining=y[p.source_index(k)];
+        if(!std::isfinite(remaining) || remaining<0. || remaining>1.+1e-12)
+          return reject("emission_survival",p.node[k],remaining);
+        // Allow only roundoff at the exactly transparent endpoint.
+        source_survival[p.node[k]]=std::min(1.,remaining);
+      }
+    }
     double absorbed_n=0,absorbed_e=0;
     for(int g=0;g<ng;++g)for(int d=0;d<nd;++d){
       const int i=g*nd+d;double total_n=0,total_e=0,survive_n=0,survive_e=0;
       bool changed=false;
       for(int j=0;j<K;++j){
-        const double q=rays[i*K+j],s=survival[g*K+j],ev=b.energy[g*K+j];
+        const double q=rays.empty()?0.:rays[i*K+j],s=survival[g*K+j],ev=b.energy[g*K+j];
         total_n+=q;total_e+=q*ev;survive_n+=q*s;survive_e+=q*s*ev;
         changed=changed || (q>0 && s<1);
       }
@@ -509,6 +609,26 @@ static int photo_step(void *handle,int nd,double nh,double dt,double chat,const 
       if(changed){out_n[i]=number[i]*(survive_n/total_n);out_e[i]=energy[i]*(survive_e/total_e);}
       absorbed_n+=number[i]-out_n[i];absorbed_e+=energy[i]-out_e[i];
       if(!std::isfinite(out_n[i]) || !std::isfinite(out_e[i]) || out_n[i]<0 || out_e[i]<0)return 53;
+    }
+    if(source)for(int g=0;g<ng;++g){
+      double total_n=0.,total_e=0.,surviving_n=0.,surviving_e=0.;
+      for(int j=0;j<K;++j){
+        const int k=g*K+j;
+        const double q=emitted_nodes[k],e=q*b.energy[k],remaining=source_survival[k];
+        total_n+=q;total_e+=e;
+        surviving_n+=q*remaining;surviving_e+=e*remaining;
+      }
+      // Retain the caller's original N/E normalization, just like incident rays.
+      const double n=emitted_number[g]*(total_n>0 ? surviving_n/total_n : 1.);
+      const double e=emitted_energy[g]*(total_e>0 ? surviving_e/total_e : 1.);
+      absorbed_n+=emitted_number[g]-n;
+      absorbed_e+=emitted_energy[g]-e;
+      for(int d=0;d<nd;++d){
+        const int i=g*nd+d;const double fraction=weights[d]/source_weight;
+        out_n[i]+=fraction*n;
+        out_e[i]+=fraction*e;
+        if(!std::isfinite(out_n[i]) || !std::isfinite(out_e[i]))return 53;
+      }
     }
     std::array<double,10> budget{};
     std::array<double,ng> dust_n{},dust_e{};
@@ -528,6 +648,7 @@ static int photo_step(void *handle,int nd,double nh,double dt,double chat,const 
     }
     const double e_scale=std::max(initial_energy,1e-30);
     double n_scale=0;for(int i=0;i<ng*nd;++i)n_scale+=number[i];
+    if(source)for(int g=0;g<ng;++g)n_scale+=emitted_number[g];
     const double photon_residual=absorbed_n-budget[7]-budget[9];
     const double energy_residual=absorbed_e-budget[6]-budget[8];
     if(std::abs(photon_residual)>1e-7*std::max(n_scale,1e-30) ||
@@ -537,15 +658,18 @@ static int photo_step(void *handle,int nd,double nh,double dt,double chat,const 
         const double tau=y[ns+k],captured=-std::expm1(-tau);
         tau_min=std::min(tau_min,tau);tau_max=std::max(tau_max,tau);
         node_absorbed_n+=p.initial[k]*captured;
-        node_absorbed_e+=p.initial[k]*b.energy[p.node[k]]*captured;
+        const double source_capture=p.emitted[k]*(1.-source_survival[p.node[k]]);
+        node_absorbed_n+=source_capture;
+        node_absorbed_e+=(p.initial[k]*captured+source_capture)*b.energy[p.node[k]];
       }
       double reconstructed_n=0,reconstructed_e=0;
-      for(int i=0;i<ng*nd*K;++i){
+      for(size_t i=0;i<rays.size();++i){
         reconstructed_n+=rays[i];
         reconstructed_e+=rays[i]*b.energy[i%K+(i/(K*nd))*K];
       }
       double input_n=0,input_e=0;
       for(int i=0;i<ng*nd;++i){input_n+=number[i];input_e+=energy[i];}
+      if(source)for(int g=0;g<ng;++g){input_n+=emitted_number[g];input_e+=emitted_energy[g];}
       const double n_allowance=1e-7*std::max(n_scale,1e-30),e_allowance=1e-7*e_scale;
       std::fprintf(stderr,"CHIMES PHOTO BUDGET REJECT reason=absorbed_vs_receivers" PHOTO_CONTEXT_FORMAT
           " phases=%d active_nodes=%d nh=%.17g dt=%.17g chat=%.17g tau=[%.17g,%.17g] dN=%.17g Nallow=%.17g Nratio=%.17g dE=%.17g Eallow=%.17g Eratio=%.17g absorbedN=%.17g gasN=%.17g dustN=%.17g nodeRemovedN=%.17g absorbedE=%.17g gasE=%.17g dustE=%.17g nodeRemovedE=%.17g reconstructedN=%.17g inputN=%.17g reconstructedE=%.17g inputE=%.17g solver_steps=%lld solver_rhs=%lld solver_liniters=%lld\n",
@@ -676,4 +800,17 @@ extern "C" int snrt_chimes_band_photo_molecular_phases(void *handle,void *molecu
       static_cast<const snrt_chimes_detail::MoleculeBank*>(molecules),shield,pumping,
       old,number,energy,next,next_number,next_energy,ledger,grain_number,grain_energy,
       phase_alpha,directions,phase_energy,phase_moment);
+}
+
+extern "C" int snrt_chimes_band_photo_molecular_emission(void *handle,void *molecules,int nd,
+    double nh,double dt,double chat,const double *dust_alpha,const double *shield,double pumping,
+    const double *old,const double *number,const double *energy,double *next,
+    double *next_number,double *next_energy,double *ledger,double *grain_number,double *grain_energy,
+    const double *emitted_number,const double *emitted_energy,const double *weights){
+  if(!molecules || !dust_alpha || !grain_number || !grain_energy ||
+      !emitted_number || !emitted_energy || !weights)return 1;
+  return photo_step(handle,nd,nh,dt,chat,dust_alpha,
+      static_cast<const snrt_chimes_detail::MoleculeBank*>(molecules),shield,pumping,
+      old,number,energy,next,next_number,next_energy,ledger,grain_number,grain_energy,
+      nullptr,nullptr,nullptr,nullptr,emitted_number,emitted_energy,weights);
 }

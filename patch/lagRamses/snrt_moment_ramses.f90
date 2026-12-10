@@ -5,6 +5,8 @@ module snrt_moment_ramses
   use hydro_commons, only: uold,magnetic_energy
   use hydro_parameters, only: gamma,nvar,nvar_all,inener,idust,idust_energy,idust_species,idust_bins,ichem,dust_relative_motion, &
        idust_iron,idust_pah,idust_momentum,ndust_phase,ichimes
+  use amr_parameters, only: haardt_madau
+  use pm_parameters, only: nstar_tot
   use pm_commons, only: nsink,xsink,idsink,agn_pending_erg,headp,numbp,nextp,ptypep,PTYPE_STAR,xp,mp0,tpp,zp
   use snrt_state, only: snrt_ngroups,snrt_hydrogen_ii,snrt_helium_ii,snrt_helium_iii,snrt_neutral_fraction
   use snrt_moment_live
@@ -17,8 +19,8 @@ module snrt_moment_ramses
        snrt_group_cross_section_cm2,snrt_group_cross_section_hei_cm2,snrt_group_cross_section_heii_cm2, &
        snrt_group_edges_ev,snrt_d03_band_enabled,snrt_fe_band_enabled,snrt_node_secondaries_enabled, &
        snrt_chimes_band_enabled,snrt_chimes_cold_enabled,snrt_group_unrepresented_energy_fraction, &
-       snrt_chimes_d03_absorption_enabled, &
-       snrt_spectral_contract_diagnostic_allowed
+       snrt_chimes_d03_absorption_enabled,snrt_chimes_transition_enabled, &
+       snrt_spectral_contract_diagnostic_allowed,snrt_spectral_contract_layout_only
   use snrt_agn_source, only: snrt_c_cgs,snrt_ev_to_erg,snrt_agn_photon_budget_energy,snrt_agn_source_commit
   use snrt_agn_locator, only: snrt_agn_find_local_leaf
   use snrt_stellar_source, only: stellar_sed_enabled,stellar_photon_interval,stellar_sed_has_energy
@@ -132,12 +134,11 @@ contains
     real(dp) :: agn_source_unrepresented_energy_erg,stellar_source_photons,stellar_source_energy_erg
     real(dp) :: escape(36),projection(36),receipt(20),global_receipt(20),initial_n,final_n,initial_e,final_e
     real(dp) :: candidate_capture(5),global_candidate_capture(5)
-    real(dp) :: pair_escape,pair_projection,lo,hi,source_total_n,source_total_e
-    real(dp) :: source_unit_factor,source_receipt_n,source_receipt_e,source_check_scale
+    real(dp) :: pair_escape,pair_projection,lo,hi,source_total_n,source_total_e,source_portion
+    real(dp) :: source_unit_factor,source_receipt_n,source_receipt_e,source_check_scale,primary_distance
     real(dp) :: state_range(4),global_range(4),balance_scale(2),global_scale(2)
     integer :: nm,ng,ni,i,j,g,s,k,nsub,cell,found,grid,part,ip,ig,status,info
     integer :: n_agn_sources,n_stellar_sources
-    integer :: tile_index,tile_first,tile_last,ntile
     integer :: oldn_stride,olde_stride,oldir_stride
     ! Keep the RAMSES-side transaction large enough to amortize the native
     ! material/IR dispatch.  The backend still applies its own memory-aware
@@ -152,13 +153,14 @@ contains
     integer :: material_order_work(2*material_tile_width)
 #endif
 #endif
-    logical :: atomic_on,band_on,chimes_on
+    logical :: atomic_on,band_on,chimes_on,continuous_source,level_ir,dark_interval_trial,shortened
     character(len=16) :: perf_env,perf_all_env
     integer :: perf_status,perf_all_status
     logical :: perf_diagnostic,perf_all
     logical,save :: host_reported=.false.
 
-    ierr=0;clock0=omp_get_wtime();receipt=0;candidate_capture=0
+    ierr=0;clock0=omp_get_wtime();receipt=0;candidate_capture=0;level_ir=.true.
+    dark_interval_trial=.false.;shortened=.false.
     n_agn_sources=0;n_stellar_sources=0
     agn_source_photons=0d0;agn_source_energy_erg=0d0
     agn_source_input_energy_erg=0d0;agn_source_unrepresented_energy_erg=0d0
@@ -174,6 +176,16 @@ contains
     call get_environment_variable('SNRT_PERF_DIAGNOSTIC_ALL',perf_all_env,status=perf_all_status)
     if(perf_all_status==0)perf_all=trim(perf_all_env)/='' .and. trim(perf_all_env)/='0'
     band_on=snrt_band_enabled();chimes_on=dust_chimes_enabled()
+    continuous_source=.false.
+#if defined(DUST_LIVE) && defined(SNRT_CHIMES)
+    continuous_source=band_on.and.chimes_on.and.snrt_chimes_transition_enabled().and..not.dust_relative_motion.and. &
+         .not.dust_iron_enabled().and..not.dust_pah_enabled()
+#endif
+    if(snrt_spectral_contract_layout_only.and. &
+         (nsink>0.or..not.stellar_sed_enabled.or..not.stellar_sed_has_energy))then
+       write(*,'(A,I0)')'M_N stellar-only layout rejected sink or photon-only source on rank ',myid
+       ierr=1
+    endif
     if((band_on.and.chimes_on.and..not.snrt_chimes_band_enabled()).or. &
          (snrt_chimes_band_enabled().and..not.chimes_on))ierr=1
 #ifdef SNRT_CHIMES
@@ -216,14 +228,18 @@ contains
     ierr=max(ierr,status)
     call mn_collective_status(ierr)
     if(ierr/=0)return
+    status=merge(1,0,requires_level_ir())
+    call mn_collective_status(status)
+    level_ir=status/=0
 #endif
-    allocate(number(nm,ng,mesh%nowned),energy(nm,ng,mesh%nowned),infrared(nm,ni,mesh%nowned))
+    allocate(number(nm,ng,mesh%nowned),energy(nm,ng,mesh%nowned))
+    if(level_ir)allocate(infrared(nm,ni,mesh%nowned),source=0d0)
     allocate(rows(nvar_all,mesh%nleaf),fraction(3,mesh%nleaf),source_n(ng,mesh%nleaf),source_e(ng,mesh%nleaf))
-    number=0;energy=0;infrared=0;source_n=0;source_e=0
+    number=0;energy=0;source_n=0;source_e=0
     do i=1,mesh%nowned
        call mn_live_read(mesh%slots(i),number(:,:,i),energy(:,:,i),status)
        ierr=max(ierr,status)
-       if(ni>0)then
+       if(ni>0.and.level_ir)then
           call mn_live_ir_read(mesh%slots(i),infrared(:,:,i),status)
           ierr=max(ierr,status)
        endif
@@ -239,8 +255,10 @@ contains
     ierr=max(ierr,status)
     call mn_rollback_snapshot(energy,olde,olde_stride,status)
     ierr=max(ierr,status)
-    call mn_rollback_snapshot(infrared,oldir,oldir_stride,status)
-    ierr=max(ierr,status)
+    if(level_ir)then
+       call mn_rollback_snapshot(infrared,oldir,oldir_stride,status)
+       ierr=max(ierr,status)
+    endif
     call mn_collective_status(ierr)
     if(ierr/=0)return
     allocate(accepted(max(1,nsink)),owners(max(1,nsink)));accepted=0
@@ -387,81 +405,73 @@ contains
     enddo
     nsub=max(1,ceiling(12*chat*dt/(mesh%dx*sl)));subdt=dt/nsub
     atomic_on=dust_atomic_cooling_enabled()
-    ! Source interval is apportioned without consuming replicated AGN fuel.
-    ! MC15/SSPRK2 transport plus explicit source/material operator splitting.
-    do k=1,nsub
-       do i=1,mesh%nleaf
-          number(1,:,i)=number(1,:,i)+source_n(:,i)/nsub
-          energy(1,:,i)=energy(1,:,i)+source_e(:,i)/nsub
-       enddo
-       do g=1,ng
-          call mn_amr_advance(mn_live_basis,mesh,number(:,g,:),chat*subdt/sl, &
-               escape(1:nm),projection(1:nm),ierr)
-          if(ierr/=0)then
-             if(myid==1)write(*,*)'M_N number transport rejected level/group/substep=',lev,g,k
-             return
-          endif
-          pair_escape=escape(1);pair_projection=projection(1)
-          call mn_amr_advance(mn_live_basis,mesh,energy(:,g,:),chat*subdt/sl, &
-               escape(1:nm),projection(1:nm),ierr)
-          if(ierr/=0)then
-             if(myid==1)write(*,*)'M_N energy transport rejected level/group/substep=',lev,g,k
-             return
-          endif
-          if(band_on)then
-             lo=snrt_group_edges_ev(g);hi=snrt_group_edges_ev(g+1)
-             receipt(3)=receipt(3)+pair_escape+escape(1)
-             receipt(4)=receipt(4)+pair_projection+projection(1)
-             receipt(10)=receipt(10)+hi*pair_escape+lo*escape(1)
-             receipt(11)=receipt(11)+hi*pair_projection+lo*projection(1)
+#ifdef SNRT_CHIMES
+    if(nsub>1.and..not.level_ir.and..not.haardt_madau.and.snrt_chimes_cold_enabled())then
+       ! Storage eligibility is collective. Independently check the actual
+       ! staged source arrays and the radiation/source inventory.
+       status=0
+       if(any(source_n/=0d0).or.any(source_e/=0d0).or.initial_n/=0d0.or.initial_e/=0d0.or. &
+            source_total_n/=0d0.or.source_total_e/=0d0.or.any(receipt(13:20)/=0d0).or. &
+            stellar_source_photons/=0d0.or.stellar_source_energy_erg/=0d0.or.n_stellar_sources/=0)status=1
+       call mn_collective_status(status)
+       if(status==0)then
+          dark_interval_trial=.true.;source_portion=1d0
+          call advance_material_interval(dt,1,ierr)
+          dark_interval_trial=.false.
+          if(ierr==0)then
+             shortened=.true.
+             if(perf_diagnostic.and.myid==1)write(*,'(A,2I8)')'SNRT PERF dark material substeps level/old=',lev,nsub
+             nsub=1
           else
-             receipt(3)=receipt(3)+pair_escape;receipt(4)=receipt(4)+pair_projection
-             receipt(10)=receipt(10)+escape(1);receipt(11)=receipt(11)+projection(1)
+             if(perf_diagnostic.and.myid==1)write(*,'(A,2I8)')'SNRT PERF dark interval fallback level/status=',lev,ierr
+             ! This trial only changed level-local work arrays and receipts.
+             ! Restore them from the unpublished state before subcycling.
+             do i=1,mesh%nleaf
+                rows(:,i)=uold(mesh%cells(i),:)
+                s=mesh%slots(i)
+                fraction(:,i)=[real(snrt_hydrogen_ii(s),dp),real(snrt_helium_ii(s),dp),real(snrt_helium_iii(s),dp)]
+             enddo
+             number=0;energy=0;receipt=0;candidate_capture=0;ierr=0
           endif
-       enddo
-       do g=1,ni
-          call mn_amr_advance(mn_live_basis,mesh,infrared(:,g,:),chat*subdt/sl, &
-               escape(1:nm),projection(1:nm),ierr)
-          if(ierr/=0)then
-             write(*,*)'M_N infrared transport rejected rank/level/group/substep/code=',myid,lev,g,k,ierr, &
-                  ' M0_min/max/higher_max=',minval(infrared(1,g,:)),maxval(infrared(1,g,:)), &
-                  maxval(abs(infrared(2:nm,g,:)))
-             return
-          endif
-       enddo
-#ifdef DUST_LIVE
-       if(snrt_dust_contract_exchange_enabled)then
-          ! Prepare two tiles in one dynamic cell queue to hide rare long
-          ! CHIMES cells. Material/IR transactions still commit in 256-cell
-          ! order, without nesting their backend OpenMP teams.
-          ntile=(mesh%nleaf+2*material_tile_width-1)/(2*material_tile_width)
-          do tile_index=1,ntile
-             tile_first=(tile_index-1)*2*material_tile_width+1
-             tile_last=min(mesh%nleaf,tile_first+2*material_tile_width-1)
-             call material_tile(tile_first,tile_last,subdt,status)
-             if(status/=0)then
-                write(*,*)'M_N material tile failure rank/level/tile/substep/code=',myid,lev,tile_index,k,status
-                ierr=max(ierr,status)
-                exit
-             endif
-          enddo
-       else
-#endif
-!$omp parallel do schedule(dynamic,1) private(i,status) reduction(max:ierr)
-          do i=1,mesh%nleaf
-             call material_cell(i,subdt,status)
-             if(status/=0)then
-                write(*,*)'M_N material failure rank/level/cell/substep/code=',myid,lev,mesh%cells(i),k,status
-                ierr=max(ierr,status)
-             endif
-          enddo
-!$omp end parallel do
-#ifdef DUST_LIVE
        endif
+    endif
 #endif
-       call mn_collective_status(ierr)
-       if(ierr/=0)return
-    enddo
+    if(.not.shortened)then
+       ! Static D03/CHIMES absorbs isotropic emission continuously in the local
+       ! material update between two primary transport half-steps. Other
+       ! receivers use the time-centered boundary doses.
+       source_portion=1d0/real(nsub,dp)
+       primary_distance=chat*subdt/sl
+       if(continuous_source)then
+          primary_distance=0.5d0*primary_distance
+       else
+          call add_primary_source(0.5d0*source_portion)
+       endif
+       do k=1,nsub
+          if(k>1.and..not.continuous_source)call add_primary_source(source_portion)
+          call transport_primary(primary_distance)
+          if(ierr/=0)return
+          if(level_ir)then
+             do g=1,ni
+                call mn_amr_advance(mn_live_basis,mesh,infrared(:,g,:),chat*subdt/sl, &
+                     escape(1:nm),projection(1:nm),ierr)
+                if(ierr/=0)then
+                   write(*,*)'M_N infrared transport rejected rank/level/group/substep/code=',myid,lev,g,k,ierr, &
+                        ' M0_min/max/higher_max=',minval(infrared(1,g,:)),maxval(infrared(1,g,:)), &
+                        maxval(abs(infrared(2:nm,g,:)))
+                   return
+                endif
+             enddo
+          endif
+          call advance_material_interval(subdt,k,ierr)
+          if(ierr/=0)return
+          if(continuous_source)then
+             call transport_primary(primary_distance)
+             if(ierr/=0)return
+          endif
+       enddo
+       if(.not.continuous_source)call add_primary_source(0.5d0*source_portion)
+    endif
     ! Global number AND actual radiation energy accounting, before any
     ! material publication. Numerical closure receipts are not matter heat.
     final_n=0;final_e=0
@@ -513,7 +523,7 @@ contains
        call mn_live_write(mesh%slots(i),number(:,:,i),energy(:,:,i),status,reserve_only=.true.)
        if(status/=0)write(*,*)'M_N photon reservation failed rank/slot/code=',myid,mesh%slots(i),status
        ierr=max(ierr,status)
-       if(ni>0)then
+       if(ni>0.and.level_ir)then
           call mn_live_ir_write(mesh%slots(i),infrared(:,:,i),status,reserve_only=.true.)
           if(status/=0)write(*,*)'M_N IR reservation failed rank/slot/code=',myid,mesh%slots(i),status
           ierr=max(ierr,status)
@@ -528,7 +538,7 @@ contains
        call mn_live_write(mesh%slots(i),number(:,:,i),energy(:,:,i),status)
        if(status/=0)write(*,*)'M_N photon publication failed rank/slot/code=',myid,mesh%slots(i),status
        ierr=max(ierr,status)
-       if(ni>0)then
+       if(ni>0.and.level_ir)then
           call mn_live_ir_write(mesh%slots(i),infrared(:,:,i),status)
           if(status/=0)write(*,*)'M_N IR publication failed rank/slot/code=',myid,mesh%slots(i),status
           ierr=max(ierr,status)
@@ -540,7 +550,7 @@ contains
        do i=1,mesh%nowned
           call mn_live_write(mesh%slots(i),oldn(:,:,1+(i-1)*oldn_stride), &
                olde(:,:,1+(i-1)*olde_stride),status)
-          if(ni>0)call mn_live_ir_write(mesh%slots(i),oldir(:,:,1+(i-1)*oldir_stride),status)
+          if(ni>0.and.level_ir)call mn_live_ir_write(mesh%slots(i),oldir(:,:,1+(i-1)*oldir_stride),status)
        enddo
        return
     endif
@@ -557,7 +567,7 @@ contains
        state_range(1)=maxval(fraction(1,:));state_range(2)=maxval(rows(5,:))
 #ifdef DUST_LIVE
        state_range(3)=maxval(rows(idust_energy,:))
-       state_range(4)=maxval(sum(infrared(1,:,:),dim=1))
+       if(level_ir)state_range(4)=maxval(sum(infrared(1,:,:),dim=1))
 #endif
     endif
     global_range=state_range
@@ -568,6 +578,7 @@ contains
     endif
 #endif
     if(myid==1)then
+       if(perf_diagnostic.and..not.level_ir)write(*,'(A,I0)')'SNRT PERF IR level storage omitted: level=',lev
        write(*,'(A,3I8,A,F12.3)')' SNRT_MN_COMMIT level/order/substeps=',lev,mn_live_basis%order,nsub, &
             ' wall=',omp_get_wtime()-clock0
        write(*,'(A,8ES22.13)')' SNRT_MN_LEDGER source/absorbed/escaped/projection/residual/gas_heat/dust_heat/N=', &
@@ -588,6 +599,112 @@ contains
             mn_cpu_closures,mn_gpu_closures,mn_cpu_faces,mn_gpu_faces
     endif
   contains
+#ifdef DUST_LIVE
+    logical function requires_level_ir()
+      integer :: leaf,cell
+
+      ! Keep the exact same material tile and CHIMES substeps. Before the
+      ! first sources and grains, absent IR stays zero and needs only tile
+      ! scratch. A single active rank or a slab on another level opts every
+      ! rank back into the ordinary transport and publication path.
+      requires_level_ir=.true.
+      if(.not.(continuous_source.and.cosmo.and.snrt_dust_contract_exchange_enabled))return
+      if(snrt_dust_contract_version/=4)return
+      if(.not.dust_material_composition_enabled().or..not.dust_optics_enabled())return
+      if(dust_relative_motion.or.dust_sublimation_rt_enabled().or.dust_iron_enabled().or.dust_pah_enabled())return
+      if(nstar_tot/=0.or.nsink/=0.or.mn_live_has_radiation_storage())return
+      if(min(idust,idust_energy,idust_species,idust_bins)<1.or. &
+           max(idust,idust_energy,idust_species+1,idust_bins+3)>nvar)return
+      do leaf=1,mesh%nleaf
+         cell=mesh%cells(leaf)
+         if(uold(cell,idust)/=0d0.or.uold(cell,idust_energy)/=0d0) return
+         if(any(uold(cell,idust_species:idust_species+1)/=0d0))return
+         if(any(uold(cell,idust_bins:idust_bins+3)/=0d0))return
+      enddo
+      requires_level_ir=.false.
+    end function
+#endif
+
+    subroutine advance_material_interval(interval,substep,interval_error)
+      real(dp),intent(in) :: interval
+      integer,intent(in) :: substep
+      integer,intent(out) :: interval_error
+      integer :: i,status,ntile,tile_index,tile_first,tile_last
+      interval_error=0
+#ifdef DUST_LIVE
+       if(snrt_dust_contract_exchange_enabled)then
+          ! Prepare two tiles in one dynamic cell queue to hide rare long
+          ! CHIMES cells. Material/IR transactions still commit in 256-cell
+          ! order, without nesting their backend OpenMP teams.
+          ntile=(mesh%nleaf+2*material_tile_width-1)/(2*material_tile_width)
+          do tile_index=1,ntile
+             tile_first=(tile_index-1)*2*material_tile_width+1
+             tile_last=min(mesh%nleaf,tile_first+2*material_tile_width-1)
+             call material_tile(tile_first,tile_last,interval,status)
+             if(status/=0)then
+                if(.not.dark_interval_trial)write(*,*)'M_N material tile failure rank/level/tile/substep/code=', &
+                     myid,lev,tile_index,substep,status
+                interval_error=max(interval_error,status)
+                exit
+             endif
+          enddo
+       else
+#endif
+!$omp parallel do schedule(dynamic,1) private(i,status) reduction(max:interval_error)
+          do i=1,mesh%nleaf
+             call material_cell(i,interval,status)
+             if(status/=0)then
+                write(*,*)'M_N material failure rank/level/cell/substep/code=',myid,lev,mesh%cells(i),substep,status
+                interval_error=max(interval_error,status)
+             endif
+          enddo
+!$omp end parallel do
+#ifdef DUST_LIVE
+       endif
+#endif
+       call mn_collective_status(interval_error)
+    end subroutine
+
+    subroutine transport_primary(distance)
+      real(dp),intent(in) :: distance
+      real(dp) :: lo,hi
+      integer :: g
+      do g=1,ng
+         call mn_amr_advance(mn_live_basis,mesh,number(:,g,:),distance, &
+              escape(1:nm),projection(1:nm),ierr)
+         if(ierr/=0)then
+            if(myid==1)write(*,*)'M_N number transport rejected level/group/substep=',lev,g,k
+            return
+         endif
+         pair_escape=escape(1);pair_projection=projection(1)
+         call mn_amr_advance(mn_live_basis,mesh,energy(:,g,:),distance, &
+              escape(1:nm),projection(1:nm),ierr)
+         if(ierr/=0)then
+            if(myid==1)write(*,*)'M_N energy transport rejected level/group/substep=',lev,g,k
+            return
+         endif
+         if(band_on)then
+            lo=snrt_group_edges_ev(g);hi=snrt_group_edges_ev(g+1)
+            receipt(3)=receipt(3)+pair_escape+escape(1)
+            receipt(4)=receipt(4)+pair_projection+projection(1)
+            receipt(10)=receipt(10)+hi*pair_escape+lo*escape(1)
+            receipt(11)=receipt(11)+hi*pair_projection+lo*projection(1)
+         else
+            receipt(3)=receipt(3)+pair_escape;receipt(4)=receipt(4)+pair_projection
+            receipt(10)=receipt(10)+escape(1);receipt(11)=receipt(11)+projection(1)
+         endif
+      enddo
+    end subroutine
+
+    subroutine add_primary_source(portion)
+      real(dp),intent(in) :: portion
+      integer :: leaf
+      do leaf=1,mesh%nleaf
+         number(1,:,leaf)=number(1,:,leaf)+portion*source_n(:,leaf)
+         energy(1,:,leaf)=energy(1,:,leaf)+portion*source_e(:,leaf)
+      enddo
+    end subroutine
+
     subroutine inventory(n,e,total_n,total_e)
       real(dp),intent(in)::n(:,:),e(:,:)
       real(dp),intent(out)::total_n,total_e
@@ -651,6 +768,7 @@ contains
 #ifdef SNRT_CHIMES
       real(dp)::chemical(chimes_ns),elements(11),next_photons(snrt_ngroups),old_photons(snrt_ngroups), &
            photo_ledger(11),gn(snrt_ngroups),ge(snrt_ngroups),fe_ledger(8)
+      real(dp)::emitted_n(snrt_ngroups),emitted_e(snrt_ngroups)
 #endif
       type(snrt_thermochemistry_result) :: chemistry
       integer :: iteration,q,a,b,nb,jj,picard_ierr,anderson_accepts
@@ -725,7 +843,8 @@ contains
       status=1;rho=rows(1,index);start=fraction(:,index);guess=start;solid_fe=0
       uv_first_before=0;ir_first_before=0;radiation_impulse=0;gas_impulse=0;gas_work=0
 #ifdef DUST_LIVE
-      ir_first_before=[-sum(infrared(3,:,index)),-sum(infrared(4,:,index)),sum(infrared(2,:,index))]/sqrt(3d0)
+      if(level_ir) &
+           ir_first_before=[-sum(infrared(3,:,index)),-sum(infrared(4,:,index)),sum(infrared(2,:,index))]/sqrt(3d0)
 #endif
       old_row=rows(:,index)
       nonthermal=.5d0*sum(rows(2:4,index)**2)/rho+magnetic_energy(rows(:,index))
@@ -856,9 +975,10 @@ contains
          nn=number(:,:,index);ee=energy(:,:,index)
          uv_first_before=[-sum(ee(3,:)),-sum(ee(4,:)),sum(ee(2,:))]/sqrt(3d0)
          available=[hcode*(1-start(1)),hecode*(1-start(2)-start(3)),hecode*start(2)]
-         call opacity_hhe(start,guess,hcode,hecode,cell_dt,tau)
          if(chimes_on)then
             tau=0;available=0
+         else
+            call opacity_hhe(start,guess,hcode,hecode,cell_dt,tau)
          endif
          if(snrt_chimes_band_enabled())then
             an=0;ae=0;af=0
@@ -974,9 +1094,16 @@ contains
 #ifdef SNRT_CHIMES
       if(chimes_on)then
          if(snrt_chimes_band_enabled())then
-            call angular_read(nn,ee,rn,re,status)
+            call angular_read(nn,ee,rn,re,status,density_unit=snh)
             if(status/=0)return
-            rn=rn*snh;re=re*snh;pn=rn;pe=re;photo_ledger=0;gn=0;ge=0;ph_e=0;ph_p=0
+            pn=rn;pe=re;photo_ledger=0;gn=0;ge=0;ph_e=0;ph_p=0
+            emitted_n=0;emitted_e=0
+            if(continuous_source)then
+               ! source_n/e are the nonnegative upper/lower endpoint weights.
+               emitted_n=(source_n(:,index)+source_e(:,index))*(snh*source_portion)
+               emitted_e=(snrt_group_edges_ev(2:ng+1)*source_n(:,index)+ &
+                    snrt_group_edges_ev(1:ng)*source_e(:,index))*(snh*source_portion)
+            endif
             if(snrt_chimes_d03_absorption_enabled().and.snrt_spectral_contract_diagnostic_allowed.and. &
                  .not.snrt_chimes_cold_enabled())then
                call chimes_live_band_dust_stage(mesh%cells(index),sd,sv,cell_dt,mesh%dx*sl,old_temperature,chat_factor, &
@@ -989,10 +1116,15 @@ contains
                   call chimes_live_cold_stage(mesh%cells(index),sd,sv,cell_dt,mesh%dx*sl,old_temperature,chat_factor, &
                        mn_live_basis%nq,rn,re,chemical,total_chemical_energy,pn,pe,photo_ledger,gn,ge,status,events, &
                        staged_row=rows(:,index),directions=mn_live_basis%direction,phase_energy=ph_e,phase_moment=ph_p)
+               else if(any(emitted_n>0))then
+                  call chimes_live_cold_stage(mesh%cells(index),sd,sv,cell_dt,mesh%dx*sl,old_temperature,chat_factor, &
+                       mn_live_basis%nq,rn,re,chemical,total_chemical_energy,pn,pe,photo_ledger,gn,ge,status, &
+                       staged_row=rows(:,index),emitted_number=emitted_n,emitted_energy=emitted_e, &
+                       emission_weights=mn_live_basis%weight)
                else
                   call chimes_live_cold_stage(mesh%cells(index),sd,sv,cell_dt,mesh%dx*sl,old_temperature,chat_factor, &
                        mn_live_basis%nq,rn,re,chemical,total_chemical_energy,pn,pe,photo_ledger,gn,ge,status, &
-                       staged_row=rows(:,index))
+                       staged_row=rows(:,index),dark_interval_trial=dark_interval_trial)
                endif
                an(4,:)=gn/snh;ae(4,:)=ge/snh
                primary_spectrum(:,1)=ge*snrt_ev_to_erg;primary=sum(primary_spectrum)
@@ -1004,8 +1136,8 @@ contains
             if(status/=0)return
             ! The native chemical receiver owns ALL primary absorption.
             ! Keep its dust channel separate; gas has many species, not just HHe.
-            an(1,:)=sum(rn-pn,dim=1)/snh-an(4,:)
-            ae(1,:)=sum(re-pe,dim=1)/snh-ae(4,:)
+            an(1,:)=(sum(rn-pn,dim=1)+emitted_n)/snh-an(4,:)
+            ae(1,:)=(sum(re-pe,dim=1)+emitted_e)/snh-ae(4,:)
             call angular_write(pn/snh,pe/snh,nn,ee,projection_n,projection_e,status)
             if(status/=0)return
          else
@@ -1115,9 +1247,9 @@ contains
          endif
          primary=sum(primary_spectrum)
          if(snrt_dust_contract_scattering_enabled)then
-            call angular_read(nn,ee,rn,re,status)
+            call angular_read(nn,ee,rn,re,status,density_unit=snh)
             if(status/=0)return
-            rn=rn*snh;re=re*snh;work=0
+            work=0
 #ifdef SNRT_CHIMES
             if(snrt_chimes_cold_enabled())then
                call chimes_live_grain_scatter(mn_live_basis%nq,rn,re,phase_next(:,:,1),phase_mass(:,1), &
@@ -1238,7 +1370,8 @@ contains
       uv_first_after=[-sum(ee(3,:)),-sum(ee(4,:)),sum(ee(2,:))]/sqrt(3d0)
       ir_first_after=ir_first_before
 #ifdef DUST_LIVE
-      ir_first_after=[-sum(infrared(3,:,index)),-sum(infrared(4,:,index)),sum(infrared(2,:,index))]/sqrt(3d0)
+      if(level_ir) &
+           ir_first_after=[-sum(infrared(3,:,index)),-sum(infrared(4,:,index)),sum(infrared(2,:,index))]/sqrt(3d0)
 #endif
       radiation_impulse=((uv_first_before-uv_first_after)*snh*snrt_ev_to_erg+ &
            ir_first_before-ir_first_after)/snrt_c_cgs
@@ -1487,7 +1620,8 @@ contains
          if(material_codes_work(j)==0_c_int.and.material_packet_work(j)%valid)cycle
          status=int(material_codes_work(j))
          if(status==0)status=1
-         write(*,*)'M_N material preparation rejected cell/status=',mesh%cells(first+j-1),status
+         if(.not.dark_interval_trial) &
+              write(*,*)'M_N material preparation rejected cell/status=',mesh%cells(first+j-1),status
          deallocate(material_packet_work,material_codes_work)
          return
       enddo
@@ -1632,7 +1766,7 @@ contains
       tile_ir=0;tile_projection=0;tile_transfer=0;tile_temperature=0
       do j=1,nc
          tile_cells(j)=packet(j)%cell;tile_slots(j)=packet(j)%slot
-         tile_ir(:,:,j)=infrared(:,:,packet(j)%index)
+         if(level_ir)tile_ir(:,:,j)=infrared(:,:,packet(j)%index)
          tile_density(j)=packet(j)%density;tile_primary(j)=packet(j)%primary
          tile_old(j)=packet(j)%material;tile_capacity(j)=packet(j)%capacity
          tile_material(j)=packet(j)%material;tile_gas_energy(j)=packet(j)%gas_energy(1)
@@ -1706,12 +1840,18 @@ contains
          write(*,*)'M_N dust/IR tile transaction rejected first/last/code=',first,last,status
          return
       endif
+      if(.not.level_ir)then
+         if(any(tile_ir/=0d0))then
+            write(*,*)'M_N unexpected IR in source-free material tile first/last=',first,last
+            status=1;return
+         endif
+      endif
       perf_stage=omp_get_wtime()
 
       do j=1,nc
          packet(j)%material_next=tile_material(j);packet(j)%temperature=tile_temperature(j)
          packet(j)%irproj=tile_projection(:,:,j);packet(j)%transfer(1)=tile_transfer(j)
-         infrared(:,:,packet(j)%index)=tile_ir(:,:,j)
+         if(level_ir)infrared(:,:,packet(j)%index)=tile_ir(:,:,j)
          if(allocated(packet(j)%sub_next))packet(j)%sub_next(:,1)=tile_sub_next(:,j)
          if(allocated(packet(j)%pah_number))packet(j)%pah_number(:,1)=tile_pah(:,j)
          if(allocated(packet(j)%phase_next))packet(j)%phase_next(:,:,1)=tile_phase_momentum(:,:,j)
@@ -1733,12 +1873,15 @@ contains
     end subroutine
 #endif
 
-    subroutine angular_read(n,e,rn,re,status)
+    subroutine angular_read(n,e,rn,re,status,density_unit)
       real(dp),intent(in)::n(:,:),e(:,:)
       real(dp),intent(out)::rn(:,:),re(:,:)
       integer,intent(out)::status
-      real(dp)::a(mn_live_basis%nq),b(mn_live_basis%nq),hint(nm-1)
+      real(dp),optional,intent(in)::density_unit
+      real(dp)::a(mn_live_basis%nq),b(mn_live_basis%nq),hint(nm-1),weight(mn_live_basis%nq)
       integer::q
+      weight=mn_live_basis%weight
+      if(present(density_unit))weight=weight*density_unit
       do q=1,ng
          hint=0
          call mn_reconstruct(mn_live_basis,n(:,q),a,status,dual_hint=hint)
@@ -1746,12 +1889,15 @@ contains
          call mn_reconstruct(mn_live_basis,e(:,q),b,status,dual_hint=hint)
          if(status/=0)call mn_reconstruct(mn_live_basis,e(:,q),b,status)
          if(status/=0)return
+         ! In a spectral band, scale the nonnegative endpoint populations
+         ! before forming N and E. If both populations round to zero, both
+         ! moments vanish together even in extreme angular tails.
+         a=a*weight;b=b*weight
          if(band_on)then
             call mn_band_join(a,b,snrt_group_edges_ev(q),snrt_group_edges_ev(q+1),rn(:,q),re(:,q))
          else
             rn(:,q)=a;re(:,q)=b
          endif
-         rn(:,q)=rn(:,q)*mn_live_basis%weight;re(:,q)=re(:,q)*mn_live_basis%weight
       enddo
     end subroutine
 

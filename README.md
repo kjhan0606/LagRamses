@@ -318,6 +318,26 @@ is experimental, not a demonstrated production speedup; CPU remains the
 default. See the [native runtime guide](./simulation/snrt/NATIVE_RUNTIME.md)
 for requirements and current numerical/performance limits.
 
+Set `SNRT_CHIMES_PRIMORDIAL_IGM=1` to enable the reference thermal
+extension for 1--10 K diffuse primordial gas in cosmological CHIMES
+transition calculations. It requires the UV background and relative dust
+motion to be disabled. Use a physical initial electron abundance for CMB
+Compton exchange. The extension evolves hydrogen case-B recombination and
+uses the existing photon absorption transaction, including D03 opacity for
+trace dust. Its admission bounds are nH <= 0.03 cm^-3, total heavy-element
+nuclei per H <= 1e-8, H II per H <= 0.02, ionized He per H <= 1e-8,
+molecules per H <= 1e-4, and dust mass and surface area no greater than
+1e-8 of their Milky Way normalizations. Below 10 K with illumination, it
+requires the total molecular column to be at most 1e12 cm^-2, so that
+optically thin molecular rates apply. Either direction of a 10 K crossing
+hands off only the remaining dark interval, without repeating photoabsorption.
+Apply [the lower-root patch](simulation/snrt/data/chimes_low_temperature_root.patch)
+after `chimes_native_receiver.patch` and rebuild the CHIMES library before
+enabling this extension. The bidirectional model has a distinct CHIMES
+restart identity and must be enabled consistently across restarts.
+New cosmological HDF5 checkpoints store the proper-time endpoint used by
+stellar source intervals. Earlier files reconstruct it from the FRW table.
+
 For experimental CHIMES worker assignment comparisons,
 `SNRT_CHIMES_GPU_WORKER=thread0` permits only OpenMP worker 0 to submit
 reaction batches to CUDA; other workers compute chemistry on the CPU.

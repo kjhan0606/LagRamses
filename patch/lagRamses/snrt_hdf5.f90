@@ -12,6 +12,7 @@ module snrt_hdf5
   use snrt_stellar_source, only: stellar_sed_enabled, stellar_sed_identity
   use snrt_spectral_contract, only: snrt_spectral_contract_source_sha256, &
        snrt_spectral_contract_source_commit_binding, snrt_spectral_contract_approval_id, &
+       snrt_spectral_contract_layout_only, &
        snrt_spectral_contract_group_edges_sha256, snrt_spectral_contract_status, &
        snrt_group_set_id, &
        snrt_spectral_contract_fraction_semantics,snrt_band_enabled,snrt_band_model,snrt_band_kind, &
@@ -315,6 +316,8 @@ contains
        if(snrt_band_enabled())primary_units='photon CODE density real SH endpoint weights A/B'
        ir_units='erg/cm3 real SH moments'
     endif
+    ! Keep stellar-only checkpoints distinct from source-bound pilot runs.
+    if(snrt_spectral_contract_layout_only)version=version+2000
     legacy_number_only=.false.
     snrt_checkpoint_file_width=snrt_checkpoint_cell_width
     names=[character(len=20)::'source_sha256','source_commit','approval','edges_sha256', &

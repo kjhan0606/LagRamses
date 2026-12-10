@@ -37,6 +37,7 @@ module snrt_chimes_runtime
   real(dp),parameter::mass_number(11)=[1d0,4d0,12d0,14d0,16d0,20d0,24d0,28d0,32d0,40d0,56d0]
   logical,save::ready=.false.
   logical,save::capture_one_enabled=.false.
+  logical,save::primordial_igm_enabled=.false.
   integer,save::capture_one_done=0
   type(c_ptr),save::band_handle=c_null_ptr
   type(c_ptr),save::molecular_handle=c_null_ptr
@@ -101,7 +102,7 @@ contains
   subroutine chimes_live_initialize(ierr)
     integer,intent(out)::ierr
     character(len=500)::main,dir,paths(chimes_ng)
-    character(len=16)::capture_env
+    character(len=16)::capture_env,primordial_env
     character(len=2)::number
     integer::i,n,status,nreaction,nshell
     character(len=64)::bank_hash
@@ -116,6 +117,18 @@ contains
        if(ierr/=0)return
     endif
     ierr=1
+    call get_environment_variable('SNRT_CHIMES_PRIMORDIAL_IGM',primordial_env,status=status)
+    primordial_igm_enabled=.false.
+    if(status/=1)then
+       if(status/=0.or.(trim(primordial_env)/='0'.and.trim(primordial_env)/='1'))return
+       primordial_igm_enabled=trim(primordial_env)=='1'
+    endif
+    if(primordial_igm_enabled)then
+       if(.not.cosmo.or.haardt_madau.or..not.snrt_chimes_transition_enabled().or.dust_dynamics_enabled())then
+          if(myid==1)write(*,*)'SNRT_CHIMES_PRIMORDIAL_IGM requires cosmology, no UV background and static dust transition chemistry'
+          return
+       endif
+    endif
     call get_environment_variable('SNRT_CHIMES_MAIN_DATA',main,length=n,status=status)
     if(status/=0.or.n<1.or.n>=len(main))return
     call get_environment_variable('SNRT_CHIMES_GROUP_DIR',dir,length=n,status=status)
@@ -177,6 +190,10 @@ contains
     endif
     if(ierr==0.and.snrt_chimes_transition_enabled())then
        if(chimes_transition_supported()/=1)ierr=1
+       if(primordial_igm_enabled.and.chimes_primordial_boundary_supported()/=1)then
+          if(myid==1)write(*,*)'SNRT_CHIMES_PRIMORDIAL_IGM requires chimes_low_temperature_root.patch'
+          ierr=1
+       endif
     endif
     if(ierr==0)then
        capture_env=''
@@ -203,6 +220,7 @@ contains
     if(snrt_chimes_band_enabled())values(chimes_live_identity_n-3)=5d0
     if(snrt_chimes_cold_enabled())values(chimes_live_identity_n-3)=6d0
     if(snrt_chimes_transition_enabled())values(chimes_live_identity_n-3)=7d0
+    if(primordial_igm_enabled)values(chimes_live_identity_n-3)=9d0
   end subroutine
 
   subroutine chimes_cell_state(cell,grains,state,elements,ierr,previous_state,metallic_iron,pah_hc, &
@@ -584,25 +602,27 @@ contains
 
   subroutine chimes_live_cold_stage(cell,sd,sv,dt,length,td,chat,nd,number,radiation_energy, &
        state,energy,next_number,next_energy,ledger,grain_number,grain_energy,ierr,event_info, &
-       staged_row,directions,phase_energy,phase_moment)
+       staged_row,directions,phase_energy,phase_moment,emitted_number,emitted_energy,emission_weights,dark_interval_trial)
     integer,intent(in)::cell,nd
     real(dp),intent(in)::sd,sv,dt,length,td,chat,number(nd,chimes_ng),radiation_energy(nd,chimes_ng)
     real(dp),intent(inout)::state(chimes_ns),energy,next_number(nd,chimes_ng),next_energy(nd,chimes_ng),ledger(11)
     real(dp),intent(inout)::grain_number(chimes_ng),grain_energy(chimes_ng)
     integer,intent(out)::ierr
     real(dp),optional,intent(inout)::event_info(2)
+    logical,optional,intent(in)::dark_interval_trial
     real(dp),optional,intent(in)::staged_row(:),directions(3,nd)
+    real(dp),optional,intent(in)::emitted_number(chimes_ng),emitted_energy(chimes_ng),emission_weights(nd)
     real(dp),optional,intent(inout)::phase_energy(chimes_ng,4),phase_moment(3,4)
     ierr=1
     if(.not.snrt_chimes_cold_enabled())return
     call chimes_live_molecular_stage(cell,band_handle,molecular_handle,sd,sv,dt,length,td,chat,nd, &
          number,radiation_energy,state,energy,next_number,next_energy,ledger,grain_number,grain_energy,ierr,event_info, &
-         staged_row,directions,phase_energy,phase_moment)
+         staged_row,directions,phase_energy,phase_moment,emitted_number,emitted_energy,emission_weights,dark_interval_trial)
   end subroutine
 
   subroutine chimes_live_molecular_stage(cell,atomic_bank,molecular_bank,sd,sv,dt,length,td,chat,nd, &
        number,radiation_energy,state,energy,next_number,next_energy,ledger,grain_number,grain_energy,ierr,event_info, &
-       staged_row,directions,phase_energy,phase_moment)
+       staged_row,directions,phase_energy,phase_moment,emitted_number,emitted_energy,emission_weights,dark_interval_trial)
     ! Caller-owned handles must be loaded/bound before threaded cell work.
     ! This adapter does not select a model or publish uold/radiation. The
     ! driver must disable transport absorption and stage IR before commit.
@@ -613,7 +633,9 @@ contains
     real(dp),intent(inout)::grain_number(chimes_ng),grain_energy(chimes_ng)
     integer,intent(out)::ierr
     real(dp),optional,intent(inout)::event_info(2)
+    logical,optional,intent(in)::dark_interval_trial
     real(dp),optional,intent(in)::staged_row(:),directions(3,nd)
+    real(dp),optional,intent(in)::emitted_number(chimes_ng),emitted_energy(chimes_ng),emission_weights(nd)
     real(dp),optional,intent(inout)::phase_energy(chimes_ng,4),phase_moment(3,4)
     real(dp)::alpha_phase(128,chimes_ng,4),phase_e(chimes_ng,4),phase_p(3,4)
     real(dp)::old(chimes_ns),elements(11),new(chimes_ns),controls(9),bins(4),grains(2),alpha(128,chimes_ng)
@@ -634,6 +656,7 @@ contains
     if(dust_dynamics_enabled().and..not.snrt_chimes_transition_enabled())return
     if(dust_dynamics_enabled().and..not.present(staged_row))return
     if(present(directions).neqv.dust_dynamics_enabled())return
+    if(present(emitted_number).and.dust_dynamics_enabled())return
     if(present(phase_energy).neqv.dust_dynamics_enabled())return
     if(present(phase_moment).neqv.dust_dynamics_enabled())return
     if(idust<1.or.idust_bins<1.or.idust_bins+3>nvar.or.idust_species<1.or.idust_species+1>nvar)return
@@ -723,7 +746,12 @@ contains
     ierr=chimes_cell_band_cold_molecular(atomic_bank,molecular_bank,nd,controls,elements/elements(1), &
          old/elements(1),alpha,number,radiation_energy,t,new,pn,pe,budget,gn,ge, &
          transition=snrt_chimes_transition_enabled(),event_info=events,debug_rank=myid,debug_cell=cell, &
-         solid_charge=normalized_solid_charge)
+         solid_charge=normalized_solid_charge,emitted_number=emitted_number,emitted_energy=emitted_energy, &
+         emission_weights=emission_weights,dark_interval_trial=dark_interval_trial, &
+         primordial_igm=primordial_igm_enabled)
+    endif
+    if(present(dark_interval_trial))then
+       if(dark_interval_trial.and.ierr/=0)return
     endif
     if(ierr/=0)then
        receiver_status=ierr

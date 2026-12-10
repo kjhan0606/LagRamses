@@ -224,6 +224,11 @@ subroutine make_grid_coarse(ind_cell,ibound,boundary_region)
   endif
   if(allocated(grid_level)) grid_level(ind_grid_son) = 1
 
+  ! Newly allocated or recycled cells start as leaves.
+  do j=1,twotondim
+     son(ICELL_OF(ind_grid_son,j))=0
+  end do
+
   ! Connect to father cell
   son(ind_cell)=ind_grid_son
   father(ind_grid_son)=ind_cell
@@ -771,6 +776,13 @@ subroutine make_grid_fine(ind_grid,ind_cell,ind,ilevel,nn,ibound,boundary_region
         grid_level(ind_grid_son(i)) = ilevel
      end do
   endif
+
+  ! Newly allocated or recycled cells start as leaves.
+  do j=1,twotondim
+     do i=1,nn
+        son(ICELL_OF(ind_grid_son(i),j))=0
+     end do
+  end do
 
   ! Connect new grids to father cells
   do i=1,nn

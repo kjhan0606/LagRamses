@@ -70,6 +70,17 @@ int snrt_chimes_band_photo_molecular_groups(void *handle,void *molecules,int dir
     const double *abundance,const double *number,const double *energy,
     double *next_abundance,double *next_number,double *next_energy,double *ledger,
     double *grain_number,double *grain_energy);
+// Uniform isotropic emission over dt in addition to the incoming rays.
+// Each emitted total is per group (number/cm3 and eV/cm3). Positive quadrature
+// weights distribute unabsorbed emission to the same direction-integrated
+// layout as the incoming rays. The existing gas and grain ledgers include the
+// capture of both populations. This entry does not include moving grain phases.
+int snrt_chimes_band_photo_molecular_emission(void *handle,void *molecules,int directions,
+    double nH,double dt,double c_hat,const double *dust_alpha,const double *shield,double pumping,
+    const double *abundance,const double *number,const double *energy,
+    double *next_abundance,double *next_number,double *next_energy,double *ledger,
+    double *grain_number,double *grain_energy,const double *emitted_number,
+    const double *emitted_energy,const double *weights);
 // Same group outputs plus four frozen grain-phase capture ledgers. Appended
 // phase_alpha is C [phase][group][128 nodes], Fortran (128,NG,4), in cm^-1;
 // every entry is nonnegative and its phase sum must match dust_alpha at

@@ -18,8 +18,22 @@ module snrt_moment_live
   public :: mn_live_initialize,mn_live_reserve,mn_live_clear,mn_live_read,mn_live_write
   public :: mn_live_pack,mn_live_unpack,mn_live_validate,mn_live_ir_read,mn_live_ir_write
   public :: mn_live_ir_pack,mn_live_ir_unpack,mn_live_ir_expand
-  public :: mn_rollback_snapshot
+  public :: mn_rollback_snapshot,mn_live_has_radiation_storage
 contains
+  logical function mn_live_has_radiation_storage()
+    integer :: block
+    ! An allocated slab can contain moments on any level. Treat even a
+    ! previously allocated but now empty slab as requiring the full path.
+    mn_live_has_radiation_storage=.false.
+    if(.not.allocated(slabs))return
+    do block=1,size(slabs)
+       if(allocated(slabs(block)%primary).or.allocated(slabs(block)%ir))then
+          mn_live_has_radiation_storage=.true.
+          return
+       endif
+    enddo
+  end function
+
   subroutine mn_rollback_snapshot(values,saved,stride,ierr)
     ! Lossless transaction backup. A wholly zero field needs one zero cell,
     ! otherwise preserve every cell. Restore column 1+(cell-1)*stride.

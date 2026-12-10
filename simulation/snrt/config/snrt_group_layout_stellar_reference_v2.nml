@@ -1,0 +1,15 @@
+! Nine-group layout for sink-free M5 with stellar photon number and energy.
+! This is a reference-control fixture for the existing kind7 receiver.
+&snrt_group_contract
+ contract_version=2,
+ contract_status='reference_control',
+ source_id='snrt_agn9_v1_group_layout',
+ source_sha256='d28f78f1703730c6c0b9a7d183edfe0c5e6337979e737ce002a572b66fc53ff1',
+ source_commit_binding='41581780b98bb0372990c5eb2a230e5d58e7e671',
+ approval_id='reference_control_not_science_approved',
+ group_set_id='snrt_agn9_v1',
+ edges_sha256='d28f78f1703730c6c0b9a7d183edfe0c5e6337979e737ce002a572b66fc53ff1',
+ interval_convention='left_closed_right_open_except_final_closed',
+ fraction_semantics='escaped',
+ edges_input=0.01, 1.0, 5.6, 11.2, 13.6, 24.59, 54.42, 500.0, 2000.0, 10000.0
+/

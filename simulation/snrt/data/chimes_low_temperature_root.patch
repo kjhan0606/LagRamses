@@ -1,0 +1,101 @@
+diff --git a/src/chimes.c b/src/chimes.c
+index 3634f67..8e13914 100644
+--- a/src/chimes.c
++++ b/src/chimes.c
+@@ -54,17 +54,21 @@ static int snrt_temperature_root(realtype t,N_Vector y,realtype *gout,void *ptr)
+     if(d->species[s].include_species==1)sum+=NV_Ith_S(y,i++);
+     else sum+=d->myGasVars->abundances[s];
+   if(!isfinite(sum) || sum<=0)return -1;
+-  gout[0]=NV_Ith_S(y,d->network_size)/(1.5*BOLTZMANNCGS*d->myGasVars->nH_tot*sum)
+-    -snrt_chimes_thermal_ceiling(d->myGlobalVars);
+-  return isfinite(gout[0])?0:-1;
++  double temp=NV_Ith_S(y,d->network_size)/(1.5*BOLTZMANNCGS*d->myGasVars->nH_tot*sum);
++  double ceiling=snrt_chimes_thermal_ceiling ? snrt_chimes_thermal_ceiling(d->myGlobalVars) : 0;
++  double floor=snrt_chimes_thermal_floor ? snrt_chimes_thermal_floor(d->myGlobalVars) : 0;
++  gout[0]=ceiling>0 ? temp-ceiling : 1;
++  gout[1]=floor>0 ? temp-floor : 1;
++  return isfinite(temp)?0:-1;
+ }
+ 
+ static void snrt_install_temperature_root(void *mem,const struct globalVariables *c,double end)
+ {
+-  if(snrt_chimes_thermal_ceiling && snrt_chimes_thermal_ceiling(c)>0) {
+-    int direction=1;
+-    CVodeRootInit(mem,1,snrt_temperature_root);
+-    CVodeSetRootDirection(mem,&direction);
++  if((snrt_chimes_thermal_ceiling && snrt_chimes_thermal_ceiling(c)>0) ||
++     (snrt_chimes_thermal_floor && snrt_chimes_thermal_floor(c)>0)) {
++    int direction[2]={1,-1};
++    CVodeRootInit(mem,2,snrt_temperature_root);
++    CVodeSetRootDirection(mem,direction);
+     /* Do not report an internal overshoot event beyond the requested step. */
+     CVodeSetStopTime(mem,end);
+   }
+@@ -740,9 +744,19 @@ int chimes_network(struct gasVariables *myGasVars, const struct globalVariables
+ 	  chimes_print_gas_vars(stderr, myGasVars, myGlobalVars);
+ 	}
+ 
+-      int thermal_root = cv_flag==CV_ROOT_RETURN && snrt_chimes_thermal_ceiling &&
+-        snrt_chimes_thermal_ceiling(myGlobalVars)>0 && snrt_chimes_thermal_root_found;
+-      if(thermal_root)snrt_chimes_thermal_root_found(myGlobalVars,t);
++      int thermal_root=0;
++      if(cv_flag==CV_ROOT_RETURN) {
++        int roots[2];
++        if(CVodeGetRootInfo(cvode_mem,roots)==CV_SUCCESS) {
++          if(roots[0] && snrt_chimes_thermal_root_found) {
++            snrt_chimes_thermal_root_found(myGlobalVars,t);
++            thermal_root=1;
++          } else if(roots[1] && snrt_chimes_thermal_floor_found) {
++            snrt_chimes_thermal_floor_found(myGlobalVars,t);
++            thermal_root=1;
++          }
++        }
++      }
+       if (cv_flag < 0 || (t < (realtype) myGasVars->hydro_timestep && !thermal_root))
+ 	{
+ 	  fprintf(stderr, "CHIMES Warning: CVode encountered a recoverable error in the Right Hand Side function but was unable to correct it.\n");
+diff --git a/src/chimes_proto.h b/src/chimes_proto.h
+index 18e1791..bf81e4c 100644
+--- a/src/chimes_proto.h
++++ b/src/chimes_proto.h
+@@ -836,4 +836,6 @@ extern void (*snrt_chimes_secondary_rates)(struct Species_Structure *, struct ga
+ extern ChimesFloat (*snrt_chimes_solid_charge)(const struct globalVariables *);
+ extern double (*snrt_chimes_thermal_ceiling)(const struct globalVariables *);
+ extern void (*snrt_chimes_thermal_root_found)(const struct globalVariables *, double);
++extern double (*snrt_chimes_thermal_floor)(const struct globalVariables *);
++extern void (*snrt_chimes_thermal_floor_found)(const struct globalVariables *, double);
+ #endif /* CHIMES_PROTO_H */
+diff --git a/src/init_chimes.c b/src/init_chimes.c
+index 05f06c6..3e48307 100644
+--- a/src/init_chimes.c
++++ b/src/init_chimes.c
+@@ -43,6 +43,8 @@ void (*snrt_chimes_secondary_rates)(struct Species_Structure *, struct gasVariab
+ ChimesFloat (*snrt_chimes_solid_charge)(const struct globalVariables *) = NULL;
+ double (*snrt_chimes_thermal_ceiling)(const struct globalVariables *) = NULL;
+ void (*snrt_chimes_thermal_root_found)(const struct globalVariables *, double) = NULL;
++double (*snrt_chimes_thermal_floor)(const struct globalVariables *) = NULL;
++void (*snrt_chimes_thermal_floor_found)(const struct globalVariables *, double) = NULL;
+ 
+ // CHIMES data tables. 
+ struct chimes_table_bins_struct chimes_table_bins;                               /*!< Structure containing table bins for all of the rate tables. */ 
+diff --git a/src/rate_equations.c b/src/rate_equations.c
+index 0edbe2e..09a699d 100644
+--- a/src/rate_equations.c
++++ b/src/rate_equations.c
+@@ -553,8 +553,14 @@ int f(realtype t, N_Vector y, N_Vector ydot, void *user_data)
+   /* If Thermal Evolution is switched on, the next entry in the
+    * vector y is the internal energy (per unit volume). Use this 
+    * to update the temperature, and also the rates that depend on T */
+-  if (data->myGasVars->ThermEvolOn == 1)
+-    data->myGasVars->temperature = chimes_max(((ChimesFloat) NV_Ith_S(y, data->network_size)) / (1.5f * calculate_total_number_density(data->myGasVars->abundances, data->myGasVars->nH_tot, data->myGlobalVars) * BOLTZMANNCGS), 10.1f); /* The rates are not defined below ~10 K */
++  if (data->myGasVars->ThermEvolOn == 1) {
++    double floor=snrt_chimes_thermal_floor ? snrt_chimes_thermal_floor(data->myGlobalVars) : 0;
++    ChimesFloat raw_temperature=((ChimesFloat) NV_Ith_S(y, data->network_size)) /
++      (1.5f * calculate_total_number_density(data->myGasVars->abundances, data->myGasVars->nH_tot, data->myGlobalVars) * BOLTZMANNCGS);
++    /* Continue only numerical root-bracketing trials with boundary rates.
++     * The accepted state is taken from the unmodified CVODE energy. */
++    data->myGasVars->temperature=chimes_max(raw_temperature,floor>0 ? floor : 10.1f);
++  }
+ 
+   /* Numerical continuation only for a root-enabled cold solve. No accepted
+    * trajectory may pass this ceiling: CVODE returns the first upward root.

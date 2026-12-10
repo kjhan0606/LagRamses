@@ -322,6 +322,36 @@ contains
       call expect(status/=0.and.all(pge==-99).and.all(pgm==-99), &
            'inconsistent grain phase opacity rejects without publish',failures)
     end block
+    block
+      real(dp),parameter::tau(3)=[0d0,.2d0,56d0],dt=1d10,chat=3d8,ev=3d0
+      real(dp)::incident_n(2,chimes_ng),incident_e(2,chimes_ng)
+      real(dp)::emitted_n(chimes_ng),emitted_e(chimes_ng),dose,remaining,expected(2)
+      integer::k,mixed
+      ! Below H and H2 excitation thresholds, only the artificial constant
+      ! grain opacity absorbs. The incoming ray and isotropic local source
+      ! have different analytic survival fractions at finite optical depth.
+      elem=0;elem(1)=1;status=chimes_neutral(elem,a)
+      call expect(status==0,'constant-opacity emission test starts from pure neutral H',failures)
+      shield=1;emitted_n=0;emitted_n(2)=2d-3;emitted_e=ev*emitted_n
+      do mixed=0,1
+         incident_n=0;incident_n(1,2)=mixed*1d-3;incident_e=ev*incident_n
+         do k=1,size(tau)
+            alpha=tau(k)/(chat*dt)
+            remaining=1
+            if(tau(k)>0)remaining=(1-exp(-tau(k)))/tau(k)
+            expected=incident_n(:,2)*exp(-tau(k))+.5d0*emitted_n(2)*remaining
+            dose=sum(incident_n)+sum(emitted_n)-sum(expected)
+            status=chimes_band_photo_molecular_emission(handle,mol,2,1d0,dt,chat,alpha,shield,0d0, &
+                 a,incident_n,incident_e,b,nn,ee,l,gn,ge,emitted_n,emitted_e,[.5d0,.5d0])
+            call expect(status==0.and.maxval(abs(nn(:,2)-expected))<1d-9, &
+                 'continuous source and directed incident ray match analytic attenuation',failures)
+            call expect(status==0.and.maxval(abs(ee(:,2)-ev*expected))<3d-9.and. &
+                 abs(sum(gn)-dose)<1d-9.and.abs(sum(ge)-ev*dose)<3d-9.and. &
+                 all(l(:8)==0).and.all(a==b), &
+                 'continuous isotropic source closes photon, spectral-energy and grain ledgers',failures)
+         enddo
+      enddo
+    end block
     ! A tiny charged molecular tail must be depleted without publishing a
     ! negative CVODE constraint-correction remnant. No abundance floor.
     elem=0;elem(1)=1;status=chimes_neutral(elem,a)
@@ -456,7 +486,10 @@ contains
             all(gn==-7).and.all(ge==-7).and.all(full_ledger==-7), &
             'electron-free numerical-floor charge failure leaves all caller outputs intact',failures)
     endif
-    if(chimes_transition_supported()==1)call check_chimes_transition(handle,mol,failures)
+    if(chimes_transition_supported()==1)then
+       call check_chimes_transition(handle,mol,failures)
+       call check_chimes_primordial_igm(handle,mol,failures)
+    endif
     call chimes_molecular_free(mol);call chimes_band_free(handle)
     elem=0;elem(1)=1;status=chimes_neutral(elem,a)
     a(4)=1d-315
@@ -547,6 +580,71 @@ contains
          transition=.true.,event_info=events)
     call expect(status/=0.and.all(b==-7).and.t==-7.and.all(events==-7).and.all(nn==-7), &
          'finite upper physical domain still rejects instead of claiming unbounded temperature',failures)
+  end subroutine
+
+  subroutine check_chimes_primordial_igm(handle,mol,failures)
+    type(c_ptr),intent(in)::handle,mol
+    integer,intent(inout)::failures
+    real(dp)::old(157),new(157),elements(11),measured(11),charge,temperature,cmb
+    real(dp)::ctl(9),n(2,9),e(2,9),nn(2,9),ee(2,9),alpha(128,9),ledger(11),delta_thermal
+    real(dp),parameter::ev=1.602176634d-12
+    integer::status
+    cmb=chimes_cmb_temperature()
+    status=chimes_set_expansion(.05d0)
+    call expect(status==0,'primordial IGM fixture sets physical CMB',failures)
+    elements=0d0;elements(1:2)=[1d0,.08d0]
+    status=chimes_neutral(elements,old)
+    old(1)=2.1d-4;old(2)=1d0-old(1);old(3)=old(1)
+    ctl=[.0015d0,8.46d0,20d0,1d12,5d23,0d0,1d0,0d0,.01d0]
+    n=0;e=0;alpha=0
+    status=chimes_cell_band_cold_molecular(handle,mol,2,ctl,elements,old,alpha,n,e,temperature,new,nn,ee,ledger, &
+         transition=.true.,primordial_igm=.true.)
+    call expect(status==0,'eligible sub-10 K dark primordial cell advances',failures)
+    if(status==0)then
+       delta_thermal=1.5d0*chimes_boltzmann()*ctl(1)*(sum(new)*temperature-sum(old)*ctl(2))
+       status=chimes_budget(new,measured,charge)
+       call expect(status==0.and.maxval(abs(measured-elements))<1d-13.and.abs(charge)<1d-13.and. &
+            new(3)<old(3).and.temperature>ctl(2).and.temperature<10d0.and. &
+            all(nn==0).and.all(ee==0).and.abs(delta_thermal-ledger(11)*ev)<1d-32, &
+            'recombination preserves nuclei/charge and CMB heats below 10 K',failures)
+    endif
+    ctl(2)=10d0-1d-7
+    status=chimes_cell_band_cold_molecular(handle,mol,2,ctl,elements,old,alpha,n,e,temperature,new,nn,ee,ledger, &
+         transition=.true.,primordial_igm=.true.)
+    call expect(status==0.and.temperature>10d0.and.all(nn==0).and.all(ee==0), &
+         'dark CMB crossing enters native CHIMES for the remaining time',failures)
+    ctl(2)=8.46d0;n(:,5)=1d-9;e=20d0*n
+    status=chimes_cell_band_cold_molecular(handle,mol,2,ctl,elements,old,alpha,n,e,temperature,new,nn,ee,ledger, &
+         transition=.true.,primordial_igm=.true.)
+    call expect(status==0.and.temperature>ctl(2).and.temperature<10d0.and.sum(nn)<sum(n).and. &
+         sum(ee)<sum(e).and.new(3)>old(3),'weak stellar photons ionize and heat gas that stays below 10 K',failures)
+    ctl(6)=1d-3;temperature=-7d0;new=-7d0
+    status=chimes_cell_band_cold_molecular(handle,mol,2,ctl,elements,old,alpha,n,e,temperature,new,nn,ee,ledger, &
+         transition=.true.,primordial_igm=.true.)
+    call expect(status==52.and.temperature==-7d0.and.all(new==-7d0), &
+         'dusty gas outside the primordial closure is rejected atomically',failures)
+    if(chimes_primordial_boundary_supported()==1)then
+       ! At this density and CMB temperature, Compton cooling exceeds the
+       ! small increase of T from losing translational particles.
+       status=chimes_set_expansion(1d0)
+       call expect(status==0,'downward primordial fixture sets a cool CMB',failures)
+       ctl=[1d-7,10d0+1d-7,20d0,1d16,5d24,0d0,1d0,0d0,.01d0]
+       n=0;e=0
+       status=chimes_cell_band_cold_molecular(handle,mol,2,ctl,elements,old,alpha,n,e,temperature,new,nn,ee,ledger, &
+            transition=.true.,primordial_igm=.true.)
+       write(*,*)'PRIMORDIAL_CHIMES_DOWNWARD_STATUS_T=',status,temperature
+       call expect(status==0.and.temperature<10d0.and.all(nn==0).and.all(ee==0), &
+            'native CHIMES down-crossing hands the remaining time to primordial gas cooling',failures)
+       if(status==0)then
+          delta_thermal=1.5d0*chimes_boltzmann()*ctl(1)*(sum(new)*temperature-sum(old)*ctl(2))
+          status=chimes_budget(new,measured,charge)
+          call expect(status==0.and.maxval(abs(measured-elements))<1d-13.and.abs(charge)<1d-13.and. &
+               delta_thermal<0d0.and.abs(delta_thermal-ledger(11)*ev)<1d-33, &
+               'downward handoff preserves nuclei, charge, and signed thermal accounting',failures)
+       endif
+    endif
+    status=chimes_set_expansion(2.727d0/cmb)
+    call expect(status==0,'restore CMB after primordial fixture',failures)
   end subroutine
 
   subroutine check_chimes_competing_dust(failures)
@@ -724,10 +822,19 @@ contains
        call expect(sum(n)-sum(nn)<=1d0+1d-7.and.b(2)>=0.and.b(3)<=1d0+1d-8, &
             'finite HI inventory cannot consume more primary photons than atoms',failures)
        status=chimes_band_photo_step(handle,2,1d0,5d8,3d8,a,n,e,c,n2,e2,l2)
-       if(status==0)status=chimes_band_photo_step(handle,2,1d0,5d8,3d8,c,n2,e2,d,pn(:,:,1),pe(:,:,1),l3)
+       if(status==0)then
+          status=chimes_budget(c,measured,q)
+          call expect(status==0.and.abs(measured(1)-1d0)<=1d-10, &
+               'accepted first half step preserves the next photo input normalization',failures)
+          status=chimes_band_photo_step(handle,2,1d0,5d8,3d8,c,n2,e2,d,pn(:,:,1),pe(:,:,1),l3)
+       endif
        call expect(status==0,'two atomic half steps succeed',failures)
-       if(status==0)call expect(maxval(abs(d-b))<2d-7.and.maxval(abs(pn(:,:,1)-nn))<2d-7, &
-            'atomic whole/half-step integration converges for unchanged monochromatic closure',failures)
+       if(status==0)then
+          call expect(maxval(abs(d-b))<2d-7.and.maxval(abs(pn(:,:,1)-nn))<2d-7, &
+               'atomic whole/half-step integration converges for unchanged monochromatic closure',failures)
+          call expect(abs(l2(8)+l3(8)-l(8))<1d-7*sum(n).and.abs(l2(7)+l3(7)-l(7))<1d-7*sum(e), &
+               'atomic whole and two half steps close the same primary photon and energy ledgers',failures)
+       endif
     endif
     n=0;e=0;n(1,5)=.1d0;e(1,5)=13.6d0*n(1,5)
     status=chimes_band_photo_step(handle,2,1d0,1d12,3d8,a,n,e,b,nn,ee,l)

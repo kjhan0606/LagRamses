@@ -34,6 +34,8 @@ typedef double (*thermal_ceiling_fn)(const struct globalVariables *);
 typedef void (*thermal_root_fn)(const struct globalVariables *,double);
 static thermal_ceiling_fn *thermal_ceiling_hook;
 static thermal_root_fn *thermal_root_hook;
+static thermal_ceiling_fn *thermal_floor_hook;
+static thermal_root_fn *thermal_floor_root_hook;
 static int receiver_abi;
 static struct globalVariables configuration;
 static int initialized;
@@ -111,7 +113,8 @@ struct cell_context {
     double solid_q;
     double molecular_temperature_max; /* zero for unchanged legacy/hot calls */
     int outside_molecular_domain;
-    double event_ceiling,event_time;
+    double event_ceiling,event_floor,event_time;
+    int floor_reached;
 };
 
 #ifdef SNRT_CHIMES_JACOBIAN_TESTING
@@ -153,7 +156,21 @@ static void thermal_root(const struct globalVariables *c,double time)
     struct cell_context *p=c->hybrid_data;
     if(p)p->event_time=time;
 }
+static double thermal_floor(const struct globalVariables *c)
+{
+    const struct cell_context *p=c->hybrid_data;
+    return p?p->event_floor:0;
+}
+static void thermal_floor_root(const struct globalVariables *c,double time)
+{
+    struct cell_context *p=c->hybrid_data;
+    if(p){p->event_time=time;p->floor_reached=1;}
+}
 int snrt_chimes_transition_supported(void) { return initialized==1 && receiver_abi==6; }
+int snrt_chimes_primordial_boundary_supported(void)
+{
+    return snrt_chimes_transition_supported() && thermal_floor_hook && thermal_floor_root_hook;
+}
 
 /* Energy/nucleus/charge preserving instantaneous atomization. All arrays
  * stay untouched on failure. Chemical energy cost is per gas H nucleus. */
@@ -702,6 +719,8 @@ int snrt_chimes_initialize(const char *main_path,int nspectra,const char *paths,
         if(receiver_abi==6){
             thermal_ceiling_hook=(thermal_ceiling_fn *)dlsym(handle,"snrt_chimes_thermal_ceiling");
             thermal_root_hook=(thermal_root_fn *)dlsym(handle,"snrt_chimes_thermal_root_found");
+            thermal_floor_hook=(thermal_ceiling_fn *)dlsym(handle,"snrt_chimes_thermal_floor");
+            thermal_floor_root_hook=(thermal_root_fn *)dlsym(handle,"snrt_chimes_thermal_floor_found");
         }
         dlclose(handle); /* CHIMES itself remains a linked dependency. */
         if(!solid_charge_hook)return 1;
@@ -771,6 +790,9 @@ int snrt_chimes_initialize(const char *main_path,int nspectra,const char *paths,
     configuration.hybrid_cooling_fn=remove_duplicate_dust_energy;
     if(receiver_abi>=5)*solid_charge_hook=solid_charge;
     if(receiver_abi==6){*thermal_ceiling_hook=thermal_ceiling;*thermal_root_hook=thermal_root;}
+    if(thermal_floor_hook && thermal_floor_root_hook){
+        *thermal_floor_hook=thermal_floor;*thermal_floor_root_hook=thermal_floor_root;
+    }
     for(int i=0;i<NS;i++)if(configuration.speciesIndices[i]!=i)return 3;
     int nf=chimes_table_photoion_auger_fuv.N_reactions[1];
     int ne=chimes_table_photoion_auger_euv.N_reactions[1];
@@ -1096,6 +1118,8 @@ int snrt_chimes_locked(const double *abundance,double *elements)
     return 0;
 }
 
+static const double hot_atomic_retry_tolerance_factor=1e-9;
+
 /* Controls: nH [cm^-3], Tgas, Tdust [K], dt [s], length [cm], D/D_MW,
  * grain surface correction, CR HI rate [s^-1], chat/c. Abundances n_i/nH.
  * Return only complete trial states. Native caller owns their publication. */
@@ -1103,7 +1127,7 @@ static int cell_charged_impl(const double *controls,const double *elements,const
                      double solid_q,
                      const double *old_photons,double *temperature,double *abundance,double *photons,
                      int mode,int allow_unilluminated_cminus_projection,
-                     int original_zero_incident,double *elapsed)
+                     int original_zero_incident,double *elapsed,int retry_hot_atomic)
 {
     *temperature=controls[1];
     memcpy(abundance,old_abundance,NS*sizeof(double));
@@ -1141,11 +1165,11 @@ static int cell_charged_impl(const double *controls,const double *elements,const
     /* Retain the original hot/atomic system (mode 2): neutral hot probes
      * can trigger its strict negative-electron admission under the changed
      * CVODE norm. Do not relax that gate to obtain a performance result. */
-    if((mode==1 || mode==3) && c.rt_update_flux==1 && c.rt_use_on_the_spot_approx==1){
+    if((mode==1 || mode>=3) && c.rt_update_flux==1 && c.rt_use_on_the_spot_approx==1){
         for(int b=0;b<NG;b++)if(old_photons[b]!=0)return 3;
         c.N_spectra=0;
     }
-    if(mode==1 || mode==3){
+    if(mode==1 || mode>=3){
         if(controls[1]>snrt_chimes_molecular_temperature_max())return 2;
         // Resolve the molecular photo/dark split below the default grey
         // network's thermal truncation error; do not change global tables,
@@ -1156,8 +1180,14 @@ static int cell_charged_impl(const double *controls,const double *elements,const
     if(mode==2){
         for(int s=sp_H2;s<NS;s++)if(old_abundance[s]!=0)return 3;
         c.Tmol_K=0; /* Atomic remainder may cool below the event temperature. */
+        if(retry_hot_atomic){
+            c.relativeTolerance*=hot_atomic_retry_tolerance_factor;
+            c.absoluteTolerance*=hot_atomic_retry_tolerance_factor;
+            c.explicitTolerance=0;
+        }
     }
-    if(mode==3){c.Tmol_K=snrt_chimes_molecular_temperature_max();c.explicitTolerance=0;}
+    if(mode>=3){c.Tmol_K=snrt_chimes_molecular_temperature_max();c.explicitTolerance=0;}
+    if(mode==4 && !snrt_chimes_primordial_boundary_supported())return 4;
 #ifdef SNRT_CHIMES_CVODE_DIAGNOSTICS
     /* Diagnostic executable only: tighten the cold-dark tolerance vector.
      * Environment is set before starting the fixed-worker parallel region. */
@@ -1171,8 +1201,13 @@ static int cell_charged_impl(const double *controls,const double *elements,const
         c.explicitTolerance*=factor;
     }
 #endif
-    struct cell_context context={solid_q,mode==1?snrt_chimes_molecular_temperature_max():0,0,
-        mode==3?snrt_chimes_molecular_temperature_max():0,-1};
+    struct cell_context context={
+        .solid_q=solid_q,
+        .molecular_temperature_max=mode==1?snrt_chimes_molecular_temperature_max():0,
+        .event_ceiling=mode>=3?snrt_chimes_molecular_temperature_max():0,
+        .event_floor=mode==4?10.0:0,
+        .event_time=-1
+    };
     c.hybrid_data=&context;
     struct gasVariables g={0};
     double work[NS],radiation[NG],reduction[NG],G0[NG],dissoc[NG],source[NG]={0};
@@ -1182,7 +1217,9 @@ static int cell_charged_impl(const double *controls,const double *elements,const
     g.cell_size=controls[4];g.dust_ratio=controls[5];g.dust_boost_factor=controls[6];
     g.cr_rate=controls[7];g.light_speed_reduction_factor=controls[8];
     memcpy(g.element_abundances,elements+1,10*sizeof(double));
-    g.TempFloor=10;g.ThermEvolOn=1;g.temp_floor_mode=0;
+    /* For an enabled floor event, the patched RHS evaluates boundary
+     * rates during bracket trials and the root stops the true energy. */
+    g.TempFloor=mode==4?0:10;g.ThermEvolOn=1;g.temp_floor_mode=0;
     g.abundances=work;g.isotropic_photon_density=radiation;g.flux_reduction_factor=reduction;
     g.G0_parameter=G0;g.H2_dissocJ=dissoc;g.rt_source_term=source;
     for(int b=0;b<c.N_spectra;b++){
@@ -1197,14 +1234,15 @@ static int cell_charged_impl(const double *controls,const double *elements,const
     const struct gasVariables initial_g=g;
     int status=0;
     for(int attempt=0;attempt<3;attempt++){
-        context.event_time=-1;
+        context.event_time=-1;context.floor_reached=0;
         g=initial_g;
         memcpy(work,old_abundance,sizeof(work));
         memcpy(radiation,old_photons,sizeof(radiation));
         for(int b=0;b<c.N_spectra;b++)reduction[b]=1;
         status=chimes_network(&g,&c);
         if(context.outside_molecular_domain)return 50;
-        if(status || !isfinite(g.temperature) || g.temperature<10 || g.temperature>1e9)break;
+        if(status || !isfinite(g.temperature) || g.temperature>1e9 ||
+           (g.temperature<10 && !context.floor_reached))break;
         if(snrt_chimes_budget(work,measured,&q))break;
         int bad=fabs(q+solid_q)>1e-8;
         for(int e=0;e<11;e++)
@@ -1217,7 +1255,8 @@ static int cell_charged_impl(const double *controls,const double *elements,const
     /* Distinct failure codes make a rejected live cell diagnosable without
      * dumping its 157-species state or weakening conservation checks. */
     if(status)return 41;
-    if(!isfinite(g.temperature) || g.temperature<10 || g.temperature>1e9)return 42;
+    if(!isfinite(g.temperature) || g.temperature>1e9 ||
+       (g.temperature<10 && !context.floor_reached))return 42;
     if(snrt_chimes_budget(work,measured,&q))return 43;
     for(int e=0;e<11;e++)if(fabs(measured[e]-elements[e])>1e-5*fmax(elements[e],1e-20)){
         static int reported=0;
@@ -1276,7 +1315,7 @@ static int cell_charged_impl(const double *controls,const double *elements,const
         }
     }
     int reconcile_status=1;
-    if(mode==3)
+    if(mode>=3)
         reconcile_status=snrt_chimes_reconcile_dark_mode3(elements,work,solid_q,
             original_zero_incident,c.absoluteTolerance,c.scale_metal_tolerances,corrected);
     if(reconcile_status!=0)
@@ -1298,8 +1337,9 @@ static int cell_charged_impl(const double *controls,const double *elements,const
     for(int s=0;s<NS;s++)after+=corrected[s];
     if(after<=0)return 47;
     g.temperature*=before/after;
-    if(g.temperature<10 && g.temperature>=10*(1-1e-10))g.temperature=10;
-    if(!isfinite(g.temperature) || g.temperature<10 || g.temperature>1e9)return 48;
+    if(!context.floor_reached && g.temperature<10 && g.temperature>=10*(1-1e-10))g.temperature=10;
+    if(!isfinite(g.temperature) || g.temperature>1e9 ||
+       (context.floor_reached ? fabs(g.temperature-10)>1e-7 : g.temperature<10))return 48;
     memcpy(work,corrected,sizeof(work));
     for(int b=0;b<c.N_spectra;b++)if(!isfinite(radiation[b]) || radiation[b]<0 ||
         radiation[b]>old_photons[b]*(1+1e-5)+1e-30)return 49;
@@ -1308,7 +1348,8 @@ static int cell_charged_impl(const double *controls,const double *elements,const
     *temperature=g.temperature;
     memcpy(abundance,work,sizeof(work));memcpy(photons,radiation,sizeof(radiation));
     if(elapsed)*elapsed=context.event_time>=0?context.event_time:controls[3];
-    return mode==3 && context.event_time>=0?51:0; /* accepted thermal root */
+    if(context.floor_reached)return 53;
+    return mode>=3 && context.event_time>=0?51:0; /* accepted upper thermal root */
 }
 
 static int cell_charged(const double *controls,const double *elements,const double *old,
@@ -1319,14 +1360,25 @@ static int cell_charged(const double *controls,const double *elements,const doub
     snrt_chimes_rhs_cell_begin();
 #endif
     int status=cell_charged_impl(controls,elements,old,solid_q,old_photons,temperature,next,photons,
-                                 mode,allow_unilluminated_cminus_projection,original_zero_incident,elapsed);
+                                 mode,allow_unilluminated_cminus_projection,original_zero_incident,elapsed,0);
 #ifdef SNRT_CHIMES_CUDA
     if(snrt_chimes_rhs_cell_retry()) {
         /* Fresh private gas/rates/CVODE state and original input/tolerances.
          * Never mix CPU/GPU RHS arithmetic inside a numerical Jacobian. */
         status=cell_charged_impl(controls,elements,old,solid_q,old_photons,temperature,next,photons,
-                                 mode,allow_unilluminated_cminus_projection,original_zero_incident,elapsed);
+                                 mode,allow_unilluminated_cminus_projection,original_zero_incident,elapsed,0);
     }
+#endif
+    /* Hot atomic chemistry can produce trace anions below the free-electron
+     * error scale. Retry a rejected dark, uncharged cell from the original
+     * state using tighter CVODE tolerances on CPU after the device replay
+     * check above. The strict charge and element acceptance rules still apply. */
+    if(status==46 && mode==2 && original_zero_incident==1 && solid_q==0 &&
+       old[sp_elec]>=0 && old[sp_elec]<=configuration.absoluteTolerance*hot_atomic_retry_tolerance_factor){
+        status=cell_charged_impl(controls,elements,old,solid_q,old_photons,temperature,next,photons,
+                                 mode,allow_unilluminated_cminus_projection,original_zero_incident,elapsed,1);
+    }
+#ifdef SNRT_CHIMES_CUDA
     snrt_chimes_rhs_cell_end();
 #endif
     return status;
@@ -1361,15 +1413,30 @@ int snrt_chimes_radiation_is_exactly_zero(int nd,const double *number,const doub
     return 1;
 }
 
-int snrt_chimes_cell_transition_dark(const double *controls,const double *elements,const double *old,
-    int atomic,int nd,const double *original_number,const double *original_energy,double solid_q,
-    double *temperature,double *next,double *elapsed)
+int snrt_chimes_cell_transition_dark_state(const double *controls,const double *elements,const double *old,
+    int atomic,int unilluminated,double solid_q,double *temperature,double *next,double *elapsed)
 {
     double zero[NG]={0},out[NG];
     if(elapsed)*elapsed=controls[3];
     return cell_charged(controls,elements,old,solid_q,zero,temperature,next,out,
-                        atomic?2:3,0,
-                        snrt_chimes_radiation_is_exactly_zero(nd,original_number,original_energy),elapsed);
+                        atomic?2:3,0,unilluminated,elapsed);
+}
+
+int snrt_chimes_cell_transition_dark_floor(const double *controls,const double *elements,const double *old,
+    int unilluminated,double *temperature,double *next,double *elapsed)
+{
+    double zero[NG]={0},out[NG];
+    if(elapsed)*elapsed=controls[3];
+    return cell_charged(controls,elements,old,0,zero,temperature,next,out,4,0,unilluminated,elapsed);
+}
+
+int snrt_chimes_cell_transition_dark(const double *controls,const double *elements,const double *old,
+    int atomic,int nd,const double *original_number,const double *original_energy,double solid_q,
+    double *temperature,double *next,double *elapsed)
+{
+    return snrt_chimes_cell_transition_dark_state(controls,elements,old,atomic,
+           snrt_chimes_radiation_is_exactly_zero(nd,original_number,original_energy),
+           solid_q,temperature,next,elapsed);
 }
 
 int snrt_chimes_cell(const double *controls,const double *elements,const double *old_abundance,

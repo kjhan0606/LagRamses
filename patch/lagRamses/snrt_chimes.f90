@@ -6,10 +6,12 @@ module snrt_chimes
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use snrt_spectral_contract, only: chimes_ng => snrt_ngroups
   use snrt_thermochemistry, only: snrt_secondary_fractions,snrt_secondary_tables_loaded, &
-       snrt_secondary_energy_slice,snrt_secondary_raw_grid,snrt_secondary_nenergy
+       snrt_secondary_energy_slice,snrt_secondary_raw_grid,snrt_secondary_nenergy,snrt_alpha_hydrogen_case_b
   implicit none
   private
   integer,parameter,public::chimes_ns=157
+  integer,parameter::electron=1,neutral_h=2,ionized_h=3,ionized_he=6,doubly_ionized_he=7
+  real(c_double),parameter::primordial_min_temperature=1d0,chimes_min_temperature=10d0
   ! Last local split timings; thread-private, never part of the physical state.
   real(c_double),public,save::chimes_last_split_wall(2)=0
 !$omp threadprivate(chimes_last_split_wall)
@@ -34,12 +36,23 @@ module snrt_chimes
   public::chimes_molecular_load,chimes_molecular_free,chimes_band_photo_molecular_step
   public::chimes_molecular_factors,chimes_cell_band_cold_molecular
   public::chimes_molecular_temperature_max
-  public::chimes_band_photo_molecular_groups
+  public::chimes_band_photo_molecular_groups,chimes_band_photo_molecular_emission
   public::chimes_band_nodes,chimes_band_photo_molecular_phases
   public::chimes_cell_band_hot_atomic
   public::chimes_atomize,chimes_transition_supported,chimes_cell_transition_dark
+  public::chimes_primordial_boundary_supported
   public::chimes_round_subnormal_survivors
   interface
+     integer(c_int) function chimes_primordial_boundary_supported() bind(C,name='snrt_chimes_primordial_boundary_supported')
+       import
+     end function
+     integer(c_int) function chimes_cell_transition_dark_floor(controls,elements,old,unilluminated, &
+          t,new,elapsed) bind(C,name='snrt_chimes_cell_transition_dark_floor')
+       import
+       real(c_double),intent(in)::controls(9),elements(11),old(chimes_ns)
+       integer(c_int),value::unilluminated
+       real(c_double),intent(out)::t,new(chimes_ns),elapsed
+     end function
      integer(c_int) function chimes_set_expansion(a) bind(C,name='snrt_chimes_set_expansion')
        import
        real(c_double),value::a
@@ -91,6 +104,26 @@ module snrt_chimes
        real(c_double),intent(in)::number(nd,chimes_ng),energy(nd,chimes_ng)
        real(c_double),value::solid_charge
        real(c_double),intent(out)::t,new(chimes_ns),elapsed
+     end function
+     integer(c_int) function chimes_cell_transition_dark_state(controls,elements,old,atomic,unilluminated, &
+          solid_charge,t,new,elapsed) bind(C,name='snrt_chimes_cell_transition_dark_state')
+       import
+       real(c_double),intent(in)::controls(9),elements(11),old(chimes_ns)
+       integer(c_int),value::atomic,unilluminated
+       real(c_double),value::solid_charge
+       real(c_double),intent(out)::t,new(chimes_ns),elapsed
+     end function
+     integer(c_int) function chimes_band_photo_molecular_emission(handle,mol,nd,nh,dt,chat,alpha,shield, &
+          pumping,old,number,energy,new,next_number,next_energy,ledger,grain_number,grain_energy, &
+          emitted_number,emitted_energy,weights) bind(C,name='snrt_chimes_band_photo_molecular_emission')
+       import
+       type(c_ptr),value::handle,mol
+       integer(c_int),value::nd
+       real(c_double),value::nh,dt,chat,pumping
+       real(c_double),intent(in)::alpha(128,chimes_ng),shield(2),old(chimes_ns),number(nd,chimes_ng),energy(nd,chimes_ng)
+       real(c_double),intent(in)::emitted_number(chimes_ng),emitted_energy(chimes_ng),weights(nd)
+       real(c_double),intent(inout)::new(chimes_ns),next_number(nd,chimes_ng),next_energy(nd,chimes_ng),ledger(10)
+       real(c_double),intent(inout)::grain_number(chimes_ng),grain_energy(chimes_ng)
      end function
      real(c_double) function chimes_molecular_temperature_max() bind(C,name='snrt_chimes_molecular_temperature_max')
        import
@@ -312,7 +345,8 @@ contains
 
   integer function chimes_cell_band_cold_molecular(handle,mol,nd,controls,elements,old,alpha,number,energy, &
        temperature,new,next_number,next_energy,ledger,grain_number,grain_energy,transition,event_info, &
-       phase_alpha,directions,phase_energy,phase_moment,debug_cell,debug_rank,solid_charge) result(status)
+       phase_alpha,directions,phase_energy,phase_moment,debug_cell,debug_rank,solid_charge, &
+       emitted_number,emitted_energy,emission_weights,dark_interval_trial,primordial_igm) result(status)
     ! Cold split, optionally extended by the explicit energy-aware transition.
     ! Molecular carriers convert only through the budgeted atomization helper;
     ! this is NOT permission to extrapolate molecular rates or raise Tmol_K.
@@ -322,18 +356,19 @@ contains
     real(c_double),intent(in)::controls(9),elements(11),old(chimes_ns),alpha(128,chimes_ng),number(nd,chimes_ng),energy(nd,chimes_ng)
     real(c_double),intent(inout)::temperature,new(chimes_ns),next_number(nd,chimes_ng),next_energy(nd,chimes_ng),ledger(11)
     real(c_double),optional,intent(inout)::grain_number(chimes_ng),grain_energy(chimes_ng)
-    logical,optional,intent(in)::transition
+    logical,optional,intent(in)::transition,dark_interval_trial,primordial_igm
     real(c_double),optional,intent(inout)::event_info(2) ! event count, cost eV/cm3
     real(c_double),optional,intent(in)::phase_alpha(128,chimes_ng,4),directions(3,nd)
     real(c_double),optional,intent(inout)::phase_energy(chimes_ng,4),phase_moment(3,4)
     integer,optional,intent(in)::debug_cell
     integer,optional,intent(in)::debug_rank
     real(c_double),optional,intent(in)::solid_charge
+    real(c_double),optional,intent(in)::emitted_number(chimes_ng),emitted_energy(chimes_ng),emission_weights(nd)
     real(c_double)::phase_e(chimes_ng,4),phase_p(3,4)
     real(c_double)::photo(chimes_ns),chem(chimes_ns),pn(nd,chimes_ng),pe(nd,chimes_ng),budget(11),ctl(9),factors(3)
     real(c_double)::measured(11),charge,temp,solid_q,gn(chimes_ng),ge(chimes_ng),post_photo,tmax
     real(c_double)::incoming(chimes_ns),projected(chimes_ns),tin,elapsed,root_time,cost,entry_cost,events(2)
-    logical::general,atomic_remainder,zero_incident
+    logical::general,atomic_remainder,zero_incident,local_emission,long_dark,allow_primordial
     integer::photo_debug_rank,photo_debug_cell
     real(c_double)::split_start
     real(c_double),parameter::ev_erg=1.602176634d-12
@@ -343,14 +378,33 @@ contains
     if(present(phase_alpha).neqv.present(directions))return
     if(present(phase_alpha).neqv.present(phase_energy))return
     if(present(phase_alpha).neqv.present(phase_moment))return
+    local_emission=present(emitted_number)
+    if((local_emission.neqv.present(emitted_energy)).or.(local_emission.neqv.present(emission_weights)))return
+    if(local_emission.and.present(phase_alpha))return
     tmax=chimes_molecular_temperature_max()
     general=.false.;if(present(transition))general=transition
     if(general.and.chimes_transition_supported()/=1)return
     if(nd<1.or.nd>720.or..not.c_associated(handle).or..not.c_associated(mol))return
     if(any(.not.ieee_is_finite(controls)).or.any(controls<0).or.controls(1)<=0)return
-    if(controls(2)<10.or.controls(2)>merge(1d9,tmax,general).or.controls(3)<1.or.controls(3)>1d4)return
+    if(controls(2)<primordial_min_temperature.or.controls(2)>merge(1d9,tmax,general).or. &
+         controls(3)<1.or.controls(3)>1d4)return
     if(controls(9)<=0.or.controls(9)>1.or.any(.not.ieee_is_finite(elements)).or.any(elements<0))return
-    if(2.99792458d10*controls(9)*controls(4)>controls(5)*(1+1d-12))return
+    zero_incident=all(ieee_is_finite(number)).and.all(ieee_is_finite(energy))
+    if(zero_incident)zero_incident=all(number==0d0).and.all(energy==0d0)
+    if(local_emission)zero_incident=zero_incident.and.all(emitted_number==0d0).and.all(emitted_energy==0d0)
+    long_dark=.false.
+    if(present(dark_interval_trial))long_dark=dark_interval_trial
+    if(long_dark)then
+       ! With neither incident nor emitted photons there is no light-crossing
+       ! limit. A change of chemical network still needs the reference cadence.
+       if(.not.general.or..not.zero_incident.or.controls(6)/=0d0.or.present(phase_alpha))return
+       if(controls(2)>=tmax)then
+          status=51
+          return
+       endif
+    else
+       if(2.99792458d10*controls(9)*controls(4)>controls(5)*(1+1d-12))return
+    endif
     solid_q=0d0
     if(present(solid_charge))solid_q=solid_charge
     if(.not.ieee_is_finite(solid_q))return
@@ -358,6 +412,21 @@ contains
     if(status/=0)return
     status=2
     if(any(abs(measured-elements)>1d-8*max(elements,1d-20)).or.abs(charge+solid_q)>1d-10)return
+    allow_primordial=.false.
+    if(present(primordial_igm))then
+       ! The photo stage still uses the actual dust opacity. Restrict the
+       ! omission of collisional grain terms to trace dust mass and area.
+       allow_primordial=primordial_igm.and.general.and..not.present(phase_alpha).and.solid_q==0d0.and. &
+            max(controls(6),controls(6)*controls(7))<=1d-8.and.controls(8)==0d0.and. &
+            controls(1)<=.03d0.and.sum(elements(3:))<=1d-8
+    endif
+    if(controls(2)<chimes_min_temperature)then
+       status=52
+       if(.not.allow_primordial.or..not.primordial_composition(old))return
+       ! Unshielded photo-only chemistry is sufficient only for optically
+       ! negligible molecular columns. Preserve the incoming trace species.
+       if(.not.zero_incident.and.controls(1)*controls(5)*sum(old(138:157))>1d12)return
+    endif
     incoming=old;tin=controls(2);entry_cost=0;events=0;atomic_remainder=.false.
     if(general.and.tin>=tmax.and.controls(4)>0)then
        status=chimes_atomize(tin,incoming,projected,temp,cost)
@@ -365,9 +434,7 @@ contains
        events=[merge(1d0,0d0,any(incoming(138:157)>0)),cost*controls(1)]
        incoming=projected;tin=temp;entry_cost=cost*controls(1);atomic_remainder=.true.
     endif
-    zero_incident=all(ieee_is_finite(number)).and.all(ieee_is_finite(energy))
-    if(zero_incident)zero_incident=all(number==0d0).and.all(energy==0d0)
-    if(atomic_remainder.or.(general.and.tin>=tmax).or.zero_incident)then
+    if(atomic_remainder.or.(general.and.tin>=tmax).or.zero_incident.or.tin<chimes_min_temperature)then
        ! Shielding/pumping factors affect only photo-rates. Keep the native
        ! photo adapter call below so it still validates the zero field and
        ! returns its exact identity transaction; dark chemistry still runs.
@@ -385,7 +452,11 @@ contains
     if(present(debug_cell))photo_debug_cell=debug_cell
     call chimes_photo_debug_context(int(photo_debug_rank,c_int),int(photo_debug_cell,c_int), &
          int(omp_get_thread_num(),c_int))
-    if(present(phase_alpha))then
+    if(local_emission)then
+       status=chimes_band_photo_molecular_emission(handle,mol,nd,controls(1),controls(4),2.99792458d10*controls(9), &
+            alpha,factors(1:2),factors(3),incoming,number,energy,photo,pn,pe,budget(1:10),gn,ge, &
+            emitted_number,emitted_energy,emission_weights)
+    else if(present(phase_alpha))then
        status=chimes_band_photo_molecular_phases(handle,mol,nd,controls(1),controls(4),2.99792458d10*controls(9), &
             alpha,factors(1:2),factors(3),incoming,number,energy,photo,pn,pe,budget(1:10),gn,ge, &
             phase_alpha,directions,phase_e,phase_p)
@@ -413,32 +484,74 @@ contains
     if(sum(photo)<=0)return
     ctl=controls
     ctl(2)=(tin*sum(incoming)+budget(1)*ev_erg/(1.5d0*chimes_boltzmann()*controls(1)))/sum(photo)
-    if(.not.ieee_is_finite(ctl(2)).or.ctl(2)<10.or.ctl(2)>merge(1d9,tmax,general))return
+    if(.not.ieee_is_finite(ctl(2)).or.ctl(2)<primordial_min_temperature.or.ctl(2)>merge(1d9,tmax,general))return
     post_photo=1.5d0*chimes_boltzmann()*controls(1)*sum(photo)*ctl(2)
     split_start=omp_get_wtime()
-    if(general)then
-       if(ctl(2)>=tmax)then
-          status=chimes_atomize(ctl(2),photo,projected,temp,cost)
-          if(status/=0)return
-          events=events+[merge(1d0,0d0,any(photo(138:157)>0)),cost*controls(1)]
-          photo=projected;ctl(2)=temp;atomic_remainder=.true.
+    if(ctl(2)<chimes_min_temperature)then
+       status=52
+       if(.not.allow_primordial.or..not.primordial_composition(photo))return
+       call primordial_dark_advance(ctl(1),ctl(2),ctl(4),photo,projected,temp,elapsed,status)
+       if(status/=0)return
+       ! A dark crossing restarts the existing solver only for the remaining
+       ! time. The entry photo transaction has already been applied once.
+       ctl(2)=temp
+       ctl(4)=ctl(4)-elapsed
+       photo=projected
+       chem=projected
+    endif
+    if(ctl(4)>0d0)then
+       if(general)then
+          if(ctl(2)>=tmax)then
+             if(long_dark)then
+                status=51
+                return
+             endif
+             status=chimes_atomize(ctl(2),photo,projected,temp,cost)
+             if(status/=0)return
+             events=events+[merge(1d0,0d0,any(photo(138:157)>0)),cost*controls(1)]
+             photo=projected;ctl(2)=temp;atomic_remainder=.true.
+          endif
+          if(allow_primordial.and..not.atomic_remainder.and.primordial_composition(photo).and. &
+               chimes_primordial_boundary_supported()==1)then
+             status=chimes_cell_transition_dark_floor(ctl,elements,photo,merge(1_c_int,0_c_int,zero_incident), &
+                  temp,chem,elapsed)
+          else
+             status=chimes_cell_transition_dark_state(ctl,elements,photo,merge(1,0,atomic_remainder), &
+                  merge(1,0,zero_incident),solid_q,temp,chem,elapsed)
+          endif
+          if(status==53)then
+             if(long_dark)return
+             status=52
+             if(.not.primordial_composition(chem).or..not.ieee_is_finite(elapsed).or. &
+                  elapsed<0d0.or.elapsed>ctl(4))return
+             ! Continue from the returned energy and reconciled abundances.
+             ! A conflicting slope at the two boundaries must not loop or
+             ! create artificial heat by pinning the gas at the boundary.
+             ctl(4)=ctl(4)-elapsed
+             tin=temp
+             call primordial_dark_advance(ctl(1),tin,ctl(4),chem,projected,temp,elapsed,status)
+             if(status/=0)return
+             if(elapsed/=ctl(4))then
+                status=52
+                return
+             endif
+             chem=projected
+          else if(status==51)then
+             if(long_dark)return
+             ! A CVODE root, not a failed Newton trial or bisection on status50.
+             status=8
+             if(abs(temp-tmax)>1d-7*tmax.or.elapsed<0.or.elapsed>ctl(4))return
+             root_time=elapsed
+             status=chimes_atomize(temp,chem,projected,tin,cost)
+             if(status/=0)return
+             events=events+[merge(1d0,0d0,any(chem(138:157)>0)),cost*controls(1)]
+             ctl(2)=tin;ctl(4)=max(0d0,ctl(4)-root_time)
+             status=chimes_cell_transition_dark_state(ctl,elements,projected,1,merge(1,0,zero_incident), &
+                  solid_q,temp,chem,elapsed)
+          endif
+       else
+          status=chimes_cell_cold_dark(ctl,elements,photo,temp,chem)
        endif
-       status=chimes_cell_transition_dark(ctl,elements,photo,merge(1,0,atomic_remainder), &
-            nd,number,energy,solid_q,temp,chem,elapsed)
-       if(status==51)then
-          ! A CVODE root, not a failed Newton trial or bisection on status50.
-          status=8
-          if(abs(temp-tmax)>1d-7*tmax.or.elapsed<0.or.elapsed>ctl(4))return
-          root_time=elapsed
-          status=chimes_atomize(temp,chem,projected,tin,cost)
-          if(status/=0)return
-          events=events+[merge(1d0,0d0,any(chem(138:157)>0)),cost*controls(1)]
-          ctl(2)=tin;ctl(4)=max(0d0,ctl(4)-root_time)
-          status=chimes_cell_transition_dark(ctl,elements,projected,1,nd,number,energy, &
-               solid_q,temp,chem,elapsed)
-       endif
-    else
-       status=chimes_cell_cold_dark(ctl,elements,photo,temp,chem)
     endif
     if(status/=0)then
        write(*,*)'CHIMES cold-stage rejection at dark chemistry status=',status, &
@@ -447,7 +560,8 @@ contains
     endif
     status=8
     chimes_last_split_wall(2)=omp_get_wtime()-split_start
-    if(temp<10.or.temp>merge(1d9,tmax,general))return
+    if(temp<merge(primordial_min_temperature,chimes_min_temperature,allow_primordial).or. &
+         temp>merge(1d9,tmax,general))return
     budget(11)=(1.5d0*chimes_boltzmann()*controls(1)*sum(chem)*temp-post_photo)/ev_erg-entry_cost
     if(.not.ieee_is_finite(budget(11)))return
     temperature=temp;new=chem;next_number=pn;next_energy=pe;ledger=budget;status=0
@@ -457,6 +571,97 @@ contains
     if(present(phase_energy))phase_energy=phase_e
     if(present(phase_moment))phase_moment=phase_p
   end function
+
+  pure logical function primordial_composition(state)
+    real(c_double),intent(in)::state(chimes_ns)
+    ! Neutral-He, predominantly atomic diffuse gas. Keep trace H2 and
+    ! ions in the ledger without extrapolating their collisional rates.
+    primordial_composition=state(ionized_h)<=.02d0.and. &
+         state(ionized_he)+state(doubly_ionized_he)<=1d-8.and.sum(state(138:157))<=1d-4
+  end function
+
+  subroutine primordial_dark_advance(nh,tin,dt,old,next,temp,elapsed,status)
+    real(c_double),intent(in)::nh,tin,dt,old(chimes_ns)
+    real(c_double),intent(out)::next(chimes_ns),temp,elapsed
+    integer,intent(out)::status
+    real(c_double)::cmb,heat_capacity,particles,xh,xe,rate,cooling,compton,remaining,step
+    real(c_double)::tt,loss,tr_lo,tr_hi,tr_mid,alpha,lambda,energy_rate
+    real(c_double),parameter::relative_substep=.02d0
+    integer::it
+    logical::crossed
+    next=old;temp=tin;elapsed=0
+    status=52
+    cmb=chimes_cmb_temperature()
+    if(.not.ieee_is_finite(cmb).or.cmb<=0)return
+    heat_capacity=1.5d0*chimes_boltzmann()
+    particles=sum(old)
+    remaining=dt
+    crossed=.false.
+    do while(remaining>0d0)
+       xh=next(ionized_h);xe=next(electron)
+       if(xe==0d0)exit
+       ! Hui & Gnedin (1997), Appendix A, case B coefficients [1, 1e9] K.
+       ! Divide the thermal cooling coefficient by the number coefficient
+       ! to get the energy per recombination.
+       lambda=315614d0/temp
+       alpha=snrt_alpha_hydrogen_case_b(temp)
+       cooling=(3.435d-30*temp*lambda**1.970d0/(1d0+(lambda/2.250d0)**.376d0)**3.720d0)/alpha
+       rate=nh*alpha
+       ! Same Compton coefficient as the CHIMES cooling operator, in
+       ! erg/s/K per electron. Hydro supplies expansion/compression work.
+       compton=1.017d-37*cmb**4
+       energy_rate=compton*xe*abs(cmb-temp)+rate*xh*xe*(cooling+heat_capacity*temp)
+       step=remaining
+       if(energy_rate>0)step=min(step,relative_substep*heat_capacity*particles*temp/energy_rate)
+       if(rate*max(xe,xh)>0)step=min(step,relative_substep/(rate*max(xe,xh)))
+       if(step<=0d0.or.remaining-step>=remaining)return
+       call dark_trial(step,tt,loss)
+       if(.not.ieee_is_finite(tt).or.tt<primordial_min_temperature)return
+       crossed=tt>=chimes_min_temperature.and.tt>temp
+       if(crossed)then
+          if(temp>=chimes_min_temperature)exit
+          ! Solve for the first passage in the current frozen-coefficient
+          ! interval. The next operator takes over at the shared endpoint.
+          tr_lo=0d0;tr_hi=step
+          do it=1,48
+             tr_mid=.5d0*(tr_lo+tr_hi)
+             call dark_trial(tr_mid,tt,loss)
+             if(tt<chimes_min_temperature)then
+                tr_lo=tr_mid
+             else
+                tr_hi=tr_mid
+             endif
+          enddo
+          step=tr_hi
+          call dark_trial(step,tt,loss)
+          tt=chimes_min_temperature
+       endif
+       next(electron)=xe-loss
+       next(ionized_h)=xh-loss
+       next(neutral_h)=next(neutral_h)+loss
+       particles=particles-loss
+       temp=tt
+       remaining=remaining-step
+       if(crossed)exit
+    enddo
+    if(.not.crossed)remaining=0d0
+    elapsed=dt-remaining
+    status=0
+  contains
+    subroutine dark_trial(interval,out_t,recombined)
+      real(c_double),intent(in)::interval
+      real(c_double),intent(out)::out_t,recombined
+      real(c_double)::a,denom,weighted_compton
+      a=rate*interval
+      ! Positive backward-Euler root for the number of removed electron/H II
+      ! pairs. Rationalization avoids subtracting nearly equal roots.
+      denom=1d0+a*(xh+xe)+sqrt(1d0+2d0*a*(xh+xe)+(a*(xh-xe))**2)
+      recombined=2d0*a*xh*xe/denom
+      weighted_compton=interval*compton*(xe-.5d0*recombined)
+      out_t=(heat_capacity*particles*temp-cooling*recombined+weighted_compton*cmb)/ &
+           (heat_capacity*(particles-recombined)+weighted_compton)
+    end subroutine
+  end subroutine
 
   integer function chimes_cell_band_hot_atomic(handle,nd,controls,elements,old,solid_q,number,energy, &
        temperature,new,next_number,next_energy,ledger,dust_alpha,grain_number,grain_energy) result(status)
