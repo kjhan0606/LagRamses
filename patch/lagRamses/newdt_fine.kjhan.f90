@@ -92,19 +92,17 @@ subroutine newdt_fine(ilevel)
              & tau_frw(iout_frw-1) * &
              & (aout(iout)-aexp_frw(iout_frw)) / &
              & (aexp_frw(iout_frw-1)-aexp_frw(iout_frw))
-        ! Cross the comparison threshold by round-off only, so dump_all
-        ! reliably advances iout while the written epoch remains the target.
+        ! Bias the output landing past the requested epoch by roundoff
+        ! only. Even a normal-sized interval can land just below aout
+        ! after inverse table interpolation and AMR subcycling. A floor
+        ! on the remaining interval alone then schedules a second step
+        ! whose proper-time endpoints can coincide or reverse.
         dt_to_out=(tau_out-t)*(1.0d0+1.0d-12)
-        ! A relative epsilon can leave this candidate below the smallest
-        ! representable increment in update_time, especially after AMR
-        ! subcycling.  Floor only the output-alignment candidate: physical
-        ! timestep constraints remain authoritative when candidates are
-        ! combined below.
         dt_match_floor=2.0d0*(nearest(t,1.0d0)-t)
         do ilev=levelmin,nlevelmax-1
            dt_match_floor=dt_match_floor*dble(max(1,nsubcycle(ilev)))
         end do
-        dt_to_out=max(dt_to_out,dt_match_floor)
+        dt_to_out=max(0.0d0,dt_to_out)+dt_match_floor
         if(dt_to_out>0.0d0) dtnew(ilevel)=MIN(dtnew(ilevel),dt_to_out)
      end if
   end if

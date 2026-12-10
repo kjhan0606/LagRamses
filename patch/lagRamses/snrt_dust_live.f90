@@ -362,7 +362,7 @@ contains
     nc=size(cells);ng=snrt_dust_contract_number_ir;nm=mn_live_basis%nm;nq=mn_live_basis%nq
     if(nc<1)return
     ierr=dust_err_shape
-    if(size(slots)/=nc.or.size(density)/=nc.or.size(primary_energy)/=nc.or.size(old_energy).or. &
+    if(size(slots)/=nc.or.size(density)/=nc.or.size(primary_energy)/=nc.or.size(old_energy)/=nc.or. &
        size(capacity)/=nc.or.size(material)/=nc.or.size(temperature)/=nc)return
     if(any(shape(energy)/=[nm,ng,nc]).or.any(shape(projection)/=shape(energy)))return
     if(size(mn_live_basis%direction,1)/=3.or.size(mn_live_basis%direction,2)/=nq.or. &
