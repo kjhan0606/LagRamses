@@ -18,42 +18,39 @@ module snrt_moment_live
   public :: mn_live_initialize,mn_live_reserve,mn_live_clear,mn_live_read,mn_live_write
   public :: mn_live_pack,mn_live_unpack,mn_live_validate,mn_live_ir_read,mn_live_ir_write
   public :: mn_live_ir_pack,mn_live_ir_unpack,mn_live_ir_expand
-  public :: mn_rollback_snapshot,mn_live_has_radiation_storage
+  public :: mn_live_publish_reserved,mn_live_has_ir_storage
 contains
-  logical function mn_live_has_radiation_storage()
+  logical function mn_live_has_ir_storage()
     integer :: block
-    ! An allocated slab can contain moments on any level. Treat even a
-    ! previously allocated but now empty slab as requiring the full path.
-    mn_live_has_radiation_storage=.false.
+    ! Preserve the full path if any level may carry IR already.
+    mn_live_has_ir_storage=.false.
     if(.not.allocated(slabs))return
     do block=1,size(slabs)
-       if(allocated(slabs(block)%primary).or.allocated(slabs(block)%ir))then
-          mn_live_has_radiation_storage=.true.
+       if(allocated(slabs(block)%ir))then
+          mn_live_has_ir_storage=.true.
           return
        endif
     enddo
   end function
 
-  subroutine mn_rollback_snapshot(values,saved,stride,ierr)
-    ! Lossless transaction backup. A wholly zero field needs one zero cell,
-    ! otherwise preserve every cell. Restore column 1+(cell-1)*stride.
-    ! This is neither a radiation cutoff nor a change to persistent state.
-    real(mn_dp),intent(in) :: values(:,:,:)
-    real(mn_dp),allocatable,intent(out) :: saved(:,:,:)
-    integer,intent(out) :: stride,ierr
-    integer :: nc,status
-    stride=0;nc=1;ierr=mn_bad_input
-    if(any(values/=0d0))then
-       stride=1;nc=size(values,3)
+  subroutine mn_live_publish_reserved(slot,number,energy,infrared)
+    integer,intent(in) :: slot
+    real(mn_dp),intent(in) :: number(:,:),energy(:,:)
+    real(mn_dp),optional,intent(in) :: infrared(:,:)
+    integer :: block,offset
+
+    ! The collective reservation pass checked these exact values and slot.
+    ! Missing slabs represent zero. Preserve the topology until all copies
+    ! are complete. Section assignments never allocate or invoke a closure.
+    block=(slot-1)/slab_size+1
+    offset=mod(slot-1,slab_size)+1
+    if(allocated(slabs(block)%primary))then
+       slabs(block)%primary(:,1:primary_groups,offset)=number
+       slabs(block)%primary(:,primary_groups+1:,offset)=energy
     endif
-    allocate(saved(size(values,1),size(values,2),nc),stat=status)
-    if(status/=0)return
-    if(stride==0)then
-       saved=0d0
-    else
-       saved=values
+    if(present(infrared))then
+       if(allocated(slabs(block)%ir))slabs(block)%ir(:,:,offset)=infrared
     endif
-    ierr=mn_ok
   end subroutine
 
   subroutine mn_live_initialize(order,ng,ierr)
@@ -297,14 +294,19 @@ contains
     integer,intent(in) :: slot,ng,stride
     real(mn_dp),intent(out) :: payload(:)
     integer,intent(out) :: ierr
-    real(mn_dp) :: e(mn_live_basis%nm,ng),padded(ng,stride)
+    integer :: block,offset,m
     ierr=mn_bad_input;payload=0
-    if(stride<mn_live_basis%nm.or.size(payload)/=ng*stride)return
-    call mn_live_ir_read(slot,e,ierr)
+    if(ng<1.or.stride<mn_live_basis%nm.or.size(payload)/=ng*stride)return
+    call location(slot,block,offset,ierr)
     if(ierr/=mn_ok)return
+    ! An unallocated IR slab represents exact zeros, including padding.
+    if(.not.allocated(slabs(block)%ir))return
     ierr=mn_bad_input
-    if(any(.not.ieee_is_finite(e)))return
-    padded=0;padded(:,1:mn_live_basis%nm)=transpose(e);payload=reshape(padded,[size(payload)])
+    if(ng/=size(slabs(block)%ir,2))return
+    if(any(.not.ieee_is_finite(slabs(block)%ir(:,:,offset))))return
+    do m=1,mn_live_basis%nm
+       payload((m-1)*ng+1:m*ng)=slabs(block)%ir(m,:,offset)
+    enddo
     ierr=mn_ok
   end subroutine
 

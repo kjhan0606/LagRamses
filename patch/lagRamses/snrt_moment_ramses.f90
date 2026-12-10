@@ -126,7 +126,7 @@ contains
     integer,intent(out) :: ierr
     real(dp),optional,intent(in) :: step_start
     type(mn_amr_mesh) :: mesh
-    real(dp),allocatable :: number(:,:,:),energy(:,:,:),infrared(:,:,:),oldn(:,:,:),olde(:,:,:),oldir(:,:,:)
+    real(dp),allocatable :: number(:,:,:),energy(:,:,:),infrared(:,:,:)
     real(dp),allocatable :: rows(:,:),fraction(:,:),source_n(:,:),source_e(:,:)
     real(dp) :: sl,st,sd,sv,snh,st2,dt,subdt,chat,energy_unit,volume,clock0
     real(dp) :: photons(snrt_ngroups),source_energy(snrt_ngroups),lum,age_scale
@@ -139,7 +139,6 @@ contains
     real(dp) :: state_range(4),global_range(4),balance_scale(2),global_scale(2)
     integer :: nm,ng,ni,i,j,g,s,k,nsub,cell,found,grid,part,ip,ig,status,info
     integer :: n_agn_sources,n_stellar_sources
-    integer :: oldn_stride,olde_stride,oldir_stride
     ! Keep the RAMSES-side transaction large enough to amortize the native
     ! material/IR dispatch.  The backend still applies its own memory-aware
     ! GPU batch policy; this is only the caller-owned write-set bound.
@@ -251,14 +250,6 @@ contains
        if(any(.not.ieee_is_finite(rows(:,i))).or.rows(1,i)<=0.or.any(fraction(:,i)<0).or. &
             fraction(1,i)>1.or.sum(fraction(2:3,i))>1)ierr=1
     enddo
-    call mn_rollback_snapshot(number,oldn,oldn_stride,status)
-    ierr=max(ierr,status)
-    call mn_rollback_snapshot(energy,olde,olde_stride,status)
-    ierr=max(ierr,status)
-    if(level_ir)then
-       call mn_rollback_snapshot(infrared,oldir,oldir_stride,status)
-       ierr=max(ierr,status)
-    endif
     call mn_collective_status(ierr)
     if(ierr/=0)return
     allocate(accepted(max(1,nsink)),owners(max(1,nsink)));accepted=0
@@ -534,26 +525,15 @@ contains
        if(myid==1)write(*,*)'M_N collective state reservation rejected code=',ierr
        return
     endif
+    ! A successful collective reservation leaves only copies to fixed slots.
+    ! Persistent radiation still holds the old state until this point.
     do i=1,mesh%nowned
-       call mn_live_write(mesh%slots(i),number(:,:,i),energy(:,:,i),status)
-       if(status/=0)write(*,*)'M_N photon publication failed rank/slot/code=',myid,mesh%slots(i),status
-       ierr=max(ierr,status)
        if(ni>0.and.level_ir)then
-          call mn_live_ir_write(mesh%slots(i),infrared(:,:,i),status)
-          if(status/=0)write(*,*)'M_N IR publication failed rank/slot/code=',myid,mesh%slots(i),status
-          ierr=max(ierr,status)
+          call mn_live_publish_reserved(mesh%slots(i),number(:,:,i),energy(:,:,i),infrared(:,:,i))
+       else
+          call mn_live_publish_reserved(mesh%slots(i),number(:,:,i),energy(:,:,i))
        endif
     enddo
-    call mn_collective_status(ierr)
-    if(ierr/=0)then
-       if(myid==1)write(*,*)'M_N collective state publication rejected code=',ierr
-       do i=1,mesh%nowned
-          call mn_live_write(mesh%slots(i),oldn(:,:,1+(i-1)*oldn_stride), &
-               olde(:,:,1+(i-1)*olde_stride),status)
-          if(ni>0.and.level_ir)call mn_live_ir_write(mesh%slots(i),oldir(:,:,1+(i-1)*oldir_stride),status)
-       enddo
-       return
-    endif
     do i=1,mesh%nleaf
        uold(mesh%cells(i),:)=rows(:,i);s=mesh%slots(i)
        snrt_hydrogen_ii(s)=fraction(1,i);snrt_helium_ii(s)=fraction(2,i);snrt_helium_iii(s)=fraction(3,i)
@@ -603,16 +583,15 @@ contains
     logical function requires_level_ir()
       integer :: leaf,cell
 
-      ! Keep the exact same material tile and CHIMES substeps. Before the
-      ! first sources and grains, absent IR stays zero and needs only tile
-      ! scratch. A single active rank or a slab on another level opts every
-      ! rank back into the ordinary transport and publication path.
+      ! Grain-free material cannot convert stellar photons to dust IR.
+      ! Retain the same material tiles and primary transport. Any rank
+      ! carrying IR, including on another level, enables full IR storage.
       requires_level_ir=.true.
       if(.not.(continuous_source.and.cosmo.and.snrt_dust_contract_exchange_enabled))return
       if(snrt_dust_contract_version/=4)return
       if(.not.dust_material_composition_enabled().or..not.dust_optics_enabled())return
       if(dust_relative_motion.or.dust_sublimation_rt_enabled().or.dust_iron_enabled().or.dust_pah_enabled())return
-      if(nstar_tot/=0.or.nsink/=0.or.mn_live_has_radiation_storage())return
+      if(nsink/=0.or.mn_live_has_ir_storage())return
       if(min(idust,idust_energy,idust_species,idust_bins)<1.or. &
            max(idust,idust_energy,idust_species+1,idust_bins+3)>nvar)return
       do leaf=1,mesh%nleaf
@@ -1842,7 +1821,7 @@ contains
       endif
       if(.not.level_ir)then
          if(any(tile_ir/=0d0))then
-            write(*,*)'M_N unexpected IR in source-free material tile first/last=',first,last
+            write(*,*)'M_N unexpected IR in material tile without level storage first/last=',first,last
             status=1;return
          endif
       endif

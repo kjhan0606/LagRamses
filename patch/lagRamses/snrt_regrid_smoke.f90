@@ -174,10 +174,9 @@ contains
     real(dp),allocatable :: material_ir(:,:),projection(:,:),tile_ir(:,:,:),tile_projection(:,:,:),tile_before(:,:,:)
     real(dp),allocatable :: tile_material(:),tile_temperature(:),tile_density(:),tile_primary(:),tile_old(:),tile_capacity(:)
     real(dp),allocatable :: batch_input(:,:),batch_output(:,:),batch_cache(:,:),batch_warm(:,:),batch_angular(:,:)
-    real(dp),allocatable :: snapshot_input(:,:,:),snapshot_saved(:,:,:)
     real(dp) :: material_energy,material_temperature,balance,initial_energy,dispatch_start,closure_wall,project_wall
     type(dust_ir_diagnostics) :: diag
-    integer :: k,ngir,status,pass,base,cell,snapshot_stride
+    integer :: k,ngir,status,pass,base,cell,moment_slot
     integer :: tile_cells(2),tile_slots(2)
     character(len=1024) :: directory,path
     radiation_transport='snrt_mn';snrt_transport_model='tensor_mn';snrt_moment_order=5
@@ -186,21 +185,6 @@ contains
     call mn_dispatch_initialize(status)
     if(status/=0)stop 147
     ngir=snrt_dust_contract_number_ir
-    allocate(snapshot_input(36,ngir,3));snapshot_input=0d0
-    call mn_rollback_snapshot(snapshot_input,snapshot_saved,snapshot_stride,status)
-    if(status/=mn_ok.or.snapshot_stride/=0.or.size(snapshot_saved,3)/=1)stop 156
-    do k=1,3
-       if(any(snapshot_saved(:,:,1+(k-1)*snapshot_stride)/=snapshot_input(:,:,k)))stop 157
-    enddo
-    ! Never compress a weak nonzero field or lose signed higher moments.
-    snapshot_input(1,1,2)=tiny(1d0);snapshot_input(2,1,3)=-1d-40
-    call mn_rollback_snapshot(snapshot_input,snapshot_saved,snapshot_stride,status)
-    if(status/=mn_ok.or.snapshot_stride/=1.or.any(shape(snapshot_saved)/=shape(snapshot_input)))stop 158
-    if(any(snapshot_saved/=snapshot_input))stop 159
-    snapshot_input=0d0
-    if(snapshot_saved(1,1,2)/=tiny(1d0).or.snapshot_saved(2,1,3)/=-1d-40)stop 160
-    deallocate(snapshot_input,snapshot_saved)
-    write(*,'(A)')'SNRT_M5_ROLLBACK_SNAPSHOT_PASS exact_zero=1 nonzero_copy=1 independent_backup=1'
     allocate(angular(mn_live_basis%nq),number(36,snrt_ngroups),energy(36,snrt_ngroups),irm(36,ngir))
     allocate(npad(snrt_ndirection,snrt_ngroups),epad(snrt_ndirection,snrt_ngroups),ipad(ngir,snrt_ndirection))
     number=0d0;energy=0d0;irm=0d0
@@ -258,6 +242,28 @@ contains
     if(size(snrt_intensity,1)/=0.or.size(snrt_energy_shift,1)/=0)stop 106
     call snrt_dust_live_restore(1,ir,status)
     if(status/=0)stop 107
+    moment_slot=snrt_state_get_slot(1)
+    call mn_live_write(moment_slot,2*number,2*energy,status,reserve_only=.true.)
+    if(status/=mn_ok)stop 156
+    call mn_live_ir_write(moment_slot,2*irm,status,reserve_only=.true.)
+    if(status/=mn_ok)stop 157
+    call mn_live_ir_write(0,2*irm,status,reserve_only=.true.)
+    if(status==mn_ok)stop 158
+    call snrt_state_pack_cell(1,q,status)
+    if(status/=0.or.any(q/=p))stop 159
+    call snrt_dust_live_pack(1,out_ir,status)
+    if(status/=0.or.any(out_ir/=ir))stop 160
+    call mn_live_publish_reserved(moment_slot,2*number,2*energy,2*irm)
+    call snrt_state_pack_cell(1,q,status)
+    if(status/=0.or.any(q(5:)/=2*p(5:)))stop 165
+    call snrt_dust_live_pack(1,out_ir,status)
+    if(status/=0.or.any(out_ir/=2*ir))stop 166
+    call mn_live_write(moment_slot,number,energy,status,reserve_only=.true.)
+    if(status/=mn_ok)stop 167
+    call mn_live_ir_write(moment_slot,irm,status,reserve_only=.true.)
+    if(status/=mn_ok)stop 168
+    call mn_live_publish_reserved(moment_slot,number,energy,irm)
+    write(*,'(A)')'SNRT_M5_RESERVED_PUBLICATION_PASS'
     call snrt_regrid_refine(1,1,status)
     if(status/=0)stop 108
     expected_ions=0
