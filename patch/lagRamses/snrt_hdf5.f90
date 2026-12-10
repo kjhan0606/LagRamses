@@ -587,6 +587,7 @@ contains
   subroutine snrt_hdf5_read()
     integer :: lev,grid,ind,i,nlocal,status,err,info,counts(ncpu),base,fidx,first,count,pass,handled,last_fidx
     integer :: local_chunks,max_chunks,chunk,first_grid,chunk_grids,nvalues,stride
+    integer :: scan,scanned,span_start,span_end
     integer(i8b) :: total,offset,total_grids,slice_offset
     integer(HID_T) :: grp,dset,dspace,plist
     character(len=32) :: name
@@ -630,41 +631,62 @@ contains
        handled=0
        last_fidx=0
        if(varcpu_restart)then
-          ! Reuse the restored AMR file-grid map, in bounded streaming chunks.
+          ! The AMR reader links each rank's grids in ascending file order.
+          ! Open once per level/pass. In each global window read only the
+          ! local span; ranks without grids in the window do no data I/O.
+          stride=twotondim*snrt_checkpoint_file_width
+          allocate(buffer(max(1,int(min(int(snrt_hdf5_grid_chunk,i8b),total_grids))*stride)))
+          call snrt_hdf5_stream_open_read(grp,trim(name),total,dset,dspace,plist)
           first=0
           do while(int(first,i8b)<total_grids)
              count=int(min(int(snrt_hdf5_grid_chunk,i8b),total_grids-int(first,i8b)))
-             allocate(buffer(count*twotondim*snrt_checkpoint_file_width))
-             call hdf5_read_dataset_1d_dp_checked(grp,trim(name),buffer,size(buffer), &
-                  int(first,i8b)*twotondim*snrt_checkpoint_file_width,total,status)
-             call require_ok(status)
+             scan=grid
+             scanned=0
+             span_start=0
+             span_end=last_fidx
              status=0
-             do while(grid>0)
-                if(grid>size(varcpu_grid_file_idx).or.grid>size(next).or.handled>=nlocal)then
+             do while(scan>0)
+                if(scan>size(varcpu_grid_file_idx).or.scan>size(next).or.handled+scanned>=nlocal)then
                    status=1
                    exit
                 end if
-                fidx=varcpu_grid_file_idx(grid)
+                fidx=varcpu_grid_file_idx(scan)
                 if(fidx>first+count)exit
-                if(fidx<=first.or.fidx<=last_fidx)then
+                if(fidx<=first.or.fidx<=span_end)then
                    status=1
                    exit
                 end if
+                if(scanned==0)span_start=fidx
+                span_end=fidx
+                scan=next(scan)
+                scanned=scanned+1
+             end do
+             call require_ok(status)
+             nvalues=0
+             slice_offset=0_i8b
+             if(scanned>0)then
+                nvalues=(span_end-span_start+1)*stride
+                slice_offset=int(span_start-1,i8b)*stride
+             end if
+             call snrt_hdf5_stream_read_slice(dset,dspace,plist,buffer,nvalues,slice_offset,total)
+             do i=1,scanned
+                base=(varcpu_grid_file_idx(grid)-span_start)*stride
                 do ind=1,twotondim
-                   base=((fidx-first-1)*twotondim+ind-1)*snrt_checkpoint_file_width
                    call snrt_state_restore_cell(ICELL_OF(grid,ind), &
                         buffer(base+1:base+snrt_checkpoint_file_width),err,validate_only=pass==1)
                    status=max(status,err)
+                   base=base+snrt_checkpoint_file_width
                 end do
-                last_fidx=fidx
                 grid=next(grid)
-                handled=handled+1
              end do
              call require_ok(status)
-             deallocate(buffer)
+             last_fidx=span_end
+             handled=handled+scanned
              first=first+count
           end do
           call require_ok(merge(0,1,handled==nlocal.and.grid==0))
+          call snrt_hdf5_stream_close(dset,dspace,plist)
+          deallocate(buffer)
        else
           stride=twotondim*snrt_checkpoint_file_width
           local_chunks=(nlocal+snrt_hdf5_grid_chunk-1)/snrt_hdf5_grid_chunk
