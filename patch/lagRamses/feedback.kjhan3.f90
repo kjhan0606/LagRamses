@@ -109,6 +109,34 @@ subroutine thermal_feedback(ilevel)
 end subroutine thermal_feedback
 
 
+subroutine legacy_feedback_metal_weights(ipart,log_zmin,log_bin_scale,iz,wz)
+  use pm_commons, only: dp,zp,yieldtab
+  use amr_parameters, only: metal,z_ave
+  implicit none
+  integer,intent(in)::ipart
+  real,intent(in)::log_zmin,log_bin_scale
+  integer,intent(out)::iz
+  real,intent(out)::wz
+  real(dp)::z
+  integer::nz
+
+  ! The yield table stores a mass fraction. Without a particle metal tracer,
+  ! use the same fixed solar-unit background as the gas cooling routines.
+  if(metal)then
+     z=zp(ipart)
+  else
+     z=0.02d0*z_ave
+  endif
+  nz=yieldtab%nz
+  z=max(yieldtab%zstar(1),min(z,yieldtab%zstar(nz)))
+  iz=1
+  if(z>=yieldtab%zstar(2))iz=min(nz-1,2+int(log_bin_scale*(log10(z)-log_zmin)))
+  wz=(z-yieldtab%zstar(iz))/(yieldtab%zstar(iz+1)-yieldtab%zstar(iz))
+end subroutine legacy_feedback_metal_weights
+!################################################################
+!################################################################
+!################################################################
+!################################################################
 subroutine sub_thermal_feedback(ilevel,icpu,kgrid,subnump,n11,n22,feedback_ierr)
   use pm_commons
   use amr_commons
@@ -131,7 +159,7 @@ subroutine sub_thermal_feedback(ilevel,icpu,kgrid,subnump,n11,n22,feedback_ierr)
   integer::info,iSN,ivar,ielt,ihx, &
        ihy,ii,ihx0,indt1,indt2,som
   real(dp)::scale_nH,scale_T2,scale_l,scale_d,scale_t,scale_v, &
-       t1,xx,xx0,yy,ESN1,ESN2
+       t1,xx,xx0,ESN1,ESN2
   real(dp)::t0,scale,dx_min,vsn,rdebris,ethermal
   real::wxa,wxb,wya,wyb,wxa0,wxb0,rmin,rmax,dx1,yieldval, &
        yieldval1,val1,val2,valsn1,zmin,zmax,dy1,valsn2
@@ -200,17 +228,16 @@ subroutine sub_thermal_feedback(ilevel,icpu,kgrid,subnump,n11,n22,feedback_ierr)
            ! Save next particle   <--- Very important !!!
            next_part=nextp(ipart)
 
-           xx=texp-tpp(ipart)
-           yy=zp(ipart)
-           ihx=1+int(dx1*(log10(xx)-rmin))
-           ihy=2+int(dy1*(log10(yy)-zmin))
-           if (yy<yieldtab%zstar(2)) ihy=1
-              
-           if( ptypep(ipart)==PTYPE_STAR .and. xx>0. .and. ihx>0 )then
+           ihx=0
+           if(ptypep(ipart)==PTYPE_STAR)then
+              xx=texp-tpp(ipart)
+              if(xx>0d0)ihx=1+int(dx1*(log10(xx)-rmin))
+           endif
+           if(ihx>0)then
+              call legacy_feedback_metal_weights(ipart,zmin,dy1,ihy,wya)
               wxa=(xx-astarproper(ihx))  /(astarproper(ihx+1)-astarproper(ihx))
               wxb = 1.-wxa
 
-              wya=(yy-yieldtab%zstar(ihy))  /(yieldtab%zstar(ihy+1)-yieldtab%zstar(ihy))
               wyb=1.-wya
 
               xx0=indtab(ipart)
@@ -273,18 +300,17 @@ subroutine sub_thermal_feedback(ilevel,icpu,kgrid,subnump,n11,n22,feedback_ierr)
               ! Save next particle   <--- Very important !!!
               next_part=nextp(ipart)
               ! Select only star particles
-              xx=texp-tpp(ipart)
-              yy=zp(ipart)
-              ihx=1+int(dx1*(log10(xx)-rmin))
-              ihy=2+int(dy1*(log10(yy)-zmin))
-              if (yy<yieldtab%zstar(2)) ihy=1
-
-              if( ptypep(ipart)==PTYPE_STAR .and. xx>0. .and. ihx>0 )then
+              ihx=0
+              if(ptypep(ipart)==PTYPE_STAR)then
+                 xx=texp-tpp(ipart)
+                 if(xx>0d0)ihx=1+int(dx1*(log10(xx)-rmin))
+              endif
+              if(ihx>0)then
+                 call legacy_feedback_metal_weights(ipart,zmin,dy1,ihy,wya)
 
                  wxa=(xx-astarproper(ihx))  /(astarproper(ihx+1)-astarproper(ihx))
                  wxb=1.-wxa
 
-                 wya=(yy-yieldtab%zstar(ihy))  /(yieldtab%zstar(ihy+1)-yieldtab%zstar(ihy))
                  wyb=1.-wya
 
                  xx0=indtab(ipart)
@@ -658,7 +684,7 @@ subroutine sub2_kinetic_feedback(icpu,kgrid,subnump,n11,n22,iSN,nSN_tot,xSN_tot,
        ihy,ii,ihx0,i,nSN1,nSN2,nSN3,iSN3,indt1,indt2,nSN_tot2,npart22
   integer,dimension(1:ncpu)::nSN_icpu
   real(dp)::scale_nH,scale_T2,scale_l,scale_d,scale_t,scale_v,t0, &
-       dxx,dyy,t1,xx,xx0,yy,ESN,t2,mass_load
+       dxx,dyy,t1,xx,xx0,ESN,t2,mass_load
   real::wxa,wxb,wya,wyb,wxa0,wxb0,rmin,rmax,dx1,yieldval,yieldval1, &
        val1,val2,valsn,zmin,zmax,dy1
   real,dimension(:),allocatable::val3
@@ -722,17 +748,16 @@ subroutine sub2_kinetic_feedback(icpu,kgrid,subnump,n11,n22,iSN,nSN_tot,xSN_tot,
               ! Save next particle   <--- Very important !!!
               next_part=nextp(ipart)
 
-              xx=texp-tpp(ipart)
-              yy=zp(ipart)
-              ihx=1+int(dx1*(log10(xx)-rmin))
-              ihy=2+int(dy1*(log10(yy)-zmin))
-              if (yy<yieldtab%zstar(2)) ihy=1
-
-              if( ptypep(ipart)==PTYPE_STAR .and. xx>0. .and. ihx>0 )then
+              ihx=0
+              if(ptypep(ipart)==PTYPE_STAR)then
+                 xx=texp-tpp(ipart)
+                 if(xx>0d0)ihx=1+int(dx1*(log10(xx)-rmin))
+              endif
+              if(ihx>0)then
+                 call legacy_feedback_metal_weights(ipart,zmin,dy1,ihy,wya)
                  wxa=(xx-astarproper(ihx))  /(astarproper(ihx+1)-astarproper(ihx))
                  wxb=1.-wxa
 
-                 wya=(yy-yieldtab%zstar(ihy))  /(yieldtab%zstar(ihy+1)-yieldtab%zstar(ihy))
                  wyb = 1.-wya
 
                  xx0=indtab(ipart)
@@ -843,7 +868,7 @@ subroutine sub1_kinetic_feedback(icpu,kgrid,subnump,n11,n22,nSN_loc)
        ihy,ii,ihx0,i,nSN1,nSN2,nSN3,iSN3,indt1,indt2,nSN_tot2,npart22
   integer,dimension(1:ncpu)::nSN_icpu
   real(dp)::scale_nH,scale_T2,scale_l,scale_d,scale_t,scale_v,t0, &
-       dxx,dyy,t1,xx,xx0,yy,ESN,t2,mass_load
+       dxx,dyy,t1,xx,xx0,ESN,t2,mass_load
   real::wxa,wxb,wya,wyb,wxa0,wxb0,rmin,rmax,dx1,yieldval,yieldval1, &
        val1,val2,valsn,zmin,zmax,dy1
   real,dimension(:),allocatable::val3
@@ -909,18 +934,17 @@ subroutine sub1_kinetic_feedback(icpu,kgrid,subnump,n11,n22,nSN_loc)
               ! Save next particle   <--- Very important !!!
               next_part=nextp(ipart)
               
-              xx=texp-tpp(ipart)
-              yy=zp(ipart)
-              ihx=1+int(dx1*(log10(xx)-rmin))
-              ihy=2+int(dy1*(log10(yy)-zmin))
-              if (yy<yieldtab%zstar(2)) ihy=1
-
-              if( ptypep(ipart)==PTYPE_STAR .and. xx>0. .and. ihx>0 )then
+              ihx=0
+              if(ptypep(ipart)==PTYPE_STAR)then
+                 xx=texp-tpp(ipart)
+                 if(xx>0d0)ihx=1+int(dx1*(log10(xx)-rmin))
+              endif
+              if(ihx>0)then
+                 call legacy_feedback_metal_weights(ipart,zmin,dy1,ihy,wya)
 
                  wxa=(xx-astarproper(ihx))  /(astarproper(ihx+1)-astarproper(ihx))
                  wxb=1.-wxa
 
-                 wya=(yy-yieldtab%zstar(ihy))  /(yieldtab%zstar(ihy+1)-yieldtab%zstar(ihy))
                  wyb=1.-wya
                  
                  xx0=indtab(ipart)

@@ -360,7 +360,9 @@ For hydrodynamic runs with star formation, the comparison-only legacy prompt
 SNIa path is available in both builds. Enable it with `feedback_mode='legacy'`
 and `allow_legacy_prompt_snia=.true.` in `STELLAR_ENRICHMENT_PARAMS`.
 The SNIa heating term uses the SNIa column in the legacy yield table and
-defaults to off.
+defaults to off. With `metal=.false.`, legacy stellar feedback looks up yields
+at the fixed background metallicity `Z=0.02*z_ave`. Values outside the
+table range use its nearest metallicity endpoint.
 Hydro with `PHASE0_STELLAR_ENRICHMENT=0` can omit this group.
 Channel-resolved SNIa with a delay-time distribution requires
 `PHASE0_STELLAR_ENRICHMENT=1`.
