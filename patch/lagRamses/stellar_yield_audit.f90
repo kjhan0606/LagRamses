@@ -10,7 +10,7 @@ module stellar_yield_audit
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use stellar_enrichment_config, only: stellar_dp, n_stellar_elements, &
        n_stellar_channels, channel_wind, channel_snii, channel_agb, channel_pisn, valid_high_mass_choice
-  use stellar_yield_tables, only: stellar_yield_table_t
+  use stellar_yield_tables, only: stellar_yield_table_t, mixed_population_max_nodes
   use stellar_enrichment_config, only: default_imf_id, population_model_id, configured_binary_fraction, &
        configured_imf_mass_min, configured_imf_mass_max, high_mass_model, high_mass_max_remnant_adjust_fraction, &
        enable_wind,enable_snii,enable_pisn,enable_agb,enable_snia,population_effective_ssp, &
@@ -53,7 +53,7 @@ contains
     type(stellar_yield_table_t), intent(inout) :: table
     character(len=*), intent(in) :: filename
     integer, intent(out) :: ierr
-    integer, parameter :: max_nodes=1024
+    integer, parameter :: max_nodes=mixed_population_max_nodes
     integer :: version, node_count, input_imf_id, input_population_id
     integer :: terminal_outcome(max_nodes), i, j, k, w, s, unit, status
     integer :: terminal_fate(max_nodes),pair,row

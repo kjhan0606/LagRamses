@@ -4,7 +4,7 @@
 module snrt_parsec_source
   use stellar_enrichment_config
   use stellar_enrichment_contract, only: stellar_population_t
-  use stellar_yield_tables, only: stellar_yield_table_t
+  use stellar_yield_tables, only: stellar_yield_table_t, mixed_population_max_nodes
   use stellar_ssp_sources, only: build_source_mass_edges,calculate_imf_mass_fraction,mixed_source_weights
   use stellar_yield_interpolation, only: source_metallicity_bracket,interpolation_ok
   use snrt_spectral_contract, only: snrt_ngroups,snrt_group_edges_ev, &
@@ -61,7 +61,8 @@ contains
        end select
     endif
     read(u,*,iostat=ios)nn,nr
-    if(ios/=0.or.nn<2.or.nn>merge(1024,512,format_version>=2).or.nr<2*nn.or.nr>500000)goto 900
+    if(ios/=0.or.nn<2.or.nn>merge(mixed_population_max_nodes,512,format_version>=2) &
+         .or.nr<2*nn.or.nr>500000)goto 900
     read(u,'(A)',iostat=ios)model
     if(ios/=0)goto 900
     file_group_set_id='';file_edges_sha256=''

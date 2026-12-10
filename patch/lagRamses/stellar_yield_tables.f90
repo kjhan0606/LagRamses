@@ -26,6 +26,8 @@ module stellar_yield_tables
 
   private
 
+  ! Room for paired material and radiation nodes, including a primordial endpoint.
+  integer, parameter, public :: mixed_population_max_nodes = 1152
   integer, parameter, public :: yield_table_ok = 0
   integer, parameter, public :: yield_table_err_open = 1
   integer, parameter, public :: yield_table_err_read = 2
