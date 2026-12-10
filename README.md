@@ -335,6 +335,13 @@ Apply [the lower-root patch](simulation/snrt/data/chimes_low_temperature_root.pa
 after `chimes_native_receiver.patch` and rebuild the CHIMES library before
 enabling this extension. The bidirectional model has a distinct CHIMES
 restart identity and must be enabled consistently across restarts.
+Option `SNRT_CHIMES_PRIMORDIAL_IGM=2` adds experimental local He II
+recombination and reionization of H by helium recombination photons. It
+uses the physical local-absorption limit in cells with hydrogen optical
+depth at the He I edge at least 100 across one cell, He II per H at most
+`1e-5`, and He III per H at most `1e-8`. It uses the He I rate fit at
+3.162--10 K and has a separate restart identity. The tighter original
+limits apply outside these conditions.
 New cosmological HDF5 checkpoints store the proper-time endpoint used by
 stellar source intervals. Earlier files reconstruct it from the FRW table.
 

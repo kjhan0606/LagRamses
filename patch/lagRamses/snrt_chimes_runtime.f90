@@ -37,7 +37,7 @@ module snrt_chimes_runtime
   real(dp),parameter::mass_number(11)=[1d0,4d0,12d0,14d0,16d0,20d0,24d0,28d0,32d0,40d0,56d0]
   logical,save::ready=.false.
   logical,save::capture_one_enabled=.false.
-  logical,save::primordial_igm_enabled=.false.
+  integer,save::primordial_igm_mode=0
   integer,save::capture_one_done=0
   type(c_ptr),save::band_handle=c_null_ptr
   type(c_ptr),save::molecular_handle=c_null_ptr
@@ -118,12 +118,20 @@ contains
     endif
     ierr=1
     call get_environment_variable('SNRT_CHIMES_PRIMORDIAL_IGM',primordial_env,status=status)
-    primordial_igm_enabled=.false.
+    primordial_igm_mode=0
     if(status/=1)then
-       if(status/=0.or.(trim(primordial_env)/='0'.and.trim(primordial_env)/='1'))return
-       primordial_igm_enabled=trim(primordial_env)=='1'
+       if(status/=0)return
+       select case(trim(primordial_env))
+       case('0')
+       case('1')
+          primordial_igm_mode=1
+       case('2')
+          primordial_igm_mode=2
+       case default
+          return
+       end select
     endif
-    if(primordial_igm_enabled)then
+    if(primordial_igm_mode>0)then
        if(.not.cosmo.or.haardt_madau.or..not.snrt_chimes_transition_enabled().or.dust_dynamics_enabled())then
           if(myid==1)write(*,*)'SNRT_CHIMES_PRIMORDIAL_IGM requires cosmology, no UV background and static dust transition chemistry'
           return
@@ -190,7 +198,7 @@ contains
     endif
     if(ierr==0.and.snrt_chimes_transition_enabled())then
        if(chimes_transition_supported()/=1)ierr=1
-       if(primordial_igm_enabled.and.chimes_primordial_boundary_supported()/=1)then
+       if(primordial_igm_mode>0.and.chimes_primordial_boundary_supported()/=1)then
           if(myid==1)write(*,*)'SNRT_CHIMES_PRIMORDIAL_IGM requires chimes_low_temperature_root.patch'
           ierr=1
        endif
@@ -220,7 +228,7 @@ contains
     if(snrt_chimes_band_enabled())values(chimes_live_identity_n-3)=5d0
     if(snrt_chimes_cold_enabled())values(chimes_live_identity_n-3)=6d0
     if(snrt_chimes_transition_enabled())values(chimes_live_identity_n-3)=7d0
-    if(primordial_igm_enabled)values(chimes_live_identity_n-3)=9d0
+    if(primordial_igm_mode>0)values(chimes_live_identity_n-3)=8d0+primordial_igm_mode
   end subroutine
 
   subroutine chimes_cell_state(cell,grains,state,elements,ierr,previous_state,metallic_iron,pah_hc, &
@@ -748,7 +756,7 @@ contains
          transition=snrt_chimes_transition_enabled(),event_info=events,debug_rank=myid,debug_cell=cell, &
          solid_charge=normalized_solid_charge,emitted_number=emitted_number,emitted_energy=emitted_energy, &
          emission_weights=emission_weights,dark_interval_trial=dark_interval_trial, &
-         primordial_igm=primordial_igm_enabled)
+         primordial_igm=primordial_igm_mode>0,primordial_helium=primordial_igm_mode==2)
     endif
     if(present(dark_interval_trial))then
        if(dark_interval_trial.and.ierr/=0)return

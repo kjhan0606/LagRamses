@@ -10,8 +10,10 @@ module snrt_chimes
   implicit none
   private
   integer,parameter,public::chimes_ns=157
-  integer,parameter::electron=1,neutral_h=2,ionized_h=3,ionized_he=6,doubly_ionized_he=7
+  integer,parameter::electron=1,neutral_h=2,ionized_h=3,neutral_he=5,ionized_he=6,doubly_ionized_he=7
   real(c_double),parameter::primordial_min_temperature=1d0,chimes_min_temperature=10d0
+  real(c_double),parameter::helium_rate_min_temperature=3.162277660168379d0
+  real(c_double),parameter::hi_cross_section_he_edge=1.239522243134448d-18
   ! Last local split timings; thread-private, never part of the physical state.
   real(c_double),public,save::chimes_last_split_wall(2)=0
 !$omp threadprivate(chimes_last_split_wall)
@@ -346,7 +348,7 @@ contains
   integer function chimes_cell_band_cold_molecular(handle,mol,nd,controls,elements,old,alpha,number,energy, &
        temperature,new,next_number,next_energy,ledger,grain_number,grain_energy,transition,event_info, &
        phase_alpha,directions,phase_energy,phase_moment,debug_cell,debug_rank,solid_charge, &
-       emitted_number,emitted_energy,emission_weights,dark_interval_trial,primordial_igm) result(status)
+       emitted_number,emitted_energy,emission_weights,dark_interval_trial,primordial_igm,primordial_helium) result(status)
     ! Cold split, optionally extended by the explicit energy-aware transition.
     ! Molecular carriers convert only through the budgeted atomization helper;
     ! this is NOT permission to extrapolate molecular rates or raise Tmol_K.
@@ -356,7 +358,7 @@ contains
     real(c_double),intent(in)::controls(9),elements(11),old(chimes_ns),alpha(128,chimes_ng),number(nd,chimes_ng),energy(nd,chimes_ng)
     real(c_double),intent(inout)::temperature,new(chimes_ns),next_number(nd,chimes_ng),next_energy(nd,chimes_ng),ledger(11)
     real(c_double),optional,intent(inout)::grain_number(chimes_ng),grain_energy(chimes_ng)
-    logical,optional,intent(in)::transition,dark_interval_trial,primordial_igm
+    logical,optional,intent(in)::transition,dark_interval_trial,primordial_igm,primordial_helium
     real(c_double),optional,intent(inout)::event_info(2) ! event count, cost eV/cm3
     real(c_double),optional,intent(in)::phase_alpha(128,chimes_ng,4),directions(3,nd)
     real(c_double),optional,intent(inout)::phase_energy(chimes_ng,4),phase_moment(3,4)
@@ -368,6 +370,7 @@ contains
     real(c_double)::photo(chimes_ns),chem(chimes_ns),pn(nd,chimes_ng),pe(nd,chimes_ng),budget(11),ctl(9),factors(3)
     real(c_double)::measured(11),charge,temp,solid_q,gn(chimes_ng),ge(chimes_ng),post_photo,tmax
     real(c_double)::incoming(chimes_ns),projected(chimes_ns),tin,elapsed,root_time,cost,entry_cost,events(2)
+    logical::local_helium
     logical::general,atomic_remainder,zero_incident,local_emission,long_dark,allow_primordial
     integer::photo_debug_rank,photo_debug_cell
     real(c_double)::split_start
@@ -412,6 +415,8 @@ contains
     if(status/=0)return
     status=2
     if(any(abs(measured-elements)>1d-8*max(elements,1d-20)).or.abs(charge+solid_q)>1d-10)return
+    local_helium=.false.
+    if(present(primordial_helium))local_helium=primordial_helium
     allow_primordial=.false.
     if(present(primordial_igm))then
        ! The photo stage still uses the actual dust opacity. Restrict the
@@ -422,7 +427,8 @@ contains
     endif
     if(controls(2)<chimes_min_temperature)then
        status=52
-       if(.not.allow_primordial.or..not.primordial_composition(old))return
+       if(.not.allow_primordial.or. &
+            .not.primordial_composition(old,controls(2),controls(1),controls(5),local_helium))return
        ! Unshielded photo-only chemistry is sufficient only for optically
        ! negligible molecular columns. Preserve the incoming trace species.
        if(.not.zero_incident.and.controls(1)*controls(5)*sum(old(138:157))>1d12)return
@@ -489,8 +495,8 @@ contains
     split_start=omp_get_wtime()
     if(ctl(2)<chimes_min_temperature)then
        status=52
-       if(.not.allow_primordial.or..not.primordial_composition(photo))return
-       call primordial_dark_advance(ctl(1),ctl(2),ctl(4),photo,projected,temp,elapsed,status)
+       if(.not.allow_primordial.or..not.primordial_composition(photo,ctl(2),ctl(1),ctl(5),local_helium))return
+       call primordial_dark_advance(ctl(1),ctl(5),ctl(2),ctl(4),photo,local_helium,projected,temp,elapsed,status)
        if(status/=0)return
        ! A dark crossing restarts the existing solver only for the remaining
        ! time. The entry photo transaction has already been applied once.
@@ -511,7 +517,7 @@ contains
              events=events+[merge(1d0,0d0,any(photo(138:157)>0)),cost*controls(1)]
              photo=projected;ctl(2)=temp;atomic_remainder=.true.
           endif
-          if(allow_primordial.and..not.atomic_remainder.and.primordial_composition(photo).and. &
+          if(allow_primordial.and..not.atomic_remainder.and.primordial_composition(photo,ctl(2),ctl(1),ctl(5),local_helium).and. &
                chimes_primordial_boundary_supported()==1)then
              status=chimes_cell_transition_dark_floor(ctl,elements,photo,merge(1_c_int,0_c_int,zero_incident), &
                   temp,chem,elapsed)
@@ -522,14 +528,14 @@ contains
           if(status==53)then
              if(long_dark)return
              status=52
-             if(.not.primordial_composition(chem).or..not.ieee_is_finite(elapsed).or. &
+             if(.not.primordial_composition(chem,temp,ctl(1),ctl(5),local_helium).or..not.ieee_is_finite(elapsed).or. &
                   elapsed<0d0.or.elapsed>ctl(4))return
              ! Continue from the returned energy and reconciled abundances.
              ! A conflicting slope at the two boundaries must not loop or
              ! create artificial heat by pinning the gas at the boundary.
              ctl(4)=ctl(4)-elapsed
              tin=temp
-             call primordial_dark_advance(ctl(1),tin,ctl(4),chem,projected,temp,elapsed,status)
+             call primordial_dark_advance(ctl(1),ctl(5),tin,ctl(4),chem,local_helium,projected,temp,elapsed,status)
              if(status/=0)return
              if(elapsed/=ctl(4))then
                 status=52
@@ -572,20 +578,61 @@ contains
     if(present(phase_moment))phase_moment=phase_p
   end function
 
-  pure logical function primordial_composition(state)
-    real(c_double),intent(in)::state(chimes_ns)
-    ! Neutral-He, predominantly atomic diffuse gas. Keep trace H2 and
-    ! ions in the ledger without extrapolating their collisional rates.
-    primordial_composition=state(ionized_h)<=.02d0.and. &
-         state(ionized_he)+state(doubly_ionized_he)<=1d-8.and.sum(state(138:157))<=1d-4
+  pure logical function primordial_helium_ots(state,temperature,nh,dx,enabled) result(eligible)
+    real(c_double),intent(in)::state(chimes_ns),temperature,nh,dx
+    logical,intent(in)::enabled
+    ! Use the local limit only when the HI mean free path at the He I
+    ! edge is at most 1% of a cell. The optically thin case needs transport.
+    eligible=enabled.and.temperature>=helium_rate_min_temperature.and. &
+         nh*dx*state(neutral_h)*hi_cross_section_he_edge>=100d0
   end function
 
-  subroutine primordial_dark_advance(nh,tin,dt,old,next,temp,elapsed,status)
-    real(c_double),intent(in)::nh,tin,dt,old(chimes_ns)
+  pure logical function primordial_composition(state,temperature,nh,dx,local_helium)
+    real(c_double),intent(in)::state(chimes_ns),temperature,nh,dx
+    logical,intent(in)::local_helium
+    logical::helium_allowed
+    helium_allowed=state(ionized_he)+state(doubly_ionized_he)<=1d-8
+    if(primordial_helium_ots(state,temperature,nh,dx,local_helium))then
+       ! Trace He II only. Keep He III within the original trace limit.
+       helium_allowed=state(ionized_he)<=1d-5.and.state(doubly_ionized_he)<=1d-8
+    endif
+    primordial_composition=state(ionized_h)<=.02d0.and.helium_allowed.and.sum(state(138:157))<=1d-4
+  end function
+
+  pure subroutine primordial_helium_rates(temperature,h0,he0,rate,ionizations,energy_per_recombination)
+    real(c_double),intent(in)::temperature,h0,he0
+    real(c_double),intent(out)::rate,ionizations,energy_per_recombination
+    real(c_double),parameter::ev=1.602176634d-12,kb_ev=8.617333262145d-5
+    real(c_double),parameter::he_edge=24.5874d0,h_edge=13.5984d0,cascade_ev=20.5d0
+    real(c_double)::u,v,total,ground,excited,h_ground,k_total,ground_heat,excited_heat
+    ! Verner & Ferland (1996), He I fit a and ground-state table.
+    u=sqrt(temperature/15.54d0);v=sqrt(temperature/3.676d7)
+    total=3.294d-11/(u*(1d0+u)**.309d0*(1d0+v)**1.691d0)
+    ground=4.83d-12*sqrt(10d0/temperature)
+    excited=total-ground
+    ! Glover & Savin (2009) eqs. 9-10. The ground-state continuum can
+    ! ionize HI or HeI. The excited-state yield uses the low-density limit.
+    h_ground=ground*h0*hi_cross_section_he_edge/(h0*hi_cross_section_he_edge+he0*7.43d-18)
+    rate=excited+h_ground
+    ionizations=(h_ground+.96d0*excited)/rate
+    ! Capture-weighted electron kinetic energy comes from the derivative of
+    ! the Maxwellian rate. A ground photon recycled on He returns that
+    ! electron's kinetic energy. Excited cascades use an effective 20.5 eV
+    ! ionizing photon between the low-lying singlet and triplet line energies.
+    k_total=kb_ev*temperature*(1d0-.1545d0*u/(1d0+u)-.8455d0*v/(1d0+v))
+    ground_heat=h_ground*(he_edge-h_edge+kb_ev*temperature)+(ground-h_ground)*kb_ev*temperature
+    excited_heat=.96d0*excited*(cascade_ev-h_edge)
+    energy_per_recombination=ev*(ground_heat+excited_heat-total*k_total)/rate
+  end subroutine
+
+  subroutine primordial_dark_advance(nh,dx,tin,dt,old,local_helium,next,temp,elapsed,status)
+    real(c_double),intent(in)::nh,dx,tin,dt,old(chimes_ns)
+    logical,intent(in)::local_helium
     real(c_double),intent(out)::next(chimes_ns),temp,elapsed
     integer,intent(out)::status
     real(c_double)::cmb,heat_capacity,particles,xh,xe,rate,cooling,compton,remaining,step
     real(c_double)::tt,loss,tr_lo,tr_hi,tr_mid,alpha,lambda,energy_rate
+    real(c_double)::he_rate,he_yield,he_heat,he_loss,net_electron_loss
     real(c_double),parameter::relative_substep=.02d0
     integer::it
     logical::crossed
@@ -611,11 +658,18 @@ contains
        ! erg/s/K per electron. Hydro supplies expansion/compression work.
        compton=1.017d-37*cmb**4
        energy_rate=compton*xe*abs(cmb-temp)+rate*xh*xe*(cooling+heat_capacity*temp)
+       he_rate=0d0;he_yield=0d0;he_heat=0d0
+       if(next(ionized_he)>0d0.and.primordial_helium_ots(next,temp,nh,dx,local_helium))then
+          call primordial_helium_rates(temp,next(neutral_h),next(neutral_he),he_rate,he_yield,he_heat)
+          he_rate=he_rate*nh*xe
+          energy_rate=energy_rate+he_rate*next(ionized_he)*(abs(he_heat)+heat_capacity*temp*(1d0-he_yield))
+       endif
        step=remaining
+       if(he_rate>0d0)step=min(step,relative_substep/he_rate)
        if(energy_rate>0)step=min(step,relative_substep*heat_capacity*particles*temp/energy_rate)
        if(rate*max(xe,xh)>0)step=min(step,relative_substep/(rate*max(xe,xh)))
        if(step<=0d0.or.remaining-step>=remaining)return
-       call dark_trial(step,tt,loss)
+       call dark_trial(step,tt,loss,he_loss)
        if(.not.ieee_is_finite(tt).or.tt<primordial_min_temperature)return
        crossed=tt>=chimes_min_temperature.and.tt>temp
        if(crossed)then
@@ -625,7 +679,7 @@ contains
           tr_lo=0d0;tr_hi=step
           do it=1,48
              tr_mid=.5d0*(tr_lo+tr_hi)
-             call dark_trial(tr_mid,tt,loss)
+             call dark_trial(tr_mid,tt,loss,he_loss)
              if(tt<chimes_min_temperature)then
                 tr_lo=tr_mid
              else
@@ -633,13 +687,17 @@ contains
              endif
           enddo
           step=tr_hi
-          call dark_trial(step,tt,loss)
+          call dark_trial(step,tt,loss,he_loss)
           tt=chimes_min_temperature
        endif
-       next(electron)=xe-loss
-       next(ionized_h)=xh-loss
-       next(neutral_h)=next(neutral_h)+loss
-       particles=particles-loss
+       net_electron_loss=loss+he_loss*(1d0-he_yield)
+       next(electron)=xe-net_electron_loss
+       next(ionized_h)=xh-loss+he_loss*he_yield
+       next(neutral_h)=next(neutral_h)+loss-he_loss*he_yield
+       next(ionized_he)=next(ionized_he)-he_loss
+       next(neutral_he)=next(neutral_he)+he_loss
+       particles=particles-net_electron_loss
+       if(.not.primordial_composition(next,tt,nh,dx,local_helium))return
        temp=tt
        remaining=remaining-step
        if(crossed)exit
@@ -648,18 +706,20 @@ contains
     elapsed=dt-remaining
     status=0
   contains
-    subroutine dark_trial(interval,out_t,recombined)
+    subroutine dark_trial(interval,out_t,recombined,he_recombined)
       real(c_double),intent(in)::interval
-      real(c_double),intent(out)::out_t,recombined
-      real(c_double)::a,denom,weighted_compton
+      real(c_double),intent(out)::out_t,recombined,he_recombined
+      real(c_double)::a,denom,weighted_compton,electrons_removed
       a=rate*interval
       ! Positive backward-Euler root for the number of removed electron/H II
       ! pairs. Rationalization avoids subtracting nearly equal roots.
       denom=1d0+a*(xh+xe)+sqrt(1d0+2d0*a*(xh+xe)+(a*(xh-xe))**2)
       recombined=2d0*a*xh*xe/denom
-      weighted_compton=interval*compton*(xe-.5d0*recombined)
-      out_t=(heat_capacity*particles*temp-cooling*recombined+weighted_compton*cmb)/ &
-           (heat_capacity*(particles-recombined)+weighted_compton)
+      he_recombined=next(ionized_he)*(he_rate*interval)/(1d0+he_rate*interval)
+      electrons_removed=recombined+he_recombined*(1d0-he_yield)
+      weighted_compton=interval*compton*(xe-.5d0*electrons_removed)
+      out_t=(heat_capacity*particles*temp-cooling*recombined+he_recombined*he_heat+weighted_compton*cmb)/ &
+           (heat_capacity*(particles-electrons_removed)+weighted_compton)
     end subroutine
   end subroutine
 

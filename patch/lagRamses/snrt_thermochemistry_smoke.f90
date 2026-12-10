@@ -618,6 +618,30 @@ contains
          transition=.true.,primordial_igm=.true.)
     call expect(status==0.and.temperature>ctl(2).and.temperature<10d0.and.sum(nn)<sum(n).and. &
          sum(ee)<sum(e).and.new(3)>old(3),'weak stellar photons ionize and heat gas that stays below 10 K',failures)
+    n=0;e=0
+    old(5)=old(5)-9.312585d-7
+    old(6)=9.312585d-7
+    old(1)=old(3)+old(6)
+    status=chimes_cell_band_cold_molecular(handle,mol,2,ctl,elements,old,alpha,n,e,temperature,new,nn,ee,ledger, &
+         transition=.true.,primordial_igm=.true.,primordial_helium=.true.)
+    call expect(status==0,'optically thick primordial He II gas advances',failures)
+    if(status==0)then
+       delta_thermal=1.5d0*chimes_boltzmann()*ctl(1)*(sum(new)*temperature-sum(old)*ctl(2))
+       status=chimes_budget(new,measured,charge)
+       call expect(status==0.and.maxval(abs(measured-elements))<1d-13.and.abs(charge)<1d-13.and. &
+            new(6)<old(6).and.new(5)>old(5).and.new(3)-new(1)>old(3)-old(1).and. &
+            all(nn==0).and.all(ee==0).and.abs(delta_thermal-ledger(11)*ev)<1d-32, &
+            'He II recombination accounts for local HI ionization, nuclei, charge and thermal energy',failures)
+    endif
+    ctl(5)=1d21;temperature=-7d0;new=-7d0
+    status=chimes_cell_band_cold_molecular(handle,mol,2,ctl,elements,old,alpha,n,e,temperature,new,nn,ee,ledger, &
+         transition=.true.,primordial_igm=.true.,primordial_helium=.true.)
+    call expect(status==52.and.temperature==-7d0.and.all(new==-7d0), &
+         'optically thin He II gas outside the local closure is rejected atomically',failures)
+    ctl(5)=5d23
+    old(5)=old(5)+old(6)
+    old(6)=0d0
+    old(1)=old(3)
     ctl(6)=1d-3;temperature=-7d0;new=-7d0
     status=chimes_cell_band_cold_molecular(handle,mol,2,ctl,elements,old,alpha,n,e,temperature,new,nn,ee,ledger, &
          transition=.true.,primordial_igm=.true.)
