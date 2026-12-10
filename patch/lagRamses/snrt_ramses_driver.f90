@@ -175,7 +175,7 @@ contains
     use hydro_parameters, only: dust_relative_motion,ndust_phase,idust_momentum,nvar
 #endif
 #ifndef WITHOUTMPI
-    use mpi_mod, only: MPI_INTEGER,MPI_MIN,MPI_COMM_WORLD
+    use mpi_mod, only: MPI_INTEGER,MPI_MIN,MPI_COMM_WORLD,MPI_ABORT
 #endif
     use snrt_transport_step, only: snrt_transport_absorb_multigroup_prepared_dust_trial
     use snrt_rt_transaction, only: snrt_rt_iteration_config, &
@@ -218,6 +218,7 @@ contains
     use amr_parameters, only: dp, ndim, spin_bh, mad_jet, X_floor
     use hydro_parameters, only: gamma, idust, idust_energy, inener, idust_species, idust_bins,ichem,ichimes,idust_iron,idust_pah
     use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+    use, intrinsic :: iso_fortran_env, only: output_unit
     use iso_c_binding, only: c_float
     use omp_lib, only: omp_get_wtime
     implicit none
@@ -730,8 +731,14 @@ contains
        endif
        call mn_ramses_advance(ilevel,reduced_c,transaction_config,ierr,step_start_proper)
        if(ierr/=0)then
-          if(myid==1)write(*,*)'ERROR: M_N level transaction rejected; no source receipt consumed; code=',ierr
-          call clean_stop
+          if(myid==1)then
+             write(*,*)'ERROR: M_N level transaction rejected; no source receipt consumed; code=',ierr
+             flush(output_unit)
+          endif
+#ifndef WITHOUTMPI
+          call MPI_ABORT(MPI_COMM_WORLD,2,diagnostic_mpi_status)
+#endif
+          error stop 2
        endif
        ! Bounded test mode: ordinary profiles stop after the selected
        ! levelmin+1 transaction. The 25-group candidate waits until an
