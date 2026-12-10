@@ -1523,6 +1523,8 @@ def compare_m5_coupled(
     if (relative_tolerance != 1e-12
             and candidate_profile_id != "snrt_agn25_joint_diag_20261102_v1"):
         raise ValueError("non-default restart tolerance is restricted to the AGN25 diagnostic profile")
+    if checkpoint is not None and not 0 < expected_checkpoint_step < expected_step:
+        raise ValueError("checkpoint step must precede the final step")
     rtol, atol = relative_tolerance, 1e-25
     scopes = ("hydro/", "snrt/", "particles/") + (("gravity/",) if expect_gravity else ())
     paths = (left, right) if checkpoint is None else (left, right, checkpoint)
@@ -1584,7 +1586,8 @@ def compare_m5_coupled(
         with h5py.File(checkpoint, "r") as seed:
             expected_ncpu = int(np.asarray(seed["header"].attrs["ncpu"]).flat[0])
             assert expected_ncpu >= 1
-            assert int(np.asarray(seed["header"].attrs["nstep_coarse"]).flat[0]) == 2
+            checkpoint_step = int(np.asarray(seed["header"].attrs["nstep_coarse"]).flat[0])
+            assert checkpoint_step == expected_checkpoint_step, (checkpoint_step, expected_checkpoint_step)
             assert int(np.asarray(seed["snrt"].attrs["moment_order"]).flat[0]) == 5
             assert int(np.asarray(seed["snrt"].attrs["format_version"]).flat[0]) >= 1000
             width = int(np.asarray(seed["snrt"].attrs["cell_width"]).flat[0])
