@@ -41,3 +41,22 @@ Use Python 3.11 or newer with NumPy, SciPy, and Astropy. ROOT is the RAR project
 python3 provenance/tools/rar_feature_sample.py "$ROOT" "$OUT/summary.json"
 python3 provenance/tools/ddo52_baryon_inputs.py "$ROOT/data/littlethings" "$OUT"
 ~~~
+
+## Beam spacing among the ten Iorio galaxies outside the SPARC match
+
+We counted all distinct three-ring combinations with every radius above 1 kpc. For each neighbouring pair we compared its angular spacing with one and two times the conservative upper bound on the beam width in the disc plane, Bmaj / cos(i). The inputs are the major-axis FWHM of the cube actually used for the velocity fit, the published mean inclination, and the first two columns (angular and physical radii) of each released table. The table gives a spatial-resolution diagnostic at a common radius cut. Rings can still have correlated velocity errors.
+
+| Galaxy | Rings above 1 kpc | Disc-plane beam upper bound (arcsec) | Triplets at one width | Triplets at two widths |
+| --- | ---: | ---: | ---: | ---: |
+| CVn I dwA | 4 | 16.68 | 0 | 0 |
+| DDO 47 | 12 | 20.27 | 120 | 56 |
+| DDO 52 | 10 | 20.62 | 20 | 0 |
+| DDO 53 | 1 | 7.89 | 0 | 0 |
+| DDO 101 | 5 | 13.60 | 0 | 0 |
+| DDO 133 | 10 | 15.93 | 56 | 20 |
+| DDO 210 | 0 | 36.82 | 0 | 0 |
+| DDO 216 | 1 | 47.37 | 0 | 0 |
+| NGC 1569 | 6 | 42.23 | 0 | 0 |
+| UGC 8508 | 4 | 41.99 | 0 | 0 |
+
+The [DDO 47 outer-disc screen](../ddo133_public_inputs/README.md) leaves one two-width triplet after excluding radii below 120 arcsec, and none with an additional beam-width buffer. The [DDO 133 bar screen](../ddo133_baryons_1674140/README.md) leaves no two-width triplet outside the measured stellar bar. Together the results show the limited radial coverage for this particular three-ring strategy in the Iorio sample. The two-width diagnostic neither sets a general exclusion threshold nor changes the registered DDO 52 comparison. No speed or velocity error columns were used for the screen. [Iorio et al., cube beam and inclination tables](https://arxiv.org/html/1611.03865#S2.T1)
