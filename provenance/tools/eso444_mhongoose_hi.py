@@ -36,7 +36,7 @@ def read_image(path):
     return image, header
 
 
-def load_maps(directory, config, *, distance_mpc=DISTANCE_MPC):
+def load_maps(directory, config, *, distance_mpc=DISTANCE_MPC, source_label=None):
     paths = [directory / f"{config}_{suffix}.fits" for suffix in ("mom0_pb", "mask-2d", "primbeam")]
     intensity, header = read_image(paths[0])
     mask, mask_header = read_image(paths[1])
@@ -48,19 +48,27 @@ def load_maps(directory, config, *, distance_mpc=DISTANCE_MPC):
         wcs.wcs.compare(WCS(other).celestial.wcs) for other in (mask_header, beam_header)
     ):
         raise ValueError(f"Images have inconsistent sky grids for {config}")
-    if not np.all((mask == 0) | (mask == 1)):
-        raise ValueError(f"Nonbinary projected source mask for {config}")
-    footprint = mask == 1
     finite = np.isfinite(intensity)
-    if not np.array_equal(footprint, finite & (intensity != 0)):
+    if source_label is None and not np.all((mask == 0) | (mask == 1)):
+        raise ValueError(f"Nonbinary projected source mask for {config}")
+    if source_label is not None and (not np.isfinite(mask).all() or np.any(mask < 0)
+                                     or not np.all(mask == np.floor(mask))):
+        raise ValueError(f"Invalid labelled source mask for {config}")
+    detected = mask > 0
+    if source_label is not None:
+        detected &= finite
+    if not np.array_equal(detected, finite & (intensity != 0)):
         raise ValueError(f"Projected mask and detected moment-zero pixels differ for {config}")
+    footprint = (mask == (1 if source_label is None else source_label)) & finite
+    if not np.any(footprint):
+        raise ValueError(f"Source is absent from the primary-beam-corrected map for {config}")
     if not np.array_equal(finite, np.isfinite(beam)) or not np.all((beam[footprint] > 0) & (beam[footprint] <= 1)):
         raise ValueError(f"Invalid primary beam in the retained source footprint for {config}")
     y, x = np.nonzero(footprint)
     pixels_arcsec2 = abs(np.linalg.det(wcs.pixel_scale_matrix)) * 3600**2
     beam_arcsec2 = np.pi * header["BMAJ"] * header["BMIN"] * 3600**2 / (4 * np.log(2))
     flux = intensity[footprint].astype(np.float64) * pixels_arcsec2 / (1000 * beam_arcsec2)
-    return wcs.pixel_to_world(x, y), flux, {
+    metadata = {
         "configuration": config,
         "shape": list(intensity.shape),
         "pixel_area_arcsec2": pixels_arcsec2,
@@ -73,6 +81,11 @@ def load_maps(directory, config, *, distance_mpc=DISTANCE_MPC):
         "total_positive_clipped_flux_jy_km_s": float(np.maximum(flux, 0).sum()),
         "total_detected_hi_mass_msun": float(flux.sum() * HI_MASS_PER_FLUX * distance_mpc**2),
     }
+    if source_label is not None:
+        metadata["source_mask_label"] = source_label
+        metadata["other_detected_pixels"] = int(np.count_nonzero(detected & ~footprint))
+    return wcs.pixel_to_world(x, y), flux, metadata
+
 
 
 def annuli(sky, flux, geometry, pixel_area, *, distance_mpc=DISTANCE_MPC,
@@ -132,7 +145,8 @@ def main():
         feature_radii = np.array([])
     rows, measurements = [], []
     for config in CONFIGS:
-        sky, flux, metadata = load_maps(args.map_directory, config, distance_mpc=distance)
+        sky, flux, metadata = load_maps(args.map_directory, config, distance_mpc=distance,
+                                        source_label=1 if args.target == "ngc1744" else None)
         cases = {}
         for name, geometry in geometries.items():
             profile, cases[name] = annuli(sky, flux, geometry, metadata["pixel_area_arcsec2"],
