@@ -1,4 +1,4 @@
-"""Measure masked MHONGOOSE H I flux and annular profiles for ESO 444-G084."""
+"""Measure masked MHONGOOSE H I flux and annular profiles for ESO 444-G084 or NGC 1744."""
 
 import argparse
 import csv
@@ -36,7 +36,7 @@ def read_image(path):
     return image, header
 
 
-def load_maps(directory, config):
+def load_maps(directory, config, *, distance_mpc=DISTANCE_MPC):
     paths = [directory / f"{config}_{suffix}.fits" for suffix in ("mom0_pb", "mask-2d", "primbeam")]
     intensity, header = read_image(paths[0])
     mask, mask_header = read_image(paths[1])
@@ -71,11 +71,13 @@ def load_maps(directory, config):
         "primary_beam_min_in_source_mask": float(np.min(beam[footprint])),
         "total_signed_flux_jy_km_s": float(flux.sum()),
         "total_positive_clipped_flux_jy_km_s": float(np.maximum(flux, 0).sum()),
-        "total_detected_hi_mass_msun": float(flux.sum() * HI_MASS_PER_FLUX * DISTANCE_MPC**2),
+        "total_detected_hi_mass_msun": float(flux.sum() * HI_MASS_PER_FLUX * distance_mpc**2),
     }
 
 
-def annuli(sky, flux, geometry, pixel_area):
+def annuli(sky, flux, geometry, pixel_area, *, distance_mpc=DISTANCE_MPC,
+           edges_arcsec=EDGES_ARCSEC, feature_radii_kpc=FEATURE_RADII_KPC):
+    pc_per_arcsec = 1e6 * distance_mpc / u.rad.to(u.arcsec)
     coordinates, inclination_deg, pa_deg = geometry
     center = SkyCoord(*coordinates, frame="icrs")
     projected = sky.transform_to(center.skyoffset_frame())
@@ -85,27 +87,27 @@ def annuli(sky, flux, geometry, pixel_area):
     major = east * np.sin(pa) + north * np.cos(pa)
     minor = (east * np.cos(pa) - north * np.sin(pa)) / cos_i
     radius = np.hypot(major, minor)
-    counts, _ = np.histogram(radius, bins=EDGES_ARCSEC)
-    det_flux, _ = np.histogram(radius, bins=EDGES_ARCSEC, weights=flux)
-    clipped_flux, _ = np.histogram(radius, bins=EDGES_ARCSEC, weights=np.maximum(flux, 0))
-    area = np.pi * np.diff(EDGES_ARCSEC**2)
-    scale = HI_MASS_PER_FLUX * DISTANCE_MPC**2
+    counts, _ = np.histogram(radius, bins=edges_arcsec)
+    det_flux, _ = np.histogram(radius, bins=edges_arcsec, weights=flux)
+    clipped_flux, _ = np.histogram(radius, bins=edges_arcsec, weights=np.maximum(flux, 0))
+    area = np.pi * np.diff(edges_arcsec**2)
+    scale = HI_MASS_PER_FLUX * distance_mpc**2
     rows = []
     for i, count in enumerate(counts):
-        inner, outer = EDGES_ARCSEC[i:i + 2]
+        inner, outer = edges_arcsec[i:i + 2]
         mass = det_flux[i] * scale
-        disk_area = area[i] * PC_PER_ARCSEC**2
+        disk_area = area[i] * pc_per_arcsec**2
         rows.append({
             "r_inner_arcsec": inner,
             "r_outer_arcsec": outer,
-            "r_outer_kpc": outer * PC_PER_ARCSEC / 1000,
+            "r_outer_kpc": outer * pc_per_arcsec / 1000,
             "pixels_in_source_mask": count,
             "projected_source_mask_area_fraction": count * pixel_area / (area[i] * cos_i),
             "detected_hi_mass_msun": mass,
             "detected_sigma_hi_msun_pc2": mass / disk_area,
             "positive_clipped_sigma_hi_msun_pc2": clipped_flux[i] * scale / disk_area,
         })
-    inside = [float(flux[radius < r * 1000 / PC_PER_ARCSEC].sum() * scale) for r in FEATURE_RADII_KPC]
+    inside = [float(flux[radius < r * 1000 / pc_per_arcsec].sum() * scale) for r in feature_radii_kpc]
     return rows, {
         "geometry_center_icrs": center.to_string("hmsdms", precision=2),
         "geometry_inclination_deg": inclination_deg,
@@ -119,13 +121,23 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("map_directory", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--target", choices=("eso444", "ngc1744"), default="eso444")
     args = parser.parse_args()
+    distance, edges, geometries, feature_radii = DISTANCE_MPC, EDGES_ARCSEC, GEOMETRIES, FEATURE_RADII_KPC
+    if args.target == "ngc1744":
+        distance = 9.3
+        # 16 arcsec is just above the major FWHM of the fine beam in the disc plane.
+        edges = np.arange(0, 641, 16)
+        geometries = {"Veronese2026": (("04h59m58.84s", "-26d01m34.0s"), 62, 162)}
+        feature_radii = np.array([])
     rows, measurements = [], []
     for config in CONFIGS:
-        sky, flux, metadata = load_maps(args.map_directory, config)
+        sky, flux, metadata = load_maps(args.map_directory, config, distance_mpc=distance)
         cases = {}
-        for name, geometry in GEOMETRIES.items():
-            profile, cases[name] = annuli(sky, flux, geometry, metadata["pixel_area_arcsec2"])
+        for name, geometry in geometries.items():
+            profile, cases[name] = annuli(sky, flux, geometry, metadata["pixel_area_arcsec2"],
+                                         distance_mpc=distance, edges_arcsec=edges,
+                                         feature_radii_kpc=feature_radii)
             rows.extend({"configuration": config, "geometry": name} | row for row in profile)
         measurements.append(metadata | {"fixed_geometry_measurements": cases})
     inputs = {}
@@ -135,10 +147,11 @@ def main():
             with (args.map_directory / name).open("rb") as stream:
                 inputs[name] = file_digest(stream, "sha256").hexdigest()
     report = {
-        "scope": "Hydrogen alone, detected flux at two resolutions with two fixed-geometry reductions",
-        "distance_mpc": DISTANCE_MPC,
-        "feature_radii_kpc": FEATURE_RADII_KPC.tolist(),
-        "profile_outer_edge_kpc": EDGES_ARCSEC[-1] * PC_PER_ARCSEC / 1000,
+        "scope": ("Hydrogen alone, detected flux at two resolutions with two fixed-geometry reductions"
+                  if args.target == "eso444" else "Hydrogen alone, detected flux at two resolutions with fixed geometry"),
+        "distance_mpc": distance,
+        "feature_radii_kpc": feature_radii.tolist(),
+        "profile_outer_edge_kpc": edges[-1] * (1e6 * distance / u.rad.to(u.arcsec)) / 1000,
         "inputs_sha256": inputs,
         "maps": measurements,
     }
