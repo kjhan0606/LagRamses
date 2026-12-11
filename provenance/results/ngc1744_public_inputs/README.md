@@ -1,0 +1,12 @@
+# NGC 1744 source products from MHONGOOSE and S⁴G
+
+We retrieved the two primary-beam-corrected H I moment-zero maps and the companion projected masks and primary beams for J0459-26. The six files are in `/home/kjhan/BackUP/rar/data/mhongoose/ngc1744`. Their byte counts agree with the release and Astropy FITS verification passed. The stellar source file is the S⁴G fixed-ellipse 3.6 micron profile noted in the [catalogue screen](../rar_feature_sample_20261203/README.md). The [input manifest](inputs.sha256) covers all seven inputs. No velocity field or cube was downloaded in the source-data check. [MHONGOOSE Deep Data Release 2](https://drive.google.com/drive/folders/1fK_N3-CgGhL1HKbdgivMy01wQHiIWTx_) · [S⁴G P3 profile](https://irsa.ipac.caltech.edu/data/SPITZER/S4G/galaxies/NGC1744/P3/)
+
+The FITS moment-zero headers use Jy beam⁻¹ m s⁻¹. We propagated the Gaussian restoring-beam ellipse to disc coordinates at an inclination of 62°, position angle of 162° east of north, and distance of 9.3 Mpc. [Published orientation](https://arxiv.org/html/2606.18104#S3) · [Published distance](https://arxiv.org/html/2404.01774#S2.T1)
+
+| Weighting | Map dimensions | Sky beam (arcsec) | Beam PA | Disc-plane beam (kpc) |
+| --- | ---: | ---: | ---: | ---: |
+| r00_t00 | 2700 × 2700 | 8.03 × 7.16 | 145.35° | 0.695 × 0.358 |
+| r10_t00 | 1080 × 1080 | 26.54 × 19.13 | 134.62° | 2.040 × 1.078 |
+
+The finer map resolves smaller structures, while the coarser map supplies a check on flux and large-scale structure. The projected masks remain to be compared with the intensity footprints, including annular coverage and flux at each resolution. The beam ellipses measure geometric resolution. A usable kinematic radial range must also account for noise, projection, and correlations in a fit to the cube. The data check does not select a primary triplet.
