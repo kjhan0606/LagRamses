@@ -28,3 +28,17 @@ The bar radius for NGC 1744 is 1.07 kpc in the TYPHOON analysis, based on near-i
 The estimates provide two scales for an inner-radius sensitivity check after the H I coverage is known. For example, using the larger central bar estimate and leaving one fine-map major-axis beam width beyond the bar gives an inner edge near 3.12 kpc. A triplet beginning there would require reliable coverage to about 5.90 kpc if both spacings were two fine-map beam widths. These geometric estimates do not specify the radial extent of streaming motions. No triplet is registered and no velocity data were opened.
 
 The two projected masks label multiple objects. Label 1 is centred within 0.71 arcmin of the adopted centre in both maps. Label 2 lies about 32.75 arcmin away and has 210 and 173 nonzero moment-zero pixels in the fine and coarse maps. Labels farther out have no finite primary-beam-corrected intensities. We verified that the nonzero finite pixels agree with the finite portions of the labelled footprints. The prepared job retains label 1 only (73,411 fine and 15,091 coarse pixels). The original binary-mask checks for ESO 444-G084 still pass on the actual inputs. [Deep Data Release 2 instructions](https://drive.google.com/file/d/1O34h8T16OsyUq-Q-xQ9GbO3HkU41GnEK/view)
+
+## Stellar input choice and aperture normalization
+
+The S⁴G P5 summary gives NGC 1744 an ICA quality flag of 3, the lowest visual quality category. The nominal stellar fraction of 0.684 applies to the 199.5-arcsec ICA analysis aperture. We will use the original 3.6 micron mosaic and mask as the starting photometric input, with the ICA decomposition reserved for sensitivity checks. The P2 foreground mask shares the P1 image shape (1721 × 1386), reference coordinates, reference pixel, and linear WCS. Both specify the same Spitzer observation. [P5 quality table](https://irsa.ipac.caltech.edu/data/SPITZER/S4G/docs/P5_table.txt) · [Mask documentation](https://irsa.ipac.caltech.edu/data/SPITZER/S4G/docs/pipelines_readme.html)
+
+The aperture-corrected fixed-ellipse P3 curve of growth gives the enclosed light below, interpolating in flux. The ellipses follow the P3 photometric geometry. At 9.3 Mpc the tabulated angular semimajor axes corresponding to 3.12 and 5.90 kpc are 69.2 and 130.9 arcsec. The ratio of local isophotal intensity to the P3 sky term exceeds 16 at both apertures. A sky subtraction and common-aperture flux comparison for the 2D mosaic remain to be done before preparing a mass map. [P3 photometry](https://irsa.ipac.caltech.edu/data/SPITZER/S4G/galaxies/NGC1744/P3/) · [Verified image hashes](stellar_images.sha256)
+
+| P3 semimajor axis (arcsec) | Cumulative 3.6 micron flux (mJy) | Isophotal intensity / P3 sky term |
+| --- | ---: | ---: |
+| 69.2 | 30.08 | 41.9 |
+| 130.9 | 54.89 | 16.0 |
+| 199.5 | 66.90 | 3.83 |
+| 216.0 | 68.22 | 3.06 |
+| 342.0 | 71.25 | 0.58 |
