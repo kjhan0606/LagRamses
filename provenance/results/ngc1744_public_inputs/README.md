@@ -42,3 +42,7 @@ The aperture-corrected fixed-ellipse P3 curve of growth gives the enclosed light
 | 199.5 | 66.90 | 3.83 |
 | 216.0 | 68.22 | 3.06 |
 | 342.0 | 71.25 | 0.58 |
+
+## Staged original-image flux comparison
+
+The IRSA S⁴G catalogue lists an IRAC1 sky level of 0.041357 MJy sr⁻¹ and a large-scale sky RMS of 0.003299 MJy sr⁻¹ for NGC 1744. The centre from the one-based P3 image coordinates agrees with the catalogue position after transformation through the linear P1 WCS. The [Grammar job](../../tools/ngc1744_stellar_photometry.sbatch) uses the fixed P3 ellipses at 69.2, 130.9, 199.5, and 216.0 arcsec. It subtracts the catalogue sky from the P1 mosaic, restores the area of masked or missing pixels with the mean of the valid pixels in each 2-arcsec shell, and propagates the large-scale sky term coherently over each aperture. It compares the integrated flux with the *uncorrected* P3 aperture magnitude and also reports the aperture-corrected P3 value. The mask restoration is used for this normalization diagnostic. The 2D force source will require a separate treatment of missing azimuthal structure. The job requests one CPU, 2 GiB, and five minutes. It writes small tables without snapshots or velocity inputs. [S⁴G catalogue](https://doi.org/10.26131/IRSA335) · [Photometry input checksums](photometry.sha256)
