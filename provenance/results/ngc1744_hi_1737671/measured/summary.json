@@ -1,0 +1,76 @@
+{
+  "scope": "Hydrogen alone, detected flux at two resolutions with fixed geometry",
+  "distance_mpc": 9.3,
+  "feature_radii_kpc": [],
+  "profile_outer_edge_kpc": 28.85611029963958,
+  "inputs_sha256": {
+    "r00_t00_mom0_pb.fits": "307c4c2de0c0d22dbb16985939ba1437b2fda48bf17ce4aef2e9a1b5cd87668b",
+    "r00_t00_mask-2d.fits": "17c6323989c6fc4bc7199e73f3b7683b2385da47fc205fc5e2f41ed87e2ed447",
+    "r00_t00_primbeam.fits": "4fad3f70cd2fff0ee961814ee3e1c77df79f737a2dce0aad8a46302458a2f376",
+    "r10_t00_mom0_pb.fits": "3ad99d33df5a57b13495daca12934bc5848bad465b69d98eb07f993521bd3865",
+    "r10_t00_mask-2d.fits": "400b19870bad2017bb12ea507d1600a9bf001dd0abfaed84f7a7e0e7faa513cd",
+    "r10_t00_primbeam.fits": "53686bf8fbfda0346c97084d36db209773884b83baae5a6d1f38a3a197bcbc6c"
+  },
+  "maps": [
+    {
+      "configuration": "r00_t00",
+      "shape": [
+        2700,
+        2700
+      ],
+      "pixel_area_arcsec2": 4.0000000000064,
+      "restoring_beam_arcsec": [
+        8.029731136104,
+        7.160061462876
+      ],
+      "restoring_beam_pa_deg": 145.34588878,
+      "pixels_in_source_mask": 73411,
+      "negative_intensity_pixels": 315,
+      "primary_beam_min_in_source_mask": 0.9541553854942322,
+      "total_signed_flux_jy_km_s": 168.2189750360463,
+      "total_positive_clipped_flux_jy_km_s": 168.22473330218648,
+      "total_detected_hi_mass_msun": 3427805455.944417,
+      "source_mask_label": 1,
+      "other_detected_pixels": 210,
+      "fixed_geometry_measurements": {
+        "Veronese2026": {
+          "geometry_center_icrs": "04h59m58.84s -26d01m34.00s",
+          "geometry_inclination_deg": 62,
+          "geometry_pa_deg": 162,
+          "feature_enclosed_detected_hi_mass_msun": [],
+          "profile_outer_enclosed_detected_hi_mass_msun": 3427805455.9444637
+        }
+      }
+    },
+    {
+      "configuration": "r10_t00",
+      "shape": [
+        1080,
+        1080
+      ],
+      "pixel_area_arcsec2": 25.000000000040004,
+      "restoring_beam_arcsec": [
+        26.542663629876003,
+        19.128671965116
+      ],
+      "restoring_beam_pa_deg": 134.624723457,
+      "pixels_in_source_mask": 15091,
+      "negative_intensity_pixels": 99,
+      "primary_beam_min_in_source_mask": 0.9500694274902344,
+      "total_signed_flux_jy_km_s": 168.74901885616984,
+      "total_positive_clipped_flux_jy_km_s": 168.7505453630975,
+      "total_detected_hi_mass_msun": 3438606182.189003,
+      "source_mask_label": 1,
+      "other_detected_pixels": 173,
+      "fixed_geometry_measurements": {
+        "Veronese2026": {
+          "geometry_center_icrs": "04h59m58.84s -26d01m34.00s",
+          "geometry_inclination_deg": 62,
+          "geometry_pa_deg": 162,
+          "feature_enclosed_detected_hi_mass_msun": [],
+          "profile_outer_enclosed_detected_hi_mass_msun": 3438606182.18903
+        }
+      }
+    }
+  ]
+}
