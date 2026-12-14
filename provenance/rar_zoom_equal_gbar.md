@@ -1220,3 +1220,38 @@ upper bound on the true force error. These changes do not enter pair
 selection. The same evolved snapshot supplies all three reconstructions.
 Independent mass and spatial resolution runs are still needed for
 evolution convergence. This diagnostic does not assess gas provenance.
+
+## Comparing independently evolved mass resolutions
+
+Use rar_zoom_evolution.py COARSER.json FINER.json PLAN.json OUTPUT.json
+on two cutouts with the joint particle audit enabled. Provide the same
+physical ring grid and one tracer per sample as for --pilot-tracers.
+Add tolerance_dex and nonempty strings parent_halo, phase_reference,
+physics_reference and frame_rule. Cite the matched parent and the
+shared large-scale phases, baryon prescriptions and centring and disc
+axis definitions. Include coarser and finer objects, each with the
+absolute snapshot path in snapshot, the corresponding centre in
+center_box and the catalogue radius in r200c_kpc. A halo may move
+and reorient. Review the actual Lagrangian match, input phases and
+physics separately. The plan records declarations and checks the
+snapshot and aperture metadata. File names cannot verify a match.
+
+Require distinct IC readers, decreasing finest CDM mass, the same epoch,
+physical box, reconstruction meshes and azimuth sampling. Apply the
+same planned cuts independently and report the union, intersection and
+jointly supported counts. Keep lost and newly selected pairs with
+explicit states. Never assign a zero residual to missing measurements.
+No shared usable pairs means no comparison. The width ratios refer
+to the largest native leaf per ring. A finer particle mass need not
+improve local spatial resolution. The counts inside R200c remain visible
+even for low resolution diagnostics below the million particle target.
+
+For each jointly supported pair, hold the balanced weights fixed.
+Report finer minus coarser log force at all six rings and the resulting
+change in each bend contrast. Compare the QUMOND gap with reconstructed
+CDM, stored native acceleration and reconstructed CDM excluding coarse
+particles. Keep all three reconstruction settings separate. The
+per-ring changes can expose cancellation in the signed bend difference.
+Neither a small difference nor an unchanged sign proves convergence.
+Only CDM evolves in both inputs. The QUMOND calculation reuses each
+evolved baryonic distribution and cannot measure MOND galaxy formation.

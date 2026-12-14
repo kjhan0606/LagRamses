@@ -1,0 +1,121 @@
+"""Compare two evolved CDM zoom cutouts on the union of their pilot selections."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+import numpy as np
+
+from rar_zoom_equal_gbar import CASES, design, paired_features
+
+RUNS = ("coarser", "finer")
+
+
+def check(report, run):
+    census = report["resolution_audit"]["census"]
+    for key in CASES:
+        source = report["cases"][key]["source"]
+        for name in ("snapshot", "center_box", "physical_box_kpc", "scale_factor"):
+            if source[name] != census[name]:
+                raise ValueError("Inconsistent census and source " + name)
+        if source["cdm_initial_classes"]["reader"] != census["cdm_initial_classes"]["reader"]:
+            raise ValueError("Inconsistent IC reader")
+    if run["snapshot"] != census["snapshot"] or run["center_box"] != census["center_box"]:
+        raise ValueError("Catalogue match disagrees with snapshot or centre")
+    if run["r200c_kpc"] != census["r200c_physical_kpc"]:
+        raise ValueError("Catalogue radius mismatch")
+    count = census["apertures"][0]["finest_cdm_count"]
+    if (type(count) is not int or count < 0 or census["finest_cdm_target_inside_r200c"] != 1_000_000
+            or census["finest_cdm_target_met_inside_r200c"] != (count >= 1_000_000)):
+        raise ValueError("Invalid finest particle target")
+    return census
+
+
+def profiles(report, key, idx):
+    case = report["cases"][key]
+    fields = dict(case["fields"], native=report["native"])
+    fields["halo_without_coarse"] = case["coarse_cdm"]["baryons_plus_finest_cdm"]
+    return {k: np.asarray(v["median_m_s2"],float)[idx] for k,v in fields.items()}
+
+
+def changes(left, right, w):
+    out = {}
+    for name in left:
+        a,b = left[name],right[name]
+        if not np.isfinite([a,b]).all():
+            raise ValueError("Invalid force profile")
+        if min(a.min(),b.min()) <= 0:
+            out[name] = None
+            continue
+        delta = np.log10(b) - np.log10(a)
+        out[name] = dict(ring_changes_dex=delta.tolist(), bend_change_dex=float(w @ delta),
+                         absolute_weighted_change_dex=float(abs(w) @ abs(delta)))
+    gaps = {}
+    for control in ("halo","native","halo_without_coarse"):
+        if out[control] is None or out["qumond"] is None:
+            gaps[control] = None
+            continue
+        g = [float(w @ (np.log10(f["qumond"])-np.log10(f[control]))) for f in (left,right)]
+        gaps[control] = dict(coarser_dex=g[0],finer_dex=g[1],change_dex=g[1]-g[0])
+    return dict(fields=out,qumond_minus_control=gaps)
+
+
+def compare(coarser, finer, plan):
+    reports = (coarser,finer)
+    if any(not isinstance(plan[k],str) or not plan[k].strip()
+           for k in ("parent_halo","phase_reference","physics_reference","frame_rule")):
+        raise ValueError("Missing halo, phase, physics or frame provenance")
+    a,b = [check(report,plan[k]) for k,report in zip(RUNS,reports)]
+    if a["snapshot"] == b["snapshot"] or a["cdm_initial_classes"]["reader"] == b["cdm_initial_classes"]["reader"]:
+        raise ValueError("Expected separate snapshots and IC readers")
+    if not 0 < b["finest_cdm_particle_mass_msun"] < a["finest_cdm_particle_mass_msun"] < np.inf:
+        raise ValueError("Expected decreasing CDM particle mass")
+    for k in ("scale_factor","physical_box_kpc"):
+        if not 0 < a[k] < np.inf or not np.isclose(a[k],b[k],atol=0,rtol=1.e-10):
+            raise ValueError("Different epoch or box")
+    for key in CASES:
+        x,y = [report["cases"][key] for report in reports]
+        if (x["azimuths_rad"] != y["azimuths_rad"] or
+                any(x["source"][k]!=y["source"][k] for k in ("level","mesh"))):
+            raise ValueError("Unmatched reconstruction or azimuths")
+    scans = [paired_features(report,plan["tolerance_dex"],pilot=plan) for report in reports]
+    def index(scan):
+        return {(p["stride"],*p["inner_kpc"],*p["outer_kpc"]):p for p in scan["pairs"]}
+    l,r = map(index,scans)
+    radius = np.asarray(plan["radii_kpc"])
+    pairs = []
+    for key in sorted(l.keys() | r.keys()):
+        row = l.get(key) or r[key]
+        idx = np.searchsorted(radius,key[1:])
+        w = design(radius,[row],balance=True)[0,idx]
+        state = {}
+        for label,selection in zip(RUNS,(l,r)):
+            p = selection.get(key)
+            state[label] = ("outside_selection" if p is None else
+                            "nonpositive_force" if p["status"]!="measured" else
+                            "native_unresolved" if not p["native_support_certified"] else "supported")
+        widths = [np.asarray(report["native"]["max_width_kpc"])[idx] for report in reports]
+        pair = dict(stride=key[0],radii_kpc=list(key[1:]),state=state,
+                    width_ratio_finer_to_coarser=(widths[1]/widths[0]).tolist(),
+                    all_widths_decreased=bool(np.all(widths[1]<widths[0])))
+        if all(x=="supported" for x in state.values()):
+            pair["cases"] = {k:changes(profiles(coarser,k,idx),profiles(finer,k,idx),w) for k in CASES}
+        pairs.append(pair)
+    return dict(plan=plan,pairs=pairs,union_count=len(pairs),common_count=len(l.keys() & r.keys()),
+                supported_count=sum("cases" in p for p in pairs),
+                census={k:report["resolution_audit"]["census"] for k,report in zip(RUNS,reports)},
+                selection_counts={k:s["counts"] for k,s in zip(RUNS,scans)},
+                scope="Declared halo match. CDM evolution with fixed-source QUMOND replay at each resolution.")
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    for label in (*RUNS,"plan","output"):
+        cli.add_argument(label,type=Path)
+    args = cli.parse_args()
+    data = {k:getattr(args,k).read_bytes() for k in (*RUNS,"plan")}
+    report = compare(*(json.loads(v) for v in data.values()))
+    report["input_sha256"] = {k:hashlib.sha256(v).hexdigest() for k,v in data.items()}
+    payload = json.dumps(report,allow_nan=False,indent=2)
+    with args.output.open("x") as stream:
+        stream.write(payload+"\n")
