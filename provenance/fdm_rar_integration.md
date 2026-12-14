@@ -199,3 +199,37 @@ fluxes match, that MPI ranks agree or that the kick potential is
 time-centred. The [fabricated trees](../tests/test_fdm_clock.py) cover
 unequal child intervals, changing refinement depth, lag cancellation
 and incomplete records. Native multilevel clock validation remains open.
+
+### Does the evolved wave source the next gravity solve?
+
+After the one-step check and separate approval, the uniform CPU runner
+accepts `FULL_REVISION --refresh FULL_BUILD_JOB EXECUTABLE_SHA256` with
+one CPU, 8 GiB and a one-hour limit. It verifies a clean CPU build
+against the source tree, module list, compiler, build options and
+supplied binary hash. The one-step rebuild uses the older hydro kernel
+and needs a compatible AMR parameter module.
+
+The refresh run uses the same 32 cubed mixed source fixture at z=19
+with no particles, star formation, cooling, sinks, dust or radiation.
+The initial output is scheduled at a=0.05. The second scheduled entry
+a=1.1 is unreachable, both tout entries are 1e100, foutput=1 and
+fbackup=1000000000. Two periodic outputs give three snapshots including
+the initial one, estimated at 8 MiB each or 24 MiB total. The HDF5
+limit is 32 MiB per file. Reserve 2 GiB including checkout and logs.
+The effective settings are recorded at
+`/gpfs/kjhan/RAR_QUMOND/runs/fdm_grafic_phase_JOBID/effective.nml`.
+
+The [joint checker](../tests/check_fdm_refresh.py) ties the two driver
+records to all three snapshot times and replays both wave advances.
+If consecutive intervals are exactly equal, the second update can
+verify the wave but cannot distinguish lag by timestep length alone.
+The first update must distinguish the clocks. For the second potential
+and force it uses the gas and wave stored after step one. Two controls
+substitute the initial gas or initial wave density separately at the
+same scale factor. Each substitution must change the force by more
+than twice the 1e-7 relative L2 allowance, with the stale force outside
+that allowance. Otherwise the source comparison remains inconclusive.
+The synthetic tests cover a wrong gas source, a wrong wave source,
+unchanged gas and a shifted driver log. This tests temporal reuse
+of densities on a uniform mesh. A successful replay would still leave
+the accuracy of the time-centred potential and AMR coupling open.

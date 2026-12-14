@@ -10,14 +10,14 @@ from check_fdm_grafic_phase import read_uniform_gravity_fields
 from analyze_qumond_spherical_reference import periodic_poisson, fourth_order_force
 
 
-def check_force(run):
-    first, second = [run / f"output_{i:05d}/data_{i:05d}.h5" for i in (1, 2)]
+def check_force(run, start=0):
+    first, second = [run / f"output_{i:05d}/data_{i:05d}.h5" for i in (start+1, start+2)]
     epochs = []
-    for step, path in enumerate((first, second)):
+    for step, path in enumerate((first, second), start):
         with h5py.File(path, "r") as handle:
             attrs = handle["header"].attrs
             if np.asarray(attrs["nstep_coarse"]).item() != step:
-                raise ValueError("Expected coarse steps zero and one")
+                raise ValueError("Expected consecutive coarse steps")
             epochs.append(tuple(float(np.asarray(attrs[k]).item())
                                 for k in ("aexp", "time", "omega_m", "omega_b")))
     (a, t, om, ob), (a1, t1, om1, ob1) = epochs
@@ -31,7 +31,7 @@ def check_force(run):
         raise ValueError("Expected identical periodic unit meshes")
     dx = box / n
     densities = (gas[0], np.sum(wave**2, axis=0))
-    # The force stored at step one was computed before the wave and gas advanced.
+    # The stored force was computed before the wave and gas advanced.
     potentials = [periodic_poisson(rho, dx) * (1.5 * om * a / (4 * np.pi))
                   for rho in densities]
     forces = np.stack([fourth_order_force(phi, dx) for phi in potentials])
@@ -49,7 +49,27 @@ def check_force(run):
                                               / np.linalg.norm(expected))
     if (not np.isfinite(list(report.values())).all() or max(abs(weights - 1)) > 1e-7
             or max(report["force_relative_l2"], report["potential_relative_l2"]) > 1e-7):
-        raise ValueError(f"First gravity solve disagrees with initial mass: {report}")
+        raise ValueError(f"Stored gravity solve disagrees with pre-drift mass: {report}")
+    if start:
+        # Replace only one source with its preceding density. Keep the
+        # current scale factor and the other source fixed in each test.
+        prior = run / f"output_{start:05d}/data_{start:05d}.h5"
+        prev_wave, _, prev_box, prev_n = read_uniform_gravity_fields(prior, ("psi_re", "psi_im"))
+        prev_gas, _, _, _ = read_uniform_gravity_fields(prior, ("uold_1",), group="hydro")
+        if prev_box != box or prev_n != n:
+            raise ValueError("Previous source mesh differs")
+        norm = np.linalg.norm(forces.sum(axis=0))
+        for i, stale in enumerate((prev_gas[0],np.sum(prev_wave**2,axis=0))):
+            name = ("gas","wave")[i]
+            delta = periodic_poisson(stale-densities[i],dx) * (1.5 * om * a / (4*np.pi))
+            change = fourth_order_force(delta,dx)
+            gap = float(np.linalg.norm(change)/norm)
+            stale_error = float(np.linalg.norm(saved[1:]-forces.sum(axis=0)-change)/norm)
+            if not np.isfinite([gap,stale_error]).all():
+                raise ValueError("Nonfinite previous source comparison")
+            report[name+"_update"] = dict(force_shift_relative_l2=gap,
+                                          stale_error_relative_l2=stale_error,
+                                          resolved=gap>2.e-7 and stale_error>1.e-7)
     return report
 
 

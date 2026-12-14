@@ -25,7 +25,7 @@ def propagate(wave, phi, dt, hbar):
     return drift(drift(wave) * np.exp(-1j * dt * phi / hbar))
 
 
-def assess(initial, final, phi, elapsed, previous, hbar):
+def assess(initial, final, phi, elapsed, previous, hbar, *, allow_equal=False):
     if elapsed <= 0 or final.shape != initial.shape or not np.isfinite(final).all():
         raise ValueError("Invalid endpoint or elapsed time")
     expected = propagate(initial, phi, elapsed, hbar)
@@ -50,6 +50,9 @@ def assess(initial, final, phi, elapsed, previous, hbar):
         raise ValueError(f"Unresolved or nonconservative FDM step: {report}")
     tolerance = min(1e-7, 1e-4 * gain)
     if error <= tolerance and old_error <= tolerance:
+        if allow_equal and elapsed == previous:
+            report["clock"] = "equal_intervals"
+            return report
         raise ValueError(f"Indistinguishable wave clocks: {report}")
     if error > tolerance:
         if old_error > tolerance:
@@ -60,20 +63,20 @@ def assess(initial, final, phi, elapsed, previous, hbar):
     return report
 
 
-def read_step(root):
+def read_step(root, start=0):
     info = json.loads((root/"summary.json").read_text())
     clocks = []
     waves = []
-    for index in (1, 2):
+    for index in (start+1, start+2):
         path = root/f"output_{index:05d}/data_{index:05d}.h5"
         with h5py.File(path, "r") as handle:
             a = handle["header"].attrs
             level = int(np.asarray(a["levelmin"]).item())
             if int(np.asarray(a["nstep_coarse"]).item()) != index-1:
-                raise ValueError("Expected initial and first-step snapshots")
+                raise ValueError("Expected consecutive snapshots")
             clocks.append([float(np.asarray(a["time"]).item()),
                            *(float(np.asarray(a[k]).reshape(-1)[level-1]) for k in ("dtold","dtnew"))])
-        names = ("psi_re", "psi_im") if index == 1 else ("psi_re", "psi_im", "phi")
+        names = ("psi_re", "psi_im") if index == start+1 else ("psi_re", "psi_im", "phi")
         data, _, box, n = read_uniform_gravity_fields(path, names)
         if box != 1 or n != info["mesh"]:
             raise ValueError("Inconsistent mesh")
@@ -81,7 +84,7 @@ def read_step(root):
     (t0, _, previous), (t1, old, dt) = clocks
     if not np.isfinite(clocks).all() or previous != old or not np.isclose(t1-t0, dt, rtol=1e-10, atol=0):
         raise ValueError("Inconsistent snapshot clocks")
-    return assess(*waves, data[2], dt, previous, info["hbar_code"])
+    return assess(*waves, data[2], dt, previous, info["hbar_code"], allow_equal=start>0)
 
 
 if __name__ == "__main__":
