@@ -909,3 +909,39 @@ of the local AMR level. The present bound gives neither the fraction of
 coarse particles inside the halo nor the resolution of a particular
 rotation-curve bin. Both require spatial measurements. No frozen mesh
 or new high-resolution particle population follows from the flag setting.
+
+### Force from lower resolution CDM in the same cutout
+
+For a future complete CDM hydro snapshot, pass `--ic-reader` with
+the archived reader_1746923 directory to
+[rar_zoom_source.py](../../tools/rar_zoom_source.py). The option
+requires the full initial CDM mass census. The cutout includes
+particle centres within the selected periodic cube. Deposit a second
+CDM grid with all initial mass classes coarser than the finest class.
+Allow an additional double precision cube (8 N³ bytes) during force
+reconstruction and one extra periodic Poisson solve. No additional
+simulation dump is needed. FDM has no such CDM decomposition.
+
+Use the same fourth-order force, interpolation, and centre subtraction
+for the coarse grid and the full halo. Subtract the signed coarse radial
+acceleration at each azimuth before taking ring medians. Recompute
+circular speeds and RAR residuals with the original baryonic field.
+The coarse_cdm report records the midplane force samples, maximum
+absolute force per ring and changes in km/s and dex (full minus retained).
+A nonpositive median prevents the corresponding speed or logarithmic
+comparison. The three primary fields and mirror-plane comparison retain
+all sources.
+
+The [synthetic check](../../../tests/test_rar_zoom_source.py) places
+one coarse source 2 kpc from the centre outside rings at 0.5 and 1 kpc.
+The centre-subtracted force points radially outward along the direction
+to the source and inward at right angles. Counting coarse centres inside
+a sphere alone misses this tide. A separate mixed-mass fixture compares
+the subtraction with a direct solve retaining only the fine CDM and
+baryons.
+
+Removing coarse mass also removes physical gravity. The difference
+measures sensitivity to the included particles. A converged estimate
+of the discretization error requires matched higher resolution runs
+and a cutout size check. Sources outside the cube and their earlier
+influence on the disc cannot be reconstructed by subtraction.

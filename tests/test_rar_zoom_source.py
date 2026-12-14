@@ -407,3 +407,61 @@ nstep_coarse = 3
         g = one["fdm"]["median_m_s2"][0]
         self.assertAlmostEqual(one["fdm"]["circular_kms"][0]**2,g*src.M_PER_KPC/1e6)
         self.assertIsNotNone(one["fdm"]["rar_residual_dex"][0])
+
+
+    def test_mass_selected_field(self):
+        reader = self.path.parent
+        (reader/"effective.nml").write_text("omega_m=.315\nomega_b=.063\nboxlen=1\nhydro=.true.\nlevelmin=1\nlevelmax=2\n")
+        (reader/"reader_density_check.json").write_text(json.dumps(dict(levels=[
+            dict(level=1,leaves=7),dict(level=2,leaves=8)])))
+        with h5py.File(self.path,"a") as h:
+            del h["particles"]
+            h["particles/ptypep"] = np.zeros(15,dtype=int)
+            h["particles/mass"] = np.r_[np.full(7,.1),np.full(8,.0125)]
+            xyz = np.random.default_rng(434).uniform(.2,.8,(15,3))
+            for i in range(3):
+                h[f"particles/x_{i+1}"] = xyz[:,i]
+        with patch.object(src,"CHUNK",3):
+            b,d,meta,low = src.extract(self.path,[.5]*3,4,16,ic_reader=reader)
+        self.assertEqual(meta["cdm_initial_classes"]["domain_counts"],[7,8])
+        self.assertAlmostEqual(low.sum()/d.sum(),.875)
+        args = meta,[.5,1.,2.],[0,0,1],[1,0,0]
+        report = src.forces(b,d,*args,heights=(-.5,0.,.5),coarse=low)
+        full = src.forces(b,d,*args,heights=(-.5,0.,.5))
+        fine = src.forces(b,d-low,*args)
+        self.assertEqual(report["fields"],full["fields"])
+        self.assertEqual(report["polar_excess"],full["polar_excess"])
+        audit = report["coarse_cdm"]
+        np.testing.assert_allclose(audit["baryons_plus_finest_cdm"]["inward_m_s2"],
+                                   fine["fields"]["halo"]["inward_m_s2"],rtol=1.e-10,atol=1.e-26)
+        self.assertGreater(np.max(audit["max_abs_inward_m_s2"]),0.)
+        json.dumps(report,allow_nan=False)
+        with h5py.File(self.path,"a") as h:
+            h["particles/mass"][0] = .0125
+        with self.assertRaisesRegex(ValueError,"census"):
+            src.extract(self.path,[.5]*3,4,16,ic_reader=reader)
+        with h5py.File(self.path,"a") as h:
+            h["particles/mass"][0] = .05
+        with self.assertRaisesRegex(ValueError,"spectrum"):
+            src.extract(self.path,[.5]*3,4,16,ic_reader=reader)
+
+    def test_external_coarse_tide(self):
+        n = 32
+        meta = dict(mesh=n,cell_kpc=.25,center_grid=[16.]*3)
+        baryons = np.zeros((n,)*3)
+        baryons[16,16,16] = 1.e9
+        coarse = np.zeros_like(baryons)
+        coarse[24,16,16] = 1.e8  # 2 kpc away, outside both rings.
+        args = meta,[.5,1.],[0,0,1],[1,0,0]
+        result = src.forces(baryons,coarse,*args,coarse=coarse)
+        audit = result["coarse_cdm"]
+        tide = np.asarray(audit["inward_m_s2"])
+        self.assertTrue(np.all(tide[:,0]<0))
+        self.assertTrue(np.all(tide[:,16]>0))
+        full = np.asarray(result["fields"]["halo"]["median_m_s2"])
+        base = np.asarray(result["fields"]["baryon"]["median_m_s2"])
+        np.testing.assert_allclose(audit["full_minus_retained_dex"],np.log10(full/base),atol=1.e-14)
+        np.testing.assert_allclose(audit["full_minus_retained_kms"],
+            (np.sqrt(full)-np.sqrt(base))*np.sqrt(np.array(args[1])*src.M_PER_KPC)/1000,atol=1.e-12)
+        with self.assertRaisesRegex(ValueError,"subset"):
+            src.forces(baryons,coarse,*args,coarse=2*coarse)

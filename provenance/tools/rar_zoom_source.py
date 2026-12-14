@@ -144,7 +144,7 @@ def deposit(grid, xyz, mass, start, level):
     return float(m.sum())
 
 
-def extract(snapshot, center, level, n, *, anchor_level=None, fdm=False):
+def extract(snapshot, center, level, n, *, anchor_level=None, fdm=False, ic_reader=None):
     center = np.asarray(center,float)
     if (center.shape!=(3,) or not np.all((0<=center)&(center<1))
             or not 1<=level<=22 or not 8<=n<=2**level or n%2):
@@ -171,6 +171,16 @@ def extract(snapshot, center, level, n, *, anchor_level=None, fdm=False):
         count = len(p["mass"]) if p is not None else 0
         if p is not None and any(p[k].shape!=(count,) for k in ("ptypep","mass","x_1","x_2","x_3")):
             raise ValueError("Inconsistent particle fields")
+        if ic_reader is not None:
+            from lcdm_zoom_halo_particles import initial_classes
+            if fdm:
+                raise ValueError("CDM mass classes require a particle CDM snapshot")
+            ref_om,levels,expected,classes = initial_classes(ic_reader)
+            if not np.isclose(om,ref_om,rtol=1.e-6,atol=0):
+                raise ValueError("Snapshot and IC cosmology disagree")
+            coarse = np.zeros_like(dark)
+            counts = np.zeros_like(expected)
+            coarse_mass = 0.
         proxies = 0
         for i in range(0,count,CHUNK):
             sl = slice(i,i+CHUNK)
@@ -185,6 +195,19 @@ def extract(snapshot, center, level, n, *, anchor_level=None, fdm=False):
             for family,name,grid in ((0,"cdm",dark),(1,"stars",baryons)):
                 selected = species==family
                 budget[name] += deposit(grid,xyz[selected],mass[selected],start,level)
+            if ic_reader is not None:
+                dm = species==0
+                m = mass[dm].astype(float)
+                ids = np.searchsorted(-classes[:-1]*.5,-m)
+                if not np.allclose(m,classes[ids],rtol=1.e-5,atol=0):
+                    raise ValueError("CDM mass outside the initial spectrum")
+                counts += np.bincount(ids,minlength=len(levels))
+                low = ids!=len(levels)-1
+                coarse_mass += deposit(coarse,xyz[dm][low],m[low],start,level)
+        if ic_reader is not None:
+            if not np.array_equal(counts,expected):
+                raise ValueError("Snapshot lacks the full initial CDM census")
+            np.testing.assert_allclose(coarse.sum(),coarse_mass,rtol=1.e-11,atol=0)
         sinks = h.get("sinks")
         nsink = int(np.asarray(sinks.attrs["nsink"]).item()) if sinks is not None else 0
         if nsink<0 or (proxies and not nsink):
@@ -203,7 +226,7 @@ def extract(snapshot, center, level, n, *, anchor_level=None, fdm=False):
                 raise ValueError("Empty FDM cutout")
     np.testing.assert_allclose([baryons.sum(),dark.sum()],
         [budget["gas"]+budget["stars"]+budget["black_holes"],budget["fdm" if fdm else "cdm"]],rtol=1e-11,atol=0)
-    return baryons*units.mass_msun,dark*units.mass_msun,dict(
+    meta = dict(
         dark_component="fdm" if fdm else "cdm",wave=wave,
         field_epoch="Recomputed from stored sources. Gas and wave clock alignment requires separate verification." if fdm
                     else "Recomputed from stored sources.",
@@ -214,7 +237,15 @@ def extract(snapshot, center, level, n, *, anchor_level=None, fdm=False):
         mass_msun={key:val*units.mass_msun for key,val in budget.items()})
 
 
-def point_forces(baryons, dark, meta, at, radial, *, centres=None, vertical=None):
+    pair = baryons*units.mass_msun,dark*units.mass_msun
+    if ic_reader is None:
+        return (*pair,meta)
+    meta["cdm_initial_classes"] = dict(reader=str(ic_reader.resolve()),levels=levels.tolist(),
+        domain_counts=counts.tolist(),mass_code=classes.tolist(),cutout_coarse_msun=coarse_mass*units.mass_msun)
+    return (*pair,meta,coarse*units.mass_msun)
+
+
+def point_forces(baryons, dark, meta, at, radial, *, centres=None, vertical=None, coarse=None):
     """Project centre-subtracted fields at arbitrary grid points, leaving exterior samples missing."""
     dx = meta["cell_kpc"]
     points = np.vstack([meta["center_grid"],at])
@@ -235,6 +266,11 @@ def point_forces(baryons, dark, meta, at, radial, *, centres=None, vertical=None
     del newton,qumond
     name = "fdm" if meta.get("wave") else "halo"
     result[name] = sample(fourth_order_force(periodic_poisson((baryons+dark)*factor,dx),dx),name)
+    if coarse is not None:
+        if (name!="halo" or coarse.shape!=dark.shape or not np.isfinite(coarse).all()
+                or np.any(coarse<0) or np.any(coarse>dark*(1+1.e-12))):
+            raise ValueError("Invalid coarse CDM subset")
+        result["coarse"] = sample(fourth_order_force(periodic_poisson(coarse*factor,dx),dx),"coarse")
     return result
 
 
@@ -277,7 +313,7 @@ def polar_excess(r, heights, inward, down):
     return dict(positive_heights_kpc=h[mid+1:].tolist(), fields=out)
 
 
-def forces(baryons, dark, meta, radii, normal, major, azimuths=64, *, heights=(0.,), layers=None):
+def forces(baryons, dark, meta, radii, normal, major, azimuths=64, *, heights=(0.,), layers=None, coarse=None):
     """Sample all three fixed fields in the same disc frame without saving cubes."""
     r,x,z = map(lambda v:np.asarray(v,float),(radii,major,normal))
     if (r.ndim!=1 or not len(r) or not np.isfinite(r).all() or r[0]<=0 or np.any(np.diff(r)<=0)
@@ -304,7 +340,13 @@ def forces(baryons, dark, meta, radii, normal, major, azimuths=64, *, heights=(0
     down, inward_grid = {}, {}
     samples = point_forces(baryons, dark, meta, at.reshape(-1,3),
                            np.broadcast_to(radial,at.shape).reshape(-1,3),centres=centres,
-                           vertical=(z,down) if mid else None)
+                           vertical=(z,down) if mid else None,coarse=coarse)
+    if coarse is not None:
+        # Subtract at each azimuth before taking a median or converting to speed.
+        removed = samples.pop("coarse").reshape(at.shape[:-1])[mid]
+        if mid:
+            # Retain only the midplane diagnostic, without altering the mirror fields.
+            down.pop("coarse")
     result = {}
     for name, values in samples.items():
         stack = values.reshape(at.shape[:-1])
@@ -315,6 +357,9 @@ def forces(baryons, dark, meta, radii, normal, major, azimuths=64, *, heights=(0
             layers[name] = stack
         inward = stack[mid]
         result[name] = dict(inward_m_s2=inward.tolist(),median_m_s2=np.median(inward,axis=1).tolist())
+    if coarse is not None:
+        retained = np.asarray(result["halo"]["inward_m_s2"])-removed
+        result["fine_only"] = dict(inward_m_s2=retained.tolist(),median_m_s2=np.median(retained,axis=1).tolist())
     from rar_zoom_matched_rar import empirical_log_g
     for field in result.values():
         field["circular_kms"] = [float(np.sqrt(g*radius*M_PER_KPC)/1000) if g>0 else None
@@ -324,6 +369,15 @@ def forces(baryons, dark, meta, radii, normal, major, azimuths=64, *, heights=(0
     report = dict(source=meta,radii_kpc=r.tolist(),disc_normal=z.tolist(),major=x.tolist(),
                 azimuths_rad=phi.tolist(),fields=result,centre_acceleration_m_s2=centres,
                 boundary="Periodic cutout, mean density removed, no imposed external field")
+    if coarse is not None:
+        kept = result.pop("fine_only")
+        def change(key):
+            return [None if a is None or b is None else a-b
+                    for a,b in zip(result["halo"][key],kept[key],strict=True)]
+        report["coarse_cdm"] = dict(inward_m_s2=removed.tolist(),
+            max_abs_inward_m_s2=np.max(abs(removed),axis=1).tolist(),
+            baryons_plus_finest_cdm=kept,full_minus_retained_kms=change("circular_kms"),
+            full_minus_retained_dex=change("rar_residual_dex"))
     if mid:
         report["polar_excess"] = polar_excess(r, heights, inward_grid, down)
     return report
@@ -340,10 +394,12 @@ if __name__=="__main__":
     cli.add_argument("--radii-kpc",type=float,nargs="+",required=True)
     cli.add_argument("--heights-kpc",type=float,nargs="+",default=[0.])
     cli.add_argument("--fdm",action="store_true",help="Use pure FDM with the matching DM provenance file")
+    cli.add_argument("--ic-reader",type=Path,help="Verify all CDM mass classes and isolate coarse forces")
     args = cli.parse_args()
     if args.output.exists():
         raise FileExistsError(args.output)
-    data = extract(args.snapshot,args.center,args.level,args.mesh,fdm=args.fdm)
-    result = forces(*data,args.radii_kpc,args.normal,args.major,heights=args.heights_kpc)
+    data = extract(args.snapshot,args.center,args.level,args.mesh,fdm=args.fdm,ic_reader=args.ic_reader)
+    result = forces(*data[:3],args.radii_kpc,args.normal,args.major,heights=args.heights_kpc,
+                    coarse=data[3] if args.ic_reader is not None else None)
     with args.output.open("x") as stream:
         json.dump(result,stream,allow_nan=False,indent=2)
