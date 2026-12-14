@@ -228,3 +228,28 @@ With no common triplets, missing required samples, an ambiguous sign
 or no positive score margin, abstain. The in-memory oriented_score
 function expects smoothed velocities in the fixed apertures and
 returns no score on abstention. No velocity data enter the forecast.
+
+## First moments before and after removing negative pixels
+
+For every resolved source, sources.json records stellar_centroid and
+gas_centroid in the common H I frame. The signed arrays include the
+selected sky subtraction and mask fill for stars and the original
+masked integrated flux for gas. The input weight of a negative pixel
+can move a first moment outside the footprint. Treat the signed moment
+as an estimator diagnostic only.
+
+For each native ring sum (positive weight − signed weight) times the
+two native disc coordinates and divide by the signed total over the
+whole component. A zero-net ring can contribute. The sum of these
+vectors must recover the change in centroid after the adopted stellar
+translation. Uniform mass rescaling cancels. Keep the individual
+vectors since opposing contributions can cancel in the global sum.
+
+In stellar_minus_gas the shift vector equals the stellar change minus
+the gas change. Project each relative vector by multiplying the minor
+component by cos(62 degrees) before taking the sky norm. shift_sky_arcsec
+measures the length of the projected change vector. The difference of
+the two separation lengths measures only the radial part to first order.
+The 11.95 arcsec catalogue centre separation concerns two fixed origins.
+Neither the signed nor the redistributed mass centroid defines a new
+dynamical centre. No signed mass enters a gravity solve.

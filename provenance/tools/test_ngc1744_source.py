@@ -11,11 +11,22 @@ import numpy as np
 from ddo154_prepare_fixed_source import SOLAR_MASS_G
 from ngc1744_beam_transfer import gas_pair, sha256
 from ngc1744_fixed_field import stage, errors
-from ngc1744_source import (deposit, prepare, sky_shift, stars, SIZE, PITCH, UNIT_DENSITY, UNIT_LENGTH_CM,
+from ngc1744_source import (centroid_audit, deposit, prepare, sky_shift, stars, SIZE, PITCH, UNIT_DENSITY, UNIT_LENGTH_CM,
                             LSUN_PER_MJY, HELIUM_FACTOR, KPC_PER_ARCSEC)
 
 
 class SourceTest(unittest.TestCase):
+    def test_cancelling_rings(self):
+        x = np.array([-1.,1.,-3.,3.])
+        y = np.zeros_like(x)
+        edges = np.array([0.,2.,4.])
+        signed = np.array([-3.,3.,5.,-1.])
+        result = centroid_audit(x,y,signed,[0.,0.,4.,0.],edges)
+        np.testing.assert_allclose(result["ring_contributions_disc_arcsec"],[[-1.5,0.],[1.5,0.]])
+        np.testing.assert_allclose(result["shift_disc_arcsec"],[0.,0.])
+        with self.assertRaises(AssertionError):
+            centroid_audit(x,y,signed,[0.,0.,2.,2.],edges)
+
     def test_guard(self):
         for x,m in [(33.,1.),(0.,-1.),(0.,float("nan"))]:
             with self.assertRaises(ValueError):
@@ -29,7 +40,7 @@ class SourceTest(unittest.TestCase):
             np.savez(root/"P3_light.npz", major_arcsec=[-5.,5.],minor_arcsec=[0.,0.],
                      harmonic=[-1.,5.],harmonic_circular=[2.,2.],origin_in_hi_disc_arcsec=[3.,-4.])
             np.savez(root/"r00_t00.npz",major_arcsec=[0.],minor_arcsec=[600.],distance_mpc=9.3,
-                     hi_msun=[1.e7],annular_hi_msun=[1.e7])
+                     signed_hi_msun=[1.e7],hi_msun=[1.e7],annular_hi_msun=[1.e7])
             args = SimpleNamespace(light=root,gas=root,output=root/"out",centre="P3",
                                    aligned=False,config="r00_t00",fill="harmonic",aperture=199.5,ml=.5,sky_sigma=0)
             prepare(args)
@@ -51,6 +62,11 @@ class SourceTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 gas_pair(source,fine,field,True)
             self.assertAlmostEqual(report["flux_factor"],1.5)
+            relative = report["stellar_minus_gas"]
+            np.testing.assert_allclose(relative["signed_disc_arcsec"],[10.5,-604.])
+            np.testing.assert_allclose(relative["resolved_disc_arcsec"],[8.,-604.])
+            self.assertAlmostEqual(relative["shift_sky_arcsec"],2.5)
+            self.assertAlmostEqual(relative["resolved_sky_arcsec"],np.hypot(8.,604.*np.cos(np.deg2rad(62))))
             axis = (np.arange(SIZE)+.5-SIZE/2)*PITCH
             for name,x in [("resolved",8.),("circular",3.)]:
                 with gzip.open(args.output/f"{name}_disc_map_code.dat.gz","rt") as f:
@@ -74,7 +90,7 @@ class SourceTest(unittest.TestCase):
                          mean=flux,mean_circular=np.full(2,np.mean(flux)),origin_in_hi_disc_arcsec=[offset,0.])
             fine = root/"r00_t00.npz"
             np.savez(fine,major_arcsec=[0.],minor_arcsec=[0.],distance_mpc=9.3,
-                     hi_msun=[1.e7],annular_hi_msun=[1.e7])
+                     signed_hi_msun=[1.e7],hi_msun=[1.e7],annular_hi_msun=[1.e7])
             out = root/"out"
             prepare(SimpleNamespace(light=root,gas=root,output=out,centre="HI",stellar_mass_from="P3",
                 aligned=False,config="r00_t00",fill="mean",aperture=199.5,ml=.5,sky_sigma=0))
@@ -108,7 +124,7 @@ class SourceTest(unittest.TestCase):
                          origin_in_hi_disc_arcsec=[0.,0.])
             np.savez(root/"HI_light.npz",**light)
             np.savez(root/"r10_t00.npz",major_arcsec=[0.],minor_arcsec=[5.],distance_mpc=9.3,
-                     hi_msun=[1.e7],annular_hi_msun=[1.e7])
+                     signed_hi_msun=[1.e7],hi_msun=[1.e7],annular_hi_msun=[1.e7])
             fine = root/"r00_t00.npz"
             np.savez(fine,hi_msun=[2.e7])
             for sigma in (-1,1):
@@ -163,7 +179,7 @@ class SourceTest(unittest.TestCase):
             fine,coarse = "r00_t00","r10_t00"
             for name,x,mass in ((fine,5.,2.e7),(coarse,-10.,1.e7)):
                 np.savez(root/(name+".npz"),major_arcsec=[x],minor_arcsec=[0.],distance_mpc=9.3,
-                         hi_msun=[mass],annular_hi_msun=[mass])
+                         signed_hi_msun=[mass],hi_msun=[mass],annular_hi_msun=[mass])
             tracer = root/"r00_t00.npz"
             original = sha256(tracer)
             for shape,norm,x,scale,total in ((fine,coarse,5.,.5,1.e7),(coarse,fine,-10.,2.,2.e7)):

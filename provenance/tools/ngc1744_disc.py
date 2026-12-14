@@ -11,10 +11,11 @@ from eso444_mhongoose_hi import CONFIGS, HI_MASS_PER_FLUX, load_maps
 CENTRE = ("04h59m58.84s", "-26d01m34.0s")
 DISTANCE_MPC = 9.3
 EDGES = np.arange(0,641,16)
+INCLINATION_DEG = 62.
 
 
 def disc_offsets(east, north):
-    inc, pa = np.deg2rad([62.,162.])
+    inc, pa = np.deg2rad([INCLINATION_DEG,162.])
     return (east*np.sin(pa)+north*np.cos(pa),
             (east*np.cos(pa)-north*np.sin(pa))/np.cos(inc))
 

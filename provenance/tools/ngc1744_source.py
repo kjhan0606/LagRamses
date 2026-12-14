@@ -8,7 +8,7 @@ import numpy as np
 
 from ddo52_prepare_disc_map import (BOX_KPC, HELIUM_FACTOR, UNIT_DENSITY, UNIT_LENGTH_CM,
                                     sha256, write_map)
-from ngc1744_disc import CONFIGS, DISTANCE_MPC, redistribute
+from ngc1744_disc import CONFIGS, DISTANCE_MPC, EDGES, INCLINATION_DEG, redistribute
 
 KPC_PER_ARCSEC = DISTANCE_MPC*1000*np.deg2rad(1/3600)
 LSUN_PER_MJY = (DISTANCE_MPC*1e5)**2/(1000*280.9*10**(-0.4*3.24))
@@ -37,6 +37,30 @@ def deposit(x, y, mass):
     return pixels
 
 
+def centroid_audit(x, y, signed, positive, edges, origin=(0.,0.)):
+    """Measure the first moment changed by positivity in each native ring."""
+    xy = np.asarray([x,y], dtype=float)
+    signed, positive = np.asarray(signed,float), np.asarray(positive,float)
+    if (xy.shape != (2,signed.size) or signed.ndim != 1 or positive.shape != signed.shape
+            or not np.isfinite(xy).all() or not np.isfinite(positive).all()
+            or np.any(positive < 0) or not 0 < signed.sum() < np.inf):
+        raise ValueError("Invalid centroid samples")
+    radius = np.hypot(*xy)
+    expected, _, _ = redistribute(radius,signed,edges)
+    np.testing.assert_allclose(positive,expected,rtol=1e-11,atol=0)
+    # Normalize each contribution by the whole disc, even in zero-net rings.
+    bins = np.searchsorted(edges,radius,side="right")-1
+    delta = (positive-signed)/signed.sum()
+    rings = np.column_stack([np.bincount(bins,weights=v*delta,minlength=len(edges)-1) for v in xy])
+    change = rings.sum(axis=0)
+    before = xy@signed/signed.sum()+origin
+    after = xy@positive/positive.sum()+origin
+    np.testing.assert_allclose(after-before,change,atol=1e-9,rtol=1e-11)
+    return dict(signed_disc_arcsec=before.tolist(), resolved_disc_arcsec=after.tolist(),
+                shift_disc_arcsec=change.tolist(), ring_edges_arcsec=edges.tolist(),
+                ring_contributions_disc_arcsec=rings.tolist())
+
+
 def sky_shift(geometry, sigma):
     """One common sky offset, in MJy/sr and mJy per original IRAC pixel."""
     rms = float(geometry["large_scale_sky_rms_MJy_sr"])
@@ -61,7 +85,8 @@ def stars(light, fill, aligned, factor, pixel_shift=0.):
     dx, dy = (0.,0.) if aligned else light["origin_in_hi_disc_arcsec"]
     grids = {name: deposit((x+dx)*KPC_PER_ARCSEC,(y+dy)*KPC_PER_ARCSEC,values*factor)
              for name,values in (("resolved",flux),("circular",circular))}
-    return grids, dict(origin_arcsec=[dx,dy], positive_rescale=scale.tolist(),
+    audit = centroid_audit(x,y,signed,flux,edges,(dx,dy))
+    return grids, dict(stellar_centroid=audit, origin_arcsec=[dx,dy], positive_rescale=scale.tolist(),
                        negative_mJy=float(-np.minimum(signed,0).sum()))
 
 
@@ -113,6 +138,7 @@ def prepare(args):
     with np.load(gas) as hi:
         if float(hi["distance_mpc"]) != DISTANCE_MPC:
             raise ValueError("Gas distance mismatch")
+        gas_audit = centroid_audit(hi["major_arcsec"],hi["minor_arcsec"],hi["signed_hi_msun"],hi["hi_msun"],EDGES)
         g = deposit(hi["major_arcsec"]*KPC_PER_ARCSEC,hi["minor_arcsec"]*KPC_PER_ARCSEC,
                     hi["hi_msun"]*HELIUM_FACTOR)
         np.testing.assert_allclose(g.sum(),hi["annular_hi_msun"].sum()*HELIUM_FACTOR,rtol=1e-11)
@@ -129,8 +155,15 @@ def prepare(args):
         # Change the gravity source before both solves. Keep the tracer untouched.
         g *= target/native
         np.testing.assert_allclose(g.sum(),target,rtol=1e-12)
+    relative = {}
+    for label in ("signed","resolved","shift"):
+        key = label+"_disc_arcsec"
+        vector = np.subtract(info["stellar_centroid"][key],gas_audit[key])
+        relative[key] = vector.tolist()
+        relative[label+"_sky_arcsec"] = float(np.hypot(vector[0],vector[1]*np.cos(np.deg2rad(INCLINATION_DEG))))
     args.output.mkdir()
-    report = dict(centre=args.centre, aligned=args.aligned, fill=args.fill, config=args.config,
+    report = dict(gas_centroid=gas_audit, stellar_minus_gas=relative,
+                  centre=args.centre, aligned=args.aligned, fill=args.fill, config=args.config,
                   ml=args.ml, aperture_arcsec=args.aperture, flux_factor=correction,
                   luminosity_per_mJy=LSUN_PER_MJY, helium_factor=HELIUM_FACTOR, distance_mpc=DISTANCE_MPC,
                   star_cutoff_arcsec=208, stellar_mass_msun=target_star,

@@ -48,7 +48,7 @@ class SkyTest(unittest.TestCase):
                          mean_circular=[50.,50.],origin_in_hi_disc_arcsec=[dx,0.])
             xy = apertures().reshape(-1,2)
             np.savez(root/"r00_t00.npz",major_arcsec=xy[:,0],minor_arcsec=xy[:,1],distance_mpc=9.3,
-                     hi_msun=np.full(len(xy),1.e9/len(xy)),annular_hi_msun=[1.e9])
+                     signed_hi_msun=np.full(len(xy),1.e9/len(xy)),hi_msun=np.full(len(xy),1.e9/len(xy)),annular_hi_msun=[1.e9])
             beams = [dict(configuration=name,restoring_beam_arcsec=[w,w],restoring_beam_pa_deg=0.)
                      for name,w in (("r00_t00",6.),("r10_t00",12.))]
             out = root/"products"

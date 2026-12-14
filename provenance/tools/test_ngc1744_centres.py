@@ -48,7 +48,7 @@ class CentresTest(unittest.TestCase):
                          harmonic=flux,harmonic_circular=np.full(2,np.mean(flux)),origin_in_hi_disc_arcsec=[dx,0.])
             xy = apertures().reshape(-1,2)
             np.savez(root/"r00_t00.npz",major_arcsec=xy[:,0],minor_arcsec=xy[:,1],distance_mpc=9.3,
-                     hi_msun=np.full(len(xy),1.e9/len(xy)),annular_hi_msun=[1.e9])
+                     signed_hi_msun=np.full(len(xy),1.e9/len(xy)),hi_msun=np.full(len(xy),1.e9/len(xy)),annular_hi_msun=[1.e9])
             out = root/"products"
             with patch("ngc1744_centres.run",side_effect=small):
                 experiment(root,root,out,ml=.5,star_height=.3,gas_height=.2)
