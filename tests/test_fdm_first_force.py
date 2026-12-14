@@ -45,3 +45,29 @@ class FirstForceTest(unittest.TestCase):
                     check_force(run)
                 with h5py.File(second, "r+") as handle:
                     handle["gravity/level_3/" + field][:] = original
+
+    def test_signed_projection(self):
+        from check_fdm_first_force import signed_projection
+        from prepare_fdm_signed import gravity_response
+        from analyze_qumond_spherical_reference import periodic_poisson, fourth_order_force
+
+        vectors = [[1,0,0], [0,0,8], [2,-3,6]]
+        offsets = [.3, -.7, .45]
+        a, scale = .02, 3.e-6
+        grid = np.indices((32,)*3)
+        delta = np.zeros((32,)*3)
+        rows = []
+        for mode, angle, amplitude in zip(vectors, offsets, [1., -2., 3.]):
+            delta += amplitude*scale*np.cos(2*np.pi/32*np.einsum("i,ijkl->jkl", mode, grid)+angle)
+            source = -1.5*(100/299792.458)**2*.142/a*amplitude
+            rows.append(dict(vector=mode, response_xyz=gravity_response(mode).tolist(),
+                             interpolated_sync=source, k2_psi=source*.99))
+        info = dict(z=49, curvature_amplitude=scale, vectors=vectors, offsets_rad=offsets, gravity_forecast=rows)
+        phi = periodic_poisson(delta, 1/32)*1.5*(.142/.67**2)*a/(4*np.pi)
+        force = fourth_order_force(phi, 1/32)
+        report = signed_projection(force, info, a)
+        self.assertEqual(len(report), 3)
+        self.assertLess(max(r["relative_error"] for r in report), 1.e-12)
+        for wrong in (-force, np.roll(force, 1, axis=2), force[[1,0,2]], 1.01*force):
+            with self.assertRaisesRegex(ValueError, "Signed gravity mismatch"):
+                signed_projection(wrong, info, a)

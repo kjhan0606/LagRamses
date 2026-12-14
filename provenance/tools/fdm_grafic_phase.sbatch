@@ -14,6 +14,8 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 revision=${1:?Pass the full RAR analysis revision}
 fixture=()
+signed=0
+force_args=()
 steps=0
 period=1000000000
 schedule='0.05'
@@ -23,8 +25,18 @@ times='1.0d100'
 purpose='initial FDM phase'
 case "${2:-}" in
     "") ;;
-    --signed)
-        [[ $# == 5 && $3 =~ ^[1-9][0-9]*$ && $4 =~ ^(19|49|99)$ && $5 =~ ^[0-9a-f]{40}$ ]]
+    --signed|--signed-force)
+        signed=1
+        if [[ $2 == --signed-force ]]; then
+            [[ $# == 7 && $6 =~ ^[1-9][0-9]*$ && $7 =~ ^[0-9a-f]{64}$ ]]
+            steps=1
+            period=1
+            times='1.0d100,1.0d100'
+            force_args=(--signed)
+        else
+            [[ $# == 5 ]]
+        fi
+        [[ $3 =~ ^[1-9][0-9]*$ && $4 =~ ^(19|49|99)$ && $5 =~ ^[0-9a-f]{40}$ ]]
         transfer=$base/analysis/fdm_transfers_$3
         redshift=$4
         fixture=(--signed --mode 2 -3 6)
@@ -45,7 +57,7 @@ case "${2:-}" in
             purpose='initial FDM phase and two force and wave updates with separate stale source controls'
         fi
         ;;
-    *) echo "Expected optional --signed TRANSFER_JOB REDSHIFT CAMB_REVISION, --coherent, --mixed, --force, --rebuild-force or --refresh BUILD_JOB SHA256" >&2; exit 2 ;;
+    *) echo "Expected optional --signed-force TRANSFER_JOB REDSHIFT CAMB_REVISION BUILD_JOB SHA256, --signed TRANSFER_JOB REDSHIFT CAMB_REVISION, --coherent, --mixed, --force, --rebuild-force or --refresh BUILD_JOB SHA256" >&2; exit 2 ;;
 esac
 build=$base/runs/qumond_cosmo_step_1607453
 binary=$build/source/bin/ramses_final3d
@@ -54,7 +66,7 @@ binary_digest=a549046e103e215b1c9da60318d4a3da1e49d3a34f6e74acf63feba967a3efbf
 test "$(git -C "$repo" rev-parse --verify "$revision^{commit}")" = "$revision"
 cmp "$0" <(git -C "$repo" show "$revision:provenance/tools/fdm_grafic_phase.sbatch")
 rebuild=0
-if [[ "${2:-}" == --rebuild-force || "${2:-}" == --refresh ]]; then
+if [[ "${2:-}" == --signed-force || "${2:-}" == --rebuild-force || "${2:-}" == --refresh ]]; then
     rebuild=1
     binary_revision=$revision
 else
@@ -74,7 +86,7 @@ cp "$0" job.sbatch
 printf '%s\n' "$revision" > analysis_revision.txt
 printf '%s\n' "$binary_revision" > binary_revision.txt
 extra_inputs=()
-if [[ ${2:-} == --signed ]]; then
+if (( signed )); then
     test ! -e "$transfer/FAILED"
     grep -Fxq FDM_TRANSFER_TESTS_COMPLETE "$transfer/COMPLETE"
     grep -Fxq "lagCAMB $5" "$transfer/revisions.txt"
@@ -90,6 +102,10 @@ if [[ ${2:-} == --signed ]]; then
     grep -E "^[0-9a-f]{64}  signed_z$redshift[.]npz$" transfer.sha256 | sha256sum -c --status
     schedule=$(env -u LD_LIBRARY_PATH OPENBLAS_NUM_THREADS=1 /home/kjhan/miniconda3/bin/python -B \
         tests/prepare_fdm_signed.py "$root" "signed_z$redshift.npz" --redshift "$redshift" --oblique --continuity reader_modes.json)
+    if (( steps )); then
+        schedule="$schedule,1.1"
+        purpose="signed lagCAMB first force and wave step"
+    fi
     template=signed.nml
     printf '%s\n' "$transfer" > transfer_path.txt
     extra_inputs=("${reports[@]}" signed_modes.json "$template" "signed_z$redshift.npz" transfer_revisions.txt transfer.sha256 transfer_path.txt)
@@ -134,7 +150,10 @@ if (( rebuild )); then
     git -C source checkout --quiet --detach "$revision"
     mpiifx --version > compiler.txt
     source "$root/source/provenance/tools/rar_uniform_cpu_build.sh"
-    if (( steps == 2 )); then
+    if (( signed )); then
+        reuse_full_cpu_solver "$6" "$7"
+        cp executable_revision.txt binary_revision.txt
+    elif (( steps == 2 )); then
         reuse_full_cpu_solver "$3" "$4"
         cp executable_revision.txt binary_revision.txt
     else
@@ -145,10 +164,12 @@ if (( rebuild )); then
 fi
 cp "$binary" ./ramses_final3d
 printf '%s  %s\n' "$binary_digest" ramses_final3d > executable.sha256
-if [[ ${2:-} != --signed ]]; then
+if (( ! signed )); then
     env -u LD_LIBRARY_PATH "$python" -B tests/prepare_fdm_grafic_phase.py "$root" "${fixture[@]}"
-else
+elif (( ! steps )); then
     cmp signed.nml effective.nml
+else
+    diff -I '^ \(nstepmax\|noutput\|aout\|tout\|foutput\)=' signed.nml effective.nml
 fi
 sha256sum -c --status executable.sha256
 sha256sum effective.nml ic/ic_* "${extra_inputs[@]}" > inputs.sha256
@@ -170,7 +191,7 @@ for ((i=1; i<=dumps; i++)); do
     results+=("output_$id/info_$id.txt" "output_$id/data_$id.h5")
 done
 if (( steps == 1 )); then
-    env -u LD_LIBRARY_PATH "$python" -B tests/check_fdm_first_force.py "$root" > force.json
+    env -u LD_LIBRARY_PATH "$python" -B tests/check_fdm_first_force.py "$root" "${force_args[@]}" > force.json
     results+=(force.json)
     grep -Eq "split_order= *2" run.log
 fi
@@ -185,6 +206,7 @@ elif (( steps == 1 )); then
     if (( rebuild )); then
         env -u LD_LIBRARY_PATH "$python" -B tests/check_fdm_clock.py run.log --levelmin 5 --steps "$steps" > clock.json
         results+=(clock.json)
+        if (( signed )); then results+=(executable_revision.txt executable_origin.txt); fi
     fi
 fi
 sha256sum -c --status inputs.sha256
@@ -192,5 +214,9 @@ sha256sum "${results[@]}" > results.sha256
 if (( steps == 1 )); then grep -Fq '"clock": "elapsed_interval"' wave_step.json; fi
 if (( ${#fixture[@]} )); then
     grep -Fq '"initial_density"' summary.json
+fi
+if (( signed && steps )); then
+    printf 'FDM_SIGNED_FORCE_VERIFIED\n' > COMPLETE
+    exit 0
 fi
 printf 'FDM_SIGNED_PHASE_VERIFIED\n' > COMPLETE

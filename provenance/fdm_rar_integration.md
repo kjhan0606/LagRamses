@@ -518,3 +518,33 @@ gradient. Manufactured cosine waves check both operators against the FFT
 reference. The signed reader saves only the initial state. The forecast
 excludes storage rounding, the wave pressure and time integration and
 does not measure a native force or change the initial density convention.
+
+### First force from signed transfers
+
+After checking the signed reader and obtaining separate approval, use
+the Grammar runner with one CPU, 8 GiB and a one-hour limit.
+
+    sbatch --mem=8G --time=01:00:00 provenance/tools/fdm_grafic_phase.sbatch FULL_REVISION --signed-force TRANSFER_JOB REDSHIFT CAMB_REVISION FULL_BUILD_JOB EXECUTABLE_SHA256
+
+The full CPU build must match the solver tree and compiler configuration.
+The 32 cubed gas and FDM test uses the same physics as the signed reader.
+It schedules the initial epoch from the GRAFIC header and an unreachable
+a=1.1 with noutput=2 and both tout values 1e100. With nstepmax=1,
+foutput=1 and fbackup=1000000000, expect two outputs and no backups.
+Estimate 16 MiB total and cap each HDF5 file at 32 MiB. Reserve 2 GiB
+including checkout and logs. Verify free space and the effective file
+/gpfs/kjhan/RAR_QUMOND/runs/fdm_grafic_phase_JOBID/effective.nml before launch.
+
+The signed test compares the stored step-one force with the initial total
+density. The spatial potential and force must agree with the discrete
+reference to relative L2 of 1e-7. Nearly parallel gas and wave patterns
+do not identify separate coefficients. The mixed fixture still tests
+both coefficients independently. For wavevector n and curvature amplitude
+A, multiply each unit-box force coefficient by
+2 pi |n| (H0/c)^2 / (a² A) to recover the forecast units. Remove the
+input phase and retain both sine and cosine coefficients. Require vector
+error below 3e-5 relative to each predicted vector, allowing for GRAFIC
+rounding. The difference from k² Psi is a physical and numerical diagnostic,
+not a tolerance on the solver. Check the elapsed wave step and clock before
+accepting FDM_SIGNED_FORCE_VERIFIED. Synthetic FFT tests alone do not
+establish native execution.
