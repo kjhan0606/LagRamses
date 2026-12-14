@@ -117,3 +117,15 @@ For each control let D denote QUMOND minus control curvature in dex. The change 
 The other two entries split the pressure estimator shift between median dispersion and density slope. With constant dispersion the correction to squared speed is dispersion squared times the negative logarithmic density slope. At fixed fitted speeds, substitute the fitted dispersion and fitted slope in both orders and average the two increments for each quantity. Subtract each control's increments from those for QUMOND. The three contributions must sum to the net shift within 1e-12 dex. If the pressure fit fails, retain the known-pressure velocity term where possible and leave the two pressure terms undefined.
 
 This accounting allocates the nonlinear interaction equally. It cannot establish independent physical causes because the same spectra determine all three fitted quantities. A radially varying dispersion would introduce a further logarithmic derivative and require a different decomposition.
+
+## Single-observation discrimination under the mock noise model
+
+Freeze the calibration and test seed lists before fitting. Record every planned seed and job directory in a JSON manifest such as
+```json
+{"calibration": [[101, "job_a"], [102, "job_b"]], "test": [[201, "job_c"]]}
+```
+These entries illustrate the format only. Run [ddo52_discrimination.py](tools/ddo52_discrimination.py) with the manifest on an allocated CPU. Keep each choice of mass map, geometry, radial motion, outer radius and source revision separate. Missing jobs invalidate the aggregate. Completed fits with unusable pressure estimates remain in the trial counts.
+
+For each model take the absolute difference between the recovered pressure-corrected curvature and the fixed force prediction. With n usable calibration seeds the two-sided interval around the prediction has half-width equal to the error of rank ceil(0.9(n+1)) in ascending order. Under exchangeable usable mock draws, the rank of a fresh error among n+1 errors is uniform after random tie breaking. Including boundary ties therefore gives at least 90 per cent marginal coverage conditional on usable recovery. Below nine usable seeds the bound is infinite (null in JSON). Nine is only the minimum for a finite interval. It gives no assurance of precise error rates.
+
+On each held-out mock compare its single recovered value with both intervals. Call a model only when exactly one interval contains the value. Report wrong calls per attempted observation and per call, coverage among usable recoveries, and abstentions split into both, neither and failed. Score QUMOND against each control separately. A seed shared across models counts once per true model. Its outcomes are correlated across comparisons. Do not treat those outcomes as independent galaxies or use the paired difference as an observable. These intervals describe the assumed mock noise and fit procedure at fixed inputs. They exclude population variation, uncertain baryon maps and hydro model uncertainty.
