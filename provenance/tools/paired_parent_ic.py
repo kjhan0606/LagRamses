@@ -10,6 +10,7 @@ from scipy.fft import irfftn
 from scipy.io import FortranFile
 
 from lcdm_parent_source import support
+from paired_parent_cic import staged
 from lcdm_g434_music_replay import open_field, read_plane
 from qumond_parent_spectra import BOX, N, modes
 
@@ -90,6 +91,8 @@ def prepare(archive,root,norm,n=N):
                 if row["rms"]<=0 or (field=="deltab" and row["min"]<=-.9):
                     raise ValueError("Missing signal or density near floor")
                 report[branch][m][field] = row
+        if branch=="lcdm":
+            report[branch]["uniform_cic"] = {m:staged(folder,m) for m,folder in folders.items()}
     return report
 
 

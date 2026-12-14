@@ -492,3 +492,31 @@ Only LCDM supplies the three CDM displacements and velocities. A future
 reader run must check the actual particle masses, positions, velocities
 and refinement coverage. No matched halo or physical MOND growth
 history follows from this restricted pair.
+
+### Particle assignment in the restricted LCDM control
+
+The paired-ic option also writes lcdm.uniform_cic in paired.json.
+Read back the rounded gas and three displacement arrays. Treat each
+level separately as a complete periodic lattice with one equal-mass
+cold particle per cell. In units of one mesh cell the displacement
+is d = n ic_posc / 25 for the 25 Mpc/h box. Form the linear contrast
+from the negative spectral divergence in comoving coordinates.
+Compare with cell-centred cloud-in-cell assignment after displacement.
+
+At a cell centre the assignment has different one-sided derivatives.
+Scale the supplied displacement by a positive amplitude tending to
+zero. Per axis a particle loses |d| from the home cell at first order
+and sends |d| to the neighbour in the direction of motion. Sum the
+three axis contributions before transforming. Differences between
+the directional derivative and spectral divergence measure assignment
+effects already present at first order. The remaining difference uses
+the full displacement and includes products of shifts across axes.
+
+Hold the staged gas modes fixed. Apply the same continuum Newtonian
+force kernel to all three density fields on the common mode support.
+Report proper acceleration RMS for the two total fields and the
+change, plus both parts of the change and twice the signed cross
+term. The total change squared equals the sum of both squared parts
+and the cross term. The calculation excludes frequencies outside
+the selected bands. No AMR interface, actual particle reader, discrete
+Poisson solver, or time evolution enters the comparison.

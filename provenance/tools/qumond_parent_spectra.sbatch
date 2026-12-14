@@ -34,7 +34,7 @@ cmp archive.sha256 <(git -C "$repo" show "$revision:provenance/results/qumond_pa
 git -C "$repo" show "$revision:provenance/results/qumond_gr_transfer_sampling_1272228/lcdm_cdm.sha256" > cdm.sha256
 cmp cdm.sha256 <(grep -E '/ics_lcdm/level_008/ic_(posc|velc)[xyz]$' "$archive/artifacts.sha256")
 sha256sum --quiet -c cdm.sha256
-for name in paired_parent_ic lcdm_parent_source qumond_parent_spectra lcdm_g434_music_replay qumond_noise_replay; do
+for name in paired_parent_cic paired_parent_ic lcdm_parent_source qumond_parent_spectra lcdm_g434_music_replay qumond_noise_replay; do
     git -C "$repo" show "$revision:provenance/tools/$name.py" > "$name.py"
 done
 git -C "$repo" show "$revision:provenance/results/qumond_gr_transfer_sampling_1272228/primordial_normalization.json" > normalization.json

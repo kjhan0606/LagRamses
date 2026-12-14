@@ -60,3 +60,35 @@ class Paired(unittest.TestCase):
                         np.testing.assert_allclose(cube,expected*scale,atol=1.e-10,rtol=1.e-7)
             with self.assertRaises(FileExistsError):
                 ic.prepare(base,output,cfg,n)
+
+    def test_periodic_cic_and_directional_derivative(self):
+        from paired_parent_cic import deposit
+        d = np.zeros((3,4,4,4))
+        d[:,0,0,0] = [-.4,.25,0]
+        exact,first = deposit(d)
+        self.assertAlmostEqual(exact[0,1,3],.1)
+        self.assertAlmostEqual(exact[0,0,0],-.55)
+        self.assertAlmostEqual(first[0,0,3],.4)
+        self.assertAlmostEqual(first[0,1,0],.25)
+        self.assertEqual(first[0,1,3],0)
+        eps = 1.e-5
+        small,_ = deposit(d*eps)
+        np.testing.assert_allclose(small/eps,first,atol=1.1e-6)
+        d[:] = np.array([1.25,-.5,0])[:,None,None,None]
+        np.testing.assert_array_equal(deposit(d),0.)
+
+    def test_longitudinal_lattice_and_force_budget(self):
+        from paired_parent_cic import response
+        n = 16
+        z,y,x = np.indices((n,n,n))
+        d = np.zeros((3,n,n,n))
+        d[0] = .01*np.sin(2*np.pi*x/n)
+        gas = -.01*2*np.pi/ic.BOX*np.cos(2*np.pi*x/n)
+        row = response(gas,d)["bands"][-1]
+        expected = 1.5*67.36**2*50**2*1.e6*.315*.01/(.6736*3.085677581491367e22*np.sqrt(2))
+        self.assertAlmostEqual(row["linear_total_rms"]/expected,1.)
+        self.assertLess(row["deposited_minus_directional_rms"]/expected,1.e-12)
+        d[1] = .02*np.cos(2*np.pi*x/n)*np.cos(2*np.pi*y/n)
+        for row in response(gas,d)["bands"]:
+            power = row["directional_minus_linear_rms"]**2+row["deposited_minus_directional_rms"]**2
+            np.testing.assert_allclose(row["change_rms"]**2,power+row["twice_cross"],rtol=1.e-10)
