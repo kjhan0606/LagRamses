@@ -991,3 +991,36 @@ bounds. Above contact some measurements remain distinguishable. Use
 the smallest contact fraction over halo columns for a guarantee against
 the whole discrete family at fixed source and grid. Unmodelled changes
 in the mass map, geometry, beam or gravity solver can alter the threshold.
+
+## One continuous NFW halo across all bends
+
+The continuous_halo report brackets the minimum over halo parameters
+of the maximum absolute QUMOND minus NFW contrast in dex. Use one
+mass and concentration at all radii. For each photometric anchor
+separately, vary log10 M200c between the archived extrema and add
+an offset from -0.11 to 0.11 dex to the concentration relation at
+each mass. Keep the stellar and gas forces fixed. No observed speed
+enters the minimization. An empty selection gives no constraint.
+
+Write F(x) = ln(1+x) - x/(1+x), S(x) = d ln F/d ln x and x = c r/R200c.
+S decreases from 2 to 0 because d ln S/d ln x = 2/(1+x) - S < 0.
+The inequality follows by differentiating x²/[2(1+x)] - F(x), zero
+at x=0 and increasing for positive x. Inside R200c, T = S(x)-S(c)
+is positive. The log slopes of the dark speed squared in log mass
+and concentration offset are 1-S(x)/3 + alpha T and T respectively,
+where alpha is the log slope of the fiducial concentration. Both
+slopes are positive for -0.11 <= alpha < 0. Multiply by the local dark
+fraction of total speed squared to obtain slopes of log total acceleration.
+
+On each of 128 by 128 parameter cells, bound the dark fraction from
+opposite corners and S(x), S(c) from the other two corners. Project
+the slope intervals through each signed row of W. Every point has a
+corner within half a cell along both axes. Subtract the maximum change
+from each absolute corner gap before taking the maximum across bends
+and the minimum across corners and cells. The smallest sampled maximum
+gives the upper bound and a reproducible witness. The lower bound
+includes a 1e-12 dex numerical allowance, without directed rounding.
+A zero lower bound leaves equality unresolved. Opposite signs at two
+sample points establish an individual crossing by continuity but do
+not imply a common crossing. A positive lower bound is conditional on
+the input fields and does not include observational or grid errors.

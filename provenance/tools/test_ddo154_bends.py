@@ -18,7 +18,8 @@ class MatchedBends(unittest.TestCase):
                             for x,y in product((-.15,0,.15),(-.11,0,.11))] for name in ("a","b")}
 
     def evaluate(self):
-        with patch("ddo154_bends.dm_v2",return_value=np.zeros_like(self.r)):
+        with patch("ddo154_bends.dm_v2",return_value=np.zeros_like(self.r)), patch(
+                "ddo154_bends.continuous",return_value={}):
             result = analyze(self.data,self.fields,self.halos,self.grids)
         json.dumps(result,allow_nan=False)
         return result["common"]

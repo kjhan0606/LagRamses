@@ -6,6 +6,7 @@ import numpy as np
 
 from ngc2403_external_halo import dm_v2
 from ngc7793_bend_data import compare
+from rar_continuous_halo import continuous
 from rar_shared_ring_box import shared_box
 from rar_zoom_equal_gbar import design
 
@@ -64,8 +65,13 @@ def analyze(sampled, fields, anchors, grids):
     rows = {}
     for key,(vb,vq) in fields.items():
         rows[key] = compare(r,vb**2,["CB1989"]*len(r),vq,np.sqrt(vb**2+dark),v,err)
+    scans = joint(rows,r,grids)
+    for scan in scans:
+        for setting in scan["shared_box_by_setting"]:
+            vb,vq = fields[setting["height_kpc"],(setting["box_kpc"],setting["mesh"])]
+            setting["continuous_halo"] = continuous(r,vb**2,vq,scan["common_pairs"],anchors)
     return dict(scope="Angular radii only. Fixed stellar M/L 0.5. Reference fields, no AMR accuracy inference.",
                 radii_kpc=r.tolist(), halo_order=[[name,c["stellar_offset_dex"],c["concentration_offset_dex"]]
                                                  for name,c in halos],
                 settings=[dict(height_kpc=h,box_kpc=l,mesh=n,bends=row) for (h,(l,n)),row in rows.items()],
-                common=joint(rows,r,grids))
+                common=scans)
