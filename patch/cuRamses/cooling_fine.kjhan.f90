@@ -13,7 +13,7 @@ subroutine cooling_fine(ilevel)
   use amr_commons
   use hydro_commons
   use cooling_module
-  use dust_mass_physics, only: dust_chimes_enabled
+  use dust_mass_physics, only: dust_chimes_enabled,dust_mass_enabled
   use eunha_cooling_mod, only: eunha_report, eunha_interp_redshift
   implicit none
 #ifndef WITHOUTMPI
@@ -26,6 +26,7 @@ subroutine cooling_fine(ilevel)
   integer::ncache,i,igrid,ngrid,info,summary_status
   logical::measure_thermal
   character(len=8)::summary_env
+  real(dp)::proper_seconds,clock_integral
   ! Counts are leaf updates, positive/negative RHS and nonfinite.
   ! Energies are the separated RHS magnitudes and the signed committed change.
   integer(kind=8)::thermal_cells(4),global_cells(4)
@@ -46,13 +47,37 @@ subroutine cooling_fine(ilevel)
   thermal_cells=0_8
   thermal_energy=0d0
 
+  ! Evaluate once per AMR visit, before entering the threaded vector sweep.
+  proper_seconds=0d0
+  summary_env=''
+  call get_environment_variable('RAR_COOLING_FRW_INTEGRAL',summary_env,status=summary_status)
+  if(summary_status==-1.or.(summary_status==0.and.trim(summary_env)/=''.and. &
+       & trim(summary_env)/='0'.and.trim(summary_env)/='1'))error stop 'Invalid RAR_COOLING_FRW_INTEGRAL'
+  if(summary_status==0.and.trim(summary_env)=='1')then
+#if defined(grackle) || defined(RT) || defined(ATON)
+     error stop 'FRW cooling integral requires the non-RT native solver'
+#else
+     if(.not.cosmo.or..not.cooling.or.neq_chem.or.isothermal.or.cooling_method/='original' &
+          & .or.dust_mass_enabled.or.delayed_cooling)error stop 'FRW integral requires cosmological original cooling'
+     if(.not.allocated(tau_frw).or..not.allocated(aexp_frw))error stop 'Missing cooling FRW table'
+     call rar_integrate_clock(n_frw,tau_frw,aexp_frw,t,dtnew(ilevel),clock_integral)
+     call units(scale_l,scale_t,scale_d,scale_v,scale_nH,scale_T2)
+     proper_seconds=clock_integral*(scale_t/aexp**2)
+     if(.not.(proper_seconds>0d0.and.proper_seconds<huge(proper_seconds)))error stop 'Invalid FRW cooling time'
+     if(myid==1.and.measure_thermal)then
+        write(*,'(A,I0,4(A,ES24.16E3))') '[RAR_FRW_CLOCK] level=',ilevel,' end=',t, &
+             & ' dt=',dtnew(ilevel),' seconds=',proper_seconds,' endpoint_seconds=',dtnew(ilevel)*scale_t
+     endif
+#endif
+  endif
+
   ! Operator splitting step for cooling source term
   ! by vector sweeps
   ncache=active(ilevel)%ngrid
 !$omp parallel do private(igrid,ngrid) schedule(dynamic) reduction(+:thermal_cells,thermal_energy)
   do igrid=1,ncache,nvector
      ngrid=MIN(nvector,ncache-igrid+1)
-     call sub_cooling_fine(ilevel,igrid,ngrid,measure_thermal,thermal_cells,thermal_energy)
+     call sub_cooling_fine(ilevel,igrid,ngrid,measure_thermal,thermal_cells,thermal_energy,proper_seconds)
   end do
   if(measure_thermal)then
 #ifndef WITHOUTMPI
@@ -117,24 +142,25 @@ end subroutine cooling_fine
 
 !###########################################################
 !###########################################################
-subroutine sub_cooling_fine(ilevel,igrid,ngrid,measure_thermal,thermal_cells,thermal_energy)
+subroutine sub_cooling_fine(ilevel,igrid,ngrid,measure_thermal,thermal_cells,thermal_energy,proper_seconds)
   use amr_commons
   use hydro_commons
   use cooling_module
   integer,dimension(1:nvector)::ind_grid
   integer:: i,ilevel,igrid,ngrid
   logical,intent(in)::measure_thermal
+  real(dp),intent(in)::proper_seconds
   integer(kind=8),intent(inout)::thermal_cells(4)
   real(dp),intent(inout)::thermal_energy(3)
   do i = 1,ngrid
      ind_grid(i)=active(ilevel)%igrid(igrid+i-1)
   enddo
-  call coolfine1(ind_grid,ngrid,ilevel,measure_thermal,thermal_cells,thermal_energy)
+  call coolfine1(ind_grid,ngrid,ilevel,measure_thermal,thermal_cells,thermal_energy,proper_seconds)
 end subroutine sub_cooling_fine
 
 !###########################################################
 !###########################################################
-subroutine coolfine1(ind_grid,ngrid,ilevel,measure_thermal,thermal_cells,thermal_energy)
+subroutine coolfine1(ind_grid,ngrid,ilevel,measure_thermal,thermal_cells,thermal_energy,proper_seconds)
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use poisson_commons, only: qh_evolve
 #ifdef DUST_DYNAMICS
@@ -161,6 +187,7 @@ subroutine coolfine1(ind_grid,ngrid,ilevel,measure_thermal,thermal_cells,thermal
   integer::ilevel,ngrid
   integer,dimension(1:nvector)::ind_grid
   logical,intent(in)::measure_thermal
+  real(dp),intent(in)::proper_seconds
   integer(kind=8),intent(inout)::thermal_cells(4)
   real(dp),intent(inout)::thermal_energy(3)
   real(dp)::rhs_energy,committed_energy
@@ -381,6 +408,7 @@ subroutine coolfine1(ind_grid,ngrid,ilevel,measure_thermal,thermal_cells,thermal
 
      ! Compute cooling time step in second
      dtcool = dtnew(ilevel)*scale_t
+     if(proper_seconds>0d0)dtcool=proper_seconds
 
      ! grackle tabular cooling
 #ifdef grackle
@@ -760,3 +788,39 @@ subroutine enforce_eeos_after_sink
   endif
 
 end subroutine enforce_eeos_after_sink
+
+! Integrate the square of the linear a(tau) interpolant used by update_time.
+! A parent may span several fine steps and several descending FRW knots.
+subroutine rar_integrate_clock(n,knots,scale,finish,width,integral)
+  use amr_parameters, only: dp
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+  implicit none
+  integer,intent(in)::n
+  real(dp),intent(in)::knots(0:n),scale(0:n),finish,width
+  real(dp),intent(out)::integral
+  real(dp)::start,lo,hi,slope,left,right,tol
+  integer::i
+  if(n<1.or..not.ieee_is_finite(finish).or..not.ieee_is_finite(width).or.width<=0d0) &
+       & error stop 'Invalid FRW clock arguments'
+  start=finish-width
+  tol=64*epsilon(width)*max(1d0,abs(start),abs(finish))
+  if(start<knots(n)-tol.or.finish>knots(0)+tol.or.start>=finish)error stop 'Cooling outside FRW table'
+  integral=0d0
+  hi=finish
+  do i=1,n
+     if(knots(i)>=hi)cycle
+     if(knots(i)>=knots(i-1).or.scale(i)<=0d0.or.scale(i)>=scale(i-1))error stop 'Invalid FRW segment'
+     lo=max(start,knots(i))
+     if(i==n)lo=start
+     slope=(scale(i-1)-scale(i))/(knots(i-1)-knots(i))
+     left=scale(i)+(lo-knots(i))*slope
+     right=scale(i)+(hi-knots(i))*slope
+     integral=integral+(hi-lo)*(left*left+left*right+right*right)/3d0
+     if(lo<=start)then
+        if(.not.ieee_is_finite(integral).or.integral<=0d0)error stop 'Invalid FRW integral'
+        return
+     endif
+     hi=lo
+  enddo
+  error stop 'Incomplete FRW coverage'
+end subroutine rar_integrate_clock

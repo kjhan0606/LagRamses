@@ -768,3 +768,30 @@ temperature or energy error of an evolving gas. A comparison at fixed
 final scale factor should track the thermal increments separately from
 the conversion of the timestep. The regression independently integrates
 d tau/da and checks the analytic cosmic age difference at four endpoints.
+
+### Optional integrated clock in the native cooling source
+
+The existing QUMOND stellar age check covers SSP ages. Gas cooling has
+a separate duration. In a new build, RAR_COOLING_FRW_INTEGRAL=1 selects
+the integral of a² over [t−dtnew(level), t] for original cosmological
+cooling without dust, delayed cooling, RT or external chemistry. Leave
+the variable unset or set to 0 for the historical endpoint duration.
+The pinned d6a7f13 executable predates the switch. Setting the variable
+with the pinned executable cannot exercise the new code.
+
+The integrator follows update_time across every enclosed FRW knot.
+Each linear segment contributes Δτ (a_left² + a_left a_right + a_right²)/3.
+The result uses scale_t/aexp² to convert to seconds. The integral is
+additive across nested calls even for unequal substeps. The approximation
+of a by the tabulated interpolant remains. Density, temperature, background
+rates, gravity and the gas integrator retain the existing time centering.
+The change alone cannot establish second-order thermal evolution.
+
+With RAR_COOLING_LEVEL_SUMMARY=1 require a RAR_FRW_CLOCK record for every
+integrated call, including the duration in seconds and the historical
+endpoint value. The [native dispatch test](../../../tests/test_rar_frw_clock.py)
+uses mock modules and a replacement cell body, retaining the actual
+clock choice, threaded argument passing and integrator. Three unequal
+visits reproduce the parent integral and a separate Simpson estimate.
+The complete MPI solver, actual thermal energy response and timestep
+convergence still require matched runs with an isolated new build.
