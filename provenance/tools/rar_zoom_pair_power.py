@@ -8,26 +8,7 @@ import numpy as np
 
 from ngc1744_separation import separate
 from ngc2403_joint_shape import shape_coordinates
-from rar_zoom_equal_gbar import CASES, paired_features
-
-
-def design(radius, rows, *, balance=False):
-    """Form outer-minus-inner log-acceleration bends in original ring order."""
-    x = np.log10(radius)
-    lookup = {r: i for i, r in enumerate(radius)}
-    w = np.zeros((len(rows), len(x)))
-    for j, row in enumerate(rows):
-        outer, inner = 1., -1.
-        if balance:
-            def product(key):
-                return np.prod(np.diff(np.log10(row[key])))
-            pi, po = product("inner_kpc"), product("outer_kpc")
-            outer, inner = 2*pi/(pi+po), -2*po/(pi+po)
-        for name, sign in (("outer_kpc", outer), ("inner_kpc", inner)):
-            a, b, c = (lookup[r] for r in row[name])
-            right = (x[b]-x[a])/(x[c]-x[a])
-            w[j, [a,b,c]] = sign*np.array([right-1., 1., -right])
-    return w
+from rar_zoom_equal_gbar import CASES, design, paired_features
 
 
 def separation(t, q, controls, cov):

@@ -13,6 +13,25 @@ from rar_zoom_matched_rar import empirical_log_g
 CASES = ("base", "wide", "fine")
 
 
+def design(radius, rows, *, balance=False):
+    """Form outer-minus-inner log-acceleration bends in original ring order."""
+    x = np.log10(radius)
+    lookup = {r: i for i, r in enumerate(radius)}
+    w = np.zeros((len(rows), len(x)))
+    for j, row in enumerate(rows):
+        outer, inner = 1., -1.
+        if balance:
+            def product(key):
+                return np.prod(np.diff(np.log10(row[key])))
+            pi, po = product("inner_kpc"), product("outer_kpc")
+            outer, inner = 2*pi/(pi+po), -2*po/(pi+po)
+        for name, sign in (("outer_kpc", outer), ("inner_kpc", inner)):
+            a, b, c = (lookup[r] for r in row[name])
+            right = (x[b]-x[a])/(x[c]-x[a])
+            w[j, [a,b,c]] = sign*np.array([right-1., 1., -right])
+    return w
+
+
 def paired_features(report, tolerance_dex):
     """Use all non-overlapping, same-stride windows passing the input tolerance."""
     if not np.isfinite(tolerance_dex) or tolerance_dex < 0:

@@ -123,3 +123,55 @@ for the smooth example, rising to 2.086 with the local feature.
 Agreement with the globally projected result follows from spanning
 the full quadratic-free space in this example. Do not assume such
 agreement on a sparse set of matched pairs.
+
+## Astra review and a single preselected pair
+
+Astra recommended testing whether an independently constrained halo
+response can reproduce a single signed feature. A collection of 46
+pairs can reconstruct the full space of 10 coordinates after removing
+a quadratic on 13 rings. Adding pairs alone cannot establish locality.
+Fix the pair and direction before inspecting halo predictions or
+observed velocities. Overlapping prediction intervals preclude a claim
+of discrimination for the selected pair. Without independent constraints
+on the response range, discrimination remains undetermined.
+
+The [single-pair test](tools/rar_one_pair.py) implements a proposed
+selection rule. The reference at each ring is the scalar simple-nu
+prediction g_s = g_bar (1/2 + sqrt(1/4 + a0/g_bar)). The 3D QUMOND field
+must come from a separate solve. The scalar reference removes the direct
+radial response for the same interpolation function. The remaining
+difference can also contain projection, boundary and discretization errors.
+
+Run `rar_one_pair.py INPUT.json LOCK.json` on a velocity-blind input.
+The JSON contains radii_kpc, tolerance_dex, minimum_spacing_kpc,
+a0_m_s2, error_multiplier, log10_acceleration_covariance_dex2 and cases.
+Each case contains only baryon_m_s2 and qumond_m_s2 on the same radial
+grid. Specify a positive minimum spacing from resolution information
+and a forecast covariance independent of the held-out velocities.
+Check beam coverage and AMR support separately. Use the same geometry
+and source variants in both stages. For each matched pair evaluate
+the balanced contrast of log10(g_Q/g_s) in each case. Require a common
+sign and maximize the smallest absolute contrast divided by the propagated
+standard deviation. Resolve exact ties by stride and then radial order.
+No signed match means no comparison. The selection score measures
+departure from the scalar law and cannot measure halo discrimination.
+
+Archive the inputs, source revision and lock before releasing the control
+profiles. The lock fingerprint is SHA256 of sorted compact JSON with
+separators comma and colon, as in fingerprint(). Use
+`rar_one_pair.py INPUT.json RESULT.json --compare LOCK.json FAMILY.json`.
+FAMILY contains lock_sha256, provenance and models. Each model maps
+every input case name to the predicted **total** inward accelerations
+in SI units on the original rings for the same prescribed baryons.
+The comparison verifies the lock and applies the identical contrast
+and scalar subtraction. Expand each model family envelope by the
+specified error multiplier times the common projected standard deviation.
+Require the entire QUMOND envelope to lie farther in the registered
+direction than every control. A reversed separation fails. The interval
+rule is a sensitivity test without a calibrated false-positive rate.
+
+A fingerprint detects substitutions relative to the archived record.
+External records must establish when the choice was made and whether
+the models span a credible range of independent hydrodynamic halo
+responses. The [tests](tools/test_rar_one_pair.py) use invented profiles
+and do not supply a physical response range or an observed detection.
