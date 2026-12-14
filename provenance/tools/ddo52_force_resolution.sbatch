@@ -27,7 +27,7 @@ case "${2:-}" in
     --vector-grid)
         options=(--vector-grid)
         extra=(provenance/results/ddo52_vector_1746290/curvature.csv)
-        products=(sector_bounds.csv vector_grid.csv vector_drift.csv "${extra[@]}")
+        products=(axis_fit.csv sector_bounds.csv vector_grid.csv vector_drift.csv "${extra[@]}")
         program='Fixed 64 kpc box, three meshes and three angular samplings for both H I maps'
         complete=DDO52_VECTOR_GRID_COMPLETE
         suffix=vector_grid

@@ -88,3 +88,36 @@ class VectorGrid(unittest.TestCase):
             np.testing.assert_allclose(gap*5e11, expected, rtol=0, atol=5e-7)
             np.testing.assert_allclose(error*1e12, np.abs(expected), rtol=0, atol=5e-7)
             self.assertTrue(np.all(np.diff(halo*np.square([36, 72, 108])) > 0))
+
+    def test_axis_witness(self):
+        from ddo52_vector_grid import axis_fit
+        r = np.arange(1., 4.)
+        b = np.ones((3, 2))*1e-12
+        q = b + np.array([10., 2., 1.])[:, None]*1e-12
+        self.assertFalse(axis_fit(r, 60, b, q)["attained"])
+        self.assertAlmostEqual(axis_fit(r, 60, b, q)["lower_kms"], 0)
+        with self.assertRaises(ValueError):
+            axis_fit(r, 60, b, -q)
+        with self.assertRaises(ValueError):
+            axis_fit(r, 60, b*[100, 1], q)
+
+    def test_archived_axis(self):
+        from ddo52_vector_grid import axis_fit, RESULTS, M_PER_KPC, sha256
+        path = RESULTS / "ddo52_outer_1746240/products/forces.npz"
+        self.assertEqual(sha256(path), "56b4f10707359d82dd2486e389eedad18c9c1498ea203ef31d093d6024af595d")
+        with np.load(path) as data:
+            selected = np.isin(data["angle_arcsec"], [36, 72, 108])
+            np.testing.assert_allclose(data["azimuth_rad"][[0,32]], [0, np.pi])
+            r = data["radius_kpc"][selected]
+            for w, expected in (("natural", 2.146313), ("robust", 2.281363)):
+                b, q = [data[w+"_"+m+"_inward_m_s2"][selected][:, [0,32]]
+                        for m in ("newtonian", "qumond")]
+                fit = axis_fit(r, 55.1, b, q)
+                self.assertTrue(fit["attained"])
+                self.assertAlmostEqual(fit["lower_kms"], expected, places=6)
+                scale = np.sin(np.deg2rad(55.1))*np.sqrt(r[:, None]*M_PER_KPC)/1000
+                residual = (np.sqrt(q)-np.sqrt(b+fit["halo_m_s2"][:, None]))*scale*[1,-1]
+                np.testing.assert_allclose(residual[:, 0], residual[:, 1])
+                self.assertAlmostEqual(np.max(abs(residual-fit["systemic_kms"])), expected, places=6)
+                swap = axis_fit(r, 55.1, b[:, ::-1], q[:, ::-1])
+                self.assertAlmostEqual(swap["systemic_kms"], -fit["systemic_kms"])

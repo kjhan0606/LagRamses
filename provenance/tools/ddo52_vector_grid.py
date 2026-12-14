@@ -5,7 +5,7 @@ from itertools import product
 import numpy as np
 
 from ddo154_hi_force import write_csv
-from ddo52_fixed_field import (A0_CGS, AZIMUTH_SELECTIONS, PRIMARY, REDUCTIONS, RESULTS,
+from ddo52_fixed_field import (A0_CGS, AZIMUTH_SELECTIONS, PRIMARY, REDUCTIONS, RESULTS, M_PER_KPC,
                               UNITS_TIME_S, azimuthal_medians, density_reference, disc_plane_force_components,
                               discrete_reference, sha256)
 from ddo52_local_response import MESHES
@@ -23,6 +23,33 @@ def sample(path, masses, source, mesh, radii):
     inward, tangent = disc_plane_force_components(newton, radii, source, nphi=COUNTS[-1])
     field, _ = disc_plane_force_components(qumond, radii, source, nphi=COUNTS[-1])
     return tuple(a * factor for a in (inward, tangent, field))
+
+
+def axis_fit(radii_kpc, inclination_deg, baryons, field):
+    """Best common systemic offset for circular major-axis velocity pairs.
+
+    Inputs are inward accelerations in SI ordered by radius and then (+,-).
+    The half range is a lower bound unless the mass witness is admissible.
+    """
+    r = np.asarray(radii_kpc, dtype=float)
+    b, q = np.asarray(baryons), np.asarray(field)
+    if (r.ndim != 1 or not r.size or not np.isfinite(r).all() or r[0] <= 0
+            or np.any(np.diff(r) <= 0) or not 0 < inclination_deg <= 90
+            or b.shape != (len(r), 2) or q.shape != b.shape
+            or not np.isfinite([b, q]).all() or np.any(q <= 0)):
+        raise ValueError("Invalid circular pair geometry or forces")
+    scale = np.sin(np.deg2rad(inclination_deg)) * np.sqrt(r*M_PER_KPC) / 1000
+    target = np.sqrt(q)
+    speed_sum = target.sum(axis=1)
+    speed_diff = (b[:, 0]-b[:, 1])/speed_sum
+    speeds = np.column_stack((speed_sum+speed_diff, speed_sum-speed_diff))/2
+    if np.any(speeds < 0):
+        raise ValueError("No nonnegative pair matching the velocity separation")
+    halo = speeds[:, 0]**2-b[:, 0]
+    shifts = (target[:, 0]-speeds[:, 0])*scale
+    centre = (shifts.max()+shifts.min())/2
+    return dict(shift_kms=shifts, systemic_kms=centre, lower_kms=np.ptp(shifts)/2,
+                halo_m_s2=halo, attained=bool(np.all(halo >= 0) and np.all(np.diff(r*r*halo) >= 0)))
 
 
 def sector_bound(baryons, field):
@@ -89,15 +116,23 @@ def run(output, inputs, mass_map):
         raise ValueError("Expected Grammar 1746290")
     metadata, source, _, angles, radii, primary = inputs
     np.testing.assert_array_equal(angles[primary], PRIMARY)
-    rows, sectors = [], []
+    rows, sectors, axes = [], [], []
     for weighting in REDUCTIONS:
         path, stars, gas = mass_map(metadata, weighting)
         for mesh in MESHES:
             arrays = sample(path, [stars, gas], source, mesh, radii[primary])
             rows.extend(dict(weighting=weighting, mesh=mesh, **row) for row in sweep(arrays))
             sectors.extend(dict(weighting=weighting, mesh=mesh, **r) for r in sector_rows(arrays))
+            pair = [a[:, [0, COUNTS[-1]//2]] for a in (arrays[0], arrays[2])]
+            fit = axis_fit(radii[primary], metadata["geometry"]["inclination_deg"], *pair)
+            for j, angle in enumerate(PRIMARY):
+                axes.append(dict(weighting=weighting, mesh=mesh, angle_arcsec=angle,
+                                 shift_kms=fit["shift_kms"][j], halo_m_s2=fit["halo_m_s2"][j],
+                                 systemic_kms=fit["systemic_kms"], lower_kms=fit["lower_kms"],
+                                 attained=fit["attained"]))
     with BASE.open() as stream:
         drift = summarize(rows, list(csv.DictReader(stream)))
+    write_csv(output / "axis_fit.csv", axes)
     write_csv(output / "sector_bounds.csv", sectors)
     write_csv(output / "vector_grid.csv", rows)
     write_csv(output / "vector_drift.csv", drift)
