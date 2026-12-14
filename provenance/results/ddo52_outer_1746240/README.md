@@ -102,3 +102,41 @@ only through the tabulated drift speeds. The alternatives share data
 and do not give a confidence interval. Unequal pressure corrections
 between models at opposite positions can change the squared speed
 difference. The result does not extend to beam-averaged centroids.
+
+## An axial degeneracy and an off-axis check
+
+For the point samples, allow a continuous two-dimensional perturbation
+in the halo model. On each selected ring set the tangential perturbation
+to A cos θ, with A equal to the required shift minus the fitted common
+zero point, divided by sin i. The projected shifts on the two ends of
+the major axis are equal. The [flow function](../../tools/ddo52_vector_grid.py)
+extends the perturbation to nonoverlapping annuli with half-width 18″.
+For a uniform sheet the added flow has zero divergence. The calculation
+does not solve the momentum equation or impose steady flow on the H I map.
+
+| Map | A at 36″ | A at 72″ | A at 108″ |
+| --- | ---: | ---: | ---: |
+| Natural | 0.9876 | −2.6170 | 2.6170 |
+| Robust | 1.1814 | −2.7816 | 2.7816 |
+
+Amplitudes are in km/s. For a radial coordinate x in half-width units
+relative to a ring, the tangential factor (1−x²)²(1−7x²) ranges from
+−32/49 to 1. The absolute radial factor is at most one since the local
+radius exceeds the half-width. The peak in-plane speed equals max |A|.
+The projection bound requires at least the cold optimum divided by sin i
+for an exact match with one perturbed model. The construction attains
+the bound for six unblurred point velocities.
+
+Any odd azimuthal harmonic in either polar velocity component changes
+sign across a diameter. The projection factors also change sign.
+Subtracting opposite velocities cancels the perturbation and the
+systemic velocity. Matching the velocity separation therefore still
+requires the same h derived above for each diameter away from the minor
+axis. The inverted accelerations at 45° and 225° (indices 8 and 40)
+are (11.2544, 11.4440, 14.8484) for natural and (11.1215, 11.5027,
+15.0990) for robust in units of 10⁻¹² m s⁻². All six fall below the
+corresponding axial values. A common spherical halo plus odd modes
+alone cannot match both diameters. The extra direction was examined
+after calibration. Finite beams, unequal weights, even modes and
+nonaxisymmetric haloes require separate tests. The [regressions](../../tools/test_ddo52_vector_grid.py)
+check continuity, numerical divergence, velocities and archived forces.

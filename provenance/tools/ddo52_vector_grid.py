@@ -59,8 +59,29 @@ def axis_fit(radii_kpc, inclination_deg, baryons, field, *, drift_kms=None):
     halo = speeds[:, 0]**2-b[:, 0]
     shifts = (target[:, 0]-speeds[:, 0])*scale
     centre = (shifts.max()+shifts.min())/2
-    return dict(shift_kms=shifts, systemic_kms=centre, lower_kms=np.ptp(shifts)/2,
+    return dict(flow_kms=(shifts-centre)/np.sin(np.deg2rad(inclination_deg)), shift_kms=shifts, systemic_kms=centre, lower_kms=np.ptp(shifts)/2,
                 halo_m_s2=halo, attained=bool(np.all(halo >= 0) and np.all(np.diff(r*r*halo) >= 0)))
+
+
+def annular_flow(radius, theta, centres, width, amplitudes):
+    """Solenoidal in-plane perturbation for a uniform sheet, angles in radians.
+
+    The stream function is -A (R-Rj) (1-x^2)^3 cos(theta) on each annulus.
+    Returns radial and azimuthal velocities in the units of amplitudes.
+    """
+    r, phi = np.broadcast_arrays(np.asarray(radius, float), np.asarray(theta, float))
+    c, a = np.asarray(centres, float), np.asarray(amplitudes, float)
+    if (c.ndim != 1 or not c.size or c.shape != a.shape or not np.isfinite([c,a]).all()
+            or not np.isfinite([r,phi]).all() or np.any(r<0) or not 0 < width < c[0]
+            or np.any(np.diff(c) < 2*width)):
+        raise ValueError("Invalid or overlapping flow annuli")
+    vr, vt = np.zeros_like(r), np.zeros_like(r)
+    for centre, amplitude in zip(c, a, strict=True):
+        mask = abs(r-centre) < width
+        x = (r[mask]-centre)/width
+        vr[mask] = amplitude*width*x*(1-x*x)**3*np.sin(phi[mask])/r[mask]
+        vt[mask] = amplitude*(1-x*x)**2*(1-7*x*x)*np.cos(phi[mask])
+    return vr, vt
 
 
 def sector_bound(baryons, field):
@@ -136,8 +157,15 @@ def run(output, inputs, mass_map):
             sectors.extend(dict(weighting=weighting, mesh=mesh, **r) for r in sector_rows(arrays))
             pair = [a[:, [0, COUNTS[-1]//2]] for a in (arrays[0], arrays[2])]
             fit = axis_fit(radii[primary], metadata["geometry"]["inclination_deg"], *pair)
+            # The separation divided by the signed projection gives the speed sum.
+            # The matching halo is independent of the common projection factor.
+            diagonal = [a[:, [COUNTS[-1]//8, 5*COUNTS[-1]//8]] for a in (arrays[0], arrays[2])]
+            h45 = axis_fit(radii[primary], metadata["geometry"]["inclination_deg"],
+                           *diagonal)["halo_m_s2"]
             for j, angle in enumerate(PRIMARY):
                 axes.append(dict(weighting=weighting, mesh=mesh, angle_arcsec=angle,
+                                 halo45_m_s2=h45[j],
+                                 flow_kms=fit["flow_kms"][j] if fit["attained"] else None,
                                  shift_kms=fit["shift_kms"][j], halo_m_s2=fit["halo_m_s2"][j],
                                  systemic_kms=fit["systemic_kms"], lower_kms=fit["lower_kms"],
                                  attained=fit["attained"]))

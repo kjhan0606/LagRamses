@@ -155,3 +155,61 @@ class VectorGrid(unittest.TestCase):
                 for bad in ([1,2], [-1,2,3], [0,np.nan,0], [0,100,0]):
                     with self.assertRaises(ValueError):
                         axis_fit(r, 55.1, b, q, drift_kms=bad)
+
+    def test_continuous_flow(self):
+        from ddo52_vector_grid import annular_flow
+        def field(r, t):
+            return annular_flow(r, t, [36,72,108], 18, [1,-3,3])
+        r = np.linspace(0,135,2701)
+        t = np.linspace(-np.pi,np.pi,len(r))
+        u,v = field(r,t)
+        self.assertLessEqual(np.max(np.hypot(u,v)),3+1e-12)
+        np.testing.assert_allclose(field([0,18,54,90,126],1.),0)
+        # Polar divergence multiplied by radius, away from the origin.
+        r,t = r[1:],t[1:]
+        h = 1.e-5
+        div = ((r+h)*field(r+h,t)[0]-(r-h)*field(r-h,t)[0]
+               +field(r,t+h)[1]-field(r,t-h)[1])/(2*h)
+        np.testing.assert_allclose(div,0,atol=1.e-8)
+        with self.assertRaises(ValueError):
+            annular_flow(1.,0.,[36,72],19,[1,2])
+
+    def test_flow_matches_both_sides(self):
+        from ddo52_vector_grid import RESULTS, axis_fit, annular_flow, PRIMARY, M_PER_KPC
+        with np.load(RESULTS / "ddo52_outer_1746240/products/forces.npz") as data:
+            use = np.isin(data["angle_arcsec"], PRIMARY)
+            r = data["radius_kpc"][use]
+            for w, peak in (("natural",2.616970),("robust",2.781635)):
+                b,q = [data[w+"_"+m+"_inward_m_s2"][use][:,[0,32]] for m in ("newtonian","qumond")]
+                fit = axis_fit(r,55.1,b,q)
+                self.assertTrue(fit["attained"])
+                self.assertAlmostEqual(max(abs(fit["flow_kms"])),peak,places=6)
+                theta = np.arange(64)*np.pi/32
+                vr,vt = annular_flow(np.array(PRIMARY)[:,None],theta,PRIMARY,18,fit["flow_kms"])
+                p = np.sin(np.deg2rad(55.1))
+                los = p*(vr*np.sin(theta)+vt*np.cos(theta))
+                np.testing.assert_allclose(los[:,8],los[:,0]/2)
+                np.testing.assert_allclose(los[:,16],0,atol=1.e-12)
+                scale = np.sqrt(r[:,None]*M_PER_KPC)*p*np.array([1,-1])/1000
+                predicted = scale*np.sqrt(b+fit["halo_m_s2"][:,None])+fit["systemic_kms"]+los[:,[0,32]]
+                np.testing.assert_allclose(predicted,scale*np.sqrt(q),rtol=0,atol=1.e-12)
+
+    def test_antipodal_separation(self):
+        from ddo52_vector_grid import RESULTS, axis_fit, PRIMARY
+        with np.load(RESULTS / "ddo52_outer_1746240/products/forces.npz") as data:
+            use = np.isin(data["angle_arcsec"], PRIMARY)
+            r = data["radius_kpc"][use]
+            for w, expected in (("natural",[11.254393,11.443987,14.848389]),
+                                ("robust",[11.121460,11.502708,15.098959])):
+                for j in [0,8]:
+                    theta = data["azimuth_rad"][[j,j+32]]
+                    b,q = [data[w+"_"+m+"_inward_m_s2"][use][:,[j,j+32]] for m in ("newtonian","qumond")]
+                    h = axis_fit(r,55.1,b,q)["halo_m_s2"]
+                    np.testing.assert_allclose(np.sqrt(b+h[:,None]).sum(axis=1),np.sqrt(q).sum(axis=1))
+                    if j == 0:
+                        major = h
+                    else:
+                        np.testing.assert_allclose(h*1e12,expected,atol=5e-7,rtol=0)
+                        self.assertTrue(np.all(h < major))
+                    u = np.sin(theta+.7)*np.sin(theta)+3*np.cos(theta-.4)*np.cos(theta)
+                    self.assertAlmostEqual(u[0],u[1])
