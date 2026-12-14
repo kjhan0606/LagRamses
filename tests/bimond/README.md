@@ -321,3 +321,38 @@ parameter. They are not finite particle initial conditions. This
 replay checks the finite conversion and count residual. It does
 not provide a live kick, solve the background, or lift the native
 restriction on expanding two-sector calculations.
+
+### Twin momentum impulse and drift on the common mesh
+
+CurrentUnits.twin_split replays one interval from the same lagCAMB
+samples as CurrentUnits.interval. Write A = X/b², F = integral A d tau,
+S = integrated transformed shift, I = cumulative canonical impulse and
+D = cumulative integral of A I. With starting momentum p_s and box B,
+the effective split in canonical momentum units is
+
+    first  = (D_end − D_start)/F − I_start
+    second = I_end − I_start − first
+    delta x = [F (p_s + first) − S]/B.
+
+The subtraction of I_start prevents counting earlier kicks twice.
+Check the impulse against both endpoint momenta, and check delta x
+against the independent interval conversion of the cumulative path.
+The returned initial_code_rate uses the interval-averaged metric and
+shift. The value is specific to the current interval and cannot be
+carried unchanged into the next step.
+
+The compiled fixture extracts the ordinary particle half-kick and drift
+statements from move_fine.kjhan.f90 with coupled-DE friction disabled.
+Two synthetic particles receive the same starting rate. Their effective
+forces correspond to the weighted first kick and half the integrated
+impulse, respectively. For the manufactured history above, using half
+the impulse over [0,2] overshoots the unit-box displacement coefficient
+by 4/3. The two unit intervals each overshoot by 1/6, giving a total
+error of 1/3. The weighted replay agrees with the integrated path to
+2e-14 in each unit interval. With constant A and linearly changing
+momentum, even a nonzero constant shift leaves both splits equivalent.
+
+The comparison uses linear response coefficients. The replay needs
+integrated forcing inside the interval. A live solver must approximate
+that information from force evaluations. The fixture cannot establish
+the accuracy of a live gravity update or stability of either branch.

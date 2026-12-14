@@ -114,3 +114,27 @@ class UnitsTest(unittest.TestCase):
                         final = harmonic(end[sector]-1/12)
                         self.assertAlmostEqual(initial,(-1)**sector*.001*window,delta=1.e-14)
                         self.assertAlmostEqual(final-initial,window*dt*mode["count_rate"][sector,0],delta=1.e-14)
+
+
+class TwinSplitTest(unittest.TestCase):
+    def test_constant_metric_linear_momentum(self):
+        # B=2, dtau/dt_code=1. Momentum on two columns has opposite slopes.
+        u = CurrentUnits(1.,1.,2*C_KMS*1.e5,1.)
+        initial = np.array([2.,-1.])
+        slope = np.array([-4.,2.])
+        shift = np.array([.1,.3])
+        def sample(t):
+            p = initial+slope*t
+            x = (initial-shift)*t+slope*t*t/2
+            path = dict(ordinary_factor=t,twin_factor=t,free=initial*t,driven=slope*t*t/2,
+                        chart_shift=shift*t,displacement=x,common_clock_bias=np.zeros(2))
+            chart = dict(ordinary_count=[0,0],ordinary_dz_dtau=[0,0],
+                         twin_count=-np.pi*x,twin_dz_dtau=p-shift)
+            return dict(tau=t,twin_momentum=p,ordinary_volume_chart=chart,canonical_drift=path,
+                        transport=dict(volume_ordinary_count=dict(integral=[0,0]),
+                                       twin_momentum=dict(integral=slope*t)))
+        result = u.twin_split(sample(.25),sample(.75),np.pi,16)
+        for name in ("first","second"):
+            np.testing.assert_allclose(result[name],slope/4)
+        np.testing.assert_allclose(result["mean_drift"],-shift/2,atol=1.e-15)
+        np.testing.assert_allclose(result["half_offset_error"],0.,atol=1.e-15)

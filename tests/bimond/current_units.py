@@ -90,3 +90,42 @@ class CurrentUnits:
         return dict(dt_code=dt,mean_drift=drift,offset=offset,count_change=change,
                     count_error=change-endpoint,wrong_twin_clock_count_bias=bias,
                     free_factor_ratio=twin/ordinary)
+
+    def twin_split(self, start, end, k, mesh):
+        """Replay a canonical impulse split. Requires the integrated history, not a live force law."""
+        step = self.interval(start,end,k,mesh)
+        shape = step["offset"][1].shape
+
+        def row(values):
+            x = np.asarray(values,float)
+            if x.shape != shape or not np.isfinite(x).all():
+                raise ValueError("Invalid twin momentum basis")
+            return x
+
+        def delta(key):
+            return row(end["canonical_drift"][key])-row(start["canonical_drift"][key])
+
+        p0,p1 = (row(sample["twin_momentum"]) for sample in (start,end))
+        i0,i1 = (row(sample["transport"]["twin_momentum"]["integral"]) for sample in (start,end))
+        impulse = i1-i0
+        factor = float(end["canonical_drift"]["twin_factor"])-float(start["canonical_drift"]["twin_factor"])
+        shift = delta("chart_shift")
+        # The driven integral includes the cumulative kick from all preceding intervals.
+        # Subtract that contribution before interpreting it as a kick from this interval.
+        first = delta("driven")/factor-i0
+        second = impulse-first
+        dt = step["dt_code"]
+        scale = factor/(self.box_z*dt)
+        chart_rate = shift/(self.box_z*dt)
+        def speed(momentum):
+            return scale*momentum-chart_rate
+        mean = speed(p0+first)
+        half = speed(p0+.5*impulse)
+        out = dict(first=first,second=second,impulse=impulse,endpoint_error=p0+impulse-p1,
+                   dt_code=dt,initial_code_rate=speed(p0),momentum_scale=scale,
+                   mean_drift=mean,half_drift=half,
+                   offset_error=mean*dt-step["offset"][1],
+                   half_offset_error=half*dt-step["offset"][1])
+        if not all(np.isfinite(v).all() for v in out.values()):
+            raise ValueError("Unrepresentable twin impulse split")
+        return out
