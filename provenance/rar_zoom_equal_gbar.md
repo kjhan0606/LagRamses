@@ -969,3 +969,25 @@ The box treats all combinations of quoted speed intervals as possible.
 Compatibility gives no joint confidence level. Incompatibility applies
 only to the specified intervals, source model and fixed geometry.
 The comparison cannot estimate a covariance or rule out a gravity law.
+
+## Precision for separating two predicted contrast vectors
+
+For each halo column the model_contacts entry uses only the predictions
+and ring weights. Let f be a common fractional bound on every measured
+speed relative to the true speed under either hypothesis. In dex the
+difference between two allowed log acceleration errors spans plus or
+minus 2 log10((1+f)/(1-f)). Let d be the QUMOND minus NFW contrast vector.
+Minimize the infinity norm of x subject to W x = d, keeping each physical
+ring unique. For optimum t the two attainable sets of contrasts first
+touch at f = tanh(t ln(10)/4). The output stores x and the dual
+coefficients y with ||W^T y||_1 at most one and y dot d equal to t within
+numerical tolerance. A single balanced contrast gives t = |d|/4.
+The strongest individual threshold bounds the joint threshold from below.
+
+This worst-case test concerns possible measurements under two fixed
+predictions. It uses neither observed residuals nor an error distribution.
+Below contact, exact predictions have disjoint sets under the assumed
+bounds. Above contact some measurements remain distinguishable. Use
+the smallest contact fraction over halo columns for a guarantee against
+the whole discrete family at fixed source and grid. Unmodelled changes
+in the mass map, geometry, beam or gravity solver can alter the threshold.

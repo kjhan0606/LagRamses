@@ -32,6 +32,37 @@ def minimize_residual(weights, discrepancy, low, high):
                 separate_floor_dex=float(separate), witness_shift_dex=shift.tolist(), dual_weights=y.tolist())
 
 
+def model_contact(weights, gap):
+    """Least uniform fractional speed bound permitting the same bends under either model."""
+    w, d = np.asarray(weights,float), np.asarray(gap,float)
+    if (w.ndim!=2 or not w.size or d.shape!=(len(w),) or not np.isfinite(w).all()
+            or not np.isfinite(d).all() or np.any(np.abs(w).sum(axis=1)==0)):
+        raise ValueError("Invalid model difference")
+    # Difference of two log-acceleration error boxes is symmetric, even for unequal log endpoints.
+    # Rescale small targets and solve for the minimum infinity norm subject to W x = d.
+    scale = float(max(abs(d))) or 1.
+    n = w.shape[1]
+    matrix = np.vstack((np.eye(n),-np.eye(n)))
+    fit = linprog(np.r_[np.zeros(n),1.],A_ub=np.c_[matrix,-np.ones(2*n)],b_ub=np.zeros(2*n),
+                  A_eq=np.c_[w,np.zeros(len(w))],b_eq=d/scale,bounds=[(None,None)]*n+[(0,None)],
+                  method="highs",options={"primal_feasibility_tolerance":1.e-10,"dual_feasibility_tolerance":1.e-10})
+    if not fit.success:
+        raise ValueError("No consistent ring-space representation: "+fit.message)
+    x = fit.x[:-1]
+    dual = fit.eqlin.marginals
+    dual /= max(1.,np.abs(dual@w).sum())
+    optimum = np.max(abs(x))
+    lower = float(dual@(d/scale))
+    if (not np.isfinite([optimum,lower]).all() or abs(optimum-lower)>1.e-8
+            or np.max(abs(w@x-d/scale))>1.e-8):
+        raise ValueError("Unverified model contact threshold")
+    def fraction(width):
+        return float(np.tanh(np.log(10)*width/4))
+    return dict(fractional_speed_contact=fraction(scale*optimum),
+                strongest_single_contact=fraction(max(abs(d)/np.abs(w).sum(axis=1))),
+                ring_difference_dex=(scale*x).tolist(), dual_weights=dual.tolist())
+
+
 def shared_box(pairs):
     """Keep the input pair order and a fixed halo column for the entire rotation curve."""
     if not pairs:
@@ -55,4 +86,5 @@ def shared_box(pairs):
     limits = 2*np.log1p(np.array([[-1.],[1.]])*e/v)/np.log(10)
     predictions = np.array([[p["qumond_dex"],*p["nfw_dex"]] for p in pairs])
     scores = [minimize_residual(w,col-observed,*limits) for col in predictions.T]
-    return dict(radii_kpc=radii, qumond=scores[0], nfw=scores[1:])
+    contacts = [model_contact(w,predictions[:,0]-col) for col in predictions[:,1:].T]
+    return dict(radii_kpc=radii, qumond=scores[0], nfw=scores[1:], model_contacts=contacts)

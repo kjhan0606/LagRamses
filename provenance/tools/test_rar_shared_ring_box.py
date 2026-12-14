@@ -4,7 +4,7 @@ import unittest
 import numpy as np
 
 from ngc2403_bend_data import observation
-from rar_shared_ring_box import minimize_residual, shared_box
+from rar_shared_ring_box import minimize_residual, model_contact, shared_box
 from rar_zoom_equal_gbar import design
 
 
@@ -53,3 +53,32 @@ class SharedBox(unittest.TestCase):
         fit = shared_box([dict(observation=obs,qumond_dex=obs["box_dex"][0]-.02,nfw_dex=[])])
         self.assertAlmostEqual(fit["qumond"]["lower_dex"],.02)
         self.assertAlmostEqual(fit["qumond"]["separate_floor_dex"],.02)
+
+    def test_two_model_contact(self):
+        # Both predictions receive their own interval of possible measurements.
+        w = np.array(observation(np.arange(50.,56.),np.ones(6))["weights"])
+        for gap in (0.,1.e-9,.03,-.05):
+            result = model_contact(w[None,:],[gap])
+            f = result["fractional_speed_contact"]
+            self.assertAlmostEqual(f,np.tanh(abs(gap)*np.log(10)/16),places=13)
+            self.assertAlmostEqual(8*np.log10((1+f)/(1-f)),abs(gap),places=13)
+
+    def test_shared_threshold(self):
+        # The two successive differences require a total change twice the individual gap.
+        w = np.array([[1.,-1.,0.],[0.,1.,-1.]])
+        gap = np.array([.02,.02])
+        fit = model_contact(w,gap)
+        x = np.array(fit["ring_difference_dex"])
+        np.testing.assert_allclose(w@x,gap)
+        f = fit["fractional_speed_contact"]
+        self.assertAlmostEqual(f,np.tanh(.02*np.log(10)/4))
+        self.assertGreater(f,fit["strongest_single_contact"])
+        # Reconstruct two bounded fractional-error patterns producing identical observations.
+        center = np.log10(1-f*f)
+        b1,b2 = center-x/2,center+x/2
+        self.assertLessEqual(np.max(abs(10**(np.array([b1,b2])/2)-1)),f+1.e-14)
+        np.testing.assert_allclose(gap+w@b1,w@b2)
+        repeat = np.vstack((w,w.sum(axis=0)))
+        self.assertAlmostEqual(model_contact(repeat,[.02,.02,.04])["fractional_speed_contact"],f)
+        with self.assertRaises(ValueError):
+            model_contact(repeat,[.02,.02,.05])
