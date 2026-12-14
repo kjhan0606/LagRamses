@@ -35,6 +35,11 @@ test "$(git -C "$repo" rev-parse --verify "$revision^{commit}")" = "$revision"
 cmp "$0" <(git -C "$repo" show "$revision:provenance/tools/qumond_cosmo_step.sbatch")
 free=$(df -B1 --output=avail "$base" | tail -1)
 run_kind=qumond_cosmo_step
+if [[ "$build_mode" == --stellar ]]; then
+    run_kind=qumond_cosmo_stellar
+    cooling_setting='cooling=.true.'
+    steps="4 steps each for Newtonian baryons and QUMOND, stellar returns, metals, no AGN/dust/RT"
+fi
 if [[ "$build_mode" == --regrid ]]; then run_kind=qumond_regrid_step; fi
 root=$base/runs/${run_kind}_${SLURM_JOB_ID:?}
 mkdir "$root"
@@ -105,7 +110,7 @@ for name in ("amr_parameters", "const", "hydro_parameters", "dust_mass_physics")
 PY
 }
 case "$build_mode" in
-    build|--empty-pic|--cooling|--cooling-paired|--regrid) build_solver ;;
+    build|--stellar|--empty-pic|--cooling|--cooling-paired|--regrid) build_solver ;;
     --reuse-1607241)
         built=$base/runs/qumond_cosmo_step_1607241
         built_revision=503c95747d7fafc7108e0c62d1156a5de0a20ce5
@@ -126,6 +131,46 @@ export RAR_QUMOND_COMPOSITE_EXPORT=1 RAR_QUMOND_GRAVITY_KICKS=1
 unset RAR_QUMOND_STELLAR_SOURCES RAR_QUMOND_SINK_SOURCES RAR_QUMOND_COMPOSITE_CONTINUUM
 unset RAR_QUMOND_EMPTY_PIC RAR_QUMOND_STELLAR_PIC RAR_NATIVE_PARTICLE_ROLE RAR_NATIVE_PARTICLE_CLOUD_WIDTH
 unset RAR_GLOBAL_INVENTORY RAR_COOLING_COMMIT_LEDGER RAR_QUMOND_COMPOSITE_REGRID
+if [[ "$build_mode" == --stellar ]]; then
+    env -u LD_LIBRARY_PATH "$python" -B source/tests/prepare_qumond_cosmo_stellar.py "$root" \
+        "$base/runs/rar_native_stellar_1279399"
+    sha256sum ssp/* ic*/ic_* */effective.nml > inputs.sha256
+    export RAR_QUMOND_STELLAR_PIC=1 RAR_QUMOND_STELLAR_SOURCES=1 RAR_NATIVE_PARTICLE_ROLE=baryon
+    export RAR_GLOBAL_INVENTORY=1 RAR_COOLING_COMMIT_LEDGER=1 RAR_QUMOND_EVOLVE_DT=0.02
+    export RAR_STELLAR_BIRTH_LEDGER=1 RAR_STELLAR_COMMIT_LEDGER=1
+    export PHASE0_STELLAR_ENRICHMENT=1 PHASE0_YIELD_TABLE="$root/ssp/phase0_yields.dat"
+    export PHASE0_SNIA_RUNTIME_CONTRACT="$root/ssp/snia_effective_ssp_runtime.nml"
+    for name in newtonian qumond; do
+        path="$root/$name/effective.nml"
+        echo "$path" >> effective_namelist_paths.txt
+        mond=.false.
+        if [[ "$name" == qumond ]]; then mond=.true.; fi
+        for setting in "use_mond=$mond" cosmo=.true. pic=.true. hydro=.true. poisson=.true. use_fftw=.true. \
+            nstepmax=4 nparttot=8192 noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 \
+            sink=.false. rt=.false. dust_mass_enabled=.false. metal=.true. cooling=.true. "cooling_method='original'" \
+            sf_birth_properties=.false. sf_virial=.false. ic_refmap_fixed=.true. abort_on_mg_nonconvergence=.true.; do
+            grep -Fxq " $setting" "$path"
+        done
+    done
+    cat output_policy.txt effective_namelist_paths.txt
+    for name in newtonian qumond; do
+        sha256sum -c --status inputs.sha256
+        (cd "$name" && srun --mpi=pmi2 --ntasks=1 --cpu-bind=cores "$exe" effective.nml > run.log 2>&1)
+        grep -Eq 'imetal[[:space:]]*=[[:space:]]*6([^0-9]|$)' "$name/run.log"
+        grep -Eq 'ichem[[:space:]]*=[[:space:]]*7([^0-9]|$)' "$name/run.log"
+        for slot in 00001 00002 00003 00006; do
+            for level in 3 4 5; do
+                grep -Fq "Reading file ../ic$level/ic_pvar_$slot" "$name/run.log"
+            done
+        done
+        env -u LD_LIBRARY_PATH "$python" -B source/tests/check_qumond_cosmo_stellar.py \
+            "$name" --model "$name" --steps 4 > "$name/summary.json"
+    done
+    sha256sum -c --status inputs.sha256
+    sha256sum */summary.json */run.log */composite_*.tsv */gravity_kicks_*.tsv */particle*.tsv > results.sha256
+    printf '%s\n' COSMO_STELLAR_TRANSACTIONS_VERIFIED > COMPLETE
+    exit 0
+fi
 if [[ "$build_mode" == --regrid ]]; then
     mkdir adaptive
     cp source/tests/qumond_regrid_step.nml adaptive/effective.nml

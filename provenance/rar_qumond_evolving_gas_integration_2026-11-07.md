@@ -296,3 +296,43 @@ one birth and one return. Negative tests change a clock, a mass or an
 element receipt, add a foreign particle, redirect the receiver, and
 transfer density between cells while preserving the total. No live
 cosmological stellar calculation was used in this replay.
+
+### Paired z=49 stellar run preparation
+
+The Grammar runner `provenance/tools/qumond_cosmo_step.sbatch REV --stellar`
+builds the requested revision and stages the four verified SSP inputs
+from run 1279399. The reference manifest is under
+`provenance/results/rar_native_stellar_1279381`. The two namelists differ
+only in use_mond. They share a 16 Mpc periodic box with no CDM, fixed
+levels 3 to 5, a common gas perturbation, and 8192 particle slots.
+The 1016-leaf fixture can form at most one aggregated stellar particle
+per leaf per step. Four steps leave capacity even if every leaf forms
+stars. Both cases use original cooling with a UV background and
+channel-resolved effective SSP returns. There are no sinks, RT or dust.
+
+The previous gas test logged a background T/mu of 38.35 K. A GRAFIC
+temperature perturbation of 127 gives about 4909 K before evolution,
+below the non-virial birth cut of 20000 K. The imposed hydrogen density
+threshold is 0.01 per cubic centimetre with no overdensity cut.
+The efficiency of 0.3 per free-fall time and particle quantum of 0.1
+times the finest initial gas mass are test choices. For exactly
+representable fractions the initial mixture uses X = 0.75 and Z = 1/512,
+with all metals in oxygen and helium accounting for the balance.
+Passive fields 1, 2, 3 and 6 hold Z, H, He and O. The checker compares
+these fractions with the full gas inventory before the first return.
+
+At the timestep cap of 0.02 the prior clock implies roughly 0.47 Myr
+over four steps. Stars born at the first endpoint would be about
+0.35 Myr old at the last. The experiment targets early winds. It
+cannot exercise the 40 Myr minimum Type Ia delay. Read actual ages
+and returns from both summaries. A failure to form stars or detect
+metal return is inconclusive for feedback. Neither calculation is a
+galaxy-formation prediction or the halo comparison.
+
+The runner records both absolute namelist paths under
+`runs/qumond_cosmo_stellar_JOBID` before execution. The dummy schedule
+uses noutput=1, aout=1.1, tout=1e100 and both periodic intervals at
+one billion steps. No dumps or backups are expected. The 2 GiB reserve
+includes the isolated build, table copies and diagnostics. The
+[staging tests](../tests/test_prepare_cosmo_stellar.py) use dummy table
+bytes. The four real donor hashes were verified separately on Grammar.

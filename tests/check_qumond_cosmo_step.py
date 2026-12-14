@@ -21,7 +21,7 @@ def cases(paired):
     return dict(CASES, newtonian_half=(4,.01)) if paired else CASES
 
 
-def write_inputs(root, cooling=False, paired=False, empty_pic=False):
+def write_fields(root, temperature_delta, passives=None):
     for level in (3, 4, 5):
         n = 2**level
         path = root / f"ic{level}"
@@ -34,15 +34,21 @@ def write_inputs(root, cooling=False, paired=False, empty_pic=False):
         extent = {3: .125, 4: .0625, 5: 0.}[level]
         mask = np.maximum.reduce([abs(x-.5), abs(y-.5), abs(z-.5)]) < extent
         # GRAFIC stores fractional temperatures relative to the initialized
-        # background. Use a hot perturbation to exercise active thermal rates.
-        tempb = np.full_like(x, 1023. if cooling else 0.)
+        # background. Choose this independently of the chemistry fields.
+        tempb = np.full_like(x, temperature_delta)
         fields = dict(deltab=delta, velbx=8*np.sin(2*np.pi*x), velby=3*np.cos(2*np.pi*y),
                       velbz=np.ones_like(x), tempb=tempb, refmap=mask)
+        for slot, value in (passives or {}).items():
+            fields[f'pvar_{slot:05d}'] = np.full_like(x,value)
         for name, values in fields.items():
             with (path / f"ic_{name}").open("xb") as stream:
                 stream.write(record(header))
                 for plane in np.asarray(values, dtype="<f4"):
                     stream.write(record(plane.tobytes()))
+
+
+def write_inputs(root, cooling=False, paired=False, empty_pic=False):
+    write_fields(root,1023. if cooling else 0.)
     template = Path(__file__).with_name("qumond_cosmo_step.nml.in").read_text()
     runs = dict.fromkeys(("newtonian", "qumond", "newtonian_pic", "qumond_pic"), (2, .02)) if empty_pic else cases(paired)
     for name, (steps, _) in runs.items():

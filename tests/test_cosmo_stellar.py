@@ -33,6 +33,7 @@ def fixture(root):
         np.savetxt(root/f"particles_epoch_{i:05d}.tsv",part,header="cloud_width 0.5 baryon")
     state = np.zeros(30)
     state[[0,4,18]] = [1.,2.,8.]
+    state[[5,6,7,10]] = [1/512,.75,.25-1/512,1/512]
     for k in range(2):
         t,a = times[k+1],scales[k+1]
         dt = t-times[k]
@@ -62,6 +63,7 @@ def fixture(root):
         inventory("before_native_birth")
         if k==0:
             add("RAR_STELLAR_BIRTH_V1",0,1,1,1,proper[1],.125,.04,1.,.68,0.,0.,0.,1.)
+            state[5:17] *= .96
             state[[0,4,21,22]] += [-.04,-.04,1.,.04]
         inventory("after_native_birth")
     add("Run completed")

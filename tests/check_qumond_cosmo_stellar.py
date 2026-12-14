@@ -109,6 +109,13 @@ def check_motion(path, old, pre, post, dt, births, commits, born_at, now):
         np.testing.assert_array_equal(after[b[3]][[3,7,8,9]],b[[6,9,10,11]])
 
 
+def check_initial_chemistry(inventory):
+    from prepare_qumond_cosmo_stellar import ABUNDANCE
+    fractions = np.array([ABUNDANCE.get(slot,0.) for slot in range(1,13)])
+    np.testing.assert_allclose(inventory[5:17]/inventory[0],fractions,rtol=1.e-10,atol=1.e-16,
+                               err_msg="GRAFIC passive composition before first stellar return")
+
+
 def audit(path, steps, mond):
     log = (path/"run.log").read_text()
     if steps<2 or "Run completed" not in log or log.count("RAR_EMPTY_PIC_GRAFIC_V1")!=1:
@@ -180,6 +187,7 @@ def audit(path, steps, mond):
         if np.any(batch[:,2]!=18) or np.any(batch[:,21]!=len(ref)) or np.any(batch[:,[22,23,*range(26,33)]]):
             raise ValueError("Unexpected hydro layout, nonstellar particles or invalid lists")
         inventories[label] = batch[:,3:]
+    check_initial_chemistry(inventories['before_native_return'][0])
     born_at = {}
     cells = {int(row[0]):j for j,row in enumerate(ref)}
     for k in range(steps):
