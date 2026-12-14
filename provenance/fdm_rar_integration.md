@@ -377,3 +377,48 @@ real potential, compares the link formula to a centred time difference
 of the FFT split step, and verifies sign reversal under conjugation.
 No change was made to the solver or transfer normalization. A native
 signed readback and cosmological evolution remain separate tests.
+
+### Initial density curvature and a resolution-dependent sign
+
+Coherent and signed readbacks now report contrast_curvature_per_wave
+for every injected mode. All coefficients have units of inverse code
+time squared except kinetic_fraction and the sign flag. The real and
+quadrature components use the measured complex wave density contrast
+as denominator. The potential is reconstructed from the two initial
+densities using the periodic seven-point Poisson inverse, as in the
+first-force reference. The diagnostic requires no additional dump.
+
+For a unit box let K² = 4 sum sin²(q_i/2)/dx², q_i = k_i dx,
+C = 1.5 Omega_m a and h = hbar_code. In the linear limit about a
+uniform wave the second derivative of the wave contrast is
+
+    delta_w'' = C [(1-f_b) delta_w + f_b delta_b] − (h K²/2)² delta_w.
+
+The Poisson inverse and the Laplacian from the link divergence cancel
+for every nonzero mode. The kinetic term contains the Laplacian twice.
+The grid therefore retains (K²/|k|²)² of the continuum restoring term.
+Use the signed ratio delta_b/delta_w in the gravity term. Out-of-phase
+gas can reduce or reverse the initial driving term. The sign comparison
+uses the injected linear amplitudes and does not classify stability.
+
+For the full complex wave, differentiate each link current. Write
+D = i h Laplacian(psi)/2 and label the forward neighbour r. The
+kinetic and potential contributions to the link derivative are
+
+    h Im[conj(D_j) psi_r + conj(psi_j) D_r] / dx
+    (Phi_j − Phi_r) Re[conj(psi_j) psi_r] / dx.
+
+Take the negative divergence of each contribution and divide by the
+mean wave density. A spatially constant potential cancels. The tests
+compare with a centred time difference of the exact current divergence
+after FFT split steps with and without a potential.
+
+A synthetic axial mode with four cells per wavelength retains
+64/pi^4 of the restoring term. Choose C=1, f_b=0.2, uniform gas,
+zero initial velocity and (h |k|²/2)²=1. The continuum curvature per
+unit wave contrast is −0.2. The grid gives 0.8 − 64/pi^4, approximately
++0.143. The full link calculation recovers the two linear contributions
+to relative tolerance 1e-9 for contrast amplitude 1e-5. Doubling the
+mesh at fixed physical mode restores the negative linear sign.
+The example demonstrates a spatial discretization error near cancellation.
+No result for a cosmological transfer table or a live halo follows.

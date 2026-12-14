@@ -8,7 +8,7 @@ import unittest
 import h5py
 import numpy as np
 
-from check_fdm_grafic_phase import density_rates, native_readback, read_grafic
+from check_fdm_grafic_phase import density_curvature, density_rates, linear_curvature, native_readback, read_grafic
 from check_grafic_zoom_reader import HEADER, record
 from prepare_fdm_grafic_phase import prepare
 
@@ -108,6 +108,44 @@ class NativeGraficPhaseTest(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 native_readback(run, mass, mixed=True)
 
+    def test_curvature_split(self):
+        from check_fdm_wave_step import propagate
+        rng = np.random.default_rng(341)
+        n,h,dt = 8,.03,2.e-5
+        psi = (1+rng.random((n,)*3))*np.exp(.3j*rng.normal(size=(n,)*3))
+        phi = .01*rng.normal(size=psi.shape)
+        kinetic,gravity = density_curvature(psi,phi,1/n,h)
+        for potential,expected in ((phi,kinetic+gravity),(np.zeros_like(phi),kinetic)):
+            forward = propagate(psi,potential,dt,h)
+            reverse = propagate(psi.conj(),potential,dt,h).conj()
+            derivative = (density_rates(forward,1/n,h)[0]-density_rates(reverse,1/n,h)[0])/(2*dt)
+            np.testing.assert_allclose(derivative,expected,rtol=2.e-6,atol=1.e-5)
+        np.testing.assert_allclose(density_curvature(psi.conj(),phi+1,1/n,h),
+                                   [kinetic,gravity],atol=1.e-12)
+        with self.assertRaises(ValueError):
+            density_curvature(psi,phi*1j,1/n,h)
+
+    def test_four_cell_curvature_reversal(self):
+        from analyze_qumond_spherical_reference import periodic_poisson
+        n = 16
+        q = np.array([np.pi/2,0.,0.])
+        h = 2/(n*q[0])**2
+        pattern = np.cos(q[0]*np.indices((n,)*3)[0])
+        contrast = 1.e-5*pattern
+        wave = np.sqrt(.8*(1+contrast))
+        phi = periodic_poisson(wave**2+.2,1/n)/(4*np.pi)
+        terms = density_curvature(wave,phi,1/n,h)
+        response = linear_curvature(q,1/n,h,1.,.2,0.)
+        self.assertAlmostEqual(response["kinetic_fraction"],64/np.pi**4)
+        self.assertAlmostEqual(response["continuum_total"],-.2)
+        self.assertTrue(response["opposite_signs"])
+        measured = [np.vdot(term,contrast)/np.vdot(contrast,contrast) for term in terms]
+        np.testing.assert_allclose(measured,[response["grid_kinetic"],.8],rtol=1.e-9)
+        self.assertGreater(sum(measured),0.)
+        fine = linear_curvature(q/2,1/(2*n),h,1.,.2,0.)
+        self.assertFalse(fine["opposite_signs"])
+        self.assertLess(fine["grid_total"],0.)
+
     def test_link_flux_matches_kinetic_generator(self):
         from check_fdm_wave_step import propagate
         rng = np.random.default_rng(94)
@@ -203,6 +241,8 @@ class NativeGraficPhaseTest(unittest.TestCase):
             rows = read()
             self.assertAlmostEqual(rows[1]["linear_rate_fraction"],2/np.pi,places=6)
             self.assertAlmostEqual(rows[1]["wave_stencil_factor"],.5)
+            self.assertAlmostEqual(rows[1]["contrast_curvature_per_wave"]["kinetic_fraction"],64/np.pi**4)
+            json.dumps(rows,allow_nan=False)
             for row in rows:
                 self.assertAlmostEqual(row["linear_rate_fraction"],row["expected_linear_rate_fraction"],places=6)
                 self.assertAlmostEqual(row["linear_rate_quadrature"],0.,places=6)

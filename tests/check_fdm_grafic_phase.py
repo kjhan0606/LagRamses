@@ -11,7 +11,7 @@ import numpy as np
 from check_grafic_zoom_reader import INT, read_header
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "provenance/tools"))
-from analyze_qumond_spherical_reference import read_uniform_gravity_fields
+from analyze_qumond_spherical_reference import periodic_poisson, read_uniform_gravity_fields
 from fdm_phase_velocity_response import response
 
 
@@ -172,6 +172,44 @@ def density_rates(wave, dx, hbar_code):
     return exact,linear
 
 
+def density_curvature(wave, phi, dx, hbar_code):
+    """Differentiate the exact link current, splitting kinetic and gravitational terms."""
+    if (wave.ndim!=3 or phi.shape!=wave.shape or not np.isrealobj(phi)
+            or not np.isfinite(wave).all() or not np.isfinite(phi).all()
+            or not 0<dx<np.inf or not 0<hbar_code<np.inf):
+        raise ValueError("Invalid wave or potential")
+    mean = np.mean(abs(wave)**2)
+    if not 0<mean<np.inf:
+        raise ValueError("Invalid mean wave density")
+    lap = sum(np.roll(wave,1,i)+np.roll(wave,-1,i)-2*wave for i in range(3))/dx**2
+    drift = .5j*hbar_code*lap
+    kinetic, gravity = np.zeros((2,*wave.shape))
+    for i in range(3):
+        right = np.roll(wave,-1,i)
+        product = np.conj(drift)*right+np.conj(wave)*np.roll(drift,-1,i)
+        kick = (phi-np.roll(phi,-1,i))*(np.conj(wave)*right).real
+        for term,flux in ((kinetic,hbar_code*product.imag),(gravity,kick)):
+            term -= (flux-np.roll(flux,1,i))/(dx**2*mean)
+    for term in (kinetic,gravity):
+        if not np.isfinite(term).all() or abs(term.sum())>1.e-12*np.abs(term).sum():
+            raise ValueError("Nonconservative wave curvature")
+    return kinetic,gravity
+
+
+def linear_curvature(q, dx, hbar_code, source, fb, gas_over_wave):
+    """Contrast acceleration per unit wave contrast in supercomoving code time."""
+    k2 = (q@q)/dx**2
+    grid_k2 = 4*np.sum(np.sin(q/2)**2)/dx**2
+    gravity = source*((1-fb)+fb*gas_over_wave)
+    pressure = (.5*hbar_code*k2)**2
+    fraction = (grid_k2/k2)**2
+    continuum = gravity-pressure
+    grid = gravity-pressure*fraction
+    return dict(gravity=gravity,continuum_kinetic=-pressure,grid_kinetic=-pressure*fraction,
+                kinetic_fraction=fraction,continuum_total=continuum,grid_total=grid,
+                opposite_signs=bool((continuum<0<grid) or (grid<0<continuum)))
+
+
 def coherent_readback(run, header, gas, momentum, wave, phase, velocity_unit, hbar_code, signed=False):
     """Check gas momentum and signed cross-component amplitudes on the prescribed modes."""
     expected = []
@@ -185,6 +223,9 @@ def coherent_readback(run, header, gas, momentum, wave, phase, velocity_unit, hb
     wave_v = wave_velocity(wave,phase,1./header[0],hbar_code)*velocity_unit/1e5
     exact_rate,linear_rate = density_rates(wave,1./header[0],hbar_code)
     fb = header[11]/header[8]
+    source = 1.5*header[8]*header[7]
+    phi = periodic_poisson(gas+abs(wave)**2,1./header[0])*(source/(4*np.pi))
+    kinetic,gravity = density_curvature(wave,phi,1./header[0],hbar_code)
     def amplitude(field, mode):
         return 2*np.fft.fftn(field)[mode]/field.size
     results = []
@@ -232,7 +273,13 @@ def coherent_readback(run, header, gas, momentum, wave, phase, velocity_unit, hb
         linear = amplitude(linear_rate,mode)/continuum
         exact = amplitude(exact_rate,mode)/continuum
         np.testing.assert_allclose(linear,prediction,rtol=1.e-5,atol=0.)
+        curvature = linear_curvature(q,1./header[0],hbar_code,source,fb,db/dc)
+        for key,term in (("kinetic",kinetic),("gravity",gravity)):
+            value = amplitude(term,mode)/densities[1]
+            curvature["exact_"+key] = float(value.real)
+            curvature["quadrature_"+key] = float(value.imag)
         results.append(dict(mode=mode,phase_offset_rad=offset,wave_stencil_factor=float(transfer),
+                            contrast_curvature_per_wave=curvature,
                             expected_linear_rate_fraction=prediction,
                             linear_rate_fraction=float(linear.real),linear_rate_quadrature=float(linear.imag),
                             exact_rate_fraction=float(exact.real),exact_rate_quadrature=float(exact.imag),
