@@ -157,3 +157,35 @@ particle migration, restart and ejecta delivery. Assigning the
 receiving cell's fraction to all returns would erase transport by
 moving stars. Until validated, report the cut as a selection on
 remaining marked gas and assess contamination independently.
+
+## Stellar origin audit at f7865fa
+
+Astra reviewed the proposed recycling design. The solver at the audited
+revision still returns unmarked gas. The following requirements describe
+a prospective CPU implementation and acceptance tests.
+
+| Path in patch/lagRamses | Finding and required handling |
+| --- | --- |
+| star_formation.kjhan.f90 375–377, 441, 1023–1027 | tpp, mp0 and indtab hold time, mass and elapsed feedback progress. Preserve a separate finite donor fraction in [0,1] from the primitive row on every birth. Require zero f_w so gas debit matches stellar mass. |
+| init_part.f90 194–199 and pm_commons.f90 227–231 | Allocate one double per particle slot in the enabled mode and preserve values during growth. At 32 million slots per rank and eight ranks the extra payload is 2.048 GB before growth and communication buffers. |
+| particle_tree.kjhan.f90 945–960, 1058, 1081, 1209–1224, 1312–1327 | Increase particle_data_width by one on every rank. Pack and unpack after indtab, advancing both cursors. The unused nelt padding can be zero. Reused nonstellar slots must transmit zero. |
+| backup_hdf5.f90 1191–1252 and restore_hdf5.f90 1930–1939, 2007–2028, 2122, 2203–2210 | Use active particle order and a versioned dataset. Require matching mode, actual rank count, length, finite values and valid particle types. Reject legacy restarts in tagged mode and tagged restarts in untagged mode. |
+| init_part.f90 258–278, 2157–2164 | Binary restart and redistribution omit the additional field. Limit the initial implementation to HDF5 with unchanged rank count. |
+| stellar_ramses_runtime.f90 1076, 1199–1252 | Apply the immutable birth fraction to combined returned mass once before validation and the locked commit. A rejected event must leave gas, stellar mass and age progress unchanged. |
+
+The conservation test follows a star from a donor to a different cell.
+Use two stars with distinct IDs, birth fractions 0.6 and 0.9 and receiving
+cells of different composition. Force a slot permutation, capacity growth,
+rank exchange and an HDF5 round trip. Compare ID to fraction after each
+operation and compare the next release against uninterrupted evolution.
+Include a rank with zero stars. For each release, the increase in marked
+gas mass must equal the loss of stellar mass times the donor fraction.
+For the earlier closed-cell example at 0.6 the expected marked mass is
+6 + 0.6 × 2.3 = 7.38, giving 7.38/12.3 = 0.6. With a donor at 0.9
+the same receiving cell ends at 8.07/12.3. The distinction detects an
+incorrect local mixing rule. Reject missing and malformed restart data
+and repeat the original untagged case with the option disabled.
+
+The gas plus stellar marker budget applies to a closed exchange. An AGN
+sink can remove marked gas and requires a separate debit for any global
+budget. A passing stellar test alone cannot establish global conservation.
