@@ -125,3 +125,35 @@ and leaves birth_reader_comparison.json for investigation. A change in
 MPI partitioning or printed precision can also trigger review. Matching
 aggregate records cannot establish particle-by-particle registration,
 spatial equality of the gas fields or the accuracy of source terms.
+
+## Sensitivity of the birth cut to stellar recycling
+
+The channel-resolved branch in feedback.kjhan3.f90 dispatches to
+phase0_feedback. In stellar_ramses_runtime.f90, deposit_one_star
+combines build_stellar_source_unew_delta and build_snia_budget_unew_delta
+before updating the target row. In the 18-field layout neither increment
+carries the parent star's birth marker. Slot 18 counts marked gas still
+present after conversion into stars. A decrease in the fraction alone
+cannot identify inflow of lower-resolution gas.
+
+Run `bash tests/run_rar_ejecta_mask.sh` for a synthetic CPU reproduction
+using both production increment builders and rar_birth_allowed. A level
+12 cell starts with gas mass 10 and marked mass 6 in common units. A
+unit SNII return leaves 6/11 above the example cut of 0.5. A further
+1.3 from SNIa leaves 6/12.3 = 0.487805. Both the primitive star test
+and conservative sink test then reject the cell. The eleven element
+masses still sum to 12.3 and the metal increment is 1.55. The test
+prescribes source budgets and unit volume. No stellar yield table,
+particle evolution, AMR exchange or actual Group 434 history is sampled.
+
+For a positive cut c and initial fraction f above c, an untagged
+return of at least f/c − 1 times the initial gas mass suffices to
+cross the strict cut in a closed cell. For the example the threshold
+is 20 per cent. The test demonstrates selection sensitivity without
+any low-resolution contamination. The effect on a galaxy population
+remains unknown. A physical interpretation as a material origin
+fraction would require carrying each star's birth fraction through
+particle migration, restart and ejecta delivery. Assigning the
+receiving cell's fraction to all returns would erase transport by
+moving stars. Until validated, report the cut as a selection on
+remaining marked gas and assess contamination independently.
