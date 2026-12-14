@@ -1328,3 +1328,17 @@ ordering unresolved. No distance difference calibrates significance,
 accounts for halo flexibility, or includes beam and geometry uncertainty.
 Report sensitivity to all grids and both thicknesses. A change in ordering
 requires explicit discussion before extrapolation to independent galaxies.
+
+## NGC 7793 observed profile on the original H-alpha rings
+
+Use ngc7793_bend_data.sbatch REV --profiles to replay 1749720 exactly
+before computing residuals. Both selections must use Dicaire Table 3
+H-alpha throughout the radial span. Keep the 12 rings at 0.05 dex
+for comparison to the pilot table and the 11 rings at 0.03 dex for
+sensitivity. The five H I rings in the parent table stay outside the
+comparison. Compare SPARC with the underlying published speeds on the
+same SPARC force radii. The second set tests rounding only. Each uses
+the common quoted speed errors propagated at the respective speeds.
+Neither the rounded measurements nor the two tolerances provide
+independent replications. Use the same free-scale distance, nominal
+photometric predictions and fitted halo bounds as for DDO 154.

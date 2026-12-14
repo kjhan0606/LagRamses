@@ -1,7 +1,7 @@
 import unittest
 import numpy as np
-from ddo154_profile import scores, observations, design, dm_v2
-from rar_continuous_halo import halo_structure
+from ddo154_profile import scores, observations, design
+from rar_continuous_halo import halo_structure, dm_v2
 
 
 class ProfileTest(unittest.TestCase):

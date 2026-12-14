@@ -7,8 +7,8 @@ import numpy as np
 
 from ngc2403_bend_data import observation
 from ngc2403_external_halo import dm_v2
-from ngc7793_outer_holdout import read_inputs
-from rar_continuous_halo import continuous, sensitivity
+from ngc7793_outer_holdout import H_ALPHA, read_inputs
+from rar_continuous_halo import continuous, observed_scores, sensitivity
 from rar_shared_ring_box import shared_box
 from rar_zoom_equal_gbar import design, STRIDES, pilot_window
 
@@ -62,7 +62,37 @@ def compare(r, b, labels, q, halos, v, err):
                 minimum_single_tracer_dex=min((abs(p["offset_dex"]) for p in same),default=None), scan=scan)
 
 
-def main():
+def profile_support(r, pairs, labels):
+    if not pairs or any(p["tracer"] != H_ALPHA for p in pairs):
+        raise ValueError("Require the original H-alpha tracer")
+    w = design(r,pairs,balance=True)
+    used = np.flatnonzero(np.any(w != 0,axis=0))
+    if not np.all(np.asarray(labels)[used[0]:used[-1]+1] == H_ALPHA):
+        raise ValueError("Tracer transition across profile")
+    return used,w[:,used]
+
+
+def profiles(r,b,q,data,scans,anchors):
+    rows = []
+    for scan in scans:
+        idx,w = profile_support(r,scan["pairs"],[d["source"] for d in data])
+        if len(idx) != {.03:11,.05:12}[scan["tolerance_dex"]]:
+            raise ValueError("Changed ring selection")
+        err = np.array([data[i]["shared_quoted_error_km_s"] for i in idx])
+        cases = {}
+        for key in ("sparc_speed_km_s","primary_speed_km_s"):
+            v = np.array([data[i][key] for i in idx])
+            covs = sensitivity(r[idx],v,err)
+            fits = {name:observed_scores(r[idx],b[idx],q[idx],w,group,v,covs)
+                    for name,group in anchors.items()}
+            cases[key] = dict(speed_kms=v.tolist(),scores=fits)
+        rows.append(dict(tolerance_dex=scan["tolerance_dex"],radii_kpc=r[idx].tolist(),
+                         baryon_v2=b[idx].tolist(),qumond_kms=q[idx].tolist(),
+                         errors_kms=err.tolist(),weights=w.tolist(),observations=cases))
+    return dict(tracer=H_ALPHA,scan=rows)
+
+
+def main(profiles_requested=False):
     root = Path(__file__).resolve().parents[1]/"results"
     path = root/"ngc7793_photometric_halo_20261203/summary.json"
     if hashlib.sha256(path.read_bytes()).hexdigest() != HALO_HASH:
@@ -97,5 +127,17 @@ def main():
         json.dump(result,stream,indent=2,allow_nan=False)
 
 
+    if profiles_requested:
+        digest = hashlib.sha256(Path("bends.json").read_bytes()).hexdigest()
+        if digest != "ec4dad5db97e93ba3dda193cc6f0a62e7c55eb80b0112a39e9127d885e446f97":
+            raise ValueError("Failed to reproduce 1749720")
+        output = profiles(r,b,q,data,result["scan"],ref["nfw_plus_baryons"])
+        with open("profile.json","x") as stream:
+            json.dump(output,stream,indent=2,allow_nan=False)
+
+
 if __name__ == "__main__":
-    main()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--profiles",action="store_true")
+    main(parser.parse_args().profiles)

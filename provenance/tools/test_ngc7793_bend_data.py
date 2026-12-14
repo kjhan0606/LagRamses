@@ -35,3 +35,15 @@ class Pilot(unittest.TestCase):
         self.assertIsNone(pair["tracer"])
         with self.assertRaises(ValueError):
             select(r[::-1],400*r,["A"]*10)
+
+    def test_profile_support(self):
+        from ngc7793_bend_data import H_ALPHA, profile_support
+        r = np.arange(1.,10.)
+        p = dict(inner_kpc=[1.,2.,3.],outer_kpc=[5.,6.,7.],tracer=H_ALPHA)
+        labels = [H_ALPHA]*7+["HI"]*2
+        used,w = profile_support(r,[p],labels)
+        np.testing.assert_array_equal(used,[0,1,2,4,5,6])
+        self.assertEqual(w.shape,(1,6))
+        labels[3] = "HI"
+        with self.assertRaises(ValueError):
+            profile_support(r,[p],labels)

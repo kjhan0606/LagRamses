@@ -207,3 +207,26 @@ def continuous(r,b,q,pairs,anchors,*,covariances=None):
         bends["strict_information_loss"] = contact["fraction_upper"] < full_contact["fraction_lower"]-1.e-12
         result[name] = bends
     return result
+
+
+def observed_scores(r, b, q, w, group, v, covs, cells=128):
+    """Give the NFW family the benefit of fitting each metric to the observations."""
+    masses = [case["dmo_m200c_msun"] for case in group]
+    domain = min(masses), max(masses)
+    nominal, = [c for c in group if c["stellar_offset_dex"] == c["concentration_offset_dex"] == 0]
+    n = np.sqrt(b + dm_v2(r, nominal["dmo_m200c_msun"], nominal["r200c_kpc"], nominal["c200c"]))
+    if not all(np.isfinite(x).all() and np.all(x > 0) for x in (v, q, n)):
+        raise ValueError("Invalid speed")
+    # The target argument in bound is now observed speed, not a QUMOND prediction.
+    opt = bound(r, b, v, w, domain, cells=cells, covariances=covs)["conditional_distances"]
+    result = {}
+    for label, cov in covs.items():
+        result[label] = {}
+        for key, t in transforms(w, cov).items():
+            dq, dn = (float(np.linalg.norm(t @ (2*np.log10(v/x)))) for x in (q, n))
+            row = opt[label][key]
+            if row["lower"] > dn + 1.e-9:
+                raise ValueError("Nominal halo outside numerical bounds")
+            result[label][key] = dict(qumond=dq, nominal_nfw=dn, fitted_nfw=row,
+                                      fitted_nfw_minus_qumond=[row["lower"]-dq, row["upper"]-dq])
+    return result
