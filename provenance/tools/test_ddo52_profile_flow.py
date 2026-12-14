@@ -1,0 +1,76 @@
+import unittest
+import numpy as np
+from scipy.sparse import csr_matrix
+from ddo52_profile_flow import channel_model, flow_basis, refit
+
+
+class Profiles(unittest.TestCase):
+    def setUp(self):
+        rng = np.random.default_rng(16)
+        self.v = np.arange(-26.,27.,2.)
+        self.centre = np.linspace(-3,3,24)
+        self.los = rng.normal(size=240)*4
+        self.basis = rng.normal(size=(240,12))
+        self.w = csr_matrix(np.kron(np.eye(24),np.ones((1,10))/10))
+        self.spatial = .0001*(np.eye(24)+.1)
+        self.spectral = .2**abs(np.subtract.outer(np.arange(27),np.arange(27)))
+
+    def model(self,los,align):
+        return channel_model(self.w,np.ones(240),los,self.basis,self.v,np.full(27,2.),
+                             self.centre,16.,self.spatial,self.spectral,align)
+
+    def test_actual_covariance_and_derivative(self):
+        x = np.linspace(-.4,.4,12)
+        for align in (True,False):
+            model,chol,a,c = self.model(self.los,align)
+            ix = a*27+c
+            np.testing.assert_allclose(chol@chol.T,np.kron(self.spatial,self.spectral)[np.ix_(ix,ix)],atol=1e-16)
+            direction = np.arange(12)/11.
+            _,jac = model(x)
+            delta = (model(x+1e-5*direction)[0]-model(x-1e-5*direction)[0])/2e-5
+            np.testing.assert_allclose(jac@direction,delta,atol=1e-10)
+            fit = refit(model,chol,model(x)[0])
+            self.assertTrue(fit["converged"])
+            self.assertLess(fit["residual_norm"],1e-7)
+            np.testing.assert_allclose(fit["flux_parameters_kms"],x,atol=1e-6)
+
+    def test_alignment_removes_translation_but_preserves_width(self):
+        shifted = self.los+np.repeat(self.centre,10)
+        def render(los,align):
+            return self.model(los,align)[0](np.zeros(12))[0]
+        np.testing.assert_allclose(render(shifted,True),render(self.los,True),atol=1e-14)
+        self.assertGreater(np.linalg.norm(render(shifted,False)-render(self.los,False)),.01)
+        self.assertGreater(np.linalg.norm(render(self.los*2,True)-render(self.los,True)),.01)
+
+    def test_radial_and_tangential_flux_at_knots(self):
+        r = np.repeat([36.,72.,108.],8)
+        phi = np.tile(np.arange(8)*np.pi/4,3)
+        basis = flow_basis(r,phi,np.pi/2)
+        np.testing.assert_allclose(basis[:,:3].sum(axis=1),np.sin(phi)*np.cos(3*phi),atol=1e-12)
+        np.testing.assert_allclose(basis[:,3:6].sum(axis=1),-np.cos(phi)*np.sin(3*phi),atol=1e-12)
+        np.testing.assert_allclose(basis[:,6:9].sum(axis=1),-np.sin(phi)*np.sin(3*phi),atol=1e-12)
+
+    def test_bidirectional_injection(self):
+        import json
+        from unittest.mock import patch
+        from ddo52_profile_flow import experiment
+        from ddo52_field_pair import RINGS, M_PER_KPC, SYSTEMIC_KMS
+        r = RINGS/20
+        base = np.full((52,64),1600.)/(r[:,None]*M_PER_KPC/1e6)
+        fields = dict(qumond=base,nfw_plus_baryons=base*1.1)
+        phi = np.repeat(np.tile(np.arange(8)*np.pi/4,3),10)
+        radius = np.repeat(np.repeat([36.,72.,108.],8),10)
+        pixels = self.w,np.ones(240),radius,phi,.8
+        with patch("ddo52_profile_flow.load_fields",return_value=(r,fields)), \
+             patch("ddo52_profile_flow.emitting_pixels",return_value=pixels):
+            v = SYSTEMIC_KMS+np.arange(-60.,61.,2.)
+            result = experiment(None,None,None,v,np.full(len(v),2.),
+                SYSTEMIC_KMS+28*np.cos(phi[::10]),self.spatial,np.eye(len(v)),42)
+        json.dumps(result,allow_nan=False)
+        self.assertEqual(len(result["rows"]),16)
+        for row in result["rows"]:
+            if not row["noisy"]:
+                self.assertLess(row["fits"][row["injected"]]["residual_norm"],1e-9)
+                for fit in row["fits"].values():
+                    if row["align"]:
+                        self.assertLess(fit["initial_norm"],1e-9)

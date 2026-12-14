@@ -293,3 +293,42 @@ correlated noise in both windows. If streaming reproduces the profiles,
 seek independent constraints on noncircular motion before examining
 validation velocities. The present centroid tests leave the profile
 question open.
+
+### Bidirectional channel injection and continuity
+
+Pass `--profiles` to the octant noise runner to write `profiles.json`.
+The [experiment](tools/ddo52_profile_flow.py) generates 16 cases from
+two injection directions, two channel windows, two alignment choices
+and clean or noisy spectra. Both models are refitted for every case.
+The one Gaussian realization uses seed 1746289, the measured spatial
+covariance and the three spectral lags. Each fit uses the Cholesky
+factor of the covariance restricted to the selected aperture-channel
+pairs. Sharing the noise makes comparisons paired. The 16 cases
+cannot establish classification rates.
+
+Use the smooth axisymmetric tracer and the full local force response
+with the same pressure prescription as the paired cube. Remove the
+sampled third harmonic of the initial azimuthal speed on each force
+ring. For each fit add a complex radial flux F = R Sigma u_R with
+azimuthal coefficient i F' / (3 Sigma). The two terms obey linear
+continuity for harmonic three. No density pattern speed enters for
+an axisymmetric tracer. The other harmonics remain prescribed.
+The Hermite basis fits complex values and derivatives at 36, 72 and
+108 arcsec with zero value and slope at 0 and 234 arcsec. Normalize
+each knot value by R Sigma and each slope by 3 Sigma. The injection
+sets all twelve free coefficients to zero.
+
+The aligned diagnostic shifts the intrinsic flux-weighted mean of
+each beam to the same published window centre before sampling the
+Gaussian line, including during each trial fit. A uniform translation
+within a beam disappears while a velocity gradient can alter the
+profile. Alignment uses known synthetic means. Applying alignment
+to noisy data would require estimating the shifts and their covariance.
+
+The nonlinear optimizer starts from zero. Inspect convergence, Jacobian
+rank, knot RMS and peak added projected speed before interpreting a
+residual. The speed diagnostic covers the fitted flux contribution
+only. An unconstrained fit can require implausible velocities and
+a local optimum cannot certify a global separation. A fixed NFW halo,
+smooth tracer and fixed dispersion limit the interpretation to a
+pilot sensitivity test.

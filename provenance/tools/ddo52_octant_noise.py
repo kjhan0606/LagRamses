@@ -106,6 +106,7 @@ def main():
     import argparse
     cli = argparse.ArgumentParser()
     cli.add_argument("--matched",action="store_true")
+    cli.add_argument("--profiles",action="store_true")
     args = cli.parse_args()
     from astropy.io import fits
     from astropy.wcs import WCS
@@ -152,6 +153,11 @@ def main():
     result = [entry[0] for entry in estimates]
     with Path("noise.json").open("x") as f:
         json.dump(result,f,indent=2,allow_nan=False)
+    if args.profiles:
+        from ddo52_profile_flow import experiment
+        profiles = experiment(meta,matrix,sample,v,widths,centres,spatial,spectral,1746289)
+        with Path("profiles.json").open("x") as f:
+            json.dump(profiles,f,indent=2,allow_nan=False)
     if args.matched:
         from ddo52_octant_spectra import compare
         rows = compare(meta,matrix,sample,v,widths,centres,result)

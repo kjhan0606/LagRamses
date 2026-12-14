@@ -22,11 +22,15 @@ source_dir=provenance/results/ddo52_hi_refit_1746289/products
 files=("$source_dir"/{cube_input.json,comparison.csv})
 args=()
 products=(noise.json)
-if [[ $# -eq 2 && $2 == --matched ]]; then
+if [[ $# -eq 2 && ( $2 == --matched || $2 == --profiles ) ]]; then
     files+=(provenance/results/ddo52_outer_1746240/products/{profiles.csv,forces.npz}
             provenance/results/ddo52_vector_1746290/curvature.csv)
-    args=(--matched)
-    products+=(matched.json residuals.json)
+    args=("$2")
+    if [[ $2 == --profiles ]]; then
+        products+=(profiles.json)
+    else
+        products+=(matched.json residuals.json)
+    fi
 elif [[ $# -ne 1 ]]; then
     exit 2
 fi

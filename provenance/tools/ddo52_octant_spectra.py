@@ -25,7 +25,7 @@ def stencil(sample, kernel, shape):
     return matrix,np.unravel_index(points,shape)
 
 
-def spectra(meta,matrix,sample,velocity,widths,radii,fields,response):
+def emitting_pixels(meta,matrix,sample):
     inc,pa = np.deg2rad(PUBLISHED_ANGLES)
     beam = meta["beam_arcsec"]
     kernel = spatial_kernel(matrix,beam,np.deg2rad(meta["beam_pa_deg"]),inc,pa,2.00257)
@@ -38,12 +38,16 @@ def spectra(meta,matrix,sample,velocity,widths,radii,fields,response):
     inside = r<=RINGS[-1]
     density,_ = tracer(r[inside],8.,77.,1.2)
     flux = density*np.prod(beam)/(8794*np.cos(inc))
+    return weights[:,inside],flux,r[inside],phi[inside],inc
+
+
+def spectra(meta,matrix,sample,velocity,widths,radii,fields,response):
+    w,flux,r,phi,inc = emitting_pixels(meta,matrix,sample)
     _,drift = tracer(RINGS,8.,77.,1.2)
-    w = weights[:,inside]
     for name,field in fields.items():
         speed = streams(radii,field,drift,response)
-        los = project(speed,r[inside],phi[inside],inc,0.)
-        lines = np.empty((weights.shape[0],len(velocity)))
+        los = project(speed,r,phi,inc,0.)
+        lines = np.empty((w.shape[0],len(velocity)))
         for i,(v,dv) in enumerate(zip(velocity,widths,strict=True)):
             sigma = np.hypot(8.,.424*dv)
             lines[:,i] = w@(flux*np.exp(-.5*((v-los)/sigma)**2)/(np.sqrt(2*np.pi)*sigma))
