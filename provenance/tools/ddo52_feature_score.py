@@ -175,6 +175,46 @@ def observed_contrast(speed, error):
                 all_correlations_sigma_bounds_dex=correlation_sigma_bounds(contributions))
 
 
+def midpoint_sensitivity(speed, error, case):
+    """Post-score distance to a tie. Vary circular speeds at fixed radii and fixed models."""
+    v,e = np.asarray(speed,float),np.asarray(error,float)
+    q,h = case["qumond_dex"],case["halo_dex"]
+    if (v.shape!=(3,) or e.shape!=(3,) or not np.isfinite([v,e]).all() or np.any(v<=0)
+            or np.any(e<0) or q is None or h is None):
+        return dict(status="unavailable")
+    if q==h:
+        return dict(status="identical predictions")
+    _,(w,) = contrast_weights(np.log10(PRIMARY),1)
+    delta = .5*(q+h)-speed_contrast(v,w)
+    if delta==0:
+        return dict(status="central tie")
+    shift = v*np.expm1(np.log(10)*delta/(2*w))
+    if not np.isfinite(shift).all() or np.any(v+shift<=0):
+        return dict(status="unresolved numerical range")
+    result = dict(status="outside reported box",shift_to_midpoint_dex=delta,
+                  one_ring_shift_kms=shift.tolist(),one_ring_reaches_tie=(abs(shift)<=e).tolist(),
+                  equal_fractional_error_at_tie=math.tanh(math.log(10)*abs(delta)/4),
+                  inclination_half_range_at_tie_deg=inclination_half_range_at_midpoint(2*abs(delta)))
+    sign = np.sign(delta)
+    corner = sign*np.sign(w)*e
+    def reaches(scale):
+        if np.any(v+scale*corner<=0):
+            return True  # monotonic limit approaches the target before a speed vanishes
+        change = 2*np.dot(w,np.log1p(scale*corner/v))/np.log(10)
+        return sign*change>=abs(delta)
+    if reaches(1.):
+        lo,hi = 0.,1.
+        for _ in range(52):
+            mid = (lo+hi)/2
+            if reaches(mid):
+                hi = mid
+            else:
+                lo = mid
+        result.update(status="tie inside reported box",reported_error_scale_at_tie=hi,
+                      simultaneous_shift_kms=(hi*corner).tolist())
+    return result
+
+
 def compare(observed, case):
     q, h, c = case["qumond_dex"], case["halo_dex"], observed["contrast_dex"]
     if any(v is None for v in (q, h, c)):
@@ -265,6 +305,7 @@ def score(frozen, archive, *, pressure=False):
                 circular_speed_km_s=[float(v) if np.isfinite(v) else None for v in speed],
                 marginal_error_km_s=[float(e) if np.isfinite(e) else None for e in error], observation=observed,
                 primary=primary, orderings_across_halo_offsets=across_offsets,
+                post_score_primary_sensitivity=midpoint_sensitivity(speed,error,primary),
                 ordering_counts_across_independent_maps=independent_map_orderings(observed, cases),
                 sensitivity=rows)
     if pressure:

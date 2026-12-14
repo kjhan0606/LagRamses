@@ -18,6 +18,28 @@ from ddo154_feature_uncertainty import sensitivity
 
 
 class FeatureScoreTest(unittest.TestCase):
+    def test_post_score_tie(self):
+        v = np.array([20.,30.,50.])
+        e = np.array([2.,4.,6.])
+        _,(w,) = method.contrast_weights(np.log10(method.PRIMARY),1)
+        for direction in (-1,1):
+            tie = method.speed_contrast(v+direction*np.sign(w)*e*.3,w)
+            case = dict(qumond_dex=tie+.05,halo_dex=tie-.05)
+            report = method.midpoint_sensitivity(v,e,case)
+            self.assertAlmostEqual(report["reported_error_scale_at_tie"],.3)
+            for dv in [*np.diag(report["one_ring_shift_kms"]),report["simultaneous_shift_kms"]]:
+                self.assertAlmostEqual(method.speed_contrast(v+dv,w),tie)
+            frac = report["equal_fractional_error_at_tie"]
+            self.assertAlmostEqual(method.speed_contrast(v*(1+direction*np.sign(w)*frac),w),tie)
+            angle = method.REFERENCE_INCLINATION_DEG
+            shift = direction*np.sign(w)*report["inclination_half_range_at_tie_deg"]
+            self.assertAlmostEqual(method.speed_contrast(v/np.sin(np.deg2rad(angle-shift)),w),tie)
+            self.assertEqual(method.midpoint_sensitivity(v,e*.1,case)["status"],"outside reported box")
+            self.assertEqual(method.midpoint_sensitivity(v,e*20,case)["status"],"tie inside reported box")
+        self.assertEqual(method.midpoint_sensitivity(v,-e,case)["status"],"unavailable")
+        self.assertEqual(method.midpoint_sensitivity(v,e,dict(qumond_dex=0,halo_dex=0))["status"],
+                         "identical predictions")
+
     def test_exact_box_and_correlation_limits(self):
         v = np.array([24., 36., 41.])
         err = np.array([4., 1., 2.])
@@ -108,7 +130,7 @@ class FeatureScoreTest(unittest.TestCase):
             (root/"results.sha256").write_text("\n".join(manifest)+"\n")
             with patch.object(method, "ARCHIVE_SHA256", method.sha256(archive)):
                 frozen = root/"predictions.json"
-                frozen.write_text(json.dumps(method.freeze(root), allow_nan=False))
+                method.write_frozen(frozen, method.freeze(root))
                 result = method.score(frozen, archive)
                 np.testing.assert_equal(result["circular_speed_km_s"], [10.,15.,20.])
                 self.assertEqual(len(result["sensitivity"]), 36)
@@ -129,6 +151,10 @@ class FeatureScoreTest(unittest.TestCase):
                 self.assertAlmostEqual(shift["rotation_contrast_dex"] + shift["circular_minus_rotation_contrast_dex"],
                                        result["observation"]["contrast_dex"])
                 json.dumps(result, allow_nan=False)
+                with frozen.open("ab") as stream:
+                    stream.write(b" ")
+                with self.assertRaisesRegex(ValueError, "recorded checksum"):
+                    method.score(frozen, archive)
                 with (root/"halo_sensitivity.csv").open("a") as stream:
                     stream.write("\n")
                 with self.assertRaisesRegex(ValueError, "Checksum mismatch"):
