@@ -23,9 +23,9 @@ def covariance(beam):
     return (axes*scale)@axes.T
 
 
-def smooth(points, flux, velocity, targets, cov):
+def beam_weights(points, flux, targets, cov):
     """Flux-weight the centroid with a five-sigma elliptical kernel."""
-    if not np.all(np.isfinite(flux) & (flux>=0)) or not np.isfinite(velocity).all():
+    if not np.all(np.isfinite(flux) & (flux>=0)):
         raise ValueError("Invalid light or projected speed")
     if np.linalg.eigvalsh(cov).min() <= 0:
         raise ValueError("Target beam cannot be reached by additional smoothing")
@@ -35,7 +35,17 @@ def smooth(points, flux, velocity, targets, cov):
     kernel = queries.sparse_distance_matrix(samples,5.,output_type="coo_matrix")
     kernel.data = np.exp(-.5*kernel.data**2)
     norm = kernel@flux
-    result = np.divide(kernel@(flux*velocity),norm,out=np.full_like(norm,np.nan),where=norm>0)
+    kernel.data *= flux[kernel.col]
+    kernel.data /= np.where(norm>0,norm,1.)[kernel.row]
+    return kernel.tocsr(), norm>0
+
+
+def smooth(points, flux, velocity, targets, cov):
+    if not np.isfinite(velocity).all():
+        raise ValueError("Invalid projected speed")
+    weights, valid = beam_weights(points, flux, targets, cov)
+    result = weights@velocity
+    result[~valid] = np.nan
     return result.reshape(targets.shape[:-1])
 
 
@@ -53,12 +63,17 @@ def contrasts(los, delta):
                    los_sum_kms=float(w@summed[idx]) if valid else None)
 
 
-def experiment(points,flux,cov,offset,vflat,turn):
+def geometry(points,offset,vflat,turn):
     # The velocity field is centred on H I. Only the assumed sampling centre moves.
     targets = (RADII[:,None,None]/KPC_PER_ARCSEC)*np.stack((np.cos(ANGLE),np.sin(ANGLE)),axis=1)
     targets = np.stack((targets,-targets))+offset
     x,y = points.T
     velocity = vflat*np.sin(np.deg2rad(62))*x/np.sqrt(x*x+y*y+turn**2)
+    return targets,velocity
+
+
+def experiment(points,flux,cov,offset,vflat,turn):
+    targets,velocity = geometry(points,offset,vflat,turn)
     measured = smooth(points,flux,velocity,targets,cov)
     symmetric = smooth(np.vstack((points,-points)),np.tile(flux,2),np.r_[velocity,-velocity],targets,cov)
     for label,los in (("masked",measured),("symmetrized",symmetric)):
@@ -85,12 +100,21 @@ def main():
         flux = gas["hi_msun"]
     with np.load(args.light/"P3_light.npz") as stars:
         offset = stars["origin_in_hi_disc_arcsec"]
+    from ngc1744_noise import propagate
+    noise = {}
     rows = []
     for centre,shift in (("HI",np.zeros(2)),("P3",offset)):
+        targets,velocity = geometry(points,shift,args.vflat,args.turn)
+        weights, valid = beam_weights(points,flux,targets,cov)
+        response = propagate(weights@velocity,valid,(weights@weights.T).toarray())
+        noise.update({centre+"_"+name:value for name,value in response.items()})
+        del weights
         for row in experiment(points,flux,cov,shift,args.vflat,args.turn):
             rows.append(dict(centre=centre,dx_arcsec=shift[0],dy_arcsec=shift[1],
                              vflat_kms=args.vflat,turn_arcsec=args.turn,**row))
     write_csv(args.output,rows)
+    with args.output.with_suffix(".npz").open("xb") as stream:
+        np.savez_compressed(stream,**noise)
 
 
 if __name__ == "__main__":

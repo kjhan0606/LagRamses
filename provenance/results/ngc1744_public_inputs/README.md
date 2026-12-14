@@ -144,3 +144,34 @@ The transfer runner accepts optional `--sigma` and `--flow-amplitude` in km/s af
 Assuming constant thickness and isotropic constant dispersion, prescribe squared azimuthal speed as R times inward acceleration plus dispersion squared times the logarithmic density slope. Rising density increases the squared speed. Reject outward forces or nonpositive squared speeds away from the origin. Superpose a signed radial velocity increasing linearly to its input amplitude at 32 arcsec and constant thereafter. Project the radial term with sin(i) sin(phi). These choices probe sensitivity. They do not solve gas dynamics or constrain a physical dispersion or flow amplitude.
 
 For each model and pair, transfer.csv records changes from the zero-dispersion, zero-flow result at the same morphology and triplet. A common additive velocity perturbation cancels from the linear LOS difference between models if both use identical flux weights and valid samples. Squaring velocities introduces cross terms, so the acceleration difference can change even then. The synthetic tests reproduce this distinction. Actual gas flows could differ between models and require independent constraints.
+
+## Noise shared by opposite-side triplets
+
+The [beam null](../../tools/ngc1744_beam_null.py) saves null.npz alongside null.csv.
+Use only the masked brightness case at zero systemic offset. The HI and P3 keys
+describe two separate choices of centre on the same pixels. Do not combine
+the two centres as independent observations. Each triplets_kpc array lists the
+complete radius triples in covariance row order. An empty array means no valid
+triples.
+
+Assume independent Gaussian centroid errors of common standard deviation s
+in km/s on the fine input pixels, conditional on fixed flux, mask and geometry.
+For normalized differential smoothing weights W, the sightline covariance
+is s² W Wᵀ. Shared pixels therefore couple different sightlines and radial
+contrasts. The [moment calculation](../../tools/ngc1744_noise.py) propagates
+the resulting Gaussian through the linear LOS sum and quadratic acceleration
+difference. For each centre prefix use
+
+* s² los_cov for velocity covariance in (km/s)²
+* s² accel_bias for the mean shift in acceleration in m/s²
+* s² accel_cov2 + s⁴ accel_cov4 for acceleration covariance in (m/s²)²
+* s² los_accel_cov for the cross covariance, with velocity on rows and
+  acceleration on columns.
+
+The covariance is about the noise-shifted mean. A Gaussian likelihood for
+the squared statistic does not follow from the moment calculation.
+The [tests](../../tools/test_ngc1744_noise.py) integrate correlated Gaussian
+errors through fourth order and check missing light and a common offset.
+Fine-map beam correlations, spectral fitting errors and uncertain masks
+require separate calibration from mock cubes. No measured uncertainty or
+model discrimination significance follows from the independent-pixel case.
