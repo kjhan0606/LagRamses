@@ -54,11 +54,16 @@ if [[ "${1:-}" == --clock-* ]]; then
             clock_mode=${1#--clock-}
             set -- --enclosing-z99-thermal "$2" "$3"
             ;;
-        --clock-integrated-metal|--clock-integrated-primordial)
+        --clock-integrated-metal|--clock-integrated-primordial|--clock-integrated-lowz)
             [[ $# == 6 && $6 =~ ^[1-9][0-9]*$ ]]
             clock_mode=integrated
             clock_variant=${1#--clock-integrated-}
-            set -- "--enclosing-z99-$clock_variant" "$2" "$3" "$6"
+            if [[ $clock_variant == lowz ]]; then
+                element_args=(--lowz)
+                set -- --enclosing-z99-metal "$2" "$3" "$6"
+            else
+                set -- "--enclosing-z99-$clock_variant" "$2" "$3" "$6"
+            fi
             ;;
         *) exit 2 ;;
     esac
@@ -142,7 +147,7 @@ if [[ "$#" -gt 0 ]]; then
     test "$(git -C "$repo" rev-parse "$reader_revision^{commit}")" = "$reader_revision"
     cmp "$0" <(git -C "$repo" show "$reader_revision:provenance/tools/lcdm_g434_l12_density_reader.sbatch")
 fi
-if (( ${#element_args[@]} )); then run_name=lcdm_g434_l12_enclosing_z99_primordial; fi
+if [[ ${element_args[0]:-} == --primordial ]]; then run_name=lcdm_g434_l12_enclosing_z99_primordial; fi
 if [[ -n "$birth_build" ]]; then
     build=$birth_build
     run_name=lcdm_g434_l12_enclosing_z99_birth_reader
@@ -250,7 +255,21 @@ if (( early_start )); then
     git -C "$repo" show "$reader_revision:provenance/tools/lcdm_g434_metal_layout.py" > "$root/lcdm_g434_metal_layout.py"
     analysis_inputs+=(lcdm_g434_metal_layout.py)
 fi
-if [[ "$metal" == .true. ]]; then
+if [[ "$clock_variant" == lowz ]]; then
+    (cd "$root" && printf '%s  selected_inputs.sha256\n' \
+        1da0fcbca1c362bd7c820d1eeea85b0025dc57a2065d5918da48fc1a56aa31f3 | sha256sum -c --status)
+    git -C "$repo" show "$reader_revision:provenance/tools/lcdm_g434_lowz.py" > "$root/lcdm_g434_lowz.py"
+    (cd "$root" && python3 -B - "$ic" <<'PYLOW'
+import sys
+from pathlib import Path
+from lcdm_g434_lowz import LEVELS, fractions, stage, uniform_files
+stage(Path.cwd(),Path(sys.argv[1]))
+for level in LEVELS:
+    uniform_files(Path(f"ic{level}"),fractions())
+PYLOW
+    sha256sum ic{8,9,10,11,12}/ic_pvar_0000{1,2,3,6} > lowz.sha256)
+    analysis_inputs+=(lcdm_g434_lowz.py lowz.sha256)
+elif [[ "$metal" == .true. ]]; then
     python3 -B "$root/lcdm_g434_metal_layout.py" "$root" "$ic" "${element_args[@]}"
     if (( ${#element_args[@]} )); then
         (cd "$root" && sha256sum ic{8,9,10,11,12}/ic_pvar_0000{2,3} > primordial.sha256)
@@ -353,7 +372,12 @@ done
 if (( early_start )); then
     git -C "$repo" show "$reader_revision:provenance/tools/lcdm_g434_headers.py" > "$root/lcdm_g434_headers.py"
     python3 -B "$root/lcdm_g434_headers.py" "$root" "${layout_args[@]}" "${element_args[@]}" > "$root/header_audit.json"
-    python3 -B "$root/lcdm_g434_metal_layout.py" "$root" --preflight "${element_args[@]}" > "$root/scalar_layout.json"
+    if [[ "$clock_variant" == lowz ]]; then
+        (cd "$root" && python3 -B -c 'import json,pathlib,lcdm_g434_lowz as z
+print(json.dumps(z.check(pathlib.Path.cwd()),indent=2))' > scalar_layout.json)
+    else
+        python3 -B "$root/lcdm_g434_metal_layout.py" "$root" --preflight "${element_args[@]}" > "$root/scalar_layout.json"
+    fi
     analysis_inputs+=(lcdm_g434_headers.py header_audit.json scalar_layout.json)
 fi
 if [[ -n "$birth_build" ]]; then
@@ -388,10 +412,13 @@ if (( thermal )); then
     printf 'thermal=original_equilibrium_cooling_and_background_heating\nreionization_z=8.5\nthermal_level_summary=required\n' \
         >> "$root/output_policy.txt"
 fi
-if [[ "$metal" == .true. ]]; then
+if [[ "$clock_variant" == lowz ]]; then
+    (cd "$root" && sha256sum -c --status lowz.sha256)
+    echo 'oxygen-only test Z=2^-26 H=0.75 He=0.25-Z mask=18 no stellar or AGN sources' >> "$root/output_policy.txt"
+elif [[ "$metal" == .true. ]]; then
     echo 'metal=reader default; passive mask in slot 18; no stellar or AGN sources' >> "$root/output_policy.txt"
 fi
-if (( ${#element_args[@]} )); then
+if [[ ${element_args[0]:-} == --primordial ]]; then
     (cd "$root" && sha256sum -c --status primordial.sha256)
     echo 'primordial_mass_fractions=0.76,0.24; slots=7,8' >> "$root/output_policy.txt"
 fi
@@ -444,9 +471,14 @@ analysis_artifacts=()
 if (( early_start )); then
     audit_args=("${element_args[@]}")
     if [[ "$metal" == .false. ]]; then audit_args=(--control); fi
-    python3 -B "$root/lcdm_g434_metal_layout.py" "$root" "${audit_args[@]}" > "$root/metal_layout.txt"
+    if [[ "$clock_variant" == lowz ]]; then
+        python3 -B "$root/lcdm_g434_lowz.py" "$root" > "$root/metal_layout.txt"
+        (cd "$root" && sha256sum -c --status lowz.sha256)
+    else
+        python3 -B "$root/lcdm_g434_metal_layout.py" "$root" "${audit_args[@]}" > "$root/metal_layout.txt"
+    fi
     analysis_artifacts+=(metal_layout.txt)
-    if (( ${#element_args[@]} )); then (cd "$root" && sha256sum -c --status primordial.sha256); fi
+    if [[ ${element_args[0]:-} == --primordial ]]; then (cd "$root" && sha256sum -c --status primordial.sha256); fi
 fi
 if (( detailed )); then
     (cd "$root" && env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python3 -B \

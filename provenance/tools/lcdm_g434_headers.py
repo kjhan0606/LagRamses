@@ -8,7 +8,9 @@ import struct
 from lcdm_g434_metal_layout import FIELDS, LEVELS
 
 
-def check(root, *, metal=False, primordial=False):
+def check(root, *, metal=False, primordial=False, lowz=False):
+    if lowz and (not metal or primordial):
+        raise ValueError("Invalid low-Z layout")
     if primordial and not metal:
         raise ValueError("Primordial ICs require the metal layout")
     nml = (root/"effective.nml").read_text()
@@ -29,6 +31,8 @@ def check(root, *, metal=False, primordial=False):
     if metal:
         names.remove("pvar_00001")
         names.add("pvar_00013")
+    if lowz:
+        names.update(f"pvar_{i:05d}" for i in (1,2,3,6))
     if primordial:
         names.update(["pvar_00002","pvar_00003"])
     for level in LEVELS:
@@ -65,7 +69,7 @@ def check(root, *, metal=False, primordial=False):
             if any(i<2*j or k>2*m for i,j,k,m in zip(start,parent["start"],stop,parent["stop"])):
                 raise ValueError("Child volume outside parent patch")
         levels[level] = dict(start=start,stop=stop,fields=len(names),dx_mpc=dx)
-    return dict(levels=levels,baryon_fraction=params[3]/params[0],metal=metal,primordial=primordial)
+    return dict(levels=levels,baryon_fraction=params[3]/params[0],metal=metal,primordial=primordial,lowz=lowz)
 
 
 if __name__=="__main__":
@@ -74,5 +78,6 @@ if __name__=="__main__":
     parser.add_argument("root",type=Path)
     parser.add_argument("--metal",action="store_true")
     parser.add_argument("--primordial",action="store_true")
+    parser.add_argument("--lowz",action="store_true")
     args = parser.parse_args()
-    print(json.dumps(check(args.root,metal=args.metal,primordial=args.primordial),allow_nan=False,indent=2))
+    print(json.dumps(check(args.root,metal=args.metal,primordial=args.primordial,lowz=args.lowz),allow_nan=False,indent=2))

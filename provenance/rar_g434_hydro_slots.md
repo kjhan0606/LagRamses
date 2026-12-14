@@ -266,3 +266,28 @@ No production run or active source selection is enabled. A live run
 still needs a birth-Z range check, actual post-read mass accounting
 and separate verification of the feedback history. Use the same
 composition for both gravity prescriptions in any matched test.
+
+### Integrated cooling reader for the low-Z test
+
+The density reader accepts
+`--clock-integrated-lowz RUNNER_REV 1746560 CLOCK_BUILD BINARY_SHA256 CONTROL_JOB`.
+The control must be a completed integrated-clock thermal run with metals
+disabled and the identical executable. The clock build combines reader
+d6a7f13 with cooling 423a03b. The birth-capable executable is separate.
+The ordinary reader settings still suppress all dumps and disable stars,
+sinks, AGN, dust and radiation transport. The new mode records checksums
+for all twenty generated fields and checks the five levels for identical
+GRAFIC geometry across sixteen files each.
+
+The first base-level cooling inventory follows finer-level subcycles.
+The comparison checks global mass fractions at that point, and requires
+identical passive masses across the base cooling call. Relative errors
+in H, He, total metal and oxygen must each be at most 1e-8. The absolute
+H+He+Z closure tolerance is 1e-8. Oxygen and Z must agree to 1e-10
+relative and all other heavy species must be zero. The oxygen mass is
+hydro slot 11. These numerical tolerances are initial diagnostic choices.
+The inventory cannot exclude local errors cancelling in global sums.
+The energy difference includes the metal switch and composition together.
+A matched metal-enabled control with the same hydrogen abundance would
+be needed to attribute a thermal difference to pre-enrichment alone.
+No live-source or primordial validation follows from a passing reader.

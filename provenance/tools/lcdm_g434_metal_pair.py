@@ -35,7 +35,7 @@ def cooling_mesh(calls):
     return counts
 
 
-def inventory(log, metal, leaves, primordial=False, *, live_leaves=None):
+def inventory(log, metal, leaves, primordial=False, *, live_leaves=None, lowz=False):
     if live_leaves is None:
         live_leaves = leaves
     # diag_eint.f90 writes 3 header values, 18 hydro integrals and 12 counts/masses.
@@ -66,15 +66,34 @@ def inventory(log, metal, leaves, primordial=False, *, live_leaves=None):
     if not 0 < tracer <= before[3]:
         raise ValueError("Missing or invalid zoom tracer")
     fraction = before[8]/before[3] if metal else None
-    if metal and not math.isclose(fraction,1e-50,rel_tol=1e-6):
+    if metal and not lowz and not math.isclose(fraction,1e-50,rel_tol=1e-6):
         raise ValueError("Global metal fraction inconsistent with the reader default")
     elements = [mass/before[3] for mass in before[9:20]] if metal else None
+    composition_check = None
+    if lowz:
+        from lcdm_g434_lowz import fractions
+        if not metal or primordial:
+            raise ValueError("Low-Z inventory requires a separate metal run")
+        target = fractions()
+        # Oxygen alone carries the entire heavy-element mass. Scale the
+        # tolerance to the abundance itself, never to the total gas mass.
+        actual = {1:fraction,2:elements[0],3:elements[1],6:elements[4]}
+        residual = {k:actual[k]/target[k]-1 for k in target}
+        heavy = math.fsum(elements[2:])
+        closure = math.fsum([elements[0],elements[1],fraction])-1
+        if (any(abs(x)>1.e-8 for x in residual.values()) or abs(closure)>1.e-8
+                or any(x!=0 for i,x in enumerate(elements[2:],2) if i!=4)
+                or not math.isclose(heavy,fraction,rel_tol=1.e-10)):
+            raise ValueError("Low-Z inventory fails Z, H, He or oxygen closure")
+        composition_check = dict(relative_errors_by_passive_slot=residual,
+                                 h_he_z_minus_one=closure,heavy_minus_z=heavy-fraction,
+                                 oxygen_mass_code=before[13],metal_mass_code=before[8])
     if primordial:
         if (not metal or not math.isclose(elements[0],.76,rel_tol=1e-6)
                 or not math.isclose(elements[1],.24,rel_tol=1e-6)
                 or any(abs(x)>1e-40 for x in elements[2:])):
             raise ValueError("Unexpected primordial H/He or heavy element masses")
-    return dict(element_fractions_slots_7_to_17=elements,primordial_checked=primordial,
+    return dict(lowz_check=composition_check,element_fractions_slots_7_to_17=elements,primordial_checked=primordial,
                 step=before[0],aexp=before[1],gas_mass_code=before[3],
                 leaf_count=live_leaves,dm_count=int(before[22]),dm_mass_code=before[23],
                 dm_mass_relative_error=before[23]/expected_dm-1.,
@@ -212,7 +231,7 @@ def matched_clock(root, reference):
     return "integrated"
 
 
-def report(root, reference=None, *, primordial=False):
+def report(root, reference=None, *, primordial=False, lowz=False):
     def load(folder,name):
         return json.loads((folder/name).read_text())
     log = (root/"run.log").read_text()
@@ -224,7 +243,7 @@ def report(root, reference=None, *, primordial=False):
     calls = load(root,"density_floor_summary.json")["thermal"]["budget"]["calls"]
     live = cooling_mesh(calls)
     result = dict(inventory=inventory(log,reference is not None,leaves,primordial,
-                                      live_leaves=sum(live.values())),
+                                      live_leaves=sum(live.values()),lowz=lowz),
                   fine_steps=clocks(log),initial_dm_by_rank=initial_particles(log,leaves),
                   cooling_leaves_by_level=live,initial_leaves=leaves)
     result["base_energy"] = base_energy_check(result["inventory"],calls,live[8])
@@ -252,6 +271,8 @@ def report(root, reference=None, *, primordial=False):
         result["control_path"] = str(reference)
         result["thermal"] = difference(*(load(d,"density_floor_summary.json")["thermal"]
                                          for d in (reference,root)))
+        if lowz:
+            result["thermal"]["sign"] = "oxygen-only low-Z minus metal-disabled thermal control"
     return result
 
 
@@ -294,7 +315,9 @@ if __name__=="__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root",type=Path)
     parser.add_argument("control",type=Path,nargs="?")
-    parser.add_argument("--primordial",action="store_true")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--primordial",action="store_true")
+    modes.add_argument("--lowz",action="store_true")
     parser.add_argument("--metal-control",type=Path)
     args = parser.parse_args()
     if args.primordial and args.control is None:
@@ -304,5 +327,5 @@ if __name__=="__main__":
             parser.error("Three-way comparison requires --primordial")
         result = composition(args.control,args.metal_control,args.root)
     else:
-        result = report(args.root,args.control,primordial=args.primordial)
+        result = report(args.root,args.control,primordial=args.primordial,lowz=args.lowz)
     print(json.dumps(result,indent=2,allow_nan=False))

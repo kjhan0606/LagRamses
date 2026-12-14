@@ -98,6 +98,26 @@ class PairTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 inventory(bad, True, 50, primordial=True)
 
+    def test_lowz_mass_budget(self):
+        z = 2.**-26
+        def make(**changes):
+            fractions = [z,.75,.25-z,0.,0.,z]+[0.]*6
+            for slot,value in changes.items():
+                fractions[int(slot)-6] = value
+            return log(True).replace("1e-50 "+"0.0 "*11,
+                                     " ".join(map(str,fractions))+" ")
+        state = inventory(make(),True,50,lowz=True)
+        self.assertEqual(state["lowz_check"]["oxygen_mass_code"],z)
+        self.assertEqual(state["lowz_check"]["heavy_minus_z"],0.)
+        self.assertEqual(state["lowz_check"]["h_he_z_minus_one"],0.)
+        for slot,value in [(6,1.e-50),(7,.76),(8,.25),(11,0.),(11,z*1.000000001),(17,1.e-22)]:
+            with self.subTest(slot=slot),self.assertRaisesRegex(ValueError,"Low-Z"):
+                inventory(make(**{str(slot):value}),True,50,lowz=True)
+        with self.assertRaises(ValueError):
+            inventory(make(),True,50,primordial=True,lowz=True)
+        with self.assertRaises(ValueError):
+            inventory(make(),True,50)
+
     def test_mask_in_metal_slot(self):
         with self.assertRaises(ValueError):
             inventory(log(False),True,50)
@@ -204,6 +224,13 @@ class PairTest(unittest.TestCase):
             self.assertEqual(result["inventory"]["metal_fraction"],1e-50)
             self.assertEqual(result["thermal"]["levels"][12]["net_source_delta_erg"],-60.)
             self.assertEqual(result["thermal"]["all_levels"]["committed_energy_delta_erg"],-76.)
+            old = (b/"run.log").read_text()
+            z = 2.**-26
+            (b/"run.log").write_text(old.replace("1e-50 "+"0.0 "*11,
+                f"{z} 0.75 {0.25-z} 0.0 0.0 {z} "+"0.0 "*6))
+            low = report(b,a,lowz=True)
+            self.assertEqual(low["inventory"]["lowz_check"]["metal_mass_code"],z)
+            self.assertIn("oxygen-only",low["thermal"]["sign"])
             (b/"run.log").write_text(clock_log+log(True,live=sum(LIVE.values()),archived=True).replace(" 0.1 ", " 0.2 "))
             with self.assertRaisesRegex(ValueError,"mask_mass_code"):
                 report(b,a)

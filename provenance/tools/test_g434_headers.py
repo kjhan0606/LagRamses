@@ -43,6 +43,17 @@ class Headers(unittest.TestCase):
                 (d/f"ic_pvar_{slot:05d}").hardlink_to(d/"ic_refmap")
         self.assertEqual(check(self.root,metal=True,primordial=True)["levels"][10]["fields"],14)
 
+        for level in LEVELS:
+            d = self.root/f"ic{level}"
+            for slot in (1,6):
+                (d/f"ic_pvar_{slot:05d}").hardlink_to(d/"ic_refmap")
+        self.assertEqual(check(self.root,metal=True,lowz=True)["levels"][12]["fields"],16)
+        with self.assertRaises(ValueError):
+            check(self.root,metal=True,lowz=True,primordial=True)
+        (self.root/"ic12/ic_pvar_00006").unlink()
+        with self.assertRaisesRegex(ValueError,"passive"):
+            check(self.root,metal=True,lowz=True)
+
     def test_invalid_geometry(self):
         for offset,value,message in [(48,.04,"cosmology"),(32,.02,"redshift"),(16,.5,"size"),
                                      (20,25/.6736/4096,"registered"),(20,25/.6736/4096*16,"outside")]:
