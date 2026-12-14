@@ -189,3 +189,56 @@ equation. A small norm of x can also amplify force errors. No probability
 or selection threshold is assigned. Pressure, non-circular motion,
 frame acceleration and halo asymmetry can all spoil circular balance.
 The primary signed velocity statistic and forecast are unchanged.
+
+### Minimum velocity change across all complete rings
+
+The [spherical halo calculation](../../tools/ngc1744_halo_bound.py)
+asks how closely one circular model can reproduce the entire pattern
+of signed line-of-sight velocities. Use one systemic velocity s and one
+enclosed mass per radius. The enclosed mass must be nonnegative and
+nondecreasing. No NFW relation is imposed. Equal radii share a mass
+across both sides and all angles. The mask selects complete rings by
+light alone. A missing prediction on any required aperture suppresses
+the corresponding comparison. Each aperture enters once.
+
+Let m = G M(<R) in kpc (km/s)², b = R g_bar in (km/s)² and p > 0
+be the absolute projection. For a sightline on side t = ±1 the velocity
+is s + t p sqrt(b + m/R). Minimize the largest absolute error over all
+sightlines. For a trial error e at fixed s set w = t(u − s). A negative
+w + e is infeasible. Otherwise each sightline allows the interval
+
+    R [(max(0,w−e)/p)² − b] ≤ m ≤ R [((w+e)/p)² − b].
+
+Intersect the intervals at each radius. The running maximum of the
+lower endpoints and zero gives the smallest possible ordered profile.
+A solution exists exactly when the profile stays below every upper
+endpoint. Bisection then brackets the optimum at fixed s.
+
+Given a feasible error B, any improvement requires s between the largest
+approaching velocity minus B and the smallest receding velocity plus B.
+Changing s by d shifts every prediction by d, so the optimized error
+changes by at most |d|. Subtracting the half-width of a search interval
+from the lower estimate at the midpoint bounds the error from below
+throughout the interval. Subdivide the interval with the smallest bound.
+The upper bound uses predictions evaluated at an explicit feasible
+profile. The JSON field spherical_halo_mismatch retains both bounds,
+the feasible velocity and profile, and the ordered radii. A gap above
+0.001 km/s after 512 subdivisions returns loose_bounds. The tolerance
+controls optimization accuracy only.
+
+The [analytic examples](../../tools/test_ngc1744_halo_bound.py) include
+two rings with opposite offsets of 5 km/s and equal projected rotation
+speeds. Independent systemic velocities fit exactly. One common velocity
+requires a maximum correction of at least 5 km/s. For zero baryonic
+force, unit projection, radii 1 and 4 kpc and symmetric speeds 100 and
+20 km/s, nonnegative shell mass requires the inner speed to be at most
+twice the outer speed. The minimum correction is 20 km/s.
+
+The direct cold NFW prediction should admit zero error. The beam cases
+compare smoothed velocities against intrinsic forces to measure false
+discrepancies. The optimum measures sensitivity to bounded velocity
+changes under fixed baryons, geometry and rotation sign. A nonzero value
+has no assigned significance. Streaming, an asymmetric halo or a poorly
+measured gas distribution can also produce a mismatch. The signed
+velocity contrast remains the primary statistic. No observed NGC 1744
+velocity or evolved zoom output entered the software tests.

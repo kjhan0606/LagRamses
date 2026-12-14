@@ -72,7 +72,7 @@ def apertures():
     return np.stack((rays,-rays))
 
 
-def transfer(points,flux,planes,morph,report,cov,flow=None,fields=None):
+def transfer(points,flux,planes,morph,report,cov,flow=None,fields=None,halo_bounds=None):
     flow = flow or Streaming(0.,0.,None)
     targets = apertures()
     intrinsic,_,baryons = velocities(targets.reshape(-1,2),planes,morph,report,flow,with_baryons=True)
@@ -87,6 +87,7 @@ def transfer(points,flux,planes,morph,report,cov,flow=None,fields=None):
 
     edge = fraction(outside)
     curves = {}
+    predictions = []
     missing = {}
     for model,vel in speeds.items():
         invalid = ~np.isfinite(vel)
@@ -94,10 +95,16 @@ def transfer(points,flux,planes,morph,report,cov,flow=None,fields=None):
         los = smooth(points,flux,np.where(invalid,0.,vel),targets,cov)
         los[missing[model]>0] = np.nan
         direct = intrinsic[model].reshape(targets.shape[:-1])
+        predictions.extend([(model,"direct",direct),(model,"beam",los)])
         nulls[model] = {mode:list(systemic_null(values,baryons))
                         for mode,values in (("direct",direct),("beam",los))}
         curves[model] = (list(contrasts(direct,0.)),
                          list(contrasts(los,0.)))
+    if halo_bounds is not None:
+        from ngc1744_halo_bound import forecast as halo_forecast
+        complete = np.isfinite(edge).all(axis=(0,2))
+        halo_bounds.append(dict(morphology=morph,sigma_kms=flow.sigma_kms,radial_kms=flow.radial_kms,
+                                **halo_forecast(complete,baryons,predictions)))
     for control in ("nfw","local"):
         for i,(q0,q1,c0,c1) in enumerate(zip(*curves["qumond"],*curves[control],strict=True)):
             rings = [i,i+2,i+4]
@@ -163,13 +170,15 @@ if __name__ == "__main__":
         scenarios = [(s,v) for s in dict.fromkeys([0.,args.sigma])
                      for v in dict.fromkeys([0.,args.flow_amplitude,-args.flow_amplitude])]
         fields = {}
+        halo_bounds = []
         rows = []
         for morph in ("resolved","circular"):
             for sigma,v in scenarios:
                 flow = Streaming(sigma,v,gradient)
-                rows.extend(transfer(points,gas["hi_msun"],planes,morph,report,cov,flow,fields))
+                rows.extend(transfer(points,gas["hi_msun"],planes,morph,report,cov,flow,fields,halo_bounds))
         weights,valid = beam_weights(points,gas["hi_msun"],apertures(),cov)
         result = forecast(rows,points,weights,valid,beams["r00_t00"])
+        result["spherical_halo_mismatch"] = halo_bounds
         from ngc1744_sampling import stress
         stress(result,points,gas["hi_msun"],apertures(),cov,beams["r00_t00"],
                {k:np.asarray(v) for k,v in fields.items()})

@@ -87,8 +87,13 @@ class BeamTransferTest(unittest.TestCase):
     def test_null_in_transfer(self):
         points = np.mgrid[-240:241:5,-150:151:5].reshape(2,-1).T
         self.planes["resolved_newton"][0] += 1.e-11
+        bounds = []
         result = list(transfer(points,np.ones(len(points)),self.planes,"resolved",
-                               self.report,np.diag([100.,180.])))
+                               self.report,np.diag([100.,180.]),halo_bounds=bounds))
+        self.assertEqual(len(bounds[0]["cases"]),6)
+        direct = {row["model"]:row for row in bounds[0]["cases"] if row["sampling"]=="direct"}
+        self.assertLessEqual(direct["nfw"]["upper_kms"],.001)
+        self.assertGreater(direct["qumond"]["lower_kms"],.01)
         nfw = [r for r in result if r["control"]=="nfw"]
         self.assertEqual(len(nfw),9)
         for row in nfw:
