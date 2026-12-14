@@ -379,8 +379,45 @@ reality floor and recompute the full mixed velocities. The midpoint
 of the extreme residuals gives the optimum offset for this example.
 Only the upper bound uses the intrinsic velocities as a seed. Bounds
 are numerical estimates under the adopted beam and fixed baryons.
-A zero lower bound alone is inconclusive. A positive lower bound tests
-the entire cold spherical model, including circular motion. It cannot
+A zero lower bound alone is inconclusive. A positive lower bound on the full mismatch tests the entire cold
+spherical model, including circular motion. That bound alone cannot
 isolate shell ordering or exclude hydrodynamic ΛCDM. The fixed-field
 transfer reports this comparison only for zero dispersion and radial
 flow. For zoom gas velocities, the comparator still assumes cold orbits.
+
+### Separating the shell constraint after beam mixing
+
+The forward report now also fits one independent nonnegative mass per
+distinct illuminated source radius. Each fit retains a single systemic
+velocity, the same sky positions and flux weights, and the same signed
+baryon field. Exact equality of sampled radii ties the mass across
+azimuths. Nearly equal radii remain separate, so the relaxed fit can
+allow very rapid variations.
+
+For the independent fit let D be the minimum B over each radius.
+Use x = sqrt(GM + D) and x ≥ sqrt(max(0,D)). The difference
+sqrt(x²+B−D) − x is nonnegative and largest at this lower limit.
+The sparse linear relaxation becomes exact for an azimuthally constant
+B on each radius. For the ordered fit, a second relaxation uses
+t² = GM + C when the common median C of the tracer B values is positive.
+Subtract C from B in the correction and raise the floor on t accordingly.
+Both parameterizations preserve ordering. Take the larger lower bound.
+Recompute the actual mixed velocities for trial masses from the linear
+solutions as well as those inferred from the intrinsic velocities.
+Only feasible profiles contribute upper bounds.
+
+The ordering cost is the difference of the two optimum maximum absolute
+LOS residuals, in km/s. Subtract opposite interval endpoints and clip at
+zero. The numerical lower bounds include a downward allowance of
+0.000001 km/s. This allowance is unrelated to observational uncertainty.
+An interval spanning zero can reflect weak bounds. The test assumes
+a cold disc and the specified source and beam. Real gas requires separate
+controls for pressure, streaming and uncertainties in the baryon field.
+
+Two analytic software tests distinguish the effects. Mixing the 100 and
+20 km/s circular speeds at 1 and 4 kpc with the same 90/10 weights
+gives a shell cost of 16 sin(62°) km/s even with a common baryon
+contribution B of 900 kpc (km/s)². In a second test, opposite-sector
+midpoints differ by 10 km/s between two rings. Both fits require a
+5 km/s correction, and the shell cost is zero. Neither example uses
+observed velocities.

@@ -32,11 +32,11 @@ class ForwardHalo(unittest.TestCase):
         # maximal positive ratio is 1.9/1.1. Mixed speeds are 92 and 28.
         expected = self.s*(1.1*92.-1.9*28.)/3.
         fit = bracket(self.w,self.xy,np.zeros(4),source,self.w@source-530.)
-        self.assertAlmostEqual(fit["lower_kms"],expected,places=7)
-        self.assertGreaterEqual(fit["upper_kms"],expected-1.e-10)
+        self.assertAlmostEqual(fit["lower_kms"],expected,delta=1.1e-6)
+        self.assertAlmostEqual(fit["upper_kms"],expected,places=7)
         # Even a different feasible seed cannot change the lower bound.
         other = bracket(self.w,self.xy,np.zeros(4),source*2,self.w@source)
-        self.assertAlmostEqual(other["lower_kms"],expected,places=7)
+        self.assertAlmostEqual(other["lower_kms"],expected,delta=1.1e-6)
 
     def test_signed_baryons_and_cross_axis_mixing(self):
         rng = np.random.default_rng(1744)
@@ -61,3 +61,31 @@ class ForwardHalo(unittest.TestCase):
         source = self.s*np.array([100.,50.,-100.,np.nan])
         fit = bracket(eye(4,format="csr")[:3],self.xy,np.zeros(4),source,source[:3])
         self.assertLess(fit["upper_kms"],1.e-10)
+
+    def test_shell_cost_at_nonzero_baryon_mass(self):
+        # Constant positive B adds a common offset to GM. At the optimum
+        # the implied total GM exceeds B on both rings.
+        r = np.array([1.,4.,1.,4.])
+        g = 900.*1.e6/(r**2*M_PER_KPC)
+        source = self.s*np.array([100.,20.,-100.,-20.])
+        expected = self.s*16.
+        for seed in (source,source*0):
+            fit = bracket(self.w,self.xy,g,seed,self.w@source+1200.)
+            self.assertLess(fit["independent_radius_masses"]["upper_kms"],1.e-9)
+            cost = fit["ordering_cost_kms"]
+            self.assertTrue(cost["resolved_positive"])
+            self.assertAlmostEqual(cost["lower"],expected,delta=1.1e-6)
+            self.assertAlmostEqual(cost["upper"],expected,delta=1.e-8)
+
+    def test_shared_radius_asymmetry_does_not_require_shell_cost(self):
+        # Pair midpoints differ by 10 km/s, forcing a 5 km/s residual
+        # even with independent masses. The circular speeds themselves
+        # satisfy the cumulative mass constraint.
+        source = self.s*np.array([60.,40.,-60.,-40.])
+        target = source+np.array([10.,0.,10.,0.])
+        fit = bracket(eye(4,format="csr"),self.xy,np.zeros(4),source,target)
+        for item in (fit,fit["independent_radius_masses"]):
+            self.assertAlmostEqual(item["lower_kms"],5.,delta=1.1e-6)
+            self.assertAlmostEqual(item["upper_kms"],5.,delta=1.e-8)
+        self.assertFalse(fit["ordering_cost_kms"]["resolved_positive"])
+        self.assertLess(fit["ordering_cost_kms"]["upper"],1.1e-6)
