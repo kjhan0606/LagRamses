@@ -64,6 +64,36 @@ class SourceTest(unittest.TestCase):
                 np.testing.assert_allclose(axis@data.sum(0)/totals,[x*KPC_PER_ARCSEC,0],atol=1e-11)
                 np.testing.assert_allclose(axis@data.sum(1)/totals,[-4*KPC_PER_ARCSEC,600*KPC_PER_ARCSEC])
 
+    def test_fixed_stellar_mass_across_centres(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root/"apertures.csv").write_text(
+                "aperture_semimajor_arcsec,p3_corrected_mJy,area_restored_mJy\n199.5,9,6\n")
+            for centre, flux, offset in [("P3", [1.,7.], 3.), ("HI", [-1.,5.], 0.)]:
+                np.savez(root/f"{centre}_light.npz",major_arcsec=[-5.,5.],minor_arcsec=[0.,0.],
+                         mean=flux,mean_circular=np.full(2,np.mean(flux)),origin_in_hi_disc_arcsec=[offset,0.])
+            fine = root/"r00_t00.npz"
+            np.savez(fine,major_arcsec=[0.],minor_arcsec=[0.],distance_mpc=9.3,
+                     hi_msun=[1.e7],annular_hi_msun=[1.e7])
+            out = root/"out"
+            prepare(SimpleNamespace(light=root,gas=root,output=out,centre="HI",stellar_mass_from="P3",
+                aligned=False,config="r00_t00",fill="mean",aperture=199.5,ml=.5,sky_sigma=0))
+            source = out/"sources.json"
+            report = json.loads(source.read_text())
+            self.assertAlmostEqual(report["native_stellar_msun"]/LSUN_PER_MJY,3.)
+            self.assertAlmostEqual(report["stellar_mass_msun"]/LSUN_PER_MJY,6.)
+            fixed = gas_pair(source,fine,dict(source_sha256=sha256(source)))["fixed"]
+            self.assertEqual(fixed["stellar_mass_centre"],"P3")
+            self.assertAlmostEqual(fixed["stellar_scale"],2.)
+            for name in ("P3_light.npz","HI_light.npz"):
+                self.assertEqual(fixed["stellar_inputs"][name],sha256(root/name))
+            axis = (np.arange(SIZE)+.5-SIZE/2)*PITCH
+            for name,x in [("resolved",5.),("circular",0.)]:
+                data = np.loadtxt(out/f"{name}_disc_map_code.dat.gz",skiprows=2).reshape(SIZE,SIZE,2)
+                mass = data*UNIT_DENSITY*UNIT_LENGTH_CM**3/SIZE**2/SOLAR_MASS_G
+                np.testing.assert_allclose(mass.sum(axis=(0,1)),[6*LSUN_PER_MJY,1.e7*HELIUM_FACTOR])
+                self.assertAlmostEqual(axis@mass[:,:,0].sum(0)/mass[:,:,0].sum(),x*KPC_PER_ARCSEC)
+
     def test_shifted_aperture_and_signed_flux(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

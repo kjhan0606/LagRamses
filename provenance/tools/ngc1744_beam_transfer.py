@@ -32,6 +32,8 @@ def gas_pair(source, tracer, report, coarse_source=False):
         raise ValueError("Gas source or tracer differs from the source archive")
     fixed = {key:meta[key] for key in ("centre","aligned","fill","ml","aperture_arcsec",
              "sky_sigma","stellar_mass_msun","distance_mpc","helium_factor","flux_factor")}
+    fixed["stellar_mass_centre"] = meta.get("stellar_mass_centre",meta["centre"])
+    fixed["stellar_scale"] = meta.get("stellar_scale",1.)
     fixed["stellar_inputs"] = {k:v for k,v in meta["inputs"].items()
                                if k not in ("r00_t00.npz","r10_t00.npz")}
     return dict(gravity_config=config, tracer_config="r00_t00",fixed=fixed,

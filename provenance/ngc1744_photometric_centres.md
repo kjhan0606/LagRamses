@@ -32,3 +32,35 @@ gradients, foreground subtraction, intrinsic asymmetry and differences
 in interpolation can affect the result. Lower asymmetry alone does not
 identify the dynamical centre. Retain both centre choices for tests of
 the predicted force before examining independent velocity data.
+
+## Separate translation, reconstruction and mass
+
+Use the same gas gravity map, gas mass, fine tracer, heights, mesh,
+sky shift, aperture, mask fill and stellar M/L throughout a comparison.
+The gas origin and the sampling positions stay fixed. Use the same
+resolved or circular stellar representation on both sides of each pair.
+
+| Case | Source arguments | Stellar mass |
+| --- | --- | --- |
+| A | `--centre P3` | native P3 |
+| B | `--centre P3 --aligned` | native P3 |
+| C | `--centre HI --stellar-mass-from P3` | matched to A |
+| D | `--centre HI` | native H I centred |
+
+A to B translates the same stellar map to the gas origin before grid
+deposition. B to C changes the reconstruction at a common origin and
+mass, including the outer footprint, mask filling and annular averaging.
+C to D changes the stellar normalization alone at the source level.
+The stellar mass also sets the NFW halo parameters, so the last step
+changes the halo prediction as well. For each force component or signed
+contrast, the successive differences telescope to D minus A. The split
+depends on the chosen path for a nonlinear response. Compare signed
+values before taking absolute differences or computing norms.
+
+The optional scale multiplies both stellar grids after nonnegative
+redistribution and before either gravity solve. The target includes
+all stellar pixels inside 208 arcsec of the reference centre under
+the same photometric calibration. The scale is a sensitivity control.
+The nominal M/L and aperture correction in sources.json precede the
+extra multiplier stellar_scale. Both input map hashes travel with
+the matched case. Native normalization remains the default.

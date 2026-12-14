@@ -92,8 +92,24 @@ def prepare(args):
     correction = float(row["p3_corrected_mJy"])/restored
     if not np.isfinite([correction,args.ml]).all() or min(correction,args.ml) <= 0:
         raise ValueError("Invalid stellar normalization")
+    factor = correction*args.ml*LSUN_PER_MJY
+    star_norm = getattr(args,"stellar_mass_from",None) or args.centre
+    if star_norm not in ("HI","P3"):
+        raise ValueError("Unknown stellar mass reference")
     with np.load(star) as light:
-        grids, info = stars(light,args.fill,args.aligned,correction*args.ml*LSUN_PER_MJY,pixel_shift)
+        grids, info = stars(light,args.fill,args.aligned,factor,pixel_shift)
+    native_star = float(grids["resolved"].sum())
+    target_star = native_star
+    if star_norm != args.centre:
+        # Match the complete truncated disc, using the same sky, fill and calibration.
+        reference = args.light/f"{star_norm}_light.npz"
+        inputs.append(reference)
+        with np.load(reference) as light:
+            ref_grids, _ = stars(light,args.fill,False,factor,pixel_shift)
+        target_star = float(ref_grids["resolved"].sum())
+    for grid in grids.values():
+        grid *= target_star/native_star
+        np.testing.assert_allclose(grid.sum(),target_star,rtol=1e-11,atol=0.)
     with np.load(gas) as hi:
         if float(hi["distance_mpc"]) != DISTANCE_MPC:
             raise ValueError("Gas distance mismatch")
@@ -117,7 +133,9 @@ def prepare(args):
     report = dict(centre=args.centre, aligned=args.aligned, fill=args.fill, config=args.config,
                   ml=args.ml, aperture_arcsec=args.aperture, flux_factor=correction,
                   luminosity_per_mJy=LSUN_PER_MJY, helium_factor=HELIUM_FACTOR, distance_mpc=DISTANCE_MPC,
-                  star_cutoff_arcsec=208, stellar_mass_msun=float(grids["resolved"].sum()),
+                  star_cutoff_arcsec=208, stellar_mass_msun=target_star,
+                  stellar_mass_centre=star_norm, native_stellar_msun=native_star,
+                  stellar_scale=target_star/native_star,
                   mass_config=normalization, native_gas_msun=native, gas_scale=target/native,
                   gas_mass_msun=float(g.sum()), box_kpc=BOX_KPC, pitch_kpc=PITCH, size=SIZE,
                   unit_density=UNIT_DENSITY, unit_length_cm=UNIT_LENGTH_CM,
@@ -137,6 +155,8 @@ if __name__ == "__main__":
     for name in ("light","gas","output"):
         parser.add_argument(name,type=Path)
     parser.add_argument("--centre",choices=["HI","P3"],required=True)
+    parser.add_argument("--stellar-mass-from",choices=["HI","P3"],
+                        help="Match the stellar mass within 208 arcsec of the selected reference centre")
     parser.add_argument("--aligned",action="store_true")
     parser.add_argument("--fill",choices=["harmonic","mean"],required=True)
     parser.add_argument("--config",choices=CONFIGS,required=True)
