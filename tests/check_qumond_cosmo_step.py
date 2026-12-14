@@ -156,7 +156,7 @@ def record_energy(ledger, step, phase, previous_internal, old_internal, new_inte
     ledger["kicks"] += new_internal-old_internal
 
 
-def check_case(path, steps, dt, cooling=False, require_clock=False, ledger=None, *, external_y=.5):
+def check_case(path, steps, dt, cooling=False, require_clock=False, ledger=None, *, external_y=.5, parent=None):
     log = (path / "run.log").read_text()
     assert "Run completed" in log and "IC/namelist omega_b consistent" in log
     assert log.count("RAR_QUMOND_EVOLVE_END_V1") == steps and not list(path.glob("output_*"))
@@ -172,17 +172,21 @@ def check_case(path, steps, dt, cooling=False, require_clock=False, ledger=None,
     tau_interval = quad(lambda v: 1/(v**3*np.sqrt(om/v**3+(1-om-ol)/v**2+ol)), a[0], a[-1])[0]
     np.testing.assert_allclose(tau_interval, steps*dt, rtol=.02)
     init = states[0]
-    assert set(init[:, 1]) == {3, 4, 5}
+    assert set(init[:, 1]) == ({3, 4, 5} if parent is None else {4, 5})
     volume = init[:, 5]**3
     np.testing.assert_allclose(volume.sum(), 1., rtol=0., atol=2e-14)
-    expected_delta = (.12*np.cos(2*np.pi*init[:, 2])+.04*np.sin(2*np.pi*init[:, 3]))*np.sinc(init[:, 5])
-    np.testing.assert_allclose(init[:, 6], (1+expected_delta)*OMEGA/om, rtol=1e-8)
+    if parent is None:
+        box_mpc = BOX_MPC
+        expected_delta = (.12*np.cos(2*np.pi*init[:, 2])+.04*np.sin(2*np.pi*init[:, 3]))*np.sinc(init[:, 5])
+        np.testing.assert_allclose(init[:, 6], (1+expected_delta)*OMEGA/om, rtol=1e-8)
+    else:
+        box_mpc = parent(init)
     model_q = path.name.startswith("qumond")
     mass = []
     for scale, coeffs, state in zip(a, constants, states):
         np.testing.assert_array_equal(state[:, :6], init[:, :6])
         p = 1.5*om*scale
-        a0 = 1.2e-8*3.08e24*scale**3/(1e12*h*(BOX_MPC*h/100)) if model_q else 0.
+        a0 = 1.2e-8*3.08e24*scale**3/(1e12*h*(box_mpc*h/100)) if model_q else 0.
         np.testing.assert_allclose(coeffs, [p, a0, 0., a0*external_y, 0.], rtol=2e-12, atol=0.)
         if model_q:
             assert np.linalg.norm(state[:, 9]) > 0.

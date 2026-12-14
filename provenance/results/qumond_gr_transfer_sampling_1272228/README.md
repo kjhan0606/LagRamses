@@ -260,3 +260,37 @@ file hashes and writes no field dumps. No namelist, time loop, dark
 particles or gravity solver enters the test. The full parent check
 remains pending. A pass would test gas ingestion only, independently
 of the upstream white noise replay.
+
+### Matched gravity evolution from the GR gas seed
+
+The [paired job](../../tools/qumond_parent_step.sbatch) takes one full
+revision. The solver is the archived CPU executable from 1747147.
+The [projection and comparison](../../../tests/check_qumond_parent_step.py)
+use the same four baryon-only GRAFIC fields from 1260246 for both
+gravity laws. The job rescales the amplitudes to the common primordial
+power and applies the Q branch velocity multiplier once. It removes DC
+and retains integer wavevectors of length at most seven on the 25 Mpc/h
+box. Both levels resolve the selected modes up to 1.7593 h/Mpc.
+Block averaging on aligned cells produces 32 cubed and 16 cubed
+volume averages of density contrast and each linear velocity component.
+The projection does not conserve nonlinear density-weighted momentum.
+The central four cells along each coarse axis define the refinement
+mask. Verify the realized mesh by covering every fine cell exactly once
+and reading the input density at each leaf.
+
+The control uses baryons only, a common Lambda background, zero external
+field, monatomic adiabatic gas and no active sources. Run Newtonian and
+QUMOND gravity for two steps of 0.02 and four steps of 0.01 in
+supercomoving time. Compare the volume norms and directions of the
+signed differences at a common scale factor. Require a shared initial
+Newtonian potential and density, mass conservation, positive internal
+energy, matching gravity kicks and the correct physical acceleration
+scale. A stable difference would isolate the response to gravity on
+the prescribed mesh. Spatial convergence, AMR boundary effects,
+relativistic MOND growth and a comparison with CDM remain open.
+
+One Grammar CPU, 8 GiB, 15 minutes. Reserve 2 GiB for restricted
+inputs, logs, leaf states and kick tables. No RAMSES dumps or backups.
+Each effective namelist uses noutput=1, aout=1.1, tout=1d100 and both
+periodic intervals at 1000000000. The launch log records all four
+absolute paths and available storage. No archived ICs are modified.
