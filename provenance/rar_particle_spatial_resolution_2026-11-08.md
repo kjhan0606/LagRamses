@@ -131,3 +131,40 @@ establish precision live-galaxy readiness.
 Compact results, including the rejected sparse reconstruction trial, are
 in `provenance/results/rar_particle_spatial_1279309/`. Exact executed
 scripts and raw fields remain at the remote paths recorded there.
+
+## Fixed clouds within a refined region
+
+The composite particle and physical sink paths now allow a user-selected
+cube narrower than one base cell. The default width remains one base
+cell. The existing environment settings are RAR_NATIVE_PARTICLE_CLOUD_WIDTH
+and RAR_NATIVE_SINK_CLOUD_WIDTH in mesh coordinates. A fixed coordinate
+width scales with the expansion factor in physical units in a comoving box.
+
+A width must span at least the finest active leaf and cannot exceed the
+box. Each positive overlap must also have a leaf width no larger than the
+cloud. The shared octree traversal enforces this second condition on every
+assignment, including after drift and across periodic boundaries. A
+violation stops the calculation before publishing a new field. A zero
+volume contact is allowed. Do not assume that a star born outside the
+fine patch or migrating out of it will pass this check. There is no
+automatic resizing. The original volume weights, normalization and
+transpose force gather are unchanged. The BH gathers from the same
+published field as the gas. Its donor sampling proxies provide no extra
+gravity source.
+
+The [compiled unit test](../tests/test_qumond_cloud_width.py) uses the
+actual traversal with synthetic mesh storage. In a two-level mesh a
+width of 1/8 deposits equally in eight fine cells at the patch centre
+and in four cells when tangent to the edge. A width of 1/4 assigns
+half its mass to each resolution across the boundary. Moving the narrow
+cloud into a coarse neighbour by 0.0001 box lengths fails both directly
+and across a periodic face. The test uses GNU Fortran with runtime checks.
+The three modified modules also compiled with Intel ifx after rebuilding
+the current poisson_commons module alongside dependencies from Grammar
+1747147. Its archived Poisson module predates the two PIC switches.
+
+These checks cover geometry and compilation. The earlier measured
+self-accelerations apply to the widths used in those runs. A linked
+evolution with narrower clouds still needs a force and trajectory
+comparison at fixed width across meshes. The existing restrictions on
+cosmological sinks, dynamic meshes and feedback remain in force.

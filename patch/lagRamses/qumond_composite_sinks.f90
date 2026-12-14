@@ -49,8 +49,8 @@ contains
           if(ios/=0)call fail('invalid physical cloud width')
        endif
        if(.not.ieee_is_finite(cloud_width))call fail('nonfinite physical cloud width')
-       if(cloud_width<mesh%box*0.5d0**levelmin.or.cloud_width>mesh%box) &
-            call fail('physical sink cloud must span at least a base cell and at most the box')
+       if(cloud_width<minval(mesh%width).or.cloud_width>mesh%box) &
+            call fail('physical sink cloud must span at least a finest cell and at most the box')
        domain_width=mesh%box;displacement_limit=0.5d0*minval(mesh%width)
     endif
     source_x=-huge(1d0);accel=0d0;initialized=.true.

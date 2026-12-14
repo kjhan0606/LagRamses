@@ -109,8 +109,8 @@ contains
        if(ios/=0)call fail('invalid particle cloud width setting')
     endif
     if(.not.ieee_is_finite(cloud_width))call fail('nonfinite particle cloud width')
-    if(cloud_width<mesh%box*0.5d0**levelmin.or.cloud_width>mesh%box) &
-         call fail('particle cloud width must span at least a base cell and at most the domain')
+    if(cloud_width<minval(mesh%width).or.cloud_width>mesh%box) &
+         call fail('particle cloud width must span at least a finest cell and at most the domain')
     domain_width=mesh%box
     displacement_limit=0.5d0*minval(mesh%width)
     endif

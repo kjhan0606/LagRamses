@@ -74,6 +74,9 @@ contains
          else
             index=lookup(cell)
             if(index<=0)call fail('cloud reached a leaf outside the native mesh')
+            ! A fixed sub-base cloud must remain resolved everywhere it deposits.
+            ! Check each publication, including periodic images after drift.
+            if(width<mesh%width(index))call fail('cloud overlaps a leaf wider than its fixed width')
             if(nweight==size(leaf))then
                allocate(new_leaf(2*size(leaf)),new_weights(2*size(weights)))
                new_leaf(1:nweight)=leaf;new_weights(1:nweight)=weights
