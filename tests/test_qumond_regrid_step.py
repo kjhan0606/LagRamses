@@ -14,6 +14,7 @@ def stage_receipts(run):
     base = np.zeros((8, 13))
     base[:, 0], base[:, 1] = np.arange(1, 9), 1
     base[:, 2:5], base[:, 5], base[:, 6] = (ix + .5) / 2, .5, 1
+    base[:, 10] = .001
     refined = base.copy()
     refined[:, 0], refined[:, 1] = np.arange(9, 17), 2
     refined[:, 2:5], refined[:, 5] = (ix + .5) / 4, .25
@@ -30,7 +31,7 @@ def stage_receipts(run):
         with prefix.with_name(prefix.name + "_leaf.tsv").open("w") as stream:
             stream.write(header)
             np.savetxt(stream, cells)
-        lines.append(f"RAR_QUMOND_PUBLICATION_V1 {step} {clock} {len(cells)} 10 10 1e-11 2e-11 0 0 1")
+        lines.append(f"RAR_QUMOND_PUBLICATION_V1 {step} {clock} {len(cells)} 10 10 1e-11 2e-11 0 0 {cells[0,10]}")
         publication += 1
 
     current = base.copy()
@@ -70,6 +71,19 @@ def stage_receipts(run):
 
 
 class QumondRegridVerifierTest(unittest.TestCase):
+    def test_inconsistent_gravity_publication(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            stage_receipts(run)
+            log = run / "run.log"
+            text = log.read_text()
+            log.write_text(text.replace("0 0 0.001", "0 0 0.002", 1))
+            with self.assertRaisesRegex(AssertionError, "Field RMS"):
+                verify(run)
+            log.write_text(text.replace("0.04 1 0 8 15", "0.04 2 1 8 15"))
+            with self.assertRaisesRegex(ValueError, "Physical mesh"):
+                verify(run)
+
     def test_native_receipt_shape_and_rejection_of_a_stale_next_kick(self):
         with tempfile.TemporaryDirectory() as tmp:
             run = Path(tmp)
@@ -108,6 +122,9 @@ class AccelerationTest(unittest.TestCase):
             after[(2,i,j,k)] = np.array([1.,(-1.)**i,0.])/64
         stats = force_change(before,after)
         self.assertEqual(stats["refined"]["rms_change_code"],0.)
+        self.assertEqual(stats["refined"]["fine_partition_rms_change_code"], 1.)
+        self.assertAlmostEqual(stats["all"]["fine_partition_rms_change_code"], np.sqrt(5))
+        self.assertEqual(force_change(after,before)["coarsened"]["fine_partition_rms_change_code"], 1.)
         self.assertEqual(stats["unchanged"]["rms_change_code"],3.)
         self.assertIsNone(stats["unchanged"]["rms_change_over_before"])
         self.assertAlmostEqual(stats["all"]["rms_change_code"],3/np.sqrt(2))

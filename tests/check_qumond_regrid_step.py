@@ -8,7 +8,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "provenance/tools"))
-from rar_amr_remap_inventory import compare, integrate_on_common_cells, read_leaf_table
+from rar_amr_remap_inventory import compare, integrate_on_common_cells, parent, read_leaf_table
 
 
 def records(lines, tag, count):
@@ -39,6 +39,11 @@ def read_field(path, expected):
     if data.shape != (int(expected[2]), 13) or not np.isfinite(data).all() or np.any(data[:, 6] <= 0.):
         raise ValueError(f"Malformed or nonphysical leaf state in {path}")
     np.testing.assert_allclose(np.sum(data[:, 5]**3), 1., rtol=0., atol=1e-14)
+    rms = np.sqrt(data[:, 5]**3 @ np.sum(data[:, 10:13]**2, axis=1))
+    if rms <= 0.:
+        raise ValueError("Missing gravitational acceleration in the gas wave")
+    np.testing.assert_allclose(rms, expected[9], rtol=1e-12, atol=0.,
+                               err_msg="Field RMS differs from publication")
     coords = np.column_stack((data[:, 1], np.rint(data[:, 2:5] / data[:, 5, None] - .5)))
     leaves = set(map(tuple, coords))
     if len(leaves) != len(data) or len(np.unique(data[:, 0])) != len(data):
@@ -69,6 +74,21 @@ def force_change(before, after):
     new = integrate_on_common_cells(after,before)
     if old.keys()!=new.keys():
         raise ValueError("Missing common acceleration volumes")
+    # On the finer partition hold the coarse acceleration constant.
+    # Sum squared differences before any cancellation within a parent.
+    squared = dict.fromkeys(old, 0.)
+    for fine, other in ((before, after), (after, before)):
+        for key, integral in fine.items():
+            if fine is after and key in before:
+                continue
+            region = key
+            while region not in other and region[0] > 0:
+                region = parent(region)
+            if region not in other:
+                continue
+            vol = 2.**(-3*key[0])
+            delta = integral/vol - other[region]*2.**(3*region[0])
+            squared[region] += vol * (delta @ delta)
     report = {}
     for name,subset in (("refined",before.keys()-after.keys()),
                         ("coarsened",after.keys()-before.keys()),
@@ -82,7 +102,8 @@ def force_change(before, after):
         change = np.linalg.norm(right-left,axis=1)
         rms = np.sqrt((volume@change**2)/volume.sum())
         scale = np.sqrt((volume@np.sum(left**2,axis=1))/volume.sum())
-        report[name] = dict(regions=len(keys),volume=float(volume.sum()),rms_change_code=float(rms),
+        fine_rms = np.sqrt(sum(squared[key] for key in keys)/volume.sum())
+        report[name] = dict(fine_partition_rms_change_code=float(fine_rms), regions=len(keys),volume=float(volume.sum()),rms_change_code=float(rms),
                             max_change_code=float(change.max()),rms_change_over_before=float(rms/scale) if scale else None)
     return report
 
@@ -165,8 +186,13 @@ def verify(run):
                    for item in remap["fields"].values()]
         if any(change is None or change > 1e-12 for change in changes):
             raise ValueError("Local remap conservation failed")
+        jump = force_change(acceleration["before"], acceleration["after"])
+        for name, count in (("refined", created), ("coarsened", destroyed)):
+            regions = jump[name]["regions"] if jump[name] else 0
+            if regions != count:
+                raise ValueError("Physical mesh change disagrees with grid counts")
         measured.append(dict(step=int(step), time=time,
-                             acceleration=force_change(acceleration["before"],acceleration["after"]),
+                             acceleration=jump,
                              grids_created=int(created), grids_destroyed=int(destroyed),
                              leaves_before=int(old_count), leaves_after=int(new_count), faces_after=len(faces), maximum_local_inventory_residual=max(changes)))
         update_index += 1

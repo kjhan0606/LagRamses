@@ -154,3 +154,16 @@ of gas within a common volume. A common-volume average can cancel
 opposite fine-scale changes. The statistic measures a jump at fixed
 time, not the error against a continuum solution. The current
 noncosmological test does not establish convergence during expansion.
+
+For this two-level wave test, the verifier also counts the physical
+parent volumes refined and coarsened separately and checks each count
+against the native grid transactions. Every exported field must have
+positive volume-weighted RMS acceleration matching the solver log to
+relative tolerance 1e-12. This requirement is specific to this perturbed
+wave. A homogeneous periodic box could have zero acceleration.
+
+The fine_partition_rms_change_code statistic holds each coarse vector
+constant over its children and averages squared differences on the finer
+partition. It therefore includes subcell structure. Equal and opposite
+unit changes across siblings give RMS 1 here and 0 after vector averaging.
+Neither measure alone establishes an error bound on the force.
