@@ -795,3 +795,32 @@ clock choice, threaded argument passing and integrator. Three unequal
 visits reproduce the parent integral and a separate Simpson estimate.
 The complete MPI solver, actual thermal energy response and timestep
 convergence still require matched runs with an isolated new build.
+
+### Matched clock build and reader protocol
+
+Use lcdm_g434_clock_build.sbatch with the full runner revision on Grammar.
+The isolated checkout uses reader d6a7f13 and replaces only
+patch/cuRamses/cooling_fine.kjhan.f90 with the file from 423a03b.
+The old binary lacks the clock switch. Later revisions also changed
+the initial cell mapping, so the baseline reader stays fixed here.
+The build stores applied.patch, both revisions and the binary checksum
+under builds/g434_clock_JOB. Successful compilation alone establishes
+no numerical result.
+
+For each separately authorized first-step run, pass the following
+arguments to lcdm_g434_l12_density_reader.sbatch on Grammar.
+
+    --clock-endpoint FULL_READER_SCRIPT_REVISION 1746560 BUILD_JOB BINARY_SHA256
+    --clock-integrated FULL_READER_SCRIPT_REVISION 1746560 BUILD_JOB BINARY_SHA256
+
+Use the same build, digest and script revision for both. Both modes
+request zero snapshots and backups. Keep the effective namelists and
+selected input digests identical. Both runs use metal-free equilibrium
+cooling with no stars, AGN, dust or radiation transport. The integrated
+case must have 16 clock receipts at the matching thermal endpoints.
+Each fine integral must lie between the two endpoint estimates.
+Each parent must reproduce the sum of the corresponding fine durations.
+The control must have no integrated receipts. Inspect the independent
+Friedmann discrepancy under clock_audit.native_clock in thermal_pair.json.
+Compare energy only after checking identical time and leaf histories.
+No physical cooling comparison has been established by synthetic tests.

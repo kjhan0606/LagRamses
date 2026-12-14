@@ -142,6 +142,58 @@ def audit_clocks(log, summary):
                 max_abs_relative_unit_error=max(errors))
 
 
+def check_integrals(log, calls, mode):
+    from lcdm_g434_density_floor_summary import parse_record
+    from lcdm_g434_metal_pair import cooling_mesh, clocks
+    records = [parse_record(line, ("level",), ("end", "dt", "seconds", "endpoint_seconds"))
+               for line in log.splitlines() if line.lstrip().startswith("[RAR_FRW_CLOCK]")]
+    if mode == "endpoint":
+        if records:
+            raise ValueError("Integrated clock leaked into control")
+        return dict(mode=mode)
+    cooling_mesh(calls)
+    if mode != "integrated" or len(records) != len(calls):
+        raise ValueError("Missing integrated clock records")
+    ticks = clocks(log)
+    if len(ticks) != 9:
+        raise ValueError("Expected eight fine intervals")
+    hubble_seconds = 3.08e24/(67.36000061035156*1e5)
+    fine = []
+    for row, call in zip(records, calls):
+        level = row["level"]
+        end, dt = row["end"], row["dt"]
+        old, new = row["endpoint_seconds"], row["seconds"]
+        if (level != call["level"] or end != call["time_code"] or dt <= 0 or not 0 < new < old
+                or not math.isclose(old, dt*call["aexp"]**2*hubble_seconds, rel_tol=1.e-12)):
+            raise ValueError("Inconsistent cooling clock or endpoint conversion")
+        if level == 12:
+            j = len(fine)
+            # For monotone expansion the integral lies strictly between
+            # the left and right endpoint rules, even across table knots.
+            start_a = fine[-1]["aexp"] if fine else .01*(1-1.e-7)
+            row["aexp"] = call["aexp"]
+            if (new <= dt*hubble_seconds*start_a**2
+                    or float(f"{dt:.3E}") != float(ticks[j][2])
+                    or float(f"{end-dt:.5E}") != float(ticks[j][1])
+                    or (fine and abs(end-dt-fine[-1]["end"]) > 1.e-12)):
+                raise ValueError("Wrong fine interval")
+            fine.append(row)
+        else:
+            stride = 2**min(12-level, 3)
+            group = fine[-stride:]
+            if (len(group) != stride or end != group[-1]["end"]
+                    or any(not math.isclose(row[key], math.fsum(r[key] for r in group), rel_tol=1.e-11)
+                           for key in ("dt", "seconds"))):
+                raise ValueError("Parent duration disagrees with fine sum")
+    myr = 365.25*86400*1.e6
+    total = records[-1]["seconds"]/myr
+    ref = friedmann_reference([records[-1]["dt"]]*2, hubble_seconds/myr)
+    return dict(mode=mode, checked_calls=len(records), integrated_Myr=total,
+                endpoint_Myr={i: math.fsum(r["endpoint_seconds"] for r in records if r["level"]==i)/myr
+                              for i in range(8,13)},
+                integrated_over_proper_minus_one=[total/x-1 for x in reversed(ref["proper_time_Myr"])])
+
+
 def paired(reference, current, summary):
     if reference["levels"] != current["levels"] or summary["status"]!="detailed":
         raise ValueError("Changed initial gas densities, leaf counts or corrections")
@@ -170,12 +222,15 @@ if __name__=="__main__":
     parser.add_argument("root",type=Path)
     parser.add_argument("--settings",action="store_true")
     parser.add_argument("--metal",action="store_true")
+    parser.add_argument("--clock",choices=("endpoint","integrated"),default="endpoint")
     args = parser.parse_args()
     settings((args.root/"baseline.nml").read_text(),(args.root/"effective.nml").read_text(),
              metal=args.metal)
     if not args.settings:
         data = [json.loads((args.root/name).read_text()) for name in
                 ("baseline_density.json","reader_density_check.json","density_floor_summary.json")]
-        audit = audit_clocks((args.root/"run.log").read_text(),data[-1])
+        log = (args.root/"run.log").read_text()
+        audit = audit_clocks(log,data[-1])
+        audit["native_clock"] = check_integrals(log,data[-1]["thermal"]["budget"]["calls"],args.clock)
         print(json.dumps(dict(paired(*data),metal_enabled=args.metal,clock_audit=audit),
                          indent=2,allow_nan=False))

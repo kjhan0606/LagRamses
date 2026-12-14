@@ -110,6 +110,34 @@ class ThermalTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "durations disagree"):
             duration_bounds(drift)
 
+    def test_native_integrals(self):
+        from lcdm_g434_thermal_pair import check_integrals
+        from test_g434_metal_pair import ORDER, LIVE
+        hubble = 3.08e24/(67.36000061035156*1e5)
+        def a(i):
+            return .01+.0001*i
+        log = "".join(f" Fine step= {j} t= {-32+.2*j:.5E} dt= 2.000E-01 a= {a(j):.3E}\n"
+                      for j in range(9))
+        calls, rows = [], []
+        j = 0
+        for level in ORDER:
+            j += int(level == 12)
+            stride = 2**min(12-level,3)
+            end = -32+.2*j
+            dt = .2*stride
+            old = dt*hubble*a(j)**2
+            new = sum(.2*hubble*a(i-.5)**2 for i in range(j-stride+1,j+1))
+            calls.append(dict(level=level,time_code=end,aexp=a(j),leaf_updates=LIVE[level]))
+            rows.append(f"[RAR_FRW_CLOCK] level={level} end={end} dt={dt} seconds={new} endpoint_seconds={old}\n")
+        complete = log+"".join(rows)
+        self.assertEqual(check_integrals(complete,calls,"integrated")["checked_calls"],16)
+        self.assertEqual(check_integrals(log,calls,"endpoint")["mode"],"endpoint")
+        for bad,mode in [(complete,"endpoint"),(log,"integrated"),(log+"".join(rows[:-1]),"integrated"),
+                         (complete.replace(f" seconds={new} ",f" seconds={new*.9} "),"integrated"),
+                         (complete.replace(" dt=0.2 "," dt=0.3 "),"integrated")]:
+            with self.assertRaises(ValueError):
+                check_integrals(bad,calls,mode)
+
     def test_calls(self):
         ref = json.loads((BASE/"reader_density_check.json").read_text())
         calls = [dict(level=i,leaf_updates=50,heating_rhs_code=4.,cooling_rhs_code=5.,

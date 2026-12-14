@@ -31,8 +31,19 @@ thermal=0
 metal=.false.
 analysis_inputs=()
 layout_args=()
+clock_args=()
 control_args=()
 element_args=()
+clock_mode=
+export RAR_COOLING_FRW_INTEGRAL=0
+if [[ "${1:-}" == --clock-* ]]; then
+    [[ $# == 5 && $1 =~ ^--clock-(endpoint|integrated)$ && $3 == 1746560 && $4 =~ ^[1-9][0-9]*$ && $5 =~ ^[0-9a-f]{64}$ ]]
+    clock_mode=${1#--clock-}
+    clock_build=$base/builds/g434_clock_$4
+    clock_sha=$5
+    if [[ $clock_mode == integrated ]]; then export RAR_COOLING_FRW_INTEGRAL=1; fi
+    set -- --enclosing-z99-thermal "$2" "$3"
+fi
 check_group434_mass() {
     python3 -B -c 'import json,sys
 with open(sys.argv[1]) as stream:
@@ -107,6 +118,18 @@ if [[ "$#" -gt 0 ]]; then
     cmp "$0" <(git -C "$repo" show "$reader_revision:provenance/tools/lcdm_g434_l12_density_reader.sbatch")
 fi
 if (( ${#element_args[@]} )); then run_name=lcdm_g434_l12_enclosing_z99_primordial; fi
+cooling_revision=$source_revision
+if [[ -n "$clock_mode" ]]; then
+    build=$clock_build
+    executable_sha=$clock_sha
+    cooling_revision=423a03bfffe88b02e3a299721de3482cde1a0a22
+    run_name=lcdm_g434_l12_enclosing_z99_clock_$clock_mode
+    test ! -e "$build/FAILED"
+    grep -Fxq G434_CLOCK_BUILD_COMPLETE "$build/COMPLETE"
+    grep -Fxq "reader=$source_revision" "$build/revisions.txt"
+    grep -Fxq "cooling=$cooling_revision" "$build/revisions.txt"
+    clock_args+=(--clock "$clock_mode")
+fi
 root=$base/runs/${run_name}_${SLURM_JOB_ID:?}
 
 module purge
@@ -119,7 +142,7 @@ if (( detailed )); then
         "$(cat "$build/init_flow_fine.sha256")"
 fi
 if (( thermal )); then
-    test "$(git -C "$repo" show "$source_revision:patch/cuRamses/cooling_fine.kjhan.f90" | sha256sum | cut -d ' ' -f1)" = \
+    test "$(git -C "$repo" show "$cooling_revision:patch/cuRamses/cooling_fine.kjhan.f90" | sha256sum | cut -d ' ' -f1)" = \
         "$(cat "$build/cooling_fine.sha256")"
 fi
 if (( early_start )); then
@@ -136,12 +159,17 @@ else
     grep -Fxq 'generation=complete' "$ic/COMPLETE"
     field_manifest=$ic/artifacts.sha256
 fi
-grep -Fxq "commit $source_revision" "$build/source.txt"
+if [[ -z "$clock_mode" ]]; then grep -Fxq "commit $source_revision" "$build/source.txt"; fi
 free_bytes=$(df -B1 "$base" | awk 'END {print $4}')
 test "$free_bytes" -ge 536870912000
 mkdir "$root"
 trap 'touch "$root/FAILED"' ERR
 cp -p "$0" "$root/job.sbatch"
+if [[ -n "$clock_mode" ]]; then
+    cp "$build/revisions.txt" "$root/build_revisions.txt"
+    printf '%s\n' "$clock_mode" > "$root/clock_mode.txt"
+    analysis_inputs+=(build_revisions.txt clock_mode.txt)
+fi
 cp -p "$build/ramses_final3d" "$root/ramses_final3d"
 cp -p "$template" "$root/template.nml.in"
 (cd "$root" && printf '%s  %s\n' "$executable_sha" ramses_final3d "$template_sha" template.nml.in |
@@ -268,7 +296,7 @@ if (( thermal )); then
         git -C "$repo" show "$reader_revision:$reference/reader_density_check.json" > "$root/baseline_density.json"
         git -C "$repo" show "$reader_revision:$reference/effective.nml" > "$root/baseline.nml"
         git -C "$repo" show "$reader_revision:provenance/tools/lcdm_g434_thermal_pair.py" > "$root/lcdm_g434_thermal_pair.py"
-        env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python3 -B "$root/lcdm_g434_thermal_pair.py" "$root" "${layout_args[@]}" --settings
+        env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python3 -B "$root/lcdm_g434_thermal_pair.py" "$root" "${layout_args[@]}" "${clock_args[@]}" --settings
         analysis_inputs+=(baseline_density.json baseline.nml lcdm_g434_thermal_pair.py)
     fi
 fi
@@ -369,7 +397,7 @@ if (( early_start )); then
         lcdm_g434_reader_check.py geometry_z99.json > reader_density_check.json)
     analysis_artifacts+=(reader_density_check.json)
     if (( thermal )); then
-        env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python3 -B "$root/lcdm_g434_thermal_pair.py" "$root" "${layout_args[@]}" > "$root/thermal_pair.json"
+        env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python3 -B "$root/lcdm_g434_thermal_pair.py" "$root" "${layout_args[@]}" "${clock_args[@]}" > "$root/thermal_pair.json"
         env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python3 -B "$root/lcdm_g434_metal_pair.py" "$root" "${control_args[@]}" "${element_args[@]}" > "$root/scalar_inventory.json"
         analysis_artifacts+=(thermal_pair.json scalar_inventory.json)
         check_group434_mass "$root/scalar_inventory.json"
