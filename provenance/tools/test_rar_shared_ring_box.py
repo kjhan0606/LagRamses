@@ -31,7 +31,15 @@ class SharedBox(unittest.TestCase):
         json.dumps(fit,allow_nan=False)
         self.assertEqual(len(fit["radii_kpc"]),11)
         self.assertLess(fit["qumond"]["separate_floor_dex"],1.e-12)
-        self.assertGreater(fit["qumond"]["lower_dex"],1.e-5)
+        # At the two lower endpoints the residuals are a*(u-x) and b*(x-l).
+        a = -rows[0]["observation"]["weights"][-1]
+        b = rows[1]["observation"]["weights"][0]
+        lo, hi = 2*np.log10(1 + np.array([-1.,1.])/(10*np.sqrt(6.)))
+        exact = a*b*(hi-lo)/(a+b)
+        self.assertGreater(exact,1.e-5)
+        for bound in ("lower_dex","upper_dex"):
+            self.assertAlmostEqual(fit["qumond"][bound],exact,places=11)
+        self.assertAlmostEqual(fit["qumond"]["witness_shift_dex"][5],(a*hi+b*lo)/(a+b),places=10)
         self.assertEqual([s["status"] for s in fit["nfw"]],["compatible"]*2)
         # A repeated measurement cannot increase the discrepancy.
         self.assertAlmostEqual(shared_box(rows+rows)["qumond"]["upper_dex"],fit["qumond"]["upper_dex"])
