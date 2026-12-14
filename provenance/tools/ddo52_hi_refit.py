@@ -73,7 +73,7 @@ def line_free_noise(cube, velocity):
     )
 
 
-def prepare(source, out, threads):
+def prepare(source, out, threads, fixed_geometry=False):
     out = out.resolve()
     out.mkdir()
     centre = SkyCoord("08h28m28.5s +41d51m21s", frame=FK5(equinox="J2000"))
@@ -134,7 +134,7 @@ Z0 2.00257
 VROT 30
 VDISP 8
 LTYPE 1
-FREE VROT VDISP INC PA
+FREE VROT VDISP{"" if fixed_geometry else " INC PA"}
 NORM LOCAL
 FTYPE 2
 WFUNC 1
@@ -145,7 +145,7 @@ MASK SMOOTH
 FACTOR 2
 BLANKCUT 2.5
 SIDE B
-TWOSTAGE true
+TWOSTAGE {"false" if fixed_geometry else "true"}
 REGTYPE INC=0 PA=0
 BWEIGHT 1
 DELTAINC 40
@@ -214,15 +214,23 @@ def read_fit_stage(path):
     return speed, dispersion, inc, pa, good
 
 
-def summarize(out, published_archive):
+def summarize(out, published_archive, fixed_geometry=False):
     fit = out / "fit"
     angles = RADII
     # 3DBarolo 1.8 regularizes the first-stage geometry across all radii.
     # A missing first-stage row can therefore affect other recovered rings.
-    _, _, initial_inc, initial_pa, initial_good = read_fit_stage(fit / "rings_final1.txt")
-    speed, dispersion, inc, pa, good = read_fit_stage(fit / "rings_final2.txt")
+    first = read_fit_stage(fit / "rings_final1.txt")
+    _, _, initial_inc, initial_pa, initial_good = first
+    if fixed_geometry:
+        if (fit / "rings_final2.txt").exists():
+            raise ValueError("Unexpected second stage in fixed-geometry run")
+        speed, dispersion, inc, pa, good = first
+        np.testing.assert_allclose(inc[good], 51, atol=0.002, rtol=0)
+        np.testing.assert_allclose(pa[good], 5, atol=0.002, rtol=0)
+    else:
+        speed, dispersion, inc, pa, good = read_fit_stage(fit / "rings_final2.txt")
     if good.any() and np.any(np.ptp(np.stack([inc[good], pa[good]]), axis=1) > 0.002):
-        raise ValueError("The second-stage geometry is not constant")
+        raise ValueError("The final geometry is not constant")
     speed[~good] = np.nan
     dispersion[~good] = np.nan
     with ZipFile(published_archive) as archive, archive.open(MEMBER) as stream:
@@ -253,7 +261,7 @@ def summarize(out, published_archive):
         fields["density_face_on_profile_units"] = density
         fields["density_face_on_including_blanks_profile_units"] = density_with_blanks
         if not np.all(good):
-            raise ValueError("At least one ring has no usable second-stage fit")
+            raise ValueError("At least one ring has no usable final fit")
         drift2, pressure_fit = pressure_support(angles, density, dispersion)
     except (OSError, ValueError, AssertionError) as error:
         pressure_fit = dict(status="unavailable", reason=str(error))
@@ -280,7 +288,9 @@ def summarize(out, published_archive):
         primary_arcsec=list(PRIMARY), primary_curvature_dex=curvature, pressure_fit=pressure_fit,
         failed_first_stage_arcsec=angles[~initial_good].tolist(),
         failed_refit_arcsec=angles[~good].tolist(),
-        complete_two_stage_recovery=bool(initial_good.all() and good.all()),
+        geometry_mode="fixed" if fixed_geometry else "regularized",
+        complete_recovery=bool(initial_good.all() and good.all()),
+        complete_two_stage_recovery=None if fixed_geometry else bool(initial_good.all() and good.all()),
         pressure_fit_to_published_inputs=released_pressure,
         max_abs_rotation_difference_km_s=float(np.max(np.abs(delta_rotation))) if good.any() else None,
         rms_rotation_difference_km_s=float(np.sqrt(np.mean(delta_rotation**2))) if good.any() else None,
@@ -300,11 +310,13 @@ def main():
     score = subcommands.add_parser("summarize")
     score.add_argument("output", type=Path)
     score.add_argument("iorio_archive", type=Path)
+    for command in (prep, score):
+        command.add_argument("--fixed-geometry", action="store_true")
     args = parser.parse_args()
     if args.command == "prepare":
-        prepare(args.cube, args.output, args.threads)
+        prepare(args.cube, args.output, args.threads, args.fixed_geometry)
     else:
-        summarize(args.output, args.iorio_archive)
+        summarize(args.output, args.iorio_archive, args.fixed_geometry)
 
 
 if __name__ == "__main__":

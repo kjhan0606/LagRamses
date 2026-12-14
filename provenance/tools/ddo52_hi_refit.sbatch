@@ -20,6 +20,14 @@ published=$project/data/littlethings/iorio2017/finalrot.zip
 revision=${1:?Pass the full source revision}
 test "$(git -C "$repo" rev-parse --verify "$revision^{commit}")" = "$revision"
 cmp "$0" <(git -C "$repo" show "$revision:provenance/tools/ddo52_hi_refit.sbatch")
+mode=${2:-regularized}
+options=()
+rings=(products/fit/rings_final1.txt)
+case "$mode" in
+    fixed) options+=(--fixed-geometry) ;;
+    regularized) rings+=(products/fit/rings_final2.txt) ;;
+    *) exit 2 ;;
+esac
 root=$base/analysis/ddo52_hi_refit_${SLURM_JOB_ID:?}
 mkdir "$root"
 trap 'touch "$root/FAILED"' ERR
@@ -35,12 +43,12 @@ export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
 threads=${SLURM_CPUS_PER_TASK:?}
 export OMP_NUM_THREADS=$threads
 python=(env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B provenance/tools/ddo52_hi_refit.py)
-srun --ntasks=1 "${python[@]}" prepare "$cube" products --threads "$threads"
+srun --ntasks=1 "${python[@]}" prepare "$cube" products --threads "$threads" "${options[@]}"
 printf '%s\n' "$root/products/natural.par" > effective_parameters.txt
 srun --ntasks=1 "$exe" -p products/natural.par > barolo.log 2>&1
-srun --ntasks=1 "${python[@]}" summarize products "$published"
+srun --ntasks=1 "${python[@]}" summarize products "$published" "${options[@]}"
 sha256sum revision.txt inputs.sha256 effective_parameters.txt barolo.log \
     products/{natural.par,cube_input.json,comparison.json,comparison.csv} \
-    products/fit/{rings_final1.txt,rings_final2.txt,densprof.txt} > artifacts.sha256
+    "${rings[@]}" products/fit/densprof.txt > artifacts.sha256
 sha256sum --check --status artifacts.sha256
 printf 'DDO52_HI_REFIT_COMPLETE\n' > COMPLETE
