@@ -871,3 +871,41 @@ zero requested dumps. Neither run injects newly synthesized metals,
 forms stars or activates black holes. Stellar enrichment and AGN
 feedback still need separate evolution tests. No simulation result
 is implied by availability of the two runner options.
+
+### A lower bound on mesh growth at fixed particle resolution
+
+The [z99 log](reader_1746923/run.log.gz) gives 7,093,624 level-12
+octs initially and 8,442,119 at the next mesh report. Each contains
+eight leaves. The increase from 56,748,992 to 67,536,952 cells equals
+19.01 per cent of the initial volume at level 12. Even if every
+initial fine cell remains covered, at least 10,787,960 final cells
+lie outside the original level-12 region, or 15.97 per cent of the
+final fine volume. The bound uses comoving volumes at a fixed level.
+
+The [effective settings](reader_1746923/effective.nml) preserve
+existing children during flagging. In solver cf884fa the fixed-map
+branch in patch/lagRamses/flag_utils.kjhan.f90 lines 967–973 sets
+the refinement flag for a parent with a child. The flag_fine routine
+then calls smooth_fine after userflag_fine at lines 88–94. The array
+nexpand defaults to one per level. The single namelist value of one
+leaves the other entries at one. Buffering can therefore add cells
+on successive passes. The global grid totals do not identify how
+many cells each operation added. The RAR_AMR_MAP diagnostic in
+rho_fine.kjhan.f90 lines 339–350 counts the active cells on rank one
+only. The global mesh reports supply the volume bound.
+
+The [reader comparison](../../tools/lcdm_g434_birth_reader.py)
+also counts the minimum number of leaves without a particle centre
+of matching or finer initial mass resolution. For each minimum level
+subtract the initial number of particles at or above the level from
+the final number of leaves at or above the level and truncate at zero.
+The estimate assumes one particle per initial leaf and no splitting.
+The level-12 bound again gives 10,787,960 cells. The two sets of cells
+need not coincide. Particle displacements can move a fine centre outside
+the original region. CIC can supply mass to cells without a centre.
+
+For the zoom comparison, keep the particle mass selection independent
+of the local AMR level. The present bound gives neither the fraction of
+coarse particles inside the halo nor the resolution of a particular
+rotation-curve bin. Both require spatial measurements. No frozen mesh
+or new high-resolution particle population follows from the flag setting.

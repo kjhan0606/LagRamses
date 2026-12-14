@@ -43,3 +43,22 @@ class ReaderPair(unittest.TestCase):
     def test_first_step_change(self):
         (self.root/"run.log").write_text(self.log.replace("eint= 4.42E-12","eint= 4.43E-12"))
         self.assertEqual(compare(self.root)["changed"],["coarse_step_mcons_econs_epot_ekin_eint"])
+
+    def test_cumulative_bounds(self):
+        from lcdm_g434_birth_reader import refinement_bounds
+        rows = compare(self.root)["refinement_bounds"]
+        self.assertEqual(rows[0]["minimum_new_volume_l12"],0)
+        self.assertEqual(rows[0]["minimum_leaves_without_matching_centre"],86543087-75559226)
+        self.assertEqual(rows[-1]["minimum_new_volume_l12"],8*(8442119-7093624))
+        self.assertEqual(rows[-1]["minimum_leaves_without_matching_centre"],10787960)
+        # Refining within L11 changes the leaf count but preserves L11-or-finer volume.
+        old = [(8,8**7),(9,1),(10,1),(11,1),(12,1)]
+        new = old[:-1]+[(12,2)]
+        leaves = {8:8**8-1,9:7,10:7,11:7,12:8}
+        middle = refinement_bounds(old,new,leaves)[-2]
+        self.assertEqual(middle["minimum_new_volume_l12"],0)
+        self.assertEqual(middle["minimum_leaves_without_matching_centre"],7)
+        with self.assertRaises(ValueError):
+            refinement_bounds(old,old[:-1]+[(12,9)],leaves)
+        with self.assertRaises(ValueError):
+            refinement_bounds(old,new,dict(leaves,unused=0))

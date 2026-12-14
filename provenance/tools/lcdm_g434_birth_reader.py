@@ -41,6 +41,35 @@ def trace(log, leaves):
                 gas_velocity_reads=45, cdm_field_reads=30)
 
 
+def refinement_bounds(initial_grids, final_grids, initial_leaves):
+    """Count minimum newly covered volume and missing particle centres at each resolution."""
+    levels = list(range(8,13))
+    def census(rows):
+        if [l for l,n in rows]!=levels or any(type(n)!=int or n<=0 for l,n in rows):
+            raise ValueError("Missing or invalid grid counts")
+        grids = dict(rows)
+        leaves = {l:8*grids[l]-grids.get(l+1,0) for l in levels}
+        if min(leaves.values())<0 or sum(n*8**(12-l) for l,n in leaves.items())!=8**12:
+            raise ValueError("Invalid octree volume")
+        return leaves
+
+    before,after = census(initial_grids),census(final_grids)
+    if before!=initial_leaves:
+        raise ValueError("Initial grid and particle seeding counts differ")
+    results = []
+    for level in levels:
+        # Aggregate all finer leaves in units of a level-12 cell volume.
+        old,new = [sum(n*8**(12-l) for l,n in rows.items() if l>=level) for rows in (before,after)]
+        leaves = sum(n for l,n in after.items() if l>=level)
+        particles = sum(n for l,n in before.items() if l>=level)
+        results.append(dict(minimum_level=level,initial_particles=particles,final_leaves=leaves,
+                            initial_volume_l12=old,final_volume_l12=new,
+                            minimum_new_volume_l12=max(0,new-old),
+                            minimum_new_volume_fraction=max(0,new-old)/new,
+                            minimum_leaves_without_matching_centre=max(0,leaves-particles)))
+    return results
+
+
 def compare(root):
     reference = gzip.decompress((root/"reference_1746923.log.gz").read_bytes())
     if hashlib.sha256(reference).hexdigest()!="34e135b8d38d04886335e7ba52d4a96fc28e3c274877cef4e9576aec49a477f3":
@@ -54,7 +83,10 @@ def compare(root):
     changed = [name for name in before if before[name]!=after[name]]
     if prior["levels"]!=now["levels"]:
         changed.append("density_and_leaves")
+    bounds = refinement_bounds(after["initial_grids"],after["final_grids"],
+                               {r["level"]:r["leaves"] for r in now["levels"]})
     return dict(reference_job=1746923,reference=before,current=after,changed=changed,
+                refinement_bounds=bounds,
                 matches_printed_diagnostics=not changed,
                 scope="Aggregate diagnostics at log precision. No pointwise phase-space comparison.")
 
