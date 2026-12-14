@@ -187,6 +187,62 @@ def scan_scores(calibration, test, changes):
     return dict(windows_arcsec=WINDOWS, individual=results, paired_qumond_minus=paired)
 
 
+def unique_qumond(calibration, test, bands):
+    """One full-ring measurement must reject all three controls for a QUMOND-only call."""
+    labels = (*MODELS, "smooth_null")
+    null_values = []
+    for report in calibration:
+        row = report["models"]["smooth_null"]
+        value = row["estimated_pressure_dex"]
+        if not math.isfinite(row["force_dex"]) or abs(row["force_dex"]) > 1e-12:
+            raise ValueError("Invalid calibration null")
+        if (row["status"] == "complete") != (value is not None) or (value is not None and not math.isfinite(value)):
+            raise ValueError("Inconsistent calibration null recovery")
+        null_values.append(value)
+    intervals = {**bands, "smooth_null": interval(0., null_values)}
+    unavailable = [m for m in labels if intervals[m]["bounds_dex"] is None]
+
+    def decide(value):
+        if value is None:
+            return "failed"
+        if unavailable:
+            return "uncalibrated"
+        hits = [m for m in labels if accepts(intervals[m]["bounds_dex"], value)]
+        if len(hits) == 1:
+            return hits[0]
+        return "multiple" if hits else "none"
+
+    def rate(n):
+        return dict(events=n, total=len(test), fraction=n/len(test), pointwise_95=binomial_bounds(n,len(test)))
+
+    # All endpoints are inclusive. Membership is constant between adjacent endpoints.
+    possible = None
+    if not unavailable:
+        edges = sorted({x for m in labels for x in intervals[m]["bounds_dex"]})
+        probes = edges + [(a+b)/2 for a,b in zip(edges,edges[1:])]
+        possible = any(decide(x) == "qumond" for x in probes)
+    outcomes = {m: Counter() for m in labels}
+    any_false = complete_controls = clean_recovery = at_risk = 0
+    for report in test:
+        calls = {m: decide(report["models"][m]["estimated_pressure_dex"]) for m in labels}
+        for m, call in calls.items():
+            outcomes[m][call] += 1
+        # All injections for a given seed share the same noise. Count the union once.
+        false = any(calls[m] == "qumond" for m in labels[1:])
+        complete = all(calls[m] != "failed" for m in labels[1:])
+        any_false += false
+        at_risk += bool(unavailable) or false or not complete
+        complete_controls += complete
+        clean_recovery += calls["qumond"] == "qumond" and complete and not false
+    categories = (*labels, "multiple", "none", "failed", "uncalibrated")
+    matrix = {m: {key: counts[key] for key in categories} for m, counts in outcomes.items()}
+    return dict(qumond_only_possible=possible, smooth_null_interval=intervals["smooth_null"], unavailable_bands=unavailable,
+                counts_by_injection=matrix, qumond_only_by_injection={m: rate(matrix[m]["qumond"]) for m in labels},
+                any_false_qumond=rate(any_false), incomplete_controls=len(test)-complete_controls,
+                any_false_or_incomplete_or_uncalibrated=rate(at_risk),
+                paired_clean_recovery=rate(clean_recovery))
+
+
 def evaluate(calibration, test, *, changes=None):
     population = []
     for report in calibration+test:
@@ -209,6 +265,7 @@ def evaluate(calibration, test, *, changes=None):
         if not all(flags):
             raise ValueError("Mixed null configurations")
         result["smooth_null"] = null_rates(test)
+        result["unique_qumond"] = unique_qumond(calibration, test, result["intervals"])
     return result
 
 

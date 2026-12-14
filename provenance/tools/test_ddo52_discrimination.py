@@ -14,6 +14,46 @@ def mock(seed, shift=0):
 
 
 class SingleObservation(unittest.TestCase):
+    def test_four_way_calls_and_paired_controls(self):
+        from ddo52_discrimination import WINDOWS
+        def trial(seed, null=0.):
+            r = mock(seed)
+            r["models"]["qumond"].update(force_dex=.25,estimated_pressure_dex=.25)
+            r["models"]["smooth_null"] = dict(force_dex=0.,status="complete",estimated_pressure_dex=null,
+                null_scan=[dict(arcsec=w,dex=null) for w in WINDOWS])
+            return r
+
+        train = [trial(i) for i in range(9)]
+        held = [trial(11),trial(12,.25),trial(13),trial(14)]
+        for model in MODELS[1:]:
+            held[1]["models"][model]["estimated_pressure_dex"] = .25
+        held[2]["models"]["local_vector"].update(status="incomplete_rings",estimated_pressure_dex=None)
+        held[3]["models"]["qumond"]["estimated_pressure_dex"] = 3.
+        result = evaluate(train,held)["unique_qumond"]
+        self.assertTrue(result["qumond_only_possible"])
+        self.assertEqual(result["any_false_qumond"]["events"],1)
+        self.assertEqual(result["any_false_or_incomplete_or_uncalibrated"]["events"],2)
+        self.assertEqual(result["paired_clean_recovery"]["events"],1)
+        self.assertEqual(result["counts_by_injection"]["qumond"]["none"],1)
+        for model in (*MODELS[1:],"smooth_null"):
+            self.assertEqual(result["qumond_only_by_injection"][model]["fraction"],.25)
+        self.assertEqual(result["qumond_only_by_injection"]["qumond"]["fraction"],.75)
+
+        # A smooth control touching the point prediction prevents a unique call.
+        train[0] = trial(0,.25)
+        overlap = evaluate(train,held)["unique_qumond"]
+        self.assertFalse(overlap["qumond_only_possible"])
+        self.assertEqual(overlap["counts_by_injection"]["qumond"]["multiple"],3)
+        train[0]["models"]["smooth_null"] = dict(force_dex=0.,status="incomplete_rings",estimated_pressure_dex=None)
+        uncal = evaluate(train,held)["unique_qumond"]
+        self.assertIsNone(uncal["qumond_only_possible"])
+        self.assertEqual(uncal["unavailable_bands"],["smooth_null"])
+        self.assertEqual(uncal["counts_by_injection"]["qumond"]["uncalibrated"],4)
+        self.assertEqual(uncal["any_false_or_incomplete_or_uncalibrated"]["fraction"],1.)
+        train[0]["models"]["smooth_null"]["force_dex"] = .1
+        with self.assertRaisesRegex(ValueError,"calibration null"):
+            evaluate(train,held)
+
     def test_null_look_elsewhere(self):
         from ddo52_field_recovery import scan, RADII
         reports = [mock(i) for i in range(5)]

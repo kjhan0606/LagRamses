@@ -591,3 +591,32 @@ and manifest digests. Keep the original plan if a pilot changes the design
 and register a new plan before a new experiment. At roughly 1.5 GiB per
 job the full design could occupy about 83 GiB. Reassess measured pilot
 cost and retention before requesting a production allocation.
+
+## Supplementary four-way decision on the fixed full-ring contrast
+
+The seed plan and the pairwise scores remain unchanged. The supplementary
+unique_qumond output uses the primary 36, 72, 108 arcsec contrast only.
+Calibrate a fourth interval around zero with absolute recovered errors
+from the smooth calibration cubes using the same 90 per cent rank rule.
+The six-window null exceedance tally continues to use test seeds only.
+
+For a single pressure-corrected measurement, record the unique accepting
+model, multiple matches, no match, failure, or insufficient calibration.
+An unavailable band blocks every unique decision. With finite closed
+bands, check all distinct endpoints and one interior value in each gap
+between successive endpoints. Membership is constant within each gap.
+If no value belongs exclusively to the QUMOND band, the fixed statistic
+cannot uniquely select QUMOND under the calibrated rule, even with an
+unlimited test sample. No test measurement influences this check.
+
+Record QUMOND-only calls separately for each injection. Count a false
+call on any control once per shared noise seed. The conservative tally
+also counts any failed control or unavailable calibration as adverse.
+Paired clean recovery requires a unique QUMOND call on the QUMOND cube,
+three usable controls, and no QUMOND-only call on a control. Multiple
+or empty matches on controls are permitted. The paired tally measures
+performance on a mock ensemble. Only one measurement enters a decision
+for a single galaxy. All rate denominators include every test seed.
+Pointwise exact binomial intervals assume independent test seeds given
+the calibrated bands. No joint coverage or cosmological significance
+follows from the nominal interval level. No mock rates have been measured.
