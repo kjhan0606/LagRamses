@@ -414,3 +414,36 @@ score shift to one per-sample error. Opposite sides can move in opposite
 directions, doubling the error in the sign statistic. Require errors
 strictly below the reported limit. The bound covers only the two tracer
 choices and leaves uncertainty in the gravitational gas source separate.
+
+### Transport to an independent simulated disc
+
+Use --frozen-scores with the sky run's los_equal_gbar.json and --cutout
+in ngc1744_zoom_transfer.py. Record the score file digest. Do not fit
+weights, discard individual rays or reuse the observed-galaxy decision
+threshold on the zoom. Each photometric representation supplies a
+different set of weights on the same simulated disc. Require the
+original tolerance at every selected opposite ray in the centre-subtracted
+baryonic field. The zoom check covers only that frame. It does not
+repeat the raw-frame selection or guarantee photometric similarity.
+
+For each direct and beam comparison, compute four signed scores in km/s
+using the fixed triplet weights. Compare the actual gas and native
+circular velocities to QUMOND and total Newtonian predictions from the
+same periodic cutout. The margin is distance to the reconstructed
+halo score minus distance to the QUMOND score. A positive value favours
+QUMOND in absolute distance. Opposite signs for gas and native circular
+motion flag a reversal. The halo is the simulated dark matter distribution.
+The native circular minus cutout halo term retains reconstruction effects.
+The radial, vertical and excess azimuthal terms must sum to the gas minus
+native circular score. Unresolved sampling and a nonpositive rotation
+sign prevent the decomposition.
+
+For a fixed selection, allow every sampled velocity in all four fields
+to change by at most epsilon. Each score and the model midpoint move by
+at most epsilon. Preserve the model ordering, both sides of the midpoint
+and the rotation signs by requiring epsilon strictly below the minimum
+of half the model separation, half each distance to the midpoint and
+half each mean sector difference. A zero limit gives no guarantee.
+The bound excludes changes in the tracer weights and baryonic selection.
+The zoom projection samples the disc midplane with imposed H I weights.
+No observed velocity or fitted halo enters the diagnostic.

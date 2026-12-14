@@ -231,7 +231,9 @@ def vertical_parity(rows, predictions, vertical, weights, coverage):
                 values["vertical_"+mode] = result
 
 
-def diagnostic(snapshot, points, flux, cov, *, baryon_snapshot=None, cutout=None, anchor_level=None, **geometry):
+def diagnostic(snapshot, points, flux, cov, *, baryon_snapshot=None, cutout=None, anchor_level=None, frozen_scores=None, **geometry):
+    if frozen_scores is not None and cutout is None:
+        raise ValueError("Frozen scores require a matched cutout")
     if anchor_level is not None and cutout is None:
         raise ValueError("Anchor level requires a cutout")
     if cutout is not None and baryon_snapshot is not None:
@@ -292,6 +294,9 @@ def diagnostic(snapshot, points, flux, cov, *, baryon_snapshot=None, cutout=None
     if components:
         result["motion_shell_cost_change_limits_kms"] = motion_contrasts(
             rows,predictions,components,weights,coverage)
+    if frozen_scores is not None:
+        from ngc1744_zoom_score import transfer
+        result["frozen_scores"] = transfer(frozen_scores,gbar.reshape(shape),predictions,rows)
     if baryon_snapshot is not None:
         if baryon_snapshot.samefile(snapshot):
             raise ValueError("Require a separate Newtonian baryon force solve")
@@ -334,7 +339,9 @@ def main():
                            help="Compute baryon, QUMOND and total Newtonian fields from the hydro snapshot")
     reference.add_argument("--baryon-snapshot",type=Path,
                      help="Newtonian force snapshot for the same baryon distribution, excluding CDM")
+    cli.add_argument("--frozen-scores",type=Path,help="Precomputed los_equal_gbar.json for matched cutouts")
     args = cli.parse_args()
+    frozen = args.frozen_scores.read_bytes() if args.frozen_scores else None
     digest = sha256(args.gas_map)
     if digest!=json.loads(args.source_report.read_text())["inputs"]["r00_t00.npz"]:
         raise ValueError("Tracer differs from fixed source")
@@ -344,10 +351,14 @@ def main():
             raise ValueError("Tracer distance changed")
         points = np.column_stack([tracer[k+"_arcsec"] for k in ("major","minor")])
         result = diagnostic(args.snapshot,points,tracer["hi_msun"],beams["r10_t00"]-beams["r00_t00"],
+                            frozen_scores=json.loads(frozen) if frozen is not None else None,
                             baryon_snapshot=args.baryon_snapshot,cutout=args.cutout,
                             anchor_level=args.anchor_level,center=args.center,normal=args.normal,major=args.major,bulk=args.bulk,side=args.side)
     result.update(tracer_sha256=digest,source_report_sha256=sha256(args.source_report),
                   beam_metadata_sha256=sha256(BEAMS),inclination_deg=62.,distance_mpc=DISTANCE_MPC)
+    if frozen is not None:
+        from hashlib import sha256 as digest
+        result["frozen_scores_sha256"] = digest(frozen).hexdigest()
     payload = json.dumps(result,allow_nan=False,indent=2)
     with args.output.open("x") as stream:
         stream.write(payload+"\n")
