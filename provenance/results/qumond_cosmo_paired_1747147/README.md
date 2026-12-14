@@ -38,3 +38,27 @@ step size is common to both calculations. Internal energy remains the
 most timestep-sensitive difference. Two step sizes do not establish
 convergence order, and differences can cancel shared errors. This test
 does not measure a galaxy RAR or compare with a dark matter halo.
+
+## Third timestep and internal energy accounting
+
+The [follow-up runner](../../tools/qumond_cosmo_quarter.sbatch) verifies
+the executable, IC and raw results of 1747147 against this archive. Only
+the two new eight-step cases run at dt=0.005. The [analysis](../../../tests/check_qumond_three_steps.py)
+reconstructs the previous four cases, requires the original paired
+metrics to agree, and compares all six endpoints at common proper time.
+For each model and the signed difference the apparent order is log₂ of
+the ratio of successive change norms. Inspect the cosine between the
+two changes as well. Shrinking norms with rotating or reversing errors
+do not establish a leading error term of fixed shape.
+
+The first recorded internal energy is after the first transport update
+and before the first gravity kick. Retain it separately for each run.
+Then accumulate the changes between steps, the accepted cooling source,
+both kick increments and the residual between kicks after subtracting
+cooling. The terms telescope cell by cell in code units. For a difference
+field D and term X, the signed share is the volume-weighted inner product
+of X with D divided by the squared norm of D. Cancellation can yield
+negative shares or shares above one. Check the reconstruction residual
+relative to D before interpreting any share. This accounting tracks
+where changes appear in the split update. It cannot isolate the causal
+effect of cooling on later transport.

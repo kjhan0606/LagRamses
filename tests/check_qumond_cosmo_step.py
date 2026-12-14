@@ -124,7 +124,20 @@ def proper_clock(log, a, om, ol, h):
                 max_relative_error=float(np.max(np.abs(elapsed/reference-1))))
 
 
-def check_case(path, steps, dt, cooling=False, require_clock=False):
+def record_energy(ledger, step, phase, previous_internal, old_internal, new_internal, accepted):
+    """Accumulate distinct pieces of the cellwise internal energy history."""
+    if phase == 0:
+        if step == 0:
+            ledger["first_pre_kick"] = old_internal.copy()
+        else:
+            ledger["transport"] += old_internal-previous_internal
+    else:
+        ledger["cooling"] += accepted
+        ledger["join"] += (old_internal-previous_internal)-accepted
+    ledger["kicks"] += new_internal-old_internal
+
+
+def check_case(path, steps, dt, cooling=False, require_clock=False, ledger=None):
     log = (path / "run.log").read_text()
     assert "Run completed" in log and "IC/namelist omega_b consistent" in log
     assert log.count("RAR_QUMOND_EVOLVE_END_V1") == steps and not list(path.glob("output_*"))
@@ -165,6 +178,12 @@ def check_case(path, steps, dt, cooling=False, require_clock=False):
     else:
         assert "RAR_COOLING_COMMIT_V2" not in log
         thermal = None
+    if ledger is not None:
+        if thermal is None:
+            raise ValueError("Thermal ledger requires active cooling")
+        ledger.update(transport=np.zeros(len(init)), cooling=np.zeros(len(init)),
+                      kicks=np.zeros(len(init)), join=np.zeros(len(init)))
+        previous_internal = np.zeros(len(init))
     thermal_error = np.zeros(2)
     max_energy_join_error = 0.
     for step in range(steps):
@@ -192,6 +211,10 @@ def check_case(path, steps, dt, cooling=False, require_clock=False):
             new_kinetic = np.sum(kick[:, 13:16]**2, axis=1) / (2*receiver_density)
             old_internal = kick[:, 12] - old_kinetic
             new_internal = kick[:, 16] - new_kinetic
+            if ledger is not None:
+                record_energy(ledger, step, phase, previous_internal, old_internal,
+                              new_internal, thermal["accepted"][step])
+                previous_internal = new_internal
             assert np.all(old_internal > 0.) and np.all(new_internal > 0.)
             np.testing.assert_allclose(
                 new_internal, old_internal, rtol=2e-12, atol=0.,
