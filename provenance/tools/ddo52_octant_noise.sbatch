@@ -22,11 +22,17 @@ source_dir=provenance/results/ddo52_hi_refit_1746289/products
 files=("$source_dir"/{cube_input.json,comparison.csv})
 args=()
 products=(noise.json)
-if [[ $# -eq 2 && ( $2 == --matched || $2 == --profiles ) ]]; then
+program=ddo52_octant_noise.py
+if [[ $# -eq 2 && ( $2 == --matched || $2 == --profiles || $2 == --forecast ) ]]; then
     files+=(provenance/results/ddo52_outer_1746240/products/{profiles.csv,forces.npz}
             provenance/results/ddo52_vector_1746290/curvature.csv)
     args=("$2")
-    if [[ $2 == --profiles ]]; then
+    if [[ $2 == --forecast ]]; then
+        files=("$source_dir/cube_input.json" "${files[@]:2}")
+        args=()
+        products=(forecast.json)
+        program=ddo52_profile_forecast.py
+    elif [[ $2 == --profiles ]]; then
         products+=(profiles.json)
     else
         products+=(matched.json residuals.json)
@@ -36,7 +42,7 @@ elif [[ $# -ne 1 ]]; then
 fi
 git -C "$repo" archive "$revision" provenance/tools "${files[@]}" | tar -xf -
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 MPLCONFIGDIR="$run/mpl"
-srun --ntasks=1 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B provenance/tools/ddo52_octant_noise.py "${args[@]}"
+srun --ntasks=1 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B "provenance/tools/$program" "${args[@]}"
 sha256sum revision.txt "${files[@]}" "${products[@]}" > artifacts.sha256
 sha256sum -c --status artifacts.sha256
 printf 'DDO52_OCTANT_NOISE_COMPLETE\n' > COMPLETE

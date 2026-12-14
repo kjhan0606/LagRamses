@@ -201,7 +201,7 @@ def joint_profiles(models, chol, basis, limits=(.25, .5, 1., 2.)):
     return dict(zero_flow_norm=float(np.sqrt(2*initial)), bounds=rows)
 
 
-def experiment(meta,matrix,sample,velocity,widths,centres,spatial,spectral,seed):
+def profile_inputs(meta,matrix,sample):
     radii,fields = load_fields("natural")
     weights,flux,r,phi,inc = emitting_pixels(meta,matrix,sample)
     basis = flow_basis(r,phi,inc)
@@ -214,6 +214,11 @@ def experiment(meta,matrix,sample,velocity,widths,centres,spatial,spectral,seed)
         third = speed@(2*np.exp(-3j*theta)/len(theta))
         speed -= (third[:,None]*np.exp(3j*theta)).real
         base[name] = project(speed,r,phi,inc,0.)
+    return weights,flux,basis,base
+
+
+def experiment(meta,matrix,sample,velocity,widths,centres,spatial,spectral,seed):
+    weights,flux,basis,base = profile_inputs(meta,matrix,sample)
     noise = (np.linalg.cholesky(spatial)@np.random.default_rng(seed).standard_normal(
         (len(centres),len(velocity)))@np.linalg.cholesky(spectral).T)
     rows, joint = [], []

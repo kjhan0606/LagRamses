@@ -417,3 +417,32 @@ is conditional on the tracer, gas model, fixed halo, noise law and RMS
 caps. Alignment assumes known intrinsic shifts. Estimated shifts and
 covariance, window selection and misspecification require separate
 calibration. No DDO 52 observed classification has been made.
+
+### Forecast without published rotation speeds
+
+The --profiles experiment uses the published rotation speeds to centre
+both windows. The separate --forecast mode of ddo52_octant_noise.sbatch
+omits comparison.csv from the archive and calls
+[ddo52_profile_forecast.py](tools/ddo52_profile_forecast.py).
+The pilot retains the adopted systemic velocity, geometry, H I mass map,
+three radii and fixed force models. No independent validation galaxy
+enters the pilot. The FITS digest covers the full file for provenance.
+The forecast samples pixel intensities only in the noise planes.
+
+Every aperture uses channels 21 through 84 inclusive in zero-based
+indexing. The calibration uses channels 4 through 17 and 88 through
+99. The nearest calibration channel lies four indices away, beyond
+the three retained spectral lags. The assumed covariance therefore
+has no cross term between the two sets. The truncation gives no
+empirical guarantee of independence. All 24 apertures use all 64
+forecast channels without a measured flux cut, centroid alignment or
+a choice between windows. A synthetic cube raises on any attempt to
+sample the central band or guard planes in the analysis.
+
+The output forecast.json describes the conditional model distance and
+Gaussian error bounds for a single vector of 1536 fluxes. The calculation
+uses the measured noise covariance as fixed. The separation can depend
+on the adopted systemic velocity, gas width, halo, tracer and smooth
+flow basis. The H I mass map itself uses observations. Removing the
+published rotation speeds from channel selection does not make DDO 52
+an independent test or measure agreement with the observed line shapes.
