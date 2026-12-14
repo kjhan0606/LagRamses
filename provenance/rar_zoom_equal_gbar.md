@@ -175,3 +175,44 @@ External records must establish when the choice was made and whether
 the models span a credible range of independent hydrodynamic halo
 responses. The [tests](tools/test_rar_one_pair.py) use invented profiles
 and do not supply a physical response range or an observed detection.
+
+## Transferring a simulated halo onto a fixed disc
+
+Use [rar_zoom_halo_transfer.py](tools/rar_zoom_halo_transfer.py) to
+evaluate a conditional halo family on the same baryon distribution used
+for QUMOND. Prepare a target plan with the single-pair inputs above,
+replacing both acceleration vectors in each case by arrays of signed
+inward acceleration in m/s², indexed by radius then azimuth. Add
+scale_factor, azimuths_rad (uniform from zero over one full circle),
+donor_ids and azimuth_shifts (distinct integer sample rotations).
+A positive shift moves a feature toward increasing azimuth. The angles
+are relative to the major axis in each disc frame. The source convention
+must match the centre-subtracted accelerations of rar_zoom_source.py.
+
+Run `rar_zoom_halo_transfer.py PLAN.json LOCK.json` before opening any
+halo control. Archive the plan and lock with the prior selection of
+donor snapshots, resolutions, feedback variants, and disc orientations.
+The lock includes the full angular maps as a hash because identical ring
+medians can hide different angular structure. A second invocation uses
+`rar_zoom_halo_transfer.py PLAN.json OUT.json --compare LOCK.json DONORS.json`.
+DONORS maps each registered identifier to a path relative to the manifest
+for one [zoom source report](tools/rar_zoom_source.py). Use separate
+identifiers for each feedback or resolution variant. All donors must
+cover exactly the target radii and azimuths at the target scale factor.
+
+For each signed sample, subtract the donor baryon field from the
+reconstructed Newtonian total. Rotate the difference through each
+registered angle, add the target Newtonian baryon field, then take the
+ring median. Newtonian superposition applies before taking medians.
+The median of a sum can differ from the sum of medians. The QUMOND
+prediction always comes from the target field solve. The [tests](../../tests/test_zoom_halo_transfer.py)
+compare the transfer with a direct Poisson solve after replacing an
+asymmetric stellar source on a 32 cubed periodic grid.
+
+The resulting family retains the halo response to the donor galaxy.
+The donor cannot relax in the replacement disc. A physical interpretation
+requires independent evidence for donor selection, simulation physics,
+source alignment, resolution, finite-volume errors, and sampling of
+the allowed responses. Verify source and executable provenance outside
+the transfer tool. No held-out velocity or live halo evolution enters
+the transfer.
