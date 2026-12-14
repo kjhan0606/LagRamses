@@ -9,6 +9,27 @@ from lcdm_g434_metal_pair import cooling_mesh, difference, matched_clock
 from lcdm_g434_thermal_pair import settings
 
 
+REVISIONS = dict(reader="d6a7f13f5b843422a20b01a9d836114fb86b0752",
+                 cooling="423a03bfffe88b02e3a299721de3482cde1a0a22")
+
+
+def cooling_convention(root):
+    """Nominal source constants, independent of the passive composition ledger."""
+    entries = [line.split("=",1) for line in (root/"build_revisions.txt").read_text().splitlines()]
+    revisions = dict(entries)
+    if len(entries)!=len(revisions) or any(revisions.get(k)!=v for k,v in REVISIONS.items()):
+        raise ValueError("Unverified cooling composition convention")
+    h = reader_fields(True)[2]
+    if reader_fields(False)[2]!=h:
+        raise ValueError("Unmatched passive hydrogen")
+    x = .76
+    return dict(source_defaults=dict(X=x,Y=.24),passive_initial_H=h,
+                nominal_nH_over_passive_nH=x/h,
+                nominal_time_max_over_passive_time_max=(x/h)**2,
+                scope="Fixed gas density above floor and fixed proper step. "
+                      "time_max is the solver integration variable, not a cooling rate or physical time.")
+
+
 def load(root, zero):
     if ((root/"FAILED").exists() or "RAMSES_dumps=0" not in (root/"COMPLETE").read_text().splitlines()
             or any(root.glob("output_[0-9]*")) or any(root.glob("backup_[0-9]*"))):
@@ -43,6 +64,7 @@ def compare(zero, low):
     if matched_clock(zero,low)!="integrated":
         raise ValueError("Integrated clocks required")
     return dict(zero=str(zero),low=str(low),common_sha256=a,
+                equilibrium_composition=cooling_convention(zero),
                 zero_inventory=sa["inventory"],low_inventory=sb["inventory"],
                 zero_vs_metal_disabled=sa["thermal"],
                 low_vs_zero=difference(ta,tb,sign="low Z minus zero Z at H=0.75 with metals enabled"),

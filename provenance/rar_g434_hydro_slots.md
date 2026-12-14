@@ -321,3 +321,27 @@ measures sensitivity to replacing a small helium fraction with the same
 mass of oxygen at fixed hydrogen abundance. An oxygen-specific atomic
 cooling rate cannot be inferred. The two staged cases together add
 5,453,977,920 bytes of passive fields, excluding logs and executables.
+
+### Hydrogen in the equilibrium cooling routine
+
+The low-Z and zero-Z controls advect a hydrogen mass fraction of 0.75.
+The pinned equilibrium path uses separate module defaults X=0.76 and
+Y=0.24. In reader d6a7f13, patch/cuRamses/units.f90 sets scale_nH to
+X times scale_d divided by mH. Cooling 423a03b multiplies the gas
+density above the floor by scale_nH. The passive hydrogen fraction
+does not enter the conversion. At fixed density the nominal ratio
+to a conversion using passive hydrogen is 76/75. The argument time_max
+in solve_cooling includes a second factor of X through precoeff.
+At fixed proper step the corresponding ratio is (76/75)^2. Neither
+ratio predicts a fractional change in cooling power. The tables also
+depend on density and the net source includes heating.
+
+The [compiled test](tools/test_g434_lowz_pair.py) combines the pinned
+units routine and extracted cooling assignments with synthetic module
+state. Both matched compositions and an artificial 50 per cent hydrogen
+case recover the default conversion. The test also checks the total
+metal argument and the squared hydrogen dependence. The paired report
+checks the build revisions before recording nominal factors. The probe
+does not run the full MPI executable, interpolate rates, or measure
+thermal evolution. Both runs share the convention. A future calculation
+using local H and He in the rates needs consistent tables and units.
