@@ -1,0 +1,120 @@
+"""Fabricated two-clock transaction replay. No gravity or hydro integration."""
+from pathlib import Path
+import tempfile
+import unittest
+
+import numpy as np
+
+from check_qumond_cosmo_stellar import audit, H0, OMEGA, records
+
+
+def fixture(root):
+    lines = ["RAR_EMPTY_PIC_GRAFIC_V1"]
+    def add(*args):
+        lines.append(" ".join(map(str,args)))
+    om, h = (float(np.float32(x)) for x in (OMEGA,H0))
+    hubble = 3.08e24/(1.e5*h)
+    scales = float(np.float32(.02))+np.arange(3)*1.e-5
+    proper = [-.8]
+    times = [-50.]
+    for a,b in zip(scales[:-1],scales[1:]):
+        mid = (b+a)/2
+        interval = (b-a)/(mid*np.sqrt(om/mid**3+1-om))
+        proper.append(proper[-1]+interval)
+        times.append(times[-1]+interval/mid**2)
+    pos = np.array(list(np.ndindex(2,2,2)))*.5+.25
+    for i,mass in enumerate((0.,0.,.04,.04,.03)):
+        k = (i+1)//2
+        a,t = scales[k],times[k]
+        leaf = np.column_stack((np.arange(1,9),np.ones(8),pos,np.full(8,.5),np.ones(8),np.zeros((8,6))))
+        np.savetxt(root/f"composite_epoch_{i:05d}_leaf.tsv",leaf,
+                   header=f"constants {1.5*om*a} 0 0 0 0\nsource_aexp {a}\nepoch {k} {t}")
+        part = [[3,1,1,mass,*pos[0],*np.zeros(6)]] if mass else []
+        np.savetxt(root/f"particles_epoch_{i:05d}.tsv",part,header="cloud_width 0.5 baryon")
+    state = np.zeros(30)
+    state[[0,4,18]] = [1.,2.,8.]
+    for k in range(2):
+        t,a = times[k+1],scales[k+1]
+        dt = t-times[k]
+        unit = hubble*a**2
+        age = proper[k+1]-proper[k]
+        add("RAR_QUMOND_SSP_CLOCK_V1",k,proper[k],proper[k+1],a,unit,age*hubble/(365.25*86400*1.e9))
+        add("RAR_QUMOND_EVOLVE_END_V1",k,times[k],t,dt,state[0])
+        moved = [[3,1,1,.04,dt,*pos[0],*np.zeros(9),*pos[0],*np.zeros(6)]] if k else []
+        np.savetxt(root/f"particle_step_{k:05d}.tsv",moved,header="step")
+        def inventory(label):
+            add("RAR_GLOBAL_INVENTORY_V1",label,k,a,18,*state)
+        inventory("before_native_return")
+        if k:
+            delta = np.zeros(18)
+            delta[[0,5,6,8]] = [.01,.002,.008,.002]
+            add("RAR_STELLAR_COMMIT_V1",1,1,3,1,age,.125,.01,1,1,1,*delta)
+            for j in range(1,12):
+                add("RAR_STELLAR_ELEMENT_V1",1,1,3,1,age,j,6+j,delta[5+j],delta[5+j])
+            state[:18] += delta
+            state[22] -= .01
+        inventory("after_native_return")
+        add("RAR_GLOBAL_INVENTORY_V2 before_cooling",k,t,a,1,18,*state)
+        for cell in range(1,9):
+            add("RAR_COOLING_COMMIT_V2",1,1,cell,k,t,a,dt*unit,.125,-.001,-.001,1.)
+        state[4] -= .008
+        add("RAR_GLOBAL_INVENTORY_V2 after_cooling",k,t,a,1,18,*state)
+        inventory("before_native_birth")
+        if k==0:
+            add("RAR_STELLAR_BIRTH_V1",0,1,1,1,proper[1],.125,.04,1.,.68,0.,0.,0.,1.)
+            state[[0,4,21,22]] += [-.04,-.04,1.,.04]
+        inventory("after_native_birth")
+    add("Run completed")
+    return "\n".join(lines)
+
+
+class StellarAudit(unittest.TestCase):
+    def test_cold_start(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root/"run.log").write_text(fixture(root))
+            report = audit(root,2,False)
+            self.assertEqual(report["births"],1)
+            self.assertEqual(report["commits"],1)
+            self.assertEqual(report["tracked_metal_return_code"],.002)
+            self.assertEqual(report["cooling"]["records"],16)
+
+    def test_corrupted_receipts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            original = fixture(root)
+            for tag, index, value in (("RAR_STELLAR_ELEMENT_V1",8,"0"),
+                                      ("RAR_STELLAR_COMMIT_V1",16,"0"),
+                                      ("RAR_STELLAR_BIRTH_V1",5,"-50."),
+                                      ("RAR_STELLAR_COMMIT_V1",5,"0.01"),
+                                      ("RAR_GLOBAL_INVENTORY_V1",24,"1")):
+                lines = original.splitlines()
+                i = next(i for i,s in enumerate(lines) if s.startswith(tag))
+                fields = lines[i].split()
+                fields[index] = value
+                lines[i] = " ".join(fields)
+                (root/"run.log").write_text("\n".join(lines))
+                with self.subTest(tag=tag),self.assertRaises((ValueError,AssertionError)):
+                    audit(root,2,False)
+
+    def test_wrong_receiver_same_total(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            original = fixture(root)
+            log = original.replace("RAR_STELLAR_COMMIT_V1 1 1 3 1 ", "RAR_STELLAR_COMMIT_V1 1 1 3 2 ")
+            log = log.replace("RAR_STELLAR_ELEMENT_V1 1 1 3 1 ", "RAR_STELLAR_ELEMENT_V1 1 1 3 2 ")
+            (root/"run.log").write_text(log)
+            with self.assertRaisesRegex(ValueError,"does not contain"):
+                audit(root,2,False)
+            (root/"run.log").write_text(original)
+            path = root/"composite_epoch_00004_leaf.tsv"
+            headers = path.read_text().splitlines()[:3]
+            state = np.loadtxt(path)
+            state[:2,6] += [-.01,.01]
+            np.savetxt(path,state,header="\n".join(headers),comments="")
+            with self.assertRaisesRegex(AssertionError,"Cellwise"):
+                audit(root,2,False)
+
+    def test_wrapped_log(self):
+        r = records("X 1 2\n3.0-102 4D0","X",4)
+        np.testing.assert_array_equal(r,[[1,2,3.e-102,4]])

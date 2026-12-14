@@ -267,3 +267,32 @@ GRAFIC sets mass_sph from the last populated initial level and initializes
 missing metal data at a floor. Check the actual stellar mass quantum,
 metal inputs, table support, particle capacity and thermal eligibility
 before submitting. No cosmological stellar evolution result is reported here.
+
+### Snapshot-free stellar transaction audit
+
+Run `python3 tests/check_qumond_cosmo_stellar.py CASE --steps N --model qumond`
+on the compute node after the serial z=49 test (or use `--model newtonian`
+for the baryonic control). Keep the existing field, particle, SSP clock,
+birth, commit, cooling and inventory exports. This checker expects the
+16 Mpc fixture, 18 gas variables, metal in field 6, the eleven elements
+in fields 7 through 17, and one SSP commit per old star per interval.
+Use non-virial star formation and timesteps larger than the SSP progress
+tolerance. The run must contain a birth followed by positive mass and
+metal transfer. A short interval without transfer leaves this test
+inconclusive and fails its acceptance criteria.
+
+The checker integrates the Friedmann clocks separately, reconstructs
+old-particle kicks and drift, and checks that each newborn first appears
+at its donor centre at the proper endpoint. It joins the eleven element
+receipts to the parent transaction and the changes in the global gas
+inventory. It verifies that each target contains its returning star.
+Subtracting an independent cloud deposit from the total source before
+and after replacement yields two gas density maps. The difference must
+agree cell by cell with the accepted births and returns. This tests the
+source exchange, not the accuracy of the Poisson solve or the yield model.
+
+The [synthetic replay](../tests/test_cosmo_stellar.py) uses eight leaves,
+one birth and one return. Negative tests change a clock, a mass or an
+element receipt, add a foreign particle, redirect the receiver, and
+transfer density between cells while preserving the total. No live
+cosmological stellar calculation was used in this replay.

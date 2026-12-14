@@ -1,0 +1,234 @@
+"""Audit cold-start z=49 stellar transactions without full snapshots."""
+import argparse
+from scipy.integrate import quad
+import json
+from pathlib import Path
+import re
+import sys
+
+import numpy as np
+from check_qumond_cosmo_step import H0, OMEGA, BOX_MPC, proper_clock, cooling_receipts, read_epoch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"provenance/tools"))
+from rar_native_particles import epoch
+
+
+def records(log, tag, size, assign_step=False):
+    rows = []
+    step = -1
+    lines = iter(log.splitlines())
+    for line in lines:
+        if "RAR_QUMOND_EVOLVE_END_V1" in line:
+            step = int(line.split("RAR_QUMOND_EVOLVE_END_V1")[1].split()[0])
+        if tag not in line:
+            continue
+        fields = line.split(tag,1)[1].split()
+        while len(fields) < size:
+            fields.extend(next(lines,"TRUNCATED").split())
+        if len(fields) != size:
+            raise ValueError("Bad record length for "+tag)
+        # Some Fortran writers omit the E for exponents with three digits.
+        row = [float(re.sub(r"^([-+0-9.]+)([-+]\d{3})$", r"\1E\2", x.replace("D","E"))) for x in fields]
+        rows.append([step,*row] if assign_step else row)
+    out = np.asarray(rows).reshape(-1,size+int(assign_step))
+    if not np.isfinite(out).all():
+        raise ValueError("Nonfinite "+tag)
+    return out
+
+
+def exchanges(commits, elements):
+    """Join by step, rank, level, particle slot, receiver and proper age."""
+    expected = {tuple(r[:6]): r for r in commits}
+    if not expected or len(expected)!=len(commits):
+        raise ValueError("Missing or duplicate stellar commit")
+    seen = set()
+    for event in elements:
+        key = tuple(event[:6])
+        element, field, request, deposited = event[6:]
+        if key not in expected or (key,element) in seen:
+            raise ValueError("Unknown or duplicate stellar element event")
+        if not 1<=element<=11 or int(element)!=element or field!=6+element:
+            raise ValueError("Unexpected element layout for non-virial Euler fixture")
+        seen.add((key,element))
+        if request<0 or deposited<0 or abs(request-deposited)>1.e-8*request:
+            raise ValueError("Unresolved or inconsistent stellar element return")
+        np.testing.assert_allclose(deposited,expected[key][10+int(field)],atol=0.,rtol=1.e-12)
+    if len(seen)!=11*len(commits):
+        raise ValueError("Missing stellar element records")
+    # Column 0 is the step assigned from the completed gravity interval.
+    debit, gas, metals = commits[:,7], commits[:,11], commits[:,16]
+    if np.any(debit<0) or np.any(gas<0) or np.any(metals<0):
+        raise ValueError("Negative mass transfer")
+    np.testing.assert_allclose(gas,debit,atol=1.e-18,rtol=1.e-8)
+    traced = commits[:,19:28].sum(axis=1)  # C through Fe, excluding H and He
+    if not np.any((debit>0)&(metals>0)&(traced>0)):
+        raise ValueError("No positive stellar mass and metal return")
+    if np.any(traced>metals*(1+1.e-8)) or np.any(metals>gas*(1+1.e-8)):
+        raise ValueError("Element, total metal and gas returns inconsistent")
+    return dict(commits=len(commits),stellar_debit_code=float(debit.sum()),
+                total_metal_return_code=float(metals.sum()),tracked_metal_return_code=float(traced.sum()))
+
+
+def check_motion(path, old, pre, post, dt, births, commits, born_at, now):
+    """The old cohort completes KDK before the same-time birth/return update."""
+    if any(len(set(p[:,0]))!=len(p) for p in (old,pre,post)):
+        raise ValueError("Duplicate particle slot")
+    if not np.array_equal(old[:,:4],pre[:,:4]):
+        raise ValueError("Roster changed during stellar drift")
+    data = path.read_text().splitlines()
+    moved = np.loadtxt(path,ndmin=2) if any(s.strip() and not s.startswith("#") for s in data) else np.empty((0,26))
+    if moved.shape!=(len(old),26) or not np.isfinite(moved).all():
+        raise ValueError("Missing or invalid particle step")
+    moved = moved[moved[:,1].argsort()]
+    np.testing.assert_array_equal(moved[:,:4],old[:,:4])
+    np.testing.assert_array_equal(moved[:,4],dt)
+    vh = old[:,7:10]+.5*dt*old[:,10:13]
+    end = np.mod(old[:,4:7]+dt*vh,1.)
+    v1 = vh+.5*dt*pre[:,10:13]
+    np.testing.assert_allclose(moved[:,5:],np.column_stack((old[:,4:13],vh,end,pre[:,10:13],v1)),
+                               atol=1.e-13,rtol=0.)
+    np.testing.assert_allclose(pre[:,4:10],np.column_stack((end,vh)),atol=1.e-13,rtol=0.)
+    after = {p[1]:p for p in post}
+    receipts = {r[3]:r for r in commits}
+    if len(receipts)!=len(commits) or set(receipts)!=set(old[:,0]):
+        raise ValueError("Expected one SSP update per surviving star in this fixture")
+    if set(after)!=set(old[:,1])|set(births[:,3]) or set(old[:,1])&set(births[:,3]):
+        raise ValueError("Invalid stellar identities")
+    for p,x,v in zip(old,end,v1,strict=True):
+        r, survivor = receipts[p[0]],after[p[1]]
+        age = now-born_at[p[1]]
+        if age<=0 or abs(r[5]-age)>2.e-15:
+            raise ValueError("Return age disagrees with proper clock")
+        np.testing.assert_allclose(survivor[4:10],np.r_[x,v],atol=1.e-13,rtol=0.)
+        np.testing.assert_allclose(p[3]-survivor[3],r[7],atol=0.,rtol=1.e-10)
+        np.testing.assert_allclose(r[12:15],r[7]*v,atol=1.e-17,rtol=1.e-8)
+    for b in births:
+        if b[4]!=now or b[6]<=0 or b[3] in born_at:
+            raise ValueError("Invalid birth time, mass or identity")
+        born_at[b[3]] = now
+        np.testing.assert_array_equal(after[b[3]][[3,7,8,9]],b[[6,9,10,11]])
+
+
+def audit(path, steps, mond):
+    log = (path/"run.log").read_text()
+    if steps<2 or "Run completed" not in log or log.count("RAR_EMPTY_PIC_GRAFIC_V1")!=1:
+        raise ValueError("Expected completed cold-start integration")
+    if re.search(r"failed to converge|NaN/Inf detected|FATAL:|ERROR:",log,re.I):
+        raise ValueError("Runtime failure")
+    if list(path.glob("output_*")) or list(path.glob("backup_*")):
+        raise ValueError("Unexpected snapshot or backup")
+    ends = records(log,"RAR_QUMOND_EVOLVE_END_V1",5)
+    np.testing.assert_array_equal(ends[:,0],np.arange(steps))
+    dt = ends[:,3]
+    times = np.r_[ends[0,1],ends[:,2]]
+    if np.any(dt<=0):
+        raise ValueError("Nonpositive dynamical timestep")
+    np.testing.assert_array_equal(ends[:,1],times[:-1])
+    np.testing.assert_allclose(times[:-1]+dt,times[1:],atol=2.e-13,rtol=0.)
+    scales, particles, gas = [], [], []
+    om, ol, h = [float(np.float32(v)) for v in (OMEGA,1-OMEGA,H0)]
+    for i in range(2*steps+1):
+        idx = (i+1)//2
+        a,t,constants,state = read_epoch(path/f"composite_epoch_{i:05d}_leaf.tsv")
+        if i==0:
+            ref = state
+            volume = ref[:,5]**3
+            np.testing.assert_allclose(volume.sum(),1.,atol=1.e-13,rtol=0.)
+            np.testing.assert_allclose(a,float(np.float32(.02)),rtol=1.e-12)
+        np.testing.assert_array_equal(state[:,:6],ref[:,:6])
+        np.testing.assert_allclose(t,times[idx],atol=2.e-13,rtol=0.)
+        if i==0 or i%2:
+            scales.append(a)
+        elif a!=scales[-1]:
+            raise ValueError("Scale factor changed during source replacement")
+        a0 = 1.2e-8*3.08e24*a**3/(1.e12*h*(BOX_MPC*h/100)) if mond else 0.
+        np.testing.assert_allclose(constants,[1.5*om*a,a0,0.,a0/2,0.],rtol=2.e-12,atol=0.)
+        if mond:
+            if not np.any(state[:,9]):
+                raise ValueError("Missing phantom density")
+        elif np.any(state[:,9]) or np.any(state[:,7]!=state[:,8]):
+            raise ValueError("Unexpected MOND field")
+        part,deposited,_ = epoch(path/f"particles_epoch_{i:05d}.tsv",state,role="baryon")
+        particles.append(part)
+        gas.append(state[:,6]-deposited)
+        if np.any(gas[-1]<=0):
+            raise ValueError("Invalid reconstructed gas density")
+        np.testing.assert_allclose(state[:,6]@volume,ref[:,6]@volume,rtol=1.e-11,atol=0.)
+    if len(particles[0]) or np.any(np.diff(scales)<=0):
+        raise ValueError("Initial stellar contamination or stalled expansion")
+    # Verify both clocks against the same expansion history independently.
+    predicted = [quad(lambda x: 1/(x**3*np.sqrt(om/x**3+(1-om-ol)/x**2+ol)),a,b)[0]
+                 for a,b in zip(scales[:-1],scales[1:],strict=True)]
+    np.testing.assert_allclose(dt,predicted,rtol=.02,atol=0.)
+    clock = proper_clock(log,scales,om,ol,h)
+    proper = records(log,"RAR_QUMOND_SSP_CLOCK_V1",6)[:,2]
+    cooling = cooling_receipts(log,ref,steps,dt,times[1:],scales[1:],h)
+    births = records(log,"RAR_STELLAR_BIRTH_V1",13)
+    commits = records(log,"RAR_STELLAR_COMMIT_V1",28,True)
+    elements = records(log,"RAR_STELLAR_ELEMENT_V1",9,True)
+    for table in (births,commits,elements):
+        if not len(table) or not np.isin(table[:,0],np.arange(steps)).all():
+            raise ValueError("Missing or out-of-step stellar events")
+    totals = exchanges(commits,elements)
+    inventories = {}
+    labels = ("before_native_return","after_native_return","before_native_birth","after_native_birth")
+    joined = re.sub(r"RAR_GLOBAL_INVENTORY_V1\s*", "RAR_GLOBAL_INVENTORY_V1",log)
+    for label in labels:
+        batch = records(joined,"RAR_GLOBAL_INVENTORY_V1"+label,33)
+        np.testing.assert_array_equal(batch[:,0],np.arange(steps))
+        np.testing.assert_allclose(batch[:,1],scales[1:],rtol=1.e-13,atol=0.)
+        if np.any(batch[:,2]!=18) or np.any(batch[:,21]!=len(ref)) or np.any(batch[:,[22,23,*range(26,33)]]):
+            raise ValueError("Unexpected hydro layout, nonstellar particles or invalid lists")
+        inventories[label] = batch[:,3:]
+    born_at = {}
+    cells = {int(row[0]):j for j,row in enumerate(ref)}
+    for k in range(steps):
+        old,pre,post = particles[2*k:2*k+3]
+        new = births[births[:,0]==k]
+        ret = commits[commits[:,0]==k]
+        check_motion(path/f"particle_step_{k:05d}.tsv",old,pre,post,dt[k],new,ret,born_at,proper[k])
+        before,after,donors,final = (inventories[label][k] for label in labels)
+        for inv,part in ((before,pre),(final,post)):
+            np.testing.assert_allclose(inv[21:23],[len(part),part[:,3].sum()],atol=1.e-15,rtol=1.e-12)
+        for inv,g in ((before,gas[2*k+1]),(final,gas[2*k+2])):
+            np.testing.assert_allclose(inv[0],g@volume,atol=1.e-12,rtol=0.)
+        np.testing.assert_allclose(after[:18]-before[:18],ret[:,11:].sum(axis=0),atol=2.e-13,rtol=1.e-8)
+        np.testing.assert_allclose(before[22]-after[22],ret[:,7].sum(),atol=2.e-15,rtol=1.e-8)
+        np.testing.assert_allclose(donors[:18],after[:18]+np.eye(18)[4]*(cooling["accepted"][k]@volume),
+                                   atol=2.e-13,rtol=1.e-10)
+        np.testing.assert_allclose([donors[0]-final[0],final[22]-donors[22]],new[:,6].sum(),atol=2.e-13,rtol=1.e-10)
+        expected = gas[2*k+1].copy()
+        location = {p[0]:p[4:7] for p in pre}
+        for receipt in ret:
+            j = cells[int(receipt[4])]
+            if receipt[1]!=1 or receipt[2]!=ref[j,1] or receipt[6]!=volume[j]:
+                raise ValueError("Invalid stellar receiver cell")
+            offset = location[receipt[3]] - ref[j,2:5]
+            offset -= np.rint(offset)
+            if np.any(offset < -.5*ref[j,5]) or np.any(offset >= .5*ref[j,5]):
+                raise ValueError("Stellar receiver does not contain the star")
+            expected[j] += receipt[11]/volume[j]
+        for b in new:
+            j = cells[int(b[2])]
+            if b[1]!=ref[j,1] or b[5]!=volume[j] or b[8]<.5*b[7]-1.e-14:
+                raise ValueError("Invalid stellar donor or depletion cap")
+            np.testing.assert_allclose(b[7],expected[j],rtol=1.e-11,atol=1.e-14)
+            expected[j] = b[8]
+            np.testing.assert_allclose((b[7]-b[8])*b[5],b[6],rtol=1.e-10,atol=1.e-18)
+            np.testing.assert_array_equal(post[post[:,1]==b[3],4:7].ravel(),ref[j,2:5])
+        np.testing.assert_allclose(gas[2*k+2],expected,rtol=1.e-11,atol=1.e-14,
+                                   err_msg="Cellwise return and birth ledger disagrees with republished gas")
+        momentum = (new[:,6,None]*new[:,9:12]).sum(axis=0)
+        energy = new[:,6]@(new[:,12]+.5*np.sum(new[:,9:12]**2,axis=1))
+        np.testing.assert_allclose(donors[1:5]-final[1:5],np.r_[momentum,energy],atol=2.e-13,rtol=1.e-10)
+    return dict(steps=steps,births=len(births),proper_clock=clock,supercomoving_dt=dt.tolist(),
+                model="qumond" if mond else "newtonian_baryons",cooling=cooling["statistics"],**totals)
+
+
+if __name__=="__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("case",type=Path)
+    parser.add_argument("--steps",type=int,required=True)
+    parser.add_argument("--model",choices=("qumond","newtonian"),required=True)
+    args = parser.parse_args()
+    print(json.dumps(audit(args.case,args.steps,args.model=="qumond"),indent=2,allow_nan=False))
