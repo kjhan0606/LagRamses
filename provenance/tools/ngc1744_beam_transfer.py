@@ -78,7 +78,7 @@ def transfer(points,flux,planes,morph,report,cov,flow=None,fields=None,halo_boun
     intrinsic,_,baryons = velocities(targets.reshape(-1,2),planes,morph,report,flow,with_baryons=True)
     baryons = baryons.reshape(targets.shape[:-1])
     nulls = {}
-    speeds,outside = velocities(points,planes,morph,report,flow)
+    speeds,outside,source_g = velocities(points,planes,morph,report,flow,with_baryons=True)
     if fields is not None:
         for model,vel in speeds.items():
             fields.setdefault((morph,model),[]).append(vel)
@@ -103,8 +103,16 @@ def transfer(points,flux,planes,morph,report,cov,flow=None,fields=None,halo_boun
     if halo_bounds is not None:
         from ngc1744_halo_bound import forecast as halo_forecast
         complete = np.isfinite(edge).all(axis=(0,2))
-        halo_bounds.append(dict(morphology=morph,sigma_kms=flow.sigma_kms,radial_kms=flow.radial_kms,
-                                **halo_forecast(complete,baryons,predictions)))
+        diagnostic = dict(morphology=morph,sigma_kms=flow.sigma_kms,radial_kms=flow.radial_kms,
+                          **halo_forecast(complete,baryons,predictions))
+        if flow.sigma_kms==flow.radial_kms==0:
+            from ngc1744_forward_halo import bracket
+            weights,_ = beam_weights(points,flux,targets,cov)
+            select = np.broadcast_to(complete[None,:,None],edge.shape).ravel()
+            diagnostic["forward_cold_halo"] = {
+                model:bracket(weights[select],points,source_g,speeds[model],values.ravel()[select])
+                for model,mode,values in predictions if mode=="beam"}
+        halo_bounds.append(diagnostic)
     for control in ("nfw","local"):
         for i,(q0,q1,c0,c1) in enumerate(zip(*curves["qumond"],*curves[control],strict=True)):
             rings = [i,i+2,i+4]

@@ -186,6 +186,8 @@ class Transfer(unittest.TestCase):
             fit = result["spherical_halo_mismatch"]
             self.assertEqual(fit["radii_kpc"],RADII[[6,11]].tolist())
             self.assertEqual(len(fit["cases"]),8)
+            self.assertEqual(set(fit["forward_cold_halo"]),{"gas","circular","qumond","halo"})
+            self.assertEqual(fit["forward_cold_halo"]["qumond"]["status"],"bracket")
             self.assertIsNotNone(fit["ordering_shifts_kms"]["qumond_minus_halo_beam"])
             fit = zoom.diagnostic(*args,cutout=(5,12),**geo)["spherical_halo_mismatch"]
             self.assertEqual(fit["radii_kpc"],RADII[[6,11]].tolist())

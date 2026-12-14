@@ -93,6 +93,7 @@ class BeamTransferTest(unittest.TestCase):
         self.assertEqual(len(bounds[0]["cases"]),6)
         direct = {row["model"]:row for row in bounds[0]["cases"] if row["sampling"]=="direct"}
         self.assertLessEqual(direct["nfw"]["upper_kms"],.001)
+        self.assertLess(bounds[0]["forward_cold_halo"]["nfw"]["upper_kms"],1.e-8)
         self.assertGreater(direct["qumond"]["lower_kms"],.01)
         nfw = [r for r in result if r["control"]=="nfw"]
         self.assertEqual(len(nfw),9)

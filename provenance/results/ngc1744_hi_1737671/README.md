@@ -344,3 +344,43 @@ non-circular motions and pressure in the original hydro run. Using the
 NGC 1744 sampling and light distribution tests the measurement procedure.
 It does not identify a simulated disc as NGC 1744 or provide a live
 QUMOND gas prediction. No observed velocity enters the calculation.
+
+### Forward comparison with a cold spherical halo
+
+The aperture fit treats a smoothed centroid as the velocity at one
+radius. This can produce a positive shell penalty even for a physical
+halo. In the [synthetic example](../../tools/test_ngc1744_forward_halo.py),
+a constant enclosed GM gives 100 and 50 km/s at 1 and 4 kpc. With
+90/10 and 10/90 light fractions, the two centroids correspond to
+95 and 55 km/s. Assigning them to 2 and 3 kpc yields a decreasing
+inferred mass. The original halo reproduces both mixed velocities exactly.
+
+The [forward test](../../tools/ngc1744_forward_halo.py) compares the
+same beam centroids with a cold circular halo model evaluated at the
+actual tracer positions. It uses all illuminated tracers contributing
+to the selected apertures and fits one systemic velocity. Define
+t = sqrt(GM) and B = R² g_bar in consistent kpc and km/s units.
+The projected velocity relative to systemic is
+p sqrt(t² + B) / sqrt(R), with signed projection p. The prefix maximum
+of max(0, −B) bounds t² from below by reality and mass ordering.
+Above this floor the correction sqrt(t²+B) − t lies between zero and
+its value at the floor. Group sorted distinct radii into at most 128
+contiguous groups. Bound t in each group by ordered endpoint variables,
+using a single variable for a singleton. For each sign of the LOS error,
+use the smaller allowed contribution from each tracer, reversing endpoint
+choice for negative coefficients. Nonnegative normalized beam weights
+preserve these inequalities. Minimizing the common error in the resulting
+linear program gives a numerical lower bound. Grouping and independent
+correction intervals can make it weak.
+
+For the upper bound, infer trial masses from the intrinsic velocities,
+fit an ordered sequence by weighted isotonic regression, impose the
+reality floor and recompute the full mixed velocities. The midpoint
+of the extreme residuals gives the optimum offset for this example.
+Only the upper bound uses the intrinsic velocities as a seed. Bounds
+are numerical estimates under the adopted beam and fixed baryons.
+A zero lower bound alone is inconclusive. A positive lower bound tests
+the entire cold spherical model, including circular motion. It cannot
+isolate shell ordering or exclude hydrodynamic ΛCDM. The fixed-field
+transfer reports this comparison only for zero dispersion and radial
+flow. For zoom gas velocities, the comparator still assumes cold orbits.

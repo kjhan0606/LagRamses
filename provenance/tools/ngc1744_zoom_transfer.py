@@ -185,6 +185,13 @@ def diagnostic(snapshot, points, flux, cov, *, baryon_snapshot=None, cutout=None
         complete = coverage.reshape(shape).all(axis=(0,2))
         report = forecast(complete,gbar.reshape(shape),predictions)
         report.update(**reference_info, ordering_shifts_kms=ordering_shifts(report["cases"]))
+        if cutout is not None:
+            from ngc1744_forward_halo import bracket
+            select = np.broadcast_to(complete[None,:,None],shape).ravel()
+            report["forward_cold_halo"] = {
+                model:bracket(weights[select],points,inward[:len(points)],fields[model][:len(points)],
+                              values.ravel()[select])
+                for model,mode,values in predictions if mode=="beam"}
         result["spherical_halo_mismatch"] = report
     return result
 
