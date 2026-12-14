@@ -33,10 +33,10 @@ if [[ "$#" -eq 2 && "$1" == --coverage ]]; then
     coverage_revision=$2
     reader_revision=$coverage_revision
     run_name=lcdm_g434_l12_coverage
-elif [[ "$#" -eq 3 && "$1" =~ ^--enclosing(-detail|-thermal|-z99)?$ ]]; then
+elif [[ "$#" -eq 3 && "$1" =~ ^--enclosing(-detail|-thermal|-z99|-z99-thermal)?$ ]]; then
     reader_revision=$2
     [[ "$3" =~ ^[1-9][0-9]*$ ]]
-    if [[ "$1" == --enclosing-z99 ]]; then
+    if [[ "$1" == --enclosing-z99* ]]; then
         early_start=1
         ic=$base/initial_conditions/lcdm_g434_enclosing_z99_$3
     else
@@ -51,16 +51,22 @@ elif [[ "$#" -eq 3 && "$1" =~ ^--enclosing(-detail|-thermal|-z99)?$ ]]; then
         source_revision=cf884fa669782cf38b48424d0c011dd8ea7315df
         executable_sha=1a8ce92bd0cc8197b5937c3f2cbf753a7aac9dd0d7fccf3703e8edb56e1b02f5
     fi
-    if [[ "$1" == --enclosing-thermal ]]; then
+    if [[ "$1" == --enclosing-thermal || "$1" == --enclosing-z99-thermal ]]; then
         thermal=1
         run_name=lcdm_g434_l12_enclosing_thermal
         build=$project/build/rar_cooling_level_d6a7f13
         source_revision=d6a7f13f5b843422a20b01a9d836114fb86b0752
         executable_sha=1c0899fa6fd11c1c26b78f0e3965c08e45c33d7f555968a17c4113d9b22c76fe
     fi
-    if (( early_start )); then run_name=lcdm_g434_l12_enclosing_z99_reader; fi
+    if (( early_start )); then
+        run_name=lcdm_g434_l12_enclosing_z99_reader
+        if (( thermal )); then
+            test "$3" = 1746560
+            run_name=lcdm_g434_l12_enclosing_z99_thermal
+        fi
+    fi
 elif [[ "$#" -ne 0 ]]; then
-    printf 'usage: %s [--coverage FULL_GIT_REVISION | {--enclosing|--enclosing-detail|--enclosing-thermal|--enclosing-z99} FULL_GIT_REVISION IC_OR_AUDIT_JOB_ID]\n' "$0" >&2
+    printf 'usage: %s [--coverage FULL_GIT_REVISION | {--enclosing|--enclosing-detail|--enclosing-thermal|--enclosing-z99|--enclosing-z99-thermal} FULL_GIT_REVISION IC_OR_AUDIT_JOB_ID]\n' "$0" >&2
     exit 2
 fi
 if [[ "$#" -gt 0 ]]; then
@@ -200,6 +206,14 @@ if (( thermal )); then
         grep -Fxq "  $setting" "$root/effective.nml"
     done
     summary_arguments+=(--require-thermal-budget)
+    if (( early_start )); then
+        reference=provenance/results/lcdm_g434_enclosing_z99_1746560/reader_1746923
+        git -C "$repo" show "$reader_revision:$reference/reader_density_check.json" > "$root/baseline_density.json"
+        git -C "$repo" show "$reader_revision:$reference/effective.nml" > "$root/baseline.nml"
+        git -C "$repo" show "$reader_revision:provenance/tools/lcdm_g434_thermal_pair.py" > "$root/lcdm_g434_thermal_pair.py"
+        env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python3 -B "$root/lcdm_g434_thermal_pair.py" "$root" --settings
+        analysis_inputs+=(baseline_density.json baseline.nml lcdm_g434_thermal_pair.py)
+    fi
 fi
 
 for setting in 'cosmo=.true.' 'hydro=.true.' 'pic=.true.' 'poisson=.true.' \
@@ -277,6 +291,10 @@ if (( early_start )); then
     (cd "$root" && env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python3 -B \
         lcdm_g434_reader_check.py geometry_z99.json > reader_density_check.json)
     analysis_artifacts+=(reader_density_check.json)
+    if (( thermal )); then
+        env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python3 -B "$root/lcdm_g434_thermal_pair.py" "$root" > "$root/thermal_pair.json"
+        analysis_artifacts+=(thermal_pair.json)
+    fi
 fi
 snapshots=0
 mapfile -t output_dirs < <(compgen -G "$root/output_[0-9]*" || true)
