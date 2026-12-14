@@ -177,21 +177,30 @@ class EmptyPICRecords(unittest.TestCase):
             path = Path(tmp)
             log = path / 'run.log'
             rows = ['RAR_EMPTY_PIC_GRAFIC_V1']
-            for step in range(3):
-                rows.append(f'RAR_NATIVE_PARTICLE_SOURCE_V1 {step} 0 0 0 0 0 0')
-                (path / f'particles_epoch_{step:05}.tsv').write_text('# cloud_width 0.125 baryon\n')
-                if step:
-                    rows.append(f'RAR_NATIVE_PARTICLE_END_V1 {step} 0 0 0')
-                    (path / f'particle_step_{step:05}.tsv').write_text('# slot id\n')
-            log.write_text('\n'.join(rows))
-            check_empty_exports(path, 2)
-            log.write_text('\n'.join(rows[:-1]))
-            with self.assertRaises(ValueError):
-                check_empty_exports(path, 2)
-            log.write_text('\n'.join(rows).replace(' 0 0 0 0 0 0', ' 0 0 1 0 0 0'))
-            with self.assertRaises(ValueError):
-                check_empty_exports(path, 2)
-            log.write_text('\n'.join(rows))
-            (path / 'particle_step_00001.tsv').write_text('# slot id\n1 1\n')
+            # The wrapping matches Intel output from Grammar run 1279399.
+            for i,t in enumerate((-50.465186692076426,-50.44518669207643,-50.42518669207643)):
+                step = max(0,i-1)
+                rows.append(f' RAR_NATIVE_PARTICLE_SOURCE_V1  {step} {t:.14E} 0\n'
+                            '  0  0.000000000000000E+000  0.000000000000000E+000\n'
+                            '  0.000000000000000E+000')
+                (path / f'particles_epoch_{i:05}.tsv').write_text(
+                    f'# cloud_width 0.125 baryon\n# epoch {step} {t:.16E}\n# slot id species mass\n')
+                if i:
+                    rows.append(f' RAR_NATIVE_PARTICLE_END_V1  {step} {t:.14E} 0\n  0.000000000000000E+000')
+                    (path / f'particle_step_{step:05}.tsv').write_text('# slot id species mass\n')
+            valid = '\n'.join(rows)
+            log.write_text(valid)
+            self.assertEqual(len(check_empty_exports(path, 2)),3)
+            for broken in ('\n'.join(rows[:-1]), valid.rsplit('\n',1)[0],
+                           valid.replace('  0  0.000','  1  0.000',1),
+                           valid.replace('  0  0.000','  0  NaN',1),
+                           valid.replace('  0  0.000','  0  1.000',1),
+                           valid.replace('END_V1  1','END_V1  0'),
+                           valid.replace('E+000\n  0.000000000000000E+000\n RAR_', 'E+000\n RAR_',1)):
+                log.write_text(broken)
+                with self.assertRaises(ValueError):
+                    check_empty_exports(path, 2)
+            log.write_text(valid)
+            (path / 'particle_step_00001.tsv').write_text('# slot id species mass\n1 1\n')
             with self.assertRaises(ValueError):
                 check_empty_exports(path, 2)

@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 import sys
+import re
 
 import numpy as np
 from scipy.integrate import quad
@@ -74,28 +75,37 @@ def read_epoch(path):
     return float(scale[2]), float(epoch[3]), np.array(constants[2:], dtype=float), data[data[:, 0].argsort()]
 
 
+def records(log, tag, size, assign_step=False):
+    rows = []
+    step = -1
+    lines = iter(log.splitlines())
+    for line in lines:
+        if "RAR_QUMOND_EVOLVE_END_V1" in line:
+            step = int(line.split("RAR_QUMOND_EVOLVE_END_V1")[1].split()[0])
+        if tag not in line:
+            continue
+        fields = line.split(tag,1)[1].split()
+        while len(fields) < size:
+            continuation = next(lines,None)
+            if continuation is None or "RAR_" in continuation:
+                raise ValueError("Truncated "+tag)
+            fields.extend(continuation.split())
+        if len(fields) != size:
+            raise ValueError("Bad record length for "+tag)
+        # Some Fortran writers omit the E for exponents with three digits.
+        row = [float(re.sub(r"^([-+0-9.]+)([-+]\d{3})$", r"\1E\2", x.replace("D","E"))) for x in fields]
+        rows.append([step,*row] if assign_step else row)
+    out = np.asarray(rows).reshape(-1,size+int(assign_step))
+    if not np.isfinite(out).all():
+        raise ValueError("Nonfinite "+tag)
+    return out
+
+
 def cooling_receipts(log, initial, steps, dt, times, scale_factors, h0):
     tools_dir = str(Path(__file__).resolve().parents[1] / "provenance/tools")
     if tools_dir not in sys.path:
         sys.path.insert(0, tools_dir)
     from rar_evolving_thermal import thermal_accounting
-
-    def records(text, tag, columns):
-        rows = []
-        lines = iter(text.splitlines())
-        for line in lines:
-            if tag not in line:
-                continue
-            fields = line.split(tag, 1)[1].split()
-            while len(fields) < columns:
-                fields.extend(next(lines).split())
-            if len(fields) != columns:
-                raise ValueError(f"Malformed {tag} record")
-            rows.append([float(field.replace("D", "E")) for field in fields])
-        result = np.asarray(rows)
-        if not np.isfinite(result).all():
-            raise ValueError(f"Nonfinite {tag} record")
-        return result
 
     scale_factors = np.asarray(scale_factors)
     time_units = scale_factors**2 * 3.08e24/(1e5*h0)
@@ -321,32 +331,44 @@ def check_empty_exports(path, steps):
     log = (path / "run.log").read_text()
     if log.count("RAR_EMPTY_PIC_GRAFIC_V1") != 1:
         raise ValueError("missing empty GRAFIC initialization")
-    for tag, count, width in (("SOURCE", steps+1, 5), ("END", steps, 2)):
-        marker = f"RAR_NATIVE_PARTICLE_{tag}_V1"
-        rows = [line.split() for line in log.splitlines() if marker in line]
-        if len(rows) != count or any(len(r) != width+3 or any(float(x) != 0 for x in r[3:]) for r in rows):
-            raise ValueError(f"missing or nonempty particle records for {tag}")
+    # Intel list-directed I/O wraps these numeric records over multiple lines.
+    sources = records(log,"RAR_NATIVE_PARTICLE_SOURCE_V1",7)
+    ends = records(log,"RAR_NATIVE_PARTICLE_END_V1",4)
+    if (len(sources)!=steps+1 or len(ends)!=steps or np.any(sources[:,2:]) or np.any(ends[:,2:])
+            or not np.array_equal(ends[:,0],np.arange(steps))
+            or not np.array_equal(sources[:,0],np.r_[0,np.arange(steps)])
+            or not np.array_equal(sources[1:,1],ends[:,1]) or np.any(np.diff(sources[:,1])<=0)):
+        raise ValueError("Missing, mistimed or nonempty particle records")
     for pattern, count in (("particles_epoch_*", steps+1), ("particle_step_*", steps)):
-        files = list(path.glob(pattern))
-        if len(files) != count:
-            raise ValueError(f"missing particle tables for {pattern}")
+        files = sorted(path.glob(pattern))
+        expected = [path/pattern.replace("*",f"{i:05d}.tsv") for i in range(count)]
+        if files != expected:
+            raise ValueError(f"Missing or unexpected particle tables for {pattern}")
         for table in files:
             lines = table.read_text().splitlines()
             if not lines or any(not line.startswith("#") for line in lines):
                 raise ValueError(f"unexpected particle data in {table}")
-            if pattern.startswith("particles_") and not lines[0].endswith(" baryon"):
-                raise ValueError("unexpected particle role")
+            if pattern.startswith("particles_"):
+                if len(lines)!=3 or not lines[0].endswith(" baryon") or not lines[1].startswith("# epoch "):
+                    raise ValueError("Unexpected particle header or role")
+                epoch = int(table.stem.split("_")[-1])
+                if not np.allclose(np.asarray(lines[1].split()[2:],float),sources[epoch,:2],rtol=0.,atol=2.e-13):
+                    raise ValueError("Particle table clock disagrees with log")
+            elif len(lines)!=1 or not lines[0].startswith("# slot id "):
+                raise ValueError("Unexpected particle step header")
+    return sources[:,1]
 
 
 def verify_empty_pic(root):
     report = {}
     for model in ("newtonian", "qumond"):
         base, pic = root/model, root/(model+"_pic")
-        check_empty_exports(pic, 2)
+        particle_times = check_empty_exports(pic, 2)
         if "RAR_NATIVE_PARTICLE_" in (base/"run.log").read_text():
             raise ValueError("particle control unexpectedly active")
         reference = check_case(base, 2, .02, cooling=True, require_clock=True)[0]
         trial = check_case(pic, 2, .02, cooling=True, require_clock=True)[0]
+        np.testing.assert_allclose(particle_times,trial["time"],rtol=0.,atol=2.e-13)
         if reference != trial:
             raise ValueError(f"{model} clock, gas or cooling diagnostics changed")
         for pattern in ("composite_*.tsv", "gravity_kicks_*.tsv"):

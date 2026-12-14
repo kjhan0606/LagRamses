@@ -7,33 +7,10 @@ import re
 import sys
 
 import numpy as np
-from check_qumond_cosmo_step import H0, OMEGA, BOX_MPC, proper_clock, cooling_receipts, read_epoch
+from check_qumond_cosmo_step import H0, OMEGA, BOX_MPC, proper_clock, cooling_receipts, read_epoch, records
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"provenance/tools"))
 from rar_native_particles import epoch
-
-
-def records(log, tag, size, assign_step=False):
-    rows = []
-    step = -1
-    lines = iter(log.splitlines())
-    for line in lines:
-        if "RAR_QUMOND_EVOLVE_END_V1" in line:
-            step = int(line.split("RAR_QUMOND_EVOLVE_END_V1")[1].split()[0])
-        if tag not in line:
-            continue
-        fields = line.split(tag,1)[1].split()
-        while len(fields) < size:
-            fields.extend(next(lines,"TRUNCATED").split())
-        if len(fields) != size:
-            raise ValueError("Bad record length for "+tag)
-        # Some Fortran writers omit the E for exponents with three digits.
-        row = [float(re.sub(r"^([-+0-9.]+)([-+]\d{3})$", r"\1E\2", x.replace("D","E"))) for x in fields]
-        rows.append([step,*row] if assign_step else row)
-    out = np.asarray(rows).reshape(-1,size+int(assign_step))
-    if not np.isfinite(out).all():
-        raise ValueError("Nonfinite "+tag)
-    return out
 
 
 def exchanges(commits, elements):
