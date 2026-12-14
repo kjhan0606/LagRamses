@@ -426,3 +426,39 @@ between the two radii, approaching a ratio sqrt(2) in the deep limit.
 An added spherical NFW halo gives a decreasing total acceleration.
 The synthetic regression checks the analysis of supplied fields,
 without testing the accuracy of the numerical Poisson solvers.
+
+## NGC 2403 signed excess and joint speed envelopes
+
+Run [the pilot job](tools/ngc2403_excess.sbatch) with a full commit ID on
+Grammar. The only input table comes from [job 1324385](results/ngc2403_external_halo_1324385/README.md).
+The four discrete disc M/L values are 0.29, 0.41, 0.50 and 0.70.
+Apply the pilot triplet cuts above to the reconstructed baryon speeds at
+all four values. Count each centre pair once across strides. Rank by
+maximum absolute baryonic offset across the four values. Keep every pair
+even if no match passes the scan. Array entries follow the M/L order.
+
+The signed statistic subtracts the inner value of g − gbar from the
+outer value. The observed range uses independent speed intervals of
+one quoted error and a single positive acceleration scale s for both
+radii. At fixed mass-map deprojection the scale equals
+(3.16 Mpc / D) [sin(63 degrees) / sin(i)]², for D from 3.00 to 3.32 Mpc
+and i from 60 to 66 degrees. The ratio rescales observed accelerations.
+The QUMOND and baryon fields retain the archived acceleration values.
+
+The separate simultaneous test uses all 64 rings, independent of pair
+selection. At speed-error multiplier k, let L and U denote accelerations
+from the lower and upper speed endpoints, clipping the lower speed at
+zero. Write b for baryon acceleration. For any nonnegative nonincreasing
+excess, require s U_i ≥ b_i at each ring and
+s (U_i − L_j) ≥ b_i − b_j for every i < j. Sufficiency follows by
+choosing the excess at i as the maximum of zero and all s L_j − b_j
+from i outward. For a fixed QUMOND field Q, require s L_i ≤ Q_i ≤ s U_i.
+Intersect all scale bounds, then bisect k to obtain the minimum feasible
+multiplier separately for each hypothesis and M/L.
+
+The monotone class includes spherical NFW and permits arbitrary declining
+profiles, even profiles with unphysical enclosed mass. A feasible solution
+need not correspond to NFW. A core can violate monotonicity. The multiplier
+is a deterministic sensitivity measure under circular motion. No confidence
+level follows without a noise model and controls for correlated errors,
+noncircular flows, beam effects and numerical force uncertainties.
