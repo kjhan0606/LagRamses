@@ -184,3 +184,42 @@ GR gauges. Report every band separately, including the unresolved
 high-k bands. A common primordial amplitude does not equalize baryonic
 initial perturbations or expansion histories. Only a separate force-law
 control at fixed gas fields and background can isolate gravity.
+
+### Absolute replay against shared white noise
+
+The updated parent spectra job also writes noise_replay.json. The
+[replay](../../tools/qumond_noise_replay.py) targets the unscaled files
+from 1260246, before the common primordial normalization used in spectra.json.
+The runner checks the 12 input checksums against the archived manifest
+from 1749701 and both copies of the noise against each other. Use the
+same one-CPU, 8 GiB, 15 minute allocation and no field outputs.
+
+For N cells per side, W is the forward transform of the stored double
+precision noise divided by N^(3/2). MUSIC stores x planes with z contiguous.
+Transpose to the z,y,x order of GRAFIC before transforming. On nonzero
+modes outside the Nyquist planes, define
+
+    B = W sqrt[ music_pnorm (2 pi / L)^3 k^n_s ]
+    delta = B T_b
+    v_j = i k_j music_vfact B T_vb / k^2
+
+Here k is in h/Mpc, L in Mpc/h and v in km/s. The archived natural
+splines and signed transfer columns follow the parent estimator. These
+equations assume periodic unshifted linear gas fields without a window,
+phase inversion or amplitude fixing. Compare directly to forward GRAFIC
+transforms divided by N^3. No amplitude or phase is fitted. A common
+axis permutation, scale error or smoothing can survive the earlier ratio
+test. Individual velocity components also probe errors invisible in
+the divergence. The archive contains GR seeds, not MOND perturbations.
+
+For each stored single precision value use half the larger neighbouring
+spacing as an upper limit on one nearest rounding, including powers of
+two and subnormals. Parseval bounds the root sum of weighted squared
+Fourier errors over any subset by the global real-space RMS of these
+limits. The same budget applies to all bands jointly. A ratio above
+unity beyond numerical tolerance rules out final float32 rounding alone
+under the assumed replay. A smaller ratio does not establish rounding
+as the cause. Source constants printed at finite precision, differences
+in transfer implementation and FFT roundoff remain separate effects.
+The calculation tests the input files and does not verify the solver's
+memory layout or time integration.

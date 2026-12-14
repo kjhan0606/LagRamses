@@ -14,6 +14,7 @@ base=/gpfs/kjhan/RAR_QUMOND
 archive=$base/initial_conditions/qumond_lcdm_grafic_z49_n256_1260246
 root=$base/analysis/qumond_parent_spectra_${SLURM_JOB_ID:?}
 revision=${1:?full revision}
+test "$#" -eq 1
 test "$(git -C "$repo" rev-parse --verify "$revision^{commit}")" = "$revision"
 cmp "$0" <(git -C "$repo" show "$revision:provenance/tools/qumond_parent_spectra.sbatch")
 test "$(df -B1 --output=avail "$base" | tail -1)" -gt 16777216
@@ -27,13 +28,16 @@ grep -E '/(ics_(qumond|lcdm)/level_008/ic_(deltab|velb[xyz])|(lcdm_control|qumon
 test "$(wc -l < archive.sha256)" -eq 12
 sha256sum --quiet -c archive.sha256
 cmp "$archive/work_qumond/wnoise_0008.bin" "$archive/work_lcdm/wnoise_0008.bin"
-for name in qumond_parent_spectra lcdm_g434_music_replay; do
+cmp archive.sha256 <(git -C "$repo" show "$revision:provenance/results/qumond_parent_spectra_1749701/archive.sha256")
+for name in qumond_parent_spectra lcdm_g434_music_replay qumond_noise_replay; do
     git -C "$repo" show "$revision:provenance/tools/$name.py" > "$name.py"
 done
 git -C "$repo" show "$revision:provenance/results/qumond_gr_transfer_sampling_1272228/primordial_normalization.json" > normalization.json
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 srun --ntasks=1 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B qumond_parent_spectra.py "$archive"
 sha256sum --quiet -c archive.sha256
-sha256sum revision.txt job.sbatch archive.sha256 normalization.json *.py spectra.json > artifacts.sha256
+srun --ntasks=1 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B qumond_noise_replay.py "$archive"
+sha256sum --quiet -c archive.sha256
+sha256sum noise_replay.json revision.txt job.sbatch archive.sha256 normalization.json *.py spectra.json > artifacts.sha256
 sha256sum --quiet -c artifacts.sha256
 printf 'PARENT_SPECTRA_COMPLETE\n' > COMPLETE
