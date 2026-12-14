@@ -69,5 +69,6 @@
 /
 &FDM_PARAMS
  m_axion=1.0d-22
+ fdm_split_order=2
  fdm_use_hjm=.false.
 /

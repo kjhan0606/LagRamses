@@ -57,7 +57,7 @@ recursive subroutine amr_step(ilevel,icount)
   integer::i,idim,ivar,mpi_err,jgrid,igrid_lb,ind_lb
   integer(kind=8)::nleaf_lb
   logical::ok_defrag,output_now_all,lb_timing_sample
-  logical::phi_topology_changed,phi_topology_changed_all
+  logical::phi_topology_changed,phi_topology_changed_all,advance_uniform_wave
 !!$  integer::i,idim,ivar
 !!$  logical::ok_defrag
   logical,save::first_step=.true.
@@ -490,6 +490,7 @@ recursive subroutine amr_step(ilevel,icount)
   !---------------
   ! Gravity update
   !---------------
+  advance_uniform_wave=.false.
   if(poisson)then
      call timer('poisson','start')
 
@@ -744,7 +745,11 @@ recursive subroutine amr_step(ilevel,icount)
 
      ! FDM is a wave/fluid field and must also evolve when PIC is disabled.
      ! For PIC runs this remains after the particle gravity synchronization.
-     if(use_fdm) call fdm_step(ilevel)
+     ! The wave uses a full interval, unlike the gravity synchronization
+     ! above. For a uniform wave without particles the CFL step is final
+     ! after newdt_fine. A subcycled parent can still be retimed by children.
+     advance_uniform_wave=use_fdm.and.levelmin==nlevelmax.and..not.pic.and..not.fdm_use_hjm
+     if(use_fdm.and..not.advance_uniform_wave) call fdm_step(ilevel)
 
      if(pic)then
 
@@ -833,6 +838,11 @@ recursive subroutine amr_step(ilevel,icount)
   if(.not.qh_evolve)call newdt_fine(ilevel)
   if(ilevel>levelmin)then
      dtnew(ilevel)=MIN(dtnew(ilevel-1)/real(nsubcycle(ilevel-1)),dtnew(ilevel))
+  end if
+
+  if(advance_uniform_wave)then
+     call fdm_step(ilevel)
+     call timer('courant','start')
   end if
 
 #ifdef STELLAR_RADIOACTIVE

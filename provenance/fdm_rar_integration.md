@@ -97,3 +97,41 @@ sine and cosine eigenmodes. It rejects a missing gas force, a doubled or
 reversed wave force and a missing potential. A failure in a native run
 requires checking the stored field epoch before inferring a mass error.
 This diagnostic cannot establish wave evolution or galaxy convergence.
+
+### Synchronizing the uniform wave with the gas clock
+
+In the archived solver a7edc4a the wave drift–kick–drift reads dtnew
+before newdt_fine copies it to dtold and selects the next interval.
+Fresh initialization sets dtnew to zero. A force match at the second
+dump can therefore coincide with a wave still at the first epoch.
+The uniform non-PIC wave path now advances once after the CFL choice.
+The potential remains the pre-drift solution. The previous ordering
+is retained for PIC, HJM and multilevel runs. Children may revise
+their parent's interval. The fix does not establish AMR synchronization,
+second-order self-gravity or continuity with old lagged restarts.
+
+The [wave checker](../tests/check_fdm_wave_step.py) reads both HDF5
+clocks and tests two hypotheses using the first saved wave and the
+second saved potential. For a trial interval d in supercomoving units,
+each half drift multiplies the complex Fourier field by
+exp(i hbar_code d L/4) with L = −4 Σ sin²(π j/N)/dx². The kick multiplies
+by exp(−i d phi/hbar_code). Compare the result to the final wave after
+removing one constant phase. Use the elapsed interval and the previous
+interval separately. Require relative mass drift below 1e-10 and a
+wave error below both 1e-7 of the norm and 1e-4 of the predicted change.
+A negligible signal or two matching clocks is inconclusive. Only an
+unambiguous elapsed-time match passes. A previous-interval match retains
+wave_step.json and fails the job. The archived binary has not yet been
+tested with this check.
+
+For a new isolated build on Grammar, use the following after approval.
+
+    sbatch --mem=8G --time=01:00:00 provenance/tools/fdm_grafic_phase.sbatch FULL_REVISION --rebuild-force
+
+This uses one CPU and the same two dumps as --force. Reserve 2 GiB
+for the checkout, build and diagnostics. The effective namelist is
+/gpfs/kjhan/RAR_QUMOND/runs/fdm_grafic_phase_JOBID/effective.nml.
+The [synthetic checks](../tests/test_fdm_wave_step.py) use an analytic
+free mode at changing intervals and a nonuniform potential kick in a
+miniature HDF5 pair. Native variable-step, output-clipped and restart
+tests remain open.
