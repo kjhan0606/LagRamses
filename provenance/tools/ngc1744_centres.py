@@ -1,0 +1,68 @@
+"""Four matched stellar reconstructions with velocity-blind periodic force solves."""
+import argparse
+import json
+from pathlib import Path
+from types import SimpleNamespace
+
+import numpy as np
+
+from ngc1744_forces import run, write_csv
+from ngc1744_source import prepare
+from ngc1744_rar import RADII, features, subtract
+from ngc1744_odd import odd_features
+
+CASES = {"A": ("P3", False, "P3"), "B": ("P3", True, "P3"),
+         "C": ("HI", False, "P3"), "D": ("HI", False, "HI")}
+
+
+def differences(rows, key, identity):
+    for group in zip(*rows, strict=True):
+        labels = {k: group[0][k] for k in identity}
+        if any(any(row[k] != v for k,v in labels.items()) for row in group):
+            raise ValueError("Unmatched contrast apertures")
+        values = [r[key] for r in group]
+        if not all(v is None or np.isfinite(v) for v in values):
+            raise ValueError("Invalid contrast")
+        a,b,c,d = values
+        valid = None not in values
+        yield dict(**labels, statistic=key, **dict(zip(CASES,values,strict=True)),
+                   translation=subtract(b,a), reconstruction=subtract(c,b),
+                   normalization=subtract(d,c), total=subtract(d,a),
+                   same_nonzero_sign=(min(values)>0 or max(values)<0) if valid else None)
+
+
+def experiment(light, gas, output, *, ml, star_height, gas_height):
+    output.mkdir()
+    bends, sides, budgets = [], [], []
+    for case,(centre,aligned,norm) in CASES.items():
+        root = output/case
+        root.mkdir()
+        source, fields = root/"source", root/"fields"
+        prepare(SimpleNamespace(light=light,gas=gas,output=source,centre=centre,aligned=aligned,
+                                stellar_mass_from=norm,config="r00_t00",fill="harmonic",
+                                aperture=199.5,sky_sigma=0,ml=ml))
+        run(SimpleNamespace(source=source,output=fields,mesh=256,box_scale=1,
+                            star_height=star_height,gas_height=gas_height))
+        meta = json.loads((source/"sources.json").read_text())
+        report = json.loads((fields/"report.json").read_text())
+        budgets.append(dict(case=case,stars=meta["stellar_mass_msun"],gas=meta["gas_mass_msun"],
+                            m200=report["m200_msun"],r200=report["r200_kpc"],c200=report["c200"]))
+        with np.load(fields/"fields.npz") as data:
+            bends.append(list(features(RADII,data)))
+            sides.append(list(odd_features(RADII,data)))
+    for key in ("stars","gas","m200","r200","c200"):
+        group = budgets if key=="gas" else budgets[:3]
+        np.testing.assert_allclose([r[key] for r in group],group[0][key],rtol=1e-11,atol=0)
+    common = ("morphology","inner_kpc","middle_kpc","outer_kpc")
+    write_csv(output/"budgets.csv",budgets)
+    write_csv(output/"bends_dex.csv",list(differences(bends,"gap_nfw_dex",common+("sector","frame"))))
+    write_csv(output/"opposite_m_s2.csv",list(differences(sides,"excess_over_nfw_m_s2",common)))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    for key in ("light","gas","output"):
+        parser.add_argument(key,type=Path)
+    for option in ("ml","star-height","gas-height"):
+        parser.add_argument("--"+option,type=float,required=True)
+    experiment(**vars(parser.parse_args()))

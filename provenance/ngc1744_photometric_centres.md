@@ -64,3 +64,25 @@ the same photometric calibration. The scale is a sensitivity control.
 The nominal M/L and aperture correction in sources.json precede the
 extra multiplier stellar_scale. Both input map hashes travel with
 the matched case. Native normalization remains the default.
+
+## Periodic reference experiment
+
+After checking the H I disc job, use Grammar with
+`sbatch provenance/tools/ngc1744_centres.sbatch FULL_REV 1748749 DISC_JOB --ml 0.5 --star-height 0.3 --gas-height 0.2`.
+The illustrative scale heights are in kpc. Each of the four cases uses
+the fine H I map, harmonic fill, nominal sky, 199.5 arcsec calibration
+aperture and a periodic 64 kpc box with 256 cells per side. Both
+stellar representations receive separate discrete Newtonian and
+QUMOND field solutions. The runner saves midplanes and ring samples
+without volume snapshots.
+
+In products/bends_dex.csv each case gives QUMOND minus NFW curvature
+in log acceleration. In products/opposite_m_s2.csv each case gives
+the corresponding gap in the radial contrast of opposite-side
+acceleration differences. The first statistic can be undefined for
+nonpositive inward accelerations. Missing intermediate values leave
+the endpoint difference available when both endpoints exist.
+The sign column tests strict arithmetic sign only. Near-zero gaps
+require mesh and boundary checks. Rows share rings and source maps.
+Neither table measures observational significance or tests the
+compiled AMR solver.
