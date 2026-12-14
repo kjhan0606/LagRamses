@@ -5,13 +5,13 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from lcdm_g434_metal_pair import composition, clocks, inventory, report, initial_particles
+from lcdm_g434_metal_pair import base_energy_check, composition, clocks, inventory, report, initial_particles
 
 BASE = Path(__file__).resolve().parents[1]/"results/lcdm_g434_enclosing_z99_1746560/reader_1746923"
 
 
-def log(metal, change=None):
-    gas = [1.,0.,0.,0.,2.,1.e-50 if metal else .1]+[0.]*11+[.1 if metal else 0.]
+def log(metal, change=None, *, increment=None):
+    gas = [1.,0.,0.,0.,10.,1.e-50 if metal else .1]+[0.]*11+[.1 if metal else 0.]
     particles = [50,50,1.-.04930169880390167/.3149999976158142]+[0.]*9
     if change:
         particles[change[0]] = change[1]
@@ -19,7 +19,7 @@ def log(metal, change=None):
         return ("RAR_GLOBAL_INVENTORY_V1"+label+" 0 .01 18\n"+
                 " ".join(map(str,gas+particles))+"\n")
     before = record("before_cooling")
-    gas[4] += .25
+    gas[4] += (-2.-.5*int(metal)) if increment is None else increment
     ranks = "".join(f" npart= {8 if r==1 else 6} / 10 for PE= {r}\n" for r in range(1,9))
     return ranks+before+record("after_cooling")
 
@@ -63,6 +63,26 @@ class PairTest(unittest.TestCase):
             inventory(log(True).replace("1e-50","0",1),True,50)
         self.assertEqual(inventory(log(False),False,50)["mask_mass_code"],.1)
 
+    def test_base_energy_isolation(self):
+        raw = log(False)
+        state = inventory(raw,False,50)
+        fine = dict(level=12,committed_energy_code=100.)
+        base = dict(level=8,leaf_updates=10,nonfinite_cells=0,step=0,aexp=.01,
+                    energy_unit_erg=3.,committed_energy_code=-2.)
+        check = base_energy_check(state,[fine,base],10)
+        self.assertEqual(check["global_change_erg"],-6.)
+        self.assertEqual(check["residual_erg"],0.)
+        self.assertTrue(check["accepted_exceeds_allowance"])
+        for bad in ([fine],[base,base],[base,fine],[dict(base,leaf_updates=11)],
+                    [dict(base,committed_energy_code=-1.)],[dict(base,aexp=.02)]):
+            with self.assertRaises(ValueError):
+                base_energy_check(state,bad,10)
+        zero = dict(state,total_energy_after_code=10.,base_cooling_total_energy_change_code=0.)
+        tiny = base_energy_check(zero,[dict(base,committed_energy_code=1.e-16)],10)
+        self.assertFalse(tiny["accepted_exceeds_allowance"])
+        with self.assertRaisesRegex(ValueError,"momentum"):
+            inventory(raw.replace("0.0 8.0","1.0 8.0"),False,50)
+
     def test_composition(self):
         with tempfile.TemporaryDirectory() as tmp:
             a,b,c = [Path(tmp)/name for name in ("control","metal","primordial")]
@@ -73,17 +93,18 @@ class PairTest(unittest.TestCase):
                     (d/name).write_text("same")
                 (d/"COMPLETE").write_text("RAMSES_dumps=0\n")
                 (d/"effective.nml").write_text("  metal=.true.\n" if i else "  metal=.false.\n")
-                raw = "Fine step=0 t=0 dt=1 a=.01\nFine step=1 t=1 dt=1 a=.01\n"+log(i)
+                raw = "Fine step=0 t=0 dt=1 a=.01\nFine step=1 t=1 dt=1 a=.01\n"+log(i,increment=[-2.,-4.,-3.][i])
                 if i==2:
                     raw = raw.replace("1e-50 0.0 0.0 0.0","1e-50 0.76 0.24 0.0")
                 (d/"run.log").write_text(raw)
-                (d/"reader_density_check.json").write_text(json.dumps(dict(levels=[dict(leaves=10)]*5)))
+                (d/"reader_density_check.json").write_text(json.dumps(dict(levels=[dict(level=l,leaves=10) for l in range(8,13)])))
                 calls = [dict(level=l,step=0,aexp=.01,time_code=t,leaf_updates=10,energy_unit_erg=2.+t,
                               nonfinite_cells=0,heating_rhs_code=1.,cooling_rhs_code=[1e20,3.,4.][i],
                               committed_energy_code=[-2.,-4.,-3.][i]) for t,l in enumerate([12,12,11,10,9,8])]
                 data = dict(thermal=dict(initial_T_over_mu_K=100.,coarse_table_updates=1,budget=dict(calls=calls)))
                 (d/"density_floor_summary.json").write_text(json.dumps(data))
             r = composition(a,b,c)
+            self.assertEqual(r["base_energy"]["primordial"]["accepted_erg"],-21.)
             self.assertEqual(r["explicit_h_he"]["levels"][12]["net_source_delta_erg"],-5.)
             for key,value in (("metal_switch",-54.),("explicit_h_he",27.),("combined",-27.)):
                 self.assertEqual(r[key]["all_levels"]["committed_energy_delta_erg"],value)
@@ -106,7 +127,7 @@ class PairTest(unittest.TestCase):
                 for name in ("solver_revision.txt","baseline.nml","ic_source.txt","selected_inputs.sha256"):
                     (d/name).write_text("same")
                 (d/"run.log").write_text(clock_log+log(i))
-                (d/"reader_density_check.json").write_text(json.dumps(dict(levels=[dict(leaves=10)]*5)))
+                (d/"reader_density_check.json").write_text(json.dumps(dict(levels=[dict(level=l,leaves=10) for l in range(8,13)])))
                 calls = [dict(level=l,step=0,aexp=.01,time_code=t,leaf_updates=10,energy_unit_erg=2.+t,
                               nonfinite_cells=0,heating_rhs_code=1.,cooling_rhs_code=3.+i,
                               committed_energy_code=-2.-.5*i) for t,l in enumerate([12,12,11,10,9,8])]

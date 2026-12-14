@@ -603,3 +603,26 @@ both layouts and failures from missing visits. These checks establish
 the input path only. The cooling inventories must still verify the
 integrated tracer and composition. Neither test proves cell-by-cell
 preservation after advection.
+
+### Energy accounting for the z99 thermal reader
+
+For solver d6a7f13, the global inventory surrounds only the level 8
+cooling call. Fine levels have already advanced. Compare the change
+in integrated gas energy across all 75,559,226 leaves with the sum of
+accepted cell energy changes on the 16,736,572 base leaves of the fixed
+mesh. Adding the earlier fine updates would count changes already
+present in the initial inventory. The check uses the accepted update,
+not the requested heating minus cooling. Momentum, gas mass, passive
+masses and particle inventories must remain unchanged across the call.
+
+The [paired report](../../tools/lcdm_g434_metal_pair.py) matches the
+step, expansion factor and leaf count. The diagnostic allowance is
+2 gamma times the sum of the two positive global energies, with
+gamma = n u / (1 − n u), n = leaf count + 16 and u = 2^−53.
+This conservative floating point estimate assumes nonnegative total
+cell energies and a unit box with dyadic cell volumes. The allowance
+covers two global sums and a signed sum of cell increments whose
+absolute sum cannot exceed the sum of both inventories. A smaller
+accepted signal cannot be resolved independently by subtraction.
+The allowance does not measure physical accuracy or temporal convergence.
+Only synthetic records have tested this energy comparison so far.

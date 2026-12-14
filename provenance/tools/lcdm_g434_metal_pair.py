@@ -28,8 +28,8 @@ def inventory(log, metal, leaves, primordial=False):
             raise ValueError("Invalid AMR inventory")
         rows.append(row)
     before,after = rows
-    if before[:4]!=after[:4] or before[8:21]!=after[8:21]:
-        raise ValueError("Base cooling changed mass or passive scalars")
+    if before[:7]!=after[:7] or before[8:21]!=after[8:21]:
+        raise ValueError("Base cooling changed mass, momentum or passive scalars")
     # Fixed Group 434 mask, one CDM particle per initial leaf, unit box.
     # Each particle carries its original cell volume times the CDM fraction.
     if before[21:]!=after[21:]:
@@ -53,10 +53,39 @@ def inventory(log, metal, leaves, primordial=False):
             raise ValueError("Unexpected primordial H/He or heavy element masses")
     return dict(element_fractions_slots_7_to_17=elements,primordial_checked=primordial,
                 step=before[0],aexp=before[1],gas_mass_code=before[3],
-                dm_count=int(before[22]),dm_mass_code=before[23],
+                leaf_count=leaves,dm_count=int(before[22]),dm_mass_code=before[23],
                 dm_mass_relative_error=before[23]/expected_dm-1.,
                 mask_mass_code=tracer,metal_fraction=fraction,
+                total_energy_before_code=before[7],total_energy_after_code=after[7],
                 base_cooling_total_energy_change_code=after[7]-before[7])
+
+
+def base_energy_check(state, calls, base_leaves):
+    """Only the L8 call lies inside the global before/after inventory pair."""
+    base = [c for c in calls if c["level"]==8]
+    if len(base)!=1 or calls[-1]["level"]!=8:
+        raise ValueError("Expected one final base cooling call")
+    c = base[0]
+    if (c["step"]!=state["step"] or not math.isclose(c["aexp"],state["aexp"],rel_tol=1.e-13)
+            or c["leaf_updates"]!=base_leaves or c["nonfinite_cells"]):
+        raise ValueError("Unmatched base cooling call")
+    delta = state["base_cooling_total_energy_change_code"]
+    accepted = c["committed_energy_code"]
+    unit = c["energy_unit_erg"]
+    before,after = state["total_energy_before_code"],state["total_energy_after_code"]
+    if not all(math.isfinite(x) and x>0 for x in (before,after,unit)):
+        raise ValueError("Invalid global energy or conversion")
+    # Conservative roundoff scale for two sums of nonnegative cell energies.
+    # The signed cell increments have absolute sum at most before + after.
+    # Allow all leaves on one rank and the eight-rank reduction for each sum.
+    neps = (state["leaf_count"]+16)*2.**-53
+    allowance = 2.*neps/(1.-neps)*(before+after)
+    residual = delta-accepted
+    if not math.isfinite(residual) or abs(residual)>allowance:
+        raise ValueError(f"Base cooling energy mismatch {residual} exceeds {allowance}")
+    return dict(global_change_erg=delta*unit,accepted_erg=accepted*unit,
+                residual_erg=residual*unit,roundoff_allowance_erg=allowance*unit,
+                accepted_exceeds_allowance=abs(accepted)>allowance)
 
 
 def difference(control, metal, sign="metal enabled minus control"):
@@ -96,6 +125,11 @@ def report(root, reference=None, *, primordial=False):
     leaves = sum(r["leaves"] for r in reader["levels"])
     result = dict(inventory=inventory(log,reference is not None,leaves,primordial),fine_steps=clocks(log),
                   initial_dm_by_rank=initial_particles(log,leaves))
+    levels = reader["levels"]
+    if [row["level"] for row in levels]!=list(range(8,13)):
+        raise ValueError("Expected Group 434 levels 8 to 12")
+    calls = load(root,"density_floor_summary.json")["thermal"]["budget"]["calls"]
+    result["base_energy"] = base_energy_check(result["inventory"],calls,levels[0]["leaves"])
     if reference is not None:
         for name in ("solver_revision.txt","selected_inputs.sha256","baseline.nml","ic_source.txt"):
             if (root/name).read_bytes()!=(reference/name).read_bytes():
@@ -107,6 +141,8 @@ def report(root, reference=None, *, primordial=False):
         if clocks(other)!=result["fine_steps"]:
             raise ValueError("Fine step histories differ")
         result["control_inventory"] = inventory(other,False,leaves)
+        control_calls = load(reference,"density_floor_summary.json")["thermal"]["budget"]["calls"]
+        result["control_base_energy"] = base_energy_check(result["control_inventory"],control_calls,levels[0]["leaves"])
         for key in ("step","aexp","gas_mass_code","mask_mass_code","dm_mass_code"):
             if not math.isclose(result["inventory"][key],result["control_inventory"][key],rel_tol=1e-10):
                 raise ValueError("Different base cooling inventories: "+key)
@@ -143,6 +179,8 @@ def composition(control, metal, primordial):
                           sign="explicit H and He minus metal enabled without element ICs")
     combined["thermal"]["sign"] = "explicit H and He with metals minus thermal control"
     return dict(paths=[str(d.resolve()) for d in (control,metal,primordial)],
+                base_energy=dict(control=switch["control_base_energy"],metal=switch["base_energy"],
+                                 primordial=combined["base_energy"]),
                 control_inventory=switch["control_inventory"],metal_inventory=switch["inventory"],
                 primordial_inventory=combined["inventory"],metal_switch=switch["thermal"],
                 explicit_h_he=explicit,combined=combined["thermal"])
