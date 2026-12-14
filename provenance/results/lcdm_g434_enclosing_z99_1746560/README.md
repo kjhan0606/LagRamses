@@ -244,3 +244,36 @@ stage before attributing the discrepancy to physical mass loss.
 Only the initial count comparison uses completed Group 434 output here.
 The cooling-stage particle checks have been exercised on synthetic
 inventories and await the paired runs.
+
+### From the parent mass to disc sampling
+
+The [parent selection](../lcdm_photometric_zoom_1578501/shortlist.csv)
+gives Group 434 a mass of 1.6151 × 10¹¹ solar masses. The
+[resolution budget](../lcdm_photometric_l12_inputs_1578517/README.md)
+predicts 5.47 million CDM particles inside R200c at level 12 and
+0.684 million at level 11 assuming the same halo mass, cosmic CDM
+fraction and complete fine coverage. The later switch to a z=99
+start retains this nominal mass resolution. Neither the parent mass
+nor the initial particle counts measure the evolved disc.
+
+For a late snapshot, give [the particle inventory](../../tools/lcdm_zoom_halo_particles.py)
+the measured halo centre, epoch, R200c and finest CDM mass in code units.
+To check local sampling add all three options `--annulus-edges-kpc`,
+`--disc-normal` and `--half-height-kpc`. Use the same centre and disc
+normal as the [force samples](../../tools/rar_zoom_ring_forces.py).
+Specify the physical bin edges and thickness before inspecting the
+model differences. Each annulus includes its inner edge and excludes
+its outer edge. Both slab faces are included. The centre must be
+excluded with a positive inner edge if a star lies on the axis.
+
+For each annulus the report gives the coarse CDM mass fraction, star
+count, stellar mass, effective count N_eff = (Σm)² / Σm² and the
+normalized stellar dipole |Σm exp(iφ)| / Σm. For independent uniform
+azimuths at fixed masses the cross terms average to zero, so the RMS
+dipole is 1 / √N_eff. This reference does not include correlations
+between star particles, centring errors or physical spiral structure.
+It is neither a significance threshold nor a measurement of gas
+streaming. Empty stellar bins retain null diagnostics. Measure force
+convergence separately at each science radius. The [synthetic checks](../../tools/test_zoom_disc_particles.py)
+exercise periodic wrapping, inclination, unequal masses, angular
+cancellation, slab selection and chunk boundaries.

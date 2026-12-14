@@ -15,7 +15,8 @@ PTYPE_DM = 0  # Native cuRamses/lagRamses ptypep, not the RAMSES FAM_DM field.
 CDM_TARGET = 1_000_000
 
 
-def inventory(snapshot, center_box, r200c_kpc, expected_a, fine_mass_code, *, science_radii_kpc=()):
+def inventory(snapshot, center_box, r200c_kpc, expected_a, fine_mass_code, *, science_radii_kpc=(),
+              annulus_edges_kpc=None, disc_normal=None, half_height_kpc=None):
     center_box = np.asarray(center_box, dtype=np.float64)
     if center_box.shape != (3,) or not np.all((0 <= center_box) & (center_box < 1)):
         raise ValueError("Expected three halo-centre coordinates in [0, 1) in the snapshot frame")
@@ -27,6 +28,25 @@ def inventory(snapshot, center_box, r200c_kpc, expected_a, fine_mass_code, *, sc
     if (science_radii.ndim != 1 or not np.all(np.isfinite(science_radii) & (science_radii > 0))
             or len(np.unique(science_radii)) != len(science_radii)):
         raise ValueError("Science aperture radii must be finite, positive and unique")
+
+    annuli = any(v is not None for v in (annulus_edges_kpc, disc_normal, half_height_kpc))
+    if annuli:
+        edges = np.asarray(annulus_edges_kpc, dtype=float)
+        normal = np.asarray(disc_normal, dtype=float)
+        if (edges.ndim != 1 or edges.size < 2 or not np.isfinite(edges).all()
+                or edges[0] < 0 or not np.all(np.diff(edges) > 0)
+                or normal.shape != (3,) or not 0 < np.linalg.norm(normal) < np.inf
+                or half_height_kpc is None or not 0 < half_height_kpc < np.inf):
+            raise ValueError("Specify ordered annulus edges, disc normal and positive half height")
+        normal = normal / np.linalg.norm(normal)
+        # Match the right-handed frame in rar_zoom_ring_forces.
+        e1 = np.cross(np.eye(3)[np.argmin(abs(normal))], normal)
+        e1 /= np.linalg.norm(e1)
+        frame = np.stack((e1, np.cross(normal, e1), normal))
+        bins = len(edges) - 1
+        ring_counts = np.zeros((bins, 3), dtype=np.int64)
+        ring_masses = np.zeros((bins, 3))
+        stellar_moments = np.zeros((bins, 3))
 
     with h5py.File(snapshot, "r") as handle:
         attrs = handle["header"].attrs
@@ -42,6 +62,9 @@ def inventory(snapshot, center_box, r200c_kpc, expected_a, fine_mass_code, *, sc
         all_radii_box = np.r_[radius_kpc, science_radii] / units.box_kpc
         if all_radii_box.max() >= 0.5:
             raise ValueError("All apertures must fit within half the physical box width")
+        if annuli and (np.hypot(edges[-1], half_height_kpc) >= units.box_kpc / 2
+                       or int(np.asarray(attrs["nboundary"]).item()) != 0):
+            raise ValueError("Annuli require a periodic box and unambiguous minimum images")
         mass_unit = units.mass_msun
 
         particles = handle["particles"]
@@ -58,7 +81,7 @@ def inventory(snapshot, center_box, r200c_kpc, expected_a, fine_mass_code, *, sc
             block = slice(start, min(start + CHUNK_SIZE, particle_count))
             species = particles["ptypep"][block]
             track = species == PTYPE_DM
-            if science_radii.size:
+            if science_radii.size or annuli:
                 track |= species == PTYPE_STAR
             if not track.any():
                 continue
@@ -75,6 +98,24 @@ def inventory(snapshot, center_box, r200c_kpc, expected_a, fine_mass_code, *, sc
             delta = (xyz - center_box + 0.5) % 1 - 0.5
             distance = np.linalg.norm(delta, axis=1)
             nearest_coarse_box = min(nearest_coarse_box, distance[coarse].min(initial=np.inf))
+            if annuli:
+                # Reject distant particles before projecting into disc coordinates.
+                near = distance <= np.hypot(edges[-1], half_height_kpc) / units.box_kpc
+                x, y, z = (delta[near] @ frame.T * units.box_kpc).T
+                r = np.hypot(x, y)
+                index = np.searchsorted(edges, r, side="right") - 1
+                inside = (index >= 0) & (index < bins) & (abs(z) <= half_height_kpc)
+                for j, family in enumerate((fine, coarse, star)):
+                    use = inside & family[near]
+                    ids, m = index[use], mass[near][use]
+                    ring_counts[:, j] += np.bincount(ids, minlength=bins)
+                    ring_masses[:, j] += np.bincount(ids, weights=m, minlength=bins)
+                    if j == 2:
+                        # A star exactly on the axis has no defined azimuth.
+                        if np.any(r[use] == 0):
+                            raise ValueError("Use a positive inner edge to exclude axial stars")
+                        for k, term in enumerate((m*m, m*x[use]/r[use], m*y[use]/r[use])):
+                            stellar_moments[:, k] += np.bincount(ids, weights=term, minlength=bins)
             for index, limit in enumerate(all_radii_box):
                 inside = distance <= limit
                 for mass_class, mask in enumerate((inside & fine, inside & coarse, inside & star)):
@@ -126,6 +167,22 @@ def inventory(snapshot, center_box, r200c_kpc, expected_a, fine_mass_code, *, sc
                 ),
             })
         result["science_sphere_apertures"] = science
+    if annuli:
+        rings = []
+        for i, (fine_n, coarse_n, star_n) in enumerate(ring_counts):
+            dm, low, stars = ring_masses[i]
+            sum2, real, imag = stellar_moments[i]
+            rings.append(dict(
+                inner_kpc=float(edges[i]), outer_kpc=float(edges[i+1]),
+                finest_cdm_count=int(fine_n), coarser_cdm_count=int(coarse_n),
+                coarser_fraction_of_cdm_mass=float(low/(dm+low)) if dm+low else None,
+                stellar_particle_count=int(star_n), stellar_mass_msun=float(stars*mass_unit),
+                stellar_effective_count=float(stars**2/sum2) if star_n else None,
+                stellar_m1_amplitude=float(np.hypot(real,imag)/stars) if star_n else None,
+                stellar_m1_uniform_angle_rms=float(np.sqrt(sum2)/stars) if star_n else None,
+            ))
+        result["disc_annuli"] = dict(normal=normal.tolist(), half_height_kpc=half_height_kpc,
+                                     rings=rings)
     return result
 
 
@@ -139,12 +196,16 @@ def main():
     parser.add_argument("--finest-mass-code", type=float, required=True, help="Finest CDM particle mass from the ICs")
     parser.add_argument("--science-radius-kpc", type=float, nargs="+", default=[],
                         help="Also count fine/coarse CDM and stars in spheres at these physical radii")
+    parser.add_argument("--annulus-edges-kpc", type=float, nargs="+", help="Physical edges, [inner, outer)")
+    parser.add_argument("--disc-normal", type=float, nargs=3)
+    parser.add_argument("--half-height-kpc", type=float)
     args = parser.parse_args()
     if args.output.exists():
         raise FileExistsError(args.output)
     result = inventory(
         args.snapshot, args.center_box, args.r200c_kpc, args.aexp, args.finest_mass_code,
-        science_radii_kpc=args.science_radius_kpc,
+        science_radii_kpc=args.science_radius_kpc, annulus_edges_kpc=args.annulus_edges_kpc,
+        disc_normal=args.disc_normal, half_height_kpc=args.half_height_kpc,
     )
     with args.output.open("x") as stream:
         json.dump(result, stream, indent=2, allow_nan=False)
