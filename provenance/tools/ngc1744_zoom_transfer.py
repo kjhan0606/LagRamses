@@ -75,6 +75,32 @@ def sample(snapshot, xy, center, normal, major, side, bulk, *, force_only=False)
     return dict(gas=gas,circular=circular),dict(info,gamma=gamma)
 
 
+def fixed_fields(snapshot, xy, cutout, *, anchor_level=None, center, normal, major, side, bulk):
+    """Use the same simulation baryons and the actual tracer locations for each solve."""
+    from rar_zoom_source import extract, point_forces
+    level, mesh = cutout
+    b, dm, meta = extract(snapshot, center, level, mesh, anchor_level=anchor_level)
+    if meta["mass_msun"]["cdm"] <= 0:
+        raise ValueError("Require CDM for the reconstructed halo")
+    axes, los = frame(normal, major, side)
+    offset = xy*KPC_PER_ARCSEC
+    r = np.linalg.norm(offset, axis=1)
+    direction = np.divide(offset,r[:,None],out=np.zeros_like(offset),where=r[:,None]>0)
+    radial = direction@axes
+    at = np.asarray(meta["center_grid"]) + (offset@axes)/meta["cell_kpc"]
+    fields = point_forces(b, dm, meta, at, radial)
+    gbar = fields.pop("baryon")
+    gbar[r==0] = np.nan
+    projection = (direction[:,0,None]*axes[1]-direction[:,1,None]*axes[0])@los
+    speeds = {}
+    for key, inward in fields.items():
+        speed = np.full_like(r,np.nan)
+        ok = (inward>0)&(r>0)
+        speed[ok] = np.sqrt(inward[ok]*r[ok]*M_PER_KPC/1.e6)*projection[ok]
+        speeds[key] = speed
+    return speeds, gbar, meta
+
+
 def ordering_shifts(cases):
     """Bound the change in the cost of shell positivity, in km/s."""
     lookup = {c["model"]+"_"+c["sampling"]:c.get("ordering_cost_kms") for c in cases}
@@ -83,18 +109,35 @@ def ordering_shifts(cases):
         if a is None or b is None:
             return None
         return [a["lower"]-b["upper"],a["upper"]-b["lower"]]
-    return dict(gas_minus_circular_direct=difference("gas_direct","circular_direct"),
+    shifts = dict(gas_minus_circular_direct=difference("gas_direct","circular_direct"),
                 gas_minus_circular_beam=difference("gas_beam","circular_beam"),
                 gas_beam_minus_direct=difference("gas_beam","gas_direct"),
                 circular_beam_minus_direct=difference("circular_beam","circular_direct"))
 
+    if "qumond_direct" in lookup:
+        for mode in ("direct","beam"):
+            for a,b in (("qumond","halo"),("halo","circular"),("qumond","gas")):
+                shifts[f"{a}_minus_{b}_{mode}"] = difference(a+"_"+mode,b+"_"+mode)
+    return shifts
 
-def diagnostic(snapshot, points, flux, cov, *, baryon_snapshot=None, **geometry):
+
+def diagnostic(snapshot, points, flux, cov, *, baryon_snapshot=None, cutout=None, anchor_level=None, **geometry):
+    if anchor_level is not None and cutout is None:
+        raise ValueError("Anchor level requires a cutout")
+    if cutout is not None and baryon_snapshot is not None:
+        raise ValueError("Select only one baryon reference")
     if points.shape!=(len(flux),2) or flux.ndim!=1 or not np.isfinite(points).all() or not np.any(flux>0):
         raise ValueError("Invalid tracer sample")
     targets = apertures()
     weights, coverage = beam_weights(points,flux,targets,cov)
-    fields, info = sample(snapshot,np.vstack([points,targets.reshape(-1,2)]),**geometry)
+    xy = np.vstack([points,targets.reshape(-1,2)])
+    fields, info = sample(snapshot,xy,**geometry)
+    if cutout is not None:
+        extra, inward, meta = fixed_fields(snapshot,xy,cutout,anchor_level=anchor_level,**geometry)
+        fields.update(extra)
+        gbar = inward[len(points):]
+        reference_info = dict(cutout=meta, assumption="Periodic fixed baryons, no imposed external field")
+
     shape = targets.shape[:-1]
     curves = {}
     predictions = []
@@ -121,6 +164,10 @@ def diagnostic(snapshot, points, flux, cov, *, baryon_snapshot=None, **geometry)
                               circular_beam_shift=diff("circular_beam","circular_direct"),
                               gas_minus_circular_direct=diff("gas_direct","circular_direct"),
                               gas_minus_circular_beam=diff("gas_beam","circular_beam"))
+            if cutout is not None:
+                for mode in ("direct","beam"):
+                    for a,b in (("qumond","halo"),("halo","circular"),("qumond","gas")):
+                        row[field][f"{a}_minus_{b}_{mode}"] = diff(a+"_"+mode,b+"_"+mode)
         rows.append(row)
     result = dict(snapshot=str(snapshot.resolve()), geometry=geometry, sampling=info, triplets=rows)
     if baryon_snapshot is not None:
@@ -130,13 +177,14 @@ def diagnostic(snapshot, points, flux, cov, *, baryon_snapshot=None, **geometry)
         for key in ("scale_factor","physical_box_kpc","time_unit_seconds"):
             if not np.isclose(info[key],reference[key],rtol=1.e-12,atol=0.):
                 raise ValueError("Mismatched baryon reference "+key)
+        reference_info = dict(baryon_snapshot=str(baryon_snapshot.resolve()),baryon_sampling=reference,
+                              assumption="Newtonian force of identical baryons, to be verified from run provenance")
+    if baryon_snapshot is not None or cutout is not None:
         # Identical flux support for the direct and beam estimates. Never
         # drop a ring based on velocities or the sign of the baryon field.
         complete = coverage.reshape(shape).all(axis=(0,2))
         report = forecast(complete,gbar.reshape(shape),predictions)
-        report.update(baryon_snapshot=str(baryon_snapshot.resolve()),baryon_sampling=reference,
-                      ordering_shifts_kms=ordering_shifts(report["cases"]),
-                      assumption="Newtonian force of identical baryons, to be verified from run provenance")
+        report.update(**reference_info, ordering_shifts_kms=ordering_shifts(report["cases"]))
         result["spherical_halo_mismatch"] = report
     return result
 
@@ -148,7 +196,11 @@ def main():
     for key in ("center","normal","major","bulk"):
         cli.add_argument("--"+key,nargs=3,type=float,required=True)
     cli.add_argument("--side",type=int,choices=(-1,1),required=True)
-    cli.add_argument("--baryon-snapshot",type=Path,
+    cli.add_argument("--anchor-level",type=int,help="Align the cutout centre to the baseline level")
+    reference = cli.add_mutually_exclusive_group()
+    reference.add_argument("--cutout",type=int,nargs=2,metavar=("LEVEL","MESH"),
+                           help="Compute baryon, QUMOND and total Newtonian fields from the hydro snapshot")
+    reference.add_argument("--baryon-snapshot",type=Path,
                      help="Newtonian force snapshot for the same baryon distribution, excluding CDM")
     args = cli.parse_args()
     digest = sha256(args.gas_map)
@@ -160,7 +212,8 @@ def main():
             raise ValueError("Tracer distance changed")
         points = np.column_stack([tracer[k+"_arcsec"] for k in ("major","minor")])
         result = diagnostic(args.snapshot,points,tracer["hi_msun"],beams["r10_t00"]-beams["r00_t00"],
-                            baryon_snapshot=args.baryon_snapshot,center=args.center,normal=args.normal,major=args.major,bulk=args.bulk,side=args.side)
+                            baryon_snapshot=args.baryon_snapshot,cutout=args.cutout,
+                            anchor_level=args.anchor_level,center=args.center,normal=args.normal,major=args.major,bulk=args.bulk,side=args.side)
     result.update(tracer_sha256=digest,source_report_sha256=sha256(args.source_report),
                   beam_metadata_sha256=sha256(BEAMS),inclination_deg=62.,distance_mpc=DISTANCE_MPC)
     payload = json.dumps(result,allow_nan=False,indent=2)

@@ -153,6 +153,24 @@ def extract(snapshot, center, level, n, *, anchor_level=None):
         mass_msun={key:val*units.mass_msun for key,val in budget.items()})
 
 
+def point_forces(baryons, cdm, meta, at, radial):
+    """Project centre-subtracted fields at arbitrary grid points, leaving exterior samples missing."""
+    dx = meta["cell_kpc"]
+    points = np.vstack([meta["center_grid"],at])
+    def sample(field):
+        acc = np.stack([map_coordinates(f,points.T,order=1,cval=np.nan) for f in field],axis=1)
+        return -np.sum((acc[1:]-acc[0])*radial,axis=1)*1.e6/M_PER_KPC
+
+    # Physical length in kpc, velocity in km/s, mass in solar masses.
+    factor = G_CGS*MSUN_G*1.e-12/M_PER_KPC/dx**3
+    a0 = A0_CGS*M_PER_KPC*1.e-8
+    newton,qumond = discrete_reference(baryons*factor,dx,a0)
+    result = dict(baryon=sample(newton),qumond=sample(qumond))
+    del newton,qumond
+    result["halo"] = sample(fourth_order_force(periodic_poisson((baryons+cdm)*factor,dx),dx))
+    return result
+
+
 def forces(baryons, cdm, meta, radii, normal, major, azimuths=64):
     """Sample all three fixed fields in the same disc frame without saving cubes."""
     r,x,z = map(lambda v:np.asarray(v,float),(radii,major,normal))
@@ -169,20 +187,12 @@ def forces(baryons, cdm, meta, radii, normal, major, azimuths=64):
     at = center+r[:,None,None]*radial/dx
     if at.min()<0 or at.max()>meta["mesh"]-1:
         raise ValueError("Rings cross the cutout boundary")
-    def sample(field):
-        points = np.vstack([center,at.reshape(-1,3)])
-        acc = np.stack([map_coordinates(f,points.T,order=1) for f in field],axis=1)
-        relative = (acc[1:]-acc[0]).reshape(at.shape)
-        inward = -np.sum(relative*radial,axis=2)*1.e6/M_PER_KPC
-        return dict(inward_m_s2=inward.tolist(),median_m_s2=np.median(inward,axis=1).tolist())
-
-    # Physical length in kpc, velocity in km/s, mass in solar masses.
-    factor = G_CGS*MSUN_G*1.e-12/M_PER_KPC/dx**3
-    a0 = A0_CGS*M_PER_KPC*1.e-8
-    newton,qumond = discrete_reference(baryons*factor,dx,a0)
-    result = dict(baryon=sample(newton),qumond=sample(qumond))
-    del newton,qumond
-    result["halo"] = sample(fourth_order_force(periodic_poisson((baryons+cdm)*factor,dx),dx))
+    samples = point_forces(baryons, cdm, meta, at.reshape(-1,3),
+                           np.broadcast_to(radial,at.shape).reshape(-1,3))
+    result = {}
+    for name, values in samples.items():
+        inward = values.reshape(at.shape[:2])
+        result[name] = dict(inward_m_s2=inward.tolist(),median_m_s2=np.median(inward,axis=1).tolist())
     return dict(source=meta,radii_kpc=r.tolist(),disc_normal=z.tolist(),major=x.tolist(),
                 azimuths_rad=phi.tolist(),fields=result,
                 boundary="Periodic cutout, mean density removed, no imposed external field")

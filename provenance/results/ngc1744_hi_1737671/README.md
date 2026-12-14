@@ -315,3 +315,32 @@ The numerical bounds contain the analytic correction for direct
 sampling and for a narrow beam with no mixing between apertures. The
 test prescribes the gas velocities independently of the force. It
 checks the diagnostic and gives no occurrence rate for evolved galaxies.
+
+### Fixed-source comparison on the simulated disc
+
+Use [the zoom transfer tool](../../tools/ngc1744_zoom_transfer.py) with
+`--cutout L N` on a verified Newtonian CDM hydro snapshot. This option
+replaces the separate baryon snapshot. It deposits gas, stars and physical
+sinks once, solves Newtonian and QUMOND gravity for that distribution,
+and adds CDM only to the total Newtonian source. The periodic cube has
+no imposed external field. Repeat with `--cutout L 2N` and
+`--cutout L+1 2N --anchor-level L`, supplying evaluated integers.
+Compare the total reconstruction with the stored AMR gravity and inspect
+the [native ring checks](../../tools/rar_zoom_cutout_compare.py) before
+interpreting a difference.
+
+At each H I tracer and each aperture, subtract the centre acceleration,
+project radially, and convert positive inward acceleration to a circular
+speed. Project along the same line of sight as the simulated gas before
+applying the incremental beam. Any positive tracer weight on an unsupported
+speed invalidates that aperture. The direct Newtonian baryon acceleration
+remains signed and unsmoothed. The same flux mask selects rings for all
+eight fits, including those with insufficient force coverage.
+
+In the report, qumond minus halo compares two fixed-source circular
+predictions. Halo minus circular measures the reconstruction offset
+relative to the native AMR prediction. QUMOND minus gas also includes
+non-circular motions and pressure in the original hydro run. Using the
+NGC 1744 sampling and light distribution tests the measurement procedure.
+It does not identify a simulated disc as NGC 1744 or provide a live
+QUMOND gas prediction. No observed velocity enters the calculation.

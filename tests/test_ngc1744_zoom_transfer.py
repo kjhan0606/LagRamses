@@ -148,3 +148,47 @@ class Transfer(unittest.TestCase):
         self.assertIsNone(result["gas_minus_circular_beam"])
         self.assertIsNone(result["circular_beam_minus_direct"])
         self.assertEqual(result["gas_beam_minus_direct"],[-1.,1.])
+
+    def test_matched_cutout_projection_and_beam(self):
+        from ngc1744_beam_null import RADII, PROJECTION
+        from rar_zoom_source import extract, forces
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/"source.h5"
+            write_snapshot(path,5,1.)
+            with h5py.File(path,"a") as h:
+                h["header"].attrs.update(gamma=5/3,boxlen_ini=.032,omega_m=.315)
+                for j,v in enumerate([1.,0.,0.,0.,10.],1):
+                    h[f"hydro/level_5/uold_{j}"] = np.full(32**3,v)
+                h["particles/ptypep"] = [0,1]
+                h["particles/mass"] = [.15,.04]
+                for d in (1,2,3):
+                    h[f"particles/x_{d}"] = [.5,.5]
+            geo = dict(center=[.5]*3,normal=[0,0,1],major=[0,1,0],bulk=[0]*3,side=-1)
+            rings = forces(*extract(path,geo["center"],5,32),RADII,geo["normal"],geo["major"])
+            points = zoom.apertures().reshape(-1,2)
+            xy = np.vstack([points,[0.,0.],[16./zoom.KPC_PER_ARCSEC,0.]])
+            speeds,bar,_ = zoom.fixed_fields(path,xy,(5,32),**geo)
+            columns = np.array([np.arange(-5,6)%64,32+np.arange(-5,6)])
+            for name,field in rings["fields"].items():
+                g = np.asarray(field["inward_m_s2"])[:,columns].transpose(1,0,2)
+                if name=="baryon":
+                    np.testing.assert_allclose(bar[:-2],g.ravel(),atol=1.e-24)
+                    self.assertTrue(np.isnan(bar[-2:]).all())
+                    continue
+                expected = np.sqrt(g*RADII[:,None]*zoom.M_PER_KPC/1.e6)*PROJECTION
+                expected[1] *= -1
+                np.testing.assert_allclose(speeds[name][:-2],expected.ravel(),atol=1.e-11)
+                self.assertTrue(np.isnan(speeds[name][-2:]).all())
+            selected = zoom.apertures()[:,[6,11]].reshape(-1,2)
+            args = (path,selected,np.ones(len(selected)),np.eye(2)*.0001)
+            result = zoom.diagnostic(*args,cutout=(5,32),**geo)
+            json.dumps(result,allow_nan=False)
+            fit = result["spherical_halo_mismatch"]
+            self.assertEqual(fit["radii_kpc"],RADII[[6,11]].tolist())
+            self.assertEqual(len(fit["cases"]),8)
+            self.assertIsNotNone(fit["ordering_shifts_kms"]["qumond_minus_halo_beam"])
+            fit = zoom.diagnostic(*args,cutout=(5,12),**geo)["spherical_halo_mismatch"]
+            self.assertEqual(fit["radii_kpc"],RADII[[6,11]].tolist())
+            self.assertEqual({c["status"] for c in fit["cases"]},{"unsupported"})
+            with self.assertRaisesRegex(ValueError,"only one"):
+                zoom.diagnostic(*args,cutout=(5,32),baryon_snapshot=path,**geo)
