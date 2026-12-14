@@ -426,3 +426,26 @@ velocity. Physical basis columns need not follow cubic trajectories.
 The acceleration history remains external. No field reconstruction
 from particle states, stability selection, IC export or cosmological
 particle evolution follows from a small replay error.
+
+### Coupled chart transport in mesh units
+
+The Python diagnostic chart_replay.py accepts coupled.json from lagCAMB
+c517b61 or a compatible coupled basis run. The ordered lagCAMB state starts
+with ordinary and twin number contrasts followed by both coordinate drifts.
+Eight scalar coordinates complete the state. The initial fundamental
+matrix in the producer is the identity. Initialize auxiliary rows by name.
+
+For one wavelength per comoving box, D maps counts to displacements by
+-1/(2 pi), rates to unit-box drift by a²/B, and leaves the auxiliary
+coordinates in lagCAMB units. B = 2 pi/k. The transition from i to j is
+D_j T_ji inverse(D_i). The acceleration readout is a_j^4/B times the
+lagCAMB force matrix times inverse(D_j). Use the same ordinary clock
+for both sectors. Propagate both steps without inserting measured
+endpoint rows. Preserve unresolved rank diagnostics.
+
+The output compares signed count, drift and acceleration errors for
+every basis column. Scaled row norms use lagCAMB units for comparison
+with the high precision calculation. A large difference can indicate
+loss of precision or a handoff error. A compared status records
+execution only. The diagnostic depends on supplied linear maps at k=10
+and does not implement a nonlinear solver or generate initial conditions.
