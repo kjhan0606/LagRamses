@@ -291,3 +291,31 @@ older 67.36 km/s/Mpc namelist or hard-coded coherent readback amplitudes.
 A native test needs a matching H0=67 header, scale factor, cosmology,
 output policy and readback against signed_modes.json. Only synthetic
 Python round trips have been checked.
+
+### Native signed readback path
+
+The [phase runner](tools/fdm_grafic_phase.sbatch) now accepts
+`RAR_REV --signed TRANSFER_JOB REDSHIFT CAMB_REV`.
+Use a completed lagCAMB transfer job and one redshift per allocation.
+The runner verifies the producer revision, completion and checksums,
+copies the selected table and checks the copy against the source digest.
+The GRAFIC header sets H0, matter, baryon and Lambda densities, and the
+initial scale factor of the effective namelist. An explicit initial dump
+at the stored single-precision scale factor provides the unevolved
+HDF5 fields. The schedule requests one dump (estimate 8 MiB, file cap
+32 MiB), no backups, nstepmax zero and periodic intervals of one billion.
+The first reported step is outside the readback comparison.
+
+The [auditor](../tests/check_fdm_grafic_phase.py) checks the two nonzero
+signed density and velocity coefficients for each fluid against
+signed_modes.json. The expected wave velocity includes the discrete
+phase response. The gas momentum check retains the original velocity
+unit conversion. Both tests use the common GRAFIC header. A small
+density perturbation can fail the contrast precision check even when
+the density including the mean looks accurate. Investigate any such
+failure before interpreting amplitudes.
+
+Synthetic HDF5 tests exercise opposite signs between species and reject
+both a changed transfer sign in the manifest and a reversed gas momentum
+in the snapshot. Schedule tests cover redshifts 99, 49 and 19.
+No native lagCAMB to lagRamses result follows from the synthetic tests.

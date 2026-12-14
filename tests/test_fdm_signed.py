@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 
 from check_fdm_grafic_phase import read_grafic
-from prepare_fdm_signed import prepare
+from prepare_fdm_signed import prepare, configure
 
 
 class SignedReader(unittest.TestCase):
@@ -37,6 +37,21 @@ class SignedReader(unittest.TestCase):
                                        [25/.67/32, .02, .142/.67**2, 67., .022/.67**2])
         with self.assertRaises(FileExistsError):
             prepare(self.run, self.source)
+
+    def test_schedule(self):
+        template = Path(__file__).with_name("fdm_grafic_phase.nml")
+        for z in (19,49,99):
+            root = self.run/str(z)
+            root.mkdir()
+            np.savez(self.source, **(self.data | dict(z=z)))
+            prepare(root,self.source)
+            with self.assertRaises(ValueError):
+                configure(root,template,49 if z==19 else 19)
+            a = configure(root,template,z)
+            self.assertEqual(a,float(np.float32(1/(1+z))))
+            lines = (root/"signed.nml").read_text().splitlines()
+            for value in ("h0=67.0",f"aout={a}","noutput=1","nstepmax=0","fbackup=1000000000"):
+                self.assertIn(" "+value,lines)
 
     def test_reject(self):
         for change in (dict(k_Mpc_inv=[.01, .1, 1.]), dict(H0=67.36), dict(delta_fdm=[1., np.nan, 3.]),

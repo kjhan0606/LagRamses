@@ -17,10 +17,19 @@ fixture=()
 steps=0
 period=1000000000
 schedule='0.05'
+redshift=19
+template=tests/fdm_grafic_phase.nml
 times='1.0d100'
 purpose='initial FDM phase'
 case "${2:-}" in
     "") ;;
+    --signed)
+        [[ $# == 5 && $3 =~ ^[1-9][0-9]*$ && $4 =~ ^(19|49|99)$ && $5 =~ ^[0-9a-f]{40}$ ]]
+        transfer=$base/analysis/fdm_transfers_$3
+        redshift=$4
+        fixture=(--signed)
+        purpose="signed lagCAMB gas and FDM modes at initialization"
+        ;;
     --coherent) fixture=(--coherent); purpose="matched gas and FDM phases at initialization" ;;
     --mixed) fixture=(--mixed) ;;
     --force|--rebuild-force|--refresh)
@@ -36,7 +45,7 @@ case "${2:-}" in
             purpose='initial FDM phase and two force and wave updates with separate stale source controls'
         fi
         ;;
-    *) echo "Expected optional --coherent, --mixed, --force, --rebuild-force or --refresh BUILD_JOB SHA256" >&2; exit 2 ;;
+    *) echo "Expected optional --signed TRANSFER_JOB REDSHIFT CAMB_REVISION, --coherent, --mixed, --force, --rebuild-force or --refresh BUILD_JOB SHA256" >&2; exit 2 ;;
 esac
 build=$base/runs/qumond_cosmo_step_1607453
 binary=$build/source/bin/ramses_final3d
@@ -59,21 +68,37 @@ root=$base/runs/fdm_grafic_phase_${SLURM_JOB_ID:?}
 mkdir "$root"
 trap 'touch "$root/FAILED"' ERR
 cd "$root"
-git -C "$repo" archive "$revision" tests/{fdm_grafic_phase.nml,prepare_fdm_grafic_phase.py,check_fdm_grafic_phase.py,check_grafic_zoom_reader.py,check_fdm_first_force.py,check_fdm_wave_step.py,check_fdm_clock.py,check_fdm_refresh.py} \
+git -C "$repo" archive "$revision" tests/{fdm_grafic_phase.nml,prepare_fdm_signed.py,prepare_fdm_grafic_phase.py,check_fdm_grafic_phase.py,check_grafic_zoom_reader.py,check_fdm_first_force.py,check_fdm_wave_step.py,check_fdm_clock.py,check_fdm_refresh.py} \
     provenance/tools/{analyze_qumond_spherical_reference.py,fdm_phase_velocity_response.py} | tar -xf -
 cp "$0" job.sbatch
 printf '%s\n' "$revision" > analysis_revision.txt
 printf '%s\n' "$binary_revision" > binary_revision.txt
+extra_inputs=()
+if [[ ${2:-} == --signed ]]; then
+    test ! -e "$transfer/FAILED"
+    grep -Fxq FDM_TRANSFER_TESTS_COMPLETE "$transfer/COMPLETE"
+    grep -Fxq "lagCAMB $5" "$transfer/revisions.txt"
+    (cd "$transfer" && sha256sum -c --status artifacts.sha256)
+    cp "$transfer/signed_z$redshift.npz" .
+    cp "$transfer/revisions.txt" transfer_revisions.txt
+    cp "$transfer/artifacts.sha256" transfer.sha256
+    grep -E "^[0-9a-f]{64}  signed_z$redshift[.]npz$" transfer.sha256 | sha256sum -c --status
+    schedule=$(env -u LD_LIBRARY_PATH OPENBLAS_NUM_THREADS=1 /home/kjhan/miniconda3/bin/python -B \
+        tests/prepare_fdm_signed.py "$root" "signed_z$redshift.npz" --redshift "$redshift")
+    template=signed.nml
+    printf '%s\n' "$transfer" > transfer_path.txt
+    extra_inputs=(signed_modes.json "$template" "signed_z$redshift.npz" transfer_revisions.txt transfer.sha256 transfer_path.txt)
+fi
 dumps=$((steps+1))
 # Periodic dumps do not consume the unreachable aout sentinel.
 scheduled=$dumps
 if (( steps == 2 )); then scheduled=2; fi
 sed -e "s/^ nstepmax=.*/ nstepmax=$steps/" -e "s/^ foutput=.*/ foutput=$period/" \
     -e "s/^ noutput=.*/ noutput=$scheduled/" -e "s/^ aout=.*/ aout=$schedule/" \
-    -e "s/^ tout=.*/ tout=$times/" tests/fdm_grafic_phase.nml > effective.nml
+    -e "s/^ tout=.*/ tout=$times/" "$template" > effective.nml
 printf '%s\n' "effective_namelist=$root/effective.nml" "purpose=$purpose" \
     "nstepmax=$steps; noutput=$scheduled; aout=$schedule; tout=$times; foutput=$period; fbackup=1000000000" \
-    "initial z=19; dumps=$dumps; estimate=8 MiB each, $((8*dumps)) MiB total; cap=32 MiB each; minimum free space=$((1+rebuild)) GiB" \
+    "initial z=$redshift; dumps=$dumps; estimate=8 MiB each, $((8*dumps)) MiB total; cap=32 MiB each; minimum free space=$((1+rebuild)) GiB" \
     "free_bytes=$free_bytes" > output_policy.txt
 cat output_policy.txt
 for setting in 'cosmo=.true.' 'hydro=.true.' 'pic=.false.' 'poisson=.true.' 'use_fdm=.true.' \
@@ -115,9 +140,13 @@ if (( rebuild )); then
 fi
 cp "$binary" ./ramses_final3d
 printf '%s  %s\n' "$binary_digest" ramses_final3d > executable.sha256
-env -u LD_LIBRARY_PATH "$python" -B tests/prepare_fdm_grafic_phase.py "$root" "${fixture[@]}"
+if [[ ${2:-} != --signed ]]; then
+    env -u LD_LIBRARY_PATH "$python" -B tests/prepare_fdm_grafic_phase.py "$root" "${fixture[@]}"
+else
+    cmp signed.nml effective.nml
+fi
 sha256sum -c --status executable.sha256
-sha256sum effective.nml ic/ic_* > inputs.sha256
+sha256sum effective.nml ic/ic_* "${extra_inputs[@]}" > inputs.sha256
 srun --mpi=pmi2 --ntasks=1 --cpu-bind=cores ./ramses_final3d effective.nml > run.log 2>&1
 for marker in 'Run completed' 'FDM: initial phase theta range' 'FFT direct solve DONE'; do
     grep -Fq "$marker" run.log

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-from check_grafic_zoom_reader import HEADER, record
+from check_grafic_zoom_reader import HEADER, record, read_header
 
 SIZE = 32
 
@@ -71,9 +71,28 @@ def prepare(run, source):
         json.dump(report, stream, indent=2, allow_nan=False)
 
 
+def configure(run, template, z):
+    """Request exactly the unevolved state using the stored single-precision epoch."""
+    with (run/"ic/ic_deltac").open("rb") as stream:
+        header = read_header(stream)
+    a, om, ol, h0, ob = header[7:]
+    if z not in (19,49,99) or a != float(np.float32(1/(1+z))) or h0 != 67.:
+        raise ValueError("Wrong transfer epoch or H0")
+    lines = template.read_text().splitlines()
+    for key,value in dict(omega_b=ob,omega_m=om,omega_l=ol,h0=h0,aout=a).items():
+        index, = [i for i,line in enumerate(lines) if line.startswith(" "+key+"=")]
+        lines[index] = f" {key}={value}"
+    with (run/"signed.nml").open("x") as stream:
+        stream.write("\n".join(lines)+"\n")
+    return a
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
     parser.add_argument("source", type=Path)
+    parser.add_argument("--redshift",type=int,choices=(19,49,99))
     args = parser.parse_args()
     prepare(args.run, args.source)
+    if args.redshift is not None:
+        print(configure(args.run, Path(__file__).with_name("fdm_grafic_phase.nml"),args.redshift))

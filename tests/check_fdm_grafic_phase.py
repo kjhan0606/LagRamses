@@ -153,7 +153,7 @@ def velocity_bands(wave, velocity, phase, dx, hbar_code):
     return records
 
 
-def coherent_readback(run, header, gas, momentum, wave, phase, velocity_unit, hbar_code):
+def coherent_readback(run, header, gas, momentum, wave, phase, velocity_unit, hbar_code, signed=False):
     """Check gas momentum and signed cross-component amplitudes on the two prescribed modes."""
     expected = []
     for axis in "xyz":
@@ -168,9 +168,22 @@ def coherent_readback(run, header, gas, momentum, wave, phase, velocity_unit, hb
     def amplitude(field, mode):
         return 2*np.fft.fftn(field)[mode]/field.size
     results = []
-    for mode,axis,offset,dc,db,vc,vb in (
+    targets = (
             ((1,0,0),0,.3,.05,.04,-.001,-.0006),
-            ((0,0,8),2,-.7,-.025,-.01,.002,.0005)):
+            ((0,0,8),2,-.7,-.025,-.01,.002,.0005))
+    if signed:
+        report = json.loads((run/"signed_modes.json").read_text())
+        z = report["z"]
+        if z not in (19,49,99) or header[:3] != (32,32,32):
+            raise ValueError("Invalid signed epoch or mesh")
+        np.testing.assert_allclose([header[i] for i in (3,7,8,9,10,11)],
+            [25/.67/32,1/(1+z),.142/.67**2,1-.142/.67**2,67.,.022/.67**2],rtol=6e-8,atol=0.)
+        np.testing.assert_allclose(report["k_Mpc_inv"],2*np.pi*.67/25*np.array([1,8]),rtol=1e-12,atol=0.)
+        values = np.array([report["amplitudes"][key] for key in ("deltac","deltab","velc","velb")])
+        if values.shape != (4,2) or not np.all(np.isfinite(values) & (values!=0)):
+            raise ValueError("Need two nonzero signed modes per field")
+        targets = [(*row[:3],*values[:,i]) for i,row in enumerate(targets)]
+    for mode,axis,offset,dc,db,vc,vb in targets:
         transfer = response(2*np.pi*np.array(mode)/header[0])[axis,axis]
         # Cosine density and sine velocity share the same origin. Divide
         # the wave velocity only by its predicted discrete response.
@@ -186,7 +199,11 @@ def coherent_readback(run, header, gas, momentum, wave, phase, velocity_unit, hb
     return results
 
 
-def native_readback(run, axion_mass_ev, *, modes=(), report_bands=False, mixed=False, coherent=False):
+def native_readback(run, axion_mass_ev, *, modes=(), report_bands=False, mixed=False, coherent=False, signed=False):
+    if signed:
+        if coherent or mixed or axion_mass_ev != 1.e-22:
+            raise ValueError("Signed readback requires the pure FDM transfer fixture")
+        coherent = True
     if not np.isfinite(axion_mass_ev) or axion_mass_ev <= 0:
         raise ValueError("Expected a positive axion mass in eV")
     output = run / "output_00001"
@@ -245,7 +262,7 @@ def native_readback(run, axion_mass_ev, *, modes=(), report_bands=False, mixed=F
         np.testing.assert_allclose(gas, gas_ref, rtol=5e-7, atol=0.)
         if coherent:
             report["coherent_modes"] = coherent_readback(run,header,gas,np.asarray(hydro[1:]),
-                                                         wave,phase,velocity_unit_cgs,hbar_code)
+                                                         wave,phase,velocity_unit_cgs,hbar_code,signed=signed)
         total = gas + abs(wave)**2
         target = gas_ref + density
         np.testing.assert_allclose(target.mean(), 1., rtol=0., atol=1e-7)
@@ -272,6 +289,7 @@ if __name__ == "__main__":
     parser.add_argument("--velocity-bands", action="store_true", help="Also measure signed velocity and power in Fourier shells")
     parser.add_argument("--mixed", action="store_true", help="Check independent gas and wave densities")
     parser.add_argument("--coherent",action="store_true")
+    parser.add_argument("--signed",action="store_true")
     args = parser.parse_args()
-    report = native_readback(args.run, args.axion_mass_ev, modes=args.mode, report_bands=args.velocity_bands, mixed=args.mixed,coherent=args.coherent)
+    report = native_readback(args.run, args.axion_mass_ev, modes=args.mode, report_bands=args.velocity_bands, mixed=args.mixed,coherent=args.coherent,signed=args.signed)
     print(json.dumps(report, indent=2, allow_nan=False))

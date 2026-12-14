@@ -1,6 +1,7 @@
 """Check GRAFIC xyz ordering and signed phase recovery from a native-layout file."""
 
 from pathlib import Path
+import json
 import tempfile
 import unittest
 
@@ -108,9 +109,28 @@ class NativeGraficPhaseTest(unittest.TestCase):
                 native_readback(run, mass, mixed=True)
 
     def test_joint_phase_and_momentum(self):
+        self.check_joint(False)
+
+    def test_signed_table_joint_phase_and_momentum(self):
+        self.check_joint(True)
+
+    def check_joint(self,signed):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            prepare(root, coherent=True)
+            if signed:
+                from prepare_fdm_signed import prepare as signed_prepare
+                table = root/"signed.npz"
+                np.savez(table,schema="rar_signed_v1",z=19,H_km_s_Mpc=3300.,H0=67.,ombh2=.022,
+                         fdmh2=.12,mass_eV=1e-22,k_Mpc_inv=2*np.pi*np.array([1.,8.])/(25/.67),
+                         delta_baryon=[3.,-4.],delta_fdm=[-2.,1.],
+                         v_newtonian_baryon=[1.,-4.],v_newtonian_fdm=[-2.,2.])
+                signed_prepare(root,table)
+                manifest = root/"signed_modes.json"
+                data = json.loads(manifest.read_text())
+                amps = data["amplitudes"]["velc"]
+            else:
+                prepare(root, coherent=True)
+                amps = [-.001,.002]
             def field(name):
                 return read_grafic(root/"ic"/("ic_"+name))[1]
             hdr,_ = read_grafic(root/"ic/ic_deltac")
@@ -121,7 +141,7 @@ class NativeGraficPhaseTest(unittest.TestCase):
             hbar = 1.0545718e-27/(1e-22*1.602176634e-12/(2.99792458e10)**2*length*unit)
             x,_,z = np.indices((n,)*3)
             phase = np.zeros_like(x,dtype=float)
-            for k,j,angle,amp in ((1,x,.3,-.001),(8,z,-.7,.002)):
+            for k,j,angle,amp in ((1,x,.3,amps[0]),(8,z,-.7,amps[1])):
                 q = 2*np.pi*k/n
                 phase -= amp*np.cos(q*j+angle)*1e5/(unit*hbar*n*2*np.tan(q/2))
             wave = np.sqrt((1-fb)*(1+field("deltac")))*np.exp(1j*phase)
@@ -146,14 +166,23 @@ class NativeGraficPhaseTest(unittest.TestCase):
                 f["hydro/level_5/uold_1"] = gas[order]
                 for j,axis in enumerate("xyz",2):
                     f[f"hydro/level_5/uold_{j}"] = (gas*field("velb"+axis)*1e5/unit)[order]
-            rows = native_readback(root,1e-22,coherent=True)["coherent_modes"]
-            for row,d,v in zip(rows,(.8,.4),(.6,.25)):
+            def read():
+                return native_readback(root,1e-22,coherent=not signed,signed=signed)["coherent_modes"]
+            rows = read()
+            if signed:
+                data["amplitudes"]["velb"][1] *= -1
+                manifest.write_text(json.dumps(data))
+                with self.assertRaises(AssertionError):
+                    read()
+                data["amplitudes"]["velb"][1] *= -1
+                manifest.write_text(json.dumps(data))
+            for row,d,v in zip(rows,(-1.5,-4.) if signed else (.8,.4),(-.5,-2.) if signed else (.6,.25)):
                 self.assertAlmostEqual(row["gas_over_wave_density"],d,places=6)
                 self.assertAlmostEqual(row["gas_over_wave_velocity"]*row["wave_stencil_factor"],v,places=6)
             with h5py.File(path,"r+") as f:
                 f["hydro/level_5/uold_4"][:] *= -1
             with self.assertRaises(AssertionError):
-                native_readback(root,1e-22,coherent=True)
+                read()
 
     def test_mixed_generator_separates_modes(self):
         with tempfile.TemporaryDirectory() as directory:
