@@ -70,3 +70,25 @@ The [logging patch](lagmusic_mean_log.patch) switches to %Lg and passes
 git apply --unidiff-zero --check against the recorded checkout. No patch was applied
 to the existing generator. A future build should compare both messages
 and the saved base-grid mean. File lengths alone cannot verify the data.
+
+## Direct check of the saved baryon mean
+
+For the single-rank non-LLA path, the recorded generator source coarsens
+the hierarchy, adds the refinement mask and subtracts the base-grid mean
+before writing the baryon contrast. The next z99 reader records
+gas_zero_mode in density_velocity.json during the parent Fourier read.
+Only the complete periodic level-8 array has a zero-mean requirement.
+Applying the same requirement to a refined patch or to the marked cells
+would remove genuine large-scale overdensity.
+
+The [reader](../../tools/lcdm_g434_mode_pairs.py) accumulates the signed
+mean in binary64 and computes the mean of half the upward binary32
+spacing of each absolute sample. The latter bounds the mean error from
+one rounding to nearest, using the larger interval at powers of two.
+The acceptance tolerance adds 1e-12 in density contrast as a numerical
+allowance for arithmetic. An excess triggers review before RAMSES.
+A passing mean cannot test local gas positivity, density power or
+the phase of any nonzero mode. The [synthetic tests](../../tools/test_g434_mode_pairs.py)
+include an uncompensated 7.27299e-8 offset and a zero-mean input with
+nonzero residual from output rounding. The current MUSIC job predates
+this check.

@@ -21,7 +21,8 @@ def run(root):
     select,weight,radius,k,wave = parent_modes()
     signed,factor = ratios(root,99,k)
     amplitudes = music_amplitudes(root,k,signed,factor)
-    measured = fields(root,99,select,wave)
+    dc = {}
+    measured = fields(root,99,select,wave,dc)
     rows = []
     for lo,hi in zip(EDGES[:-1],EDGES[1:]):
         take = (radius>=lo)&(radius<hi)
@@ -31,7 +32,9 @@ def run(root):
                          full_mode_count=int(weight[take].sum()),metrics=row))
     ok = all(value["gain"]>0 for row in rows for value in row["metrics"].values())
     print(json.dumps(dict(z=99,reference="ic_deltab",music_vfact=factor,
-                          positive_cross_power=ok,shells=rows),allow_nan=False,indent=2))
+                          gas_zero_mode=dc,positive_cross_power=ok,shells=rows),allow_nan=False,indent=2))
+    if not dc["consistent_with_zero"]:
+        raise ValueError("Residual gas mean exceeds the parent storage tolerance")
     if not ok:
         raise ValueError("Nonpositive shell cross power against signed gas-based prediction")
 

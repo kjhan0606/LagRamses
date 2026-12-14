@@ -13,7 +13,30 @@ BOX = 25.
 N = 256
 
 
-def modes(path,z,select):
+def gas_zero_mode(data):
+    """Bound the parent contrast mean after a single binary32 output rounding."""
+    if data.ndim!=3 or data.shape!=(N,N,N) or not np.isfinite(data).all():
+        raise ValueError("Require a finite full periodic parent grid")
+    total = 0.
+    rounding = 0.
+    for plane in data:
+        # Half the larger adjacent step at powers of two is conservative.
+        values = plane.astype(np.float32)
+        if not np.array_equal(values,plane):
+            raise ValueError("Expected exact promoted binary32 samples")
+        total += values.sum(dtype=np.float64)
+        rounding += .5*np.spacing(np.abs(values)).sum(dtype=np.float64)
+    mean = float(total/data.size)
+    bound = float(rounding/data.size)
+    if not np.isfinite(bound):
+        raise ValueError("Unbounded binary32 spacing")
+    # Allow for summation and subtraction in the generator and reader.
+    tolerance = bound+1.e-12
+    return dict(cells=data.size,mean_delta=mean,half_step_bound=bound,
+                tolerance=tolerance,consistent_with_zero=abs(mean)<=tolerance)
+
+
+def modes(path,z,select,dc=None):
     with FortranFile(path,"r") as f:
         header = f.read_record(np.uint8)
         if header.size!=48 or tuple(header[:12].view("<i4"))!=(N,N,N):
@@ -26,6 +49,8 @@ def modes(path,z,select):
             plane[:] = f.read_reals("<f4").reshape(N,N)
     if not np.isfinite(data).all():
         raise ValueError(f"Nonfinite data in {path}")
+    if dc is not None:
+        dc.update(gas_zero_mode(data))
     return rfftn(data,workers=1)[select]/N**3
 
 
@@ -70,9 +95,9 @@ def music_amplitudes(root,k,transfers,factor):
     return amplitudes
 
 
-def fields(root,z,select,wave):
+def fields(root,z,select,wave,dc=None):
     directory = root/"ics/level_008"
-    result = {"gas_density":modes(directory/"ic_deltab",z,select)}
+    result = {"gas_density":modes(directory/"ic_deltab",z,select,dc)}
     for name,prefix in (("cdm_density","ic_posc"),("cdm_velocity","ic_velc"),("gas_velocity","ic_velb")):
         result[name] = sum(-1j*q*modes(directory/(prefix+axis),z,select)
                            for axis,q in zip("xyz",wave,strict=True))

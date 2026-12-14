@@ -40,7 +40,10 @@ class ModeTest(unittest.TestCase):
                     for plane in data:
                         f.write_record(plane.astype("<f4"))
             select = ([0,0,1],[0,1,0],[1,0,0])
-            result = pairs.fields(Path(tmp),49,select,np.eye(3))
+            dc = {}
+            result = pairs.fields(Path(tmp),49,select,np.eye(3),dc)
+            self.assertTrue(dc["consistent_with_zero"])
+            self.assertEqual(dc["cells"],512)
             np.testing.assert_allclose(result["gas_density"],[.5,0,0],atol=1e-8)
             for name in ("cdm_density","gas_velocity","cdm_velocity"):
                 np.testing.assert_allclose(result[name],[.5,1.,1.5],atol=1e-7)
@@ -54,3 +57,17 @@ class ModeTest(unittest.TestCase):
             amplitudes = pairs.music_amplitudes(root,np.array([2.]),signs,7.)
             for name,value in zip(signs,(2,21,4,-35)):
                 self.assertAlmostEqual(amplitudes[name][0],value)
+
+    def test_stored_gas_mean(self):
+        with patch.object(pairs,"N",2):
+            cube = np.array([.1,.2,-.3,0.]*2,dtype=np.float32).reshape(2,2,2)
+            result = pairs.gas_zero_mode(cube.astype(float))
+            self.assertNotEqual(result["mean_delta"],0.)
+            self.assertTrue(result["consistent_with_zero"])
+            self.assertLess(abs(result["mean_delta"]),result["half_step_bound"])
+            shifted = pairs.gas_zero_mode(cube+np.float32(7.27299e-8))
+            self.assertFalse(shifted["consistent_with_zero"])
+            with self.assertRaises(ValueError):
+                pairs.gas_zero_mode(cube[:1])
+            with self.assertRaises(ValueError):
+                pairs.gas_zero_mode(cube.astype(float)+1.e-10)
