@@ -1,6 +1,8 @@
 """Signed, uncalibrated stellar flux samples in the fixed NGC 1744 disc geometry."""
 import numpy as np
 
+from ngc1744_disc import disc_offsets
+
 
 def light_maps(image, mask, centre, matrix, sky, edges):
     """Return pixel fluxes in mJy, keeping a common radial profile within each pair."""
@@ -8,13 +10,11 @@ def light_maps(image, mask, centre, matrix, sky, edges):
     if (image.shape != mask.shape or edges[0] != 0 or not np.all(np.diff(edges) > 0)
             or not np.isfinite(sky)):
         raise ValueError("Invalid mask, sky or shell boundaries")
-    inc, pa = np.deg2rad([62., 162.])
     y, x = np.ogrid[:image.shape[0], :image.shape[1]]
     x, y = x-centre[0], y-centre[1]
     east = matrix[0,0]*x + matrix[0,1]*y
     north = matrix[1,0]*x + matrix[1,1]*y
-    major = east*np.sin(pa) + north*np.cos(pa)
-    minor = (east*np.cos(pa) - north*np.sin(pa))/np.cos(inc)
+    major, minor = disc_offsets(east, north)
     r = np.hypot(major, minor)
     if min(r[0].min(), r[-1].min(), r[:,0].min(), r[:,-1].min()) <= edges[-1]:
         raise ValueError("Incomplete mosaic at outer edge")

@@ -12,6 +12,7 @@ from scipy.ndimage import map_coordinates
 
 from eso444_mhongoose_hi import read_image
 from ngc1744_light_maps import light_maps
+from ngc1744_disc import CENTRE, disc_offsets, stellar_origin
 
 
 APERTURES_ARCSEC = (69.2, 130.9, 199.5, 216.0)
@@ -50,13 +51,11 @@ def centre_support(image, mask, centres, matrix, sky, sky_error, edges):
     if image.shape != mask.shape or len(centres) != 2:
         raise ValueError("Expected a registered mask and two centres")
     # Use the same HI geometry and radial bin edges for both stellar apertures.
-    inc, pa = np.deg2rad([62., 162.])
     pitch = np.sqrt(abs(np.linalg.det(matrix)))
     n = int(np.ceil(edges[-1]/pitch))
     y, x = np.mgrid[-n:n+1, -n:n+1]
     east, north = np.einsum("ij,j...->i...", matrix, [x,y])
-    major = east*np.sin(pa) + north*np.cos(pa)
-    minor = (east*np.cos(pa) - north*np.sin(pa))/np.cos(inc)
+    major, minor = disc_offsets(east, north)
     radius = np.hypot(major,minor)
     use = (radius < edges[-1]) & ((y > 0) | ((y == 0) & (x > 0)))
     radii = radius[use]
@@ -139,7 +138,7 @@ def measure(data, output):
             "relative_residual_to_p3_uncorrected": row["area_restored_mJy"] / p3_raw - 1,
             "absolute_large_scale_sky_term_mJy": row["sky_response_mJy_per_MJy_sr"] * sky_error,
         })
-    hi = SkyCoord("04h59m58.84s", "-26d01m34.0s", frame="icrs")
+    hi = SkyCoord(*CENTRE, frame="icrs")
     hi_pixel = tuple(float(a) for a in linear.wcs_world2pix(hi.ra.deg,hi.dec.deg,0))
     centres = {"P3":centre, "HI":hi_pixel}
     diagnostics = centre_support(image, mask, centres, linear.pixel_scale_matrix*3600,
@@ -147,6 +146,7 @@ def measure(data, output):
     for name, origin in centres.items():
         maps, shells = light_maps(image, mask, origin, linear.pixel_scale_matrix*3600,
                                   sky, np.arange(0,209,4))
+        maps["origin_in_hi_disc_arcsec"] = stellar_origin(origin, hi_pixel, linear.pixel_scale_matrix*3600)
         np.savez_compressed(output / f"{name}_light.npz", **maps)
         with (output / f"{name}_shells.csv").open("x", newline="") as stream:
             writer = csv.DictWriter(stream, fieldnames=shells[0], lineterminator="\n")
