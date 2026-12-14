@@ -380,13 +380,18 @@ contains
        if(aexp_old_fine/=published_aexp.or..not.ieee_is_finite(aexp).or.aexp<published_aexp) &
             call fail('cosmological clock does not join the two gravity epochs')
 #ifdef PHASE0_STELLAR_ENRICHMENT
-       ! Probe the SSP age conversion without creating particles or changing the source.
-       if(qh_kick_unit/=0)then
+       ! Proper time may be negative before the present epoch, but must advance.
+       if(qh_stellar_pic.or.qh_kick_unit/=0)then
+          if(.not.all(ieee_is_finite([proper_start,texp])).or.texp<=proper_start) &
+               call fail('non-increasing stellar proper time')
           call units(clock_l,clock_t,clock_d,clock_v,clock_nh,clock_t2)
           call code_interval_to_age_gyr(texp-proper_start,clock_t,aexp,elapsed_gyr,clock_status)
-          if(clock_status/=units_ok)call fail('invalid stellar proper time interval')
-          write(*,'(A,I0,5(1X,ES25.16E3))') 'RAR_QUMOND_SSP_CLOCK_V1 ',nstep_coarse, &
-               proper_start,texp,aexp,clock_t,elapsed_gyr
+          if(clock_status/=units_ok.or..not.ieee_is_finite(elapsed_gyr).or.elapsed_gyr<=0d0) &
+               call fail('invalid stellar proper time interval')
+          if(qh_kick_unit/=0)then
+             write(*,'(A,I0,5(1X,ES25.16E3))') 'RAR_QUMOND_SSP_CLOCK_V1 ',nstep_coarse, &
+                  proper_start,texp,aexp,clock_t,elapsed_gyr
+          endif
        endif
 #endif
     endif

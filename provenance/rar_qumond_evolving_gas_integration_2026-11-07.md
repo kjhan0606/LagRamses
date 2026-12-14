@@ -226,3 +226,44 @@ compilation and the four solver runs still require a Grammar job.
 Stellar birth, enrichment, sink evolution and AGN feedback remain
 disabled. Future stellar runs must account for transfers between gas
 and live species before relaxing the empty-list check.
+
+### Cosmological stellar endpoint on the fixed hierarchy
+
+Astra reviewed the extension from empty storage to live stars. The
+separate RAR_QUMOND_STELLAR_PIC=1 switch requires the composite history,
+publication and evolution flags and RAR_QUMOND_STELLAR_SOURCES=1.
+Leave RAR_QUMOND_EMPTY_PIC unset. Both PIC modes start with the same
+empty GRAFIC particle allocation and per-level baryon header checks.
+Only the stellar mode admits subsequent births. It requires the selected
+channel-resolved source model, positive m_star, n_star and eps_star,
+metals, original cooling and f_w=0. Birth-property file output is off.
+Dust, radiation transport, radioactive decay, sinks and AGN stay off.
+The decay routine passes dtnew to the proper-time converter and needs
+a separate cosmological treatment. The archived gas-only runner clears
+the new switch.
+
+The existing cosmological time integration advances in supercomoving
+time t. Birth stores t in tp and proper time texp in tpp. The endpoint
+checks proper time even when kick export is disabled. Negative epochs
+are valid. The old stars complete their second kick before thermal
+feedback. Reconciliation requires each surviving star's committed age
+to equal texp minus tpp within the existing deferred interval of 1e-10
+in proper code units. The newborn check already requires zero age
+progress and the current proper birth time. After gas cooling and birth,
+the solver republishes gas and live stellar mass at that same time.
+The refreshed field supplies the next interval. The initial roster
+must be empty and the later roster must contain only stars with no DM.
+
+The standalone guard test compiles the actual enrichment configuration
+and dust modules with selected Fortran checks and synthetic RAMSES state.
+It does not run the full solver. The existing four-step noncosmological
+audit uses a single clock starting at zero. For a cosmological audit,
+match the birth ledger to the proper endpoint in RAR_QUMOND_SSP_CLOCK_V1
+and compare each return age with the difference of proper endpoints.
+Keep the gravity drift and kick checks on the supercomoving clock.
+Require actual births, later positive mass and metal returns, and
+matching gas and particle inventories before claiming coupled feedback.
+GRAFIC sets mass_sph from the last populated initial level and initializes
+missing metal data at a floor. Check the actual stellar mass quantum,
+metal inputs, table support, particle capacity and thermal eligibility
+before submitting. No cosmological stellar evolution result is reported here.

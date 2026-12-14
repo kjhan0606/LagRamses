@@ -1,5 +1,5 @@
 subroutine init_part
-  use poisson_commons, only: qh_empty_pic
+  use poisson_commons, only: qh_empty_pic,qh_stellar_pic
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use amr_parameters, ONLY: grafic_nreaders
   use amr_commons
@@ -466,7 +466,7 @@ subroutine init_part
 
      case ('grafic')
 
-     if(qh_empty_pic)then
+     if(qh_empty_pic.or.qh_stellar_pic)then
         ! Preserve the allocated particle storage and subsequent tree setup.
         npart=0
         nDM=0

@@ -7,7 +7,7 @@ module poisson_commons
   ! authoritative unless explicitly enabled. This does not repair AMR source loss.
   logical :: qh_checked=.false.,qh_enabled=.false.,qh_publish=.false.,qh_evolve=.false.
   logical :: qh_stellar_sources=.false.,qh_sink_sources=.false.,qh_regrid=.false.
-  logical :: qh_empty_pic=.false.
+  logical :: qh_empty_pic=.false.,qh_stellar_pic=.false.
   integer :: qh_kick_unit=0
   integer :: qh_stage=0
   type(composite_mesh_t) :: qh_composite_mesh
@@ -114,20 +114,40 @@ module poisson_commons
 contains
 
   ! init_time precedes both the GRAFIC header reads and particle creation.
-  subroutine qumond_prepare_empty_pic()
-    character(len=32)::role
+  logical function qumond_pic_switch(name)
+    character(len=*),intent(in)::name
     character(len=1)::flag
     integer::status
-    call get_environment_variable('RAR_QUMOND_EMPTY_PIC',flag,status=status)
+    call get_environment_variable(name,flag,status=status)
+    qumond_pic_switch=.false.
     if(status==1.or.(status==0.and.flag=='0'))return
     if(status/=0.or.flag/='1')then
-       write(*,*) 'RAR_QUMOND_EMPTY_PIC requires 0 or 1'
+       write(*,*) trim(name),' requires 0 or 1'
+       call clean_stop
+    endif
+    qumond_pic_switch=.true.
+  end function qumond_pic_switch
+
+  subroutine qumond_prepare_empty_pic()
+    use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+    use dust_mass_physics, only: dust_mass_enabled,dust_cooling
+#ifdef PHASE0_STELLAR_ENRICHMENT
+    use stellar_enrichment_config, only: user_source_model_requested,configured_radioactive_model
+#endif
+    character(len=32)::role
+    integer::status
+    qh_empty_pic=qumond_pic_switch('RAR_QUMOND_EMPTY_PIC')
+    qh_stellar_pic=qumond_pic_switch('RAR_QUMOND_STELLAR_PIC')
+    if(.not.(qh_empty_pic.or.qh_stellar_pic))return
+    if(qh_empty_pic.and.qh_stellar_pic)then
+       write(*,*) 'Empty and stellar PIC modes are mutually exclusive'
        call clean_stop
     endif
     call qumond_history_configure()
     if(.not.qh_evolve.or.qh_regrid.or..not.cosmo.or.filetype/='grafic'.or. &
          .not.hydro.or..not.pic.or..not.poisson.or.static.or.ncpu/=1.or.nrestart/=0.or. &
-         star.or.sink.or.use_fdm.or.tracer.or.sidm.or.use_bimond.or.use_neutrino)then
+         (star.neqv.qh_stellar_pic).or.(qh_stellar_sources.neqv.qh_stellar_pic).or. &
+         sink.or.use_fdm.or.tracer.or.sidm.or.use_bimond.or.use_neutrino)then
        write(*,*) 'Empty PIC requires fresh serial cosmological composite gas evolution with GRAFIC'
        call clean_stop
     endif
@@ -136,13 +156,26 @@ contains
        write(*,*) 'Empty PIC requires a baryon particle role'
        call clean_stop
     endif
-    qh_empty_pic=.true.
+    if(qh_stellar_pic)then
+#ifdef PHASE0_STELLAR_ENRICHMENT
+       if(.not.user_source_model_requested().or.configured_radioactive_model/='none'.or. &
+            .not.metal.or..not.cooling.or.cooling_method/='original'.or. &
+            dust_mass_enabled.or.dust_cooling/='none'.or.rt.or.radiation_transport/='none'.or. &
+            sf_birth_properties.or..not.all(ieee_is_finite([m_star,n_star,eps_star])).or. &
+            min(m_star,n_star,eps_star)<=0d0)then
+          write(*,*) 'Stellar PIC requires SSP, metal and cooling physics with explicit positive birth parameters'
+          call clean_stop
+       endif
+#else
+       call clean_stop
+#endif
+    endif
   end subroutine qumond_prepare_empty_pic
 
   subroutine qumond_check_pic_header(baryon,matter)
     use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
     real(sp),intent(in)::baryon,matter
-    if(.not.qh_empty_pic)return
+    if(.not.(qh_empty_pic.or.qh_stellar_pic))return
     if(.not.all(ieee_is_finite([baryon,matter])).or..not.ieee_is_finite(omega_b).or. &
          baryon<=0._sp.or.baryon/=matter.or.baryon/=real(omega_b,sp))then
        write(*,*) 'Empty PIC requires matching positive GRAFIC Omega_b, Omega_m and namelist Omega_b'
@@ -250,8 +283,8 @@ contains
        ! The original level-local thermal update runs at the shared endpoint
        ! after transport and before the second gravity kick. The restrictions
        ! below also apply to cosmological cooling.
-       if(qh_evolve.and.((pic.neqv.qh_empty_pic).or.nener/=0.or.real(gamma,sp)/=real(5d0/3d0,sp)))then
-          write(*,*) 'Cosmological composite evolution requires monatomic gas as the sole source'
+       if(qh_evolve.and.((pic.neqv.(qh_empty_pic.or.qh_stellar_pic)).or.nener/=0.or.real(gamma,sp)/=real(5d0/3d0,sp)))then
+          write(*,*) 'Cosmological evolution requires monatomic gas and an explicit mode for PIC'
           call clean_stop
        endif
     endif

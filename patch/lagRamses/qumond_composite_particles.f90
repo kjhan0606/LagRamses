@@ -6,7 +6,7 @@ module qumond_composite_particles
   use pm_commons
   use qumond_composite, only: composite_mesh_t
   use qumond_composite_clouds, only: native_cloud_map
-  use poisson_commons, only: qh_sink_sources,qh_empty_pic
+  use poisson_commons, only: qh_sink_sources,qh_empty_pic,qh_stellar_pic
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
 #include "amr_index.h"
   implicit none
@@ -40,6 +40,7 @@ contains
     integer(i8b),allocatable :: sorted(:)
     if(.not.allocated(idp).or..not.allocated(xp).or..not.allocated(vp).or..not.allocated(mp)) &
          call fail('particle arrays are not allocated')
+    if(qh_stellar_pic.and..not.initialized.and.npart/=0)call fail('stellar PIC must start without particles')
     np=npart;live_count=npart
     if(np<0.or.np>size(idp))call fail('invalid live particle count')
     allocate(slots(np),identities(np),species(np),masses(np),slot_index(size(idp)))
@@ -225,6 +226,7 @@ contains
             call fail('isotropic stellar return changed surviving particle position or velocity')
        if(.not.ieee_is_finite(mp(p)).or.mp(p)<0d0.or.mp(p)>masses(i)) &
             call fail('stellar return must leave finite nonnegative nonincreasing stellar mass')
+       if(qh_stellar_pic)call check_stellar_age(texp,tpp(p),indtab(p))
        if(species(i)==PTYPE_DM.and.mp(p)/=masses(i))call fail('stellar transaction changed CDM mass')
     enddo
     do j=1,count_live
@@ -243,9 +245,19 @@ contains
     write(*,*) 'RAR_NATIVE_STELLAR_ROSTER_V1',nstep_coarse,t,old_count,np,old_mass,new_mass
   end subroutine
 
+  subroutine check_stellar_age(now,birth,committed)
+    real(dp),intent(in)::now,birth,committed
+    ! The native SSP progress contract permits deferral of intervals up to 1e-10.
+    if(.not.all(ieee_is_finite([now,birth,committed])).or.birth>=now.or.committed<0d0.or. &
+         committed>now-birth.or.now-birth-committed>1d-10)call fail('stellar proper age mismatch')
+  end subroutine check_stellar_age
+
   subroutine validate_roster()
     integer :: lev,g,grid
     if(.not.initialized)call fail('roster not initialized')
+    if(qh_stellar_pic)then
+       if(nDM/=0.or.source_role/='baryon'.or.any(species/=PTYPE_STAR))call fail('nonstellar cosmological PIC source')
+    endif
     if(qh_empty_pic)then
        if(np/=0.or.npart/=0.or.nDM/=0.or.source_role/='baryon')call fail('empty PIC roster changed')
        do lev=levelmin,nlevelmax

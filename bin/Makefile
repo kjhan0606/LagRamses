@@ -748,7 +748,7 @@ qumond_composite.o: amr_commons.kjhan.o amr_index.o
 qumond_composite_clouds.o: qumond_composite.o amr_index.o
 qumond_composite_particles.o: qumond_composite.o qumond_composite_clouds.o poisson_commons.o pm_commons.o amr_index.o
 qumond_composite_sinks.o: qumond_composite.o qumond_composite_clouds.o pm_commons.o hydro_commons.o
-poisson_commons.o: poisson_parameters.o qumond_composite.o hydro_parameters.o
+poisson_commons.o: poisson_parameters.o qumond_composite.o hydro_parameters.o dust_mass_physics.o stellar_enrichment_config.o
 stellar_enrichment_contract.o: stellar_enrichment_config.o
 stellar_snia_dtd.o: stellar_enrichment_config.o
 stellar_snia_population_contract.o: stellar_enrichment_config.o stellar_snia_dtd.o
