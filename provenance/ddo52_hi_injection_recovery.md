@@ -234,3 +234,34 @@ can introduce additional errors. Compare only with natural-map
 line-of-sight statistics after matching the spectral estimator.
 The unblurred differential in-plane RMS cannot be divided by the
 centroid uncertainty to obtain a detection significance.
+
+### Comparing predictions through the same spectral windows
+
+The optional `--matched` argument to the octant noise runner adds
+[model spectra](tools/ddo52_octant_spectra.py) at the same subpixel
+positions. For each sky pixel contributing to a bilinear sample,
+evaluate the convolution with the projected thickness and restoring
+beam. Sum the resulting spectra with the bilinear weights before
+forming the centroid. Interpolating normalized velocities instead
+would give the wrong weight to faint pixels. Synthetic tests compare
+all channels against the full convolution of three mock cubes.
+
+Use the natural mass map and the smooth pressure-supported tracer
+from the paired injection experiment. Set radial flow to zero and
+test both the azimuthal median and the local radial force. Adopt a
+dispersion of 8 km/s and include the instrumental width once. The
+common tracer isolates velocity differences and omits H I clumping.
+The local-vector control uses the radial projection of the boosted
+Newtonian vector. The NFW control has a fixed spherical halo.
+
+Each row reports QUMOND minus one control for the entire channel
+range and for a window centred on the published streaming model.
+Report the smallest fraction of flux retained across the 24 positions
+for each prediction. For complete observed support and nonsingular
+covariance C, report the noise-only distance sqrt(d^T C^-1 d) for
+the three windowed differences d and the signed ratio for the bend.
+Omit both if the smallest eigenvalue is at most 1e-10 times the
+largest. Both quantities condition on the same pilot spectra and
+exclude model scatter, systematic offsets and noncircular motion.
+Neither statistic measures agreement with observed velocities.
+No mock cubes or snapshots are saved.

@@ -20,9 +20,19 @@ trap 'touch FAILED' ERR
 printf '%s\n' "$revision" > revision.txt
 source_dir=provenance/results/ddo52_hi_refit_1746289/products
 files=("$source_dir"/{cube_input.json,comparison.csv})
+args=()
+products=(noise.json)
+if [[ $# -eq 2 && $2 == --matched ]]; then
+    files+=(provenance/results/ddo52_outer_1746240/products/{profiles.csv,forces.npz}
+            provenance/results/ddo52_vector_1746290/curvature.csv)
+    args=(--matched)
+    products+=(matched.json)
+elif [[ $# -ne 1 ]]; then
+    exit 2
+fi
 git -C "$repo" archive "$revision" provenance/tools "${files[@]}" | tar -xf -
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 MPLCONFIGDIR="$run/mpl"
-srun --ntasks=1 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B provenance/tools/ddo52_octant_noise.py
-sha256sum revision.txt "${files[@]}" noise.json > artifacts.sha256
+srun --ntasks=1 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B provenance/tools/ddo52_octant_noise.py "${args[@]}"
+sha256sum revision.txt "${files[@]}" "${products[@]}" > artifacts.sha256
 sha256sum -c --status artifacts.sha256
 printf 'DDO52_OCTANT_NOISE_COMPLETE\n' > COMPLETE

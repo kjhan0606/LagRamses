@@ -73,6 +73,10 @@ def centroid_noise(lines, velocity, widths, centres, halfwidth, spatial, spectra
 
 
 def main():
+    import argparse
+    cli = argparse.ArgumentParser()
+    cli.add_argument("--matched",action="store_true")
+    args = cli.parse_args()
     from astropy.io import fits
     from astropy.wcs import WCS
     from ddo52_hi_refit import PUBLISHED_ANGLES, SYSTEMIC_KMS
@@ -100,7 +104,8 @@ def main():
         cube = hdus[0].data
         np.testing.assert_array_equal(cube.shape,meta["shape"])
         wcs = WCS(hdus[0].header)
-        xy = meta["centre_zero_based"]+np.linalg.solve(wcs.celestial.pixel_scale_matrix*3600,sky.T).T
+        matrix = wcs.celestial.pixel_scale_matrix*3600
+        xy = meta["centre_zero_based"]+np.linalg.solve(matrix,sky.T).T
         sample = pixels(xy,cube.shape[1:])
         y,x,w = sample
         lines = np.einsum("cia,ia->ic",cube[:,y,x],w)
@@ -115,6 +120,11 @@ def main():
     result = [centroid_noise(lines,v,widths,centres,h,spatial,toeplitz(lag)) for h in (16.,24.)]
     with Path("noise.json").open("x") as f:
         json.dump(result,f,indent=2,allow_nan=False)
+    if args.matched:
+        from ddo52_octant_spectra import compare
+        rows = compare(meta,matrix,sample,v,widths,centres,result)
+        with Path("matched.json").open("x") as f:
+            json.dump(rows,f,indent=2,allow_nan=False)
 
 
 if __name__=="__main__":
