@@ -462,3 +462,39 @@ need not correspond to NFW. A core can violate monotonicity. The multiplier
 is a deterministic sensitivity measure under circular motion. No confidence
 level follows without a noise model and controls for correlated errors,
 noncircular flows, beam effects and numerical force uncertainties.
+
+### Including spherical haloes with cores
+
+The same job also reports two fits with nonnegative, nonincreasing
+spherical **density**. Such haloes may have increasing acceleration.
+The earlier decreasing-excess check imposes a different condition.
+Neither test specifies a halo mass prior or predicts the frequency of
+a profile in cosmological simulations.
+
+For each sampled radius R set x = R³ and m = R² (g − b), proportional to
+volume and enclosed halo mass. Include the origin (0,0). A spherical
+profile exists precisely when m can be chosen nondecreasing and concave
+in x. Each secant slope then gives a constant shell density up to a
+positive factor. The last shell may end at the outermost radius.
+
+At a given scale and error multiplier, use the lower mass bounds as
+points in the (x,m) plane. The smallest admissible mass at a ring is
+the maximum of all earlier or current lower bounds and all chords
+between lower bounds bracketing the ring. To see sufficiency, maximize
+a weighted average of the lower bounds over nonnegative weights summing
+to one with weighted mean x at most the ring volume. The value increases
+weakly with the allowed volume and is concave by mixing solutions.
+An extreme solution uses a single earlier point or two points with
+the volume bound saturated. Every admissible profile dominates each
+average by concavity and monotonicity. Compare all candidates with
+the upper bound. Each comparison is linear in the single scale s, so
+interval intersection and bisection apply as above.
+
+For each M/L, density_vs_observed uses the observational geometry range.
+density_vs_qumond fixes s = 1 and centres the speed intervals on the
+3D QUMOND prediction. The latter measures the smallest change in units
+of the quoted ring speed errors needed to mimic QUMOND with a spherical
+halo. A zero minimum indicates compatibility at sampled radii only.
+Both fits save a common scale and the corresponding halo acceleration
+at each radius. Their witnesses may differ. No joint fit to both curves
+or statistical rejection follows from the two separate minima.

@@ -2,7 +2,7 @@ import json
 import unittest
 import numpy as np
 
-from ngc2403_excess import analyze, interval, required, KPC_M
+from ngc2403_excess import analyze, interval, required, KPC_M, SphericalEnvelope
 
 
 class Excess(unittest.TestCase):
@@ -68,3 +68,53 @@ class Excess(unittest.TestCase):
                 else:
                     self.assertTrue(result.success)
                     self.assertAlmostEqual(result.x[0],actual[0 if sign==1 else 1])
+
+
+class Density(unittest.TestCase):
+    def test_kuzmin_exact_match(self):
+        r = np.geomspace(.05, 30, 64)
+        model = SphericalEnvelope(r)
+        for strength in (1.e-4, 1., 1.e3):
+            x = strength/(1+r*r)
+            b = 1.2e-10*r*x/np.hypot(1.,r)
+            q = b*(.5+np.sqrt(.25+1/x))
+            v = np.sqrt(q*r*KPC_M/1.e6)
+            fit = model.fit(v, np.ones_like(v), b, (1.,1.))
+            self.assertLess(fit["min_error_multiplier"], 1.e-9)
+            np.testing.assert_allclose(fit["halo_m_s2"], q-b, rtol=1.e-10, atol=0.)
+
+    def test_core_and_empty_shell(self):
+        r = np.array([1.,2.,4.])
+        model = SphericalEnvelope(r)
+        # Sharp outer truncation with an empty last shell.
+        np.testing.assert_allclose(model.minimum(r*np.array([1.,1.,.125])), [1.,2.,.5])
+        np.testing.assert_allclose(model.minimum(np.array([-3.,-2.,-1.])), 0.)
+        # A dense outer shell forces the interior up to a uniform core.
+        np.testing.assert_allclose(model.minimum(np.array([0.,0.,4.])), r)
+
+    def test_interior_dip(self):
+        r = np.array([1.,2.,3.])
+        mass = np.array([4.,5.,16.])
+        expected = [4.,4.+12.*7/26,16.]
+        np.testing.assert_allclose(SphericalEnvelope(r).minimum(mass/r**2)*r**2, expected)
+
+    def test_independent_uniform_ball_basis(self):
+        from scipy.optimize import linprog
+        rng = np.random.default_rng(624)
+        for _ in range(32):
+            r = np.cumsum(rng.uniform(.3,2.,7))
+            # Any descending density is a nonnegative sum of uniform balls.
+            response = np.minimum.outer(r,r)**3/r[:,None]**2
+            g = rng.uniform(-1.,4.,7)
+            check = linprog(response.sum(axis=0),-response,-g)
+            self.assertTrue(check.success)
+            np.testing.assert_allclose(SphericalEnvelope(r).minimum(g),
+                                       response@check.x, atol=1.e-10)
+
+    def test_shared_scale_with_constant_core(self):
+        r = np.array([1.,2.,3.])
+        b = np.full(3,1.e-10)
+        v = np.sqrt((b+r*1.e-10)*r*KPC_M/1.e6/1.05)
+        result = SphericalEnvelope(r).fit(v,np.ones(3),b,(.9,1.1))
+        self.assertAlmostEqual(result["feasible_scale"][0],1.05)
+        self.assertEqual(result["min_error_multiplier"],0.)

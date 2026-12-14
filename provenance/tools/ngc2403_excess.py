@@ -1,6 +1,7 @@
 """NGC 2403 pilot. Signed excess pairs and simultaneous speed-error envelopes."""
 import hashlib
 import json
+from itertools import combinations
 from pathlib import Path
 
 import numpy as np
@@ -31,6 +32,10 @@ def interval(lo, hi, baryon, fixed=None, geometry=GEOMETRY):
     else:
         a = np.r_[hi, -lo]
         b = np.r_[fixed, -fixed]
+    return intersect(a, b, geometry)
+
+
+def intersect(a, b, geometry):
     if np.any((a == 0) & (b > 0)):
         return None
     lower = max(geometry[0], np.max(b[a > 0]/a[a > 0], initial=-np.inf))
@@ -42,6 +47,10 @@ def required(r, v, err, baryon, fixed=None):
     def allowed(k):
         return interval(*bounds(r, v, err, k), baryon, fixed)
 
+    return threshold(allowed)
+
+
+def threshold(allowed):
     left, right = 0., 1.
     if allowed(0.) is not None:
         right = 0.
@@ -57,6 +66,63 @@ def required(r, v, err, baryon, fixed=None):
             right = mid
     return dict(min_error_multiplier=right, feasible_scale=allowed(right),
                 scale_at_one_error=allowed(1.))
+
+
+class SphericalEnvelope:
+    """Minimum nondecreasing, concave mass as a function of enclosed volume."""
+
+    def __init__(self, radii):
+        r = np.r_[0., radii]
+        if len(r) < 3 or not np.all(np.diff(r) > 0) or not np.isfinite(r).all():
+            raise ValueError("Require increasing positive radii")
+        volume = r**3
+        # Constant continuations of earlier lower bounds, including zero.
+        j, i = np.tril_indices(len(r))
+        keep = j > 0
+        i, j = i[keep], j[keep]
+        # Chords connecting lower bounds on opposite sides of a ring.
+        a, b, c = np.array(list(combinations(range(len(r)), 3))).T
+        weight = (volume[b]-volume[a])/(volume[c]-volume[a])
+        self.left = np.r_[i, a]
+        self.right = np.r_[i, c]
+        self.mid = np.r_[j, b]
+        self.w = np.r_[np.zeros(len(i)), weight]
+        self.r = r
+
+    def lines(self, lower):
+        return (1-self.w)*lower[self.left] + self.w*lower[self.right]
+
+    def mass(self, g):
+        return np.r_[0., g]*self.r**2
+
+    def minimum(self, g):
+        mass = np.zeros_like(self.r)
+        np.maximum.at(mass, self.mid, self.lines(self.mass(g)))
+        return mass[1:]/self.r[1:]**2
+
+    def fit(self, v, err, baryon, geometry=GEOMETRY):
+        r = self.r[1:]
+        base = self.mass(baryon)
+        rhs = base[self.mid]-self.lines(base)
+
+        def allowed(k):
+            lo, hi = bounds(r, v, err, k)
+            lhs = self.mass(hi)[self.mid]-self.lines(self.mass(lo))
+            return intersect(lhs, rhs, geometry)
+
+        result = threshold(allowed)
+        scale_value = float(np.mean(result["feasible_scale"]))
+        lo, hi = bounds(r, v, err, result["min_error_multiplier"])
+        halo = self.minimum(scale_value*lo-baryon)
+        total = baryon+halo
+        slack = 1.e-10*np.max(total)
+        if np.any(total > scale_value*hi+slack) or np.any(total < scale_value*lo-slack):
+            raise ValueError("Infeasible reconstructed halo")
+        slopes = np.diff(self.mass(halo))/np.diff(self.r**3)
+        tol = 1.e-10*np.max(total/r)
+        if np.min(slopes) < -tol or np.max(np.diff(slopes)) > tol:
+            raise ValueError("Invalid shell densities")
+        return dict(**result, scale=scale_value, halo_m_s2=halo.tolist())
 
 
 def matches(r, vbar, g):
@@ -105,9 +171,13 @@ def analyze(table):
                           observed=(obs[j]-obs[i]-db).tolist(),
                           observed_low=low.tolist(), observed_high=high.tolist(),
                           qumond=(q[:, j]-q[:, i]-db).tolist(), nfw=(n[:, j]-n[:, i]-db).tolist()))
-    joint = [dict(ml=m, qumond=required(r,v,err,b[k],q[k]),
+    envelope = SphericalEnvelope(r)
+    joint = [dict(ml=m,
+                  density_vs_observed=envelope.fit(v, err, b[k]),
+                  density_vs_qumond=envelope.fit(data["vqumond"][k], err, b[k], (1., 1.)),
+                  qumond=required(r,v,err,b[k],q[k]),
                   decreasing_excess=required(r,v,err,b[k])) for k,m in enumerate(ml)]
-    return dict(ml=ml, units="outer minus inner excess in m/s^2", geometry=GEOMETRY,
+    return dict(ml=ml, radii_kpc=r.tolist(), units="outer minus inner excess in m/s^2", geometry=GEOMETRY,
                 counts={str(t):sum(p["worst_offset_dex"] <= t+1.e-14 for p in pairs) for t in GRID},
                 pairs=pairs, all_rings=joint)
 
