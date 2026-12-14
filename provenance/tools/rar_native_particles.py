@@ -60,7 +60,7 @@ def containing_levels(positions, leaves):
     return np.array(result)
 
 
-def audit(case, leaves, steps, dt):
+def audit(case, leaves, steps, dt, *, confined_probe=False):
     case = Path(case)
     sources, reports, density = [], [], []
     for k, state in enumerate(leaves):
@@ -101,7 +101,7 @@ def audit(case, leaves, steps, dt):
         level_crossings += int(np.count_nonzero(levels != previous_level))
         periodic_crossings += int(np.count_nonzero(abs(x1-x0) > .5))
         current_x, current_v, previous_level = x1.copy(), v1.copy(), levels
-        if k+1 in (steps//2, steps):
+        if not confined_probe and k+1 in (steps//2, steps):
             output = 1 if k+1 == steps//2 else 2
             with h5py.File(case / f'output_{output:05d}/data_{output:05d}.h5') as h:
                 part = h['particles']; ix = np.argsort(part['identity'][:])
@@ -116,7 +116,10 @@ def audit(case, leaves, steps, dt):
                 if abs(float(np.asarray(h['header'].attrs['time']).item())-(k+1)*dt) > 1e-16:
                     raise ValueError('saved particle time mismatch')
             saved.append(output)
-    if level_crossings < 2 or periodic_crossings < 2:
+    if confined_probe:
+        if level_crossings or periodic_crossings or any(case.glob('output_*')):
+            raise ValueError('confined particle probe crossed a boundary or produced a snapshot')
+    elif level_crossings < 2 or periodic_crossings < 2:
         raise ValueError(f'particle boundary coverage is incomplete: refinement={level_crossings}, periodic={periodic_crossings}')
     impulse = sum(.5*dt*np.sum(initial[:, 3, None]*(sources[k][:, 10:13]+sources[k+1][:, 10:13]), axis=0)
                   for k in range(steps))

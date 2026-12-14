@@ -168,3 +168,27 @@ self-accelerations apply to the widths used in those runs. A linked
 evolution with narrower clouds still needs a force and trajectory
 comparison at fixed width across meshes. The existing restrictions on
 cosmological sinks, dynamic meshes and feedback remain in force.
+
+### Matched motion inside the patch
+
+The [Grammar job](tools/qumond_cloud_pair.sbatch) takes a full Git revision.
+It builds one CPU executable and runs a manufactured pair under Newtonian
+gravity and QUMOND at levels 4/5 and 5/6. The refined cube is fixed at
+[0.3125, 0.6875]³ in a unit periodic domain. The width 1/32 spans one
+fine cell in the first mesh and two in the second. The mass of each
+particle is 0.002. The centre-relative positions are ±(0.065, 0.012,
+−0.009) and the velocities are ∓(0, 0.25, 0). Gas starts uniform and
+evolves adiabatically. No snapshots or backups are requested.
+
+The [comparison](tools/qumond_cloud_pair.py) requires four intervals of
+0.0002 and checks the physical patch, assignment, force interpolation,
+both field equations, gas mass and particle trajectories at matched
+epochs. The final velocity comes from the completed second kick. The
+field publication itself contains the intermediate velocity. The
+comparison reports initial relative inward acceleration, final separation
+and final relative velocity. It records QUMOND minus Newtonian on each
+mesh and the change of that difference with resolution. A common
+acceleration cancels from relative motion, so the individual epoch
+reports retain the pair mean acceleration. The two resolutions cannot
+determine convergence order. The two bodies are diagnostic sources.
+They exercise neither a CDM halo nor stellar evolution or AGN feedback.
