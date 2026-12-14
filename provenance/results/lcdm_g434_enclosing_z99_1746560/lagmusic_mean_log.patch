@@ -1,0 +1,5 @@
+--- a/src/densities.cc
++++ b/src/densities.cc
+@@ -2617 +2617 @@
+-	LOGUSER("Grid mean density is %g. Correcting...", sum);
++	LOGUSER("Grid mean density is %Lg. Correcting...", sum);

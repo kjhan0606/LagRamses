@@ -47,3 +47,26 @@ The [synthetic reversal](../../tools/test_g434_convergence.py) flips both
 species' velocities at both epochs. The epoch ratio retains unit gain,
 while the within-epoch test returns minus one. The running MUSIC job
 does not include the reader or this additional diagnostic.
+
+## Baryon output and mean correction log discrepancy
+
+At 16:59:48 KST on December 14 the z99 generator began writing baryon
+density. At 17:00:06 all five ic_deltab file sizes matched the z49
+files. The [log excerpt](density_log_excerpt.txt) compares the first two
+passes, CDM then gas. For the gas the top-grid mean contrast correction
+in music.log was 1.67804e-7 at z49 and 7.27299e-8 at z99. Neither value
+measures the minimum density or the remaining mean after subtraction.
+
+Do not use the corresponding Grid mean density entries in
+g434/music.conf_log.txt. In the recorded [LagMUSIC revision](https://github.com/kjhan0606/lagMUSIC/blob/4b81ae9e4ba550d4fa230b62445b3613bb157147/src/densities.cc#L2596-L2630)
+the local path prints a long double sum via std::cout and then passes
+the same variable to a %g variadic logger. The latter expects a double.
+The mismatch gives undefined behaviour. The subtraction loop uses sum
+directly. The local build binary matches the run SHA256
+687220cdb68d6ee9fafd4da3a23b1ef751dcb10d3ce621a183ee1fd66f9fe415.
+The source checkout has a separate transfer plugin change.
+
+The [logging patch](lagmusic_mean_log.patch) switches to %Lg and passes
+git apply --unidiff-zero --check against the recorded checkout. No patch was applied
+to the existing generator. A future build should compare both messages
+and the saved base-grid mean. File lengths alone cannot verify the data.
