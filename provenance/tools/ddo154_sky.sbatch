@@ -19,7 +19,7 @@ revision=${1:?Pass the full Git revision}
 test "$(git -C "$repo" rev-parse "$revision^{commit}")" = "$revision"
 
 shift
-[[ $# == 0 || ( $# == 1 && ( $1 == --moments || $1 == --response ) ) ]]
+[[ $# == 0 || ( $# == 1 && ( $1 == --moments || $1 == --response || $1 == --channels ) ) ]]
 cmp "$0" <(git -C "$repo" show "$revision:provenance/tools/ddo154_sky.sbatch")
 test "$(df -B1 --output=avail /gpfs/kjhan/RAR_QUMOND | tail -1)" -gt 16777216
 mkdir "$out"
@@ -44,7 +44,11 @@ if [[ $# == 1 ]]; then
     test "$(wc -l < kinematic.sha256)" = 5
     manifests+=(kinematic.sha256)
 fi
-if [[ ${1:-} == --response ]]; then
+if [[ ${1:-} == --channels ]]; then
+    git -C "$repo" show "$revision:provenance/tools/ddo154_channels.py" > ddo154_channels.py
+    git -C "$repo" show "$revision:provenance/results/ddo154_aw605_cubes/headers.json" > headers.json
+fi
+if [[ ${1:-} == --response || ${1:-} == --channels ]]; then
     for name in ddo154_response ddo154_projection_check ngc2403_external_halo ngc2403_cpu512_radial_holdout; do
         git -C "$repo" show "$revision:provenance/tools/$name.py" > "$name.py"
     done

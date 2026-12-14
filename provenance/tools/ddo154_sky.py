@@ -1,4 +1,4 @@
-"""Forward projection of the frozen H I force source. Velocities with --moments or --response."""
+"""Forward projection of the frozen H I force source. Velocities with --moments or --response or --channels."""
 from pathlib import Path
 import json
 import re
@@ -48,7 +48,7 @@ def spread(image,step,scale,beam):
     return fftconvolve(image,response/response.sum(),mode="same")
 
 
-def project(gas,contract,inc,beam,step,x,y,*,profile=None,transfer=False):
+def project(gas,contract,inc,beam,step,x,y,*,profile=None,transfer=False,channels=None):
     height = contract["gas_exp_scaleheight_code"]*64
     c = np.cos(np.radians(inc))
     if not 0<=inc<90 or height<=0:
@@ -77,6 +77,9 @@ def project(gas,contract,inc,beam,step,x,y,*,profile=None,transfer=False):
     from ddo154_moments import velocity,decompose
     v,width = velocity(radius*64/KPC,t[None,:],sini,profile)
     flux,stats = decompose(sigma,v,width,column,sample)
+    if channels is not None:
+        from ddo154_channels import forward
+        forward(channels,sigma,radius*64/KPC,t[None,:],sini,column,sample,width,v,flux)
     if transfer:
         from ddo154_response import response
         return flux,stats,response(radius*64/KPC,t[None,:],sini,sigma,column,sample,flux)
@@ -94,7 +97,8 @@ def metrics(data,model):
                 shape_rms=float(np.mean((gain*model-data)**2)**.5))
 
 
-def run(folder,moments=False,transfer=False):
+def run(folder,moments=False,transfer=False,channels=False):
+    transfer = transfer or channels
     moments = moments or transfer
     if moments:
         from ddo154_moments import load_profile,read_pair,score
@@ -172,6 +176,9 @@ def run(folder,moments=False,transfer=False):
                             axis = np.sin(np.radians(67.9))*u[common]/r[common]
                             rows[-1]["response"] = compare(forces,rows[-1]["height_kpc"],mapping,
                                                            pair[0],rings,axis)
+                            if channels and inc==67.9 and angle==PA and step==1.5:
+                                payload = rows[-1]["response"],rings,axis,forces[1]
+                                project(*args,profile=profile,channels=payload)
     report = dict(scope="Shared VLA data. Projected H I in solar masses per square pc. No likelihood.",
                 support_pixels=int(support.sum()),common_pixels=int(common.sum()),cases=rows)
     if transfer:
@@ -181,7 +188,7 @@ def run(folder,moments=False,transfer=False):
 
 
 if __name__=="__main__":
-    if len(sys.argv)!=2 and sys.argv[2:] not in (["--moments"],["--response"]):
-        raise SystemExit("Expected MAP_DIRECTORY [--moments|--response]")
+    if len(sys.argv)!=2 and sys.argv[2:] not in (["--moments"],["--response"],["--channels"]):
+        raise SystemExit("Expected MAP_DIRECTORY [--moments|--response|--channels]")
     with Path("sky.json").open("x") as f:
-        json.dump(run(Path(sys.argv[1]),len(sys.argv)==3,sys.argv[2:]==["--response"]),f,indent=2,allow_nan=False)
+        json.dump(run(Path(sys.argv[1]),len(sys.argv)==3,sys.argv[2:]==["--response"],sys.argv[2:]==["--channels"]),f,indent=2,allow_nan=False)

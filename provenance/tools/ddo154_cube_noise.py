@@ -38,17 +38,21 @@ def inspect(folder):
             if spec.wcs.ctype[0]!="VOPT-F2W" or spec.wcs.cunit[0]!="m/s":
                 raise ValueError("Unexpected velocity convention")
             velocity = spec.pixel_to_world_values(np.arange(108))/1000
+            edges = spec.pixel_to_world_values(np.arange(109)-.5)/1000
+            if not np.all((edges[:-1]>velocity)&(velocity>edges[1:])):
+                raise ValueError("Invalid channel boundaries")
             if not np.all(np.diff(velocity)<0):
                 raise ValueError("Invalid spectral ordering")
             if records:
                 np.testing.assert_array_equal(velocity,grid)
+                np.testing.assert_array_equal(edges,bounds)
                 if sky.celestial.to_header()!=base:
                     raise ValueError("Unmatched weightings")
             else:
-                grid,base = velocity,sky.celestial.to_header()
+                grid,base,bounds = velocity,sky.celestial.to_header(),edges
             records.append(dict(file=path.name,bytes=path.stat().st_size,beam_deg=beam(h),
                                 extensions=len(hdul)-1))
-    return dict(files=records,shape=[108,1024,1024],units="Jy/beam",velocity_kms=grid.tolist(),
+    return dict(files=records,shape=[108,1024,1024],units="Jy/beam",velocity_kms=grid.tolist(),edges_kms=bounds.tolist(),
                 ctype=h["CTYPE3"],converted=spec.wcs.ctype[0],velref=h["VELREF"])
 
 

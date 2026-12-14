@@ -42,3 +42,39 @@ is included. Even apparently clean channels cannot on their own
 establish the covariance of masked velocities in emission channels.
 See the [map inventory](../ddo154_littlethings_inputs_20261202/README.md)
 for common visibilities and limitations of the released masks.
+
+## Channel integration of the nominal gravity predictions
+
+The optional `ddo154_sky.sbatch REV --channels` branch includes the
+response audit. Allow 60 minutes on one CPU with 4 GiB. Use only stored
+spectral coordinates from the cubes here. The separate noise job
+reads actual channel images. The header check verifies equality of
+both the 108 channel centres and the 109 half-pixel edges.
+
+For the two heights and two restoring beams use the fixed reference
+geometry (67.9 degrees inclination and 226.1 degrees PA), 1.5 arcsec
+sky sampling and 64 kpc box at 1024 cells per side. Use the published
+drift term for all three gravity profiles and the same fitted sign
+and systemic velocity from the seven observed harmonics per map.
+Hold the Iorio dispersion profile fixed. Integrate a local Gaussian
+between adjacent optical velocity edges before combining the vertical
+layer, beam and sky sampling. Channel values represent integrated
+flux. Use channel centres for recovered moments. No full cube is
+written. Check flux closure against the projected mass and recover
+the analytic continuous centroids through a separate direct projection.
+
+For each height and beam generate a reference spectrum from Iorio
+streaming and dispersion. Divide integrated flux by channel width
+before selecting channels at zero, 5 and 20 percent of the local
+reference peak. Use the same selection for QUMOND and both nominal
+NFW anchors. Retain even disconnected selected channels. Fail on
+an empty masked spectrum. Compare the two apparent QUMOND minus NFW
+bend differences with the continuous limit and retain sign changes,
+flux fractions and centroid and width shifts. No individual pixel
+or channel is treated as independent evidence.
+
+The rectangular optical velocity bins approximate spectral response.
+The peak cuts probe sensitivity to line wings. Neither cut reproduces
+the published manual mask. Calibration still requires noisy cube
+recovery with a defined common reduction. Both model families use
+the same published pressure correction in this test.
