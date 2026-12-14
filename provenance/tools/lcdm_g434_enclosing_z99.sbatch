@@ -34,7 +34,7 @@ printf '%s\n' "$revision" > source_revision.txt
 printf 'IC and work budget 64 GiB; minimum free 96 GiB; free before %s bytes\nRAMSES evolution and snapshots 0\n' "$free_bytes" > storage_policy.txt
 git -C "$repo" show "$revision:provenance/results/$audit/source_fields.sha256" > reference_fields.sha256
 (cd "$source" && sha256sum --status -c "$root/reference_fields.sha256")
-for tool in lcdm_g205_z99_highk_camb lcdm_photometric_l12_geometry lcdm_g434_trace_density lcdm_g434_mode_pairs; do
+for tool in lcdm_g205_z99_highk_camb lcdm_photometric_l12_geometry lcdm_g434_trace_density lcdm_g434_mode_pairs lcdm_g434_fine_modes; do
     git -C "$repo" show "$revision:provenance/tools/$tool.py" > "$tool.py"
 done
 (cd "$source" && sha256sum -c inputs.sha256 --status)
@@ -88,6 +88,19 @@ if grep -Eiq 'ERROR:|FATAL|invalid conversion|(^|[^[:alpha:]])nan([^[:alpha:]]|$
     false
 fi
 grep -q 'Density calculation took .* with 1 threads' music.log
+# The matching IC pair must read each private cache on all four field passes.
+if grep -Eq 'Storing white noise field|Generating random numbers' g434/music.conf_log.txt; then
+    echo 'Unexpected white-noise generation during restart' >&2
+    false
+fi
+for file in "${noise[@]}"; do
+    marker="Loading white noise from file '${file##*/}'"
+    before=$(grep -Fc "$marker" "$source/g434/music.conf_log.txt")
+    after=$(grep -Fc "$marker" g434/music.conf_log.txt)
+    printf '%s %s %s\n' "$file" "$before" "$after" >> cache_reads.txt
+    test "$before" -eq 4
+    test "$after" -eq "$before"
+done
 cmp <(grep -F 'Domain will be shifted by' "$source/music.log") <(grep -F 'Domain will be shifted by' music.log)
 for level in 008 009 010 011 012; do
     mask=ics/level_$level/ic_refmap
@@ -104,10 +117,11 @@ done
 sha256sum -c --status reference_noise.sha256
 env -u LD_LIBRARY_PATH "$python" lcdm_g434_trace_density.py "$source" "$root"
 env -u LD_LIBRARY_PATH "$python" lcdm_g434_mode_pairs.py "$source" "$root"
+env -u LD_LIBRARY_PATH "$python" lcdm_g434_fine_modes.py "$source" "$root"
 size=$(du -sb "$root" | cut -f1)
 test "$size" -le $((64*1024**3))
 printf 'measured IC and work size %s bytes before final manifest\n' "$size" >> storage_policy.txt
-{ sha256sum MUSIC *.py *.json *.log *.conf *.txt *.sbatch reference_*.sha256 g434/music.conf g434/points.txt 200/*
+{ sha256sum MUSIC *.py *.json *.log *.conf *.txt *.sbatch reference_*.sha256 g434/music.conf g434/music.conf_log.txt g434/input_powerspec.txt g434/points.txt 200/*
   find ics -type f -print0 | sort -z | xargs -0 sha256sum
 } > artifacts.sha256
 printf '%s\n' 'Z99_GROUP434_IC_AND_RAW_FIELD_COMPARISON_COMPLETE' > COMPLETE
