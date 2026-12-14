@@ -5,7 +5,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from lcdm_g434_metal_pair import clocks, inventory, report, initial_particles
+from lcdm_g434_metal_pair import composition, clocks, inventory, report, initial_particles
 
 BASE = Path(__file__).resolve().parents[1]/"results/lcdm_g434_enclosing_z99_1746560/reader_1746923"
 
@@ -62,6 +62,38 @@ class PairTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             inventory(log(True).replace("1e-50","0",1),True,50)
         self.assertEqual(inventory(log(False),False,50)["mask_mass_code"],.1)
+
+    def test_composition(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            a,b,c = [Path(tmp)/name for name in ("control","metal","primordial")]
+            for i,d in enumerate((a,b,c)):
+                d.mkdir()
+                for name in ("solver_revision.txt","baseline.nml","ic_source.txt",
+                             "selected_inputs.sha256","solver_build_payload.sha256"):
+                    (d/name).write_text("same")
+                (d/"COMPLETE").write_text("RAMSES_dumps=0\n")
+                (d/"effective.nml").write_text("  metal=.true.\n" if i else "  metal=.false.\n")
+                raw = "Fine step=0 t=0 dt=1 a=.01\nFine step=1 t=1 dt=1 a=.01\n"+log(i)
+                if i==2:
+                    raw = raw.replace("1e-50 0.0 0.0 0.0","1e-50 0.76 0.24 0.0")
+                (d/"run.log").write_text(raw)
+                (d/"reader_density_check.json").write_text(json.dumps(dict(levels=[dict(leaves=10)]*5)))
+                calls = [dict(level=l,step=0,aexp=.01,time_code=t,leaf_updates=10,energy_unit_erg=2.+t,
+                              nonfinite_cells=0,heating_rhs_code=1.,cooling_rhs_code=[1e20,3.,4.][i],
+                              committed_energy_code=[-2.,-4.,-3.][i]) for t,l in enumerate([12,12,11,10,9,8])]
+                data = dict(thermal=dict(initial_T_over_mu_K=100.,coarse_table_updates=1,budget=dict(calls=calls)))
+                (d/"density_floor_summary.json").write_text(json.dumps(data))
+            r = composition(a,b,c)
+            self.assertEqual(r["explicit_h_he"]["levels"][12]["net_source_delta_erg"],-5.)
+            for key,value in (("metal_switch",-54.),("explicit_h_he",27.),("combined",-27.)):
+                self.assertEqual(r[key]["all_levels"]["committed_energy_delta_erg"],value)
+            for name,other in (("effective.nml","different"),("solver_build_payload.sha256","other"),
+                               ("COMPLETE",""),("run.log",raw)):
+                saved = (b/name).read_text()
+                (b/name).write_text(other)
+                with self.subTest(name=name), self.assertRaises(ValueError):
+                    composition(a,b,c)
+                (b/name).write_text(saved)
 
     def test_paired_reports(self):
         with gzip.open(BASE/"run.log.gz","rt") as f:

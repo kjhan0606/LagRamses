@@ -3,7 +3,6 @@ import json
 import math
 from pathlib import Path
 import re
-import sys
 
 
 def initial_particles(log, leaves):
@@ -60,7 +59,7 @@ def inventory(log, metal, leaves, primordial=False):
                 base_cooling_total_energy_change_code=after[7]-before[7])
 
 
-def difference(control, metal):
+def difference(control, metal, sign="metal enabled minus control"):
     keys = ("step","level","aexp","time_code","leaf_updates","energy_unit_erg")
     a,b = control["budget"]["calls"],metal["budget"]["calls"]
     if (control["initial_T_over_mu_K"]!=metal["initial_T_over_mu_K"]
@@ -78,7 +77,7 @@ def difference(control, metal):
         rows.append(row)
     def totals(group):
         return {k:math.fsum(r[k] for r in group) for k in rows[0] if k.endswith("_delta_erg")}
-    return dict(sign="metal enabled minus control",calls=rows,all_levels=totals(rows),
+    return dict(sign=sign,calls=rows,all_levels=totals(rows),
                 levels={i:totals([r for r in rows if r["level"]==i]) for i in range(8,13)})
 
 
@@ -117,8 +116,52 @@ def report(root, reference=None, *, primordial=False):
     return result
 
 
+def composition(control, metal, primordial):
+    """Separate the metal switch from explicit H and He at fixed metal floor."""
+    for folder in (control,metal,primordial):
+        if "RAMSES_dumps=0" not in (folder/"COMPLETE").read_text().splitlines():
+            raise ValueError("Expected completed reader without dumps")
+    if (metal/"effective.nml").read_bytes()!=(primordial/"effective.nml").read_bytes():
+        raise ValueError("Different metal-enabled settings")
+    original = (control/"effective.nml").read_text()
+    flag = "  metal=.false.\n"
+    if original.count(flag)!=1 or original.replace(flag,"  metal=.true.\n")!=(metal/"effective.nml").read_text():
+        raise ValueError("Different thermal control settings")
+    if len({(d/"solver_build_payload.sha256").read_bytes() for d in (control,metal,primordial)})!=1:
+        raise ValueError("Different solver payloads")
+    switch = report(metal,control)
+    combined = report(primordial,control,primordial=True)
+    if any(abs(x)>1e-40 for x in switch["inventory"]["element_fractions_slots_7_to_17"]):
+        raise ValueError("Metal control already contains elements")
+    if switch["initial_dm_by_rank"]!=combined["initial_dm_by_rank"]:
+        raise ValueError("Changed initial particle distribution")
+    # Subtract the original per-call energies directly. Differencing two
+    # large offsets from the thermal control can lose a small H/He signal.
+    def thermal(folder):
+        return json.loads((folder/"density_floor_summary.json").read_text())["thermal"]
+    explicit = difference(thermal(metal),thermal(primordial),
+                          sign="explicit H and He minus metal enabled without element ICs")
+    combined["thermal"]["sign"] = "explicit H and He with metals minus thermal control"
+    return dict(paths=[str(d.resolve()) for d in (control,metal,primordial)],
+                control_inventory=switch["control_inventory"],metal_inventory=switch["inventory"],
+                primordial_inventory=combined["inventory"],metal_switch=switch["thermal"],
+                explicit_h_he=explicit,combined=combined["thermal"])
+
+
 if __name__=="__main__":
-    primordial = "--primordial" in sys.argv
-    if primordial:
-        sys.argv.remove("--primordial")
-    print(json.dumps(report(*map(Path,sys.argv[1:]),primordial=primordial),indent=2,allow_nan=False))
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root",type=Path)
+    parser.add_argument("control",type=Path,nargs="?")
+    parser.add_argument("--primordial",action="store_true")
+    parser.add_argument("--metal-control",type=Path)
+    args = parser.parse_args()
+    if args.primordial and args.control is None:
+        parser.error("Primordial mode requires a thermal control")
+    if args.metal_control is not None:
+        if not args.primordial:
+            parser.error("Three-way comparison requires --primordial")
+        result = composition(args.control,args.metal_control,args.root)
+    else:
+        result = report(args.root,args.control,primordial=args.primordial)
+    print(json.dumps(result,indent=2,allow_nan=False))

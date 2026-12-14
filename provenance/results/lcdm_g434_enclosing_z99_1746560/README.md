@@ -457,3 +457,32 @@ floor in slot 6 is tracked separately. These global checks cannot
 prove cellwise composition or enrichment. Synthetic tests cover file
 layout, repeated reads, swapped species, unexpected heavy elements and
 changed abundances. No primordial reader result is available yet.
+
+### Separating the metal switch from explicit element initialization
+
+Once the three zero-dump readers have completed, verify the inputs and
+artifacts in each run directory before comparing their logs. From the
+repository root on a Grammar allocation, set THERMAL, METAL and PRIMORDIAL
+to the three absolute run directories from the same z=99 source.
+
+```bash
+for run in "$THERMAL" "$METAL" "$PRIMORDIAL"; do
+    (cd "$run" && sha256sum -c --status inputs.sha256 &&
+        sha256sum -c --status artifacts.sha256) || exit 1
+done
+python3 -B provenance/tools/lcdm_g434_metal_pair.py \
+    "$PRIMORDIAL" "$THERMAL" --primordial --metal-control "$METAL"
+```
+
+The comparison reports heating, cooling, net source and stored energy
+changes in erg for each matched call, by AMR level and summed over calls.
+The metal switch compares the metal floor and relocated mask against the
+thermal control. The explicit H and He comparison holds that layout fixed
+and requires negligible element mass in the metal control. It subtracts
+the two metal runs directly at each call to avoid rounding away a small
+difference against a large common reference. The combined comparison
+includes both changes. All three use the same density initialization,
+solver payload and time history. These are cumulative increments across
+updates, including repeated visits to fine cells. A null response would
+only constrain this initial cooling interval at the reader metal floor.
+It would leave enrichment by stars and the AGN response untested.
