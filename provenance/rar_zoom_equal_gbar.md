@@ -1653,3 +1653,41 @@ negative upper bound favours that nominal NFW halo. The box allows
 arbitrary combinations of quoted deviations and carries no confidence
 level. It holds the source, geometry and gravity fixed. Neither the
 two contrasts nor the overlapping windows are independent samples.
+
+### Log acceleration contrasts under the same native errors
+
+For each admissible pair read log_acceleration under bend_loss_bounds_v4.
+The nested log results use dex squared. Let N, Q and Y be the two model
+streaming speeds squared and the observed rotation squared after window
+averaging. At a common assigned window radius the factor 1/R cancels
+from model to data ratios. Use the same two rows W as above. The loss
+difference for either row or their unweighted sum is
+
+    D = W log10(N/Q)
+    S = W [log10(N/Y) + log10(Q/Y)]
+    L = D dot S.
+
+Positive L means smaller QUMOND loss. These are windowed rotation
+contrasts. Relating them to circular acceleration still depends on
+the pressure prescription and the mapping from gas to observed speed.
+
+Center each native squared-speed interval at v² + e² with half-width
+2ve. Expand D and S to first order there. Contract the linear part
+of L before summing absolute coefficients so each native error enters
+once. Bound the nonlinear remainder of each log at both ends using
+[ln(1+u) - u]/ln(10) for fractional change u. The difference of two
+such remainders for a common additive pressure shift t has derivative
+proportional to t [1/(Q(Q+t)) - 1/(N(N+t))]. Its sign is fixed on
+either side of zero over the positive domain. Absolute endpoint
+maxima therefore suffice for this difference too. Apply absolute
+stencil weights to the remainder bounds. Include the product of
+the two full perturbation bounds in the loss enclosure.
+
+The outer interval is conservative and uses a floating point cushion.
+It need not be attainable. Evaluate the original nonlinear loss at the
+nominal data, the squared-speed midpoint and two feasible points chosen
+by the signs of the linear coefficients. Store the latter two profiles.
+Report reversal only with opposite signs beyond roundoff at feasible
+points. When the enclosure straddles zero without such evidence, leave
+the ordering undetermined. The procedure assigns no probability to any
+profile. The equilibrium branch holds the measured dispersion fixed.

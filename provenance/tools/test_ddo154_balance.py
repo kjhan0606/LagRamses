@@ -99,6 +99,8 @@ class Pressure(unittest.TestCase):
         for case in result["windows"]:
             observed,virial = case["bend_loss_bounds_v4"]
             self.assertEqual(virial["both"]["joint"],virial["both"]["rotation_only"])
+            for trial in virial["log_acceleration"]["both"]["trials"]:
+                np.testing.assert_allclose(trial["dispersion_kms"],8.)
             self.assertNotEqual(observed["both"]["joint"],observed["both"]["rotation_only"])
 
     def test_box_can_break_streaming(self):

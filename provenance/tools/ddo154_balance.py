@@ -163,8 +163,13 @@ def bend_bounds(item,mass,pressure,weights,rows):
                 entry["status"] = "nonpositive_in_box"
                 results.append(entry)
                 continue
+            from ddo154_log_bends import log_bounds
+            kernel = pressure if closure=="iorio_dispersion" else np.zeros_like(pressure)
+            fields = [item["models"][key][closure]["streaming_v2"] for key in ("qumond",name)]
+            entry["log_acceleration"] = {}
             entry["status"] = "compared"
             for label,s in (("first",slice(0,1)),("second",slice(1,2)),("both",slice(None))):
+                entry["log_acceleration"][label] = log_bounds(*fields,mass,kernel,weights[s],rows)
                 entry[label] = shared_bounds(q[s],n[s],rotation[s],dispersion[s],vr,er,vd,ed)
             results.append(entry)
     return results

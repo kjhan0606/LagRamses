@@ -37,6 +37,7 @@ shift
 if [[ $# == 1 && ( $1 == --column || $1 == --balance ) ]]; then
     if [[ $1 == --balance ]]; then
         git -C "$repo" show "$revision:provenance/tools/ddo154_balance.py" > ddo154_balance.py
+        git -C "$repo" show "$revision:provenance/tools/ddo154_log_bends.py" > ddo154_log_bends.py
     fi
     git -C "$repo" show "$revision:provenance/tools/ddo154_column.py" > ddo154_column.py
     git -C "$repo" show "$revision:provenance/results/ddo154_force_grid_1749741/profile.json" > inputs/profile.json
