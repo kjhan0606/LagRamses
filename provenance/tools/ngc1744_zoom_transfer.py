@@ -121,6 +121,28 @@ def ordering_shifts(cases):
     return shifts
 
 
+def forward_shifts(fits, targets):
+    """Compare shell costs on identical beam rows, allowing a free systemic offset."""
+    shifts = {}
+    for a,b in (("gas","circular"),("qumond","halo"),("halo","circular"),("qumond","gas")):
+        if a not in fits or b not in fits:
+            continue
+        key = a+"_minus_"+b
+        shifts[key] = None
+        if any(fits[k]["status"]!="bracket" for k in (a,b)):
+            continue
+        left,right = (fits[k]["ordering_cost_kms"] for k in (a,b))
+        # Each minimax residual changes by at most half the range of
+        # the centroid differences. This also holds for loose LP brackets.
+        span = float(np.ptp(targets[a]-targets[b]))
+        lo = max(-span,left["lower"]-right["upper"])
+        hi = min(span,left["upper"]-right["lower"])
+        if lo>hi:
+            raise ValueError("Inconsistent paired shell bounds for "+key)
+        shifts[key] = dict(lower=lo,upper=hi,centroid_difference_range=span)
+    return shifts
+
+
 def diagnostic(snapshot, points, flux, cov, *, baryon_snapshot=None, cutout=None, anchor_level=None, **geometry):
     if anchor_level is not None and cutout is None:
         raise ValueError("Anchor level requires a cutout")
@@ -173,7 +195,8 @@ def diagnostic(snapshot, points, flux, cov, *, baryon_snapshot=None, cutout=None
     if baryon_snapshot is not None:
         if baryon_snapshot.samefile(snapshot):
             raise ValueError("Require a separate Newtonian baryon force solve")
-        gbar,reference = sample(baryon_snapshot,targets.reshape(-1,2),force_only=True,**geometry)
+        inward,reference = sample(baryon_snapshot,xy,force_only=True,**geometry)
+        gbar = inward[len(points):]
         for key in ("scale_factor","physical_box_kpc","time_unit_seconds"):
             if not np.isclose(info[key],reference[key],rtol=1.e-12,atol=0.):
                 raise ValueError("Mismatched baryon reference "+key)
@@ -185,13 +208,15 @@ def diagnostic(snapshot, points, flux, cov, *, baryon_snapshot=None, cutout=None
         complete = coverage.reshape(shape).all(axis=(0,2))
         report = forecast(complete,gbar.reshape(shape),predictions)
         report.update(**reference_info, ordering_shifts_kms=ordering_shifts(report["cases"]))
-        if cutout is not None:
-            from ngc1744_forward_halo import bracket
-            select = np.broadcast_to(complete[None,:,None],shape).ravel()
-            report["forward_cold_halo"] = {
-                model:bracket(weights[select],points,inward[:len(points)],fields[model][:len(points)],
-                              values.ravel()[select])
-                for model,mode,values in predictions if mode=="beam"}
+        from ngc1744_forward_halo import bracket
+        select = np.broadcast_to(complete[None,:,None],shape).ravel()
+        mixed = {model:values.ravel()[select] for model,mode,values in predictions if mode=="beam"}
+        selected_weights = weights[select]
+        fits = {model:bracket(selected_weights,points,inward[:len(points)],
+                              fields[model][:len(points)],values)
+                for model,values in mixed.items()}
+        report["forward_cold_halo"] = fits
+        report["forward_ordering_shifts_kms"] = forward_shifts(fits,mixed)
         result["spherical_halo_mismatch"] = report
     return result
 

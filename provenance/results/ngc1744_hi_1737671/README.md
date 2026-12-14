@@ -451,3 +451,31 @@ model and numerical bounds. It does not bound the changes in individual
 linear-program estimates or give a 95 per cent detection probability.
 The maps contain no measured velocity uncertainty. Use a separate
 noise estimate before applying this interval.
+
+### Comparing forward shell costs in a simulated disc
+
+The [zoom transfer](../../tools/ngc1744_zoom_transfer.py) samples the
+Newtonian baryon force at all tracer positions and aperture centres
+for both a separate force snapshot and a reconstructed cutout. The
+separate snapshot must use the same baryons, centre and orientation.
+Matching box and time units alone cannot verify the mass distribution.
+
+Use `forward_ordering_shifts_kms` for differences in P after fitting
+through the common beam. The older `ordering_shifts_kms` treats each
+velocity as local to the aperture centre even after smoothing. All
+forward comparisons retain the same flux-selected complete rings.
+A missing fit gives a null shift. For A minus B, intersect the interval
+[P_A lower − P_B upper, P_A upper − P_B lower] with the symmetric
+interval bounded by the range of the centroid differences. A shared
+velocity displacement between fields cannot change P. The interval
+describes numerical bounds, without measurement or source uncertainty.
+
+Gas minus circular measures the change from replacing the native
+circular prediction with the projected gas flow. Pressure, streaming,
+and vertical motion can enter together. The cutout also supplies
+QUMOND minus reconstructed halo and reconstructed halo minus native
+circular. Check the latter before attributing a difference to gravity.
+The cutout fixes the mass distribution and uses periodic boundaries.
+The synthetic mixture in the [integration test](../../../tests/test_ngc1744_zoom_transfer.py)
+checks the analytic 16 sin(62°) km/s difference using a separate
+baryon map. No evolved galaxy or measured H I velocities enter the test.

@@ -128,6 +128,9 @@ class Transfer(unittest.TestCase):
                     cost = row["ordering_cost_kms"]
                     self.assertLessEqual(cost["lower"],expected)
                     self.assertGreaterEqual(cost["upper"],expected)
+            paired = out["forward_ordering_shifts_kms"]["gas_minus_circular"]
+            self.assertAlmostEqual(paired["lower"],expected,delta=.001)
+            self.assertAlmostEqual(paired["upper"],expected,delta=.001)
             shift = out["ordering_shifts_kms"]
             for mode in ("direct","beam"):
                 self.assertGreater(shift["gas_minus_circular_"+mode][0],expected-.1)
@@ -139,6 +142,52 @@ class Transfer(unittest.TestCase):
                 h["header"].attrs["aexp"] = .99
             with self.assertRaisesRegex(ValueError,"scale_factor"):
                 run(bar)
+
+    def test_separate_force_map_uses_light_positions_before_mixing(self):
+        from scipy.sparse import csr_matrix
+        xy = np.array([[1.,0.],[4.,0.],[-1.,0.],[-4.,0.]])/zoom.KPC_PER_ARCSEC
+        targets = zoom.apertures()
+        coverage = np.zeros(targets.shape[:-1],bool)
+        coverage[:,[6,11]] = True
+        w = np.zeros((*coverage.shape,4))
+        for side in range(2):
+            w[side,6,:,2*side:2*side+2] = [.9,.1]
+            w[side,11,:,2*side:2*side+2] = [.1,.9]
+        def sample(path,points,force_only=False):
+            info = dict(scale_factor=1.,physical_box_kpc=32.,time_unit_seconds=1.)
+            if force_only:
+                np.testing.assert_array_equal(points[:4],xy)
+                # Aperture forces alone cannot constrain the tracer masses.
+                return np.r_[np.zeros(4),np.full(len(points)-4,np.nan)],info
+            def field(v):
+                return np.r_[np.sin(zoom.INC)*np.array([100.,v,-100.,-v]),np.zeros(len(points)-4)]
+            return dict(gas=field(20.),circular=field(50.)),info
+        with tempfile.TemporaryDirectory() as tmp, patch.object(zoom,"sample",sample), patch.object(
+                zoom,"beam_weights",return_value=(csr_matrix(w.reshape(-1,4)),coverage.ravel())):
+            total,bar = Path(tmp)/"total",Path(tmp)/"bar"
+            total.touch()
+            bar.touch()
+            result = zoom.diagnostic(total,xy,np.ones(4),np.eye(2),baryon_snapshot=bar)
+        fit = result["spherical_halo_mismatch"]
+        self.assertLess(fit["forward_cold_halo"]["circular"]["upper_kms"],1.e-9)
+        shift = fit["forward_ordering_shifts_kms"]["gas_minus_circular"]
+        for endpoint in ("lower","upper"):
+            self.assertAlmostEqual(shift[endpoint],16*np.sin(zoom.INC),delta=2.e-6)
+
+    def test_paired_interval_removes_common_velocity_and_preserves_missing(self):
+        fits = {name:dict(status="bracket",ordering_cost_kms=dict(lower=0.,upper=10.))
+                for name in ("gas","circular","qumond","halo")}
+        fits["halo"] = dict(status="unsupported")
+        targets = dict(gas=np.array([105.,95.]),circular=np.array([5.,-5.]),
+                       qumond=np.array([6.,-7.]))
+        shifts = zoom.forward_shifts(fits,targets)
+        self.assertIsNone(shifts["halo_minus_circular"])
+        self.assertIsNone(shifts["qumond_minus_halo"])
+        self.assertEqual(shifts["gas_minus_circular"],dict(lower=0.,upper=0.,centroid_difference_range=0.))
+        self.assertEqual(shifts["qumond_minus_gas"],dict(lower=-3.,upper=3.,centroid_difference_range=3.))
+        fits["gas"]["ordering_cost_kms"] = dict(lower=15.,upper=16.)
+        with self.assertRaisesRegex(ValueError,"Inconsistent"):
+            zoom.forward_shifts(fits,targets)
 
     def test_missing_circular_estimate_does_not_change_gas_selection(self):
         cases = [dict(model=model,sampling=mode,ordering_cost_kms=dict(lower=1.,upper=2.))
@@ -188,6 +237,7 @@ class Transfer(unittest.TestCase):
             self.assertEqual(len(fit["cases"]),8)
             self.assertEqual(set(fit["forward_cold_halo"]),{"gas","circular","qumond","halo"})
             self.assertEqual(fit["forward_cold_halo"]["qumond"]["status"],"bracket")
+            self.assertIsNotNone(fit["forward_ordering_shifts_kms"]["qumond_minus_halo"])
             self.assertIsNotNone(fit["ordering_shifts_kms"]["qumond_minus_halo_beam"])
             fit = zoom.diagnostic(*args,cutout=(5,12),**geo)["spherical_halo_mismatch"]
             self.assertEqual(fit["radii_kpc"],RADII[[6,11]].tolist())
