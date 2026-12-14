@@ -36,3 +36,49 @@ class Continuity(unittest.TestCase):
         self.assertNotIn("qumond_minus_halo_kms",result)
         self.assertAlmostEqual(result["continuity"]["residual_bend_kms"],0.)
         self.assertGreater(result["continuity"]["knot_rms_kms"],0.)
+        paired = result["continuity"]["paired"]
+        self.assertAlmostEqual(paired["residual_bend_kms"],0.)
+        self.assertAlmostEqual(paired["joint_rms_kms"]**2,
+            .5*sum(paired[k]["knot_rms_kms"]**2 for k in ("nfw","qumond")))
+        self.assertLessEqual(paired["centroid_fit"]["rank"],6)
+        self.assertLessEqual(paired["centroid_fit"]["residual_rms_kms"],
+                             np.std(paired["residual_centroids_kms"])+1e-10)
+
+    def test_common_speed_cancels_and_third_mode_disappears(self):
+        from scipy.sparse import eye
+        from ddo52_continuity import measure_flow
+        r = np.array([1.,2.,3.])
+        theta = np.arange(8)*np.pi/4
+        inc = .7
+        gas = np.broadcast_to(1+.15*np.cos(3*theta),(3,8))
+        halo = np.full_like(gas,12.)
+        q = halo+np.outer([1.,-2.,4.],np.cos(3*theta))
+        t = np.log(2)/np.log(3)
+        coeff = np.kron([t-1,1.,-t],(-1.)**np.arange(8)/8)
+        def run(nfw,qumond):
+            target = ((qumond-nfw)*np.sin(inc)*np.cos(theta)).ravel()
+            return measure_flow(r,theta,gas,nfw,r,inc,eye(24,format="csr"),
+                                coeff,target,qumond=qumond)["paired"]
+        row = run(halo,q)
+        self.assertAlmostEqual(row["centroid_fit"]["residual_rms_kms"],0.)
+        # A common solid-body addition shifts the optimum Omega by the same amount.
+        shift = 5*r[:,None]
+        moved = run(halo+shift,q+shift)
+        self.assertAlmostEqual(moved["pattern_kms_per_kpc"]-row["pattern_kms_per_kpc"],5.)
+        self.assertAlmostEqual(row["joint_rms_kms"],moved["joint_rms_kms"])
+        # A uniform circular speed offset leaves an odd projected signal.
+        odd = run(halo,q+3.)
+        self.assertAlmostEqual(odd["residual_bend_kms"],0.)
+        # Continuity also adds an even term from the density contrast times
+        # the changed mean circular speed. Verify both orthogonal parts.
+        residual = np.reshape(odd["centroid_fit"]["residual_centroids_kms"],(3,8))
+        np.testing.assert_allclose((residual[:,:4]-residual[:,4:])/2,
+            np.broadcast_to(3*np.sin(inc)*np.cos(theta[:4]),(3,4)),atol=1.e-12)
+        even = odd["antipodal_fit"]["residual_rms_kms"]
+        self.assertGreater(even,0.)
+        self.assertAlmostEqual(odd["centroid_fit"]["residual_rms_kms"]**2,
+                               (3*np.sin(inc))**2/2+even**2)
+        reverse = run(q+3.,halo)
+        self.assertAlmostEqual(reverse["joint_rms_kms"],odd["joint_rms_kms"])
+        np.testing.assert_allclose(reverse["residual_centroids_kms"],
+            -np.array(odd["residual_centroids_kms"]),atol=1e-11)

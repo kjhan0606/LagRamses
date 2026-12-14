@@ -97,7 +97,8 @@ def measure(a, r, b, q, halo, geometry, beam, factor, dipole, cutoff, *, gas_map
         row.pop("dipole")
         circular = scale[:,None]*np.sqrt(np.where(total>0,total,np.nan))
         row["continuity"] = measure_flow(radius,theta,gas,circular,
-            np.asarray(PRIMARY)*r[0]/a[0],inc,w,coeff,target)
+            np.asarray(PRIMARY)*r[0]/a[0],inc,w,coeff,target,
+            qumond=scale[:,None]*np.sqrt(np.where(h>0,h,np.nan)))
     elif dipole==0:
         # Only illuminated points constrain the halo floor.
         lo,hi = symmetric_enclosure(response,np.where(active,g,0.),p,scale)

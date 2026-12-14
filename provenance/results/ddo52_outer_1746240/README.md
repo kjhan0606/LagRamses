@@ -305,3 +305,39 @@ independent range for gas motions and a consistent treatment of both
 models. The [synthetic tests](../../tools/test_ddo52_continuity.py)
 check flux conservation, the constrained minimum, map orientation
 and the projected bend.
+
+### Applying continuity to both gravity laws
+
+The paired output uses the same surface density, pattern speed and
+normalized beams in both models. Each model has independent complex
+radial fluxes at the three knots. Write delta for QUMOND minus nominal
+NFW. Subtracting the two linearized continuity equations gives
+
+    delta(T + v) = i delta(F') / (3 S) − delta(V) A .
+
+The shared pattern speed cancels before projection. A pure change
+in the circular third harmonic T can disappear entirely from the
+corrected velocity difference at equal radial flux. A change in mean
+rotation V leaves a third harmonic through the tracer asymmetry A.
+No cancellation argument requires an axisymmetric beam. Independent
+patterns or different tracer maps would invalidate the subtraction.
+
+The paired bend fit minimizes the mean of the two squared knot RMS
+speeds subject to one common bend. The objective separates into the
+squared norms of the mean and half-difference of the corrections.
+The mean fit determines the least costly common pattern speed, which
+the centroid difference alone cannot measure. The half-difference
+fit enforces the bend. Report both individual speeds because the
+minimum joint RMS need not minimize the larger individual speed.
+
+Two further fits drop the bend constraint. One minimizes the RMS
+difference of all 24 centroids and the other minimizes the RMS of
+12 antipodal averages. Each removes a common velocity offset and fits
+six real radial flux differences. Each uses a relative singular value
+cut of 1e-10. The averages reject pure odd angular orders at point
+apertures. Asymmetric light can mix odd and even signals under beam
+averaging. Neither residual has an observational significance without
+a covariance and an independent physical constraint on the flow.
+The [tests](../../tools/test_ddo52_continuity.py) check exchange of
+gravity laws, a shared solid-body rotation, an exactly degenerate
+third harmonic and the even response to a change in mean rotation.
