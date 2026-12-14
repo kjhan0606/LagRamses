@@ -33,7 +33,9 @@ program test_grafic_zoom_reader
   else
      call sampled_geometry()
   endif
-  if(command_argument_count()==3)then
+  if(paired_parent.and.option=='paired-gas')then
+     call parent_gas_sample()
+  else if(command_argument_count()==3)then
      call get_command_argument(3,option)
      if(option/='particles'.and.option/='interior-ids')error stop 'invalid test mode'
      call particle_sample()
@@ -49,7 +51,7 @@ contains
     if(levelmin/=4.or.any(dims/=32).or.any(origin/=0).or.command_argument_count()/=3) &
          error stop 'expected paired 16/32 particle inputs'
     call get_command_argument(3,option)
-    if(option/='particles')error stop 'expected particle test'
+    if(option/='particles'.and.option/='paired-gas')error stop 'expected particle or gas test'
     amr_block_size=16
     allocate(numbtot(1,level),active(level),xg(576,3),son(1+8*576))
     allocate(active(levelmin)%igrid(512),active(level)%igrid(64))
@@ -75,6 +77,26 @@ contains
        enddo
     enddo
     if(fine_grid/=64)error stop 'unexpected fine oct count'
+  end subroutine
+
+  subroutine parent_gas_sample()
+    integer :: lev,g
+    allocate(cpu_map2(1+8*576),uold(1+8*576,nvar_all))
+    cpu_map2=-1;uold=0d0
+    do lev=levelmin,level
+       call init_flow_fine(lev)
+       call init_refmap_fine(lev)
+       do grid=1,active(lev)%ngrid
+          g=active(lev)%igrid(grid)
+          do child=1,8
+             cell=ICELL_OF(g,child)
+             do d=1,3
+                index0(d)=nint(xg(g,d)*2**lev)-1+ibits(child-1,d-1,1)
+             enddo
+             write(*,'(a,5(1x,i0),4(1x,es24.16))') 'PAIRED_GAS',lev,index0,cpu_map2(cell),uold(cell,1:4)
+          enddo
+       enddo
+    enddo
   end subroutine
 
   subroutine sampled_geometry()

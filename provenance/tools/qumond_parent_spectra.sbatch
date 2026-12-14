@@ -14,12 +14,17 @@ base=/gpfs/kjhan/RAR_QUMOND
 archive=$base/initial_conditions/qumond_lcdm_grafic_z49_n256_1260246
 root=$base/analysis/qumond_parent_spectra_${SLURM_JOB_ID:?}
 revision=${1:?full revision}
-[[ $# == 1 || ( $# == 2 && $2 == --paired-ic ) ]]
+[[ $# == 1 || ( $# == 2 && ( $2 == --paired-ic || $2 == --paired-reader ) ) ]]
 mode=${2:-spectra}
 test "$(git -C "$repo" rev-parse --verify "$revision^{commit}")" = "$revision"
 cmp "$0" <(git -C "$repo" show "$revision:provenance/tools/qumond_parent_spectra.sbatch")
 free=$(df -B1 --output=avail "$base" | tail -1)
-test "$free" -gt 67108864
+reserve=67108864
+if [[ $mode == --paired-reader ]]; then
+    test "${SLURM_MEM_PER_NODE:-0}" -ge 32768
+    reserve=4294967296
+fi
+test "$free" -gt "$reserve"
 mkdir "$root"
 cd "$root"
 trap 'touch FAILED' ERR
@@ -46,15 +51,24 @@ sha256sum --quiet -c archive.sha256
 srun --ntasks=1 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B lcdm_parent_source.py "$archive"
 sha256sum --quiet -c cdm.sha256 archive.sha256
 extra=()
-if [[ "$mode" == --paired-ic ]]; then
-    printf '%s\n' 'purpose=restricted z49 GR initial conditions only. No evolution, snapshots or backups.' \
-        'expected_GRAFIC_files=32 bytes=2367232 reserved_bytes=67108864' "free_bytes_before=$free" > output_policy.txt
+if [[ "$mode" != spectra ]]; then
+    printf '%s\n' 'purpose=restricted z49 GR inputs and optional standalone reader. No evolution, snapshots or backups.' \
+        'expected_GRAFIC_files=32 bytes=2367232' "reserved_bytes=$reserve" "mode=$mode" "free_bytes_before=$free" > output_policy.txt
     srun --ntasks=1 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B paired_parent_ic.py "$archive"
     fields=(paired/{lcdm,qumond}/ic{4,5}/ic_*)
     test "${#fields[@]}" -eq 32
     sha256sum --quiet -c cdm.sha256 archive.sha256
     extra=(output_policy.txt paired.json "${fields[@]}")
+    if [[ "$mode" == --paired-reader ]]; then
+        sha256sum "${extra[@]}" > paired_inputs.sha256
+        git -C "$repo" show "$revision:provenance/tools/paired_reader_build.sh" > reader.sh
+        source ./reader.sh
+    fi
 fi
 sha256sum "${extra[@]}" linear_source.json cdm.sha256 noise_replay.json revision.txt job.sbatch archive.sha256 normalization.json *.py spectra.json > artifacts.sha256
 sha256sum --quiet -c artifacts.sha256
+if [[ $mode == --paired-reader ]]; then
+    sha256sum --quiet -c paired_inputs.sha256 reader.sha256
+    printf 'PAIRED_READER_VERIFIED\n' > READER_COMPLETE
+fi
 printf 'PARENT_SPECTRA_COMPLETE\n' > COMPLETE
