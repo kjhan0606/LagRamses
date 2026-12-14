@@ -1,0 +1,171 @@
+"""Paired H I sensitivity experiments on fixed QUMOND and spherical NFW fields."""
+import csv
+from pathlib import Path
+
+import numpy as np
+from scipy.ndimage import map_coordinates
+
+from ddo52_fixed_field import (AZIMUTH_SELECTIONS, M_PER_KPC, PRIMARY, REDUCTIONS,
+                               azimuthal_medians, contrast, sha256)
+from ddo52_hi_calibration import render_lines, spatial_kernel
+from ddo52_hi_refit import PUBLISHED_ANGLES, SYSTEMIC_KMS
+
+ARCHIVE = Path(__file__).resolve().parents[1]/'results/ddo52_outer_1746240/products'
+RINGS = np.arange(1, 53)*4.5
+
+
+def load_fields(weighting):
+    if weighting not in REDUCTIONS:
+        raise ValueError('Unknown mass map')
+    for name, digest in (
+        ('forces.npz', '56b4f10707359d82dd2486e389eedad18c9c1498ea203ef31d093d6024af595d'),
+        ('profiles.csv', '5e05f9b28b03443afec80002078db76e9f58b49faf477c6c89ccbc0b58c1fd87'),
+    ):
+        if sha256(ARCHIVE/name) != digest:
+            raise ValueError(f'Unexpected 1746240 input {name}')
+    with np.load(ARCHIVE/'forces.npz', allow_pickle=False) as data:
+        np.testing.assert_array_equal(data['angle_arcsec'], RINGS)
+        np.testing.assert_allclose(data['azimuth_rad'], np.arange(64)*2*np.pi/64)
+        radii = data['radius_kpc']
+        baryons = data[f'{weighting}_newtonian_inward_m_s2']
+        qumond = data[f'{weighting}_qumond_inward_m_s2']
+    with (ARCHIVE/'profiles.csv').open() as stream:
+        rows = [r for r in csv.DictReader(stream) if r['weighting'] == weighting]
+    def profile(model):
+        selected = [r for r in rows if r['model'] == model]
+        np.testing.assert_array_equal([float(r['angle_arcsec']) for r in selected], RINGS)
+        np.testing.assert_allclose([float(r['radius_kpc']) for r in selected], radii)
+        return np.array([float(r['g_radial_m_s2']) for r in selected])
+    halo = profile('nfw_plus_baryons') - profile('newtonian')
+    if not np.all(halo > 0):
+        raise ValueError('Nonpositive spherical halo acceleration')
+    fields = dict(qumond=qumond, nfw_plus_baryons=baryons+halo[:,None])
+    for name, values in fields.items():
+        np.testing.assert_allclose(np.median(values,axis=1), profile(name), rtol=1e-11, atol=0)
+    return radii, fields
+
+
+def tracer(radius, sigma, scale, core):
+    """Smooth cored exponential tracer and minus sigma² d ln Sigma / d ln R."""
+    if not np.all(np.isfinite([sigma, scale, core])) or min(sigma, scale, core) <= 0:
+        raise ValueError('Invalid tracer parameters')
+    t = radius/scale
+    log_den = np.logaddexp(np.log(core), t)
+    return 3.2*(core+1)*np.exp(-log_den), sigma**2*t*np.exp(t-log_den)
+
+
+def streams(radii, field, drift, response):
+    """Local radial balance sensitivity. No orbit solution is implied."""
+    if not 0 <= response <= 1 or field.shape != (len(RINGS),64):
+        raise ValueError('Invalid azimuthal response or force dimensions')
+    if radii.shape != RINGS.shape or drift.shape != RINGS.shape or not np.all(np.diff(radii)>0):
+        raise ValueError('Invalid radial grid')
+    median = np.median(field, axis=1, keepdims=True)
+    g = median + response*(field-median)
+    v2 = g*radii[:,None]*M_PER_KPC/1e6 - drift[:,None]
+    if not np.all(np.isfinite(v2) & (v2 > 0)):
+        raise ValueError('No positive streaming solution. Do not clip failed sectors.')
+    return np.sqrt(v2)
+
+
+def project(speed, radius, phi, inc, radial_kms):
+    # Add a zero-speed centre and wrap the azimuth axis before interpolation.
+    if np.any(radius < 0) or np.any(radius > RINGS[-1]):
+        raise ValueError('Emission outside the available force samples')
+    grid = np.pad(speed, ((1,0),(0,0)))
+    grid = np.column_stack([grid,grid[:,0]])
+    coords = [radius/RINGS[0], np.mod(phi,2*np.pi)*speed.shape[1]/(2*np.pi)]
+    vphi = map_coordinates(grid, coords, order=1, mode='nearest')
+    vr = radial_kms*np.minimum(radius/36,1)
+    return SYSTEMIC_KMS + np.sin(inc)*(vphi*np.cos(phi)+vr*np.sin(phi))
+
+
+def paired_signals(radii, fields, meta, matrix, width, noise, *, response, radial_kms,
+                   sigma=8., scale=77., core=1.2, cutoff=234.):
+    """Generate both cubes with the same tracer, projection and noise realization."""
+    if set(fields) != {'qumond','nfw_plus_baryons'} or not 108 < cutoff <= RINGS[-1]:
+        raise ValueError('Expected two fields covering the outer disc')
+    shape = tuple(meta['shape'])
+    velocity = np.asarray(meta['channel_velocity_km_s'])
+    if noise.shape != shape or len(velocity) != shape[0] or not np.isfinite(noise).all():
+        raise ValueError('Invalid paired noise')
+    inc, pa = np.deg2rad(PUBLISHED_ANGLES)
+    beam = meta['beam_arcsec']
+    kernel = spatial_kernel(matrix, beam, np.deg2rad(meta['beam_pa_deg']), inc, pa, 2.00257)
+    y, x = np.indices(shape[1:])
+    cx, cy = meta['centre_zero_based']
+    east, north = np.einsum('ij,j...->i...', matrix, [x-cx,y-cy])
+    major = east*np.sin(pa)+north*np.cos(pa)
+    minor = (east*np.cos(pa)-north*np.sin(pa))/np.cos(inc)
+    radius, phi = np.hypot(major,minor), np.arctan2(minor,major)
+    inside = radius <= cutoff
+    density, _ = tracer(radius,sigma,scale,core)
+    density[~inside] = 0
+    _, drift = tracer(RINGS,sigma,scale,core)
+    primary = np.isin(RINGS,PRIMARY)
+    for name, field in fields.items():
+        v = streams(radii,field,drift,response)
+        los = np.full_like(radius,SYSTEMIC_KMS)
+        los[inside] = project(v,radius[inside],phi[inside],inc,radial_kms)
+        signal, ratio = render_lines(density,los,sigma,velocity,width,kernel,beam,inc)
+        truth = dict(flux_ratio=ratio)
+        for key, values in [('force',field), ('streaming',v**2/radii[:,None])]:
+            truth[key+'_dex'] = dict(zip(AZIMUTH_SELECTIONS,
+                [contrast(RINGS[primary], a[primary]) for a in azimuthal_medians(values)]))
+        yield name, signal+noise, truth
+
+
+def generate_pair(template, output, weighting, seed, response, radial_kms, cutoff):
+    """Prepare paired fits. Never pass observed rotation speeds to the generator."""
+    import json
+    from hashlib import sha256 as digest
+    from astropy.io import fits
+    from astropy.wcs import WCS
+    from ddo52_hi_calibration import correlated_noise
+    from ddo52_hi_refit import CUBE_FILENAME, PARAM_FILENAME
+
+    output = output.resolve()
+    output.mkdir()
+    radii, fields = load_fields(weighting)
+    meta = json.loads((template/'cube_input.json').read_text())
+    lines = (template/PARAM_FILENAME).read_text().splitlines()
+    if not {'TWOSTAGE false', 'INC 55.1', 'PA 6.5', 'MASK SMOOTH', 'BLANKCUT 2.5'} <= set(lines):
+        raise ValueError('Unexpected fit configuration')
+    with fits.open(template/CUBE_FILENAME) as hdus:
+        header = hdus[0].header.copy()
+        wcs = WCS(header)
+        channels = np.arange(meta['shape'][0])
+        np.testing.assert_allclose(wcs.spectral.pixel_to_world(channels).to_value('km/s'),
+                                   meta['channel_velocity_km_s'], rtol=0, atol=1e-6)
+        edges = wcs.spectral.pixel_to_world(np.arange(len(channels)+1)-0.5).to_value('km/s')
+        noise = correlated_noise(hdus[0].data,meta['off_line_noise'],seed)
+    common = dict(weighting=weighting,seed=seed,noise_sha256=digest(noise.tobytes()).hexdigest(),
+                  response=response,radial_kms=radial_kms,cutoff_arcsec=cutoff,
+                  sigma_kms=8.,scale_arcsec=77.,core=1.2,angles_deg=PUBLISHED_ANGLES)
+    pairs = paired_signals(radii,fields,meta,wcs.celestial.pixel_scale_matrix*3600,
+                           np.abs(np.diff(edges)),noise,response=response,
+                           radial_kms=radial_kms,cutoff=cutoff)
+    for name, cube, truth in pairs:
+        folder = output/name
+        folder.mkdir()
+        header['OBJECT'] = 'DDO52_MOCK'
+        fits.PrimaryHDU(cube,header).writeto(folder/CUBE_FILENAME,checksum=True)
+        params = [f'FITSFILE {folder/CUBE_FILENAME}', f'OUTFOLDER {folder/"fit"}', *lines[2:]]
+        (folder/PARAM_FILENAME).write_text('\n'.join(params)+'\n')
+        record = dict(meta, injection=dict(common,model=name,**truth))
+        (folder/'cube_input.json').write_text(json.dumps(record,indent=2,allow_nan=False)+'\n')
+
+
+if __name__ == '__main__':
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('template',type=Path)
+    parser.add_argument('output',type=Path)
+    parser.add_argument('--weighting',choices=REDUCTIONS,required=True)
+    parser.add_argument('--seed',type=int,required=True)
+    parser.add_argument('--response',type=float,required=True)
+    parser.add_argument('--radial-kms',type=float,required=True)
+    parser.add_argument('--cutoff',type=float,required=True)
+    args = parser.parse_args()
+    generate_pair(args.template,args.output,args.weighting,args.seed,args.response,
+                  args.radial_kms,args.cutoff)

@@ -45,6 +45,12 @@ def emission(table, shape, centre, matrix, beam, bpa, velocity, width, outer_sca
     dispersion = np.interp(r,RADII,table[:,8])
     density = np.interp(r,RADII,table[:,10])*np.exp(-np.maximum(r-108,0)/outer_scale)
     density[r>234] = 0
+    return render_lines(density, los, dispersion, velocity, width, kernel, beam, inc)
+
+
+def render_lines(density, los, dispersion, velocity, width, kernel, beam, inc):
+    """Convolve one common optically thin emission model for all experiments."""
+    shape = density.shape
     # Iorio et al. equations 3 and 4, Jy/beam km/s. No helium in line emission.
     integrated = density*np.prod(beam)/(8794*np.cos(inc))
     cube = np.empty((len(velocity),*shape),dtype='f4')
