@@ -14,6 +14,28 @@ from ngc1744_beam_null import beam_weights, PROJECTION, contrast_weights
 from ngc1744_streaming import Streaming, density_gradient
 
 
+def gas_pair(source, tracer, report, coarse_source=False):
+    """Bind the fine tracer to either gravity source from the same disc job."""
+    digest = sha256(source)
+    if digest != report["source_sha256"]:
+        raise ValueError("Force and mass source disagree")
+    meta = json.loads(source.read_text())
+    config = "r10_t00" if coarse_source else "r00_t00"
+    if meta["config"] != config or tracer.name != "r00_t00.npz":
+        raise ValueError("Require the selected gravity source and the fine tracer")
+    mass = tracer.with_name(config+".npz")
+    hashes = {path.name:sha256(path) for path in {mass,tracer}}
+    if any(meta["inputs"].get(key) != value for key,value in hashes.items()):
+        raise ValueError("Gas source or tracer differs from the source archive")
+    fixed = {key:meta[key] for key in ("centre","aligned","fill","ml","aperture_arcsec",
+             "sky_sigma","stellar_mass_msun","distance_mpc","helium_factor","flux_factor")}
+    fixed["stellar_inputs"] = {k:v for k,v in meta["inputs"].items()
+                               if k not in ("r00_t00.npz","r10_t00.npz")}
+    return dict(gravity_config=config, tracer_config="r00_t00",fixed=fixed,
+                gas_mass_msun=meta["gas_mass_msun"],
+                target_config="r10_t00", source_sha256=digest, map_sha256=hashes)
+
+
 def systemic_null(los, baryons):
     """Fit one velocity zero point per triplet under a centred spherical halo."""
     shape = (2,len(RADII),len(PROJECTION))
@@ -160,15 +182,15 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for name in ("products","gas","source","output"):
         p.add_argument(name,type=Path)
+    p.add_argument("--coarse-source",action="store_true",
+                   help="Use r10 gravity with r00 tracer weights for a mass-map sensitivity test")
     p.add_argument("--sigma",type=float,default=0.)
     p.add_argument("--flow-amplitude",type=float,default=0.)
     args = p.parse_args()
     if not np.isfinite([args.sigma,args.flow_amplitude]).all() or min(args.sigma,args.flow_amplitude)<0:
         p.error("Use finite nonnegative amplitudes in km/s")
     report = json.loads((args.products/"report.json").read_text())
-    meta = json.loads(args.source.read_text())
-    if sha256(args.source)!=report["source_sha256"] or sha256(args.gas)!=meta["inputs"]["r00_t00.npz"]:
-        raise ValueError("Require the same fine-map source and tracer")
+    pairing = gas_pair(args.source,args.gas,report,args.coarse_source)
     archive = Path(__file__).resolve().parents[1]/"results/ngc1744_hi_1737671/measured/summary.json"
     beams = {m["configuration"]:covariance(m) for m in json.loads(archive.read_text())["maps"]}
     cov = beams["r10_t00"]-beams["r00_t00"]
@@ -186,11 +208,19 @@ if __name__ == "__main__":
                 rows.extend(transfer(points,gas["hi_msun"],planes,morph,report,cov,flow,fields,halo_bounds))
         weights,valid = beam_weights(points,gas["hi_msun"],apertures(),cov)
         result = forecast(rows,points,weights,valid,beams["r00_t00"])
+        pairing["field"] = {k:report[k] for k in ("mesh","box_kpc","heights_kpc","solver",
+                                                   "m200_msun","r200_kpc","c200")}
+        pairing["beam_sha256"] = sha256(archive)
+        result["gas_pair"] = pairing
+        for row in rows:
+            row["gravity_config"] = pairing["gravity_config"]
+            row["tracer_config"] = pairing["tracer_config"]
         result["spherical_halo_mismatch"] = halo_bounds
         from ngc1744_sampling import stress
         stress(result,points,gas["hi_msun"],apertures(),cov,beams["r00_t00"],
                {k:np.asarray(v) for k,v in fields.items()})
-    with args.output.with_suffix(".json").open("x") as stream:
-        json.dump(result,stream,indent=2,allow_nan=False)
     compare_baseline(rows)
     write_csv(args.output,rows)
+    result["transfer_sha256"] = sha256(args.output)
+    with args.output.with_suffix(".json").open("x") as stream:
+        json.dump(result,stream,indent=2,allow_nan=False)

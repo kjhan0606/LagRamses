@@ -72,6 +72,9 @@ def prepare(args):
     with phot.open(newline="") as f:
         row, = [r for r in csv.DictReader(f) if float(r["aperture_semimajor_arcsec"]) == args.aperture]
     inputs = [star,gas,phot]
+    # Preserve the same fine tracer even when only the gravity source changes.
+    if args.config == "r10_t00":
+        inputs.append(args.gas/"r00_t00.npz")
     sigma = args.sky_sigma
     delta = pixel_shift = 0.
     restored = float(row["area_restored_mJy"])

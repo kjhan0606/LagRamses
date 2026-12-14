@@ -9,6 +9,7 @@ import unittest
 import numpy as np
 
 from ddo154_prepare_fixed_source import SOLAR_MASS_G
+from ngc1744_beam_transfer import gas_pair, sha256
 from ngc1744_fixed_field import stage, errors
 from ngc1744_source import (deposit, prepare, sky_shift, stars, SIZE, PITCH, UNIT_DENSITY, UNIT_LENGTH_CM,
                             LSUN_PER_MJY, HELIUM_FACTOR, KPC_PER_ARCSEC)
@@ -42,6 +43,13 @@ class SourceTest(unittest.TestCase):
                 self.assertEqual(text.replace("use_mond=.true.","use_mond=.false."),
                                  (n/"effective.nml").read_text())
             report = json.loads((args.output/"sources.json").read_text())
+            source = args.output/"sources.json"
+            field = dict(source_sha256=sha256(source))
+            fine = root/"r00_t00.npz"
+            pair = gas_pair(source,fine,field)
+            self.assertEqual(pair["gravity_config"],pair["tracer_config"])
+            with self.assertRaises(ValueError):
+                gas_pair(source,fine,field,True)
             self.assertAlmostEqual(report["flux_factor"],1.5)
             axis = (np.arange(SIZE)+.5-SIZE/2)*PITCH
             for name,x in [("resolved",8.),("circular",3.)]:
@@ -71,6 +79,8 @@ class SourceTest(unittest.TestCase):
             np.savez(root/"HI_light.npz",**light)
             np.savez(root/"r10_t00.npz",major_arcsec=[0.],minor_arcsec=[5.],distance_mpc=9.3,
                      hi_msun=[1.e7],annular_hi_msun=[1.e7])
+            fine = root/"r00_t00.npz"
+            np.savez(fine,hi_msun=[2.e7])
             for sigma in (-1,1):
                 out = root/str(sigma)
                 prepare(SimpleNamespace(light=root,gas=root,output=out,centre="HI",
@@ -81,6 +91,25 @@ class SourceTest(unittest.TestCase):
                 self.assertAlmostEqual(result["stellar_mass_msun"]/LSUN_PER_MJY,
                                        (4-2*pixel)*.5*9/(6-sigma))
                 self.assertIn("geometry.json",result["inputs"])
+            source = out/"sources.json"
+            field = dict(source_sha256=sha256(source))
+            coarse = root/"r10_t00.npz"
+            pair = gas_pair(source,fine,field,True)
+            self.assertEqual(pair["gravity_config"],"r10_t00")
+            self.assertEqual(pair["tracer_config"],"r00_t00")
+            self.assertNotEqual(pair["map_sha256"][fine.name],pair["map_sha256"][coarse.name])
+            with self.assertRaises(ValueError):
+                gas_pair(source,fine,field)
+            with self.assertRaises(ValueError):
+                gas_pair(source,coarse,field,True)
+            with self.assertRaises(ValueError):
+                gas_pair(source,fine,dict(source_sha256="wrong"),True)
+            for path in (fine,coarse):
+                data = path.read_bytes()
+                path.write_bytes(b"changed")
+                with self.assertRaisesRegex(ValueError,"differs"):
+                    gas_pair(source,fine,field,True)
+                path.write_bytes(data)
             with self.assertRaisesRegex(ValueError,"negative annulus"):
                 stars(light,"mean",False,1.,pixel_shift=3.)
             with self.assertRaises(ValueError):
