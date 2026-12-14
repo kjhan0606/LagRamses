@@ -32,3 +32,24 @@ class MarginTest(unittest.TestCase):
         self.assertEqual(margin([[]],[[]],np.empty((0,13)))["status"],"no_common_triplets")
         with self.assertRaises(ValueError):
             margin([[1]],[[np.nan]],[[1]])
+
+    def test_orientation(self):
+        from ngc1744_sky_margin import rotation_limit, oriented_score, RADII
+        from ngc1744_beam_null import ANGLE
+        report = dict(strict_per_sample_limit_kms=1.,triplet_weights=[1.],
+                      triplets_kpc=[RADII[[0,2,4]].tolist()])
+        sides = np.array([[[8.,10.]],[[1.,5.]]])
+        report["rotation"] = rotation_limit(report,sides)
+        self.assertEqual(report["rotation"]["joint_strict_limit_kms"],.5)
+        los = np.full((2,len(RADII),len(ANGLE)),900.)
+        los[0] += 60
+        los[1] -= 60
+        los[:,2] += 2.
+        los[:,1] = np.nan
+        for sign in (-1,1):
+            self.assertAlmostEqual(oriented_score(report,sign*los+250),4.)
+        self.assertIsNone(oriented_score(report,np.zeros_like(los)))
+        los[1,2,1] = np.nan
+        self.assertIsNone(oriented_score(report,los))
+        sides[0,0,1] = -1
+        self.assertEqual(rotation_limit(report,sides)["status"],"abstain")

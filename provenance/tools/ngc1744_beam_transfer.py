@@ -113,6 +113,7 @@ def transfer(points,flux,planes,morph,report,cov,flow=None,fields=None,halo_boun
         return smooth(points,flux,mask.astype(float),targets,cov)
 
     edge = fraction(outside)
+    side_difference = {}
     curves = {}
     predictions = []
     missing = {}
@@ -122,6 +123,7 @@ def transfer(points,flux,planes,morph,report,cov,flow=None,fields=None,halo_boun
         los = smooth(points,flux,np.where(invalid,0.,vel),targets,cov)
         los[missing[model]>0] = np.nan
         direct = intrinsic[model].reshape(targets.shape[:-1])
+        side_difference[model] = (los[0]-los[1]).mean(axis=1)
         predictions.extend([(model,"direct",direct),(model,"beam",los)])
         nulls[model] = {mode:list(systemic_null(values,baryons))
                         for mode,values in (("direct",direct),("beam",los))}
@@ -159,6 +161,8 @@ def transfer(points,flux,planes,morph,report,cov,flow=None,fields=None,halo_boun
                 row["smoothed_gap_"+label] = after
                 row["gap_shift_"+label] = None if before is None or after is None else after-before
             for label,model in (("qumond","qumond"),("control",control)):
+                delta = side_difference[model][rings]
+                row[label+"_side_difference_kms"] = float(delta.mean()) if np.isfinite(delta).all() else None
                 for mode,values in nulls[model].items():
                     prefix = label+"_"+mode+"_"
                     row[prefix+"implied_vsys_kms"],row[prefix+"null_residual_kms"] = values[i]

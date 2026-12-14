@@ -207,3 +207,24 @@ noise estimate follows. A vanishing linear margin allows nonlinear
 separation of discrete predictions. A positive margin requires further
 checks against streaming, geometry, halo freedom and numerical errors
 before any observational test.
+
+### Determining the rotation sign
+
+The linear score above assumes a known receding side. For an unknown
+side, use the nested rotation entry. Compute the mean positive-axis
+minus negative-axis LOS velocity over all 11 opposite rays and all
+three radii of every retained triplet. Count repeated radii once per
+appearance. Multiply the score by the sign of the mean difference.
+A common velocity offset cancels from both quantities. Reversing
+rotation reverses both signs and preserves the oriented score.
+
+If the smallest predicted difference across both models and every
+photometric choice is D, per-sample errors bounded by epsilon can
+change the difference by at most 2 epsilon. Require D positive and
+epsilon strictly below both D/2 and the fixed-direction score limit.
+The joint_strict_limit_kms field reports the smaller limit. The same
+samples enter both statistics, and the bound requires no independence.
+With no common triplets, missing required samples, an ambiguous sign
+or no positive score margin, abstain. The in-memory oriented_score
+function expects smoothed velocities in the fixed apertures and
+returns no score on abstention. No velocity data enter the forecast.

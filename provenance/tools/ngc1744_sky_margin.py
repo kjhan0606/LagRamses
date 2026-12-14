@@ -56,6 +56,48 @@ def margin(q, halo, radial):
     return result
 
 
+def rotation_limit(fit, sides):
+    """Same triplet multiplicities and fixed sector order for all scenarios."""
+    sides = np.asarray(sides,float)
+    if sides.ndim!=3 or sides.shape[2]!=2 or not len(sides) or not np.isfinite(sides).all():
+        raise ValueError("Invalid rotation predictions")
+    if not sides.shape[1]:
+        return dict(status="no_common_triplets")
+    means = sides.mean(axis=1)
+    i,j = np.unravel_index(means.argmin(),means.shape)
+    floor = float(means[i,j])
+    result = dict(status="abstain",minimum_side_difference_kms=floor,
+                  limiting_scenario=int(i),limiting_model=("qumond","nfw")[j])
+    if floor>0 and "strict_per_sample_limit_kms" in fit:
+        result.update(status="conditional",sign_limit_kms=floor/2,
+                      joint_strict_limit_kms=min(floor/2,fit["strict_per_sample_limit_kms"]))
+    return result
+
+
+def oriented_score(report, los):
+    """Apply a frozen sign rule and linear score to an in-memory LOS array."""
+    from ngc1744_beam_null import ANGLE
+    if report["rotation"]["status"]!="conditional":
+        return None
+    los = np.asarray(los,float)
+    if los.shape!=(2,len(RADII),len(ANGLE)):
+        raise ValueError("Wrong sector geometry")
+    idx = np.searchsorted(RADII,report["triplets_kpc"])
+    if not np.array_equal(RADII[idx],report["triplets_kpc"]):
+        raise ValueError("Wrong radii")
+    pair = los[:,idx]
+    if not np.isfinite(pair).all():
+        return None
+    direction = np.sign(np.mean(pair[0]-pair[1]))
+    if not direction:
+        return None
+    # Remove a common constant before computing sums to reduce cancellation.
+    summed = ((pair[0]-pair.mean())+(pair[1]-pair.mean())).mean(axis=-1)
+    frac = np.log(RADII[idx[:,1]]/RADII[idx[:,0]])/np.log(RADII[idx[:,2]]/RADII[idx[:,0]])
+    bends = summed[:,1]-summed[:,0]-frac*(summed[:,2]-summed[:,0])
+    return float(direction*(bends@report["triplet_weights"]))
+
+
 def forecast(tables, cases):
     indices,coeff = contrast_weights(np.log10(RADII),2)
     radial = np.zeros((len(indices),len(RADII)))
@@ -68,7 +110,8 @@ def forecast(tables, cases):
             if (key in predictions or row["control"]!="nfw" or float(row["sigma_kms"])!=0
                     or float(row["radial_kms"])!=0):
                 raise ValueError("Unexpected sky scenario")
-            predictions[key] = [float(row[m+"_smoothed_los_kms"]) if row[m+"_smoothed_los_kms"]!="" else np.nan
+            predictions[key] = [float(row[m+k]) if row[m+k]!="" else np.nan
+                                for k in ("_smoothed_los_kms","_side_difference_kms")
                                 for m in ("qumond","control")]
     expected = {(label,m,r) for label in labels for m in ("resolved","circular") for r in RADII[indices[:,1]]}
     if set(predictions)!=expected:
@@ -77,9 +120,10 @@ def forecast(tables, cases):
     for morph in ("resolved","circular"):
         values = np.array([[predictions[label,morph,r] for r in RADII[indices[:,1]]] for label in labels])
         keep = np.isfinite(values).all(axis=(0,2))
-        q,h = values[:,keep,:].transpose(2,0,1)
+        q,h = values[:,keep,:2].transpose(2,0,1)
         result[morph] = dict(triplets_kpc=RADII[indices[keep]].tolist(),
                              cross_min_kms=(q.min(axis=0)-h.max(axis=0)).tolist(),
                              cross_max_kms=(q.max(axis=0)-h.min(axis=0)).tolist(),
                              **margin(q,h,radial[keep]))
+        result[morph]["rotation"] = rotation_limit(result[morph],values[:,keep,2:])
     return result
