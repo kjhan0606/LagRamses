@@ -50,6 +50,8 @@ def envelope(tables):
 
 
 def sweep(light,gas,output,beams,**physics):
+    from ngc1744_halo_transfer import audit
+    samples = {}
     output.mkdir()
     for name,(fill,sigma) in SETTINGS.items():
         root = output/name
@@ -59,7 +61,9 @@ def sweep(light,gas,output,beams,**physics):
             meta = json.loads((root/case/"source/sources.json").read_text())
             if (meta["fill"],meta["sky_sigma"],meta["ml"]) != (fill,sigma,physics["ml"]):
                 raise ValueError("Unexpected stellar calibration")
-        beam_comparison(gas,root,beams)
+        halos = {}
+        beam_comparison(gas,root,beams,halos=halos)
+        samples.update({(name+"/"+case,m):v for (case,m),v in halos.items()})
     match_report({name:output/name for name in SETTINGS},CASES,output)
     with (output/"ray_terms.csv").open(newline="") as stream:
         limits = baryon_limits(csv.DictReader(stream),SETTINGS,CASES)
@@ -71,6 +75,8 @@ def sweep(light,gas,output,beams,**physics):
     (output/"los_margin.json").write_text(json.dumps(full,indent=2,allow_nan=False)+"\n")
     matched = {str(t):forecast(cases,CASES,limits,t) for t in (.03,.05)}
     (output/"los_equal_gbar.json").write_text(json.dumps(matched,indent=2,allow_nan=False)+"\n")
+    halo_tests = {k:audit(samples,v) for k,v in {"full":full,**matched}.items()}
+    (output/"los_halos.json").write_text(json.dumps(halo_tests,indent=2,allow_nan=False)+"\n")
     controls = {k:empirical_control(cases,v) for k,v in {"full":full,**matched}.items()}
     (output/"los_empirical.json").write_text(json.dumps(controls,indent=2,allow_nan=False)+"\n")
     tracer = {k:tracer_control(cases,v) for k,v in {"full":full,**matched}.items()}

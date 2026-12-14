@@ -34,7 +34,7 @@ def differences(rows, key, identity):
                    same_nonzero_sign=(min(values)>0 or max(values)<0) if valid else None)
 
 
-def beam_comparison(gas, output, beam_table):
+def beam_comparison(gas, output, beam_table, *, halos=None):
     """Apply the same H I tracer and extra smoothing to all four stored midplanes."""
     beams = {m["configuration"]:covariance(m) for m in beam_table}
     cov = beams["r10_t00"]-beams["r00_t00"]
@@ -51,6 +51,11 @@ def beam_comparison(gas, output, beam_table):
         gas_pair(root/"source/sources.json",tracer,report)
         with np.load(fields/"planes.npz") as planes, np.load(fields/"fields.npz") as samples:
             models = {k:planes[k] for k in planes.files}
+            if halos is not None:
+                from ngc1744_halo_transfer import predictions
+                stellar = json.loads((root/"source/sources.json").read_text())["stellar_mass_msun"]
+                for morph in ("resolved","circular"):
+                    halos[case,morph] = list(predictions(points,flux,cov,models,morph,report,stellar))
             opposite = list(odd_features(RADII,samples))
             case_rows = [r for morph in ("resolved","circular")
                          for r in transfer(points,flux,models,morph,report,cov,empirical=True) if r["control"]=="nfw"]
