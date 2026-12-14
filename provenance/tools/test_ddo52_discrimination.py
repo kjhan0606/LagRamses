@@ -96,6 +96,18 @@ class SingleObservation(unittest.TestCase):
             with self.assertRaises(ValueError):
                 evaluate([mock(0)],[held])
 
+    def test_development_seeds(self):
+        for seed in (521501,1746289):
+            with self.assertRaisesRegex(ValueError,"Development seed"):
+                evaluate([mock(seed)],[mock(1)])
+            with self.assertRaisesRegex(ValueError,"Development seed"):
+                sector_scores([sector_mock(1)],[sector_mock(seed)])
+        for bad in (False,1.,-1,"521501"):
+            report = mock(2)
+            report["common"]["seed"] = bad
+            with self.assertRaisesRegex(ValueError,"integer"):
+                evaluate([mock(0)],[report])
+
     def test_manifest(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp)/'split.json'
@@ -110,6 +122,19 @@ class SingleObservation(unittest.TestCase):
                     f'{hashlib.sha256((root/k).read_bytes()).hexdigest()}  {k}\n'
                     for k in ('revision.txt','recovery.json')))
             self.assertEqual(len(from_manifest(path)['inputs']),2)
+            plan = path.parent/"frozen.json"
+            frozen = dict(calibration=[0],test=[1],settings=dict(weighting="natural"),revision="a"*40)
+            plan.write_text(json.dumps(frozen))
+            result = from_manifest(path, plan=plan)
+            self.assertEqual(result["plan_sha256"],hashlib.sha256(plan.read_bytes()).hexdigest())
+            for change in [dict(smooth_null=True),dict(test=[2]),dict(revision="b"*40),dict(settings=dict(weighting="robust")),
+                           dict(held_changes=dict(response=1))]:
+                plan.write_text(json.dumps({**frozen,**change}))
+                with self.assertRaisesRegex(ValueError,"frozen plan"):
+                    from_manifest(path, plan=plan)
+            plan.write_text('{"test":[1],"test":[2]}')
+            with self.assertRaisesRegex(ValueError,"Duplicate"):
+                from_manifest(path,plan=plan)
             (root/'recovery.json').write_text('{}')
             with self.assertRaises(ValueError):
                 from_manifest(path)
@@ -166,6 +191,21 @@ class SectorObservation(unittest.TestCase):
                     f'{hashlib.sha256((root/k).read_bytes()).hexdigest()}  {k}\n'
                     for k in ('revision.txt','sectors.json')))
             self.assertIn('masked_dex', from_manifest(path, sectors=True))
+            plan = path.parent/"frozen.json"
+            plan.write_text(json.dumps(dict(calibration=[0],test=[1],settings=dict(weighting="natural"),
+                                           revision="a"*40,smooth_null=True)))
+            for seed,name in enumerate("ab"):
+                folder = path.parent/name
+                full = mock(seed)
+                full["models"]["smooth_null"] = {}
+                data = json.dumps(full).encode()
+                (folder/"recovery.json").write_bytes(data)
+                with (folder/"artifacts.sha256").open("a") as stream:
+                    stream.write(f"{hashlib.sha256(data).hexdigest()}  recovery.json\n")
+            self.assertIn("window_dex",from_manifest(path,sectors=True,plan=plan))
+            (root/"recovery.json").write_text("{}")
+            with self.assertRaisesRegex(ValueError,"full-ring digest"):
+                from_manifest(path,sectors=True,plan=plan)
             (root/'sectors.json').write_text('{}')
             with self.assertRaises(ValueError):
                 from_manifest(path, sectors=True)

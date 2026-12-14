@@ -3,12 +3,21 @@ import argparse
 import hashlib
 import json
 import math
+import re
 import statistics
 from collections import Counter
 from pathlib import Path
 
 MODELS = ('qumond', 'nfw_plus_baryons', 'local_vector')
+DEVELOPMENT_SEEDS = {521501, 1746289}
 WINDOWS = [[9*i, 9*(i+s), 9*(i+2*s)] for s in (4, 5) for i in range(1, 13-2*s)]
+
+
+def check_seed(seed):
+    if type(seed) is not int or seed < 0:
+        raise ValueError("Expected a nonnegative integer noise seed")
+    if seed in DEVELOPMENT_SEEDS:
+        raise ValueError("Development seed excluded from calibration and test")
 
 
 def interval(force, values):
@@ -212,6 +221,9 @@ def assess(population, split, target, changes=None):
     for index, (settings, models) in enumerate(population):
         common = settings.copy()
         seed, digest = common.pop('seed'), common.pop('noise_sha256')
+        check_seed(seed)
+        if not isinstance(digest,str) or not re.fullmatch("[0-9a-f]{64}",digest):
+            raise ValueError("Expected a lowercase SHA-256 noise digest")
         if seed in seeds or digest in hashes:
             raise ValueError('Repeated seed or noise realization')
         seeds.add(seed)
@@ -296,14 +308,47 @@ def sector_scores(calibration, test, *, changes=None):
     return results
 
 
-def from_manifest(path, *, sectors=False):
+def unique_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate JSON key {key}")
+        result[key] = value
+    return result
+
+
+def from_manifest(path, *, sectors=False, plan=None):
     filename = "sectors.json" if sectors else "recovery.json"
     # Keys designate preassigned noise seeds. Never skip a missing job silently.
-    groups = json.loads(path.read_text())
+    manifest = path.read_bytes()
+    groups = json.loads(manifest, object_pairs_hook=unique_keys)
     changes = groups.pop("held_changes", None)
     reports = {'calibration': [], 'test': []}
     if set(groups) != set(reports):
         raise ValueError('Expected calibration and test groups')
+    assigned = set()
+    for group in reports:
+        for seed, directory in groups[group]:
+            check_seed(seed)
+            if seed in assigned:
+                raise ValueError("Repeated seed in manifest")
+            assigned.add(seed)
+    plan_digest = None
+    if plan is not None:
+        raw = plan.read_bytes()
+        plan_digest = hashlib.sha256(raw).hexdigest()
+        frozen = json.loads(raw,object_pairs_hook=unique_keys)
+        if set(frozen) - {"revision","settings","calibration","test","held_changes","smooth_null"}:
+            raise ValueError("Unknown frozen plan key")
+        if "smooth_null" in frozen and type(frozen["smooth_null"]) is not bool:
+            raise ValueError("Invalid smooth null flag")
+        for group in reports:
+            for seed in frozen[group]:
+                check_seed(seed)
+            if frozen[group] != [seed for seed,_ in groups[group]]:
+                raise ValueError("Seed assignments differ from frozen plan")
+        if frozen.get("held_changes") != changes:
+            raise ValueError("Held changes differ from frozen plan")
     provenance = []
     revisions = set()
     for group in reports:
@@ -317,7 +362,28 @@ def from_manifest(path, *, sectors=False):
                 if hashlib.sha256((root/name).read_bytes()).hexdigest() != hashes[name]:
                     raise ValueError(f'Checksum mismatch for {root/name}')
             revisions.add((root/'revision.txt').read_text().strip())
-            report = json.loads((root/filename).read_text())
+            report = json.loads((root/filename).read_text(), object_pairs_hook=unique_keys)
+            if plan is not None:
+                settings = report["common"].copy()
+                settings.pop("seed")
+                settings.pop("noise_sha256")
+                expected = frozen["settings"].copy()
+                if group == "test" and changes:
+                    expected.update(changes)
+                if "smooth_null" in frozen:
+                    # Sector summaries omit the null, so verify the full-ring artifact too.
+                    full = report
+                    if sectors:
+                        data = (root/"recovery.json").read_bytes()
+                        if hashlib.sha256(data).hexdigest() != hashes["recovery.json"]:
+                            raise ValueError("Invalid full-ring digest")
+                        full = json.loads(data,object_pairs_hook=unique_keys)
+                        if full["common"] != report["common"]:
+                            raise ValueError("Unmatched sector and full-ring settings")
+                    if ("smooth_null" in full["models"]) != frozen["smooth_null"]:
+                        raise ValueError("Smooth control differs from frozen plan")
+                if settings != expected or revisions != {frozen["revision"]}:
+                    raise ValueError("Job configuration differs from frozen plan")
             if report['common']['seed'] != seed:
                 raise ValueError('Seed differs from preassigned split')
             provenance.append([group, seed, hashes[filename]])
@@ -325,12 +391,14 @@ def from_manifest(path, *, sectors=False):
     if len(revisions) != 1:
         raise ValueError('Require one source revision')
     scores = sector_scores(**reports,changes=changes) if sectors else evaluate(**reports,changes=changes)
-    return dict(revision=revisions.pop(), inputs=provenance, **scores)
+    return dict(revision=revisions.pop(), inputs=provenance, plan_sha256=plan_digest,
+                manifest_sha256=hashlib.sha256(manifest).hexdigest(), **scores)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('manifest', type=Path)
     parser.add_argument('--sectors', action='store_true', help='Score signed streaming asymmetry')
+    parser.add_argument("--plan", type=Path, help="Frozen assignments and job settings before fitting")
     args = parser.parse_args()
-    print(json.dumps(from_manifest(args.manifest, sectors=args.sectors), indent=2, allow_nan=False))
+    print(json.dumps(from_manifest(args.manifest, sectors=args.sectors, plan=args.plan), indent=2, allow_nan=False))

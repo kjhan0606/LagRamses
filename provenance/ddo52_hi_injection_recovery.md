@@ -570,3 +570,24 @@ has no minimum amplitude cut and measures localization conditional on
 the adopted input fields. Smooth-null exceedances and single-observation
 classification remain separate diagnostics. The six windows share rings
 and supply one search outcome per seed. DDO 52 remains a pilot.
+
+## Frozen natural-map experiment
+
+The [seed plan](ddo52_natural_split.json) fixes the generator revision,
+four injections, settings and split before fitting. No jobs are authorized
+by the plan. Development seeds 521501 and 1746289 are excluded from both
+groups. Use 19 calibration realizations (rank 18 when all succeed) and
+36 independent test realizations. With zero events in 36 attempts the
+two-sided exact 95 per cent upper limit is 1 − 0.025^(1/36), about 0.097.
+The bound applies to one prespecified rate. Conditional rates have fewer
+trials after failures or abstentions.
+
+Use the pinned generator and runner together. After execution map seeds
+to job folders in plan order in the separate manifest. Run the current
+ddo52_discrimination.py with the manifest and
+`--plan provenance/ddo52_natural_split.json` for the full-ring report
+and repeat with `--sectors` for the sector report. Both record the plan
+and manifest digests. Keep the original plan if a pilot changes the design
+and register a new plan before a new experiment. At roughly 1.5 GiB per
+job the full design could occupy about 83 GiB. Reassess measured pilot
+cost and retention before requesting a production allocation.
