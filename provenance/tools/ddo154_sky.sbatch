@@ -1,0 +1,46 @@
+#!/bin/bash
+#SBATCH --job-name=rar-ddo154-sky
+#SBATCH --partition=normal
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=4G
+#SBATCH --time=00:10:00
+#SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/ddo154_sky_%j.out
+#SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/ddo154_sky_%j.err
+set -Eeuo pipefail
+umask 077
+
+project=/home/kjhan/BackUP/rar
+repo=$project/build/rar_qumond_amr_history_20261107
+maps=$project/data/littlethings/ddo154
+out=/gpfs/kjhan/RAR_QUMOND/analysis/ddo154_sky_${SLURM_JOB_ID:?}
+revision=${1:?Pass the full Git revision}
+test "$(git -C "$repo" rev-parse "$revision^{commit}")" = "$revision"
+
+test "$#" = 1
+cmp "$0" <(git -C "$repo" show "$revision:provenance/tools/ddo154_sky.sbatch")
+test "$(df -B1 --output=avail /gpfs/kjhan/RAR_QUMOND | tail -1)" -gt 16777216
+mkdir "$out"
+cd "$out"
+trap 'touch FAILED' ERR
+cp "$0" job.sbatch
+echo "$revision" > revision.txt
+for name in ddo154_sky ddo154_hi_annuli; do
+    git -C "$repo" show "$revision:provenance/tools/$name.py" > "$name.py"
+done
+archive=provenance/results/ddo154_fixed_source_inputs_20261202
+for file in hi_profile_code.dat source_contract.json; do
+    git -C "$repo" show "$revision:$archive/$file" > "$file"
+done
+git -C "$repo" show "$revision:$archive/variants/thick_hi/source_contract.json" > thick.json
+git -C "$repo" show "$revision:provenance/results/ddo154_littlethings_inputs_20261202/inputs.sha256" > maps.sha256
+(cd "$maps" && sha256sum -c --status "$out/maps.sha256")
+sha256sum job.sbatch revision.txt *.py *.dat *.json maps.sha256 > inputs.sha256
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python3 -B ddo154_sky.py "$maps"
+(cd "$maps" && sha256sum -c --status "$out/maps.sha256")
+sha256sum -c --status inputs.sha256
+sha256sum inputs.sha256 sky.json > artifacts.sha256
+sha256sum -c --status artifacts.sha256
+echo DDO154_SKY_COMPLETE > COMPLETE

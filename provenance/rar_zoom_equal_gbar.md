@@ -1415,3 +1415,39 @@ predictions with the two fitted NFW parameters accounted for. The
 same seven rings under several reductions remain a single pilot galaxy.
 Keep the matched gas evolution at redshift 49 in the numerical study.
 Neither branch contains CDM and the input is a filtered GR seed.
+
+### H I surface brightness before kinematic fitting
+
+Run [ddo154_sky.sbatch](tools/ddo154_sky.sbatch) with one full revision
+on Grammar. The job reads only the two LITTLE THINGS moment-zero images
+and the frozen gas profiles. One CPU, 4 GiB and ten minutes are requested.
+No spectra, observed velocities, new gravity fields or snapshots enter.
+The [projection](tools/ddo154_sky.py) uses the same distance, radial
+interpolation, taper and exponential heights as the force calculation.
+Remove helium once. Convert the primary-beam corrected maps to projected
+hydrogen mass per square pc using the measured beam areas.
+
+For a plane-parallel disc, evaluate the thin column at deprojected
+radius and divide by cos(i). The normalized exponential in height
+projects into a convolution along the sky minor axis with scale
+h sin(i). Integrate the exponential over bins, then convolve the sky
+brightness with the rotated elliptical CLEAN beam. Use both 1.5 and
+0.75 arcsec sampling. Compare inclinations 64 and 67.9 degrees and
+fixed position angles 223.1, 226.1 and 229.1 degrees. The offsets
+of three degrees are sensitivity choices, not measured uncertainties.
+
+Keep one footprint in the 67.9 degree, PA 226.1 degree geometry for
+all predictions. Use the seven 30 arcsec rings centred from 120 to
+300 arcsec. Include signed intensities on the intersection of the
+two valid masks. Exclude blanked pixels as established by the
+[companion maps](results/ddo154_littlethings_inputs_20261202/README.md).
+Report RMS at the source normalization and after a single multiplicative
+fit for shape. Apply the same fitted scale to major and minor sectors
+split at 45 degrees in the reference disc. Retain all 48 cases.
+Do not feed fitted scales back into the gravity source.
+
+These correlated maps share visibilities with the Iorio radial source.
+Beam convolution alone omits missing spacings, masking during reduction,
+warps and nonaxisymmetric gas. Residuals measure consistency with a
+fixed source. They cannot independently determine thickness or select
+a gravity model. The independent AH656 cube remains to be obtained.
