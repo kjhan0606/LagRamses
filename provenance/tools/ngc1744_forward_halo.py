@@ -82,7 +82,7 @@ def independent(weights, r, p, b, target, idx):
     return float(fit.fun),fit.x[:count]**2-ref
 
 
-def bracket(weights, xy, baryons, intrinsic, target, *, bins=128):
+def bracket(weights, xy, baryons, intrinsic, target, *, bins=128, geometry=None):
     """Intrinsic velocities seed a feasible example only. The lower bound uses beam targets."""
     if (weights.shape!=(len(target),len(xy)) or xy.shape!=(len(baryons),2)
             or intrinsic.shape!=baryons.shape or target.ndim!=1 or bins<1
@@ -96,14 +96,27 @@ def bracket(weights, xy, baryons, intrinsic, target, *, bins=128):
     use = np.unique(weights.indices)
     if not all(np.isfinite(a).all() for a in (target,xy[use],baryons[use],intrinsic[use])):
         return dict(status="unsupported")
-    radius = np.linalg.norm(xy[use],axis=1)*KPC_PER_ARCSEC
+    if geometry is None:
+        radius = np.linalg.norm(xy[use],axis=1)*KPC_PER_ARCSEC
+        projection = np.divide(np.sin(np.deg2rad(62))*xy[use,0]*KPC_PER_ARCSEC,
+                               radius, out=np.zeros_like(radius), where=radius>0)
+    else:
+        # Explicit ring coordinates keep a common mass around a sampled ring.
+        # Recomputing radii by hypot can split a ring by a few ulps.
+        radii_kpc, projection_all = map(np.asarray, geometry)
+        if radii_kpc.shape != baryons.shape or projection_all.shape != baryons.shape:
+            raise ValueError("Inconsistent radius or projection")
+        radius, projection = radii_kpc[use], projection_all[use]
+        if (not np.isfinite([radius, projection]).all() or np.any(radius<0)
+                or np.any(abs(projection)>1) or np.any(projection[radius==0]!=0)):
+            raise ValueError("Invalid radius or projection")
     # The model assigns zero streaming velocity to the exact origin.
     keep = radius>0
     r, use = radius[keep],use[keep]
     if not len(r):
         return dict(status="center_only")
     w = weights[:,use]
-    p = np.sin(np.deg2rad(62))*xy[use,0]*KPC_PER_ARCSEC/r
+    p = projection[keep]
     b = baryons[use]*r**2*M_PER_KPC/1.e6
     lower,n,ordered_seed = envelope(w,r,p,b,target,bins=bins)
     shift = float(np.median(b))

@@ -39,3 +39,34 @@ line width remains poorly constrained. Neither the published errors
 on ring speeds nor the two reductions provide independent uncertainties
 for six axial velocities. Pressure, streaming, beam convolution and
 halo asymmetry can change the result. No observational preference follows.
+
+## Beam test for the six axial velocities
+
+The [Grammar job](../../tools/ddo52_axis_beam.sbatch) uses three archived
+inputs. The [analysis](../../tools/ddo52_axis_beam.py) reads the compiled
+forces, disc geometry and the 11.76084 by 7.14528 arcsec restoring beam
+at position angle 72.92 degrees. Both mass maps use the same beam.
+The tracer brightness is proportional to (1 + A cos φ)/(1.2 + exp(R/77″))
+for A = 0 and ±0.2. The polar quadrature includes the area factor R.
+The trial dipoles change only the light weights. The trial tracer is
+independent of the gas used for gravity. Masking, pressure, channel
+sampling and streaming remain outside the cold centroid test.
+
+We interpolate inward accelerations on the archived polar grid and
+sample the disc at 1, 2, 4 and 8 times the original density per axis.
+The sweep checks integration and sampling of the halo profile at fixed
+force resolution. The code rejects circular motion at nonpositive QUMOND
+acceleration within the beam. A Gaussian truncated at five standard
+deviations mixes signed line-of-sight speeds with weights proportional
+to tracer flux. At each distinct sampled radius the halo adds one mass
+shared by every azimuth. A constant inward halo acceleration and a
+17 km/s offset supply a control with a known exact fit.
+
+Use the interval for the ordered halo fit. A positive lower endpoint
+excludes exact matching for the sampled model within numerical accuracy.
+An interval spanning zero remains inconclusive unless a feasible fit
+reaches the desired precision. Compare both endpoints across samplings.
+The interval for the extra cost of shell ordering answers a different
+question. The [synthetic tests](../../tools/test_ddo52_axis_beam.py)
+include asymmetric light, an unresolved kernel recovering the analytic
+lower bound, and invalid support. Actual beam results require a job.
