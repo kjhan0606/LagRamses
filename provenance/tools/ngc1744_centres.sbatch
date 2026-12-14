@@ -31,11 +31,12 @@ cd "$root"
 trap 'touch FAILED' ERR
 printf '%s\n' "$revision" > revision.txt
 sha256sum "$light/artifacts.sha256" "$gas/artifacts.sha256" > parents.sha256
-git -C "$repo" archive "$revision" provenance/tools | tar -xf -
+beam=provenance/results/ngc1744_hi_1737671/measured/summary.json
+git -C "$repo" archive "$revision" provenance/tools "$beam" | tar -xf -
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 srun --ntasks=1 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B \
     provenance/tools/ngc1744_centres.py "$light/measured" "$gas/measured" products "$@"
-sha256sum revision.txt parents.sha256 products/{budgets,bends_dex,opposite_m_s2}.csv \
+sha256sum revision.txt parents.sha256 "$beam" products/{beam_cases,beam_changes,budgets,bends_dex,opposite_m_s2}.csv \
     products/{A,B,C,D}/source/{sources.json,{resolved,circular}_disc_map_code.dat.gz} \
     products/{A,B,C,D}/fields/{planes.npz,fields.npz,report.json,odd.csv,harmonics.csv,rar.csv} > artifacts.sha256
 sha256sum -c --status artifacts.sha256

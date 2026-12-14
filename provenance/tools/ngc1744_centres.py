@@ -10,6 +10,7 @@ from ngc1744_forces import run, write_csv
 from ngc1744_source import prepare
 from ngc1744_rar import RADII, features, subtract
 from ngc1744_odd import odd_features
+from ngc1744_beam_transfer import covariance, gas_pair, transfer
 
 CASES = {"A": ("P3", False, "P3"), "B": ("P3", True, "P3"),
          "C": ("HI", False, "P3"), "D": ("HI", False, "HI")}
@@ -29,6 +30,48 @@ def differences(rows, key, identity):
                    translation=subtract(b,a), reconstruction=subtract(c,b),
                    normalization=subtract(d,c), total=subtract(d,a),
                    same_nonzero_sign=(min(values)>0 or max(values)<0) if valid else None)
+
+
+def beam_comparison(gas, output, beam_table):
+    """Apply the same H I tracer and extra smoothing to all four stored midplanes."""
+    beams = {m["configuration"]:covariance(m) for m in beam_table}
+    cov = beams["r10_t00"]-beams["r00_t00"]
+    tracer = gas/"r00_t00.npz"
+    with np.load(tracer) as hi:
+        points = np.column_stack((hi["major_arcsec"],hi["minor_arcsec"]))
+        flux = hi["hi_msun"]
+    rows = []
+    for case in CASES:
+        root = output/case
+        fields = root/"fields"
+        report = json.loads((fields/"report.json").read_text())
+        gas_pair(root/"source/sources.json",tracer,report)
+        with np.load(fields/"planes.npz") as planes, np.load(fields/"fields.npz") as samples:
+            models = {k:planes[k] for k in planes.files}
+            opposite = list(odd_features(RADII,samples))
+            case_rows = [r for morph in ("resolved","circular")
+                         for r in transfer(points,flux,models,morph,report,cov) if r["control"]=="nfw"]
+        for row,ref in zip(case_rows,opposite,strict=True):
+            if any(row[k]!=ref[k] for k in ("morphology","middle_kpc")):
+                raise ValueError("Mismatched intrinsic and projected rings")
+            for k in ("inner_kpc","outer_kpc"):
+                row[k] = ref[k]
+            # Circular orbits with known systemic speed must recover the force statistic.
+            if row["intrinsic_gap_accel_m_s2"] is not None:
+                np.testing.assert_allclose(row["intrinsic_gap_accel_m_s2"],ref["excess_over_nfw_m_s2"],
+                                           rtol=1e-9,atol=1e-23)
+        rows.append(case_rows)
+    write_csv(output/"beam_cases.csv",[dict(case=c,**r) for c,group in zip(CASES,rows,strict=True) for r in group])
+    identity = ("morphology","inner_kpc","middle_kpc","outer_kpc")
+    result = []
+    for metric in ("accel_m_s2","centered_accel_m_s2","los_kms"):
+        direct = differences(rows,"intrinsic_gap_"+metric,identity)
+        smoothed = differences(rows,"smoothed_gap_"+metric,identity)
+        for before,after in zip(direct,smoothed,strict=True):
+            values = [r[c] for r in (before,after) for c in CASES]
+            stable = None if None in values else min(values)>0 or max(values)<0
+            result.extend(dict(**r,same_sign_across_beam_and_centres=stable) for r in (before,after))
+    write_csv(output/"beam_changes.csv",result)
 
 
 def experiment(light, gas, output, *, ml, star_height, gas_height):
@@ -65,4 +108,7 @@ if __name__ == "__main__":
         parser.add_argument(key,type=Path)
     for option in ("ml","star-height","gas-height"):
         parser.add_argument("--"+option,type=float,required=True)
-    experiment(**vars(parser.parse_args()))
+    args = parser.parse_args()
+    experiment(**vars(args))
+    archive = Path(__file__).resolve().parents[1]/"results/ngc1744_hi_1737671/measured/summary.json"
+    beam_comparison(args.gas,args.output,json.loads(archive.read_text())["maps"])

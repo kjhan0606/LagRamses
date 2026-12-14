@@ -86,3 +86,30 @@ The sign column tests strict arithmetic sign only. Near-zero gaps
 require mesh and boundary checks. Rows share rings and source maps.
 Neither table measures observational significance or tests the
 compiled AMR solver.
+
+## Projection and beam sensitivity across the four cases
+
+The same job projects cold circular speeds at the fine H I positions
+and smooths with the difference between the coarse and fine Gaussian
+beam covariances in disc coordinates. This differential smoothing
+approximates a change of resolution on an already blurred tracer.
+The direct calculation samples the model at the apertures without
+smoothing. Neither step reconstructs a spectral cube.
+
+The 16 arcsec ring spacing corresponds to about 0.72 kpc at 9.3 Mpc.
+Each triplet uses every second ring. The inner ring at 8 arcsec lies
+only about 1.44 mesh cells from the origin. The coarse sky beam has
+a major FWHM of 26.54 arcsec. Deprojection, shared flux and shared
+rings preclude treating neighbouring samples as independent.
+
+The file beam_cases.csv contains 72 cold predictions with coverage
+diagnostics. The file beam_changes.csv compares three QUMOND minus
+NFW contrasts before and after smoothing. The acceleration contrasts
+use either a known systemic speed or a mean removed separately for
+each model and triplet. The linear LOS sum cancels a common speed
+offset under radial differencing. For a valid direct circular
+projection the known-zero-point acceleration gap must reproduce the
+independent force samples. The last column requires one strict sign
+over all four cases and both resolutions of the projection for a
+given morphology and statistic. Missing support leaves the joint
+decision blank. A common sign alone gives no detection significance.
