@@ -17,6 +17,30 @@ def settings(reference, current, metal=False):
         raise ValueError("Run settings differ outside the thermal operator")
 
 
+def friedmann_reference(delta_tau, hubble_time_myr):
+    """Enclose the flat Group 434 trajectory for the same code-time interval."""
+    om = .3149999976158142
+    ol = 1 - om
+    # Header check allows a fractional deviation of 1e-7 at z=99.
+    starts = [.01*(1-1.e-7), .01*(1+1.e-7)]
+    # u = 1/sqrt(a) gives du/dtau = -sqrt(om + ol*a**3)/2.
+    # On a <= .02, constant lower and upper rates bracket the trajectory.
+    rates = [.5*math.sqrt(om), .5*math.sqrt(om+ol*.02**3)]
+    if not 0 < delta_tau[0] <= delta_tau[1] or not hubble_time_myr > 0:
+        raise ValueError("Invalid Friedmann interval")
+    ends = []
+    elapsed = []
+    for start, rate, dt in zip(starts, rates, delta_tau):
+        u = 1/math.sqrt(start)
+        v = u-rate*dt
+        if not v >= 1/math.sqrt(.02):
+            raise ValueError("Outside early-time Friedmann bracket")
+        ends.append(v**-2)
+        # Integral of a**2 dtau along the bounding trajectory, in Myr.
+        elapsed.append(hubble_time_myr*dt*(u*u+u*v+v*v)/(3*(u*v)**3))
+    return dict(code_duration=delta_tau, end_aexp=ends, proper_time_Myr=elapsed)
+
+
 def duration_bounds(ticks):
     """Bound endpoint-rule durations implied by the printed z99 clocks."""
     if len(ticks) != 9:
@@ -47,13 +71,34 @@ def duration_bounds(ticks):
     # Same length and H0 convention as the pinned units.f90.
     hubble_time_myr = 3.08e24 / (67.36000061035156*1.e5) / (365.25*86400*1.e6)
     durations = {}
+    trapezoid = {}
     for level, stride in ((12, 1), (11, 2), (10, 4), (9, 8), (8, 8)):
         durations[level] = [
             hubble_time_myr * math.fsum(
                 dt[side] * scales[stride*(i//stride+1)][side]**2
                 for i, dt in enumerate(steps))
             for side in (0, 1)]
-    return dict(endpoint_duration_Myr=durations,
+        trapezoid[level] = [
+            hubble_time_myr * math.fsum(
+                dt[side] * (scales[stride*(i//stride)][side]**2 +
+                            scales[stride*(i//stride+1)][side]**2)/2
+                for i, dt in enumerate(steps))
+            for side in (0, 1)]
+    # The elapsed code time must satisfy both the summed step lengths
+    # and the difference of the two printed clocks.
+    dt_min = max(low-times[0][1], math.fsum(dt[0] for dt in steps))
+    dt_max = min(high-times[0][0], math.fsum(dt[1] for dt in steps))
+    reference = friedmann_reference([dt_min, dt_max], hubble_time_myr)
+    a_lo, a_hi = reference["end_aexp"]
+    reference["end_overlaps_printed_aexp"] = a_hi >= scales[-1][0] and a_lo <= scales[-1][1]
+    proper = reference["proper_time_Myr"]
+    reference["endpoint_over_proper_minus_one"] = {
+        level: [bounds[i]/proper[1-i]-1 for i in (0, 1)]
+        for level, bounds in durations.items()}
+    reference["trial_trapezoid_over_proper_minus_one"] = {
+        level: [bounds[i]/proper[1-i]-1 for i in (0, 1)]
+        for level, bounds in trapezoid.items()}
+    return dict(endpoint_duration_Myr=durations, friedmann=reference,
                 base_over_finest_minus_one=[durations[8][i]/durations[12][1-i]-1 for i in (0, 1)])
 
 

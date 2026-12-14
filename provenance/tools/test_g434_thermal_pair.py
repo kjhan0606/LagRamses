@@ -58,12 +58,40 @@ class ThermalTest(unittest.TestCase):
             with self.subTest(i=i,key=key), self.assertRaises(ValueError):
                 audit_clocks(log,bad)
 
+    def test_friedmann_against_cosmic_age(self):
+        import math
+        from lcdm_g434_thermal_pair import friedmann_reference
+        om = .3149999976158142
+        ol = 1 - om
+        def age(a):
+            return 2*math.asinh(math.sqrt(ol/om)*a**1.5)/(3*math.sqrt(ol))
+        def integrand(a):
+            return 1/math.sqrt(a**3*(om+ol*a**3))
+        for end in (.0102, .01108, .014, .019):
+            # Independent integration in a, followed by the analytic age difference.
+            da = (end-.01)/2048
+            dt = math.fsum(da*integrand(.01+(i+.5)*da) for i in range(2048))
+            ref = friedmann_reference([dt,dt], 1.)
+            for key, value in (("proper_time_Myr", age(end)-age(.01)), ("end_aexp", end)):
+                self.assertLess(ref[key][0], value)
+                self.assertGreater(ref[key][1], value)
+        for interval in ([0,1], [3,2], [11,12]):
+            with self.assertRaises(ValueError):
+                friedmann_reference(interval, 1.)
+
     def test_printed_durations(self):
         from lcdm_g434_thermal_pair import duration_bounds
         from lcdm_g434_metal_pair import clocks
         with gzip.open(BASE/"run.log.gz","rt") as stream:
             ticks = clocks("".join(line for line in stream if "Fine step=" in line))
         result = duration_bounds(ticks)
+        ref = result["friedmann"]
+        self.assertTrue(ref["end_overlaps_printed_aexp"])
+        lo, hi = ref["proper_time_Myr"]
+        self.assertTrue(2.8627 < lo < hi < 2.8632)
+        for level in (8, 9, 10, 11, 12):
+            trial = ref["trial_trapezoid_over_proper_minus_one"][level]
+            self.assertLess(max(map(abs,trial)), ref["endpoint_over_proper_minus_one"][level][0])
         bounds = result["endpoint_duration_Myr"]
         self.assertEqual(bounds[8], bounds[9])
         for level in (9, 10, 11):

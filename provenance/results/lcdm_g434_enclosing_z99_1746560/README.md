@@ -736,3 +736,35 @@ difference across levels. The result does not measure a cooling energy
 error or track an individual fluid element through refinement.
 Compare the same physical interval at reduced timesteps before
 interpreting level-dependent energy differences.
+
+### Independent proper-time reference for the same first step
+
+The two printed time coordinates and the sum of the fine steps constrain
+the elapsed supercomoving time to 1.7816–1.7818. For the flat matter and
+Lambda terms in d6a7f13 patch/cuRamses/init_time.f90, let u = 1/sqrt(a).
+Then du/dtau = −sqrt(Omega_m + Omega_Lambda a³)/2. Bounding the magnitude
+of the derivative at a = 0 and 0.02 brackets u by two straight lines.
+Both lines keep a below 0.02 for the whole step. Integrating u⁻⁴ along
+the two lines gives bounds on H0 times the proper duration. The initial
+scale factor has the 1e-7 relative tolerance of the GRAFIC header check.
+
+For 1746923 the resulting duration is 2.8627–2.8632 Myr in solver units.
+The predicted final a of 0.01108023–0.01108039 agrees with the printed
+0.01108. The table gives fractional duration errors in per cent, rounded
+outwards, with the same time intervals for both formulas.
+
+| Level | Endpoint rule (%) | Trial trapezoid on a² (%) |
+| --- | ---: | ---: |
+| 8, 9 | +10.56 to +10.83 | +0.30 to +0.56 |
+| 10 | +5.11 to +5.37 | −0.02 to +0.24 |
+| 11 | +2.42 to +2.68 | −0.15 to +0.11 |
+| 12 | +1.17 to +1.43 | −0.11 to +0.15 |
+
+The bounds account for printed precision and the expansion bracket.
+The sign of the fine trapezoid discrepancy remains unresolved at the
+printed precision. The trial changes only the quadrature in the log
+analysis. The solver remains unchanged. Neither column measures the
+temperature or energy error of an evolving gas. A comparison at fixed
+final scale factor should track the thermal increments separately from
+the conversion of the timestep. The regression independently integrates
+d tau/da and checks the analytic cosmic age difference at four endpoints.
