@@ -8,6 +8,7 @@ from pathlib import Path
 from astropy.coordinates import SkyCoord
 from astropy.wcs import WCS
 import numpy as np
+from scipy.ndimage import map_coordinates
 
 from eso444_mhongoose_hi import read_image
 
@@ -41,6 +42,51 @@ def aperture_flux(radius, image, mask, outer_arcsec, pixel_mjy_per_mjy_sr, sky):
         "sky_response_mJy_per_MJy_sr": float(all_counts.sum() * pixel_mjy_per_mjy_sr),
         "masked_or_missing_fraction": float(1 - counts.sum() / all_counts.sum()),
     }
+
+
+def centre_support(image, mask, centres, matrix, sky, sky_error, edges):
+    """Compare half-turn symmetry on identical disc offsets for two centres."""
+    if image.shape != mask.shape or len(centres) != 2:
+        raise ValueError("Expected a registered mask and two centres")
+    # Use the same HI geometry and radial bin edges for both stellar apertures.
+    inc, pa = np.deg2rad([62., 162.])
+    pitch = np.sqrt(abs(np.linalg.det(matrix)))
+    n = int(np.ceil(edges[-1]/pitch))
+    y, x = np.mgrid[-n:n+1, -n:n+1]
+    east, north = np.einsum("ij,j...->i...", matrix, [x,y])
+    major = east*np.sin(pa) + north*np.cos(pa)
+    minor = (east*np.cos(pa) - north*np.sin(pa))/np.cos(inc)
+    radius = np.hypot(major,minor)
+    use = (radius < edges[-1]) & ((y > 0) | ((y == 0) & (x > 0)))
+    radii = radius[use]
+    offsets = np.stack([y[use],x[use]])
+    valid = (mask == 0) & np.isfinite(image) & (image != 0)
+    samples = {}
+    common = np.ones(len(radii),dtype=bool)
+    for name, (cx,cy) in centres.items():
+        coords = np.array([cy,cx])[:,None,None] + offsets[:,None,:]*np.array([1,-1])[None,:,None]
+        coverage = map_coordinates(valid.astype(float),coords,order=1,mode="constant",cval=0)
+        common &= np.all(coverage > 1-1e-10,axis=0)
+        samples[name] = map_coordinates(np.where(valid,image,0.).astype(float),coords,order=1)
+    rows = []
+    for lo,hi in zip(edges[:-1],edges[1:]):
+        aperture = (radii >= lo) & (radii < hi)
+        keep = common & aperture
+        count = int(keep.sum())
+        if not count:
+            raise ValueError(f"No common point pairs in {lo} to {hi} arcsec")
+        for name,values in samples.items():
+            first,second = values[:,keep]-sky
+            residual = float(np.abs(first-second).sum())
+            total = float((first+second).sum())
+            row = dict(centre=name,inner_arcsec=float(lo),outer_arcsec=float(hi),
+                       common_pairs=count,common_fraction=count/int(aperture.sum()),
+                       mean_signed_MJy_sr=total/(2*count),mean_abs_difference_MJy_sr=residual/count)
+            for label,delta in [('nominal',0),('higher_sky',sky_error),('lower_sky',-sky_error)]:
+                denom = total-2*count*delta
+                row['asymmetry_'+label] = residual/denom if denom > 0 else None
+            rows.append(row)
+    return rows
 
 
 def measure(data):
@@ -92,7 +138,15 @@ def measure(data):
             "relative_residual_to_p3_uncorrected": row["area_restored_mJy"] / p3_raw - 1,
             "absolute_large_scale_sky_term_mJy": row["sky_response_mJy_per_MJy_sr"] * sky_error,
         })
-    return rows, {"p3_center_icrs_deg": [measured.ra.deg, measured.dec.deg],
+    hi = SkyCoord("04h59m58.84s", "-26d01m34.0s", frame="icrs")
+    hi_pixel = tuple(float(a) for a in linear.wcs_world2pix(hi.ra.deg,hi.dec.deg,0))
+    centres = {"P3":centre, "HI":hi_pixel}
+    diagnostics = centre_support(image, mask, centres, linear.pixel_scale_matrix*3600,
+                                 sky, sky_error, np.arange(0,209,16))
+    return rows, diagnostics, {"centres_zero_based_xy":centres,
+                  "centre_separation_arcsec":float(hi.separation(measured).arcsec),
+                  "disc_inc_deg":62., "disc_pa_deg":162.,
+                  "p3_center_icrs_deg": [measured.ra.deg, measured.dec.deg],
                   "p3_axis_ratio": float(q), "p3_pa_image_deg": float(angle[0]),
                   "sky_MJy_sr": sky, "large_scale_sky_rms_MJy_sr": sky_error}
 
@@ -110,12 +164,16 @@ def main():
     parser.add_argument("data", type=Path)
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
-    rows, summary = measure(args.data)
+    rows, diagnostics, summary = measure(args.data)
     args.output.mkdir()
     with (args.output / "apertures.csv").open("x", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
+    with (args.output / "centres.csv").open("x", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=diagnostics[0], lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(diagnostics)
     with (args.output / "geometry.json").open("x") as stream:
         json.dump(summary, stream, indent=2, allow_nan=False)
         stream.write("\n")
