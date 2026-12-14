@@ -99,13 +99,49 @@ def apertures():
     return np.stack((rays,-rays))
 
 
-def transfer(points,flux,planes,morph,report,cov,flow=None,fields=None,halo_bounds=None):
+def empirical_beam(points,flux,targets,cov,source_g,baryons):
+    """Cold scalar RAR at each emitting position, before flux weighting."""
+    from ngc1744_rar import empirical_rar
+
+    def project(xy,g):
+        radius = np.linalg.norm(xy,axis=-1)
+        force = np.full_like(radius,np.nan,dtype=float)
+        valid = np.isfinite(g) & (g>0)
+        force[valid] = empirical_rar(g[valid])
+        unit = np.divide(xy[...,0],radius,out=np.zeros_like(force),where=radius>0)
+        return Streaming(0.,0.,None).project(radius*KPC_PER_ARCSEC,
+                force*radius*KPC_PER_ARCSEC*M_PER_KPC/1e6,unit,np.zeros_like(unit))
+
+    direct = project(targets,baryons)
+    source = project(points,source_g)
+    missing = ~np.isfinite(source)
+    weights,covered = beam_weights(points,flux,targets,cov)
+    lost = weights@missing.astype(float)
+    smoothed = weights@np.where(missing,0.,source)
+    smoothed[(lost>0)|~covered] = np.nan
+    smoothed = smoothed.reshape(direct.shape)
+    lost[~covered] = np.nan
+    lost = lost.reshape(direct.shape)
+    for i,(a,b) in enumerate(zip(contrasts(direct,0.),contrasts(smoothed,0.),strict=True)):
+        block = smoothed[:,i:i+5:2]
+        worst = float(lost[:,i:i+5:2].max())
+        yield dict(empirical_direct_los_kms=a["los_sum_kms"],
+                   empirical_smoothed_los_kms=b["los_sum_kms"],
+                   empirical_side_difference_kms=float((block[0]-block[1]).mean()) if b["complete"] else None,
+                   empirical_max_unusable_flux_fraction=worst if np.isfinite(worst) else None)
+
+
+def transfer(points,flux,planes,morph,report,cov,flow=None,fields=None,halo_bounds=None,*,empirical=False):
     flow = flow or Streaming(0.,0.,None)
     targets = apertures()
     intrinsic,_,baryons = velocities(targets.reshape(-1,2),planes,morph,report,flow,with_baryons=True)
     baryons = baryons.reshape(targets.shape[:-1])
     nulls = {}
     speeds,outside,source_g = velocities(points,planes,morph,report,flow,with_baryons=True)
+    if empirical:
+        if flow.sigma_kms or flow.radial_kms:
+            raise ValueError("Empirical comparison requires cold circular motion")
+        scalar = list(empirical_beam(points,flux,targets,cov,source_g,baryons))
     if fields is not None:
         for model,vel in speeds.items():
             fields.setdefault((morph,model),[]).append(vel)
@@ -147,6 +183,8 @@ def transfer(points,flux,planes,morph,report,cov,flow=None,fields=None,halo_boun
             rings = [i,i+2,i+4]
             row = dict(morphology=morph,control=control,middle_kpc=q0["middle_kpc"],
                        sigma_kms=flow.sigma_kms,radial_kms=flow.radial_kms)
+            if empirical:
+                row.update(scalar[i])
             for name,values in (("outside",edge),("qumond",missing["qumond"]),("control",missing[control])):
                 part = values[:,rings]
                 row[name+"_max_unusable_flux_fraction"] = float(part.max()) if np.isfinite(part).all() else None

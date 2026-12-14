@@ -119,3 +119,22 @@ class MatchedForecastTest(unittest.TestCase):
         self.rows.pop()
         with self.assertRaisesRegex(ValueError,"Incomplete"):
             self.limits()
+
+    def test_scalar_control_does_not_refit(self):
+        from ngc1744_sky_margin import forecast, empirical_control
+        report = forecast(self.tables,self.cases,self.limits(),.03)
+        for rows in self.tables.values():
+            for r in rows:
+                r.update(empirical_smoothed_los_kms=3.,empirical_direct_los_kms=1.,
+                         empirical_side_difference_kms=10.)
+        first = next(iter(self.tables.values()))
+        first[0]["empirical_side_difference_kms"] = -10.
+        first[18]["empirical_smoothed_los_kms"] = ""
+        first[36]["empirical_side_difference_kms"] = 0.
+        first[54]["empirical_direct_los_kms"] = ""
+        control = empirical_control(self.tables,report)["resolved"]
+        self.assertEqual(control["counts"],dict(above=21,below=1,unavailable=1,
+                                                 ambiguous_rotation=1,tie=0))
+        self.assertAlmostEqual(control["rows"][0]["beam_shift_kms"],.5)
+        self.assertNotIn("beam_shift_kms",control["rows"][3])
+        self.assertEqual(report,forecast(self.tables,self.cases,self.limits(),.03))

@@ -52,7 +52,7 @@ def beam_comparison(gas, output, beam_table):
             models = {k:planes[k] for k in planes.files}
             opposite = list(odd_features(RADII,samples))
             case_rows = [r for morph in ("resolved","circular")
-                         for r in transfer(points,flux,models,morph,report,cov) if r["control"]=="nfw"]
+                         for r in transfer(points,flux,models,morph,report,cov,empirical=True) if r["control"]=="nfw"]
         for row,ref in zip(case_rows,opposite,strict=True):
             if any(row[k]!=ref[k] for k in ("morphology","middle_kpc")):
                 raise ValueError("Mismatched intrinsic and projected rings")

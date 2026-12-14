@@ -100,3 +100,20 @@ class BeamTransferTest(unittest.TestCase):
         for row in nfw:
             self.assertLess(row["control_direct_null_residual_kms"],1.e-10)
         self.assertGreater(max(r["qumond_direct_null_residual_kms"] for r in nfw),.01)
+
+    def test_empirical_beam(self):
+        from ngc1744_beam_transfer import apertures, empirical_beam
+        targets = apertures()
+        points = targets.reshape(-1,2)
+        g = np.full(targets.shape[:-1],1.e-11)
+        flux = np.ones(len(points))
+        def run(cov):
+            return list(empirical_beam(points,flux,targets,cov,g.ravel(),g))
+        flux[6*11+5] = 500.
+        rows = run(np.eye(2)*100.)
+        self.assertTrue(all(abs(r["empirical_direct_los_kms"])<1.e-12 for r in rows))
+        self.assertGreater(max(abs(r["empirical_smoothed_los_kms"]) for r in rows),.01)
+        g[0,6,5] = -1.e-11
+        rows = run(np.eye(2)*.0001)
+        self.assertEqual(sum(r["empirical_smoothed_los_kms"] is None for r in rows),3)
+        self.assertEqual(rows[4]["empirical_max_unusable_flux_fraction"],1.)

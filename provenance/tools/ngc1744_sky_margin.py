@@ -176,3 +176,46 @@ def forecast(tables, cases, limits=None, tolerance=None):
             result[morph].update(rejected,n_used=int(keep.sum()))
         result[morph]["rotation"] = rotation_limit(result[morph],values[:,keep,2:])
     return result
+
+
+def empirical_control(tables, report):
+    """Audit the scalar law with the existing QUMOND versus NFW weights frozen."""
+    lookup = {(name+"/"+r["case"],r["morphology"],aperture(r)):r
+              for name,rows in tables.items() for r in rows}
+    result = {}
+    for morph in MORPHS:
+        fit = report[morph]
+        if fit["rotation"]["status"]!="conditional":
+            result[morph] = dict(status="no_oriented_score")
+            continue
+        w = np.asarray(fit["triplet_weights"])
+        threshold = fit["qumond_above_kms"]
+        rows = []
+        for label in report["scenarios"]:
+            selected = [lookup[label,morph,tuple(t)] for t in fit["triplets_kpc"]]
+            def column(key):
+                return np.array([float(r[key]) if r[key]!="" else np.nan for r in selected])
+
+            q = float(w@column("qumond_smoothed_los_kms"))
+            h = float(w@column("control_smoothed_los_kms"))
+            direct = float(w@column("empirical_direct_los_kms"))
+            beam = float(w@column("empirical_smoothed_los_kms"))
+            sign = float(column("empirical_side_difference_kms").mean())
+            row = dict(scenario=label,qumond_kms=q,nfw_kms=h,status="unavailable",
+                       empirical_direct_kms=direct if np.isfinite(direct) else None)
+            if np.isfinite([beam,sign]).all():
+                row.update(empirical_smoothed_kms=beam,side_difference_kms=sign,
+                           qumond_minus_empirical_kms=q-beam,empirical_minus_nfw_kms=beam-h)
+                if np.isfinite(direct):
+                    row["beam_shift_kms"] = beam-direct
+                if sign:
+                    score = float(np.sign(sign)*beam)
+                    row.update(oriented_kms=score,status="above" if score>threshold else
+                               "below" if score<threshold else "tie")
+                else:
+                    row["status"] = "ambiguous_rotation"
+            rows.append(row)
+        counts = {k:sum(row["status"]==k for row in rows)
+                  for k in ("above","below","tie","unavailable","ambiguous_rotation")}
+        result[morph] = dict(status="evaluated",threshold_kms=threshold,counts=counts,rows=rows)
+    return result

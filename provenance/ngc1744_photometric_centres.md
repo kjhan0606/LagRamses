@@ -354,3 +354,36 @@ emission into a selected aperture. A positive margin quantifies separation
 from the specified NFW prescription under the adopted velocity assumptions.
 A flexible halo, noncircular motions and independent cube recovery remain
 separate tests.
+
+## Can the empirical RAR produce the projected signal?
+
+Apply the empirical scalar RAR to the raw inward Newtonian acceleration
+at each H I emission position before converting acceleration to circular
+speed. Project the speed with the same inclination and azimuth as the
+cold QUMOND and NFW curves. Apply the same fine H I weights and additional
+Gaussian smoothing to the coarse resolution. Repeat at the nominal rays
+without smoothing for the direct control. Keep the zero velocity convention
+at the exact origin. Elsewhere any positive flux from an undefined scalar
+prediction invalidates the affected beam. No redistribution of flux over
+valid pixels is allowed.
+
+The centre runs store both velocity bends and the largest unusable flux
+fraction in beam_cases.csv. The sky sweep writes los_empirical.json for
+the full and both matched selections. Freeze the QUMOND versus NFW
+triplets, weights and threshold before evaluating the empirical scores.
+For each setting, report the signed change from direct to smoothed score.
+In the common disc orientation the smoothed score difference satisfies
+
+    Q − NFW = (Q − empirical) + (empirical − NFW).
+
+Only the classification step uses the inferred rotation sign for the
+empirical map. A zero sign leaves the classification ambiguous. Missing
+values do not change the selected triplets. Above and below counts describe
+correlated calibration scenarios, with no interpretation as probabilities.
+
+A synthetic disc with equal radial accelerations on opposite rays and a
+single bright tracer gives zero direct bend and a nonzero smoothed bend.
+The beam redistributes contributions from different radii and projection
+angles. A score above the threshold for the scalar law therefore weakens
+an interpretation specific to QUMOND. A score below the threshold alone
+cannot establish a detection of the nonlocal field contribution.

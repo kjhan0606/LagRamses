@@ -8,7 +8,7 @@ from pathlib import Path
 from ngc1744_matching import match_report
 from ngc1744_centres import CASES, beam_comparison, experiment, subtract, write_csv
 from ngc1744_centre_grids import check_grid, GRIDS
-from ngc1744_sky_margin import baryon_limits, forecast
+from ngc1744_sky_margin import baryon_limits, forecast, empirical_control
 
 SETTINGS = {f"{fill}_{label}": (fill, sigma)
             for fill in ("harmonic", "mean")
@@ -67,9 +67,12 @@ def sweep(light,gas,output,beams,**physics):
     for name in SETTINGS:
         with (output/name/"beam_cases.csv").open(newline="") as stream:
             cases[name] = list(csv.DictReader(stream))
-    (output/"los_margin.json").write_text(json.dumps(forecast(cases,CASES),indent=2,allow_nan=False)+"\n")
+    full = forecast(cases,CASES)
+    (output/"los_margin.json").write_text(json.dumps(full,indent=2,allow_nan=False)+"\n")
     matched = {str(t):forecast(cases,CASES,limits,t) for t in (.03,.05)}
     (output/"los_equal_gbar.json").write_text(json.dumps(matched,indent=2,allow_nan=False)+"\n")
+    controls = {k:empirical_control(cases,v) for k,v in {"full":full,**matched}.items()}
+    (output/"los_empirical.json").write_text(json.dumps(controls,indent=2,allow_nan=False)+"\n")
     for file,count in (("bends_dex.csv",108),("opposite_m_s2.csv",18),("beam_changes.csv",108)):
         tables = {}
         for name in SETTINGS:
