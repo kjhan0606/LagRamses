@@ -217,3 +217,30 @@ erg. Keep separate positive and negative source magnitudes, their signed
 net and the actual committed change. The global energy difference across
 the base cooling call includes any subsequent corrections within the
 call. The committed-energy diagnostic precedes those corrections.
+
+### CDM inventory for the paired runs
+
+In the [adiabatic log](reader_1746923/run.log.gz) the eight rank counts
+sum to 75,559,226 particles. The independently recorded
+[leaf counts](reader_1746923/reader_density_check.json) give the same
+total across levels 8 through 12. These counts cover the entire zoom
+domain. They do not measure the number bound to Group 434 at late times.
+
+The hydro branch of [the GRAFIC reader](https://github.com/kjhan0606/LagRamses/blob/d6a7f13/patch/lagRamses/init_part.f90#L529-L551)
+creates one CDM particle for each initial leaf with mass equal to the
+cell volume times 1 − Ωb/Ωm. The unit box therefore fixes the total CDM
+mass from the [archived input](reader_1746923/effective.nml). The
+[paired checker](../../tools/lcdm_g434_metal_pair.py) requires all eight
+rank counts and the expected particle total, but permits redistribution
+among ranks. At base cooling it checks the global CDM count and mass
+(relative tolerance 1e-8), requires zero stellar and sink counts and
+masses, zero other particle mass and zero duplicate or invalid list
+entries. All particle totals must remain unchanged across that call.
+The comparison also checks the CDM masses across runs at 1e-10 relative
+tolerance. These aggregate checks cannot identify exchanged particle
+IDs. A failure requires checking list synchronization at the diagnostic
+stage before attributing the discrepancy to physical mass loss.
+
+Only the initial count comparison uses completed Group 434 output here.
+The cooling-stage particle checks have been exercised on synthetic
+inventories and await the paired runs.

@@ -5,22 +5,44 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from lcdm_g434_metal_pair import clocks, inventory, report
+from lcdm_g434_metal_pair import clocks, inventory, report, initial_particles
 
 BASE = Path(__file__).resolve().parents[1]/"results/lcdm_g434_enclosing_z99_1746560/reader_1746923"
 
 
-def log(metal):
+def log(metal, change=None):
     gas = [1.,0.,0.,0.,2.,1.e-50 if metal else .1]+[0.]*11+[.1 if metal else 0.]
+    particles = [50,50,1.-.04930169880390167/.3149999976158142]+[0.]*9
+    if change:
+        particles[change[0]] = change[1]
     def record(label):
         return ("RAR_GLOBAL_INVENTORY_V1"+label+" 0 .01 18\n"+
-                " ".join(map(str,gas+[50]+[0]*11))+"\n")
+                " ".join(map(str,gas+particles))+"\n")
     before = record("before_cooling")
     gas[4] += .25
-    return before+record("after_cooling")
+    ranks = "".join(f" npart= {8 if r==1 else 6} / 10 for PE= {r}\n" for r in range(1,9))
+    return ranks+before+record("after_cooling")
 
 
 class PairTest(unittest.TestCase):
+    def test_archived_initial_dm_counts(self):
+        with gzip.open(BASE/"run.log.gz","rt") as stream:
+            counts = "".join(line for line in stream if "npart=" in line)
+        levels = json.loads((BASE/"reader_density_check.json").read_text())["levels"]
+        leaves = sum(r["leaves"] for r in levels)
+        self.assertEqual(sum(initial_particles(counts,leaves).values()),75559226)
+        for bad in (counts+counts,counts.replace("9329701","9329700"),
+                    counts.replace("32000000","100")):
+            with self.assertRaises(ValueError):
+                initial_particles(bad,leaves)
+
+    def test_reject_wrong_mass_sinks_and_link_faults(self):
+        for change in [(1,49),(2,1.)]+[(i,1) for i in range(3,12)]:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                inventory(log(True,change),True,50)
+        with self.assertRaisesRegex(ValueError,"changed the particle"):
+            inventory(log(True).replace(" 50 50 "," 50 49 ",1),True,50)
+
     def test_mask_in_metal_slot(self):
         with self.assertRaises(ValueError):
             inventory(log(False),True,50)
