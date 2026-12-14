@@ -74,3 +74,22 @@ class CalibrationTest(unittest.TestCase):
                 self.assertEqual(hdus[0].header['OBJECT'],'DDO52_MOCK')
                 self.assertEqual(hdus[0].shape,template.shape)
             self.assertIn(str(out/CUBE_FILENAME),(out/PARAM_FILENAME).read_text())
+            from ddo52_mask_pair import mask_response
+            other = root/"relaxed"
+            other.mkdir()
+            (other/CUBE_FILENAME).symlink_to(out/CUBE_FILENAME)
+            for path,flag in ((out,0),(other,1)):
+                (path/"fit").mkdir()
+                fits.writeto(path/"fit/mask.fits",np.full(template.shape,flag,dtype="i2"),w.to_header())
+            rows = mask_response(out,other,root/"mock.zip")
+            self.assertEqual(len(rows),48)
+            for masked,full in zip(rows[:24],rows[24:],strict=True):
+                self.assertEqual(masked["full"],full["full"])
+                self.assertIsNone(masked["kept"])
+                self.assertEqual(full["combined"]["signal_fraction"],1.)
+                self.assertEqual(full["shift"],dict(centroid_kms=0.,width_kms=0.))
+            meta = json.loads((out/"cube_input.json").read_text())
+            meta["calibration"]["outer_scale_arcsec"] = 48
+            (out/"cube_input.json").write_text(json.dumps(meta))
+            with self.assertRaisesRegex(ValueError,"differs from injection"):
+                mask_response(out,other,root/"mock.zip")

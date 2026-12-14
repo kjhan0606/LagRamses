@@ -58,3 +58,24 @@ class PairTest(unittest.TestCase):
         fits.writeto(self.other/'fit/mask.fits',np.array([1,0],dtype='i2'),overwrite=True)
         with self.assertRaises(ValueError):
             compare(self.base,self.other)
+
+
+class SignalResponse(unittest.TestCase):
+    def test_asymmetric_mask(self):
+        from ddo52_mask_pair import signal_moments
+        offset = np.arange(-2.,3.)[:,None]
+        width = np.array([2.,1.,1.,1.,2.])
+        signal = np.array([1.,2.,4.,2.,1.])[:,None]
+        mask = offset<2
+        cube = signal + .5
+        out = signal_moments(offset,width,signal,cube,mask,1.)
+        self.assertAlmostEqual(out["combined"]["signal_fraction"],10/12)
+        self.assertAlmostEqual(out["combined"]["mean_selected_noise_jy_beam_kms"],2.5)
+        self.assertAlmostEqual(out["red"]["mean_lost_signal_jy_beam_kms"],2.)
+        self.assertAlmostEqual(out["shift"]["centroid_kms"],-.4)
+        self.assertLess(out["shift"]["width_kms"],0.)
+        self.assertEqual(out,signal_moments(offset[::-1],width[::-1],signal[::-1],cube[::-1],mask[::-1],1.))
+        empty = signal_moments(offset,width,signal,cube,mask*0,1.)
+        self.assertIsNone(empty["shift"])
+        with self.assertRaises(ValueError):
+            signal_moments(offset,width,signal,cube,mask*2,1.)

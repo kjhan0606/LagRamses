@@ -1,6 +1,8 @@
 """Compare two SMOOTH thresholds on one injected DDO 52 cube."""
 import argparse
 import csv
+import hashlib
+from zipfile import ZipFile
 import json
 from pathlib import Path
 
@@ -49,6 +51,70 @@ def score(rows, truth):
     return result
 
 
+def signal_moments(offset, width, signal, cube, mask, sigma):
+    """Line moments in the two-sigma window, stacking relative to the local projected centre."""
+    if (offset.ndim != 2 or not offset.size or any(x.shape != offset.shape for x in (signal,cube,mask))
+            or width.shape != (len(offset),) or not np.all((mask==0)|(mask==1))
+            or not all(np.isfinite(x).all() for x in (offset,width,signal,cube,sigma))
+            or min(width)<=0 or sigma<=0):
+        raise ValueError("Invalid calibration spectrum")
+    core = abs(offset)<=sigma
+    blue = (offset>=-2*sigma)&(offset < -sigma)
+    red = (offset>sigma)&(offset<=2*sigma)
+    window = core|blue|red
+    intensity = signal*width[:,None]
+    noise = (cube.astype(float)-signal)*width[:,None]
+    def moments(use):
+        total = intensity[use].sum()
+        if total<=0:
+            return None
+        v = offset[use]
+        mean = intensity[use]@v/total
+        var = intensity[use]@((v-mean)**2)/total
+        return dict(centroid_kms=float(mean),width_kms=float(np.sqrt(var)))
+    result = {}
+    for key,region in (("blue",blue),("core",core),("red",red),("combined",window)):
+        selected = region & (mask==1)
+        total = intensity[region].sum()
+        if total<=0 or not region.any(axis=0).all():
+            raise ValueError("Incomplete injected line window")
+        result[key] = dict(signal_fraction=float(intensity[selected].sum()/total),
+                           mean_lost_signal_jy_beam_kms=float(intensity[region & (mask==0)].sum()/offset.shape[1]),
+                           mean_selected_noise_jy_beam_kms=float(noise[selected].sum()/offset.shape[1]))
+    full, kept = moments(window), moments(window & (mask==1))
+    result.update(full=full,kept=kept,shift=None if kept is None else {k:kept[k]-full[k] for k in full})
+    return result
+
+
+def mask_response(base, other, archive):
+    from astropy.wcs import WCS
+    from ddo52_hi_calibration import emission, MEMBER, SYSTEMIC_KMS
+    from ddo52_mask_support import spectral_grid
+
+    meta = json.loads((base/"cube_input.json").read_text())
+    truth = meta["calibration"]
+    with ZipFile(archive) as z, z.open(MEMBER) as stream:
+        table = np.loadtxt(stream)
+    with fits.open(base/CUBE_FILENAME) as hdus:
+        matrix = WCS(hdus[0].header).celestial.pixel_scale_matrix*3600
+    signal = None
+    rows = []
+    for label,path in (("standard",base),("relaxed",other)):
+        for radius,cosine,inc,velocity,width,mask,cube in spectral_grid(path,meta):
+            if signal is None:
+                signal,_ = emission(table,meta["shape"][1:],meta["centre_zero_based"],matrix,
+                                    meta["beam_arcsec"],meta["beam_pa_deg"],velocity,width,truth["outer_scale_arcsec"])
+                if hashlib.sha256(signal.tobytes()).hexdigest()!=truth["signal_sha256"]:
+                    raise ValueError("Noiseless signal differs from injection")
+            for angle,vrot,sigma in zip(RADII,truth["rotation_kms"],truth["dispersion_kms"],strict=True):
+                for sign in (-1,1):
+                    use = (radius>=angle-4.5)&(radius<angle+4.5)&(sign*cosine>=np.cos(np.pi/6))
+                    centre = SYSTEMIC_KMS + vrot*np.sin(inc)*cosine[use]
+                    values = signal_moments(velocity[:,None]-centre,width,signal[:,use],cube[:,use],mask[:,use],sigma)
+                    rows.append(dict(mask=label,radius_arcsec=float(angle),major_axis_sign=sign,**values))
+    return rows
+
+
 def compare(base, other):
     for filename in (CUBE_FILENAME, 'cube_input.json'):
         if not (base / filename).samefile(other / filename):
@@ -75,8 +141,12 @@ if __name__ == '__main__':
     parser.add_argument('action', choices=['prepare', 'compare'])
     parser.add_argument('base', type=Path)
     parser.add_argument('other', type=Path)
+    parser.add_argument("--archive",type=Path)
     args = parser.parse_args()
     if args.action == 'prepare':
         alternative(args.base, args.other)
     else:
-        print(json.dumps(compare(args.base, args.other), indent=2, allow_nan=False))
+        report = compare(args.base,args.other)
+        if args.archive:
+            report["signal_response"] = mask_response(args.base,args.other,args.archive)
+        print(json.dumps(report, indent=2, allow_nan=False))

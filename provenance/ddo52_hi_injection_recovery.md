@@ -724,3 +724,27 @@ The strict sign flags include the coarse grid. A zero fails the flag.
 The four sphere entries are independent diagnostics of the numerical
 method, with no correction applied to the disc. The output checks
 coverage and closure of all five increments before reporting changes.
+
+## Signal lost from the calibration line wings
+
+The paired calibration runner records a SHA-256 digest of the noiseless
+float32 signal before adding noise. After fitting both masks, the scorer
+reconstructs the signal in memory from the same archive and cube geometry
+and checks the digest before scoring. No extra signal cube is stored.
+The signal_response rows in paired.json use both major-axis sectors at
+all twelve radii. At each pixel subtract the projected ring velocity
+including the systemic offset. Use the same core and blue and red wing
+windows as mask_support.csv, with the injected ring dispersion as scale.
+
+For each window, weight intensities by channel width. Report the fraction
+of injected flux retained, the mean lost signal per sightline, and the
+mean signed noise retained per sightline. Noise here is the saved noisy
+cube minus the injected signal, including float32 rounding. A mask selected
+from the noisy cube can preferentially retain positive noise. Over the
+combined window within two dispersions, compare the flux-weighted centroid
+and rms width about the centroid before and after applying the mask to
+the noiseless signal. Empty selections give null masked moments and shifts.
+The moments measure truncation of a projected beam-convolved line, not an
+intrinsic gas dispersion or a fitted rotation speed. A change in the fit
+can also reflect weighting, normalization or optimizer variability. The
+single-seed test cannot establish the cause of the observed sign change.

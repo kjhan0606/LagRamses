@@ -1,5 +1,6 @@
 """Generate a smooth DDO 52 H I calibration cube with known streaming speeds."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 from zipfile import ZipFile
@@ -108,6 +109,7 @@ def generate(template, out, archive, seed, scale):
                                  meta['beam_pa_deg'],velocity,width,scale)
         noise = correlated_noise(fitsfile[0].data,meta['off_line_noise'],seed)
     meta['calibration'] = dict(seed=seed,outer_scale_arcsec=scale,outer_cutoff_arcsec=234,
+        signal_sha256=hashlib.sha256(signal.tobytes()).hexdigest(),
         flux_ratio=ratio,rotation_kms=table[:,2].tolist(),dispersion_kms=table[:,8].tolist(),
         angles_deg=PUBLISHED_ANGLES,noise_diagnostic=line_free_noise(noise,velocity))
     h['OBJECT'] = 'DDO52_MOCK'

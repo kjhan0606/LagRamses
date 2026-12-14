@@ -49,7 +49,7 @@ for dir in products relaxed; do
     srun --ntasks=1 "${python[@]}" provenance/tools/ddo52_hi_refit.py summarize "$dir" "$published" --fixed-geometry published
     srun --ntasks=1 "${python[@]}" provenance/tools/ddo52_mask_support.py "$dir"
 done
-srun --ntasks=1 "${python[@]}" provenance/tools/ddo52_mask_pair.py compare products relaxed > paired.json
+srun --ntasks=1 "${python[@]}" provenance/tools/ddo52_mask_pair.py compare products relaxed --archive "$published" > paired.json
 sha256sum revision.txt inputs.sha256 effective_parameters.txt injected.sha256 paired.json \
     products/{cube_input.json,natural_crop.fits} \
     {products,relaxed}/{natural.par,barolo.log,comparison.json,comparison.csv,mask_support.csv} \
