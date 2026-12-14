@@ -33,6 +33,13 @@ analysis_inputs=()
 layout_args=()
 control_args=()
 element_args=()
+check_group434_mass() {
+    python3 -B -c 'import json,sys
+with open(sys.argv[1]) as stream:
+    audit = json.load(stream)["gas_mass_audit"]
+if audit["within_initial_interval"] is not True:
+    raise SystemExit("Review the global gas mass change in "+sys.argv[1])' "$1"
+}
 if [[ "${1:-}" == --enclosing-z99-primordial ]]; then
     [[ "$#" == 4 ]]
     element_args=(--primordial)
@@ -46,6 +53,7 @@ if [[ "${1:-}" == --enclosing-z99-metal ]]; then
     grep -Fxq '  metal=.false.' "$control/effective.nml"
     test -s "$control/scalar_inventory.json"
     (cd "$control" && sha256sum -c --status artifacts.sha256 && sha256sum -c --status inputs.sha256)
+    check_group434_mass "$control/scalar_inventory.json"
     control_args+=("$control")
     set -- "$1" "$2" "$3"
 fi
@@ -274,6 +282,11 @@ for setting in 'cosmo=.true.' 'hydro=.true.' 'pic=.true.' 'poisson=.true.' \
     'foutput=1000000000' 'fbackup=1000000000' 'abort_on_mg_nonconvergence=.true.'; do
     grep -Fxq "  $setting" "$root/effective.nml"
 done
+if (( early_start )); then
+    git -C "$repo" show "$reader_revision:provenance/tools/lcdm_g434_headers.py" > "$root/lcdm_g434_headers.py"
+    python3 -B "$root/lcdm_g434_headers.py" "$root" "${layout_args[@]}" "${element_args[@]}" > "$root/header_audit.json"
+    analysis_inputs+=(lcdm_g434_headers.py header_audit.json)
+fi
 printf '%s\n' "$root/effective.nml" > "$root/effective_namelist_path.txt"
 if [[ -n "$coverage_revision" ]]; then
     printf 'purpose=measure early spatial coverage of fine and coarse CDM particles\nnstepmax=8; noutput=1; aout=0.022 (z=44.4545); match_aout=true\ntout=1.0d100; foutput=fbackup=1000000000\nexpected_RAMSES_dumps=1\nexpected_dump_bytes=20900000000..28100000000\npostrun_dump_budget_bytes=51539607552\n' > "$root/output_policy.txt"
@@ -359,6 +372,7 @@ if (( early_start )); then
         env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python3 -B "$root/lcdm_g434_thermal_pair.py" "$root" "${layout_args[@]}" > "$root/thermal_pair.json"
         env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python3 -B "$root/lcdm_g434_metal_pair.py" "$root" "${control_args[@]}" "${element_args[@]}" > "$root/scalar_inventory.json"
         analysis_artifacts+=(thermal_pair.json scalar_inventory.json)
+        check_group434_mass "$root/scalar_inventory.json"
     fi
 fi
 snapshots=0

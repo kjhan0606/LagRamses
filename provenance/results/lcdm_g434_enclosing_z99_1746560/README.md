@@ -683,3 +683,22 @@ initial interval. A nonzero distance calls for checking the IC
 normalization, AMR transport and rounding. A zero distance leaves
 smaller changes unresolved. The direct before–after check across
 the base cooling call still requires identical gas masses.
+
+### Staged GRAFIC header checks
+
+The z99 reader now saves `header_audit.json` before launching the
+solver. The [header check](../../tools/lcdm_g434_headers.py) compares
+all 12 staged fields per level, or 14 for the explicit H and He
+variant. Check the file length, extended header, redshift, cell size,
+physical box size, cosmological parameters, passive field names,
+parent-cell alignment and nesting of all five rectangular patches.
+The original field digests remain necessary for payload integrity.
+The read-only check passed on the staged 1746923 control. The finest
+patch spans [1810,2298) × [1698,2374) × [1850,2242) in level-12 cells.
+
+The thermal reader leaves `scalar_inventory.json` available and exits
+with a failure marker if the base cooling inventory lies outside the
+initial mass interval. The composition comparison checks the thermal
+control before staging new fields. Treat an outlier as a reason to
+inspect the fine evolution and mass normalization. The interval alone
+cannot attribute an excursion to any particular solver operation.
