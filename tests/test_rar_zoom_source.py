@@ -192,6 +192,49 @@ class ZoomSource(unittest.TestCase):
                     np.testing.assert_allclose(fit["q_by_height"],np.sqrt(h[3:]/(h[3:]+1)))
                     self.assertGreater(fit["min_peak_error_m_s2"],0.)
 
+    def test_variable_flattening_order(self):
+        from rar_zoom_cutout_compare import nesting_control
+        r = np.array([1.,2.])
+        z = np.array([.25,1.])
+        def field(q2):
+            return dict(radial_mean_m_s2=np.broadcast_to(r,(2,2)),
+                        restoring_mean_m_s2=z[:,None]/np.broadcast_to(q2,(2,2)))
+        kuzmin = field((z/(1+z))[:,None])
+        t = r**2+(1+z[:,None])**2
+        for key in kuzmin:
+            kuzmin[key] = kuzmin[key]*(np.sqrt(.25+t)-.5)/t**1.5
+        result = nesting_control(r,z,dict(base=kuzmin))
+        inner,outer = result["crossing_pair"]
+        np.testing.assert_allclose(inner["equatorial_squared_kpc2"],3.)
+        np.testing.assert_allclose(inner["polar_squared_kpc2"],1.5)
+        np.testing.assert_allclose(outer["equatorial_squared_kpc2"],69/16)
+        np.testing.assert_allclose(outer["polar_squared_kpc2"],69/80)
+        # C^2=A^2/(1+A^2/4) increases with A, despite the changing shape.
+        variable = field((1-z[:,None]**2/4)/(1+r**2/4))
+        for cases in (dict(base=field(.5)),dict(base=variable),dict(base=kuzmin,wide=field(1.))):
+            self.assertIsNone(nesting_control(r,z,cases)["crossing_pair"])
+        kuzmin["restoring_mean_m_s2"][1,0]=0.
+        result = nesting_control(r,z,dict(base=kuzmin))
+        self.assertEqual(result["excluded_points"],1)
+        self.assertIsNone(result["crossing_pair"])
+
+    def test_nesting_sweep_matches_pair_search(self):
+        from rar_zoom_cutout_compare import nesting_control
+        rng = np.random.default_rng(435)
+        r,z = np.meshgrid([1.,2.,3.,4.],[.1,.3,.8])
+        for width in (0.,.1,1.,3.):
+            for _ in range(10):
+                er,ez = np.exp(rng.normal(size=(2,*r.shape)))
+                frames = {i:dict(radial_mean_m_s2=er*np.exp(i*width),
+                                 restoring_mean_m_s2=ez*np.exp(-i*width)) for i in (-1,1)}
+                got = nesting_control(r[0],z[:,0],frames)["crossing_pair"]
+                q2 = z*er/(r*ez)
+                a,b = q2*np.exp(-2*width),q2*np.exp(2*width)
+                low,high = (r*r+z*z/b).ravel(),(r*r+z*z/a).ravel()
+                bottom,top = (z*z+r*r*a).ravel(),(z*z+r*r*b).ravel()
+                cross = (high[:,None]<low)&(bottom[:,None]>top)
+                self.assertEqual(got is not None,bool(cross.any()))
+
     def test_shape_minimax_and_box(self):
         from rar_zoom_cutout_compare import shape_control
         z = np.array([.5,1.,2.])

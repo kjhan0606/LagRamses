@@ -588,3 +588,21 @@ height can be mimicked exactly while two distinct heights require
 different q at fixed R. A halo with varying flattening, a misaligned
 disc or a tidal field can evade the constant-shape test. Compare the
 same diagnostic on reconstructed CDM before interpreting any residual.
+
+## Nested spheroidal equipotentials with variable shape
+
+For an aligned axisymmetric excess potential, the normal to a spheroidal
+level surface through (R,z) fixes q² = z E_R/(R E_z). Equatorial and polar
+intercepts satisfy A² = R² + z²/q² and C² = z² + R² q². Distinct nested
+surfaces must order A and C in the same direction. Reversing the order
+forces a crossing even when the axis ratio changes from surface to surface.
+
+The spheroid_nesting output searches both excess fields independently.
+A pair qualifies only if independent component ranges across the three
+reconstructions force strictly opposite intercept orders, with a relative
+roundoff margin of 1e-12 on squared lengths. The sweep records one pair
+and counts points excluded for nonpositive components. No witness can
+establish a failure for arbitrary non-spheroidal potentials. Absence of
+a witness cannot establish compatibility. Mesh ranges do not cover all
+force errors. This is a geometric comparison of reconstructed fields.
+It has no calibrated observational significance.
