@@ -46,3 +46,61 @@ class ZoomOctants(unittest.TestCase):
         for row in frames.values():
             self.assertAlmostEqual(row["q_minus_full_kms"]+row["angular_shift_kms"],row["q_minus_mean_kms"])
         self.assertNotEqual(frames["box"]["full"],frames["relative"]["full"])
+
+    def test_projected_components_and_support(self):
+        from rar_zoom_octants import gas_comparison
+        a = np.arange(8)*np.pi/4
+        x = np.column_stack([np.cos(a),np.sin(a),np.zeros_like(a)])
+        z = np.array([0.,0.,1.])
+        velocity = np.zeros((3,8,3))
+        velocity[1] = (6*np.cos(3*a)[:,None]*np.cross(z,x)
+                       +2*np.sin(3*a)[:,None]*x+5*np.cos(4*a)[:,None]*z)
+        ids = np.column_stack([np.ones(24),np.arange(24)]).reshape(3,8,2)
+        g = np.full((3,8),1.e-11)
+        def run():
+            return gas_comparison(np.array([1.,2.,3.]),60.,velocity,x,z,g,ids,[1,25])
+        row = run()
+        for key,value in (("tangential",3*np.sqrt(.75)),("radial",-np.sqrt(.75)),
+                          ("vertical",2.5),("total",2.5+np.sqrt(3))):
+            self.assertAlmostEqual(row["gas"][key]["bend_kms"],value)
+        self.assertAlmostEqual(row["gas_minus_native_kms"],2.5+np.sqrt(3))
+        velocity[:] += [20,-5,6]
+        self.assertAlmostEqual(run()["gas_minus_native_kms"],2.5+np.sqrt(3))
+        ids[1,0] = ids[0,3]
+        self.assertIsNone(run()["gas_minus_native_kms"])
+        ids[1,0] = [1,25]
+        self.assertEqual(run()["centre_hits"],1)
+        self.assertIsNone(run()["gas_minus_native_kms"])
+        ids[1,0] = [1,8]
+        g[2,2] = -1.e-11
+        self.assertIsNone(run()["gas_minus_native_kms"])
+
+    def test_three_cutouts_with_native_gas(self):
+        from pathlib import Path
+        import tempfile
+        import h5py
+        from test_rar_zoom_force_convergence import write_snapshot
+        from rar_zoom_cutout_compare import compare as cutouts
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/"test.h5"
+            write_snapshot(path,5,1.)
+            with h5py.File(path,"a") as h:
+                h["header"].attrs.update(omega_m=.315,gamma=5./3)
+                for j,u in enumerate([1.,1.,2.,3.,10.],1):
+                    h[f"hydro/level_5/uold_{j}"] = np.full(32**3,u)
+                h["particles/mass"] = [.1,.1]
+                h["particles/ptypep"] = [0,1]
+                for j in (1,2,3):
+                    h[f"particles/x_{j}"] = [.5,.5]
+            view = dict(indices=[0,1,2],inclination_deg=55.,systemic_kms=[.8,1.6,2.4])
+            args = (path,[.5]*3,5,16,[.6,1.,1.5],[0,0,1],[1,0,0])
+            out = cutouts(*args,view=view)
+            json.dumps(out,allow_nan=False)
+            native = out["native"]["octants"]
+            self.assertEqual(native["distinct_leaves"],24)
+            np.testing.assert_allclose(native["gas_los_kms"],0.,atol=1.e-12)
+            for row in out["octants"].values():
+                self.assertIsNotNone(row["qumond_minus_gas_kms"])
+                self.assertAlmostEqual(row["qumond_minus_gas_kms"],row["frames"]["relative"]["qumond"]["bend_kms"])
+            with self.assertRaises(ValueError):
+                cutouts(*args,view=dict(view,inclination_deg=95.))

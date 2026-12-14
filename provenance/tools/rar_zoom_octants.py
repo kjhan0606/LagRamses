@@ -16,10 +16,44 @@ def bend(r, inclination, force):
         return dict(status="nonpositive", indices=np.argwhere(force<=0).tolist())
     c = np.array([1.,2**-.5,0.,-2**-.5,-1.,-2**-.5,0.,2**-.5])
     los = np.sin(np.deg2rad(inclination))*c*np.sqrt(r[:,None]*M_PER_KPC*force)/1000
+    return velocity_bend(r,los)
+
+
+def velocity_bend(r,los):
+    if los.shape!=(3,8) or not np.isfinite(los).all():
+        raise ValueError("Expected 24 finite point velocities")
     values = np.mean(los*(-1.)**np.arange(8),axis=1)
     w = np.log(r[1]/r[0])/np.log(r[2]/r[0])
     return dict(status="ok", alternating_kms=values.tolist(),
                 bend_kms=float(values[1]-(1-w)*values[0]-w*values[2]))
+
+
+def gas_comparison(r, inclination, velocity, radial, normal, gravity, cells, centre):
+    """Midplane peculiar velocities relative to a supplied Cartesian bulk motion."""
+    if (r.shape!=(3,) or not np.all(np.diff(r)>0) or not np.all(r>0)
+            or velocity.shape!=(3,8,3) or radial.shape!=(8,3) or cells.shape!=(3,8,2)
+            or not 0<inclination<90):
+        raise ValueError("Invalid gas octant samples")
+    phi = np.arange(8)*np.pi/4
+    inc = np.deg2rad(inclination)
+    components = dict(
+        radial=(velocity*radial).sum(axis=-1)*np.sin(inc)*np.sin(phi),
+        tangential=(velocity*np.cross(normal,radial)).sum(axis=-1)*np.sin(inc)*np.cos(phi),
+        vertical=(velocity@normal)*np.cos(inc))
+    los = sum(components.values())
+    direct = velocity@(radial[2]*np.sin(inc)+normal*np.cos(inc))
+    np.testing.assert_allclose(los,direct,atol=1e-10,rtol=1e-12)
+    components["total"] = los
+    gas = {key:velocity_bend(r,u) for key,u in components.items()}
+    force = bend(r,inclination,gravity)
+    count = len(np.unique(cells.reshape(-1,2),axis=0))
+    hits = int(np.all(cells==centre,axis=2).sum())
+    supported = count==24 and hits==0
+    shift = None
+    if supported and force["status"]=="ok":
+        shift = gas["total"]["bend_kms"]-force["bend_kms"]
+    return dict(distinct_leaves=count,centre_hits=hits,distinct_from_each_other_and_centre=supported,
+                native_gravity=force,gas=gas,gas_los_kms=los.tolist(),gas_minus_native_kms=shift)
 
 
 def compare(report, inclination, indices):

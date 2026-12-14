@@ -11,7 +11,7 @@ from rar_zoom_ring_forces import leaf_forces, radial_support
 from rar_zoom_source import M_PER_KPC, extract, forces
 
 
-def native(report):
+def native(report, view=None):
     meta = report["source"]
     r = np.asarray(report["radii_kpc"])
     phi = np.asarray(report["azimuths_rad"])[:, None]
@@ -24,15 +24,30 @@ def native(report):
     with h5py.File(meta["snapshot"], "r") as h:
         bounds = [int(np.asarray(h["header"].attrs[k]).item()) for k in ("levelmin", "nlevelmax")]
         levels, rows, acc = leaf_forces(h, points, *bounds)
+        if view is not None:
+            from rar_zoom_ring_forces import take_cells
+            from rar_zoom_gas_rotation import read_gas
+            index = np.asarray(view["indices"])
+            sample_ids = np.arange(len(r)*len(phi)).reshape(len(r),-1)[index,::len(phi)//8].ravel()+1
+            _,velocity,_,gamma = read_gas(h,levels[sample_ids],rows[sample_ids],take_cells)
     scale = box*M_PER_KPC/meta["time_seconds"]**2
     inward = -np.sum((acc[1:]-acc[0]).reshape(pos.shape)*radial, axis=2)*scale
     ids = np.column_stack([levels, rows])
     cells = ids[1:].reshape(len(r), len(phi), 2)
-    return dict(inward_m_s2=inward.tolist(), median_m_s2=np.median(inward, axis=1).tolist(),
+    result = dict(inward_m_s2=inward.tolist(), median_m_s2=np.median(inward, axis=1).tolist(),
                 center_hits=np.all(cells == ids[0], axis=2).sum(axis=1).tolist(),
                 distinct_leaves=[len(np.unique(c, axis=0)) for c in cells],
                 max_width_kpc=(box/2.**cells[:, :, 0].min(axis=1)).tolist(),
                 support=radial_support(cells[None], r, [0.]))
+    if view is not None:
+        from rar_zoom_octants import gas_comparison
+        unit = box*M_PER_KPC/meta["time_seconds"]/1000
+        v = velocity.reshape(3,8,3)*unit-np.asarray(view["systemic_kms"])
+        step = len(phi)//8
+        result["octants"] = gas_comparison(r[index],view["inclination_deg"],v,radial[::step],z,
+                                           inward[index,::step],cells[index,::step],ids[0])
+        result["octants"].update(view=view,velocity_unit_kms=unit,gamma=gamma)
+    return result
 
 
 def bends(radii, parent, cases):
@@ -68,9 +83,15 @@ def bends(radii, parent, cases):
                        disjoint_native_rings_and_center=bool(disjoint), same_nonzero_gap_sign=same)
 
 
-def compare(snapshot, center, level, mesh, radii, normal, major):
+def compare(snapshot, center, level, mesh, radii, normal, major, *, view=None):
     if mesh*2 > 2**level or level >= 22 or len(radii) < 3:
         raise ValueError("Need three rings and space for a double-width and a finer cutout")
+    if view is not None:
+        if (set(view)!={"indices","inclination_deg","systemic_kms"} or len(view["indices"])!=3
+                or any(type(i) is not int or not 0<=i<len(radii) for i in view["indices"])
+                or np.any(np.diff(view["indices"])<=0) or not 0<view["inclination_deg"]<90
+                or np.shape(view["systemic_kms"])!=(3,) or not np.isfinite(view["systemic_kms"]).all()):
+            raise ValueError("Invalid gas viewing geometry")
     before = snapshot.stat()
     cases = {}
     for key, lev, n in (("base", level, mesh), ("wide", level, 2*mesh), ("fine", level+1, 2*mesh)):
@@ -79,7 +100,7 @@ def compare(snapshot, center, level, mesh, radii, normal, major):
         if report["source"]["mass_msun"]["cdm"] <= 0:
             raise ValueError("No CDM in the reconstructed halo cutout")
         if key == "base":
-            parent = native(report)
+            parent = native(report,view)
         diff = np.asarray(report["fields"]["halo"]["inward_m_s2"])-parent["inward_m_s2"]
         report["halo_minus_native_m_s2"] = dict(rms=np.sqrt(np.mean(diff**2, axis=1)).tolist(),
                                                peak_abs=np.max(abs(diff), axis=1).tolist())
@@ -91,7 +112,24 @@ def compare(snapshot, center, level, mesh, radii, normal, major):
     np.testing.assert_array_equal(np.asarray(base["start"])*2, fine["start"])
     for family, mass in base["mass_msun"].items():
         np.testing.assert_allclose(fine["mass_msun"][family], mass, rtol=1.e-11, atol=0)
-    return dict(cases=cases, native=parent, bends=list(bends(radii, parent, cases)))
+    result = dict(cases=cases, native=parent, bends=list(bends(radii, parent, cases)))
+    if view is not None:
+        from rar_zoom_octants import compare as compare_octants
+        result["octants"] = {}
+        native_gas = parent["octants"]
+        for name, case in cases.items():
+            row = compare_octants(case,view["inclination_deg"],view["indices"])
+            relative = row["frames"]["relative"]
+            # Q - gas = (Q - reconstructed CDM) + (CDM - native) - (gas - native).
+            row.update(full_minus_native_kms=None,qumond_minus_gas_kms=None)
+            if native_gas["gas_minus_native_kms"] is not None and relative["q_minus_full_kms"] is not None:
+                offset = relative["full"]["bend_kms"]-native_gas["native_gravity"]["bend_kms"]
+                gap = relative["qumond"]["bend_kms"]-native_gas["gas"]["total"]["bend_kms"]
+                np.testing.assert_allclose(gap,relative["q_minus_full_kms"]+offset-native_gas["gas_minus_native_kms"],
+                                           atol=1e-10,rtol=1e-12)
+                row.update(full_minus_native_kms=offset,qumond_minus_gas_kms=gap)
+            result["octants"][name] = row
+    return result
 
 
 if __name__ == "__main__":
@@ -103,10 +141,12 @@ if __name__ == "__main__":
     cli.add_argument("--level", type=int, required=True)
     cli.add_argument("--mesh", type=int, required=True)
     cli.add_argument("--radii-kpc", type=float, nargs="+", required=True)
+    cli.add_argument("--gas-view",type=Path,help="JSON with inclination_deg, indices and systemic_kms")
     args = cli.parse_args()
     if args.output.exists():
         raise FileExistsError(args.output)
-    data = compare(args.snapshot, args.center, args.level, args.mesh, args.radii_kpc, args.normal, args.major)
+    data = compare(args.snapshot, args.center, args.level, args.mesh, args.radii_kpc, args.normal, args.major,
+                   view=json.loads(args.gas_view.read_text()) if args.gas_view else None)
     payload = json.dumps(data, allow_nan=False, indent=2)
     with args.output.open("x") as stream:
         stream.write(payload)

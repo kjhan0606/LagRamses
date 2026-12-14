@@ -257,3 +257,50 @@ field entering the QUMOND source.
 The [tests](../tests/test_zoom_octants.py) exercise an asymmetric
 synthetic halo and a direct periodic solve. No observed gas velocity
 or completed cosmological zoom enters the tests.
+
+## Native gas velocities at the same 24 locations
+
+The [cutout comparison](tools/rar_zoom_cutout_compare.py) accepts
+`--gas-view VIEW.json` in addition to the registered centre, disc normal,
+major axis, radii and mesh. For example, a view for three consecutive
+radii could contain
+
+```json
+{"indices":[0,1,2],"inclination_deg":55.1,"systemic_kms":[0,0,0]}
+```
+
+Replace the example bulk motion with the Cartesian peculiar velocity
+of the galaxy in km/s. The indices refer to the supplied physical
+radii in increasing order. Register all choices before comparing
+models. The disc normal fixes positive rotation and the major axis
+fixes azimuth zero. For unit normal z and major axis x, the sightline
+is sin(i) times z cross x plus cos(i) times z.
+
+At the eight azimuths per ring, read gas density, Cartesian momentum,
+total energy and the native force from exactly the same AMR leaves.
+Use only snapshots compatible with the ideal Euler energy reader.
+Subtract bulk velocity before projecting gas velocities. The three
+signed contributions are v_phi cos(theta) sin(i), v_R sin(theta) sin(i)
+and v_z cos(i). Their sum must equal the Cartesian projection. Report
+the alternating velocity and the log-radius bend separately for each
+component. Compare point values with equal angular weights. No H I
+emission, beam averaging, or pressure correction enters the measurement.
+
+For each cutout, decompose the signed QUMOND minus gas bend as
+(QUMOND minus reconstructed CDM total) plus (reconstructed CDM total
+minus native gravity) minus (gas minus native gravity). The second
+term includes force sampling, centre subtraction and boundary choices.
+The third includes the actual gas dynamics and any mismatch between
+the stored force and velocity epochs. The analysis requires 24 distinct
+native leaves away from the centre and positive inward accelerations
+for all three gravity predictions. Unsupported comparisons are null.
+Raw diagnostics remain available. Distinct leaves alone do not prove
+resolution convergence. Verify the force epoch and physical source
+budget before interpreting a snapshot.
+
+The QUMOND calculation uses the baryons from the input snapshot.
+The gas velocity is a single measured field from the input run.
+The decomposition does not predict gas evolved under QUMOND.
+[Tests](../tests/test_zoom_octants.py) cover a synthetic HDF5 snapshot,
+all three cutout geometries, vertical and in-plane velocity harmonics,
+bulk translations and unresolved samples.
