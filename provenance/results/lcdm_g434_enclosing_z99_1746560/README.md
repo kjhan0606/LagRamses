@@ -129,3 +129,31 @@ mentions z49. The GRAFIC header supplies the epoch. The [preflight](reader_17469
 measured a mean gas contrast of 1.54e-13 over 16,777,216 cells against
 a tolerance of 2.07e-9. All signed cross powers were positive. The
 preflight precedes RAMSES initialization and cannot measure leaf corrections.
+
+## Completed lagRamses initialization
+
+[Grammar job 1746923](reader_1746923/accounting.txt) finished in 21 min
+47 s with exit 0:0. The code read a = 0.01, checked the baryon fraction
+and completed the FFTW base solve and fine multigrid. The first coarse
+step included eight fine steps and reached a printed a = 0.01108.
+The [run](reader_1746923/COMPLETE) produced no snapshots or backups.
+The original log is gzip compressed. Decompress before checking the
+[artifact hashes](reader_1746923/artifacts.sha256).
+
+The [final initialization pass](reader_1746923/reader_density_check.json)
+had 56,748,992 level-12 leaf cells, a distinct population from the
+54,186,424 marked cells. The minimum level-12 contrast was −0.61350310
+in both the full input and the reader to eight decimal places.
+All five levels had zero nonpositive leaf densities, zero positive
+subthreshold leaves and zero added mass. The
+[density summary](reader_1746923/density_floor_summary.json) records
+no nonfinite detections across initialization passes. These checks
+support the z99 start for further testing. They do not measure final
+particle membership, force convergence or feedback sensitivity.
+
+The build used [update_time.f90](https://github.com/kjhan0606/LagRamses/blob/cf884fa/patch/cuRamses/update_time.f90#L320).
+The fine-step format 779 prints potential energy under Ekin_tot and
+kinetic energy under Epop_tot. Read the main-step line instead. At step
+one the potential, kinetic and internal energies were −1.74e-8, 1.13e-8
+and 4.42e-12 in code units. One coarse step cannot establish long-term
+conservation. Cooling, enrichment, star formation and AGN were off.

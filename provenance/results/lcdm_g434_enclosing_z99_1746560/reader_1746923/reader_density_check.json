@@ -1,0 +1,65 @@
+{
+  "levels": [
+    {
+      "level": 8,
+      "full_min_delta": -0.31976601481437683,
+      "reader_min_delta": -0.31976602274516763,
+      "marked_nonpositive": 0,
+      "full_nonpositive": 0,
+      "active_nonpositive": 0,
+      "leaf_nonpositive": 0,
+      "leaves": 16736572,
+      "leaf_positive_below_floor": 0,
+      "leaf_added_mass_msun": 0.0
+    },
+    {
+      "level": 9,
+      "full_min_delta": -0.32708922028541565,
+      "reader_min_delta": -0.2933256746886861,
+      "marked_nonpositive": 0,
+      "full_nonpositive": 0,
+      "active_nonpositive": 0,
+      "leaf_nonpositive": 0,
+      "leaves": 136722,
+      "leaf_positive_below_floor": 0,
+      "leaf_added_mass_msun": 0.0
+    },
+    {
+      "level": 10,
+      "full_min_delta": -0.3947431147098541,
+      "reader_min_delta": -0.35220254366444304,
+      "marked_nonpositive": 0,
+      "full_nonpositive": 0,
+      "active_nonpositive": 0,
+      "leaf_nonpositive": 0,
+      "leaves": 432708,
+      "leaf_positive_below_floor": 0,
+      "leaf_added_mass_msun": 0.0
+    },
+    {
+      "level": 11,
+      "full_min_delta": -0.47870680689811707,
+      "reader_min_delta": -0.47870681470951737,
+      "marked_nonpositive": 0,
+      "full_nonpositive": 0,
+      "active_nonpositive": 0,
+      "leaf_nonpositive": 0,
+      "leaves": 1504232,
+      "leaf_positive_below_floor": 0,
+      "leaf_added_mass_msun": 0.0
+    },
+    {
+      "level": 12,
+      "full_min_delta": -0.613503098487854,
+      "reader_min_delta": -0.6135031039176707,
+      "marked_nonpositive": 0,
+      "full_nonpositive": 0,
+      "active_nonpositive": 0,
+      "leaf_nonpositive": 0,
+      "leaves": 56748992,
+      "leaf_positive_below_floor": 0,
+      "leaf_added_mass_msun": 0.0
+    }
+  ],
+  "scope": "Final initialization pass. Marked, active and leaf sets differ. Extrema cannot establish spatial registration or evolved halo membership."
+}
