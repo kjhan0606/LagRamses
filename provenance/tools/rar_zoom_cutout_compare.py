@@ -11,6 +11,50 @@ from rar_zoom_ring_forces import leaf_forces, radial_support
 from rar_zoom_source import M_PER_KPC, extract, forces, polar_total
 
 
+def shape_control(radii, positive_heights, fields):
+    """Minimum polar error for one potential axis ratio per radius across heights."""
+    r = np.asarray(radii,float)[None,:]
+    z = np.asarray(positive_heights,float)[:,None]
+    if (r.size == 0 or z.size < 2 or not fields or not np.all(np.diff(z[:,0])>0)
+            or not np.all(np.isfinite(r) & (r>0)) or not np.all(np.isfinite(z) & (z>0))):
+        raise ValueError("Need positive radii and at least two distinct positive heights")
+    shape = (len(fields),z.size,r.size)
+    radial = np.array([v["radial_mean_m_s2"] for v in fields.values()],float)
+    restoring = np.array([v["restoring_mean_m_s2"] for v in fields.values()],float)
+    if radial.shape != shape or restoring.shape != shape or not np.isfinite([radial,restoring]).all():
+        raise ValueError("Invalid force tables for potential shape")
+    u = radial * (z/np.hypot(r,z))
+    v = restoring * (r/np.hypot(r,z))
+
+    def bounds(lo,hi,bottom,top):
+        # At height i, |v-alpha*u| <= e for some values in the rectangle
+        # iff (bottom-e)/hi <= alpha <= (top+e)/lo, with alpha=1/q^2.
+        if np.min(lo)<=0 or np.min(bottom)<=0:
+            return None
+        pairs = (bottom[:,None]*lo[None,:]-hi[:,None]*top[None,:])/(hi[:,None]+lo[None,:])
+        i,j = np.unravel_index(np.argmax(pairs),pairs.shape)
+        error = max(0.,float(pairs[i,j]))
+        lower = max(0.,float(np.max((bottom-error)/hi)))
+        upper = float(np.min((top+error)/lo))
+        return dict(min_peak_error_m_s2=error,
+                    limiting_heights_kpc=[float(z[i,0]),float(z[j,0])] if error else None,
+                    inverse_q_squared_range=[min(lower,upper),max(lower,upper)])
+
+    rows = []
+    for k,radius in enumerate(r[0]):
+        x,y = u[:,:,k],v[:,:,k]
+        trials = {}
+        for name,a,b in zip(fields,x,y,strict=True):
+            fit = bounds(a,a,b,b)
+            if fit is not None:
+                fit["q_by_height"] = np.sqrt(a/b).tolist()
+            trials[name] = fit
+        envelope = bounds(x.min(axis=0),x.max(axis=0),y.min(axis=0),y.max(axis=0))
+        rows.append(dict(radius_kpc=float(radius),by_reconstruction=trials,
+                         independent_component_envelope=envelope))
+    return rows
+
+
 def mirror_support(cells, center, box):
     """Check leaf identity across all azimuths at fixed radius and absolute height."""
     mid = len(cells)//2
@@ -203,6 +247,13 @@ def compare(snapshot, center, level, mesh, radii, normal, major, *, view=None, f
             same_sign_and_separate_leaves=(agree & separate).tolist(),
             same_nonzero_sign=((gaps.min(axis=0)>0)|(gaps.max(axis=0)<0)).tolist(),
             min_abs_m_s2=np.min(abs(gaps),axis=0).tolist())
+    if len(heights)>=5:
+        positive = heights[len(heights)//2+1:]
+        result["polar_gap"]["potential_shape"] = {
+            model: shape_control(radii,positive,{
+                key:case["polar_excess"]["fields"][model] for key,case in cases.items()
+            }) for model in ("qumond","halo")
+        }
     if view is not None:
         from rar_zoom_octants import compare as compare_octants
         result["octants"] = {}

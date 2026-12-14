@@ -545,3 +545,46 @@ all azimuths. No independence across radii or heights follows. Coarse
 leaf sampling and differences in the force epoch can bias the native
 comparison even on disjoint planes. Gas or stellar motions
 would require a separate dynamical model to infer both force components.
+
+## Can a flattened potential reproduce the polar signal?
+
+A nonzero polar component also occurs for a flattened halo. For an
+axisymmetric excess potential F(R² + z²/q²) aligned with the disc, both
+force components contain the same derivative of F. At positive z define
+
+    u = z E_R / hypot(R,z)
+    v = R E_z / hypot(R,z)
+    alpha = 1/q².
+
+The polar component is v − u. The flattened model requires v = alpha u.
+Here q describes equipotential surfaces. No density axis ratio is inferred.
+The comparison allows a separate alpha at each R and arbitrary amplitudes
+at every height. A single physical potential with fixed q obeys stronger
+conditions. Even a perfect fit here need not give a positive halo density.
+
+For at least two positive heights, polar_gap.potential_shape stores the
+minimum peak absolute error in v at fixed u, in m/s², per cylindrical
+radius for both reconstructed excesses. Separate fits use base, wide and
+fine cutouts. The diagnostic also allows independent ranges [L,H] in u
+and [B,T] in v spanning the three reconstructions at each height. For an
+error tolerance e, compatibility requires a common positive alpha with
+
+    (B_i − e)/H_i <= alpha <= (T_i + e)/L_i
+
+at every height i. Intersection gives the exact minimum
+
+    e_min = max(0, max_ij (B_i L_j − H_i T_j)/(L_j + H_i)).
+
+The output records the limiting heights and feasible alpha interval at
+the minimum. A nonpositive inward or restoring component leaves the
+affected fit undefined. The rectangular ranges permit unphysical mixing
+between reconstructions and omit errors common to all meshes. The result
+is a sensitivity diagnostic. No statistical confidence or convergence
+claim follows. Native total forces lack an independent baryonic
+decomposition and are excluded from the shape fit.
+
+For the Kuzmin example E_z/E_R = (z+b)/R, so q² = z/(z+b). A single
+height can be mimicked exactly while two distinct heights require
+different q at fixed R. A halo with varying flattening, a misaligned
+disc or a tidal field can evade the constant-shape test. Compare the
+same diagnostic on reconstructed CDM before interpreting any residual.

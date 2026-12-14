@@ -101,6 +101,8 @@ class ZoomSource(unittest.TestCase):
         self.assertFalse(np.any(raised["polar_gap"]["same_sign_and_separate_leaves"]))
         self.assertTrue(all(not ring["separate_planes_and_center"] for row in off["support"] for ring in row))
         gap = raised["polar_gap"]
+        self.assertEqual(set(gap["potential_shape"]),{"qumond","halo"})
+        self.assertEqual(len(gap["potential_shape"]["halo"]),5)
         self.assertEqual(np.shape(gap["same_nonzero_sign"]),(2,5))
         for key, case in raised["cases"].items():
             self.assertEqual(case["fields"],out["cases"][key]["fields"])
@@ -177,6 +179,64 @@ class ZoomSource(unittest.TestCase):
         np.testing.assert_allclose(out["qumond"]["polar_mean_m_s2"],expected[3:,:,0],atol=0.)
         with self.assertRaisesRegex(ValueError,"symmetric"):
             src.polar_excess(r,[-.4,0.,.2],er,ez)
+
+        from rar_zoom_cutout_compare import shape_control
+        for model in ("qumond","halo"):
+            rows = shape_control(r,h[3:],{"base":out[model]})
+            for row in rows:
+                fit = row["by_reconstruction"]["base"]
+                if model == "halo":
+                    np.testing.assert_allclose(fit["q_by_height"],1.)
+                    self.assertLess(fit["min_peak_error_m_s2"],1.e-15)
+                else:
+                    np.testing.assert_allclose(fit["q_by_height"],np.sqrt(h[3:]/(h[3:]+1)))
+                    self.assertGreater(fit["min_peak_error_m_s2"],0.)
+
+    def test_shape_minimax_and_box(self):
+        from rar_zoom_cutout_compare import shape_control
+        z = np.array([.5,1.,2.])
+        def field(u,v):
+            return dict(radial_mean_m_s2=(np.hypot(1,z)*u/z)[:,None],
+                        restoring_mean_m_s2=(np.hypot(1,z)*v)[:,None])
+        def fit(**fields):
+            return shape_control([1.],z,fields)[0]
+        # A flattened potential has nonzero polar force and constant q.
+        flat = field(np.array([1.,2.,3.]),np.array([4.,8.,12.]))
+        f = fit(base=flat)["by_reconstruction"]["base"]
+        np.testing.assert_allclose(f["q_by_height"],.5)
+        self.assertLess(f["min_peak_error_m_s2"],1.e-14)
+        base = field([1.,2.,3.],[1.,6.,6.])
+        alt = field([1.,2.,3.],[2.,5.,6.])
+        row = fit(base=base,wide=alt)
+        # The active pair changes from heights 1,2 to heights 2,3 in the box.
+        self.assertAlmostEqual(row["by_reconstruction"]["base"]["min_peak_error_m_s2"],4/3)
+        box = row["independent_component_envelope"]
+        self.assertAlmostEqual(box["min_peak_error_m_s2"],.6)
+        np.testing.assert_allclose(box["inverse_q_squared_range"],[2.2]*2)
+        overlap = fit(base=base,wide=field([1.,2.,3.],[3.,2.,6.]))
+        self.assertAlmostEqual(overlap["independent_component_envelope"]["min_peak_error_m_s2"],0.)
+        bad = fit(base=base,wide=field([0.,2.,3.],[1.,6.,6.]))
+        self.assertIsNone(bad["independent_component_envelope"])
+        self.assertIsNone(bad["by_reconstruction"]["wide"])
+
+    def test_shape_against_linear_program(self):
+        from scipy.optimize import linprog
+        from rar_zoom_cutout_compare import shape_control
+        rng = np.random.default_rng(153)
+        heights = np.arange(1.,7.)
+        for _ in range(12):
+            x,y = rng.uniform(.2,4.,(2,3,6))
+            fields = {i:dict(radial_mean_m_s2=(np.hypot(1,heights)*a/heights)[:,None],
+                             restoring_mean_m_s2=(np.hypot(1,heights)*b)[:,None])
+                      for i,(a,b) in enumerate(zip(x,y))}
+            fit = shape_control([1.],heights,fields)[0]["independent_component_envelope"]
+            lhs = np.column_stack([np.r_[x.min(axis=0),-x.max(axis=0)],-np.ones(12)])
+            rhs = np.r_[y.max(axis=0),-y.min(axis=0)]
+            lp = linprog([0,1],A_ub=lhs,b_ub=rhs,bounds=(0,None))
+            self.assertTrue(lp.success)
+            self.assertAlmostEqual(lp.fun,fit["min_peak_error_m_s2"],places=10)
+            for alpha in fit["inverse_q_squared_range"]:
+                self.assertTrue(np.all(lhs@[alpha,lp.fun] <= rhs+1.e-10))
 
     def test_vertical_projection_on_rotated_disc(self):
         n = 32
