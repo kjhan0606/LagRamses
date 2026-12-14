@@ -130,6 +130,22 @@ The quick switches override conflicting values
 from the advanced editor and are recorded in the generated namelist comment.
 `mkrun.py` continues to ask for cosmology, resolution, IC and output choices.
 
+### Conservative gas entropy limiter
+
+For periodic 3-D gas runs, `hydro_entropy_limit=.true.` in
+`&HYDRO_PARAMS` enables the conservative Euler entropy limiter. Both namelist
+generators accept `--hydro-entropy-limit` and set `gpu_hydro=.false.`.
+The option defaults to off. It requires `SOLVER=hydro`, `NENER=0`,
+`scheme='muscl'`, `beta_fix=0` and `eeos_poly_coeff=0`, with isothermal
+gas, SGS and relative dust dynamics off. Other GPU solvers remain selectable.
+
+The limiter checks thermal energy and a local entropy bound after the face
+update. It applies a shared MUSCL/LLF flux blend to mass, momentum, total
+energy and advected fields, including fine-to-coarse reflux. Gravity,
+cooling, feedback and radiation-matter exchange still act after the
+Euler check. If the flux trials cannot admit the state, the run stops with
+the coarse step and level in the error message.
+
 ### Matching compile-time options
 
 Build in a separate clean build tree for each field/physics profile. Changing

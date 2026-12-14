@@ -1520,6 +1520,8 @@ def generate_run(ui=None, write_text=save_text, simple_options=None):
     simple_options = dict(DEFAULT_SIMPLE_OPTIONS if simple_options is None else simple_options)
     forced_mode = simple_options.pop('run_mode', None)
     explicit_mode = forced_mode
+    if simple_options.get('dmo') and simple_options.get('hydro_entropy_limit'):
+        raise ValueError('--hydro-entropy-limit requires a hydro run.')
     if simple_options.get('dmo') and simple_options.get('nspecies') == 'basic':
         raise ValueError("DMO has no gas chemistry; omit --nspecies for a DMO run.")
     if simple_options.get('grackle_data_file') and simple_options.get('nspecies') != 'basic':
@@ -1549,7 +1551,7 @@ def generate_run(ui=None, write_text=save_text, simple_options=None):
         ('comparison_ccsn', ('LC18 ordinary CCSN + AGB/SNIa/RT/dust comparison (13--120 Msun)',)),
     ])
     if forced_mode is None and any(simple_options.get(key) for key in
-                                   ('no_dust', 'no_ray', 'no_uvb', 'no_agn', 'nspecies')):
+                                   ('no_dust', 'no_ray', 'no_uvb', 'no_agn', 'nspecies', 'hydro_entropy_limit')):
         forced_mode = 'hydro'
         # Physics-only shortcuts imply a gas run. Keep that mode pinned even
         # if the advanced editor later changes the hydro flag.
@@ -1563,7 +1565,7 @@ def generate_run(ui=None, write_text=save_text, simple_options=None):
         mode = ask_choice('\n=== Run mode ===', run_modes, 'dmo')
     if mode in ('comparison', 'comparison_parallel', 'comparison_ccsn'):
         if any(simple_options.get(key) for key in
-               ('no_dust', 'no_ray', 'no_uvb', 'no_agn', 'nspecies', 'grackle_data_file')):
+               ('no_dust', 'no_ray', 'no_uvb', 'no_agn', 'nspecies', 'grackle_data_file', 'hydro_entropy_limit')):
             raise ValueError('Simple physics switches apply to cosmological DMO/hydro runs, not fixed comparison profiles.')
         return generate_comparison(name, outdir, ui, write_text, parallel=(mode != 'comparison'),
                                    ccsn=(mode == 'comparison_ccsn'))
@@ -1859,7 +1861,8 @@ def generate_run(ui=None, write_text=save_text, simple_options=None):
     elif explicit_mode == 'hydro':
         quick.append('--hydro')
     for key, flag in (('no_dust', '--no-dust'), ('no_ray', '--no-ray'),
-                      ('no_uvb', '--no-uvb'), ('no_agn', '--no-agn')):
+                      ('no_uvb', '--no-uvb'), ('no_agn', '--no-agn'),
+                      ('hydro_entropy_limit', '--hydro-entropy-limit')):
         if simple_options.get(key):
             quick.append(flag)
     if simple_options.get('nspecies'):
@@ -2202,12 +2205,16 @@ def main(argv=None):
                         help='Disable the whole sink module, including non-AGN sinks, accretion, jets and sink IR feedback')
     parser.add_argument('--nspecies', choices=('basic',),
                         help='Select the basic nine-species Grackle non-equilibrium network')
+    parser.add_argument('--hydro-entropy-limit', action='store_true',
+                        help='Use conservative entropy limiting with CPU gas hydro')
     parser.add_argument('--grackle-data-file',
                         help='Grackle HDF5 rate/UV table for --nspecies basic')
     args = parser.parse_args(argv)
     if args.gui and args.mode == 'cli':
         parser.error('--gui conflicts with --mode cli')
 
+    if args.dmo and args.hydro_entropy_limit:
+        parser.error('--hydro-entropy-limit requires a hydro run')
     if args.dmo and args.nspecies:
         parser.error('--dmo and --nspecies basic are incompatible')
     if args.dmo and args.grackle_data_file:
@@ -2217,6 +2224,7 @@ def main(argv=None):
     simple_options = {
         'run_mode': 'dmo' if args.dmo else ('hydro' if args.hydro else None),
         'dmo': args.dmo,
+        'hydro_entropy_limit': args.hydro_entropy_limit,
         'no_dust': args.no_dust,
         'no_ray': args.no_ray,
         'no_uvb': args.no_uvb,

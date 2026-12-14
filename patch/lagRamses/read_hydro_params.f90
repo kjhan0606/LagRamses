@@ -66,7 +66,7 @@ subroutine read_hydro_params(nml_ok)
 #if NENER>0
        & ,gamma_rad &
 #endif
-       & ,pressure_fix,beta_fix,scheme,riemann
+       & ,pressure_fix,beta_fix,scheme,riemann,hydro_entropy_limit
   namelist/refine_params/x_refine,y_refine,z_refine,r_refine &
        & ,void_refine,void_refine_min_level &
        & ,void_web_refine,void_web_env_level &
@@ -270,6 +270,22 @@ subroutine read_hydro_params(nml_ok)
   rewind(1)
   read(1,NML=physics_params,END=105)
 105 continue
+  if(hydro_entropy_limit)then
+#ifdef SOLVERmhd
+     if(myid==1)write(*,*)'ERROR: hydro_entropy_limit requires SOLVER=hydro'
+     nml_ok=.false.
+#else
+     if(ndim/=3.or.nener/=0.or.nboundary/=0.or.scheme/='muscl'.or. &
+          gpu_hydro.or.isothermal.or.dust_relative_motion.or.use_sgs.or. &
+          beta_fix/=0._dp.or.eeos_poly_coeff/=0._dp)then
+        if(myid==1)write(*,*)'ERROR: hydro_entropy_limit needs periodic 3-D CPU MUSCL gas, NENER=0, '// &
+             'isothermal/relative dust/SGS off and beta_fix=eeos_poly_coeff=0'
+        nml_ok=.false.
+     else
+        if(myid==1)write(*,*)' Hydro entropy limiter: conservative MUSCL/LLF face correction'
+     endif
+#endif
+  endif
   ! Bondi accretion below uses the RAMSES code-unit convention factG=1 for
   ! non-cosmological runs. Reject a silently inconsistent physical unit set
   ! before the sink source can be evaluated.

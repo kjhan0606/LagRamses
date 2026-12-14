@@ -1021,6 +1021,15 @@ recursive subroutine amr_step(ilevel,icount)
      ! waiting until post-hydro dust growth would transport stale abundances.
      call chimes_prepare_level(ilevel,.true.)
 #endif
+#ifndef SOLVERmhd
+     if(hydro_entropy_limit)then
+        ! Complete child reflux before testing the coarse Euler state.
+        call timer('hydro - rev ghostzones','start')
+        call reverse_hydro_update()
+        call entropy_receive_child_bounds(ilevel)
+        call timer('hydro - godunov','start')
+     endif
+#endif
      call godunov_fine(ilevel)
 #ifdef HYDRO_CUDA
      ! Free hydro mesh from GPU after godunov_fine
@@ -1036,18 +1045,9 @@ recursive subroutine amr_step(ilevel,icount)
      endif
 #endif
 
-     ! Reverse update boundaries
-                               call timer('hydro - rev ghostzones','start')
-#ifdef SOLVERmhd
-     do ivar=1,nvar+3
-#else
-     do ivar=1,nvar
-#endif
-        call make_virtual_reverse_dp(unew(1,ivar),ilevel)
-     end do
-     if(pressure_fix)then
-        call make_virtual_reverse_dp(enew(1),ilevel)
-        call make_virtual_reverse_dp(divu(1),ilevel)
+     if(.not.hydro_entropy_limit)then
+        call timer('hydro - rev ghostzones','start')
+        call reverse_hydro_update()
      endif
 
      ! Set uold equal to unew
@@ -1405,6 +1405,19 @@ recursive subroutine amr_step(ilevel,icount)
   end if
 
 999 format(' Entering amr_step',i1,' for level',i2, '  for a levelmin ',i3)
+
+contains
+
+  subroutine reverse_hydro_update()
+    integer::field
+    do field=1,nvar_all
+       call make_virtual_reverse_dp(unew(1,field),ilevel)
+    enddo
+    if(pressure_fix)then
+       call make_virtual_reverse_dp(enew(1),ilevel)
+       call make_virtual_reverse_dp(divu(1),ilevel)
+    endif
+  end subroutine reverse_hydro_update
 
 end subroutine amr_step
 

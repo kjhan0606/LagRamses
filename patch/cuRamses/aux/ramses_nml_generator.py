@@ -244,6 +244,8 @@ PARAMS = [
              visible_when='hydro==True'),
     ParamDef('difmag',    'real', 0.0,     'HYDRO_PARAMS', S_HYDRO, 'Magnetic diffusivity',
              visible_when='hydro==True'),
+    ParamDef('hydro_entropy_limit','bool',False,'HYDRO_PARAMS', S_HYDRO,
+             'Conservative entropy limiter for periodic 3-D CPU MUSCL gas'),
     ParamDef('pressure_fix','bool',False,  'HYDRO_PARAMS', S_HYDRO, 'Pressure fix for low-p regions',
              visible_when='hydro==True'),
     ParamDef('beta_fix',  'real', 0.0,     'HYDRO_PARAMS', S_HYDRO, 'Beta for pressure fix',
@@ -731,7 +733,7 @@ class ValidationMsg:
 def apply_simple_physics_options(values, *, dmo=False, hydro=False,
                                  no_dust=False, no_ray=False, no_uvb=False,
                                  no_agn=False, nspecies=None,
-                                 grackle_data_file=None):
+                                 grackle_data_file=None, hydro_entropy_limit=False):
     """Expand short run switches into supported low-level namelist fields.
 
     ``nspecies=basic`` selects the existing nine-species Grackle network; it
@@ -752,6 +754,12 @@ def apply_simple_physics_options(values, *, dmo=False, hydro=False,
     if grackle_data_file and nspecies != 'basic':
         raise ValueError("--grackle-data-file requires --nspecies basic.")
 
+    if hydro_entropy_limit:
+        if dmo or not (hydro or result.get('hydro')):
+            raise ValueError("--hydro-entropy-limit requires a hydro run.")
+        set_value('hydro_entropy_limit', True)
+        set_value('gpu_hydro', False)
+
     if dmo:
         for name, value in (
             ('cosmo', True), ('pic', True), ('poisson', True), ('hydro', False),
@@ -767,6 +775,7 @@ def apply_simple_physics_options(values, *, dmo=False, hydro=False,
             ('dust_coagulation', False), ('dust_shattering', False),
             ('dust_sn_shocks', False), ('ir_feedback', False),
             ('cr_enabled', False), ('mhd_enabled', False), ('gpu_hydro', False),
+            ('hydro_entropy_limit', False),
             ('delayed_cooling', False), ('use_sgs', False),
         ):
             set_value(name, value)
@@ -859,6 +868,21 @@ def validate_params(values):
             'mg_dynamic_hybrid is experimental and currently supports the 3-D red/black MG smoother only'))
 
     transport = str(values.get('radiation_transport','none')).strip("'\"")
+    if values.get('hydro_entropy_limit'):
+        def is_zero(name):
+            try:
+                return float(str(values.get(name, 0)).lower().replace('d', 'e')) == 0
+            except (TypeError, ValueError):
+                return False
+
+        scheme = str(values.get('scheme', 'muscl')).strip("'\"")
+        incompatible = ('gpu_hydro', 'mhd_enabled', 'isothermal', 'dust_relative_motion', 'use_sgs')
+        if (not values.get('hydro') or scheme != 'muscl'
+                or any(values.get(key) for key in incompatible)
+                or not all(is_zero(key) for key in ('nboundary', 'beta_fix', 'eeos_poly_coeff'))):
+            msgs.append(ValidationMsg('ERROR',
+                'hydro_entropy_limit needs periodic CPU MUSCL hydro with MHD, isothermal, '
+                'relative dust and SGS off, and beta_fix=eeos_poly_coeff=0. Use NDIM=3, NENER=0.'))
     delayed_model = str(values.get('delayed_cooling_model','first_event_fixed')).strip("'\"").lower()
     if delayed_model not in ('first_event_fixed','legacy_accumulating'):
         msgs.append(ValidationMsg('ERROR',
@@ -1432,9 +1456,10 @@ def format_namelist(values, emit_defaults=False):
             if p.name.lower()=='radiation_transport':
                 val=p.default
             elif (p.name.lower()=='gpu_hydro' and
-                  str(values.get('cooling_method','original')).strip("'\"")=='grackle_neq'):
-                # CUDA builds default to GPU hydro, which does not implement
-                # the Grackle composition closure. Keep this choice explicit.
+                  (values.get('hydro_entropy_limit') or
+                   str(values.get('cooling_method','original')).strip("'\"")=='grackle_neq')):
+                # CUDA builds default to GPU gas hydro. These options
+                # require the CPU gas update.
                 val=False
             elif emit_defaults and p.default is not None:
                 val = p.default
@@ -1857,11 +1882,15 @@ def main():
                         help='Disable the whole sink module, including non-AGN sinks, accretion, jets and sink IR feedback')
     parser.add_argument('--nspecies', choices=('basic',),
                         help='Select the basic nine-species Grackle non-equilibrium network')
+    parser.add_argument('--hydro-entropy-limit', action='store_true',
+                        help='Use conservative entropy limiting with CPU gas hydro')
     parser.add_argument('--grackle-data-file',
                         help='Grackle HDF5 rate/UV table for --nspecies basic')
 
     args = parser.parse_args()
 
+    if args.dmo and args.hydro_entropy_limit:
+        parser.error('--hydro-entropy-limit requires a hydro run')
     if args.dmo and args.nspecies:
         parser.error('--dmo and --nspecies basic are incompatible')
     if args.grackle_data_file and args.dmo:
@@ -1951,6 +1980,7 @@ def main():
     shortcuts = {
         'dmo': args.dmo,
         'hydro': args.hydro,
+        'hydro_entropy_limit': args.hydro_entropy_limit,
         'no_dust': args.no_dust,
         'no_ray': args.no_ray,
         'no_uvb': args.no_uvb,
@@ -1963,6 +1993,8 @@ def main():
         chosen.append('--dmo')
     if args.hydro:
         chosen.append('--hydro')
+    if args.hydro_entropy_limit:
+        chosen.append('--hydro-entropy-limit')
     if args.no_dust:
         chosen.append('--no-dust')
     if args.no_ray:

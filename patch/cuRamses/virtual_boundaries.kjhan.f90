@@ -779,14 +779,34 @@ end subroutine make_virtual_fine_int
 !################################################################
 !################################################################
 !################################################################
+
 subroutine make_virtual_reverse_dp(xx,ilevel)
+  use amr_commons, only: dp,ncoarse,ngridmax,twotondim
+  implicit none
+  integer,intent(in)::ilevel
+  real(dp),intent(inout)::xx(1:ncoarse+ngridmax*twotondim)
+  call make_virtual_reverse_dp_reduce(xx,ilevel,.false.)
+end subroutine make_virtual_reverse_dp
+
+! Minimum reduction uses the same owned/emission map as reflux addition.
+! Give reception cells no contribution with huge(1._dp), rather than zero.
+subroutine make_virtual_reverse_min_dp(xx,ilevel)
+  use amr_commons, only: dp,ncoarse,ngridmax,twotondim
+  implicit none
+  integer,intent(in)::ilevel
+  real(dp),intent(inout)::xx(1:ncoarse+ngridmax*twotondim)
+  call make_virtual_reverse_dp_reduce(xx,ilevel,.true.)
+end subroutine make_virtual_reverse_min_dp
+
+subroutine make_virtual_reverse_dp_reduce(xx,ilevel,take_min)
   use amr_commons
 #include "amr_index.h"
   implicit none
 #ifndef WITHOUTMPI
   include 'mpif.h'
 #endif
-  integer::ilevel
+  integer,intent(in)::ilevel
+  logical,intent(in)::take_min
   real(dp),dimension(1:ncoarse+ngridmax*twotondim)::xx
   ! -------------------------------------------------------------------
   ! This routine communicates virtual boundaries among all cpu's.
@@ -820,9 +840,9 @@ subroutine make_virtual_reverse_dp(xx,ilevel)
 #ifndef WITHOUTMPI
      t1 = MPI_WTIME()
 #endif
-     call make_virtual_reverse_dp_ksec(xx,ilevel)
+     call make_virtual_reverse_dp_ksec_reduce(xx,ilevel,take_min)
 #ifndef WITHOUTMPI
-     if(exchange_method=='auto') call xchg_autotune_update(3, MPI_WTIME()-t1)
+     if(exchange_method=='auto'.and..not.take_min) call xchg_autotune_update(3, MPI_WTIME()-t1)
 #endif
      return
   end if
@@ -891,8 +911,12 @@ subroutine make_virtual_reverse_dp(xx,ilevel)
         do j=1,twotondim
            step=(j-1)*emission(icpu,ilevel)%ngrid
            do i=1,emission(icpu,ilevel)%ngrid
-              xx(ICELL_OF(emission(icpu,ilevel)%igrid(i),j))= &
-                   & xx(ICELL_OF(emission(icpu,ilevel)%igrid(i),j)) + emission(icpu,ilevel)%u(i+step,1)
+              icell=ICELL_OF(emission(icpu,ilevel)%igrid(i),j)
+              if(take_min)then
+                 xx(icell)=min(xx(icell),emission(icpu,ilevel)%u(i+step,1))
+              else
+                 xx(icell)=xx(icell)+emission(icpu,ilevel)%u(i+step,1)
+              endif
            end do
         end do
      end if
@@ -943,8 +967,12 @@ subroutine make_virtual_reverse_dp(xx,ilevel)
       do j=1,twotondim
         step=(j-1)*emission(icpu,ilevel)%ngrid
         do i=1,emission(icpu,ilevel)%ngrid
-           xx(ICELL_OF(emission(icpu,ilevel)%igrid(i),j))= &
-                & xx(ICELL_OF(emission(icpu,ilevel)%igrid(i),j)) + emission(icpu,ilevel)%u(i+step,1)
+           icell=ICELL_OF(emission(icpu,ilevel)%igrid(i),j)
+           if(take_min)then
+              xx(icell)=min(xx(icell),emission(icpu,ilevel)%u(i+step,1))
+           else
+              xx(icell)=xx(icell)+emission(icpu,ilevel)%u(i+step,1)
+           endif
         end do
       end do 
     end if
@@ -955,13 +983,13 @@ subroutine make_virtual_reverse_dp(xx,ilevel)
 
   endif
 
-  if(ordering=='ksection' .and. exchange_method=='auto') &
+  if(ordering=='ksection'.and.exchange_method=='auto'.and..not.take_min) &
      call xchg_autotune_update(3, MPI_WTIME()-t1)
 #endif
 
 111 format('   Entering make_virtual_reverse for level ',I2)
 
-end subroutine make_virtual_reverse_dp
+end subroutine make_virtual_reverse_dp_reduce
 !################################################################
 !################################################################
 !################################################################
@@ -1632,7 +1660,16 @@ end subroutine make_virtual_fine_dp2_ksec
 !################################################################
 !################################################################
 !################################################################
+
 subroutine make_virtual_reverse_dp_ksec(xx,ilevel)
+  use amr_commons, only: dp,ncoarse,ngridmax,twotondim
+  implicit none
+  integer,intent(in)::ilevel
+  real(dp),intent(inout)::xx(1:ncoarse+ngridmax*twotondim)
+  call make_virtual_reverse_dp_ksec_reduce(xx,ilevel,.false.)
+end subroutine make_virtual_reverse_dp_ksec
+
+subroutine make_virtual_reverse_dp_ksec_reduce(xx,ilevel,take_min)
   use amr_commons
   use dynamic_exchange, only: exchange_dp_records
 #include "amr_index.h"
@@ -1640,14 +1677,15 @@ subroutine make_virtual_reverse_dp_ksec(xx,ilevel)
 #ifndef WITHOUTMPI
   include 'mpif.h'
 #endif
-  integer::ilevel
+  integer,intent(in)::ilevel
+  logical,intent(in)::take_min
   real(dp),dimension(1:ncoarse+ngridmax*twotondim)::xx
   ! -------------------------------------------------------------------
   ! Adaptive reverse ghost-zone exchange for double precision.
   ! Packs reception data with metadata and uses the selected backend,
-  ! then accumulates (+=) into owner's emission grids.
+  ! then reduces into owner's emission grids.
   ! -------------------------------------------------------------------
-  integer::icpu,i,j,idx,ntotal,nrecv,nprops_ksec,sender,eidx,igrid,exchange_backend
+  integer::icpu,i,j,idx,ntotal,nrecv,nprops_ksec,sender,eidx,igrid,exchange_backend,icell
   real(dp),allocatable::sendbuf(:,:),recvbuf(:,:)
   integer,allocatable::dest_cpu(:)
 
@@ -1686,15 +1724,19 @@ subroutine make_virtual_reverse_dp_ksec(xx,ilevel)
      eidx   = nint(recvbuf(twotondim+2, i))
      igrid  = emission(sender, ilevel)%igrid(eidx)
      do j = 1, twotondim
-        xx(ICELL_OF(igrid,j)) = &
-             & xx(ICELL_OF(igrid,j)) + recvbuf(j, i)
+        icell=ICELL_OF(igrid,j)
+        if(take_min)then
+           xx(icell)=min(xx(icell),recvbuf(j,i))
+        else
+           xx(icell)=xx(icell)+recvbuf(j,i)
+        endif
      end do
   end do
 
   deallocate(sendbuf, dest_cpu, recvbuf)
 #endif
 
-end subroutine make_virtual_reverse_dp_ksec
+end subroutine make_virtual_reverse_dp_ksec_reduce
 !################################################################
 !################################################################
 !################################################################

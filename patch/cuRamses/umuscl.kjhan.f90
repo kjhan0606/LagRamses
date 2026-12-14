@@ -19,7 +19,23 @@
 !  ngrid       => (const)  number of sub-grids
 !  ndim        => (const)  number of dimensions
 ! ----------------------------------------------------------------
+
+! The ordinary kernel retains the same external calling convention.
 subroutine unsplit(uin,gravin,flux,tmp,dx,dy,dz,dt,ngrid,uouter)
+  use amr_parameters
+  use hydro_parameters
+  implicit none
+  integer :: ngrid
+  real(dp) :: dx,dy,dz,dt
+  real(dp) :: uin(nvector,iu1:iu2,ju1:ju2,ku1:ku2,nvar)
+  real(dp) :: gravin(nvector,iu1:iu2,ju1:ju2,ku1:ku2,ndim)
+  real(dp) :: flux(nvector,if1:if2,jf1:jf2,kf1:kf2,nvar,ndim)
+  real(dp) :: tmp(nvector,if1:if2,jf1:jf2,kf1:kf2,2,ndim)
+  real(dp) :: uouter(nvector,2,0:3,0:3,nvar,ndim)
+  call unsplit_hydro_kernel(uin,gravin,flux,tmp,dx,dy,dz,dt,ngrid,uouter,.false.)
+end subroutine unsplit
+
+subroutine unsplit_hydro_kernel(uin,gravin,flux,tmp,dx,dy,dz,dt,ngrid,uouter,pcm_llf)
 #ifdef STELLAR_RADIOACTIVE
   use stellar_radioactive_runtime, only: radioactive_limit_faces
 #endif
@@ -33,6 +49,7 @@ subroutine unsplit(uin,gravin,flux,tmp,dx,dy,dz,dt,ngrid,uouter)
 
   integer ::ngrid
   real(dp)::dx,dy,dz,dt
+  logical,intent(in)::pcm_llf
 
   ! Input states
   real(dp),dimension(1:nvector,iu1:iu2,ju1:ju2,ku1:ku2,1:nvar)::uin 
@@ -88,7 +105,11 @@ subroutine unsplit(uin,gravin,flux,tmp,dx,dy,dz,dt,ngrid,uouter)
   end if
 
   ! Compute TVD slopes
-  call uslope(qin,dq,dx,dt,ngrid)
+  if(pcm_llf)then
+     dq=zero
+  else
+     call uslope(qin,dq,dx,dt,ngrid)
+  endif
 
 
 
@@ -159,7 +180,7 @@ subroutine unsplit(uin,gravin,flux,tmp,dx,dy,dz,dt,ngrid,uouter)
   ! Solve for 1D flux in X direction
   call cmpflxm(qm,iu1+1,iu2+1,ju1  ,ju2  ,ku1  ,ku2  , &
        &       qp,iu1  ,iu2  ,ju1  ,ju2  ,ku1  ,ku2  , &
-       &          if1  ,if2  ,jlo  ,jhi  ,klo  ,khi  , 2,3,4,fx,tx,ngrid)
+       &          if1  ,if2  ,jlo  ,jhi  ,klo  ,khi  , 2,3,4,fx,tx,ngrid,pcm_llf)
   ! Save flux in output array
   do i=if1,if2
   do j=jlo,jhi
@@ -182,7 +203,7 @@ subroutine unsplit(uin,gravin,flux,tmp,dx,dy,dz,dt,ngrid,uouter)
 #if NDIM>1
   call cmpflxm(qm,iu1  ,iu2  ,ju1+1,ju2+1,ku1  ,ku2  , &
        &       qp,iu1  ,iu2  ,ju1  ,ju2  ,ku1  ,ku2  , &
-       &          ilo  ,ihi  ,jf1  ,jf2  ,klo  ,khi  , 3,2,4,fx,tx,ngrid)
+       &          ilo  ,ihi  ,jf1  ,jf2  ,klo  ,khi  , 3,2,4,fx,tx,ngrid,pcm_llf)
   ! Save flux in output array
   do i=ilo,ihi
   do j=jf1,jf2
@@ -206,7 +227,7 @@ subroutine unsplit(uin,gravin,flux,tmp,dx,dy,dz,dt,ngrid,uouter)
 #if NDIM>2
   call cmpflxm(qm,iu1  ,iu2  ,ju1  ,ju2  ,ku1+1,ku2+1, &
        &       qp,iu1  ,iu2  ,ju1  ,ju2  ,ku1  ,ku2  , &
-       &          ilo  ,ihi  ,jlo  ,jhi  ,kf1  ,kf2  , 4,2,3,fx,tx,ngrid)
+       &          ilo  ,ihi  ,jlo  ,jhi  ,kf1  ,kf2  , 4,2,3,fx,tx,ngrid,pcm_llf)
   ! Save flux in output array
   do i=ilo,ihi
   do j=jlo,jhi
@@ -313,7 +334,7 @@ contains
     valid=ieee_is_finite(face(igrackle+8)).and.face(igrackle+8)>=0d0
   end subroutine grackle_close_face
 #endif
-end subroutine unsplit
+end subroutine unsplit_hydro_kernel
 !###########################################################
 !###########################################################
 !###########################################################
@@ -1266,7 +1287,7 @@ end subroutine reconstruct_ppm
 subroutine cmpflxm(qm,im1,im2,jm1,jm2,km1,km2, &
      &             qp,ip1,ip2,jp1,jp2,kp1,kp2, &
      &                ilo,ihi,jlo,jhi,klo,khi, ln,lt1,lt2, &
-     &            flx,tmp,ngrid)
+     &            flx,tmp,ngrid,force_llf)
   use dust_mass_physics, only: dust_composition_enabled,dust_two_size_enabled
 #ifdef SNRT_CHIMES
   use snrt_chimes_runtime, only: chimes_consistent_carriers
@@ -1275,6 +1296,7 @@ subroutine cmpflxm(qm,im1,im2,jm1,jm2,km1,km2, &
   use hydro_parameters
   use const
   implicit none
+  logical,intent(in)::force_llf
 
   integer ::ngrid
   integer ::ln,lt1,lt2
@@ -1346,12 +1368,12 @@ subroutine cmpflxm(qm,im1,im2,jm1,jm2,km1,km2, &
            end do
 #endif          
            ! Solve Riemann problem
-           if(riemann.eq.'acoustic')then
+           if(force_llf.or.riemann.eq.'llf')then
+              call riemann_llf(qleft,qright,fgdnv,ngrid)
+           else if(riemann.eq.'acoustic')then
               call riemann_acoustic(qleft,qright,fgdnv,ngrid)
            else if (riemann.eq.'exact')then
               call riemann_approx  (qleft,qright,fgdnv,ngrid)
-           else if (riemann.eq.'llf')then
-              call riemann_llf     (qleft,qright,fgdnv,ngrid)
            else if (riemann.eq.'hllc')then
               call riemann_hllc    (qleft,qright,fgdnv,ngrid)
            else if (riemann.eq.'hll')then

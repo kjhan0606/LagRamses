@@ -1,6 +1,8 @@
 module hydro_parameters
   use amr_parameters
 
+  logical::hydro_entropy_limit=.false.
+
   integer,parameter::neul=ndim+2
 #ifdef SOLVERmhd
   integer,parameter::nhydro=8

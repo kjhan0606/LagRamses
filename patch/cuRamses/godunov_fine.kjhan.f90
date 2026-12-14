@@ -165,10 +165,76 @@ end module hydro_hybrid_commons
 !###########################################################
 !###########################################################
 !###########################################################
+
+! Periodic CPU Euler entropy trial. Exchange cell coefficients on
+! same-level faces, and scatter accepted integrated fine fluxes
+! to their coarse owners without resetting the parent accumulation.
+module hydro_entropy_limiter
+  use amr_parameters, only: dp
+  use hydro_parameters, only: gamma
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+  implicit none
+  integer :: entropy_pass=0
+  real(dp),allocatable :: entropy_blend(:),prior_blend(:),entropy_bound(:),incoming_bound(:)
+  logical,allocatable :: needs_entropy_refinement(:)
+contains
+  pure real(dp) function thermal(u)
+    real(dp),intent(in)::u(5)
+    thermal=u(5)-.5_dp*sum(u(2:4)**2)/u(1)
+  end function thermal
+
+  pure real(dp) function old_entropy_bound(u)
+    real(dp),intent(in)::u(5)
+    old_entropy_bound=-1._dp
+    if(.not.all(ieee_is_finite(u)).or.u(1)<=0._dp)return
+    old_entropy_bound=thermal(u)/u(1)**gamma
+  end function old_entropy_bound
+
+  pure logical function entropy_admitted(u,bound)
+    real(dp),intent(in)::u(5),bound
+    real(dp)::required,slack
+    entropy_admitted=.false.
+    if(.not.all(ieee_is_finite(u)).or.u(1)<=0._dp.or.bound<0._dp)return
+    required=bound*u(1)**gamma
+    slack=64._dp*epsilon(1._dp)*max(abs(u(5)),required)
+    entropy_admitted=thermal(u)>0._dp.and.thermal(u)+slack>=required
+  end function entropy_admitted
+
+  pure logical function entropy_interior(u,bound)
+    real(dp),intent(in)::u(5),bound
+    real(dp)::required
+    entropy_interior=.false.
+    if(.not.all(ieee_is_finite(u)).or.u(1)<=0._dp.or.bound<0._dp)return
+    required=bound*u(1)**gamma
+    entropy_interior=thermal(u)>=required+64._dp*epsilon(1._dp)*max(abs(u(5)),required)
+  end function entropy_interior
+
+  pure real(dp) function incident_blend(high,low,bound) result(fraction)
+    real(dp),intent(in)::high(5),low(5),bound
+    real(dp)::lower,upper,mid
+    integer::i
+    fraction=-1._dp
+    if(.not.entropy_admitted(low,bound))return
+    lower=0._dp;upper=1._dp
+    fraction=upper
+    if(.not.entropy_interior(low,bound))return
+    do i=1,40
+       mid=(lower+upper)*.5_dp
+       if(entropy_interior(high+mid*(low-high),bound))then
+          upper=mid
+       else
+          lower=mid
+       endif
+    enddo
+    fraction=upper
+  end function incident_blend
+end module hydro_entropy_limiter
+
 subroutine godunov_fine(ilevel)
   use amr_commons
   use hydro_commons
   use hydro_scatter_commons
+  use hydro_entropy_limiter
 #ifdef HYDRO_CUDA
   use cuda_commons
   use hydro_cuda_interface
@@ -182,9 +248,11 @@ subroutine godunov_fine(ilevel)
   ! hydro solver. On entry, hydro variables are gathered from array uold.
   ! On exit, unew has been updated.
   !--------------------------------------------------------------------------
-  integer::i,ivar,igrid,ncache,ngrid,ic
-  integer::nthreads,tid,it
-  type(scatter_buf_t), allocatable :: cpu_scatter_bufs(:)
+  integer::igrid,ncache,ngrid
+  integer::attempt,counts(2),global_counts(2),entropy_status
+#ifndef WITHOUTMPI
+  include 'mpif.h'
+#endif
   interface
      subroutine godfine1(ilevel, jgrid, mgrid, sbuf)
        use hydro_scatter_commons
@@ -233,12 +301,72 @@ subroutine godunov_fine(ilevel)
   else
 #endif
 
+  if(hydro_entropy_limit)then
+     allocate(entropy_blend(0:size(uold,1)),prior_blend(0:size(uold,1)),entropy_bound(size(uold,1)))
+     entropy_blend=0._dp
+     prior_blend=0._dp
+     entropy_bound=-1._dp
+     allocate(needs_entropy_refinement(size(uold,1)))
+     needs_entropy_refinement=.false.
+     entropy_pass=1
+  endif
+
   ! Use critical section path (no scatter buffer) to match SRC FP order
   !$omp parallel do private(igrid,ngrid) schedule(dynamic)
   do igrid=1,ncache,nvector
      ngrid=MIN(nvector,ncache-igrid+1)
      call godfine1(ilevel, igrid, ngrid)
   end do
+  !$omp end parallel do
+
+  if(hydro_entropy_limit)then
+     call entropy_update_counts(ilevel,counts)
+#ifndef WITHOUTMPI
+     call MPI_ALLREDUCE(counts,global_counts,2,MPI_INTEGER,MPI_SUM,MPI_COMM_WORLD,entropy_status)
+#else
+     global_counts=counts
+#endif
+     if(global_counts(2)==0)then
+        do attempt=1,8
+           if(global_counts(1)==0)exit
+           if(attempt>1)then
+              ! Derive the next cell coefficients from the last accepted trial
+              ! fluxes and immutable neighbor coefficients in prior_blend.
+              entropy_pass=3
+              !$omp parallel do private(igrid,ngrid) schedule(dynamic)
+              do igrid=1,ncache,nvector
+                 ngrid=min(nvector,ncache-igrid+1)
+                 call godfine1(ilevel,igrid,ngrid)
+              enddo
+              !$omp end parallel do
+           endif
+           ! Resolve simultaneous restrictions from both owners before using any face.
+           call make_virtual_fine_dp(entropy_blend(1),ilevel)
+           entropy_pass=2
+           !$omp parallel do private(igrid,ngrid) schedule(dynamic)
+           do igrid=1,ncache,nvector
+              ngrid=min(nvector,ncache-igrid+1)
+              call godfine1(ilevel,igrid,ngrid)
+           enddo
+           prior_blend=entropy_blend
+           call entropy_update_counts(ilevel,counts)
+#ifndef WITHOUTMPI
+           call MPI_ALLREDUCE(counts,global_counts,2,MPI_INTEGER,MPI_SUM,MPI_COMM_WORLD,entropy_status)
+#else
+           global_counts=counts
+#endif
+           if(global_counts(2)>0)exit
+        enddo
+     endif
+     entropy_pass=0
+     deallocate(entropy_blend,prior_blend,entropy_bound,needs_entropy_refinement)
+     if(any(global_counts/=0))then
+        if(myid==1)write(*,*)'ERROR: hydro entropy limiter rejected step, level, pending, inadmissible:', &
+             nstep_coarse,ilevel,global_counts
+        call clean_stop
+        return
+     endif
+  endif
 
 #ifdef HYDRO_CUDA
   end if
@@ -246,6 +374,87 @@ subroutine godunov_fine(ilevel)
 
 111 format('  +Entering godunov_fine for level ',i2)
 end subroutine godunov_fine
+
+subroutine entropy_update_counts(ilevel,counts)
+  use amr_commons
+  use hydro_commons
+  use hydro_entropy_limiter
+#include "amr_index.h"
+  implicit none
+  integer,intent(in)::ilevel
+  integer,intent(out)::counts(2)
+  integer::i,ind,cell
+  counts=0
+  !$omp parallel do private(i,ind,cell) reduction(+:counts) schedule(static)
+  do i=1,active(ilevel)%ngrid
+     do ind=1,twotondim
+        cell=ICELL_OF(active(ilevel)%igrid(i),ind)
+        if(son(cell)/=0)cycle
+        needs_entropy_refinement(cell)=.false.
+        if(entropy_bound(cell)<0._dp.or.entropy_blend(cell)<0._dp)then
+           counts(2)=counts(2)+1
+        else if(.not.entropy_admitted(unew(cell,1:5),entropy_bound(cell)))then
+           if(entropy_pass==1)then
+              if(entropy_blend(cell)>0._dp)then
+                 counts(1)=counts(1)+1
+              else
+                 counts(2)=counts(2)+1
+              endif
+           else if(entropy_blend(cell)>=1._dp)then
+              counts(2)=counts(2)+1
+           else
+              counts(1)=counts(1)+1
+              needs_entropy_refinement(cell)=.true.
+           endif
+        else if(entropy_pass==1.and.entropy_blend(cell)>0._dp)then
+           counts(1)=counts(1)+1
+        endif
+     enddo
+  enddo
+end subroutine entropy_update_counts
+
+subroutine entropy_reset_child_bounds(ilevel)
+  use amr_commons
+  use hydro_commons, only: uold
+  use hydro_entropy_limiter, only: incoming_bound
+#include "amr_index.h"
+  implicit none
+  integer,intent(in)::ilevel
+  integer::rank,i,ind,ncopy
+  real(dp),allocatable::previous_bound(:)
+  if(allocated(incoming_bound))then
+     if(size(incoming_bound)/=size(uold,1))call move_alloc(incoming_bound,previous_bound)
+  endif
+  if(.not.allocated(incoming_bound))then
+     allocate(incoming_bound(size(uold,1)))
+     incoming_bound=huge(1._dp)
+     ! Block-indexed AMR capacity growth preserves the cell indices of existing grids.
+     if(allocated(previous_bound))then
+        ncopy=min(size(incoming_bound),size(previous_bound))
+        incoming_bound(1:ncopy)=previous_bound(1:ncopy)
+     endif
+  endif
+  do ind=1,twotondim
+     do i=1,active(ilevel)%ngrid
+        incoming_bound(ICELL_OF(active(ilevel)%igrid(i),ind))=huge(1._dp)
+     enddo
+     do rank=1,ncpu
+        do i=1,reception(rank,ilevel)%ngrid
+           incoming_bound(ICELL_OF(reception(rank,ilevel)%igrid(i),ind))=huge(1._dp)
+        enddo
+     enddo
+  enddo
+end subroutine entropy_reset_child_bounds
+
+subroutine entropy_receive_child_bounds(ilevel)
+  use amr_commons, only: nlevelmax,numbtot
+  use hydro_entropy_limiter, only: incoming_bound
+  implicit none
+  integer,intent(in)::ilevel
+  if(ilevel<nlevelmax)then
+     if(numbtot(1,ilevel+1)>0)call make_virtual_reverse_min_dp(incoming_bound,ilevel)
+  endif
+end subroutine entropy_receive_child_bounds
 !###########################################################
 !###########################################################
 !###########################################################
@@ -265,6 +474,8 @@ subroutine set_unew(ilevel)
 
   if(numbtot(1,ilevel)==0)return
   if(verbose)write(*,111)ilevel
+
+  if(hydro_entropy_limit)call entropy_reset_child_bounds(ilevel)
 
   ! Set unew to uold for myid cells
 !$omp parallel do private(ind,ivar,i,d,u,v,w,e,irad) schedule(dynamic)
@@ -354,16 +565,19 @@ subroutine set_uold(ilevel)
   scale=boxlen/dble(nx_loc)
   dx=0.5d0**ilevel*scale
 
+
   ! Add gravity source terms to unew
   if(poisson)then
      call add_gravity_source_terms(ilevel)
   end if
+
 
   ! Add non conservative pdV terms to unew
   ! for thermal and/or non-thermal energies
   if(pressure_fix.OR.nener>0)then
      call add_pdv_source_terms(ilevel)
   endif
+
 
 #ifdef DUST_DYNAMICS
   if(dust_relative_motion)then
@@ -467,6 +681,8 @@ subroutine set_uold(ilevel)
 111 format('  +Entering set_uold for level ',i2)
 
 end subroutine set_uold
+
+
 !###########################################################
 !###########################################################
 !###########################################################
@@ -725,6 +941,7 @@ end subroutine sub_add_pdv_source_terms
 subroutine godfine1(ilevel, jgrid, mgrid, sbuf)
   use amr_commons
   use hydro_commons
+  use hydro_entropy_limiter
   use hydro_godunov_workspace, only: u1,u2,uloc,uouter,flux,ensure_godunov_workspace
   use hydro_scatter_commons
   use poisson_commons
@@ -766,7 +983,12 @@ subroutine godfine1(ilevel, jgrid, mgrid, sbuf)
   integer::i0,j0,k0,i1,j1,k1,i2,j2,k2,i3,j3,k3,nx_loc,nb_noneigh,nb_noneigh2,nexist
   integer::igridn_tmp
   integer::icell_nbor,idx
-  logical::outer_complete
+  logical::outer_complete,need_llf
+  integer::stencil_cell(nvector,iu1:iu2,ju1:ju2,ku1:ku2)
+  integer::position(3),left(3),right(3),offset(3),cell,axis,side,left_cell,right_cell
+  real(dp)::high(5),low(5),blend,neighbor_entropy,delta_blend
+  real(dp),allocatable,save::low_flux(:,:,:,:,:,:),low_tmp(:,:,:,:,:,:)
+  !$omp threadprivate(low_flux,low_tmp)
   real(dp)::acc_unew(1:nvar),acc_ddivu,acc_denew
   integer::i1min,i1max,j1min,j1max,k1min,k1max
   integer::i2min,i2max,j2min,j2max,k2min,k2max
@@ -781,11 +1003,23 @@ subroutine godfine1(ilevel, jgrid, mgrid, sbuf)
 
   call ensure_godunov_workspace()
   gloc = 0.0d0
+  if(entropy_pass/=0)stencil_cell=0
   ngrid = mgrid
 
   do i=1,ngrid
      ind_grid(i)=active(ilevel)%igrid(jgrid+i-1)
   end do
+
+  if(entropy_pass==3)then
+     need_llf=.false.
+     do i=1,ngrid
+        do ind_son=1,twotondim
+           cell=ICELL_OF(ind_grid(i),ind_son)
+           need_llf=need_llf.or.needs_entropy_refinement(cell)
+        enddo
+     enddo
+     if(.not.need_llf)return
+  endif
 
   oneontwotondim = 1.d0/dble(twotondim)
 
@@ -868,6 +1102,12 @@ subroutine godfine1(ilevel, jgrid, mgrid, sbuf)
         if(ndim>1)j3=1+2*(j1-1)+j2
         if(ndim>2)k3=1+2*(k1-1)+k2
 
+        if(entropy_pass/=0)then
+           do i=1,nexist
+              stencil_cell(ind_exist(i),i3,j3,k3)=ind_cell(i)
+           enddo
+        endif
+
         ! Gather hydro variables
         do ivar=1,nvar
            do i=1,nexist
@@ -923,6 +1163,30 @@ subroutine godfine1(ilevel, jgrid, mgrid, sbuf)
   !-----------------------------------------------
   ! Compute flux using second-order Godunov method
   !-----------------------------------------------
+
+  if(entropy_pass==1)then
+     do k3=1,2
+        do j3=1,2
+           do i3=1,2
+              position=[i3,j3,k3]
+              do i=1,ngrid
+                 cell=stencil_cell(i,i3,j3,k3)
+                 if(son(cell)/=0)cycle
+                 entropy_bound(cell)=min(incoming_bound(cell),old_entropy_bound(uloc(i,i3,j3,k3,1:5)))
+                 do axis=1,3
+                    do side=-1,1,2
+                       offset=position
+                       offset(axis)=offset(axis)+side
+                       neighbor_entropy=old_entropy_bound(uloc(i,offset(1),offset(2),offset(3),1:5))
+                       entropy_bound(cell)=min(entropy_bound(cell),neighbor_entropy)
+                    enddo
+                 enddo
+              enddo
+           enddo
+        enddo
+     enddo
+  endif
+
 #ifdef HYDRO_CUDA
   use_gpu = .false.
   if (gpu_hydro .and. cuda_available .and. hydro_cuda_initialized .and. &
@@ -946,6 +1210,7 @@ subroutine godfine1(ilevel, jgrid, mgrid, sbuf)
 #else
   call unsplit(uloc,gloc,flux,tmp,dx,dx,dx,dtnew(ilevel),ngrid,uouter)
 #endif
+
 
   !------------------------------------------------
   ! Reset flux along direction at refined interface
@@ -978,6 +1243,117 @@ subroutine godfine1(ilevel, jgrid, mgrid, sbuf)
      end do
      end do
   end do
+  if(entropy_pass/=0)then
+     need_llf=.false.
+     do k3=1,2
+        do j3=1,2
+           do i3=1,2
+              do i=1,ngrid
+                 cell=stencil_cell(i,i3,j3,k3)
+                 if(son(cell)/=0)cycle
+                 if(entropy_pass==1)then
+                    high=unew(cell,1:5)+face_increment(flux,i,i3,j3,k3)
+                    if(entropy_admitted(high,entropy_bound(cell)))cycle
+                    entropy_blend(cell)=-1._dp
+                    need_llf=.true.
+                 else if(entropy_pass==2)then
+                    need_llf=need_llf.or.any_incident_blend(i,i3,j3,k3)
+                 else
+                    need_llf=need_llf.or.needs_entropy_refinement(cell)
+                 endif
+              enddo
+           enddo
+        enddo
+     enddo
+     if(need_llf)then
+        if(.not.allocated(low_flux))then
+           allocate(low_flux(nvector,if1:if2,jf1:jf2,kf1:kf2,nvar,ndim))
+           allocate(low_tmp(nvector,if1:if2,jf1:jf2,kf1:kf2,2,ndim))
+        endif
+        call unsplit_hydro_kernel(uloc,gloc,low_flux,low_tmp,dx,dx,dx,dtnew(ilevel),ngrid,uouter,.true.)
+  do idim=1,ndim
+     i0=0; j0=0; k0=0
+     if(idim==1)i0=1
+     if(idim==2)j0=1
+     if(idim==3)k0=1
+     do k3=k3min,k3max+k0
+     do j3=j3min,j3max+j0
+     do i3=i3min,i3max+i0
+        do ivar=1,nvar
+           do i=1,ngrid
+              if(ok(i,i3-i0,j3-j0,k3-k0) .or. ok(i,i3,j3,k3))then
+                 low_flux(i,i3,j3,k3,ivar,idim)=0.0d0
+              end if
+           end do
+        end do
+        if(pressure_fix)then
+        do ivar=1,2
+           do i=1,ngrid
+              if(ok(i,i3-i0,j3-j0,k3-k0) .or. ok(i,i3,j3,k3))then
+                 low_tmp (i,i3,j3,k3,ivar,idim)=0.0d0
+              end if
+           end do
+        end do
+        end if
+     end do
+     end do
+     end do
+  end do
+        if(entropy_pass==1)then
+           do k3=1,2
+              do j3=1,2
+                 do i3=1,2
+                    do i=1,ngrid
+                       cell=stencil_cell(i,i3,j3,k3)
+                       if(entropy_blend(cell)>=0._dp)cycle
+                       high=unew(cell,1:5)+face_increment(flux,i,i3,j3,k3)
+                       low=unew(cell,1:5)+face_increment(low_flux,i,i3,j3,k3)
+                       entropy_blend(cell)=incident_blend(high,low,entropy_bound(cell))
+                    enddo
+                 enddo
+              enddo
+           enddo
+        else if(entropy_pass==3)then
+           do k3=1,2
+              do j3=1,2
+                 do i3=1,2
+                    do i=1,ngrid
+                       cell=stencil_cell(i,i3,j3,k3)
+                       if(.not.needs_entropy_refinement(cell))cycle
+                       entropy_blend(cell)=refine_blend(i,[i3,j3,k3],cell)
+                    enddo
+                 enddo
+              enddo
+           enddo
+           return
+        else
+           do axis=1,3
+              offset=2
+              offset(axis)=3
+              do k3=1,offset(3)
+                 do j3=1,offset(2)
+                    do i3=1,offset(1)
+                       right=[i3,j3,k3]
+                       left=right
+                       left(axis)=left(axis)-1
+                       do i=1,ngrid
+                          left_cell=stencil_cell(i,left(1),left(2),left(3))
+                          right_cell=stencil_cell(i,i3,j3,k3)
+                          blend=max(entropy_blend(left_cell),entropy_blend(right_cell))
+                          delta_blend=blend-max(prior_blend(left_cell),prior_blend(right_cell))
+                          flux(i,i3,j3,k3,:,axis)=delta_blend*(low_flux(i,i3,j3,k3,:,axis)-flux(i,i3,j3,k3,:,axis))
+                          tmp(i,i3,j3,k3,:,axis)=delta_blend*(low_tmp(i,i3,j3,k3,:,axis)-tmp(i,i3,j3,k3,:,axis))
+                       enddo
+                    enddo
+                 enddo
+              enddo
+           enddo
+        endif
+     else if(entropy_pass==2)then
+        return
+     endif
+  endif
+
   !--------------------------------------
   ! Conservative update at level ilevel
   !--------------------------------------
@@ -1026,6 +1402,30 @@ subroutine godfine1(ilevel, jgrid, mgrid, sbuf)
      end do
      end do
   end do
+
+  if(entropy_pass==1)then
+     do i=1,ngrid
+        do axis=1,3
+           do side=0,1
+              if(morton_nbor_grid(ind_grid(i),ilevel,2*axis-1+side)/=0)cycle
+              cell=morton_nbor_cell(ind_grid(i),ilevel,2*axis-1+side)
+              offset=2
+              offset(axis)=1
+              do k3=1,offset(3)
+                 do j3=1,offset(2)
+                    do i3=1,offset(1)
+                       position=[i3,j3,k3]
+                       position(axis)=1+side
+                       left_cell=stencil_cell(i,position(1),position(2),position(3))
+                       if(son(left_cell)/=0)cycle
+                       incoming_bound(cell)=min(incoming_bound(cell),entropy_bound(left_cell))
+                    enddo
+                 enddo
+              enddo
+           enddo
+        enddo
+     enddo
+  endif
 
   !--------------------------------------
   ! Conservative update at level ilevel-1
@@ -1199,6 +1599,81 @@ subroutine godfine1(ilevel, jgrid, mgrid, sbuf)
 !$omp end critical (godunov)
 #endif
 
+
+contains
+  function face_increment(face,l,ix,iy,iz) result(delta)
+    real(dp),intent(in)::face(nvector,if1:if2,jf1:jf2,kf1:kf2,nvar,ndim)
+    integer,intent(in)::l,ix,iy,iz
+    real(dp)::delta(5)
+    delta=(face(l,ix,iy,iz,1:5,1)-face(l,ix+1,iy,iz,1:5,1)) &
+         +(face(l,ix,iy,iz,1:5,2)-face(l,ix,iy+1,iz,1:5,2)) &
+         +(face(l,ix,iy,iz,1:5,3)-face(l,ix,iy,iz+1,1:5,3))
+  end function face_increment
+
+  real(dp) function refine_blend(l,center,c) result(fraction)
+    integer,intent(in)::l,center(3),c
+    real(dp)::d_flux(5,6),adjacent(6),candidate(5),current
+    real(dp)::lower,upper,mid,delta
+    integer::neighbor(3),face(3),direction,side,j,iteration
+    current=prior_blend(c)
+    do direction=1,3
+       do side=0,1
+          j=2*direction-1+side
+          neighbor=center
+          neighbor(direction)=neighbor(direction)+2*side-1
+          adjacent(j)=prior_blend(stencil_cell(l,neighbor(1),neighbor(2),neighbor(3)))
+          face=center
+          face(direction)=face(direction)+side
+          d_flux(:,j)=(1-2*side)*(low_flux(l,face(1),face(2),face(3),1:5,direction) &
+               -flux(l,face(1),face(2),face(3),1:5,direction))
+       enddo
+    enddo
+    lower=current
+    do
+       ! Within each interval between neighbor coefficients all face
+       ! coefficients, and therefore the candidate state, are affine.
+       upper=minval(adjacent,mask=adjacent>lower)
+       upper=min(upper,1._dp)
+       candidate=unew(c,1:5)
+       do j=1,6
+          delta=max(upper,adjacent(j))-max(current,adjacent(j))
+          candidate=candidate+delta*d_flux(:,j)
+       enddo
+       if(entropy_interior(candidate,entropy_bound(c)))exit
+       if(upper==1._dp)then
+          ! Let the final assembled state decide if the endpoint is
+          ! admissible within roundoff. Avoid using negative coefficients.
+          fraction=upper
+          return
+       endif
+       lower=upper
+    enddo
+    do iteration=1,40
+       mid=(lower+upper)*.5_dp
+       candidate=unew(c,1:5)
+       do j=1,6
+          delta=max(mid,adjacent(j))-max(current,adjacent(j))
+          candidate=candidate+delta*d_flux(:,j)
+       enddo
+       if(entropy_interior(candidate,entropy_bound(c)))then
+          upper=mid
+       else
+          lower=mid
+       endif
+    enddo
+    fraction=upper
+  end function refine_blend
+
+  logical function any_incident_blend(l,ix,iy,iz) result(needed)
+    integer,intent(in)::l,ix,iy,iz
+    needed=entropy_blend(stencil_cell(l,ix,iy,iz))>0._dp.or. &
+           entropy_blend(stencil_cell(l,ix-1,iy,iz))>0._dp.or. &
+           entropy_blend(stencil_cell(l,ix+1,iy,iz))>0._dp.or. &
+           entropy_blend(stencil_cell(l,ix,iy-1,iz))>0._dp.or. &
+           entropy_blend(stencil_cell(l,ix,iy+1,iz))>0._dp.or. &
+           entropy_blend(stencil_cell(l,ix,iy,iz-1))>0._dp.or. &
+           entropy_blend(stencil_cell(l,ix,iy,iz+1))>0._dp
+  end function any_incident_blend
 end subroutine godfine1
 !###########################################################
 !###########################################################

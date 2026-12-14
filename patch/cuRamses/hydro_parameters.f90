@@ -1,6 +1,8 @@
 module hydro_parameters
   use amr_parameters
 
+  logical::hydro_entropy_limit=.false.
+
   ! Number of independant variables
 #ifndef NENER
   integer,parameter::nener=0
