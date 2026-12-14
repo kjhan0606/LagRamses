@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
+from rar_zoom_spherical import shape_interval
 from rar_pilot_equal_gbar import GRID, KPC_M, STRIDES, contrast_weights
 
 DIGEST = "5aa666ca0adbbf86e5555e28ca71de2e3830fa1421f56d7d87eddbfbb55e56ec"
@@ -202,6 +203,10 @@ def analyze(table):
     for k,row in enumerate(joint):
         fit = row["density_vs_qumond"]
         witness = np.sqrt((b[k]+fit["halo_m_s2"])*r*KPC_M/1.e6)
+        row["potential_shape"] = {}
+        for label,tolerance in (("spherical_tolerance",fit["min_error_multiplier"]),("one_error",1.)):
+            low,high = bounds(r,data["vqumond"][k],err,tolerance)
+            row["potential_shape"][label] = shape_interval(r,low-b[k],high-b[k])
         row["fixed_pair_gaussian"] = pair_accuracy(data["vqumond"][k],witness,err)
     return dict(ml=ml, radii_kpc=r.tolist(), units="outer minus inner excess in m/s^2", geometry=GEOMETRY,
                 counts={str(t):sum(p["worst_offset_dex"] <= t+1.e-14 for p in pairs) for t in GRID},

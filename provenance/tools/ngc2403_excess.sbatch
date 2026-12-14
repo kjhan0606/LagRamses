@@ -21,7 +21,7 @@ trap 'touch "$root/FAILED"' ERR
 cd "$root"
 mkdir revision
 git -C "$repo" archive "$revision" \
-    provenance/tools/{ngc2403_excess,rar_pilot_equal_gbar,ngc2403_radial_contrast,sparc_baryon_feature_screen}.py provenance/results/ngc2403_external_halo_1324385/rings.csv | tar -x -C revision
+    provenance/tools/{ngc2403_excess,rar_zoom_spherical,rar_pilot_equal_gbar,ngc2403_radial_contrast,sparc_baryon_feature_screen}.py provenance/results/ngc2403_external_halo_1324385/rings.csv | tar -x -C revision
 output=excess.json
 printf '%s\n' "$revision" > revision.txt
 cp "$0" job.sbatch

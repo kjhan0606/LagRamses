@@ -71,4 +71,77 @@ def joint(radii, heights, midplane, radial, restoring):
         p = np.r_[p,proj.ravel()]
         g = np.r_[g,np.ravel(values)]
         out[key] = fit(radius,p,g)
+    out["constant_shape"] = shape_floor(r,midplane,r,h[:,None],radial,restoring)
     return out
+
+
+def shape_interval(r, lower, upper):
+    """Necessary potential-axis ratios from nonnegative density on complete spheroids.
+
+    With m^2=R^2+alpha*z^2 and f=Phi'(m)/m >= 0, Poisson positivity
+    requires m^beta f nondecreasing, beta=(2+alpha)/max(1,alpha).
+    Inputs bracket the equatorial excess acceleration, not its square.
+    """
+    r,lo,hi = (np.asarray(v,float) for v in (r,lower,upper))
+    if (r.ndim!=1 or not len(r) or lo.shape!=r.shape or hi.shape!=r.shape
+            or not np.isfinite([r,lo,hi]).all() or np.any(lo>hi)
+            or r[0]<=0 or np.any(np.diff(r)<=0)):
+        raise ValueError("Invalid equatorial excess intervals")
+    if np.any(hi<0):
+        return dict(status="negative_upper_limit")
+    i,j = np.triu_indices(len(r),1)
+    keep = lo[i]>0
+    i,j = i[keep],j[keep]
+    if np.any(hi[j]==0):
+        return dict(status="vanishing_outer_force")
+    if not len(i):
+        return dict(status="unrestricted",q_min=0.,q_max=None)
+    beta = 1+(np.log(lo[i])-np.log(hi[j]))/np.log1p((r[j]-r[i])/r[i])
+    k = int(np.argmax(beta))
+    b = float(beta[k])
+    result = dict(beta_required=b,limiting_radii_kpc=[float(r[i[k]]),float(r[j[k]])])
+    # Do not declare a violation from roundoff at a vacuum Kepler boundary.
+    if b>3+1.e-10:
+        return dict(result,status="no_constant_shape")
+    b = min(b,3.)
+    return dict(result,status="necessary_interval" if b>1 else "unrestricted",
+                q_min=float(np.sqrt(max(0.,(b-1)/2))),
+                q_max=float(1/np.sqrt(b-2)) if b>2 else None)
+
+
+def shape_floor(r,midplane,R,z,radial,vertical):
+    """Relax the joint fit by ignoring links between distinct off-plane amplitudes."""
+    r,g = np.asarray(r,float),np.asarray(midplane,float)
+    R,z,x,y = np.broadcast_arrays(*[np.asarray(v,float) for v in (R,z,radial,vertical)])
+    if (not R.size or not np.isfinite([R,z,x,y]).all() or np.any(R<=0) or np.any(z<=0)):
+        raise ValueError("Require finite positive off-plane coordinates")
+    def allowed(e):
+        result = shape_interval(r,g-e,g+e)
+        if "q_min" not in result or np.any(x+e<0) or np.any(y+e<0):
+            return None
+        # q^2 = z E_R / (R E_z). If both intervals include zero,
+        # zero amplitude works at any shape. Endpoints q=0,infinity
+        # denote limits only.
+        positive_x,positive_y = x>e,y>e
+        if np.any(positive_x & (y+e==0)) or np.any(positive_y & (x+e==0)):
+            return None
+        a,b = positive_x,positive_y
+        low = np.sqrt(np.max(z[a]*(x[a]-e)/(R[a]*(y[a]+e)),initial=0.))
+        high = np.sqrt(np.min(z[b]*(x[b]+e)/(R[b]*(y[b]-e)),initial=np.inf))
+        low = max(low,result["q_min"])
+        high = min(high,result["q_max"] or np.inf)
+        if low>high:
+            return None
+        return dict(q_min=float(low),q_max=float(high) if np.isfinite(high) else None)
+
+    lo,hi = 0.,float(max(np.max(abs(v)) for v in (g,x,y)))
+    if allowed(0.) is not None:
+        hi = 0.
+    else:
+        for _ in range(50):
+            trial = .5*(lo+hi)
+            if allowed(trial) is None:
+                lo = trial
+            else:
+                hi = trial
+    return dict(component_error_floor_m_s2=lo,feasible_relaxation_m_s2=hi,**allowed(hi))

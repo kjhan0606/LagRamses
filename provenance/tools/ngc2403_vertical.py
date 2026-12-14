@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 
 from ngc2403_lagr_rar import BASE, CM_PER_KPC, M_PER_KPC, read_uniform, trilinear
-from rar_zoom_spherical import fit
+from rar_zoom_spherical import fit, shape_floor
 
 RUNS = {
     "05": ("ngc2403_fr02_uniform512_456162",
@@ -51,7 +51,8 @@ def compare(s,heights,b,q):
                 full=fit(np.r_[radii,r],np.r_[proj,t.ravel()],np.r_[target,radial.ravel()]))
     if fits["with_vertical"]["min_component_error_m_s2"]+1.e-12*np.max(abs(target))<lower.max():
         raise ValueError("Inconsistent spherical fit")
-    return dict(spherical_radii_kpc=s.tolist(),heights_kpc=list(heights),cylindrical_radii_kpc=(s*t).tolist(),
+    shape = shape_floor(s,mid,s*t,np.asarray(heights)[:,None],radial,vertical)
+    return dict(constant_shape=shape,spherical_radii_kpc=s.tolist(),heights_kpc=list(heights),cylindrical_radii_kpc=(s*t).tolist(),
                 midplane_excess_m_s2=mid.tolist(),even_radial_excess_m_s2=radial.tolist(),
                 newtonian_restoring_m_s2=b[2].tolist(),qumond_restoring_m_s2=q[2].tolist(),
                 vertical_excess_m_s2=vertical.tolist(),spherical_vertical_m_s2=(p*mid).tolist(),

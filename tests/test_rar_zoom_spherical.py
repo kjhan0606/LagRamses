@@ -7,7 +7,7 @@ import numpy as np
 from scipy.optimize import linprog
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"provenance/tools"))
-from rar_zoom_spherical import fit, joint
+from rar_zoom_spherical import fit, joint, shape_interval, shape_floor
 
 
 class Spherical(unittest.TestCase):
@@ -16,7 +16,7 @@ class Spherical(unittest.TestCase):
         # A uniform sphere fits the plane. Adding 1.8 units to the
         # vertical force requires at least 1.8/(1+4/5)=1 unit of error.
         out = joint([3.,5.],[4.],[3.,5.],[[3.,6.]],[[5.8,4.8]])
-        for key,expected in zip(out,(0.,1.,1.),strict=True):
+        for key,expected in zip(("midplane","with_vertical","all_components"),(0.,1.,1.),strict=True):
             self.assertAlmostEqual(out[key]["min_component_error_m_s2"],expected)
         self.assertEqual(out["all_components"]["radii_kpc"],[3.,5.,np.hypot(5.,4.)])
 
@@ -48,3 +48,28 @@ class Spherical(unittest.TestCase):
         for p in (0.,-1.,2.,np.nan):
             with self.assertRaises(ValueError):
                 fit([1.],[p],[1.])
+
+    def test_shape_positivity(self):
+        r = np.array([1.,2.,4.])
+        for power in (0.,1.,1.5,2.,2.5):
+            g = r**(-power)
+            info = shape_interval(r,g,g)
+            if power>2:
+                self.assertEqual(info["status"],"no_constant_shape")
+                continue
+            self.assertAlmostEqual(info["q_min"],np.sqrt(power/2))
+            if power>1:
+                self.assertAlmostEqual(info["q_max"],1/np.sqrt(power-1))
+        self.assertEqual(shape_interval(r,[1,0,0],[1,0,0])["status"],"vanishing_outer_force")
+
+    def test_flat_direction_conflicts_with_flat_rotation_curve(self):
+        # A flat rotation curve requires q>=1/sqrt(2). The local
+        # off-plane ratio alone permits q=1/2.
+        args = ([1.,2.],[1.,.5],[1.],[1.],[1.])
+        valid = shape_floor(*args,[2.])
+        self.assertLess(valid["feasible_relaxation_m_s2"],1.e-12)
+        bad = shape_floor(*args,[4.])
+        self.assertGreater(bad["component_error_floor_m_s2"],.05)
+        self.assertAlmostEqual(bad["q_min"],bad["q_max"])
+        zero = shape_floor([1.],[0.],[1.],[1.],[0.],[0.])
+        self.assertIsNone(zero["q_max"])

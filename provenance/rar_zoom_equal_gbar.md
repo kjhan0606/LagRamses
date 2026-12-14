@@ -674,3 +674,49 @@ the resulting pointwise lower bound and three joint spherical fits.
 The test concerns prescribed densities only. Resolution, periodic
 images, baryonic scale heights and non-spherical halo shapes require
 separate controls. No additional simulation outputs are scheduled.
+
+### Density positivity for a constant potential axis ratio
+
+Consider an aligned axisymmetric halo potential Phi(m), with
+m² = R² + alpha z², alpha = 1/q² and f = Phi'(m)/m nonnegative.
+Assume complete spheroids over the sampled range. Poisson's equation gives
+
+    4 pi G rho = (2 + alpha) f + m f' (R² + alpha² z²)/m².
+
+The last geometric factor ranges between 1 and alpha. At the endpoint
+max(1,alpha), density positivity requires m^beta f nondecreasing,
+where beta = (2 + alpha)/max(1,alpha). This condition also suffices
+for nonnegative density on a given shell for differentiable f >= 0.
+No assumption of nonincreasing density enters. The test applies to
+an isolated halo contribution, not to the periodic mean-subtracted
+source in the simulation.
+
+At equatorial radii r_i < r_j with a positive lower force L_i and
+positive upper force H_j, beta must be at least
+
+    1 + log(L_i/H_j) / log(r_j/r_i).
+
+Take the maximum B over all pairs. B > 3 excludes all constant
+shapes, B > 1 requires q² >= (B-1)/2 and B > 2 also requires
+q² <= 1/(B-2). A null upper bound denotes no finite limit.
+Future NGC 2403 speed fits evaluate all pairs at the spherical
+tolerance and at one quoted error around the model speed.
+
+For a numerical illustration take only the last two rings in the
+[256 kpc table](results/ngc2403_external_halo_1324385/rings.csv)
+at M/L 0.5. Convert the lower QUMOND speed at 19.87 kpc and upper
+speed at 20.87 kpc to excess accelerations after subtracting the
+squared baryon speed. At k = 0.004377 the pair gives B = 2.06796
+and approximately 0.73074 <= q <= 3.83588. At k = 1 the pair gives
+B = -1.45913 and no restriction. These values concern two computed
+speeds and a chosen tolerance, not a measurement of halo flattening.
+
+In the vertical and zoom diagnostics, allow one common absolute
+force error per component and intersect the midplane bounds with
+q² = z E_R / (R E_z) at each sampled location. The error floor
+uses independent intervals for the two components and ignores
+amplitude consistency between different locations off the plane.
+It is a necessary bound, not a reconstructed physical potential.
+It does not exclude a halo with changing shape. The idealized
+constant-density and power-law tests include the familiar limit
+q >= 1/sqrt(2) for a flat equatorial rotation curve.
