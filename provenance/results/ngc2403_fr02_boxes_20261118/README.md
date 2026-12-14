@@ -79,3 +79,29 @@ from the previous setting to the next. Off-diagonal comparisons test
 sensitivity to cancellation. The two sequences do not measure a mixed
 mesh and volume effect. An absolute continuum bound cannot be inferred
 from these shifts alone.
+
+### Sensitivity across the 64 native radii
+
+The [force grid job](../../tools/ngc2403_fr02_resolution.sbatch) also
+prepares [a retrospective scan](../../tools/ngc2403_gap_scan.py) of
+three-ring curvature in log acceleration. Each stellar M/L (0.5 or 0.7)
+has 62, 60 and 56 triplets at radial index strides 1, 2 and 4, respectively.
+The 356 rows in the planned native_gaps.csv overlap and cannot count as
+independent measurements. No ranking uses observed velocities.
+
+For each triplet, retain the same numerical setting at all three radii.
+Compare QUMOND against nine photometric NFW profiles at 3.16 Mpc.
+The mesh sequence fixes the box at 64 kpc. The volume sequence fixes
+the cell width at 0.125 kpc. The union contains seven distinct settings
+because the 512 cubed grid in the 64 kpc box belongs to both sequences.
+The nominal halo is fixed across stellar M/L values. Only the baryonic
+force changes with the mesh, volume and adopted M/L.
+
+Matched extrema pair the same setting across gravity models. Crossed
+extrema permit independent settings for each model. The signed margin
+is the endpoint nearest zero for a crossed interval excluding zero by
+more than 1e-12 dex, and zero otherwise. Positive means higher QUMOND
+curvature. The last shifts use the nominal halo and give the change in
+the matched gap from 512 to 1024 cells per side or 192 to 256 kpc.
+The union samples two intersecting sequences, not a factorial design
+or a continuum error bound. This scan has synthetic tests only.
