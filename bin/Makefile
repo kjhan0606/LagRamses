@@ -870,7 +870,7 @@ ifeq ($(PHASE0_STELLAR_ENRICHMENT),1)
 qumond_composite_runtime.o: stellar_enrichment_config.o stellar_native_units.o
 endif
 star_formation.kjhan.o: qumond_composite_particles.o
-amr_step.jaehyun.o: qumond_composite_runtime.o
+amr_step.jaehyun.o: qumond_composite_runtime.o ../patch/lagRamses/bimond_rational.f90
 sink_particle.kjhan.o: poisson_commons.o
 adaptive_loop.jaehyun.o: poisson_commons.o
 cooling_fine.kjhan.o: poisson_commons.o

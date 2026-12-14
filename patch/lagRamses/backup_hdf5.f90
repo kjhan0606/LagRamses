@@ -509,12 +509,12 @@ subroutine bimond_hdf5_identity(grp,writing)
   values=[a0_mond,dble(mond_mu_type),dble(mond_type), &
        units_length,units_density,units_time,boxlen,g_ext_mond]
   if(writing)then
-     call hdf5_write_attr_int(grp,'bimond_nr_schema',1)
+     call hdf5_write_attr_int(grp,'bimond_nr_schema',merge(2,1,bimond_rational))
      call hdf5_write_attr_int(grp,'bimond_twin_matter',merge(1,0,bimond_twin_matter))
      call hdf5_write_attr_1d_dp(grp,'bimond_nr_values',values,size(values))
   else
      call hdf5_read_attr_int_checked(grp,'bimond_nr_schema',schema,status)
-     if(status/=0.or.schema/=1)bad=1
+     if(status/=0.or.schema/=merge(2,1,bimond_rational))bad=1
      call hdf5_read_attr_int_checked(grp,'bimond_twin_matter',twins,status)
      if(status/=0.or.twins/=merge(1,0,bimond_twin_matter))bad=1
      call hdf5_read_attr_1d_dp_checked(grp,'bimond_nr_values',saved,size(saved),status)
@@ -973,6 +973,7 @@ subroutine backup_poisson_hdf5()
      ! from checkpoint state in a future admitted restart path.
      if(bimond_output_fields.and.bimond_fields_ready.and.ilevel==levelmin)then
         do bimond_field=1,8
+           if(bimond_rational.and.bimond_field==3)cycle
            select case(bimond_field)
            case(1); bimond_field_name='bimond_rho_ordinary'
            case(2); bimond_field_name='bimond_rho_twin'

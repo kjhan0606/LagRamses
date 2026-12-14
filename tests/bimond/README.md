@@ -132,3 +132,37 @@ face gradients, separately from the centred force convergence check.
 The reference supplies a target for a native gravity implementation.
 It does not change the compiled solver, validate cosmological transfers,
 resolve the scalar stability problem or establish accuracy on adaptive grids.
+
+### Native positive-EH experimental branch
+
+After Astra review, the opt-in MOND_PARAMS setting
+`bimond_rational=.true.` selects the nonlinear difference solver.
+Require use_bimond and bimond_twin_matter, mond_mu_type=1, one rank,
+a three-dimensional double precision CPU FFTW build, unit box and
+uniform levels 2 through 7. The original restrictions on periodic
+collisionless CIC runs remain. Rebuild in an isolated directory.
+Schema 2 distinguishes rational checkpoints from schema 1. The optional
+HDF5 fields omit the shared phantom density for schema 2.
+
+The [kernel](../../patch/lagRamses/bimond_rational.f90) receives two
+nonnegative density cubes. It removes the difference mean, fixes both
+potential means and requires a relative residual at most 1e-9 within
+500 iterations. In amr_step, the wrapper gathers cell centres using
+the native blocked indices. It converts a0 to acceleration code units
+once and passes the nonlinear difference potential through force_fine.
+The ordinary potential then enters the normal gradient calculation.
+bimond_finish_fields subtracts the signed difference force from the
+ordinary force to recover the twin force. The density scratch array
+holds the sum. The ordinary force energy monitor does not measure the
+Hamiltonian of the two-sector theory.
+
+The standalone gfortran test uses FFTW under BIMOND_FFTW_PREFIX
+(default Python prefix) and bounds checking. It compares the difference
+potential and the gradients of both reconstructed sector potentials
+against the Python solution on synthetic 8 cubed arrays. The checks
+include equal and exchanged sectors and a change in acceleration scale.
+These checks exclude the AMR gather, native force interpolation and
+particle update. Full executable validation still requires a Grammar
+build, first-kick comparison against the same deposited densities,
+time evolution and a restart comparison. No cosmological mode or
+primordial transfer is enabled.

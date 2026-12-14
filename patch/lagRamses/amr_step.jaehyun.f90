@@ -543,6 +543,13 @@ recursive subroutine amr_step(ilevel,icount)
 !############################################################
 
      ! Compute gravitational potential
+     if(bimond_rational)then
+#if defined(USE_FFTW) && NDIM == 3
+        call bimond_rational_fields(ilevel,icount)
+#else
+        error stop 'BIMOND rational requires a 3D FFTW build'
+#endif
+     else
 !    call MPI_BARRIER(MPI_COMM_WORLD,mpi_err)
 !jhshin1
 #ifdef HYDRO_CUDA
@@ -600,6 +607,7 @@ recursive subroutine amr_step(ilevel,icount)
 #endif
         call multigrid_fine(levelmin,icount)
      end if
+     endif ! conventional Poisson path
      ! On a cold restart the saved checkpoint phi is deliberately not used
      ! as the first solve's predictor, but save_phi_old at entry has already
      ! copied that stale checkpoint field into phi_old.  Seed the temporal
@@ -650,7 +658,9 @@ recursive subroutine amr_step(ilevel,icount)
      if(bimond_twin_matter)bimond_epot_before=epot_tot
      call force_fine(ilevel,icount)
      call qumond_history_capture(1,ilevel)
-     if(bimond_twin_matter)then
+     if(bimond_rational)then
+        call bimond_finish_fields(ilevel)
+     else if(bimond_twin_matter)then
         bimond_phi_difference=phi
         bimond_f_difference=f
         epot_tot=bimond_epot_before
@@ -667,7 +677,7 @@ recursive subroutine amr_step(ilevel,icount)
      !-------------------------------------------------
      ! MOND: phantom density + Poisson re-solve
      !-------------------------------------------------
-     if(use_mond .and. mond_type >= 1) then
+     if(use_mond .and. mond_type >= 1 .and. .not.bimond_rational) then
         call timer('mond-phantom','start')
 
         if(mond_type == 1) then
@@ -1754,3 +1764,68 @@ subroutine check_load_imbalance(did_remap)
   end if
 
 end subroutine check_load_imbalance
+
+#if defined(USE_FFTW) && NDIM == 3
+#include "bimond_rational.f90"
+
+subroutine bimond_rational_fields(ilevel,icount)
+  use amr_commons, only: dp,active,xg,son,epot_tot,ncoarse,a0_mond
+  use poisson_commons, only: bimond_fields_ready,bimond_rho_ordinary,bimond_rho_twin, &
+       bimond_phi_difference,bimond_f_difference,bimond_source_mean,rho,phi,f
+#include "amr_index.h"
+  implicit none
+  integer,intent(in)::ilevel,icount
+  integer::n,ig,grid,child,cell,idx(3),axis,steps,ierr,ix,iy,iz
+  integer,allocatable::cells(:,:,:)
+  real(dp),allocatable::a(:,:,:),b(:,:,:),ord(:,:,:),d(:,:,:)
+  real(dp)::ul,ut,ud,uv,un,utemp,rel,old_energy
+  n=2**ilevel
+  bimond_fields_ready=.false.
+  allocate(cells(n,n,n),a(n,n,n),b(n,n,n),ord(n,n,n),d(n,n,n))
+  cells=0
+  do ig=1,active(ilevel)%ngrid
+     grid=active(ilevel)%igrid(ig)
+     do child=1,8
+        cell=ICELL_OF(grid,child)
+        do axis=1,3
+           idx(axis)=nint(n*xg(grid,axis))+ibits(child-1,axis-1,1)
+        enddo
+        if(any(idx<1).or.any(idx>n))error stop 'BIMOND rational grid coordinates'
+        ix=idx(1); iy=idx(2); iz=idx(3)
+        if(cells(ix,iy,iz)/=0.or.son(cell)/=0)error stop 'BIMOND rational grid overlap'
+        cells(ix,iy,iz)=cell
+        a(ix,iy,iz)=bimond_rho_ordinary(cell)
+        b(ix,iy,iz)=bimond_rho_twin(cell)
+     enddo
+  enddo
+  if(any(cells==0))error stop 'BIMOND rational incomplete grid'
+  call units(ul,ut,ud,uv,un,utemp)
+  call bimond_rational_grid(n,a,b,a0_mond*ut**2/ul,ord,d,steps,rel,ierr)
+  write(*,*)'BIMOND_RATIONAL_SOLVE',steps,rel,ierr
+  if(ierr/=0)error stop 'BIMOND rational field solve failed'
+  do iz=1,n
+     do iy=1,n
+        do ix=1,n
+           cell=cells(ix,iy,iz)
+           phi(cell)=d(ix,iy,iz)
+           bimond_phi_difference(cell)=phi(cell)
+           rho(cell)=a(ix,iy,iz)+b(ix,iy,iz)
+        enddo
+     enddo
+  enddo
+  call bimond_source_mean(ilevel)
+  call make_virtual_fine_dp(phi(1),ilevel)
+  old_energy=epot_tot
+  call force_fine(ilevel,icount)
+  bimond_f_difference=f
+  epot_tot=old_energy
+  do iz=1,n
+     do iy=1,n
+        do ix=1,n
+           phi(cells(ix,iy,iz))=ord(ix,iy,iz)
+        enddo
+     enddo
+  enddo
+  call make_virtual_fine_dp(phi(1),ilevel)
+end subroutine bimond_rational_fields
+#endif

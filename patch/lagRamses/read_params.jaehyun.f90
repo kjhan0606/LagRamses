@@ -159,7 +159,7 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
        & pbh_energy_sink,pbh_bkg_warn,pbh_check_provenance, &
        & pbh_mf_model,pbh_spin_model,pbh_hawking_model, &
        & pbh_epsdep_model,pbh_fheat_model,pbh_cr_ivar
-  namelist/mond_params/use_bimond,bimond_twin_matter,bimond_output_fields, &
+  namelist/mond_params/use_bimond,bimond_rational,bimond_twin_matter,bimond_output_fields, &
        & a0_mond,mond_mu_type,mond_type,courant_factor, &
        & n_iter_mond,mond_eps,g_ext_mond
   namelist/cosmo_params/omega_b,omega_m,omega_l,h0
@@ -457,6 +457,10 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
   rewind(1)
   read(1,NML=mond_params,END=75)
 75 continue
+  if(bimond_rational.and..not.bimond_twin_matter)then
+     if(myid==1)write(*,*)'ERROR: rational BIMOND requires both sectors'
+     call clean_stop
+  endif
   if(bimond_twin_matter.and..not.use_bimond)then
      if(myid==1)write(*,'(A)') 'ERROR: bimond_twin_matter requires use_bimond'
      call clean_stop
@@ -1073,7 +1077,11 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
      end if
      if(myid==1) then
         if(use_bimond)then
-           write(*,'(A)') ' BIMOND nonrelativistic branch selected: alpha+beta=0, beta=1'
+           if(bimond_rational)then
+              write(*,'(A)') ' BIMOND positive EH: alpha=beta=1, rational interaction'
+           else
+              write(*,'(A)') ' BIMOND nonrelativistic branch selected: alpha+beta=0, beta=1'
+           endif
            if(bimond_twin_matter)then
               write(*,'(A)') '   Two collisionless sectors on a uniform periodic CPU grid.'
               write(*,'(A)') '   ASCII ic_part requires x y z vx vy vz mass ptype; ordinary=1, twin=30.'
@@ -1084,7 +1092,9 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
            write(*,'(A)') ' MOND (QUMOND) enabled:'
         endif
         write(*,'(A,ES12.4,A)') '   a0 = ', a0_mond, ' cm/s^2'
-        if(mond_mu_type==1) then
+        if(bimond_rational)then
+           write(*,'(A)') '   difference flux coefficient y/(4+y)'
+        else if(mond_mu_type==1) then
            write(*,'(A)') '   mu-function: simple [mu=x/(1+x)]'
         else
            write(*,'(A)') '   mu-function: standard [mu=x/sqrt(1+x^2)]'
@@ -1093,7 +1103,9 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
            write(*,'(A)') '   mode: algebraic QUMOND (Phase 0)'
         else if(mond_type==1) then
            if(use_bimond)then
-              if(bimond_twin_matter)then
+              if(bimond_rational)then
+                 write(*,'(A)') '   mode: Newtonian sum and nonlinear difference'
+              else if(bimond_twin_matter)then
                  write(*,'(A)') '   mode: BIMOND signed differential solve plus shared phantom source'
               else
                  write(*,'(A)') '   mode: BIMOND no-twin limit / full QUMOND phantom-density solve'
@@ -1544,6 +1556,11 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
   levelmin=MAX(levelmin,1)
   nlevelmax=levelmax
   if(bimond_twin_matter)then
+     if(bimond_rational.and.(ncpu/=1.or.boxlen/=1d0.or.levelmin<2.or.levelmin>7.or. &
+          mond_mu_type/=1.or.use_coupled_de.or.use_fr.or.storage_size(a0_mond)/=64))then
+        if(myid==1)write(*,*)'ERROR: rational BIMOND requires one rank, unit cube, L2-L7, DP and no extra forces'
+        call clean_stop
+     endif
      if(courant_factor<=0d0.or.courant_factor>1d0)then
         if(myid==1)write(*,'(A)') 'ERROR: twin BIMOND requires 0<courant_factor<=1 in MOND_PARAMS'
         call clean_stop

@@ -494,6 +494,7 @@ module amr_parameters
   ! limit. This is explicitly the QUMOND-equivalent branch; the two-sector
   ! twin-matter solver is not implemented yet.
   logical ::use_bimond=.false.
+  logical ::bimond_rational=.false. ! positive EH, nonlinear difference
   logical ::bimond_twin_matter=.false. ! Explicit collisionless twin sector
   logical ::bimond_output_fields=.false. ! Extra source/sector fields in HDF5
   real(dp)::a0_mond=1.2d-8              ! MOND critical acceleration [cm/s^2]
