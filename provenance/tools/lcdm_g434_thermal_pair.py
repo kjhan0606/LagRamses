@@ -5,7 +5,11 @@ import math
 from pathlib import Path
 
 
-def settings(reference, current):
+def settings(reference, current, metal=False):
+    if metal:
+        if reference.count("  metal=.false.\n")!=1:
+            raise ValueError("Unexpected reference metal settings")
+        reference = reference.replace("  metal=.false.\n","  metal=.true.\n")
     anchor = "  cooling=.false.\n  haardt_madau=.false.\n"
     thermal = ("  cooling=.true.\n  haardt_madau=.true.\n  cooling_method='original'\n"
                "  cooling_varmax=4.0d0\n  J21=0.0d0\n  z_reion=8.5d0\n")
@@ -40,9 +44,11 @@ if __name__=="__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("root",type=Path)
     parser.add_argument("--settings",action="store_true")
+    parser.add_argument("--metal",action="store_true")
     args = parser.parse_args()
-    settings((args.root/"baseline.nml").read_text(),(args.root/"effective.nml").read_text())
+    settings((args.root/"baseline.nml").read_text(),(args.root/"effective.nml").read_text(),
+             metal=args.metal)
     if not args.settings:
         data = [json.loads((args.root/name).read_text()) for name in
                 ("baseline_density.json","reader_density_check.json","density_floor_summary.json")]
-        print(json.dumps(paired(*data),indent=2,allow_nan=False))
+        print(json.dumps(dict(paired(*data),metal_enabled=args.metal),indent=2,allow_nan=False))

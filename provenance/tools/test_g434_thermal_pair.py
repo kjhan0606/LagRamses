@@ -22,6 +22,12 @@ class ThermalTest(unittest.TestCase):
             subprocess.run(["bash","-ec",'root=$1\n'+transform,"test",root],check=True)
             current = path.read_text()
         settings(ref,current)
+        enriched = current.replace("  metal=.false.", "  metal=.true.")
+        settings(ref,enriched,metal=True)
+        with self.assertRaises(ValueError):
+            settings(ref,enriched)
+        with self.assertRaises(ValueError):
+            settings(ref,current,metal=True)
         with self.assertRaises(ValueError):
             settings(ref,current.replace("aout=1.1","aout=0.1"))
 

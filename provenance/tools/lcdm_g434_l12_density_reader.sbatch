@@ -28,12 +28,14 @@ postprocess=
 early_start=0
 detailed=0
 thermal=0
+metal=.false.
 analysis_inputs=()
+layout_args=()
 if [[ "$#" -eq 2 && "$1" == --coverage ]]; then
     coverage_revision=$2
     reader_revision=$coverage_revision
     run_name=lcdm_g434_l12_coverage
-elif [[ "$#" -eq 3 && "$1" =~ ^--enclosing(-detail|-thermal|-z99|-z99-thermal)?$ ]]; then
+elif [[ "$#" -eq 3 && "$1" =~ ^--enclosing(-detail|-thermal|-z99|-z99-thermal|-z99-metal)?$ ]]; then
     reader_revision=$2
     [[ "$3" =~ ^[1-9][0-9]*$ ]]
     if [[ "$1" == --enclosing-z99* ]]; then
@@ -51,7 +53,7 @@ elif [[ "$#" -eq 3 && "$1" =~ ^--enclosing(-detail|-thermal|-z99|-z99-thermal)?$
         source_revision=cf884fa669782cf38b48424d0c011dd8ea7315df
         executable_sha=1a8ce92bd0cc8197b5937c3f2cbf753a7aac9dd0d7fccf3703e8edb56e1b02f5
     fi
-    if [[ "$1" == --enclosing-thermal || "$1" == --enclosing-z99-thermal ]]; then
+    if [[ "$1" == --enclosing-thermal || "$1" == --enclosing-z99-thermal || "$1" == --enclosing-z99-metal ]]; then
         thermal=1
         run_name=lcdm_g434_l12_enclosing_thermal
         build=$project/build/rar_cooling_level_d6a7f13
@@ -63,10 +65,14 @@ elif [[ "$#" -eq 3 && "$1" =~ ^--enclosing(-detail|-thermal|-z99|-z99-thermal)?$
         if (( thermal )); then
             test "$3" = 1746560
             run_name=lcdm_g434_l12_enclosing_z99_thermal
+            if [[ "$1" == --enclosing-z99-metal ]]; then
+                run_name=lcdm_g434_l12_enclosing_z99_metal
+                metal=.true.
+            fi
         fi
     fi
 elif [[ "$#" -ne 0 ]]; then
-    printf 'usage: %s [--coverage FULL_GIT_REVISION | {--enclosing|--enclosing-detail|--enclosing-thermal|--enclosing-z99|--enclosing-z99-thermal} FULL_GIT_REVISION IC_OR_AUDIT_JOB_ID]\n' "$0" >&2
+    printf 'usage: %s [--coverage FULL_GIT_REVISION | {--enclosing|--enclosing-detail|--enclosing-thermal|--enclosing-z99|--enclosing-z99-thermal|--enclosing-z99-metal} FULL_GIT_REVISION IC_OR_AUDIT_JOB_ID]\n' "$0" >&2
     exit 2
 fi
 if [[ "$#" -gt 0 ]]; then
@@ -145,10 +151,16 @@ if (( early_start )); then
     analysis_inputs+=(geometry_z99.json raw_reports.sha256 lcdm_g434_raw_check.py raw_check.json)
 fi
 
-for level in 8 9 10 11 12; do
-    printf -v padded '%03d' "$level"
-    ln -s "$ic/ics/level_$padded" "$root/ic$level"
-done
+if [[ "$metal" == .true. ]]; then
+    git -C "$repo" show "$reader_revision:provenance/tools/lcdm_g434_metal_layout.py" > "$root/lcdm_g434_metal_layout.py"
+    python3 -B "$root/lcdm_g434_metal_layout.py" "$root" "$ic"
+    analysis_inputs+=(lcdm_g434_metal_layout.py)
+else
+    for level in 8 9 10 11 12; do
+        printf -v padded '%03d' "$level"
+        ln -s "$ic/ics/level_$padded" "$root/ic$level"
+    done
+fi
 
 # Keep the tested group 205 hydro reader physics.
 # The extra rank and memory headroom covers the larger level-12 region.
@@ -207,11 +219,15 @@ if (( thermal )); then
     done
     summary_arguments+=(--require-thermal-budget)
     if (( early_start )); then
+        if [[ "$metal" == .true. ]]; then
+            sed -i 's/^  metal=.false.$/  metal=.true./' "$root/effective.nml"
+            layout_args+=(--metal)
+        fi
         reference=provenance/results/lcdm_g434_enclosing_z99_1746560/reader_1746923
         git -C "$repo" show "$reader_revision:$reference/reader_density_check.json" > "$root/baseline_density.json"
         git -C "$repo" show "$reader_revision:$reference/effective.nml" > "$root/baseline.nml"
         git -C "$repo" show "$reader_revision:provenance/tools/lcdm_g434_thermal_pair.py" > "$root/lcdm_g434_thermal_pair.py"
-        env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python3 -B "$root/lcdm_g434_thermal_pair.py" "$root" --settings
+        env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python3 -B "$root/lcdm_g434_thermal_pair.py" "$root" "${layout_args[@]}" --settings
         analysis_inputs+=(baseline_density.json baseline.nml lcdm_g434_thermal_pair.py)
     fi
 fi
@@ -219,7 +235,7 @@ fi
 for setting in 'cosmo=.true.' 'hydro=.true.' 'pic=.true.' 'poisson=.true.' \
     'sink=.false.' 'rt=.false.' "radiation_transport='none'" 'dust_mass_enabled=.false.' \
     "cooling=$cooling" "haardt_madau=$haardt_madau" 'neq_chem=.false.' 'self_shielding=.false.' \
-    'metal=.false.' 't_star=0.0' 'eps_star=0.0' 'use_fftw=.true.' 'use_mond=.false.' \
+    "metal=$metal" 't_star=0.0' 'eps_star=0.0' 'use_fftw=.true.' 'use_mond=.false.' \
     'levelmin=8' 'levelmax=12' 'boxlen=1.0' 'ivar_refine=0' 'ic_refmap_fixed=.true.' \
     "nstepmax=$nstepmax" 'noutput=1' "aout=$aout" 'tout=1.0d100' "outformat='hdf5'" \
     'foutput=1000000000' 'fbackup=1000000000' 'abort_on_mg_nonconvergence=.true.'; do
@@ -236,6 +252,9 @@ if (( early_start )); then printf 'expected_initial_redshift=99\n' >> "$root/out
 if (( thermal )); then
     printf 'thermal=original_equilibrium_cooling_and_background_heating\nreionization_z=8.5\nthermal_level_summary=required\n' \
         >> "$root/output_policy.txt"
+fi
+if [[ "$metal" == .true. ]]; then
+    echo 'metal=reader default; passive mask in slot 18; no stellar or AGN sources' >> "$root/output_policy.txt"
 fi
 printf 'minimum_free_bytes=536870912000\nfree_bytes_before=%s\n' "$free_bytes" >> "$root/output_policy.txt"
 (cd "$root" && sha256sum ramses_final3d effective.nml template.nml.in job.sbatch solver_revision.txt \
@@ -282,6 +301,10 @@ for level in 8 9 10 11 12; do
     grep -F "[RAR_IC_DENSITY] level=$level " "$root/density_floor_all_passes.txt" | tail -n 1
 done > "$root/density_floor_final_pass.txt"
 analysis_artifacts=()
+if [[ "$metal" == .true. ]]; then
+    python3 -B "$root/lcdm_g434_metal_layout.py" "$root" > "$root/metal_layout.txt"
+    analysis_artifacts+=(metal_layout.txt)
+fi
 if (( detailed )); then
     (cd "$root" && env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python3 -B \
         lcdm_g434_density_floor_summary.py run.log density_floor_summary.json "${summary_arguments[@]}")
@@ -292,7 +315,7 @@ if (( early_start )); then
         lcdm_g434_reader_check.py geometry_z99.json > reader_density_check.json)
     analysis_artifacts+=(reader_density_check.json)
     if (( thermal )); then
-        env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python3 -B "$root/lcdm_g434_thermal_pair.py" "$root" > "$root/thermal_pair.json"
+        env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python3 -B "$root/lcdm_g434_thermal_pair.py" "$root" "${layout_args[@]}" > "$root/thermal_pair.json"
         analysis_artifacts+=(thermal_pair.json)
     fi
 fi

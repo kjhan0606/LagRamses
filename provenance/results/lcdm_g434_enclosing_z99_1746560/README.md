@@ -157,3 +157,33 @@ kinetic energy under Epop_tot. Read the main-step line instead. At step
 one the potential, kinetic and internal energies were −1.74e-8, 1.13e-8
 and 4.42e-12 in code units. One coarse step cannot establish long-term
 conservation. Cooling, enrichment, star formation and AGN were off.
+
+## Keeping the refinement mask out of the metal abundance
+
+In the [input manifest](reader_1746923/selected_inputs.sha256) verified by
+job 1746923, ic_pvar_00001 has the same SHA-256 as ic_refmap on each
+of levels 8 through 12. The finest [input extrema](measured/geometry_z99.json)
+are zero and one. The original reader had metals disabled. Enabling
+metals with the same directory links would interpret this mask as a
+metal mass fraction. At unit mask value the scalar cooling conversion
+would give 50 times solar under the 0.02 convention.
+
+The [reader](../../tools/lcdm_g434_l12_density_reader.sbatch) now has a
+separate `--enclosing-z99-metal` mode for IC job 1746560. It retains the
+fixed refinement map, checks all 60 original input hashes and creates
+[new links](../../tools/lcdm_g434_metal_layout.py) in a fresh directory.
+Only the passive filename changes to ic_pvar_00013. The original files
+are untouched. With five hydro variables, zero extra energy variables,
+no delayed cooling, virial scalar or ATON, total metals occupy slot 6,
+the eleven element slots start at 7 and the tracer goes to 18.
+Require the matching solver indices and file reads on every level.
+Do not reuse this layout if an extra scalar consumes the spare slot.
+
+In [the pinned initialization](https://github.com/kjhan0606/LagRamses/blob/d6a7f13/patch/lagRamses/init_flow_fine.f90#L430-L445),
+the absent first passive file selects the 1e-50 metal fraction default,
+overwriting the earlier z_ave assignment. This is a source-level expectation.
+The check cannot establish the stored abundance or metal conservation.
+The proposed initial step includes equilibrium cooling and heating with
+no stellar or AGN sources. The density comparison still refers to the
+adiabatic reader. A comparison of thermal changes requires the separate
+thermal control. Neither comparison establishes enrichment by stars.
