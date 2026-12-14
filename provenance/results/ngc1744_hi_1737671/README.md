@@ -60,3 +60,39 @@ nominal case and eight alternatives. This tests nine extractions of one
 galaxy. It gives no independent replication or bound for simultaneous
 offsets. The [synthetic tests](../../tools/test_ngc1744_sampling.py)
 include a shifted midpoint, missing support and surviving curvature.
+
+## Rotation sign and the fixed decision
+
+The [sampling forecast](../../tools/ngc1744_sampling.py) now reports
+`joint_max_pixel_sd_kms_for_5pct_error` for each eligible fixed decision.
+Use the unweighted mean of positive-side minus opposite-side LOS velocities
+over all complete rings to orient the observed field. Each complete ring
+contributes eleven pairs. Fix completeness from the flux mask alone.
+Missing model velocities in a contributing beam preclude a forecast.
+Reversing the global orientation reverses both the difference and the
+signed curvature. A constant systemic velocity cancels from the difference.
+
+For each aperture setting take the smallest expected orientation difference
+across both hypotheses and all pressure and radial-flow scenarios. Subtract
+the worst first-harmonic loss for a single hypothesis, using the sum of
+the norms of the projected cosine and sine coefficient pairs times A.
+A nonpositive remainder gives no guaranteed sign. Project each of the
+two aperture noise covariances onto the same difference and retain the
+larger standard deviation at unit pixel noise.
+
+An incorrect final classification requires an incorrect sign or a failure
+of the fixed decision evaluated with the true sign. Bound their union by
+allocating 0.025 to each one-sided Gaussian tail. Divide each positive
+margin by its unit-noise standard deviation and the 0.975 normal quantile.
+Use the smaller ceiling, then the minimum across the nine possible
+extractions. This conservative allocation needs no independence between
+the sign and curvature errors. The previous ceiling assumes a known sign.
+The nine cases describe alternative fixed geometries. Selecting the most
+favourable extraction or statistic using velocities would invalidate the
+bound. The forecast assumes fixed flux and Gaussian velocity errors.
+Mock calibration of the observational pipeline remains necessary.
+
+The [synthetic tests](../../tools/test_ngc1744_sampling.py) include
+incomplete rings, ambiguous rotation with distinguishable curvature,
+a sign-limited case and recovery after adding coherent rotation.
+No measured velocities enter these tests.
