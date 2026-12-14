@@ -177,3 +177,46 @@ interval with each row of the corresponding mesh and map. The
 third-order leakage, halo enclosure and both archived bounds.
 The calculation uses unblurred points at fixed geometry on one mesh.
 The six-aperture beam experiment does not test the eight-point statistic.
+
+## Beam transfer for the four-diameter test
+
+The [Grammar runner](../../tools/ddo52_octant_beam.sbatch) samples all
+eight positions per ring. The [analysis](../../tools/ddo52_octant_beam.py)
+uses the same restoring beam and trial brightness patterns as the
+six-aperture calculation. The innermost minor-axis aperture approaches
+the inner edge of the polar force grid. We truncate the Gaussian at
+3 and 3.5 standard deviations to avoid extrapolation. The two maps,
+three brightness patterns, four integration densities and two truncations
+give 48 cases. We record failed circular solutions explicitly.
+
+Each of 24 beam rows integrates signed velocity with unit total flux
+weight. Apply the alternating angular weights and the signed radial
+interpolation residual to the rows to get one response per tracer.
+The output retains all centroids for QUMOND and the nominal NFW halo.
+A negative gap means a lower QUMOND bend.
+
+For symmetric light the combined response has equal weights at opposite
+positions. The projected circular velocities carry opposite signs.
+At each sampled radius the smallest allowed halo acceleration is the
+larger of zero and the magnitude of the most negative illuminated
+baryonic acceleration. Each weighted difference of square roots then
+approaches zero monotonically as halo acceleration increases. Summing
+the signed intervals bounds the halo bend. An interval spanning zero
+for the QUMOND minus halo gap is inconclusive. Unequal light can break
+the cancellation. For nonzero dipoles we report only the nominal NFW
+comparison.
+
+For each angular order m the four coefficients multiply cosine and
+sine in the tangential velocity and cosine and sine in the radial
+velocity. Project each basis function and contract with the combined
+response separately at every radius. Summing the Euclidean norms of
+the resulting four-vectors gives leakage_per_kms in order m = 1, 2, 3.
+The value bounds the absolute bend change for a coefficient norm of
+at most 1 km/s at every radius in one model. Independent phases between
+radii permit the bound to be attained on the discrete grid. The norm
+does not specify the physical amplitude distribution of the gas flow.
+
+The [synthetic tests](../../tools/test_ddo52_octant_beam.py) check the
+point limit, common spherical accelerations, symmetry breaking, and
+attainment of the leakage bound. The tests do not establish gravity
+resolution convergence or measure actual DDO 52 gas velocities.

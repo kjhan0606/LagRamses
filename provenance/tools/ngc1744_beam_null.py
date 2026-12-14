@@ -23,8 +23,8 @@ def covariance(beam):
     return (axes*scale)@axes.T
 
 
-def beam_weights(points, flux, targets, cov):
-    """Flux-weight the centroid with a five-sigma elliptical kernel."""
+def beam_weights(points, flux, targets, cov, *, cutoff=5.):
+    """Flux-weight the centroid with an elliptical kernel truncated in sigma units."""
     if not np.all(np.isfinite(flux) & (flux>=0)):
         raise ValueError("Invalid light or projected speed")
     if np.linalg.eigvalsh(cov).min() <= 0:
@@ -32,7 +32,9 @@ def beam_weights(points, flux, targets, cov):
     transform = np.linalg.inv(np.linalg.cholesky(cov)).T
     samples = cKDTree(points@transform)
     queries = cKDTree(targets.reshape(-1,2)@transform)
-    kernel = queries.sparse_distance_matrix(samples,5.,output_type="coo_matrix")
+    if not np.isfinite(cutoff) or cutoff <= 0:
+        raise ValueError("Invalid beam cutoff")
+    kernel = queries.sparse_distance_matrix(samples,cutoff,output_type="coo_matrix")
     kernel.data = np.exp(-.5*kernel.data**2)
     norm = kernel@flux
     kernel.data *= flux[kernel.col]
