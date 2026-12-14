@@ -150,7 +150,14 @@ The Intel MPI CPU build passed a three-step 128-cubed M5/dust/CHIMES
 restart across the sub-kelvin receiver failure (Grammar job 1744546).
 The same executable restored a two-level AMR checkpoint, evolved its 37
 stars and completed six coupled emission/absorption intervals (job 1744560).
-These checks cover the short cold-gas interval and a source-active AMR
+The extended 128-cubed run isolated a separate step-89 failure. The
+gravity-predicted low-order flux left positive thermal energy but fell below
+the local entropy bound. The limiter now uses the unpredicted Euler state
+for the low-order LLF faces. The MUSCL predictor and the gravity source
+update are unchanged. The corrected Intel MPI binary restored the step-89
+checkpoint and completed the M5, dust and CHIMES updates through step 92.
+
+These checks cover the tested cold-gas intervals and a source-active AMR
 reference. The first-light cosmological continuation and the production
 radiative AGN SED domain need separate evidence.
 
