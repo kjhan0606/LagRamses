@@ -223,3 +223,40 @@ as the cause. Source constants printed at finite precision, differences
 in transfer implementation and FFT roundoff remain separate effects.
 The calculation tests the input files and does not verify the solver's
 memory layout or time integration.
+
+### From stored gas velocities to conservative momentum
+
+At the header epoch, init_time.kjhan.f90 gives dfact = 1 and
+vfact(1)/vfact(level) = a/H0. The factors containing the growth rate
+and expansion function cancel at equal epochs. For a uniform unit
+code box, dx_loc/dxini is the inverse comoving box length in Mpc.
+Consequently a stored peculiar speed in km/s must be divided by
+H0 L_Mpc / a and multiplied by the gas density to obtain momentum
+density in code units. The density is the larger of 1 + delta_b and
+the reader floor, multiplied by Omega_b/Omega_m. Unequal start epochs
+require the full growth factors. An incorrect velocity amplitude already
+present in a file survives the equal-epoch conversion.
+
+The [reader test](../../../tests/test_parent_gas.f90) calls init_cosmo
+and init_flow_fine on a complete uniform level. A second sequential
+read in file order compares all four conservative fields, including
+the signs of all three momenta. The comparison uses the header
+directly and no vfact or growth function. The last output line gives
+the branch, cell count, floored count, velocity unit in km/s and four
+maximum absolute errors in code units.
+
+The bounds-checked driver linked against the archived 1747147 CPU
+objects passed single-rank synthetic tests with 512 cells per branch,
+both with zero floors and after imposing two floor events. Maximum
+absolute discrepancies were 2.78e-17 in density and 3.47e-18 in
+momentum. Supplying the baryon-only fixture as LCDM failed the inventory
+check. Only the test driver used compiler bounds checking.
+
+The [Grammar runner](../../tools/qumond_parent_reader.sbatch) takes a
+full revision and builds the current reader in isolation. One CPU,
+32 GiB and two hours cover compilation and both 256 cubed gas tests.
+The job reserves 4 GiB of free storage, verifies all eight original
+file hashes and writes no field dumps. No namelist, time loop, dark
+particles or gravity solver enters the test. The full parent check
+remains pending. A pass would test gas ingestion only, independently
+of the upstream white noise replay.
