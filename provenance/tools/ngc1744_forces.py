@@ -8,10 +8,9 @@ import numpy as np
 from ddo52_fixed_field import (A0_CGS, M_PER_KPC, UNITS_TIME_S, density_reference, discrete_reference,
                                disc_plane_force_components, dm_v2, halo_parameters, sha256, write_csv)
 from ddo52_vector_response import local_projection
-from ngc1744_source import BOX_KPC, KPC_PER_ARCSEC, PITCH, SIZE, UNIT_DENSITY, UNIT_LENGTH_CM
+from ngc1744_rar import PHI, RADII, features
+from ngc1744_source import BOX_KPC, PITCH, SIZE, UNIT_DENSITY, UNIT_LENGTH_CM
 
-PHI = np.arange(64)*2*np.pi/64
-RADII = np.arange(8,208,16)*KPC_PER_ARCSEC
 
 
 def sample(force, radii, geometry):
@@ -100,6 +99,7 @@ def run(args, compiled_samples=None):
             fields["excess_over_"+control+suffix] = fields["change_qumond"+suffix]-fields["change_"+control+suffix]
     args.output.mkdir()
     write_csv(args.output/"harmonics.csv",list(summary(RADII,fields)))
+    write_csv(args.output/"rar.csv",list(features(RADII,fields)))
     np.savez_compressed(args.output/"fields.npz",radius_kpc=RADII,phi_rad=PHI,**fields)
     report = dict(mesh=args.mesh,box_kpc=BOX_KPC*args.box_scale,heights_kpc=source["exponential_heights_kpc"],
                   solver="lagRamses" if compiled_samples else "discrete_reference",
