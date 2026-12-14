@@ -19,3 +19,9 @@ Use separate mock realizations to measure the recovered difference, its uncertai
 ## Two-stage fit failures
 
 3DBarolo 1.8 checks fitted rotation speeds against the velocity range of the cube. A synthetic 108 arcsec ring triggered that check. The fitter omits a rejected ring from its standard output table, but copies the first-stage parameters into the geometry regularization step. An omitted first-stage ring can therefore influence the common inclination and position angle even if all second-stage speeds appear usable. We record omissions and invalid values separately for each stage. Retain any recovered velocities for diagnosis and count a trial with either stage incomplete as an incomplete recovery in the mock sample. The pressure fit has a separate status. [3DBarolo 1.8 fit and regularization](https://github.com/editeodoro/Bbarolo/blob/1.8/src/Tasks/galfit.cpp#L600-L835)
+
+## Local acceleration controls for DDO 52
+
+The [scalar comparison](tools/ddo52_local_response.py) uses the archived median inward baryonic accelerations at 36, 72 and 108 arcsec. For curvature C it splits C(QUMOND) − C(empirical RAR) into C(QUMOND) − C(simple) and C(simple) − C(empirical RAR). The simple control applies the same interpolating function as the field solver to the scalar radial median at each radius. The second term measures the contribution from the choice of scalar function. The first includes the effects of the three-dimensional vector field, azimuthal averaging, boundary conditions and finite resolution. On its own it cannot identify a nonlocal physical effect.
+
+The [Grammar runner](tools/ddo52_local_response.sbatch) compares the two gas maps on three reference grids and the full ring and two major-axis sectors in the compiled 256³ solution. It checks that the two 256³ full-ring calculations agree, reads no observed speeds and writes a compact curvature table. This exploratory control was added after the DDO 52 velocities were examined.
