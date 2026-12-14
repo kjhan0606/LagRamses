@@ -656,3 +656,36 @@ averages. A physical interpretation still requires a converging
 spherical control, stable projection shifts across grids and boxes,
 and small operator and interpolation shifts. No DDO 52 decomposition
 has been measured yet.
+
+### Compact spherical control for the periodic projection
+
+The same projection job now writes projection_sphere.csv on the four
+grids. The control uses the three DDO 52 physical radii and a fixed
+outer radius R of 16 kpc. Write u = r/R. Prescribe the inward field
+g_N = a0 u (1 − u²)^6 for u < 1 and zero outside. In code units
+with G = 1 the density contrast follows by differentiating r² g_N,
+
+    rho = a0 (1 − u²)^5 (3 − 15 u²) / (4 pi R).
+
+The negative outer contrast compensates the central overdensity.
+The enclosed perturbation vanishes at R. Both the Newtonian field
+and the locally boosted field vanish beyond R. The radial boost
+is a gradient with zero mean over a centred box. A constant exterior
+potential therefore gives a periodic continuum solution without an
+image force. The exact inward QUMOND acceleration inside the sphere
+is g_N/2 + sqrt(g_N²/4 + a0 g_N). This manufactured contrast is not
+a galaxy mass model. Sampling at cell centres leaves a small residual
+mean, recorded as the absolute net mass divided by the integrated
+absolute mass before the periodic solve subtracts the mean.
+
+The output compares numerical QUMOND and projected curvature to the
+analytic value by sector. Maximum radial errors and tangential leakage
+use the analytic radial acceleration at each of 64 directions on each
+ring and are reported over all directions together. The measured
+projection term can be nonzero on a finite mesh even in spherical
+symmetry. Do not subtract the spherical bias from the disc response.
+
+The synthetic test in tests of the projection module uses a smaller
+32 kpc box, R = 12 kpc, and 2, 4 and 6 kpc rings. It checks decreasing
+absolute errors and field versus local differences from 32 to 64
+cells per side. The DDO 52 grid sequence remains unmeasured.

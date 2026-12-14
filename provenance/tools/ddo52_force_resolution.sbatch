@@ -27,7 +27,7 @@ case "${2:-}" in
     --projection)
         options=(--projection)
         extra=(provenance/results/ddo52_vector_1746290/curvature.csv)
-        products=(projection.csv "${extra[@]}")
+        products=(projection.csv projection_sphere.csv "${extra[@]}")
         program='Fourth-order gradient projection and stencil mismatch on both DDO 52 maps'
         complete=DDO52_PROJECTION_COMPLETE
         suffix=projection

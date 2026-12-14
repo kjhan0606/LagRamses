@@ -2,11 +2,35 @@ import unittest
 import numpy as np
 
 from analyze_qumond_spherical_reference import fourth_order_force, periodic_poisson, central_divergence, FOURPI
-from ddo52_projection import project, split, discrete_reference, A0_CGS, UNITS_TIME_S
+from ddo52_projection import sphere_density, sphere_rows, project, split, discrete_reference, A0_CGS, UNITS_TIME_S
 from ddo154_fixed_field import KPC_CM
 
 
 class Projection(unittest.TestCase):
+    def test_compensated_sphere(self):
+        # Along every radius the enclosed source is proportional to u^3(1-u^2)^6.
+        n = 32
+        rho = sphere_density(n,.25,1.)
+        self.assertTrue(rho.min()<0<rho.max())
+        self.assertLess(abs(rho.sum())/abs(rho).sum(),1.e-4)
+        self.assertTrue(np.all(rho[:8]==0.))
+        with self.assertRaises(ValueError):
+            sphere_density(n,.5,1.)
+        with self.assertRaises(ValueError):
+            list(sphere_rows(n,32.,np.array([2.,4.,8.]),12.))
+
+    def test_spherical_refinement(self):
+        radii = np.array([2.,4.,6.])
+        coarse,fine = [list(sphere_rows(n,32.,radii,12.)) for n in (32,64)]
+        self.assertEqual(len(fine),3)
+        for a,b in zip(coarse,fine,strict=True):
+            self.assertEqual(a["exact_dex"],b["exact_dex"])
+            for k in ("field_max_radial_relative","newton_max_radial_relative","field_max_tangent_relative",
+                      "field_error_dex","projected_error_dex","gap_dex"):
+                self.assertLess(abs(b[k]),abs(a[k]),k)
+            self.assertLess(abs(b["field_error_dex"]),.01)
+            self.assertLess(abs(b["gap_dex"]),.01)
+
     def test_gradient_curl_and_null(self):
         n = 16
         x,y,z = np.indices((n,)*3)
