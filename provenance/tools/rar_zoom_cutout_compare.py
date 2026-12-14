@@ -7,6 +7,7 @@ import h5py
 import numpy as np
 
 from ngc2403_radial_contrast import STRIDES, contrast_weights
+from rar_zoom_spherical import nesting_ranges
 from rar_zoom_ring_forces import leaf_forces, radial_support
 from rar_zoom_source import M_PER_KPC, extract, forces, polar_total
 
@@ -16,43 +17,7 @@ def nesting_control(radii, positive_heights, fields):
     r,z = np.meshgrid(np.asarray(radii,float),np.asarray(positive_heights,float))
     er = np.asarray([f["radial_mean_m_s2"] for f in fields.values()],float)
     ez = np.asarray([f["restoring_mean_m_s2"] for f in fields.values()],float)
-    if (not fields or er.shape != (len(fields),*r.shape) or ez.shape != er.shape
-            or not np.all(np.isfinite([er,ez])) or not np.all(np.isfinite([r,z]))
-            or not np.all((r>0)&(z>0))):
-        raise ValueError("Invalid mirrored force tables")
-    valid = ((er>0)&(ez>0)).all(axis=0)
-    points = []
-    for j,k in zip(*np.nonzero(valid),strict=True):
-        x,h = r[j,k],z[j,k]
-        # Intercept extremes over independent component ranges.
-        qlo = (h/x)*(er[:,j,k].min()/ez[:,j,k].max())
-        qhi = (h/x)*(er[:,j,k].max()/ez[:,j,k].min())
-        a = [x*x+h*h/qhi,x*x+h*h/qlo]
-        c = [h*h+x*x*qlo,h*h+x*x*qhi]
-        if not np.isfinite([a,c]).all():
-            raise ValueError("Unresolved spheroid intercept")
-        points.append(dict(radius_kpc=float(x),height_kpc=float(h),
-                           equatorial_squared_kpc2=a,polar_squared_kpc2=c))
-
-    def low_c(point):
-        return point["polar_squared_kpc2"][0]
-
-    # Among points certainly interior in equatorial extent, retain the
-    # largest lower polar intercept. Ignore round-off near shared surfaces.
-    ends = sorted(points,key=lambda p:p["equatorial_squared_kpc2"][1])
-    tip = witness = None
-    cursor = 0
-    for outer in sorted(points,key=lambda p:p["equatorial_squared_kpc2"][0]):
-        while (cursor<len(ends) and ends[cursor]["equatorial_squared_kpc2"][1]*(1+1e-12)
-               < outer["equatorial_squared_kpc2"][0]):
-            if tip is None or low_c(ends[cursor])>low_c(tip):
-                tip = ends[cursor]
-            cursor += 1
-        if tip is not None and low_c(tip)>outer["polar_squared_kpc2"][1]*(1+1e-12):
-            witness = [tip,outer]
-            break
-    return dict(usable_points=len(points),excluded_points=int(valid.size-len(points)),
-                crossing_pair=witness)
+    return nesting_ranges(r,z,er,ez)
 
 
 def shape_control(radii, positive_heights, fields):

@@ -86,3 +86,25 @@ class VerticalGrids(unittest.TestCase):
         archive['inputs'][0]['unit_time_s'] *= 10
         with self.assertRaises(AssertionError):
             check(archive)
+
+    def test_nesting_on_matched_spheres(self):
+        from ngc2403_vertical import compare
+        s = np.sqrt([2.,4.0625])
+        z = np.array([.25,1.])[:,None]
+        r = np.sqrt(s**2-z**2)
+        zero = (s*0,r*0,r*0)
+        def result(radial,vertical):
+            return compare(s,z[:,0].tolist(),zero,(s,radial,vertical))
+        kuzmin = result(r,z+1+0*r)
+        data = dict.fromkeys(GRIDS,kuzmin)
+        out = sensitivity(data)['spheroid_nesting']
+        self.assertGreater(out['extra_error_floor_m_s2'],0.)
+        self.assertEqual(out,kuzmin['spheroid_nesting'])
+        inner,outer = out['crossing_pair']
+        self.assertAlmostEqual(inner['radius_kpc'],1.)
+        self.assertAlmostEqual(outer['radius_kpc'],2.)
+        sphere = result(r,z+0*r)
+        data[GRIDS[-1]] = sphere
+        out = sensitivity(data)['spheroid_nesting']
+        self.assertEqual(out['extra_error_floor_m_s2'],0.)
+        self.assertIsNone(out['crossing_pair'])

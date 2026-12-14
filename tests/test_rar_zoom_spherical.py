@@ -146,3 +146,18 @@ class Spherical(unittest.TestCase):
                               np.r_[g.max(0),-g.min(0)])
                 self.assertTrue(opt.success)
                 self.assertAlmostEqual(opt.fun,row['min_extra_error_m_s2'],places=8)
+
+    def test_variable_shape_margin(self):
+        from rar_zoom_spherical import nesting_ranges
+        # Kuzmin directions, each scaled to (R,z+1). At the first
+        # equatorial contact 3/(1-e) = 4 + (1.25-e)/(4+2e).
+        r,z = np.array([[1.,2.]]),np.array([[1.,.25]])
+        e = (np.sqrt(65**2+4*28*21)-65)/56
+        self.assertGreater(3/(2+e),.0625+.5*(2+e)/(1.25-e))
+        for width in (0.,.12,.30):
+            er = np.array([r-width,r+width])
+            ez = np.array([z+1-width,z+1+width])
+            out = nesting_ranges(r,z,er*1.e-11,ez*1.e-11,margin=True)
+            self.assertAlmostEqual(out['extra_error_floor_m_s2']*1.e11,max(0.,e-width),places=10)
+            self.assertAlmostEqual(out['first_unresolved_m_s2']*1.e11,max(0.,e-width),places=10)
+            self.assertEqual(out['limiting_crossing_pair'] is not None,width<e)

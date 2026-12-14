@@ -811,3 +811,31 @@ region. A zero lower bound is inconclusive. Neither a positive floor
 nor the individual fixed-Q errors exclude a halo with variable shape.
 All results remain conditional on the adopted mass distribution and
 on treating the sampled grid ranges as the allowed numerical variation.
+
+### Variable potential flattening on matched spheres
+
+For a centred axisymmetric halo with coaxial spheroidal equipotentials,
+allow a different axis ratio on every surface. For each off-plane
+position use R = sqrt(s²-z²), not the equatorial ring radius s.
+Positive inward and restoring excesses x and y fix q² = zx/(Ry).
+The squared equatorial and polar intercepts are R²+z²/q² and
+z²+R²q². A pair with opposite strict orderings of the two intercepts
+requires crossing surfaces. Use the full independent component ranges
+over grids for each stellar normalization. Drop any position whose
+component lower bound reaches zero and report the omission count.
+
+The spheroid_nesting output gives an example pair at zero extra
+error. Widen every component interval on both sides by the same
+absolute acceleration. Widening can only remove a guaranteed crossing.
+Bisection brackets the disappearance of the last certified pair.
+The lower endpoint extra_error_floor_m_s2 retains a witness when
+positive. The upper endpoint first_unresolved_m_s2 is not evidence
+for a feasible potential. A zero floor is inconclusive.
+
+The test applies to the sampled excess directions. Interpretation
+requires a converged field and a credible baryon model. Triaxial,
+misaligned or non-spheroidal haloes fall outside the tested family.
+The synthetic Kuzmin direction check scales the two vectors to
+(1,2) and (2,1.25) at (1,1) and (2,0.25). With equal absolute
+component tolerance e, equatorial contact occurs at the positive
+root of 28e²+65e-21=0 before the polar intervals touch.

@@ -245,3 +245,72 @@ def matched_ranges(r,heights,mid,radial,vertical):
                           lower_limit=location(i,True) if error and i is not None else None,
                           upper_limit=location(j,False) if error else None))
     return dict(fixed_shapes=fixed,**relaxed)
+
+def _crossing(r,z,xmin,xmax,ymin,ymax):
+    valid = (xmin>0)&(ymin>0)
+    points = []
+    for j,k in zip(*np.nonzero(valid),strict=True):
+        x,h = r[j,k],z[j,k]
+        # Intercept extremes over independent component ranges.
+        qlo = (h/x)*(xmin[j,k]/ymax[j,k])
+        qhi = (h/x)*(xmax[j,k]/ymin[j,k])
+        a = [x*x+h*h/qhi,x*x+h*h/qlo]
+        c = [h*h+x*x*qlo,h*h+x*x*qhi]
+        if not np.isfinite([a,c]).all():
+            raise ValueError("Unresolved spheroid intercept")
+        points.append(dict(radius_kpc=float(x),height_kpc=float(h),
+                           equatorial_squared_kpc2=a,polar_squared_kpc2=c))
+
+    def low_c(point):
+        return point["polar_squared_kpc2"][0]
+
+    # Among points certainly interior in equatorial extent, retain the
+    # largest lower polar intercept. Ignore round-off near shared surfaces.
+    ends = sorted(points,key=lambda p:p["equatorial_squared_kpc2"][1])
+    tip = witness = None
+    cursor = 0
+    for outer in sorted(points,key=lambda p:p["equatorial_squared_kpc2"][0]):
+        while (cursor<len(ends) and ends[cursor]["equatorial_squared_kpc2"][1]*(1+1e-12)
+               < outer["equatorial_squared_kpc2"][0]):
+            if tip is None or low_c(ends[cursor])>low_c(tip):
+                tip = ends[cursor]
+            cursor += 1
+        if tip is not None and low_c(tip)>outer["polar_squared_kpc2"][1]*(1+1e-12):
+            witness = [tip,outer]
+            break
+    return dict(usable_points=len(points),excluded_points=int(valid.size-len(points)),
+                crossing_pair=witness)
+
+
+def nesting_ranges(r,z,er,ez,*,margin=False):
+    """Test coaxial nested spheroids on arbitrary 2-D arrays of (R,z) points."""
+    r,z,er,ez = [np.asarray(a,float) for a in (r,z,er,ez)]
+    if (r.ndim!=2 or z.shape!=r.shape or not r.size or er.ndim!=3
+            or not len(er) or er.shape[1:]!=r.shape or ez.shape!=er.shape
+            or not np.isfinite([er,ez]).all() or not np.isfinite([r,z]).all()
+            or not np.all((r>0)&(z>0))):
+        raise ValueError("Invalid mirrored force tables")
+    xl,xu = er.min(0),er.max(0)
+    yl,yu = ez.min(0),ez.max(0)
+
+    def inspect(e):
+        return _crossing(r,z,xl-e,xu+e,yl-e,yu+e)
+
+    result = inspect(0.)
+    if not margin:
+        return result
+    lo = hi = 0.
+    pair = result["crossing_pair"]
+    if pair is not None:
+        # At hi no point can have both lower limits strictly positive.
+        hi = float(np.minimum(xl,yl).max())
+        for _ in range(48):
+            trial = (lo+hi)/2
+            candidate = inspect(trial)["crossing_pair"]
+            if candidate is None:
+                hi = trial
+            else:
+                pair,lo = candidate,trial
+    result.update(extra_error_floor_m_s2=lo,first_unresolved_m_s2=hi,
+                  limiting_crossing_pair=pair)
+    return result

@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 
 from ngc2403_lagr_rar import BASE, CM_PER_KPC, M_PER_KPC, read_uniform, trilinear
-from rar_zoom_spherical import fit, shape_floor
+from rar_zoom_spherical import fit, shape_floor, nesting_ranges
 
 RUNS = {
     "05": ("ngc2403_fr02_uniform512_456162",
@@ -52,11 +52,13 @@ def compare(s,heights,b,q):
     if fits["with_vertical"]["min_component_error_m_s2"]+1.e-12*np.max(abs(target))<lower.max():
         raise ValueError("Inconsistent spherical fit")
     shape = shape_floor(s,mid,s*t,np.asarray(heights)[:,None],radial,vertical,matched=True)
+    nesting = nesting_ranges(s*t,np.broadcast_to(np.asarray(heights)[:,None],p.shape),
+                             radial[None],vertical[None],margin=True)
     components = {}
     for name,values in (("newtonian",b),("qumond",q)):
         for key,value in zip(("midplane","radial","restoring"),values,strict=True):
             components[f"{name}_{key}_m_s2"] = value.tolist()
-    return dict(**components,constant_shape=shape,spherical_radii_kpc=s.tolist(),heights_kpc=list(heights),cylindrical_radii_kpc=(s*t).tolist(),
+    return dict(**components,spheroid_nesting=nesting,constant_shape=shape,spherical_radii_kpc=s.tolist(),heights_kpc=list(heights),cylindrical_radii_kpc=(s*t).tolist(),
                 midplane_excess_m_s2=mid.tolist(),even_radial_excess_m_s2=radial.tolist(),
                 vertical_excess_m_s2=vertical.tolist(),spherical_vertical_m_s2=(p*mid).tolist(),
                 vertical_residual_m_s2=residual.tolist(),pair_error_floor_m_s2=lower.tolist(),fits=fits)

@@ -8,7 +8,7 @@ import numpy as np
 
 from ngc2403_fr02_periodic_boxes import KPC_CM, reflect, solve_disc
 from ngc2403_vertical import RUNS, compare
-from rar_zoom_spherical import matched_ranges
+from rar_zoom_spherical import matched_ranges, nesting_ranges
 
 GRIDS = ((64, .125), (128, .125), (256, .125), (64, .0625), (128, .0625))
 HEIGHTS = [.5, 1.]
@@ -56,6 +56,10 @@ def sensitivity(grids):
     mid,radial,vert = [np.array([grids[k][field] for k in GRIDS]) for field in
                        ('midplane_excess_m_s2','even_radial_excess_m_s2','vertical_excess_m_s2')]
     shapes = matched_ranges(base['spherical_radii_kpc'],base['heights_kpc'],mid,radial,vert)
+    # Equal spherical radius does not mean equal cylindrical radius across heights.
+    s = np.asarray(base['spherical_radii_kpc'])
+    nesting = nesting_ranges(s*np.sqrt(1-p*p),np.broadcast_to(np.asarray(base['heights_kpc'])[:,None],p.shape),
+                             radial,vert,margin=True)
     lo = vert.min(0)-p*mid.max(0)
     hi = vert.max(0)-p*mid.min(0)
     floor = np.maximum(0,np.maximum(lo,-hi))/(1+p)
@@ -63,7 +67,7 @@ def sensitivity(grids):
     changes = {}
     for a,b in ((0,1),(1,2),(3,4),(0,3),(1,4)):
         changes[f'{a}_to_{b}'] = (residual[GRIDS[b]]-residual[GRIDS[a]]).tolist()
-    return dict(grid_order=GRIDS,shape_ranges=shapes,delta_residual_m_s2=changes,
+    return dict(grid_order=GRIDS,spheroid_nesting=nesting,shape_ranges=shapes,delta_residual_m_s2=changes,
                 residual_min_m_s2=lo.tolist(),residual_max_m_s2=hi.tolist(),
                 spherical_pair_error_floor_m_s2=floor.tolist())
 
