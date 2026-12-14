@@ -70,7 +70,8 @@ class SignedReader(unittest.TestCase):
             q = np.asarray(mode)*2*np.pi/32
             velocity = np.interp(np.log(k),np.log(self.data['k_Mpc_inv']),[3.,3.,-12.])
             factor = q@np.sin(q)/(q@q)
-            rows.append(dict(z=49,vector=mode,k_Mpc_inv=k,status='consistent',response=factor,
+            vb = np.interp(np.log(k),np.log(self.data["k_Mpc_inv"]),self.data["v_newtonian_baryon"])
+            rows.append(dict(gas_velocity=vb,wave_velocity=vb-velocity,z=49,vector=mode,k_Mpc_inv=k,status='consistent',response=factor,
                              gas_minus_wave_velocity=velocity,centred_velocity=factor*velocity))
         np.savez(self.source,**self.data)
         path = self.run/'reader_modes.json'
@@ -80,6 +81,12 @@ class SignedReader(unittest.TestCase):
             with self.assertRaises(exc):
                 prepare(self.run,self.source,oblique=True,continuity=path)
             self.assertFalse((self.run/'ic').exists())
+        # A common velocity offset leaves every gas-minus-wave check unchanged.
+        path.write_text(json.dumps([row | dict(gas_velocity=row["gas_velocity"]+1,
+                                               wave_velocity=row["wave_velocity"]+1) for row in rows]))
+        with self.assertRaises(AssertionError):
+            prepare(self.run,self.source,oblique=True,continuity=path)
+        self.assertFalse((self.run/"ic").exists())
         path.write_text(json.dumps(rows))
         prepare(self.run,self.source,oblique=True,continuity=path)
         self.assertEqual(len(json.loads((self.run/'signed_modes.json').read_text())['reader_continuity']),3)
@@ -102,9 +109,11 @@ class SignedReader(unittest.TestCase):
             base = dict(z=49, vector=vector, k_Mpc_inv=k)
             b, w = (np.interp(np.log(k), np.log(self.data["k_Mpc_inv"]), self.data["delta_"+species])
                     for species in ("baryon", "fdm"))
-            frames.append(dict(**base, synchronous_baryon=b, synchronous_fdm=w))
+            frames.append(dict(**base, synchronous_baryon=b, synchronous_fdm=w, k_over_Hconf=k*299792.458/260))
             for species, density in (("baryon", b+.2), ("fdm", w+.1)):
-                counts.append(dict(**base, species=species, synchronous=density, count=density-.3, status="consistent"))
+                vel = np.interp(np.log(k),np.log(self.data["k_Mpc_inv"]),self.data["v_newtonian_"+species])
+                counts.append(dict(**base, species=species, synchronous=density, count=density-.3,
+                                   velocity=vel*.99,growth=vel*.98,status="consistent"))
             factor = -75*(100/299792.458)**2
             direct = factor*(.022*(b+.2)+.12*(w+.1))
             sources.append(dict(**base, matter_sync=direct, matter_count=direct-factor*.142*.3, k2_psi=-1.e-6))
@@ -112,7 +121,7 @@ class SignedReader(unittest.TestCase):
         (self.run/"density_frames.json").write_text(json.dumps(frames))
         (self.run/"gravity_sources.json").write_text(json.dumps(sources))
         path = self.run/"coordinate_counts.json"
-        for key, value in (("status", "mismatch"), ("count", 9.), ("z", 99), ("k_Mpc_inv", .4)):
+        for key, value in (("status", "mismatch"), ("count", 9.), ("velocity",-counts[-1]["velocity"]), ("z", 99), ("k_Mpc_inv", .4)):
             path.write_text(json.dumps(counts[:-1]+[counts[-1] | {key: value}]))
             with self.assertRaises((ValueError, AssertionError)):
                 prepare(self.run, self.source, oblique=True, gravity=self.run)
@@ -122,7 +131,58 @@ class SignedReader(unittest.TestCase):
         rows = json.loads((self.run/"signed_modes.json").read_text())["gravity_forecast"]
         self.assertEqual(len(rows), 3)
         for row in rows:
+            for item in row["velocity_budget"].values():
+                self.assertAlmostEqual(item["interpolation_shift"],.01*item["interpolated"])
+                self.assertAlmostEqual(item["staged_minus_count_growth"],.02*item["interpolated"])
             self.assertAlmostEqual(row["longitudinal_minus_psi"],
                                    row["direct_sync_minus_psi"]+row["interpolation_shift"]+row["mesh_shift"], places=17)
             self.assertAlmostEqual(np.dot(row["vector"], row["transverse_xyz"]), 0., places=17)
         self.assertGreater(np.linalg.norm(rows[-1]["transverse_xyz"]), 1e-12)
+
+    def test_producer_to_reader(self):
+        import importlib.machinery
+        import json
+        import os
+        from types import SimpleNamespace
+        if "FDM_LAGCAMB" not in os.environ:
+            self.skipTest("Set FDM_LAGCAMB to the lagCAMB source checkout")
+        path = Path(os.environ["FDM_LAGCAMB"])/"camb/tests"
+        # Load only the array helpers, without importing a compiled CAMB extension.
+        import sys
+        from unittest.mock import patch
+        with patch.dict(sys.modules):
+            spec = importlib.machinery.ModuleSpec("fdm_helpers",None,is_package=True)
+            sys.modules["fdm_helpers"] = SimpleNamespace(__path__=[str(path)],__spec__=spec)
+            continuity = importlib.import_module("fdm_helpers.fdm_continuity")
+            exporter = importlib.import_module("fdm_helpers.fdm_export")
+        k = self.k*np.array([.5,1.,7.,8.,16.])
+        d = np.array([2.,4.,-3.,6.,7.])[:,None]/(1+continuity.REDSHIFTS)**2
+        fields = dict(delta_baryon=d,delta_fdm=-2*d,v_newtonian_baryon=2*d,v_newtonian_fdm=-4*d)
+        dm = SimpleNamespace(f_axion=1,omega_axion_h2=0,m_axion=1.e-22)
+        params = SimpleNamespace(DarkMatter=dm,omnuh2=0,omk=0,H0=67.,ombh2=.022,omch2=.12)
+        result = SimpleNamespace(Params=params,hubble_parameter=lambda z:13000.)
+        table = SimpleNamespace(q=k,transfer_z=lambda key,i:fields[key][:,i]/k**2)
+        exporter.export_pure(result,table,self.run)
+        modes = self.run/"reader_modes.json"
+        modes.write_text(json.dumps(continuity.reader_modes(k,d,-2*d,2*d,-4*d)))
+        for z in continuity.CENTRES:
+            root = self.run/str(z)
+            root.mkdir()
+            prepare(root,self.run/f"signed_z{z}.npz",oblique=True,continuity=modes)
+            report = json.loads((root/"signed_modes.json").read_text())
+            self.assertEqual([r["z"] for r in report["reader_continuity"]],[z]*3)
+            for label,key in (("gas_velocity","velb"),("wave_velocity","velc")):
+                transferred = np.array([r[label] for r in report["reader_continuity"]])
+                recovered = -np.array(report["amplitudes"][key])*report["k_Mpc_inv"]
+                recovered *= (1+z)/(13000.*report["curvature_amplitude"])
+                np.testing.assert_allclose(recovered,transferred,atol=0.,rtol=1.e-12)
+                components = [read_grafic(root/"ic"/("ic_"+key+axis))[1] for axis in "xyz"]
+                density = read_grafic(root/"ic"/("ic_delta"+key[-1]))[1]
+                fft = np.fft.fftn([density,*components],axes=(1,2,3),norm="forward")
+                for i,vector in enumerate(report["vectors"]):
+                    projection = fft[(slice(None),*vector)]*2*np.exp(-1j*report["offsets_rad"][i])
+                    direction = np.array(vector)/np.linalg.norm(vector)
+                    expected = report["amplitudes"][key][i]*direction
+                    np.testing.assert_allclose(1j*projection[1:],expected,rtol=2.e-6,atol=1.e-12)
+                    expected_d = report["amplitudes"]["delta"+key[-1]][i]
+                    np.testing.assert_allclose(projection[0],expected_d,rtol=2.e-6,atol=0.)

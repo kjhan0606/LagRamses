@@ -18,6 +18,10 @@ def check_modes(rows,z,vectors,target,gas,wave):
     for item,mode,k,b,w in zip(selected,vectors,target,gas,wave,strict=True):
         if item["status"]!="consistent":
             raise ValueError(f"Unresolved relative continuity at {mode}")
+        if not {"gas_velocity","wave_velocity"} <= item.keys():
+            raise ValueError("Missing individual velocity transfers")
+        np.testing.assert_allclose([item["gas_velocity"],item["wave_velocity"]],[b,w],
+                                   rtol=1.e-12,atol=0.,equal_nan=False)
         q = 2*np.pi*np.asarray(mode)/SIZE
         response = q@np.sin(q)/(q@q)
         np.testing.assert_allclose([item["k_Mpc_inv"],item["response"]],[k,response],rtol=1.e-13,atol=0.)
@@ -34,7 +38,7 @@ def gravity_response(vector):
     return np.linalg.norm(q)*gradient/lap
 
 
-def gravity_budget(directory, z, vectors, target, modes, wb, wf):
+def gravity_budget(directory, z, vectors, target, modes, wb, wf, H):
     """All source terms are k² times potential per unit curvature, in inverse Mpc squared."""
     def select(name, species=None):
         rows = json.loads((directory/name).read_text())
@@ -55,6 +59,21 @@ def gravity_budget(directory, z, vectors, target, modes, wb, wf):
                                    [b, w], rtol=1e-12, atol=1e-13)
         if any(row["status"] != "consistent" for row in (gas[i], wave[i])):
             raise ValueError(f"Unresolved absolute continuity at {vector}")
+        # Recover dimensionless velocities from the actual signed sine coefficients.
+        # Direct evolution is independent of transfer-table interpolation.
+        ah = H/(1+z)
+        np.testing.assert_allclose(frames[i]["k_over_Hconf"],target[i]*299792.458/ah,rtol=1.e-12,atol=0.)
+        velocity_budget = {}
+        for label,key,row in (("baryon","velb",gas[i]),("fdm","velc",wave[i])):
+            staged_v = float(-modes[key][i]*target[i]/ah)
+            direct_v = row["velocity"]
+            growth = row["growth"]
+            if not np.isfinite([staged_v,direct_v,growth]).all() or staged_v*direct_v <= 0:
+                raise ValueError(f"Unresolved or reversed {label} velocity at {vector}")
+            velocity_budget[label] = dict(direct=direct_v, interpolated=staged_v,
+                                          interpolation_shift=staged_v-direct_v,
+                                          direct_minus_count_growth=direct_v-growth,
+                                          staged_minus_count_growth=staged_v-growth)
         s = sources[i]
         for name, key in (("synchronous", "matter_sync"), ("count", "matter_count")):
             expected = factor*(wb*gas[i][name] + wf*wave[i][name])
@@ -64,7 +83,7 @@ def gravity_budget(directory, z, vectors, target, modes, wb, wf):
         unit = np.asarray(vector)/np.linalg.norm(vector)
         response = gravity_response(vector)
         parallel = unit @ response
-        rows.append(dict(vector=vector, k_Mpc_inv=float(target[i]), k2_psi=psi,
+        rows.append(dict(vector=vector, k_Mpc_inv=float(target[i]), k2_psi=psi, velocity_budget=velocity_budget,
                          direct_sync=direct, interpolated_sync=staged,
                          direct_sync_minus_psi=direct-psi, interpolation_shift=staged-direct,
                          mesh_shift=staged*(parallel-1), longitudinal_minus_psi=staged*parallel-psi,
@@ -114,7 +133,7 @@ def prepare(run, source, *, oblique=False, continuity=None, gravity=None):
                               sample("v_newtonian_baryon"),sample("v_newtonian_fdm"))
     budget = None
     if gravity is not None:
-        budget = gravity_budget(gravity, z, vectors, target, modes, wb, wf)
+        budget = gravity_budget(gravity, z, vectors, target, modes, wb, wf, H)
     peak = max(np.abs(modes[key]).max() for key in ("velb", "velc"))
     if not np.isfinite(peak) or peak == 0:
         raise ValueError("No velocity signal")

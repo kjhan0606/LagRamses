@@ -548,3 +548,29 @@ rounding. The difference from k² Psi is a physical and numerical diagnostic,
 not a tolerance on the solver. Check the elapsed wave step and clock before
 accepting FDM_SIGNED_FORCE_VERIFIED. Synthetic FFT tests alone do not
 establish native execution.
+
+### Individual gas and wave velocities
+
+Use lagCAMB ae654008bbd09a6c15c4218eb3f178e57008d980 or a compatible
+producer for signed reader jobs. The reader_modes.json rows now carry
+gas_velocity and wave_velocity separately. A common additive error
+cancels in gas minus wave. Require agreement with each signed NPZ
+velocity at the actual mesh wavevector before writing GRAFIC.
+
+Independently check k/(aH/c) against the density frame. Undo the
+sine conversion using -k/(aH) and compare with the direct evolution
+velocity in coordinate_counts.json for each species. Reject opposite
+signs and zero signals. The velocity_budget in each gravity_forecast
+row reports signed interpolation minus direct, direct minus coordinate
+count growth, and the sum. The sign test does not impose a bound on the
+size of interpolation errors. Review all three terms before evolution.
+The two interpolated products share the same table, so agreement there
+only verifies the handoff. Synchronous densities are still used for
+the diagnostic, with no claim of gauge-consistent production ICs.
+
+For the synthetic cross-repository check set FDM_LAGCAMB to the source
+checkout and run test_fdm_signed from tests. The test supplies a mock
+transfer table to the lagCAMB export and continuity functions, stages
+all three redshifts, and recovers signed complex Fourier coefficients
+of both densities and all six velocity components from the float32
+GRAFIC files. Native CAMB and lagRamses execution remain separate.
