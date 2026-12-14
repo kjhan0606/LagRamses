@@ -189,3 +189,44 @@ and repeat the original untagged case with the option disabled.
 The gas plus stellar marker budget applies to a closed exchange. An AGN
 sink can remove marked gas and requires a separate debit for any global
 budget. A passing stellar test alone cannot establish global conservation.
+
+## Birth metallicity and the legacy comparison tables
+
+Do not use the earlier effective SSP tables unchanged for primordial
+births. In solver 9caad93, init_flow_fine.f90 lines 441–444 assign
+z_ave times 0.02 and then overwrite the missing metal field with
+1e-50. A nonzero z_ave alone cannot change the result. The primordial
+reader supplies H and He and the mask, leaving total metal absent.
+star_formation.kjhan.f90 lines 374 and 436 copy the primitive fraction
+to zp. stellar_ramses_runtime.f90 line 758 passes zp to the population.
+The linear-Z history lookup in stellar_yield_interpolation.f90 lines
+308–327 and 346 rejects queries outside the source nodes.
+
+Run `python3 -B provenance/tools/test_g434_yield_domain.py` from the
+repository root with the RAR archive mounted. The check verified the
+SHA256 values of history.nml, phase0_yields.dat and the SNIa contract
+from job 1279399 against the tracked 1279381 input manifest. The
+979 history entries contain 11 distinct metallicities. The test compiles
+the pinned interpolation module and dependencies with gfortran, using
+the two reader assignments in a scalar harness with z_ave=0.001.
+The dust module supplies a compile dependency only.
+
+| Birth metal mass fraction | Bracket status |
+| --- | --- |
+| 0 and 1e-50 | 3, outside grid |
+| 1e-11, 1/512 and 0.03 | 0, supported |
+| 0.04 | 3, outside grid |
+
+The previous QUMOND stellar test explicitly supplied 1/512 as both
+total metal and oxygen. Its success cannot demonstrate zero-Z support.
+The probe tests a lookup, without evolving gas or asserting a measured
+failure in Group 434. Formation, advection and enrichment can change the
+actual query. The adiabatic reader remains unaffected.
+
+For a primordial comparison, obtain a physically documented zero-Z
+source history with consistent yields and terminal fates. For an
+explicitly pre-enriched sensitivity run, supply total metal and individual
+elements consistently in both gravity models, preserving H+He+Z=1 and
+leaving the mask independent. Keep birth Z and gas abundances physical.
+Do not silently clamp queries or claim primordial coverage from a
+pre-enriched run. Check the upper boundary during enrichment as well.
