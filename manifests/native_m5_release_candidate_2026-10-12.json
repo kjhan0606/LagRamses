@@ -732,6 +732,34 @@
       "radiation_energy_max": 8.267520430962142e-17
     }
   },
+  "thermal_mechanical_agn_sed_domain_diagnostic_2026_12_14": {
+    "scope": "Completed thermal/mechanical-only AGN run. Time-integrated instantaneous luminosity weights describe sampling coverage. They do not measure accepted radiative source packets or validate a production SED.",
+    "job": 1687287,
+    "simulation_commit": "b22452bf6c3246fb7efef3c6e5e4e442b9eb0b8d",
+    "last_completed_coarse_step": 5194,
+    "samples": 16594,
+    "redshift_at_last_sample": 4.391456435760616,
+    "namelist_sha256": "55b87cc3b66c4bc84316f8cb873679259c3e36ddf7c1e6ca24c7ad7552922100",
+    "coarse_ledger_sha256": "082961a5ba213a69f349ed6ebd35c07fc7c229193dc073918e87512c085855c2",
+    "weighted_mass_quantiles_msun_p01_p50_p99": [
+      10213.147885308252,
+      13845.174850922993,
+      20334.301151459473
+    ],
+    "weighted_mdot_reference_efficiency_0p1_p01_p50_p99": [
+      0.00212585580849903,
+      0.6790285479643199,
+      1.7041068579276952
+    ],
+    "weight_fraction_at_mass_below_1e6_msun": 1.0,
+    "weighted_reference_mdot_fraction_above_one": 0.3128524763162283,
+    "independent_flrw_weighted_reference_mdot_fraction_above_one": 0.31289296183261106,
+    "required_coverage_for_this_candidate": "A low-mass radiative SED with a consistent accretion-rate convention and a validated high-accretion branch. The existing 1e8 Msun, reference mdot=0.1 integration cannot qualify this population.",
+    "reports": {
+      "/gpfs/kjhan/LRD_JWST/.agn128-complete-sed-domain.2ZQZwEkQ/agn-sampled-sed-domain.json": "a1a4d61824c9f722bf3c91f5b5e5aa1239e8b15a163ad5c6f5e5967929f34c10",
+      "/gpfs/kjhan/LRD_JWST/.agn128-complete-sed-domain.2ZQZwEkQ/agn-domain-time-crosscheck.json": "338877b1ee676e6518a6b76ff812900db0677fb72d16a447ca01dd922a3aa4ac"
+    }
+  },
   "not_new_requirements": [
     "unselected P4 snapshot ingestion payload",
     "unselected production thermal atlas",
