@@ -8,6 +8,7 @@ import h5py
 import numpy as np
 
 from lcdm_g205_spatial_refinement_z49 import cell_keys, grid_parent_coordinates
+from rar_zoom_gas_rotation import gas_bends, gas_rings, read_gas
 from ramses_snapshot_units import M_PER_KPC, physical_units
 
 
@@ -80,7 +81,7 @@ def leaf_forces(handle, points, levelmin, levelmax):
     return level_at_point, row_at_point, force_at_point
 
 
-def measure(snapshot, radii, heights, center, normal, azimuths):
+def measure(snapshot, radii, heights, center, normal, azimuths, *, ideal_gas_systemic_kms=None):
     radii, heights, center, normal = map(np.asarray, (radii, heights, center, normal))
     if not (radii.ndim == heights.ndim == 1 and radii.size and heights.size
             and center.shape == normal.shape == (3,)
@@ -117,6 +118,9 @@ def measure(snapshot, radii, heights, center, normal, azimuths):
         levelmin, levelmax = [int(np.asarray(attrs[key]).item()) for key in ("levelmin", "nlevelmax")]
         levels, rows, forces = leaf_forces(handle, np.vstack((center, positions)), levelmin, levelmax)
 
+        if ideal_gas_systemic_kms is not None:
+            gas = read_gas(handle, levels[1:], rows[1:], take_cells)
+
     shape = (len(heights), len(radii), azimuths)
     leaf_addresses = np.column_stack((levels[1:], rows[1:])).reshape(*shape, 2)
     leaf_levels = leaf_addresses[..., 0]
@@ -147,9 +151,20 @@ def measure(snapshot, radii, heights, center, normal, azimuths):
                 "tangential_force_rms_m_s2": float(np.sqrt(np.mean(g_tangent[i, j]**2))),
                 "force_equivalent_speed_km_s": speed,
             })
-    return {"snapshot": str(snapshot.resolve()), "scale_factor": epoch, "center_box": center.tolist(),
+    if ideal_gas_systemic_kms is not None:
+        unit = physical_box_kpc * M_PER_KPC / seconds / 1000.
+        diagnostics = gas_rings(gas, unit, ideal_gas_systemic_kms, radii, radial, tangent, normal, g_radial)
+        for ring, diagnostic in zip(rings, diagnostics, strict=True):
+            ring["gas"] = diagnostic
+    result = {"snapshot": str(snapshot.resolve()), "scale_factor": epoch, "center_box": center.tolist(),
             "unit_source": units.source, "physical_box_kpc": physical_box_kpc, "time_unit_seconds": seconds,
             "disc_normal": normal.tolist(), "azimuths_per_ring": azimuths, "rings": rings}
+
+    if ideal_gas_systemic_kms is not None:
+        result["midplane_gas_bends"] = gas_bends(rings)
+        result["ideal_gas"] = dict(gamma=gas[3], systemic_km_s=list(map(float, ideal_gas_systemic_kms)),
+                                   weighting="density at equal azimuths", velocity_unit_km_s=unit)
+    return result
 
 
 def main():
@@ -161,10 +176,14 @@ def main():
     parser.add_argument("--radius-kpc", type=float, nargs="+", required=True)
     parser.add_argument("--height-kpc", type=float, nargs="+", default=(0.,))
     parser.add_argument("--azimuths", type=int, default=64)
+    parser.add_argument("--ideal-gas-systemic-kms", type=float, nargs=3, metavar=("VX", "VY", "VZ"),
+                        help="Enable ideal Euler gas diagnostics with this peculiar bulk velocity. "
+                             "Requires thermal plus kinetic energy only, no MHD or extra energy components.")
     args = parser.parse_args()
     if args.output.exists():
         raise FileExistsError(args.output)
-    result = measure(args.snapshot, args.radius_kpc, args.height_kpc, args.center_box, args.normal, args.azimuths)
+    result = measure(args.snapshot, args.radius_kpc, args.height_kpc, args.center_box, args.normal, args.azimuths,
+                     ideal_gas_systemic_kms=args.ideal_gas_systemic_kms)
     with args.output.open("x") as stream:
         json.dump(result, stream, indent=2, allow_nan=False)
         stream.write("\n")

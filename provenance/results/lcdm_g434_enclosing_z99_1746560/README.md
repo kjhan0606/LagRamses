@@ -314,3 +314,35 @@ Comparison to observed gas rotation still requires kinematic modelling.
 The [tests](../../../tests/test_zoom_matched_rar.py) use synthetic profiles
 and harmonic fields stored in miniature HDF5 meshes. No late Group 434
 galaxy or measured RAR follows from these tests.
+
+### Rotation of the simulated gas
+
+Use `--ideal-gas-systemic-kms VX VY VZ` on the ring reader with the
+galaxy's Cartesian peculiar velocity and at least three increasing
+radii. Verify the build uses Euler gas with kinetic and thermal energy
+only. The reader rejects marked MHD, cosmic ray and live dust energy
+layouts. The header alone cannot exclude all additional energy terms.
+The [gas analysis](../../tools/rar_zoom_gas_rotation.py) reads density,
+momentum and total energy from the same leaves as gravity. Thermal energy
+is reconstructed in the simulation frame before subtracting bulk motion.
+
+Let brackets denote an equal-angle average at fixed R and height, and
+a tilde denote density weighting. With inward acceleration positive the
+diagnostic reports G = R times the density-weighted inward acceleration,
+U = squared mean azimuthal speed (density weighted before squaring),
+A = density-weighted azimuthal velocity variance and
+T = −R d⟨P⟩/dR / ⟨ρ⟩. All four quantities have units of squared velocity.
+The remainder G − U − A − T includes any neglected acceleration terms,
+departures from equilibrium and sampling errors. Its value alone cannot
+identify radial flows. Signed radial and vertical means and the radial
+RMS are recorded separately. The thermal gradient uses an uneven
+three-point stencil and is omitted at the boundaries.
+
+The midplane triplets compare bends in log(G/R) and log(U/R) with the
+same radial weights. Zero or reversing rotation invalidates that
+comparison. This density-weighted gravity statistic differs from the
+median used in the force-only RAR. The calculation includes every
+sampled gas phase without an H I selection, viewing geometry, beam
+convolution or spectral response. The [synthetic tests](../../../tests/test_zoom_gas_rotation.py)
+check bulk motion, thermal support, asymmetric gas weights, sign
+reversals and the response to an imposed velocity dip.
