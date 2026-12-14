@@ -213,3 +213,43 @@ class VectorGrid(unittest.TestCase):
                         self.assertTrue(np.all(h < major))
                     u = np.sin(theta+.7)*np.sin(theta)+3*np.cos(theta-.4)*np.cos(theta)
                     self.assertAlmostEqual(u[0],u[1])
+
+    def test_angular_projection(self):
+        from ddo52_vector_grid import alternating
+        theta = np.arange(8)*np.pi/4
+        # A tangential perturbation alone has four independent coefficients
+        # on the two non-minor diameters at 0 and 45 degrees.
+        modes = np.stack([f(m*theta) for m in (1,2) for f in (np.cos,np.sin)],axis=1)
+        self.assertEqual(np.linalg.matrix_rank((modes*np.cos(theta)[:,None])[[0,1,4,5]]),4)
+        for projection in (np.sin(theta),np.cos(theta)):
+            np.testing.assert_allclose(alternating(12+projection*modes.T),0,atol=1e-14)
+        self.assertAlmostEqual(alternating(np.cos(3*theta)*np.cos(theta)),.5)
+        with self.assertRaises(ValueError):
+            alternating(theta[:-1])
+
+    def test_halo_enclosure(self):
+        from ddo52_vector_grid import four_diameters, alternating, M_PER_KPC
+        rng = np.random.default_rng(52)
+        b = rng.uniform(-1,3,(50,8))*1e-12
+        r = np.linspace(1,5,len(b))
+        for extra in (0,1e-12,1e-10):
+            q = b+np.maximum(0,-b.min(axis=1,keepdims=True))+extra+1e-20
+            result = four_diameters(r,55.1,b,q)
+            np.testing.assert_allclose(result["alt_gap_kms"],0,atol=1e-12)
+            u = np.sqrt(q*r[:,None]*M_PER_KPC)/1000*np.sin(np.deg2rad(55.1))*np.cos(np.arange(8)*np.pi/4)
+            np.testing.assert_allclose(result["alt_qumond_kms"],alternating(u),atol=1e-12)
+
+    def test_archived_four_diameters(self):
+        from ddo52_vector_grid import RESULTS, four_diameters, PRIMARY, alternating_bend
+        with np.load(RESULTS / "ddo52_outer_1746240/products/forces.npz") as data:
+            use = np.isin(data["angle_arcsec"],PRIMARY)
+            np.testing.assert_allclose(data["azimuth_rad"][::8],np.arange(8)*np.pi/4)
+            for w, expected in (("natural",[-1.017200,-.536443,0,.480757]),
+                                ("robust",[-1.508652,-.811703,0,.696949])):
+                b,q = [data[w+"_"+m+"_inward_m_s2"][use][:,::8] for m in ("newtonian","qumond")]
+                result = four_diameters(data["radius_kpc"][use],55.1,b,q)
+                np.testing.assert_allclose([x[1] for x in result.values()],expected,atol=5e-7,rtol=0)
+
+                lo, hi = alternating_bend(PRIMARY,result)
+                self.assertLess(lo,hi)
+                self.assertAlmostEqual(hi, -.719560 if w=="natural" else -.939704, places=6)

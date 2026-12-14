@@ -84,6 +84,48 @@ def annular_flow(radius, theta, centres, width, amplitudes):
     return vr, vt
 
 
+def alternating(velocity):
+    """Signed fourth harmonic on eight equally spaced point samples."""
+    u = np.asarray(velocity, float)
+    if u.ndim == 0 or u.shape[-1] != 8 or not np.isfinite(u).all():
+        raise ValueError("Need eight finite velocities per ring starting on the major axis")
+    return np.mean(u * (-1.)**np.arange(8), axis=-1)
+
+
+def four_diameters(radii, inclination_deg, baryons, field):
+    """Enclose the alternating velocity for every inward centred spherical halo."""
+    r = np.asarray(radii, float)
+    b, q = np.asarray(baryons, float), np.asarray(field, float)
+    if (r.ndim != 1 or not len(r) or not np.isfinite(r).all() or np.any(r <= 0)
+            or b.shape != (len(r),8) or b.shape != q.shape or not np.isfinite([b,q]).all()
+            or not 0 < inclination_deg <= 90 or np.any(q <= 0)):
+        raise ValueError("Invalid point geometry or acceleration")
+    cosine = np.array([1., np.sqrt(.5), 0., -np.sqrt(.5)])
+    scale = np.sin(np.deg2rad(inclination_deg))*np.sqrt(r*M_PER_KPC)/1000
+    def terms(g):
+        return (np.sqrt(g[:,:4])-np.sqrt(g[:,4:]))*cosine*(-1.)**np.arange(4)*scale[:,None]/8
+    # Each signed pair term moves monotonically towards zero with added halo.
+    # Mixed signs give a conservative interval, exact for a common sign.
+    at_floor = terms(b+np.maximum(0.,-b.min(axis=1,keepdims=True)))
+    lo = np.minimum(0.,at_floor).sum(axis=1)
+    hi = np.maximum(0.,at_floor).sum(axis=1)
+    target = terms(q).sum(axis=1)
+    return dict(alt_qumond_kms=target, alt_halo_lo_kms=lo, alt_halo_hi_kms=hi,
+                alt_gap_kms=np.maximum(0.,np.maximum(lo-target,target-hi)))
+
+
+def alternating_bend(radii, octants):
+    """Signed QUMOND minus halo bend, allowing arbitrary mass at each ring."""
+    r = np.asarray(radii,float)
+    if r.shape != (3,) or not np.isfinite(r).all() or r[0]<=0 or np.any(np.diff(r)<=0):
+        raise ValueError("Three increasing positive radii required")
+    w = np.log(r[1]/r[0])/np.log(r[2]/r[0])
+    coeff = np.array([w-1,1,-w])
+    low = coeff*(octants["alt_qumond_kms"]-octants["alt_halo_hi_kms"])
+    high = coeff*(octants["alt_qumond_kms"]-octants["alt_halo_lo_kms"])
+    return np.minimum(low,high).sum(), np.maximum(low,high).sum()
+
+
 def sector_bound(baryons, field):
     """Minimise the maximum absolute sector error over inward halo accelerations."""
     b, q = np.asarray(baryons), np.asarray(field)
@@ -162,13 +204,17 @@ def run(output, inputs, mass_map):
             diagonal = [a[:, [COUNTS[-1]//8, 5*COUNTS[-1]//8]] for a in (arrays[0], arrays[2])]
             h45 = axis_fit(radii[primary], metadata["geometry"]["inclination_deg"],
                            *diagonal)["halo_m_s2"]
+            octants = four_diameters(radii[primary], metadata["geometry"]["inclination_deg"],
+                                     arrays[0][:,::COUNTS[-1]//8], arrays[2][:,::COUNTS[-1]//8])
+            lower, upper = alternating_bend(radii[primary], octants)
             for j, angle in enumerate(PRIMARY):
                 axes.append(dict(weighting=weighting, mesh=mesh, angle_arcsec=angle,
+                                 alt_bend_lo_kms=lower, alt_bend_hi_kms=upper,
                                  halo45_m_s2=h45[j],
                                  flow_kms=fit["flow_kms"][j] if fit["attained"] else None,
                                  shift_kms=fit["shift_kms"][j], halo_m_s2=fit["halo_m_s2"][j],
                                  systemic_kms=fit["systemic_kms"], lower_kms=fit["lower_kms"],
-                                 attained=fit["attained"]))
+                                 attained=fit["attained"], **{k:v[j] for k,v in octants.items()}))
     with BASE.open() as stream:
         drift = summarize(rows, list(csv.DictReader(stream)))
     write_csv(output / "axis_fit.csv", axes)

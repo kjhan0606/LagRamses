@@ -140,3 +140,40 @@ alone cannot match both diameters. The extra direction was examined
 after calibration. Finite beams, unequal weights, even modes and
 nonaxisymmetric haloes require separate tests. The [regressions](../../tools/test_ddo52_vector_grid.py)
 check continuity, numerical divergence, velocities and archived forces.
+
+## Eight point velocities and a signed radial bend
+
+The two diameters alone admit an exact kinematic fit with free phases
+of the first and second tangential harmonics. The projected four-column
+design has full rank at 0, 45, 180 and 225 degrees. No bound on the
+amplitudes or dynamical consistency is imposed.
+
+Instead average eight signed velocities with alternating signs starting
+positive on the major axis at zero degrees. Projection of in-plane
+harmonics through order two yields angular orders zero through three.
+All cancel. This discrete fourth harmonic also responds to higher
+aliased orders. Compute the same average for circular velocities from
+the [archived fields](products/forces.npz), using indices 0,8,...,56.
+In each antipodal contribution the difference of square roots shrinks
+towards zero as a common halo acceleration increases. Summing the
+individual intervals encloses every halo, even without mass ordering.
+
+| Map | Angle | QUMOND | Halo minimum bound | Halo maximum bound |
+| --- | ---: | ---: | ---: | ---: |
+| Natural | 36″ | 0.08517 | −0.00927 | 0.04360 |
+| Natural | 72″ | −1.01720 | −0.53644 | 0 |
+| Natural | 108″ | 0.72536 | 0 | 0.37118 |
+| Robust | 36″ | 0.18740 | −0.00843 | 0.08749 |
+| Robust | 72″ | −1.50865 | −0.81170 | 0 |
+| Robust | 108″ | 0.67969 | −0.01346 | 0.35338 |
+
+All velocities are in km/s. The middle value minus the log-radius
+interpolation of the endpoints has QUMOND minus halo upper bounds
+of −0.719560 and −0.939704 km/s. The endpoint weights are positive
+in the interpolation, so both endpoint gaps reinforce the middle gap.
+The [analysis](../../tools/ddo52_vector_grid.py) saves the signed bend
+interval with each row of the corresponding mesh and map. The
+[tests](../../tools/test_ddo52_vector_grid.py) check projection,
+third-order leakage, halo enclosure and both archived bounds.
+The calculation uses unblurred points at fixed geometry on one mesh.
+The six-aperture beam experiment does not test the eight-point statistic.
