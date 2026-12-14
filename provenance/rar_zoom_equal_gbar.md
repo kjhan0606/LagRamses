@@ -1293,3 +1293,38 @@ the twelve-ring fields because the archived fields.json stores only
 triplets. Check both covariance scenarios and every anchor against
 1749624 and 1749625 for unchanged rings, ranks and distance bounds.
 Report both DDO 154 thicknesses and all four grids separately.
+
+## DDO 154 observed profile test after the same-halo comparison
+
+The [observed profile comparison](tools/ddo154_profile.py) uses
+ddo154_reference_grid.sbatch REV --profiles. Recompute the same eight
+reference fields and preserve the twelve baryon and QUMOND speeds per
+setting. Verify bends.json against 1749719. Use the original seven
+angles from 120 to 300 arcsec in steps of 30 arcsec at 4.04 Mpc.
+Do not optimize the radius range on Iorio speeds. The stellar M/L stays
+at 0.5. The two anchor prescriptions change the halo, not the disc.
+
+Use Iorio circular speeds as the primary pressure-corrected comparison.
+The published Iorio rotation speeds with the same circular log covariance
+isolate the change in the speed vector. Repeat with quoted rotation
+errors and show CB1989 separately. Do not pool the measurements or
+apply a second pressure correction. The 15 arcsec grid supplies every
+other ring. Keep published deprojection and use angles instead of
+the published kpc column. Gas thickness changes the model force only.
+The pressure correction and geometry remain conditional on the observed
+reduction. A new tracer does not make the pilot a blind galaxy test.
+
+Compare observed and predicted log acceleration using the full vector,
+the shape after removal of a constant, and the two frozen bends. The
+primary statistic is the free-scale distance. Use both assumed
+covariances from the pilot. At each photometric anchor report the
+nominal halo at zero offsets. Also minimize the observed NFW residual
+over the original continuous domain separately for each metric. The
+target argument of bound is the observed speed for the fitted NFW case.
+A positive lower endpoint of fitted_nfw_minus_qumond means a smaller
+QUMOND residual throughout the allowed family. A negative upper endpoint
+identifies at least one closer halo. Intervals spanning zero leave the
+ordering unresolved. No distance difference calibrates significance,
+accounts for halo flexibility, or includes beam and geometry uncertainty.
+Report sensitivity to all grids and both thicknesses. A change in ordering
+requires explicit discussion before extrapolation to independent galaxies.

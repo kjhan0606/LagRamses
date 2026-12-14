@@ -36,9 +36,16 @@ for name in ddo154_reference_grid ddo154_radius_pair analyze_qumond_spherical_re
 done
 options=()
 extra=()
-if [[ $# == 2 && $2 == --bends ]]; then
-    options=(--bends)
+if [[ $# == 2 && ( $2 == --bends || $2 == --profiles ) ]]; then
+    options=("$2")
     extra=(bends.json)
+    if [[ $2 == --profiles ]]; then
+        extra+=(profile.json)
+        cp /home/kjhan/BackUP/rar/data/littlethings/iorio2017/ddo154_onlinetab.txt inputs/iorio.txt
+        for name in ddo154_pressure_bends ddo154_profile; do
+            git -C "$repo" show "$revision:provenance/tools/$name.py" > "$name.py"
+        done
+    fi
     for name in ddo154_bends ngc7793_bend_data ngc7793_outer_holdout ngc2403_bend_data ngc2403_frozen_bends ngc2403_gap_scan ngc2403_joint_shape rar_continuous_halo rar_shared_ring_box rar_zoom_equal_gbar rar_zoom_matched_rar rar_zoom_force_convergence; do
         git -C "$repo" show "$revision:provenance/tools/$name.py" > "$name.py"
     done
@@ -52,6 +59,9 @@ sha256sum inputs/* *.py job.sbatch revision.txt output_policy.txt > inputs.sha25
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MPLCONFIGDIR="$root/mpl"
 /home/kjhan/miniconda3/bin/python -B ddo154_reference_grid.py "${options[@]}" > analysis.log
 /home/kjhan/miniconda3/bin/python -B ddo154_radius_pair.py
+if [[ -f profile.json ]]; then
+    echo 'dcb9fed3b4a9396fb563f26d84f2287d4fde4f4fbad2fbf50b698e89f1f9b29f  bends.json' | sha256sum -c -
+fi
 sha256sum -c --status inputs.sha256
 sha256sum fields.json gaps.csv changes.csv radius_pairs.json "${extra[@]}" analysis.log > results.sha256
 printf 'DDO154_REFERENCE_GRID_COMPLETE\n' > COMPLETE

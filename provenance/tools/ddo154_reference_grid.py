@@ -46,7 +46,8 @@ def contrast(r,v):
     return float(w@(2*np.log10(v)-np.log10(r)))
 
 
-def run(folder, workers=4, *, bends=False):
+def run(folder, workers=4, *, bends=False, profiles=False):
+    bends = bends or profiles
     inputs = folder/"inputs"
     sources_by_height, anchors = sources(inputs)
     stars,gas = (np.loadtxt(inputs/name,skiprows=1) for name in ("star_profile_code.dat","hi_profile_code.dat"))
@@ -81,6 +82,9 @@ def run(folder, workers=4, *, bends=False):
         report = ddo154_bends.analyze(sampled, extra, anchors, GRIDS)
         with (folder/"bends.json").open("x") as stream:
             json.dump(report,stream,indent=2,allow_nan=False)
+    if profiles:
+        import ddo154_profile
+        ddo154_profile.run(folder, sampled, extra, anchors, report)
     with (folder/"fields.json").open("x") as stream:
         json.dump(fields,stream,indent=2,allow_nan=False)
     with (folder/"gaps.csv").open("x",newline="") as stream:
@@ -117,4 +121,5 @@ if __name__=="__main__":
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument("--bends", action="store_true")
-    run(Path.cwd(), bends=parser.parse_args().bends)
+    parser.add_argument("--profiles", action="store_true")
+    run(Path.cwd(), **vars(parser.parse_args()))
