@@ -77,3 +77,32 @@ class Projection(unittest.TestCase):
             self.assertAlmostEqual(sum(shifts),row["gap_dex"],places=13)
             self.assertAlmostEqual(row["mean_shift_dex"],0.,places=12)
             np.testing.assert_allclose(row["nyquist_rms_m_s2"],expected,rtol=1.e-10,atol=0.)
+
+    def test_stability_pairs_before_extrema(self):
+        from ddo52_projection import stability, METRICS, AZIMUTH_SELECTIONS, REDUCTIONS, GRIDS
+        controls, rows = [], []
+        for selection,scale in zip(AZIMUTH_SELECTIONS,(0.,2.,-1.),strict=True):
+            for (mesh,factor),value in zip(GRIDS,(1.,3.,4.,7.),strict=True):
+                base = dict(selection=selection,mesh=mesh,box_kpc=64*factor,**dict.fromkeys(METRICS,0.))
+                controls.append(dict(base,gap_dex=value,operator_shift_dex=value))
+                for m in REDUCTIONS:
+                    term = scale*value
+                    if m=="robust" and factor==2:
+                        term = -term
+                    rows.append(dict(base,weighting=m,gap_dex=term,projection_shift_dex=term))
+        result = list(stability(rows[::-1],controls))
+        self.assertEqual(len(result),48)
+        by = {(r["weighting"],r["selection"],r["metric"]):r for r in result}
+        pair = by["natural","positive_minus_negative","gap_dex"]
+        self.assertEqual(pair["base_to_wide_dex"],12.)
+        self.assertEqual(pair["base_to_fine_dex"],3.)
+        self.assertTrue(pair["smaller_fine_step"])
+        self.assertTrue(pair["same_sign"])
+        self.assertFalse(pair["same_sign_both_maps"])
+        self.assertEqual(pair["sphere_fine_dex"],0.)
+        self.assertFalse(by["natural","full_ring","gap_dex"]["same_sign"])
+        for bad in (rows[:-1],rows+rows[:1],[dict(rows[0],gap_dex=np.nan)]+rows[1:]):
+            with self.assertRaises(ValueError):
+                list(stability(bad,controls))
+        with self.assertRaises(AssertionError):
+            list(stability(rows,[dict(controls[0],gap_dex=99.)]+controls[1:]))

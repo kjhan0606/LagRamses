@@ -689,3 +689,38 @@ The synthetic test in tests of the projection module uses a smaller
 32 kpc box, R = 12 kpc, and 2, 4 and 6 kpc rings. It checks decreasing
 absolute errors and field versus local differences from 32 to 64
 cells per side. The DDO 52 grid sequence remains unmeasured.
+
+### Which DDO 52 comparisons already have resolution evidence?
+
+The [scalar table](results/ddo52_local_1746239/curvature.csv) uses the
+simple function on each ring median. At 64 kpc the full-ring field
+minus scalar curvature is −0.01812, −0.02098 and −0.02293 dex for
+natural weighting, and −0.01598, −0.01727 and −0.02668 dex for robust
+weighting, in order of increasing resolution. The robust change grows
+on the finer step. The common sign gives no continuum error bound.
+
+The [vector table](results/ddo52_vector_1746290/curvature.csv) uses
+the local vector function before the radial median. The compiled
+256³, 64 kpc samples give the following field minus vector differences.
+
+| H I weighting | Full ring (dex) | Positive axis (dex) | Negative axis (dex) |
+| --- | ---: | ---: | ---: |
+| Natural | −0.01984 | −0.03655 | +0.01063 |
+| Robust | −0.01319 | −0.03519 | +0.01158 |
+
+Both input and output checksum manifests passed for jobs 1746239 and
+1746290. Both maps show opposite signs in the two sectors on one grid.
+The scalar sequence cannot establish that the vector pattern survives
+a change of mesh or period. Both reductions share the same galaxy.
+
+The projection runner also writes projection_stability.csv. Each row
+pairs all four grids for one map, aperture and term. For the signed
+positive-minus-negative contrast, subtract sector curvatures on the
+same grid before comparing grids. Keep both individual sectors since
+a nonzero difference can arise with two equal signs. The fine step
+compares 512³ with 256³ at 64 kpc. The box step compares 512³ at
+128 kpc with 256³ at 64 kpc, holding the cell width at 0.25 kpc.
+The strict sign flags include the coarse grid. A zero fails the flag.
+The four sphere entries are independent diagnostics of the numerical
+method, with no correction applied to the disc. The output checks
+coverage and closure of all five increments before reporting changes.

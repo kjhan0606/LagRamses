@@ -119,6 +119,55 @@ def sphere_rows(mesh, box_kpc, radii, radius_kpc=16.):
                    projected_error_dex=row["projected_dex"]-exact,**errors,**row)
 
 
+SHIFTS = ("interpolation", "mean", "nyquist", "projection", "operator")
+METRICS = ("gap_dex",) + tuple(k+"_shift_dex" for k in SHIFTS)
+
+
+def stability(rows, controls):
+    """Pair meshes at fixed box and boxes at fixed pitch before comparing the two map reductions."""
+    grids = [(n,64*scale) for n,scale in GRIDS]
+
+    def index(records, maps):
+        table = {}
+        for row in records:
+            key = (row.get("weighting"),row["selection"],(row["mesh"],row["box_kpc"]))
+            if key in table:
+                raise ValueError("Repeated projection case")
+            if not np.isfinite([row[k] for k in METRICS]).all():
+                raise ValueError("Nonfinite projection term")
+            np.testing.assert_allclose(sum(row[k] for k in METRICS[1:]),row["gap_dex"],rtol=0,atol=1.e-12)
+            table[key] = row
+        if set(table) != set(product(maps,AZIMUTH_SELECTIONS,grids)):
+            raise ValueError("Incomplete or unexpected projection cases")
+        return table
+
+    disc = index(rows,REDUCTIONS)
+    sphere = index(controls,[None])
+    positive,negative = "positive_major_axis","negative_major_axis"
+
+    def sequence(table,weighting,selection,key):
+        if selection == "positive_minus_negative":
+            return sequence(table,weighting,positive,key)-sequence(table,weighting,negative,key)
+        return np.array([table[weighting,selection,grid][key] for grid in grids])
+
+    for selection in (*AZIMUTH_SELECTIONS,"positive_minus_negative"):
+        for key in METRICS:
+            control = sequence(sphere,None,selection,key)
+            values = {m:sequence(disc,m,selection,key) for m in REDUCTIONS}
+            pooled = np.stack(list(values.values()))
+            for weighting,v in values.items():
+                coarse,base,fine,wide = v
+                yield dict(weighting=weighting,selection=selection,metric=key,
+                           coarse_dex=coarse,base_dex=base,fine_dex=fine,wide_dex=wide,
+                           coarse_to_base_dex=base-coarse,base_to_fine_dex=fine-base,
+                           base_to_wide_dex=wide-base,
+                           smaller_fine_step=abs(fine-base)<abs(base-coarse),
+                           same_sign=bool(v.min()>0 or v.max()<0),
+                           same_sign_both_maps=bool(pooled.min()>0 or pooled.max()<0),
+                           sphere_coarse_dex=control[0],sphere_base_dex=control[1],
+                           sphere_fine_dex=control[2],sphere_wide_dex=control[3])
+
+
 def run(output,inputs,mass_map):
     if sha256(BASE) != "279d2f57800402017052548078f0099c4b1aa35f6bb0cde15c158ea9008bb0f4":
         raise ValueError("Unexpected vector reference")
@@ -146,3 +195,4 @@ def run(output,inputs,mass_map):
     controls = [row for mesh,scale in GRIDS
                 for row in sphere_rows(mesh,source["box_kpc"]*scale,radii[primary])]
     write_csv(output/"projection_sphere.csv",controls)
+    write_csv(output/"projection_stability.csv",list(stability(rows,controls)))
