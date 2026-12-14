@@ -23,8 +23,11 @@ def gas_pair(source, tracer, report, coarse_source=False):
     config = "r10_t00" if coarse_source else "r00_t00"
     if meta["config"] != config or tracer.name != "r00_t00.npz":
         raise ValueError("Require the selected gravity source and the fine tracer")
-    mass = tracer.with_name(config+".npz")
-    hashes = {path.name:sha256(path) for path in {mass,tracer}}
+    norm = meta.get("mass_config",config)
+    if norm not in ("r00_t00","r10_t00"):
+        raise ValueError("Unknown mass reference")
+    hashes = {name+".npz":sha256(tracer.with_name(name+".npz"))
+              for name in {config,norm,"r00_t00"}}
     if any(meta["inputs"].get(key) != value for key,value in hashes.items()):
         raise ValueError("Gas source or tracer differs from the source archive")
     fixed = {key:meta[key] for key in ("centre","aligned","fill","ml","aperture_arcsec",
@@ -32,7 +35,7 @@ def gas_pair(source, tracer, report, coarse_source=False):
     fixed["stellar_inputs"] = {k:v for k,v in meta["inputs"].items()
                                if k not in ("r00_t00.npz","r10_t00.npz")}
     return dict(gravity_config=config, tracer_config="r00_t00",fixed=fixed,
-                gas_mass_msun=meta["gas_mass_msun"],
+                mass_config=norm, gas_mass_msun=meta["gas_mass_msun"],
                 target_config="r10_t00", source_sha256=digest, map_sha256=hashes)
 
 
@@ -213,6 +216,7 @@ if __name__ == "__main__":
         pairing["beam_sha256"] = sha256(archive)
         result["gas_pair"] = pairing
         for row in rows:
+            row["mass_config"] = pairing["mass_config"]
             row["gravity_config"] = pairing["gravity_config"]
             row["tracer_config"] = pairing["tracer_config"]
         result["spherical_halo_mismatch"] = halo_bounds

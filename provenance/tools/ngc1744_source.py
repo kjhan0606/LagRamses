@@ -73,8 +73,11 @@ def prepare(args):
         row, = [r for r in csv.DictReader(f) if float(r["aperture_semimajor_arcsec"]) == args.aperture]
     inputs = [star,gas,phot]
     # Preserve the same fine tracer even when only the gravity source changes.
-    if args.config == "r10_t00":
-        inputs.append(args.gas/"r00_t00.npz")
+    normalization = getattr(args,"mass_from",None) or args.config
+    if normalization not in CONFIGS:
+        raise ValueError("Unknown gas normalization")
+    for name in sorted({"r00_t00",normalization}-{args.config}):
+        inputs.append(args.gas/f"{name}.npz")
     sigma = args.sky_sigma
     delta = pixel_shift = 0.
     restored = float(row["area_restored_mJy"])
@@ -97,11 +100,25 @@ def prepare(args):
         g = deposit(hi["major_arcsec"]*KPC_PER_ARCSEC,hi["minor_arcsec"]*KPC_PER_ARCSEC,
                     hi["hi_msun"]*HELIUM_FACTOR)
         np.testing.assert_allclose(g.sum(),hi["annular_hi_msun"].sum()*HELIUM_FACTOR,rtol=1e-11)
+    native = float(g.sum())
+    target = native
+    if normalization != args.config:
+        with np.load(args.gas/f"{normalization}.npz") as ref:
+            masses = ref["hi_msun"]
+            if (float(ref["distance_mpc"]) != DISTANCE_MPC or not np.isfinite(masses).all()
+                    or np.any(masses < 0) or not 0 < masses.sum() < np.inf):
+                raise ValueError("Invalid reference gas mass or distance")
+            np.testing.assert_allclose(masses.sum(),ref["annular_hi_msun"].sum(),rtol=1e-11)
+            target = float(masses.sum()*HELIUM_FACTOR)
+        # Change the gravity source before both solves. Keep the tracer untouched.
+        g *= target/native
+        np.testing.assert_allclose(g.sum(),target,rtol=1e-12)
     args.output.mkdir()
     report = dict(centre=args.centre, aligned=args.aligned, fill=args.fill, config=args.config,
                   ml=args.ml, aperture_arcsec=args.aperture, flux_factor=correction,
                   luminosity_per_mJy=LSUN_PER_MJY, helium_factor=HELIUM_FACTOR, distance_mpc=DISTANCE_MPC,
                   star_cutoff_arcsec=208, stellar_mass_msun=float(grids["resolved"].sum()),
+                  mass_config=normalization, native_gas_msun=native, gas_scale=target/native,
                   gas_mass_msun=float(g.sum()), box_kpc=BOX_KPC, pitch_kpc=PITCH, size=SIZE,
                   unit_density=UNIT_DENSITY, unit_length_cm=UNIT_LENGTH_CM,
                   sky_sigma=sigma, sky_shift_MJy_sr=delta, sky_subtracted_mJy_per_pixel=pixel_shift,
@@ -123,6 +140,8 @@ if __name__ == "__main__":
     parser.add_argument("--aligned",action="store_true")
     parser.add_argument("--fill",choices=["harmonic","mean"],required=True)
     parser.add_argument("--config",choices=CONFIGS,required=True)
+    parser.add_argument("--mass-from",choices=CONFIGS,
+                        help="Use the total gas mass from this map while preserving the selected morphology")
     parser.add_argument("--ml",type=float,required=True)
     parser.add_argument("--aperture",type=float,choices=[69.2,130.9,199.5,216.],default=199.5)
     parser.add_argument("--sky-sigma",type=int,choices=(-1,0,1),default=0,

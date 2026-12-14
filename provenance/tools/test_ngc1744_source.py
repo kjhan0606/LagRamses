@@ -122,3 +122,33 @@ class SourceTest(unittest.TestCase):
         self.assertEqual(record["max_tangential_error_m_s2"],0)
         with self.assertRaises(ValueError):
             errors(force*1.01,force,source)
+
+    def test_crossed_maps_preserve_spatial_profile(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root/"apertures.csv").write_text(
+                "aperture_semimajor_arcsec,p3_corrected_mJy,area_restored_mJy\n199.5,9,6\n")
+            np.savez(root/"P3_light.npz",major_arcsec=[5.],minor_arcsec=[0.],
+                     mean=[2.],mean_circular=[2.],origin_in_hi_disc_arcsec=[0.,0.])
+            fine,coarse = "r00_t00","r10_t00"
+            for name,x,mass in ((fine,5.,2.e7),(coarse,-10.,1.e7)):
+                np.savez(root/(name+".npz"),major_arcsec=[x],minor_arcsec=[0.],distance_mpc=9.3,
+                         hi_msun=[mass],annular_hi_msun=[mass])
+            tracer = root/"r00_t00.npz"
+            original = sha256(tracer)
+            for shape,norm,x,scale,total in ((fine,coarse,5.,.5,1.e7),(coarse,fine,-10.,2.,2.e7)):
+                out = root/shape
+                prepare(SimpleNamespace(light=root,gas=root,output=out,centre="P3",aligned=False,
+                    config=shape,mass_from=norm,fill="mean",aperture=199.5,ml=.5,sky_sigma=0))
+                source = out/"sources.json"
+                pair = gas_pair(source,tracer,dict(source_sha256=sha256(source)),shape==coarse)
+                self.assertEqual(pair["mass_config"],norm)
+                self.assertEqual(pair["map_sha256"][tracer.name],original)
+                self.assertEqual(len(pair["map_sha256"]),2)
+                self.assertAlmostEqual(json.loads(source.read_text())["gas_scale"],scale)
+                with gzip.open(out/"resolved_disc_map_code.dat.gz","rt") as stream:
+                    pixels = np.loadtxt(stream,skiprows=2,usecols=1).reshape(SIZE,SIZE)
+                grams = pixels*UNIT_DENSITY*UNIT_LENGTH_CM**3/SIZE**2
+                np.testing.assert_allclose(grams.sum()/SOLAR_MASS_G,total*HELIUM_FACTOR,rtol=1e-11)
+                axis = (np.arange(SIZE)+.5-SIZE/2)*PITCH
+                self.assertAlmostEqual(axis@pixels.sum(0)/pixels.sum(),x*KPC_PER_ARCSEC)
