@@ -82,6 +82,18 @@ class Profiles(unittest.TestCase):
                     if row["align"]:
                         self.assertLess(fit["initial_norm"],1e-9)
 
+    def test_gaussian_minimax(self):
+        from scipy.stats import norm
+        from ddo52_profile_flow import gaussian_risk
+        self.assertEqual(gaussian_risk(0.,0.),dict(minimum=.5,maximum=.5))
+        bounds = gaussian_risk(1.,4.)
+        self.assertAlmostEqual(bounds["minimum"],norm.cdf(-2.))
+        self.assertAlmostEqual(bounds["maximum"],norm.cdf(-.5))
+        self.assertAlmostEqual(gaussian_risk(2*norm.isf(.05),4.)["maximum"],.05)
+        for bad in ((-1.,1.),(3.,2.),(1.,np.nan)):
+            with self.assertRaises(ValueError):
+                gaussian_risk(*bad)
+
     def test_two_independent_flow_caps(self):
         from ddo52_profile_flow import joint_profiles
         # Two orthogonal channels. Only the first can be absorbed by streaming.

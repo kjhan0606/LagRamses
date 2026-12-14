@@ -400,3 +400,20 @@ loose curvature control. A positive lower bound applies only to the
 specified flow family, caps, tracer, covariance and halo. The bounds
 describe distances between model spectra without a detection threshold
 or a calibrated significance for the observed galaxy.
+
+### Conditional Gaussian minimax error
+
+For one fixed channel selection, assume additive Gaussian noise with
+known common covariance and a single noisy vector. Allow randomized
+classification and maximize error over both model labels and all
+admissible flows. Any feasible pair at whitened distance U gives a
+lower bound Φ(−U/2) on the optimum worst-case error by the equal-prior
+two-point testing problem. A uniform projected gap L supplies an upper
+bound Φ(−L/2) by thresholding halfway between the two projected bounds.
+Use a fair coin for L = 0. A lower bound on Euclidean distance alone
+would not supply the common direction required for the upper risk bound.
+The code reports both limits under gaussian_minimax_error. The result
+is conditional on the tracer, gas model, fixed halo, noise law and RMS
+caps. Alignment assumes known intrinsic shifts. Estimated shifts and
+covariance, window selection and misspecification require separate
+calibration. No DDO 52 observed classification has been made.

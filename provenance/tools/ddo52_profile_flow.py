@@ -1,4 +1,6 @@
 """Noise-weighted line-profile injection with continuity-constrained m=3 refits."""
+from math import erfc, sqrt
+
 import numpy as np
 from scipy.interpolate import CubicHermiteSpline
 from scipy.linalg import solve_triangular
@@ -120,6 +122,13 @@ def projected_floor(models, chol, point, direction, radius):
     return max(0., float(lower))
 
 
+def gaussian_risk(lower, upper):
+    """Worst-case error bounds for known common covariance and a shared separating direction."""
+    if not 0 <= lower <= upper or not np.isfinite(upper):
+        raise ValueError("Invalid projected gap or feasible distance")
+    return dict(minimum=.5*erfc(upper/sqrt(8.)), maximum=.5*erfc(lower/sqrt(8.)))
+
+
 def joint_profiles(models, chol, basis, limits=(.25, .5, 1., 2.)):
     """Bounds on profile distances with separate equal per-disc third-harmonic RMS caps."""
     names = ("qumond", "nfw_plus_baryons")
@@ -185,6 +194,7 @@ def joint_profiles(models, chol, basis, limits=(.25, .5, 1., 2.)):
         if lower > upper+1.e-9*max(1., upper):
             raise ValueError("Projected lower bound exceeds feasible distance")
         rows.append(dict(per_disc_cap_kms=limit, feasible_norm=upper, lower_norm=min(lower, upper),
+                         gaussian_minimax_error=gaussian_risk(min(lower, upper), upper),
                          optimizer_success=bool(fit.success), optimizer_message=str(fit.message),
                          evaluations=int(fit.nfev), improved=bool(improved), flows=flows,
                          differential_knot_rms_kms=float(np.linalg.norm(best[:12]-best[12:])/np.sqrt(6.))))
