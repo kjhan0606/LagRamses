@@ -135,3 +135,33 @@ On each held-out mock compare its single recovered value with both intervals. Ca
 Run `sbatch provenance/tools/ddo52_force_resolution.sbatch FULL_REVISION --vector-grid` on Grammar after approval. The [reference calculation](tools/ddo52_vector_grid.py) keeps the 64 kpc periodic box and 36, 72 and 108 arcsec rings fixed. For each H I weighting it solves the discrete Newtonian and QUMOND equations on 128³, 256³ and 512³ grids. The 64 and 256 direction sets are nested in the 1024 samples of each solution. The sector boundaries remain at ±30 degrees about each major-axis direction. All five contrast columns at 256³ and 64 directions must reproduce [the compiled control](results/ddo52_vector_1746290/curvature.csv) within 1e-11 dex for all six map and sector combinations.
 
 Read vector_grid.csv for each signed contrast and vector_drift.csv for changes in QUMOND minus the projected local law. For varied=mesh the fixed count is angular, and for varied=nphi it is the mesh width in cells. Check opposite sector signs separately at every setting. Compare the final mesh change at 1024 directions with the final angular change on the 512³ mesh and the residual itself. Stable signs can coexist with unstable amplitudes. The angular test samples the same interpolant more densely and cannot resolve additional gas structure. Neither test measures changes in the periodic boundary, the gas reduction or the velocity recovery.
+
+## Single-cube test of opposite major-axis sectors
+
+Use the same preassigned split as for the full ring. Run
+`python provenance/tools/ddo52_discrimination.py split.json --sectors`
+on an allocated Grammar CPU. The input for each completed job is the
+checksummed sectors.json. Preserve the signed difference between the
+positive and negative major-axis curvature measured in the same cube.
+Keep the coordinate orientation fixed even if reversing it would
+improve agreement. The target is the injected streaming curvature
+difference before convolution. Pressure support and the assumed
+azimuthal response can change it relative to the force difference.
+
+Use the masked estimator as the primary mock diagnostic and the fixed
+window to assess sensitivity to selection. Calibrate each separately
+with the absolute errors of the differences. A failure on either side
+makes that cube unusable for that estimator. The output retains the
+failure count. Do not combine the estimators as independent evidence
+or choose between them by held-out performance.
+
+For complete calibration pairs, compare the sample variance of the
+difference with the sum of the two sector variances. Their difference
+is minus twice the sample covariance. The sum alone can overstate
+scatter for common shifts and understate it for opposing shifts.
+The covariance is undefined with fewer than two pairs. The prediction
+interval uses the empirical errors directly, so it retains systematic
+offsets even when the sample variance vanishes. Reuse the full-ring
+decision categories and report both controls separately. This is an
+exploratory DDO 52 diagnostic devised after inspection of the field
+solution. A claim about a galaxy population requires independent targets.

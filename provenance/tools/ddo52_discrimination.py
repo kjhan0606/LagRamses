@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import math
+import statistics
 from collections import Counter
 from pathlib import Path
 
@@ -44,46 +45,100 @@ def score(values, own, other):
 
 
 def evaluate(calibration, test):
-    if not calibration or not test:
+    population = []
+    for report in calibration+test:
+        models = report['models']
+        sample = {}
+        for m in MODELS:
+            value = models[m]['estimated_pressure_dex']
+            if (models[m]['status'] == 'complete') != (value is not None):
+                raise ValueError('Inconsistent pressure recovery status')
+            sample[m] = (models[m]['force_dex'], value)
+        population.append((report['common'], sample))
+    return assess(population, len(calibration), 'force_dex')
+
+
+def assess(population, split, target):
+    if not 0 < split < len(population):
         raise ValueError('Require separate calibration and test seeds')
     seeds, hashes = set(), set()
     values = {m: [] for m in MODELS}
     config = None
-    for report in calibration+test:
-        common = report['common'].copy()
+    for settings, models in population:
+        common = settings.copy()
         seed, digest = common.pop('seed'), common.pop('noise_sha256')
         if seed in seeds or digest in hashes:
             raise ValueError('Repeated seed or noise realization')
         seeds.add(seed)
         hashes.add(digest)
-        models = report['models']
-        forces = {m: models[m]['force_dex'] for m in MODELS}
-        if not all(map(math.isfinite, forces.values())):
+        predictions = {m: models[m][0] for m in MODELS}
+        if not all(map(math.isfinite, predictions.values())):
             raise ValueError('Invalid injected curvature')
         if config is None:
-            config = (common, forces)
-        if config != (common, forces):
-            raise ValueError('Settings or force predictions changed across seeds')
+            config = (common, predictions)
+        if config != (common, predictions):
+            raise ValueError('Settings or predictions changed across seeds')
         for m in MODELS:
-            value = models[m]['estimated_pressure_dex']
-            if (models[m]['status'] == 'complete') != (value is not None):
-                raise ValueError('Inconsistent pressure recovery status')
+            value = models[m][1]
             if value is not None and not math.isfinite(value):
                 raise ValueError('Nonfinite recovered curvature')
             values[m].append(value)
-    split = len(calibration)
-    bands = {m: interval(forces[m], values[m][:split]) for m in MODELS}
+    bands = {m: interval(predictions[m], values[m][:split]) for m in MODELS}
     pairs = {}
     for control in MODELS[1:]:
         pairs[control] = {}
         for own, other in [('qumond',control),(control,'qumond')]:
             pairs[control][own] = score(values[own][split:], bands[own]['bounds_dex'],
                                         bands[other]['bounds_dex'])
-    return dict(settings=common, force_dex=forces, nominal_coverage=0.9,
+    return dict(settings=common, **{target: predictions}, nominal_coverage=0.9,
                 intervals=bands, qumond_vs=pairs)
 
 
-def from_manifest(path):
+def side_statistics(pairs):
+    """Complete pairs only, with the same seeds for all variance terms."""
+    valid = [(x, y) for x, y in pairs if x is not None and y is not None]
+    n = len(valid)
+    result = dict(usable=n, failed=len(pairs)-n, covariance_dex2=None,
+                  independent_variance_dex2=None, difference_variance_dex2=None)
+    if n >= 2:
+        x, y = zip(*valid)
+        result.update(covariance_dex2=statistics.covariance(x, y),
+                      independent_variance_dex2=statistics.variance(x)+statistics.variance(y),
+                      difference_variance_dex2=statistics.variance([a-b for a,b in valid]))
+    return result
+
+
+def sector_scores(calibration, test):
+    """Score positive minus negative streaming curvature in a single mock."""
+    sides = ('positive_major_axis', 'negative_major_axis')
+    results = {}
+    for method in ('masked_dex', 'window_dex'):
+        samples = {m: [] for m in MODELS}
+        predictions = {}
+        population = []
+        for report in calibration + test:
+            models = {}
+            for m in MODELS:
+                data = report['models'][m]
+                truth = tuple(data[s]['streaming_dex'] for s in sides)
+                if not all(map(math.isfinite, truth)) or predictions.setdefault(m, truth) != truth:
+                    raise ValueError('Sector streaming predictions changed across seeds')
+                pair = tuple(data[s][method] for s in sides)
+                if any(x is not None and not math.isfinite(x) for x in pair):
+                    raise ValueError('Nonfinite sector recovery')
+                samples[m].append(pair)
+                value = None if None in pair else pair[0]-pair[1]
+                models[m] = (truth[0]-truth[1], value)
+            population.append((report['common'], models))
+        split = len(calibration)
+        result = assess(population, split, 'streaming_difference_dex')
+        result['calibration_scatter'] = {m: side_statistics(samples[m][:split]) for m in MODELS}
+        results[method] = result
+    return results
+
+
+def from_manifest(path, *, sectors=False):
+    filename = "sectors.json" if sectors else "recovery.json"
     # Keys designate preassigned noise seeds. Never skip a missing job silently.
     groups = json.loads(path.read_text())
     reports = {'calibration': [], 'test': []}
@@ -98,21 +153,24 @@ def from_manifest(path):
                 raise ValueError(f'Incomplete job at {root}')
             hashes = {name: digest for digest, name in
                       (line.split() for line in (root/'artifacts.sha256').read_text().splitlines())}
-            for name in ('revision.txt','recovery.json'):
+            for name in ('revision.txt',filename):
                 if hashlib.sha256((root/name).read_bytes()).hexdigest() != hashes[name]:
                     raise ValueError(f'Checksum mismatch for {root/name}')
             revisions.add((root/'revision.txt').read_text().strip())
-            report = json.loads((root/'recovery.json').read_text())
+            report = json.loads((root/filename).read_text())
             if report['common']['seed'] != seed:
                 raise ValueError('Seed differs from preassigned split')
-            provenance.append([group, seed, hashes['recovery.json']])
+            provenance.append([group, seed, hashes[filename]])
             reports[group].append(report)
     if len(revisions) != 1:
         raise ValueError('Require one source revision')
-    return dict(revision=revisions.pop(), inputs=provenance, **evaluate(**reports))
+    scores = sector_scores(**reports) if sectors else evaluate(**reports)
+    return dict(revision=revisions.pop(), inputs=provenance, **scores)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('manifest', type=Path)
-    print(json.dumps(from_manifest(parser.parse_args().manifest), indent=2, allow_nan=False))
+    parser.add_argument('--sectors', action='store_true', help='Score signed streaming asymmetry')
+    args = parser.parse_args()
+    print(json.dumps(from_manifest(args.manifest, sectors=args.sectors), indent=2, allow_nan=False))
