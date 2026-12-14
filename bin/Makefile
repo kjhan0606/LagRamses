@@ -644,7 +644,7 @@ init_sink.o: pm_commons.o
 sink_particle.kjhan.o: snrt_agn_efficiency.o agn_feedback_deposition.o amr_parameters.jaehyun.o pm_commons.o
 ifeq ($(PHASE0_STELLAR_ENRICHMENT),1)
 sink_particle.kjhan.o: stellar_enrichment_config.o
-init_flow_fine.o: stellar_enrichment_config.o
+init_flow_fine.o star_formation.kjhan.o: stellar_enrichment_config.o
 endif
 read_params.jaehyun.o: snrt_agn_efficiency.o
 read_params.jaehyun.o: snrt_thermochemistry.o snrt_dust_contract.o

@@ -63,6 +63,7 @@ def fixture(root):
         inventory("before_native_birth")
         if k==0:
             add("RAR_STELLAR_BIRTH_V1",0,1,1,1,proper[1],.125,.04,1.,.68,0.,0.,0.,1.)
+            add("RAR_BIRTH_COMPOSITION_V1",0,1,1,1,state[5],*state[5:17])
             state[5:17] *= .96
             state[[0,4,21,22]] += [-.04,-.04,1.,.04]
         inventory("after_native_birth")
@@ -78,6 +79,10 @@ class StellarAudit(unittest.TestCase):
             report = audit(root,2,False)
             self.assertEqual(report["births"],1)
             self.assertEqual(report["commits"],1)
+            chem = report["birth_chemistry"]
+            self.assertAlmostEqual(chem["birth_metal_mass_code"],.04/512)
+            self.assertAlmostEqual(chem["donor_element_masses_code"][4],.04/512)
+            np.testing.assert_array_equal(chem["between_updates_scalar_change_code"],np.zeros((1,12)))
             self.assertEqual(report["tracked_metal_return_code"],.002)
             self.assertEqual(report["cooling"]["records"],16)
 
@@ -88,6 +93,10 @@ class StellarAudit(unittest.TestCase):
             for tag, index, value in (("RAR_STELLAR_ELEMENT_V1",8,"0"),
                                       ("RAR_STELLAR_COMMIT_V1",16,"0"),
                                       ("RAR_STELLAR_BIRTH_V1",5,"-50."),
+                                      ("RAR_BIRTH_COMPOSITION_V1",4,"2"),
+                                      ("RAR_BIRTH_COMPOSITION_V1",5,"0"),
+                                      ("RAR_BIRTH_COMPOSITION_V1",7,"0.74"),
+                                      ("RAR_BIRTH_COMPOSITION_V1",11,"0.1"),
                                       ("RAR_STELLAR_COMMIT_V1",5,"0.01"),
                                       ("RAR_GLOBAL_INVENTORY_V1",24,"1")):
                 lines = original.splitlines()
@@ -120,3 +129,23 @@ class StellarAudit(unittest.TestCase):
     def test_wrapped_log(self):
         r = records("X 1 2\n3.0-102 4D0","X",4)
         np.testing.assert_array_equal(r,[[1,2,3.e-102,4]])
+
+    def test_birth_composition_coverage_and_debit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            log = fixture(root)
+            birth = next(s for s in log.splitlines() if s.startswith("RAR_BIRTH_COMPOSITION_V1"))
+            for replacement in ("",birth+"\n"+birth):
+                (root/"run.log").write_text(log.replace(birth,replacement))
+                with self.assertRaisesRegex(ValueError,"birth composition"):
+                    audit(root,2,False)
+            # Spurious redistribution between H and He at the final step
+            # preserves total mass and total metals even though no new star forms.
+            lines = log.splitlines()
+            row = lines[-2].split()
+            self.assertEqual(row[1],"after_native_birth")
+            row[11],row[12] = str(float(row[11])-.001),str(float(row[12])+.001)
+            lines[-2] = " ".join(row)
+            (root/"run.log").write_text("\n".join(lines))
+            with self.assertRaisesRegex(AssertionError,"Birth scalar debit"):
+                audit(root,2,False)

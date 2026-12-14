@@ -62,3 +62,29 @@ negative shares or shares above one. Check the reconstruction residual
 relative to D before interpreting any share. This accounting tracks
 where changes appear in the split update. It cannot isolate the causal
 effect of cooling on later transport.
+
+### Stellar birth chemistry for a subsequent test
+
+Job 1747147 contained no stars. For the separate z=49 stellar test,
+the existing birth ledger now records the stellar metallicity, the
+donor metallicity and the eleven primitive donor element fractions
+before the gas returns to conservative variables. This diagnostic applies
+to channel-resolved enrichment with Z in slot 6 and elements in 7–17.
+The element count comes from the compiled stellar contract. The legacy
+yield-table count can remain zero for this configuration.
+
+The [audit](../../../tests/check_qumond_cosmo_stellar.py) joins these
+records to accepted births by step, level, cell and identity for a
+single rank. For each step it compares the gas debit in each scalar
+with the sum of accepted birth mass times donor fraction. It also
+checks that each particle inherited the donor Z. The individual
+element fractions characterize the donor gas. This does not establish
+that the particle stores an individual abundance vector. Keep the
+total metal field separate from the tracked elements when summing mass.
+
+The report records changes between the end of each birth update and
+the next pre-return inventory separately. Such changes require a
+transport audit and cannot be assigned to stellar production from
+these records alone. The [fabricated transaction tests](../../../tests/test_cosmo_stellar.py)
+exercise mismatched compositions and nonconservative scalar changes.
+A compiled cosmological run with this diagnostic is still required.

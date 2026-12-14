@@ -93,6 +93,37 @@ def check_initial_chemistry(inventory):
                                err_msg="GRAFIC passive composition before first stellar return")
 
 
+def birth_chemistry(log, births, inventories):
+    """Compare stellar birth Z and primitive donor fractions with gas scalar debits."""
+    rows = records(log,"RAR_BIRTH_COMPOSITION_V1",17)
+    lookup = {tuple(row[:4]):row[4:] for row in rows}
+    keys = [tuple(b[:4]) for b in births]
+    if len(lookup)!=len(rows) or len(set(keys))!=len(keys) or set(keys)!=set(lookup):
+        raise ValueError("Missing, duplicate or unmatched birth composition")
+    values = np.stack([lookup[key] for key in keys])
+    zp, donor = values[:,0],values[:,1:]
+    if (np.any(donor < -1.e-14) or np.any(donor>1.+1.e-12)
+            or np.any(donor[:,3:].sum(axis=1)>donor[:,0]+1.e-10)):
+        raise ValueError("Invalid donor composition or tracked metals exceed total Z")
+    np.testing.assert_allclose(zp,donor[:,0],rtol=1.e-12,atol=1.e-16,
+                               err_msg="Stellar birth Z differs from donor")
+    before = inventories["before_native_birth"][:,5:17]
+    after = inventories["after_native_birth"][:,5:17]
+    debit = np.zeros_like(before)
+    np.add.at(debit,births[:,0].astype(int),births[:,6,None]*donor)
+    np.testing.assert_allclose(before-after,debit,rtol=1.e-9,atol=2.e-13,
+                               err_msg="Birth scalar debit differs from donor inventory")
+    # Transport spans the end of one source update to the next pre-return inventory.
+    # Measure any mismatch independently of birth and feedback transactions.
+    pre = inventories["before_native_return"][:,5:17]
+    drift = pre[1:]-after[:-1]
+    return dict(birth_mass_code=float(births[:,6].sum()),
+                birth_metal_mass_code=float(debit[:,0].sum()),
+                donor_element_masses_code=debit[:,1:].sum(axis=0).tolist(),
+                max_abs_birth_debit_error_code=float(np.max(abs(before-after-debit))),
+                between_updates_scalar_change_code=drift.tolist())
+
+
 def audit(path, steps, mond):
     log = (path/"run.log").read_text()
     if steps<2 or "Run completed" not in log or log.count("RAR_EMPTY_PIC_GRAFIC_V1")!=1:
@@ -165,6 +196,7 @@ def audit(path, steps, mond):
             raise ValueError("Unexpected hydro layout, nonstellar particles or invalid lists")
         inventories[label] = batch[:,3:]
     check_initial_chemistry(inventories['before_native_return'][0])
+    chemistry = birth_chemistry(log,births,inventories)
     born_at = {}
     cells = {int(row[0]):j for j,row in enumerate(ref)}
     for k in range(steps):
@@ -206,7 +238,7 @@ def audit(path, steps, mond):
         momentum = (new[:,6,None]*new[:,9:12]).sum(axis=0)
         energy = new[:,6]@(new[:,12]+.5*np.sum(new[:,9:12]**2,axis=1))
         np.testing.assert_allclose(donors[1:5]-final[1:5],np.r_[momentum,energy],atol=2.e-13,rtol=1.e-10)
-    return dict(steps=steps,births=len(births),proper_clock=clock,supercomoving_dt=dt.tolist(),
+    return dict(steps=steps,births=len(births),birth_chemistry=chemistry,proper_clock=clock,supercomoving_dt=dt.tolist(),
                 model="qumond" if mond else "newtonian_baryons",cooling=cooling["statistics"],**totals)
 
 

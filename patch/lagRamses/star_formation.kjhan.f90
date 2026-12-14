@@ -8,6 +8,9 @@ subroutine star_formation(ilevel)
   use hydro_commons
   use poisson_commons
   use qumond_composite_particles, only: native_stellar_identity
+#ifdef PHASE0_STELLAR_ENRICHMENT
+  use stellar_enrichment_config, only: use_channel_resolved_feedback,n_stellar_elements
+#endif
   use cooling_module, ONLY: XH=>X, rhoc, mH , twopi
   use random
 #include "amr_index.h"
@@ -440,6 +443,16 @@ subroutine star_formation(ilevel)
               write(*,'(A,1X,4(I0,1X),9(ES24.16,1X))') 'RAR_STELLAR_BIRTH_V1', &
                    nstep_coarse,ilevel,ind_cell_new(i),particle_identity, &
                    texp,vol_loc,mp(ind_part(i)),d,uold(ind_cell_new(i),1),u,v,w,uold(ind_cell_new(i),5)
+#ifdef PHASE0_STELLAR_ENRICHMENT
+              ! Read the primitive fractions before sub3 restores conservative fields.
+              ! Only zp is stored on the particle. Element fractions describe its donor.
+              if(metal.and.imetal==6.and.ichem==7.and.n_stellar_elements==11.and.nvar>=17 &
+                   .and.use_channel_resolved_feedback())then
+                 write(*,'(A,1X,4(I0,1X),13(ES25.16E3,1X))') 'RAR_BIRTH_COMPOSITION_V1', &
+                      nstep_coarse,ilevel,ind_cell_new(i),particle_identity,zp(ind_part(i)), &
+                      uold(ind_cell_new(i),imetal),uold(ind_cell_new(i),ichem:ichem+n_stellar_elements-1)
+              endif
+#endif
            endif
 
         end do
