@@ -1,4 +1,5 @@
 subroutine init_part
+  use poisson_commons, only: qh_empty_pic
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use amr_parameters, ONLY: grafic_nreaders
   use amr_commons
@@ -465,7 +466,12 @@ subroutine init_part
 
      case ('grafic')
 
-     if(use_fdm)then
+     if(qh_empty_pic)then
+        ! Preserve the allocated particle storage and subsequent tree setup.
+        npart=0
+        nDM=0
+        write(*,*) 'RAR_EMPTY_PIC_GRAFIC_V1'
+     else if(use_fdm)then
         ! FDM: dark matter is the wavefunction psi (initialized by fdm_init_psi),
         ! so no CDM N-body particles are created from the grafic2 ICs.
         npart=0
@@ -1243,7 +1249,7 @@ subroutine init_part
            end do
         end if
 
-     end if  ! .not. use_fdm (grafic CDM IC skipped under FDM)
+     end if  ! GRAFIC particle initialization
 
      case ('ascii')
 

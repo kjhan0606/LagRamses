@@ -196,3 +196,33 @@ Older archived runs lack this record. The cosmological particle guard
 remains in place. Checking this conversion cannot demonstrate stellar
 formation, SSP mass return, AGN coupling or particle evolution in a
 cosmological QUMOND run. Newtonian baryons provide the integration control.
+
+### Cosmological particle storage before star formation
+
+Astra reviewed the separation of storage allocation from particle creation.
+The GRAFIC reader normally creates CDM records even when the nominal CDM
+fraction vanishes. A binary32 header and a double precision namelist can
+also leave a small nonzero mass fraction. With RAR_QUMOND_EMPTY_PIC=1,
+init_time checks the serial, fixed-hierarchy gas configuration and each
+ic_deltab header before init_part skips the CDM reader. Both header
+densities must equal the positive namelist baryon density rounded to
+binary32. Legacy headers fail. The normal particle allocation and tree
+setup remain active. The existing source and cache checks now reject
+nonzero live counts or populated active grid lists in this mode. Species
+defaults in unused slots do not represent physical particles.
+
+The Grammar runner qumond_cosmo_step.sbatch accepts a full revision
+followed by --empty-pic. It pairs each of the two gravity laws with its
+own gas control at z=49, with original cooling and two steps of 0.02.
+The controls have PIC disabled. The trials allocate 4096 slots. Compare
+the exported leaf tables including both potentials, phantom density and
+force, face geometry, and kick tables byte for byte. Require equal clock,
+mass and thermal diagnostics and empty particle exports at all epochs.
+No snapshots or backups are scheduled.
+
+The standalone test test_qumond_empty_pic.py compiles only the guards
+against synthetic state and exercises fabricated records. Integrated
+compilation and the four solver runs still require a Grammar job.
+Stellar birth, enrichment, sink evolution and AGN feedback remain
+disabled. Future stellar runs must account for transfers between gas
+and live species before relaxing the empty-list check.

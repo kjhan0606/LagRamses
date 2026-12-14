@@ -21,7 +21,7 @@ def cases(paired):
     return dict(CASES, newtonian_half=(4,.01)) if paired else CASES
 
 
-def write_inputs(root, cooling=False, paired=False):
+def write_inputs(root, cooling=False, paired=False, empty_pic=False):
     for level in (3, 4, 5):
         n = 2**level
         path = root / f"ic{level}"
@@ -44,10 +44,13 @@ def write_inputs(root, cooling=False, paired=False):
                 for plane in np.asarray(values, dtype="<f4"):
                     stream.write(record(plane.tobytes()))
     template = Path(__file__).with_name("qumond_cosmo_step.nml.in").read_text()
-    for name, (steps, _) in cases(paired).items():
+    runs = dict.fromkeys(("newtonian", "qumond", "newtonian_pic", "qumond_pic"), (2, .02)) if empty_pic else cases(paired)
+    for name, (steps, _) in runs.items():
         path = root / name
         path.mkdir()
         nml = template.replace("@STEPS@", str(steps)).replace("@MOND@", ".false." if name.startswith("newtonian") else ".true.")
+        if name.endswith("_pic"):
+            nml = nml.replace(" pic=.false.", " pic=.true.").replace(" nparttot=0", " nparttot=4096")
         if cooling:
             nml = nml.replace(" cooling=.false.",
                               " cooling=.true.\n cooling_method='original'\n cooling_varmax=256.\n"
@@ -308,14 +311,62 @@ def verify(root, cooling=False, paired=False):
     print(json.dumps(stats, indent=2, allow_nan=False))
 
 
+def check_empty_exports(path, steps):
+    log = (path / "run.log").read_text()
+    if log.count("RAR_EMPTY_PIC_GRAFIC_V1") != 1:
+        raise ValueError("missing empty GRAFIC initialization")
+    for tag, count, width in (("SOURCE", steps+1, 5), ("END", steps, 2)):
+        marker = f"RAR_NATIVE_PARTICLE_{tag}_V1"
+        rows = [line.split() for line in log.splitlines() if marker in line]
+        if len(rows) != count or any(len(r) != width+3 or any(float(x) != 0 for x in r[3:]) for r in rows):
+            raise ValueError(f"missing or nonempty particle records for {tag}")
+    for pattern, count in (("particles_epoch_*", steps+1), ("particle_step_*", steps)):
+        files = list(path.glob(pattern))
+        if len(files) != count:
+            raise ValueError(f"missing particle tables for {pattern}")
+        for table in files:
+            lines = table.read_text().splitlines()
+            if not lines or any(not line.startswith("#") for line in lines):
+                raise ValueError(f"unexpected particle data in {table}")
+            if pattern.startswith("particles_") and not lines[0].endswith(" baryon"):
+                raise ValueError("unexpected particle role")
+
+
+def verify_empty_pic(root):
+    report = {}
+    for model in ("newtonian", "qumond"):
+        base, pic = root/model, root/(model+"_pic")
+        check_empty_exports(pic, 2)
+        if "RAR_NATIVE_PARTICLE_" in (base/"run.log").read_text():
+            raise ValueError("particle control unexpectedly active")
+        reference = check_case(base, 2, .02, cooling=True, require_clock=True)[0]
+        trial = check_case(pic, 2, .02, cooling=True, require_clock=True)[0]
+        if reference != trial:
+            raise ValueError(f"{model} clock, gas or cooling diagnostics changed")
+        for pattern in ("composite_*.tsv", "gravity_kicks_*.tsv"):
+            files = {f.name for f in base.glob(pattern)}
+            if not files or files != {f.name for f in pic.glob(pattern)}:
+                raise ValueError(f"inconsistent table set for {pattern}")
+            for name in files:
+                if (base/name).read_bytes() != (pic/name).read_bytes():
+                    raise ValueError(f"{model} PIC changed {name}")
+        report[model] = dict(reference=reference, live_particles=0, identical_field_and_kick_tables=True)
+    print(json.dumps(report, indent=2, allow_nan=False))
+
+
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("command", choices=("prepare", "check"))
     cli.add_argument("root", type=Path)
     cli.add_argument("--cooling", action="store_true", help="Prepare or verify an active original cooling run")
     cli.add_argument("--paired", action="store_true", help="Repeat Newtonian gravity at the half step")
+    cli.add_argument("--empty-pic", action="store_true")
     args = cli.parse_args()
+    if args.empty_pic and (args.paired or not args.cooling):
+        cli.error("--empty-pic requires --cooling without --paired")
     if args.command == "prepare":
-        write_inputs(args.root, args.cooling, args.paired)
+        write_inputs(args.root, args.cooling, args.paired, args.empty_pic)
+    elif args.empty_pic:
+        verify_empty_pic(args.root)
     else:
         verify(args.root, args.cooling, args.paired)

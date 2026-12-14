@@ -6,7 +6,7 @@ module qumond_composite_particles
   use pm_commons
   use qumond_composite, only: composite_mesh_t
   use qumond_composite_clouds, only: native_cloud_map
-  use poisson_commons, only: qh_sink_sources
+  use poisson_commons, only: qh_sink_sources,qh_empty_pic
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
 #include "amr_index.h"
   implicit none
@@ -244,7 +244,17 @@ contains
   end subroutine
 
   subroutine validate_roster()
+    integer :: lev,g,grid
     if(.not.initialized)call fail('roster not initialized')
+    if(qh_empty_pic)then
+       if(np/=0.or.npart/=0.or.nDM/=0.or.source_role/='baryon')call fail('empty PIC roster changed')
+       do lev=levelmin,nlevelmax
+          do g=1,active(lev)%ngrid
+             grid=active(lev)%igrid(g)
+             if(numbp(grid)/=0.or.headp(grid)/=0.or.tailp(grid)/=0)call fail('nonempty active PIC list')
+          enddo
+       enddo
+    endif
     if(npart/=live_count)call fail('particle/cloud creation outside source transaction')
     if(any(idp(slots)/=identities).or.any(ptypep(slots)/=species).or.any(mp(slots)/=masses)) &
          call fail('particle identity, source role or mass changed')

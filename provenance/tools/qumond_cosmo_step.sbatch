@@ -17,8 +17,13 @@ thermal_args=()
 cases=(newtonian qumond qumond_half)
 steps="2 Newtonian, 2 QUMOND, 4 QUMOND half steps"
 cooling_setting='cooling=.false.'
-if [[ "$build_mode" == --cooling || "$build_mode" == --cooling-paired ]]; then
+if [[ "$build_mode" == --cooling || "$build_mode" == --cooling-paired || "$build_mode" == --empty-pic ]]; then
     thermal_args=(--cooling)
+    if [[ "$build_mode" == --empty-pic ]]; then
+        cases=(newtonian qumond newtonian_pic qumond_pic)
+        thermal_args+=(--empty-pic)
+        steps="2 steps each for Newtonian and QUMOND with PIC off and empty PIC on"
+    fi
     if [[ "$build_mode" == --cooling-paired ]]; then
         cases+=(newtonian_half)
         thermal_args+=(--paired)
@@ -100,7 +105,7 @@ for name in ("amr_parameters", "const", "hydro_parameters", "dust_mass_physics")
 PY
 }
 case "$build_mode" in
-    build|--cooling|--cooling-paired|--regrid) build_solver ;;
+    build|--empty-pic|--cooling|--cooling-paired|--regrid) build_solver ;;
     --reuse-1607241)
         built=$base/runs/qumond_cosmo_step_1607241
         built_revision=503c95747d7fafc7108e0c62d1156a5de0a20ce5
@@ -119,6 +124,7 @@ test_script=$root/source/tests/check_qumond_cosmo_step.py
 export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
 export RAR_QUMOND_COMPOSITE_EXPORT=1 RAR_QUMOND_GRAVITY_KICKS=1
 unset RAR_QUMOND_STELLAR_SOURCES RAR_QUMOND_SINK_SOURCES RAR_QUMOND_COMPOSITE_CONTINUUM
+unset RAR_QUMOND_EMPTY_PIC RAR_NATIVE_PARTICLE_ROLE RAR_NATIVE_PARTICLE_CLOUD_WIDTH
 unset RAR_GLOBAL_INVENTORY RAR_COOLING_COMMIT_LEDGER RAR_QUMOND_COMPOSITE_REGRID
 if [[ "$build_mode" == --regrid ]]; then
     mkdir adaptive
@@ -148,23 +154,28 @@ if [[ "$build_mode" == --regrid ]]; then
     exit 0
 fi
 env -u LD_LIBRARY_PATH "$python" -B "$test_script" prepare "$root" "${thermal_args[@]}"
-if [[ "$build_mode" == --cooling || "$build_mode" == --cooling-paired ]]; then
+if [[ "$build_mode" == --cooling || "$build_mode" == --cooling-paired || "$build_mode" == --empty-pic ]]; then
     export RAR_GLOBAL_INVENTORY=1 RAR_COOLING_COMMIT_LEDGER=1
 fi
 sha256sum ic*/ic_* */effective.nml > inputs.sha256
 for name in "${cases[@]}"; do
     path=$root/$name/effective.nml
     printf '%s\n' "$path" >> effective_namelist_paths.txt
-    for setting in 'cosmo=.true.' 'hydro=.true.' 'pic=.false.' "$cooling_setting" 'noutput=1' 'aout=1.1' 'tout=1.0d100' \
+    pic_setting='pic=.false.'
+    capacity='nparttot=0'
+    if [[ $name == *_pic ]]; then pic_setting='pic=.true.'; capacity='nparttot=4096'; fi
+    for setting in 'cosmo=.true.' 'hydro=.true.' "$pic_setting" "$capacity"  "$cooling_setting" 'noutput=1' 'aout=1.1' 'tout=1.0d100' \
             'foutput=1000000000' 'fbackup=1000000000' 'abort_on_mg_nonconvergence=.true.'; do
         grep -Fxq " $setting" "$path"
     done
-    if [[ "$build_mode" == --cooling || "$build_mode" == --cooling-paired ]]; then
+    if [[ "$build_mode" == --cooling || "$build_mode" == --cooling-paired || "$build_mode" == --empty-pic ]]; then
         grep -Fxq " cooling_method='original'" "$path"
         grep -Fxq ' cooling_varmax=256.' "$path"
     fi
 done
 for name in "${cases[@]}"; do
+    unset RAR_QUMOND_EMPTY_PIC
+    if [[ $name == *_pic ]]; then export RAR_QUMOND_EMPTY_PIC=1; fi
     export RAR_QUMOND_EVOLVE_DT=0.02
     if [[ $name == *_half ]]; then export RAR_QUMOND_EVOLVE_DT=0.01; fi
     (cd "$name" && srun --mpi=pmi2 --ntasks=1 --cpu-bind=cores "$exe" effective.nml > run.log 2>&1)
@@ -176,4 +187,7 @@ done
 env -u LD_LIBRARY_PATH "$python" -B "$test_script" check "$root" "${thermal_args[@]}" > summary.json
 sha256sum -c --status inputs.sha256
 sha256sum summary.json */run.log */composite_*.tsv */gravity_kicks_*.tsv > results.sha256
+if [[ "$build_mode" == --empty-pic ]]; then
+    sha256sum *_pic/particle*.tsv >> results.sha256
+fi
 printf 'COSMO_STEP_VERIFIED\n' > COMPLETE

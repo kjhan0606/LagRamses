@@ -1,4 +1,5 @@
 subroutine init_time
+  use poisson_commons, only: qumond_prepare_empty_pic
   use amr_commons
   use hydro_commons
   use pm_commons
@@ -20,6 +21,7 @@ subroutine init_time
   logical::file_exists
 #endif
 
+  call qumond_prepare_empty_pic()
   if(nrestart==0)then
      if(cosmo)then
         ! Get cosmological parameters from input files
@@ -299,6 +301,7 @@ subroutine init_cosmo
   use hydro_commons
   use pm_commons
   use gadgetreadfilemod
+  use poisson_commons, only: qumond_check_pic_header
 
   implicit none
 #ifndef WITHOUTMPI
@@ -398,6 +401,7 @@ subroutine init_cosmo
            xoff2(ilevel)=xoff20
            xoff3(ilevel)=xoff30
            astart(ilevel)=astart0
+           call qumond_check_pic_header(omega_b0,omega_m0)
            omega_m=omega_m0
            omega_l=omega_l0
 !jhshin1    we consistenly use omega_b=0.047
