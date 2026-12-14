@@ -486,3 +486,28 @@ solver payload and time history. These are cumulative increments across
 updates, including repeated visits to fine cells. A null response would
 only constrain this initial cooling interval at the reader metal floor.
 It would leave enrichment by stars and the AGN response untested.
+
+### Following initial CDM mass classes into a late snapshot
+
+For the Group 434 zoom pass `--ic-reader` with the path to
+[reader_1746923](reader_1746923/) to the particle inventory. This option
+assumes a complete periodic hydro snapshot with one conserved CDM particle
+per initial leaf and no particle splitting or merging. The archived leaf
+counts in order from level 8 to 12 are 16,736,572, 136,722, 432,708,
+1,504,232 and 56,748,992. Their volumes sum to one box. The last count
+covers the entire fine region at initialization. It cannot establish
+whether the evolved halo meets the target of one million fine particles.
+
+The tool infers each original mass from (1 − Ωb/Ωm) 8⁻ᴸ in code units.
+It verifies the supplied finest mass and matches CDM masses to these
+classes within a relative tolerance of 1e-5. It requires the full
+snapshot to reproduce every class count. In `cdm_initial_classes`,
+columns of `sphere_counts` follow the initial levels, independent of
+later mesh refinement. Rows follow `sphere_radii_kpc` at one, two and
+three times R200c followed by the requested science radii. Use the
+inner rows to locate coarse interlopers even if the fine count meets
+the halo target. Matching counts alone cannot verify particle identity,
+the centre, the epoch of the original phases or force convergence.
+The [tests](../../tools/test_zoom_disc_particles.py) use the archived
+initial counts and a synthetic late snapshot. No evolved Group 434
+membership measurement has been made.

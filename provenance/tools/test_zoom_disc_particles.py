@@ -52,3 +52,43 @@ class DiscParticles(unittest.TestCase):
         for edges, normal in (([1,1],[1,0,0]),([1,32],[1,0,0]),([0,2],None),([0,2],[0,0,0])):
             with self.assertRaises(ValueError):
                 self.measure(annulus_edges_kpc=edges,disc_normal=normal,half_height_kpc=.5)
+
+    def test_archived_group434_classes(self):
+        reader = Path(__file__).resolve().parents[1]/"results/lcdm_g434_enclosing_z99_1746560/reader_1746923"
+        om,levels,counts,mass = halo.initial_classes(reader)
+        np.testing.assert_array_equal(levels,[8,9,10,11,12])
+        self.assertEqual(counts.sum(),75559226)
+        self.assertEqual(counts[-1],56748992)
+        self.assertAlmostEqual(counts@mass,1-.04930169880390167/om)
+
+    def test_conserved_classes(self):
+        reader = self.path.parent
+        (reader/"effective.nml").write_text(
+            "hydro=.true.\nboxlen=1\nlevelmin=1\nlevelmax=2\nomega_m=.315\nomega_b=.063\n")
+        record = reader/"reader_density_check.json"
+        record.write_text(json.dumps(dict(levels=[dict(level=1,leaves=7),dict(level=2,leaves=8)])))
+        unit = .8/64
+        with h5py.File(self.path,"a") as f:
+            del f["particles"]
+            p = f.create_group("particles")
+            p["mass"] = np.r_[np.full(7,8.),np.ones(8),.1]*unit
+            p["ptypep"] = [0]*15+[1]
+            for i,x in enumerate(self.center,1):
+                p[f"x_{i}"] = (x+np.arange(16)/64)%1 if i==1 else np.full(16,x)
+        def measure(m=unit):
+            return halo.inventory(self.path,self.center,8.,1.,m,ic_reader=reader,science_radii_kpc=[2.])
+        with patch.object(halo,"CHUNK_SIZE",4):
+            result = measure()
+        json.dumps(result,allow_nan=False)
+        self.assertEqual(result["cdm_initial_classes"]["sphere_counts"],[[7,2],[7,8],[7,8],[3,0]])
+        self.assertFalse(result["finest_cdm_target_met_inside_r200c"])
+        with self.assertRaisesRegex(ValueError,"finest mass"):
+            measure(unit/8)
+        for value,reason in [(2,"spectrum"),(1,"count by IC level")]:
+            with h5py.File(self.path,"a") as f:
+                f["particles/mass"][0] = value*unit
+            with self.assertRaisesRegex(ValueError,reason):
+                measure()
+        record.write_text(record.read_text().replace('"leaves": 7','"leaves": 6'))
+        with self.assertRaisesRegex(ValueError,"tile"):
+            measure()

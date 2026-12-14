@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 import h5py
@@ -15,8 +16,32 @@ PTYPE_DM = 0  # Native cuRamses/lagRamses ptypep, not the RAMSES FAM_DM field.
 CDM_TARGET = 1_000_000
 
 
+def initial_classes(reader):
+    """Hydro GRAFIC unit box, one conserved CDM particle per initial leaf."""
+    nml = (reader/"effective.nml").read_text()
+    def number(key):
+        values = re.findall(r"^\s*"+key+r"\s*=\s*([0-9.+EeDd-]+)\s*$",nml,re.M|re.I)
+        if len(values)!=1:
+            raise ValueError("Missing or ambiguous reader setting "+key)
+        return float(values[0].lower().replace("d","e"))
+    om, ob = number("omega_m"), number("omega_b")
+    if not 0 < ob < om < np.inf or number("boxlen")!=1 or not re.search(
+            r"^\s*hydro\s*=\s*\.true\.\s*$",nml,re.M|re.I):
+        raise ValueError("Require a cosmological hydro unit box")
+    rows = json.loads((reader/"reader_density_check.json").read_text())["levels"]
+    levels = [r["level"] for r in rows]
+    counts = [r["leaves"] for r in rows]
+    if (not levels or any(type(i)!=int or not 1<=i<=22 for i in levels)
+            or levels!=list(range(levels[0],levels[-1]+1))
+            or (levels[0],levels[-1])!=(number("levelmin"),number("levelmax"))
+            or any(type(n)!=int or n<0 for n in counts) or not counts[-1]
+            or sum(n*8**(levels[-1]-l) for n,l in zip(counts,levels))!=8**levels[-1]):
+        raise ValueError("Initial leaf levels must tile the unit box")
+    return om, np.array(levels), np.array(counts), (1-ob/om)*8.**(-np.array(levels))
+
+
 def inventory(snapshot, center_box, r200c_kpc, expected_a, fine_mass_code, *, science_radii_kpc=(),
-              annulus_edges_kpc=None, disc_normal=None, half_height_kpc=None):
+              annulus_edges_kpc=None, disc_normal=None, half_height_kpc=None, ic_reader=None):
     center_box = np.asarray(center_box, dtype=np.float64)
     if center_box.shape != (3,) or not np.all((0 <= center_box) & (center_box < 1)):
         raise ValueError("Expected three halo-centre coordinates in [0, 1) in the snapshot frame")
@@ -65,6 +90,13 @@ def inventory(snapshot, center_box, r200c_kpc, expected_a, fine_mass_code, *, sc
         if annuli and (np.hypot(edges[-1], half_height_kpc) >= units.box_kpc / 2
                        or int(np.asarray(attrs["nboundary"]).item()) != 0):
             raise ValueError("Annuli require a periodic box and unambiguous minimum images")
+        if ic_reader is not None:
+            om, levels, expected, classes = initial_classes(ic_reader)
+            if (not np.isclose(omega_m,om,atol=0,rtol=1e-6)
+                    or not np.isclose(fine_mass_code,classes[-1],rtol=1e-5,atol=0)):
+                raise ValueError("Snapshot or finest mass disagrees with IC reader")
+            fine_mass_code = float(classes[-1])
+            census = np.zeros((1+len(all_radii_box),len(levels)),dtype=np.int64)
         mass_unit = units.mass_msun
 
         particles = handle["particles"]
@@ -97,6 +129,15 @@ def inventory(snapshot, center_box, r200c_kpc, expected_a, fine_mass_code, *, sc
                 raise ValueError("Invalid particle mass class or periodic position")
             delta = (xyz - center_box + 0.5) % 1 - 0.5
             distance = np.linalg.norm(delta, axis=1)
+            if ic_reader is not None:
+                # Initial mass class is independent of the current AMR level.
+                ids = np.searchsorted(-classes[:-1]*.5,-mass[cdm])
+                if not np.allclose(mass[cdm],classes[ids],rtol=1e-5,atol=0):
+                    raise ValueError("CDM mass outside the initial spectrum")
+                census[0] += np.bincount(ids,minlength=len(levels))
+                dm_distance = distance[cdm]
+                for row,limit in zip(census[1:],all_radii_box):
+                    row += np.bincount(ids[dm_distance<=limit],minlength=len(levels))
             nearest_coarse_box = min(nearest_coarse_box, distance[coarse].min(initial=np.inf))
             if annuli:
                 # Reject distant particles before projecting into disc coordinates.
@@ -149,6 +190,13 @@ def inventory(snapshot, center_box, r200c_kpc, expected_a, fine_mass_code, *, sc
         "finest_cdm_target_met_inside_r200c": apertures[0]["finest_cdm_count"] >= CDM_TARGET,
     }
 
+    if ic_reader is not None:
+        if not np.array_equal(census[0],expected):
+            raise ValueError(f"CDM count by IC level changed: {census[0]} vs {expected}")
+        result["cdm_initial_classes"] = dict(
+            reader=str(ic_reader.resolve()), levels=levels.tolist(), mass_code=classes.tolist(),
+            domain_counts=census[0].tolist(), sphere_radii_kpc=np.r_[radius_kpc,science_radii].tolist(),
+            sphere_counts=census[1:].tolist())
     if science_radii.size:
         science = []
         for index, radius in enumerate(science_radii, start=3):
@@ -194,6 +242,7 @@ def main():
     parser.add_argument("--r200c-kpc", type=float, required=True, help="Physical R200c from the halo catalogue")
     parser.add_argument("--aexp", type=float, required=True, help="Catalogue expansion factor")
     parser.add_argument("--finest-mass-code", type=float, required=True, help="Finest CDM particle mass from the ICs")
+    parser.add_argument("--ic-reader",type=Path,help="Verify conserved hydro CDM classes against this reader directory")
     parser.add_argument("--science-radius-kpc", type=float, nargs="+", default=[],
                         help="Also count fine/coarse CDM and stars in spheres at these physical radii")
     parser.add_argument("--annulus-edges-kpc", type=float, nargs="+", help="Physical edges, [inner, outer)")
@@ -205,7 +254,7 @@ def main():
     result = inventory(
         args.snapshot, args.center_box, args.r200c_kpc, args.aexp, args.finest_mass_code,
         science_radii_kpc=args.science_radius_kpc, annulus_edges_kpc=args.annulus_edges_kpc,
-        disc_normal=args.disc_normal, half_height_kpc=args.half_height_kpc,
+        disc_normal=args.disc_normal, half_height_kpc=args.half_height_kpc, ic_reader=args.ic_reader,
     )
     with args.output.open("x") as stream:
         json.dump(result, stream, indent=2, allow_nan=False)
