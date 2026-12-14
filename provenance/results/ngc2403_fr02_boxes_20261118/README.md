@@ -56,3 +56,26 @@ The [prepared Grammar calculation](../../tools/ngc2403_fr02_resolution.sbatch) h
 The same reflection-even Newtonian and QUMOND operators run at each width. The 0.125 kpc calculation must reproduce the archived compiled reference at both stellar normalizations. The comparison holds the nominal halo acceleration inferred from photometry fixed as the Newtonian field of the baryons changes. The per-ring output includes signed speed changes, changes in the model separation and speed changes relative to the published marginal errors. The 64 kpc test measures sensitivity to cell width in the periodic box. The finite-box effect at large radii and the adopted physical gas and stellar thicknesses remain separate limitations.
 
 The spacing-dependent operators reproduce the independent full periodic FFT Newtonian potential and phantom source on two synthetic grids. The default width reproduces the legacy operator exactly. The staged job requests four CPUs, 12 GiB and 30 minutes, reads the archived input tables, and writes compact radial tables with no full snapshots. The finest solve holds a \(512^3\) octant in memory. The galaxy calculation awaits submission.
+
+### Registered outer feature
+
+The [feature comparison](../../tools/ngc2403_feature_grid.py) uses the
+[THINGS pilot](../rar_pilot_local_contrasts_20261203/README.md) angular
+window. Its radii of 13, 15 and 17 kpc at 3.2 Mpc become 12.8375,
+14.8125 and 16.7875 kpc at the mass model distance of 3.16 Mpc.
+Interpolate each speed on the native 64-ring grid before forming
+log acceleration. At each box size retain the nominal photometric
+halo contribution to squared speed and replace the baryonic term using
+the tabulated Newtonian acceleration. Ignore the fitted halo column.
+
+The runner checks both speed curves where the mesh and volume sequences
+intersect at 64 kpc and 512 cells per side. At 256 kpc it checks the
+photometric curves and reproduces the archived pilot contrasts for
+each M/L. The planned feature_grid.json records changes in acceleration
+at fixed angular positions, the matched contrast shift and all four
+pairings of successive resolutions or box sizes. Rows in each crossed
+matrix select QUMOND and columns select the photometric halo, in order
+from the previous setting to the next. Off-diagonal comparisons test
+sensitivity to cancellation. The two sequences do not measure a mixed
+mesh and volume effect. An absolute continuum bound cannot be inferred
+from these shifts alone.

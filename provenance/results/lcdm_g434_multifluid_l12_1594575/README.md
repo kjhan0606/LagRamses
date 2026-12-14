@@ -160,9 +160,11 @@ The halo inventory accepts `--science-radius-kpc` followed by the physical radii
 
 The [paired force tool](../../tools/rar_zoom_force_convergence.py) now
 computes local curvature in log acceleration versus log radius at each
-height. Use the same ordered physical radii in both models. Supply exactly
-13, 15 and 17 kpc for the [NGC 2403 pilot](../rar_pilot_local_contrasts_20261203/README.md)
-triplet, or use strides of 1, 2 and 4 in a longer list. A nonpositive
+height. Use the same ordered physical radii in both models. At the 3.16 Mpc model distance use
+12.8375, 14.8125 and 16.7875 kpc for the [NGC 2403 pilot](../rar_pilot_local_contrasts_20261203/README.md)
+triplet (13, 15 and 17 kpc at 3.2 Mpc). The published pilot interpolates
+speeds on the native grid before taking logarithms. Direct force samples
+at those radii can differ from that interpolation. The tool uses strides of 1, 2 and 4 in a longer list. A nonpositive
 median inward force invalidates that window without joining across it.
 
 ```sh

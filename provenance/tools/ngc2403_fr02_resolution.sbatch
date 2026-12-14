@@ -30,7 +30,9 @@ done
 git -C "$repo" show "$revision:$reference/comparison.csv" > inputs/compiled.csv
 git -C "$repo" show "$revision:$reference/summary.json" > inputs/units.json
 git -C "$repo" show "$revision:provenance/results/ngc2403_external_halo_1324385/rings.csv" > inputs/photometric.csv
-for name in ngc2403_fr02_resolution ngc2403_fr02_periodic_boxes; do
+git -C "$repo" show "$revision:provenance/results/ngc2403_fr02_boxes_20261118/box_size/rings.csv" > inputs/boxes.csv
+git -C "$repo" show "$revision:provenance/results/rar_pilot_local_contrasts_20261203/summary.json" > inputs/pilot.json
+for name in ngc2403_fr02_resolution ngc2403_fr02_periodic_boxes ngc2403_feature_grid ngc2403_radial_contrast; do
     git -C "$repo" show "$revision:provenance/tools/$name.py" > "$name.py"
 done
 cp "$0" job.sbatch
@@ -41,6 +43,7 @@ printf '%s\n' 'static periodic force sensitivity; 64 kpc box; 256, 512, and 1024
 sha256sum inputs/* *.py job.sbatch revision.txt output_policy.txt > inputs.sha256
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
 /home/kjhan/miniconda3/bin/python -B ngc2403_fr02_resolution.py inputs . --workers "$SLURM_CPUS_PER_TASK" > analysis.log
+/home/kjhan/miniconda3/bin/python -B ngc2403_feature_grid.py > feature_grid.json
 sha256sum -c --status inputs.sha256
-sha256sum resolution_grids.json resolution_rings.csv analysis.log > results.sha256
+sha256sum resolution_grids.json resolution_rings.csv feature_grid.json analysis.log > results.sha256
 printf 'NGC2403_FORCE_GRID_COMPLETE\n' > COMPLETE
