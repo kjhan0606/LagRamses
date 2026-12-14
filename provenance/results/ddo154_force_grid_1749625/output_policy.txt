@@ -1,0 +1,2 @@
+static reference only; no snapshots or backups; small tables; reserve 256 MiB
+free_bytes=196853501001728
