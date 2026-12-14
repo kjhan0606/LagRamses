@@ -37,18 +37,32 @@ def deposit(x, y, mass):
     return pixels
 
 
-def stars(light, fill, aligned, factor):
+def sky_shift(geometry, sigma):
+    """One common sky offset, in MJy/sr and mJy per original IRAC pixel."""
+    rms = float(geometry["large_scale_sky_rms_MJy_sr"])
+    matrix = np.asarray(geometry["pixel_to_east_north_arcsec"], dtype=float)
+    if matrix.shape != (2,2) or not np.isfinite(matrix).all():
+        raise ValueError("Invalid IRAC geometry")
+    area = abs(np.linalg.det(matrix))
+    if sigma not in (-1,0,1) or not np.isfinite([area,rms]).all() or min(area,rms) <= 0:
+        raise ValueError("Invalid sky perturbation")
+    return sigma*rms, sigma*rms*area*1e9*np.deg2rad(1/3600)**2
+
+
+def stars(light, fill, aligned, factor, pixel_shift=0.):
     x, y = light["major_arcsec"], light["minor_arcsec"]
     radius = np.hypot(x,y)
     edges = np.arange(0,209,4)
-    flux, total, scale = redistribute(radius,light[fill],edges)
-    circular = light[fill+"_circular"]
+    # Both mask fills reproduce constants. Shift before enforcing positivity.
+    signed = light[fill]-pixel_shift
+    flux, total, scale = redistribute(radius,signed,edges)
+    circular = light[fill+"_circular"]-pixel_shift
     np.testing.assert_allclose(np.histogram(radius,edges,weights=circular)[0],total,atol=1e-9)
     dx, dy = (0.,0.) if aligned else light["origin_in_hi_disc_arcsec"]
     grids = {name: deposit((x+dx)*KPC_PER_ARCSEC,(y+dy)*KPC_PER_ARCSEC,values*factor)
              for name,values in (("resolved",flux),("circular",circular))}
     return grids, dict(origin_arcsec=[dx,dy], positive_rescale=scale.tolist(),
-                       negative_mJy=float(-np.minimum(light[fill],0).sum()))
+                       negative_mJy=float(-np.minimum(signed,0).sum()))
 
 
 def prepare(args):
@@ -57,11 +71,23 @@ def prepare(args):
     phot = args.light/"apertures.csv"
     with phot.open(newline="") as f:
         row, = [r for r in csv.DictReader(f) if float(r["aperture_semimajor_arcsec"]) == args.aperture]
-    correction = float(row["p3_corrected_mJy"])/float(row["area_restored_mJy"])
+    inputs = [star,gas,phot]
+    sigma = args.sky_sigma
+    delta = pixel_shift = 0.
+    restored = float(row["area_restored_mJy"])
+    if sigma:
+        geometry = args.light/"geometry.json"
+        inputs.append(geometry)
+        delta, pixel_shift = sky_shift(json.loads(geometry.read_text()),sigma)
+        # Hold the catalogue target fixed, remeasure the aperture denominator.
+        restored -= delta*float(row["sky_response_mJy_per_MJy_sr"])
+    if not np.isfinite(restored) or restored <= 0:
+        raise ValueError("Nonpositive sky-adjusted aperture")
+    correction = float(row["p3_corrected_mJy"])/restored
     if not np.isfinite([correction,args.ml]).all() or min(correction,args.ml) <= 0:
         raise ValueError("Invalid stellar normalization")
     with np.load(star) as light:
-        grids, info = stars(light,args.fill,args.aligned,correction*args.ml*LSUN_PER_MJY)
+        grids, info = stars(light,args.fill,args.aligned,correction*args.ml*LSUN_PER_MJY,pixel_shift)
     with np.load(gas) as hi:
         if float(hi["distance_mpc"]) != DISTANCE_MPC:
             raise ValueError("Gas distance mismatch")
@@ -75,7 +101,9 @@ def prepare(args):
                   star_cutoff_arcsec=208, stellar_mass_msun=float(grids["resolved"].sum()),
                   gas_mass_msun=float(g.sum()), box_kpc=BOX_KPC, pitch_kpc=PITCH, size=SIZE,
                   unit_density=UNIT_DENSITY, unit_length_cm=UNIT_LENGTH_CM,
-                  inputs={p.name:sha256(p) for p in (star,gas,phot)}, packed={}, **info)
+                  sky_sigma=sigma, sky_shift_MJy_sr=delta, sky_subtracted_mJy_per_pixel=pixel_shift,
+                  adjusted_aperture_mJy=restored, fixed_p3_target_mJy=float(row["p3_corrected_mJy"]),
+                  inputs={p.name:sha256(p) for p in inputs}, packed={}, **info)
     for name,grid in grids.items():
         path = args.output/f"{name}_disc_map_code.dat.gz"
         report["packed"][name] = write_map(path,grid,g,size=SIZE,pitch=PITCH)
@@ -94,4 +122,6 @@ if __name__ == "__main__":
     parser.add_argument("--config",choices=CONFIGS,required=True)
     parser.add_argument("--ml",type=float,required=True)
     parser.add_argument("--aperture",type=float,choices=[69.2,130.9,199.5,216.],default=199.5)
+    parser.add_argument("--sky-sigma",type=int,choices=(-1,0,1),default=0,
+                        help="Shift sky subtraction by a common RMS multiple at fixed P3 aperture flux")
     prepare(parser.parse_args())

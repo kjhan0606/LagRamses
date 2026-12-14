@@ -10,7 +10,7 @@ import numpy as np
 
 from ddo154_prepare_fixed_source import SOLAR_MASS_G
 from ngc1744_fixed_field import stage, errors
-from ngc1744_source import (deposit, prepare, SIZE, PITCH, UNIT_DENSITY, UNIT_LENGTH_CM,
+from ngc1744_source import (deposit, prepare, sky_shift, stars, SIZE, PITCH, UNIT_DENSITY, UNIT_LENGTH_CM,
                             LSUN_PER_MJY, HELIUM_FACTOR, KPC_PER_ARCSEC)
 
 
@@ -30,7 +30,7 @@ class SourceTest(unittest.TestCase):
             np.savez(root/"r00_t00.npz",major_arcsec=[0.],minor_arcsec=[600.],distance_mpc=9.3,
                      hi_msun=[1.e7],annular_hi_msun=[1.e7])
             args = SimpleNamespace(light=root,gas=root,output=root/"out",centre="P3",
-                                   aligned=False,config="r00_t00",fill="harmonic",aperture=199.5,ml=.5)
+                                   aligned=False,config="r00_t00",fill="harmonic",aperture=199.5,ml=.5,sky_sigma=0)
             prepare(args)
             stage(SimpleNamespace(source=args.output,root=root,star_height=.3,gas_height=.2))
             for morph in ("resolved","circular"):
@@ -55,6 +55,36 @@ class SourceTest(unittest.TestCase):
                 np.testing.assert_allclose(totals,[3*LSUN_PER_MJY,1.e7*HELIUM_FACTOR])
                 np.testing.assert_allclose(axis@data.sum(0)/totals,[x*KPC_PER_ARCSEC,0],atol=1e-11)
                 np.testing.assert_allclose(axis@data.sum(1)/totals,[-4*KPC_PER_ARCSEC,600*KPC_PER_ARCSEC])
+
+    def test_shifted_aperture_and_signed_flux(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            geometry = dict(pixel_to_east_north_arcsec=[[-.75,0],[0,.75]],
+                            large_scale_sky_rms_MJy_sr=.02)
+            (root/"geometry.json").write_text(json.dumps(geometry))
+            (root/"apertures.csv").write_text(
+                "aperture_semimajor_arcsec,p3_corrected_mJy,area_restored_mJy,sky_response_mJy_per_MJy_sr\n"
+                "199.5,9,6,50\n")
+            light = dict(major_arcsec=np.array([-5.,5.]), minor_arcsec=np.zeros(2),
+                         mean=np.array([-1.,5.]),mean_circular=np.array([2.,2.]),
+                         origin_in_hi_disc_arcsec=[0.,0.])
+            np.savez(root/"HI_light.npz",**light)
+            np.savez(root/"r10_t00.npz",major_arcsec=[0.],minor_arcsec=[5.],distance_mpc=9.3,
+                     hi_msun=[1.e7],annular_hi_msun=[1.e7])
+            for sigma in (-1,1):
+                out = root/str(sigma)
+                prepare(SimpleNamespace(light=root,gas=root,output=out,centre="HI",
+                    aligned=False,config="r10_t00",fill="mean",aperture=199.5,ml=.5,sky_sigma=sigma))
+                result = json.loads((out/"sources.json").read_text())
+                pixel = sigma*.02*1e9*np.deg2rad(.75/3600)**2
+                self.assertAlmostEqual(result["negative_mJy"],1+pixel)
+                self.assertAlmostEqual(result["stellar_mass_msun"]/LSUN_PER_MJY,
+                                       (4-2*pixel)*.5*9/(6-sigma))
+                self.assertIn("geometry.json",result["inputs"])
+            with self.assertRaisesRegex(ValueError,"negative annulus"):
+                stars(light,"mean",False,1.,pixel_shift=3.)
+            with self.assertRaises(ValueError):
+                sky_shift(geometry,2)
 
     def test_force_error(self):
         force = np.ones((3,16,16,16))

@@ -43,6 +43,16 @@ class LightMapTest(unittest.TestCase):
             self.assertAlmostEqual(normal['harmonic_mJy']-raised['harmonic_mJy'],
                                    normal['sky_response_mJy_per_MJy_sr'])
 
+    def test_shift_matches_refitting_masked_pixels(self):
+        from ngc1744_source import sky_shift
+        geometry = dict(pixel_to_east_north_arcsec=self.matrix,large_scale_sky_rms_MJy_sr=.03)
+        base, _ = self.run_maps()
+        for sigma in (-1,1):
+            delta, pixel = sky_shift(geometry,sigma)
+            refit, _ = self.run_maps(.1+delta)
+            for key in ("harmonic","mean","harmonic_circular","mean_circular"):
+                np.testing.assert_allclose(base[key]-pixel,refit[key],rtol=0,atol=1e-14)
+
     def test_no_support(self):
         self.mask[self.r < 4] = True
         with self.assertRaises(ValueError):
