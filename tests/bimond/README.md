@@ -191,3 +191,36 @@ invalidates the test even if step 4 matches. Four independent copies
 test rejection of schema 1 metadata, missing model identity, changed
 a0 and an invalid particle tag. These are controlled mutations of
 schema 2 data. A historical executable is not needed to generate them.
+
+### Cross-check against the lagCAMB interaction
+
+From tests/bimond, set BIMOND_LAGCAMB to a lagCAMB checkout at
+d098c4fc9b20f9a84a8a5f9d3f095d4b9b4df416 and run
+`python -m unittest -v test_rational_fortran`. The optional cross-check
+pins the SHA256 of camb/bimond_history.py. Verify the test ran without
+a skip. The fixture needs mpmath and sympy as well as gfortran and FFTW.
+
+On eight cells per axis prescribe two Newtonian face gradients in
+units of a0 with the same sinusoidal shape, unit peak and opposite
+signs half a period apart. Form densities by a discrete divergence
+divided by 4 pi G and add uniform offsets to keep both nonnegative.
+The offsets drop out of the periodic solve. Plane symmetry and the
+half-period sign reversal fix the integration constant to zero, giving
+the same local flux inversion as a regular spherical source. Compare
+face potential gradients along the sampled axis, with positive sign
+for the inward component along the negative axis.
+
+Peak pairs (2,0), (0,2), (3,1), (0.00001,0), (1,100) and (1,1)
+exercise sector exchange, mixed sources and equal sectors. The test
+checks both potentials against spherical_force_limits and evaluates
+the lagCAMB interaction derivative on the Fortran difference gradient
+to reconstruct the input flux. Skip the derivative at exact equality
+where the higher derivatives are singular. Relative tolerance is
+5e-8 with absolute floors of 1e-11 for the gradients and 1e-13 for
+the flux, all in units of a0.
+
+Only the static positive-EH kernel is covered. The check supplies no
+cosmological initial conditions. The ordinary dust basis response
+alone lacks a twin matter current, a physical primordial mode and
+a stable scalar history. No archived scalar checkpoint enters the
+particle reader.
