@@ -58,7 +58,8 @@ def moments(force, z, weights, h, vd):
                 increment_12_to_16h_kms=(sigma-inner).tolist())
 
 
-def main(column=False):
+def main(column=False,balance=False):
+    column = column or balance
     inputs = Path("inputs")
     for name, digest in {
         "iorio.txt":"203c7398ea8b0eee70d5d8d2855595e543512d5cf14d751f290b1376c73b5853",
@@ -83,6 +84,14 @@ def main(column=False):
         np.testing.assert_allclose(np.array(profile["field_radii_kpc"])[idx],r,rtol=1.e-13)
     discs, anchors = sources(inputs)
     stars,gas = (np.loadtxt(inputs/name,skiprows=1) for name in ("star_profile_code.dat","hi_profile_code.dat"))
+    if balance:
+        from ddo154_balance import evaluate
+        grid_r = table[3:24,0]*4040*np.pi/648000
+        subset = slice(4,17,2)
+        np.testing.assert_allclose(grid_r[subset],r)
+        density = gas*np.array([64.,1.])
+    else:
+        grid_r,subset = r,slice(None)
     results = []
     for disc in discs:
         h = 64*disc["gas_exp_scaleheight_code"]
@@ -90,11 +99,18 @@ def main(column=False):
             cell = box/mesh
             z, weights = quadrature(h,cell)
             columns, radial_fields = [], []
+            support = []
+            if balance and grid_r[-1]>=64*disc["gas_taper_start_code"]:
+                raise ValueError("Window intersects taper")
             def sample(phi, speed):
                 unit = disc["unit_length_cm"]/UNITS_TIME_S/1.e5
-                columns.append(restoring(phi,r,z,cell,unit))
+                vertical = restoring(phi,grid_r,z,cell,unit)
+                columns.append(vertical[subset])
                 if column:
-                    radial_fields.append(radial.radial_v2(phi,r,z,cell,unit))
+                    fields = radial.radial_v2(phi,grid_r,z,cell,unit)
+                    radial_fields.append(tuple(x[subset] for x in fields))
+                    if balance:
+                        support.append((fields[2],vertical))
             _,vb,vq = solve_disc(stars,gas,disc,.5,mesh//2,np.concatenate(list(TRIPLETS.values())),
                                  UNITS_TIME_S,4,dx=cell/64,sample_field=sample)
             for j,label in enumerate(TRIPLETS):
@@ -113,6 +129,22 @@ def main(column=False):
                     np.testing.assert_allclose(np.sqrt(field[0]),np.array(old[key])[idx],rtol=1.e-9)
                 results[-1]["radial"] = radial.compare(radial_fields,r,z,weights,h,anchors,old,profile["observations"])
                 results[-1]["pressure_paths"] = radial.influence(r,results[-1]["radial"],profile["observations"])
+                if balance:
+                    (br,bz),(qr,qz) = support
+                    models = {"qumond":(qr,qz)}
+                    for name,group in anchors.items():
+                        halo, = [a for a in group if a["stellar_offset_dex"]==a["concentration_offset_dex"]==0]
+                        models[name] = (br+radial.halo_v2(grid_r,z,halo),bz+halo_force(grid_r,z,halo))
+                    pairs = {}
+                    for name,(fr,fz) in models.items():
+                        if np.any(fz<0):
+                            raise ValueError("Non-restoring force in pressure window")
+                        gravity = np.average(fr,axis=1,weights=weights/z)
+                        required = fz@weights
+                        reference = results[-1]["radial"][name]["column_16h"]["speed_kms"]
+                        np.testing.assert_allclose(gravity[subset],np.square(reference),rtol=1.e-10)
+                        pairs[name] = gravity,required
+                    results[-1]["balance"] = evaluate(grid_r,density,table,pairs)
     with open("vertical.json","x") as stream:
         json.dump(dict(radii_kpc=r.tolist(),iorio_vd_kms=vd.tolist(),iorio_err_kms=err.tolist(),
                        settings=results),stream,indent=2,allow_nan=False)
@@ -122,4 +154,6 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument("--column",action="store_true")
-    main(parser.parse_args().column)
+    parser.add_argument("--balance",action="store_true")
+    args = parser.parse_args()
+    main(args.column,args.balance)

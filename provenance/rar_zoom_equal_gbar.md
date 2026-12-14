@@ -1558,3 +1558,45 @@ Astra also flagged the common pressure correction and unknown channel
 mask covariance. A joint observational error model still requires
 thickness-dependent drift and a mock H I cube reduced like the data.
 The screen cannot rank gravity models or establish detection.
+
+### DDO 154 pressure from vertical equilibrium
+
+[Iorio et al. (2017), equation 8 and section 7.1](https://academic.oup.com/mnras/article/466/4/4159/2712521)
+use an equatorial pressure gradient with density proportional to
+surface density divided by height. A radially constant height cancels
+from the logarithmic derivative at fixed surface density and velocity
+dispersion. The two frozen heights therefore supply no direct rescaling
+of the published correction. Gravity, inferred tracer profiles and
+line-of-sight mixing can still depend on height.
+
+The optional `ddo154_vertical.sbatch REV --balance` includes the column
+check and reuses all eight gravity solves. At 21 angular radii from 60
+to 360 arcsec retain G = mean(R dPhi/dR) and a vertical equilibrium
+estimate D = mean(z dPhi/dz), using the exponential density weights
+and the existing 16h truncation. Assume stationary axisymmetric gas,
+zero tilt, negligible radial flow and isotropic support. The vertical
+virial estimate assumes negligible surface stress. Compare D with the
+squared Iorio dispersion as separate closures for integrated pressure
+P = Sigma D. Both closures use the frozen gas surface density.
+
+For each original ring use f = (1 - x²)² on |x| < 1 and zero outside,
+with x the angular offset divided by 30 or 60 arcsec. The normalized
+mass measure is R Sigma f dR / M. The mean squared streaming speed
+equals the mass average of G minus
+
+    integral R (2 f + R df/dR) Sigma D dR / M.
+
+Integration by parts removes the derivative of the stepped source.
+Use linear interpolation of squared speeds and five-point Gauss
+quadrature split at every density and kinematic knot. The common
+density normalization cancels. Keep signed pressure terms including
+outward increases of pressure. Flag nonpositive streaming estimates.
+Compare to the same mass average of measured rotation squared.
+Retain the published squared drift separately without adding a second
+correction. All squared velocity outputs use (km/s)^2.
+
+The windows overlap. Treat the two widths as sensitivity tests.
+Vertical shear, flaring, anisotropic stress and re-estimation of the
+tracer from a cube remain open. A fitted rotation squared need not
+equal a column mean of streaming speed squared. Do not use the
+equilibrium closure as an independent dispersion measurement.

@@ -34,7 +34,10 @@ for name in ddo154_reference_grid ddo154_vertical analyze_qumond_spherical_refer
     git -C "$repo" show "$revision:provenance/tools/$name.py" > "$name.py"
 done
 shift
-if [[ $# == 1 && $1 == --column ]]; then
+if [[ $# == 1 && ( $1 == --column || $1 == --balance ) ]]; then
+    if [[ $1 == --balance ]]; then
+        git -C "$repo" show "$revision:provenance/tools/ddo154_balance.py" > ddo154_balance.py
+    fi
     git -C "$repo" show "$revision:provenance/tools/ddo154_column.py" > ddo154_column.py
     git -C "$repo" show "$revision:provenance/results/ddo154_force_grid_1749741/profile.json" > inputs/profile.json
 else
