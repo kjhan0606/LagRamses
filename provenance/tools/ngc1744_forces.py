@@ -54,7 +54,7 @@ def summary(radii, fields):
             yield row
 
 
-def run(args):
+def source_inputs(args):
     meta = json.loads((args.source/"sources.json").read_text())
     if (meta["box_kpc"],meta["size"],meta["pitch_kpc"],meta["unit_length_cm"],meta["unit_density"]) != (
             BOX_KPC,SIZE,PITCH,UNIT_LENGTH_CM,UNIT_DENSITY):
@@ -64,6 +64,11 @@ def run(args):
         raise ValueError("Require two positive exponential heights in kpc")
     source = dict(box_kpc=BOX_KPC,pixels_per_axis=SIZE,step_kpc=PITCH,unit_density_g_cm3=UNIT_DENSITY,
                   unit_length_cm=UNIT_LENGTH_CM,exponential_heights_kpc=heights)
+    return meta, source
+
+
+def run(args, compiled_samples=None):
+    meta, source = source_inputs(args)
     geometry = dict(unit_length_cm=UNIT_LENGTH_CM*args.box_scale)
     masses = [meta["stellar_mass_msun"],meta["gas_mass_msun"]]
     halo_params = halo_parameters(masses[0],0.,0.)
@@ -75,8 +80,12 @@ def run(args):
             raise ValueError("Source hash mismatch")
         density = density_reference(path,source,args.mesh,masses,box_scale=args.box_scale)
         newton, qumond = discrete_reference(density,1/args.mesh,A0_CGS*UNITS_TIME_S**2/geometry["unit_length_cm"])
-        models = controls(*sample(newton,RADII,geometry),halo)
-        models["qumond"] = sample(qumond,RADII,geometry)
+        if compiled_samples is None:
+            samples = sample(newton,RADII,geometry), sample(qumond,RADII,geometry)
+        else:
+            samples = compiled_samples(morph,source,density,(newton,qumond))
+        models = controls(*samples[0],halo)
+        models["qumond"] = samples[1]
         del density, newton, qumond
         for model,(pair,centre) in models.items():
             key = f"{morph}_{model}"
@@ -92,7 +101,8 @@ def run(args):
     args.output.mkdir()
     write_csv(args.output/"harmonics.csv",list(summary(RADII,fields)))
     np.savez_compressed(args.output/"fields.npz",radius_kpc=RADII,phi_rad=PHI,**fields)
-    report = dict(mesh=args.mesh,box_kpc=BOX_KPC*args.box_scale,heights_kpc=heights,
+    report = dict(mesh=args.mesh,box_kpc=BOX_KPC*args.box_scale,heights_kpc=source["exponential_heights_kpc"],
+                  solver="lagRamses" if compiled_samples else "discrete_reference",
                   m200_msun=halo_params[0],r200_kpc=halo_params[1],c200=halo_params[2],
                   centre_xy_m_s2=centres,source_sha256=sha256(args.source/"sources.json"))
     (args.output/"report.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")

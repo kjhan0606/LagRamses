@@ -9,6 +9,7 @@ import unittest
 import numpy as np
 
 from ddo154_prepare_fixed_source import SOLAR_MASS_G
+from ngc1744_fixed_field import stage, errors
 from ngc1744_source import (deposit, prepare, SIZE, PITCH, UNIT_DENSITY, UNIT_LENGTH_CM,
                             LSUN_PER_MJY, HELIUM_FACTOR, KPC_PER_ARCSEC)
 
@@ -31,6 +32,15 @@ class SourceTest(unittest.TestCase):
             args = SimpleNamespace(light=root,gas=root,output=root/"out",centre="P3",
                                    aligned=False,config="r00_t00",fill="harmonic",aperture=199.5,ml=.5)
             prepare(args)
+            stage(SimpleNamespace(source=args.output,root=root,star_height=.3,gas_height=.2))
+            for morph in ("resolved","circular"):
+                n, q = (root/morph/model for model in ("newtonian","qumond"))
+                self.assertEqual((n/"disc_map_code.dat").read_bytes(),(q/"disc_map_code.dat").read_bytes())
+                text = (q/"effective.nml").read_text()
+                for setting in ("use_mond=.true.","gravity_type=-6","nstepmax=1","levelmax=8","static=.true."):
+                    self.assertIn(" "+setting+"\n",text)
+                self.assertEqual(text.replace("use_mond=.true.","use_mond=.false."),
+                                 (n/"effective.nml").read_text())
             report = json.loads((args.output/"sources.json").read_text())
             self.assertAlmostEqual(report["flux_factor"],1.5)
             axis = (np.arange(SIZE)+.5-SIZE/2)*PITCH
@@ -45,3 +55,11 @@ class SourceTest(unittest.TestCase):
                 np.testing.assert_allclose(totals,[3*LSUN_PER_MJY,1.e7*HELIUM_FACTOR])
                 np.testing.assert_allclose(axis@data.sum(0)/totals,[x*KPC_PER_ARCSEC,0],atol=1e-11)
                 np.testing.assert_allclose(axis@data.sum(1)/totals,[-4*KPC_PER_ARCSEC,600*KPC_PER_ARCSEC])
+
+    def test_force_error(self):
+        force = np.ones((3,16,16,16))
+        source = {"unit_length_cm":UNIT_LENGTH_CM}
+        _, record = errors(force,force,source)
+        self.assertEqual(record["max_tangential_error_m_s2"],0)
+        with self.assertRaises(ValueError):
+            errors(force*1.01,force,source)
