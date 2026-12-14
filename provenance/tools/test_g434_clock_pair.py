@@ -85,3 +85,51 @@ class ClockPair(unittest.TestCase):
             checksum(d,["inputs.sha256",*files],"artifacts.sha256")
             with self.assertRaisesRegex(ValueError,"fine intervals"):
                 compare(*roots)
+
+
+class CompositionClock(unittest.TestCase):
+    def test_reader_arguments(self):
+        import subprocess
+        runner = Path(__file__).with_name("lcdm_g434_l12_density_reader.sbatch").read_text()
+        # Run only the argument parser, with no Slurm, IC or build access.
+        parser = runner[runner.index("clock_mode="):runner.index("check_group434_mass()")]
+        command = ('set -eu\nbase=/synthetic\n'+parser+
+                   'echo "$clock_mode" "$RAR_COOLING_FRW_INTEGRAL" "$clock_build" "$@"')
+        def parse(mode,*extra):
+            return subprocess.run(["bash","-c",command,"runner","--clock-"+mode,
+                                   "a"*40,"1746560","100","b"*64,*extra],
+                                  text=True,capture_output=True)
+        for variant in ("metal","primordial"):
+            mode = "integrated-"+variant
+            self.assertNotEqual(parse(mode).returncode,0)
+            self.assertNotEqual(parse(mode,"0").returncode,0)
+            result = parse(mode,"201")
+            self.assertEqual(result.returncode,0,result.stderr)
+            self.assertEqual(result.stdout.split(),["integrated","1","/synthetic/builds/g434_clock_100",
+                             "--enclosing-z99-"+variant,"a"*40,"1746560","201"])
+        self.assertNotEqual(parse("endpoint-metal","201").returncode,0)
+        for mode,flag in [("endpoint","0"),("integrated","1")]:
+            self.assertEqual(parse(mode).stdout.split()[:2],[mode,flag])
+            self.assertNotEqual(parse(mode,"201").returncode,0)
+
+    def test_no_mixed_clocks(self):
+        from lcdm_g434_metal_pair import matched_clock
+        with tempfile.TemporaryDirectory() as temp:
+            a,b = (Path(temp)/name for name in ("metal","control"))
+            a.mkdir()
+            b.mkdir()
+            self.assertEqual(matched_clock(a,b),"legacy")
+            clock = dict(mode="integrated",checked_calls=16,integrated_Myr=2.86,duration_ratios=[.96]*16)
+            def write(folder,mode,record):
+                (folder/"clock_mode.txt").write_text(mode)
+                (folder/"thermal_pair.json").write_text(json.dumps(dict(clock_audit=dict(native_clock=record))))
+            write(a,"integrated",clock)
+            with self.assertRaises(ValueError):
+                matched_clock(a,b)
+            write(b,"integrated",clock)
+            self.assertEqual(matched_clock(a,b),"integrated")
+            for bad in (dict(checked_calls=15),dict(integrated_Myr=2.87),dict(mode="endpoint"),
+                        dict(duration_ratios=[.96]*15+[.95])):
+                write(b,"integrated",dict(clock,**bad))
+                with self.assertRaises(ValueError):
+                    matched_clock(a,b)

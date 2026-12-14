@@ -849,3 +849,25 @@ net cell updates. The stored gas energy change is signed. Summing
 the absolute differences of the call totals before combining signs
 reveals cancellation between visits. Cancellation within a visit
 remains unresolved. The comparison excludes stars, AGN and metals.
+
+### Composition controls using the integrated cooling duration
+
+After validating the endpoint and integrated clocks, use the same
+[reader](../../tools/lcdm_g434_l12_density_reader.sbatch) with either
+`--clock-integrated-metal` or `--clock-integrated-primordial`, followed by
+`FULL_REVISION 1746560 BUILD_JOB BINARY_SHA256 INTEGRATED_CONTROL_JOB`.
+The last argument identifies the metal-free integrated run for both
+comparisons. The legacy thermal run uses a different executable. The
+new variants verify the control build, binary, effective namelist except
+for the metal switch, initial density and recorded integrated clock.
+The composition comparison requires matching duration diagnostics on
+all 16 cooling calls. A change in time sampling invalidates attribution
+to composition alone.
+
+The metal run isolates the reader floor with the zoom tracer in slot
+18. The primordial run adds explicit H and He fractions of 0.76 and
+0.24 to slots 7 and 8. Both use the same initial-step schedule with
+zero requested dumps. Neither run injects newly synthesized metals,
+forms stars or activates black holes. Stellar enrichment and AGN
+feedback still need separate evolution tests. No simulation result
+is implied by availability of the two runner options.

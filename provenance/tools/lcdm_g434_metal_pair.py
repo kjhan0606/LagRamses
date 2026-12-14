@@ -190,6 +190,28 @@ def clocks(log):
     return entries
 
 
+def matched_clock(root, reference):
+    """Separate changes in composition from changes in the time integral."""
+    modes = [(d/"clock_mode.txt").exists() for d in (root,reference)]
+    if not any(modes):
+        return "legacy"
+    if not all(modes):
+        raise ValueError("Missing cooling clock provenance")
+    clocks = []
+    for folder in (root,reference):
+        mode = (folder/"clock_mode.txt").read_text().strip()
+        clock = json.loads((folder/"thermal_pair.json").read_text())["clock_audit"]["native_clock"]
+        if mode != "integrated" or clock["mode"] != mode or clock["checked_calls"] != 16:
+            raise ValueError("Expected sixteen integrated cooling calls")
+        ratios = clock["duration_ratios"]
+        if len(ratios)!=16 or not all(0 < x < 1 for x in ratios) or not 0 < clock["integrated_Myr"] < math.inf:
+            raise ValueError("Invalid cooling duration")
+        clocks.append(clock)
+    if clocks[0] != clocks[1]:
+        raise ValueError("Cooling durations changed with composition")
+    return "integrated"
+
+
 def report(root, reference=None, *, primordial=False):
     def load(folder,name):
         return json.loads((folder/name).read_text())
@@ -209,6 +231,7 @@ def report(root, reference=None, *, primordial=False):
     bounds = initial_gas_bounds(load(root,"geometry_z99.json"),load(root,"density_velocity.json"),reader)
     result["gas_mass_audit"] = gas_mass_audit(bounds,result["inventory"])
     if reference is not None:
+        result["composition_clock"] = matched_clock(root,reference)
         for name in ("solver_revision.txt","selected_inputs.sha256","baseline.nml","ic_source.txt"):
             if (root/name).read_bytes()!=(reference/name).read_bytes():
                 raise ValueError("Mismatched inputs: "+name)

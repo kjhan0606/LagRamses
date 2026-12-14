@@ -36,13 +36,26 @@ control_args=()
 element_args=()
 clock_mode=
 export RAR_COOLING_FRW_INTEGRAL=0
+clock_variant=
 if [[ "${1:-}" == --clock-* ]]; then
-    [[ $# == 5 && $1 =~ ^--clock-(endpoint|integrated)$ && $3 == 1746560 && $4 =~ ^[1-9][0-9]*$ && $5 =~ ^[0-9a-f]{64}$ ]]
-    clock_mode=${1#--clock-}
+    [[ $# -ge 5 && $3 == 1746560 && $4 =~ ^[1-9][0-9]*$ && $5 =~ ^[0-9a-f]{64}$ ]]
     clock_build=$base/builds/g434_clock_$4
     clock_sha=$5
+    case "$1" in
+        --clock-endpoint|--clock-integrated)
+            [[ $# == 5 ]]
+            clock_mode=${1#--clock-}
+            set -- --enclosing-z99-thermal "$2" "$3"
+            ;;
+        --clock-integrated-metal|--clock-integrated-primordial)
+            [[ $# == 6 && $6 =~ ^[1-9][0-9]*$ ]]
+            clock_mode=integrated
+            clock_variant=${1#--clock-integrated-}
+            set -- "--enclosing-z99-$clock_variant" "$2" "$3" "$6"
+            ;;
+        *) exit 2 ;;
+    esac
     if [[ $clock_mode == integrated ]]; then export RAR_COOLING_FRW_INTEGRAL=1; fi
-    set -- --enclosing-z99-thermal "$2" "$3"
 fi
 check_group434_mass() {
     python3 -B -c 'import json,sys
@@ -59,6 +72,11 @@ fi
 if [[ "${1:-}" == --enclosing-z99-metal ]]; then
     [[ "$#" == 4 && "$4" =~ ^[1-9][0-9]*$ ]]
     control=$base/runs/lcdm_g434_l12_enclosing_z99_thermal_$4
+    if [[ -n "$clock_variant" ]]; then
+        control=$base/runs/lcdm_g434_l12_enclosing_z99_clock_integrated_$4
+        grep -Fxq integrated "$control/clock_mode.txt"
+        cmp "$clock_build/revisions.txt" "$control/build_revisions.txt"
+    fi
     test ! -e "$control/FAILED"
     grep -Fxq 'RAMSES_dumps=0' "$control/COMPLETE"
     grep -Fxq '  metal=.false.' "$control/effective.nml"
@@ -124,6 +142,7 @@ if [[ -n "$clock_mode" ]]; then
     executable_sha=$clock_sha
     cooling_revision=423a03bfffe88b02e3a299721de3482cde1a0a22
     run_name=lcdm_g434_l12_enclosing_z99_clock_$clock_mode
+    if [[ -n "$clock_variant" ]]; then run_name=${run_name}_$clock_variant; fi
     test ! -e "$build/FAILED"
     grep -Fxq G434_CLOCK_BUILD_COMPLETE "$build/COMPLETE"
     grep -Fxq "reader=$source_revision" "$build/revisions.txt"
@@ -320,6 +339,9 @@ if [[ -n "$coverage_revision" ]]; then
     printf 'purpose=measure early spatial coverage of fine and coarse CDM particles\nnstepmax=8; noutput=1; aout=0.022 (z=44.4545); match_aout=true\ntout=1.0d100; foutput=fbackup=1000000000\nexpected_RAMSES_dumps=1\nexpected_dump_bytes=20900000000..28100000000\npostrun_dump_budget_bytes=51539607552\n' > "$root/output_policy.txt"
 else
     printf 'purpose=level-12 hydro initialization density diagnostic\nnstepmax=0 (initial coarse step possible)\nnoutput=1; aout=1.1; tout=1.0d100; foutput=fbackup=1000000000\nexpected_RAMSES_dumps=0\n' > "$root/output_policy.txt"
+fi
+if [[ -n "$clock_mode" ]]; then
+    echo "cooling_clock=$clock_mode" >> "$root/output_policy.txt"
 fi
 if (( detailed )); then printf 'density_detail=required\n' >> "$root/output_policy.txt"; fi
 if (( early_start )); then printf 'expected_initial_redshift=99\n' >> "$root/output_policy.txt"; fi
