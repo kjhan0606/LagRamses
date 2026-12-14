@@ -17,7 +17,11 @@ BOX_MPC = 16.
 CASES = {"newtonian": (2, .02), "qumond": (2, .02), "qumond_half": (4, .01)}
 
 
-def write_inputs(root, cooling=False):
+def cases(paired):
+    return dict(CASES, newtonian_half=(4,.01)) if paired else CASES
+
+
+def write_inputs(root, cooling=False, paired=False):
     for level in (3, 4, 5):
         n = 2**level
         path = root / f"ic{level}"
@@ -40,10 +44,10 @@ def write_inputs(root, cooling=False):
                 for plane in np.asarray(values, dtype="<f4"):
                     stream.write(record(plane.tobytes()))
     template = Path(__file__).with_name("qumond_cosmo_step.nml.in").read_text()
-    for name, (steps, _) in CASES.items():
+    for name, (steps, _) in cases(paired).items():
         path = root / name
         path.mkdir()
-        nml = template.replace("@STEPS@", str(steps)).replace("@MOND@", ".false." if name == "newtonian" else ".true.")
+        nml = template.replace("@STEPS@", str(steps)).replace("@MOND@", ".false." if name.startswith("newtonian") else ".true.")
         if cooling:
             nml = nml.replace(" cooling=.false.",
                               " cooling=.true.\n cooling_method='original'\n cooling_varmax=256.\n"
@@ -114,7 +118,7 @@ def check_case(path, steps, dt, cooling=False):
     np.testing.assert_allclose(volume.sum(), 1., rtol=0., atol=2e-14)
     expected_delta = (.12*np.cos(2*np.pi*init[:, 2])+.04*np.sin(2*np.pi*init[:, 3]))*np.sinc(init[:, 5])
     np.testing.assert_allclose(init[:, 6], (1+expected_delta)*OMEGA/om, rtol=1e-8)
-    model_q = path.name != "newtonian"
+    model_q = path.name.startswith("qumond")
     mass = []
     for scale, coeffs, state in zip(a, constants, states):
         np.testing.assert_array_equal(state[:, :6], init[:, :6])
@@ -193,11 +197,26 @@ def check_case(path, steps, dt, cooling=False):
     return report, states, endpoint
 
 
-def verify(root, cooling=False):
+def paired_gap(weight, q, n, q_half, n_half):
+    """Volume norm of the change in the signed model gap across two timesteps."""
+    def inner(x,y):
+        return float(weight @ (x*y).reshape(len(weight),-1).sum(axis=1))
+    def norm(x):
+        return np.sqrt(inner(x,x))
+    coarse, fine = q-n, q_half-n_half
+    c,f = norm(coarse),norm(fine)
+    change = norm(fine-coarse)
+    return dict(coarse_gap=c, fine_gap=f, gap_change=change,
+                change_over_fine_gap=change/f if f else None,
+                gap_cosine=inner(coarse,fine)/(c*f) if c and f else None,
+                newtonian_step_change=norm(n_half-n), qumond_step_change=norm(q_half-q))
+
+
+def verify(root, cooling=False, paired=False):
     stats, fields, endpoints = {}, {}, {}
-    for name, (steps, dt) in CASES.items():
+    for name, (steps, dt) in cases(paired).items():
         stats[name], fields[name], endpoints[name] = check_case(root/name, steps, dt, cooling)
-    for name in ("newtonian", "qumond_half"):
+    for name in cases(paired):
         np.testing.assert_array_equal(fields[name][0][:, :8], fields["qumond"][0][:, :8])
         np.testing.assert_array_equal(fields[name][-1][:, :6], fields["qumond"][-1][:, :6])
         np.testing.assert_allclose(stats[name]["a"][-1], stats["qumond"]["a"][-1], rtol=1e-12)
@@ -225,6 +244,11 @@ def verify(root, cooling=False):
                                  newtonian_difference_over_qumond_norm=model_gap/reference if reference else None,
                                  half_step_difference_over_model_gap=temporal/model_gap if model_gap else None)
     stats["matched_endpoint_volume_weighted_l2"] = metrics
+    if paired:
+        stats["paired_step_gap_l2_code_units"] = {
+            key: paired_gap(weight, *(endpoints[name][key] for name in
+                            ("qumond","newtonian","qumond_half","newtonian_half")))
+            for key in endpoints["qumond"]}
     print(json.dumps(stats, indent=2, allow_nan=False))
 
 
@@ -233,8 +257,9 @@ if __name__ == "__main__":
     cli.add_argument("command", choices=("prepare", "check"))
     cli.add_argument("root", type=Path)
     cli.add_argument("--cooling", action="store_true", help="Prepare or verify an active original cooling run")
+    cli.add_argument("--paired", action="store_true", help="Repeat Newtonian gravity at the half step")
     args = cli.parse_args()
     if args.command == "prepare":
-        write_inputs(args.root, args.cooling)
+        write_inputs(args.root, args.cooling, args.paired)
     else:
-        verify(args.root, args.cooling)
+        verify(args.root, args.cooling, args.paired)

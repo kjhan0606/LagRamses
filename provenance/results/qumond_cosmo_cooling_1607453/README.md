@@ -14,3 +14,22 @@ The original audit failed because Fortran printed the same scale factor with dif
 The table uses volume-weighted L2 norms over matched cells at the common final scale factor. The acceleration and velocity differences exceed their timestep sensitivity at this endpoint. The density and internal energy gaps are below the measured changes from halving the timestep, leaving those differences unresolved in this test. Newtonian baryon gravity serves as the numerical control for the QUMOND evolution. The science comparison requires a separate ΛCDM halo calculation.
 
 The raw run is preserved in `/gpfs/kjhan/RAR_QUMOND/runs/qumond_cosmo_step_1607453`. Check the inputs and executable there against the archived manifests. The raw output hashes were gathered during the subsequent audit because the initial batch stopped before writing an output manifest.
+
+## Paired timestep follow-up
+
+The optional `--cooling-paired` mode of the [runner](../../tools/qumond_cosmo_step.sbatch)
+adds a Newtonian four-step integration. The [analysis](../../../tests/check_qumond_cosmo_step.py)
+computes the signed field difference QUMOND minus Newtonian at the
+common endpoint separately for each timestep. For each quantity it
+reports both volume-weighted norms, the norm of the change in the
+difference divided by the finer difference norm, and the weighted cosine
+between the two difference fields. A zero denominator gives a null ratio.
+A change shared by both integrations cancels in the paired difference.
+A sign reversal at unchanged norm gives a cosine of minus one.
+
+The existing three integrations cannot yield the paired result. The
+new calculation uses the original imposed perturbation and fixed mesh.
+Two step sizes measure sensitivity but do not establish convergence
+order. The serial gas-only test does not exercise stars, sinks, moving
+refinement boundaries, or MPI redistribution. It cannot establish
+cosmological zoom accuracy.

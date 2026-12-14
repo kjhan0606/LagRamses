@@ -14,9 +14,16 @@ base=/gpfs/kjhan/RAR_QUMOND
 revision=${1:?Pass the full source revision}
 build_mode=${2:-build}
 thermal_args=()
+cases=(newtonian qumond qumond_half)
+steps="2 Newtonian, 2 QUMOND, 4 QUMOND half steps"
 cooling_setting='cooling=.false.'
-if [[ "$build_mode" == --cooling ]]; then
+if [[ "$build_mode" == --cooling || "$build_mode" == --cooling-paired ]]; then
     thermal_args=(--cooling)
+    if [[ "$build_mode" == --cooling-paired ]]; then
+        cases+=(newtonian_half)
+        thermal_args+=(--paired)
+        steps="2 and 4 steps each for Newtonian and QUMOND"
+    fi
     cooling_setting='cooling=.true.'
 fi
 test "$(git -C "$repo" rev-parse --verify "$revision^{commit}")" = "$revision"
@@ -36,7 +43,7 @@ if [[ "$build_mode" == --regrid ]]; then
         "free_bytes=$free" > output_policy.txt
 else
     printf '%s\n' "purpose=short cosmological monatomic gas evolution at z=49; $cooling_setting" \
-        'mesh=fixed periodic, levels 3/4/5, 1 rank' 'steps=2 Newtonian, 2 QUMOND, 4 QUMOND half steps' \
+        'mesh=fixed periodic, levels 3/4/5, 1 rank' "steps=$steps" \
         'noutput=1 aout=1.1 tout=1e100 foutput=1000000000 fbackup=1000000000' \
         'expected full dumps=0; planned full dump bytes=0; reserve for worktree, build, field and kick tables=2 GiB' \
         "free_bytes=$free" > output_policy.txt
@@ -93,7 +100,7 @@ for name in ("amr_parameters", "const", "hydro_parameters", "dust_mass_physics")
 PY
 }
 case "$build_mode" in
-    build|--cooling|--regrid) build_solver ;;
+    build|--cooling|--cooling-paired|--regrid) build_solver ;;
     --reuse-1607241)
         built=$base/runs/qumond_cosmo_step_1607241
         built_revision=503c95747d7fafc7108e0c62d1156a5de0a20ce5
@@ -141,30 +148,30 @@ if [[ "$build_mode" == --regrid ]]; then
     exit 0
 fi
 env -u LD_LIBRARY_PATH "$python" -B "$test_script" prepare "$root" "${thermal_args[@]}"
-if [[ "$build_mode" == --cooling ]]; then
+if [[ "$build_mode" == --cooling || "$build_mode" == --cooling-paired ]]; then
     export RAR_GLOBAL_INVENTORY=1 RAR_COOLING_COMMIT_LEDGER=1
 fi
 sha256sum ic*/ic_* */effective.nml > inputs.sha256
-for name in newtonian qumond qumond_half; do
+for name in "${cases[@]}"; do
     path=$root/$name/effective.nml
     printf '%s\n' "$path" >> effective_namelist_paths.txt
     for setting in 'cosmo=.true.' 'hydro=.true.' 'pic=.false.' "$cooling_setting" 'noutput=1' 'aout=1.1' 'tout=1.0d100' \
             'foutput=1000000000' 'fbackup=1000000000' 'abort_on_mg_nonconvergence=.true.'; do
         grep -Fxq " $setting" "$path"
     done
-    if [[ "$build_mode" == --cooling ]]; then
+    if [[ "$build_mode" == --cooling || "$build_mode" == --cooling-paired ]]; then
         grep -Fxq " cooling_method='original'" "$path"
         grep -Fxq ' cooling_varmax=256.' "$path"
     fi
 done
-for name in newtonian qumond qumond_half; do
+for name in "${cases[@]}"; do
     export RAR_QUMOND_EVOLVE_DT=0.02
-    if [[ $name == qumond_half ]]; then export RAR_QUMOND_EVOLVE_DT=0.01; fi
+    if [[ $name == *_half ]]; then export RAR_QUMOND_EVOLVE_DT=0.01; fi
     (cd "$name" && srun --mpi=pmi2 --ntasks=1 --cpu-bind=cores "$exe" effective.nml > run.log 2>&1)
     grep -Fq 'Run completed' "$name/run.log"
     grep -Fq 'RAR_QUMOND_EVOLVE_END_V1' "$name/run.log"
     if grep -Eiq 'failed to converge|NaN/Inf detected|QUMOND composite publication failed|FATAL:' "$name/run.log"; then exit 1; fi
-    if compgen -G "$name/output_*" >/dev/null; then exit 1; fi
+    if compgen -G "$name/output_*" >/dev/null || compgen -G "$name/backup_*" >/dev/null; then exit 1; fi
 done
 env -u LD_LIBRARY_PATH "$python" -B "$test_script" check "$root" "${thermal_args[@]}" > summary.json
 sha256sum -c --status inputs.sha256
