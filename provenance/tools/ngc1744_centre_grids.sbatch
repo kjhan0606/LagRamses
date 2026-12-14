@@ -37,8 +37,8 @@ git -C "$repo" archive "$revision" provenance/tools "$beam" | tar -xf -
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 srun --ntasks=1 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B \
     provenance/tools/ngc1744_centre_grids.py "$parent/products" "$gas/measured" products
-sha256sum revision.txt parents.sha256 "$beam" products/{ray_matching,beam_changes,bends_dex,opposite_m_s2}.csv \
-    products/{fine,wide}/{ray_matching,beam_cases,beam_changes,budgets,bends_dex,opposite_m_s2}.csv \
+sha256sum revision.txt parents.sha256 "$beam" products/{ray_terms,ray_matching,beam_changes,bends_dex,opposite_m_s2}.csv \
+    products/{fine,wide}/{ray_terms,ray_matching,beam_cases,beam_changes,budgets,bends_dex,opposite_m_s2}.csv \
     products/{fine,wide}/{A,B,C,D}/source/{sources.json,{resolved,circular}_disc_map_code.dat.gz} \
     products/{fine,wide}/{A,B,C,D}/fields/{planes.npz,fields.npz,report.json,odd.csv,harmonics.csv,rar.csv} > artifacts.sha256
 sha256sum -c --status artifacts.sha256

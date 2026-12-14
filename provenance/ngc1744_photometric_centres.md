@@ -288,3 +288,41 @@ measure nonlocal gravity. The extrema in the table can come from
 different settings and cannot be added. A constant frame acceleration
 cancels from the linear bend but can change matching and the nonlinear
 control. Arithmetic sign agreement carries no significance level.
+
+## Resolve the QUMOND minus empirical term
+
+Use ray_terms.csv to retain signed contributions for the **same**
+scenario, frame, stellar map and triplet. Let B denote the linear bend
+of the opposite-side difference averaged over the eleven paired rays.
+All terms have units of m/s². Apply nonlinear functions on each ray.
+
+The empirical curve in ngc2403_cpu512_radial_holdout.py uses
+E(g) = g / [1 − exp(−sqrt(g/a0))]. The phantom source in
+analyze_qumond_spherical_reference.py uses the simple function
+nu(y) = 1/2 + sqrt(1/4 + 1/y), with y the Newtonian field magnitude
+divided by a0. Both scales equal 1.2e−10 m/s². For an inward radial
+sample g define S(g) = g nu(g/a0). With in-plane tangential component t,
+define V = g nu(hypot(g,t)/a0), extended to zero at zero magnitude.
+Reflection symmetry removes the vertical component in the midplane.
+
+For the origin-subtracted frame, V uses the Newtonian vector after
+subtracting the vector at the origin. The stored local field L applies
+the vector law first and then subtracts the transformed origin vector.
+In the raw frame L equals V. Q denotes the solved field in the chosen frame.
+
+| Column stem | Signed contribution |
+| --- | --- |
+| simple_minus_empirical | B(S − E), change of interpolation function |
+| vector_minus_simple | B(V − S), tangential contribution to the magnitude |
+| origin_order | B(L − V), order of subtraction and nonlinear mapping |
+| qumond_minus_local | B(Q − L), solved field versus local vector prescription |
+
+The sum equals B(Q − E) when all 66 inward samples are positive.
+Otherwise the scalar terms remain blank. B(Q − L) and B(L − V) can
+still be evaluated. Subtraction of constant Cartesian accelerations
+leaves B(Q − L) invariant. The remaining terms can change separately.
+The decomposition depends on the sequence of controls. B(Q − L)
+also includes grid, sampling and periodic boundary effects. Check the
+mesh and box variations before interpreting a residual as a property
+of the field equation. The centred NFW control cannot establish the
+range of responses of cosmological haloes.

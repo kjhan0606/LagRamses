@@ -52,6 +52,15 @@ class CentresTest(unittest.TestCase):
             out = root/"products"
             with patch("ngc1744_centres.run",side_effect=small):
                 experiment(root,root,out,ml=.5,star_height=.3,gas_height=.2)
+            terms = read(out/"ray_terms.csv")
+            self.assertEqual(len(terms),4*36)
+            self.assertEqual({row["scenario"] for row in terms},{"base_"+c for c in "ABCD"})
+            for row in terms:
+                if row["max_ray_mismatch_dex"]:
+                    parts = ("empirical_minus_newton","simple_minus_empirical","vector_minus_simple",
+                             "origin_order","qumond_minus_local")
+                    self.assertAlmostEqual(sum(float(row[k+"_m_s2"]) for k in parts),
+                                           float(row["qumond_minus_nfw_m_s2"]),delta=1e-23)
             budgets = read(out/"budgets.csv")
             self.assertEqual([row["case"] for row in budgets],list("ABCD"))
             self.assertAlmostEqual(float(budgets[3]["stars"])/float(budgets[0]["stars"]),.9)
@@ -89,6 +98,7 @@ class CentresTest(unittest.TestCase):
             with patch("ngc1744_centres.run",side_effect=scaled), patch(
                     "ngc1744_centre_grids.GRIDS",((32,64.),(64,64.),(64,128.))):
                 repeat(out,root,grids,beams)
+            self.assertEqual(len(read(grids/"ray_terms.csv")),12*36)
             self.assertEqual(len(read(grids/"beam_changes.csv")),108*8)
             for row in read(grids/"opposite_m_s2.csv"):
                 self.assertAlmostEqual(float(row["mesh_shift"]),float(row["fine"])-float(row["base"]),delta=1e-24)
