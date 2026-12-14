@@ -60,3 +60,26 @@ class SignedReader(unittest.TestCase):
             with self.assertRaises(ValueError):
                 prepare(self.run, self.source)
             self.assertFalse((self.run / "ic").exists())
+
+    def test_relative_check_before_staging(self):
+        import json
+        vectors = [(1,0,0),(0,0,8),(2,-3,6)]
+        rows = []
+        for mode in vectors:
+            k = self.k*np.linalg.norm(mode)
+            q = np.asarray(mode)*2*np.pi/32
+            velocity = np.interp(np.log(k),np.log(self.data['k_Mpc_inv']),[3.,3.,-12.])
+            factor = q@np.sin(q)/(q@q)
+            rows.append(dict(z=49,vector=mode,k_Mpc_inv=k,status='consistent',response=factor,
+                             gas_minus_wave_velocity=velocity,centred_velocity=factor*velocity))
+        np.savez(self.source,**self.data)
+        path = self.run/'reader_modes.json'
+        for change,exc in ((dict(status='unresolved_precision'),ValueError),
+                           (dict(z=19),ValueError),(dict(centred_velocity=0.),AssertionError)):
+            path.write_text(json.dumps(rows[:2]+[rows[2]|change]))
+            with self.assertRaises(exc):
+                prepare(self.run,self.source,oblique=True,continuity=path)
+            self.assertFalse((self.run/'ic').exists())
+        path.write_text(json.dumps(rows))
+        prepare(self.run,self.source,oblique=True,continuity=path)
+        self.assertEqual(len(json.loads((self.run/'signed_modes.json').read_text())['reader_continuity']),3)

@@ -458,3 +458,29 @@ The nonlinear correction records the exact wave rate minus the linear
 wave rate in the same units. The gas divergence does not include a
 Riemann flux, pressure response or subsequent evolution. The tests
 use manufactured fields only. Native signed-mode results remain open.
+
+### Mode-specific continuity before signed staging
+
+The native signed runner requires reader_modes.json from lagCAMB
+b8fd599ad2fdae2e7e08844661bf5a53a82f7111 or a compatible export.
+Verify the report and the signed NPZ against the same manifest.
+Before writing the GRAFIC files check the redshift, three ordered
+wavevectors, inverse-Mpc wavenumbers, gas minus wave velocity transfer,
+and the centred response times the velocity transfer. The velocity
+transfer here is dimensionless, before applying the sine sign and aH/k.
+The staging record retains all three matched rows. Older diagnostic
+archives without per-mode checks are insufficient for native staging.
+
+At each selected mode the upstream test compares the five-point
+derivative of delta_b minus delta_f in ln a against V_b minus V_f.
+The direction is opposite to the global relative norm test. Sample
+the signed dimensionless transfers linearly in ln k after restoring
+k squared. Multiplication by q dot sin(q) / |q|² predicts the common
+linear spatial response. The test flags relative signals below a
+float32 storage scale or a large change between the three- and
+five-point derivatives. The five per cent tolerance is a diagnostic
+choice. A consistent result does not validate absolute gauge conversion
+or the nonlinear evolution. The downstream runner rejects unresolved
+modes. An artificial sign reversal in the oblique velocity passes the
+global norm check when other modes dominate and fails at all three
+epochs under the mode-specific test.

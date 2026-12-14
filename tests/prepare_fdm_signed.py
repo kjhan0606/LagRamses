@@ -11,7 +11,22 @@ from check_grafic_zoom_reader import HEADER, record, read_header
 SIZE = 32
 
 
-def prepare(run, source, *, oblique=False):
+def check_modes(rows,z,vectors,target,gas,wave):
+    selected = [row for row in rows if row["z"]==z]
+    if [tuple(row["vector"]) for row in selected]!=vectors:
+        raise ValueError("Wrong transfer modes or epoch")
+    for item,mode,k,b,w in zip(selected,vectors,target,gas,wave,strict=True):
+        if item["status"]!="consistent":
+            raise ValueError(f"Unresolved relative continuity at {mode}")
+        q = 2*np.pi*np.asarray(mode)/SIZE
+        response = q@np.sin(q)/(q@q)
+        np.testing.assert_allclose([item["k_Mpc_inv"],item["response"]],[k,response],rtol=1.e-13,atol=0.)
+        np.testing.assert_allclose([item["gas_minus_wave_velocity"],item["centred_velocity"]],
+                                   [b-w,response*(b-w)],rtol=1.e-12,atol=0.)
+    return selected
+
+
+def prepare(run, source, *, oblique=False, continuity=None):
     with np.load(source, allow_pickle=False) as archive:
         data = {key: archive[key] for key in archive.files}
     if data.pop("schema").item() != "rar_signed_v1":
@@ -47,6 +62,10 @@ def prepare(run, source, *, oblique=False):
         modes["delta" + label] = sample("delta_" + species)
         # Re[i exp(i theta)] = -sin(theta), V = -div(v)/(aH).
         modes["vel" + label] = -a * H / target * sample("v_newtonian_" + species)
+    checked = None
+    if continuity is not None:
+        checked = check_modes(json.loads(continuity.read_text()),z,vectors,target,
+                              sample("v_newtonian_baryon"),sample("v_newtonian_fdm"))
     peak = max(np.abs(modes[key]).max() for key in ("velb", "velc"))
     if not np.isfinite(peak) or peak == 0:
         raise ValueError("No velocity signal")
@@ -75,6 +94,7 @@ def prepare(run, source, *, oblique=False):
                 stream.write(record(plane.tobytes()))
     report = dict(vectors=vectors, offsets_rad=offsets, z=z, H_km_s_Mpc=H, k_Mpc_inv=target.tolist(), curvature_amplitude=scale,
                   amplitudes={key: (scale*value).tolist() for key, value in modes.items()})
+    report["reader_continuity"] = checked
     with (run / "signed_modes.json").open("x") as stream:
         json.dump(report, stream, indent=2, allow_nan=False)
 
@@ -101,7 +121,11 @@ if __name__ == "__main__":
     parser.add_argument("source", type=Path)
     parser.add_argument("--redshift",type=int,choices=(19,49,99))
     parser.add_argument("--oblique",action="store_true")
+    parser.add_argument("--continuity", type=Path)
     args = parser.parse_args()
-    prepare(args.run, args.source, oblique=args.oblique)
+    parser_error = args.redshift is not None and args.continuity is None
+    if parser_error:
+        parser.error("Native signed staging requires --continuity")
+    prepare(args.run, args.source, oblique=args.oblique, continuity=args.continuity)
     if args.redshift is not None:
         print(configure(args.run, Path(__file__).with_name("fdm_grafic_phase.nml"),args.redshift))
