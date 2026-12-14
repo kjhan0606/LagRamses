@@ -1,6 +1,8 @@
 """Separate scalar, vector and field responses in the reflection-symmetric disc mid-plane."""
 
 import argparse
+import csv
+from itertools import product
 from pathlib import Path
 
 import numpy as np
@@ -48,12 +50,42 @@ def measure(data):
             yield dict(weighting=weighting, **row)
 
 
+def validate(rows, baseline):
+    expected = set(product(REDUCTIONS, AZIMUTH_SELECTIONS))
+    reference = {}
+    for row in baseline:
+        if row["solver"] != "lagRamses":
+            continue
+        key = row["weighting"], row["selection"]
+        if key in reference or row["mesh"] != "256":
+            raise ValueError(f"Unexpected baseline for {key}")
+        reference[key] = row
+    if set(reference) != expected or len(rows) != len(expected):
+        raise ValueError("Incomplete map or sector coverage")
+    for row in rows:
+        key = row["weighting"], row["selection"]
+        if key not in expected:
+            raise ValueError(f"Duplicate or unknown selection {key}")
+        expected.remove(key)
+        ref = reference[key]
+        actual = [row["scalar_dex"], row["field_dex"],
+                  row["vector_minus_scalar_dex"] + row["field_minus_vector_dex"]]
+        prior = [float(ref[k]) for k in ("simple_dex", "qumond_dex", "field_minus_simple_dex")]
+        np.testing.assert_allclose(actual, prior, atol=1e-11, rtol=0, equal_nan=False)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("forces", type=Path)
+    parser.add_argument("baseline", type=Path)
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
     if sha256(args.forces) != "56b4f10707359d82dd2486e389eedad18c9c1498ea203ef31d093d6024af595d":
         raise ValueError("Expected the force samples from Grammar 1746240")
     with np.load(args.forces, allow_pickle=False) as data:
-        write_csv(args.output, list(measure(data)))
+        rows = list(measure(data))
+    if sha256(args.baseline) != "c7a7d9463acd91a97cf7b650ead0c34bab92bacfb8865f0b37b4bd626c95e630":
+        raise ValueError("Expected the curvature table from Grammar 1746239")
+    with args.baseline.open() as stream:
+        validate(rows, csv.DictReader(stream))
+    write_csv(args.output, rows)
