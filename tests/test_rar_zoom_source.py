@@ -108,6 +108,18 @@ class ZoomSource(unittest.TestCase):
         np.testing.assert_allclose(cases["fine"]["halo_minus_native_m_s2"]["peak_abs"],
                                    abs(delta).max(axis=1), atol=0)
 
+    def test_paired_features_from_native_cutout(self):
+        from rar_zoom_cutout_compare import compare
+        from rar_zoom_equal_gbar import paired_features
+        with h5py.File(self.path, "a") as h:
+            for d in (1,2,3):
+                h[f"particles/x_{d}"][1] = .53
+        report = compare(self.path, [.52]*3, 4, 8, [.2,.4,.6,.8,1.,1.2], [0,0,1], [1,0,0])
+        result = paired_features(json.loads(json.dumps(report, allow_nan=False)), 10.)
+        self.assertEqual(result["counts"]["candidates"], 1)
+        self.assertEqual(result["counts"]["matched"], 1)
+        self.assertFalse(result["pairs"][0]["native_support_certified"])
+
     def test_bend_sign_and_nonpositive_mask(self):
         from rar_zoom_cutout_compare import bends
         r = [1.,2.,4.]

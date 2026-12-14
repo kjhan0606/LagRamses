@@ -1,0 +1,123 @@
+"""Pair separated rotation-curve features using only their baryonic acceleration."""
+import argparse
+import hashlib
+import json
+from itertools import combinations
+from pathlib import Path
+
+import numpy as np
+
+from ngc2403_radial_contrast import STRIDES, contrast_weights
+from rar_zoom_matched_rar import empirical_log_g
+
+CASES = ("base", "wide", "fine")
+
+
+def paired_features(report, tolerance_dex):
+    """Use all non-overlapping, same-stride windows passing the input tolerance."""
+    if not np.isfinite(tolerance_dex) or tolerance_dex < 0:
+        raise ValueError("Invalid baryonic match tolerance")
+    cases, native = report["cases"], report["native"]
+    r = np.asarray(cases["base"]["radii_kpc"], float)
+    if (r.ndim != 1 or len(r) < 3 or not np.isfinite(r).all() or
+            r[0] <= 0 or np.any(np.diff(r) <= 0)):
+        raise ValueError("Invalid physical radii")
+
+    def vector(x):
+        a = np.asarray(x, float)
+        if a.shape != r.shape or not np.isfinite(a).all():
+            raise ValueError("Invalid ring series")
+        return a
+
+    width = vector(native["max_width_kpc"])
+    hits = vector(native["center_hits"])
+    if np.any(width <= 0) or np.any(hits < 0):
+        raise ValueError("Invalid native cell data")
+    support = {tuple(s["radii_kpc"]): s["disjoint_rings"] for s in native["support"]}
+    data = {}
+    for key in CASES:
+        case = cases[key]
+        if not np.array_equal(case["radii_kpc"], r):
+            raise ValueError("Unmatched radii")
+        for name in ("disc_normal", "major", "azimuths_rad"):
+            if not np.array_equal(case[name], cases["base"][name]):
+                raise ValueError(f"Unmatched {name}")
+        source, base = case["source"], cases["base"]["source"]
+        for name in ("snapshot", "center_box", "physical_box_kpc", "scale_factor", "time_seconds"):
+            if not np.array_equal(source[name], base[name]):
+                raise ValueError(f"Unmatched {name}")
+        if source["dark_component"] != "cdm":
+            raise ValueError("Need a CDM cutout")
+        if (source["mesh"] != base["mesh"]*(1 if key=="base" else 2) or
+                source["level"] != base["level"]+int(key=="fine")):
+            raise ValueError("Unexpected box or resolution change")
+        data[key] = {m: vector(case["fields"][m]["median_m_s2"])
+                     for m in ("baryon", "qumond", "halo")}
+        data[key]["native"] = vector(native["median_m_s2"])
+
+    counts = dict(candidates=0, nonpositive_center=0, outside_tolerance=0,
+                  matched=0, unsupported_force=0, native_support_certified=0)
+    rows = []
+    for stride in STRIDES:
+        indices, weights = contrast_weights(np.log10(r), stride)
+        for (a, wa), (b, wb) in combinations(zip(indices, weights, strict=True), 2):
+            if a[-1] >= b[0]:
+                continue
+            counts["candidates"] += 1
+            centers = [a[1], b[1]]
+            bar = np.array([fields["baryon"][centers] for fields in data.values()])
+            if np.any(bar <= 0):
+                counts["nonpositive_center"] += 1
+                continue
+            offsets = np.diff(np.log10(bar), axis=1).ravel()
+            if np.max(abs(offsets)) > tolerance_dex + 1.e-14:
+                counts["outside_tolerance"] += 1
+                continue
+            counts["matched"] += 1
+            idx = np.r_[a,b]
+            # A shared cubic leaf would need its diagonal to span both radii.
+            # Failure of this sufficient bound leaves overlap unknown.
+            separated = (r[b[0]]-r[a[-1]] >
+                         np.sqrt(3.)*min(width[a].max(), width[b].max()))
+            certified = bool(separated and not hits[idx].any() and
+                             all(support[tuple(r[i])] for i in (a,b)))
+            counts["native_support_certified"] += int(certified)
+            row = dict(stride=stride, inner_kpc=r[a].tolist(), outer_kpc=r[b].tolist(),
+                       center_gbar_m_s2=bar.tolist(), outer_minus_inner_log_gbar_dex=offsets.tolist(),
+                       native_support_certified=certified)
+            rows.append(row)
+            bad = [key+"/"+name for key, fields in data.items() for name, g in fields.items()
+                   if np.any(g[idx] <= 0)]
+            if bad:
+                row.update(status="nonpositive_force", unsupported=bad)
+                counts["unsupported_force"] += 1
+                continue
+            gaps, values = [], {}
+            for key, fields in data.items():
+                logs = {name: np.log10(g[idx]) for name, g in fields.items()}
+                logs["empirical"] = empirical_log_g(fields["baryon"][idx])
+                inner = {name: float(wa @ g[:3]) for name, g in logs.items()}
+                outer = {name: float(wb @ g[3:]) for name, g in logs.items()}
+                delta = {name: outer[name]-inner[name] for name in logs}
+                difference = {name: delta["qumond"]-delta[name] for name in ("halo", "native")}
+                gaps.extend(difference.values())
+                values[key] = dict(inner_dex=inner, outer_dex=outer,
+                                   outer_minus_inner_dex=delta, qumond_minus_control_dex=difference)
+            row.update(status="measured", contrasts=values, min_abs_gap_dex=min(map(abs, gaps)),
+                       same_nonzero_gap_sign=min(gaps)>1.e-13 or max(gaps)<-1.e-13)
+    return dict(tolerance_dex=float(tolerance_dex), case_order=list(CASES), counts=counts,
+                pairs=rows, scope="Force contrasts only. Pairs may reuse rings across rows.")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("cutout", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--tolerance-dex", type=float, required=True)
+    args = parser.parse_args()
+    blob = args.cutout.read_bytes()
+    result = paired_features(json.loads(blob), args.tolerance_dex)
+    result["input_sha256"] = hashlib.sha256(blob).hexdigest()
+    text = json.dumps(result, indent=2, allow_nan=False)
+    with args.output.open("x") as stream:
+        stream.write(text+"\n")
