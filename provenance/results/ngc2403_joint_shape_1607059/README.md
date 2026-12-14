@@ -46,3 +46,44 @@ For equally likely fixed predictions with common Gaussian errors, the greatest a
 The archived same-stellar-mass rows already contain a local pair at \(D=0.2654\) with independent ring errors. The pair uses stellar M/L of 0.7, a two-kpc bin width shifted by 1 kpc, and the halo assignment with stellar-relation offset +0.15 dex and nominal concentration. The corresponding accuracy ceiling is 55.3 per cent. With the full-curve projection, the closest of the archived same-mass pairs under the same errors has \(D=2.249\) and a ceiling of 87.0 per cent. The two bounds refer to different retained shape information.
 
 The [Grammar runner](../../tools/ngc2403_joint_shape.sbatch) accepts the full revision followed by the family argument. It reports the closest pair under each stellar mass assumption for each covariance and radial projection. It requests one CPU, 1 GiB and five minutes and produces no field outputs. The independent-mass calculation awaits submission. The synthetic comparison verifies that exact overlap can occur across different stellar mass assignments even when every same-mass pair remains separated.
+
+## Can any nonnegative spherical halo reproduce the ring speeds?
+
+A separate [calculation](../../tools/rar_pilot_mass.py) uses the 64
+archived rings at each of the four stellar masses and the five shared
+outer rings in [NGC 7793](../ngc7793_outer_holdout_20261203/README.md).
+The radial data already give deprojected rotation speeds. No opposite
+sightlines or systemic velocities can be recovered from the tables.
+Use each observed tracer separately and repeat with the calculated
+QUMOND speeds as targets. The latter test measures how well a spherical
+halo can mimic the sampled QUMOND curve even before noise. The NGC 2403
+photometric NFW curve serves as a positive control.
+
+Let V be the catalogue speed, b the Newtonian baryon speed and R the
+catalogue radius. At nominal geometry the mass variable is G M(<R).
+For NGC 2403 also vary the distance from 3.00 to 3.32 Mpc and the
+inclination from 60 to 66 degrees for the observed target alone. Keep
+the angular matter distribution and mass-map deprojection fixed. In
+catalogue speed units the squared baryon speed becomes t b², where
+t = (D/3.16 Mpc) (sin i / sin 63°)². The adjusted mass variable
+R (V² − t b²) differs from physical G M by a common positive factor.
+Ordering and nonnegativity therefore survive the change of units.
+
+For tolerance e and scale s, the admissible mass variable lies between
+R [max(V − e s, 0)² − t b²] and R [(V + e s)² − t b²]. Each lower
+endpoint must lie below or at all later upper endpoints. Include zero
+as an initial lower endpoint. The conditions suffice because the running
+maximum of the lower endpoints gives an admissible enclosed mass.
+Each inequality is linear in t. Intersect all bounds on t before
+bisecting in e. The output retains an explicit feasible profile, a
+limiting pair of radii and the minimum e in km/s or multiples of the
+reported ring errors. A null first radius denotes the mass floor.
+
+The [synthetic tests](../../tools/test_rar_pilot_mass.py) compare
+the interval calculation with independent linear programs using separate
+nonnegative shell masses. The [Grammar job](../../tools/rar_pilot_mass.sbatch)
+reads committed tables only. No result from the new job is included in
+the earlier shape measurements. The minimum correction carries no joint
+confidence level. A feasible mass sequence need not follow a cosmological
+halo population or admit a stable phase-space distribution. Warps,
+pressure support and correlated errors remain separate uncertainties.
