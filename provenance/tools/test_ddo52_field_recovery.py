@@ -1,0 +1,61 @@
+"""Synthetic round trip through the paired full-ring estimator."""
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+import numpy as np
+
+from ddo52_field_recovery import MODELS, RADII, curvature, evaluate, tracer
+
+
+class RecoveryTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        density, drift = tracer(RADII,8,77,1.2)
+        for model in MODELS:
+            folder = self.root/model
+            fit = folder/'fit'
+            fit.mkdir(parents=True)
+            speed = np.full(12,40.)
+            if model == 'qumond':
+                speed[RADII == 72] = 38
+            truth = dict(model=model,seed=20,noise_sha256='a'*64,response=0,radial_kms=0,
+                         weighting='natural',cutoff_arcsec=234,sigma_kms=8,scale_arcsec=77,
+                         core=1.2,angles_deg=[55.1,6.5],
+                         streaming_dex=dict(full_ring=curvature(speed**2)),
+                         force_dex=dict(full_ring=curvature(speed**2+drift)))
+            (folder/'cube_input.json').write_text(json.dumps(dict(injection=truth)))
+            (folder/'natural.par').write_text(
+                f'FITSFILE {folder}/natural_crop.fits\nOUTFOLDER {fit}\nTWOSTAGE false\n')
+            self.rings = fit/'rings_final1.txt'
+            self.rings.write_text(''.join(f'0 {r} {v} 8 55.1 6.5\n' for r,v in zip(RADII,speed)))
+            self.profile = fit/'densprof.txt'
+            self.profile.write_text(''.join(f'{r} 0 0 0 0 0 0 0 0 {d}\n' for r,d in zip(RADII,density)))
+
+    def test_exact(self):
+        result = evaluate(self.root)
+        json.dumps(result,allow_nan=False)
+        self.assertAlmostEqual(result['qumond_minus_nfw']['refit_dex'],2*np.log10(38/40))
+        for key in ('fit_shift_dex','pressure_estimator_shift_dex','net_shift_dex'):
+            self.assertAlmostEqual(result[key],0,places=7)
+
+    def test_missing_density(self):
+        self.profile.write_text('1 2\n')
+        result = evaluate(self.root)
+        self.assertIsNone(result['net_shift_dex'])
+        self.assertIsNotNone(result['qumond_minus_nfw']['known_pressure_dex'])
+
+    def test_incomplete(self):
+        self.rings.write_text(''.join(self.rings.read_text().splitlines(True)[:-1]))
+        result = evaluate(self.root)
+        self.assertIsNone(result['fit_shift_dex'])
+        self.assertEqual(result['models'][MODELS[1]]['missing_arcsec'],[108.])
+
+    def test_unmatched_noise(self):
+        path = self.root/MODELS[0]/'cube_input.json'
+        path.write_text(path.read_text().replace('a'*64,'b'*64))
+        with self.assertRaises(ValueError):
+            evaluate(self.root)
