@@ -96,8 +96,15 @@ subroutine unsplit_hydro_kernel(uin,gravin,flux,tmp,dx,dy,dz,dt,ngrid,uouter,pcm
      allocate(qouter(nvector,2,0:3,0:3,nvar,ndim))
   end if
 
-  ! Translate to primitive variables and compute sound speeds.
-  call ctoprim(uin,qin,cin,gravin,dt,ngrid)
+  ! The low-order Euler update must use the same input state as its
+  ! entropy bound. A spatially varying gravity predictor changes the face
+  ! momenta without changing the cell state being updated. Apply gravity
+  ! through the separate source update, and keep the predictor for MUSCL.
+  if(pcm_llf)then
+     call ctoprim(uin,qin,cin,gravin,zero,ngrid)
+  else
+     call ctoprim(uin,qin,cin,gravin,dt,ngrid)
+  endif
   if(scheme=='weno5'.or.scheme=='weno5ppm'.or.scheme=='ppm')then
      call ctoprim_outer(uouter,qouter,ngrid)
   else
