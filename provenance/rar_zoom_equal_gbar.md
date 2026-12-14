@@ -1024,3 +1024,38 @@ A zero lower bound leaves equality unresolved. Opposite signs at two
 sample points establish an individual crossing by continuity but do
 not imply a common crossing. A positive lower bound is conditional on
 the input fields and does not include observational or grid errors.
+
+## Astra 6.3 review of the continuous comparison, 15 December 2026
+
+Review baseline 94729a2 and manuscript 415abd6. Astra confirmed the
+fixed-map single-contrast crossing and shared-ring error construction.
+The minimum maximum bend discrepancy divided by four bounds the joint
+log error threshold only from below. Small bend discrepancies at a
+sampled halo alone cannot establish simultaneous overlap.
+
+The speed_contact calculation now solves the shared-ring problem at
+one sampled halo minimizing the maximum bend gap. The resulting ring
+shifts give an upper bound on the minimum contact fraction over the
+continuous family. The same dual y is feasible everywhere because W
+is fixed. For each nearby corner gap d and componentwise variation e,
+abs(y dot d) minus abs(y) dot e bounds the required log error from below.
+Take the larger of this bound and the individual row bounds before
+minimizing over corners and cells. Convert both bounds with the same
+monotone tanh map. A sign change makes both bounds zero for a single
+contrast only. The sampled witness remains available separately.
+
+Compare with the identity matrix on the union of the used rings.
+For fixed speeds Q and H the full-vector threshold is the maximum
+of abs(Q-H)/(Q+H). Every shift matching the full vector also matches
+all bends. Both tests use the same halo domain but can attain their
+minima at different haloes. The strict_information_loss flag requires
+the upper bend threshold below the lower full-speed threshold. A false
+flag does not imply equality. All fractions are dimensionless. The
+numerical bounds assume fixed source and geometry and are not power
+estimates or formal floating-point certificates.
+
+Before unblinding, Astra recommends comparing both statistics with
+the same covariance, beam, geometry and source uncertainties including
+force convergence. A surviving overlap motivates an independent force
+component or an external halo constraint. No pilot result for spherical
+NFW haloes establishes a limit for the full Lambda CDM population.

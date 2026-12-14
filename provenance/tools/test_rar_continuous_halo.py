@@ -59,3 +59,42 @@ class HaloTest(unittest.TestCase):
         result = bound(self.r,self.b,q,self.w,self.domain)
         self.assertEqual(result["single_bend_crossings"],[True,True])
         self.assertGreater(result["lower_dex"],0.)
+        self.assertGreater(result["speed_contact"]["fraction_lower"],0.)
+
+    def test_joint_speed_enclosure(self):
+        q = self.speed(2.361e10,.037)
+        q[1] *= 1.1
+        result = bound(self.r,self.b,q,self.w,self.domain,cells=32)
+        contact = result["speed_contact"]
+        self.assertGreaterEqual(contact["fraction_lower"],np.tanh(np.log(10)*result["lower_dex"]/16)-1e-12)
+        self.assertEqual(contact["fraction_upper"],contact["sampled_witness"]["fractional_speed_contact"])
+        shifts = contact["sampled_witness"]["ring_difference_dex"]
+        np.testing.assert_allclose(self.w@shifts,result["witness_gap_dex"],atol=1e-12)
+        # Independent interior haloes cannot require less error than the reported lower bound.
+        from rar_shared_ring_box import model_contact
+        for m,d in ((2.1e10,-.067),(5.34e10,.054),(9.7e10,.103)):
+            gap = self.w@(2*np.log10(q/self.speed(m,d)))
+            self.assertLessEqual(contact["fraction_lower"],model_contact(self.w,gap)["fractional_speed_contact"]+1e-12)
+
+    def test_scalar_crossing(self):
+        q = self.speed(2.361e10,.037)
+        contact = bound(self.r,self.b,q,self.w[:1],self.domain,cells=24)["speed_contact"]
+        self.assertTrue(contact["scalar_crossing"])
+        self.assertEqual(contact["fraction_upper"],0.)
+        self.assertGreater(contact["sampled_witness"]["fractional_speed_contact"],0.)
+
+    def test_full_speed_retains_normalization_on_same_support(self):
+        group = []
+        for m in self.domain:
+            rv,c = halo_structure(m,0.)
+            group.append(dict(dmo_m200c_msun=m,concentration_offset_dex=0.,r200c_kpc=rv,c200c=c))
+        q = 3*self.speed(1e10,0)
+        q[-1] *= 10  # Outside the first bend. Must not improve the full speed test.
+        result = continuous(self.r,self.b,q,self.pairs[:1],dict(mock=group))["mock"]
+        full = result["same_rings_full_speed"]
+        self.assertEqual(full["radii_kpc"],self.r[:6].tolist())
+        self.assertTrue(result["strict_information_loss"])
+        self.assertLess(result["speed_contact"]["fraction_upper"],1e-12)
+        self.assertGreater(full["speed_contact"]["fraction_lower"],0.)
+        v = self.speed(full["witness_mass_msun"],full["witness_offset_dex"])[:6]
+        self.assertAlmostEqual(full["speed_contact"]["fraction_upper"],max(abs(q[:6]-v)/(q[:6]+v)))
