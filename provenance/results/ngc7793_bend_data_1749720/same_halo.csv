@@ -1,0 +1,9 @@
+tolerance_dex,height_kpc,box_kpc,mesh,anchor,covariance,sampled_max_bend_share,upper_bend_share
+0.03,,,,things_kroupa_ml_with_sparc_luminosity,diagonal,0.006215484870544616,0.006285362116605862
+0.03,,,,things_kroupa_ml_with_sparc_luminosity,exponential_1kpc,0.04162729824547735,0.04211140064011641
+0.03,,,,phangs_chabrier_stellar_mass,diagonal,0.007761230524352616,0.00784424696588581
+0.03,,,,phangs_chabrier_stellar_mass,exponential_1kpc,0.051685901534955045,0.05225632451153086
+0.05,,,,things_kroupa_ml_with_sparc_luminosity,diagonal,0.008726190920866322,0.00882295423431041
+0.05,,,,things_kroupa_ml_with_sparc_luminosity,exponential_1kpc,0.05007413837200944,0.050652129868880874
+0.05,,,,phangs_chabrier_stellar_mass,diagonal,0.010988419019197173,0.01110416541595046
+0.05,,,,phangs_chabrier_stellar_mass,exponential_1kpc,0.061912960611774044,0.06259174378604376
