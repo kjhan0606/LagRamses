@@ -1,0 +1,13 @@
+--- a/patch/lagRamses/qumond_composite_runtime.f90
++++ b/patch/lagRamses/qumond_composite_runtime.f90
+@@ -226,2 +226,10 @@
+        close(unit)
++       if(qh_evolve.and.cosmo.and.export_count==0)then
++          open(newunit=unit,file='initial_gas.tsv',status='new',action='write',iostat=ierr)
++          if(ierr/=0)call fail('initial gas export unavailable')
++          do i=1,mesh%n
++             write(unit,'(2(I0,1X),4(ES25.16E3,1X))') mesh%cell(i),mesh%level(i),uold(mesh%cell(i),1:4)
++          enddo
++          close(unit)
++       endif
+        export_new_faces=.false.

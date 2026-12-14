@@ -365,3 +365,40 @@ one-dimensional MOND solution, zero force and an unresolved input.
 The comparison uses the existing parent-step runner with no extra
 RAMSES solves or snapshots. No archived initial condition was evolved
 during development of the spectral verifier.
+
+### Initial velocity and momentum check on every gas leaf
+
+Use `qumond_parent_step.sbatch REV --velocity` for the full paired
+step with an isolated diagnostic build. Allow one Grammar CPU, 8 GiB
+and up to one hour. Keep the same 2 GiB space reserve. Both output
+clocks and periodic backups remain suppressed. The default invocation
+still uses the archived binary and cannot check initial momenta.
+
+The unmodified publication table contains density and potential
+fields. The first kick table already follows hydrodynamic transport.
+Neither records the initial momentum of every leaf. The optional
+[diagnostic patch](../../tools/qumond_initial_gas.patch) writes
+cell ID, level, density and three momentum components from uold
+only at the first cosmological composite export. Apply only in a
+new checkout of 1c16c4d, the solver revision of Grammar 1747147.
+The input manifest records the patch, modified source, executable
+and build options. Keep four small initial tables with the results.
+
+At equal GRAFIC and simulation scale factors, dfact equals one.
+The ratio vfact(1)/vfact(level) from amr/init_time.f90 equals a/H0.
+The physical GRAFIC spacing in comoving Mpc divided by the unit-box
+spacing is the box size L in comoving Mpc. The initialization in
+patch/lagRamses/init_flow_fine.f90 therefore gives a code velocity
+of a times the peculiar speed in km/s divided by H0 L. Use the
+rounded header values. Join the table by cell ID and level and
+verify density against the gravity input. Recover the three signed
+velocities from momentum divided by density and compare with the
+restricted files at each leaf using z,y,x storage order. Report
+per-level RMS inputs and maximum component errors in km/s. Require
+identical initial gas across gravity laws and step sizes.
+
+Synthetic checks cover reordered rows, duplicate IDs, swapped axes,
+a reversed component and repeated scale-factor conversion. The
+compiled result remains unverified. A successful check validates
+the staged fields at initialization only. No physical MOND transfer
+or CDM component follows from the velocity conversion.

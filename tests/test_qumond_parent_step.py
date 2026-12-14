@@ -59,3 +59,22 @@ class Parent(unittest.TestCase):
                     self.assertEqual(text.replace("use_mond=.true.","use_mond=.false."),p.namelist("newtonian"))
             finally:
                 os.chdir(old)
+
+    def test_velocity_units_axes_and_alignment(self):
+        state = np.array([[19,4,2.5/16,3.5/16,4.5/16,1/16,.9],
+                          [8,5,11.5/32,9.5/32,7.5/32,1/32,1.2]])
+        def field(path,n):
+            component = "xyz".index(path.name[-1])
+            z,y,x = np.indices((n,)*3)
+            return (1000*(component+1)+100*x-10*y+z).astype("<f4")
+        kms = np.array([[1174.,2174.,3174.],[2017.,3017.,4017.]])
+        unit = float(np.float32(67.36))*float(np.float32(25/.6736))/float(np.float32(.02))
+        gas = np.column_stack((state[:,:2],state[:,6],state[:,6,None]*kms/unit))
+        with patch.object(p,"read",side_effect=field):
+            result = p.initial_velocity(state,gas[::-1])
+            self.assertEqual(result["levels"]["4"]["input_rms_kms"],kms[0].tolist())
+            for bad in (gas[:,[0,1,2,5,4,3]],gas*[1,1,1,1,-1,1],gas*[1,1,1,.02,.02,.02]):
+                with self.assertRaises(AssertionError):
+                    p.initial_velocity(state,bad)
+            with self.assertRaises(ValueError):
+                p.initial_velocity(state,gas[[0,0]])

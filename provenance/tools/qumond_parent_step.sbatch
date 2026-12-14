@@ -15,7 +15,8 @@ base=/gpfs/kjhan/RAR_QUMOND
 parent=$base/runs/qumond_cosmo_step_1747147
 root=$base/runs/qumond_parent_step_${SLURM_JOB_ID:?}
 revision=${1:?full source commit}
-test "$#" -eq 1
+[[ $# == 1 || ( $# == 2 && $2 == --velocity ) ]]
+mode=${2:-reuse}
 test "$(git -C "$repo" rev-parse --verify "$revision^{commit}")" = "$revision"
 cmp "$0" <(git -C "$repo" show "$revision:provenance/tools/qumond_parent_step.sbatch")
 grep -Fxq COSMO_STEP_VERIFIED "$parent/COMPLETE"
@@ -30,9 +31,24 @@ trap 'touch FAILED' ERR
 git -C "$repo" archive "$revision" tests/check_grafic_zoom_reader.py tests/check_qumond_cosmo_step.py \
     tests/check_qumond_parent_step.py tests/qumond_parent_force.py tests/qumond_cosmo_step.nml.in provenance/results/qumond_parent_spectra_1749701/{archive.sha256,normalization.json} \
     provenance/results/qumond_cosmo_paired_1747147/executable.sha256 | tar xf -
-sha256sum -c --status provenance/results/qumond_cosmo_paired_1747147/executable.sha256
-cp "$parent/source/bin/ramses_final3d" .
-echo '9f527285ea41b01111103e43a0fe6db46128dd54c2d74c10aa584d5eb5306dce  ramses_final3d' | sha256sum -c --status
+extra_inputs=()
+extra_outputs=()
+verify=--verify
+if [[ $mode == --velocity ]]; then
+    verify=--verify-velocity
+    solver=1c16c4d163b3035598ddd4fbbd2a9316728fde04
+    git clone --quiet --shared --no-checkout "$repo" source
+    git -C source checkout --quiet --detach "$solver"
+    git -C "$repo" show "$revision:provenance/tools/qumond_initial_gas.patch" > initial.patch
+    git -C "$repo" show "$revision:provenance/tools/rar_uniform_cpu_build.sh" > build.sh
+    git -C source apply "$root/initial.patch"
+    echo "$solver" > solver_revision.txt
+    extra_inputs=(initial.patch build.sh solver_revision.txt source/patch/lagRamses/qumond_composite_runtime.f90)
+else
+    sha256sum -c --status provenance/results/qumond_cosmo_paired_1747147/executable.sha256
+    cp "$parent/source/bin/ramses_final3d" .
+    echo '9f527285ea41b01111103e43a0fe6db46128dd54c2d74c10aa584d5eb5306dce  ramses_final3d' | sha256sum -c --status
+fi
 cp "$0" job.sbatch
 echo "$revision" > revision.txt
 cp provenance/results/qumond_parent_spectra_1749701/normalization.json .
@@ -44,7 +60,7 @@ python=/home/kjhan/miniconda3/bin/python
 env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE "$python" -B tests/check_qumond_parent_step.py "$ic/ics_qumond/level_008" > effective_namelist_paths.txt
 printf '%s\n' 'purpose=matched gas evolution, z49, adiabatic, zero external field, AMR 4/5, 2 and 4 steps' \
     'noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1000000000' \
-    'expected full dumps and backups=0 bytes=0 reserve=2 GiB for diagnostics and restricted ICs' "free_bytes=$free" > output_policy.txt
+    'expected full dumps and backups=0 bytes=0 reserve=2 GiB for optional build, diagnostics and restricted ICs' "free_bytes=$free" > output_policy.txt
 dirs=(newtonian qumond newtonian_half qumond_half)
 for dir in "${dirs[@]}"; do
     grep -Fxq "$root/$dir/effective.nml" effective_namelist_paths.txt
@@ -55,13 +71,20 @@ for dir in "${dirs[@]}"; do
     done
 done
 cat output_policy.txt effective_namelist_paths.txt
-sha256sum ic*/ic_* */effective.nml tests/* ramses_final3d job.sbatch revision.txt normalization.json gas.sha256 output_policy.txt effective_namelist_paths.txt > inputs.sha256
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2 intel/compiler/2025.3.0 intel/mpi/2021.17
 module list > modules.txt 2>&1
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
 export OMP_NUM_THREADS=1 OMP_DYNAMIC=FALSE I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
 export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+if [[ $mode == --velocity ]]; then
+    mpiifx --version > compiler.txt
+    source "$root/build.sh"
+    build_solver
+    cp "$exe" ramses_final3d
+    extra_inputs+=(compiler.txt modules.txt build_options.txt hydro_object.sha256)
+fi
+sha256sum ic*/ic_* */effective.nml tests/* ramses_final3d job.sbatch revision.txt normalization.json gas.sha256 output_policy.txt effective_namelist_paths.txt "${extra_inputs[@]}" > inputs.sha256
 export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
 export RAR_QUMOND_COMPOSITE_EXPORT=1 RAR_QUMOND_GRAVITY_KICKS=1
 unset RAR_GLOBAL_INVENTORY RAR_COOLING_COMMIT_LEDGER
@@ -76,9 +99,10 @@ for dir in "${dirs[@]}"; do
         exit 1
     fi
 done
-env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE "$python" -B tests/check_qumond_parent_step.py --verify "$ic/ics_qumond/level_008" > summary.json
+env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE "$python" -B tests/check_qumond_parent_step.py "$verify" "$ic/ics_qumond/level_008" > summary.json
 sha256sum -c --status gas.sha256
 sha256sum -c --status inputs.sha256
-sha256sum summary.json */run.log */composite_*.tsv */gravity_kicks_*.tsv > results.sha256
+if [[ $mode == --velocity ]]; then extra_outputs=(*/initial_gas.tsv); fi
+sha256sum summary.json "${extra_outputs[@]}" */run.log */composite_*.tsv */gravity_kicks_*.tsv > results.sha256
 sha256sum -c --status results.sha256
 echo PARENT_STEP_VERIFIED > COMPLETE

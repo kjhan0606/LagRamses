@@ -110,7 +110,35 @@ def initial(init):
     return BOX
 
 
-def verify(archive):
+def initial_velocity(init,gas):
+    """Compare conserved momentum with GRAFIC peculiar velocities on actual leaves."""
+    if (gas.shape!=(len(init),6) or not np.isfinite(gas).all() or
+            len(np.unique(gas[:,0]))!=len(init) or np.any(gas[:,2]<=0)):
+        raise ValueError("Invalid initial gas export")
+    gas = gas[gas[:,0].argsort()]
+    state = init[init[:,0].argsort()]
+    np.testing.assert_array_equal(gas[:,:2],state[:,:2])
+    np.testing.assert_array_equal(gas[:,2],state[:,6])
+    # Equal initial epochs on both levels give dfact=1 and vfact(1)/vfact(l)=a/H0.
+    unit = BOX*float(np.float32(H0))/float(np.float32(.02))
+    actual = gas[:,3:6]/gas[:,2,None]*unit
+    result = dict(unit_kms=unit,levels={})
+    for level in (4,5):
+        take = state[:,1]==level
+        n = 2**level
+        cells = tuple(np.floor(state[take,4:1:-1]*n).astype(int).T)
+        expected = np.column_stack([read(Path(f"ic{level}/ic_velb{axis}"),n)[cells]
+                                    for axis in "xyz"]).astype(float)
+        if not take.any() or np.any(np.max(abs(expected),axis=0)==0):
+            raise ValueError("Missing initial velocity component")
+        np.testing.assert_allclose(actual[take],expected,rtol=2.e-12,atol=1.e-16)
+        result["levels"][str(level)] = dict(count=int(take.sum()),
+            input_rms_kms=np.sqrt(np.mean(expected**2,axis=0)).tolist(),
+            max_abs_error_kms=np.max(abs(actual[take]-expected),axis=0).tolist())
+    return result
+
+
+def verify(archive,velocity=False):
     reports,ends = {},{}
     first = None
     for case,(steps,dt) in CASES.items():
@@ -118,6 +146,12 @@ def verify(archive):
         if (path/"effective.nml").read_text()!=namelist(case):
             raise ValueError("Namelist changed")
         report,states,ends[case] = check_case(path,steps,dt,parent=initial,external_y=0.)
+        if velocity:
+            gas = np.loadtxt(path/"initial_gas.tsv")
+            report["initial_velocity"] = initial_velocity(states[0],gas)
+            if first is None:
+                first_gas = gas[gas[:,0].argsort()]
+            np.testing.assert_array_equal(gas[gas[:,0].argsort()],first_gas)
         if first is None:
             first = states[0]
         np.testing.assert_array_equal(first[:,:8],states[0][:,:8])
@@ -145,7 +179,7 @@ def verify(archive):
 if __name__=="__main__":
     if len(sys.argv)==2:
         prepare(Path(sys.argv[1]))
-    elif len(sys.argv)==3 and sys.argv[1]=="--verify":
-        print(json.dumps(verify(Path(sys.argv[2])),indent=2,allow_nan=False))
+    elif len(sys.argv)==3 and sys.argv[1] in ("--verify","--verify-velocity"):
+        print(json.dumps(verify(Path(sys.argv[2]),sys.argv[1]=="--verify-velocity"),indent=2,allow_nan=False))
     else:
         raise SystemExit("Expected [--verify] archived gas directory")
