@@ -112,6 +112,7 @@ def main(column=False):
                 for field,key in zip(radial_fields,("baryon_kms","qumond_kms"),strict=True):
                     np.testing.assert_allclose(np.sqrt(field[0]),np.array(old[key])[idx],rtol=1.e-9)
                 results[-1]["radial"] = radial.compare(radial_fields,r,z,weights,h,anchors,old,profile["observations"])
+                results[-1]["pressure_paths"] = radial.influence(r,results[-1]["radial"],profile["observations"])
     with open("vertical.json","x") as stream:
         json.dump(dict(radii_kpc=r.tolist(),iorio_vd_kms=vd.tolist(),iorio_err_kms=err.tolist(),
                        settings=results),stream,indent=2,allow_nan=False)

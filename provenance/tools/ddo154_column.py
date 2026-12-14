@@ -80,3 +80,89 @@ def compare(fields,r,z,weights,h,anchors,archive,obs):
                             np.testing.assert_allclose(d,target,rtol=1.e-8,atol=1.e-9)
             result[name][variant] = dict(speed_kms=v.tolist(),shape_distance=score)
     return result
+
+
+def pressure_path(q, n, vr, vc, cov):
+    """D_NFW^2 - D_Q^2 along a linear interpolation in squared speed."""
+    q,n,vr,vc,cov = (np.asarray(a,float) for a in (q,n,vr,vc,cov))
+    if (q.ndim != 1 or len(q)<2 or not q.shape == n.shape == vr.shape == vc.shape
+            or not np.isfinite([q,n,vr,vc]).all() or np.min([q,n,vr,vc])<=0
+            or cov.shape != (len(q),len(q)) or not np.isfinite(cov).all()
+            or not np.allclose(cov,cov.T,rtol=1.e-12,atol=0)):
+        raise ValueError("Invalid pressure path")
+    np.linalg.cholesky(cov)
+    # P is the precision after removing a common shift in log acceleration.
+    # The quadratic data terms cancel, leaving a fixed slope 2 P (q_log - n_log).
+    x = 2*np.log10(q/n)
+    a = np.linalg.solve(cov,np.ones_like(x))
+    slope = 2*np.linalg.solve(cov,x-(a@x)/a.sum())
+    start = slope @ (np.log10(vr/q)+np.log10(vr/n))
+    ratio = (vc/vr)**2-1
+    def change(t):
+        return slope*np.log1p(t*ratio)/np.log(10)
+    end = start+change(1.).sum()
+    # Remove the uniform speed rescaling before attributing the change to rings.
+    shift = 2*np.log10(vc/vr)
+    terms = slope*(shift-shift.mean())
+    np.testing.assert_allclose(terms.sum(),end-start,atol=1.e-10,rtol=1.e-10)
+    # Each term in the derivative has extrema at the two endpoints.
+    deriv = slope*ratio/np.log(10)
+    tol = 1.e-10*max(1.,abs(start),abs(end),abs(deriv).sum())
+    # Subdivide if terms with opposite signs give loose bounds over [0,1].
+    for parts in (1,8,64,512):
+        grid = np.linspace(0.,1.,parts+1)[:,None]
+        values = deriv/(1+grid*ratio)
+        low = np.minimum(values[:-1],values[1:]).sum(axis=1).min()
+        high = np.maximum(values[:-1],values[1:]).sum(axis=1).max()
+        monotone = low>tol or high < -tol
+        if monotone or values.sum(axis=1).min() <= 0 <= values.sum(axis=1).max():
+            break
+    crossing = None
+    if min(abs(start),abs(end))<=tol:
+        status = "endpoint_near_tie"
+    elif not monotone:
+        status = "unresolved"
+    elif np.sign(start)==np.sign(end):
+        status = "no_crossing"
+    else:
+        status = "unique_crossing"
+        left,right = 0.,1.
+        for _ in range(48):
+            mid = (left+right)/2
+            if np.sign(start+change(mid).sum()) == np.sign(start):
+                left = mid
+            else:
+                right = mid
+        crossing = (left+right)/2
+    return dict(rotation_gap2=float(start),circular_gap2=float(end),
+                centered_ring_terms=terms.tolist(),derivative_bounds=[float(low),float(high)],
+                status=status,pressure_fraction=crossing)
+
+
+def influence(r,models,obs):
+    """One deletion at a time with a new free scale and marginal covariance."""
+    before,after = obs["rotation_fixed_cov"],obs["circular"]
+    vr,vc = [np.asarray(row["speed_kms"]) for row in (before,after)]
+    if len(r)!=7 or vr.shape!=(7,) or vc.shape!=(7,) or before["cov_dex2"]!=after["cov_dex2"]:
+        raise ValueError("Expected seven rings with identical fixed covariance")
+    rows = []
+    for anchor,variants in models.items():
+        if anchor=="qumond":
+            continue
+        for variant,nfw in variants.items():
+            qumond = models["qumond"][variant]
+            q,n = [np.asarray(row["speed_kms"]) for row in (qumond,nfw)]
+            for label,cov in after["cov_dex2"].items():
+                c = np.asarray(cov)
+                full = pressure_path(q,n,vr,vc,c)
+                for key,field in (("rotation_fixed_cov","rotation_gap2"),("circular","circular_gap2")):
+                    dn,dq = [row["shape_distance"][key][label] for row in (nfw,qumond)]
+                    np.testing.assert_allclose(full[field],dn**2-dq**2,rtol=1.e-9,atol=1.e-10)
+                deletions = []
+                for i,radius in enumerate(r):
+                    keep = np.arange(len(r))!=i
+                    sub = pressure_path(q[keep],n[keep],vr[keep],vc[keep],c[np.ix_(keep,keep)])
+                    deletions.append(dict(omitted_kpc=float(radius),**sub))
+                rows.append(dict(anchor=anchor,variant=variant,covariance=label,
+                                 full=full,leave_one_out=deletions))
+    return rows

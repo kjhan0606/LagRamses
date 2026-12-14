@@ -47,3 +47,55 @@ class RadialTest(unittest.TestCase):
     def test_invalid(self):
         with self.assertRaises(ValueError):
             radial_v2(np.zeros((8,8,8)),np.array([1.]),np.array([6.]),1.,1.)
+
+
+class PressureTest(unittest.TestCase):
+    def test_known_squared_speed_crossing(self):
+        from ddo154_column import pressure_path
+        n = np.ones(3)
+        q = np.array([2.,1.,1.])
+        for first,last,expected in ((n,q,1/3),(q,n,2/3)):
+            row = pressure_path(q,n,first,last,np.eye(3))
+            self.assertEqual(row["status"],"unique_crossing")
+            self.assertAlmostEqual(row["pressure_fraction"],expected)
+            self.assertAlmostEqual(sum(row["centered_ring_terms"]),row["circular_gap2"]-row["rotation_gap2"])
+        self.assertEqual(pressure_path(q,n,n,[1.1,1.,1.],np.eye(3))["status"],"no_crossing")
+        self.assertEqual(pressure_path(q,n,n,np.sqrt(q),np.eye(3))["status"],"endpoint_near_tie")
+
+    def test_rescaling_and_degenerate_models(self):
+        from ddo154_column import pressure_path
+        x = np.arange(1.,5.)
+        cov = np.eye(4)+.1
+        row = pressure_path(x,x[::-1],x,2*x,cov)
+        self.assertAlmostEqual(row["rotation_gap2"],row["circular_gap2"])
+        np.testing.assert_allclose(row["centered_ring_terms"],0.,atol=1.e-12)
+        self.assertIsNone(row["pressure_fraction"])
+        self.assertEqual(pressure_path(x,2*x,x,x[::-1],cov)["status"],"endpoint_near_tie")
+        with self.assertRaises(ValueError):
+            pressure_path(x,x,x,x,np.triu(cov))
+
+    def test_marginal_scores(self):
+        import json
+        from ddo154_column import influence
+        r = np.arange(1.,8.)
+        cov = np.exp(-abs(r[:,None]-r[None,:]))*np.outer(r,r)*.001
+        vr = 10+r**.5
+        vc = vr+.02*r**2
+        obs = {key:dict(speed_kms=v.tolist(),cov_dex2={"exp":cov.tolist()})
+               for key,v in (("rotation_fixed_cov",vr),("circular",vc))}
+        q,n = vc*1.2,vr*.8
+        models = {key:{"plane":dict(speed_kms=v.tolist(),shape_distance={
+            k:distances(v,o) for k,o in obs.items()})} for key,v in (("qumond",q),("halo",n))}
+        row, = influence(r,models,obs)
+        json.dumps(row,allow_nan=False)
+        self.assertEqual(len(row["leave_one_out"]),7)
+        for i,sub in enumerate(row["leave_one_out"]):
+            keep = np.arange(7)!=i
+            self.assertEqual(sub["omitted_kpc"],r[i])
+            for v,key in ((vr,"rotation_gap2"),(vc,"circular_gap2")):
+                case = dict(speed_kms=v[keep],cov_dex2={"exp":cov[np.ix_(keep,keep)]})
+                dn,dq = [distances(model[keep],case)["exp"] for model in (n,q)]
+                self.assertAlmostEqual(sub[key],dn**2-dq**2)
+        obs["circular"]["cov_dex2"]["exp"][0][0] *= 2
+        with self.assertRaises(ValueError):
+            influence(r,models,obs)

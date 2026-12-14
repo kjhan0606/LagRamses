@@ -1374,3 +1374,32 @@ pressure term is subtracted from the corrected data. The calculation
 does not synthesize an H I cube, solve for a flaring layer or infer a
 new pressure profile. Inspect vertical support and radial ordering
 together without combining the scores as independent likelihoods.
+
+### Sensitivity of DDO 154 shape ordering to the pressure correction
+
+The column run also records pressure_paths for each nominal halo,
+force definition and fixed circular covariance. Use the full seven
+rings as the primary comparison. For each of seven omissions refit the
+common log offset separately per model and take the marginal covariance
+submatrix before inversion. Report all deletions, including any change
+of sign. Never choose a radial cut from the deletion results.
+
+Let y(t) be log10 of the squared speed interpolated in linear squared
+speed from rotation to circular speed, with t in [0,1]. The predictions
+q and n are also log10 squared speeds. The common log radius term cancels.
+Write P for the inverse covariance after projecting out a constant.
+The squared distance gap D_NFW^2 − D_Q^2 equals
+2 (q − n)^T P [y(t) − (q + n)/2]. Positive values favour QUMOND
+in shape distance. The centered ring terms split the endpoint change
+by multiplying 2 P (q − n) elementwise by the mean-subtracted log
+correction. Centering removes a uniform speed rescaling. The terms
+depend on the full covariance and do not represent independent evidence.
+
+The derivative of each term is proportional to b/(1+t b), where
+b = (V_circ/V_rot)^2 − 1 for the corresponding ring. Bound each term
+by both endpoints on each subinterval before summing. Report a unique
+crossing by bisection only if the resulting derivative bounds exclude
+zero throughout the interval and endpoint gaps have opposite signs.
+An unresolved derivative or a near tie leaves the fraction unset.
+The fraction quantifies sensitivity to the published correction.
+No inference of gas pressure, corrected geometry or significance follows.
