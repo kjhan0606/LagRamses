@@ -39,12 +39,65 @@ def budget(actual, expected, weights, bound):
                 residual_over_global_rounding_bound=residual/bound)
 
 
+def paired_convergence(states,k,w):
+    """Isolate the two contributions to the signed transfer-weighted convergence residual."""
+    # Each state holds -i k.v, velocity transfer, sqrt(pnorm)*vfact and a vector RMS bound.
+    q,tq,fq,bq = states["qumond"]
+    l,tl,fl,bl = states["lcdm"]
+    if (min(fq,fl,bq,bl)<=0 or not np.isfinite([fq,fl,bq,bl]).all()
+            or not all(a.shape==k.shape and np.isfinite(a).all() for a in (q,l,tq,tl,k,w))
+            or np.any(k<=0) or np.any(w<=0)):
+        raise ValueError("Invalid paired velocity inputs")
+    # Divide out MUSIC normalization, never the signed transfer.
+    left,right = q*(tl/fq),l*(tq/fl)
+    # Predict each contribution from the same white field without subtracting
+    # its common expected value in the direct measured difference.
+    return left,right
+
+
+def convergence_budget(states,white,k,w,ns,box):
+    left,right = paired_convergence(states,k,w)
+    _,tq,fq,bq = states["qumond"]
+    _,tl,fl,bl = states["lcdm"]
+    common = white*np.sqrt((2*np.pi/box)**3*k**ns)*tq*tl
+    def row(take):
+        weights = w[take]
+        def rms(values):
+            return float(np.sqrt(np.sum(weights*abs(values)**2)))
+        a,b,c = left[take],right[take],common[take]
+        # Cauchy-Schwarz within a mode, Parseval across modes, triangle
+        # inequality between branches. Do not assume independent errors.
+        qa = float(bq*np.max(k[take]*abs(tl[take]))/fq)
+        lb = float(bl*np.max(k[take]*abs(tq[take]))/fl)
+        measured = rms(a-b)
+        eq,el = a-c,b-c
+        if min(qa,lb,rms(b),rms(c))<=0:
+            raise ValueError("Degenerate paired velocity band")
+        return dict(modes=int(weights.sum()),relative_to_lcdm=measured/rms(b),
+                    qumond_error_over_common=rms(eq)/rms(c),lcdm_error_over_common=rms(el)/rms(c),
+                    signed_cross_over_common_power=float(np.sum(weights*(eq*el.conj()).real)/rms(c)**2),
+                    qumond_over_rounding=rms(eq)/qa,lcdm_over_rounding=rms(el)/lb,
+                    pair_over_rounding=measured/(qa+lb),pair_bound_over_lcdm=(qa+lb)/rms(b))
+    return dict(retained=row(slice(None)),bands=[
+        dict(k_h_Mpc=[a,b],**row((a<=k)&(k<b))) for a,b in zip(EDGES,EDGES[1:])])
+
+
+def verify_spectra(report,spectra):
+    """Match an independent path which applies the target velocity conversion first."""
+    for row,old in zip(report["paired_convergence"]["bands"],spectra["bands"],strict=True):
+        if row["modes"]!=old["modes"] or row["k_h_Mpc"]!=old["k_h_Mpc"]:
+            raise ValueError("Changed parent shell selection")
+        reference = old["spectra"]["qumond_vs_lcdm"]["theta_cross_multiplied"]
+        np.testing.assert_allclose(row["relative_to_lcdm"],reference["residual_over_second_rms"],
+                                   rtol=1.e-9,atol=2.e-12)
+
+
 def run(archive,norm):
     mask,wave,k,w = lattice(N,BOX)
     white = noise(archive/"work_lcdm/wnoise_0008.bin",mask,N)
     if w.sum()!=(N-1)**3-1 or k.max()>=EDGES[-1]:
         raise ValueError("Incomplete mode support")
-    result = {}
+    result,states = {},{}
     for branch,key in (("lcdm","lcdm"),("qumond","qumond_baryon_only_gr")):
         cfg = norm[key]
         path, = [archive/f for f in cfg["archive_sha256"] if f.endswith("transfer_out_z49.dat")]
@@ -54,9 +107,15 @@ def run(archive,norm):
         folder = archive/("ics_"+branch)/"level_008"
         vfact = cfg["music_vfact_km_s_per_Mpc_h"]
         fields = {}
-        for name,expected in prediction(white,k,wave,spline(table,2,k),spline(table,11,k),
+        divergence = np.zeros_like(white)
+        vector_bound2 = 0.
+        tt = spline(table,11,k)
+        for name,expected in prediction(white,k,wave,spline(table,2,k),tt,
                                         cfg["music_pnorm"],norm["reference"]["n_s"],vfact,BOX):
             actual,bound = modes(folder/name,mask,cfg["omega_m"],rounding=True)
+            if name.startswith("ic_velb"):
+                divergence -= 1j*wave["xyz".index(name[-1])]*actual
+                vector_bound2 += bound**2
             bands = []
             for lo,hi in zip(EDGES,EDGES[1:]):
                 take = (lo<=k)&(k<hi)
@@ -64,12 +123,16 @@ def run(archive,norm):
                                   **budget(actual[take],expected[take],w[take],bound)))
             fields[name] = dict(global_float32_rounding_rms_bound=bound,
                                 retained=budget(actual,expected,w,bound),bands=bands)
+        states[branch] = divergence,tt,np.sqrt(cfg["music_pnorm"])*vfact,np.sqrt(vector_bound2)
         result[branch] = dict(music_pnorm=cfg["music_pnorm"],music_vfact=vfact,fields=fields)
-    return dict(branches=result,mesh=N,box_Mpc_h=BOX,excluded="DC and Nyquist planes",
+    del actual,expected,wave,mask
+    paired = convergence_budget(states,white,k,w,norm["reference"]["n_s"],BOX)
+    return dict(paired_convergence=paired,branches=result,mesh=N,box_Mpc_h=BOX,excluded="DC and Nyquist planes",
                 scope="Raw GR inputs. No fitted amplitude, phase shift, gravity solve or evolution.")
 
 
 if __name__=="__main__":
     report = run(Path(sys.argv[1]),json.loads(Path("normalization.json").read_text()))
+    verify_spectra(report,json.loads(Path("spectra.json").read_text()))
     with Path("noise_replay.json").open("x") as stream:
         json.dump(report,stream,indent=2,allow_nan=False)

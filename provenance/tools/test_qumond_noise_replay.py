@@ -69,6 +69,11 @@ class AbsoluteReplay(unittest.TestCase):
             with patch.object(replay,"N",n),patch.object(spec,"N",n),patch.object(replay,"EDGES",(0.,.5,2.)):
                 result = replay.run(root,norm)
                 json.dumps(result,allow_nan=False)
+                paired = result["paired_convergence"]
+                for row in [paired["retained"],*paired["bands"]]:
+                    for key in ("qumond_over_rounding","lcdm_over_rounding","pair_over_rounding"):
+                        self.assertLess(row[key],1.)
+                    self.assertAlmostEqual(row["relative_to_lcdm"],row["pair_over_rounding"]*row["pair_bound_over_lcdm"])
                 for branch in result["branches"].values():
                     for field in branch["fields"].values():
                         self.assertLess(field["retained"]["residual_over_global_rounding_bound"],1)
@@ -80,3 +85,42 @@ class AbsoluteReplay(unittest.TestCase):
                     for field in branch["fields"].values():
                         self.assertAlmostEqual(field["retained"]["rms_ratio"],.5,places=6)
                         self.assertGreater(field["retained"]["residual_over_global_rounding_bound"],1.e6)
+
+    def test_signed_pair_at_nodes(self):
+        k = np.array([.25,.4,.7,1.5])
+        w = np.array([1.,2.,2.,1.])
+        white = np.array([1j,2.,1-2j,-1.])
+        tq,tl = np.array([0.,-1.,2.,1.]),np.array([-1.,3.,0.,2.])
+        # Independent signed transfers, unequal normalizations and one
+        # common gain error. A transfer node remains in each band.
+        states = dict(qumond=(3*white*tq*2,tq,3.,.01),lcdm=(7*white*tl*2,tl,7.,.02))
+        with patch.object(replay,"EDGES",(0.,.5,2.)):
+            def compare():
+                return replay.convergence_budget(states,white,k,w,0.,2*np.pi)
+            result = compare()
+            for row in [result["retained"],*result["bands"]]:
+                self.assertAlmostEqual(row["relative_to_lcdm"],0.)
+                self.assertAlmostEqual(row["qumond_error_over_common"],1.)
+                self.assertAlmostEqual(row["signed_cross_over_common_power"],1.)
+            states["qumond"][0][0] = 1j
+            a,b = compare()["bands"]
+            self.assertGreater(a["pair_over_rounding"],1.)
+            self.assertAlmostEqual(b["pair_over_rounding"],0.)
+
+    def test_cross_estimator(self):
+        k = np.array([.25,.4,.7,1.5])
+        w = np.array([1.,2.,2.,1.])
+        white = np.array([1j,2.,1-2j,-1.])
+        data,states = {},{}
+        for name,f,t in (("qumond",3.,np.array([1.,-2.,3.,4.])),("lcdm",5.,np.array([2.,1.,-1.,3.]))):
+            raw = white*t*f
+            raw[2] += 1j
+            states[name] = raw,t,f,.01
+            data[name] = white,raw*7/f,np.ones(4),t,1.
+        with patch.object(replay,"EDGES",(0.,2.)):
+            result = replay.convergence_budget(states,white,k,w,0.,2*np.pi)
+        old = dict(bands=[dict(modes=6,k_h_Mpc=[0.,2.],spectra=spec.shell(data,k,w,25.))])
+        replay.verify_spectra(dict(paired_convergence=result),old)
+        result["bands"][0]["relative_to_lcdm"] *= 2
+        with self.assertRaises(AssertionError):
+            replay.verify_spectra(dict(paired_convergence=result),old)

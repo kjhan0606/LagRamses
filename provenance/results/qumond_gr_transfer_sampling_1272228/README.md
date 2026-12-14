@@ -402,3 +402,31 @@ a reversed component and repeated scale-factor conversion. The
 compiled result remains unverified. A successful check validates
 the staged fields at initialization only. No physical MOND transfer
 or CDM component follows from the velocity conversion.
+
+### Attribution of the signed convergence residual
+
+The paired_convergence record in noise_replay.json separates velocity
+errors in the two archived gas fields. For branch A and the other
+branch B define
+
+    X_A = (-i k dot v_A) T_vb,B / (music_vfact_A sqrt(music_pnorm_A))
+    C = W sqrt[(2 pi/L)^3 k^n_s] T_vb,Q T_vb,L
+    e_A = X_A - C.
+
+Take weighted Euclidean norms with the stored real FFT multiplicities.
+The paired residual is ||X_Q - X_L|| / ||X_L||. Check this ratio in
+each band against spectra.json, which applies the common primordial
+normalization and the target velocity conversion first. A common gain
+error can cancel in this ratio. Retain ||e_A|| / ||C|| for each branch
+and the real cross term Re <e_Q,e_L> / ||C||². Twice this signed term
+is subtracted when forming the squared residual relative to C.
+
+For velocity component rounding bounds b_j, the band allowance for
+X_A is the norm of the three b_j times max(k |T_vb,B|) in the band,
+divided by music_vfact_A sqrt(music_pnorm_A). This follows from
+Cauchy-Schwarz and Parseval. Add the two allowances for the paired
+residual. The retained-mode result uses one global allowance across
+all bands. Interpret only excesses beyond numerical tolerance as
+inconsistent with final float32 rounding alone under this replay.
+The calculation does not fix high-frequency transfer sampling,
+derive a MOND growing mode or establish matching zoom regions.
