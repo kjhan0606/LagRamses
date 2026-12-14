@@ -200,3 +200,37 @@ The streaming curvature increment is log10(1 + B/(V² − D72)), where
 D72 is the pressure correction in squared speed units. Comparing absolute
 curvatures before and after pressure correction does not isolate B.
 This analytic check applies to the imposed synthetic example only.
+
+## Noise on alternating velocity amplitudes
+
+The [octant noise runner](tools/ddo52_octant_noise.sbatch) uses the
+natural-weighted crop from 1746289 without writing another cube.
+The [estimator](tools/ddo52_octant_noise.py) samples the 24 sky positions
+of the beam calculation by bilinear interpolation. Do not smooth the
+restored cube a second time. Fix the centre of each spectral window
+from the published rotation speed projected at the adopted angles.
+Use half-widths of 16 and 24 km/s and the optical channel widths.
+These are sensitivity choices for a calibration galaxy.
+
+Use the stationary spatial autocovariance of the line-free channels,
+including the four interpolation weights at each end of every pair.
+The separable noise model uses the observed median channel RMS and
+spectral correlations through lag three, with higher lags set to zero.
+For intensity I, channel weights w and velocity v, set F = sum(w I)
+and c = sum(w I v)/F. The centroid derivative is w (v − c)/F.
+Contract both derivatives against the spectral covariance and multiply
+by the spatial covariance for each aperture pair. Propagate the full
+matrix through the alternating ring weights and then the radial bend.
+The constant systemic velocity cancels. Noise shared by two rings
+need not cancel when the channel windows differ.
+
+Require F divided by its propagated standard deviation to reach five
+in all eight directions for a ring. Retain every failed direction in
+the support report. Omit the bend uncertainty if any ring fails.
+Report both window choices even if only one has complete coverage.
+The linearized noise estimate conditions on the measured spectra.
+Selection, velocity-window truncation, pressure, geometry and streaming
+can introduce additional errors. Compare only with natural-map
+line-of-sight statistics after matching the spectral estimator.
+The unblurred differential in-plane RMS cannot be divided by the
+centroid uncertainty to obtain a detection significance.
