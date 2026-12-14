@@ -125,6 +125,7 @@ def measure_flow(r, theta, gas, circular, knots, inc, weights, coeff, target, *,
                 values = np.sqrt((abs(rad@params)**2+abs(tan@params)**2)/2)
                 pair[key]["peak_ring_rms_over_circular"] = float(np.max(values/field[use].mean(axis=1)))
             uh,vh,_,sh,dh = basis(circular,True)
+            vq_quad = vq
             _,vq,_,sq,dq = basis(qumond,True)
             flexible = result["paired_hermite"] = paired_flow(sh,dh,sq,dq,coeff,target)
             # The half-difference cancels the unconstrained common pattern speed.
@@ -133,11 +134,54 @@ def measure_flow(r, theta, gas, circular, knots, inc, weights, coeff, target, *,
             vt = .5*(vh[:,0]-vq[:,0])+vh[:,2:]@x
             flexible["peak_half_difference_rms_kms"] = float(np.sqrt(
                 (abs(ur)**2+abs(vt)**2)/2).max())
+            # Check the cost away from the three knots too. A knot minimum can
+            # leave rapidly varying, unphysical speeds within a beam.
+            for fit,rad,tan,tan_q in ((pair,u,v,vq_quad),(flexible,uh,vh,vq)):
+                for item in fit["ring_fits"].values():
+                    delta = np.asarray(item["half_flux_difference"])
+                    dr = 2*rad[:,2:]@delta
+                    dt = tan[:,0]-tan_q[:,0]+2*tan[:,2:]@delta
+                    profile = np.sqrt((abs(dr)**2+abs(dt)**2)/2)
+                    item["peak_differential_rms_kms"] = float(profile.max())
+                    item["peak_radius_kpc"] = float(r[use][np.argmax(profile)])
+                    np.testing.assert_allclose(np.sqrt(np.mean(profile[nodes]**2)),
+                        item["differential_knot_rms_kms"],atol=1e-9)
             for name in ("centroid_fit","antipodal_fit"):
                 if flexible[name]["residual_rms_kms"]>pair[name]["residual_rms_kms"]+1e-8:
                     raise ValueError("Nested radial fits disagree at numerical rank cutoff")
             if flexible["joint_rms_kms"]>pair["joint_rms_kms"]+1e-8:
                 raise ValueError("Flexible flux did not admit quadratic solution")
+    return result
+
+
+def fit_ring_constraints(half, response, base, mean_cost):
+    """Least residual, then minimum joint speed in the remaining flux null space."""
+    def observables(a):
+        rings = a.reshape((3,8)+a.shape[1:])
+        pairs = .5*(rings[:,:4]+rings[:,4:])
+        centered = pairs-pairs.mean(axis=1,keepdims=True)
+        alternating = (centered[:,0]-centered[:,1]+centered[:,2]-centered[:,3])/4
+        return alternating,centered.reshape((12,)+a.shape[1:])
+
+    result = {}
+    for name,design,y in zip(("alternating","even_shape"),observables(response),observables(base)):
+        # Retain the right null space even for three constraints and twelve unknowns.
+        u,s,vh = np.linalg.svd(design,full_matrices=True)
+        rank = int(np.count_nonzero(s > 1e-10*s[0]))
+        x = vh[:rank].T@((u[:,:rank].T@y)/s[:rank])
+        null = vh[rank:].T
+        cost = half[:,1:]
+        if null.shape[1]:
+            adjustment = np.linalg.lstsq(cost@null,-half[:,0]-cost@x,rcond=1e-12)[0]
+            x += null@adjustment
+        residual = y-design@x
+        speed = half[:,0]+cost@x
+        result[name] = dict(rank=rank,singular_values=s.tolist(),
+            residual_rms_kms=float(np.sqrt(np.mean(residual**2))),
+            max_abs_residual_kms=float(np.max(abs(residual))),
+            residual_kms=residual.tolist(),half_flux_difference=x.tolist(),
+            differential_knot_rms_kms=float(2*np.linalg.norm(speed)),
+            joint_knot_rms_kms=float(np.hypot(mean_cost,np.linalg.norm(speed))))
     return result
 
 
@@ -190,6 +234,7 @@ def paired_flow(sn, dn, sq, dq, coeff, target):
                 qumond=dict(flux=xq[2:].tolist(),knot_rms_kms=norm(sq@xq)),
                 joint_rms_kms=float(np.hypot(norm(mean@common),norm(half@diff))),
                 residual_bend_kms=float(coeff@residual),residual_centroids_kms=residual.tolist(),
+                ring_fits=fit_ring_constraints(half,response,base,norm(mean@common)),
                 antipodal_fit=dict(rank=int(rank_e),singular_values=se.tolist(),
                     residual_rms_kms=float(norm(even_residual)/np.sqrt(12)),
                     residual_bend_kms=float(2*even(coeff)@even_residual),

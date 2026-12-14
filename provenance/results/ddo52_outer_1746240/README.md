@@ -423,3 +423,34 @@ The bracket is kinematic and uses no continuity or pressure prior.
 It does not give the measured noncircular speed or a fit to a
 cosmological halo. For the equal joint RMS of two freely adjustable
 flows the minimum is half the differential cost.
+
+### Comparing three beam amplitudes under paired continuity
+
+The continuity run also reports two fits under each radial flux basis.
+At every radius average the four opposing aperture pairs and remove
+their ring mean. The alternating fit retains the signed fourth cosine
+coefficient at each of the three rings. The even_shape fit retains all
+four centered pair averages at each radius, with nine independent
+components in total. Independent ring offsets are discarded by design.
+The existing antipodal_fit removes one global offset and therefore
+tests a different constraint.
+
+First minimize the unweighted velocity residual using a relative
+singular value cutoff of 1e-10. Among the resulting solutions minimize
+the norm of the half-difference velocity at the three knots by varying
+the null-space coefficients. The common flux and pattern speed retain
+the independent minimum of the mean flow. Report twice the half-difference
+norm as differential_knot_rms_kms and the quadrature sum of the mean
+and half-difference norms as joint_knot_rms_kms. A nonzero residual
+means the reported speed only attains the best approximation. The
+peak differential RMS samples the same solution at all radial grid
+points touching an aperture. The peak itself has not been minimized.
+
+For point samples a constant alternating amplitude A has zero radial
+bend. Matching all three amplitudes with Hermite fluxes still requires
+a differential RMS of |A| / sin(i) for identical circular fields.
+Adding a projected second cosine of the same amplitude increases the
+full shape cost by a factor of sqrt(2). Synthetic regression tests
+cover both cases. Neither the fit nor the unweighted residual provides
+an observational likelihood. The finite-beam run uses a fixed halo
+and cannot inherit the point-sample bound over all spherical halos.

@@ -130,3 +130,32 @@ class Continuity(unittest.TestCase):
         self.assertIsNone(symmetric["paired"]["pattern_kms_per_kpc"])
         self.assertIsNone(symmetric["pattern_kms_per_kpc"])
         self.assertAlmostEqual(symmetric["paired_hermite"]["joint_rms_kms"],expected)
+
+    def test_three_ring_streaming_cost(self):
+        from scipy.sparse import eye
+        from ddo52_continuity import measure_flow
+        r = np.array([1.,2.,3.])
+        theta = np.arange(8)*np.pi/4
+        inc = .82
+        gas = np.ones((3,8))
+        circular = 30*gas
+        t = np.log(2)/np.log(3)
+        sign = (-1.)**np.arange(8)
+        coeff = np.kron([t-1,1.,-t],sign/8)
+        # A constant alternating amplitude has exactly zero radial bend.
+        # Different ring offsets should have no effect on either shape fit.
+        target = (sign[None,:]+np.array([[11.],[-3.],[8.]])).ravel()
+        def fits(y):
+            return measure_flow(r,theta,gas,circular,r,inc,eye(24,format="csr"),
+                                coeff,y,qumond=circular)["paired_hermite"]
+        row = fits(target)
+        self.assertAlmostEqual(row["joint_rms_kms"],0.)
+        for name,rank in (("alternating",3),("even_shape",9)):
+            item = row["ring_fits"][name]
+            self.assertEqual(item["rank"],rank)
+            self.assertAlmostEqual(item["max_abs_residual_kms"],0.)
+            self.assertAlmostEqual(item["differential_knot_rms_kms"],1/np.sin(inc))
+            self.assertAlmostEqual(item["joint_knot_rms_kms"],.5/np.sin(inc))
+        shaped = fits(target+np.tile(np.cos(2*theta),3))["ring_fits"]
+        self.assertAlmostEqual(shaped["alternating"]["differential_knot_rms_kms"],1/np.sin(inc))
+        self.assertAlmostEqual(shaped["even_shape"]["differential_knot_rms_kms"],np.sqrt(2)/np.sin(inc))
