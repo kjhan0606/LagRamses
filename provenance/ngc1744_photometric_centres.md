@@ -326,3 +326,31 @@ also includes grid, sampling and periodic boundary effects. Check the
 mesh and box variations before interpreting a residual as a property
 of the field equation. The centred NFW control cannot establish the
 range of responses of cosmological haloes.
+
+## Velocity forecasts conditional on opposite-ray matching
+
+The sky sweep keeps the unrestricted forecast in `los_margin.json`.
+Before reading projected predictions, use only scenario labels, aperture
+geometry and the Newtonian baryon mismatch from `ray_terms.csv`. Require
+one entry per triplet, frame, stellar representation and setting
+(9 × 2 × 2 × 24). A blank mismatch excludes the triplet for the affected
+stellar representation. Missing rows, duplicate keys and nonfinite
+numeric entries invalidate the input table.
+
+Report both fixed tolerances (0.03 and 0.05 dex) in
+`los_equal_gbar.json`. For each stellar representation separately, require
+every pair within each triplet to pass in both frames across all 24
+settings. The comparison matches opposite sides within each setting.
+Baryon accelerations may still differ between settings and across radii.
+Record exclusions for invalid baryon accelerations, excessive mismatch
+among otherwise valid triplets and incomplete projected velocities among
+matched triplets. Check all three radii against the beam table.
+
+Recompute the velocity contrast weights and rotation sign limit on the
+surviving triplets, retaining all 24 × 24 model combinations. Empty
+support gives no weights and no gravity inference. The frame requirement
+applies to intrinsic matching only. Beam mixing can bring unmatched
+emission into a selected aperture. A positive margin quantifies separation
+from the specified NFW prescription under the adopted velocity assumptions.
+A flexible halo, noncircular motions and independent cube recovery remain
+separate tests.

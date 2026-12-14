@@ -98,16 +98,53 @@ def oriented_score(report, los):
     return float(direction*(bends@report["triplet_weights"]))
 
 
-def forecast(tables, cases):
+MORPHS = ("resolved","circular")
+FRAMES = ("raw","origin_subtracted")
+
+
+def aperture(row):
+    return tuple(float(row[k+"_kpc"]) for k in ("inner","middle","outer"))
+
+
+def baryon_limits(rows, settings, cases):
+    """Worst opposite-ray mismatch before any projected prediction is read."""
+    scenarios = [name+"_"+case for name in settings for case in cases]
+    if len(set(scenarios))!=24 or len(scenarios)!=24:
+        raise ValueError("Expected 24 distinct photometric scenarios")
+    indices,_ = contrast_weights(np.log10(RADII),2)
+    limits = {m:np.zeros(len(indices)) for m in MORPHS}
+    pending = {(s,m,f,tuple(RADII[idx])):i for s in scenarios for m in MORPHS
+               for f in FRAMES for i,idx in enumerate(indices)}
+    for row in rows:
+        m = row["morphology"]
+        key = (row["scenario"],m,row["frame"],aperture(row))
+        if key not in pending:
+            raise ValueError("Unexpected or duplicate ray aperture")
+        i = pending.pop(key)
+        raw = row["max_ray_mismatch_dex"]
+        if raw=="":
+            limits[m][i] = np.inf  # nonpositive baryon sample
+        else:
+            value = float(raw)
+            if not np.isfinite(value) or value<0:
+                raise ValueError("Invalid ray mismatch")
+            limits[m][i] = max(limits[m][i],value)
+    if pending:
+        raise ValueError("Incomplete ray coverage")
+    return limits
+
+
+def forecast(tables, cases, limits=None, tolerance=None):
     indices,coeff = contrast_weights(np.log10(RADII),2)
     radial = np.zeros((len(indices),len(RADII)))
     radial[np.arange(len(indices))[:,None],indices] = coeff
     labels = [name+"/"+case for name in tables for case in cases]
+    apertures = {tuple(RADII[idx]) for idx in indices}
     predictions = {}
     for name,rows in tables.items():
         for row in rows:
             key = (name+"/"+row["case"],row["morphology"],float(row["middle_kpc"]))
-            if (key in predictions or row["control"]!="nfw" or float(row["sigma_kms"])!=0
+            if (key in predictions or aperture(row) not in apertures or row["control"]!="nfw" or float(row["sigma_kms"])!=0
                     or float(row["radial_kms"])!=0):
                 raise ValueError("Unexpected sky scenario")
             predictions[key] = [float(row[m+k]) if row[m+k]!="" else np.nan
@@ -117,13 +154,25 @@ def forecast(tables, cases):
     if set(predictions)!=expected:
         raise ValueError("Incomplete sky scenarios")
     result = dict(scenarios=labels,radii_kpc=RADII.tolist())
-    for morph in ("resolved","circular"):
+    if limits is not None:
+        result.update(tolerance_dex=tolerance,required_frames=list(FRAMES))
+    for morph in MORPHS:
         values = np.array([[predictions[label,morph,r] for r in RADII[indices[:,1]]] for label in labels])
         keep = np.isfinite(values).all(axis=(0,2))
+        if limits is not None:
+            matched = limits[morph]<=tolerance
+            rejected = dict(
+                n_matched=int(matched.sum()),
+                invalid_baryons_kpc=RADII[indices[~np.isfinite(limits[morph])]].tolist(),
+                above_tolerance_kpc=RADII[indices[~matched & np.isfinite(limits[morph])]].tolist(),
+                matched_missing_los_kpc=RADII[indices[matched & ~keep]].tolist())
+            keep &= matched
         q,h = values[:,keep,:2].transpose(2,0,1)
         result[morph] = dict(triplets_kpc=RADII[indices[keep]].tolist(),
                              cross_min_kms=(q.min(axis=0)-h.max(axis=0)).tolist(),
                              cross_max_kms=(q.max(axis=0)-h.min(axis=0)).tolist(),
                              **margin(q,h,radial[keep]))
+        if limits is not None:
+            result[morph].update(rejected,n_used=int(keep.sum()))
         result[morph]["rotation"] = rotation_limit(result[morph],values[:,keep,2:])
     return result

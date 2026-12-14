@@ -53,3 +53,69 @@ class MarginTest(unittest.TestCase):
         self.assertIsNone(oriented_score(report,los))
         sides[0,0,1] = -1
         self.assertEqual(rotation_limit(report,sides)["status"],"abstain")
+
+
+class MatchedForecastTest(unittest.TestCase):
+    def setUp(self):
+        from ngc1744_sky import SETTINGS, CASES
+        from ngc1744_sky_margin import MORPHS, FRAMES, RADII, contrast_weights
+        self.tables = {name:[] for name in SETTINGS}
+        self.cases = CASES
+        self.rows = []
+        indices,_ = contrast_weights(np.log10(RADII),2)
+        for name in SETTINGS:
+            for case in CASES:
+                for m in MORPHS:
+                    for i,idx in enumerate(indices):
+                        a,b,c = RADII[idx]
+                        key = dict(morphology=m,inner_kpc=a,middle_kpc=b,outer_kpc=c)
+                        for frame in FRAMES:
+                            self.rows.append(dict(**key,frame=frame,scenario=name+"_"+case,
+                                                  max_ray_mismatch_dex=.03 if i==0 else .05))
+                        self.tables[name].append(dict(**key,case=case,control="nfw",sigma_kms=0,
+                            radial_kms=0,qumond_smoothed_los_kms=4,control_smoothed_los_kms=0,
+                            qumond_side_difference_kms=10,control_side_difference_kms=8))
+
+    def limits(self):
+        from ngc1744_sky_margin import baryon_limits
+        return baryon_limits(reversed(self.rows),self.tables,self.cases)
+
+    def test_refit(self):
+        from ngc1744_sky_margin import forecast
+        limits = self.limits()
+        narrow = forecast(self.tables,self.cases,limits,.03)["resolved"]
+        self.assertEqual(narrow["n_used"],1)
+        self.assertEqual(len(narrow["triplet_weights"]),1)
+        self.assertAlmostEqual(narrow["gap_lower_kms"],1.)
+        wide = forecast(self.tables,self.cases,limits,.05)["resolved"]
+        full = forecast(self.tables,self.cases)["resolved"]
+        self.assertEqual(wide["n_used"],9)
+        self.assertEqual(wide["triplet_weights"],full["triplet_weights"])
+
+    def test_frame_veto_and_missing_velocity(self):
+        from ngc1744_sky_margin import forecast
+        self.rows[1]["max_ray_mismatch_dex"] = ""
+        self.tables[next(iter(self.tables))][9]["control_smoothed_los_kms"] = ""
+        report = forecast(self.tables,self.cases,self.limits(),.03)
+        self.assertEqual(len(report["resolved"]["invalid_baryons_kpc"]),1)
+        self.assertEqual(len(report["circular"]["matched_missing_los_kpc"]),1)
+        for m in ("resolved","circular"):
+            self.assertEqual(report[m]["status"],"no_common_triplets")
+            self.assertNotIn("triplet_weights",report[m])
+            self.assertEqual(report[m]["rotation"]["status"],"no_common_triplets")
+
+    def test_integrity(self):
+        from ngc1744_sky_margin import forecast
+        self.tables[next(iter(self.tables))][0]["outer_kpc"] += 1.
+        with self.assertRaisesRegex(ValueError,"sky scenario"):
+            forecast(self.tables,self.cases)
+        for key,value in (("inner_kpc",0),("frame","origin_subtracted"),
+                          ("scenario","unknown"),("max_ray_mismatch_dex","nan")):
+            original = self.rows[0][key]
+            self.rows[0][key] = value
+            with self.assertRaises(ValueError):
+                self.limits()
+            self.rows[0][key] = original
+        self.rows.pop()
+        with self.assertRaisesRegex(ValueError,"Incomplete"):
+            self.limits()
