@@ -1,0 +1,842 @@
+[
+  {
+    "weighting": "natural",
+    "factor": 1,
+    "asymmetry": 0.0,
+    "cold_lower_kms": 2.1463128796972106,
+    "cold_attained": true,
+    "status": "bracket",
+    "lower_kms": 0.8776539291606702,
+    "upper_kms": 1.9990287671071858,
+    "feasible_vsys_kms": -0.4843697839625509,
+    "independent_radius_masses": {
+      "lower_kms": 0.8776539291606702,
+      "upper_kms": 1.3948501213221167,
+      "feasible_vsys_kms": -0.4001788717310166
+    },
+    "ordering_cost_kms": {
+      "lower": 0.0,
+      "upper": 1.1213748379465156,
+      "resolved_positive": false
+    },
+    "lp_padding_kms": 1e-06,
+    "radial_groups": 24,
+    "distinct_radii": 24,
+    "tracer_count": 454,
+    "apertures": 6,
+    "centroids_kms": [
+      24.31431402390295,
+      -23.476414962848583,
+      31.512153802294332,
+      -37.42158748044273,
+      46.39378007190486,
+      -42.82613521984377
+    ],
+    "control_upper_kms": 7.105427357601002e-15
+  },
+  {
+    "weighting": "natural",
+    "factor": 1,
+    "asymmetry": -0.2,
+    "cold_lower_kms": 2.1463128796972106,
+    "cold_attained": true,
+    "status": "bracket",
+    "lower_kms": 0.8068772148268363,
+    "upper_kms": 1.9988580633975968,
+    "feasible_vsys_kms": -0.48429698652299,
+    "independent_radius_masses": {
+      "lower_kms": 0.8068772148268363,
+      "upper_kms": 1.7290446271175597,
+      "feasible_vsys_kms": -0.8723546263792556
+    },
+    "ordering_cost_kms": {
+      "lower": 0.0,
+      "upper": 1.1919808485707604,
+      "resolved_positive": false
+    },
+    "lp_padding_kms": 1e-06,
+    "radial_groups": 24,
+    "distinct_radii": 24,
+    "tracer_count": 454,
+    "apertures": 6,
+    "centroids_kms": [
+      24.307371495424253,
+      -23.479839557928344,
+      31.51257003984887,
+      -37.422064617190465,
+      46.39330672039278,
+      -42.826166980025356
+    ],
+    "control_upper_kms": 7.105427357601002e-15
+  },
+  {
+    "weighting": "natural",
+    "factor": 1,
+    "asymmetry": 0.2,
+    "cold_lower_kms": 2.1463128796972106,
+    "cold_attained": true,
+    "status": "bracket",
+    "lower_kms": 0.7757560182580678,
+    "upper_kms": 1.9990912792653859,
+    "feasible_vsys_kms": -0.4843947800946822,
+    "independent_radius_masses": {
+      "lower_kms": 0.7757560182580678,
+      "upper_kms": 1.634126987310509,
+      "feasible_vsys_kms": 0.04109141459509402
+    },
+    "ordering_cost_kms": {
+      "lower": 0.0,
+      "upper": 1.223335261007318,
+      "resolved_positive": false
+    },
+    "lp_padding_kms": 1e-06,
+    "radial_groups": 24,
+    "distinct_radii": 24,
+    "tracer_count": 454,
+    "apertures": 6,
+    "centroids_kms": [
+      24.318989391519438,
+      -23.471329726602093,
+      31.511875564990667,
+      -37.42087369321717,
+      46.39409602090288,
+      -42.82608763706909
+    ],
+    "control_upper_kms": 7.105427357601002e-15
+  },
+  {
+    "weighting": "natural",
+    "factor": 2,
+    "asymmetry": 0.0,
+    "cold_lower_kms": 2.1463128796972106,
+    "cold_attained": true,
+    "status": "bracket",
+    "lower_kms": 0.856522740689311,
+    "upper_kms": 1.962629441413597,
+    "feasible_vsys_kms": -0.4912811705315576,
+    "independent_radius_masses": {
+      "lower_kms": 0.856522740689311,
+      "upper_kms": 1.3770763834336108,
+      "feasible_vsys_kms": -0.404978994721489
+    },
+    "ordering_cost_kms": {
+      "lower": 0.0,
+      "upper": 1.106106700724286,
+      "resolved_positive": false
+    },
+    "lp_padding_kms": 1e-06,
+    "radial_groups": 48,
+    "distinct_radii": 48,
+    "tracer_count": 1824,
+    "apertures": 6,
+    "centroids_kms": [
+      24.318323608095415,
+      -23.44625434134391,
+      31.559311943359432,
+      -37.4038625784223,
+      46.347195095581306,
+      -42.87879278967503
+    ],
+    "control_upper_kms": 3.552713678800501e-15
+  },
+  {
+    "weighting": "natural",
+    "factor": 2,
+    "asymmetry": -0.2,
+    "cold_lower_kms": 2.1463128796972106,
+    "cold_attained": true,
+    "status": "bracket",
+    "lower_kms": 0.7909937392773105,
+    "upper_kms": 1.9624637110894732,
+    "feasible_vsys_kms": -0.4911905218356445,
+    "independent_radius_masses": {
+      "lower_kms": 0.7909937392773105,
+      "upper_kms": 1.3696124003253534,
+      "feasible_vsys_kms": -0.4814650048302962
+    },
+    "ordering_cost_kms": {
+      "lower": 0.0,
+      "upper": 1.1714699718121626,
+      "resolved_positive": false
+    },
+    "lp_padding_kms": 1e-06,
+    "radial_groups": 48,
+    "distinct_radii": 48,
+    "tracer_count": 1824,
+    "apertures": 6,
+    "centroids_kms": [
+      24.31136744401561,
+      -23.44966095000879,
+      31.559736476240566,
+      -37.40432715169049,
+      46.34675010366789,
+      -42.87879847047404
+    ],
+    "control_upper_kms": 7.105427357601002e-15
+  },
+  {
+    "weighting": "natural",
+    "factor": 2,
+    "asymmetry": 0.2,
+    "cold_lower_kms": 2.1463128796972106,
+    "cold_attained": true,
+    "status": "bracket",
+    "lower_kms": 0.7493331870413226,
+    "upper_kms": 1.9626867029596262,
+    "feasible_vsys_kms": -0.4913251953383799,
+    "independent_radius_masses": {
+      "lower_kms": 0.7493331870413226,
+      "upper_kms": 1.2919221814258304,
+      "feasible_vsys_kms": -0.2694556789351612
+    },
+    "ordering_cost_kms": {
+      "lower": 0.0,
+      "upper": 1.2133535159183038,
+      "resolved_positive": false
+    },
+    "lp_padding_kms": 1e-06,
+    "radial_groups": 48,
+    "distinct_radii": 48,
+    "tracer_count": 1824,
+    "apertures": 6,
+    "centroids_kms": [
+      24.32300815965272,
+      -23.441195814708422,
+      31.559028160948053,
+      -37.403167585990914,
+      46.347492115387254,
+      -42.87878427876233
+    ],
+    "control_upper_kms": 7.105427357601002e-15
+  },
+  {
+    "weighting": "natural",
+    "factor": 4,
+    "asymmetry": 0.0,
+    "cold_lower_kms": 2.1463128796972106,
+    "cold_attained": true,
+    "status": "bracket",
+    "lower_kms": 0.8525368633363684,
+    "upper_kms": 1.9536715538188627,
+    "feasible_vsys_kms": -0.4930270762311846,
+    "independent_radius_masses": {
+      "lower_kms": 0.8525368633363684,
+      "upper_kms": 1.3715931603798754,
+      "feasible_vsys_kms": -0.40709871219081784
+    },
+    "ordering_cost_kms": {
+      "lower": 0.0,
+      "upper": 1.1011346904824943,
+      "resolved_positive": false
+    },
+    "lp_padding_kms": 1e-06,
+    "radial_groups": 95,
+    "distinct_radii": 95,
+    "tracer_count": 7284,
+    "apertures": 6,
+    "centroids_kms": [
+      24.31905637029682,
+      -23.43910247761969,
+      31.570794722697133,
+      -37.39951867969642,
+      46.33620179963714,
+      -42.8923441225968
+    ],
+    "control_upper_kms": 7.105427357601002e-15
+  },
+  {
+    "weighting": "natural",
+    "factor": 4,
+    "asymmetry": -0.2,
+    "cold_lower_kms": 2.1463128796972106,
+    "cold_attained": true,
+    "status": "bracket",
+    "lower_kms": 0.7899447272175422,
+    "upper_kms": 1.9535064273050349,
+    "feasible_vsys_kms": -0.4929332998102023,
+    "independent_radius_masses": {
+      "lower_kms": 0.7899447272175422,
+      "upper_kms": 1.257869139047111,
+      "feasible_vsys_kms": -0.415017293592415
+    },
+    "ordering_cost_kms": {
+      "lower": 0.0,
+      "upper": 1.1635617000874927,
+      "resolved_positive": false
+    },
+    "lp_padding_kms": 1e-06,
+    "radial_groups": 95,
+    "distinct_radii": 95,
+    "tracer_count": 7284,
+    "apertures": 6,
+    "centroids_kms": [
+      24.312097973368083,
+      -23.44250482839653,
+      31.571220696326645,
+      -37.39998076001655,
+      46.33576196528841,
+      -42.8923461027314
+    ],
+    "control_upper_kms": 7.105427357601002e-15
+  },
+  {
+    "weighting": "natural",
+    "factor": 4,
+    "asymmetry": 0.2,
+    "cold_lower_kms": 2.1463128796972106,
+    "cold_attained": true,
+    "status": "bracket",
+    "lower_kms": 0.7346718588523375,
+    "upper_kms": 1.953728284545571,
+    "feasible_vsys_kms": -0.49307434257748817,
+    "independent_radius_masses": {
+      "lower_kms": 0.7346718588523375,
+      "upper_kms": 1.2537722721123163,
+      "feasible_vsys_kms": -0.2804125470830332
+    },
+    "ordering_cost_kms": {
+      "lower": 0.0,
+      "upper": 1.2190564256932335,
+      "resolved_positive": false
+    },
+    "lp_padding_kms": 1e-06,
+    "radial_groups": 95,
+    "distinct_radii": 95,
+    "tracer_count": 7284,
+    "apertures": 6,
+    "centroids_kms": [
+      24.32374242544294,
+      -23.43405027348245,
+      31.570509977203034,
+      -37.39882741667297,
+      46.33649537691363,
+      -42.892341155980176
+    ],
+    "control_upper_kms": 7.105427357601002e-15
+  },
+  {
+    "weighting": "natural",
+    "factor": 8,
+    "asymmetry": 0.0,
+    "cold_lower_kms": 2.1463128796972106,
+    "cold_attained": true,
+    "status": "bracket",
+    "lower_kms": 0.8513804003751781,
+    "upper_kms": 1.9514421748963056,
+    "feasible_vsys_kms": -0.4934608298014336,
+    "independent_radius_masses": {
+      "lower_kms": 0.8513804003751781,
+      "upper_kms": 1.370419279340135,
+      "feasible_vsys_kms": -0.407336524503366
+    },
+    "ordering_cost_kms": {
+      "lower": 0.0,
+      "upper": 1.1000617745211274,
+      "resolved_positive": false
+    },
+    "lp_padding_kms": 1e-06,
+    "radial_groups": 128,
+    "distinct_radii": 190,
+    "tracer_count": 29090,
+    "apertures": 6,
+    "centroids_kms": [
+      24.319225287356787,
+      -23.437333364399105,
+      31.5736490037532,
+      -37.39843380203988,
+      46.333485044155594,
+      -42.89573502095995
+    ],
+    "control_upper_kms": 1.0658141036401503e-14
+  },
+  {
+    "weighting": "natural",
+    "factor": 8,
+    "asymmetry": -0.2,
+    "cold_lower_kms": 2.1463128796972106,
+    "cold_attained": true,
+    "status": "bracket",
+    "lower_kms": 0.781073203640727,
+    "upper_kms": 1.9512771874189792,
+    "feasible_vsys_kms": -0.4933663263252068,
+    "independent_radius_masses": {
+      "lower_kms": 0.781073203640727,
+      "upper_kms": 1.6129195514215517,
+      "feasible_vsys_kms": -0.1477186019045611
+    },
+    "ordering_cost_kms": {
+      "lower": 0.0,
+      "upper": 1.170203983778252,
+      "resolved_positive": false
+    },
+    "lp_padding_kms": 1e-06,
+    "radial_groups": 128,
+    "distinct_radii": 190,
+    "tracer_count": 29090,
+    "apertures": 6,
+    "centroids_kms": [
+      24.312266248180983,
+      -23.44073474736539,
+      31.57407527687735,
+      -37.398895293525555,
+      46.33304645833396,
+      -42.8957361794578
+    ],
+    "control_upper_kms": 7.105427357601002e-15
+  },
+  {
+    "weighting": "natural",
+    "factor": 8,
+    "asymmetry": 0.2,
+    "cold_lower_kms": 2.1463128796972106,
+    "cold_attained": true,
+    "status": "bracket",
+    "lower_kms": 0.7240465222075808,
+    "upper_kms": 1.951498795685712,
+    "feasible_vsys_kms": -0.4935088462522579,
+    "independent_radius_masses": {
+      "lower_kms": 0.7240465222075808,
+      "upper_kms": 1.2394005875304863,
+      "feasible_vsys_kms": -0.2832379163945582
+    },
+    "ordering_cost_kms": {
+      "lower": 0.0,
+      "upper": 1.2274522734781312,
+      "resolved_positive": false
+    },
+    "lp_padding_kms": 1e-06,
+    "radial_groups": 128,
+    "distinct_radii": 190,
+    "tracer_count": 29090,
+    "apertures": 6,
+    "centroids_kms": [
+      24.32391177508199,
+      -23.432282597449348,
+      31.57336405805961,
+      -37.39774341990091,
+      46.33377778807449,
+      -42.89573328531065
+    ],
+    "control_upper_kms": 7.105427357601002e-15
+  },
+  {
+    "weighting": "robust",
+    "factor": 1,
+    "asymmetry": 0.0,
+    "cold_lower_kms": 2.2813628664528096,
+    "cold_attained": true,
+    "status": "bracket",
+    "lower_kms": 0.8903417164844833,
+    "upper_kms": 2.1865618395522883,
+    "feasible_vsys_kms": -0.7478178919982863,
+    "independent_radius_masses": {
+      "lower_kms": 0.8903417164844833,
+      "upper_kms": 1.5450093409111307,
+      "feasible_vsys_kms": -0.49703182460152995
+    },
+    "ordering_cost_kms": {
+      "lower": 0.0,
+      "upper": 1.296220123067805,
+      "resolved_positive": false
+    },
+    "lp_padding_kms": 1e-06,
+    "radial_groups": 24,
+    "distinct_radii": 24,
+    "tracer_count": 454,
+    "apertures": 6,
+    "centroids_kms": [
+      24.29278614678842,
+      -23.60477708296662,
+      31.563946229537823,
+      -38.479469151717936,
+      47.31494658658098,
+      -43.8962267073603
+    ],
+    "control_upper_kms": 3.552713678800501e-15
+  },
+  {
+    "weighting": "robust",
+    "factor": 1,
+    "asymmetry": -0.2,
+    "cold_lower_kms": 2.2813628664528096,
+    "cold_attained": true,
+    "status": "bracket",
+    "lower_kms": 0.8181015284199803,
+    "upper_kms": 2.1862865534461307,
+    "feasible_vsys_kms": -0.7477703946684002,
+    "independent_radius_masses": {
+      "lower_kms": 0.8181015284199803,
+      "upper_kms": 1.972313852851503,
+      "feasible_vsys_kms": -1.0649708617996403
+    },
+    "ordering_cost_kms": {
+      "lower": 0.0,
+      "upper": 1.3681850250261505,
+      "resolved_positive": false
+    },
+    "lp_padding_kms": 1e-06,
+    "radial_groups": 24,
+    "distinct_radii": 24,
+    "tracer_count": 454,
+    "apertures": 6,
+    "centroids_kms": [
+      24.28593596005359,
+      -23.60806835644031,
+      31.564629035313075,
+      -38.480014961980544,
+      47.31429999084947,
+      -43.89643812187474
+    ],
+    "control_upper_kms": 7.105427357601002e-15
+  },
+  {
+    "weighting": "robust",
+    "factor": 1,
+    "asymmetry": 0.2,
+    "cold_lower_kms": 2.2813628664528096,
+    "cold_attained": true,
+    "status": "bracket",
+    "lower_kms": 0.7876258680639785,
+    "upper_kms": 2.1867126470226417,
+    "feasible_vsys_kms": -0.7477854851062951,
+    "independent_radius_masses": {
+      "lower_kms": 0.7876258680639785,
+      "upper_kms": 1.6907275564848376,
+      "feasible_vsys_kms": -0.14749285282699987
+    },
+    "ordering_cost_kms": {
+      "lower": 0.0,
+      "upper": 1.3990867789586632,
+      "resolved_positive": false
+    },
+    "lp_padding_kms": 1e-06,
+    "radial_groups": 24,
+    "distinct_radii": 24,
+    "tracer_count": 454,
+    "apertures": 6,
+    "centroids_kms": [
+      24.29739932789743,
+      -23.599889818114654,
+      31.563489802586986,
+      -38.47865263025964,
+      47.31537817128763,
+      -43.895909968327345
+    ],
+    "control_upper_kms": 7.105427357601002e-15
+  },
+  {
+    "weighting": "robust",
+    "factor": 2,
+    "asymmetry": 0.0,
+    "cold_lower_kms": 2.2813628664528096,
+    "cold_attained": true,
+    "status": "bracket",
+    "lower_kms": 0.8751711205360907,
+    "upper_kms": 2.149711540045983,
+    "feasible_vsys_kms": -0.7556024990584387,
+    "independent_radius_masses": {
+      "lower_kms": 0.8751711205360907,
+      "upper_kms": 1.5239423685982363,
+      "feasible_vsys_kms": -0.5076803142592414
+    },
+    "ordering_cost_kms": {
+      "lower": 0.0,
+      "upper": 1.2745404195098922,
+      "resolved_positive": false
+    },
+    "lp_padding_kms": 1e-06,
+    "radial_groups": 48,
+    "distinct_radii": 48,
+    "tracer_count": 1824,
+    "apertures": 6,
+    "centroids_kms": [
+      24.306714367710203,
+      -23.554825799425764,
+      31.610590881157098,
+      -38.464315084391444,
+      47.247072142427314,
+      -43.92870293784799
+    ],
+    "control_upper_kms": 3.552713678800501e-15
+  },
+  {
+    "weighting": "robust",
+    "factor": 2,
+    "asymmetry": -0.2,
+    "cold_lower_kms": 2.2813628664528096,
+    "cold_attained": true,
+    "status": "bracket",
+    "lower_kms": 0.808339911281124,
+    "upper_kms": 2.149443574122552,
+    "feasible_vsys_kms": -0.7555140653935926,
+    "independent_radius_masses": {
+      "lower_kms": 0.808339911281124,
+      "upper_kms": 1.5418252171076077,
+      "feasible_vsys_kms": -0.6555016669133522
+    },
+    "ordering_cost_kms": {
+      "lower": 0.0,
+      "upper": 1.341103662841428,
+      "resolved_positive": false
+    },
+    "lp_padding_kms": 1e-06,
+    "radial_groups": 48,
+    "distinct_radii": 48,
+    "tracer_count": 1824,
+    "apertures": 6,
+    "centroids_kms": [
+      24.299816977354922,
+      -23.558052799700665,
+      31.61130910783041,
+      -38.46482527501664,
+      47.24647059543664,
+      -43.928843761648594
+    ],
+    "control_upper_kms": 7.105427357601002e-15
+  },
+  {
+    "weighting": "robust",
+    "factor": 2,
+    "asymmetry": 0.2,
+    "cold_lower_kms": 2.2813628664528096,
+    "cold_attained": true,
+    "status": "bracket",
+    "lower_kms": 0.7670842620567679,
+    "upper_kms": 2.1498510015772556,
+    "feasible_vsys_kms": -0.7556157561186314,
+    "independent_radius_masses": {
+      "lower_kms": 0.7670842620567679,
+      "upper_kms": 1.4160139243646608,
+      "feasible_vsys_kms": -0.39298115992508365
+    },
+    "ordering_cost_kms": {
+      "lower": 0.0,
+      "upper": 1.3827667395204877,
+      "resolved_positive": false
+    },
+    "lp_padding_kms": 1e-06,
+    "radial_groups": 48,
+    "distinct_radii": 48,
+    "tracer_count": 1824,
+    "apertures": 6,
+    "centroids_kms": [
+      24.311359338754603,
+      -23.55003397610545,
+      31.610110776773386,
+      -38.46355184929522,
+      47.247473658421335,
+      -43.92849195712801
+    ],
+    "control_upper_kms": 3.552713678800501e-15
+  },
+  {
+    "weighting": "robust",
+    "factor": 4,
+    "asymmetry": 0.0,
+    "cold_lower_kms": 2.2813628664528096,
+    "cold_attained": true,
+    "status": "bracket",
+    "lower_kms": 0.8702400728604813,
+    "upper_kms": 2.1405304973662886,
+    "feasible_vsys_kms": -0.7577248193062722,
+    "independent_radius_masses": {
+      "lower_kms": 0.8702400728604813,
+      "upper_kms": 1.5199421655765342,
+      "feasible_vsys_kms": -0.5154544115774122
+    },
+    "ordering_cost_kms": {
+      "lower": 0.0,
+      "upper": 1.2702904245058073,
+      "resolved_positive": false
+    },
+    "lp_padding_kms": 1e-06,
+    "radial_groups": 95,
+    "distinct_radii": 95,
+    "tracer_count": 7284,
+    "apertures": 6,
+    "centroids_kms": [
+      24.309584481507137,
+      -23.54291316955961,
+      31.6220042318404,
+      -38.46088463113991,
+      47.23128492369205,
+      -43.93845673396872
+    ],
+    "control_upper_kms": 7.105427357601002e-15
+  },
+  {
+    "weighting": "robust",
+    "factor": 4,
+    "asymmetry": -0.2,
+    "cold_lower_kms": 2.2813628664528096,
+    "cold_attained": true,
+    "status": "bracket",
+    "lower_kms": 0.8064160046222856,
+    "upper_kms": 2.1402632409949387,
+    "feasible_vsys_kms": -0.7576288914648384,
+    "independent_radius_masses": {
+      "lower_kms": 0.8064160046222856,
+      "upper_kms": 1.4086866473134894,
+      "feasible_vsys_kms": -0.5281092306710438
+    },
+    "ordering_cost_kms": {
+      "lower": 0.0,
+      "upper": 1.333847236372653,
+      "resolved_positive": false
+    },
+    "lp_padding_kms": 1e-06,
+    "radial_groups": 95,
+    "distinct_radii": 95,
+    "tracer_count": 7284,
+    "apertures": 6,
+    "centroids_kms": [
+      24.302677470201694,
+      -23.546125366051637,
+      31.622729644885116,
+      -38.46138764954363,
+      47.23069207268793,
+      -43.93858661007946
+    ],
+    "control_upper_kms": 7.105427357601002e-15
+  },
+  {
+    "weighting": "robust",
+    "factor": 4,
+    "asymmetry": 0.2,
+    "cold_lower_kms": 2.2813628664528096,
+    "cold_attained": true,
+    "status": "bracket",
+    "lower_kms": 0.7513913393201701,
+    "upper_kms": 2.140668743146618,
+    "feasible_vsys_kms": -0.7577461848228619,
+    "independent_radius_masses": {
+      "lower_kms": 0.7513913393201701,
+      "upper_kms": 1.4011098411042742,
+      "feasible_vsys_kms": -0.3875435689212896
+    },
+    "ordering_cost_kms": {
+      "lower": 0.0,
+      "upper": 1.3892774038264477,
+      "resolved_positive": false
+    },
+    "lp_padding_kms": 1e-06,
+    "radial_groups": 95,
+    "distinct_radii": 95,
+    "tracer_count": 7284,
+    "apertures": 6,
+    "centroids_kms": [
+      24.31423593157586,
+      -23.53814332850826,
+      31.621519323664028,
+      -38.460132125553194,
+      47.23168063535861,
+      -43.938262154962786
+    ],
+    "control_upper_kms": 7.105427357601002e-15
+  },
+  {
+    "weighting": "robust",
+    "factor": 8,
+    "asymmetry": 0.0,
+    "cold_lower_kms": 2.2813628664528096,
+    "cold_attained": true,
+    "status": "bracket",
+    "lower_kms": 0.8686229750611807,
+    "upper_kms": 2.138244188056383,
+    "feasible_vsys_kms": -0.758255904009772,
+    "independent_radius_masses": {
+      "lower_kms": 0.8686229750611807,
+      "upper_kms": 1.5193707331123427,
+      "feasible_vsys_kms": -0.517125921877021
+    },
+    "ordering_cost_kms": {
+      "lower": 0.0,
+      "upper": 1.2696212129952025,
+      "resolved_positive": false
+    },
+    "lp_padding_kms": 1e-06,
+    "radial_groups": 128,
+    "distinct_radii": 190,
+    "tracer_count": 29090,
+    "apertures": 6,
+    "centroids_kms": [
+      24.31026994855172,
+      -23.539963083249063,
+      31.62484340968944,
+      -38.46003893123746,
+      47.227404013402065,
+      -43.94094698822392
+    ],
+    "control_upper_kms": 7.105427357601002e-15
+  },
+  {
+    "weighting": "robust",
+    "factor": 8,
+    "asymmetry": -0.2,
+    "cold_lower_kms": 2.2813628664528096,
+    "cold_attained": true,
+    "status": "bracket",
+    "lower_kms": 0.7969475650657625,
+    "upper_kms": 2.1379770891225682,
+    "feasible_vsys_kms": -0.7581582164164296,
+    "independent_radius_masses": {
+      "lower_kms": 0.7969475650657625,
+      "upper_kms": 1.807359946059817,
+      "feasible_vsys_kms": -0.1722519262899329
+    },
+    "ordering_cost_kms": {
+      "lower": 0.0,
+      "upper": 1.3410295240568058,
+      "resolved_positive": false
+    },
+    "lp_padding_kms": 1e-06,
+    "radial_groups": 128,
+    "distinct_radii": 190,
+    "tracer_count": 29090,
+    "apertures": 6,
+    "centroids_kms": [
+      24.30336049687458,
+      -23.543171722630735,
+      31.62557049137895,
+      -38.460540247969995,
+      47.22681327277306,
+      -43.94107436574175
+    ],
+    "control_upper_kms": 7.105427357601002e-15
+  },
+  {
+    "weighting": "robust",
+    "factor": 8,
+    "asymmetry": 0.2,
+    "cold_lower_kms": 2.2813628664528096,
+    "cold_attained": true,
+    "status": "bracket",
+    "lower_kms": 0.7402171505132681,
+    "upper_kms": 2.1383821735379147,
+    "feasible_vsys_kms": -0.7582791645363134,
+    "independent_radius_masses": {
+      "lower_kms": 0.7402171505132681,
+      "upper_kms": 1.3814944055863432,
+      "feasible_vsys_kms": -0.3976080072412156
+    },
+    "ordering_cost_kms": {
+      "lower": 0.0,
+      "upper": 1.3981650230246467,
+      "resolved_positive": false
+    },
+    "lp_padding_kms": 1e-06,
+    "radial_groups": 128,
+    "distinct_radii": 190,
+    "tracer_count": 29090,
+    "apertures": 6,
+    "centroids_kms": [
+      24.31492304212613,
+      -23.535198524272907,
+      31.62435738609442,
+      -38.45928897131673,
+      47.22779831645146,
+      -43.94075615258356
+    ],
+    "control_upper_kms": 7.105427357601002e-15
+  }
+]
