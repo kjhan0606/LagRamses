@@ -1,0 +1,531 @@
+{
+  "reference": {
+    "z": 49,
+    "h": 0.6736,
+    "n_s": 0.965,
+    "A_s": 2.1e-09,
+    "pivot_Mpc_inverse": 0.05,
+    "T_CMB_K": 2.7255,
+    "N_eff": 3.046,
+    "omega_r": 9.22054646899653e-05,
+    "force_pnorm": 3.141142378358898e-11
+  },
+  "box_Mpc_h": 25.0,
+  "mesh": 256,
+  "excluded": "DC and Nyquist planes",
+  "scope": "GR seeds rescaled in memory only. No MOND linear theory or evolution.",
+  "bands": [
+    {
+      "k_h_Mpc": [
+        0.0,
+        0.5
+      ],
+      "modes": 26,
+      "high_k_sampling_warning": false,
+      "spectra": {
+        "lcdm": {
+          "P_delta": 0.3554082920394041,
+          "P_theta": 0.4574367218944442,
+          "P_delta_theta": 0.4032067174192834,
+          "P_velocity_longitudinal": 839917.3122102285,
+          "delta_theta": {
+            "correlation": 0.9999964722070763,
+            "rms_ratio": 0.8814511834210554,
+            "residual_over_second_rms": 0.11857504403019707
+          },
+          "delta_Ttheta_vs_theta_Tdelta": {
+            "correlation": 1.0,
+            "rms_ratio": 1.000000000047417,
+            "residual_over_second_rms": 1.6650537884644134e-10
+          }
+        },
+        "qumond": {
+          "P_delta": 5.9441925715634555e-05,
+          "P_theta": 5.3088592734670005e-05,
+          "P_delta_theta": 5.6175510749353594e-05,
+          "P_velocity_longitudinal": 22.644011769709167,
+          "delta_theta": {
+            "correlation": 0.9999999718395668,
+            "rms_ratio": 1.0581465704325292,
+            "residual_over_second_rms": 0.058147082891546284
+          },
+          "delta_Ttheta_vs_theta_Tdelta": {
+            "correlation": 0.9999999999999998,
+            "rms_ratio": 1.0000000000041678,
+            "residual_over_second_rms": 1.6588406284584115e-11
+          }
+        },
+        "qumond_vs_lcdm": {
+          "density": {
+            "correlation": 0.7307417665842667,
+            "rms_ratio": 0.01293250506758533,
+            "residual_over_second_rms": 0.9905890199716673
+          },
+          "theta": {
+            "correlation": 0.7288431524578,
+            "rms_ratio": 0.010772961152028557,
+            "residual_over_second_rms": 0.9921756189089124
+          },
+          "density_cross_multiplied": {
+            "correlation": 0.9999999999999999,
+            "rms_ratio": 0.9999999999446473,
+            "residual_over_second_rms": 1.51095651216506e-10
+          },
+          "theta_cross_multiplied": {
+            "correlation": 0.9999999999999996,
+            "rms_ratio": 1.0000000000060063,
+            "residual_over_second_rms": 1.6536248043173048e-11
+          }
+        }
+      }
+    },
+    {
+      "k_h_Mpc": [
+        0.5,
+        1.0
+      ],
+      "modes": 224,
+      "high_k_sampling_warning": false,
+      "spectra": {
+        "lcdm": {
+          "P_delta": 0.06865273273267379,
+          "P_theta": 0.08839857383087656,
+          "P_delta_theta": 0.07790252483967704,
+          "P_velocity_longitudinal": 32774.016533160924,
+          "delta_theta": {
+            "correlation": 0.9999999763739096,
+            "rms_ratio": 0.8812645193716773,
+            "residual_over_second_rms": 0.11873565598298193
+          },
+          "delta_Ttheta_vs_theta_Tdelta": {
+            "correlation": 0.9999999999999999,
+            "rms_ratio": 1.000000000030993,
+            "residual_over_second_rms": 3.31085472439469e-10
+          }
+        },
+        "qumond": {
+          "P_delta": 7.178861010284985e-09,
+          "P_theta": 6.4500720739886485e-09,
+          "P_delta_theta": 6.80471639647536e-09,
+          "P_velocity_longitudinal": 0.0005684121808593563,
+          "delta_theta": {
+            "correlation": 0.9999999385689825,
+            "rms_ratio": 1.0549830663036424,
+            "residual_over_second_rms": 0.05498424499360814
+          },
+          "delta_Ttheta_vs_theta_Tdelta": {
+            "correlation": 1.0,
+            "rms_ratio": 1.0000000000656009,
+            "residual_over_second_rms": 1.7223706045742444e-09
+          }
+        },
+        "qumond_vs_lcdm": {
+          "density": {
+            "correlation": 0.539418456689551,
+            "rms_ratio": 0.0003233693532107027,
+            "residual_over_second_rms": 0.9998256056797302
+          },
+          "theta": {
+            "correlation": 0.5395272513899888,
+            "rms_ratio": 0.0002701218121303377,
+            "residual_over_second_rms": 0.9998542877880332
+          },
+          "density_cross_multiplied": {
+            "correlation": 0.9999999999999999,
+            "rms_ratio": 1.0000000005243666,
+            "residual_over_second_rms": 1.7224520379549893e-09
+          },
+          "theta_cross_multiplied": {
+            "correlation": 1.0,
+            "rms_ratio": 1.000000000481256,
+            "residual_over_second_rms": 3.1918133968512925e-09
+          }
+        }
+      }
+    },
+    {
+      "k_h_Mpc": [
+        1.0,
+        2.0
+      ],
+      "modes": 1852,
+      "high_k_sampling_warning": false,
+      "spectra": {
+        "lcdm": {
+          "P_delta": 0.012784913962109715,
+          "P_theta": 0.016455487873571234,
+          "P_delta_theta": 0.014504550892515677,
+          "P_velocity_longitudinal": 1367.2824074406233,
+          "delta_theta": {
+            "correlation": 0.9999999998227732,
+            "rms_ratio": 0.8814415595894719,
+            "residual_over_second_rms": 0.11855844172814951
+          },
+          "delta_Ttheta_vs_theta_Tdelta": {
+            "correlation": 1.0,
+            "rms_ratio": 1.0000000000173792,
+            "residual_over_second_rms": 9.639462558318413e-10
+          }
+        },
+        "qumond": {
+          "P_delta": 3.5397316374343107e-12,
+          "P_theta": 3.180779906171107e-12,
+          "P_delta_theta": 3.3554552502058416e-12,
+          "P_velocity_longitudinal": 7.15058995889851e-08,
+          "delta_theta": {
+            "correlation": 0.9999987863393075,
+            "rms_ratio": 1.0549171654677898,
+            "residual_over_second_rms": 0.0549404740242734
+          },
+          "delta_Ttheta_vs_theta_Tdelta": {
+            "correlation": 0.9999999999999957,
+            "rms_ratio": 1.0000000016342867,
+            "residual_over_second_rms": 9.406653945391498e-08
+          }
+        },
+        "qumond_vs_lcdm": {
+          "density": {
+            "correlation": -0.30748665167170686,
+            "rms_ratio": 1.6639346432819393e-05,
+            "residual_over_second_rms": 1.0000051165022652
+          },
+          "theta": {
+            "correlation": -0.3084427677928601,
+            "rms_ratio": 1.3903093010900169e-05,
+            "residual_over_second_rms": 1.000004288395942
+          },
+          "density_cross_multiplied": {
+            "correlation": 0.999999999999997,
+            "rms_ratio": 1.0000000060211491,
+            "residual_over_second_rms": 7.80854052713906e-08
+          },
+          "theta_cross_multiplied": {
+            "correlation": 0.9999999999999661,
+            "rms_ratio": 1.0000000016426216,
+            "residual_over_second_rms": 2.6066734887661227e-07
+          }
+        }
+      }
+    },
+    {
+      "k_h_Mpc": [
+        2.0,
+        4.0
+      ],
+      "modes": 14776,
+      "high_k_sampling_warning": false,
+      "spectra": {
+        "lcdm": {
+          "P_delta": 0.002380838245472088,
+          "P_theta": 0.0030640340296092094,
+          "P_delta_theta": 0.0027009201028209925,
+          "P_velocity_longitudinal": 63.23598579996207,
+          "delta_theta": {
+            "correlation": 0.9999999999109659,
+            "rms_ratio": 0.8814915490367269,
+            "residual_over_second_rms": 0.11850845162552759
+          },
+          "delta_Ttheta_vs_theta_Tdelta": {
+            "correlation": 1.0000000000000002,
+            "rms_ratio": 0.9999999999870487,
+            "residual_over_second_rms": 2.943227747490132e-09
+          }
+        },
+        "qumond": {
+          "P_delta": 3.789280448326373e-15,
+          "P_theta": 3.449852972288801e-15,
+          "P_delta_theta": 3.615575420033773e-15,
+          "P_velocity_longitudinal": 1.5202642347403714e-11,
+          "delta_theta": {
+            "correlation": 0.9999971390370749,
+            "rms_ratio": 1.0480405377078548,
+            "residual_over_second_rms": 0.04810291127888614
+          },
+          "delta_Ttheta_vs_theta_Tdelta": {
+            "correlation": 0.9999999999433582,
+            "rms_ratio": 1.0000004086883583,
+            "residual_over_second_rms": 1.0651302645586255e-05
+          }
+        },
+        "qumond_vs_lcdm": {
+          "density": {
+            "correlation": -0.23737264017620083,
+            "rms_ratio": 1.2615760315682516e-06,
+            "residual_over_second_rms": 1.0000002994643844
+          },
+          "theta": {
+            "correlation": -0.2390273568283375,
+            "rms_ratio": 1.0610931259652271e-06,
+            "residual_over_second_rms": 1.0000002536308161
+          },
+          "density_cross_multiplied": {
+            "correlation": 0.9999999999956958,
+            "rms_ratio": 1.0000000001724425,
+            "residual_over_second_rms": 2.934018364516506e-06
+          },
+          "theta_cross_multiplied": {
+            "correlation": 0.9999999998192338,
+            "rms_ratio": 0.9999994934401156,
+            "residual_over_second_rms": 1.902074958096532e-05
+          }
+        }
+      }
+    },
+    {
+      "k_h_Mpc": [
+        4.0,
+        8.0
+      ],
+      "modes": 118164,
+      "high_k_sampling_warning": false,
+      "spectra": {
+        "lcdm": {
+          "P_delta": 0.00042041732070814843,
+          "P_theta": 0.0005410116522391227,
+          "P_delta_theta": 0.000476917885248852,
+          "P_velocity_longitudinal": 2.826112167018018,
+          "delta_theta": {
+            "correlation": 0.9999999999208107,
+            "rms_ratio": 0.8815297846409879,
+            "residual_over_second_rms": 0.1184702159482557
+          },
+          "delta_Ttheta_vs_theta_Tdelta": {
+            "correlation": 1.0,
+            "rms_ratio": 0.9999999999950351,
+            "residual_over_second_rms": 1.1490880078385967e-08
+          }
+        },
+        "qumond": {
+          "P_delta": 2.0185688053189963e-16,
+          "P_theta": 1.8200463635202136e-16,
+          "P_delta_theta": 1.916726854130529e-16,
+          "P_velocity_longitudinal": 1.7614932422866034e-13,
+          "delta_theta": {
+            "correlation": 0.9999936061699681,
+            "rms_ratio": 1.0531265290008216,
+            "residual_over_second_rms": 0.05325312298571376
+          },
+          "delta_Ttheta_vs_theta_Tdelta": {
+            "correlation": 0.9999999913223867,
+            "rms_ratio": 1.000001034777483,
+            "residual_over_second_rms": 0.0001317433683104409
+          }
+        },
+        "qumond_vs_lcdm": {
+          "density": {
+            "correlation": -0.8805062946895721,
+            "rms_ratio": 6.929174183634926e-07,
+            "residual_over_second_rms": 1.0000006101182026
+          },
+          "theta": {
+            "correlation": -0.8807544834745535,
+            "rms_ratio": 5.800132517443043e-07,
+            "residual_over_second_rms": 1.0000005108493095
+          },
+          "density_cross_multiplied": {
+            "correlation": 0.9999999999067032,
+            "rms_ratio": 1.0000000512513223,
+            "residual_over_second_rms": 1.3660012969638414e-05
+          },
+          "theta_cross_multiplied": {
+            "correlation": 0.9999999848061404,
+            "rms_ratio": 0.9999992143999414,
+            "residual_over_second_rms": 0.0001743224375041748
+          }
+        }
+      }
+    },
+    {
+      "k_h_Mpc": [
+        8.0,
+        16.0
+      ],
+      "modes": 945708,
+      "high_k_sampling_warning": false,
+      "spectra": {
+        "lcdm": {
+          "P_delta": 6.899574376444912e-05,
+          "P_theta": 8.877654751107966e-05,
+          "P_delta_theta": 7.82636820060548e-05,
+          "P_velocity_longitudinal": 0.11640130721725164,
+          "delta_theta": {
+            "correlation": 0.999999999736986,
+            "rms_ratio": 0.8815806000663817,
+            "residual_over_second_rms": 0.11841940189164263
+          },
+          "delta_Ttheta_vs_theta_Tdelta": {
+            "correlation": 0.9999999999999986,
+            "rms_ratio": 1.0000000000036489,
+            "residual_over_second_rms": 5.3130974300014245e-08
+          }
+        },
+        "qumond": {
+          "P_delta": 7.947161053791988e-18,
+          "P_theta": 7.109227004485263e-18,
+          "P_delta_theta": 7.51648147604044e-18,
+          "P_velocity_longitudinal": 1.953864812539846e-15,
+          "delta_theta": {
+            "correlation": 0.9999939980802559,
+            "rms_ratio": 1.0572916837354545,
+            "residual_over_second_rms": 0.057402339542109874
+          },
+          "delta_Ttheta_vs_theta_Tdelta": {
+            "correlation": 0.9999994706023407,
+            "rms_ratio": 1.0000020562830063,
+            "residual_over_second_rms": 0.001028980915344818
+          }
+        },
+        "qumond_vs_lcdm": {
+          "density": {
+            "correlation": -0.909881747321884,
+            "rms_ratio": 3.39386729546583e-07,
+            "residual_over_second_rms": 1.0000003088018004
+          },
+          "theta": {
+            "correlation": -0.9104277880973219,
+            "rms_ratio": 2.8298411998396617e-07,
+            "residual_over_second_rms": 1.0000002576366134
+          },
+          "density_cross_multiplied": {
+            "correlation": 0.9999999980804539,
+            "rms_ratio": 1.0000000090056185,
+            "residual_over_second_rms": 6.196040803921702e-05
+          },
+          "theta_cross_multiplied": {
+            "correlation": 0.9999987136032354,
+            "rms_ratio": 0.9999989074851577,
+            "residual_over_second_rms": 0.0016039924911416062
+          }
+        }
+      }
+    },
+    {
+      "k_h_Mpc": [
+        16.0,
+        32.0
+      ],
+      "modes": 7566332,
+      "high_k_sampling_warning": true,
+      "spectra": {
+        "lcdm": {
+          "P_delta": 1.0962593998677869e-05,
+          "P_theta": 1.4101331722049288e-05,
+          "P_delta_theta": 1.2433309041007941e-05,
+          "P_velocity_longitudinal": 0.004642445877641317,
+          "delta_theta": {
+            "correlation": 0.9999999974115136,
+            "rms_ratio": 0.8817116934956063,
+            "residual_over_second_rms": 0.11828832579876591
+          },
+          "delta_Ttheta_vs_theta_Tdelta": {
+            "correlation": 0.9999999999999662,
+            "rms_ratio": 1.0000000000183713,
+            "residual_over_second_rms": 2.6024234471615247e-07
+          }
+        },
+        "qumond": {
+          "P_delta": 2.576769346960231e-19,
+          "P_theta": 2.3094884478358386e-19,
+          "P_delta_theta": 2.438420810179497e-19,
+          "P_velocity_longitudinal": 1.5113489987128885e-17,
+          "delta_theta": {
+            "correlation": 0.9995694775121082,
+            "rms_ratio": 1.056281991630745,
+            "residual_over_second_rms": 0.06385271242341434
+          },
+          "delta_Ttheta_vs_theta_Tdelta": {
+            "correlation": 0.9999056560189781,
+            "rms_ratio": 0.9998970414464063,
+            "residual_over_second_rms": 0.01373605239753628
+          }
+        },
+        "qumond_vs_lcdm": {
+          "density": {
+            "correlation": -0.9402203949288902,
+            "rms_ratio": 1.5331375041356443e-07,
+            "residual_over_second_rms": 1.0000001441487163
+          },
+          "theta": {
+            "correlation": -0.9400596698602126,
+            "rms_ratio": 1.2797579394931336e-07,
+            "residual_over_second_rms": 1.0000001203048836
+          },
+          "density_cross_multiplied": {
+            "correlation": 0.9999999365089358,
+            "rms_ratio": 1.0000003279264176,
+            "residual_over_second_rms": 0.00035634572744672785
+          },
+          "theta_cross_multiplied": {
+            "correlation": 0.9998313664426044,
+            "rms_ratio": 1.0001762345638523,
+            "residual_over_second_rms": 0.01836729733888776
+          }
+        }
+      }
+    },
+    {
+      "k_h_Mpc": [
+        32.0,
+        56.0
+      ],
+      "modes": 7934292,
+      "high_k_sampling_warning": true,
+      "spectra": {
+        "lcdm": {
+          "P_delta": 3.3837039836420934e-06,
+          "P_theta": 4.350250235924112e-06,
+          "P_delta_theta": 3.836659865006584e-06,
+          "P_velocity_longitudinal": 0.0005247453412106591,
+          "delta_theta": {
+            "correlation": 0.9999999954692795,
+            "rms_ratio": 0.8819400435189921,
+            "residual_over_second_rms": 0.11805999032672002
+          },
+          "delta_Ttheta_vs_theta_Tdelta": {
+            "correlation": 0.9999999999996317,
+            "rms_ratio": 0.99999999932053,
+            "residual_over_second_rms": 8.581407393277302e-07
+          }
+        },
+        "qumond": {
+          "P_delta": 5.516714331467015e-21,
+          "P_theta": 5.154868769077761e-21,
+          "P_delta_theta": 5.1109468164861745e-21,
+          "P_velocity_longitudinal": 1.0351454978056594e-19,
+          "delta_theta": {
+            "correlation": 0.9584121420094309,
+            "rms_ratio": 1.0345022535199238,
+            "residual_over_second_rms": 0.29535719242736186
+          },
+          "delta_Ttheta_vs_theta_Tdelta": {
+            "correlation": 0.9768181217029402,
+            "rms_ratio": 0.9768494261134001,
+            "residual_over_second_rms": 0.2140709183721733
+          }
+        },
+        "qumond_vs_lcdm": {
+          "density": {
+            "correlation": 0.5746974006659424,
+            "rms_ratio": 4.037793146312872e-08,
+            "residual_over_second_rms": 0.9999999767949083
+          },
+          "theta": {
+            "correlation": 0.541891522269079,
+            "rms_ratio": 3.442323543581607e-08,
+            "residual_over_second_rms": 0.9999999813463409
+          },
+          "density_cross_multiplied": {
+            "correlation": 0.9999948018005068,
+            "rms_ratio": 1.0000066592887078,
+            "residual_over_second_rms": 0.003224362350115906
+          },
+          "theta_cross_multiplied": {
+            "correlation": 0.9647373691680438,
+            "rms_ratio": 1.0365161385134838,
+            "residual_over_second_rms": 0.2728259523202803
+          }
+        }
+      }
+    }
+  ]
+}
