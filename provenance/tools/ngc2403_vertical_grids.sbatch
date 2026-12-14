@@ -15,16 +15,29 @@ base=/gpfs/kjhan/RAR_QUMOND
 revision=${1:?Pass the full RAR commit}
 test "$(git -C "$repo" rev-parse --verify "$revision^{commit}")" = "$revision"
 cmp "$0" <(git -C "$repo" show "$revision:provenance/tools/ngc2403_vertical_grids.sbatch")
+parent_id=${2:?Pass the completed vertical sampling job ID}
+[[ "$parent_id" =~ ^[0-9]+$ ]]
+parent=$base/analysis/ngc2403_vertical_$parent_id
+test ! -e "$parent/FAILED"
+grep -Fxq NGC2403_VERTICAL_COMPLETE "$parent/COMPLETE"
+test "$(cat "$parent/revision.txt")" = "$revision"
 root=$base/analysis/ngc2403_vertical_grids_${SLURM_JOB_ID:?}
 mkdir "$root"
 trap 'touch "$root/FAILED"' ERR
 cd "$root"
 mkdir revision
+printf '%s\n' "$parent_id" > parent_job.txt
+mkdir compiled
+cp "$parent"/{vertical.json,artifacts.sha256,revision.txt,job.sbatch} compiled/
+(cd compiled && sha256sum -c --status artifacts.sha256)
+grep -Eq '^[0-9a-f]{64}  vertical.json$' compiled/artifacts.sha256
+test "$(cat compiled/revision.txt)" = "$revision"
+cmp compiled/job.sbatch <(git -C "$repo" show "$revision:provenance/tools/ngc2403_vertical.sbatch")
 git -C "$repo" archive "$revision" \
     provenance/tools/{ngc2403_vertical_grids,ngc2403_lagr_rar,rar_zoom_spherical,ngc2403_vertical,ngc2403_fr02_periodic_boxes}.py \
     provenance/results/ngc2403_ml_newton_1284238/{comparison.csv,summary.json} \
     provenance/results/rar_ngc2403_fr02_recovery_20261108/gate512/{source_contract.json,star_profile_code.dat,hi_profile_code.dat} | tar -x -C revision
-sha256sum revision/provenance/tools/*.py revision/provenance/results/*/*.* revision/provenance/results/*/gate512/* > inputs.sha256
+sha256sum compiled/* parent_job.txt revision/provenance/tools/*.py revision/provenance/results/*/*.* revision/provenance/results/*/gate512/* > inputs.sha256
 printf '%s\n' "$revision" > revision.txt
 cp "$0" job.sbatch
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1

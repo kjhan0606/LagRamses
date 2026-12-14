@@ -7,7 +7,7 @@ import sys
 import numpy as np
 
 from ngc2403_fr02_periodic_boxes import KPC_CM, reflect, solve_disc
-from ngc2403_vertical import compare
+from ngc2403_vertical import RUNS, compare
 
 GRIDS = ((64, .125), (128, .125), (256, .125), (64, .0625), (128, .0625))
 HEIGHTS = [.5, 1.]
@@ -66,7 +66,32 @@ def sensitivity(grids):
                 spherical_pair_error_floor_m_s2=floor.tolist())
 
 
+def crosscheck(row, archive, label, length, time):
+    """Require compiled and reflected fields to agree before enlarging the box."""
+    if (row["box_kpc"],row["cell_kpc"])!=GRIDS[0]:
+        raise ValueError("Expected the original box and mesh")
+    for key in ("spherical_radii_kpc","heights_kpc","cylindrical_radii_kpc"):
+        np.testing.assert_array_equal(row[key],archive[key])
+    errors = {}
+    for model,meta,digest in zip(("newtonian","qumond"),archive["inputs"],RUNS[label][1:],strict=True):
+        if meta["snapshot_sha256"]!=digest or meta["nmesh"]!=512 or meta["boxlen_code"]!=1:
+            raise ValueError("Wrong compiled force parent")
+        np.testing.assert_allclose([meta["unit_length_cm"],meta["unit_time_s"],meta["dx_kpc"]],
+                                   [length,time,.125],rtol=1.e-12,atol=0)
+        for component in ("midplane","radial","restoring"):
+            key = f"{model}_{component}_m_s2"
+            actual,expected = np.asarray(row[key]),np.asarray(archive[key])
+            if actual.shape!=expected.shape or not np.isfinite([actual,expected]).all():
+                raise ValueError("Invalid component array")
+            errors[key] = float(np.max(abs(actual-expected)))
+            np.testing.assert_allclose(actual,expected,rtol=0,atol=1.e-18,err_msg=key)
+    return errors
+
+
 def run(workers):
+    archive = json.loads(Path("compiled/vertical.json").read_text())
+    if set(archive)!=set(RUNS):
+        raise ValueError("Expected both archived stellar normalizations")
     root = Path(__file__).resolve().parents[1]/'results'
     src = root/'rar_ngc2403_fr02_recovery_20261108/gate512'
     ref = root/'ngc2403_ml_newton_1284238'
@@ -78,10 +103,12 @@ def run(workers):
     s = table['radius_kpc']
     if len(s)!=64 or not np.all(np.diff(s)>0) or not np.isclose(length/KPC_CM,64):
         raise ValueError("Changed FR02 reference")
-    for ml,label in ((.5,'05'),(.7,'07')):
-        grids = {}
-        mass_at_width = {}
-        for box,width in GRIDS:
+    by_label = {label:{} for label in RUNS}
+    masses_by_label = {label:{} for label in RUNS}
+    for box,width in GRIDS:
+        for ml,label in ((.5,'05'),(.7,'07')):
+            grids = by_label[label]
+            mass_at_width = masses_by_label[label]
             dx = width/64
             fields = []
             def capture(phi,speed):
@@ -97,7 +124,14 @@ def run(workers):
                     np.testing.assert_allclose(v,table[model+'_ml'+label],rtol=0,atol=1.e-5)
             grids[box,width] = dict(box_kpc=box,cell_kpc=width,masses_msun=masses,
                                     **compare(s,HEIGHTS,*fields))
+            if (box,width)==GRIDS[0]:
+                baseline = grids[box,width]
+                errors = crosscheck(baseline,archive[label],label,length,time)
+                baseline['compiled_max_abs_error_m_s2'] = errors
+                print(label,errors,flush=True)
             print(ml,box,width,masses,flush=True)
+    for ml,label in ((.5,'05'),(.7,'07')):
+        grids = by_label[label]
         with open(f'grids_ml{label}.json','x') as stream:
             json.dump(dict(ml=ml,grids=list(grids.values()),**sensitivity(grids)),
                       stream,allow_nan=False,indent=2)

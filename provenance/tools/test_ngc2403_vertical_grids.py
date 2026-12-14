@@ -56,3 +56,33 @@ class VerticalGrids(unittest.TestCase):
         solve_disc(profile,profile,contract,.5,32,s,time,1,dx=1/64,sample_field=capture)
         self.assertEqual(len(fields),2)
         self.assertTrue(np.all(fields[1][2]>fields[0][2]))
+
+    def test_compiled_reference(self):
+        from copy import deepcopy
+        from ngc2403_vertical_grids import RUNS, compare, crosscheck
+        length,time = 64*KPC_CM,1.e16
+        s = np.array([1.06,1.16,2.37])
+        b = (s*1.e-11,np.ones((2,3))*2.e-11,np.ones((2,3))*3.e-11)
+        q = tuple(2*v for v in b)
+        row = dict(box_kpc=64,cell_kpc=.125,**compare(s,[.5,1.],b,q))
+        archive = deepcopy(row)
+        archive['inputs'] = [dict(snapshot_sha256=d,nmesh=512,boxlen_code=1,dx_kpc=.125,
+                                  unit_length_cm=length,unit_time_s=time) for d in RUNS['05'][1:]]
+        def check(ref):
+            return crosscheck(row,ref,'05',length,time)
+        self.assertEqual(list(check(archive).values()),[0.]*6)
+        for key in check(archive):
+            bad = deepcopy(archive)
+            bad[key] = -np.asarray(bad[key])
+            with self.assertRaises(AssertionError):
+                check(bad)
+        bad = deepcopy(archive)
+        for model in ('newtonian','qumond'):
+            bad[model+'_radial_m_s2'][0][0] += 1.e-16
+        with self.assertRaises(AssertionError):
+            check(bad)
+        with self.assertRaises(ValueError):
+            crosscheck(row,archive,'07',length,time)
+        archive['inputs'][0]['unit_time_s'] *= 10
+        with self.assertRaises(AssertionError):
+            check(archive)

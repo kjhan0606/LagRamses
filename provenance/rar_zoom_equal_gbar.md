@@ -773,3 +773,17 @@ continuum error estimates nor observational confidence intervals.
 Compare the 64 kpc baseline with the archived vertical fields before
 interpreting box or spacing changes. A difference between matched
 medians alone cannot establish a cosmological model preference.
+
+The grid runner requires the full revision followed by the job ID
+of a successful ngc2403_vertical.sbatch run at the same revision.
+The runner copies and verifies the archived sample table and checks
+the four snapshot digests against RUNS. Both 64 kpc baselines must
+pass before any larger solve. For Newtonian and QUMOND fields
+separately, compare 64 midplane values and the radial and restoring
+components at 64 radii and two heights. The maximum absolute
+difference allowed per component is 1e-18 m/s². This numerical
+replication tolerance is about 8e-9 of a0. It is a prospective
+check on two implementations of the same discrete operators.
+It does not estimate truncation error or AMR accuracy. Failure
+requires investigation before any interpretation of grid trends.
+The comparison uses ring medians and cannot test azimuthal modes.

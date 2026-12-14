@@ -52,9 +52,12 @@ def compare(s,heights,b,q):
     if fits["with_vertical"]["min_component_error_m_s2"]+1.e-12*np.max(abs(target))<lower.max():
         raise ValueError("Inconsistent spherical fit")
     shape = shape_floor(s,mid,s*t,np.asarray(heights)[:,None],radial,vertical,matched=True)
-    return dict(constant_shape=shape,spherical_radii_kpc=s.tolist(),heights_kpc=list(heights),cylindrical_radii_kpc=(s*t).tolist(),
+    components = {}
+    for name,values in (("newtonian",b),("qumond",q)):
+        for key,value in zip(("midplane","radial","restoring"),values,strict=True):
+            components[f"{name}_{key}_m_s2"] = value.tolist()
+    return dict(**components,constant_shape=shape,spherical_radii_kpc=s.tolist(),heights_kpc=list(heights),cylindrical_radii_kpc=(s*t).tolist(),
                 midplane_excess_m_s2=mid.tolist(),even_radial_excess_m_s2=radial.tolist(),
-                newtonian_restoring_m_s2=b[2].tolist(),qumond_restoring_m_s2=q[2].tolist(),
                 vertical_excess_m_s2=vertical.tolist(),spherical_vertical_m_s2=(p*mid).tolist(),
                 vertical_residual_m_s2=residual.tolist(),pair_error_floor_m_s2=lower.tolist(),fits=fits)
 
