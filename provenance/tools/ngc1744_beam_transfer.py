@@ -80,7 +80,9 @@ def transfer(points,flux,planes,morph,report,cov,flow=None,fields=None):
             for name,values in (("outside",edge),("qumond",missing["qumond"]),("control",missing[control])):
                 part = values[:,rings]
                 row[name+"_max_unusable_flux_fraction"] = float(part.max()) if np.isfinite(part).all() else None
-            for key,label in (("false_accel_m_s2","accel_m_s2"),("los_sum_kms","los_kms")):
+            for key,label in (("false_accel_m_s2","accel_m_s2"),
+                              ("centered_accel_m_s2","centered_accel_m_s2"),
+                              ("los_sum_kms","los_kms")):
                 before = q0[key]-c0[key] if q0["complete"] and c0["complete"] else None
                 after = q1[key]-c1[key] if q1["complete"] and c1["complete"] else None
                 row["qumond_smoothed_"+label] = q1[key]
@@ -101,7 +103,7 @@ def compare_baseline(rows):
             baseline[key] = row
     for row in rows:
         cold = baseline[row["morphology"],row["control"],row["middle_kpc"]]
-        for metric in ("accel_m_s2","los_kms"):
+        for metric in ("accel_m_s2","centered_accel_m_s2","los_kms"):
             for field in ("qumond_smoothed","control_smoothed","smoothed_gap"):
                 label = field+"_"+metric
                 current, reference = row[label],cold[label]

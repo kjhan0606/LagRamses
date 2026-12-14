@@ -28,8 +28,28 @@ def propagate(mu, valid, cov):
     squared = linear*scale*np.array([1.,-1.])[:,None,None]
     linear = linear.reshape(keep.sum(),size)
     squared = squared.reshape(keep.sum(),size)
-    return dict(triplets_kpc=RADII[indices[keep]], **moments(
+    result = dict(triplets_kpc=RADII[indices[keep]], **moments(
         np.where(valid,mu,0.),cov,linear,squared))
+
+    # Overlapping triplets have different sample means. Project both
+    # sides of every cross-covariance block, preserving shared samples.
+    n = int(keep.sum())
+    width = shape[0]*indices.shape[1]*shape[2]
+    ids = np.arange(size).reshape(shape)[:,indices[keep],:].transpose(1,0,2,3).reshape(n,width)
+    block = cov[np.ix_(ids.ravel(),ids.ravel())].reshape(n,width,n,width)
+    block = block-block.mean(axis=1,keepdims=True)
+    block -= block.mean(axis=3,keepdims=True)
+    sample = mu[ids]
+    rows = np.arange(n)[:,None]
+    s = squared[rows,ids]
+    jac = 2*s*(sample-sample.mean(axis=1,keepdims=True))
+    # The LOS contrast already annihilates a common offset.
+    result.update(
+        centered_accel_bias=np.einsum("ia,iaia->i",s,block),
+        centered_accel_cov2=np.einsum("ia,iajb,jb->ij",jac,block,jac),
+        centered_accel_cov4=2*np.einsum("ia,iajb,jb->ij",s,block*block,s),
+        los_centered_accel_cov=np.einsum("ia,iajb,jb->ij",linear[rows,ids],block,jac))
+    return result
 
 
 def beam_covariance(points, beam, weights):

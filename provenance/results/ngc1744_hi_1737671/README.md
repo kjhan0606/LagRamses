@@ -135,3 +135,32 @@ The [software tests](../../../tests/test_ngc1744_zoom_transfer.py)
 cover harmonic rotation, vertical flow, flux weighting, unsupported
 apertures and an end-to-end synthetic tracer with the archived beam
 metadata. They use no measured velocity map or evolved galaxy.
+
+### Sensitivity to the velocity zero point
+
+For each complete triplet, `centered_accel_m_s2` subtracts the mean of
+its 66 line-of-sight velocities before forming the signed difference of
+squares. It uses the same projection factors, radii and contrast weights
+as `false_accel_m_s2`. One additive velocity error cancels exactly.
+Spatially varying velocity errors, an incorrect sky centre and streaming
+can remain. Incomplete triplets have no estimate. Both versions are
+retained for the beam experiment and the synthetic zoom observation.
+
+This subtraction also removes physical information. For example, if all
+pairs have speeds +70 and −60 km/s the centred statistic vanishes despite
+a nonzero uncentred contrast. In general the subtracted term depends on
+the difference of the two speeds, so a spherical halo can influence the
+result even if its direct contribution to the squared-speed difference
+cancels. Use this as a diagnostic of sensitivity to the systemic velocity.
+The prespecified LOS sum remains the primary test.
+
+With fixed flux and mask, each triplet has its own mean subtraction
+matrix P = I − 11ᵀ/66, where 1 denotes the vector of ones. For Gaussian
+velocity noise, the covariance block between triplets i and j becomes
+P Cᵢⱼ P. For noise amplitude s the bias is s² times `centered_accel_bias`
+and the covariance is s² times `centered_accel_cov2` plus s⁴ times
+`centered_accel_cov4`. The cross covariance with the original LOS sum
+is s² times `los_centered_accel_cov`. The [synthetic checks](../../tools/test_ngc1744_noise.py)
+compare these expressions with direct Gaussian quadrature at two noise
+amplitudes, including shared rings and a missing aperture. No observed
+velocity enters these checks.

@@ -57,7 +57,14 @@ def contrasts(los, delta):
     indices, weights = contrast_weights(np.log10(RADII),2)
     for idx,w in zip(indices,weights,strict=True):
         valid = np.isfinite(diff[idx]).all()
-        yield dict(inner_kpc=RADII[idx[0]],middle_kpc=RADII[idx[1]],outer_kpc=RADII[idx[2]],
+        centered = None
+        if valid:
+            # Remove one common zero point per triplet before squaring.
+            pair = los[:,idx]
+            a,b = pair-pair.mean()
+            radial = np.mean((a-b)*(a+b)/PROJECTION**2,axis=1)
+            centered = float(w@(radial*1.e6/(RADII[idx]*M_PER_KPC)))
+        yield dict(centered_accel_m_s2=centered,inner_kpc=RADII[idx[0]],middle_kpc=RADII[idx[1]],outer_kpc=RADII[idx[2]],
                    vsys_offset_kms=delta,complete=bool(valid),
                    false_accel_m_s2=float(w@diff[idx]) if valid else None,
                    los_sum_kms=float(w@summed[idx]) if valid else None)

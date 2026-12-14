@@ -51,7 +51,7 @@ class Transfer(unittest.TestCase):
         self.assertAlmostEqual(result["sampling"]["circular_max_unsupported_light_fraction"],.25)
         self.assertIsNone(result["triplets"][0]["los_sum_kms"]["gas_minus_circular_beam"])
         for row in result["triplets"]:
-            for key in ("los_sum_kms","false_accel_m_s2"):
+            for key in ("los_sum_kms","false_accel_m_s2","centered_accel_m_s2"):
                 self.assertAlmostEqual(row[key]["gas_beam"],0.)
                 self.assertAlmostEqual(row[key]["gas_beam_shift"],0.)
         self.assertAlmostEqual(result["triplets"][-1]["los_sum_kms"]["gas_minus_circular_beam"],0.)

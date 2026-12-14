@@ -88,7 +88,7 @@ def diagnostic(snapshot, points, flux, cov, **geometry):
     for group in zip(*curves.values(),strict=True):
         values = dict(zip(curves,group,strict=True))
         row = {k:float(group[0][k]) for k in ("inner_kpc","middle_kpc","outer_kpc")}
-        for field in ("false_accel_m_s2","los_sum_kms"):
+        for field in ("false_accel_m_s2","centered_accel_m_s2","los_sum_kms"):
             v = {name:record[field] for name,record in values.items()}
             def diff(x,y):
                 return None if v[x] is None or v[y] is None else v[x]-v[y]

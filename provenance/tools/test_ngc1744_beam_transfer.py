@@ -59,7 +59,7 @@ class BeamTransferTest(unittest.TestCase):
     def test_baseline_keeps_invalid_pressure_rows(self):
         from ngc1744_beam_transfer import compare_baseline
         row = dict(morphology="resolved",control="nfw",middle_kpc=1.,sigma_kms=0.,radial_kms=0.)
-        for metric in ("accel_m_s2","los_kms"):
+        for metric in ("accel_m_s2","centered_accel_m_s2","los_kms"):
             for field in ("qumond_smoothed","control_smoothed","smoothed_gap"):
                 row[field+"_"+metric] = 1.
         perturbed = dict(row,sigma_kms=8.,smoothed_gap_los_kms=None,qumond_smoothed_accel_m_s2=3.)
