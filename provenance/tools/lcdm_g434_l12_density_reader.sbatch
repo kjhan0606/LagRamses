@@ -32,6 +32,12 @@ metal=.false.
 analysis_inputs=()
 layout_args=()
 control_args=()
+element_args=()
+if [[ "${1:-}" == --enclosing-z99-primordial ]]; then
+    [[ "$#" == 4 ]]
+    element_args=(--primordial)
+    set -- --enclosing-z99-metal "$2" "$3" "$4"
+fi
 if [[ "${1:-}" == --enclosing-z99-metal ]]; then
     [[ "$#" == 4 && "$4" =~ ^[1-9][0-9]*$ ]]
     control=$base/runs/lcdm_g434_l12_enclosing_z99_thermal_$4
@@ -84,7 +90,7 @@ elif [[ "$#" -eq 3 && "$1" =~ ^--enclosing(-detail|-thermal|-z99|-z99-thermal|-z
         fi
     fi
 elif [[ "$#" -ne 0 ]]; then
-    printf 'usage: %s [--coverage FULL_GIT_REVISION | {--enclosing|--enclosing-detail|--enclosing-thermal|--enclosing-z99|--enclosing-z99-thermal|--enclosing-z99-metal} FULL_GIT_REVISION IC_OR_AUDIT_JOB_ID [THERMAL_JOB_ID_FOR_METAL]]\n' "$0" >&2
+    printf 'usage: %s [--coverage FULL_GIT_REVISION | {--enclosing|--enclosing-detail|--enclosing-thermal|--enclosing-z99|--enclosing-z99-thermal|--enclosing-z99-metal|--enclosing-z99-primordial} FULL_GIT_REVISION IC_OR_AUDIT_JOB_ID [THERMAL_JOB_ID_FOR_METAL]]\n' "$0" >&2
     exit 2
 fi
 if [[ "$#" -gt 0 ]]; then
@@ -92,6 +98,7 @@ if [[ "$#" -gt 0 ]]; then
     test "$(git -C "$repo" rev-parse "$reader_revision^{commit}")" = "$reader_revision"
     cmp "$0" <(git -C "$repo" show "$reader_revision:provenance/tools/lcdm_g434_l12_density_reader.sbatch")
 fi
+if (( ${#element_args[@]} )); then run_name=lcdm_g434_l12_enclosing_z99_primordial; fi
 root=$base/runs/${run_name}_${SLURM_JOB_ID:?}
 
 module purge
@@ -165,7 +172,11 @@ fi
 
 if [[ "$metal" == .true. ]]; then
     git -C "$repo" show "$reader_revision:provenance/tools/lcdm_g434_metal_layout.py" > "$root/lcdm_g434_metal_layout.py"
-    python3 -B "$root/lcdm_g434_metal_layout.py" "$root" "$ic"
+    python3 -B "$root/lcdm_g434_metal_layout.py" "$root" "$ic" "${element_args[@]}"
+    if (( ${#element_args[@]} )); then
+        (cd "$root" && sha256sum ic{8,9,10,11,12}/ic_pvar_0000{2,3} > primordial.sha256)
+        analysis_inputs+=(primordial.sha256)
+    fi
     analysis_inputs+=(lcdm_g434_metal_layout.py)
 else
     for level in 8 9 10 11 12; do
@@ -276,6 +287,10 @@ fi
 if [[ "$metal" == .true. ]]; then
     echo 'metal=reader default; passive mask in slot 18; no stellar or AGN sources' >> "$root/output_policy.txt"
 fi
+if (( ${#element_args[@]} )); then
+    (cd "$root" && sha256sum -c --status primordial.sha256)
+    echo 'primordial_mass_fractions=0.76,0.24; slots=7,8' >> "$root/output_policy.txt"
+fi
 printf 'minimum_free_bytes=536870912000\nfree_bytes_before=%s\n' "$free_bytes" >> "$root/output_policy.txt"
 (cd "$root" && sha256sum ramses_final3d effective.nml template.nml.in job.sbatch solver_revision.txt \
     effective_namelist_path.txt output_policy.txt ic_source.txt selected_inputs.sha256 "${analysis_inputs[@]}" > inputs.sha256)
@@ -323,8 +338,9 @@ for level in 8 9 10 11 12; do
 done > "$root/density_floor_final_pass.txt"
 analysis_artifacts=()
 if [[ "$metal" == .true. ]]; then
-    python3 -B "$root/lcdm_g434_metal_layout.py" "$root" > "$root/metal_layout.txt"
+    python3 -B "$root/lcdm_g434_metal_layout.py" "$root" "${element_args[@]}" > "$root/metal_layout.txt"
     analysis_artifacts+=(metal_layout.txt)
+    if (( ${#element_args[@]} )); then (cd "$root" && sha256sum -c --status primordial.sha256); fi
 fi
 if (( detailed )); then
     (cd "$root" && env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python3 -B \
@@ -337,7 +353,7 @@ if (( early_start )); then
     analysis_artifacts+=(reader_density_check.json)
     if (( thermal )); then
         env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python3 -B "$root/lcdm_g434_thermal_pair.py" "$root" "${layout_args[@]}" > "$root/thermal_pair.json"
-        env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python3 -B "$root/lcdm_g434_metal_pair.py" "$root" "${control_args[@]}" > "$root/scalar_inventory.json"
+        env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python3 -B "$root/lcdm_g434_metal_pair.py" "$root" "${control_args[@]}" "${element_args[@]}" > "$root/scalar_inventory.json"
         analysis_artifacts+=(thermal_pair.json scalar_inventory.json)
     fi
 fi

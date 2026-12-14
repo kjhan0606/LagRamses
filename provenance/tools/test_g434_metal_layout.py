@@ -1,8 +1,9 @@
 from pathlib import Path
+import struct
 import tempfile
 import unittest
 
-from lcdm_g434_metal_layout import FIELDS, LEVELS, stage, verify
+from lcdm_g434_metal_layout import FIELDS, LEVELS, stage, verify, primordial_files
 
 
 class MetalLayoutTest(unittest.TestCase):
@@ -44,3 +45,41 @@ class MetalLayoutTest(unittest.TestCase):
                     log+" Reading file ic10/ic_pvar_00013\n"):
             with self.assertRaises(ValueError):
                 verify(bad)
+
+    def test_primordial_planes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            template = folder/"ic_refmap"
+            header = struct.pack("<4i9fi",48,2,3,4,*range(9),48)
+            original = header+struct.pack("<i6fi",24,*range(6),24)*4
+            for bad in (original[:-1],original.replace(header[:4],b"abcd",1)):
+                template.write_bytes(bad)
+                with self.assertRaises(ValueError):
+                    primordial_files(folder)
+            template.write_bytes(original)
+            primordial_files(folder)
+            self.assertEqual(template.read_bytes(),original)
+            for slot,fraction in ((2,.76),(3,.24)):
+                payload = (folder/f"ic_pvar_{slot:05d}").read_bytes()
+                self.assertEqual(payload[:56],header)
+                self.assertEqual(len(payload),len(original))
+                for plane in struct.iter_unpack("<i6fi",payload[56:]):
+                    self.assertEqual(plane[0],24)
+                    self.assertEqual(plane[-1],24)
+                    for x in plane[1:-1]:
+                        self.assertAlmostEqual(x,fraction)
+            with self.assertRaises(FileExistsError):
+                primordial_files(folder)
+
+    def test_primordial_reads(self):
+        log = "nvar=18) imetal=6 ichem=7\n"
+        for level in LEVELS:
+            base = f"ic{level}/ic_pvar_"
+            log += (f"File {base}00001 not found\n" + "".join(
+                f"Reading file {base}{n:05d}\n" for n in (2,3,13)))*2
+        verify(log,True)
+        for bad in (log.replace("00002","00003",1),log.replace("00003","00001",1)):
+            with self.assertRaises(ValueError):
+                verify(bad,True)
+        with self.assertRaises(ValueError):
+            verify(log)

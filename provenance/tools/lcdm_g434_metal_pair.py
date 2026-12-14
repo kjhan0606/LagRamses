@@ -15,7 +15,7 @@ def initial_particles(log, leaves):
     return {int(r):int(n) for n,_,r in ranks}
 
 
-def inventory(log, metal, leaves):
+def inventory(log, metal, leaves, primordial=False):
     # diag_eint.f90 writes 3 header values, 18 hydro integrals and 12 counts/masses.
     pattern = r"RAR_GLOBAL_INVENTORY_V1\s*(before_cooling|after_cooling)\s+"
     parts = re.split(pattern, log)
@@ -46,7 +46,14 @@ def inventory(log, metal, leaves):
     fraction = before[8]/before[3] if metal else None
     if metal and not math.isclose(fraction,1e-50,rel_tol=1e-6):
         raise ValueError("Global metal fraction inconsistent with the reader default")
-    return dict(step=before[0],aexp=before[1],gas_mass_code=before[3],
+    elements = [mass/before[3] for mass in before[9:20]] if metal else None
+    if primordial:
+        if (not metal or not math.isclose(elements[0],.76,rel_tol=1e-6)
+                or not math.isclose(elements[1],.24,rel_tol=1e-6)
+                or any(abs(x)>1e-40 for x in elements[2:])):
+            raise ValueError("Unexpected primordial H/He or heavy element masses")
+    return dict(element_fractions_slots_7_to_17=elements,primordial_checked=primordial,
+                step=before[0],aexp=before[1],gas_mass_code=before[3],
                 dm_count=int(before[22]),dm_mass_code=before[23],
                 dm_mass_relative_error=before[23]/expected_dm-1.,
                 mask_mass_code=tracer,metal_fraction=fraction,
@@ -82,13 +89,13 @@ def clocks(log):
     return entries
 
 
-def report(root, reference=None):
+def report(root, reference=None, *, primordial=False):
     def load(folder,name):
         return json.loads((folder/name).read_text())
     log = (root/"run.log").read_text()
     reader = load(root,"reader_density_check.json")
     leaves = sum(r["leaves"] for r in reader["levels"])
-    result = dict(inventory=inventory(log,reference is not None,leaves),fine_steps=clocks(log),
+    result = dict(inventory=inventory(log,reference is not None,leaves,primordial),fine_steps=clocks(log),
                   initial_dm_by_rank=initial_particles(log,leaves))
     if reference is not None:
         for name in ("solver_revision.txt","selected_inputs.sha256","baseline.nml","ic_source.txt"):
@@ -111,4 +118,7 @@ def report(root, reference=None):
 
 
 if __name__=="__main__":
-    print(json.dumps(report(*map(Path,sys.argv[1:])),indent=2,allow_nan=False))
+    primordial = "--primordial" in sys.argv
+    if primordial:
+        sys.argv.remove("--primordial")
+    print(json.dumps(report(*map(Path,sys.argv[1:]),primordial=primordial),indent=2,allow_nan=False))

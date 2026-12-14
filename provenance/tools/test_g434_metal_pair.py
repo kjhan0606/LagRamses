@@ -43,6 +43,17 @@ class PairTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"changed the particle"):
             inventory(log(True).replace(" 50 50 "," 50 49 ",1),True,50)
 
+    def test_primordial_inventory(self):
+        raw = log(True)
+        data = raw.replace("1e-50 0.0 0.0 0.0", "1e-50 0.76 0.24 0.0")
+        result = inventory(data, True, 50, primordial=True)
+        self.assertEqual(result["element_fractions_slots_7_to_17"], [.76,.24]+[0.]*9)
+        self.assertTrue(result["primordial_checked"])
+        for bad in (raw, data.replace("0.76 0.24","0.24 0.76"),
+                    data.replace("0.24 0.0","0.24 0.1"),data.replace("0.76","0.75",1)):
+            with self.assertRaises(ValueError):
+                inventory(bad, True, 50, primordial=True)
+
     def test_mask_in_metal_slot(self):
         with self.assertRaises(ValueError):
             inventory(log(False),True,50)

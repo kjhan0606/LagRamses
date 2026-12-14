@@ -421,3 +421,39 @@ At z = 0 the flux terms are −8 and −2R in squared speed units. The
 prescribed inward force balances the full spatial sum. The test
 recovers its bend on unequal spacings and checks missing gradients.
 It uses no evolved Group 434 gas.
+
+### Explicit primordial hydrogen and helium
+
+The archived reader 1746923 selected legacy feedback. In
+[the pinned source](https://github.com/kjhan0606/LagRamses/blob/d6a7f13/patch/lagRamses/init_flow_fine.f90#L126-L168)
+the legacy branch discovers the H and He indices from the yield table.
+Without that table both indices remain −1. The default 0.76 and 0.24
+assignments then cannot initialize the two fields. This observation
+concerns passive element storage. It does not establish an error in
+the equilibrium cooling tables or the adiabatic reader.
+
+After a verified thermal control, the optional reader invocation
+`--enclosing-z99-primordial REV 1746560 THERMAL_JOB_ID` uses the metal
+settings and supplies explicit H and He fractions. The slot order
+follows the native eleven-element convention for this diagnostic.
+Separate authorization is required for this job. The metal-only
+control remains available. Compare against that control as well to
+isolate the effect of supplying H and He from that of enabling metals.
+
+The [layout tool](../../tools/lcdm_g434_metal_layout.py) copies the
+48-byte extended header payload and both record markers from each
+verified refinement map. It writes single-precision constant planes
+to passive files 2 and 3 in new run directories only. The five source
+file sizes on Grammar imply 1,363,494,480 additional bytes for both
+species together. No snapshots or backups are scheduled. The mask
+remains in passive file 13. The runner checks the ten file hashes
+before and after execution and the read sequence on each level.
+
+The [inventory](../../tools/lcdm_g434_metal_pair.py) reports gas-normalized
+integrals for slots 7 through 17 in both metal modes. In primordial
+mode it checks H and He to relative tolerance 1e-6 and requires the
+other nine absolute fractions to be at most 1e-40. The total metal
+floor in slot 6 is tracked separately. These global checks cannot
+prove cellwise composition or enrichment. Synthetic tests cover file
+layout, repeated reads, swapped species, unexpected heavy elements and
+changed abundances. No primordial reader result is available yet.
