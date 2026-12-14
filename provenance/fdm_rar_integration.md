@@ -267,3 +267,27 @@ the wave from the analytic mode potentials, verifies both ratios and
 rejects reversal of the gas z momentum at fixed density and power.
 No native execution of the coherent case has been verified. The two
 prescribed modes do not provide cosmological transfer functions.
+
+### Signed lagCAMB input diagnostic
+
+lagCAMB 3b14e83335e1a7aa01c2b76f9a581f8a60e966b8 exports signed_z{99,49,19}.npz
+for the pure FDM branch of the linear transfer check. Require COMPLETE
+and verify artifacts.sha256 before using any real table. The exporter
+multiplies transfer columns by q² once (flat geometry, q in inverse Mpc).
+[prepare_fdm_signed.py](../tests/prepare_fdm_signed.py) takes a fresh run
+directory and one table. The two cosine modes use the phase offsets
+above, interpolating signed dimensionless values linearly in ln k.
+For each species the velocity sine coefficient is −aH V/k in km/s
+per unit curvature amplitude. One common scale sets the peak input
+coefficient to 0.001 km/s. The GRAFIC c fields represent FDM only.
+The total density uses the 0.022 and 0.12 physical density weights.
+
+The fixture tests signs, units and relative amplitudes only. Synchronous
+densities and Newtonian velocities are restricted to subhorizon modes.
+The flat matter plus Lambda header omits the radiation term in the
+lagCAMB expansion rate. No primordial power normalization, gauge
+conversion or evolution consistency is claimed. Do not pair with the
+older 67.36 km/s/Mpc namelist or hard-coded coherent readback amplitudes.
+A native test needs a matching H0=67 header, scale factor, cosmology,
+output policy and readback against signed_modes.json. Only synthetic
+Python round trips have been checked.
