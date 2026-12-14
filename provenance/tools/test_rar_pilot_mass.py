@@ -10,6 +10,8 @@ class PilotMass(unittest.TestCase):
     def test_negative_shell(self):
         a = fit([1,4],[0,0],[100,20],[1,1])
         self.assertAlmostEqual(a["minimum"],20.)
+        self.assertAlmostEqual(a["ordering_cost"],20.)
+        self.assertEqual(a["independent_ring_minimum"],0.)
         self.assertEqual(a["controlling_radii_kpc"],[1.,4.])
         np.testing.assert_allclose(a["scaled_GM_kpc_kms2"],[6400,6400])
         b = fit([1,4],[0,0],[100,20],[2,1])
@@ -23,6 +25,11 @@ class PilotMass(unittest.TestCase):
         self.assertEqual(fit([1],[10],[8],[1],(.5,2.))["minimum"],0.)
         self.assertAlmostEqual(fit([1],[10],[8],[1])["minimum"],2.)
         self.assertEqual(fit([1,2],[10,5],[10,8],[1,1])["minimum"],0.)
+
+    def test_baryon_floor_only(self):
+        out = fit([1,2],[10,10],[3,12],[1,1],(.81,1.21))
+        self.assertAlmostEqual(out["independent_ring_minimum"],6.)
+        self.assertAlmostEqual(out["ordering_cost"],0.)
 
     def test_independent_linear_program(self):
         rng = np.random.default_rng(2403)

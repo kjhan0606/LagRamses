@@ -242,3 +242,36 @@ has no assigned significance. Streaming, an asymmetric halo or a poorly
 measured gas distribution can also produce a mismatch. The signed
 velocity contrast remains the primary statistic. No observed NGC 1744
 velocity or evolved zoom output entered the software tests.
+
+### Separating angular mismatch from radial mass ordering
+
+Astra 6.3 recommended a nested comparison before opening the observed
+velocity field. An angular mismatch on one ring can set the worst
+velocity error even if the mass ordering across rings is irrelevant.
+The [calculation](../../tools/ngc1744_halo_bound.py) now minimizes the
+error twice. Both fits use the same complete rings, sign, projection and
+baryonic field. Each fits a single systemic velocity across all rings and
+one nonnegative enclosed mass per ring. Only the second fit allows
+enclosed mass to decrease with radius. The two optima can occur at
+different systemic velocities. The relaxed fit is a mathematical control
+and can imply negative shell masses.
+
+The original error bounds remain at the top level of each supported
+case. The relaxed fit appears under independent_ring_masses. For ordered
+bounds [L, U] and relaxed bounds [l, u], ordering_cost_kms encloses the
+extra velocity correction between max(0, L − u) and max(0, U − l).
+A positive numerical separation requires L > u with a roundoff guard
+of 1e-10 km/s. A zero lower bound leaves the ordering penalty unresolved.
+A large angular discrepancy can mask a smaller radial discrepancy even
+when the two optima agree. The penalty measures only the additional
+maximum error. It neither locates a unique shell nor establishes the
+significance of a difference between gravity models.
+
+In [synthetic controls](../../tools/test_ngc1744_halo_bound.py), angular
+scatter alone requires 10 km/s in both fits. Opposite velocity offsets
+on two rings require 5 km/s in both. The declining enclosed mass example
+at 1 and 4 kpc requires 20 km/s with the physical mass constraint and
+zero without it. A truncated search with overlapping bounds gives no
+positive identification. The cosmological question remains how often
+halo shape and gas motions produce an apparent ordering penalty under
+the same observational procedure in evolved hydrodynamic discs.

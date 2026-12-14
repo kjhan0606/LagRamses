@@ -87,3 +87,16 @@ the earlier shape measurements. The minimum correction carries no joint
 confidence level. A feasible mass sequence need not follow a cosmological
 halo population or admit a stable phase-space distribution. Warps,
 pressure support and correlated errors remain separate uncertainties.
+
+### Contribution from the baryonic speed floor
+
+For the deprojected pilot tables, relaxing mass ordering allows any
+speed at least sqrt(t) b at each ring. The smallest common t in the
+geometry range minimizes every floor simultaneously. The relaxed optimum
+is max over rings of max(0, sqrt(t_min) b − V) / s. We report the value
+as independent_ring_minimum and subtract it from the ordered minimum
+to obtain ordering_cost in the same units. A high baryonic speed alone
+can require a velocity correction even for a single ring. The subtraction
+isolates the extra maximum correction imposed by radial ordering. The
+[corresponding angular test](../ngc1744_hi_1737671/README.md#separating-angular-mismatch-from-radial-mass-ordering)
+also retains a shared systemic velocity and all sightlines on each ring.

@@ -56,7 +56,13 @@ def fit(radius, baryon, speed, scale, geometry=(1.,1.)):
     low = np.r_[r*(np.maximum(v-upper*s,0.)**2-t*b**2),0.]
     high = r*((v+upper*s)**2-t*b**2)
     k = np.argmin(high[j]-low[i])
+    # With independent nonnegative masses each ring can reach every
+    # speed above sqrt(t)*b. The smallest t minimizes all floors together.
+    relaxed = float(np.max(np.maximum(0.,np.sqrt(geometry[0])*b-v)/s))
+    if relaxed>upper+1.e-7:
+        raise ValueError("Inconsistent relaxed halo minimum")
     return dict(minimum=upper,geometry_interval=bounds,geometry_factor=t,
+                independent_ring_minimum=relaxed,ordering_cost=max(0.,upper-relaxed),
                 controlling_radii_kpc=None if upper==0 else
                 [None if i[k]<0 else float(r[i[k]]),float(r[j[k]])],
                 scaled_GM_kpc_kms2=mass.tolist(),fitted_speed_kms=witness.tolist(),

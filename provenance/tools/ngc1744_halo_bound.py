@@ -6,8 +6,8 @@ import numpy as np
 from ngc1744_beam_null import M_PER_KPC, PROJECTION, RADII
 
 
-def bound(los, baryons, radii, projection, *, tolerance=.001, limit=512):
-    """Enclose the optimum over systemic velocity and ordered G M(<R)."""
+def bound(los, baryons, radii, projection, *, tolerance=.001, limit=512, ordered=True):
+    """Enclose the optimum over systemic velocity and nonnegative G M(<R), optionally ordered."""
     r = np.asarray(radii,float)
     p = np.asarray(projection,float)
     u = np.asarray(los,float)
@@ -23,7 +23,11 @@ def bound(los, baryons, radii, projection, *, tolerance=.001, limit=512):
     sign = np.array([1.,-1.])[:,None,None]
     r = r[:,None]
     b = g*r*M_PER_KPC/1e6
-    minimum = np.maximum.accumulate(np.maximum(0.,(-b).max(axis=(0,2))*r[:,0]))
+    def least_mass(floor):
+        m = np.maximum(0.,floor)
+        return np.maximum.accumulate(m) if ordered else m
+
+    minimum = least_mass((-b).max(axis=(0,2))*r[:,0])
     def predict(m):
         return sign*p*np.sqrt(np.maximum(0.,b+m[:,None]/r))
 
@@ -38,7 +42,7 @@ def bound(los, baryons, radii, projection, *, tolerance=.001, limit=512):
             e = (hi+lo)/2
             lower = ((np.maximum(0.,w-e)/p)**2-b)*r
             upper = (((w+e)/p)**2-b)*r
-            candidate = np.maximum.accumulate(np.maximum(0.,lower.max(axis=(0,2))))
+            candidate = least_mass(lower.max(axis=(0,2)))
             if np.all(w+e>=0) and np.all(candidate<=upper.min(axis=(0,2))):
                 hi,mass = e,candidate
             else:
@@ -74,6 +78,21 @@ def bound(los, baryons, radii, projection, *, tolerance=.001, limit=512):
                 feasible_GM_kpc_kms2=mass.tolist(),interval_splits=splits)
 
 
+def ordering_cost(los, baryons, radii, projection, **settings):
+    """Hold the common-velocity constraint fixed while relaxing only shell positivity."""
+    full = bound(los,baryons,radii,projection,**settings)
+    free = bound(los,baryons,radii,projection,ordered=False,**settings)
+    # The fitted systemic velocity can differ, but each fit uses a single
+    # zero point for every pair and ring. Compare optima, not fitted profiles.
+    if free["lower_kms"]>full["upper_kms"]+1.e-10:
+        raise ValueError("Inconsistent nested halo objectives")
+    lo = max(0.,full["lower_kms"]-free["upper_kms"])
+    hi = max(0.,full["upper_kms"]-free["lower_kms"])
+    return dict(full,independent_ring_masses=free,
+                ordering_cost_kms=dict(lower=lo,upper=hi,
+                    resolved_positive=bool(lo>1.e-10)))
+
+
 def forecast(complete, baryons, predictions):
     """Use the flux mask alone to register identical rings in every scenario."""
     if complete.shape!=(len(RADII),) or complete.dtype!=bool:
@@ -86,6 +105,6 @@ def forecast(complete, baryons, predictions):
         elif not all(np.isfinite(v[:,complete]).all() for v in (values,baryons)):
             row["status"] = "unsupported"
         else:
-            row.update(bound(values[:,complete],baryons[:,complete],RADII[complete],PROJECTION))
+            row.update(ordering_cost(values[:,complete],baryons[:,complete],RADII[complete],PROJECTION))
         report["cases"].append(row)
     return report

@@ -1,7 +1,7 @@
 import unittest
 import numpy as np
 
-from ngc1744_halo_bound import bound, forecast, M_PER_KPC, PROJECTION, RADII
+from ngc1744_halo_bound import bound, forecast, ordering_cost, M_PER_KPC, PROJECTION, RADII
 
 
 class HaloBound(unittest.TestCase):
@@ -52,6 +52,38 @@ class HaloBound(unittest.TestCase):
             self.assertEqual(out["status"],"bounded")
         # A negative fitted halo mass would be needed to offset the baryons.
         self.check(u*0.,g+100.*1.e6/(M_PER_KPC*np.array([[1.],[2.]])),np.array([1.,2.]),[1.],10.)
+
+    def test_ordering_only(self):
+        u = np.array([[[100.],[20.]],[[-100.],[-20.]]])
+        for offset in (0.,900.):
+            result = ordering_cost(u+offset,np.zeros_like(u),[1.,4.],[1.])
+            free = result["independent_ring_masses"]
+            self.assertLessEqual(free["upper_kms"],.001)
+            self.assertGreater(free["feasible_GM_kpc_kms2"][0],free["feasible_GM_kpc_kms2"][1])
+            cost = result["ordering_cost_kms"]
+            self.assertTrue(cost["resolved_positive"])
+            self.assertLessEqual(cost["lower"],20.)
+            self.assertGreaterEqual(cost["upper"],20.)
+            self.assertLessEqual(cost["upper"]-cost["lower"],.002)
+
+    def test_no_ordering_penalty_for_angular_or_velocity_mismatch(self):
+        # A common zero point cannot remove the angular scatter in the
+        # first example or the opposite ring offsets in the second.
+        angular = np.array([[[70.,90.],[70.,90.]],[[-70.,-90.],[-70.,-90.]]])
+        offsets = np.array([[[75.],[85.]],[[-85.],[-75.]]])
+        for u,e in ((angular,10.),(offsets,5.)):
+            result = ordering_cost(u,np.zeros_like(u),[1.,2.],np.ones(u.shape[-1]))
+            self.assertAlmostEqual(result["upper_kms"],e,delta=.001)
+            self.assertAlmostEqual(result["independent_ring_masses"]["upper_kms"],e,delta=.001)
+            self.assertFalse(result["ordering_cost_kms"]["resolved_positive"])
+            self.assertLessEqual(result["ordering_cost_kms"]["upper"],.002)
+
+    def test_unresolved_when_bounds_overlap(self):
+        u = np.array([[[100.],[20.]],[[-100.],[-20.]]])
+        u[1] *= .3
+        result = ordering_cost(u,np.zeros_like(u),[1.,4.],[1.],limit=1)
+        self.assertEqual(result["status"],"loose_bounds")
+        self.assertFalse(result["ordering_cost_kms"]["resolved_positive"])
 
     def test_flux_mask(self):
         ok = np.zeros(len(RADII),bool)
