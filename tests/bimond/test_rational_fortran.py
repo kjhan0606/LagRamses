@@ -64,6 +64,44 @@ class Kernel(unittest.TestCase):
         phi,d = np.fromfile(case/"fields").reshape((8,8,8,2),order="F").transpose(3,0,1,2)
         return phi,d
 
+    def test_endpoint_gravity(self):
+        from canonical_step import advance
+        from rational_reference import fourth_order_force
+        from verify_bimond_two_sector import deposit, interpolate
+        from itertools import count
+        calls = count()
+        def gravity(t,x):
+            densities = [deposit(q,np.array([.01]),8) for q in x]
+            phi,d = self.kernel(next(calls),*densities,.01)
+            return np.stack([interpolate(q,fourth_order_force(v,1/8))
+                             for q,v in zip(x,(phi,phi-d),strict=True)])
+
+        def static(t,x):
+            return (1.,1.),np.zeros_like(x)
+
+        states = []
+        for n in (1,2,4):
+            x = np.array([[[.28,.35,.41]],[[.71,.66,.59]]])
+            p = np.array([[[.11,.02,.03]],[[-.03,-.06,.01]]])
+            h = .05/n
+            for i in range(n):
+                x,p = advance(x,p,i*h,h,gravity,static)
+            states.append(np.stack([x,p]))
+        self.assertEqual(next(calls),14)
+        change = np.linalg.norm(np.diff(states,axis=0).reshape(2,2,2,-1),axis=-1)
+        self.assertTrue(np.all(change[1]>1.e-11))
+        def reference(t,x):
+            a,b = [deposit(q,np.array([.01]),8) for q in x]
+            fields = solve(a,b,1/8,.01,tol=1.e-11)
+            return np.stack([interpolate(x[0],fields.ordinary),interpolate(x[1],fields.twin)])
+
+        x = np.array([[[.28,.35,.41]],[[.71,.66,.59]]])
+        p = np.array([[[.11,.02,.03]],[[-.03,-.06,.01]]])
+        for i in range(4):
+            x,p = advance(x,p,i*h,h,reference,static)
+        np.testing.assert_allclose(states[-1],np.stack([x,p]),rtol=0,atol=1.e-10)
+        np.testing.assert_allclose(change[0]/change[1],4.,rtol=.08)
+
     def test_sector_potentials(self):
         a,b,_,_,_ = fixture(8)
         for i,(u,v,a0) in enumerate(((a,b,.25),(b,a,.25),(a,a,.25),(a,b,200.))):

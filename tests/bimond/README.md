@@ -356,3 +356,35 @@ The comparison uses linear response coefficients. The replay needs
 integrated forcing inside the interval. A live solver must approximate
 that information from force evaluations. The fixture cannot establish
 the accuracy of a live gravity update or stability of either branch.
+
+### Endpoint force test without cumulative impulses
+
+The synthetic step in canonical_step.py takes a half impulse from the
+current positions, solves the midpoint displacement with the intermediate
+momentum, then evaluates the second force at the new positions. For each
+sector use B dx/d tau = A p − S and dp/d tau = f(tau,x). The supplied
+shift S can vary in space. The implicit midpoint uses an unwrapped
+displacement and samples the shift on the periodic box. Failure of the
+fixed point iteration stops the test. The interface assumes a prescribed
+shift and momentum-independent forcing. A general geodesic in a perturbed
+metric can require additional terms.
+
+Two distinct tests keep the physics assumptions separate.
+
+* A manufactured pair uses A = 4 − tau and 1 + tau, twin shift tau and
+  twin force 2 tau. The position error falls by a factor of four on
+  halving the step. A periodic crossing checks time reversal.
+* In a static box with B = A = 1 and S = 0, two particles of mass 0.01
+  move under the positive-EH rational field with a0 = 0.01. At each
+  endpoint deposit both CIC densities, call the compiled Fortran
+  bimond_rational_grid kernel, take fourth-order potential gradients and
+  interpolate by CIC. The 8³ test over 0.05 code time uses 1, 2 and 4
+  steps. The ratio of successive position differences was 4.0008 for
+  ordinary matter and 3.9995 for twin matter. The corresponding momentum
+  ratios were 4.0122 and 4.0007. The four-step endpoint agreed with
+  the independent Python field solver within 1e-10 absolute per component.
+
+The ratios assess time integration at fixed mesh for a smooth short
+trajectory. The particle loop, deposition and interpolation run in Python.
+The kernel test supplies no expanding-background force prescription and
+does not enable cosmological two-sector evolution in lagRamses.
