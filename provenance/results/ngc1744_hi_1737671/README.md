@@ -96,3 +96,42 @@ The [synthetic tests](../../tools/test_ngc1744_sampling.py) include
 incomplete rings, ambiguous rotation with distinguishable curvature,
 a sign-limited case and recovery after adding coherent rotation.
 No measured velocities enter these tests.
+
+## Sampling a simulated disc with the fixed tracer
+
+The [zoom transfer](../../tools/ngc1744_zoom_transfer.py) accepts a
+cosmological HDF5 snapshot, r00_t00.npz, sources.json from the fine
+map preparation and a new output JSON path. It checks the tracer hash
+and distance. Use an ideal Euler gas snapshot with thermal and kinetic
+energy only. Specify the centre in fractional box coordinates, the
+Cartesian peculiar bulk velocity in km/s, a disc normal and an in-plane
+major axis. Fix these choices from the simulation before comparison.
+The major axis defines positive x, the normal crossed with x defines y,
+and the line of sight is sin(62°) y plus the signed cos(62°) normal.
+The side parameter controls the vertical projection. Positive circular
+motion recedes at positive x. Keep both side choices if unspecified.
+
+Sample the midplane at the fine tracer pixels and at the existing
+opposite sectors. The first field projects the full simulated gas
+velocity relative to the bulk. The second projects a circular speed
+from the local radial force relative to the centre. Both fields use
+the same H I brightness and the same difference of coarse and fine
+beam covariances. The calculation measures an incremental smoothing
+effect using the observed light distribution. It does not model the
+intrinsic neutral fraction, line-of-sight depth, spectral response or
+the original fine beam acting on the velocity field.
+
+The nine radial triplets retain the signed opposite-sector velocity
+sum and the apparent acceleration contrast. The latter retains the
+legacy field name `false_accel_m_s2`. Gas minus circular measures a
+kinematic difference at fixed sampling. Beam minus direct includes
+both pixel sampling and smoothing. A beam with positive weight on
+undefined circular speed loses its circular comparison. Direct gas
+and circular support are tracked separately. Sign and orientation must
+stay fixed across models. This is a controlled sampling experiment on
+a simulated disc, with no assumption that Group 434 is NGC 1744.
+
+The [software tests](../../../tests/test_ngc1744_zoom_transfer.py)
+cover harmonic rotation, vertical flow, flux weighting, unsupported
+apertures and an end-to-end synthetic tracer with the archived beam
+metadata. They use no measured velocity map or evolved galaxy.

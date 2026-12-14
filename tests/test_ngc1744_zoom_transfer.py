@@ -1,0 +1,89 @@
+"""Synthetic AMR and aperture tests without access to observed velocities."""
+import json
+import tempfile
+from pathlib import Path
+import unittest
+from unittest.mock import patch
+
+import h5py
+import numpy as np
+
+from test_rar_zoom_force_convergence import write_snapshot
+import ngc1744_zoom_transfer as zoom
+
+
+class Transfer(unittest.TestCase):
+    def test_harmonic_rotator_and_vertical_flow(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/"disc.h5"
+            write_snapshot(path,5,1.)
+            center = np.full(3,.5+.5/32)
+            with h5py.File(path,"a") as h:
+                h["header"].attrs.update(gamma=5/3,boxlen_ini=.032)
+                group = h.create_group("hydro/level_5")
+                x,y = [.5-h[f"gravity/level_5/f_{j}"][:]-center[j-1] for j in (1,2)]
+                motion = np.stack([1.-y,2.+x,np.full_like(x,4.)])
+                for j,v in enumerate([np.ones_like(x),*motion,1.+.5*(motion**2).sum(0)],1):
+                    group[f"uold_{j}"] = v
+            xy = np.array([[2.,0.],[-2.,0.],[0.,3.],[0.,0.]])/zoom.KPC_PER_ARCSEC
+            for side in (-1,1):
+                fields, info = zoom.sample(path,xy,center,[0,0,1],[1,0,0],side,[3.2,6.4,9.6])
+                projected = np.array([.2,-.2,0.])*np.sin(zoom.INC)
+                np.testing.assert_allclose(fields["circular"][:3],projected,atol=1.e-13)
+                self.assertTrue(np.isnan(fields["circular"][3]))
+                np.testing.assert_allclose(fields["gas"],np.r_[projected,0.]+side*3.2*np.cos(zoom.INC))
+                self.assertEqual(info["center_leaf_samples"],1)
+
+    def test_full_apertures_missing_flux_and_symmetric_limit(self):
+        targets = zoom.apertures().reshape(-1,2)
+        points = np.repeat(targets,2,axis=0)
+        flux = np.tile([1.,3.],len(targets))
+        def mock_sample(path,xy,**kwargs):
+            cold = xy[:,0]*.4
+            gas = cold.copy()
+            gas[:len(points)] += np.tile([3.,-1.],len(targets))
+            cold[0] = np.nan
+            return dict(circular=cold,gas=gas),{}
+        with patch.object(zoom,"sample",mock_sample):
+            result = zoom.diagnostic(Path("mock"),points,flux,np.eye(2)*.0001)
+        json.dumps(result,allow_nan=False)
+        self.assertEqual(result["sampling"]["circular_missing_apertures"],1)
+        self.assertAlmostEqual(result["sampling"]["circular_max_unsupported_light_fraction"],.25)
+        self.assertIsNone(result["triplets"][0]["los_sum_kms"]["gas_minus_circular_beam"])
+        for row in result["triplets"]:
+            for key in ("los_sum_kms","false_accel_m_s2"):
+                self.assertAlmostEqual(row[key]["gas_beam"],0.)
+                self.assertAlmostEqual(row[key]["gas_beam_shift"],0.)
+        self.assertAlmostEqual(result["triplets"][-1]["los_sum_kms"]["gas_minus_circular_beam"],0.)
+
+    def test_reject_bad_axes(self):
+        for axis, side in (([0,0,1],1),([1,0,0],0)):
+            with self.assertRaises(ValueError):
+                zoom.frame([0,0,1],axis,side)
+
+    def test_cli_with_synthetic_flux_and_archived_beam(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            snapshot, gas, source, output = [root/p for p in ("zoom.h5","r00_t00.npz","sources.json","out.json")]
+            write_snapshot(snapshot,5,1.)
+            with h5py.File(snapshot,"a") as h:
+                h["header"].attrs.update(gamma=5/3,boxlen_ini=.032)
+                group = h.create_group("hydro/level_5")
+                for j,v in enumerate([1.,0.,0.,0.,10.],1):
+                    group[f"uold_{j}"] = np.full(32**3,v)
+            x,y = zoom.apertures().reshape(-1,2).T
+            np.savez(gas,major_arcsec=x,minor_arcsec=y,hi_msun=np.ones_like(x),distance_mpc=9.3)
+            source.write_text(json.dumps(dict(inputs={gas.name:zoom.sha256(gas)})))
+            argv = ["zoom", *map(str,(snapshot,gas,source,output)),
+                    "--center",".5",".5",".5","--normal","0","0","1","--major","1","0","0",
+                    "--bulk","0","0","0","--side","1"]
+            with patch("sys.argv",argv):
+                zoom.main()
+                report = json.loads(output.read_text())
+                self.assertEqual(len(report["triplets"]),9)
+                self.assertEqual(report["sampling"]["gas_missing_apertures"],0)
+                self.assertEqual(report["tracer_sha256"],zoom.sha256(gas))
+                self.assertTrue(all(t["los_sum_kms"]["gas_beam"]==0 for t in report["triplets"]))
+                source.write_text(json.dumps(dict(inputs={gas.name:"changed"})))
+                with self.assertRaisesRegex(ValueError,"Tracer differs"):
+                    zoom.main()
