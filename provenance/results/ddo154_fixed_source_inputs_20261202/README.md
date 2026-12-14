@@ -119,3 +119,31 @@ python provenance/tools/ddo154_nfw_radial_holdout.py RUN NEW_OUTPUT --compare-re
 ```
 
 The [photometry-based halo reference](../ddo154_photometric_halo_20261203/README.md) adds a separate NFW prediction whose parameters depend on the stellar photometry and population relations. Its archive includes the preliminary calculation with the SPARC baryonic accelerations and the command for applying the same reference to the compiled forces.
+
+### Snapshot-free grid and thickness comparison
+
+The [Grammar job](../../tools/ddo154_reference_grid.sbatch) uses a
+[reflection-symmetric periodic reference](../../tools/ddo154_reference_grid.py).
+The comparison holds stellar M/L at 0.5 and changes only the vertical
+gas scale height from 0.20 to 0.65 kpc at each grid setting. The
+64 kpc box uses 256, 512 and 1024 cells per side. The 128 kpc box
+uses 1024 cells per side to retain the 0.125 kpc pitch of the middle
+grid. All eight solves sample the same two radius conventions. No
+observed speed enters the comparison.
+
+The output fields.json records sampled masses and both speed curves.
+The 288 rows in gaps.csv compare QUMOND with Newtonian baryons plus
+each of 18 photometry-based NFW profiles. Both anchors select only the
+halo and leave the prescribed stellar disc unchanged. Each gap is
+QUMOND minus halo in log acceleration curvature, in dex. The 36 rows
+in changes.csv hold the triplet and halo fixed. Coarse and fine shifts
+subtract the preceding grid result. Box shifts subtract the 64 kpc
+result at fixed pitch. The thickness differences subtract the thin
+disc result. The extrema span tested choices, without a statistical
+interpretation or a continuum error estimate.
+
+The synthetic disc test compares both periodic volumes with direct
+full-grid FFT solutions. A mock calculation checks the pairing of
+the two thicknesses and four grids using the archived halo parameters.
+The compiled field comparison remains separate. No DDO 154 force
+measurement is implied by the tests.
