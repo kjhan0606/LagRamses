@@ -71,19 +71,47 @@ def forecast(rows,points,weights,valid,beam):
     keep = np.array([all(table[m+c+(mid,)]["smoothed_gap_los_kms"] is not None
                          for m in models for c in scenarios) for mid in radii[:,1]],dtype=bool)
     matrix = response(points,weights,radii[keep])
+    noise = {k:v[np.ix_(keep,keep)] for k,v in noise.items()}
     results = []
     for m in models:
         def curves(name):
             return np.array([[table[m+c+(mid,)][name+"_smoothed_los_kms"]
                               for mid in radii[keep,1]] for c in scenarios])
+        q, control = curves("qumond"), curves("control")
         for label,cov in noise.items():
-            result = separate(curves("qumond"),curves("control"),cov[np.ix_(keep,keep)])
+            result = separate(q,control,cov)
             if "weights" in result:
                 result.update(sensitivity(result["weights"],matrix,result["lower_at_unit_noise"]))
                 result["reoptimized"] = [
-                    robust(curves("qumond"),curves("control"),cov[np.ix_(keep,keep)],
+                    robust(q,control,cov,
                            matrix,amp,result) for amp in (1.,3.,5.)]
+                for fit in [result, *result["reoptimized"]]:
+                    fit["decision"] = decision(q, control, matrix, fit["weights"], noise,
+                                               fit.get("amplitude_kms", 0.))
             results.append(dict(morphology=m[0],control=m[1],noise=label,**result))
     return dict(m1_scales_arcsec=SCALES,m1_response=matrix.tolist(),
                 triplets_kpc=radii[keep].tolist(),sigma_and_flow_kms=scenarios,results=results,
-                covariance_at_unit_noise={k:v[np.ix_(keep,keep)].tolist() for k,v in noise.items()})
+                covariance_at_unit_noise={k:v.tolist() for k,v in noise.items()})
+
+
+def decision(q, control, matrix, weights, covariances, amplitude):
+    """Freeze one direction and midpoint across all scenarios and noise shapes."""
+    from statistics import NormalDist
+    w = np.asarray(weights, dtype=float)
+    if not np.any(w):
+        return dict(status="abstain", reason="zero_direction")
+    # Each hypothesis gets its own m=1 disc in each band and component.
+    loss = amplitude * np.linalg.norm(np.tensordot(w, matrix, axes=1), axis=-1).sum()
+    q_floor = float((q @ w).min() - loss)
+    c_ceiling = float((control @ w).max() + loss)
+    gap = q_floor - c_ceiling
+    if gap <= 0:
+        return dict(status="abstain", reason="overlap")
+    std = {name: float(np.sqrt(w @ cov @ w)) for name, cov in covariances.items()}
+    if not std or not all(np.isfinite(v) and v > 0 for v in std.values()):
+        return dict(status="abstain", reason="invalid_noise_projection")
+    half = gap / 2
+    z = NormalDist().inv_cdf(.95)
+    return dict(status="conditional", qumond_min_kms=q_floor, control_max_kms=c_ceiling,
+                qumond_above_kms=c_ceiling + half, projected_sd_at_unit_noise=std,
+                max_pixel_sd_kms_for_5pct_error=half / (z * max(std.values())))

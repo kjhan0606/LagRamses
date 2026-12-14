@@ -42,5 +42,26 @@ class SeparationTest(unittest.TestCase):
         result = forecast(rows,points,eye(286,format="csr"),np.ones(286,bool),np.eye(2))
         self.assertEqual(len(result["triplets_kpc"]),8)
         self.assertEqual(len(result["results"]),4)
+        for row in result["results"]:
+            self.assertEqual(row["decision"]["status"], "conditional")
+            self.assertTrue(all("decision" in f for f in row["reoptimized"]))
         self.assertTrue(all(len(r["weights"])==8 for r in result["results"]))
         json.dumps(result,allow_nan=False)
+
+
+class DecisionTest(unittest.TestCase):
+    def test_midpoint_and_worst_noise(self):
+        from statistics import NormalDist
+        from ngc1744_separation import decision
+        # The closest means are 8 and 2. A unit flow can move each by 1.
+        q, c = np.array([[10.], [8.]]), np.array([[2.], [-1.]])
+        matrix = np.array([[[[.6,.8]]]])
+        cov = {"beam":np.array([[4.]]), "independent":np.eye(1)}
+        for scale in (1.,3.):
+            d = decision(q,c,matrix,[scale],cov,1.)
+            self.assertEqual(d["qumond_above_kms"],5.*scale)
+            sd = 2*scale*d["max_pixel_sd_kms_for_5pct_error"]
+            self.assertAlmostEqual(NormalDist(7*scale,sd).cdf(5*scale),.05)
+            self.assertAlmostEqual(NormalDist(3*scale,sd).cdf(5*scale),.95)
+        self.assertEqual(decision(q,c,matrix,[1.],cov,3.)["status"],"abstain")
+        self.assertEqual(decision(q,c,matrix,[0.],cov,0.)["status"],"abstain")

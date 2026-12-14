@@ -8,3 +8,33 @@ Grammar job 1737671 completed in 13 seconds with exit code 0:0. The run retained
 | r10_t00 (coarse) | 3.439 × 10⁹ | 22.72 |
 
 The detected gas masses exclude helium and differ by 0.31% relative to the fine map. Neither map places detectable flux from the target label outside the 640-arcsec analysis edge. Each map covers at least 97.8% of the projected annular area at the five centres spanning 3.25 to 6.13 kpc. The area estimate uses pixel centres and can slightly exceed unity. At those same centres the annular H I surface density spans 4.94–5.31 solar masses per square parsec in the fine map and 4.87–5.17 in the coarse map. The measured footprint includes the radial span needed for the earlier bar and beam check. The mask coverage does not measure rotation-curve precision, azimuthal streaming, or covariance. The analysis sets no primary radii. [Annular table](measured/annuli.csv) · [Full-map sums and geometry](measured/summary.json)
+
+## Conditional single-observation forecast
+
+The [forecast](../../tools/ngc1744_separation.py) uses model fields and
+the H I flux mask only. For each direction w retained in transfer.json,
+apply exactly those weights to the signed LOS sums on the listed triplets.
+The QUMOND lower endpoint is the minimum projected QUMOND prediction
+over pressure and radial flow choices minus the allowed first-harmonic
+shift. The control upper endpoint is its maximum plus its own shift.
+Each shift equals the assumed amplitude times the sum of the two-component
+response norms over bands and velocity components. The baseline assumes
+zero first-harmonic amplitude. Reoptimized directions assume 1, 3 or 5 km/s.
+
+For disjoint ordered endpoints, a score above their midpoint selects
+QUMOND, a score below selects the specified control and a tie abstains.
+Zero directions and overlapping endpoints give no decision. For separation
+D between the endpoints, the worst conditional Gaussian tail probability
+is bounded by Phi(−D/(2 s h)), where s is the pixel velocity standard
+deviation and h is the larger projected standard deviation at unit noise
+over the independent and beam covariance models. Both use the same w.
+The reported ceiling on s is D/(2 h Phi⁻¹(0.95)). The 5 per cent target
+is a design choice for each true model conditional on these assumptions.
+
+These are alternative sensitivity forecasts. Select and freeze a direction,
+control, morphology, nuisance grid and noise assumptions before evaluating
+any observed velocities. The bound excludes data-dependent selection,
+flux and geometry errors, and flows outside the specified family. It gives
+no joint guarantee across multiple contrasts. A fixed spherical NFW halo
+does not represent the full range of hydrodynamic Lambda CDM predictions.
+The local acceleration law is a diagnostic of the field response.
