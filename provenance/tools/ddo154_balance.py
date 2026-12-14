@@ -42,6 +42,43 @@ def balance(mass,pressure,gravity,dispersion2,rotation2):
                 nonpositive_indices=np.flatnonzero(streaming<=0).tolist())
 
 
+def shape_comparison(r,mass,rotation,error,models,published):
+    """Compare streaming shapes at fixed propagated rotation errors."""
+    from ddo154_column import distances
+
+    if not np.isfinite([rotation,error]).all() or min(rotation)<=0 or min(error)<=0:
+        raise ValueError("Invalid rotation measurement")
+    observed = mass@rotation**2
+    jac = mass*(2*rotation*error)/(observed[:,None]*np.log(10))
+    cov = {}
+    for label,corr in (("independent",np.eye(len(r))),
+                       ("exp_1kpc",np.exp(-np.abs(r[:,None]-r)))):
+        matrix = jac@corr@jac.T
+        np.linalg.cholesky(matrix)
+        cov[label] = matrix.tolist()
+    obs = dict(speed_kms=np.sqrt(observed),cov_dex2=cov)
+    scores = {}
+    for name,closures in models.items():
+        gravity = np.asarray(closures["iorio_dispersion"]["gravity_v2"])
+        variants = dict(no_pressure=gravity,published_drift=gravity-published)
+        variants.update({key:np.asarray(row["streaming_v2"]) for key,row in closures.items()})
+        scores[name] = {}
+        for key,v2 in variants.items():
+            if not np.isfinite(v2).all():
+                raise ValueError("Invalid streaming estimate")
+            scores[name][key] = distances(np.sqrt(v2),obs) if np.all(v2>0) else None
+    gaps = {}
+    for name,variants in scores.items():
+        if name=="qumond":
+            continue
+        gaps[name] = {}
+        for key,n in variants.items():
+            q = scores["qumond"][key]
+            gaps[name][key] = (None if q is None or n is None else
+                               {label:n[label]**2-q[label]**2 for label in cov})
+    return dict(rotation_cov_dex2=cov,shape_distance=scores,nfw_minus_qumond_distance2=gaps)
+
+
 def evaluate(r,gas,table,models):
     scale = 4040*np.pi/648000
     np.testing.assert_allclose(r,scale*np.arange(60,361,15),atol=1e-12,rtol=0)
@@ -59,6 +96,8 @@ def evaluate(r,gas,table,models):
             item["models"][name] = {
                 key:balance(mass,pressure,force,d,observed)
                 for key,d in (("iorio_dispersion",rows[:,8]**2),("vertical_equilibrium",required))}
+        item["shape"] = shape_comparison(r,mass,rows[:,2],rows[:,3],item["models"],
+                                         np.asarray(item["published_drift_v2"]))
         results.append(item)
     return dict(radius_kpc=r.tolist(),observed_dispersion2=np.square(rows[:,8]).tolist(),
                 profiles={name:dict(gravity_v2=g.tolist(),required_dispersion2=d.tolist())

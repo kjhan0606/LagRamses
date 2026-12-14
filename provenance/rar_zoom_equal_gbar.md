@@ -1600,3 +1600,24 @@ Vertical shear, flaring, anisotropic stress and re-estimation of the
 tracer from a cube remain open. A fitted rotation squared need not
 equal a column mean of streaming speed squared. Do not use the
 equilibrium closure as an independent dispersion measurement.
+
+For each width, compare the predicted squared streaming speed with
+the windowed measured rotation squared y = M Vr². Use four separate
+predictions from the same column gravity. Subtract zero, M Va² from
+the published drift, the weak pressure term from measured dispersion,
+or the weak pressure term from vertical equilibrium. Never combine
+corrections. A nonpositive predicted window excludes the entire
+seven-window shape comparison for that model and prescription.
+
+Propagate the 21 rotation errors to log10(y) at first order with
+J_ij = 2 M_ij Vr_j err_Vr_j / (ln(10) y_i). Use J C J^T with C
+either identity or exp(-|Ri-Rj| / 1 kpc) at the adopted 4.04 Mpc.
+Even the identity case retains correlations from overlapping windows.
+Within each case keep the covariance fixed across all four predictions.
+Remove a constant offset from each log squared speed residual by
+generalized least squares. Positive NFW minus QUMOND squared distance
+favours QUMOND in shape. The fitted offset applies after subtracting
+pressure and does not refit the mass scale of the force solution.
+Pressure, density and geometry uncertainties are held fixed. The
+comparison isolates sensitivity to the adopted pressure prescription
+and cannot supply a detection significance.
