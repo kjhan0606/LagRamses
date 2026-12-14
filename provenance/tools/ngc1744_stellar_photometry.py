@@ -46,12 +46,43 @@ def aperture_flux(radius, image, mask, outer_arcsec, pixel_mjy_per_mjy_sr, sky):
     }
 
 
+def sky_order(pair, sky_error):
+    """Order half-turn asymmetries for every common sky shift in a closed interval."""
+    a,b = pair
+    means = np.array([row["mean_signed_MJy_sr"] for row in pair],float)
+    residuals = np.array([row["mean_abs_difference_MJy_sr"] for row in pair],float)
+    if (not np.isfinite([*means,*residuals,sky_error]).all() or sky_error<0
+            or np.any(residuals<0) or a["centre"]==b["centre"]):
+        raise ValueError("Invalid sky interval or centre diagnostics")
+    result = dict(lower_asymmetry_over_sky_interval=None, equality_sky_shift_MJy_sr=None)
+    if min(means)<=sky_error:
+        result["sky_order_status"] = "nonpositive_flux"
+        return result
+    # A_i = residual_i / (2*(mean_i - shift)). The cross product is affine.
+    c,d = residuals*means[::-1]
+    slope = residuals[1]-residuals[0]
+    half_range = abs(slope)*sky_error
+    margin = c-d
+    tolerance = 32*np.finfo(float).eps*(c+d+half_range)
+    if abs(margin)>half_range+tolerance:
+        result.update(sky_order_status="strict",
+                      lower_asymmetry_over_sky_interval=(a if margin<0 else b)["centre"])
+    elif abs(margin)<half_range-tolerance:
+        result.update(sky_order_status="reversal",equality_sky_shift_MJy_sr=float(-margin/slope))
+    else:
+        result["sky_order_status"] = "tie_or_unresolved"
+    return result
+
+
 def centre_support(image, mask, centres, matrix, sky, sky_error, edges):
     """Compare half-turn symmetry on identical disc offsets for two centres."""
     if image.shape != mask.shape or len(centres) != 2:
         raise ValueError("Expected a registered mask and two centres")
     # Use the same HI geometry and radial bin edges for both stellar apertures.
-    pitch = np.sqrt(abs(np.linalg.det(matrix)))
+    # The shortest singular axis bounds the pixel radius even on skew grids.
+    pitch = np.linalg.svd(matrix,compute_uv=False)[-1]
+    if not np.isfinite(pitch) or pitch<=0:
+        raise ValueError("Singular sky transform")
     n = int(np.ceil(edges[-1]/pitch))
     y, x = np.mgrid[-n:n+1, -n:n+1]
     east, north = np.einsum("ij,j...->i...", matrix, [x,y])
@@ -86,6 +117,9 @@ def centre_support(image, mask, centres, matrix, sky, sky_error, edges):
                 denom = total-2*count*delta
                 row['asymmetry_'+label] = residual/denom if denom > 0 else None
             rows.append(row)
+        comparison = sky_order(rows[-2:], sky_error)
+        for row in rows[-2:]:
+            row.update(comparison)
     return rows
 
 
