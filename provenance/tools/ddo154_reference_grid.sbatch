@@ -28,7 +28,10 @@ for name in star_profile_code.dat hi_profile_code.dat source_contract.json; do
 done
 git -C "$repo" show "$revision:$archive/variants/thick_hi/source_contract.json" > inputs/thick.json
 git -C "$repo" show "$revision:provenance/results/ddo154_photometric_halo_20261203/summary.json" > inputs/halo.json
-for name in ddo154_reference_grid analyze_qumond_spherical_reference ngc2403_external_halo ngc2403_cpu512_radial_holdout ngc2403_fr02_periodic_boxes ngc2403_radial_contrast; do
+git -C "$repo" show "$revision:provenance/results/ddo154_feature_uncertainty_20261203/summary.json" > inputs/uncertainty.json
+git -C "$repo" show "$revision:provenance/results/ddo154_things_feature_20261203/summary.json" > inputs/things.json
+git -C "$repo" show "$revision:provenance/results/ddo154_littlethings_inputs_20261202/cb1989_table6.csv" > inputs/angles.csv
+for name in ddo154_reference_grid ddo154_radius_pair analyze_qumond_spherical_reference ngc2403_external_halo ngc2403_cpu512_radial_holdout ngc2403_fr02_periodic_boxes ngc2403_radial_contrast; do
     git -C "$repo" show "$revision:provenance/tools/$name.py" > "$name.py"
 done
 cp "$0" job.sbatch
@@ -37,6 +40,7 @@ printf '%s\n' 'static reference only; no snapshots or backups; small tables; res
 sha256sum inputs/* *.py job.sbatch revision.txt output_policy.txt > inputs.sha256
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MPLCONFIGDIR="$root/mpl"
 /home/kjhan/miniconda3/bin/python -B ddo154_reference_grid.py > analysis.log
+/home/kjhan/miniconda3/bin/python -B ddo154_radius_pair.py
 sha256sum -c --status inputs.sha256
-sha256sum fields.json gaps.csv changes.csv analysis.log > results.sha256
+sha256sum fields.json gaps.csv changes.csv radius_pairs.json analysis.log > results.sha256
 printf 'DDO154_REFERENCE_GRID_COMPLETE\n' > COMPLETE

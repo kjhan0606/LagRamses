@@ -147,3 +147,35 @@ full-grid FFT solutions. A mock calculation checks the pairing of
 the two thicknesses and four grids using the archived halo parameters.
 The compiled field comparison remains separate. No DDO 154 force
 measurement is implied by the tests.
+
+### Can the radius assignment reverse the model ranking?
+
+The [paired comparison](../../tools/ddo154_radius_pair.py) follows the
+force solves without changing the density, fitting velocities or
+selecting radii. It compares 144 fixed combinations of thickness, mesh,
+box and halo parameters. In radius_pairs.json a positive advantage
+means a smaller absolute curvature residual for QUMOND. The advantage
+is monotonic in the observed contrast for fixed predictions. Evaluating
+the two extrema of each archived speed error box gives the full range
+for each reduction separately.
+
+Both SPARC entries reuse the same three velocity measurements. For a
+joint check write x = log10(V) and C = 2 w x, where w subtracts the
+endpoint interpolation in log radius from the middle value. The term
+in log radius cancels. For predicted contrasts Q and N the signed
+distance sign(Q − N) [C − (Q + N)/2] is positive when QUMOND is closer.
+Reverse the sign to test an NFW preference. For each pair of choices,
+maximize the smaller signed distance over a single box in x. The
+objective is affine on each side of the equal-distance plane. Checking
+the original vertices and intersections of the plane with box edges
+therefore suffices. The output retains a maximizing speed vector.
+
+The first letter denotes catalogue radii and the second denotes original
+angular radii. Q_N or N_Q with a maximum above 1e-10 dex permits a
+reversal at identical speeds. A feasible pattern need not be unique.
+Near ties in the predictions are flagged separately. The tolerance is
+numerical. The boxes have no joint coverage probability. Iorio and
+THINGS use interpolation at different native positions, so only their
+separate marginal comparisons are reported. The joint test has been
+checked against linear programming for fabricated predictions. Actual
+DDO 154 model rankings await the periodic reference calculations.

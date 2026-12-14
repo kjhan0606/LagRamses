@@ -10,6 +10,7 @@ from unittest.mock import patch
 import numpy as np
 
 import ddo154_reference_grid as grid
+import ddo154_radius_pair as paired
 from ddo154_fixed_field import density_reference,disc_plane_force_components
 from analyze_qumond_spherical_reference import discrete_reference
 
@@ -54,6 +55,15 @@ class ReferenceGrid(unittest.TestCase):
                 return [1.,2.],np.ones(6),np.tile([1.,10**(.5*bump),1.],2)
             with patch.object(grid,"solve_disc",solve),contextlib.redirect_stdout(io.StringIO()):
                 grid.run(folder)
+            for name,archive in (("uncertainty","feature_uncertainty"),("things","things_feature")):
+                (inputs/(name+".json")).symlink_to(base/("ddo154_"+archive+"_20261203")/"summary.json")
+            (inputs/"angles.csv").symlink_to(base/"ddo154_littlethings_inputs_20261202/cb1989_table6.csv")
+            paired.run(folder)
+            pairs = json.loads((folder/"radius_pairs.json").read_text())
+            self.assertEqual(len(pairs),144)
+            for row in pairs:
+                self.assertEqual(set(row["angular"]),{"SPARC","Iorio","THINGS"})
+                self.assertEqual(row["sparc_joint"]["status"],"paired")
             with (folder/"changes.csv").open() as stream:
                 rows = list(csv.DictReader(stream))
             self.assertEqual(len(rows),36)
