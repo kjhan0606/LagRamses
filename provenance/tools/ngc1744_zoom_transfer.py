@@ -11,7 +11,8 @@ from ngc1744_disc import DISTANCE_MPC
 from ngc1744_source import KPC_PER_ARCSEC
 from rar_zoom_gas_rotation import read_gas
 from rar_zoom_ring_forces import leaf_forces, take_cells
-from ramses_snapshot_units import physical_units
+from ramses_snapshot_units import M_PER_KPC, physical_units
+from ngc1744_halo_bound import forecast
 
 INC = np.deg2rad(62.)
 BEAMS = Path(__file__).resolve().parents[1]/"results/ngc1744_hi_1737671/measured/summary.json"
@@ -29,7 +30,7 @@ def frame(normal, major, side):
     return np.stack([x,y]), np.sin(INC)*y + side*np.cos(INC)*n
 
 
-def sample(snapshot, xy, center, normal, major, side, bulk):
+def sample(snapshot, xy, center, normal, major, side, bulk, *, force_only=False):
     axes, los = frame(normal, major, side)
     center, bulk = map(np.asarray, (center, bulk))
     if center.shape != (3,) or not np.all((center>=0)&(center<1)) or bulk.shape != (3,) or not np.isfinite(bulk).all():
@@ -49,24 +50,46 @@ def sample(snapshot, xy, center, normal, major, side, bulk):
         points = np.vstack([center, np.minimum(positions,np.nextafter(1.,0.))])
         levels, rows, force = leaf_forces(h,points,*(int(np.asarray(attrs[k]).item())
                                                   for k in ("levelmin","nlevelmax")))
-        _, velocity, _, gamma = read_gas(h,levels[1:],rows[1:],take_cells)
-    from ramses_snapshot_units import M_PER_KPC
+        if not force_only:
+            _, velocity, _, gamma = read_gas(h,levels[1:],rows[1:],take_cells)
     unit = units.box_kpc*M_PER_KPC/units.time_seconds/1000
-    gas = (velocity*unit-bulk)@los
     # -r dot (g-g0) in squared physical velocity units.
     squared = -np.sum((force[1:]-force[0])*displacement,axis=1)*unit**2/units.box_kpc
     same = (levels[1:]==levels[0]) & (rows[1:]==rows[0])
+    info = dict(scale_factor=a,unit_source=units.source,physical_box_kpc=units.box_kpc,
+                time_unit_seconds=units.time_seconds,velocity_unit_kms=unit,los=los.tolist(),
+                center_leaf_samples=int(same.sum()),
+                maximum_leaf_kpc=float(units.box_kpc/np.exp2(levels[1:]).min()))
+    if force_only:
+        # Retain signed baryonic forces, including outward accelerations.
+        inward = np.full_like(squared,np.nan)
+        valid = (radius>0)&~same
+        inward[valid] = squared[valid]*1.e6/(radius[valid]*M_PER_KPC)
+        return inward,info
+    gas = (velocity*unit-bulk)@los
     circular = np.full_like(gas,np.nan)
     ok = (squared>0)&(radius>0)&~same
     circular[ok] = np.sqrt(squared[ok])*np.sin(INC)*xy[ok,0]*KPC_PER_ARCSEC/radius[ok]
     if not np.isfinite(gas).all():
         raise ValueError("Invalid gas velocities")
-    return dict(gas=gas,circular=circular), dict(scale_factor=a,unit_source=units.source,
-        gamma=gamma,velocity_unit_kms=unit,los=los.tolist(),center_leaf_samples=int(same.sum()),
-        maximum_leaf_kpc=float(units.box_kpc/np.exp2(levels[1:]).min()))
+    return dict(gas=gas,circular=circular),dict(info,gamma=gamma)
 
 
-def diagnostic(snapshot, points, flux, cov, **geometry):
+def ordering_shifts(cases):
+    """Bound the change in the cost of shell positivity, in km/s."""
+    lookup = {c["model"]+"_"+c["sampling"]:c.get("ordering_cost_kms") for c in cases}
+    def difference(first, second):
+        a,b = lookup[first],lookup[second]
+        if a is None or b is None:
+            return None
+        return [a["lower"]-b["upper"],a["upper"]-b["lower"]]
+    return dict(gas_minus_circular_direct=difference("gas_direct","circular_direct"),
+                gas_minus_circular_beam=difference("gas_beam","circular_beam"),
+                gas_beam_minus_direct=difference("gas_beam","gas_direct"),
+                circular_beam_minus_direct=difference("circular_beam","circular_direct"))
+
+
+def diagnostic(snapshot, points, flux, cov, *, baryon_snapshot=None, **geometry):
     if points.shape!=(len(flux),2) or flux.ndim!=1 or not np.isfinite(points).all() or not np.any(flux>0):
         raise ValueError("Invalid tracer sample")
     targets = apertures()
@@ -74,6 +97,7 @@ def diagnostic(snapshot, points, flux, cov, **geometry):
     fields, info = sample(snapshot,np.vstack([points,targets.reshape(-1,2)]),**geometry)
     shape = targets.shape[:-1]
     curves = {}
+    predictions = []
     for name, vector in fields.items():
         source, intrinsic = vector[:len(points)], vector[len(points):]
         missing = ~np.isfinite(source)
@@ -83,6 +107,7 @@ def diagnostic(snapshot, points, flux, cov, **geometry):
         info[name+"_missing_apertures"] = int(np.count_nonzero(~np.isfinite(projected)))
         info[name+"_max_unsupported_light_fraction"] = float(lost.max()) if coverage.any() else None
         for mode, values in (("direct",intrinsic),("beam",projected)):
+            predictions.append((name,mode,values.reshape(shape)))
             curves[name+"_"+mode] = list(contrasts(values.reshape(shape),0.))
     rows = []
     for group in zip(*curves.values(),strict=True):
@@ -97,7 +122,23 @@ def diagnostic(snapshot, points, flux, cov, **geometry):
                               gas_minus_circular_direct=diff("gas_direct","circular_direct"),
                               gas_minus_circular_beam=diff("gas_beam","circular_beam"))
         rows.append(row)
-    return dict(snapshot=str(snapshot.resolve()), geometry=geometry, sampling=info, triplets=rows)
+    result = dict(snapshot=str(snapshot.resolve()), geometry=geometry, sampling=info, triplets=rows)
+    if baryon_snapshot is not None:
+        if baryon_snapshot.samefile(snapshot):
+            raise ValueError("Require a separate Newtonian baryon force solve")
+        gbar,reference = sample(baryon_snapshot,targets.reshape(-1,2),force_only=True,**geometry)
+        for key in ("scale_factor","physical_box_kpc","time_unit_seconds"):
+            if not np.isclose(info[key],reference[key],rtol=1.e-12,atol=0.):
+                raise ValueError("Mismatched baryon reference "+key)
+        # Identical flux support for the direct and beam estimates. Never
+        # drop a ring based on velocities or the sign of the baryon field.
+        complete = coverage.reshape(shape).all(axis=(0,2))
+        report = forecast(complete,gbar.reshape(shape),predictions)
+        report.update(baryon_snapshot=str(baryon_snapshot.resolve()),baryon_sampling=reference,
+                      ordering_shifts_kms=ordering_shifts(report["cases"]),
+                      assumption="Newtonian force of identical baryons, to be verified from run provenance")
+        result["spherical_halo_mismatch"] = report
+    return result
 
 
 def main():
@@ -107,6 +148,8 @@ def main():
     for key in ("center","normal","major","bulk"):
         cli.add_argument("--"+key,nargs=3,type=float,required=True)
     cli.add_argument("--side",type=int,choices=(-1,1),required=True)
+    cli.add_argument("--baryon-snapshot",type=Path,
+                     help="Newtonian force snapshot for the same baryon distribution, excluding CDM")
     args = cli.parse_args()
     digest = sha256(args.gas_map)
     if digest!=json.loads(args.source_report.read_text())["inputs"]["r00_t00.npz"]:
@@ -117,7 +160,7 @@ def main():
             raise ValueError("Tracer distance changed")
         points = np.column_stack([tracer[k+"_arcsec"] for k in ("major","minor")])
         result = diagnostic(args.snapshot,points,tracer["hi_msun"],beams["r10_t00"]-beams["r00_t00"],
-                            center=args.center,normal=args.normal,major=args.major,bulk=args.bulk,side=args.side)
+                            baryon_snapshot=args.baryon_snapshot,center=args.center,normal=args.normal,major=args.major,bulk=args.bulk,side=args.side)
     result.update(tracer_sha256=digest,source_report_sha256=sha256(args.source_report),
                   beam_metadata_sha256=sha256(BEAMS),inclination_deg=62.,distance_mpc=DISTANCE_MPC)
     payload = json.dumps(result,allow_nan=False,indent=2)

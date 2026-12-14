@@ -275,3 +275,43 @@ zero without it. A truncated search with overlapping bounds gives no
 positive identification. The cosmological question remains how often
 halo shape and gas motions produce an apparent ordering penalty under
 the same observational procedure in evolved hydrodynamic discs.
+
+### Comparing the ordering penalty in a simulated disc
+
+Pass `--baryon-snapshot` to [the zoom analysis](../../tools/ngc1744_zoom_transfer.py)
+with a separate Newtonian force solution for the baryons in the input
+hydro snapshot. The reader checks distinct files, epoch, physical box
+width and time unit. The run records must separately establish the
+gravity switches and identical baryonic sources. The reference needs
+the AMR and gravity fields only. The calculation subtracts the centre
+acceleration in each field and retains outward baryonic accelerations.
+A reference aperture sharing the centre leaf lacks a resolved force.
+
+Use the same complete rings selected from the tracer mask for all four
+fits. The two velocity fields are the gas velocity and the circular
+speed inferred from the total force. Sample each directly and after
+incremental beam smoothing. Keep the reference baryon field unsmoothed.
+A missing velocity or reference acceleration on the selected rings
+prevents a fit for the corresponding case. No velocity selects a radius.
+
+The report gives both mass fits under spherical_halo_mismatch. For
+each gas minus circular or beam minus direct comparison, ordering_shifts_kms
+subtracts the upper endpoint of the second penalty from the lower
+endpoint of the first and vice versa. The resulting interval propagates
+numerical bounds only. A positive lower endpoint for gas minus circular
+means the adopted gas velocities require a larger correction from shell
+ordering than the circular prediction under the same sampling. Gas
+pressure, non-circular motion and projection can all change the result.
+The inferred spherical mass is a diagnostic of the sampled velocities.
+No claim about the actual density of a simulated halo follows.
+
+The [synthetic HDF5 test](../../../tests/test_ngc1744_zoom_transfer.py)
+pairs a harmonic force field with a zero baryon reference. Only the
+rings at 104 and 184 arcsec have tracer coverage. We prescribe projected
+speeds corresponding to 100 and 20 km/s. With q = sqrt(184/104) the
+minimum LOS correction is sin(62°) (100 − 20 q)/(1 + q), approximately
+27.81 km/s. Independent nonnegative masses fit both speeds exactly.
+The numerical bounds contain the analytic correction for direct
+sampling and for a narrow beam with no mixing between apertures. The
+test prescribes the gas velocities independently of the force. It
+checks the diagnostic and gives no occurrence rate for evolved galaxies.

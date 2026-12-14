@@ -87,3 +87,64 @@ class Transfer(unittest.TestCase):
                 source.write_text(json.dumps(dict(inputs={gas.name:"changed"})))
                 with self.assertRaisesRegex(ValueError,"Tracer differs"):
                     zoom.main()
+
+    def test_ordering_cost_from_gas_on_a_harmonic_mesh(self):
+        from ngc1744_beam_null import PROJECTION, RADII
+        with tempfile.TemporaryDirectory() as tmp:
+            total,bar = [Path(tmp)/name for name in ("total.h5","bar.h5")]
+            # Angular spacing exceeds the cell diagonal on both retained rings.
+            select = [6,11]
+            points = zoom.apertures()[:,select].reshape(-1,2)
+            velocity = (np.array([1.,-1.])[:,None,None]*np.array([100.,20.])[:,None]
+                        *PROJECTION).ravel()
+            for path,strength in ((total,1.),(bar,0.)):
+                write_snapshot(path,6,strength)
+                with h5py.File(path,"a") as h:
+                    h["header"].attrs.update(gamma=5/3,boxlen_ini=.020)
+                    if path==bar:
+                        continue
+                    xyz = np.c_[points*zoom.KPC_PER_ARCSEC/20,np.zeros(len(points))]+.5
+                    _,index,_ = zoom.leaf_forces(h,xyz,6,6)
+                    self.assertEqual(len(np.unique(index)),len(points))
+                    vy = np.zeros(64**3)
+                    vy[index] = velocity/(2.0*np.sin(zoom.INC))
+                    group = h.create_group("hydro/level_6")
+                    for j,v in enumerate([np.ones_like(vy),vy*0,vy,vy*0,10.+.5*vy**2],1):
+                        group[f"uold_{j}"] = v
+
+            def run(reference):
+                return zoom.diagnostic(total,points,np.ones(len(points)),np.eye(2)*.0001,
+                                       center=[.5]*3,normal=[0,0,1],major=[1,0,0],bulk=[0]*3,
+                                       side=1,baryon_snapshot=reference)
+            out = run(bar)["spherical_halo_mismatch"]
+            json.dumps(out,allow_nan=False)
+            self.assertEqual(out["radii_kpc"],RADII[select].tolist())
+            ratio = np.sqrt(RADII[select[1]]/RADII[select[0]])
+            expected = (100.-ratio*20.)/(1.+ratio)*PROJECTION.max()
+            for row in out["cases"]:
+                self.assertEqual(row["status"],"bounded")
+                if row["model"]=="gas":
+                    self.assertLessEqual(row["independent_ring_masses"]["upper_kms"],.001)
+                    cost = row["ordering_cost_kms"]
+                    self.assertLessEqual(cost["lower"],expected)
+                    self.assertGreaterEqual(cost["upper"],expected)
+            shift = out["ordering_shifts_kms"]
+            for mode in ("direct","beam"):
+                self.assertGreater(shift["gas_minus_circular_"+mode][0],expected-.1)
+            self.assertLessEqual(shift["gas_beam_minus_direct"][0],0.)
+            self.assertGreaterEqual(shift["gas_beam_minus_direct"][1],0.)
+            with self.assertRaisesRegex(ValueError,"separate"):
+                run(total)
+            with h5py.File(bar,"a") as h:
+                h["header"].attrs["aexp"] = .99
+            with self.assertRaisesRegex(ValueError,"scale_factor"):
+                run(bar)
+
+    def test_missing_circular_estimate_does_not_change_gas_selection(self):
+        cases = [dict(model=model,sampling=mode,ordering_cost_kms=dict(lower=1.,upper=2.))
+                 for model in ("gas","circular") for mode in ("beam","direct")]
+        del cases[2]["ordering_cost_kms"]
+        result = zoom.ordering_shifts(cases)
+        self.assertIsNone(result["gas_minus_circular_beam"])
+        self.assertIsNone(result["circular_beam_minus_direct"])
+        self.assertEqual(result["gas_beam_minus_direct"],[-1.,1.])
