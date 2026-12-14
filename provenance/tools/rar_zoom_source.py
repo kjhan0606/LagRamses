@@ -305,7 +305,9 @@ def polar_excess(r, heights, inward, down):
         er = .5*(radial[mid+1:] + radial[mid-1::-1])
         ez = .5*(vertical[mid+1:] - vertical[mid-1::-1])
         polar = (radius*ez-z*er)/np.hypot(radius,z)
-        out[name] = dict(total_polar_mean_m_s2=polar_total(r,h,inward[name],down[name]).tolist(),
+        from rar_zoom_spherical import joint
+        spherical = joint(r,h[mid+1:],radial[mid].mean(axis=-1),er.mean(axis=-1),ez.mean(axis=-1))
+        out[name] = dict(spherical=spherical,total_polar_mean_m_s2=polar_total(r,h,inward[name],down[name]).tolist(),
                          radial_mean_m_s2=er.mean(axis=-1).tolist(),
                          restoring_mean_m_s2=ez.mean(axis=-1).tolist(),
                          polar_mean_m_s2=polar.mean(axis=-1).tolist(),

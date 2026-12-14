@@ -73,3 +73,31 @@ may be very different. The profiles differ by M/L. The bounds do not
 measure likelihoods for the observed galaxy, halo abundance, or numerical
 force errors. Independent information on the halo or a force component
 away from the disc could break the radial degeneracy.
+
+## A vertical prediction conditional on matching the rotation curve
+
+At fixed spherical radius s, any centred spherical halo has vertical
+restoring acceleration equal to z/s times the equatorial halo acceleration.
+For the nominal geometry and M/L 0.50, use the QUMOND speed Q, baryon
+speed B and quoted speed error sigma at s in the [ring table](../ngc2403_external_halo_1324385/rings.csv).
+Require agreement within k = 0.004377 times sigma, rounded up from the
+simultaneous optimum. At height z = 1 kpc the required halo contribution is
+
+    E_z = z [(Q ± k sigma)² − B²] / s²
+
+at cylindrical radius R = sqrt(s² − z²). Convert (km/s)² per kpc to
+m/s² with the factor 10^6 / (3.0856775814913673 × 10^19). The bounds
+below are rounded outwards. The radii are examples, not a search for
+a maximum difference.
+
+| s (kpc) | R (kpc) | Lower E_z (10^-12 m/s²) | Upper E_z (10^-12 m/s²) |
+| ---: | ---: | ---: | ---: |
+| 1.47 | 1.07745 | 33.8931 | 33.9223 |
+| 2.37 | 2.14870 | 22.7211 | 22.7311 |
+| 5.47 | 5.37782 | 7.95583 | 7.95631 |
+
+Each interval is necessary. Simultaneous shell constraints can narrow
+the intervals. The widths describe the imposed closeness to a numerical
+curve. They omit force errors, baryon uncertainty and measurement noise.
+These are excess forces only. The archived midplane table cannot supply
+the vertical QUMOND excess or an observed restoring force.

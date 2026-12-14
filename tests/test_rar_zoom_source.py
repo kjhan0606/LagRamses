@@ -179,6 +179,9 @@ class ZoomSource(unittest.TestCase):
         # Uniform normal acceleration cancels between the two faces.
         ez["halo"] += .3
         out = src.polar_excess(r,h,er,ez)["fields"]
+        self.assertLess(out["halo"]["spherical"]["all_components"]["min_component_error_m_s2"],1.e-14)
+        self.assertLess(out["qumond"]["spherical"]["midplane"]["min_component_error_m_s2"],1.e-14)
+        self.assertGreater(out["qumond"]["spherical"]["with_vertical"]["min_component_error_m_s2"],.01)
         np.testing.assert_allclose(out["halo"]["polar_mean_m_s2"],0.,atol=2.e-16)
         expected = boost*R/(t**1.5*np.hypot(R,z))
         np.testing.assert_allclose(out["qumond"]["polar_mean_m_s2"],expected[3:,:,0],atol=0.)

@@ -616,3 +616,35 @@ establish a failure for arbitrary non-spheroidal potentials. Absence of
 a witness cannot establish compatibility. Mesh ranges do not cover all
 force errors. This is a geometric comparison of reconstructed fields.
 It has no calibrated observational significance.
+
+## Joint radial and vertical constraints on one spherical halo
+
+The [joint fit](tools/rar_zoom_spherical.py) uses the same mirrored
+forces as the polar diagnostic. For each excess field the spherical
+entry reports three minimum uniform component tolerances in m/s².
+The first fit uses mean midplane radial excesses. The second adds
+odd vertical means. The last adds even radial means off the plane.
+All means refer to accelerations after subtracting the Newtonian
+baryon field. A mean over azimuth is distinct from a ring median.
+Each fit permits a new profile but requires one profile across all
+selected components. A radial vector at each position can still
+require increasing density or different masses at equal radii.
+
+At spherical radius s = hypot(R,z), the component projection p is
+R/s or z/s for the inward and restoring directions at z > 0. In the
+plane use p = 1. A measured excess g with tolerance e bounds GM
+between (g−e)s²/p and (g+e)s²/p in consistent length units.
+Combine constraints at identical s. Take cumulative maxima of
+lower bounds including zero, then construct the upper concave hull
+in s³ starting at zero mass. Every allowed enclosed mass must dominate
+the hull. Piecewise constant nonnegative declining densities realize
+the hull if no upper limit is exceeded. Bisection starts with the
+zero halo at e = max |g|. The output gives the fitted acceleration
+at each distinct spherical radius. Tolerances are deterministic and
+carry no measurement uncertainty. An independent uniform-ball linear
+program checks the solution on synthetic grids.
+
+The [NGC 2403 example](results/ngc2403_excess_1748438/README.md)
+uses speed intervals instead. No off-plane QUMOND measurement follows
+from the spherical prediction. Compare both fields at the same points
+and repeat the calculation across meshes before physical interpretation.
