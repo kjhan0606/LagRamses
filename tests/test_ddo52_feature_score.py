@@ -40,6 +40,40 @@ class FeatureScoreTest(unittest.TestCase):
         self.assertEqual(method.midpoint_sensitivity(v,e,dict(qumond_dex=0,halo_dex=0))["status"],
                          "identical predictions")
 
+    def test_shared_fractional_calibration(self):
+        v = np.array([20.,30.,50.])
+        case = dict(qumond_dex=-.2,halo_dex=.2)
+        _,(w,) = method.contrast_weights(np.log10(method.PRIMARY),1)
+        for frac in (np.full(3,.1),np.array([.1,.15,.2])):
+            model = method.midpoint_sensitivity(v,v*frac,case)["common_calibration_independent_remainder"]
+            self.assertAlmostEqual(model["max_fractional_sigma"],.1)
+            cov = np.diag(frac**2-.1**2)+.1**2
+            self.assertAlmostEqual(model["minimum_sigma_dex"]**2,4*(w@cov@w)/np.log(10)**2)
+
+    def test_covariance_projections(self):
+        # Construct a valid Gram matrix at both endpoints of every projection.
+        for a,d in ((np.array([-2.,5.,-1.]),2.1),(np.array([3.,4.,5.]),.2)):
+            info = method.covariance_requirements(a,d)
+            for row,(i,j,k) in zip(info["pairwise_projections"],[(0,1,2),(0,2,1),(1,2,0)],strict=True):
+                for key in ("minimum","maximum"):
+                    r = row[key]
+                    vectors = np.zeros((3,2))
+                    vectors[i] = [1,0]
+                    vectors[j] = [r,np.sqrt(1-r*r)]
+                    pair = a@vectors
+                    vectors[k] = -np.sign(a[k])*pair/np.linalg.norm(pair)
+                    self.assertLessEqual(np.linalg.norm(a@vectors),d+1.e-12)
+                    if abs(r)<1:
+                        self.assertAlmostEqual(np.linalg.norm(a@vectors),d)
+            f = info["max_common_independent_variance_fraction"]
+            self.assertAlmostEqual(f*(a@a)+(1-f)*info["minimum_sigma_dex"]**2,d*d)
+        self.assertEqual(method.covariance_requirements([1,4,1],1)["status"],"unattainable")
+        exact = method.covariance_requirements([0,0,1],1)
+        self.assertEqual(exact["max_common_independent_variance_fraction"],1)
+        self.assertTrue(all(r["status"]=="undefined zero marginal" for r in exact["pairwise_projections"]))
+        wide = method.covariance_requirements([1,1,1],3)
+        self.assertTrue(all((r["minimum"],r["maximum"])==(-1.,1.) for r in wide["pairwise_projections"]))
+
     def test_exact_box_and_correlation_limits(self):
         v = np.array([24., 36., 41.])
         err = np.array([4., 1., 2.])

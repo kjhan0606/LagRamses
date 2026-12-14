@@ -175,6 +175,42 @@ def observed_contrast(speed, error):
                 all_correlations_sigma_bounds_dex=correlation_sigma_bounds(contributions))
 
 
+def covariance_requirements(signed, distance):
+    """Sharp pairwise projections of the feasible set sigma_C <= distance, at first order."""
+    a = np.asarray(signed,float)
+    if a.shape!=(3,) or not np.isfinite(a).all() or not 0<=distance<math.inf:
+        raise ValueError("Invalid signed contributions or midpoint distance")
+    lower,upper = correlation_sigma_bounds(abs(a))
+    result = dict(target_sigma_dex=float(distance),minimum_sigma_dex=lower)
+    if lower>distance:
+        return dict(result,status="unattainable")
+    # R = f I + (1-f) S with arbitrary correlation matrix S.
+    # Minimize a.T R a at fixed f, then invert for the largest admissible f.
+    diagonal = float(a@a)
+    fraction = 1. if distance**2>=diagonal or np.count_nonzero(a)<=1 else (
+        (distance**2-lower**2)/(diagonal-lower**2))
+    pairs = []
+    for i,j,k in ((0,1,2),(0,2,1),(1,2,0)):
+        # Combine two signed vectors. The third can point directly against
+        # their sum. Other correlations vary freely for each pair separately.
+        row = dict(radii_arcsec=[PRIMARY[i],PRIMARY[j]])
+        if a[i]==0 or a[j]==0:
+            row.update(status="undefined zero marginal")
+        else:
+            lo,hi = -1.,1.
+            if distance<upper:
+                u,v,w = abs(a[i]),abs(a[j]),abs(a[k])
+                small = max(abs(u-v),w-distance)
+                large = min(u+v,w+distance)
+                def rho(length):
+                    return float(np.clip((length**2-u**2-v**2)/(2*a[i]*a[j]),-1.,1.))
+                lo,hi = sorted((rho(small),rho(large)))
+            row.update(status="projected",minimum=lo,maximum=hi)
+        pairs.append(row)
+    return dict(result,status="attainable",pairwise_projections=pairs,
+                max_common_independent_variance_fraction=float(fraction))
+
+
 def midpoint_sensitivity(speed, error, case):
     """Post-score distance to a tie. Vary circular speeds at fixed radii and fixed models."""
     v,e = np.asarray(speed,float),np.asarray(error,float)
@@ -195,6 +231,14 @@ def midpoint_sensitivity(speed, error, case):
                   one_ring_shift_kms=shift.tolist(),one_ring_reaches_tie=(abs(shift)<=e).tolist(),
                   equal_fractional_error_at_tie=math.tanh(math.log(10)*abs(delta)/4),
                   inclination_half_range_at_tie_deg=inclination_half_range_at_midpoint(2*abs(delta)))
+    result["first_order_covariance"] = covariance_requirements(2*w*e/(np.log(10)*v),abs(delta))
+    # A common fractional speed error cancels. Its variance cannot exceed
+    # the smallest fractional variance if the remaining errors are independent.
+    fractional = e/v
+    residual = np.sqrt(fractional**2-fractional.min()**2)
+    result["common_calibration_independent_remainder"] = dict(
+        max_fractional_sigma=float(fractional.min()),
+        minimum_sigma_dex=float(2*np.linalg.norm(w*residual)/np.log(10)))
     sign = np.sign(delta)
     corner = sign*np.sign(w)*e
     def reaches(scale):

@@ -49,3 +49,47 @@ The [scorer](../../tools/ddo52_feature_score.py) now returns the
 conditional shifts and the joint scale when a tie lies in the error
 box. The [tests](../../../tests/test_ddo52_feature_score.py) recover
 known boundaries in both directions and reject altered predictions.
+
+## How much covariance could change the precision assessment?
+
+Keep the nominal natural-map NFW and QUMOND predictions fixed. Treat
+the three published errors as marginal standard deviations. At first
+order, the signed contributions a_i = 2 w_i e_i / (V_i ln 10) are
+−0.02513375, +0.08642282 and −0.04594291 dex. For a speed error
+correlation matrix R, the variance is aᵀ R a. Compare the standard
+deviation with the distance d = 0.01577329 dex to the midpoint. Even
+the minimum of 0.01534616 dex places the midpoint only 1.028 standard
+deviations from the central curvature. No distributional assumption
+or confidence level enters the comparison.
+
+For a single pair i,j write L² = a_i² + a_j² + 2 a_i a_j R_ij.
+The correlation matrix is a Gram matrix of unit vectors. The third
+signed vector of length |a_k| can oppose the pair sum, leaving a
+minimum length |L − |a_k||. Requiring a length at most d gives the
+following necessary correlations, rounded separately.
+
+| Pair (arcsec) | Minimum correlation |
+| --- | ---: |
+| 36 and 72 | 0.98791 |
+| 36 and 108 | 0.97379 |
+| 72 and 108 | 0.99562 |
+
+Each minimum is attainable with the other two correlations free.
+The three inequalities alone do not suffice. If R = f I + (1−f) S
+with S any correlation matrix, the minimum variance is
+f times the diagonal variance plus (1−f) times the minimum variance
+at f = 0. The common independent fraction of the marginal variances
+can therefore be at most 0.00133243. Here f measures variance.
+The earlier box multiplier scales speed intervals.
+
+A different model assigns a common multiplicative calibration error
+and mutually independent residuals independent of the calibration.
+The largest common fractional standard deviation is min(e_i/V_i)
+= 0.0784032. The common contribution cancels because the weights
+sum to zero. Even at the maximum common variance, the remaining
+standard deviation of the curvature is 0.0556409 dex, about 3.53
+times d. A common calibration alone cannot supply the needed
+cancellation under this model. A joint velocity fit or repeated
+cube recoveries must estimate the actual covariance. The calculation
+does not constrain the covariance of a refit with different central
+speeds or establish a preference for either gravity law.
