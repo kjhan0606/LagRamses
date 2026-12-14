@@ -125,10 +125,17 @@ if (( early_start )); then
     env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python3 -B "$root/lcdm_g434_raw_check.py" "$ic" > "$root/raw_check.json"
     cp "$ic/geometry_z99.json" "$root/geometry_z99.json"
     (cd "$root" && grep '  geometry_z99.json$' raw_reports.sha256 | sha256sum -c --status)
-    for tool in lcdm_compare_start_density_floors.py lcdm_g434_reader_check.py; do
+    for tool in lcdm_compare_start_density_floors.py lcdm_g434_reader_check.py lcdm_g434_mode_pairs.py lcdm_g434_convergence.py; do
         git -C "$repo" show "$reader_revision:provenance/tools/$tool" > "$root/$tool"
         analysis_inputs+=("$tool")
     done
+    awk '$2=="g434/music.conf_log.txt" || $2=="g434/input_powerspec.txt" || $2=="200/transfer_z99.dat"' \
+        "$field_manifest" > "$root/transfer_inputs.sha256"
+    awk 'seen[$2]++ {exit 1} END {if (NR != 3) exit 1}' "$root/transfer_inputs.sha256"
+    (cd "$ic" && sha256sum -c "$root/transfer_inputs.sha256" --status)
+    env -u LD_LIBRARY_PATH OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+        /home/kjhan/miniconda3/bin/python3 -B "$root/lcdm_g434_convergence.py" "$ic" > "$root/density_velocity.json"
+    analysis_inputs+=(transfer_inputs.sha256 density_velocity.json)
     analysis_inputs+=(geometry_z99.json raw_reports.sha256 lcdm_g434_raw_check.py raw_check.json)
 fi
 

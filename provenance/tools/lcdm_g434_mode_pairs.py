@@ -90,7 +90,7 @@ def predictions(old,first,second):
     return predicted
 
 
-def run(source,root):
+def parent_modes():
     freq = np.rint(np.fft.fftfreq(N)*N).astype(int)
     r2 = freq[:,None,None]**2+freq[None,:,None]**2+np.arange(N//2+1)[None,None,:]**2
     select = (r2>=1)&(r2<EDGES[-1]**2)
@@ -99,6 +99,11 @@ def run(source,root):
     radius = np.sqrt(r2[select])
     k = radius*2*np.pi/BOX
     wave = [i*2*np.pi/BOX for i in (ix,freq[iy],freq[iz])]
+    return select,weight,radius,k,wave
+
+
+def run(source,root):
+    select,weight,radius,k,wave = parent_modes()
     first,f49 = ratios(source,49,k)
     second,f99 = ratios(root,99,k)
     old = fields(source,49,select,wave)

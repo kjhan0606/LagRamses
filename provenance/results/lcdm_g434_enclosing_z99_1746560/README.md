@@ -26,3 +26,24 @@ Both CAMB settings files report the same present-day sigma8 of 0.82526065.
 Both MUSIC configurations specify 0.825072. Neither equality verifies the
 absolute starting power. The [previous base-grid comparison](../lcdm_base_camb_spectra_1578580/README.md)
 documents the impact of growth normalization and velocity conversion.
+
+## Within-epoch velocity sign test for the next reader
+
+The [z99 reader](../../tools/lcdm_g434_l12_density_reader.sbatch) checks
+the three signed responses to the raw gas density before launching
+RAMSES. The [diagnostic](../../tools/lcdm_g434_convergence.py) divides
+each gas mode by the signed gas density amplitude and multiplies by
+the signed amplitude of the target field. The amplitudes use the square
+root of the MUSIC input power, the sign of the corresponding CAMB
+transfer and the MUSIC velocity conversion for velocity divergence.
+The measured fields are minus the divergence of CDM displacement and
+minus the divergences of CDM and gas velocity. The reference grid and
+seven frequency bins match the two-epoch parent comparison.
+
+A nonpositive real cross power in any shell stops the reader for review.
+A positive cross power alone cannot validate the amplitude, the individual
+mode phases, transverse velocities, or the gas field's own absolute sign.
+The [synthetic reversal](../../tools/test_g434_convergence.py) flips both
+species' velocities at both epochs. The epoch ratio retains unit gain,
+while the within-epoch test returns minus one. The running MUSIC job
+does not include the reader or this additional diagnostic.
