@@ -787,3 +787,27 @@ check on two implementations of the same discrete operators.
 It does not estimate truncation error or AMR accuracy. Failure
 requires investigation before any interpretation of grid trends.
 The comparison uses ring medians and cannot test azimuthal modes.
+
+### Excess ranges and flattened haloes
+
+For each M/L separately, shape_ranges allows every component of
+the QUMOND excess to vary independently between the smallest L
+and largest U across the five grids. Independent intervals include
+combinations absent from every actual solution, weakening any
+exclusion. For fixed Q, replace the target on the lower side of
+the amplitude inequality by L_i and on the upper side by U_j.
+The minimum extra uniform error is exactly the maximum of zero,
+all -U_j and (c_j L_i - c_i U_j)/(c_i+c_j) over m_i <= m_j.
+For a positive optimum the output identifies one limiting pair
+or a single negative upper limit. Grid indices are zero based in
+grid_order. R is cylindrical radius and m is equatorial intercept.
+
+The separate component_error_floor_m_s2 applies across all constant
+positive Q. Intersect the equatorial Poisson bounds with the direction
+intervals from (L_R-e,U_z+e) and (U_R+e,L_z-e), retaining nonnegative
+components and relaxing off-plane amplitude consistency. The reported
+q interval belongs to the relaxed tolerance, not to a confidence
+region. A zero lower bound is inconclusive. Neither a positive floor
+nor the individual fixed-Q errors exclude a halo with variable shape.
+All results remain conditional on the adopted mass distribution and
+on treating the sampled grid ranges as the allowed numerical variation.

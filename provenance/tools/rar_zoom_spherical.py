@@ -152,26 +152,37 @@ def shape_floor(r,midplane,R,z,radial,vertical,*,matched=False):
         raise ValueError("Require finite positive off-plane coordinates")
     if matched and not np.allclose(np.hypot(R,z),r,rtol=2.e-15,atol=0):
         raise ValueError("Expected matched spherical radii")
+    relaxed = _relax(r,R,z,g,x,y,g,x,y)
+    lo = relaxed["component_error_floor_m_s2"]
+    fixed = [_fixed_shape(q,r,g,R,z,x,y,matched) for q in (.7,.85,1.,1.2)]
+    best = min(row["min_component_error_m_s2"] for row in fixed)
+    if best+1.e-12*max(np.max(abs(v)) for v in (g,x,y))<lo:
+        raise ArithmeticError("Fixed shape violates relaxed lower bound")
+    return dict(fixed_shapes=fixed,**relaxed)
+
+
+def _relax(r,R,z,g,x,y,G,X,Y):
+    """Lowercase and uppercase arrays give lower and upper component bounds."""
     def allowed(e):
-        result = shape_interval(r,g-e,g+e)
-        if "q_min" not in result or np.any(x+e<0) or np.any(y+e<0):
+        result = shape_interval(r,g-e,G+e)
+        if "q_min" not in result or np.any(X+e<0) or np.any(Y+e<0):
             return None
         # q^2 = z E_R / (R E_z). If both intervals include zero,
         # zero amplitude works at any shape. Endpoints q=0,infinity
         # denote limits only.
         positive_x,positive_y = x>e,y>e
-        if np.any(positive_x & (y+e==0)) or np.any(positive_y & (x+e==0)):
+        if np.any(positive_x & (Y+e==0)) or np.any(positive_y & (X+e==0)):
             return None
         a,b = positive_x,positive_y
-        low = np.sqrt(np.max(z[a]*(x[a]-e)/(R[a]*(y[a]+e)),initial=0.))
-        high = np.sqrt(np.min(z[b]*(x[b]+e)/(R[b]*(y[b]-e)),initial=np.inf))
+        low = np.sqrt(np.max(z[a]*(x[a]-e)/(R[a]*(Y[a]+e)),initial=0.))
+        high = np.sqrt(np.min(z[b]*(X[b]+e)/(R[b]*(y[b]-e)),initial=np.inf))
         low = max(low,result["q_min"])
         high = min(high,result["q_max"] or np.inf)
         if low>high:
             return None
         return dict(q_min=float(low),q_max=float(high) if np.isfinite(high) else None)
 
-    lo,hi = 0.,float(max(np.max(abs(v)) for v in (g,x,y)))
+    lo,hi = 0.,float(max(np.max(abs(v)) for v in (g,x,y,G,X,Y)))
     if allowed(0.) is not None:
         hi = 0.
     else:
@@ -181,9 +192,56 @@ def shape_floor(r,midplane,R,z,radial,vertical,*,matched=False):
                 lo = trial
             else:
                 hi = trial
-    fixed = [_fixed_shape(q,r,g,R,z,x,y,matched) for q in (.7,.85,1.,1.2)]
-    best = min(row["min_component_error_m_s2"] for row in fixed)
-    if best+1.e-12*max(np.max(abs(v)) for v in (g,x,y))<lo:
-        raise ArithmeticError("Fixed shape violates relaxed lower bound")
-    return dict(component_error_floor_m_s2=lo,feasible_relaxation_m_s2=hi,
-                fixed_shapes=fixed,**allowed(hi))
+    return dict(component_error_floor_m_s2=lo,feasible_relaxation_m_s2=hi,**allowed(hi))
+
+
+def matched_ranges(r,heights,mid,radial,vertical):
+    """Minimum extra uniform error after independent variation across grids."""
+    r,h,g,x,y = [np.asarray(a,float) for a in (r,heights,mid,radial,vertical)]
+    if (r.ndim!=1 or h.ndim!=1 or not r.size or not h.size or
+            not all(np.isfinite(a).all() for a in (r,h,g,x,y)) or
+            np.any(h<=0) or np.max(h)>=np.min(r) or np.any(np.diff(r)<=0) or
+            g.ndim!=2 or not len(g) or g.shape[1]!=len(r) or
+            x.shape!=(len(g),len(h),len(r)) or y.shape!=x.shape):
+        raise ValueError("Invalid matched grid intervals")
+    z = np.broadcast_to(h[:,None],x.shape[1:])
+    R = r*np.sqrt(1-(z/r)**2)
+    values = np.column_stack((g,x.reshape(len(g),-1),y.reshape(len(g),-1)))
+    lower,upper = values.min(0),values.max(0)
+    relaxed = _relax(r,R,z,g.min(0),x.min(0),y.min(0),g.max(0),x.max(0),y.max(0))
+    scale = np.max(abs(values))
+    fixed = []
+    for q in (.7,.85,1.,1.2):
+        alpha = q**-2
+        beta = (2+alpha)/max(1.,alpha)
+        off = np.broadcast_to(r,R.shape) if q==1 else np.hypot(R,z/q)
+        m = np.r_[r,off.ravel(),off.ravel()]
+        c = np.r_[r,R.ravel(),alpha*z.ravel()]/m**beta
+        # Each earlier lower limit must fit below every later upper limit.
+        # Include both orders for exact ties and the independent zero bound.
+        pair = (lower[:,None]*c-c[:,None]*upper)/(c[:,None]+c)
+        pair[m[:,None]>m] = -np.inf
+        i,j = np.unravel_index(np.argmax(pair),pair.shape)
+        error = float(pair[i,j])
+        if -upper.min()>error:
+            i,j = None,np.argmin(upper)
+            error = float(-upper[j])
+        error = max(0.,error)
+        if error+1.e-12*scale<relaxed["component_error_floor_m_s2"]:
+            raise ArithmeticError("Relaxation exceeds interval optimum")
+
+        def location(k,is_lower):
+            if k<len(r):
+                component,a,b = "midplane",r[k],0.
+            else:
+                axis,index = divmod(k-len(r),R.size)
+                component = ("radial","vertical")[axis]
+                a,b = R.flat[index],z.flat[index]
+            extremum = np.argmin if is_lower else np.argmax
+            return dict(component=component,R_kpc=float(a),z_kpc=float(b),
+                        m_kpc=float(m[k]),grid_index=int(extremum(values[:,k])),
+                        bound_m_s2=float((lower if is_lower else upper)[k]))
+        fixed.append(dict(q=q,min_extra_error_m_s2=error,
+                          lower_limit=location(i,True) if error and i is not None else None,
+                          upper_limit=location(j,False) if error else None))
+    return dict(fixed_shapes=fixed,**relaxed)

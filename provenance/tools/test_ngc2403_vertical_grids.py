@@ -29,12 +29,12 @@ class VerticalGrids(unittest.TestCase):
         for i,key in enumerate(GRIDS):
             # Residual constant at 1, but independent extremes permit 0.
             mid = np.array([2.+i,2.,2.])
-            vertical = .5*mid+[1.,3.,-2.]
-            data[key] = dict(spherical_radii_kpc=[2.,2.,2.],heights_kpc=[1.],
+            vertical = mid/[2.,3.,4.]+[1.,3.,-2.]
+            data[key] = dict(spherical_radii_kpc=[2.,3.,4.],even_radial_excess_m_s2=[mid],heights_kpc=[1.],
                              midplane_excess_m_s2=mid,vertical_excess_m_s2=[vertical],
-                             vertical_residual_m_s2=[vertical-.5*mid])
+                             vertical_residual_m_s2=[vertical-mid/[2.,3.,4.]])
         out = sensitivity(data)
-        np.testing.assert_allclose(out['spherical_pair_error_floor_m_s2'],[[0.,2.,4/3]])
+        np.testing.assert_allclose(out['spherical_pair_error_floor_m_s2'],[[0.,2.25,1.6]])
         data.pop(GRIDS[-1])
         with self.assertRaises(ValueError):
             sensitivity(data)

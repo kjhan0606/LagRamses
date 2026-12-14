@@ -108,3 +108,41 @@ class Spherical(unittest.TestCase):
                 self.assertAlmostEqual(row["min_component_error_m_s2"],opt.fun,places=8)
                 u = nodes**(beta-1)*row["equatorial_inward_m_s2"]
                 self.assertGreaterEqual(np.diff(np.r_[0.,u]).min(),-1.e-10)
+
+    def test_grid_extrema(self):
+        from rar_zoom_spherical import matched_ranges
+        out = matched_ranges([5.],[4.],[[4.],[5.]],[[[6.]],[[7.]]],[[[9.]],[[8.]]])
+        sphere = next(v for v in out['fixed_shapes'] if v['q']==1)
+        self.assertAlmostEqual(sphere['min_extra_error_m_s2'],20/9)
+        self.assertEqual(sphere['lower_limit']['component'],'vertical')
+        self.assertEqual(sphere['lower_limit']['grid_index'],1)
+        self.assertEqual(sphere['upper_limit']['component'],'midplane')
+        self.assertEqual(sphere['upper_limit']['grid_index'],1)
+        conflict = matched_ranges([5.,10.],[4.],[[1.,1.]],[[[1.,10.]]],[[[10.,1.]]])
+        self.assertGreater(conflict['component_error_floor_m_s2'],1.)
+        negative = matched_ranges([5.],[4.],[[-2.]],[[[0.]]],[[[0.]]])
+        for item in negative['fixed_shapes']:
+            self.assertEqual(item['min_extra_error_m_s2'],2.)
+            self.assertIsNone(item['lower_limit'])
+
+    def test_interval_program(self):
+        from rar_zoom_spherical import matched_ranges
+        rng = np.random.default_rng(772)
+        r,h = np.arange(2.,7.),np.array([.5,1.])
+        z = np.broadcast_to(h[:,None],(2,5))
+        R = r*np.sqrt(1-(z/r)**2)
+        for _ in range(12):
+            g = rng.uniform(-1.,6.,(3,25))
+            out = matched_ranges(r,h,g[:,:5],g[:,5:15].reshape(3,2,5),g[:,15:].reshape(3,2,5))
+            for row in out['fixed_shapes']:
+                q = row['q']
+                off = np.broadcast_to(r,R.shape) if q==1 else np.hypot(R,z/q)
+                m = np.r_[r,off.ravel(),off.ravel()]
+                beta = min(2+1/q**2,1+2*q*q)
+                c = np.r_[r,R.ravel(),z.ravel()/q**2]/m**beta
+                matrix = c[:,None]*(m[:,None]>=np.unique(m))
+                opt = linprog(np.r_[np.zeros(matrix.shape[1]),1.],
+                              np.c_[np.vstack([matrix,-matrix]),-np.ones(50)],
+                              np.r_[g.max(0),-g.min(0)])
+                self.assertTrue(opt.success)
+                self.assertAlmostEqual(opt.fun,row['min_extra_error_m_s2'],places=8)
