@@ -28,7 +28,7 @@ mkdir "$root"
 cd "$root"
 trap 'touch FAILED' ERR
 git -C "$repo" archive "$revision" tests/check_grafic_zoom_reader.py tests/check_qumond_cosmo_step.py \
-    tests/check_qumond_parent_step.py tests/qumond_cosmo_step.nml.in provenance/results/qumond_parent_spectra_1749701/{archive.sha256,normalization.json} \
+    tests/check_qumond_parent_step.py tests/qumond_parent_force.py tests/qumond_cosmo_step.nml.in provenance/results/qumond_parent_spectra_1749701/{archive.sha256,normalization.json} \
     provenance/results/qumond_cosmo_paired_1747147/executable.sha256 | tar xf -
 sha256sum -c --status provenance/results/qumond_cosmo_paired_1747147/executable.sha256
 cp "$parent/source/bin/ramses_final3d" .
@@ -76,7 +76,7 @@ for dir in "${dirs[@]}"; do
         exit 1
     fi
 done
-env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE "$python" -B tests/check_qumond_parent_step.py > summary.json
+env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE "$python" -B tests/check_qumond_parent_step.py --verify "$ic/ics_qumond/level_008" > summary.json
 sha256sum -c --status gas.sha256
 sha256sum -c --status inputs.sha256
 sha256sum summary.json */run.log */composite_*.tsv */gravity_kicks_*.tsv > results.sha256

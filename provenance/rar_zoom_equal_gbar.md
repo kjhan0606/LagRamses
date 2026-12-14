@@ -1403,3 +1403,15 @@ zero throughout the interval and endpoint gaps have opposite signs.
 An unresolved derivative or a near tie leaves the fraction unset.
 The fraction quantifies sensitivity to the published correction.
 No inference of gas pressure, corrected geometry or significance follows.
+
+### Scientific review on 2026-12-15
+
+The Astra review identified the conditional DDO 154 reversal as the
+first observational priority. The published correction and geometry
+were held fixed when changing gas thickness. Use independent H I
+measurements to constrain thickness, pressure support and projection
+together before interpreting a reversal. Compare out-of-sample shape
+predictions with the two fitted NFW parameters accounted for. The
+same seven rings under several reductions remain a single pilot galaxy.
+Keep the matched gas evolution at redshift 49 in the numerical study.
+Neither branch contains CDM and the input is a filtered GR seed.

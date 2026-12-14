@@ -15,7 +15,7 @@ BOX = float(np.float32(25/.6736))
 FIELDS = ("deltab","velbx","velby","velbz")
 
 
-def restrict(cube,limit=7):
+def lowpass(cube,limit=7):
     """Filter once, then average aligned parent cells including their half-cell offsets."""
     n = len(cube)
     if cube.shape!=(n,n,n) or n%32 or not 0<limit<8 or not np.isfinite(cube).all():
@@ -24,7 +24,12 @@ def restrict(cube,limit=7):
     spectrum = rfftn(cube.astype(float),workers=1)
     spectrum[0,0,0] = 0
     spectrum[k[:,None,None]+k[None,:,None]+k[None,None,:n//2+1]>limit**2] = 0
-    filtered = irfftn(spectrum,workers=1)
+    return irfftn(spectrum,workers=1)
+
+
+def restrict(cube,limit=7):
+    n = len(cube)
+    filtered = lowpass(cube,limit)
     fine = filtered.reshape(32,n//32,32,n//32,32,n//32).mean(axis=(1,3,5))
     return {5:fine,4:fine.reshape(16,2,16,2,16,2).mean(axis=(1,3,5))}
 
@@ -105,7 +110,7 @@ def initial(init):
     return BOX
 
 
-def verify():
+def verify(archive):
     reports,ends = {},{}
     first = None
     for case,(steps,dt) in CASES.items():
@@ -116,17 +121,31 @@ def verify():
         if first is None:
             first = states[0]
         np.testing.assert_array_equal(first[:,:8],states[0][:,:8])
+        if case=="qumond":
+            from qumond_parent_force import compare,blocks
+            from check_qumond_cosmo_step import read_epoch
+            norm = json.loads(Path("normalization.json").read_text())
+            gain = np.sqrt(norm["reference"]["force_pnorm"]/norm["qumond_baryon_only_gr"]["music_pnorm"])
+            delta = lowpass(read(archive/"ic_deltab",256))
+            for n in (16,32):
+                np.testing.assert_allclose(blocks(delta,n)*gain,read(Path(f"ic{int(np.log2(n))}/ic_deltab"),n),
+                                           rtol=1.e-7,atol=1.e-14)
+            density = (1+delta*gain)*OMEGA/float(np.float32(OMEGA))
+            coeff = read_epoch(path/"composite_epoch_00000_leaf.tsv")[2]
+            comparison = compare(first,states[0],density,*coeff[:2])
         reports[case] = report
         np.testing.assert_allclose(report["a"][-1],reports["newtonian"]["a"][-1],rtol=1.e-11,atol=0)
     weights = first[:,5]**3
     gaps = {key:paired_gap(weights,*(ends[c][key] for c in ("qumond","newtonian","qumond_half","newtonian_half")))
             for key in ends["qumond"]}
-    return dict(cases=reports,gaps=gaps,cutoff_h_Mpc=7*2*np.pi/25,
+    return dict(cases=reports,gaps=gaps,initial_force=comparison,cutoff_h_Mpc=7*2*np.pi/25,
                 scope="Adiabatic gas only, no external field. GR seed, fixed AMR, no CDM or galaxy formation.")
 
 
 if __name__=="__main__":
     if len(sys.argv)==2:
         prepare(Path(sys.argv[1]))
+    elif len(sys.argv)==3 and sys.argv[1]=="--verify":
+        print(json.dumps(verify(Path(sys.argv[2])),indent=2,allow_nan=False))
     else:
-        print(json.dumps(verify(),indent=2,allow_nan=False))
+        raise SystemExit("Expected [--verify] archived gas directory")

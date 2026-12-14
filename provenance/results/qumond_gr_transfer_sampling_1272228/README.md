@@ -294,3 +294,34 @@ inputs, logs, leaf states and kick tables. No RAMSES dumps or backups.
 Each effective namelist uses noutput=1, aout=1.1, tout=1d100 and both
 periodic intervals at 1000000000. The launch log records all four
 absolute paths and available storage. No archived ICs are modified.
+
+### Initial acceleration at refinement interfaces
+
+The [uniform reference](../../../tests/qumond_parent_force.py) averages
+the same filtered 256 cubed overdensity onto periodic 32, 64 and 128
+cubed meshes before solving either field equation. Compare both input
+levels with the staged single precision files first. The uniform solve
+retains double precision after filtering. The reference inverts the
+seven-point Laplacian in Fourier space with the mean removed. For
+QUMOND, form the normal Newtonian gradient across each face and average
+the transverse cell gradients to the face. Apply the same simple
+interpolation function as the pinned composite solver, take the flux
+divergence and solve the second Poisson equation. A vanishing Newtonian
+field contributes zero extra flux. Average the resulting vector forces
+over each native leaf volume before forming residuals.
+
+For the initial epoch only, report Newtonian, QUMOND and signed
+QUMOND minus Newtonian acceleration differences in code units.
+Compare the native field and the preceding uniform solution separately
+against each uniform reference at higher resolution. For each vector,
+normalize the volume-weighted RMS residual by the RMS of the reference
+in the same region. Split each level into leaves sharing a face with
+the other level and all remaining leaves. Count a periodic face once
+per adjacent leaf. Report both sides separately. A large relative
+residual in a weak field warrants checking the absolute RMS values.
+
+This comparison mixes mesh resolution, source averaging, file rounding
+and interface effects. The cell-centred native acceleration can also
+differ from a volume average. Relative differences at a single epoch
+cannot establish the accuracy of the evolved force. The Newtonian
+branch includes gas alone. No CDM halo prediction enters this test.
