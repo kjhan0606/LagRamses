@@ -164,8 +164,8 @@ fi
 
 cooling=.false.
 haardt_madau=.false.
-summary_arguments=()
-if (( early_start )); then summary_arguments+=(--expected-redshift 99); fi
+summary_arguments=(--expected-redshift 49)
+if (( early_start )); then summary_arguments=(--expected-redshift 99); fi
 if (( thermal )); then
     cooling=.true.
     haardt_madau=.true.
@@ -176,7 +176,7 @@ if (( thermal )); then
     for setting in "cooling_method='original'" 'cooling_varmax=4.0d0' 'J21=0.0d0' 'z_reion=8.5d0'; do
         grep -Fxq "  $setting" "$root/effective.nml"
     done
-    summary_arguments=(--require-thermal-budget)
+    summary_arguments+=(--require-thermal-budget)
 fi
 
 for setting in 'cosmo=.true.' 'hydro=.true.' 'pic=.true.' 'poisson=.true.' \
