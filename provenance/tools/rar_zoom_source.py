@@ -214,7 +214,7 @@ def extract(snapshot, center, level, n, *, anchor_level=None, fdm=False):
         mass_msun={key:val*units.mass_msun for key,val in budget.items()})
 
 
-def point_forces(baryons, dark, meta, at, radial, *, centres=None):
+def point_forces(baryons, dark, meta, at, radial, *, centres=None, vertical=None):
     """Project centre-subtracted fields at arbitrary grid points, leaving exterior samples missing."""
     dx = meta["cell_kpc"]
     points = np.vstack([meta["center_grid"],at])
@@ -222,6 +222,9 @@ def point_forces(baryons, dark, meta, at, radial, *, centres=None):
         acc = np.stack([map_coordinates(f,points.T,order=1,cval=np.nan) for f in field],axis=1)
         if centres is not None:
             centres[name] = (acc[0]*1.e6/M_PER_KPC).tolist()
+        if vertical is not None:
+            axis, values = vertical
+            values[name] = -((acc[1:]-acc[0]) @ axis)*1.e6/M_PER_KPC
         return -np.sum((acc[1:]-acc[0])*radial,axis=1)*1.e6/M_PER_KPC
 
     # Physical length in kpc, velocity in km/s, mass in solar masses.
@@ -233,6 +236,34 @@ def point_forces(baryons, dark, meta, at, radial, *, centres=None):
     name = "fdm" if meta.get("wave") else "halo"
     result[name] = sample(fourth_order_force(periodic_poisson((baryons+dark)*factor,dx),dx),name)
     return result
+
+
+def polar_excess(r, heights, inward, down):
+    """Odd vertical and even radial excess, averaged on paired mirror rings."""
+    h = np.asarray(heights, float)
+    if (h.ndim != 1 or len(h)<3 or len(h)%2==0 or h[len(h)//2]!=0
+            or not np.all(np.diff(h)>0) or not np.allclose(h,-h[::-1],atol=0,rtol=1.e-12)):
+        raise ValueError("Require symmetric increasing heights including zero")
+    mid = len(h)//2
+    z = h[mid+1:, None, None]
+    radius = np.asarray(r)[None,:,None]
+    out = {}
+    for name in inward:
+        if name == "baryon":
+            continue
+        radial = inward[name]-inward["baryon"]
+        vertical = down[name]-down["baryon"]
+        if (radial.ndim!=3 or radial.shape[:2]!=(len(h),len(r)) or vertical.shape!=radial.shape
+                or not np.isfinite(radial).all() or not np.isfinite(vertical).all()):
+            raise ValueError("Invalid mirror samples")
+        er = .5*(radial[mid+1:] + radial[mid-1::-1])
+        ez = .5*(vertical[mid+1:] - vertical[mid-1::-1])
+        polar = (radius*ez-z*er)/np.hypot(radius,z)
+        out[name] = dict(radial_mean_m_s2=er.mean(axis=-1).tolist(),
+                         restoring_mean_m_s2=ez.mean(axis=-1).tolist(),
+                         polar_mean_m_s2=polar.mean(axis=-1).tolist(),
+                         polar_azimuth_std_m_s2=polar.std(axis=-1).tolist())
+    return dict(positive_heights_kpc=h[mid+1:].tolist(), fields=out)
 
 
 def forces(baryons, dark, meta, radii, normal, major, azimuths=64, *, heights=(0.,), layers=None):
@@ -259,11 +290,16 @@ def forces(baryons, dark, meta, radii, normal, major, azimuths=64, *, heights=(0
     if at.min()<0 or at.max()>meta["mesh"]-1:
         raise ValueError("Rings cross the cutout boundary")
     centres = {}
+    down, inward_grid = {}, {}
     samples = point_forces(baryons, dark, meta, at.reshape(-1,3),
-                           np.broadcast_to(radial,at.shape).reshape(-1,3),centres=centres)
+                           np.broadcast_to(radial,at.shape).reshape(-1,3),centres=centres,
+                           vertical=(z,down) if mid else None)
     result = {}
     for name, values in samples.items():
         stack = values.reshape(at.shape[:-1])
+        if mid:
+            inward_grid[name] = stack
+            down[name] = down[name].reshape(stack.shape)
         if layers is not None and name in ("qumond","halo"):
             layers[name] = stack
         inward = stack[mid]
@@ -274,9 +310,12 @@ def forces(baryons, dark, meta, radii, normal, major, azimuths=64, *, heights=(0
                                  for radius,g in zip(r,field["median_m_s2"])]
         field["rar_residual_dex"] = [float(np.log10(g)-empirical_log_g(b)) if min(g,b)>0 else None
                                      for g,b in zip(field["median_m_s2"],result["baryon"]["median_m_s2"])]
-    return dict(source=meta,radii_kpc=r.tolist(),disc_normal=z.tolist(),major=x.tolist(),
+    report = dict(source=meta,radii_kpc=r.tolist(),disc_normal=z.tolist(),major=x.tolist(),
                 azimuths_rad=phi.tolist(),fields=result,centre_acceleration_m_s2=centres,
                 boundary="Periodic cutout, mean density removed, no imposed external field")
+    if mid:
+        report["polar_excess"] = polar_excess(r, heights, inward_grid, down)
+    return report
 
 
 if __name__=="__main__":
@@ -288,11 +327,12 @@ if __name__=="__main__":
     cli.add_argument("--level",type=int,required=True)
     cli.add_argument("--mesh",type=int,required=True)
     cli.add_argument("--radii-kpc",type=float,nargs="+",required=True)
+    cli.add_argument("--heights-kpc",type=float,nargs="+",default=[0.])
     cli.add_argument("--fdm",action="store_true",help="Use pure FDM with the matching DM provenance file")
     args = cli.parse_args()
     if args.output.exists():
         raise FileExistsError(args.output)
     data = extract(args.snapshot,args.center,args.level,args.mesh,fdm=args.fdm)
-    result = forces(*data,args.radii_kpc,args.normal,args.major)
+    result = forces(*data,args.radii_kpc,args.normal,args.major,heights=args.heights_kpc)
     with args.output.open("x") as stream:
         json.dump(result,stream,allow_nan=False,indent=2)

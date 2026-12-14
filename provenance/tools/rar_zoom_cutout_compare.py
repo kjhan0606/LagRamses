@@ -104,7 +104,7 @@ def bends(radii, parent, cases):
                        disjoint_native_rings_and_center=bool(disjoint), same_nonzero_gap_sign=same)
 
 
-def compare(snapshot, center, level, mesh, radii, normal, major, *, view=None):
+def compare(snapshot, center, level, mesh, radii, normal, major, *, view=None, force_heights=None):
     if mesh*2 > 2**level or level >= 22 or len(radii) < 3:
         raise ValueError("Need three rings and space for a double-width and a finer cutout")
     azimuths = 64
@@ -126,6 +126,10 @@ def compare(snapshot, center, level, mesh, radii, normal, major, *, view=None):
             raise ValueError("A finite slab requires a beam")
         heights = slab_heights(view["heights_kpc"])
         slab = {}
+    if force_heights is not None:
+        if view is not None:
+            raise ValueError("Use heights_kpc in the gas view for slab comparisons")
+        heights = np.asarray(force_heights,float)
     layers = {}
     before = snapshot.stat()
     cases = {}
@@ -137,7 +141,7 @@ def compare(snapshot, center, level, mesh, radii, normal, major, *, view=None):
         if report["source"]["mass_msun"]["cdm"] <= 0:
             raise ValueError("No CDM in the reconstructed halo cutout")
         if key == "base":
-            parent = native(report,view,beam_data,heights,slab)
+            parent = native(report,view,beam_data,heights if slab is not None else (0.,),slab)
             if slab is not None:
                 native_stack = slab.pop("native")
         diff = np.asarray(report["fields"]["halo"]["inward_m_s2"])-parent["inward_m_s2"]
@@ -152,6 +156,16 @@ def compare(snapshot, center, level, mesh, radii, normal, major, *, view=None):
     for family, mass in base["mass_msun"].items():
         np.testing.assert_allclose(fine["mass_msun"][family], mass, rtol=1.e-11, atol=0)
     result = dict(cases=cases, native=parent, bends=list(bends(radii, parent, cases)))
+    if len(heights)>1:
+        gaps = []
+        for case in cases.values():
+            fields = case["polar_excess"]["fields"]
+            gaps.append(np.asarray(fields["qumond"]["polar_mean_m_s2"])-fields["halo"]["polar_mean_m_s2"])
+        gaps = np.stack(gaps)
+        result["polar_gap"] = dict(positive_heights_kpc=heights[len(heights)//2+1:].tolist(),
+            q_minus_halo_m_s2=dict(zip(cases,gaps.tolist())),
+            same_nonzero_sign=((gaps.min(axis=0)>0)|(gaps.max(axis=0)<0)).tolist(),
+            min_abs_m_s2=np.min(abs(gaps),axis=0).tolist())
     if view is not None:
         from rar_zoom_octants import compare as compare_octants
         result["octants"] = {}
@@ -195,11 +209,13 @@ if __name__ == "__main__":
     cli.add_argument("--level", type=int, required=True)
     cli.add_argument("--mesh", type=int, required=True)
     cli.add_argument("--radii-kpc", type=float, nargs="+", required=True)
+    cli.add_argument("--force-heights-kpc",type=float,nargs="+")
     cli.add_argument("--gas-view",type=Path,help="JSON with inclination_deg, indices and systemic_kms")
     args = cli.parse_args()
     if args.output.exists():
         raise FileExistsError(args.output)
     data = compare(args.snapshot, args.center, args.level, args.mesh, args.radii_kpc, args.normal, args.major,
+                   force_heights=args.force_heights_kpc,
                    view=json.loads(args.gas_view.read_text()) if args.gas_view else None)
     payload = json.dumps(data, allow_nan=False, indent=2)
     with args.output.open("x") as stream:

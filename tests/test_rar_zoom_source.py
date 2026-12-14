@@ -93,6 +93,16 @@ class ZoomSource(unittest.TestCase):
                 h[f"particles/x_{d}"][1] = .53
         out = compare(*args)
         json.dumps(out, allow_nan=False)
+        raised = compare(*args, force_heights=[-.4,-.2,0.,.2,.4])
+        json.dumps(raised,allow_nan=False)
+        self.assertEqual(out["native"],raised["native"])
+        gap = raised["polar_gap"]
+        self.assertEqual(np.shape(gap["same_nonzero_sign"]),(2,5))
+        for key, case in raised["cases"].items():
+            self.assertEqual(case["fields"],out["cases"][key]["fields"])
+            f = case["polar_excess"]["fields"]
+            np.testing.assert_allclose(gap["q_minus_halo_m_s2"][key],
+                np.array(f["qumond"]["polar_mean_m_s2"])-f["halo"]["polar_mean_m_s2"],atol=0)
         cases = out["cases"]
         self.assertEqual(cases["fine"]["source"]["start"], [8]*3)
         self.assertGreater(cases["base"]["source"]["mass_msun"]["cdm"], 0.)
@@ -107,6 +117,39 @@ class ZoomSource(unittest.TestCase):
         delta = np.asarray(cases["fine"]["fields"]["halo"]["inward_m_s2"])-parent["inward_m_s2"]
         np.testing.assert_allclose(cases["fine"]["halo_minus_native_m_s2"]["peak_abs"],
                                    abs(delta).max(axis=1), atol=0)
+
+    def test_spherical_null_and_kuzmin_polar_force(self):
+        h = np.array([-.7,-.2,0.,.2,.7])
+        r = np.array([.5,1.,3.])
+        z = h[:,None,None]
+        R = r[None,:,None]
+        t = R**2+(abs(z)+1)**2
+        boost = np.sqrt(.25+t)-.5
+        spherical = (1+R**2+z**2)**(-1.5)
+        def field(component, offset):
+            baryon = (component+offset)/t**1.5
+            return dict(baryon=baryon,qumond=baryon*(1+boost),halo=baryon+component*spherical)
+        er,ez = field(R,0),field(z,np.sign(z))
+        # Uniform normal acceleration cancels between the two faces.
+        ez["halo"] += .3
+        out = src.polar_excess(r,h,er,ez)["fields"]
+        np.testing.assert_allclose(out["halo"]["polar_mean_m_s2"],0.,atol=2.e-16)
+        expected = boost*R/(t**1.5*np.hypot(R,z))
+        np.testing.assert_allclose(out["qumond"]["polar_mean_m_s2"],expected[3:,:,0],atol=0.)
+        with self.assertRaisesRegex(ValueError,"symmetric"):
+            src.polar_excess(r,[-.4,0.,.2],er,ez)
+
+    def test_vertical_projection_on_rotated_disc(self):
+        n = 32
+        mass = np.broadcast_to((2.+np.cos(2*np.pi*np.arange(n)/n))[:,None,None]*1.e7,(n,)*3)
+        meta = dict(mesh=n,cell_kpc=.25,center_grid=[16.]*3)
+        out = src.forces(mass,mass,meta,[1.],[1,0,0],[0,1,0],8,heights=[-1.,0.,1.])
+        radial = src.forces(mass,mass,meta,[1.],[0,0,1],[1,0,0],8)
+        ref = radial["fields"]["baryon"]["inward_m_s2"][0][0]
+        self.assertLess(ref,0)
+        halo = out["polar_excess"]["fields"]["halo"]
+        np.testing.assert_allclose(halo["restoring_mean_m_s2"],ref,atol=0.)
+        np.testing.assert_allclose(halo["polar_mean_m_s2"],ref/np.sqrt(2.),atol=0.)
 
     def test_paired_features_from_native_cutout(self):
         from rar_zoom_cutout_compare import compare

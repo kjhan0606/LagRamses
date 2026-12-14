@@ -498,3 +498,42 @@ halo. A zero minimum indicates compatibility at sampled radii only.
 Both fits save a common scale and the corresponding halo acceleration
 at each radius. Their witnesses may differ. No joint fit to both curves
 or statistical rejection follows from the two separate minima.
+
+## Off-plane forces at the same cylindrical radius
+
+Use `rar_zoom_cutout_compare.py --force-heights-kpc -1 -0.5 0 0.5 1`
+with the usual snapshot and ring arguments. The example heights are
+illustrative. With a gas view, specify the symmetric slab via heights_kpc
+in the view instead. The single-cutout tool `rar_zoom_source.py` takes
+`--heights-kpc` for either CDM or FDM. The default remains the midplane.
+Choose heights resolved in all meshes and test resolution separately.
+No additional Poisson solve or snapshot is needed.
+
+At cylindrical radius R and height z > 0, subtract the Newtonian baryon
+field from each model at the same points. Take E_R as the mean of the
+inward radial excess above and below the plane. E_z is half the downward
+excess above minus half the downward excess below. The reported polar
+component is
+
+    P = (R E_z − z E_R) / sqrt(R² + z²).
+
+A centred spherical excess has E_R = R f and E_z = z f with a common
+factor f, so P vanishes even for a cored halo. For the isolated Kuzmin
+disc of scale b, let t = R² + (z+b)². The simple QUMOND solution gives
+
+    P = (ν(GM/(a0 t)) − 1) GM R b / (t^(3/2) sqrt(R²+z²)).
+
+The result is positive away from the axis. A uniform vertical acceleration
+cancels across the two faces. Uniform in-plane acceleration averages away
+over a full ring. The output stores azimuthal means and the population
+standard deviation of P in m/s², indexed by positive height then radius.
+The scatter describes angular structure and gives no uncertainty on the
+mean. The comparison reports QUMOND minus reconstructed baryons plus CDM
+at each point on the height-radius grid for the base, wider and finer
+reconstructions. A common sign alone cannot establish force convergence.
+
+The estimator probes the geometry of a residual force. Flattened haloes,
+tidal fields, centring errors and errors in the baryon model can also
+produce a signal. Native AMR forces still supply the midplane check only.
+The off-plane fields use periodic reconstruction. Gas or stellar motions
+would require a separate dynamical model to infer both force components.
