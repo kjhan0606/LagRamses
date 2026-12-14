@@ -35,9 +35,14 @@ class RecoveryTest(unittest.TestCase):
             self.profile = fit/'densprof.txt'
             self.profile.write_text(''.join(f'{r} 0 0 0 0 0 0 0 0 {d}\n' for r,d in zip(RADII,density)))
 
+        self.rings = self.root/'nfw_plus_baryons/fit/rings_final1.txt'
+        self.profile = self.root/'nfw_plus_baryons/fit/densprof.txt'
+
     def test_exact(self):
         result = evaluate(self.root)
         json.dumps(result,allow_nan=False)
+        self.assertFalse(result['local_control']['transfer_warning'])
+        self.assertFalse(result['transfer_warning'])
         self.assertAlmostEqual(result['qumond_minus_nfw']['refit_dex'],2*np.log10(38/40))
         for key in ('fit_shift_dex','pressure_estimator_shift_dex','net_shift_dex'):
             self.assertAlmostEqual(result[key],0,places=7)
@@ -59,3 +64,17 @@ class RecoveryTest(unittest.TestCase):
         path.write_text(path.read_text().replace('a'*64,'b'*64))
         with self.assertRaises(ValueError):
             evaluate(self.root)
+
+    def test_control_failure_is_isolated(self):
+        path = self.root/'local_vector/fit/rings_final1.txt'
+        path.write_text(''.join(path.read_text().splitlines(True)[:-1]))
+        result = evaluate(self.root)
+        self.assertIsNone(result['local_control']['transfer_warning'])
+        self.assertFalse(result['transfer_warning'])
+
+    def test_warning_on_reversal(self):
+        path = self.root/'local_vector/fit/rings_final1.txt'
+        path.write_text(path.read_text().replace('72.0 40.0','72.0 34.0'))
+        result = evaluate(self.root)
+        self.assertTrue(result['local_control']['transfer_warning'])
+        self.assertFalse(result['transfer_warning'])

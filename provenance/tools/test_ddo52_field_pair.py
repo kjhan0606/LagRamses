@@ -36,7 +36,7 @@ class FieldPairTest(unittest.TestCase):
     def test_common_noise_and_sign(self):
         radii = RINGS/20
         base = np.full((52,64),1600.)/(radii[:,None]*M_PER_KPC/1e6)
-        fields = dict(qumond=base.copy(), nfw_plus_baryons=base.copy())
+        fields = dict(qumond=base.copy(), nfw_plus_baryons=base.copy(),local_vector=base.copy())
         v = SYSTEMIC_KMS+np.arange(45,-46,-1)*2.
         meta = dict(shape=(91,129,129),channel_velocity_km_s=v,beam_arcsec=[12,7],
                     beam_pa_deg=73,centre_zero_based=[64,64])
@@ -44,11 +44,21 @@ class FieldPairTest(unittest.TestCase):
         def run():
             return list(paired_signals(radii,fields,meta,np.diag([-5.,5.]),np.full_like(v,2),
                                        noise,response=1,radial_kms=0))
-        a,b = run()
+        a,b,local = run()
+        np.testing.assert_array_equal(local[1],a[1])
         np.testing.assert_array_equal(a[1],b[1])
         fields['qumond'][RINGS==72] *= 1+0.1*np.cos(np.arange(64)*np.pi/32)
-        c,d = run()
+        c,d,_ = run()
         self.assertGreater(c[2]['force_dex']['positive_major_axis'],0)
         self.assertLess(c[2]['force_dex']['negative_major_axis'],0)
         np.testing.assert_array_equal(b[1],d[1])
         self.assertGreater(np.max(abs(c[1]-d[1])),1e-6)
+
+    def test_projected_control(self):
+        from ddo52_vector_response import local_projection, scalar_simple
+        inward = np.array([0., 3., -3., 0.])*1e-12
+        tangent = np.array([0., 4., 4., 5.])*1e-12
+        expected = np.array([0., .6, -.6, 0.])*scalar_simple(5e-12)
+        np.testing.assert_allclose(local_projection(inward,tangent),expected,atol=0)
+        with self.assertRaises(ValueError):
+            local_projection(inward,tangent[:2])

@@ -72,16 +72,22 @@ def evaluate(root):
             reports[model] = sectors(*grid)
         for side in SIDES:
             reports[model][side]['streaming_dex'] = truth['streaming_dex'][side]
+    return dict(common=common, models=reports,
+                qumond_minus_nfw=compare(reports,'nfw_plus_baryons'),
+                qumond_minus_local=compare(reports,'local_vector'))
+
+
+def compare(reports, control):
     gaps = {}
     for side in SIDES:
         delta = {}
         for key in ('streaming_dex','window_dex','masked_dex'):
-            a,b = (reports[m][side][key] for m in MODELS)
+            a,b = (reports[m][side][key] for m in ('qumond',control))
             delta[key] = None if a is None or b is None else a-b
         delta['mask_shift_dex'] = (None if None in (delta['window_dex'],delta['masked_dex'])
                                    else delta['masked_dex']-delta['window_dex'])
         gaps[side] = delta
-    return dict(common=common,models=reports,qumond_minus_nfw=gaps)
+    return gaps
 
 
 if __name__ == '__main__':

@@ -12,13 +12,20 @@ from ddo52_fixed_field import AZIMUTH_SELECTIONS, PRIMARY, REDUCTIONS, azimuthal
 from ddo52_local_response import scalar_simple, sha256
 
 
-def responses(inward, tangent, qumond):
+def local_projection(inward, tangent):
+    if inward.shape != tangent.shape or not np.isfinite([inward, tangent]).all():
+        raise ValueError("Invalid Newtonian field")
     # In the reflection-symmetric source the mid-plane vertical acceleration vanishes.
     magnitude = np.hypot(inward, tangent)
     radial_fraction = np.divide(inward, magnitude, out=np.zeros_like(magnitude), where=magnitude > 0)
     mask = magnitude > 0
     projected = np.zeros_like(magnitude)
     projected[mask] = scalar_simple(magnitude[mask]) * radial_fraction[mask]
+    return projected
+
+
+def responses(inward, tangent, qumond):
+    projected = local_projection(inward, tangent)
     baryons = azimuthal_medians(inward)
     if np.any(baryons <= 0):
         raise ValueError("Scalar control requires positive median inward accelerations")

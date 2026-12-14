@@ -1,4 +1,4 @@
-"""Paired H I sensitivity experiments on fixed QUMOND and spherical NFW fields."""
+"""Paired H I sensitivity experiments on fixed QUMOND and local-vector and spherical NFW controls."""
 import csv
 from pathlib import Path
 
@@ -10,6 +10,9 @@ from ddo52_fixed_field import (AZIMUTH_SELECTIONS, M_PER_KPC, PRIMARY, REDUCTION
 from ddo52_hi_calibration import render_lines, spatial_kernel
 from ddo52_hi_refit import PUBLISHED_ANGLES, SYSTEMIC_KMS
 
+from ddo52_vector_response import local_projection
+
+MODELS = ("qumond", "nfw_plus_baryons", "local_vector")
 ARCHIVE = Path(__file__).resolve().parents[1]/'results/ddo52_outer_1746240/products'
 RINGS = np.arange(1, 53)*4.5
 
@@ -28,6 +31,7 @@ def load_fields(weighting):
         np.testing.assert_allclose(data['azimuth_rad'], np.arange(64)*2*np.pi/64)
         radii = data['radius_kpc']
         baryons = data[f'{weighting}_newtonian_inward_m_s2']
+        tangent = data[f"{weighting}_newtonian_tangent_m_s2"]
         qumond = data[f'{weighting}_qumond_inward_m_s2']
     with (ARCHIVE/'profiles.csv').open() as stream:
         rows = [r for r in csv.DictReader(stream) if r['weighting'] == weighting]
@@ -42,6 +46,18 @@ def load_fields(weighting):
     fields = dict(qumond=qumond, nfw_plus_baryons=baryons+halo[:,None])
     for name, values in fields.items():
         np.testing.assert_allclose(np.median(values,axis=1), profile(name), rtol=1e-11, atol=0)
+    fields['local_vector'] = local_projection(baryons, tangent)
+    reference = ARCHIVE.parents[1]/'ddo52_vector_1746290/curvature.csv'
+    if sha256(reference) != '279d2f57800402017052548078f0099c4b1aa35f6bb0cde15c158ea9008bb0f4':
+        raise ValueError('Unexpected 1746290 baseline')
+    with reference.open() as stream:
+        checks = {r['selection']:r for r in csv.DictReader(stream) if r['weighting']==weighting}
+    primary = np.isin(RINGS, PRIMARY)
+    for model,column in [('local_vector','vector_dex'), ('qumond','field_dex')]:
+        medians = azimuthal_medians(fields[model][primary])
+        for side, curve in zip(AZIMUTH_SELECTIONS,medians,strict=True):
+            np.testing.assert_allclose(contrast(RINGS[primary],curve),float(checks[side][column]),
+                                       rtol=0,atol=1e-11)
     return radii, fields
 
 
@@ -82,9 +98,9 @@ def project(speed, radius, phi, inc, radial_kms):
 
 def paired_signals(radii, fields, meta, matrix, width, noise, *, response, radial_kms,
                    sigma=8., scale=77., core=1.2, cutoff=234.):
-    """Generate both cubes with the same tracer, projection and noise realization."""
-    if set(fields) != {'qumond','nfw_plus_baryons'} or not 108 < cutoff <= RINGS[-1]:
-        raise ValueError('Expected two fields covering the outer disc')
+    """Generate all cubes with the same tracer, projection and noise realization."""
+    if set(fields) != set(MODELS) or not 108 < cutoff <= RINGS[-1]:
+        raise ValueError('Expected three fields covering the outer disc')
     shape = tuple(meta['shape'])
     velocity = np.asarray(meta['channel_velocity_km_s'])
     if noise.shape != shape or len(velocity) != shape[0] or not np.isfinite(noise).all():

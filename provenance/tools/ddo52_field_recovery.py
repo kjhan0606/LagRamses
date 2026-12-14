@@ -5,11 +5,10 @@ from pathlib import Path
 
 import numpy as np
 
-from ddo52_field_pair import tracer
+from ddo52_field_pair import MODELS, tracer
 from ddo52_fixed_field import PRIMARY, contrast
 from ddo52_hi_refit import RADII, PUBLISHED_ANGLES, load_rings, pressure_support, read_fit_stage
 
-MODELS = ('qumond', 'nfw_plus_baryons')
 COMMON = ('weighting', 'seed', 'noise_sha256', 'response', 'radial_kms', 'cutoff_arcsec',
           'sigma_kms', 'scale_arcsec', 'core', 'angles_deg')
 
@@ -71,13 +70,24 @@ def evaluate(root):
             raise ValueError('Unmatched fit parameters')
         params = lines[2:]
         results[model] = recover(folder,spec)
-    q, n = (results[m] for m in MODELS)
+    nfw = compare(results['qumond'], results['nfw_plus_baryons'])
+    local = compare(results['qumond'], results['local_vector'])
+    nfw['qumond_minus_nfw'] = nfw.pop('qumond_minus_control')
+    local['qumond_minus_local'] = local.pop('qumond_minus_control')
+    return dict(common=common, models=results, local_control=local, **nfw)
+
+
+def compare(q, n):
     gaps = {}
     for key in ('force_dex','streaming_dex','refit_dex','known_pressure_dex','estimated_pressure_dex'):
         gaps[key] = None if q[key] is None or n[key] is None else q[key]-n[key]
     def difference(a,b):
         return None if gaps[a] is None or gaps[b] is None else gaps[a]-gaps[b]
-    return dict(common=common, models=results, qumond_minus_nfw=gaps,
+    injected, recovered = gaps['force_dex'], gaps['estimated_pressure_dex']
+    flag = None
+    if recovered is not None and injected is not None and abs(injected)>1e-12:
+        flag = recovered*injected <= 0 or abs(recovered-injected) >= abs(injected)
+    return dict(qumond_minus_control=gaps, transfer_warning=flag,
                 fit_shift_dex=difference('refit_dex','streaming_dex'),
                 pressure_estimator_shift_dex=difference('estimated_pressure_dex','known_pressure_dex'),
                 net_shift_dex=difference('estimated_pressure_dex','force_dex'))

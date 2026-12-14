@@ -32,16 +32,17 @@ printf '%s  %s\n' \
     22e898e765476fb31ad3cdc63d5efc6e030eee4a2d35124a48377a63e0a927d3 "$exe" > inputs.sha256
 sha256sum --check inputs.sha256
 archive=provenance/results/ddo52_outer_1746240/products
-git -C "$repo" archive "$revision" provenance/tools "$archive" | tar -xf -
+reference=provenance/results/ddo52_vector_1746290/curvature.csv
+git -C "$repo" archive "$revision" provenance/tools "$archive" "$reference" | tar -xf -
 export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
 export OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:?}
 python=(env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B)
 srun --ntasks=1 "${python[@]}" provenance/tools/ddo52_field_pair.py "$template" pair \
     --seed "$seed" --weighting "${3:?mass map}" --response "${4:?response fraction}" \
     --radial-kms "${5:?radial speed}" --cutoff "${6:?outer radius}"
-sha256sum "$archive"/{profiles.csv,forces.npz} \
-    pair/{qumond,nfw_plus_baryons}/{cube_input.json,natural_crop.fits,natural.par} > injected.sha256
-for model in qumond nfw_plus_baryons; do
+sha256sum "$reference" "$archive"/{profiles.csv,forces.npz} \
+    pair/{qumond,nfw_plus_baryons,local_vector}/{cube_input.json,natural_crop.fits,natural.par} > injected.sha256
+for model in qumond nfw_plus_baryons local_vector; do
     dir=pair/$model
     srun --ntasks=1 "$exe" -p "$dir/natural.par" > "$dir/barolo.log" 2>&1
 done
@@ -49,7 +50,7 @@ sha256sum --check injected.sha256
 srun --ntasks=1 "${python[@]}" provenance/tools/ddo52_field_recovery.py pair > recovery.json
 srun --ntasks=1 "${python[@]}" provenance/tools/ddo52_sector_recovery.py pair > sectors.json
 sha256sum revision.txt inputs.sha256 injected.sha256 recovery.json sectors.json \
-    pair/{qumond,nfw_plus_baryons}/{barolo.log,fit/rings_final1.txt,fit/mask.fits} > artifacts.sha256
+    pair/{qumond,nfw_plus_baryons,local_vector}/{barolo.log,fit/rings_final1.txt,fit/mask.fits} > artifacts.sha256
 for profile in pair/*/fit/densprof.txt; do
     if test -f "$profile"; then sha256sum "$profile" >> artifacts.sha256; fi
 done
