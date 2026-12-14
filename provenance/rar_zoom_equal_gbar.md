@@ -405,3 +405,24 @@ about both flows. The same simulated disc viewed through different
 FFT cutouts supplies only one native sample. A population constraint
 requires resolved evolved galaxies with comparable gas and disc
 properties and a specified conversion from all gas to H I.
+
+## Signed acceleration differences between central rings
+
+For every supported pair retain the log ratio of outer to inner
+acceleration at the central rings separately from the bend. Also
+record the outer-minus-inner difference of the linear excess over
+the baryon field. The excess subtracts the ring medians, so the
+result need not equal the median of a separately sampled dark field.
+The native excess uses the reconstructed baryons in each case.
+Neither diagnostic enters pair selection. For finite tolerance the
+empirical ratio need not vanish. Do not substitute the benchmark
+signs for the measured CDM and QUMOND fields.
+
+An isolated thin Kuzmin disc has a shifted point potential in each
+half-space. For scale length b, the radii b/sqrt(6) and 2b/sqrt(3)
+have the same radial Newtonian acceleration but different total
+one-sided fields. The analytic simple-nu QUMOND acceleration increases
+between the two radii, approaching a ratio sqrt(2) in the deep limit.
+An added spherical NFW halo gives a decreasing total acceleration.
+The synthetic regression checks the analysis of supplied fields,
+without testing the accuracy of the numerical Poisson solvers.

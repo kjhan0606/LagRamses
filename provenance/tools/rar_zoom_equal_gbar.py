@@ -120,7 +120,14 @@ def paired_features(report, tolerance_dex):
                 delta = {name: outer[name]-inner[name] for name in logs}
                 difference = {name: delta["qumond"]-delta[name] for name in ("halo", "native")}
                 gaps.extend(difference.values())
-                values[key] = dict(inner_dex=inner, outer_dex=outer,
+                # A two-ring sign test, separate from the six-ring curvature contrast.
+                center = {name: float(g[4]-g[1]) for name, g in logs.items()}
+                excess = {name: float((g[centers[1]]-fields["baryon"][centers[1]]) -
+                                      (g[centers[0]]-fields["baryon"][centers[0]]))
+                          for name,g in fields.items() if name != "baryon"}
+                values[key] = dict(center_outer_minus_inner_dex=center,
+                                   center_excess_outer_minus_inner_m_s2=excess,
+                                   inner_dex=inner, outer_dex=outer,
                                    outer_minus_inner_dex=delta, qumond_minus_control_dex=difference)
             row.update(status="measured", contrasts=values, min_abs_gap_dex=min(map(abs, gaps)),
                        same_nonzero_gap_sign=min(gaps)>1.e-13 or max(gaps)<-1.e-13)

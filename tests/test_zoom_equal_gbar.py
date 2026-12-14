@@ -29,6 +29,34 @@ def fixture():
 
 
 class EqualGbar(unittest.TestCase):
+    def test_kuzmin_matched_centers(self):
+        data = fixture()
+        r = np.array([.25,1/np.sqrt(6.),.6,.9,2/np.sqrt(3.),2.])
+        q = r/np.hypot(r,1.)
+        for i, row in enumerate(data["native"]["support"]):
+            row["radii_kpc"] = r[i:i+3].tolist()
+        for strength in (1.e-14,.1,10.):
+            total = strength/(1+r**2)
+            baryon = q*total
+            qumond = baryon*(.5+np.sqrt(.25+1/total))
+            nfw = strength*(np.log1p(r)-r/(1+r))/r**2
+            for case in data["cases"].values():
+                case["radii_kpc"] = r.tolist()
+                for name,field in (("baryon",baryon),("qumond",qumond),("halo",baryon+nfw)):
+                    case["fields"][name]["median_m_s2"] = (1.2e-10*field).tolist()
+            row, = paired_features(data,0.)["pairs"]
+            for values in row["contrasts"].values():
+                ratio = values["center_outer_minus_inner_dex"]
+                self.assertAlmostEqual(ratio["baryon"],0.)
+                self.assertAlmostEqual(ratio["empirical"],0.)
+                self.assertGreater(ratio["qumond"],0.)
+                self.assertLess(ratio["halo"],0.)
+                excess = values["center_excess_outer_minus_inner_m_s2"]
+                self.assertGreater(excess["qumond"],0.)
+                self.assertLess(excess["halo"],0.)
+                if strength < 1.e-10:
+                    self.assertAlmostEqual(ratio["qumond"],.5*np.log10(2.),places=6)
+
     def test_signed_bends(self):
         out = paired_features(fixture(), 0.)
         json.dumps(out, allow_nan=False)
