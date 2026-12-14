@@ -384,3 +384,42 @@ the nine-dimensional response. The formula excludes pre-existing
 differences in circular fields and finite beams. The beam calculation
 fits the projected design directly. Even an exact kinematic fit
 requires an independent check of amplitudes and gas dynamics.
+
+### Minimum differential streaming for the archived point predictions
+
+For the unblurred 256 cubed field with no centre subtraction, allow
+a third harmonic in each in-plane velocity component. The speed norm
+refers to the difference between the flows of the two models, with
+equal angular and ring weights. A tangential contribution c cos(3 theta)
+and radial contribution −c sin(3 theta) produce c sin(i) cos(4 theta).
+The speed norm on the ring is |c|. No smaller third-harmonic RMS
+can produce the same alternating signal because the projected fourth
+cosine coefficient is half the difference of the tangential cosine
+and radial sine coefficients times sin(i).
+
+Let d be the vector of distances from each QUMOND F to the corresponding
+halo interval. Matching all three values requires at least
+||d|| / (sqrt(3) sin(i)). Matching the bend alone instead requires
+the distance of the signed bend interval from zero divided by
+sqrt(3) sin(i) ||w||. For the upper bounds set the halo to zero.
+All sampled baryonic accelerations are positive. Each halo interval
+sums the negative and positive antipodal terms separately, so adding
+both endpoints recovers the zero-halo F. Use the three resulting
+signed gaps directly for the ring fit. For the bend fit project the
+gap vector onto w first.
+
+| H I map | Bend only | All three alternating values |
+| --- | ---: | ---: |
+| Natural | 0.4089–0.4109 | 0.4214–0.4219 |
+| Robust | 0.5341–0.5406 | 0.5463–0.5511 |
+
+Entries are approximate brackets in km/s on the minimum over
+nonnegative spherical accelerations and unrestricted third-harmonic
+coefficients. The [archived-field regression](../../tools/test_ddo52_vector_grid.py)
+checks all three alternating velocities directly after adding the
+constructed flow. The zero-halo witness need not match the mean speed,
+the individual centroids or any independent dark matter constraint.
+The bracket is kinematic and uses no continuity or pressure prior.
+It does not give the measured noncircular speed or a fit to a
+cosmological halo. For the equal joint RMS of two freely adjustable
+flows the minimum is half the differential cost.

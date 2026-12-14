@@ -241,6 +241,7 @@ class VectorGrid(unittest.TestCase):
 
     def test_archived_four_diameters(self):
         from ddo52_vector_grid import RESULTS, four_diameters, PRIMARY, alternating_bend
+        from ddo52_vector_grid import alternating, third_mode_cost, M_PER_KPC
         with np.load(RESULTS / "ddo52_outer_1746240/products/forces.npz") as data:
             use = np.isin(data["angle_arcsec"],PRIMARY)
             np.testing.assert_allclose(data["azimuth_rad"][::8],np.arange(8)*np.pi/4)
@@ -253,6 +254,22 @@ class VectorGrid(unittest.TestCase):
                 lo, hi = alternating_bend(PRIMARY,result)
                 self.assertLess(lo,hi)
                 self.assertAlmostEqual(hi, -.719560 if w=="natural" else -.939704, places=6)
+
+                self.assertTrue(np.all(b>0))
+                cost = third_mode_cost(PRIMARY,55.1,result)
+                bounds = ([.40894,.41089,.42138,.42188] if w=="natural" else
+                          [.53405,.54065,.54628,.55112])
+                np.testing.assert_allclose([cost[k+"_kms"] for k in
+                    ("bend_cost_lo","bend_cost_hi","rings_cost_lo","rings_cost_hi")],
+                    bounds,atol=1.5e-5,rtol=0)
+                # Directly add the two components of a third harmonic
+                # to the baryonic speed. Check all three F values.
+                phi = np.arange(8)*np.pi/4
+                speed = np.sqrt(b*data["radius_kpc"][use,None]*M_PER_KPC)/1000
+                amp = cost["floor_flow_kms"][:,None]
+                los = ((speed+amp*np.cos(3*phi))*np.cos(phi)
+                       -amp*np.sin(3*phi)*np.sin(phi))*np.sin(np.deg2rad(55.1))
+                np.testing.assert_allclose(alternating(los),result["alt_qumond_kms"],atol=1e-13)
 
     def test_uniform_frame_shift(self):
         from ddo52_vector_grid import frame_test, centre_vector, COUNTS

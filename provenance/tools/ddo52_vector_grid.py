@@ -151,6 +151,27 @@ def alternating_bend(radii, octants):
     return np.minimum(low,high).sum(), np.maximum(low,high).sum()
 
 
+def third_mode_cost(radii, inclination_deg, octants):
+    """Bracket the minimum differential RMS over common inward halo accelerations per ring."""
+    lo,hi = alternating_bend(radii,octants)
+    r = np.asarray(radii,float)
+    if not 0<inclination_deg<=90:
+        raise ValueError("Invalid inclination")
+    t = np.log(r[1]/r[0])/np.log(r[2]/r[0])
+    w = np.array([t-1.,1.,-t])
+    sine = np.sin(np.deg2rad(inclination_deg))
+    # At the smallest admissible halo acceleration each signed pair
+    # takes its nonzero endpoint. Sum the two endpoint sums to recover F.
+    floor_gap = octants["alt_qumond_kms"]-octants["alt_halo_hi_kms"]-octants["alt_halo_lo_kms"]
+    floor_flow = floor_gap/sine
+    scale = np.sqrt(3.)*sine*np.linalg.norm(w)
+    return dict(bend_cost_lo_kms=max(0.,lo,-hi)/scale,
+                bend_cost_hi_kms=abs(w@floor_gap)/scale,
+                rings_cost_lo_kms=np.linalg.norm(octants["alt_gap_kms"])/(sine*np.sqrt(3.)),
+                rings_cost_hi_kms=np.linalg.norm(floor_flow)/np.sqrt(3.),
+                floor_flow_kms=floor_flow)
+
+
 def sector_bound(baryons, field):
     """Minimise the maximum absolute sector error over inward halo accelerations."""
     b, q = np.asarray(baryons), np.asarray(field)
@@ -232,12 +253,14 @@ def run(output, inputs, mass_map):
             octants = four_diameters(radii[primary], metadata["geometry"]["inclination_deg"],
                                      arrays[0][:,::COUNTS[-1]//8], arrays[2][:,::COUNTS[-1]//8])
             lower, upper = alternating_bend(radii[primary], octants)
-            frames.append(dict(weighting=weighting,mesh=mesh,box_lo_kms=lower,box_hi_kms=upper,
+            cost = third_mode_cost(radii[primary],metadata["geometry"]["inclination_deg"],octants)
+            flow = cost.pop("floor_flow_kms")
+            frames.append(dict(weighting=weighting,mesh=mesh,box_lo_kms=lower,box_hi_kms=upper,**cost,
                                **frame_test(arrays, centres, radii[primary], metadata["geometry"]["inclination_deg"])))
             for j, angle in enumerate(PRIMARY):
                 axes.append(dict(weighting=weighting, mesh=mesh, angle_arcsec=angle,
                                  alt_bend_lo_kms=lower, alt_bend_hi_kms=upper,
-                                 halo45_m_s2=h45[j],
+                                 halo45_m_s2=h45[j],floor_m3_flow_kms=flow[j],
                                  flow_kms=fit["flow_kms"][j] if fit["attained"] else None,
                                  shift_kms=fit["shift_kms"][j], halo_m_s2=fit["halo_m_s2"][j],
                                  systemic_kms=fit["systemic_kms"], lower_kms=fit["lower_kms"],
