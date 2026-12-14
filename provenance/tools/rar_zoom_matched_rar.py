@@ -89,7 +89,10 @@ def compare(baryon, qumond, halo):
         for idx, w in zip(indices, weights, strict=True):
             contrasts.append(dict(window(idx, w), stride=stride, radii_kpc=radii[idx].tolist()))
     direct = [row for row in model_gap(changes["qumond"], changes["halo"]) if row["height_kpc"] == 0.]
+    support = {name: {tuple(r["radii_kpc"]): r["radial_support"] for r in change["curvature"]
+                      if r["height_kpc"] == 0.} for name, change in changes.items()}
     for row, check in zip(contrasts, direct, strict=True):
+        row["radial_support"] = {m: data[tuple(row["radii_kpc"])] for m, data in support.items()}
         if row["status"] == "measured":
             for key, value in row["residuals"]["qumond_minus_halo"]["dex"].items():
                 np.testing.assert_allclose(value, check["primary_minus_control"][key+"_dex"],

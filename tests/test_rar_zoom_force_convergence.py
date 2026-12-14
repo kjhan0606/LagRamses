@@ -11,7 +11,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "provenance/tools"))
 from rar_zoom_force_convergence import measure_change
-from rar_zoom_ring_forces import measure
+from rar_zoom_ring_forces import measure, radial_support
 from ramses_snapshot_units import M_PER_KPC
 
 
@@ -35,6 +35,37 @@ def write_snapshot(path, level, strength):
 
 
 class ZoomForceConvergenceTest(unittest.TestCase):
+    def test_shared_leaves_without_centre_overlap(self):
+        with tempfile.TemporaryDirectory() as directory:
+            reports = []
+            for level in (3, 5):
+                path = Path(directory) / f"{level}.h5"
+                write_snapshot(path, level, strength=1.)
+                reports.append(measure(path, [2.625, 2.125, 2.375], [0.], [.5]*3, [0,0,1], 4))
+        bend = measure_change(*reports)["curvature"][0]
+        self.assertTrue(bend["all_max_widths_decreased"])
+        self.assertFalse(bend["touches_center_leaf"])
+        coarse, fine = [bend["radial_support"][k] for k in ("coarse", "fine")]
+        self.assertEqual(coarse["azimuths_with_three_distinct_leaves"], 0)
+        self.assertEqual(coarse["middle_azimuths_reusing_flank_leaf"], 4)
+        self.assertEqual(coarse["shared_leaves_left_right"], 4)
+        self.assertEqual(fine["azimuths_with_three_distinct_leaves"], 4)
+        self.assertTrue(fine["disjoint_rings"])
+        broken = dict(reports[0], radial_support=[])
+        with self.assertRaisesRegex(ValueError, "support"):
+            measure_change(broken, reports[1])
+
+    def test_cross_angle_sharing_and_level_identity(self):
+        cells = np.array([[[[4,1], [4,2], [4,3], [4,4]],
+                           [[4,2], [4,1], [4,6], [4,7]],
+                           [[5,2], [5,1], [5,6], [5,7]]]])
+        row, = radial_support(cells, np.array([1,2,3]), [0])
+        self.assertEqual(row["azimuths_with_three_distinct_leaves"], 4)
+        self.assertEqual(row["shared_leaves_left_middle"], 2)
+        self.assertEqual(row["middle_azimuths_reusing_flank_leaf"], 2)
+        self.assertEqual(row["shared_leaves_middle_right"], 0)
+        self.assertFalse(row["disjoint_rings"])
+
     def test_matched_ring_readback_and_mismatched_frames(self):
         with tempfile.TemporaryDirectory() as directory:
             coarse_path, fine_path = (Path(directory) / name for name in ("coarse.h5", "fine.h5"))

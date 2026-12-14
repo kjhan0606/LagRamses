@@ -346,3 +346,30 @@ sampled gas phase without an H I selection, viewing geometry, beam
 convolution or spectral response. The [synthetic tests](../../../tests/test_zoom_gas_rotation.py)
 check bulk motion, thermal support, asymmetric gas weights, sign
 reversals and the response to an imposed velocity dip.
+
+### Do the three radii sample different AMR leaves?
+
+The [ring reader](../../tools/rar_zoom_ring_forces.py) records
+`radial_support` for every triplet at each height. The leaf identity
+combines AMR level and row within that level. For each line of constant
+azimuth count whether all three radii occupy distinct leaves. Separately
+count the unique leaves shared by each pair of rings at any angles and
+the number of middle-ring samples falling in a leaf also used by either
+flank. The latter includes repeated hits. A ring can share a cell with
+another ring at a different angle even if every radial line visits three
+distinct cells.
+
+Check these counts alongside the cell widths, centre overlap and force
+changes. A common leaf supplies one stored acceleration vector. Projecting
+that vector in different directions can give different radial components
+without resolving a radial gradient. Disjoint cells alone do not imply
+independent force errors or convergence. The gas bend inherits the same
+midplane geometry. The matched RAR report retains separate counts for
+each of the six solves. Legacy reports without leaf identities give
+null support. Resample their original snapshots to measure overlap.
+
+In the [synthetic HDF5 test](../../../tests/test_rar_zoom_force_convergence.py)
+four directions sample 2.125, 2.375 and 2.625 kpc in an 8 kpc box.
+At 1 kpc cell width all four directions reuse a leaf across the three
+radii. At 0.25 kpc all three sets are disjoint. Neither mesh samples the
+centre leaf on those rings. This example tests the measurement only.

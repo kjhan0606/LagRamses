@@ -26,6 +26,7 @@ class Matched(unittest.TestCase):
         result = compare(**cases())
         json.dumps(result, allow_nan=False)
         self.assertEqual(result["excluded_off_plane_locations"], 3)
+        self.assertIsNone(result["contrasts"][0]["radial_support"]["halo"]["fine"])
         self.assertEqual([r["radius_kpc"] for r in result["rings"]], [1,2,7])
         for row in (result["rings"][1], result["contrasts"][0]):
             self.assertAlmostEqual(row["residuals"]["qumond"]["minimum_dex"], .03)
@@ -82,6 +83,9 @@ class Matched(unittest.TestCase):
             for key in ("coarse_coarse", "fine_fine"):
                 self.assertAlmostEqual(gap[key], np.log10(1.5))
         contrast = result["contrasts"][0]
+        for model in ("baryon", "qumond", "halo"):
+            for scale in ("coarse", "fine"):
+                self.assertTrue(contrast["radial_support"][model][scale]["disjoint_rings"])
         self.assertTrue(contrast["all_max_widths_decreased"])
         self.assertFalse(contrast["touches_center_leaf"])
         self.assertAlmostEqual(contrast["residuals"]["qumond_minus_halo"]["dex"]["fine_fine"], 0.)

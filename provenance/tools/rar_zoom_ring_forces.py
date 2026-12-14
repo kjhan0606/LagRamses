@@ -8,6 +8,7 @@ import h5py
 import numpy as np
 
 from lcdm_g205_spatial_refinement_z49 import cell_keys, grid_parent_coordinates
+from ngc2403_radial_contrast import STRIDES, contrast_weights
 from rar_zoom_gas_rotation import gas_bends, gas_rings, read_gas
 from ramses_snapshot_units import M_PER_KPC, physical_units
 
@@ -79,6 +80,34 @@ def leaf_forces(handle, points, levelmin, levelmax):
     if len(active) or not np.isfinite(force_at_point).all():
         raise ValueError("Missing leaf or nonfinite force in the sampled region")
     return level_at_point, row_at_point, force_at_point
+
+
+def radial_support(addresses, radii, heights):
+    """Count shared leaves within each bend, including hits at different angles."""
+    order = np.argsort(radii)
+    sorted_r = radii[order]
+    if np.any(np.diff(sorted_r) <= 0) or np.unique(heights).size != len(heights):
+        raise ValueError("Duplicate ring locations")
+    windows = [idx for stride in STRIDES
+               for idx in contrast_weights(np.log10(sorted_r), stride)[0]]
+    results = []
+    for h, height in enumerate(heights):
+        # IDs must include the level because row numbering restarts on each level.
+        ids = np.unique(addresses[h].reshape(-1, 2), axis=0, return_inverse=True)[1]
+        cells = ids.reshape(len(radii), -1)[order]
+        for idx in windows:
+            left, middle, right = cells[idx]
+            repeated = (left == middle) | (middle == right) | (left == right)
+            shared = np.isin(middle, np.concatenate((left, right)))
+            hits = [len(np.intersect1d(a, b)) for a, b in
+                    ((left, middle), (middle, right), (left, right))]
+            results.append(dict(height_kpc=float(height), radii_kpc=sorted_r[idx].tolist(),
+                                shared_leaves_left_middle=hits[0], shared_leaves_middle_right=hits[1],
+                                shared_leaves_left_right=hits[2],
+                                middle_azimuths_reusing_flank_leaf=int(shared.sum()),
+                                azimuths_with_three_distinct_leaves=int((~repeated).sum()),
+                                disjoint_rings=not any(hits)))
+    return results
 
 
 def measure(snapshot, radii, heights, center, normal, azimuths, *, ideal_gas_systemic_kms=None):
@@ -160,8 +189,13 @@ def measure(snapshot, radii, heights, center, normal, azimuths, *, ideal_gas_sys
             "unit_source": units.source, "physical_box_kpc": physical_box_kpc, "time_unit_seconds": seconds,
             "disc_normal": normal.tolist(), "azimuths_per_ring": azimuths, "rings": rings}
 
+    support = radial_support(leaf_addresses, radii, heights)
+    result["radial_support"] = support
     if ideal_gas_systemic_kms is not None:
         result["midplane_gas_bends"] = gas_bends(rings)
+        plane = {tuple(s["radii_kpc"]): s for s in support if s["height_kpc"] == 0}
+        for row in result["midplane_gas_bends"]:
+            row["radial_support"] = plane[tuple(row["radii_kpc"])]
         result["ideal_gas"] = dict(gamma=gas[3], systemic_km_s=list(map(float, ideal_gas_systemic_kms)),
                                    weighting="density at equal azimuths", velocity_unit_km_s=unit)
     return result

@@ -51,6 +51,9 @@ class Rotation(unittest.TestCase):
                 report = read(v*.8)
                 json.dumps(report, allow_nan=False)
                 self.assertEqual(len(report["rings"]), 6)
+                bend, = report["midplane_gas_bends"]
+                self.assertEqual(bend["radial_support"], report["radial_support"][0])
+                self.assertEqual(bend["radial_support"]["height_kpc"], 0.)
                 for row in report["rings"]:
                     gas = row["gas"]
                     self.assertAlmostEqual(gas["mean_pressure_over_mean_density_km2_s2"], 1.28)

@@ -58,6 +58,7 @@ def model_gap(primary, control):
         row = {k:a[k] for k in ("height_kpc", "radii_kpc", "stride")}
         if any(b[k] != v for k,v in row.items()):
             raise ValueError("Model triplets differ")
+        row["radial_support"] = {"primary": a.get("radial_support"), "control": b.get("radial_support")}
         if a["status"] != "measured" or b["status"] != "measured":
             yield dict(row, status="unsupported")
             continue
@@ -73,6 +74,20 @@ def model_gap(primary, control):
                    minimum_dex=lo, maximum_dex=hi, same_nonzero_sign=lo>1e-13 or hi< -1e-13,
                    both_refined_without_center_overlap=all(
                        r["all_max_widths_decreased"] and not r["touches_center_leaf"] for r in (a,b)))
+
+
+def attach_support(bends, report, scale):
+    """Legacy reports lack leaf identities. Leave their overlap unknown."""
+    def key(row):
+        return row["height_kpc"], tuple(row["radii_kpc"])
+    index = {}
+    if "radial_support" in report:
+        data = report["radial_support"]
+        index = {key(row): row for row in data}
+        if len(index) != len(data) or set(index) != {key(row) for row in bends}:
+            raise ValueError("Radial support does not match the measured windows")
+    for row in bends:
+        row.setdefault("radial_support", {})[scale] = index.get(key(row))
 
 
 def measure_change(coarser, finer):
@@ -113,6 +128,9 @@ def measure_change(coarser, finer):
             "force_equivalent_speed_km_s_coarser_finer": [coarse_speed, fine_speed],
             "force_equivalent_speed_change_km_s": fine_speed - coarse_speed if paired_speed else None,
         })
+    bends = list(curvature(comparison))
+    attach_support(bends, coarser, "coarse")
+    attach_support(bends, finer, "fine")
     return {
         "snapshot_coarser": coarser["snapshot"],
         "snapshot_finer": finer["snapshot"],
@@ -122,7 +140,7 @@ def measure_change(coarser, finer):
         "physical_box_kpc": finer["physical_box_kpc"],
         "azimuths_per_ring": finer["azimuths_per_ring"],
         "rings": comparison,
-        "curvature": list(curvature(comparison)),
+        "curvature": bends,
     }
 
 
