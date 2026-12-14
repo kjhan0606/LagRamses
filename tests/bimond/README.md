@@ -166,3 +166,28 @@ particle update. Full executable validation still requires a Grammar
 build, first-kick comparison against the same deposited densities,
 time evolution and a restart comparison. No cosmological mode or
 primordial transfer is enabled.
+
+### Positive-EH checkpoint test on Grammar
+
+Use `build_rational.sbatch FULL_COMMIT` for a clean build. After checking
+the build record and obtaining separate simulation approval, use
+`rational_restart.sbatch FULL_COMMIT BUILD_JOB_ID`. Only tests/bimond may
+differ from the build revision. The runner checks binary hashes, module
+versions, actual namelists, free space and solver diagnostics. Each
+case uses a fresh directory. Reserve 256 MiB for six new snapshots
+(four continuous and two resumed), five copies of the second checkpoint
+and logs. Each HDF5 file is capped at 3 MB. The periodic clock writes
+each step at fixed a=1. The scheduled a=1.1 and t=1e100 are unreachable.
+Backups are disabled for this run by a frequency of 1e9.
+
+The displaced 16 cubed particle lattices have a 0.27 cell offset.
+For each uninterrupted step, use the positions before drift for CIC
+deposition and force interpolation, then check the resulting velocities
+and drifted positions against the same dump. Check ordinary and twin
+potentials and accelerations separately and use the sum of particle
+momenta for the positive kinetic coefficients. Compare both steps
+3 and 4 after restarting at step 2. A transient failure at step 3
+invalidates the test even if step 4 matches. Four independent copies
+test rejection of schema 1 metadata, missing model identity, changed
+a0 and an invalid particle tag. These are controlled mutations of
+schema 2 data. A historical executable is not needed to generate them.
