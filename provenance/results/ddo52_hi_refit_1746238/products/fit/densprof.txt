@@ -1,0 +1,27 @@
+# ELLPROF results for DDO52
+#
+# Map units: u = JY/BEAM*KM/S
+# Pixel area: 2.25000 arcs2
+#
+# Columns 2-6  : ring statistics (sum, mean, median, standard deviation and median absolute deviation from the median) in map units (see above).
+# Column  7    : effective number of valid pixels within the ring.
+# Columns 8-10 : surface density, its error and face-on surface density (inclination corrected).
+# Columns 11   : effective number of blank pixels within the ring.
+# Columns 12-13: surface density and face-on surface density including area covered by blank pixels (total area: NPIX + NPIXBL).
+# Columns 14-15: (ONLY FOR HI DATA!) face-on (inclination corrected) number surface density and mass surface density.
+#
+#  RADIUS       SUM      MEAN    MEDIAN    STDDEV       MAD      NPIX     SDENS    ERR_SD  SDENS_FO    NPIXBL   SDENSBL SDENSBL_FO  HIDENS_FO HIMASSDENS 
+#  arcsec         u         u         u         u         u       pix   u/arcs2   u/arcs2   u/arcs2       pix   u/arcs2    u/arcs2   1E20/cm2   Msun/pc2 
+#
+    9.000 7.591e+00 5.783e-02 5.711e-02 8.385e-03 6.759e-03 1.312e+02 2.570e-02 3.727e-03 1.479e-02 0.000e+00 2.570e-02  1.479e-02  4.381e+00  3.509e+00 
+   18.000 1.395e+01 5.377e-02 5.410e-02 9.030e-03 5.841e-03 2.595e+02 2.390e-02 4.013e-03 1.375e-02 0.000e+00 2.390e-02  1.375e-02  4.074e+00  3.263e+00 
+   27.000 1.884e+01 4.809e-02 4.758e-02 1.421e-02 1.150e-02 3.918e+02 2.137e-02 6.315e-03 1.230e-02 0.000e+00 2.137e-02  1.230e-02  3.643e+00  2.918e+00 
+   36.000 2.101e+01 4.035e-02 4.079e-02 1.210e-02 9.357e-03 5.208e+02 1.793e-02 5.376e-03 1.032e-02 0.000e+00 1.793e-02  1.032e-02  3.057e+00  2.448e+00 
+   45.000 2.372e+01 3.639e-02 3.711e-02 1.020e-02 6.582e-03 6.518e+02 1.618e-02 4.534e-03 9.308e-03 0.000e+00 1.618e-02  9.308e-03  2.757e+00  2.208e+00 
+   54.000 2.670e+01 3.432e-02 3.505e-02 1.190e-02 7.316e-03 7.780e+02 1.525e-02 5.290e-03 8.776e-03 0.000e+00 1.525e-02  8.776e-03  2.600e+00  2.082e+00 
+   63.000 3.461e+01 3.785e-02 3.724e-02 1.182e-02 8.410e-03 9.145e+02 1.682e-02 5.251e-03 9.680e-03 0.000e+00 1.682e-02  9.680e-03  2.867e+00  2.297e+00 
+   72.000 3.906e+01 3.756e-02 3.636e-02 1.122e-02 7.304e-03 1.040e+03 1.669e-02 4.988e-03 9.605e-03 0.000e+00 1.669e-02  9.605e-03  2.845e+00  2.279e+00 
+   81.000 4.128e+01 3.518e-02 3.616e-02 1.135e-02 8.453e-03 1.174e+03 1.563e-02 5.044e-03 8.997e-03 0.000e+00 1.563e-02  8.997e-03  2.665e+00  2.135e+00 
+   90.000 3.933e+01 3.030e-02 3.141e-02 1.086e-02 7.108e-03 1.298e+03 1.347e-02 4.828e-03 7.749e-03 0.000e+00 1.347e-02  7.749e-03  2.295e+00  1.838e+00 
+   99.000 3.406e+01 2.377e-02 2.470e-02 8.985e-03 6.216e-03 1.433e+03 1.056e-02 3.993e-03 6.078e-03 0.000e+00 1.056e-02  6.078e-03  1.801e+00  1.442e+00 
+  108.000 2.671e+01 1.725e-02 1.737e-02 8.113e-03 6.399e-03 1.548e+03 7.668e-03 3.606e-03 4.412e-03 9.250e+00 7.622e-03  4.386e-03  1.307e+00  1.047e+00 

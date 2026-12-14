@@ -1,0 +1,34 @@
+{
+  "primary_arcsec": [
+    36,
+    72,
+    108
+  ],
+  "primary_curvature_dex": {
+    "vrot_refit_km_s": null,
+    "vrot_published_km_s": -0.02139213068118638,
+    "vcirc_published_km_s": -0.032599501063869996,
+    "vcirc_using_published_drift_km_s": null,
+    "vcirc_same_recipe_published_inputs_km_s": -0.021439786266265373
+  },
+  "pressure_fit": {
+    "status": "unavailable",
+    "reason": "At least one ring has no usable second-stage fit"
+  },
+  "failed_first_stage_arcsec": [
+    108.0
+  ],
+  "failed_refit_arcsec": [
+    108.0
+  ],
+  "complete_two_stage_recovery": false,
+  "pressure_fit_to_published_inputs": {
+    "dispersion_km_s": 8.004999999999999,
+    "core_arcsec": 1.2075248513474026,
+    "scale_arcsec": 77.25665732204686,
+    "rms_log_pressure_residual": 0.08915168944865834,
+    "at_parameter_bound": false
+  },
+  "max_abs_rotation_difference_km_s": 1.6570000000000036,
+  "rms_rotation_difference_km_s": 0.9801734540376004
+}
