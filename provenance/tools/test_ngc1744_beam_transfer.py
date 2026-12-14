@@ -41,3 +41,28 @@ class BeamTransferTest(unittest.TestCase):
         for v in speeds.values():
             self.assertTrue(np.isnan(v[0]))
             self.assertEqual(v[1],0.)
+
+    def test_common_flow_cancels_only_in_linear_gap(self):
+        from ngc1744_streaming import Streaming
+        points = np.mgrid[-240:241:5,-150:151:5].reshape(2,-1).T
+        x,y = points.T
+        flux = 1.+12.*np.exp(-((x-85.)**2+(y-15.)**2)/250.)
+        def rows(v):
+            return list(transfer(points,flux,self.planes,"resolved",self.report,np.diag([100.,180.]),
+                                 Streaming(8.,v,lambda r:-.01*r**2)))
+        plus, minus = rows(5.), rows(-5.)
+        for a,b in zip(plus,minus,strict=True):
+            self.assertAlmostEqual(a["smoothed_gap_los_kms"],b["smoothed_gap_los_kms"],delta=1e-10)
+        self.assertGreater(max(abs(a["smoothed_gap_accel_m_s2"]-b["smoothed_gap_accel_m_s2"])
+                               for a,b in zip(plus,minus)),1e-18)
+
+    def test_baseline_keeps_invalid_pressure_rows(self):
+        from ngc1744_beam_transfer import compare_baseline
+        row = dict(morphology="resolved",control="nfw",middle_kpc=1.,sigma_kms=0.,radial_kms=0.)
+        for metric in ("accel_m_s2","los_kms"):
+            for field in ("qumond_smoothed","control_smoothed","smoothed_gap"):
+                row[field+"_"+metric] = 1.
+        perturbed = dict(row,sigma_kms=8.,smoothed_gap_los_kms=None,qumond_smoothed_accel_m_s2=3.)
+        compare_baseline([perturbed,row])
+        self.assertIsNone(perturbed["change_from_cold_smoothed_gap_los_kms"])
+        self.assertEqual(perturbed["change_from_cold_qumond_smoothed_accel_m_s2"],2.)

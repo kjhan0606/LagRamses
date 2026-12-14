@@ -1,4 +1,4 @@
-"""Pressureless opposite-sector model transfer at the native H I positions."""
+"""Opposite-sector model transfer at the native H I positions."""
 import argparse
 import json
 from pathlib import Path
@@ -9,9 +9,10 @@ from scipy.ndimage import map_coordinates
 from ddo52_fixed_field import dm_v2, sha256, write_csv
 from ddo52_vector_response import local_projection
 from ngc1744_beam_null import ANGLE, KPC_PER_ARCSEC, M_PER_KPC, RADII, contrasts, covariance, smooth
+from ngc1744_streaming import Streaming, density_gradient
 
 
-def velocities(points,planes,morph,report):
+def velocities(points,planes,morph,report,flow=None):
     xy = points*KPC_PER_ARCSEC
     n = report["mesh"]
     indices = xy.T*n/report["box_kpc"]+(n-1)/2
@@ -35,20 +36,20 @@ def velocities(points,planes,morph,report):
     r = radius[radius>0]
     halo[radius>0] = dm_v2(r,report["m200_msun"],report["r200_kpc"],report["c200"])*1e6/(r*M_PER_KPC)
     speeds = {}
+    flow = flow or Streaming(0.,0.,None)
     for model,force in (("qumond",qumond),("local",local),("nfw",newton+halo)):
-        speed = np.full_like(radius,np.nan)
-        ok = interior & (force>0)
-        speed[ok] = np.sqrt(force[ok]*radius[ok]*M_PER_KPC)*x[ok]*np.sin(np.deg2rad(62))/1000
-        speed[radius==0] = 0.
+        speed = flow.project(radius,force*radius*M_PER_KPC/1e6,x,y)
+        speed[~interior] = np.nan
         speeds[model] = speed
     return speeds,~interior
 
 
-def transfer(points,flux,planes,morph,report,cov):
+def transfer(points,flux,planes,morph,report,cov,flow=None):
+    flow = flow or Streaming(0.,0.,None)
     rays = (RADII[:,None,None]/KPC_PER_ARCSEC)*np.stack((np.cos(ANGLE),np.sin(ANGLE)),axis=1)
     targets = np.stack((rays,-rays))
-    intrinsic,_ = velocities(targets.reshape(-1,2),planes,morph,report)
-    speeds,outside = velocities(points,planes,morph,report)
+    intrinsic,_ = velocities(targets.reshape(-1,2),planes,morph,report,flow)
+    speeds,outside = velocities(points,planes,morph,report,flow)
     def fraction(mask):
         return smooth(points,flux,mask.astype(float),targets,cov)
 
@@ -65,24 +66,49 @@ def transfer(points,flux,planes,morph,report,cov):
     for control in ("nfw","local"):
         for i,(q0,q1,c0,c1) in enumerate(zip(*curves["qumond"],*curves[control],strict=True)):
             rings = [i,i+2,i+4]
-            row = dict(morphology=morph,control=control,middle_kpc=q0["middle_kpc"])
+            row = dict(morphology=morph,control=control,middle_kpc=q0["middle_kpc"],
+                       sigma_kms=flow.sigma_kms,radial_kms=flow.radial_kms)
             for name,values in (("outside",edge),("qumond",missing["qumond"]),("control",missing[control])):
                 part = values[:,rings]
                 row[name+"_max_unusable_flux_fraction"] = float(part.max()) if np.isfinite(part).all() else None
             for key,label in (("false_accel_m_s2","accel_m_s2"),("los_sum_kms","los_kms")):
                 before = q0[key]-c0[key] if q0["complete"] and c0["complete"] else None
                 after = q1[key]-c1[key] if q1["complete"] and c1["complete"] else None
+                row["qumond_smoothed_"+label] = q1[key]
+                row["control_smoothed_"+label] = c1[key]
                 row["intrinsic_gap_"+label] = before
                 row["smoothed_gap_"+label] = after
                 row["gap_shift_"+label] = None if before is None or after is None else after-before
             yield row
 
 
+def compare_baseline(rows):
+    baseline = {}
+    for row in rows:
+        key = row["morphology"],row["control"],row["middle_kpc"]
+        if row["sigma_kms"] == row["radial_kms"] == 0:
+            if key in baseline:
+                raise ValueError("Duplicate cold baseline")
+            baseline[key] = row
+    for row in rows:
+        cold = baseline[row["morphology"],row["control"],row["middle_kpc"]]
+        for metric in ("accel_m_s2","los_kms"):
+            for field in ("qumond_smoothed","control_smoothed","smoothed_gap"):
+                label = field+"_"+metric
+                current, reference = row[label],cold[label]
+                row["change_from_cold_"+label] = (current-reference
+                                                    if None not in (reference,current) else None)
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for name in ("products","gas","source","output"):
         p.add_argument(name,type=Path)
+    p.add_argument("--sigma",type=float,default=0.)
+    p.add_argument("--flow-amplitude",type=float,default=0.)
     args = p.parse_args()
+    if not np.isfinite([args.sigma,args.flow_amplitude]).all() or min(args.sigma,args.flow_amplitude)<0:
+        p.error("Use finite nonnegative amplitudes in km/s")
     report = json.loads((args.products/"report.json").read_text())
     meta = json.loads(args.source.read_text())
     if sha256(args.source)!=report["source_sha256"] or sha256(args.gas)!=meta["inputs"]["r00_t00.npz"]:
@@ -92,6 +118,13 @@ if __name__ == "__main__":
     cov = beams["r10_t00"]-beams["r00_t00"]
     with np.load(args.gas) as gas, np.load(args.products/"planes.npz") as planes:
         points = np.column_stack((gas["major_arcsec"],gas["minor_arcsec"]))
-        rows = [row for morph in ("resolved","circular")
-                for row in transfer(points,gas["hi_msun"],planes,morph,report,cov)]
+        gradient = density_gradient(gas["edges_arcsec"],gas["annular_hi_msun"]) if args.sigma else None
+        scenarios = [(s,v) for s in dict.fromkeys([0.,args.sigma])
+                     for v in dict.fromkeys([0.,args.flow_amplitude,-args.flow_amplitude])]
+        rows = []
+        for morph in ("resolved","circular"):
+            for sigma,v in scenarios:
+                flow = Streaming(sigma,v,gradient)
+                rows.extend(transfer(points,gas["hi_msun"],planes,morph,report,cov,flow))
+    compare_baseline(rows)
     write_csv(args.output,rows)
