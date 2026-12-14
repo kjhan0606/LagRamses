@@ -39,6 +39,44 @@ most timestep-sensitive difference. Two step sizes do not establish
 convergence order, and differences can cancel shared errors. This test
 does not measure a galaxy RAR or compare with a dark matter halo.
 
+## Cancellation already required by the two archived step sizes
+
+Let X be the change in the final internal energy density gap D when
+halving the timestep. Let C be the corresponding change in the gap
+between accumulated accepted cooling increments. Both use QUMOND
+minus Newtonian and half step minus full step, in code units. Define
+R = X − C. R includes transport, the first recorded state, gravity
+kicks and any remaining bookkeeping differences.
+
+The [archived report](summary.json) gives the integral I of C on each
+fixed AMR level from the signed sum of the accepted energy records.
+
+| Level | Volume V | I in code units |
+| --- | ---: | ---: |
+| 3 | 0.875 | +3.17058e−16 |
+| 4 | 0.123046875 | −3.69616e−16 |
+| 5 | 0.001953125 | −1.16798e−17 |
+
+Each level occupies disjoint leaf volume. Cauchy–Schwarz gives
+‖C‖ ≥ B = sqrt(sum of I²/V) = 1.13799e−15 in the volume norm.
+The measured ‖X‖ is 5.46237e−16. Thus ‖C‖/‖X‖ ≥ 2.0833 and
+‖R‖ ≥ B − ‖X‖ ≈ 5.91748e−16. Using the total gas energy changes
+across the same cooling calls gives 2.08332 for the first bound,
+versus 2.08332 from the accepted increments at six significant digits.
+Both measurements come from the same runs.
+
+Since B exceeds ‖X‖, R must have a negative component along C.
+The component of C perpendicular to R equals the component of X
+perpendicular to R and has norm at most ‖X‖. The cosine between C
+and R is therefore at most −sqrt(1 − (‖X‖/B)²), about −0.8773.
+The measured 10.47 per cent change in the signed gap includes
+substantial cancellation. No individual transport contribution or
+physical convergence order follows from the bound. The result uses
+the recorded floating-point values and assumes the same fixed mesh
+in all four cases. The [regression](../../../tests/test_qumond_three_steps.py)
+checks the archived summary digest and both bounds. The three-step
+analysis also compares the level integrals against the cell ledger.
+
 ## Third timestep and internal energy accounting
 
 The [follow-up runner](../../tools/qumond_cosmo_quarter.sbatch) verifies

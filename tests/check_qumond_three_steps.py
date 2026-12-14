@@ -1,5 +1,6 @@
 """Compare three paired step sizes at fixed gas IC and fixed endpoint."""
 import json
+import math
 from pathlib import Path
 import sys
 
@@ -30,6 +31,39 @@ def split(w, target, terms):
                 contributions={k:dict(norm=np.sqrt(inner(w,v,v)),
                                       signed_share=inner(w,target,v)/norm2 if norm2 else None)
                                for k,v in terms.items()})
+
+
+def cooling_bound(cases, left, right, change_norm, *, whole_call=False):
+    """Bound the L2 norm of the signed source change on the fixed z49 mesh."""
+    volumes = {3:448/8**3,4:504/8**4,5:64/8**5}
+    steps = {"":2,"_half":4,"_quarter":8}
+    terms = {level:[] for level in volumes}
+    if not math.isfinite(change_norm) or change_norm<0 or steps[right]!=2*steps[left]:
+        raise ValueError("Invalid timestep pair")
+    for suffix,sign in ((right,1),(left,-1)):
+        for model,sector in (("qumond",1),("newtonian",-1)):
+            calls = cases[model+suffix]["thermal"]["calls"]
+            expected = {(i,l) for i in range(steps[suffix]) for l in volumes}
+            for call in calls:
+                key = call["step"],call["level"]
+                level = key[1]
+                amount = call["whole_call_energy_code" if whole_call else "accepted_energy_code"]
+                if (key not in expected or not math.isfinite(amount)
+                        or call["owned_volume"]!=volumes[level]
+                        or call["leaf_records"]!=volumes[level]*8**level):
+                    raise ValueError("Inconsistent fixed-mesh cooling receipt")
+                expected.remove(key)
+                terms[level].append(sign*sector*amount)
+            if expected:
+                raise ValueError("Missing cooling receipt")
+    integrated = {l:math.fsum(t) for l,t in terms.items()}
+    # Orthogonal projection onto functions constant within each AMR level.
+    lower = math.hypot(*(x/math.sqrt(volumes[l]) for l,x in integrated.items()))
+    return dict(integrated_by_level=integrated,source_norm_lower=lower,
+                source_over_change_lower=lower/change_norm if change_norm else None,
+                remainder_norm_lower=max(0.,lower-change_norm),
+                source_remainder_cosine_upper=-math.sqrt(1-(change_norm/lower)**2)
+                    if lower>change_norm else None)
 
 
 def contrast(a,b):
@@ -72,6 +106,19 @@ def verify(parent, root):
             np.testing.assert_allclose(metrics[key]["comparisons"][0][item],value,rtol=1.e-10,atol=0.)
     shifts = [split(w,gaps[i+1]["internal_energy"]-gaps[i]["internal_energy"],
                     contrast(budgets[i+1],budgets[i])) for i in range(2)]
+    for i,(left,right) in enumerate((("","_half"),("_half","_quarter"))):
+        change = metrics["internal_energy"]["comparisons"][i]["gap_change"]
+        bound = cooling_bound(cases,left,right,change)
+        bound["whole_call_check"] = cooling_bound(cases,left,right,change,whole_call=True)
+        source = budgets[i+1]["cooling"]-budgets[i]["cooling"]
+        remainder = gaps[i+1]["internal_energy"]-gaps[i]["internal_energy"]-source
+        for level,value in bound["integrated_by_level"].items():
+            use = reference[:,1]==level
+            np.testing.assert_allclose(w[use]@source[use],value,atol=1e-21,rtol=1e-10)
+        c,r = (np.sqrt(inner(w,t,t)) for t in (source,remainder))
+        bound.update(source_norm=c,remainder_norm=r,
+                     source_remainder_cosine=inner(w,source,remainder)/(c*r) if c and r else None)
+        shifts[i]["source_cancellation"] = bound
     return dict(parent=1747147,dt=[.02,.01,.005],metrics=metrics,energy_gap_changes=shifts,
                 energy_gaps=[split(w,g["internal_energy"],b) for g,b in zip(gaps,budgets)],cases=cases)
 

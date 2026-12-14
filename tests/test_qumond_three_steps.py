@@ -36,3 +36,28 @@ class ThreeSteps(unittest.TestCase):
         for key,scale in dict(first_pre_kick=10,transport=5,cooling=-5,kicks=1,join=.5).items():
             np.testing.assert_array_equal(ledger[key],scale*v)
         np.testing.assert_array_equal(sum(ledger.values()),11.5*v)
+
+    def test_archived_cooling_bound(self):
+        import hashlib
+        import json
+        from pathlib import Path
+        from check_qumond_three_steps import cooling_bound
+        path = Path(__file__).resolve().parents[1]/"provenance/results/qumond_cosmo_paired_1747147/summary.json"
+        raw = path.read_bytes()
+        self.assertEqual(hashlib.sha256(raw).hexdigest(),
+                         "7e39f8013cde4976390824abf61195a710a141ba08aaa04959d060583ee85db0")
+        cases = json.loads(raw)
+        change = cases["paired_step_gap_l2_code_units"]["internal_energy"]["gap_change"]
+        bound = cooling_bound(cases,"","_half",change)
+        self.assertAlmostEqual(bound["source_over_change_lower"],2.0833169,places=6)
+        check = cooling_bound(cases,"","_half",change,whole_call=True)
+        self.assertAlmostEqual(check["source_over_change_lower"],2.0833213,places=6)
+        self.assertLess(bound["source_remainder_cosine_upper"],-.877)
+        self.assertGreater(bound["remainder_norm_lower"],5.91e-16)
+        self.assertIsNone(cooling_bound(cases,"","_half",1.)["source_remainder_cosine_upper"])
+        calls = cases["qumond"]["thermal"]["calls"]
+        last = calls.pop()
+        for bad in ([],[calls[0]],[dict(last,owned_volume=.5)]):
+            cases["qumond"]["thermal"]["calls"] = calls+bad
+            with self.assertRaises(ValueError):
+                cooling_bound(cases,"","_half",change)
