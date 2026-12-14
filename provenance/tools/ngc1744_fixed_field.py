@@ -10,7 +10,7 @@ import numpy as np
 
 from ddo52_fixed_field import (A0_CGS, GRID_CAPACITY, MODELS, UNITS_TIME_S, check_poisson_source,
                                check_units, discrete_phantom_density, read_uniform_gravity_fields, sha256)
-from ngc1744_forces import RADII, run, sample, source_inputs
+from ngc1744_forces import RADII, midplane, run, sample, source_inputs
 
 LEVEL = 8
 CELLS = 2**LEVEL
@@ -52,7 +52,7 @@ def errors(force, reference, source):
 def analyze(args):
     checks = {}
 
-    def compiled(morph,source,density,refs):
+    def compiled(morph,source,density,refs,planes):
         samples = []
         for model, ref in zip(MODELS,refs,strict=True):
             output = args.root/morph/model/"output_00001"
@@ -61,6 +61,8 @@ def analyze(args):
             if (box,mesh) != (1,CELLS):
                 raise ValueError("Unexpected output mesh")
             measured, record = errors(cube[:3],ref,source)
+            key = "newton" if model == "newtonian" else model
+            planes[morph+"_"+key] = midplane(cube[:3],source)
             samples.append(measured)
             if model == "newtonian":
                 record["baryons"] = check_poisson_source(cube[3],density,1/CELLS)

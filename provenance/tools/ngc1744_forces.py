@@ -22,6 +22,13 @@ def sample(force, radii, geometry):
     return np.stack((radial,tangent))*factor, centre*factor
 
 
+def midplane(force,geometry):
+    n = force.shape[1]
+    if n%2 or force.shape != (3,n,n,n):
+        raise ValueError("Expected an even cubic force grid")
+    return force[:2,:,:,n//2-1:n//2+1].mean(axis=3)*geometry["unit_length_cm"]/(100*UNITS_TIME_S**2)
+
+
 def relative(pair, centre):
     """Subtract the field at the fixed gas origin in Cartesian components."""
     x, y = centre
@@ -73,7 +80,7 @@ def run(args, compiled_samples=None):
     masses = [meta["stellar_mass_msun"],meta["gas_mass_msun"]]
     halo_params = halo_parameters(masses[0],0.,0.)
     halo = dm_v2(RADII,*halo_params)*1e6/(RADII*M_PER_KPC)
-    fields, centres = {}, {}
+    fields, centres, planes = {}, {}, {}
     for morph in ("resolved","circular"):
         path = args.source/f"{morph}_disc_map_code.dat.gz"
         if sha256(path) != meta["packed"][morph]:
@@ -81,9 +88,11 @@ def run(args, compiled_samples=None):
         density = density_reference(path,source,args.mesh,masses,box_scale=args.box_scale)
         newton, qumond = discrete_reference(density,1/args.mesh,A0_CGS*UNITS_TIME_S**2/geometry["unit_length_cm"])
         if compiled_samples is None:
+            planes[morph+"_newton"] = midplane(newton,geometry)
+            planes[morph+"_qumond"] = midplane(qumond,geometry)
             samples = sample(newton,RADII,geometry), sample(qumond,RADII,geometry)
         else:
-            samples = compiled_samples(morph,source,density,(newton,qumond))
+            samples = compiled_samples(morph,source,density,(newton,qumond),planes)
         models = controls(*samples[0],halo)
         models["qumond"] = samples[1]
         del density, newton, qumond
@@ -99,6 +108,7 @@ def run(args, compiled_samples=None):
         for control in ("nfw","local"):
             fields["excess_over_"+control+suffix] = fields["change_qumond"+suffix]-fields["change_"+control+suffix]
     args.output.mkdir()
+    np.savez_compressed(args.output/"planes.npz",**planes)
     write_csv(args.output/"harmonics.csv",list(summary(RADII,fields)))
     write_csv(args.output/"rar.csv",list(features(RADII,fields)))
     write_csv(args.output/"odd.csv",list(odd_features(RADII,fields)))
