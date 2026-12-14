@@ -78,3 +78,49 @@ class Parent(unittest.TestCase):
                     p.initial_velocity(state,bad)
             with self.assertRaises(ValueError):
                 p.initial_velocity(state,gas[[0,0]])
+
+    def test_velocity_roundtrip(self):
+        # Different signs and nonseparable spatial indices expose transposition.
+        with TemporaryDirectory() as tmp:
+            old = Path.cwd()
+            try:
+                os.chdir(tmp)
+                leaves,gas = [],[]
+                for level in (4,5):
+                    n = 2**level
+                    root = Path(f"ic{level}")
+                    root.mkdir()
+                    header = p.HEADER.pack(n,n,n,p.BOX/n,0,0,0,.02,p.OMEGA,1-p.OMEGA,p.H0,p.OMEGA)
+                    dx,a,h0 = [p.HEADER.unpack(header)[i] for i in (3,7,10)]
+                    z,y,x = np.indices((n,)*3)
+                    for axis,value in zip("xyz",(x+2*y,-y-3*z,z+4*x)):
+                        with (root/("ic_velb"+axis)).open("xb") as f:
+                            f.write(p.record(header))
+                            for plane in value.astype("<f4"):
+                                f.write(p.record(plane.tobytes()))
+                    for i,j,k in ((1,3,7),(n-2,2,4)):
+                        cell = 23+len(gas)
+                        density = .7+cell/25.
+                        leaves.append([cell,level,(i+.5)/n,(j+.5)/n,(k+.5)/n,1/n,density])
+                        v = np.array([i+2*j,-j-3*k,k+4*i])
+                        gas.append([cell,level,density,*(density*v*a/(n*dx*h0))])
+                init = np.array(leaves)
+                rows = np.array(gas)[::-1]
+                report = p.initial_velocity(init,rows)
+                for level in ("4","5"):
+                    self.assertEqual(report["levels"][level]["count"],2)
+                    self.assertLess(max(report["levels"][level]["max_abs_error_kms"]),1.e-12)
+                for mutation in ("sign","swap","units","cell"):
+                    changed = rows.copy()
+                    if mutation=="sign":
+                        changed[0,5] *= -1
+                    elif mutation=="swap":
+                        changed[:,[3,4]] = changed[:,[4,3]]
+                    elif mutation=="units":
+                        changed[:,3:] *= a
+                    else:
+                        changed[0,0] = changed[1,0]
+                    with self.subTest(mutation=mutation), self.assertRaises((ValueError,AssertionError)):
+                        p.initial_velocity(init,changed)
+            finally:
+                os.chdir(old)

@@ -61,6 +61,7 @@ env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE "$python" -B tests/check_qumond_parent_
 printf '%s\n' 'purpose=matched gas evolution, z49, adiabatic, zero external field, AMR 4/5, 2 and 4 steps' \
     'noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1000000000' \
     'expected full dumps and backups=0 bytes=0 reserve=2 GiB for optional build, diagnostics and restricted ICs' "free_bytes=$free" > output_policy.txt
+echo "mode=$mode" >> output_policy.txt
 dirs=(newtonian qumond newtonian_half qumond_half)
 for dir in "${dirs[@]}"; do
     grep -Fxq "$root/$dir/effective.nml" effective_namelist_paths.txt
@@ -72,7 +73,8 @@ for dir in "${dirs[@]}"; do
 done
 cat output_policy.txt effective_namelist_paths.txt
 module purge
-module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2 intel/compiler/2025.3.0 intel/mpi/2021.17
+module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
+module load intel/compiler/2025.3.0 intel/mpi/2021.17
 module list > modules.txt 2>&1
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
 export OMP_NUM_THREADS=1 OMP_DYNAMIC=FALSE I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
@@ -87,6 +89,7 @@ fi
 sha256sum ic*/ic_* */effective.nml tests/* ramses_final3d job.sbatch revision.txt normalization.json gas.sha256 output_policy.txt effective_namelist_paths.txt "${extra_inputs[@]}" > inputs.sha256
 export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
 export RAR_QUMOND_COMPOSITE_EXPORT=1 RAR_QUMOND_GRAVITY_KICKS=1
+unset RAR_QUMOND_EMPTY_PIC RAR_QUMOND_STELLAR_PIC RAR_NATIVE_PARTICLE_ROLE RAR_NATIVE_PARTICLE_CLOUD_WIDTH
 unset RAR_GLOBAL_INVENTORY RAR_COOLING_COMMIT_LEDGER
 unset RAR_QUMOND_STELLAR_SOURCES RAR_QUMOND_SINK_SOURCES RAR_QUMOND_COMPOSITE_CONTINUUM RAR_QUMOND_COMPOSITE_REGRID
 for dir in "${dirs[@]}"; do
