@@ -446,3 +446,35 @@ on the adopted systemic velocity, gas width, halo, tracer and smooth
 flow basis. The H I mass map itself uses observations. Removing the
 published rotation speeds from channel selection does not make DDO 52
 an independent test or measure agreement with the observed line shapes.
+
+## Testing a frozen classification rule under changed mock physics
+
+The [scorer](tools/ddo52_discrimination.py) accepts an optional top-level
+`held_changes` object alongside the existing calibration and test lists.
+For example, set `"held_changes": {"radial_kms": 2.0}` to test a predeclared
+2 km/s radial flow after calibration at zero flow. Set the calibration
+configuration, test change, source revision and two disjoint seed lists
+before inspecting recovery. Without the object the same configuration and
+predictions are still required across all seeds.
+
+Only weighting, response, radial_kms and cutoff_arcsec may change. Every
+declared value must change and match the test configuration. Keep one
+configuration within each split. Require unique seeds and noise digests
+across both splits. The full-ring force prediction cannot change with gas
+kinematics alone. The sector streaming prediction can change with response.
+For either statistic the calibration predictions and calibration errors
+alone set the intervals. The held predictions are recorded for diagnosis
+and never recenter a band. A moved target can therefore be misclassified
+even with perfect measurement. Interpret the error as failure of the
+frozen rule under the changed conditions.
+
+The nominal 90 per cent rank argument applies only under exchangeable
+usable draws. It provides no coverage guarantee after a physics change.
+For each direction and control the scorer also gives pointwise two-sided
+95 per cent Clopper-Pearson limits for wrong calls per attempt, abstentions
+per attempt, wrong calls per decision and coverage per usable recovery.
+Zero denominators give null. The limits assume independent identically
+distributed test seeds conditional on the common calibration and fixed
+test scenario. They do not cover calibration variability, multiple
+comparisons, or the galaxy population. Control pairs and estimators reuse
+the same noise and cannot be pooled as independent observations.

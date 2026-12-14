@@ -26,6 +26,14 @@ def accepts(bounds, value):
     return bounds is None or bounds[0] <= value <= bounds[1]
 
 
+def binomial_bounds(events, total):
+    """Pointwise exact 95% limits conditional on a fixed calibrated rule."""
+    if total == 0:
+        return None
+    from scipy.stats import binomtest
+    return list(binomtest(events,total).proportion_ci(.95,method="exact"))
+
+
 def score(values, own, other):
     counts = Counter()
     for value in values:
@@ -38,13 +46,17 @@ def score(values, own, other):
     n = len(values)
     usable = n-counts['failed']
     called = counts['correct']+counts['wrong']
-    return dict(total=n, counts={k: counts[k] for k in ('correct','wrong','both','neither','failed')},
+    limits = dict(wrong_fraction=binomial_bounds(counts['wrong'],n),
+                  abstention_fraction=binomial_bounds(n-called,n),
+                  wrong_given_called=binomial_bounds(counts['wrong'],called),
+                  coverage_given_usable=binomial_bounds(counts['both']+counts['correct'],usable))
+    return dict(pointwise_95=limits, total=n, counts={k: counts[k] for k in ('correct','wrong','both','neither','failed')},
                 wrong_fraction=counts['wrong']/n, abstention_fraction=(n-called)/n,
                 wrong_given_called=counts['wrong']/called if called else None,
                 coverage_given_usable=(counts['both']+counts['correct'])/usable if usable else None)
 
 
-def evaluate(calibration, test):
+def evaluate(calibration, test, *, changes=None):
     population = []
     for report in calibration+test:
         models = report['models']
@@ -55,16 +67,16 @@ def evaluate(calibration, test):
                 raise ValueError('Inconsistent pressure recovery status')
             sample[m] = (models[m]['force_dex'], value)
         population.append((report['common'], sample))
-    return assess(population, len(calibration), 'force_dex')
+    return assess(population, len(calibration), 'force_dex', changes)
 
 
-def assess(population, split, target):
+def assess(population, split, target, changes=None):
     if not 0 < split < len(population):
         raise ValueError('Require separate calibration and test seeds')
     seeds, hashes = set(), set()
     values = {m: [] for m in MODELS}
-    config = None
-    for settings, models in population:
+    configs = {}
+    for index, (settings, models) in enumerate(population):
         common = settings.copy()
         seed, digest = common.pop('seed'), common.pop('noise_sha256')
         if seed in seeds or digest in hashes:
@@ -74,15 +86,27 @@ def assess(population, split, target):
         predictions = {m: models[m][0] for m in MODELS}
         if not all(map(math.isfinite, predictions.values())):
             raise ValueError('Invalid injected curvature')
-        if config is None:
-            config = (common, predictions)
-        if config != (common, predictions):
+        group = "test" if index >= split else "calibration"
+        if configs.setdefault(group, (common, predictions)) != (common, predictions):
             raise ValueError('Settings or predictions changed across seeds')
         for m in MODELS:
             value = models[m][1]
             if value is not None and not math.isfinite(value):
                 raise ValueError('Nonfinite recovered curvature')
             values[m].append(value)
+    common, predictions = configs["calibration"]
+    held, held_predictions = configs["test"]
+    if changes is None:
+        if configs["test"] != configs["calibration"]:
+            raise ValueError("Undeclared change across splits")
+    else:
+        if (not isinstance(changes,dict) or not changes
+                or not set(changes) <= {"weighting","radial_kms","response","cutoff_arcsec"}
+                or any(key not in common or common[key]==value for key,value in changes.items())
+                or held != {**common,**changes}):
+            raise ValueError("Expected exactly the declared held-out settings")
+        if target == "force_dex" and "weighting" not in changes and predictions != held_predictions:
+            raise ValueError("Kinematic changes cannot change the force target")
     bands = {m: interval(predictions[m], values[m][:split]) for m in MODELS}
     pairs = {}
     for control in MODELS[1:]:
@@ -91,6 +115,8 @@ def assess(population, split, target):
             pairs[control][own] = score(values[own][split:], bands[own]['bounds_dex'],
                                         bands[other]['bounds_dex'])
     return dict(settings=common, **{target: predictions}, nominal_coverage=0.9,
+                held_settings=held, held_predictions=held_predictions,
+                exchangeable_design=changes is None,
                 intervals=bands, qumond_vs=pairs)
 
 
@@ -108,7 +134,7 @@ def side_statistics(pairs):
     return result
 
 
-def sector_scores(calibration, test):
+def sector_scores(calibration, test, *, changes=None):
     """Score positive minus negative streaming curvature in a single mock."""
     sides = ('positive_major_axis', 'negative_major_axis')
     results = {}
@@ -116,12 +142,12 @@ def sector_scores(calibration, test):
         samples = {m: [] for m in MODELS}
         predictions = {}
         population = []
-        for report in calibration + test:
+        for index, report in enumerate(calibration + test):
             models = {}
             for m in MODELS:
                 data = report['models'][m]
                 truth = tuple(data[s]['streaming_dex'] for s in sides)
-                if not all(map(math.isfinite, truth)) or predictions.setdefault(m, truth) != truth:
+                if not all(map(math.isfinite, truth)) or predictions.setdefault((m, changes is not None and index>=len(calibration)), truth) != truth:
                     raise ValueError('Sector streaming predictions changed across seeds')
                 pair = tuple(data[s][method] for s in sides)
                 if any(x is not None and not math.isfinite(x) for x in pair):
@@ -131,7 +157,7 @@ def sector_scores(calibration, test):
                 models[m] = (truth[0]-truth[1], value)
             population.append((report['common'], models))
         split = len(calibration)
-        result = assess(population, split, 'streaming_difference_dex')
+        result = assess(population, split, 'streaming_difference_dex', changes)
         result['calibration_scatter'] = {m: side_statistics(samples[m][:split]) for m in MODELS}
         results[method] = result
     return results
@@ -141,6 +167,7 @@ def from_manifest(path, *, sectors=False):
     filename = "sectors.json" if sectors else "recovery.json"
     # Keys designate preassigned noise seeds. Never skip a missing job silently.
     groups = json.loads(path.read_text())
+    changes = groups.pop("held_changes", None)
     reports = {'calibration': [], 'test': []}
     if set(groups) != set(reports):
         raise ValueError('Expected calibration and test groups')
@@ -164,7 +191,7 @@ def from_manifest(path, *, sectors=False):
             reports[group].append(report)
     if len(revisions) != 1:
         raise ValueError('Require one source revision')
-    scores = sector_scores(**reports) if sectors else evaluate(**reports)
+    scores = sector_scores(**reports,changes=changes) if sectors else evaluate(**reports,changes=changes)
     return dict(revision=revisions.pop(), inputs=provenance, **scores)
 
 

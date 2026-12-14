@@ -115,3 +115,56 @@ class SectorObservation(unittest.TestCase):
             (root/'sectors.json').write_text('{}')
             with self.assertRaises(ValueError):
                 from_manifest(path, sectors=True)
+
+
+class HeldPhysics(unittest.TestCase):
+    def test_frozen_rule_after_map_change(self):
+        train = [mock(i) for i in range(9)]
+        test = mock(9)
+        test["common"]["weighting"] = "robust"
+        test["models"]["qumond"].update(force_dex=1.,estimated_pressure_dex=1.)
+        result = evaluate(train,[test],changes={"weighting":"robust"})
+        self.assertFalse(result["exchangeable_design"])
+        self.assertEqual(result["held_predictions"]["qumond"],1.)
+        self.assertEqual(result["intervals"]["qumond"]["bounds_dex"],[0.,0.])
+        row = result["qumond_vs"]["nfw_plus_baryons"]["qumond"]
+        self.assertEqual(row["counts"]["wrong"],1)
+        self.assertAlmostEqual(row["pointwise_95"]["wrong_fraction"][0],.025)
+
+    def test_kinematics_and_seed_leakage(self):
+        train, test = mock(0),mock(1)
+        train["common"]["radial_kms"] = 0.
+        test["common"]["radial_kms"] = 2.
+        change = {"radial_kms":2.}
+        result = evaluate([train],[test],changes=change)
+        self.assertEqual(result["held_settings"]["radial_kms"],2.)
+        for bad in (None,{},{"radial_kms":1.},{"seed":1},{"radial_kms":2.,"weighting":"natural"}):
+            with self.assertRaises(ValueError):
+                evaluate([train],[test],changes=bad)
+        with self.assertRaisesRegex(ValueError,"Repeated"):
+            evaluate([train],[test,test],changes=change)
+        test["models"]["qumond"]["force_dex"] = .5
+        with self.assertRaisesRegex(ValueError,"force target"):
+            evaluate([train],[test],changes=change)
+
+    def test_sector_shift_and_loss(self):
+        train = [sector_mock(i) for i in range(9)]
+        test = sector_mock(9)
+        for item in train:
+            item["common"]["response"] = 0.
+        test["common"]["response"] = 1.
+        test["models"]["qumond"]["positive_major_axis"].update(
+            streaming_dex=1.,masked_dex=10.,window_dex=None)
+        out = sector_scores(train,[test],changes={"response":1.})
+        def row(key):
+            return out[key]["qumond_vs"]["nfw_plus_baryons"]["qumond"]
+        self.assertEqual(row("masked_dex")["counts"]["wrong"],1)
+        self.assertEqual(row("window_dex")["counts"]["failed"],1)
+        self.assertIsNone(row("window_dex")["pointwise_95"]["wrong_given_called"])
+        self.assertIsNone(row("window_dex")["pointwise_95"]["coverage_given_usable"])
+
+    def test_no_mistakes_is_not_zero_risk(self):
+        summary = score([0.]*12,[0.,0.],[1.,1.])
+        lower,upper = summary["pointwise_95"]["wrong_fraction"]
+        self.assertEqual(lower,0.)
+        self.assertAlmostEqual(upper,1.-.025**(1./12))
