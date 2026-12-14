@@ -53,8 +53,36 @@ def fixture(root, split, positions, ids):
                     dest.write(record(plane))
 
 
-def verify(binary, root, split, levelmin, mode="particles", reject_ids=False):
-    result = subprocess.run([binary, str(levelmin), "split" if split else "single", mode],
+def paired_cells(root):
+    """Select exactly the parent and child leaves from the two stored masks."""
+    cells = set()
+    for lev,dirname in ((4,"base"),(5,"fine")):
+        n = 2**lev
+        with (root/dirname/"ic_refmap").open("rb") as stream:
+            header = read_header(stream)
+            expected = HEADER.unpack(HEADER.pack(n,n,n,25/.6736/n,0,0,0,.02,.315,.685,67.36,.0493017))
+            if header!=expected:
+                raise ValueError("Unexpected paired LCDM header")
+            for z in range(n):
+                plane = stream.read(4*n*n+8)
+                if len(plane)!=4*n*n+8 or struct.unpack("<i",plane[:4])!=(4*n*n,) or plane[-4:]!=plane[:4]:
+                    raise ValueError("Invalid mask record")
+                for j,(flag,) in enumerate(struct.iter_unpack("<f",plane[4:-4])):
+                    index = (j%n,j//n,z)
+                    central = all(6<=i*16//n<10 for i in index)
+                    if flag!=float(lev==4 and central):
+                        raise ValueError("Unexpected refinement flag")
+                    if central==(lev==5):
+                        cells.add((lev,index))
+            if stream.read(1):
+                raise ValueError("Trailing mask data")
+    return cells
+
+
+def verify(binary, root, split, levelmin, mode="particles", reject_ids=False, paired=False):
+    layout = "paired-parent" if paired else ("split" if split else "single")
+    expected_cells = paired_cells(root) if paired else None
+    result = subprocess.run([binary, str(levelmin), layout, mode],
                             env={**os.environ, "OMP_NUM_THREADS": "1"}, cwd=root, text=True,
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     if reject_ids:
@@ -70,6 +98,9 @@ def verify(binary, root, split, levelmin, mode="particles", reject_ids=False):
         headers = {}
         for lev, dirname in enumerate(("base", "fine"), levelmin):
             table = fields[lev] = {}
+            if paired:
+                with (root/dirname/"ic_refmap").open("rb") as stream:
+                    headers[lev] = read_header(stream)
             for name in ["velc"+d for d in AXES] + ["posc"+d for d in AXES] + ["particle_ids"]:
                 path = field_path(root / dirname, name, split)
                 if path.exists():
@@ -77,7 +108,10 @@ def verify(binary, root, split, levelmin, mode="particles", reject_ids=False):
                     header = read_header(table[name])
                     if headers.setdefault(lev, header) != header:
                         raise ValueError("inconsistent GRAFIC field headers")
+            if paired and set(table)!={prefix+d for prefix in ("posc","velc") for d in AXES}:
+                raise ValueError("Missing paired particle fields or unexpected external IDs")
         seen = set()
+        total_mass = 0.
         outside = 0
         for line in result.stdout.splitlines():
             if not line.startswith("GRAFIC_PART "):
@@ -102,6 +136,7 @@ def verify(binary, root, split, levelmin, mode="particles", reject_ids=False):
                 expected_id = len(seen)
             if int(pid) != expected_id or not isclose(float(mass), (1-ob/om)/n**3, rel_tol=2e-13):
                 raise AssertionError(f"incorrect particle mass or ID at {key}")
+            total_mass += float(mass)
             xyz, vel = [], []
             for d, i in zip(AXES, absolute):
                 speed = sample(table["velc"+d], dims, *index) * a/(h0*n*dx)
@@ -115,6 +150,12 @@ def verify(binary, root, split, levelmin, mode="particles", reject_ids=False):
                                          for v,e in zip(measured[3:],vel)) or any(
                     abs(v-e)>2e-13 for v,e in zip(measured[:3],xyz)):
                 raise AssertionError(f"particle {key}: read {measured}, expected {xyz+vel}")
+        if paired:
+            if (seen!=expected_cells or outside or len(seen)!=4544 or
+                    not isclose(total_mass,1-ob/om,rel_tol=1.e-12)):
+                raise AssertionError("Incorrect paired leaf coverage or integrated CDM mass")
+            print(f"PASS paired LCDM: {len(seen)} unique CDM particles, mass {total_mass:.15g}")
+            return
         interior_only = mode == "interior-ids"
         if len(seen) != (32 if interior_only else 80) or outside != (0 if interior_only else 48):
             raise AssertionError(f"incomplete particle sample: {len(seen)} particles, {outside} outside")
@@ -125,6 +166,7 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("binary", type=Path)
     cli.add_argument("--archive", type=Path, help="original mixed-matter GRAFIC level_008 and level_009 parent")
+    cli.add_argument("--paired-lcdm",type=Path,help="paired/lcdm directory with ic4 and ic5")
     args = cli.parse_args()
     binary = args.binary.resolve(strict=True)
     with tempfile.TemporaryDirectory() as tmp:
@@ -139,6 +181,12 @@ def main():
             verify(binary, case, split, 3, "interior-ids" if ids else "particles")
             if ids:
                 verify(binary, case, split, 3, reject_ids=True)
+        if args.paired_lcdm:
+            case = Path(tmp)/"paired"
+            case.mkdir()
+            for name,level in (("base",4),("fine",5)):
+                (case/name).symlink_to((args.paired_lcdm/f"ic{level}").resolve(strict=True))
+            verify(binary,case,False,4,paired=True)
         if args.archive:
             case = Path(tmp)/"archive"
             case.mkdir()
