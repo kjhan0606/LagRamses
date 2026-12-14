@@ -71,3 +71,34 @@ compiles the parameter and AGN deposition modules, the actual selector
 and the option checks with small fixture modules. Full MPI star and
 sink creation, restart continuity, feedback, contamination and the
 impact of the threshold on galaxy selection remain to be tested.
+
+## Separate build for the birth selector
+
+The [Grammar build runner](tools/lcdm_g434_birth_build.sbatch) takes its
+own full Git revision as the sole argument. The solver source is pinned
+to 9caad93707e30ecb12ce3e29449a0a46832f3b20. The runner requests a single
+CPU, 32 GiB and two hours, and checks for at least 4 GiB free. No ICs,
+snapshots or simulation steps are involved. Inspect the isolated
+/gpfs/kjhan/RAR_QUMOND/builds/g434_birth_JOBID directory, PAYLOAD.sha256
+and physics_sources.sha256 before selecting an executable. The linked
+helper routines for non-RT cooling do not activate dust or RT.
+
+Keep the earlier d6a7f13 thermal baseline and the single-file cooling
+clock comparison separate. The new revision includes changes to GRAFIC
+cell indexing and particle initialization. A repeat of the reader
+comparison on the new binary must precede interpreting changes in
+thermal or stellar histories. Channel-resolved enrichment also needs
+verified stellar yields and the appropriate SNIa runtime configuration.
+
+On 2026-12-15 Intel MPI Fortran 2025.3.0 checked 173 source files from
+the isolated make plan with -syntax-only. Generated makefile and Git
+metadata units were excluded. The seven units for AMR parameters, AGN
+deposition, cooling, hydro settings, star formation, sink particles and
+feedback also compiled at -O0. A relocatable link resolved the birth
+predicate and seed density update. Both star and sink objects referenced
+the predicate. Two unrelated compiler remarks concerned an existing
+USE clause and a formatted radiation table read. The 12 source and flag
+checks passed against the dry-run commands. The baseline thermal binary
+lacks RAR_BIRTH_MASK, RAR_COOLING_FRW_INTEGRAL and RAR_FRW_CLOCK.
+The full optimized link, runtime dispatch and MPI integration remain
+unverified.
