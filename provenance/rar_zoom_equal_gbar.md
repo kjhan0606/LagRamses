@@ -749,3 +749,27 @@ In synthetic units take equatorial acceleration 5 at r=5 and
 components (6,8) at (R,z)=(3,4). Both directions allow q=1.
 The common amplitude f=13/9 minimizes the largest component
 error at 20/9. No observed galaxy enters this example.
+
+### NGC 2403 vertical grid sensitivity
+
+After the archived field check, ngc2403_vertical_grids.sbatch can
+reconstruct the two static FR02 sources on Grammar with 8 CPUs,
+48 GiB and a four hour limit. No snapshots or backups are requested.
+The runner writes two JSON tables plus input hashes and provenance.
+At fixed stellar M/L, compare box widths 64, 128 and 256 kpc at
+0.125 kpc spacing, then 64 and 128 kpc at 0.0625 kpc spacing.
+Grid indices follow GRIDS in the script and grid_order in each table.
+Each solve must reproduce the independent midplane interpolation.
+The 64 kpc baseline must also reproduce both archived speed columns.
+
+At each spherical radius s and height z, let p=z/s and take the
+range of each excess component across the grids independently.
+The interval [min E_z - p max E_mid, max E_z - p min E_mid]
+contains all sampled vertical residuals. Its distance from zero
+divided by 1+p bounds the component error from below for a sphere
+even after independent variation within the ranges. A positive
+floor is conditional on the sampled grids. The ranges are neither
+continuum error estimates nor observational confidence intervals.
+Compare the 64 kpc baseline with the archived vertical fields before
+interpreting box or spacing changes. A difference between matched
+medians alone cannot establish a cosmological model preference.

@@ -1,0 +1,107 @@
+"""Matched-sphere forces for the symmetric periodic FR02 source, without dumps."""
+from itertools import product
+import json
+from pathlib import Path
+import sys
+
+import numpy as np
+
+from ngc2403_fr02_periodic_boxes import KPC_CM, reflect, solve_disc
+from ngc2403_vertical import compare
+
+GRIDS = ((64, .125), (128, .125), (256, .125), (64, .0625), (128, .0625))
+HEIGHTS = [.5, 1.]
+
+
+def rings(phi, s, heights, length, time, dx):
+    """Interpolate signed 4th-order force at upper rings using even potential parity."""
+    n = len(phi)
+    if (phi.shape != (n,n,n) or not np.all(np.isfinite(s)) or
+            not 0 < min(heights) <= max(heights) < min(s) <= max(s) < n*dx*length/KPC_CM):
+        raise ValueError("Invalid sampling domain")
+    z = np.array([0.,*heights])[:,None,None]
+    az = np.arange(64)*2*np.pi/64
+    r = np.sqrt(s[None,:,None]**2-z*z)
+    x,y = r*np.cos(az),r*np.sin(az)
+    pos = np.stack(np.broadcast_arrays(x,y,z))*KPC_CM/(length*dx)-.5
+    left = np.floor(pos).astype(int)
+    frac = pos-left
+    force = np.zeros_like(pos)
+    for offsets in product((0,1),repeat=3):
+        offset = np.array(offsets)[:,None,None,None]
+        weight = np.prod(np.where(offset,frac,1-frac),axis=0)
+        index = left+offset
+        folded = list(reflect(index,n))
+        for axis in range(3):
+            def value(step):
+                indices = folded.copy()
+                indices[axis] = reflect(index[axis]+step,n)
+                return phi[tuple(indices)]
+            force[axis] += weight*(8*(value(-1)-value(1))-(value(-2)-value(2)))
+    force *= length/(1200*dx*time**2)
+    inward = np.median(-force[0]*np.cos(az)-force[1]*np.sin(az),axis=-1)
+    return inward[0],inward[1:],np.median(-force[2,1:],axis=-1)
+
+
+def sensitivity(grids):
+    """Bounds over the sampled excess ranges only, with each component free."""
+    if set(grids)!=set(GRIDS):
+        raise ValueError("Incomplete grid comparison")
+    base = grids[GRIDS[0]]
+    for row in grids.values():
+        for key in ('spherical_radii_kpc','heights_kpc'):
+            np.testing.assert_array_equal(row[key],base[key])
+    p = np.asarray(base['heights_kpc'])[:,None]/np.asarray(base['spherical_radii_kpc'])
+    mid = np.array([row['midplane_excess_m_s2'] for row in grids.values()])
+    vert = np.array([row['vertical_excess_m_s2'] for row in grids.values()])
+    lo = vert.min(0)-p*mid.max(0)
+    hi = vert.max(0)-p*mid.min(0)
+    floor = np.maximum(0,np.maximum(lo,-hi))/(1+p)
+    residual = {key:np.array(row['vertical_residual_m_s2']) for key,row in grids.items()}
+    changes = {}
+    for a,b in ((0,1),(1,2),(3,4),(0,3),(1,4)):
+        changes[f'{a}_to_{b}'] = (residual[GRIDS[b]]-residual[GRIDS[a]]).tolist()
+    return dict(grid_order=GRIDS,delta_residual_m_s2=changes,
+                residual_min_m_s2=lo.tolist(),residual_max_m_s2=hi.tolist(),
+                spherical_pair_error_floor_m_s2=floor.tolist())
+
+
+def run(workers):
+    root = Path(__file__).resolve().parents[1]/'results'
+    src = root/'rar_ngc2403_fr02_recovery_20261108/gate512'
+    ref = root/'ngc2403_ml_newton_1284238'
+    contract = json.loads((src/'source_contract.json').read_text())
+    length = contract['unit_length_cm']
+    time = json.loads((ref/'summary.json').read_text())['newtonian_fields'][0]['unit_time_s']
+    stars,gas = [np.loadtxt(src/name,skiprows=1) for name in ('star_profile_code.dat','hi_profile_code.dat')]
+    table = np.genfromtxt(ref/'comparison.csv',delimiter=',',names=True)
+    s = table['radius_kpc']
+    if len(s)!=64 or not np.all(np.diff(s)>0) or not np.isclose(length/KPC_CM,64):
+        raise ValueError("Changed FR02 reference")
+    for ml,label in ((.5,'05'),(.7,'07')):
+        grids = {}
+        mass_at_width = {}
+        for box,width in GRIDS:
+            dx = width/64
+            fields = []
+            def capture(phi,speed):
+                values = rings(phi,s,HEIGHTS,length,time,dx)
+                np.testing.assert_allclose(np.sqrt(values[0]*s*KPC_CM/100)/1000,speed,
+                                           rtol=0,atol=1.e-7)
+                fields.append(values)
+            masses,vb,vq = solve_disc(stars,gas,contract,ml,int(box/(2*width)),s,time,
+                                      workers,dx=dx,sample_field=capture)
+            np.testing.assert_allclose(masses,mass_at_width.setdefault(width,masses),rtol=1.e-12,atol=0)
+            if (box,width)==GRIDS[0]:
+                for model,v in [('newton',vb),('qumond',vq)]:
+                    np.testing.assert_allclose(v,table[model+'_ml'+label],rtol=0,atol=1.e-5)
+            grids[box,width] = dict(box_kpc=box,cell_kpc=width,masses_msun=masses,
+                                    **compare(s,HEIGHTS,*fields))
+            print(ml,box,width,masses,flush=True)
+        with open(f'grids_ml{label}.json','x') as stream:
+            json.dump(dict(ml=ml,grids=list(grids.values()),**sensitivity(grids)),
+                      stream,allow_nan=False,indent=2)
+
+
+if __name__=='__main__':
+    run(int(sys.argv[1]))
