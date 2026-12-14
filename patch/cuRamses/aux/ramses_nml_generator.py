@@ -304,7 +304,7 @@ PARAMS = [
     ParamDef('T2thres_SF','real', 0.0,     'PHYSICS_PARAMS', S_COOL, 'Temperature threshold for SF'),
     ParamDef('sf_virial', 'bool', False,   'PHYSICS_PARAMS', S_COOL, 'Virial SF criterion'),
     ParamDef('sf_model',  'int',  0,       'PHYSICS_PARAMS', S_COOL, 'SF model selection'),
-    ParamDef('star_maker','int',  0,       'PHYSICS_PARAMS', S_COOL, 'Star maker algorithm'),
+    ParamDef('star_maker','str',  'density', 'PHYSICS_PARAMS', S_COOL, 'Star maker label'),
     ParamDef('star_imf',  'str',  '',      'PHYSICS_PARAMS', S_COOL, 'IMF type'),
 
     # Feedback (SN)
