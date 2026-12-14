@@ -99,3 +99,30 @@ Varying the baryonic input requires new registrations and a separate
 end-to-end search calibration. No observed validation velocities have
 been opened for this implementation. Synthetic software tests supply
 no empirical error rates or permission to unblind.
+
+## Shared Gaussian noise benchmark
+
+    python rar_pair_gaussian.py DATA LOCK FAMILY OUTPUT --noise-scale 1
+
+Condition on the frozen six rings and assume one Gaussian perturbation
+of the weighted log acceleration shared exactly across reductions.
+The scale multiplier changes the injected standard deviation while
+keeping the registered decision width fixed. For each possible truth
+and target, subtract the truth contrast from the target in each case.
+Intersect the intervals around those differences with the registered
+half width. A halo decision accepts the union of the resulting intervals
+over named haloes. Taking a union before the intersection would allow
+a change of halo between reductions. Integrate the Gaussian density
+over merged intervals to avoid counting repeated predictions twice.
+
+Report both error directions for each supplied halo, the largest
+halo-to-QUMOND probability and abstentions. A zero residual represents
+the scalar reference in the selected contrast only. A smooth galaxy
+need not produce zero residual after projection and recovery.
+For a separated family at one standard deviation and unit noise
+scale, QUMOND self-recovery is erf(1/sqrt(2)), about 68.27 percent,
+regardless of the number of perfectly correlated reductions. The
+remaining probability includes abstentions and possible wrong labels.
+This limit checks the scorer under idealized noise. Empirical error
+rates still require blinded mocks including failures, joint geometry
+errors, differing responses and selection on noisy baryonic maps.
