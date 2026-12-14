@@ -20,6 +20,7 @@ from ngc2403_radial_contrast import contrast_weights
 
 RADII = np.arange(9.0, 109.0, 9.0)
 SYSTEMIC_KMS = 396.2
+PUBLISHED_ANGLES = (55.1, 6.5)  # Iorio et al. Table 2, representative angles
 CUBE_FILENAME = "natural_crop.fits"
 PARAM_FILENAME = "natural.par"
 
@@ -118,6 +119,7 @@ def prepare(source, out, threads, fixed_geometry=False):
 
     # The explicit list bypasses changes in how 3DBarolo locates its first ring.
     # INC=0 and PA=0 are the degrees of the regularization polynomials.
+    angles_deg = PUBLISHED_ANGLES if fixed_geometry == "published" else (51, 5)
     parameters = f"""FITSFILE {out / CUBE_FILENAME}
 OUTFOLDER {out / 'fit'}
 THREADS {threads}
@@ -128,8 +130,8 @@ XPOS {px:.6f}
 YPOS {py:.6f}
 DISTANCE 10.3
 VSYS {SYSTEMIC_KMS}
-INC 51
-PA 5
+INC {angles_deg[0]}
+PA {angles_deg[1]}
 Z0 2.00257
 VROT 30
 VDISP 8
@@ -225,8 +227,9 @@ def summarize(out, published_archive, fixed_geometry=False):
         if (fit / "rings_final2.txt").exists():
             raise ValueError("Unexpected second stage in fixed-geometry run")
         speed, dispersion, inc, pa, good = first
-        np.testing.assert_allclose(inc[good], 51, atol=0.002, rtol=0)
-        np.testing.assert_allclose(pa[good], 5, atol=0.002, rtol=0)
+        angles_deg = PUBLISHED_ANGLES if fixed_geometry == "published" else (51, 5)
+        np.testing.assert_allclose(inc[good], angles_deg[0], atol=0.002, rtol=0)
+        np.testing.assert_allclose(pa[good], angles_deg[1], atol=0.002, rtol=0)
     else:
         speed, dispersion, inc, pa, good = read_fit_stage(fit / "rings_final2.txt")
     if good.any() and np.any(np.ptp(np.stack([inc[good], pa[good]]), axis=1) > 0.002):
@@ -288,7 +291,7 @@ def summarize(out, published_archive, fixed_geometry=False):
         primary_arcsec=list(PRIMARY), primary_curvature_dex=curvature, pressure_fit=pressure_fit,
         failed_first_stage_arcsec=angles[~initial_good].tolist(),
         failed_refit_arcsec=angles[~good].tolist(),
-        geometry_mode="fixed" if fixed_geometry else "regularized",
+        geometry_mode=("published" if fixed_geometry == "published" else "fixed") if fixed_geometry else "regularized",
         complete_recovery=bool(initial_good.all() and good.all()),
         complete_two_stage_recovery=None if fixed_geometry else bool(initial_good.all() and good.all()),
         pressure_fit_to_published_inputs=released_pressure,
@@ -311,7 +314,7 @@ def main():
     score.add_argument("output", type=Path)
     score.add_argument("iorio_archive", type=Path)
     for command in (prep, score):
-        command.add_argument("--fixed-geometry", action="store_true")
+        command.add_argument("--fixed-geometry", nargs="?", const="fixed", choices=("fixed", "published"))
     args = parser.parse_args()
     if args.command == "prepare":
         prepare(args.cube, args.output, args.threads, args.fixed_geometry)

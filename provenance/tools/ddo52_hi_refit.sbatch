@@ -24,7 +24,7 @@ mode=${2:-regularized}
 options=()
 rings=(products/fit/rings_final1.txt)
 case "$mode" in
-    fixed) options+=(--fixed-geometry) ;;
+    fixed|published) options+=(--fixed-geometry "$mode") ;;
     regularized) rings+=(products/fit/rings_final2.txt) ;;
     *) exit 2 ;;
 esac
@@ -47,8 +47,15 @@ srun --ntasks=1 "${python[@]}" prepare "$cube" products --threads "$threads" "${
 printf '%s\n' "$root/products/natural.par" > effective_parameters.txt
 srun --ntasks=1 "$exe" -p products/natural.par > barolo.log 2>&1
 srun --ntasks=1 "${python[@]}" summarize products "$published" "${options[@]}"
-sha256sum revision.txt inputs.sha256 effective_parameters.txt barolo.log \
-    products/{natural.par,cube_input.json,comparison.json,comparison.csv} \
+baseline=$base/analysis/ddo52_hi_refit_1746238/products
+printf '%s  %s\n' \
+    e6a7bed17c254943dc96494ac6b198dc6fa53c2558507a19141548d50cb94872 "$baseline/natural_crop.fits" \
+    f9cd41c273aa2d57b5572ff97f26a00fbada7f647b8e354b9d40ec95d0b8cb9c "$baseline/fit/mask.fits" > baseline.sha256
+sha256sum --check baseline.sha256
+srun --ntasks=1 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B \
+    provenance/tools/ddo52_mask_support.py products --baseline "$baseline"
+sha256sum revision.txt baseline.sha256 inputs.sha256 products/fit/mask.fits products/natural_crop.fits effective_parameters.txt barolo.log \
+    products/{natural.par,cube_input.json,comparison.json,comparison.csv,mask_support.csv} \
     "${rings[@]}" products/fit/densprof.txt > artifacts.sha256
 sha256sum --check --status artifacts.sha256
 printf 'DDO52_HI_REFIT_COMPLETE\n' > COMPLETE
