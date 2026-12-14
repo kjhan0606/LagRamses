@@ -1,0 +1,37 @@
+{
+  "primary_arcsec": [
+    36,
+    72,
+    108
+  ],
+  "primary_curvature_dex": {
+    "vrot_refit_km_s": 0.04296408461577755,
+    "vrot_published_km_s": -0.02139213068118638,
+    "vcirc_published_km_s": -0.032599501063869996,
+    "vcirc_using_published_drift_km_s": 0.030701758717365593,
+    "vcirc_same_recipe_published_inputs_km_s": -0.021439786266265373,
+    "vcirc_refit_km_s": 0.04192115547953883
+  },
+  "pressure_fit": {
+    "dispersion_km_s": 3.8155,
+    "core_arcsec": 11.390184237974468,
+    "scale_arcsec": 35.750709515077595,
+    "rms_log_pressure_residual": 0.11696542744957424,
+    "at_parameter_bound": false,
+    "status": "fitted"
+  },
+  "failed_first_stage_arcsec": [],
+  "failed_refit_arcsec": [],
+  "geometry_mode": "published",
+  "complete_recovery": true,
+  "complete_two_stage_recovery": null,
+  "pressure_fit_to_published_inputs": {
+    "dispersion_km_s": 8.004999999999999,
+    "core_arcsec": 1.2075248513474026,
+    "scale_arcsec": 77.25665732204686,
+    "rms_log_pressure_residual": 0.08915168944865834,
+    "at_parameter_bound": false
+  },
+  "max_abs_rotation_difference_km_s": 3.3659999999999997,
+  "rms_rotation_difference_km_s": 1.6368533328717425
+}

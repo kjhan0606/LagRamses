@@ -1,0 +1,205 @@
+
+=====================================================================
+=====                                                           =====
+=====                   Welcome to BBarolo v1.8                 =====
+=====                                                           =====
+=====================================================================
+
+
+-------------------------- Parameters -------------------------
+
+FITS file to be analysed..........................[FITSFILE]  =  /gpfs/kjhan/RAR_QUMOND/analysis/ddo52_hi_refit_1746289/products/natural_crop.fits
+Number of threads..................................[THREADS]  =  4
+Producing output plots?..............................[PLOTS]  =  false
+Showing progress bars?.............................[SHOWBAR]  =  false
+Printing output messages?..........................[VERBOSE]  =  true
+Directory where outputs are written..............[OUTFOLDER]  =  /gpfs/kjhan/RAR_QUMOND/analysis/ddo52_hi_refit_1746289/products/fit/
+Redirect output messages to a file?................[LOGFILE]  =  false
+Using robust statistics?...................[flagRobustStats]  =  true
+Whether to convert flux to Jy?.................[FLUXCONVERT]  =  true
+-----------------
+Fitting a 3D model to the datacube?..................[3DFIT]  =  true
+   Redshift of the galaxy?........................[REDSHIFT]  =  0
+   A BB output file with rings....................[RINGFILE]  =  
+   Spectral resolution in sigma (channels)..........[LINEAR]  =  0.424
+   Radii for rings...................................[RADII]  =  9~108:9
+   X center of the galaxy (pixel).....................[XPOS]  =  256.255173
+   Y center of the galaxy (pixel).....................[YPOS]  =  256.000002
+   Systemic velocity of the galaxy (km/s).............[VSYS]  =  396.2
+   Initial rotation velocity (km/s)...................[VROT]  =  30
+   Max rot. velocity variation from VROT (km/s)..[DELTAVROT]  =  1000
+   Initial radial velocity (km/s).....................[VRAD]  =  -1
+   Initial velocity dispersion (km/s)................[VDISP]  =  8
+   Minimum acceptable velocity dispersion (km/s)..[MINVDISP]  =  0.1
+   Maximum acceptable velocity dispersion (km/s)..[MAXVDISP]  =  1000
+   Initial inclination (degrees).......................[INC]  =  55.1
+   Max inclination variation from INC (degrees)...[DELTAINC]  =  40
+   Initial position angle (degrees).....................[PA]  =  6.5
+   Max position angle variation from PA (degrees)..[DELTAPA]  =  80
+   Scale height of the disk (arcsec)....................[Z0]  =  2.00257
+   Gas column density (atoms/cm2).....................[DENS]  =  -1
+   Parameters to be minimized.........................[FREE]  =  VROT VDISP
+   Type of mask.......................................[MASK]  =  SMOOTH
+   Type of normalization..............................[NORM]  =  LOCAL
+   Side of the galaxy to be used......................[SIDE]  =  B
+   Distance of the galaxy (Mpc)?..................[DISTANCE]  =  10.3
+   Layer type along z direction......................[LTYPE]  =  gaussian
+   Whether to leave empty inner part.................[EMPTY]  =  true
+   Residuals to minimize.............................[FTYPE]  =  |m-o|
+   Weighting function................................[WFUNC]  =  |cos(θ)|
+   Weight for blank pixels.........................[BWEIGHT]  =  1
+   Minimization tolerance..............................[TOL]  =  0.001
+   What side of the galaxy to be used.................[SIDE]  =  B
+   Two stages minimization?.......................[TWOSTAGE]  =  false
+   Estimating errors?...........................[FLAGERRORS]  =  true
+   Computing asymmetric drift correction?...........[ADRIFT]  =  false
+   Using reverse-cumulative fitting?...............[REVERSE]  =  false
+   Normalizing cube to help convergence?........[NORMALCUBE]  =  true
+   Write unconverged rings in output (with flag)?...[BADOUT]  =  false
+   Definition for velocity conversion?..............[VELDEF]  =  auto
+   Overlaying mask to output plots?...............[PLOTMASK]  =  false
+   Minimum flux contour for output plots........[PLOTMINCON]  =  -1
+   RMS noise to add to the model..................[NOISERMS]  =  0
+
+---------------------------------------------------------------
+
+HEADER WARNING: TELESCOP-INSTRUME keywords not found.
+
+Opening file /gpfs/kjhan/RAR_QUMOND/analysis/ddo52_hi_refit_1746289/products/natural_crop.fits
+Reading 512 x 512 x 104 pixels FITS file (104.0 MB)... Done. 
+
+Spectral axis is VELOCITY (OPTICAL).
+  Channel width   = -2583.239502 m/s = -2.583240 km/s.
+Flux units are JY/BEAM.
+  Conversion to Jy/beam: 1 JY/BEAM = 1.000000 Jy/beam.
+  Conversion to Jy     : 1 JY/BEAM = 0.023630 Jy.
+Beam size is 11.760840" x 7.145280" (angle = 72.920000 deg).
+Beam area is 42.319397 pixels.
+
+ Creating mask (SMOOTH) ... Done.
+
+======================== Initial parameters ======================== 
+    (i) input by the user    (d) default    (e) estimated by me
+
+   Fitting #12(e) rings of width 9.000000(e) arcsec
+
+    Xpos (i) =    256.26  pix            Ypos (i) =   256.00  pix    
+    Vsys (i) =    396.20  km/s           Vrot (i) =    30.00  km/s   
+    Inc (i)  =     55.10  deg            PA (i)   =     6.50  deg    
+    Z0 (i)   =      2.00  arcs           Disp (i) =     8.00  km/s   
+    Vrad (d) =      0.00  km/s   
+
+
+Calculating statistics for the cube... Done.
+ Min    = -2.78299e-03	 Max      = 4.58690e-03 
+ Mean   = 5.52600e-06 	 Std.Dev. = 4.57689e-04 
+ Median = 2.75300e-06 	 MADFM    = 3.15140e-04  (= 4.67228e-04 as std.dev.)
+
+
+=============================== 3DFIT =============================== 
+
+ Ring #1 at radius 9.00 arcsec (0.45 Kpc)... 
+  Best parameters for ring #1 (fmin = 2.128e+00):
+    Vrot    =    13.32  km/s          Disp    =    6.27  km/s  
+    Vrad(f) =     0.00  km/s          Vsys(f) =  396.20  km/s  
+    Inc(f)  =    55.10  deg           PA(f)   =    6.50  deg   
+    Xpos(f) =   256.26  pix           Ypos(f) =  256.00  pix   
+    Z0(f)   =     0.10  Kpc   
+
+ Ring #2 at radius 18.00 arcsec (0.90 Kpc)... 
+  Best parameters for ring #2 (fmin = 2.087e+00):
+    Vrot    =    20.21  km/s          Disp    =    5.91  km/s  
+    Vrad(f) =     0.00  km/s          Vsys(f) =  396.20  km/s  
+    Inc(f)  =    55.10  deg           PA(f)   =    6.50  deg   
+    Xpos(f) =   256.26  pix           Ypos(f) =  256.00  pix   
+    Z0(f)   =     0.10  Kpc   
+
+ Ring #3 at radius 27.00 arcsec (1.35 Kpc)... 
+  Best parameters for ring #3 (fmin = 2.022e+00):
+    Vrot    =    27.28  km/s          Disp    =    5.43  km/s  
+    Vrad(f) =     0.00  km/s          Vsys(f) =  396.20  km/s  
+    Inc(f)  =    55.10  deg           PA(f)   =    6.50  deg   
+    Xpos(f) =   256.26  pix           Ypos(f) =  256.00  pix   
+    Z0(f)   =     0.10  Kpc   
+
+ Ring #4 at radius 36.00 arcsec (1.80 Kpc)... 
+  Best parameters for ring #4 (fmin = 2.031e+00):
+    Vrot    =    34.23  km/s          Disp    =    4.88  km/s  
+    Vrad(f) =     0.00  km/s          Vsys(f) =  396.20  km/s  
+    Inc(f)  =    55.10  deg           PA(f)   =    6.50  deg   
+    Xpos(f) =   256.26  pix           Ypos(f) =  256.00  pix   
+    Z0(f)   =     0.10  Kpc   
+
+ Ring #5 at radius 45.00 arcsec (2.25 Kpc)... 
+  Best parameters for ring #5 (fmin = 2.059e+00):
+    Vrot    =    35.93  km/s          Disp    =    3.86  km/s  
+    Vrad(f) =     0.00  km/s          Vsys(f) =  396.20  km/s  
+    Inc(f)  =    55.10  deg           PA(f)   =    6.50  deg   
+    Xpos(f) =   256.26  pix           Ypos(f) =  256.00  pix   
+    Z0(f)   =     0.10  Kpc   
+
+ Ring #6 at radius 54.00 arcsec (2.70 Kpc)... 
+  Best parameters for ring #6 (fmin = 1.923e+00):
+    Vrot    =    41.59  km/s          Disp    =    1.86  km/s  
+    Vrad(f) =     0.00  km/s          Vsys(f) =  396.20  km/s  
+    Inc(f)  =    55.10  deg           PA(f)   =    6.50  deg   
+    Xpos(f) =   256.26  pix           Ypos(f) =  256.00  pix   
+    Z0(f)   =     0.10  Kpc   
+
+ Ring #7 at radius 63.00 arcsec (3.15 Kpc)... 
+  Best parameters for ring #7 (fmin = 2.044e+00):
+    Vrot    =    42.47  km/s          Disp    =    4.15  km/s  
+    Vrad(f) =     0.00  km/s          Vsys(f) =  396.20  km/s  
+    Inc(f)  =    55.10  deg           PA(f)   =    6.50  deg   
+    Xpos(f) =   256.26  pix           Ypos(f) =  256.00  pix   
+    Z0(f)   =     0.10  Kpc   
+
+ Ring #8 at radius 72.00 arcsec (3.60 Kpc)... 
+  Best parameters for ring #8 (fmin = 2.165e+00):
+    Vrot    =    45.79  km/s          Disp    =    3.77  km/s  
+    Vrad(f) =     0.00  km/s          Vsys(f) =  396.20  km/s  
+    Inc(f)  =    55.10  deg           PA(f)   =    6.50  deg   
+    Xpos(f) =   256.26  pix           Ypos(f) =  256.00  pix   
+    Z0(f)   =     0.10  Kpc   
+
+ Ring #9 at radius 81.00 arcsec (4.04 Kpc)... 
+  Best parameters for ring #9 (fmin = 2.245e+00):
+    Vrot    =    48.70  km/s          Disp    =    2.98  km/s  
+    Vrad(f) =     0.00  km/s          Vsys(f) =  396.20  km/s  
+    Inc(f)  =    55.10  deg           PA(f)   =    6.50  deg   
+    Xpos(f) =   256.26  pix           Ypos(f) =  256.00  pix   
+    Z0(f)   =     0.10  Kpc   
+
+ Ring #10 at radius 90.00 arcsec (4.49 Kpc)... 
+  Best parameters for ring #10 (fmin = 2.140e+00):
+    Vrot    =    49.72  km/s          Disp    =    1.68  km/s  
+    Vrad(f) =     0.00  km/s          Vsys(f) =  396.20  km/s  
+    Inc(f)  =    55.10  deg           PA(f)   =    6.50  deg   
+    Xpos(f) =   256.26  pix           Ypos(f) =  256.00  pix   
+    Z0(f)   =     0.10  Kpc   
+
+ Ring #11 at radius 99.00 arcsec (4.94 Kpc)... 
+  Best parameters for ring #11 (fmin = 2.127e+00):
+    Vrot    =    46.91  km/s          Disp    =    1.47  km/s  
+    Vrad(f) =     0.00  km/s          Vsys(f) =  396.20  km/s  
+    Inc(f)  =    55.10  deg           PA(f)   =    6.50  deg   
+    Xpos(f) =   256.26  pix           Ypos(f) =  256.00  pix   
+    Z0(f)   =     0.10  Kpc   
+
+ Ring #12 at radius 108.00 arcsec (5.39 Kpc)... 
+  Best parameters for ring #12 (fmin = 1.980e+00):
+    Vrot    =    50.20  km/s          Disp    =    0.28  km/s  
+    Vrad(f) =     0.00  km/s          Vsys(f) =  396.20  km/s  
+    Inc(f)  =    55.10  deg           PA(f)   =    6.50  deg   
+    Xpos(f) =   256.26  pix           Ypos(f) =  256.00  pix   
+    Z0(f)   =     0.10  Kpc   
+=====================================================================
+
+ Preparing a bunch of cool outputs...
+    Deriving homiletic radial profile... Done.
+    Calculating the very last model... Done.
+    Writing exuberant locally-normalized model... Done.
+    Writing deplorable kinematic maps... Done.
+ All done!
+
+Execution time: 2 min and 50 sec.
