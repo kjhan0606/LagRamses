@@ -56,6 +56,26 @@ def channel_model(weights,flux,los,basis,velocity,widths,centres,halfwidth,spati
             signal.append(line.sum(axis=1))
             jac.append((line*offset/s[:,None]**2)@design[:,1:])
         return np.concatenate(signal),np.vstack(jac)
+
+    # For each aperture, all channels share the same projected velocity basis.
+    # |Gaussian''| <= 1/(sqrt(2*pi)*sigma**3) for all line centres.
+    gram = []
+    for design, _, s, m in blocks:
+        b = design[:, 1:]
+        gram.append((b.T@(abs(m)[:, None]*b), 1/(np.sqrt(2*np.pi)*s**3)))
+
+    def curvature(weights):
+        matrix = np.zeros((12, 12))
+        start = 0
+        for moment, factor in gram:
+            stop = start+len(factor)
+            matrix += (abs(weights[start:stop])@factor)*moment
+            start = stop
+        if start != len(weights):
+            raise ValueError("Mismatched projected channels")
+        return max(0., float(np.linalg.eigvalsh(matrix)[-1]))
+
+    evaluate.curvature = curvature
     return evaluate,chol,a,c
 
 
@@ -79,8 +99,29 @@ def refit(model,chol,data):
                 knot_rms_kms=float(np.linalg.norm(fit.x)/np.sqrt(6)))
 
 
+def projected_floor(models, chol, point, direction, radius):
+    """Global lower bound from one projection of the whitened difference."""
+    norm = np.linalg.norm(direction)
+    if norm == 0:
+        return 0.
+    weights = solve_triangular(chol, direction/norm, lower=True, trans="T")
+    lower = 0.
+    for model, x, sign in zip(models, point.reshape(2, 12), (1., -1.)):
+        signal, jac = model(x)
+        gradient = sign*(weights@jac)
+        curvature = model.curvature(weights)
+        # For any y in the ball, f(y) >= f(x) + g.(y-x) - L |y-x|^2/2.
+        # The concave quadratic reaches its minimum on the boundary.
+        lower += (sign*(weights@signal) - gradient@x
+                  - .5*curvature*(radius**2+x@x)
+                  - radius*np.linalg.norm(gradient+curvature*x))
+    if not np.isfinite(lower):
+        raise ValueError("Invalid projected distance")
+    return max(0., float(lower))
+
+
 def joint_profiles(models, chol, basis, limits=(.25, .5, 1., 2.)):
-    """Feasible profile distances with separate equal per-disc third-harmonic RMS caps."""
+    """Bounds on profile distances with separate equal per-disc third-harmonic RMS caps."""
     names = ("qumond", "nfw_plus_baryons")
     if set(models) != set(names):
         raise ValueError("Expected both gravity models")
@@ -106,6 +147,9 @@ def joint_profiles(models, chol, basis, limits=(.25, .5, 1., 2.)):
 
     best = np.zeros(24)
     initial = best_value = objective(best)[0]
+    ordered = [models[name] for name in names]
+    origin = best.copy()
+    initial_direction = residual(origin)[:, 0]
     rows = []
     previous = 0.
     for limit in limits:
@@ -135,7 +179,12 @@ def joint_profiles(models, chol, basis, limits=(.25, .5, 1., 2.)):
             flows[name] = dict(flux_parameters_kms=x.tolist(),
                                knot_rms_kms=float(np.linalg.norm(x)/np.sqrt(6.)),
                                peak_added_los_kms=float(np.max(abs(basis@x))))
-        rows.append(dict(per_disc_cap_kms=limit, feasible_norm=float(np.sqrt(2*best_value)),
+        upper = float(np.sqrt(2*best_value))
+        lower = max(projected_floor(ordered, chol, origin, initial_direction, radius),
+                    projected_floor(ordered, chol, best, residual(best)[:, 0], radius))
+        if lower > upper+1.e-9*max(1., upper):
+            raise ValueError("Projected lower bound exceeds feasible distance")
+        rows.append(dict(per_disc_cap_kms=limit, feasible_norm=upper, lower_norm=min(lower, upper),
                          optimizer_success=bool(fit.success), optimizer_message=str(fit.message),
                          evaluations=int(fit.nfev), improved=bool(improved), flows=flows,
                          differential_knot_rms_kms=float(np.linalg.norm(best[:12]-best[12:])/np.sqrt(6.))))

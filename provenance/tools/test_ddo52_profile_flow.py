@@ -88,13 +88,17 @@ class Profiles(unittest.TestCase):
         jac = np.zeros((2,12))
         jac[0,0] = 1/np.sqrt(6.)
         def model(offset):
-            return lambda x:(jac@x+offset,jac)
+            def linear(x):
+                return jac@x+offset,jac
+            linear.curvature = lambda weights: 0.
+            return linear
         models = dict(qumond=model([2.,.6]),nfw_plus_baryons=model([0.,0.]))
         report = joint_profiles(models,np.diag([2.,3.]),np.eye(12))
         self.assertAlmostEqual(report["zero_flow_norm"],np.hypot(1.,.2))
         for row in report["bounds"]:
             cap = row["per_disc_cap_kms"]
             self.assertAlmostEqual(row["feasible_norm"],np.hypot(max(0.,1.-cap),.2),places=7)
+            self.assertAlmostEqual(row["lower_norm"],row["feasible_norm"],places=6)
             self.assertAlmostEqual(row["differential_knot_rms_kms"],min(2.,2*cap),places=6)
             for flow in row["flows"].values():
                 self.assertLessEqual(flow["knot_rms_kms"],cap+1.e-12)
@@ -112,6 +116,45 @@ class Profiles(unittest.TestCase):
             q,h = [models[name](np.array(flow["flux_parameters_kms"]))[0]
                    for name,flow in row["flows"].items()]
             self.assertAlmostEqual(np.linalg.norm(np.linalg.solve(chol,q-h)),row["feasible_norm"])
+            self.assertLessEqual(row["lower_norm"],row["feasible_norm"])
             self.assertLessEqual(row["feasible_norm"],last)
             last = row["feasible_norm"]
         self.assertLess(last,1.e-4)
+
+    def test_gaussian_floor_against_exact_extrema(self):
+        from ddo52_profile_flow import joint_profiles
+        # A single channel at zero. The nearer Gaussian can move at most
+        # cap from the channel centre, and the farther one starts 6 km/s away.
+        basis = np.zeros((1,12))
+        basis[0,0] = 1/np.sqrt(6.)
+        models = {}
+        for name, centre in (("qumond",0.),("nfw_plus_baryons",6.)):
+            models[name],chol,_,_ = channel_model(csr_matrix([[1.]]),np.ones(1),
+                np.array([centre]),basis,np.zeros(1),np.ones(1),np.zeros(1),
+                1.,np.array([[1.e-6]]),np.eye(1),False)
+        report = joint_profiles(models,chol,basis,limits=(.25,1.,2.,3.,4.))
+        sigma = np.hypot(8.,.424)
+        def signal(v):
+            return np.exp(-.5*(v/sigma)**2)/(np.sqrt(2*np.pi)*sigma*.001)
+        for row in report["bounds"]:
+            cap = row["per_disc_cap_kms"]
+            exact = max(0.,signal(cap)-signal(6.-cap))
+            self.assertLessEqual(row["lower_norm"],exact+1.e-10)
+            self.assertGreaterEqual(row["feasible_norm"],exact-1.e-10)
+            if cap <= 1.:
+                self.assertGreater(row["lower_norm"],0.)
+            if cap >= 3.:
+                self.assertLess(row["lower_norm"],1.e-10)
+
+    def test_projected_curvature_with_correlated_channels(self):
+        from scipy.linalg import solve_triangular
+        rng = np.random.default_rng(73)
+        for align in (False,True):
+            model,chol,a,_ = self.model(self.los,align)
+            weights = solve_triangular(chol,rng.normal(size=len(a)),lower=True,trans="T")
+            bound = model.curvature(weights)
+            for _ in range(10):
+                x, y = rng.normal(size=(2,12))
+                value,jac = model(x)
+                error = weights@(model(y)[0]-value-jac@(y-x))
+                self.assertLessEqual(abs(error),.5*bound*np.sum((y-x)**2)+1.e-11)

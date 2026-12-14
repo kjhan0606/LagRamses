@@ -366,3 +366,37 @@ The [synthetic tests](tools/test_ddo52_profile_flow.py) include a
 two-channel problem with an analytic residual floor and an independent
 replay of the fitted spectra through the full covariance. No measured
 DDO 52 separation follows from the synthetic cases.
+
+### A lower bound for the nonlinear channel distance
+
+The joint profile rows also include lower_norm. Let C = L Lᵀ be the
+selected noise covariance. For any unit vector d the whitened distance
+is at least the signed spectral difference projected onto w = L⁻ᵀ d.
+The analysis evaluates directions along the whitened differences at
+zero flow and at the best feasible solution. A zero difference gives a
+zero bound. The fitted direction remains valid even after an unsuccessful
+local optimization because the inequality holds for every direction.
+
+For one model let f be the signed projection with the appropriate sign
+for the difference. Pixel p has mass weight m and velocity derivative
+b with respect to the twelve coefficients. Intrinsic centroid alignment
+subtracts the weighted mean derivative before forming b. The absolute
+second derivative of a unit-area Gaussian with dispersion s is bounded
+by 1/(√(2π) s³). For every aperture-channel pair sum the matrices
+|w| |m| b bᵀ/(√(2π) s³) over pixels, then sum over pairs. The largest
+eigenvalue K bounds the absolute curvature along any unit direction.
+For a coefficient ball of radius R and gradient g at x, the projected
+flux over the whole ball is bounded below by
+
+    f(x) − g·x − K (R² + ||x||²)/2 − R ||g + K x||.
+
+The expression follows by expanding the quadratic Taylor lower bound
+and minimizing the linear term on the ball. Add the two model bounds
+for a common projection, take the larger of the two direction results,
+and clip at zero. The bounds use floating-point arithmetic. The
+analytic tests cover a two-channel linear problem and a Gaussian
+channel with an exact overlap threshold. A zero lower bound can reflect
+loose curvature control. A positive lower bound applies only to the
+specified flow family, caps, tracer, covariance and halo. The bounds
+describe distances between model spectra without a detection threshold
+or a calibrated significance for the observed galaxy.
