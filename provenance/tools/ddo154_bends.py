@@ -6,7 +6,7 @@ import numpy as np
 
 from ngc2403_external_halo import dm_v2
 from ngc7793_bend_data import compare
-from rar_continuous_halo import continuous
+from rar_continuous_halo import continuous, sensitivity
 from rar_shared_ring_box import shared_box
 from rar_zoom_equal_gbar import design
 
@@ -69,7 +69,8 @@ def analyze(sampled, fields, anchors, grids):
     for scan in scans:
         for setting in scan["shared_box_by_setting"]:
             vb,vq = fields[setting["height_kpc"],(setting["box_kpc"],setting["mesh"])]
-            setting["continuous_halo"] = continuous(r,vb**2,vq,scan["common_pairs"],anchors)
+            setting["continuous_halo"] = continuous(r,vb**2,vq,scan["common_pairs"],anchors,
+                                                     covariances=sensitivity(r,v,err))
     return dict(scope="Angular radii only. Fixed stellar M/L 0.5. Reference fields, no AMR accuracy inference.",
                 radii_kpc=r.tolist(), halo_order=[[name,c["stellar_offset_dex"],c["concentration_offset_dex"]]
                                                  for name,c in halos],

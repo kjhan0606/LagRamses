@@ -98,3 +98,44 @@ class HaloTest(unittest.TestCase):
         self.assertGreater(full["speed_contact"]["fraction_lower"],0.)
         v = self.speed(full["witness_mass_msun"],full["witness_offset_dex"])[:6]
         self.assertAlmostEqual(full["speed_contact"]["fraction_upper"],max(abs(q[:6]-v)/(q[:6]+v)))
+
+    def test_correlated_distances(self):
+        from rar_continuous_halo import transforms, sensitivity
+        covs = sensitivity(self.r,40+self.r,np.full(9,1.))
+        np.testing.assert_allclose(*(np.diag(cov) for cov in covs.values()))
+        w = np.vstack([self.w,self.w[0]])
+        cov = covs["exponential_1kpc"]
+        t = transforms(w,cov)
+        self.assertEqual(len(t["bends"]),2)
+        for matrix in t.values():
+            np.testing.assert_allclose(matrix@cov@matrix.T,np.eye(len(matrix)),atol=1.e-12)
+        diff = np.sin(self.r)*.01+.12
+        precision = np.linalg.inv(cov)
+        offset = (precision@diff).sum()/precision.sum()
+        self.assertAlmostEqual(np.linalg.norm(t["free_scale"]@diff)**2,
+                               (diff-offset)@precision@(diff-offset))
+        self.assertAlmostEqual(np.linalg.norm(t["bends"]@diff)**2,
+                               (w@diff)@np.linalg.pinv(w@cov@w.T)@(w@diff))
+        with self.assertRaises(ValueError):
+            transforms(w,np.ones((9,9)))
+
+    def test_distance_bounds(self):
+        from rar_continuous_halo import transforms, sensitivity
+        covs = sensitivity(self.r,40+self.r,np.full(9,1.))
+        q = self.speed(2.361e10,.037)
+        q[1] *= 1.1
+        result = bound(self.r,self.b,q,self.w,self.domain,cells=16,covariances=covs)
+        for name,cov in covs.items():
+            scores = result["conditional_distances"][name]
+            previous = np.inf
+            for key,t in transforms(self.w,cov).items():
+                entry = scores[key]
+                self.assertLessEqual(entry["upper"],previous+1.e-10)
+                previous = entry["upper"]
+                v = self.speed(entry["mass_msun"],entry["offset_dex"])
+                self.assertAlmostEqual(np.linalg.norm(t@(2*np.log10(q/v))),entry["upper"])
+                m,d = np.meshgrid(np.geomspace(*self.domain,65),np.linspace(-.11,.11,65))
+                v = self.speed(m[...,None],d[...,None])
+                fine = np.linalg.norm(2*np.log10(q/v)@t.T,axis=2).min()
+                self.assertLessEqual(entry["lower"],fine+1e-12)
+                self.assertLessEqual(fine,entry["upper"]+1e-12)

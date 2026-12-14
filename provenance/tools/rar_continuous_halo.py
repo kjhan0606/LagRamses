@@ -3,6 +3,7 @@ import numpy as np
 
 from ngc2403_external_halo import dm_v2, halo_structure, nfw_f
 from rar_zoom_equal_gbar import design
+from ngc2403_joint_shape import shape_coordinates
 from rar_shared_ring_box import model_contact
 
 
@@ -10,7 +11,36 @@ def slope(x):
     return (x/(1+x))**2/nfw_f(x)
 
 
-def bound(r, b, q, w, mass_range, cells=128):
+def sensitivity(r, v, err):
+    """Assumed log-acceleration covariances, never an estimate of the beam."""
+    r,v,err = (np.asarray(x,float) for x in (r,v,err))
+    if (v.shape!=r.shape or err.shape!=r.shape or r.ndim!=1 or not np.isfinite([r,v,err]).all()
+            or np.any(np.diff(r)<=0) or np.any(err<=0) or np.any(v<=err)):
+        raise ValueError("Invalid pilot speeds or radii")
+    sigma = 2*err/(v*np.log(10))
+    return {"diagonal": np.diag(sigma**2),
+            "exponential_1kpc": np.outer(sigma,sigma)*np.exp(-abs(r[:,None]-r[None,:]))}
+
+
+def transforms(w,cov):
+    """Compare identical rings with fixed normalization, free normalization and bends."""
+    n = w.shape[1]
+    if (cov.shape!=(n,n) or not np.isfinite(cov).all()
+            or not np.allclose(cov,cov.T,rtol=1e-12,atol=0)):
+        raise ValueError("Invalid covariance")
+    eig = np.linalg.eigvalsh(cov)
+    if eig[0]<=1.e-12*eig[-1]:
+        raise ValueError("Singular covariance")
+    chol = np.linalg.cholesky(cov)
+    full = np.linalg.solve(chol,np.eye(n))
+    shape = shape_coordinates(np.diff(np.eye(n),axis=0),chol)
+    bends = shape_coordinates(w,chol)
+    if not np.allclose(w.sum(axis=1),0,atol=1e-12):
+        raise ValueError("Expected normalization-free bends")
+    return dict(full=full,free_scale=shape,bends=bends)
+
+
+def bound(r, b, q, w, mass_range, cells=128, *, covariances=None):
     """Enclose min over log mass and concentration offset of max absolute bend gap in dex."""
     r,b,q,w = (np.asarray(x,float) for x in (r,b,q,w))
     low, high = mass_range
@@ -25,7 +55,8 @@ def bound(r, b, q, w, mass_range, cells=128):
     rv, c = halo_structure(m,dc[None,:,None])
     x = c*r/rv
     dark = dm_v2(r,m,rv,c)
-    gap = np.log10(q**2/(b+dark)) @ w.T
+    ring_gap = np.log10(q**2/(b+dark))
+    gap = ring_gap @ w.T
     objective = np.max(abs(gap),axis=2)
     i,j = np.unravel_index(objective.argmin(),objective.shape)
     # c and x decrease with mass throughout the admitted domain. At fixed offset
@@ -40,12 +71,31 @@ def bound(r, b, q, w, mass_range, cells=128):
     s0,s1 = sx[:-1,1:],sx[1:,:-1]
     t0,t1 = np.maximum(0,s0-sc[1:,:-1]),s1-sc[:-1,1:]
     # Bound gradients of log total V² at every ring before projecting onto W.
-    def variation(a,z):
-        return (abs((a+z)@w.T)+(z-a)@abs(w.T))/2
-    dm = variation(f0*(1-s1/3+alpha[:-1]*t1), f1*(1-s0/3+alpha[1:]*t0))
-    ds = variation(f0*t0,f1*t1)
+    def envelope(t):
+        def variation(a,z):
+            return (abs((a+z)@t.T)+(z-a)@abs(t.T))/2
+        dm = variation(f0*(1-s1/3+alpha[:-1]*t1), f1*(1-s0/3+alpha[1:]*t0))
+        ds = variation(f0*t0,f1*t1)
+        return (dm*(lm[1]-lm[0])+ds*(dc[1]-dc[0]))/2 + 1.e-12
     # Every point has a corner within half a cell on each coordinate.
-    err = (dm*(lm[1]-lm[0])+ds*(dc[1]-dc[0]))/2 + 1.e-12
+    err = envelope(w)
+    distances = {}
+    for label,cov in (covariances or {}).items():
+        entries = {}
+        previous = np.inf
+        for key,t in transforms(w,cov).items():
+            delta = abs(ring_gap @ t.T)
+            radius = envelope(t)
+            upper_grid = np.linalg.norm(delta,axis=2)
+            if np.any(upper_grid > previous+1.e-8):
+                raise ValueError("Compression increased separation")
+            previous = upper_grid
+            u,v = np.unravel_index(upper_grid.argmin(),upper_grid.shape)
+            lower_grid = min(float(np.min(np.linalg.norm(np.maximum(0.,
+                delta[a:a+cells,d:d+cells]-radius),axis=2))) for a in (0,1) for d in (0,1))
+            entries[key] = dict(rank=len(t),lower=lower_grid,upper=float(upper_grid[u,v]),
+                                mass_msun=float(m[u,0,0]),offset_dex=float(dc[v]))
+        distances[label] = entries
     distance = abs(gap)
     minimum = max(0., min(float(np.min(np.max(distance[a:a+cells,d:d+cells]-err,axis=2)))
                           for a in (0,1) for d in (0,1)))
@@ -76,17 +126,22 @@ def bound(r, b, q, w, mass_range, cells=128):
     contact = dict(fraction_lower=float(np.tanh(np.log(10)*lower/4)),
                    fraction_upper=float(np.tanh(np.log(10)*upper/4)),
                    scalar_crossing=bool(len(w)==1 and crossing[0]), sampled_witness=witness)
-    return dict(mass_range_msun=[float(low),float(high)],cells_per_axis=cells,
+    return dict(conditional_distances=distances,mass_range_msun=[float(low),float(high)],cells_per_axis=cells,
                 lower_dex=minimum,upper_dex=float(objective[i,j]),witness_mass_msun=float(m[i,0,0]),
                 witness_offset_dex=float(dc[j]),witness_gap_dex=gap[i,j].tolist(),
                 single_bend_crossings=crossing.tolist(), speed_contact=contact)
 
 
-def continuous(r,b,q,pairs,anchors):
+def continuous(r,b,q,pairs,anchors,*,covariances=None):
     if not pairs:
         return None
     w = design(r,pairs,balance=True)
     used = np.any(w!=0,axis=0)
+    subset = {}
+    for label,cov in (covariances or {}).items():
+        if np.shape(cov)!=(len(r),len(r)):
+            raise ValueError("Covariance does not cover the input ring grid")
+        subset[label] = np.asarray(cov,float)[np.ix_(used,used)]
     result = {}
     for name,group in anchors.items():
         masses = [case["dmo_m200c_msun"] for case in group]
@@ -94,7 +149,7 @@ def continuous(r,b,q,pairs,anchors):
             rv,c = halo_structure(case["dmo_m200c_msun"],case["concentration_offset_dex"])
             np.testing.assert_allclose([rv,c],[case["r200c_kpc"],case["c200c"]],rtol=1e-10,atol=0.)
         domain = (min(masses),max(masses))
-        bends = bound(r,b,q,w,domain)
+        bends = bound(r[used],b[used],q[used],w[:,used],domain,covariances=subset)
         # Compare the complete speed vector on exactly the same ring support.
         full = bound(r[used],b[used],q[used],np.eye(int(used.sum())),domain)
         full["radii_kpc"] = r[used].tolist()

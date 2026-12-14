@@ -1059,3 +1059,38 @@ the same covariance, beam, geometry and source uncertainties including
 force convergence. A surviving overlap motivates an independent force
 component or an external halo constraint. No pilot result for spherical
 NFW haloes establishes a limit for the full Lambda CDM population.
+
+## Conditional distances with correlated rings
+
+The two pilot runners supply sensitivity scenarios for the same
+continuous halo domain. Neither archive supplies a measured covariance.
+At fixed radii propagate the tabulated speed errors to first order
+with sigma_i = 2 e_i / (V_i ln 10) in dex. The diagonal case and an
+illustrative exponential correlation exp(-|R_i-R_j| / 1 kpc) preserve
+the same marginal variances. The 1 kpc length is an assumption. No
+beam measurement, covariance estimation or deprojection fit enters
+these scenarios. The continuous function also accepts an externally
+supplied positive definite covariance in dex squared on the full input
+ring grid in radius order.
+
+Restrict to rings used by the retained contrasts before whitening.
+For a covariance L Lᵀ, compare the log acceleration vectors using
+L inverse, adjacent differences with propagated covariance, and
+balanced bends with propagated covariance. The adjacent differences
+span all shapes modulo a constant log acceleration, equivalent to
+profiling one unconstrained common speed multiplier. No fitted
+multiplier changes the mass map. The SVD retains the row space of
+each operator times L, including overlapping contrasts only once.
+At fixed halo the distances must satisfy full >= free_scale >= bends.
+A loss from full to free_scale measures sensitivity to normalization.
+A further loss measures discarded shape information.
+
+For each transform and covariance minimize the Euclidean norm in
+whitened coordinates over the common halo domain. Project the cell
+derivative intervals through the transform. Subtract the resulting
+variation from each absolute corner component, truncate at zero and
+take the Euclidean norm for a lower bound. The smallest sampled norm
+supplies an upper bound and an example halo. Different statistics may
+select different haloes. The dimensionless conditional_distances are
+neither measured significance levels nor classification rates. The
+original speed interval analysis retains the nonlinear log endpoints.

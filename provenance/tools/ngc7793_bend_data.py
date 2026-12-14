@@ -8,7 +8,7 @@ import numpy as np
 from ngc2403_bend_data import observation
 from ngc2403_external_halo import dm_v2
 from ngc7793_outer_holdout import read_inputs
-from rar_continuous_halo import continuous
+from rar_continuous_halo import continuous, sensitivity
 from rar_shared_ring_box import shared_box
 from rar_zoom_equal_gbar import design, STRIDES
 
@@ -85,12 +85,13 @@ def main():
             speeds.append(speed)
     if len(cases) != 18:
         raise ValueError("Incomplete halo set")
-    result = compare(r,b,[d["source"] for d in data],q,np.array(speeds),
-                     np.array([d["sparc_speed_km_s"] for d in data]),
-                     np.array([d["shared_quoted_error_km_s"] for d in data]))
+    v = np.array([d["sparc_speed_km_s"] for d in data])
+    err = np.array([d["shared_quoted_error_km_s"] for d in data])
+    result = compare(r,b,[d["source"] for d in data],q,np.array(speeds),v,err)
     for scan in result["scan"]:
         scan["shared_box"] = shared_box(scan["pairs"])
-        scan["continuous_halo"] = continuous(r,b,q,scan["pairs"],ref["nfw_plus_baryons"])
+        scan["continuous_halo"] = continuous(r,b,q,scan["pairs"],ref["nfw_plus_baryons"],
+                                             covariances=sensitivity(r,v,err))
     result.update(halo_order=cases, hashes=hashes, halo_sha256=HALO_HASH, stellar_ml=.5,
                   scope="Retrospective fixed-source pilot. Overlapping pairs and marginal errors only.")
     with open("bends.json","x") as stream:
