@@ -1160,3 +1160,34 @@ source and reduction. Independent thickness measurements, nonthermal
 support, beam effects, and flaring remain unresolved. Do not treat
 agreement as evidence for a unique scale height or multiply likelihoods
 for the rotation and dispersion profiles.
+
+## Applying the observed pilot selection to zoom cutouts
+
+Pass the same --pilot-tracers PLAN.json to rar_zoom_equal_gbar.py and
+rar_zoom_pair_power.py. Both outputs record the SHA-256 of the plan.
+Omitting the option retains the original unrestricted inventory.
+Freeze the physical radii, tracer identity and tolerance before reading
+the test velocities. For example, a synthetic plan for one HI span is
+
+    {"radii_kpc":[1,1.4,2,3,4,6],"tracers":["HI","HI","HI","HI","HI","HI"]}
+
+The plan must cover every radius in cutout order. Use a distinct label
+for each tracer and reduction. A pair crossing a label change even on
+a skipped ring is excluded. Labels describe the intended sampling,
+not a simulated emission cube. Each triplet spans 0.5 to 4 physical
+kpc with minimum radius 1 kpc. Require Newtonian baryonic circular
+speed at least 10 km/s at every contributing ring in base, wide and
+fine reconstructions. The physical cuts share the observed selector
+in ngc7793_bend_data.py. Report excluded windows before mixed tracers
+and then apply the central acceleration tolerance. The 0.03 and 0.05
+dex pilot scans are nested. Native leaf and force checks still apply.
+
+On the union of retained radii, full uses all log accelerations and
+free_scale uses adjacent differences with propagated covariance.
+The latter removes a common log speed offset. The balanced_pairs
+statistic removes a quadratic trend in log radius. Check nested
+distances separately for every model pair and compare lower and upper
+bounds for the worst linear separation. Different force predictions
+may minimize different statistics. No outputs give a detection level.
+An empty selection supplies no distance. No pilot option simulates
+the beam or establishes a converged hydrodynamic galaxy.

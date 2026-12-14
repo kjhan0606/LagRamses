@@ -10,7 +10,7 @@ from ngc2403_external_halo import dm_v2
 from ngc7793_outer_holdout import read_inputs
 from rar_continuous_halo import continuous, sensitivity
 from rar_shared_ring_box import shared_box
-from rar_zoom_equal_gbar import design, STRIDES
+from rar_zoom_equal_gbar import design, STRIDES, pilot_window
 
 HALO_HASH = "a6d3c1ae3cdc05c7d69c92722493671641fa647f33880c062bbbb701fcb92717"
 
@@ -25,8 +25,7 @@ def select(radius, baryon2, tracer):
         windows = []
         for i in range(len(r)-2*stride):
             idx = i + stride*np.arange(3)
-            span = r[idx[-1]] - r[i]
-            if r[i] >= 1 and .5-1e-12 <= span <= 4+1e-12 and min(b[idx]) >= 100:
+            if pilot_window(r, b, idx):
                 windows.append(idx)
         for inner in windows:
             for outer in windows:

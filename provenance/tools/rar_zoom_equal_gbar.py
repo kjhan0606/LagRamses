@@ -53,7 +53,21 @@ def native_leaf_sets(native, radii, angles):
     return rings
 
 
-def paired_features(report, tolerance_dex):
+def pilot_window(r, speed2, idx):
+    """Physical kpc and squared baryonic circular speed in (km/s)^2."""
+    span = r[idx[-1]] - r[idx[0]]
+    return r[idx[0]] >= 1 and .5-1e-12 <= span <= 4+1e-12 and min(speed2[idx]) >= 100
+
+
+def pilot_labels(plan, r):
+    labels = plan["tracers"]
+    if (not np.array_equal(plan["radii_kpc"], r) or not isinstance(labels, list)
+            or len(labels) != len(r) or any(not isinstance(t,str) or not t.strip() for t in labels)):
+        raise ValueError("Require one tracer per planned radius in cutout order")
+    return np.array(labels)
+
+
+def paired_features(report, tolerance_dex, *, pilot=None):
     """Use all non-overlapping, same-stride windows passing the input tolerance."""
     if not np.isfinite(tolerance_dex) or tolerance_dex < 0:
         raise ValueError("Invalid baryonic match tolerance")
@@ -98,6 +112,11 @@ def paired_features(report, tolerance_dex):
 
     counts = dict(candidates=0, nonpositive_center=0, outside_tolerance=0,
                   matched=0, unsupported_force=0, native_support_certified=0)
+    if pilot is not None:
+        from ngc2403_cpu512_radial_holdout import M_PER_KPC
+        labels = pilot_labels(pilot, r)
+        speed2 = {k: fields["baryon"]*r*(M_PER_KPC/1.e6) for k,fields in data.items()}
+        counts.update(outside_pilot_windows=0, mixed_tracer=0)
     rows = []
     for stride in STRIDES:
         indices, weights = contrast_weights(np.log10(r), stride)
@@ -105,6 +124,13 @@ def paired_features(report, tolerance_dex):
             if a[-1] >= b[0]:
                 continue
             counts["candidates"] += 1
+            if pilot is not None:
+                if not all(pilot_window(r, v2, idx) for v2 in speed2.values() for idx in (a,b)):
+                    counts["outside_pilot_windows"] += 1
+                    continue
+                if not np.all(labels[a[0]:b[-1]+1] == labels[a[0]]):
+                    counts["mixed_tracer"] += 1
+                    continue
             centers = [a[1], b[1]]
             bar = np.array([fields["baryon"][centers] for fields in data.values()])
             if np.any(bar <= 0):
@@ -133,6 +159,9 @@ def paired_features(report, tolerance_dex):
                        native_shared_leaves_between_windows=shared,
                        native_diagonal_bound_sufficient=bool(separated),
                        native_support_certified=certified)
+            if pilot is not None:
+                row["tracer"] = str(labels[a[0]])
+                row["minimum_baryon_speed_kms"] = {k: float(np.sqrt(min(v[idx]))) for k,v in speed2.items()}
             rows.append(row)
             bad = [key+"/"+name for key, fields in data.items() for name, g in fields.items()
                    if np.any(g[idx] <= 0)]
@@ -160,8 +189,15 @@ def paired_features(report, tolerance_dex):
                                    outer_minus_inner_dex=delta, qumond_minus_control_dex=difference)
             row.update(status="measured", contrasts=values, min_abs_gap_dex=min(map(abs, gaps)),
                        same_nonzero_gap_sign=min(gaps)>1.e-13 or max(gaps)<-1.e-13)
-    return dict(tolerance_dex=float(tolerance_dex), case_order=list(CASES), counts=counts,
+    result = dict(tolerance_dex=float(tolerance_dex), case_order=list(CASES), counts=counts,
                 pairs=rows, scope="Force contrasts only. Pairs may reuse rings across rows.")
+
+
+    if pilot is not None:
+        result["pilot_selection"] = dict(radii_kpc=r.tolist(), tracers=labels.tolist(),
+                                         min_radius_kpc=1., min_baryon_speed_kms=10.,
+                                         span_kpc=[.5,4.], require_single_tracer=True)
+    return result
 
 
 if __name__ == "__main__":
@@ -169,9 +205,17 @@ if __name__ == "__main__":
     parser.add_argument("cutout", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--tolerance-dex", type=float, required=True)
+    parser.add_argument("--pilot-tracers", type=Path)
     args = parser.parse_args()
     blob = args.cutout.read_bytes()
-    result = paired_features(json.loads(blob), args.tolerance_dex)
+    plan = args.pilot_tracers.read_bytes() if args.pilot_tracers else None
+    parsed = json.loads(plan) if plan is not None else None
+    if plan is not None and not isinstance(parsed,dict):
+        raise ValueError("Pilot plan must be a JSON object")
+    result = paired_features(json.loads(blob), args.tolerance_dex,
+                             pilot=parsed)
+    if plan is not None:
+        result["pilot_sha256"] = hashlib.sha256(plan).hexdigest()
     result["input_sha256"] = hashlib.sha256(blob).hexdigest()
     text = json.dumps(result, indent=2, allow_nan=False)
     with args.output.open("x") as stream:

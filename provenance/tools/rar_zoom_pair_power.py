@@ -33,8 +33,8 @@ def separation(t, q, controls, cov):
                 signed_linear_gaps=margin.tolist())
 
 
-def forecast(report, noise, tolerance_dex):
-    pairs = paired_features(report, tolerance_dex)
+def forecast(report, noise, tolerance_dex, *, pilot=None):
+    pairs = paired_features(report, tolerance_dex, pilot=pilot)
     radius = np.asarray(report["cases"]["base"]["radii_kpc"])
     if not np.array_equal(radius, noise["radii_kpc"]):
         raise ValueError("Covariance radii differ from the cutout")
@@ -54,6 +54,10 @@ def forecast(report, noise, tolerance_dex):
     result = dict(radii_kpc=radius.tolist(), tolerance_dex=tolerance_dex,
                   counts=pairs["counts"], retained_pair_indices=retained,
                   qumond_order=list(CASES), control_order=[*CASES, "native"])
+    if pilot is not None:
+        result["pilot_selection"] = pairs["pilot_selection"]
+        result["retained_pairs"] = [{k: row[k] for k in ("inner_kpc","outer_kpc","stride","tracer",
+                                                          "minimum_baryon_speed_kms")} for row in rows]
     if not rows:
         return dict(result, status="no_supported_pairs")
     # Restrict first so unselected nonpositive forces cannot enter a log
@@ -84,6 +88,16 @@ def forecast(report, noise, tolerance_dex):
         key: {name: (balanced @ (q[i]-controls[j])).tolist()
               for name,j in (("halo",i),("native",-1))}
         for i,key in enumerate(CASES)}
+    if pilot is not None:
+        # Compare the same radii and covariance before and after compression.
+        identity = np.eye(len(chol))
+        for label, operator in (("full",identity),("free_scale",np.diff(identity,axis=0))):
+            result[label] = separation(shape_coordinates(operator,chol), q, controls, cov)
+        for larger,smaller in (("full","free_scale"),("free_scale","balanced_pairs")):
+            hi,lo = result[larger],result[smaller]
+            if (np.any(np.array(lo["model_distances"]) > np.array(hi["model_distances"])+1.e-8)
+                    or lo["worst_linear_gap_lower"] > hi["worst_linear_gap_upper"]+1.e-8):
+                raise ArithmeticError("Inconsistent nested shape distances")
     full_rank = int(used.sum())-2
     if len(t) > full_rank:
         raise ArithmeticError("Pair rank exceeds the affine-free shape space")
@@ -108,9 +122,17 @@ if __name__ == "__main__":
     for name in ("cutout", "noise", "output"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--tolerance-dex", type=float, required=True)
+    parser.add_argument("--pilot-tracers", type=Path)
     args = parser.parse_args()
     data = [p.read_bytes() for p in (args.cutout, args.noise)]
-    result = forecast(*map(json.loads, data), args.tolerance_dex)
+    plan = args.pilot_tracers.read_bytes() if args.pilot_tracers else None
+    parsed = json.loads(plan) if plan is not None else None
+    if plan is not None and not isinstance(parsed,dict):
+        raise ValueError("Pilot plan must be a JSON object")
+    result = forecast(*map(json.loads, data), args.tolerance_dex,
+                      pilot=parsed)
+    if plan is not None:
+        result["pilot_sha256"] = hashlib.sha256(plan).hexdigest()
     result["input_sha256"] = {k: hashlib.sha256(b).hexdigest()
                               for k,b in zip(("cutout", "noise"), data)}
     payload = json.dumps(result, indent=2, allow_nan=False)
