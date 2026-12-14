@@ -1,4 +1,4 @@
-"""Two-mode subhorizon GRAFIC reader diagnostic, never a production realization."""
+"""Few-mode subhorizon GRAFIC reader diagnostic, never a production realization."""
 
 import argparse
 import json
@@ -11,7 +11,7 @@ from check_grafic_zoom_reader import HEADER, record, read_header
 SIZE = 32
 
 
-def prepare(run, source):
+def prepare(run, source, *, oblique=False):
     with np.load(source, allow_pickle=False) as archive:
         data = {key: archive[key] for key in archive.files}
     if data.pop("schema").item() != "rar_signed_v1":
@@ -26,8 +26,14 @@ def prepare(run, source):
     a, h = 1 / (1 + z), h0 / 100
     om, ob = (wb + wf) / h**2, wb / h**2
     length = 25 / h
-    target = 2 * np.pi * np.array([1, 8]) / length
-    if target[0] < k[0] or target[-1] > k[-1] or target[0] < 10 * a * H / 299792.458:
+    vectors = [(1,0,0), (0,0,8)]
+    offsets = [.3,-.7]
+    if oblique:
+        vectors.append((2,-3,6))
+        offsets.append(.45)
+    lengths = np.linalg.norm(vectors, axis=1)
+    target = 2 * np.pi * lengths / length
+    if target[0] < k[0] or target.max() > k[-1] or target[0] < 10 * a * H / 299792.458:
         raise ValueError("Require resolved, subhorizon modes within transfer range")
 
     def sample(name):
@@ -45,17 +51,19 @@ def prepare(run, source):
     if not np.isfinite(peak) or peak == 0:
         raise ValueError("No velocity signal")
     scale = .001 / peak
-    zz, _, xx = np.indices((SIZE,) * 3)
-    angle = (2*np.pi*xx/SIZE + .3, 16*np.pi*zz/SIZE - .7)
+    zz, yy, xx = np.indices((SIZE,) * 3)
+    angle = np.array([2*np.pi*(i*xx+j*yy+l*zz)/SIZE + offset
+                      for (i,j,l), offset in zip(vectors,offsets,strict=True)])
+    directions = np.asarray(vectors)/lengths[:,None]
     fields = {"posc" + axis: np.zeros_like(xx) for axis in "xyz"}
     for label in ("b", "c"):
         d, v = scale * modes["delta" + label], scale * modes["vel" + label]
         if not np.isfinite([d, v]).all() or np.abs(d).sum() >= .1:
             raise ValueError("Invalid linear amplitudes")
-        fields["delta" + label] = d[0]*np.cos(angle[0]) + d[1]*np.cos(angle[1])
-        fields["vel" + label + "x"] = v[0]*np.sin(angle[0])
-        fields["vel" + label + "y"] = np.zeros_like(xx)
-        fields["vel" + label + "z"] = v[1]*np.sin(angle[1])
+        fields["delta" + label] = np.einsum("i,ijkl->jkl",d,np.cos(angle))
+        velocity = np.einsum("i,ia,ijkl->ajkl",v,directions,np.sin(angle))
+        for axis,component in zip("xyz",velocity,strict=True):
+            fields["vel" + label + axis] = component
     fields["delta"] = (wb*fields["deltab"] + wf*fields["deltac"]) / (wb + wf)
     header = HEADER.pack(SIZE, SIZE, SIZE, length/SIZE, 0., 0., 0., a, om, 1-om, h0, ob)
     ic = run / "ic"
@@ -65,7 +73,7 @@ def prepare(run, source):
             stream.write(record(header))
             for plane in values.astype("<f4"):
                 stream.write(record(plane.tobytes()))
-    report = dict(z=z, H_km_s_Mpc=H, k_Mpc_inv=target.tolist(), curvature_amplitude=scale,
+    report = dict(vectors=vectors, offsets_rad=offsets, z=z, H_km_s_Mpc=H, k_Mpc_inv=target.tolist(), curvature_amplitude=scale,
                   amplitudes={key: (scale*value).tolist() for key, value in modes.items()})
     with (run / "signed_modes.json").open("x") as stream:
         json.dump(report, stream, indent=2, allow_nan=False)
@@ -92,7 +100,8 @@ if __name__ == "__main__":
     parser.add_argument("run", type=Path)
     parser.add_argument("source", type=Path)
     parser.add_argument("--redshift",type=int,choices=(19,49,99))
+    parser.add_argument("--oblique",action="store_true")
     args = parser.parse_args()
-    prepare(args.run, args.source)
+    prepare(args.run, args.source, oblique=args.oblique)
     if args.redshift is not None:
         print(configure(args.run, Path(__file__).with_name("fdm_grafic_phase.nml"),args.redshift))

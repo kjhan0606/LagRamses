@@ -27,7 +27,7 @@ case "${2:-}" in
         [[ $# == 5 && $3 =~ ^[1-9][0-9]*$ && $4 =~ ^(19|49|99)$ && $5 =~ ^[0-9a-f]{40}$ ]]
         transfer=$base/analysis/fdm_transfers_$3
         redshift=$4
-        fixture=(--signed)
+        fixture=(--signed --mode 2 -3 6)
         purpose="signed lagCAMB gas and FDM modes at initialization"
         ;;
     --coherent) fixture=(--coherent); purpose="matched gas and FDM phases at initialization" ;;
@@ -84,7 +84,7 @@ if [[ ${2:-} == --signed ]]; then
     cp "$transfer/artifacts.sha256" transfer.sha256
     grep -E "^[0-9a-f]{64}  signed_z$redshift[.]npz$" transfer.sha256 | sha256sum -c --status
     schedule=$(env -u LD_LIBRARY_PATH OPENBLAS_NUM_THREADS=1 /home/kjhan/miniconda3/bin/python -B \
-        tests/prepare_fdm_signed.py "$root" "signed_z$redshift.npz" --redshift "$redshift")
+        tests/prepare_fdm_signed.py "$root" "signed_z$redshift.npz" --redshift "$redshift" --oblique)
     template=signed.nml
     printf '%s\n' "$transfer" > transfer_path.txt
     extra_inputs=(signed_modes.json "$template" "signed_z$redshift.npz" transfer_revisions.txt transfer.sha256 transfer_path.txt)

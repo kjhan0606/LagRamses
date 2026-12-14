@@ -154,7 +154,7 @@ def velocity_bands(wave, velocity, phase, dx, hbar_code):
 
 
 def coherent_readback(run, header, gas, momentum, wave, phase, velocity_unit, hbar_code, signed=False):
-    """Check gas momentum and signed cross-component amplitudes on the two prescribed modes."""
+    """Check gas momentum and signed cross-component amplitudes on the prescribed modes."""
     expected = []
     for axis in "xyz":
         hdr,component = read_grafic(run/"ic"/f"ic_velb{axis}")
@@ -178,24 +178,39 @@ def coherent_readback(run, header, gas, momentum, wave, phase, velocity_unit, hb
             raise ValueError("Invalid signed epoch or mesh")
         np.testing.assert_allclose([header[i] for i in (3,7,8,9,10,11)],
             [25/.67/32,1/(1+z),.142/.67**2,1-.142/.67**2,67.,.022/.67**2],rtol=6e-8,atol=0.)
-        np.testing.assert_allclose(report["k_Mpc_inv"],2*np.pi*.67/25*np.array([1,8]),rtol=1e-12,atol=0.)
+        if len(report.get("vectors",[])) == 3:
+            targets = (*targets, ((2,-3,6),None,.45,0.,0.,0.,0.))
+        vectors = [row[0] for row in targets]
+        if "vectors" in report:
+            np.testing.assert_array_equal(report["vectors"],vectors)
+            np.testing.assert_array_equal(report["offsets_rad"],[row[2] for row in targets])
+        np.testing.assert_allclose(report["k_Mpc_inv"],2*np.pi*.67/25*np.linalg.norm(vectors,axis=1),
+                                   rtol=1e-12,atol=0.)
         values = np.array([report["amplitudes"][key] for key in ("deltac","deltab","velc","velb")])
-        if values.shape != (4,2) or not np.all(np.isfinite(values) & (values!=0)):
-            raise ValueError("Need two nonzero signed modes per field")
+        if values.shape != (4,len(targets)) or not np.all(np.isfinite(values) & (values!=0)):
+            raise ValueError("Need nonzero signed modes per field")
         targets = [(*row[:3],*values[:,i]) for i,row in enumerate(targets)]
-    for mode,axis,offset,dc,db,vc,vb in targets:
-        transfer = response(2*np.pi*np.array(mode)/header[0])[axis,axis]
-        # Cosine density and sine velocity share the same origin. Divide
-        # the wave velocity only by its predicted discrete response.
-        measured = np.array([amplitude(gas/fb-1,mode),amplitude(abs(wave)**2/(1-fb)-1,mode),
-                             amplitude(gas_v[axis],mode),amplitude(wave_v[axis],mode)])
-        predicted = np.exp(1j*offset)*np.array([db,dc,-1j*vb,-1j*vc*transfer])
-        ratios = measured/predicted
-        np.testing.assert_allclose(ratios,1.,atol=1.e-5,rtol=0.)
+    for mode,_,offset,dc,db,vc,vb in targets:
+        direction = np.array(mode)/np.linalg.norm(mode)
+        stencil = response(2*np.pi*np.array(mode)/header[0]) @ direction
+        transfer = direction @ stencil
+        factor = np.exp(1j*offset)
+        densities = np.array([amplitude(gas/fb-1,mode),amplitude(abs(wave)**2/(1-fb)-1,mode)])
+        density_error = densities/(factor*np.array([db,dc]))-1
+        vectors = np.array([[amplitude(component,mode) for component in field] for field in (gas_v,wave_v)])
+        normalized = vectors/(-1j*factor*np.array([vb,vc])[:,None])
+        vector_error = np.linalg.norm(normalized-[direction,stencil],axis=1)/[1.,np.linalg.norm(stencil)]
+        maximum = max(abs(density_error).max(),vector_error.max())
+        if not np.isfinite(maximum) or maximum > 1.e-5:
+            raise AssertionError(f"Incorrect density or velocity vector at {mode}: {maximum}")
+        projected = vectors @ direction
+        transverse = normalized[1] - (normalized[1] @ direction)*direction
         results.append(dict(mode=mode,phase_offset_rad=offset,wave_stencil_factor=float(transfer),
-                            gas_over_wave_density=float((measured[0]/measured[1]).real),
-                            gas_over_wave_velocity=float((measured[2]/measured[3]).real),
-                            max_complex_relative_error=float(abs(ratios-1).max())))
+                            transverse_wave_fraction=float(np.linalg.norm(transverse)),
+                            expected_transverse_fraction=float(np.linalg.norm(stencil-transfer*direction)),
+                            gas_over_wave_density=float((densities[0]/densities[1]).real),
+                            gas_over_wave_velocity=float((projected[0]/projected[1]).real),
+                            max_complex_relative_error=float(maximum)))
     return results
 
 

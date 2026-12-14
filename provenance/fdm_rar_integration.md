@@ -319,3 +319,26 @@ Synthetic HDF5 tests exercise opposite signs between species and reject
 both a changed transfer sign in the manifest and a reversed gas momentum
 in the snapshot. Schedule tests cover redshifts 99, 49 and 19.
 No native lagCAMB to lagRamses result follows from the synthetic tests.
+
+### Oblique signed mode
+
+The signed Slurm runner now invokes the generator with `--oblique`.
+The two original axis modes remain in the input. A third mode has
+integer wavevector (2, −3, 6), norm 7 and phase offset 0.45 radians.
+The generator samples the signed transfer at 7 times the fundamental
+wavenumber and divides each longitudinal velocity among x, y and z
+in the ratio 2 : −3 : 6. The shared normalization uses the largest
+absolute longitudinal coefficient across all selected modes and
+both species. The two-mode generator remains available for replay.
+
+For a unit vector n along the mode, the recovered velocity vector
+should be R n in units of the signed input amplitude. On the 32³ grid
+the parallel projection nᵀR n is 0.7529794 and the transverse norm
+|R n − n(nᵀR n)| is 0.0679495. The transverse term measures the
+stencil response relative to the continuum direction. The audit
+compares all three complex components for each species before
+reporting the ratio of longitudinal projections. The synthetic test
+constructs the oblique potential using the discrete eigenvalues,
+checks the negative y component and rejects a changed mode direction.
+The extra mode leaves the box, epoch, and one-dump policy unchanged.
+A scheduled native test with a verified transfer table remains open.

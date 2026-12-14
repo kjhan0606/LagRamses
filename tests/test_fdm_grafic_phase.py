@@ -114,7 +114,10 @@ class NativeGraficPhaseTest(unittest.TestCase):
     def test_signed_table_joint_phase_and_momentum(self):
         self.check_joint(True)
 
-    def check_joint(self,signed):
+    def test_signed_oblique(self):
+        self.check_joint(True,oblique=True)
+
+    def check_joint(self,signed,oblique=False):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             if signed:
@@ -124,7 +127,7 @@ class NativeGraficPhaseTest(unittest.TestCase):
                          fdmh2=.12,mass_eV=1e-22,k_Mpc_inv=2*np.pi*np.array([1.,8.])/(25/.67),
                          delta_baryon=[3.,-4.],delta_fdm=[-2.,1.],
                          v_newtonian_baryon=[1.,-4.],v_newtonian_fdm=[-2.,2.])
-                signed_prepare(root,table)
+                signed_prepare(root,table,oblique=oblique)
                 manifest = root/"signed_modes.json"
                 data = json.loads(manifest.read_text())
                 amps = data["amplitudes"]["velc"]
@@ -139,11 +142,18 @@ class NativeGraficPhaseTest(unittest.TestCase):
             unit = hdr[10]*hdr[3]*n*1e5/hdr[7]
             length = hdr[3]*n*3.08e24*hdr[7]
             hbar = 1.0545718e-27/(1e-22*1.602176634e-12/(2.99792458e10)**2*length*unit)
-            x,_,z = np.indices((n,)*3)
+            x,y,z = np.indices((n,)*3)
             phase = np.zeros_like(x,dtype=float)
             for k,j,angle,amp in ((1,x,.3,amps[0]),(8,z,-.7,amps[1])):
                 q = 2*np.pi*k/n
                 phase -= amp*np.cos(q*j+angle)*1e5/(unit*hbar*n*2*np.tan(q/2))
+            if oblique:
+                q = 2*np.pi*np.array([2,-3,6])/n
+                angle = 2*np.pi*(2*x-3*y+6*z)/n + .45
+                # Independent divergence and Laplacian eigenvalues.
+                coeff = np.dot(np.sin(q),[2,-3,6])/7 / (2*np.sum(1-np.cos(q)))
+                phase -= amps[2]*np.cos(angle)*coeff*1e5/(unit*hbar*n)
+                np.testing.assert_allclose(field("velcy"),-3*amps[2]*np.sin(angle)/7,rtol=1.e-6)
             wave = np.sqrt((1-fb)*(1+field("deltac")))*np.exp(1j*phase)
             gas = fb*(1+field("deltab"))
             output = root/"output_00001"
@@ -167,8 +177,20 @@ class NativeGraficPhaseTest(unittest.TestCase):
                 for j,axis in enumerate("xyz",2):
                     f[f"hydro/level_5/uold_{j}"] = (gas*field("velb"+axis)*1e5/unit)[order]
             def read():
-                return native_readback(root,1e-22,coherent=not signed,signed=signed)["coherent_modes"]
+                modes = [(1,0,0),(0,0,8),(2,-3,6)] if oblique else []
+                return native_readback(root,1e-22,coherent=not signed,signed=signed,
+                                       modes=modes,report_bands=oblique)["coherent_modes"]
             rows = read()
+            if oblique:
+                self.assertEqual(rows[2]["mode"],(2,-3,6))
+                self.assertAlmostEqual(rows[2]["wave_stencil_factor"],.7529793960909653)
+                self.assertAlmostEqual(rows[2]["transverse_wave_fraction"],.06794951830896874)
+                self.assertAlmostEqual(rows[2]["transverse_wave_fraction"],rows[2]["expected_transverse_fraction"])
+                data["vectors"][2][1] = 3
+                manifest.write_text(json.dumps(data))
+                with self.assertRaises(AssertionError):
+                    read()
+                data["vectors"][2][1] = -3
             if signed:
                 data["amplitudes"]["velb"][1] *= -1
                 manifest.write_text(json.dumps(data))
