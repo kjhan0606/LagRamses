@@ -34,13 +34,24 @@ git -C "$repo" show "$revision:provenance/results/ddo154_littlethings_inputs_202
 for name in ddo154_reference_grid ddo154_radius_pair analyze_qumond_spherical_reference ngc2403_external_halo ngc2403_cpu512_radial_holdout ngc2403_fr02_periodic_boxes ngc2403_radial_contrast; do
     git -C "$repo" show "$revision:provenance/tools/$name.py" > "$name.py"
 done
+options=()
+extra=()
+if [[ $# == 2 && $2 == --bends ]]; then
+    options=(--bends)
+    extra=(bends.json)
+    for name in ddo154_bends ngc7793_bend_data ngc7793_outer_holdout ngc2403_bend_data ngc2403_frozen_bends ngc2403_gap_scan rar_zoom_equal_gbar rar_zoom_matched_rar rar_zoom_force_convergence; do
+        git -C "$repo" show "$revision:provenance/tools/$name.py" > "$name.py"
+    done
+else
+    test "$#" -eq 1
+fi
 cp "$0" job.sbatch
 printf '%s\n' "$revision" > revision.txt
 printf '%s\n' 'static reference only; no snapshots or backups; small tables; reserve 256 MiB' "free_bytes=$free" > output_policy.txt
 sha256sum inputs/* *.py job.sbatch revision.txt output_policy.txt > inputs.sha256
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MPLCONFIGDIR="$root/mpl"
-/home/kjhan/miniconda3/bin/python -B ddo154_reference_grid.py > analysis.log
+/home/kjhan/miniconda3/bin/python -B ddo154_reference_grid.py "${options[@]}" > analysis.log
 /home/kjhan/miniconda3/bin/python -B ddo154_radius_pair.py
 sha256sum -c --status inputs.sha256
-sha256sum fields.json gaps.csv changes.csv radius_pairs.json analysis.log > results.sha256
+sha256sum fields.json gaps.csv changes.csv radius_pairs.json "${extra[@]}" analysis.log > results.sha256
 printf 'DDO154_REFERENCE_GRID_COMPLETE\n' > COMPLETE

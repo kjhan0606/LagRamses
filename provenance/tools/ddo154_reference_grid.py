@@ -46,11 +46,16 @@ def contrast(r,v):
     return float(w@(2*np.log10(v)-np.log10(r)))
 
 
-def run(folder, workers=4):
+def run(folder, workers=4, *, bends=False):
     inputs = folder/"inputs"
     sources_by_height, anchors = sources(inputs)
     stars,gas = (np.loadtxt(inputs/name,skiprows=1) for name in ("star_profile_code.dat","hi_profile_code.dat"))
     radii = np.concatenate(list(TRIPLETS.values()))
+    if bends:
+        import ddo154_bends
+        sampled = ddo154_bends.sample(inputs/"angles.csv")
+        radii = np.concatenate([radii,sampled[0]])
+        extra = {}
     rows,fields = [],[]
     for source,(box,mesh) in product(sources_by_height,GRIDS):
         masses,vb,vq = solve_disc(stars,gas,source,.5,mesh//2,radii,UNITS_TIME_S,workers,
@@ -58,6 +63,8 @@ def run(folder, workers=4):
         setting = dict(gas_height_kpc=64*source["gas_exp_scaleheight_code"],box_kpc=box,
                        mesh=mesh,cell_kpc=box/mesh)
         print(setting,masses,flush=True)
+        if bends:
+            extra[setting["gas_height_kpc"],(box,mesh)] = vb[6:],vq[6:]
         for j,(label,r) in enumerate(TRIPLETS.items()):
             ix = slice(3*j,3*j+3)
             q = contrast(r,vq[ix])
@@ -70,6 +77,10 @@ def run(folder, workers=4):
                     n = contrast(r,np.sqrt(vb[ix]**2+dark))
                     rows.append(dict(**setting,triplet=label,anchor=name,stellar_offset=case["stellar_offset_dex"],
                                      c_offset=case["concentration_offset_dex"],qumond_dex=q,nfw_dex=n,gap_dex=q-n))
+    if bends:
+        report = ddo154_bends.analyze(sampled, extra, anchors, GRIDS)
+        with (folder/"bends.json").open("x") as stream:
+            json.dump(report,stream,indent=2,allow_nan=False)
     with (folder/"fields.json").open("x") as stream:
         json.dump(fields,stream,indent=2,allow_nan=False)
     with (folder/"gaps.csv").open("x",newline="") as stream:
@@ -103,4 +114,7 @@ def run(folder, workers=4):
 
 
 if __name__=="__main__":
-    run(Path.cwd())
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--bends", action="store_true")
+    run(Path.cwd(), bends=parser.parse_args().bends)

@@ -917,3 +917,28 @@ linearly independent contrasts, not statistically independent measurements.
 Use the balanced six-ring contrast and the exact marginal speed envelope.
 The scan is retrospective and does not provide a validation galaxy or
 a likelihood for the halo grid.
+
+## DDO 154 angular sampling
+
+The optional --bends argument after the revision in ddo154_reference_grid.sbatch
+samples additional rings during the existing eight disc solves. Keep the
+original three-ring outputs for both radius assignments. For the six-ring
+test use only the original CB1989 angles converted at 4.04 Mpc. The first
+two of 13 rings fall below 1 kpc. Keep the original uniform angular spacing
+on the remaining 11 rings. Apply the same tracer, speed, stride, span and
+central acceleration cuts as for NGC 7793.
+
+At each tolerance report the union count and the actual intersection of
+ring identities over both gas heights and all four box and mesh choices.
+Use the same measured speeds in every setting. Report the rank on the
+intersection and the range of the signed QUMOND minus NFW difference for
+each of 18 fixed halo assignments. An empty intersection is informative.
+The two thresholds are nested. The same rotation curve supplies both
+the three-ring and six-ring angular statistics. A stable sign alone
+does not establish adequate numerical precision or observational power.
+
+The 4 CPU reference runner requests 12 GiB and 30 minutes, saves no
+snapshots and requires 256 MiB free. It solves the periodic field
+equations using reflection symmetry. It cannot establish Fortran or
+AMR convergence. The signed differences compare prescribed baryons
+with photometric spherical haloes, pending live cosmological zooms.
