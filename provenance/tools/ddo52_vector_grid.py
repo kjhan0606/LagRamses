@@ -25,7 +25,7 @@ def sample(path, masses, source, mesh, radii):
     return tuple(a * factor for a in (inward, tangent, field))
 
 
-def axis_fit(radii_kpc, inclination_deg, baryons, field):
+def axis_fit(radii_kpc, inclination_deg, baryons, field, *, drift_kms=None):
     """Best common systemic offset for circular major-axis velocity pairs.
 
     Inputs are inward accelerations in SI ordered by radius and then (+,-).
@@ -39,6 +39,17 @@ def axis_fit(radii_kpc, inclination_deg, baryons, field):
             or not np.isfinite([b, q]).all() or np.any(q <= 0)):
         raise ValueError("Invalid circular pair geometry or forces")
     scale = np.sin(np.deg2rad(inclination_deg)) * np.sqrt(r*M_PER_KPC) / 1000
+    # V_stream^2 = R g - V_AD^2. Apply one shared correction per ring
+    # to both sides and both gravity laws before optimising the halo.
+    if drift_kms is not None:
+        drift = np.asarray(drift_kms, dtype=float)
+        if drift.shape != r.shape or not np.isfinite(drift).all() or np.any(drift < 0):
+            raise ValueError("Invalid pressure support")
+        support = (drift*1000)**2/(r*M_PER_KPC)
+        if np.any(support[:, None] >= q):
+            raise ValueError("Nonpositive QUMOND streaming speed squared")
+        b = b-support[:, None]
+        q = q-support[:, None]
     target = np.sqrt(q)
     speed_sum = target.sum(axis=1)
     speed_diff = (b[:, 0]-b[:, 1])/speed_sum

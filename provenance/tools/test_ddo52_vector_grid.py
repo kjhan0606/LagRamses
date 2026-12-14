@@ -121,3 +121,37 @@ class VectorGrid(unittest.TestCase):
                 self.assertAlmostEqual(np.max(abs(residual-fit["systemic_kms"])), expected, places=6)
                 swap = axis_fit(r, 55.1, b[:, ::-1], q[:, ::-1])
                 self.assertAlmostEqual(swap["systemic_kms"], -fit["systemic_kms"])
+
+    def test_archived_axis_pressure(self):
+        import csv
+        from ddo52_vector_grid import axis_fit, RESULTS, M_PER_KPC, sha256, PRIMARY
+        path = RESULTS / "ddo52_hi_refit_1746289/products/comparison.csv"
+        self.assertEqual(sha256(path), "39f2a2406fcebabed02ba3d37c11c059617446d882724e52fe05037c5aae8e74")
+        with path.open() as stream:
+            rows = [row for row in csv.DictReader(stream) if float(row["radius_arcsec"]) in PRIMARY]
+        np.testing.assert_array_equal([float(row["radius_arcsec"]) for row in rows], PRIMARY)
+        predictions = {"published": (2.166554, 2.298942), "refit": (2.154690, 2.289709),
+                       "same_recipe_published_inputs": (2.171563, 2.307172)}
+        with np.load(RESULTS / "ddo52_outer_1746240/products/forces.npz") as data:
+            selected = np.isin(data["angle_arcsec"], PRIMARY)
+            r = data["radius_kpc"][selected]
+            for index, w in enumerate(("natural", "robust")):
+                b, q = [data[w+"_"+m+"_inward_m_s2"][selected][:, [0,32]]
+                        for m in ("newtonian", "qumond")]
+                cold = axis_fit(r, 55.1, b, q)
+                for label, expected in predictions.items():
+                    drift = np.array([float(row["vadrift_"+label+"_km_s"]) for row in rows])
+                    fit = axis_fit(r, 55.1, b, q, drift_kms=drift)
+                    self.assertTrue(fit["attained"])
+                    self.assertAlmostEqual(fit["lower_kms"], expected[index], places=6)
+                    scale = r[:, None]*M_PER_KPC/1e6
+                    def speed(g):
+                        return np.sqrt(scale*g-drift[:, None]**2)
+                    residual = (speed(q)-speed(b+fit["halo_m_s2"][:, None]))*np.sin(np.deg2rad(55.1))*[1,-1]
+                    np.testing.assert_allclose(residual[:, 0], residual[:, 1])
+                    ratio = np.sqrt(q*scale).sum(axis=1)/speed(q).sum(axis=1)
+                    np.testing.assert_allclose(residual[:, 0], cold["shift_kms"]*ratio)
+                    self.assertAlmostEqual(np.max(abs(residual-fit["systemic_kms"])), expected[index], places=6)
+                for bad in ([1,2], [-1,2,3], [0,np.nan,0], [0,100,0]):
+                    with self.assertRaises(ValueError):
+                        axis_fit(r, 55.1, b, q, drift_kms=bad)

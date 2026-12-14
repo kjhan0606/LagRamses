@@ -70,3 +70,35 @@ The interval for the extra cost of shell ordering answers a different
 question. The [synthetic tests](../../tools/test_ddo52_axis_beam.py)
 include asymmetric light, an unresolved kernel recovering the analytic
 lower bound, and invalid support. Actual beam results require a job.
+
+## Shared radial pressure support before spatial averaging
+
+For each radius subtract the same nonnegative squared drift speed
+from both squared circular speeds in each model. The QUMOND speed sum
+falls from S to S' in physical velocity units. The squared speed
+difference stays fixed in each model. Matching the projected separation
+therefore changes the required systemic shift from d to d S/S'.
+The two extreme cold shifts have opposite signs. Their separation
+cannot decrease while the streaming speeds remain positive and the
+matching profiles remain admissible.
+
+The [pressure inputs](../ddo52_hi_refit_1746289/products/comparison.csv)
+supply three alternative radial corrections for both maps. All entries
+are in km/s. The last columns give the minimum maximum error over
+six signed velocities. Drift speeds below are rounded for display.
+
+| Input | 36″ | 72″ | 108″ | Natural | Robust |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Cold | 0 | 0 | 0 | 2.1463 | 2.2814 |
+| Published | 0.22 | 2.26 | 11.20 | 2.1666 | 2.2989 |
+| Fixed-angle refit | 1.6853 | 3.4108 | 5.3175 | 2.1547 | 2.2897 |
+| Refit prescription on published inputs | 4.1216 | 6.3619 | 8.3062 | 2.1716 | 2.3072 |
+
+The [archived regression](../../tools/test_ddo52_vector_grid.py)
+checks the original acceleration pairs, pressure table, halo mass
+ordering, signed velocity residuals and speed-sum ratio. The calculation
+uses the [pressure prescription](../../tools/ddo52_hi_refit.py)
+only through the tabulated drift speeds. The alternatives share data
+and do not give a confidence interval. Unequal pressure corrections
+between models at opposite positions can change the squared speed
+difference. The result does not extend to beam-averaged centroids.
