@@ -47,8 +47,9 @@ for model in qumond nfw_plus_baryons; do
 done
 sha256sum --check injected.sha256
 srun --ntasks=1 "${python[@]}" provenance/tools/ddo52_field_recovery.py pair > recovery.json
-sha256sum revision.txt inputs.sha256 injected.sha256 recovery.json \
-    pair/{qumond,nfw_plus_baryons}/{barolo.log,fit/rings_final1.txt} > artifacts.sha256
+srun --ntasks=1 "${python[@]}" provenance/tools/ddo52_sector_recovery.py pair > sectors.json
+sha256sum revision.txt inputs.sha256 injected.sha256 recovery.json sectors.json \
+    pair/{qumond,nfw_plus_baryons}/{barolo.log,fit/rings_final1.txt,fit/mask.fits} > artifacts.sha256
 for profile in pair/*/fit/densprof.txt; do
     if test -f "$profile"; then sha256sum "$profile" >> artifacts.sha256; fi
 done

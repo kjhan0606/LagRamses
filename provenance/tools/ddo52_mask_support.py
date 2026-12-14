@@ -33,11 +33,8 @@ def ring_support(offset, mask, flux, sigma, width):
                    mean_kept_jy_beam_kms=intensity[accepted].sum()/x.shape[1])
 
 
-def measure(out):
-    meta = json.loads((out/'cube_input.json').read_text())
-    with (out/'comparison.csv').open() as stream:
-        rows = list(csv.DictReader(stream))
-    np.testing.assert_array_equal([float(r['radius_arcsec']) for r in rows], RADII)
+def spectral_grid(out, meta):
+    """Yield the grid while both FITS arrays are open."""
     with fits.open(out/'natural_crop.fits') as source, fits.open(out/'fit/mask.fits') as masked:
         h = source[0].header
         cube, mask = source[0].data, masked[0].data
@@ -62,6 +59,17 @@ def measure(out):
         minor = (east*np.cos(pa) - north*np.sin(pa))/np.cos(inc)
         radius = np.hypot(major, minor)
         cosine = np.divide(major, radius, out=np.zeros_like(radius), where=radius>0)
+        np.testing.assert_allclose(velocity, w.spectral.pixel_to_world(
+            np.arange(len(velocity))).to_value('km/s'), rtol=0, atol=1e-6)
+        yield radius, cosine, inc, velocity, width, mask, cube
+
+
+def measure(out):
+    meta = json.loads((out/'cube_input.json').read_text())
+    with (out/'comparison.csv').open() as stream:
+        rows = list(csv.DictReader(stream))
+    np.testing.assert_array_equal([float(r['radius_arcsec']) for r in rows], RADII)
+    for radius, cosine, inc, velocity, width, mask, cube in spectral_grid(out, meta):
         for angle, row in zip(RADII, rows):
             for sign in (-1, 1):
                 use = (radius >= angle-4.5) & (radius < angle+4.5) & (sign*cosine >= np.cos(np.pi/6))
