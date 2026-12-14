@@ -11,13 +11,19 @@ from ngc2403_joint_shape import shape_coordinates
 from rar_zoom_equal_gbar import CASES, paired_features
 
 
-def design(radius, rows):
+def design(radius, rows, *, balance=False):
     """Form outer-minus-inner log-acceleration bends in original ring order."""
     x = np.log10(radius)
     lookup = {r: i for i, r in enumerate(radius)}
     w = np.zeros((len(rows), len(x)))
     for j, row in enumerate(rows):
-        for name, sign in (("outer_kpc", 1.), ("inner_kpc", -1.)):
+        outer, inner = 1., -1.
+        if balance:
+            def product(key):
+                return np.prod(np.diff(np.log10(row[key])))
+            pi, po = product("inner_kpc"), product("outer_kpc")
+            outer, inner = 2*pi/(pi+po), -2*po/(pi+po)
+        for name, sign in (("outer_kpc", outer), ("inner_kpc", inner)):
             a, b, c = (lookup[r] for r in row[name])
             right = (x[b]-x[a])/(x[c]-x[a])
             w[j, [a,b,c]] = sign*np.array([right-1., 1., -right])
@@ -83,7 +89,20 @@ def forecast(report, noise, tolerance_dex):
         for col, name in ((i, "halo"), (-1, "native")):
             direct = [p["contrasts"][key]["qumond_minus_control_dex"][name] for p in rows]
             np.testing.assert_allclose(w @ (q[i]-controls[col]), direct, atol=1.e-12, rtol=0.)
-    t = shape_coordinates(w, np.linalg.cholesky(cov))
+    chol = np.linalg.cholesky(cov)
+    t = shape_coordinates(w, chol)
+    # The balanced statistic cancels a common quadratic separately in each
+    # pair, including the single-pair case where profiling loses all rank.
+    balanced = design(radius, rows, balance=True)[:, used]
+    u = shape_coordinates(balanced, chol)
+    if len(u) > int(used.sum())-3:
+        raise ArithmeticError("Balanced pairs exceed the quadratic-free rank")
+    result["balanced_pairs"] = separation(u, q, controls, cov)
+    result["balanced_pairs"]["sigma_dex"] = np.linalg.norm(balanced @ chol,axis=1).tolist()
+    result["balanced_pairs"]["paired_gaps_dex"] = {
+        key: {name: (balanced @ (q[i]-controls[j])).tolist()
+              for name,j in (("halo",i),("native",-1))}
+        for i,key in enumerate(CASES)}
     full_rank = int(used.sum())-2
     if len(t) > full_rank:
         raise ArithmeticError("Pair rank exceeds the affine-free shape space")

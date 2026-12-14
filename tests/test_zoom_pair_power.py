@@ -79,6 +79,31 @@ class PairPower(unittest.TestCase):
                                updated["paired"]["worst_linear_gap_lower"], places=9)
         self.assertGreater(updated["free_quadratic"]["worst_linear_gap_lower"], .1)
 
+    def test_local_quadratic_cancellation(self):
+        data = fixture()
+        n = noise(data)
+        rows = paired_features(data,0.)["pairs"]
+        x = np.log10(n["radii_kpc"])
+        w = design(n["radii_kpc"], rows, balance=True)[0]
+        np.testing.assert_allclose(w @ np.vander(x,3), 0., atol=1.e-14)
+        self.assertAlmostEqual(np.sum(abs(w)),4.)
+        result = forecast(data,n,0.)["balanced_pairs"]
+        self.assertEqual(result["rank"],1)
+        expected = w[4]*.03-w[1]*.02
+        self.assertAlmostEqual(result["paired_gaps_dex"]["base"]["halo"][0],expected)
+        self.assertAlmostEqual(result["worst_linear_gap_lower"],expected/result["sigma_dex"][0])
+        for case in data["cases"].values():
+            case["fields"]["qumond"]["median_m_s2"] = (1.e-10*10**(.3*x**2-.8*x)).tolist()
+        out = forecast(data,n,0.)
+        raw = design(n["radii_kpc"],rows)[0]
+        p_in, p_out = np.prod(np.diff(x[:3])), np.prod(np.diff(x[3:]))
+        sigma = np.sqrt(raw @ n["log10_acceleration_covariance_dex2"] @ raw)
+        self.assertAlmostEqual(out["paired"]["worst_linear_gap_lower"],.3*abs(p_out-p_in)/sigma)
+        self.assertLess(out["balanced_pairs"]["worst_linear_gap_upper"],1.e-10)
+        equal = [dict(inner_kpc=[1.,2.,4.],outer_kpc=[8.,16.,32.])]
+        r = 2.**np.arange(6)
+        np.testing.assert_allclose(design(r,equal,balance=True),design(r,equal),atol=1.e-14)
+
     def test_bad_covariance_or_support(self):
         data = fixture()
         n = noise(data)

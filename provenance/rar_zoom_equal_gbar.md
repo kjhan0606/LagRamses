@@ -102,3 +102,24 @@ coordinates. With the specified illustrative covariance a smooth
 removing the quadratic and below 1e-10 afterwards. An added 0.03 dex
 feature at 5 kpc leaves 2.086 after this projection. These values check
 the estimator and have no observational significance.
+
+## Cancel a common quadratic within each pair
+
+For each triplet let p be the product of the two adjacent log-radius
+intervals. The balanced contrast is twice the difference between
+p_inner times C_outer and p_outer times C_inner, divided by the sum
+of the two p values. A common quadratic cancels because each bend
+responds as minus p times the quadratic coefficient. Equal products
+recover the ordinary pair difference. The sum of absolute weights
+remains four. A single pair still yields one statistic even when
+fitting a free quadratic to the original difference consumes all
+available information. The balanced statistic changes the estimand
+and weights unequal spans differently. A cubic trend can survive.
+
+The output includes the individual balanced gaps, marginal standard
+deviations and a joint analysis with the propagated ring covariance.
+The 13-ring synthetic check gives rank 10 and a margin below 1e-10
+for the smooth example, rising to 2.086 with the local feature.
+Agreement with the globally projected result follows from spanning
+the full quadratic-free space in this example. Do not assume such
+agreement on a sparse set of matched pairs.
