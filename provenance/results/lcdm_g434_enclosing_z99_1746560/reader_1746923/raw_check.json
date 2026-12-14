@@ -1,0 +1,97 @@
+{
+  "scope": "Raw gas only. Reader initialization and evolution remain unverified.",
+  "z49": {
+    "marked_by_level": {
+      "8": {
+        "nonpositive": 0,
+        "below_floor": 0,
+        "marked": 15116
+      },
+      "9": {
+        "nonpositive": 0,
+        "below_floor": 0,
+        "marked": 112271
+      },
+      "10": {
+        "nonpositive": 0,
+        "below_floor": 0,
+        "marked": 863779
+      },
+      "11": {
+        "nonpositive": 1,
+        "below_floor": 3,
+        "marked": 6773303
+      },
+      "12": {
+        "nonpositive": 34,
+        "below_floor": 320,
+        "marked": 54186424
+      }
+    },
+    "traced": {
+      "min_delta": -0.9785763621330261,
+      "nonpositive": 0,
+      "below_floor": 22,
+      "affected_parent_cells": 9,
+      "deficit_background_cells": 0.8906068921089167,
+      "deficit_over_trace_background": 9.901335303678438e-08
+    },
+    "marked_L12_outside_trace": {
+      "nonpositive": 34,
+      "below_floor": 298,
+      "cells": 45191608
+    }
+  },
+  "z99": {
+    "marked_by_level": {
+      "8": {
+        "nonpositive": 0,
+        "below_floor": 0,
+        "marked": 15116
+      },
+      "9": {
+        "nonpositive": 0,
+        "below_floor": 0,
+        "marked": 112271
+      },
+      "10": {
+        "nonpositive": 0,
+        "below_floor": 0,
+        "marked": 863779
+      },
+      "11": {
+        "nonpositive": 0,
+        "below_floor": 0,
+        "marked": 6773303
+      },
+      "12": {
+        "nonpositive": 0,
+        "below_floor": 0,
+        "marked": 54186424
+      }
+    },
+    "traced": {
+      "min_delta": -0.42921367287635803,
+      "nonpositive": 0,
+      "below_floor": 0,
+      "affected_parent_cells": 0,
+      "deficit_background_cells": 0.0,
+      "deficit_over_trace_background": 0.0
+    },
+    "marked_L12_outside_trace": {
+      "nonpositive": 0,
+      "below_floor": 0,
+      "cells": 45191608
+    }
+  },
+  "nonpositive_transitions": {
+    "resolved": 0,
+    "persistent": 0,
+    "new": 0
+  },
+  "floor_transitions": {
+    "resolved": 22,
+    "persistent": 0,
+    "new": 0
+  }
+}

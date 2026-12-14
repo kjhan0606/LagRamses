@@ -1,0 +1,489 @@
+{
+  "vfact_z49": 396.862382871,
+  "vfact_z99": 561.248552588,
+  "shells": [
+    {
+      "k_min_h_Mpc": 0.25132741228718347,
+      "k_max_h_Mpc": 0.5026548245743669,
+      "full_mode_count": 26,
+      "camb_transfer_with_music_vfact": {
+        "gas_density": {
+          "gain": 0.9904335779472871,
+          "correlation": 0.9999999954223006,
+          "power_ratio": 0.980958681306533,
+          "relative_rms": 0.00956689144700201
+        },
+        "cdm_density": {
+          "gain": 0.9903750745721271,
+          "correlation": 0.9999999999426785,
+          "power_ratio": 0.9808427884461931,
+          "relative_rms": 0.009624931269302948
+        },
+        "cdm_velocity": {
+          "gain": 0.990716144654851,
+          "correlation": 0.9999999867093514,
+          "power_ratio": 0.9815185053698067,
+          "relative_rms": 0.009285260368161437
+        },
+        "gas_velocity": {
+          "gain": 0.9903988027560604,
+          "correlation": 0.9999999995950628,
+          "power_ratio": 0.9808897892950353,
+          "relative_rms": 0.0096012386135611
+        },
+        "relative_velocity": {
+          "gain": 0.9985088007164534,
+          "correlation": 0.9999914630629566,
+          "power_ratio": 0.9970368483171549,
+          "relative_rms": 0.004387127106412024
+        }
+      },
+      "music_input_with_camb_sign": {
+        "gas_density": {
+          "gain": 1.0007589957598786,
+          "correlation": 0.9999992412376395,
+          "power_ratio": 1.0015200874252352,
+          "relative_rms": 0.0014477242412101574
+        },
+        "cdm_density": {
+          "gain": 0.9999198875229968,
+          "correlation": 0.9999999908492169,
+          "power_ratio": 0.9998397997626368,
+          "relative_rms": 0.00015721527718854037
+        },
+        "cdm_velocity": {
+          "gain": 1.0003113550284466,
+          "correlation": 0.9999999869824223,
+          "power_ratio": 1.0006228330502178,
+          "relative_rms": 0.0003507040415384567
+        },
+        "gas_velocity": {
+          "gain": 1.000200158075819,
+          "correlation": 0.9999999414470213,
+          "power_ratio": 1.000400473367745,
+          "relative_rms": 0.0003965048641303235
+        },
+        "relative_velocity": {
+          "gain": 1.0033223665242887,
+          "correlation": 0.9999536624727584,
+          "power_ratio": 1.006749069531111,
+          "relative_rms": 0.010214523118270596
+        }
+      }
+    },
+    {
+      "k_min_h_Mpc": 0.5026548245743669,
+      "k_max_h_Mpc": 1.0053096491487339,
+      "full_mode_count": 224,
+      "camb_transfer_with_music_vfact": {
+        "gas_density": {
+          "gain": 0.9903772868652704,
+          "correlation": 0.9999999999865593,
+          "power_ratio": 0.9808471703649807,
+          "relative_rms": 0.009622714504751502
+        },
+        "cdm_density": {
+          "gain": 0.9903813026212683,
+          "correlation": 0.9999999999998243,
+          "power_ratio": 0.9808551245821449,
+          "relative_rms": 0.00961869739664782
+        },
+        "cdm_velocity": {
+          "gain": 0.9905595807949369,
+          "correlation": 0.9999999553583081,
+          "power_ratio": 0.9812083707102428,
+          "relative_rms": 0.009445057986532595
+        },
+        "gas_velocity": {
+          "gain": 0.9903801201281432,
+          "correlation": 0.9999999999993929,
+          "power_ratio": 0.9808527823462262,
+          "relative_rms": 0.009619879933731475
+        },
+        "relative_velocity": {
+          "gain": 0.9948776912990476,
+          "correlation": 0.9999712693280329,
+          "power_ratio": 0.9898384972777904,
+          "relative_rms": 0.009116725272567123
+        }
+      },
+      "music_input_with_camb_sign": {
+        "gas_density": {
+          "gain": 0.9999381319926088,
+          "correlation": 0.9999999933550695,
+          "power_ratio": 0.9998762811010847,
+          "relative_rms": 0.00013082762311975648
+        },
+        "cdm_density": {
+          "gain": 1.0000065036241002,
+          "correlation": 0.9999999999147035,
+          "power_ratio": 1.0000130074610927,
+          "relative_rms": 1.4590831674044205e-05
+        },
+        "cdm_velocity": {
+          "gain": 1.0001821867316434,
+          "correlation": 0.9999999554173868,
+          "power_ratio": 1.0003644958530167,
+          "relative_rms": 0.0003498424355801482
+        },
+        "gas_velocity": {
+          "gain": 0.9999866345594997,
+          "correlation": 0.9999999997637103,
+          "power_ratio": 0.999973269770201,
+          "relative_rms": 2.551865861355882e-05
+        },
+        "relative_velocity": {
+          "gain": 1.0048952861029994,
+          "correlation": 0.9999713005079848,
+          "power_ratio": 1.0098725008557863,
+          "relative_rms": 0.00905144462432931
+        }
+      }
+    },
+    {
+      "k_min_h_Mpc": 1.0053096491487339,
+      "k_max_h_Mpc": 2.0106192982974678,
+      "full_mode_count": 1852,
+      "camb_transfer_with_music_vfact": {
+        "gas_density": {
+          "gain": 0.9903809370472977,
+          "correlation": 0.9999999999999873,
+          "power_ratio": 0.9808544004667081,
+          "relative_rms": 0.009619062954001773
+        },
+        "cdm_density": {
+          "gain": 0.990380924800088,
+          "correlation": 0.9999999999999887,
+          "power_ratio": 0.9808543762078998,
+          "relative_rms": 0.009619075201069074
+        },
+        "cdm_velocity": {
+          "gain": 0.9905325181177451,
+          "correlation": 0.9999999512330722,
+          "power_ratio": 0.9811547651444859,
+          "relative_rms": 0.009472534454682994
+        },
+        "gas_velocity": {
+          "gain": 0.990380926818821,
+          "correlation": 0.9999999999999739,
+          "power_ratio": 0.980854380206558,
+          "relative_rms": 0.009619073183853232
+        },
+        "relative_velocity": {
+          "gain": 0.9941791935655839,
+          "correlation": 0.9999684086138941,
+          "power_ratio": 0.9884547212417152,
+          "relative_rms": 0.009814994169506219
+        }
+      },
+      "music_input_with_camb_sign": {
+        "gas_density": {
+          "gain": 0.9999998741560957,
+          "correlation": 0.9999999999997667,
+          "power_ratio": 0.999999748312674,
+          "relative_rms": 6.947523236888634e-07
+        },
+        "cdm_density": {
+          "gain": 1.000000535319476,
+          "correlation": 0.9999999999999203,
+          "power_ratio": 1.0000010706393982,
+          "relative_rms": 6.680192666295456e-07
+        },
+        "cdm_velocity": {
+          "gain": 1.0001528853422388,
+          "correlation": 0.999999951228594,
+          "power_ratio": 1.0003058916310528,
+          "relative_rms": 0.0003477737408283093
+        },
+        "gas_velocity": {
+          "gain": 0.9999998766975469,
+          "correlation": 0.9999999999997101,
+          "power_ratio": 0.9999997533956888,
+          "relative_rms": 7.712326979889017e-07
+        },
+        "relative_velocity": {
+          "gain": 1.0038336345617473,
+          "correlation": 0.9999684109137981,
+          "power_ratio": 1.0077456323991512,
+          "relative_rms": 0.00885230340962443
+        }
+      }
+    },
+    {
+      "k_min_h_Mpc": 2.0106192982974678,
+      "k_max_h_Mpc": 4.0212385965949355,
+      "full_mode_count": 14968,
+      "camb_transfer_with_music_vfact": {
+        "gas_density": {
+          "gain": 0.9903809281570439,
+          "correlation": 0.999999999999903,
+          "power_ratio": 0.980854382857398,
+          "relative_rms": 0.00961907185284909
+        },
+        "cdm_density": {
+          "gain": 0.9903809311179441,
+          "correlation": 0.9999999999999808,
+          "power_ratio": 0.9808543887220837,
+          "relative_rms": 0.009619068884016086
+        },
+        "cdm_velocity": {
+          "gain": 0.9904943232114537,
+          "correlation": 0.9999999406356591,
+          "power_ratio": 0.9810791207963432,
+          "relative_rms": 0.009511801797545266
+        },
+        "gas_velocity": {
+          "gain": 0.9903809320295794,
+          "correlation": 0.9999999999998997,
+          "power_ratio": 0.980854390527975,
+          "relative_rms": 0.009619067980644632
+        },
+        "relative_velocity": {
+          "gain": 0.9931936640263377,
+          "correlation": 0.999961546224138,
+          "power_ratio": 0.9865095228354707,
+          "relative_rms": 0.01105417490342205
+        }
+      },
+      "music_input_with_camb_sign": {
+        "gas_density": {
+          "gain": 1.000000305200769,
+          "correlation": 0.9999999999995811,
+          "power_ratio": 1.0000006104024695,
+          "relative_rms": 9.649496710246062e-07
+        },
+        "cdm_density": {
+          "gain": 0.9999999891239979,
+          "correlation": 0.9999999999996841,
+          "power_ratio": 0.9999999782486276,
+          "relative_rms": 7.949530204559207e-07
+        },
+        "cdm_velocity": {
+          "gain": 1.0001145452698663,
+          "correlation": 0.9999999406338183,
+          "power_ratio": 1.0002292224199274,
+          "relative_rms": 0.000363153128919243
+        },
+        "gas_velocity": {
+          "gain": 1.0000005484654653,
+          "correlation": 0.9999999999997701,
+          "power_ratio": 1.000001096931691,
+          "relative_rms": 8.722655267823946e-07
+        },
+        "relative_velocity": {
+          "gain": 1.0028279481810907,
+          "correlation": 0.9999615460464423,
+          "power_ratio": 1.005741241619893,
+          "relative_rms": 0.009238249710386184
+        }
+      }
+    },
+    {
+      "k_min_h_Mpc": 4.0212385965949355,
+      "k_max_h_Mpc": 8.042477193189871,
+      "full_mode_count": 119988,
+      "camb_transfer_with_music_vfact": {
+        "gas_density": {
+          "gain": 0.9903809435211429,
+          "correlation": 0.9999999999987997,
+          "power_ratio": 0.9808544132921839,
+          "relative_rms": 0.009619056601233565
+        },
+        "cdm_density": {
+          "gain": 0.990380930502243,
+          "correlation": 0.9999999999999539,
+          "power_ratio": 0.9808543875025793,
+          "relative_rms": 0.009619069502476174
+        },
+        "cdm_velocity": {
+          "gain": 0.990445302157252,
+          "correlation": 0.9999999237790901,
+          "power_ratio": 0.9809820461080528,
+          "relative_rms": 0.009562520250912645
+        },
+        "gas_velocity": {
+          "gain": 0.9903809323551201,
+          "correlation": 0.9999999999997429,
+          "power_ratio": 0.9808543911731017,
+          "relative_rms": 0.009619067671097084
+        },
+        "relative_velocity": {
+          "gain": 0.9919220277009725,
+          "correlation": 0.9999508275756506,
+          "power_ratio": 0.9840060785880711,
+          "relative_rms": 0.012728832865816117
+        }
+      },
+      "music_input_with_camb_sign": {
+        "gas_density": {
+          "gain": 0.9999999730172109,
+          "correlation": 0.9999999999986319,
+          "power_ratio": 0.9999999460371586,
+          "relative_rms": 1.6542728362563949e-06
+        },
+        "cdm_density": {
+          "gain": 0.9999994711547162,
+          "correlation": 0.9999999999997724,
+          "power_ratio": 0.9999989423101672,
+          "relative_rms": 8.573784203953781e-07
+        },
+        "cdm_velocity": {
+          "gain": 1.0000652585070307,
+          "correlation": 0.9999999237868623,
+          "power_ratio": 1.0001306737189215,
+          "relative_rms": 0.0003958596473400205
+        },
+        "gas_velocity": {
+          "gain": 0.9999998093064534,
+          "correlation": 0.9999999999995379,
+          "power_ratio": 0.9999996186138671,
+          "relative_rms": 9.801031156188661e-07
+        },
+        "relative_velocity": {
+          "gain": 1.0015674404366428,
+          "correlation": 0.9999508304511303,
+          "power_ratio": 1.003235992639676,
+          "relative_rms": 0.010055434669383138
+        }
+      }
+    },
+    {
+      "k_min_h_Mpc": 8.042477193189871,
+      "k_max_h_Mpc": 12.063715789784805,
+      "full_mode_count": 325692,
+      "camb_transfer_with_music_vfact": {
+        "gas_density": {
+          "gain": 0.9903809381762938,
+          "correlation": 0.9999999999918853,
+          "power_ratio": 0.9808544027188746,
+          "relative_rms": 0.009619062651160337
+        },
+        "cdm_density": {
+          "gain": 0.9903809308679503,
+          "correlation": 0.9999999999997782,
+          "power_ratio": 0.9808543882273029,
+          "relative_rms": 0.00961906915466107
+        },
+        "cdm_velocity": {
+          "gain": 0.9903971663662697,
+          "correlation": 0.9999999122282754,
+          "power_ratio": 0.980886719334567,
+          "relative_rms": 0.00961179494306091
+        },
+        "gas_velocity": {
+          "gain": 0.9903809297134941,
+          "correlation": 0.9999999999984969,
+          "power_ratio": 0.9808543859431136,
+          "relative_rms": 0.009619070439774637
+        },
+        "relative_velocity": {
+          "gain": 0.9906843825165699,
+          "correlation": 0.9999438895961759,
+          "power_ratio": 0.9815656947669247,
+          "relative_rms": 0.014033165494105793
+        }
+      },
+      "music_input_with_camb_sign": {
+        "gas_density": {
+          "gain": 0.9999994588522669,
+          "correlation": 0.9999999999918299,
+          "power_ratio": 0.9999989177211669,
+          "relative_rms": 4.078327665746463e-06
+        },
+        "cdm_density": {
+          "gain": 1.000000229101394,
+          "correlation": 0.9999999999995868,
+          "power_ratio": 1.0000004582036675,
+          "relative_rms": 9.374535831075362e-07
+        },
+        "cdm_velocity": {
+          "gain": 1.0000166808824504,
+          "correlation": 0.9999999122294296,
+          "power_ratio": 1.000033537590173,
+          "relative_rms": 0.0004193152419970952
+        },
+        "gas_velocity": {
+          "gain": 1.0000002902977592,
+          "correlation": 0.9999999999983731,
+          "power_ratio": 1.0000005805988565,
+          "relative_rms": 1.8271594069700649e-06
+        },
+        "relative_velocity": {
+          "gain": 1.0003065938483646,
+          "correlation": 0.9999438894131223,
+          "power_ratio": 1.000725581145158,
+          "relative_rms": 0.010601577638672735
+        }
+      }
+    },
+    {
+      "k_min_h_Mpc": 12.063715789784805,
+      "k_max_h_Mpc": 16.084954386379742,
+      "full_mode_count": 635160,
+      "camb_transfer_with_music_vfact": {
+        "gas_density": {
+          "gain": 0.9903809616535504,
+          "correlation": 0.99999999996989,
+          "power_ratio": 0.9808544492648783,
+          "relative_rms": 0.00961904141676894
+        },
+        "cdm_density": {
+          "gain": 0.9903809294145212,
+          "correlation": 0.9999999999992638,
+          "power_ratio": 0.980854385349415,
+          "relative_rms": 0.009619070660567101
+        },
+        "cdm_velocity": {
+          "gain": 0.9903824417510667,
+          "correlation": 0.9999999055138081,
+          "power_ratio": 0.9808575662837884,
+          "relative_rms": 0.009627189707039935
+        },
+        "gas_velocity": {
+          "gain": 0.9903809368793833,
+          "correlation": 0.9999999999945174,
+          "power_ratio": 0.9808544001448403,
+          "relative_rms": 0.009619063679678526
+        },
+        "relative_velocity": {
+          "gain": 0.9903050795821382,
+          "correlation": 0.9999403405863203,
+          "power_ratio": 0.9808211775879605,
+          "relative_rms": 0.014526473201845597
+        }
+      },
+      "music_input_with_camb_sign": {
+        "gas_density": {
+          "gain": 1.0000001384285406,
+          "correlation": 0.9999999999691618,
+          "power_ratio": 1.0000002769187768,
+          "relative_rms": 7.854654354122573e-06
+        },
+        "cdm_density": {
+          "gain": 1.0000003434409168,
+          "correlation": 0.9999999999989916,
+          "power_ratio": 1.0000006868839681,
+          "relative_rms": 1.460982832690472e-06
+        },
+        "cdm_velocity": {
+          "gain": 1.000001320895043,
+          "correlation": 0.9999999055137445,
+          "power_ratio": 1.0000028307648676,
+          "relative_rms": 0.00043471229750892003
+        },
+        "gas_velocity": {
+          "gain": 0.9999999000007622,
+          "correlation": 0.9999999999944723,
+          "power_ratio": 0.9999998000125898,
+          "relative_rms": 3.326433702732221e-06
+        },
+        "relative_velocity": {
+          "gain": 0.9999208261292599,
+          "correlation": 0.9999403407109337,
+          "power_ratio": 0.9999609688889254,
+          "relative_rms": 0.010923215204597552
+        }
+      }
+    }
+  ]
+}

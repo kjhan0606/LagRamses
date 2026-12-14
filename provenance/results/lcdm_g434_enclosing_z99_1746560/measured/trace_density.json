@@ -1,0 +1,40 @@
+{
+  "traced_children": 8994816,
+  "z49": {
+    "min_delta": -0.9785763621330261,
+    "nonpositive": 0,
+    "below_floor": 22,
+    "affected_parent_cells": 9,
+    "deficit_background_cells": 0.8906068921089167,
+    "deficit_over_trace_background": 9.901335303678438e-08
+  },
+  "z99": {
+    "min_delta": -0.42921367287635803,
+    "nonpositive": 0,
+    "below_floor": 0,
+    "affected_parent_cells": 0,
+    "deficit_background_cells": 0.0,
+    "deficit_over_trace_background": 0.0
+  },
+  "floor_transitions": {
+    "resolved": 22,
+    "persistent": 0,
+    "new": 0
+  },
+  "nonpositive_transitions": {
+    "resolved": 0,
+    "persistent": 0,
+    "new": 0
+  },
+  "domain_shift_xyz": [
+    -50,
+    119,
+    10
+  ],
+  "origin_xyz": [
+    1810,
+    1698,
+    1850
+  ],
+  "scope": "Raw traced GRAFIC children only, before RAMSES initialization"
+}

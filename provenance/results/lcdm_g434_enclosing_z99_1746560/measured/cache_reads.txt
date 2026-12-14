@@ -1,0 +1,5 @@
+g434/wnoise_0008.bin 4 4
+g434/wnoise_0009.bin 4 4
+g434/wnoise_0010.bin 4 4
+g434/wnoise_0011.bin 4 4
+g434/wnoise_0012.bin 4 4

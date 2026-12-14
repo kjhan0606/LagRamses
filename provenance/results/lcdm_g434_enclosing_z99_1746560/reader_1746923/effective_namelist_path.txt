@@ -1,0 +1,1 @@
+/gpfs/kjhan/RAR_QUMOND/runs/lcdm_g434_l12_enclosing_z99_reader_1746923/effective.nml

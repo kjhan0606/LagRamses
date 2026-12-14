@@ -1,0 +1,430 @@
+{
+  "status": "GRAFIC_GEOMETRY_AND_FINITE_FIELDS_CHECKED",
+  "candidate_group": 434,
+  "initial_redshift": 99,
+  "domain_shift_base_cells_xyz": [
+    -50,
+    119,
+    10
+  ],
+  "traced_parent_cells": 2196,
+  "levels": {
+    "8": {
+      "shape_xyz": [
+        256,
+        256,
+        256
+      ],
+      "fields": {
+        "ic_refmap": {
+          "min": 0.0,
+          "max": 1.0,
+          "one_count": 15116,
+          "trace_cells_covered": 2196
+        },
+        "ic_deltab": {
+          "min": -0.31976601481437683,
+          "max": 0.31485098600387573,
+          "delta_le_minus_one_count": 0,
+          "below_tenth_background_count": 0,
+          "deficit_sum_background_cell_units": 0.0
+        },
+        "ic_velbx": {
+          "min": -58.20938491821289,
+          "max": 60.198631286621094
+        },
+        "ic_velby": {
+          "min": -57.357513427734375,
+          "max": 64.02571105957031
+        },
+        "ic_velbz": {
+          "min": -67.44345092773438,
+          "max": 60.41664505004883
+        },
+        "ic_poscx": {
+          "min": -0.11461341381072998,
+          "max": 0.11844906955957413
+        },
+        "ic_poscy": {
+          "min": -0.11294542998075485,
+          "max": 0.1259991079568863
+        },
+        "ic_poscz": {
+          "min": -0.13267110288143158,
+          "max": 0.11885641515254974
+        },
+        "ic_velcx": {
+          "min": -60.618125915527344,
+          "max": 62.65363693237305
+        },
+        "ic_velcy": {
+          "min": -59.73426818847656,
+          "max": 66.6455078125
+        },
+        "ic_velcz": {
+          "min": -70.1858901977539,
+          "max": 62.87410354614258
+        },
+        "ic_pvar_00001": {
+          "min": 0.0,
+          "max": 1.0
+        }
+      },
+      "refmap_marked_fields": {
+        "cell_count": 15116,
+        "ic_deltab": {
+          "min": -0.18607962131500244,
+          "max": 0.1805899739265442,
+          "delta_le_minus_one_count": 0,
+          "below_tenth_background_count": 0,
+          "deficit_sum_background_cell_units": 0.0
+        },
+        "baryon_speed_km_s": {
+          "rms": 12.1732863915028,
+          "max": 24.831795611790376
+        },
+        "cdm_speed_km_s": {
+          "rms": 12.680840359137463,
+          "max": 25.858103122692324
+        },
+        "baryon_cdm_relative_speed_km_s": {
+          "rms": 0.5078581302740383,
+          "max": 1.0265048131119898
+        }
+      }
+    },
+    "9": {
+      "shape_xyz": [
+        90,
+        114,
+        80
+      ],
+      "fields": {
+        "ic_refmap": {
+          "min": 0.0,
+          "max": 1.0,
+          "one_count": 112271
+        },
+        "ic_deltab": {
+          "min": -0.32708922028541565,
+          "max": 0.3295086622238159,
+          "delta_le_minus_one_count": 0,
+          "below_tenth_background_count": 0,
+          "deficit_sum_background_cell_units": 0.0
+        },
+        "ic_velbx": {
+          "min": -16.697233200073242,
+          "max": 29.546314239501953
+        },
+        "ic_velby": {
+          "min": -28.38033676147461,
+          "max": 27.94155502319336
+        },
+        "ic_velbz": {
+          "min": -28.655874252319336,
+          "max": 36.26975631713867
+        },
+        "ic_poscx": {
+          "min": -0.032850366085767746,
+          "max": 0.05814419314265251
+        },
+        "ic_poscy": {
+          "min": -0.05591346696019173,
+          "max": 0.05505695194005966
+        },
+        "ic_poscz": {
+          "min": -0.0564001239836216,
+          "max": 0.0713438093662262
+        },
+        "ic_velcx": {
+          "min": -17.376270294189453,
+          "max": 30.770132064819336
+        },
+        "ic_velcy": {
+          "min": -29.56694221496582,
+          "max": 29.112653732299805
+        },
+        "ic_velcz": {
+          "min": -29.834732055664062,
+          "max": 37.75601577758789
+        },
+        "ic_pvar_00001": {
+          "min": 0.0,
+          "max": 1.0
+        }
+      },
+      "refmap_marked_fields": {
+        "cell_count": 112271,
+        "ic_deltab": {
+          "min": -0.2522450387477875,
+          "max": 0.24575822055339813,
+          "delta_le_minus_one_count": 0,
+          "below_tenth_background_count": 0,
+          "deficit_sum_background_cell_units": 0.0
+        },
+        "baryon_speed_km_s": {
+          "rms": 12.242029778231672,
+          "max": 25.040716810645577
+        },
+        "cdm_speed_km_s": {
+          "rms": 12.752401472041326,
+          "max": 26.075276478967726
+        },
+        "baryon_cdm_relative_speed_km_s": {
+          "rms": 0.5106797431637511,
+          "max": 1.034709432315817
+        }
+      }
+    },
+    "10": {
+      "shape_xyz": [
+        148,
+        194,
+        124
+      ],
+      "fields": {
+        "ic_refmap": {
+          "min": 0.0,
+          "max": 1.0,
+          "one_count": 863779
+        },
+        "ic_deltab": {
+          "min": -0.3947431147098541,
+          "max": 0.3800199031829834,
+          "delta_le_minus_one_count": 0,
+          "below_tenth_background_count": 0,
+          "deficit_sum_background_cell_units": 0.0
+        },
+        "ic_velbx": {
+          "min": -15.900238037109375,
+          "max": 28.40804100036621
+        },
+        "ic_velby": {
+          "min": -20.866100311279297,
+          "max": 24.539213180541992
+        },
+        "ic_velbz": {
+          "min": -27.10808753967285,
+          "max": 31.280580520629883
+        },
+        "ic_poscx": {
+          "min": -0.03130698204040527,
+          "max": 0.055885445326566696
+        },
+        "ic_poscy": {
+          "min": -0.04104291647672653,
+          "max": 0.048348404467105865
+        },
+        "ic_poscz": {
+          "min": -0.0533163882791996,
+          "max": 0.061588965356349945
+        },
+        "ic_velcx": {
+          "min": -16.558536529541016,
+          "max": 29.588760375976562
+        },
+        "ic_velcy": {
+          "min": -21.714954376220703,
+          "max": 25.56634521484375
+        },
+        "ic_velcz": {
+          "min": -28.227890014648438,
+          "max": 32.5730094909668
+        },
+        "ic_pvar_00001": {
+          "min": 0.0,
+          "max": 1.0
+        }
+      },
+      "refmap_marked_fields": {
+        "cell_count": 863779,
+        "ic_deltab": {
+          "min": -0.3294605016708374,
+          "max": 0.32101115584373474,
+          "delta_le_minus_one_count": 0,
+          "below_tenth_background_count": 0,
+          "deficit_sum_background_cell_units": 0.0
+        },
+        "baryon_speed_km_s": {
+          "rms": 12.275041038669396,
+          "max": 25.3774943990666
+        },
+        "cdm_speed_km_s": {
+          "rms": 12.786858707675945,
+          "max": 26.434716857555724
+        },
+        "baryon_cdm_relative_speed_km_s": {
+          "rms": 0.5121712248872016,
+          "max": 1.0577465153269014
+        }
+      }
+    },
+    "11": {
+      "shape_xyz": [
+        262,
+        356,
+        214
+      ],
+      "fields": {
+        "ic_refmap": {
+          "min": 0.0,
+          "max": 1.0,
+          "one_count": 6773303
+        },
+        "ic_deltab": {
+          "min": -0.47870680689811707,
+          "max": 0.4284617006778717,
+          "delta_le_minus_one_count": 0,
+          "below_tenth_background_count": 0,
+          "deficit_sum_background_cell_units": 0.0
+        },
+        "ic_velbx": {
+          "min": -14.673527717590332,
+          "max": 24.805686950683594
+        },
+        "ic_velby": {
+          "min": -19.37058448791504,
+          "max": 24.597806930541992
+        },
+        "ic_velbz": {
+          "min": -24.128103256225586,
+          "max": 31.81473159790039
+        },
+        "ic_poscx": {
+          "min": -0.028914228081703186,
+          "max": 0.048857782036066055
+        },
+        "ic_poscy": {
+          "min": -0.038155682384967804,
+          "max": 0.048491332679986954
+        },
+        "ic_poscz": {
+          "min": -0.047513216733932495,
+          "max": 0.06259575486183167
+        },
+        "ic_velcx": {
+          "min": -15.292869567871094,
+          "max": 25.86496925354004
+        },
+        "ic_velcy": {
+          "min": -20.18048858642578,
+          "max": 25.641191482543945
+        },
+        "ic_velcz": {
+          "min": -25.130226135253906,
+          "max": 33.13007354736328
+        },
+        "ic_pvar_00001": {
+          "min": 0.0,
+          "max": 1.0
+        }
+      },
+      "refmap_marked_fields": {
+        "cell_count": 6773303,
+        "ic_deltab": {
+          "min": -0.47870680689811707,
+          "max": 0.40782707929611206,
+          "delta_le_minus_one_count": 0,
+          "below_tenth_background_count": 0,
+          "deficit_sum_background_cell_units": 0.0
+        },
+        "baryon_speed_km_s": {
+          "rms": 12.289040753674655,
+          "max": 25.585342029370793
+        },
+        "cdm_speed_km_s": {
+          "rms": 12.801585110101954,
+          "max": 26.651741479338785
+        },
+        "baryon_cdm_relative_speed_km_s": {
+          "rms": 0.5131188205095268,
+          "max": 1.0752240832004007
+        }
+      }
+    },
+    "12": {
+      "shape_xyz": [
+        488,
+        676,
+        392
+      ],
+      "fields": {
+        "ic_refmap": {
+          "min": 0.0,
+          "max": 1.0,
+          "one_count": 54186424
+        },
+        "ic_deltab": {
+          "min": -0.613503098487854,
+          "max": 0.5031612515449524,
+          "delta_le_minus_one_count": 0,
+          "below_tenth_background_count": 0,
+          "deficit_sum_background_cell_units": 0.0
+        },
+        "ic_velbx": {
+          "min": -14.616713523864746,
+          "max": 21.10878562927246
+        },
+        "ic_velby": {
+          "min": -17.426450729370117,
+          "max": 24.5961971282959
+        },
+        "ic_velbz": {
+          "min": -23.672693252563477,
+          "max": 29.459617614746094
+        },
+        "ic_poscx": {
+          "min": -0.028853273019194603,
+          "max": 0.04160987585783005
+        },
+        "ic_poscy": {
+          "min": -0.034391410648822784,
+          "max": 0.048549335449934006
+        },
+        "ic_poscz": {
+          "min": -0.04669530317187309,
+          "max": 0.05802661180496216
+        },
+        "ic_velcx": {
+          "min": -15.259782791137695,
+          "max": 22.019113540649414
+        },
+        "ic_velcy": {
+          "min": -18.187557220458984,
+          "max": 25.670982360839844
+        },
+        "ic_velcz": {
+          "min": -24.695714950561523,
+          "max": 30.70118522644043
+        },
+        "ic_pvar_00001": {
+          "min": 0.0,
+          "max": 1.0
+        }
+      },
+      "refmap_marked_fields": {
+        "cell_count": 54186424,
+        "ic_deltab": {
+          "min": -0.613503098487854,
+          "max": 0.5031612515449524,
+          "delta_le_minus_one_count": 0,
+          "below_tenth_background_count": 0,
+          "deficit_sum_background_cell_units": 0.0
+        },
+        "baryon_speed_km_s": {
+          "rms": 12.290473653242321,
+          "max": 25.663897547563188
+        },
+        "cdm_speed_km_s": {
+          "rms": 12.803275471798559,
+          "max": 26.763897777328957
+        },
+        "baryon_cdm_relative_speed_km_s": {
+          "rms": 0.5141519913443588,
+          "max": 1.1191306597758444
+        }
+      }
+    }
+  },
+  "scope": "The field statistics cover full arrays, and the marked statistics apply the same-level GRAFIC mask. Both precede the RAMSES hierarchy construction and hydro initialization. Power normalization, evolved halo membership and contamination require additional checks."
+}

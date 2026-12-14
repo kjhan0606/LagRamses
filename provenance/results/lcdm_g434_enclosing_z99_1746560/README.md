@@ -92,3 +92,40 @@ the phase of any nonzero mode. The [synthetic tests](../../tools/test_g434_mode_
 include an uncompensated 7.27299e-8 offset and a zero-mean input with
 nonzero residual from output rounding. The current MUSIC job predates
 this check.
+
+## Completed paired initial conditions and reader preflight
+
+Grammar [job 1746560](measured/accounting.txt) finished in 55 min 25 s.
+The run used 32,554,248,601 bytes before the final manifest and wrote no
+RAMSES snapshots. All five noise files had four reads per epoch. The
+refinement masks matched after excluding the start scale factor.
+
+| Raw level-12 sample | z49 | z99 |
+|---|---:|---:|
+| Marked cells | 54,186,424 | 54,186,424 |
+| Marked cells with nonpositive gas density | 34 | 0 |
+| Marked cells below 10% of background | 320 | 0 |
+| Minimum marked gas contrast | −1.394526 | −0.613503 |
+| Traced cells with nonpositive gas density | 0 | 0 |
+| Traced cells below 10% of background | 22 | 0 |
+| Minimum traced gas contrast | −0.978576 | −0.429214 |
+
+All 34 nonpositive marked cells at z49 lay outside the 8,994,816 traced
+children. The 22 positive subthreshold cells within the trace occupied
+nine parent cells. At z99 no raw cells fell below the threshold in any
+of the five full arrays. [Trace transitions](measured/trace_density.json)
+and [z49](measured/geometry_z49.json) and [z99](measured/geometry_z99.json)
+geometry reports preserve the distinct samples.
+
+The [parent response](measured/parent_mode_pairs.json) has correlations
+above 0.99994 for both predictors. The [128 cubed window](measured/fine_mode_pairs.json)
+has coherence above 0.99998 for the measured fields in all seven bands.
+A single tapered window cannot verify absolute power throughout the zoom.
+
+Grammar reader 1746923 started with the [effective settings](reader_1746923/effective.nml)
+and [output policy](reader_1746923/output_policy.txt) at revision
+b76db7dde7c3522147f5824057e471551870080e. The inherited template comment
+mentions z49. The GRAFIC header supplies the epoch. The [preflight](reader_1746923/density_velocity.json)
+measured a mean gas contrast of 1.54e-13 over 16,777,216 cells against
+a tolerance of 2.07e-9. All signed cross powers were positive. The
+preflight precedes RAMSES initialization and cannot measure leaf corrections.

@@ -1,0 +1,3 @@
+IC and work budget 64 GiB; minimum free 96 GiB; free before 204852609155072 bytes
+RAMSES evolution and snapshots 0
+measured IC and work size 32554248601 bytes before final manifest

@@ -1,0 +1,292 @@
+{
+  "start_xyz": [
+    2010,
+    1983,
+    2033
+  ],
+  "width": 128,
+  "spacing_Mpc_h": 0.006103515625,
+  "shells": [
+    {
+      "field": "gas_density",
+      "k_min_h_Mpc": 64.0,
+      "k_max_h_Mpc": 128.0,
+      "modes": 14776,
+      "power_z99_over_z49": 0.18907629728584963,
+      "gain": 0.9999717238473871,
+      "coherence": 0.9999999227042209,
+      "relative_rms": 0.0003941857100392375
+    },
+    {
+      "field": "gas_density",
+      "k_min_h_Mpc": 128.0,
+      "k_max_h_Mpc": 256.0,
+      "modes": 118164,
+      "power_z99_over_z49": 0.19335218321453698,
+      "gain": 0.9999530674344131,
+      "coherence": 0.9999997330908891,
+      "relative_rms": 0.00073210040578622
+    },
+    {
+      "field": "gas_density",
+      "k_min_h_Mpc": 256.0,
+      "k_max_h_Mpc": 384.0,
+      "modes": 320820,
+      "power_z99_over_z49": 0.2030742937339506,
+      "gain": 0.9999341248328661,
+      "coherence": 0.9999994742979186,
+      "relative_rms": 0.001027426914033585
+    },
+    {
+      "field": "gas_density",
+      "k_min_h_Mpc": 384.0,
+      "k_max_h_Mpc": 514.7185403641517,
+      "modes": 642048,
+      "power_z99_over_z49": 0.21486015880147574,
+      "gain": 0.9999703589083152,
+      "coherence": 0.9999995456441008,
+      "relative_rms": 0.0009536965806219928
+    },
+    {
+      "field": "gas_density",
+      "k_min_h_Mpc": 514.7185403641517,
+      "k_max_h_Mpc": 640.0,
+      "modes": 672639,
+      "power_z99_over_z49": 0.22279326391371465,
+      "gain": 1.000114126879911,
+      "coherence": 0.9999998959330252,
+      "relative_rms": 0.0004703259300502712
+    },
+    {
+      "field": "gas_density",
+      "k_min_h_Mpc": 640.0,
+      "k_max_h_Mpc": 768.0,
+      "modes": 297671,
+      "power_z99_over_z49": 0.22080232334826136,
+      "gain": 1.0004916850409327,
+      "coherence": 0.9999995795793724,
+      "relative_rms": 0.0010408760909739565
+    },
+    {
+      "field": "gas_density",
+      "k_min_h_Mpc": 768.0,
+      "k_max_h_Mpc": 900.0,
+      "modes": 28931,
+      "power_z99_over_z49": 0.2050194735207064,
+      "gain": 1.0009381638268815,
+      "coherence": 0.9999974887997178,
+      "relative_rms": 0.0024314602568034373
+    },
+    {
+      "field": "cdm_displacement",
+      "k_min_h_Mpc": 64.0,
+      "k_max_h_Mpc": 128.0,
+      "modes": 14776,
+      "power_z99_over_z49": 0.2609381106580148,
+      "gain": 0.9999886905254285,
+      "coherence": 0.9999999977441166,
+      "relative_rms": 6.81143812588747e-05
+    },
+    {
+      "field": "cdm_displacement",
+      "k_min_h_Mpc": 128.0,
+      "k_max_h_Mpc": 256.0,
+      "modes": 118164,
+      "power_z99_over_z49": 0.261874754561174,
+      "gain": 0.9999855373513109,
+      "coherence": 0.9999999919758369,
+      "relative_rms": 0.00012750302742071216
+    },
+    {
+      "field": "cdm_displacement",
+      "k_min_h_Mpc": 256.0,
+      "k_max_h_Mpc": 384.0,
+      "modes": 320820,
+      "power_z99_over_z49": 0.26434205792598797,
+      "gain": 0.9999824736311509,
+      "coherence": 0.9999999808109798,
+      "relative_rms": 0.0001966822084181655
+    },
+    {
+      "field": "cdm_displacement",
+      "k_min_h_Mpc": 384.0,
+      "k_max_h_Mpc": 514.7185403641517,
+      "modes": 642048,
+      "power_z99_over_z49": 0.26756400158832344,
+      "gain": 0.9999823636400932,
+      "coherence": 0.9999999734560118,
+      "relative_rms": 0.0002310782221661027
+    },
+    {
+      "field": "cdm_displacement",
+      "k_min_h_Mpc": 514.7185403641517,
+      "k_max_h_Mpc": 640.0,
+      "modes": 672639,
+      "power_z99_over_z49": 0.27079548265620734,
+      "gain": 0.9999796986133977,
+      "coherence": 0.9999999682854516,
+      "relative_rms": 0.0002526630312523097
+    },
+    {
+      "field": "cdm_displacement",
+      "k_min_h_Mpc": 640.0,
+      "k_max_h_Mpc": 768.0,
+      "modes": 297671,
+      "power_z99_over_z49": 0.27377198270332237,
+      "gain": 0.9999839370236631,
+      "coherence": 0.9999999789181593,
+      "relative_rms": 0.00020596202012320897
+    },
+    {
+      "field": "cdm_displacement",
+      "k_min_h_Mpc": 768.0,
+      "k_max_h_Mpc": 900.0,
+      "modes": 28931,
+      "power_z99_over_z49": 0.2762526018580527,
+      "gain": 0.9999869222885932,
+      "coherence": 0.9999999861343456,
+      "relative_rms": 0.00016703776481530728
+    },
+    {
+      "field": "gas_velocity",
+      "k_min_h_Mpc": 64.0,
+      "k_max_h_Mpc": 128.0,
+      "modes": 14776,
+      "power_z99_over_z49": 0.4693023724638072,
+      "gain": 0.9999972396367695,
+      "coherence": 0.9999999998063683,
+      "relative_rms": 1.987162781763557e-05
+    },
+    {
+      "field": "gas_velocity",
+      "k_min_h_Mpc": 128.0,
+      "k_max_h_Mpc": 256.0,
+      "modes": 118164,
+      "power_z99_over_z49": 0.46890683312105846,
+      "gain": 1.0000086749583252,
+      "coherence": 0.9999999952286167,
+      "relative_rms": 9.807229637203414e-05
+    },
+    {
+      "field": "gas_velocity",
+      "k_min_h_Mpc": 256.0,
+      "k_max_h_Mpc": 384.0,
+      "modes": 320820,
+      "power_z99_over_z49": 0.4617582136483472,
+      "gain": 1.0000803722216023,
+      "coherence": 0.9999998112434767,
+      "relative_rms": 0.0006197043978054683
+    },
+    {
+      "field": "gas_velocity",
+      "k_min_h_Mpc": 384.0,
+      "k_max_h_Mpc": 514.7185403641517,
+      "modes": 642048,
+      "power_z99_over_z49": 0.43414779593294384,
+      "gain": 1.000297729511078,
+      "coherence": 0.9999983000269509,
+      "relative_rms": 0.0018683207631248367
+    },
+    {
+      "field": "gas_velocity",
+      "k_min_h_Mpc": 514.7185403641517,
+      "k_max_h_Mpc": 640.0,
+      "modes": 672639,
+      "power_z99_over_z49": 0.37872549558926966,
+      "gain": 1.0006879544341318,
+      "coherence": 0.9999930568394851,
+      "relative_rms": 0.003791946729151766
+    },
+    {
+      "field": "gas_velocity",
+      "k_min_h_Mpc": 640.0,
+      "k_max_h_Mpc": 768.0,
+      "modes": 297671,
+      "power_z99_over_z49": 0.30359334018196144,
+      "gain": 1.0009183093728595,
+      "coherence": 0.9999871723628562,
+      "relative_rms": 0.0051523006075235855
+    },
+    {
+      "field": "gas_velocity",
+      "k_min_h_Mpc": 768.0,
+      "k_max_h_Mpc": 900.0,
+      "modes": 28931,
+      "power_z99_over_z49": 0.23618413769989718,
+      "gain": 1.0002213108794291,
+      "coherence": 0.9999888072898094,
+      "relative_rms": 0.004737582111220979
+    },
+    {
+      "field": "cdm_velocity",
+      "k_min_h_Mpc": 64.0,
+      "k_max_h_Mpc": 128.0,
+      "modes": 14776,
+      "power_z99_over_z49": 0.49522710003502457,
+      "gain": 1.0000420045270433,
+      "coherence": 0.9999999928535611,
+      "relative_rms": 0.00012672197078476792
+    },
+    {
+      "field": "cdm_velocity",
+      "k_min_h_Mpc": 128.0,
+      "k_max_h_Mpc": 256.0,
+      "modes": 118164,
+      "power_z99_over_z49": 0.4982348248752345,
+      "gain": 0.9999875452698389,
+      "coherence": 0.999999976632333,
+      "relative_rms": 0.00021653933809354247
+    },
+    {
+      "field": "cdm_velocity",
+      "k_min_h_Mpc": 256.0,
+      "k_max_h_Mpc": 384.0,
+      "modes": 320820,
+      "power_z99_over_z49": 0.5061536221301288,
+      "gain": 0.9999717070187988,
+      "coherence": 0.9999999471860093,
+      "relative_rms": 0.00032622463999793004
+    },
+    {
+      "field": "cdm_velocity",
+      "k_min_h_Mpc": 384.0,
+      "k_max_h_Mpc": 514.7185403641517,
+      "modes": 642048,
+      "power_z99_over_z49": 0.5161376680779026,
+      "gain": 0.9999742497237802,
+      "coherence": 0.9999999348485638,
+      "relative_rms": 0.0003618829107950583
+    },
+    {
+      "field": "cdm_velocity",
+      "k_min_h_Mpc": 514.7185403641517,
+      "k_max_h_Mpc": 640.0,
+      "modes": 672639,
+      "power_z99_over_z49": 0.5255583776424884,
+      "gain": 0.9999761416596074,
+      "coherence": 0.9999999301935857,
+      "relative_rms": 0.0003744000577547058
+    },
+    {
+      "field": "cdm_velocity",
+      "k_min_h_Mpc": 640.0,
+      "k_max_h_Mpc": 768.0,
+      "modes": 297671,
+      "power_z99_over_z49": 0.5334546659291921,
+      "gain": 0.9999875178395492,
+      "coherence": 0.9999999647536199,
+      "relative_rms": 0.00026579469458067734
+    },
+    {
+      "field": "cdm_velocity",
+      "k_min_h_Mpc": 768.0,
+      "k_max_h_Mpc": 900.0,
+      "modes": 28931,
+      "power_z99_over_z49": 0.5392111985064704,
+      "gain": 0.9999981176141282,
+      "coherence": 0.9999999101488728,
+      "relative_rms": 0.00042391643560791707
+    }
+  ],
+  "scope": "One tapered mask-selected patch. Mode coupling remains."
+}
