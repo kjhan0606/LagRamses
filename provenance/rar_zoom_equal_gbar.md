@@ -374,3 +374,34 @@ The synthetic regression compares a five-plane asymmetric velocity
 field against direct sums over all 24 apertures, checks the sign of
 the height projection, and exercises all three FFT cutouts on a mock
 HDF5 snapshot.
+
+## Native gas streaming in the third azimuthal harmonic
+
+Each beam and slab now includes a native_streaming diagnostic.
+At every sampled radius and height subtract the local circular speed
+from the gas tangential speed using the centre-relative native inward
+acceleration. For radial speed and tangential residual separately,
+measure twice the equal-angle mean of the velocity times exp(−3i phi).
+The reported real and imaginary parts follow the convention
+Re[A exp(3i phi)]. The in-plane RMS is sqrt((|A_R|² + |A_phi|²)/2).
+The midplane knot RMS gives the three radii equal weight. The peak
+covers all rings touched by the beam plus the three midplane knots.
+
+Project the third harmonic, vertical motion and remaining in-plane
+motion separately with the same density and beam weights. The three
+signed contributions sum to gas minus native circular motion for
+each alternating velocity and the radial bend. Equal angular weighting
+precedes beam integration so density variations alone cannot define
+a velocity harmonic. A nonpositive inward acceleration anywhere on
+a required circle invalidates the decomposition, even if the affected
+azimuth lies outside a bright aperture. Fewer than 16 azimuths also
+suppress the result. Check angular convergence and AMR leaf reuse
+before interpreting any coefficient.
+
+The RMS describes one simulated gas field. The paired DDO 52
+continuity calculation instead measures a difference between two
+possible flows. Constraining the difference requires an assumption
+about both flows. The same simulated disc viewed through different
+FFT cutouts supplies only one native sample. A population constraint
+requires resolved evolved galaxies with comparable gas and disc
+properties and a specified conversion from all gas to H I.

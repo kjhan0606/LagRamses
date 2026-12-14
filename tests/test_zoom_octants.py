@@ -120,9 +120,26 @@ class ZoomOctants(unittest.TestCase):
             json.dumps(volume,allow_nan=False)
             for row in volume["octants"].values():
                 slab = row["slab"]
+                # At r=0.3 kpc the off-plane beam touches a ring sharing
+                # the central cell in projection. No positive circular speed there.
+                self.assertEqual(slab["native_streaming"],
+                                 dict(status="nonpositive_native_ring",indices=[[0,1],[2,1]]))
+                modes = row["beam"]["native_streaming"]
+                self.assertEqual(modes["status"],"ok",modes)
+                self.assertAlmostEqual(modes["projected"]["total"]["bend_kms"],
+                                       row["beam"]["gas_minus_native_kms"])
                 self.assertAlmostEqual(slab["models"]["gas"]["bend_kms"],0.)
                 self.assertAlmostEqual(slab["thickness_shift_q_minus_full_kms"],
                                        slab["q_minus_full_kms"]-row["beam"]["q_minus_full_kms"])
+
+            outer = dict(slab_view,indices=[5,7,9])
+            resolved = cutouts(*args[:4],dense.tolist(),*args[5:],view=outer)
+            for row in resolved["octants"].values():
+                slab = row["slab"]
+                modes = slab["native_streaming"]
+                self.assertEqual(modes["status"],"ok",modes)
+                self.assertAlmostEqual(modes["projected"]["total"]["bend_kms"],
+                                       slab["gas_minus_native_kms"])
 
     def test_inclined_volume_against_direct_sum(self):
         from rar_zoom_beam import measure, slab_heights
@@ -188,3 +205,36 @@ class ZoomOctants(unittest.TestCase):
             view["beam_cov_kpc2"] = cov
             with self.assertRaises(ValueError):
                 run()
+
+    def test_native_third_harmonic(self):
+        from rar_zoom_beam import measure
+        from ramses_snapshot_units import M_PER_KPC
+        r = np.linspace(.1,4.,79)
+        phi = np.arange(128)*np.pi/64
+        view = dict(indices=[18,38,58],inclination_deg=45.,beam_cov_kpc2=[[.01,0.],[0.,.01]])
+        h = np.array([-.1,0.,.1])
+        z,R,p = np.meshgrid(h,r,phi,indexing="ij")
+        rho = (1+.4*np.cos(p))*(1+z)
+        cells = np.zeros(z.shape+(2,),int)
+        vc = 32.+2*np.cos(3*p)
+        g = vc**2*1e6/(R*M_PER_KPC)
+        vr = -3*np.sin(3*p)+2*np.cos(p)
+        vt = vc+(3+z)*np.cos(3*p)+2*np.sin(p)
+        vz = 4*np.cos(4*p)
+        los = (vr*np.sin(p)+vt*np.cos(p)+vz)/np.sqrt(2.)
+        cylindrical = np.stack([vr,vt,vz],axis=-1)
+        def run():
+            return measure(r,phi,view,rho,los,cells,dict(native=g,halo=g,qumond=g),
+                           heights=h,cylindrical=cylindrical)
+        out = run()
+        m = out["native_streaming"]
+        self.assertAlmostEqual(m["midplane_knot_rms_kms"],3.)
+        np.testing.assert_allclose(m["radial_real_imag_kms"],[[0,3]]*3,atol=1e-12)
+        np.testing.assert_allclose(m["tangential_real_imag_kms"],[[3,0]]*3,atol=1e-12)
+        self.assertAlmostEqual(m["projected"]["total"]["bend_kms"],out["gas_minus_native_kms"])
+        expected = (3*np.cos(4*p)+z*np.cos(3*p)*np.cos(p))/np.sqrt(2.)
+        check = measure(r,phi,view,rho,expected,cells,dict(native=g,halo=g,qumond=g),heights=h)
+        np.testing.assert_allclose(m["projected"]["m3"]["alternating_kms"],
+                                   check["models"]["gas"]["alternating_kms"],atol=1.e-12)
+        g[1,58,8] = -1.
+        self.assertEqual(run()["native_streaming"]["status"],"nonpositive_native_ring")

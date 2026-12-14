@@ -16,7 +16,7 @@ def slab_heights(heights):
     return heights
 
 
-def measure(r, phi, view, density, los, cells, fields, *, heights=None):
+def measure(r, phi, view, density, los, cells, fields, *, heights=None, cylindrical=None):
     """Use the same physical sky covariance and gas density for every model."""
     r,phi = np.asarray(r),np.asarray(phi)
     idx = view["indices"]
@@ -76,13 +76,63 @@ def measure(r, phi, view, density, los, cells, fields, *, heights=None):
     def gap(a,b):
         if models[a] is not None and models[b] is not None:
             return models[a]["bend_kms"]-models[b]["bend_kms"]
+    streaming = None
+    if cylindrical is not None:
+        streaming = third_mode(r,phi,idx,inc,cylindrical,los,np.asarray(fields["native"]),w)
     sigma_min = np.sqrt(np.linalg.eigvalsh(cov)[0])
     return dict(max_radial_step_over_sigma=float(np.diff(r).max()/sigma_min),
                 max_arc_step_over_sigma=float(2*np.pi*r[-1]/len(phi)/sigma_min),
                 weight="midplane_density_times_area" if heights is None else "gas_density_times_volume",
                 max_height_step_over_sigma=None if heights is None else
                     float(np.diff(heights).max()*np.sin(inc)/sigma_min),
-                cutoff_sigma=5.,
+                cutoff_sigma=5.,native_streaming=streaming,
                 effective_leaves=neff.reshape(3,8).tolist(),models=models,
                 q_minus_full_kms=gap("qumond","halo"),qumond_minus_gas_kms=gap("qumond","gas"),
                 full_minus_native_kms=gap("halo","native"),gas_minus_native_kms=gap("gas","native"))
+
+
+def third_mode(r,phi,idx,inc,cylindrical,los,g,weights):
+    """Separate intrinsic m=3 in-plane departures from local native circular support."""
+    if cylindrical.shape!=los.shape+(3,) or not np.isfinite(cylindrical).all():
+        raise ValueError("Invalid cylindrical velocities")
+    vr,vt,vz = np.moveaxis(cylindrical,-1,0)
+    sr,st = np.sin(inc)*np.sin(phi),np.sin(inc)*np.cos(phi)
+    vertical = vz*np.cos(inc)
+    np.testing.assert_allclose(vr*sr+vt*st+vertical,los,atol=1e-9,rtol=1e-12)
+    if len(phi)<16:
+        return dict(status="undersampled_azimuth")
+    # Fourier coefficients require complete rings even outside the illuminated sectors.
+    used = np.zeros(g.size,bool)
+    used[weights.indices] = True
+    active = used.reshape(g.shape).any(axis=-1)
+    mid = () if g.ndim==2 else (len(g)//2,)
+    active[mid+(idx,)] = True
+    bad = active & (g<=0).any(axis=-1)
+    if bad.any():
+        return dict(status="nonpositive_native_ring",indices=np.argwhere(bad).tolist())
+    circular = np.sqrt(np.maximum(g,0.)*r[:,None]*M_PER_KPC)/1000
+    phase = np.exp(3j*phi)
+    def component(v):
+        coeff = 2*np.mean(v*phase.conj(),axis=-1)
+        return coeff,np.real(coeff[...,None]*phase)
+    u,ru = component(vr)
+    v,tv = component(vt-circular)
+    mode = ru*sr+tv*st
+    total = los-circular*st
+    def project(values):
+        return velocity_bend(r[idx],(weights@values.ravel()).reshape(3,8))
+    pieces = dict(m3=project(mode),vertical=project(vertical),
+                  remaining_in_plane=project(total-mode-vertical),total=project(total))
+    for key in ("alternating_kms","bend_kms"):
+        np.testing.assert_allclose(sum(np.asarray(pieces[k][key]) for k in
+                                   ("m3","vertical","remaining_in_plane")),
+                                   pieces["total"][key],atol=1e-9,rtol=1e-12)
+    rms = np.sqrt((abs(u)**2+abs(v)**2)/2)
+    knots = mid+(idx,)
+    def coefficients(c):
+        return np.column_stack([c[knots].real,c[knots].imag]).tolist()
+    return dict(status="ok",radial_real_imag_kms=coefficients(u),
+                tangential_real_imag_kms=coefficients(v),
+                midplane_ring_rms_kms=rms[knots].tolist(),
+                midplane_knot_rms_kms=float(np.sqrt(np.mean(rms[knots]**2))),
+                peak_sampled_ring_rms_kms=float(rms[active].max()),projected=pieces)

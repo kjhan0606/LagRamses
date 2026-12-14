@@ -54,12 +54,16 @@ def native(report, view=None, beam_data=None, heights=(0.,), slab=None):
         if beam_data is not None:
             inc = np.deg2rad(view["inclination_deg"])
             sight = np.cross(z,x)*np.sin(inc)+z*np.cos(inc)
-            los = (all_v*unit-np.asarray(view["systemic_kms"]))@sight
+            peculiar = (all_v*unit-np.asarray(view["systemic_kms"])).reshape(stack.shape+(3,))
+            los = peculiar@sight
+            cylindrical = np.stack([np.sum(peculiar*radial,axis=-1),
+                                    np.sum(peculiar*np.cross(z,radial),axis=-1),
+                                    peculiar@z],axis=-1)
             rho,los = rho.reshape(stack.shape),los.reshape(stack.shape)
-            beam_data.update(density=rho[mid],los=los[mid],cells=cells)
+            beam_data.update(density=rho[mid],los=los[mid],cells=cells,cylindrical=cylindrical[mid])
             if slab is not None:
                 slab.update(density=rho,los=los,cells=ids[1:].reshape(stack.shape+(2,)),
-                            heights=heights,native=stack)
+                            heights=heights,native=stack,cylindrical=cylindrical)
         step = len(phi)//8
         result["octants"] = gas_comparison(r[index],view["inclination_deg"],v,radial[::step],z,
                                            inward[index,::step],cells[index,::step],ids[0])
