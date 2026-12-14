@@ -146,6 +146,14 @@ cooling, feedback and radiation-matter exchange still act after the
 Euler check. If the flux trials cannot admit the state, the run stops with
 the coarse step and level in the error message.
 
+The Intel MPI CPU build passed a three-step 128-cubed M5/dust/CHIMES
+restart across the sub-kelvin receiver failure (Grammar job 1744546).
+The same executable restored a two-level AMR checkpoint, evolved its 37
+stars and completed six coupled emission/absorption intervals (job 1744560).
+These checks cover the short cold-gas interval and a source-active AMR
+reference. The first-light cosmological continuation and the production
+radiative AGN SED domain need separate evidence.
+
 ### Matching compile-time options
 
 Build in a separate clean build tree for each field/physics profile. Changing
