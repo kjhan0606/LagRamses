@@ -412,6 +412,51 @@ nstep_coarse = 3
         self.assertIsNotNone(one["fdm"]["rar_residual_dex"][0])
 
 
+    def test_joint_resolution_audit(self):
+        from rar_zoom_cutout_compare import compare, resolution_audit
+        reader = self.path.parent
+        (reader/"effective.nml").write_text("omega_m=.315\nomega_b=.063\nboxlen=1\nhydro=.true.\nlevelmin=1\nlevelmax=2\n")
+        (reader/"reader_density_check.json").write_text(json.dumps(dict(levels=[
+            dict(level=1,leaves=7),dict(level=2,leaves=8)])))
+        with h5py.File(self.path,"a") as h:
+            del h["particles"]
+            h["particles/ptypep"] = np.zeros(15,dtype=int)
+            h["particles/mass"] = np.r_[np.full(7,.1),np.full(8,.0125)]
+            # Coarse particles outside the innermost two apertures.
+            h["particles/x_1"] = .5 + np.r_[np.full(7,.75),np.full(8,.125)]/8
+            for d in (2,3):
+                h[f"particles/x_{d}"] = np.full(15,.5)
+        args = (self.path,[.5]*3,4,8,[.2,.4,.8,1.],[0,0,1],[1,0,0])
+        with self.assertRaisesRegex(ValueError,"together"):
+            compare(*args,ic_reader=reader)
+        with self.assertRaisesRegex(ValueError,"epoch"):
+            compare(*args,ic_reader=reader,r200c_kpc=1.,aexp=.5)
+        out = compare(*args,ic_reader=reader,r200c_kpc=1.,aexp=1.)
+        json.dumps(out,allow_nan=False)
+        audit = out["resolution_audit"]
+        census = audit["census"]
+        self.assertFalse(census["finest_cdm_target_met_inside_r200c"])
+        self.assertEqual(census["apertures"][0]["finest_cdm_count"],8)
+        self.assertEqual([r["coarser_cdm_count"] for r in audit["rings"]],[0,0,7,7])
+        self.assertGreater(out["cases"]["fine"]["coarse_cdm"]["max_abs_inward_m_s2"][0],0.)
+        plain = compare(*args)
+        self.assertNotIn("resolution_audit",plain)
+        for key,case in out["cases"].items():
+            self.assertEqual(case["fields"],plain["cases"][key]["fields"])
+            for i,row in enumerate(audit["rings"]):
+                full = case["fields"]["halo"]["median_m_s2"][i]
+                retained = case["coarse_cdm"]["baryons_plus_finest_cdm"]["median_m_s2"][i]
+                change = row["full_minus_retained_log_force_dex"][key]
+                if min(full,retained)>0:
+                    self.assertAlmostEqual(change,np.log10(full)-np.log10(retained))
+                else:
+                    self.assertIsNone(change)
+                self.assertEqual(row["positive_baryon_force"][key],
+                                 case["fields"]["baryon"]["median_m_s2"][i]>0)
+        census["center_box"][0] = .3
+        with self.assertRaisesRegex(ValueError,"metadata"):
+            resolution_audit(out["cases"],census)
+
     def test_mass_selected_field(self):
         reader = self.path.parent
         (reader/"effective.nml").write_text("omega_m=.315\nomega_b=.063\nboxlen=1\nhydro=.true.\nlevelmin=1\nlevelmax=2\n")

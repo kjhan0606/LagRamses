@@ -1191,3 +1191,32 @@ bounds for the worst linear separation. Different force predictions
 may minimize different statistics. No outputs give a detection level.
 An empty selection supplies no distance. No pilot option simulates
 the beam or establishes a converged hydrodynamic galaxy.
+
+## Joint particle and force audit of a zoom snapshot
+
+For a hydro CDM cutout supply --ic-reader DIR --r200c-kpc R --aexp A
+together to rar_zoom_cutout_compare.py. Use the catalogue radius and
+epoch for the same halo and snapshot. The code derives the finest CDM
+mass from the hydro reader, checks domain counts by initial mass class
+and compares the census with each of the three reconstructions. Budget
+an additional particle pass, coarse CDM grid and Poisson solve per
+reconstruction for the force diagnostic. No additional snapshots.
+
+The million-particle target counts only finest CDM particles inside
+R200c. The census reports stars separately and includes spheres at
+every physical ring radius. Counts inside a sphere cannot bound
+external tides. Subtract the coarse particle force at each azimuth
+before taking the median. Compare the full and retained log forces,
+including when the baryonic force does not admit a log RAR. A null
+log shift means at least one required acceleration is nonpositive.
+Check positive_baryon_force before interpreting RAR residuals.
+
+rar_zoom_equal_gbar.py retains low-count haloes in the inventory with
+an explicit target flag. Each pair carries balanced_resolution_shifts
+for doubling the box, halving cell width, and dropping coarse CDM in
+each case. Compare the signed projection with the sum of absolute
+weighted ring changes to expose cancellations. Neither quantity is an
+upper bound on the true force error. These changes do not enter pair
+selection. The same evolved snapshot supplies all three reconstructions.
+Independent mass and spatial resolution runs are still needed for
+evolution convergence. This diagnostic does not assess gas provenance.

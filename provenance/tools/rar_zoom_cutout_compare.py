@@ -192,7 +192,51 @@ def bends(radii, parent, cases):
                        disjoint_native_rings_and_center=bool(disjoint), same_nonzero_gap_sign=same)
 
 
-def compare(snapshot, center, level, mesh, radii, normal, major, *, view=None, force_heights=None):
+def resolution_audit(cases, census):
+    """Keep halo counts, local contamination and single-snapshot force changes separate."""
+    classes = census["cdm_initial_classes"]
+    rows = census["science_sphere_apertures"]
+    for case in cases.values():
+        source = case["source"]
+        for k in ("snapshot", "center_box", "scale_factor", "physical_box_kpc", "unit_source"):
+            if source[k] != census[k]:
+                raise ValueError("Mismatched particle and field metadata: "+k)
+        for k in ("reader", "levels", "domain_counts", "mass_code"):
+            if source["cdm_initial_classes"][k] != classes[k]:
+                raise ValueError("Inconsistent initial CDM spectrum")
+        if case["radii_kpc"] != [r["radius_physical_kpc"] for r in rows]:
+            raise ValueError("Aperture and force radii differ")
+    np.testing.assert_allclose(cases["base"]["source"]["cdm_initial_classes"]["cutout_coarse_msun"],
+                               cases["fine"]["source"]["cdm_initial_classes"]["cutout_coarse_msun"],
+                               rtol=1.e-11,atol=0)
+    def shift(new, old):
+        return float(np.log10(new)-np.log10(old)) if min(new,old)>0 else None
+    rings = []
+    for i, aperture in enumerate(rows):
+        values = {}
+        removal = {}
+        for key,case in cases.items():
+            fields = case["fields"]
+            g = {m: fields[m]["median_m_s2"][i] for m in ("baryon","qumond","halo")}
+            g["halo_without_coarse"] = case["coarse_cdm"]["baryons_plus_finest_cdm"]["median_m_s2"][i]
+            if not np.isfinite(list(g.values())).all():
+                raise ValueError("Nonfinite ring acceleration")
+            values[key] = g
+            removal[key] = shift(g["halo"],g["halo_without_coarse"])
+        def delta(key):
+            return {m:shift(v,values["base"][m]) for m,v in values[key].items()}
+        rings.append(dict(**aperture,wide_minus_base_dex=delta("wide"),
+                          fine_minus_base_dex=delta("fine"),full_minus_retained_log_force_dex=removal,
+                          positive_baryon_force={key:g["baryon"]>0 for key,g in values.items()}))
+    return dict(census=census,rings=rings,
+                scope="Single-snapshot reconstruction sensitivity only. No evolution convergence test.")
+
+
+def compare(snapshot, center, level, mesh, radii, normal, major, *, view=None, force_heights=None,
+            ic_reader=None, r200c_kpc=None, aexp=None):
+    audit = (ic_reader, r200c_kpc, aexp)
+    if any(x is None for x in audit) and not all(x is None for x in audit):
+        raise ValueError("Specify IC reader, catalogue R200c and epoch together")
     if mesh*2 > 2**level or level >= 22 or len(radii) < 3:
         raise ValueError("Need three rings and space for a double-width and a finer cutout")
     azimuths = 64
@@ -220,12 +264,19 @@ def compare(snapshot, center, level, mesh, radii, normal, major, *, view=None, f
         heights = np.asarray(force_heights,float)
     layers = {}
     before = snapshot.stat()
+    if ic_reader is not None:
+        from lcdm_zoom_halo_particles import initial_classes, inventory
+        finest = initial_classes(ic_reader)[-1][-1]
+        census = inventory(snapshot,center,r200c_kpc,aexp,finest,
+                           science_radii_kpc=radii,ic_reader=ic_reader)
     cases = {}
     for key, lev, n in (("base", level, mesh), ("wide", level, 2*mesh), ("fine", level+1, 2*mesh)):
         # Release both source cubes before constructing the next pair.
         layers[key] = {} if slab is not None else None
-        report = forces(*extract(snapshot, center, lev, n, anchor_level=level), radii, normal, major,
-                        azimuths,heights=heights,layers=layers[key])
+        b, d, meta, *extra = extract(snapshot, center, lev, n, anchor_level=level, ic_reader=ic_reader)
+        report = forces(b,d,meta,radii,normal,major,azimuths,heights=heights,layers=layers[key],
+                        coarse=extra[0] if extra else None)
+        del b,d,extra
         if report["source"]["mass_msun"]["cdm"] <= 0:
             raise ValueError("No CDM in the reconstructed halo cutout")
         if key == "base":
@@ -244,6 +295,8 @@ def compare(snapshot, center, level, mesh, radii, normal, major, *, view=None, f
     for family, mass in base["mass_msun"].items():
         np.testing.assert_allclose(fine["mass_msun"][family], mass, rtol=1.e-11, atol=0)
     result = dict(cases=cases, native=parent, bends=list(bends(radii, parent, cases)))
+    if ic_reader is not None:
+        result["resolution_audit"] = resolution_audit(cases,census)
     if len(heights)>1:
         gaps, stored, offsets = [], [], []
         native_polar = np.asarray(parent["off_plane"]["total_polar_mean_m_s2"])
@@ -318,11 +371,15 @@ if __name__ == "__main__":
     cli.add_argument("--radii-kpc", type=float, nargs="+", required=True)
     cli.add_argument("--force-heights-kpc",type=float,nargs="+")
     cli.add_argument("--gas-view",type=Path,help="JSON with inclination_deg, indices and systemic_kms")
+    cli.add_argument("--ic-reader",type=Path)
+    cli.add_argument("--r200c-kpc",type=float)
+    cli.add_argument("--aexp",type=float)
     args = cli.parse_args()
     if args.output.exists():
         raise FileExistsError(args.output)
     data = compare(args.snapshot, args.center, args.level, args.mesh, args.radii_kpc, args.normal, args.major,
                    force_heights=args.force_heights_kpc,
+                   ic_reader=args.ic_reader,r200c_kpc=args.r200c_kpc,aexp=args.aexp,
                    view=json.loads(args.gas_view.read_text()) if args.gas_view else None)
     payload = json.dumps(data, allow_nan=False, indent=2)
     with args.output.open("x") as stream:

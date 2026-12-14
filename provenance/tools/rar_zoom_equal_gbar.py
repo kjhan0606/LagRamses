@@ -53,6 +53,25 @@ def native_leaf_sets(native, radii, angles):
     return rings
 
 
+def resolution_shifts(report, row, idx):
+    """Propagate per-ring changes through the balanced statistic without reselection."""
+    rings = [report["resolution_audit"]["rings"][i] for i in idx]
+    r = [x["radius_physical_kpc"] for x in rings]
+    if r != row["inner_kpc"]+row["outer_kpc"]:
+        raise ValueError("Resolution audit and bend radii differ")
+    w = design(r,[row],balance=True)[0]
+    def project(field,key):
+        shift = [x[field][key] for x in rings]
+        if None in shift:
+            return None
+        return dict(signed_dex=float(w @ shift),
+                    absolute_weighted_shift_dex=float(abs(w) @ np.abs(shift)))
+    changes = {field:{key:project(field,key) for key in ("baryon","qumond","halo","halo_without_coarse")}
+               for field in ("wide_minus_base_dex","fine_minus_base_dex")}
+    changes["halo_full_minus_retained"] = {k:project("full_minus_retained_log_force_dex",k) for k in CASES}
+    return changes
+
+
 def pilot_window(r, speed2, idx):
     """Physical kpc and squared baryonic circular speed in (km/s)^2."""
     span = r[idx[-1]] - r[idx[0]]
@@ -162,6 +181,8 @@ def paired_features(report, tolerance_dex, *, pilot=None):
             if pilot is not None:
                 row["tracer"] = str(labels[a[0]])
                 row["minimum_baryon_speed_kms"] = {k: float(np.sqrt(min(v[idx]))) for k,v in speed2.items()}
+            if "resolution_audit" in report:
+                row["balanced_resolution_shifts"] = resolution_shifts(report,row,idx)
             rows.append(row)
             bad = [key+"/"+name for key, fields in data.items() for name, g in fields.items()
                    if np.any(g[idx] <= 0)]
@@ -193,6 +214,10 @@ def paired_features(report, tolerance_dex, *, pilot=None):
                 pairs=rows, scope="Force contrasts only. Pairs may reuse rings across rows.")
 
 
+    if "resolution_audit" in report:
+        census = report["resolution_audit"]["census"]
+        result["finest_cdm_inside_r200c"] = census["apertures"][0]["finest_cdm_count"]
+        result["finest_cdm_target_met_inside_r200c"] = census["finest_cdm_target_met_inside_r200c"]
     if pilot is not None:
         result["pilot_selection"] = dict(radii_kpc=r.tolist(), tracers=labels.tolist(),
                                          min_radius_kpc=1., min_baryon_speed_kms=10.,
