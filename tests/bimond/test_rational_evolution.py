@@ -1,0 +1,80 @@
+"""Synthetic native-format first kick, with two positive kinetic terms."""
+from pathlib import Path
+import tempfile
+import unittest
+
+import h5py
+import numpy as np
+
+from rational_reference import solve
+from verify_bimond_evolution import evolution
+from verify_bimond_two_sector import A0_CODE, deposit, interpolate, prepare
+from analyze_qumond_spherical_reference import (
+    A0_CGS, UNITS_LENGTH_CM, UNITS_DENSITY_CGS, UNITS_TIME_S, periodic_poisson,
+)
+
+
+class FirstKick(unittest.TestCase):
+    def test_pair(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            prepare(root, Path(__file__).with_name("source_template.nml"),
+                    [("pair8", 3, True, 0)])
+            case = root/"pair8"
+            initial = np.loadtxt(case/"ic_part")
+            x, mass, types = initial[:, :3]+.5, initial[:, 6], initial[:, 7]
+            n, dt = 8, .001
+            masks = [types == tag for tag in (1, 30)]
+            densities = [deposit(x[m], mass[m], n) for m in masks]
+            solution = solve(*densities, 1/n, A0_CODE, tol=1.e-11)
+            output = case/"output_00001"
+            output.mkdir()
+            file = output/"data_00001.h5"
+            with h5py.File(file, "w") as h:
+                header = h.create_group("header").attrs
+                header.update(levelmin=3, dtnew=[0., 0., dt], dtold=np.zeros(3),
+                              time=dt, bimond_enabled=1, bimond_twin_matter=1,
+                              bimond_nr_schema=2, bimond_nr_values=[
+                                  A0_CGS, 1, 1, UNITS_LENGTH_CM, UNITS_DENSITY_CGS,
+                                  UNITS_TIME_S, 1, 0, 0, 0])
+                grid = h.create_group("amr/level_3")
+                gravity = h.create_group("gravity/level_3")
+                origin = np.indices((n//2,)*3).reshape(3, -1).T * 2
+                child = np.indices((2,)*3).reshape(3, -1).T[:, ::-1]
+                cells = tuple((origin[:, None]+child).reshape(-1, 3).T)
+                gravity["bimond_phi_difference"] = solution.difference_potential[cells]
+                total = periodic_poisson(densities[0]+densities[1], 1/n)
+                gravity["phi"] = .5*(total+solution.difference_potential)[cells]
+                gravity["bimond_phi_twin"] = .5*(total-solution.difference_potential)[cells]
+                velocity = np.zeros_like(x)
+                for mask, field, prefix, density, name in zip(
+                        masks, (solution.ordinary, solution.twin), ("f_", "bimond_f_twin_"),
+                        densities, ("ordinary", "twin")):
+                    gravity["bimond_rho_"+name] = density[cells]
+                    velocity[mask] = .5*dt*interpolate(x[mask], field)
+                    for i in range(3):
+                        gravity[prefix+str(i+1)] = field[i][cells]
+                p = h.create_group("particles")
+                p["mass"], p["ptypep"], p["identity"] = mass, types, np.arange(1, len(x)+1)
+                for i in range(3):
+                    grid[f"xg_{i+1}"] = (origin[:, i]+1)/n
+                    p[f"x_{i+1}"] = (x+dt*velocity)[:, i]
+                    p[f"v_{i+1}"] = velocity[:, i]
+            result = evolution(case, steps=1, rational=True)[0]
+            self.assertLess(result["total_momentum_relative"], 1.e-10)
+            with h5py.File(file, "r+") as h:
+                h["header"].attrs["bimond_nr_schema"] = 1
+            with self.assertRaisesRegex(ValueError, "schema"):
+                evolution(case, steps=1, rational=True)
+            with h5py.File(file, "r+") as h:
+                h["header"].attrs["bimond_nr_schema"] = 2
+                g = h["gravity/level_3"]
+                g["bimond_rho_phantom"] = np.zeros(n**3)
+            with self.assertRaisesRegex(ValueError, "phantom"):
+                evolution(case, steps=1, rational=True)
+            with h5py.File(file, "r+") as h:
+                g = h["gravity/level_3"]
+                del g["bimond_rho_phantom"]
+                g["bimond_f_twin_1"][:] *= -1
+            with self.assertRaisesRegex(ValueError, "bimond_f_twin_1"):
+                evolution(case, steps=1, rational=True)

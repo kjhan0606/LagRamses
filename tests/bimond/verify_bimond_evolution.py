@@ -11,7 +11,9 @@ import numpy as np
 from verify_bimond_two_sector import assess, interpolate
 
 
-def evolution(directory, *, steps=4, check_fields=None):
+def evolution(directory, *, steps=4, check_fields=None, rational=False):
+    if rational and (not __debug__ or check_fields is not None):
+        raise ValueError("Rational verification requires assertions and its own field check")
     initial = np.loadtxt(directory / "ic_part")
     previous_x = initial[:, :3] + 0.5
     previous_v = initial[:, 3:6]
@@ -45,6 +47,10 @@ def evolution(directory, *, steps=4, check_fields=None):
             index = np.rint(xg[:, None, :] * n + child - 1).astype(int) % n
             assert np.unique(np.ravel_multi_index(index.reshape(-1,3).T,(n,)*3)).size == n**3
             acceleration = np.zeros_like(position)
+            if rational:
+                assert np.isfinite(dt) and dt > 0 and np.isfinite(time)
+                from verify_rational_fields import check
+                field_errors = check(header, gravity, index, n, previous_x, mass, types)
             if check_fields is not None:
                 check_fields(len(errors), previous_dt, gravity, index, n)
             for tag, prefix in [(1, "f_"), (30, "bimond_f_twin_")]:
@@ -59,16 +65,20 @@ def evolution(directory, *, steps=4, check_fields=None):
         position_error = np.max(np.abs((position - expected_x + 0.5) % 1 - 0.5))
         assert velocity_error < 1e-10
         assert position_error < 1e-12
-        signed_p = np.sum(np.where(types == 1, 1, -1)[:, None] * mass[:, None] * velocity, axis=0)
+        # Equal positive kinetic coefficients require the sum of momenta.
+        weights = mass if rational else np.where(types == 1, 1, -1) * mass
+        momentum = np.sum(weights[:, None] * velocity, axis=0)
         momentum_scale = np.sum(mass * np.linalg.norm(velocity, axis=1))
-        momentum_error = np.linalg.norm(signed_p) / momentum_scale
+        momentum_error = np.linalg.norm(momentum) / momentum_scale
         assert momentum_error < 1e-2
         if directory.name.startswith("equal"):
             assert np.array_equal(position[0::2], position[1::2])
             assert np.array_equal(velocity[0::2], velocity[1::2])
         errors.append({"time": time,
                        "dt": dt, "velocity_mass_weighted_rms": float(velocity_error),
-                       "position_max": float(position_error), "signed_momentum_relative": float(momentum_error)})
+                       "position_max": float(position_error), ("total_momentum_relative" if rational else "signed_momentum_relative"): float(momentum_error)})
+        if rational:
+            errors[-1]["fields"] = field_errors
         previous_x, previous_v, previous_dt = position, velocity, dt
     return errors
 
