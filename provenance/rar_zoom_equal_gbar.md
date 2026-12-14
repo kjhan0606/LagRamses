@@ -924,8 +924,8 @@ The optional --bends argument after the revision in ddo154_reference_grid.sbatch
 samples additional rings during the existing eight disc solves. Keep the
 original three-ring outputs for both radius assignments. For the six-ring
 test use only the original CB1989 angles converted at 4.04 Mpc. The first
-two of 13 rings fall below 1 kpc. Keep the original uniform angular spacing
-on the remaining 11 rings. Apply the same tracer, speed, stride, span and
+ring alone falls below 1 kpc. Keep the original uniform angular spacing
+on the remaining 12 rings. Apply the same tracer, speed, stride, span and
 central acceleration cuts as for NGC 7793.
 
 At each tolerance report the union count and the actual intersection of
@@ -1094,3 +1094,31 @@ supplies an upper bound and an example halo. Different statistics may
 select different haloes. The dimensionless conditional_distances are
 neither measured significance levels nor classification rates. The
 original speed interval analysis retains the nonlinear log endpoints.
+
+## DDO 154 pressure support on the frozen angular pairs
+
+The archived 1749625 radius array starts at 60 arcsec (1.175 kpc).
+The 30 arcsec ring alone falls below 1 kpc. The earlier count of eleven
+in the design note was a transcription error. No selection changes.
+
+Use ddo154_pressure_bends.sbatch with the full revision. Reuse both
+contrasts at 0.05 dex and retain the empty result at 0.03 dex. The seven
+rings from 120 to 300 arcsec in steps of 30 arcsec coincide with native
+Iorio et al. samples. Convert angles at 4.04 Mpc without interpolation.
+Keep the two weight vectors, eight source and grid combinations and
+18 discrete halo assignments from Grammar 1749625. Verify the archived
+CB1989 joint minima and halo feasibility before accepting the output.
+
+Compare gravity to the Iorio circular speeds with published circular
+speed errors. Rotation speeds alone omit pressure support. Report the
+change in measured contrasts from rotation to circular speeds within
+the same reduction. Repeat with the circular speed errors on rotation
+speeds to separate changes in the central values from changes in the
+absolute error widths. Apply the CB1989 error widths to the circular
+speeds as a separate sensitivity test. Mixed errors have no statistical
+interpretation. The Iorio gas and kinematic profiles share a cube.
+A difference between CB1989 and Iorio cannot be attributed solely to
+pressure. No case measures a rejection probability.
+
+The job uses one CPU and 1 GiB for up to five minutes, reserves 16 MiB
+free, writes small tables only and does not launch a gravity solver.
