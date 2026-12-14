@@ -66,3 +66,31 @@ class BeamTransferTest(unittest.TestCase):
         compare_baseline([perturbed,row])
         self.assertIsNone(perturbed["change_from_cold_smoothed_gap_los_kms"])
         self.assertEqual(perturbed["change_from_cold_qumond_smoothed_accel_m_s2"],2.)
+
+    def test_common_systemic_velocity_with_arbitrary_radial_halo(self):
+        from ngc1744_beam_transfer import systemic_null, PROJECTION
+        rng = np.random.default_rng(1744)
+        g = rng.uniform(1.e-11,3.e-11,(2,len(RADII),11))
+        for halo in (0.,rng.uniform(0.,1.e-10,(len(RADII),1))):
+            u = np.sqrt((g+halo)*RADII[:,None]*M_PER_KPC/1.e6)*PROJECTION
+            u[1] *= -1
+            np.testing.assert_allclose(list(systemic_null(u+900,g)),[[900.,0.]]*9,atol=1.e-11)
+            u[0,6,0] += 3.
+            original = np.array(list(systemic_null(u,g)))
+            shifted = np.array(list(systemic_null(u+900,g)))
+            np.testing.assert_allclose(shifted-original,[[900.,0.]]*9,atol=1.e-11)
+            self.assertGreater(original[4,1],.01)
+            u[0,6,0] = np.nan
+            self.assertEqual(list(systemic_null(u,g)).count((None,None)),3)
+        self.assertEqual(list(systemic_null(np.zeros_like(g),g)),[(None,None)]*9)
+
+    def test_null_in_transfer(self):
+        points = np.mgrid[-240:241:5,-150:151:5].reshape(2,-1).T
+        self.planes["resolved_newton"][0] += 1.e-11
+        result = list(transfer(points,np.ones(len(points)),self.planes,"resolved",
+                               self.report,np.diag([100.,180.])))
+        nfw = [r for r in result if r["control"]=="nfw"]
+        self.assertEqual(len(nfw),9)
+        for row in nfw:
+            self.assertLess(row["control_direct_null_residual_kms"],1.e-10)
+        self.assertGreater(max(r["qumond_direct_null_residual_kms"] for r in nfw),.01)

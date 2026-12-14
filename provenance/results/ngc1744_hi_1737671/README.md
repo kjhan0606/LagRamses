@@ -164,3 +164,28 @@ is s² times `los_centered_accel_cov`. The [synthetic checks](../../tools/test_n
 compare these expressions with direct Gaussian quadrature at two noise
 amplitudes, including shared rings and a missing aperture. No observed
 velocity enters these checks.
+
+### Common systemic velocity under a centred spherical halo
+
+The [transfer calculation](../../tools/ngc1744_beam_transfer.py) now
+reports a secondary consistency check per complete triplet. For each
+opposite pair form x = u₊ − u₋ and y = x(u₊ + u₋) − R p² Δg_bar,
+converting the last term to (km/s)². Use the unsmoothed signed difference
+of the inward baryonic forces in the prescribed disc frame before taking
+any angular average. Circular balance with any centred spherical halo
+requires y = 2 v_sys x across all 33 pairs. The fitted velocity is
+(x·y)/(2 x·x). The norm of the residual divided by 2||x|| measures a
+mismatch in km/s. Adding a constant to all u shifts the fitted velocity
+by the same amount and leaves the mismatch invariant. A missing pair
+or a vanishing norm of x gives no fit. A vanishing residual in each
+triplet need not imply a common fitted velocity across triplets.
+
+The CSV includes the fitted velocity and mismatch for the direct and
+beam-smoothed predictions under each flow prescription. The latter
+compares smoothed velocities to the same intrinsic baryon field to
+expose the bias from finite resolution and uneven tracer light. The
+fit is unweighted and uses noisy velocities on both sides of the
+equation. A small norm of x can also amplify force errors. No probability
+or selection threshold is assigned. Pressure, non-circular motion,
+frame acceleration and halo asymmetry can all spoil circular balance.
+The primary signed velocity statistic and forecast are unchanged.

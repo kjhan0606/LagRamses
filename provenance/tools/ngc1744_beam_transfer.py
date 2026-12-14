@@ -10,11 +10,30 @@ from ddo52_fixed_field import dm_v2, sha256, write_csv
 from ddo52_vector_response import local_projection
 from ngc1744_beam_null import ANGLE, KPC_PER_ARCSEC, M_PER_KPC, RADII, contrasts, covariance, smooth
 from ngc1744_separation import forecast
-from ngc1744_beam_null import beam_weights
+from ngc1744_beam_null import beam_weights, PROJECTION, contrast_weights
 from ngc1744_streaming import Streaming, density_gradient
 
 
-def velocities(points,planes,morph,report,flow=None):
+def systemic_null(los, baryons):
+    """Fit one velocity zero point per triplet under a centred spherical halo."""
+    shape = (2,len(RADII),len(PROJECTION))
+    if los.shape!=shape or baryons.shape!=shape:
+        raise ValueError("Expected opposite sectors on the fixed apertures")
+    indices,_ = contrast_weights(np.log10(RADII),2)
+    d = los[0]-los[1]
+    q = RADII[:,None]*M_PER_KPC*PROJECTION**2*(baryons[0]-baryons[1])/1.e6
+    for idx in indices:
+        x = d[idx].ravel()
+        y = (d[idx]*(los[0,idx]+los[1,idx])-q[idx]).ravel()
+        norm = np.linalg.norm(x)
+        if not np.isfinite(y).all() or not 0<norm<np.inf:
+            yield None,None
+            continue
+        v = (x@y)/(2*norm**2)
+        yield float(v),float(np.linalg.norm(y-2*v*x)/(2*norm))
+
+
+def velocities(points,planes,morph,report,flow=None,*,with_baryons=False):
     xy = points*KPC_PER_ARCSEC
     n = report["mesh"]
     indices = xy.T*n/report["box_kpc"]+(n-1)/2
@@ -43,6 +62,8 @@ def velocities(points,planes,morph,report,flow=None):
         speed = flow.project(radius,force*radius*M_PER_KPC/1e6,x,y)
         speed[~interior] = np.nan
         speeds[model] = speed
+    if with_baryons:
+        return speeds,~interior,newton
     return speeds,~interior
 
 
@@ -54,7 +75,9 @@ def apertures():
 def transfer(points,flux,planes,morph,report,cov,flow=None,fields=None):
     flow = flow or Streaming(0.,0.,None)
     targets = apertures()
-    intrinsic,_ = velocities(targets.reshape(-1,2),planes,morph,report,flow)
+    intrinsic,_,baryons = velocities(targets.reshape(-1,2),planes,morph,report,flow,with_baryons=True)
+    baryons = baryons.reshape(targets.shape[:-1])
+    nulls = {}
     speeds,outside = velocities(points,planes,morph,report,flow)
     if fields is not None:
         for model,vel in speeds.items():
@@ -70,7 +93,10 @@ def transfer(points,flux,planes,morph,report,cov,flow=None,fields=None):
         missing[model] = fraction(invalid)
         los = smooth(points,flux,np.where(invalid,0.,vel),targets,cov)
         los[missing[model]>0] = np.nan
-        curves[model] = (list(contrasts(intrinsic[model].reshape(targets.shape[:-1]),0.)),
+        direct = intrinsic[model].reshape(targets.shape[:-1])
+        nulls[model] = {mode:list(systemic_null(values,baryons))
+                        for mode,values in (("direct",direct),("beam",los))}
+        curves[model] = (list(contrasts(direct,0.)),
                          list(contrasts(los,0.)))
     for control in ("nfw","local"):
         for i,(q0,q1,c0,c1) in enumerate(zip(*curves["qumond"],*curves[control],strict=True)):
@@ -90,6 +116,10 @@ def transfer(points,flux,planes,morph,report,cov,flow=None,fields=None):
                 row["intrinsic_gap_"+label] = before
                 row["smoothed_gap_"+label] = after
                 row["gap_shift_"+label] = None if before is None or after is None else after-before
+            for label,model in (("qumond","qumond"),("control",control)):
+                for mode,values in nulls[model].items():
+                    prefix = label+"_"+mode+"_"
+                    row[prefix+"implied_vsys_kms"],row[prefix+"null_residual_kms"] = values[i]
             yield row
 
 
