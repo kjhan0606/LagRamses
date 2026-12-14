@@ -40,12 +40,19 @@ export OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:?}
 python=(env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B)
 srun --ntasks=1 "${python[@]}" provenance/tools/ddo52_hi_calibration.py "$template" products "$published" \
     --seed "$seed" --scale "$scale"
-printf '%s\n' "$root/products/natural.par" > effective_parameters.txt
-srun --ntasks=1 "$exe" -p products/natural.par > barolo.log 2>&1
-srun --ntasks=1 "${python[@]}" provenance/tools/ddo52_hi_refit.py summarize products "$published" --fixed-geometry published
-srun --ntasks=1 "${python[@]}" provenance/tools/ddo52_mask_support.py products
-sha256sum revision.txt inputs.sha256 effective_parameters.txt barolo.log \
-    products/{natural.par,cube_input.json,comparison.json,comparison.csv,mask_support.csv,natural_crop.fits} \
-    products/fit/{rings_final1.txt,densprof.txt,mask.fits} > artifacts.sha256
+srun --ntasks=1 "${python[@]}" provenance/tools/ddo52_mask_pair.py prepare products relaxed
+sha256sum products/natural_crop.fits products/cube_input.json > injected.sha256
+for dir in products relaxed; do
+    printf '%s\n' "$root/$dir/natural.par" >> effective_parameters.txt
+    srun --ntasks=1 "$exe" -p "$dir/natural.par" > "$dir/barolo.log" 2>&1
+    sha256sum --check injected.sha256
+    srun --ntasks=1 "${python[@]}" provenance/tools/ddo52_hi_refit.py summarize "$dir" "$published" --fixed-geometry published
+    srun --ntasks=1 "${python[@]}" provenance/tools/ddo52_mask_support.py "$dir"
+done
+srun --ntasks=1 "${python[@]}" provenance/tools/ddo52_mask_pair.py compare products relaxed > paired.json
+sha256sum revision.txt inputs.sha256 effective_parameters.txt injected.sha256 paired.json \
+    products/{cube_input.json,natural_crop.fits} \
+    {products,relaxed}/{natural.par,barolo.log,comparison.json,comparison.csv,mask_support.csv} \
+    {products,relaxed}/fit/{rings_final1.txt,densprof.txt,mask.fits} > artifacts.sha256
 sha256sum --check --status artifacts.sha256
 printf 'DDO52_CALIBRATION_COMPLETE\n' > COMPLETE
