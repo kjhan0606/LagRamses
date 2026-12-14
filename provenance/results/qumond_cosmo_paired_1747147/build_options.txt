@@ -1,0 +1,6 @@
+NVECTOR=32
+HDF5=1
+USE_FFTW=1
+USE_CUDA=0
+SNRT=0
+SNRT_MODOBJ=dust_pah_atomization.o dust_pah_hydrogen.o dust_pah_live_model.o dust_pah_radiation.o dust_stochastic.o snrt_dust_contract.o snrt_dust_ir.o snrt_moving_scatter.o
