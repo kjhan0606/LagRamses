@@ -45,7 +45,7 @@ if [[ $# == 1 ]]; then
     manifests+=(kinematic.sha256)
 fi
 if [[ ${1:-} == --response ]]; then
-    for name in ddo154_response ngc2403_external_halo ngc2403_cpu512_radial_holdout; do
+    for name in ddo154_response ddo154_projection_check ngc2403_external_halo ngc2403_cpu512_radial_holdout; do
         git -C "$repo" show "$revision:provenance/tools/$name.py" > "$name.py"
     done
     git -C "$repo" show "$revision:provenance/results/ddo154_force_grid_1749741/profile.json" > profile.json

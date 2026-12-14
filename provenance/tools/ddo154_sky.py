@@ -172,8 +172,12 @@ def run(folder,moments=False,transfer=False):
                             axis = np.sin(np.radians(67.9))*u[common]/r[common]
                             rows[-1]["response"] = compare(forces,rows[-1]["height_kpc"],mapping,
                                                            pair[0],rings,axis)
-    return dict(scope="Shared VLA data. Projected H I in solar masses per square pc. No likelihood.",
+    report = dict(scope="Shared VLA data. Projected H I in solar masses per square pc. No likelihood.",
                 support_pixels=int(support.sum()),common_pixels=int(common.sum()),cases=rows)
+    if transfer:
+        from ddo154_projection_check import audit
+        report["bend_check"] = audit(rows,forces[1],MAPS)
+    return report
 
 
 if __name__=="__main__":

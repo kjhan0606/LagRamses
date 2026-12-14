@@ -1518,3 +1518,43 @@ define a diagnostic only. The beam correlates residuals. The cylindrical
 velocity assumption neglects vertical shear and the pressure term
 is shared with the observed tracer. No independent likelihood or
 cosmological halo prediction is available from this check.
+
+### Smooth controls before interpreting DDO 154 projected bends
+
+Astra review of cd4b20a called for an injection with zero intrinsic
+bends. A velocity transfer matrix is linear in speed, whereas the
+balanced bends act on log acceleration. A smooth difference can
+therefore produce a projected contrast. The response mode applies
+two controls without using observed speeds to select a control.
+
+1. Fit a quadratic to twice the log10 QUMOND to NFW speed ratio in
+   log10 angular radius with equal weights on all twelve nodes.
+   Replace only the ratio and preserve the geometric mean speed
+   pointwise. The intrinsic difference in both bends must vanish.
+2. Fit each log speed separately in the same basis. Both intrinsic
+   bends must vanish for each smooth speed. Record each apparent
+   bend and the difference. Both controls pass through the same
+   interpolation, beam, footprint and harmonic fit as the models.
+   In the pressure branch smooth the streaming speeds after drift.
+
+The bend_check section keeps 96 matched comparisons separate by beam,
+geometry, height, pressure choice and nominal halo anchor. Each row
+uses both sky samplings and four force grids. The reference uses
+0.75 arcsec, 64 kpc and 1024 cells per side. For each bend orient the
+apparent QUMOND minus NFW difference by the sign at the reference.
+Subtract the larger absolute projected difference of the two controls
+at each setting. Take the minimum remaining margin across eight
+settings. A sign reversal fails the screen.
+
+Require the margin to exceed the largest measured absolute shift of
+the apparent difference plus 1e-11 dex for roundoff. Compare sky steps
+on every grid. At fine sky sampling compare 512 to 1024 cells at
+64 kpc and 64 to 128 kpc at fixed 0.125 kpc spacing. Report 256 to
+512 separately. The shifts cannot bound continuum errors. A pass
+only describes the named numerical settings and smooth controls.
+Retain both bend components and all failed configurations.
+
+Astra also flagged the common pressure correction and unknown channel
+mask covariance. A joint observational error model still requires
+thickness-dependent drift and a mock H I cube reduced like the data.
+The screen cannot rank gravity models or establish detection.
