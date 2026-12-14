@@ -79,10 +79,13 @@ class Kernel(unittest.TestCase):
         # Load the exact algebraic diagnostic, without initializing a CAMB cosmology.
         path = Path(os.environ["BIMOND_LAGCAMB"])/"camb/bimond_history.py"
         source = path.read_bytes()
-        self.assertEqual(hashlib.sha256(source).hexdigest(),
-                         "fc7f5306505d55b6eceb1bcbed4d206b611d751374f9ebd95ba7d8cb7795f64c")
+        digest = hashlib.sha256(source).hexdigest()
+        current = "3834606a6859b721fc42972075de8809503ccb263ede6e792da1cb380a0f5aec"
+        self.assertIn(digest, (current,"fc7f5306505d55b6eceb1bcbed4d206b611d751374f9ebd95ba7d8cb7795f64c"))
         history = types.ModuleType("lagcamb_flux")
         exec(compile(source,str(path),"exec"),history.__dict__)
+        if digest == current:
+            self.common_counts(history)
         n = 8
         # A half-period antisymmetric face flux fixes the integration
         # constant in the periodic plane problem. Avoid zero-gradient faces.
@@ -110,3 +113,27 @@ class Kernel(unittest.TestCase):
                 faces = np.moveaxis(n*(np.roll(potential,-1,axis)-potential)/a0,axis,0)
                 np.testing.assert_allclose(faces,np.broadcast_to(expected[:,k,None,None],faces.shape),
                                            rtol=5.e-8,atol=1.e-11)
+
+    def common_counts(self, history):
+        # Kinematic fixture, not an on-shell perturbation or a cosmological transfer.
+        mp = history.mp
+        state = mp.zeros(12,1)
+        state[0],state[2],state[3],state[5] = 2,1,-1,7
+        zero = mp.zeros(1,1)
+        rows = history.ordinary_volume_rows(state,mp.matrix([1]),zero,zero,5)
+        shape = np.cos(2*np.pi*(np.arange(8)+.5)/8)
+        def cube(amplitude):
+            return np.broadcast_to((1+.001*float(amplitude)*shape)[:,None,None],(8,)*3)
+        ordinary = cube(rows["ordinary_count"][0])
+        twin = cube(rows["twin_count"][0])
+        phi,d = self.kernel("shared",ordinary,twin,1.)
+        np.testing.assert_array_equal(d,0.)
+        self.assertGreater(np.ptp(phi),0.)
+        # Naively depositing proper contrasts creates an artificial difference.
+        wrong = cube(state[5]-2*state[2]-state[3])
+        np.testing.assert_allclose((ordinary-wrong)[:,0,0],
+                                   .001*float(rows["proper_minus_count_difference"][0])*shape,atol=3e-16,rtol=0)
+        _,spurious = self.kernel("proper",ordinary,wrong,1.)
+        self.assertGreater(np.ptp(spurious),0.)
+        _,swapped = self.kernel("swapped",wrong,ordinary,1.)
+        np.testing.assert_allclose(swapped,-spurious,atol=1e-11,rtol=1e-8)

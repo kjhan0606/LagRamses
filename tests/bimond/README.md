@@ -224,3 +224,28 @@ cosmological initial conditions. The ordinary dust basis response
 alone lacks a twin matter current, a physical primordial mode and
 a stable scalar history. No archived scalar checkpoint enters the
 particle reader.
+
+### Shared spatial volume and false differential forces
+
+The same test also accepts lagCAMB revision
+[de381a1](https://github.com/kjhan0606/lagCAMB/blob/de381a1283375d62f53b93f1f861c0c4487bb42c/fortran/tests/bimond_coupled_twin.md).
+Only the newer pinned source runs the common_counts fixture. The original
+revision remains available for reproducing the static flux test alone.
+
+For equal background coordinate masses, prescribe ordinary and twin
+number contrast amplitudes of 7 in the original chart and spatial
+volume perturbations of 6 and 1. Multiply all amplitudes by 0.001.
+The common transformation subtracts 6 from both counts. The two
+normalized grid densities are then identical and nonuniform. The
+compiled positive-EH solver must return a varying common potential
+and exactly zero difference potential. Depositing the two proper
+contrasts (1 and 6) instead gives a spurious source of amplitude
+−0.005. The negative control requires a nonconstant difference
+potential and sign reversal under sector exchange.
+
+The fixture identifies phases on a unit periodic box. The k in the
+synthetic lagCAMB row only enters a velocity transformation with zero
+rates. No length, time or acceleration conversion is implied. This
+exercise checks input semantics in a manufactured static limit.
+It does not establish the relativistic subhorizon matching, temporal
+gauge, initial velocity normalization or stability of the scalar modes.
