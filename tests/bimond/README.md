@@ -449,3 +449,21 @@ with the high precision calculation. A large difference can indicate
 loss of precision or a handoff error. A compared status records
 execution only. The diagnostic depends on supplied linear maps at k=10
 and does not implement a nonlinear solver or generate initial conditions.
+
+### Compiled linear chart step
+
+The standalone [Fortran routine](../../patch/lagRamses/bimond_chart.f90)
+transports one 12-component column at a time in double precision.
+The lagCAMB diagnostic supplies the transition and force readout.
+The Fortran routine converts the input state to the ordinary chart,
+multiplies by the transition, evaluates both forces and converts back.
+No measured intermediate state or force enters the second step.
+The NumPy path instead transforms both matrices before applying them.
+
+Run compiled_chart.py coupled.json ./chart.so with the shared object
+built from bimond_chart.f90. Compare all twelve coordinates and two
+forces with NumPy and six endpoint rows with lagCAMB. Scaled norms
+divide by the larger of one and the reference row norm after unit
+conversion. Report unresolved branches separately. The kernel does
+not select physical modes, replace the nonlinear Poisson equation,
+add a new particle kick or enable the cosmological BIMOND namelist.

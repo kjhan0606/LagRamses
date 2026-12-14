@@ -29,7 +29,7 @@ def scales(a, k):
     return unit, d
 
 
-def branch(case, k):
+def branch(case, k, advance=None):
     result = case["chart_transport"]
     if result["status"] in ("unresolved_fundamental","unresolved_chart","dependent_currents"):
         return dict(branch=case["branch"], status=result["status"], epoch=result["epoch"])
@@ -47,6 +47,7 @@ def branch(case, k):
     # Initial lagCAMB fundamental matrix is the identity in BASIS order.
     state = array(np.vstack((first["displacement"], first["drift"],
                              np.eye(12)[[BASIS.index(x) for x in names[4:]]])), (12,12))
+    compiled = state.copy()
     steps = []
     for step, s in zip(result["steps"], samples[1:], strict=True):
         unit, d = scales(float(s["scale_factor"]), k)
@@ -69,15 +70,31 @@ def branch(case, k):
                           drift_error=difference[2:4].tolist(), acceleration_error=difference[4:].tolist(),
                           scaled_row_errors=error.tolist(), high_precision_errors=reference.tolist(),
                           max_abs_error_difference=float(np.max(abs(error-reference)))))
+        if advance is not None:
+            compiled, acc = advance(float(samples[step["epoch"]-1]["scale_factor"]),unit.a,k,
+                                    step["transition"],step["force_from_state"],compiled)
+            rows = np.vstack((compiled,acc))
+            expected = np.vstack((state,force))
+            divisor = np.r_[d,np.full(2,unit.dtau**2/unit.box_z)]
+            delta = (rows-expected)/divisor[:,None]
+            relative = np.linalg.norm(delta,axis=1)/np.maximum(1.,np.linalg.norm(expected/divisor[:,None],axis=1))
+            compiled_gap = (np.vstack((compiled[:4],acc))-observed)/factor[:,None]
+            compiled_error = np.linalg.norm(compiled_gap,axis=1)/np.maximum(
+                1.,np.linalg.norm(observed/factor[:,None],axis=1))
+            if not np.isfinite(relative).all() or not np.isfinite(compiled_error).all():
+                raise ValueError("Nonfinite compiled comparison")
+            steps[-1]["fortran_endpoint_scaled_errors"] = compiled_error.tolist()
+            steps[-1]["fortran_vs_numpy_scaled_rows"] = relative.tolist()
+            steps[-1]["fortran_max_scaled_difference"] = float(relative.max())
         previous = d
     return dict(branch=case["branch"], status="compared", coordinates=names, steps=steps)
 
 
-def compare(report):
+def compare(report, advance=None):
     if (report["basis"]!=BASIS or report["k"]!=10 or report["physical_transfer_functions"] is not False
             or report["primordial_initial_modes"] is not False or [c["branch"] for c in report["cases"]]!=[1,-1]):
         raise ValueError("Require the two coupled diagnostic branches at k=10")
-    return dict(cases=[branch(c,report["k"]) for c in report["cases"]], basis=BASIS, error_order=ORDER,
+    return dict(cases=[branch(c,report["k"],advance) for c in report["cases"]], basis=BASIS, error_order=ORDER,
                 physical_transfer_functions=False, primordial_initial_modes=False,
                 errors="propagated minus reference, ordinary then twin", dtau_per_code_time="a^2")
 
