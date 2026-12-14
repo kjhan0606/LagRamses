@@ -6,7 +6,7 @@ import numpy as np
 
 from ddo154_hi_force import write_csv
 from ddo52_fixed_field import (A0_CGS, AZIMUTH_SELECTIONS, PRIMARY, REDUCTIONS, RESULTS,
-                              UNITS_TIME_S, density_reference, disc_plane_force_components,
+                              UNITS_TIME_S, azimuthal_medians, density_reference, disc_plane_force_components,
                               discrete_reference, sha256)
 from ddo52_local_response import MESHES
 from ddo52_vector_response import responses
@@ -23,6 +23,27 @@ def sample(path, masses, source, mesh, radii):
     inward, tangent = disc_plane_force_components(newton, radii, source, nphi=COUNTS[-1])
     field, _ = disc_plane_force_components(qumond, radii, source, nphi=COUNTS[-1])
     return tuple(a * factor for a in (inward, tangent, field))
+
+
+def sector_bound(baryons, field):
+    """Minimise the maximum absolute sector error over inward halo accelerations."""
+    b, q = np.asarray(baryons), np.asarray(field)
+    if b.shape != q.shape or b.ndim != 2 or b.shape[0] != 2 or not np.isfinite([b, q]).all():
+        raise ValueError("Expected two finite sector medians per ring")
+    excess = q - b
+    halo = np.maximum(0., excess.mean(axis=0))
+    return excess[0] - excess[1], halo, np.max(np.abs(excess - halo), axis=0)
+
+
+def sector_rows(arrays):
+    for count in COUNTS:
+        step = COUNTS[-1] // count
+        b, q = [azimuthal_medians(a[:, ::step])[1:] for a in (arrays[0], arrays[2])]
+        gap, halo, error = sector_bound(b, q)
+        for j, radius in enumerate(PRIMARY):
+            yield dict(nphi=count, angle_arcsec=radius,
+                       baryon_diff_m_s2=b[0,j]-b[1,j], qumond_diff_m_s2=q[0,j]-q[1,j],
+                       excess_diff_m_s2=gap[j], best_halo_m_s2=halo[j], min_max_error_m_s2=error[j])
 
 
 def sweep(arrays):
@@ -68,13 +89,15 @@ def run(output, inputs, mass_map):
         raise ValueError("Expected Grammar 1746290")
     metadata, source, _, angles, radii, primary = inputs
     np.testing.assert_array_equal(angles[primary], PRIMARY)
-    rows = []
+    rows, sectors = [], []
     for weighting in REDUCTIONS:
         path, stars, gas = mass_map(metadata, weighting)
         for mesh in MESHES:
             arrays = sample(path, [stars, gas], source, mesh, radii[primary])
             rows.extend(dict(weighting=weighting, mesh=mesh, **row) for row in sweep(arrays))
+            sectors.extend(dict(weighting=weighting, mesh=mesh, **r) for r in sector_rows(arrays))
     with BASE.open() as stream:
         drift = summarize(rows, list(csv.DictReader(stream)))
+    write_csv(output / "sector_bounds.csv", sectors)
     write_csv(output / "vector_grid.csv", rows)
     write_csv(output / "vector_drift.csv", drift)
