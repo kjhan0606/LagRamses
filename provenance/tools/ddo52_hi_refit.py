@@ -195,12 +195,11 @@ def pressure_support(radii, density, dispersion):
     )
 
 
-def summarize(out, published_archive):
-    fit = out / "fit"
+def read_fit_stage(path):
     # The pinned fitter omits failed rings. Preserve their positions instead
     # of accepting the unphysical optimizer values in optional BADOUT rows.
     fitted = {}
-    with (fit / "rings_final2.txt").open() as rings_file:
+    with path.open() as rings_file:
         for row in rings_file:
             if not row.strip() or row.startswith("#"):
                 continue
@@ -212,6 +211,16 @@ def summarize(out, published_archive):
     speed, dispersion, inc, pa = np.array([fitted.get(radius, [np.nan]*4) for radius in angles]).T
     good = np.isfinite(speed) & (speed > 0) & np.isfinite(dispersion) & (dispersion > 0)
     good &= np.isfinite(inc) & (inc > 0) & (inc < 90) & np.isfinite(pa)
+    return speed, dispersion, inc, pa, good
+
+
+def summarize(out, published_archive):
+    fit = out / "fit"
+    angles = RADII
+    # 3DBarolo 1.8 regularizes the first-stage geometry across all radii.
+    # A missing first-stage row can therefore affect other recovered rings.
+    _, _, initial_inc, initial_pa, initial_good = read_fit_stage(fit / "rings_final1.txt")
+    speed, dispersion, inc, pa, good = read_fit_stage(fit / "rings_final2.txt")
     if good.any() and np.any(np.ptp(np.stack([inc[good], pa[good]]), axis=1) > 0.002):
         raise ValueError("The second-stage geometry is not constant")
     speed[~good] = np.nan
@@ -222,7 +231,8 @@ def summarize(out, published_archive):
 
     using_published_drift = np.hypot(speed, published[:, 4])
     fields = {
-        "radius_arcsec": angles, "usable_refit": good,
+        "radius_arcsec": angles, "usable_first_stage": initial_good, "usable_refit": good,
+        "inc_first_stage_deg": initial_inc, "pa_first_stage_deg": initial_pa,
         "vrot_refit_km_s": speed, "dispersion_refit_km_s": dispersion,
         "inc_refit_deg": inc, "pa_refit_deg": pa, "vrot_published_km_s": published[:, 2],
         "vrot_published_sigma_km_s": published[:, 3], "dispersion_published_km_s": published[:, 8],
@@ -268,7 +278,9 @@ def summarize(out, published_archive):
     delta_rotation = speed[good] - published[good, 2]
     report = dict(
         primary_arcsec=list(PRIMARY), primary_curvature_dex=curvature, pressure_fit=pressure_fit,
+        failed_first_stage_arcsec=angles[~initial_good].tolist(),
         failed_refit_arcsec=angles[~good].tolist(),
+        complete_two_stage_recovery=bool(initial_good.all() and good.all()),
         pressure_fit_to_published_inputs=released_pressure,
         max_abs_rotation_difference_km_s=float(np.max(np.abs(delta_rotation))) if good.any() else None,
         rms_rotation_difference_km_s=float(np.sqrt(np.mean(delta_rotation**2))) if good.any() else None,
