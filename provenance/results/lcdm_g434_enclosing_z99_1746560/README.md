@@ -556,3 +556,29 @@ A small FFT pitch cannot restore lost hydrodynamic structure. The
 levels, periodic seams, gas volume, stellar and sink masses, exclusion
 of CDM from both baryonic fields and the absolute acceleration of a
 single discrete mode. No evolved Group 434 snapshot enters the tests.
+
+### Matched cutout and native force check
+
+Run [the comparison](../../tools/rar_zoom_cutout_compare.py) with the
+same arguments as the source extraction tool on a verified Newtonian
+hydro snapshot with CDM and saved gravity. Use at least three radii and
+a base mesh no wider than half the parent box. Budget memory for twice
+the input mesh along each axis. The wider cube doubles the side length at
+fixed pitch. The finer cube halves the pitch at fixed boundaries and
+checks every component mass. Both use the original coarse anchor.
+
+The native measurement uses the containing leaf at each position,
+including the centre. The reconstructed fields use trilinear sampling.
+The angular RMS and peak absolute deviations therefore include sampling
+differences. Inspect centre hits, shared leaves and native cell widths.
+For strides 1, 2 and 4, subtract the line through the flanking log
+accelerations in log radius from the middle log acceleration. The gap is
+the QUMOND contrast minus the reconstructed total Newtonian contrast.
+The two shifts are changes in this gap relative to the base cube.
+The sign flag requires agreement across all three cubes and all three
+substitutions of native gravity for reconstructed total gravity.
+A nonpositive median invalidates the affected log contrast. Inspect
+the smallest absolute gap in dex even when signs agree. Tiny gaps can
+retain their sign by chance. The sign flag measures neither significance
+nor convergence of the underlying hydrodynamic simulation. Verify the
+parent gravity law separately from the run record.

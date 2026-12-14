@@ -97,12 +97,15 @@ def deposit(grid, xyz, mass, start, level):
     return float(m.sum())
 
 
-def extract(snapshot, center, level, n):
+def extract(snapshot, center, level, n, *, anchor_level=None):
     center = np.asarray(center,float)
     if (center.shape!=(3,) or not np.all((0<=center)&(center<1))
             or not 1<=level<=22 or not 8<=n<=2**level or n%2):
         raise ValueError("Invalid cutout geometry")
-    start = np.rint(center*2**level).astype(int)-n//2
+    anchor = level if anchor_level is None else anchor_level
+    if not 1<=anchor<=level:
+        raise ValueError("Invalid anchor level")
+    start = np.rint(center*2**anchor).astype(int)*2**(level-anchor)-n//2
     with h5py.File(snapshot,"r") as h:
         a,box,h0,om,length,boundary = (float(np.asarray(h["header"].attrs[k]).item())
             for k in ("aexp","boxlen_ini","h0","omega_m","boxlen","nboundary"))
@@ -144,6 +147,7 @@ def extract(snapshot, center, level, n):
         [budget["gas"]+budget["stars"]+budget["black_holes"],budget["cdm"]],rtol=1e-11,atol=0)
     return baryons*units.mass_msun,cdm*units.mass_msun,dict(
         snapshot=str(snapshot.resolve()),scale_factor=a,unit_source=units.source,
+        start=start.tolist(),physical_box_kpc=units.box_kpc,time_seconds=units.time_seconds,
         center_box=center.tolist(),center_grid=(center*2**level-start-.5).tolist(),
         cell_kpc=units.box_kpc/2**level,level=level,mesh=n,domain_sink_proxies_excluded=proxies,
         mass_msun={key:val*units.mass_msun for key,val in budget.items()})

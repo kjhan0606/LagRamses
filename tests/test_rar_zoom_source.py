@@ -81,3 +81,49 @@ class ZoomSource(unittest.TestCase):
         measured = a["baryon"]["inward_m_s2"][0][0]*src.M_PER_KPC/1.e6
         self.assertAlmostEqual(measured/expected,1.,delta=5.e-5)
         np.testing.assert_allclose(b["halo"]["inward_m_s2"],3*np.array(a["baryon"]["inward_m_s2"]),atol=1.e-25)
+
+    def test_native_sampling_and_aligned_refinement(self):
+        from rar_zoom_cutout_compare import compare
+        # Rounding at level 5 alone would move the cutout by one fine cell.
+        args = (self.path, [.52]*3, 4, 8, [.2,.4,.6,.8,1.2], [0,0,1], [1,0,0])
+        with self.assertRaisesRegex(ValueError, "No CDM"):
+            compare(*args)
+        with h5py.File(self.path,"a") as h:
+            for d in (1,2,3):
+                h[f"particles/x_{d}"][1] = .53
+        out = compare(*args)
+        json.dumps(out, allow_nan=False)
+        cases = out["cases"]
+        self.assertEqual(cases["fine"]["source"]["start"], [8]*3)
+        self.assertGreater(cases["base"]["source"]["mass_msun"]["cdm"], 0.)
+        self.assertGreater(cases["wide"]["source"]["mass_msun"]["cdm"], 0.)
+        parent = out["native"]
+        seconds = src.physical_units(self.path,1.,.008,100.,.315).time_seconds
+        # +x ray at 1.2 kpc crosses one native cell from the centre.
+        self.assertAlmostEqual(parent["inward_m_s2"][-1][0]*seconds**2/src.M_PER_KPC, 1.)
+        self.assertGreater(parent["center_hits"][0], 0)
+        self.assertFalse(out["bends"][0]["disjoint_native_rings_and_center"])
+        self.assertEqual(len(out["bends"]), 4)
+        delta = np.asarray(cases["fine"]["fields"]["halo"]["inward_m_s2"])-parent["inward_m_s2"]
+        np.testing.assert_allclose(cases["fine"]["halo_minus_native_m_s2"]["peak_abs"],
+                                   abs(delta).max(axis=1), atol=0)
+
+    def test_bend_sign_and_nonpositive_mask(self):
+        from rar_zoom_cutout_compare import bends
+        r = [1.,2.,4.]
+        def profile(middle):
+            return dict(median_m_s2=[1.,middle,16.])
+        parent = dict(profile(4), center_hits=[0]*3, support=[dict(radii_kpc=r,disjoint_rings=True)])
+        cases = {k:dict(fields=dict(qumond=profile(m),halo=profile(4)))
+                 for k,m in zip(("base","wide","fine"),(8,16,2))}
+        def read():
+            return next(bends(r,parent,cases))
+        self.assertAlmostEqual(read()["larger_box_shift_dex"],np.log10(2))
+        self.assertAlmostEqual(read()["finer_pitch_shift_dex"],-np.log10(4))
+        self.assertFalse(read()["same_nonzero_gap_sign"])
+        cases["fine"]["fields"]["qumond"] = profile(8)
+        self.assertTrue(read()["same_nonzero_gap_sign"])
+        parent.update(profile(10))
+        self.assertFalse(read()["same_nonzero_gap_sign"])
+        parent.update(profile(0))
+        self.assertIsNone(read()["same_nonzero_gap_sign"])
