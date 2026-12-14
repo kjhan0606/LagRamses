@@ -26,12 +26,13 @@ def stage_fixture(run):
     ijk = np.indices((size,) * 3)
     angles = np.pi / 2 * ijk
     delta = .125 * np.cos(angles[1])
+    gas_delta = -.0625 * np.sin(angles[0])
     velocity_x, velocity_z = .25 * np.sin(angles[0]), -.5 * np.sin(angles[2])
 
     ic = run / "ic"
     ic.mkdir()
     header = HEADER.pack(size, size, size, dx_mpc, 0., 0., 0., redshift_scale, omega_m, 1.-omega_m, h0, omega_b)
-    for name, values in (("deltac", delta), ("velcx", velocity_x), ("velcy", np.zeros_like(delta)), ("velcz", velocity_z)):
+    for name, values in (("deltab", gas_delta), ("deltac", delta), ("velcx", velocity_x), ("velcy", np.zeros_like(delta)), ("velcz", velocity_z)):
         with (ic / f"ic_{name}").open("wb") as handle:
             handle.write(record(header))
             for plane in values.T.astype("<f4"):
@@ -58,6 +59,8 @@ def stage_fixture(run):
         amr["son_flag"] = np.zeros(size**3, dtype=int)
         for axis in range(3):
             amr[f"xg_{axis+1}"] = (parents[:, axis] + .5) / (size // 2)
+        hydro = handle.create_group("hydro/level_3")
+        hydro["uold_1"] = (omega_b / omega_m * (1 + gas_delta))[ordered]
         gravity = handle.create_group("gravity/level_3")
         wave = amplitude * np.exp(1j * (phase + .375))
         gravity["psi_re"], gravity["psi_im"] = wave.real[ordered], wave.imag[ordered]
@@ -89,6 +92,31 @@ class NativeGraficPhaseTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Wrong signed FDM phase"):
                 native_readback(run, mass)
 
+
+    def test_mixed_density_rejects_wrong_gas_at_fixed_mass(self):
+        with tempfile.TemporaryDirectory() as directory:
+            run = Path(directory)
+            path, mass = stage_fixture(run)
+            summary = native_readback(run, mass, mixed=True)["initial_density"]
+            self.assertAlmostEqual(summary["gas_mean"], .2)
+            self.assertAlmostEqual(summary["wave_mean"], .8)
+            self.assertAlmostEqual(summary["total_mean"], 1.)
+            with h5py.File(path, "r+") as handle:
+                gas = handle["hydro/level_3/uold_1"]
+                gas[:] = np.roll(gas[:], 1)
+            with self.assertRaises(AssertionError):
+                native_readback(run, mass, mixed=True)
+
+    def test_mixed_generator_separates_modes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            run = Path(directory)
+            prepare(run, mixed=True)
+            gas, wave, legacy = [read_grafic(run / "ic" / name)[1]
+                                 for name in ("ic_deltab", "ic_deltac", "ic_delta")]
+            fb = .0493017 / .315
+            np.testing.assert_allclose(legacy, fb * gas + (1 - fb) * wave, atol=5e-9)
+            self.assertEqual(np.argmax(abs(np.fft.rfft(gas[0, :, 0]))), 2)
+            self.assertEqual(np.argmax(abs(np.fft.rfft(wave[:, 0, 0]))), 3)
 
     def test_native_stage_writes_legacy_and_two_fluid_fields(self):
         with tempfile.TemporaryDirectory() as directory:

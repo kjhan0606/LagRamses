@@ -13,6 +13,12 @@ umask 077
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 revision=${1:?Pass the full RAR analysis revision}
+fixture=()
+case "${2:-}" in
+    "") ;;
+    --mixed) fixture=(--mixed) ;;
+    *) echo "Expected optional --mixed" >&2; exit 2 ;;
+esac
 build=$base/runs/qumond_cosmo_step_1607453
 binary=$build/source/bin/ramses_final3d
 binary_revision=a7edc4a242ef15f7f5792726494034b240dedde2
@@ -59,7 +65,7 @@ export I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
 unset RAR_QUMOND_STAGE_HISTORY RAR_QUMOND_COMPOSITE_PUBLISH RAR_QUMOND_COMPOSITE_EVOLVE RAR_QUMOND_COMPOSITE_REGRID
 python=/home/kjhan/miniconda3/bin/python
-env -u LD_LIBRARY_PATH "$python" -B tests/prepare_fdm_grafic_phase.py "$root"
+env -u LD_LIBRARY_PATH "$python" -B tests/prepare_fdm_grafic_phase.py "$root" "${fixture[@]}"
 sha256sum -c --status executable.sha256
 sha256sum effective.nml ic/ic_* > inputs.sha256
 srun --mpi=pmi2 --ntasks=1 --cpu-bind=cores ./ramses_final3d effective.nml > run.log 2>&1
@@ -74,7 +80,10 @@ test "$(find . -maxdepth 1 -type d -name 'output_[0-9]*' | wc -l)" -eq 1
 test -z "$(find . -maxdepth 1 -type d -name 'backup_[0-9]*' -print -quit)"
 test -f output_00001/COMPLETE
 test "$(stat -c %s output_00001/data_00001.h5)" -le "$((32*1024**2))"
-env -u LD_LIBRARY_PATH "$python" -B tests/check_fdm_grafic_phase.py "$root" 1e-22 --mode 1 0 0 --mode 0 0 8 --velocity-bands > summary.json
+env -u LD_LIBRARY_PATH "$python" -B tests/check_fdm_grafic_phase.py "$root" 1e-22 --mode 1 0 0 --mode 0 0 8 --velocity-bands "${fixture[@]}" > summary.json
 sha256sum -c --status inputs.sha256
 sha256sum run.log summary.json output_00001/{info_00001.txt,data_00001.h5} > results.sha256
+if (( ${#fixture[@]} )); then
+    grep -Fq '"initial_density"' summary.json
+fi
 printf 'FDM_SIGNED_PHASE_VERIFIED\n' > COMPLETE

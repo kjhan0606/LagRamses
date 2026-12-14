@@ -153,7 +153,7 @@ def velocity_bands(wave, velocity, phase, dx, hbar_code):
     return records
 
 
-def native_readback(run, axion_mass_ev, *, modes=(), report_bands=False):
+def native_readback(run, axion_mass_ev, *, modes=(), report_bands=False, mixed=False):
     if not np.isfinite(axion_mass_ev) or axion_mass_ev <= 0:
         raise ValueError("Expected a positive axion mass in eV")
     output = run / "output_00001"
@@ -197,6 +197,29 @@ def native_readback(run, axion_mass_ev, *, modes=(), report_bands=False):
     density = (1 - omega_b / omega_m) * (1 + delta)
     wave = cube[0] + 1j * cube[1]
     report = phase_metrics(wave, density, phase)
+    if mixed:
+        gas_header, gas_delta = read_grafic(run / "ic/ic_deltab")
+        if gas_header != header or np.any(gas_delta <= -1):
+            raise ValueError("Invalid gas density or mismatched GRAFIC header")
+        contrasts = np.stack([gas_delta.ravel(), delta.ravel()])
+        if np.linalg.matrix_rank(contrasts - contrasts.mean(axis=1, keepdims=True)) != 2:
+            raise ValueError("Need independent gas and wave density perturbations")
+        hydro, _, _, _ = read_uniform_gravity_fields(path, ("uold_1",), group="hydro")
+        gas = hydro[0]
+        gas_ref = (omega_b / omega_m) * (1 + gas_delta)
+        # The hydro reader may stage the scaled field in single precision.
+        np.testing.assert_allclose(gas, gas_ref, rtol=5e-7, atol=0.)
+        total = gas + abs(wave)**2
+        target = gas_ref + density
+        np.testing.assert_allclose(target.mean(), 1., rtol=0., atol=1e-7)
+        residual = np.linalg.norm(total - target) / np.linalg.norm(target - target.mean())
+        if not np.isfinite(residual) or residual > 1e-5:
+            raise ValueError("Incorrect combined density contrast")
+        report["initial_density"] = dict(
+            gas_mean=float(gas.mean()), wave_mean=float(np.mean(abs(wave)**2)),
+            total_mean=float(total.mean()), combined_error_over_contrast_l2=float(residual),
+            maximum_gas_relative_error=float(np.max(abs(gas / gas_ref - 1))),
+        )
     if modes:
         report["velocity_modes"] = mode_readback(wave, velocity_code, phase, box / size, hbar_code, modes)
     if report_bands:
@@ -210,6 +233,7 @@ if __name__ == "__main__":
     parser.add_argument("axion_mass_ev", type=float)
     parser.add_argument("--mode", type=int, nargs=3, action="append", default=[])
     parser.add_argument("--velocity-bands", action="store_true", help="Also measure signed velocity and power in Fourier shells")
+    parser.add_argument("--mixed", action="store_true", help="Check independent gas and wave densities")
     args = parser.parse_args()
-    report = native_readback(args.run, args.axion_mass_ev, modes=args.mode, report_bands=args.velocity_bands)
+    report = native_readback(args.run, args.axion_mass_ev, modes=args.mode, report_bands=args.velocity_bands, mixed=args.mixed)
     print(json.dumps(report, indent=2, allow_nan=False))

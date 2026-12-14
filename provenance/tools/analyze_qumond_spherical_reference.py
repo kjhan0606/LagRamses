@@ -24,7 +24,7 @@ A0_CGS = 1.2e-8
 FOURPI = 4.0 * math.pi
 
 
-def read_uniform_gravity_fields(path: Path, names: tuple[str, ...], *, coordinates=False):
+def read_uniform_gravity_fields(path: Path, names: tuple[str, ...], *, coordinates=False, group="gravity"):
     """Read named cell-centred fields in Cartesian order using the saved oct centres."""
     with h5py.File(path, "r") as handle:
         header = handle["header"].attrs
@@ -37,7 +37,7 @@ def read_uniform_gravity_fields(path: Path, names: tuple[str, ...], *, coordinat
         nmesh = 2**level
         dx = boxlen / nmesh
         amr = handle[f"amr/level_{level}"]
-        gravity = handle[f"gravity/level_{level}"]
+        datasets = handle[f"{group}/level_{level}"]
         xg = np.column_stack([np.asarray(amr[f"xg_{axis}"]) for axis in (1, 2, 3)])
         ngrid = len(xg)
         if 8 * ngrid != nmesh**3:
@@ -63,7 +63,7 @@ def read_uniform_gravity_fields(path: Path, names: tuple[str, ...], *, coordinat
             coordinate_grid = np.empty((nmesh, nmesh, nmesh, 3), dtype=np.float64)
             coordinate_grid[indices] = positions
         for field, name in zip(fields, names):
-            field[indices] = np.asarray(gravity[name]).reshape(ngrid, 8)
+            field[indices] = np.asarray(datasets[name]).reshape(ngrid, 8)
             if not np.all(np.isfinite(field)):
                 raise ValueError(f"non-finite {name} values in {path}")
 

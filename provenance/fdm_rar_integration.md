@@ -43,3 +43,30 @@ The [Grammar phase run](tools/fdm_grafic_phase.sbatch) prepares a \(32^3\) perio
 The staged job pins the CPU executable from Grammar 1607453 and records the separate analysis revision. It uses one CPU, 4 GiB and at most ten minutes. One HDF5 output at the starting scale factor is necessary to read the initialized wave. The archived comparable output is about 8 MB. The job checks an upper cap of 32 MiB and requires 1 GiB free. The periodic output and backup clocks are suppressed. The verifier checks that the saved state has coarse step zero. This run tests input loading and phase initialization on the archived RAR executable. It does not establish convergence of FDM zoom evolution or provide cosmological axion transfer functions. The run awaits submission.
 
 The same signed-phase checker can report Fourier shells with `--velocity-bands`. It sums three-component velocity power over the periodic grid, excluding the zero mode, and reports the signed cross-amplitude of input and recovered velocities. Shell radii are in units of the axis Nyquist wavenumber. The comparison gives three powers per shell for the input GRAFIC velocity, the velocity reconstructed from saved complex phase jumps, and the velocity derived from the predicted centred phase gradient. This distinguishes loss from the discrete stencil from an implementation or unit-conversion discrepancy. The tables retain raw powers even in shells with at most \(10^{-12}\) of total input power, where ratios are omitted. In the synthetic axis-mode fixture the band at half the axis Nyquist wavenumber retains 0.25 of the input power and 0.50 of its in-phase amplitude. The audit applies to an unevolved uniform mesh and checks the numerical transfer of an already supplied velocity field. Physical FDM density and velocity transfers and halo-scale force convergence require their own calculations.
+
+### Distinguishing gas and wave mass at initialization
+
+The optional second argument `--mixed` to the phase job adds a gas cosine
+with two periods along y and a dark sine with three periods along x.
+The legacy density file holds the mass-weighted contrast. The separate
+files supply distinct contrasts, so substituting the legacy field or
+using the gas fallback for the wave changes the expected spatial pattern.
+The velocity modes and output schedule stay unchanged.
+
+At the matching start epoch the verifier compares the conserved gas
+density in `hydro/level_5/uold_1` with the baryon fraction times one plus
+the gas contrast. It checks the squared wave amplitude against the
+complementary mass fraction times one plus the dark contrast. It reports
+both means and the norm of the summed density error divided by the norm
+of the expected density fluctuation about its mean. A synthetic test
+permutes gas cells while preserving total mass and requires rejection.
+
+In [rho_fine](../patch/lagRamses/rho_fine.kjhan.f90) the wave branch adds
+both squared components to the existing source. The HJM fluid branch
+instead adds the nonnegative real density. Particle deposition precedes
+this addition when enabled. The fixture disables particles and HJM.
+The initial dump in [amr_step](../patch/lagRamses/amr_step.jaehyun.f90)
+precedes that step's source assembly. Summing the two saved fields tests
+the input to gravity only. A subsequent force test must measure the
+signed response to each density mode after the Poisson solve. The mixed
+fixture has only been tested with synthetic data.
