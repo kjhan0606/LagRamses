@@ -897,3 +897,23 @@ range from max(0,2 max(a_i) - sum(a_i)) to sum(a_i) by the polygon
 inequality applied to a Gram representation of the correlation matrix.
 The diagonal value is a benchmark. No empirical covariance, beam
 model or independent galaxy validation enters the pilot comparison.
+
+## NGC 7793 retrospective six-ring comparison
+
+Use ngc7793_bend_data.sbatch with the full analysis revision. The runner
+reads the 25 compiled radii of Grammar 1273169 at stellar M/L 0.5 and
+the archived SPARC tracer crosswalk. Reconstruct the 18 photometric
+NFW curves and check the five archived outer speeds for each halo
+and for QUMOND. This pilot uses the 64 kpc box and one fixed source.
+The source and box differ from the NGC 2403 comparison.
+
+Select on compiled baryonic acceleration, radial support and tracer
+identity alone. Use the same speed, radius and span cuts as above and
+strides 1, 2 and 4 on the compiled grid. Require one tracer throughout
+the full radial span, including skipped rings. Report every qualifying
+pair at 0.03 and 0.05 dex, including an empty set if necessary. The two
+cuts are nested. Do not add counts across cuts. The matrix rank counts
+linearly independent contrasts, not statistically independent measurements.
+Use the balanced six-ring contrast and the exact marginal speed envelope.
+The scan is retrospective and does not provide a validation galaxy or
+a likelihood for the halo grid.

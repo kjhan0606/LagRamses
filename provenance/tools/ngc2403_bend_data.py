@@ -11,7 +11,10 @@ R = np.array(PAIR['inner_kpc']+PAIR['outer_kpc'])
 W = design(R,[PAIR],balance=True)[0]
 
 
-def observation(v,err):
+def observation(v,err, *, radius=R, weights=W):
+    R, W = np.asarray(radius,float), np.asarray(weights,float)
+    if R.shape != (6,) or W.shape != (6,) or not np.all(np.isfinite([R,W])) or not np.all(R>0):
+        raise ValueError("Invalid six-ring design")
     v,err = np.asarray(v,float),np.asarray(err,float)
     if (v.shape!=(6,) or err.shape!=v.shape or not np.isfinite([v,err]).all()
             or not np.all((v>err)&(err>0))):
@@ -29,6 +32,7 @@ def observation(v,err):
 
 
 def residual(obs,predicted):
+    W = np.asarray(obs['weights'],float)
     delta = np.asarray(predicted,float)-obs['observed_dex']
     if not np.isfinite(delta).all():
         raise ValueError("Invalid prediction")
