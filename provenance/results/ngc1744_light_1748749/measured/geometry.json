@@ -1,0 +1,33 @@
+{
+  "centres_zero_based_xy": {
+    "P3": [
+      873.353,
+      382.8
+    ],
+    "HI": [
+      860.5570311113747,
+      392.2985062383727
+    ]
+  },
+  "centre_separation_arcsec": 11.952055158239627,
+  "disc_inc_deg": 62.0,
+  "disc_pa_deg": 162.0,
+  "pixel_to_east_north_arcsec": [
+    [
+      -0.749999999999988,
+      0.0
+    ],
+    [
+      0.0,
+      0.7499999999999988
+    ]
+  ],
+  "p3_center_icrs_deg": [
+    74.99220000535662,
+    -26.028089999920475
+  ],
+  "p3_axis_ratio": 0.3545199,
+  "p3_pa_image_deg": -10.45193,
+  "sky_MJy_sr": 0.041357,
+  "large_scale_sky_rms_MJy_sr": 0.003299
+}
