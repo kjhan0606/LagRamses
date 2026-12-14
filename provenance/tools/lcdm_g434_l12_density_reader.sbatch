@@ -123,7 +123,13 @@ if (( early_start )); then
     (cd "$ic" && sha256sum -c "$root/raw_reports.sha256" --status)
     git -C "$repo" show "$reader_revision:provenance/tools/lcdm_g434_raw_check.py" > "$root/lcdm_g434_raw_check.py"
     env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python3 -B "$root/lcdm_g434_raw_check.py" "$ic" > "$root/raw_check.json"
-    analysis_inputs+=(raw_reports.sha256 lcdm_g434_raw_check.py raw_check.json)
+    cp "$ic/geometry_z99.json" "$root/geometry_z99.json"
+    (cd "$root" && grep '  geometry_z99.json$' raw_reports.sha256 | sha256sum -c --status)
+    for tool in lcdm_compare_start_density_floors.py lcdm_g434_reader_check.py; do
+        git -C "$repo" show "$reader_revision:provenance/tools/$tool" > "$root/$tool"
+        analysis_inputs+=("$tool")
+    done
+    analysis_inputs+=(geometry_z99.json raw_reports.sha256 lcdm_g434_raw_check.py raw_check.json)
 fi
 
 for level in 8 9 10 11 12; do
@@ -259,6 +265,11 @@ if (( detailed )); then
     (cd "$root" && env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python3 -B \
         lcdm_g434_density_floor_summary.py run.log density_floor_summary.json "${summary_arguments[@]}")
     analysis_artifacts+=(density_floor_summary.json)
+fi
+if (( early_start )); then
+    (cd "$root" && env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python3 -B \
+        lcdm_g434_reader_check.py geometry_z99.json > reader_density_check.json)
+    analysis_artifacts+=(reader_density_check.json)
 fi
 snapshots=0
 mapfile -t output_dirs < <(compgen -G "$root/output_[0-9]*" || true)
