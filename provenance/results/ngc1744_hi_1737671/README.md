@@ -38,3 +38,25 @@ flux and geometry errors, and flows outside the specified family. It gives
 no joint guarantee across multiple contrasts. A fixed spherical NFW halo
 does not represent the full range of hydrodynamic Lambda CDM predictions.
 The local acceleration law is a diagnostic of the field response.
+
+## Moving the sampling apertures
+
+The [sampling test](../../tools/ngc1744_sampling.py) keeps the nominal
+triplets, weights and decision boundary. Move the centre by ±1 arcsec
+along either projected sky axis or vary the adopted position angle or
+inclination by ±1 degree, one at a time. These are sensitivity steps.
+They have no assigned probability. The sky, beam, tracer flux and model
+velocity fields stay fixed. Only the sightlines used for extraction move.
+This does not propagate uncertain deprojection through the mass map or
+the gravity solver.
+
+For each setting recompute the beam weights, both noise covariances,
+the first-harmonic response and all model scores. Use the smaller distance
+from the original threshold to the new worst-case endpoints in place of
+D/2. A common shift can cross that threshold even when D stays fixed.
+Missing support or a crossed threshold in any case leaves the combined
+noise ceiling undefined. Otherwise save the smallest ceiling over the
+nominal case and eight alternatives. This tests nine extractions of one
+galaxy. It gives no independent replication or bound for simultaneous
+offsets. The [synthetic tests](../../tools/test_ngc1744_sampling.py)
+include a shifted midpoint, missing support and surviving curvature.

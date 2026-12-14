@@ -64,7 +64,7 @@ def forecast(rows,points,weights,valid,beam):
              for r in rows}
     if len(table)!=len(rows):
         raise ValueError("Repeated scenario")
-    scenarios = sorted({key[2:4] for key in table})
+    scenarios = sorted({key[2:4] for key in table}, key=lambda c: (c != (0.,0.), c))
     if not scenarios or scenarios[0]!=(0.,0.):
         raise ValueError("Missing cold control")
     models = sorted({key[:2] for key in table})

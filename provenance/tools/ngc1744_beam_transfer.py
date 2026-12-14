@@ -51,11 +51,14 @@ def apertures():
     return np.stack((rays,-rays))
 
 
-def transfer(points,flux,planes,morph,report,cov,flow=None):
+def transfer(points,flux,planes,morph,report,cov,flow=None,fields=None):
     flow = flow or Streaming(0.,0.,None)
     targets = apertures()
     intrinsic,_ = velocities(targets.reshape(-1,2),planes,morph,report,flow)
     speeds,outside = velocities(points,planes,morph,report,flow)
+    if fields is not None:
+        for model,vel in speeds.items():
+            fields.setdefault((morph,model),[]).append(vel)
     def fraction(mask):
         return smooth(points,flux,mask.astype(float),targets,cov)
 
@@ -127,13 +130,17 @@ if __name__ == "__main__":
         gradient = density_gradient(gas["edges_arcsec"],gas["annular_hi_msun"]) if args.sigma else None
         scenarios = [(s,v) for s in dict.fromkeys([0.,args.sigma])
                      for v in dict.fromkeys([0.,args.flow_amplitude,-args.flow_amplitude])]
+        fields = {}
         rows = []
         for morph in ("resolved","circular"):
             for sigma,v in scenarios:
                 flow = Streaming(sigma,v,gradient)
-                rows.extend(transfer(points,gas["hi_msun"],planes,morph,report,cov,flow))
+                rows.extend(transfer(points,gas["hi_msun"],planes,morph,report,cov,flow,fields))
         weights,valid = beam_weights(points,gas["hi_msun"],apertures(),cov)
         result = forecast(rows,points,weights,valid,beams["r00_t00"])
+        from ngc1744_sampling import stress
+        stress(result,points,gas["hi_msun"],apertures(),cov,beams["r00_t00"],
+               {k:np.asarray(v) for k,v in fields.items()})
     with args.output.with_suffix(".json").open("x") as stream:
         json.dump(result,stream,indent=2,allow_nan=False)
     compare_baseline(rows)
