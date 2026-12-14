@@ -51,6 +51,6 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 MPLCONFIGDIR="
 srun --ntasks=1 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B \
     provenance/tools/ngc1744_beam_transfer.py "$field/products" "$disc/measured/r00_t00.npz" \
     "$source/products/sources.json" transfer.csv "${@:6}"
-sha256sum revision.txt parents.sha256 "$beam" transfer.csv > artifacts.sha256
+sha256sum revision.txt parents.sha256 "$beam" transfer.csv transfer.json > artifacts.sha256
 sha256sum -c --status artifacts.sha256
 printf 'NGC1744_BEAM_TRANSFER_COMPLETE\n' > COMPLETE

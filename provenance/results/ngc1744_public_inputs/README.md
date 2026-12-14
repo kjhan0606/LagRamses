@@ -196,3 +196,36 @@ Euclidean norm. The numerical tests check a rotated beam against the
 analytic correlation and verify common noise across processing blocks.
 The restoring beam alone cannot determine the centroid noise of a
 deconvolved spectral cube. Both covariance models remain sensitivity tests.
+
+## Model separation from the linear velocity sum
+
+The transfer job saves transfer.json with a conditional forecast for the
+HI centre. The [calculation](../../tools/ngc1744_separation.py) retains
+the intersection of complete smoothed velocity triplets across both
+morphologies, both controls and all requested pressure and flow settings.
+Each comparison uses the same brightness and the same triplets. The
+acceleration statistic shares the same data and contributes no additional
+independent measurement here.
+
+For every morphology and control, form vectors of the QUMOND prediction
+minus the control prediction for all pairs of gas settings. Allow each
+model to choose a different setting. For a covariance C at unit input
+noise, seek a linear statistic with weights w satisfying wᵀ C w ≤ 1
+and maximizing the smallest signed wᵀ gap. The zero statistic guarantees
+a nonnegative lower bound. For any candidate direction the smallest
+signed projection supplies a lower bound. The norm of any convex
+combination of Cholesky-whitened gaps supplies an upper bound by the
+Cauchy-Schwarz inequality. A constrained minimization tightens the upper
+bound and supplies the direction for the lower bound. The cold pair alone
+also gives an upper bound. Report both bounds even if optimization stalls.
+A zero optimum rules out a common signed linear separator over the chosen
+settings. Individual pairs may still differ.
+
+The saved weights follow triplets_kpc order. Divide each unit-noise
+separation by the assumed fine-pixel centroid error in km/s. Skip empty
+support and covariance eigenvalue ratios at or below 1e-12. The
+[tests](../../tools/test_ngc1744_separation.py) include a correlated
+analytic solution and a common-flow gap erased by independent flows.
+The finite scenario grid does not cover arbitrary gas dynamics. The
+cold-only default gives a single-pair forecast. Neither case establishes
+observational significance or a prediction from a hydrodynamic halo.

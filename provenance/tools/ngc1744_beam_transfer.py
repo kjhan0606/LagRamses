@@ -9,6 +9,8 @@ from scipy.ndimage import map_coordinates
 from ddo52_fixed_field import dm_v2, sha256, write_csv
 from ddo52_vector_response import local_projection
 from ngc1744_beam_null import ANGLE, KPC_PER_ARCSEC, M_PER_KPC, RADII, contrasts, covariance, smooth
+from ngc1744_separation import forecast
+from ngc1744_beam_null import beam_weights
 from ngc1744_streaming import Streaming, density_gradient
 
 
@@ -44,10 +46,14 @@ def velocities(points,planes,morph,report,flow=None):
     return speeds,~interior
 
 
+def apertures():
+    rays = (RADII[:,None,None]/KPC_PER_ARCSEC)*np.stack((np.cos(ANGLE),np.sin(ANGLE)),axis=1)
+    return np.stack((rays,-rays))
+
+
 def transfer(points,flux,planes,morph,report,cov,flow=None):
     flow = flow or Streaming(0.,0.,None)
-    rays = (RADII[:,None,None]/KPC_PER_ARCSEC)*np.stack((np.cos(ANGLE),np.sin(ANGLE)),axis=1)
-    targets = np.stack((rays,-rays))
+    targets = apertures()
     intrinsic,_ = velocities(targets.reshape(-1,2),planes,morph,report,flow)
     speeds,outside = velocities(points,planes,morph,report,flow)
     def fraction(mask):
@@ -126,5 +132,9 @@ if __name__ == "__main__":
             for sigma,v in scenarios:
                 flow = Streaming(sigma,v,gradient)
                 rows.extend(transfer(points,gas["hi_msun"],planes,morph,report,cov,flow))
+        weights,valid = beam_weights(points,gas["hi_msun"],apertures(),cov)
+        result = forecast(rows,points,weights,valid,beams["r00_t00"])
+    with args.output.with_suffix(".json").open("x") as stream:
+        json.dump(result,stream,indent=2,allow_nan=False)
     compare_baseline(rows)
     write_csv(args.output,rows)
