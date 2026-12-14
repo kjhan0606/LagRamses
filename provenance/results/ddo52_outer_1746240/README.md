@@ -220,3 +220,41 @@ The [synthetic tests](../../tools/test_ddo52_octant_beam.py) check the
 point limit, common spherical accelerations, symmetry breaking, and
 attainment of the leakage bound. The tests do not establish gravity
 resolution convergence or measure actual DDO 52 gas velocities.
+
+## Coherent streaming across all 24 beam centroids
+
+The [streaming diagnostic](../../tools/ddo52_octant_flow.py) fits the
+QUMOND minus nominal NFW centroid vector before reducing the data
+to a single bend. Add the fitted flow to the halo prediction. For each
+angular order use tangential cosine, tangential sine, radial cosine
+and radial sine coefficients, in that order. Interpolate each coefficient
+linearly in radius between 36, 72 and 108 arcsec and hold the endpoint
+values outside. Project into the sightline and apply the exact same
+normalized beam rows as for the two circular fields.
+
+Fit a free systemic offset in every case. The fixed calculation retains
+the nominal rotation curve. A separate sensitivity test also fits a
+signed axisymmetric tangential correction with the same three knots.
+The latter test can absorb differences in mean rotation and need not
+correspond to any physical halo. Compare orders 1 through 2 with
+orders 1 through 3 under both assumptions.
+
+After projecting out the nuisance columns, retain singular values
+above 1e-10 times the larger of unity and the largest singular value.
+Minimize the unweighted sum of squared residuals in the retained
+subspace. Among equivalent fits choose the smallest coefficient norm.
+At each knot, azimuthal mean square in-plane speed equals half the
+sum of squared Fourier coefficients. The joint RMS averages those
+three mean squares with equal weights before taking the square root.
+Neither the systemic offset nor the optional rotation correction
+enters the norm. Inspect the residual bend, all 24 residuals and the
+singular spectrum alongside the RMS. A small remaining bend can hide
+a poor fit elsewhere. A small residual obtained with a large velocity
+does not establish a plausible dynamical degeneracy.
+
+The [tests](../../tools/test_ddo52_octant_flow.py) recover an exact
+third-order imitation of a fourth angular harmonic at point apertures,
+check the beam projection and radial interpolation, and isolate a
+mean rotation offset. No measured velocities, noise covariance,
+continuity equation or pressure constraint enter the fit. Results
+from the earlier six-aperture job do not measure this effect.

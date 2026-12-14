@@ -78,6 +78,9 @@ def measure(a, r, b, q, halo, geometry, beam, factor, dipole, cutoff):
         row[name+"_centroids_kms"] = values.tolist()
         row[name+"_bend_kms"] = float(coeff@values)
     row["gap_kms"] = row["qumond_bend_kms"]-row["nfw_bend_kms"]
+    from ddo52_octant_flow import streaming
+    target = np.subtract(row["qumond_centroids_kms"],row["nfw_centroids_kms"])
+    row["streaming"] = streaming(w,radii,theta,inc,PRIMARY,target)
     if dipole==0:
         # Only illuminated points constrain the halo floor.
         lo,hi = symmetric_enclosure(response,np.where(active,g,0.),p,scale)
