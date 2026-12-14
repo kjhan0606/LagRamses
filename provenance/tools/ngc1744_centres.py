@@ -75,7 +75,7 @@ def beam_comparison(gas, output, beam_table):
     write_csv(output/"beam_changes.csv",result)
 
 
-def experiment(light, gas, output, *, ml, star_height, gas_height, baseline=None, box_scale=1):
+def experiment(light, gas, output, *, ml, star_height, gas_height, baseline=None, box_scale=1, fill="harmonic", sky_sigma=0):
     if box_scale not in (1,2) or (baseline is None and box_scale != 1):
         raise ValueError("Unexpected centre grid")
     output.mkdir()
@@ -86,8 +86,8 @@ def experiment(light, gas, output, *, ml, star_height, gas_height, baseline=None
         source, fields = root/"source", root/"fields"
         if baseline is None:
             prepare(SimpleNamespace(light=light,gas=gas,output=source,centre=centre,aligned=aligned,
-                                    stellar_mass_from=norm,config="r00_t00",fill="harmonic",
-                                    aperture=199.5,sky_sigma=0,ml=ml))
+                                    stellar_mass_from=norm,config="r00_t00",fill=fill,
+                                    aperture=199.5,sky_sigma=sky_sigma,ml=ml))
         else:
             source.mkdir()
             for name in ("sources.json","resolved_disc_map_code.dat.gz","circular_disc_map_code.dat.gz"):

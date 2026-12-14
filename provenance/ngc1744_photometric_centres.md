@@ -145,3 +145,28 @@ the three-grid sign and minimum blank. The comparison measures two
 finite changes from the same baseline. It supplies neither a continuum
 extrapolation nor a test of the mesh and box interaction. All solves
 use the periodic reference operator, without a compiled AMR replay.
+
+## Joint photometric sensitivity
+
+After the H I disc archive passes verification, the optional
+`ngc1744_sky.sbatch REV LIGHT_ID DISC_ID --ml 0.5 --star-height 0.3 --gas-height 0.2`
+runs all four cases at each of six settings on the base grid. The harmonic
+and annular mean mask reconstructions each use a uniform sky offset of
+minus one, zero or plus one large-scale rms. Positive offsets subtract
+more sky. The calibration keeps the corrected P3 catalogue flux fixed
+at 199.5 arcsec and changes the measured aperture denominator. The
+experiment therefore tests sensitivity conditional on the catalogue
+flux. Each change propagates through the mass maps, halo assignment,
+field solves and common tracer projection.
+
+For each statistic and aperture, the joint row spans the 24 individual
+predictions of the model difference. The joint sign requires all 24
+values to be strictly positive or all strictly negative. An incomplete
+set leaves the extrema and sign blank. The other rows give separate
+results per centre case or paired difference. Sky spans are signed
+differences between the +1 and −1 rms predictions. The interaction subtracts the harmonic
+span from the mean-fill span. A nonzero interaction quantifies how mask
+reconstruction changes the sky response. The settings share the same
+image and supply a sensitivity range without a probability measure.
+The nominal harmonic run is repeated within the sweep. Mesh and box
+checks remain separate. The NFW comparison uses a prescribed halo.
