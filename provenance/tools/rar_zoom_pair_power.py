@@ -1,0 +1,118 @@
+"""Conditional linear separation of paired bends with full ring covariance."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+import numpy as np
+
+from ngc1744_separation import separate
+from ngc2403_joint_shape import shape_coordinates
+from rar_zoom_equal_gbar import CASES, paired_features
+
+
+def design(radius, rows):
+    """Form outer-minus-inner log-acceleration bends in original ring order."""
+    x = np.log10(radius)
+    lookup = {r: i for i, r in enumerate(radius)}
+    w = np.zeros((len(rows), len(x)))
+    for j, row in enumerate(rows):
+        for name, sign in (("outer_kpc", 1.), ("inner_kpc", -1.)):
+            a, b, c = (lookup[r] for r in row[name])
+            right = (x[b]-x[a])/(x[c]-x[a])
+            w[j, [a,b,c]] = sign*np.array([right-1., 1., -right])
+    return w
+
+
+def separation(t, q, controls, cov):
+    """Give a common ring statistic and verify both noise and worst-case gap."""
+    if not len(t):
+        return dict(status="no_independent_contrasts", rank=0)
+    np.testing.assert_allclose(t @ cov @ t.T, np.eye(len(t)), atol=1.e-9, rtol=0.)
+    # Differences from one common profile suppress large log-unit offsets.
+    qt, ht = ((q-q[0]) @ t.T, (controls-q[0]) @ t.T)
+    distance = np.linalg.norm(qt[:, None]-ht, axis=2)
+    fit = separate(qt, ht, np.eye(len(t)))
+    weights = np.asarray(fit["weights"]) @ t
+    noise = float(weights @ cov @ weights)
+    if np.any(weights):
+        np.testing.assert_allclose(noise, 1., atol=1.e-9, rtol=0.)
+    margin = ((q[:, None]-controls) @ weights)
+    np.testing.assert_allclose(margin.min(), fit["lower_at_unit_noise"], atol=1.e-9, rtol=1.e-10)
+    return dict(status=fit["status"], rank=len(t), ring_weights_per_dex=weights.tolist(),
+                noise_variance=noise, model_distances=distance.tolist(),
+                worst_linear_gap_lower=fit["lower_at_unit_noise"],
+                worst_linear_gap_upper=fit["upper_at_unit_noise"],
+                signed_linear_gaps=margin.tolist())
+
+
+def forecast(report, noise, tolerance_dex):
+    pairs = paired_features(report, tolerance_dex)
+    radius = np.asarray(report["cases"]["base"]["radii_kpc"])
+    if not np.array_equal(radius, noise["radii_kpc"]):
+        raise ValueError("Covariance radii differ from the cutout")
+    cov = np.asarray(noise["log10_acceleration_covariance_dex2"], float)
+    if (cov.shape != (len(radius),)*2 or not np.isfinite(cov).all()
+            or not np.allclose(cov, cov.T, rtol=1.e-12, atol=0.)):
+        raise ValueError("Expected a finite symmetric ring covariance")
+    eig = np.linalg.eigvalsh(cov)
+    if eig[0] <= 1.e-12*eig[-1]:
+        raise ValueError("Singular or ill-conditioned ring covariance")
+    # No selection on model gap, sign stability or observed velocities.
+    retained = [i for i, p in enumerate(pairs["pairs"])
+                if p["native_support_certified"] and p["status"]=="measured"]
+    rows = [pairs["pairs"][i] for i in retained]
+    w = design(radius, rows)
+    used = np.any(w != 0., axis=0)
+    result = dict(radii_kpc=radius.tolist(), tolerance_dex=tolerance_dex,
+                  counts=pairs["counts"], retained_pair_indices=retained,
+                  qumond_order=list(CASES), control_order=[*CASES, "native"])
+    if not rows:
+        return dict(result, status="no_supported_pairs")
+    # Restrict first so unselected nonpositive forces cannot enter a log
+    # or receive numerical weight through the triangular solve.
+    def profile(field):
+        return np.log10(np.asarray(field["median_m_s2"])[used])
+
+    fields = [report["cases"][key]["fields"] for key in CASES]
+    q = np.stack([profile(f["qumond"]) for f in fields])
+    controls = np.stack([profile(f["halo"]) for f in fields]+[profile(report["native"])])
+    cov = cov[np.ix_(used, used)]
+    w = w[:, used]
+    for i, key in enumerate(CASES):
+        for col, name in ((i, "halo"), (-1, "native")):
+            direct = [p["contrasts"][key]["qumond_minus_control_dex"][name] for p in rows]
+            np.testing.assert_allclose(w @ (q[i]-controls[col]), direct, atol=1.e-12, rtol=0.)
+    t = shape_coordinates(w, np.linalg.cholesky(cov))
+    full_rank = int(used.sum())-2
+    if len(t) > full_rank:
+        raise ArithmeticError("Pair rank exceeds the affine-free shape space")
+    result.update(status="forecast", used_radii_kpc=radius[used].tolist(),
+                  full_shape_rank_on_used_rings=full_rank,
+                  spans_full_shape_on_used_rings=len(t)==full_rank,
+                  paired=separation(t, q, controls, cov))
+    # Unequal log-radius spans admit a smooth quadratic bend. Project its
+    # response out once in whitened coordinates, allowing a free amplitude.
+    x = np.log10(radius[used])
+    shape = (x-x.mean())**2
+    response = t @ shape
+    if np.linalg.norm(response) > 1.e-11*np.linalg.norm(t)*np.linalg.norm(shape):
+        u = np.linalg.svd(response[:, None], full_matrices=True)[0]
+        t = u[:, 1:].T @ t
+    result["free_quadratic"] = separation(t, q, controls, cov)
+    return result
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("cutout", "noise", "output"):
+        parser.add_argument(name, type=Path)
+    parser.add_argument("--tolerance-dex", type=float, required=True)
+    args = parser.parse_args()
+    data = [p.read_bytes() for p in (args.cutout, args.noise)]
+    result = forecast(*map(json.loads, data), args.tolerance_dex)
+    result["input_sha256"] = {k: hashlib.sha256(b).hexdigest()
+                              for k,b in zip(("cutout", "noise"), data)}
+    payload = json.dumps(result, indent=2, allow_nan=False)
+    with args.output.open("x") as stream:
+        stream.write(payload+"\n")
