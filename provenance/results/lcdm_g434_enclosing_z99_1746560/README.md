@@ -187,3 +187,33 @@ The proposed initial step includes equilibrium cooling and heating with
 no stellar or AGN sources. The density comparison still refers to the
 adiabatic reader. A comparison of thermal changes requires the separate
 thermal control. Neither comparison establishes enrichment by stars.
+
+### Matched scalar and cooling measurements
+
+Use the same committed runner for both initial steps. Run
+`--enclosing-z99-thermal REV 1746560` first. After reviewing that job,
+the metal mode takes `--enclosing-z99-metal REV 1746560 THERMAL_JOB_ID`.
+Each job requires separate authorization. Both modes enable the existing
+MPI global inventory around the level-8 cooling call. The [comparison](../../tools/lcdm_g434_metal_pair.py)
+checks the gas and tracer masses across runs to relative tolerance 1e-10.
+It requires a mass-weighted metal fraction of 1e-50 within relative
+tolerance 1e-6 in the metal run. These are diagnostic tolerances for
+global sums. The inventory integrates all levels at this stage, after
+finer updates may have occurred. It cannot exclude local redistribution.
+
+The control uses the default z_ave of zero. In the other run, the metal
+field starts at a negligible abundance and the tracer changes slot.
+Treat this as a check for unintended thermal changes. It cannot establish
+cooling sensitivity at finite enrichment. The runner checks matching
+executables, input hashes, density initialization, printed fine-step
+clocks, and the ordered cooling records including time, expansion factor,
+energy unit and leaf update counts. The solver does not print per-level
+dt in the cooling records. Matching printed clocks cannot establish
+bitwise equality of every internal timestep.
+
+In scalar_inventory.json the differences use the metal run minus the
+control. Convert each call with its own energy unit before summing in
+erg. Keep separate positive and negative source magnitudes, their signed
+net and the actual committed change. The global energy difference across
+the base cooling call includes any subsequent corrections within the
+call. The committed-energy diagnostic precedes those corrections.

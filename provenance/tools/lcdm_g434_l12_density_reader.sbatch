@@ -31,6 +31,18 @@ thermal=0
 metal=.false.
 analysis_inputs=()
 layout_args=()
+control_args=()
+if [[ "${1:-}" == --enclosing-z99-metal ]]; then
+    [[ "$#" == 4 && "$4" =~ ^[1-9][0-9]*$ ]]
+    control=$base/runs/lcdm_g434_l12_enclosing_z99_thermal_$4
+    test ! -e "$control/FAILED"
+    grep -Fxq 'RAMSES_dumps=0' "$control/COMPLETE"
+    grep -Fxq '  metal=.false.' "$control/effective.nml"
+    test -s "$control/scalar_inventory.json"
+    (cd "$control" && sha256sum -c --status artifacts.sha256 && sha256sum -c --status inputs.sha256)
+    control_args+=("$control")
+    set -- "$1" "$2" "$3"
+fi
 if [[ "$#" -eq 2 && "$1" == --coverage ]]; then
     coverage_revision=$2
     reader_revision=$coverage_revision
@@ -72,7 +84,7 @@ elif [[ "$#" -eq 3 && "$1" =~ ^--enclosing(-detail|-thermal|-z99|-z99-thermal|-z
         fi
     fi
 elif [[ "$#" -ne 0 ]]; then
-    printf 'usage: %s [--coverage FULL_GIT_REVISION | {--enclosing|--enclosing-detail|--enclosing-thermal|--enclosing-z99|--enclosing-z99-thermal|--enclosing-z99-metal} FULL_GIT_REVISION IC_OR_AUDIT_JOB_ID]\n' "$0" >&2
+    printf 'usage: %s [--coverage FULL_GIT_REVISION | {--enclosing|--enclosing-detail|--enclosing-thermal|--enclosing-z99|--enclosing-z99-thermal|--enclosing-z99-metal} FULL_GIT_REVISION IC_OR_AUDIT_JOB_ID [THERMAL_JOB_ID_FOR_METAL]]\n' "$0" >&2
     exit 2
 fi
 if [[ "$#" -gt 0 ]]; then
@@ -223,6 +235,14 @@ if (( thermal )); then
             sed -i 's/^  metal=.false.$/  metal=.true./' "$root/effective.nml"
             layout_args+=(--metal)
         fi
+        git -C "$repo" show "$reader_revision:provenance/tools/lcdm_g434_metal_pair.py" > "$root/lcdm_g434_metal_pair.py"
+        analysis_inputs+=(lcdm_g434_metal_pair.py)
+        if [[ "$metal" == .true. ]]; then
+            sed 's/^  metal=.false.$/  metal=.true./' "$control/effective.nml" | cmp - "$root/effective.nml"
+            cmp "$control/ramses_final3d" "$root/ramses_final3d"
+            sha256sum "$control/artifacts.sha256" > "$root/control.sha256"
+            analysis_inputs+=(control.sha256)
+        fi
         reference=provenance/results/lcdm_g434_enclosing_z99_1746560/reader_1746923
         git -C "$repo" show "$reader_revision:$reference/reader_density_check.json" > "$root/baseline_density.json"
         git -C "$repo" show "$reader_revision:$reference/effective.nml" > "$root/baseline.nml"
@@ -267,6 +287,7 @@ export RAR_AMR_MAP_DIAGNOSTICS=1 RAR_IC_DENSITY_DIAGNOSTICS=1
 if (( thermal )); then
     unset RAR_COOLING_COMMIT_LEDGER
     export RAR_COOLING_LEVEL_SUMMARY=1
+    if (( early_start )); then export RAR_GLOBAL_INVENTORY=1; fi
 fi
 (cd "$root" && srun --mpi=pmi2 --ntasks=8 --cpu-bind=cores ./ramses_final3d effective.nml > run.log 2>&1)
 for marker in 'Run completed' 'IC/namelist omega_b consistent' \
@@ -316,7 +337,8 @@ if (( early_start )); then
     analysis_artifacts+=(reader_density_check.json)
     if (( thermal )); then
         env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python3 -B "$root/lcdm_g434_thermal_pair.py" "$root" "${layout_args[@]}" > "$root/thermal_pair.json"
-        analysis_artifacts+=(thermal_pair.json)
+        env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python3 -B "$root/lcdm_g434_metal_pair.py" "$root" "${control_args[@]}" > "$root/scalar_inventory.json"
+        analysis_artifacts+=(thermal_pair.json scalar_inventory.json)
     fi
 fi
 snapshots=0
