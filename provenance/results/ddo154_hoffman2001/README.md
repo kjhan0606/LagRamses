@@ -44,3 +44,48 @@ geometry. Do not transfer the Iorio pressure correction or errors to
 the 1998 data. A projected amplitude alone cannot correct for a twist
 of the line of nodes. Recovering the cube and its noise, masking and
 beam model remains necessary for a joint gas and gravity analysis.
+
+## Identified visibility data
+
+The [NRAO execution block](https://data.nrao.edu/portal/#/productViewer/AH656_1_51171.33575_51171.85311.exp)
+is public historical VLA export data from project AH656, configuration C.
+The [pointing search](pointing.adql) used a 0.5 degree cone around
+DDO 154 and MJD 51170 to 51173. All 16 [target scans](pointing.csv)
+match the DDO154S records in the [project query](ah656.adql). The
+[full block](ah656.csv) contains 33 scans including three on 1219+285
+and fourteen on 1328+307. The latter two names are the calibrators
+1219+285 and 3C286 in the paper. Target coordinates in the archive
+are approximately 193.483089 and +27.062370 degrees. The off-centre
+pointing must remain distinct from the dynamical centre.
+
+The target exposure metadata sum to 38,519.98 seconds, approximately
+642 minutes. Table 2 reports 609 minutes. Retain the discrepancy of
+33 minutes pending review of flags, scan boundaries and usable data.
+The channel counts and widths are blank in these TAP records. Neither
+the reported channel response nor usable integration time has been
+verified in the visibilities.
+
+Use the [NRAO TAP service](https://science.nrao.edu/facilities/vla/archive/scripted-access-to-the-nrao-archive)
+for metadata. The following read-only example writes new response files
+beside the originals. Check the archived responses separately.
+
+```sh
+sha256sum -c archive.sha256
+python3 -B verify_archive.py
+for name in pointing ah656; do
+    curl -fsSG --max-time 150 https://data-query.nrao.edu/tap/sync \
+        --data-urlencode REQUEST=doQuery --data-urlencode LANG=ADQL \
+        --data-urlencode FORMAT=csv --data-urlencode "QUERY@$name.adql" \
+        -o "$name.refresh.csv"
+done
+python3 -B -c 'from verify_archive import check,load; print(check(load("ah656.refresh.csv"),load("pointing.refresh.csv")))'
+```
+
+The [NRAO archive instructions](https://science.nrao.edu/facilities/vla/archive/index)
+require web staging and email notification for the actual export.
+No staging request has been placed. The visibility file and a calibrated
+image cube are absent. Before any joint fit confirm the spectral setup
+and velocity frame, inspect calibration and primary-beam attenuation,
+and characterize the correlated channel noise and missing short spacings.
+The publication used Arecibo information during imaging. Reimaging
+the VLA data alone would test sensitivity to a different reduction.

@@ -1,0 +1,1 @@
+SELECT project_code,obs_id,target_name,s_ra,s_dec,t_min,t_max,t_exptime,configuration,nums_channels,center_frequencies,bandwidths,access_url FROM tap_schema.obscore WHERE t_min BETWEEN 51170 AND 51173 AND 1=CONTAINS(POINT('ICRS',s_ra,s_dec),CIRCLE('ICRS',193.5,27.15,0.5))

@@ -1,0 +1,1 @@
+SELECT * FROM tap_schema.obscore WHERE project_code='AH656' AND t_min BETWEEN 51170 AND 51173 ORDER BY t_min
