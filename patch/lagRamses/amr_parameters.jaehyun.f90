@@ -673,6 +673,9 @@ module amr_parameters
   real(dp)::var_cut_refine=-1.0 ! Threshold for variable-based refinement
   real(dp)::mass_cut_refine=-1.0 ! Mass threshold for particle-based refinement
   integer::ivar_refine=-1 ! Variable index for refinement
+  ! Opt-in fixed-map zoom birth selection, independent of mesh refinement.
+  integer::rar_birth_level=0
+  real(dp)::rar_birth_cut=-1.0_dp
   logical::ic_refmap_fixed=.false. ! Keep the GRAFIC IC refinement region fixed
   logical::sink_refine=.false. ! Fully refine on sink particles
   logical::void_refine=.false. ! Enforce a mesh-level floor inside r_refine
@@ -787,6 +790,27 @@ module amr_parameters
   integer ::nsn2mass=-1
 
 contains
+
+  pure logical function rar_birth_allowed(level,tracer,normalization)
+    use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+    implicit none
+    integer,intent(in)::level
+    real(dp),intent(in)::tracer,normalization
+    rar_birth_allowed=.false.
+    if(level<rar_birth_level)return
+    if(.not.ieee_is_finite(tracer).or..not.ieee_is_finite(normalization))return
+    if(normalization<=0.0_dp)return
+    rar_birth_allowed=tracer>rar_birth_cut*normalization
+  end function rar_birth_allowed
+
+  pure subroutine rar_seed_densities(scalars,old_density,new_density)
+    ! Total metal is already primitive during sink creation. The eleven
+    ! element densities and the zoom marker are still conservative.
+    implicit none
+    real(dp),intent(inout)::scalars(:)
+    real(dp),intent(in)::old_density,new_density
+    scalars=scalars*(new_density/old_density)
+  end subroutine rar_seed_densities
 
   ! The output timetable belongs to the active namelist, not to the checkpoint
   ! from which a run happens to restart.  Find its first still-future entry so

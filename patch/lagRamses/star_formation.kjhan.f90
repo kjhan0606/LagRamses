@@ -983,6 +983,12 @@ subroutine sub2_star_formation(ilevel, igrid,ngrid,ntot,imstar_lost,imstar_tot)
            if(d<=var_cut_refine)ok(i)=.false.
         end do
      endif
+     if(rar_birth_level>0)then
+        ! sub1_star_formation already converted passive densities to fractions.
+        do i=1,ngrid
+           if(.not.rar_birth_allowed(ilevel,uold(ind_cell(i),nvar),1.0_dp))ok(i)=.false.
+        end do
+     endif
      ! Calculate number of new stars in each cell using Poisson statistics
      do i=1,ngrid
         nstar(i)=0

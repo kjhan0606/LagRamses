@@ -507,6 +507,10 @@ subroutine kjhan_make_sink(ilevel)
           if(d      <d_thres)ok(i)=.false.
           ! Quenching criterion
            if(flag2(ind_cell(i))==1)ok(i)=.false.
+           if(rar_birth_level>0)then
+              ! Only imetal was divided by density in the conversion above.
+              if(.not.rar_birth_allowed(ilevel,uold(ind_cell(i),nvar),d))ok(i)=.false.
+           endif
 
           if(ok(i))then
              x=(xg(ind_grid(i),1)+xc(ind,1)-skip_loc(1))*scale
@@ -865,6 +869,8 @@ subroutine kjhan_make_sink(ilevel)
           vsink_new(index_sink,3)=w
 
           uold(ind_cell_new(i),1)=d-msink_new(index_sink)/dx_loc**3
+          if(rar_birth_level>0)call rar_seed_densities(uold(ind_cell_new(i),ichem:nvar), &
+               d,uold(ind_cell_new(i),1))
 
        end do
        ! End loop over new sink particle cells
@@ -1020,6 +1026,8 @@ subroutine kjhan_make_sink(ilevel)
           vsink_new(index_sink,3)=w
 
           uold(ind_cell_new(i),1)=d-msink_new(index_sink)/dx_loc**3
+          if(rar_birth_level>0)call rar_seed_densities(uold(ind_cell_new(i),ichem:nvar), &
+               d,uold(ind_cell_new(i),1))
 
        end do
 !$omp end parallel
@@ -8217,7 +8225,7 @@ subroutine agn_select_scalar_fields(fields,nscalar,metal_slot,ierr)
 #endif
   implicit none
   integer,intent(out)::fields(nvar),nscalar,metal_slot,ierr
-  integer::nelements,reserved_fields(4),material_fields(165),nmaterial,i
+  integer::nelements,reserved_fields(4),material_fields(166),nmaterial,i
   nelements=nelt
 #ifdef PHASE0_STELLAR_ENRICHMENT
   if(use_channel_resolved_feedback())nelements=n_stellar_elements
@@ -8236,6 +8244,12 @@ subroutine agn_select_scalar_fields(fields,nscalar,metal_slot,ierr)
      material_fields(9:165)=[(ichimes+i,i=0,156)]
   endif
 #endif
+  if(rar_birth_level>0)then
+     ! Transport the tracer as a constituent of gas during Bondi accretion
+     ! and jet loading/deposition. It adds no mass to the baryon budget.
+     nmaterial=nmaterial+1
+     material_fields(nmaterial)=nvar
+  endif
   nscalar=nscalar+nmaterial
   fields=0; ierr=1
   if(nscalar>nvar)then

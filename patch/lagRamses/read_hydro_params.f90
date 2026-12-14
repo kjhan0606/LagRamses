@@ -75,7 +75,7 @@ subroutine read_hydro_params(nml_ok)
        & ,err_jump_u,ekin_flux_refine,d_keflux_max,floor_keflux &
        & ,void_web_jump_compression_gate,void_web_jump_pressure_min &
        & ,floor_d,floor_u,floor_p,ivar_refine,var_cut_refine &
-       & ,ic_refmap_fixed &
+       & ,ic_refmap_fixed,rar_birth_level,rar_birth_cut &
        & ,interpol_var,interpol_type,sink_refine,d_jeans_thre &
        & ,q_refine_holdback,m_refine_effective,ref_fall_rate & !(ONS)
        & ,dr_proper
@@ -922,6 +922,29 @@ subroutine read_hydro_params(nml_ok)
      write(*,*) '   DUST_LIVE fields are primitive dust mass/energy per gas mass in IC input'
 #endif
   endif
+  if(rar_birth_level/=0.or.rar_birth_cut/=-1.0_dp)then
+     ! Dedicated fixed-map zoom mode. Never infer a tracer from a generic
+     ! refinement variable or let the element window extend into slot 18.
+     if(.not.ic_refmap_fixed.or.ivar_refine/=0.or..not.hydro.or..not.pic.or..not.cosmo.or. &
+        rar_birth_level<levelmin.or.rar_birth_level>nlevelmax.or..not.ieee_is_finite(rar_birth_cut).or. &
+        rar_birth_cut<0.0_dp.or.rar_birth_cut>=1.0_dp.or.ndim/=3.or.nvar/=18.or.nener/=0.or. &
+        .not.metal.or.imetal/=6.or.ichem/=7.or.use_sgs.or.mhd_enabled.or.gpu_hydro.or.gpu_sink.or. &
+        dust_mass_enabled.or.trim(radiation_transport)/='none'.or.(sink.and..not.bondi))then
+        if(myid==1)write(*,*)'ERROR: invalid fixed-map RAR birth level, cut, physics or tracer layout'
+        nml_ok=.false.
+     endif
+#ifdef PHASE0_STELLAR_ENRICHMENT
+     if(.not.use_channel_resolved_feedback())then
+        if(myid==1)write(*,*)'ERROR: RAR birth selection requires channel-resolved element storage'
+        nml_ok=.false.
+     endif
+#else
+     if(myid==1)write(*,*)'ERROR: RAR birth selection requires PHASE0_STELLAR_ENRICHMENT'
+     nml_ok=.false.
+#endif
+     if(myid==1.and.nml_ok)write(*,*)'RAR_BIRTH_MASK slot=18 min_level=',rar_birth_level,' cut=',rar_birth_cut
+  endif
+
   ! Last variable is isgs (or ichem if use_sgs=.false.)
   ! Runtime check: make sure NVAR is large enough
   if(use_sgs .and. isgs > nvar) then

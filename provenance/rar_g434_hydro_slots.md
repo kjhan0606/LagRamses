@@ -36,3 +36,38 @@ an explicit sink seeding region and a check for contamination outside the
 high-resolution region. The linked stellar, sink and feedback objects
 in rar_cooling_level_d6a7f13 do not establish active star formation,
 enrichment or AGN feedback in the initialization jobs.
+
+## Optional CPU birth selection on a fixed mesh
+
+Astra reviewed the shared threshold and the distinction between primitive
+and conservative scalar storage. The new source accepts rar_birth_level
+and rar_birth_cut in REFINE_PARAMS. Both default to disabled (0 and −1).
+For example, 12 and 0.5 require a leaf at level 12 or finer and a tracer
+fraction strictly above half. The example is a test setting. No production
+threshold has been calibrated. Keep ic_refmap_fixed true and ivar_refine
+zero. The restriction applies only at star and sink birth. Existing
+particles can move and feed back beyond the birth region.
+
+Use the 18-variable, three-dimensional cosmological CPU hydro layout,
+channel-resolved feedback, metal in slot 6 and elements in 7–17.
+Supply an independently verified tracer in 18. Sink growth requires
+Bondi mode. The earlier initialization executable and legacy reader
+namelist do not implement this mode. A separate live-source build and
+namelist are required. No stored IC or prior output has changed.
+
+The star candidate filter uses the primitive tracer. The sink candidate
+filter compares tracer density with the cut times gas density before
+candidate counting and competition. Both seed creation paths multiply
+slots 7–18 by the retained gas fraction. Total metal already follows
+the primitive conversion. The common AGN scalar selector carries slot
+18 during Bondi growth and jet gas transfer. The passive marker never
+contributes additional gas mass. Ejecta from stars have no assigned
+tracer history. The marker cannot be interpreted as an exact long-term
+fraction of material of high-resolution origin. Seed removal preserves
+remaining gas fractions without adding an element ledger to the sink.
+
+Run `bash tests/run_rar_birth_mask.sh` for synthetic CPU checks. The test
+compiles the parameter and AGN deposition modules, the actual selector
+and the option checks with small fixture modules. Full MPI star and
+sink creation, restart continuity, feedback, contamination and the
+impact of the threshold on galaxy selection remain to be tested.
