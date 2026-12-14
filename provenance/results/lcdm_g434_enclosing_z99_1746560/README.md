@@ -582,3 +582,24 @@ the smallest absolute gap in dex even when signs agree. Tiny gaps can
 retain their sign by chance. The sign flag measures neither significance
 nor convergence of the underlying hydrodynamic simulation. Verify the
 parent gravity law separately from the run record.
+
+### Passive inputs during mesh construction
+
+The [reader log](reader_1746923/run.log.gz) records five sweeps ending
+at progressively finer levels from 8 through 12. Each sweep reads
+passive fields from the finest active level down to level 8. The 15
+level visits contain 195 decisions for the 13 passive slots. The
+adiabatic run read the refinement tracer in slot 6 on every visit
+and used defaults for the remaining slots. The same audit passed
+on the original GPFS log of job 1746923.
+
+The [layout check](../../tools/lcdm_g434_metal_layout.py) now compares
+every read and missing-file message in order for the fixed z99 reader.
+Counting mask reads relative to another passive field can miss a whole
+absent visit. Metal runs must read the tracer in slot 18 and use the
+metal default in slot 6. Only the explicit primordial case reads
+hydrogen and helium in slots 7 and 8. Synthetic log substitutions test
+both layouts and failures from missing visits. These checks establish
+the input path only. The cooling inventories must still verify the
+integrated tracer and composition. Neither test proves cell-by-cell
+preservation after advection.

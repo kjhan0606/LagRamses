@@ -1,7 +1,6 @@
 """Isolate the Group 434 zoom mask from the chemistry block in a fresh run."""
 from pathlib import Path
 import re
-import sys
 import struct
 
 LEVELS = range(8, 13)
@@ -53,27 +52,43 @@ def stage(root, source, primordial=False):
             primordial_files(dest)
 
 
-def verify(log, primordial=False):
-    for pattern in (r"nvar=\s*18\)", r"\bimetal\s*=\s*6\b", r"\bichem\s*=\s*7\b"):
-        if not re.search(pattern,log):
+def verify(log, primordial=False, *, metal=True):
+    """Match all passive reads and defaults to the fixed z99 mesh of job 1746923."""
+    if primordial and not metal:
+        raise ValueError("Primordial fields require the metal layout")
+    for pattern,expected in ((r"nvar=\s*(\d+)\)",["18"]),
+                             (r"\bimetal\s*=\s*(\d+)\b",["6"] if metal else []),
+                             (r"\bichem\s*=\s*(\d+)\b",["7" if metal else "6"])):
+        if re.findall(pattern,log)!=expected:
             raise ValueError("Unexpected solver field layout")
-    for level in LEVELS:
-        base = f"ic{level}/ic_pvar_"
-        loaded = re.findall(r"Reading file "+base+r"(\d+)", log)
-        expected = ["00002","00003","00013"] if primordial else ["00013"]
-        passes = log.count("File "+base+"00001 not found")
-        if (not passes or loaded!=expected*passes
-                or any("File "+base+slot+" not found" in log for slot in expected)):
-            raise ValueError(f"Invalid mask or metal reads at L{level}")
-    print("Verified metal slot 6, element block starting at 7 and mask reads in slot 18")
+    reads = {2,3,13} if primordial else ({13} if metal else {1})
+    events = iter(line.strip() for line in log.splitlines() if "ic_pvar_" in line)
+    for finest in LEVELS:
+        for level in range(finest,7,-1):
+            for slot in range(1,14):
+                path = f"ic{level}/ic_pvar_{slot:05d}"
+                expected = "Reading file "+path if slot in reads else "File "+path+" not found"
+                actual = next(events,None)
+                if actual!=expected:
+                    raise ValueError(f"During refinement to L{finest} expected {expected}, got {actual}")
+    if next(events,None) is not None:
+        raise ValueError("Unexpected extra passive field event")
+    print("Verified 15 passes and 195 passive field events. Mask slot",18 if metal else 6,
+          "primordial H and He",primordial)
 
 
 if __name__=="__main__":
-    primordial = "--primordial" in sys.argv
-    if primordial:
-        sys.argv.remove("--primordial")
-    root = Path(sys.argv[1])
-    if len(sys.argv)==3:
-        stage(root,Path(sys.argv[2]),primordial)
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("root",type=Path)
+    parser.add_argument("source",type=Path,nargs="?")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--primordial",action="store_true")
+    mode.add_argument("--control",action="store_true")
+    args = parser.parse_args()
+    if args.source is not None:
+        if args.control:
+            parser.error("Control uses the original IC directories")
+        stage(args.root,args.source,args.primordial)
     else:
-        verify((root/"run.log").read_text(),primordial)
+        verify((args.root/"run.log").read_text(),args.primordial,metal=not args.control)

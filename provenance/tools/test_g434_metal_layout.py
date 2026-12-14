@@ -1,4 +1,5 @@
 from pathlib import Path
+import gzip
 import struct
 import tempfile
 import unittest
@@ -36,15 +37,35 @@ class MetalLayoutTest(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 stage(root,source)
 
-    def test_log_rejects_wrong_slot_and_partial_reads(self):
-        log = "Memory balance (nvar= 18)\n imetal = 6\n ichem = 7\n"
-        for level in LEVELS:
-            log += f" File ic{level}/ic_pvar_00001 not found\n Reading file ic{level}/ic_pvar_00013\n"
-        verify(log)
-        for bad in (log.replace("ichem = 7","ichem = 8"),log.replace("00013","00001",1),
-                    log+" Reading file ic10/ic_pvar_00013\n"):
+    def test_archived_control_and_relocated_mask(self):
+        archive = Path(__file__).resolve().parents[1]/"results/lcdm_g434_enclosing_z99_1746560/reader_1746923"
+        with gzip.open(archive/"run.log.gz","rt") as stream:
+            log = stream.read()
+        verify(log,metal=False)
+        with self.assertRaises(ValueError):
+            verify(log)
+        lines = [line.strip() for line in log.splitlines() if "ic_pvar_" in line]
+        self.assertEqual(len(lines),195)
+        for bad in (lines[13:],lines+lines[-13:],lines[:1]+lines[2:],lines[::-1]):
             with self.assertRaises(ValueError):
-                verify(bad)
+                verify("nvar=18) ichem=6\n"+"\n".join(bad),metal=False)
+        for primordial in (False,True):
+            reads = {2,3,13} if primordial else {13}
+            events = ["nvar=18) imetal=6 ichem=7"]
+            for line in lines:
+                path = next(word for word in line.split() if "ic_pvar_" in word)
+                events.append("Reading file "+path if int(path[-5:]) in reads
+                              else "File "+path+" not found")
+            relocated = "\n".join(events)
+            verify(relocated,primordial)
+            for bad in (relocated.replace("ichem=7","ichem=8"),
+                        relocated.replace("00013","00001",1),
+                        relocated.replace("00002","00003",1),
+                        "\n".join(events[:-13]),relocated+"\n imetal=8"):
+                with self.assertRaises(ValueError):
+                    verify(bad,primordial)
+            with self.assertRaises(ValueError):
+                verify(relocated,not primordial)
 
     def test_primordial_planes(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -70,16 +91,3 @@ class MetalLayoutTest(unittest.TestCase):
                         self.assertAlmostEqual(x,fraction)
             with self.assertRaises(FileExistsError):
                 primordial_files(folder)
-
-    def test_primordial_reads(self):
-        log = "nvar=18) imetal=6 ichem=7\n"
-        for level in LEVELS:
-            base = f"ic{level}/ic_pvar_"
-            log += (f"File {base}00001 not found\n" + "".join(
-                f"Reading file {base}{n:05d}\n" for n in (2,3,13)))*2
-        verify(log,True)
-        for bad in (log.replace("00002","00003",1),log.replace("00003","00001",1)):
-            with self.assertRaises(ValueError):
-                verify(bad,True)
-        with self.assertRaises(ValueError):
-            verify(log)

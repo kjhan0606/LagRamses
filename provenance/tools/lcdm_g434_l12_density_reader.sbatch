@@ -170,14 +170,16 @@ if (( early_start )); then
     analysis_inputs+=(geometry_z99.json raw_reports.sha256 lcdm_g434_raw_check.py raw_check.json)
 fi
 
-if [[ "$metal" == .true. ]]; then
+if (( early_start )); then
     git -C "$repo" show "$reader_revision:provenance/tools/lcdm_g434_metal_layout.py" > "$root/lcdm_g434_metal_layout.py"
+    analysis_inputs+=(lcdm_g434_metal_layout.py)
+fi
+if [[ "$metal" == .true. ]]; then
     python3 -B "$root/lcdm_g434_metal_layout.py" "$root" "$ic" "${element_args[@]}"
     if (( ${#element_args[@]} )); then
         (cd "$root" && sha256sum ic{8,9,10,11,12}/ic_pvar_0000{2,3} > primordial.sha256)
         analysis_inputs+=(primordial.sha256)
     fi
-    analysis_inputs+=(lcdm_g434_metal_layout.py)
 else
     for level in 8 9 10 11 12; do
         printf -v padded '%03d' "$level"
@@ -337,8 +339,10 @@ for level in 8 9 10 11 12; do
     grep -F "[RAR_IC_DENSITY] level=$level " "$root/density_floor_all_passes.txt" | tail -n 1
 done > "$root/density_floor_final_pass.txt"
 analysis_artifacts=()
-if [[ "$metal" == .true. ]]; then
-    python3 -B "$root/lcdm_g434_metal_layout.py" "$root" "${element_args[@]}" > "$root/metal_layout.txt"
+if (( early_start )); then
+    audit_args=("${element_args[@]}")
+    if [[ "$metal" == .false. ]]; then audit_args=(--control); fi
+    python3 -B "$root/lcdm_g434_metal_layout.py" "$root" "${audit_args[@]}" > "$root/metal_layout.txt"
     analysis_artifacts+=(metal_layout.txt)
     if (( ${#element_args[@]} )); then (cd "$root" && sha256sum -c --status primordial.sha256); fi
 fi
