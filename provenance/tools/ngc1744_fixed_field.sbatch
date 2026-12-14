@@ -100,7 +100,7 @@ for morph in resolved circular; do
 done
 env -u LD_LIBRARY_PATH OMP_NUM_THREADS=1 "$python" "$script" analyze "$root" "$@"
 cd "$root"
-sha256sum products/{rar.csv,fields.npz,harmonics.csv,report.json,checks.json} source/* parent_path.txt parent.sha256 \
+sha256sum products/{odd.csv,rar.csv,fields.npz,harmonics.csv,report.json,checks.json} source/* parent_path.txt parent.sha256 \
     ramses_final3d binary_revision.txt analysis_revision.txt output_policy.txt effective_namelist_paths.txt \
     {resolved,circular}/{newtonian,qumond}/{run.log,inputs.sha256,output_00001/data_00001.h5} > results.sha256
 printf 'NGC1744_COMPILED_FORCE_CHECKS_COMPLETE\n' > COMPLETE
