@@ -238,6 +238,16 @@ def point_forces(baryons, dark, meta, at, radial, *, centres=None, vertical=None
     return result
 
 
+def polar_total(r, heights, radial, vertical):
+    """Mean polar component of a total field on mirrored planes."""
+    mid = len(heights)//2
+    z = np.asarray(heights)[mid+1:,None,None]
+    radius = np.asarray(r)[None,:,None]
+    er = .5*(radial[mid+1:] + radial[mid-1::-1])
+    ez = .5*(vertical[mid+1:] - vertical[mid-1::-1])
+    return ((radius*ez-z*er)/np.hypot(radius,z)).mean(axis=-1)
+
+
 def polar_excess(r, heights, inward, down):
     """Odd vertical and even radial excess, averaged on paired mirror rings."""
     h = np.asarray(heights, float)
@@ -259,7 +269,8 @@ def polar_excess(r, heights, inward, down):
         er = .5*(radial[mid+1:] + radial[mid-1::-1])
         ez = .5*(vertical[mid+1:] - vertical[mid-1::-1])
         polar = (radius*ez-z*er)/np.hypot(radius,z)
-        out[name] = dict(radial_mean_m_s2=er.mean(axis=-1).tolist(),
+        out[name] = dict(total_polar_mean_m_s2=polar_total(r,h,inward[name],down[name]).tolist(),
+                         radial_mean_m_s2=er.mean(axis=-1).tolist(),
                          restoring_mean_m_s2=ez.mean(axis=-1).tolist(),
                          polar_mean_m_s2=polar.mean(axis=-1).tolist(),
                          polar_azimuth_std_m_s2=polar.std(axis=-1).tolist())

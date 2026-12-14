@@ -534,6 +534,14 @@ reconstructions. A common sign alone cannot establish force convergence.
 
 The estimator probes the geometry of a residual force. Flattened haloes,
 tidal fields, centring errors and errors in the baryon model can also
-produce a signal. Native AMR forces still supply the midplane check only.
-The off-plane fields use periodic reconstruction. Gas or stellar motions
+produce a signal. The native.off_plane table gives the same projection of the total
+stored AMR field. Compare total fields for QUMOND minus native and halo
+minus native, since the snapshot contains no separate baryonic force.
+QUMOND minus halo cancels the common baryon term. The sign check uses
+three reconstructions against both controls. A separate mask requires
+disjoint leaf sets for the two faces and midplane at each radius and
+excludes hits on the central leaf. Identity uses level and row across
+all azimuths. No independence across radii or heights follows. Coarse
+leaf sampling and differences in the force epoch can bias the native
+comparison even on disjoint planes. Gas or stellar motions
 would require a separate dynamical model to infer both force components.

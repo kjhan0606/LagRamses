@@ -8,7 +8,28 @@ import numpy as np
 
 from ngc2403_radial_contrast import STRIDES, contrast_weights
 from rar_zoom_ring_forces import leaf_forces, radial_support
-from rar_zoom_source import M_PER_KPC, extract, forces
+from rar_zoom_source import M_PER_KPC, extract, forces, polar_total
+
+
+def mirror_support(cells, center, box):
+    """Check leaf identity across all azimuths at fixed radius and absolute height."""
+    mid = len(cells)//2
+    rows = []
+    for j in range(1,mid+1):
+        rings = []
+        for below,plane,above in zip(cells[mid-j],cells[mid],cells[mid+j]):
+            bottom,zero,top = (set(map(tuple,ids)) for ids in (below,plane,above))
+            overlap = bottom & top
+            shared = (bottom | top) & zero
+            hit = tuple(center) in (bottom | zero | top)
+            level = min(ids[:,0].min() for ids in (below,plane,above))
+            rings.append(dict(shared_face_leaves=len(overlap),shared_midplane_leaves=len(shared),
+                              same_leaf_azimuths=int(np.all(below==above,axis=1).sum()),
+                              distinct_face_leaves=[len(bottom),len(top)],center_hit=hit,
+                              max_width_kpc=float(box/2.**level),
+                              separate_planes_and_center=not (overlap or shared or hit)))
+        rows.append(rings)
+    return rows
 
 
 def native(report, view=None, beam_data=None, heights=(0.,), slab=None):
@@ -31,12 +52,12 @@ def native(report, view=None, beam_data=None, heights=(0.,), slab=None):
             from rar_zoom_ring_forces import take_cells
             from rar_zoom_gas_rotation import read_gas
             index = np.asarray(view["indices"])
-            sample_ids = np.arange(len(r)*len(phi)).reshape(len(r),-1)[index,::len(phi)//8].ravel()+1
+            sample_ids = mid*len(r)*len(phi)+np.arange(len(r)*len(phi)).reshape(len(r),-1)[index,::len(phi)//8].ravel()+1
             if beam_data is None:
                 _,velocity,_,gamma = read_gas(h,levels[sample_ids],rows[sample_ids],take_cells)
             else:
                 rho,all_v,_,gamma = read_gas(h,levels[1:],rows[1:],take_cells)
-                velocity = all_v[middle.start-1:middle.stop-1][sample_ids-1]
+                velocity = all_v[sample_ids-1]
     scale = box*M_PER_KPC/meta["time_seconds"]**2
     stack = -np.sum((acc[1:]-acc[0]).reshape(planes.shape)*radial, axis=-1)*scale
     inward = stack[mid]
@@ -47,6 +68,11 @@ def native(report, view=None, beam_data=None, heights=(0.,), slab=None):
                 distinct_leaves=[len(np.unique(c, axis=0)) for c in cells],
                 max_width_kpc=(box/2.**cells[:, :, 0].min(axis=1)).tolist(),
                 support=radial_support(cells[None], r, [0.]))
+    if mid:
+        down = -((acc[1:]-acc[0]).reshape(planes.shape)@z)*scale
+        result["off_plane"] = dict(positive_heights_kpc=np.asarray(heights)[mid+1:].tolist(),
+            total_polar_mean_m_s2=polar_total(r,heights,stack,down).tolist(),
+            support=mirror_support(ids[1:].reshape(stack.shape+(2,)),ids[0],box))
     if view is not None:
         from rar_zoom_octants import gas_comparison
         unit = box*M_PER_KPC/meta["time_seconds"]/1000
@@ -141,7 +167,7 @@ def compare(snapshot, center, level, mesh, radii, normal, major, *, view=None, f
         if report["source"]["mass_msun"]["cdm"] <= 0:
             raise ValueError("No CDM in the reconstructed halo cutout")
         if key == "base":
-            parent = native(report,view,beam_data,heights if slab is not None else (0.,),slab)
+            parent = native(report,view,beam_data,heights,slab)
             if slab is not None:
                 native_stack = slab.pop("native")
         diff = np.asarray(report["fields"]["halo"]["inward_m_s2"])-parent["inward_m_s2"]
@@ -157,13 +183,24 @@ def compare(snapshot, center, level, mesh, radii, normal, major, *, view=None, f
         np.testing.assert_allclose(fine["mass_msun"][family], mass, rtol=1.e-11, atol=0)
     result = dict(cases=cases, native=parent, bends=list(bends(radii, parent, cases)))
     if len(heights)>1:
-        gaps = []
+        gaps, stored, offsets = [], [], []
+        native_polar = np.asarray(parent["off_plane"]["total_polar_mean_m_s2"])
+        separate = np.array([[ring["separate_planes_and_center"] for ring in row]
+                             for row in parent["off_plane"]["support"]])
         for case in cases.values():
             fields = case["polar_excess"]["fields"]
             gaps.append(np.asarray(fields["qumond"]["polar_mean_m_s2"])-fields["halo"]["polar_mean_m_s2"])
+            stored.append(np.asarray(fields["qumond"]["total_polar_mean_m_s2"])-native_polar)
+            offsets.append(np.asarray(fields["halo"]["total_polar_mean_m_s2"])-native_polar)
         gaps = np.stack(gaps)
+        all_gaps = np.concatenate([gaps,stored])
+        agree = (all_gaps.min(axis=0)>0)|(all_gaps.max(axis=0)<0)
         result["polar_gap"] = dict(positive_heights_kpc=heights[len(heights)//2+1:].tolist(),
             q_minus_halo_m_s2=dict(zip(cases,gaps.tolist())),
+            q_minus_native_m_s2=dict(zip(cases,np.stack(stored).tolist())),
+            halo_minus_native_m_s2=dict(zip(cases,np.stack(offsets).tolist())),
+            all_six_same_sign=agree.tolist(),
+            same_sign_and_separate_leaves=(agree & separate).tolist(),
             same_nonzero_sign=((gaps.min(axis=0)>0)|(gaps.max(axis=0)<0)).tolist(),
             min_abs_m_s2=np.min(abs(gaps),axis=0).tolist())
     if view is not None:

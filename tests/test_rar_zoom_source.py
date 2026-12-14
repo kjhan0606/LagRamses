@@ -95,12 +95,19 @@ class ZoomSource(unittest.TestCase):
         json.dumps(out, allow_nan=False)
         raised = compare(*args, force_heights=[-.4,-.2,0.,.2,.4])
         json.dumps(raised,allow_nan=False)
-        self.assertEqual(out["native"],raised["native"])
+        self.assertEqual(out["native"],{k:v for k,v in raised["native"].items() if k!="off_plane"})
+        off = raised["native"]["off_plane"]
+        self.assertEqual(off["positive_heights_kpc"],[.2,.4])
+        self.assertFalse(np.any(raised["polar_gap"]["same_sign_and_separate_leaves"]))
+        self.assertTrue(all(not ring["separate_planes_and_center"] for row in off["support"] for ring in row))
         gap = raised["polar_gap"]
         self.assertEqual(np.shape(gap["same_nonzero_sign"]),(2,5))
         for key, case in raised["cases"].items():
             self.assertEqual(case["fields"],out["cases"][key]["fields"])
             f = case["polar_excess"]["fields"]
+            np.testing.assert_allclose(gap["q_minus_native_m_s2"][key],
+                np.array(gap["q_minus_halo_m_s2"][key])+gap["halo_minus_native_m_s2"][key],
+                atol=1.e-24,rtol=1.e-12)
             np.testing.assert_allclose(gap["q_minus_halo_m_s2"][key],
                 np.array(f["qumond"]["polar_mean_m_s2"])-f["halo"]["polar_mean_m_s2"],atol=0)
         cases = out["cases"]
@@ -117,6 +124,38 @@ class ZoomSource(unittest.TestCase):
         delta = np.asarray(cases["fine"]["fields"]["halo"]["inward_m_s2"])-parent["inward_m_s2"]
         np.testing.assert_allclose(cases["fine"]["halo_minus_native_m_s2"]["peak_abs"],
                                    abs(delta).max(axis=1), atol=0)
+
+    def test_mirror_support_cross_angle_and_level(self):
+        from rar_zoom_cutout_compare import mirror_support
+        cells = np.array([[[[3,1],[3,2]]],[[[3,3],[3,4]]],[[[3,2],[3,1]]]])
+        def check(center=(3,0)):
+            return mirror_support(cells,center,8.)[0][0]
+        self.assertEqual(check()["shared_face_leaves"],2)
+        self.assertEqual(check()["same_leaf_azimuths"],0)
+        self.assertFalse(check()["separate_planes_and_center"])
+        cells[2,:,:,0] = 4
+        self.assertTrue(check()["separate_planes_and_center"])
+        self.assertFalse(check((4,1))["separate_planes_and_center"])
+        cells[2,0,0] = [3,3]
+        self.assertEqual(check()["shared_midplane_leaves"],1)
+        self.assertFalse(check()["separate_planes_and_center"])
+
+    def test_native_harmonic_mirror(self):
+        from rar_zoom_cutout_compare import native
+        # Ring at one cell from a leaf centre, height two cells. A spherical
+        # harmonic field gives zero polar component on these exact cell centres.
+        meta = dict(snapshot=str(self.path),center_box=[.5625]*3,physical_box_kpc=8.,
+                    time_seconds=np.sqrt(src.M_PER_KPC))
+        report = dict(source=meta,radii_kpc=[1.,2.,3.],azimuths_rad=(np.arange(4)*np.pi/2).tolist(),
+                      major=[1.,0.,0.],disc_normal=[0.,0.,1.])
+        off = native(report,heights=[-2.,0.,2.])["off_plane"]
+        self.assertTrue(off["support"][0][0]["separate_planes_and_center"])
+        np.testing.assert_allclose(off["total_polar_mean_m_s2"],0.,atol=1.e-14)
+        with h5py.File(self.path,"a") as h:
+            h["gravity/level_3/f_3"][:] *= 2
+        off = native(report,heights=[-2.,0.,2.])["off_plane"]
+        r = np.array(report["radii_kpc"])
+        np.testing.assert_allclose(off["total_polar_mean_m_s2"][0],2*r/np.hypot(r,2.),atol=1.e-14)
 
     def test_spherical_null_and_kuzmin_polar_force(self):
         h = np.array([-.7,-.2,0.,.2,.7])
