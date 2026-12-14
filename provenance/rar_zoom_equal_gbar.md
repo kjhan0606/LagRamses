@@ -24,11 +24,21 @@ The signed gap is stable in this test only if all six comparisons agree
 in sign. The minimum absolute gap is a sensitivity diagnostic in dex.
 
 Inspect both radial spans. Equal strides need not give equal widths in
-kpc. Native support is certified only for disjoint leaves within each
-triplet, no central leaf hits, and a radial separation larger than a
-possible shared leaf diagonal. A failed geometric bound leaves overlap
-unresolved. This check does not establish FFT resolution, independent
-errors, force convergence or a detection. Rows can reuse the same rings.
+kpc. Require six disjoint native ring leaf sets and no central leaf
+hits. The cutout stores midplane_leaf_labels for every radius and ray.
+Labels encode unique (level, row) pairs within one snapshot. Zero denotes
+the central leaf. Never compare labels between snapshots. Check counts
+and triplet overlaps against the original AMR sampling report.
+
+For each matched pair native_shared_leaves_between_windows counts the
+intersection of the two unions of triplet leaves, including reuse at
+different angles. Repeated samples within one ring count only once.
+The pair power forecast uses native_support_certified to retain measured
+pairs. Older cutouts without labels report null overlap counts and use
+the previous sufficient bound on the radial gap from the maximum leaf
+diagonal. A failed bound leaves overlap unknown in older cutouts.
+The leaf test cannot establish FFT resolution, independent errors,
+force convergence or a detection. Rows can reuse the same rings.
 The stored force can also differ in epoch from the reconstructed field.
 All comparisons here condition on one source snapshot. The observable
 gas motion and independent cosmological predictions require separate tests.

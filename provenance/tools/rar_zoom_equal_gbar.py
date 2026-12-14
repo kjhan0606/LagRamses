@@ -32,6 +32,27 @@ def design(radius, rows, *, balance=False):
     return w
 
 
+def native_leaf_sets(native, radii, angles):
+    """Check the archived midplane identities against the independent sampling counts."""
+    if "midplane_leaf_labels" not in native:
+        return None
+    labels = np.asarray(native["midplane_leaf_labels"])
+    if (labels.shape != (len(radii),len(angles)) or not len(angles)
+            or labels.dtype.kind not in "iu" or np.any(labels < 0)):
+        raise ValueError("Invalid midplane leaf labels")
+    rings = [set(row.tolist()) for row in labels]
+    if (not np.array_equal((labels == 0).sum(axis=1),native["center_hits"])
+            or not np.array_equal([len(s) for s in rings],native["distinct_leaves"])):
+        raise ValueError("Leaf labels disagree with native sampling counts")
+    lookup = dict(zip(radii,rings,strict=True))
+    for window in native["support"]:
+        sets = [lookup[r] for r in window["radii_kpc"]]
+        disjoint = all(a.isdisjoint(b) for a,b in combinations(sets,2))
+        if disjoint != window["disjoint_rings"]:
+            raise ValueError("Leaf labels disagree with triplet support")
+    return rings
+
+
 def paired_features(report, tolerance_dex):
     """Use all non-overlapping, same-stride windows passing the input tolerance."""
     if not np.isfinite(tolerance_dex) or tolerance_dex < 0:
@@ -53,6 +74,7 @@ def paired_features(report, tolerance_dex):
     if np.any(width <= 0) or np.any(hits < 0):
         raise ValueError("Invalid native cell data")
     support = {tuple(s["radii_kpc"]): s["disjoint_rings"] for s in native["support"]}
+    leaves = native_leaf_sets(native,r,cases["base"]["azimuths_rad"])
     data = {}
     for key in CASES:
         case = cases[key]
@@ -98,11 +120,18 @@ def paired_features(report, tolerance_dex):
             # Failure of this sufficient bound leaves overlap unknown.
             separated = (r[b[0]]-r[a[-1]] >
                          np.sqrt(3.)*min(width[a].max(), width[b].max()))
-            certified = bool(separated and not hits[idx].any() and
+            shared = None
+            if leaves is not None:
+                left,right = (set().union(*(leaves[i] for i in triplet)) for triplet in (a,b))
+                shared = len(left & right)
+            separate_windows = separated if shared is None else shared == 0
+            certified = bool(separate_windows and not hits[idx].any() and
                              all(support[tuple(r[i])] for i in (a,b)))
             counts["native_support_certified"] += int(certified)
             row = dict(stride=stride, inner_kpc=r[a].tolist(), outer_kpc=r[b].tolist(),
                        center_gbar_m_s2=bar.tolist(), outer_minus_inner_log_gbar_dex=offsets.tolist(),
+                       native_shared_leaves_between_windows=shared,
+                       native_diagonal_bound_sufficient=bool(separated),
                        native_support_certified=certified)
             rows.append(row)
             bad = [key+"/"+name for key, fields in data.items() for name, g in fields.items()

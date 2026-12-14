@@ -117,6 +117,11 @@ class ZoomSource(unittest.TestCase):
         self.assertGreater(cases["base"]["source"]["mass_msun"]["cdm"], 0.)
         self.assertGreater(cases["wide"]["source"]["mass_msun"]["cdm"], 0.)
         parent = out["native"]
+        from rar_zoom_equal_gbar import native_leaf_sets
+        stored = json.loads(json.dumps(parent))
+        rings = native_leaf_sets(stored,cases["base"]["radii_kpc"],cases["base"]["azimuths_rad"])
+        self.assertIn(0,rings[0])
+        self.assertEqual(list(map(len,rings)),parent["distinct_leaves"])
         seconds = src.physical_units(self.path,1.,.008,100.,.315).time_seconds
         # +x ray at 1.2 kpc crosses one native cell from the centre.
         self.assertAlmostEqual(parent["inward_m_s2"][-1][0]*seconds**2/src.M_PER_KPC, 1.)

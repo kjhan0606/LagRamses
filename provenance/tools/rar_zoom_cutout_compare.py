@@ -120,6 +120,14 @@ def mirror_support(cells, center, box):
     return rows
 
 
+def ring_leaf_labels(cells, center):
+    """Use a single label space across radii and angles. Reserve zero for the central leaf."""
+    distinct, inverse = np.unique(cells.reshape(-1,2),axis=0,return_inverse=True)
+    labels = np.arange(1,len(distinct)+1)
+    labels[np.all(distinct == center,axis=1)] = 0
+    return labels[inverse].reshape(cells.shape[:2]).tolist()
+
+
 def native(report, view=None, beam_data=None, heights=(0.,), slab=None):
     meta = report["source"]
     r = np.asarray(report["radii_kpc"])
@@ -152,6 +160,7 @@ def native(report, view=None, beam_data=None, heights=(0.,), slab=None):
     ids = np.column_stack([levels, rows])
     cells = ids[middle].reshape(len(r), len(phi), 2)
     result = dict(inward_m_s2=inward.tolist(), median_m_s2=np.median(inward, axis=1).tolist(),
+                midplane_leaf_labels=ring_leaf_labels(cells,ids[0]),
                 center_hits=np.all(cells == ids[0], axis=2).sum(axis=1).tolist(),
                 distinct_leaves=[len(np.unique(c, axis=0)) for c in cells],
                 max_width_kpc=(box/2.**cells[:, :, 0].min(axis=1)).tolist(),

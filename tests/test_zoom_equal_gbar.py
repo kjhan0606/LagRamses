@@ -96,3 +96,35 @@ class EqualGbar(unittest.TestCase):
             paired_features(data, .01)
         with self.assertRaisesRegex(ValueError, "tolerance"):
             paired_features(fixture(), np.nan)
+
+    def test_cross_window_leaf_reuse(self):
+        from rar_zoom_cutout_compare import ring_leaf_labels
+        data = fixture()
+        native = data["native"]
+        cells = np.stack((np.full(12,4),np.arange(12)),axis=1).reshape(6,2,2)
+        # Same row on another level denotes a different leaf.
+        cells[3,1] = [5,4]
+        native.update(max_width_kpc=[1.]*6,distinct_leaves=[2]*6,
+                      midplane_leaf_labels=ring_leaf_labels(cells,[3,1]))
+        def pair():
+            return paired_features(data,0.)["pairs"][0]
+        row = pair()
+        self.assertFalse(row["native_diagonal_bound_sufficient"])
+        self.assertTrue(row["native_support_certified"])
+        self.assertEqual(row["native_shared_leaves_between_windows"],0)
+        # The outer window hits an inner leaf on a different ray. Neither
+        # window has internal reuse. Each level and row must match.
+        cells[3,1] = cells[2,0]
+        for window in native["support"][1:3]:
+            window["disjoint_rings"] = False
+        native["midplane_leaf_labels"] = ring_leaf_labels(cells,[3,1])
+        row = pair()
+        self.assertEqual(row["native_shared_leaves_between_windows"],1)
+        self.assertFalse(row["native_support_certified"])
+        native["midplane_leaf_labels"] = ring_leaf_labels(cells,[4,0])
+        with self.assertRaisesRegex(ValueError,"sampling counts"):
+            pair()
+        native["center_hits"][0] = 1
+        native["support"][1]["disjoint_rings"] = True
+        with self.assertRaisesRegex(ValueError,"triplet support"):
+            pair()
