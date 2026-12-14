@@ -21,6 +21,7 @@ times='1.0d100'
 purpose='initial FDM phase'
 case "${2:-}" in
     "") ;;
+    --coherent) fixture=(--coherent); purpose="matched gas and FDM phases at initialization" ;;
     --mixed) fixture=(--mixed) ;;
     --force|--rebuild-force|--refresh)
         fixture=(--mixed)
@@ -35,7 +36,7 @@ case "${2:-}" in
             purpose='initial FDM phase and two force and wave updates with separate stale source controls'
         fi
         ;;
-    *) echo "Expected optional --mixed, --force, --rebuild-force or --refresh BUILD_JOB SHA256" >&2; exit 2 ;;
+    *) echo "Expected optional --coherent, --mixed, --force, --rebuild-force or --refresh BUILD_JOB SHA256" >&2; exit 2 ;;
 esac
 build=$base/runs/qumond_cosmo_step_1607453
 binary=$build/source/bin/ramses_final3d

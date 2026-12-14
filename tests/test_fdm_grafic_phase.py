@@ -107,6 +107,54 @@ class NativeGraficPhaseTest(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 native_readback(run, mass, mixed=True)
 
+    def test_joint_phase_and_momentum(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            prepare(root, coherent=True)
+            def field(name):
+                return read_grafic(root/"ic"/("ic_"+name))[1]
+            hdr,_ = read_grafic(root/"ic/ic_deltac")
+            n = hdr[0]
+            fb = hdr[11]/hdr[8]
+            unit = hdr[10]*hdr[3]*n*1e5/hdr[7]
+            length = hdr[3]*n*3.08e24*hdr[7]
+            hbar = 1.0545718e-27/(1e-22*1.602176634e-12/(2.99792458e10)**2*length*unit)
+            x,_,z = np.indices((n,)*3)
+            phase = np.zeros_like(x,dtype=float)
+            for k,j,angle,amp in ((1,x,.3,-.001),(8,z,-.7,.002)):
+                q = 2*np.pi*k/n
+                phase -= amp*np.cos(q*j+angle)*1e5/(unit*hbar*n*2*np.tan(q/2))
+            wave = np.sqrt((1-fb)*(1+field("deltac")))*np.exp(1j*phase)
+            gas = fb*(1+field("deltab"))
+            output = root/"output_00001"
+            output.mkdir()
+            (output/"info_00001.txt").write_text(
+                f"nstep_coarse = 0\nunit_t = {length/unit}\nunit_l = {length}\ntime = -1.\n")
+            path = output/"data_00001.h5"
+            parents = np.indices((n//2,)*3).reshape(3,-1).T
+            bits = (np.arange(8)[:,None] >> np.arange(3))%2
+            order = tuple((2*parents[:,None]+bits).reshape(-1,3).T)
+            with h5py.File(path,"w") as f:
+                f.create_group("header").attrs.update(levelmin=5,nlevelmax=5,boxlen=1.,
+                    aexp=hdr[7],omega_m=hdr[8],omega_b=hdr[11],time=-1.)
+                amr = f.create_group("amr/level_5")
+                amr["son_flag"] = np.zeros(n**3,dtype=int)
+                for axis in range(3):
+                    amr[f"xg_{axis+1}"] = (parents[:,axis]+.5)/(n//2)
+                f["gravity/level_5/psi_re"] = wave.real[order]
+                f["gravity/level_5/psi_im"] = wave.imag[order]
+                f["hydro/level_5/uold_1"] = gas[order]
+                for j,axis in enumerate("xyz",2):
+                    f[f"hydro/level_5/uold_{j}"] = (gas*field("velb"+axis)*1e5/unit)[order]
+            rows = native_readback(root,1e-22,coherent=True)["coherent_modes"]
+            for row,d,v in zip(rows,(.8,.4),(.6,.25)):
+                self.assertAlmostEqual(row["gas_over_wave_density"],d,places=6)
+                self.assertAlmostEqual(row["gas_over_wave_velocity"]*row["wave_stencil_factor"],v,places=6)
+            with h5py.File(path,"r+") as f:
+                f["hydro/level_5/uold_4"][:] *= -1
+            with self.assertRaises(AssertionError):
+                native_readback(root,1e-22,coherent=True)
+
     def test_mixed_generator_separates_modes(self):
         with tempfile.TemporaryDirectory() as directory:
             run = Path(directory)

@@ -11,7 +11,7 @@ from check_grafic_zoom_reader import HEADER, record
 SIZE = 32
 
 
-def prepare(run, *, mixed=False):
+def prepare(run, *, mixed=False, coherent=False):
     ic = run / "ic"
     ic.mkdir()
     # Match the known uniform FDM reader box (25 h^-1 comoving Mpc).
@@ -28,10 +28,20 @@ def prepare(run, *, mixed=False):
                   poscx=blanks, poscy=blanks, poscz=blanks, velcy=blanks,
                   velcx=.001 * np.sin(2 * np.pi * x / SIZE),
                   velcz=-.002 * np.sin(2 * np.pi * 8 * z / SIZE))
+    if coherent:
+        if mixed:
+            raise ValueError("Choose one fixture")
+        # Matched phases with independent density and velocity amplitude ratios.
+        a,b = 2*np.pi*x/SIZE+.3, 16*np.pi*z/SIZE-.7
+        fields.update(deltab=.04*np.cos(a)-.01*np.cos(b),
+                      deltac=.05*np.cos(a)-.025*np.cos(b),
+                      velbx=-.0006*np.sin(a),velbz=.0005*np.sin(b),
+                      velcx=-.001*np.sin(a),velcz=.002*np.sin(b))
     if mixed:
         # Orthogonal modes distinguish the two readers even at fixed total mass.
         fields["deltab"] = .0625 * np.cos(4 * np.pi * y / SIZE)
         fields["deltac"] = -.03125 * np.sin(6 * np.pi * x / SIZE)
+    if mixed or coherent:
         fb = baryon_density / matter_density
         fields["delta"] = fb * fields["deltab"] + (1 - fb) * fields["deltac"]
     for label, values in fields.items():
@@ -45,5 +55,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
     parser.add_argument("--mixed", action="store_true")
+    parser.add_argument("--coherent",action="store_true")
     args = parser.parse_args()
-    prepare(args.run, mixed=args.mixed)
+    prepare(args.run, mixed=args.mixed,coherent=args.coherent)

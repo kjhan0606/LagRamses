@@ -233,3 +233,37 @@ The synthetic tests cover a wrong gas source, a wrong wave source,
 unchanged gas and a shifted driver log. This tests temporal reuse
 of densities on a uniform mesh. A successful replay would still leave
 the accuracy of the time-centred potential and AMR coupling open.
+
+### Matched initial phases for gas and wave velocities
+
+The optional `--coherent` argument to the Grammar phase runner selects
+a separate synthetic initialization. The existing mixed and force
+fixtures retain zero gas velocity. The coherent case uses one initial
+dump at a=0.05, noutput=1, tout=1e100 and foutput=fbackup=1000000000.
+Expected storage is 8 MiB with a 32 MiB file cap and 1 GiB free-space
+requirement. The effective namelist stays at
+`/gpfs/kjhan/RAR_QUMOND/runs/fdm_grafic_phase_JOBID/effective.nml`.
+
+Both species share the phase of each Fourier mode. For mode angle
+k.x plus the listed offset, the density contrast multiplies cosine
+and the longitudinal peculiar velocity in km/s multiplies sine.
+
+| Integer mode | Offset (rad) | Gas density | Wave density | Gas velocity | Wave velocity |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| (1,0,0) | 0.3 | 0.04 | 0.05 | −0.0006 | −0.001 |
+| (0,0,8) | −0.7 | −0.01 | −0.025 | 0.0005 | 0.002 |
+
+Divide all three saved gas momenta by the saved gas density before
+converting to km/s. Compare each cell with the corresponding baryon
+GRAFIC input. Recover the wave velocity from signed phase differences.
+Compare four complex Fourier amplitudes per mode to the analytical
+inputs including the centred wave velocity response. The gas to wave
+input velocity ratios are 0.6 and 0.25. For the four-cell wavelength
+the expected measured ratio is 0.5 because the centred derivative
+retains half the wave velocity. The density ratios are 0.8 and 0.4.
+
+The [synthetic readback](../tests/test_fdm_grafic_phase.py) constructs
+the wave from the analytic mode potentials, verifies both ratios and
+rejects reversal of the gas z momentum at fixed density and power.
+No native execution of the coherent case has been verified. The two
+prescribed modes do not provide cosmological transfer functions.

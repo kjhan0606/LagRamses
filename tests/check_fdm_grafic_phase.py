@@ -153,7 +153,40 @@ def velocity_bands(wave, velocity, phase, dx, hbar_code):
     return records
 
 
-def native_readback(run, axion_mass_ev, *, modes=(), report_bands=False, mixed=False):
+def coherent_readback(run, header, gas, momentum, wave, phase, velocity_unit, hbar_code):
+    """Check gas momentum and signed cross-component amplitudes on the two prescribed modes."""
+    expected = []
+    for axis in "xyz":
+        hdr,component = read_grafic(run/"ic"/f"ic_velb{axis}")
+        if hdr != header:
+            raise ValueError("Mismatched gas velocity header")
+        expected.append(component)
+    gas_v = momentum/gas*velocity_unit/1e5
+    np.testing.assert_allclose(gas_v,expected,rtol=1.e-6,atol=1.e-12)
+    wave_v = wave_velocity(wave,phase,1./header[0],hbar_code)*velocity_unit/1e5
+    fb = header[11]/header[8]
+    def amplitude(field, mode):
+        return 2*np.fft.fftn(field)[mode]/field.size
+    results = []
+    for mode,axis,offset,dc,db,vc,vb in (
+            ((1,0,0),0,.3,.05,.04,-.001,-.0006),
+            ((0,0,8),2,-.7,-.025,-.01,.002,.0005)):
+        transfer = response(2*np.pi*np.array(mode)/header[0])[axis,axis]
+        # Cosine density and sine velocity share the same origin. Divide
+        # the wave velocity only by its predicted discrete response.
+        measured = np.array([amplitude(gas/fb-1,mode),amplitude(abs(wave)**2/(1-fb)-1,mode),
+                             amplitude(gas_v[axis],mode),amplitude(wave_v[axis],mode)])
+        predicted = np.exp(1j*offset)*np.array([db,dc,-1j*vb,-1j*vc*transfer])
+        ratios = measured/predicted
+        np.testing.assert_allclose(ratios,1.,atol=1.e-5,rtol=0.)
+        results.append(dict(mode=mode,phase_offset_rad=offset,wave_stencil_factor=float(transfer),
+                            gas_over_wave_density=float((measured[0]/measured[1]).real),
+                            gas_over_wave_velocity=float((measured[2]/measured[3]).real),
+                            max_complex_relative_error=float(abs(ratios-1).max())))
+    return results
+
+
+def native_readback(run, axion_mass_ev, *, modes=(), report_bands=False, mixed=False, coherent=False):
     if not np.isfinite(axion_mass_ev) or axion_mass_ev <= 0:
         raise ValueError("Expected a positive axion mass in eV")
     output = run / "output_00001"
@@ -197,18 +230,22 @@ def native_readback(run, axion_mass_ev, *, modes=(), report_bands=False, mixed=F
     density = (1 - omega_b / omega_m) * (1 + delta)
     wave = cube[0] + 1j * cube[1]
     report = phase_metrics(wave, density, phase)
-    if mixed:
+    if mixed or coherent:
         gas_header, gas_delta = read_grafic(run / "ic/ic_deltab")
         if gas_header != header or np.any(gas_delta <= -1):
             raise ValueError("Invalid gas density or mismatched GRAFIC header")
         contrasts = np.stack([gas_delta.ravel(), delta.ravel()])
         if np.linalg.matrix_rank(contrasts - contrasts.mean(axis=1, keepdims=True)) != 2:
             raise ValueError("Need independent gas and wave density perturbations")
-        hydro, _, _, _ = read_uniform_gravity_fields(path, ("uold_1",), group="hydro")
+        names = ("uold_1","uold_2","uold_3","uold_4") if coherent else ("uold_1",)
+        hydro, _, _, _ = read_uniform_gravity_fields(path, names, group="hydro")
         gas = hydro[0]
         gas_ref = (omega_b / omega_m) * (1 + gas_delta)
         # The hydro reader may stage the scaled field in single precision.
         np.testing.assert_allclose(gas, gas_ref, rtol=5e-7, atol=0.)
+        if coherent:
+            report["coherent_modes"] = coherent_readback(run,header,gas,np.asarray(hydro[1:]),
+                                                         wave,phase,velocity_unit_cgs,hbar_code)
         total = gas + abs(wave)**2
         target = gas_ref + density
         np.testing.assert_allclose(target.mean(), 1., rtol=0., atol=1e-7)
@@ -234,6 +271,7 @@ if __name__ == "__main__":
     parser.add_argument("--mode", type=int, nargs=3, action="append", default=[])
     parser.add_argument("--velocity-bands", action="store_true", help="Also measure signed velocity and power in Fourier shells")
     parser.add_argument("--mixed", action="store_true", help="Check independent gas and wave densities")
+    parser.add_argument("--coherent",action="store_true")
     args = parser.parse_args()
-    report = native_readback(args.run, args.axion_mass_ev, modes=args.mode, report_bands=args.velocity_bands, mixed=args.mixed)
+    report = native_readback(args.run, args.axion_mass_ev, modes=args.mode, report_bands=args.velocity_bands, mixed=args.mixed,coherent=args.coherent)
     print(json.dumps(report, indent=2, allow_nan=False))
