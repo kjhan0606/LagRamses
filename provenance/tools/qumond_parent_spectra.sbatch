@@ -14,10 +14,12 @@ base=/gpfs/kjhan/RAR_QUMOND
 archive=$base/initial_conditions/qumond_lcdm_grafic_z49_n256_1260246
 root=$base/analysis/qumond_parent_spectra_${SLURM_JOB_ID:?}
 revision=${1:?full revision}
-test "$#" -eq 1
+[[ $# == 1 || ( $# == 2 && $2 == --paired-ic ) ]]
+mode=${2:-spectra}
 test "$(git -C "$repo" rev-parse --verify "$revision^{commit}")" = "$revision"
 cmp "$0" <(git -C "$repo" show "$revision:provenance/tools/qumond_parent_spectra.sbatch")
-test "$(df -B1 --output=avail "$base" | tail -1)" -gt 16777216
+free=$(df -B1 --output=avail "$base" | tail -1)
+test "$free" -gt 67108864
 mkdir "$root"
 cd "$root"
 trap 'touch FAILED' ERR
@@ -32,7 +34,7 @@ cmp archive.sha256 <(git -C "$repo" show "$revision:provenance/results/qumond_pa
 git -C "$repo" show "$revision:provenance/results/qumond_gr_transfer_sampling_1272228/lcdm_cdm.sha256" > cdm.sha256
 cmp cdm.sha256 <(grep -E '/ics_lcdm/level_008/ic_(posc|velc)[xyz]$' "$archive/artifacts.sha256")
 sha256sum --quiet -c cdm.sha256
-for name in lcdm_parent_source qumond_parent_spectra lcdm_g434_music_replay qumond_noise_replay; do
+for name in paired_parent_ic lcdm_parent_source qumond_parent_spectra lcdm_g434_music_replay qumond_noise_replay; do
     git -C "$repo" show "$revision:provenance/tools/$name.py" > "$name.py"
 done
 git -C "$repo" show "$revision:provenance/results/qumond_gr_transfer_sampling_1272228/primordial_normalization.json" > normalization.json
@@ -43,6 +45,16 @@ srun --ntasks=1 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B qumo
 sha256sum --quiet -c archive.sha256
 srun --ntasks=1 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B lcdm_parent_source.py "$archive"
 sha256sum --quiet -c cdm.sha256 archive.sha256
-sha256sum linear_source.json cdm.sha256 noise_replay.json revision.txt job.sbatch archive.sha256 normalization.json *.py spectra.json > artifacts.sha256
+extra=()
+if [[ "$mode" == --paired-ic ]]; then
+    printf '%s\n' 'purpose=restricted z49 GR initial conditions only. No evolution, snapshots or backups.' \
+        'expected_GRAFIC_files=32 bytes=2367232 reserved_bytes=67108864' "free_bytes_before=$free" > output_policy.txt
+    srun --ntasks=1 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B paired_parent_ic.py "$archive"
+    fields=(paired/{lcdm,qumond}/ic{4,5}/ic_*)
+    test "${#fields[@]}" -eq 32
+    sha256sum --quiet -c cdm.sha256 archive.sha256
+    extra=(output_policy.txt paired.json "${fields[@]}")
+fi
+sha256sum "${extra[@]}" linear_source.json cdm.sha256 noise_replay.json revision.txt job.sbatch archive.sha256 normalization.json *.py spectra.json > artifacts.sha256
 sha256sum --quiet -c artifacts.sha256
 printf 'PARENT_SPECTRA_COMPLETE\n' > COMPLETE

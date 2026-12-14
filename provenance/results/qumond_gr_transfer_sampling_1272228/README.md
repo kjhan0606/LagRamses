@@ -460,3 +460,35 @@ omits nonlinear particle deposition, restriction windows, AMR and the
 QUMOND field solve. The gas-only Newtonian evolution remains a separate
 control. Matching these large-scale modes does not identify a matched
 halo in the two cosmologies.
+
+### Restricted two-fluid and gas-only initial conditions
+
+Pass --paired-ic after the full revision to qumond_parent_spectra.sbatch
+to create a new paired directory after the spectra calculations. The
+default invocation leaves out this directory. The option writes 32
+GRAFIC files totalling 2,367,232 bytes and a small field summary. It
+starts no gravity solver. Verify artifacts.sha256 and the presence of
+paired.json before using the files.
+
+Both branches use the same 1418 signed wavevectors. For parent size n
+and output size m, multiply each normalized Fourier coefficient by
+
+    exp[i pi sum(j) (1/m - 1/n)] product_i sinc(j_i/m)/sinc(j_i/n)
+
+where j is the signed integer mode and sinc uses pi in its argument.
+This is the discrete average over n/m successive samples per axis
+starting at each block boundary. The phase retains the shift between
+parent and coarse cell centers. Compare the 16³ means against adjacent
+32³ octets before rounding. Each scalar field is restricted separately,
+as in the gas-only control. Velocities are linear fields, so the average
+does not conserve the nonlinear product of density and velocity.
+
+Rescale density contrast and particle displacement by the square root
+of the common to archived power normalization. Apply the additional
+branch-specific velocity factor only to peculiar velocities. Each
+level carries the extended baryon header and a fixed refinement map.
+The central four cells per axis on level four request refinement.
+Only LCDM supplies the three CDM displacements and velocities. A future
+reader run must check the actual particle masses, positions, velocities
+and refinement coverage. No matched halo or physical MOND growth
+history follows from this restricted pair.
