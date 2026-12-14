@@ -872,3 +872,28 @@ per six-ring curve. The matched gap uses common numerical settings
 and the crossed gap permits different settings between models. The
 predictions use no velocity selection. NGC 2403 remains a pilot and
 the prescribed haloes do not represent a cosmological zoom sample.
+
+### Six-ring SPARC comparison without new field solves
+
+ngc2403_bend_data.sbatch takes one full revision and reads the two
+tables from job 1324385 after checksum verification. Compare the
+same measured bend to the four archived QUMOND predictions and
+nine halo choices per M/L. Require identical measured inputs and
+check the nominal halo against the archived speeds. The runner uses
+one CPU and 1 GiB for up to five minutes. No field snapshots are read
+or written. The resulting bends.json retains every scenario.
+
+For each signed difference d between prediction and measurement,
+vary the six speeds by at most k times each quoted error. Monotonicity
+sets the extremal perturbation at ring i to sign(d w_i) k sigma_i.
+Invert the logarithmic response by bisection up to the first vanishing
+speed. The smallest common fractional bound is tanh(|d| ln(10)/8).
+Both metrics concern a single contrast and permit independent ring
+adjustments. Neither measures a fit to six separate speeds.
+
+The linearized contributions have lengths a_i = |2 w_i sigma_i /
+(V_i ln 10)|. For marginal errors alone the standard deviation can
+range from max(0,2 max(a_i) - sum(a_i)) to sum(a_i) by the polygon
+inequality applied to a Gram representation of the correlation matrix.
+The diagonal value is a benchmark. No empirical covariance, beam
+model or independent galaxy validation enters the pilot comparison.
