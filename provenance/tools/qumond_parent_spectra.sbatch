@@ -29,7 +29,10 @@ test "$(wc -l < archive.sha256)" -eq 12
 sha256sum --quiet -c archive.sha256
 cmp "$archive/work_qumond/wnoise_0008.bin" "$archive/work_lcdm/wnoise_0008.bin"
 cmp archive.sha256 <(git -C "$repo" show "$revision:provenance/results/qumond_parent_spectra_1749701/archive.sha256")
-for name in qumond_parent_spectra lcdm_g434_music_replay qumond_noise_replay; do
+git -C "$repo" show "$revision:provenance/results/qumond_gr_transfer_sampling_1272228/lcdm_cdm.sha256" > cdm.sha256
+cmp cdm.sha256 <(grep -E '/ics_lcdm/level_008/ic_(posc|velc)[xyz]$' "$archive/artifacts.sha256")
+sha256sum --quiet -c cdm.sha256
+for name in lcdm_parent_source qumond_parent_spectra lcdm_g434_music_replay qumond_noise_replay; do
     git -C "$repo" show "$revision:provenance/tools/$name.py" > "$name.py"
 done
 git -C "$repo" show "$revision:provenance/results/qumond_gr_transfer_sampling_1272228/primordial_normalization.json" > normalization.json
@@ -38,6 +41,8 @@ srun --ntasks=1 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B qumo
 sha256sum --quiet -c archive.sha256
 srun --ntasks=1 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B qumond_noise_replay.py "$archive"
 sha256sum --quiet -c archive.sha256
-sha256sum noise_replay.json revision.txt job.sbatch archive.sha256 normalization.json *.py spectra.json > artifacts.sha256
+srun --ntasks=1 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B lcdm_parent_source.py "$archive"
+sha256sum --quiet -c cdm.sha256 archive.sha256
+sha256sum linear_source.json cdm.sha256 noise_replay.json revision.txt job.sbatch archive.sha256 normalization.json *.py spectra.json > artifacts.sha256
 sha256sum --quiet -c artifacts.sha256
 printf 'PARENT_SPECTRA_COMPLETE\n' > COMPLETE

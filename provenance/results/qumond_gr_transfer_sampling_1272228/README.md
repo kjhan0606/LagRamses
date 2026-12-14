@@ -430,3 +430,33 @@ all bands. Interpret only excesses beyond numerical tolerance as
 inconsistent with final float32 rounding alone under this replay.
 The calculation does not fix high-frequency transfer sampling,
 derive a MOND growing mode or establish matching zoom regions.
+
+### Linear cold matter and gas sources at the parent cutoff
+
+The parent spectra runner reads six additional files pinned in
+lcdm_cdm.sha256. Only the LCDM branch uses particle fields. Check
+the archived manifest and verify these files before and after use.
+The linear_source.json record covers nonzero integer wavevectors of
+length at most seven, before the 16³ and 32³ restriction averages.
+The last row includes all 1418 signed modes and overlaps the other rows.
+
+Scale the input fields to the common primordial normalization. Use
+-i k dot psi_c for the first-order cold density, with displacements
+in Mpc/h. Divide each negative velocity divergence by the archived
+music_vfact to compare with the dimensionless signed velocity transfer.
+For gas mass fraction f = Omega_b/Omega_m, use f times the gas field
+plus (1-f) times the cold field. Compare the reconstructed density
+with CAMB column 6 and the convergence with the mixture of columns
+11 and 10, using zero-based indexing. Report relative residuals for
+both species too. These comparisons share the archived white noise.
+
+For each density contrast the proper peculiar Newtonian acceleration
+has Fourier amplitude i k_hat times 3 H0² Omega delta / (2 a² k)
+with comoving k in inverse length. Combine the two signed LCDM fields
+before measuring the vector RMS. Report the baryon-only GR seed's
+Newtonian input in the same units of m/s². Its comparison with LCDM
+includes the different transfer functions. This Fourier calculation
+omits nonlinear particle deposition, restriction windows, AMR and the
+QUMOND field solve. The gas-only Newtonian evolution remains a separate
+control. Matching these large-scale modes does not identify a matched
+halo in the two cosmologies.
