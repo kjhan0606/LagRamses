@@ -4,10 +4,20 @@ import unittest
 import numpy as np
 
 from ddo52_field_pair import (M_PER_KPC, RINGS, SYSTEMIC_KMS, paired_signals, project,
-                              streams, tracer)
+                              streams, tracer, ring_inputs)
 
 
 class FieldPairTest(unittest.TestCase):
+    def test_harmonics_before_beam(self):
+        phi = np.arange(64)*np.pi/32
+        v = np.broadcast_to(30.+4*np.cos(2*phi)-6*np.sin(2*phi),(52,64))
+        truth = ring_inputs(v,2.)
+        np.testing.assert_allclose(truth["c1_kms"],32.)
+        np.testing.assert_allclose(truth["c3_kms"],2.)
+        np.testing.assert_allclose(truth["s3_kms"],-3.)
+        np.testing.assert_allclose(truth["s1_kms"],2*np.minimum(np.arange(1,13)/4,1)-3.)
+        np.testing.assert_allclose(truth["root_median_v2_kms"],30.)
+
     def test_pressure_gradient(self):
         h = 1e-5
         _, drift = tracer(RINGS,8,77,1.2)

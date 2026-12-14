@@ -6,6 +6,7 @@ import unittest
 
 import numpy as np
 
+from ddo52_field_pair import ring_inputs, RINGS
 from ddo52_field_recovery import MODELS, RADII, curvature, evaluate, tracer
 
 
@@ -22,7 +23,9 @@ class RecoveryTest(unittest.TestCase):
             speed = np.full(12,40.)
             if model == 'qumond':
                 speed[RADII == 72] = 38
-            truth = dict(model=model,seed=20,noise_sha256='a'*64,response=0,radial_kms=0,
+            inputs = np.full((len(RINGS),64),40.)
+            inputs[np.isin(RINGS,RADII)] = speed[:,None]
+            truth = dict(ring_inputs=ring_inputs(inputs,0),model=model,seed=20,noise_sha256='a'*64,response=0,radial_kms=0,
                          weighting='natural',cutoff_arcsec=234,sigma_kms=8,scale_arcsec=77,
                          core=1.2,angles_deg=[55.1,6.5],
                          streaming_dex=dict(full_ring=curvature(speed**2)),
@@ -41,6 +44,9 @@ class RecoveryTest(unittest.TestCase):
     def test_exact(self):
         result = evaluate(self.root)
         json.dumps(result,allow_nan=False)
+        for model in result['models'].values():
+            for key in ('fit_minus_c1_kms','fit_minus_reference_kms','dispersion_error_kms'):
+                np.testing.assert_allclose(model[key],0.,atol=1.e-12)
         self.assertFalse(result['local_control']['transfer_warning'])
         self.assertFalse(result['transfer_warning'])
         self.assertAlmostEqual(result['qumond_minus_nfw']['refit_dex'],2*np.log10(38/40))
@@ -57,6 +63,8 @@ class RecoveryTest(unittest.TestCase):
         self.rings.write_text(''.join(self.rings.read_text().splitlines(True)[:-1]))
         result = evaluate(self.root)
         self.assertIsNone(result['fit_shift_dex'])
+        self.assertIsNone(result['models'][MODELS[1]]['dispersion_error_kms'][-1])
+        self.assertAlmostEqual(result['models'][MODELS[1]]['fit_minus_c1_kms'][0],0.)
         self.assertEqual(result['models'][MODELS[1]]['missing_arcsec'],[108.])
 
     def test_unmatched_noise(self):

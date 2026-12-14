@@ -31,6 +31,21 @@ def recover(folder, truth):
                   force_dex=truth['force_dex']['full_ring'],
                   streaming_dex=truth['streaming_dex']['full_ring'],
                   refit_dex=None, known_pressure_dex=None, estimated_pressure_dex=None)
+    if "ring_inputs" in truth:
+        rings = truth["ring_inputs"]
+        np.testing.assert_array_equal(rings["radius_arcsec"], RADII)
+        reference = np.asarray(rings["root_median_v2_kms"])
+        c1 = np.asarray(rings["c1_kms"])
+        if (reference.shape != RADII.shape or c1.shape != RADII.shape
+                or not np.all(np.isfinite(reference) & (reference>0) & np.isfinite(c1))):
+            raise ValueError("Invalid injected ring reference")
+        np.testing.assert_allclose(curvature(reference**2),result["streaming_dex"],rtol=0,atol=1.e-12)
+        def valid(errors):
+            return [float(x) if ok else None for x,ok in zip(errors,good,strict=True)]
+        result.update(ring_inputs=rings,
+                      fit_minus_c1_kms=valid(speed-c1),
+                      fit_minus_reference_kms=valid(speed-reference),
+                      dispersion_error_kms=valid(sigma-truth["sigma_kms"]))
     if not good.all():
         result['status'] = 'incomplete_rings'
         return result

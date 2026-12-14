@@ -8,7 +8,7 @@ from scipy.ndimage import map_coordinates
 from ddo52_fixed_field import (AZIMUTH_SELECTIONS, M_PER_KPC, PRIMARY, REDUCTIONS,
                                azimuthal_medians, contrast, sha256)
 from ddo52_hi_calibration import render_lines, spatial_kernel
-from ddo52_hi_refit import PUBLISHED_ANGLES, SYSTEMIC_KMS
+from ddo52_hi_refit import PUBLISHED_ANGLES, SYSTEMIC_KMS, RADII
 
 from ddo52_vector_response import local_projection
 from ddo52_sector_recovery import projected_curvature, sectors
@@ -101,6 +101,24 @@ def project(speed, radius, phi, inc, radial_kms):
     return SYSTEMIC_KMS + np.sin(inc)*(vphi*np.cos(phi)+vr*np.sin(phi))
 
 
+def ring_inputs(v, radial_kms):
+    """Deprojected harmonics of the exact injected velocity on the fitter's rings."""
+    indices = np.searchsorted(RINGS, RADII)
+    np.testing.assert_array_equal(RINGS[indices], RADII)
+    phi = 2*np.pi*np.arange(64)/64
+    speeds = v[indices]
+    vr = radial_kms*np.minimum(RADII/36.,1.)
+    projected = speeds*np.cos(phi)+vr[:,None]*np.sin(phi)
+    if speeds.shape != (len(RADII),64) or not np.isfinite(projected).all():
+        raise ValueError("Invalid injected velocities")
+    harmonics = {}
+    for order in (1,3):
+        for label, func in (("c",np.cos),("s",np.sin)):
+            harmonics[f"{label}{order}_kms"] = (2*np.mean(projected*func(order*phi),axis=1)).tolist()
+    return dict(radius_arcsec=RADII.tolist(), root_median_v2_kms=np.sqrt(
+        np.median(speeds**2,axis=1)).tolist(), **harmonics)
+
+
 def paired_signals(radii, fields, meta, matrix, width, noise, *, response, radial_kms,
                    sigma=8., scale=77., core=1.2, cutoff=234.):
     """Generate all cubes with the same tracer, projection and noise realization."""
@@ -133,7 +151,7 @@ def paired_signals(radii, fields, meta, matrix, width, noise, *, response, radia
         circular = np.full_like(radius, SYSTEMIC_KMS)
         circular[inside] = project(v, radius[inside], phi[inside], inc, 0.)
         clean = sectors(radius, cosine, inc, velocity, width, None, signal)
-        truth = dict(flux_ratio=ratio,
+        truth = dict(flux_ratio=ratio, ring_inputs=ring_inputs(v, radial_kms),
                      aperture_dex=projected_curvature(radius, cosine, inc, density, circular),
                      projected_dex=projected_curvature(radius, cosine, inc, density, los),
                      noiseless_dex={k: row['window_dex'] for k, row in clean.items()})

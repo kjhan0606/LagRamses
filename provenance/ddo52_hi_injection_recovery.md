@@ -478,3 +478,35 @@ distributed test seeds conditional on the common calibration and fixed
 test scenario. They do not cover calibration variability, multiple
 comparisons, or the galaxy population. Control pairs and estimators reuse
 the same noise and cannot be pooled as independent observations.
+
+## First paired pilot and ring diagnostics
+
+Use one development seed 521501, natural weighting, angular response 1,
+zero radial velocity and an outer cutoff of 234 arcsec. Reserve the seed
+for diagnosis. Exclude the pilot from calibration and held-out scoring.
+The projected field is a prescribed sensitivity experiment. All three
+models use the same noise realization and fixed representative angles
+55.1 and 6.5 degrees. Three 104 by 512 by 512 float32 cubes require
+312 MiB in total before masks, fit products and logs. The reference
+single fit directory occupied 268 MiB including the input cube.
+Allow roughly 1 GiB for the paired run and check actual usage afterwards.
+
+At each of the twelve fitted radii record the square root of the median
+squared azimuthal speed over 64 samples. Squaring and dividing by radius
+recovers the streaming acceleration used by the full-ring statistic.
+Also project the input flow onto the line of sight and remove systemic
+velocity and the inclination factor. For uniform azimuthal sampling the
+remaining field is v_phi cos(phi) + v_R sin(phi). Record twice the mean
+product with each sine and cosine at orders one and three. The first
+cosine coefficient is an ideal rotation estimator before beam, mask,
+finite aperture and fit weighting. An imposed second harmonic in v_phi
+contributes to both first and third harmonics in projection.
+
+Report fitted rotation minus each reference and fitted dispersion minus
+the injected intrinsic dispersion in km/s. A missing ring leaves null
+residuals at the original index. Keep the usable rings for diagnostics,
+including the outermost 108 arcsec ring when available. The difference
+between the two input references measures a projection and weighting
+effect. The residual relative to the first cosine still includes
+instrument, noise and estimator effects. Neither residual alone isolates
+a cause for the unresolved observed line width.
