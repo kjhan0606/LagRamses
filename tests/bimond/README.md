@@ -94,3 +94,41 @@ scheduled entry is aout=1.1. Periodic output occurs every step with a
 compiled counterflow still needs a separate run. This is a local
 nonrelativistic test of velocity routing. It does not supply initial
 transfers for a cosmological BIMOND model.
+
+## Positive Einstein–Hilbert candidate in a common local background
+
+The separate [static reference](rational_reference.py) uses the rational
+interaction in [lagCAMB d098c4f](https://github.com/kjhan0606/lagCAMB/blob/d098c4f/docs/source/bimond.rst).
+For the local weak-field action see [Milgrom, equation 12](https://arxiv.org/pdf/1006.3809).
+Use G=1, periodic boundary conditions, a uniform cell width and no external
+field. Subtract the mean source in each equation. Let S and d denote the sum
+and difference of the two potentials. For x = |grad d| the equations are
+
+    Laplacian S = 4 pi (rho + rho_twin)
+    div [x/(4 a0 + x) grad d] = 4 pi (rho - rho_twin).
+
+The ordinary and twin potentials are (S+d)/2 and (S-d)/2. Their sum has
+Newtonian gravity. The original compiled branch has a Newtonian difference
+and a common phantom contribution. Do not use the two solvers interchangeably.
+
+The reference averages eight orientations of one-sided gradients. Each
+orientation uses the negative adjoint divergence after evaluating its own
+nonlinear flux. The flux magnitude increases with gradient magnitude.
+The solver preconditions each residual with the periodic Laplace inverse
+and brackets a descent step using the directional derivative. Zero mean
+fixes the potential gauge. Equal sources give zero difference without
+division by a zero norm. A failed relative L2 residual test raises an
+exception. Fourth-order centred derivatives give the reported cell forces.
+
+Astra recommended a continuum source independent of the numerical flux.
+The [tests](test_rational_reference.py) use a sum of three unequal cosine
+modes for d and differentiate the nonlinear flux analytically. The 16 cubed
+relative force error must lie below 0.025 and below 40 percent of the
+8 cubed error. The plane test checks the inverse nonlinear flux away from
+nodes at three amplitudes. At peak Newtonian field 2 a0 the local
+ordinary and twin responses are 3 a0 and minus a0. The test compares
+face gradients, separately from the centred force convergence check.
+
+The reference supplies a target for a native gravity implementation.
+It does not change the compiled solver, validate cosmological transfers,
+resolve the scalar stability problem or establish accuracy on adaptive grids.
