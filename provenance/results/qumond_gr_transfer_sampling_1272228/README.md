@@ -520,3 +520,37 @@ term. The total change squared equals the sum of both squared parts
 and the cross term. The calculation excludes frequencies outside
 the selected bands. No AMR interface, actual particle reader, discrete
 Poisson solver, or time evolution enters the comparison.
+
+### Signed relative velocity on the retained parent modes
+
+The gas_minus_cdm_km_s entry in linear_source.json compares the LCDM
+GRAFIC velocity vectors with two predictions at the actual wavevectors
+before restriction. Apply the common amplitude normalization and the
+LCDM peculiar velocity conversion to the gas minus cold vector V.
+Use L = -i k_hat dot V and V_perp = V - i k_hat L. Keep the transverse
+component because divergence alone cannot detect a solenoidal error.
+
+For the same complex primordial mode A and zero-based transfer columns
+T, compare L with both
+
+    E = A (a H/h) (T[11] - T[10]) / k
+    D = -A c T[12].
+
+Here k uses h/Mpc and c uses km/s. The sign follows the lagCAMB scalar
+outputs Transfer_Newt_vel_baryon, Transfer_Newt_vel_cdm and
+Transfer_vel_baryon_cdm in fortran/equations.f90. The common metric
+shift cancels from the two Newtonian velocity columns. The relative
+column uses the opposite sign to the convergence convention. Evaluate
+each column with the existing spline prescription before subtraction.
+Differences between E and D include transfer table precision and
+interpolation. The native table identity alone cannot quantify both.
+
+For each band sum squared amplitudes with real FFT multiplicities.
+The squared vector error against i k_hat D equals the transverse power
+plus the powers of L-E and E-D and twice their real cross product.
+Record RMS speeds in km/s and the signed cross term in (km/s)^2.
+No division by a relative transfer or a vanishing relative speed is
+required. The baryon-only GR seed has no physical CDM velocity field.
+These restricted modes omit wavelengths larger than the box and all
+integer mode lengths above seven. The RMS is conditional on the box
+and realization and cannot estimate the cosmic streaming variance.
