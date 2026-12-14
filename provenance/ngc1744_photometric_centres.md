@@ -113,3 +113,35 @@ independent force samples. The last column requires one strict sign
 over all four cases and both resolutions of the projection for a
 given morphology and statistic. Missing support leaves the joint
 decision blank. A common sign alone gives no detection significance.
+
+## Separating mesh and periodic boundary sensitivity
+
+After reviewing the 256³ baseline and obtaining separate approval, use
+`sbatch provenance/tools/ngc1744_centre_grids.sbatch FULL_REV CENTRE_JOB DISC_JOB`
+on Grammar. Use the same revision for both centre jobs. The second
+runner verifies both parent archives, copies the original packed maps
+and repeats the four cases sequentially. It requests one CPU, 48 GiB
+and four hours, with no volume snapshots. The original baseline job
+and resource request stay unchanged.
+
+| Run | Cells per side | Box (kpc) | Cell width (kpc) | Difference from baseline |
+| --- | ---: | ---: | ---: | --- |
+| Base | 256 | 64 | 0.25 | reference |
+| Fine | 512 | 64 | 0.125 | finer force sampling |
+| Wide | 512 | 128 | 0.25 | increased periodic image spacing |
+
+The original 512 by 512 surface maps remain on a 64 kpc footprint.
+The wide calculation pads the source with empty space. Neither change
+adds spatial information to the input light or gas maps. The stellar
+and gas heights and each case's halo parameters stay fixed.
+
+In each comparison CSV the term column identifies a case or a signed
+difference between cases. For example, the mesh shift for translation
+is (B fine minus A fine) minus (B base minus A base). A large change
+in a signed difference can indicate numerical sensitivity even when
+each individual model gap keeps the same sign. The reported minimum
+absolute magnitude spans the three grids. Missing measurements leave
+the three-grid sign and minimum blank. The comparison measures two
+finite changes from the same baseline. It supplies neither a continuum
+extrapolation nor a test of the mesh and box interaction. All solves
+use the periodic reference operator, without a compiled AMR replay.

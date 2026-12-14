@@ -1,6 +1,7 @@
 """Four matched stellar reconstructions with velocity-blind periodic force solves."""
 import argparse
 import json
+import shutil
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -74,17 +75,24 @@ def beam_comparison(gas, output, beam_table):
     write_csv(output/"beam_changes.csv",result)
 
 
-def experiment(light, gas, output, *, ml, star_height, gas_height):
+def experiment(light, gas, output, *, ml, star_height, gas_height, baseline=None, box_scale=1):
+    if box_scale not in (1,2) or (baseline is None and box_scale != 1):
+        raise ValueError("Unexpected centre grid")
     output.mkdir()
     bends, sides, budgets = [], [], []
     for case,(centre,aligned,norm) in CASES.items():
         root = output/case
         root.mkdir()
         source, fields = root/"source", root/"fields"
-        prepare(SimpleNamespace(light=light,gas=gas,output=source,centre=centre,aligned=aligned,
-                                stellar_mass_from=norm,config="r00_t00",fill="harmonic",
-                                aperture=199.5,sky_sigma=0,ml=ml))
-        run(SimpleNamespace(source=source,output=fields,mesh=256,box_scale=1,
+        if baseline is None:
+            prepare(SimpleNamespace(light=light,gas=gas,output=source,centre=centre,aligned=aligned,
+                                    stellar_mass_from=norm,config="r00_t00",fill="harmonic",
+                                    aperture=199.5,sky_sigma=0,ml=ml))
+        else:
+            source.mkdir()
+            for name in ("sources.json","resolved_disc_map_code.dat.gz","circular_disc_map_code.dat.gz"):
+                shutil.copyfile(baseline/case/"source"/name,source/name)
+        run(SimpleNamespace(source=source,output=fields,mesh=256 if baseline is None else 512,box_scale=box_scale,
                             star_height=star_height,gas_height=gas_height))
         meta = json.loads((source/"sources.json").read_text())
         report = json.loads((fields/"report.json").read_text())

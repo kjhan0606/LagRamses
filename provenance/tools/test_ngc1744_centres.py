@@ -8,6 +8,7 @@ from unittest.mock import patch
 import numpy as np
 from ngc1744_centres import beam_comparison, differences, experiment, run
 from ngc1744_beam_transfer import apertures
+from ngc1744_centre_grids import compare, repeat
 
 
 def read(path):
@@ -78,3 +79,31 @@ class CentresTest(unittest.TestCase):
                 expected = str(signs in ({1},{-1})) if all(values) else ""
                 self.assertEqual(after["same_sign_across_beam_and_centres"],expected)
             self.assertTrue(any(r["smoothed_gap_los_kms"] for r in cases))
+
+            def scaled(args):
+                self.assertEqual(args.mesh,512)
+                args.mesh = 64
+                run(args)
+
+            grids = root/"grids"
+            with patch("ngc1744_centres.run",side_effect=scaled), patch(
+                    "ngc1744_centre_grids.GRIDS",((32,64.),(64,64.),(64,128.))):
+                repeat(out,root,grids,beams)
+            self.assertEqual(len(read(grids/"beam_changes.csv")),108*8)
+            for row in read(grids/"opposite_m_s2.csv"):
+                self.assertAlmostEqual(float(row["mesh_shift"]),float(row["fine"])-float(row["base"]),delta=1e-24)
+                self.assertAlmostEqual(float(row["box_shift"]),float(row["wide"])-float(row["base"]),delta=1e-24)
+
+    def test_grid_missing_and_reversal(self):
+        rows = [[dict(r,statistic="gap",middle_kpc="3",translation="",reconstruction="",normalization="",total="")]
+                for r in (dict(A="1",B="-2",C="",D="0"),dict(A="2",B="2",C="2",D="3"),
+                          dict(A="3",B="-1",C="4",D="1"))]
+        a,b,c,d,*_ = list(compare(rows))
+        self.assertTrue(a["same_nonzero_sign"])
+        self.assertFalse(b["same_nonzero_sign"])
+        self.assertIsNone(c["same_nonzero_sign"])
+        self.assertIsNone(c["mesh_shift"])
+        self.assertFalse(d["same_nonzero_sign"])
+        rows[2][0]["middle_kpc"] = "4"
+        with self.assertRaisesRegex(ValueError,"apertures"):
+            list(compare(rows))
