@@ -1,5 +1,6 @@
 """Isolate the Group 434 zoom mask from the chemistry block in a fresh run."""
 from pathlib import Path
+import json
 import re
 import struct
 
@@ -52,6 +53,63 @@ def stage(root, source, primordial=False):
             primordial_files(dest)
 
 
+def scalar_layout(text, *, primordial=False):
+    """Pinned 3D NENER=0, NVAR=18 GRAFIC reader, one assignment per line."""
+    params = {}
+    for line in text.lower().splitlines():
+        line = line.partition("!")[0].strip()
+        if not line or line == "/" or re.fullmatch(r"&\w+",line):
+            continue
+        match = re.fullmatch(r"(\w+(?:\(\d+\))?)\s*=\s*(.+)",line)
+        if not match or match[1] in params or "=" in match[2]:
+            raise ValueError("Unexpected Group 434 namelist assignment: "+line)
+        params[match[1]] = match[2]
+
+    def enabled(key):
+        # Defaults for delayed cooling and virial SF in d6a7f13.
+        default = ".false." if key in ("delayed_cooling","sf_virial") else None
+        value = params.get(key,default)
+        if value not in (".false.",".true."):
+            raise ValueError("Missing or invalid switch "+key)
+        return value == ".true."
+
+    if (enabled("rt") or params.get("radiation_transport") != "'none'" or enabled("dust_mass_enabled")
+            or enabled("use_sgs") or enabled("mhd_enabled") or enabled("cr_enabled")):
+        raise ValueError("Unsupported additional fields in Group 434 layout")
+    metal = enabled("metal")
+    first = 6 + int(metal) + int(enabled("delayed_cooling")) + int(enabled("sf_virial"))
+    mask = 18 if metal else 6
+    if (metal and first+10 >= mask) or (not metal and first != mask):
+        raise ValueError("Zoom mask overlaps a reserved field or element slot")
+    if primordial and not metal:
+        raise ValueError("Primordial H and He need the metal layout")
+    if not enabled("ic_refmap_fixed") or params.get("ivar_refine") != "0":
+        raise ValueError("Expected fixed GRAFIC refinement without active tracer selection")
+    if (params.get("t_star") != "0.0" or params.get("eps_star") != "0.0" or enabled("sink")
+            or params.get("feedback_mode") != "'legacy'"):
+        raise ValueError("Fixed reader has no spatial selection for stellar or sink sources")
+    return dict(nvar=18, mask_slot=mask, metal_slot=6 if metal else None,
+                reserved_elements=list(range(first,first+11)) if metal else [],
+                primordial_slots=[first,first+1] if primordial else [],
+                active_tracer_selection=False, stellar_enrichment=False)
+
+
+def preflight(root, primordial=False):
+    layout = scalar_layout((root/"effective.nml").read_text(),primordial=primordial)
+    mask = layout["mask_slot"] - 5
+    expected = {f"ic_pvar_{slot:05d}" for slot in [mask]+[x-5 for x in layout["primordial_slots"]]}
+    for level in LEVELS:
+        folder = root/f"ic{level}"
+        actual = {p.name for p in folder.glob("ic_pvar_*")}
+        if actual != expected or not all((folder/name).is_file() for name in expected):
+            raise ValueError(f"Unexpected passive files at L{level}")
+        # stage() checked that the original pvar and refmap digests match.
+        if mask==13 and not (folder/"ic_pvar_00013").samefile(
+                (folder/"ic_refmap").resolve().with_name("ic_pvar_00001")):
+            raise ValueError("Unexpected passive mask source")
+    return layout
+
+
 def verify(log, primordial=False, *, metal=True):
     """Match all passive reads and defaults to the fixed z99 mesh of job 1746923."""
     if primordial and not metal:
@@ -85,8 +143,13 @@ if __name__=="__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--primordial",action="store_true")
     mode.add_argument("--control",action="store_true")
+    parser.add_argument("--preflight",action="store_true")
     args = parser.parse_args()
-    if args.source is not None:
+    if args.preflight:
+        if args.source is not None or args.control:
+            parser.error("Preflight reads the staged run directory only")
+        print(json.dumps(preflight(args.root,args.primordial),indent=2))
+    elif args.source is not None:
         if args.control:
             parser.error("Control uses the original IC directories")
         stage(args.root,args.source,args.primordial)

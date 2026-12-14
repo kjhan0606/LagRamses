@@ -332,7 +332,8 @@ done
 if (( early_start )); then
     git -C "$repo" show "$reader_revision:provenance/tools/lcdm_g434_headers.py" > "$root/lcdm_g434_headers.py"
     python3 -B "$root/lcdm_g434_headers.py" "$root" "${layout_args[@]}" "${element_args[@]}" > "$root/header_audit.json"
-    analysis_inputs+=(lcdm_g434_headers.py header_audit.json)
+    python3 -B "$root/lcdm_g434_metal_layout.py" "$root" --preflight "${element_args[@]}" > "$root/scalar_layout.json"
+    analysis_inputs+=(lcdm_g434_headers.py header_audit.json scalar_layout.json)
 fi
 printf '%s\n' "$root/effective.nml" > "$root/effective_namelist_path.txt"
 if [[ -n "$coverage_revision" ]]; then

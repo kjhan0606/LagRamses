@@ -4,10 +4,31 @@ import struct
 import tempfile
 import unittest
 
-from lcdm_g434_metal_layout import FIELDS, LEVELS, stage, verify, primordial_files
+from lcdm_g434_metal_layout import FIELDS, LEVELS, stage, verify, primordial_files, scalar_layout, preflight
 
 
 class MetalLayoutTest(unittest.TestCase):
+    archive = Path(__file__).resolve().parents[1]/"results/lcdm_g434_enclosing_z99_1746560/reader_1746923"
+
+    def test_fixed_reader_slots(self):
+        control = (self.archive/"effective.nml").read_text()
+        self.assertEqual(scalar_layout(control)["mask_slot"],6)
+        with self.assertRaisesRegex(ValueError,"Primordial"):
+            scalar_layout(control,primordial=True)
+        metal = control.replace("metal=.false.","metal=.true.")
+        plan = scalar_layout(metal,primordial=True)
+        self.assertEqual(plan["primordial_slots"],[7,8])
+        self.assertEqual(plan["reserved_elements"],list(range(7,18)))
+        self.assertEqual(plan["mask_slot"],18)
+        for extra in ("sf_virial","delayed_cooling"):
+            with self.assertRaisesRegex(ValueError,"overlaps"):
+                scalar_layout(metal.replace("&PHYSICS_PARAMS","&PHYSICS_PARAMS\n"+extra+"=.true."))
+        for change in ("sink=.true.","eps_star=0.01","ivar_refine=18","use_sgs=.true."):
+            key = change.split("=")[0]
+            lines = [change if row.strip().startswith(key+"=") else row for row in metal.splitlines()]
+            with self.assertRaises(ValueError):
+                scalar_layout("\n".join(lines))
+
     def test_mask_renamed_only_in_new_view(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -34,6 +55,19 @@ class MetalLayoutTest(unittest.TestCase):
                     name = "pvar_00013" if field=="pvar_00001" else field
                     self.assertTrue((folder/("ic_"+name)).samefile(
                         source/f"ics/level_{level:03d}/ic_{field}"))
+            (root/"effective.nml").write_text((self.archive/"effective.nml").read_text().replace(
+                "metal=.false.","metal=.true."))
+            self.assertEqual(preflight(root)["mask_slot"],18)
+            with self.assertRaisesRegex(ValueError,"passive files"):
+                preflight(root,primordial=True)
+            for level in LEVELS:
+                for slot in (2,3):
+                    (root/f"ic{level}/ic_pvar_{slot:05d}").touch()
+            self.assertEqual(preflight(root,primordial=True)["primordial_slots"],[7,8])
+            (root/"ic12/ic_pvar_00013").unlink()
+            (root/"ic12/ic_pvar_00013").symlink_to(root/"ic12/ic_pvar_00002")
+            with self.assertRaisesRegex(ValueError,"mask source"):
+                preflight(root,primordial=True)
             with self.assertRaises(FileExistsError):
                 stage(root,source)
 
