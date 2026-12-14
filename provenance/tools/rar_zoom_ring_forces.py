@@ -182,8 +182,20 @@ def measure(snapshot, radii, heights, center, normal, azimuths, *, ideal_gas_sys
             })
     if ideal_gas_systemic_kms is not None:
         unit = physical_box_kpc * M_PER_KPC / seconds / 1000.
-        diagnostics = gas_rings(gas, unit, ideal_gas_systemic_kms, radii, radial, tangent, normal, g_radial)
-        for ring, diagnostic in zip(rings, diagnostics, strict=True):
+        diagnostics = gas_rings(gas, unit, ideal_gas_systemic_kms, radii, radial, tangent, normal, g_radial,
+                                heights=heights)
+        order = np.argsort(heights)
+        stencils = {order[k]: order[k-1:k+2] for k in range(1, len(order)-1)}
+        for (i, j), ring, diagnostic in zip(np.ndindex(shape[:2]), rings, diagnostics, strict=True):
+            diagnostic["vertical_stencil"] = None
+            if i in stencils:
+                plane_ids = stencils[i]
+                a, b, c = leaf_addresses[plane_ids, j]
+                distinct = (np.any(a != b, axis=1) & np.any(b != c, axis=1)
+                            & np.any(a != c, axis=1))
+                diagnostic["vertical_stencil"] = dict(
+                    heights_kpc=heights[plane_ids].tolist(),
+                    azimuths_with_three_distinct_leaves=int(distinct.sum()))
             ring["gas"] = diagnostic
     result = {"snapshot": str(snapshot.resolve()), "scale_factor": epoch, "center_box": center.tolist(),
             "unit_source": units.source, "physical_box_kpc": physical_box_kpc, "time_unit_seconds": seconds,

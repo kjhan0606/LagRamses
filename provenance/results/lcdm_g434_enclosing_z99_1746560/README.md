@@ -373,3 +373,51 @@ four directions sample 2.125, 2.375 and 2.625 kpc in an 8 kpc box.
 At 1 kpc cell width all four directions reuse a leaf across the three
 radii. At 0.25 kpc all three sets are disjoint. Neither mesh samples the
 centre leaf on those rings. This example tests the measurement only.
+
+### Radial momentum transport and the bend in gas rotation
+
+Use the same ideal-gas option with at least five increasing radii and
+three heights bracketing the midplane to obtain an interior triplet.
+Include zero explicitly among the heights. For a stride greater than
+one, include an extra radius beyond each end of the selected triplet.
+The derivatives at each point use its immediate neighbours. Inspect
+the radial and vertical leaf counts at these positions before interpreting
+the gradients. The vertical stencil lists heights in increasing order
+and the count of azimuths hitting three distinct leaves. Neither higher
+sampling density nor distinct leaf addresses alone establishes accuracy.
+
+Write ρ̄ for the azimuthal mean density. In a cylindrical frame the
+radial component of the conservative Euler equation contains the
+geometric term −⟨ρ vφ²⟩/R. Averaging over a complete circle removes the
+periodic azimuthal derivative. Moving the remaining spatial flux
+derivatives to the rotation side and multiplying by R/ρ̄ gives the
+following signed contributions in (km/s)².
+
+- D_R = −∂(R ⟨ρ v_R²⟩)/∂R / ρ̄
+- D_z = −R ∂⟨ρ v_R v_z⟩/∂z / ρ̄
+- S = U + A + T + D_R + D_z
+
+The [reader](../../tools/rar_zoom_gas_rotation.py) forms the products
+before averaging and takes derivatives before dividing by density.
+It uses physical distances and peculiar velocities relative to the
+supplied bulk motion. It reports G − S separately from G − U − A − T.
+Missing interior neighbours leave the affected derivative and S null.
+For positive S and G the midplane output compares the bend of log(S/R)
+to that of log(G/R) even when the signed rotation reverses. The
+streaming comparison still requires a consistent rotation direction.
+
+This is a spatial diagnostic from one snapshot. In a fixed inertial
+frame with physical velocities, no sources and consistent gravity,
+the continuum remainder would be −R ∂⟨ρ v_R⟩/∂t / ρ̄. Here cosmological
+expansion, frame acceleration, feedback, sampling and discretization
+also affect the remainder. These are sampled cell quantities, not the
+time-integrated numerical fluxes through AMR faces. S is not an
+observational estimator of the circular speed.
+
+The [synthetic test](../../../tests/test_zoom_gas_rotation.py) sets
+ρ proportional to R, v_R = ±2 and v_z = ±(z + z²) with matching signs,
+using kpc and km/s as numerical units. Both mean velocities vanish.
+At z = 0 the flux terms are −8 and −2R in squared speed units. The
+prescribed inward force balances the full spatial sum. The test
+recovers its bend on unequal spacings and checks missing gradients.
+It uses no evolved Group 434 gas.

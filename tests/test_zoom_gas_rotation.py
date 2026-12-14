@@ -35,6 +35,46 @@ class Rotation(unittest.TestCase):
         self.assertAlmostEqual(mid["thermal_support_km2_s2"], 4.)
         self.assertAlmostEqual(mid["remaining_after_thermal_and_azimuthal_variance_km2_s2"], 0.)
 
+        self.assertAlmostEqual(mid["radial_flux_term_km2_s2"], -9.)
+        self.assertIsNone(mid["vertical_flux_term_km2_s2"])
+        self.assertIsNone(mid["spatial_balance_v2_km2_s2"])
+
+    def test_conservative_transport_and_curvature(self):
+        from rar_zoom_gas_rotation import gas_bends
+        r = np.array([.5, 1., 2., 3.5, 5.])
+        z = np.array([.7, -.2, 0.])
+        radial = np.array([[1,0,0],[0,1,0],[-1,0,0],[0,-1,0]])
+        normal = np.array([0,0,1])
+        tangent = np.cross(normal, radial)
+        # Opposing streams have zero mean vr and vz, yet nonzero momentum flux.
+        sign = np.array([1., -1., 1., -1.])
+        rho = np.broadcast_to(r[None,:,None], (3,5,4))
+        vr = 2.*sign
+        vz = (z+z**2)[:,None,None]*sign
+        v = 10.*tangent + vr[:,None]*radial + vz[...,None]*normal
+        v = np.broadcast_to(v, (*rho.shape,3))
+        # D_R = -d(4 R^2)/dR / R, D_z = -2 R at z=0.
+        inward = np.broadcast_to(((92.-2*r)*1.e6/(r*M_PER_KPC))[None,:,None], rho.shape)
+        args = ((rho, v, np.ones_like(rho), 5./3), 1., [0.]*3, r, radial, tangent, normal, inward)
+        rows = gas_rings(*args, heights=z)
+        with self.assertRaisesRegex(ValueError, "height"):
+            gas_rings(*args, heights=[0., 0., 1.])
+        self.assertIsNone(rows[2]["vertical_flux_term_km2_s2"])
+        for radius, row in zip(r[1:-1], rows[-4:-1], strict=True):
+            self.assertAlmostEqual(row["mean_vr_km_s"], 0.)
+            self.assertAlmostEqual(row["mean_vz_km_s"], 0.)
+            self.assertAlmostEqual(row["radial_flux_term_km2_s2"], -8.)
+            self.assertAlmostEqual(row["vertical_flux_term_km2_s2"], -2*radius)
+            self.assertAlmostEqual(row["gravity_minus_spatial_balance_km2_s2"], 0.)
+        rings = [dict(height_physical_kpc=0., radius_physical_kpc=x, gas=row,
+                      azimuths_in_center_leaf=0) for x,row in zip(r,rows[-5:])]
+        bends = gas_bends(rings)
+        self.assertEqual(bends[0]["spatial_status"], "missing_gradient")
+        self.assertAlmostEqual(bends[1]["spatial_minus_gravity_dex"], 0.)
+        self.assertGreater(abs(bends[1]["streaming_minus_gravity_dex"]), 1.e-4)
+        rings[2]["gas"]["spatial_balance_v2_km2_s2"] = -1.
+        self.assertEqual(gas_bends(rings)[1]["spatial_status"], "nonpositive_balance")
+
     def test_hdf5_frame_and_invalid_states(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp)/"gas.h5"
@@ -59,6 +99,13 @@ class Rotation(unittest.TestCase):
                     self.assertAlmostEqual(gas["mean_pressure_over_mean_density_km2_s2"], 1.28)
                     self.assertAlmostEqual(gas["mean_vphi_km_s"], 0.)
                     self.assertAlmostEqual(gas["rms_vr_km_s"], 0.)
+            vertical = measure(path, [1.,2.,3.], [.75,0.,-.75], [.5]*3, [0,0,1], 16,
+                               ideal_gas_systemic_kms=v*.8)
+            mid = vertical["rings"][4]["gas"]
+            self.assertEqual(mid["vertical_stencil"]["heights_kpc"], [-.75,0.,.75])
+            self.assertEqual(mid["vertical_stencil"]["azimuths_with_three_distinct_leaves"], 16)
+            self.assertAlmostEqual(mid["vertical_flux_term_km2_s2"], 0.)
+            json.dumps(vertical, allow_nan=False)
             with self.assertRaisesRegex(ValueError, "increasing"):
                 read(v, (1.,2.,2.))
             with h5py.File(path, "a") as h:

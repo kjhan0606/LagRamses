@@ -32,7 +32,7 @@ def read_gas(handle, levels, rows, take_cells):
     return rho, velocity, pressure, gamma
 
 
-def gas_rings(gas, velocity_unit_kms, systemic_kms, radii, radial, tangent, normal, inward):
+def gas_rings(gas, velocity_unit_kms, systemic_kms, radii, radial, tangent, normal, inward, *, heights=None):
     """Use uniform azimuths at each (height, radius), not a volume average."""
     rho, velocity, pressure, _ = gas
     systemic = np.asarray(systemic_kms, dtype=float)
@@ -61,10 +61,36 @@ def gas_rings(gas, velocity_unit_kms, systemic_kms, radii, radial, tangent, norm
     average_vr, average_vz = average(vr), average(vz)
     rms_vr = np.sqrt(average(vr**2))
     variance = average((vt - rotation[..., None])**2)
+    # Azimuthally averaged conservative radial momentum equation. Differentiate
+    # the fluxes before dividing by density, including the cylindrical R factor.
+    rr = np.mean(rho * vr**2, axis=-1)
+    rz = np.mean(rho * vr * vz, axis=-1)
+    radial_term = -np.gradient(radii * rr, radii, axis=1) / density
+    vertical_term = np.full_like(density, np.nan, dtype=float)
+    if heights is not None:
+        z = np.asarray(heights, dtype=float)
+        if (z.shape != (len(density),) or not np.isfinite(z).all()
+                or len(np.unique(z)) != len(z)):
+            raise ValueError("Require one distinct finite height per plane")
+        if len(z) >= 3:
+            order = np.argsort(z)
+            interior_z = order[1:-1]
+            gradient = np.gradient(rz[order], z[order], axis=0)[1:-1]
+            vertical_term[interior_z] = -radii * gradient / density[interior_z]
+            if not np.isfinite(vertical_term[interior_z]).all():
+                raise ValueError("Nonfinite vertical flux gradient")
     result = []
     for i, j in np.ndindex(rotation.shape):
         interior = 0 < j < len(radii)-1
+        vertical = np.isfinite(vertical_term[i,j])
+        spatial = (second[i,j] + support[i,j] + radial_term[i,j] + vertical_term[i,j]
+                   if interior and vertical else None)
         result.append(dict(
+            radial_flux_term_km2_s2=float(radial_term[i,j]) if interior else None,
+            vertical_flux_term_km2_s2=float(vertical_term[i,j]) if vertical else None,
+            spatial_balance_v2_km2_s2=float(spatial) if spatial is not None else None,
+            gravity_minus_spatial_balance_km2_s2=(
+                float(gravity[i,j]-spatial) if spatial is not None else None),
             mean_density_code=float(density[i,j]),
             mean_pressure_over_mean_density_km2_s2=float(pmean[i,j]/density[i,j]),
             mean_vphi_km_s=float(rotation[i,j]), mean_vr_km_s=float(average_vr[i,j]),
@@ -104,5 +130,17 @@ def gas_bends(rings):
                 v = float(w @ np.log10(rotation[idx]**2/radii[idx]))
                 row.update(status="measured", gravity_dex=g, streaming_dex=v,
                            streaming_minus_gravity_dex=v-g)
+            balance = [rows[j]["gas"].get("spatial_balance_v2_km2_s2") for j in idx]
+            if None in balance:
+                row["spatial_status"] = "missing_gradient"
+            elif min(balance) <= 0:
+                row["spatial_status"] = "nonpositive_balance"
+            elif np.any(gravity[idx] <= 0):
+                row["spatial_status"] = "nonpositive_gravity"
+            else:
+                b = float(w @ np.log10(np.asarray(balance)/radii[idx]))
+                g = float(w @ np.log10(gravity[idx]/radii[idx]))
+                row.update(spatial_status="measured", spatial_balance_dex=b,
+                           spatial_minus_gravity_dex=b-g)
             result.append(row)
     return result
