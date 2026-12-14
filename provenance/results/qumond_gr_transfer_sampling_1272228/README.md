@@ -325,3 +325,43 @@ and interface effects. The cell-centred native acceleration can also
 differ from a volume average. Relative differences at a single epoch
 cannot establish the accuracy of the evolved force. The Newtonian
 branch includes gas alone. No CDM halo prediction enters this test.
+
+### Independent spectral reference for the first gas force
+
+The parent-step verifier now compares both finite-volume solutions
+with a Fourier reference. Treat the filtered input as volume averages
+of a band-limited periodic density on the unit box. The largest
+retained integer wave number is seven. Recover the continuum Fourier
+coefficients from the 32 cubed block averages by dividing by the
+product of sinc(k_j/32) and the phase exp(i pi sum(k_j)/32).
+Here sinc(x) = sin(pi x)/(pi x). Reconstruct the original 256 cubed
+averages as an alias check. This convention interpolates the staged
+source and does not recover unresolved initial power.
+
+For each nonzero mode the Newtonian acceleration is i p k delta_k
+divided by 2 pi |k|^2, with p from the initial solver epoch.
+Evaluate both centre values and cell averages on levels four and
+five. Verify restriction of averages across levels. The 32 entry
+reports both native comparisons and the centre versus average shift
+in each region. Every uniform grid is compared to the same analytic
+leaf averages. Errors due to sampling location can thus be estimated
+separately from the finite-difference error of the uniform reference.
+
+At 32, 64 and 128 cells per side form the extra vector parallel to
+the Newtonian centre acceleration with magnitude
+sqrt(g^2/4 + a0 g) - g/2. Project each Fourier coefficient along
+the wave vector to recover the gradient field. Remove the mean and
+the three Nyquist planes. Average the sampled extra field over each
+leaf and add the analytic Newtonian cell average for the total.
+Compare both the total and the signed excess against the native
+and uniform solutions and the preceding spectral resolution.
+
+Nonlinear harmonics can alias into resolved modes. The projected
+excess uses midpoint sampling within each leaf and has no claim to
+exact volume integration. Inspect the inter-resolution residual
+before interpreting a discrepancy at the coarse and fine interface.
+Tests include oblique Fourier modes, a transverse perturbation, the
+one-dimensional MOND solution, zero force and an unresolved input.
+The comparison uses the existing parent-step runner with no extra
+RAMSES solves or snapshots. No archived initial condition was evolved
+during development of the spectral verifier.

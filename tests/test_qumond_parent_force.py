@@ -47,3 +47,60 @@ class Force(unittest.TestCase):
         stats = measure(-val,val,rows[:,5]**3)
         self.assertAlmostEqual(stats["relative_rms"],2.)
         self.assertAlmostEqual(stats["cosine"],-1.)
+
+    def test_continuum_oblique_wave(self):
+        from qumond_parent_force import spectral_newtonian,spectral_leaves
+        p = .64
+        def wave(n):
+            z,y,x = (np.indices((n,)*3)+.5)/n
+            density = np.ones_like(x)
+            center = np.zeros(x.shape+(3,))
+            avg = np.zeros_like(center)
+            for k in ([2,-3,5],[0,4,-1],[0,0,7],[-1,1,0]):
+                window = np.prod(np.sinc(np.array(k)/n))
+                phase = 2*np.pi*(k[0]*x+k[1]*y+k[2]*z)+.23
+                density += .01*window*np.cos(phase)
+                force = -.01*p*np.sin(phase)[...,None]*k/(2*np.pi*np.dot(k,k))
+                center += force
+                avg += force*window
+            return density,center,avg
+        fields = spectral_newtonian(wave(64)[0],p)
+        leaves = []
+        for n in (16,32):
+            _,center,avg = wave(n)
+            np.testing.assert_allclose(fields[n]["center"],center,atol=2.e-16)
+            np.testing.assert_allclose(fields[n]["average"],avg,atol=2.e-16)
+            leaves.append([0,np.log2(n),2.5/n,4.5/n,7.5/n,1/n])
+        result = spectral_leaves(fields,np.array(leaves))
+        for name in ("average","center"):
+            np.testing.assert_array_equal(result[name],[fields[n][name][7,4,2] for n in (16,32)])
+
+    def test_alias_rejected(self):
+        from qumond_parent_force import spectral_newtonian
+        n = 64
+        source = np.broadcast_to(1+.1*(-1.)**np.arange(n),(n,)*3)
+        with self.assertRaises(AssertionError):
+            spectral_newtonian(source,1.)
+        flat = spectral_newtonian(np.ones((32,)*3),1.)
+        np.testing.assert_array_equal(flat[16]["average"],0.)
+
+    def test_longitudinal_diagonal_and_transverse(self):
+        from qumond_parent_force import longitudinal
+        n = 16
+        z,y,x = np.indices((n,)*3)
+        phase = np.sin(2*np.pi*(x-2*y+3*z)/n+.1)[...,None]
+        gradient = phase*[1,-2,3]
+        transverse = phase*[2,1,0]
+        alternating = (-1.)**z[...,None]*[1,1,1]
+        np.testing.assert_allclose(longitudinal(gradient+transverse+alternating+3.),gradient,atol=2e-14)
+
+    def test_spectral_qumond_plane(self):
+        from qumond_parent_force import spectral_gap
+        n = 32
+        a0 = .034
+        f = np.zeros((n,n,n,3))
+        f[...,0] = np.sin(2*np.pi*(np.arange(n)+.5)/n)
+        expected = np.sign(f)*np.sqrt(.25*f*f+a0*abs(f))-.5*f
+        np.testing.assert_allclose(spectral_gap(f,a0),expected,atol=1.e-14)
+        np.testing.assert_array_equal(spectral_gap(f,0.),0.)
+        np.testing.assert_array_equal(spectral_gap(f*0,a0),0.)
