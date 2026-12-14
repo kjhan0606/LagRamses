@@ -942,3 +942,30 @@ snapshots and requires 256 MiB free. It solves the periodic field
 equations using reflection symmetry. It cannot establish Fortran or
 AMR convergence. The signed differences compare prescribed baryons
 with photometric spherical haloes, pending live cosmological zooms.
+
+## One speed per shared ring
+
+The NGC 7793 scan uses the full retained pair set at each cut. DDO 154
+uses the common intersection in each of the eight settings. Hold the
+halo column fixed across all pairs within one comparison. Each model
+and setting has a separate feasibility test. A missing pair set yields
+no test. The order of the dual weights follows the retained pairs or
+the common pairs respectively.
+
+For measured speed v and quoted error e, allow the shift x in log
+acceleration to range from 2 log10(1-e/v) to 2 log10(1+e/v). Let W
+contain the balanced rows and d equal predicted minus observed bends.
+Minimize the largest absolute component of W x - d with one x per
+distinct radius. Each admissible shift gives an upper bound. Each y
+with sum of absolute components at most one gives the lower bound
+y dot d minus the maximum of (y W) dot x on the ring box. Compute
+the maximum at the signed endpoints. Save both witnesses and reject
+a bound gap above 1e-8 dex. Classify compatibility at 1e-9 dex and
+leave straddling bounds unresolved. The separate floor allows different
+shifts of a shared speed in different pairs and can understate the
+minimum joint residual.
+
+The box treats all combinations of quoted speed intervals as possible.
+Compatibility gives no joint confidence level. Incompatibility applies
+only to the specified intervals, source model and fixed geometry.
+The comparison cannot estimate a covariance or rule out a gravity law.

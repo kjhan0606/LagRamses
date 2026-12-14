@@ -8,6 +8,7 @@ import numpy as np
 from ngc2403_bend_data import observation
 from ngc2403_external_halo import dm_v2
 from ngc7793_outer_holdout import read_inputs
+from rar_shared_ring_box import shared_box
 from rar_zoom_equal_gbar import design, STRIDES
 
 HALO_HASH = "a6d3c1ae3cdc05c7d69c92722493671641fa647f33880c062bbbb701fcb92717"
@@ -86,6 +87,8 @@ def main():
     result = compare(r,b,[d["source"] for d in data],q,np.array(speeds),
                      np.array([d["sparc_speed_km_s"] for d in data]),
                      np.array([d["shared_quoted_error_km_s"] for d in data]))
+    for scan in result["scan"]:
+        scan["shared_box"] = shared_box(scan["pairs"])
     result.update(halo_order=cases, hashes=hashes, halo_sha256=HALO_HASH, stellar_ml=.5,
                   scope="Retrospective fixed-source pilot. Overlapping pairs and marginal errors only.")
     with open("bends.json","x") as stream:

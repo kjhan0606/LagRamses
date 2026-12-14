@@ -39,7 +39,7 @@ extra=()
 if [[ $# == 2 && $2 == --bends ]]; then
     options=(--bends)
     extra=(bends.json)
-    for name in ddo154_bends ngc7793_bend_data ngc7793_outer_holdout ngc2403_bend_data ngc2403_frozen_bends ngc2403_gap_scan rar_zoom_equal_gbar rar_zoom_matched_rar rar_zoom_force_convergence; do
+    for name in ddo154_bends ngc7793_bend_data ngc7793_outer_holdout ngc2403_bend_data ngc2403_frozen_bends ngc2403_gap_scan rar_shared_ring_box rar_zoom_equal_gbar rar_zoom_matched_rar rar_zoom_force_convergence; do
         git -C "$repo" show "$revision:provenance/tools/$name.py" > "$name.py"
     done
 else

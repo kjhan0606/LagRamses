@@ -6,6 +6,7 @@ import numpy as np
 
 from ngc2403_external_halo import dm_v2
 from ngc7793_bend_data import compare
+from rar_shared_ring_box import shared_box
 from rar_zoom_equal_gbar import design
 
 
@@ -46,7 +47,12 @@ def joint(rows, r, grids):
                               max_gap_by_halo_dex=gaps.max(axis=0).tolist(),
                               same_sign_all=bool(gaps.min()>1e-13 or gaps.max() < -1e-13)))
         rank = int(np.linalg.matrix_rank(design(r,pairs,balance=True))) if pairs else 0
-        result.append(dict(tolerance_dex=tol, union_count=len(set.union(*map(set,indexed))),
+        fits = []
+        if common:
+            for (height,(box,mesh)),lookup in zip(rows,indexed,strict=True):
+                fits.append(dict(height_kpc=height,box_kpc=box,mesh=mesh,
+                                 shared_box=shared_box([lookup[k] for k in sorted(common)])))
+        result.append(dict(shared_box_by_setting=fits,tolerance_dex=tol, union_count=len(set.union(*map(set,indexed))),
                            common_pairs=pairs, rank=rank))
     return result
 

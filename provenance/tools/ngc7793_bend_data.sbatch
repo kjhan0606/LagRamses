@@ -22,7 +22,7 @@ cd "$root"
 mkdir revision
 git -C "$repo" archive "$revision" \
     provenance/tools/{ngc7793_bend_data,ngc7793_outer_holdout,ngc2403_bend_data,ngc2403_frozen_bends,ngc2403_cpu512_radial_holdout,ngc2403_gap_scan,ngc2403_external_halo,ngc2403_radial_contrast}.py \
-    provenance/tools/{rar_zoom_equal_gbar,rar_zoom_matched_rar,rar_zoom_force_convergence}.py \
+    provenance/tools/{rar_shared_ring_box,rar_zoom_equal_gbar,rar_zoom_matched_rar,rar_zoom_force_convergence}.py \
     provenance/results/{ngc7793_photometric_halo_20261203,ngc7793_rotation_provenance_20261202}/summary.json | tar -x -C revision
 output=bends.json
 printf '%s\n' "$revision" > revision.txt
