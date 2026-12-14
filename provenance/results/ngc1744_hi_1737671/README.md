@@ -421,3 +421,33 @@ contribution B of 900 kpc (km/s)². In a second test, opposite-sector
 midpoints differ by 10 km/s between two rings. Both fits require a
 5 km/s correction, and the shell cost is zero. Neither example uses
 observed velocities.
+
+### Simultaneous noise bound for the forward shell cost
+
+The [disc job](../../tools/ngc1744_disc.sbatch) also computes
+[velocity-blind noise factors](../../tools/ngc1744_shell_noise.py) from
+the fine H I mask and the incremental beam. Both halo fits use a free
+common systemic velocity. Adding a vector e of aperture errors can
+change either optimum maximum residual by at most half the range of e.
+To see this, absorb the midpoint of the extreme errors into the systemic
+velocity, apply the triangle inequality and interchange the two data
+vectors. The difference of the optima can change by at most the range.
+
+For each unit pixel noise covariance, propagate the fixed light weights
+to aperture centroids. Bound half the range using all pair differences
+or the largest absolute deviation from the mean. For each construction
+sum the two-sided marginal Gaussian tail probabilities and solve for a
+sum of 0.05. Choose the smaller bound using only the fixed covariance.
+No independence among the resulting contrasts is required. Take the
+larger factor over independent pixels and the fine-beam correlation
+model. The guarantee presumes one of these Gaussian models, fixed
+orientation, flux, geometry and baryons, with no velocity-based masking.
+
+For pixel standard deviation s in km/s, multiply the reported worst
+ordering-cost factor by s. Subtract this amount from the numerical lower
+endpoint and add it to the upper endpoint, clipping the lower endpoint at
+zero. This covers the noiseless optimum difference conditional on the
+model and numerical bounds. It does not bound the changes in individual
+linear-program estimates or give a 95 per cent detection probability.
+The maps contain no measured velocity uncertainty. Use a separate
+noise estimate before applying this interval.

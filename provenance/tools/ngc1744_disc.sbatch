@@ -25,7 +25,8 @@ cd "$root"
 printf '%s\n' "$revision" > revision.txt
 manifest=provenance/results/ngc1744_public_inputs/inputs.sha256
 reference=provenance/results/ngc1744_hi_1737671/measured/annuli.csv
-git -C "$repo" archive "$revision" provenance/tools "$manifest" "$reference" | tar -xf -
+beam=provenance/results/ngc1744_hi_1737671/measured/summary.json
+git -C "$repo" archive "$revision" provenance/tools "$manifest" "$reference" "$beam" | tar -xf -
 (cd "$data" && sha256sum -c "$root/$manifest")
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
 srun --ntasks=1 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B \
