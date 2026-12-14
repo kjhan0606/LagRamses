@@ -2,6 +2,7 @@
 import numpy as np
 from scipy.optimize import minimize
 
+from ngc1744_lopsided import SCALES, response, sensitivity
 from ngc1744_noise import beam_covariance, propagate
 
 
@@ -68,6 +69,7 @@ def forecast(rows,points,weights,valid,beam):
     models = sorted({key[:2] for key in table})
     keep = np.array([all(table[m+c+(mid,)]["smoothed_gap_los_kms"] is not None
                          for m in models for c in scenarios) for mid in radii[:,1]],dtype=bool)
+    matrix = response(points,weights,radii[keep])
     results = []
     for m in models:
         def curves(name):
@@ -75,6 +77,9 @@ def forecast(rows,points,weights,valid,beam):
                               for mid in radii[keep,1]] for c in scenarios])
         for label,cov in noise.items():
             result = separate(curves("qumond"),curves("control"),cov[np.ix_(keep,keep)])
+            if "weights" in result:
+                result.update(sensitivity(result["weights"],matrix,result["lower_at_unit_noise"]))
             results.append(dict(morphology=m[0],control=m[1],noise=label,**result))
-    return dict(triplets_kpc=radii[keep].tolist(),sigma_and_flow_kms=scenarios,results=results,
+    return dict(m1_scales_arcsec=SCALES,m1_response=matrix.tolist(),
+                triplets_kpc=radii[keep].tolist(),sigma_and_flow_kms=scenarios,results=results,
                 covariance_at_unit_noise={k:v[np.ix_(keep,keep)].tolist() for k,v in noise.items()})

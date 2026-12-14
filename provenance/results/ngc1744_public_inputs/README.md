@@ -229,3 +229,47 @@ analytic solution and a common-flow gap erased by independent flows.
 The finite scenario grid does not cover arbitrary gas dynamics. The
 cold-only default gives a single-pair forecast. Neither case establishes
 observational significance or a prediction from a hydrodynamic halo.
+
+## Astra follow-up on the fixed velocity statistic
+
+The December 14 review identified lopsided gas motion as a priority control.
+An axisymmetric radial flow reverses its projected sign across the disc.
+A first angular harmonic in tangential or radial motion survives summation
+because projection contributes a second factor odd under a half turn.
+The resulting constant and second angular harmonics can mimic gravity.
+The review also flagged the assumed receding side and the separate
+optimization for each control and morphology.
+
+The [fixed-weight test](../../tools/ngc1744_lopsided.py) uses three
+smooth radial bands. With f(a) = R²/(R² + a²) for disc angles in arcsec,
+the bands are f(32) − f(96), f(96) − f(160), and f(160). The scales
+sample the diagnostic radial range and have no fitted physical amplitude.
+Within each band use a cosine and sine pair for tangential speed and
+another pair for radial speed. Each pair has Euclidean norm at most A
+in km/s, independently for each band, component and gravity model.
+The nonnegative bands sum to at most one, bounding each in-plane
+component by A. Apply the same brightness and beam before forming
+the velocity contrasts.
+
+In transfer.json the m1_response axes are triplet, band, component
+(tangential then radial), and phase (cosine then sine). Contract the
+original weights with the triplet axis. Twice the sum of the resulting
+phase-vector norms gives m1_loss_per_kms. Opposite choices of the gas
+perturbation in the two models attain the bound. The fixed signed margin
+at unit noise falls by A times this coefficient. The first zero occurs
+at m1_zero_margin_kms. A null threshold denotes no positive starting
+margin or zero response. The [tests](../../tools/test_ngc1744_lopsided.py)
+construct the extremal flow and evaluate projected velocities directly.
+
+Before any confirmatory use, bound A independently of the test velocities.
+Exclude a fixed statistic whose margin can reach zero within the allowed
+range. A failed fixed direction leaves open the possibility of a different
+separator. Each direction applies only to its named comparison. The
+forecast assumes the positive major axis recedes. For future data use
+only the sign of the unweighted mean of positive minus opposite LOS
+velocities over all complete ring pairs to set one global rotation sign
+for both models. Keep the geometric coordinates fixed and multiply the
+observed velocities by the sign. An ambiguous sign precludes a signed
+test. Include the sign selection in mock calibration because unequal
+noise can correlate the difference and sum. No observed sign or
+independent amplitude constraint has been used here.
