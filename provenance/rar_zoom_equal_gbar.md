@@ -1122,3 +1122,41 @@ pressure. No case measures a rejection probability.
 
 The job uses one CPU and 1 GiB for up to five minutes, reserves 16 MiB
 free, writes small tables only and does not launch a gravity solver.
+
+## DDO 154 vertical equilibrium diagnostic
+
+Use ddo154_vertical.sbatch with a full revision. The runner solves
+the same eight periodic fields as 1749625, checks both midplane speed
+triplets against fields.json and retains only small tables. It requests
+four CPUs, 12 GiB and 30 minutes with a 256 MiB free space check.
+No snapshots or backups. The seven cylindrical radii correspond to
+120 through 300 arcsec in steps of 30 arcsec at 4.04 Mpc.
+
+Let K be the upward derivative of potential at positive height.
+Assume a steady symmetric gas layer, negligible tilt stress and no
+external surface pressure. Multiplying dP/dz = -rho K by z and
+integrating over the column gives integral(P dz) = integral(rho z K dz)
+when z P vanishes at the boundaries. For gas density proportional
+to exp(-|z|/h), the required mass-weighted mean square support speed
+is the integral of z K exp(-z/h) dz/h from zero to infinity.
+No constant dispersion with height is required. The calculation
+truncates at 16h and reports the change from 12h. A small change tests
+the sampled tail only. The coarse grid underresolves the 0.20 kpc layer.
+
+At each fixed cylindrical radius use the azimuthal mean over 64
+directions. Reflect the potential across the coordinate planes before
+taking a fourth-order derivative. Interpolate the signed force linearly
+and integrate with six Gaussian nodes per vertical interval split at
+cell centres. For each spherical halo add V_DM(s)^2 z/s^2 at spherical
+radius s = sqrt(R^2+z^2) to the baryonic derivative. QUMOND uses the
+second potential directly. The baryonic derivative alone is a control.
+
+Compare the square root with the Iorio dispersion only under isotropic
+gas motions providing all vertical support. Iorio et al. section 3.2.1
+fixes the fitted height to 100 pc (https://arxiv.org/pdf/1611.03865).
+The reported profile shares geometry and gas data with the force model.
+The comparison tests equilibrium consistency conditional on the adopted
+source and reduction. Independent thickness measurements, nonthermal
+support, beam effects, and flaring remain unresolved. Do not treat
+agreement as evidence for a unique scale height or multiply likelihoods
+for the rotation and dispersion profiles.

@@ -1,0 +1,105 @@
+"""Column virial diagnostic at fixed cylindrical radius on the DDO 154 pilot."""
+import hashlib
+import json
+from pathlib import Path
+
+import numpy as np
+
+from ddo154_reference_grid import GRIDS, TRIPLETS, UNITS_TIME_S, dm_v2, solve_disc, sources
+from ngc2403_fr02_periodic_boxes import reflect
+
+
+def quadrature(h, cell, extent=16):
+    """Integrate z Kz exp(-z/h) dz/h, splitting the linear interpolant at grid centres."""
+    edge = np.unique(np.r_[0., np.arange(cell/2, extent*h, cell), min(12,extent)*h, extent*h])
+    x, w = np.polynomial.legendre.leggauss(6)
+    width = np.diff(edge)[:, None]/2
+    z = edge[:-1, None]+width*(1+x)
+    return z.ravel(), (width*w*z*np.exp(-z/h)/h).ravel()
+
+
+def restoring(phi, r, z, cell, velocity_unit):
+    """Mean dPhi/dz in (km/s)^2/kpc above the disc. Positive denotes restoring."""
+    n = len(phi)
+    if (phi.shape != (n,n,n) or not np.isfinite([cell,velocity_unit]).all()
+            or min(cell,velocity_unit) <= 0 or not np.isfinite(np.r_[r,z]).all()
+            or min(r) <= 0 or min(z) < 0 or max(max(r),max(z)) >= (n-3)*cell):
+        raise ValueError("Invalid column domain")
+    az = np.arange(64)*2*np.pi/64
+    x, y = [r[:,None]*f(az)/cell-.5 for f in (np.cos,np.sin)]
+    u = z/cell-.5
+    i,j,k = [np.floor(a).astype(int) for a in (x,y,u)]
+    # Interpolate the azimuthal mean of the signed force between z centres.
+    nodes, inverse = np.unique(np.r_[k,k+1], return_inverse=True)
+    force = np.zeros((len(r),len(nodes)))
+    for a, wx in enumerate((1-(x-i),x-i)):
+        for b, wy in enumerate((1-(y-j),y-j)):
+            def value(step):
+                return phi[reflect(i+a,n)[:,:,None],reflect(j+b,n)[:,:,None],reflect(nodes+step,n)]
+            grad = 8*(value(1)-value(-1))-(value(2)-value(-2))
+            force += ((wx*wy)[:,:,None]*grad).mean(axis=1)
+    lo,hi = np.split(inverse,2)
+    return (force[:,lo]*(1-(u-k))+force[:,hi]*(u-k))*velocity_unit**2/(12*cell)
+
+
+def halo_force(r, z, halo):
+    s = np.hypot(r[:,None],z)
+    return dm_v2(s,halo["dmo_m200c_msun"],halo["r200c_kpc"],halo["c200c"])*z/s**2
+
+
+def moments(force, z, weights, h, vd):
+    if not np.isfinite(force).all() or np.any(force < 0):
+        raise ValueError("Non-restoring force or invalid field")
+    sigma = np.sqrt(force @ weights)
+    inner = np.sqrt(force @ (weights*(z < 12*h)))
+    if np.any(sigma <= 0):
+        raise ValueError("Missing vertical support")
+    return dict(required_kms=sigma.tolist(), required_minus_iorio_kms=(sigma-vd).tolist(),
+                increment_12_to_16h_kms=(sigma-inner).tolist())
+
+
+def main():
+    inputs = Path("inputs")
+    for name, digest in {
+        "iorio.txt":"203c7398ea8b0eee70d5d8d2855595e543512d5cf14d751f290b1376c73b5853",
+        "fields.json":"4f8d4188e79615434073390c164d05d4b04d28608ece2d9d657cfbb086398f4d",
+    }.items():
+        if hashlib.sha256((inputs/name).read_bytes()).hexdigest() != digest:
+            raise ValueError(name)
+    table = np.loadtxt(inputs/"iorio.txt")
+    angle, vd, err = table[7:20:2, [0,8,9]].T
+    np.testing.assert_array_equal(angle,np.arange(120,301,30))
+    if not np.isfinite([vd,err]).all() or min(vd) <= 0 or min(err) <= 0:
+        raise ValueError("Invalid dispersion")
+    r = angle*4040*np.pi/648000
+    archive = json.loads((inputs/"fields.json").read_text())
+    discs, anchors = sources(inputs)
+    stars,gas = (np.loadtxt(inputs/name,skiprows=1) for name in ("star_profile_code.dat","hi_profile_code.dat"))
+    results = []
+    for disc in discs:
+        h = 64*disc["gas_exp_scaleheight_code"]
+        for box,mesh in GRIDS:
+            cell = box/mesh
+            z, weights = quadrature(h,cell)
+            columns = []
+            def sample(phi, speed):
+                columns.append(restoring(phi,r,z,cell,disc["unit_length_cm"]/UNITS_TIME_S/1.e5))
+            _,vb,vq = solve_disc(stars,gas,disc,.5,mesh//2,np.concatenate(list(TRIPLETS.values())),
+                                 UNITS_TIME_S,4,dx=cell/64,sample_field=sample)
+            for j,label in enumerate(TRIPLETS):
+                old, = [x for x in archive if (x["gas_height_kpc"],x["box_kpc"],x["mesh"],x["triplet"])
+                        == (h,box,mesh,label)]
+                for speed,key in ((vb,"baryon_kms"),(vq,"qumond_kms")):
+                    np.testing.assert_allclose(speed[j*3:j*3+3],old[key],rtol=1.e-9,atol=1.e-10)
+            b,q = columns
+            halos = [dict(anchor=name, halo=halo, **moments(b+halo_force(r,z,halo),z,weights,h,vd))
+                     for name,group in anchors.items() for halo in group]
+            results.append(dict(height_kpc=h,box_kpc=box,mesh=mesh,cell_kpc=cell,
+                                baryons=moments(b,z,weights,h,vd),qumond=moments(q,z,weights,h,vd),nfw=halos))
+    with open("vertical.json","x") as stream:
+        json.dump(dict(radii_kpc=r.tolist(),iorio_vd_kms=vd.tolist(),iorio_err_kms=err.tolist(),
+                       settings=results),stream,indent=2,allow_nan=False)
+
+
+if __name__ == "__main__":
+    main()
