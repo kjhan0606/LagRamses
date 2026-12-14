@@ -58,6 +58,30 @@ class ThermalTest(unittest.TestCase):
             with self.subTest(i=i,key=key), self.assertRaises(ValueError):
                 audit_clocks(log,bad)
 
+    def test_printed_durations(self):
+        from lcdm_g434_thermal_pair import duration_bounds
+        from lcdm_g434_metal_pair import clocks
+        with gzip.open(BASE/"run.log.gz","rt") as stream:
+            ticks = clocks("".join(line for line in stream if "Fine step=" in line))
+        result = duration_bounds(ticks)
+        bounds = result["endpoint_duration_Myr"]
+        self.assertEqual(bounds[8], bounds[9])
+        for level in (9, 10, 11):
+            self.assertGreater(bounds[level][0], bounds[level+1][1])
+        lo, hi = result["base_over_finest_minus_one"]
+        self.assertTrue(.090 < lo < hi < .096)
+        # The last printed dt belongs to the next coarse step.
+        changed = [list(row) for row in ticks]
+        changed[-1][2] = "1.000E+00"
+        self.assertEqual(duration_bounds(changed), result)
+        changed[1][2] = "1.000E+00"
+        with self.assertRaises(ValueError):
+            duration_bounds(changed)
+        # Small errors can accumulate even when adjacent clock pairs overlap.
+        drift = [(i, -30+i*.20008, .2, .01+i*.0001) for i in range(9)]
+        with self.assertRaisesRegex(ValueError, "durations disagree"):
+            duration_bounds(drift)
+
     def test_calls(self):
         ref = json.loads((BASE/"reader_density_check.json").read_text())
         calls = [dict(level=i,leaf_updates=50,heating_rhs_code=4.,cooling_rhs_code=5.,

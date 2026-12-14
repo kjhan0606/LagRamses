@@ -17,6 +17,46 @@ def settings(reference, current, metal=False):
         raise ValueError("Run settings differ outside the thermal operator")
 
 
+def duration_bounds(ticks):
+    """Bound endpoint-rule durations implied by the printed z99 clocks."""
+    if len(ticks) != 9:
+        raise ValueError("Expected eight fine intervals and a terminal clock")
+
+    def interval(value, digits):
+        x = float(value)
+        if not math.isfinite(x) or not x:
+            raise ValueError("Invalid clock")
+        # update_time format 888 uses 1P scientific notation.
+        half = .5 * 10**(math.floor(math.log10(abs(x))) - digits)
+        return (x-half, x+half)
+
+    times = [interval(row[1], 5) for row in ticks]
+    scales = [interval(row[3], 3) for row in ticks]
+    steps = [interval(row[2], 3) for row in ticks[:-1]]
+    if not scales[0][0] <= .01 <= scales[0][1]:
+        raise ValueError("Expected z=99 start")
+    low, high = times[0]
+    for i, (lo, hi) in enumerate(steps):
+        if lo <= 0 or scales[i][1] >= scales[i+1][0]:
+            raise ValueError("Invalid step or expansion")
+        low = max(times[i+1][0], low+lo)
+        high = min(times[i+1][1], high+hi)
+        if low > high:
+            raise ValueError("Printed fine durations disagree with clock endpoints")
+
+    # Same length and H0 convention as the pinned units.f90.
+    hubble_time_myr = 3.08e24 / (67.36000061035156*1.e5) / (365.25*86400*1.e6)
+    durations = {}
+    for level, stride in ((12, 1), (11, 2), (10, 4), (9, 8), (8, 8)):
+        durations[level] = [
+            hubble_time_myr * math.fsum(
+                dt[side] * scales[stride*(i//stride+1)][side]**2
+                for i, dt in enumerate(steps))
+            for side in (0, 1)]
+    return dict(endpoint_duration_Myr=durations,
+                base_over_finest_minus_one=[durations[8][i]/durations[12][1-i]-1 for i in (0, 1)])
+
+
 def audit_clocks(log, summary):
     """Match post-recursion cooling to the fine clocks and cuRamses units."""
     from lcdm_g434_metal_pair import clocks, cooling_mesh
@@ -53,7 +93,7 @@ def audit_clocks(log, summary):
         if not abs(error)<1.e-5:
             raise ValueError("Incorrect cosmological cooling energy unit")
         errors.append(abs(error))
-    return dict(fine_intervals=end,checked_calls=len(calls),final_aexp=previous[1],
+    return dict(duration_bounds=duration_bounds(ticks),fine_intervals=end,checked_calls=len(calls),final_aexp=previous[1],
                 max_abs_relative_unit_error=max(errors))
 
 

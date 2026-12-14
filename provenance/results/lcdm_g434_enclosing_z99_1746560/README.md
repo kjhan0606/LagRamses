@@ -702,3 +702,37 @@ initial mass interval. The composition comparison checks the thermal
 control before staging new fields. Treat an outlier as a reason to
 inspect the fine evolution and mass normalization. The interval alone
 cannot attribute an excursion to any particular solver operation.
+
+### AMR dependence of the cooling duration
+
+The first coarse step of **adiabatic** reader 1746923 spans eight
+level-12 intervals. Applying the cooling clock from d6a7f13 to the
+archived fine steps gives the following conditional durations.
+
+| Level | Intervals | Cumulative endpoint duration (Myr, bounds rounded outwards) |
+| --- | ---: | ---: |
+| 8, 9 | 1 each | 3.1655–3.1727 |
+| 10 | 2 | 3.0095–3.0165 |
+| 11 | 4 | 2.9324–2.9393 |
+| 12 | 8 | 2.8968–2.9037 |
+
+In patch/cuRamses/amr_step.jaehyun.f90 each parent receives the sum
+of the child steps before cooling. The two lowest levels share one
+step. cooling_fine.kjhan.f90 uses dtnew times scale_t, with scale_t
+equal to a²/H0 at the end of each call. Under expansion the coarser
+quadrature assigns a larger weight to early portions of the same
+interval. The ratio of the level-8 and level-12 durations lies between
+1.0901 and 1.0953 allowing for print precision. The time unit follows
+units.f90, including 3.08e24 cm per Mpc.
+
+The [clock audit](../../tools/lcdm_g434_thermal_pair.py) propagates
+the rounding intervals of the fine steps through the printed times.
+Only the first eight dt entries apply. The ninth time supplies the
+last endpoint. The duration bounds use independent rounding intervals
+for positive dt and a. A thermal run may choose different steps, so
+thermal_pair.json records the range from the actual run under
+clock_audit.duration_bounds. The calculation estimates a quadrature
+difference across levels. The result does not measure a cooling energy
+error or track an individual fluid element through refinement.
+Compare the same physical interval at reduced timesteps before
+interpreting level-dependent energy differences.
