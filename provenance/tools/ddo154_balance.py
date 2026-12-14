@@ -79,7 +79,7 @@ def shape_comparison(r,mass,rotation,error,models,published):
     return dict(rotation_cov_dex2=cov,shape_distance=scores,nfw_minus_qumond_distance2=gaps)
 
 
-def evaluate(r,gas,table,models):
+def evaluate(r,gas,table,models,weights=None):
     scale = 4040*np.pi/648000
     np.testing.assert_allclose(r,scale*np.arange(60,361,15),atol=1e-12,rtol=0)
     rows = table[3:24]
@@ -98,7 +98,73 @@ def evaluate(r,gas,table,models):
                 for key,d in (("iorio_dispersion",rows[:,8]**2),("vertical_equilibrium",required))}
         item["shape"] = shape_comparison(r,mass,rows[:,2],rows[:,3],item["models"],
                                          np.asarray(item["published_drift_v2"]))
+        if weights is not None:
+            item["bend_loss_bounds_v4"] = bend_bounds(item,mass,pressure,weights,rows)
         results.append(item)
     return dict(radius_kpc=r.tolist(),observed_dispersion2=np.square(rows[:,8]).tolist(),
                 profiles={name:dict(gravity_v2=g.tolist(),required_dispersion2=d.tolist())
                           for name,(g,d) in models.items()},windows=results)
+
+
+def shared_bounds(q,n,rotation,dispersion,vr,er,vd,ed):
+    """Exact NFW minus QUMOND squared loss range for a common native velocity box."""
+    q,n,rotation,dispersion,vr,er,vd,ed = map(
+        lambda x: np.asarray(x,float),(q,n,rotation,dispersion,vr,er,vd,ed))
+    if (q.ndim!=1 or not len(q) or q.shape!=n.shape or vr.ndim!=1 or not len(vr)
+            or not vr.shape==er.shape==vd.shape==ed.shape
+            or rotation.shape!=dispersion.shape or rotation.shape!=(len(q),len(vr))
+            or not all(np.isfinite(x).all() for x in (q,n,rotation,dispersion,vr,er,vd,ed))
+            or np.any(er<0) or np.any(ed<0) or np.any(vr<er) or np.any(vd<ed)):
+        raise ValueError("Invalid common velocity box")
+    # q,n are nominal model minus observation. Both lose the same perturbation.
+    gap = n-q
+    base = float(gap@(n+q))
+    terms = []
+    for matrix,v,e in ((rotation,vr,er),(dispersion,vd,ed)):
+        slope = -2*(gap@matrix)
+        changes = slope*np.stack((e*(e-2*v),e*(e+2*v)))
+        terms.append(np.array([changes.min(axis=0).sum(),changes.max(axis=0).sum()]))
+    bounds = base+terms[0]+terms[1]
+    if not np.isfinite(bounds).all():
+        raise ValueError("Invalid loss interval")
+    return dict(nominal=base,rotation_only=(base+terms[0]).tolist(),
+                dispersion_only=(base+terms[1]).tolist(),joint=bounds.tolist(),
+                ordering="qumond" if bounds[0]>0 else "nfw" if bounds[1]<0 else "undetermined")
+
+
+def bend_bounds(item,mass,pressure,weights,rows):
+    """Use the two fixed pilot stencils on squared speeds, with no logarithmic conversion."""
+    weights = np.asarray(weights,float)
+    if weights.shape!=(2,7) or not np.isfinite(weights).all() or np.linalg.matrix_rank(weights)!=2:
+        raise ValueError("Invalid pilot contrasts")
+    np.testing.assert_allclose(weights.sum(axis=1),0.,atol=1.e-12)
+    vr,er,vd,ed = rows[:,[2,3,8,9]].T
+    results = []
+    for closure in ("iorio_dispersion","vertical_equilibrium"):
+        def residual(name):
+            return weights@item["models"][name][closure]["minus_observed_v2"]
+        # Maximize the pressure correction separately for each window.
+        penalty = np.zeros(len(mass))
+        if closure=="iorio_dispersion":
+            penalty = np.maximum(pressure*(ed*(ed-2*vd)),pressure*(ed*(ed+2*vd))).sum(axis=1)
+        def minimum(name):
+            return np.asarray(item["models"][name][closure]["streaming_v2"])-penalty
+        q = residual("qumond")
+        rotation = weights@mass
+        dispersion = weights@pressure if closure=="iorio_dispersion" else np.zeros_like(rotation)
+        for name in item["models"]:
+            if name=="qumond":
+                continue
+            n = residual(name)
+            entry = dict(anchor=name,closure=closure,qumond_residual_v2=q.tolist(),nfw_residual_v2=n.tolist())
+            lowest = np.minimum(minimum("qumond"),minimum(name))
+            entry["minimum_streaming_v2"] = lowest.tolist()
+            if np.any(lowest<=0):
+                entry["status"] = "nonpositive_in_box"
+                results.append(entry)
+                continue
+            entry["status"] = "compared"
+            for label,s in (("first",slice(0,1)),("second",slice(1,2)),("both",slice(None))):
+                entry[label] = shared_bounds(q[s],n[s],rotation[s],dispersion[s],vr,er,vd,ed)
+            results.append(entry)
+    return results

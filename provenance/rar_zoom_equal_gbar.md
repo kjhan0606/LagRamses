@@ -1621,3 +1621,35 @@ pressure and does not refit the mass scale of the force solution.
 Pressure, density and geometry uncertainties are held fixed. The
 comparison isolates sensitivity to the adopted pressure prescription
 and cannot supply a detection significance.
+
+### DDO 154 shared velocity errors in two local contrasts
+
+The --balance calculation also applies the two seven-ring rows W from
+1749741 to differences of squared speeds in (km/s)^2. This diagnostic
+retains amplitude information. Keep it separate from the logarithmic
+RAR contrasts and the freely normalized shape comparison. The same
+stencils on squared speeds need not suppress smooth curvature in log
+acceleration. Report individual squared residuals through their signed
+residuals and the unweighted sum of squared residuals across both rows.
+
+For each native radius allow Vr and Vd to range over the tabulated
+value plus or minus its quoted error. Let M and P be the mass and
+pressure matrices above. Write q and n for the nominal QUMOND and
+NFW model minus observed contrasts. Each loses the same perturbation
+
+    t = W M delta(Vr²) + W P delta(Vd²).
+
+Omit the second term for the vertical equilibrium closure. The change
+in NFW minus QUMOND squared loss is -2 (n-q) dot t. Contract the two
+rows before taking extrema over the original 21 radii. Each velocity
+appears once and the squared speed is monotone over its positive
+interval, so the endpoint sums give the exact extrema within this box.
+For each closure omit the comparison if either model can reach a
+nonpositive streaming speed squared in any of the seven windows.
+
+The joint interval has units (km/s)^4. A strictly positive lower bound
+favours QUMOND for this diagnostic throughout the box. A strictly
+negative upper bound favours that nominal NFW halo. The box allows
+arbitrary combinations of quoted deviations and carries no confidence
+level. It holds the source, geometry and gravity fixed. Neither the
+two contrasts nor the overlapping windows are independent samples.

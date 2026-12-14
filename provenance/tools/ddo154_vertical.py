@@ -144,7 +144,7 @@ def main(column=False,balance=False):
                         reference = results[-1]["radial"][name]["column_16h"]["speed_kms"]
                         np.testing.assert_allclose(gravity[subset],np.square(reference),rtol=1.e-10)
                         pairs[name] = gravity,required
-                    results[-1]["balance"] = evaluate(grid_r,density,table,pairs)
+                    results[-1]["balance"] = evaluate(grid_r,density,table,pairs,profile["weights"])
     with open("vertical.json","x") as stream:
         json.dump(dict(radii_kpc=r.tolist(),iorio_vd_kms=vd.tolist(),iorio_err_kms=err.tolist(),
                        settings=results),stream,indent=2,allow_nan=False)

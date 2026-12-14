@@ -63,3 +63,53 @@ class Pressure(unittest.TestCase):
         t[10,3] = 0
         with self.assertRaises(ValueError):
             evaluate(r,gas,t,models)
+
+    def test_common_box_corners(self):
+        from itertools import product
+        from ddo154_balance import shared_bounds
+        q,n = np.array([1.,-2.]),np.array([-3.,4.])
+        m,p = np.array([[1.,2.],[1.,-1.]]),np.array([[-2.,1.],[3.,2.]])
+        v,e = np.array([10.,5.,3.,2.]),np.array([1.,2.,.5,.25])
+        result = shared_bounds(q,n,m,p,v[:2],e[:2],v[2:],e[2:])
+        losses = []
+        for signs in product((-1,1),repeat=4):
+            change = (v+e*signs)**2-v**2
+            shift = m@change[:2]+p@change[2:]
+            losses.append(np.sum((n-shift)**2-(q-shift)**2))
+        np.testing.assert_allclose(result["joint"],[min(losses),max(losses)])
+        self.assertEqual(result["ordering"],"undetermined")
+        with self.assertRaises(ValueError):
+            shared_bounds(q,n,m,p,v[:2],e[:2],v[2:],v[2:]+1)
+
+    def test_shared_cancellation(self):
+        from ddo154_balance import shared_bounds
+        m = np.ones((2,1))
+        result = shared_bounds([0,0],[1,-1],m,m,[30],[3],[8],[2])
+        self.assertEqual(result["joint"],[2.,2.])
+        self.assertEqual(result["ordering"],"qumond")
+
+    def test_closure_dependence(self):
+        t = np.zeros((26,12))
+        t[:,0] = np.arange(15,391,15)
+        t[:,[2,3,4,8,9]] = [30.,1.,6.,8.,.5]
+        r = t[3:24,0]*4040*np.pi/648000
+        models = {"qumond":(900+r,50-r),"halo":(900+r**2,60-r)}
+        w = [[1,-2,1,0,0,0,0],[0,0,0,0,1,-2,1]]
+        result = evaluate(r,np.array([[0.,5.],[8.,5.]]),t,models,w)
+        for case in result["windows"]:
+            observed,virial = case["bend_loss_bounds_v4"]
+            self.assertEqual(virial["both"]["joint"],virial["both"]["rotation_only"])
+            self.assertNotEqual(observed["both"]["joint"],observed["both"]["rotation_only"])
+
+    def test_box_can_break_streaming(self):
+        from ddo154_balance import bend_bounds
+        rows = np.zeros((7,12))
+        rows[:,[2,3,8,9]] = [20.,1.,8.,1.]
+        entry = dict(minus_observed_v2=np.zeros(7),streaming_v2=np.full(7,16.))
+        item = dict(models={name:dict(iorio_dispersion=entry,vertical_equilibrium=entry)
+                            for name in ("qumond","halo")})
+        w = [[1,-2,1,0,0,0,0],[0,0,0,0,1,-2,1]]
+        obs,virial = bend_bounds(item,np.eye(7),np.eye(7),w,rows)
+        self.assertEqual(obs["status"],"nonpositive_in_box")
+        self.assertNotIn("both",obs)
+        self.assertEqual(virial["status"],"compared")
