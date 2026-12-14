@@ -68,9 +68,50 @@ class Profiles(unittest.TestCase):
                 SYSTEMIC_KMS+28*np.cos(phi[::10]),self.spatial,np.eye(len(v)),42)
         json.dumps(result,allow_nan=False)
         self.assertEqual(len(result["rows"]),16)
+        joint = result["joint_profiles"]
+        self.assertEqual({(x["align"],x["halfwidth_kms"]) for x in joint},
+                         {(a,w) for a in (True,False) for w in (16.,24.)})
+        for row in joint:
+            self.assertEqual(len(row["bounds"]),4)
+            if row["align"]:
+                self.assertLess(row["zero_flow_norm"],1e-9)
         for row in result["rows"]:
             if not row["noisy"]:
                 self.assertLess(row["fits"][row["injected"]]["residual_norm"],1e-9)
                 for fit in row["fits"].values():
                     if row["align"]:
                         self.assertLess(fit["initial_norm"],1e-9)
+
+    def test_two_independent_flow_caps(self):
+        from ddo52_profile_flow import joint_profiles
+        # Two orthogonal channels. Only the first can be absorbed by streaming.
+        jac = np.zeros((2,12))
+        jac[0,0] = 1/np.sqrt(6.)
+        def model(offset):
+            return lambda x:(jac@x+offset,jac)
+        models = dict(qumond=model([2.,.6]),nfw_plus_baryons=model([0.,0.]))
+        report = joint_profiles(models,np.diag([2.,3.]),np.eye(12))
+        self.assertAlmostEqual(report["zero_flow_norm"],np.hypot(1.,.2))
+        for row in report["bounds"]:
+            cap = row["per_disc_cap_kms"]
+            self.assertAlmostEqual(row["feasible_norm"],np.hypot(max(0.,1.-cap),.2),places=7)
+            self.assertAlmostEqual(row["differential_knot_rms_kms"],min(2.,2*cap),places=6)
+            for flow in row["flows"].values():
+                self.assertLessEqual(flow["knot_rms_kms"],cap+1.e-12)
+        with self.assertRaises(ValueError):
+            joint_profiles(models,np.eye(2),np.eye(12),limits=[0.])
+
+    def test_feasible_profile_replay(self):
+        from ddo52_profile_flow import joint_profiles
+        models = {}
+        for name,sign in (("qumond",1.),("nfw_plus_baryons",-1.)):
+            models[name],chol,_,_ = self.model(self.los+sign*self.basis[:,0],False)
+        report = joint_profiles(models,chol,self.basis)
+        last = report["zero_flow_norm"]
+        for row in report["bounds"]:
+            q,h = [models[name](np.array(flow["flux_parameters_kms"]))[0]
+                   for name,flow in row["flows"].items()]
+            self.assertAlmostEqual(np.linalg.norm(np.linalg.solve(chol,q-h)),row["feasible_norm"])
+            self.assertLessEqual(row["feasible_norm"],last)
+            last = row["feasible_norm"]
+        self.assertLess(last,1.e-4)

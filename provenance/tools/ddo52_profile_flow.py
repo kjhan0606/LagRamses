@@ -2,7 +2,7 @@
 import numpy as np
 from scipy.interpolate import CubicHermiteSpline
 from scipy.linalg import solve_triangular
-from scipy.optimize import least_squares
+from scipy.optimize import least_squares, minimize
 
 from ddo52_field_pair import RINGS, load_fields, project, streams, tracer
 from ddo52_octant_spectra import emitting_pixels
@@ -79,6 +79,69 @@ def refit(model,chol,data):
                 knot_rms_kms=float(np.linalg.norm(fit.x)/np.sqrt(6)))
 
 
+def joint_profiles(models, chol, basis, limits=(.25, .5, 1., 2.)):
+    """Feasible profile distances with separate equal per-disc third-harmonic RMS caps."""
+    names = ("qumond", "nfw_plus_baryons")
+    if set(models) != set(names):
+        raise ValueError("Expected both gravity models")
+    def residual(x):
+        q, jq = models[names[0]](x[:12])
+        h, jh = models[names[1]](x[12:])
+        return solve_triangular(chol, np.column_stack((q-h, jq, -jh)), lower=True)
+
+    def objective(x):
+        block = residual(x)
+        r = block[:, 0]
+        return .5*float(r@r), block[:, 1:].T@r
+
+    def feasible(x, radius):
+        vectors = x.reshape(2, 12)
+        return (vectors/np.maximum(1., np.linalg.norm(vectors, axis=1)/radius)[:, None]).ravel()
+
+    def constraints(x):
+        return 1.-np.sum(x.reshape(2, 12)**2, axis=1)
+
+    def gradients(x):
+        return -2*np.stack((np.r_[x[:12], np.zeros(12)], np.r_[np.zeros(12), x[12:]]))
+
+    best = np.zeros(24)
+    initial = best_value = objective(best)[0]
+    rows = []
+    previous = 0.
+    for limit in limits:
+        if not np.isfinite(limit) or limit <= previous:
+            raise ValueError("Require increasing positive RMS limits")
+        previous = limit
+        radius = np.sqrt(6.)*limit
+        # Work in two unit balls. Retain the previous feasible witness if the
+        # optimizer stalls, and re-evaluate after projecting any overshoot.
+        def scaled(y):
+            value, gradient = objective(radius*y)
+            return value, radius*gradient
+        fit = minimize(scaled, best/radius, jac=True, method="SLSQP",
+                       constraints=dict(type="ineq", fun=constraints, jac=gradients),
+                       options=dict(maxiter=60, ftol=1e-10))
+        if not np.isfinite(fit.x).all():
+            raise ValueError("Nonfinite fitted flow")
+        trial = feasible(radius*fit.x, radius)
+        value = objective(trial)[0]
+        if not np.isfinite(value):
+            raise ValueError("Nonfinite profile norm")
+        improved = value < best_value
+        if improved:
+            best, best_value = trial, value
+        flows = {}
+        for name, x in zip(names, best.reshape(2, 12)):
+            flows[name] = dict(flux_parameters_kms=x.tolist(),
+                               knot_rms_kms=float(np.linalg.norm(x)/np.sqrt(6.)),
+                               peak_added_los_kms=float(np.max(abs(basis@x))))
+        rows.append(dict(per_disc_cap_kms=limit, feasible_norm=float(np.sqrt(2*best_value)),
+                         optimizer_success=bool(fit.success), optimizer_message=str(fit.message),
+                         evaluations=int(fit.nfev), improved=bool(improved), flows=flows,
+                         differential_knot_rms_kms=float(np.linalg.norm(best[:12]-best[12:])/np.sqrt(6.))))
+    return dict(zero_flow_norm=float(np.sqrt(2*initial)), bounds=rows)
+
+
 def experiment(meta,matrix,sample,velocity,widths,centres,spatial,spectral,seed):
     radii,fields = load_fields("natural")
     weights,flux,r,phi,inc = emitting_pixels(meta,matrix,sample)
@@ -94,13 +157,15 @@ def experiment(meta,matrix,sample,velocity,widths,centres,spatial,spectral,seed)
         base[name] = project(speed,r,phi,inc,0.)
     noise = (np.linalg.cholesky(spatial)@np.random.default_rng(seed).standard_normal(
         (len(centres),len(velocity)))@np.linalg.cholesky(spectral).T)
-    rows = []
+    rows, joint = [], []
     for align in (False,True):
         for halfwidth in (16.,24.):
             models = {}
             for name,los in base.items():
                 models[name],chol,a,c = channel_model(weights,flux,los,basis,velocity,widths,
                     centres,halfwidth,spatial,spectral,align)
+            joint.append(dict(align=align, halfwidth_kms=halfwidth, channels=len(a),
+                              **joint_profiles(models,chol,basis)))
             for truth,generator in models.items():
                 clean = generator(np.zeros(12))[0]
                 for noisy in (False,True):
@@ -111,4 +176,4 @@ def experiment(meta,matrix,sample,velocity,widths,centres,spatial,spectral,seed)
                         fit["peak_added_los_kms"] = float(np.max(abs(shift)))
                     rows.append(dict(align=align,halfwidth_kms=halfwidth,injected=truth,
                                      noisy=noisy,channels=len(a),fits=fits))
-    return dict(seed=seed,rows=rows)
+    return dict(seed=seed,rows=rows,joint_profiles=joint)

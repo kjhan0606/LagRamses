@@ -332,3 +332,37 @@ only. An unconstrained fit can require implausible velocities and
 a local optimum cannot certify a global separation. A fixed NFW halo,
 smooth tracer and fixed dispersion limit the interpretation to a
 pilot sensitivity test.
+
+### Allowing streaming in both gravity models
+
+The joint_profiles entries in profiles.json compare two noiseless
+model spectra after whitening by the same channel covariance. Both
+discs can move away from zero flow. Each disc has a separate bound on
+the in-plane RMS at the three knots, using the equal-radius convention
+of the [native zoom analysis](rar_zoom_equal_gbar.md). For the twelve
+real parameters x the RMS equals ||x|| / sqrt(6). Each complex velocity
+amplitude contributes half the squared modulus to the azimuthal mean
+square and the radial average divides by three. The difference of the
+two flows can reach twice the single-disc cap. The trial caps of 0.25,
+0.5, 1 and 2 km/s form a sensitivity grid. No population prior or upper
+limit from simulated galaxies has been applied. The knot bound leaves
+the flow between knots unconstrained. Inspect the peak additional
+line-of-sight speed and the fitted coefficients alongside each norm.
+
+For each alignment and window, minimize half the squared whitened
+distance in the 24 parameters with separate unit-ball constraints.
+Scale each parameter block by sqrt(6) times the trial cap. The channel
+derivatives enter with opposite signs. Project each candidate onto
+the allowed balls and evaluate the nonlinear spectra again. Keep
+the best feasible solution from the current or smaller caps. The
+resulting distances are upper bounds on the minimum separation.
+A small value exhibits two allowed flows with nearly coincident
+spectra. A large value cannot establish separation, even after local
+convergence. A small distance also gives no frequency of such flows
+in real galaxies. Each fixed NFW comparison retains the restrictions
+of the injection experiment.
+
+The [synthetic tests](tools/test_ddo52_profile_flow.py) include a
+two-channel problem with an analytic residual floor and an independent
+replay of the fitted spectra through the full covariance. No measured
+DDO 52 separation follows from the synthetic cases.
