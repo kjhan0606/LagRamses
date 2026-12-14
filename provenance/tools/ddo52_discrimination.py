@@ -8,6 +8,7 @@ from collections import Counter
 from pathlib import Path
 
 MODELS = ('qumond', 'nfw_plus_baryons', 'local_vector')
+WINDOWS = [[9*i, 9*(i+s), 9*(i+2*s)] for s in (4, 5) for i in range(1, 13-2*s)]
 
 
 def interval(force, values):
@@ -59,7 +60,7 @@ def score(values, own, other):
 def null_rates(test):
     """Count one event per seed at the nominal force gap, including failed fits."""
     threshold = 0.054
-    expected = [[9*i, 9*(i+s), 9*(i+2*s)] for s in (4, 5) for i in range(1, 13-2*s)]
+    expected = WINDOWS
     fixed = searched = failed = 0
     for report in test:
         row = report["models"]["smooth_null"]
@@ -90,6 +91,93 @@ def null_rates(test):
                 primary=rates(fixed), any_window=rates(searched))
 
 
+def window_values(scan, primary):
+    if [r["arcsec"] for r in scan] != WINDOWS:
+        raise ValueError("Changed radial search")
+    values = tuple(r["dex"] for r in scan)
+    if not all(map(math.isfinite,values)) or not math.isclose(values[3],primary,abs_tol=1e-12,rel_tol=0):
+        raise ValueError("Invalid curvature or inconsistent primary")
+    return values
+
+
+def strongest(values):
+    """Avoid an arbitrary location for zero signal or tied absolute extrema."""
+    peak = max(map(abs, values))
+    hits = [i for i,x in enumerate(values) if peak-abs(x) <= 1e-12]
+    return hits[0] if peak > 1e-12 and len(hits) == 1 else None
+
+
+def fidelity(target, trials):
+    """Score the fixed injected extremum separately from a free search."""
+    i = strongest(target)
+    valid = [row for row in trials if row is not None]
+    n = len(trials)
+    result = dict(injected_dex=target, total=n, failed=n-len(valid), target_window=None)
+    if i is None:
+        return result
+    errors = [row[i]-target[i] for row in valid]
+    labels = Counter()
+    for row in valid:
+        j = strongest(row)
+        if j is None:
+            labels["ambiguous"] += 1
+        elif WINDOWS[i][1] != WINDOWS[j][1]:
+            labels["displaced"] += 1
+        elif row[j]*target[i] <= 0:
+            labels["opposite_sign"] += 1
+        elif j != i:
+            labels["same_centre_other_width"] += 1
+        else:
+            labels["same_window_and_sign"] += 1
+    hits = labels["same_window_and_sign"]
+    result.update(target_window=WINDOWS[i],
+                  fixed_bias_dex=statistics.mean(errors) if valid else None,
+                  fixed_rmse_dex=math.sqrt(statistics.mean(e*e for e in errors)) if valid else None,
+                  fixed_correct_sign=sum(row[i]*target[i]>0 for row in valid),
+                  search_counts=dict(labels), match_fraction=hits/n,
+                  match_pointwise_95=binomial_bounds(hits,n))
+    return result
+
+
+def scan_scores(calibration, test, changes):
+    results = {}
+    samples = {}
+    for model in MODELS:
+        def read(group):
+            target = None
+            recovered = []
+            for report in group:
+                row = report["models"][model]
+                truth = window_values(row["injected_scan"],row["force_dex"])
+                if target is not None and truth != target:
+                    raise ValueError("Changed injected windows across seeds")
+                target = truth
+                if row["status"] == "complete":
+                    recovered.append(window_values(row["recovered_scan"],row["estimated_pressure_dex"]))
+                elif "recovered_scan" in row:
+                    raise ValueError("Window scan on failed fit")
+                else:
+                    recovered.append(None)
+            return target, recovered
+
+        baseline, _ = read(calibration)
+        target, values = read(test)
+        if "weighting" not in (changes or {}) and any(abs(a-b)>1e-12 for a,b in zip(baseline,target,strict=True)):
+            raise ValueError("Kinematics changed the injected force scan")
+        samples[model] = target, values
+        results[model] = fidelity(target,values)
+
+    def gap(a,b):
+        return None if a is None or b is None else tuple(x-y for x,y in zip(a,b,strict=True))
+
+    paired = {}
+    q, qrows = samples["qumond"]
+    for model in MODELS[1:]:
+        control, rows = samples[model]
+        paired[model] = fidelity(gap(q,control),[gap(a,b) for a,b in zip(qrows,rows,strict=True)])
+    return dict(windows_arcsec=WINDOWS, individual=results, paired_qumond_minus=paired)
+
+
 def evaluate(calibration, test, *, changes=None):
     population = []
     for report in calibration+test:
@@ -102,6 +190,11 @@ def evaluate(calibration, test, *, changes=None):
             sample[m] = (models[m]['force_dex'], value)
         population.append((report['common'], sample))
     result = assess(population, len(calibration), 'force_dex', changes)
+    scans = [r["models"][m] for r in calibration+test for m in MODELS]
+    if any("injected_scan" in row or "recovered_scan" in row for row in scans):
+        if not all("injected_scan" in row for row in scans):
+            raise ValueError("Mixed scan configurations")
+        result["feature_recovery"] = scan_scores(calibration,test,changes)
     flags = ["smooth_null" in r["models"] for r in calibration+test]
     if any(flags):
         if not all(flags):

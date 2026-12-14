@@ -539,3 +539,34 @@ rings and failed pressure estimates remain in the all-seed denominator.
 An incomplete job stops scoring. Independent seeds are required across
 jobs. Shared windows and shared cubes within a seed supply no additional
 independent trials. No null rates have yet been measured.
+
+## Recovering the strongest injected curvature
+
+The full-ring report now stores six signed force contrasts per model,
+using the same windows as the smooth control. At each radius the angular
+response rescales deviations from the median by a nonnegative factor.
+The median therefore stays fixed. Restoring the known pressure term to
+the median squared streaming speed recovers the injected circular speed
+squared. The independently estimated pressure enters the recovered scan.
+The 36, 72, 108 arcsec contrast must reproduce the original primary value.
+
+For each fixed test scenario, choose the unique largest absolute injected
+contrast before inspecting the fitted velocities. Leave the target
+undefined for a zero signal or an absolute tie within 1e-12 dex. At the
+chosen window report mean signed error (recovered minus injected), root
+mean squared error and correct-sign count over usable test fits.
+Separately locate the largest absolute recovered contrast. Classify a
+tie or zero as ambiguous, a changed centre as displaced, a sign reversal
+at the same centre as opposite, and a matching sign at the same centre
+by whether the width also matches. Count exact window and sign matches
+over all test seeds, including failed fits in the denominator. The
+pointwise binomial limits assume independent test seeds.
+
+Apply the same diagnostics to QUMOND minus each control using matched
+noise and only complete pairs for the errors. A paired contrast measures
+signal transfer and can cancel shared errors. A single observed galaxy
+cannot provide both members of such a pair. The largest-window match
+has no minimum amplitude cut and measures localization conditional on
+the adopted input fields. Smooth-null exceedances and single-observation
+classification remain separate diagnostics. The six windows share rings
+and supply one search outcome per seed. DDO 52 remains a pilot.

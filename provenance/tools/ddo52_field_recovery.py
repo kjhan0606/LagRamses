@@ -57,8 +57,15 @@ def recover(folder, truth):
                       fit_minus_c1_kms=valid(speed-c1),
                       fit_minus_reference_kms=valid(speed-reference),
                       dispersion_error_kms=valid(sigma-truth["sigma_kms"]))
-    if truth.get("model") == "smooth_null":
         _, correction = tracer(RADII,truth["sigma_kms"],truth["scale_arcsec"],truth["core"])
+        # The response rescales departures about the median. The pressure term
+        # is common within a ring, so adding it back recovers the force median.
+        injected = scan(reference**2 + correction)
+        np.testing.assert_allclose(injected[3]["dex"],result["force_dex"],rtol=0,atol=1e-12)
+        result["injected_scan"] = injected
+    if truth.get("model") == "smooth_null":
+        if "ring_inputs" not in truth:
+            raise ValueError("Missing null ring inputs")
         np.testing.assert_allclose(reference**2 + correction, 1600*RADII/108, rtol=1e-11, atol=0)
         if abs(result["force_dex"]) > 1e-12:
             raise ValueError("Nonzero null curvature")
@@ -85,8 +92,9 @@ def recover(folder, truth):
     sigma_only = curvature(speed**2 + drift*ratio)
     slope_only = curvature(speed**2 + estimated/ratio)
     final = curvature(speed**2 + estimated)
-    if truth.get("model") == "smooth_null":
-        result["null_scan"] = scan(speed**2 + estimated)
+    if "injected_scan" in result:
+        key = "null_scan" if truth.get("model") == "smooth_null" else "recovered_scan"
+        result[key] = scan(speed**2 + estimated)
     known = result['known_pressure_dex']
     result.update(status='complete', estimated_pressure_dex=final,
                   dispersion_shift_dex=0.5*((sigma_only-known)+(final-slope_only)),

@@ -66,6 +66,19 @@ class RecoveryTest(unittest.TestCase):
         np.testing.assert_allclose([x["dex"] for x in result["null_scan"]],0,atol=1e-7)
         self.assertEqual(scan(RADII)[3]["arcsec"],[36,72,108])
 
+    def test_scan_recovers_injected_depression(self):
+        from ddo52_discrimination import evaluate as score
+        train = evaluate(self.root)
+        test = evaluate(self.root)
+        test["common"].update(seed=21,noise_sha256="b"*64)
+        report = score([train],[test])["feature_recovery"]
+        q = report["individual"]["qumond"]
+        self.assertEqual(q["target_window"],[36,72,108])
+        self.assertLess(q["injected_dex"][3],0)
+        self.assertLess(q["fixed_rmse_dex"],1e-7)
+        self.assertEqual(q["match_fraction"],1.)
+        self.assertEqual(report["paired_qumond_minus"]["local_vector"]["match_fraction"],1.)
+
     def test_exact(self):
         result = evaluate(self.root)
         json.dumps(result,allow_nan=False)

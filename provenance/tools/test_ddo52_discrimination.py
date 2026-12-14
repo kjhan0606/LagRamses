@@ -32,6 +32,42 @@ class SingleObservation(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"null search"):
             evaluate(reports[:1],reports[1:])
 
+    def test_window_fidelity(self):
+        from ddo52_discrimination import fidelity
+        target = (0.,-.08,0.,0.,0.,0.)
+        trials = [target, None, (0.,.09,0.,0.,0.,0.), (0.,-.04,0.,0.,-.07,0.),
+                  (.12,-.02,0.,0.,0.,0.), (0.,-.06,.06,0.,0.,0.)]
+        summary = fidelity(target,trials)
+        self.assertEqual(summary["target_window"],[18,54,90])
+        self.assertEqual(summary["fixed_correct_sign"],4)
+        self.assertEqual(summary["failed"],1)
+        self.assertEqual(summary["match_fraction"],1/6)
+        self.assertEqual(summary["search_counts"],dict(ambiguous=1,displaced=1,opposite_sign=1,
+                         same_centre_other_width=1,same_window_and_sign=1))
+        self.assertAlmostEqual(summary["fixed_bias_dex"],(.17+.04+.06+.02)/5)
+        self.assertIsNone(fidelity(trials[-1],trials)["target_window"])
+        self.assertIsNone(fidelity(target,[None])["fixed_rmse_dex"])
+
+    def test_window_score_shared_noise(self):
+        from ddo52_discrimination import WINDOWS
+        reports = [mock(i,0.03) for i in range(3)]
+        for report in reports:
+            for row in report["models"].values():
+                for key, val in [("injected_scan","force_dex"),("recovered_scan","estimated_pressure_dex")]:
+                    row[key] = [dict(arcsec=w,dex=row[val] if j==3 else 0.) for j,w in enumerate(WINDOWS)]
+        missing = reports[-1]["models"]["nfw_plus_baryons"]
+        missing.pop("recovered_scan")
+        missing.update(status="incomplete_rings",estimated_pressure_dex=None)
+        scores = evaluate(reports[:1],reports[1:])["feature_recovery"]
+        self.assertIsNone(scores["individual"]["qumond"]["target_window"])
+        self.assertAlmostEqual(scores["individual"]["local_vector"]["fixed_bias_dex"],.03)
+        pair = scores["paired_qumond_minus"]["nfw_plus_baryons"]
+        self.assertAlmostEqual(pair["fixed_rmse_dex"],0.)
+        self.assertEqual(pair["match_fraction"],.5)
+        missing["injected_scan"][0]["dex"] = .001
+        with self.assertRaisesRegex(ValueError,"Changed injected"):
+            evaluate(reports[:1],reports[1:])
+
     def test_rank(self):
         self.assertIsNone(interval(0, list(range(8))+[None])['bounds_dex'])
         self.assertEqual(interval(0, list(range(9)))['bounds_dex'],[-8,8])
