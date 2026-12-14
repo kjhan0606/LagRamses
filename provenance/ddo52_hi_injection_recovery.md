@@ -265,3 +265,31 @@ largest. Both quantities condition on the same pilot spectra and
 exclude model scatter, systematic offsets and noncircular motion.
 Neither statistic measures agreement with observed velocities.
 No mock cubes or snapshots are saved.
+
+### Pilot residuals and shared spectral channels
+
+The matched runner also writes `residuals.json`. Subtract the predicted
+alternating velocity from the observed value on each fully supported
+ring. Store a null for an incomplete ring and omit the corresponding
+three-ring bend and covariance-weighted norm. The two controls share
+one QUMOND prediction. The residual norm uses only the linearized
+centroid noise and has no calibrated model-selection threshold.
+
+Report the change in each residual from the 16 to the 24 km/s
+half-window. Both measurements use the same cube. Subtract the
+narrow-window centroid gradient from the wide-window gradient at
+each aperture before propagating spatial and spectral covariances.
+Identical channel selections then give zero variance for the change.
+Only rings supported in both windows have a reported change.
+A shift can reflect line shape, noise, selection or the smooth
+tracer approximation. Never count agreement across windows as
+independent replication.
+
+Astra recommended a channel-level injection test before opening
+independent galaxies. Inject each gravity prescription in turn and
+allow the competing model to refit continuity-constrained third
+harmonics. Compare the line profiles across the same beam and
+correlated noise in both windows. If streaming reproduces the profiles,
+seek independent constraints on noncircular motion before examining
+validation velocities. The present centroid tests leave the profile
+question open.

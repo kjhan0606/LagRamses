@@ -34,3 +34,20 @@ class Noise(unittest.TestCase):
         self.assertNotIn("bend_sigma_kms",row)
         self.assertEqual(row["rings"][2]["usable"],7)
         self.assertNotIn("alternating_sigma_kms",row["rings"][2])
+
+    def test_nested_windows_share_channels(self):
+        from ddo52_octant_noise import window_shift
+        v = np.arange(-4.,5.)
+        spectra = np.zeros((24,9))
+        spectra[:,4] = 100.
+        def estimate(h):
+            return centroid_noise(spectra,v,np.ones(9),np.zeros(24),h,np.eye(24),np.eye(9),details=True)
+        shift = window_shift(estimate(1.),estimate(2.),np.eye(24),np.eye(9))
+        # Shared channels at +/-1 cancel, leaving only +/-2.
+        np.testing.assert_allclose(shift["covariance_kms2"],np.eye(3)*8/100**2/8)
+        same = window_shift(estimate(1.),estimate(1.5),np.eye(24),np.eye(9))
+        self.assertEqual(same["bend_sigma_kms"],0.)
+        spectra[8] = 0.
+        partial = window_shift(estimate(1.),estimate(2.),np.eye(24),np.eye(9))
+        self.assertNotIn("shift_kms",partial["rings"][1])
+        self.assertNotIn("bend_shift_kms",partial)

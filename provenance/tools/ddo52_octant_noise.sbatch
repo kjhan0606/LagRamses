@@ -26,7 +26,7 @@ if [[ $# -eq 2 && $2 == --matched ]]; then
     files+=(provenance/results/ddo52_outer_1746240/products/{profiles.csv,forces.npz}
             provenance/results/ddo52_vector_1746290/curvature.csv)
     args=(--matched)
-    products+=(matched.json)
+    products+=(matched.json residuals.json)
 elif [[ $# -ne 1 ]]; then
     exit 2
 fi

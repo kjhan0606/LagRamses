@@ -53,3 +53,36 @@ class Matched(unittest.TestCase):
         np.testing.assert_allclose(full,10.)
         self.assertTrue(np.all((cut>0)&(cut<full)))
         self.assertLess(fraction,1.)
+
+    def test_signed_paired_residuals_and_abstention(self):
+        import json
+        from ddo52_octant_noise import centroid_noise, window_shift
+        from ddo52_octant_spectra import observed_residuals
+        centres = np.full(24,SYSTEMIC_KMS)
+        peaks = centres+np.repeat([3.,-8.,6.],8)*np.tile((-1.)**np.arange(8),3)
+        signal = 20*np.exp(-.5*((self.v-peaks[:,None])/8)**2)
+        spatial = np.eye(24)
+        spectral = np.eye(len(self.v))
+        def run(data):
+            observations,rows = [],[]
+            for h in (16.,24.):
+                observations.append(centroid_noise(data,self.v,self.widths,centres,h,
+                                                    spatial,spectral,details=True))
+                expected = amplitudes(signal,self.v,self.widths,centres,h)[1]
+                rows.append(dict(response=1.,halfwidth_kms=h,window_predictions_kms=dict(
+                    qumond=expected,nfw_plus_baryons=expected+[0.,h/8,0.])))
+            shift = window_shift(*observations,spatial,spectral)
+            report = observed_residuals(rows,observations,shift)
+            json.dumps(report,allow_nan=False)
+            return report["models"]
+        q,n = run(signal)
+        for row in q["windows"]:
+            np.testing.assert_allclose(row["residual_kms"],0.,atol=1e-12)
+        self.assertAlmostEqual(q["bend_residual_change_kms"],0.)
+        self.assertAlmostEqual(n["bend_residual_change_kms"],-1.)
+        partial = signal.copy()
+        partial[0] = 0.
+        q,n = run(partial)
+        self.assertIsNone(n["residual_change_kms"][0])
+        self.assertNotIn("bend_residual_change_kms",q)
+        self.assertNotIn("noise_only_residual_norm",q["windows"][0])

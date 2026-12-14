@@ -33,7 +33,7 @@ def sky_covariance(cube, channels, sample, rms):
     return np.einsum("ia,iajb,jb->ij",w,grid,w)
 
 
-def centroid_noise(lines, velocity, widths, centres, halfwidth, spatial, spectral):
+def centroid_noise(lines, velocity, widths, centres, halfwidth, spatial, spectral, *, details=False):
     if lines.shape!=(24,len(velocity)) or not np.isfinite(lines).all():
         raise ValueError("Expected 24 finite spectra")
     if (min(centres)-halfwidth<min(velocity) or max(centres)+halfwidth>max(velocity)
@@ -69,7 +69,37 @@ def centroid_noise(lines, velocity, widths, centres, halfwidth, spatial, spectra
                       bend_sigma_kms=float(np.sqrt(bend@ring_cov@bend)))
     else:
         answer["status"] = "insufficient_flux"
+    if details:
+        # A missing aperture invalidates the ring. Never average the surviving subset.
+        measured = np.full(24,np.nan)
+        measured[good] = centroid
+        alternating = measured.reshape(3,8)@((-1.)**np.arange(8)/8)
+        return answer,alternating,gradient
     return answer
+
+
+def window_shift(narrow,wide,spatial,spectral):
+    """Propagate the wide-minus-narrow estimator on the same noisy spectra."""
+    a,b = narrow[0],wide[0]
+    if not a["halfwidth_kms"]<b["halfwidth_kms"]:
+        raise ValueError("Expected increasing window widths")
+    delta = wide[1]-narrow[1]
+    gradient = wide[2]-narrow[2]
+    projection = np.kron(np.eye(3),(-1.)**np.arange(8)/8)
+    cov = projection@(spatial*(gradient@spectral@gradient.T))@projection.T
+    rows = []
+    for i,x in enumerate(delta):
+        row = dict(radius_arcsec=(36,72,108)[i])
+        if np.isfinite(x):
+            row.update(shift_kms=float(x),sigma_kms=float(np.sqrt(cov[i,i])))
+        rows.append(row)
+    report = dict(rings=rows,status="insufficient_flux")
+    if np.isfinite(delta).all():
+        t = np.log(2)/np.log(3)
+        bend = np.array([t-1,1.,-t])
+        report.update(status="ok",covariance_kms2=cov.tolist(),
+                      bend_shift_kms=float(bend@delta),bend_sigma_kms=float(np.sqrt(bend@cov@bend)))
+    return report
 
 
 def main():
@@ -117,12 +147,18 @@ def main():
     lag = np.zeros(n)
     lag[0] = 1.
     lag[1:4] = [stats["spectral_noise_correlations"][str(i)]["median"] for i in (1,2,3)]
-    result = [centroid_noise(lines,v,widths,centres,h,spatial,toeplitz(lag)) for h in (16.,24.)]
+    spectral = toeplitz(lag)
+    estimates = [centroid_noise(lines,v,widths,centres,h,spatial,spectral,details=True) for h in (16.,24.)]
+    result = [entry[0] for entry in estimates]
     with Path("noise.json").open("x") as f:
         json.dump(result,f,indent=2,allow_nan=False)
     if args.matched:
         from ddo52_octant_spectra import compare
         rows = compare(meta,matrix,sample,v,widths,centres,result)
+        from ddo52_octant_spectra import observed_residuals
+        paired = observed_residuals(rows,estimates,window_shift(*estimates,spatial,spectral))
+        with Path("residuals.json").open("x") as f:
+            json.dump(paired,f,indent=2,allow_nan=False)
         with Path("matched.json").open("x") as f:
             json.dump(rows,f,indent=2,allow_nan=False)
 

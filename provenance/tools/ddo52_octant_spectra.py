@@ -79,6 +79,7 @@ def compare(meta,matrix,sample,velocity,widths,centres,noise):
                 full,cut = [values["qumond"][i]-values[control][i] for i in (0,1)]
                 row = dict(response=response,halfwidth_kms=h,control=control,
                            minimum_retained_flux={k:v[2] for k,v in values.items()},
+                           window_predictions_kms={k:values[k][1].tolist() for k in ("qumond",control)},
                            full_gap_kms=full.tolist(),window_gap_kms=cut.tolist(),
                            full_bend_gap_kms=float(bend@full),window_bend_gap_kms=float(bend@cut),
                            support=errors["status"])
@@ -92,3 +93,52 @@ def compare(meta,matrix,sample,velocity,widths,centres,noise):
                         row["support"] = "singular_covariance"
                 rows.append(row)
     return rows
+
+
+def observed_residuals(rows,estimates,shift):
+    """Pilot residuals use observed minus model, with identical windows and directions."""
+    t = np.log(2)/np.log(3)
+    bend = np.array([t-1,1.,-t])
+    by_window = {e[0]["halfwidth_kms"]:e for e in estimates}
+    widths = sorted(by_window)
+    if len(widths)!=2:
+        raise ValueError("Expected two paired windows")
+    predictions = {}
+    for row in rows:
+        for model,values in row["window_predictions_kms"].items():
+            key = row["response"],model
+            per_window = predictions.setdefault(key,{})
+            h = row["halfwidth_kms"]
+            if h in per_window:
+                np.testing.assert_array_equal(per_window[h],values)
+            per_window[h] = np.asarray(values)
+    output = []
+    for (response,model),pred in predictions.items():
+        comparisons = []
+        for h in widths:
+            noise,observed,_ = by_window[h]
+            residual = observed-pred[h]
+            item = dict(halfwidth_kms=h,status=noise["status"],
+                        observed_kms=[float(x) if np.isfinite(x) else None for x in observed],
+                        residual_kms=[float(x) if np.isfinite(x) else None for x in residual])
+            if noise["status"]=="ok":
+                cov = np.asarray(noise["ring_covariance_kms2"])
+                item["bend_residual_kms"] = float(bend@residual)
+                eig = np.linalg.eigvalsh(cov)
+                if eig[0]>1e-10*eig[-1]:
+                    item["noise_only_residual_norm"] = float(np.linalg.norm(
+                        np.linalg.solve(np.linalg.cholesky(cov),residual)))
+                else:
+                    item["status"] = "singular_covariance"
+            comparisons.append(item)
+        expected = pred[widths[1]]-pred[widths[0]]
+        change = [float(r["shift_kms"]-x) if "shift_kms" in r else None
+                  for r,x in zip(shift["rings"],expected,strict=True)]
+        entry = dict(response=response,model=model,windows=comparisons,
+                     residual_change_kms=change)
+        if shift["status"]=="ok":
+            entry["bend_residual_change_kms"] = float(bend@change)
+            np.testing.assert_allclose(entry["bend_residual_change_kms"],
+                comparisons[1]["bend_residual_kms"]-comparisons[0]["bend_residual_kms"],atol=1e-10)
+        output.append(entry)
+    return dict(wide_minus_narrow=shift,models=output)
