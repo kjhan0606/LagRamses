@@ -1,6 +1,7 @@
 """NGC 2403 pilot. Signed excess pairs and simultaneous speed-error envelopes."""
 import hashlib
 import json
+import math
 from itertools import combinations
 from pathlib import Path
 
@@ -140,6 +141,27 @@ def matches(r, vbar, g):
     return sorted([(float(max(abs(offsets[key]))), key, pairs[key]) for key in pairs])
 
 
+def pair_accuracy(target, witness, sigma, *, independent_floor=1.):
+    """Equal prior Gaussian accuracy for one fixed pair, never a population average.
+
+    Covariance must dominate independent_floor squared times diag(sigma squared).
+    Equality gives the exact accuracy for the supplied pair. The bound using k
+    alone also works when only the simultaneous residual tolerance is available.
+    """
+    q,h,e = (np.asarray(x,float) for x in (target,witness,sigma))
+    if (q.ndim!=1 or not len(q) or q.shape!=h.shape or q.shape!=e.shape
+            or not np.isfinite([q,h,e]).all() or np.any(e<=0)
+            or not 0<independent_floor<=1):
+        raise ValueError("Expected matching speeds and positive Gaussian error scales")
+    residual = (h-q)/e
+    norm = float(np.linalg.norm(residual))
+    envelope = float(np.sqrt(len(q))*np.max(abs(residual)))
+    def accuracy(d):
+        return .5*(1+math.erf(d/(2*math.sqrt(2)*independent_floor)))
+    return dict(independent_floor=independent_floor,standardized_residual_norm=norm,
+                accuracy_upper=accuracy(norm),envelope_accuracy_upper=accuracy(envelope))
+
+
 def analyze(table):
     ml = [.29, .41, .5, .7]
     data = np.stack([table[table["stellar_ml"] == m] for m in ml])
@@ -177,6 +199,10 @@ def analyze(table):
                   density_vs_qumond=envelope.fit(data["vqumond"][k], err, b[k], (1., 1.)),
                   qumond=required(r,v,err,b[k],q[k]),
                   decreasing_excess=required(r,v,err,b[k])) for k,m in enumerate(ml)]
+    for k,row in enumerate(joint):
+        fit = row["density_vs_qumond"]
+        witness = np.sqrt((b[k]+fit["halo_m_s2"])*r*KPC_M/1.e6)
+        row["fixed_pair_gaussian"] = pair_accuracy(data["vqumond"][k],witness,err)
     return dict(ml=ml, radii_kpc=r.tolist(), units="outer minus inner excess in m/s^2", geometry=GEOMETRY,
                 counts={str(t):sum(p["worst_offset_dex"] <= t+1.e-14 for p in pairs) for t in GRID},
                 pairs=pairs, all_rings=joint)

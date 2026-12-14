@@ -2,7 +2,7 @@ import json
 import unittest
 import numpy as np
 
-from ngc2403_excess import analyze, interval, required, KPC_M, SphericalEnvelope
+from ngc2403_excess import analyze, pair_accuracy, interval, required, KPC_M, SphericalEnvelope
 
 
 class Excess(unittest.TestCase):
@@ -24,6 +24,27 @@ class Excess(unittest.TestCase):
         result = required(np.ones(2), np.array([10.,12.]), np.ones(2),
                           np.zeros(2), np.full(2,121.e6/KPC_M))
         self.assertAlmostEqual(result["min_error_multiplier"], 1.)
+
+    def test_fixed_pair_accuracy(self):
+        from scipy.stats import norm
+        # One residual at the envelope versus all residuals saturating it.
+        target = np.full(64,10.)
+        sigma = np.linspace(1.,2.,64)
+        for count in (1,64):
+            h = target.copy()
+            h[:count] += sigma[:count]*.02
+            info = pair_accuracy(target,h,sigma)
+            self.assertAlmostEqual(info["accuracy_upper"],norm.cdf(.01*np.sqrt(count)))
+            self.assertAlmostEqual(info["envelope_accuracy_upper"],norm.cdf(.08))
+            # Adding a common random offset cannot increase separability.
+            cov = np.diag(sigma**2)+np.ones((64,64))
+            d2 = (h-target)@np.linalg.solve(cov,h-target)
+            self.assertLess(norm.cdf(np.sqrt(d2)/2),info["accuracy_upper"])
+            scaled = pair_accuracy(target,h,sigma,independent_floor=.5)
+            self.assertAlmostEqual(scaled["accuracy_upper"],norm.cdf(.02*np.sqrt(count)))
+        self.assertEqual(pair_accuracy(target,target,sigma)["accuracy_upper"],.5)
+        with self.assertRaises(ValueError):
+            pair_accuracy(target,target,sigma*0)
 
     def test_pipeline(self):
         names = "stellar_ml radius_kpc vobs sigma_vobs vbar vqumond vnfw gbar_m_s2".split()

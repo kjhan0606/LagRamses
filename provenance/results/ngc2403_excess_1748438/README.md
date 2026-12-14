@@ -33,3 +33,43 @@ the quoted range. The range allows one quoted speed error at each ring
 and the full shared geometry interval. No correction for streaming,
 beam, or radial variation in M/L enters. This pilot does not supply
 an independent test at equal baryonic acceleration.
+
+## How much can all 64 speeds distinguish a fixed pair?
+
+Condition on the numerical QUMOND mean and one admissible halo mean
+from density_vs_qumond at the same M/L. Suppose independent Gaussian
+errors have the quoted standard deviations in km/s under both models.
+Give each mean prior probability one half. The log likelihood ratio
+projects the whitened speeds onto the difference of the whitened
+means about the midpoint. Under either hypothesis the signed distance
+to the decision plane has unit variance and mean D/2 toward the
+correct side, where D is the Euclidean norm of the standardized
+difference. Even an optimal classifier therefore has mean success
+Phi(D/2), with Phi the standard normal cumulative distribution.
+A deterministic function of the same speeds cannot improve the optimum.
+
+Each standardized difference is at most k in magnitude. Hence D <= 8k
+and mean success is at most Phi(4k). The numbers below use only the
+archived envelope, with upper bounds rounded upward. No run was repeated.
+
+| Stellar M/L | D upper | Mean success upper |
+| ---: | ---: | ---: |
+| 0.29 | 0.15746 | 53.14% |
+| 0.41 | 0.07595 | 51.52% |
+| 0.50 | 0.03502 | 50.70% |
+| 0.70 | 0.00758 | 50.16% |
+
+The same bounds hold if a shared positive semidefinite covariance
+is added to the diagonal covariance. If the independent component
+has only a fraction f of every quoted standard deviation, replace
+8k with 8k/f. Arbitrary correlations at fixed marginal errors need
+not respect the original limits. The scorer now also evaluates the
+actual standardized norm for future runs. The archived JSON predates
+the new field and remains unchanged.
+
+A classifier required to work for every admissible profile must also
+work for the constructed one. An average over a cosmological halo prior
+may be very different. The profiles differ by M/L. The bounds do not
+measure likelihoods for the observed galaxy, halo abundance, or numerical
+force errors. Independent information on the halo or a force component
+away from the disc could break the radial degeneracy.
