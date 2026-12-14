@@ -209,6 +209,15 @@ class ZoomSource(unittest.TestCase):
         np.testing.assert_allclose(inner["polar_squared_kpc2"],1.5)
         np.testing.assert_allclose(outer["equatorial_squared_kpc2"],69/16)
         np.testing.assert_allclose(outer["polar_squared_kpc2"],69/80)
+        def varying(amplitude):
+            return {sign:{key:values*(1+sign*amplitude) for key,values in kuzmin.items()}
+                    for sign in (-1,1)}
+        inner,outer = nesting_control(r,z,varying(.2))["crossing_pair"]
+        np.testing.assert_allclose(inner["equatorial_squared_kpc2"][1],4.)
+        np.testing.assert_allclose(outer["equatorial_squared_kpc2"][0],101/24)
+        np.testing.assert_allclose(inner["polar_squared_kpc2"][0],4/3)
+        np.testing.assert_allclose(outer["polar_squared_kpc2"][1],101/80)
+        self.assertIsNone(nesting_control(r,z,varying(.25))["crossing_pair"])
         # C^2=A^2/(1+A^2/4) increases with A, despite the changing shape.
         variable = field((1-z[:,None]**2/4)/(1+r**2/4))
         for cases in (dict(base=field(.5)),dict(base=variable),dict(base=kuzmin,wide=field(1.))):
