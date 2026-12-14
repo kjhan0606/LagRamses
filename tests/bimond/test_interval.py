@@ -15,13 +15,13 @@ from current_units import C_KMS, CurrentUnits
 from test_current_units import DRIVER, SRC
 
 
-@unittest.skipUnless(os.environ.get("BIMOND_LAGCAMB"),"set BIMOND_LAGCAMB to revision 691abf9")
+@unittest.skipUnless(os.environ.get("BIMOND_LAGCAMB"),"set BIMOND_LAGCAMB to revision a5d7256")
 class IntervalTest(unittest.TestCase):
     def test_expanding_drift(self):
         repo = Path(os.environ["BIMOND_LAGCAMB"])
         tests = repo/"fortran/tests"
         for file,expected in (
-            (tests/"verify_bimond_coupled_twin.py","4f5a8150518572f6fb5120a7f52f758384b33847e30ba47b2a6a8c6449f7fc77"),
+            (tests/"verify_bimond_coupled_twin.py","72978757449d38c162eab8165310808157f7d9d4b4769fcf0b81f5054115bf01"),
             (repo/"camb/bimond_history.py","3834606a6859b721fc42972075de8809503ccb263ede6e792da1cb380a0f5aec")):
             self.assertEqual(hashlib.sha256(file.read_bytes()).hexdigest(),expected)
         with patch.object(sys,"path",[str(tests),*sys.path]):

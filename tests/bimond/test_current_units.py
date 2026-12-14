@@ -138,3 +138,26 @@ class TwinSplitTest(unittest.TestCase):
             np.testing.assert_allclose(result[name],slope/4)
         np.testing.assert_allclose(result["mean_drift"],-shift/2,atol=1.e-15)
         np.testing.assert_allclose(result["half_offset_error"],0.,atol=1.e-15)
+
+
+class MeshAccelerationTest(unittest.TestCase):
+    def test_derivative(self):
+        # B=2, a=exp(tau), dtau/dt_code=3*a^2, z'=(1+tau,2-tau).
+        def state(t):
+            a = np.exp(t)
+            u = CurrentUnits(a,1.,2*a*C_KMS*1.e5,3*a*a)
+            chart = dict(ordinary_dz_dtau=[1+t],twin_dz_dtau=[2-t],ordinary_count=[0],twin_count=[0])
+            return u,chart
+        u,chart = state(0)
+        terms = dict(ordinary=[3],ordinary_shift=[3],twin=[3],twin_lapse=[6],twin_clock=[1],twin_shift=[-4])
+        sample = dict(ordinary_volume_chart=chart,mesh_acceleration=terms)
+        actual = u.mesh_acceleration(sample,np.pi,8)
+        def drift(t):
+            units,c = state(t)
+            return units.mode(c,np.pi,8)["drift"]
+        h = 1.e-5
+        expected = (drift(h)-drift(-h))/(np.sinh(2*h)/3)
+        np.testing.assert_allclose(actual,expected,rtol=2.e-10)
+        terms["twin_clock"] = [0]
+        with self.assertRaisesRegex(ValueError,"Inconsistent"):
+            u.mesh_acceleration(sample,np.pi,8)

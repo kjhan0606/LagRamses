@@ -295,7 +295,7 @@ in a live BIMOND run or the validity of the quasistatic approximation.
 
 ### Finite drift across two metrics
 
-Set BIMOND_LAGCAMB to the checkout at 691abf9 for test_interval.py.
+Set BIMOND_LAGCAMB to the checkout at a5d7256 for test_interval.py.
 CurrentUnits.interval accepts successive samples of the same linear
 basis in the lagCAMB coupled diagnostic. Use a comoving unit box with
 constant B and T/a² = 1/H0. RAMSES time advances by
@@ -388,3 +388,16 @@ The ratios assess time integration at fixed mesh for a smooth short
 trajectory. The particle loop, deposition and interpolation run in Python.
 The kernel test supplies no expanding-background force prescription and
 does not enable cosmological two-sector evolution in lagRamses.
+
+### Acceleration rows from the coupled basis
+
+CurrentUnits.mesh_acceleration reads the mesh_acceleration terms from
+lagCAMB a5d7256 at the epoch supplied to CurrentUnits. For a constant
+comoving box B and dtau/dt_code = Href T proportional to a², multiply
+z'' + 2 (a'/a) z' by (Href T)²/B. The test differentiates the converted
+drift with respect to code time for a manufactured exponential expansion.
+The ordinary shift and the sum of twin lapse, clock and shift terms must
+reproduce the supplied totals. These rows are coordinate accelerations
+of a linear basis. They cannot serve as extra forces on top of the
+static field solver. The lagCAMB current_closure diagnostic tests whether
+the two particle counts and velocities suffice at a given time.

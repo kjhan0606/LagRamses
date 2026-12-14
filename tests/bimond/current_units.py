@@ -129,3 +129,23 @@ class CurrentUnits:
         if not all(np.isfinite(v).all() for v in out.values()):
             raise ValueError("Unrepresentable twin impulse split")
         return out
+
+    def mesh_acceleration(self, sample, k, mesh):
+        """Convert lagCAMB common-chart linear responses to unit-box rates per code time squared."""
+        mode = self.mode(sample["ordinary_volume_chart"],k,mesh)
+        terms = sample["mesh_acceleration"]
+        scale = self.dtau*self.dtau/self.box_z
+        if not math.isfinite(scale) or scale<=0:
+            raise ValueError("Invalid mesh acceleration scale")
+        def row(key):
+            values = scale*np.asarray(terms[key],float)
+            if values.shape!=mode["drift"].shape[1:] or not np.isfinite(values).all():
+                raise ValueError("Invalid mesh acceleration basis")
+            return values
+        ordinary,twin = row("ordinary"),row("twin")
+        np.testing.assert_allclose(ordinary,row("ordinary_shift"),rtol=1.e-12,atol=1.e-14)
+        terms_t = np.stack([row("twin_"+key) for key in ("lapse","clock","shift")])
+        bound = 1.e-14+1.e-12*np.max(abs(terms_t),axis=0)
+        if np.any(abs(twin-terms_t.sum(axis=0))>bound):
+            raise ValueError("Inconsistent twin mesh acceleration")
+        return np.stack([ordinary,twin])
