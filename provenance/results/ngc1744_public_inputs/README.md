@@ -273,3 +273,32 @@ observed velocities by the sign. An ambiguous sign precludes a signed
 test. Include the sign selection in mock calibration because unequal
 noise can correlate the difference and sum. No observed sign or
 independent amplitude constraint has been used here.
+
+## Reoptimizing after the first-harmonic stress test
+
+The [robust contrast calculation](../../tools/ngc1744_robust.py) repeats the
+search at A = 1, 3 and 5 km/s. The three values are sensitivity probes.
+None represents a measured bound for NGC 1744. The reoptimized entries in
+transfer.json use the same triplets as the fixed direction. Each entry
+refers to one morphology, control and covariance choice.
+
+In whitened coordinates, minimize the norm of a convex combination of
+all pressure and radial-flow gaps plus the projected first harmonics.
+For each band and component the allowed difference of the two
+cosine-sine coefficient pairs fills a disc of radius 2A. The projection
+matrix is common to the two models because the masked brightness, beam,
+geometry and triplets are fixed. The norm of any feasible combination
+bounds the optimal worst signed margin from above. Normalize the convex
+weights and project every coefficient pair back into its disc before
+computing the bound. The zero-flow upper bound also applies because
+allowing more flows can only reduce the guaranteed separation.
+
+For the lower bound evaluate the original direction, the candidate
+direction from the closest point and the zero statistic. Subtract the
+analytic worst phase loss from the minimum signed gap in each direction.
+Save the best direction. A small upper bound rules out a useful common
+signed linear contrast for the specified comparison at the assumed noise.
+A small lower bound alone is inconclusive. A new direction must be fixed
+before examining independent velocities. The [analytic tests](../../tools/test_ngc1744_robust.py)
+cover a surviving orthogonal direction, complete loss of separation and
+a closest point inside a segment of the scenario hull.

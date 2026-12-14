@@ -3,6 +3,7 @@ import numpy as np
 from scipy.optimize import minimize
 
 from ngc1744_lopsided import SCALES, response, sensitivity
+from ngc1744_robust import robust
 from ngc1744_noise import beam_covariance, propagate
 
 
@@ -79,6 +80,9 @@ def forecast(rows,points,weights,valid,beam):
             result = separate(curves("qumond"),curves("control"),cov[np.ix_(keep,keep)])
             if "weights" in result:
                 result.update(sensitivity(result["weights"],matrix,result["lower_at_unit_noise"]))
+                result["reoptimized"] = [
+                    robust(curves("qumond"),curves("control"),cov[np.ix_(keep,keep)],
+                           matrix,amp,result) for amp in (1.,3.,5.)]
             results.append(dict(morphology=m[0],control=m[1],noise=label,**result))
     return dict(m1_scales_arcsec=SCALES,m1_response=matrix.tolist(),
                 triplets_kpc=radii[keep].tolist(),sigma_and_flow_kms=scenarios,results=results,
