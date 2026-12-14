@@ -115,3 +115,50 @@ class PairPower(unittest.TestCase):
         n["radii_kpc"].reverse()
         with self.assertRaisesRegex(ValueError, "radii"):
             forecast(data,n,0.)
+
+    def test_balanced_coarse_sensitivity(self):
+        from copy import deepcopy
+        data = fixture()
+        n = noise(data)
+        original = forecast(data,n,0.)
+        self.assertEqual(original["balanced_coarse_cdm"]["status"],"unavailable")
+        for case in data["cases"].values():
+            case["coarse_cdm"] = dict(baryons_plus_finest_cdm=deepcopy(case["fields"]["halo"]))
+        same = forecast(data,n,0.)["balanced_coarse_cdm"]
+        margin = original["balanced_pairs"]["worst_linear_gap_lower"]
+        self.assertGreater(margin,0.)
+        self.assertAlmostEqual(same["frozen_joint_minimum"],margin)
+        self.assertAlmostEqual(same["expanded"]["worst_linear_gap_lower"],margin)
+        force = data["cases"]["fine"]["coarse_cdm"]["baryons_plus_finest_cdm"]["median_m_s2"]
+        force[4] *= 10**.15
+        out = forecast(data,n,0.)
+        self.assertEqual(out["balanced_pairs"],original["balanced_pairs"])
+        audit = out["balanced_coarse_cdm"]
+        self.assertLess(audit["frozen_joint_minimum"],0.)
+        self.assertAlmostEqual(audit["expanded"]["worst_linear_gap_upper"],0.,places=6)
+        self.assertEqual(np.shape(audit["expanded"]["signed_linear_gaps"]),(3,7))
+        force[4] = 0.
+        invalid = forecast(data,n,0.)
+        self.assertEqual(invalid["retained_pair_indices"],original["retained_pair_indices"])
+        self.assertEqual(invalid["balanced_coarse_cdm"]["invalid_ring_indices"],{"fine":[4]})
+        del data["cases"]["base"]["coarse_cdm"]
+        with self.assertRaisesRegex(ValueError,"Incomplete"):
+            forecast(data,n,0.)
+
+    def test_distinct_reoptimized_direction(self):
+        from copy import deepcopy
+        data = many()
+        for case in data["cases"].values():
+            fields = case["fields"]
+            fields["qumond"]["median_m_s2"][4] *= 10**.03
+            kept = deepcopy(fields["halo"])
+            kept["median_m_s2"][4] *= 10**.09
+            kept["median_m_s2"][9] *= 10**.12
+            case["coarse_cdm"] = dict(baryons_plus_finest_cdm=kept)
+        out = forecast(data,noise(data),0.)
+        stress = out["balanced_coarse_cdm"]
+        self.assertLess(stress["frozen_joint_minimum"],0.)
+        self.assertGreater(stress["expanded"]["worst_linear_gap_lower"],.1)
+        self.assertLess(stress["expanded"]["worst_linear_gap_upper"],
+                        out["balanced_pairs"]["worst_linear_gap_lower"])
+        json.dumps(out,allow_nan=False)

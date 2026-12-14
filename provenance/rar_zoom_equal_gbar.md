@@ -95,6 +95,25 @@ The linear statistic maximizes the minimum signed separation over all
 vector indicates that the calculation found no positive common margin.
 A positive distance for every fixed pair need not give a common margin.
 
+When coarse CDM force decompositions are present, balanced_coarse_cdm
+keeps the same ring selection, balanced contrasts and covariance. The
+three additional controls retain baryons and only the finest initial
+CDM class in each reconstruction. The cutout solver subtracts the
+coarse force before taking the azimuthal median. A nonpositive retained
+force on a used ring leaves the stress test unresolved without changing
+the baseline sample.
+
+First apply the original weights to all nine additional combinations.
+The frozen_joint_minimum includes the original twelve combinations.
+A negative value means at least one control reverses the signed ordering
+for the original statistic. The expanded calculation then optimizes
+a new common direction over all 21 combinations. A positive lower bound
+after reoptimization cannot rescue a failed frozen prediction. The new
+direction would need independent validation. The removed particles
+carry real mass. Removing their instantaneous contribution probes
+sensitivity to the sampled field and cannot undo their effect on galaxy
+formation or replace a second higher-resolution evolution.
+
 The rank is important even when every input pair is local. If the rank
 equals the number of used rings minus two, linear combinations recover
 all shape information apart from a normalization and a log-radius slope.

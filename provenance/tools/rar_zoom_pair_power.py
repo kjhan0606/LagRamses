@@ -33,6 +33,41 @@ def separation(t, q, controls, cov):
                 signed_linear_gaps=margin.tolist())
 
 
+def coarse_sensitivity(report, used, q, controls, cov, operator, baseline):
+    """Change only the halo force, keeping every selected ring and the original covariance."""
+    cases = report["cases"]
+    if not any("coarse_cdm" in cases[k] for k in CASES):
+        return dict(status="unavailable")
+    removed = []
+    invalid = {}
+    for k in CASES:
+        if "coarse_cdm" not in cases[k]:
+            raise ValueError("Incomplete coarse CDM sensitivity data")
+        field = cases[k]["coarse_cdm"]["baryons_plus_finest_cdm"]
+        g = np.asarray(field["median_m_s2"],float)
+        if g.shape != used.shape or not np.isfinite(g).all():
+            raise ValueError("Invalid force after coarse CDM removal")
+        if np.any(g[used] <= 0):
+            invalid[k] = np.flatnonzero(used & (g <= 0)).tolist()
+        removed.append(g[used])
+    if invalid:
+        return dict(status="nonpositive_retained_force", invalid_ring_indices=invalid)
+    if not len(operator):
+        return dict(status="no_independent_contrasts")
+    retained = np.log10(np.stack(removed))
+    weights = np.asarray(baseline["ring_weights_per_dex"])
+    gap = (q[:,None]-retained) @ weights
+    frozen = min(baseline["worst_linear_gap_lower"],float(gap.min()))
+    expanded = separation(operator,q,np.vstack((controls,retained)),cov)
+    if (expanded["worst_linear_gap_upper"] < frozen-1.e-8 or
+            expanded["worst_linear_gap_lower"] > baseline["worst_linear_gap_upper"]+1.e-8):
+        raise ArithmeticError("Inconsistent coarse CDM sensitivity bounds")
+    return dict(status="measured", retained_order=list(CASES),
+                frozen_retained_gaps=gap.tolist(), frozen_joint_minimum=frozen,
+                expanded_control_order=[*CASES,"native",*["without_coarse_"+k for k in CASES]],
+                expanded=expanded)
+
+
 def forecast(report, noise, tolerance_dex, *, pilot=None):
     pairs = paired_features(report, tolerance_dex, pilot=pilot)
     radius = np.asarray(report["cases"]["base"]["radii_kpc"])
@@ -83,6 +118,8 @@ def forecast(report, noise, tolerance_dex, *, pilot=None):
     if len(u) > int(used.sum())-3:
         raise ArithmeticError("Balanced pairs exceed the quadratic-free rank")
     result["balanced_pairs"] = separation(u, q, controls, cov)
+    result["balanced_coarse_cdm"] = coarse_sensitivity(
+        report,used,q,controls,cov,u,result["balanced_pairs"])
     result["balanced_pairs"]["sigma_dex"] = np.linalg.norm(balanced @ chol,axis=1).tolist()
     result["balanced_pairs"]["paired_gaps_dex"] = {
         key: {name: (balanced @ (q[i]-controls[j])).tolist()
