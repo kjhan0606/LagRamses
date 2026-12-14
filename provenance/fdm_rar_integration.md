@@ -422,3 +422,39 @@ to relative tolerance 1e-9 for contrast amplitude 1e-5. Doubling the
 mesh at fixed physical mode restores the negative linear sign.
 The example demonstrates a spatial discretization error near cancellation.
 No result for a cosmological transfer table or a live halo follows.
+
+### Gas minus wave velocity at matched spatial response
+
+The signed and coherent initial readbacks now report gas_minus_wave.
+Remove the common sine phase from the complex gas and wave coefficients
+to obtain b and w in km/s. For the phase response matrix R(q), split
+
+    b − w = (R b − w) + (I − R) b.
+
+The first term compares the two fields after the same phase projection.
+The second isolates the difference between the original gas stencil
+and the wave stencil. The two components generally have nonzero cross
+power. The output stores twice the real inner product so adding both
+squared norms and the cross term reproduces the raw squared norm.
+The squared norms refer to individual sine amplitudes, not a volume
+normalized cosmological power spectrum. No inverse filter is applied.
+The input modes are longitudinal. The phase projection loses information
+and cannot recover a general vortical gas flow.
+
+For an axial mode with four cells per wavelength R retains half the
+longitudinal amplitude. A manufactured gas coefficient of 0.9 km/s and
+wave coefficient of 1 km/s give an input difference of −0.1 km/s.
+The unfiltered difference is +0.4 km/s and the matched difference is
+−0.05 km/s. The mismatch contributes +0.45 km/s. The cross term is
+−0.045 (km/s)^2. At equal inputs the matched difference vanishes even
+though the raw difference remains nonzero. An oblique fixture tests
+both longitudinal and transverse components.
+
+The density-rate comparison uses the centred gas velocity divergence
+and the linearized wave link divergence. Normalize both by the signed
+continuum wave rate. For injected longitudinal coefficients vb and vc,
+the predicted difference is (vb/vc − 1) q dot sin(q) / |q|².
+The nonlinear correction records the exact wave rate minus the linear
+wave rate in the same units. The gas divergence does not include a
+Riemann flux, pressure response or subsequent evolution. The tests
+use manufactured fields only. Native signed-mode results remain open.

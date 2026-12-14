@@ -8,7 +8,7 @@ import unittest
 import h5py
 import numpy as np
 
-from check_fdm_grafic_phase import density_curvature, density_rates, linear_curvature, native_readback, read_grafic
+from check_fdm_grafic_phase import relative_motion, density_curvature, density_rates, linear_curvature, native_readback, read_grafic
 from check_grafic_zoom_reader import HEADER, record
 from prepare_fdm_grafic_phase import prepare
 
@@ -69,6 +69,26 @@ def stage_fixture(run):
 
 
 class NativeGraficPhaseTest(unittest.TestCase):
+    def test_equal_velocity_and_false_reversal(self):
+        from fdm_phase_velocity_response import response
+        for q in (np.array([0.,0.,np.pi/2]),2*np.pi*np.array([2.,-3.,6.])/32):
+            direction = q/np.linalg.norm(q)
+            phase = np.exp(.45j)
+            rate = q@np.sin(q)/(q@q)
+            for gas in (1.,.9):
+                vectors = -1j*phase*np.array([gas*direction,response(q)@direction])
+                out = relative_motion(q,vectors,phase,gas,1.,rate,rate+.02j)
+                self.assertGreater(out["raw"]["parallel_kms"],0.)
+                self.assertAlmostEqual(out["wave_nonlinear_rate_quadrature"],.02)
+                self.assertAlmostEqual(out["matched_linear_rate_fraction"],(gas-1.)*rate)
+                if gas==1.:
+                    self.assertAlmostEqual(out["matched"]["vector_power_km2_s2"],0.)
+                else:
+                    self.assertLess(out["matched"]["parallel_kms"],0.)
+                    self.assertLess(out["power_cross_km2_s2"],0.)
+                with self.assertRaises(AssertionError):
+                    relative_motion(q,vectors,phase,gas,1.,rate+.01,rate)
+
     def test_matching_phase_and_opposite_signed_velocity(self):
         with tempfile.TemporaryDirectory() as directory:
             run = Path(directory)
@@ -246,6 +266,12 @@ class NativeGraficPhaseTest(unittest.TestCase):
             for row in rows:
                 self.assertAlmostEqual(row["linear_rate_fraction"],row["expected_linear_rate_fraction"],places=6)
                 self.assertAlmostEqual(row["linear_rate_quadrature"],0.,places=6)
+                slip = row["gas_minus_wave"]
+                self.assertAlmostEqual(slip["matched"]["parallel_kms"],
+                    slip["input_parallel_kms"]*row["wave_stencil_factor"],delta=1.e-9)
+                self.assertAlmostEqual(slip["raw"]["vector_power_km2_s2"],
+                    slip["matched"]["vector_power_km2_s2"]+slip["operator_mismatch"]["vector_power_km2_s2"]
+                    +slip["power_cross_km2_s2"],delta=1.e-18)
             if oblique:
                 self.assertEqual(rows[2]["mode"],(2,-3,6))
                 self.assertAlmostEqual(rows[2]["wave_stencil_factor"],.7529793960909653)

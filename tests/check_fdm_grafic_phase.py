@@ -210,6 +210,49 @@ def linear_curvature(q, dx, hbar_code, source, fb, gas_over_wave):
                 opposite_signs=bool((continuum<0<grid) or (grid<0<continuum)))
 
 
+def relative_motion(q, vectors, factor, vb, vc, linear, exact):
+    """Compare measured gas and wave coefficients with identical spatial operators.
+
+    Density rates are normalized by the signed continuum wave rate. The gas
+    rate is a linear centred divergence, not the live hydro flux.
+    """
+    q = np.asarray(q,float)
+    matrix = response(q)
+    if (q.shape!=(3,) or not 0<np.linalg.norm(q) or np.any(abs(q)>=np.pi)
+            or np.shape(vectors)!=(2,3) or not np.isfinite(vectors).all()
+            or not np.isfinite([factor,vb,vc,linear,exact]).all() or vc==0
+            or not np.isclose(abs(factor),1.,rtol=0.,atol=1.e-12)):
+        raise ValueError("Expected a resolved signed velocity pair")
+    n = q/np.linalg.norm(q)
+    gas,wave = np.asarray(vectors,complex)/(-1j*factor)
+    raw = gas-wave
+    filtered = matrix@gas
+    matched = filtered-wave
+    mismatch = gas-filtered
+    expected = (vb-vc)*(matrix@n)
+    # Scale by the input amplitudes. The physical difference can vanish.
+    scale = max(abs(vb),abs(vc))
+    rate_g = np.sin(q)@gas/(np.linalg.norm(q)*vc)
+    rate_expected = (vb/vc-1.)*(q@np.sin(q))/(q@q)
+    if (np.linalg.norm(matched-expected)>2.e-5*scale or
+            abs(rate_g-linear-rate_expected)>2.e-5*scale/abs(vc)):
+        raise AssertionError("Inconsistent gas and wave relative response")
+
+    def components(v):
+        along = n@v
+        return dict(parallel_kms=float(along.real),quadrature_kms=float(along.imag),
+                    transverse_norm_kms=float(np.linalg.norm(v-along*n)),
+                    vector_power_km2_s2=float(np.vdot(v,v).real))
+    return dict(input_parallel_kms=float(vb-vc),raw=components(raw),
+                matched=components(matched),operator_mismatch=components(mismatch),
+                power_cross_km2_s2=float(2*np.vdot(matched,mismatch).real),
+                matched_linear_rate_fraction=float((rate_g-linear).real),
+                matched_linear_rate_quadrature=float((rate_g-linear).imag),
+                expected_linear_rate_fraction=float(rate_expected),
+                wave_nonlinear_rate_fraction=float((exact-linear).real),
+                wave_nonlinear_rate_quadrature=float((exact-linear).imag))
+
+
 def coherent_readback(run, header, gas, momentum, wave, phase, velocity_unit, hbar_code, signed=False):
     """Check gas momentum and signed cross-component amplitudes on the prescribed modes."""
     expected = []
@@ -280,6 +323,7 @@ def coherent_readback(run, header, gas, momentum, wave, phase, velocity_unit, hb
             curvature["quadrature_"+key] = float(value.imag)
         results.append(dict(mode=mode,phase_offset_rad=offset,wave_stencil_factor=float(transfer),
                             contrast_curvature_per_wave=curvature,
+                            gas_minus_wave=relative_motion(q,vectors,factor,vb,vc,linear,exact),
                             expected_linear_rate_fraction=prediction,
                             linear_rate_fraction=float(linear.real),linear_rate_quadrature=float(linear.imag),
                             exact_rate_fraction=float(exact.real),exact_rate_quadrature=float(exact.imag),
