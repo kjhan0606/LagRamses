@@ -656,3 +656,30 @@ cosmology header. The thermal_pair.json clock_audit entry records the
 largest discrepancy. The regression test combines archived adiabatic
 clocks from 1746923 with synthetic cooling calls. Actual thermal
 validation still requires the separate cooling run.
+
+### Independent baryon budget at the first base cooling call
+
+The inventory now records `gas_mass_audit` in `scalar_inventory.json`.
+The L8 GRAFIC mean density contrast covers all 16,777,216 parent
+cells. The reader retains 16,736,572 leaves at L8, so the refined
+region replaces 40,644 parent cells. For a conservative lower bound,
+subtract the largest L8 density contrast times the replaced volume
+fraction from the full mean. Add the minimum contrast of each finer
+input patch times the total volume of the corresponding leaves.
+Exchange minima and maxima for the upper bound. The leaf volumes
+must sum to one. Multiply one plus each bound by the GRAFIC baryon
+fraction to obtain the initial gas mass interval in code units.
+
+The archived regression places both limits within 0.4 per cent of
+the cosmic baryon budget for the box. The construction uses the
+verified unit growth factor and absence of initial gas floors.
+No identification of mask pixels with actual AMR leaves is needed.
+The interval bounds the initial density prescription, without a
+separate allowance for floating-point summation or later dynamics.
+
+The inventory precedes L8 cooling and follows the fine substeps.
+Record the minimum absolute distance from the inventory mass to the
+initial interval. A nonzero distance calls for checking the IC
+normalization, AMR transport and rounding. A zero distance leaves
+smaller changes unresolved. The direct before–after check across
+the base cooling call still requires identical gas masses.

@@ -83,6 +83,56 @@ def inventory(log, metal, leaves, primordial=False, *, live_leaves=None):
                 base_cooling_total_energy_change_code=after[7]-before[7])
 
 
+def initial_gas_bounds(raw, modes, reader):
+    """Bound mass without assuming the GRAFIC mask equals the active leaf set."""
+    dc = modes["gas_zero_mode"]
+    levels = reader["levels"]
+    if (raw["candidate_group"]!=434 or raw["initial_redshift"]!=99 or modes["z"]!=99
+            or modes["reference"]!="ic_deltab" or dc["cells"]!=8**8
+            or not dc["consistent_with_zero"] or not abs(dc["mean_delta"])<=dc["tolerance"]
+            or [row["level"] for row in levels]!=list(range(8,13))):
+        raise ValueError("Unexpected Group 434 initial mass inputs")
+    # The full L8 mean is known. Remove the unknown refined subset,
+    # then add the finer leaves using the whole-patch extrema at each level.
+    lo = hi = dc["mean_delta"]
+    available = 8**8
+    for row in levels:
+        level = row["level"]
+        n = row["leaves"]
+        gas = raw["levels"][str(level)]["fields"]["ic_deltab"]
+        low,high = gas["min"],gas["max"]
+        if (type(n) is not int or not 0<=n<=available or not -.9<low<=high
+                or not math.isfinite(high) or row["leaf_added_mass_msun"]!=0
+                or row["full_min_delta"]!=low or (level==8 and not low<=lo<=high)):
+            raise ValueError("Incompatible leaf counts, density extrema or floor")
+        refined = available-n
+        if level==8:
+            lo -= high*refined/8**level
+            hi -= low*refined/8**level
+            fraction = refined/8**level
+        else:
+            lo += low*n/8**level
+            hi += high*n/8**level
+        available = 8*refined
+    if available:
+        raise ValueError("Initial leaves do not cover the unit box")
+    fb = .04930169880390167/.3149999976158142
+    return dict(replaced_volume_fraction=fraction,cosmic_baryon_fraction=fb,
+                relative_to_cosmic_minus_one=[lo,hi],gas_mass_code=[fb*(1+lo),fb*(1+hi)])
+
+
+def gas_mass_audit(bounds, state):
+    """The inventory is after fine evolution, so any departure is a lower bound."""
+    mass = state["gas_mass_code"]
+    if not math.isfinite(mass) or mass<=0:
+        raise ValueError("Invalid global gas mass")
+    low,high = bounds["gas_mass_code"]
+    return dict(initial=bounds,at_base_cooling_code=mass,
+                within_initial_interval=low<=mass<=high,
+                minimum_absolute_change_code=max(0.,mass-high,low-mass),
+                total_gas_plus_cdm_code=mass+state["dm_mass_code"])
+
+
 def base_energy_check(state, calls, base_leaves):
     """Only the L8 call lies inside the global before/after inventory pair."""
     base = [c for c in calls if c["level"]==8]
@@ -156,6 +206,8 @@ def report(root, reference=None, *, primordial=False):
                   fine_steps=clocks(log),initial_dm_by_rank=initial_particles(log,leaves),
                   cooling_leaves_by_level=live,initial_leaves=leaves)
     result["base_energy"] = base_energy_check(result["inventory"],calls,live[8])
+    bounds = initial_gas_bounds(load(root,"geometry_z99.json"),load(root,"density_velocity.json"),reader)
+    result["gas_mass_audit"] = gas_mass_audit(bounds,result["inventory"])
     if reference is not None:
         for name in ("solver_revision.txt","selected_inputs.sha256","baseline.nml","ic_source.txt"):
             if (root/name).read_bytes()!=(reference/name).read_bytes():

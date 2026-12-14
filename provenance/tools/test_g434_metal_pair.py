@@ -5,6 +5,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
+from lcdm_g434_metal_pair import initial_gas_bounds, gas_mass_audit
 from lcdm_g434_metal_pair import cooling_mesh, base_energy_check, composition, clocks, inventory, report, initial_particles
 
 BASE = Path(__file__).resolve().parents[1]/"results/lcdm_g434_enclosing_z99_1746560/reader_1746923"
@@ -14,9 +15,9 @@ ORDER = [12,12,11,12,12,11,10,12,12,11,12,12,11,10,9,8]
 LIVE = {8:16727318,9:183551,10:466161,11:1629105,12:67536952}
 
 
-def log(metal, change=None, *, increment=None, live=50):
+def log(metal, change=None, *, increment=None, live=50, archived=False):
     gas = [1.,0.,0.,0.,10.,1.e-50 if metal else .1]+[0.]*11+[.1 if metal else 0.]
-    particles = [live,50,1.-.04930169880390167/.3149999976158142]+[0.]*9
+    particles = [live,75559226 if archived else 50,1.-.04930169880390167/.3149999976158142]+[0.]*9
     if change:
         particles[change[0]] = change[1]
     def record(label):
@@ -25,10 +26,49 @@ def log(metal, change=None, *, increment=None, live=50):
     before = record("before_cooling")
     gas[4] += (-2.-.5*int(metal)) if increment is None else increment
     ranks = "".join(f" npart= {8 if r==1 else 6} / 10 for PE= {r}\n" for r in range(1,9))
+    if archived:
+        with gzip.open(BASE/"run.log.gz","rt") as stream:
+            ranks = "".join(line for line in stream if "npart=" in line)
     return ranks+before+record("after_cooling")
 
 
+def synthetic_initial_files(d):
+    # A complete tree with 50 leaves cannot cover L8, so use archived counts
+    # in the integration fixtures and retain the synthetic energy increments.
+    for name in ("reader_density_check.json","density_velocity.json"):
+        (d/name).write_bytes((BASE/name).read_bytes())
+    (d/"geometry_z99.json").write_bytes((BASE.parent/"measured/geometry_z99.json").read_bytes())
+
+
 class PairTest(unittest.TestCase):
+    def test_initial_gas_mass_enclosure(self):
+        raw = json.loads((BASE.parent/"measured/geometry_z99.json").read_text())
+        modes = json.loads((BASE/"density_velocity.json").read_text())
+        reader = json.loads((BASE/"reader_density_check.json").read_text())
+        bounds = initial_gas_bounds(raw,modes,reader)
+        self.assertEqual(bounds["replaced_volume_fraction"],40644/8**8)
+        low,high = bounds["relative_to_cosmic_minus_one"]
+        self.assertTrue(-.004<low<0<high<.004)
+        fb = bounds["cosmic_baryon_fraction"]
+        state = dict(gas_mass_code=fb,dm_mass_code=1-fb)
+        self.assertTrue(gas_mass_audit(bounds,state)["within_initial_interval"])
+        state["gas_mass_code"] = bounds["gas_mass_code"][1]+.01
+        self.assertAlmostEqual(gas_mass_audit(bounds,state)["minimum_absolute_change_code"],.01)
+        reader["levels"][-1]["leaves"] -= 1
+        with self.assertRaisesRegex(ValueError,"cover"):
+            initial_gas_bounds(raw,modes,reader)
+
+    def test_uniform_mass(self):
+        raw = json.loads((BASE.parent/"measured/geometry_z99.json").read_text())
+        modes = json.loads((BASE/"density_velocity.json").read_text())
+        reader = json.loads((BASE/"reader_density_check.json").read_text())
+        modes["gas_zero_mode"]["mean_delta"] = 0.
+        for row in reader["levels"]:
+            row["full_min_delta"] = 0.
+            raw["levels"][str(row["level"])]["fields"]["ic_deltab"].update(min=0.,max=0.)
+        result = initial_gas_bounds(raw,modes,reader)
+        self.assertEqual(result["relative_to_cosmic_minus_one"],[0.,0.])
+
     def test_archived_initial_dm_counts(self):
         with gzip.open(BASE/"run.log.gz","rt") as stream:
             counts = "".join(line for line in stream if "npart=" in line)
@@ -114,11 +154,11 @@ class PairTest(unittest.TestCase):
                     (d/name).write_text("same")
                 (d/"COMPLETE").write_text("RAMSES_dumps=0\n")
                 (d/"effective.nml").write_text("  metal=.true.\n" if i else "  metal=.false.\n")
-                raw = "Fine step=0 t=0 dt=1 a=.01\nFine step=1 t=1 dt=1 a=.01\n"+log(i,live=sum(LIVE.values()),increment=[-2.,-4.,-3.][i])
+                raw = "Fine step=0 t=0 dt=1 a=.01\nFine step=1 t=1 dt=1 a=.01\n"+log(i,live=sum(LIVE.values()),increment=[-2.,-4.,-3.][i],archived=True)
                 if i==2:
                     raw = raw.replace("1e-50 0.0 0.0 0.0","1e-50 0.76 0.24 0.0")
                 (d/"run.log").write_text(raw)
-                (d/"reader_density_check.json").write_text(json.dumps(dict(levels=[dict(level=l,leaves=10) for l in range(8,13)])))
+                synthetic_initial_files(d)
                 calls = [dict(level=l,step=0,aexp=.01,time_code=t,leaf_updates=LIVE[l],energy_unit_erg=2.+t,
                               nonfinite_cells=0,heating_rhs_code=1.,cooling_rhs_code=[1e20,3.,4.][i],
                               committed_energy_code=[-2.,-4.,-3.][i]) for t,l in enumerate(ORDER)]
@@ -147,8 +187,8 @@ class PairTest(unittest.TestCase):
                 d.mkdir()
                 for name in ("solver_revision.txt","baseline.nml","ic_source.txt","selected_inputs.sha256"):
                     (d/name).write_text("same")
-                (d/"run.log").write_text(clock_log+log(i,live=sum(LIVE.values())))
-                (d/"reader_density_check.json").write_text(json.dumps(dict(levels=[dict(level=l,leaves=10) for l in range(8,13)])))
+                (d/"run.log").write_text(clock_log+log(i,live=sum(LIVE.values()),archived=True))
+                synthetic_initial_files(d)
                 calls = [dict(level=l,step=0,aexp=.01,time_code=t,leaf_updates=LIVE[l],energy_unit_erg=2.+t,
                               nonfinite_cells=0,heating_rhs_code=1.,cooling_rhs_code=3.+i,
                               committed_energy_code=-2.-.5*i) for t,l in enumerate(ORDER)]
@@ -156,17 +196,18 @@ class PairTest(unittest.TestCase):
                 (d/"density_floor_summary.json").write_text(json.dumps(data))
             control = report(a)
             self.assertIsNone(control["inventory"]["metal_fraction"])
-            self.assertEqual(control["inventory"]["dm_count"],50)
+            self.assertEqual(control["inventory"]["dm_count"],75559226)
+            self.assertFalse(control["gas_mass_audit"]["within_initial_interval"])
             self.assertEqual(control["inventory"]["leaf_count"],86543087)
             self.assertEqual(control["cooling_leaves_by_level"],LIVE)
             result = report(b,a)
             self.assertEqual(result["inventory"]["metal_fraction"],1e-50)
             self.assertEqual(result["thermal"]["levels"][12]["net_source_delta_erg"],-60.)
             self.assertEqual(result["thermal"]["all_levels"]["committed_energy_delta_erg"],-76.)
-            (b/"run.log").write_text(clock_log+log(True,live=sum(LIVE.values())).replace(" 0.1 ", " 0.2 "))
+            (b/"run.log").write_text(clock_log+log(True,live=sum(LIVE.values()),archived=True).replace(" 0.1 ", " 0.2 "))
             with self.assertRaisesRegex(ValueError,"mask_mass_code"):
                 report(b,a)
-            (b/"run.log").write_text(clock_log+log(True,live=sum(LIVE.values())))
+            (b/"run.log").write_text(clock_log+log(True,live=sum(LIVE.values()),archived=True))
             for key in ("time_code","aexp","leaf_updates","energy_unit_erg","nonfinite_cells"):
                 bad = copy.deepcopy(data)
                 bad["thermal"]["budget"]["calls"][1][key] += 1
