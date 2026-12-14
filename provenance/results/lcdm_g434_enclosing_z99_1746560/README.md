@@ -824,3 +824,28 @@ The control must have no integrated receipts. Inspect the independent
 Friedmann discrepancy under clock_audit.native_clock in thermal_pair.json.
 Compare energy only after checking identical time and leaf histories.
 No physical cooling comparison has been established by synthetic tests.
+
+### Comparing the clock experiments
+
+Run the [paired analysis](../../tools/lcdm_g434_clock_pair.py) with
+the endpoint directory first and the integrated directory second.
+Both reader jobs must use the same analysis code. The integrated
+report supplies the per-call duration ratios. The comparison
+verifies the relevant input and output hashes and requires matching
+initial densities, solver, IC selections, configuration, fine intervals
+and leaf counts per call. The dt printed at the ninth clock schedules
+the next interval and does not enter the comparison.
+
+For each call and energy channel, let r denote the integrated duration
+divided by the endpoint duration. The change at fixed mean power is
+(r − 1) E_endpoint. Subtract the fixed-power term from the measured
+difference E_integrated − E_endpoint to obtain the remainder. A nonzero
+remainder can reflect nonlinear source integration, changed prior gas
+states or limits on stored energy. The decomposition cannot isolate
+a unique physical cause or establish timestep convergence.
+
+Heating and cooling report the positive and negative magnitudes of
+net cell updates. The stored gas energy change is signed. Summing
+the absolute differences of the call totals before combining signs
+reveals cancellation between visits. Cancellation within a visit
+remains unresolved. The comparison excludes stars, AGN and metals.

@@ -189,6 +189,7 @@ def check_integrals(log, calls, mode):
     total = records[-1]["seconds"]/myr
     ref = friedmann_reference([records[-1]["dt"]]*2, hubble_seconds/myr)
     return dict(mode=mode, checked_calls=len(records), integrated_Myr=total,
+                duration_ratios=[r["seconds"]/r["endpoint_seconds"] for r in records],
                 endpoint_Myr={i: math.fsum(r["endpoint_seconds"] for r in records if r["level"]==i)/myr
                               for i in range(8,13)},
                 integrated_over_proper_minus_one=[total/x-1 for x in reversed(ref["proper_time_Myr"])])
