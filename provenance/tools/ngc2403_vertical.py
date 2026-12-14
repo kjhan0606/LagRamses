@@ -51,7 +51,7 @@ def compare(s,heights,b,q):
                 full=fit(np.r_[radii,r],np.r_[proj,t.ravel()],np.r_[target,radial.ravel()]))
     if fits["with_vertical"]["min_component_error_m_s2"]+1.e-12*np.max(abs(target))<lower.max():
         raise ValueError("Inconsistent spherical fit")
-    shape = shape_floor(s,mid,s*t,np.asarray(heights)[:,None],radial,vertical)
+    shape = shape_floor(s,mid,s*t,np.asarray(heights)[:,None],radial,vertical,matched=True)
     return dict(constant_shape=shape,spherical_radii_kpc=s.tolist(),heights_kpc=list(heights),cylindrical_radii_kpc=(s*t).tolist(),
                 midplane_excess_m_s2=mid.tolist(),even_radial_excess_m_s2=radial.tolist(),
                 newtonian_restoring_m_s2=b[2].tolist(),qumond_restoring_m_s2=q[2].tolist(),

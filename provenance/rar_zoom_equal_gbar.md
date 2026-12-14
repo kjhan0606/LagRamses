@@ -720,3 +720,32 @@ It is a necessary bound, not a reconstructed physical potential.
 It does not exclude a halo with changing shape. The idealized
 constant-density and power-law tests include the familiar limit
 q >= 1/sqrt(2) for a flat equatorial rotation curve.
+
+### Amplitude consistency at fixed potential shape
+
+For q = 0.70, 0.85, 1.00 and 1.20 the joint diagnostic also fits
+all components at once. These examples carry no prior weights.
+For each q, write u = m^beta f. Each predicted excess component
+equals c u, with c given by r, R or alpha z divided by m^beta for
+equatorial, off-plane radial or restoring force respectively.
+At tolerance e each target g requires (g-e)/c <= u <= (g+e)/c.
+Merge lower bounds at equal m and take the running maximum starting
+at zero. The result is the least allowed nondecreasing u, so any
+upper-bound violation rules out the trial tolerance. Bisection gives
+the minimum uniform absolute component error to numerical precision.
+The saved equatorial acceleration at each knot is u m^(1-beta).
+Matched spherical samples retain their common radius exactly at q=1.
+
+A linear interpolant in u with constant f inside the first knot
+and constant u beyond the last has nonnegative Poisson density
+almost everywhere and continuous forces. The local construction
+does not guarantee finite total mass or dynamical equilibrium.
+At q=1 density may rise outward, unlike the stricter spherical fit.
+The best of four fits gives an upper bound on the optimum over
+all q. Failure at four q values cannot exclude intermediate shapes.
+The relaxed floor remains a lower bound on the same optimum.
+
+In synthetic units take equatorial acceleration 5 at r=5 and
+components (6,8) at (R,z)=(3,4). Both directions allow q=1.
+The common amplitude f=13/9 minimizes the largest component
+error at 20/9. No observed galaxy enters this example.

@@ -73,3 +73,38 @@ class Spherical(unittest.TestCase):
         self.assertAlmostEqual(bad["q_min"],bad["q_max"])
         zero = shape_floor([1.],[0.],[1.],[1.],[0.],[0.])
         self.assertIsNone(zero["q_max"])
+
+    def test_amplitude_tie(self):
+        out = shape_floor([5.],[5.],[3.],[4.],[6.],[8.])
+        self.assertLess(out["feasible_relaxation_m_s2"],1.e-13)
+        sphere = next(v for v in out["fixed_shapes"] if v["q"]==1)
+        self.assertEqual(sphere["m_kpc"],[5.])
+        self.assertAlmostEqual(sphere["min_component_error_m_s2"],20/9)
+        self.assertAlmostEqual(sphere["equatorial_inward_m_s2"][0],65/9)
+        with self.assertRaises(ValueError):
+            shape_floor([5.],[5.],[3.],[3.],[6.],[8.],matched=True)
+
+    def test_fixed_shapes_linear_program(self):
+        rng = np.random.default_rng(274)
+        r = np.arange(1.,6.)
+        R,z = r*.6,r*.8
+        for _ in range(10):
+            g,x,y = rng.uniform(-1,5,(3,len(r)))
+            out = shape_floor(r,g,R,z,x,y,matched=True)
+            for row in out["fixed_shapes"]:
+                q = row["q"]
+                beta = min(2+q**-2,1+2*q*q)
+                off = r if q==1 else np.hypot(R,z/q)
+                m = np.r_[r,off,off]
+                nodes = np.unique(m)
+                np.testing.assert_allclose(row["m_kpc"],nodes)
+                # Independent nonnegative increments at each knot.
+                a = (np.r_[r,R,z/q**2]/m**beta)[:,None]*(m[:,None]>=nodes)
+                target = np.r_[g,x,y]
+                opt = linprog(np.r_[np.zeros(len(nodes)),1.],
+                              np.c_[np.vstack([a,-a]),-np.ones(2*len(m))],
+                              np.r_[target,-target])
+                self.assertTrue(opt.success)
+                self.assertAlmostEqual(row["min_component_error_m_s2"],opt.fun,places=8)
+                u = nodes**(beta-1)*row["equatorial_inward_m_s2"]
+                self.assertGreaterEqual(np.diff(np.r_[0.,u]).min(),-1.e-10)

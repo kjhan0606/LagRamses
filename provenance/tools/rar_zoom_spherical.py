@@ -109,12 +109,49 @@ def shape_interval(r, lower, upper):
                 q_max=float(1/np.sqrt(b-2)) if b>2 else None)
 
 
-def shape_floor(r,midplane,R,z,radial,vertical):
+def _fixed_shape(q,r,g,R,z,x,y,matched):
+    """Fit validated component samples with a common monotone m^beta f."""
+    alpha = q**-2
+    beta = (2+alpha)/max(1.,alpha)
+    # Preserve exact ties for points constructed on the equatorial spheres.
+    off = np.broadcast_to(r,R.shape) if matched and q==1 else np.hypot(R,z/q)
+    m,index = np.unique(np.r_[r,off.ravel(),off.ravel()],return_inverse=True)
+    c = np.r_[r,R.ravel(),alpha*z.ravel()]/m[index]**beta
+    target = np.r_[g,x.ravel(),y.ravel()]
+    if not np.isfinite(c).all() or np.any(c<=0):
+        raise ValueError("Unresolved force coefficients")
+
+    def witness(error):
+        u = np.zeros_like(m)
+        np.maximum.at(u,index,(target-error)/c)
+        u = np.maximum.accumulate(u)
+        if np.all(u[index]<=(target+error)/c):
+            return u
+
+    lo,hi = 0.,float(np.max(abs(target)))
+    u = witness(hi)
+    for _ in range(53):
+        trial = (lo+hi)/2
+        candidate = witness(trial)
+        if candidate is None:
+            lo = trial
+        else:
+            hi,u = trial,candidate
+    error = float(np.max(abs(c*u[index]-target)))
+    if not np.isfinite(error) or error>hi+1.e-12*np.max(abs(target)):
+        raise ArithmeticError("Invalid spheroidal witness")
+    return dict(q=q,beta=beta,min_component_error_m_s2=error,
+                m_kpc=m.tolist(),equatorial_inward_m_s2=(u*m**(1-beta)).tolist())
+
+
+def shape_floor(r,midplane,R,z,radial,vertical,*,matched=False):
     """Relax the joint fit by ignoring links between distinct off-plane amplitudes."""
     r,g = np.asarray(r,float),np.asarray(midplane,float)
     R,z,x,y = np.broadcast_arrays(*[np.asarray(v,float) for v in (R,z,radial,vertical)])
     if (not R.size or not np.isfinite([R,z,x,y]).all() or np.any(R<=0) or np.any(z<=0)):
         raise ValueError("Require finite positive off-plane coordinates")
+    if matched and not np.allclose(np.hypot(R,z),r,rtol=2.e-15,atol=0):
+        raise ValueError("Expected matched spherical radii")
     def allowed(e):
         result = shape_interval(r,g-e,g+e)
         if "q_min" not in result or np.any(x+e<0) or np.any(y+e<0):
@@ -144,4 +181,9 @@ def shape_floor(r,midplane,R,z,radial,vertical):
                 lo = trial
             else:
                 hi = trial
-    return dict(component_error_floor_m_s2=lo,feasible_relaxation_m_s2=hi,**allowed(hi))
+    fixed = [_fixed_shape(q,r,g,R,z,x,y,matched) for q in (.7,.85,1.,1.2)]
+    best = min(row["min_component_error_m_s2"] for row in fixed)
+    if best+1.e-12*max(np.max(abs(v)) for v in (g,x,y))<lo:
+        raise ArithmeticError("Fixed shape violates relaxed lower bound")
+    return dict(component_error_floor_m_s2=lo,feasible_relaxation_m_s2=hi,
+                fixed_shapes=fixed,**allowed(hi))
