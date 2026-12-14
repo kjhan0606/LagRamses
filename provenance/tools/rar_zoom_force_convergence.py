@@ -7,6 +7,8 @@ from pathlib import Path
 
 import numpy as np
 
+from ngc2403_radial_contrast import STRIDES, contrast_weights
+
 
 def ring_index(report):
     rings = report["rings"]
@@ -14,6 +16,63 @@ def ring_index(report):
     if not by_location or len(by_location) != len(rings):
         raise ValueError("Expected a nonempty set of unique ring locations")
     return by_location
+
+
+def curvature(rings):
+    """Use matched physical triplets at each height, including unsupported windows."""
+    for height in sorted({r["height_physical_kpc"] for r in rings}):
+        rows = sorted((r for r in rings if r["height_physical_kpc"] == height),
+                      key=lambda r: r["radius_physical_kpc"])
+        radii = np.array([r["radius_physical_kpc"] for r in rows])
+        forces = np.array([r["inward_force_median_m_s2_coarser_finer"] for r in rows])
+        if not np.isfinite(forces).all() or not np.all(np.isfinite(radii) & (radii > 0)):
+            raise ValueError("Invalid acceleration or radius")
+        for stride in STRIDES:
+            indices, weights = contrast_weights(np.log10(radii), stride)
+            for idx, w in zip(indices, weights, strict=True):
+                window = [rows[i] for i in idx]
+                row = dict(height_kpc=height, radii_kpc=radii[idx].tolist(), stride=stride,
+                           all_max_widths_decreased=all(
+                               r["maximum_leaf_width_ratio_finer_to_coarser"] < 1 for r in window),
+                           touches_center_leaf=any(any(r["azimuths_in_center_leaf_coarser_finer"])
+                                                   for r in window))
+                if np.any(forces[idx] <= 0):
+                    yield dict(row, status="nonpositive_inward_force")
+                    continue
+                # Subtract a common offset in each column before applying the weights.
+                logs = np.log10(forces[idx])
+                coarse, fine = w @ (logs - logs[1])
+                yield dict(row, status="measured", coarse_dex=float(coarse), fine_dex=float(fine),
+                           change_dex=float(fine-coarse),
+                           absolute_weighted_shift_dex=float(abs(w) @ abs(logs[:,1]-logs[:,0])))
+
+
+def model_gap(primary, control):
+    """Compare model contrasts without assuming correlated resolution shifts."""
+    for key in ("scale_factor", "azimuths_per_ring"):
+        if primary[key] != control[key]:
+            raise ValueError("Model sampling differs in " + key)
+    if ring_index(primary).keys() != ring_index(control).keys():
+        raise ValueError("Model ring locations differ")
+    for a, b in zip(primary["curvature"], control["curvature"], strict=True):
+        row = {k:a[k] for k in ("height_kpc", "radii_kpc", "stride")}
+        if any(b[k] != v for k,v in row.items()):
+            raise ValueError("Model triplets differ")
+        if a["status"] != "measured" or b["status"] != "measured":
+            yield dict(row, status="unsupported")
+            continue
+        gaps = {x+"_"+y+"_dex":a[x+"_dex"]-b[y+"_dex"]
+                for x in ("coarse","fine") for y in ("coarse","fine")}
+        lo, hi = min(gaps.values()), max(gaps.values())
+        # Each log-radius interpolation contrast has L1 weight two.
+        # Equal independent absolute log-force bounds at six points add to 4 epsilon.
+        budget = abs(gaps["fine_fine_dex"]) / 4
+        yield dict(row, status="measured", primary_minus_control=gaps,
+                   equal_log_force_error_limit_dex=budget,
+                   symmetric_fractional_force_error_limit=float(-np.expm1(-np.log(10.)*budget)),
+                   minimum_dex=lo, maximum_dex=hi, same_nonzero_sign=lo>1e-13 or hi< -1e-13,
+                   both_refined_without_center_overlap=all(
+                       r["all_max_widths_decreased"] and not r["touches_center_leaf"] for r in (a,b)))
 
 
 def measure_change(coarser, finer):
@@ -63,6 +122,7 @@ def measure_change(coarser, finer):
         "physical_box_kpc": finer["physical_box_kpc"],
         "azimuths_per_ring": finer["azimuths_per_ring"],
         "rings": comparison,
+        "curvature": list(curvature(comparison)),
     }
 
 
@@ -71,13 +131,21 @@ def main():
     parser.add_argument("coarser", type=Path, help="Ring JSON from the coarser lagRamses force calculation")
     parser.add_argument("finer", type=Path, help="Ring JSON from the finer calculation with the same physical inputs")
     parser.add_argument("output", type=Path)
+    parser.add_argument("--control", type=Path, nargs=2, metavar=("COARSE", "FINE"),
+                        help="Matched physical rings for a second gravity model")
     args = parser.parse_args()
-    paths = (args.coarser, args.finer)
+    paths = (args.coarser, args.finer, *(args.control or []))
     payloads = [path.read_bytes() for path in paths]
-    result = measure_change(*(json.loads(payload) for payload in payloads))
+    reports = [json.loads(payload) for payload in payloads]
+    result = measure_change(*reports[:2])
+    if args.control:
+        if len({r["snapshot"] for r in reports}) != 4:
+            raise ValueError("Expected four distinct source snapshots")
+        result["control"] = measure_change(*reports[2:])
+        result["curvature_gap"] = list(model_gap(result, result["control"]))
     result["input_reports"] = {
         label: {"path": str(path.resolve()), "sha256": hashlib.sha256(payload).hexdigest()}
-        for label, path, payload in zip(("coarser", "finer"), paths, payloads)
+        for label, path, payload in zip(("coarser", "finer", "control_coarser", "control_finer"), paths, payloads)
     }
     with args.output.open("x") as stream:
         json.dump(result, stream, indent=2, allow_nan=False)

@@ -155,3 +155,39 @@ The parent-normalized transfer functions also differ from an independently recom
 ### Particle sampling within the rotation-curve radii
 
 The halo inventory accepts `--science-radius-kpc` followed by the physical radii measured by the force reader. For each radius it reports the number of finest and coarser CDM particles, the coarse fraction of the enclosed CDM mass, the actual number of stellar particles, and their mass-weighted effective number \((\sum_i m_i)^2/\sum_i m_i^2\). A radius containing no CDM has an undefined contamination fraction. A radius containing no stars has an undefined effective stellar count. These are cumulative spheres in the same periodic box frame and use the same centre as the \(R_{200c}\) count. They measure mass sampling and contamination separately from the force sampled in the disc plane. Gas resolution must be checked from the mesh; no halo particle count establishes force convergence. [Particle inventory](../../tools/lcdm_zoom_halo_particles.py)
+
+### Numerical precision for an acceleration feature
+
+The [paired force tool](../../tools/rar_zoom_force_convergence.py) now
+computes local curvature in log acceleration versus log radius at each
+height. Use the same ordered physical radii in both models. Supply exactly
+13, 15 and 17 kpc for the [NGC 2403 pilot](../rar_pilot_local_contrasts_20261203/README.md)
+triplet, or use strides of 1, 2 and 4 in a longer list. A nonpositive
+median inward force invalidates that window without joining across it.
+
+```sh
+python provenance/tools/rar_zoom_force_convergence.py Q_COARSE.json Q_FINE.json NEW.json --control HALO_COARSE.json HALO_FINE.json
+```
+
+Inspect all four primary minus control combinations. A common drift can
+cancel when comparing only equal resolutions. The sign flag treats gaps
+within 1e-13 dex of zero as unresolved. The separate coverage flag checks
+whether the maximum sampled cell width decreased at all three radii in
+both models and whether all samples avoided the centre leaf. Neither
+flag establishes a continuum limit. Verify physical source matching,
+disc registration and the gravity models separately. The absolute
+weighted shift sums the magnitudes of the three contributions to a
+resolution change before cancellation.
+
+For an error budget, suppose each of six log accelerations has absolute
+error at most ε dex. The central weight is one and the two negative
+weights sum to minus one, so each contrast can shift by 2ε. The sign of
+the fine model gap D is guaranteed against these errors if ε < |D|/4.
+A symmetric fractional force bound below 1 − 10^(−|D|/4) suffices.
+The rounded pilot predictions at stellar M/L 0.5 give D = 0.00451 −
+0.00244 = 0.00207 dex. This corresponds to a sufficient per-point
+precision of about 0.119 per cent under arbitrary error signs. Smooth
+correlated errors can cancel. The pilot uses a spherical NFW control.
+Its budget is illustrative and must be recomputed for evolved galaxies.
+Two resolutions alone cannot bound the true error. Observational errors
+and astrophysical scatter require separate treatment.
