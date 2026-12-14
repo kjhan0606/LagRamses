@@ -230,3 +230,39 @@ elements consistently in both gravity models, preserving H+He+Z=1 and
 leaving the mask independent. Keep birth Z and gas abundances physical.
 Do not silently clamp queries or claim primordial coverage from a
 pre-enriched run. Check the upper boundary during enrichment as well.
+
+## Oxygen-only sensitivity input
+
+[PARSEC v2.0](https://stev.oapd.inaf.it/PARSEC/Database/PARSECv2.0_VMS/readme.html)
+starts at Z=1e-11. [Heger and Woosley (2010)](https://arxiv.org/abs/0803.3161)
+cover metal-free progenitors of 10–100 solar masses. The existing
+[review contract](../simulation/snrt/config/g2_heger_woosley2010_popiii_candidate_contract_v1.json)
+leaves the explosion and mixing choices open. Table 8 alone supplies
+neither the 2–600 solar mass coverage of the mixed history nor the
+required age-resolved release. No primordial yield branch was added.
+
+Following the Astra review, use one artificial pre-enriched composition
+for reader sensitivity. Hold H=0.75, set He=0.25-Z and O=Z=2^-26 with
+all other heavy elements zero. The step immediately below 0.25 in
+binary32 is 2^-26. A smaller 2^-30 decrement rounds away. Four GRAFIC
+mass fractions in passive slots 1,2,3,6 populate hydro slots 6,7,8,11
+for Z,H,He,O. The marker remains in 18. Oxygen counts toward Z once.
+The stored fractions close exactly in binary64. The pinned bracket
+probe returned 0 at the selected Z using all 979 history nodes.
+The choice tests numerical coverage. No physical abundance pattern or
+initial enrichment history follows from the floating-point spacing.
+The separate primordial control has H=0.76, so differences against
+that control include a change in H and He.
+
+Run `python3 -B provenance/tools/lcdm_g434_lowz.py` for a storage estimate.
+The five archived shapes require 2,726,988,960 extra bytes per run.
+For future scheduled use only, ROOT --source IC_ROOT requires a fresh
+run root with the pinned selected_inputs.sha256 and a fixed metal
+reader effective.nml. The tool hashes all 60 inputs before staging,
+creates new views, and checks every generated record against the
+template header and expected binary32 values. ROOT alone repeats the
+composition check and checks 195 passive read events after the solve.
+No production run or active source selection is enabled. A live run
+still needs a birth-Z range check, actual post-read mass accounting
+and separate verification of the feedback history. Use the same
+composition for both gravity prescriptions in any matched test.

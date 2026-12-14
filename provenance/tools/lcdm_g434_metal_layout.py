@@ -10,6 +10,10 @@ FIELDS = ("refmap", "deltab", "velbx", "velby", "velbz", "poscx", "poscy",
 
 
 def primordial_files(folder):
+    uniform_files(folder, {2:.76,3:.24})
+
+
+def uniform_files(folder, fractions, *, check=False):
     """Copy the verified mask geometry, replacing its planes by uniform mass fractions."""
     template = folder/"ic_refmap"
     with template.open("rb") as stream:
@@ -21,9 +25,16 @@ def primordial_files(folder):
     if min(nx,ny,nz)<=0 or size>2**31-1 or template.stat().st_size!=56+nz*(size+8):
         raise ValueError("Unexpected GRAFIC geometry")
     marker = struct.pack("<i",size)
-    for slot, fraction in ((2,.76),(3,.24)):
+    for slot, fraction in fractions.items():
         plane = marker + struct.pack("<f",fraction)*(nx*ny) + marker
-        with (folder/f"ic_pvar_{slot:05d}").open("xb") as out:
+        path = folder/f"ic_pvar_{slot:05d}"
+        if check:
+            with path.open("rb") as stream:
+                if (stream.read(56)!=header or any(stream.read(len(plane))!=plane for _ in range(nz))
+                        or stream.read(1)):
+                    raise ValueError(f"Incorrect composition field {path}")
+            continue
+        with path.open("xb") as out:
             out.write(header)
             for _ in range(nz):
                 out.write(plane)
@@ -110,7 +121,7 @@ def preflight(root, primordial=False):
     return layout
 
 
-def verify(log, primordial=False, *, metal=True):
+def verify(log, primordial=False, *, metal=True, enriched=False):
     """Match all passive reads and defaults to the fixed z99 mesh of job 1746923."""
     if primordial and not metal:
         raise ValueError("Primordial fields require the metal layout")
@@ -120,6 +131,10 @@ def verify(log, primordial=False, *, metal=True):
         if re.findall(pattern,log)!=expected:
             raise ValueError("Unexpected solver field layout")
     reads = {2,3,13} if primordial else ({13} if metal else {1})
+    if enriched:
+        if not metal or primordial:
+            raise ValueError("Inconsistent pre-enriched layout")
+        reads = {1,2,3,6,13}
     events = iter(line.strip() for line in log.splitlines() if "ic_pvar_" in line)
     for finest in LEVELS:
         for level in range(finest,7,-1):
@@ -132,7 +147,7 @@ def verify(log, primordial=False, *, metal=True):
     if next(events,None) is not None:
         raise ValueError("Unexpected extra passive field event")
     print("Verified 15 passes and 195 passive field events. Mask slot",18 if metal else 6,
-          "primordial H and He",primordial)
+          "primordial H and He",primordial,"pre-enriched",enriched)
 
 
 if __name__=="__main__":

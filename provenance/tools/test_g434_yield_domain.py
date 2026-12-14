@@ -34,14 +34,14 @@ implicit none
 integer :: ierr, n, i
 logical,parameter :: cosmo=.true., metal=.true.
 integer,parameter :: ivar=6, imetal=6
-real(8) :: init_array, z_ave, zl, zh, w, cases(6)
+real(8) :: init_array, z_ave, zl, zh, w, cases(7)
 real(8),allocatable :: nodes(:)
 read(*,*) n
 allocate(nodes(n))
 read(*,*) nodes
 z_ave=1.d-3
 """+"\n".join(assignments)+"""
-cases=[0.d0,init_array,minval(nodes),1.d0/512.d0,maxval(nodes),0.04d0]
+cases=[0.d0,init_array,minval(nodes),2.d0**(-26),1.d0/512.d0,maxval(nodes),0.04d0]
 do i=1,size(cases)
   call source_metallicity_bracket(nodes,cases(i),zl,zh,w,ierr)
   print *,cases(i),ierr
@@ -59,7 +59,7 @@ class DomainTest(unittest.TestCase):
     def test_pinned_reader(self):
         rows = probe([1.e-11,1.e-4,.002,.03])
         self.assertEqual(rows[1][0],1.e-50)
-        self.assertEqual([status for _,status in rows],[3,3,0,0,0,3])
+        self.assertEqual([status for _,status in rows],[3,3,0,0,0,0,3])
 
 
 if __name__=="__main__":
