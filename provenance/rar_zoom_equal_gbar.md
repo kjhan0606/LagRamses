@@ -648,3 +648,29 @@ The [NGC 2403 example](results/ngc2403_excess_1748438/README.md)
 uses speed intervals instead. No off-plane QUMOND measurement follows
 from the spherical prediction. Compare both fields at the same points
 and repeat the calculation across meshes before physical interpretation.
+
+### NGC 2403 archived three-dimensional fields
+
+Run provenance/tools/ngc2403_vertical.sbatch with a full commit on
+Grammar after approval. The job reads the four existing 512 cubed
+snapshots from runs 456162 and 457508, checks the hashes and compares
+all 64 midplane speeds per field to job 1284238 within 1e-6 km/s.
+The 64 kpc box differs from the 256 kpc box used for the envelope in
+job 1748438. Recompute the spherical prediction from the same box.
+
+For each SPARC radius s and z = 0.5 and 1 kpc sample at cylindrical
+radius sqrt(s²−z²). Form the vertical restoring component from half
+the downward force above minus half the downward force below the
+disc. Take the median over 64 azimuths separately for each model,
+then subtract the Newtonian baryon result. Use the same order for
+the even radial component and midplane. A spherical halo adds a
+constant to every azimuth on a ring, so the median shifts by exactly
+the halo contribution. This estimator differs from the zoom means.
+
+If the excess vertical and equatorial radial components differ from
+a shared spherical prediction by at most e each, the absolute residual
+|E_z − (z/s) E_mid| cannot exceed (1 + z/s)e. The report includes
+the resulting pointwise lower bound and three joint spherical fits.
+The test concerns prescribed densities only. Resolution, periodic
+images, baryonic scale heights and non-spherical halo shapes require
+separate controls. No additional simulation outputs are scheduled.
