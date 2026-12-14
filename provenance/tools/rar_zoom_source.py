@@ -235,7 +235,7 @@ def point_forces(baryons, dark, meta, at, radial, *, centres=None):
     return result
 
 
-def forces(baryons, dark, meta, radii, normal, major, azimuths=64):
+def forces(baryons, dark, meta, radii, normal, major, azimuths=64, *, heights=(0.,), layers=None):
     """Sample all three fixed fields in the same disc frame without saving cubes."""
     r,x,z = map(lambda v:np.asarray(v,float),(radii,major,normal))
     if (r.ndim!=1 or not len(r) or not np.isfinite(r).all() or r[0]<=0 or np.any(np.diff(r)<=0)
@@ -249,6 +249,13 @@ def forces(baryons, dark, meta, radii, normal, major, azimuths=64):
     phi = np.arange(azimuths)*(2*np.pi/azimuths)
     radial = np.cos(phi[:,None])*x+np.sin(phi[:,None])*np.cross(z,x)
     at = center+r[:,None,None]*radial/dx
+    heights = np.asarray(heights,float)
+    if heights.ndim!=1 or not len(heights) or not np.isfinite(heights).all():
+        raise ValueError("Invalid height grid")
+    mid = len(heights)//2
+    if heights[mid]!=0:
+        raise ValueError("Expected central midplane")
+    at = at[None]+heights[:,None,None,None]*z/dx
     if at.min()<0 or at.max()>meta["mesh"]-1:
         raise ValueError("Rings cross the cutout boundary")
     centres = {}
@@ -256,7 +263,10 @@ def forces(baryons, dark, meta, radii, normal, major, azimuths=64):
                            np.broadcast_to(radial,at.shape).reshape(-1,3),centres=centres)
     result = {}
     for name, values in samples.items():
-        inward = values.reshape(at.shape[:2])
+        stack = values.reshape(at.shape[:-1])
+        if layers is not None and name in ("qumond","halo"):
+            layers[name] = stack
+        inward = stack[mid]
         result[name] = dict(inward_m_s2=inward.tolist(),median_m_s2=np.median(inward,axis=1).tolist())
     from rar_zoom_matched_rar import empirical_log_g
     for field in result.values():

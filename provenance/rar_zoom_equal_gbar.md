@@ -341,3 +341,36 @@ alone cannot establish convergence of gas dynamics. Midplane density
 assumes constant emitting thickness and neutral fraction. Comparison
 with observed H I requires independent constraints on both and on
 line-of-sight mixing. No radiative transfer enters the diagnostic.
+
+## Finite vertical extent and projected gas mixing
+
+Add `"heights_kpc":[-0.15,-0.05,0,0.05,0.15]` to the example beam
+view to compare a finite gas layer with the midplane. Use a symmetric
+increasing grid with a central sample at zero. Heights are physical
+kpc along the registered normal. Keep the same 24 sky positions.
+For disc coordinates (x,y,z) and inclination i, the projected minor
+coordinate is y cos(i) − z sin(i), orthogonal to the sightline.
+Extend the radial grid by at least max |z| tan(i) beyond the
+deprojected five-sigma margin. All planes must fit inside each cutout.
+
+The slab calculation samples density, velocity and stored gravity
+from the same AMR cells and interpolates both reconstructed fields at
+the corresponding three-dimensional positions. It integrates density
+times the beam response over cylindrical volume with trapezoid
+weights in radius and height. Normalize once per sky aperture after
+summing over all heights. Inspect `slab` and `beam` in each octant
+report. The thickness shifts subtract the midplane beam result from
+the slab result. Vary the height spacing at fixed extent, then increase
+the extent independently. A single choice cannot demonstrate convergence.
+
+Off-plane circular speeds use the inward cylindrical acceleration
+at each height. They provide a reference for radial support only.
+Pressure, vertical motion and other departures from circular orbits
+can change the gas measurement. The weights include all gas phases
+and assume a constant neutral fraction. No H I brightness prediction
+or independent QUMOND gas evolution follows from the slab diagnostic.
+
+The synthetic regression compares a five-plane asymmetric velocity
+field against direct sums over all 24 apertures, checks the sign of
+the height projection, and exercises all three FFT cutouts on a mock
+HDF5 snapshot.

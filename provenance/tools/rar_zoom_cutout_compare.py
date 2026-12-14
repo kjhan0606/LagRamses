@@ -11,7 +11,7 @@ from rar_zoom_ring_forces import leaf_forces, radial_support
 from rar_zoom_source import M_PER_KPC, extract, forces
 
 
-def native(report, view=None, beam_data=None):
+def native(report, view=None, beam_data=None, heights=(0.,), slab=None):
     meta = report["source"]
     r = np.asarray(report["radii_kpc"])
     phi = np.asarray(report["azimuths_rad"])[:, None]
@@ -20,7 +20,10 @@ def native(report, view=None, beam_data=None):
     center = np.asarray(meta["center_box"])
     box = meta["physical_box_kpc"]
     pos = (center + r[:, None, None]*radial/box) % 1
-    points = np.vstack([center, np.minimum(pos, np.nextafter(1., 0.)).reshape(-1, 3)])
+    planes = (pos[None]+np.asarray(heights)[:,None,None,None]*z/box)%1
+    mid = len(heights)//2
+    middle = slice(1+mid*len(r)*len(phi),1+(mid+1)*len(r)*len(phi))
+    points = np.vstack([center, np.minimum(planes, np.nextafter(1., 0.)).reshape(-1, 3)])
     with h5py.File(meta["snapshot"], "r") as h:
         bounds = [int(np.asarray(h["header"].attrs[k]).item()) for k in ("levelmin", "nlevelmax")]
         levels, rows, acc = leaf_forces(h, points, *bounds)
@@ -33,11 +36,12 @@ def native(report, view=None, beam_data=None):
                 _,velocity,_,gamma = read_gas(h,levels[sample_ids],rows[sample_ids],take_cells)
             else:
                 rho,all_v,_,gamma = read_gas(h,levels[1:],rows[1:],take_cells)
-                velocity = all_v[sample_ids-1]
+                velocity = all_v[middle.start-1:middle.stop-1][sample_ids-1]
     scale = box*M_PER_KPC/meta["time_seconds"]**2
-    inward = -np.sum((acc[1:]-acc[0]).reshape(pos.shape)*radial, axis=2)*scale
+    stack = -np.sum((acc[1:]-acc[0]).reshape(planes.shape)*radial, axis=-1)*scale
+    inward = stack[mid]
     ids = np.column_stack([levels, rows])
-    cells = ids[1:].reshape(len(r), len(phi), 2)
+    cells = ids[middle].reshape(len(r), len(phi), 2)
     result = dict(inward_m_s2=inward.tolist(), median_m_s2=np.median(inward, axis=1).tolist(),
                 center_hits=np.all(cells == ids[0], axis=2).sum(axis=1).tolist(),
                 distinct_leaves=[len(np.unique(c, axis=0)) for c in cells],
@@ -51,7 +55,11 @@ def native(report, view=None, beam_data=None):
             inc = np.deg2rad(view["inclination_deg"])
             sight = np.cross(z,x)*np.sin(inc)+z*np.cos(inc)
             los = (all_v*unit-np.asarray(view["systemic_kms"]))@sight
-            beam_data.update(density=rho.reshape(inward.shape),los=los.reshape(inward.shape),cells=cells)
+            rho,los = rho.reshape(stack.shape),los.reshape(stack.shape)
+            beam_data.update(density=rho[mid],los=los[mid],cells=cells)
+            if slab is not None:
+                slab.update(density=rho,los=los,cells=ids[1:].reshape(stack.shape+(2,)),
+                            heights=heights,native=stack)
         step = len(phi)//8
         result["octants"] = gas_comparison(r[index],view["inclination_deg"],v,radial[::step],z,
                                            inward[index,::step],cells[index,::step],ids[0])
@@ -100,21 +108,34 @@ def compare(snapshot, center, level, mesh, radii, normal, major, *, view=None):
         azimuths = view.get("azimuths",64)
         if type(azimuths) is not int or azimuths<8 or azimuths%8:
             raise ValueError("Need a positive multiple of eight azimuths")
-        if (set(view)-{"beam_cov_kpc2","azimuths"}!={"indices","inclination_deg","systemic_kms"} or len(view["indices"])!=3
+        if (set(view)-{"beam_cov_kpc2","azimuths","heights_kpc"}!={"indices","inclination_deg","systemic_kms"} or len(view["indices"])!=3
                 or any(type(i) is not int or not 0<=i<len(radii) for i in view["indices"])
                 or np.any(np.diff(view["indices"])<=0) or not 0<view["inclination_deg"]<90
                 or np.shape(view["systemic_kms"])!=(3,) or not np.isfinite(view["systemic_kms"]).all()):
             raise ValueError("Invalid gas viewing geometry")
     beam_data = {} if view is not None and "beam_cov_kpc2" in view else None
+    heights = np.array([0.])
+    slab = None
+    if view is not None and "heights_kpc" in view:
+        from rar_zoom_beam import slab_heights
+        if beam_data is None:
+            raise ValueError("A finite slab requires a beam")
+        heights = slab_heights(view["heights_kpc"])
+        slab = {}
+    layers = {}
     before = snapshot.stat()
     cases = {}
     for key, lev, n in (("base", level, mesh), ("wide", level, 2*mesh), ("fine", level+1, 2*mesh)):
         # Release both source cubes before constructing the next pair.
-        report = forces(*extract(snapshot, center, lev, n, anchor_level=level), radii, normal, major, azimuths)
+        layers[key] = {} if slab is not None else None
+        report = forces(*extract(snapshot, center, lev, n, anchor_level=level), radii, normal, major,
+                        azimuths,heights=heights,layers=layers[key])
         if report["source"]["mass_msun"]["cdm"] <= 0:
             raise ValueError("No CDM in the reconstructed halo cutout")
         if key == "base":
-            parent = native(report,view,beam_data)
+            parent = native(report,view,beam_data,heights,slab)
+            if slab is not None:
+                native_stack = slab.pop("native")
         diff = np.asarray(report["fields"]["halo"]["inward_m_s2"])-parent["inward_m_s2"]
         report["halo_minus_native_m_s2"] = dict(rms=np.sqrt(np.mean(diff**2, axis=1)).tolist(),
                                                peak_abs=np.max(abs(diff), axis=1).tolist())
@@ -150,6 +171,13 @@ def compare(snapshot, center, level, mesh, radii, normal, major, *, view=None):
                 point,blur = relative["q_minus_full_kms"],beam["q_minus_full_kms"]
                 beam["q_minus_full_shift_kms"] = None if None in (point,blur) else blur-point
                 row["beam"] = beam
+                if slab is not None:
+                    layers[name]["native"] = native_stack
+                    thick = measure(radii,case["azimuths_rad"],view,**slab,fields=layers[name])
+                    for field in ("q_minus_full_kms","qumond_minus_gas_kms","gas_minus_native_kms"):
+                        a,b = thick[field],beam[field]
+                        thick["thickness_shift_"+field] = None if None in (a,b) else a-b
+                    row["slab"] = thick
             result["octants"][name] = row
     return result
 

@@ -1,4 +1,4 @@
-"""Common thin-disc beam diagnostic for native gas and fixed-source gravity."""
+"""Common disc beam diagnostic for native gas and fixed-source gravity."""
 import numpy as np
 from scipy.sparse import csr_matrix
 
@@ -7,8 +7,17 @@ from rar_zoom_octants import velocity_bend
 from ramses_snapshot_units import M_PER_KPC
 
 
-def measure(r, phi, view, density, los, cells, fields):
-    """Use the same physical sky covariance and midplane density for every model."""
+def slab_heights(heights):
+    heights = np.asarray(heights,float)
+    if (heights.ndim!=1 or len(heights)<3 or not np.isfinite(heights).all()
+            or not np.all(np.diff(heights)>0) or 0. not in heights
+            or not np.allclose(heights,-heights[::-1],rtol=1e-12,atol=0)):
+        raise ValueError("Require symmetric increasing heights including the midplane")
+    return heights
+
+
+def measure(r, phi, view, density, los, cells, fields, *, heights=None):
+    """Use the same physical sky covariance and gas density for every model."""
     r,phi = np.asarray(r),np.asarray(phi)
     idx = view["indices"]
     inc = np.deg2rad(view["inclination_deg"])
@@ -17,6 +26,9 @@ def measure(r, phi, view, density, los, cells, fields):
             or np.linalg.eigvalsh(cov)[0]<=0 or not 0<inc<np.pi/2):
         raise ValueError("Invalid sky beam or inclination")
     shape = (len(r),len(phi))
+    if heights is not None:
+        heights = slab_heights(heights)
+        shape = (len(heights),)+shape
     if (len(phi)%8 or not np.allclose(phi,np.arange(len(phi))*2*np.pi/len(phi))
             or r[0]<=0 or not np.all(np.diff(r)>0) or density.shape!=shape
             or not np.all(np.isfinite(density)&(density>0)) or los.shape!=shape
@@ -25,13 +37,22 @@ def measure(r, phi, view, density, los, cells, fields):
     # Bound the deprojected footprint by its longest principal radius.
     deproj = np.diag([1.,1./np.cos(inc)])
     reach = 5*np.sqrt(np.linalg.eigvalsh(deproj@cov@deproj)[-1])
+    if heights is not None:
+        reach += np.max(abs(heights))*np.tan(inc)
     if r[idx[0]]-reach<=r[0] or r[idx[-1]]+reach>=r[-1]:
         raise ValueError("Extend radial sampling to contain the five-sigma beam")
     xy = r[:,None,None]*np.stack([np.cos(phi),np.sin(phi)*np.cos(inc)],axis=1)
     targets = xy[idx,::len(phi)//8]
     # Trapezoid quadrature in polar area. Projection contributes a common factor.
-    flux = density*(r*np.gradient(r))[:,None]
-    flux[[0,-1]] *= .5
+    area = r*np.gradient(r)
+    area[[0,-1]] *= .5
+    flux = density*area[:,None]
+    if heights is not None:
+        # Sky minor axis = disc minor axis cos(i) minus normal sin(i).
+        xy = xy[None]-heights[:,None,None,None]*np.array([0.,np.sin(inc)])
+        dz = np.gradient(heights)
+        dz[[0,-1]] *= .5
+        flux *= dz[:,None,None]
     w,valid = beam_weights(xy.reshape(-1,2),flux.ravel(),targets,cov,cutoff=5.)
     if not valid.all():
         raise ValueError("Missing beam apertures")
@@ -58,7 +79,10 @@ def measure(r, phi, view, density, los, cells, fields):
     sigma_min = np.sqrt(np.linalg.eigvalsh(cov)[0])
     return dict(max_radial_step_over_sigma=float(np.diff(r).max()/sigma_min),
                 max_arc_step_over_sigma=float(2*np.pi*r[-1]/len(phi)/sigma_min),
-                weight="midplane_density_times_area",cutoff_sigma=5.,
+                weight="midplane_density_times_area" if heights is None else "gas_density_times_volume",
+                max_height_step_over_sigma=None if heights is None else
+                    float(np.diff(heights).max()*np.sin(inc)/sigma_min),
+                cutoff_sigma=5.,
                 effective_leaves=neff.reshape(3,8).tolist(),models=models,
                 q_minus_full_kms=gap("qumond","halo"),qumond_minus_gas_kms=gap("qumond","gas"),
                 full_minus_native_kms=gap("halo","native"),gas_minus_native_kms=gap("gas","native"))

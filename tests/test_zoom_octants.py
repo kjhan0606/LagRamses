@@ -115,6 +115,48 @@ class ZoomOctants(unittest.TestCase):
                 self.assertAlmostEqual(beam["q_minus_full_shift_kms"],
                     beam["q_minus_full_kms"]-row["frames"]["relative"]["q_minus_full_kms"])
 
+            slab_view = dict(beam_view,heights_kpc=[-.1,0.,.1],beam_cov_kpc2=[[.0004,0.],[0.,.0004]])
+            volume = cutouts(*args[:4],dense.tolist(),*args[5:],view=slab_view)
+            json.dumps(volume,allow_nan=False)
+            for row in volume["octants"].values():
+                slab = row["slab"]
+                self.assertAlmostEqual(slab["models"]["gas"]["bend_kms"],0.)
+                self.assertAlmostEqual(slab["thickness_shift_q_minus_full_kms"],
+                                       slab["q_minus_full_kms"]-row["beam"]["q_minus_full_kms"])
+
+    def test_inclined_volume_against_direct_sum(self):
+        from rar_zoom_beam import measure, slab_heights
+        from rar_zoom_octants import velocity_bend
+        r = np.linspace(.1,4.,79)
+        phi = np.arange(64)*np.pi/32
+        heights = np.array([-.2,-.05,0.,.05,.2])
+        idx = [18,38,58]
+        view = dict(indices=idx,inclination_deg=45.,beam_cov_kpc2=[[.0064,0.],[0.,.0064]])
+        z,R,p = np.meshgrid(heights,r,phi,indexing="ij")
+        rho = (1+2*z)*(1+.5*np.sin(p))
+        los = z*100*np.sin(3*p)*np.exp(-((R-2.)/.25)**2)
+        cells = np.zeros(los.shape+(2,),int)
+        g = np.ones_like(los)*1e-11
+        out = measure(r,phi,view,rho,los,cells,dict(native=g,halo=g,qumond=g),heights=heights)
+        flux = rho*R*np.array([.075,.1,.05,.1,.075])[:,None,None]
+        def direct(sign):
+            values = []
+            for radius in r[idx]:
+                for angle in phi[::8]:
+                    dx = R*np.cos(p)-radius*np.cos(angle)
+                    dy = (R*np.sin(p)-radius*np.sin(angle)+sign*z)/np.sqrt(2.)
+                    d2 = (dx**2+dy**2)/.0064
+                    weights = flux*np.exp(-.5*d2)*(d2<=25.)
+                    values.append(np.sum(los*weights)/weights.sum())
+            return velocity_bend(r[idx],np.reshape(values,(3,8)))["bend_kms"]
+        self.assertAlmostEqual(out["models"]["gas"]["bend_kms"],direct(-1))
+        self.assertGreater(abs(direct(-1)-direct(1)),.01)
+        for bad in ([-.2,0.,.1],[0.],[-.1,0.,0.,.1],[-.1,.1]):
+            with self.assertRaises(ValueError):
+                slab_heights(bad)
+        with self.assertRaises(ValueError):
+            measure(r,phi,view,rho,los,cells,{},heights=2*heights)
+
     def test_beam_weighted_moments(self):
         from rar_zoom_beam import measure
         r = np.linspace(.1,4.,79)
