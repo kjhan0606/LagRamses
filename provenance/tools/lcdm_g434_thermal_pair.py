@@ -17,6 +17,46 @@ def settings(reference, current, metal=False):
         raise ValueError("Run settings differ outside the thermal operator")
 
 
+def audit_clocks(log, summary):
+    """Match post-recursion cooling to the fine clocks and cuRamses units."""
+    from lcdm_g434_metal_pair import clocks, cooling_mesh
+    from lcdm_g434_density_floor_summary import MSUN_G
+    thermal = summary["thermal"]
+    calls = thermal["budget"]["calls"]
+    cooling_mesh(calls)
+    ticks = clocks(log)
+    if len(ticks)!=9 or thermal["coarse_table_updates"]!=1:
+        raise ValueError("Expected one coarse step with eight fine intervals")
+    # scale_l / scale_t = 100 km/s * (Lbox in Mpc/h) / a.
+    mass = summary["mass_unit_msun"]*MSUN_G
+    velocity = 1.e7*summary["cosmology"]["box_h_inv_Mpc"]
+    end = 0
+    previous = (float(ticks[0][1]),float(ticks[0][3]))
+    errors = []
+    for call in calls:
+        t,a = call["time_code"],call["aexp"]
+        if call["level"]==12:
+            end += 1
+            if not (t>previous[0] and a>previous[1]):
+                raise ValueError("Non-increasing fine cooling clock")
+            previous = (t,a)
+        # update_time writes t and a before advancing, so the end of
+        # interval i is printed at the start of interval i+1.
+        tick = ticks[end]
+        if (call["step"]!=0 or (t,a)!=previous
+                or float(f"{t:.5E}")!=float(tick[1])
+                or float(f"{a:.3E}")!=float(tick[3])):
+            raise ValueError("Cooling call and fine step disagree")
+        expected = mass*(velocity/a)**2
+        error = call["energy_unit_erg"]/expected-1.
+        # Rounded cosmology in the Group 434 header versus full IC values.
+        if not abs(error)<1.e-5:
+            raise ValueError("Incorrect cosmological cooling energy unit")
+        errors.append(abs(error))
+    return dict(fine_intervals=end,checked_calls=len(calls),final_aexp=previous[1],
+                max_abs_relative_unit_error=max(errors))
+
+
 def paired(reference, current, summary):
     if reference["levels"] != current["levels"] or summary["status"]!="detailed":
         raise ValueError("Changed initial gas densities, leaf counts or corrections")
@@ -51,4 +91,6 @@ if __name__=="__main__":
     if not args.settings:
         data = [json.loads((args.root/name).read_text()) for name in
                 ("baseline_density.json","reader_density_check.json","density_floor_summary.json")]
-        print(json.dumps(dict(paired(*data),metal_enabled=args.metal),indent=2,allow_nan=False))
+        audit = audit_clocks((args.root/"run.log").read_text(),data[-1])
+        print(json.dumps(dict(paired(*data),metal_enabled=args.metal,clock_audit=audit),
+                         indent=2,allow_nan=False))

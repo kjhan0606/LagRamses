@@ -1,11 +1,12 @@
 import copy
+import gzip
 import json
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
 
-from lcdm_g434_thermal_pair import paired, settings
+from lcdm_g434_thermal_pair import paired, settings, audit_clocks
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT/"results/lcdm_g434_enclosing_z99_1746560/reader_1746923"
@@ -30,6 +31,32 @@ class ThermalTest(unittest.TestCase):
             settings(ref,current,metal=True)
         with self.assertRaises(ValueError):
             settings(ref,current.replace("aout=1.1","aout=0.1"))
+
+    def test_cooling_endpoints_and_units(self):
+        from lcdm_g434_metal_pair import clocks
+        from test_g434_metal_pair import ORDER, LIVE
+        with gzip.open(BASE/"run.log.gz","rt") as stream:
+            log = "".join(line for line in stream if "Fine step=" in line)
+        summary = json.loads((BASE/"density_floor_summary.json").read_text())
+        ticks = clocks(log)
+        calls = []
+        for level,end in zip(ORDER,[1,2,2,3,4,4,4,5,6,6,7,8,8,8,8,8]):
+            t,a = float(ticks[end][1])+1e-6,float(ticks[end][3])+1e-7
+            h = 67.36000061035156/100
+            rho = .3149999976158142*1.88e-29*h**2/a**3
+            length = a*25*3.08e24/h
+            time = a*a/(h*1e7/3.08e24)
+            calls.append(dict(level=level,step=0,leaf_updates=LIVE[level],time_code=t,
+                              aexp=a,energy_unit_erg=rho*length**3*(length/time)**2))
+        summary["thermal"] = dict(coarse_table_updates=1,budget=dict(calls=calls))
+        self.assertEqual(audit_clocks(log,summary)["checked_calls"],16)
+        for i,key,value in [(0,"step",1),(0,"time_code",float(ticks[0][1])),
+                            (2,"aexp",calls[2]["aexp"]+1e-9),
+                            (3,"energy_unit_erg",calls[0]["energy_unit_erg"])]:
+            bad = copy.deepcopy(summary)
+            bad["thermal"]["budget"]["calls"][i][key] = value
+            with self.subTest(i=i,key=key), self.assertRaises(ValueError):
+                audit_clocks(log,bad)
 
     def test_calls(self):
         ref = json.loads((BASE/"reader_density_check.json").read_text())

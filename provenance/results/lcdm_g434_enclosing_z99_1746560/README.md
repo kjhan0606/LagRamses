@@ -637,3 +637,22 @@ absolute sum cannot exceed the sum of both inventories. A smaller
 accepted signal cannot be resolved independently by subtraction.
 The allowance does not measure physical accuracy or temporal convergence.
 Only synthetic records have tested this energy comparison so far.
+
+### Cooling clocks and physical units
+
+The z99 thermal reader checks the eight fine intervals in the new run's
+own log. In solver d6a7f13, patch/cuRamses/update_time.f90 prints the
+clock before advancing. The next printed clock therefore gives the end
+of each level 12 cooling interval. Parent calls share the last child
+endpoint before the next advance. The comparison uses the printed
+precision for the fine clock and full diagnostic precision for shared
+endpoints. All 16 calls must belong to coarse step zero.
+
+For box length L in comoving Mpc/h, patch/cuRamses/units.f90 gives a
+velocity unit of 1e7 L/a cm/s. The box mass M in grams is independent
+of expansion. Each reported energy unit must agree with M (1e7 L/a)^2
+to relative error below 1e-5, allowing for the rounded Group 434
+cosmology header. The thermal_pair.json clock_audit entry records the
+largest discrepancy. The regression test combines archived adiabatic
+clocks from 1746923 with synthetic cooling calls. Actual thermal
+validation still requires the separate cooling run.
