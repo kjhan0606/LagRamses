@@ -7,6 +7,7 @@ import sys
 import numpy as np
 
 from ngc2403_fr02_periodic_boxes import KPC_CM, reflect, solve_disc
+from ngc2403_frozen_bends import frozen_bends
 from ngc2403_vertical import RUNS, compare
 from rar_zoom_spherical import matched_ranges, nesting_ranges
 
@@ -138,8 +139,9 @@ def run(workers):
             print(ml,box,width,masses,flush=True)
     for ml,label in ((.5,'05'),(.7,'07')):
         grids = by_label[label]
+        bends = frozen_bends(root,s,[grids[k] for k in GRIDS])
         with open(f'grids_ml{label}.json','x') as stream:
-            json.dump(dict(ml=ml,grids=list(grids.values()),**sensitivity(grids)),
+            json.dump(dict(ml=ml,frozen_bends=bends,grids=[grids[k] for k in GRIDS],**sensitivity(grids)),
                       stream,allow_nan=False,indent=2)
 
 

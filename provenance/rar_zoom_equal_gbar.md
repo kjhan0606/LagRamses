@@ -839,3 +839,36 @@ The synthetic Kuzmin direction check scales the two vectors to
 (1,2) and (2,1.25) at (1,1) and (2,0.25). With equal absolute
 component tolerance e, equatorial contact occurs at the positive
 root of 28e²+65e-21=0 before the polar intervals touch.
+
+### Frozen NGC 2403 bend pair
+
+[Grammar 1748438](results/ngc2403_excess_1748438/README.md) identified
+only the 1.47 and 2.37 kpc centres at 0.05 dex across four stellar
+normalizations. The common stride of four fixes the two triplets at
+(1.06, 1.47, 1.87) and (1.97, 2.37, 2.78) kpc.
+
+The archived [box sequence](results/ngc2403_fr02_boxes_20261118/box_size/rings.csv)
+already bounds the centre ratio at fixed 0.125 kpc cell width.
+For the vqumond rows at 64, 96, 128, 192 and 256 kpc, the gbar_m_s2
+column gives the following outward-rounded intervals in 1e-11 m/s².
+
+| M/L | Inner | Outer |
+| --- | --- | --- |
+| 0.5 | 8.5530 to 8.5561 | 7.7374 to 7.7425 |
+| 0.7 | 11.9535 to 11.9573 | 10.8067 to 10.8128 |
+
+Even dividing the smallest outer by the largest inner value within
+each row gives more than 0.90. The reverse extremes give less than
+0.91. The absolute log mismatch therefore lies between 0.0409 and
+0.0458 dex. The pair passes 0.05 dex and fails 0.03 dex throughout
+the two sampled box sequences. No inference about finer cells follows.
+
+The vertical grid runner retains the same pair even if the finer
+mesh fails a cut. frozen_bends records the eligibility flags separately
+from the retrospective contrast. At each fixed M/L, apply the balanced
+six-ring weights to log acceleration. Compare QUMOND with all nine
+photometric NFW scenarios at 3.16 Mpc. Keep one halo and one grid
+per six-ring curve. The matched gap uses common numerical settings
+and the crossed gap permits different settings between models. The
+predictions use no velocity selection. NGC 2403 remains a pilot and
+the prescribed haloes do not represent a cosmological zoom sample.

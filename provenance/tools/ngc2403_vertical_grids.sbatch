@@ -35,6 +35,9 @@ test "$(cat compiled/revision.txt)" = "$revision"
 cmp compiled/job.sbatch <(git -C "$repo" show "$revision:provenance/tools/ngc2403_vertical.sbatch")
 git -C "$repo" archive "$revision" \
     provenance/tools/{ngc2403_vertical_grids,ngc2403_lagr_rar,rar_zoom_spherical,ngc2403_vertical,ngc2403_fr02_periodic_boxes}.py \
+    provenance/tools/{ngc2403_frozen_bends,ngc2403_cpu512_radial_holdout,ngc2403_gap_scan,ngc2403_external_halo,ngc2403_radial_contrast}.py \
+    provenance/tools/{rar_zoom_equal_gbar,rar_zoom_matched_rar,rar_zoom_force_convergence}.py \
+    provenance/results/ngc2403_external_halo_1324385/halo.csv \
     provenance/results/ngc2403_ml_newton_1284238/{comparison.csv,summary.json} \
     provenance/results/rar_ngc2403_fr02_recovery_20261108/gate512/{source_contract.json,star_profile_code.dat,hi_profile_code.dat} | tar -x -C revision
 sha256sum compiled/* parent_job.txt revision/provenance/tools/*.py revision/provenance/results/*/*.* revision/provenance/results/*/gate512/* > inputs.sha256

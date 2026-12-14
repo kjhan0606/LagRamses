@@ -108,3 +108,25 @@ class VerticalGrids(unittest.TestCase):
         out = sensitivity(data)['spheroid_nesting']
         self.assertEqual(out['extra_error_floor_m_s2'],0.)
         self.assertIsNone(out['crossing_pair'])
+
+    def test_frozen_bends(self):
+        from ngc2403_frozen_bends import evaluate
+        r = np.r_[np.linspace(1.06,1.47,5),np.linspace(1.47,1.87,5)[1:],
+                  np.linspace(1.97,2.37,5),np.linspace(2.37,2.78,5)[1:]]
+        b = np.full((5,len(r)),1.e-10)
+        dark = np.full((9,len(r)),1.e-11)
+        q = 1.e-10*10**(.3*np.log10(r)**2)
+        q = np.tile(q,(5,1))
+        out = evaluate(r,b,q,dark)
+        np.testing.assert_allclose(out['qumond_dex'],0.,atol=1.e-14)
+        self.assertEqual(out['gap']['signed_margin_dex'],0.)
+        b[-1,13] *= .905
+        q[:,13] *= 10**.05
+        out = evaluate(r,b,q,dark)
+        self.assertEqual(out['passes_all'],{'0.03':False,'0.05':True})
+        self.assertGreater(out['gap']['signed_margin_dex'],0.)
+        b[-1,13] *= .9
+        self.assertFalse(evaluate(r,b,q,dark)['passes_all']['0.05'])
+        r[17] += .01
+        with self.assertRaises(AssertionError):
+            evaluate(r,b,q,dark)
