@@ -292,3 +292,32 @@ the change during the drift. This factor is specific to the sampling.
 The two-sector reader still rejects cosmo=.true. The expanding cases
 test unit identities only. They do not exercise gravity kicks, expansion
 in a live BIMOND run or the validity of the quasistatic approximation.
+
+### Finite drift across two metrics
+
+Set BIMOND_LAGCAMB to the checkout at 691abf9 for test_interval.py.
+CurrentUnits.interval accepts successive samples of the same linear
+basis in the lagCAMB coupled diagnostic. Use a comoving unit box with
+constant B and T/a² = 1/H0. RAMSES time advances by
+
+    delta t_code = [a²/(Href T)] integral d tau/a².
+
+Use differences of cumulative integrals. The ordinary displacement
+comes from the integrated number change divided by −k. The twin
+displacement uses initial momentum times the integral of X/b² plus
+the driven displacement minus the transformed shift integral. Divide
+both by B and by the common code interval to get effective mean
+drifts. The endpoint count error is the integrated prediction minus
+the endpoint difference. The wrong-clock diagnostic gives the change
+in twin count from replacing X/b² by 1/a² at fixed momentum history
+and shift. It leaves the ordinary evolution unchanged.
+
+The manufactured history has 1/a² = 4 − tau, X/b² = 1 + tau,
+p_t = 1 + tau² and a transformed shift of tau. The test uses the
+lagCAMB canonical quadrature and an imposed shift, followed by the
+compiled RAMSES units routine and isolated position update. The
+amplitudes are derivatives with respect to a formal perturbation
+parameter. They are not finite particle initial conditions. This
+replay checks the finite conversion and count residual. It does
+not provide a live kick, solve the background, or lift the native
+restriction on expanding two-sector calculations.

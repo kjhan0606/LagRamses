@@ -50,3 +50,43 @@ class CurrentUnits:
         if not np.isfinite(change).all():
             raise ValueError("Unrepresentable mode response")
         return dict(cycles=round(cycles),displacement=-counts/wave,drift=drift,count_rate=change)
+
+    def interval(self, start, end, k, mesh):
+        """Convert cumulative lagCAMB integrals to a mean unit-box drift in RAMSES supercomoving time."""
+        before, after = [self.mode(s["ordinary_volume_chart"],k,mesh) for s in (start,end)]
+        wave = math.tau*before["cycles"]
+        shape = before["drift"].shape
+        times = [float(s["tau"]) for s in (start,end)]
+        if after["drift"].shape != shape or not all(map(math.isfinite,times)) or times[1] <= times[0]:
+            raise ValueError("Unmatched basis or reversed interval")
+
+        def cumulative(s):
+            path = s["canonical_drift"]
+            def row(values):
+                out = np.asarray(values,float)
+                if out.shape != shape[1:] or not np.isfinite(out).all():
+                    raise ValueError("Invalid integrated current row")
+                return out
+            ordinary = row(s["transport"]["volume_ordinary_count"]["integral"])/(-k)
+            twin = row(path["free"])+row(path["driven"])-row(path["chart_shift"])
+            np.testing.assert_allclose(twin,row(path["displacement"]),atol=1.e-13,rtol=1.e-12)
+            return np.stack([ordinary,twin]),row(path["common_clock_bias"])
+
+        x0,b0 = cumulative(start)
+        x1,b1 = cumulative(end)
+        def increment(name):
+            return float(end["canonical_drift"][name])-float(start["canonical_drift"][name])
+        ordinary,twin = increment("ordinary_factor"),increment("twin_factor")
+        dt = ordinary*self.a**2/self.dtau
+        if not all(math.isfinite(v) and v>0 for v in (ordinary,twin,dt)):
+            raise ValueError("Invalid integrated metric factors")
+        offset = (x1-x0)/self.box_z
+        change = -wave*offset
+        endpoint = -wave*(after["displacement"]-before["displacement"])
+        drift = offset/dt
+        bias = -wave*(b1-b0)/self.box_z
+        if not all(np.isfinite(x).all() for x in (change,endpoint,drift,bias)):
+            raise ValueError("Unrepresentable finite drift")
+        return dict(dt_code=dt,mean_drift=drift,offset=offset,count_change=change,
+                    count_error=change-endpoint,wrong_twin_clock_count_bias=bias,
+                    free_factor_ratio=twin/ordinary)
