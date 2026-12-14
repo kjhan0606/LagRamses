@@ -21,7 +21,7 @@ class IntervalTest(unittest.TestCase):
         repo = Path(os.environ["BIMOND_LAGCAMB"])
         tests = repo/"fortran/tests"
         for file,expected in (
-            (tests/"verify_bimond_coupled_twin.py","72978757449d38c162eab8165310808157f7d9d4b4769fcf0b81f5054115bf01"),
+            (tests/"verify_bimond_coupled_twin.py","4a22d207b75a3e32e017558145e5533aab122c886bbcfb99b0d550620aff1c2b"),
             (repo/"camb/bimond_history.py","3834606a6859b721fc42972075de8809503ccb263ede6e792da1cb380a0f5aec")):
             self.assertEqual(hashlib.sha256(file.read_bytes()).hexdigest(),expected)
         with patch.object(sys,"path",[str(tests),*sys.path]):

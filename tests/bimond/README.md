@@ -401,3 +401,28 @@ reproduce the supplied totals. These rows are coordinate accelerations
 of a linear basis. They cannot serve as extra forces on top of the
 static field solver. The lagCAMB current_closure diagnostic tests whether
 the two particle counts and velocities suffice at a given time.
+
+### Two-sector acceleration replay
+
+Use coupled.json from lagCAMB 033b5e17d16408a73d818938c9df69a125557ae5
+or a compatible diagnostic with scale_factor at all three epochs.
+In a Grammar batch job run python -B mesh_replay.py coupled.json and
+retain stdout as JSON. Older archives lack the endpoint clocks.
+The replay uses one wavelength per box and sets dtau/dt_code = a^2.
+The physical box length scales as a. The ordinary factor integral
+supplies the code time step even for the twin current because both
+coordinate accelerations already use the ordinary volume chart.
+
+The one-step path skips the middle sample. The two-step path retains
+the predicted intermediate drift and position and reads the prescribed
+acceleration at the middle sample. Errors are signed per sector
+(ordinary, twin) and per initial basis column. Offset compares with
+integrated currents in box lengths, drift with endpoint rates per code
+time and count with the endpoint number perturbation. A cubic fixture
+with opposite displacements gives four times smaller position and count
+errors in two steps. A perturbed intermediate clock changes the recovered
+velocity. Physical basis columns need not follow cubic trajectories.
+
+The acceleration history remains external. No field reconstruction
+from particle states, stability selection, IC export or cosmological
+particle evolution follows from a small replay error.
