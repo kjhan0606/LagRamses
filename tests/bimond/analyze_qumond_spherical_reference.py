@@ -90,7 +90,7 @@ def periodic_poisson(density: np.ndarray, dx: float) -> np.ndarray:
     green[nonzero] = dx**2 / eigenvalue[nonzero]
     rhs_k = np.fft.rfftn(FOURPI * (density - np.mean(density)))
     phi_k = rhs_k * green
-    return np.fft.irfftn(phi_k, s=density.shape).real
+    return np.fft.irfftn(phi_k, s=density.shape, axes=(0,1,2)).real
 
 
 def fourth_order_force(phi: np.ndarray, dx: float) -> np.ndarray:

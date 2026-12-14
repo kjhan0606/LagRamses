@@ -66,3 +66,31 @@ identity error. The `wrapped_tag` case must reject particle type 286
 before conversion to the one-byte representation. Each invalid case
 must stop before writing a new snapshot. The source checkpoints are
 copied, never modified in place.
+
+## Signed velocity input
+
+The optional `flow` argument to `plane_wave.sbatch FULL_REVISION` selects
+a two-step counterflow. Both sectors begin at cell centres with identical
+uniform mass density rho and x velocities ±V sin(2πx) in the unit box.
+The first peculiar acceleration vanishes. Let h be the cell width and dt
+the first drift interval. For V dt < h the signed CIC density difference
+at centre x after that drift is
+
+    −2 rho (V dt/h) sin(2πh) cos(2πx).
+
+The mass leaving a centre is the same for either velocity sign. The
+difference of incoming masses depends on the velocities at its two
+neighbours. The checker also reconstructs both densities separately,
+including their generally nonuniform sum. It checks the common acceleration
+against the Newtonian force of the mean plus the phantom force of the
+difference. The relative acceleration must equal the Newtonian force
+of the difference. Each grid is tested at its force epoch, before the
+saved particle drift. The particle check follows each identity through
+both kicks and drifts.
+
+The 16³ periodic run needs two HDF5 dumps at fixed a=1. The inoperative
+scheduled entry is aout=1.1. Periodic output occurs every step with a
+3 MB cap per file. The checker has passed synthetic HDF5 tests. The
+compiled counterflow still needs a separate run. This is a local
+nonrelativistic test of velocity routing. It does not supply initial
+transfers for a cosmological BIMOND model.

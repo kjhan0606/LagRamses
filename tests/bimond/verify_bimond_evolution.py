@@ -11,14 +11,14 @@ import numpy as np
 from verify_bimond_two_sector import assess, interpolate
 
 
-def evolution(directory):
+def evolution(directory, *, steps=4, check_fields=None):
     initial = np.loadtxt(directory / "ic_part")
     previous_x = initial[:, :3] + 0.5
     previous_v = initial[:, 3:6]
     previous_dt = 0.0
     errors = []
     files = sorted(directory.glob("output_*/data_*.h5"))
-    assert len(files) == 4
+    assert len(files) == steps
     for filename in files:
         with h5py.File(filename) as handle:
             header = handle["header"].attrs
@@ -37,12 +37,16 @@ def evolution(directory):
             mass = particle["mass"][:][order]
             types = particle["ptypep"][:][order]
             assert np.array_equal(types, initial[:, 7].astype(int))
+            np.testing.assert_allclose(mass, initial[:, 6], rtol=1e-12, atol=0.)
             grid = handle[f"amr/level_{level}"]
             gravity = handle[f"gravity/level_{level}"]
             xg = np.column_stack([grid[f"xg_{i}"][:] for i in (1, 2, 3)])
             child = np.array([[c % 2, c // 2 % 2, c // 4] for c in range(8)])
             index = np.rint(xg[:, None, :] * n + child - 1).astype(int) % n
+            assert np.unique(np.ravel_multi_index(index.reshape(-1,3).T,(n,)*3)).size == n**3
             acceleration = np.zeros_like(position)
+            if check_fields is not None:
+                check_fields(len(errors), previous_dt, gravity, index, n)
             for tag, prefix in [(1, "f_"), (30, "bimond_f_twin_")]:
                 fields = np.empty((3, n, n, n))
                 for axis in range(3):
