@@ -511,3 +511,48 @@ the centre, the epoch of the original phases or force convergence.
 The [tests](../../tools/test_zoom_disc_particles.py) use the archived
 initial counts and a synthetic late snapshot. No evolved Group 434
 membership measurement has been made.
+
+### Reconstructing three fixed fields from one hydro snapshot
+
+The [cutout analysis](../../tools/rar_zoom_source.py) takes a periodic
+cosmological lagRamses HDF5 snapshot, a new output JSON path, a centre in
+unit-box coordinates, a disc normal, an in-plane major axis, physical
+radii in kpc, a target level and an even mesh size. The physical pitch is
+the physical parent box width divided by two to the target level. The
+cutout centre rounds to a cell boundary. The force samples retain the
+original centre, including any fractional displacement. The cube follows
+the simulation axes. Run the calculation on Grammar with memory sized
+for the full uniform FFT arrays. The output retains ring samples only.
+
+The source uses one conserved gas density per leaf. Fine leaves sum
+into the target cells and coarse leaves supply piecewise constant
+density to the intersecting volume. A cell coverage check requires
+one target volume in each cell. Gas density already includes metals.
+For particles, select centres inside the cutout and use periodic
+cloud-in-cell assignment in the target cube. Stellar particles supply
+current mass. The physical sink table supplies black hole masses and
+positions. Omit type 2 sampling clouds even when the stored masses are
+positive. The [native writer](../../../patch/lagRamses/backup_hdf5.f90)
+stores the physical bodies separately. CDM has a separate mass cube.
+The inventory records the mass of each selected component in solar
+masses and the number of excluded proxies in the whole snapshot.
+
+The Newtonian baryon and QUMOND calculations share one source array.
+The third solve adds the sampled CDM to the baryons under Newtonian
+gravity. Each periodic solve removes the mean source. The QUMOND solver
+uses the full phantom density equation with zero imposed external
+field. At each azimuth subtract the acceleration at the disc centre
+before projecting the force inward. Record the signed values in SI
+units and the ring median.
+
+This calculation isolates a prescribed mass distribution at one epoch.
+The periodic cutout omits exterior sources and changes the boundary
+condition, particle assignment and force stencil relative to the live
+AMR run. Repeat at fixed cell size with a larger cube and at fixed cube
+size with a smaller cell. Compare the reconstructed total Newtonian
+force against the parent simulation before interpreting the model gap.
+A small FFT pitch cannot restore lost hydrodynamic structure. The
+[synthetic tests](../../../tests/test_rar_zoom_source.py) cover mixed
+levels, periodic seams, gas volume, stellar and sink masses, exclusion
+of CDM from both baryonic fields and the absolute acceleration of a
+single discrete mode. No evolved Group 434 snapshot enters the tests.

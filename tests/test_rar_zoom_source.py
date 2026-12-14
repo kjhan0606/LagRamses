@@ -1,0 +1,83 @@
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import h5py
+import numpy as np
+
+from test_rar_zoom_force_convergence import write_snapshot
+import rar_zoom_source as src
+
+
+class ZoomSource(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.path = Path(tmp.name)/"source.h5"
+        write_snapshot(self.path,3,1.)
+        with h5py.File(self.path,"a") as h:
+            h["header"].attrs.update(omega_m=.315,nlevelmax=4)
+            # Refine the first base cell. The covered parent has sentinel density.
+            h["amr/level_3/son_flag"][0] = 1
+            h["hydro/level_3/uold_1"] = np.r_[999.,np.ones(511)]
+            for d in (1,2,3):
+                h[f"amr/level_4/xg_{d}"] = [1/16]
+            h["amr/level_4/son_flag"] = np.zeros(8,dtype=int)
+            h["hydro/level_4/uold_1"] = np.arange(1.,9.)
+            h["particles/ptypep"] = [1,0,2,2,1]
+            h["particles/mass"] = [.01,.2,.02,.02,.03]
+            h["particles/mp0"] = np.full(5,1.)
+            for d in (1,2,3):
+                h[f"particles/x_{d}"] = [.99,.01,.1,.2,.5]
+                h[f"sinks/xsink_{d}"] = [.1]
+            h["sinks"].attrs["nsink"] = 1
+            h["sinks/idsink"] = [3]
+            h["sinks/msink"] = [.04]
+
+    def test_restrict_prolong_wrap_and_sink(self):
+        unit = src.physical_units(self.path,1.,.008,100.,.315).mass_msun
+        with patch.object(src,"CHUNK",2):
+            for level,n in ((3,8),(4,16),(5,32),(5,8)):
+                b,c,meta = src.extract(self.path,[0.]*3,level,n)
+                fraction = (n/2**level)**3
+                mass = meta["mass_msun"]
+                self.assertAlmostEqual(mass["gas"]/unit,fraction+3.5/512)
+                self.assertAlmostEqual(mass["black_holes"]/unit,.04)
+                self.assertAlmostEqual(mass["stars"]/unit,.04 if fraction==1 else .01)
+                self.assertAlmostEqual(c.sum()/unit,.2)
+                self.assertAlmostEqual(b.sum(),sum(mass[k] for k in ("gas","black_holes","stars")))
+                self.assertEqual(meta["domain_sink_proxies_excluded"],2)
+            report = src.forces(b,c,meta,[.3,.5,.7],[0,0,1],[1,0,0])
+            json.dumps(report,allow_nan=False)
+
+    def test_missing_sinks_and_cells(self):
+        with h5py.File(self.path,"a") as h:
+            del h["sinks"]
+        with self.assertRaisesRegex(ValueError,"physical bodies"):
+            src.extract(self.path,[.5]*3,3,8)
+        with h5py.File(self.path,"a") as h:
+            del h["amr/level_4"]
+        with self.assertRaisesRegex(ValueError,"coverage"):
+            src.extract(self.path,[.5]*3,3,8)
+
+    def test_fourier_mode_absolute_units_and_cdm_exclusion(self):
+        n = 32
+        theta = 2*np.pi/n
+        wave = np.cos(theta*np.arange(n))[:,None,None]
+        mass = np.broadcast_to((2.+wave)*1.e7,(n,)*3)
+        dx = .25
+        meta = dict(mesh=n,cell_kpc=dx,center_grid=[16.]*3)
+        def solve(dm):
+            return src.forces(mass,dm,meta,[dx*4],[0,0,1],[1,0,0],4)["fields"]
+        a,b = solve(mass*0.),solve(mass*2.)
+        for key in ("baryon","qumond"):
+            self.assertEqual(a[key],b[key])
+        # Independent discrete eigenvalue and fourth-order gradient at x=20.
+        G = 4.30091727003628e-6
+        amp = 4*np.pi*G*1.e7/dx**2/(2-2*np.cos(theta))
+        expected = amp*np.sin(20*theta)*(8*np.sin(theta)-np.sin(2*theta))/6
+        measured = a["baryon"]["inward_m_s2"][0][0]*src.M_PER_KPC/1.e6
+        self.assertAlmostEqual(measured/expected,1.,delta=5.e-5)
+        np.testing.assert_allclose(b["halo"]["inward_m_s2"],3*np.array(a["baryon"]["inward_m_s2"]),atol=1.e-25)
