@@ -116,6 +116,16 @@ awk '{sub(/^\.\//, "", $2)}
 awk 'seen[$2]++ {exit 1} END {if (NR != 60) exit 1}' "$root/selected_inputs.sha256"
 (cd "$ic" && sha256sum -c "$root/selected_inputs.sha256" --status)
 
+if (( early_start )); then
+    test ! -e "$ic/FAILED"
+    awk '$2 ~ /^(geometry_z49|geometry_z99|trace_density)\.json$/ {print}' "$field_manifest" > "$root/raw_reports.sha256"
+    awk 'seen[$2]++ {exit 1} END {if (NR != 3) exit 1}' "$root/raw_reports.sha256"
+    (cd "$ic" && sha256sum -c "$root/raw_reports.sha256" --status)
+    git -C "$repo" show "$reader_revision:provenance/tools/lcdm_g434_raw_check.py" > "$root/lcdm_g434_raw_check.py"
+    env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python3 -B "$root/lcdm_g434_raw_check.py" "$ic" > "$root/raw_check.json"
+    analysis_inputs+=(raw_reports.sha256 lcdm_g434_raw_check.py raw_check.json)
+fi
+
 for level in 8 9 10 11 12; do
     printf -v padded '%03d' "$level"
     ln -s "$ic/ics/level_$padded" "$root/ic$level"
