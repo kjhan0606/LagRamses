@@ -43,3 +43,38 @@ class OppositeTest(unittest.TestCase):
                 data[name][0,6,0] += 1e-11
             with self.assertRaises(AssertionError):
                 list(odd_features(RADII,data))
+
+    def test_systemic_offset_by_direct_projection(self):
+        from ngc1744_odd import velocity_proxies, sides, M_PER_KPC, contrast_weights
+        radial = fields(0.)["resolved_nfw"][0]
+        radius = RADII[:,None]*M_PER_KPC
+        speed = np.sqrt(radial*radius)
+        projection = np.sin(np.deg2rad(62))*np.cos(PHI)
+        derivative, summed = velocity_proxies(RADII,radial)
+        idx, w = contrast_weights(np.log10(RADII),2)
+        for delta in (-2.,1.,3.):
+            los = speed*projection - 1000*delta
+            integrated = sides([los/1000]).sum(axis=0)
+            np.testing.assert_allclose(integrated,summed-2*delta,atol=1e-12)
+            np.testing.assert_allclose((integrated[idx]*w).sum(axis=1),(summed[idx]*w).sum(axis=1),atol=1e-12)
+            recovered = np.divide(los,projection,out=np.zeros_like(los),where=abs(projection)>.7)
+            plus, minus = sides([recovered**2/radius-radial])
+            np.testing.assert_allclose(plus-minus,delta*derivative,rtol=1e-12,atol=1e-24)
+
+    def test_uniform_angular_speed(self):
+        data = fields(0.)
+        for key,pair in data.items():
+            pair[0] = RADII[:,None]*1e-11
+        for row in odd_features(RADII,data):
+            self.assertLess(abs(row["nfw_vsys_slope_m_s2_per_kms"]),1e-25)
+            self.assertIsNone(row["nfw_equivalent_vsys_kms"])
+
+    def test_no_speed_proxy_for_outward_force(self):
+        data = fields(0.)
+        for suffix in ("","_relative"):
+            data["resolved_local"+suffix][0,6,32] -= 2e-10
+        rows = list(odd_features(RADII,data))
+        self.assertIsNone(rows[4]["local_vsys_slope_m_s2_per_kms"])
+        self.assertIsNone(rows[4]["local_equivalent_vsys_kms"])
+        self.assertIsNotNone(rows[4]["nfw_vsys_slope_m_s2_per_kms"])
+        self.assertIsNotNone(rows[0]["local_vsys_slope_m_s2_per_kms"])
