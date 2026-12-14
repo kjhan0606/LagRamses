@@ -1451,3 +1451,36 @@ Beam convolution alone omits missing spacings, masking during reduction,
 warps and nonaxisymmetric gas. Residuals measure consistency with a
 fixed source. They cannot independently determine thickness or select
 a gravity model. The independent AH656 cube remains to be obtained.
+
+### DDO 154 H I velocity and line width check
+
+Run `ddo154_sky.sbatch REV --moments` to include velocities alongside
+the same 48 brightness comparisons. The default still reads intensity
+only. Both modes use the identical reference footprint. Preserve both
+orientations of the major axis. For each sign and case subtract only
+one mean velocity residual across the full footprint. Keep the offset
+fixed across sectors and rings. No velocity amplitude is fitted.
+
+Interpolate the 26 Iorio rows in angular radius using Vr for streaming
+and Vd for isotropic local dispersion. Set rotation to zero at the
+centre, hold the innermost dispersion constant inward and continue both
+outer values through the source taper. Assume no vertical gradient.
+Use the projected major-axis cosine times sin(inclination) for rotation.
+Do not add the drift correction to a streaming speed.
+
+For each sightline let M, P and Q be the projected H I columns weighted
+by unity, velocity and squared velocity. Let B include the CLEAN beam
+and bilinear sampling. The predicted centroid is B(P)/B(M). Split the
+line variance in squared km/s into three intensity-weighted terms.
+
+* Intrinsic dispersion contributes B(column of local variance)/B(M).
+* Vertical mixing contributes B(Q - P²/M)/B(M).
+* Beam and sampling contribute B(P²/M)/B(M) minus centroid squared.
+
+Set P²/M to zero below a relative column of 1e-13 for FFT roundoff.
+Report mean variances, RMS widths and RMS residuals in km/s. Count and
+retain finite zero widths. Verify FITS masks, units, sky WCS and input
+hashes. The comparison omits the spectral response and channel masks.
+Shared data and possible residual broadening in the fitted dispersion
+preclude an independent pressure measurement. No gravity ranking follows
+from this reconstruction alone.

@@ -1,4 +1,4 @@
-"""Forward projection of the frozen H I force source. No observed velocities."""
+"""Forward projection of the frozen H I force source. Velocities only with --moments."""
 from pathlib import Path
 import json
 import re
@@ -21,19 +21,26 @@ def axes(east,north,pa):
     return east*s+north*c,east*c-north*s
 
 
-def spread(image,step,scale,beam):
+def vertical(image,step,scale):
     """Rows along projected minor axis. Zero pad both convolution operations."""
-    if step<=0 or scale<0 or not np.isfinite([step,scale,*beam]).all():
+    if step<=0 or scale<0 or not np.isfinite([step,scale]).all():
         raise ValueError("Invalid sampling")
-    major,minor,angle = beam
-    if not major>=minor>0:
-        raise ValueError("Invalid beam")
     if scale>0:
         # Integrate the two-sided exponential over bins, including the centre.
         j = np.arange(1,int(np.ceil(18*scale/step))+1)
         w = .5*np.exp(-(j-.5)*step/scale)*(-np.expm1(-step/scale))
         kernel = np.r_[w[::-1],-np.expm1(-.5*step/scale),w]
         image = fftconvolve(image,kernel[:,None],mode="same",axes=0)
+    return image
+
+
+def spread(image,step,scale,beam):
+    image = vertical(image,step,scale)
+    if not np.isfinite(beam).all():
+        raise ValueError("Invalid beam")
+    major,minor,angle = beam
+    if not major>=minor>0:
+        raise ValueError("Invalid beam")
     m = int(np.ceil(3*major/step))
     y,x = np.mgrid[-m:m+1,-m:m+1]*step
     a,b = axes(y,x,angle)
@@ -41,7 +48,7 @@ def spread(image,step,scale,beam):
     return fftconvolve(image,response/response.sum(),mode="same")
 
 
-def project(gas,contract,inc,beam,step,x,y):
+def project(gas,contract,inc,beam,step,x,y,*,profile=None):
     height = contract["gas_exp_scaleheight_code"]*64
     c = np.cos(np.radians(inc))
     if not 0<=inc<90 or height<=0:
@@ -56,8 +63,20 @@ def project(gas,contract,inc,beam,step,x,y):
     lo,hi = (contract["gas_taper_"+s+"_code"] for s in ("start","end"))
     sigma *= np.clip((hi-radius)/(hi-lo),0,1)
     sigma /= c*contract["surface_density_to_code_per_msun_pc2"]*contract["gas_helium_factor"]
-    image = spread(sigma,step,height*np.sin(np.radians(inc))/KPC,beam)
-    return map_coordinates(image,[n+y/step,n+x/step],order=1,mode="constant",cval=np.nan)
+    sini = np.sin(np.radians(inc))
+
+    def column(image):
+        return vertical(image,step,height*sini/KPC)
+
+    def sample(image):
+        return map_coordinates(spread(image,step,0,beam),[n+y/step,n+x/step],
+                               order=1,mode="constant",cval=np.nan)
+
+    if profile is None:
+        return sample(column(sigma))
+    from ddo154_moments import velocity,decompose
+    v,width = velocity(radius*64/KPC,t[None,:],sini,profile)
+    return decompose(sigma,v,width,column,sample)
 
 
 def metrics(data,model):
@@ -71,7 +90,10 @@ def metrics(data,model):
                 shape_rms=float(np.mean((gain*model-data)**2)**.5))
 
 
-def run(folder):
+def run(folder,moments=False):
+    if moments:
+        from ddo154_moments import load_profile,read_pair,score
+        profile = load_profile(folder.parent/"iorio2017/ddo154_onlinetab.txt")
     thin,thick = [json.loads(Path(name).read_text()) for name in ("source_contract.json","thick.json")]
     if (thin["distance_mpc"]!=DISTANCE or thin["gas_exp_scaleheight_code"]!=.2/64
             or thick!=dict(thin,gas_exp_scaleheight_code=.65/64) or thin["gas_helium_factor"]!=1.33):
@@ -103,12 +125,18 @@ def run(folder):
     rows = []
     for file,data,(a,b,pa) in maps:
         observed = data[common]
+        if moments:
+            pair = read_pair(folder/file,data!=0,common)
         for inc in (64.,67.9):
             for contract in (thin,thick):
                 for angle in (PA-3,PA,PA+3):
                     x,y = axes(base_e[common],base_n[common],angle)
                     for step in (1.5,.75):
-                        model = project(gas,contract,inc,(a,b,pa-angle),step,x,y)
+                        args = gas,contract,inc,(a,b,pa-angle),step,x,y
+                        if moments:
+                            model,prediction = project(*args,profile=profile)
+                        else:
+                            model = project(*args)
                         norm = metrics(observed,model)
                         sector = {}
                         for label,subset in (("major",major),("minor",~major)):
@@ -128,10 +156,14 @@ def run(folder):
                         rows.append(dict(file=file,beam_arcsec_pa_deg=[a,b,pa],inc_deg=inc,pa_deg=angle,
                                          height_kpc=contract["gas_exp_scaleheight_code"]*64,
                                          pixel_arcsec=step,rings=ring_rows,sectors=sector,**norm))
+                        if moments:
+                            rows[-1]["kinematics"] = score(pair,prediction,rings,major)
     return dict(scope="Shared VLA data. Projected H I in solar masses per square pc. No likelihood.",
                 support_pixels=int(support.sum()),common_pixels=int(common.sum()),cases=rows)
 
 
 if __name__=="__main__":
+    if len(sys.argv)!=2 and sys.argv[2:]!=["--moments"]:
+        raise SystemExit("Expected MAP_DIRECTORY [--moments]")
     with Path("sky.json").open("x") as f:
-        json.dump(run(Path(sys.argv[1])),f,indent=2,allow_nan=False)
+        json.dump(run(Path(sys.argv[1]),len(sys.argv)==3),f,indent=2,allow_nan=False)

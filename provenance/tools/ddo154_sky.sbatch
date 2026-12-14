@@ -18,7 +18,8 @@ out=/gpfs/kjhan/RAR_QUMOND/analysis/ddo154_sky_${SLURM_JOB_ID:?}
 revision=${1:?Pass the full Git revision}
 test "$(git -C "$repo" rev-parse "$revision^{commit}")" = "$revision"
 
-test "$#" = 1
+shift
+[[ $# == 0 || ( $# == 1 && $1 == --moments ) ]]
 cmp "$0" <(git -C "$repo" show "$revision:provenance/tools/ddo154_sky.sbatch")
 test "$(df -B1 --output=avail /gpfs/kjhan/RAR_QUMOND | tail -1)" -gt 16777216
 mkdir "$out"
@@ -35,11 +36,25 @@ for file in hi_profile_code.dat source_contract.json; do
 done
 git -C "$repo" show "$revision:$archive/variants/thick_hi/source_contract.json" > thick.json
 git -C "$repo" show "$revision:provenance/results/ddo154_littlethings_inputs_20261202/inputs.sha256" > maps.sha256
-(cd "$maps" && sha256sum -c --status "$out/maps.sha256")
-sha256sum job.sbatch revision.txt *.py *.dat *.json maps.sha256 > inputs.sha256
+manifests=(maps.sha256)
+if [[ $# == 1 ]]; then
+    git -C "$repo" show "$revision:provenance/tools/ddo154_moments.py" > ddo154_moments.py
+    git -C "$repo" show "$revision:provenance/results/ddo154_littlethings_inputs_20261202/kinematic_inputs.sha256" |
+        grep -E '  (ddo154/|iorio2017/ddo154_onlinetab[.]txt$)' > kinematic.sha256
+    test "$(wc -l < kinematic.sha256)" = 5
+    manifests+=(kinematic.sha256)
+fi
+verify_maps() {
+    (cd "$maps" && sha256sum -c --status "$out/maps.sha256")
+    if [[ -f kinematic.sha256 ]]; then
+        (cd "$maps/.." && sha256sum -c --status "$out/kinematic.sha256")
+    fi
+}
+verify_maps
+sha256sum job.sbatch revision.txt *.py *.dat *.json "${manifests[@]}" > inputs.sha256
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
-env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python3 -B ddo154_sky.py "$maps"
-(cd "$maps" && sha256sum -c --status "$out/maps.sha256")
+env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python3 -B ddo154_sky.py "$maps" "$@"
+verify_maps
 sha256sum -c --status inputs.sha256
 sha256sum inputs.sha256 sky.json > artifacts.sha256
 sha256sum -c --status artifacts.sha256
