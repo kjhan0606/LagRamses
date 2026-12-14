@@ -30,7 +30,7 @@ def frame(normal, major, side):
     return np.stack([x,y]), np.sin(INC)*y + side*np.cos(INC)*n
 
 
-def sample(snapshot, xy, center, normal, major, side, bulk, *, force_only=False, components=None):
+def sample(snapshot, xy, center, normal, major, side, bulk, *, force_only=False, components=None, include_vertical=False):
     axes, los = frame(normal, major, side)
     center, bulk = map(np.asarray, (center, bulk))
     if center.shape != (3,) or not np.all((center>=0)&(center<1)) or bulk.shape != (3,) or not np.isfinite(bulk).all():
@@ -84,7 +84,12 @@ def sample(snapshot, xy, center, normal, major, side, bulk, *, force_only=False,
                           azimuthal_excess=projected(tangent)-circular)
         for vector in components.values():
             vector[~ok] = np.nan
-    return dict(gas=gas,circular=circular),dict(info,gamma=gamma)
+    fields = dict(gas=gas,circular=circular)
+    if include_vertical:
+        # The gas projection remains defined even without a cold circular orbit.
+        n = np.cross(*axes)
+        fields["vertical_los"] = (flow@n)*(n@los)
+    return fields,dict(info,gamma=gamma)
 
 
 def fixed_fields(snapshot, xy, cutout, *, anchor_level=None, center, normal, major, side, bulk):
@@ -191,6 +196,41 @@ def motion_contrasts(rows, predictions, components, weights, coverage):
     return limits
 
 
+def vertical_parity(rows, predictions, vertical, weights, coverage):
+    """Reflect only the LOS normal component, keeping the thin-disc tracer fixed."""
+    n = weights.shape[1]
+    if not np.isfinite(vertical).all():
+        raise ValueError("Nonfinite vertical projection")
+    beam = weights@vertical[:n]
+    beam[~coverage] = np.nan
+    for model,mode,gas in predictions:
+        if model != "gas":
+            continue
+        dz = (beam if mode=="beam" else vertical[n:]).reshape(gas.shape)
+        planar = gas-dz
+        # Form contrasts after beam averaging velocities. Squaring and averaging
+        # do not commute. Even leakage survives a mean over both viewing sides.
+        for row,flat,flip in zip(rows,contrasts(planar,0.),contrasts(planar-dz,0.),strict=True):
+            for field in ("los_sum_kms","false_accel_m_s2","centered_accel_m_s2"):
+                values = row[field]
+                direct = values["gas_"+mode]
+                reverse,base = flip[field],flat[field]
+                valid = None not in (direct,reverse,base)
+                result = dict(planar=base,reflected=reverse,
+                              odd=(direct-reverse)/2 if valid else None,
+                              even_leakage=(direct+reverse)/2-base if valid else None)
+                q,h = (values.get(name+"_"+mode) for name in ("qumond","halo"))
+                if "halo_"+mode in values:
+                    # Positive means closer to QUMOND in this one scalar contrast.
+                    def margin(value):
+                        return None if None in (value,q,h) else abs(value-h)-abs(value-q)
+                    m1,m2 = margin(direct),margin(reverse)
+                    result.update(margin=m1,reflected_margin=m2,planar_margin=margin(base),
+                                  closer_model_reverses=None if None in (m1,m2) else
+                                  (m1<0<m2 or m2<0<m1))
+                values["vertical_"+mode] = result
+
+
 def diagnostic(snapshot, points, flux, cov, *, baryon_snapshot=None, cutout=None, anchor_level=None, **geometry):
     if anchor_level is not None and cutout is None:
         raise ValueError("Anchor level requires a cutout")
@@ -202,7 +242,8 @@ def diagnostic(snapshot, points, flux, cov, *, baryon_snapshot=None, cutout=None
     weights, coverage = beam_weights(points,flux,targets,cov)
     xy = np.vstack([points,targets.reshape(-1,2)])
     components = {}
-    fields, info = sample(snapshot,xy,components=components,**geometry)
+    fields, info = sample(snapshot,xy,components=components,include_vertical=True,**geometry)
+    vertical = fields.pop("vertical_los")
     if cutout is not None:
         extra, inward, meta = fixed_fields(snapshot,xy,cutout,anchor_level=anchor_level,**geometry)
         fields.update(extra)
@@ -241,6 +282,13 @@ def diagnostic(snapshot, points, flux, cov, *, baryon_snapshot=None, cutout=None
                         row[field][f"{a}_minus_{b}_{mode}"] = diff(a+"_"+mode,b+"_"+mode)
         rows.append(row)
     result = dict(snapshot=str(snapshot.resolve()), geometry=geometry, sampling=info, triplets=rows)
+    vertical_parity(rows,predictions,vertical,weights,coverage)
+    result["vertical_projection"] = dict(
+        assumption="Reverse LOS normal component at fixed midplane positions and HI weights",
+        odd="Half the original minus reflected gas contrast difference",
+        even_leakage="Mean of both gas contrasts minus the planar contrast",
+        margin="Absolute distance to reconstructed halo minus absolute distance to QUMOND",
+        units="Same as parent contrast. Strict sign changes have no significance threshold.")
     if components:
         result["motion_shell_cost_change_limits_kms"] = motion_contrasts(
             rows,predictions,components,weights,coverage)

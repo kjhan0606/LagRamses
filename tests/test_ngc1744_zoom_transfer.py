@@ -49,7 +49,7 @@ class Transfer(unittest.TestCase):
             gas = cold.copy()
             gas[:len(points)] += np.tile([3.,-1.],len(targets))
             cold[0] = np.nan
-            return dict(circular=cold,gas=gas),{}
+            return dict(circular=cold,gas=gas,vertical_los=np.zeros_like(gas)),{}
         with patch.object(zoom,"sample",mock_sample):
             result = zoom.diagnostic(Path("mock"),points,flux,np.eye(2)*.0001)
         json.dumps(result,allow_nan=False)
@@ -64,12 +64,12 @@ class Transfer(unittest.TestCase):
 
     def test_motion_closure_and_common_vertical_offset(self):
         points = zoom.apertures().reshape(-1,2)
-        def sample(path,xy,components):
+        def sample(path,xy,components,**kwargs):
             x,y = xy.T
             cold = .5*x
             components.update(radial=.02*x*y,vertical=np.full_like(x,7.),
                               azimuthal_excess=.001*x**2)
-            return dict(circular=cold,gas=cold+sum(components.values())),{}
+            return dict(circular=cold,gas=cold+sum(components.values()),vertical_los=components["vertical"]),{}
         with patch.object(zoom,"sample",sample):
             out = zoom.diagnostic(Path("mock"),points,np.linspace(1.,3.,len(points)),np.eye(2)*12.)
         limits = out["motion_shell_cost_change_limits_kms"]
@@ -199,7 +199,7 @@ class Transfer(unittest.TestCase):
         for side in range(2):
             w[side,6,:,2*side:2*side+2] = [.9,.1]
             w[side,11,:,2*side:2*side+2] = [.1,.9]
-        def sample(path,points,force_only=False,components=None):
+        def sample(path,points,force_only=False,components=None,**kwargs):
             info = dict(scale_factor=1.,physical_box_kpc=32.,time_unit_seconds=1.)
             if force_only:
                 np.testing.assert_array_equal(points[:4],xy)
@@ -207,7 +207,7 @@ class Transfer(unittest.TestCase):
                 return np.r_[np.zeros(4),np.full(len(points)-4,np.nan)],info
             def field(v):
                 return np.r_[np.sin(zoom.INC)*np.array([100.,v,-100.,-v]),np.zeros(len(points)-4)]
-            return dict(gas=field(20.),circular=field(50.)),info
+            return dict(gas=field(20.),circular=field(50.),vertical_los=field(0.)*0),info
         with tempfile.TemporaryDirectory() as tmp, patch.object(zoom,"sample",sample), patch.object(
                 zoom,"beam_weights",return_value=(csr_matrix(w.reshape(-1,4)),coverage.ravel())):
             total,bar = Path(tmp)/"total",Path(tmp)/"bar"
@@ -281,6 +281,10 @@ class Transfer(unittest.TestCase):
             fit = result["spherical_halo_mismatch"]
             self.assertEqual(fit["radii_kpc"],RADII[[6,11]].tolist())
             self.assertEqual(len(fit["cases"]),8)
+            for row in result["triplets"]:
+                p = row["los_sum_kms"]["vertical_beam"]
+                self.assertIsNone(p["reflected"])
+                self.assertIsNone(p["closer_model_reverses"])
             self.assertEqual(set(fit["forward_cold_halo"]),{"gas","circular","qumond","halo"})
             self.assertEqual(fit["forward_cold_halo"]["qumond"]["status"],"bracket")
             self.assertIsNotNone(fit["forward_ordering_shifts_kms"]["qumond_minus_halo"])
@@ -290,3 +294,60 @@ class Transfer(unittest.TestCase):
             self.assertEqual({c["status"] for c in fit["cases"]},{"unsupported"})
             with self.assertRaisesRegex(ValueError,"only one"):
                 zoom.diagnostic(*args,cutout=(5,32),baryon_snapshot=path,**geo)
+
+    def test_vertical_parity_against_two_independent_amr_views(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/"disc.h5"
+            write_snapshot(path,5,1.)
+            center = [.5+.5/32]*3
+            with h5py.File(path,"a") as h:
+                h["header"].attrs.update(gamma=5/3,boxlen_ini=.032)
+                group = h.create_group("hydro/level_5")
+                x,y = [.5-h[f"gravity/level_5/f_{j}"][:]-center[j-1] for j in (1,2)]
+                vz = np.random.default_rng(133).normal(size=len(x))
+                for j,v in enumerate([np.ones_like(x),-y,x,vz,5.+vz**2],1):
+                    group[f"uold_{j}"] = v
+            points = zoom.apertures().reshape(-1,2)
+            def run(side):
+                return zoom.diagnostic(path,points,np.linspace(1.,2.,len(points)),np.eye(2)*36.,
+                                       center=center,normal=[0,0,1],major=[1,0,0],side=side,bulk=[0]*3)
+            plus,minus = run(1),run(-1)
+            with h5py.File(path,"a") as h:
+                h["hydro/level_5/uold_4"][:] = 0.
+            flat = run(1)
+            nonzero = set()
+            for a,b,c in zip(plus["triplets"],minus["triplets"],flat["triplets"],strict=True):
+                for mode in ("direct","beam"):
+                    for key in ("los_sum_kms","false_accel_m_s2","centered_accel_m_s2"):
+                        d = a[key]["vertical_"+mode]
+                        other = b[key]["vertical_"+mode]
+                        tol = 1.e-11 if key=="los_sum_kms" else 1.e-24
+                        self.assertAlmostEqual(d["reflected"],b[key]["gas_"+mode],delta=tol)
+                        self.assertAlmostEqual(d["planar"],c[key]["gas_"+mode],delta=tol)
+                        self.assertAlmostEqual(d["odd"],-other["odd"],delta=tol)
+                        self.assertAlmostEqual(d["even_leakage"],other["even_leakage"],delta=tol)
+                        if abs(d["even_leakage"])>tol:
+                            nonzero.add((mode,key))
+            self.assertEqual(nonzero,{(m,k) for m in ("direct","beam")
+                                      for k in ("false_accel_m_s2","centered_accel_m_s2")})
+
+    def test_vertical_margin_and_missing_support(self):
+        from scipy.sparse import eye
+        shape = zoom.apertures().shape[:-1]
+        n = int(np.prod(shape))
+        vertical = np.random.default_rng(71).normal(size=n)
+        gas = vertical.reshape(shape)
+        rows = []
+        for item in zoom.contrasts(gas,0.):
+            rows.append({k:dict(gas_direct=item[k],qumond_direct=item[k],halo_direct=-item[k])
+                         for k in ("los_sum_kms","false_accel_m_s2","centered_accel_m_s2")})
+        zoom.vertical_parity(rows,[("gas","direct",gas)],np.tile(vertical,2),eye(n),np.ones(n,bool))
+        for row in rows:
+            v = row["los_sum_kms"]["vertical_direct"]
+            self.assertTrue(v["closer_model_reverses"])
+            self.assertAlmostEqual(v["planar_margin"],0.)
+            self.assertFalse(row["centered_accel_m_s2"]["vertical_direct"]["closer_model_reverses"])
+        for values in rows[0].values():
+            values["halo_direct"] = None
+        zoom.vertical_parity(rows,[("gas","direct",gas)],np.tile(vertical,2),eye(n),np.ones(n,bool))
+        self.assertIsNone(rows[0]["los_sum_kms"]["vertical_direct"]["closer_model_reverses"])
