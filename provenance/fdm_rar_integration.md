@@ -484,3 +484,37 @@ or the nonlinear evolution. The downstream runner rejects unresolved
 modes. An artificial sign reversal in the oblique velocity passes the
 global norm check when other modes dominate and fails at all three
 epochs under the mode-specific test.
+
+### Signed-mode gravity forecast
+
+The signed runner now uses the four JSON reports and NPZ in the same
+lagCAMB export (4d6c5662607f5bb2c313f83669fb21e7be338dd9 or compatible).
+For each of the three modes at the requested epoch it checks the
+interpolated synchronous densities against the NPZ and requires resolved
+individual continuity in addition to relative continuity. The direct
+evolution and the interpolated table need not agree exactly. The direct
+matter source must match the weighted individual direct densities for
+both synchronous and coordinate mass contrasts.
+
+In signed_modes.json the gravity_forecast entries use k² times potential
+in inverse Mpc squared per unit primordial curvature. Let S be the
+synchronous Poisson estimate from the signed table, D the same estimate
+from direct evolution, and P the direct relativistic k² Psi. The estimate
+is -1.5 (100/c)² (omega_b delta_b + omega_f delta_f) / a with c in km/s
+and omega_i = Omega_i h². For q = 2 pi n / 32 the dimensionless vector
+response is
+
+    R_i = |q| (8 sin(q_i) - sin(2 q_i)) / (24 sum_j sin²(q_j/2)).
+
+The signed longitudinal difference is (D-P) + (S-D) + S (R dot n_hat - 1).
+The middle term includes all differences between direct evolution and
+the interpolated transfer table. The transverse vector is S times the
+component of R perpendicular to n. Multiply the predicted vector S R
+by the stored curvature amplitude and divide by k to obtain the sine
+coefficient of the comoving negative potential gradient in inverse Mpc.
+
+The forecast uses a seven-point periodic Poisson operator and a fourth-order
+gradient. Manufactured cosine waves check both operators against the FFT
+reference. The signed reader saves only the initial state. The forecast
+excludes storage rounding, the wave pressure and time integration and
+does not measure a native force or change the initial density convention.

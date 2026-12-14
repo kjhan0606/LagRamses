@@ -26,7 +26,53 @@ def check_modes(rows,z,vectors,target,gas,wave):
     return selected
 
 
-def prepare(run, source, *, oblique=False, continuity=None):
+def gravity_response(vector):
+    """FFT seven-point Laplacian and fourth-order force per unit continuum amplitude."""
+    q = 2*np.pi*np.asarray(vector, float)/SIZE
+    gradient = (8*np.sin(q)-np.sin(2*q))/6
+    lap = 4*np.sum(np.sin(q/2)**2)
+    return np.linalg.norm(q)*gradient/lap
+
+
+def gravity_budget(directory, z, vectors, target, modes, wb, wf):
+    """All source terms are k² times potential per unit curvature, in inverse Mpc squared."""
+    def select(name, species=None):
+        rows = json.loads((directory/name).read_text())
+        selected = [r for r in rows if r["z"] == z and r.get("species") == species]
+        if [tuple(r["vector"]) for r in selected] != vectors:
+            raise ValueError(f"Unmatched gravity modes in {name}")
+        np.testing.assert_allclose([r["k_Mpc_inv"] for r in selected], target, rtol=1e-13, atol=0)
+        return selected
+
+    frames = select("density_frames.json")
+    sources = select("gravity_sources.json")
+    gas, wave = (select("coordinate_counts.json", label) for label in ("baryon", "fdm"))
+    factor = -1.5*(100/299792.458)**2*(1+z)
+    rows = []
+    for i, vector in enumerate(vectors):
+        b, w = modes["deltab"][i], modes["deltac"][i]
+        np.testing.assert_allclose([frames[i]["synchronous_baryon"], frames[i]["synchronous_fdm"]],
+                                   [b, w], rtol=1e-12, atol=1e-13)
+        if any(row["status"] != "consistent" for row in (gas[i], wave[i])):
+            raise ValueError(f"Unresolved absolute continuity at {vector}")
+        s = sources[i]
+        for name, key in (("synchronous", "matter_sync"), ("count", "matter_count")):
+            expected = factor*(wb*gas[i][name] + wf*wave[i][name])
+            np.testing.assert_allclose(s[key], expected, rtol=2e-6, atol=1e-18)
+        direct, psi = s["matter_sync"], s["k2_psi"]
+        staged = factor*(wb*b + wf*w)
+        unit = np.asarray(vector)/np.linalg.norm(vector)
+        response = gravity_response(vector)
+        parallel = unit @ response
+        rows.append(dict(vector=vector, k_Mpc_inv=float(target[i]), k2_psi=psi,
+                         direct_sync=direct, interpolated_sync=staged,
+                         direct_sync_minus_psi=direct-psi, interpolation_shift=staged-direct,
+                         mesh_shift=staged*(parallel-1), longitudinal_minus_psi=staged*parallel-psi,
+                         response_xyz=response.tolist(), transverse_xyz=(staged*(response-parallel*unit)).tolist()))
+    return rows
+
+
+def prepare(run, source, *, oblique=False, continuity=None, gravity=None):
     with np.load(source, allow_pickle=False) as archive:
         data = {key: archive[key] for key in archive.files}
     if data.pop("schema").item() != "rar_signed_v1":
@@ -66,6 +112,9 @@ def prepare(run, source, *, oblique=False, continuity=None):
     if continuity is not None:
         checked = check_modes(json.loads(continuity.read_text()),z,vectors,target,
                               sample("v_newtonian_baryon"),sample("v_newtonian_fdm"))
+    budget = None
+    if gravity is not None:
+        budget = gravity_budget(gravity, z, vectors, target, modes, wb, wf)
     peak = max(np.abs(modes[key]).max() for key in ("velb", "velc"))
     if not np.isfinite(peak) or peak == 0:
         raise ValueError("No velocity signal")
@@ -95,6 +144,7 @@ def prepare(run, source, *, oblique=False, continuity=None):
     report = dict(vectors=vectors, offsets_rad=offsets, z=z, H_km_s_Mpc=H, k_Mpc_inv=target.tolist(), curvature_amplitude=scale,
                   amplitudes={key: (scale*value).tolist() for key, value in modes.items()})
     report["reader_continuity"] = checked
+    report["gravity_forecast"] = budget
     with (run / "signed_modes.json").open("x") as stream:
         json.dump(report, stream, indent=2, allow_nan=False)
 
@@ -126,6 +176,7 @@ if __name__ == "__main__":
     parser_error = args.redshift is not None and args.continuity is None
     if parser_error:
         parser.error("Native signed staging requires --continuity")
-    prepare(args.run, args.source, oblique=args.oblique, continuity=args.continuity)
+    prepare(args.run, args.source, oblique=args.oblique, continuity=args.continuity,
+            gravity=args.continuity.parent if args.redshift is not None else None)
     if args.redshift is not None:
         print(configure(args.run, Path(__file__).with_name("fdm_grafic_phase.nml"),args.redshift))

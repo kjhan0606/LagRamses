@@ -79,16 +79,20 @@ if [[ ${2:-} == --signed ]]; then
     grep -Fxq FDM_TRANSFER_TESTS_COMPLETE "$transfer/COMPLETE"
     grep -Fxq "lagCAMB $5" "$transfer/revisions.txt"
     (cd "$transfer" && sha256sum -c --status artifacts.sha256)
-    cp "$transfer/signed_z$redshift.npz" "$transfer/reader_modes.json" .
+    reports=(reader_modes.json density_frames.json coordinate_counts.json gravity_sources.json)
+    cp "$transfer/signed_z$redshift.npz" .
     cp "$transfer/revisions.txt" transfer_revisions.txt
     cp "$transfer/artifacts.sha256" transfer.sha256
-    grep -E '^[0-9a-f]{64}  reader_modes[.]json$' transfer.sha256 | sha256sum -c --status
+    for report in "${reports[@]}"; do
+        cp "$transfer/$report" .
+        awk -v name="$report" '$2==name' transfer.sha256 | sha256sum -c --status
+    done
     grep -E "^[0-9a-f]{64}  signed_z$redshift[.]npz$" transfer.sha256 | sha256sum -c --status
     schedule=$(env -u LD_LIBRARY_PATH OPENBLAS_NUM_THREADS=1 /home/kjhan/miniconda3/bin/python -B \
         tests/prepare_fdm_signed.py "$root" "signed_z$redshift.npz" --redshift "$redshift" --oblique --continuity reader_modes.json)
     template=signed.nml
     printf '%s\n' "$transfer" > transfer_path.txt
-    extra_inputs=(reader_modes.json signed_modes.json "$template" "signed_z$redshift.npz" transfer_revisions.txt transfer.sha256 transfer_path.txt)
+    extra_inputs=("${reports[@]}" signed_modes.json "$template" "signed_z$redshift.npz" transfer_revisions.txt transfer.sha256 transfer_path.txt)
 fi
 dumps=$((steps+1))
 # Periodic dumps do not consume the unreachable aout sentinel.

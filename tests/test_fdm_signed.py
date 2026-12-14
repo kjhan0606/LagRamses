@@ -83,3 +83,46 @@ class SignedReader(unittest.TestCase):
         path.write_text(json.dumps(rows))
         prepare(self.run,self.source,oblique=True,continuity=path)
         self.assertEqual(len(json.loads((self.run/'signed_modes.json').read_text())['reader_continuity']),3)
+
+    def test_grid_force_and_source_budget(self):
+        import json
+        from analyze_qumond_spherical_reference import periodic_poisson, fourth_order_force
+        from prepare_fdm_signed import gravity_response
+
+        vectors = [(1,0,0), (0,0,8), (2,-3,6)]
+        frames, counts, sources = [], [], []
+        for vector in vectors:
+            q = 2*np.pi*np.array(vector)/32
+            theta = np.einsum("i,ijkl->jkl", q, np.indices((32,)*3)) + .38
+            phi = periodic_poisson(np.cos(theta)/(4*np.pi), 1.)
+            force = fourth_order_force(phi, 1.)
+            expected = -gravity_response(vector)[:,None,None,None]*np.sin(theta)/np.linalg.norm(q)
+            np.testing.assert_allclose(force, expected, atol=2e-13)
+            k = self.k*np.linalg.norm(vector)
+            base = dict(z=49, vector=vector, k_Mpc_inv=k)
+            b, w = (np.interp(np.log(k), np.log(self.data["k_Mpc_inv"]), self.data["delta_"+species])
+                    for species in ("baryon", "fdm"))
+            frames.append(dict(**base, synchronous_baryon=b, synchronous_fdm=w))
+            for species, density in (("baryon", b+.2), ("fdm", w+.1)):
+                counts.append(dict(**base, species=species, synchronous=density, count=density-.3, status="consistent"))
+            factor = -75*(100/299792.458)**2
+            direct = factor*(.022*(b+.2)+.12*(w+.1))
+            sources.append(dict(**base, matter_sync=direct, matter_count=direct-factor*.142*.3, k2_psi=-1.e-6))
+        np.savez(self.source, **self.data)
+        (self.run/"density_frames.json").write_text(json.dumps(frames))
+        (self.run/"gravity_sources.json").write_text(json.dumps(sources))
+        path = self.run/"coordinate_counts.json"
+        for key, value in (("status", "mismatch"), ("count", 9.), ("z", 99), ("k_Mpc_inv", .4)):
+            path.write_text(json.dumps(counts[:-1]+[counts[-1] | {key: value}]))
+            with self.assertRaises((ValueError, AssertionError)):
+                prepare(self.run, self.source, oblique=True, gravity=self.run)
+            self.assertFalse((self.run/"ic").exists())
+        path.write_text(json.dumps(counts))
+        prepare(self.run, self.source, oblique=True, gravity=self.run)
+        rows = json.loads((self.run/"signed_modes.json").read_text())["gravity_forecast"]
+        self.assertEqual(len(rows), 3)
+        for row in rows:
+            self.assertAlmostEqual(row["longitudinal_minus_psi"],
+                                   row["direct_sync_minus_psi"]+row["interpolation_shift"]+row["mesh_shift"], places=17)
+            self.assertAlmostEqual(np.dot(row["vector"], row["transverse_xyz"]), 0., places=17)
+        self.assertGreater(np.linalg.norm(rows[-1]["transverse_xyz"]), 1e-12)
