@@ -62,3 +62,21 @@ class ReaderPair(unittest.TestCase):
             refinement_bounds(old,old[:-1]+[(12,9)],leaves)
         with self.assertRaises(ValueError):
             refinement_bounds(old,new,dict(leaves,unused=0))
+
+    def test_fixed_map_control(self):
+        from lcdm_g434_birth_reader import fixed_control
+        replay = fixed_control(compare(self.root))
+        self.assertFalse(replay["counts_unchanged"])
+        self.assertEqual(replay["l12_leaf_change_vs_baseline_end"],0)
+        modified = self.log
+        for (_,initial),(_,final) in zip(replay["current"]["initial_grids"], replay["current"]["final_grids"]):
+            modified = modified.replace(f"has {final:10d} grids",f"has {initial:10d} grids")
+        (self.root/"run.log").write_text(modified)
+        control = fixed_control(compare(self.root))
+        self.assertTrue(control["counts_unchanged"])
+        self.assertEqual(control["l12_leaf_change_vs_baseline_end"],-10787960)
+        for old,new in (("flagged=1724","flagged=1725"),("active_floored=0","active_floored=1"),
+                        ("eint= 4.42E-12","eint= NaN"),("level=11 step=0","level=10 step=0")):
+            (self.root/"run.log").write_text(modified.replace(old,new,1))
+            with self.assertRaises(ValueError):
+                fixed_control(compare(self.root))

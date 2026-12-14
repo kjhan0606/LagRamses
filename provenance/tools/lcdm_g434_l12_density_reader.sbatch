@@ -38,6 +38,13 @@ clock_mode=
 export RAR_COOLING_FRW_INTEGRAL=0
 clock_variant=
 zero_args=()
+fixed_build=
+if [[ "${1:-}" == --fixed-reader ]]; then
+    [[ $# == 5 && $3 == 1746560 && $4 =~ ^[1-9][0-9]*$ && $5 =~ ^[0-9a-f]{64}$ ]]
+    fixed_build=$base/builds/g434_fixed_$4
+    fixed_sha=$5
+    set -- --enclosing-z99 "$2" "$3"
+fi
 birth_build=
 if [[ "${1:-}" == --birth-reader ]]; then
     [[ $# == 5 && $3 == 1746560 && $4 =~ ^[1-9][0-9]*$ && $5 =~ ^[0-9a-f]{64}$ ]]
@@ -164,6 +171,16 @@ if [[ -n "$birth_build" ]]; then
         cmp "$build/source/patch/lagRamses/$unit.f90" <(git -C "$repo" show "$source_revision:patch/lagRamses/$unit.f90")
     done
 fi
+if [[ -n "$fixed_build" ]]; then
+    build=$fixed_build
+    run_name=lcdm_g434_l12_enclosing_z99_fixed_reader
+    executable_sha=$fixed_sha
+    test ! -e "$build/FAILED"
+    grep -Fxq G434_FIXED_BUILD_COMPLETE "$build/COMPLETE"
+    grep -Fxq "reader=$source_revision" "$build/revisions.txt"
+    cmp "$build/job.sbatch" <(git -C "$repo" show "$reader_revision:provenance/tools/lcdm_g434_fixed_build.sbatch")
+    cmp "$build/fixed_map.patch" <(git -C "$repo" show "$reader_revision:provenance/tools/g434_fixed_map.patch")
+fi
 cooling_revision=$source_revision
 if [[ -n "$clock_mode" ]]; then
     build=$clock_build
@@ -206,7 +223,7 @@ else
     grep -Fxq 'generation=complete' "$ic/COMPLETE"
     field_manifest=$ic/artifacts.sha256
 fi
-if [[ -z "$clock_mode" && -z "$birth_build" ]]; then grep -Fxq "commit $source_revision" "$build/source.txt"; fi
+if [[ -z "$clock_mode$birth_build$fixed_build" ]]; then grep -Fxq "commit $source_revision" "$build/source.txt"; fi
 free_bytes=$(df -B1 "$base" | awk 'END {print $4}')
 test "$free_bytes" -ge 536870912000
 mkdir "$root"
@@ -382,7 +399,7 @@ print(json.dumps(z.check(pathlib.Path.cwd(),zero=sys.argv[1]=="zeroz"),indent=2)
     fi
     analysis_inputs+=(lcdm_g434_headers.py header_audit.json scalar_layout.json)
 fi
-if [[ -n "$birth_build" ]]; then
+if [[ -n "$birth_build$fixed_build" ]]; then
     reference=provenance/results/lcdm_g434_enclosing_z99_1746560/reader_1746923
     (cd "$root" && printf '%s  %s\n' \
         afaa2458a64bcebdbeef98b53c252971568db1e6d64cb8e8f0d06677eff48089 effective.nml \
@@ -396,6 +413,10 @@ if [[ -n "$birth_build" ]]; then
         git -C "$repo" show "$reader_revision:provenance/tools/$name" > "$root/$name"
         analysis_inputs+=("$name")
     done
+    if [[ -n "$fixed_build" ]]; then
+        cp "$build/applied.patch" "$root/applied.patch"
+        analysis_inputs+=(applied.patch)
+    fi
     cp "$build/revisions.txt" "$root/build_revisions.txt"
     analysis_inputs+=(reference_1746923.log.gz reference_density.json build_revisions.txt)
 fi
@@ -495,6 +516,9 @@ if (( early_start )); then
     if [[ -n "$birth_build" ]]; then
         python3 -B "$root/lcdm_g434_birth_reader.py" "$root" > "$root/birth_reader_comparison.json"
         analysis_artifacts+=(birth_reader_comparison.json)
+    elif [[ -n "$fixed_build" ]]; then
+        python3 -B "$root/lcdm_g434_birth_reader.py" "$root" --fixed > "$root/fixed_reader_comparison.json"
+        analysis_artifacts+=(fixed_reader_comparison.json)
     fi
     if (( thermal )); then
         env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python3 -B "$root/lcdm_g434_thermal_pair.py" "$root" "${layout_args[@]}" "${clock_args[@]}" > "$root/thermal_pair.json"

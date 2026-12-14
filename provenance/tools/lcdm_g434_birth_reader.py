@@ -2,6 +2,7 @@
 import gzip
 import hashlib
 import json
+import math
 from pathlib import Path
 import re
 import sys
@@ -91,8 +92,42 @@ def compare(root):
                 scope="Aggregate diagnostics at log precision. No pointwise phase-space comparison.")
 
 
+def fixed_control(result):
+    """Require matched input passes and report the response without assuming stability."""
+    before, after = result["reference"], result["current"]
+    allowed = {"final_grids", "refinement_history", "fine_step_t_dt_a",
+               "coarse_step_mcons_econs_epot_ekin_eint"}
+    if set(result["changed"]) - allowed:
+        raise ValueError("Initial conditions changed in the fixed-map control")
+    def split(trace):
+        maps = trace["refinement_history"]
+        key = "source=ic_refmap_preserved "
+        first = next((i for i, row in enumerate(maps) if key in row), len(maps))
+        visits = []
+        for row in maps[first:]:
+            match = re.fullmatch(r"\[RAR_AMR_MAP\] source=ic_refmap_preserved level=(\d+) step=(\d+) "
+                                 r"active=(\d+) flagged=(\d+)", row)
+            if not match:
+                raise ValueError("Unexpected support record")
+            level, step, active, flagged = map(int, match.groups())
+            visits.append((level, step))
+        return maps[:first], visits
+    if split(before) != split(after):
+        raise ValueError("IC flags or refinement traversal changed")
+    for row in after["fine_step_t_dt_a"] + [after["coarse_step_mcons_econs_epot_ekin_eint"]]:
+        if not all(math.isfinite(float(x)) for x in row):
+            raise ValueError("Nonfinite clock or conservation diagnostic")
+    result["counts_unchanged"] = after["initial_grids"] == after["final_grids"]
+    result["l12_leaf_change_vs_baseline_end"] = 8*(after["final_grids"][-1][1]-before["final_grids"][-1][1])
+    result["scope"] += " Equal endpoint counts cannot establish identical cell locations."
+    return result
+
+
 if __name__=="__main__":
     result=compare(Path(sys.argv[1]))
+    fixed = sys.argv[2:] == ["--fixed"]
+    if fixed:
+        fixed_control(result)
     print(json.dumps(result,indent=2,allow_nan=False))
-    if result["changed"]:
+    if not fixed and result["changed"]:
         raise SystemExit("Investigate changes relative to 1746923 before enabling sources")

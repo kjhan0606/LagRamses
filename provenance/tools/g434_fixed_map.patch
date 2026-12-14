@@ -1,0 +1,15 @@
+diff --git a/patch/lagRamses/flag_utils.kjhan.f90 b/patch/lagRamses/flag_utils.kjhan.f90
+--- a/patch/lagRamses/flag_utils.kjhan.f90
++++ b/patch/lagRamses/flag_utils.kjhan.f90
+@@ -91,5 +91,8 @@
+   ! Step 4: make nexpand cubic buffers around flagged cells.
+-  do iexpand=1,nexpand(ilevel)
+-     call smooth_fine(ilevel)
+-  end do
++  ! Group 434 control. Keep initial buffers and mandatory nesting.
++  if(init .or. .not.ic_refmap_fixed .or. ivar_refine/=0)then
++     do iexpand=1,nexpand(ilevel)
++        call smooth_fine(ilevel)
++     end do
++  end if
+   if(verbose)write(*,*) ' +==> end step 4',nflag

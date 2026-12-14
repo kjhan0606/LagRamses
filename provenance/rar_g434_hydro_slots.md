@@ -345,3 +345,34 @@ checks the build revisions before recording nominal factors. The probe
 does not run the full MPI executable, interpolate rates, or measure
 thermal evolution. Both runs share the convention. A future calculation
 using local H and He in the rates needs consistent tables and units.
+
+## Isolating expansion after IC loading
+
+In job 1746923 the global L12 count increased from 7,093,624 to
+8,442,119 octs. The preserved-map records in rho_fine.kjhan.f90
+describe rank one only. Use global level summaries for the volume
+bounds. In cf884fa the fixed-map predicate retains existing children
+and flag_fine subsequently expands flagged cells. An unconditional
+change to nexpand also changes the initial refinement passes.
+
+The [control patch](tools/g434_fixed_map.patch) removes only the
+optional expansion during fixed-map updates with ivar_refine=0 after
+initialization. The mandatory nesting buffer and subcycle checks
+remain active. The production solver and the reference build stay
+unchanged. From provenance/tools run bash test_g434_fixed_map.sh
+and python3 -B -m unittest test_g434_birth_reader for software checks.
+
+The [isolated build](tools/lcdm_g434_fixed_build.sbatch) takes the full
+runner revision and uses one Grammar CPU, 32 GiB and two hours. Inspect
+the applied diff, linked binary, compile line and checksums before a
+separate reader submission. Use lcdm_g434_l12_density_reader.sbatch
+with arguments --fixed-reader RUNNER_REVISION 1746560 BUILD_JOB BINARY_SHA256.
+The eight-rank adiabatic reader inherits the 1746923 effective namelist
+and output policy above. No dumps or backups are scheduled.
+
+Inspect fixed_reader_comparison.json for matching IC flags, initial
+oct counts, density passes and particle counts before interpreting
+changes in global final counts, clocks and coarse energies. A residual
+increase would require investigating mandatory nesting or other
+refinement paths. Equal counts alone cannot establish fixed spatial
+support, force convergence or uncontaminated galaxy formation.
