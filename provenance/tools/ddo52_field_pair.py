@@ -11,6 +11,7 @@ from ddo52_hi_calibration import render_lines, spatial_kernel
 from ddo52_hi_refit import PUBLISHED_ANGLES, SYSTEMIC_KMS
 
 from ddo52_vector_response import local_projection
+from ddo52_sector_recovery import projected_curvature, sectors
 
 MODELS = ("qumond", "nfw_plus_baryons", "local_vector")
 ARCHIVE = Path(__file__).resolve().parents[1]/'results/ddo52_outer_1746240/products'
@@ -70,14 +71,18 @@ def tracer(radius, sigma, scale, core):
     return 3.2*(core+1)*np.exp(-log_den), sigma**2*t*np.exp(t-log_den)
 
 
+def responding_field(field, response):
+    median = np.median(field, axis=1, keepdims=True)
+    return median + response*(field-median)
+
+
 def streams(radii, field, drift, response):
     """Local radial balance sensitivity. No orbit solution is implied."""
     if not 0 <= response <= 1 or field.shape != (len(RINGS),64):
         raise ValueError('Invalid azimuthal response or force dimensions')
     if radii.shape != RINGS.shape or drift.shape != RINGS.shape or not np.all(np.diff(radii)>0):
         raise ValueError('Invalid radial grid')
-    median = np.median(field, axis=1, keepdims=True)
-    g = median + response*(field-median)
+    g = responding_field(field, response)
     v2 = g*radii[:,None]*M_PER_KPC/1e6 - drift[:,None]
     if not np.all(np.isfinite(v2) & (v2 > 0)):
         raise ValueError('No positive streaming solution. Do not clip failed sectors.')
@@ -114,6 +119,7 @@ def paired_signals(radii, fields, meta, matrix, width, noise, *, response, radia
     major = east*np.sin(pa)+north*np.cos(pa)
     minor = (east*np.cos(pa)-north*np.sin(pa))/np.cos(inc)
     radius, phi = np.hypot(major,minor), np.arctan2(minor,major)
+    cosine = np.divide(major, radius, out=np.zeros_like(radius), where=radius>0)
     inside = radius <= cutoff
     density, _ = tracer(radius,sigma,scale,core)
     density[~inside] = 0
@@ -124,8 +130,15 @@ def paired_signals(radii, fields, meta, matrix, width, noise, *, response, radia
         los = np.full_like(radius,SYSTEMIC_KMS)
         los[inside] = project(v,radius[inside],phi[inside],inc,radial_kms)
         signal, ratio = render_lines(density,los,sigma,velocity,width,kernel,beam,inc)
-        truth = dict(flux_ratio=ratio)
-        for key, values in [('force',field), ('streaming',v**2/radii[:,None])]:
+        circular = np.full_like(radius, SYSTEMIC_KMS)
+        circular[inside] = project(v, radius[inside], phi[inside], inc, 0.)
+        clean = sectors(radius, cosine, inc, velocity, width, None, signal)
+        truth = dict(flux_ratio=ratio,
+                     aperture_dex=projected_curvature(radius, cosine, inc, density, circular),
+                     projected_dex=projected_curvature(radius, cosine, inc, density, los),
+                     noiseless_dex={k: row['window_dex'] for k, row in clean.items()})
+        for key, values in [('force',field), ('response',responding_field(field, response)),
+                            ('streaming',v**2/radii[:,None])]:
             truth[key+'_dex'] = dict(zip(AZIMUTH_SELECTIONS,
                 [contrast(RINGS[primary], a[primary]) for a in azimuthal_medians(values)]))
         yield name, signal+noise, truth

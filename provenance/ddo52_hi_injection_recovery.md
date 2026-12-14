@@ -165,3 +165,38 @@ offsets even when the sample variance vanishes. Reuse the full-ring
 decision categories and report both controls separately. This is an
 exploratory DDO 52 diagnostic devised after inspection of the field
 solution. A claim about a galaxy population requires independent targets.
+
+## Where the sector signal changes
+
+The [generator](tools/ddo52_field_pair.py) records intermediate contrasts
+before adding noise. The [recovery code](tools/ddo52_sector_recovery.py)
+takes QUMOND minus each control at each stage, separately on the two
+sides and for positive minus negative curvature. All changes are signed
+in dex. For a given model pair and aperture, read the columns in order.
+
+| Stage | Operation relative to the previous stage |
+| --- | --- |
+| force_dex | Median inward acceleration at the three ring centres |
+| response_dex | Interpolate between the ring median and local acceleration with the assumed azimuthal response |
+| streaming_dex | Subtract the imposed pressure term from squared circular speed |
+| aperture_dex | Interpolate the azimuthal speed onto the sky and take a flux-weighted mean of deprojected speeds over finite annuli |
+| projected_dex | Add the prescribed radial flow along the line of sight before deprojection |
+| noiseless_dex | Render the broadened line with the spatial kernel and measure its centroid within the fixed channel window |
+| window_dex | Repeat on the same simulated observation with correlated noise |
+| masked_dex | Apply the mask derived from that noisy observation within the same window |
+
+For each complete path the seven increments must sum to the final
+minus initial gap within 1e-12 dex. Missing centroids invalidate only
+the affected values and adjacent increments. A masked endpoint can
+survive even when the unmasked noisy window gives a nonpositive flux.
+The clean spectrum is measured in memory. No extra FITS cube is stored.
+The decomposition depends on this order. The instrument term includes
+the finite spectral window, and the mask responds to the noise.
+
+Pressure gradients change the curvature of the smooth background too.
+For a synthetic flat circular speed V and a perturbation B to squared
+speed only at 72 arcsec, compare with the same unperturbed tracer.
+The streaming curvature increment is log10(1 + B/(V² − D72)), where
+D72 is the pressure correction in squared speed units. Comparing absolute
+curvatures before and after pressure correction does not isolate B.
+This analytic check applies to the imposed synthetic example only.

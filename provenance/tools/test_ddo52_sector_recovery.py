@@ -45,3 +45,35 @@ class SectorRecovery(unittest.TestCase):
         row = stacked_speed(np.array([10.,20.]),np.array([2.,1.]),
                             np.array([[-.5],[3.]]),np.array([.5]),np.ones((2,1)))
         self.assertAlmostEqual(row['speed_kms'],50)
+
+    def test_clean_window_and_projection(self):
+        from ddo52_sector_recovery import projected_curvature
+        clean = sectors(self.radius, self.cosine, self.inc, SYSTEMIC_KMS+self.offset,
+                        np.ones(201), None, self.flux)
+        los = SYSTEMIC_KMS + np.array([[32,36,32],[-32,-28,-32]])
+        resolved = projected_curvature(self.radius, self.cosine, self.inc,
+                                       np.ones_like(self.radius), los)
+        for side in resolved:
+            self.assertAlmostEqual(resolved[side], clean[side]['window_dex'])
+            self.assertNotIn('masked_dex', clean[side])
+        density = np.ones_like(self.radius)
+        density[1,2] = 0
+        missing = projected_curvature(self.radius, self.cosine, self.inc, density, los)
+        self.assertIsNone(missing['negative_major_axis'])
+        self.assertEqual(missing['positive_major_axis'], resolved['positive_major_axis'])
+
+    def test_stage_accounting(self):
+        from ddo52_sector_recovery import STAGES, SHIFTS, SIDES, compare
+        reports = {name: {side: {k: scale*sign*i*i for i,k in enumerate(STAGES)}
+                          for side,sign in SIDES.items()}
+                   for name,scale in [('qumond', 0.002), ('local_vector', 0.001)]}
+        result = compare(reports, 'local_vector')
+        both = result['positive_minus_negative']
+        for i,k in enumerate(SHIFTS):
+            self.assertAlmostEqual(both[k], 0.002*(2*i+1))
+        self.assertAlmostEqual(both['net_shift_dex'], 0.098)
+        reports['qumond']['negative_major_axis']['window_dex'] = None
+        partial = compare(reports, 'local_vector')['positive_minus_negative']
+        self.assertIsNone(partial['noise_shift_dex'])
+        self.assertIsNone(partial['mask_shift_dex'])
+        self.assertEqual(partial['net_shift_dex'], both['net_shift_dex'])

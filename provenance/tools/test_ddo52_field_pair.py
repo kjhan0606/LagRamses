@@ -41,9 +41,9 @@ class FieldPairTest(unittest.TestCase):
         meta = dict(shape=(91,129,129),channel_velocity_km_s=v,beam_arcsec=[12,7],
                     beam_pa_deg=73,centre_zero_based=[64,64])
         noise = np.random.default_rng(15).normal(0,0.0005,meta['shape']).astype('f4')
-        def run():
+        def run(response=1):
             return list(paired_signals(radii,fields,meta,np.diag([-5.,5.]),np.full_like(v,2),
-                                       noise,response=1,radial_kms=0))
+                                       noise,response=response,radial_kms=0))
         a,b,local = run()
         np.testing.assert_array_equal(local[1],a[1])
         np.testing.assert_array_equal(a[1],b[1])
@@ -51,6 +51,22 @@ class FieldPairTest(unittest.TestCase):
         c,d,_ = run()
         self.assertGreater(c[2]['force_dex']['positive_major_axis'],0)
         self.assertLess(c[2]['force_dex']['negative_major_axis'],0)
+        self.assertEqual(c[2]['aperture_dex'], c[2]['projected_dex'])
+        suppressed = run(0)[0][2]
+        self.assertEqual(suppressed['force_dex'], c[2]['force_dex'])
+        for side in ('positive_major_axis', 'negative_major_axis'):
+            self.assertAlmostEqual(c[2]['response_dex'][side], c[2]['force_dex'][side])
+            # Subtract the unperturbed curvature since pressure varies with radius.
+            drift72 = tracer(np.array([72.]), 8., 77., 1.2)[1][0]
+            sign = 1 if side == 'positive_major_axis' else -1
+            # Median of the 11 samples at angles -5 through +5 times pi/32.
+            bump = sign*160*np.cos(3*np.pi/32)
+            expected = np.log10(1+bump/(1600-drift72))
+            self.assertAlmostEqual(c[2]['streaming_dex'][side]-d[2]['streaming_dex'][side],
+                                   expected)
+            self.assertAlmostEqual(suppressed['response_dex'][side], 0.)
+            self.assertAlmostEqual(suppressed['streaming_dex'][side],
+                                   suppressed['streaming_dex']['full_ring'])
         np.testing.assert_array_equal(b[1],d[1])
         self.assertGreater(np.max(abs(c[1]-d[1])),1e-6)
 
