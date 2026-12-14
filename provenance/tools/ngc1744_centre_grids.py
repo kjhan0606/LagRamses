@@ -5,6 +5,7 @@ import json
 import math
 from pathlib import Path
 
+from ngc1744_matching import match_report
 from ngc1744_centres import CASES, beam_comparison, experiment, subtract, write_csv
 from ngc1744_rar import GRIDS, sha256
 
@@ -56,6 +57,7 @@ def repeat(base, gas, output, beams):
         experiment(None,gas,root,ml=None,star_height=star,gas_height=hi,baseline=base,box_scale=scale)
         check_grid(root,GRIDS[scale],reference)
         beam_comparison(gas,root,beams)
+    match_report(dict(zip(("base","fine","wide"),roots,strict=True)),CASES,output)
     for file,count in (("bends_dex.csv",108),("opposite_m_s2.csv",18),("beam_changes.csv",108)):
         tables = []
         for root in roots:

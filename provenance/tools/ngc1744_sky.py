@@ -5,6 +5,7 @@ import json
 import math
 from pathlib import Path
 
+from ngc1744_matching import match_report
 from ngc1744_centres import CASES, beam_comparison, experiment, subtract, write_csv
 from ngc1744_centre_grids import check_grid, GRIDS
 from ngc1744_sky_margin import forecast
@@ -59,6 +60,7 @@ def sweep(light,gas,output,beams,**physics):
             if (meta["fill"],meta["sky_sigma"],meta["ml"]) != (fill,sigma,physics["ml"]):
                 raise ValueError("Unexpected stellar calibration")
         beam_comparison(gas,root,beams)
+    match_report({name:output/name for name in SETTINGS},CASES,output)
     cases = {}
     for name in SETTINGS:
         with (output/name/"beam_cases.csv").open(newline="") as stream:

@@ -7,6 +7,7 @@ from types import SimpleNamespace
 
 import numpy as np
 
+from ngc1744_matching import match_report
 from ngc1744_forces import run, write_csv
 from ngc1744_source import prepare
 from ngc1744_rar import RADII, features, subtract
@@ -105,6 +106,7 @@ def experiment(light, gas, output, *, ml, star_height, gas_height, baseline=None
         group = budgets if key=="gas" else budgets[:3]
         np.testing.assert_allclose([r[key] for r in group],group[0][key],rtol=1e-11,atol=0)
     common = ("morphology","inner_kpc","middle_kpc","outer_kpc")
+    match_report({"base":output},CASES,output)
     write_csv(output/"budgets.csv",budgets)
     write_csv(output/"bends_dex.csv",list(differences(bends,"gap_nfw_dex",common+("sector","frame"))))
     write_csv(output/"opposite_m_s2.csv",list(differences(sides,"excess_over_nfw_m_s2",common)))

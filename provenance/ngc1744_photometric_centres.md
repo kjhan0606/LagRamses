@@ -253,3 +253,38 @@ the two separation lengths measures only the radial part to first order.
 The 11.95 arcsec catalogue centre separation concerns two fixed origins.
 Neither the signed nor the redistributed mass centroid defines a new
 dynamical centre. No signed mass enters a gravity solve.
+
+## Can opposite directions qualify as equal-acceleration pairs?
+
+The centre, grid and sky runners write ray_matching.csv from the
+intrinsic force samples before beam mixing. Keep all nine overlapping
+triplets, both stellar representations, and both acceleration frames.
+Each row spans four centre cases, twelve centre and grid combinations,
+or twenty-four centre and photometry combinations, respectively.
+The grid and photometry sweeps do not form a full Cartesian product.
+
+At each of three radii compare eleven paired rays separated by pi.
+Take the maximum absolute log10 difference of the two inward Newtonian
+baryon accelerations over all 33 pairs. A nonpositive sample invalidates
+the entire setting. Report the passing counts and require every setting
+to pass for the all-matched flag. The two pilot tolerances of 0.03 and
+0.05 dex probe sensitivity. Never select the tolerance, frame, or
+stellar representation by the resulting gravity contrast.
+
+Equal sector means can hide large differences of individual rays.
+Even equal means do not imply equal means after a nonlinear mapping.
+Apply the empirical scalar RAR to each positive radial acceleration
+before averaging the opposite-side difference and taking the same
+three-ring bend as in odd.csv. For the centred spherical halo the
+Newtonian halo contribution cancels. For each valid setting check
+
+    bend(QUMOND − NFW) = bend(QUMOND − empirical) + bend(empirical − baryons).
+
+The second term measures how much of the gap a local scalar relation
+alone predicts. The first term can include interpolation-function
+differences and projection effects. The empirical extension to local
+rays is a diagnostic assumption. A surviving residual does not uniquely
+measure nonlocal gravity. The extrema in the table can come from
+different settings and cannot be added. A constant frame acceleration
+cancels from the linear bend but can change matching and the nonlinear
+control. Arithmetic sign agreement carries no significance level.
