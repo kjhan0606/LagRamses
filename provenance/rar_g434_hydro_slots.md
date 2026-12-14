@@ -291,3 +291,33 @@ The energy difference includes the metal switch and composition together.
 A matched metal-enabled control with the same hydrogen abundance would
 be needed to attribute a thermal difference to pre-enrichment alone.
 No live-source or primordial validation follows from a passing reader.
+
+### Matched zero-metal cooling control
+
+Use `--clock-integrated-zeroz` with the same five arguments as
+`--clock-integrated-lowz`. Both require the same completed metal-disabled
+integrated control. The new zero-Z case explicitly supplies Z=O=0,
+H=0.75 and He=0.25, with metal transport enabled and no star formation.
+The inventory rejects even a 1e-50 fallback in either zero field.
+This composition tests cooling only. The stellar yield bracket still
+rejects Z=0. The old 0.76/0.24 primordial reader remains separate.
+
+After both jobs complete, run
+`python3 -B provenance/tools/lcdm_g434_lowz_pair.py ZERO_ROOT LOW_ROOT`
+in scheduled analysis. The comparison verifies the two file manifests,
+common executable, control and initial density, matching integrated
+time intervals and all 16 cooling calls. It subtracts the two original
+per-call energy budgets directly, avoiding cancellation from subtraction
+of large differences relative to a third run. The zero-Z versus metal-off
+leg also changes passive layout and explicit H/He, so that leg alone
+cannot isolate a physical cooling effect.
+
+In the original equilibrium branch with dust disabled,
+patch/cuRamses/cooling_fine.kjhan.f90 at 423a03b lines 296–314 and
+490–492 passes total Z divided by 0.02 to solve_cooling. The tabulated
+branch in patch/cuRamses/cooling_module.f90 at d6a7f13 lines 609–622
+scales a single metal term with that argument. The matched contrast
+measures sensitivity to replacing a small helium fraction with the same
+mass of oxygen at fixed hydrogen abundance. An oxygen-specific atomic
+cooling rate cannot be inferred. The two staged cases together add
+5,453,977,920 bytes of passive fields, excluding logs and executables.

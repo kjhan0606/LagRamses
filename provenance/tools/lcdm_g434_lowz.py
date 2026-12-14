@@ -22,6 +22,11 @@ def fractions(z=2.**-26):
     return stored
 
 
+def reader_fields(zero=False):
+    # Only used with star formation and sinks off. Keep zero outside fractions().
+    return {1:0.,2:.75,3:.25,6:0.} if zero else fractions()
+
+
 def storage():
     geometry = json.loads((ARCHIVE/"measured/geometry_z99.json").read_text())
     total = 0
@@ -31,11 +36,11 @@ def storage():
     return total*len(fractions())
 
 
-def check(root):
+def check(root, *, zero=False):
     layout = scalar_layout((root/"effective.nml").read_text())
     if layout["metal_slot"]!=6 or layout["mask_slot"]!=18:
         raise ValueError("Expected separate metal and mask slots")
-    fields = fractions()
+    fields = reader_fields(zero)
     expected = {f"ic_pvar_{slot:05d}" for slot in (*fields,13)}
     size = 0
     for level in LEVELS:
@@ -47,11 +52,11 @@ def check(root):
             raise ValueError("Incorrect mask source")
         uniform_files(folder,fields,check=True)
         size += sum((folder/f"ic_pvar_{slot:05d}").stat().st_size for slot in fields)
-    return dict(scope="oxygen-only sensitivity, fixed reader without live sources",
+    return dict(scope="fixed reader without live sources",zero_control=zero,
                 passive_fractions=fields,mask_slot=18,bytes_written=size)
 
 
-def prepare(root, source):
+def prepare(root, source, *, zero=False):
     manifest = ARCHIVE/"reader_1746923/selected_inputs.sha256"
     if (root/"selected_inputs.sha256").read_bytes()!=manifest.read_bytes():
         raise ValueError("Unexpected Group 434 inputs")
@@ -65,8 +70,8 @@ def prepare(root, source):
             raise ValueError("Changed input "+name)
     stage(root,source)
     for level in LEVELS:
-        uniform_files(root/f"ic{level}",fractions())
-    report = check(root)
+        uniform_files(root/f"ic{level}",reader_fields(zero))
+    report = check(root,zero=zero)
     if report["bytes_written"]!=storage():
         raise ValueError("Unexpected staging size")
     return report
@@ -76,13 +81,14 @@ if __name__=="__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root",type=Path,nargs="?")
     parser.add_argument("--source",type=Path)
+    parser.add_argument("--zero",action="store_true")
     args = parser.parse_args()
     if args.root is None:
         if args.source:
             parser.error("Missing new run directory")
-        print(json.dumps(dict(bytes_per_run=storage(),passive_fractions=fractions())))
+        print(json.dumps(dict(bytes_per_run=storage(),passive_fractions=reader_fields(args.zero))))
     elif args.source:
-        print(json.dumps(prepare(args.root,args.source),indent=2))
+        print(json.dumps(prepare(args.root,args.source,zero=args.zero),indent=2))
     else:
-        print(json.dumps(check(args.root),indent=2))
+        print(json.dumps(check(args.root,zero=args.zero),indent=2))
         verify((args.root/"run.log").read_text(),enriched=True)

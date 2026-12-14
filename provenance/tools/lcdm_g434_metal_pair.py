@@ -35,7 +35,9 @@ def cooling_mesh(calls):
     return counts
 
 
-def inventory(log, metal, leaves, primordial=False, *, live_leaves=None, lowz=False):
+def inventory(log, metal, leaves, primordial=False, *, live_leaves=None, lowz=False, zero=False):
+    if zero and not lowz:
+        raise ValueError("Zero control requires explicit composition fields")
     if live_leaves is None:
         live_leaves = leaves
     # diag_eint.f90 writes 3 header values, 18 hydro integrals and 12 counts/masses.
@@ -71,21 +73,23 @@ def inventory(log, metal, leaves, primordial=False, *, live_leaves=None, lowz=Fa
     elements = [mass/before[3] for mass in before[9:20]] if metal else None
     composition_check = None
     if lowz:
-        from lcdm_g434_lowz import fractions
+        from lcdm_g434_lowz import reader_fields
         if not metal or primordial:
             raise ValueError("Low-Z inventory requires a separate metal run")
-        target = fractions()
+        target = reader_fields(zero)
         # Oxygen alone carries the entire heavy-element mass. Scale the
         # tolerance to the abundance itself, never to the total gas mass.
         actual = {1:fraction,2:elements[0],3:elements[1],6:elements[4]}
-        residual = {k:actual[k]/target[k]-1 for k in target}
+        if any(actual[k]!=0 for k in target if target[k]==0):
+            raise ValueError("Nonzero Z or O in explicit zero control")
+        residual = {k:actual[k]/target[k]-1 for k in target if target[k]}
         heavy = math.fsum(elements[2:])
         closure = math.fsum([elements[0],elements[1],fraction])-1
         if (any(abs(x)>1.e-8 for x in residual.values()) or abs(closure)>1.e-8
                 or any(x!=0 for i,x in enumerate(elements[2:],2) if i!=4)
                 or not math.isclose(heavy,fraction,rel_tol=1.e-10)):
             raise ValueError("Low-Z inventory fails Z, H, He or oxygen closure")
-        composition_check = dict(relative_errors_by_passive_slot=residual,
+        composition_check = dict(zero_control=zero,relative_errors_by_passive_slot=residual,
                                  h_he_z_minus_one=closure,heavy_minus_z=heavy-fraction,
                                  oxygen_mass_code=before[13],metal_mass_code=before[8])
     if primordial:
@@ -231,7 +235,7 @@ def matched_clock(root, reference):
     return "integrated"
 
 
-def report(root, reference=None, *, primordial=False, lowz=False):
+def report(root, reference=None, *, primordial=False, lowz=False, zero=False):
     def load(folder,name):
         return json.loads((folder/name).read_text())
     log = (root/"run.log").read_text()
@@ -243,7 +247,7 @@ def report(root, reference=None, *, primordial=False, lowz=False):
     calls = load(root,"density_floor_summary.json")["thermal"]["budget"]["calls"]
     live = cooling_mesh(calls)
     result = dict(inventory=inventory(log,reference is not None,leaves,primordial,
-                                      live_leaves=sum(live.values()),lowz=lowz),
+                                      live_leaves=sum(live.values()),lowz=lowz,zero=zero),
                   fine_steps=clocks(log),initial_dm_by_rank=initial_particles(log,leaves),
                   cooling_leaves_by_level=live,initial_leaves=leaves)
     result["base_energy"] = base_energy_check(result["inventory"],calls,live[8])
@@ -272,7 +276,7 @@ def report(root, reference=None, *, primordial=False, lowz=False):
         result["thermal"] = difference(*(load(d,"density_floor_summary.json")["thermal"]
                                          for d in (reference,root)))
         if lowz:
-            result["thermal"]["sign"] = "oxygen-only low-Z minus metal-disabled thermal control"
+            result["thermal"]["sign"] = ("zero-Z" if zero else "oxygen-only low-Z")+" minus metal-disabled thermal control"
     return result
 
 
@@ -318,8 +322,11 @@ if __name__=="__main__":
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--primordial",action="store_true")
     modes.add_argument("--lowz",action="store_true")
+    parser.add_argument("--zero",action="store_true")
     parser.add_argument("--metal-control",type=Path)
     args = parser.parse_args()
+    if args.zero and not args.lowz:
+        parser.error("--zero requires --lowz")
     if args.primordial and args.control is None:
         parser.error("Primordial mode requires a thermal control")
     if args.metal_control is not None:
@@ -327,5 +334,5 @@ if __name__=="__main__":
             parser.error("Three-way comparison requires --primordial")
         result = composition(args.control,args.metal_control,args.root)
     else:
-        result = report(args.root,args.control,primordial=args.primordial,lowz=args.lowz)
+        result = report(args.root,args.control,primordial=args.primordial,lowz=args.lowz,zero=args.zero)
     print(json.dumps(result,indent=2,allow_nan=False))
