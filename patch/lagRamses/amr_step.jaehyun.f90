@@ -63,6 +63,11 @@ recursive subroutine amr_step(ilevel,icount)
   logical,save::first_step=.true.
   integer:: info
   real(dp) :: bimond_epot_before
+  ! Local to each recursive invocation. Timesteps are read only.
+  real(dp) :: fdm_clock_start,fdm_clock_used,fdm_clock_cfl,fdm_clock_gas
+  integer :: fdm_clock_status,fdm_clock_children
+  character(len=8) :: fdm_clock_env
+  logical :: fdm_clock_log
 #ifdef SNRT
   real(dp) :: snrt_step_start_proper
 #endif
@@ -491,6 +496,17 @@ recursive subroutine amr_step(ilevel,icount)
   ! Gravity update
   !---------------
   advance_uniform_wave=.false.
+  fdm_clock_log=.false.
+  if(use_fdm.and.hydro.and..not.static.and.myid==1)then
+     fdm_clock_env=''
+     call get_environment_variable('RAR_FDM_CLOCK',fdm_clock_env,status=fdm_clock_status)
+     fdm_clock_log=fdm_clock_status==0.and.trim(fdm_clock_env)=='1'
+  endif
+  if(fdm_clock_log)then
+     fdm_clock_start=t
+     fdm_clock_used=-1d0
+     fdm_clock_children=0
+  endif
   if(poisson)then
      call timer('poisson','start')
 
@@ -749,7 +765,10 @@ recursive subroutine amr_step(ilevel,icount)
      ! above. For a uniform wave without particles the CFL step is final
      ! after newdt_fine. A subcycled parent can still be retimed by children.
      advance_uniform_wave=use_fdm.and.levelmin==nlevelmax.and..not.pic.and..not.fdm_use_hjm
-     if(use_fdm.and..not.advance_uniform_wave) call fdm_step(ilevel)
+     if(use_fdm.and..not.advance_uniform_wave)then
+        if(fdm_clock_log)fdm_clock_used=dtnew(ilevel)
+        call fdm_step(ilevel)
+     endif
 
      if(pic)then
 
@@ -840,7 +859,9 @@ recursive subroutine amr_step(ilevel,icount)
      dtnew(ilevel)=MIN(dtnew(ilevel-1)/real(nsubcycle(ilevel-1)),dtnew(ilevel))
   end if
 
+  if(fdm_clock_log)fdm_clock_cfl=dtnew(ilevel)
   if(advance_uniform_wave)then
+     if(fdm_clock_log)fdm_clock_used=dtnew(ilevel)
      call fdm_step(ilevel)
      call timer('courant','start')
   end if
@@ -885,6 +906,7 @@ recursive subroutine amr_step(ilevel,icount)
   endif
   if(ilevel<nlevelmax)then
      if(numbtot(1,ilevel+1)>0)then
+        if(fdm_clock_log)fdm_clock_children=nsubcycle(ilevel)
         if(nsubcycle(ilevel)==2)then
            call amr_step(ilevel+1,1)
            call amr_step(ilevel+1,2)
@@ -955,7 +977,13 @@ recursive subroutine amr_step(ilevel,icount)
      ! waiting until post-hydro dust growth would transport stale abundances.
      call chimes_prepare_level(ilevel,.true.)
 #endif
+     if(fdm_clock_log)fdm_clock_gas=dtnew(ilevel)
      call godunov_fine(ilevel)
+     if(fdm_clock_log)then
+        write(*,'(A,1X,5(I0,1X),5(ES25.16E3,1X))') 'RAR_FDM_CLOCK_V1', &
+             nstep_coarse,ilevel,icount,fdm_clock_children,merge(1,0,fdm_use_hjm.and.ilevel<fdm_first_wave_level), &
+             fdm_clock_start,t,fdm_clock_used,fdm_clock_cfl,fdm_clock_gas
+     endif
 #ifdef HYDRO_CUDA
      ! Free hydro mesh from GPU after godunov_fine
      if(gpu_hydro) call cuda_mesh_free_c()

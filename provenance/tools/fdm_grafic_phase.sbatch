@@ -53,7 +53,7 @@ root=$base/runs/fdm_grafic_phase_${SLURM_JOB_ID:?}
 mkdir "$root"
 trap 'touch "$root/FAILED"' ERR
 cd "$root"
-git -C "$repo" archive "$revision" tests/{fdm_grafic_phase.nml,prepare_fdm_grafic_phase.py,check_fdm_grafic_phase.py,check_grafic_zoom_reader.py,check_fdm_first_force.py,check_fdm_wave_step.py} \
+git -C "$repo" archive "$revision" tests/{fdm_grafic_phase.nml,prepare_fdm_grafic_phase.py,check_fdm_grafic_phase.py,check_grafic_zoom_reader.py,check_fdm_first_force.py,check_fdm_wave_step.py,check_fdm_clock.py} \
     provenance/tools/{analyze_qumond_spherical_reference.py,fdm_phase_velocity_response.py} | tar -xf -
 cp "$0" job.sbatch
 printf '%s\n' "$revision" > analysis_revision.txt
@@ -84,7 +84,9 @@ export I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
 unset RAR_QUMOND_STAGE_HISTORY RAR_QUMOND_COMPOSITE_PUBLISH RAR_QUMOND_COMPOSITE_EVOLVE RAR_QUMOND_COMPOSITE_REGRID
 python=/home/kjhan/miniconda3/bin/python
+unset RAR_FDM_CLOCK
 if (( rebuild )); then
+    export RAR_FDM_CLOCK=1
     test "$free_bytes" -gt 2147483648
     test "${SLURM_MEM_PER_NODE:?}" -ge 8192
     echo 'isolated CPU build, reserve 2 GiB including diagnostics' >> output_policy.txt
@@ -127,6 +129,10 @@ env -u LD_LIBRARY_PATH "$python" -B tests/check_fdm_grafic_phase.py "$root" 1e-2
 if (( steps )); then
     env -u LD_LIBRARY_PATH "$python" -B tests/check_fdm_wave_step.py "$root" > wave_step.json
     results+=(wave_step.json)
+    if (( rebuild )); then
+        env -u LD_LIBRARY_PATH "$python" -B tests/check_fdm_clock.py run.log --levelmin 5 --steps "$steps" > clock.json
+        results+=(clock.json)
+    fi
 fi
 sha256sum -c --status inputs.sha256
 sha256sum "${results[@]}" > results.sha256

@@ -167,3 +167,35 @@ mixed-level, HJM and particle runs still need independent clock checks.
 The [synthetic cases](../tests/test_rar_zoom_source.py) exercise both
 storage conventions and the separation of the two source grids.
 No evolved FDM galaxy is measured here.
+
+### Checking subcycled FDM and gas intervals
+
+Set `RAR_FDM_CLOCK=1` for a nonstatic FDM hydro run. Rank one emits a
+record after each returning Godunov call. Each recursive invocation
+retains the global start time, the interval supplied to fdm_step, the
+new CFL interval after the parent cap and the interval supplied to
+Godunov after child recursion. The record also includes the global end
+time, coarse step, level, subcycle index, number of child calls and
+whether the level uses HJM. This diagnostic leaves solver order intact.
+
+Use the [clock checker](../tests/check_fdm_clock.py) on a completed log.
+
+    python tests/check_fdm_clock.py run.log --levelmin 5 --steps 1
+
+For a continuation supply the initial coarse step with `--start`.
+Count completed coarse steps only. The driver can terminate inside
+update_time before returning to Godunov. The checker reconstructs the
+tree in postorder, requires child intervals to tile the parent and
+checks the simulation clock t in code units at the deepest active
+level. A per-call FDM versus gas discrepancy above relative tolerance
+1e-13 fails the test even when the accumulated intervals agree. The
+level totals apply only to intervals when that level was active.
+
+The rebuilt uniform force fixture runs this check alongside the
+independent endpoint wave replay. The archived binary predates the
+diagnostic. The driver log measures the requested intervals. It cannot
+establish that each solver applied them internally, that coarse-fine
+fluxes match, that MPI ranks agree or that the kick potential is
+time-centred. The [fabricated trees](../tests/test_fdm_clock.py) cover
+unequal child intervals, changing refinement depth, lag cancellation
+and incomplete records. Native multilevel clock validation remains open.
