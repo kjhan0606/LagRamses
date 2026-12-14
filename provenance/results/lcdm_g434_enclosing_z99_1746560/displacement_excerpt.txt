@@ -1,0 +1,54 @@
+lcdm_g434_multifluid_l12_enclosing_1596136
+ - Domain will be shifted by (-50, 119, 10)
+zstart = 49
+use_2LPT = no
+sigma_8 = 0.825072
+transfer_file = ../200/transfer_z49.dat
+22:50:37 | info    | Loading white noise from file 'wnoise_0008.bin'...
+22:50:38 | info    | Loading white noise from file 'wnoise_0009.bin'...
+22:50:40 | info    | Loading white noise from file 'wnoise_0010.bin'...
+22:50:48 | info    | Loading white noise from file 'wnoise_0011.bin'...
+22:51:24 | info    | Loading white noise from file 'wnoise_0012.bin'...
+22:58:57 | info    | max. x-displacement of HR particles is 13.351467 [mean dx]
+23:00:35 | info    | max. y-displacement of HR particles is 15.578405 [mean dx]
+23:02:21 | info    | max. z-displacement of HR particles is 18.621846 [mean dx]
+{
+  "camb_version": "1.6.5",
+  "sampling_per_log": 200,
+  "requested_kmax_Mpc_inv": 1024.0,
+  "first_k_h_Mpc": 1.0489645319466945e-05,
+  "last_k_h_Mpc": 1525.19580078125,
+  "rows": 1748,
+  "redshift": 49.0,
+  "sigma8_z0": 0.8252606482976198,
+  "cosmology": "Omega_m=.315 Omega_b=.0493017 h=.6736 As=2.1e-9 ns=.965 mnu=0 nnu=3.046",
+  "accuracy": "CAMB defaults",
+  "scope": "GR comparison; not MOND and not convergence validated"
+}
+lcdm_g434_enclosing_z99_1746560
+ - Domain will be shifted by (-50, 119, 10)
+zstart = 99
+use_2LPT = no
+sigma_8 = 0.825072
+transfer_file = ../200/transfer_z99.dat
+16:40:53 | info    | Loading white noise from file 'wnoise_0008.bin'...
+16:40:55 | info    | Loading white noise from file 'wnoise_0009.bin'...
+16:40:57 | info    | Loading white noise from file 'wnoise_0010.bin'...
+16:41:05 | info    | Loading white noise from file 'wnoise_0011.bin'...
+16:41:41 | info    | Loading white noise from file 'wnoise_0012.bin'...
+16:49:56 | info    | max. x-displacement of HR particles is 6.817362 [mean dx]
+16:51:40 | info    | max. y-displacement of HR particles is 7.954323 [mean dx]
+16:53:33 | info    | max. z-displacement of HR particles is 9.507080 [mean dx]
+{
+  "camb_version": "1.6.5",
+  "sampling_per_log": 200,
+  "requested_kmax_Mpc_inv": 1024.0,
+  "first_k_h_Mpc": 1.0489645319466945e-05,
+  "last_k_h_Mpc": 1525.19580078125,
+  "rows": 1748,
+  "redshift": 99.0,
+  "sigma8_z0": 0.8252606482976198,
+  "cosmology": "Omega_m=.315 Omega_b=.0493017 h=.6736 As=2.1e-9 ns=.965 mnu=0 nnu=3.046",
+  "accuracy": "CAMB defaults",
+  "scope": "GR comparison; not MOND and not convergence validated"
+}
