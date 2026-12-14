@@ -21,8 +21,17 @@ products=(resolution_rings.csv resolution_gaps.csv resolution_summary.json)
 program='Fixed 64 kpc periodic box, same mass maps and halo family on 128/256/512 meshes'
 complete=DDO52_FORCE_GRID_COMPLETE
 suffix=force_grid
+extra=()
 case "${2:-}" in
     "") ;;
+    --vector-grid)
+        options=(--vector-grid)
+        extra=(provenance/results/ddo52_vector_1746290/curvature.csv)
+        products=(vector_grid.csv vector_drift.csv "${extra[@]}")
+        program='Fixed 64 kpc box, three meshes and three angular samplings for both H I maps'
+        complete=DDO52_VECTOR_GRID_COMPLETE
+        suffix=vector_grid
+        ;;
     --photometry)
         options=(--photometry)
         products=(photometry_rings.csv photometry_gaps.csv)
@@ -73,7 +82,7 @@ printf '%s\n' "$program" \
     "free_bytes=$free" > output_policy.txt
 git -C "$repo" archive "$revision" provenance/tools provenance/results/ddo52_disc_map_20261203 \
     provenance/results/ddo52_stellar_source_20261203/{summary.json,stellar_annuli.csv} \
-    provenance/results/rar_feature_sample_20261203/ddo52_maps.json | tar -xf -
+    provenance/results/rar_feature_sample_20261203/ddo52_maps.json "${extra[@]}" | tar -xf -
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
 srun --ntasks=1 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B \
     provenance/tools/ddo52_force_resolution.py "$root" "${options[@]}" > analysis.log

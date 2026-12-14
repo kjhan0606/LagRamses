@@ -122,12 +122,12 @@ def check_units(output, source):
             raise ValueError(f"Snapshot has wrong {key} in {output}")
 
 
-def disc_plane_force_components(force, radius_kpc, source):
+def disc_plane_force_components(force, radius_kpc, source, *, nphi=64):
     cells = force.shape[1]
     extent = radius_kpc * KPC_CM / source["unit_length_cm"]
     if np.any(extent <= 0) or np.any(extent + 1 / cells >= 0.5):
         raise ValueError("Observation radii leave the sampled domain")
-    angle = 2 * np.pi * np.arange(64) / 64
+    angle = 2 * np.pi * np.arange(nphi) / nphi
     x, y = np.cos(angle), np.sin(angle)
     origin = (cells - 1) / 2
     xi = origin + cells * extent[:, None] * x

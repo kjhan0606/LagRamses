@@ -458,6 +458,8 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path, help="Run directory or new bridge JSON file")
     actions = parser.add_mutually_exclusive_group()
     actions.add_argument("--bridge", type=Path, nargs=2, metavar=("COMPILED_RUN", "REFERENCE_RUN"))
+    actions.add_argument("--vector-grid", action="store_true",
+                         help="Separate mesh and angular sampling effects on the local vector control")
     actions.add_argument("--photometry", action="store_true", help="Hold the mesh fixed and vary stellar light")
     actions.add_argument("--box-sensitivity", action="store_true",
                          help="Keep the physical cell width fixed and enlarge the periodic box")
@@ -470,6 +472,9 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.bridge:
         bridge(*args.bridge, args.output)
+    elif args.vector_grid:
+        from ddo52_vector_grid import run
+        run(args.output, source_inputs(), mass_map)
     elif args.photometry:
         photometry_profiles(args.output)
     elif args.box_sensitivity:
