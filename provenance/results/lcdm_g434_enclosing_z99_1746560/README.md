@@ -277,3 +277,40 @@ streaming. Empty stellar bins retain null diagnostics. Measure force
 convergence separately at each science radius. The [synthetic checks](../../tools/test_zoom_disc_particles.py)
 exercise periodic wrapping, inclination, unequal masses, angular
 cancellation, slab selection and chunk boundaries.
+
+### Matched RAR measurements after the force solves
+
+For a fixed stellar and gas distribution, sample six distinct snapshots
+using [the ring reader](../../tools/rar_zoom_ring_forces.py). Pass the
+resulting JSON pairs in coarse, fine order to
+[rar_zoom_matched_rar.py](../../tools/rar_zoom_matched_rar.py) with
+`--baryon` for Newtonian baryons, `--qumond` for the field solution,
+and `--halo` for the total Newtonian field with CDM. Supply a new output
+JSON path. Verify the mass maps, gravity switches and halo provenance
+against the solve inputs separately. Ring geometry and report hashes
+cannot establish that the baryons were identical. Independently evolved
+galaxies generally require separate baryon maps.
+
+At each midplane radius let B be the median inward acceleration from
+Newtonian baryons. Use the descriptive reference F(B) = B / [1 −
+exp(−√(B/g†))], with g† = 1.2 × 10⁻¹⁰ m s⁻². The residual for model M
+is log₁₀[g_M/F(B)]. The measured field g_M comes from the simulation.
+The same logarithmic radial interpolation used by the pilot measures
+a local bend in this residual. A radius-independent multiplicative
+change in g_M shifts the residual while leaving the bend unchanged.
+
+Cross the two resolutions of each total field with both resolutions of
+B, keeping the chosen mesh fixed throughout a radial triplet. The
+QUMOND minus halo difference cancels F(B) at each radius. Its four
+resolution combinations therefore vary the two total fields only.
+The code cross-checks that difference against the direct force contrast.
+The spread describes mesh sensitivity and has no confidence level.
+Check the centre overlap and cell width flags before interpreting sign
+persistence. Nonpositive inward forces remain signed in the output and
+invalidate the corresponding logarithms. Off-plane samples are counted
+and excluded. These are gravitational circular-force diagnostics.
+Comparison to observed gas rotation still requires kinematic modelling.
+
+The [tests](../../../tests/test_zoom_matched_rar.py) use synthetic profiles
+and harmonic fields stored in miniature HDF5 meshes. No late Group 434
+galaxy or measured RAR follows from these tests.
