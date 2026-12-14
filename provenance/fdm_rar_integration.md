@@ -342,3 +342,38 @@ constructs the oblique potential using the discrete eigenvalues,
 checks the negative y component and rejects a changed mode direction.
 The extra mode leaves the box, epoch, and one-dump policy unchanged.
 A scheduled native test with a verified transfer table remains open.
+
+### Initial mass flux of the periodic wave
+
+The centred phase gradient measures a velocity. The initial density
+derivative uses a different operator. On the uniform FFT grid the
+kinetic phase in patch/lagRamses/fdm_step.f90 corresponds to the
+seven-point Laplacian. In code time, for a link from j to j+e,
+
+    J_e(j) = hbar_code Im[conj(psi_j) psi_(j+e)] / dx
+    d delta_j/dt = -sum_e [J_e(j) - J_e(j-e)] / (dx mean(|psi|²)).
+
+A real potential rotates the phase without an instantaneous density
+change. Summation over the periodic domain cancels every link. The
+coherent and signed audits check the summed rate and record the
+complex mode response divided by the input continuum rate
+−|k| v exp(i offset), with v the signed sine coefficient in code units.
+
+Linearization around a uniform wave replaces the imaginary link
+product divided by the mean density with the phase difference.
+Require unwrapped neighbouring differences smaller than pi in
+magnitude. The kinetic Laplacian then cancels the Poisson inverse
+in the phase initializer. Only the centred divergence remains.
+For longitudinal input with q = k dx the signed rate fraction is
+(q dot sin(q))/(q dot q). An axial wavelength of four cells gives
+2/pi for the rate and 1/2 for the centred velocity. Applying the
+same correction to both would distort the initial continuity test.
+
+The exact_rate fields use the full complex wave in the discrete
+generator. Finite density variations and finite phase jumps can change
+the result, so only the linear_rate fields are compared with the
+linear prediction. The synthetic check uses a nonuniform wave and a
+real potential, compares the link formula to a centred time difference
+of the FFT split step, and verifies sign reversal under conjugation.
+No change was made to the solver or transfer normalization. A native
+signed readback and cosmological evolution remain separate tests.

@@ -8,7 +8,7 @@ import unittest
 import h5py
 import numpy as np
 
-from check_fdm_grafic_phase import native_readback, read_grafic
+from check_fdm_grafic_phase import density_rates, native_readback, read_grafic
 from check_grafic_zoom_reader import HEADER, record
 from prepare_fdm_grafic_phase import prepare
 
@@ -108,6 +108,26 @@ class NativeGraficPhaseTest(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 native_readback(run, mass, mixed=True)
 
+    def test_link_flux_matches_kinetic_generator(self):
+        from check_fdm_wave_step import propagate
+        rng = np.random.default_rng(94)
+        n,h,dt = 8,.03,1.e-5
+        psi = (1+rng.random((n,)*3))*np.exp(.3j*rng.normal(size=(n,)*3))
+        phi = .01*rng.normal(size=psi.shape)
+        rate,linear = density_rates(psi,1/n,h)
+        # Complex conjugation and real potential implement the reverse step.
+        forward = abs(propagate(psi,phi,dt,h))**2
+        backward = abs(propagate(psi.conj(),phi,dt,h))**2
+        derivative = (forward-backward)/(2*dt*np.mean(abs(psi)**2))
+        np.testing.assert_allclose(rate,derivative,rtol=1.e-7,atol=1.e-7)
+        self.assertGreater(np.linalg.norm(rate-linear),.1)
+        self.assertAlmostEqual(rate.sum(),0.,places=11)
+        np.testing.assert_allclose(density_rates(psi.conj(),1/n,h)[0],-rate,atol=1.e-14)
+        np.testing.assert_allclose(density_rates(psi*3j,1/n,h)[0],rate,atol=1.e-14)
+        psi[0,0,0] = 0
+        with self.assertRaises(ValueError):
+            density_rates(psi,1/n,h)
+
     def test_joint_phase_and_momentum(self):
         self.check_joint(False)
 
@@ -181,6 +201,11 @@ class NativeGraficPhaseTest(unittest.TestCase):
                 return native_readback(root,1e-22,coherent=not signed,signed=signed,
                                        modes=modes,report_bands=oblique)["coherent_modes"]
             rows = read()
+            self.assertAlmostEqual(rows[1]["linear_rate_fraction"],2/np.pi,places=6)
+            self.assertAlmostEqual(rows[1]["wave_stencil_factor"],.5)
+            for row in rows:
+                self.assertAlmostEqual(row["linear_rate_fraction"],row["expected_linear_rate_fraction"],places=6)
+                self.assertAlmostEqual(row["linear_rate_quadrature"],0.,places=6)
             if oblique:
                 self.assertEqual(rows[2]["mode"],(2,-3,6))
                 self.assertAlmostEqual(rows[2]["wave_stencil_factor"],.7529793960909653)

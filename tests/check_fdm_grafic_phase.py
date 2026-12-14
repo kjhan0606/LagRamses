@@ -153,6 +153,25 @@ def velocity_bands(wave, velocity, phase, dx, hbar_code):
     return records
 
 
+def density_rates(wave, dx, hbar_code):
+    """Instantaneous contrast rates for the seven-point kinetic operator and its linearization."""
+    if (wave.ndim != 3 or not np.isfinite(wave).all() or np.any(abs(wave) == 0)
+            or not 0 < dx < np.inf or not 0 < hbar_code < np.inf):
+        raise ValueError("Need a finite nodeless wave and positive scales")
+    mean = np.mean(abs(wave)**2)
+    exact = np.zeros(wave.shape)
+    linear = np.zeros_like(exact)
+    for axis in range(3):
+        link = np.conj(wave)*np.roll(wave,-1,axis=axis)
+        # Linearize about uniform density and zero phase difference.
+        for rate,flux in ((exact,link.imag/mean),(linear,np.angle(link))):
+            rate -= (flux-np.roll(flux,1,axis=axis))*(hbar_code/dx**2)
+    for rate in (exact,linear):
+        if not np.isfinite(rate).all() or abs(rate.sum()) > 1.e-12*np.abs(rate).sum():
+            raise ValueError("Nonconservative wave density rate")
+    return exact,linear
+
+
 def coherent_readback(run, header, gas, momentum, wave, phase, velocity_unit, hbar_code, signed=False):
     """Check gas momentum and signed cross-component amplitudes on the prescribed modes."""
     expected = []
@@ -164,6 +183,7 @@ def coherent_readback(run, header, gas, momentum, wave, phase, velocity_unit, hb
     gas_v = momentum/gas*velocity_unit/1e5
     np.testing.assert_allclose(gas_v,expected,rtol=1.e-6,atol=1.e-12)
     wave_v = wave_velocity(wave,phase,1./header[0],hbar_code)*velocity_unit/1e5
+    exact_rate,linear_rate = density_rates(wave,1./header[0],hbar_code)
     fb = header[11]/header[8]
     def amplitude(field, mode):
         return 2*np.fft.fftn(field)[mode]/field.size
@@ -205,7 +225,17 @@ def coherent_readback(run, header, gas, momentum, wave, phase, velocity_unit, hb
             raise AssertionError(f"Incorrect density or velocity vector at {mode}: {maximum}")
         projected = vectors @ direction
         transverse = normalized[1] - (normalized[1] @ direction)*direction
+        # The phase Poisson inverse cancels the kinetic Laplacian at linear order.
+        q = 2*np.pi*np.asarray(mode)/header[0]
+        prediction = float(q @ np.sin(q)/(q @ q))
+        continuum = -factor*vc*1.e5/velocity_unit*header[0]*np.linalg.norm(q)
+        linear = amplitude(linear_rate,mode)/continuum
+        exact = amplitude(exact_rate,mode)/continuum
+        np.testing.assert_allclose(linear,prediction,rtol=1.e-5,atol=0.)
         results.append(dict(mode=mode,phase_offset_rad=offset,wave_stencil_factor=float(transfer),
+                            expected_linear_rate_fraction=prediction,
+                            linear_rate_fraction=float(linear.real),linear_rate_quadrature=float(linear.imag),
+                            exact_rate_fraction=float(exact.real),exact_rate_quadrature=float(exact.imag),
                             transverse_wave_fraction=float(np.linalg.norm(transverse)),
                             expected_transverse_fraction=float(np.linalg.norm(stencil-transfer*direction)),
                             gas_over_wave_density=float((densities[0]/densities[1]).real),
