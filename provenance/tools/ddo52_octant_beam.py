@@ -1,4 +1,5 @@
 """Beam transfer of the alternating velocity bend on three DDO 52 rings."""
+import argparse
 import csv
 import json
 from pathlib import Path
@@ -29,7 +30,7 @@ def symmetric_enclosure(response, baryons, p, scale):
     return [float(np.minimum(terms,0.).sum()),float(np.maximum(terms,0.).sum())]
 
 
-def measure(a, r, b, q, halo, geometry, beam, factor, dipole, cutoff):
+def measure(a, r, b, q, halo, geometry, beam, factor, dipole, cutoff, *, gas_map=None):
     if (factor not in (1,2,4,8) or abs(dipole)>=1 or b.shape!=(len(a),64)
             or q.shape!=b.shape or not np.isfinite([b,q]).all() or halo.shape!=a.shape
             or not np.all(np.isfinite(halo)&(halo>=0))):
@@ -50,8 +51,18 @@ def measure(a, r, b, q, halo, geometry, beam, factor, dipole, cutoff):
     theta = j*np.pi/32
     radii = a[0]*(1+i)
     flux = radii[:,None]*(1+dipole*np.cos(theta))/(1.2+np.exp(radii[:,None]/77))
+    if gas_map is not None:
+        from ddo52_continuity import polar_gas
+        if dipole!=0:
+            raise ValueError("A measured gas map replaces the synthetic dipole")
+        radius = radii*r[0]/a[0]
+        gas = polar_gas(gas_map,radius,theta)
+        flux = gas*radii[:,None]
     targets = sky(np.array(PRIMARY),np.arange(8)*np.pi/4)
     w,good = beam_weights(sky(radii,theta),flux.ravel(),targets,cov,cutoff=cutoff)
+    if gas_map is not None and not good.all():
+        return dict(status="missing_light",factor=factor,cutoff_sigma=cutoff)
+    w.eliminate_zeros()
     if not good.all():
         raise ValueError("Missing aperture")
     # Collapse all 24 normalized beams to the signed functional before
@@ -81,7 +92,13 @@ def measure(a, r, b, q, halo, geometry, beam, factor, dipole, cutoff):
     from ddo52_octant_flow import streaming
     target = np.subtract(row["qumond_centroids_kms"],row["nfw_centroids_kms"])
     row["streaming"] = streaming(w,radii,theta,inc,PRIMARY,target)
-    if dipole==0:
+    if gas_map is not None:
+        from ddo52_continuity import measure_flow
+        row.pop("dipole")
+        circular = scale[:,None]*np.sqrt(np.where(total>0,total,np.nan))
+        row["continuity"] = measure_flow(radius,theta,gas,circular,
+            np.asarray(PRIMARY)*r[0]/a[0],inc,w,coeff,target)
+    elif dipole==0:
         # Only illuminated points constrain the halo floor.
         lo,hi = symmetric_enclosure(response,np.where(active,g,0.),p,scale)
         if not lo-1e-10 <= row["nfw_bend_kms"] <= hi+1e-10:
@@ -91,6 +108,9 @@ def measure(a, r, b, q, halo, geometry, beam, factor, dipole, cutoff):
 
 
 def main():
+    cli = argparse.ArgumentParser()
+    cli.add_argument("--continuity",action="store_true")
+    args = cli.parse_args()
     root = RESULTS/"ddo52_outer_1746240/products"
     files = [root/"forces.npz",root/"profiles.csv",RESULTS/"ddo52_disc_map_20261203/sources.json",
              RESULTS/"ddo52_hi_refit_1746289/products/cube_input.json"]
@@ -114,13 +134,21 @@ def main():
                 np.testing.assert_array_equal([float(x["angle_arcsec"]) for x in use],a)
                 return np.array([float(x["g_radial_m_s2"]) for x in use])
             halo = profile("nfw_plus_baryons")-profile("newtonian")
+            gas_map = None
+            if args.continuity:
+                path = files[2].parent/(w+"_disc_map_code.dat.gz")
+                hashes = dict(natural="f7c0c7147c16720c71aebd694195562293bc3380321ac634792ea053e369247b",
+                              robust="4db69972d9dcdac1fa127f60dc1a182c1b9c9d676c80ed87322b8ee482de8b30")
+                if sha256(path)!=hashes[w]:
+                    raise ValueError("Unexpected prepared map")
+                gas_map = np.loadtxt(path,skiprows=2,usecols=1).reshape(256,256)
             for factor in (1,2,4,8):
-                for dipole in (0.,-.2,.2):
+                for dipole in ((0.,) if args.continuity else (0.,-.2,.2)):
                     for cutoff in (3.,3.5):
                         result = measure(a,r,data[w+"_newtonian_inward_m_s2"],data[w+"_qumond_inward_m_s2"],
-                                         halo,geom,beam,factor,dipole,cutoff)
+                                         halo,geom,beam,factor,dipole,cutoff,gas_map=gas_map)
                         rows.append(dict(weighting=w,**result))
-    with Path("octant_beam.json").open("x") as f:
+    with Path("continuity.json" if args.continuity else "octant_beam.json").open("x") as f:
         json.dump(rows,f,indent=2,allow_nan=False)
 
 

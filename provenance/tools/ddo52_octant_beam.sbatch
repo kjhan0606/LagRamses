@@ -21,9 +21,19 @@ printf '%s\n' "$revision" > revision.txt
 forces=provenance/results/ddo52_outer_1746240/products/forces.npz
 geometry=provenance/results/ddo52_disc_map_20261203/sources.json
 beam=provenance/results/ddo52_hi_refit_1746289/products/cube_input.json
-git -C "$repo" archive "$revision" provenance/tools "$forces" provenance/results/ddo52_outer_1746240/products/profiles.csv "$geometry" "$beam" | tar -xf -
+extra=()
+args=()
+product=octant_beam.json
+if [[ $# -eq 2 && $2 == --continuity ]]; then
+    extra=(provenance/results/ddo52_disc_map_20261203/{natural,robust}_disc_map_code.dat.gz)
+    args=(--continuity)
+    product=continuity.json
+elif [[ $# -ne 1 ]]; then
+    exit 2
+fi
+git -C "$repo" archive "$revision" "${extra[@]}" provenance/tools "$forces" provenance/results/ddo52_outer_1746240/products/profiles.csv "$geometry" "$beam" | tar -xf -
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 MPLCONFIGDIR="$run/mpl"
-srun --ntasks=1 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B provenance/tools/ddo52_octant_beam.py
-sha256sum revision.txt "$forces" provenance/results/ddo52_outer_1746240/products/profiles.csv "$geometry" "$beam" octant_beam.json > artifacts.sha256
+srun --ntasks=1 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B provenance/tools/ddo52_octant_beam.py "${args[@]}"
+sha256sum revision.txt "$forces" provenance/results/ddo52_outer_1746240/products/profiles.csv "$geometry" "$beam" "${extra[@]}" "$product" > artifacts.sha256
 sha256sum -c --status artifacts.sha256
 printf 'DDO52_OCTANT_BEAM_COMPLETE\n' > COMPLETE

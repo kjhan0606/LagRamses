@@ -258,3 +258,50 @@ check the beam projection and radial interpolation, and isolate a
 mean rotation offset. No measured velocities, noise covariance,
 continuity equation or pressure constraint enter the fit. Results
 from the earlier six-aperture job do not measure this effect.
+
+## A rotating m = 3 density pattern
+
+Astra recommended restricting the velocity fit with tracer continuity
+before inspecting independent galaxy velocities. The optional Grammar
+command `ddo52_octant_beam.sbatch FULL_REVISION --continuity` uses
+the archived natural and robust gas maps as alternative tracer weights.
+The two reductions share one galaxy and cannot count as independent
+detections. Each reduction has a separate fit. Four integration grids
+and two kernel cuts give 16 cases. No observed velocities enter.
+The maps already include instrumental smoothing and masking. Using
+the maps as brightness templates under the same additional kernel
+tests sensitivity to structure without recovering intrinsic emission.
+
+The [calculation](../../tools/ddo52_continuity.py) takes the real
+part of each complex amplitude times exp(3i theta). Let S denote the
+mean surface density and A the fractional third harmonic, twice the
+mean of surface density times exp(−3i theta) divided by S. Let V
+and T be the mean and third harmonic of the nominal halo plus baryon
+circular speed. In a pattern rotating at a single speed Omega, the
+linearized source-free continuity equation requires
+
+    F = R S u
+    F' + 3 i S [T + v + (V − R Omega) A] = 0
+
+for radial and tangential velocity corrections u and v. The radial
+flux F is quadratic through three complex values at 36, 72 and 108
+arcsec, including continuation into the beam margins. Radii in the
+equations use kpc. S is normalized by the mean density across the
+three knots. The factor for helium cancels. Continuity fixes v given
+F and Omega. The linearization discards products of perturbations.
+
+Minimize the RMS correction speed averaged over azimuth and equally
+over the three knots subject to matching the single signed cold QUMOND
+bend. Whitening the speed norm by singular value decomposition reduces
+the constraint to an orthogonal projection onto a hyperplane. The
+pattern speed can have either sign. Check the fitted speed, peak
+fractional density mode, peak RMS relative to circular speed and all
+24 remaining centroid residuals after subtracting one systemic velocity.
+Matching one bend need not match the velocity field. Large perturbations
+invalidate a linear interpretation. The QUMOND target remains circular.
+The calculation imposes no Euler equation, pressure model or independent
+prior on pattern speed. A physical discrimination claim requires an
+independent range for gas motions and a consistent treatment of both
+models. The [synthetic tests](../../tools/test_ddo52_continuity.py)
+check flux conservation, the constrained minimum, map orientation
+and the projected bend.
