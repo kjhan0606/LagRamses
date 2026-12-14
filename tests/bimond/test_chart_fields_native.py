@@ -1,0 +1,88 @@
+"""Exercise compiled chart-to-mesh conversion with two independent phases."""
+import ctypes
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+import numpy as np
+
+from lattice_chart import kernel
+
+
+class NativeFields(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        folder = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(folder.cleanup)
+        src = Path(__file__).resolve().parents[2]/"patch"/"lagRamses"
+        cls.lib = Path(folder.name)/"chart.so"
+        subprocess.run(["gfortran","-std=f2008","-fcheck=all","-ffpe-trap=invalid,zero","-O2","-fPIC","-shared",
+                        src/"bimond_chart.f90",src/"bimond_chart_fields.f90","-o",cls.lib],cwd=folder.name,check=True)
+        cls.evaluate = ctypes.CDLL(str(cls.lib)).bimond_chart_fields_at
+        integer = np.ctypeslib.ndpointer(dtype=np.int32,flags="C_CONTIGUOUS")
+        real = np.ctypeslib.ndpointer(dtype=np.float64,flags="C_CONTIGUOUS")
+        cls.evaluate.argtypes = [ctypes.c_int]*3+[integer]*2+[real]*3
+        cls.evaluate.restype = ctypes.c_int
+
+    def setUp(self):
+        self.modes = np.array([[1,0,0],[-1,2,-3]],dtype=np.int32)
+        self.phase = np.array([.31,-.8])
+        self.amplitudes = np.random.default_rng(801).normal(size=(2,2,3))
+
+    def mesh(self,n):
+        cells = np.indices((n,n,n),dtype=np.int32)[::-1].reshape(3,-1).T.copy()
+        out = np.full((len(cells),2,10),np.nan)
+        status = self.evaluate(n,len(cells),2,cells,self.modes,self.phase,self.amplitudes,out)
+        self.assertEqual(status,0)
+        return out.reshape(n,n,n,2,10)
+
+    def test_conservation_and_restriction(self):
+        coarse = self.mesh(8)
+        fine = self.mesh(16)
+        np.testing.assert_allclose(fine.mean(axis=(0,1,2)),0.,atol=2.e-13)
+        div = sum(16*(fine[...,1+j]-np.roll(fine[...,1+j],1,axis=2-j)) for j in range(3))
+        np.testing.assert_allclose(fine[...,0],-div,atol=3.e-13)
+        for slot in range(10):
+            sl = [slice(None)]*7
+            if slot:
+                sl[5-2*((slot-1)%3)] = slice(1,2)
+            avg = fine[...,slot].reshape(8,2,8,2,8,2,2)[tuple(sl)].mean(axis=(1,3,5))
+            np.testing.assert_allclose(coarse[...,slot],avg,atol=3.e-13)
+
+    def test_from_compiled_chart(self):
+        # Independent Fourier extraction includes the cell-centre and upper-face offsets.
+        n,box = 16,2.5
+        rng = np.random.default_rng(3)
+        for i,m in enumerate(self.modes):
+            k = 2*np.pi*np.linalg.norm(m)/box
+            step = kernel(self.lib,m,n,box)
+            state,acc = step(.4,.7,k,rng.normal(size=(12,12)),rng.normal(size=(2,12)),np.eye(12))
+            self.amplitudes[i] = np.column_stack([state[:2,2],state[2:4,2],acc[:,2]])
+        spectrum = np.fft.fftn(self.mesh(n),axes=(0,1,2),norm="forward")
+        for m,phase,amp in zip(self.modes,self.phase,self.amplitudes):
+            coeff = spectrum[tuple(m[::-1])]
+            center = np.exp(1j*(phase+np.pi*m.sum()/n))/2
+            window = np.prod(np.sinc(m/n))
+            length = np.linalg.norm(m)
+            np.testing.assert_allclose(coeff[:,0],-2*np.pi*length*amp[:,0]*center*window,atol=1.e-13)
+            for j in range(3):
+                face = center*np.exp(1j*np.pi*m[j]/n)*window/np.sinc(m[j]/n)
+                np.testing.assert_allclose(coeff[:,1+j::3],-1j*face*(m[j]/length)*amp,atol=1.e-13)
+
+    def test_transaction(self):
+        out = np.full((1,2,10),42.)
+        for mode in ((0,0,0),(0,4,1),(-4,1,1)):
+            self.modes[1] = mode
+            self.assertNotEqual(self.evaluate(8,1,2,np.zeros((1,3),np.int32),self.modes,
+                                              self.phase,self.amplitudes,out),0)
+            np.testing.assert_array_equal(out,42.)
+
+    def test_all_columns(self):
+        from chart_field_replay import replay
+        from test_chart_replay import example
+        report = example()
+        rows = replay(report,self.lib)["steps"]
+        self.assertEqual([(r["branch"],r["epoch"]) for r in rows],[(1,1),(1,2),(-1,1),(-1,2)])
+        report["cases"][0]["chart_transport"] = dict(status="unresolved_chart",epoch=1)
+        self.assertEqual([r["branch"] for r in replay(report,self.lib)["steps"]],[-1,-1])

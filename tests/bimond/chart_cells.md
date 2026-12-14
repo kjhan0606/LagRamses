@@ -28,3 +28,21 @@ Run the software checks in tests/bimond with
 The synthetic test uses precomputed linear transition matrices. It
 does not supply primordial perturbations, validate a gravity closure,
 or update particles or hydrodynamic cells in a live RAMSES calculation.
+
+The native Fortran routine bimond_chart_fields_at sums supplied
+longitudinal modes with independent phases at a batch of zero-based
+xyz cell indices. The input amplitudes are displacement, drift and
+acceleration per sector in the shared unit box. Each output contains
+the count contrast followed by the upper xyz faces for displacement,
+drift and acceleration. Invalid modes leave the destination unchanged.
+The caller must supply each physical wave once with consistent phase
+and normalization. The direct sum is intended for small mode sets.
+
+chart_field_replay.py exercises each basis column separately with the
+compiled update and compares the resulting fields to chart_cells.py.
+Each reported component error uses the maximum absolute difference
+over cells divided by the larger of unity and the maximum absolute
+reference value. Keep the separate chart propagation error. Agreement
+in projection alone cannot establish the accuracy of the time evolution.
+Run test_chart_fields_native for a two-mode test with nonzero phases,
+Fourier recovery of face amplitudes and cell restriction.
