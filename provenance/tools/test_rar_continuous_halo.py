@@ -139,3 +139,42 @@ class HaloTest(unittest.TestCase):
                 fine = np.linalg.norm(2*np.log10(q/v)@t.T,axis=2).min()
                 self.assertLessEqual(entry["lower"],fine+1e-12)
                 self.assertLessEqual(fine,entry["upper"]+1e-12)
+
+    def test_same_halo_partition_and_interior_bound(self):
+        from rar_continuous_halo import sensitivity
+        q = self.speed(2.361e10,.037)*np.exp(.09*self.r+.05*np.sin(self.r))
+        w = np.vstack((self.w,self.w[0]))
+        covs = sensitivity(self.r,40+self.r,np.ones(9))
+        result = bound(self.r,self.b,q,w,self.domain,cells=24,covariances=covs)
+        json.dumps(result,allow_nan=False)
+        for name,cov in covs.items():
+            info = result["same_halo_shape"][name]
+            self.assertEqual(info["other_shape_rank"],6)
+            self.assertTrue(info["shape_separated"])
+            self.assertLess(info["upper_bend_share"],1.)
+            inv = np.linalg.inv(cov)
+            projected = inv-np.outer(inv.sum(axis=1),inv.sum(axis=1))/inv.sum()
+            bend = w.T@np.linalg.pinv(w@cov@w.T)@w
+            for row in result["conditional_distances"][name].values():
+                v = self.speed(row["mass_msun"],row["offset_dex"])
+                d = 2*np.log10(q/v)
+                parts = row["same_halo_squared"]
+                for key,p in (("normalization",inv-projected),("other_shape",projected-bend),("bends",bend)):
+                    self.assertAlmostEqual(parts[key],d@p@d)
+            m,c = np.meshgrid(np.geomspace(*self.domain,97),np.linspace(-.11,.11,97))
+            d = 2*np.log10(q/self.speed(m[...,None],c[...,None]))
+            ratios = ((d@bend)*d).sum(axis=-1)/((d@projected)*d).sum(axis=-1)
+            self.assertLessEqual(ratios.max(),info["upper_bend_share"]+1.e-12)
+            self.assertAlmostEqual(ratios[::4,::4].max(),info["sampled_max_bend_share"])
+
+    def test_null_shape_and_complete_contrast_basis(self):
+        q = 2*self.speed(1.e10,0.)
+        w = np.diff(np.eye(9),axis=0)
+        result = bound(self.r,self.b,q,w,self.domain,cells=8,covariances={"test":np.eye(9)})
+        row = result["same_halo_shape"]["test"]
+        self.assertFalse(row["shape_separated"])
+        self.assertEqual(row["other_shape_rank"],0)
+        self.assertEqual(row["upper_bend_share"],1.)
+        best = result["conditional_distances"]["test"]["free_scale"]["same_halo_squared"]
+        self.assertLess(best["bends"]+best["other_shape"],1.e-25)
+        self.assertAlmostEqual(best["normalization"],9*np.log10(4.)**2)

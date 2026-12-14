@@ -40,6 +40,48 @@ def transforms(w,cov):
     return dict(full=full,free_scale=shape,bends=bends)
 
 
+def partition(ring_gap, matrices, entries, envelope):
+    """Same-halo squared distances and a cellwise upper limit on the bend share."""
+    full, shape, bends = (matrices[k] for k in ("full","free_scale","bends"))
+    # In whitened coordinates the normalization direction is L^-1 1.
+    axis = full @ np.ones(len(full))
+    axis /= np.linalg.norm(axis)
+    rows = np.linalg.solve(full.T,bends.T).T
+    basis = np.vstack((axis,rows))
+    np.testing.assert_allclose(basis@basis.T,np.eye(len(basis)),atol=1.e-10,rtol=0.)
+    complement = np.linalg.qr(basis.T,mode="complete")[0][:,len(basis):].T @ full
+    norm2 = (ring_gap @ (axis @ full))**2
+    other2 = np.sum((ring_gap@complement.T)**2,axis=-1)
+    bend2 = np.sum((ring_gap@bends.T)**2,axis=-1)
+    shape2 = other2+bend2
+    np.testing.assert_allclose(shape2,np.sum((ring_gap@shape.T)**2,axis=-1),rtol=1.e-9,atol=1.e-16)
+    np.testing.assert_allclose(norm2+shape2,np.sum((ring_gap@full.T)**2,axis=-1),rtol=1.e-9,atol=1.e-16)
+    for key,grid in (("full",norm2+shape2),("free_scale",shape2),("bends",bend2)):
+        entry = entries[key]
+        index = entry.pop("_corner")
+        np.testing.assert_allclose(grid[index],entry["upper"]**2,rtol=1.e-9,atol=1.e-16)
+        entry["same_halo_squared"] = dict(normalization=float(norm2[index]),
+                                          other_shape=float(other2[index]),bends=float(bend2[index]))
+    # For every nearest-corner quadrant bound B from above and the orthogonal
+    # remainder R from below. B²/(B²+R²) increases with B and decreases with R.
+    be, re = envelope(bends), envelope(complement)
+    bc, rc = abs(ring_gap@bends.T), abs(ring_gap@complement.T)
+    limit = 0.
+    for a in (0,1):
+        for d in (0,1):
+            ix = np.s_[a:a+be.shape[0],d:d+be.shape[1]]
+            hi = np.sum((bc[ix]+be)**2,axis=-1)
+            lo = np.sum(np.maximum(0.,rc[ix]-re)**2,axis=-1)
+            limit = max(limit,float(np.max(hi/(hi+lo))))
+    # Avoid reporting a fraction at a numerically unresolved shape match.
+    resolved = shape2 > 1.e-20*np.maximum(1.,norm2)
+    sampled = float(np.max(bend2[resolved]/shape2[resolved])) if resolved.any() else None
+    if not np.isfinite(limit) or (sampled is not None and sampled>limit+1.e-10):
+        raise ValueError("Invalid same-halo bend share")
+    return dict(other_shape_rank=len(complement),sampled_max_bend_share=sampled,
+                upper_bend_share=limit,shape_separated=entries["free_scale"]["lower"]>0.)
+
+
 def bound(r, b, q, w, mass_range, cells=128, *, covariances=None):
     """Enclose min over log mass and concentration offset of max absolute bend gap in dex."""
     r,b,q,w = (np.asarray(x,float) for x in (r,b,q,w))
@@ -79,11 +121,12 @@ def bound(r, b, q, w, mass_range, cells=128, *, covariances=None):
         return (dm*(lm[1]-lm[0])+ds*(dc[1]-dc[0]))/2 + 1.e-12
     # Every point has a corner within half a cell on each coordinate.
     err = envelope(w)
-    distances = {}
+    distances, shares = {}, {}
     for label,cov in (covariances or {}).items():
         entries = {}
         previous = np.inf
-        for key,t in transforms(w,cov).items():
+        matrices = transforms(w,cov)
+        for key,t in matrices.items():
             delta = abs(ring_gap @ t.T)
             radius = envelope(t)
             upper_grid = np.linalg.norm(delta,axis=2)
@@ -93,8 +136,9 @@ def bound(r, b, q, w, mass_range, cells=128, *, covariances=None):
             u,v = np.unravel_index(upper_grid.argmin(),upper_grid.shape)
             lower_grid = min(float(np.min(np.linalg.norm(np.maximum(0.,
                 delta[a:a+cells,d:d+cells]-radius),axis=2))) for a in (0,1) for d in (0,1))
-            entries[key] = dict(rank=len(t),lower=lower_grid,upper=float(upper_grid[u,v]),
+            entries[key] = dict(_corner=(u,v),rank=len(t),lower=lower_grid,upper=float(upper_grid[u,v]),
                                 mass_msun=float(m[u,0,0]),offset_dex=float(dc[v]))
+        shares[label] = partition(ring_gap,matrices,entries,envelope)
         distances[label] = entries
     distance = abs(gap)
     minimum = max(0., min(float(np.min(np.max(distance[a:a+cells,d:d+cells]-err,axis=2)))
@@ -126,7 +170,7 @@ def bound(r, b, q, w, mass_range, cells=128, *, covariances=None):
     contact = dict(fraction_lower=float(np.tanh(np.log(10)*lower/4)),
                    fraction_upper=float(np.tanh(np.log(10)*upper/4)),
                    scalar_crossing=bool(len(w)==1 and crossing[0]), sampled_witness=witness)
-    return dict(conditional_distances=distances,mass_range_msun=[float(low),float(high)],cells_per_axis=cells,
+    return dict(same_halo_shape=shares,conditional_distances=distances,mass_range_msun=[float(low),float(high)],cells_per_axis=cells,
                 lower_dex=minimum,upper_dex=float(objective[i,j]),witness_mass_msun=float(m[i,0,0]),
                 witness_offset_dex=float(dc[j]),witness_gap_dex=gap[i,j].tolist(),
                 single_bend_crossings=crossing.tolist(), speed_contact=contact)

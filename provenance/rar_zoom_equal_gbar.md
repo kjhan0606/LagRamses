@@ -1255,3 +1255,41 @@ per-ring changes can expose cancellation in the signed bend difference.
 Neither a small difference nor an unchanged sign proves convergence.
 Only CDM evolves in both inputs. The QUMOND calculation reuses each
 evolved baryonic distribution and cannot measure MOND galaxy formation.
+
+## Same-halo separation in the two retrospective pilots
+
+Astra's follow-up on Table 10 identified a change of halo between the
+minima. Compare the three distances at each sampled minimizing halo
+before attributing separation to any part of the rotation curve.
+For DDO 154 the next observational priority is independent H I data
+with beam, pressure, geometry and thickness uncertainties. Neither
+assumed covariance measures the actual ring correlations.
+
+In [the continuous scan](tools/rar_continuous_halo.py), let C = LLᵀ
+denote the assumed log acceleration covariance. Whiten the ring gap
+with L⁻¹. Project onto the normalized L⁻¹1 direction, the row space of
+WL for balanced contrasts W, and the remaining orthogonal complement.
+The last space can contain short as well as long wavelength structure.
+For each mass and concentration stored in conditional_distances,
+same_halo_squared lists the squared lengths N², B² and R² under
+normalization, bends and other_shape. Compare the full squared distance
+N²+B²+R² and the free-scale squared distance B²+R² at the same halo.
+
+For nonzero shape differences, same_halo_shape reports the largest
+sampled B²/(B²+R²) and an upper estimate across the entire rectangle.
+The sampled statistic skips shape powers at or below 1e-20 times
+max(1,N²). For each nearest-corner region, increase the absolute bend
+coordinates by their derivative envelopes and decrease the absolute
+remaining coordinates by theirs, clipping at zero. Use the resulting
+upper B² and lower R² in the fraction. A zero lower R² gives a
+conservative ceiling of one. A vanishing shape difference has no
+defined fraction. Check shape_separated for a positive lower bound.
+Floating point envelopes lack directed rounding. The fraction concerns
+model separation conditional on C, independent of observed fit quality.
+
+Reproduce the original selections with ngc7793_bend_data.sbatch REV and
+ddo154_reference_grid.sbatch REV --bends. The latter must regenerate
+the twelve-ring fields because the archived fields.json stores only
+triplets. Check both covariance scenarios and every anchor against
+1749624 and 1749625 for unchanged rings, ranks and distance bounds.
+Report both DDO 154 thicknesses and all four grids separately.
