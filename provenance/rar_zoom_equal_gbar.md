@@ -216,3 +216,44 @@ source alignment, resolution, finite-volume errors, and sampling of
 the allowed responses. Verify source and executable provenance outside
 the transfer tool. No held-out velocity or live halo evolution enters
 the transfer.
+
+## Four-diameter velocity bends in the zoom frame
+
+The [zoom octant comparison](tools/rar_zoom_octants.py) works on a single
+CDM report from [rar_zoom_source.py](tools/rar_zoom_source.py). Choose
+three increasing zero-based ring indices, the physical viewing inclination
+in degrees and the major axis before viewing the velocity predictions.
+Use a uniform azimuth grid divisible by eight. For example, on a compute
+node with a report containing three registered rings use
+`rar_zoom_octants.py INPUT.json OUTPUT.json --inclination 55.1 --indices 0 1 2`
+with the Python interpreter. A report must include the three Cartesian
+centre accelerations in SI. Do not impute zeros for older reports.
+
+The comparison uses identical baryons for QUMOND and both Newtonian
+controls. Subtract the baryon acceleration from the total at every
+azimuth. Add the azimuthal mean of the difference back to the signed
+baryon field for the axisymmetric control. An azimuthal mean need not
+correspond to a spherical mass profile. The angular shift is the bend
+from the full field minus the bend from the mean control. Subtracting
+the shift from the QUMOND minus mean gap gives the QUMOND minus full
+gap. Any nonpositive selected total invalidates the corresponding
+speed comparison. Preserve the locations of such samples.
+
+Zoom reports use inward projections of the acceleration relative to
+the chosen centre. Recover the periodic box values by subtracting
+the projection of the central acceleration on the outward radial
+unit vector from each relative inward acceleration. Apply the change
+after solving each field equation and before taking square roots.
+The [DDO 52 archive](results/ddo52_outer_1746240/README.md) used box
+accelerations. The three-mesh vector runner now stores both conventions
+in frames.csv. The relative-frame interval remains blank when any
+selected QUMOND acceleration is nonpositive. The centre is sampled
+by trilinear interpolation, independently for each solved field.
+The comparison tests sensitivity to the reference acceleration.
+The central grid force need not equal the bulk acceleration of a
+galaxy. Neither convention models a change in the external Newtonian
+field entering the QUMOND source.
+
+The [tests](../tests/test_zoom_octants.py) exercise an asymmetric
+synthetic halo and a direct periodic solve. No observed gas velocity
+or completed cosmological zoom enters the tests.

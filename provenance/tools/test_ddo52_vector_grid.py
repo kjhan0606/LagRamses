@@ -253,3 +253,16 @@ class VectorGrid(unittest.TestCase):
                 lo, hi = alternating_bend(PRIMARY,result)
                 self.assertLess(lo,hi)
                 self.assertAlmostEqual(hi, -.719560 if w=="natural" else -.939704, places=6)
+
+    def test_uniform_frame_shift(self):
+        from ddo52_vector_grid import frame_test, centre_vector, COUNTS
+        force = np.indices((8,)*3).astype(float)
+        np.testing.assert_allclose(centre_vector(force),3.5)
+        theta = np.arange(COUNTS[-1])*2*np.pi/COUNTS[-1]
+        radial = np.stack([np.cos(theta),np.sin(theta),np.zeros_like(theta)])
+        c = np.array([.3,-.2,.5])*1.e-11
+        g = np.ones((3,len(theta)))*1.e-11
+        row = frame_test((g-c@radial,g,2*g-3*c@radial),[c,3*c],np.arange(1.,4.),55.)
+        np.testing.assert_allclose([row["relative_lo_kms"],row["relative_hi_kms"]],0,atol=1e-12)
+        bad = frame_test((g,g,g),[c,10*c],np.arange(1.,4.),55.)
+        self.assertIsNone(bad["relative_hi_kms"])

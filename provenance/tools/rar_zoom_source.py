@@ -214,21 +214,24 @@ def extract(snapshot, center, level, n, *, anchor_level=None, fdm=False):
         mass_msun={key:val*units.mass_msun for key,val in budget.items()})
 
 
-def point_forces(baryons, dark, meta, at, radial):
+def point_forces(baryons, dark, meta, at, radial, *, centres=None):
     """Project centre-subtracted fields at arbitrary grid points, leaving exterior samples missing."""
     dx = meta["cell_kpc"]
     points = np.vstack([meta["center_grid"],at])
-    def sample(field):
+    def sample(field, name):
         acc = np.stack([map_coordinates(f,points.T,order=1,cval=np.nan) for f in field],axis=1)
+        if centres is not None:
+            centres[name] = (acc[0]*1.e6/M_PER_KPC).tolist()
         return -np.sum((acc[1:]-acc[0])*radial,axis=1)*1.e6/M_PER_KPC
 
     # Physical length in kpc, velocity in km/s, mass in solar masses.
     factor = G_CGS*MSUN_G*1.e-12/M_PER_KPC/dx**3
     a0 = A0_CGS*M_PER_KPC*1.e-8
     newton,qumond = discrete_reference(baryons*factor,dx,a0)
-    result = dict(baryon=sample(newton),qumond=sample(qumond))
+    result = dict(baryon=sample(newton,"baryon"),qumond=sample(qumond,"qumond"))
     del newton,qumond
-    result["fdm" if meta.get("wave") else "halo"] = sample(fourth_order_force(periodic_poisson((baryons+dark)*factor,dx),dx))
+    name = "fdm" if meta.get("wave") else "halo"
+    result[name] = sample(fourth_order_force(periodic_poisson((baryons+dark)*factor,dx),dx),name)
     return result
 
 
@@ -248,8 +251,9 @@ def forces(baryons, dark, meta, radii, normal, major, azimuths=64):
     at = center+r[:,None,None]*radial/dx
     if at.min()<0 or at.max()>meta["mesh"]-1:
         raise ValueError("Rings cross the cutout boundary")
+    centres = {}
     samples = point_forces(baryons, dark, meta, at.reshape(-1,3),
-                           np.broadcast_to(radial,at.shape).reshape(-1,3))
+                           np.broadcast_to(radial,at.shape).reshape(-1,3),centres=centres)
     result = {}
     for name, values in samples.items():
         inward = values.reshape(at.shape[:2])
@@ -261,7 +265,7 @@ def forces(baryons, dark, meta, radii, normal, major, azimuths=64):
         field["rar_residual_dex"] = [float(np.log10(g)-empirical_log_g(b)) if min(g,b)>0 else None
                                      for g,b in zip(field["median_m_s2"],result["baryon"]["median_m_s2"])]
     return dict(source=meta,radii_kpc=r.tolist(),disc_normal=z.tolist(),major=x.tolist(),
-                azimuths_rad=phi.tolist(),fields=result,
+                azimuths_rad=phi.tolist(),fields=result,centre_acceleration_m_s2=centres,
                 boundary="Periodic cutout, mean density removed, no imposed external field")
 
 

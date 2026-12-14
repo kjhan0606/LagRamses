@@ -22,7 +22,32 @@ def sample(path, masses, source, mesh, radii):
     newton, qumond = discrete_reference(density, 1 / mesh, A0_CGS * UNITS_TIME_S**2 / source["unit_length_cm"])
     inward, tangent = disc_plane_force_components(newton, radii, source, nphi=COUNTS[-1])
     field, _ = disc_plane_force_components(qumond, radii, source, nphi=COUNTS[-1])
-    return tuple(a * factor for a in (inward, tangent, field))
+    centres = [centre_vector(force)*factor for force in (newton,qumond)]
+    return tuple(a * factor for a in (inward, tangent, field)), centres
+
+
+def centre_vector(force):
+    # Trilinear interpolation at the origin of an even cell-centred cube.
+    n = force.shape[1]
+    if n%2 or force.shape!=(3,n,n,n):
+        raise ValueError("Expected even Cartesian force cube")
+    mid = slice(n//2-1,n//2+1)
+    return force[:,mid,mid,mid].mean(axis=(1,2,3))
+
+
+def frame_test(arrays, centres, radii, inclination):
+    phi = np.arange(8)*np.pi/4
+    unit = np.stack([np.cos(phi),np.sin(phi),np.zeros(8)])
+    b,q = [a[:,::COUNTS[-1]//8]+c@unit for a,c in zip((arrays[0],arrays[2]),centres,strict=True)]
+    if not np.isfinite([b,q]).all():
+        raise ValueError("Invalid centre-relative samples")
+    result = {f"{model}_centre_{axis}_m_s2":v for model,c in zip(("b","q"),centres)
+              for axis,v in zip("xyz",c)}
+    result.update(q_min_m_s2=q.min(),relative_lo_kms=None,relative_hi_kms=None)
+    if np.all(q>0):
+        bounds = four_diameters(radii,inclination,b,q)
+        result["relative_lo_kms"],result["relative_hi_kms"] = alternating_bend(radii,bounds)
+    return result
 
 
 def axis_fit(radii_kpc, inclination_deg, baryons, field, *, drift_kms=None):
@@ -190,11 +215,11 @@ def run(output, inputs, mass_map):
         raise ValueError("Expected Grammar 1746290")
     metadata, source, _, angles, radii, primary = inputs
     np.testing.assert_array_equal(angles[primary], PRIMARY)
-    rows, sectors, axes = [], [], []
+    rows, sectors, axes, frames = [], [], [], []
     for weighting in REDUCTIONS:
         path, stars, gas = mass_map(metadata, weighting)
         for mesh in MESHES:
-            arrays = sample(path, [stars, gas], source, mesh, radii[primary])
+            arrays, centres = sample(path, [stars, gas], source, mesh, radii[primary])
             rows.extend(dict(weighting=weighting, mesh=mesh, **row) for row in sweep(arrays))
             sectors.extend(dict(weighting=weighting, mesh=mesh, **r) for r in sector_rows(arrays))
             pair = [a[:, [0, COUNTS[-1]//2]] for a in (arrays[0], arrays[2])]
@@ -207,6 +232,8 @@ def run(output, inputs, mass_map):
             octants = four_diameters(radii[primary], metadata["geometry"]["inclination_deg"],
                                      arrays[0][:,::COUNTS[-1]//8], arrays[2][:,::COUNTS[-1]//8])
             lower, upper = alternating_bend(radii[primary], octants)
+            frames.append(dict(weighting=weighting,mesh=mesh,box_lo_kms=lower,box_hi_kms=upper,
+                               **frame_test(arrays, centres, radii[primary], metadata["geometry"]["inclination_deg"])))
             for j, angle in enumerate(PRIMARY):
                 axes.append(dict(weighting=weighting, mesh=mesh, angle_arcsec=angle,
                                  alt_bend_lo_kms=lower, alt_bend_hi_kms=upper,
@@ -217,6 +244,7 @@ def run(output, inputs, mass_map):
                                  attained=fit["attained"], **{k:v[j] for k,v in octants.items()}))
     with BASE.open() as stream:
         drift = summarize(rows, list(csv.DictReader(stream)))
+    write_csv(output / "frames.csv", frames)
     write_csv(output / "axis_fit.csv", axes)
     write_csv(output / "sector_bounds.csv", sectors)
     write_csv(output / "vector_grid.csv", rows)
