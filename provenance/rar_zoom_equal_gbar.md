@@ -1342,3 +1342,35 @@ the common quoted speed errors propagated at the respective speeds.
 Neither the rounded measurements nor the two tolerances provide
 independent replications. Use the same free-scale distance, nominal
 photometric predictions and fitted halo bounds as for DDO 154.
+
+## Finite thickness and the DDO 154 radial force
+
+Run ddo154_vertical.sbatch REV --column for the vertical virial test
+and [radial moments](tools/ddo154_column.py) in a single set of eight
+solves. The job retains the same 4 CPU, 12 GiB, 30 minute envelope
+without snapshots. The two heights are alternative fixed gas sources.
+The three nominal predictions use QUMOND or baryons plus one of the
+two photometric NFW haloes. Do not refit masses or concentration.
+
+At each of the seven original radii, recover the median midplane
+R dPhi/dR from 1749741 and the free-scale distances to both Iorio
+profiles using fixed circular-speed covariance. Compare the azimuthal
+mean in the plane with the median before attributing any change to
+height. Next average R dPhi/dR over azimuth and height with normalized
+weights proportional to exp(-abs(z)/h). Take the square root only
+after averaging. At spherical radius s the dark term is
+V_DM(s)^2 R^2/s^2. Split the quadrature at cell centres and compare
+truncation at 12h and 16h. The midplane of the mesh lies between
+two symmetric cells. Check convergence against mesh and box size.
+
+In steady axisymmetric radial balance for isotropic gas with negligible
+radial flow and tilt, the column moment equals the density-weighted
+mean squared streaming speed minus R/Sigma times the radial derivative
+of vertically integrated pressure. A fitted rotation speed squared
+need not equal the mean squared streaming speed in the presence of
+vertical shear. The reported comparison to the published circular
+speed holds pressure correction and geometry fixed. No additional
+pressure term is subtracted from the corrected data. The calculation
+does not synthesize an H I cube, solve for a flaring layer or infer a
+new pressure profile. Inspect vertical support and radial ordering
+together without combining the scores as independent likelihoods.

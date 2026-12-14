@@ -58,7 +58,7 @@ def moments(force, z, weights, h, vd):
                 increment_12_to_16h_kms=(sigma-inner).tolist())
 
 
-def main():
+def main(column=False):
     inputs = Path("inputs")
     for name, digest in {
         "iorio.txt":"203c7398ea8b0eee70d5d8d2855595e543512d5cf14d751f290b1376c73b5853",
@@ -73,6 +73,14 @@ def main():
         raise ValueError("Invalid dispersion")
     r = angle*4040*np.pi/648000
     archive = json.loads((inputs/"fields.json").read_text())
+    if column:
+        import ddo154_column as radial
+        raw = (inputs/"profile.json").read_bytes()
+        if hashlib.sha256(raw).hexdigest() != "827c7c8264243893dd3c53dff34f2de9acf4291d8bd1e80cf2bb1aab13608885":
+            raise ValueError("Expected Grammar 1749741")
+        profile = json.loads(raw)
+        idx = profile["scored_indices"]
+        np.testing.assert_allclose(np.array(profile["field_radii_kpc"])[idx],r,rtol=1.e-13)
     discs, anchors = sources(inputs)
     stars,gas = (np.loadtxt(inputs/name,skiprows=1) for name in ("star_profile_code.dat","hi_profile_code.dat"))
     results = []
@@ -81,9 +89,12 @@ def main():
         for box,mesh in GRIDS:
             cell = box/mesh
             z, weights = quadrature(h,cell)
-            columns = []
+            columns, radial_fields = [], []
             def sample(phi, speed):
-                columns.append(restoring(phi,r,z,cell,disc["unit_length_cm"]/UNITS_TIME_S/1.e5))
+                unit = disc["unit_length_cm"]/UNITS_TIME_S/1.e5
+                columns.append(restoring(phi,r,z,cell,unit))
+                if column:
+                    radial_fields.append(radial.radial_v2(phi,r,z,cell,unit))
             _,vb,vq = solve_disc(stars,gas,disc,.5,mesh//2,np.concatenate(list(TRIPLETS.values())),
                                  UNITS_TIME_S,4,dx=cell/64,sample_field=sample)
             for j,label in enumerate(TRIPLETS):
@@ -96,10 +107,18 @@ def main():
                      for name,group in anchors.items() for halo in group]
             results.append(dict(height_kpc=h,box_kpc=box,mesh=mesh,cell_kpc=cell,
                                 baryons=moments(b,z,weights,h,vd),qumond=moments(q,z,weights,h,vd),nfw=halos))
+            if column:
+                old, = [s for s in profile["settings"] if (s["height_kpc"],s["box_kpc"],s["mesh"]) == (h,box,mesh)]
+                for field,key in zip(radial_fields,("baryon_kms","qumond_kms"),strict=True):
+                    np.testing.assert_allclose(np.sqrt(field[0]),np.array(old[key])[idx],rtol=1.e-9)
+                results[-1]["radial"] = radial.compare(radial_fields,r,z,weights,h,anchors,old,profile["observations"])
     with open("vertical.json","x") as stream:
         json.dump(dict(radii_kpc=r.tolist(),iorio_vd_kms=vd.tolist(),iorio_err_kms=err.tolist(),
                        settings=results),stream,indent=2,allow_nan=False)
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--column",action="store_true")
+    main(parser.parse_args().column)

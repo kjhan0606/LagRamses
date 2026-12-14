@@ -33,12 +33,20 @@ cp /home/kjhan/BackUP/rar/data/littlethings/iorio2017/ddo154_onlinetab.txt input
 for name in ddo154_reference_grid ddo154_vertical analyze_qumond_spherical_reference ngc2403_external_halo ngc2403_cpu512_radial_holdout ngc2403_fr02_periodic_boxes ngc2403_radial_contrast; do
     git -C "$repo" show "$revision:provenance/tools/$name.py" > "$name.py"
 done
+shift
+if [[ $# == 1 && $1 == --column ]]; then
+    git -C "$repo" show "$revision:provenance/tools/ddo154_column.py" > ddo154_column.py
+    git -C "$repo" show "$revision:provenance/results/ddo154_force_grid_1749741/profile.json" > inputs/profile.json
+else
+    test "$#" -eq 0
+fi
+printf '%s\n' "$@" > inputs/options.txt
 cp "$0" job.sbatch
 printf '%s\n' "$revision" > revision.txt
 printf '%s\n' 'static reference only; no snapshots or backups; small tables; reserve 256 MiB' "free_bytes=$free" > output_policy.txt
 sha256sum inputs/* *.py job.sbatch revision.txt output_policy.txt > inputs.sha256
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MPLCONFIGDIR="$root/mpl"
-/home/kjhan/miniconda3/bin/python -B ddo154_vertical.py
+/home/kjhan/miniconda3/bin/python -B ddo154_vertical.py "$@"
 sha256sum -c --status inputs.sha256
 sha256sum vertical.json > results.sha256
 printf 'DDO154_VERTICAL_COMPLETE\n' > COMPLETE
