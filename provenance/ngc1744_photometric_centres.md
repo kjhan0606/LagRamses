@@ -170,3 +170,40 @@ reconstruction changes the sky response. The settings share the same
 image and supply a sensitivity range without a probability measure.
 The nominal harmonic run is repeated within the sweep. Mesh and box
 checks remain separate. The NFW comparison uses a prescribed halo.
+
+## Common threshold across photometric choices
+
+The sweep records `los_margin.json` separately for resolved and circular
+stellar maps. For each complete triplet, cross_min and cross_max span
+all 576 QUMOND minus prescribed NFW combinations. Each model can use a
+different photometric choice, held fixed across radii. The paired sign
+test above can pass even when the cross range includes zero.
+
+For a fixed receding-side convention, let A subtract the line in log
+radius through the outer two points from the middle point. Apply A
+to the sum of the two opposite sector means of the beam-smoothed LOS
+velocities. Retain only triplets complete under every scenario for both
+models. For the resulting vectors q and h, solve
+
+    maximise t subject to w · (q_i - h_j) >= t for every i,j
+                          2 ||A^T w||_1 <= 1.
+
+The factor two counts both sectors. Combining overlapping triplets
+before taking the norm accounts for shared rings. A common systemic
+offset cancels. Each smoothed velocity sample can shift by at most
+epsilon, so the statistic can shift by at most epsilon. A positive
+recomputed gap gives a common midpoint threshold. Errors strictly
+below half the gap preserve the classification. The zero-based indices
+limiting_q and limiting_nfw refer to the scenarios list. A convex mixture
+of pair differences bounds the minimum from above. For any ring vector
+y mapping through A to the mixture, the upper bound is max(abs(y))/2.
+The code uses dual multipliers and corrects the mapping residual by
+least squares. An abstention supplies no classification rule.
+
+The calculation assumes circular motion, fixed orientation, fixed gas
+weights, and the sampled photometric settings. The bound describes
+additive errors after smoothing. No probability level or empirical
+noise estimate follows. A vanishing linear margin allows nonlinear
+separation of discrete predictions. A positive margin requires further
+checks against streaming, geometry, halo freedom and numerical errors
+before any observational test.

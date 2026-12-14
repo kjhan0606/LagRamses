@@ -54,6 +54,9 @@ class SkyTest(unittest.TestCase):
             out = root/"products"
             with patch("ngc1744_centres.run",side_effect=small),patch("ngc1744_sky.GRIDS",((32,64.),)):
                 sweep(root,root,out,beams,ml=.5,star_height=.3,gas_height=.2)
+            report = json.loads((out/"los_margin.json").read_text())
+            self.assertEqual(len(report["scenarios"]),24)
+            self.assertTrue(report["resolved"]["triplets_kpc"])
             with (out/"beam_changes.csv").open() as stream:
                 rows = list(csv.DictReader(stream))
             self.assertEqual(len(rows),108*9)

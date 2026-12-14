@@ -7,6 +7,7 @@ from pathlib import Path
 
 from ngc1744_centres import CASES, beam_comparison, experiment, subtract, write_csv
 from ngc1744_centre_grids import check_grid, GRIDS
+from ngc1744_sky_margin import forecast
 
 SETTINGS = {f"{fill}_{label}": (fill, sigma)
             for fill in ("harmonic", "mean")
@@ -58,6 +59,11 @@ def sweep(light,gas,output,beams,**physics):
             if (meta["fill"],meta["sky_sigma"],meta["ml"]) != (fill,sigma,physics["ml"]):
                 raise ValueError("Unexpected stellar calibration")
         beam_comparison(gas,root,beams)
+    cases = {}
+    for name in SETTINGS:
+        with (output/name/"beam_cases.csv").open(newline="") as stream:
+            cases[name] = list(csv.DictReader(stream))
+    (output/"los_margin.json").write_text(json.dumps(forecast(cases,CASES),indent=2,allow_nan=False)+"\n")
     for file,count in (("bends_dex.csv",108),("opposite_m_s2.csv",18),("beam_changes.csv",108)):
         tables = {}
         for name in SETTINGS:
