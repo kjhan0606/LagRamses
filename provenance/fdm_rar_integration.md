@@ -70,3 +70,30 @@ precedes that step's source assembly. Summing the two saved fields tests
 the input to gravity only. A subsequent force test must measure the
 signed response to each density mode after the Poisson solve. The mixed
 fixture has only been tested with synthetic data.
+
+### First force on a periodic mesh
+
+The optional `--force` argument includes the mixed initialization and
+adds a second dump through `foutput=1` at coarse step one. The first
+dump is scheduled at a=0.05 and the unused second scale factor is 1.1.
+The two dumps should occupy about 16 MiB together. Each HDF5 file is
+checked against 32 MiB. The ordinary and `--mixed` paths retain their
+single initial output.
+
+The [force check](../tests/check_fdm_first_force.py) pairs the initial
+gas and wave fields with the potential and acceleration retained at the
+next output. This pairing assumes the uniform step retains the force
+computed before the wave update. The checker rejects inconsistent step
+numbers, geometry or epochs. Each source separately enters the periodic
+seven-point Poisson inversion with prefactor 1.5 Ωm a at the initial
+epoch. The fourth-order negative gradient gives two independent force
+templates. Their joint least-squares coefficients must each agree with
+unity within 1e-7. The full force and the potential after removing its
+constant mode must also have relative L2 errors below 1e-7. These are
+numerical consistency tolerances for a double precision uniform grid.
+
+The [analytic fixture](../tests/test_fdm_first_force.py) uses discrete
+sine and cosine eigenmodes. It rejects a missing gas force, a doubled or
+reversed wave force and a missing potential. A failure in a native run
+requires checking the stored field epoch before inferring a mass error.
+This diagnostic cannot establish wave evolution or galaxy convergence.
