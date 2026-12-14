@@ -2,7 +2,6 @@
 import json
 import math
 from pathlib import Path
-import sys
 
 import numpy as np
 
@@ -70,10 +69,31 @@ def contrast(a,b):
     return {key:a[key]-b[key] for key in a}
 
 
-def verify(parent, root):
+def external_contrasts(w, fields, zero):
+    """Separate the force-law contrast at zero field from the imposed field response."""
+    if len(fields) != 3 or len(zero) != 3:
+        raise ValueError("Expected all three matched timesteps")
+    out = {}
+    for key in zero[0]:
+        ext, newton = ([pair[i][key] for pair in fields] for i in (0,1))
+        bare = [case[key] for case in zero]
+        total = [x-y for x,y in zip(ext,newton)]
+        gravity = [x-y for x,y in zip(bare,newton)]
+        response = [x-y for x,y in zip(ext,bare)]
+        def compare(a,b,d):
+            return dict(trend=trend(w,*d),comparisons=[
+                paired_gap(w,a[i],b[i],a[i+1],b[i+1]) for i in (0,1)])
+        out[key] = dict(zero_minus_newton=compare(bare,newton,gravity),
+                        imposed_minus_zero=compare(ext,bare,response),
+                        decomposition=[split(w,t,dict(zero_minus_newton=g,imposed_minus_zero=e))
+                                       for t,g,e in zip(total,gravity,response)])
+    return out
+
+
+def verify(parent, root, zero_field=False):
     reference = None
     cases = {}
-    fields, budgets = [], []
+    fields, budgets, zero = [], [], []
     for folder,suffix,steps in ((parent,"",2),(parent,"_half",4),(root,"_quarter",8)):
         pair, ledger = [], []
         for model in ("qumond","newtonian"):
@@ -91,6 +111,15 @@ def verify(parent, root):
             cases[name] = stats
             pair.append(endpoint)
             ledger.append(entries)
+        if zero_field:
+            name = "qumond_zero"+suffix
+            stats, states, endpoint = check_case(root/name,steps,.04/steps,True,True,external_y=0.)
+            np.testing.assert_array_equal(states[0][:,:8],reference)
+            for key in ("time","a"):
+                np.testing.assert_allclose(stats[key],cases["qumond"+suffix][key],rtol=1.e-12,atol=0.)
+            np.testing.assert_allclose(stats["stellar_clock"]["integrated_gyr"],end[2],rtol=1.e-8,atol=0.)
+            cases[name] = stats
+            zero.append(endpoint)
         fields.append(pair)
         budgets.append(contrast(*ledger))
     gaps = [contrast(*pair) for pair in fields]
@@ -119,9 +148,17 @@ def verify(parent, root):
         bound.update(source_norm=c,remainder_norm=r,
                      source_remainder_cosine=inner(w,source,remainder)/(c*r) if c and r else None)
         shifts[i]["source_cancellation"] = bound
-    return dict(parent=1747147,dt=[.02,.01,.005],metrics=metrics,energy_gap_changes=shifts,
+    report = dict(parent=1747147,dt=[.02,.01,.005],metrics=metrics,energy_gap_changes=shifts,
                 energy_gaps=[split(w,g["internal_energy"],b) for g,b in zip(gaps,budgets)],cases=cases)
+    if zero_field:
+        report["external_field"] = external_contrasts(w,fields,zero)
+    return report
 
 
 if __name__=="__main__":
-    print(json.dumps(verify(Path(sys.argv[1]),Path.cwd()),indent=2,allow_nan=False))
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("parent",type=Path)
+    parser.add_argument("--zero-field",action="store_true")
+    args = parser.parse_args()
+    print(json.dumps(verify(args.parent,Path.cwd(),args.zero_field),indent=2,allow_nan=False))

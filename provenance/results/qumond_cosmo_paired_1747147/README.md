@@ -158,3 +158,29 @@ executable. The stellar namelists select Newtonian baryons or QUMOND.
 The compiled BIMOND option stays inactive. The z=49 exercise excludes
 AGN. The separate [seeded BH test](../../rar_native_sink_endpoint_2026-11-08.md)
 covers nonexpanding gas only.
+
+## Separating the imposed external field from the gravity contrast
+
+The original QUMOND calculation used a constant physical Newtonian
+external acceleration of 6e-9 cm/s² along positive y, half of a0.
+The Newtonian branch explicitly zeroes the external vector. The QUMOND
+solver adds the vector to minus the Newtonian potential gradient before
+forming the phantom flux. The uniform field is not a separate gas kick.
+The two-step comparison above therefore measures a conditional response.
+
+Pass REV --zero-field to qumond_cosmo_quarter.sbatch to run the two
+eight-step controls and three zero-field QUMOND calculations at 2, 4
+and 8 steps. Only the external vector changes for a given QUMOND step
+size. Reuse the four archived runs and check the coefficients at every
+epoch. The output records separate signed contrasts Q(0) minus N and
+Q(0.5 a0) minus Q(0), plus the reconstruction of Q(0.5 a0) minus N.
+The second contrast includes the hydrodynamic response over the full
+integration. It does not measure the instantaneous change at fixed final
+density. Compare the change norms and direction across time steps for
+both contrasts. A large signed projection can reflect cancellation.
+
+The five new runs use the same archived CPU executable and fixed mesh.
+Effective namelists live in /gpfs/kjhan/RAR_QUMOND/runs/qumond_cosmo_quarter_JOBID/
+under newtonian_quarter, qumond_quarter, qumond_zero, qumond_zero_half
+and qumond_zero_quarter. Only diagnostic tables and logs are expected.
+Neither a cosmological transfer realization nor a CDM halo enters the test.

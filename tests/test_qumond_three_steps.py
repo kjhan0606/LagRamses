@@ -61,3 +61,21 @@ class ThreeSteps(unittest.TestCase):
             cases["qumond"]["thermal"]["calls"] = calls+bad
             with self.assertRaises(ValueError):
                 cooling_bound(cases,"","_half",change)
+
+    def test_external_response_at_common_times(self):
+        from check_qumond_three_steps import external_contrasts
+        weight = np.array([.4,.6])
+        fields, zero = [], []
+        for dt in [1.,.5,.25]:
+            x = np.array([[1.,-1.,0.],[0.,0.,1.]])*(1+dt)
+            fields.append((dict(force=x),dict(force=0*x)))
+            zero.append(dict(force=3*x))
+        result = external_contrasts(weight,fields,zero)["force"]
+        self.assertAlmostEqual(result["imposed_minus_zero"]["trend"]["apparent_order"],1.)
+        self.assertAlmostEqual(result["zero_minus_newton"]["comparisons"][0]["gap_cosine"],1.)
+        for item in result["decomposition"]:
+            self.assertAlmostEqual(item["relative_closure"],0.)
+            self.assertAlmostEqual(item["contributions"]["zero_minus_newton"]["signed_share"],3.)
+            self.assertAlmostEqual(item["contributions"]["imposed_minus_zero"]["signed_share"],-2.)
+        with self.assertRaises(ValueError):
+            external_contrasts(weight,fields,zero[:2])

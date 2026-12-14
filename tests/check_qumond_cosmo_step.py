@@ -156,7 +156,7 @@ def record_energy(ledger, step, phase, previous_internal, old_internal, new_inte
     ledger["kicks"] += new_internal-old_internal
 
 
-def check_case(path, steps, dt, cooling=False, require_clock=False, ledger=None):
+def check_case(path, steps, dt, cooling=False, require_clock=False, ledger=None, *, external_y=.5):
     log = (path / "run.log").read_text()
     assert "Run completed" in log and "IC/namelist omega_b consistent" in log
     assert log.count("RAR_QUMOND_EVOLVE_END_V1") == steps and not list(path.glob("output_*"))
@@ -183,7 +183,7 @@ def check_case(path, steps, dt, cooling=False, require_clock=False, ledger=None)
         np.testing.assert_array_equal(state[:, :6], init[:, :6])
         p = 1.5*om*scale
         a0 = 1.2e-8*3.08e24*scale**3/(1e12*h*(BOX_MPC*h/100)) if model_q else 0.
-        np.testing.assert_allclose(coeffs, [p, a0, 0., a0/2, 0.], rtol=2e-12, atol=0.)
+        np.testing.assert_allclose(coeffs, [p, a0, 0., a0*external_y, 0.], rtol=2e-12, atol=0.)
         if model_q:
             assert np.linalg.norm(state[:, 9]) > 0.
         else:
