@@ -151,3 +151,36 @@ The allocation requests one CPU task, four CPUs, 128 GiB, and at most four hours
 The prepared replay reads the same two GR CAMB tables as job 1260246 at redshift 49 and targets one primordial normalization, `force_pnorm = 3.141142378358898e-11`. The two branches use their own velocity conversion from the archived audit. For the same transfer shape, the expected displacement and density amplitude ratio is the square root of the new-to-old normalization ratio. The velocity amplitude ratio includes the additional branch-specific velocity multiplier. The replay compares all 20 signed GRAFIC fields cell by cell, verifies the original extended headers and white-noise files, and tests gas-density positivity. The comparison applies to the archived uniform, linear 1LPT realization without a local Lagrangian density approximation. The calculation does not change the density gauge, transfer shapes, or the matter inventories in the archived tables.
 
 The [Grammar job script](../../tools/qumond_primordial_ic_replay.sbatch) pins the original LagMUSIC executable and configuration and uses private copies of the same white noise with one thread. The request is one CPU, 8 GiB of memory and 30 minutes. The expected output comprises 20 GRAFIC fields totaling about 1.35 GB, two roughly 128 MiB white-noise copies, and compact logs. No RAMSES outputs are written. The scaled results will test the GR-based initialization prescription. An evolved zoom still requires the matched fine-grid transfer and its own reader and force comparisons. [Signed field audit](../../tools/qumond_primordial_ic_replay.py)
+
+### Signed spectra of the realized parent fields
+
+Run [qumond_parent_spectra.sbatch](../../tools/qumond_parent_spectra.sbatch)
+with a full revision. The job reads the two archived density cubes and
+six baryonic velocity components from 1260246. Verify both transfer tables,
+the field hashes and the shared noise first. The job requests one CPU,
+8 GiB and 15 minutes. Reserve 16 MiB free for small tables and logs.
+No new MUSIC realization, IC file, RAMSES snapshot or backup is written.
+
+The [estimator](../../tools/qumond_parent_spectra.py) rescales each branch
+in memory by the positive square root of the target to archived power
+normalization ratio. Peculiar velocities also receive the archived
+branch-specific vfact_scale. Form theta = -i k dot v / (a H/h) for k
+in h/Mpc. Positive theta denotes convergence. Divide each forward FFT
+by the cell count. Multiply shell averages of real Fourier products by
+the comoving box volume, using conjugate multiplicities. Drop DC and all
+Nyquist planes. P_delta, P_theta and P_delta_theta have units (Mpc/h)^3.
+P_velocity_longitudinal adds (km/s)^2 and uses the mode-specific factor
+(a H/h / k)^2 before binning. No transverse power enters the estimate.
+
+Compare delta times the signed velocity transfer with theta times the
+signed density transfer within each branch. Compare each branch's
+realized field times the other branch's corresponding transfer across
+branches. The first field in each comparison is the numerator of the RMS
+ratio. Normalize residuals by the second RMS. The products avoid division
+at individual transfer nodes. The check assumes identical phase and
+spatial filtering for each compared field. Common filtering errors can
+cancel. The density and velocity conventions remain the archived mixed
+GR gauges. Report every band separately, including the unresolved
+high-k bands. A common primordial amplitude does not equalize baryonic
+initial perturbations or expansion histories. Only a separate force-law
+control at fixed gas fields and background can isolate gravity.
