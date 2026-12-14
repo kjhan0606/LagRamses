@@ -1,5 +1,7 @@
 """Conservative fixed-source cutout from a periodic lagRamses hydro snapshot."""
 import argparse
+import hashlib
+import re
 import json
 from pathlib import Path
 
@@ -16,8 +18,38 @@ CHUNK = 65536
 CHILD = (np.arange(8)[:,None] >> np.arange(3)) & 1
 
 
-def gas_grid(h, start, level, n):
-    """Deposit gas mass in code units and check the leaf volume per target cell."""
+def fdm_layout(snapshot, h):
+    match = re.fullmatch(r"data_(\d+)\.h5",snapshot.name)
+    if not match:
+        raise ValueError("FDM requires a numbered snapshot and DM provenance")
+    path = snapshot.with_name(f"dm_run_provenance_{match[1]}.txt")
+    raw = path.read_bytes()
+    header,*lines = raw.decode().splitlines()
+    data = {}
+    for line in lines:
+        key,sep,val = line.partition("=")
+        if sep:
+            if key.strip() in data:
+                raise ValueError("Duplicate DM provenance key")
+            data[key.strip()] = val.strip()
+    expected = dict(dark_matter_model="fdm",fdm_enabled="T",sidm_enabled="F",
+                    fdm_force_accounting="resolved_wave_only",pic_enabled="T" if "particles" in h else "F")
+    if (header.strip()!="# dm_run_provenance_v1" or data.get("fdm_use_hjm") not in ("T","F")
+            or any(data.get(k)!=v for k,v in expected.items())):
+        raise ValueError("Inconsistent FDM provenance")
+    attrs = h["header"].attrs
+    for key,attr in (("time_code","time"),("aexp","aexp"),("nstep_coarse","nstep_coarse")):
+        if not np.isclose(float(data[key]),np.asarray(attrs[attr]).item(),rtol=1.e-13,atol=0.):
+            raise ValueError("Wrong FDM snapshot epoch")
+    cutoff = int(data["fdm_first_wave_level"]) if data["fdm_use_hjm"]=="T" else 0
+    axion = float(data["m_axion_ev"])
+    if not 0<axion<np.inf or (data["fdm_use_hjm"]=="T" and not int(np.asarray(attrs["levelmin"]).item())<cutoff<=int(np.asarray(attrs["nlevelmax"]).item())+1):
+        raise ValueError("Invalid FDM mass or transition level")
+    return dict(first_wave_level=cutoff,axion_mass_ev=axion,provenance_sha256=hashlib.sha256(raw).hexdigest())
+
+
+def leaf_grid(h, start, level, n, wave=None):
+    """Deposit gas or FDM mass in code units and check the leaf volume per target cell."""
     attrs = h["header"].attrs
     first,last = (int(np.asarray(attrs[k]).item()) for k in ("levelmin","nlevelmax"))
     if not 1<=first<=last<=22 or level<first:
@@ -31,7 +63,15 @@ def gas_grid(h, start, level, n):
         grids = len(amr["xg_1"])
         if not grids:
             continue
-        rho = h[f"hydro/level_{lev}/uold_1"]
+        if wave is None:
+            rho = h[f"hydro/level_{lev}/uold_1"]
+        else:
+            gravity = h[f"gravity/level_{lev}"]
+            if not {"psi_re","psi_im"}.issubset(gravity):
+                raise ValueError("Missing FDM fields")
+            rho,phase = gravity["psi_re"],gravity["psi_im"]
+            if phase.shape!=rho.shape:
+                raise ValueError("Inconsistent FDM fields")
         flags = amr["son_flag"]
         if rho.shape!=flags.shape or flags.shape!=(8*grids,):
             raise ValueError("Inconsistent gas and AMR fields")
@@ -56,8 +96,15 @@ def gas_grid(h, start, level, n):
             j,k = np.nonzero(son==0)
             xyz = (2*parent[near][j]+CHILD[k])*leaf
             density = rho[block].reshape(-1,8)[near][j,k].astype(float)
+            if wave is not None:
+                imag = phase[block].reshape(-1,8)[near][j,k].astype(float)
+                if not np.isfinite(imag).all():
+                    raise ValueError("Nonfinite FDM phase or imaginary part")
+                if lev>=wave["first_wave_level"]:
+                    density = density**2+imag**2
+                # Refuse negative HJM density instead of hiding a clipped source.
             if not np.isfinite(density).all() or np.any(density<0):
-                raise ValueError("Invalid leaf gas density")
+                raise ValueError("Invalid leaf density")
             if leaf==1:
                 index = ((xyz-start*cell)%box)//cell
                 keep = (index<n).all(axis=1)
@@ -75,7 +122,7 @@ def gas_grid(h, start, level, n):
                         mass[cube] += d*2.**(-3*level)
                         coverage[cube] += 1.
     if not np.all(coverage==1):
-        raise ValueError("Incomplete or overlapping gas coverage")
+        raise ValueError("Incomplete or overlapping leaf coverage")
     return mass
 
 
@@ -97,7 +144,7 @@ def deposit(grid, xyz, mass, start, level):
     return float(m.sum())
 
 
-def extract(snapshot, center, level, n, *, anchor_level=None):
+def extract(snapshot, center, level, n, *, anchor_level=None, fdm=False):
     center = np.asarray(center,float)
     if (center.shape!=(3,) or not np.all((0<=center)&(center<1))
             or not 1<=level<=22 or not 8<=n<=2**level or n%2):
@@ -112,12 +159,17 @@ def extract(snapshot, center, level, n, *, anchor_level=None):
         if not np.all(np.isfinite([a,box,h0,om])) or min(a,box,h0,om)<=0 or length!=1 or boundary!=0:
             raise ValueError("Expected a periodic cosmological unit box")
         units = physical_units(snapshot,a,box,h0,om)
-        baryons = gas_grid(h,start,level,n)
-        cdm = np.zeros_like(baryons)
+        wave = fdm_layout(snapshot,h) if fdm else None
+        if not fdm and any("psi_re" in g or "psi_im" in g for g in h.get("gravity",{}).values()):
+            raise ValueError("Wave fields require explicit FDM mode")
+        baryons = leaf_grid(h,start,level,n)
+        dark = leaf_grid(h,start,level,n,wave) if fdm else np.zeros_like(baryons)
         budget = dict(gas=float(baryons.sum()),stars=0.,black_holes=0.,cdm=0.)
-        p = h["particles"]
-        count = len(p["mass"])
-        if any(p[k].shape!=(count,) for k in ("ptypep","mass","x_1","x_2","x_3")):
+        p = h.get("particles")
+        if p is None and not fdm:
+            raise ValueError("Missing particle inventory")
+        count = len(p["mass"]) if p is not None else 0
+        if p is not None and any(p[k].shape!=(count,) for k in ("ptypep","mass","x_1","x_2","x_3")):
             raise ValueError("Inconsistent particle fields")
         proxies = 0
         for i in range(0,count,CHUNK):
@@ -125,10 +177,12 @@ def extract(snapshot, center, level, n, *, anchor_level=None):
             species = p["ptypep"][sl]
             if species.dtype.kind not in "iu" or not np.isin(species,(0,1,2)).all():
                 raise ValueError("Unsupported particle family")
+            if fdm and np.any(species==0):
+                raise ValueError("Mixed FDM and CDM particles are unsupported")
             proxies += int((species==2).sum())
             xyz = np.column_stack([p[f"x_{d}"][sl] for d in (1,2,3)])
             mass = p["mass"][sl]
-            for family,name,grid in ((0,"cdm",cdm),(1,"stars",baryons)):
+            for family,name,grid in ((0,"cdm",dark),(1,"stars",baryons)):
                 selected = species==family
                 budget[name] += deposit(grid,xyz[selected],mass[selected],start,level)
         sinks = h.get("sinks")
@@ -143,9 +197,16 @@ def extract(snapshot, center, level, n, *, anchor_level=None):
                     or mass.shape!=(nsink,) or np.any(mass<=0)):
                 raise ValueError("Invalid physical sink inventory")
             budget["black_holes"] = deposit(baryons,xyz,mass,start,level)
-    np.testing.assert_allclose([baryons.sum(),cdm.sum()],
-        [budget["gas"]+budget["stars"]+budget["black_holes"],budget["cdm"]],rtol=1e-11,atol=0)
-    return baryons*units.mass_msun,cdm*units.mass_msun,dict(
+        if fdm:
+            budget["fdm"] = float(dark.sum())
+            if budget["fdm"]<=0:
+                raise ValueError("Empty FDM cutout")
+    np.testing.assert_allclose([baryons.sum(),dark.sum()],
+        [budget["gas"]+budget["stars"]+budget["black_holes"],budget["fdm" if fdm else "cdm"]],rtol=1e-11,atol=0)
+    return baryons*units.mass_msun,dark*units.mass_msun,dict(
+        dark_component="fdm" if fdm else "cdm",wave=wave,
+        field_epoch="Recomputed from stored sources. Gas and wave clock alignment requires separate verification." if fdm
+                    else "Recomputed from stored sources.",
         snapshot=str(snapshot.resolve()),scale_factor=a,unit_source=units.source,
         start=start.tolist(),physical_box_kpc=units.box_kpc,time_seconds=units.time_seconds,
         center_box=center.tolist(),center_grid=(center*2**level-start-.5).tolist(),
@@ -153,7 +214,7 @@ def extract(snapshot, center, level, n, *, anchor_level=None):
         mass_msun={key:val*units.mass_msun for key,val in budget.items()})
 
 
-def point_forces(baryons, cdm, meta, at, radial):
+def point_forces(baryons, dark, meta, at, radial):
     """Project centre-subtracted fields at arbitrary grid points, leaving exterior samples missing."""
     dx = meta["cell_kpc"]
     points = np.vstack([meta["center_grid"],at])
@@ -167,11 +228,11 @@ def point_forces(baryons, cdm, meta, at, radial):
     newton,qumond = discrete_reference(baryons*factor,dx,a0)
     result = dict(baryon=sample(newton),qumond=sample(qumond))
     del newton,qumond
-    result["halo"] = sample(fourth_order_force(periodic_poisson((baryons+cdm)*factor,dx),dx))
+    result["fdm" if meta.get("wave") else "halo"] = sample(fourth_order_force(periodic_poisson((baryons+dark)*factor,dx),dx))
     return result
 
 
-def forces(baryons, cdm, meta, radii, normal, major, azimuths=64):
+def forces(baryons, dark, meta, radii, normal, major, azimuths=64):
     """Sample all three fixed fields in the same disc frame without saving cubes."""
     r,x,z = map(lambda v:np.asarray(v,float),(radii,major,normal))
     if (r.ndim!=1 or not len(r) or not np.isfinite(r).all() or r[0]<=0 or np.any(np.diff(r)<=0)
@@ -187,12 +248,18 @@ def forces(baryons, cdm, meta, radii, normal, major, azimuths=64):
     at = center+r[:,None,None]*radial/dx
     if at.min()<0 or at.max()>meta["mesh"]-1:
         raise ValueError("Rings cross the cutout boundary")
-    samples = point_forces(baryons, cdm, meta, at.reshape(-1,3),
+    samples = point_forces(baryons, dark, meta, at.reshape(-1,3),
                            np.broadcast_to(radial,at.shape).reshape(-1,3))
     result = {}
     for name, values in samples.items():
         inward = values.reshape(at.shape[:2])
         result[name] = dict(inward_m_s2=inward.tolist(),median_m_s2=np.median(inward,axis=1).tolist())
+    from rar_zoom_matched_rar import empirical_log_g
+    for field in result.values():
+        field["circular_kms"] = [float(np.sqrt(g*radius*M_PER_KPC)/1000) if g>0 else None
+                                 for radius,g in zip(r,field["median_m_s2"])]
+        field["rar_residual_dex"] = [float(np.log10(g)-empirical_log_g(b)) if min(g,b)>0 else None
+                                     for g,b in zip(field["median_m_s2"],result["baryon"]["median_m_s2"])]
     return dict(source=meta,radii_kpc=r.tolist(),disc_normal=z.tolist(),major=x.tolist(),
                 azimuths_rad=phi.tolist(),fields=result,
                 boundary="Periodic cutout, mean density removed, no imposed external field")
@@ -207,10 +274,11 @@ if __name__=="__main__":
     cli.add_argument("--level",type=int,required=True)
     cli.add_argument("--mesh",type=int,required=True)
     cli.add_argument("--radii-kpc",type=float,nargs="+",required=True)
+    cli.add_argument("--fdm",action="store_true",help="Use pure FDM with the matching DM provenance file")
     args = cli.parse_args()
     if args.output.exists():
         raise FileExistsError(args.output)
-    data = extract(args.snapshot,args.center,args.level,args.mesh)
+    data = extract(args.snapshot,args.center,args.level,args.mesh,fdm=args.fdm)
     result = forces(*data,args.radii_kpc,args.normal,args.major)
     with args.output.open("x") as stream:
         json.dump(result,stream,allow_nan=False,indent=2)

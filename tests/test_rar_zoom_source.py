@@ -127,3 +127,72 @@ class ZoomSource(unittest.TestCase):
         self.assertFalse(read()["same_nonzero_gap_sign"])
         parent.update(profile(0))
         self.assertIsNone(read()["same_nonzero_gap_sign"])
+
+    def wave_snapshot(self, pic=False):
+        path = self.path.with_name("data_00001.h5")
+        self.path.rename(path)
+        with h5py.File(path,"a") as h:
+            h["header"].attrs.update(time=.01,nstep_coarse=3)
+            if not pic:
+                del h["particles"]
+                del h["sinks"]
+            h["gravity/level_3/psi_re"] = np.r_[999.,np.full(511,2.)]
+            h["gravity/level_3/psi_im"] = np.full(512,7.)
+            h["gravity/level_4/psi_re"] = np.full(8,-3.)
+            h["gravity/level_4/psi_im"] = np.full(8,4.)
+        sidecar = path.with_name("dm_run_provenance_00001.txt")
+        sidecar.write_text(f"""# dm_run_provenance_v1
+dark_matter_model = fdm
+fdm_enabled = T
+sidm_enabled = F
+pic_enabled = {"T" if pic else "F"}
+fdm_force_accounting = resolved_wave_only
+fdm_use_hjm = T
+fdm_first_wave_level = 4
+m_axion_ev = 1.0E-22
+aexp = 1
+time_code = 0.01
+nstep_coarse = 3
+""")
+        return path,sidecar
+
+    def test_wave_and_hjm_density(self):
+        path,sidecar = self.wave_snapshot()
+        unit = src.physical_units(path,1.,.008,100.,.315).mass_msun
+        for level in (3,4,5):
+            b,d,meta = src.extract(path,[.5]*3,level,2**level,fdm=True)
+            self.assertAlmostEqual(d.sum()/unit,(511*2+25)/512)
+            self.assertAlmostEqual(b.sum()/unit,(511+4.5)/512)
+            self.assertEqual(meta["mass_msun"]["cdm"],0.)
+            self.assertEqual(meta["wave"]["first_wave_level"],4)
+        sidecar.write_text(sidecar.read_text().replace("fdm_use_hjm = T","fdm_use_hjm = F"))
+        _,d,_ = src.extract(path,[.5]*3,3,8,fdm=True)
+        self.assertAlmostEqual(d.sum()/unit,(511*53+25)/512)
+        sidecar.write_text(sidecar.read_text().replace("nstep_coarse = 3","nstep_coarse = 2"))
+        with self.assertRaisesRegex(ValueError,"epoch"):
+            src.extract(path,[.5]*3,3,8,fdm=True)
+
+    def test_wave_source_separation(self):
+        path,_ = self.wave_snapshot(pic=True)
+        with self.assertRaisesRegex(ValueError,"explicit FDM"):
+            src.extract(path,[.5]*3,3,8)
+        with self.assertRaisesRegex(ValueError,"Mixed FDM"):
+            src.extract(path,[.5]*3,3,8,fdm=True)
+        with h5py.File(path,"a") as h:
+            h["particles/ptypep"][1] = 1
+        b,d,meta = src.extract(path,[0.]*3,4,16,fdm=True)
+        def fields(dark):
+            result = src.forces(b,dark,meta,[1.,2.],[0,0,1],[1,0,0],8)
+            json.dumps(result,allow_nan=False)
+            return result["fields"]
+        zero,one,two = fields(d*0),fields(d),fields(d*2)
+        self.assertEqual(set(one),{"baryon","fdm","qumond"})
+        for name in ("baryon","qumond"):
+            self.assertEqual(zero[name],two[name])
+        a,c,e = (np.asarray(f["fdm"]["inward_m_s2"]) for f in (zero,one,two))
+        np.testing.assert_allclose(a,one["baryon"]["inward_m_s2"],atol=1.e-25)
+        np.testing.assert_allclose(e-a,2*(c-a),atol=1.e-25)
+        self.assertGreater(np.linalg.norm(c-a),0.)
+        g = one["fdm"]["median_m_s2"][0]
+        self.assertAlmostEqual(one["fdm"]["circular_kms"][0]**2,g*src.M_PER_KPC/1e6)
+        self.assertIsNotNone(one["fdm"]["rar_residual_dex"][0])
