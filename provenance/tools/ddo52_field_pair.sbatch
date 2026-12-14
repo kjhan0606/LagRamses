@@ -19,6 +19,15 @@ revision=${1:?Pass the full source revision}
 test "$(git -C "$repo" rev-parse --verify "$revision^{commit}")" = "$revision"
 cmp "$0" <(git -C "$repo" show "$revision:provenance/tools/ddo52_field_pair.sbatch")
 seed=${2:?Pass the calibration noise seed}
+models=(qumond nfw_plus_baryons local_vector)
+extra=()
+if (( $# == 7 )) && [[ $7 == --smooth-null ]]; then
+    models+=(smooth_null)
+    extra+=(--smooth-null)
+elif (( $# != 6 )); then
+    echo "Expected six arguments with optional --smooth-null" >&2
+    exit 2
+fi
 template=$base/analysis/ddo52_hi_refit_1746289/products
 root=$base/analysis/ddo52_field_pair_${SLURM_JOB_ID:?}
 mkdir "$root"
@@ -39,18 +48,22 @@ export OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:?}
 python=(env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B)
 srun --ntasks=1 "${python[@]}" provenance/tools/ddo52_field_pair.py "$template" pair \
     --seed "$seed" --weighting "${3:?mass map}" --response "${4:?response fraction}" \
-    --radial-kms "${5:?radial speed}" --cutoff "${6:?outer radius}"
-sha256sum "$reference" "$archive"/{profiles.csv,forces.npz} \
-    pair/{qumond,nfw_plus_baryons,local_vector}/{cube_input.json,natural_crop.fits,natural.par} > injected.sha256
-for model in qumond nfw_plus_baryons local_vector; do
+    --radial-kms "${5:?radial speed}" --cutoff "${6:?outer radius}" "${extra[@]}"
+sha256sum "$reference" "$archive"/{profiles.csv,forces.npz} > injected.sha256
+for model in "${models[@]}"; do
+    sha256sum "pair/$model"/{cube_input.json,natural_crop.fits,natural.par} >> injected.sha256
+done
+for model in "${models[@]}"; do
     dir=pair/$model
     srun --ntasks=1 "$exe" -p "$dir/natural.par" > "$dir/barolo.log" 2>&1
 done
 sha256sum --check injected.sha256
 srun --ntasks=1 "${python[@]}" provenance/tools/ddo52_field_recovery.py pair > recovery.json
 srun --ntasks=1 "${python[@]}" provenance/tools/ddo52_sector_recovery.py pair > sectors.json
-sha256sum revision.txt inputs.sha256 injected.sha256 recovery.json sectors.json \
-    pair/{qumond,nfw_plus_baryons,local_vector}/{barolo.log,fit/rings_final1.txt,fit/mask.fits} > artifacts.sha256
+sha256sum revision.txt inputs.sha256 injected.sha256 recovery.json sectors.json > artifacts.sha256
+for model in "${models[@]}"; do
+    sha256sum "pair/$model"/{barolo.log,fit/rings_final1.txt,fit/mask.fits} >> artifacts.sha256
+done
 for profile in pair/*/fit/densprof.txt; do
     if test -f "$profile"; then sha256sum "$profile" >> artifacts.sha256; fi
 done

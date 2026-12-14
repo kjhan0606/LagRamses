@@ -54,7 +54,15 @@ class FieldPairTest(unittest.TestCase):
         def run(response=1):
             return list(paired_signals(radii,fields,meta,np.diag([-5.,5.]),np.full_like(v,2),
                                        noise,response=response,radial_kms=0))
+        from ddo52_field_pair import smooth_field
         a,b,local = run()
+        fields["smooth_null"] = smooth_field(radii)
+        original, _, _, null = run()
+        np.testing.assert_array_equal(original[1],a[1])
+        self.assertEqual(null[0],"smooth_null")
+        self.assertAlmostEqual(null[2]["force_dex"]["full_ring"],0.)
+        self.assertGreater(np.max(abs(null[1]-a[1])),1e-6)
+        del fields["smooth_null"]
         np.testing.assert_array_equal(local[1],a[1])
         np.testing.assert_array_equal(a[1],b[1])
         fields['qumond'][RINGS==72] *= 1+0.1*np.cos(np.arange(64)*np.pi/32)

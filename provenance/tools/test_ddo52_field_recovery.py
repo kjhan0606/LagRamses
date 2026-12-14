@@ -41,6 +41,31 @@ class RecoveryTest(unittest.TestCase):
         self.rings = self.root/'nfw_plus_baryons/fit/rings_final1.txt'
         self.profile = self.root/'nfw_plus_baryons/fit/densprof.txt'
 
+    def test_null_round_trip(self):
+        from ddo52_field_pair import smooth_field, streams
+        from ddo52_field_recovery import scan
+        import shutil
+        folder = self.root/"smooth_null"
+        shutil.copytree(self.root/"local_vector", folder)
+        params = folder/"natural.par"
+        params.write_text(params.read_text().replace("local_vector","smooth_null"))
+        radii = RINGS/20
+        _, drift = tracer(RINGS,8,77,1.2)
+        v = streams(radii,smooth_field(radii),drift,1)
+        speed = v[np.isin(RINGS,RADII),0]
+        info = folder/"cube_input.json"
+        record = json.loads(info.read_text())
+        record["injection"].update(model="smooth_null",ring_inputs=ring_inputs(v,0),
+                                   streaming_dex=dict(full_ring=curvature(speed**2)),
+                                   force_dex=dict(full_ring=0.))
+        info.write_text(json.dumps(record))
+        (folder/"fit/rings_final1.txt").write_text(
+            "".join(f"0 {r} {u} 8 55.1 6.5\n" for r,u in zip(RADII,speed)))
+        result = evaluate(self.root)["models"]["smooth_null"]
+        self.assertEqual(len(result["null_scan"]),6)
+        np.testing.assert_allclose([x["dex"] for x in result["null_scan"]],0,atol=1e-7)
+        self.assertEqual(scan(RADII)[3]["arcsec"],[36,72,108])
+
     def test_exact(self):
         result = evaluate(self.root)
         json.dumps(result,allow_nan=False)

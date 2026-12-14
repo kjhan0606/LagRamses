@@ -18,6 +18,17 @@ def curvature(v2):
     return contrast(RADII[selected], v2[selected]/RADII[selected])
 
 
+def scan(v2):
+    """All equally spaced triples at least 36 arcsec apart on the twelve rings."""
+    rows = []
+    for step in (4, 5):
+        for start in range(len(RADII)-2*step):
+            idx = start + step*np.arange(3)
+            angles = RADII[idx]
+            rows.append(dict(arcsec=angles.tolist(), dex=contrast(angles, v2[idx]/angles)))
+    return rows
+
+
 def recover(folder, truth):
     fit = folder/'fit'
     if (fit/'rings_final2.txt').exists():
@@ -46,6 +57,11 @@ def recover(folder, truth):
                       fit_minus_c1_kms=valid(speed-c1),
                       fit_minus_reference_kms=valid(speed-reference),
                       dispersion_error_kms=valid(sigma-truth["sigma_kms"]))
+    if truth.get("model") == "smooth_null":
+        _, correction = tracer(RADII,truth["sigma_kms"],truth["scale_arcsec"],truth["core"])
+        np.testing.assert_allclose(reference**2 + correction, 1600*RADII/108, rtol=1e-11, atol=0)
+        if abs(result["force_dex"]) > 1e-12:
+            raise ValueError("Nonzero null curvature")
     if not good.all():
         result['status'] = 'incomplete_rings'
         return result
@@ -69,6 +85,8 @@ def recover(folder, truth):
     sigma_only = curvature(speed**2 + drift*ratio)
     slope_only = curvature(speed**2 + estimated/ratio)
     final = curvature(speed**2 + estimated)
+    if truth.get("model") == "smooth_null":
+        result["null_scan"] = scan(speed**2 + estimated)
     known = result['known_pressure_dex']
     result.update(status='complete', estimated_pressure_dex=final,
                   dispersion_shift_dex=0.5*((sigma_only-known)+(final-slope_only)),
@@ -77,7 +95,8 @@ def recover(folder, truth):
 
 
 def evaluate(root):
-    truth = {m: json.loads((root/m/'cube_input.json').read_text())['injection'] for m in MODELS}
+    names = MODELS + (("smooth_null",) if (root/"smooth_null").exists() else ())
+    truth = {m: json.loads((root/m/'cube_input.json').read_text())['injection'] for m in names}
     common = {key:truth[MODELS[0]][key] for key in COMMON}
     if tuple(common['angles_deg']) != PUBLISHED_ANGLES:
         raise ValueError('Incorrect injection geometry')

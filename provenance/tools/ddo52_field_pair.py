@@ -62,6 +62,15 @@ def load_fields(weighting):
     return radii, fields
 
 
+def smooth_field(radii):
+    """Constant radial acceleration, normalized to Vcirc(108 arcsec) = 40 km/s."""
+    if radii.shape != RINGS.shape or not np.all(np.isfinite(radii) & (radii > 0)):
+        raise ValueError("Invalid null radii")
+    np.testing.assert_allclose(radii/RINGS, radii[0]/RINGS[0], rtol=1e-10, atol=0)
+    g = 40.**2 * 1e6 / (radii[RINGS == 108].item() * M_PER_KPC)
+    return np.full((len(radii), 64), g)
+
+
 def tracer(radius, sigma, scale, core):
     """Smooth cored exponential tracer and minus sigma² d ln Sigma / d ln R."""
     if not np.all(np.isfinite([sigma, scale, core])) or min(sigma, scale, core) <= 0:
@@ -122,8 +131,8 @@ def ring_inputs(v, radial_kms):
 def paired_signals(radii, fields, meta, matrix, width, noise, *, response, radial_kms,
                    sigma=8., scale=77., core=1.2, cutoff=234.):
     """Generate all cubes with the same tracer, projection and noise realization."""
-    if set(fields) != set(MODELS) or not 108 < cutoff <= RINGS[-1]:
-        raise ValueError('Expected three fields covering the outer disc')
+    if set(fields) not in (set(MODELS), set(MODELS) | {"smooth_null"}) or not 108 < cutoff <= RINGS[-1]:
+        raise ValueError('Expected three fields with optional null covering the outer disc')
     shape = tuple(meta['shape'])
     velocity = np.asarray(meta['channel_velocity_km_s'])
     if noise.shape != shape or len(velocity) != shape[0] or not np.isfinite(noise).all():
@@ -162,7 +171,7 @@ def paired_signals(radii, fields, meta, matrix, width, noise, *, response, radia
         yield name, signal+noise, truth
 
 
-def generate_pair(template, output, weighting, seed, response, radial_kms, cutoff):
+def generate_pair(template, output, weighting, seed, response, radial_kms, cutoff, *, smooth_null=False):
     """Prepare paired fits. Never pass observed rotation speeds to the generator."""
     import json
     from hashlib import sha256 as digest
@@ -174,6 +183,8 @@ def generate_pair(template, output, weighting, seed, response, radial_kms, cutof
     output = output.resolve()
     output.mkdir()
     radii, fields = load_fields(weighting)
+    if smooth_null:
+        fields["smooth_null"] = smooth_field(radii)
     meta = json.loads((template/'cube_input.json').read_text())
     lines = (template/PARAM_FILENAME).read_text().splitlines()
     if not {'TWOSTAGE false', 'INC 55.1', 'PA 6.5', 'MASK SMOOTH', 'BLANKCUT 2.5'} <= set(lines):
@@ -213,6 +224,7 @@ if __name__ == '__main__':
     parser.add_argument('--response',type=float,required=True)
     parser.add_argument('--radial-kms',type=float,required=True)
     parser.add_argument('--cutoff',type=float,required=True)
+    parser.add_argument("--smooth-null", action="store_true")
     args = parser.parse_args()
     generate_pair(args.template,args.output,args.weighting,args.seed,args.response,
-                  args.radial_kms,args.cutoff)
+                  args.radial_kms,args.cutoff,smooth_null=args.smooth_null)

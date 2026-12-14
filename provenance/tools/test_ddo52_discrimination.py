@@ -14,6 +14,24 @@ def mock(seed, shift=0):
 
 
 class SingleObservation(unittest.TestCase):
+    def test_null_look_elsewhere(self):
+        from ddo52_field_recovery import scan, RADII
+        reports = [mock(i) for i in range(5)]
+        for i, report in enumerate(reports):
+            windows = scan(RADII)
+            windows[i]["dex"] = -0.06 if i != 2 else 0.01
+            row = dict(force_dex=0.,status="complete",estimated_pressure_dex=windows[3]["dex"],null_scan=windows)
+            if i == 4:
+                row = dict(force_dex=0.,status="incomplete_rings",estimated_pressure_dex=None)
+            report["models"]["smooth_null"] = row
+        result = evaluate(reports[:1],reports[1:])["smooth_null"]
+        self.assertEqual(result["failed"],1)
+        self.assertEqual(result["primary"]["fraction"],0.25)
+        self.assertEqual(result["any_window"]["given_usable"],2/3)
+        reports[1]["models"]["smooth_null"]["null_scan"].pop()
+        with self.assertRaisesRegex(ValueError,"null search"):
+            evaluate(reports[:1],reports[1:])
+
     def test_rank(self):
         self.assertIsNone(interval(0, list(range(8))+[None])['bounds_dex'])
         self.assertEqual(interval(0, list(range(9)))['bounds_dex'],[-8,8])

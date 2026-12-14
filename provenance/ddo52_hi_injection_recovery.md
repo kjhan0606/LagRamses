@@ -510,3 +510,32 @@ between the two input references measures a projection and weighting
 effect. The residual relative to the first cosine still includes
 instrument, noise and estimator effects. Neither residual alone isolates
 a cause for the unresolved observed line width.
+
+## Smooth acceleration control for spurious curvature
+
+Append `--smooth-null` to the six field-pair arguments to include a
+fourth cube. The default remains three fits. Budget one extra fit and
+104 MiB of raw cube storage plus fit products. Reassess wall time and
+space before submitting the expanded experiment. All four injections
+use common noise. The null has constant inward acceleration on the
+sampled rings and circular speed 40 km/s at 108 arcsec. The chosen
+normalization defines a sensitivity test. The generator subtracts the
+same pressure correction before projection and the recovery estimates
+pressure from the fit. Only the input force has guaranteed zero log
+curvature. The control shares the central interpolation and outer cutoff
+with the three model injections.
+
+Use the full-ring discrimination manifest and include the null for every
+seed. Count only test seeds for null rates. For each seed compare the
+absolute recovered pressure-corrected curvature with 0.054 dex, the
+nominal natural-map force gap. The fixed triple is 36, 72, 108 arcsec.
+Also count a single exceedance if any of the six equally spaced triples
+with spacing at least 36 arcsec on the twelve fitted rings reaches the
+same threshold. The search covers only those six windows. A crossing
+measures a spurious feature at the reference amplitude and carries no
+model-selection significance. Report both the all-seed fraction and
+the usable-fit fraction with pointwise exact binomial limits. Incomplete
+rings and failed pressure estimates remain in the all-seed denominator.
+An incomplete job stops scoring. Independent seeds are required across
+jobs. Shared windows and shared cubes within a seed supply no additional
+independent trials. No null rates have yet been measured.

@@ -56,6 +56,40 @@ def score(values, own, other):
                 coverage_given_usable=(counts['both']+counts['correct'])/usable if usable else None)
 
 
+def null_rates(test):
+    """Count one event per seed at the nominal force gap, including failed fits."""
+    threshold = 0.054
+    expected = [[9*i, 9*(i+s), 9*(i+2*s)] for s in (4, 5) for i in range(1, 13-2*s)]
+    fixed = searched = failed = 0
+    for report in test:
+        row = report["models"]["smooth_null"]
+        if not math.isfinite(row["force_dex"]) or abs(row["force_dex"]) > 1e-12:
+            raise ValueError("Invalid smooth null")
+        value = row["estimated_pressure_dex"]
+        if row["status"] != "complete":
+            if value is not None or "null_scan" in row:
+                raise ValueError("Inconsistent null failure")
+            failed += 1
+            continue
+        scan = row["null_scan"]
+        if [r["arcsec"] for r in scan] != expected or not all(math.isfinite(r["dex"]) for r in scan):
+            raise ValueError("Unexpected null search")
+        if not math.isclose(scan[3]["dex"], value, rel_tol=0, abs_tol=1e-12):
+            raise ValueError("Null primary mismatch")
+        fixed += abs(value) >= threshold
+        searched += max(abs(r["dex"]) for r in scan) >= threshold
+    n = len(test)
+    usable = n - failed
+
+    def rates(count):
+        return dict(events=count, fraction=count/n, pointwise_95=binomial_bounds(count,n),
+                    given_usable=count/usable if usable else None,
+                    given_usable_95=binomial_bounds(count,usable))
+
+    return dict(threshold_dex=threshold, total=n, failed=failed, windows_arcsec=expected,
+                primary=rates(fixed), any_window=rates(searched))
+
+
 def evaluate(calibration, test, *, changes=None):
     population = []
     for report in calibration+test:
@@ -67,7 +101,13 @@ def evaluate(calibration, test, *, changes=None):
                 raise ValueError('Inconsistent pressure recovery status')
             sample[m] = (models[m]['force_dex'], value)
         population.append((report['common'], sample))
-    return assess(population, len(calibration), 'force_dex', changes)
+    result = assess(population, len(calibration), 'force_dex', changes)
+    flags = ["smooth_null" in r["models"] for r in calibration+test]
+    if any(flags):
+        if not all(flags):
+            raise ValueError("Mixed null configurations")
+        result["smooth_null"] = null_rates(test)
+    return result
 
 
 def assess(population, split, target, changes=None):
