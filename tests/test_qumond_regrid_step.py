@@ -99,5 +99,31 @@ class QumondRegridVerifierTest(unittest.TestCase):
                 verify(run)
 
 
+class AccelerationTest(unittest.TestCase):
+    def test_common_volume_vectors(self):
+        from check_qumond_regrid_step import force_change
+        before = {(1,0,0,0):np.array([1.,0.,0.])/8, (1,1,0,0):np.zeros(3)}
+        after = {(1,1,0,0):np.array([0.,3.,0.])/8}
+        for i,j,k in np.ndindex(2,2,2):
+            after[(2,i,j,k)] = np.array([1.,(-1.)**i,0.])/64
+        stats = force_change(before,after)
+        self.assertEqual(stats["refined"]["rms_change_code"],0.)
+        self.assertEqual(stats["unchanged"]["rms_change_code"],3.)
+        self.assertIsNone(stats["unchanged"]["rms_change_over_before"])
+        self.assertAlmostEqual(stats["all"]["rms_change_code"],3/np.sqrt(2))
+        self.assertEqual(force_change(after,before)["coarsened"]["rms_change_code"],0.)
+
+    def test_stale_source_at_fixed_mass(self):
+        from check_qumond_regrid_step import force_inventory
+        state = np.zeros((2,13))
+        state[:,1],state[:,5],state[:,6] = 1.,.5,1.
+        state[:,2:5] = [[.25,.25,.25],[.75,.25,.25]]
+        gas = {(1,0,0,0):[.125],(1,1,0,0):[.125]}
+        force_inventory(state[::-1],gas)
+        state[:,6] = [.9,1.1]
+        with self.assertRaises(AssertionError):
+            force_inventory(state,gas)
+
+
 if __name__ == "__main__":
     unittest.main()

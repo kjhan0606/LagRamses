@@ -137,3 +137,20 @@ The first [adaptive regression input](../tests/qumond_regrid_step.nml) advects a
 The [regression verifier](../tests/check_qumond_regrid_step.py) requires completed timesteps, at least one created and one destroyed grid, and leaf counts consistent with each transaction. Each changed mesh must publish new fields at the same time as the completed step. The following interval must use those fields for the first half-kick and retain the new geometry through the second half-kick. The verifier checks linear solve residuals, the shared phantom flux balance, and the global remap inventory. With composite export enabled, each changed mesh now writes two compact gas tables at the remap epoch. The tables contain integer leaf coordinates and the conserved hydro variables before and after remapping. The verifier uses their common coarsening to measure local conservation and checks the gas mass against the two adjacent gravity publications. The error threshold is (10^{-12}) of the initial integrated absolute magnitude for each field, with the absolute differences summed over the common regions. The sum detects compensating changes between regions. The tables take at most about 100 MB for two 4,096-leaf tables per event over 24 steps. The run still requests no full outputs and retains the 2 GiB storage reservation for the build and diagnostics.
 
 The receipt replay passed with both kinds of topology change. The verifier rejected a stale first half-kick after refinement and a synthetic transfer of energy between two volumes with exactly conserved global energy. The modified Fortran files compiled against the archived CPU modules. The linked adaptive run awaits submission.
+
+### Acceleration across a synchronized mesh change
+
+The adaptive verifier matches each published gravity source to the
+corresponding gas density by physical cell address before and after
+a mesh change. A global mass comparison alone can miss a local exchange.
+For each common volume the verifier averages the acceleration vectors
+over the constituent leaves before taking the norm of the difference.
+The summary reports absolute RMS and maximum changes in code units
+and the RMS change divided by the pre-change RMS where nonzero.
+Separate rows distinguish refinement, coarsening and unchanged leaves.
+
+The change includes both the new discretization and the representation
+of gas within a common volume. A common-volume average can cancel
+opposite fine-scale changes. The statistic measures a jump at fixed
+time, not the error against a continuum solution. The current
+noncosmological test does not establish convergence during expansion.

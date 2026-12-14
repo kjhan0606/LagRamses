@@ -8,7 +8,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "provenance/tools"))
-from rar_amr_remap_inventory import compare
+from rar_amr_remap_inventory import compare, integrate_on_common_cells, read_leaf_table
 
 
 def records(lines, tag, count):
@@ -44,6 +44,47 @@ def read_field(path, expected):
     if len(leaves) != len(data) or len(np.unique(data[:, 0])) != len(data):
         raise ValueError(f"Duplicated physical or storage leaf address in {path}")
     return data, leaves
+
+
+def force_inventory(state, gas):
+    """Register gravity rows by physical address and verify the local source."""
+    levels = state[:,1].astype(int)
+    width = np.exp2(-levels)
+    xyz = np.floor(state[:,2:5]/width[:,None]).astype(int)
+    np.testing.assert_array_equal(levels,state[:,1])
+    np.testing.assert_array_equal(width,state[:,5])
+    np.testing.assert_array_equal((xyz+.5)*width[:,None],state[:,2:5])
+    keys = list(zip(levels,*xyz.T))
+    if len(set(keys))!=len(keys) or set(keys)!=gas.keys():
+        raise ValueError("Gravity and gas leaves differ")
+    volume = width**3
+    np.testing.assert_allclose(state[:,6]*volume,[gas[key][0] for key in keys],
+                               rtol=1.e-12,atol=0.,err_msg="Stale local gravity source")
+    return dict(zip(keys,state[:,10:13]*volume[:,None]))
+
+
+def force_change(before, after):
+    """Volume-average the vector before differencing on the common mesh."""
+    old = integrate_on_common_cells(before,after)
+    new = integrate_on_common_cells(after,before)
+    if old.keys()!=new.keys():
+        raise ValueError("Missing common acceleration volumes")
+    report = {}
+    for name,subset in (("refined",before.keys()-after.keys()),
+                        ("coarsened",after.keys()-before.keys()),
+                        ("unchanged",before.keys()&after.keys()),("all",old.keys())):
+        keys = sorted(old.keys() & subset)
+        if not keys:
+            report[name] = None
+            continue
+        volume = np.array([2.**(-3*key[0]) for key in keys])
+        left,right = [np.array([field[key] for key in keys])/volume[:,None] for field in (old,new)]
+        change = np.linalg.norm(right-left,axis=1)
+        rms = np.sqrt((volume@change**2)/volume.sum())
+        scale = np.sqrt((volume@np.sum(left**2,axis=1))/volume.sum())
+        report[name] = dict(regions=len(keys),volume=float(volume.sum()),rms_change_code=float(rms),
+                            max_change_code=float(change.max()),rms_change_over_before=float(rms/scale) if scale else None)
+    return report
 
 
 def verify(run):
@@ -114,14 +155,19 @@ def verify(run):
                 or remap["epoch"]["boxlen"] != 1. or remap["epoch"]["aexp"] != 1.
                 or (remap["leaves_before"], remap["leaves_after"]) != (old_count, new_count)):
             raise ValueError("Conserved gas tables do not match this regrid epoch")
+        acceleration = {}
         for direction, state in (("before", current), ("after", post)):
+            gas = read_leaf_table(gas_base.with_name(gas_base.name + "_" + direction + ".tsv"))[2]
+            acceleration[direction] = force_inventory(state,gas)
             np.testing.assert_allclose(remap["fields"]["uold_1"][f"total_{direction}_code"],
                                        state[:, 5]**3 @ state[:, 6], rtol=1e-12, atol=0.)
         changes = [item["sum_local_absolute_changes_over_initial_magnitude"]
                    for item in remap["fields"].values()]
         if any(change is None or change > 1e-12 for change in changes):
             raise ValueError("Local remap conservation failed")
-        measured.append(dict(step=int(step), time=time, grids_created=int(created), grids_destroyed=int(destroyed),
+        measured.append(dict(step=int(step), time=time,
+                             acceleration=force_change(acceleration["before"],acceleration["after"]),
+                             grids_created=int(created), grids_destroyed=int(destroyed),
                              leaves_before=int(old_count), leaves_after=int(new_count), faces_after=len(faces), maximum_local_inventory_residual=max(changes)))
         update_index += 1
         next_pub += 1
