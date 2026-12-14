@@ -102,3 +102,26 @@ checks passed against the dry-run commands. The baseline thermal binary
 lacks RAR_BIRTH_MASK, RAR_COOLING_FRW_INTEGRAL and RAR_FRW_CLOCK.
 The full optimized link, runtime dispatch and MPI integration remain
 unverified.
+
+## Adiabatic comparison before active sources
+
+After the separate build and review, the reader runner accepts
+`--birth-reader RUNNER_REVISION 1746560 BUILD_JOB BINARY_SHA256`.
+The pinned solver 9caad93 reads the z=99 ICs with the exact effective
+namelist and 60-file manifest of job 1746923. Cooling, metal, star
+formation, sink creation and the new birth filter stay off. The run
+requests eight CPU ranks, 256 GiB and one hour. The archived baseline
+took 21 min 47 s. The output policy requires nstepmax=0, noutput=1,
+aout=1.1, tout=1d100 and foutput=fbackup=1000000000. No snapshots or
+backups are expected. The job checks for at least 500 GiB free and
+records the absolute effective namelist path before the solve.
+
+The [comparison](tools/lcdm_g434_birth_reader.py) requires the original
+gas velocity and CDM displacement and velocity file sequence, fifteen
+density records with details, the refinement history, both mesh
+summaries, rank-level particle counts, nine fine clock records and the
+first coarse conservation and energy line. A difference stops acceptance
+and leaves birth_reader_comparison.json for investigation. A change in
+MPI partitioning or printed precision can also trigger review. Matching
+aggregate records cannot establish particle-by-particle registration,
+spatial equality of the gas fields or the accuracy of source terms.

@@ -37,6 +37,13 @@ element_args=()
 clock_mode=
 export RAR_COOLING_FRW_INTEGRAL=0
 clock_variant=
+birth_build=
+if [[ "${1:-}" == --birth-reader ]]; then
+    [[ $# == 5 && $3 == 1746560 && $4 =~ ^[1-9][0-9]*$ && $5 =~ ^[0-9a-f]{64}$ ]]
+    birth_build=$base/builds/g434_birth_$4
+    birth_sha=$5
+    set -- --enclosing-z99 "$2" "$3"
+fi
 if [[ "${1:-}" == --clock-* ]]; then
     [[ $# -ge 5 && $3 == 1746560 && $4 =~ ^[1-9][0-9]*$ && $5 =~ ^[0-9a-f]{64}$ ]]
     clock_build=$base/builds/g434_clock_$4
@@ -136,6 +143,20 @@ if [[ "$#" -gt 0 ]]; then
     cmp "$0" <(git -C "$repo" show "$reader_revision:provenance/tools/lcdm_g434_l12_density_reader.sbatch")
 fi
 if (( ${#element_args[@]} )); then run_name=lcdm_g434_l12_enclosing_z99_primordial; fi
+if [[ -n "$birth_build" ]]; then
+    build=$birth_build
+    run_name=lcdm_g434_l12_enclosing_z99_birth_reader
+    source_revision=9caad93707e30ecb12ce3e29449a0a46832f3b20
+    executable_sha=$birth_sha
+    test ! -e "$build/FAILED"
+    grep -Fxq G434_BIRTH_BUILD_COMPLETE "$build/COMPLETE"
+    grep -Fxq "source=$source_revision" "$build/revisions.txt"
+    cmp "$build/job.sbatch" <(git -C "$repo" show "$reader_revision:provenance/tools/lcdm_g434_birth_build.sbatch")
+    (cd "$build" && sha256sum -c --status physics_sources.sha256)
+    for unit in init_flow_fine init_part; do
+        cmp "$build/source/patch/lagRamses/$unit.f90" <(git -C "$repo" show "$source_revision:patch/lagRamses/$unit.f90")
+    done
+fi
 cooling_revision=$source_revision
 if [[ -n "$clock_mode" ]]; then
     build=$clock_build
@@ -155,8 +176,8 @@ module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
 module load intel/compiler/2025.3.0 intel/mpi/2021.17
 test -f "$build/COMPLETE"
-if (( detailed )); then
-    (cd "$build" && sha256sum -c PAYLOAD.sha256 --status)
+if (( detailed )); then (cd "$build" && sha256sum -c PAYLOAD.sha256 --status); fi
+if (( detailed )) && [[ -z "$birth_build" ]]; then
     test "$(git -C "$repo" show "$source_revision:patch/lagRamses/init_flow_fine.f90" | sha256sum | cut -d ' ' -f1)" = \
         "$(cat "$build/init_flow_fine.sha256")"
 fi
@@ -178,7 +199,7 @@ else
     grep -Fxq 'generation=complete' "$ic/COMPLETE"
     field_manifest=$ic/artifacts.sha256
 fi
-if [[ -z "$clock_mode" ]]; then grep -Fxq "commit $source_revision" "$build/source.txt"; fi
+if [[ -z "$clock_mode" && -z "$birth_build" ]]; then grep -Fxq "commit $source_revision" "$build/source.txt"; fi
 free_bytes=$(df -B1 "$base" | awk 'END {print $4}')
 test "$free_bytes" -ge 536870912000
 mkdir "$root"
@@ -335,6 +356,23 @@ if (( early_start )); then
     python3 -B "$root/lcdm_g434_metal_layout.py" "$root" --preflight "${element_args[@]}" > "$root/scalar_layout.json"
     analysis_inputs+=(lcdm_g434_headers.py header_audit.json scalar_layout.json)
 fi
+if [[ -n "$birth_build" ]]; then
+    reference=provenance/results/lcdm_g434_enclosing_z99_1746560/reader_1746923
+    (cd "$root" && printf '%s  %s\n' \
+        afaa2458a64bcebdbeef98b53c252971568db1e6d64cb8e8f0d06677eff48089 effective.nml \
+        1da0fcbca1c362bd7c820d1eeea85b0025dc57a2065d5918da48fc1a56aa31f3 selected_inputs.sha256 | sha256sum -c --status)
+    for name in effective.nml selected_inputs.sha256; do
+        cmp "$root/$name" <(git -C "$repo" show "$reader_revision:$reference/$name")
+    done
+    git -C "$repo" show "$reader_revision:$reference/run.log.gz" > "$root/reference_1746923.log.gz"
+    git -C "$repo" show "$reader_revision:$reference/reader_density_check.json" > "$root/reference_density.json"
+    for name in lcdm_g434_birth_reader.py lcdm_g434_metal_pair.py; do
+        git -C "$repo" show "$reader_revision:provenance/tools/$name" > "$root/$name"
+        analysis_inputs+=("$name")
+    done
+    cp "$build/revisions.txt" "$root/build_revisions.txt"
+    analysis_inputs+=(reference_1746923.log.gz reference_density.json build_revisions.txt)
+fi
 printf '%s\n' "$root/effective.nml" > "$root/effective_namelist_path.txt"
 if [[ -n "$coverage_revision" ]]; then
     printf 'purpose=measure early spatial coverage of fine and coarse CDM particles\nnstepmax=8; noutput=1; aout=0.022 (z=44.4545); match_aout=true\ntout=1.0d100; foutput=fbackup=1000000000\nexpected_RAMSES_dumps=1\nexpected_dump_bytes=20900000000..28100000000\npostrun_dump_budget_bytes=51539607552\n' > "$root/output_policy.txt"
@@ -419,6 +457,10 @@ if (( early_start )); then
     (cd "$root" && env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python3 -B \
         lcdm_g434_reader_check.py geometry_z99.json > reader_density_check.json)
     analysis_artifacts+=(reader_density_check.json)
+    if [[ -n "$birth_build" ]]; then
+        python3 -B "$root/lcdm_g434_birth_reader.py" "$root" > "$root/birth_reader_comparison.json"
+        analysis_artifacts+=(birth_reader_comparison.json)
+    fi
     if (( thermal )); then
         env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python3 -B "$root/lcdm_g434_thermal_pair.py" "$root" "${layout_args[@]}" "${clock_args[@]}" > "$root/thermal_pair.json"
         env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python3 -B "$root/lcdm_g434_metal_pair.py" "$root" "${control_args[@]}" "${element_args[@]}" > "$root/scalar_inventory.json"
