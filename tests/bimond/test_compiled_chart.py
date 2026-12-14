@@ -89,3 +89,32 @@ class CompiledChart(unittest.TestCase):
         for mode in [(0,0,0),(0,8,0),(0,1.2,0),(0,1)]:
             with self.assertRaises(ValueError):
                 kernel(self.library,mode,16,box)(.2,.3,k,t,f,x)
+
+    def test_compiled_cell_transport(self):
+        from chart_cells import realize,divergence
+        from lattice_chart import kernel
+        # Two coordinate clocks, nontrivial displacement and forces for both sectors.
+        mode = (-1,2,3)
+        k = 10.
+        box = 2*np.pi*np.sqrt(14)/k
+        advance = kernel(self.library,mode,16,box)
+        state = np.eye(12)
+        state[:2] /= -k*box
+        state[2:4] *= .5**2/box
+        direction = np.arange(1.,13.)/1000.
+        z,y,x = (np.indices((16,)*3)+.5)/16
+        density = np.cos(2*np.pi*(-x+2*y+3*z))*np.prod(np.sinc(np.array(mode)/16))
+        case = example()["cases"][0]
+        for i,step in enumerate(case["chart_transport"]["steps"],1):
+            a = case["samples"][i]["scale_factor"]
+            state,force = advance(case["samples"][i-1]["scale_factor"],a,k,
+                                  step["transition"],step["force_from_state"],state)
+            fields = realize(mode,16,state@direction,force@direction)
+            for name,sector in zip(("ordinary","twin"),fields):
+                chart = case["samples"][i]["ordinary_volume_chart"]
+                num = np.dot(chart[name+"_count"],direction)
+                rate = np.dot(chart[name+"_dz_dtau"],direction)
+                acc = np.dot(case["samples"][i]["mesh_acceleration"][name],direction)
+                np.testing.assert_allclose(sector["count"],num*density,atol=1.e-13)
+                np.testing.assert_allclose(sector["count_rate"],-k*a**2*rate*density,atol=1.e-13)
+                np.testing.assert_allclose(divergence(sector["acceleration"]),k*a**4*acc*density,atol=1.e-13)
