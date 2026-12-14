@@ -479,3 +479,29 @@ The cutout fixes the mass distribution and uses periodic boundaries.
 The synthetic mixture in the [integration test](../../../tests/test_ngc1744_zoom_transfer.py)
 checks the analytic 16 sin(62°) km/s difference using a separate
 baryon map. No evolved galaxy or measured H I velocities enter the test.
+
+### Projected motions in the zoom disc
+
+For every direct and beam triplet, `motion_direct` and `motion_beam`
+split the gas minus circular contrast into radial flow, vertical flow,
+and the excess of azimuthal speed over the native circular speed.
+Each velocity component uses the same signed line of sight after
+subtracting the bulk velocity. Use the same H I weights before taking
+any quadratic contrast. A tracer without circular support invalidates
+the decomposition wherever the tracer supplies positive light.
+
+For gas velocity vector g, circular vector c and component d, evaluate
+the contrast at (g+c+d)/2 and subtract the contrast at (g+c−d)/2.
+For the linear velocity sum and both quadratic acceleration contrasts
+the three differences sum to the original contrast difference.
+The convention splits quadratic cross terms equally. A uniform vertical
+velocity cancels in the centred acceleration and velocity contrasts,
+but can change the uncentred acceleration. Azimuthal excess alone
+cannot identify pressure support.
+
+The nonlinear shell cost need not split additively. Each value in
+`motion_shell_cost_change_limits_kms` bounds the absolute change in P
+upon removing one component while holding all other velocities,
+forces and beam weights fixed. The bound uses the range of projected
+component velocities over all complete rings. Null indicates missing
+support. A large bound alone supplies no evidence of a large effect.

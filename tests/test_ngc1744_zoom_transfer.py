@@ -27,7 +27,13 @@ class Transfer(unittest.TestCase):
                     group[f"uold_{j}"] = v
             xy = np.array([[2.,0.],[-2.,0.],[0.,3.],[0.,0.]])/zoom.KPC_PER_ARCSEC
             for side in (-1,1):
-                fields, info = zoom.sample(path,xy,center,[0,0,1],[1,0,0],side,[3.2,6.4,9.6])
+                parts = {}
+                fields, info = zoom.sample(path,xy,center,[0,0,1],[1,0,0],side,[3.2,6.4,9.6],
+                                           components=parts)
+                np.testing.assert_allclose(parts["vertical"][:3],side*3.2*np.cos(zoom.INC))
+                for key in ("radial","azimuthal_excess"):
+                    np.testing.assert_allclose(parts[key][:3],0.,atol=1.e-12)
+                self.assertTrue(all(np.isnan(v[-1]) for v in parts.values()))
                 projected = np.array([.2,-.2,0.])*np.sin(zoom.INC)
                 np.testing.assert_allclose(fields["circular"][:3],projected,atol=1.e-13)
                 self.assertTrue(np.isnan(fields["circular"][3]))
@@ -55,6 +61,46 @@ class Transfer(unittest.TestCase):
                 self.assertAlmostEqual(row[key]["gas_beam"],0.)
                 self.assertAlmostEqual(row[key]["gas_beam_shift"],0.)
         self.assertAlmostEqual(result["triplets"][-1]["los_sum_kms"]["gas_minus_circular_beam"],0.)
+
+    def test_motion_closure_and_common_vertical_offset(self):
+        points = zoom.apertures().reshape(-1,2)
+        def sample(path,xy,components):
+            x,y = xy.T
+            cold = .5*x
+            components.update(radial=.02*x*y,vertical=np.full_like(x,7.),
+                              azimuthal_excess=.001*x**2)
+            return dict(circular=cold,gas=cold+sum(components.values())),{}
+        with patch.object(zoom,"sample",sample):
+            out = zoom.diagnostic(Path("mock"),points,np.linspace(1.,3.,len(points)),np.eye(2)*12.)
+        limits = out["motion_shell_cost_change_limits_kms"]
+        self.assertAlmostEqual(limits["vertical"],0.)
+        self.assertGreater(limits["radial"],0.)
+        self.assertGreater(limits["azimuthal_excess"],0.)
+        for row in out["triplets"]:
+            for field in ("los_sum_kms","false_accel_m_s2","centered_accel_m_s2"):
+                values = row[field]
+                for mode in ("beam","direct"):
+                    parts = values["motion_"+mode]
+                    tol = 1.e-10 if field=="los_sum_kms" else 1.e-21
+                    self.assertAlmostEqual(sum(parts.values()),values["gas_minus_circular_"+mode],delta=tol)
+                    if field!="false_accel_m_s2":
+                        self.assertAlmostEqual(parts["vertical"],0.,delta=tol)
+
+    def test_radial_projection_with_tilted_axes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/"disc.h5"
+            write_snapshot(path,5,1.)
+            with h5py.File(path,"a") as h:
+                h["header"].attrs.update(gamma=5/3,boxlen_ini=.032)
+                for j,v in enumerate([1.,0.,0.,1.,10.],1):
+                    h[f"hydro/level_5/uold_{j}"] = np.full(32**3,v)
+            # n=x, major=y, minor=z. Flow is along the minor axis.
+            xy = np.array([[0.,3.],[3.,0.],[3.,3.]])/zoom.KPC_PER_ARCSEC
+            parts = {}
+            fields,_ = zoom.sample(path,xy,[.5]*3,[1,0,0],[0,1,0],-1,[0]*3,components=parts)
+            np.testing.assert_allclose(parts["radial"],3.2*np.sin(zoom.INC)*np.array([1.,0.,.5]))
+            np.testing.assert_allclose(parts["vertical"],0.)
+            np.testing.assert_allclose(sum(parts.values()),fields["gas"]-fields["circular"])
 
     def test_reject_bad_axes(self):
         for axis, side in (([0,0,1],1),([1,0,0],0)):
@@ -153,7 +199,7 @@ class Transfer(unittest.TestCase):
         for side in range(2):
             w[side,6,:,2*side:2*side+2] = [.9,.1]
             w[side,11,:,2*side:2*side+2] = [.1,.9]
-        def sample(path,points,force_only=False):
+        def sample(path,points,force_only=False,components=None):
             info = dict(scale_factor=1.,physical_box_kpc=32.,time_unit_seconds=1.)
             if force_only:
                 np.testing.assert_array_equal(points[:4],xy)

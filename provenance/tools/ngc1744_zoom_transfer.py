@@ -30,7 +30,7 @@ def frame(normal, major, side):
     return np.stack([x,y]), np.sin(INC)*y + side*np.cos(INC)*n
 
 
-def sample(snapshot, xy, center, normal, major, side, bulk, *, force_only=False):
+def sample(snapshot, xy, center, normal, major, side, bulk, *, force_only=False, components=None):
     axes, los = frame(normal, major, side)
     center, bulk = map(np.asarray, (center, bulk))
     if center.shape != (3,) or not np.all((center>=0)&(center<1)) or bulk.shape != (3,) or not np.isfinite(bulk).all():
@@ -66,12 +66,24 @@ def sample(snapshot, xy, center, normal, major, side, bulk, *, force_only=False)
         valid = (radius>0)&~same
         inward[valid] = squared[valid]*1.e6/(radius[valid]*M_PER_KPC)
         return inward,info
-    gas = (velocity*unit-bulk)@los
+    flow = velocity*unit-bulk
+    gas = flow@los
     circular = np.full_like(gas,np.nan)
     ok = (squared>0)&(radius>0)&~same
     circular[ok] = np.sqrt(squared[ok])*np.sin(INC)*xy[ok,0]*KPC_PER_ARCSEC/radius[ok]
     if not np.isfinite(gas).all():
         raise ValueError("Invalid gas velocities")
+    if components is not None:
+        direction = np.divide(displacement,radius[:,None],out=np.zeros_like(displacement),
+                              where=radius[:,None]>0)
+        n = np.cross(*axes)
+        tangent = np.cross(n,direction)
+        def projected(axis):
+            return np.sum(flow*axis,axis=1)*(axis@los)
+        components.update(radial=projected(direction),vertical=(flow@n)*(n@los),
+                          azimuthal_excess=projected(tangent)-circular)
+        for vector in components.values():
+            vector[~ok] = np.nan
     return dict(gas=gas,circular=circular),dict(info,gamma=gamma)
 
 
@@ -143,6 +155,42 @@ def forward_shifts(fits, targets):
     return shifts
 
 
+def motion_contrasts(rows, predictions, components, weights, coverage):
+    """Split linear and quadratic contrasts along the circular-to-gas segment."""
+    series = {(name,mode):values for name,mode,values in predictions}
+    fields = ("los_sum_kms","false_accel_m_s2","centered_accel_m_s2")
+    points = weights.shape[1]
+    limits = {}
+    for mode in ("direct","beam"):
+        gas,cold = (series[k,mode] for k in ("gas","circular"))
+        midpoint = .5*(gas+cold)
+        total = np.zeros_like(gas)
+        for name,vector in components.items():
+            if mode=="beam":
+                source = vector[:points]
+                missing = ~np.isfinite(source)
+                projected = weights@np.where(missing,0.,source)
+                projected[~coverage | ((weights@missing.astype(float))>0)] = np.nan
+                complete = coverage.reshape(gas.shape).all(axis=(0,2))
+                selected = projected.reshape(gas.shape)[:,complete,:]
+                limits[name] = (float(np.ptp(selected)) if selected.size and
+                                np.isfinite(selected).all() else None)
+            else:
+                projected = vector[points:]
+            delta = projected.reshape(gas.shape)
+            total += delta
+            # Polarization shares quadratic cross terms equally between components.
+            plus = contrasts(midpoint+.5*delta,0.)
+            minus = contrasts(midpoint-.5*delta,0.)
+            for row,a,b in zip(rows,plus,minus,strict=True):
+                for field in fields:
+                    part = row[field].setdefault("motion_"+mode,{})
+                    part[name] = None if a[field] is None or b[field] is None else a[field]-b[field]
+        if not np.allclose(total,gas-cold,equal_nan=True,rtol=1.e-10,atol=1.e-9):
+            raise ValueError("Projected gas components do not reconstruct gas minus circular")
+    return limits
+
+
 def diagnostic(snapshot, points, flux, cov, *, baryon_snapshot=None, cutout=None, anchor_level=None, **geometry):
     if anchor_level is not None and cutout is None:
         raise ValueError("Anchor level requires a cutout")
@@ -153,7 +201,8 @@ def diagnostic(snapshot, points, flux, cov, *, baryon_snapshot=None, cutout=None
     targets = apertures()
     weights, coverage = beam_weights(points,flux,targets,cov)
     xy = np.vstack([points,targets.reshape(-1,2)])
-    fields, info = sample(snapshot,xy,**geometry)
+    components = {}
+    fields, info = sample(snapshot,xy,components=components,**geometry)
     if cutout is not None:
         extra, inward, meta = fixed_fields(snapshot,xy,cutout,anchor_level=anchor_level,**geometry)
         fields.update(extra)
@@ -192,6 +241,9 @@ def diagnostic(snapshot, points, flux, cov, *, baryon_snapshot=None, cutout=None
                         row[field][f"{a}_minus_{b}_{mode}"] = diff(a+"_"+mode,b+"_"+mode)
         rows.append(row)
     result = dict(snapshot=str(snapshot.resolve()), geometry=geometry, sampling=info, triplets=rows)
+    if components:
+        result["motion_shell_cost_change_limits_kms"] = motion_contrasts(
+            rows,predictions,components,weights,coverage)
     if baryon_snapshot is not None:
         if baryon_snapshot.samefile(snapshot):
             raise ValueError("Require a separate Newtonian baryon force solve")
