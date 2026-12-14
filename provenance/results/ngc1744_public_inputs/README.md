@@ -175,3 +175,24 @@ errors through fourth order and check missing light and a common offset.
 Fine-map beam correlations, spectral fitting errors and uncertain masks
 require separate calibration from mock cubes. No measured uncertainty or
 model discrimination significance follows from the independent-pixel case.
+
+## Correlation from the fine restoring beam
+
+The additional HI_beam_ and P3_beam_ arrays in null.npz use the same
+moment formulas and velocity standard deviation s. A sensitivity test
+models fine-pixel centroid errors as white Gaussian noise smoothed by
+the fine restoring beam before the differential smoothing step.
+For fine beam covariance B in disc coordinates, the normalized correlation
+at separation d is exp(−dᵀ B⁻¹ d / 4), from the overlap of two Gaussian
+kernels. The projected covariance replaces W Wᵀ by W K Wᵀ for the resulting
+pixel correlation matrix K. Compare both cases at equal marginal variance.
+The two cases are alternatives and should never be added together.
+
+The implementation factors K through a common white-noise lattice at
+0.75 standard deviation spacing in coordinates transformed by the inverse
+Cholesky factor of B. Kernels extend to five standard deviations beyond
+each pixel, including sky outside the light mask. Each kernel has unit
+Euclidean norm. The numerical tests check a rotated beam against the
+analytic correlation and verify common noise across processing blocks.
+The restoring beam alone cannot determine the centroid noise of a
+deconvolved spectral cube. Both covariance models remain sensitivity tests.

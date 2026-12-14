@@ -100,7 +100,7 @@ def main():
         flux = gas["hi_msun"]
     with np.load(args.light/"P3_light.npz") as stars:
         offset = stars["origin_in_hi_disc_arcsec"]
-    from ngc1744_noise import propagate
+    from ngc1744_noise import propagate, beam_covariance
     noise = {}
     rows = []
     for centre,shift in (("HI",np.zeros(2)),("P3",offset)):
@@ -108,6 +108,9 @@ def main():
         weights, valid = beam_weights(points,flux,targets,cov)
         response = propagate(weights@velocity,valid,(weights@weights.T).toarray())
         noise.update({centre+"_"+name:value for name,value in response.items()})
+        correlated = beam_covariance(points,beams["r00_t00"],weights)
+        response = propagate(weights@velocity,valid,correlated)
+        noise.update({centre+"_beam_"+name:value for name,value in response.items()})
         del weights
         for row in experiment(points,flux,cov,shift,args.vflat,args.turn):
             rows.append(dict(centre=centre,dx_arcsec=shift[0],dy_arcsec=shift[1],

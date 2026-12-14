@@ -30,3 +30,41 @@ def propagate(mu, valid, cov):
     squared = squared.reshape(keep.sum(),size)
     return dict(triplets_kpc=RADII[indices[keep]], **moments(
         np.where(valid,mu,0.),cov,linear,squared))
+
+
+def beam_covariance(points, beam, weights):
+    """Smooth unit white noise by the fine beam before applying centroid weights.
+
+    Work on a common unmasked lattice in beam principal coordinates. A sparse
+    Gram matrix avoids allocating the dense covariance of all fine pixels.
+    """
+    from scipy.sparse import csr_matrix
+    if (points.shape != (weights.shape[1],2) or not np.isfinite(points).all()
+            or beam.shape != (2,2) or not np.isfinite(beam).all()
+            or not np.allclose(beam,beam.T) or np.linalg.eigvalsh(beam).min() <= 0):
+        raise ValueError("Invalid pixel geometry or fine restoring beam")
+    active = np.flatnonzero(weights.getnnz(axis=0))
+    if not active.size:
+        return np.zeros((weights.shape[0],)*2)
+    step = .75
+    centres = np.linalg.solve(np.linalg.cholesky(beam),points[active].T).T / step
+    # Include sky beyond the mask. Five beam sigmas fit inside seven steps.
+    nearest = np.rint(centres).astype(np.int64)
+    origin = nearest.min(axis=0)-7
+    width,height = nearest.max(axis=0)-origin+8
+    dx,dy = np.mgrid[-7:8,-7:8].reshape(2,-1)
+    # Accumulate blocks so no dense pixel-by-pixel array is needed.
+    projected = csr_matrix((weights.shape[0],int(width*height)))
+    used = weights[:,active].tocsc()
+    for start in range(0,len(active),2048):
+        block = slice(start,start+2048)
+        x,y = (nearest[block]-origin).T
+        fx,fy = (centres[block]-nearest[block]).T
+        r2 = step**2*((fx[:,None]-dx)**2+(fy[:,None]-dy)**2)
+        i,j = np.nonzero(r2<=25.)
+        site = (y[i]+dy[j])*width+x[i]+dx[j]
+        values = np.exp(-.5*r2[i,j])
+        values /= np.sqrt(np.bincount(i,weights=values**2))[i]
+        kernel = csr_matrix((values,(i,site)),shape=(len(x),int(width*height)))
+        projected += used[:,block].tocsr()@kernel
+    return (projected@projected.T).toarray()

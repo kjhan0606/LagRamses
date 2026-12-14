@@ -46,3 +46,28 @@ class NoiseTest(unittest.TestCase):
         self.assertGreater(r["accel_cov2"].max(),0)
         empty = propagate(m,~v,common)
         self.assertEqual(empty["accel_cov4"].shape,(0,0))
+
+
+class FineBeamTest(unittest.TestCase):
+    def test_nonuniform_pixels_rotated_beam(self):
+        from scipy.sparse import csr_matrix
+        from ngc1744_noise import beam_covariance
+        beam = np.array([[3.,1.1],[1.1,2.]])
+        xy = np.array([[.4,.8],[.5,.4],[8.,-1.],[2.,3.],[-1.,-.5]])
+        w = np.array([[.2,.3,0.,.5,0.],[0.,0.,.7,0.,.3],[0.,0.,0.,0.,0.]])
+        delta = xy[:,None]-xy[None,:]
+        exact = np.exp(-.25*np.sum((delta@np.linalg.inv(beam))*delta,axis=-1))
+        actual = beam_covariance(xy,beam,csr_matrix(w))
+        np.testing.assert_allclose(actual,w@exact@w.T,atol=2e-6)
+        self.assertGreaterEqual(np.linalg.eigvalsh(actual).min(),-1e-12)
+
+    def test_shared_sky_across_blocks(self):
+        from scipy.sparse import csr_matrix
+        from ngc1744_noise import beam_covariance
+        xy = np.zeros((2050,2))
+        w = np.zeros((2,len(xy)))
+        w[0,:2048] = 1/2048
+        w[1,2048:] = .5
+        np.testing.assert_allclose(beam_covariance(xy,np.eye(2),csr_matrix(w)),1.,atol=1e-12)
+        with self.assertRaises(ValueError):
+            beam_covariance(xy,-np.eye(2),csr_matrix(w))
