@@ -37,3 +37,23 @@ for name in ("amr_parameters", "const", "hydro_parameters", "dust_mass_physics")
         raise ValueError(f"Module interface changed for the archived kernel: {mod}")
 PY
 }
+
+# Reuse a complete CPU binary only when the solver tree and build contract
+# match. The older hydro object cannot be linked across AMR module changes.
+reuse_full_cpu_solver() {
+    local job=$1 expected=$2 donor built_revision spec
+    [[ $job =~ ^[1-9][0-9]*$ && $expected =~ ^[0-9a-f]{64}$ ]]
+    donor=$base/builds/bimond_rational_$job
+    grep -Fxq BUILD_COMPLETE "$donor/COMPLETE"
+    (cd "$donor" && sha256sum --quiet -c payload.sha256)
+    built_revision=$(git -C "$donor/source" rev-parse HEAD)
+    grep -Fxq "commit $built_revision" "$donor/revision.txt"
+    git -C "$repo" diff --quiet "$built_revision" "$revision" -- . ':(exclude)tests' ':(exclude)provenance'
+    for spec in build_options.txt modules.txt compiler.txt; do cmp "$spec" "$donor/$spec"; done
+    test -x "$donor/ramses_final3d"
+    test ! -e "$exe"
+    cp "$donor/ramses_final3d" "$exe"
+    printf '%s  %s\n' "$expected" "$exe" | sha256sum --status -c
+    printf '%s\n' "$built_revision" > executable_revision.txt
+    printf '%s\n' "$donor" > executable_origin.txt
+}

@@ -85,6 +85,29 @@ class StellarAudit(unittest.TestCase):
             np.testing.assert_array_equal(chem["between_updates_scalar_change_code"],np.zeros((1,12)))
             self.assertEqual(report["tracked_metal_return_code"],.002)
             self.assertEqual(report["cooling"]["records"],16)
+            budget = report["material_balance"]
+            self.assertEqual(budget["slots"],list(range(6,18)))
+            np.testing.assert_allclose(budget["residual_code"],0.,atol=1.e-15)
+            self.assertEqual(budget["returned_code"][:4],[.002,.008,0.,.002])
+            self.assertEqual(budget["return_exceeds_budget_tolerance"][:4],[True,True,False,True])
+
+    def test_between_step_exchange_hidden_from_local_receipts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            lines = fixture(root).splitlines()
+            # Redistribute H into He after the first birth and preserve that
+            # offset throughout step 1, including both cooling inventories.
+            for i,line in enumerate(lines):
+                fields = line.split()
+                if fields[0] not in ("RAR_GLOBAL_INVENTORY_V1","RAR_GLOBAL_INVENTORY_V2") or fields[2]!="1":
+                    continue
+                j = 11 if fields[0].endswith("V1") else 13
+                fields[j] = str(float(fields[j])-.001)
+                fields[j+1] = str(float(fields[j+1])+.001)
+                lines[i] = " ".join(fields)
+            (root/"run.log").write_text("\n".join(lines))
+            with self.assertRaisesRegex(AssertionError,"Between-step scalar transport"):
+                audit(root,2,False)
 
     def test_corrupted_receipts(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -93,6 +93,33 @@ def check_initial_chemistry(inventory):
                                err_msg="GRAFIC passive composition before first stellar return")
 
 
+def material_balance(inventories, commits, chemistry):
+    """Fixed periodic gas with no sinks. Z overlaps the tracked heavy elements."""
+    initial = inventories["before_native_return"][0,5:17]
+    final = inventories["after_native_birth"][-1,5:17]
+    drift = np.asarray(chemistry["between_updates_scalar_change_code"])
+    birth = np.r_[chemistry["birth_metal_mass_code"], chemistry["donor_element_masses_code"]]
+    returned = commits[:,16:28].sum(axis=0)
+    # The step-local SSP and birth tests compare two separate global sums.
+    # Carry their absolute tolerance across the three operator joins per step
+    # and the intervening source-free intervals. Never cancel steps or species
+    # in the transport test.
+    nstep = len(inventories["before_native_return"])
+    if drift.shape != (nstep-1,12) or not np.isfinite(drift).all():
+        raise ValueError("Incomplete scalar transport inventory")
+    np.testing.assert_allclose(drift, 0., atol=2.e-13, rtol=0.,
+                               err_msg="Between-step scalar transport changed global gas inventory")
+    error = final-initial-returned+birth
+    limit = (4*nstep-1)*2.e-13 + 1.e-8*abs(returned) + 1.e-9*abs(birth)
+    if not np.all(np.isfinite(error) & (abs(error)<=limit)):
+        raise ValueError("Cumulative gas material budget failed")
+    return dict(slots=list(range(6,18)), initial_code=initial.tolist(), final_code=final.tolist(),
+                returned_code=returned.tolist(), birth_debit_code=birth.tolist(),
+                residual_code=error.tolist(), tolerance_code=limit.tolist(),
+                max_abs_transport_change_code=np.max(abs(drift),axis=0).tolist(),
+                return_exceeds_budget_tolerance=(abs(returned)>limit).tolist())
+
+
 def birth_chemistry(log, births, inventories):
     """Compare stellar birth Z and primitive donor fractions with gas scalar debits."""
     rows = records(log,"RAR_BIRTH_COMPOSITION_V1",17)
@@ -239,6 +266,7 @@ def audit(path, steps, mond):
         energy = new[:,6]@(new[:,12]+.5*np.sum(new[:,9:12]**2,axis=1))
         np.testing.assert_allclose(donors[1:5]-final[1:5],np.r_[momentum,energy],atol=2.e-13,rtol=1.e-10)
     return dict(steps=steps,births=len(births),birth_chemistry=chemistry,proper_clock=clock,supercomoving_dt=dt.tolist(),
+                material_balance=material_balance(inventories,commits,chemistry),
                 model="qumond" if mond else "newtonian_baryons",cooling=cooling["statistics"],**totals)
 
 

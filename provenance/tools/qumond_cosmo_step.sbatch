@@ -13,6 +13,10 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 revision=${1:?Pass the full source revision}
 build_mode=${2:-build}
+# Optional arguments 3 and 4 pin the full build and its audited binary.
+if (( $# > 2 )); then
+    [[ $# == 4 && $build_mode == --stellar && $3 =~ ^[1-9][0-9]*$ && $4 =~ ^[0-9a-f]{64}$ ]]
+fi
 thermal_args=()
 cases=(newtonian qumond qumond_half)
 steps="2 Newtonian, 2 QUMOND, 4 QUMOND half steps"
@@ -73,7 +77,13 @@ export OMP_NUM_THREADS=1 OMP_DYNAMIC=FALSE I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/
 export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
 source "$root/source/provenance/tools/rar_uniform_cpu_build.sh"
 case "$build_mode" in
-    build|--stellar|--empty-pic|--cooling|--cooling-paired|--regrid) build_solver ;;
+    --stellar)
+        if (( $# == 4 )); then
+            reuse_full_cpu_solver "$3" "$4"
+        else
+            build_solver
+        fi ;;
+    build|--empty-pic|--cooling|--cooling-paired|--regrid) build_solver ;;
     --reuse-1607241)
         built=$base/runs/qumond_cosmo_step_1607241
         built_revision=503c95747d7fafc7108e0c62d1156a5de0a20ce5
@@ -106,11 +116,14 @@ if [[ "$build_mode" == --stellar ]]; then
     for name in newtonian qumond; do
         path="$root/$name/effective.nml"
         echo "$path" >> effective_namelist_paths.txt
+        grep -Eq "^ +feedback_mode='channel_resolved'," "$path"
         mond=.false.
         if [[ "$name" == qumond ]]; then mond=.true.; fi
         for setting in "use_mond=$mond" cosmo=.true. pic=.true. hydro=.true. poisson=.true. use_fftw=.true. \
             nstepmax=4 nparttot=8192 noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 \
             sink=.false. rt=.false. dust_mass_enabled=.false. metal=.true. cooling=.true. "cooling_method='original'" \
+            eps_star=0.3 n_star=0.01 m_star=0.1 \
+            "radiation_transport='none'" haardt_madau=.true. neq_chem=.false. \
             sf_birth_properties=.false. sf_virial=.false. ic_refmap_fixed=.true. abort_on_mg_nonconvergence=.true.; do
             grep -Fxq " $setting" "$path"
         done

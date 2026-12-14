@@ -88,3 +88,35 @@ transport audit and cannot be assigned to stellar production from
 these records alone. The [fabricated transaction tests](../../../tests/test_cosmo_stellar.py)
 exercise mismatched compositions and nonconservative scalar changes.
 A compiled cosmological run with this diagnostic is still required.
+
+### Fixed-mesh composition transport and executable identity
+
+The stellar checker now also compares the last post-birth inventory
+of each interval with the next pre-return inventory. For periodic gas
+without sinks the global mass in each advected slot should be unchanged
+during this part of the step. Apply the existing absolute inventory
+tolerance of 2e-13 code mass to each difference. This diagnostic threshold
+needs verification with compiled output. It cannot detect spatial
+redistribution within a species at fixed total mass.
+
+From the first pre-return inventory through the final birth, compare
+the net gas change with the integrated accepted stellar returns minus
+the material taken into stars. Slots 6 through 17 contain total metals
+and eleven individual elements. Keep all twelve balances separate.
+The reported cumulative allowance adds the absolute inventory tolerances
+for the three joins per step and the intervening transport intervals,
+plus relative allowances on returned and removed mass. Flag each return
+that exceeds the allowance. A passing balance alone cannot resolve
+a smaller yield. A synthetic H-to-He transfer passes local source tests
+but fails the new transport comparison.
+
+The newer AMR parameters differ from the 1602168 hydro kernel interface.
+For those revisions use the stellar runner with arguments
+`REV --stellar FULL_BUILD_JOB_ID EXECUTABLE_SHA256` after a verified
+[clean CPU build](../../../tests/bimond/build_rational.sbatch). The
+[helper](../../tools/rar_uniform_cpu_build.sh) checks the recorded source,
+compiler, modules, build options and binary hash before using that
+executable. The stellar namelists select Newtonian baryons or QUMOND.
+The compiled BIMOND option stays inactive. The z=49 exercise excludes
+AGN. The separate [seeded BH test](../../rar_native_sink_endpoint_2026-11-08.md)
+covers nonexpanding gas only.
