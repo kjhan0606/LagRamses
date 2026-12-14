@@ -137,21 +137,23 @@ def gas_pixels(path, meta, reduction, edges, *, center=CENTER, inclination=INC, 
         negative_mass_removed_after_deposition_msun=clipped, hi_renormalization=scale)
 
 
-def write_map(path, stars, gas):
-    to_code = SURFACE_DENSITY_TO_CODE / (STEP*1000)**2
+def write_map(path, stars, gas, *, size=N, pitch=STEP):
+    if not 0 < pitch*size <= BOX_KPC or any(a.shape != (size,size) for a in (stars,gas)):
+        raise ValueError("Invalid disc map extent or shape")
+    to_code = SURFACE_DENSITY_TO_CODE / (pitch*1000)**2
     if not all(np.isfinite(a).all() and a.min() >= 0 for a in (stars, gas)):
         raise ValueError("Invalid surface mass")
     with path.open("xb") as raw, gzip.GzipFile(fileobj=raw, filename="", mode="wb", mtime=0) as gz:
         with io.TextIOWrapper(gz, encoding="ascii", newline="\n") as out:
-            out.write(f"LAGRAMSES_DISC_MAP_V1\n{N} {STEP/BOX_KPC:.17e}\n")
+            out.write(f"LAGRAMSES_DISC_MAP_V1\n{size} {pitch/BOX_KPC:.17e}\n")
             np.savetxt(out, to_code*np.column_stack([stars.ravel(), gas.ravel()]), fmt="%.17e")
     with gzip.open(path, "rt") as inp:
         if inp.readline().strip() != "LAGRAMSES_DISC_MAP_V1":
             raise ValueError("Map version mismatch")
         n, step = inp.readline().split()
-        if int(n) != N or float(step) != STEP/BOX_KPC:
+        if int(n) != size or float(step) != pitch/BOX_KPC:
             raise ValueError("Map geometry mismatch")
-        recovered = np.loadtxt(inp).reshape(N, N, 2)/to_code
+        recovered = np.loadtxt(inp).reshape(size, size, 2)/to_code
     np.testing.assert_allclose(recovered, np.stack([stars, gas], axis=-1), rtol=3e-16)
     return sha256(path)
 

@@ -1,0 +1,97 @@
+"""Pack matched NGC 1744 light models with one common gas map for lagRamses."""
+import argparse
+import csv
+import json
+from pathlib import Path
+
+import numpy as np
+
+from ddo52_prepare_disc_map import (BOX_KPC, HELIUM_FACTOR, UNIT_DENSITY, UNIT_LENGTH_CM,
+                                    sha256, write_map)
+from ngc1744_disc import CONFIGS, DISTANCE_MPC, redistribute
+
+KPC_PER_ARCSEC = DISTANCE_MPC*1000*np.deg2rad(1/3600)
+LSUN_PER_MJY = (DISTANCE_MPC*1e5)**2/(1000*280.9*10**(-0.4*3.24))
+SIZE = 512
+PITCH = BOX_KPC/SIZE
+
+
+def deposit(x, y, mass):
+    """Cloud-in-cell at cell centres. No wrapping or edge loss."""
+    if (x.shape != y.shape or x.shape != mass.shape or not np.isfinite([x,y,mass]).all()
+            or np.any(mass < 0) or mass.sum() <= 0):
+        raise ValueError("Invalid source samples")
+    position = np.stack((x,y))/PITCH + SIZE/2 - .5
+    base = np.floor(position).astype(int)
+    if base.min() < 0 or base.max()+1 >= SIZE:
+        raise ValueError("Source extends beyond the disc grid")
+    fx, fy = position-base
+    pixels = np.zeros((SIZE,SIZE))
+    for i, wx in enumerate((1-fx,fx)):
+        for j, wy in enumerate((1-fy,fy)):
+            np.add.at(pixels,(base[1]+j,base[0]+i),mass*wx*wy)
+    axis = (np.arange(SIZE)+.5-SIZE/2)*PITCH
+    np.testing.assert_allclose(pixels.sum(), mass.sum(), rtol=1e-12)
+    np.testing.assert_allclose([pixels.sum(0)@axis,pixels.sum(1)@axis],
+                               [mass@x,mass@y], atol=1e-12*mass.sum(),rtol=1e-12)
+    return pixels
+
+
+def stars(light, fill, aligned, factor):
+    x, y = light["major_arcsec"], light["minor_arcsec"]
+    radius = np.hypot(x,y)
+    edges = np.arange(0,209,4)
+    flux, total, scale = redistribute(radius,light[fill],edges)
+    circular = light[fill+"_circular"]
+    np.testing.assert_allclose(np.histogram(radius,edges,weights=circular)[0],total,atol=1e-9)
+    dx, dy = (0.,0.) if aligned else light["origin_in_hi_disc_arcsec"]
+    grids = {name: deposit((x+dx)*KPC_PER_ARCSEC,(y+dy)*KPC_PER_ARCSEC,values*factor)
+             for name,values in (("resolved",flux),("circular",circular))}
+    return grids, dict(origin_arcsec=[dx,dy], positive_rescale=scale.tolist(),
+                       negative_mJy=float(-np.minimum(light[fill],0).sum()))
+
+
+def prepare(args):
+    star = args.light/f"{args.centre}_light.npz"
+    gas = args.gas/f"{args.config}.npz"
+    phot = args.light/"apertures.csv"
+    with phot.open(newline="") as f:
+        row, = [r for r in csv.DictReader(f) if float(r["aperture_semimajor_arcsec"]) == args.aperture]
+    correction = float(row["p3_corrected_mJy"])/float(row["area_restored_mJy"])
+    if not np.isfinite([correction,args.ml]).all() or min(correction,args.ml) <= 0:
+        raise ValueError("Invalid stellar normalization")
+    with np.load(star) as light:
+        grids, info = stars(light,args.fill,args.aligned,correction*args.ml*LSUN_PER_MJY)
+    with np.load(gas) as hi:
+        if float(hi["distance_mpc"]) != DISTANCE_MPC:
+            raise ValueError("Gas distance mismatch")
+        g = deposit(hi["major_arcsec"]*KPC_PER_ARCSEC,hi["minor_arcsec"]*KPC_PER_ARCSEC,
+                    hi["hi_msun"]*HELIUM_FACTOR)
+        np.testing.assert_allclose(g.sum(),hi["annular_hi_msun"].sum()*HELIUM_FACTOR,rtol=1e-11)
+    args.output.mkdir()
+    report = dict(centre=args.centre, aligned=args.aligned, fill=args.fill, config=args.config,
+                  ml=args.ml, aperture_arcsec=args.aperture, flux_factor=correction,
+                  luminosity_per_mJy=LSUN_PER_MJY, helium_factor=HELIUM_FACTOR, distance_mpc=DISTANCE_MPC,
+                  star_cutoff_arcsec=208, stellar_mass_msun=float(grids["resolved"].sum()),
+                  gas_mass_msun=float(g.sum()), box_kpc=BOX_KPC, pitch_kpc=PITCH, size=SIZE,
+                  unit_density=UNIT_DENSITY, unit_length_cm=UNIT_LENGTH_CM,
+                  inputs={p.name:sha256(p) for p in (star,gas,phot)}, packed={}, **info)
+    for name,grid in grids.items():
+        path = args.output/f"{name}_disc_map_code.dat.gz"
+        report["packed"][name] = write_map(path,grid,g,size=SIZE,pitch=PITCH)
+    with (args.output/"sources.json").open("x") as f:
+        json.dump(report,f,allow_nan=False,indent=2)
+        f.write("\n")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("light","gas","output"):
+        parser.add_argument(name,type=Path)
+    parser.add_argument("--centre",choices=["HI","P3"],required=True)
+    parser.add_argument("--aligned",action="store_true")
+    parser.add_argument("--fill",choices=["harmonic","mean"],required=True)
+    parser.add_argument("--config",choices=CONFIGS,required=True)
+    parser.add_argument("--ml",type=float,required=True)
+    parser.add_argument("--aperture",type=float,choices=[69.2,130.9,199.5,216.],default=199.5)
+    prepare(parser.parse_args())
