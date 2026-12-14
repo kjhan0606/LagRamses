@@ -11,7 +11,7 @@ from rar_zoom_ring_forces import leaf_forces, radial_support
 from rar_zoom_source import M_PER_KPC, extract, forces
 
 
-def native(report, view=None):
+def native(report, view=None, beam_data=None):
     meta = report["source"]
     r = np.asarray(report["radii_kpc"])
     phi = np.asarray(report["azimuths_rad"])[:, None]
@@ -29,7 +29,11 @@ def native(report, view=None):
             from rar_zoom_gas_rotation import read_gas
             index = np.asarray(view["indices"])
             sample_ids = np.arange(len(r)*len(phi)).reshape(len(r),-1)[index,::len(phi)//8].ravel()+1
-            _,velocity,_,gamma = read_gas(h,levels[sample_ids],rows[sample_ids],take_cells)
+            if beam_data is None:
+                _,velocity,_,gamma = read_gas(h,levels[sample_ids],rows[sample_ids],take_cells)
+            else:
+                rho,all_v,_,gamma = read_gas(h,levels[1:],rows[1:],take_cells)
+                velocity = all_v[sample_ids-1]
     scale = box*M_PER_KPC/meta["time_seconds"]**2
     inward = -np.sum((acc[1:]-acc[0]).reshape(pos.shape)*radial, axis=2)*scale
     ids = np.column_stack([levels, rows])
@@ -43,6 +47,11 @@ def native(report, view=None):
         from rar_zoom_octants import gas_comparison
         unit = box*M_PER_KPC/meta["time_seconds"]/1000
         v = velocity.reshape(3,8,3)*unit-np.asarray(view["systemic_kms"])
+        if beam_data is not None:
+            inc = np.deg2rad(view["inclination_deg"])
+            sight = np.cross(z,x)*np.sin(inc)+z*np.cos(inc)
+            los = (all_v*unit-np.asarray(view["systemic_kms"]))@sight
+            beam_data.update(density=rho.reshape(inward.shape),los=los.reshape(inward.shape),cells=cells)
         step = len(phi)//8
         result["octants"] = gas_comparison(r[index],view["inclination_deg"],v,radial[::step],z,
                                            inward[index,::step],cells[index,::step],ids[0])
@@ -86,21 +95,26 @@ def bends(radii, parent, cases):
 def compare(snapshot, center, level, mesh, radii, normal, major, *, view=None):
     if mesh*2 > 2**level or level >= 22 or len(radii) < 3:
         raise ValueError("Need three rings and space for a double-width and a finer cutout")
+    azimuths = 64
     if view is not None:
-        if (set(view)!={"indices","inclination_deg","systemic_kms"} or len(view["indices"])!=3
+        azimuths = view.get("azimuths",64)
+        if type(azimuths) is not int or azimuths<8 or azimuths%8:
+            raise ValueError("Need a positive multiple of eight azimuths")
+        if (set(view)-{"beam_cov_kpc2","azimuths"}!={"indices","inclination_deg","systemic_kms"} or len(view["indices"])!=3
                 or any(type(i) is not int or not 0<=i<len(radii) for i in view["indices"])
                 or np.any(np.diff(view["indices"])<=0) or not 0<view["inclination_deg"]<90
                 or np.shape(view["systemic_kms"])!=(3,) or not np.isfinite(view["systemic_kms"]).all()):
             raise ValueError("Invalid gas viewing geometry")
+    beam_data = {} if view is not None and "beam_cov_kpc2" in view else None
     before = snapshot.stat()
     cases = {}
     for key, lev, n in (("base", level, mesh), ("wide", level, 2*mesh), ("fine", level+1, 2*mesh)):
         # Release both source cubes before constructing the next pair.
-        report = forces(*extract(snapshot, center, lev, n, anchor_level=level), radii, normal, major)
+        report = forces(*extract(snapshot, center, lev, n, anchor_level=level), radii, normal, major, azimuths)
         if report["source"]["mass_msun"]["cdm"] <= 0:
             raise ValueError("No CDM in the reconstructed halo cutout")
         if key == "base":
-            parent = native(report,view)
+            parent = native(report,view,beam_data)
         diff = np.asarray(report["fields"]["halo"]["inward_m_s2"])-parent["inward_m_s2"]
         report["halo_minus_native_m_s2"] = dict(rms=np.sqrt(np.mean(diff**2, axis=1)).tolist(),
                                                peak_abs=np.max(abs(diff), axis=1).tolist())
@@ -128,6 +142,14 @@ def compare(snapshot, center, level, mesh, radii, normal, major, *, view=None):
                 np.testing.assert_allclose(gap,relative["q_minus_full_kms"]+offset-native_gas["gas_minus_native_kms"],
                                            atol=1e-10,rtol=1e-12)
                 row.update(full_minus_native_kms=offset,qumond_minus_gas_kms=gap)
+            if beam_data is not None:
+                from rar_zoom_beam import measure
+                fields = {k:case["fields"][k]["inward_m_s2"] for k in ("qumond","halo")}
+                fields["native"] = parent["inward_m_s2"]
+                beam = measure(radii,case["azimuths_rad"],view,**beam_data,fields=fields)
+                point,blur = relative["q_minus_full_kms"],beam["q_minus_full_kms"]
+                beam["q_minus_full_shift_kms"] = None if None in (point,blur) else blur-point
+                row["beam"] = beam
             result["octants"][name] = row
     return result
 

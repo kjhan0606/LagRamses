@@ -104,3 +104,45 @@ class ZoomOctants(unittest.TestCase):
                 self.assertAlmostEqual(row["qumond_minus_gas_kms"],row["frames"]["relative"]["qumond"]["bend_kms"])
             with self.assertRaises(ValueError):
                 cutouts(*args,view=dict(view,inclination_deg=95.))
+            dense = np.linspace(.2,1.5,14)
+            beam_view = dict(view,azimuths=128,indices=[4,7,9],beam_cov_kpc2=[[.0016,0.],[0.,.0016]])
+            output = cutouts(*args[:4],dense.tolist(),*args[5:],view=beam_view)
+            json.dumps(output,allow_nan=False)
+            self.assertEqual(len(output["cases"]["base"]["azimuths_rad"]),128)
+            for row in output["octants"].values():
+                beam = row["beam"]
+                self.assertAlmostEqual(beam["models"]["gas"]["bend_kms"],0.)
+                self.assertAlmostEqual(beam["q_minus_full_shift_kms"],
+                    beam["q_minus_full_kms"]-row["frames"]["relative"]["q_minus_full_kms"])
+
+    def test_beam_weighted_moments(self):
+        from rar_zoom_beam import measure
+        r = np.linspace(.1,4.,79)
+        phi = np.arange(64)*np.pi/32
+        view = dict(indices=[18,38,58],inclination_deg=45.,
+                    beam_cov_kpc2=[[.01,.002],[.002,.012]])
+        rho = np.ones((len(r),64))
+        cells = np.zeros(rho.shape+(2,),int)
+        g = 1.e-11/r[:,None]*rho
+        v = np.exp(-((r[:,None]-2.)/.15)**2)*np.cos(4*phi)
+        def run():
+            return measure(r,phi,view,rho,v,cells,dict(native=g,halo=g,qumond=2*g))
+        out = run()
+        np.testing.assert_allclose(out["effective_leaves"],1.,atol=1.e-12)
+        self.assertAlmostEqual(out["q_minus_full_kms"],0.)
+        self.assertTrue(0.<out["gas_minus_native_kms"]<1.)
+        v += 123.
+        self.assertAlmostEqual(out["gas_minus_native_kms"],run()["gas_minus_native_kms"])
+        rho[:] = 1.+.8*np.cos(3*phi)
+        out = run()
+        self.assertGreater(abs(out["q_minus_full_kms"]),1e-5)
+        self.assertAlmostEqual(out["qumond_minus_gas_kms"],
+            out["q_minus_full_kms"]+out["full_minus_native_kms"]-out["gas_minus_native_kms"])
+        g[0,0] = -1.
+        self.assertIsNotNone(run()["q_minus_full_kms"])
+        g[18,0] = -1.
+        self.assertIsNone(run()["q_minus_full_kms"])
+        for cov in ([[1.,0.],[0.,1.]],[[.01,0.],[.01,.01]]):
+            view["beam_cov_kpc2"] = cov
+            with self.assertRaises(ValueError):
+                run()

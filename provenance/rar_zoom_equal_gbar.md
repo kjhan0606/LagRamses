@@ -304,3 +304,40 @@ The decomposition does not predict gas evolved under QUMOND.
 [Tests](../tests/test_zoom_octants.py) cover a synthetic HDF5 snapshot,
 all three cutout geometries, vertical and in-plane velocity harmonics,
 bulk translations and unresolved samples.
+
+## Finite beam on the simulated midplane
+
+Add a symmetric positive definite `beam_cov_kpc2` matrix to the view
+to enable the [beam diagnostic](tools/rar_zoom_beam.py). Supply a
+Gaussian covariance in physical square kpc along the projected major
+and minor axes. Convert angular FWHM to physical standard deviations
+before forming the covariance. An optional `azimuths` value sets the
+number of samples per ring, a multiple of eight with default 64.
+For example, the following view assumes a 0.1 kpc circular dispersion
+and equally spaced rings from 0.1 through 4.0 kpc in 0.05 kpc steps.
+
+```json
+{"indices":[18,38,58],"inclination_deg":45,"systemic_kms":[0,0,0],
+ "beam_cov_kpc2":[[0.01,0],[0,0.01]],"azimuths":512}
+```
+
+At each of the 24 sky positions integrate the projected velocity
+against a five-sigma Gaussian times midplane gas density and polar
+area, then divide by integrated weight. A common constant thickness
+and projection factor cancel. Apply identical weights to gas, native
+gravity, reconstructed total gravity and QUMOND. A nonpositive inward
+force inside any aperture invalidates the corresponding circular model.
+The reported shift is the beam-averaged QUMOND minus total bend
+difference less the point-sampled difference, in km/s.
+
+Read the sampling diagnostics before interpreting the shift. The
+effective leaf count equals the reciprocal sum of squared normalized
+weights after grouping repeated samples of each AMR cell. The maximum
+radial and azimuthal spacings in units of the narrowest beam dispersion
+are conservative upper bounds. Repeat with smaller radial steps and
+more azimuths at fixed physical apertures and verify numerical stability.
+The three FFT cutouts share a native gas field. Varying the FFT pitch
+alone cannot establish convergence of gas dynamics. Midplane density
+assumes constant emitting thickness and neutral fraction. Comparison
+with observed H I requires independent constraints on both and on
+line-of-sight mixing. No radiative transfer enters the diagnostic.
