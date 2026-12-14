@@ -78,3 +78,36 @@ class RecoveryTest(unittest.TestCase):
         result = evaluate(self.root)
         self.assertTrue(result['local_control']['transfer_warning'])
         self.assertFalse(result['transfer_warning'])
+
+    def test_velocity_errors_change_under_pressure_correction(self):
+        self.rings.write_text(self.rings.read_text().replace('72.0 40.0','72.0 32.0'))
+        report = evaluate(self.root)
+        parts = report['net_components']
+        self.assertGreater(abs(report['pressure_reweighting_dex']),1e-5)
+        self.assertAlmostEqual(parts['velocity_with_known_pressure_dex'],
+                               report['fit_shift_dex']+report['pressure_reweighting_dex'])
+        self.assertAlmostEqual(sum(parts.values()), report['net_shift_dex'])
+        self.assertAlmostEqual(report['local_control']['net_shift_dex'],0,places=7)
+
+    def test_pressure_sources(self):
+        for sigma, scale in [(12,77),(8,35),(12,35)]:
+            with self.subTest(sigma=sigma, scale=scale):
+                density, drift = tracer(RADII,sigma,scale,1.2)
+                self.profile.write_text(''.join(f'{r} 0 0 0 0 0 0 0 0 {d}\n' for r,d in zip(RADII,density)))
+                self.rings.write_text(''.join(f'0 {r} 40 {sigma} 55.1 6.5\n' for r in RADII))
+                report = evaluate(self.root)
+                parts = report['net_components']
+                self.assertAlmostEqual(parts['velocity_with_known_pressure_dex'],0)
+                self.assertAlmostEqual(sum(parts.values()),report['net_shift_dex'])
+                self.assertAlmostEqual(report['net_shift_dex'],
+                                       curvature(40**2+tracer(RADII,8,77,1.2)[1])-curvature(40**2+drift),
+                                       places=7)
+                self.assertEqual(abs(parts['dispersion_shift_dex'])>1e-7,sigma!=8)
+                self.assertEqual(abs(parts['density_slope_shift_dex'])>1e-7,scale!=77)
+
+    def test_pressure_failure_preserves_velocity_component(self):
+        self.profile.unlink()
+        parts = evaluate(self.root)['net_components']
+        self.assertAlmostEqual(parts['velocity_with_known_pressure_dex'],0)
+        self.assertIsNone(parts['dispersion_shift_dex'])
+        self.assertIsNone(parts['density_slope_shift_dex'])

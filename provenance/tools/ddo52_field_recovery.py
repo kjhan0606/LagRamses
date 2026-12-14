@@ -47,7 +47,17 @@ def recover(folder, truth):
     if diagnostic['at_parameter_bound']:
         result['status'] = 'pressure_at_bound'
         return result
-    result.update(status='complete', estimated_pressure_dex=curvature(speed**2+estimated))
+    # With constant regularized dispersion the correction separates into
+    # sigma^2 and the dimensionless radial density slope. Average both
+    # replacement orders because log curvature is nonlinear in the correction.
+    ratio = (diagnostic['dispersion_km_s']/truth['sigma_kms'])**2
+    sigma_only = curvature(speed**2 + drift*ratio)
+    slope_only = curvature(speed**2 + estimated/ratio)
+    final = curvature(speed**2 + estimated)
+    known = result['known_pressure_dex']
+    result.update(status='complete', estimated_pressure_dex=final,
+                  dispersion_shift_dex=0.5*((sigma_only-known)+(final-slope_only)),
+                  density_slope_shift_dex=0.5*((slope_only-known)+(final-sigma_only)))
     return result
 
 
@@ -87,10 +97,22 @@ def compare(q, n):
     flag = None
     if recovered is not None and injected is not None and abs(injected)>1e-12:
         flag = recovered*injected <= 0 or abs(recovered-injected) >= abs(injected)
+    # Express the velocity error in force space before adding pressure errors.
+    velocity = difference('known_pressure_dex','force_dex')
+    raw = difference('refit_dex','streaming_dex')
+    components = dict(velocity_with_known_pressure_dex=velocity,
+                      dispersion_shift_dex=None, density_slope_shift_dex=None)
+    net = difference('estimated_pressure_dex','force_dex')
+    if net is not None:
+        for key in ('dispersion_shift_dex','density_slope_shift_dex'):
+            components[key] = q[key]-n[key]
+        np.testing.assert_allclose(sum(components.values()), net, atol=1e-12, rtol=0)
     return dict(qumond_minus_control=gaps, transfer_warning=flag,
-                fit_shift_dex=difference('refit_dex','streaming_dex'),
+                net_components=components,
+                pressure_reweighting_dex=None if velocity is None or raw is None else velocity-raw,
+                fit_shift_dex=raw,
                 pressure_estimator_shift_dex=difference('estimated_pressure_dex','known_pressure_dex'),
-                net_shift_dex=difference('estimated_pressure_dex','force_dex'))
+                net_shift_dex=net)
 
 
 if __name__ == '__main__':
