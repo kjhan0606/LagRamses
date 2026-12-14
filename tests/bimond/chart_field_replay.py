@@ -6,9 +6,39 @@ import sys
 
 import numpy as np
 
-from chart_cells import realize
+from chart_cells import divergence, geometry, realize
 from chart_replay import compare
 from lattice_chart import kernel
+
+
+ENDPOINT_RTOL = 1.e-9
+
+
+def endpoint(sample,k,measured):
+    """Compare signed Fourier rows in code time, including a potentially cancelled difference."""
+    a = float(sample["scale_factor"])
+    chart = sample["ordinary_volume_chart"]
+    target = np.array([[chart[b+"_count"], -k*a**2*np.asarray(chart[b+"_dz_dtau"],float),
+                        k*a**4*np.asarray(sample["mesh_acceleration"][b],float)]
+                       for b in ("ordinary","twin")],float)
+    rows = {}
+    for j,key in enumerate(("count","count_rate","acceleration_divergence")):
+        ref,actual = target[:,j],measured[:,j]
+        floor = 64*np.finfo(float).eps*np.max(np.abs(ref))
+        rows[key] = {}
+        for name,x,y in (("ordinary",actual[0],ref[0]),("twin",actual[1],ref[1]),
+                         ("ordinary_minus_twin",actual[0]-actual[1],ref[0]-ref[1])):
+            delta = x-y
+            scale = np.max(abs(y))
+            if not np.isfinite(delta).all() or not np.isfinite(scale):
+                raise ValueError("Nonfinite endpoint residual")
+            absolute = float(np.max(abs(delta)))
+            resolved = scale>floor
+            relative = float(absolute/scale) if resolved else None
+            status = "unresolved" if not resolved else ("matched" if relative<=ENDPOINT_RTOL else "mismatch")
+            rows[key][name] = dict(status=status,absolute=absolute,relative=relative,
+                                   signed_errors=delta.tolist(),reference_max=float(scale))
+    return rows
 
 
 def replay(report,path):
@@ -23,18 +53,25 @@ def replay(report,path):
     routine.restype = ctypes.c_int
     indices = np.indices((n,n,n),dtype=np.int32)[::-1].reshape(3,-1).T.copy()
     out = np.empty((len(indices),2,10))
+    cells,_ = geometry(mode,n)
+    projector = cells/np.sum(cells*cells)
     errors = []
+    projections = []
 
     def advance(a0,a1,k,transition,readout,state):
         local = state.copy()
         local[:4] /= cycles
         y,f = update(a0,a1,k,transition,readout,local)
         maximum = np.zeros((2,10))
+        measured = np.empty((2,3,12))
         for j in range(12):
             amp = np.column_stack((y[:2,j],y[2:4,j],f[:,j]))
             if routine(n,len(indices),1,indices,mode,np.zeros(1),amp,out):
                 raise ValueError("Native field reconstruction failed")
             for sector,s in enumerate(realize(mode,n,y[:,j],f[:,j])):
+                grid = out[:,sector].reshape(n,n,n,10)
+                fields = (grid[...,0],-divergence(grid[...,4:7]),divergence(grid[...,7:10]))
+                measured[sector,:,j] = [np.sum(projector*v) for v in fields]
                 ref = np.concatenate([s["count"][...,None],s["displacement"],s["drift"],
                                       s["acceleration"]],axis=-1).reshape(-1,10)
                 err = np.max(abs(out[:,sector]-ref),axis=0)/np.maximum(1.,np.max(abs(ref),axis=0))
@@ -42,18 +79,26 @@ def replay(report,path):
         if not np.isfinite(maximum).all() or maximum.max()>1.e-11:
             raise ValueError("Compiled fields disagree with analytic reference")
         errors.append(maximum.tolist())
+        projections.append(measured)
         y[:4] *= cycles
         return y,f*cycles
 
     result = compare(report,advance)
     rows = []
-    for case in result["cases"]:
+    statuses = set()
+    for case,source in zip(result["cases"],report["cases"],strict=True):
+        if case["status"]!="compared":
+            statuses.add("unresolved")
         for step in case.get("steps",[]):
-            rows.append(dict(branch=case["branch"],epoch=step["epoch"],field_errors=errors[len(rows)],
+            check = endpoint(source["samples"][step["epoch"]],report["k"],projections[len(rows)])
+            statuses.update(item["status"] for field in check.values() for item in field.values())
+            rows.append(dict(endpoint=check,branch=case["branch"],epoch=step["epoch"],field_errors=errors[len(rows)],
                              chart_error=step["fortran_max_scaled_difference"]))
     if len(rows)!=len(errors):
         raise ValueError("Inconsistent step count")
-    return dict(mode=mode.tolist(),mesh=n,steps=rows,physical_transfer_functions=False,
+    status = "mismatch" if "mismatch" in statuses else ("matched" if statuses=={"matched"} else "unresolved")
+    return dict(endpoint_status=status,relative_tolerance=ENDPOINT_RTOL,primordial_initial_modes=False,
+                mode=mode.tolist(),mesh=n,steps=rows,physical_transfer_functions=False,
                 branches=[(c["branch"],c["status"]) for c in result["cases"]])
 
 

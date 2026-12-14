@@ -86,3 +86,29 @@ class NativeFields(unittest.TestCase):
         self.assertEqual([(r["branch"],r["epoch"]) for r in rows],[(1,1),(1,2),(-1,1),(-1,2)])
         report["cases"][0]["chart_transport"] = dict(status="unresolved_chart",epoch=1)
         self.assertEqual([r["branch"] for r in replay(report,self.lib)["steps"]],[-1,-1])
+
+    def test_signed_endpoints(self):
+        from chart_field_replay import replay
+        from test_chart_replay import example
+        data = example()
+        self.assertEqual(replay(data,self.lib)["endpoint_status"],"matched")
+        sample = data["cases"][0]["samples"][1]
+        sample["ordinary_volume_chart"]["twin_dz_dtau"][9] += 2
+        result = replay(data,self.lib)
+        self.assertEqual(result["endpoint_status"],"mismatch")
+        first,last = result["steps"][:2]
+        diff = "ordinary_minus_twin"
+        self.assertAlmostEqual(first["endpoint"]["count_rate"][diff]["signed_errors"][9],-2*10*.7**2)
+        self.assertEqual(last["endpoint"]["count_rate"][diff]["status"],"matched")
+        data["cases"][0]["chart_transport"] = dict(status="unresolved_chart",epoch=1)
+        self.assertEqual(replay(data,self.lib)["endpoint_status"],"unresolved")
+
+    def test_cancellation(self):
+        from chart_field_replay import endpoint
+        from test_chart_replay import example
+        sample = example()["cases"][0]["samples"][1]
+        chart = sample["ordinary_volume_chart"]
+        chart["twin_count"] = chart["ordinary_count"].copy()
+        row = endpoint(sample,10,np.zeros((2,3,12)))["count"]["ordinary_minus_twin"]
+        self.assertIsNone(row["relative"])
+        self.assertEqual(row["status"],"unresolved")

@@ -46,3 +46,18 @@ reference value. Keep the separate chart propagation error. Agreement
 in projection alone cannot establish the accuracy of the time evolution.
 Run test_chart_fields_native for a two-mode test with nonzero phases,
 Fourier recovery of face amplitudes and cell restriction.
+
+For each saved lagCAMB epoch the replay also projects the native count,
+negative drift divergence and acceleration divergence onto the cell-averaged
+cosine. In code time the reference coefficients are count, -k a² dz/dtau
+and k a⁴ times the mesh acceleration. Each signed residual is measured
+minus reference. The ordinary-minus-twin row subtracts the sectors before
+taking norms. This checks signs even when their separate norms agree.
+
+The relative error divides the infinity norm over twelve basis columns by
+the reference row infinity norm. Rows at or below 64 machine epsilons times
+the largest sector coefficient are unresolved. A missing branch also
+prevents a match. A relative error above 1e-9 is a mismatch and takes
+precedence over unresolved rows. This tolerance checks numerical transport
+only. The stored endpoints never reset the propagated state, and matching
+these rows does not select primordial modes or establish stability.
