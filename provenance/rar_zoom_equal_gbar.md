@@ -32,3 +32,32 @@ errors, force convergence or a detection. Rows can reuse the same rings.
 The stored force can also differ in epoch from the reconstructed field.
 All comparisons here condition on one source snapshot. The observable
 gas motion and independent cosmological predictions require separate tests.
+
+## SPARC pilot feasibility
+
+The [pilot runner](tools/rar_pilot_equal_gbar.sbatch) takes one full Git
+revision. It reads only columns 0, 3, 4 and 5 of the three specified SPARC
+mass models in the pinned archive. It reports the smallest central
+acceleration mismatch achievable within each galaxy and the minimum
+common tolerance that permits at least one pair per galaxy. If a pilot
+has no admissible pair, the latter result is null. These are feasibility
+limits. They do not determine the largest physically acceptable mismatch.
+
+Use the existing baryonic screen's radial cuts (inner radius at least
+1 kpc, spans 0.5 to 4 kpc, equivalent baryonic speed at least 10 km/s).
+Keep all disjoint same-stride pairs regardless of bend amplitude or sign.
+The nominal and robust comparisons use the same eligible windows.
+The nominal offset uses disc M/L 0.5. The robust offset is the largest
+absolute log ratio over a shared disc M/L from 0.3 to 0.7 at fixed bulge
+M/L 0.7. Each centre's Newtonian acceleration is a positive affine
+function of the common M/L on this interval. The derivative of their
+ratio has constant sign or vanishes, so its extreme values occur at the
+endpoints. Radially varying M/L is outside this calculation.
+
+At each diagnostic tolerance (0, 0.01, 0.02, 0.03, 0.05 and 0.10 dex),
+the output includes the total pair count and the maximum count whose
+complete radial spans can be packed without touching. This conservative
+geometric count does not account for the beam or common uncertainties.
+The archived SPARC decomposition and the numerical zoom cutouts use
+different source estimates. A catalogue match must be checked again on
+the reconstructed fields before it can be used in the model comparison.
