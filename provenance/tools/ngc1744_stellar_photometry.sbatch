@@ -29,6 +29,6 @@ git -C "$repo" archive "$revision" provenance/tools "$manifest" | tar -xf -
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
 srun --ntasks=1 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B \
     provenance/tools/ngc1744_stellar_photometry.py "$data" measured
-sha256sum revision.txt "$manifest" measured/{apertures.csv,centres.csv,geometry.json} > artifacts.sha256
+sha256sum revision.txt "$manifest" measured/{apertures.csv,centres.csv,geometry.json,{HI,P3}_{light.npz,shells.csv}} > artifacts.sha256
 sha256sum -c --status artifacts.sha256
 printf 'NGC1744_STELLAR_PHOTOMETRY_COMPLETE\n' > COMPLETE

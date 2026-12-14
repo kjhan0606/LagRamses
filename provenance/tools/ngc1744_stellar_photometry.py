@@ -11,6 +11,7 @@ import numpy as np
 from scipy.ndimage import map_coordinates
 
 from eso444_mhongoose_hi import read_image
+from ngc1744_light_maps import light_maps
 
 
 APERTURES_ARCSEC = (69.2, 130.9, 199.5, 216.0)
@@ -89,7 +90,7 @@ def centre_support(image, mask, centres, matrix, sky, sky_error, edges):
     return rows
 
 
-def measure(data):
+def measure(data, output):
     image, header = read_image(data / "NGC1744.phot.1.fits")
     mask, mask_header = read_image(data / "NGC1744.1.final_mask.fits")
     if image.shape != mask.shape or header["BUNIT"].strip() != "MJy/sr":
@@ -143,9 +144,18 @@ def measure(data):
     centres = {"P3":centre, "HI":hi_pixel}
     diagnostics = centre_support(image, mask, centres, linear.pixel_scale_matrix*3600,
                                  sky, sky_error, np.arange(0,209,16))
+    for name, origin in centres.items():
+        maps, shells = light_maps(image, mask, origin, linear.pixel_scale_matrix*3600,
+                                  sky, np.arange(0,209,4))
+        np.savez_compressed(output / f"{name}_light.npz", **maps)
+        with (output / f"{name}_shells.csv").open("x", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=shells[0], lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(shells)
     return rows, diagnostics, {"centres_zero_based_xy":centres,
                   "centre_separation_arcsec":float(hi.separation(measured).arcsec),
                   "disc_inc_deg":62., "disc_pa_deg":162.,
+                  "pixel_to_east_north_arcsec":(linear.pixel_scale_matrix*3600).tolist(),
                   "p3_center_icrs_deg": [measured.ra.deg, measured.dec.deg],
                   "p3_axis_ratio": float(q), "p3_pa_image_deg": float(angle[0]),
                   "sky_MJy_sr": sky, "large_scale_sky_rms_MJy_sr": sky_error}
@@ -164,8 +174,8 @@ def main():
     parser.add_argument("data", type=Path)
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
-    rows, diagnostics, summary = measure(args.data)
     args.output.mkdir()
+    rows, diagnostics, summary = measure(args.data, args.output)
     with (args.output / "apertures.csv").open("x", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator="\n")
         writer.writeheader()
