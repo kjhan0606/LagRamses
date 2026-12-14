@@ -21,7 +21,7 @@ module qumond_composite_runtime
   real(dp),allocatable :: saved_phi(:),saved_force(:,:),saved_rho(:)
   real(dp),allocatable :: saved_gas(:)
   real(dp) :: saved_time=-huge(1d0),physical_rho_max=0d0,evolution_start=0d0,evolution_dt=0d0
-  real(dp) :: published_aexp=0d0
+  real(dp) :: published_aexp=0d0,proper_start=0d0
   logical :: evolution_open=.false.
   integer :: export_count=0,evolution_epoch=-1
   integer :: published_epoch=-1
@@ -347,6 +347,7 @@ contains
     if(qh_sink_sources)call native_sinks_begin(dt)
     if(.not.ieee_is_finite(dt).or.dt<=0d0.or.t+dt<=t)call fail('invalid common evolution timestep')
     dtnew(levelmin:nlevelmax)=dt
+    if(cosmo)proper_start=texp
     evolution_start=t;evolution_dt=dt;evolution_epoch=nstep_coarse;evolution_open=.true.
     env=''
     call get_environment_variable('RAR_QUMOND_GRAVITY_KICKS',env,status=status)
@@ -360,6 +361,11 @@ contains
   end subroutine qumond_evolution_begin
 
   subroutine qumond_evolution_end()
+#ifdef PHASE0_STELLAR_ENRICHMENT
+    use stellar_native_units, only: code_interval_to_age_gyr,units_ok
+    real(dp)::clock_l,clock_t,clock_d,clock_v,clock_nh,clock_t2,elapsed_gyr
+    integer::clock_status
+#endif
     integer::i,j,n,ids(nvector),lev
     real(dp)::oldp(nvector,3),olde(nvector),clock_error
     if(.not.evolution_open.or.evolution_epoch/=nstep_coarse)call fail('invalid evolution end phase')
@@ -373,6 +379,16 @@ contains
        ! the transported gas with the new Poisson coefficient and a0 conversion.
        if(aexp_old_fine/=published_aexp.or..not.ieee_is_finite(aexp).or.aexp<published_aexp) &
             call fail('cosmological clock does not join the two gravity epochs')
+#ifdef PHASE0_STELLAR_ENRICHMENT
+       ! Probe the SSP age conversion without creating particles or changing the source.
+       if(qh_kick_unit/=0)then
+          call units(clock_l,clock_t,clock_d,clock_v,clock_nh,clock_t2)
+          call code_interval_to_age_gyr(texp-proper_start,clock_t,aexp,elapsed_gyr,clock_status)
+          if(clock_status/=units_ok)call fail('invalid stellar proper time interval')
+          write(*,'(A,I0,5(1X,ES25.16E3))') 'RAR_QUMOND_SSP_CLOCK_V1 ',nstep_coarse, &
+               proper_start,texp,aexp,clock_t,elapsed_gyr
+       endif
+#endif
     endif
     if(qh_sink_sources)call native_sinks_drift(evolution_dt)
     if(pic)call native_particles_drift(evolution_dt)

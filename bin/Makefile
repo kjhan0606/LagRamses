@@ -666,7 +666,8 @@ snrt_ramses_driver.o: amr_commons.kjhan.o hydro_parameters.o hydro_commons.o \
 snrt_agn_ledger.o: amr_commons.kjhan.o pm_commons.o
 # [RESIZABLE] grow_grid_capacity preserves every capacity bundle, including
 # the optional radiation fields; build those modules before pm_commons.mod.
-pm_commons.o: amr_commons.kjhan.o pm_parameters.o hydro_commons.o poisson_commons.o morton_hash.o radiation_commons.o
+poisson_parameters.o: amr_parameters.jaehyun.o
+pm_commons.o: amr_commons.kjhan.o pm_parameters.o hydro_commons.o poisson_commons.o morton_hash.o radiation_commons.o random.o
 bisection.o: pm_commons.o
 radiation_commons.o: amr_commons.kjhan.o timing.o
 morton_hash.o: morton_keys.o amr_index.o
@@ -865,7 +866,7 @@ check_qumond_fixed_epoch: test_qumond_fixed_epoch
 	  printf '%s\n' "$$log" | grep -Fxq 'PASS three-level frozen publication'; \
 	done
 ifeq ($(PHASE0_STELLAR_ENRICHMENT),1)
-qumond_composite_runtime.o: stellar_enrichment_config.o
+qumond_composite_runtime.o: stellar_enrichment_config.o stellar_native_units.o
 endif
 star_formation.kjhan.o: qumond_composite_particles.o
 amr_step.jaehyun.o: qumond_composite_runtime.o

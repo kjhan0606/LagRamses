@@ -97,7 +97,34 @@ def cooling_receipts(log, initial, steps, dt, times, scale_factors, h0):
     return audit
 
 
-def check_case(path, steps, dt, cooling=False):
+def proper_clock(log, a, om, ol, h):
+    """Check the birth-to-return time convention independently of supercomoving dt."""
+    records = [line.split()[1:] for line in log.splitlines()
+               if line.strip().startswith("RAR_QUMOND_SSP_CLOCK_V1 ")]
+    data = np.asarray(records, dtype=float)
+    if data.shape != (len(a)-1,6) or not np.isfinite(data).all():
+        raise ValueError("Incomplete stellar clock")
+    steps, start, end, factor, unit, elapsed = data.T
+    np.testing.assert_array_equal(steps, np.arange(len(steps)))
+    np.testing.assert_array_equal(start[1:], end[:-1])
+    np.testing.assert_allclose(factor, a[1:], rtol=1e-13, atol=0.)
+    if np.any(end <= start):
+        raise ValueError("Nonpositive proper interval")
+    hubble_seconds = 3.08e24/(1.e5*h)
+    hubble_gyr = hubble_seconds/(365.25*86400*1.e9)
+    np.testing.assert_allclose(unit, factor**2*hubble_seconds, rtol=1e-12, atol=0.)
+    np.testing.assert_allclose(elapsed, (end-start)*hubble_gyr, rtol=1e-11, atol=0.)
+    def integrand(x):
+        return 1/(x*np.sqrt(om/x**3+(1-om-ol)/x**2+ol))
+    reference = np.array([quad(integrand,x,y)[0]*hubble_gyr for x,y in zip(a,a[1:])])
+    # Same interpolation tolerance as the separate supercomoving clock check.
+    np.testing.assert_allclose(elapsed, reference, rtol=.02, atol=0.)
+    return dict(interval_gyr=elapsed.tolist(), integrated_gyr=float(elapsed.sum()),
+                frw_interval_gyr=reference.tolist(),
+                max_relative_error=float(np.max(np.abs(elapsed/reference-1))))
+
+
+def check_case(path, steps, dt, cooling=False, require_clock=False):
     log = (path / "run.log").read_text()
     assert "Run completed" in log and "IC/namelist omega_b consistent" in log
     assert log.count("RAR_QUMOND_EVOLVE_END_V1") == steps and not list(path.glob("output_*"))
@@ -186,6 +213,8 @@ def check_case(path, steps, dt, cooling=False):
                 frw_relative_error=abs(tau_interval/(steps*dt)-1),
                 gravity_kick_max_relative_internal_energy_error=thermal_error.tolist(),
                 max_energy_join_error_code=max_energy_join_error)
+    if require_clock or "RAR_QUMOND_SSP_CLOCK_V1" in log:
+        report["stellar_clock"] = proper_clock(log,a,om,ol,h)
     if thermal is not None:
         report["thermal"] = thermal["statistics"]
     density = states[-1][:, 6]
@@ -215,7 +244,7 @@ def paired_gap(weight, q, n, q_half, n_half):
 def verify(root, cooling=False, paired=False):
     stats, fields, endpoints = {}, {}, {}
     for name, (steps, dt) in cases(paired).items():
-        stats[name], fields[name], endpoints[name] = check_case(root/name, steps, dt, cooling)
+        stats[name], fields[name], endpoints[name] = check_case(root/name, steps, dt, cooling, paired)
     for name in cases(paired):
         np.testing.assert_array_equal(fields[name][0][:, :8], fields["qumond"][0][:, :8])
         np.testing.assert_array_equal(fields[name][-1][:, :6], fields["qumond"][-1][:, :6])
@@ -245,6 +274,10 @@ def verify(root, cooling=False, paired=False):
                                  half_step_difference_over_model_gap=temporal/model_gap if model_gap else None)
     stats["matched_endpoint_volume_weighted_l2"] = metrics
     if paired:
+        for name in cases(paired):
+            np.testing.assert_allclose(stats[name]["stellar_clock"]["integrated_gyr"],
+                                       stats["qumond"]["stellar_clock"]["integrated_gyr"],
+                                       rtol=1e-8, atol=0.)
         stats["paired_step_gap_l2_code_units"] = {
             key: paired_gap(weight, *(endpoints[name][key] for name in
                             ("qumond","newtonian","qumond_half","newtonian_half")))

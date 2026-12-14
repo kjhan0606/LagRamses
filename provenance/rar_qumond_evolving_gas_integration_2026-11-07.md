@@ -167,3 +167,32 @@ constant over its children and averages squared differences on the finer
 partition. It therefore includes subcell structure. Equal and opposite
 unit changes across siblings give RMS 1 here and 0 after vector averaging.
 Neither measure alone establishes an error bound on the force.
+
+### Proper time before enabling cosmological stellar sources
+
+The [birth routine](../patch/lagRamses/star_formation.kjhan.f90) stores
+both t and texp. The [stellar return routine](../patch/lagRamses/stellar_ramses_runtime.f90)
+uses texp minus the proper birth epoch tpp. In the expanding box the
+hydro step advances t in supercomoving units. Its increment is the
+integral of da/(a³ E(a)), where E = H/H0. The proper interval in Hubble
+units integrates da/(a E(a)). Substituting the hydro step directly
+would substantially overestimate stellar ages at high redshift.
+
+With channel-resolved support compiled and gravity kick logging enabled,
+the composite step records texp at both ends and calls the existing SSP
+interval conversion with the final time unit and scale factor. The
+[paired check](../tests/check_qumond_cosmo_step.py) requires a continuous
+proper clock and independently integrates each interval using the GRAFIC
+background. It uses the code's 3.08e24 cm per Mpc and 365.25 days per year.
+The 2 per cent allowance for table interpolation matches the earlier
+supercomoving diagnostic. A separate 1e-8 relative check compares total
+elapsed proper time between the two force laws and two step sizes.
+Neither tolerance calibrates a stellar yield model.
+
+The [analytic fixture](../tests/test_qumond_proper_clock.py) uses a flat
+matter-only universe and rejects a self-consistent substitution of the
+supercomoving clock. The new record is required for the paired runner.
+Older archived runs lack this record. The cosmological particle guard
+remains in place. Checking this conversion cannot demonstrate stellar
+formation, SSP mass return, AGN coupling or particle evolution in a
+cosmological QUMOND run. Newtonian baryons provide the integration control.
