@@ -620,3 +620,39 @@ for a single galaxy. All rate denominators include every test seed.
 Pointwise exact binomial intervals assume independent test seeds given
 the calibrated bands. No joint coverage or cosmological significance
 follows from the nominal interval level. No mock rates have been measured.
+
+## Distinguishing gradient projection from stencil mismatch
+
+Astra recommended projecting onto the range of the fourth-order
+gradient, separating the mean and derivative null modes, and repeating
+the ring statistic after each field change. The [projection analysis](tools/ddo52_projection.py)
+uses the periodic reference field. For a Fourier angle q in each
+direction define s = sin(q), g = s (4 − cos(q))/3 component by
+component, and L = 4 sum sin²(q/2). For the grid vector
+b = (nu − 1) g_Newton, the implemented excess is g (s dot b)/L
+away from the mean. Orthogonal projection gives g (g dot b)/(g dot g)
+where g is nonzero. The two operations differ even for a longitudinal
+mode. At four cells per wavelength along an axis the first response
+is 2/3 while the second is unity. A discrepancy from the local law
+alone cannot identify a nonlocal physical signal.
+
+The output starts with the local law evaluated after ring interpolation.
+Successive changes use the grid boost before interpolation, remove the
+mean, remove the seven remaining derivative null modes on an even mesh,
+retain the projected excess, and restore the implemented field solution.
+The Newtonian field stays fixed. Each stage recomputes the radial medians
+and logarithmic contrast for the full ring and both sectors. The five
+signed changes sum to the field minus local contrast. The partition
+depends on the reference gradient and order of operations.
+
+Use the Grammar runner after approval with
+`sbatch --mem=48G --time=02:00:00 provenance/tools/ddo52_force_resolution.sbatch FULL_REV --projection`.
+Both H I maps use 128, 256 and 512 cells per side at 64 kpc and 512
+at 128 kpc. The 256 results must reproduce the local and field
+contrasts from job 1746290. Only a small CSV and provenance are saved.
+The synthetic checks separate gradient, curl, mean and alternating
+modes and compare the alternating power with real-space sublattice
+averages. A physical interpretation still requires a converging
+spherical control, stable projection shifts across grids and boxes,
+and small operator and interpolation shifts. No DDO 52 decomposition
+has been measured yet.
