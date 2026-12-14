@@ -249,3 +249,46 @@ rates. No length, time or acceleration conversion is implied. This
 exercise checks input semantics in a manufactured static limit.
 It does not establish the relativistic subhorizon matching, temporal
 gauge, initial velocity normalization or stability of the scalar modes.
+
+### From a common coordinate current to a particle drift
+
+Use BIMOND_LAGCAMB at de381a1 and run
+`python -B -m unittest -v test_current_units` with gfortran and NumPy.
+The module current_units.py accepts the two number and velocity rows
+from ordinary_volume_chart. It returns linear basis responses only.
+No physical mode amplitudes, power spectra or particle files are generated.
+
+Use ordinary dust time tau = Href t and comoving length unit c/Href.
+Let L be the physical size of a unit box and T the seconds per code time
+at the sampled epoch. With scale factor a, define
+
+    B = L Href / (a c),    x = z/B,    d tau / d t_code = Href T.
+    k B = 2 pi m,          displacement = -N / (2 pi m),
+    drift = (d z / d tau) Href T / B,
+    d N / d t_code = -2 pi m drift.
+
+N is a cosine number contrast. Displacement and drift multiply a sine.
+Both sectors use the same B and T. The instantaneous velocity scale L/T
+converts drift to a c dz/dtau in the ordinary spatial chart. This is a
+coordinate rate with dimensions of speed. An observer's peculiar speed
+requires a metric and shift prescription. The twin proper clock does
+not replace the common time in the mesh drift. For a comoving box L/a
+is constant. The cosmological routine gives T = a²/H0 and the reference
+rate Href need not equal H0. A static box uses a=1 and its own fixed units.
+
+The fixture compiles patch/cuRamses/units.f90 with synthetic parameters
+and isolates the actual drift statement from move_fine.kjhan.f90. It
+checks both signs at a sine maximum with Href=73 and H0=68 in km/s/Mpc
+for a=0.25 and 0.5, and checks the static test units. Each check holds
+the conversion fixed for an instantaneous kinematic step. On a
+centre-loaded lattice a subcell shift s_j in cell widths changes mass
+by (s_{j-1}-s_{j+1})/2 plus the second difference of |s_j| divided
+by two. For a third harmonic on 16 cells the absolute-value part has
+no projection onto the fundamental of the input wave. The deposited
+cosine therefore has amplitude sin(6 pi/16)/(6 pi/16) times the
+continuum prediction. The test checks both the initial amplitude and
+the change during the drift. This factor is specific to the sampling.
+
+The two-sector reader still rejects cosmo=.true. The expanding cases
+test unit identities only. They do not exercise gravity kicks, expansion
+in a live BIMOND run or the validity of the quasistatic approximation.
