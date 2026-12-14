@@ -82,3 +82,51 @@ class Continuity(unittest.TestCase):
         self.assertAlmostEqual(reverse["joint_rms_kms"],odd["joint_rms_kms"])
         np.testing.assert_allclose(reverse["residual_centroids_kms"],
             -np.array(odd["residual_centroids_kms"]),atol=1e-11)
+
+    def test_hermite_embeds_quadratic_and_its_derivative(self):
+        knots = np.array([1.,2.2,3.])
+        r = np.linspace(.5,3.7,22)
+        theta = np.arange(32)*np.pi/16
+        gas = (1+.12*np.cos(3*theta))*r[:,None]
+        circular = np.full_like(gas,23.)
+        a,b,_ = modes(r,theta,gas,circular,knots)
+        u,v,_ = modes(r,theta,gas,circular,knots,hermite=True)
+        x = np.arange(1.,9.)
+        parts = []
+        for values in x[2:].reshape(2,3):
+            p = np.polyfit(knots,values,2)
+            parts.extend([*values,*np.polyval(np.polyder(p),knots)])
+        h = np.r_[x[:2],parts]
+        np.testing.assert_allclose(a@x,u@h,atol=1e-12)
+        np.testing.assert_allclose(b@x,v@h,atol=1e-12)
+
+    def test_hermite_point_null_space(self):
+        from scipy.sparse import eye
+        from ddo52_continuity import measure_flow
+        r = np.array([1.,2.,3.])
+        theta = np.arange(8)*np.pi/4
+        inc = .74
+        gas = (1+.12*np.sin(3*theta))*r[:,None]
+        circular = np.full_like(gas,35.)
+        t = np.log(2.)/np.log(3.)
+        weights = np.kron([t-1,1.,-t],(-1.)**np.arange(8)/8)
+        rng = np.random.default_rng(712)
+        # A separate zero-mean even pattern at each ring, including cos(4 theta).
+        half = rng.normal(size=(3,4))
+        target = np.tile(half-half.mean(axis=1,keepdims=True),(1,2)).ravel()
+        out = measure_flow(r,theta,gas,circular,r,inc,eye(24,format="csr"),weights,
+                           target,qumond=circular)
+        flex = out["paired_hermite"]
+        self.assertIsNone(flex["pattern_kms_per_kpc"])
+        self.assertEqual(flex["antipodal_fit"]["rank"],9)
+        self.assertAlmostEqual(flex["centroid_fit"]["residual_rms_kms"],0.)
+        self.assertGreater(out["paired"]["centroid_fit"]["residual_rms_kms"],.01)
+        self.assertAlmostEqual(flex["residual_bend_kms"],0.)
+        # Cauchy-Schwarz for the cos(4 theta) row, with equal model penalty.
+        expected = abs(weights@target)/(2*np.sin(inc)*np.sqrt(3)*np.linalg.norm([t-1,1.,-t]))
+        self.assertAlmostEqual(flex["joint_rms_kms"],expected)
+        symmetric = measure_flow(r,theta,np.ones_like(gas),circular,r,inc,
+            eye(24,format="csr"),weights,target,qumond=circular)
+        self.assertIsNone(symmetric["paired"]["pattern_kms_per_kpc"])
+        self.assertIsNone(symmetric["pattern_kms_per_kpc"])
+        self.assertAlmostEqual(symmetric["paired_hermite"]["joint_rms_kms"],expected)

@@ -1,5 +1,6 @@
 """Minimum m=3 streaming for one beam bend under linear tracer continuity."""
 import numpy as np
+from scipy.interpolate import CubicHermiteSpline
 from scipy.ndimage import map_coordinates
 
 
@@ -11,7 +12,7 @@ def polar_gas(gas, r, theta):
     return map_coordinates(gas,coords,order=1,mode="constant",cval=0.)
 
 
-def modes(r, theta, gas, circular, knots):
+def modes(r, theta, gas, circular, knots, *, hermite=False):
     """Affine columns: fixed correction, pattern speed, real and imaginary flux knots."""
     sigma = gas.mean(axis=1)
     if not np.all(sigma>0) or np.any(r<=0) or len(knots)!=3 or not np.all(np.diff(knots)>0):
@@ -22,18 +23,27 @@ def modes(r, theta, gas, circular, knots):
     third = circular@phase/len(theta)
     # Real field = Re(amplitude exp(3i theta)). F = R Sigma0 u_R.
     # F' + 3i Sigma0 [v_phi,3 + (V0 - R Omega_p) contrast] = 0.
-    u = np.zeros((len(r),8),complex)
+    count = 6 if hermite else 3
+    u = np.zeros((len(r),2+2*count),complex)
     v = np.zeros_like(u)
     v[:,0] = -third-background*contrast
     v[:,1] = r*contrast
-    for j,x in enumerate(knots):
-        y,z = np.delete(knots,j)
-        norm = (x-y)*(x-z)
-        flux = (r-y)*(r-z)/norm
-        derivative = (2*r-y-z)/norm
-        for col,component in ((2+j,1),(5+j,1j)):
-            u[:,col] = component*flux/(r*sigma)
-            v[:,col] = 1j*component*derivative/(3*sigma)
+    if hermite:
+        # Independent flux and derivative at each knot. Continue each
+        # terminal cubic through the beam margin to retain the quadratic subspace.
+        spline = CubicHermiteSpline(knots,np.eye(6)[:3],np.eye(6)[3:])
+        flux,derivative = spline(r),spline(r,1)
+    else:
+        flux,derivative = np.empty((len(r),3)),np.empty((len(r),3))
+        for j,x in enumerate(knots):
+            y,z = np.delete(knots,j)
+            norm = (x-y)*(x-z)
+            flux[:,j] = (r-y)*(r-z)/norm
+            derivative[:,j] = (2*r-y-z)/norm
+    for k,component in enumerate((1,1j)):
+        cols = slice(2+k*count,2+(k+1)*count)
+        u[:,cols] = component*flux/(r*sigma)[:,None]
+        v[:,cols] = 1j*component*derivative/(3*sigma[:,None])
     return u,v,contrast
 
 
@@ -69,22 +79,29 @@ def measure_flow(r, theta, gas, circular, knots, inc, weights, coeff, target, *,
     w = weights[:,(use[:,None]*len(theta)+np.arange(len(theta))).ravel()]
     phase = np.exp(3j*theta)
 
-    def basis(field):
-        u,v,contrast = modes(r[use],theta,gas[use]/normalization,field[use],knots)
+    def basis(field,hermite=False):
+        u,v,contrast = modes(r[use],theta,gas[use]/normalization,field[use],knots,hermite=hermite)
         speed = np.vstack([u[nodes].real,u[nodes].imag,v[nodes].real,v[nodes].imag])/np.sqrt(6.)
         design = np.column_stack([w@np.real(np.sin(inc)*phase*(
-            u[:,j,None]*np.sin(theta)+v[:,j,None]*np.cos(theta))).ravel() for j in range(8)])
+            u[:,j,None]*np.sin(theta)+v[:,j,None]*np.cos(theta))).ravel() for j in range(u.shape[1])])
         return u,v,contrast,speed,design
 
     u,v,contrast,speed,design = basis(circular)
-    if np.linalg.norm(speed[:,1])<1.e-12:
+    pattern_known = np.linalg.norm(speed[:,1])>=1.e-12
+    if pattern_known:
+        solution = constrained_minimum(speed,coeff@design,coeff@target)
+    elif np.linalg.norm(design[:,1])<1.e-12:
+        # Axisymmetric or m=3-free tracer. Omega drops out of both norms.
+        reduced = constrained_minimum(np.delete(speed,1,axis=1),
+            np.delete(coeff@design,1),coeff@target)
+        solution = np.insert(reduced,1,0.)
+    else:
         return dict(status="unresolved_pattern_speed")
-    solution = constrained_minimum(speed,coeff@design,coeff@target)
     residual = target-design@solution
     residual -= residual.mean()
     radial,tangential = u@solution,v@solution
     rms = np.sqrt((abs(radial)**2+abs(tangential)**2)/2)
-    result = dict(status="ok",pattern_kms_per_kpc=float(solution[1]),
+    result = dict(status="ok",pattern_kms_per_kpc=float(solution[1]) if pattern_known else None,
                 flux_density_normalization=float(normalization),
                 peak_ring_rms_kms=float(rms.max()),
                 peak_ring_rms_over_circular=float(np.max(rms/circular[use].mean(axis=1))),
@@ -102,25 +119,45 @@ def measure_flow(r, theta, gas, circular, knots, inc, weights, coeff, target, *,
             result["paired"] = dict(status="incomplete_qumond_ring")
         else:
             uq,vq,_,sq,dq = basis(qumond)
-            result["paired"] = paired_flow(speed,design,sq,dq,coeff,target)
+            pair = result["paired"] = paired_flow(speed,design,sq,dq,coeff,target)
             for field,key,rad,tan in ((circular,"nfw",u,v),(qumond,"qumond",uq,vq)):
-                pair = result["paired"]
-                params = np.r_[1.,pair["pattern_kms_per_kpc"],pair[key]["flux"]]
+                params = np.r_[1.,pair["pattern_kms_per_kpc"] or 0.,pair[key]["flux"]]
                 values = np.sqrt((abs(rad@params)**2+abs(tan@params)**2)/2)
                 pair[key]["peak_ring_rms_over_circular"] = float(np.max(values/field[use].mean(axis=1)))
+            uh,vh,_,sh,dh = basis(circular,True)
+            _,vq,_,sq,dq = basis(qumond,True)
+            flexible = result["paired_hermite"] = paired_flow(sh,dh,sq,dq,coeff,target)
+            # The half-difference cancels the unconstrained common pattern speed.
+            x = .5*np.subtract(flexible["nfw"]["flux"],flexible["qumond"]["flux"])
+            ur = uh[:,2:]@x
+            vt = .5*(vh[:,0]-vq[:,0])+vh[:,2:]@x
+            flexible["peak_half_difference_rms_kms"] = float(np.sqrt(
+                (abs(ur)**2+abs(vt)**2)/2).max())
+            for name in ("centroid_fit","antipodal_fit"):
+                if flexible[name]["residual_rms_kms"]>pair[name]["residual_rms_kms"]+1e-8:
+                    raise ValueError("Nested radial fits disagree at numerical rank cutoff")
+            if flexible["joint_rms_kms"]>pair["joint_rms_kms"]+1e-8:
+                raise ValueError("Flexible flux did not admit quadratic solution")
     return result
 
 
 def paired_flow(sn, dn, sq, dq, coeff, target):
     """Match a bend with one density pattern, one speed and separate radial fluxes."""
-    # Each matrix acts on [1, Omega, Re F(3), Im F(3)]. Only the
+    # Each matrix acts on [1, Omega, real and imaginary flux data]. Only the
     # inhomogeneous column depends on the circular field.
     np.testing.assert_allclose(sn[:,1:],sq[:,1:],rtol=0,atol=1e-13)
     np.testing.assert_allclose(dn[:,1:],dq[:,1:],rtol=0,atol=1e-13)
     # Change variables to mean and half-difference of the two corrections.
     # The squared joint RMS is the sum of their two squared norms.
     mean = (sn+sq)/2
-    common = np.r_[1.,np.linalg.lstsq(mean[:,1:],-mean[:,0],rcond=1e-12)[0]]
+    if mean.shape[1]==14:
+        # Arbitrary slopes can absorb any Omega shift at all three knots.
+        # Choose zero only to report one representative of the mean flux.
+        common = np.r_[1.,0.,np.linalg.solve(mean[:,2:],-mean[:,0])]
+        pattern = None
+    else:
+        common = np.r_[1.,np.linalg.lstsq(mean[:,1:],-mean[:,0],rcond=1e-12)[0]]
+        pattern = float(common[1]) if np.linalg.norm(mean[:,1])>=1.e-12 else None
     half = np.column_stack([.5*(sn[:,0]-sq[:,0]),sn[:,2:]])
     # Q - N after continuity = base - 2 D (F_N - F_Q)/2.
     # The common Omega dependence has cancelled at every aperture.
@@ -148,7 +185,7 @@ def paired_flow(sn, dn, sq, dq, coeff, target):
     even_residual = even(y)-even(centered)@xe
     def norm(v):
         return float(np.linalg.norm(v))
-    return dict(status="ok",pattern_kms_per_kpc=float(common[1]),
+    return dict(status="ok",pattern_kms_per_kpc=pattern,
                 nfw=dict(flux=xn[2:].tolist(),knot_rms_kms=norm(sn@xn)),
                 qumond=dict(flux=xq[2:].tolist(),knot_rms_kms=norm(sq@xq)),
                 joint_rms_kms=float(np.hypot(norm(mean@common),norm(half@diff))),

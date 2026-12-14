@@ -341,3 +341,46 @@ a covariance and an independent physical constraint on the flow.
 The [tests](../../tools/test_ddo52_continuity.py) check exchange of
 gravity laws, a shared solid-body rotation, an exactly degenerate
 third harmonic and the even response to a change in mean rotation.
+
+### Dependence on the radial flux profile
+
+The paired_hermite comparison replaces the quadratic flux by a cubic
+Hermite interpolant. Each complex flux and radial derivative can vary
+independently at all three knots. The end polynomials continue across
+the beam margins, preserving every quadratic profile and derivative.
+The two models still share one pattern speed. A change in pattern speed
+can be offset by changes in the common flux derivatives at the knots.
+The output therefore gives a null pattern speed and uses zero as the
+representative value for the individual flux arrays. Entries are the
+three fluxes and three derivatives for the real part followed by the
+same sequence for the imaginary part. The peak half-difference RMS
+across sampled beam radii is independent of the common pattern speed.
+It can exceed the RMS at the knots. No penalty restricts radial
+curvature between the knots.
+
+At positive radius and surface density, a freely chosen flux and
+derivative independently specify radial and tangential third harmonics
+under linear continuity. At each point ring the sky projection maps
+those harmonics onto angular orders two and four. For example, adding
+c cos(3 theta) to the tangential speed and −c sin(3 theta) to the
+radial speed gives c sin(i) cos(4 theta) in projection. Reversing the
+radial sign gives c sin(i) cos(2 theta). A phase change supplies the
+sine of twice the azimuth. The sine of four times the azimuth vanishes
+at all eight points. For nonzero inclination the three remaining
+patterns span all zero-mean antipodal averages on a ring. The three
+rings therefore admit nine independent changes. A quadratic complex
+flux has only six real differences between models.
+
+Consequently a residual with quadratic flux can follow from the radial
+restriction alone. For identical circular fields and an imposed bend
+offset B, the minimum joint RMS for point samples is
+
+    |B| / (2 sqrt(3) sin(i) ||w||_2)
+
+where w contains the three radial bend weights. Equal and opposite
+fourth-harmonic projections with amplitudes proportional to w attain
+the Cauchy–Schwarz bound. The synthetic tests verify the bound and
+the nine-dimensional response. The formula excludes pre-existing
+differences in circular fields and finite beams. The beam calculation
+fits the projected design directly. Even an exact kinematic fit
+requires an independent check of amplitudes and gas dynamics.
