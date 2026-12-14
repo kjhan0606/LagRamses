@@ -34,7 +34,7 @@ printf '%s\n' "$revision" > source_revision.txt
 printf 'IC and work budget 64 GiB; minimum free 96 GiB; free before %s bytes\nRAMSES evolution and snapshots 0\n' "$free_bytes" > storage_policy.txt
 git -C "$repo" show "$revision:provenance/results/$audit/source_fields.sha256" > reference_fields.sha256
 (cd "$source" && sha256sum --status -c "$root/reference_fields.sha256")
-for tool in lcdm_g205_z99_highk_camb lcdm_photometric_l12_geometry; do
+for tool in lcdm_g205_z99_highk_camb lcdm_photometric_l12_geometry lcdm_g434_trace_density; do
     git -C "$repo" show "$revision:provenance/tools/$tool.py" > "$tool.py"
 done
 (cd "$source" && sha256sum -c inputs.sha256 --status)
@@ -102,6 +102,7 @@ for epoch in 49 99; do
         --redshift "$epoch" --output "$root/geometry_z$epoch.json" > "geometry_z$epoch.log"
 done
 sha256sum -c --status reference_noise.sha256
+env -u LD_LIBRARY_PATH "$python" lcdm_g434_trace_density.py "$source" "$root"
 size=$(du -sb "$root" | cut -f1)
 test "$size" -le $((64*1024**3))
 printf 'measured IC and work size %s bytes before final manifest\n' "$size" >> storage_policy.txt
