@@ -42,6 +42,7 @@ def beam_comparison(gas, output, beam_table):
     with np.load(tracer) as hi:
         points = np.column_stack((hi["major_arcsec"],hi["minor_arcsec"]))
         flux = hi["hi_msun"]
+        clipped = np.maximum(hi["signed_hi_msun"],0.)
     rows = []
     for case in CASES:
         root = output/case
@@ -53,7 +54,16 @@ def beam_comparison(gas, output, beam_table):
             opposite = list(odd_features(RADII,samples))
             case_rows = [r for morph in ("resolved","circular")
                          for r in transfer(points,flux,models,morph,report,cov,empirical=True) if r["control"]=="nfw"]
-        for row,ref in zip(case_rows,opposite,strict=True):
+            # Change tracer weights only. Both variants use the same force planes.
+            alternative = case_rows if np.array_equal(flux,clipped) else [
+                r for morph in ("resolved","circular")
+                for r in transfer(points,clipped,models,morph,report,cov) if r["control"]=="nfw"]
+        for row,ref,alt in zip(case_rows,opposite,alternative,strict=True):
+            if any(alt[k]!=row[k] for k in ("morphology","middle_kpc")):
+                raise ValueError("Mismatched tracer apertures")
+            for model in ("qumond","control"):
+                for suffix in ("_smoothed_los_kms","_side_difference_kms"):
+                    row["clipped_"+model+suffix] = alt[model+suffix]
             if any(row[k]!=ref[k] for k in ("morphology","middle_kpc")):
                 raise ValueError("Mismatched intrinsic and projected rings")
             for k in ("inner_kpc","outer_kpc"):

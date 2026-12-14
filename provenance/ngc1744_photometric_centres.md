@@ -387,3 +387,30 @@ The beam redistributes contributions from different radii and projection
 angles. A score above the threshold for the scalar law therefore weakens
 an interpretation specific to QUMOND. A score below the threshold alone
 cannot establish a detection of the nonlocal field contribution.
+
+## H I weighting at fixed gravity
+
+The nominal tracer clips negative H I samples and rescales the remaining
+flux within each 16 arcsec ring to retain the signed ring total. The
+alternative clips without rescaling. A constant multiplier cancels from
+a normalized beam centroid, but changes between rings can affect a beam
+that spans multiple rings. The alternative also allows flux from a ring
+with zero signed total and some positive pixels. Keep both gravity planes
+and the beam kernel fixed. Only the tracer weights change. The alternative
+does not provide a mass estimate.
+
+The clipped columns in beam_cases.csv record the resulting velocity bends
+and differences between sides. For each conditional forecast,
+los_tracer.json applies the original weights, triplets and threshold to
+both models for every photometric setting. Keep a positive clearance
+above the threshold for QUMOND and below for NFW. Require positive mean
+side differences for both models. Report no joint error limit if any
+setting loses the threshold or rotation sign or lacks coverage.
+
+For the surviving cases, take the minimum of the nominal joint bound,
+every alternative clearance and half every alternative side difference.
+The unit bound on the absolute sum of the score coefficients limits the
+score shift to one per-sample error. Opposite sides can move in opposite
+directions, doubling the error in the sign statistic. Require errors
+strictly below the reported limit. The bound covers only the two tracer
+choices and leaves uncertainty in the gravitational gas source separate.

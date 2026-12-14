@@ -8,7 +8,7 @@ from pathlib import Path
 from ngc1744_matching import match_report
 from ngc1744_centres import CASES, beam_comparison, experiment, subtract, write_csv
 from ngc1744_centre_grids import check_grid, GRIDS
-from ngc1744_sky_margin import baryon_limits, forecast, empirical_control
+from ngc1744_sky_margin import baryon_limits, forecast, empirical_control, tracer_control
 
 SETTINGS = {f"{fill}_{label}": (fill, sigma)
             for fill in ("harmonic", "mean")
@@ -73,6 +73,8 @@ def sweep(light,gas,output,beams,**physics):
     (output/"los_equal_gbar.json").write_text(json.dumps(matched,indent=2,allow_nan=False)+"\n")
     controls = {k:empirical_control(cases,v) for k,v in {"full":full,**matched}.items()}
     (output/"los_empirical.json").write_text(json.dumps(controls,indent=2,allow_nan=False)+"\n")
+    tracer = {k:tracer_control(cases,v) for k,v in {"full":full,**matched}.items()}
+    (output/"los_tracer.json").write_text(json.dumps(tracer,indent=2,allow_nan=False)+"\n")
     for file,count in (("bends_dex.csv",108),("opposite_m_s2.csv",18),("beam_changes.csv",108)):
         tables = {}
         for name in SETTINGS:

@@ -219,3 +219,45 @@ def empirical_control(tables, report):
                   for k in ("above","below","tie","unavailable","ambiguous_rotation")}
         result[morph] = dict(status="evaluated",threshold_kms=threshold,counts=counts,rows=rows)
     return result
+
+
+def tracer_control(tables, report):
+    """Test the original decision boundary after clipping without ring rescaling."""
+    lookup = {(name+"/"+r["case"],r["morphology"],aperture(r)):r
+              for name,rows in tables.items() for r in rows}
+    result = {}
+    for morph in MORPHS:
+        fit = report[morph]
+        if fit["rotation"]["status"]!="conditional":
+            result[morph] = dict(status="no_oriented_score")
+            continue
+        w = np.asarray(fit["triplet_weights"])
+        threshold = fit["qumond_above_kms"]
+        rows = []
+        for label in report["scenarios"]:
+            selected = [lookup[label,morph,tuple(t)] for t in fit["triplets_kpc"]]
+            for model,direction in (("qumond",1.),("control",-1.)):
+                keys = (model+"_smoothed_los_kms","clipped_"+model+"_smoothed_los_kms",
+                        "clipped_"+model+"_side_difference_kms")
+                values = np.array([[float(r[k]) if r[k]!="" else np.nan for r in selected] for k in keys])
+                row = dict(scenario=label,model="qumond" if direction>0 else "nfw",status="unavailable")
+                rows.append(row)
+                if not np.isfinite(values).all():
+                    continue
+                before,after = map(float,values[:2]@w)
+                side = float(values[2].mean())
+                row.update(shift_kms=after-before,side_difference_kms=side)
+                if side<=0:
+                    row["status"] = "rotation_not_preserved"
+                    continue
+                clearance = direction*(after-threshold)
+                row.update(clearance_kms=clearance,status="preserved" if clearance>0 else "threshold_lost")
+        complete = all(r["status"]=="preserved" for r in rows)
+        summary = dict(status="preserved" if complete else "abstain",rows=rows)
+        if complete:
+            # Original LOS score has unit or smaller L1 norm. A side difference
+            # can change by twice the uniform per-sample perturbation.
+            summary["joint_strict_limit_kms"] = min(fit["rotation"]["joint_strict_limit_kms"],
+                min(min(r["clearance_kms"],r["side_difference_kms"]/2) for r in rows))
+        result[morph] = summary
+    return result

@@ -47,8 +47,12 @@ class CentresTest(unittest.TestCase):
                 np.savez(root/f"{centre}_light.npz",major_arcsec=[-55.,55.],minor_arcsec=[0.,0.],
                          harmonic=flux,harmonic_circular=np.full(2,np.mean(flux)),origin_in_hi_disc_arcsec=[dx,0.])
             xy = apertures().reshape(-1,2)
+            from ngc1744_disc import redistribute, EDGES
+            signed = np.full(len(xy),1.e9/len(xy))
+            signed[5] *= -2
+            positive,totals,_ = redistribute(np.hypot(*xy.T),signed,EDGES)
             np.savez(root/"r00_t00.npz",major_arcsec=xy[:,0],minor_arcsec=xy[:,1],distance_mpc=9.3,
-                     signed_hi_msun=np.full(len(xy),1.e9/len(xy)),hi_msun=np.full(len(xy),1.e9/len(xy)),annular_hi_msun=[1.e9])
+                     signed_hi_msun=signed,hi_msun=positive,annular_hi_msun=totals)
             out = root/"products"
             with patch("ngc1744_centres.run",side_effect=small):
                 experiment(root,root,out,ml=.5,star_height=.3,gas_height=.2)
@@ -79,6 +83,10 @@ class CentresTest(unittest.TestCase):
             beam_comparison(root,out,beams)
             cases = read(out/"beam_cases.csv")
             self.assertEqual(len(cases),72)
+            self.assertTrue(any(abs(float(r["clipped_control_smoothed_los_kms"])-
+                                    float(r["control_smoothed_los_kms"]))>1e-9
+                                for r in cases if r["control_smoothed_los_kms"] and
+                                r["clipped_control_smoothed_los_kms"]))
             changes = read(out/"beam_changes.csv")
             self.assertEqual(len(changes),108)
             for before,after in zip(changes[::2],changes[1::2],strict=True):

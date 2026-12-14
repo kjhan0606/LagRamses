@@ -138,3 +138,24 @@ class MatchedForecastTest(unittest.TestCase):
         self.assertAlmostEqual(control["rows"][0]["beam_shift_kms"],.5)
         self.assertNotIn("beam_shift_kms",control["rows"][3])
         self.assertEqual(report,forecast(self.tables,self.cases,self.limits(),.03))
+
+    def test_tracer_control_fixed_boundary(self):
+        from ngc1744_sky_margin import forecast, tracer_control
+        report = forecast(self.tables,self.cases,self.limits(),.03)
+        for rows in self.tables.values():
+            for r in rows:
+                r.update(clipped_qumond_smoothed_los_kms=3.,clipped_control_smoothed_los_kms=1.,
+                         clipped_qumond_side_difference_kms=10.,clipped_control_side_difference_kms=.2)
+        def run():
+            return tracer_control(self.tables,report)["resolved"]
+        self.assertAlmostEqual(run()["joint_strict_limit_kms"],.1)
+        first = next(iter(self.tables.values()))
+        first[0]["clipped_qumond_smoothed_los_kms"] = 1.
+        first[18]["clipped_control_side_difference_kms"] = 0.
+        first[36]["clipped_control_smoothed_los_kms"] = ""
+        result = run()
+        self.assertEqual(result["status"],"abstain")
+        self.assertNotIn("joint_strict_limit_kms",result)
+        self.assertEqual(result["rows"][0]["status"],"threshold_lost")
+        self.assertEqual(result["rows"][3]["status"],"rotation_not_preserved")
+        self.assertEqual(result["rows"][5]["status"],"unavailable")

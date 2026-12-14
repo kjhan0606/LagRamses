@@ -54,6 +54,12 @@ class SkyTest(unittest.TestCase):
             out = root/"products"
             with patch("ngc1744_centres.run",side_effect=small),patch("ngc1744_sky.GRIDS",((32,64.),)):
                 sweep(root,root,out,beams,ml=.5,star_height=.3,gas_height=.2)
+            tracer = json.loads((out/"los_tracer.json").read_text())
+            self.assertEqual(set(tracer),{"full","0.03","0.05"})
+            for group in tracer.values():
+                for fit in group.values():
+                    for row in fit.get("rows",[]):
+                        self.assertAlmostEqual(row["shift_kms"],0.)
             report = json.loads((out/"los_margin.json").read_text())
             self.assertEqual(len(report["scenarios"]),24)
             self.assertTrue(report["resolved"]["triplets_kpc"])
