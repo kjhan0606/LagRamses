@@ -606,12 +606,23 @@ preservation after advection.
 
 ### Energy accounting for the z99 thermal reader
 
-For solver d6a7f13, the global inventory surrounds only the level 8
-cooling call. Fine levels have already advanced. Compare the change
-in integrated gas energy across all 75,559,226 leaves with the sum of
-accepted cell energy changes on the 16,736,572 base leaves of the fixed
-mesh. Adding the earlier fine updates would count changes already
-present in the initial inventory. The check uses the accepted update,
+The [adiabatic reader log](reader_1746923/run.log.gz) records
+75,559,226 initial leaves and 86,543,087 leaves at the next grid
+report. Each level contributes eight times the grid count minus the
+grid count on the next finer level. The initial count sets the CDM
+particle check. Neither report measures the mesh at cooling time.
+
+For solver d6a7f13 the global inventory brackets level 8 cooling alone.
+The level 8 to 12 hierarchy gives 1, 1, 2, 4 and 8 cooling calls
+respectively. After checking the full visit order, use the last five
+calls (12 through 8) to count active leaves on each level. No further
+refinement intervenes. Require the leaves to fill the unit box and
+their total to match both global inventories. Matching counts alone
+cannot establish cell identity across runs.
+
+Compare the global gas energy change with accepted updates on the
+active level 8 leaves. The earlier fine updates already contribute to
+the inventory before level 8 cooling. The check uses the accepted update,
 not the requested heating minus cooling. Momentum, gas mass, passive
 masses and particle inventories must remain unchanged across the call.
 

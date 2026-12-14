@@ -5,14 +5,18 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from lcdm_g434_metal_pair import base_energy_check, composition, clocks, inventory, report, initial_particles
+from lcdm_g434_metal_pair import cooling_mesh, base_energy_check, composition, clocks, inventory, report, initial_particles
 
 BASE = Path(__file__).resolve().parents[1]/"results/lcdm_g434_enclosing_z99_1746560/reader_1746923"
 
 
-def log(metal, change=None, *, increment=None):
+ORDER = [12,12,11,12,12,11,10,12,12,11,12,12,11,10,9,8]
+LIVE = {8:16727318,9:183551,10:466161,11:1629105,12:67536952}
+
+
+def log(metal, change=None, *, increment=None, live=50):
     gas = [1.,0.,0.,0.,10.,1.e-50 if metal else .1]+[0.]*11+[.1 if metal else 0.]
-    particles = [50,50,1.-.04930169880390167/.3149999976158142]+[0.]*9
+    particles = [live,50,1.-.04930169880390167/.3149999976158142]+[0.]*9
     if change:
         particles[change[0]] = change[1]
     def record(label):
@@ -83,6 +87,23 @@ class PairTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"momentum"):
             inventory(raw.replace("0.0 8.0","1.0 8.0"),False,50)
 
+    def test_adaptive_leaf_inventory(self):
+        import re
+        with gzip.open(BASE/"run.log.gz","rt") as stream:
+            grids = {int(i):int(n) for i,n in re.findall(r"Level +([89]|1[012]) has +(\d+) grids", stream.read())}
+        self.assertEqual({i:8*n-grids.get(i+1,0) for i,n in grids.items()},LIVE)
+        calls = [dict(level=i,leaf_updates=LIVE[i]) for i in ORDER]
+        calls[0]["leaf_updates"] -= 8  # Earlier subcycles need not share the last mesh.
+        self.assertEqual(cooling_mesh(calls),LIVE)
+        for bad in (calls[1:],calls+[calls[-1]],calls[:-1]+[dict(calls[-1],leaf_updates=LIVE[8]+1)],
+                    calls[:-5]+[dict(calls[-5],leaf_updates=LIVE[12]-8)]+calls[-4:]):
+            with self.assertRaises(ValueError):
+                cooling_mesh(bad)
+        with self.assertRaises(ValueError):
+            inventory(log(False),False,50,live_leaves=sum(LIVE.values()))
+        with self.assertRaises(ValueError):
+            inventory(log(False,(1,51),live=sum(LIVE.values())),False,50,live_leaves=sum(LIVE.values()))
+
     def test_composition(self):
         with tempfile.TemporaryDirectory() as tmp:
             a,b,c = [Path(tmp)/name for name in ("control","metal","primordial")]
@@ -93,20 +114,20 @@ class PairTest(unittest.TestCase):
                     (d/name).write_text("same")
                 (d/"COMPLETE").write_text("RAMSES_dumps=0\n")
                 (d/"effective.nml").write_text("  metal=.true.\n" if i else "  metal=.false.\n")
-                raw = "Fine step=0 t=0 dt=1 a=.01\nFine step=1 t=1 dt=1 a=.01\n"+log(i,increment=[-2.,-4.,-3.][i])
+                raw = "Fine step=0 t=0 dt=1 a=.01\nFine step=1 t=1 dt=1 a=.01\n"+log(i,live=sum(LIVE.values()),increment=[-2.,-4.,-3.][i])
                 if i==2:
                     raw = raw.replace("1e-50 0.0 0.0 0.0","1e-50 0.76 0.24 0.0")
                 (d/"run.log").write_text(raw)
                 (d/"reader_density_check.json").write_text(json.dumps(dict(levels=[dict(level=l,leaves=10) for l in range(8,13)])))
-                calls = [dict(level=l,step=0,aexp=.01,time_code=t,leaf_updates=10,energy_unit_erg=2.+t,
+                calls = [dict(level=l,step=0,aexp=.01,time_code=t,leaf_updates=LIVE[l],energy_unit_erg=2.+t,
                               nonfinite_cells=0,heating_rhs_code=1.,cooling_rhs_code=[1e20,3.,4.][i],
-                              committed_energy_code=[-2.,-4.,-3.][i]) for t,l in enumerate([12,12,11,10,9,8])]
+                              committed_energy_code=[-2.,-4.,-3.][i]) for t,l in enumerate(ORDER)]
                 data = dict(thermal=dict(initial_T_over_mu_K=100.,coarse_table_updates=1,budget=dict(calls=calls)))
                 (d/"density_floor_summary.json").write_text(json.dumps(data))
             r = composition(a,b,c)
-            self.assertEqual(r["base_energy"]["primordial"]["accepted_erg"],-21.)
-            self.assertEqual(r["explicit_h_he"]["levels"][12]["net_source_delta_erg"],-5.)
-            for key,value in (("metal_switch",-54.),("explicit_h_he",27.),("combined",-27.)):
+            self.assertEqual(r["base_energy"]["primordial"]["accepted_erg"],-51.)
+            self.assertEqual(r["explicit_h_he"]["levels"][12]["net_source_delta_erg"],-60.)
+            for key,value in (("metal_switch",-304.),("explicit_h_he",152.),("combined",-152.)):
                 self.assertEqual(r[key]["all_levels"]["committed_energy_delta_erg"],value)
             for name,other in (("effective.nml","different"),("solver_build_payload.sha256","other"),
                                ("COMPLETE",""),("run.log",raw)):
@@ -126,22 +147,26 @@ class PairTest(unittest.TestCase):
                 d.mkdir()
                 for name in ("solver_revision.txt","baseline.nml","ic_source.txt","selected_inputs.sha256"):
                     (d/name).write_text("same")
-                (d/"run.log").write_text(clock_log+log(i))
+                (d/"run.log").write_text(clock_log+log(i,live=sum(LIVE.values())))
                 (d/"reader_density_check.json").write_text(json.dumps(dict(levels=[dict(level=l,leaves=10) for l in range(8,13)])))
-                calls = [dict(level=l,step=0,aexp=.01,time_code=t,leaf_updates=10,energy_unit_erg=2.+t,
+                calls = [dict(level=l,step=0,aexp=.01,time_code=t,leaf_updates=LIVE[l],energy_unit_erg=2.+t,
                               nonfinite_cells=0,heating_rhs_code=1.,cooling_rhs_code=3.+i,
-                              committed_energy_code=-2.-.5*i) for t,l in enumerate([12,12,11,10,9,8])]
+                              committed_energy_code=-2.-.5*i) for t,l in enumerate(ORDER)]
                 data = dict(thermal=dict(initial_T_over_mu_K=100.,coarse_table_updates=1,budget=dict(calls=calls)))
                 (d/"density_floor_summary.json").write_text(json.dumps(data))
-            self.assertIsNone(report(a)["inventory"]["metal_fraction"])
+            control = report(a)
+            self.assertIsNone(control["inventory"]["metal_fraction"])
+            self.assertEqual(control["inventory"]["dm_count"],50)
+            self.assertEqual(control["inventory"]["leaf_count"],86543087)
+            self.assertEqual(control["cooling_leaves_by_level"],LIVE)
             result = report(b,a)
             self.assertEqual(result["inventory"]["metal_fraction"],1e-50)
-            self.assertEqual(result["thermal"]["levels"][12]["net_source_delta_erg"],-5.)
-            self.assertEqual(result["thermal"]["all_levels"]["committed_energy_delta_erg"],-13.5)
-            (b/"run.log").write_text(clock_log+log(True).replace(" 0.1 ", " 0.2 "))
+            self.assertEqual(result["thermal"]["levels"][12]["net_source_delta_erg"],-60.)
+            self.assertEqual(result["thermal"]["all_levels"]["committed_energy_delta_erg"],-76.)
+            (b/"run.log").write_text(clock_log+log(True,live=sum(LIVE.values())).replace(" 0.1 ", " 0.2 "))
             with self.assertRaisesRegex(ValueError,"mask_mass_code"):
                 report(b,a)
-            (b/"run.log").write_text(clock_log+log(True))
+            (b/"run.log").write_text(clock_log+log(True,live=sum(LIVE.values())))
             for key in ("time_code","aexp","leaf_updates","energy_unit_erg","nonfinite_cells"):
                 bad = copy.deepcopy(data)
                 bad["thermal"]["budget"]["calls"][1][key] += 1

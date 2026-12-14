@@ -14,7 +14,30 @@ def initial_particles(log, leaves):
     return {int(r):int(n) for n,_,r in ranks}
 
 
-def inventory(log, metal, leaves, primordial=False):
+def cooling_mesh(calls):
+    """Reconstruct the active oct tree at the base cooling call, not at IC read."""
+    # One L9 visit, two children per parent below L9. Cooling follows recursion.
+    order = [12,12,11,12,12,11,10]*2+[9,8]
+    if [c["level"] for c in calls]!=order:
+        raise ValueError("Unexpected Group 434 cooling call sequence")
+    # No further refinement between the final five postorder visits.
+    # Every refined cell at L owns one oct at L+1.
+    grids = 8**7
+    counts = {}
+    for c in reversed(calls[-5:]):
+        leaves = c["leaf_updates"]
+        if type(leaves) is not int or not 0<leaves<=8*grids:
+            raise ValueError("Invalid active leaf count in cooling call")
+        counts[c["level"]] = leaves
+        grids = 8*grids-leaves
+    if grids:
+        raise ValueError("Final cooling calls do not cover the unit box")
+    return counts
+
+
+def inventory(log, metal, leaves, primordial=False, *, live_leaves=None):
+    if live_leaves is None:
+        live_leaves = leaves
     # diag_eint.f90 writes 3 header values, 18 hydro integrals and 12 counts/masses.
     pattern = r"RAR_GLOBAL_INVENTORY_V1\s*(before_cooling|after_cooling)\s+"
     parts = re.split(pattern, log)
@@ -24,7 +47,7 @@ def inventory(log, metal, leaves, primordial=False):
     for text in parts[2::2]:
         row = [float(v.replace("D","E")) for v in text.split()[:33]]
         if (len(row)!=33 or not all(map(math.isfinite,row)) or row[2]!=18
-                or row[1]<=0 or row[3]<=0 or row[21]!=leaves):
+                or row[1]<=0 or row[3]<=0 or row[21]!=live_leaves):
             raise ValueError("Invalid AMR inventory")
         rows.append(row)
     before,after = rows
@@ -53,7 +76,7 @@ def inventory(log, metal, leaves, primordial=False):
             raise ValueError("Unexpected primordial H/He or heavy element masses")
     return dict(element_fractions_slots_7_to_17=elements,primordial_checked=primordial,
                 step=before[0],aexp=before[1],gas_mass_code=before[3],
-                leaf_count=leaves,dm_count=int(before[22]),dm_mass_code=before[23],
+                leaf_count=live_leaves,dm_count=int(before[22]),dm_mass_code=before[23],
                 dm_mass_relative_error=before[23]/expected_dm-1.,
                 mask_mass_code=tracer,metal_fraction=fraction,
                 total_energy_before_code=before[7],total_energy_after_code=after[7],
@@ -123,13 +146,16 @@ def report(root, reference=None, *, primordial=False):
     log = (root/"run.log").read_text()
     reader = load(root,"reader_density_check.json")
     leaves = sum(r["leaves"] for r in reader["levels"])
-    result = dict(inventory=inventory(log,reference is not None,leaves,primordial),fine_steps=clocks(log),
-                  initial_dm_by_rank=initial_particles(log,leaves))
     levels = reader["levels"]
     if [row["level"] for row in levels]!=list(range(8,13)):
         raise ValueError("Expected Group 434 levels 8 to 12")
     calls = load(root,"density_floor_summary.json")["thermal"]["budget"]["calls"]
-    result["base_energy"] = base_energy_check(result["inventory"],calls,levels[0]["leaves"])
+    live = cooling_mesh(calls)
+    result = dict(inventory=inventory(log,reference is not None,leaves,primordial,
+                                      live_leaves=sum(live.values())),
+                  fine_steps=clocks(log),initial_dm_by_rank=initial_particles(log,leaves),
+                  cooling_leaves_by_level=live,initial_leaves=leaves)
+    result["base_energy"] = base_energy_check(result["inventory"],calls,live[8])
     if reference is not None:
         for name in ("solver_revision.txt","selected_inputs.sha256","baseline.nml","ic_source.txt"):
             if (root/name).read_bytes()!=(reference/name).read_bytes():
@@ -140,9 +166,11 @@ def report(root, reference=None, *, primordial=False):
         initial_particles(other,leaves)
         if clocks(other)!=result["fine_steps"]:
             raise ValueError("Fine step histories differ")
-        result["control_inventory"] = inventory(other,False,leaves)
         control_calls = load(reference,"density_floor_summary.json")["thermal"]["budget"]["calls"]
-        result["control_base_energy"] = base_energy_check(result["control_inventory"],control_calls,levels[0]["leaves"])
+        if cooling_mesh(control_calls)!=live:
+            raise ValueError("Different active meshes at base cooling call")
+        result["control_inventory"] = inventory(other,False,leaves,live_leaves=sum(live.values()))
+        result["control_base_energy"] = base_energy_check(result["control_inventory"],control_calls,live[8])
         for key in ("step","aexp","gas_mass_code","mask_mass_code","dm_mass_code"):
             if not math.isclose(result["inventory"][key],result["control_inventory"][key],rel_tol=1e-10):
                 raise ValueError("Different base cooling inventories: "+key)
