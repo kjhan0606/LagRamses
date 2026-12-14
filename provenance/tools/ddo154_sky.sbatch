@@ -19,7 +19,7 @@ revision=${1:?Pass the full Git revision}
 test "$(git -C "$repo" rev-parse "$revision^{commit}")" = "$revision"
 
 shift
-[[ $# == 0 || ( $# == 1 && $1 == --moments ) ]]
+[[ $# == 0 || ( $# == 1 && ( $1 == --moments || $1 == --response ) ) ]]
 cmp "$0" <(git -C "$repo" show "$revision:provenance/tools/ddo154_sky.sbatch")
 test "$(df -B1 --output=avail /gpfs/kjhan/RAR_QUMOND | tail -1)" -gt 16777216
 mkdir "$out"
@@ -44,6 +44,17 @@ if [[ $# == 1 ]]; then
     test "$(wc -l < kinematic.sha256)" = 5
     manifests+=(kinematic.sha256)
 fi
+if [[ ${1:-} == --response ]]; then
+    for name in ddo154_response ngc2403_external_halo ngc2403_cpu512_radial_holdout; do
+        git -C "$repo" show "$revision:provenance/tools/$name.py" > "$name.py"
+    done
+    git -C "$repo" show "$revision:provenance/results/ddo154_force_grid_1749741/profile.json" > profile.json
+    git -C "$repo" show "$revision:provenance/results/ddo154_photometric_halo_20261203/summary.json" > halo.json
+    echo "827c7c8264243893dd3c53dff34f2de9acf4291d8bd1e80cf2bb1aab13608885  profile.json" | sha256sum -c -
+    echo "14fa53cb68a88edce0178e42f95b286caa01f67b67131ed71f7f8d7fc26cae98  halo.json" | sha256sum -c -
+    export MPLCONFIGDIR="$out/mpl"
+fi
+printf '%s\n' "$@" > options.txt
 verify_maps() {
     (cd "$maps" && sha256sum -c --status "$out/maps.sha256")
     if [[ -f kinematic.sha256 ]]; then
@@ -51,7 +62,7 @@ verify_maps() {
     fi
 }
 verify_maps
-sha256sum job.sbatch revision.txt *.py *.dat *.json "${manifests[@]}" > inputs.sha256
+sha256sum job.sbatch revision.txt options.txt *.py *.dat *.json "${manifests[@]}" > inputs.sha256
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python3 -B ddo154_sky.py "$maps" "$@"
 verify_maps

@@ -1,4 +1,4 @@
-"""Forward projection of the frozen H I force source. Velocities only with --moments."""
+"""Forward projection of the frozen H I force source. Velocities with --moments or --response."""
 from pathlib import Path
 import json
 import re
@@ -48,7 +48,7 @@ def spread(image,step,scale,beam):
     return fftconvolve(image,response/response.sum(),mode="same")
 
 
-def project(gas,contract,inc,beam,step,x,y,*,profile=None):
+def project(gas,contract,inc,beam,step,x,y,*,profile=None,transfer=False):
     height = contract["gas_exp_scaleheight_code"]*64
     c = np.cos(np.radians(inc))
     if not 0<=inc<90 or height<=0:
@@ -76,7 +76,11 @@ def project(gas,contract,inc,beam,step,x,y,*,profile=None):
         return sample(column(sigma))
     from ddo154_moments import velocity,decompose
     v,width = velocity(radius*64/KPC,t[None,:],sini,profile)
-    return decompose(sigma,v,width,column,sample)
+    flux,stats = decompose(sigma,v,width,column,sample)
+    if transfer:
+        from ddo154_response import response
+        return flux,stats,response(radius*64/KPC,t[None,:],sini,sigma,column,sample,flux)
+    return flux,stats
 
 
 def metrics(data,model):
@@ -90,10 +94,14 @@ def metrics(data,model):
                 shape_rms=float(np.mean((gain*model-data)**2)**.5))
 
 
-def run(folder,moments=False):
+def run(folder,moments=False,transfer=False):
+    moments = moments or transfer
     if moments:
         from ddo154_moments import load_profile,read_pair,score
         profile = load_profile(folder.parent/"iorio2017/ddo154_onlinetab.txt")
+    if transfer:
+        from ddo154_response import compare,library
+        forces = library(KPC,np.loadtxt(folder.parent/"iorio2017/ddo154_onlinetab.txt"))
     thin,thick = [json.loads(Path(name).read_text()) for name in ("source_contract.json","thick.json")]
     if (thin["distance_mpc"]!=DISTANCE or thin["gas_exp_scaleheight_code"]!=.2/64
             or thick!=dict(thin,gas_exp_scaleheight_code=.65/64) or thin["gas_helium_factor"]!=1.33):
@@ -133,7 +141,9 @@ def run(folder,moments=False):
                     x,y = axes(base_e[common],base_n[common],angle)
                     for step in (1.5,.75):
                         args = gas,contract,inc,(a,b,pa-angle),step,x,y
-                        if moments:
+                        if transfer:
+                            model,prediction,mapping = project(*args,profile=profile,transfer=True)
+                        elif moments:
                             model,prediction = project(*args,profile=profile)
                         else:
                             model = project(*args)
@@ -158,12 +168,16 @@ def run(folder,moments=False):
                                          pixel_arcsec=step,rings=ring_rows,sectors=sector,**norm))
                         if moments:
                             rows[-1]["kinematics"] = score(pair,prediction,rings,major)
+                        if transfer:
+                            axis = np.sin(np.radians(67.9))*u[common]/r[common]
+                            rows[-1]["response"] = compare(forces,rows[-1]["height_kpc"],mapping,
+                                                           pair[0],rings,axis)
     return dict(scope="Shared VLA data. Projected H I in solar masses per square pc. No likelihood.",
                 support_pixels=int(support.sum()),common_pixels=int(common.sum()),cases=rows)
 
 
 if __name__=="__main__":
-    if len(sys.argv)!=2 and sys.argv[2:]!=["--moments"]:
-        raise SystemExit("Expected MAP_DIRECTORY [--moments]")
+    if len(sys.argv)!=2 and sys.argv[2:] not in (["--moments"],["--response"]):
+        raise SystemExit("Expected MAP_DIRECTORY [--moments|--response]")
     with Path("sky.json").open("x") as f:
-        json.dump(run(Path(sys.argv[1]),len(sys.argv)==3),f,indent=2,allow_nan=False)
+        json.dump(run(Path(sys.argv[1]),len(sys.argv)==3,sys.argv[2:]==["--response"]),f,indent=2,allow_nan=False)

@@ -1484,3 +1484,37 @@ hashes. The comparison omits the spectral response and channel masks.
 Shared data and possible residual broadening in the fitted dispersion
 preclude an independent pressure measurement. No gravity ranking follows
 from this reconstruction alone.
+
+### How much of each predicted bend survives projection?
+
+The optional `ddo154_sky.sbatch REV --response` mode includes the
+moment check and adds a separate forward model of velocity centroids.
+Use a 30 minute allocation for the extra convolutions. Keep the
+`--moments` mode for the 10 minute reconstruction alone.
+
+Use all twelve midplane force samples from Grammar 1749741 and the two
+nominal photometric NFW anchors. Reproduce the archived fixed-scale
+diagonal distances before projection. At each node use circular speed
+as a control and sqrt(Vc² - Va²) as the pressure-supported streaming
+speed. Va comes from the same Iorio angular row for every gravity model.
+No refit of mass, inclination or drift uses the velocity pixels.
+
+For each sky geometry form a pixel response to twelve linear basis
+functions in streaming speed. Interpolate from zero speed at the centre
+and hold speed constant beyond 390 arcsec. Report the mean and maximum
+fraction of predicted flux from outside 60 to 390 arcsec per ring.
+Use the exponential layer, beam, pixel sampling and common sky mask
+from the moment check. Fit one systemic velocity and seven first
+harmonics jointly in the fixed reference geometry. Apply the same
+linear fit to every basis image. Store the resulting 7 by 12 matrix.
+Use the common observed harmonic sign to orient all models.
+
+For each of the 48 projections store four grids times three gravity
+profiles times two pressure choices. Record velocity RMS after one
+additive offset per map and the two archived bend contrasts applied
+to twice the log10 observed-to-apparent speed ratio. Also report the
+change from intrinsic streaming to apparent bends. Equal pixel weights
+define a diagnostic only. The beam correlates residuals. The cylindrical
+velocity assumption neglects vertical shear and the pressure term
+is shared with the observed tracer. No independent likelihood or
+cosmological halo prediction is available from this check.
