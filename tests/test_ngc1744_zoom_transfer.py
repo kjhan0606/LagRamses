@@ -312,11 +312,18 @@ class Transfer(unittest.TestCase):
                 return zoom.diagnostic(path,points,np.linspace(1.,2.,len(points)),np.eye(2)*36.,
                                        center=center,normal=[0,0,1],major=[1,0,0],side=side,bulk=[0]*3)
             plus,minus = run(1),run(-1)
+            # Independent W-only projection for the quadratic identity.
             with h5py.File(path,"a") as h:
+                for j in (2,3):
+                    h[f"hydro/level_5/uold_{j}"][:] = 0.
+            vertical = run(1)
+            with h5py.File(path,"a") as h:
+                h["hydro/level_5/uold_2"][:] = -y
+                h["hydro/level_5/uold_3"][:] = x
                 h["hydro/level_5/uold_4"][:] = 0.
             flat = run(1)
             nonzero = set()
-            for a,b,c in zip(plus["triplets"],minus["triplets"],flat["triplets"],strict=True):
+            for a,b,c,w in zip(plus["triplets"],minus["triplets"],flat["triplets"],vertical["triplets"],strict=True):
                 for mode in ("direct","beam"):
                     for key in ("los_sum_kms","false_accel_m_s2","centered_accel_m_s2"):
                         d = a[key]["vertical_"+mode]
@@ -326,6 +333,8 @@ class Transfer(unittest.TestCase):
                         self.assertAlmostEqual(d["planar"],c[key]["gas_"+mode],delta=tol)
                         self.assertAlmostEqual(d["odd"],-other["odd"],delta=tol)
                         self.assertAlmostEqual(d["even_leakage"],other["even_leakage"],delta=tol)
+                        expected = 0. if key=="los_sum_kms" else w[key]["gas_"+mode]
+                        self.assertAlmostEqual(d["even_leakage"],expected,delta=tol)
                         if abs(d["even_leakage"])>tol:
                             nonzero.add((mode,key))
             self.assertEqual(nonzero,{(m,k) for m in ("direct","beam")
