@@ -20,7 +20,7 @@ CDM = tuple(prefix+axis for prefix in ("posc","velc") for axis in "xyz")
 
 def average(coeff,wave,n,m,*,cutoff=7):
     """Block means on m³ aligned cells from normalized rFFT coefficients on n³."""
-    if m not in (16,32,64,128) or n%m or wave.shape!=(3,len(coeff)) or not np.isfinite(coeff).all():
+    if m not in (16,32,64,128,256) or n%m or wave.shape!=(3,len(coeff)) or not np.isfinite(coeff).all():
         raise ValueError("Invalid restriction")
     j = np.rint(wave*BOX/(2*np.pi)).astype(int)
     np.testing.assert_allclose(j*2*np.pi/BOX,wave,atol=1.e-13,rtol=0)

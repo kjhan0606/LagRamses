@@ -9,8 +9,12 @@ from qumond_noise_replay import noise, prediction
 from qumond_parent_spectra import spline
 
 
-def make(base,cutoff=7):
+def make(base,cutoff=7,level=None):
     levels={7:(4,5,6),15:(5,6)}[cutoff]
+    if level is not None:
+        if (cutoff,level,N)!=(15,7,256):
+            raise ValueError("Only the 128/256 extension at cutoff 15 is supported")
+        levels=(level,)
     summary={"cutoff":cutoff,"fields":{}}
     archive = base/'initial_conditions/qumond_lcdm_grafic_z49_n256_1260246'
     analysis = base/'analysis'
@@ -68,7 +72,7 @@ def make(base,cutoff=7):
                 if l not in (lev,lev+1):
                     continue
                 path=Path(str(lev))/f'ic{l}'
-                if cutoff==15:
+                if cutoff==15 and level is None:
                     # The unrounded low-mode part must reproduce all earlier IC files exactly
                     # after the same restriction and float conversion.
                     short=average(coeff[long],wave[:,long],N,n)
@@ -83,4 +87,5 @@ def make(base,cutoff=7):
 
 
 if __name__=='__main__':
-    make(Path(sys.argv[1]),int(sys.argv[2]) if len(sys.argv)>2 else 7)
+    make(Path(sys.argv[1]),int(sys.argv[2]) if len(sys.argv)>2 else 7,
+         int(sys.argv[3]) if len(sys.argv)>3 else None)
