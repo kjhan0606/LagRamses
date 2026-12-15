@@ -105,3 +105,27 @@ mean deficit. This uses observed speeds and cannot serve as an independent
 halo prior. It neither rescales the disc nor fits the full curve.
 The bend at this endpoint is evaluated separately from the nominal
 geometry crossings. No simultaneous match is assumed.
+
+### Simultaneous agreement with two observed summaries
+
+For a fixed model and geometry, allow every observed speed a separate
+fractional shift of magnitude at most t. The six bend rings and 22 outer
+rings are disjoint. The minimum common t is the larger of the two
+individual requirements. On the outer rings the same fractional shift
+on all speeds reaches the required mean. On the bend rings the weights
+w sum to zero. Shifting each speed by t times the sign of its weight
+changes the contrast by 2 sum(abs(w)) atanh(t) / ln(10) dex. Reversing
+the shifts reverses the sign. The stored shifts reconstruct the signed
+model minus observed contrast, including the factor of two from V squared.
+
+For QUMOND the contrast is invariant under the adopted geometry changes.
+The outer model to observation ratio increases with both distance and
+inclination. Search along the diagonal between the extreme geometries
+to attain the smallest absolute outer shift. For NFW the maximal ratio
+from Appendix B bounds the required fractional decrease from below if
+the maximum ratio is below one. Otherwise use zero as a lower bound.
+The smallest recorded feasible fraction supplies an upper bound.
+Only coincident bounds within 1e-12 establish the minimum at numerical
+precision. Every feasible case uses one geometry and one model across
+all 28 rings. The shifts are deterministic sensitivity tests. They
+neither encode a covariance nor require agreement at each radius.

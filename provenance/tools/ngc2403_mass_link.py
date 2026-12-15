@@ -87,6 +87,56 @@ def required_anchor(rows, w, idx, lower=2.75e9, upper=5e10):
     return dict(summary,status="matched",anchor_msun_at_3p16=root,match=match)
 
 
+def joint_fraction(rows, w, idx, mass, bounds):
+    """Bound the least fractional speed perturbation for both summaries."""
+    w = np.asarray(w, float)
+    idx = np.asarray(idx)
+    outer = rows["radius_kpc"] >= 10
+    if (idx.shape != (6,) or len(np.unique(idx)) != 6 or np.any(outer[idx])
+            or w.shape != (6,) or not np.isfinite(w).all() or abs(w.sum()) > 1e-12
+            or np.sum(abs(w)) == 0):
+        raise ValueError("Need disjoint rings and balanced nonzero weights")
+    obs = rows["vobs"]
+    qgap = float(2*w@np.log10(rows["vqumond"][idx]/obs[idx]))
+
+    def witness(point, model):
+        scale = np.sin(np.deg2rad(63.))/np.sin(np.deg2rad(point["inclination_deg"]))
+        gap = qgap + (point["nfw_minus_qumond_bend_dex"] if model == "nfw" else 0.)
+        bend = float(np.tanh(abs(gap)*np.log(10)/(2*np.sum(abs(w)))))
+        outer_shift = float(point[model+"_outer_kms"]/(scale*obs[outer].mean()))
+        shifts = np.sign(gap*w)*bend
+        np.testing.assert_allclose(2*w@np.log10(1+shifts),gap,rtol=0,atol=1e-12)
+        return dict(bend_gap_dex=gap,bend_shifts=shifts.tolist(),outer_shift=outer_shift,
+                    fraction=max(bend,abs(outer_shift)),parameters=point)
+
+    # The NFW upper speed bound and the minimum observed mean coincide.
+    top = bounds["maximum_outer_residual"]
+    high = witness(top,"nfw")
+    floor = max(0.,-high["outer_shift"])
+    candidates = [high]+[witness(p,"nfw") for p in
+                         bounds["nominal_geometry"]+bounds["bracketed_matches"]]
+    best = min(candidates,key=lambda x:x["fraction"])
+    if best["fraction"] < floor-1e-12:
+        raise ArithmeticError("Outer bound violated")
+
+    # QUMOND has a geometry-independent bend. Its mean speed ratio increases
+    # continuously along the diagonal connecting the two extreme geometries.
+    def along(t):
+        return evaluate(rows,w,idx,mass,0.,0.,3.+.32*t,60.+6*t)
+    qlo, qhi = along(0.), along(1.)
+    if qlo["qumond_outer_kms"] >= 0:
+        qpoint = qlo
+    elif qhi["qumond_outer_kms"] <= 0:
+        qpoint = qhi
+    else:
+        qpoint = along(brentq(lambda t: along(t)["qumond_outer_kms"],0.,1.))
+    q = witness(qpoint,"qumond")
+    q["parameters"] = {k:qpoint[k] for k in ("distance_mpc","inclination_deg","qumond_outer_kms")}
+    return dict(nfw_lower=floor,nfw_witness=best,
+                nfw_bound_attained=bool(abs(best["fraction"]-floor)<1e-12),
+                qumond_minimum=q)
+
+
 def run(root):
     archive = json.loads((root/"ngc2403_bend_data_1749496/bends.json").read_text())
     table = np.genfromtxt(root/"ngc2403_external_halo_1324385/rings.csv",delimiter=",",names=True)
@@ -103,6 +153,9 @@ def run(root):
         idx = np.searchsorted(r,obs["radii_kpc"])
         np.testing.assert_array_equal(r[idx],obs["radii_kpc"])
         result = {name:compare(rows,w,idx,mass) for name,mass in models(masses[ml],masses[.29]).items()}
+        np.testing.assert_array_equal(rows["vobs"][idx],obs["v_km_s"])
+        for case in result.values():
+            case["joint_fraction"] = joint_fraction(rows,w,idx,case["anchor_msun_at_3p16"],case)
         baseline = result["fixed_kroupa"]
         ref, = [a["model"] for a in archive["cases"] if a["stellar_ml"]==ml]
         np.testing.assert_allclose([v["nfw_minus_qumond_bend_dex"] for v in baseline["nominal_geometry"]],
