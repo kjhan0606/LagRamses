@@ -67,8 +67,8 @@ the matched case. Native normalization remains the default.
 
 ## Periodic reference experiment
 
-After checking the H I disc job, use Grammar with
-`sbatch provenance/tools/ngc1744_centres.sbatch FULL_REV 1748749 DISC_JOB --ml 0.5 --star-height 0.3 --gas-height 0.2`.
+The [Grammar baseline](results/ngc1744_centres_1751479/README.md) used
+`sbatch provenance/tools/ngc1744_centres.sbatch FULL_REV 1751170 1751472 --ml 0.5 --star-height 0.3 --gas-height 0.2`.
 The illustrative scale heights are in kpc. Each of the four cases uses
 the fine H I map, harmonic fill, nominal sky, 199.5 arcsec calibration
 aperture and a periodic 64 kpc box with 256 cells per side. Both
@@ -116,7 +116,7 @@ decision blank. A common sign alone gives no detection significance.
 
 ## Separating mesh and periodic boundary sensitivity
 
-After reviewing the 256³ baseline and obtaining separate approval, use
+After checking the 256³ baseline, [Grammar 1751504](results/ngc1744_centre_grids_1751504/README.md) used
 `sbatch provenance/tools/ngc1744_centre_grids.sbatch FULL_REV CENTRE_JOB DISC_JOB`
 on Grammar. Use the same revision for both centre jobs. The second
 runner verifies both parent archives, copies the original packed maps
@@ -148,9 +148,9 @@ use the periodic reference operator, without a compiled AMR replay.
 
 ## Joint photometric sensitivity
 
-After the H I disc archive passes verification, the optional
+After the H I disc archive passed verification, [Grammar 1751511](results/ngc1744_sky_1751511/README.md) used
 `ngc1744_sky.sbatch REV LIGHT_ID DISC_ID --ml 0.5 --star-height 0.3 --gas-height 0.2`
-runs all four cases at each of six settings on the base grid. The harmonic
+for all four cases at each of six settings on the base grid. The harmonic
 and annular mean mask reconstructions each use a uniform sky offset of
 minus one, zero or plus one large-scale rms. Positive offsets subtract
 more sky. The calibration keeps the corrected P3 catalogue flux fixed
@@ -170,6 +170,20 @@ reconstruction changes the sky response. The settings share the same
 image and supply a sensitivity range without a probability measure.
 The nominal harmonic run is repeated within the sweep. Mesh and box
 checks remain separate. The NFW comparison uses a prescribed halo.
+
+## Measured limits before velocity access
+
+The [sky calculation](results/ngc1744_sky_1751511/README.md) retained
+no triplets under either opposite-ray baryon tolerance. The
+[grid transfer](results/ngc1744_grid_transfer_1751545/README.md) used
+the unrestricted score as a separate diagnostic. The NFW and QUMOND
+scores remained separated across the grid tests. The empirical RAR
+frequently fell on the QUMOND side. A subsequent
+[joint fit](results/ngc1744_joint_score_1751577/README.md) and
+[exact overlap check](results/ngc1744_overlap_1751678/README.md)
+rule out a common linear separator for the three resolved contrasts
+against both controls. Both analyses keep all measured velocities
+unopened.
 
 ## Common threshold across photometric choices
 

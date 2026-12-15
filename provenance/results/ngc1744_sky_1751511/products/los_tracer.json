@@ -1,0 +1,800 @@
+{
+  "full": {
+    "resolved": {
+      "status": "preserved",
+      "rows": [
+        {
+          "scenario": "harmonic_minus/A",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 137.99999428514278,
+          "clearance_kms": 0.1452201784418693
+        },
+        {
+          "scenario": "harmonic_minus/A",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 133.29835876450403,
+          "clearance_kms": 0.15044092157071487
+        },
+        {
+          "scenario": "harmonic_minus/B",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 138.17211597148733,
+          "clearance_kms": 0.0893272238137448
+        },
+        {
+          "scenario": "harmonic_minus/B",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 133.39693285025086,
+          "clearance_kms": 0.17125116955478287
+        },
+        {
+          "scenario": "harmonic_minus/C",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 138.03610743673048,
+          "clearance_kms": 0.0893272238137448
+        },
+        {
+          "scenario": "harmonic_minus/C",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 133.30587239654952,
+          "clearance_kms": 0.16853006259946088
+        },
+        {
+          "scenario": "harmonic_minus/D",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 138.01616704742472,
+          "clearance_kms": 0.0893279226942309
+        },
+        {
+          "scenario": "harmonic_minus/D",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 133.29279755341756,
+          "clearance_kms": 0.1685728745415982
+        },
+        {
+          "scenario": "harmonic_zero/A",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 138.524918999987,
+          "clearance_kms": 0.19289683809665809
+        },
+        {
+          "scenario": "harmonic_zero/A",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 133.3668946611315,
+          "clearance_kms": 0.1276821215208523
+        },
+        {
+          "scenario": "harmonic_zero/B",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 138.70800639863032,
+          "clearance_kms": 0.13732333934030344
+        },
+        {
+          "scenario": "harmonic_zero/B",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 133.47485746637616,
+          "clearance_kms": 0.1476130683952785
+        },
+        {
+          "scenario": "harmonic_zero/C",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 138.58052771967834,
+          "clearance_kms": 0.13914099364965693
+        },
+        {
+          "scenario": "harmonic_zero/C",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 133.38335673401704,
+          "clearance_kms": 0.14479558667991083
+        },
+        {
+          "scenario": "harmonic_zero/D",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 138.5589501294185,
+          "clearance_kms": 0.13913478990591205
+        },
+        {
+          "scenario": "harmonic_zero/D",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 133.36920952001148,
+          "clearance_kms": 0.1448520751124821
+        },
+        {
+          "scenario": "harmonic_plus/A",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 139.09565317197954,
+          "clearance_kms": 0.2834517536686034
+        },
+        {
+          "scenario": "harmonic_plus/A",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 133.44021386054428,
+          "clearance_kms": 0.0893272238137448
+        },
+        {
+          "scenario": "harmonic_plus/B",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 139.30600083546267,
+          "clearance_kms": 0.22629619209251495
+        },
+        {
+          "scenario": "harmonic_plus/B",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 133.5641096783505,
+          "clearance_kms": 0.10824628022380856
+        },
+        {
+          "scenario": "harmonic_plus/C",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 139.2077375939269,
+          "clearance_kms": 0.2289491335198377
+        },
+        {
+          "scenario": "harmonic_plus/C",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 133.47666698160003,
+          "clearance_kms": 0.10586875480574565
+        },
+        {
+          "scenario": "harmonic_plus/D",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 139.18428508944518,
+          "clearance_kms": 0.22892306573825072
+        },
+        {
+          "scenario": "harmonic_plus/D",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 133.46129225741058,
+          "clearance_kms": 0.10594857741108613
+        },
+        {
+          "scenario": "mean_minus/A",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 138.17455741604525,
+          "clearance_kms": 0.14649074845874616
+        },
+        {
+          "scenario": "mean_minus/A",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 133.40186980074313,
+          "clearance_kms": 0.1535092767777134
+        },
+        {
+          "scenario": "mean_minus/B",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 138.3983580586756,
+          "clearance_kms": 0.09141602777059393
+        },
+        {
+          "scenario": "mean_minus/B",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 133.52266918059806,
+          "clearance_kms": 0.17222605424734397
+        },
+        {
+          "scenario": "mean_minus/C",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 138.3854435133492,
+          "clearance_kms": 0.08934357246884411
+        },
+        {
+          "scenario": "mean_minus/C",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 133.47112931833624,
+          "clearance_kms": 0.17018273114849264
+        },
+        {
+          "scenario": "mean_minus/D",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 138.25430277412963,
+          "clearance_kms": 0.08932722381374475
+        },
+        {
+          "scenario": "mean_minus/D",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 133.38515861135377,
+          "clearance_kms": 0.17045906408558503
+        },
+        {
+          "scenario": "mean_zero/A",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 138.71042025855192,
+          "clearance_kms": 0.19232691586908723
+        },
+        {
+          "scenario": "mean_zero/A",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 133.47642708083643,
+          "clearance_kms": 0.1322248885457326
+        },
+        {
+          "scenario": "mean_zero/B",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 138.9463469030501,
+          "clearance_kms": 0.13791581416879517
+        },
+        {
+          "scenario": "mean_zero/B",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 133.60724932303768,
+          "clearance_kms": 0.14978208965791856
+        },
+        {
+          "scenario": "mean_zero/C",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 138.94776982420626,
+          "clearance_kms": 0.13729246761563985
+        },
+        {
+          "scenario": "mean_zero/C",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 133.55768316823307,
+          "clearance_kms": 0.14771446061836715
+        },
+        {
+          "scenario": "mean_zero/D",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 138.80745177760136,
+          "clearance_kms": 0.13723032347803926
+        },
+        {
+          "scenario": "mean_zero/D",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 133.4657046969057,
+          "clearance_kms": 0.14807239259290447
+        },
+        {
+          "scenario": "mean_plus/A",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 139.2997205986587,
+          "clearance_kms": 0.2712279803051496
+        },
+        {
+          "scenario": "mean_plus/A",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 133.5582206415465,
+          "clearance_kms": 0.09872836152167738
+        },
+        {
+          "scenario": "mean_plus/B",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 139.56220109310084,
+          "clearance_kms": 0.2177572958820962
+        },
+        {
+          "scenario": "mean_plus/B",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 133.70502998234122,
+          "clearance_kms": 0.11431352891061478
+        },
+        {
+          "scenario": "mean_plus/C",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 139.59055475068848,
+          "clearance_kms": 0.21797374359510063
+        },
+        {
+          "scenario": "mean_plus/C",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 133.65999143001224,
+          "clearance_kms": 0.11266472385756901
+        },
+        {
+          "scenario": "mean_plus/D",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 139.43973643787047,
+          "clearance_kms": 0.21779787198409017
+        },
+        {
+          "scenario": "mean_plus/D",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 133.561141348078,
+          "clearance_kms": 0.11315521134297582
+        }
+      ],
+      "joint_strict_limit_kms": 0.08932722381374475
+    },
+    "circular": {
+      "status": "preserved",
+      "rows": [
+        {
+          "scenario": "harmonic_minus/A",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 130.91348566631206,
+          "clearance_kms": 0.30886657489727265
+        },
+        {
+          "scenario": "harmonic_minus/A",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 128.46228185272133,
+          "clearance_kms": 0.16631792834305026
+        },
+        {
+          "scenario": "harmonic_minus/B",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 132.45467597344657,
+          "clearance_kms": 0.17783858562962895
+        },
+        {
+          "scenario": "harmonic_minus/B",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 129.03176440696163,
+          "clearance_kms": 0.21887349919813093
+        },
+        {
+          "scenario": "harmonic_minus/C",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 132.69996729578253,
+          "clearance_kms": 0.16920688023322195
+        },
+        {
+          "scenario": "harmonic_minus/C",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 129.09994198230365,
+          "clearance_kms": 0.2193266269681467
+        },
+        {
+          "scenario": "harmonic_minus/D",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 132.6798838854785,
+          "clearance_kms": 0.16937695131785213
+        },
+        {
+          "scenario": "harmonic_minus/D",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 129.08695645706297,
+          "clearance_kms": 0.21931194208151578
+        },
+        {
+          "scenario": "harmonic_zero/A",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 131.71425734618748,
+          "clearance_kms": 0.3032356232055219
+        },
+        {
+          "scenario": "harmonic_zero/A",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 128.64200490663706,
+          "clearance_kms": 0.16686399971974208
+        },
+        {
+          "scenario": "harmonic_zero/B",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 133.30471563576197,
+          "clearance_kms": 0.18625958988960079
+        },
+        {
+          "scenario": "harmonic_zero/B",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 129.23633328406123,
+          "clearance_kms": 0.21676653930801906
+        },
+        {
+          "scenario": "harmonic_zero/C",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 133.56268258997267,
+          "clearance_kms": 0.17735130100515417
+        },
+        {
+          "scenario": "harmonic_zero/C",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 129.30847415814046,
+          "clearance_kms": 0.21724574485569728
+        },
+        {
+          "scenario": "harmonic_zero/D",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 133.5408721331749,
+          "clearance_kms": 0.17753414548686175
+        },
+        {
+          "scenario": "harmonic_zero/D",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 129.29436527933967,
+          "clearance_kms": 0.2172307369600637
+        },
+        {
+          "scenario": "harmonic_plus/A",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 132.5753253285031,
+          "clearance_kms": 0.29578576881722607
+        },
+        {
+          "scenario": "harmonic_plus/A",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 128.83519503368694,
+          "clearance_kms": 0.16753010066026092
+        },
+        {
+          "scenario": "harmonic_plus/B",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 134.21866162400352,
+          "clearance_kms": 0.19553043433667794
+        },
+        {
+          "scenario": "harmonic_plus/B",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 129.45655902198428,
+          "clearance_kms": 0.21445471711115216
+        },
+        {
+          "scenario": "harmonic_plus/C",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 134.49052460088487,
+          "clearance_kms": 0.18631071950038025
+        },
+        {
+          "scenario": "harmonic_plus/C",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 129.53311868425072,
+          "clearance_kms": 0.2149625106242517
+        },
+        {
+          "scenario": "harmonic_plus/D",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 134.4667396094506,
+          "clearance_kms": 0.1865079681180768
+        },
+        {
+          "scenario": "harmonic_plus/D",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 129.51772314808946,
+          "clearance_kms": 0.2149472384116169
+        },
+        {
+          "scenario": "mean_minus/A",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 131.06630542704698,
+          "clearance_kms": 0.3060063376278147
+        },
+        {
+          "scenario": "mean_minus/A",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 128.56336841312154,
+          "clearance_kms": 0.1662454028081975
+        },
+        {
+          "scenario": "mean_minus/B",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 132.60070638257733,
+          "clearance_kms": 0.17391552984436665
+        },
+        {
+          "scenario": "mean_minus/B",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 129.13037206666075,
+          "clearance_kms": 0.21945717118551508
+        },
+        {
+          "scenario": "mean_minus/C",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 132.9009202584304,
+          "clearance_kms": 0.16624540280819744
+        },
+        {
+          "scenario": "mean_minus/C",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 129.22138451306515,
+          "clearance_kms": 0.21970077697133775
+        },
+        {
+          "scenario": "mean_minus/D",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 132.76910980731165,
+          "clearance_kms": 0.1673567913185392
+        },
+        {
+          "scenario": "mean_minus/D",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 129.13612389997724,
+          "clearance_kms": 0.21960397821473004
+        },
+        {
+          "scenario": "mean_zero/A",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 131.87274569392665,
+          "clearance_kms": 0.30026375239382974
+        },
+        {
+          "scenario": "mean_zero/A",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 128.74801162290638,
+          "clearance_kms": 0.16679131366617983
+        },
+        {
+          "scenario": "mean_zero/B",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 133.4561932074808,
+          "clearance_kms": 0.18211056484779486
+        },
+        {
+          "scenario": "mean_zero/B",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 129.33974555487296,
+          "clearance_kms": 0.21738016869808904
+        },
+        {
+          "scenario": "mean_zero/C",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 133.77492794117907,
+          "clearance_kms": 0.17424673692264514
+        },
+        {
+          "scenario": "mean_zero/C",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 129.43746183273777,
+          "clearance_kms": 0.21763446105514586
+        },
+        {
+          "scenario": "mean_zero/D",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 133.63340051439872,
+          "clearance_kms": 0.17542784142793444
+        },
+        {
+          "scenario": "mean_zero/D",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 129.3458696957745,
+          "clearance_kms": 0.21753660633380179
+        },
+        {
+          "scenario": "mean_plus/A",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 132.73995612752134,
+          "clearance_kms": 0.29270239815630694
+        },
+        {
+          "scenario": "mean_plus/A",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 128.9466413723245,
+          "clearance_kms": 0.16745733536791935
+        },
+        {
+          "scenario": "mean_plus/B",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 134.37604746410994,
+          "clearance_kms": 0.19112405291103607
+        },
+        {
+          "scenario": "mean_plus/B",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 129.56528385038953,
+          "clearance_kms": 0.21510161760040905
+        },
+        {
+          "scenario": "mean_plus/C",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 134.71545079333382,
+          "clearance_kms": 0.18304538468533527
+        },
+        {
+          "scenario": "mean_plus/C",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 129.67063741650196,
+          "clearance_kms": 0.2153668895007424
+        },
+        {
+          "scenario": "mean_plus/D",
+          "model": "qumond",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 134.5628322456152,
+          "clearance_kms": 0.18430502099146584
+        },
+        {
+          "scenario": "mean_plus/D",
+          "model": "nfw",
+          "status": "preserved",
+          "shift_kms": 0.0,
+          "side_difference_kms": 129.5718039981529,
+          "clearance_kms": 0.21526836711507893
+        }
+      ],
+      "joint_strict_limit_kms": 0.16624540280819744
+    }
+  },
+  "0.03": {
+    "resolved": {
+      "status": "no_oriented_score"
+    },
+    "circular": {
+      "status": "no_oriented_score"
+    }
+  },
+  "0.05": {
+    "resolved": {
+      "status": "no_oriented_score"
+    },
+    "circular": {
+      "status": "no_oriented_score"
+    }
+  }
+}

@@ -1,0 +1,2 @@
+Optimize a separate three-model score at fixed apertures, then freeze the score on two grids. No observed velocities or snapshots.
+free_bytes=192991587205120

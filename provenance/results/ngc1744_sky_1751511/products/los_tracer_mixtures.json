@@ -1,0 +1,242 @@
+{
+  "full": {
+    "resolved": {
+      "nfw": {
+        "status": "preserved",
+        "joint_strict_limit_kms": 0.06120318562363539
+      },
+      "dc14": {
+        "status": "preserved",
+        "joint_strict_limit_kms": 0.05715335150434306
+      },
+      "empirical": {
+        "status": "abstain",
+        "rows": [
+          {
+            "scenario": "harmonic_minus/A",
+            "signed_limit_kms": -0.04777189116466096
+          },
+          {
+            "scenario": "harmonic_minus/B",
+            "signed_limit_kms": 0.0034608281455792422
+          },
+          {
+            "scenario": "harmonic_minus/C",
+            "signed_limit_kms": -0.007323029468979725
+          },
+          {
+            "scenario": "harmonic_minus/D",
+            "signed_limit_kms": -0.007316253377735338
+          },
+          {
+            "scenario": "harmonic_zero/A",
+            "signed_limit_kms": -0.08629799413494199
+          },
+          {
+            "scenario": "harmonic_zero/B",
+            "signed_limit_kms": -0.03441544320983686
+          },
+          {
+            "scenario": "harmonic_zero/C",
+            "signed_limit_kms": -0.04670500182049614
+          },
+          {
+            "scenario": "harmonic_zero/D",
+            "signed_limit_kms": -0.04669026998756565
+          },
+          {
+            "scenario": "harmonic_plus/A",
+            "signed_limit_kms": -0.15782320579656084
+          },
+          {
+            "scenario": "harmonic_plus/B",
+            "signed_limit_kms": -0.10367538274994448
+          },
+          {
+            "scenario": "harmonic_plus/C",
+            "signed_limit_kms": -0.11676955738363265
+          },
+          {
+            "scenario": "harmonic_plus/D",
+            "signed_limit_kms": -0.11673605795265046
+          },
+          {
+            "scenario": "mean_minus/A",
+            "signed_limit_kms": -0.047795138156931205
+          },
+          {
+            "scenario": "mean_minus/B",
+            "signed_limit_kms": 0.003478974353124664
+          },
+          {
+            "scenario": "mean_minus/C",
+            "signed_limit_kms": -0.006569903711003411
+          },
+          {
+            "scenario": "mean_minus/D",
+            "signed_limit_kms": -0.006510530733848885
+          },
+          {
+            "scenario": "mean_zero/A",
+            "signed_limit_kms": -0.08472955416988026
+          },
+          {
+            "scenario": "mean_zero/B",
+            "signed_limit_kms": -0.033021817313935165
+          },
+          {
+            "scenario": "mean_zero/C",
+            "signed_limit_kms": -0.04436164768327916
+          },
+          {
+            "scenario": "mean_zero/D",
+            "signed_limit_kms": -0.044251427930053044
+          },
+          {
+            "scenario": "mean_plus/A",
+            "signed_limit_kms": -0.14722618859679043
+          },
+          {
+            "scenario": "mean_plus/B",
+            "signed_limit_kms": -0.09514953615356925
+          },
+          {
+            "scenario": "mean_plus/C",
+            "signed_limit_kms": -0.10720375429744439
+          },
+          {
+            "scenario": "mean_plus/D",
+            "signed_limit_kms": -0.10698605093637781
+          }
+        ]
+      }
+    },
+    "circular": {
+      "nfw": {
+        "status": "preserved",
+        "joint_strict_limit_kms": 0.14261440539207554
+      },
+      "dc14": {
+        "status": "preserved",
+        "joint_strict_limit_kms": 0.15984003458027396
+      },
+      "empirical": {
+        "status": "abstain",
+        "rows": [
+          {
+            "scenario": "harmonic_minus/A",
+            "signed_limit_kms": -0.15725701674638015
+          },
+          {
+            "scenario": "harmonic_minus/B",
+            "signed_limit_kms": -0.061213289522330405
+          },
+          {
+            "scenario": "harmonic_minus/C",
+            "signed_limit_kms": -0.054548647673375084
+          },
+          {
+            "scenario": "harmonic_minus/D",
+            "signed_limit_kms": -0.054687998020256756
+          },
+          {
+            "scenario": "harmonic_zero/A",
+            "signed_limit_kms": -0.1520418563786996
+          },
+          {
+            "scenario": "harmonic_zero/B",
+            "signed_limit_kms": -0.06725463400049314
+          },
+          {
+            "scenario": "harmonic_zero/C",
+            "signed_limit_kms": -0.060360633809186326
+          },
+          {
+            "scenario": "harmonic_zero/D",
+            "signed_limit_kms": -0.0605104268452778
+          },
+          {
+            "scenario": "harmonic_plus/A",
+            "signed_limit_kms": -0.1454923401153796
+          },
+          {
+            "scenario": "harmonic_plus/B",
+            "signed_limit_kms": -0.07392778426970315
+          },
+          {
+            "scenario": "harmonic_plus/C",
+            "signed_limit_kms": -0.06677462326004369
+          },
+          {
+            "scenario": "harmonic_plus/D",
+            "signed_limit_kms": -0.06693623272484439
+          },
+          {
+            "scenario": "mean_minus/A",
+            "signed_limit_kms": -0.15537204863905663
+          },
+          {
+            "scenario": "mean_minus/B",
+            "signed_limit_kms": -0.057951965208430545
+          },
+          {
+            "scenario": "mean_minus/C",
+            "signed_limit_kms": -0.05214986762113549
+          },
+          {
+            "scenario": "mean_minus/D",
+            "signed_limit_kms": -0.05305988450490157
+          },
+          {
+            "scenario": "mean_zero/A",
+            "signed_limit_kms": -0.15009597769914307
+          },
+          {
+            "scenario": "mean_zero/B",
+            "signed_limit_kms": -0.06380683510183172
+          },
+          {
+            "scenario": "mean_zero/C",
+            "signed_limit_kms": -0.05784353208410403
+          },
+          {
+            "scenario": "mean_zero/D",
+            "signed_limit_kms": -0.05881043745004266
+          },
+          {
+            "scenario": "mean_plus/A",
+            "signed_limit_kms": -0.1434872732681708
+          },
+          {
+            "scenario": "mean_plus/B",
+            "signed_limit_kms": -0.07026767567964287
+          },
+          {
+            "scenario": "mean_plus/C",
+            "signed_limit_kms": -0.0641241649538995
+          },
+          {
+            "scenario": "mean_plus/D",
+            "signed_limit_kms": -0.06515540513021223
+          }
+        ]
+      }
+    }
+  },
+  "0.03": {
+    "resolved": {
+      "status": "no_oriented_score"
+    },
+    "circular": {
+      "status": "no_oriented_score"
+    }
+  },
+  "0.05": {
+    "resolved": {
+      "status": "no_oriented_score"
+    },
+    "circular": {
+      "status": "no_oriented_score"
+    }
+  }
+}

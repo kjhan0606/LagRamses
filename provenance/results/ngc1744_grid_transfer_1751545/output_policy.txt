@@ -1,0 +1,2 @@
+Frozen ring selection, weights and thresholds on model tables only. No observed velocities or snapshots.
+free_bytes=193068376522752

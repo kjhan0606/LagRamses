@@ -1,0 +1,320 @@
+{
+  "0.03": {
+    "resolved": {
+      "status": "no_oriented_score"
+    },
+    "circular": {
+      "status": "no_oriented_score"
+    }
+  },
+  "0.05": {
+    "resolved": {
+      "status": "no_oriented_score"
+    },
+    "circular": {
+      "status": "no_oriented_score"
+    }
+  },
+  "unrestricted": {
+    "resolved": {
+      "status": "preserved",
+      "rows": [
+        {
+          "grid": "fine",
+          "case": "A",
+          "model": "qumond",
+          "max_mismatch_dex": null,
+          "status": "preserved",
+          "clearance_kms": 0.23229823988468823,
+          "side_difference_kms": 138.69410807943942
+        },
+        {
+          "grid": "fine",
+          "case": "A",
+          "model": "nfw",
+          "max_mismatch_dex": null,
+          "status": "preserved",
+          "clearance_kms": 0.12182497672353312,
+          "side_difference_kms": 133.4187496842975
+        },
+        {
+          "grid": "fine",
+          "case": "B",
+          "model": "qumond",
+          "max_mismatch_dex": null,
+          "status": "preserved",
+          "clearance_kms": 0.16073749915967084,
+          "side_difference_kms": 138.86240363339584
+        },
+        {
+          "grid": "fine",
+          "case": "B",
+          "model": "nfw",
+          "max_mismatch_dex": null,
+          "status": "preserved",
+          "clearance_kms": 0.14709839726752666,
+          "side_difference_kms": 133.52222994992442
+        },
+        {
+          "grid": "fine",
+          "case": "C",
+          "model": "qumond",
+          "max_mismatch_dex": null,
+          "status": "preserved",
+          "clearance_kms": 0.17559919204745,
+          "side_difference_kms": 138.7530225537646
+        },
+        {
+          "grid": "fine",
+          "case": "C",
+          "model": "nfw",
+          "max_mismatch_dex": null,
+          "status": "preserved",
+          "clearance_kms": 0.13915612384647572,
+          "side_difference_kms": 133.43561655487784
+        },
+        {
+          "grid": "fine",
+          "case": "D",
+          "model": "qumond",
+          "max_mismatch_dex": null,
+          "status": "preserved",
+          "clearance_kms": 0.17559901093618685,
+          "side_difference_kms": 138.7313880757239
+        },
+        {
+          "grid": "fine",
+          "case": "D",
+          "model": "nfw",
+          "max_mismatch_dex": null,
+          "status": "preserved",
+          "clearance_kms": 0.13921391580086168,
+          "side_difference_kms": 133.42144672114446
+        },
+        {
+          "grid": "wide",
+          "case": "A",
+          "model": "qumond",
+          "max_mismatch_dex": null,
+          "status": "preserved",
+          "clearance_kms": 0.1893768114271367,
+          "side_difference_kms": 139.66173381435837
+        },
+        {
+          "grid": "wide",
+          "case": "A",
+          "model": "nfw",
+          "max_mismatch_dex": null,
+          "status": "preserved",
+          "clearance_kms": 0.12778425216359265,
+          "side_difference_kms": 133.59192383830964
+        },
+        {
+          "grid": "wide",
+          "case": "B",
+          "model": "qumond",
+          "max_mismatch_dex": null,
+          "status": "preserved",
+          "clearance_kms": 0.13483229931749718,
+          "side_difference_kms": 139.8486637811617
+        },
+        {
+          "grid": "wide",
+          "case": "B",
+          "model": "nfw",
+          "max_mismatch_dex": null,
+          "status": "preserved",
+          "clearance_kms": 0.1476191518913042,
+          "side_difference_kms": 133.69983877183563
+        },
+        {
+          "grid": "wide",
+          "case": "C",
+          "model": "qumond",
+          "max_mismatch_dex": null,
+          "status": "preserved",
+          "clearance_kms": 0.13648309091854832,
+          "side_difference_kms": 139.71631099635033
+        },
+        {
+          "grid": "wide",
+          "case": "C",
+          "model": "nfw",
+          "max_mismatch_dex": null,
+          "status": "preserved",
+          "clearance_kms": 0.14485273975873975,
+          "side_difference_kms": 133.60836478244133
+        },
+        {
+          "grid": "wide",
+          "case": "D",
+          "model": "qumond",
+          "max_mismatch_dex": null,
+          "status": "preserved",
+          "clearance_kms": 0.13647191029414563,
+          "side_difference_kms": 139.69491341733237
+        },
+        {
+          "grid": "wide",
+          "case": "D",
+          "model": "nfw",
+          "max_mismatch_dex": null,
+          "status": "preserved",
+          "clearance_kms": 0.14490925742313931,
+          "side_difference_kms": 133.59420136501717
+        }
+      ],
+      "joint_strict_limit_kms": 0.0893272238137448
+    },
+    "circular": {
+      "status": "preserved",
+      "rows": [
+        {
+          "grid": "fine",
+          "case": "A",
+          "model": "qumond",
+          "max_mismatch_dex": null,
+          "status": "preserved",
+          "clearance_kms": 0.3619530092825394,
+          "side_difference_kms": 131.93910177613904
+        },
+        {
+          "grid": "fine",
+          "case": "A",
+          "model": "nfw",
+          "max_mismatch_dex": null,
+          "status": "preserved",
+          "clearance_kms": 0.15393404251530962,
+          "side_difference_kms": 128.70353791774104
+        },
+        {
+          "grid": "fine",
+          "case": "B",
+          "model": "qumond",
+          "max_mismatch_dex": 0.3684774734848677,
+          "status": "preserved",
+          "clearance_kms": 0.24024798161585792,
+          "side_difference_kms": 133.53784803270761
+        },
+        {
+          "grid": "fine",
+          "case": "B",
+          "model": "nfw",
+          "max_mismatch_dex": 0.3684774734848677,
+          "status": "preserved",
+          "clearance_kms": 0.2049542958630529,
+          "side_difference_kms": 129.300648011766
+        },
+        {
+          "grid": "fine",
+          "case": "C",
+          "model": "qumond",
+          "max_mismatch_dex": 0.3618248999203981,
+          "status": "preserved",
+          "clearance_kms": 0.23005024812029307,
+          "side_difference_kms": 133.81040215176006
+        },
+        {
+          "grid": "fine",
+          "case": "C",
+          "model": "nfw",
+          "max_mismatch_dex": 0.3618248999203981,
+          "status": "preserved",
+          "clearance_kms": 0.20565799158599343,
+          "side_difference_kms": 129.37533053100202
+        },
+        {
+          "grid": "fine",
+          "case": "D",
+          "model": "qumond",
+          "max_mismatch_dex": 0.3620633008430296,
+          "status": "preserved",
+          "clearance_kms": 0.23024632249357369,
+          "side_difference_kms": 133.78853214346643
+        },
+        {
+          "grid": "fine",
+          "case": "D",
+          "model": "nfw",
+          "max_mismatch_dex": 0.3620633008430296,
+          "status": "preserved",
+          "clearance_kms": 0.20564180089962605,
+          "side_difference_kms": 129.36119382615342
+        },
+        {
+          "grid": "wide",
+          "case": "A",
+          "model": "qumond",
+          "max_mismatch_dex": null,
+          "status": "preserved",
+          "clearance_kms": 0.2899230582583402,
+          "side_difference_kms": 132.64659197625556
+        },
+        {
+          "grid": "wide",
+          "case": "A",
+          "model": "nfw",
+          "max_mismatch_dex": null,
+          "status": "preserved",
+          "clearance_kms": 0.1678475375152516,
+          "side_difference_kms": 128.82974811733496
+        },
+        {
+          "grid": "wide",
+          "case": "B",
+          "model": "qumond",
+          "max_mismatch_dex": 0.3239253844062713,
+          "status": "preserved",
+          "clearance_kms": 0.17275321319867132,
+          "side_difference_kms": 134.2290341598407
+        },
+        {
+          "grid": "wide",
+          "case": "B",
+          "model": "nfw",
+          "max_mismatch_dex": 0.3239253844062713,
+          "status": "preserved",
+          "clearance_kms": 0.21773924476596898,
+          "side_difference_kms": 129.423479399833
+        },
+        {
+          "grid": "wide",
+          "case": "C",
+          "model": "qumond",
+          "max_mismatch_dex": 0.3187345428413746,
+          "status": "preserved",
+          "clearance_kms": 0.1638984549902719,
+          "side_difference_kms": 134.4837451143034
+        },
+        {
+          "grid": "wide",
+          "case": "C",
+          "model": "nfw",
+          "max_mismatch_dex": 0.3187345428413746,
+          "status": "preserved",
+          "clearance_kms": 0.2182260224104107,
+          "side_difference_kms": 129.49539371877387
+        },
+        {
+          "grid": "wide",
+          "case": "D",
+          "model": "qumond",
+          "max_mismatch_dex": 0.3189327153316128,
+          "status": "preserved",
+          "clearance_kms": 0.16407444182440578,
+          "side_difference_kms": 134.46209053877064
+        },
+        {
+          "grid": "wide",
+          "case": "D",
+          "model": "nfw",
+          "max_mismatch_dex": 0.3189327153316128,
+          "status": "preserved",
+          "clearance_kms": 0.21821104188202753,
+          "side_difference_kms": 129.4812721761933
+        }
+      ],
+      "joint_strict_limit_kms": 0.15393404251530962
+    }
+  }
+}
