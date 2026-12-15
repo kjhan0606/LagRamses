@@ -30,3 +30,30 @@ certifies a conditional prediction. Different unresolved pairs cannot be
 assigned separately optimized haloes to claim a joint match. No label
 establishes agreement in amplitude, a blind prediction or a comparison to
 a cosmological hydrodynamic population.
+
+## Radial trends and residuals
+
+For each halo, whiten the log acceleration difference by the Cholesky
+factor of the assumed covariance. Orthogonalize the constant, log radius,
+and squared log radius in that order in the same metric. The slope power
+measures the improvement from adding a tilt to a constant. Curvature power
+measures the subsequent improvement from adding the quadratic term. The
+balanced pairs are orthogonal to all three fitted terms. Check closure
+against adjacent differences before computing fractions.
+
+In curvature.json, slope_in_shape and curvature_in_shape divide those
+two powers by the full free-normalization squared distance. To remove a
+free tilt as well, subtract slope power only. bend_after_slope uses that
+remaining power as denominator. Its denominator_distance_min_bounds
+brackets the smallest model distance after allowing a normalization and
+tilt. bend_in_nonquadratic additionally removes the fitted quadratic.
+The tilt is a sensitivity test, not a measured inclination error or a
+physical model for gas support.
+
+The lower and upper fields enclose each fraction over continuous halo
+mass and concentration offset. sample_min and sample_max give attained
+values on the mesh. All four fields are null if a zero denominator cannot
+be excluded numerically. Extrema from different fractions need not belong
+to one halo. Use min_shape_node_squared for an additive decomposition at
+one sampled halo. Distances here describe differences between predictions,
+not residuals from a measured speed profile.

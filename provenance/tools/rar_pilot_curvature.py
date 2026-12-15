@@ -26,38 +26,59 @@ def components(r, w, cov):
 
 
 def shares(gap, envelope, shape, parts):
-    # Group order is slope plus curvature, matched bends, residual.
+    # Ordered GLS components. Curvature is orthogonal to slope and offset.
+    trend, bends, residual = parts
+    parts = (trend[:1], trend[1:], bends, residual)
     values = [abs(gap@t.T) for t in parts]
     errors = [envelope(t) for t in parts]
     power = np.stack([np.sum(v*v, axis=-1) for v in values])
     total = power.sum(axis=0)
     np.testing.assert_allclose(total, np.sum((gap@shape.T)**2, axis=-1), atol=1e-16, rtol=1e-9)
     i = np.unravel_index(total.argmin(), total.shape)
-    out = dict(remainder_rank=len(parts[2]), min_shape_node=list(map(int, i)),
+    out = dict(remainder_rank=len(residual), min_shape_node=list(map(int, i)),
                min_shape_node_squared=dict(slope=float(values[0][i][0]**2),
-                                           curvature=float(values[0][i][1]**2),
-                                           bends=float(power[1][i]), remainder=float(power[2][i])))
+                                           curvature=float(power[1][i]),
+                                           bends=float(power[2][i]), remainder=float(power[3][i])))
     # Bound each fraction at a common halo in each nearest-corner quadrant.
-    for label, num, other in (("bend_in_shape", [1], [0,2]),
-                              ("nonquadratic_in_shape", [1,2], [0]),
-                              ("bend_in_nonquadratic", [1], [2])):
-        n, d = power[num].sum(axis=0), power[other].sum(axis=0)
-        floor, ceiling = np.inf, 0.
-        for a in (0,1):
-            for b in (0,1):
-                ix = np.s_[a:a+total.shape[0]-1, b:b+total.shape[1]-1]
-                def squared(indices, sign):
-                    return sum(np.sum(np.maximum(0., values[k][ix]+sign*errors[k])**2, axis=-1)
-                               for k in indices)
-                hi, lo = squared(num, 1), squared(other, -1)
-                floor = min(floor, float(np.min(squared(num, -1)+lo)))
-                ceiling = max(ceiling, float(np.max(np.divide(hi, hi+lo, out=np.ones_like(hi), where=hi+lo>0))))
-        resolved = floor > 1e-20
-        sample = float(np.max(n/(n+d))) if resolved else None
-        if resolved and not 0 <= sample <= ceiling+1e-10:
-            raise ValueError("Invalid fraction bound")
-        out[label] = dict(sample_max=sample, upper=ceiling if resolved else None,
-                          denominator_distance_min_bounds=[float(np.sqrt(floor)), float(np.sqrt((n+d).min()))])
+    groups = {
+        "slope_in_shape": ([0], [1,2,3]),
+        "curvature_in_shape": ([1], [0,2,3]),
+        "bend_in_shape": ([2], [0,1,3]),
+        "nonquadratic_in_shape": ([2,3], [0,1]),
+        "bend_in_nonquadratic": ([2], [3]),
+        "bend_after_slope": ([2], [1,3]),
+    }
+    bounds = {name: [np.inf, 1., 0.] for name in groups}
+    for a in (0,1):
+        for b in (0,1):
+            ix = np.s_[a:a+total.shape[0]-1, b:b+total.shape[1]-1]
+            def squared(sign):
+                return np.stack([np.sum(np.maximum(0., v[ix]+sign*e)**2, axis=-1)
+                                 for v,e in zip(values,errors)])
+            low, high = squared(-1), squared(1)
+            for name, (num, other) in groups.items():
+                nl, nh = low[num].sum(axis=0), high[num].sum(axis=0)
+                dl, dh = low[other].sum(axis=0), high[other].sum(axis=0)
+                # Optimize numerator and complementary power in opposite directions
+                # within one quadrant, never across different halo cells.
+                lower = np.divide(nl, nl+dh, out=np.zeros_like(nl), where=nl+dh>0)
+                upper = np.divide(nh, nh+dl, out=np.ones_like(nh), where=nh+dl>0)
+                floor, left, right = bounds[name]
+                bounds[name] = [min(floor, (nl+dl).min()), min(left, lower.min()),
+                                max(right, upper.max())]
+    for name, (num, other) in groups.items():
+        n = power[num].sum(axis=0)
+        den = n+power[other].sum(axis=0)
+        floor, left, right = bounds[name]
+        result = dict(lower=None, sample_min=None, sample_max=None, upper=None,
+                      denominator_distance_min_bounds=[float(np.sqrt(floor)), float(np.sqrt(den.min()))])
+        if floor > 1e-20:
+            fraction = n/den
+            if not (0 <= left <= fraction.min()+1e-10 and fraction.max() <= right+1e-10 and right <= 1):
+                raise ValueError("Invalid fraction bound")
+            result.update(lower=float(left), sample_min=float(fraction.min()),
+                          sample_max=float(fraction.max()), upper=float(right))
+        out[name] = result
     return out
 
 
