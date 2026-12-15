@@ -68,3 +68,36 @@ class SkyInterval(unittest.TestCase):
         for row in rows:
             self.assertEqual(row["common_pairs"],count)
             self.assertEqual(row["sky_order_status"],"tie_or_unresolved")
+
+
+class Registration(unittest.TestCase):
+    def test_distortion_and_translation(self):
+        from astropy.io.fits import Header
+        from astropy.coordinates import SkyCoord
+        from ngc1744_disc import disc_offsets, stellar_origin
+        from ngc1744_stellar_photometry import registration
+        # The reference pixel is the gas origin. Include rotation and a parity flip.
+        matrix = np.array([[-.6,.45],[.45,.6]])
+        header = Header(dict(CTYPE1="RA---TAN",CTYPE2="DEC--TAN",RADESYS="ICRS",
+                             CRPIX1=51.,CRPIX2=51.,CRVAL1=359.999,CRVAL2=-26.))
+        for i,j in np.ndindex((2,2)):
+            header[f"CD{i+1}_{j+1}"] = matrix[i,j]/3600
+        hi = SkyCoord(359.999,-26.,unit="deg")
+        star = np.array([47.3,52.8])
+        pixels = np.array([[50,60,25],[50,40,75]])
+        x,y = disc_offsets(*(matrix@(pixels-star[:,None])))
+        offset = stellar_origin(star,[50.,50.],matrix)
+        maps = dict(major_arcsec=x,minor_arcsec=y,origin_in_hi_disc_arcsec=offset)
+        baseline = registration(header,hi,pixels,maps)
+        self.assertLess(baseline["linear_minus_tan"]["max_arcsec"],1.e-5)
+        self.assertNotIn("sip_minus_tan",baseline)
+        header.update(A_ORDER=2,B_ORDER=2,A_2_0=.001,B_0_2=0.)
+        result = registration(header,hi,pixels,maps)
+        self.assertEqual(result["linear_minus_tan"],baseline["linear_minus_tan"])
+        self.assertEqual(header["CTYPE1"],"RA---TAN")
+        peak = result["sip_minus_tan"]
+        self.assertEqual(peak["peak_pixel_xy"],[25,75])
+        np.testing.assert_allclose(peak["peak_major_minor_arcsec"],disc_offsets(*(.625*matrix[:,0])),atol=1.e-6)
+        maps["origin_in_hi_disc_arcsec"] = (0.,0.)
+        lost = registration(header,hi,pixels,maps)["linear_minus_tan"]
+        self.assertAlmostEqual(lost["max_arcsec"],np.linalg.norm(offset),places=5)

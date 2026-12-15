@@ -21,6 +21,13 @@ class LightMapTest(unittest.TestCase):
     def run_maps(self, sky=.1):
         return light_maps(self.image,self.mask,(50,50),self.matrix,sky,self.edges)
 
+    def test_pixel_registration(self):
+        maps, _, pixels = light_maps(self.image,self.mask,(50,50),self.matrix,0.,self.edges,return_pixels=True)
+        x,y = pixels
+        np.testing.assert_allclose(self.r[y,x],np.hypot(maps["major_arcsec"],maps["minor_arcsec"]))
+        np.testing.assert_array_equal(maps["observed"],~self.mask[y,x])
+        self.assertNotIn("pixels",maps)
+
     def test_bar_with_missing_wedge(self):
         maps, rows = self.run_maps()
         inside = self.r < 40

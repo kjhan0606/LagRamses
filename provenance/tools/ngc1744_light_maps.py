@@ -4,7 +4,7 @@ import numpy as np
 from ngc1744_disc import disc_offsets
 
 
-def light_maps(image, mask, centre, matrix, sky, edges):
+def light_maps(image, mask, centre, matrix, sky, edges, *, return_pixels=False):
     """Return pixel fluxes in mJy, keeping a common radial profile within each pair."""
     edges = np.asarray(edges, dtype=float)
     if (image.shape != mask.shape or edges[0] != 0 or not np.all(np.diff(edges) > 0)
@@ -52,4 +52,6 @@ def light_maps(image, mask, centre, matrix, sky, edges):
             row[name+"_mJy"] = float(restored.sum())
             row[name+"_negative_mJy"] = float(-restored[restored < 0].sum())
         rows.append(row)
+    if return_pixels:
+        return maps, rows, np.stack(np.nonzero(inside)[::-1])
     return maps, rows

@@ -561,3 +561,35 @@ dividing by total signed disc mass to prevent radial cancellation.
 The ratio can exceed one. The audit measures the effect of changing
 the representation of the same intensity map. It does not estimate
 the noise or assign a physical interpretation to negative intensities.
+
+## Registration of the stellar mosaic in the gas frame
+
+The P1 mosaic and P2 mask headers specify RA---TAN and DEC--TAN.
+Both also contain third-order forward SIP coefficients. The
+[S4G pipeline description](https://irsa.ipac.caltech.edu/data/SPITZER/S4G/docs/pipelines_readme.html)
+identifies the P1 product as a mosaic at 0.75 arcsec per pixel.
+[Astropy's SIP note](https://docs.astropy.org/en/stable/wcs/note_sip.html)
+explains why the presence of coefficients alone cannot establish
+whether a mosaic requires a distortion correction.
+
+The photometry runner retains the original linear placement. For each
+centre the light-map routine passes the original zero-based x and y
+indices of every source pixel to the registration check in memory.
+Include masked pixels because the reconstructed light fills the holes.
+Transform the indices through the celestial TAN projection and measure
+sky offsets about the adopted H I centre before disc deprojection.
+In geometry.json, disc_registration_arcsec gives two comparisons.
+
+* linear_minus_tan uses the local linear offsets plus the stored
+  stellar translation exactly once, minus the direct TAN positions.
+* sip_minus_tan applies the forward distortion to a copy of the WCS
+  and subtracts the direct TAN positions for identical pixels.
+
+Each entry reports the unweighted RMS and maximum displacement in
+disc arcseconds, the zero-based pixel at maximum displacement and
+the signed major and minor components there. The SIP calculation
+tests sensitivity only. Neither comparison estimates an absolute
+astrometric error or selects a dynamical centre. The archived job
+1748749 predates the check. Synthetic tests exercise the sign of the
+translation, a rotated image with reversed parity, a crossing of zero
+right ascension and a known quadratic distortion.

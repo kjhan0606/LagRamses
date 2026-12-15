@@ -123,6 +123,44 @@ def centre_support(image, mask, centres, matrix, sky, sky_error, edges):
     return rows
 
 
+def registration(header, hi, pixels, maps):
+    """Compare the actual deposited coordinates with two sky transformations."""
+    linear = fits_linear_wcs(header)
+    if tuple(linear.wcs.ctype) != ("RA---TAN","DEC--TAN") or linear.wcs.radesys != "ICRS":
+        raise ValueError("Expected the S4G ICRS tangent plane")
+    xy = np.asarray(pixels)
+    local = np.array([maps["major_arcsec"],maps["minor_arcsec"]])
+    origin = np.asarray(maps["origin_in_hi_disc_arcsec"])
+    if (local.ndim!=2 or local.shape[0]!=2 or not local.shape[1] or xy.shape!=local.shape
+            or xy.dtype.kind not in "iu" or np.any(xy<0) or origin.shape!=(2,)):
+        raise ValueError("Invalid stellar pixel registration")
+    placed = local+origin[:,None]
+    frame = hi.skyoffset_frame()
+    def project(wcs):
+        sky = SkyCoord(*wcs.all_pix2world(*xy,0),unit="deg",frame="icrs").transform_to(frame)
+        return np.asarray(disc_offsets(sky.lon.arcsec,sky.lat.arcsec))
+    def difference(a,b):
+        delta = a-b
+        length = np.linalg.norm(delta,axis=0)
+        if not np.isfinite(length).all():
+            raise ValueError("Invalid sky projection")
+        peak = int(np.argmax(length))
+        return dict(max_arcsec=float(length[peak]),rms_arcsec=float(np.sqrt(np.mean(length**2))),
+                    peak_pixel_xy=xy[:,peak].astype(int).tolist(),
+                    peak_major_minor_arcsec=delta[:,peak].tolist())
+    tangent = project(linear)
+    result = dict(pixels=xy.shape[1],linear_minus_tan=difference(placed,tangent))
+    if "A_ORDER" in header or "B_ORDER" in header:
+        alternative = header.copy()
+        for key in ("CTYPE1","CTYPE2"):
+            alternative[key] += "-SIP"
+        distorted = WCS(alternative).celestial
+        if distorted.sip is None:
+            raise ValueError("Missing distortion model")
+        result["sip_minus_tan"] = difference(project(distorted),tangent)
+    return result
+
+
 def measure(data, output):
     image, header = read_image(data / "NGC1744.phot.1.fits")
     mask, mask_header = read_image(data / "NGC1744.1.final_mask.fits")
@@ -177,16 +215,19 @@ def measure(data, output):
     centres = {"P3":centre, "HI":hi_pixel}
     diagnostics = centre_support(image, mask, centres, linear.pixel_scale_matrix*3600,
                                  sky, sky_error, np.arange(0,209,16))
+    checks = {}
     for name, origin in centres.items():
-        maps, shells = light_maps(image, mask, origin, linear.pixel_scale_matrix*3600,
-                                  sky, np.arange(0,209,4))
+        maps, shells, pixels = light_maps(image, mask, origin, linear.pixel_scale_matrix*3600,
+                                  sky, np.arange(0,209,4), return_pixels=True)
         maps["origin_in_hi_disc_arcsec"] = stellar_origin(origin, hi_pixel, linear.pixel_scale_matrix*3600)
+        checks[name] = registration(header,hi,pixels,maps)
         np.savez_compressed(output / f"{name}_light.npz", **maps)
         with (output / f"{name}_shells.csv").open("x", newline="") as stream:
             writer = csv.DictWriter(stream, fieldnames=shells[0], lineterminator="\n")
             writer.writeheader()
             writer.writerows(shells)
     return rows, diagnostics, {"centres_zero_based_xy":centres,
+                  "disc_registration_arcsec":checks,
                   "centre_separation_arcsec":float(hi.separation(measured).arcsec),
                   "disc_inc_deg":62., "disc_pa_deg":162.,
                   "pixel_to_east_north_arcsec":(linear.pixel_scale_matrix*3600).tolist(),
