@@ -369,3 +369,37 @@ stellar momenta for that component. No cancellation across epochs
 is allowed. This check does not constrain cosmological expansion,
 net gravitational self-force or AGN injection. The synthetic replay
 uses no live galaxy or new simulation output.
+
+### Age and composition of early stellar returns
+
+The [first return excerpt](results/rar_native_stellar_1279381/first_return_excerpt.txt)
+from the nonexpanding donor run 1279399 records a scale factor of one.
+With the [time unit](results/rar_native_stellar_1279381/effective.nml)
+of 3.8707679655184575e15 seconds, an age of 0.002 in code units
+corresponds to 0.24531 Myr. The event delivered 4.66544e-7 gas mass
+and 9.28578e-10 total metal mass in code units. The budget covers
+the first age interval. The event cannot date the onset of ejection.
+The [archived audit](results/rar_native_stellar_1279381/result.json)
+reports 599 commits at step 1 after 599 births at step 0. The proposed
+four-step cosmological test uses the same donor files but a different
+gas history. The older event establishes early return in one fixture
+only. No return at the cosmological starting composition is guaranteed.
+
+The cosmological checker groups receipts by birth step and return
+step in return_history. Join the receipt slot to the pre-return particle
+identity at each step and use the original donor composition for that
+identity. Sum proper intervals after birth to report age boundaries in
+Myr. The youngest positive interval has the smallest upper age among
+cohorts with a positive gross metal receipt. A positive number by
+itself does not establish resolution above the material budget tolerance.
+
+For each receipt and scalar compare the measured gas increment with
+the returned gas mass times the original donor fraction. Sum both the
+signed difference and the absolute event differences within a cohort.
+An unchanged composition can give a positive gross metal return with
+zero excess. Opposite signed excesses can cancel. Slot 6 includes
+all metals and overlaps the tracked heavy elements in slots 9 to 17.
+The stellar runtime uses birth metallicity but does not supply the
+individual donor fractions to the yield model. In particular the initial
+oxygen-only mixture need not match the table mixture. The excess is
+a comparison with passive recycling, not a nucleosynthetic yield.

@@ -231,11 +231,47 @@ def birth_chemistry(log, births, inventories):
     # Measure any mismatch independently of birth and feedback transactions.
     pre = inventories["before_native_return"][:,5:17]
     drift = pre[1:]-after[:-1]
-    return dict(birth_mass_code=float(births[:,6].sum()),
+    cohorts = {b[3]:(int(b[0]),fractions) for b,fractions in zip(births,donor,strict=True)}
+    if len(cohorts)!=len(births):
+        raise ValueError("Duplicate stellar birth identity")
+    return cohorts, dict(birth_mass_code=float(births[:,6].sum()),
                 birth_metal_mass_code=float(debit[:,0].sum()),
                 donor_element_masses_code=debit[:,1:].sum(axis=0).tolist(),
                 max_abs_birth_debit_error_code=float(np.max(abs(before-after-debit))),
                 between_updates_scalar_change_code=drift.tolist())
+
+
+def cohort_returns(cohorts, particles, commits, interval_gyr):
+    """Compare accepted ejecta with a passive return at each star's birth composition."""
+    groups = {}
+    for k in range(1,len(interval_gyr)):
+        pre = particles[2*k+1]
+        identity = dict(zip(pre[:,0],pre[:,1],strict=True))
+        for event in commits[commits[:,0]==k]:
+            born, fractions = cohorts[identity[event[3]]]
+            if not 0<=born<k:
+                raise ValueError("Return before a positive stellar age")
+            groups.setdefault((born,k),[]).append((event,fractions))
+    rows = []
+    for (born,k), block in sorted(groups.items()):
+        events, fractions = map(np.asarray,zip(*block))
+        # The SSP consumes the proper interval after birth, not the dynamical step.
+        left = math.fsum(interval_gyr[born+1:k])*1000
+        right = left+1000*interval_gyr[k]
+        gross = events[:,16:28]
+        passive = events[:,11,None]*fractions
+        difference = gross-passive
+        rows.append(dict(birth_step=born,return_step=k,age_interval_myr=[left,right],
+                         stars=len(block),gas_code=math.fsum(events[:,11]),
+                         gross_code=gross.sum(axis=0).tolist(),passive_code=passive.sum(axis=0).tolist(),
+                         excess_code=difference.sum(axis=0).tolist(),
+                         absolute_excess_code=np.abs(difference).sum(axis=0).tolist()))
+    if sum(row["stars"] for row in rows)!=len(commits):
+        raise ValueError("Unassigned return events")
+    positive = [row for row in rows if row["gross_code"][0]>0]
+    return dict(slots=list(range(6,18)),cohorts=rows,
+                youngest_positive_metal_interval_myr=min(
+                    (row["age_interval_myr"] for row in positive),key=lambda interval: interval[1],default=None))
 
 
 def audit(path, steps, mond):
@@ -311,7 +347,7 @@ def audit(path, steps, mond):
             raise ValueError("Unexpected hydro layout, nonstellar particles or invalid lists")
         inventories[label] = batch[:,3:]
     check_initial_chemistry(inventories['before_native_return'][0])
-    chemistry = birth_chemistry(log,births,inventories)
+    cohorts, chemistry = birth_chemistry(log,births,inventories)
     energies, impulses = [], []
     born_at = {}
     cells = {int(row[0]):j for j,row in enumerate(ref)}
@@ -363,6 +399,7 @@ def audit(path, steps, mond):
     return dict(momentum=impulses,source_energy=dict(epochs=energies,total_erg=totals_erg),
                 steps=steps,births=len(births),birth_chemistry=chemistry,proper_clock=clock,supercomoving_dt=dt.tolist(),
                 material_balance=material_balance(inventories,commits,chemistry),
+                return_history=cohort_returns(cohorts,particles,commits,clock["interval_gyr"]),
                 model="qumond" if mond else "newtonian_baryons",cooling=cooling["statistics"],**totals)
 
 

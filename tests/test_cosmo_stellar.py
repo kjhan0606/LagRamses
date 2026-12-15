@@ -99,6 +99,13 @@ class StellarAudit(unittest.TestCase):
             np.testing.assert_array_equal(chem["between_updates_scalar_change_code"],np.zeros((1,12)))
             self.assertEqual(report["tracked_metal_return_code"],.002)
             self.assertEqual(report["cooling"]["records"],16)
+            history = report["return_history"]
+            row, = history["cohorts"]
+            self.assertEqual(history["youngest_positive_metal_interval_myr"],
+                             [0.,1000*report["proper_clock"]["interval_gyr"][1]])
+            self.assertAlmostEqual(row["excess_code"][0],.002-.01/512)
+            self.assertAlmostEqual(row["excess_code"][3],.002)
+            self.assertAlmostEqual(row["excess_code"][5],-.01/512)
             energy = report["source_energy"]
             u,w = [e["erg_per_code_energy"] for e in energy["epochs"]]
             self.assertGreater(u,w)
@@ -109,6 +116,26 @@ class StellarAudit(unittest.TestCase):
             np.testing.assert_allclose(budget["residual_code"],0.,atol=1.e-15)
             self.assertEqual(budget["returned_code"][:4],[.002,.008,0.,.002])
             self.assertEqual(budget["return_exceeds_budget_tolerance"][:4],[True,True,False,True])
+
+    def test_birth_composition_follows_identity(self):
+        from check_qumond_cosmo_stellar import cohort_returns
+        cohorts = {j:(0,np.array([z]+[0.]*11)) for j,z in ((7,.01),(8,.03))}
+        particles = [None]*7
+        particles[3] = np.array([[1,7],[2,8]])
+        particles[5] = np.array([[1,8],[2,7]])
+        commits = np.zeros((4,29))
+        commits[:,0] = [1,1,2,2]
+        commits[:,3] = [1,2,1,2]
+        commits[:,11] = [1,1,2,1]
+        commits[:,16] = [.02,.02,.06,.01]
+        first,last = cohort_returns(cohorts,particles,commits,[.01,.0001,.0002])["cohorts"]
+        self.assertAlmostEqual(first["excess_code"][0],0.)
+        self.assertAlmostEqual(first["absolute_excess_code"][0],.02)
+        self.assertAlmostEqual(last["absolute_excess_code"][0],0.)
+        np.testing.assert_allclose(last["age_interval_myr"],[.1,.3])
+        commits[0,0] = 0
+        with self.assertRaisesRegex(ValueError,"Unassigned"):
+            cohort_returns(cohorts,particles,commits,[.01,.0001,.0002])
 
     def test_gas_impulses(self):
         with tempfile.TemporaryDirectory() as tmp:
