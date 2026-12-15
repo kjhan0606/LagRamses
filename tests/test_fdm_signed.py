@@ -214,7 +214,9 @@ class SignedReader(unittest.TestCase):
         (self.run/"density_frames.json").write_text(json.dumps(frames))
         (self.run/"gravity_sources.json").write_text(json.dumps(sources))
         for z in continuity.CENTRES:
-            paths = []
+            from check_fdm_first_force import signed_projection, paired_shift
+            from analyze_qumond_spherical_reference import periodic_poisson, fourth_order_force
+            paths, forces = [], []
             for definition in ("synchronous","count"):
                 root = self.run/f"{z}_{definition}"
                 root.mkdir()
@@ -228,6 +230,20 @@ class SignedReader(unittest.TestCase):
                     expected = next(r for r in sources if r["z"]==z and r["vector"]==row["vector"])
                     field = "matter_count" if definition=="count" else "matter_sync"
                     np.testing.assert_allclose(row["source"],expected[field],rtol=1.e-12,atol=0.)
+                delta = read_grafic(root/"ic/ic_delta")[1].astype(float)
+                a = 1/(1+z)
+                phi = periodic_poisson(delta,1/32)*1.5*(.142/.67**2)*a/(4*np.pi)
+                force = fourth_order_force(phi,1/32)
+                forces.append(signed_projection(force,report,a))
+                wrong = "direct_count" if definition=="synchronous" else "direct_synchronous"
+                with self.assertRaises(AssertionError):
+                    signed_projection(force,report | dict(density_convention=wrong),a)
+            shifts = paired_shift(*forces)
+            for item in shifts:
+                self.assertEqual(item["status"],"resolved")
+                np.testing.assert_allclose(item["sine_shift"],item["expected_shift"],rtol=1.e-4,atol=1.e-18)
+            with self.assertRaisesRegex(ValueError,"density pairing"):
+                paired_shift(*forces[::-1])
             for field in ("velb","velc"):
                 for axis in "xyz":
                     left,right = [(p/("ic_"+field+axis)).read_bytes() for p in paths]

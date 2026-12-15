@@ -601,3 +601,26 @@ reader completion verifies initialization, not an evolved force or
 the physical choice of density gauge. The synthetic lagCAMB export test
 compares both species and total density Fourier amplitudes and requires
 byte-identical velocity files across the two conventions at each epoch.
+
+### Paired first forces at fixed velocity
+
+After the direct reader tests, the optional --direct-synchronous-force
+mode takes the same arguments as --signed-force. The subsequent
+--direct-count-force mode requires the same arguments plus the completed
+synchronous force job ID. Each run needs separate approval. Use the
+signed-force resources and output schedule above for each run. Two runs
+produce four dumps in total, estimated 32 MiB combined. No additional
+snapshots are required for comparison.
+
+The count run checks the synchronous completion marker and manifests
+before reading the force. Require the same analysis revision, transfer
+archive, executable digest, namelist and six velocity files. The direct
+density amplitudes must agree with the corresponding lagCAMB fields.
+For each mode force.json reports the expected count minus synchronous
+vector, measured sine and cosine differences and the complex error norm.
+The bound is 3e-5 times the sum of the two predicted vector norms by
+the triangle inequality. Report unresolved if the expected shift does
+not exceed the bound, even when both individual forces pass. A completed
+comparison can contain unresolved modes. The bound concerns numerical
+agreement only. Neither density convention is thereby selected for
+nonlinear cosmology.

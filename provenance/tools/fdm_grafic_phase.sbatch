@@ -15,6 +15,7 @@ base=/gpfs/kjhan/RAR_QUMOND
 revision=${1:?Pass the full RAR analysis revision}
 fixture=()
 signed=0
+sync_run=
 density_args=()
 force_args=()
 steps=0
@@ -26,14 +27,24 @@ times='1.0d100'
 purpose='initial FDM phase'
 case "${2:-}" in
     "") ;;
-    --signed|--signed-force|--direct-count|--direct-synchronous)
+    --signed|--signed-force|--direct-count|--direct-synchronous|--direct-count-force|--direct-synchronous-force)
         signed=1
-        if [[ $2 == --signed-force ]]; then
-            [[ $# == 7 && $6 =~ ^[1-9][0-9]*$ && $7 =~ ^[0-9a-f]{64}$ ]]
+        if [[ $2 == *-force ]]; then
+            expected_args=7
+            if [[ $2 == --direct-count-force ]]; then expected_args=8; fi
+            [[ $# == "$expected_args" && $6 =~ ^[1-9][0-9]*$ && $7 =~ ^[0-9a-f]{64}$ ]]
             steps=1
             period=1
             times='1.0d100,1.0d100'
             force_args=(--signed)
+            if [[ $2 == --direct-count-force ]]; then
+                [[ $8 =~ ^[1-9][0-9]*$ ]]
+                sync_run=$base/runs/fdm_grafic_phase_$8
+                (cd "$sync_run" && test ! -e FAILED &&
+                    grep -Fxq FDM_DIRECT_SYNCHRONOUS_FORCE_VERIFIED COMPLETE &&
+                    sha256sum -c --status inputs.sha256 results.sha256)
+                force_args+=(--sync-run "$sync_run")
+            fi
         else
             [[ $# == 5 ]]
         fi
@@ -43,7 +54,8 @@ case "${2:-}" in
         fixture=(--signed --mode 2 -3 6)
         purpose="signed lagCAMB gas and FDM modes at initialization"
         if [[ $2 == --direct-* ]]; then
-            density_args=(--direct-density "${2#--direct-}")
+            density=${2#--direct-}
+            density_args=(--direct-density "${density%-force}")
             purpose="direct lagCAMB ${2#--direct-} density and Newtonian velocities at initialization"
         fi
         ;;
@@ -62,7 +74,7 @@ case "${2:-}" in
             purpose='initial FDM phase and two force and wave updates with separate stale source controls'
         fi
         ;;
-    *) echo "Expected optional --direct-count or --direct-synchronous TRANSFER_JOB REDSHIFT CAMB_REVISION, --signed-force TRANSFER_JOB REDSHIFT CAMB_REVISION BUILD_JOB SHA256, --signed TRANSFER_JOB REDSHIFT CAMB_REVISION, --coherent, --mixed, --force, --rebuild-force or --refresh BUILD_JOB SHA256" >&2; exit 2 ;;
+    *) echo "Expected optional --direct-count-force or --direct-synchronous-force with signed-force arguments (append SYNC_FORCE_JOB for count), --direct-count or --direct-synchronous TRANSFER_JOB REDSHIFT CAMB_REVISION, --signed-force TRANSFER_JOB REDSHIFT CAMB_REVISION BUILD_JOB SHA256, --signed TRANSFER_JOB REDSHIFT CAMB_REVISION, --coherent, --mixed, --force, --rebuild-force or --refresh BUILD_JOB SHA256" >&2; exit 2 ;;
 esac
 build=$base/runs/qumond_cosmo_step_1607453
 binary=$build/source/bin/ramses_final3d
@@ -71,7 +83,7 @@ binary_digest=a549046e103e215b1c9da60318d4a3da1e49d3a34f6e74acf63feba967a3efbf
 test "$(git -C "$repo" rev-parse --verify "$revision^{commit}")" = "$revision"
 cmp "$0" <(git -C "$repo" show "$revision:provenance/tools/fdm_grafic_phase.sbatch")
 rebuild=0
-if [[ "${2:-}" == --signed-force || "${2:-}" == --rebuild-force || "${2:-}" == --refresh ]]; then
+if [[ ( $signed == 1 && $steps == 1 ) || "${2:-}" == --rebuild-force || "${2:-}" == --refresh ]]; then
     rebuild=1
     binary_revision=$revision
 else
@@ -91,6 +103,10 @@ cp "$0" job.sbatch
 printf '%s\n' "$revision" > analysis_revision.txt
 printf '%s\n' "$binary_revision" > binary_revision.txt
 extra_inputs=()
+if [[ -n ${sync_run:-} ]]; then
+    printf '%s\n' "$sync_run" > sync_path.txt
+    cmp analysis_revision.txt "$sync_run/analysis_revision.txt"
+fi
 if (( signed )); then
     test ! -e "$transfer/FAILED"
     grep -Fxq FDM_TRANSFER_TESTS_COMPLETE "$transfer/COMPLETE"
@@ -109,12 +125,13 @@ if (( signed )); then
         tests/prepare_fdm_signed.py "$root" "signed_z$redshift.npz" --redshift "$redshift" --oblique --continuity reader_modes.json "${density_args[@]}")
     if (( steps )); then
         schedule="$schedule,1.1"
-        purpose="signed lagCAMB first force and wave step"
+        purpose="lagCAMB ${density_args[1]:-interpolated} first force and wave step"
     fi
     template=signed.nml
     printf '%s\n' "$transfer" > transfer_path.txt
     extra_inputs=("${reports[@]}" signed_modes.json "$template" "signed_z$redshift.npz" transfer_revisions.txt transfer.sha256 transfer_path.txt)
 fi
+if [[ -n $sync_run ]]; then extra_inputs+=(sync_path.txt); fi
 dumps=$((steps+1))
 # Periodic dumps do not consume the unreachable aout sentinel.
 scheduled=$dumps
@@ -178,6 +195,11 @@ else
 fi
 sha256sum -c --status executable.sha256
 sha256sum effective.nml ic/ic_* "${extra_inputs[@]}" > inputs.sha256
+if [[ -n $sync_run ]]; then
+    for item in transfer.sha256 transfer_path.txt executable.sha256 effective.nml ic/ic_vel{b,c}{x,y,z}; do
+        cmp "$item" "$sync_run/$item"
+    done
+fi
 srun --mpi=pmi2 --ntasks=1 --cpu-bind=cores ./ramses_final3d effective.nml > run.log 2>&1
 for marker in 'Run completed' 'FDM: initial phase theta range' 'FFT direct solve DONE'; do
     grep -Fq "$marker" run.log
@@ -221,7 +243,16 @@ if (( ${#fixture[@]} )); then
     grep -Fq '"initial_density"' summary.json
 fi
 if (( ${#density_args[@]} )); then
-    printf 'FDM_DIRECT_%s_PHASE_VERIFIED\n' "${density_args[1]^^}" > COMPLETE
+    stage=PHASE
+    if [[ -n ${sync_run:-} ]]; then
+        (cd "$sync_run" && sha256sum -c --status inputs.sha256 results.sha256)
+        grep -Fq '"paired_shift"' force.json
+    fi
+    if (( steps )); then
+        stage=FORCE
+        grep -Fq "\"density_convention\": \"direct_${density_args[1]}\"" force.json
+    fi
+    printf 'FDM_DIRECT_%s_%s_VERIFIED\n' "${density_args[1]^^}" "$stage" > COMPLETE
     exit 0
 fi
 if (( signed && steps )); then

@@ -71,3 +71,17 @@ class FirstForceTest(unittest.TestCase):
         for wrong in (-force, np.roll(force, 1, axis=2), force[[1,0,2]], 1.01*force):
             with self.assertRaisesRegex(ValueError, "Signed gravity mismatch"):
                 signed_projection(wrong, info, a)
+
+    def test_unresolved_count_shift(self):
+        from check_fdm_first_force import paired_shift
+
+        def sample(name, change):
+            return [dict(density_convention=name,vector=vector,count_minus_sync_xyz=[1.e-8,0.,0.],
+                         sine_xyz=[1.+change,0.,0.],cosine_xyz=[0.,0.,0.],predicted_xyz=[1.+change,0.,0.])
+                    for vector in ([1,0,0],[0,0,8],[2,-3,6])]
+        sync = sample("direct_synchronous",0.)
+        count = sample("direct_count",1.e-8)
+        self.assertTrue(all(row["status"]=="unresolved" for row in paired_shift(sync,count)))
+        count[0]["cosine_xyz"][0] = .01
+        with self.assertRaisesRegex(ValueError,"paired force"):
+            paired_shift(sync,count)

@@ -10,6 +10,38 @@ from check_fdm_grafic_phase import read_uniform_gravity_fields
 from analyze_qumond_spherical_reference import periodic_poisson, fourth_order_force
 
 
+def direct_predictions(info):
+    """Rebuild each source from the selected signed amplitudes and check both density choices."""
+    kind = info["density_convention"]
+    if (kind not in ("direct_count", "direct_synchronous") or "gravity_forecast" in info
+            or info["velocity_convention"] != "direct_newtonian"):
+        raise ValueError("Ambiguous direct transfer convention")
+    selected = kind.removeprefix("direct_")
+    scale = info["curvature_amplitude"]
+    factor = -1.5*(100/299792.458)**2*(1+info["z"])
+    rows = []
+    for i,(direct,ref) in enumerate(zip(info["direct_gravity_forecast"],info["interpolated_reference"],strict=True)):
+        if direct["vector"] != ref["vector"]:
+            raise ValueError("Inconsistent direct transfer order")
+        fields = ref["direct_fields"]
+        source = {}
+        for name in ("synchronous","count"):
+            source[name] = factor*(.022*fields["baryon"][name]+.12*fields["fdm"][name])
+        for key,species in (("b","baryon"),("c","fdm")):
+            np.testing.assert_allclose(info["amplitudes"]["delta"+key][i],scale*fields[species][selected],
+                                       rtol=1.e-12,atol=0.,equal_nan=False)
+        response = np.asarray(ref["response_xyz"])
+        expected = source[selected]*response
+        np.testing.assert_allclose(direct["mesh_xyz"],expected,rtol=1.e-12,atol=0.,equal_nan=False)
+        np.testing.assert_allclose(direct["source"],source[selected],rtol=1.e-12,atol=0.,equal_nan=False)
+        shift = factor*.142*direct["common_count_shift"]
+        np.testing.assert_allclose(source["count"]-source["synchronous"],shift,rtol=1.e-11,
+                                   atol=1.e-13*max(map(abs,source.values())),equal_nan=False)
+        rows.append(dict(vector=direct["vector"],k2_psi=ref["k2_psi"],prediction=expected,
+                         count_minus_sync=shift*response))
+    return rows
+
+
 def signed_projection(force, info, a):
     """Return signed sine and cosine coefficients in k² potential units per curvature."""
     scale = info["curvature_amplitude"]
@@ -20,7 +52,9 @@ def signed_projection(force, info, a):
     rows = []
     if info["vectors"] != [[1,0,0], [0,0,8], [2,-3,6]]:
         raise ValueError("Unexpected signed wavevectors")
-    for mode, offset, forecast in zip(info["vectors"], info["offsets_rad"], info["gravity_forecast"], strict=True):
+    direct = "density_convention" in info
+    forecasts = direct_predictions(info) if direct else info["gravity_forecast"]
+    for mode, offset, forecast in zip(info["vectors"], info["offsets_rad"], forecasts, strict=True):
         if forecast["vector"] != mode:
             raise ValueError("Wrong forecast order")
         length = np.linalg.norm(mode)
@@ -28,7 +62,8 @@ def signed_projection(force, info, a):
         # Unit-box force is -grad(phi_code), phi_code = a² phi / (L H0/c)².
         conversion = (2*np.pi*length)*(67/299792.458)**2/(a*a*scale)
         measured = 1j * np.exp(-1j*offset) * spectrum[(slice(None), *mode)] * conversion
-        prediction = forecast["interpolated_sync"] * np.asarray(forecast["response_xyz"])
+        prediction = (forecast["prediction"] if direct else
+                      forecast["interpolated_sync"] * np.asarray(forecast["response_xyz"]))
         norm = np.linalg.norm(prediction)
         if not np.isfinite(norm) or norm <= 0:
             raise ValueError("Unresolved signed gravity forecast")
@@ -40,7 +75,50 @@ def signed_projection(force, info, a):
                          cosine_xyz=measured.imag.tolist(), transverse_xyz=(measured.real-longitudinal*unit).tolist(),
                          measured_minus_psi=float(longitudinal-forecast["k2_psi"]),
                          measured_minus_forecast=float(longitudinal-unit@prediction)))
+        if direct:
+            rows[-1].update(density_convention=info["density_convention"], predicted_xyz=prediction.tolist(),
+                            count_minus_sync_xyz=forecast["count_minus_sync"].tolist())
     return rows
+
+
+def paired_shift(sync, count):
+    """Compare the complex count-minus-synchronous response with the sum of both error budgets."""
+    result = []
+    for left,right in zip(sync,count,strict=True):
+        if (left["density_convention"]!="direct_synchronous" or right["density_convention"]!="direct_count"
+                or left["vector"]!=right["vector"]):
+            raise ValueError("Wrong density pairing")
+        expected = np.asarray(left["count_minus_sync_xyz"])
+        np.testing.assert_array_equal(expected,right["count_minus_sync_xyz"])
+        predicted = [np.asarray(row["predicted_xyz"]) for row in (left,right)]
+        budget = 3.e-5*sum(np.linalg.norm(x) for x in predicted)
+        np.testing.assert_allclose(predicted[1]-predicted[0],expected,rtol=1.e-11,atol=budget*1.e-8)
+        sine,cosine = [np.asarray(right[key])-left[key] for key in ("sine_xyz","cosine_xyz")]
+        error = np.linalg.norm(sine+1j*cosine-expected)
+        signal = np.linalg.norm(expected)
+        if not np.isfinite([budget,error,signal]).all() or error>budget:
+            raise ValueError("Inconsistent paired force residual")
+        result.append(dict(vector=left["vector"],sine_shift=sine.tolist(),cosine_shift=cosine.tolist(),
+                           expected_shift=expected.tolist(),absolute_error=float(error),budget=float(budget),
+                           status="resolved" if signal>budget else "unresolved"))
+    if len(result)!=3:
+        raise ValueError("Incomplete mode pair")
+    return result
+
+
+def compare_runs(sync, count, current):
+    for name in ("analysis_revision.txt","transfer.sha256","executable.sha256","effective.nml",
+                 *(f"ic/ic_vel{s}{d}" for s in "bc" for d in "xyz")):
+        if (sync/name).read_bytes()!=(count/name).read_bytes():
+            raise ValueError("Mismatched paired input "+name)
+    a,b = [json.loads((path/"signed_modes.json").read_text()) for path in (sync,count)]
+    for key in ("z","H_km_s_Mpc","curvature_amplitude","vectors","offsets_rad","interpolated_reference"):
+        if a[key]!=b[key]:
+            raise ValueError("Mismatched direct transfer inputs")
+    prior = json.loads((sync/"force.json").read_text())
+    if current["initial_a"]!=prior["initial_a"]:
+        raise ValueError("Mismatched initial epoch")
+    return paired_shift(prior["signed_modes"],current["signed_modes"])
 
 
 def check_force(run, start=0, *, signed=False):
@@ -117,5 +195,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
     parser.add_argument("--signed", action="store_true")
+    parser.add_argument("--sync-run",type=Path)
     args = parser.parse_args()
-    print(json.dumps(check_force(args.run, signed=args.signed), indent=2, allow_nan=False))
+    result = check_force(args.run, signed=args.signed)
+    if args.sync_run:
+        result["paired_shift"] = compare_runs(args.sync_run,args.run,result)
+    print(json.dumps(result, indent=2, allow_nan=False))
