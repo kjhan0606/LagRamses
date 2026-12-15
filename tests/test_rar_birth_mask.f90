@@ -26,6 +26,98 @@ program test_rar_birth_mask
   call check_birth(ok,7)
   if(ok)error stop 22
   bondi=.true.
+  block
+    use amr_parameters, only: rar_adaptive_birth,initfile,poisson,filetype,gpu_particle, &
+         var_cut_refine,m_refine,mass_cut_refine,omega_b,omega_m,void_web_refine,nrestart
+    real(dp)::gas(5,18),mass
+    logical::stars(5),seeds(5)
+    if(rar_adaptive_birth)error stop 101
+    rar_adaptive_birth=.true.
+    call check_birth(ok,7)
+    if(ok)error stop 102
+    ic_refmap_fixed=.false.; ivar_refine=18; var_cut_refine=0.5_dp
+    filetype='grafic'; initfile(:5)='ic'; poisson=.true.; gpu_particle=.false.
+    nlevelmax=13; m_refine=8._dp
+    omega_b=.04930169880390167_dp; omega_m=.3149999976158142_dp
+    mass=(1._dp-omega_b/omega_m)*0.5_dp**36
+    mass_cut_refine=2*mass
+    call check_birth(ok,7)
+    if(.not.ok)error stop 103
+    rar_adaptive_birth=.false.
+    call check_birth(ok,7)
+    if(ok)error stop 104
+    rar_adaptive_birth=.true.
+    mass_cut_refine=mass
+    call check_birth(ok,7)
+    if(ok)error stop 105
+    mass_cut_refine=8*mass
+    call check_birth(ok,7)
+    if(.not.ok)error stop 106
+    mass_cut_refine=9*mass
+    call check_birth(ok,7)
+    if(ok)error stop 107
+    mass_cut_refine=2*mass
+    m_refine(5)=0._dp
+    call check_birth(ok,7)
+    if(ok)error stop 108
+    m_refine(5)=8._dp
+    initfile(2)=' '
+    call check_birth(ok,7)
+    if(ok)error stop 109
+    initfile(2)='ic'
+    ivar_refine=17
+    call check_birth(ok,7)
+    if(ok)error stop 110
+    ivar_refine=18
+    void_web_refine=.true.
+    call check_birth(ok,7)
+    if(ok)error stop 111
+    void_web_refine=.false.
+    nrestart=1
+    call check_birth(ok,7)
+    if(ok)error stop 112
+    nrestart=0
+    var_cut_refine=.4_dp
+    call check_birth(ok,7)
+    if(ok)error stop 118
+    var_cut_refine=.5_dp
+    mass_cut_refine=ieee_value(1._dp,ieee_quiet_nan)
+    call check_birth(ok,7)
+    if(ok)error stop 119
+    mass_cut_refine=2*mass
+    rar_birth_level=11
+    call check_birth(ok,7)
+    if(ok)error stop 120
+    rar_birth_level=12
+    rar_birth_cut=.4_dp
+    call check_birth(ok,7)
+    if(ok)error stop 113
+    rar_birth_cut=.7_dp
+    call check_birth(ok,7)
+    if(.not.ok)error stop 114
+    gas=0._dp
+    gas(:,1)=[1._dp,2._dp,4._dp,8._dp,16._dp]
+    gas(:,18)=[.45_dp,.6_dp,.7_dp,.75_dp,1._dp]
+    stars=[.true.,.true.,.true.,.true.,.false.]
+    seeds=stars
+    call star_geometry(12,gas,stars)
+    gas(:,18)=gas(:,18)*gas(:,1)
+    call sink_geometry(12,gas,seeds)
+    if(any(stars.neqv.seeds).or.any(stars.neqv.[.false.,.false.,.false.,.true.,.false.]))error stop 115
+    seeds=.true.
+    call sink_geometry(11,gas,seeds)
+    if(any(seeds))error stop 121
+    gas(:,18)=gas(:,18)/gas(:,1)
+    stars=.true.
+    call star_geometry(11,gas,stars)
+    if(any(stars))error stop 116
+    rar_adaptive_birth=.false.;rar_birth_level=0;rar_birth_cut=-1._dp
+    stars=.true.
+    call star_geometry(11,gas,stars)
+    if(any(stars.neqv.[.false.,.true.,.true.,.true.,.true.]))error stop 117
+    ic_refmap_fixed=.true.; ivar_refine=0; nlevelmax=12
+    rar_birth_level=12; rar_birth_cut=.5_dp
+  end block
   if(rar_birth_allowed(11,1._dp,1._dp))error stop 2
   if(rar_birth_allowed(12,0.5_dp,1._dp))error stop 3
   if(rar_birth_allowed(12,4._dp,8._dp))error stop 4

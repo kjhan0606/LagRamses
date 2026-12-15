@@ -18,7 +18,9 @@ runner=provenance/tools/lcdm_g434_birth_build.sbatch
 revision=${1:?Pass the full runner revision}
 phase=0
 cic=0
-if [[ $# == 2 && $2 == --cic ]]; then phase=1; cic=1
+adaptive=0
+if [[ $# == 2 && $2 == --adaptive ]]; then adaptive=1; source_revision=$revision
+elif [[ $# == 2 && $2 == --cic ]]; then phase=1; cic=1
 elif [[ $# == 2 && $2 == --phase ]]; then phase=1
 else test "$#" = 1; fi
 test "$(git -C "$repo" rev-parse --verify "$revision^{commit}")" = "$revision"
@@ -32,6 +34,7 @@ cd "$root"
 printf 'build only, no simulations or dumps, free_bytes=%s\n' "$free" > output_policy.txt
 printf 'source=%s\nrunner=%s\n' "$source_revision" "$revision" > revisions.txt
 cp "$0" job.sbatch
+if ((adaptive)); then echo adaptive=1 >> revisions.txt; fi
 git clone --quiet --shared --no-checkout "$repo" source
 git -C source checkout --quiet --detach "$source_revision"
 test "$(git -C source rev-parse HEAD)" = "$source_revision"
@@ -94,6 +97,10 @@ for symbol in sub2_star_formation_ kjhan_make_sink_ agn_select_scalar_fields_ th
     amr_parameters_mp_rar_birth_allowed_ amr_parameters_mp_rar_seed_densities_; do
     grep -Eq "[[:space:]]${symbol}$" symbols.txt
 done
+if ((adaptive)); then
+    grep -Eq '[[:space:]]amr_parameters_mp_rar_birth_map_valid_$' symbols.txt
+    grep -aFq "invalid RAR birth map" ramses_final3d
+fi
 ldd ramses_final3d > libraries.txt
 if grep -Fq 'not found' libraries.txt; then exit 1; fi
 sha256sum -c --status physics_sources.sha256

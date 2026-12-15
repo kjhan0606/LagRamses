@@ -38,6 +38,31 @@ subroutine check_birth(nml_ok,ichem)
 F90
 sed -n '/^  if(rar_birth_level\//,/^  endif$/p' "$src/read_hydro_params.f90" >> fixture.f90
 echo 'end subroutine' >> fixture.f90
+cat >> fixture.f90 <<'F90'
+subroutine star_geometry(ilevel,uold,ok)
+  use amr_parameters
+  implicit none
+  integer,parameter::nvar=18,ngrid=5
+  integer::ind_cell(5)=[1,2,3,4,5],i,ilevel
+  real(dp)::uold(5,18),d
+  logical::ok(5)
+F90
+sed -n '/^     ! Geometrical criterion$/,/^     ! Calculate number of new stars/{ /^     ! Calculate number of new stars/!p; }' \
+  "$src/star_formation.kjhan.f90" >> fixture.f90
+echo 'end subroutine' >> fixture.f90
+cat >> fixture.f90 <<'F90'
+subroutine sink_geometry(ilevel,uold,ok)
+  use amr_parameters
+  implicit none
+  integer,parameter::nvar=18
+  integer::ind_cell(5)=[1,2,3,4,5],i,ilevel
+  real(dp)::uold(5,18),d
+  logical::ok(5)
+  do i=1,5
+     d=uold(i,1)
+F90
+sed -n '/^           if(rar_birth_level>0)then$/,/^           endif$/p' "$src/sink_particle.kjhan.f90" >> fixture.f90
+printf '  enddo\nend subroutine\n' >> fixture.f90
 gfortran -cpp -DPHASE0_STELLAR_ENRICHMENT -DNDIM=3 -DNPRE=8 -DNVAR=18 -DNENER=0 -ffree-line-length-none -fcheck=all \
   "$src/amr_parameters.jaehyun.f90" "$src/agn_feedback_deposition.f90" \
   fixture.f90 "$repo/tests/test_rar_birth_mask.f90" -o check

@@ -673,7 +673,8 @@ module amr_parameters
   real(dp)::var_cut_refine=-1.0 ! Threshold for variable-based refinement
   real(dp)::mass_cut_refine=-1.0 ! Mass threshold for particle-based refinement
   integer::ivar_refine=-1 ! Variable index for refinement
-  ! Opt-in fixed-map zoom birth selection, independent of mesh refinement.
+  ! Fixed support remains the default for the opt-in zoom birth selector.
+  logical::rar_adaptive_birth=.false.
   integer::rar_birth_level=0
   real(dp)::rar_birth_cut=-1.0_dp
   logical::ic_refmap_fixed=.false. ! Keep the GRAFIC IC refinement region fixed
@@ -790,6 +791,34 @@ module amr_parameters
   integer ::nsn2mass=-1
 
 contains
+
+  pure logical function rar_birth_map_valid()
+    ! read_hydro_params sees the raw IC and mass arrays before the level shift.
+    use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+    implicit none
+    integer :: ninput,finest,parents
+    real(dp) :: dm_mass
+    rar_birth_map_valid=ic_refmap_fixed.and.ivar_refine==0
+    if(.not.rar_adaptive_birth)return
+    rar_birth_map_valid=.false.
+    if(ic_refmap_fixed.or.ivar_refine/=18.or.filetype/='grafic'.or..not.poisson)return
+    if(gpu_particle.or.gpu_poisson.or.gpu_fft.or.void_refine.or.void_web_refine)return
+    if(use_fdm.or.use_neutrino.or.sidm.or.use_mond.or.nrestart/=0)return
+    if(.not.all(ieee_is_finite([omega_b,omega_m,mass_cut_refine,var_cut_refine,rar_birth_cut])))return
+    if(omega_b<=0._dp.or.omega_m<=omega_b)return
+    if(var_cut_refine/=0.5_dp.or.rar_birth_cut<var_cut_refine)return
+    parents=nlevelmax-levelmin
+    ninput=count(initfile/=' ')
+    if(levelmin<1.or.nlevelmax>MAXLEVEL.or.ninput<2.or.ninput>parents)return
+    if(any(initfile(:ninput)==' '))return
+    if(.not.all(ieee_is_finite(m_refine(:parents))))return
+    if(any(m_refine(:parents)<=0._dp))return
+    finest=levelmin+ninput-1
+    if(rar_birth_level<finest)return
+    dm_mass=(1._dp-omega_b/omega_m)*0.5_dp**(3*finest)
+    if(dm_mass<=0._dp.or.mass_cut_refine<=dm_mass.or.mass_cut_refine>8._dp*dm_mass)return
+    rar_birth_map_valid=.true.
+  end function rar_birth_map_valid
 
   pure logical function rar_birth_allowed(level,tracer,normalization)
     use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
