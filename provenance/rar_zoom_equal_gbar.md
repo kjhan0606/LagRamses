@@ -2191,3 +2191,25 @@ assumes fixed log offsets and cannot remove a radial warp.
 [Synthetic checks](../tests/test_zoom_tracer_shape.py) cover opposite
 tracer offsets, a correlated covariance checked by independent generalized
 least squares, coarse CDM exclusion and an unused ring between tracers.
+
+### Following the same rings through projection
+
+With pilot tracers and first-harmonic profiles, tracer_profile.projection
+follows each force case from median radial gravity to the point, beam and
+optional finite-thickness slab estimates. Differences of log acceleration
+at fixed radius use twice the difference of log10 absolute fitted speeds.
+A consistently negative gas rotation convention is allowed. Missing speeds,
+zeros or sign reversals remove the affected comparisons without changing
+the selected rings. Octants and the full angular grid sample the same disc.
+
+All stages use the original log-acceleration covariance and the same
+tracer offsets, balanced bends and orthogonal complement. This measures
+sensitivity at fixed weights. It does not estimate the noise after beam
+convolution. For transformed differences a and b at successive stages,
+signed_parallel_shift is the projection of b − a onto the unit vector
+along a. perpendicular_shift measures the remaining length. Directions
+are undefined for negligible norms. replace_native_with_gas compares
+QUMOND minus native gravity with QUMOND minus gas at the same stage.
+The slab also changes vertical weighting. The gas comes from the CDM
+calculation and supplies neither an evolved QUMOND velocity field nor
+a tracer-specific emission model.

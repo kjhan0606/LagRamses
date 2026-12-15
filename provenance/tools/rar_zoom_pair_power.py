@@ -166,6 +166,9 @@ def forecast(report, noise, tolerance_dex, *, pilot=None):
         labels = np.asarray(pilot["tracers"])[used]
         partition, shape, other = shape_partition(labels,chol,u,q,controls,cov)
         result["tracer_profile"] = partition
+        if "octants" in report:
+            from rar_zoom_projected_shape import compare_views
+            partition["projection"] = compare_views(report,radius,used,q,controls,shape,u,other)
         for name,op in (("shape",shape),("outside_bends",other)):
             partition[name+"_coarse_cdm"] = coarse_sensitivity(report,used,q,controls,cov,op,partition[name])
         for hi,lo in ((result["full"],result["free_scale"]),
