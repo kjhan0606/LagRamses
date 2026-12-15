@@ -26,6 +26,18 @@ cmp "$0" <(git -C "$repo" show "$1:provenance/tools/lcdm_g434_stellar_start.sbat
     sha256sum -c --status PAYLOAD.sha256
     sha256sum -c --status physics_sources.sha256
 )
+steps=0
+if [[ $# == 3 && $3 == --three ]]; then
+    steps=3
+    prior=$base/runs/lcdm_g434_stellar_start_1752536
+    (
+        cd "$prior/zoom"
+        grep -Fxq G434_STELLAR_START_COMPLETE ../COMPLETE
+        sha256sum -c --status artifacts.sha256
+        sha256sum -c --status inputs.sha256
+        cmp inputs.sha256 <(git -C "$repo" show "$1:provenance/results/lcdm_g434_stellar_start_1752536/zoom/inputs.sha256")
+    )
+elif [[ $# != 2 ]]; then exit 2; fi
 free=$(df -B1 --output=avail "$base"|tail -1)
 test "$free" -gt 8589934592
 root=$base/runs/lcdm_g434_stellar_start_$SLURM_JOB_ID
@@ -52,9 +64,27 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FA
 script=$root/provenance/tools/lcdm_g434_stellar_start.py
 python=/home/kjhan/miniconda3/bin/python
 "$python" -EB "$script" stage "$ic"
-echo '14b4b74c21065d4e3e5c975f463d7b2aa60d2b445057fad99fce4f8f7eb34136  effective.nml' |sha256sum -c --status
-printf 'z99 L8-12 LCDM stellar first update L13 cap nstepmax=0\nnoutput=1 aout=1.1 tout=1d100 foutput=fbackup=1000000000\nzero dumps and backups zero dump bytes free_bytes=%s\n%s/effective.nml\n' "$free" "$PWD" | tee ../output_policy.txt
+if ((steps)); then
+    cmp effective.nml "$prior/zoom/effective.nml"
+    cp "$prior/zoom/audit.json" reference.json
+    "$python" -EB -c 'import json,sys
+from pathlib import Path
+sys.path.insert(0,sys.argv[1])
+from lcdm_g434_stellar_history import history
+print(json.dumps(history(Path(sys.argv[2]).read_text(),json.loads(Path("reference.json").read_text()),1),allow_nan=False))' \
+        "$root/provenance/tools" "$prior/zoom/run.log" > startup_recheck.json
+    sed -i 's/^  nstepmax=0$/  nstepmax=3/' effective.nml
+    echo '3445ceb23da26b672cc0a33cf30c798f5a14e2dc4adb158986087caf673e29ab  effective.nml' |sha256sum -c --status
+    echo reference=1752536 >> ../revisions.txt
+else
+    echo '14b4b74c21065d4e3e5c975f463d7b2aa60d2b445057fad99fce4f8f7eb34136  effective.nml' |sha256sum -c --status
+fi
+printf 'z99 L8-12 LCDM stellar startup L13 cap nstepmax=%s\nnoutput=1 aout=1.1 tout=1d100 foutput=fbackup=1000000000\nzero dumps and backups zero dump bytes free_bytes=%s\n%s/effective.nml\n' "$steps" "$free" "$PWD" | tee ../output_policy.txt
 sha256sum effective.nml selected_inputs.sha256 ic*/ic_pvar_* ../ramses_final3d ../ssp/* ../revisions.txt ../output_policy.txt ../job.sbatch > inputs.sha256
+if ((steps)); then
+    sha256sum reference.json startup_recheck.json >> inputs.sha256
+    cmp <(grep -E '  (ic|../ssp/|../ramses_final3d)' inputs.sha256) <(grep -E '  (ic|../ssp/|../ramses_final3d)' "$prior/zoom/inputs.sha256")
+fi
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
 module load intel/compiler/2025.3.0 intel/mpi/2021.17
@@ -68,6 +98,14 @@ export PHASE0_SNIA_RUNTIME_CONTRACT="$root/ssp/snia_effective_ssp_runtime.nml"
 srun --mpi=pmi2 --cpu-bind=cores ../ramses_final3d effective.nml > run.log 2>&1
 test -z "$(find . -type d \( -name 'output_*' -o -name 'backup_*' \))"
 sha256sum -c --status inputs.sha256
-env -u LD_LIBRARY_PATH "$python" -EB "$script" audit
+if ((steps)); then
+    env -u LD_LIBRARY_PATH "$python" -EB "$root/provenance/tools/lcdm_g434_stellar_history.py" reference.json
+else
+    env -u LD_LIBRARY_PATH "$python" -EB "$script" audit
+fi
 sha256sum inputs.sha256 run.log audit.json > artifacts.sha256
-echo G434_STELLAR_START_COMPLETE > ../COMPLETE
+if ((steps)); then
+    echo G434_STELLAR_THREE_COMPLETE > ../COMPLETE
+else
+    echo G434_STELLAR_START_COMPLETE > ../COMPLETE
+fi
