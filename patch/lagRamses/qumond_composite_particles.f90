@@ -47,7 +47,9 @@ contains
     ! Called after the root kill_tree, before recursion: the level lists
     ! partition the live roster. Free slots and merged child aliases are not
     ! inferred from a default particle species or an array prefix.
-    last_level=nlevelmax
+    ! create_sink merged all descendants. The first kill_tree_fine(levelmin)
+    ! resets only levelmin+1, leaving deeper headers as stale aliases.
+    last_level=min(levelmin+1,nlevelmax)
     if(present(canonical))then
        if(canonical)last_level=levelmin
     endif
