@@ -1,0 +1,10 @@
+DDO154 100 common_interval False common_groups 0
+DDO154 500 common_interval False common_groups 0
+DDO52 100 common_interval True common_groups 21
+DDO52 500 common_interval True common_groups 19
+DDO133 100 common_interval False common_groups 0
+DDO133 500 common_interval False common_groups 0
+DDO47 100 common_interval False common_groups 0
+DDO47 500 common_interval False common_groups 0
+Validated all 14 individual rankings and the DDO52 common ranking against independent minimax scores
+Synthetic mass grid only. No selected simulation IDs.
