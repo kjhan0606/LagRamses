@@ -1,0 +1,2 @@
+NGC 1744 crossed registration, packed maps and planes only. No dumps or backups.
+free_bytes=190390179201024
