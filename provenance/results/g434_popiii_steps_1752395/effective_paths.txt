@@ -1,0 +1,2 @@
+/gpfs/kjhan/RAR_QUMOND/runs/g434_popiii_steps_1752395/allow/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_popiii_steps_1752395/block/effective.nml

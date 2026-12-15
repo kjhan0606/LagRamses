@@ -1,0 +1,62 @@
+{
+  "table_sha256": "0fa810d85564623450774f6eda8f00bf9e7646b6ef8a6c94e693e7075cb478ee",
+  "steps": [
+    {
+      "step": 0,
+      "births": 38,
+      "zero_births": 38,
+      "below_grid": 0,
+      "supported_enriched": 0,
+      "max_Z": 0.0,
+      "primordial_commits": 0,
+      "other_commits": 0,
+      "dm_mass": 0.843486665482036,
+      "paired_baryon_difference": 1.6653345369377348e-16,
+      "allow_a": 0.02216071103101776,
+      "block_a": 0.02216071103101776
+    },
+    {
+      "step": 1,
+      "births": 37,
+      "zero_births": 37,
+      "below_grid": 0,
+      "supported_enriched": 0,
+      "max_Z": 0.0,
+      "primordial_commits": 38,
+      "other_commits": 0,
+      "dm_mass": 0.843486665482036,
+      "paired_baryon_difference": -5.828670879282072e-16,
+      "allow_a": 0.02455482946161398,
+      "block_a": 0.02455482946161398
+    },
+    {
+      "step": 2,
+      "births": 0,
+      "zero_births": 0,
+      "below_grid": 0,
+      "supported_enriched": 0,
+      "max_Z": 0.0,
+      "primordial_commits": 75,
+      "other_commits": 0,
+      "dm_mass": 0.843486665482036,
+      "paired_baryon_difference": -4.163336342344337e-16,
+      "allow_a": 0.02720756494948112,
+      "block_a": 0.02720756494948112
+    },
+    {
+      "step": 3,
+      "births": 0,
+      "zero_births": 0,
+      "below_grid": 0,
+      "supported_enriched": 0,
+      "max_Z": 0.0,
+      "primordial_commits": 75,
+      "other_commits": 0,
+      "dm_mass": 0.843486665482036,
+      "paired_baryon_difference": -4.996003610813204e-16,
+      "allow_a": 0.03014685264514457,
+      "block_a": 0.03014685264514457
+    }
+  ],
+  "max_relative_error": 1.6302514893595799e-12
+}
