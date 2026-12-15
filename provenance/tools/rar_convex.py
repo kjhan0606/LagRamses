@@ -73,9 +73,12 @@ def basis(r, a):
 def continuum_min(r, w):
     """Candidate minima of w.K(a) for a>=r[0], with K the basis column.
 
-    For a<r[0] all columns are
-    proportional. For a>=r[0] K_1 increases from 0.4*r[0]^2.
+    For a<r[0] all columns are proportional. Beyond that radius the
+    first element K_1 increases from 0.4*r[0]^2. Repeated radii refer
+    to two numerical targets for the same physical halo.
     """
+    r, inverse = np.unique(r, return_inverse=True)
+    w = np.bincount(inverse.ravel(), weights=w)
     edges = np.r_[r, np.inf]
     # w.K is A + B/a^2 + C*a^3 in each finite interval.
     B = -.6*np.cumsum(w*r**4)[:-1]
@@ -90,6 +93,8 @@ def convex_fit(r, q, sig, b):
     # A constructive upper bound. Update the k^2 sigma^2 term of the
     # squared-speed intervals, then add minima of the dual as new knots.
     knots = np.unique(np.r_[r, np.linspace(r[0], r[-1], 160), 2*r[-1], 1.e5])
+    if r[0] != min(r) or r[-1] != max(r):
+        raise ValueError('Expected radial endpoints')
     norm = 2*q*sig
     k = 0.
     for it in range(65):
