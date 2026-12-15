@@ -44,7 +44,7 @@ def deck(cut):
     return s
 
 
-def prepare(root,donor):
+def prepare(root,donor,abundance=ABUNDANCE):
     hashes={name:h for h,name in (line.split() for line in (ARCHIVE/"inputs.sha256").read_text().splitlines())}
     (root/"ssp").mkdir()
     for name in TABLES:
@@ -64,7 +64,7 @@ def prepare(root,donor):
         for axis in "xyz":
             for field in ("velb","velc","posc"):
                 fields[field+axis]=zero
-        for k,value in ABUNDANCE.items():
+        for k,value in abundance.items():
             fields[f"pvar_{k:05d}"]=zero+value
         for name,data in fields.items():
             with (folder/("ic_"+name)).open("xb") as f:
