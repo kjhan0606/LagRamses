@@ -16,6 +16,8 @@ table = {int(x['id']):x for x in read(src/'lvhis_1759922/screen.csv')}
 trial = read(src/'lvhis_w1_1761130/symmetry.csv')
 base = {int(x['id']):x for x in read(src/'lvhis_outer_1760979/screen.csv')}
 rows,detail = [],[]
+wide = len(sys.argv)==3 and sys.argv[2]=='wide'
+coverage = []
 
 def tri(a,b,c):
     dot = lambda p,q: (p*q).sum(-1)
@@ -30,6 +32,19 @@ for row in read(src/'lvhis_origins_1761157/common.csv'):
     stars,h = fits.getdata(root/'lvhis_w1'/(tile+'.fits.gz'),header=True)
     assert h['BAND']==1 and h['COADDID']==tile
     sw = WCS(h).celestial
+    h_w1_zp = h.get('MAGZP','')
+    if wide and num in (31,66):
+        big,bh = fits.getdata(root/'lvhis_wide'/(tile+'.fits.gz'),header=True)
+        assert bh['BAND']==1 and bh['COADDID']==tile
+        bw = WCS(bh).celestial
+        dy,dx = np.indices(stars.shape)
+        bx,by = bw.world_to_pixel(sw.pixel_to_world(dx,dy))
+        ox,oy = np.rint([bx[0,0],by[0,0]]).astype(int)
+        np.testing.assert_allclose(bx,dx+ox,atol=.001,rtol=0)
+        np.testing.assert_allclose(by,dy+oy,atol=.001,rtol=0)
+        assert ox>=0 and oy>=0
+        np.testing.assert_array_equal(stars,big[dy+oy,dx+ox])
+        stars,sw = big,bw
     raw,h = fits.getdata(root/'lvhis_beams'/f'LVHIS{num:03d}.na.mom0.fits',header=True)
     im = raw.squeeze().astype(float)
     assert h['BUNIT'].upper()=='JY/BEAM.KM/S' and np.nanmin(im)>=0
@@ -71,6 +86,17 @@ for row in read(src/'lvhis_origins_1761157/common.csv'):
         valid = (jj>=0)&(ii>=0)&(jj<stars.shape[0])&(ii<stars.shape[1])
         valid[valid] &= np.isfinite(stars[jj[valid],ii[valid]])
         full = valid.all((1,2,3))
+        if wide:
+            all_r = np.arange(0,r.max()+1,4)[:,None]
+            t = np.arange(720)*np.pi/360
+            xx,yy = all_r*np.cos(t),all_r*np.sin(t)*np.cos(inc)
+            sky2 = SkyCoord((xx*np.sin(pa)+yy*np.cos(pa))*u.arcsec,
+                            (xx*np.cos(pa)-yy*np.sin(pa))*u.arcsec,frame=o.skyoffset_frame()).icrs
+            jy,ix = sw.world_to_array_index(sky2)
+            good = (jy>=0)&(ix>=0)&(jy<stars.shape[0])&(ix<stars.shape[1])
+            good[good] &= np.isfinite(stars[jy[good],ix[good]])
+            coverage.append(dict(id=num,origin=s['lo'],outer=r.max(),fraction=good.mean(),
+                                 complete=int(good.all()),magzp=h_w1_zp))
         lit &= full
         detail.append(dict(id=num,origin=s['lo'],connected=ok.sum(),covered=full.sum()))
     rows.append(dict(id=num,ref=ref[num],total=flux.sum(),flat=flat*im[mask].sum()/beam,
@@ -80,3 +106,5 @@ for row in read(src/'lvhis_origins_1761157/common.csv'):
 assert sum(x['triples'] for x in rows)==68
 save('flux.csv',rows)
 save('origins.csv',detail)
+if wide:
+    save('coverage.csv',coverage)
