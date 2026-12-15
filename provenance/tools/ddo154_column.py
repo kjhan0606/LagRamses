@@ -360,6 +360,41 @@ def common_drift(offset,change):
                 fractions=x.tolist(),signed_gaps=signed.tolist(),dual_weights=weights.tolist())
 
 
+def pressure_windows(r, base, terms, vr, vc, qs, ns, labels, covariance):
+    """Restore rotation speeds on each contiguous interval without removing data."""
+    r = np.asarray(r, float)
+    if r.shape != (7,) or not np.isfinite(r).all() or not np.all(np.diff(r)>0):
+        raise ValueError("Expected seven ordered radii")
+    m = np.asarray(terms)
+    corrected = np.asarray(base) + m.sum(axis=1)
+    tol = 1.e-9 * max(1., float(np.max(abs(base) + abs(m).sum(axis=1))))
+    def ordering(g):
+        if np.all(g > tol):
+            return "qumond"
+        if np.all(g < -tol):
+            return "nfw"
+        return "mixed_or_tied"
+    initial = ordering(corrected)
+    windows = []
+    for width in range(1,8):
+        for start in range(8-width):
+            stop = start + width
+            v = vc.copy()
+            v[start:stop] = vr[start:stop]
+            gap = corrected - m[:,start:stop].sum(axis=1)
+            direct = []
+            for q,n,label in zip(qs,ns,labels,strict=True):
+                data = dict(speed_kms=v,cov_dex2={label:covariance[label]})
+                direct.append(distances(n,data)[label]**2 - distances(q,data)[label]**2)
+            np.testing.assert_allclose(gap,direct,rtol=1.e-9,atol=1.e-9)
+            windows.append(dict(first_kpc=float(r[start]),last_kpc=float(r[stop-1]),
+                                count=width,gap2=gap.tolist(),ordering=ordering(gap)))
+    opposite = {"nfw":"qumond","qumond":"nfw"}.get(initial)
+    shortest = next((w["count"] for w in windows if w["ordering"]==opposite),None)
+    return dict(corrected_ordering=initial,tolerance=tol,minimum_reversal_count=shortest,
+                windows=windows)
+
+
 def joint_pressure(group,obs,r,weights):
     """A single interpolation of log squared speeds for all grids and error choices."""
     vr,vc = (np.asarray(obs[key]["speed_kms"]) for key in ("rotation_fixed_cov","circular"))
@@ -389,6 +424,8 @@ def joint_pressure(group,obs,r,weights):
         components = [shape_components(r,weights,obs["circular"]["cov_dex2"][label],q,n,vr,vc)
                       for q,n,label in zip(qs,ns,labels)]
         record["components"] = components
+        record["restore_rotation"] = pressure_windows(
+            r,np.asarray(b),m,vr,vc,qs,ns,labels,obs["circular"]["cov_dex2"])
         for name,expected in (("rotation_gap2",b),("change_by_ring",m)):
             recovered = [np.sum([part[name] for part in row.values()],axis=0) for row in components]
             np.testing.assert_allclose(recovered,expected,atol=1.e-9,rtol=1.e-9)

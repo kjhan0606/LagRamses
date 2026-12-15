@@ -262,6 +262,27 @@ class CommonDriftTest(unittest.TestCase):
             self.assertAlmostEqual(row["upper_bound"],.5-cut)
             np.testing.assert_allclose(row["dual_weights"],[.5,.5])
 
+    def test_single_ring_reversal_and_mixed_baseline(self):
+        from ddo154_column import pressure_windows, shape_slope
+        r = np.arange(1.,8.)
+        vr = np.full(7,30.)
+        vc = vr.copy()
+        vc[3] = 35.
+        c = np.eye(7)*.01
+        m = shape_slope(vc,vr,c)*2*np.log10(vc/vr)
+        for sign in (1,-1):
+            q,n = (vc,vr) if sign==1 else (vr,vc)
+            terms = np.array([m,sign*m])
+            result = pressure_windows(r,-terms.sum(axis=1)/2,terms,vr,vc,
+                                      [vc,q],[vr,n],["a","a"],{"a":c})
+            singles = result["windows"][:7]
+            if sign==1:
+                self.assertEqual(result["minimum_reversal_count"],1)
+                self.assertEqual([w["first_kpc"] for w in singles if w["ordering"]=="nfw"],[4.])
+            else:
+                self.assertEqual(result["corrected_ordering"],"mixed_or_tied")
+                self.assertIsNone(result["minimum_reversal_count"])
+
     def test_common_profile(self):
         import json
         from ddo154_column import influence,joint_pressure
@@ -282,6 +303,15 @@ class CommonDriftTest(unittest.TestCase):
                               pressure_paths=influence(r,models,obs)))
         result, = joint_pressure(group,obs,r,synthetic_weights(r))
         json.dumps(result,allow_nan=False)
+        scan = result["restore_rotation"]
+        self.assertEqual(scan["corrected_ordering"],"qumond")
+        windows = scan["windows"]
+        self.assertEqual(len(windows),28)
+        self.assertEqual(windows[-1]["ordering"],"nfw")
+        np.testing.assert_allclose(windows[-1]["gap2"],result["rotation_gap2"])
+        self.assertEqual(scan["minimum_reversal_count"],
+                         min(w["count"] for w in windows if w["ordering"]=="nfw"))
+        self.assertEqual([w["first_kpc"] for w in windows[:7]],r.tolist())
         for key in ("qumond","nfw"):
             self.assertEqual(result[key]["status"],"attainable")
             self.assertEqual(len(result[key]["signed_gaps"]),8)

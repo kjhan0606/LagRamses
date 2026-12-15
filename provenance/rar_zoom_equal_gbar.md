@@ -2213,3 +2213,21 @@ QUMOND minus native gravity with QUMOND minus gas at the same stage.
 The slab also changes vertical weighting. The gas comes from the CDM
 calculation and supplies neither an evolved QUMOND velocity field nor
 a tracer-specific emission model.
+
+### Restoring uncorrected rotation over a radial interval
+
+For each joint_pressure comparison, restore_rotation replaces circular
+speeds with measured rotation speeds in each of the 28 contiguous intervals
+of the seven ordered rings. All seven data points, the circular covariance
+and halo parameters stay fixed. Refit the common normalization separately
+for each model. Check the resulting squared NFW minus QUMOND distance
+against the fully corrected gap minus the sum of the uncentered shifts in
+that interval. The gap2 array follows grid_covariance order.
+
+A reversal requires opposite signs before and after substitution with
+agreement across all four grids and both covariance choices at each end.
+Report the fewest rings in any such interval and all intervals, including
+ties. A null minimum means either no unanimous corrected ordering or no
+unanimous reversal. These substitutions isolate the correction while
+retaining radial leverage. They need not be equilibrium pressure profiles
+and cannot justify removing any rings or assigning a detection significance.
