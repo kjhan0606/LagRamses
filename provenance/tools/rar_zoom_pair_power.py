@@ -101,8 +101,19 @@ def shape_partition(labels, chol, bends, q, controls, cov):
     return results, shape, other
 
 
-def forecast(report, noise, tolerance_dex, *, pilot=None):
-    pairs = paired_features(report, tolerance_dex, pilot=pilot)
+def gravity_only(report):
+    # Hide all kinematic series until force selection and weight fitting finish.
+    gravity = {k:v for k,v in report.items() if k != "octants"}
+    gravity["native"] = {k:v for k,v in report["native"].items() if k not in ("midplane_gas","octants")}
+    return gravity
+
+
+def forecast(report, noise, tolerance_dex, *, pilot=None, force_lock=None):
+    gravity = gravity_only(report)
+    if force_lock is not None:
+        if pilot is None or "octants" not in report:
+            raise ValueError("Force replay requires a pilot and projected profiles")
+    pairs = paired_features(gravity, tolerance_dex, pilot=pilot)
     radius = np.asarray(report["cases"]["base"]["radii_kpc"])
     if not np.array_equal(radius, noise["radii_kpc"]):
         raise ValueError("Covariance radii differ from the cutout")
@@ -127,6 +138,8 @@ def forecast(report, noise, tolerance_dex, *, pilot=None):
         result["retained_pairs"] = [{k: row[k] for k in ("inner_kpc","outer_kpc","stride","tracer",
                                                           "minimum_baryon_speed_kms")} for row in rows]
     if not rows:
+        if force_lock is not None:
+            raise ValueError("No supported pairs for force replay")
         return dict(result, status="no_supported_pairs")
     # Restrict first so unselected nonpositive forces cannot enter a log
     # or receive numerical weight through the triangular solve.
@@ -166,9 +179,7 @@ def forecast(report, noise, tolerance_dex, *, pilot=None):
         labels = np.asarray(pilot["tracers"])[used]
         partition, shape, other = shape_partition(labels,chol,u,q,controls,cov)
         result["tracer_profile"] = partition
-        if "octants" in report:
-            from rar_zoom_projected_shape import compare_views
-            partition["projection"] = compare_views(report,radius,used,q,controls,shape,u,other)
+        tracer_shape, balanced_op = shape, u
         for name,op in (("shape",shape),("outside_bends",other)):
             partition[name+"_coarse_cdm"] = coarse_sensitivity(report,used,q,controls,cov,op,partition[name])
         for hi,lo in ((result["full"],result["free_scale"]),
@@ -194,6 +205,24 @@ def forecast(report, noise, tolerance_dex, *, pilot=None):
         u = np.linalg.svd(response[:, None], full_matrices=True)[0]
         t = u[:, 1:].T @ t
     result["free_quadratic"] = separation(t, q, controls, cov)
+    if pilot is not None:
+        # Reuse the fitted weights, including the exact floating point values.
+        payload = json.dumps([gravity,noise,pilot,result],sort_keys=True,
+                             separators=(",",":"),allow_nan=False).encode()
+        result["force_sha256"] = hashlib.sha256(payload).hexdigest()
+        if force_lock is not None and force_lock != result["force_sha256"]:
+            raise ValueError("Force lock mismatch during replay")
+        result["force_lock_verified"] = force_lock is not None
+        if report.get("octants"):
+            from rar_zoom_projected_shape import compare_views
+            fits = dict(shape=partition["shape"], bends=result["balanced_pairs"],
+                        outside_bends=partition["outside_bends"])
+            partition["projection"] = compare_views(report,radius,used,q,controls,
+                                                     tracer_shape,balanced_op,other,fits)
+            if force_lock is not None and not partition["projection"]:
+                raise ValueError("Missing projected profiles")
+        elif force_lock is not None:
+            raise ValueError("Missing projected profiles")
     return result
 
 
@@ -203,6 +232,7 @@ if __name__ == "__main__":
         parser.add_argument(name, type=Path)
     parser.add_argument("--tolerance-dex", type=float, required=True)
     parser.add_argument("--pilot-tracers", type=Path)
+    parser.add_argument("--force-lock", help="Required force_sha256 from an archived pilot forecast")
     args = parser.parse_args()
     data = [p.read_bytes() for p in (args.cutout, args.noise)]
     plan = args.pilot_tracers.read_bytes() if args.pilot_tracers else None
@@ -210,7 +240,7 @@ if __name__ == "__main__":
     if plan is not None and not isinstance(parsed,dict):
         raise ValueError("Pilot plan must be a JSON object")
     result = forecast(*map(json.loads, data), args.tolerance_dex,
-                      pilot=parsed)
+                      pilot=parsed,force_lock=args.force_lock)
     if plan is not None:
         result["pilot_sha256"] = hashlib.sha256(plan).hexdigest()
     result["input_sha256"] = {k: hashlib.sha256(b).hexdigest()

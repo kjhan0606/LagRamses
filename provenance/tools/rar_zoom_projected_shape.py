@@ -50,7 +50,19 @@ def change(before, after, operators):
     return out
 
 
-def compare_views(report, radius, used, q, controls, shape, bends, other):
+def frozen_scores(gaps, fits):
+    """Apply the gravity-only direction without changing weights after projection."""
+    scores = {}
+    for name, fit in fits.items():
+        if not fit["rank"] or fit["worst_linear_gap_lower"] <= 1.e-10:
+            scores[name] = None
+            continue
+        w = np.asarray(fit["ring_weights_per_dex"])
+        scores[name] = {key:float(w @ gap) for key,gap in gaps.items()}
+    return scores
+
+
+def compare_views(report, radius, used, q, controls, shape, bends, other, fits):
     """Keep the same tracer offsets, covariance, radii and case in every comparison."""
     operators = dict(shape=shape,bends=bends,outside_bends=other)
     output = {}
@@ -64,6 +76,12 @@ def compare_views(report, radius, used, q, controls, shape, bends, other):
             previous = {"qumond_minus_halo":q[i]-controls[i],
                         "qumond_minus_native":q[i]-controls[-1]}
             rows = {"force":dict(distances={k:distances(g,operators) for k,g in previous.items()})}
+            rows["force"]["frozen_scores"] = frozen_scores(previous, fits)
+            for name,scores in rows["force"]["frozen_scores"].items():
+                if scores is not None:
+                    expected = fits[name]["signed_linear_gaps"][i]
+                    np.testing.assert_allclose(list(scores.values()), [expected[i],expected[-1]],
+                                               atol=1.e-9,rtol=1.e-10)
             for stage,speeds in stages.items():
                 logs, rejected = projected_logs(speeds,used)
                 gaps = {}
@@ -74,7 +92,7 @@ def compare_views(report, radius, used, q, controls, shape, bends, other):
                 if len(gaps)==5:
                     np.testing.assert_allclose(gaps["qumond_minus_gas"],gaps["qumond_minus_halo"]
                         +gaps["halo_minus_native"]-gaps["gas_minus_native"],atol=1.e-13,rtol=0.)
-                rows[stage] = dict(rejected=rejected,
+                rows[stage] = dict(rejected=rejected, frozen_scores=frozen_scores(gaps,fits),
                     distances={k:distances(g,operators) for k,g in gaps.items()},
                     from_previous={k:change(previous.get(k),g,operators) for k,g in gaps.items()},
                     replace_native_with_gas=change(gaps.get("qumond_minus_native"),

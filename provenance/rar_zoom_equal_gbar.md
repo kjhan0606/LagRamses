@@ -2255,3 +2255,25 @@ The earlier standalone comparison in Grammar 1270126 uses a
 30 arcsec map joined to HALOGAS at 11 to 12 kpc. The map differs
 from the digitized FR02 profile of the main photometric calculation.
 The 320 and 384 cell results do not supply missing grid corners.
+
+### Replay a gravity-only forecast on projected velocities
+
+Run rar_zoom_pair_power.py with --pilot-tracers on the cutout made
+without --gas-view. Archive its force_sha256, source revision, numerical
+environment, error model and planned viewing geometry before inspecting
+gas velocities. Rerun on the same cutout with the planned projection,
+adding --force-lock DIGEST. Keep force heights and angular sampling
+unchanged. The digest covers the gravity report, noise, tracer plan and
+exact fitted forecast in sorted compact JSON. It excludes both octant
+records and native midplane gas. A changed fit, including numerical
+roundoff, fails replay. A verified digest tests identity only. It cannot
+establish when inputs were chosen or validate the viewing geometry.
+
+Each frozen_scores entry applies the corresponding gravity-only ring
+weights to a projected log acceleration difference. For QUMOND minus a
+control, a negative score reverses the fitted direction even if the
+distance is large. The scores use the forecast noise units. They are
+not empirical uncertainties or detection significances. No direction
+is reported when the force margin is at most 1e-10 or the rank vanishes.
+Missing comparisons remain absent. Exploratory runs without a digest
+have force_lock_verified set to false.

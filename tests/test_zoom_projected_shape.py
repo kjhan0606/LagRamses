@@ -80,3 +80,53 @@ class ProjectedShape(unittest.TestCase):
         self.assertAlmostEqual(shift["shift_norm"], np.hypot(
             shift["signed_parallel_shift"], shift["perpendicular_shift"]))
         self.assertAlmostEqual(shift["shift_norm"], beam["distances"]["gas_minus_native"]["shape"])
+
+    def test_gravity_weights_survive_projection_unchanged(self):
+        data = sample()
+        gravity = deepcopy(data)
+        del gravity["octants"]
+        baseline = analyze(gravity)
+        part = analyze(data)
+        self.assertEqual(baseline, {k:v for k,v in part.items() if k != "projection"})
+        for view in part["projection"].values():
+            for rows in view.values():
+                for name in ("shape","bends","outside_bends"):
+                    def score(stage, control):
+                        return rows[stage]["frozen_scores"][name]["qumond_minus_"+control]
+                    original = score("force","native")
+                    self.assertGreater(original,0.)
+                    self.assertAlmostEqual(score("point","gas"),0.)
+                    self.assertAlmostEqual(score("beam","native"),.5*original)
+                    self.assertAlmostEqual(score("beam","gas"),-.5*original)
+                    self.assertAlmostEqual(score("slab","gas"),-.75*original)
+
+    def test_no_direction_for_identical_force_models(self):
+        data = sample()
+        for case in data["cases"].values():
+            case["fields"]["qumond"] = deepcopy(case["fields"]["halo"])
+        view = analyze(data)["projection"]["all_angles"]
+        for rows in view.values():
+            for row in rows.values():
+                self.assertTrue(all(v is None for v in row["frozen_scores"].values()))
+
+    def test_replay_rejects_changed_inputs(self):
+        data = sample()
+        gravity = deepcopy(data)
+        del gravity["octants"]
+        n, p = noise(data),plan(data)
+        lock = forecast(gravity,n,.05,pilot=p)["force_sha256"]
+        def replay():
+            return forecast(data,n,.05,pilot=p,force_lock=lock)
+        data["native"]["octants"] = {"gas": [42.]}
+        data["native"]["midplane_gas"] = {"rings": []}
+        self.assertTrue(replay()["force_lock_verified"])
+        gas = data["octants"]["wide"]["beam"]["first_harmonic"]["convolved_kms"]["gas"]
+        gas[3] = None
+        self.assertEqual(replay()["force_sha256"],lock)
+        n["log10_acceleration_covariance_dex2"][1][1] *= 1.1
+        with self.assertRaisesRegex(ValueError,"lock mismatch"):
+            replay()
+        n = noise(data)
+        data["cases"]["fine"]["source"]["snapshot"] = "other"
+        with self.assertRaisesRegex(ValueError,"Unmatched"):
+            replay()
