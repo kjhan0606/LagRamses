@@ -1,0 +1,11 @@
+# Feasible odd-light amplitude for NGC 3621
+
+Grammar 1761339 at fa27f927 uses the [fixed radial luminosities](../n3621_odd_1761315/README.md) and the 4 arcsec gas field. Let p in [0,1] interpolate linearly from the even stellar sectors to the full sector weights. All weights stay nonnegative. This preserves every ring luminosity and its even angular structure. For a Newtonian field the two inward accelerations a and b at every pair are affine functions of p, including after subtracting the chosen centre field.
+
+For positive a and b the original 0.05 dex bound is equivalent to |a−b| ≤ tanh(0.05 ln(10)/2) (a+b). The [analysis](../../tools/n3621_interval.py) intersects both linear half intervals from each of 33 pairs with [0,1]. Reject a zero pair at the feasible midpoint. The starting projections are positive and the weak bounds enforce nonnegativity, so a zero at an interior point of a nondegenerate interval is impossible. A boundary with two zeros is only a limiting value. Check an analytic synthetic interval, a forbidden interval and a constant profile. Verify that every accepted 1% grid point lies inside the calculated bounds.
+
+Each row in [summary.csv](summary.csv) refers to 480 cases across five triples, four origins, two softenings, two radial profiles, three background levels and two mass-to-light ratios. These are overlapping sensitivity tests. A nonempty interval need not be common to any other case. The angular templates share one scalar amplitude, so this calculation does not bound arbitrary stellar or gas morphology, changes of deprojection, or alternative galaxy frames.
+
+## Results
+
+No centre-subtracted case admits a feasible amplitude at either angular sampling. For raw accelerations only one of 960 cases admits any interval. It uses the survey position, 16 sectors, 32 arcsec smoothing, the clipped profile with a positive one-MAD light shift, M/L = 0.7 and middle radius 616 arcsec. Its [interval](intervals.csv) runs from zero to 0.00027542, or about 0.0275% of the measured odd component. The 32-sector construction does not reproduce it. Keep the target out of the prospective matched-acceleration sample and retain the velocity blind. This finding tests the matching design alone.
