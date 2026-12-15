@@ -2004,3 +2004,41 @@ These are pairwise diagnostics conditional on the error scales of the
 pilot, fixed tracer profile and local projection. The weights can vary
 with the halo. Neither a common decision rule for the halo family nor a
 probability of model selection follows from the gap.
+
+### One pressure projection for every declining spherical halo
+
+In --balance, spherical_support uses the 21 native radii and both
+window widths. Use the same vertical quadrature and uniform balls
+as sphere_basis. Stack the radial and vertical moments of each ball
+in a column of B. At the sampled spherical radii a nonnegative
+mixture reproduces any nonnegative nonincreasing spherical density
+by matching shell averages. Each trial uses the same gas source and
+baryonic force. The comparison depends on the chosen gas height,
+inclination, domain, discretization and pressure assumptions.
+
+Write T = [s M, (1-s) P] and L = [s M, P]. Let b be T applied to the
+QUMOND moments minus the Newtonian baryon moments. Minimize max |z_j|
+subject to T B c + L diag(d) z = b with nonnegative ball coefficients
+c and interval widths d as above. The solution relaxes the requirement
+of two physical profiles. To obtain an upper estimate, reconstruct the
+halo from the positive coefficients and solve the full two-profile
+problem at fixed halo. Retain the ball radii and force coefficients.
+
+For the lower estimate choose a single window vector h satisfying
+h T B <= 0 and sum_j d_j |(h L)_j| <= 1. The linear score h L applied
+to squared rotation and projected variance cannot exceed the Newtonian
+baryon score for any allowed halo. The QUMOND score exceeds the ceiling
+by h b if positive. Recheck all column signs after correcting numerical
+errors in the dual solution. Use zero weights for a relaxed minimum at
+or below 1e-7 or if a required sign repair lacks a positive row. A zero
+lower estimate leaves the separation unresolved. Neither finite
+quadrature nor floating point optimization proves a continuum bound.
+
+Report the minimum and maximum score on the observed error box by
+choosing the endpoint of each native squared speed according to the
+combined weight. The interval uses each measurement once. A positive
+lower_minus_halo_ceiling puts the full box above the halo ceiling.
+A positive qumond_minus_upper puts the QUMOND prediction above the box.
+A compatible score alone cannot establish a fit to all radii. The
+weights use pilot errors and the adopted baryonic distribution. No
+sampling probability or independent test follows from the interval.

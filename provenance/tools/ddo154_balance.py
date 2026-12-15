@@ -186,13 +186,17 @@ def support_gap(mass,pressure,q,halo,rows,inclination=67.9):
             m = len(mass)
             identity = np.eye(2*n)
             limits = np.block([[operator.T,-identity],[-operator.T,-identity]])
-            dual = linprog(np.r_[-rhs,np.zeros(2*n)],
-                           A_ub=np.vstack((limits,np.r_[np.zeros(m),width])),
-                           b_ub=np.r_[np.zeros(4*n),1.],
-                           bounds=[(None,None)]*m+[(0,None)]*(2*n),method="highs")
-            if not dual.success:
-                raise ArithmeticError(dual.message)
-            weights = dual.x[:m]
+            if upper<=1.e-7:
+                # The feasible pair is already within the LP replay tolerance.
+                weights = np.zeros(m)
+            else:
+                dual = linprog(np.r_[-rhs,np.zeros(2*n)],
+                               A_ub=np.vstack((limits,np.r_[np.zeros(m),width])),
+                               b_ub=np.r_[np.zeros(4*n),1.],
+                               bounds=[(None,None)]*m+[(0,None)]*(2*n),method="highs")
+                if not dual.success:
+                    raise ArithmeticError(dual.message)
+                weights = dual.x[:m]
             coeff = weights@operator
             norm = abs(coeff)@width
             if norm>1.e-10:
@@ -217,7 +221,88 @@ def support_gap(mass,pressure,q,halo,rows,inclination=67.9):
     return output
 
 
-def evaluate(r,gas,table,models,weights=None):
+def spherical_support(mass,pressure,q,baryons,edges,basis,rows,inclination=67.9):
+    """One stress-independent score against all declining spherical densities on the nodes."""
+    from scipy.optimize import linprog
+    from scipy.sparse import csr_matrix, hstack
+
+    vr,er,vd,ed = rows[:,[2,3,8,9]].T
+    widths = 4*np.r_[vr*er,vd*ed]
+    if (not 0<inclination<=90 or not np.isfinite(widths).all() or np.any(widths<=0)
+            or basis.shape!=(len(widths),len(edges)) or not len(edges)
+            or not np.isfinite(basis).all() or np.any(basis<0)):
+        raise ValueError("Invalid spherical comparison")
+    s = np.sin(np.deg2rad(inclination))**2
+    gravity = np.column_stack((s*mass,(1-s)*pressure))
+    observable = np.column_stack((s*mass,pressure))
+    source = np.concatenate(q)-np.concatenate(baryons)
+    target = gravity@source
+    columns = gravity@basis
+    norm = np.max(abs(columns),axis=0)
+    keep = norm>0
+    matrix = columns[:,keep]/norm[keep]
+    # A c + L diag(widths) z = target, c >= 0. Minimize max |z|.
+    n,m = len(widths),matrix.shape[1]
+    identity = np.eye(n)
+    inequalities = hstack((csr_matrix((2*n,m)),np.vstack((identity,-identity)),-np.ones((2*n,1))))
+    system = np.column_stack((matrix,observable*widths,np.zeros(len(target))))
+    fit = linprog(np.r_[np.zeros(m+n),1.],A_ub=inequalities,b_ub=np.zeros(2*n),
+                  A_eq=system,b_eq=target,bounds=[(0,None)]*m+[(None,None)]*n+[(0,None)],method="highs",
+                  options={"primal_feasibility_tolerance":1.e-9,"dual_feasibility_tolerance":1.e-9})
+    if not fit.success:
+        raise ArithmeticError(fit.message)
+    coeff = np.zeros(len(edges))
+    coeff[keep] = np.maximum(fit.x[:m],0.)/norm[keep]
+    used = coeff>0
+    extra = basis[:,used]@coeff[used]
+    shifts = fit.x[m:-1]*widths
+    np.testing.assert_allclose(observable@shifts+gravity@extra,target,rtol=1.e-9,atol=1.e-6)
+    halo = np.split(np.concatenate(baryons)+extra,2)
+    witness = support_gap(mass,pressure,q,halo,rows,inclination)
+    upper = witness["joint"]["upper"]
+    # Equality marginals give window weights. An unbounded halo mass
+    # makes even a tiny positive coefficient unsafe. Repair all signs
+    # using a row strictly positive on every normalized ball if available.
+    h = fit.eqlin.marginals.copy()
+    repair = "none"
+    if fit.fun<=1.e-7:
+        h.fill(0.)
+        repair = "within_tolerance"
+    elif m and np.max(h@matrix)>=-1.e-12*max(1.,abs(h).sum()):
+        floor = matrix.min(axis=1)
+        j = int(np.argmax(floor))
+        if floor[j]>0:
+            h[j] -= (max(0.,np.max(h@matrix))+1.e-12*max(1.,abs(h).sum()))/floor[j]
+            repair = "shift"
+        else:
+            h.fill(0.)
+            repair = "no_positive_row"
+    h /= max(1.,float(abs(h@observable)@widths))
+    if h@target<=0:
+        h.fill(0.)
+    weights = h@observable
+    lower = float(h@target)
+    if (not np.isfinite([lower,upper,fit.fun]).all() or np.any(h@columns>0)
+            or abs(weights)@widths>1+1.e-10 or lower>fit.fun+1.e-6 or fit.fun>upper+1.e-6):
+        raise ArithmeticError("Spherical observable bounds disagree")
+    baseline = float(h@(gravity@np.concatenate(baryons)))
+    speed,err = np.r_[vr,vd],np.r_[er,ed]
+    if np.any(err>=speed) or np.any(err<=0):
+        raise ValueError("Expected strictly positive speed intervals")
+    ends = weights*np.square([speed-err,speed+err])
+    lo,hi = ends.min(axis=0).sum(),ends.max(axis=0).sum()
+    np.testing.assert_allclose(hi-lo,abs(weights)@widths,atol=1.e-9,rtol=1.e-9)
+    observation = dict(score=float(weights@speed**2),interval=[float(lo),float(hi)],
+                       lower_minus_halo_ceiling=float(lo-baseline),
+                       qumond_minus_upper=float(baseline+lower-hi))
+    return dict(lower=lower,relaxed_minimum=float(fit.fun),upper=upper,repair=repair,
+                window_weights=h.tolist(),rotation_weights=weights[:n//2].tolist(),
+                width_weights=weights[n//2:].tolist(),halo_score_ceiling=baseline,
+                qumond_score=baseline+lower,observation=observation,ball_radii_kpc=edges[used].tolist(),
+                ball_force_per_radius_v2_kpc2=coeff[used].tolist(),witness=witness)
+
+
+def evaluate(r,gas,table,models,weights=None,*,sphere=None):
     scale = 4040*np.pi/648000
     np.testing.assert_allclose(r,scale*np.arange(60,361,15),atol=1e-12,rtol=0)
     rows = table[3:24]
@@ -245,7 +330,12 @@ def evaluate(r,gas,table,models,weights=None):
     joint = {name:joint_support(both_mass,both_pressure,g,d,rows) for name,(g,d) in models.items()}
     gaps = {key:support_gap(both_mass,both_pressure,models["qumond"],model,rows)
             for key,model in models.items() if key!="qumond"}
-    return dict(joint_support=joint,support_gaps=gaps,radius_kpc=r.tolist(),observed_dispersion2=np.square(rows[:,8]).tolist(),
+    extra = {}
+    if sphere is not None:
+        baryons,edges,basis = sphere
+        extra["spherical_support"] = spherical_support(both_mass,both_pressure,models["qumond"],
+                                                       baryons,edges,basis,rows)
+    return dict(**extra,joint_support=joint,support_gaps=gaps,radius_kpc=r.tolist(),observed_dispersion2=np.square(rows[:,8]).tolist(),
                 profiles={name:dict(gravity_v2=g.tolist(),required_dispersion2=d.tolist())
                           for name,(g,d) in models.items()},windows=results)
 

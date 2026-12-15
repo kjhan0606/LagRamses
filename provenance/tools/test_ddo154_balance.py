@@ -209,3 +209,44 @@ class Pressure(unittest.TestCase):
                                +16*np.linalg.norm(gap["width_weights"],1),1.)
         self.assertGreater(gap["lower"],0.)
         self.assertLessEqual(gap["lower"],gap["upper"]+1.e-7)
+
+    def test_all_spherical_columns(self):
+        from ddo154_balance import spherical_support
+        m = np.eye(2)
+        p = np.array([[1.,-1.],[-1.,1.]])
+        rows = np.zeros((2,12))
+        rows[:,[2,3,8,9]] = [10.,.1,5.,.2]
+        baryons = np.full(2,90.),np.full(2,4.)
+        edges = np.array([1.,2.])
+        basis = np.array([[1.,1.],[.5,2.],[.2,.2],[.1,.2]])
+        def compare(extra):
+            q = np.split(np.concatenate(baryons)+extra,2)
+            return spherical_support(m,p,q,baryons,edges,basis,rows,45.)
+        same = compare(basis@np.array([3.,7.]))
+        self.assertAlmostEqual(same["upper"],0.)
+        different = compare(np.array([1.,20.,0.,0.]))
+        self.assertGreater(different["lower"],0.)
+        lo,hi = different["observation"]["interval"]
+        self.assertAlmostEqual(hi-lo,1.)
+        self.assertLessEqual(lo,different["observation"]["score"])
+        self.assertGreaterEqual(hi,different["observation"]["score"])
+        self.assertAlmostEqual(different["qumond_score"]-different["halo_score_ceiling"],different["lower"])
+        self.assertAlmostEqual(different["lower"],different["relaxed_minimum"])
+        self.assertLessEqual(different["lower"],different["upper"]+1.e-7)
+        score = np.array(different["window_weights"])@np.column_stack((m,p))*.5
+        self.assertTrue(np.all(score@basis<=1e-12))
+        self.assertAlmostEqual(score@np.array([1.,20.,0.,0.]),different["lower"])
+
+    def test_native_spherical_mixture(self):
+        from ddo154_column import sphere_basis
+        t = np.zeros((26,12))
+        t[:,0] = np.arange(15,391,15)
+        t[:,[2,3,4,8,9]] = [30.,1.,6.,8.,.5]
+        r = t[3:24,0]*4040*np.pi/648000
+        z = np.linspace(.1,2.,8)
+        edges,basis = sphere_basis(r,z,z/8)
+        baryons = (500+r,30-r)
+        q = np.split(np.concatenate(baryons)+basis[:,[2,67,-1]]@[3.,5.,1.],2)
+        result = evaluate(r,np.array([[0.,5.],[8.,5.]]),t,{"qumond":q},
+                          sphere=(baryons,edges,basis))["spherical_support"]
+        self.assertLess(result["upper"],1.e-6)

@@ -160,7 +160,9 @@ def main(column=False,balance=False,pressure_only=False,joint_halo=False):
                         reference = results[-1]["radial"][name]["column_16h"]["speed_kms"]
                         np.testing.assert_allclose(gravity[subset],np.square(reference),rtol=1.e-10)
                         pairs[name] = gravity,required
-                    results[-1]["balance"] = evaluate(grid_r,density,table,pairs,profile["weights"])
+                    baryons = (np.average(br,axis=1,weights=weights/z),bz@weights)
+                    sphere = (baryons,*radial.sphere_basis(grid_r,z,weights))
+                    results[-1]["balance"] = evaluate(grid_r,density,table,pairs,profile["weights"],sphere=sphere)
     report = dict(radii_kpc=r.tolist(),iorio_vd_kms=vd.tolist(),iorio_err_kms=err.tolist(),settings=results)
     if column:
         report["spherical_grid_ranges"] = []
