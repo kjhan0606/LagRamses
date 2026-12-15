@@ -76,7 +76,7 @@ def polar(plane,a):
     assert np.isfinite(projected).all()
     return -projected[0].mean(axis=1),{k:2*(projected*np.exp(-1j*k*t)).mean(axis=2) for k in range(1,5)}
 
-def run(folder,parent,case,spacing,pattern,reservoir):
+def run(folder,parent,case,spacing,pattern,reservoir,*,density_hook=None):
     key,ml = [('LVHIS',.5),('S4G',.5),('LVHIS',.7),('S4G',.7)][case]
     assert spacing in (2,4)
     a = np.arange(32.,337.,spacing)
@@ -93,6 +93,8 @@ def run(folder,parent,case,spacing,pattern,reservoir):
             np.testing.assert_allclose(-(force*unit).sum(0).reshape(2,3,2,11),f[f'{key}_{ml}_{k}'],atol=1e-23)
     f = profile(gas)
     d,slope = f(a[:,None])
+    if density_hook is not None:
+        density_hook('initial','initial',0,np.broadcast_to(d,(len(a),n)))
     eps = 1.e-3
     slope_fd = -a[:,None]*np.log(f(a[:,None]+eps)[0]/f(a[:,None]-eps)[0])/(2*eps)
     np.testing.assert_allclose(slope,slope_fd,atol=1e-7)
@@ -108,7 +110,12 @@ def run(folder,parent,case,spacing,pattern,reservoir):
             applied = F if modes=='full' else {k:F[k] for k in (2,4)}
             density = []
             def render(u,v):
-                return view(u,v,density.pop())
+                den = density.pop()
+                if density_hook is not None:
+                    density_hook(law,modes,render.myr,den)
+                    render.myr += 10
+                return view(u,v,den)
+            render.myr = 10
             for obs,check in evolve(a,n,mono,applied,halo,f,1.,6,True,KPC=SCALE,SINE=S,
                     RINGS=A,min_steps=48 if spacing==4 else 96,projector=render,
                     density_observer=density.append,pattern=pattern,damping=.5,reservoir=reservoir):
