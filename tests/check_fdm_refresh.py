@@ -7,22 +7,70 @@ import h5py
 import numpy as np
 
 from check_fdm_first_force import check_force
-from check_fdm_wave_step import read_step
+from check_fdm_wave_step import read_step, propagate
+from analyze_qumond_spherical_reference import periodic_poisson, fourth_order_force
 from check_fdm_clock import audit
+
+
+def split_response(initial, gas, measured, source_initial, source_next, dt, hbar, norm):
+    """Wave contribution to the next force at fixed gas and expansion factor."""
+    if (not np.isfinite([source_initial,source_next,dt,hbar,norm]).all()
+            or min(source_initial,source_next,dt,hbar,norm)<=0
+            or gas.shape!=initial.shape or measured.shape!=initial.shape
+            or not np.isfinite([gas,measured]).all() or np.any(gas<0) or np.any(measured<0)):
+        raise ValueError("Invalid wave response inputs")
+    dx = 1./len(initial)
+    density = initial.real**2+initial.imag**2
+    gas_phi,wave_phi = [periodic_poisson(rho,dx)*(source_initial/(4*np.pi))
+                        for rho in (gas,density)]
+    def endpoint(phi):
+        return abs(propagate(initial,phi,dt,hbar))**2
+    free = endpoint(np.zeros_like(gas_phi))
+    gas_only = endpoint(gas_phi)
+    wave_only = endpoint(wave_phi)
+    both = endpoint(gas_phi+wave_phi)
+    def response(delta):
+        phi = periodic_poisson(delta,dx)*(source_next/(4*np.pi))
+        return fourth_order_force(phi,dx).ravel()/norm
+    components = dict(free=free-density,gas=gas_only-free,self_gravity=wave_only-free,
+                      interaction=(both-wave_only)-(gas_only-free),replay_error=measured-both)
+    vectors = np.stack([response(d) for d in components.values()])
+    observed = response(measured-density)
+    gram = vectors@vectors.T
+    if not np.isfinite(gram).all():
+        raise ValueError("Invalid wave force budget")
+    np.testing.assert_allclose(vectors.sum(axis=0),observed,rtol=1.e-10,atol=1.e-13)
+    np.testing.assert_allclose(gram.sum(),observed@observed,rtol=1.e-10,atol=1.e-14)
+    return dict(order=list(components),relative_force_gram=gram.tolist(),
+                relative_l2=np.linalg.norm(vectors,axis=1).tolist(),
+                total_relative_l2=float(np.linalg.norm(observed)))
 
 
 def refresh(root):
     lines = (root/"run.log").read_text().splitlines()
     with h5py.File(root/"output_00001/data_00001.h5") as initial:
         level = int(np.asarray(initial["header"].attrs["levelmin"]).item())
+        omega_m = float(np.asarray(initial["header"].attrs["omega_m"]).item())
+    hbar = json.loads((root/"summary.json").read_text())["hbar_code"]
     clock = audit(lines, level, 2)
     if (not clock["matched"] or set(clock["levels"])!={level}
             or clock["levels"][level]["representation"]!="wave"):
         raise ValueError("Expected two uniform synchronized wave intervals")
     rows = [line.split("RAR_FDM_CLOCK_V1",1)[1].split() for line in lines if "RAR_FDM_CLOCK_V1" in line]
     force, wave = [], []
+
+    def response(initial,gas,measured,source_next,norm):
+        source_initial = 1.5*force[0]["initial_a"]*omega_m
+        return split_response(initial,gas,measured,source_initial,source_next,
+                              wave[0]["elapsed"],hbar,norm)
+
     for start, row in enumerate(rows):
-        force.append(check_force(root, start))
+        current = check_force(root,start,wave_response=response if start else None)
+        if start:
+            np.testing.assert_allclose(current["wave_response"]["total_relative_l2"],
+                                       current["wave_update"]["force_shift_relative_l2"],
+                                       rtol=1.e-10,atol=1.e-12)
+        force.append(current)
         replay = read_step(root, start)
         if replay["clock"] not in ("elapsed_interval","equal_intervals"):
             raise ValueError("Lagged wave update")

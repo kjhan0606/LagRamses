@@ -169,7 +169,7 @@ def compare_runs(sync, count, current):
     return paired_shift(prior["signed_modes"],current["signed_modes"])
 
 
-def check_force(run, start=0, *, signed=False):
+def check_force(run, start=0, *, signed=False, wave_response=None):
     first, second = [run / f"output_{i:05d}/data_{i:05d}.h5" for i in (start+1, start+2)]
     epochs = []
     for step, path in enumerate((first, second), start):
@@ -226,6 +226,9 @@ def check_force(run, start=0, *, signed=False):
         if prev_box != box or prev_n != n:
             raise ValueError("Previous source mesh differs")
         norm = np.linalg.norm(forces.sum(axis=0))
+        if wave_response is not None:
+            report["wave_response"] = wave_response(
+                prev_wave[0]+1j*prev_wave[1],prev_gas[0],densities[1],1.5*om*a,norm)
         for i, stale in enumerate((prev_gas[0],np.sum(prev_wave**2,axis=0))):
             name = ("gas","wave")[i]
             delta = periodic_poisson(stale-densities[i],dx) * (1.5 * om * a / (4*np.pi))

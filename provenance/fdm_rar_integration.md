@@ -650,3 +650,31 @@ coordinate-count error vectors. Require the sum to recover the complex
 residual of the force shift. Normalize the paired Gram matrix by the
 squared absolute error budget so the normalization remains finite even
 for a vanishing shift. Both reports use the original two dumps per run.
+
+### Response of the wave density to baryons over one interval
+
+The two-interval refresh check reuses the first wave, the first gas
+density and the second wave density. At fixed initial wave, repeat the
+first drift–kick–drift with zero potential, the gas potential alone,
+the wave potential alone and both. Compute each potential from the
+initial source at the initial scale factor. Denote the resulting wave
+densities by F, G, W and B and the measured second density by M.
+
+The change from the initial density I to M has five contributions in
+wave_response order. Free propagation gives F − I. The two separate
+responses are G − F and W − F. The interaction is B − W − G + F.
+Finally M − B records the replay discrepancy. The interaction measures
+nonadditivity of the wave density after the second half drift. The
+Poisson solve remains linear. A uniform source gives no kick under
+periodic mean subtraction.
+
+Apply the second Poisson and force operators at the second scale
+factor to each contribution. Keep the gas density at the second epoch
+fixed for all force differences. Divide each force by the norm of the
+reconstructed second total force. Summing the entries of the resulting
+Gram matrix gives the squared relative change from replacing the old
+wave source. Check against the independent stale-source diagnostic.
+Inspect the signed cross terms for cancellation. The replay discrepancy
+includes discretization and storage differences. No new dump enters
+the check. The short periodic response does not measure the effect of
+gas on an evolved galactic rotation curve.

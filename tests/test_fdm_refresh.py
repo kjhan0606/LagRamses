@@ -81,3 +81,30 @@ class Refresh(unittest.TestCase):
                                                    record(1,3,1,0,.015625,.03125)]))
             with self.assertRaisesRegex(ValueError,"snapshot time"):
                 refresh(root)
+
+    def test_wave_force_budget(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            history(root)
+            row = refresh(root)["force"][1]
+            terms = row["wave_response"]
+            self.assertAlmostEqual(np.sum(terms["relative_force_gram"]),
+                                   row["wave_update"]["force_shift_relative_l2"]**2)
+            self.assertLess(terms["relative_l2"][-1],1.e-10)
+            self.assertGreater(terms["relative_l2"][1],0.)
+
+    def test_uniform_densities_and_interaction(self):
+        from check_fdm_refresh import split_response
+        x = np.indices((8,)*3)[0]
+        gas = 1+.4*np.cos(2*np.pi*x/8)
+        psi = np.sqrt(gas)
+        def split(b,w):
+            return split_response(w,b,abs(w)**2,1.,2.,.1,.02,1.)
+        uniform = np.ones_like(gas)
+        np.testing.assert_allclose(split(uniform,psi)["relative_l2"][1:4:2],0.,atol=1.e-14)
+        np.testing.assert_allclose(split(gas,uniform)["relative_l2"][2:4],0.,atol=1.e-14)
+        result = split(gas,psi)
+        self.assertGreater(result["relative_l2"][3],1.e-10)
+        self.assertAlmostEqual(result["relative_l2"][1],result["relative_l2"][2])
+        self.assertEqual(result["total_relative_l2"],0.)
+        self.assertLess(result["relative_force_gram"][1][-1],0.)
