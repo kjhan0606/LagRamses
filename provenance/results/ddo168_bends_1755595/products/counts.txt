@@ -1,0 +1,4 @@
+sparc_na sparc_robust 77 sign changes of 864
+little_na little_robust 60 sign changes of 864
+sparc_na little_na 274 sign changes of 864
+sparc_robust little_robust 321 sign changes of 864
