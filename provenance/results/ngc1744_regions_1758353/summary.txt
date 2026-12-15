@@ -1,0 +1,16 @@
+Verified G1059 shift and logged convolution sizes 12 [256, 472, 864, 1640, 3192]
+g450_r3 2100 miss5 99 side 5336 array/cache+grafic GiB 1131.98 1823.71
+g450_r4 extended_trace
+g450_r5 extended_trace
+g470_r3 2341 miss5 69 side 1560 array/cache+grafic GiB 28.29 39.36
+g470_r4 2539 miss5 16 side 3168 array/cache+grafic GiB 236.89 299.01
+g470_r5 2726 miss5 0 side 3096 array/cache+grafic GiB 221.1 284.12
+g480_r3 2309 miss5 23 side 1792 array/cache+grafic GiB 42.88 62.13
+g480_r4 2606 miss5 6 side 1848 array/cache+grafic GiB 47.02 67.77
+g480_r5 2930 miss5 0 side 1912 array/cache+grafic GiB 52.08 73.99
+g459_r3 2232 miss5 51 side 2664 array/cache+grafic GiB 140.86 190.61
+g459_r4 2628 miss5 14 side 2432 array/cache+grafic GiB 107.17 150.55
+g459_r5 2983 miss5 0 side 2920 array/cache+grafic GiB 185.5 286.7
+g492_r3 1776 miss5 1 side 2472 array/cache+grafic GiB 112.55 148.55
+g492_r4 1890 miss5 1 side 2472 array/cache+grafic GiB 112.55 148.55
+g492_r5 2009 miss5 0 side 2488 array/cache+grafic GiB 114.75 151.33
