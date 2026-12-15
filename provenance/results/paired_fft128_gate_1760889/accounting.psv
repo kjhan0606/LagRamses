@@ -1,0 +1,5 @@
+JobID|JobName|State|Elapsed|ElapsedRaw|AllocCPUS|MaxRSS|NodeList|ExitCode
+1760865|rar-fft128-ic|COMPLETED|00:03:35|215|1||grammar044|0:0
+1760878|rar-fft128-gate|FAILED|00:02:40|160|1||grammar019|1:0
+1760878.0|ramses_final3d|COMPLETED|00:02:34|154|1|3964076K|grammar019|0:0
+1760889|rar-fft128-sums|COMPLETED|00:00:08|8|1||grammar010|0:0

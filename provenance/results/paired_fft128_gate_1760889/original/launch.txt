@@ -1,0 +1,1 @@
+job=1760878 path=/gpfs/kjhan/RAR_QUMOND/runs/paired_fft128_1760865_d2ceee82/gate/run/effective.nml build=/gpfs/kjhan/RAR_QUMOND/builds/paired_fft128_1760865 steps=2 runner=d2ceee82beffd9bf0f8ea94c627ef187289de843 free_bytes=189535128387584

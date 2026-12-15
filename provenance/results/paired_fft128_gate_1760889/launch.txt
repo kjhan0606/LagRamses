@@ -1,0 +1,17 @@
+Short gas test at z=49 on the 128/256 fixed hierarchy. One CPU rank on Grammar.
+Matched 25 comoving Mpc/h periodic cube, 14146 signed modes, initial cutoff 15.
+Omega_b=Omega_m=0.0493017. GRAFIC deltab, velbx, velby, velbz, central quarter refined.
+2326528 leaves, 1920000 grid capacity, no particles. dt 0.02, no subcycling.
+Adiabatic 18-variable Euler gas, gamma 5/3, LLF, slope 9, pressure fix off.
+No cooling, UV, stars, feedback, sinks, metals, dust, RT, Jeans floor or external field.
+One FFT preconditioned composite solve per Newtonian call and two for QUMOND. True residual 1e-9.
+Two-step QUMOND preflight before releasing the matched 68-step gas histories.
+noutput=1 aout=1.1 (z=-0.09091, unreachable), tout=1e100, foutput=fbackup=1000000000.
+No reachable dumps or backups, projected total 0 bytes. A hypothetical dump is of order 1.6 GiB.
+Reserve 4 GiB for diagnostics and copies. Free bytes 189528987926528. Do not request manual output.
+/gpfs/kjhan/RAR_QUMOND/runs/paired_fft128_1760865_9af5bb17/gate/run/effective.nml
+cosmo=.true. hydro=.true. pic=.false. poisson=.true. sink=.false. rt=.false. nstepmax=2 nsubcycle=8*1 use_mond=.true. use_fftw=.true. gpu_fft=.false. noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 levelmin=7 levelmax=8 ngridtot=1920000 nparttot=0 ic_refmap_fixed=.true. cooling=.false. metal=.false. t_star=0. eps_star=0. dust_mass_enabled=.false. maxiter_fine=100 abort_on_mg_nonconvergence=.true.
+/gpfs/kjhan/RAR_QUMOND/runs/paired_fft128_1760865_9af5bb17/newtonian/run/effective.nml
+cosmo=.true. hydro=.true. pic=.false. poisson=.true. sink=.false. rt=.false. nstepmax=68 nsubcycle=8*1 use_mond=.false. use_fftw=.true. gpu_fft=.false. noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 levelmin=7 levelmax=8 ngridtot=1920000 nparttot=0 ic_refmap_fixed=.true. cooling=.false. metal=.false. t_star=0. eps_star=0. dust_mass_enabled=.false. maxiter_fine=100 abort_on_mg_nonconvergence=.true.
+/gpfs/kjhan/RAR_QUMOND/runs/paired_fft128_1760865_9af5bb17/qumond/run/effective.nml
+cosmo=.true. hydro=.true. pic=.false. poisson=.true. sink=.false. rt=.false. nstepmax=68 nsubcycle=8*1 use_mond=.true. use_fftw=.true. gpu_fft=.false. noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 levelmin=7 levelmax=8 ngridtot=1920000 nparttot=0 ic_refmap_fixed=.true. cooling=.false. metal=.false. t_star=0. eps_star=0. dust_mass_enabled=.false. maxiter_fine=100 abort_on_mg_nonconvergence=.true.

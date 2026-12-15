@@ -1,0 +1,1 @@
+Fixed z49 gas at cutoff 15. 128 cubed with a central level 8 patch. ICs under 400 MiB. Build and analytic checks only, no snapshots.
