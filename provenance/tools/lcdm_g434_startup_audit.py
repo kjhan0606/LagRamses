@@ -13,16 +13,18 @@ from lcdm_g434_metal_layout import verify
 from lcdm_g434_reader_check import compare
 
 
-def step(log, *, cooling=False):
+def step(log, *, cooling=False, stellar=False):
     if ("[RAR_COOLING_LEVEL]" in log)!=cooling:
         raise ValueError("Unexpected cooling mode")
     for token in ("Run completed","IC/namelist omega_b consistent",
                   "FFTW3 CPU direct Poisson solver enabled","FFT direct solve DONE"):
         if token not in log:
             raise ValueError("Missing "+token)
+    if log.count("RAR_BIRTH_MASK")!=int(stellar):
+        raise ValueError("Unexpected stellar mask count")
     error = re.search(r"ERROR:|FATAL:|Aborting|GRID_CAPACITY_FIXED|GRID_GROW|failed to converge|"
                       r"NaN/Inf detected|NaN detected|Floating point exception|segmentation fault|"
-                      r"Some grid are outside|RAR_BIRTH_MASK|Too many iterations in solve_cooling|\*\*\* DIAG|\b(?:nan|inf(?:inity)?)\b",log,re.I)
+                      r"Some grid are outside|Too many iterations in solve_cooling|\*\*\* DIAG|\b(?:nan|inf(?:inity)?)\b",log,re.I)
     if error:
         raise ValueError("Invalid solver log: "+error[0])
     checks = [line for line in log.splitlines() if "NaN_CHK" in line]

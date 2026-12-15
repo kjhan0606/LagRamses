@@ -121,7 +121,7 @@ def preflight(root, primordial=False):
     return layout
 
 
-def verify(log, primordial=False, *, metal=True, enriched=False):
+def verify(log, primordial=False, *, metal=True, enriched=False, zero_metal=False):
     """Match all passive reads and defaults to the fixed z99 mesh of job 1746923."""
     if primordial and not metal:
         raise ValueError("Primordial fields require the metal layout")
@@ -131,6 +131,10 @@ def verify(log, primordial=False, *, metal=True, enriched=False):
         if re.findall(pattern,log)!=expected:
             raise ValueError("Unexpected solver field layout")
     reads = {2,3,13} if primordial else ({13} if metal else {1})
+    if zero_metal:
+        if not primordial or enriched:
+            raise ValueError('Zero metal requires primordial H/He')
+        reads.add(1)
     if enriched:
         if not metal or primordial:
             raise ValueError("Inconsistent pre-enriched layout")
