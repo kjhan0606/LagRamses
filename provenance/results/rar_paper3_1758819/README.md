@@ -1,0 +1,7 @@
+# Three rings reproduce each 64-ring tolerance in the NGC 2403 pilot
+
+[Grammar 1758819](paper3.json) at 90178ee4 verifies inequalities on the enclosed mass as a function of spherical volume. A constant lower mass from an interior radius and a chord joining two lower limits must both lie below the local upper limit. Include zero mass at the origin. The least concave majorant, made flat after the first maximum, proves sufficiency. A single shared acceleration scale enters the inequalities linearly. An infeasible scale interval needs at most two conflicting bounds. The general limit is six radii with one such scale and three at fixed geometry.
+
+For each archived threshold k we test k minus and plus 0.00001, in units of the quoted ring errors. The [analysis](../../tools/rar_paper3.py) checks the full and reduced sets separately. A linear programme in nonnegative uniform-ball masses agrees with the chord test on both sides of every bracket. The eight rows are four stellar masses and two target curves from the same pilot. Each row admits a single three-ring constraint against the allowed scale range. The original thresholds and the shared geometry for observed speeds come from [1748438](../ngc2403_excess_1748438/README.md).
+
+These are deterministic tests at fixed baryonic fields. The limiting rings were selected using each full target and can differ between targets. The subsets do not provide independent validation and the bracket does not measure statistical confidence.
