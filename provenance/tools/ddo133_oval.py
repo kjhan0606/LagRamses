@@ -7,10 +7,14 @@ from scipy.special import ndtri
 from ddo133_mode_forecast import (R,grid,TASKS,LIGHTS,GASES,OUTER,NATIVE,FACT,
                                  MESHES,projectors,modes,response,SINE,write_csv)
 from ddo133_constraint import constrained
-bounded=sys.argv[2:]==["--bounded"]
+correlated=len(sys.argv)==4 and sys.argv[2]=="--pixel-correlation"
+bounded=correlated or sys.argv[2:]==["--bounded"]
 base=Path(sys.argv[1])
 out=Path("products")
 out.mkdir()
+if correlated:
+    from ddo133_pixelnoise import build,whiten
+    build(sys.argv[3])
 with open("forecast.csv") as f:
     old={(int(r["task"]),r["light"],r["gas"],r["mesh"],float(r["pattern"]),float(r["drag"]),
           r["beam"],r["halo"],float(r["ds"]),float(r["dc"])):r for r in csv.DictReader(f)}
@@ -57,7 +61,8 @@ def fit(P,delta,V,fr,ft,speed,drag):
 rows=[]
 prior=np.load("modes.npz")
 for task,(ml,i) in enumerate(TASKS):
-    ops=list(projectors(i))
+    ops=[(beam,original,whiten(i,beam) if correlated else original)
+         for beam,_,original in projectors(i)]
     with np.load(base/f"ddo133_mass_1753409_{task}/products/planes.npz") as data:
         for light in LIGHTS:
             labels,h=grid(float(data[light+"_mass"]),ml,"assigned")
@@ -69,12 +74,13 @@ for task,(ml,i) in enumerate(TASKS):
                     V=np.sqrt(b*R+h[1:,NATIVE[OUTER]])
                     for j,y in enumerate(prior[f"{task}_{key}"]):
                         speed,drag=(0.,5.,10.)[j//2],(.2,.5)[j%2]
-                        for beam,_,P in ops:
+                        for beam,original,P in ops:
                             fitrows,A,d,sol,rhs=fit(P,y[0]-y[1:],V,br,bt,speed,drag)
                             for ih,((halo,ds,dc),vals) in enumerate(zip(labels[1:],fitrows,strict=True)):
                                 tag=task,light,gas,mesh,speed,drag,beam,halo,ds,dc
                                 prev=old[tag]
-                                if abs(vals[0]-float(prev["free_edge"]))>1e-10 or not np.isfinite(vals).all():
+                                baseline=np.linalg.norm(original@(y[0]-y[ih+1]))
+                                if abs(baseline-float(prev["free_edge"]))>1e-10 or not np.isfinite(vals).all():
                                     raise ValueError(tag)
                                 if prev["weak"]=="1":
                                     if bounded:
