@@ -62,6 +62,12 @@ def robust(q,h):
 
 def run(root,job,out):
     tests()
+    q0 = np.zeros((1,6))
+    h0 = np.vstack((q0, [2.,0.,0.,0.,0.,0.]))
+    for p0 in (0.,.25,1.):
+        trial = classify(q0,h0,.05,[1-p0,p0])
+        exact = .5+p0*(ndtr(1.)-.5)
+        assert trial["lower6"]-1.e-12<=exact<=trial["upper6"]+1.e-12
     a,b,p = game(np.array([[.4,-.4],[-.2,.2]]))
     np.testing.assert_allclose([a,b,p[0]],[.5,.5,1/3],atol=1.e-6)
     if job:

@@ -13,15 +13,14 @@ def classify(q,h,step,halo_weights=None):
     # Same affine isometry in both classes. PCA uses only noiseless predictions.
     z = np.vstack((q,h))
     weights = np.repeat([1/len(q),1/len(h)],[len(q),len(h)])
-    if halo_weights is None:
-        z -= .5*(q.mean(0)+h.mean(0))
-    else:
+    # Fix the basis and bin edges across priors, including zero-weight rows.
+    z -= .5*(q.mean(0)+h.mean(0))
+    axes = np.linalg.eigh((z.T*weights)@z)[1][:,::-1]
+    if halo_weights is not None:
         p = np.asarray(halo_weights)
         if p.shape!=(len(h),) or not np.isfinite(p).all() or p.min()<0 or abs(p.sum()-1)>1.e-12:
             raise ValueError("Invalid class conditional weights")
         weights[len(q):] = p/p.sum()
-        z -= .5*(q.mean(0)+weights[len(q):]@h)
-    axes = np.linalg.eigh((z.T*weights)@z)[1][:,::-1]
     x = z@axes
     grids = []
     for y in x.T[:2]:
