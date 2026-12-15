@@ -1,0 +1,1 @@
+Short adiabatic LCDM inventory, 60 steps, no dumps. noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. Zero snapshot bytes. /gpfs/kjhan/RAR_QUMOND/runs/lcdm_grid64_links_1759279/run/effective.nml
