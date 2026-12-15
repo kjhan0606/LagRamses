@@ -73,28 +73,11 @@ def footprint(cells,n):
         for level in (12,13)})
 
 
-def run(n,snapshot,cat,mapping,out):
-    meta = json.loads((cat/'products/summary.json').read_text())
-    assert meta['particle_count']==n**3 and n in (256,512)
-    ranked = cat/'products/shortlist.csv'
-    rows = read(ranked)
-    unique = unique_groups(rows)
-    if not rows:
-        raise ValueError('No ranked candidates. Inspect individual mass intervals.')
-    for scenario in sorted(set(e['galaxy'] for e in rows)):
-        _,order = shared_anchor_reference(ranked,scenario,meta['parent_h0_km_s_mpc'])
-        assert [unique[g][scenario] for g in order]==list(range(1,len(order)+1))
-    so = {int(r['group_id']):r for r in read(cat/'products/candidate_m200c.csv')}
-    for e in rows:
-        rec = so[int(e['group_id'])]
-        assert rec['n200c_500_particle_flag']=='True' and e['parent_m200c_msun']==rec['m200c_msun']
-    if n==512:
-        assert meta['id_source_sha256']=='d20c57735d36ddffd592c9de73692327046e21dfb9588b44d5773b84c5d8cba2'
-        assert 'init_part: idp set from genetIC ic_particle_ids' in (snapshot.parents[1]/'run.log').read_text()
-        lattice = None
-    else:
-        lattice = np.load(mapping,mmap_mode='r')
-        assert lattice.shape==(n**3,3) and lattice.dtype==np.uint8
+def screen(n,snapshot,cat,meta,so,unique):
+    """Use identical centres and neighbours for ranked and unranked groups."""
+    if not unique:
+        return
+    assert meta['particle_count']==n**3 and Path(meta['snapshot'])==snapshot
     ids = np.load(cat/'converted/id_by_row.npy',mmap_mode='r')
     assert ids.shape==(n**3,) and ids.min()==1 and ids.max()==n**3
     assert np.all(np.bincount(ids)[1:]==1)
@@ -120,7 +103,6 @@ def run(n,snapshot,cat,mapping,out):
     size = np.array([int(r['particle_count']) for r in hops])
     pos = np.array([[float(r[k+'_box']) for k in 'xyz'] for r in hops])
     box = meta['box_mpc_h']/meta['h']
-    summary, archive, detail = {}, {}, []
     for g,rank in unique.items():
         j, = np.flatnonzero(gid==g)
         center = pos[j]
@@ -133,7 +115,6 @@ def run(n,snapshot,cat,mapping,out):
                             meta['rho_crit_msun_mpc3'],r0))
         assert len(alt)==5 and alt[0]['crossing_bracketed']
         assert abs(alt[0]['m200c_msun']/m0-1.)<1.e-6
-        detail.append(dict(group_id=g,ranks=rank,centers=alt))
         ok = all(a['crossing_bracketed'] for a in alt)
         offset = max(a['offset_r200'] for a in alt)
         change = max(abs(a['m200c_msun']/m0-1.) for a in alt if a['m200c_msun'] is not None)
@@ -142,12 +123,43 @@ def run(n,snapshot,cat,mapping,out):
         if len(nearby):
             sep = np.linalg.norm(periodic_delta(pos[nearby],center),axis=1).min()*box/r0
         passed = bool(ok and offset<=.1 and change<=.05 and sep is not None and sep>3)
-        selected_ids = ids[members]
         record = dict(group_id=g,lists=len(rank),m200c=m0,bracketed=ok,
                       max_offset=offset,max_change=change,neighbor_r200=sep,passes=passed,
                       all_above_500=ok and min(a['n200c_equiv'] for a in alt)>=500,
                       n12=m0/meta['particle_mass_msun']*(4096//n)**3,
                       n13=m0/meta['particle_mass_msun']*(8192//n)**3)
+        yield record,alt,tree,ids,members
+
+
+def run(n,snapshot,cat,mapping,out):
+    meta = json.loads((cat/'products/summary.json').read_text())
+    assert meta['particle_count']==n**3 and n in (256,512)
+    ranked = cat/'products/shortlist.csv'
+    rows = read(ranked)
+    unique = unique_groups(rows)
+    if not rows:
+        raise ValueError('No ranked candidates. Inspect individual mass intervals.')
+    for scenario in sorted(set(e['galaxy'] for e in rows)):
+        _,order = shared_anchor_reference(ranked,scenario,meta['parent_h0_km_s_mpc'])
+        assert [unique[g][scenario] for g in order]==list(range(1,len(order)+1))
+    so = {int(r['group_id']):r for r in read(cat/'products/candidate_m200c.csv')}
+    for e in rows:
+        rec = so[int(e['group_id'])]
+        assert rec['n200c_500_particle_flag']=='True' and e['parent_m200c_msun']==rec['m200c_msun']
+    if n==512:
+        assert meta['id_source_sha256']=='d20c57735d36ddffd592c9de73692327046e21dfb9588b44d5773b84c5d8cba2'
+        assert 'init_part: idp set from genetIC ic_particle_ids' in (snapshot.parents[1]/'run.log').read_text()
+        lattice = None
+    else:
+        lattice = np.load(mapping,mmap_mode='r')
+        assert lattice.shape==(n**3,3) and lattice.dtype==np.uint8
+    summary, archive, detail = {}, {}, []
+    for record,alt,tree,ids,members in screen(n,snapshot,cat,meta,so,unique):
+        g = record['group_id']
+        detail.append(dict(group_id=g,ranks=unique[g],centers=alt))
+        ok = record['bracketed']
+        box = meta['box_mpc_h']/meta['h']
+        selected_ids = ids[members]
         for multiple in (2,3,4):
             if multiple==4 and not ok:
                 break
