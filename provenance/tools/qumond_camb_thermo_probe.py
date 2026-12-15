@@ -165,6 +165,76 @@ def transfer_difference(candidate, reference):
     }
 
 
+def lattice_shells(n, pitch):
+    """Count full complex FFT modes by squared integer radius, excluding DC."""
+    from scipy.fft import next_fast_len, rfft, irfft
+
+    if not isinstance(n,int) or n<2 or n%2 or not 0<pitch<np.inf:
+        raise ValueError("Expected an even cubic lattice and positive cell width")
+    m = n//2
+    counts = np.bincount(np.arange(-m,m,dtype=np.int64)**2)
+    size = 3*m*m+1
+    length = next_fast_len(size)
+    raw = irfft(rfft(counts,length)**3,length)[:size]
+    multiplicity = np.rint(raw).astype(np.int64)
+    if (not np.allclose(raw,multiplicity,rtol=0,atol=1.e-4) or multiplicity.min()<0
+            or multiplicity.sum()!=n**3 or multiplicity[0]!=1 or multiplicity[-1]!=1):
+        raise ArithmeticError("Invalid FFT multiplicities")
+    shells = np.flatnonzero(multiplicity)[1:]
+    return 2*np.pi*np.sqrt(shells)/(n*pitch),multiplicity[shells]
+
+
+def lattice_comparison(data,edges,*,n=1272,pitch=25/4096):
+    """Expected pre-filter transfer changes for the Group 434 L12 patch geometry."""
+    from scipy.interpolate import CubicSpline
+
+    k,counts = lattice_shells(n,pitch)
+    if not np.isclose(k[-1],edges[-1],rtol=1.e-14,atol=0):
+        raise ValueError("Wrong zoom corner")
+    def interpolate(case):
+        x = np.asarray(case["q_Mpc_inv"],float)/H
+        values = np.asarray(case["transfer"],float)
+        if (x.ndim!=1 or values.shape!=(len(x),2) or len(x)<2 or not np.isfinite(x).all()
+                or not np.isfinite(values).all() or np.any(np.diff(x)<=0)
+                or not 0<x[0]<=k[0] or k[-1]>x[-1]):
+            raise ValueError("Missing zoom transfer support")
+        result = []
+        for y in values.T:
+            positive = np.all(y>0)
+            spline = CubicSpline(np.log(x),np.log(y) if positive else y,
+                                 bc_type="natural",extrapolate=False)
+            v = spline(np.log(k))
+            result.append(np.exp(v) if positive else v)
+        return np.asarray(result)
+    curves = {name:interpolate(data[name]) for name in ("coarse_fixed","fine","fine_tighter")}
+    bands = []
+    # The final bin includes the unique triple Nyquist mode.
+    bins = np.searchsorted(edges[:-1],k,side="right")
+    for i,(lo,hi) in enumerate(zip([0.,*edges[:-1]],edges)):
+        use = bins==i
+        if not use.any():
+            continue
+        row = dict(k_h_Mpc=[lo,hi],modes=int(counts[use].sum()))
+        for label,first,second in (("sampling","coarse_fixed","fine"),
+                                   ("tolerance","fine","fine_tighter")):
+            stats = row[label] = {}
+            for name,col,exponent in (("density",0,.965),("convergence",1,.965),
+                                      ("speed_fourier_norm",1,.965-2)):
+                w = counts[use]*k[use]**exponent
+                a,b = curves[first][col,use],curves[second][col,use]
+                p,q = np.sum(w*a*a),np.sum(w*b*b)
+                if not np.isfinite([p,q]).all() or min(p,q)<=0:
+                    raise ValueError("Invalid zoom transfer power")
+                stats[name] = dict(rms_ratio=float(np.sqrt(p/q)),
+                                   correlation=float(np.sum(w*a*b)/np.sqrt(p*q)),
+                                   residual_over_reference_rms=float(np.sqrt(np.sum(w*(a-b)**2)/q)),
+                                   opposite_sign_reference_power_fraction=float(np.sum(w*(a*b<0)*b*b)/q))
+        bands.append(row)
+    if sum(b["modes"] for b in bands)!=n**3-1:
+        raise ArithmeticError("Missing zoom modes")
+    return dict(padded_mesh=n,cell_mpc_over_h=pitch,ns=.965,bands=bands)
+
+
 def compare(profile, root):
     cases, fixed_maxq, band_edges = profile_settings(profile)
     settings, data = {}, {}
@@ -195,6 +265,7 @@ def compare(profile, root):
         tolerance_pair = ('coarse_fixed', 'coarse_fixed_tighter')
     else:
         tolerance_pair = ('fine', 'fine_tighter')
+        report['zoom_lattice'] = lattice_comparison(data,band_edges)
     report['tighten_integration_tolerance_at_fixed_sampling_and_thermal_start'] = compare_pair(
         data[tolerance_pair[0]], data[tolerance_pair[1]], band_edges)
     with (root / 'comparison.json').open('x') as handle:

@@ -554,3 +554,36 @@ required. The baryon-only GR seed has no physical CDM velocity field.
 These restricted modes omit wavelengths larger than the box and all
 integer mode lengths above seven. The RMS is conditional on the box
 and realization and cannot estimate the cosmic streaming variance.
+
+### Expected transfer differences on the padded Group 434 lattice
+
+The zoom profile now adds zoom_lattice to comparison.json. The geometry
+uses the 1272 cubed convolution patch of the archived LCDM trace as a
+prospective test for the baryon-only table. The cell width is 25/4096
+Mpc/h. A different trace or padding requires a new geometry check.
+
+Count the occurrences of each squared index on one FFT axis from
+−636 to 635. Cube the generating polynomial by zero-padded convolution.
+The coefficient of degree j counts all triples with squared radius j.
+Drop the origin and retain the single triple Nyquist corner. Check the
+integer coefficients and total count against 1272 cubed minus one.
+The first band starts at zero. Each shared edge belongs to the higher
+band and the last band includes the corner.
+
+Use natural cubic interpolation in log k for signed columns and log
+transfer in log k for strictly positive columns. Reject extrapolation.
+For density and dimensionless convergence use multiplicity times
+k^0.965 in the power sums. For the continuum longitudinal velocity
+norm use k^(0.965−2) because each velocity amplitude gains one inverse
+wavenumber. Common normalization factors cancel within a field.
+Report the RMS ratio, signed correlation, RMS difference relative to
+the second curve and the fraction of second-curve power at opposite
+signs. Compare coarse_fixed with fine and fine with fine_tighter.
+The first comparison includes changes in native transfer solutions
+and in interpolation. The held-out fine-node test isolates interpolation.
+
+The estimates assume common white noise in expectation and omit grid
+filters, discrete velocity operators, restrictions between levels and
+storage rounding. They do not measure realized powers or establish
+physical accuracy of the GR seeds. The archived 1272228 run predates
+the diagnostic. Only synthetic small cubes have tested the new path.
