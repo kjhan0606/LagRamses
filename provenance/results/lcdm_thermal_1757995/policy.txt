@@ -1,0 +1,1 @@
+Diagnostic of a known thermal failure. Adiabatic LCDM 29 updates, no pressure correction, no sources. No dumps or backups. noutput=1 aout=1.1 z=-0.09091 tout=1e100 foutput=fbackup=1e9. Zero reachable snapshot bytes. Reserve 128 MiB for diagnostics and 4 GiB for build.

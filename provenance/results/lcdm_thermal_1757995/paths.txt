@@ -1,0 +1,2 @@
+/gpfs/kjhan/RAR_QUMOND/runs/lcdm_thermal_from_1757779/minmod/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/lcdm_thermal_from_1757779/flat/run/effective.nml
