@@ -4,7 +4,31 @@ import numpy as np
 from ngc1744_disc import disc_offsets
 
 
-def light_maps(image, mask, centre, matrix, sky, edges, *, return_pixels=False):
+def withheld_sectors(angle, design, flux):
+    """Refit each estimator after removing a 45 degree wedge of observed pixels."""
+    sector = np.floor(np.mod(angle, 2*np.pi)*4/np.pi).astype(int) % 8
+    for k in range(8):
+        test = sector == k
+        train = ~test
+        row = dict(sector=k, train_pixels=int(train.sum()), test_pixels=int(test.sum()),
+                   status="empty", condition_number=None, measured_mJy=None,
+                   harmonic_bias_mJy=None, mean_bias_mJy=None,
+                   harmonic_mae_mJy_per_pixel=None, mean_mae_mJy_per_pixel=None)
+        if test.any():
+            row["measured_mJy"] = float(flux[test].sum())
+            coeff, _, rank, singular = np.linalg.lstsq(design[train],flux[train],rcond=None)
+            if rank != design.shape[1]:
+                row["status"] = "rank_deficient"
+            else:
+                row.update(status="paired", condition_number=float(singular[0]/singular[-1]))
+                for name, pred in (("harmonic",design[test] @ coeff),("mean",flux[train].mean())):
+                    residual = pred-flux[test]
+                    row[name+"_bias_mJy"] = float(residual.sum())
+                    row[name+"_mae_mJy_per_pixel"] = float(np.abs(residual).mean())
+        yield row
+
+
+def light_maps(image, mask, centre, matrix, sky, edges, *, return_pixels=False, validation=None):
     """Return pixel fluxes in mJy, keeping a common radial profile within each pair."""
     edges = np.asarray(edges, dtype=float)
     if (image.shape != mask.shape or edges[0] != 0 or not np.all(np.diff(edges) > 0)
@@ -51,6 +75,9 @@ def light_maps(image, mask, centre, matrix, sky, edges, *, return_pixels=False):
             maps[name+"_circular"][shell] = restored.mean()
             row[name+"_mJy"] = float(restored.sum())
             row[name+"_negative_mJy"] = float(-restored[restored < 0].sum())
+        if validation is not None:
+            for check in withheld_sectors(angle[use],design[use],observed):
+                validation.append(dict(inner_arcsec=float(lo), outer_arcsec=float(hi), **check))
         rows.append(row)
     if return_pixels:
         return maps, rows, np.stack(np.nonzero(inside)[::-1])

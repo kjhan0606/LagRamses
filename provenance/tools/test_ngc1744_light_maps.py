@@ -60,6 +60,39 @@ class LightMapTest(unittest.TestCase):
             for key in ("harmonic","mean","harmonic_circular","mean_circular"):
                 np.testing.assert_allclose(base[key]-pixel,refit[key],rtol=0,atol=1e-14)
 
+    def test_withheld_light(self):
+        checks = []
+        maps, rows = light_maps(self.image,self.mask,(50,50),self.matrix,.1,self.edges,
+                                validation=checks)
+        base, _ = self.run_maps()
+        for name in base:
+            np.testing.assert_array_equal(base[name],maps[name])
+        self.assertEqual(len(checks),8*len(rows))
+        for i,row in enumerate(rows):
+            group = checks[8*i:8*i+8]
+            self.assertEqual(sum(v["test_pixels"] for v in group),row["observed_pixels"])
+            self.assertAlmostEqual(sum(v["measured_mJy"] or 0 for v in group),row["observed_mJy"])
+        valid = [v for v in checks if v["status"]=="paired"]
+        self.assertLess(max(v["harmonic_mae_mJy_per_pixel"] for v in valid),1e-13)
+        self.assertGreater(max(v["mean_mae_mJy_per_pixel"] for v in valid),1e-4)
+
+    def test_no_leakage(self):
+        from ngc1744_light_maps import withheld_sectors
+        rng = np.random.default_rng(17)
+        design = rng.normal(size=(80,6))
+        flux = rng.normal(size=80)
+        angles = np.repeat((np.arange(8)+.5)*np.pi/4,10)
+        before = next(withheld_sectors(angles,design,flux))
+        flux[:10] += 2.
+        after = next(withheld_sectors(angles,design,flux))
+        for name in ("harmonic","mean"):
+            key = name+"_bias_mJy"
+            self.assertAlmostEqual(before[key]-after[key],20.)
+        sparse = list(withheld_sectors(angles[:10],design[:10],flux[:10]))
+        self.assertEqual(sparse[0]["status"],"rank_deficient")
+        self.assertIsNone(sparse[0]["mean_bias_mJy"])
+        self.assertEqual(sparse[1]["status"],"empty")
+
     def test_no_support(self):
         self.mask[self.r < 4] = True
         with self.assertRaises(ValueError):

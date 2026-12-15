@@ -621,3 +621,29 @@ FITS files in [the photometry manifest](results/ngc1744_public_inputs/photometry
 The standalone check reads only primary headers. The photometry runner
 also checks the input hashes and compares the mask and image WCS before
 measuring the light. The archived photometry run predates the new check.
+
+### Predicting light in withheld sectors
+
+The photometry runner writes P3_withheld.csv and HI_withheld.csv
+alongside the two unmodified stellar maps. For each centre and each
+4 arcsec shell, split the observed disc pixels into eight 45 degree
+sectors starting at the positive major axis and increasing towards
+the positive minor axis. Withhold one sector across the full shell
+width and fit the other observed pixels. Both the constant and harmonic
+fits exclude the original mask and the withheld pixels. The harmonic
+fit includes a radial slope and angular modes one and two.
+
+For paired rows the signed bias is predicted minus measured total
+flux in mJy on the withheld pixels. The mean absolute error in mJy
+per pixel detects cancellations in the signed sum. Combine pixel
+errors using test_pixels as weights. Report empty sectors and
+rank-deficient training sets separately. Neither supplies a zero error.
+The condition number describes the training design only.
+
+Every observed pixel enters one test sector per centre. Training
+sets overlap, the two centres reuse the same image, and adjacent
+sectors can share light through the point spread function. The
+comparison tests extrapolation into angular gaps on visible parts
+of the disc. It cannot measure the unobserved flux behind actual
+masks or establish the dynamical centre. Retain both restoration
+methods for the gravity calculation. Job 1748749 predates the test.

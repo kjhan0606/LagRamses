@@ -219,8 +219,13 @@ def measure(data, output):
                                  sky, sky_error, np.arange(0,209,16))
     checks = {}
     for name, origin in centres.items():
+        validation = []
         maps, shells, pixels = light_maps(image, mask, origin, linear.pixel_scale_matrix*3600,
-                                  sky, np.arange(0,209,4), return_pixels=True)
+                                  sky, np.arange(0,209,4), return_pixels=True, validation=validation)
+        with (output / f"{name}_withheld.csv").open("x", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=validation[0], lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(validation)
         maps["origin_in_hi_disc_arcsec"] = stellar_origin(origin, hi_pixel, linear.pixel_scale_matrix*3600)
         checks[name] = registration(header,hi,pixels,maps)
         np.savez_compressed(output / f"{name}_light.npz", **maps)
