@@ -1,0 +1,7 @@
+# Paper I measurements
+
+Grammar 1758730 at 9c16c238 read the two archived fixed-halo scans, the frozen DDO 52 model predictions, the published score and the fixed-angle reduction. The [script](../../tools/rar_paper1.py) computes the maxima of the archived bounds for the 0.05 dex selection and recomputes the DDO 52 bends from ring speeds. [Inputs](inputs.sha256) refer to the pinned tree. [Values](paper1.json) · [Figure](ddo52_ranking.pdf).
+
+For fixed predictions and covariance shape, scaling every ring standard error by a common factor b divides the distance by b. Matching the original full shape distance with the bend alone requires b equal to the square root of the retained squared fraction. The numerical upper estimates on the fraction give minimum precision gains of approximately 9.49 and 7.38 for independent errors in NGC 7793 and DDO 154. A 1 kpc exponential correlation changes the estimates to 4.00 and 4.85. The calculation holds the original full shape measurement fixed. Improving both measurements together leaves the ratio unchanged.
+
+The DDO 52 comparison uses a single three-ring bend. The nominal QUMOND and NFW predictions bracket the published central value. The absolute residual ranking reverses for the subsequent fixed-angle reduction at the same published pressure correction. The shift of 0.06330 dex exceeds the separation of 0.05391 dex. The 0.10105 dex error bar uses the published marginal speed errors under independence and does not quantify the uncertainty of the refit. Neither a second galaxy nor independent noise enters the refit.
