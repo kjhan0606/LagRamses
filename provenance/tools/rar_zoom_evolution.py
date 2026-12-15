@@ -98,10 +98,24 @@ def compare(coarser, finer, plan):
         pair = dict(stride=key[0],radii_kpc=list(key[1:]),state=state,
                     width_ratio_finer_to_coarser=(widths[1]/widths[0]).tolist(),
                     all_widths_decreased=bool(np.all(widths[1]<widths[0])))
+        # The halo census and the widest sampled native leaf constrain
+        # different scales. Keep lower-resolution controls in the report.
+        pair["sampling"] = {}
+        for label,census,local in zip(RUNS,(a,b),widths,strict=True):
+            count = census["apertures"][0]["finest_cdm_count"]
+            pair["sampling"][label] = dict(
+                finest_cdm_count=count,
+                maximum_width_kpc=float(local.max()),
+                radii_at_or_above_100pc_kpc=radius[idx[local>=.1]].tolist(),
+                meets_count_and_width=bool(count>=1_000_000 and local.max()<.1))
+        pair["matched_sampling"] = (all(x=="supported" for x in state.values())
+                                    and pair["all_widths_decreased"]
+                                    and all(x["meets_count_and_width"] for x in pair["sampling"].values()))
         if all(x=="supported" for x in state.values()):
             pair["cases"] = {k:changes(profiles(coarser,k,idx),profiles(finer,k,idx),w) for k in CASES}
         pairs.append(pair)
     return dict(plan=plan,pairs=pairs,union_count=len(pairs),common_count=len(l.keys() & r.keys()),
+                matched_sampling_count=sum(p["matched_sampling"] for p in pairs),
                 supported_count=sum("cases" in p for p in pairs),
                 census={k:report["resolution_audit"]["census"] for k,report in zip(RUNS,reports)},
                 selection_counts={k:s["counts"] for k,s in zip(RUNS,scans)},

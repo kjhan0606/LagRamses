@@ -76,3 +76,26 @@ class Evolution(unittest.TestCase):
         b["cases"]["base"]["source"]["mesh"] *= 2
         with self.assertRaisesRegex(ValueError,"reconstruction"):
             compare(a,b,p)
+
+    def test_separate_mass_and_spacing_limits(self):
+        a,b,p = inputs()
+        def evaluate():
+            result = compare(a,b,p)
+            row, = result["pairs"]
+            self.assertEqual(result["matched_sampling_count"],int(row["matched_sampling"]))
+            return row
+        row = evaluate()
+        self.assertFalse(row["matched_sampling"])
+        self.assertTrue(row["sampling"]["finer"]["meets_count_and_width"])
+        self.assertEqual(row["sampling"]["coarser"]["radii_at_or_above_100pc_kpc"],p["radii_kpc"])
+        a["native"]["max_width_kpc"] = [.09]*6
+        self.assertFalse(evaluate()["matched_sampling"])
+        census = a["resolution_audit"]["census"]
+        census["apertures"][0]["finest_cdm_count"] = 1_000_000
+        census["finest_cdm_target_met_inside_r200c"] = True
+        self.assertTrue(evaluate()["matched_sampling"])
+        b["native"]["max_width_kpc"][2] = .09
+        self.assertFalse(evaluate()["matched_sampling"])
+        b["native"]["max_width_kpc"][2] = .05
+        b["native"]["center_hits"][1] = 1
+        self.assertFalse(evaluate()["matched_sampling"])
