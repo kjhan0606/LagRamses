@@ -114,7 +114,7 @@ def summarize(log, allow_legacy=False, expected_redshift=None, levels=LEVELS):
     }
 
 
-def thermal_budget(log):
+def thermal_budget(log, *, levels=LEVELS):
     calls = []
     for line in log.splitlines():
         if not line.lstrip().startswith(THERMAL):
@@ -123,7 +123,7 @@ def thermal_budget(log):
                                  "cooling_rhs_cells", "nonfinite_cells"),
                            ("aexp", "time_code", "heating_rhs_code", "cooling_rhs_code",
                             "committed_energy_code", "energy_unit_erg"))
-        if (row["level"] not in LEVELS or row["aexp"] <= 0 or row["energy_unit_erg"] <= 0
+        if (row["level"] not in levels or row["aexp"] <= 0 or row["energy_unit_erg"] <= 0
                 or min(row["heating_rhs_code"], row["cooling_rhs_code"]) < 0
                 or row["heating_rhs_cells"] + row["cooling_rhs_cells"] + row["nonfinite_cells"] > row["leaf_updates"]):
             raise ValueError("Inconsistent cooling level summary")

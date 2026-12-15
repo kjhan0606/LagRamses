@@ -5,7 +5,7 @@ import math
 import re
 
 from lcdm_g434_density_floor_summary import parse_record, thermal_budget
-from lcdm_g434_metal_pair import base_energy_check, clocks, cooling_mesh
+from lcdm_g434_metal_pair import base_energy_check, clocks
 from lcdm_g434_stellar_start import deck, verify, thermal_difference
 
 PHASES=("before_stellar_transport","after_stellar_transport","before_cooling","after_cooling")
@@ -33,31 +33,60 @@ def census(log,count):
 
 
 def interval(calls,records,ticks,start_a):
-    """L8 and L9 span the full step, L10–12 use 2, 4 and 8 intervals."""
-    live=cooling_mesh(calls)
-    fine=[]
-    for c,r in zip(calls,records,strict=True):
-        level=c["level"]
+    """Consume postorder cooling calls. L12 may gain or lose an L13 pair."""
+    pos=nt=0
+    previous=None
+    live={}
+    if len(calls)!=len(records):
+        raise ValueError("Missing clock")
+
+    def visit(level):
+        nonlocal pos, nt, previous, start_a
+        if pos>=len(calls) or calls[pos]["level"]<level:
+            raise ValueError("Missing subcycle")
+        children=[]
+        if level<12 or (level==12 and calls[pos]["level"]==13):
+            children=[visit(level+1) for _ in range(1 if level==8 else 2)]
+        if pos>=len(calls):
+            raise ValueError("Missing parent")
+        c,r=calls[pos],records[pos]
+        pos+=1
         end,dt,sec=r["end"],r["dt"],r["seconds"]
-        if (r["level"]!=level or end!=c["time_code"] or dt<=0 or not 0<sec<r["endpoint_seconds"]
+        if (c["level"]!=level or r["level"]!=level or end!=c["time_code"] or dt<=0
+                or not 0<sec<r["endpoint_seconds"]
                 or not math.isclose(r["endpoint_seconds"],dt*c["aexp"]**2*HUBBLE_SECONDS,rel_tol=1e-12)):
             raise ValueError("Clock and thermal call differ")
-        if level==12:
-            t=ticks[len(fine)]
-            if (float(f"{dt:.3E}")!=float(t[2]) or float(f"{end-dt:.5E}")!=float(t[1])
-                    or (fine and abs(end-dt-fine[-1]["end"])>1e-12)
-                    or sec<=dt*HUBBLE_SECONDS*start_a**2):
-                raise ValueError("Incorrect fine interval")
-            start_a=c["aexp"]
-            fine.append(r)
-        else:
-            children=fine[-2**min(12-level,3):]
+        if children:
             if (end!=children[-1]["end"] or c["aexp"]!=start_a or any(
                     not math.isclose(r[key],math.fsum(v[key] for v in children),rel_tol=1e-11)
                     for key in ("dt","seconds"))):
-                raise ValueError("Parent duration differs from fine sum")
-    if float(f'{fine[-1]["end"]:.5E}')!=float(ticks[-1][1]):
+                raise ValueError("Parent duration differs from child sum")
+        else:
+            if nt>=len(ticks)-1:
+                raise ValueError("Missing fine tick")
+            t=ticks[nt]
+            if (float(f"{dt:.3E}")!=float(t[2]) or float(f"{end-dt:.5E}")!=float(t[1])
+                    or (previous is not None and abs(end-dt-previous)>1e-12)
+                    or sec<=dt*HUBBLE_SECONDS*start_a**2):
+                raise ValueError("Incorrect fine interval")
+            nt+=1
+            start_a=c["aexp"]
+            previous=end
+            live.clear()
+        live[level]=c["leaf_updates"]
+        return r
+
+    root=visit(8)
+    if pos!=len(calls) or nt+1!=len(ticks) or float(f'{root["end"]:.5E}')!=float(ticks[-1][1]):
         raise ValueError("Unsynchronized endpoint")
+    # Only the final descent is simultaneous. Earlier L13 patches may be gone.
+    cells=8**8
+    for level in range(8,max(live)+1):
+        if not 0<live[level]<=cells:
+            raise ValueError("Invalid synchronized leaf count")
+        cells=8*(cells-live[level])
+    if cells:
+        raise ValueError("Incomplete volume")
     return live
 
 
@@ -81,7 +110,7 @@ def balance(block,calls,live,initial):
                 energy=base_energy_check(state,calls,live[8]))
 
 
-def history(log,reference,count=3):
+def history(log,reference,count=3,*,allow_l13=False):
     if (re.search(r"ERROR:|FATAL:|Aborting|GRID_CAPACITY_FIXED|GRID_GROW|failed to converge|"
                   r"Too many iterations in solve_cooling|\*\*\* DIAG|\b(?:nan|inf(?:inity)?)\b|"
                   r"RAR_STELLAR_(?:BIRTH|COMMIT)_V1|Some grid are outside",log,re.I)
@@ -103,26 +132,34 @@ def history(log,reference,count=3):
         raise ValueError("NaN checks incomplete or failed")
     ticks=clocks(log)
     main=re.findall(r"Main step=\s*(\d+) mcons=\s*(\S+) econs=\s*(\S+) epot=\s*(\S+) ekin=\s*(\S+) eint=\s*(\S+)",log)
-    if (len(ticks)!=8*count+1 or [int(x[0]) for x in main]!=list(range(1,count+1))
+    if ([int(x[0]) for x in main]!=list(range(1,count+1))
             or any(not all(map(math.isfinite,map(float,x))) or float(x[-1])<=0 for x in main)):
         raise ValueError("Unexpected time evolution")
-    budget=thermal_budget(log)
+    budget=thermal_budget(log,levels=range(8,14 if allow_l13 else 13))
     records=[parse_record(line,("level",),("end","dt","seconds","endpoint_seconds"))
              for line in log.splitlines() if line.lstrip().startswith("[RAR_FRW_CLOCK]")]
-    if not budget or budget["nonfinite_updates"] or len(budget["calls"])!=len(records) or len(records)!=16*count:
+    if not budget or budget["nonfinite_updates"] or len(budget["calls"])!=len(records):
         raise ValueError("Thermal history missing or changed refinement regime")
     blocks=census(log,count)
     thermal_difference(budget["calls"][:16],reference["thermal"]["calls"])
     if blocks[0][2:]!=reference["inventory"]:
         raise ValueError("First coarse update differs from the verified startup")
+    ends=[i+1 for i,c in enumerate(budget["calls"]) if c["level"]==8]
+    if len(ends)!=count or ends[-1]!=len(records):
+        raise ValueError("Missing or trailing thermal calls")
     steps=[]
+    tick=0
     for k,block in enumerate(blocks):
-        group=slice(16*k,16*k+16)
+        group=slice(ends[k-1] if k else 0,ends[k])
         calls=budget["calls"][group]
         if any(c["step"]!=k for c in calls):
             raise ValueError("Wrong thermal epoch")
-        live=interval(calls,records[group],ticks[8*k:8*k+9],steps[-1]["aexp"] if k else .01*(1-1.e-7))
+        stop=tick+8+sum(c["level"]==13 for c in calls)//2
+        live=interval(calls,records[group],ticks[tick:stop+1],steps[-1]["aexp"] if k else .01*(1-1.e-7))
+        tick=stop
         steps.append(balance(block,calls,live,blocks[0][-1]))
+    if tick+1!=len(ticks):
+        raise ValueError("Trailing fine ticks")
     return dict(steps=steps,main=main,thermal=budget,proper_Myr=math.fsum(
         x["seconds"] for x in records if x["level"]==8)/(365.25*86400*1.e6))
 
