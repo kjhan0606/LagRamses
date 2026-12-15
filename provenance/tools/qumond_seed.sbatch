@@ -27,6 +27,14 @@ cmp "$0" <(git -C "$repo" show "$1:provenance/tools/qumond_seed.sbatch")
 )
 free=$(df -B1 --output=avail "$base"|tail -1)
 test "$free" -gt 2147483648
+args=()
+schedule="a=0.8 fixed QUMOND 2 steps each"
+cap=0.0000625
+if [[ $# == 2 && $2 == --dense ]]; then
+    args=(--dense)
+    schedule="a=0.4 compensated peak fixed QUMOND 8 steps each"
+    cap=0.00025
+elif [[ $# != 1 ]]; then exit 2; fi
 root=$base/runs/qumond_seed_$SLURM_JOB_ID
 mkdir "$root"
 cd "$root"
@@ -45,9 +53,9 @@ parent=$base/runs/qumond_popiii_1752604
 exe=$root/ramses_final3d
 grep -aFq RAR_QUMOND_SEED_V1 "$exe"
 python=/home/kjhan/miniconda3/bin/python
-"$python" -B provenance/tools/qumond_seed.py "$parent" > effective_namelist_paths.txt
+"$python" -B provenance/tools/qumond_seed.py "$parent" "${args[@]}" > effective_namelist_paths.txt
 sha256sum ssp/* ic*/ic_* */effective.nml */ic_sink "$exe" > inputs.sha256
-printf 'a=0.8 fixed QUMOND 2 steps each, noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1000000000, zero dumps and backups, dump bytes=0 free_bytes=%s\n' "$free" > output_policy.txt
+printf '%s, noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1000000000, zero dumps and backups, dump bytes=0 free_bytes=%s\n' "$schedule" "$free" > output_policy.txt
 cat output_policy.txt effective_namelist_paths.txt
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FALSE
 module purge
@@ -61,7 +69,7 @@ unset RAR_QUMOND_EMPTY_PIC RAR_QUMOND_COMPOSITE_REGRID RAR_NATIVE_SINK_CLOUD_WID
 unset RAR_QUMOND_COMPOSITE_OPERATOR RAR_QUMOND_COMPOSITE_SOLVER RAR_QUMOND_COMPOSITE_CONTINUUM
 export RAR_QUMOND_STELLAR_PIC=1 RAR_QUMOND_STELLAR_SOURCES=1 RAR_NATIVE_PARTICLE_ROLE=baryon
 export RAR_QUMOND_SINK_SOURCES=1 RAR_SINK_ACCRETION_LEDGER=1 RAR_AGN_COMMIT_LEDGER=1
-export RAR_GLOBAL_INVENTORY=1 RAR_COOLING_COMMIT_LEDGER=1 RAR_QUMOND_EVOLVE_DT=0.0000625
+export RAR_GLOBAL_INVENTORY=1 RAR_COOLING_COMMIT_LEDGER=1 RAR_QUMOND_EVOLVE_DT="$cap"
 export RAR_COOLING_FRW_INTEGRAL=1 RAR_COOLING_LEVEL_SUMMARY=1
 export RAR_STELLAR_BIRTH_LEDGER=1 RAR_STELLAR_COMMIT_LEDGER=1
 export PHASE0_STELLAR_ENRICHMENT=1 PHASE0_YIELD_TABLE="$root/ssp/phase0_yields.dat"
