@@ -40,7 +40,7 @@ def settings(template,branch):
     return "\n".join(out)+"\n"
 
 
-def reference(folder,branch):
+def reference(folder,branch,*,leaf_density=None):
     """Integrate original GRAFIC records over leaves before any gas kicks."""
     omega = {"lcdm":.315,"qumond":.0493017,"newtonian":.0493017}[branch]
     total = np.zeros(4)
@@ -69,12 +69,39 @@ def reference(folder,branch):
         delta = read("deltab")
         if delta.min()<=-.9:
             raise ValueError("Unexpected density floor")
+        if leaf_density is not None:
+            # GRAFIC planes are indexed z,y,x. Export centres are x,y,z.
+            leaf_density[lev] = (1.+delta.T)*header[-1]/header[5]
         gas = (1.+delta[use])*header[-1]/header[5]/n**3
         unit = header[7]*header[0]*n/header[4]
         fields = np.vstack([gas]+[gas*read("velb"+d)[use]/unit for d in "xyz"])
         total += fields.sum(axis=1)
         absolute += abs(fields).sum(axis=1)
     return total,absolute,1.-header[-1]/header[5]
+
+
+def initial_gas_pair(folder,q,n):
+    """Check each source address and the common first Poisson solution."""
+    if q.shape!=(4544,13) or n.shape!=q.shape or not np.isfinite([q,n]).all():
+        raise ValueError("Invalid initial composite fields")
+    np.testing.assert_array_equal(q[:,:8],n[:,:8])
+    density = {}
+    reference(folder,"qumond",leaf_density=density)
+    result = {}
+    for lev,field in density.items():
+        rows = q[q[:,1]==lev]
+        size = 2**lev
+        index = np.floor(rows[:,2:5]*size).astype(int)
+        np.testing.assert_array_equal(rows[:,2:5]*size,index+.5)
+        mask = np.zeros_like(field,dtype=bool)
+        mask[3*size//8:5*size//8,3*size//8:5*size//8,3*size//8:5*size//8] = True
+        ordered = index[np.lexsort(index.T[::-1])]
+        np.testing.assert_array_equal(ordered,np.argwhere(mask if lev==5 else ~mask))
+        expected = field[tuple(index.T)]
+        np.testing.assert_allclose(rows[:,6],expected,atol=0.,rtol=2.e-12,
+                                   err_msg="Initial gas density differs from GRAFIC")
+        result[str(lev)] = dict(leaves=len(rows),max_abs_error=float(np.max(abs(rows[:,6]-expected))))
+    return dict(density_by_level=result,identical_newtonian_potential=True)
 
 
 def verify(log,folder,branch):

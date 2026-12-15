@@ -4,7 +4,7 @@ import unittest
 
 import numpy as np
 from paired_parent_ic import store
-from paired_step_inventory import settings,verify
+from paired_step_inventory import initial_gas_pair,settings,verify
 
 
 class Inventory(unittest.TestCase):
@@ -47,3 +47,40 @@ class Inventory(unittest.TestCase):
                 for bad in ("",row("begin",0,a,count=4608),row("begin",0,a,sign=-1)):
                     with self.assertRaises(ValueError):
                         verify(bad+rest,root,branch)
+
+    def test_shared_source_permutation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            blocks = []
+            for lev in (4,5):
+                path = root/f"ic{lev}"
+                path.mkdir()
+                size = 2**lev
+                z,y,x = np.indices((size,)*3)
+                delta = (x+3*y+7*z)/2048
+                region = np.zeros_like(delta,dtype=bool)
+                lo,hi = 3*size//8,5*size//8
+                region[lo:hi,lo:hi,lo:hi] = True
+                zero = np.zeros_like(delta)
+                store(path/"ic_refmap",region if lev==4 else zero,.0493017)
+                store(path/"ic_deltab",delta,.0493017)
+                for axis in "xyz":
+                    store(path/("ic_velb"+axis),zero,.0493017)
+                use = region if lev==5 else ~region
+                rows = np.zeros((use.sum(),13))
+                rows[:,1] = lev
+                rows[:,2:5] = (np.column_stack([x[use],y[use],z[use]])+.5)/size
+                rows[:,6] = 1+delta[use]
+                blocks.append(rows)
+            q = np.vstack(blocks)
+            np.random.default_rng(31).shuffle(q)
+            n = q.copy()
+            q[:,8] = 1
+            check = initial_gas_pair(root,q,n)
+            self.assertEqual(check["density_by_level"]["5"]["leaves"],512)
+            n[0,7] += 1.e-8
+            with self.assertRaises(AssertionError):
+                initial_gas_pair(root,q,n)
+            q[:,[2,4]] = q[:,[4,2]]
+            with self.assertRaisesRegex(AssertionError,"differs from GRAFIC"):
+                initial_gas_pair(root,q,q.copy())

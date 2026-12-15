@@ -7,7 +7,7 @@ import sys
 
 import numpy as np
 
-from paired_step_inventory import reference,settings,verify
+from paired_step_inventory import initial_gas_pair,reference,settings,verify
 
 CASES = ("lcdm","newtonian","qumond")
 
@@ -96,7 +96,7 @@ def summarize(root):
             audit,states[branch],ends[branch] = check_case(alias,1,.02,external_y=0.,parent=geometry)
             result[branch]["gas_step"] = audit
     q,n = states["qumond"],states["newtonian"]
-    np.testing.assert_array_equal(q[0][:,:7],n[0][:,:7])
+    result["initial_gas_pair"] = initial_gas_pair(root/"qumond",q[0],n[0])
     np.testing.assert_array_equal(result["qumond"]["gas_step"]["a"],result["newtonian"]["gas_step"]["a"])
     from paired_initial_force import compare
     epoch = result["lcdm"]["records"][0]["a"]

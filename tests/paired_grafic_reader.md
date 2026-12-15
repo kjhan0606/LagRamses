@@ -209,3 +209,18 @@ These are measurements without a calibrated fine-level acceptance
 threshold. A harmonic error from the coarse boundary can leave the
 interior Laplacian unchanged. Neither this check nor the force stencil
 establishes AMR boundary accuracy or QUMOND convergence.
+
+### Shared gas source at the initial epoch
+
+The initial_gas_pair report compares the two baryon-only exports through
+the first Newtonian potential, including cell IDs, geometry and gas density.
+The single-rank initial solves use identical sources and zero initial
+guesses. Their exported Newtonian potentials must agree exactly. The
+second potential, phantom density and final forces may differ.
+
+Read ic_deltab directly in GRAFIC plane order (z,y,x) and compare the
+converted gas density to the source at each physical cell centre with
+relative tolerance 2e-12. Check 4032 coarse leaves and 512 fine leaves
+separately. A shared axis exchange preserves integrated mass and equality
+between the two runs while failing this spatial test. This check does
+not constrain subsequent density evolution or the distinct LCDM source.
