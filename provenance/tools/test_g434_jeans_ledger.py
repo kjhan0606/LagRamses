@@ -89,12 +89,14 @@ class Ledger(unittest.TestCase):
                 if patch=="thermal":
                     line,result = run("1")
                     self.assertEqual([result],run("0"))
+                    self.assertEqual(len(result.split()),9)
+                    self.assertEqual(len(line.split()),12)
                     for measured,target in zip(map(float,result.split()[1:]),
-                            [-2.,2.,.5,cap,3.,1.125,20001.,.25],strict=True):
+                            [-2.,2.,.5,cap,3.,1.125,20001.,.25]):
                         self.assertAlmostEqual(measured,target)
                     self.assertEqual(line.split()[4:6],["3","1"])
                     for measured,target in zip(map(float,line.split()[6:]),
-                            [.25,0,1.875/8,0,(200-cap)/8,(20000-cap**2/2)/8],strict=True):
+                            [.25,0,1.875/8,0,(200-cap)/8,(20000-cap**2/2)/8]):
                         self.assertAlmostEqual(measured,target,places=10)
                     continue
                 self.assertEqual(run("0"),[original])
