@@ -439,6 +439,13 @@ nstep_coarse = 3
         self.assertEqual(census["apertures"][0]["finest_cdm_count"],8)
         self.assertEqual([r["coarser_cdm_count"] for r in audit["rings"]],[0,0,7,7])
         self.assertGreater(out["cases"]["fine"]["coarse_cdm"]["max_abs_inward_m_s2"][0],0.)
+        kwargs = dict(ic_reader=reader,r200c_kpc=1.,aexp=1.,half_height=.3)
+        with self.assertRaisesRegex(ValueError,"own disc annulus"):
+            compare(*args,annulus_edges=[0.,.3,.6,.7,1.1],**kwargs)
+        local = compare(*args,annulus_edges=[0.,.3,.6,.9,1.1],**kwargs)
+        disc = local["resolution_audit"]["census"]["disc_annuli"]
+        self.assertEqual([r["coarser_cdm_count"] for r in disc["rings"]],[0,0,7,0])
+        self.assertEqual(local["cases"],out["cases"])
         plain = compare(*args)
         self.assertNotIn("resolution_audit",plain)
         for key,case in out["cases"].items():

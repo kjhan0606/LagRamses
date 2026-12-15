@@ -139,3 +139,41 @@ class Evolution(unittest.TestCase):
         gaps = row["rar_bends"]["qumond_minus_control"]
         self.assertEqual(gaps["halo_without_coarse"],dict(unavailable=["finer_wide"]))
         self.assertIn("ring_range_dex",gaps["halo"])
+
+    def test_local_census_and_nonlocal_response(self):
+        a,b,p = inputs()
+        edges = [.7,1.2,1.7,2.4,3.5,5.,7.]
+        for j,report in enumerate((a,b)):
+            rings = [dict(inner_kpc=lo,outer_kpc=hi,coarser_cdm_count=0,
+                          coarser_fraction_of_cdm_mass=0. if i else None,
+                          gas_marker=dict(above_cut_mass_fraction=.25+.25*j))
+                     for i,(lo,hi) in enumerate(zip(edges,edges[1:]))]
+            report["resolution_audit"]["census"]["disc_annuli"] = dict(
+                normal=[0,0,1],half_height_kpc=.3,rings=rings,birth_mask=dict(cut=.5))
+        case = b["cases"]["wide"]
+        retained = case["fields"]["halo"]["median_m_s2"].copy()
+        retained[4] *= 10**(-.02)
+        case["coarse_cdm"]["baryons_plus_finest_cdm"] = dict(median_m_s2=retained)
+        b["resolution_audit"]["rings"][4]["full_minus_retained_log_force_dex"]["wide"] = .02
+        out = compare(a,b,p)
+        json.dumps(out,allow_nan=False)
+        rings = out["disc_comparison"]["rings"]
+        self.assertIsNone(rings[0]["coarse_mass_fraction_change"])
+        self.assertEqual(rings[4]["coarse_mass_fraction_change"],0.)
+        self.assertEqual(rings[4]["above_cut_mass_fraction_change"],.25)
+        pair, = out["pairs"]
+        self.assertEqual(pair["disc_indices"],list(range(6)))
+        diff = pair["coarse_removal_response"]["wide"]
+        self.assertGreater(diff["change_dex"],0)
+        self.assertAlmostEqual(diff["change_dex"],diff["ring_changes_dex"][4])
+        self.assertAlmostEqual(diff["change_dex"],diff["absolute_sum_dex"])
+        disc = b["resolution_audit"]["census"]["disc_annuli"]
+        disc["birth_mask"]["cut"] = .6
+        self.assertNotIn("above_cut_mass_fraction_change",compare(a,b,p)["disc_comparison"]["rings"][4])
+        disc["half_height_kpc"] = .4
+        with self.assertRaisesRegex(ValueError,"apertures"):
+            compare(a,b,p)
+        disc["half_height_kpc"] = .3
+        b["resolution_audit"]["rings"][0]["full_minus_retained_log_force_dex"]["base"] = .01
+        with self.assertRaisesRegex(ValueError,"ring force shift"):
+            compare(a,b,p)

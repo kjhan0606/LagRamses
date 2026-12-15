@@ -2448,3 +2448,30 @@ the two fields in any inference. Save the maximum absolute errors over
 annuli and layers in compiled_face_max_error_m_s2 by model, order and
 face (inner, outer, bottom, top). No extra snapshot pass is needed.
 The check concerns the uniform reference grid only.
+
+### Local disc inventory and the response to removing coarse CDM
+
+For both evolved cutouts, give rar_zoom_cutout_compare.py the same
+--annulus-edges-kpc and --half-height-kpc with the IC reader and
+catalogue arguments. Specify one half-open annulus per force radius.
+Optionally supply each run's --birth-log for the gas marker census.
+The annuli use each disc's force normal. The existing spherical
+apertures remain cumulative. The mass threshold for the halo continues
+to use R200c.
+
+In rar_zoom_evolution.py, disc_comparison.rings joins the two annular
+inventories to the force responses by radius. Changes are finer minus
+coarser. Empty particle bins have undefined coarse mass fractions.
+Compare gas mass above the tracer cut only for matching cuts. This
+quantity deliberately omits the level cut, which may vary between runs.
+The inventories never change which pairs enter the force comparison.
+
+For each supported pair and reconstruction, removing coarse particles
+changes the QUMOND minus halo contrast by the weighted sum of
+log10(g_full/g_retained) at the six radii. Check every input shift against
+the stored accelerations and the sum against the two model contrasts.
+coarse_removal_response gives the change in that sum across resolutions,
+its signed ring contributions and their absolute sum. A zero local count
+allows a nonzero force response from particles elsewhere in the cutout.
+The removal holds the evolved baryons fixed. It cannot undo dynamical
+effects of coarse particles during galaxy formation.

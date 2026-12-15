@@ -243,10 +243,19 @@ def resolution_audit(cases, census):
 
 
 def compare(snapshot, center, level, mesh, radii, normal, major, *, view=None, planned_view=None, force_heights=None,
-            ic_reader=None, r200c_kpc=None, aexp=None):
+            ic_reader=None, r200c_kpc=None, aexp=None, annulus_edges=None,
+            half_height=None, birth_log=None):
     audit = (ic_reader, r200c_kpc, aexp)
     if any(x is None for x in audit) and not all(x is None for x in audit):
         raise ValueError("Specify IC reader, catalogue R200c and epoch together")
+    annuli = annulus_edges is not None or half_height is not None or birth_log is not None
+    if annuli:
+        if ic_reader is None or half_height is None or annulus_edges is None:
+            raise ValueError("Disc audit requires IC reader, annulus edges and half height")
+        edges = np.asarray(annulus_edges,float)
+        if (edges.shape != (len(radii)+1,) or not np.all(edges[:-1]<=radii)
+                or not np.all(radii<edges[1:])):
+            raise ValueError("Each force radius must lie in its own disc annulus")
     if mesh*2 > 2**level or level >= 22 or len(radii) < 3:
         raise ValueError("Need three rings and space for a double-width and a finer cutout")
     if planned_view is not None and (view is not None or "beam_cov_kpc2" not in planned_view):
@@ -289,7 +298,9 @@ def compare(snapshot, center, level, mesh, radii, normal, major, *, view=None, p
         from lcdm_zoom_halo_particles import initial_classes, inventory
         finest = initial_classes(ic_reader)[-1][-1]
         census = inventory(snapshot,center,r200c_kpc,aexp,finest,
-                           science_radii_kpc=radii,ic_reader=ic_reader)
+                           science_radii_kpc=radii,ic_reader=ic_reader,
+                           annulus_edges_kpc=annulus_edges,disc_normal=normal if annuli else None,
+                           half_height_kpc=half_height,birth_log=birth_log)
     cases = {}
     for key, lev, n in (("base", level, mesh), ("wide", level, 2*mesh), ("fine", level+1, 2*mesh)):
         # Release both source cubes before constructing the next pair.
@@ -398,11 +409,15 @@ if __name__ == "__main__":
     cli.add_argument("--ic-reader",type=Path)
     cli.add_argument("--r200c-kpc",type=float)
     cli.add_argument("--aexp",type=float)
+    cli.add_argument("--annulus-edges-kpc",type=float,nargs="+")
+    cli.add_argument("--half-height-kpc",type=float)
+    cli.add_argument("--birth-log",type=Path)
     args = cli.parse_args()
     if args.output.exists():
         raise FileExistsError(args.output)
     data = compare(args.snapshot, args.center, args.level, args.mesh, args.radii_kpc, args.normal, args.major,
-                   force_heights=args.force_heights_kpc,
+                   force_heights=args.force_heights_kpc,annulus_edges=args.annulus_edges_kpc,
+                   half_height=args.half_height_kpc,birth_log=args.birth_log,
                    ic_reader=args.ic_reader,r200c_kpc=args.r200c_kpc,aexp=args.aexp,
                    planned_view=json.loads(args.planned_view.read_text()) if args.planned_view else None,
                    view=json.loads(args.gas_view.read_text()) if args.gas_view else None)

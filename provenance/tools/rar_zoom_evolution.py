@@ -101,6 +101,79 @@ def residual_comparison(solutions, w):
                 qumond_minus_control={k:bend_range(v,w) for k,v in gaps.items()})
 
 
+def disc_comparison(reports,radius):
+    """Keep the local mass census separate from the nonlocal force response."""
+    discs = [x["resolution_audit"]["census"].get("disc_annuli") for x in reports]
+    if all(d is None for d in discs):
+        return None
+    if any(d is None or len(d["rings"])!=len(radius) for d in discs):
+        raise ValueError("Need a disc annulus per radius in both runs")
+    def geometry(d):
+        return d["half_height_kpc"],[(row["inner_kpc"],row["outer_kpc"]) for row in d["rings"]]
+    height,bounds = geometry(discs[0])
+    if (geometry(discs[1])!=(height,bounds) or not 0<height<np.inf
+            or any(not 0<=lo<=r<hi<np.inf for r,(lo,hi) in zip(radius,bounds))
+            or any(a[1]!=b[0] for a,b in zip(bounds,bounds[1:]))):
+        raise ValueError("Mismatched disc apertures")
+    for d,report in zip(discs,reports):
+        if any(not np.allclose(d["normal"],report["cases"][k]["disc_normal"],rtol=0,atol=1.e-12)
+               for k in CASES):
+            raise ValueError("Particle and gravity disc frames differ")
+    masks = [d.get("birth_mask") for d in discs]
+    same_cut = all(m is not None for m in masks) and masks[0]["cut"]==masks[1]["cut"]
+    def delta(old,new,key):
+        x,y = old[key],new[key]
+        return None if x is None or y is None else y-x
+
+    rows = []
+    for i,r in enumerate(radius):
+        row = dict(radius_kpc=float(r))
+        for name,d,report in zip(RUNS,discs,reports):
+            aperture = d["rings"][i]
+            audit = report["resolution_audit"]["rings"][i]
+            if audit["radius_physical_kpc"]!=r:
+                raise ValueError("Unmatched force radius")
+            shifts = audit["full_minus_retained_log_force_dex"]
+            for k in CASES:
+                case = report["cases"][k]
+                full = case["fields"]["halo"]["median_m_s2"][i]
+                kept = case["coarse_cdm"]["baryons_plus_finest_cdm"]["median_m_s2"][i]
+                if not np.isfinite([full,kept]).all():
+                    raise ValueError("Invalid CDM force")
+                if min(full,kept)<=0:
+                    if shifts[k] is not None:
+                        raise ValueError("Unexpected shift for nonpositive force")
+                elif shifts[k] is None or not np.isclose(shifts[k],np.log10(full)-np.log10(kept),
+                                                          rtol=1.e-10,atol=1.e-12):
+                    raise ValueError("Inconsistent ring force shift")
+            row[name] = dict(annulus=aperture,full_minus_retained_dex=shifts)
+        old,new = [d["rings"][i] for d in discs]
+        row["coarse_mass_fraction_change"] = delta(old,new,"coarser_fraction_of_cdm_mass")
+        if same_cut:
+            row["above_cut_mass_fraction_change"] = delta(
+                old["gas_marker"],new["gas_marker"],"above_cut_mass_fraction")
+        rows.append(row)
+    return dict(half_height_kpc=height,common_marker_cut=same_cut,rings=rows)
+
+
+def removal_response(rows,idx,w,case,comparison):
+    """Signed change in Q minus halo gap when coarse particles are removed."""
+    shifts = [[rows[i][run]["full_minus_retained_dex"][case] for i in idx] for run in RUNS]
+    if any(None in x for x in shifts):
+        return None
+    weighted = np.asarray(shifts)*w
+    total = weighted.sum(axis=1)
+    gaps = comparison["qumond_minus_control"]
+    if gaps["halo"] is None or gaps["halo_without_coarse"] is None:
+        raise ValueError("Inconsistent coarse force availability")
+    expected = [gaps["halo_without_coarse"][run+"_dex"]-gaps["halo"][run+"_dex"] for run in RUNS]
+    np.testing.assert_allclose(total,expected,atol=1.e-12,rtol=1.e-10)
+    delta = weighted[1]-weighted[0]
+    return dict(coarser_dex=float(total[0]),finer_dex=float(total[1]),
+                change_dex=float(delta.sum()),ring_changes_dex=delta.tolist(),
+                absolute_sum_dex=float(abs(delta).sum()))
+
+
 def compare(coarser, finer, plan):
     reports = (coarser,finer)
     if any(not isinstance(plan[k],str) or not plan[k].strip()
@@ -124,6 +197,7 @@ def compare(coarser, finer, plan):
         return {(p["stride"],*p["inner_kpc"],*p["outer_kpc"]):p for p in scan["pairs"]}
     l,r = map(index,scans)
     radius = np.asarray(plan["radii_kpc"])
+    disc = disc_comparison(reports,radius)
     pairs = []
     for key in sorted(l.keys() | r.keys()):
         row = l.get(key) or r[key]
@@ -157,8 +231,12 @@ def compare(coarser, finer, plan):
                       for label,report in zip(RUNS,reports,strict=True) for k in CASES}
             pair["cases"] = {k:changes(fields["coarser_"+k],fields["finer_"+k],w) for k in CASES}
             pair["rar_bends"] = residual_comparison(fields,w)
+            if disc is not None:
+                pair["disc_indices"] = idx.tolist()
+                pair["coarse_removal_response"] = {
+                    k:removal_response(disc["rings"],idx,w,k,pair["cases"][k]) for k in CASES}
         pairs.append(pair)
-    return dict(plan=plan,pairs=pairs,union_count=len(pairs),common_count=len(l.keys() & r.keys()),
+    return dict(plan=plan,disc_comparison=disc,pairs=pairs,union_count=len(pairs),common_count=len(l.keys() & r.keys()),
                 matched_sampling_count=sum(p["matched_sampling"] for p in pairs),
                 supported_count=sum("cases" in p for p in pairs),
                 census={k:report["resolution_audit"]["census"] for k,report in zip(RUNS,reports)},
