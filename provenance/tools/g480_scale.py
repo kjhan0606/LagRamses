@@ -13,20 +13,25 @@ def restrict(a, level):
     return a.reshape(-1,q,r,q,r,q,r,3).mean(axis=(2,4,6)).reshape(-1,q**3,3)
 
 
-def vector(x, y):
+def vector(x, y, same_units=True):
     x,y = x.reshape(-1,3),y.reshape(-1,3)
     assert x.shape==y.shape and np.isfinite(x).all() and np.isfinite(y).all()
-    bulk = (y-x).mean(axis=0)
     a,b = x-x.mean(axis=0),y-y.mean(axis=0)
     power = np.sum(a*a)
     gain = np.sum(a*b)/power
     corr = np.sum(a*b)/np.sqrt(power*np.sum(b*b))
     residual = np.sum((b-gain*a)**2)/power
+    fit = np.linalg.norm(b-gain*a)/np.linalg.norm(b)
+    np.testing.assert_allclose(fit**2+corr**2,1,atol=1.e-12,rtol=0)
+    if not same_units:
+        return dict(alignment=corr,gain=gain,fitted_fractional_rms=fit,
+                    internal_relative_rms=None,after_gain=None,bulk_change=None)
+    bulk = (y-x).mean(axis=0)
     rel2 = np.sum((b-a)**2)/power
     bulk2 = len(a)*(bulk@bulk)/power
     np.testing.assert_allclose(rel2,(gain-1)**2+residual,rtol=1.e-10,atol=1.e-18)
     np.testing.assert_allclose(rel2+bulk2,np.sum((y-x)**2)/power,rtol=1.e-10,atol=1.e-18)
-    return dict(alignment=corr,gain=gain,internal_relative_rms=np.sqrt(rel2),
+    return dict(alignment=corr,gain=gain,fitted_fractional_rms=fit,internal_relative_rms=np.sqrt(rel2),
                 after_gain=np.sqrt(residual),bulk_change=np.sqrt(bulk2))
 
 
@@ -37,12 +42,17 @@ def shear(x):
     s = .5*(d+d.transpose(0,2,1))
     return s-np.eye(3)[None]*np.trace(s,axis1=1,axis2=2)[:,None,None]/3
 
-def tensors(a,b):
+
+def tensors(a,b,same_units=True):
     norm = np.sum(a*a)
     gain = np.sum(a*b)/norm
-    return dict(alignment=np.sum(a*b)/np.sqrt(norm*np.sum(b*b)),
-                gain=gain,relative_rms=np.linalg.norm(a-b)/np.sqrt(norm),
-                after_gain=np.linalg.norm(b-gain*a)/np.sqrt(norm))
+    corr = np.sum(a*b)/np.sqrt(norm*np.sum(b*b))
+    residual = np.linalg.norm(b-gain*a)
+    fit = residual/np.linalg.norm(b)
+    np.testing.assert_allclose(fit**2+corr**2,1,atol=1.e-12,rtol=0)
+    return dict(alignment=corr,gain=gain,fitted_fractional_rms=fit,
+                relative_rms=np.linalg.norm(a-b)/np.sqrt(norm) if same_units else None,
+                after_gain=residual/np.sqrt(norm) if same_units else None)
 
 
 def analytic():
@@ -58,6 +68,8 @@ def analytic():
     np.testing.assert_allclose([values[k] for k in ('alignment','gain','internal_relative_rms','after_gain')],
                                [1,2,1,0],atol=1.e-13)
     assert tensors(shear(f),-shear(f))['alignment']==-1
+    assert vector(f,2*f,False)['internal_relative_rms'] is None
+    assert tensors(shear(f),2*shear(f),False)['fitted_fractional_rms']==0
 
 
 def run(members,low,high=None):
@@ -73,13 +85,14 @@ def run(members,low,high=None):
                       ('force11_to_force12',a[:,:,3:6],b[:,:,3:6]),
                       ('velocity11_to_velocity12',a[:,:,7:],b[:,:,7:])])
     for label,x,y in pairs:
+        same_units = '_to_force' not in label or label.startswith('force')
         sx,sy = shear(x),shear(y)
         for region,take in regions.items():
-            gradients.append(dict(pair=label,region=region,parents=take.sum(),**tensors(sx[take],sy[take])))
+            gradients.append(dict(pair=label,region=region,parents=take.sum(),**tensors(sx[take],sy[take],same_units)))
         for lev in (8,9,10):
             xx,yy = restrict(x,lev),restrict(y,lev)
             for region,take in regions.items():
-                vectors.append(dict(pair=label,region=region,level=lev,**vector(xx[take],yy[take])))
+                vectors.append(dict(pair=label,region=region,level=lev,**vector(xx[take],yy[take],same_units)))
     write(Path('vectors.csv'),vectors)
     write(Path('shear.csv'),gradients)
 
