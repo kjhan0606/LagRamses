@@ -1,0 +1,11 @@
+id,cfg,origin,mid,inner,middle,outer,resolved,complete
+J0031-22,r05_t00,survey,72,11,11,7,1,0
+J0031-22,r05_t00,survey,88,11,11,0,1,0
+J0031-22,r05_t00,centre,72,11,11,7,1,0
+J0031-22,r05_t00,centre,88,11,11,1,1,0
+J1106-14,r05_t00,survey,72,11,11,9,1,0
+J1106-14,r05_t00,centre,72,11,5,3,1,0
+id,mid,resolved,complete,accepted
+J0031-22,72,2,0,0
+J0031-22,88,2,0,0
+J1106-14,72,2,0,0
