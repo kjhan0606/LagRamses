@@ -5,9 +5,10 @@ from pathlib import Path
 from shutil import copytree
 from lcdm_g434_seed_pair import add_bondi
 
-if sys.argv[2:] not in ([],["--dense"]):
+if sys.argv[2:] not in ([],["--dense"],["--regrid"]):
     raise ValueError("Unknown seed fixture")
 dense = bool(sys.argv[2:])
+regrid = sys.argv[2:]==["--regrid"]
 steps = 8 if dense else 2
 parent=Path(sys.argv[1])
 copytree(parent/"ssp","ssp")
@@ -42,6 +43,14 @@ for old,new in (("nstepmax=7",f"nstepmax={steps}"),("sink=.false.","sink=.true.\
     if text.count(old)!=1:
         raise ValueError(old)
     text=text.replace(old,new)
+if regrid:
+    for old,new in (("ic_refmap_fixed=.true.","ic_refmap_fixed=.false."),
+                    ("m_refine=5*-1.","m_refine=60.,7.02,3*-1."),
+                    ("ngridtot=15000","ngridtot=15000\n ngridmax_auto=.false.")):
+        if text.count(old)!=1:
+            raise ValueError(old)
+        text=text.replace(old,new)
+fixed=".false." if regrid else ".true."
 for mode in ("off","on"):
     path=Path(mode).resolve()/"effective.nml"
     path.parent.mkdir()
@@ -50,7 +59,7 @@ for mode in ("off","on"):
     lines=[line.strip() for line in path.read_text().splitlines()]
     for key in f"""nstepmax={steps} noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000
         use_mond=.true. cosmo=.true. pic=.true. hydro=.true. poisson=.true. use_fftw=.true.
-        levelmin=3 levelmax=5 ic_refmap_fixed=.true. nsubcycle=3*1 abort_on_mg_nonconvergence=.true.
+        levelmin=3 levelmax=5 ic_refmap_fixed={fixed} nsubcycle=3*1 abort_on_mg_nonconvergence=.true.
         cooling=.true. metal=.true. eps_star=0.3 n_star=0.01 m_star=0.1 gamma=1.6666666666666667 rt=.false. dust_mass_enabled=.false.
         sink=.true. create_sinks=.false. bondi=.true. g_ext_mond=0.,0.,0.""".split():
         if lines.count(key)!=1:

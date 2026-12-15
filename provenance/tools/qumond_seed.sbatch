@@ -12,13 +12,13 @@ umask 077
 ulimit -c 0
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
-build=$base/builds/g434_birth_1753006
+build=$base/builds/g434_birth_1753138
 test "$(git -C "$repo" rev-parse --verify "$1^{commit}")" = "$1"
 cmp "$0" <(git -C "$repo" show "$1:provenance/tools/qumond_seed.sbatch")
 (
     cd "$build"
     grep -Fxq G434_BIRTH_BUILD_COMPLETE COMPLETE
-    grep -Fxq source=7b4802f0f0c866580970bf3cbb5db4a3f9d59c4f revisions.txt
+    grep -Fxq source=7edbfae676e9c3ef4f22be7397598b9edf57918d revisions.txt
     grep -Fxq popiii=1 revisions.txt
     grep -Fxq adaptive=1 revisions.txt
     sha256sum PAYLOAD.sha256
@@ -33,6 +33,10 @@ cap=0.0000625
 if [[ $# == 2 && $2 == --dense ]]; then
     args=(--dense)
     schedule="a=0.4 compensated peak fixed QUMOND 8 steps each"
+    cap=0.00025
+elif [[ $# == 2 && $2 == --regrid ]]; then
+    args=(--regrid)
+    schedule="a=0.4 compensated peak gas mass refinement L3-5 QUMOND 8 steps each"
     cap=0.00025
 elif [[ $# != 1 ]]; then exit 2; fi
 root=$base/runs/qumond_seed_$SLURM_JOB_ID
@@ -67,6 +71,13 @@ export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMP
 export RAR_QUMOND_COMPOSITE_EXPORT=1 RAR_QUMOND_GRAVITY_KICKS=1
 unset RAR_QUMOND_EMPTY_PIC RAR_QUMOND_COMPOSITE_REGRID RAR_NATIVE_SINK_CLOUD_WIDTH RAR_NATIVE_PARTICLE_CLOUD_WIDTH
 unset RAR_QUMOND_COMPOSITE_OPERATOR RAR_QUMOND_COMPOSITE_SOLVER RAR_QUMOND_COMPOSITE_CONTINUUM
+if [[ ${2:-} == --regrid ]]; then
+    export RAR_QUMOND_COMPOSITE_REGRID=1
+    for name in off on; do
+        grep -Fxq " ngridmax_auto=.false." "$name/effective.nml"
+        grep -Fxq " m_refine=60.,7.02,3*-1." "$name/effective.nml"
+    done
+fi
 export RAR_QUMOND_STELLAR_PIC=1 RAR_QUMOND_STELLAR_SOURCES=1 RAR_NATIVE_PARTICLE_ROLE=baryon
 export RAR_QUMOND_SINK_SOURCES=1 RAR_SINK_ACCRETION_LEDGER=1 RAR_AGN_COMMIT_LEDGER=1
 export RAR_GLOBAL_INVENTORY=1 RAR_COOLING_COMMIT_LEDGER=1 RAR_QUMOND_EVOLVE_DT="$cap"
