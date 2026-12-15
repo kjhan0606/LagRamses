@@ -68,7 +68,7 @@ def diagnostic(log, a, time, branch, dt, *, base=4):
 
 def restrict_initial(ic, base):
     """Average leaf densities onto the common 16^3 output grid."""
-    if base not in (4,5,6):
+    if base not in (4,5,6,7):
         raise ValueError("Unsupported AMR pair")
     m = 2**base
     n = m//4
@@ -121,7 +121,7 @@ def load(folder,branch,n,dt,*,base=4,targets=None):
     rho=raw[:,9:].reshape(n+1,16,16,16).transpose(0,3,2,1)
     masses=rho.mean(axis=(1,2,3))
     logged=np.array([r["gas"][0] for r in begins])
-    if base==6:
+    if base in (6,7):
         # The independent leaf record at initialization permits a compensated
         # sum without changing the comparison tolerance or any later entry.
         leaves=np.fromfile(run/"entropy.bin",dtype="<f8").reshape(-1,5)

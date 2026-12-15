@@ -8,7 +8,7 @@ import paired_growth as growth
 
 
 def ledger(log, n, limited, *, base=4):
-    if base not in (4,5,6):
+    if base not in (4,5,6,7):
         raise ValueError("Unsupported AMR pair")
     levels = (base,base+1)
     factor = 8**(base-4)

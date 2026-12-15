@@ -18,17 +18,29 @@ test "$(git -C "$repo" rev-parse --verify "$rev^{commit}")" = "$rev"
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/paired_fft_run.sbatch")
 root=${2:?stage}
 digest=${3:?stage checksum}
-[[ $root =~ ^/gpfs/kjhan/RAR_QUMOND/runs/paired_fft_[0-9]+_[a-f0-9]{8}$ && $digest =~ ^[0-9a-f]{64}$ ]]
+[[ $root =~ ^/gpfs/kjhan/RAR_QUMOND/runs/paired_fft(128)?_[0-9]+_[a-f0-9]{8}$ && $digest =~ ^[0-9a-f]{64}$ ]]
 cd "$root"
 echo "$digest  stage.sha256" |sha256sum -c --status
 sha256sum -c --status stage.sha256 parents.sha256
 test "$(cat revision.txt)" = "$rev"
-parent=$base/runs/paired_dense_1760211
-(cd "$parent";sha256sum --status -c fields.sha256 stage.sha256 6/{qumond,newtonian}/raw.sha256)
 built=$(cat build.txt)
-(cd "$built";grep -Fxq FFT_BUILD_VERIFIED COMPLETE;sha256sum --status -c inputs.sha256)
+if [[ $root = "$base"/runs/paired_fft128_* ]];then
+    lev=7
+    ref=$(cat reference.txt)
+    ic=$built/7
+    (cd "$built";grep -Fxq FFT128_BUILD_AND_IC_READY COMPLETE;sha256sum --status -c inputs.sha256 fields.sha256 parents.sha256)
+    (cd "$ref";sha256sum --status -c stage.sha256 {qumond,newtonian}/{raw,artifacts}.sha256)
+else
+    lev=6
+    parent=$base/runs/paired_dense_1760211
+    ref=$parent/6
+    ic=$ref
+    (cd "$parent";sha256sum --status -c fields.sha256 stage.sha256 6/{qumond,newtonian}/raw.sha256)
+    (cd "$built";grep -Fxq FFT_BUILD_VERIFIED COMPLETE;sha256sum --status -c inputs.sha256)
+fi
+leaves=$((4544*8**(lev-4)))
 free=$(df -B1 --output=avail "$base"|tail -1)
-test "$free" -gt 2147483648
+test "$free" -gt 4294967296
 extract_code() {
     git -C "$repo" archive "$rev" -- provenance/tools/{paired_fft_verify,paired_growth,paired_harmonics,paired_response,paired_step_inventory,paired_first_step,paired_sonic,paired_mesh_audit}.py tests/qumond_parent_force.py |tar xf - -C "$1"
 }
@@ -51,8 +63,8 @@ case "$name" in
         sha256sum --status -c gate/artifacts.sha256;;
     *) exit 2;;
 esac
-for l in 6 7;do
-    test "$(realpath -e "$name/ic$l")" = "$parent/6/ic$l"
+for l in "$lev" "$((lev+1))";do
+    test "$(realpath -e "$name/ic$l")" = "$ic/ic$l"
 done
 test -z "$(find "$name/run" -mindepth 1 ! -name effective.nml -print -quit)"
 grep -Fxq " nstepmax=$n" "$name/run/effective.nml"
@@ -76,13 +88,13 @@ test -z "$(find "$name/run" \( -name '*.h5' -o -name 'output_*' -o -name 'backup
 grep -Fq 'MUSCL: minmod with sound speed velocity slope limit' "$log"
 grep -Fq 'Run completed' "$log"
 if grep -Eiq 'failed to converge|FATAL:|ERROR:|NaN/Inf detected|\*\*\* DIAG|nonpositive thermal' "$log";then exit 1;fi
-test "$(stat -c%s "$name/run/entropy.bin")" = "$((2*290816*5*8))"
+test "$(stat -c%s "$name/run/entropy.bin")" = "$((2*leaves*5*8))"
 test "$(stat -c%s "$name/run/gas_base.bin")" = "$(((n+1)*4105*8))"
 sha256sum --status -c "$name/inputs.sha256" stage.sha256 parents.sha256
 sha256sum "$name"/{inputs.sha256,run/*} > "$name/raw.sha256"
 unset LD_LIBRARY_PATH
 export PYTHONPATH="$work/tests"
-/home/kjhan/miniconda3/bin/python -B "$work/provenance/tools/paired_fft_verify.py" "$root/$name" "$parent/6" "$branch" "$n" > "$name/audit.json"
+/home/kjhan/miniconda3/bin/python -B "$work/provenance/tools/paired_fft_verify.py" "$root/$name" "$ref" "$branch" "$n" "$lev" > "$name/audit.json"
 test -s "$name/audit.json"
 if ((n==68));then test -s "$name/density.npz";fi
 sha256sum --status -c "$name/raw.sha256" "$name/inputs.sha256"

@@ -14,42 +14,52 @@ def publication(path):
     return np.array([line.split()[:10] for line in log.split("RAR_QUMOND_PUBLICATION_V1")[1:]],float)
 
 
-def verify(folder,parent,branch,n):
-    state,a,_=load(folder,branch,n,.02,base=6,targets=() if n==2 else (48.75,48.5,48.,47.))
+def verify(folder,parent,branch,n,base=6):
+    if base not in (6,7):
+        raise ValueError("Unexpected comparison hierarchy")
+    state,a,_=load(folder,branch,n,.02,base=base,targets=() if n==2 else (48.75,48.5,48.,47.))
     log=(folder/"run/run.log").read_text()
     assert log.count("RAR_QUMOND_FFT_PRECOND_V1")==n+1
-    stats,entry=ledger(log,n,True,base=6)
+    stats,entry=ledger(log,n,True,base=base)
     assert stats["hits"]==0
     cells=np.fromfile(folder/"run/entropy.bin","<f8").reshape(-1,5)
-    state.update(stats,**entropy(cells,n,entry,base=6),**entropy_change(cells,n))
+    state.update(stats,**entropy(cells,n,entry,base=base),**entropy_change(cells,n))
     if state["max_abs_mass_drift"]>2.e-12 or state["min_T_over_mu"]<=0:
         raise ValueError("Gas mass or thermal state")
     other=parent/branch
     pub=publication(folder)
     ref=publication(other)[:n+1]
-    np.testing.assert_array_equal(pub[:,:3],ref[:,:3])
+    cols=3 if base==6 else 2
+    np.testing.assert_array_equal(pub[:,:cols],ref[:,:cols])
     if not np.all(pub[:,3]>0) or np.any((pub[:,4]>0)!=(branch=="qumond")):
         raise ValueError("Wrong solver stages")
     delta=np.max(np.abs(pub[:,9]/ref[:,9]-1))
-    if delta>1.e-6:
+    if base==6 and delta>1.e-6:
         raise ValueError("Force scale differs")
     history=np.fromfile(folder/"run/gas_base.bin","<f8").reshape(n+1,4105)
     original=np.fromfile(other/"run/gas_base.bin","<f8").reshape(69,4105)[:n+1]
     np.testing.assert_array_equal(history[:,:4],original[:,:4])
-    np.testing.assert_array_equal(history[0],original[0])
+    if base==6:
+        np.testing.assert_array_equal(history[0],original[0])
     diff=np.max(abs(history[:,9:]-original[:,9:]))
-    if diff>1.e-9:
+    if base==6 and diff>1.e-9:
         raise ValueError("Common-mesh density drift")
-    def pair(raw):
-        return [reconstruct(raw[raw[:,0]==t],64) for t in (0,n)]
+    def pair(raw,m):
+        return [reconstruct(raw[raw[:,0]==t],m) for t in (0,n)]
     old=np.fromfile(other/"run/entropy.bin","<f8").reshape(-1,5)
-    np.testing.assert_array_equal(old[old[:,0]==0],cells[cells[:,0]==0])
-    init,final=pair(cells)
+    if base==6:
+        np.testing.assert_array_equal(old[old[:,0]==0],cells[cells[:,0]==0])
+    init,final=pair(cells,2**base)
+    for step,cube in ((0,init),(n,final)):
+        np.testing.assert_allclose(average(cube,16).ravel(),history[step,9:],atol=0.,rtol=1.e-13)
+    state.update(base=base,reference_base=6,comparison="solver" if base==6 else "resolution")
     if n==68:
-        first,baseline=pair(old)
-        np.testing.assert_array_equal(first,init)
-        state["max_final_absolute_density_change"]=float(np.max(abs(final-baseline)))
-        if state["max_final_absolute_density_change"]>1.e-8:
+        first,baseline=pair(old,64)
+        if base==6:
+            np.testing.assert_array_equal(first,init)
+        state["max_initial_absolute_density_change"]=float(np.max(abs(average(init,64)-first)))
+        state["max_final_absolute_density_change"]=float(np.max(abs(average(final,64)-baseline)))
+        if base==6 and state["max_final_absolute_density_change"]>1.e-8:
             raise ValueError("Base-grid density drift")
         np.savez_compressed(folder/"density.npz",initial=init,final=final,clock=history[:,:4])
     state.update(max_relative_acceleration_change=float(delta),
@@ -91,4 +101,4 @@ if __name__=="__main__":
     if sys.argv[1]=="compare":
         compare(Path(sys.argv[2]),Path(sys.argv[3]))
     else:
-        verify(Path(sys.argv[1]),Path(sys.argv[2]),sys.argv[3],int(sys.argv[4]))
+        verify(Path(sys.argv[1]),Path(sys.argv[2]),sys.argv[3],int(sys.argv[4]),int(sys.argv[5]) if len(sys.argv)>5 else 6)
