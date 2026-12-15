@@ -119,7 +119,9 @@ def compare(logs, cases=CASES):
     for row in data["thermal"]["enforcement"]:
         if abs(row["floor_abs_momentum_loss"])>1e-18 or abs(row["floor_kinetic_to_heat"])>1e-18:
             raise ValueError("Thermal floor changed momentum")
-    return dict(first_thermal_minus_proper=delta,cases=data)
+    totals = {case:{key:sum(row[key] for row in group) for key in fields}
+              for case,group in zip(cases,first)}
+    return dict(first_thermal_minus_proper=delta,first_totals=totals,cases=data)
 
 
 if __name__=="__main__":

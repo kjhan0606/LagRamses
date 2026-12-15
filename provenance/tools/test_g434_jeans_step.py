@@ -28,6 +28,8 @@ class Step(unittest.TestCase):
         thermal = log(0).replace(" 0 .2 0 0"," .2 0 0 0")
         output = compare(dict(proper=log(1),thermal=thermal),cases)
         self.assertEqual(output["first_thermal_minus_proper"]["floor_abs_momentum_loss"],-3.)
+        self.assertAlmostEqual(output["first_totals"]["thermal"]["energy_added"],.6)
+        self.assertEqual(output["first_totals"]["proper"]["floor_cells"],9)
         for bad in (log(0),thermal.replace(" .02 0 "," .02 1 ",1),
                     thermal.replace(" 3 0 .02"," 3 1 .02",1)):
             with self.assertRaises(ValueError):
