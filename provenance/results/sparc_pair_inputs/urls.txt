@@ -1,0 +1,7 @@
+https://things.cv.nrao.edu/littlethings/ddo168/HI/DDO168_NA_X0_P_R.FITS
+https://things.cv.nrao.edu/littlethings/ddo168/HI/DDO168_R_X0_P_R.FITS
+https://things.cv.nrao.edu/littlethings/ddo168/spitzer/UGC08320_irac1.fits
+https://astro.tobias-westmeier.de/download/data/ngc300_atca_mom0.fits.gz
+https://irsa.ipac.caltech.edu/data/SPITZER/S4G/galaxies/NGC0300/P3/NGC0300.1fx2a_noclean_fin.dat
+https://irsa.ipac.caltech.edu/data/SPITZER/S4G/galaxies/NGC0300/P1/NGC0300.phot.1.fits
+https://irsa.ipac.caltech.edu/data/SPITZER/S4G/galaxies/NGC0300/P2/NGC0300.1.final_mask.fits
