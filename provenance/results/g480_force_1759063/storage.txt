@@ -1,0 +1,2 @@
+Group 480 z49 DMO initial force probe. nstepmax=0 noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1000000000. No scheduled dumps or backups, expected 0 bytes. Force table 15001608 bytes. free_bytes=190778018103296
+/gpfs/kjhan/RAR_QUMOND/runs/g480_force_l11_1758966/effective.nml
