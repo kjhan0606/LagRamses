@@ -7,7 +7,7 @@ import sys
 import numpy as np
 
 from ngc2403_fr02_periodic_boxes import KPC_CM, reflect, solve_disc
-from ngc2403_frozen_bends import frozen_bends
+from ngc2403_frozen_bends import PAIR, frozen_bends
 from ngc2403_vertical import RUNS, compare
 from rar_zoom_spherical import matched_ranges, nesting_ranges
 
@@ -25,12 +25,20 @@ def rings(phi, s, heights, length, time, dx):
     az = np.arange(64)*2*np.pi/64
     r = np.sqrt(s[None,:,None]**2-z*z)
     x,y = r*np.cos(az),r*np.sin(az)
+    force = interpolate_force(phi,x,y,z,length,time,dx)
+    inward = np.median(-force[0]*np.cos(az)-force[1]*np.sin(az),axis=-1)
+    return inward[0],inward[1:],np.median(-force[2,1:],axis=-1)
+
+
+def interpolate_force(phi,x,y,z,length,time,dx):
+    """Signed Cartesian accelerations in SI for broadcastable kpc coordinates."""
+    n = len(phi)
     pos = np.stack(np.broadcast_arrays(x,y,z))*KPC_CM/(length*dx)-.5
     left = np.floor(pos).astype(int)
     frac = pos-left
     force = np.zeros_like(pos)
     for offsets in product((0,1),repeat=3):
-        offset = np.array(offsets)[:,None,None,None]
+        offset = np.array(offsets).reshape((3,)+(1,)*(pos.ndim-1))
         weight = np.prod(np.where(offset,frac,1-frac),axis=0)
         index = left+offset
         folded = list(reflect(index,n))
@@ -41,8 +49,63 @@ def rings(phi, s, heights, length, time, dx):
                 return phi[tuple(indices)]
             force[axis] += weight*(8*(value(-1)-value(1))-(value(-2)-value(2)))
     force *= length/(1200*dx*time**2)
-    inward = np.median(-force[0]*np.cos(az)-force[1]*np.sin(az),axis=-1)
-    return inward[0],inward[1:],np.median(-force[2,1:],axis=-1)
+    return force
+
+
+def cylinder_flux(phi,length,time,dx,radii,zrange,order):
+    """Inward flux divided by 2 pi on an upper annular slab, in kpc^2 m/s^2."""
+    a,b = radii
+    lo,hi = zrange
+    if not (0<a<b and 0<=lo<hi and max(b,hi)<len(phi)*dx*length/KPC_CM
+            and order>=2 and time>0):
+        raise ValueError("Invalid annular slab")
+    nodes,weights = np.polynomial.legendre.leggauss(order)
+    angle = 2*np.pi*np.arange(8*order)/(8*order)
+    c,s = np.cos(angle),np.sin(angle)
+    r = (a+b+(b-a)*nodes[:,None])/2
+    z = (lo+hi+(hi-lo)*nodes[:,None])/2
+    def wall(radius):
+        gx,gy,_ = interpolate_force(phi,radius*c,radius*s,z,length,time,dx)
+        return radius*(hi-lo)/2*(weights@(-gx*c-gy*s).mean(axis=1))
+    def cap(height):
+        gz = interpolate_force(phi,r*c,r*s,height,length,time,dx)[2]
+        return (b-a)/2*(weights@(-r*gz).mean(axis=1))
+    return np.array([-wall(a),wall(b),-cap(lo),cap(hi)])
+
+
+def flux_inventory(phi,length,time,dx):
+    return np.array([[[cylinder_flux(phi,length,time,dx,(r[0],r[2]),z,order)
+                       for z in ((0.,.5),(.5,1.))]
+                      for r in (PAIR["inner_kpc"],PAIR["outer_kpc"])] for order in (8,16)])
+
+
+def excess_flux(newton,qumond):
+    """Recover 4 pi G times mean excess density contrast from complete surfaces."""
+    terms = np.asarray(qumond)-np.asarray(newton)
+    if terms.shape!=(2,2,2,4) or not np.isfinite(terms).all():
+        raise ValueError("Invalid surface inventory")
+    limits = [[PAIR[key][0],PAIR[key][2]] for key in ("inner_kpc","outer_kpc")]
+    volume = np.array([.5*(b*b-a*a)*.5 for a,b in limits])
+    source = terms.sum(axis=-1)/volume[None,:,None]/(KPC_CM/100)
+    return dict(orders=[8,16],radial_edges_kpc=limits,height_edges_kpc=[[0.,.5],[.5,1.]],
+                faces=["inner","outer","bottom","top"],flux_over_2pi_kpc2_m_s2=terms.tolist(),
+                four_pi_G_delta_rho_s2=source.tolist(),quadrature_change_s2=(source[1]-source[0]).tolist())
+
+
+def flux_ranges(grids):
+    """Extrema for each fixed volume across quadratures and mesh settings."""
+    if set(grids)!=set(GRIDS):
+        raise ValueError("Incomplete flux sequence")
+    rows = [grids[k]["annular_flux"] for k in GRIDS]
+    for row in rows:
+        for key in ("orders","radial_edges_kpc","height_edges_kpc","faces"):
+            np.testing.assert_array_equal(row[key],rows[0][key])
+    values = np.array([row["four_pi_G_delta_rho_s2"] for row in rows])
+    if values.shape!=(len(GRIDS),2,2,2) or not np.isfinite(values).all():
+        raise ValueError("Missing flux estimate")
+    low,high = values.min(axis=(0,1)),values.max(axis=(0,1))
+    return dict(min_s2=low.tolist(),max_s2=high.tolist(),
+                minimum_four_pi_G_background_s2=np.maximum(0.,-high).tolist())
 
 
 def sensitivity(grids):
@@ -117,12 +180,13 @@ def run(workers):
             grids = by_label[label]
             mass_at_width = masses_by_label[label]
             dx = width/64
-            fields = []
+            fields,fluxes = [],[]
             def capture(phi,speed):
                 values = rings(phi,s,HEIGHTS,length,time,dx)
                 np.testing.assert_allclose(np.sqrt(values[0]*s*KPC_CM/100)/1000,speed,
                                            rtol=0,atol=1.e-7)
                 fields.append(values)
+                fluxes.append(flux_inventory(phi,length,time,dx))
             masses,vb,vq = solve_disc(stars,gas,contract,ml,int(box/(2*width)),s,time,
                                       workers,dx=dx,sample_field=capture)
             np.testing.assert_allclose(masses,mass_at_width.setdefault(width,masses),rtol=1.e-12,atol=0)
@@ -130,7 +194,7 @@ def run(workers):
                 for model,v in [('newton',vb),('qumond',vq)]:
                     np.testing.assert_allclose(v,table[model+'_ml'+label],rtol=0,atol=1.e-5)
             grids[box,width] = dict(box_kpc=box,cell_kpc=width,masses_msun=masses,
-                                    **compare(s,HEIGHTS,*fields))
+                                    annular_flux=excess_flux(*fluxes),**compare(s,HEIGHTS,*fields))
             if (box,width)==GRIDS[0]:
                 baseline = grids[box,width]
                 errors = crosscheck(baseline,archive[label],label,length,time)
@@ -141,7 +205,7 @@ def run(workers):
         grids = by_label[label]
         bends = frozen_bends(root,s,[grids[k] for k in GRIDS],compare_mesh=True)
         with open(f'grids_ml{label}.json','x') as stream:
-            json.dump(dict(ml=ml,frozen_bends=bends,grids=[grids[k] for k in GRIDS],**sensitivity(grids)),
+            json.dump(dict(ml=ml,frozen_bends=bends,annular_ranges=flux_ranges(grids),grids=[grids[k] for k in GRIDS],**sensitivity(grids)),
                       stream,allow_nan=False,indent=2)
 
 

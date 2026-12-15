@@ -2288,3 +2288,46 @@ not empirical uncertainties or detection significances. No direction
 is reported when the force margin is at most 1e-10 or the rank vanishes.
 Missing comparisons remain absent. Exploratory runs without a digest
 have force_lock_verified set to false.
+
+### Annular Gauss test without an assumed halo shape
+
+For an ordinary Newtonian halo matching the full QUMOND field at
+fixed baryons, the extra acceleration is g_Q minus g_b. In a periodic
+volume the negative divergence equals 4 pi G times halo density minus
+the same factor times the box mean halo density. An inward flux over
+a closed surface measures the volume integral. No spherical or axial
+symmetry of a candidate halo is needed. The target field has reflection
+symmetry and uses the same fixed disc in both solves.
+
+Use cylindrical radii 1.06 to 1.87 and 1.97 to 2.78 kpc, each at
+heights 0 to 0.5 and 0.5 to 1 kpc above the plane. Let F and K denote
+inward radial and downward accelerations averaged over azimuth.
+For radial bounds a,b and heights l,h the inward flux divided by
+2 pi equals
+
+    integral_l^h [b F(b,z) - a F(a,z)] dz
+    + integral_a^b [K(R,h) - K(R,l)] R dR.
+
+Use arithmetic means of the signed components, never ring medians.
+Evaluate eight and sixteen Gauss nodes per interval with 64 and 128
+azimuths respectively. Interpolate the negative fourth-order gradient
+with the same reflection and coordinate conventions as the ring test.
+Difference the QUMOND and baryonic surface contributions, divide by
+(b^2-a^2)(h-l)/2 and convert inverse kpc to inverse metres. The output
+annular_flux has axes quadrature, radial interval, height interval and,
+for the individual signed contributions, face. The shared caps cancel.
+A quadratic potential with unequal Cartesian coefficients tests both
+signs of the difference and a traceless tidal perturbation.
+
+For each volume let U be the largest sampled value of 4 pi G times
+the excess density contrast across grids and quadratures. A nonnegative
+Newtonian halo needs a background of at least max(0,-U) in the same
+units if the target contrast lies in the sampled range. A negative
+contrast alone is allowed in a periodic volume. The background depends
+on the box and halo mass convention. Compare each actual model with
+the corresponding box before inferring an inconsistency. A positive
+mean density in every volume cannot establish a matching halo.
+The ranges omit continuum errors, uncertain baryons and observational
+projection. The surfaces sample predicted forces away from the plane.
+Agreement with a measured rotation curve alone does not constrain
+the entire surface flux.

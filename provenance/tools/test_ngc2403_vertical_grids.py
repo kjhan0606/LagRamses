@@ -153,3 +153,37 @@ class VerticalGrids(unittest.TestCase):
         np.testing.assert_allclose(reversed_out["interaction"]["gap_dex"],expected)
         with self.assertRaises(ValueError):
             mesh_response(rows[:-1]+rows[:1],b,q,dark,w)
+
+    def test_annular_gauss_law(self):
+        from ngc2403_vertical_grids import flux_inventory,excess_flux,cylinder_flux
+        n = 32
+        length = KPC_CM*8
+        time = np.sqrt(length/100)
+        dx = 1/64
+        x,y,z = (np.indices((n,n,n))+.5)*dx
+        # Anisotropic quadratic has exact linear forces even between nodes.
+        def run(a,b,c):
+            return flux_inventory(.5*(a*x*x+b*y*y+c*z*z),length,time,dx)
+        baseline = run(1,2,3)
+        for coeff in [(2,5,4),(3,2,1),(0,0,0)]:
+            result = excess_flux(baseline,run(*coeff))
+            scaled = np.array(result["four_pi_G_delta_rho_s2"])*time**2
+            np.testing.assert_allclose(scaled,sum(coeff)-6,atol=2e-12)
+            terms = np.asarray(result["flux_over_2pi_kpc2_m_s2"])
+            np.testing.assert_allclose(terms[:,:,0,3],-terms[:,:,1,2],atol=1.e-14)
+        with self.assertRaises(ValueError):
+            cylinder_flux(x,length,time,dx,(1,2),(.5,.5),8)
+
+    def test_annular_ranges(self):
+        from ngc2403_vertical_grids import excess_flux,flux_ranges
+        grids = {}
+        for k in GRIDS:
+            row = excess_flux(np.ones((2,2,2,4)),np.zeros((2,2,2,4)))
+            grids[k] = dict(annular_flux=row)
+        grids[GRIDS[-1]]["annular_flux"]["four_pi_G_delta_rho_s2"][0][0][1] = 1.e-18
+        floor = np.array(flux_ranges(grids)["minimum_four_pi_G_background_s2"])
+        self.assertEqual(floor[0,1],0)
+        self.assertGreater(floor[1,1],0)
+        grids[GRIDS[-1]]["annular_flux"]["height_edges_kpc"][0][1] = .45
+        with self.assertRaises(AssertionError):
+            flux_ranges(grids)
