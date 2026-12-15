@@ -412,6 +412,48 @@ nstep_coarse = 3
         self.assertIsNotNone(one["fdm"]["rar_residual_dex"][0])
 
 
+    def test_fdm_aligned_bends(self):
+        from rar_zoom_fdm_bends import compare
+        path,_ = self.wave_snapshot()
+        report = compare(path,[.0625]*3,4,8,[.2,.4,.6,.8,1.,1.2],[0,0,1],[1,0,0],10.)
+        json.dumps(report,allow_nan=False)
+        self.assertEqual(report["counts"]["matched"],1)
+        self.assertIsNotNone(report["pairs"][0]["balanced"])
+        cases = report["cases"]
+        self.assertEqual([c["source"]["mesh"] for c in cases.values()],[8,16,16,32])
+        for key in ("base","wide"):
+            for family in ("gas","fdm"):
+                def mass(name):
+                    return cases[name]["source"]["mass_msun"][family]
+                self.assertAlmostEqual(mass(key)/mass("fine" if key=="base" else "wide_fine"),1.)
+
+    def test_fdm_balanced_interaction(self):
+        from rar_zoom_fdm_bends import paired, CASES
+        radii = np.array([1.,2.,3.,5.,6.,10.])
+        cases = {}
+        for key,shift in zip(CASES,[.1,.2,.3,-.1]):
+            baseline = np.log10(radii)**2
+            model = baseline.copy()
+            model[4] += shift
+            fields = {name:dict(median_m_s2=v.tolist()) for name,v in
+                      (("baryon",np.ones(6)),("qumond",10**model),("fdm",10**baseline))}
+            cases[key] = dict(fields=fields)
+        def run():
+            return paired(radii,cases,.01)
+        row = run()["pairs"][0]["balanced"]
+        w = row["weights"][4]
+        self.assertAlmostEqual(row["bends_dex"]["base"]["fdm"],0.)
+        self.assertAlmostEqual(row["box_shift_dex"],.1*w)
+        self.assertAlmostEqual(row["mesh_shift_dex"],.2*w)
+        self.assertAlmostEqual(row["interaction_dex"],-.5*w)
+        self.assertFalse(row["same_nonzero_sign"])
+        fields["qumond"]["median_m_s2"] = (10**(baseline+.2)).tolist()
+        self.assertIsNone(run()["pairs"][0]["balanced"]["same_nonzero_sign"])
+        fields["fdm"]["median_m_s2"][0] = -1.
+        self.assertIsNone(run()["pairs"][0]["balanced"])
+        fields["baryon"]["median_m_s2"][1] = 2.
+        self.assertEqual(run()["counts"]["outside_tolerance"],1)
+
     def test_joint_resolution_audit(self):
         from rar_zoom_cutout_compare import compare, resolution_audit
         reader = self.path.parent

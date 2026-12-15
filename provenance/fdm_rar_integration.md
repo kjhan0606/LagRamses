@@ -678,3 +678,36 @@ Inspect the signed cross terms for cancellation. The replay discrepancy
 includes discretization and storage differences. No new dump enters
 the check. The short periodic response does not measure the effect of
 gas on an evolved galactic rotation curve.
+
+### Matched baryonic accelerations for FDM and QUMOND
+
+[rar_zoom_fdm_bends.py](tools/rar_zoom_fdm_bends.py) uses one FDM
+snapshot and its DM provenance file. Supply the snapshot and a new JSON
+path, --center in box fractions, --normal and --major as disc axes,
+--level, --mesh, --radii-kpc and --tolerance-dex. Choose the physical
+radii and tolerance before inspecting model predictions. The routine
+uses 64 azimuths per ring. Each case records the same baryon map for
+the two force laws within the case. No native force enters the fit.
+
+For a base side of N cells, wide doubles the box width, fine halves
+the cell width and wide_fine does both. Budget for a largest grid of
+(4N)^3 cells. The four grids share an anchor. At each box width the
+two reconstructions must conserve mass separately for each component.
+Changing the box also changes the included sources and periodic images.
+
+Use the CDM analysis strides and balanced outer minus inner weights
+on two disjoint triplets. Require the centre log baryonic accelerations
+to agree within the supplied tolerance on all four grids. Retain a
+matched pair with a null balanced entry when a nonpositive acceleration
+prevents a logarithm. Apply the weights to log median inward accelerations
+for the baryons, QUMOND and the combined baryon and FDM source. The
+weights remove constant, linear and quadratic trends in log radius.
+
+The gap is the QUMOND bend minus the FDM bend in dex. The interaction
+is the fine minus coarse change in the wide box minus the corresponding
+change in the base box. A null sign flag indicates a gap within the
+floating point allowance on at least one grid. Consistent signs alone
+cannot establish force convergence. The four reconstructions share a
+snapshot and do not test time stepping or the native AMR resolution.
+The synthetic HDF5 test covers a mixed HJM and wave hierarchy. No
+rotation curve from an evolved FDM galaxy has been evaluated here.
