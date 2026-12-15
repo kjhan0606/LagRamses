@@ -63,7 +63,7 @@ def rms(v):
     return np.sqrt(np.mean(np.abs(v)**2))
 
 
-def run(args,case='A',damping=.5,spacing=2,steps=48):
+def run(args,case='A',damping=.5,spacing=2,steps=48,halo_m2=None):
     if spacing not in (1,2,4) or steps<=0:
         raise ValueError('Invalid gas mesh or step count')
     a = np.arange(64.,257.,spacing)
@@ -80,6 +80,10 @@ def run(args,case='A',damping=.5,spacing=2,steps=48):
     for law,key in [('q','resolved_qumond'),('h','resolved_newton')]:
         with np.load(root/case/'fields/planes.npz') as z:
             mono,force = forces(z[key],report,a)
+        if law=='h' and halo_m2 is not None:
+            if halo_m2.shape!=force[2].shape or not np.isfinite(halo_m2).all():
+                raise ValueError('Invalid halo quadrupole')
+            force[2] = force[2]+halo_m2
         halo = np.zeros_like(a) if law=='q' else dm_v2(a*K,report['m200_msun'],report['r200_kpc'],report['c200'])
         density = []
         d,slope = f(a[:,None])
