@@ -57,3 +57,38 @@ change only with the accepted base increment. Report the sum of
 increments over all 16 calls separately. The leaf counts reconstruct
 the AMR volume at the base call. If L13 activates, the L8–12 clock
 and volume checks no longer apply and the logs need separate analysis.
+
+## Particle lists at base cooling
+
+At the L8 cooling call, L9 has completed its subcycles and has merged
+its descendants. L8 has yet to move its own particles or merge L9.
+The global inventory traverses every active grid, counting unique slots
+per rank and flagging subsequent visits. An L12 slot can appear on
+L11, L10 and L9 through list concatenation in merge_tree_fine. The
+inventory skips reception grids.
+
+The --tree build inserts a second traversal into the private copy of
+diag_eint.f90. It uses the same 9caad93 source, phase and CIC patches.
+It records counters only at base cooling. For each slot, start at its
+finest active list and follow father links to L9. Require the back link
+through son and identify the owner class from full active and reception
+grid lists. Store the next expected active grid for that slot. Every
+subsequent active visit must match that grid. Thus same-level repeats,
+unexpected branches and missing active ancestors fail the test. Check
+internal previous pointers and the declared tail without assuming that
+a concatenated child sublist ends in a null pointer.
+
+The ten counts per rank and level are first visits, expected active
+revisits, reception gaps, unexpected revisits, invalid slots, previous
+pointer errors, tail errors, parent errors, owner errors and unconsumed
+expectations. The last counter is reported at L8. Require the last
+seven to vanish, identical before and after counts and the final move
+population of each rank at each level. Across each parent boundary,
+active revisits plus reception gaps must account for every deeper
+slot on that rank. The original V1 repeated-slot count must equal
+the independently verified active revisits. Without --tree, the
+original rejection of any repeats remains in effect.
+
+The new executable must reproduce 1751862's printed step, clocks,
+CIC counts and both inventories. These checks cannot establish
+force convergence or prove global ID uniqueness after transport.

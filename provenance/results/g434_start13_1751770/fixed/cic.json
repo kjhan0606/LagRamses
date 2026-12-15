@@ -1,0 +1,328 @@
+{
+  "move": {
+    "calls": [
+      {
+        "serial": 1,
+        "level": 12,
+        "all_visits": 56429462,
+        "all_fallback": 287170,
+        "traced_visits": 8994816,
+        "traced_fallback": 0
+      },
+      {
+        "serial": 2,
+        "level": 12,
+        "all_visits": 56429462,
+        "all_fallback": 290165,
+        "traced_visits": 8994816,
+        "traced_fallback": 0
+      },
+      {
+        "serial": 3,
+        "level": 11,
+        "all_visits": 1759451,
+        "all_fallback": 86857,
+        "traced_visits": 0,
+        "traced_fallback": 0
+      },
+      {
+        "serial": 4,
+        "level": 12,
+        "all_visits": 57115319,
+        "all_fallback": 88975,
+        "traced_visits": 8994816,
+        "traced_fallback": 0
+      },
+      {
+        "serial": 5,
+        "level": 12,
+        "all_visits": 57115319,
+        "all_fallback": 89929,
+        "traced_visits": 8994816,
+        "traced_fallback": 0
+      },
+      {
+        "serial": 6,
+        "level": 11,
+        "all_visits": 1073594,
+        "all_fallback": 88033,
+        "traced_visits": 0,
+        "traced_fallback": 0
+      },
+      {
+        "serial": 7,
+        "level": 10,
+        "all_visits": 483168,
+        "all_fallback": 32293,
+        "traced_visits": 0,
+        "traced_fallback": 0
+      },
+      {
+        "serial": 8,
+        "level": 12,
+        "all_visits": 57462604,
+        "all_fallback": 71786,
+        "traced_visits": 8994816,
+        "traced_fallback": 0
+      },
+      {
+        "serial": 9,
+        "level": 12,
+        "all_visits": 57462604,
+        "all_fallback": 71025,
+        "traced_visits": 8994816,
+        "traced_fallback": 0
+      },
+      {
+        "serial": 10,
+        "level": 11,
+        "all_visits": 885981,
+        "all_fallback": 22595,
+        "traced_visits": 0,
+        "traced_fallback": 0
+      },
+      {
+        "serial": 11,
+        "level": 12,
+        "all_visits": 57802080,
+        "all_fallback": 72379,
+        "traced_visits": 8994816,
+        "traced_fallback": 0
+      },
+      {
+        "serial": 12,
+        "level": 12,
+        "all_visits": 57802080,
+        "all_fallback": 71580,
+        "traced_visits": 8994816,
+        "traced_fallback": 0
+      },
+      {
+        "serial": 13,
+        "level": 11,
+        "all_visits": 546505,
+        "all_fallback": 22362,
+        "traced_visits": 0,
+        "traced_fallback": 0
+      },
+      {
+        "serial": 14,
+        "level": 10,
+        "all_visits": 323496,
+        "all_fallback": 32630,
+        "traced_visits": 0,
+        "traced_fallback": 0
+      },
+      {
+        "serial": 15,
+        "level": 9,
+        "all_visits": 148617,
+        "all_fallback": 16262,
+        "traced_visits": 0,
+        "traced_fallback": 0
+      },
+      {
+        "serial": 16,
+        "level": 8,
+        "all_visits": 16738528,
+        "all_fallback": 0,
+        "traced_visits": 0,
+        "traced_fallback": 0
+      }
+    ],
+    "traced_force_levels": {
+      "7": 0,
+      "8": 0,
+      "9": 0,
+      "10": 0,
+      "11": 0,
+      "12": 71958528
+    },
+    "traced_below_L12": 0,
+    "all_fallback": 1344041,
+    "traced_fallback": 0
+  },
+  "sync": {
+    "calls": [
+      {
+        "serial": 1,
+        "level": 8,
+        "all_visits": 16738528,
+        "all_fallback": 0,
+        "traced_visits": 0,
+        "traced_fallback": 0
+      },
+      {
+        "serial": 2,
+        "level": 9,
+        "all_visits": 148617,
+        "all_fallback": 16262,
+        "traced_visits": 0,
+        "traced_fallback": 0
+      },
+      {
+        "serial": 3,
+        "level": 10,
+        "all_visits": 483168,
+        "all_fallback": 32293,
+        "traced_visits": 0,
+        "traced_fallback": 0
+      },
+      {
+        "serial": 4,
+        "level": 11,
+        "all_visits": 1759451,
+        "all_fallback": 86857,
+        "traced_visits": 0,
+        "traced_fallback": 0
+      },
+      {
+        "serial": 5,
+        "level": 12,
+        "all_visits": 56429462,
+        "all_fallback": 287170,
+        "traced_visits": 8994816,
+        "traced_fallback": 0
+      },
+      {
+        "serial": 6,
+        "level": 12,
+        "all_visits": 56429462,
+        "all_fallback": 290165,
+        "traced_visits": 8994816,
+        "traced_fallback": 0
+      },
+      {
+        "serial": 7,
+        "level": 11,
+        "all_visits": 1073594,
+        "all_fallback": 88033,
+        "traced_visits": 0,
+        "traced_fallback": 0
+      },
+      {
+        "serial": 8,
+        "level": 12,
+        "all_visits": 57115319,
+        "all_fallback": 88975,
+        "traced_visits": 8994816,
+        "traced_fallback": 0
+      },
+      {
+        "serial": 9,
+        "level": 12,
+        "all_visits": 57115319,
+        "all_fallback": 89929,
+        "traced_visits": 8994816,
+        "traced_fallback": 0
+      },
+      {
+        "serial": 10,
+        "level": 10,
+        "all_visits": 323496,
+        "all_fallback": 32630,
+        "traced_visits": 0,
+        "traced_fallback": 0
+      },
+      {
+        "serial": 11,
+        "level": 11,
+        "all_visits": 885981,
+        "all_fallback": 22595,
+        "traced_visits": 0,
+        "traced_fallback": 0
+      },
+      {
+        "serial": 12,
+        "level": 12,
+        "all_visits": 57462604,
+        "all_fallback": 71786,
+        "traced_visits": 8994816,
+        "traced_fallback": 0
+      },
+      {
+        "serial": 13,
+        "level": 12,
+        "all_visits": 57462604,
+        "all_fallback": 71025,
+        "traced_visits": 8994816,
+        "traced_fallback": 0
+      },
+      {
+        "serial": 14,
+        "level": 11,
+        "all_visits": 546505,
+        "all_fallback": 22362,
+        "traced_visits": 0,
+        "traced_fallback": 0
+      },
+      {
+        "serial": 15,
+        "level": 12,
+        "all_visits": 57802080,
+        "all_fallback": 72379,
+        "traced_visits": 8994816,
+        "traced_fallback": 0
+      },
+      {
+        "serial": 16,
+        "level": 12,
+        "all_visits": 57802080,
+        "all_fallback": 71580,
+        "traced_visits": 8994816,
+        "traced_fallback": 0
+      },
+      {
+        "serial": 17,
+        "level": 8,
+        "all_visits": 16727339,
+        "all_fallback": 0,
+        "traced_visits": 0,
+        "traced_fallback": 0
+      },
+      {
+        "serial": 18,
+        "level": 9,
+        "all_visits": 119026,
+        "all_fallback": 926,
+        "traced_visits": 0,
+        "traced_fallback": 0
+      },
+      {
+        "serial": 19,
+        "level": 10,
+        "all_visits": 270307,
+        "all_fallback": 4613,
+        "traced_visits": 0,
+        "traced_fallback": 0
+      },
+      {
+        "serial": 20,
+        "level": 11,
+        "all_visits": 341954,
+        "all_fallback": 22876,
+        "traced_visits": 0,
+        "traced_fallback": 0
+      },
+      {
+        "serial": 21,
+        "level": 12,
+        "all_visits": 58100600,
+        "all_fallback": 54188,
+        "traced_visits": 8994816,
+        "traced_fallback": 0
+      }
+    ],
+    "traced_force_levels": {
+      "7": 0,
+      "8": 0,
+      "9": 0,
+      "10": 0,
+      "11": 0,
+      "12": 80953344
+    },
+    "traced_below_L12": 0,
+    "all_fallback": 1426644,
+    "traced_fallback": 0
+  }
+}

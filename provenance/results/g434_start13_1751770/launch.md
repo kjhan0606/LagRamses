@@ -21,3 +21,24 @@ startup was 192684782256128 bytes.
 
 The [diagnostic](../../g434_cic_trace.md) separates a coarse host
 from an incomplete fine stencil. This record covers launch only.
+
+## Completed first coarse update
+
+Job 1751770 finished in 44 min 37 s. Each parsed adiabatic audit
+matched its corresponding 1751233 record, including printed energies,
+clocks, final grid counts and particle phase checks. The final L12
+oct counts were 8,442,119 fixed and 7,204,035 adaptive. L13 stayed
+empty. Job 1752185 compared the two runs with the raw CIC records
+of 1751862. All three cases recorded 8,994,816 tagged visits per
+L12 call. None of the 71,958,528 move visits or 80,953,344 sync
+visits used a coarser level within this tagged population.
+
+| Mesh and gas | All move visits | Coarse fallback | All sync visits | Coarse fallback |
+| --- | ---: | ---: | ---: | ---: |
+| Fixed, adiabatic | 479578270 | 1344041 | 555137496 | 1426644 |
+| Adaptive, adiabatic | 477656428 | 1877231 | 553215654 | 2130987 |
+| Adaptive, cooling | 477656428 | 1877231 | 553215654 | 2130987 |
+
+The two adaptive runs agree in these totals only. This comparison
+does not validate the thermal inventory, measure force accuracy or
+establish resolution at late times. Counts include repeated visits.
