@@ -142,3 +142,19 @@ class Pressure(unittest.TestCase):
         out = joint_support(mass,np.array([[0.],[1.]]),np.array([100.]),np.array([16.]),rows)
         self.assertEqual(out["isotropic"]["status"],"infeasible_even_without_error_bounds")
         self.assertEqual(out["constant_ratio"]["status"],"outside")
+
+    def test_radial_variation_and_projection(self):
+        from ddo154_balance import joint_support
+        rows = np.zeros((2,12))
+        rows[:,[2,3,8,9]] = [[10.,.1,2.,.05],[10.,.1,4.,.05]]
+        mass = np.array([[1.,0.],[0.,1.],[.25,.75]])
+        pressure = mass@np.array([[1.,-1.],[-1.,1.]])
+        # At 45 degrees, vertical variance 4 and radial variances 4 and 28
+        # give squared line widths 4 and 16. A shared ratio cannot fit both.
+        result = joint_support(mass,pressure,np.array([76.,124.]),np.full(2,4.),rows,45.)
+        self.assertEqual(result["constant_ratio"]["status"],"outside")
+        free = result["variable_ratio"]
+        self.assertAlmostEqual(free["dilation_v2"],0.)
+        np.testing.assert_allclose(free["radial_over_vertical_variance"],[1.,7.])
+        np.testing.assert_allclose(free["projected_dispersion_kms"],[2.,4.])
+        np.testing.assert_allclose(free["rotation_kms"],10.)

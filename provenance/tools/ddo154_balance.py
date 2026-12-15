@@ -93,39 +93,48 @@ def joint_support(mass,pressure,gravity,vertical,rows,inclination=67.9):
             or np.any(mass<0) or not 0<=inclination<=90):
         raise ValueError("Invalid joint support inputs")
     np.testing.assert_allclose(mass.sum(axis=1),1.,rtol=1.e-12,atol=0.)
-    # Variables are native rotation squared, k = sigma_R^2/sigma_z^2 and dilation.
     # Equal in-plane dispersions cancel the azimuthal stress difference.
     sin2 = np.sin(np.deg2rad(inclination))**2
-    projection = np.zeros((2*n,n+1))
-    projection[:n,:n] = np.eye(n)
-    projection[n:,-1] = vertical*sin2
     offset = np.r_[np.zeros(n),vertical*(1-sin2)]
     base = speed**2-offset
     lower,upper = error*(2*speed-error),error*(2*speed+error)
-    inequalities = np.column_stack((np.vstack((projection,-projection)),-np.r_[upper,lower]))
-    equality = np.column_stack((mass,pressure@vertical,np.zeros(len(mass))))
     rhs = mass@gravity
     out = {}
-    for name,bound in (("isotropic",(1.,1.)),("constant_ratio",(0.,None))):
-        fit = linprog(np.r_[np.zeros(n+1),1.], A_ub=inequalities,b_ub=np.r_[base,-base],
-                      A_eq=equality,b_eq=rhs,bounds=[(0.,None)]*n+[bound,(0.,None)],method="highs")
+    for name,bound in (("isotropic",(1.,1.)),("constant_ratio",(0.,None)),("variable_ratio",(0.,None))):
+        # The shared native radial variance is basis @ k for both window widths.
+        basis = np.diag(vertical) if name=="variable_ratio" else vertical[:,None]
+        count = basis.shape[1]
+        projection = np.zeros((2*n,n+count))
+        projection[:n,:n] = np.eye(n)
+        projection[n:,n:] = basis*sin2
+        inequalities = np.column_stack((np.vstack((projection,-projection)),-np.r_[upper,lower]))
+        equality = np.column_stack((mass,pressure@basis,np.zeros(len(mass))))
+        fit = linprog(np.r_[np.zeros(n+count),1.], A_ub=inequalities,b_ub=np.r_[base,-base],
+                      A_eq=equality,b_eq=rhs,bounds=[(0.,None)]*n+[bound]*count+[(0.,None)],method="highs")
         if fit.status==2:
             out[name] = dict(status="infeasible_even_without_error_bounds")
             continue
         if not fit.success:
             raise ArithmeticError(fit.message)
-        k,t = fit.x[-2:]
+        k,t = fit.x[n:-1],fit.x[-1]
         v2 = fit.x[:n]
-        projected = vertical*((1-sin2)+sin2*k)
+        radial = basis@k
+        projected = vertical*(1-sin2)+sin2*radial
         delta = np.r_[v2,projected]-speed**2
-        residual = mass@v2 + pressure@(k*vertical) - rhs
+        residual = mass@v2 + pressure@radial - rhs
+        # Independently eliminate radial pressure using the projected widths.
+        eliminated = sin2*(mass@v2-rhs)+pressure@(projected-(1-sin2)*vertical)
         if (not np.isfinite(fit.x).all() or min(fit.x)<0 or max(abs(residual))>1.e-6
+                or max(abs(eliminated))>1.e-6
                 or np.any(delta>t*upper+1.e-6) or np.any(delta< -t*lower-1.e-6)):
             raise ArithmeticError("Joint support witness failed replay")
         out[name] = dict(status="inside" if t<1-1.e-7 else "outside" if t>1+1.e-7 else "boundary",
-                         dilation_v2=float(t),radial_over_vertical_variance=float(k),
+                         dilation_v2=float(t),radial_over_vertical_variance=k.tolist() if count>1 or name=="variable_ratio" else float(k[0]),
                          rotation_kms=np.sqrt(v2).tolist(),projected_dispersion_kms=np.sqrt(projected).tolist(),
                          max_window_residual_v2=float(max(abs(residual))))
+    minima = [row.get("dilation_v2",np.inf) for row in out.values()]
+    if any(b>a+1.e-7*max(1.,a) for a,b in zip(minima,minima[1:])):
+        raise ArithmeticError("Relaxing the anisotropy constraint increased the minimum")
     return dict(inclination_deg=inclination,**out)
 
 

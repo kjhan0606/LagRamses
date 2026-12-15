@@ -1959,3 +1959,13 @@ returned profile through both window operators and the projected
 width relation. Infeasibility even with unbounded dilation can arise
 from incompatible radial equations or exact zero-error entries.
 Rejecting this constant-ratio closure cannot rule out a gravity law.
+
+The variable_ratio control gives each native radius a nonnegative k_j.
+Use the same profile in both sets of windows. Let u denote radial
+variance, w squared projected width, and s = sin^2 i. Eliminating u
+gives s M x + P w = s M G + (1-s) P D. The code checks the identity
+for every feasible witness, retains nonnegative u and requires the
+minimum dilation to decrease or stay fixed as constraints are removed.
+At s = 0 the identity loses the radial equation, so the solver retains
+the original equations. A variable ratio gives a permissive bound.
+The solution need not be smooth or unique.
