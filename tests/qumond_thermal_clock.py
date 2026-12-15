@@ -1,4 +1,5 @@
 """Matched cooling-clock test on a fixed composite mesh."""
+import re
 from pathlib import Path
 import json
 import sys
@@ -7,7 +8,7 @@ from check_qumond_cosmo_step import read_epoch, H0, BOX_MPC
 
 
 def durations(log, levels, times, dt, scales, h, reference):
-    rows = [line.split() for line in log.splitlines() if "[RAR_FRW_CLOCK]" in line]
+    rows = [re.sub(r"= +","=",line).split() for line in log.splitlines() if "[RAR_FRW_CLOCK]" in line]
     levels = set(map(int, levels))
     if len(rows)!=len(times)*len(levels):
         raise ValueError("Missing thermal clocks")
