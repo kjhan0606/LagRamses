@@ -974,8 +974,19 @@ We set total energy from the boosted velocities for each U. In the
 absence of the Mach cap the original floor maps each velocity v to
 sign(v) sqrt(max(0,v² − 1)). The relative speed divided by four also
 gives the fraction of the original angular momentum about the centre
-of mass. At U = 0 the fraction is sqrt(3)/2. At U = 1 the fraction is
-sqrt(2)/2. The coefficient correction alone cannot change the mapping
+of mass. The original and proper variants give the same response.
+
+| Absolute boost in code units | Relative speed after / before | Percent |
+|---:|---:|---:|
+| 0 | sqrt(3)/2 | 86.60 |
+| 1 | sqrt(2)/2 | 70.71 |
+| 2 | sqrt(15)/4 | 96.82 |
+| 3 | sqrt(24)/4 | 122.47 |
+
+At U = 3 the two speeds change from 1 and 5 to 0 and sqrt(24).
+The sum of the local momentum magnitudes falls while the difference
+in velocities grows. A scalar momentum loss alone cannot determine
+even the sign of the rotation bias. The coefficient correction alone cannot change the mapping
 at a fixed floor. The test measures a single local update in code units.
 
 The [thermal control](tools/g434_jeans_thermal.patch) adds the missing

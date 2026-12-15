@@ -78,10 +78,12 @@ class Boost(unittest.TestCase):
             if preserve:
                 self.assertAlmostEqual(retention,1.)
                 self.assertAlmostEqual(added,1.)
-            elif boost==0:
-                self.assertAlmostEqual(retention,math.sqrt(3)/2)
-            elif boost==1:
-                self.assertAlmostEqual(retention,math.sqrt(2)/2)
+            else:
+                ratios = (math.sqrt(3)/2, math.sqrt(2)/2, math.sqrt(15)/4, math.sqrt(24)/4)
+                self.assertAlmostEqual(retention,ratios[abs(boost)])
+                if abs(boost)==3:
+                    self.assertGreater(retention,1.)
+                    self.assertGreater(float(ledger[7]),0.)
 
     def test_original_and_proper(self):
         for patches in (["ledger"],["ledger","proper"]):
