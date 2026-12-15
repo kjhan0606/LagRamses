@@ -210,3 +210,29 @@ reuse the same galaxy. The model directions use circular speeds
 without beam convolution. The measured shifts use apparent rotation
 without pressure correction. This measures sensitivity to imaging
 choices and cannot establish a preferred gravity model.
+
+### Can weighting reverse the ordering?
+
+For each weighting, raw_margin reports the squared distance to
+nominal NFW minus the squared distance to QUMOND. Positive values
+favour QUMOND under the selected metric. The robust minus natural
+change must equal twice the squared model distance times
+signed_fraction. The runner verifies this identity on every raw pair.
+
+For fixed_pressure_margin add the square of the tabulated Iorio
+pressure speed to each extracted rotation speed squared at the same
+radius before taking logarithms. The seven entries are rows 8, 10,
+12, 14, 16, 18 and 20 of the 26-row table, counted from one. Keep
+the metric and pressure profile identical across both weightings.
+The resulting speeds can differ from published circular speeds
+because the rotation estimator differs and the table is rounded.
+
+Within each case opposite_order requires strictly opposite signs.
+A tie, or a difference with a large noise estimate, provides no
+evidence for a robust preference. The two marginal standard deviations
+and the paired standard deviation of the change use derivatives at
+the measured speeds with the pressure term held fixed. The latter
+uses the full 14 by 14 covariance. The transferred pressure profile
+is a sensitivity test. It omits pressure uncertainty, changes in gas
+dispersion with weighting, and differences in beam response. Neither
+margin is a likelihood ratio or a test against fitted halo families.

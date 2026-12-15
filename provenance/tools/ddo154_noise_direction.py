@@ -39,11 +39,47 @@ def uncertainty(gradient, matrix):
                 independent_sd=float(np.sqrt(max(0, separate))))
 
 
+def margins(speeds, pressure2, q, n, cov, basis):
+    """Fixed squared-speed correction. Positive squared-distance margin favours Q."""
+    speeds = np.asarray(speeds, float)
+    pressure2 = np.asarray(pressure2, float)
+    if (speeds.shape != (2, 7) or pressure2.shape != (7,) or
+            not np.isfinite(speeds).all() or not np.isfinite(pressure2).all()
+            or speeds.min() <= 0 or pressure2.min() < 0):
+        raise ValueError("Invalid rotation or pressure profile")
+    transform = np.linalg.solve(np.linalg.cholesky(basis @ cov @ basis.T), basis)
+    v2 = speeds**2 + pressure2
+    gap = transform @ np.log10(q/n)
+    # Compute in centred coordinates to avoid cancellation of large distances.
+    centre = np.log10(v2) - .5*(np.log10(q) + np.log10(n))
+    score = 2 * (centre @ transform.T) @ gap
+    derivative = (4/np.log(10)) * (speeds/v2) * (gap @ transform)
+    return dict(natural=float(score[0]), robust=float(score[1]),
+                robust_minus_natural=float(score[1]-score[0]),
+                opposite_order=bool(score.min() < 0 < score.max())), derivative
+
+
+def pressure_test(window, pressure2, q, n, cov, basis):
+    result, deriv = margins(window["rotation_kms"], pressure2, q, n, cov, basis)
+    # Preserve the shared noise of both estimators, including its sign.
+    a = np.r_[deriv[0], np.zeros(7)]
+    b = np.r_[np.zeros(7), deriv[1]]
+    def propagate(row):
+        matrix = row["covariance_kms2"]
+        return dict(block_channels=row["block_channels"],
+                    natural_sd=uncertainty(a, matrix)["paired_sd"],
+                    robust_sd=uncertainty(b, matrix)["paired_sd"],
+                    difference=uncertainty(b-a, matrix))
+    result["noise"] = {side: [propagate(row) for row in rows]
+                       for side, rows in window["sidebands"].items()}
+    return result
+
+
 def run(rings):
     from ddo154_response import library
     if rings["order"] != ["natural", "robust"] or rings["radii_arcsec"] != list(range(120, 301, 30)):
         raise ValueError("Wrong ring order")
-    cases, bends, _ = library(4040*np.pi/648000, np.loadtxt("iorio.txt"))
+    cases, bends, va = library(4040*np.pi/648000, np.loadtxt("iorio.txt"))
     archive = json.loads(Path("profile.json").read_text())
     obs = archive["observations"]["circular"]
     output = []
@@ -66,7 +102,13 @@ def run(rings):
                         noise = {side: [dict(block_channels=row["block_channels"],
                                             **uncertainty(grad, row["covariance_kms2"])) for row in rows]
                                  for side, rows in window["sidebands"].items()}
-                        output.append(dict(height_kpc=key[0], box_kpc=key[1], mesh=key[2],
+                        raw = pressure_test(window, np.zeros(7), q, n, cov, basis)
+                        corrected = pressure_test(window, va[2:9]**2, q, n, cov, basis)
+                        np.testing.assert_allclose(raw["robust_minus_natural"],
+                                                   2*result["model_distance"]**2*result["signed_fraction"],
+                                                   rtol=1e-9, atol=1e-9)
+                        output.append(dict(raw_margin=raw, fixed_pressure_margin=corrected,
+                                           height_kpc=key[0], box_kpc=key[1], mesh=key[2],
                                            anchor=anchor, metric=metric, mode=mode,
                                            half_width_kms=window["half_width_kms"], noise=noise, **result))
     return output
