@@ -209,3 +209,23 @@ class VerticalGrids(unittest.TestCase):
         self.assertAlmostEqual(test([[1.e12,0.],[0.,1.]])["joint_floor_m_s2"],.125)
         with self.assertRaises(ValueError):
             density_order(np.ones((2,2)),r,[[0.,1.],[1.5,2.]])
+
+    def test_common_contrast(self):
+        from ngc2403_vertical_grids import density_order
+        r,z = [[1.,2.],[3.,4.]],[[0.,1.],[1.,2.]]
+        def mix(samples):
+            return density_order(np.array(samples)/(KPC_CM/100),r,z,mixture=True)
+        a = np.array([[0.,0.],[1.,1.]])
+        b = np.array([[0.,1.],[0.,1.]])
+        result = mix([a,2*a+9])
+        self.assertAlmostEqual(result["common_floor_m_s2"],1/6)
+        np.testing.assert_allclose(result["contrast_m_s2"],[1/6,1/3])
+        np.testing.assert_allclose(result["mixture_weights"],[1.,0.],atol=1.e-10)
+        # Each sample violates a different condition. No shared violation.
+        for x in (a-b,b-a):
+            self.assertGreater(mix([x])["common_floor_m_s2"],0.)
+        cancelled = mix([a-b,b-a])
+        self.assertAlmostEqual(cancelled["common_floor_m_s2"],0.)
+        np.testing.assert_allclose(cancelled["mixture_weights"],[.5,.5])
+        self.assertEqual(mix([a*0])["common_floor_m_s2"],0.)
+        self.assertAlmostEqual(mix([a*1.e-12])["common_floor_m_s2"]*1.e12,1/6)

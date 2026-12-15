@@ -2405,3 +2405,27 @@ Vary one axis at a time to localize sensitivity. A combined refinement
 measures the joint change. Neither the change nor its absolute sum bounds
 the remaining integration error. This test holds the force mesh fixed
 and cannot certify AMR force convergence or particle resolution.
+
+### One density contrast across all numerical settings
+
+A positive minimum of ten separate force tolerances can arise from
+different violations on different grids. For each stellar normalization
+also fit a convex combination of the ten complete four-volume estimates.
+One vector of weights applies to every volume. No mixing across stellar
+normalizations is allowed. Minimize the common face tolerance subject
+to D A u + sum_i w_i d_i <= 0, w_i >= 0 and sum_i w_i = 1, using the
+same units as the individual tests. The convex hull includes each
+setting, so the minimum cannot exceed the smallest separate tolerance.
+
+The common output stores four nonnegative contrast weights y in kpc,
+normalized so the sum of absolute entries of y D A is at most one.
+For any admissible mixture the force tolerance must reach at least
+min_i y d_i. Recompute the scores on every input and check the lower
+bound against the fitted tolerance within 1e-8 times scale_m_s2.
+Treat differences at the solver tolerance as unresolved. Both the
+mixture weights and the scores follow grid_order then quadrature order.
+A positive resolved bound identifies one combination of density
+differences across the sampled settings. A vanishing bound can arise
+from cancellation even if every setting fails separately. The mixture
+is a numerical sensitivity test and has no interpretation as an
+additional physical model or a continuum error distribution.

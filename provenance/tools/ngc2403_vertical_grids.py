@@ -92,13 +92,17 @@ def excess_flux(newton,qumond):
                 four_pi_G_delta_rho_s2=source.tolist(),quadrature_change_s2=(source[1]-source[0]).tolist())
 
 
-def density_order(values, radial_edges, height_edges):
+def density_order(values, radial_edges, height_edges, *, mixture=False):
     """Minimum common surface-mean force tolerance for four monotone cell averages."""
     from scipy.optimize import linprog
 
     radial = np.asarray(radial_edges,float)
     height = np.asarray(height_edges,float)
     v = np.asarray(values,float)
+    if mixture:
+        if v.ndim!=3 or not len(v) or v.shape[1:]!=(2,2) or not np.isfinite(v).all():
+            raise ValueError("Expected a sequence of complete density estimates")
+        samples,v = v,v[0]
     if (radial.shape!=(2,2) or height.shape!=(2,2) or v.shape!=(2,2)
             or not np.isfinite([radial,height,v]).all() or np.any(np.diff(radial.ravel())<=0)
             or radial.min()<=0 or height[0,0]<0 or height[0,1]!=height[1,0]
@@ -118,6 +122,8 @@ def density_order(values, radial_edges, height_edges):
     delta = order@v.ravel()
     rhs = delta*(KPC_CM/100)
     matrix = order@response
+    if mixture:
+        return common_order(samples.reshape(-1,4)@order.T*(KPC_CM/100),matrix)
     individual = np.maximum(rhs,0.)/np.sum(abs(matrix),axis=1)
     budget = 0.
     if np.max(rhs)>0:
@@ -148,6 +154,41 @@ def density_order(values, radial_edges, height_edges):
                 joint_floor_m_s2=budget)
 
 
+def common_order(rhs,matrix):
+    """Fit one convex combination of whole grids, with a common dual contrast."""
+    from scipy.optimize import linprog
+
+    n = len(rhs)
+    scale = float(np.max(abs(rhs)))
+    if scale == 0:
+        scale = 1.
+    data = rhs/scale
+    # Variables are the 14 force changes, the tolerance and n mixture weights.
+    eye = np.eye(14)
+    bounds = np.column_stack((np.vstack((eye,-eye)),-np.ones(28),np.zeros((28,n))))
+    constraints = np.column_stack((matrix,np.zeros(4),data.T))
+    fit = linprog(np.r_[np.zeros(14),1.,np.zeros(n)],
+                  A_ub=np.vstack((constraints,bounds)),b_ub=np.zeros(32),
+                  A_eq=[np.r_[np.zeros(15),np.ones(n)]],b_eq=[1.],
+                  bounds=[(None,None)]*14+[(0,None)]*(n+1),method="highs")
+    if not fit.success:
+        raise ArithmeticError(fit.message)
+    weights = np.maximum(fit.x[15:],0.)
+    weights /= weights.sum()
+    y = np.maximum(-fit.ineqlin.marginals[:4],0.)
+    y /= max(1.,np.sum(abs(y@matrix)))
+    scores = data@y
+    lower = max(0.,float(scores.min()))
+    if (not np.isfinite([lower,fit.fun,*weights,*scores]).all()
+            or max(abs(fit.x[:14]))>fit.fun+1.e-8
+            or max(matrix@fit.x[:14]+weights@data)>1.e-8
+            or abs(fit.fun-lower)>1.e-8):
+        raise ArithmeticError("Inconsistent common density contrast")
+    return dict(mixture_weights=weights.tolist(),contrast_weights_kpc=y.tolist(),
+                contrast_m_s2=(scores*scale).tolist(),common_floor_m_s2=lower*scale,
+                fitted_tolerance_m_s2=float(fit.fun*scale),scale_m_s2=scale)
+
+
 def flux_ranges(grids):
     """Extrema for each fixed volume across quadratures and mesh settings."""
     if set(grids)!=set(GRIDS):
@@ -163,8 +204,12 @@ def flux_ranges(grids):
     tests = [[density_order(v,row["radial_edges_kpc"],row["height_edges_kpc"]) for v in pair]
              for row,pair in zip(rows,values,strict=True)]
     floors = np.array([[test["joint_floor_m_s2"] for test in group] for group in tests])
+    common = density_order(values.reshape(-1,2,2),rows[0]["radial_edges_kpc"],
+                           rows[0]["height_edges_kpc"],mixture=True)
+    for key in ("mixture_weights","contrast_m_s2"):
+        common[key] = np.asarray(common[key]).reshape(floors.shape).tolist()
     return dict(min_s2=low.tolist(),max_s2=high.tolist(),
-                density_order=dict(grid_order=GRIDS,orders=rows[0]["orders"],tests=tests,
+                density_order=dict(grid_order=GRIDS,orders=rows[0]["orders"],tests=tests,common=common,
                                    minimum_joint_floor_m_s2=float(floors.min())),
                 minimum_four_pi_G_background_s2=np.maximum(0.,-high).tolist())
 
