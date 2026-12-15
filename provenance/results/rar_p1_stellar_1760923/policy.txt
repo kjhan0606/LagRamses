@@ -1,0 +1,1 @@
+Four static NGC 7793 periodic reference fields using the archived radial profiles. No snapshots, no backups. Reserve 256 MiB.
