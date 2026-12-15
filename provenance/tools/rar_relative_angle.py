@@ -8,11 +8,7 @@ from ddo168_field import (samples, plane, fits, WCS, SkyCoord, match, volume, R,
                           sample, M_PER_KPC, write_table)
 from ddo133_field import R as R133
 
-src,light,out = map(Path,sys.argv[1:4])
-cells = int(sys.argv[4])
 root = Path(__file__).resolve().parents[1]/'results'
-assert cells in (256,512)
-out.mkdir()
 
 
 def read(path):
@@ -20,7 +16,7 @@ def read(path):
         return list(csv.DictReader(f))
 
 
-def sources():
+def sources(src, light, cells):
     d = read(root/'ddo133_field_1753130/0/products/curves.csv')
     mesh = 'base' if cells==256 else 'fine'
     with np.load(root/'ddo133_maps_1753106/products/p3_0.npz') as z:
@@ -48,7 +44,7 @@ def sources():
         yield 'DDO168',name,R,stars,gas,ref[1:]
 
 
-def fields(stars,gas,r):
+def fields(stars,gas,r,cells):
     density = volume(stars,gas,32,cells)
     length = 32*KPC_CM
     g,q = discrete_reference(density,1/cells,A0_CGS*UNITS_TIME_S**2/length)
@@ -61,30 +57,35 @@ def shells(grid):
     return np.bincount((x[:,None]**2+x[None,:]**2).ravel(),weights=grid.ravel())
 
 
-rows,summary = [],[]
-for galaxy,name,r,stars,gas,ref in sources():
-    use = r>=1.
-    assert np.all(ref[:,use]>0)
-    for ns,ng in ([(0,1),(0,2),(0,3),(1,1)] if cells==256 else [(0,1)]):
-        print(galaxy,name,ns,ng,flush=True)
-        rotated = np.rot90(gas,ng)
-        assert np.abs(shells(rotated)-shells(gas)).sum() < 1.e-12*gas.sum()
-        g,q = fields(np.rot90(stars,ns),rotated,r)
-        h = ref[2]+(g-ref[0])
-        np.testing.assert_allclose(g,ref[0],rtol=2e-10,atol=1e-24)
-        np.testing.assert_allclose(h,ref[2],rtol=2e-10,atol=1e-24)
-        if ns==ng:
-            np.testing.assert_allclose(q,ref[1],rtol=2e-10,atol=1e-24)
-        assert (q[use]>0).all()
-        delta = np.log10(q[use]/ref[1,use])
-        speed = np.sqrt(r[use]*M_PER_KPC)/1e3*(np.sqrt(q[use])-np.sqrt(ref[1,use]))
-        key = dict(galaxy=galaxy,gas=name,stars_turns=ns,gas_turns=ng,cells=cells)
-        for j,d,v in zip(np.where(use)[0],delta,speed):
-            rows.append(dict(**key,r=r[j],g0=ref[0,j],g=g[j],q0=ref[1,j],q=q[j],
-                             nfw0=ref[2,j],nfw=h[j],delta_dex=d,dv_kms=v))
-        summary.append(dict(**key,rings=int(sum(use)),newton_max_rel=max(abs(g[use]/ref[0,use]-1)),
-                            q_rms_dex=np.sqrt(np.mean(delta**2)),q_peak_dex=max(abs(delta)),
-                            peak_kms=max(abs(speed)),peak_radius=r[use][abs(speed).argmax()]))
-assert len(summary)==(16 if cells==256 else 4)
-write_table(out/'rings.csv',rows)
-write_table(out/'summary.csv',summary)
+if __name__ == "__main__":
+    src,light,out = map(Path,sys.argv[1:4])
+    cells = int(sys.argv[4])
+    assert cells in (256,512)
+    out.mkdir()
+    rows,summary = [],[]
+    for galaxy,name,r,stars,gas,ref in sources(src, light, cells):
+        use = r>=1.
+        assert np.all(ref[:,use]>0)
+        for ns,ng in ([(0,1),(0,2),(0,3),(1,1)] if cells==256 else [(0,1)]):
+            print(galaxy,name,ns,ng,flush=True)
+            rotated = np.rot90(gas,ng)
+            assert np.abs(shells(rotated)-shells(gas)).sum() < 1.e-12*gas.sum()
+            g,q = fields(np.rot90(stars,ns),rotated,r,cells)
+            h = ref[2]+(g-ref[0])
+            np.testing.assert_allclose(g,ref[0],rtol=2e-10,atol=1e-24)
+            np.testing.assert_allclose(h,ref[2],rtol=2e-10,atol=1e-24)
+            if ns==ng:
+                np.testing.assert_allclose(q,ref[1],rtol=2e-10,atol=1e-24)
+            assert (q[use]>0).all()
+            delta = np.log10(q[use]/ref[1,use])
+            speed = np.sqrt(r[use]*M_PER_KPC)/1e3*(np.sqrt(q[use])-np.sqrt(ref[1,use]))
+            key = dict(galaxy=galaxy,gas=name,stars_turns=ns,gas_turns=ng,cells=cells)
+            for j,d,v in zip(np.where(use)[0],delta,speed):
+                rows.append(dict(**key,r=r[j],g0=ref[0,j],g=g[j],q0=ref[1,j],q=q[j],
+                                 nfw0=ref[2,j],nfw=h[j],delta_dex=d,dv_kms=v))
+            summary.append(dict(**key,rings=int(sum(use)),newton_max_rel=max(abs(g[use]/ref[0,use]-1)),
+                                q_rms_dex=np.sqrt(np.mean(delta**2)),q_peak_dex=max(abs(delta)),
+                                peak_kms=max(abs(speed)),peak_radius=r[use][abs(speed).argmax()]))
+    assert len(summary)==(16 if cells==256 else 4)
+    write_table(out/'rings.csv',rows)
+    write_table(out/'summary.csv',summary)
