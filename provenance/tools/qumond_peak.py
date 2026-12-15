@@ -9,8 +9,8 @@ from paired_composite import topology
 
 def refine(c,layers):
     peak=np.argmax(c[:,6])
-    if c[peak,1]!=4:
-        raise ValueError("Expected L4 peak")
+    if c[peak,1]!=5:
+        raise ValueError("Expected L5 peak")
     pos=c[peak,2:5]
     def split(rows,flag):
         if not flag.any():
@@ -26,7 +26,7 @@ def refine(c,layers):
         for level in range(3,depth):
             delta=rows[:,2:5]-pos
             distance=np.max(np.abs(delta-np.rint(delta)),axis=1)
-            flag=(rows[:,1]==level)&(distance<(width+.5)/16+rows[:,5]/2)
+            flag=(rows[:,1]==level)&(distance<(width+.5)/32+rows[:,5]/2)
             rows=split(rows,flag)
         for _ in range(4):
             left,right,_,_=topology(rows)
@@ -58,7 +58,7 @@ def case(step):
         return np.sqrt((g*g*vol[None,:,None]).sum(axis=(1,2)))
     scale=norm(refs[-1])
     results=[]
-    for layers in ((),(0,),(1,),(2,),(1,0),(2,0),(2,1)):
+    for layers in ((),(2,),(4,),(6,),(4,0),(4,1),(4,2),(4,3)):
         f=refine(c,layers)
         idx=ids[tuple((f[:,2:5]*64).astype(int).T)]
         np.testing.assert_array_equal(f[:,6],c[idx,6])
