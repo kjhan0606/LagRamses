@@ -36,8 +36,9 @@ def check(ic,level):
         before,after = map(int,re.findall(rf'Level\s+{i} has\s+(\d+) grids',log))
         grids[str(i)] = [before,after]
     if level==11:
-        archived = json.loads((ROOT/'g480_evolve_1758757/evolution.json').read_text())
-        assert grids=={k:v[:2] for k,v in archived['grid_counts'].items()}
+        assert Path('effective.nml').read_bytes()==(REF/'effective.nml').read_bytes()
+        archived = json.loads((REF/'mesh.json').read_text())['control']
+        assert grids=={k:[v['initial'],v['final']] for k,v in archived.items()}
     else:
         assert grids==expected['grids']
     report['grids'] = grids

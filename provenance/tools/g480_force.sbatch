@@ -58,7 +58,7 @@ cp "$build/ramses_final3d" .
 cmp "$build/ramses_final3d" ramses_final3d
 tools=provenance/tools
 ref=provenance/results
-git -C "$repo" archive "$rev" "$tools" "$ref/g480_members_1758840" "$ref/g480_evolve_1758757/evolution.json" "$ref/g480_reader_1758575/target.xyz" | tar -xf -
+git -C "$repo" archive "$rev" "$tools" "$ref/g480_members_1758840" "$ref/g480_reader_1758652" "$ref/g480_reader_1758575/target.xyz" | tar -xf -
 (cd "$ref/g480_members_1758840"; sha256sum -c --status artifacts.sha256)
 for ((i=8; i<=level; i++)); do ln -s "$ic/ics/level_$(printf '%03d' "$i")" "ic$i"; done
 printf 'Group 480 z49 DMO initial force probe. nstepmax=0 noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1000000000. No scheduled dumps or backups, expected 0 bytes. Force table 15001608 bytes. free_bytes=%s\n%s/effective.nml\n' "$free" "$root" > storage.txt
