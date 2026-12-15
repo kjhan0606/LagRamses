@@ -13,7 +13,9 @@ umask 077
 ulimit -c 0
 cic=0
 thermal=0
+tree=0
 if [[ $# == 4 && $4 == --cic ]]; then cic=1
+elif [[ $# == 4 && $4 == --tree ]]; then cic=1; thermal=1; tree=1
 elif [[ $# == 4 && $4 == --cooling ]]; then cic=1; thermal=1
 else test "$#" = 3; fi
 revision=$1
@@ -41,6 +43,14 @@ grep -Fxq Z99_GROUP434_IC_AND_RAW_FIELD_COMPARISON_COMPLETE "$ic/COMPLETE"
         for f in g434_cic_trace.inc lcdm_g434_cic_patch.py; do
             cmp "$f" <(git -C "$repo" show "$revision:provenance/tools/$f")
         done
+        if ((tree)); then
+            grep -Fxq tree=1 revisions.txt
+            for f in g434_tree.inc lcdm_g434_tree_patch.py; do
+                cmp "$f" <(git -C "$repo" show "$revision:provenance/tools/$f")
+            done
+        else
+            ! grep -Fxq tree=1 revisions.txt || exit 1
+        fi
         cmp diagnostic.patch <(git -C source diff HEAD)
     else
         test "$(git -C source diff --name-only HEAD)" = patch/lagRamses/init_part.f90
@@ -68,9 +78,14 @@ if ((cic)); then
     ref=$root/provenance/results/g434_start13_1751233
     mkdir source
     files=(patch/lagRamses/init_part.f90 patch/cuRamses/{move,synchro}_fine.kjhan.f90)
+    if ((tree)); then files+=(patch/cuRamses/diag_eint.f90); fi
     git -C "$repo" archive "$solver" "${files[@]}" | tar -x -C source
     (cd source; patch -s -p1 < "$build/phase.patch")
     python3 -IB "$build/lcdm_g434_cic_patch.py" source
+    if ((tree)); then
+        python3 -IB "$build/lcdm_g434_tree_patch.py" source
+        git -C "$repo" archive "$revision" provenance/tools/lcdm_g434_tree.py | tar -x
+    fi
     for f in "${files[@]}"; do cmp "source/$f" "$build/source/$f"; done
     echo '1baceffbdf185b3aa021cd148de1ce0efa226e29ff7972d50f7a22367ba8555b  trace_points.txt' > trace.sha256
     cp "$ic/g434/points.txt" trace_points.txt
@@ -123,10 +138,16 @@ for mode in "${modes[@]}"; do
         sha256sum -c --status ../trace.sha256
         cat ../trace.sha256 >> inputs.sha256
     fi
+    audit_action=audit
+    if ((tree)); then
+        audit_action=tree
+        echo "13dca6b62a4c1c8f48e3ef361b2771ea78989e66c5073f16d7d9fb10fabe47a1  effective.nml" | sha256sum -c --status
+        echo "1da0fcbca1c362bd7c820d1eeea85b0025dc57a2065d5918da48fc1a56aa31f3  selected_inputs.sha256" | sha256sum -c --status
+    fi
     srun --mpi=pmi2 --ntasks=8 --cpu-bind=cores ../ramses_final3d effective.nml > run.log 2>&1
     sha256sum -c --status inputs.sha256
     if ((thermal)); then
-        python3 -EB "$tools/lcdm_g434_adaptive_cooling.py" audit "$ic" "$ref/adaptive"
+        python3 -EB "$tools/lcdm_g434_adaptive_cooling.py" "$audit_action" "$ic" "$ref/adaptive"
     else
         python3 -EB "$tools/lcdm_g434_startup_audit.py" audit "$ic"
         if ((cic)); then

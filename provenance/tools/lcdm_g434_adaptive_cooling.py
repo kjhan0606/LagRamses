@@ -38,7 +38,7 @@ def stage(root,source,ref):
     write(folder/"header.json",report)
 
 
-def validate(folder,ref):
+def validate(folder,ref,tree=False):
     settings((ref/"effective.nml").read_text(),(folder/"effective.nml").read_text())
     prior = json.loads((ref/"audit.json").read_text())
     current = audit(folder,cooling_reference=prior)
@@ -54,7 +54,7 @@ def validate(folder,ref):
     calls = budget["calls"]
     live = cooling_mesh(calls)
     state = inventory(log,True,current["initial"]["total_particles"],primordial=True,
-                      live_leaves=sum(live.values()))
+                      live_leaves=sum(live.values()),tree=tree)
     bounds = initial_gas_bounds(json.loads((folder/"geometry_z99.json").read_text()),
         json.loads((ARCHIVE/"density_velocity.json").read_text()),current["density"])
     mass = gas_mass_audit(bounds,state)
@@ -77,7 +77,7 @@ if __name__=="__main__":
     action,source,ref = sys.argv[1:]
     if action=="prepare":
         stage(Path.cwd(),Path(source),Path(ref))
-    elif action=="audit":
-        validate(Path.cwd(),Path(ref))
+    elif action in ("audit","tree"):
+        validate(Path.cwd(),Path(ref),tree=action=="tree")
     else:
         raise ValueError(action)

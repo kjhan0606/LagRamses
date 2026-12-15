@@ -35,7 +35,7 @@ def cooling_mesh(calls):
     return counts
 
 
-def inventory(log, metal, leaves, primordial=False, *, live_leaves=None, lowz=False, zero=False):
+def inventory(log, metal, leaves, primordial=False, *, live_leaves=None, lowz=False, zero=False, tree=False):
     if zero and not lowz:
         raise ValueError("Zero control requires explicit composition fields")
     if live_leaves is None:
@@ -59,7 +59,12 @@ def inventory(log, metal, leaves, primordial=False, *, live_leaves=None, lowz=Fa
     # Each particle carries its original cell volume times the CDM fraction.
     if before[21:]!=after[21:]:
         raise ValueError("Base cooling changed the particle inventory")
-    if before[22]!=leaves or any(before[24:]):
+    ancestry=None
+    if tree:
+        from lcdm_g434_tree import census
+        ancestry=census(log,leaves)
+    repeats=ancestry["active_revisits"] if tree else 0
+    if before[22]!=leaves or any(before[24:29]+before[30:]) or before[29]!=repeats:
         raise ValueError("Unexpected CDM count, particle family or linked-list fault")
     expected_dm = 1. - .04930169880390167/.3149999976158142
     if not math.isclose(before[23],expected_dm,rel_tol=1e-8):
@@ -97,7 +102,7 @@ def inventory(log, metal, leaves, primordial=False, *, live_leaves=None, lowz=Fa
                 or not math.isclose(elements[1],.24,rel_tol=1e-6)
                 or any(abs(x)>1e-40 for x in elements[2:])):
             raise ValueError("Unexpected primordial H/He or heavy element masses")
-    return dict(lowz_check=composition_check,element_fractions_slots_7_to_17=elements,primordial_checked=primordial,
+    return dict(**({"ancestry":ancestry} if tree else {}),lowz_check=composition_check,element_fractions_slots_7_to_17=elements,primordial_checked=primordial,
                 step=before[0],aexp=before[1],gas_mass_code=before[3],
                 leaf_count=live_leaves,dm_count=int(before[22]),dm_mass_code=before[23],
                 dm_mass_relative_error=before[23]/expected_dm-1.,
