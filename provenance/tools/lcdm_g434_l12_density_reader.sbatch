@@ -179,6 +179,8 @@ if [[ -n "$fixed_build" ]]; then
     grep -Fxq G434_FIXED_BUILD_COMPLETE "$build/COMPLETE"
     grep -Fxq "reader=$source_revision" "$build/revisions.txt"
     cmp "$build/job.sbatch" <(git -C "$repo" show "$reader_revision:provenance/tools/lcdm_g434_fixed_build.sbatch")
+    cmp "$build/build_parity.py" <(git -C "$repo" show "$reader_revision:provenance/tools/lcdm_g434_build_parity.py")
+    python3 -B "$build/build_parity.py" "$build" | cmp - "$build/build_parity.json"
     cmp "$build/fixed_map.patch" <(git -C "$repo" show "$reader_revision:provenance/tools/g434_fixed_map.patch")
 fi
 cooling_revision=$source_revision
@@ -415,7 +417,8 @@ if [[ -n "$birth_build$fixed_build" ]]; then
     done
     if [[ -n "$fixed_build" ]]; then
         cp "$build/applied.patch" "$root/applied.patch"
-        analysis_inputs+=(applied.patch)
+        cp "$build/build_parity.json" "$root/build_parity.json"
+        analysis_inputs+=(applied.patch build_parity.json)
     fi
     cp "$build/revisions.txt" "$root/build_revisions.txt"
     analysis_inputs+=(reference_1746923.log.gz reference_density.json build_revisions.txt)

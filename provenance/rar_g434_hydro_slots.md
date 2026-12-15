@@ -406,3 +406,22 @@ values separately before comparing physical epochs. Ownership changes
 can affect rank-local counts. Neither local agreement nor the timing
 identifies the refinement operation responsible for growth. No fixed
 control run has yet established the effect of the optional buffer.
+
+### Compiler and link parity for the fixed-map control
+
+The archived build in /home/kjhan/BackUP/rar/build/rar_ic_density_detail_cf884fa
+has 175 mpiifx compile commands and 173 linked objects. The two unlinked
+objects are snrt_agn_source.o and snrt_thermochemistry.o. The normalized
+command digest is 46a1381cd09ac3a5576a540ed65b3702002a99c0b1eeb3fe7cb6767ba9c570b9.
+A local make dry run with the pinned Makefile, included make fragments
+and placeholder source paths reproduced the digest. No compiler ran.
+
+The [comparison](tools/lcdm_g434_build_parity.py) pins the reference
+payload manifest and verifies the compiler version string. Compare
+compiler arguments per output object and retain the complete link order.
+Only the values of four Git and time macros in write_gitinfo.o can vary.
+The [build](tools/lcdm_g434_fixed_build.sbatch) checks planned commands
+before compiling and checks logged commands and the tracked diff after
+compiling. The reader repeats the command comparison before startup.
+Matching commands alone cannot establish identical dynamic libraries,
+compiler internals or unrecorded inputs to the original build.
