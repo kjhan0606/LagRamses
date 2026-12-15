@@ -18,8 +18,10 @@ runner=provenance/tools/lcdm_g434_birth_build.sbatch
 revision=${1:?Pass the full runner revision}
 phase=0
 cic=0
+tree=0
 adaptive=0
 if [[ $# == 2 && $2 == --adaptive ]]; then adaptive=1; source_revision=$revision
+elif [[ $# == 2 && $2 == --tree ]]; then phase=1; cic=1; tree=1
 elif [[ $# == 2 && $2 == --cic ]]; then phase=1; cic=1
 elif [[ $# == 2 && $2 == --phase ]]; then phase=1
 else test "$#" = 1; fi
@@ -51,6 +53,13 @@ if ((cic)); then
         git -C "$repo" show "$revision:provenance/tools/$name" > "$name"
     done
     python3 -IB lcdm_g434_cic_patch.py source
+    if ((tree)); then
+        for f in g434_tree.inc lcdm_g434_tree_patch.py; do
+            git -C "$repo" show "$revision:provenance/tools/$f" > "$f"
+        done
+        python3 -IB lcdm_g434_tree_patch.py source
+        echo tree=1 >> revisions.txt
+    fi
     git -C source diff HEAD > diagnostic.patch
     echo cic=1 >> revisions.txt
 fi
@@ -88,6 +97,10 @@ if ((cic)); then
     grep -aFq RAR_TRACE_CIC_V1 ramses_final3d
     grep -aFq RAR_TRACE_IDS_V1 ramses_final3d
     sha256sum diagnostic.patch lcdm_g434_cic_patch.py g434_cic_trace.inc >> physics_sources.sha256
+fi
+if ((tree)); then
+    grep -aFq RAR_G434_TREE_V1 ramses_final3d
+    sha256sum g434_tree.inc lcdm_g434_tree_patch.py >> physics_sources.sha256
 fi
 for marker in RAR_BIRTH_MASK RAR_COOLING_FRW_INTEGRAL RAR_FRW_CLOCK RAR_GLOBAL_INVENTORY_V1 PHASE0_YIELD_TABLE; do
     grep -aFq "$marker" ramses_final3d
