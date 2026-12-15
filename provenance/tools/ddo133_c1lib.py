@@ -29,7 +29,8 @@ def save(name,rows):
 
 
 src,prior,out = map(Path,sys.argv[1:4])
-assert len(sys.argv)==5
+assert sys.argv[5:] in ([],['--joint'])
+joint = bool(sys.argv[5:])
 out.mkdir()
 with prior.open() as f:
     old = list(csv.DictReader(f))
@@ -38,22 +39,35 @@ axis = np.arange(6)-2.5
 axis /= axis@axis
 assert np.linalg.matrix_rank(features(10**np.eye(6)))==6
 sets = dict(bend=[2,3,4,5],shape=[1,2,3,4,5],full=list(range(6)),trend=[0,1])
+if joint:
+    sets.update(m3=list(range(6,18)),bend_m3=list(range(2,18)),full_m3=list(range(18)))
+
+
+def extract(a):
+    first = features(a[...,1])
+    if not joint:
+        return first
+    third = a[...,3:5].reshape(*first.shape[:-1],12)
+    return np.concatenate([first,third],axis=-1)
+
+
+width = 18 if joint else 6
 names = ['q','sphere','one','four']
 libraries = dict(base=[0,1,2],expanded=[0,1,2,3],swap=[0,1,3])
 folds = []
 with np.load(src) as z:
     assert list(z['names'])==names and list(z['ages'])==[35,60,85]
     for tag in ('NA','R'):
-        ref = features(np.stack([z[f'{tag}_{k}_ref'][...,1] for k in (0,9)]))
-        obs = features(np.stack([z[f'{tag}_{k}_trials'][...,1] for k in (0,9)]))
-        assert ref.shape==(2,4,12,6) and obs.shape==(2,4,3,144,6)
+        ref = extract(np.stack([z[f'{tag}_{k}_ref'] for k in (0,9)]))
+        obs = extract(np.stack([z[f'{tag}_{k}_trials'] for k in (0,9)]))
+        assert ref.shape==(2,4,12,width) and obs.shape==(2,4,3,144,width)
         for fold in range(4):
             test = np.arange(144)//36==fold
             cal = obs[:,:3,1][:,:,~test]
-            e = (cal-cal.mean(2,keepdims=True)).reshape(-1,6)
+            e = (cal-cal.mean(2,keepdims=True)).reshape(-1,width)
             C = e.T@e/(6*107)
             C = .9*C+.1*np.diag(np.diag(C))
-            x = obs[:,:,[0,2]][:,:,:,test].reshape(-1,6)
+            x = obs[:,:,[0,2]][:,:,:,test].reshape(-1,width)
             for label,use in sets.items():
                 L = np.linalg.cholesky(C[np.ix_(use,use)])
                 dc = predict(cal[...,use],ref[:,:3][...,use],L).reshape(2,3,108,2)
@@ -95,7 +109,7 @@ for label in sets:
                 sub = [r for r in folds if (r['metric'],r['age'],r['source'],r['library'])==(label,age,source,lib)]
                 count = {k:sum(r[k] for r in sub) for k in ('correct','wrong','both','neither')}
                 assert len(sub)==16 and sum(count.values())==576
-                if lib=='base':
+                if lib=='base' and 'm3' not in label:
                     assert all(int(baseline[label,age,source][k])==v for k,v in count.items())
                 row = dict(metric=label,age=age,source=source,library=lib,**count,
                            q_to_both=sum(r['q_to_both'] for r in sub),
