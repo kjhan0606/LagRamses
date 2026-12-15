@@ -43,15 +43,19 @@ def mesh(radius,height):
     for level in range(3,LEVEL):
         edge=64*(abs(rows[:,2:5]-.5)-rows[:,5,None]/2)
         rows=split((rows[:,1]==level)&np.all(edge<[radius,radius,height],axis=1))
-    for _ in range(5):
+    while True:
         l,r,_,_=topology(rows)
         flag=np.zeros(len(rows),bool)
         for i,j in ((l,r),(r,l)):
             flag[i[(rows[i,1]+1)<rows[j,1]]]=True
         if not flag.any():
             return rows
+        if np.any(rows[flag,1]>=LEVEL-1):
+            raise ValueError("Invalid face balance request")
+        previous=len(rows)
         rows=split(flag)
-    raise ValueError("Unbalanced hierarchy")
+        if not previous<len(rows)<=N**3:
+            raise ValueError("No progress in face balance")
 
 
 def rings(get):

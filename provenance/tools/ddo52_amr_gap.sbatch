@@ -19,7 +19,8 @@ cd "$root"
 cp "$0" job.sbatch
 echo "$1" > revision.txt
 git -C "$repo" archive "$1" 'provenance/tools/*.py' provenance/results/ddo52_stellar_source_20261203/summary.json provenance/results/ddo52_force_grid_1630196/resolution_{rings,gaps}.csv |tar -x
-for item in 128:1753690 256:1753704;do
+[[ $2 =~ ^[0-9]+$ ]]
+for item in 128:1753690 256:"$2";do
     p=$base/analysis/ddo52_amr_extent_${item#*:}
     (cd "$p";grep -Fxq COMPLETE COMPLETE;sha256sum -c --status inputs.sha256;sha256sum -c --status results.sha256)
     cp "$p/extent.json" "extent${item%:*}.json"
