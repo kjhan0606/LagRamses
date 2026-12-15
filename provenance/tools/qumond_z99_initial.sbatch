@@ -47,71 +47,22 @@ cmp source/fortran/subroutines.f90 "$parent/source/fortran/subroutines.f90"
 py=/home/kjhan/miniconda3/bin/python3
 export RAR_TC_HMIN=1e-9
 echo 'Test DVERK hmin only at initial GetTransfer, then keep hmin=1e-9 Mpc at tight-coupling exit as in 1757420. 256 MiB reserved.' >> output_policy.txt
-"$py" -EB - "$main" <<'PATCH'
-from pathlib import Path
-import sys
-p=Path(sys.argv[1])
-src=p.read_text()
-anchor='    ind=1\n    call initial(EV,y, tau)\n'
-start=src.index('    subroutine GetTransfer(EV,tau)\n')
-end=src.index('    end subroutine GetTransfer\n',start)
-assert src[start:end].count(anchor)==1
-change="""    ind=1
-    if (EV%TransferOnly) then
-        block
-            character(32) :: opt
-            call get_environment_variable('RAR_INIT_HMIN',opt)
-            c(1:9)=0._dl
-            read(opt,*) c(3)
-            if (c(3)<=0._dl.or.c(3)>1.e-8_dl) error stop 'invalid initial hmin'
-            ind=2
-            write(*,'(A,1X,I0,4(1X,ES25.16E3))') 'RAR_INIT',EV%q_ix,EV%q,tau,c(3),atol
-        end block
-    end if
-    call initial(EV,y, tau)
-"""
-src=src[:start]+src[start:end].replace(anchor,change)+src[end:]
-p.write_text(src)
-Path('full.f90').write_text(src)
-def insert(file, anchor, addition):
-    path=Path(file)
-    src=path.read_text()
-    assert src.count(anchor)==1
-    path.write_text(src.replace(anchor,anchor+addition))
-insert(sys.argv[1],"    do q_ix=State%MT%num_q_trans, n_source_points+1, -1\n","""        if (.not.any(q_ix == [3700,4800,4944,4945,4976,4977,4978])) cycle
-""")
-insert(sys.argv[1],"        call GetTransfer(EV, tau)\n","""        if (global_error_flag==0) then
-            write(*,'(A,1X,I0,3(1X,ES25.16E3))') 'RAR_SAMPLE',q_ix,EV%q, &
-              State%MT%TransferData(3,q_ix,1),State%MT%TransferData(12,q_ix,1)
-            flush(6)
-        end if
-""")
-# Never return a partially populated transfer array to any consumer.
-p=Path(sys.argv[1])
-src=p.read_text()
-needle="    end subroutine TransferOut\n"
-assert src.count(needle)==1
-p.write_text(src.replace(needle,"""    if (global_error_flag/=0) error stop 2
-    write(*,*) 'RAR_SPARSE_DONE'
-    stop
-""" + needle))
-PATCH
-diff -u "$parent/$main" full.f90 > initial.patch || test "$?" = 1
-diff -u full.f90 "$main" > sparse.patch || test "$?" = 1
+prior=$base/analysis/qumond_z99_initial_1758394
+(cd "$prior"
+ sha256sum --status -c <<'HASHES'
+71565609a0c26ab218d26fa02a868f952146ad78e1f5c7fa20674d83b51aa208  test_1e-10.log
+33bd4b081834651346bb6dfe8014eca2fe278f922b1688f1622ebdab51ba7180  test_1e-9.log
+72afab3d5659c5a468886c7dccc7201b331820e7eb60b2b72e6d2d45c3364143  full.f90
+5cc2d5ee2ce7e8369aa287face3c01b0f50296ef03da2e2851fce1a778d989c9  sparse_build.sha256
+92d94a3aca04a172ec0a37618a1abe4af51de916b5f6b5a99a2894a4fb58affa  job.sbatch
+HASHES
+ sha256sum --status -c sparse_build.sha256)
+cp "$prior"/{test_*.log,sparse_build.sha256,initial.patch,sparse.patch,full.f90} .
+cmp "$eq" "$prior/$eq"
+sha256sum "$prior"/{test_*.log,sparse_build.sha256,full.f90,job.sbatch} >> parents.sha256
 export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 OMP_DYNAMIC=FALSE OMP_PROC_BIND=close OMP_PLACES=cores
 export PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$root/source"
 gfortran --version > compiler.txt
-(cd source && srun --mpi=pmi2 --cpu-bind=cores env -u LD_LIBRARY_PATH "$py" setup.py make > ../build.log 2>&1)
-grep -aFq RAR_DVERK_V1 source/camb/camblib.so
-env -u LD_LIBRARY_PATH "$py" -c 'import camb; print(camb.__file__)' |grep -Fx "$root/source/camb/__init__.py" > import.log
-sha256sum "$main" "$eq" source/camb/camblib.so > sparse_build.sha256
-for h in 1e-9 1e-10; do
-    export RAR_INIT_HMIN="$h"
-    srun --mpi=pmi2 --cpu-bind=cores env -u LD_LIBRARY_PATH "$py" probe.py --profile zoom99 solve fine_tighter "test_$h" > "test_$h.log" 2>&1
-    grep -Fq RAR_SPARSE_DONE "test_$h.log"
-    if grep -Fq RAR_DVERK_V1 "test_$h.log";then exit 3;fi
-    test ! -e "test_$h/samples.npz"
-done
 "$py" -EB - <<'CHECK' > sparse.txt
 import math
 from pathlib import Path
@@ -135,7 +86,14 @@ def read(h):
     return data['RAR_SAMPLE']
 a,b=read('1e-9'),read('1e-10')
 edge=math.sqrt(3)*math.pi*4096/25*.6736
-assert a[4944][0]<edge<a[4945][0]
+# The fine grid has twice as many intervals in log k as coarse_fixed.
+import numpy as np
+with np.load('fine/samples.npz') as arr:
+    ks = arr['q_Mpc_inv']
+    for i in a:
+        assert math.isclose(ks[i-1],a[i][0],rel_tol=1.e-12)
+    assert ks[4945-1]<edge<ks[4946-1]
+    assert math.isclose(ks[4946-1],600.7359236895757,rel_tol=1.e-11)
 print('ix k density velocity abs_diff_density abs_diff_velocity')
 for i,(k,d,v) in sorted(a.items()):
     assert b[i][0]==k
@@ -143,9 +101,9 @@ for i,(k,d,v) in sorted(a.items()):
         assert math.isclose(x,y,rel_tol=1.e-5,abs_tol=1.e-25)
     print(i,k,d,v,abs(d-b[i][1]),abs(v-b[i][2]))
 CHECK
-sha256sum -c --status sparse_build.sha256
 cp full.f90 "$main"
 (cd source && srun --mpi=pmi2 --cpu-bind=cores env -u LD_LIBRARY_PATH "$py" setup.py make > ../rebuild.log 2>&1)
+env -u LD_LIBRARY_PATH "$py" -c 'import camb; print(camb.__file__)' |grep -Fx "$root/source/camb/__init__.py" > import.log
 grep -aFq RAR_INIT source/camb/camblib.so
 if grep -aFq RAR_SPARSE_DONE source/camb/camblib.so;then exit 4;fi
 sha256sum "$main" "$eq" source/camb/camblib.so > binaries.sha256
