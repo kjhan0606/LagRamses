@@ -707,3 +707,56 @@ Use coarser_fraction_of_cdm_mass for local particle contamination.
 Gas marker transport and this particle fraction have different
 denominators. Neither measures the force due to exterior particles.
 Use the full and coarse-removed force reconstructions for that sensitivity.
+
+### Separating particle resolution from cooling holdback in Group 434
+
+The [parent estimate](results/lcdm_photometric_l12_inputs_1578517/preparation.json)
+gives 24,891 solar masses per L12 CDM particle and 5.47 million particles
+inside R200c assuming unchanged total mass, full coverage and cosmic CDM
+fraction. The [z99 initialization](results/lcdm_g434_enclosing_z99_1746560/reader_1746923/reader_density_check.json)
+counts 56,748,992 L12 leaves across the zoom. Neither count measures final
+halo membership. The [reader](results/lcdm_g434_enclosing_z99_1746560/reader_1746923/effective.nml)
+uses fixed IC support, negative m_refine, no cooling and levelmax=12.
+Do not use the reader as an adaptive production template.
+
+For the candidate cooling source 9caad93707e30ecb12ce3e29449a0a46832f3b20,
+bin/Makefile searches patch/lagRamses first. The archived 1746923 build
+also links flag_utils.kjhan, rho_fine.kjhan and init_time.kjhan from
+that directory. init_time counts five consecutive GRAFIC inputs starting
+at L8. The highest particle level is 12 even if the AMR cap increases.
+For cosmological cooling with q_refine_holdback enabled, nlevel_collapse=0
+and no void floors, flag_utils tests the **parent** level p before
+ordinary refinement. Parents through L12 bypass the time gate. Above
+L12 a child can be requested only when a >= 4^(1/3) times 2^(p-levelmax).
+The default dr_proper=0 leaves the mass threshold unchanged.
+
+| Requested child | Earliest a for cap 17 | Earliest a for cap 18 |
+|---|---:|---:|
+| 13 | ungated | ungated |
+| 14 | 0.099213 | 0.049606 |
+| 15 | 0.198425 | 0.099213 |
+| 16 | 0.396850 | 0.198425 |
+| 17 | 0.793701 | 0.396850 |
+| 18 | unavailable | 0.793701 |
+
+At z=1 ordinary refinement can reach L16 or L17 respectively, with
+proper widths 0.283 or 0.142 kpc at the cap allowed by the time gate.
+Raising levelmax changes the previous refinement history even on common
+levels. Compare the two evolved systems as a combined history and
+resolution test. Use a common frozen mass distribution for a separate
+force discretization test. Record the actual leaf widths at each ring
+and the first activation epoch per level before interpreting a change
+in rotation speed. An open gate does not force refinement.
+
+In particular, the adaptive branch needs an evolving map. In rho_fine,
+positive ivar_refine gates the gas contribution by the transported
+fraction. The dark particle contribution has a separate strict upper
+mass cut. Excluding L11 while keeping L12 requires m12 < mass_cut_refine
+<= m11 in code units. The cut changes the refinement score, not the
+gravitating mass. Inspect the marker initialization, particle census
+and actual map flags before adopting any production threshold.
+
+[Schedule](tools/lcdm_g434_holdback.py) and [predicate comparison](tools/test_g434_holdback.py)
+use synthetic epochs. The test compiles only the extracted Fortran
+condition and checks 264 combinations including both sides of each
+boundary. No hydro evolution or AMR coverage measurement is implied.
