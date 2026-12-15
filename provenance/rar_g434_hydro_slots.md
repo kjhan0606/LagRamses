@@ -912,3 +912,24 @@ It cannot establish that the refined cells trace the final halo.
 The synthetic tests exercise the sign, axis order, periodic wrapping,
 positive scale-dependent gains, and a nonunique single-mode peak.
 No measurement of the actual DMO-to-zoom shift is reported here.
+
+### Registration of the nine z99 vector components
+
+The paired L13 runner tests each level-8 component of the CDM
+displacement, CDM velocity and gas velocity before either startup.
+For component j use the phase of -i k_j v_j relative to the gas
+contrast. A positive longitudinal response gives the gas phase for
+every nonzero k_j. Modes on the perpendicular plane have zero weight.
+Search the full periodic lattice independently for each component
+with the same signed phase correlation used for the DMO parent.
+Record nine peaks, runners-up, residuals and mode counts under
+component_offsets in registration.json. A tied peak or any nonzero
+integer shift stops both starts. Missing phase support fails the check.
+
+The component test can isolate a misplaced field even if the summed
+divergence retains the correct peak. A common translation still needs
+the external DMO reference. Neither check measures the growth amplitude,
+the registration of refined patches or the accuracy of later forces.
+The synthetic fixture moves only the y component by minus five cells
+in x modulo the box and leaves the other two components unchanged.
+Archived reader job 1746923 predates the component test.

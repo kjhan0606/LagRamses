@@ -80,6 +80,16 @@ def periodic_offset(reference, measured, select, expected_xyz):
                 agrees=bool(unique and not residual.any()))
 
 
+def component_offsets(gas, vector, select, wave):
+    """Test each vector component separately against the z99 gas phases."""
+    result = {}
+    for axis,q,v in zip("xyz",wave,vector,strict=True):
+        # A longitudinal mode has v_j = i k_j A delta with positive A.
+        # Exclude k_j=0, where no longitudinal phase can be inferred.
+        result[axis] = periodic_offset(gas,-1j*q*v,select,[0,0,0])
+    return result
+
+
 def parent_check(parent, gas, select, wave, expected):
     # The original single-fluid DMO run stored total displacements as ic_posc.
     ref = sum(-1j*q*modes(parent/("ic_posc"+axis), 49, select)
@@ -100,8 +110,10 @@ def run(root, parent=None, expected=None):
         anchor, registered = parent_check(parent, gas, select, wave, expected)
     shells = [dict(min_mode=int(lo), max_mode_exclusive=int(hi))
               for lo, hi in zip(EDGES[:-1], EDGES[1:])]
+    offsets = {}
     for prefix in ("ic_posc", "ic_velc", "ic_velb"):
         vector = [modes(path/(prefix+axis), 99, select) for axis in "xyz"]
+        offsets[prefix] = component_offsets(gas,vector,select,wave)
         for row in shells:
             use = (radius >= row["min_mode"]) & (radius < row["max_mode_exclusive"])
             row[prefix] = diagnose(gas[use], [a[use] for a in vector],
@@ -109,7 +121,10 @@ def run(root, parent=None, expected=None):
             if anchor is not None:
                 row[prefix+"_vs_dmo"] = diagnose(registered[use], [a[use] for a in vector],
                                                  [a[use] for a in wave], weight[use], BOX/N)
-    return dict(z=99, level=8, dmo_parent=anchor, reference="ic_deltab", cell_h_inverse_Mpc=BOX/N, shells=shells)
+    aligned = all(entry["agrees"] for field in offsets.values() for entry in field.values())
+    return dict(z=99, level=8, dmo_parent=anchor, reference="ic_deltab",
+                component_offsets=offsets, components_aligned=aligned,
+                cell_h_inverse_Mpc=BOX/N, shells=shells)
 
 
 if __name__ == "__main__":
@@ -123,3 +138,5 @@ if __name__ == "__main__":
     print(json.dumps(report, indent=2, allow_nan=False))
     if report["dmo_parent"] is not None and not report["dmo_parent"]["agrees"]:
         raise SystemExit("DMO parent phase peak ambiguous or displaced")
+    if not report["components_aligned"]:
+        raise SystemExit("Component phase peak ambiguous or displaced relative to gas")

@@ -78,12 +78,40 @@ class Registration(unittest.TestCase):
                     write(prefix+axis, np.roll(field,1,axis=dim))
             with patch.multiple(modes,N=n,EDGES=edges), patch.multiple(registration,N=n,EDGES=edges):
                 report = registration.run(Path(tmp))
+        self.assertFalse(report["components_aligned"])
+        for prefix, expected in zip(("ic_posc","ic_velc","ic_velb"), np.eye(3,dtype=int)):
+            for item in report["component_offsets"][prefix].values():
+                self.assertEqual(item["peak_xyz_cells"],expected.tolist())
         for row in report["shells"]:
             for prefix, expected in zip(("ic_posc","ic_velc","ic_velb"), np.eye(3)):
                 np.testing.assert_allclose(row[prefix]["shift_parent_cells_xyz"],expected,atol=1.e-6)
 
 
 class ParentRegistration(unittest.TestCase):
+    def test_one_corrupted_component(self):
+        from unittest.mock import patch
+        import lcdm_g434_mode_pairs as modes
+        from lcdm_g434_registration import component_offsets
+        n = 24
+        with patch.multiple(modes,N=n,EDGES=np.array([1,6])):
+            mask, weight, _, k, wave = modes.parent_modes()
+        gas = np.fft.rfftn(np.random.default_rng(4).normal(size=(n,)*3))[mask]
+        v = 1j*np.array(wave)*gas/k**2
+        aligned = component_offsets(gas,v,mask,wave)
+        for axis,q in zip("xyz",wave):
+            self.assertTrue(aligned[axis]["agrees"])
+            self.assertEqual(aligned[axis]["full_modes"],weight[q!=0].sum())
+        # Move only the y component through a large wrapped x translation.
+        v[1] *= np.exp(-1j*wave[0]*(n-5)*modes.BOX/n)
+        result = component_offsets(gas,v,mask,wave)
+        self.assertEqual(result["y"]["peak_xyz_cells"],[-5,0,0])
+        self.assertFalse(result["y"]["agrees"])
+        for axis in "xz":
+            self.assertTrue(result[axis]["agrees"])
+        v[1] = 0
+        with self.assertRaisesRegex(ValueError,"phase signal"):
+            component_offsets(gas,v,mask,wave)
+
     def test_joint_shift_and_axis_order(self):
         from lcdm_g434_registration import periodic_offset
         n = 24
