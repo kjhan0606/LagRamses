@@ -1410,7 +1410,23 @@ subroutine init_part
       call writemem(real_mem_tot)
   endif
 
+  if(qh_stellar_pic.and.sink)then
+     ! The legacy Bondi sampler extends four proper finest-cell widths.
+     ! Reject oversized clouds before the first create_sink builds proxies.
+     if(create_sinks.or.sink_refine.or..not.bondi.or.accretion_scheme/='bondi'.or. &
+          .not.ieee_is_finite(aexp).or.aexp<=8d0*0.5d0**nlevelmax)then
+        write(*,*) 'Composite stellar PIC needs a preloaded Bondi seed with sub-half-box sampling radius'
+        call clean_stop
+     endif
+  endif
   if(sink .and. .not. allocated(idsink)) call init_sink
+  if(qh_stellar_pic.and.sink)then
+     if(nsink/=1.or.npart/=1.or.nDM/=0)then
+        write(*,*) 'Composite stellar PIC requires exactly one initial sink and no other particles'
+        call clean_stop
+     endif
+     write(*,*) 'RAR_QUMOND_SEED_V1',aexp,msink(1),4d0*0.5d0**nlevelmax/aexp
+  endif
 
   ! Admit ordinary stars/sinks and explicitly selected twin particles only.
   ! A generic CDM tag must never silently become baryons or twin matter.

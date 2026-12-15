@@ -670,7 +670,7 @@ contains
 
   subroutine deposit_one_star(ilevel, parent_grid, ipart, ierr)
 #ifdef RAR_POPIII
-    use poisson_commons, only: qh_stellar_pic,qh_stellar_sources,qh_evolve,qh_regrid
+    use poisson_commons, only: qh_stellar_pic,qh_stellar_sources,qh_evolve,qh_regrid,qh_sink_sources
 #endif
     integer, intent(in) :: ilevel, parent_grid, ipart
     integer, intent(out) :: ierr
@@ -796,7 +796,7 @@ contains
        ! The composite cosmological PIC path admits only a fresh baryon mesh.
        if(enable_snii.and.all(active_element).and.nrestart==0.and..not.cr_enabled.and. &
             (rar_adaptive_birth.or.(qh_evolve.and.qh_stellar_pic.and.qh_stellar_sources.and. &
-             ic_refmap_fixed.and..not.qh_regrid.and..not.sink.and.ncpu==1))) &
+             ic_refmap_fixed.and..not.qh_regrid.and.(sink.eqv.qh_sink_sources).and.ncpu==1))) &
             call p3_source(population%initial_mass,previous_age_gyr,age_gyr,source,population_ledger,source_ierr)
     else
 #endif

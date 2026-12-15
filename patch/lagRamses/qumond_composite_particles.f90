@@ -40,7 +40,6 @@ contains
     integer(i8b),allocatable :: sorted(:)
     if(.not.allocated(idp).or..not.allocated(xp).or..not.allocated(vp).or..not.allocated(mp)) &
          call fail('particle arrays are not allocated')
-    if(qh_stellar_pic.and..not.initialized.and.npart/=0)call fail('stellar PIC must start without particles')
     np=npart;live_count=npart
     if(np<0.or.np>size(idp))call fail('invalid live particle count')
     allocate(slots(np),identities(np),species(np),masses(np),slot_index(size(idp)))
@@ -72,6 +71,10 @@ contains
        enddo
     enddo
     if(total_live/=live_count)call fail('live tree roster does not match npart')
+    if(qh_stellar_pic.and..not.initialized)then
+       if(count/=0)call fail('stellar PIC cannot start with ordinary particles')
+       if(qh_sink_sources.and.(nsink/=1.or.total_live==0))call fail('missing initial sink cloud')
+    endif
     np=count;slots=slots(:np);identities=identities(:np);species=species(:np);masses=masses(:np)
     allocate(source_x(np,3),accel(np,3),start_x(np,3),start_v(np,3),start_a(np,3),half_v(np,3))
     if(any(identities<=0))call fail('nonpositive live particle identity')

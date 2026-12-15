@@ -147,7 +147,7 @@ contains
     if(.not.qh_evolve.or.qh_regrid.or..not.cosmo.or.filetype/='grafic'.or. &
          .not.hydro.or..not.pic.or..not.poisson.or.static.or.ncpu/=1.or.nrestart/=0.or. &
          (star.neqv.qh_stellar_pic).or.(qh_stellar_sources.neqv.qh_stellar_pic).or. &
-         sink.or.use_fdm.or.tracer.or.sidm.or.use_bimond.or.use_neutrino)then
+         (sink.neqv.qh_sink_sources).or.use_fdm.or.tracer.or.sidm.or.use_bimond.or.use_neutrino)then
        write(*,*) 'Empty PIC requires fresh serial cosmological composite gas evolution with GRAFIC'
        call clean_stop
     endif
