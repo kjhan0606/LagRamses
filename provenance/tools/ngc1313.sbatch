@@ -29,8 +29,9 @@ sed "s|  |  $maps/|" provenance/results/ngc1313_inputs/maps.sha256 >> parents.sh
 sha256sum -c --status parents.sha256
 if type module >/dev/null 2>&1; then module purge; fi
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
-srun --ntasks=1 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B provenance/tools/ngc1313.py "$maps" 256 > summary.txt
+echo "${2:?aperture}" > aperture.txt
+srun --ntasks=1 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B provenance/tools/ngc1313.py "$maps" 256 "$2" > summary.txt
 sha256sum -c --status parents.sha256
-sha256sum revision.txt job.sbatch parents.sha256 summary.txt screen.csv fields.npz > artifacts.sha256
+sha256sum revision.txt aperture.txt job.sbatch parents.sha256 summary.txt screen.csv fields.npz > artifacts.sha256
 sha256sum -c --status artifacts.sha256
 echo NGC1313_COMPLETE > COMPLETE

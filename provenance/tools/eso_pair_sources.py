@@ -50,7 +50,7 @@ def balanced(r, flux, edges):
                         removed_negative_fraction=float(-flux[flux<0].sum()/flux.sum()))
 
 
-def stars(folder, row, distance):
+def stars(folder, row, distance, *, restore_edges=False):
     label = row["object"]
     image, hdr = read_image(folder/f"{label}.phot.1.fits")
     mask, mh = read_image(folder/f"{label}.1.final_mask.fits")
@@ -73,15 +73,22 @@ def stars(folder, row, distance):
             or not data[0,-1]<outer<data[-1,-1]):
         raise ValueError(f"Check P3 centre or aperture {separation} {outer}")
     area = abs(np.linalg.det(wcs.pixel_scale_matrix))
-    radii = ellipse_radius(image.shape,centre,1-ellipticity,np.deg2rad(pa),3600*np.sqrt(area))
+    pad = int(np.ceil(outer/(3600*np.sqrt(area))))+2 if restore_edges else 0
+    shape = tuple(n+2*pad for n in image.shape)
+    radii = ellipse_radius(shape,(centre[0]+pad,centre[1]+pad),1-ellipticity,np.deg2rad(pa),3600*np.sqrt(area))
     if min(a.min() for a in [radii[0],radii[-1],radii[:,0],radii[:,-1]]) <= outer:
         raise ValueError("Incomplete stellar ellipse")
     yy, xx = np.nonzero(radii<outer)
     r = radii[yy,xx]
     edges = np.r_[np.arange(0,outer,2.),outer]
     bins = np.searchsorted(edges,r,side="right")-1
-    samples = image[yy,xx].astype(float)
-    valid = (mask[yy,xx]==0)&np.isfinite(samples)&(samples!=0)
+    yy,xx = yy-pad,xx-pad
+    inside = (yy>=0)&(xx>=0)&(yy<image.shape[0])&(xx<image.shape[1])
+    samples = np.full(len(xx),np.nan)
+    samples[inside] = image[yy[inside],xx[inside]]
+    valid = np.zeros_like(inside)
+    valid[inside] = mask[yy[inside],xx[inside]]==0
+    valid &= np.isfinite(samples)&(samples!=0)
     samples -= float(row["sky1"])
     count = np.bincount(bins[valid],minlength=len(edges)-1)
     if np.any((count==0)&(np.bincount(bins,minlength=len(count))>0)):
@@ -89,6 +96,10 @@ def stars(folder, row, distance):
     mean = np.bincount(bins[valid],weights=samples[valid],minlength=len(count))/np.maximum(count,1)
     flux = np.where(valid,samples,mean[bins])*area*1e9*np.deg2rad(1.)**2
     positive, audit = balanced(r,flux,edges)
+    if restore_edges:
+        audit.update(outside_fraction=float(1-inside.mean()),
+                     outside_flux_fraction=float(positive[~inside].sum()/positive.sum()),
+                     min_unmasked_coverage=float(np.min(count/np.bincount(bins,minlength=len(count)))))
     raw, corrected = (float(np.interp(outer,data[:,-1],3631e3*10**(-.4*data[:,k]))) for k in (4,5))
     lsun = (distance*1e5)**2/(1000*280.9*10**(-.4*3.24))
     mass = positive*(corrected/flux.sum())*lsun*.5

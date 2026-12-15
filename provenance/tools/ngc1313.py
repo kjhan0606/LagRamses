@@ -17,13 +17,18 @@ R = np.arange(120,537,16)
 ROT = axes(51,14)
 ROOT = Path('provenance/results')
 
-def sources(base):
+def sources(base,outer):
     cat, = read(base/'ngc1313.csv')
     lv, = [a for a in read(ROOT/'lvhis_1759922/screen.csv') if a['id']=='14']
     ref, = [a for a in read(ROOT/'lvhis_na_1759984/screen.csv') if a['id']=='14']
     assert int(ref['spacing'])==112 and int(ref['pa'])==14 and int(ref['inc'])==51
     np.testing.assert_array_equal(R[7:-7],np.fromstring(ref['wide_mids'],sep=' '))
-    _,ss,ms,audit = stars(base,cat,D)
+    assert outer in (300.,float(cat['sma1_25p5']))
+    _,ss,ms,audit = stars(base,dict(cat,sma1_25p5=outer),D,restore_edges=outer>300)
+    if outer==300:
+        _,ss2,ms2,_ = stars(base,dict(cat,sma1_25p5=outer),D,restore_edges=True)
+        np.testing.assert_allclose(ms2,ms,rtol=1e-10,atol=1e-7)
+        assert ss.separation(ss2).arcsec.max()<1e-6
     print('photometry',audit,flush=True)
     im,h = fits.getdata(base/'LVHIS014.na.mom0.fits',header=True)
     im = im.squeeze()
@@ -60,9 +65,9 @@ def fields(star,gas,mesh):
     for frame,g,p in [('raw',b[0],q[0]),('relative',relative(b,c)[0],relative(q,d)[0])]:
         yield frame,g[:,RAYS],p[:,RAYS],h
 
-def main(folder,mesh):
+def main(folder,mesh,outer):
     rows,archive = [],dict(radius_arcsec=R,rays=RAYS)
-    for origin,star,gas in sources(folder):
+    for origin,star,gas in sources(folder,outer):
         for ml in (.5,.7):
             for frame,g,q,h in fields(star*(ml/.5),gas,mesh):
                 assert np.isfinite([g,q]).all() and g.shape==(len(R),2,11)
@@ -91,4 +96,4 @@ def main(folder,mesh):
     np.savez_compressed('fields.npz',**archive)
 
 if __name__=='__main__':
-    main(Path(sys.argv[1]),int(sys.argv[2]))
+    main(Path(sys.argv[1]),int(sys.argv[2]),float(sys.argv[3]))
