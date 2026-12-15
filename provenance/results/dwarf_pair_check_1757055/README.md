@@ -1,0 +1,13 @@
+# Testing the centre measurements for unranked partners
+
+Grammar job 1757055 ran revision 3e3393d0 in 37 seconds. It read the [256³ parent catalogue](../dwarf_catalog_1756883/README.md) and its original snapshot. Both sides of this control use that same realization. The group identities and their unit overlap are artificial. The test cannot establish convergence with resolution.
+
+We divided the 12 DDO 47 candidates into two overlapping lists of eight. Four groups occurred on both lists and four were unique to each. The [16 source entries](products/coverage.csv) gave [12 distinct pairs](products/pairs.csv). For the eight omitted partners we measured five centres per group and the distance to the closest qualifying neighbour. All [40 profiles](products/additional_centers.json) and eight distances exactly reproduced the [original screen](../dwarf_trace_all_1756982/README.md). Groups 973 and 1059 passed. Only 1059 also retained at least 500 equivalent particles within the spherical mass at every centre. This extra diagnostic does not change the initial ranking.
+
+[Controls](products/checks.txt) also covered an unassigned group, a half-share boundary and a nominally resolved fine partner below the coarse mass limit. SciPy reported a future default type change for the synthetic diagonal matrix. These small integer counts were exactly representable in binary64. The actual comparison reads integer membership counts from [the overlap analysis](../dwarf_overlap_1757027/README.md).
+
+## Comparison on the evolved parents
+
+Grammar job 1757060 uses the same revision after both 1756990 and 1757032 succeed. It requests one CPU, 48 GiB and two hours. It writes tables, centre measurements and provenance without new simulation dumps. The [selection plan](../dwarf_selection_design/cross_resolution.md) requires a unique reciprocal maximum sharing strictly more than half of each group's initial material. Each coarse cell contributes eight fine cells. The limit of 500 coarse particle masses is 6.04364 × 10¹⁰ solar masses. A fine halo below this limit remains available for the zoom screen even when a coarse source selected it as the strongest partner.
+
+The coverage file preserves the original rank and distinguishes the directional decision from the pair eligibility decision. Read each eligible pair once in the pair table. Check both_pass for the original five-centre and neighbour criteria on both sides. The both_above_500 column records the separate particle-count diagnostic. Periodic separation in units of the coarse radius and the mass ratio are reported without imposing new cuts. No observed rotation velocities enter the screen.
