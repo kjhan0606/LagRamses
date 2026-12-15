@@ -48,6 +48,9 @@ def spectra(k,h,W,r,t,f):
     if h>=0:
         for component,angular in zip(third[h,k].reshape(2,6),(np.cos,np.sin)):
             speed+=np.interp(r,rings,component)*angular(3*t)
+    return mix_spectra(speed,W,f)
+
+def mix_spectra(speed,W,f):
     profiles_in=np.exp(-(v-speed[:,None])**2/128)/(8*np.sqrt(2*np.pi))
     mix=W@profiles_in
     # Verify spectral centroid against a separate brightness-weighted average.
@@ -67,35 +70,36 @@ def classify(ref,test):
         accuracy.append(.5*((score[:,0]<0).mean(-1)+(score[:,j]>0).mean(-1)))
     return np.array(accuracy)
 
-for tag,rec in zip(("NA","R"),meta["files"],strict=True):
-    im,c=tracer(tag,folder)
-    f=map_coordinates(im,offsets+np.array(c)[:,None,None],order=1)
-    kernels=[("full",cov(rec))]
-    if tag=="NA":
-        kernels.append(("extra",cov(rec)-cov(meta["files"][1])))
-    pieces=list(noise(folder/"noise_cubes"/rec["file"]))
-    for kind,C in kernels:
-        W,r,t=transfer(C)
-        ref=np.zeros((5,3,6,7))
-        trials=np.empty((4,3,144,6,7))
-        for h in range(-1,4):
-            for k in range(3):
-                s=spectra(k,h,W,r,t,f)
-                ref[h+1,k]=fit(s[None],f,start)[0]
-                if h>=0:
-                    trials[h,k]=np.concatenate([fit(chunk+s,f,start) for a in pieces for chunk in np.split(a,6)])
-            print(tag,kind,"completed",h,flush=True)
-        key=tag+"_"+kind
-        out[key+"_reference"]=ref
-        out[key+"_trials"]=trials
-        a=ref[:,:,:,3:5]
-        b=trials[:,:,:,:,3:5]
-        print(key,"peak circular leakage",np.max(abs(a[0])),
-              "median sigma",np.median(np.std(b,axis=2,ddof=1)))
-        print("raw accuracy",classify(a[1:],b))
-        # Oracle control removes known circular leakage for the true input.
-        print("oracle accuracy",classify(a[1:]-a[0],b-a[0,:,None]))
-        for j in (1,2):
-            print("halo",j,"raw distances",np.linalg.norm(a[1:,0]-a[1:,j],axis=(1,2)),
-                  "net",np.linalg.norm((a[1:,0]-a[0,0])-(a[1:,j]-a[0,j]),axis=(1,2)))
-np.savez_compressed("trials.npz",**out)
+if __name__=="__main__":
+    for tag,rec in zip(("NA","R"),meta["files"],strict=True):
+        im,c=tracer(tag,folder)
+        f=map_coordinates(im,offsets+np.array(c)[:,None,None],order=1)
+        kernels=[("full",cov(rec))]
+        if tag=="NA":
+            kernels.append(("extra",cov(rec)-cov(meta["files"][1])))
+        pieces=list(noise(folder/"noise_cubes"/rec["file"]))
+        for kind,C in kernels:
+            W,r,t=transfer(C)
+            ref=np.zeros((5,3,6,7))
+            trials=np.empty((4,3,144,6,7))
+            for h in range(-1,4):
+                for k in range(3):
+                    s=spectra(k,h,W,r,t,f)
+                    ref[h+1,k]=fit(s[None],f,start)[0]
+                    if h>=0:
+                        trials[h,k]=np.concatenate([fit(chunk+s,f,start) for a in pieces for chunk in np.split(a,6)])
+                print(tag,kind,"completed",h,flush=True)
+            key=tag+"_"+kind
+            out[key+"_reference"]=ref
+            out[key+"_trials"]=trials
+            a=ref[:,:,:,3:5]
+            b=trials[:,:,:,:,3:5]
+            print(key,"peak circular leakage",np.max(abs(a[0])),
+                  "median sigma",np.median(np.std(b,axis=2,ddof=1)))
+            print("raw accuracy",classify(a[1:],b))
+            # Oracle control removes known circular leakage for the true input.
+            print("oracle accuracy",classify(a[1:]-a[0],b-a[0,:,None]))
+            for j in (1,2):
+                print("halo",j,"raw distances",np.linalg.norm(a[1:,0]-a[1:,j],axis=(1,2)),
+                      "net",np.linalg.norm((a[1:,0]-a[0,0])-(a[1:,j]-a[0,j]),axis=(1,2)))
+    np.savez_compressed("trials.npz",**out)
