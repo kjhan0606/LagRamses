@@ -44,7 +44,28 @@ def stellar(text, gross, heat, steps, ev):
     close(total,gas_ic+1e-8,atol=1e-12,rtol=0)
     close(end[-1,22],chem["birth_mass_code"]-result["stellar_debit_code"],rtol=1e-10,atol=1e-15)
     positive = commits[commits[:,11]>0]
-    overlap = sorted(set(positive[:,0].astype(int).tolist()) & set(np.flatnonzero(heat>0).tolist()))
+    # Compare primordial thermal energy after subtracting advected kinetic
+    # energy from each gas increment. Later enriched SSP commits are separate.
+    pop = records(text,"RAR_POPIII_V1",12,True)
+    by_key = {tuple(c[:6]):c for c in commits}
+    thermal = np.zeros(steps)
+    seen = set()
+    for row in pop:
+        key = tuple(row[:6])
+        if key in seen:
+            raise ValueError("Duplicate primordial receipt")
+        seen.add(key)
+        c = by_key[key]
+        if row[9]==0:
+            close(c[11:16],0,atol=0,rtol=0)
+            continue
+        if c[11]<=0 or row[7]<.0027 or row[10]<=0:
+            raise ValueError("Invalid primordial return")
+        energy = (c[15]-np.dot(c[12:15],c[12:15])/(2*c[11]))*c[10]
+        close([c[11]*c[8],energy],row[9:11],atol=0,rtol=1.e-7)
+        thermal[int(row[0])] += energy
+    result["primordial_heat_erg"] = thermal.tolist()
+    overlap = sorted(set(np.flatnonzero(thermal>0).tolist()) & set(np.flatnonzero(heat>0).tolist()))
     if np.any(heat>0) and not overlap:
         raise ValueError("No concurrent stellar and AGN energy release")
     result.update(births=len(births),positive_returns=len(positive),overlap_steps=overlap,
