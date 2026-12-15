@@ -1,0 +1,6 @@
+/gpfs/kjhan/RAR_QUMOND/runs/paired_mesh_from_1758414/lcdm/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_mesh_from_1758414/newtonian/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_mesh_from_1758414/qumond/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_mesh_from_1758414/half/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_mesh_from_1758414/baseline/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_mesh_from_1758414/flat/run/effective.nml

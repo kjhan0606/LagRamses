@@ -1,0 +1,7 @@
+name branch steps dt slope
+lcdm lcdm 60 native 9
+newtonian newtonian 68 0.02 9
+qumond qumond 68 0.02 9
+half lcdm 120 native 9
+baseline lcdm 28 native 1
+flat lcdm 60 native 0
