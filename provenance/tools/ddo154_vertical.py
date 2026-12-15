@@ -96,6 +96,59 @@ def main(column=False,balance=False,pressure_only=False,joint_halo=False):
             json.dump(report,stream,indent=2,allow_nan=False)
         return
     stars,gas = (np.loadtxt(inputs/name,skiprows=1) for name in ("star_profile_code.dat","hi_profile_code.dat"))
+    report = analyze(table,archive,discs,anchors,stars,gas,profile if column else None,balance)
+    with open("vertical.json","x") as stream:
+        json.dump(report,stream,indent=2,allow_nan=False)
+    if balance:
+        verify_balance(json.loads(Path("vertical.json").read_text()),table,GRIDS)
+
+
+def verify_balance(report,table,grids):
+    """Replay both gravity scores and the observed interval from the saved native weights."""
+    expected = [(h,box,mesh) for h in (.2,.65) for box,mesh in grids]
+    cases = report["settings"]
+    if [(r["height_kpc"],r["box_kpc"],r["mesh"]) for r in cases]!=expected:
+        raise ValueError("Missing or reordered balance settings")
+    groups = report["common_projection"]
+    if set(groups)!={"0.2","0.65","both"}:
+        raise ValueError("Incomplete common score comparison")
+    vr,er,vd,ed = table[3:24,[2,3,8,9]].T
+    speed,error = np.r_[vr,vd],np.r_[er,ed]
+    for key,group in groups.items():
+        indices = [i for i,label in enumerate(expected) if key=="both" or str(label[0])==key]
+        if group["settings"]!=[list(expected[i]) for i in indices] or len(group["frozen"])!=len(indices):
+            raise ValueError("Wrong projection setting order")
+        rot,width = np.asarray(group["rotation_weights"]),np.asarray(group["width_weights"])
+        if rot.shape!=(21,) or width.shape!=(21,):
+            raise ValueError("Unexpected native weights")
+        ends = np.r_[rot,width]*np.square([speed-error,speed+error])
+        np.testing.assert_allclose(group["observed_interval"],[ends.min(axis=0).sum(),ends.max(axis=0).sum()],
+                                   rtol=1.e-10,atol=1.e-9)
+        for model in ("qumond","baryons"):
+            scores = []
+            for i in indices:
+                record = cases[i]["balance"]
+                field = record["profiles"]["qumond"] if model=="qumond" else record["baryons"]
+                # u=0 gives rotation squared G and width squared D cos²(i).
+                cos2 = np.cos(np.deg2rad(record["joint_support"]["qumond"]["inclination_deg"]))**2
+                scores.append(rot@field["gravity_v2"]+cos2*(width@field["required_dispersion2"]))
+            np.testing.assert_allclose(group["scores"][model],scores,rtol=1.e-9,atol=1.e-7)
+        floor,ceiling = min(group["scores"]["qumond"]),max(group["scores"]["baryons"])
+        np.testing.assert_allclose(group["lower"],floor-ceiling,rtol=1.e-10,atol=1.e-8)
+        if group["lower"]>1.e-7:
+            np.testing.assert_allclose(group["midpoint"],(floor+ceiling)/2,rtol=1.e-10,atol=1.e-8)
+        elif group["midpoint"] is not None:
+            raise ValueError("Unexpected threshold without separation")
+
+
+def analyze(table,archive,discs,anchors,stars,gas,profile,balance):
+    """Run the fixed-source analysis after the input hashes and angles have passed."""
+    column = profile is not None
+    angle,vd,err = table[7:20:2,[0,8,9]].T
+    r = angle*4040*np.pi/648000
+    if column:
+        import ddo154_column as radial
+        idx = profile["scored_indices"]
     if balance:
         from ddo154_balance import evaluate, kernels, common_projection
         projected = []
@@ -164,6 +217,8 @@ def main(column=False,balance=False,pressure_only=False,joint_halo=False):
                     baryons = (np.average(br,axis=1,weights=weights/z),bz@weights)
                     sphere = (baryons,*radial.sphere_basis(grid_r,z,weights))
                     results[-1]["balance"] = evaluate(grid_r,density,table,pairs,profile["weights"],sphere=sphere)
+                    results[-1]["balance"]["baryons"] = dict(gravity_v2=baryons[0].tolist(),
+                                                               required_dispersion2=baryons[1].tolist())
                     frozen = results[-1]["balance"]["spherical_support"]["window_weights"]
                     projected.append(((h,box,mesh),np.concatenate(pairs["qumond"]),
                                       np.concatenate(baryons),sphere[2],frozen))
@@ -191,8 +246,7 @@ def main(column=False,balance=False,pressure_only=False,joint_halo=False):
                 z,weights = quadrature(h,cell)
                 bounds = radial.grid_sphere(r,z,weights,columns)
                 report["spherical_grid_ranges"].append(dict(height_kpc=h,quadrature_cell_kpc=cell,**bounds))
-    with open("vertical.json","x") as stream:
-        json.dump(report,stream,indent=2,allow_nan=False)
+    return report
 
 
 if __name__ == "__main__":
