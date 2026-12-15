@@ -1,0 +1,4 @@
+Byte-identical 256^3 shortlist and both original point files
+434 2196 510
+451 2015 503
+512^3 synthetic lattice round trip and invalid ID rejection passed
