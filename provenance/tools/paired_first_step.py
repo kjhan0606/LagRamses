@@ -101,7 +101,7 @@ def summarize(root):
     from paired_initial_force import compare
     epoch = result["lcdm"]["records"][0]["a"]
     np.testing.assert_allclose(epoch,result["qumond"]["gas_step"]["a"][0],rtol=1.e-12,atol=0)
-    result["initial_force"] = compare(root/"lcdm/run",states,epoch)
+    result["initial_force"] = compare(root/"lcdm/run",states,epoch,inputs=root/"lcdm")
     volume = q[0][:,5]**3
     gap = {}
     for key,value in ends["qumond"].items():

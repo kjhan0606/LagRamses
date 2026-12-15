@@ -23,7 +23,7 @@
 +                do axis=1,3
 +                   xyz(axis)=nint(xg(g,axis)*2**ilevel)-1+ibits(j-1,axis-1,1)
 +                enddo
-+                write(u,'(4(I0,1X),4(ES25.16E3,1X))') xyz,merge(1,0,son(idx)==0),phi(idx),f(idx,1:3)
++                write(u,'(4(I0,1X),5(ES25.16E3,1X))') xyz,merge(1,0,son(idx)==0),phi(idx),f(idx,1:3),rho(idx)
 +             enddo
 +          enddo
 +          close(u)

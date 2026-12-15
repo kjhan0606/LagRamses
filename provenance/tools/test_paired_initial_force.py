@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
@@ -13,6 +14,10 @@ class InitialForce(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
+        # Analytic stencil fixture. The separate source tests use actual GRAFIC records.
+        mocked = patch("paired_initial_force.audit",return_value={})
+        mocked.start()
+        self.addCleanup(mocked.stop)
         self.a = float(np.float32(.02))
         h0 = float(np.float32(67.36))
         self.unit = self.a*float(np.float32(25/.6736))*3.08e22/(self.a**2*3.08e19/h0)**2
@@ -29,7 +34,10 @@ class InitialForce(unittest.TestCase):
             phase = center@k
             # Independent Fourier symbol of the fourth-order gradient.
             vector = np.sin(phase[:,None])*n*(8*np.sin(k/n)-np.sin(2*k/n))/6
-            rows = np.column_stack((xyz,leaf,np.cos(phase),vector))
+            phi = 1.e-6*np.cos(phase)
+            vector *= 1.e-6
+            rho = 1+phi*(2*n**2*np.sum(np.cos(k/n)-1))/(1.5*float(np.float32(.315))*self.a)
+            rows = np.column_stack((xyz,leaf,phi,vector,rho))
             rng.shuffle(rows)
             np.savetxt(self.root/f"paired_force_{lev}.tsv",rows,header=f"{self.a} {self.unit}")
             state = np.zeros((len(xyz),13))
@@ -42,7 +50,7 @@ class InitialForce(unittest.TestCase):
         self.states = {"newtonian":[raw],"qumond":[other]}
 
     def test_phase_and_sign(self):
-        result = compare(self.root,self.states,self.a)
+        result = compare(self.root,self.states,self.a,inputs=self.root)
         json.dumps(result,allow_nan=False)
         self.assertEqual(result["native_gradient"][4]["checked"],4096)
         self.assertEqual(result["native_gradient"][5]["checked"],64)
@@ -54,10 +62,10 @@ class InitialForce(unittest.TestCase):
 
     def test_bad_force_or_clock(self):
         with self.assertRaises(AssertionError):
-            compare(self.root,self.states,self.a*1.01)
+            compare(self.root,self.states,self.a*1.01,inputs=self.root)
         path = self.root/"paired_force_4.tsv"
         rows = np.loadtxt(path)
         rows[:,5] *= -1
         np.savetxt(path,rows,header=f"{self.a} {self.unit}")
         with self.assertRaisesRegex(ValueError,"gradient"):
-            compare(self.root,self.states,self.a)
+            compare(self.root,self.states,self.a,inputs=self.root)

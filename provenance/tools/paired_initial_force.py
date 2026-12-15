@@ -1,6 +1,8 @@
 """Compare the three initial acceleration vectors where physical cell centres coincide."""
 import numpy as np
 
+from paired_base_source import audit, poisson
+
 
 def native(folder,lev,a,unit):
     path = folder/f"paired_force_{lev}.tsv"
@@ -11,13 +13,13 @@ def native(folder,lev,a,unit):
         raise ValueError("Invalid native gravity export")
     np.testing.assert_allclose([float(epoch),float(scale)],[a,unit],rtol=2.e-12,atol=0)
     size,start = (16,0) if lev==4 else (8,12)
-    if rows.shape!=(size**3,8):
+    if rows.shape!=(size**3,9):
         raise ValueError("Invalid AMR force extent")
     idx = rows[:,:3].astype(int)-start
     np.testing.assert_array_equal(rows[:,:3],idx+start)
     if np.any(idx<0) or np.any(idx>=size) or len(np.unique(idx,axis=0))!=len(idx):
         raise ValueError("Invalid AMR force addresses")
-    grid = np.empty((size,size,size,5))
+    grid = np.empty((size,size,size,6))
     grid[tuple(idx.T)] = rows[:,3:]
     leaf = np.ones(grid.shape[:3],bool)
     inside = leaf.copy()
@@ -33,24 +35,29 @@ def native(folder,lev,a,unit):
             return np.roll(phi,-offset,axis=axis)
         return (2**lev/12)*(8*(shift(-1)-shift(1))-(shift(-2)-shift(2)))
     expected = np.stack([difference(j) for j in range(3)],axis=-1)[inside]
-    measured = grid[...,2:][inside]
+    measured = grid[...,2:5][inside]
     norm = np.max(abs(expected))
     if norm<=0:
         raise ValueError("Missing initial force")
     error = float(np.max(abs(measured-expected))/norm)
     if error>1.e-10:
         raise ValueError("Force disagrees with potential gradient")
-    return grid[...,2:],leaf,inside,dict(checked=int(inside.sum()),max_error_over_peak=error)
+    check = dict(checked=int(inside.sum()),max_error_over_peak=error)
+    if lev==4:
+        check["poisson_relative_l2"] = poisson(phi,grid[...,5],a)
+    return grid[...,2:5],leaf,inside,check,grid[...,5]
 
 
-def compare(folder,states,a):
+def compare(folder,states,a,*,inputs):
     # Match the conversion used by RAMSES units(), including its Mpc constant.
     h0 = float(np.float32(67.36))
     box = float(np.float32(25/.6736))
     unit = box*h0**2*1.e8/(3.08e24*a**3)
     checks,parts = {},[]
     for lev in (4,5):
-        field,leaf,inside,checks[lev] = native(folder,lev,a,unit)
+        field,leaf,inside,checks[lev],rho = native(folder,lev,a,unit)
+        if lev==4:
+            checks[lev]["source"] = audit(inputs,rho)
         vectors = [field[leaf]]
         for branch in ("newtonian","qumond"):
             rows = states[branch][0]

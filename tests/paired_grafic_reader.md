@@ -113,8 +113,8 @@ The isolated first-step patch writes paired_force_4.tsv and
 paired_force_5.tsv during the first native LCDM solve, immediately
 after force_fine and before velocity synchronization. Each header
 stores a and the acceleration unit in m/s² from units(). Each row
-contains the zero-based xyz index, leaf flag, potential and signed
-xyz acceleration. The reader checks the epoch and unit against the
+contains the zero-based xyz index, leaf flag, potential, signed
+xyz acceleration and deposited density. The reader checks the epoch and unit against the
 gas-only initial exports and the solver's 3.08e24 cm per Mpc constant.
 
 Compare the negative fourth-order potential gradient with the native
@@ -150,3 +150,24 @@ recover the endpoint velocity. Each Gram matrix contains mean vector
 dot products weighted by leaf volume within the indicated region.
 Summing all nine entries gives the squared RMS gap, including signed
 cross terms. Direct vector sums avoid cancellation errors in the RMS.
+
+### Native base density and Poisson equation
+
+For the single-rank LCDM case reconstruct the entire periodic base
+source from the parent GRAFIC files. Collapse each refined gas oct
+to its total mass and first moment before CIC assignment. Deposit
+each displaced CDM particle individually using its original leaf
+volume and the reader's binary32 displacement conversion. Use the
+promoted matter densities from the extended header. Record both
+species masses and the covariance contribution to the variance of
+the total density. Require the maximum absolute discrepancy in code
+density across 4096 base cells to be at most 1e-9.
+
+Apply the seven-point periodic Laplacian in real space to the
+exported base potential. Compare with 1.5 Omega_m a (rho - mean rho)
+using a relative L2 tolerance of 1e-9. This comparison drops the
+constant mode, so retain the separate absolute density check.
+The two tolerances are diagnostic choices pending measurement in
+the compiled job. Neither test constrains the fine-grid potential
+boundary interpolation. The periodic check uses the cosmological
+Newtonian source and does not apply to the QUMOND phantom density.
