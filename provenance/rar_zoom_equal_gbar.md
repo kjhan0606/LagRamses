@@ -1903,3 +1903,24 @@ parity within the adopted domain, subject to a 1e-9 tolerance and
 ordinary floating point arithmetic. Intervals spanning zero remain
 unresolved. The test has no probability interpretation and includes
 no penalty for fitting the two halo parameters.
+
+### Independent limits from the archived profile table
+
+For each full-profile or bend constraint j, the archived minimum
+NFW distance minus the QUMOND distance has a numerical lower estimate
+L_j. The nominal NFW halo is the same at all grids and covariances
+for a given photometric choice. Let U_j be the signed distance gap
+at that halo. The joint minimum lies between max L_j and max U_j.
+Negative separate minima alone do not imply a common solution.
+The runner recomputes every nominal distance, identifies the active
+archived constraints and rejects disjoint bounds.
+
+For the corrected curve in [Grammar 1749741](results/ddo154_force_grid_1749741/summary.csv)
+and the SPARC mass range, the nominal halo already satisfies both
+inequalities at 0.20 kpc across all eight settings. At 0.65 kpc,
+the exponential bend entry for the 128 kpc box with 1024 cells
+per axis gives a lower gap of approximately +0.00338. The same
+constraint on the finest grid in the 64 kpc box has a negative
+upper estimate. The obstruction concerns simultaneous agreement
+across numerical settings. The sign change precludes treating the
+obstruction as evidence of a converged physical discrepancy.

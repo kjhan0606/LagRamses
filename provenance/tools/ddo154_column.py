@@ -480,7 +480,7 @@ def shape_components(r,weights,cov,q,n,vr,vc):
 
 def archived_joint(r,profile,anchors,grids):
     """Require the same NFW parameters for absolute speeds and both local bends."""
-    from rar_continuous_halo import joint_fit
+    from rar_continuous_halo import joint_fit,halo_structure,transforms
     idx = profile["scored_indices"]
     obs = profile["observations"]["circular"]
     settings = []
@@ -490,18 +490,44 @@ def archived_joint(r,profile,anchors,grids):
             row, = [s for s in profile["settings"] if (s["height_kpc"],s["box_kpc"],s["mesh"])==(h,box,mesh)]
             fields[f"{box}_{mesh}"] = np.asarray(row["baryon_kms"])[idx]**2,np.asarray(row["qumond_kms"])[idx]
         for name,group in anchors.items():
+            nominal, = [halo for halo in group if halo["stellar_offset_dex"]==halo["concentration_offset_dex"]==0]
+            m0 = nominal["dmo_m200c_msun"]
+            nominal_dark = dm_v2(r,m0,*halo_structure(m0,0.))
+            bounds = {}
             mass = [halo["dmo_m200c_msun"] for halo in group]
             fit = joint_fit(r,fields,obs["speed_kms"],profile["weights"],obs["cov_dex2"],(min(mass),max(mass)))
             for box,mesh in grids:
                 row, = [s for s in profile["settings"] if (s["height_kpc"],s["box_kpc"],s["mesh"])==(h,box,mesh)]
                 for label,scores in row["scores"]["circular"][name].items():
                     tag = f"{box}_{mesh}/{label}"
+                    speed = np.sqrt(fields[f"{box}_{mesh}"][0]+nominal_dark)
+                    gap = 2*np.log10(np.asarray(obs["speed_kms"])/speed)
+                    matrices = transforms(np.asarray(profile["weights"]),np.asarray(obs["cov_dex2"][label]))
                     for key,metric in scores.items():
+                        np.testing.assert_allclose(np.linalg.norm(matrices[key]@gap),metric["nominal_nfw"],
+                                                   atol=1.e-10,rtol=1.e-10)
+                        if key in ("full","bends"):
+                            bounds[f"{tag}/{key}"] = (metric["fitted_nfw"]["lower"]-metric["qumond"],
+                                                     metric["nominal_nfw"]-metric["qumond"])
                         for comparison in (fit["shared"],fit["individual"][tag]):
                             actual = comparison["distances"][tag]
                             np.testing.assert_allclose(actual["qumond"][key],metric["qumond"],atol=1.e-10,rtol=1.e-10)
                             if actual["nfw"][key]<metric["fitted_nfw"]["lower"]-1.e-9:
                                 raise ValueError("Witness violates archived lower bound")
+            fit["archive_check"] = archive_bounds(bounds,fit["shared"],m0)
             settings.append(dict(height_kpc=h,anchor=name,**fit))
     return dict(source_job=1749741,radii_kpc=r.tolist(),observation="circular",
                 objective="max of full and bends NFW minus QUMOND distances",settings=settings)
+
+def archive_bounds(bounds,shared,mass):
+    """Bracket the shared optimum independently using archived marginal limits."""
+    if not bounds or not np.isfinite(list(bounds.values())).all():
+        raise ValueError("Invalid archived constraints")
+    active = [max(bounds,key=lambda key:bounds[key][i]) for i in (0,1)]
+    lo,hi = [float(bounds[key][i]) for i,key in enumerate(active)]
+    if (any(a>b+1.e-9 for a,b in bounds.values()) or
+            max(lo,shared["lower"])>min(hi,shared["upper"])+1.e-9):
+        raise ValueError("Joint fit contradicts archived marginal or nominal limits")
+    status = "strict_improvement" if hi < -1.e-9 else "excluded" if lo>1.e-9 else "unresolved"
+    return dict(lower=lo,lower_constraint=active[0],upper=hi,upper_constraint=active[1],
+                nominal_mass_msun=mass,nominal_offset_dex=0.,status=status)

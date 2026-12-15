@@ -350,19 +350,33 @@ class PressureComponentTest(unittest.TestCase):
 class ArchivedJointTest(unittest.TestCase):
     def test_archive_contract(self):
         from ddo154_column import archived_joint
-        from rar_continuous_halo import transforms
+        from rar_continuous_halo import transforms,dm_v2,halo_structure
         r = np.arange(1.,8.)
         w = synthetic_weights(r)
         obs = dict(speed_kms=20+r,cov_dex2={"unit":np.eye(7)})
         q = 23+r**2/4
-        scores = {k:dict(qumond=np.linalg.norm(t@(2*np.log10(obs["speed_kms"]/q))),
+        nominal = np.sqrt((10+r)**2+dm_v2(r,1.e10,*halo_structure(1.e10,0.)))
+        scores = {k:dict(nominal_nfw=np.linalg.norm(t@(2*np.log10(obs["speed_kms"]/nominal))),
+                         qumond=np.linalg.norm(t@(2*np.log10(obs["speed_kms"]/q))),
                          fitted_nfw=dict(lower=0.)) for k,t in transforms(w,np.eye(7)).items()}
         profile = dict(weights=w,scored_indices=list(range(7)),observations=dict(circular=obs),
                        settings=[dict(height_kpc=h,box_kpc=64,mesh=256,baryon_kms=10+r,
                            qumond_kms=q,scores=dict(circular=dict(test=dict(unit=scores)))) for h in (.2,.65)])
-        anchors = dict(test=[dict(dmo_m200c_msun=m) for m in (1.e10,2.e10)])
+        anchors = dict(test=[dict(dmo_m200c_msun=m,stellar_offset_dex=i,concentration_offset_dex=0)
+                             for i,m in enumerate((1.e10,2.e10))])
         result = archived_joint(r,profile,anchors,[(64,256)])
         self.assertEqual(len(result["settings"]),2)
         scores["full"]["fitted_nfw"]["lower"] = 1.e5
         with self.assertRaisesRegex(ValueError,"archived lower"):
             archived_joint(r,profile,anchors,[(64,256)])
+
+    def test_archived_marginal_logic(self):
+        from ddo154_column import archive_bounds
+        fit = dict(lower=-2.,upper=2.)
+        for pair,status in (((-.2,-.1),"strict_improvement"),((.01,.1),"excluded"),
+                            ((-.2,.1),"unresolved")):
+            out = archive_bounds({"full":(-1.,-.5),"bends":pair},fit,1.e10)
+            self.assertEqual(out["status"],status)
+            self.assertEqual(out["lower_constraint"],"bends")
+        with self.assertRaisesRegex(ValueError,"contradicts"):
+            archive_bounds({"full":(-1.,-.5),"bends":(.01,.1)},dict(lower=-1.,upper=0.),1.e10)
