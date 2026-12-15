@@ -94,13 +94,7 @@ def harmonic(image,pa,flux=None):
     basis=np.stack([f(m*t) for m in (1,3) for f in (np.cos,np.sin)])
     return (basis@samples.transpose(0,2,1)/128).reshape(len(centers.T),24)
 
-folder=Path(sys.argv[1])
-meta=inspect(folder)
-grid=np.array(meta["velocity_kms"])
-areas=[np.prod(r["beam_deg"][:2]) for r in meta["files"]]
-meta["sides"]={}
-results={}
-def tracer(mode):
+def tracer(mode,folder):
     path=folder/f"DDO133_{mode}_X0_P_R.FITS"
     with fits.open(path) as hdul:
         h=hdul[0].header
@@ -111,38 +105,46 @@ def tracer(mode):
         sky=WCS(h).celestial
         np.testing.assert_allclose(sky.wcs.cdelt*3600,[-1.5,1.5],atol=1e-5)
         return im,sky.world_to_pixel_values(*json.loads(Path("geometry.json").read_text())["p3_icrs_deg"])[::-1]
-maps=[tracer(mode) for mode in ("NA","R")]
-for label,sign in (("high",1),("low",-1)):
-    idx=51-sign*np.arange(29,44)
-    idx.sort()
-    if np.min(sign*(grid[idx]-331))<74:
-        raise ValueError("Central channels excluded")
-    pair=[]
-    for rec in meta["files"]:
-        with fits.open(folder/"noise_cubes"/rec["file"],memmap=True) as hdul:
-            pair.append(hdul[0].data[0,idx,256:768,256:768].astype(float))
-    info=summarize(pair)
-    meta["sides"][label]=dict(channels=(idx+1).tolist(),**info)
-    print(label,"channels",idx+1,"median mJy",np.median(info["rms"],axis=1)*1000,
-          "median cross",np.median(info["cross_by_channel"]),"lag1",np.diag(info["correlations"]["channel"]["1"]))
-    images=[centroid(a,np.median(np.diff(grid[idx])),area/areas[1]) for a,area in zip(pair,areas)]
-    for pa in (0,20):
-        h=np.column_stack([harmonic(im,pa) for im in images])
-        cov=np.cov(h.T)
+
+if __name__=="__main__":
+    folder=Path(sys.argv[1])
+    meta=inspect(folder)
+    grid=np.array(meta["velocity_kms"])
+    areas=[np.prod(r["beam_deg"][:2]) for r in meta["files"]]
+    meta["sides"]={}
+    results={}
+    maps=[tracer(mode,folder) for mode in ("NA","R")]
+    for label,sign in (("high",1),("low",-1)):
+        idx=51-sign*np.arange(29,44)
+        idx.sort()
+        if np.min(sign*(grid[idx]-331))<74:
+            raise ValueError("Central channels excluded")
+        pair=[]
+        for rec in meta["files"]:
+            with fits.open(folder/"noise_cubes"/rec["file"],memmap=True) as hdul:
+                pair.append(hdul[0].data[0,idx,256:768,256:768].astype(float))
+        info=summarize(pair)
+        meta["sides"][label]=dict(channels=(idx+1).tolist(),**info)
+        print(label,"channels",idx+1,"median mJy",np.median(info["rms"],axis=1)*1000,
+              "median cross",np.median(info["cross_by_channel"]),"lag1",np.diag(info["correlations"]["channel"]["1"]))
+        images=[centroid(a,np.median(np.diff(grid[idx])),area/areas[1]) for a,area in zip(pair,areas)]
+        for pa in (0,20):
+            h=np.column_stack([harmonic(im,pa) for im in images])
+            cov=np.cov(h.T)
+            sd=np.sqrt(cov.diagonal())
+            results[f"{label}_{pa}"]=cov
+            print(label,pa,"median sigma3 NA,R",np.median(sd.reshape(2,24)[:,12:],axis=1),
+                  "median cross3",np.median(np.diag(cov[:24,24:])[12:]/sd[12:24]/sd[36:]))
+        trials=[]
+        for im,area,tr in zip(images,areas,maps):
+            h,f=harmonic(im*.100*area/areas[1],20,tr)
+            trials.append(h)
+            print(label,"mean Jy km/s",np.mean(f,axis=1),"fraction positive",np.mean(f>0,axis=1))
+            print("sigma3 cos,sin",np.std(h,axis=0,ddof=1)[12:24])
+        cov=np.cov(np.column_stack(trials).T)
+        results[label+"_flux"]=cov
         sd=np.sqrt(cov.diagonal())
-        results[f"{label}_{pa}"]=cov
-        print(label,pa,"median sigma3 NA,R",np.median(sd.reshape(2,24)[:,12:],axis=1),
-              "median cross3",np.median(np.diag(cov[:24,24:])[12:]/sd[12:24]/sd[36:]))
-    trials=[]
-    for im,area,tr in zip(images,areas,maps):
-        h,f=harmonic(im*.100*area/areas[1],20,tr)
-        trials.append(h)
-        print(label,"mean Jy km/s",np.mean(f,axis=1),"fraction positive",np.mean(f>0,axis=1))
-        print("sigma3 cos,sin",np.std(h,axis=0,ddof=1)[12:24])
-    cov=np.cov(np.column_stack(trials).T)
-    results[label+"_flux"]=cov
-    sd=np.sqrt(cov.diagonal())
-    print(label,"flux median sigma3 NA,R",np.median(sd.reshape(2,36)[:,12:24],axis=1),
-          "median cross3",np.median(np.diag(cov[:36,36:])[12:24]/sd[12:24]/sd[48:60]))
-np.savez_compressed("cov.npz",**results)
-Path("noise.json").write_text(json.dumps(meta,indent=2,allow_nan=False)+"\n")
+        print(label,"flux median sigma3 NA,R",np.median(sd.reshape(2,36)[:,12:24],axis=1),
+              "median cross3",np.median(np.diag(cov[:36,36:])[12:24]/sd[12:24]/sd[48:60]))
+    np.savez_compressed("cov.npz",**results)
+    Path("noise.json").write_text(json.dumps(meta,indent=2,allow_nan=False)+"\n")
