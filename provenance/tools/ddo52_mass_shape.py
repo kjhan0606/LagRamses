@@ -58,7 +58,7 @@ def old_rows():
     return [z for z in old if z["region"]=="full_ring"]
 
 
-def run(key):
+def run(key, table2=False):
     if key not in REDUCTIONS:
         raise ValueError("Unknown map")
     obs=observations()
@@ -70,16 +70,24 @@ def run(key):
     if source["box_kpc"]!=64. or meta["stars"]["mass_to_light"]!=.5:
         raise ValueError("Unexpected normalization")
     path,mapped,gas=mass_map(meta,key)
-    masses=light["mass_Msun_ML05"]
+    masses=dict(light["mass_Msun_ML05"])
     original=masses[PHOT[0]]
     omitted=meta["stars"]["truncated_mass_msun"]
     np.testing.assert_allclose(mapped+omitted,original,rtol=2.e-12)
     for which in PHOT:
         np.testing.assert_allclose(masses[which],.5*light["flux_mJy"][which]*light["luminosity_Lsun_per_mJy"],rtol=2.e-13)
+    # The archived alternative used 4.3 mJy. Table 2 of Dale et al. 2009
+    # gives 4.27 +/- 0.58 mJy for UGC04426 at 3.6 microns. Use the original
+    # table precision and two separate sensitivity points. Never alter maps.
+    photometry=PHOT
+    if table2:
+        photometry=("Dale_table2","Dale_low","Dale_high")
+        for label,flux in zip(photometry,(4.27,4.27-.58,4.27+.58),strict=True):
+            masses[label]=.5*flux*light["luminosity_Lsun_per_mJy"]
     r=radii[idx]
     fields,rows=[],[]
     for mesh in MESHES:
-        for which in PHOT:
+        for which in photometry:
             for ml in ML:
                 stellar=masses[which]*(ml/.5)
                 factor=stellar/original
@@ -136,4 +144,6 @@ def write(file,rows,n):
 
 
 if __name__=="__main__":
-    run(sys.argv[1])
+    if len(sys.argv)>2 and sys.argv[2:]!=["--dale"]:
+        raise ValueError("Unknown options")
+    run(sys.argv[1],"--dale" in sys.argv)
