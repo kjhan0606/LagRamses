@@ -151,6 +151,31 @@ class ZoomOctants(unittest.TestCase):
                 self.assertAlmostEqual(modes["projected"]["total"]["bend_kms"],
                                        slab["gas_minus_native_kms"])
 
+    def test_seventh_harmonic_alias_and_missing_force(self):
+        from rar_zoom_beam import measure
+        r = np.linspace(.5,4.,41)
+        view = dict(indices=[10,20,30],inclination_deg=45.,beam_cov_kpc2=[[1.e-6,0.],[0.,1.e-6]])
+        def project(n):
+            phi = np.arange(n)*2*np.pi/n
+            rho = np.ones((len(r),n))
+            cells = np.zeros(rho.shape+(2,),int)
+            los = rho*(70*np.cos(phi)+11*np.cos(7*phi))*np.sin(np.pi/4)
+            g = rho*1.e-11
+            g[20,1] = -1.e-11
+            return measure(r,phi,view,rho,los,cells,dict(halo=g,native=g,qumond=g))["first_harmonic"]
+        coarse = project(8)
+        self.assertNotIn("all_angles",coarse)
+        for n in (24,64):
+            profile = project(n)
+            for channel in ("point_kms","convolved_kms"):
+                sparse = profile[channel]
+                dense = profile["all_angles"][channel]
+                self.assertAlmostEqual(sparse["gas"][20],81.)
+                self.assertAlmostEqual(dense["gas"][20],70.)
+                self.assertIsNotNone(sparse["halo"][20])
+                self.assertIsNone(dense["halo"][20])
+                self.assertIsNotNone(dense["halo"][21])
+
     def test_inclined_volume_against_direct_sum(self):
         from rar_zoom_beam import measure, slab_heights
         from rar_zoom_octants import velocity_bend

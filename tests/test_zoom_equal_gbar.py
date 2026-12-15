@@ -89,11 +89,14 @@ class EqualGbar(unittest.TestCase):
             f = beam["first_harmonic"]
             take = np.rint((r-.2)*10).astype(int)
             np.testing.assert_allclose(grid[take],r)
-            f["radii_kpc"] = r.tolist()
-            for name in ("point_kms","convolved_kms"):
-                f[name] = {k:[values[i] for i in take] for k,values in f[name].items()}
+            for h in (f,f["all_angles"]):
+                h["radii_kpc"] = r.tolist()
+                for name in ("point_kms","convolved_kms"):
+                    h[name] = {k:[values[i] for i in take] for k,values in h[name].items()}
             return dict(first_harmonic=f)
         obs = dict(beam=profile(None),slab=profile([-.08,0.,.08]))
+        for case in d["cases"].values():
+            case["azimuths_rad"] = phi.tolist()
         d["octants"] = dict.fromkeys(d["cases"],obs)
         def check():
             result = paired_features(d,0.)
@@ -101,6 +104,12 @@ class EqualGbar(unittest.TestCase):
             self.assertEqual(result["counts"],old["counts"])
             return result["pairs"][0]["balanced_projection"]["base"]
         result = check()
+        self.assertAlmostEqual(result["all_minus_octants_dex"]["point"]["qumond_minus_halo"],0.)
+        self.assertAlmostEqual(result["all_angles"]["stages"]["slab"]["gaps_dex"]["qumond_minus_gas"],0.)
+        # An extra angular aperture with outward force affects only the dense estimate.
+        dense = obs["slab"]["first_harmonic"]["all_angles"]
+        dense["convolved_kms"]["halo"][2] = None
+        self.assertIsNone(check()["all_minus_octants_dex"]["slab"]["qumond_minus_halo"])
         point = result["stages"]["point"]
         self.assertGreater(point["gaps_dex"]["qumond_minus_halo"],.1)
         for stage in result["stages"].values():
@@ -111,6 +120,16 @@ class EqualGbar(unittest.TestCase):
         shifts = check()["shifts_dex"]["thickness"]
         self.assertIsNone(shifts["qumond_minus_gas"])
         self.assertIsNotNone(shifts["qumond_minus_halo"])
+        # Relative to a QUMOND bump of 15, gas has a true bump of 10.
+        # The seventh harmonic adds 10 only on the eight-angle sample.
+        feature = np.exp(-((grid[:,None]-4.)/.1)**2)
+        los = ((60.+10*feature)*np.cos(phi)+10*feature*np.cos(7*phi))*np.sin(np.pi/4)
+        obs["beam"] = profile(None)
+        del obs["slab"]
+        alias = check()
+        self.assertTrue(alias["angular_sign_reversal"]["point"]["qumond_minus_gas"])
+        self.assertFalse(alias["angular_sign_reversal"]["point"]["qumond_minus_halo"])
+        self.assertIsNone(alias["angular_sign_reversal"]["point"]["halo_minus_native"])
         obs["beam"]["first_harmonic"]["radii_kpc"].reverse()
         with self.assertRaisesRegex(ValueError,"Unmatched projected radii"):
             check()

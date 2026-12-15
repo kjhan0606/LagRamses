@@ -126,10 +126,13 @@ def balanced_gas(r, idx, row, rings, data):
                 momentum_budget=budget,cases=comparisons)
 
 
-def projected_profiles(report, r):
+def projected_profiles(report, r, *, dense=False):
     """Read only complete, aligned sets of first-harmonic profiles."""
     cases = report.get("octants",{})
     if not any("first_harmonic" in c.get(k,{}) for c in cases.values() for k in ("beam","slab")):
+        return {}
+    if dense and not any("all_angles" in c.get(k,{}).get("first_harmonic",{})
+                         for c in cases.values() for k in ("beam","slab")):
         return {}
     stages = ["beam"]
     if any("slab" in c for c in cases.values()):
@@ -139,6 +142,10 @@ def projected_profiles(report, r):
         series = {}
         for stage in stages:
             profile = cases.get(case,{}).get(stage,{}).get("first_harmonic")
+            if dense:
+                profile = (profile or {}).get("all_angles")
+                if not profile or profile["azimuth_count"] != len(report["cases"][case]["azimuths_rad"]):
+                    raise ValueError("Unmatched projected angular grid")
             if not profile or not np.array_equal(profile["radii_kpc"],r):
                 raise ValueError("Unmatched projected radii")
             if stage == "beam":
@@ -197,6 +204,7 @@ def paired_features(report, tolerance_dex, *, pilot=None):
         return a
 
     projected = projected_profiles(report,r)
+    dense = projected_profiles(report,r,dense=True)
     gas = native.get("midplane_gas")
     if gas is not None and (not np.array_equal(gas["radii_kpc"],r) or len(gas["rings"]) != len(r)):
         raise ValueError("Unmatched gas radii")
@@ -311,6 +319,22 @@ def paired_features(report, tolerance_dex, *, pilot=None):
             if projected:
                 row["balanced_projection"] = {key:projected_bends(r,idx,row,series)
                                               for key,series in projected.items()}
+                for key,series in dense.items():
+                    comparison = row["balanced_projection"][key]
+                    full = projected_bends(r,idx,row,series)
+                    comparison["all_angles"] = full
+                    changes, flips = {}, {}
+                    for stage,details in full["stages"].items():
+                        sparse = comparison["stages"][stage]["gaps_dex"]
+                        changes[stage] = {
+                            k: None if None in (v,sparse[k]) else v-sparse[k]
+                            for k,v in details["gaps_dex"].items()}
+                        flips[stage] = {
+                            k: None if None in (v,sparse[k]) or min(abs(v),abs(sparse[k]))<=1.e-13
+                            else (v>0) != (sparse[k]>0)
+                            for k,v in details["gaps_dex"].items()}
+                    comparison["all_minus_octants_dex"] = changes
+                    comparison["angular_sign_reversal"] = flips
             if gas is not None:
                 row["balanced_gas"] = balanced_gas(r,idx,row,gas["rings"],data)
     result = dict(tolerance_dex=float(tolerance_dex), case_order=list(CASES), counts=counts,

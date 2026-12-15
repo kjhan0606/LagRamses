@@ -1021,3 +1021,24 @@ per aperture. Overlapping beams can reuse leaves. Check angular aliasing,
 radial and height quadrature, slab extent and resolution before inference.
 The density proxy lacks neutral fraction and emission modelling. The
 analytic synthetic disc tests establish projection conventions only.
+
+### Angular sampling of projected rotation
+
+For more than eight azimuths, first_harmonic.all_angles repeats the
+estimator on every sampled direction using 2/N instead of 1/4. All
+directions share the original source quadrature. Only the number of
+sky apertures changes. Read balanced_projection for each reconstruction.
+all_minus_octants_dex gives the dense gap minus the eight-angle gap at
+fixed radii for point, beam and optional slab. angular_sign_reversal
+is null for missing or numerically zero gaps (absolute value at most
+1e-13 dex). A dense aperture touching an outward force can invalidate
+only the affected model and channel. Inspect coverage before comparisons.
+
+On eight angles cos(7 phi) equals cos(phi). A synthetic 70 km/s rotation
+plus an 11 km/s seventh cosine term gives 81 km/s on eight directions
+and 70 km/s on 24 and 64 directions in the narrow-beam test. A second
+test sets a 15 km/s model bump against a 10 km/s gas bump with a 10 km/s
+seventh harmonic. The point-sampled model minus gas bend reverses sign
+between eight and 64 directions. Both tests use prescribed fields.
+Neither establishes contamination in a particular galaxy. Convergence
+of the source quadrature requires a separate change in azimuth count.
