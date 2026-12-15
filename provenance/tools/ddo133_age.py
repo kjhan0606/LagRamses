@@ -13,14 +13,14 @@ DI=np.searchsorted(DENSE,A)
 TIMES=range(10,121,10)
 
 
-def track(args):
+def track(args,*,joint=False):
     label,h,forces,fitdata,width,op=args
     law,ds,dc=label
     slope=smooth(*fitdata,width)
     mono,F=forces
     audit=[]
     path=[]
-    for v,s in evolve(A,128,mono,F,h,slope,1.,12,True,min_steps=72,reservoir=op):
+    for v,s in evolve(A,128,mono,F,h,slope,1.,12,True,min_steps=72,reservoir=op,joint=joint):
         assert s["steps"]*10==72*s["myr"] and s["depth"]==0 and np.isfinite(v).all()
         audit.append(dict(law=law,ds=ds,dc=dc,width=width,opened=op,**s))
         path.append(v)
