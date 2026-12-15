@@ -760,3 +760,40 @@ and actual map flags before adopting any production threshold.
 use synthetic epochs. The test compiles only the extracted Fortran
 condition and checks 264 combinations including both sides of each
 boundary. No hydro evolution or AMR coverage measurement is implied.
+
+### First adaptive child above the Group 434 input mesh
+
+[Matched startup preparation](tools/lcdm_g434_adaptive_start.py) uses
+the enclosing z99 reader 1746923 as a count reference. At revision
+9caad93707e30ecb12ce3e29449a0a46832f3b20 the linked cuRamses
+init_refine exits the input loop at the first blank directory. The
+second refinement pass returns immediately for GRAFIC. The lagRamses
+particle reader skips blank inputs and seeds only leaves. Keep exactly
+five input directories, mapped to levels 8 through 12. A fictitious
+sixth input could change both particle seeding and mass_sph.
+
+The proposed test raises both caps to 13. Call prepare(root, source)
+in an empty job directory with the MUSIC parent containing ics.
+The two decks share primordial H and He, zero initial metals, marker
+slot 18, no cooling, no star or sink formation, no dust or radiation,
+and the archived suppressed output clocks. The fixed case reads
+ic_refmap. The adaptive case uses marker > 0.5, m_refine=8 and a
+particle cut twice the finest CDM mass in code units. The initial
+map reader truncates the input to an integer. Equality with the
+marker criterion therefore requires appropriate input values, e.g.
+binary masks. During evolution the density and particle criteria
+replace the initial flag. These thresholds are diagnostic choices.
+The current RAR birth selector explicitly requires fixed mode.
+Do not activate adaptive star or sink production from these decks.
+
+Set RAR_AMR_MAP_DIAGNOSTICS=1. After both runs compare_start checks
+the mode, passive reads, initial grids and rank totals. Require the
+same counts as the reference at particle seeding, before any evolution.
+The 75,559,226 initial CDM particles include 56,748,992 at L12 across
+the entire zoom. The expected total CDM mass is 0.8434866693 in unit
+box mass. The mass follows from the leaf volumes and header densities,
+not an integration of evolved particles. Matching counts do not prove
+identical coordinates, velocities or a common Lagrangian selection.
+A later L13 child does not add CDM particles. The map trace is local
+to rank one. Check global coverage, solver convergence, resource use
+and zero dumps separately before accepting the first step.
