@@ -13,7 +13,7 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND/analysis
 rev=${1:?}
 test "$(git -C "$repo" rev-parse --verify "$rev^{commit}")" = "$rev"
-cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/lvhis_outer.sbatch")
+cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/lvhis_cov.sbatch")
 test "$(df -B1 --output=avail "$base" | tail -1)" -gt 1073741824
 root=$base/lvhis_cov_${SLURM_JOB_ID:?}
 mkdir "$root"
