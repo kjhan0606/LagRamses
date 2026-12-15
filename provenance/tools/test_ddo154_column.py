@@ -196,3 +196,52 @@ class JointSphere(unittest.TestCase):
             fit = joint_sphere(r,z,w,col)["joint"]
             for key in ("lower_v2","upper_v2"):
                 self.assertAlmostEqual(fit[key],expected,places=6)
+
+
+class GridSphere(unittest.TestCase):
+    def test_one_ring_interval(self):
+        from ddo154_column import grid_sphere
+        r = np.array([2.])
+        z,w = quadrature(.2,.125)
+        def row(g,d):
+            return dict(radial_excess_v2=[g],vertical_excess_v2=[d])
+        f = grid_sphere(r,z,w,[row(10,3),row(20,4)])
+        slope = (w@z)/4
+        expected = (3-slope*20)/(1+slope)
+        for side in ("lower","upper"):
+            self.assertAlmostEqual(f["minimum_additional_error_"+side+"_v2"],expected)
+        self.assertEqual(f["radial_vertex_count"],2)
+        # Neither supplied point is feasible but a mixed target is.
+        mixed = grid_sphere(r,z,w,[row(10,slope*20),row(20,4)])
+        self.assertLess(mixed["minimum_additional_error_upper_v2"],1.e-9)
+        np.testing.assert_allclose(mixed["joint_box"]["nearest_target_v2"],[20,slope*20],rtol=1.e-13)
+
+    def test_radial_mismatch_and_shared_targets(self):
+        from ddo154_column import grid_sphere, sphere_distance, sphere_basis
+        r = np.array([1.,2.])
+        z,w = quadrature(.65,.25)
+        edges,a = sphere_basis(r,z,w)
+        columns = [dict(radial_excess_v2=[2.,14.],vertical_excess_v2=[12.,10.]),
+                   dict(radial_excess_v2=[3.,16.],vertical_excess_v2=[13.,11.])]
+        out = grid_sphere(r,z,w,columns)
+        self.assertEqual(out["radial_vertex_count"],4)
+        self.assertGreater(out["minimum_additional_error_lower_v2"],0)
+        for t in (0.,.25,.5,1.):
+            y = np.array([2+t,16-2*t,12+t,11-t])
+            joint = sphere_distance(edges,a,y)
+            radial = sphere_distance(edges,a[:2],y[:2])
+            self.assertLessEqual(out["minimum_additional_error_lower_v2"],
+                                 joint["upper_v2"]-radial["lower_v2"]+1.e-9)
+        same = grid_sphere(r,z,w,columns[:1])
+        self.assertAlmostEqual(same["minimum_additional_error_lower_v2"],
+                               same["minimum_additional_error_upper_v2"],places=6)
+
+    def test_seven_rings(self):
+        from ddo154_column import grid_sphere
+        r = np.linspace(2.,6.,7)
+        z,w = quadrature(.2,.25)
+        rows = [dict(radial_excess_v2=100*r+i,vertical_excess_v2=20+r-i) for i in range(4)]
+        out = grid_sphere(r,z,w,rows)
+        self.assertEqual(out["radial_vertex_count"],128)
+        self.assertGreater(out["minimum_additional_error_lower_v2"],0.)
+        self.assertLessEqual(out["minimum_additional_error_lower_v2"],out["minimum_additional_error_upper_v2"])

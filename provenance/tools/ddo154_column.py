@@ -235,24 +235,27 @@ def sphere_basis(r,z,weights):
     return edges,basis.reshape(2*len(r),-1)
 
 
-def sphere_distance(edges,basis,target):
+def sphere_distance(edges,basis,target,ceiling=None):
     """Numerically bracket the closest nonnegative mixture in maximum absolute error."""
     from scipy.optimize import linprog
 
-    scale = max(1.,float(np.max(abs(target))))
+    ceiling = target if ceiling is None else ceiling
+    if (target.shape!=ceiling.shape or not np.isfinite([target,ceiling]).all() or np.any(target>ceiling)):
+        raise ValueError("Invalid moment intervals")
+    scale = max(1.,float(np.max(np.abs([target,ceiling]))))
     norm = basis.max(axis=0)
     matrix = basis/norm
-    y = target/scale
     both = np.vstack((matrix,-matrix))
     fit = linprog(np.r_[np.zeros(len(edges)),1.],A_ub=np.column_stack((both,-np.ones(len(both)))),
-                  b_ub=np.r_[y,-y],method="highs",
+                  b_ub=np.r_[ceiling,-target]/scale,method="highs",
                   options={"primal_feasibility_tolerance":1.e-9,"dual_feasibility_tolerance":1.e-9})
     if not fit.success:
         raise ArithmeticError(fit.message)
     coeff = np.maximum(0.,fit.x[:-1])*scale/norm
     used = coeff>0
     prediction = basis[:,used]@coeff[used]
-    upper = float(np.max(abs(prediction-target)))
+    nearest = np.clip(prediction,target,ceiling)
+    upper = float(np.max(abs(prediction-nearest)))
     # For any p with p A <= 0 and ||p||_1 <= 1, p y is a lower bound.
     left,right = np.split(fit.ineqlin.marginals,2)
     p = left-right
@@ -260,14 +263,16 @@ def sphere_distance(edges,basis,target):
     # in the dual constraints by a common shift before normalization.
     p -= max(0.,float(np.max(p@matrix)))+1.e-13
     p /= max(1.,float(abs(p).sum()))
-    if p@target<=0:
+    # The worst allowed target for the dual depends on the sign of each weight.
+    worst = np.where(p>=0,target,ceiling)
+    if p@worst<=0:
         p.fill(0.)
-    lower = float(p@target)
+    lower = float(p@worst)
     if np.max(p@matrix)>1.e-14 or lower>upper+1.e-10*scale:
         raise ArithmeticError("Inconsistent spherical halo bounds")
     return dict(lower_v2=lower,upper_v2=upper,dual_weights=p.tolist(),
                 ball_radii_kpc=edges[used].tolist(),ball_force_per_radius_v2_kpc2=coeff[used].tolist(),
-                predicted_v2=prediction.tolist())
+                predicted_v2=prediction.tolist(),nearest_target_v2=nearest.tolist())
 
 
 def joint_sphere(r,z,weights,column):
@@ -284,3 +289,39 @@ def joint_sphere(r,z,weights,column):
     return dict(radial_only=radial,joint=joint,
                 additional_error_lower_v2=max(0.,joint["lower_v2"]-radial["upper_v2"]),
                 additional_error_upper_v2=max(0.,joint["upper_v2"]-radial["lower_v2"]))
+
+
+def grid_sphere(r,z,weights,columns):
+    """Lower bound the extra vertical mismatch for every target in the sampled grid ranges."""
+    from itertools import product
+
+    edges,a = sphere_basis(r,z,weights)
+    n = len(r)
+    values = np.array([np.r_[row["radial_excess_v2"],row["vertical_excess_v2"]] for row in columns],float)
+    if not 1<=n<=7 or values.shape!=(len(columns),2*n) or not np.isfinite(values).all():
+        raise ValueError("Expected one to seven matched columns")
+    lo,hi = values.min(axis=0),values.max(axis=0)
+    joint = sphere_distance(edges,a,lo,hi)
+    p = np.asarray(joint["dual_weights"])
+    # For every target y, joint(y) >= p.y. Subtracting the convex radial
+    # distance leaves a concave lower bound, minimized at a box vertex.
+    vertical_min = p[n:]@np.where(p[n:]>=0,lo[n:],hi[n:])
+    gaps = []
+    worst = None
+    for vertex in product(*(np.unique([l,h]) for l,h in zip(lo[:n],hi[:n],strict=True))):
+        g = np.asarray(vertex)
+        radial = sphere_distance(edges,a[:n],g)
+        floor = float(p[:n]@g+vertical_min-radial["upper_v2"])
+        if not gaps or floor<min(gaps):
+            worst = radial
+        gaps.append(floor)
+    # A common target gives an attainable upper estimate on the minimum increase.
+    trial = np.array(joint["nearest_target_v2"])
+    same = sphere_distance(edges,a[:n],trial[:n])
+    lower = max(0.,min(gaps))
+    upper = max(0.,joint["upper_v2"]-same["lower_v2"])
+    if lower>upper+1.e-9*max(1.,np.max(abs(values))):
+        raise ArithmeticError("Inconsistent vertical penalty over grids")
+    return dict(minimum_v2=lo.tolist(),maximum_v2=hi.tolist(),joint_box=joint,
+                radial_vertex_count=len(gaps),limiting_radial_fit=worst,radial_at_trial=same,
+                minimum_additional_error_lower_v2=lower,minimum_additional_error_upper_v2=upper)

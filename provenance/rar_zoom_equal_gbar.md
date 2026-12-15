@@ -1782,3 +1782,34 @@ increase quantifies a tension between predicted moments for the adopted
 source. The error metric does not use observational uncertainties.
 Neither the fitted mixture nor the line width alone establishes a
 dynamically realizable halo or a measured vertical force.
+
+### Additional vertical mismatch across the DDO 154 grids
+
+For each gas height, spherical_grid_ranges permits every one of the
+seven radial and seven vertical moments to vary independently between
+the minimum and maximum over the four force grids. The box includes
+combinations absent from the actual predictions. Repeat the fit with
+each distinct vertical quadrature at the same gas height. Keep the
+heights separate because a change in gas thickness changes the source.
+
+For a target y = (g,d) let J(y) and R(g) denote the minimum joint and
+radial errors in squared speed. The quantity of interest is the minimum
+of J(y) - R(g) over the box, using the same radial target in both fits.
+Subtracting two independently minimized errors could compare different
+targets. Solve the joint linear program with interval constraints and
+retain a feasible dual vector p. For every y in the box,
+
+    J(y) - R(g) >= p_g g + p_d d - R(g).
+
+The radial distance is convex in g because mixtures of feasible haloes
+remain feasible. The right side is therefore concave in g and linear in
+d. Evaluate the least vertical term by choosing each endpoint from the
+sign of its dual weight. Check at most 128 radial vertices, subtracting
+the error of a feasible radial fit at each vertex. The minimum gives a
+lower estimate after clipping at zero. For an upper estimate, clip the
+joint fit prediction into the target box and subtract a radial dual
+lower bound at exactly the clipped radial target. Retain the limiting
+vertex and the clipped trial separately. A zero lower estimate does
+not establish compatibility. A positive lower estimate applies only
+to the sampled ranges and quadrature. No bound on continuum errors,
+observational significance or departures from spherical symmetry follows.

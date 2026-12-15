@@ -149,9 +149,20 @@ def main(column=False,balance=False):
                         np.testing.assert_allclose(gravity[subset],np.square(reference),rtol=1.e-10)
                         pairs[name] = gravity,required
                     results[-1]["balance"] = evaluate(grid_r,density,table,pairs,profile["weights"])
+    report = dict(radii_kpc=r.tolist(),iorio_vd_kms=vd.tolist(),iorio_err_kms=err.tolist(),settings=results)
+    if column:
+        report["spherical_grid_ranges"] = []
+        for h in sorted({row["height_kpc"] for row in results}):
+            group = [row for row in results if row["height_kpc"]==h]
+            if [(row["box_kpc"],row["mesh"]) for row in group]!=list(GRIDS):
+                raise ValueError("Incomplete vertical grid comparison")
+            columns = [row["spherical_column"] for row in group]
+            for cell in sorted({row["cell_kpc"] for row in group}):
+                z,weights = quadrature(h,cell)
+                bounds = radial.grid_sphere(r,z,weights,columns)
+                report["spherical_grid_ranges"].append(dict(height_kpc=h,quadrature_cell_kpc=cell,**bounds))
     with open("vertical.json","x") as stream:
-        json.dump(dict(radii_kpc=r.tolist(),iorio_vd_kms=vd.tolist(),iorio_err_kms=err.tolist(),
-                       settings=results),stream,indent=2,allow_nan=False)
+        json.dump(report,stream,indent=2,allow_nan=False)
 
 
 if __name__ == "__main__":
