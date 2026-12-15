@@ -1,0 +1,9 @@
+box kpc, cells, subpixels per axis 16 128 4
+stars {'removed_negative_fraction': 0.0018093491556142418, 'p3_raw_mjy': 164.41371437275083, 'p3_corrected_mjy': 149.855825454212, 'restored_mjy': 175.91733984306603, 'cat_total_mjy': 155.89286870611343, 'masked_fraction': 0.050563802158959836, 'aperture_arcsec': 166.7, 'catalogue_offset_arcsec': 0.0018512638228788544, 'star_mass_msun': 204655936.9108362, 'sky_MJy_sr': 0.059917, 'sky_error_MJy_sr': 0.003761, 'p3_ra_deg': 330.66996028539154, 'p3_dec_deg': -51.29639748228338}
+flux signed/central/published 97.22452421359444 96.9974219111009 98.4
+masses LVHIS 204655936.9108362 117955873.41802353
+{'origin': 'LVHIS', 'mid': np.int64(168), 'gas_factor': np.float64(1.0144599522468194), 'low': 0.026085853576660156, 'high': 0.02608633041381836, 'ratio': np.float64(0.5005629356807376)}
+{'origin': 'LVHIS', 'mid': np.int64(184), 'gas_factor': np.float64(1.0144599522468194), 'low': 0.01725292205810547, 'high': 0.017253398895263672, 'ratio': np.float64(0.7)}
+masses S4G 204655936.9108362 117955873.41802353
+{'origin': 'S4G', 'mid': np.int64(168), 'gas_factor': np.float64(1.0144599522468194), 'low': 0.03931140899658203, 'high': 0.039311885833740234, 'ratio': np.float64(0.5297025882342349)}
+{'origin': 'S4G', 'mid': np.int64(184), 'gas_factor': np.float64(1.0144599522468194), 'low': 0.033669471740722656, 'high': 0.03366994857788086, 'ratio': np.float64(0.49287307881656955)}
