@@ -1,0 +1,24 @@
+{
+  "seed": {
+    "steps_with_kick": 5,
+    "max_motion_error": 0.0,
+    "max_gather_error": 5.963111948670274e-19,
+    "epochs": 17,
+    "gas_energy_removed": 3.3654837161943975e-15,
+    "kinetic_added": 3.20862643039749e-15,
+    "unresolved_energy": 1.5685728579690733e-16,
+    "fraction_unresolved": 0.04660764960535224
+  },
+  "original/prior": {
+    "steps_with_kick": 8,
+    "max_motion_error": 0.0,
+    "max_gather_error": 8.326672684688674e-17,
+    "epochs": 17
+  },
+  "empty": {
+    "steps_with_kick": 0,
+    "max_motion_error": 0.0,
+    "max_gather_error": 0.0,
+    "epochs": 17
+  }
+}
