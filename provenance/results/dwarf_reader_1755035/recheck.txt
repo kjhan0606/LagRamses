@@ -1,0 +1,17 @@
+inputs.sha256: OK
+run.log: OK
+job.sbatch: OK
+effective.nml: OK
+revisions.txt: OK
+output_policy.txt: OK
+ramses_final3d: OK
+/gpfs/kjhan/RAR_QUMOND/initial_conditions/dmo_parent_z49_n512_1754998/artifacts.sha256: OK
+ Level  9 has   16777216 grids (16777216,16777216,16777216,)
+ Level  9 has   16777216 grids (16777216,16777216,16777216,)
+ n1= 512 n2= 512 n3= 512
+ npart=   134217728 /   160000000  for PE=           1
+   ==> Level=    9 FFT direct solve DONE (fast path)
+   ==> Level=    9 FFT direct solve DONE (fast path)
+ Main step=      1 mcons= 0.00E+00 econs= 0.00E+00 epot=-1.38E-07 ekin= 9.08E-08
+ Fine step=      0 t=-2.11419E+01 dt= 1.218E+00 a= 2.000E-02 mem=79.9% 83.9%
+DWARF_READER_REVALIDATED
