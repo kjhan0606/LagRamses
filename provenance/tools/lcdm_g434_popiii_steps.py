@@ -11,16 +11,21 @@ from lcdm_g434_birth_pilot import deck, exchanges, CUTS
 from rar_popiii import TRACKED, load, cumulative
 
 
-def extended(cut):
-    return deck(cut).replace(" nstepmax=2"," nstepmax=4")
+def extended(cut,diffuse):
+    s=deck(cut).replace(" nstepmax=2"," nstepmax=4")
+    if diffuse:
+        if s.count(" n_star=0.01\n")!=1:
+            raise ValueError("Star formation threshold changed")
+        s=s.replace(" n_star=0.01\n"," n_star=0.001\n")
+    return s
 
 
-def analyze(root,src):
+def analyze(root,src,diffuse):
     states={}
     for mode,cut in CUTS.items():
         folder=root/mode
         log=(folder/"run.log").read_text()
-        if int((folder/"srun.status").read_text()) or (folder/"effective.nml").read_text()!=extended(cut):
+        if int((folder/"srun.status").read_text()) or (folder/"effective.nml").read_text()!=extended(cut,diffuse):
             raise ValueError("Failed or altered run "+mode)
         if "Run completed" not in log or any(folder.glob("output_*")) or any(folder.glob("backup_*")):
             raise ValueError("Incomplete or unexpected output")
@@ -61,6 +66,10 @@ def analyze(root,src):
         c=records(text,"RAR_STELLAR_COMMIT_V1",28,True)
         if len(c):
             exchanges(c,records(text,"RAR_STELLAR_ELEMENT_V1",9,True))
+        if len(stars)!=sum(item["zero_births"] for item in result):
+            raise ValueError("Incorrect primordial cohort")
+        if len(c)-len(stars)!=sum(item["supported_enriched"] for item in result):
+            raise ValueError("Incorrect enriched cohort")
         if len(c)!=(a[step-1,24] if step else 0):
             raise ValueError("Expected one commit per existing star")
         np.testing.assert_allclose(a[step,25],(a[step-1,25] if step else 0)+births[:,6].sum()-c[:,7].sum(),rtol=1e-11,atol=0.)
@@ -90,12 +99,15 @@ def analyze(root,src):
 
 
 if __name__=="__main__":
+    diffuse=sys.argv[3:]==["--diffuse"]
+    if sys.argv[3:] and not diffuse:
+        raise ValueError("Unexpected arguments")
     if sys.argv[1]=="prepare":
         prepare(Path.cwd(),Path(sys.argv[2]),CASES["zero"])
         for mode,cut in CUTS.items():
             path=Path(mode)/"effective.nml"
-            path.write_text(extended(cut))
-            if path.read_text()!=extended(cut):
+            path.write_text(extended(cut,diffuse))
+            if path.read_text()!=extended(cut,diffuse):
                 raise ValueError("Deck mismatch")
     elif sys.argv[1]=="check":
-        analyze(Path.cwd(),Path(sys.argv[2]))
+        analyze(Path.cwd(),Path(sys.argv[2]),diffuse)

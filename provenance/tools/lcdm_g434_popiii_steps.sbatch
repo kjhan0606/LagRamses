@@ -27,11 +27,13 @@ cmp "$0" <(git -C "$repo" show "$1:provenance/tools/lcdm_g434_popiii_steps.sbatc
 )
 free=$(df -B1 --output=avail "$base"|tail -1)
 test "$free" -gt 2147483648
+test "$#" = 2 || { test "$#" = 3 && test "$3" = --diffuse; } || exit 1
 root=$base/runs/g434_popiii_steps_$SLURM_JOB_ID
 mkdir "$root"
 cd "$root"
 trap 'if [[ ! -f "$root/COMPLETE" ]]; then touch "$root/FAILED"; fi' EXIT
 cp "$0" job.sbatch
+printf "%s\n" "${3:-default}" > mode.txt
 cp "$build"/{revisions.txt,ramses_final3d} .
 grep '  ramses_final3d$' "$build/PAYLOAD.sha256"|sha256sum -c --status
 printf 'pilot=%s\npayload=%s\n' "$1" "$2" >> revisions.txt
@@ -43,7 +45,7 @@ git -C "$repo" archive "$1" provenance/tools/{rar_popiii,lcdm_g434_popiii_steps,
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FALSE
 script=provenance/tools/lcdm_g434_popiii_steps.py
 python=/home/kjhan/miniconda3/bin/python
-"$python" -EB "$script" prepare "$base/runs/rar_native_stellar_1279399" > effective_paths.txt
+"$python" -EB "$script" prepare "$base/runs/rar_native_stellar_1279399" "${@:3}" > effective_paths.txt
 printf 'Synthetic z49 CDM plus gas, paired Pop III history, nstepmax=4\nnoutput=1 aout=1.1 tout=1d100 foutput=fbackup=1000000000\nzero dumps and backups, planned bytes=0 free_bytes=%s\n' "$free" > output_policy.txt
 sha256sum job.sbatch ramses_final3d revisions.txt output_policy.txt effective_paths.txt ssp/* ic*/ic_* */effective.nml > inputs.sha256
 module purge
@@ -64,6 +66,6 @@ for run in allow block; do
     echo "$status" > "$run/srun.status"
 done
 sha256sum -c --status inputs.sha256
-env -u LD_LIBRARY_PATH "$python" -EB "$script" check /gpfs/kjhan/LRD_JWST/external/g2_candidates/heger_woosley2010_popiii/table8.dat.gz > report.json
+env -u LD_LIBRARY_PATH "$python" -EB "$script" check /gpfs/kjhan/LRD_JWST/external/g2_candidates/heger_woosley2010_popiii/table8.dat.gz "${@:3}" > report.json
 sha256sum inputs.sha256 report.json */run.log */srun.status > artifacts.sha256
 echo POPIII_LIVE_CHECK_COMPLETE > COMPLETE
