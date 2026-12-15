@@ -1,0 +1,4 @@
+('P1P3', '0') 16 mean_error=2.1245e-12..4.2871e-11 raw_rms=35.49..42.111 fitted_rms=34.594..40.847 higher_rms=27.005..31.308 higher_fraction=0.72587..0.767 ray_residual=44.756..52.884
+('P1P3', '1') 16 mean_error=6.8923e-12..2.9345e-11 raw_rms=35.49..42.111 fitted_rms=34.594..40.862 higher_rms=27.005..31.308 higher_fraction=0.72587..0.767 ray_residual=44.766..52.876
+('P3', '0') 16 mean_error=3.439e-12..2.3554e-11 raw_rms=35.49..42.111 fitted_rms=35.11..41.6 higher_rms=27.005..31.308 higher_fraction=0.72587..0.767 ray_residual=44.131..52.037
+('P3', '1') 7 mean_error=1.3105e-11..3.9631e-11 raw_rms=36.045..36.948 fitted_rms=35.546..36.44 higher_rms=27.005..27.397 higher_fraction=0.7352..0.75587 ray_residual=44.914..46.07
