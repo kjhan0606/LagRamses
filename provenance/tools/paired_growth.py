@@ -112,7 +112,9 @@ def load(folder,branch,n,dt,*,base=4,targets=None):
                  initial_min_T_over_mu=t2[0,0],min_T_over_mu=t2[:,0].min(),max_T_over_mu=t2[:,1].max(),
                  max_abs_mass_drift=float(np.max(abs(masses/expected-1))),
                  max_abs_global_gas_momentum=float(np.max(abs(np.array([v["gas"][1:4] for v in begins])))),
-                 max_ancestor_visits=max(v["ancestor_visits"] for v in begins))
+                 max_ancestor_visits=max(v["ancestor_visits"] for v in begins),
+                 max_retired_null_tails=max(v["retired_null_tails"] for v in begins),
+                 steps_with_retired_null_tails=sum(v["retired_null_tails"]>0 for v in begins))
     omega=.315 if branch=="lcdm" else .0493017
     values={49.:modes(delta[0])}
     state["epochs"]={}

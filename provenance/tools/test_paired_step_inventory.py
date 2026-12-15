@@ -12,9 +12,15 @@ class Inventory(unittest.TestCase):
         from paired_step_inventory import mass64
         cold=0.843486669279179
         ordinary=cold-2.83e-12
-        valid=f'RAR_CDM_EXACT_V1 paired_end 59 258048 32768 32714 32714 0 {cold} {ordinary}'
-        self.assertEqual(mass64(valid,119,cold,ordinary),(32714,cold))
-        for row in (valid.replace('32714 32714','32714 32713'),
+        valid=f'RAR_CDM_EXACT_V2 paired_end 59 258048 32768 32714 32714 0 0 {cold} {ordinary}'
+        self.assertEqual(mass64(valid,119,cold,ordinary),(32714,cold,0))
+        retired=f'RAR_CDM_EXACT_V2 paired_begin 1 258048 32768 32724 32724 5 2 {cold} {ordinary}'
+        self.assertEqual(mass64(retired,2,cold,ordinary),(32724,cold,2))
+        with self.assertRaises(ValueError):
+            mass64(retired.replace('32724 32724 5 2','32724 32724 5 -1'),2,cold,ordinary)
+        with self.assertRaises(ValueError):
+            mass64(f'RAR_CDM_EXACT_V2 paired_begin 0 258048 32768 0 0 0 1 {cold} {ordinary}',0,cold,ordinary)
+        for row in (valid.replace('32714 0 0 ','32714 0 1 '),valid.replace('32714 32714','32714 32713'),
                     valid.replace('32714 0 ','32714 1 '), valid.replace('258048','258047'), valid.replace('paired_end','paired_begin'),
                     valid.replace('59 ','58 '), valid.replace(str(cold),str(ordinary))):
             with self.assertRaises((ValueError,AssertionError)):

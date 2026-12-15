@@ -110,15 +110,20 @@ def mass64(record,position,cold,serial):
     """Check the independent sum, mass classes, and the measured child-list size."""
     tok=record.split()
     phase='paired_end' if position%2 else 'paired_begin'
-    if len(tok)!=10 or tok[:2]!=['RAR_CDM_EXACT_V1',phase]:
+    if len(tok)!=11 or tok[:2]!=['RAR_CDM_EXACT_V2',phase]:
         raise ValueError('Wrong inventory stage')
-    step,coarse,fine,child,repeat,stale=map(int,tok[2:8])
+    step,coarse,fine,child,repeat,stale,tails=map(int,tok[2:9])
     if step!=position//2 or (coarse,fine)!=(258048,32768) or not 0<=child<=coarse+fine:
         raise ValueError('Wrong particle counts')
     if repeat!=(child if position else 0):
         raise ValueError('Incorrect ancestor visits')
     if not 0<=stale<=repeat or (position%2 and stale):
         raise ValueError('Unexpected repeated address within a merged child list')
+    # V2 halts on any invalid parent link, nonzero bad address, or
+    # invalid fresh child list. The only exception is the zero sentinel in
+    # retired fine lists at paired_begin after the parent list is rebuilt.
+    if not 0<=tails<=4096 or (tails and (position==0 or position%2)):
+        raise ValueError('Null tail outside a retired fine list')
     precise,ordinary=map(float,tok[-2:])
     if not np.isfinite([precise,ordinary,serial,cold]).all() or cold<=0:
         raise ValueError('Invalid reported mass')
@@ -128,7 +133,7 @@ def mass64(record,position,cold,serial):
     nu=(coarse+fine-1)*2.**-53
     if abs(ordinary-precise)>abs(precise)*nu/(1.-nu):
         raise ValueError('Serial sum outside roundoff bound')
-    return repeat,precise
+    return repeat,precise,tails
 
 
 def verify(log,folder,branch,*,steps=1,base=4):
@@ -165,10 +170,11 @@ def verify(log,folder,branch,*,steps=1,base=4):
         # In this fixed two-level fixture the central patch holds one particle per fine leaf initially.
         expected_visits=512*factor if branch=="lcdm" and records else 0
         audit_mass=mass
+        null_tails=0
         if witness:
-            expected_visits,audit_mass=mass64(witness[position],position,cold,mass)
+            expected_visits,audit_mass,null_tails=mass64(witness[position],position,cold,mass)
         if (leaves!=4544*factor or count!=(4544*factor if branch=="lcdm" else 0)
-                or values[26]!=expected_visits or np.any(values[21:26]!=0) or np.any(values[27:]!=0)):
+                or values[26]!=expected_visits or np.any(values[21:26]!=0) or values[27]!=null_tails or np.any(values[28:]!=0)):
             raise ValueError("Incorrect leaf count, particle family or tree integrity")
         np.testing.assert_allclose(audit_mass,cold,atol=0,rtol=2.e-12)
         if values[0]<=0 or values[4]<=0:
@@ -177,7 +183,7 @@ def verify(log,folder,branch,*,steps=1,base=4):
             np.testing.assert_allclose(epoch,float(np.float32(.02)),rtol=1.e-10,atol=0)
             if np.any(abs(values[:4]-expected)>2.e-11*budget+1.e-18):
                 raise ValueError("Wrong gas mass or momentum at initialization")
-        records.append(dict(step=step,a=epoch,gas=values[:5].tolist(),cdm_mass=audit_mass,original_sum=mass,ancestor_visits=int(values[26])))
+        records.append(dict(step=step,a=epoch,gas=values[:5].tolist(),cdm_mass=audit_mass,original_sum=mass,ancestor_visits=int(values[26]),retired_null_tails=int(values[27])))
     for left,end,right in zip(records[::2][:-1],records[1::2],records[2::2],strict=True):
         if not left["a"]<end["a"] or end["a"]!=right["a"]:
             raise ValueError("Unexpected step clock")

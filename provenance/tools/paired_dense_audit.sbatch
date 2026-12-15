@@ -30,7 +30,7 @@ r=$base/runs/paired_dense_1759177
 last=${2:?level}
 [[ "$last" == 5 || "$last" == 6 ]]
 echo "$last" > last.txt
-witness=$base/runs/lcdm_grid64_inventory_1759262
+witness=$base/runs/lcdm_grid64_links_1759279
 unset RAR_CDM64_WITNESS
 if [[ "$last" == 6 ]];then
     cp "$witness/exact.txt" "$root/exact.txt"
@@ -40,8 +40,8 @@ check() {
     if [[ "$last" == 6 ]];then
        (cd "$witness"
         grep -Fxq LCDM_MASS_REPLAY COMPLETE
-        grep -Fxq fc2bfbd5ec372d73f80a4299fefd262b330fe03b revision.txt
-        grep -Fq 'job=1759272 ' launch.txt
+        grep -Fxq af63316e69ff14d05512172f5203eca406f89db2 revision.txt
+        grep -Fq 'job=1759331 ' launch.txt
         sha256sum --status -c raw.sha256 inputs.sha256
         for f in entropy.bin gas_base.bin effective.nml;do cmp "run/$f" "$g/lcdm/run/$f";done
         cmp "$root/exact.txt" exact.txt)
