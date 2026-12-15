@@ -2380,3 +2380,28 @@ correction of 1/6 in matching force units. Independent comparisons
 give only 1/8 because each can spend the shared cap in a different
 direction. Adding a constant to all four densities leaves both bounds
 unchanged.
+
+### Sampling sensitivity of the locked projection
+
+Add --quadrature-check FINER.json to the verified --force-lock replay.
+FINER.json is a second projected cutout from the same snapshot. Subdivide
+the radial intervals, angular spacing or vertical intervals by integer
+factors, preserving every original node. Adjust the triplet indices to
+keep its physical radii fixed. Keep the reconstruction meshes, beam,
+systemic motion, disc frame and slab extent unchanged. The check compares
+native, baryon, halo and QUMOND midplane forces at shared nodes to relative
+tolerance 1e-10 and absolute tolerance 1e-22 m/s².
+
+Use the full angular sample in each run. The original selection, covariance
+and gravity-only weights apply to both. For each projected gap, retain the
+ring changes in dex, signed score change and sum of absolute weighted
+changes. A small net change can hide cancellation. Missing speeds suppress
+only affected comparisons. Recheck disjoint native cell identities for
+the original pairs on the finer angular grid. A null support list means
+no leaf labels were available. False entries flag loss of independent
+spatial sampling and never trigger reselection.
+
+Vary one axis at a time to localize sensitivity. A combined refinement
+measures the joint change. Neither the change nor its absolute sum bounds
+the remaining integration error. This test holds the force mesh fixed
+and cannot certify AMR force convergence or particle resolution.

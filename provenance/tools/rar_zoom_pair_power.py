@@ -273,6 +273,7 @@ if __name__ == "__main__":
     parser.add_argument("--tolerance-dex", type=float, required=True)
     parser.add_argument("--pilot-tracers", type=Path)
     parser.add_argument("--force-lock", help="Required force_sha256 from an archived pilot forecast")
+    parser.add_argument("--quadrature-check",type=Path,help="Nested projected cutout at fixed physical resolution")
     args = parser.parse_args()
     data = [p.read_bytes() for p in (args.cutout, args.noise)]
     plan = args.pilot_tracers.read_bytes() if args.pilot_tracers else None
@@ -285,6 +286,11 @@ if __name__ == "__main__":
         result["pilot_sha256"] = hashlib.sha256(plan).hexdigest()
     result["input_sha256"] = {k: hashlib.sha256(b).hexdigest()
                               for k,b in zip(("cutout", "noise"), data)}
+    if args.quadrature_check:
+        from rar_zoom_quadrature import compare
+        refined = args.quadrature_check.read_bytes()
+        result["quadrature"] = compare(json.loads(data[0]),json.loads(refined),result)
+        result["input_sha256"]["quadrature"] = hashlib.sha256(refined).hexdigest()
     payload = json.dumps(result, indent=2, allow_nan=False)
     with args.output.open("x") as stream:
         stream.write(payload+"\n")
