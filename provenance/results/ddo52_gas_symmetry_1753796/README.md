@@ -1,5 +1,7 @@
 # DDO 52 gas structure at fixed radial mass
 
+**Sampling update.** See the [4096-angle repeat](../ddo52_dense_symmetry_1753857/README.md) for revised estimates. The table below preserves the 64-angle calculation. Its robust twofold shift and the spatial drift of the fourfold result are sensitive to angular sampling.
+
 [Figure](../plot_ddo52_gas_symmetry_1753807/symmetry.pdf) · [Bends in dex](symmetry.csv) · [Accelerations in SI units](rings.csv) · [Field decomposition](../ddo52_bend_chain_1753797/README.md)
 
 Grammar 1753796 ran twelve paired Newtonian and QUMOND calculations in a periodic 64 kpc cube. The original maps reproduced both [archived force profiles](../ddo52_force_grid_1630196/resolution_rings.csv) at all twelve radii and the [empirical residuals](../ddo52_bend_controls_1753776/reference.csv) on both grids. Peak RSS was 14,830,124 KiB over 177 seconds. No snapshots or observed velocities entered. Grammar 1753807 checked input and map hashes and reconstructed all twelve bend differences directly from the log force ratios to 1e-8 mdex before plotting.
