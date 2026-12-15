@@ -1,0 +1,9 @@
+# Group 480 initial conditions at level 12
+
+Grammar 1758504 generated the one-fluid dark matter only zoom at redshift 49 in 2 h 52 min 31 s. The [configuration](work/music.conf), [coverage](audit.json) and [comparison with level 11](pair.json) document the 25 Mpc/h parent and the generated hierarchy. The common level 11 noise on 1,500,160 target cells has correlation 0.99999822 and relative RMS difference 0.001885. The fields do change after adding level 12 structure.
+
+[Grammar 1758616](displaced/displaced.json) displaced the 12,001,280 target sites belonging to 2,930 parent cells. Every site retained a complete cloud-in-cell stencil on the refinement mask. At 415 sites the stencil margin fell below four cells. The minimum margin was zero. The inner three-radius selection has 116 such sites and a minimum margin of two. A successful initial check does not guarantee a clean evolved halo.
+
+[Grammar 1758868](local/fields.csv) averaged each eight-child group back to level 11 and compared the fields within the same parent selections. Across the 1,170 parents common to the five virial selections, the relative RMS of the mean-subtracted velocity difference is 0.512, 0.273 and 0.948 per cent along x, y and z. The initial density field stored as ic_deltab changes by 22.34 per cent on the same measure. The files belong to a one-fluid DMO test. The density comparison cannot validate gas initial conditions or establish a rotation curve.
+
+The generator checked all stored fields and noise hashes on the compute node. Only the small input records, diagnostics and manifests are copied here. From this directory run sha256sum -c --ignore-missing artifacts.sha256 inputs.sha256 for the retained subset. Verify each analysis with sha256sum -c artifacts.sha256 inside its subdirectory. Original files remain under /gpfs/kjhan/RAR_QUMOND in initial_conditions/dmo_g480_l12_1758504, analysis/g480_displaced_1758616 and analysis/g480_local_1758868.

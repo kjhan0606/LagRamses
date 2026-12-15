@@ -1,0 +1,142 @@
+{
+  "shift_xyz": [
+    -1,
+    26,
+    -37
+  ],
+  "base": 8,
+  "redshift": 49,
+  "points": 2930,
+  "levels": [
+    {
+      "level": 8,
+      "trace_cells": 2930,
+      "minimum_buffer_cells": 1,
+      "parent_blocks_touching_edge": 0,
+      "uncovered": 0,
+      "fewer_than_layers": {
+        "1": 0,
+        "2": 98,
+        "4": 1119,
+        "8": 2930
+      },
+      "marked": 24121,
+      "rms": {
+        "ic_deltab": 0.1614353156831995,
+        "ic_poscx": 0.059997885316651255,
+        "ic_poscy": 0.06771244113661813,
+        "ic_poscz": 0.07351005570408535,
+        "ic_velcx": 23.57880696875381,
+        "ic_velcy": 26.610594798642843,
+        "ic_velcz": 28.889127199049117
+      }
+    },
+    {
+      "level": 9,
+      "trace_cells": 23440,
+      "minimum_buffer_cells": 1,
+      "parent_blocks_touching_edge": 0,
+      "uncovered": 0,
+      "fewer_than_layers": {
+        "1": 0,
+        "2": 39,
+        "4": 1337,
+        "8": 10674
+      },
+      "marked": 179366,
+      "rms": {
+        "ic_deltab": 0.1820834421785441,
+        "ic_poscx": 0.050851329076039196,
+        "ic_poscy": 0.07181792891359357,
+        "ic_poscz": 0.06515255963431085,
+        "ic_velcx": 19.984323450519476,
+        "ic_velcy": 28.224095480141,
+        "ic_velcz": 25.60481923653165
+      }
+    },
+    {
+      "level": 10,
+      "trace_cells": 187520,
+      "minimum_buffer_cells": 1,
+      "parent_blocks_touching_edge": 0,
+      "uncovered": 0,
+      "fewer_than_layers": {
+        "1": 0,
+        "2": 7,
+        "4": 715,
+        "8": 13337
+      },
+      "marked": 1381771,
+      "rms": {
+        "ic_deltab": 0.20760226682484587,
+        "ic_poscx": 0.05252343927670017,
+        "ic_poscy": 0.07283069926704754,
+        "ic_poscz": 0.06344321542736774,
+        "ic_velcx": 20.641464794608844,
+        "ic_velcy": 28.622097004551076,
+        "ic_velcz": 24.933079266837535
+      }
+    },
+    {
+      "level": 11,
+      "trace_cells": 1500160,
+      "minimum_buffer_cells": 2,
+      "parent_blocks_touching_edge": 0,
+      "uncovered": 0,
+      "fewer_than_layers": {
+        "1": 0,
+        "2": 0,
+        "4": 183,
+        "8": 7806
+      },
+      "marked": 10843949,
+      "rms": {
+        "ic_deltab": 0.23511220362185592,
+        "ic_poscx": 0.05334291668399224,
+        "ic_poscy": 0.0739259986899366,
+        "ic_poscz": 0.06243768127703548,
+        "ic_velcx": 20.96351332037374,
+        "ic_velcy": 29.05253291783353,
+        "ic_velcz": 24.537916441093657
+      }
+    },
+    {
+      "level": 12,
+      "trace_cells": 12001280,
+      "minimum_buffer_cells": 4,
+      "parent_blocks_touching_edge": 0,
+      "uncovered": 0,
+      "fewer_than_layers": {
+        "1": 0,
+        "2": 0,
+        "4": 0,
+        "8": 1464
+      },
+      "marked": 86751592,
+      "rms": {
+        "ic_deltab": 0.26889656642103704,
+        "ic_poscx": 0.05371732024966388,
+        "ic_poscy": 0.07460705286537424,
+        "ic_poscz": 0.06201249069894886,
+        "ic_velcx": 21.110647574431027,
+        "ic_velcy": 29.320173347020233,
+        "ic_velcz": 24.370817857602766
+      }
+    }
+  ],
+  "parent8": {
+    "exactly_equal_samples": 13465952,
+    "total_samples": 16777216,
+    "rms_difference": 1.0278642776323657e-17,
+    "max_absolute_difference": 2.7755575615628914e-17,
+    "reference_rms": 1.0001424328725785,
+    "max_absolute_difference_limit": 1.7766098510076108e-15,
+    "agrees_to_roundoff": true
+  },
+  "parent9": {
+    "samples": 23440,
+    "correlation": 0.9994447239844344,
+    "displaced_x": 0.005524023295303893,
+    "relative_rms": 0.033324539377057504
+  }
+}

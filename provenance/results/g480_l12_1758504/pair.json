@@ -1,0 +1,152 @@
+{
+  "noise": {
+    "8": {
+      "samples": 2930,
+      "correlation": 0.9999999999999998,
+      "gain": 1.0,
+      "relative_rms": 0.0,
+      "mean_change": 0.0,
+      "offset_x_correlation": -0.01287540938259008
+    },
+    "9": {
+      "samples": 23440,
+      "correlation": 0.999968233058478,
+      "gain": 1.0000073187431675,
+      "relative_rms": 0.007970551162915968,
+      "mean_change": -2.4717646207861344e-05,
+      "offset_x_correlation": 0.005775574166776747
+    },
+    "10": {
+      "samples": 187520,
+      "correlation": 0.9999942590222402,
+      "gain": 0.9999974990103556,
+      "relative_rms": 0.0033884890107910366,
+      "mean_change": -8.35654996541758e-06,
+      "offset_x_correlation": 0.0015309659942852386
+    },
+    "11": {
+      "samples": 1500160,
+      "correlation": 0.9999982234480314,
+      "gain": 0.9999975104178161,
+      "relative_rms": 0.001884967744018575,
+      "mean_change": -2.927380267715423e-06,
+      "offset_x_correlation": 0.00016615195950888496
+    }
+  },
+  "fields": {
+    "ic_deltab": {
+      "raw": {
+        "samples": 1500160,
+        "correlation": 0.9762157143214443,
+        "gain": 0.9339994802340327,
+        "relative_rms": 0.21474728813632887,
+        "mean_change": -9.877569786416797e-06
+      },
+      "within_parent": {
+        "samples": 1500160,
+        "correlation": 0.9639993130933446,
+        "gain": 0.8980755371914589,
+        "relative_rms": 0.26786958388603904,
+        "mean_change": 2.586543749376681e-20
+      }
+    },
+    "ic_poscx": {
+      "raw": {
+        "samples": 1500160,
+        "correlation": 0.9999874431391128,
+        "gain": 0.9999953222069584,
+        "relative_rms": 0.0016149846971075103,
+        "mean_change": -4.953121101304747e-07
+      },
+      "within_parent": {
+        "samples": 1500160,
+        "correlation": 0.9992290929616295,
+        "gain": 0.9918696309795296,
+        "relative_rms": 0.039808336878930796,
+        "mean_change": 0.0
+      }
+    },
+    "ic_poscy": {
+      "raw": {
+        "samples": 1500160,
+        "correlation": 0.9999982244338425,
+        "gain": 0.9999025664650878,
+        "relative_rms": 0.001062390044826292,
+        "mean_change": -9.275419047503403e-06
+      },
+      "within_parent": {
+        "samples": 1500160,
+        "correlation": 0.999466225449358,
+        "gain": 0.994371666189797,
+        "relative_rms": 0.03298620573097329,
+        "mean_change": 0.0
+      }
+    },
+    "ic_poscz": {
+      "raw": {
+        "samples": 1500160,
+        "correlation": 0.9999718994985433,
+        "gain": 0.9997479000575022,
+        "relative_rms": 0.0017301951338570716,
+        "mean_change": -1.3258958309769147e-05
+      },
+      "within_parent": {
+        "samples": 1500160,
+        "correlation": 0.9991903801320465,
+        "gain": 0.9913010290155023,
+        "relative_rms": 0.040850916784007485,
+        "mean_change": 0.0
+      }
+    },
+    "ic_velcx": {
+      "raw": {
+        "samples": 1500160,
+        "correlation": 0.9999878124810487,
+        "gain": 0.9999951737937288,
+        "relative_rms": 0.0015910205215721336,
+        "mean_change": -0.0001876530551256051
+      },
+      "within_parent": {
+        "samples": 1500160,
+        "correlation": 0.9992519896223901,
+        "gain": 0.9919380962035359,
+        "relative_rms": 0.03922555266298419,
+        "mean_change": 0.0
+      }
+    },
+    "ic_velcy": {
+      "raw": {
+        "samples": 1500160,
+        "correlation": 0.9999982767125077,
+        "gain": 0.9999027216274136,
+        "relative_rms": 0.0010467534689343793,
+        "mean_change": -0.0036412382398255277
+      },
+      "within_parent": {
+        "samples": 1500160,
+        "correlation": 0.9994821110482381,
+        "gain": 0.9944198085890666,
+        "relative_rms": 0.0324990036181914,
+        "mean_change": 0.0
+      }
+    },
+    "ic_velcz": {
+      "raw": {
+        "samples": 1500160,
+        "correlation": 0.9999727280630454,
+        "gain": 0.9997481730058215,
+        "relative_rms": 0.0017049963475945639,
+        "mean_change": -0.005208379441614774
+      },
+      "within_parent": {
+        "samples": 1500160,
+        "correlation": 0.9992144643032163,
+        "gain": 0.9913719954975895,
+        "relative_rms": 0.040253468018740676,
+        "mean_change": 0.0
+      }
+    }
+  },
+  "base_cells": 2930,
+  "registered": true
+}

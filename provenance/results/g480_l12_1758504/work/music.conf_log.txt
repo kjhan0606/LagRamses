@@ -1,0 +1,406 @@
+01:57:53 | info    | Opening log file 'music.conf_log.txt'.
+01:57:53 | info    | Running music!, version 1.53
+01:57:53 | info    | Log is for run started Wed Dec 16 01:57:53 2026 
+01:57:53 | info    | Code was compiled using FFTW version 3.x
+01:57:53 | info    | Code was compiled for multi-threaded FFTW
+01:57:53 | info    | Running with a maximum of 1 OpenMP threads
+01:57:53 | info    | Code was compiled for double precision.
+01:57:53 | info    | Using k-space sampled transfer functions...
+01:57:53 | info    | Selecting transfer function plug-in  : camb_file
+01:57:53 | info    | Reading tabulated transfer function data from file      '/gpfs/kjhan/RAR_QUMOND/initial_conditions/dmo_g480_l12_1758504/provenance/results/lcdm_photometric_l12_inputs_1578517/200/transfer_z49.dat'
+01:57:53 | info    | CAUTION: make sure that this transfer function  	 has been output for z=49.000000!
+01:57:53 | info    | Read CAMB transfer function table with 1748 rows
+01:57:53 | info    | Selecting region generator plug-in  : ellipsoid
+01:57:53 | info    | Region center for ellipsoid determined at 	 xc = ( 0.505258 0.396750 0.644669 )
+01:57:53 | info    | Ellipsoid matrix determined as 	      ( 253.321915 45.577984 -198.760117 ) 	  A = ( 45.577984 102.096809 -126.865257 ) 	      ( -198.760117 -126.865257 718.793701 )
+01:57:53 | info    | computing ellipsoid axes.....
+01:57:53 | info    | Selecting random number generator plug-in  : MUSIC
+01:57:53 | info    | refinement region is 'ellipsoid', w/ bounding box         left = [0.431147,0.281486,0.595915]        right = [0.579369,0.512015,0.693423]
+01:57:53 | info    | Grid structure for Poisson solver:
+01:57:53 | info    |    Domain shifted by      (   -1,   26,  -37)
+01:57:53 | info    |    Level   8 :   offset = (    0,    0,    0)
+01:57:53 | info    |                    size = (  256,  256,  256)
+01:57:53 | info    |    Level   9 :   offset = (  102,   91,  108)
+01:57:53 | info    |                    size = (  106,  148,   80)
+01:57:53 | info    |    Level  10 :   offset = (    8,    8,    9)
+01:57:53 | info    |                    size = (  178,  262,  124)
+01:57:53 | info    |    Level  11 :   offset = (    9,    8,    8)
+01:57:53 | info    |                    size = (  322,  490,  216)
+01:57:53 | info    |    Level  12 :   offset = (    8,    8,    8)
+01:57:53 | info    |                    size = (  610,  946,  400)
+01:57:53 | info    | Grid structure for density convolution:
+01:57:53 | info    |    Domain shifted by      (   -1,   26,  -37)
+01:57:53 | info    |    Level   8 :   offset = (    0,    0,    0)
+01:57:53 | info    |                    size = (  256,  256,  256)
+01:57:53 | info    |    Level   9 :   offset = (   90,   89,   89)
+01:57:53 | info    |                    size = (  156,  156,  156)
+01:57:53 | info    |    Level  10 :   offset = (    9,   10,   10)
+01:57:53 | info    |                    size = (  272,  272,  272)
+01:57:53 | info    |    Level  11 :   offset = (   11,   10,   11)
+01:57:53 | info    |                    size = (  500,  500,  500)
+01:57:53 | info    |    Level  12 :   offset = (   10,   10,   11)
+01:57:53 | info    |                    size = (  956,  956,  956)
+01:57:53 | info    | Computing white noise...
+01:57:53 | info    | Found 0 density constraint(s) to be obeyed.
+01:57:53 | info    | Generating random numbers (2) with seed 20261103
+01:57:53 | info    | Generating random numbers w/ sample cube size of 32
+01:57:55 | info    | Storing white noise field in file 'wnoise_0008.bin'...
+01:57:56 | info    | Generating random numbers w/ sample cube size of 32
+01:57:57 | info    | Generating a constrained random number set with seed 20261104     using coarse mode replacement...
+01:57:58 | info    | rng-ctor-profile nx=312  init=0.000s  fill_sub=1.414s  alloc_f=0.006s  copy_f=0.050s  alloc_c=0.002s  copy_c=0.128s  fft_fwd=0.351s  kembed=0.026s  fft_inv=0.347s  writeback=0.041s  free=0.001s
+01:57:58 | info    | Storing white noise field in file 'wnoise_0009.bin'...
+01:57:58 | info    | rng-profile L= 9  nx=312  ctor=2.367s  store=0.117s  delete_prev=0.000s
+01:57:58 | info    | Generating random numbers w/ sample cube size of 32
+01:58:05 | info    | Generating a constrained random number set with seed 20261105     using coarse mode replacement...
+01:58:13 | info    | rng-ctor-profile nx=544  init=0.000s  fill_sub=7.241s  alloc_f=0.010s  copy_f=0.267s  alloc_c=0.003s  copy_c=0.724s  fft_fwd=3.175s  kembed=0.138s  fft_inv=2.965s  writeback=0.198s  free=0.004s
+01:58:13 | info    | Storing white noise field in file 'wnoise_0010.bin'...
+01:58:13 | info    | rng-profile L=10  nx=544  ctor=14.725s  store=0.372s  delete_prev=0.000s
+01:58:13 | info    | Generating random numbers w/ sample cube size of 32
+01:58:51 | info    | Generating a constrained random number set with seed 20261106     using coarse mode replacement...
+01:59:20 | info    | rng-ctor-profile nx=1000  init=0.000s  fill_sub=38.021s  alloc_f=0.013s  copy_f=1.664s  alloc_c=0.003s  copy_c=5.338s  fft_fwd=10.164s  kembed=0.857s  fft_inv=9.570s  writeback=1.231s  free=0.024s
+01:59:20 | info    | Storing white noise field in file 'wnoise_0011.bin'...
+01:59:22 | info    | rng-profile L=11  nx=1000  ctor=66.886s  store=2.153s  delete_prev=0.001s
+01:59:22 | info    | Generating random numbers w/ sample cube size of 32
+02:03:23 | info    | Generating a constrained random number set with seed 20261107     using coarse mode replacement...
+02:19:26 | info    | rng-ctor-profile nx=1912  init=0.000s  fill_sub=240.983s  alloc_f=0.010s  copy_f=35.193s  alloc_c=0.004s  copy_c=54.503s  fft_fwd=429.560s  kembed=31.562s  fft_inv=378.146s  writeback=28.482s  free=5.214s
+02:19:26 | info    | Storing white noise field in file 'wnoise_0012.bin'...
+02:19:42 | info    | rng-profile L=12  nx=1912  ctor=1203.675s  store=15.798s  delete_prev=0.004s
+02:19:42 | info    | Entering 1LPT branch
+02:19:42 | info    | Computing dark matter displacements...
+02:19:42 | info    | Using k-space transfer function kernel.
+02:19:42 | info    | Performing noise convolution on level   8
+02:19:42 | info    | Loading white noise from file 'wnoise_0008.bin'...
+02:19:42 | info    | Performing kernel convolution on (  256,  256,  256) grid
+02:19:42 | info    | Performing forward FFT...
+02:19:43 | info    | Performing backward FFT...
+02:19:43 | info    | Performing noise convolution on level   9... (SPMD)
+02:19:43 | info    | Allocating refinement patch
+02:19:43 | info    |    offset=(   90,   89,   89)
+02:19:43 | info    |    size  =(  156,  156,  156)
+02:19:43 | info    | Loading white noise from file 'wnoise_0009.bin'...
+02:19:44 | info    | Performing kernel convolution on (  312,  312,  312) grid
+02:19:44 | info    | Performing forward FFT...
+02:19:45 | info    | Performing backward FFT...
+02:19:45 | info    | FFT interpolate: offset=51,50,50 size=312,312,312
+02:19:46 | info    | Performing noise convolution on level  10... (SPMD)
+02:19:46 | info    | Allocating refinement patch
+02:19:46 | info    |    offset=(    9,   10,   10)
+02:19:46 | info    |    size  =(  272,  272,  272)
+02:19:46 | info    | Loading white noise from file 'wnoise_0010.bin'...
+02:19:47 | info    | Performing kernel convolution on (  544,  544,  544) grid
+02:19:47 | info    | Performing forward FFT...
+02:19:54 | info    | Performing backward FFT...
+02:19:58 | info    | FFT interpolate: offset=19,20,20 size=544,544,544
+02:20:05 | info    | Performing noise convolution on level  11... (SPMD)
+02:20:05 | info    | Allocating refinement patch
+02:20:05 | info    |    offset=(   11,   10,   11)
+02:20:05 | info    |    size  =(  500,  500,  500)
+02:20:05 | info    | Loading white noise from file 'wnoise_0011.bin'...
+02:20:08 | info    | Performing kernel convolution on ( 1000, 1000, 1000) grid
+02:20:08 | info    | Performing forward FFT...
+02:20:46 | info    | Performing backward FFT...
+02:20:57 | info    | FFT interpolate: offset=22,21,22 size=1000,1000,1000
+02:21:22 | info    | Performing noise convolution on level  12... (SPMD)
+02:21:22 | info    | Allocating refinement patch
+02:21:22 | info    |    offset=(   10,   10,   11)
+02:21:22 | info    |    size  =(  956,  956,  956)
+02:21:34 | info    | Loading white noise from file 'wnoise_0012.bin'...
+02:21:52 | info    | Performing kernel convolution on ( 1912, 1912, 1912) grid
+02:21:52 | info    | Performing forward FFT...
+02:30:17 | info    | Performing backward FFT...
+02:35:35 | info    | FFT interpolate: offset=21,21,22 size=1912,1912,1912
+02:50:36 | info    | Finished computing the density field in 1853.845098s
+02:50:36 | info    | density-profile per-level (s): L     pre       conv      interp    post
+02:50:36 | info    | density-profile  L=  8    0.0000    1.6208    0.0000    0.0382
+02:50:36 | info    | density-profile  L=  9    0.1023    1.6618    0.8517    0.0270
+02:50:36 | info    | density-profile  L= 10    0.5797   10.9395    7.1423    0.0578
+02:50:36 | info    | density-profile  L= 11    3.1087   49.5778   24.4718    0.2792
+02:50:36 | info    | density-profile  L= 12   29.5833  822.8899  892.3256    7.5215
+02:50:36 | info    | density-profile  SUM     33.3740  886.6898  924.7915    7.9237 tail=1.0533
+02:50:36 | info    | density-profile  total=1853.845s  rank-0 serial=42.351s (2.3%)  SPMD=1811.481s (97.7%)  unaccounted=0.013s
+02:50:36 | info    | density-profile sub-phase (s): L  pre_alloc  pre_load  post_addp post_copy
+02:50:36 | info    | density-profile  L=  8    0.0000    0.0000    0.0000    0.0000
+02:50:36 | info    | density-profile  L=  9    0.0134    0.0885    0.0107    0.0162
+02:50:36 | info    | density-profile  L= 10    0.0924    0.4868    0.0235    0.0342
+02:50:36 | info    | density-profile  L= 11    0.4791    2.6292    0.1096    0.1696
+02:50:36 | info    | density-profile  L= 12   11.4951   18.0850    5.6342    1.8872
+02:50:36 | info    | density-profile  SUM     12.0801   21.2896    5.7781    2.1073
+02:50:39 | info    | Grid mean density is 1.12519e-310. Correcting...
+02:50:39 | info    | Writing CDM data
+02:50:44 | info    | 0.318187 of cells on level 11 are refined
+02:50:44 | info    | 0.238942 of cells on level 10 are refined
+02:50:44 | info    | 0.142917 of cells on level 9 are refined
+02:50:44 | info    | 0.001438 of cells on level 8 are refined
+02:50:46 | info    | Initializing multi-grid Poisson solver...
+02:50:46 | info    | Selected Gauss-Seidel multigrid smoother
+02:50:46 | info    | Running multigrid solver with 4th order Laplacian...
+02:50:46 | info    | Performing multi-grid V-cycle...
+02:51:19 | debug   | [mg]      level   8,  residual 9.35671e-08,  rel. error 0.00329369
+02:51:19 | debug   | [mg]      level   9,  residual 5.65669e-08,  rel. error 0.00209542
+02:51:19 | debug   | [mg]      level  10,  residual 1.85451e-08,  rel. error 0.00114318
+02:51:19 | debug   | [mg]      level  11,  residual 5.99691e-09,  rel. error 0.000342814
+02:51:20 | debug   | [mg]      level  12,  residual 2.02171e-09,  rel. error 0.000143971
+02:51:20 | info    | Performing multi-grid V-cycle...
+02:51:52 | debug   | [mg]      level   8,  residual 6.41173e-09,  rel. error 0.000124843
+02:51:52 | debug   | [mg]      level   9,  residual 4.86169e-09,  rel. error 0.000203116
+02:51:52 | debug   | [mg]      level  10,  residual 1.56594e-09,  rel. error 7.2323e-05
+02:51:53 | debug   | [mg]      level  11,  residual 4.87707e-10,  rel. error 2.88156e-05
+02:51:53 | debug   | [mg]      level  12,  residual 1.39387e-10,  rel. error 1.26766e-05
+02:51:53 | info    | Performing multi-grid V-cycle...
+02:52:26 | debug   | [mg]      level   8,  residual 5.00905e-10,  rel. error 1.38412e-05
+02:52:26 | debug   | [mg]      level   9,  residual 3.48869e-10,  rel. error 1.12204e-05
+02:52:26 | debug   | [mg]      level  10,  residual 1.05016e-10,  rel. error 6.66397e-06
+02:52:26 | debug   | [mg]      level  11,  residual 3.3339e-11,  rel. error 1.84083e-06
+02:52:27 | debug   | [mg]      level  12,  residual 8.73502e-12,  rel. error 6.76863e-07
+02:52:27 | info    | Performing multi-grid V-cycle...
+02:53:00 | debug   | [mg]      level   8,  residual 4.16947e-11,  rel. error 1.43762e-06
+02:53:00 | debug   | [mg]      level   9,  residual 2.51336e-11,  rel. error 7.60921e-07
+02:53:00 | debug   | [mg]      level  10,  residual 7.24733e-12,  rel. error 2.38017e-07
+02:53:00 | debug   | [mg]      level  11,  residual 2.28459e-12,  rel. error 1.84503e-07
+02:53:01 | debug   | [mg]      level  12,  residual 5.79724e-13,  rel. error 2.94778e-08
+02:53:01 | info    | mg_profile [solve niter=4 wall=135.1455s] — per-level wall time (s), excluding recurse:
+02:53:01 | info    |   L    interp_cf smooth_locsmooth_distmake_period restrict_u  apply_loc apply_dist restrict_f prolong_cc      mg_be   SUBTOTAL
+02:53:01 | info    |   12     27.1612    66.4578     0.0000     0.0000     0.5368     5.9286     0.0000     1.0189     0.8805     0.0000   101.9838
+02:53:01 | info    |   11      6.5599     9.8683     0.0000     0.0000     0.1079     0.8848     0.0000     0.1770     0.1574     0.0000    17.7553
+02:53:01 | info    |   10      1.7735     1.6617     0.0000     0.0000     0.0188     0.1583     0.0000     0.0309     0.0291     0.0000     3.6724
+02:53:01 | info    |   9       0.5912     0.3630     0.0000     0.0000     0.0024     0.0325     0.0000     0.0099     0.0946     0.0000     1.0937
+02:53:01 | info    |   8       0.0000     4.8537     0.0000     0.1291     0.0493     0.4398     0.0000     0.0863     0.0731     0.0000     5.6312
+02:53:01 | info    |   7       0.0000     0.6034     0.0000     0.0284     0.0040     0.0530     0.0000     0.0109     0.0093     0.0000     0.7090
+02:53:01 | info    |   6       0.0000     0.0763     0.0000     0.0074     0.0004     0.0066     0.0000     0.0011     0.0010     0.0000     0.0928
+02:53:01 | info    |   5       0.0000     0.0094     0.0000     0.0022     0.0002     0.0008     0.0000     0.0001     0.0002     0.0000     0.0129
+02:53:01 | info    |   4       0.0000     0.0012     0.0000     0.0008     0.0000     0.0001     0.0000     0.0000     0.0001     0.0000     0.0022
+02:53:01 | info    |   3       0.0000     0.0002     0.0000     0.0004     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0006
+02:53:01 | info    |   2       0.0000     0.0000     0.0000     0.0002     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0003
+02:53:01 | info    |   1       0.0000     0.0000     0.0000     0.0001     0.0000     0.0000     0.0000     0.0000     0.0003     0.0000     0.0005
+02:53:01 | info    |   TOT    36.0858    83.8950     0.0000     0.1686     0.7197     7.5047     0.0000     1.3352     1.2456     0.0000   130.9545
+02:53:01 | info    | mg_profile [solve niter=4 wall=135.1455s] — phase fractions of accounted-for time (%):
+02:53:01 | info    |   pct      27.6%      64.1%       0.0%       0.1%       0.5%       5.7%       0.0%       1.0%       1.0%       0.0%
+02:53:01 | info    | Poisson solver converged to max. error of 1.43762e-06 in 4 steps.
+02:53:01 | info    | Writing CDM potential
+02:53:01 | info    | Entering hybrid Poisson solver...
+03:05:18 | info    | Copying hybrid correction factor...
+03:05:24 | info    | Done with hybrid Poisson solve.
+03:05:24 | info    | Computing a 4th order finite difference gradient...
+03:05:24 | info    | Done computing a 4th order finite difference gradient.
+03:05:25 | info    | max. x-displacement of HR particles is -18.560046 [mean dx]
+03:05:25 | info    | Writing CDM displacements
+03:05:28 | info    | Entering hybrid Poisson solver...
+03:17:30 | info    | Copying hybrid correction factor...
+03:17:36 | info    | Done with hybrid Poisson solve.
+03:17:37 | info    | Computing a 4th order finite difference gradient...
+03:17:37 | info    | Done computing a 4th order finite difference gradient.
+03:17:37 | info    | max. y-displacement of HR particles is 28.039920 [mean dx]
+03:17:37 | info    | Writing CDM displacements
+03:17:40 | info    | Entering hybrid Poisson solver...
+03:30:28 | info    | Copying hybrid correction factor...
+03:30:34 | info    | Done with hybrid Poisson solve.
+03:30:34 | info    | Computing a 4th order finite difference gradient...
+03:30:35 | info    | Done computing a 4th order finite difference gradient.
+03:30:35 | info    | max. z-displacement of HR particles is 27.866940 [mean dx]
+03:30:35 | info    | Writing CDM displacements
+03:30:38 | info    | Computing velocitites...
+03:30:38 | info    | Generating velocity perturbations...
+03:30:38 | info    | Using k-space transfer function kernel.
+03:30:38 | info    | Performing noise convolution on level   8
+03:30:38 | info    | Loading white noise from file 'wnoise_0008.bin'...
+03:30:38 | info    | Performing kernel convolution on (  256,  256,  256) grid
+03:30:38 | info    | Performing forward FFT...
+03:30:39 | info    | Performing backward FFT...
+03:30:40 | info    | Performing noise convolution on level   9... (SPMD)
+03:30:40 | info    | Allocating refinement patch
+03:30:40 | info    |    offset=(   90,   89,   89)
+03:30:40 | info    |    size  =(  156,  156,  156)
+03:30:40 | info    | Loading white noise from file 'wnoise_0009.bin'...
+03:30:40 | info    | Performing kernel convolution on (  312,  312,  312) grid
+03:30:40 | info    | Performing forward FFT...
+03:30:41 | info    | Performing backward FFT...
+03:30:42 | info    | FFT interpolate: offset=51,50,50 size=312,312,312
+03:30:43 | info    | Performing noise convolution on level  10... (SPMD)
+03:30:43 | info    | Allocating refinement patch
+03:30:43 | info    |    offset=(    9,   10,   10)
+03:30:43 | info    |    size  =(  272,  272,  272)
+03:30:43 | info    | Loading white noise from file 'wnoise_0010.bin'...
+03:30:43 | info    | Performing kernel convolution on (  544,  544,  544) grid
+03:30:43 | info    | Performing forward FFT...
+03:30:51 | info    | Performing backward FFT...
+03:30:54 | info    | FFT interpolate: offset=19,20,20 size=544,544,544
+03:31:01 | info    | Performing noise convolution on level  11... (SPMD)
+03:31:01 | info    | Allocating refinement patch
+03:31:01 | info    |    offset=(   11,   10,   11)
+03:31:01 | info    |    size  =(  500,  500,  500)
+03:31:01 | info    | Loading white noise from file 'wnoise_0011.bin'...
+03:31:03 | info    | Performing kernel convolution on ( 1000, 1000, 1000) grid
+03:31:03 | info    | Performing forward FFT...
+03:31:41 | info    | Performing backward FFT...
+03:31:52 | info    | FFT interpolate: offset=22,21,22 size=1000,1000,1000
+03:32:16 | info    | Performing noise convolution on level  12... (SPMD)
+03:32:16 | info    | Allocating refinement patch
+03:32:16 | info    |    offset=(   10,   10,   11)
+03:32:16 | info    |    size  =(  956,  956,  956)
+03:32:50 | info    | Loading white noise from file 'wnoise_0012.bin'...
+03:33:35 | info    | Performing kernel convolution on ( 1912, 1912, 1912) grid
+03:33:35 | info    | Performing forward FFT...
+03:43:50 | info    | Performing backward FFT...
+03:51:01 | info    | FFT interpolate: offset=21,21,22 size=1912,1912,1912
+04:06:49 | info    | Finished computing the density field in 2170.479018s
+04:06:49 | info    | density-profile per-level (s): L     pre       conv      interp    post
+04:06:49 | info    | density-profile  L=  8    0.0000    1.5835    0.0000    0.1849
+04:06:49 | info    | density-profile  L=  9    0.1127    1.6725    0.8182    0.0121
+04:06:49 | info    | density-profile  L= 10    0.4405   10.9454    6.8674    0.0508
+04:06:49 | info    | density-profile  L= 11    2.3654   48.9607   23.3834    0.2623
+04:06:49 | info    | density-profile  L= 12   79.4536 1045.6241  940.7710    1.5343
+04:06:49 | info    | density-profile  SUM     82.3722 1108.7863  971.8399    2.0445 tail=0.6990
+04:06:49 | info    | density-profile  total=2170.479s  rank-0 serial=85.116s (3.9%)  SPMD=2080.626s (95.9%)  unaccounted=4.737s
+04:06:49 | info    | density-profile sub-phase (s): L  pre_alloc  pre_load  post_addp post_copy
+04:06:49 | info    | density-profile  L=  8    0.0000    0.0000    0.0000    0.0000
+04:06:49 | info    | density-profile  L=  9    0.0108    0.1016    0.0051    0.0070
+04:06:49 | info    | density-profile  L= 10    0.0522    0.3880    0.0184    0.0324
+04:06:49 | info    | density-profile  L= 11    0.3253    2.0397    0.0969    0.1654
+04:06:49 | info    | density-profile  L= 12   33.8971   45.5561    0.6548    0.8796
+04:06:49 | info    | density-profile  SUM     34.2854   48.0853    0.7752    1.0844
+04:06:52 | info    | Grid mean density is 2.45212e-315. Correcting...
+04:06:53 | info    | Initializing multi-grid Poisson solver...
+04:06:53 | info    | Selected Gauss-Seidel multigrid smoother
+04:06:53 | info    | Running multigrid solver with 4th order Laplacian...
+04:06:53 | info    | Performing multi-grid V-cycle...
+04:07:26 | debug   | [mg]      level   8,  residual 9.26544e-08,  rel. error 0.0027191
+04:07:26 | debug   | [mg]      level   9,  residual 5.60154e-08,  rel. error 0.00223951
+04:07:26 | debug   | [mg]      level  10,  residual 1.83642e-08,  rel. error 0.000904406
+04:07:26 | debug   | [mg]      level  11,  residual 5.9383e-09,  rel. error 0.000683878
+04:07:27 | debug   | [mg]      level  12,  residual 2.00183e-09,  rel. error 0.000148525
+04:07:27 | info    | Performing multi-grid V-cycle...
+04:08:00 | debug   | [mg]      level   8,  residual 6.34923e-09,  rel. error 0.000133107
+04:08:00 | debug   | [mg]      level   9,  residual 4.8143e-09,  rel. error 0.000161985
+04:08:00 | debug   | [mg]      level  10,  residual 1.55068e-09,  rel. error 7.17607e-05
+04:08:00 | debug   | [mg]      level  11,  residual 4.82948e-10,  rel. error 2.323e-05
+04:08:00 | debug   | [mg]      level  12,  residual 1.38024e-10,  rel. error 9.2317e-06
+04:08:00 | info    | Performing multi-grid V-cycle...
+04:08:33 | debug   | [mg]      level   8,  residual 4.96024e-10,  rel. error 1.1523e-05
+04:08:33 | debug   | [mg]      level   9,  residual 3.45468e-10,  rel. error 1.29659e-05
+04:08:33 | debug   | [mg]      level  10,  residual 1.03992e-10,  rel. error 4.04137e-06
+04:08:33 | debug   | [mg]      level  11,  residual 3.30139e-11,  rel. error 1.34601e-06
+04:08:34 | debug   | [mg]      level  12,  residual 8.64975e-12,  rel. error 6.70603e-07
+04:08:34 | info    | Performing multi-grid V-cycle...
+04:09:07 | debug   | [mg]      level   8,  residual 4.12885e-11,  rel. error 1.53644e-06
+04:09:07 | debug   | [mg]      level   9,  residual 2.48886e-11,  rel. error 7.51527e-07
+04:09:07 | debug   | [mg]      level  10,  residual 7.17669e-12,  rel. error 2.64446e-07
+04:09:07 | debug   | [mg]      level  11,  residual 2.26232e-12,  rel. error 8.93166e-08
+04:09:08 | debug   | [mg]      level  12,  residual 5.7407e-13,  rel. error 2.96866e-08
+04:09:08 | info    | mg_profile [solve niter=4 wall=134.9508s] — per-level wall time (s), excluding recurse:
+04:09:08 | info    |   L    interp_cf smooth_locsmooth_distmake_period restrict_u  apply_loc apply_dist restrict_f prolong_cc      mg_be   SUBTOTAL
+04:09:08 | info    |   12     27.2241    66.3349     0.0000     0.0000     0.5136     5.9494     0.0000     1.0450     0.8472     0.0000   101.9142
+04:09:08 | info    |   11      6.5657     9.8843     0.0000     0.0000     0.1040     0.8851     0.0000     0.1827     0.1636     0.0000    17.7853
+04:09:08 | info    |   10      1.7681     1.6856     0.0000     0.0000     0.0174     0.1505     0.0000     0.0306     0.0287     0.0000     3.6809
+04:09:08 | info    |   9       0.6035     0.3626     0.0000     0.0000     0.0024     0.0324     0.0000     0.0096     0.0834     0.0000     1.0939
+04:09:08 | info    |   8       0.0000     4.8545     0.0000     0.1281     0.0479     0.4395     0.0000     0.0838     0.0709     0.0000     5.6248
+04:09:08 | info    |   7       0.0000     0.6031     0.0000     0.0284     0.0039     0.0531     0.0000     0.0109     0.0094     0.0000     0.7087
+04:09:08 | info    |   6       0.0000     0.0833     0.0000     0.0074     0.0005     0.0066     0.0000     0.0011     0.0010     0.0000     0.1000
+04:09:08 | info    |   5       0.0000     0.0094     0.0000     0.0021     0.0002     0.0008     0.0000     0.0001     0.0002     0.0000     0.0129
+04:09:08 | info    |   4       0.0000     0.0012     0.0000     0.0008     0.0000     0.0001     0.0000     0.0000     0.0001     0.0000     0.0022
+04:09:08 | info    |   3       0.0000     0.0002     0.0000     0.0003     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0006
+04:09:08 | info    |   2       0.0000     0.0000     0.0000     0.0002     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0003
+04:09:08 | info    |   1       0.0000     0.0000     0.0000     0.0001     0.0000     0.0000     0.0000     0.0000     0.0003     0.0000     0.0005
+04:09:08 | info    |   TOT    36.1614    83.8190     0.0000     0.1676     0.6898     7.5176     0.0000     1.3639     1.2048     0.0000   130.9241
+04:09:08 | info    | mg_profile [solve niter=4 wall=134.9508s] — phase fractions of accounted-for time (%):
+04:09:08 | info    |   pct      27.6%      64.0%       0.0%       0.1%       0.5%       5.7%       0.0%       1.0%       0.9%       0.0%
+04:09:08 | info    | Poisson solver converged to max. error of 1.53644e-06 in 4 steps.
+04:09:09 | info    | Entering hybrid Poisson solver...
+04:21:14 | info    | Copying hybrid correction factor...
+04:21:20 | info    | Done with hybrid Poisson solve.
+04:21:20 | info    | Computing a 4th order finite difference gradient...
+04:21:21 | info    | Done computing a 4th order finite difference gradient.
+04:21:21 | info    | sigma of x-velocity of high-res particles is 0.531096
+04:21:21 | info    | Writing CDM velocities
+04:21:24 | info    | Entering hybrid Poisson solver...
+04:33:30 | info    | Copying hybrid correction factor...
+04:33:36 | info    | Done with hybrid Poisson solve.
+04:33:36 | info    | Computing a 4th order finite difference gradient...
+04:33:37 | info    | Done computing a 4th order finite difference gradient.
+04:33:37 | info    | sigma of y-velocity of high-res particles is 0.856649
+04:33:37 | info    | Writing CDM velocities
+04:33:41 | info    | Entering hybrid Poisson solver...
+04:46:22 | info    | Copying hybrid correction factor...
+04:46:28 | info    | Done with hybrid Poisson solve.
+04:46:29 | info    | Computing a 4th order finite difference gradient...
+04:46:29 | info    | Done computing a 4th order finite difference gradient.
+04:46:30 | info    | sigma of z-velocity of high-res particles is 0.515569
+04:46:30 | info    | Writing CDM velocities
+04:46:33 | info    | Wrote output file '../ics'.
+04:46:33 | info    | Run finished succesfully on Wed Dec 16 04:46:33 2026 
+04:46:33 | info    | List of all configuration options:
+04:46:33 | info    |               cosmology/H0 = 67.36
+04:46:33 | info    |          cosmology/Omega_L = 0.685
+04:46:33 | info    |          cosmology/Omega_b = 0.0493017
+04:46:33 | info    |          cosmology/Omega_m = 0.315
+04:46:33 | info    |            cosmology/dplus = 0.0253866676983
+04:46:33 | info    |            cosmology/nspec = 0.965
+04:46:33 | info    |            cosmology/pnorm = 3.08219367731e-11
+04:46:33 | info    |          cosmology/sigma_8 = 0.825072
+04:46:33 | info    |         cosmology/transfer = camb_file
+04:46:33 | info    |    cosmology/transfer_file = /gpfs/kjhan/RAR_QUMOND/initial_conditions/dmo_g480_l12_1758504/provenance/results/lcdm_photometric_l12_inputs_1578517/200/transfer_z49.dat
+04:46:33 | info    |            cosmology/vfact = 396.862382871
+04:46:33 | info    |               cosmology/w0 = -1.0
+04:46:33 | info    |               cosmology/wa = 0.0
+04:46:33 | info    |            output/filename = ../ics
+04:46:33 | info    |              output/format = grafic2
+04:46:33 | info    |          output/ramses_nml = no
+04:46:33 | info    |          random/kaveraging = yes
+04:46:33 | info    |            random/seed[10] = 20261105
+04:46:33 | info    |            random/seed[11] = 20261106
+04:46:33 | info    |            random/seed[12] = 20261107
+04:46:33 | info    |             random/seed[8] = 20261103
+04:46:33 | info    |             random/seed[9] = 20261104
+04:46:33 | info    |            setup/align_top = no
+04:46:33 | info    |              setup/baryons = no
+04:46:33 | info    |            setup/boxlength = 25
+04:46:33 | info    |            setup/kspace_TF = yes
+04:46:33 | info    |             setup/levelmax = 12
+04:46:33 | info    |             setup/levelmin = 8
+04:46:33 | info    |          setup/levelmin_TF = 8
+04:46:33 | info    |         setup/offset(10,0) = 8
+04:46:33 | info    |         setup/offset(10,1) = 8
+04:46:33 | info    |         setup/offset(10,2) = 9
+04:46:33 | info    |         setup/offset(11,0) = 9
+04:46:33 | info    |         setup/offset(11,1) = 8
+04:46:33 | info    |         setup/offset(11,2) = 8
+04:46:33 | info    |         setup/offset(12,0) = 8
+04:46:33 | info    |         setup/offset(12,1) = 8
+04:46:33 | info    |         setup/offset(12,2) = 8
+04:46:33 | info    |          setup/offset(8,0) = 0
+04:46:33 | info    |          setup/offset(8,1) = 0
+04:46:33 | info    |          setup/offset(8,2) = 0
+04:46:33 | info    |          setup/offset(9,0) = 102
+04:46:33 | info    |          setup/offset(9,1) = 91
+04:46:33 | info    |          setup/offset(9,2) = 108
+04:46:33 | info    |              setup/overlap = 4
+04:46:33 | info    |              setup/padding = 8
+04:46:33 | info    |          setup/periodic_TF = yes
+04:46:33 | info    |           setup/ref_center = 0.5, 0.5, 0.5
+04:46:33 | info    |           setup/ref_extent = 0.2, 0.2, 0.2
+04:46:33 | info    |               setup/region = ellipsoid
+04:46:33 | info    |   setup/region_ellipsoid_center = 0.5052579770362629, 0.3967500916061217, 0.6446691929333359
+04:46:33 | info    |   setup/region_ellipsoid_matrix[0] = 253.3219160895003, 45.5779828946857, -198.7601195364207
+04:46:33 | info    |   setup/region_ellipsoid_matrix[1] = 45.57798289468569, 102.096809873546, -126.8652577190814
+04:46:33 | info    |   setup/region_ellipsoid_matrix[2] = -198.7601195364207, -126.8652577190814, 718.7937140235528
+04:46:33 | info    |              setup/shift_x = -1
+04:46:33 | info    |              setup/shift_y = 26
+04:46:33 | info    |              setup/shift_z = -37
+04:46:33 | info    |           setup/size(10,0) = 178
+04:46:33 | info    |           setup/size(10,1) = 262
+04:46:33 | info    |           setup/size(10,2) = 124
+04:46:33 | info    |           setup/size(11,0) = 322
+04:46:33 | info    |           setup/size(11,1) = 490
+04:46:33 | info    |           setup/size(11,2) = 216
+04:46:33 | info    |           setup/size(12,0) = 610
+04:46:33 | info    |           setup/size(12,1) = 946
+04:46:33 | info    |           setup/size(12,2) = 400
+04:46:33 | info    |            setup/size(8,0) = 256
+04:46:33 | info    |            setup/size(8,1) = 256
+04:46:33 | info    |            setup/size(8,2) = 256
+04:46:33 | info    |            setup/size(9,0) = 106
+04:46:33 | info    |            setup/size(9,1) = 148
+04:46:33 | info    |            setup/size(9,2) = 80
+04:46:33 | info    |             setup/slab_rng = no
+04:46:33 | info    |             setup/use_2LPT = no
+04:46:33 | info    |              setup/use_LLA = no
+04:46:33 | info    |               setup/zstart = 49
