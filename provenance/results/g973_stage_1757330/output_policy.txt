@@ -1,0 +1,2 @@
+Group 973 z99 first coarse step, L8-12 inputs and L13 adaptive ceiling. No snapshots or backups. nstepmax=0 noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1000000000. Expected dump bytes 0. Staging budget 2 GiB. free_bytes=191653704892416
+/gpfs/kjhan/RAR_QUMOND/runs/lcdm_g973_start_1757330/zoom/effective.nml

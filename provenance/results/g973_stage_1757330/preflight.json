@@ -1,0 +1,86 @@
+{
+  "levels": [
+    {
+      "level": 8,
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "stop": [
+        256,
+        256,
+        256
+      ],
+      "min_delta": -0.3197658956050873,
+      "max_delta": 0.3148511052131653
+    },
+    {
+      "level": 9,
+      "origin": [
+        222,
+        216,
+        220
+      ],
+      "stop": [
+        290,
+        292,
+        292
+      ],
+      "min_delta": -0.2925759553909302,
+      "max_delta": 0.3164771795272827
+    },
+    {
+      "level": 10,
+      "origin": [
+        460,
+        450,
+        456
+      ],
+      "stop": [
+        564,
+        568,
+        568
+      ],
+      "min_delta": -0.37790530920028687,
+      "max_delta": 0.36092644929885864
+    },
+    {
+      "level": 11,
+      "origin": [
+        938,
+        916,
+        928
+      ],
+      "stop": [
+        1110,
+        1118,
+        1120
+      ],
+      "min_delta": -0.4298801124095917,
+      "max_delta": 0.41425248980522156
+    },
+    {
+      "level": 12,
+      "origin": [
+        1894,
+        1848,
+        1872
+      ],
+      "stop": [
+        2202,
+        2220,
+        2222
+      ],
+      "min_delta": -0.4765448272228241,
+      "max_delta": 0.4665175676345825
+    }
+  ],
+  "mean_delta": -7.879737782949016e-14,
+  "start": "/gpfs/kjhan/RAR_QUMOND/runs/lcdm_g973_start_1757330/zoom/effective.nml",
+  "input_dir": "/gpfs/kjhan/RAR_QUMOND/initial_conditions/lcdm_g973_l12_1757119",
+  "group": 973,
+  "ic_job": 1757119,
+  "solver_build": 1752438,
+  "ssps_from": 1752802
+}
