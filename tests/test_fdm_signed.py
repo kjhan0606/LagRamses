@@ -234,13 +234,21 @@ class SignedReader(unittest.TestCase):
                 a = 1/(1+z)
                 phi = periodic_poisson(delta,1/32)*1.5*(.142/.67**2)*a/(4*np.pi)
                 force = fourth_order_force(phi,1/32)
-                forces.append(signed_projection(force,report,a))
+                rho = [read_grafic(root/"ic"/name)[1].astype(float) for name in ("ic_deltab","ic_deltac")]
+                parts = np.stack([fourth_order_force(periodic_poisson(d,1/32)*1.5*(weight/.67**2)*a/(4*np.pi),1/32)
+                                  for d,weight in zip(rho,(.022,.12),strict=True)])
+                forces.append(signed_projection(force,report,a,components=parts))
+                for row in forces[-1]:
+                    self.assertLess(max(row["source_budget"]["relative_to_own_source"]),3.e-5)
                 wrong = "direct_count" if definition=="synchronous" else "direct_synchronous"
                 with self.assertRaises(AssertionError):
                     signed_projection(force,report | dict(density_convention=wrong),a)
             shifts = paired_shift(*forces)
             for item in shifts:
                 self.assertEqual(item["status"],"resolved")
+                matrix = np.asarray(item["shift_error_budget"]["gram_over_budget_squared"])
+                np.testing.assert_allclose(matrix.sum(),(item["absolute_error"]/item["budget"])**2,
+                                           atol=1.e-12,rtol=1.e-6)
                 np.testing.assert_allclose(item["sine_shift"],item["expected_shift"],rtol=1.e-4,atol=1.e-18)
             with self.assertRaisesRegex(ValueError,"density pairing"):
                 paired_shift(*forces[::-1])

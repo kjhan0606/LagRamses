@@ -42,13 +42,17 @@ def direct_predictions(info):
     return rows
 
 
-def signed_projection(force, info, a):
+def signed_projection(force, info, a, *, components=None):
     """Return signed sine and cosine coefficients in k² potential units per curvature."""
     scale = info["curvature_amplitude"]
     if force.shape != (3, 32, 32, 32) or not np.isfinite(scale) or scale <= 0:
         raise ValueError("Invalid signed mesh or normalization")
     np.testing.assert_allclose(a, 1/(1+info["z"]), rtol=6e-8, atol=0)
     spectrum = np.fft.fftn(force, axes=(1, 2, 3)) * (2/32**3)
+    if components is not None:
+        if components.shape!=(2,*force.shape) or not np.isfinite(components).all():
+            raise ValueError("Invalid gas and wave force meshes")
+        parts = np.fft.fftn(components, axes=(2,3,4)) * (2/32**3)
     rows = []
     if info["vectors"] != [[1,0,0], [0,0,8], [2,-3,6]]:
         raise ValueError("Unexpected signed wavevectors")
@@ -75,6 +79,34 @@ def signed_projection(force, info, a):
                          cosine_xyz=measured.imag.tolist(), transverse_xyz=(measured.real-longitudinal*unit).tolist(),
                          measured_minus_psi=float(longitudinal-forecast["k2_psi"]),
                          measured_minus_forecast=float(longitudinal-unit@prediction)))
+        if components is not None:
+            # Compare each independent pre-drift density solve with the signed
+            # transfer prediction before subtracting their sum from saved gravity.
+            i = len(rows)-1
+            amplitudes = np.array([info["amplitudes"][key][i] for key in ("deltab","deltac")])
+            factor = -1.5*(100/299792.458)**2*(1+info["z"])/scale
+            source = factor*np.array([.022,.12])*amplitudes
+            response = (info["interpolated_reference"][i] if direct else forecast)["response_xyz"]
+            expected = source[:,None]*np.asarray(response)
+            np.testing.assert_allclose(expected.sum(axis=0),prediction,rtol=1.e-11,atol=norm*1.e-13)
+            reconstructed = 1j*np.exp(-1j*offset)*parts[(slice(None),slice(None),*mode)]*conversion
+            diff = reconstructed-expected
+            sizes = np.linalg.norm(expected,axis=1)
+            if np.any(sizes<=0) or not np.isfinite(sizes).all():
+                raise ValueError("Unresolved component source")
+            relative = np.linalg.norm(diff,axis=1)/sizes
+            if not np.isfinite(relative).all() or max(relative)>3.e-5:
+                raise ValueError(f"Gas or wave force mismatch at {mode}: {relative}")
+            solver = measured-reconstructed.sum(axis=0)
+            terms = np.vstack((diff,solver))
+            gram = (terms@terms.conj().T).real/norm**2
+            np.testing.assert_allclose(terms.sum(axis=0),measured-prediction,rtol=1.e-10,
+                                       atol=1.e-13*sizes.sum())
+            rows[-1]["source_budget"] = dict(
+                order=["gas","wave","solver"],source_norm_over_total=(sizes/norm).tolist(),
+                relative_to_own_source=relative.tolist(),sine_errors_xyz=terms.real.tolist(),
+                cosine_errors_xyz=terms.imag.tolist(),gram_over_total_power=gram.tolist(),
+                solver_relative_to_total=float(np.linalg.norm(solver)/norm))
         if direct:
             rows[-1].update(density_convention=info["density_convention"], predicted_xyz=prediction.tolist(),
                             count_minus_sync_xyz=forecast["count_minus_sync"].tolist())
@@ -101,6 +133,22 @@ def paired_shift(sync, count):
         result.append(dict(vector=left["vector"],sine_shift=sine.tolist(),cosine_shift=cosine.tolist(),
                            expected_shift=expected.tolist(),absolute_error=float(error),budget=float(budget),
                            status="resolved" if signal>budget else "unresolved"))
+        if "source_budget" in left or "source_budget" in right:
+            terms = []
+            for row in (left,right):
+                part = row.get("source_budget",{})
+                if part.get("order")!=["gas","wave","solver"]:
+                    raise ValueError("Missing or reordered component error budget")
+                values = np.asarray(part["sine_errors_xyz"])+1j*np.asarray(part["cosine_errors_xyz"])
+                if values.shape!=(3,3) or not np.isfinite(values).all():
+                    raise ValueError("Invalid source budget")
+                terms.append(values)
+            changes = terms[1]-terms[0]
+            np.testing.assert_allclose(changes.sum(axis=0),sine+1j*cosine-expected,
+                                       atol=budget*1.e-8,rtol=1.e-10,equal_nan=False)
+            result[-1]["shift_error_budget"] = dict(order=["gas","wave","solver"],
+                sine_xyz=changes.real.tolist(),cosine_xyz=changes.imag.tolist(),
+                gram_over_budget_squared=((changes@changes.conj().T).real/budget**2).tolist())
     if len(result)!=3:
         raise ValueError("Incomplete mode pair")
     return result
@@ -152,7 +200,8 @@ def check_force(run, start=0, *, signed=False):
         if start != 0:
             raise ValueError("Signed forecast applies only to the first force")
         # Physical transfer modes can be nearly proportional. Check their sum without fitting two weights.
-        report["signed_modes"] = signed_projection(saved[1:], json.loads((run/"signed_modes.json").read_text()), a)
+        report["signed_modes"] = signed_projection(saved[1:], json.loads((run/"signed_modes.json").read_text()), a,
+                                                   components=forces)
     else:
         if np.linalg.cond(design) > 10:
             raise ValueError("The two forces cannot be separated reliably")

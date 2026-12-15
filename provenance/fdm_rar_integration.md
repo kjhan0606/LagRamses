@@ -624,3 +624,29 @@ not exceed the bound, even when both individual forces pass. A completed
 comparison can contain unresolved modes. The bound concerns numerical
 agreement only. Neither density convention is thereby selected for
 nonlinear cosmology.
+
+### Source cancellation in the first gravitational force
+
+For each signed mode, reconstruct two forces from the first snapshot.
+Use gas density and the squared modulus of the wave separately.
+Compare the signed complex coefficients with the corresponding
+transfer predictions, weighted by 0.022 and 0.12 in physical density
+units and passed through the discrete force response. Require a
+relative error at most 3e-5 for each component as well as the sum.
+The ratio of each source norm to the norm of the predicted sum can
+exceed unity when the two sources oppose each other.
+
+In source_budget the gas and wave errors are reconstructed minus
+predicted. The solver term is the saved force minus the sum of the
+two reconstructions. The latter term includes any mismatch between
+the gravity source and the archived pre-drift density. No independent
+species weighting can be inferred from a single saved total force.
+The real Gram matrix of the three complex error vectors retains
+their signed cross terms. Sum all nine entries to recover the squared
+relative error of the measured total force up to roundoff.
+
+For the direct pair subtract the synchronous error vectors from the
+coordinate-count error vectors. Require the sum to recover the complex
+residual of the force shift. Normalize the paired Gram matrix by the
+squared absolute error budget so the normalization remains finite even
+for a vanishing shift. Both reports use the original two dumps per run.

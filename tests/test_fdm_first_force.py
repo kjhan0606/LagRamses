@@ -68,6 +68,24 @@ class FirstForceTest(unittest.TestCase):
         report = signed_projection(force, info, a)
         self.assertEqual(len(report), 3)
         self.assertLess(max(r["relative_error"] for r in report), 1.e-12)
+        info["amplitudes"] = {k:(np.array([1.,-2.,3.])*scale).tolist() for k in ("deltab","deltac")}
+        components = np.array([.022,.12])[:,None,None,None,None]*force/.142
+        offset = 1.e-6*np.roll(force,1,axis=0)
+        components[0] += offset
+        components[1] -= offset
+        rows = signed_projection(force*1.000002,info,a,components=components)
+        for row in rows:
+            budget = row["source_budget"]
+            gram = np.array(budget["gram_over_total_power"])
+            self.assertLess(gram[0,1],0.)
+            self.assertAlmostEqual(gram.sum()/row["relative_error"]**2,1.,places=8)
+            self.assertAlmostEqual(budget["solver_relative_to_total"],2.e-6,places=12)
+        # The total force is unchanged by a compensating transfer between species.
+        components[0] += .01*force
+        components[1] -= .01*force
+        np.testing.assert_allclose(components.sum(axis=0),force,atol=1.e-20)
+        with self.assertRaisesRegex(ValueError,"Gas or wave"):
+            signed_projection(force,info,a,components=components)
         for wrong in (-force, np.roll(force, 1, axis=2), force[[1,0,2]], 1.01*force):
             with self.assertRaisesRegex(ValueError, "Signed gravity mismatch"):
                 signed_projection(wrong, info, a)
