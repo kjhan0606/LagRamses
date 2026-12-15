@@ -52,3 +52,17 @@ cp -r "$src/halo/provenance" halo/
  for f in bounds.json common.json;do cmp "$f" "$src/halo/$f";done)
 echo "Paper I. Recovered both NGC 2403 grid fits."
 sha256sum covariance/{bounds.csv,summary.json,verification.txt} halo/{bounds.json,common.json}
+# Recompute the NGC 7793 fields from the two surface density profiles.
+mkdir stellar
+(cd stellar
+ while read -r hash name; do
+     [[ "$name" =~ ^[a-zA-Z0-9_.-]+$ ]]
+     cp "$src/stellar/$name" .
+ done < "$src/stellar/inputs.sha256"
+ sha256sum --status -c "$src/stellar/inputs.sha256"
+ "$py" -Bs rar_p1_stellar.py > analysis.log
+ sha256sum --status -c "$src/stellar/inputs.sha256"
+ for f in calibration.json profiles.json sensitivity.csv summary.json; do
+    cmp "$f" "$src/stellar/$f"
+ done)
+echo "Paper I. Recovered the NGC 7793 fields and halo assignments on four grids."
