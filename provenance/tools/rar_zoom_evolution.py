@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 
 from rar_zoom_equal_gbar import CASES, design, paired_features
+from rar_zoom_matched_rar import empirical_log_g
 
 RUNS = ("coarser", "finer")
 
@@ -58,6 +59,46 @@ def changes(left, right, w):
         g = [float(w @ (np.log10(f["qumond"])-np.log10(f[control]))) for f in (left,right)]
         gaps[control] = dict(coarser_dex=g[0],finer_dex=g[1],change_dex=g[1]-g[0])
     return dict(fields=out,qumond_minus_control=gaps)
+
+
+def bend_range(values, w):
+    """Keep whole solutions together, then relax the choice independently at each radius."""
+    names = list(values)
+    missing = [name for name in names if values[name] is None]
+    if missing:
+        return dict(unavailable=missing)
+    terms = np.stack(list(values.values()))*w
+    if not np.isfinite(terms).all():
+        raise ValueError("Invalid RAR residuals")
+    scores = terms.sum(axis=1)
+    lo,hi = terms.argmin(axis=0),terms.argmax(axis=0)
+    low,high = float(terms.min(axis=0).sum()),float(terms.max(axis=0).sum())
+    margin = max(0.,low,-high)
+    return dict(whole_dex=dict(zip(names,scores.tolist(),strict=True)),
+                whole_sign_stable=bool(scores.min()>1.e-13 or scores.max() < -1.e-13),
+                ring_range_dex=[low,high],ring_sign_stable=margin>1.e-13,
+                lower_choices=[names[j] for j in lo],upper_choices=[names[j] for j in hi],
+                extra_log_error_to_zero_dex=margin/float(abs(w).sum()) if margin>1.e-13 else 0.)
+
+
+def residual_comparison(solutions, w):
+    """Compare a model with the empirical RAR of its own input disc at each resolution."""
+    residuals = {model:{} for model in ("qumond","halo","native","halo_without_coarse")}
+    gaps = {model:{} for model in residuals if model!="qumond"}
+    for label,fields in solutions.items():
+        if not np.isfinite(list(fields.values())).all() or np.any(fields["baryon"]<=0):
+            raise ValueError("Invalid force or baryonic reference")
+        reference = empirical_log_g(fields["baryon"])
+        for model,rows in residuals.items():
+            g = fields[model]
+            rows[label] = np.log10(g)-reference if np.all(g>0) else None
+        for model,rows in gaps.items():
+            q,c = residuals["qumond"][label],residuals[model][label]
+            # Cancel the common reference before rounding or taking extrema.
+            rows[label] = (None if q is None or c is None else
+                           np.log10(fields["qumond"])-np.log10(fields[model]))
+    return dict(relative_to_empirical={k:bend_range(v,w) for k,v in residuals.items()},
+                qumond_minus_control={k:bend_range(v,w) for k,v in gaps.items()})
 
 
 def compare(coarser, finer, plan):
@@ -112,7 +153,10 @@ def compare(coarser, finer, plan):
                                     and pair["all_widths_decreased"]
                                     and all(x["meets_count_and_width"] for x in pair["sampling"].values()))
         if all(x=="supported" for x in state.values()):
-            pair["cases"] = {k:changes(profiles(coarser,k,idx),profiles(finer,k,idx),w) for k in CASES}
+            fields = {label+"_"+k:profiles(report,k,idx)
+                      for label,report in zip(RUNS,reports,strict=True) for k in CASES}
+            pair["cases"] = {k:changes(fields["coarser_"+k],fields["finer_"+k],w) for k in CASES}
+            pair["rar_bends"] = residual_comparison(fields,w)
         pairs.append(pair)
     return dict(plan=plan,pairs=pairs,union_count=len(pairs),common_count=len(l.keys() & r.keys()),
                 matched_sampling_count=sum(p["matched_sampling"] for p in pairs),

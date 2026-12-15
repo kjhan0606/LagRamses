@@ -1275,6 +1275,35 @@ Neither a small difference nor an unchanged sign proves convergence.
 Only CDM evolves in both inputs. The QUMOND calculation reuses each
 evolved baryonic distribution and cannot measure MOND galaxy formation.
 
+### Can compensating changes hide a sign reversal?
+
+For every supported pair, rar_bends uses both evolved CDM snapshots
+and the base, wide and fine reconstructions of each. Each ring residual
+is log10 of the model acceleration divided by the empirical RAR at the
+baryonic acceleration of the same solution. Apply the balanced row to
+all six residuals. For QUMOND minus each control, first cancel the common
+empirical reference at each ring. Keep QUMOND and the control on the
+same input disc. Subtracting separate extrema could mix different discs.
+
+whole_dex reports one score per solution. ring_range_dex independently
+minimizes and maximizes every signed weighted term across the six
+solutions before summing. The endpoint labels identify the responsible
+solutions. A positive whole score at every setting can still coexist
+with a negative lower endpoint if ring changes compensate. The mixed
+endpoints need not correspond to a realizable galaxy. A nonpositive
+force suppresses the affected comparison and identifies the missing
+settings. The remaining controls retain separate reports.
+
+For an interval excluding zero by more than 1e-13 dex, divide the
+distance to zero by the sum of absolute weights to obtain
+extra_log_error_to_zero_dex. The perturbation acts on each log residual
+or paired log ratio. If both model accelerations vary independently
+within equal log bounds, halve the ratio budget for each model.
+No probability model, untested resolution or continuum limit enters
+the interval. Check matched_sampling separately. Sampling requires
+disjoint support, the million-particle count and sub-100 pc maximum
+widths in both runs, with smaller maximum widths at every finer ring.
+
 ## Same-halo separation in the two retrospective pilots
 
 Astra's follow-up on Table 10 identified a change of halo between the

@@ -99,3 +99,43 @@ class Evolution(unittest.TestCase):
         b["native"]["max_width_kpc"][2] = .05
         b["native"]["center_hits"][1] = 1
         self.assertFalse(evaluate()["matched_sampling"])
+
+    def test_shared_reference_cancels(self):
+        a,b,p = inputs()
+        row, = compare(a,b,p)["pairs"]
+        prior = row["rar_bends"]
+        for key in b["cases"]:
+            b["cases"][key]["fields"]["baryon"]["median_m_s2"][0] *= 2
+        row, = compare(a,b,p)["pairs"]
+        after = row["rar_bends"]
+        for model in ("qumond","halo"):
+            self.assertNotEqual(prior["relative_to_empirical"][model]["whole_dex"],
+                                after["relative_to_empirical"][model]["whole_dex"])
+        for control,report in after["qumond_minus_control"].items():
+            for case,detail in row["cases"].items():
+                for label in RUNS:
+                    self.assertAlmostEqual(report["whole_dex"][label+"_"+case],
+                                           detail["qumond_minus_control"][control][label+"_dex"])
+            np.testing.assert_allclose(report["ring_range_dex"],
+                                       prior["qumond_minus_control"][control]["ring_range_dex"],atol=1e-13)
+
+    def test_compensating_ring_changes(self):
+        from itertools import product
+        from rar_zoom_evolution import bend_range
+        w = np.array([.5,-1,.5,-.5,1,-.5])
+        data = dict(a=np.array([0.,0.,0.,0.,.1,0.]),b=np.array([0.,-.3,0.,0.,-.2,0.]))
+        report = bend_range(data,w)
+        self.assertTrue(report["whole_sign_stable"])
+        self.assertFalse(report["ring_sign_stable"])
+        scores = [sum(w[i]*data[k][i] for i,k in enumerate(keys)) for keys in product(data,repeat=6)]
+        np.testing.assert_allclose(report["ring_range_dex"],[min(scores),max(scores)])
+        self.assertEqual(report["extra_log_error_to_zero_dex"],0.)
+        self.assertAlmostEqual(bend_range(dict(a=data["a"]),w)["extra_log_error_to_zero_dex"],.025)
+
+    def test_missing_coarse_control(self):
+        a,b,p = inputs()
+        b["cases"]["wide"]["coarse_cdm"]["baryons_plus_finest_cdm"] = dict(median_m_s2=[0.]*6)
+        row, = compare(a,b,p)["pairs"]
+        gaps = row["rar_bends"]["qumond_minus_control"]
+        self.assertEqual(gaps["halo_without_coarse"],dict(unavailable=["finer_wide"]))
+        self.assertIn("ring_range_dex",gaps["halo"])
