@@ -1,0 +1,3 @@
+# NGC 1313 inputs for the wider apertures
+
+Use [S4G](https://irsa.ipac.caltech.edu/data/SPITZER/S4G/galaxies/NGC1313.html) P1, P2 and P3 and the [LVHIS integrated map](../lvhis_na_inputs/README.md). The survey lists a distance of 4.07 Mpc. The [IRSA TAP endpoint](https://irsa.ipac.caltech.edu/TAP/sync) returns CSV for SELECT object,ra,dec,mag1,sma1_25p5,sky1,ssky1,esky1 FROM s4gcat WHERE object = 'NGC1313'. Use the archived ESO stellar restoration procedure. Reproject both images from their native sky coordinates under both origins with the same provisional LVHIS ellipse. Compare the full set of thirteen overlapping triples under the existing 0.05 dex maximum opposing-ray mismatch criterion. Keep the velocity data closed.
