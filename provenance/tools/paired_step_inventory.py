@@ -42,7 +42,7 @@ def settings(template,branch):
 
 def reference(folder,branch,*,leaf_density=None,base=4):
     """Integrate original GRAFIC records over leaves before any gas kicks."""
-    omega = {"lcdm":.315,"qumond":.0493017,"newtonian":.0493017}[branch]
+    omega = {"lcdm":.315,"shear":.315,"qumond":.0493017,"newtonian":.0493017}[branch]
     total = np.zeros(4)
     absolute = np.zeros(4)
     if base not in (4,5):
@@ -79,7 +79,7 @@ def reference(folder,branch,*,leaf_density=None,base=4):
         fields = np.vstack([gas]+[gas*read("velb"+d)[use]/unit for d in "xyz"])
         total += fields.sum(axis=1)
         absolute += abs(fields).sum(axis=1)
-    return total,absolute,1.-header[-1]/header[5]
+    return total,absolute,0. if branch=="shear" else 1.-header[-1]/header[5]
 
 
 def initial_gas_pair(folder,q,n):
