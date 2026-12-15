@@ -1,0 +1,8 @@
+q 35 12 6 540 18 False
+q 85 116 0 436 24 False
+sphere 35 11 7 544 14 False
+sphere 85 13 7 545 11 False
+one 35 8 5 544 19 False
+one 85 6 8 549 13 False
+four 35 10 9 540 17 False
+four 85 3 16 540 17 False
