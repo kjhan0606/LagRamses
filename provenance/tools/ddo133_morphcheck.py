@@ -28,18 +28,18 @@ def projector():
     return project
 
 def run(job):
-    law,h,(g,F),fit,w,kind=job
-    field={m:c for m,c in F.items() if kind=="full" or m%2==0}
+    law,h,(g,F),fit,w,kind,blocks=job
+    field={m:c for m,c in F.items() if kind!="even" or m%2==0}
     profile=smooth(*fit,w)
     project=projector()
     states=[]
     ref=project(np.broadcast_to(profile(A[:,None])[0],(len(A),128)))
-    for v,s in evolve(A,128,g,field,h,profile,1.,12,True,min_steps=72,density_observer=states.append):
+    for v,s in evolve(A,128,g,field,h,profile,1.,blocks,True,min_steps=72,reservoir=kind=="reservoir",density_observer=states.append):
         assert np.isfinite(v).all()
-    assert len(states)==12
+    assert len(states)==blocks
     return [ref]+[project(d) for d in states]
 
-def main(base,images,out):
+def main(base,images,out,extended=False):
     fit=measure(images)
     obs=read(base/"ddo133_parity_1754407/products/density.csv")
     targets={}
@@ -51,13 +51,13 @@ def main(base,images,out):
         labels,h=grid(float(data["extended_mass"]),TASKS[5][0],"assigned")
         fields={k:modes(data[f"extended_robust_fine_{k}_plane"]) for k in ("q","g")}
     j=labels.index(("dc14",-.15,-.11))
-    jobs=[(law,h[idx,DI],fields[k],fit,w,kind) for law,idx,k in (("q",0,"q"),("d",j,"g"))
-          for w in (11.,16.5) for kind in ("even","full")]
+    jobs=[(law,h[idx,DI],fields[k],fit,w,kind,24 if extended else 12) for law,idx,k in (("q",0,"q"),("d",j,"g"))
+          for w in (11.,16.5) for kind in (("reservoir","full") if extended else ("even","full"))]
     with get_context("spawn").Pool(4) as pool:
         hist=pool.map(run,jobs)
     rows=[]; coeff=[]
     for job,series in zip(jobs,hist):
-        law,_,_,_,w,kind=job
+        law,_,_,_,w,kind,_=job
         for gas,z in targets.items():
             for i,state in enumerate(series):
                 key=dict(law=law,width=w,kind=kind,gas=gas,myr=i*10)
@@ -71,13 +71,18 @@ def main(base,images,out):
                     dist=np.linalg.norm((y-z)[:,idx])
                     ref=np.linalg.norm((series[0][gas]-z)[:,idx])
                     rows.append(dict(**key,subset=label,residual=dist,initial=ref,ratio=dist/ref))
-    assert len(rows)==624
+    assert len(rows)==(1200 if extended else 624)
+    if extended:
+        prior=read(base/"ddo133_morphcheck_1754437/products/scores.csv")
+        ref=[float(r["residual"]) for r in prior if r["kind"]=="full"]
+        assert len(ref)==312
+        np.testing.assert_allclose([r["residual"] for r in rows if r["kind"]=="full" and r["myr"]<=120],ref,rtol=0,atol=1e-11)
     out.mkdir()
     write_csv(out/"scores.csv",rows)
     write_csv(out/"coeff.csv",coeff)
     for r in rows:
-        if r["kind"]!="full" or r["myr"]!=0: continue
+        if r["kind"]=="even" or r["myr"]!=0: continue
         best=min((z["ratio"],z["myr"]) for z in rows if all(r[k]==z[k] for k in ("law","width","kind","gas","subset")))
-        print(r["law"],r["width"],r["gas"],r["subset"],*best)
+        print(r["kind"],r["law"],r["width"],r["gas"],r["subset"],*best)
 if __name__=="__main__":
-    main(*map(Path,sys.argv[1:]))
+    main(*map(Path,sys.argv[1:4]),extended=sys.argv[4:]==["extended"])
