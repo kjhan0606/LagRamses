@@ -1,0 +1,31 @@
+{
+  "initial_counts": {
+    "8": 16717862,
+    "9": 194111,
+    "10": 630372,
+    "11": 12923168
+  },
+  "code_mass": 1,
+  "particle_signature": [
+    30465513,
+    32711379344222033,
+    32715107206058781
+  ],
+  "after_exchange": {
+    "8": 3521668,
+    "5": 3705006,
+    "1": 3618910,
+    "4": 3860497,
+    "7": 3824310,
+    "6": 3959120,
+    "3": 3958737,
+    "2": 4017265
+  },
+  "traced_sites": 1500160,
+  "missing": 0,
+  "duplicate": 0,
+  "max_mg_steps": 11,
+  "max_mg_error": 9.123e-05,
+  "adaptive": true,
+  "scope": "initialization and first coarse step, no halo evolution"
+}
