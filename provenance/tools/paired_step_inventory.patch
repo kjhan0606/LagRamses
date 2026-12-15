@@ -15,7 +15,7 @@
 +          write(filename,'("paired_force_",i0,".tsv")') ilevel
 +          open(newunit=u,file=trim(filename),status='new',action='write')
 +          call units(sl,st,sd,sv,snh,st2)
-+          write(u,'(A,2(1X,ES25.16E3))') '#',aexp,sl/st**2/100d0
++          write(u,'(A,3(1X,ES25.16E3))') '#',aexp,sl/st**2/100d0,rho_tot
 +          do ig=1,active(ilevel)%ngrid
 +             g=active(ilevel)%igrid(ig)
 +             do j=1,8

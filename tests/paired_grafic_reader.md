@@ -190,3 +190,22 @@ entry gives the actual change from uniform level 4 to the prescribed
 tree. The unrefined entry gives the additional change from the tree to
 uniform level 5. No velocity correction is applied. Compare each
 branch with its own initialization before interpreting a velocity drift.
+
+### Interior multigrid residual for the initial LCDM field
+
+The native force headers include the solver's global density rho_tot.
+Subtracting the mean of the refined tile would erase its net overdensity.
+For the central 6³ cells with complete face neighbours and the central
+4³ cells with complete force stencils, native_gradient[5].poisson records
+the relative L2 and peak absolute errors of the seven-point Laplacian
+against 1.5 omega_m a (rho - rho_tot) in code units. Each cube also has
+a signed integral check from the outward flux of grad(phi) across its
+six faces minus the integrated source. The flux uses the potential
+gradient, opposite in sign to the acceleration. No periodic wrapping
+is applied to the patch. The base report includes rho_tot minus the
+measured periodic mean.
+
+These are measurements without a calibrated fine-level acceptance
+threshold. A harmonic error from the coarse boundary can leave the
+interior Laplacian unchanged. Neither this check nor the force stencil
+establishes AMR boundary accuracy or QUMOND convergence.

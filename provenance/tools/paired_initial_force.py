@@ -4,14 +4,42 @@ import numpy as np
 from paired_base_source import audit, poisson
 
 
+def fine_poisson(phi,rho,a,background):
+    """Measure the native LCDM multigrid equation away from interpolated faces."""
+    dx = 1/32
+    rhs = 1.5*float(np.float32(.315))*a*(rho-background)
+    results = {}
+    for margin in (1,2):
+        sl = slice(margin,-margin)
+        target = rhs[sl,sl,sl]
+        lap = np.zeros_like(target)
+        flux = 0.
+        for axis in range(3):
+            line = np.moveaxis(phi,axis,0)[:,sl,sl]
+            lap += np.moveaxis(np.diff(line[margin-1:9-margin],n=2,axis=0),0,axis)/dx**2
+            flux += dx*np.sum((line[-margin]-line[-margin-1])-(line[margin]-line[margin-1]))
+        norm = np.linalg.norm(target)
+        if not np.isfinite(norm) or norm<=0:
+            raise ValueError("Missing fine density contrast")
+        residual = lap-target
+        source = float(target.sum()*dx**3)
+        results[str(target.size)] = dict(relative_l2=float(np.linalg.norm(residual)/norm),
+            max_abs=float(np.max(abs(residual))),outward_phi_flux=float(flux),
+            integrated_source=source,flux_minus_source=float(flux-source))
+    return results
+
+
 def native(folder,lev,a,unit):
     path = folder/f"paired_force_{lev}.tsv"
     with path.open() as stream:
-        tag,epoch,scale = stream.readline().split()
+        tag,epoch,scale,background = stream.readline().split()
         rows = np.loadtxt(stream)
     if tag!="#" or not np.isfinite(rows).all():
         raise ValueError("Invalid native gravity export")
     np.testing.assert_allclose([float(epoch),float(scale)],[a,unit],rtol=2.e-12,atol=0)
+    background = float(background)
+    if not np.isfinite(background) or background<=0:
+        raise ValueError("Invalid global density")
     size,start = (16,0) if lev==4 else (8,12)
     if rows.shape!=(size**3,9):
         raise ValueError("Invalid AMR force extent")
@@ -42,9 +70,12 @@ def native(folder,lev,a,unit):
     error = float(np.max(abs(measured-expected))/norm)
     if error>1.e-10:
         raise ValueError("Force disagrees with potential gradient")
-    check = dict(checked=int(inside.sum()),max_error_over_peak=error)
+    check = dict(rho_tot=background,checked=int(inside.sum()),max_error_over_peak=error)
     if lev==4:
         check["poisson_relative_l2"] = poisson(phi,grid[...,5],a)
+        check["rho_tot_minus_base_mean"] = float(background-grid[...,5].mean())
+    else:
+        check["poisson"] = fine_poisson(phi,grid[...,5],a,background)
     return grid[...,2:5],leaf,inside,check,grid[...,5]
 
 
