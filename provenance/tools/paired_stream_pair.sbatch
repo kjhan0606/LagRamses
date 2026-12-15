@@ -26,11 +26,11 @@ sha256sum -c --status stage.sha256 parents.sha256
 test "$(cat revision.txt)" = "$rev"
 built=$(cat build.txt)
 lev=6
-    parent=$base/runs/paired_dense_1760211
-    ref=$parent/6
-    ic=$ref
-    (cd "$parent";sha256sum --status -c fields.sha256 stage.sha256 6/{qumond,newtonian}/raw.sha256)
-    (cd "$built";grep -Fxq FFT_BUILD_VERIFIED COMPLETE;sha256sum --status -c inputs.sha256)
+parent=$base/runs/paired_dense_1760211
+ref=$parent/6
+ic=$ref
+(cd "$parent";sha256sum --status -c fields.sha256 stage.sha256 6/{qumond,newtonian}/raw.sha256)
+(cd "$built";grep -Fxq FFT_BUILD_VERIFIED COMPLETE;sha256sum --status -c inputs.sha256)
 leaves=$((4544*8**(lev-4)))
 free=$(df -B1 --output=avail "$base"|tail -1)
 test "$free" -gt 4294967296
@@ -60,6 +60,9 @@ for l in "$lev" "$((lev+1))";do
 done
 test -z "$(find "$name/run" -mindepth 1 ! -name effective.nml -print -quit)"
 grep -Fxq " nstepmax=$n" "$name/run/effective.nml"
+grep -Fxq " pressure_fix=.false." "$name/run/effective.nml"
+grep -Fxq " slope_type=$slope" "$name/run/effective.nml"
+grep -Fxq " riemann='$flux'" "$name/run/effective.nml"
 mkdir "$name/execution"
 trap 'if [[ ! -f "$name/COMPLETE" ]];then touch "$name/REVIEW_REQUIRED";fi' EXIT
 cp "$0" "$name/job.sbatch"

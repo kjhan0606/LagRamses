@@ -18,6 +18,8 @@ def verify(folder, parent, branch, n, base):
     state, _, _ = load(folder, branch, n, .02, base=base, targets=() if n==2 else (48., 47.))
     history, entry = phases(log, n, base)
     state.update(budget(history, entry)[0])
+    assert state["first_precommit_nonpositive_update"] is None
+    assert abs(state["commit_dU_over_U0"]) < 1.e-8
     cells = np.fromfile(folder/"run/entropy.bin", "<f8").reshape(-1, 5)
     state.update(entropy(cells, n, entry, base=base, ordered=True))
     if state["max_abs_mass_drift"] > 2.e-12 or state["min_T_over_mu"] <= 0:

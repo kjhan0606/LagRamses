@@ -37,7 +37,7 @@ Fixed hierarchy, adiabatic short evolution at z=49, 25 comoving Mpc/h periodic c
 Identical gas ICs to validated 1760232 tasks 4,5 with cutoff 15. Omega_b=Omega_m=0.0493017.
 GRAFIC deltab, three baryon velocity fields, fixed refinement, level 6 plus central level 7.
 290816 leaves, 240000 grid capacity, no particles, constant dt 0.02, no subcycling.
-Euler gamma 5/3, LLF minmod, HLLC minmod and HLLC monotonized central. Dual energy beta=1e-4. Transfer internal energy and momentum.
+Euler gamma 5/3, LLF minmod, HLLC minmod and HLLC monotonized central. Use the supported conservative total energy evolution and interlevel transfers. No dual energy.
 No cooling/heating, stars, feedback, metal evolution, sink/BH, dust, RT or external field.
 One rank, FFT right preconditioner, original conservative subfaces and true residual 1e-9.
 Two steps before each independent 68-step run for each gas and each numerical method.
@@ -55,17 +55,17 @@ while read -r method flux slope;do
         for l in 6 7;do ln -s "$parent/6/ic$l" "$key/ic$l";done
         f=$key/run/effective.nml
         src=$parent/6/$branch/run/effective.nml
-        sed -e "s/^ nstepmax=68$/ nstepmax=$n/" -e '/^&REFINE_PARAMS$/a\ interpol_var=1' \
-            -e '/^ pressure_fix=\.false\.$/c\ pressure_fix=.true.\n beta_fix=1d-4' \
+        sed -e "s/^ nstepmax=68$/ nstepmax=$n/" \
             -e "s/^ slope_type=9$/ slope_type=$slope/" -e "s/^ riemann='llf'$/ riemann='$flux'/" "$src" > "$f"
-        sed -e "s/^ nstepmax=$n$/ nstepmax=68/" -e '/^ interpol_var=1$/d' -e '/^ beta_fix=1d-4$/d' \
-            -e 's/^ pressure_fix=\.true\.$/ pressure_fix=.false./' -e "s/^ slope_type=$slope$/ slope_type=9/" \
+        sed -e "s/^ nstepmax=$n$/ nstepmax=68/" \
+            -e "s/^ slope_type=$slope$/ slope_type=9/" \
             -e "s/^ riemann='$flux'$/ riemann='llf'/" "$f"|cmp - "$src"
         mond=.false.
         if [[ $branch == qumond ]];then mond=.true.;fi
-        for token in "nstepmax=$n" "use_mond=$mond" cosmo=.true. hydro=.true. pic=.false. poisson=.true. levelmin=6 levelmax=7 ic_refmap_fixed=.true. noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 use_fftw=.true. cooling=.false. metal=.false. sink=.false. rt=.false. t_star=0. eps_star=0. jeans_ncells=0. dust_mass_enabled=.false. interpol_var=1 pressure_fix=.true. beta_fix=1d-4 "slope_type=$slope" "riemann='$flux'" abort_on_mg_nonconvergence=.true.;do
+        for token in "nstepmax=$n" "use_mond=$mond" cosmo=.true. hydro=.true. pic=.false. poisson=.true. levelmin=6 levelmax=7 ic_refmap_fixed=.true. noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 use_fftw=.true. cooling=.false. metal=.false. sink=.false. rt=.false. t_star=0. eps_star=0. jeans_ncells=0. dust_mass_enabled=.false. pressure_fix=.false. "slope_type=$slope" "riemann='$flux'" abort_on_mg_nonconvergence=.true.;do
             grep -Fxq " $token" "$f"
         done
+        if grep -Eq '^[ ]*(interpol_var|beta_fix)[ ]*=' "$f";then exit 1;fi
         realpath -e "$f" >> launch.txt
     done
   done
