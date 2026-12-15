@@ -35,8 +35,9 @@ def density(images):
 
 def modes(plane):
     g,even=sample(plane,A*KPC,32/512)
-    pos=A[:,None]*KPC*UNIT[:,None,:]/(32/512)+255.5
-    x,y=[map_coordinates(v,pos,order=1)*FACT for v in plane]
+    pos=A[:,None]*KPC*UNIT[:,None,:]/(32/512)+(plane.shape[-1]-1)/2
+    assert pos.min()>=0 and pos.max()<=plane.shape[-1]-1
+    x,y=[map_coordinates(v,pos,order=1,cval=np.nan)*FACT for v in plane]
     f=np.stack((x*UNIT[0]+y*UNIT[1],y*UNIT[0]-x*UNIT[1]))
     F={m:2*(f*np.exp(-1j*m*P)).mean(-1) for m in range(1,6)}
     for m in even:
