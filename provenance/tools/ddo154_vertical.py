@@ -105,6 +105,7 @@ def main(column=False,balance=False,pressure_only=False,joint_halo=False):
 
 def verify_balance(report,table,grids):
     """Replay both gravity scores and the observed interval from the saved native weights."""
+    from ddo154_balance import interval_decision
     expected = [(h,box,mesh) for h in (.2,.65) for box,mesh in grids]
     cases = report["settings"]
     if [(r["height_kpc"],r["box_kpc"],r["mesh"]) for r in cases]!=expected:
@@ -135,6 +136,8 @@ def verify_balance(report,table,grids):
             np.testing.assert_allclose(group["scores"][model],scores,rtol=1.e-9,atol=1.e-7)
         floor,ceiling = min(group["scores"]["qumond"]),max(group["scores"]["baryons"])
         np.testing.assert_allclose(group["lower"],floor-ceiling,rtol=1.e-10,atol=1.e-8)
+        if group["interval_test"]!=interval_decision(group["scores"],group["observed_interval"]):
+            raise ValueError("Inconsistent projected interval decision")
         if group["lower"]>1.e-7:
             np.testing.assert_allclose(group["midpoint"],(floor+ceiling)/2,rtol=1.e-10,atol=1.e-8)
         elif group["midpoint"] is not None:

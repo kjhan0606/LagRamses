@@ -409,6 +409,31 @@ def bend_bounds(item,mass,pressure,weights,rows):
     return results
 
 
+SCORE_TOL = 1.e-7
+
+
+def interval_decision(scores, interval):
+    """Test only the verified score, never interpolate discrete force settings."""
+    q,b = (np.asarray(scores[key],dtype=float) for key in ("qumond","baryons"))
+    limits = np.asarray(interval,dtype=float)
+    if (q.ndim!=1 or not q.size or b.shape!=q.shape or limits.shape!=(2,)
+            or not np.isfinite(np.r_[q,b,limits]).all() or limits[0]>limits[1]):
+        raise ValueError("Invalid projected predictions or interval")
+    low,high = limits
+    ceiling = b.max()
+    distance = np.maximum(0.,np.maximum(low-q,q-high))
+    overlap = np.flatnonzero(distance<=SCORE_TOL).tolist()
+    above = bool(low-ceiling>SCORE_TOL)
+    if q.min()-ceiling<=SCORE_TOL:
+        status = "no_common_threshold"
+    elif above:
+        status = "above_halo_ceiling_with_qumond_overlap" if overlap else "outside_both"
+    else:
+        status = "inconclusive" if overlap else "no_qumond_overlap"
+    return dict(status=status,qumond_indices=overlap,nearest_qumond_distance=float(distance.min()),
+                lower_minus_halo_ceiling=float(low-ceiling),tolerance=SCORE_TOL)
+
+
 def common_projection(mass,pressure,rows,settings,inclination=67.9):
     """One observable and threshold across grids, heights and all declining spheres."""
     from scipy.optimize import linprog
@@ -495,5 +520,6 @@ def common_projection(mass,pressure,rows,settings,inclination=67.9):
     return dict(settings=list(labels),frozen=frozen,lower=gap,relaxed_optimum=float(fit.fun),
                 window_weights=h.tolist(),rotation_weights=coeff[:n//2].tolist(),
                 width_weights=coeff[n//2:].tolist(),scores=score,observed_interval=[float(low),float(high)],
-                midpoint=float((floor+ceiling)/2) if gap>1.e-7 else None,
+                interval_test=interval_decision(score,[low,high]),
+                midpoint=float((floor+ceiling)/2) if gap>SCORE_TOL else None,
                 q_mixture=fit.x[m:m+k].tolist(),b_mixture=fit.x[m+k:m+2*k].tolist())

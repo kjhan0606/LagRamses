@@ -4,6 +4,29 @@ import numpy as np
 from ddo154_balance import kernels,balance,evaluate
 
 
+class IntervalDecision(unittest.TestCase):
+    def test_discrete_settings(self):
+        from ddo154_balance import interval_decision
+        scores = dict(qumond=[3,5],baryons=[1,2])
+        decide = lambda a,b: interval_decision(scores,[a,b])
+        self.assertEqual(decide(3.5,4.5)["status"],"outside_both")
+        self.assertEqual(decide(3.5,4.5)["nearest_qumond_distance"],.5)
+        self.assertEqual(decide(2.2,2.4)["status"],"outside_both")
+        self.assertEqual(decide(4,5)["qumond_indices"],[1])
+        self.assertEqual(decide(4,5)["status"],"above_halo_ceiling_with_qumond_overlap")
+        self.assertEqual(decide(2+1e-9,3)["status"],"inconclusive")
+        self.assertEqual(decide(-3,1)["status"],"no_qumond_overlap")
+        scores["baryons"][0] = 3-1e-9
+        self.assertEqual(decide(4,5)["status"],"no_common_threshold")
+
+    def test_invalid_domain(self):
+        from ddo154_balance import interval_decision
+        for q,b,limits in [([],[],[1,2]),([1],[1,2],[1,2]),([1],[2],[2,1]),
+                           ([np.nan],[1],[1,2]),([1],[1],[1,np.inf])]:
+            with self.assertRaises(ValueError):
+                interval_decision(dict(qumond=q,baryons=b),limits)
+
+
 class Pressure(unittest.TestCase):
     def test_linear_pressure_and_constant_offset(self):
         r = np.linspace(1,7,21)
