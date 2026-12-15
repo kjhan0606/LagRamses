@@ -7,6 +7,9 @@ from qumond_remap_fft import owner,uniform
 from qumond_remap_source import solver
 from paired_composite import topology
 
+dense=sys.argv[-1:]==["--dense"]
+if dense:
+    sys.argv.pop()
 if sys.argv[1:] not in ([],["--fine"],["--verify"],["--native"]):
     raise ValueError("Unknown mesh option")
 verify = sys.argv[1:]==["--verify"]
@@ -92,16 +95,22 @@ def mesh(radius,height):
 
 def rings(get):
     radius=np.array([36,72,108])*10300*np.pi/648000
-    phi=np.arange(128)*np.pi/64
+    count=4096 if dense else 128
+    phi=np.arange(count)*np.pi/(count//2)
     direction=np.array([np.cos(phi),np.sin(phi)])
     xy=N/2-.5+radius[:,None]*direction[:,None,:]*N/64
-    coords=np.concatenate((xy,np.full((1,3,128),N/2-.5)))
+    coords=np.concatenate((xy,np.full((1,3,count),N/2-.5)))
     inward=sum(-direction[j]*map_coordinates(get(j),coords,order=1) for j in range(2))
-    med=np.median(inward,axis=1)
-    if min(med)<=0:
-        raise ValueError("Nonpositive median")
-    w=np.log(2)/np.log(3)
-    return dict(g_over_a0=(med/A0).tolist(),bend=float(np.log10(med)@np.array([w-1,1,-w])))
+    def sample(stride):
+        med=np.median(inward[:,::stride],axis=1)
+        if not np.isfinite(med).all() or min(med)<=0:
+            raise ValueError("Invalid median")
+        w=np.log(2)/np.log(3)
+        return dict(g_over_a0=(med/A0).tolist(),bend=float(np.log10(med)@np.array([w-1,1,-w])))
+    result=sample(1)
+    if dense:
+        result.update(n128=sample(32),n2048=sample(2))
+    return result
 
 
 def fft(rho):
@@ -130,6 +139,22 @@ for radius,height in ((6,1),(8,1),(6,2),(8,2)):
                           amr=amr,matched=matched))
         print(radius,height,len(rows),key,*[round(x[1]["bend"],7) for x in (amr,matched,ref[key])],flush=True)
     del solve,ids
+if dense:
+    with open(f"prior{N}.json") as f:
+        prior=json.load(f)
+    def check(current,original):
+        for x,y in zip(current,original,strict=True):
+            for key in ("g_over_a0","bend"):
+                np.testing.assert_allclose(x["n128"][key],y[key],atol=1e-12,rtol=0)
+    for k in ref:
+        check(ref[k],prior["uniform"][k])
+    for a,b in zip(cases,prior["cases"],strict=True):
+        for k in ("map","radius","height","leaves"):
+            if a[k]!=b[k]:
+                raise ValueError(k)
+        for k in ("amr","matched"):
+            check(a[k],b[k])
+    print("Recovered all 128-angle fields",N)
 if verify:
     with open("reference.json") as f:
         old=json.load(f)["cases"]
@@ -140,5 +165,5 @@ if verify:
             np.testing.assert_allclose(x["g_over_a0"],y["g_over_a0"],rtol=1e-8,atol=0)
             np.testing.assert_allclose(x["bend"],y["bend"],rtol=0,atol=1e-9)
     print("Direct comparison passed",max(a["residual"] for a in cases))
-with open("extent.json","x") as stream:
+with open(f"extent{N}.json" if dense else "extent.json","x") as stream:
     json.dump(dict(uniform=ref,cases=cases),stream,indent=2,allow_nan=False)
