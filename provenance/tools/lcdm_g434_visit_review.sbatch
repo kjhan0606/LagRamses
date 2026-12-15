@@ -22,6 +22,7 @@ echo "$1" > revision.txt
 cp "$0" job.sbatch
 git -C "$repo" archive "$1" provenance/tools/lcdm_g434_visit_review.py provenance/tools/lcdm_g434_force_exposure.py provenance/results/g434_start13_1751233/adaptive | tar -x
 src=15f2ec721aaab94bd8976d90470ed5c5f20c9864
+git -C "$repo" archive "$src" provenance/results/lcdm_g434_enclosing_z99_1746560/reader_1746923/reader_density_check.json | tar -x
 for path in "$t"/provenance/tools/*.py;do
     f=provenance/tools/${path##*/}
     git -C "$repo" show "$src:$f" > "$f"

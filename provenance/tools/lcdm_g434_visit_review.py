@@ -1,6 +1,7 @@
 """Raw CIC counts from a finished solver. The cooling inventory remains unverified."""
 from pathlib import Path
 import json
+import contextlib
 import math
 import re
 import sys
@@ -60,4 +61,6 @@ def review(thermal,ref,control=None):
 
 
 if __name__=="__main__":
-    print(json.dumps(review(*map(Path,sys.argv[1:])),indent=2,allow_nan=False))
+    with contextlib.redirect_stdout(sys.stderr):
+        report=review(*map(Path,sys.argv[1:]))
+    print(json.dumps(report,indent=2,allow_nan=False))
