@@ -10,7 +10,9 @@ from paired_sonic import entropy
 from paired_step_inventory import verify
 
 
-def check(folder, base, box, kind, steps):
+def check(folder, base, box, kind, steps, full_steps=STEPS):
+    if full_steps not in (STEPS, 240) or steps not in (2, full_steps):
+        raise ValueError("Unexpected planar run length")
     run = folder/"run"
     log = (run/"run.log").read_text()
     if any(list(run.glob(p)) for p in ("output_*", "backup_*", "*.h5")):
@@ -69,7 +71,7 @@ def check(folder, base, box, kind, steps):
                  mass_drift=max(map(abs, inv["relative_gas_mass_change"])),
                  momentum_error=momentum_change, accounted_energy_error=drift)
     assert audit["mass_drift"] < 3.e-11
-    if steps == STEPS:
+    if steps == full_steps:
         early = folder.parent/"n2/run"
         np.testing.assert_array_equal(raw[:3], np.fromfile(early/"gas_base.bin", "<f8").reshape(3, 4105))
         early_hist = phases((early/"run.log").read_text(), 2, base)[0]
@@ -80,5 +82,5 @@ def check(folder, base, box, kind, steps):
 
 
 if __name__ == "__main__":
-    path, lev, box, kind, steps = sys.argv[1:]
-    check(Path(path), int(lev), int(box), kind, int(steps))
+    path, lev, box, kind, steps, *extra = sys.argv[1:]
+    check(Path(path), int(lev), int(box), kind, int(steps), *map(int, extra))
