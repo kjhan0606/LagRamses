@@ -12,6 +12,10 @@ def deck(text,on):
         if text.count(old)!=1:
             raise ValueError(old)
         text=text.replace(old,new)
+    return add_bondi(text,on)
+
+
+def add_bondi(text,on):
     flag=".true." if on else ".false."
     text=text.replace("&PHYSICS_PARAMS",f"""&PHYSICS_PARAMS
  sink_AGN={flag}
