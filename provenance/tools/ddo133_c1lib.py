@@ -29,7 +29,8 @@ def save(name,rows):
 
 
 src,prior,out = map(Path,sys.argv[1:4])
-assert sys.argv[5:] in ([],['--joint'])
+assert sys.argv[5:] in ([],['--joint'],['--midpoints'])
+midpoints = sys.argv[5:]==['--midpoints']
 joint = bool(sys.argv[5:])
 out.mkdir()
 with prior.open() as f:
@@ -54,11 +55,18 @@ def extract(a):
 width = 18 if joint else 6
 names = ['q','sphere','one','four']
 libraries = dict(base=[0,1,2],expanded=[0,1,2,3],swap=[0,1,3])
+if midpoints:
+    libraries.update(mid_base=[0,1,2],mid_expanded=[0,1,2,3])
 folds = []
 with np.load(src) as z:
     assert list(z['names'])==names and list(z['ages'])==[35,60,85]
     for tag in ('NA','R'):
-        ref = extract(np.stack([z[f'{tag}_{k}_ref'] for k in (0,9)]))
+        raw = np.stack([z[f'{tag}_{k}_ref'] for k in (0,9)])
+        ref = extract(raw)
+        if midpoints:
+            # Interpolate velocity coefficients before taking logarithms.
+            dense = np.concatenate([ref,extract((raw[:,:,1:]+raw[:,:,:-1])*.5)],axis=2)
+            assert dense.shape==(2,4,23,width)
         obs = extract(np.stack([z[f'{tag}_{k}_trials'] for k in (0,9)]))
         assert ref.shape==(2,4,12,width) and obs.shape==(2,4,3,144,width)
         for fold in range(4):
@@ -74,21 +82,30 @@ with np.load(src) as z:
                 lim = np.sort(dc,axis=2)[:,:,103]
                 th = np.array([lim[:,0,0].max(),lim[:,1:,1].max()])
                 for lib,indices in libraries.items():
-                    d = predict(x[:,use],ref[:,indices][...,use],L).reshape(2,4,2,36,2)
+                    templates = dense if lib.startswith('mid_') else ref
+                    d = predict(x[:,use],templates[:,indices][...,use],L).reshape(2,4,2,36,2)
                     assert np.isfinite(d).all()
                     ok = d<=th
                     # 0 neither, 1 q only, 2 halo only, 3 both.
                     state = ok[...,0].astype(int)+2*ok[...,1]
                     if lib=='base':
                         orig,dist = state,d
+                    elif lib.startswith('mid_'):
+                        reference = dist if lib=='mid_base' else expanded_dist
+                        assert (d<=reference+1e-10).all()
+                        assert ((d<=th) | (reference>th)).all()
                     else:
                         np.testing.assert_array_equal(d[...,0],dist[...,0])
                     if lib=='expanded':
+                        expanded_dist = d
                         assert (d[...,1]<=dist[...,1]+1e-12).all()
                         assert np.isin(state-orig,[0,2]).all()
                     for c,i,j in np.ndindex(2,4,2):
                         key = dict(tag=tag,centre=(0,9)[c],fold=fold,source=names[i],age=(35,85)[j])
                         a,b = state[c,i,j],orig[c,i,j]
+                        if lib.startswith('mid_'):
+                            q,h = (reference[c,i,j]<=th).T
+                            b = q.astype(int)+2*h
                         counts = np.bincount(a,minlength=4)
                         folds.append(dict(**key,metric=label,library=lib,correct=counts[1+int(i!=0)],
                                           wrong=counts[2-int(i!=0)],both=counts[3],neither=counts[0],
