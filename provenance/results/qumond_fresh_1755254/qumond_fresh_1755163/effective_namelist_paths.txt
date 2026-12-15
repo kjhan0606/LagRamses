@@ -1,0 +1,3 @@
+/gpfs/kjhan/RAR_QUMOND/runs/qumond_fresh_1755163/original/prior/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/qumond_fresh_1755163/empty/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/qumond_fresh_1755163/seed/effective.nml

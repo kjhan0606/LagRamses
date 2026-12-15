@@ -1,0 +1,32 @@
+{
+  "original/prior": {
+    "initial": 1.00000003426079,
+    "max_drift": 5.551115123125783e-15,
+    "radiation": 2.6989534861331146e-13,
+    "final_bh": 1.000242905813752e-08,
+    "source_count": 17,
+    "max_source_error": 9.926167350636332e-24,
+    "stars_before_seed": 2.0,
+    "seed_mass": 0.0
+  },
+  "empty": {
+    "initial": 1.00000002424806,
+    "max_drift": 0.0,
+    "radiation": 0.0,
+    "final_bh": 0.0,
+    "source_count": 17,
+    "max_source_error": 0.0,
+    "stars_before_seed": 0.0,
+    "seed_mass": 0.0
+  },
+  "seed": {
+    "initial": 1.00000002424806,
+    "max_drift": 1.5543122344752192e-15,
+    "radiation": 1.3063100887343388e-11,
+    "final_bh": 4.09125805896049e-09,
+    "source_count": 17,
+    "max_source_error": 4.1359030627651384e-24,
+    "stars_before_seed": 159.0,
+    "seed_mass": 3.973690150974399e-09
+  }
+}
