@@ -34,6 +34,13 @@ checkdir() {
     (cd "$parent"; sha256sum -c --status artifacts.sha256)
     sha256sum "$parent/artifacts.sha256" >> parents.sha256
 }
+for n in {0..11};do
+    checkdir "$base/ddo133_mass_1753409_$n" DDO133_MASS_COMPLETE e64beb7c31953de121d08bc3b3528dce2856a0fc
+done
+checkdir "$base/ddo133_remap_1754481" DDO133_REMAP_COMPLETE 1cd9dc0d8bff1a28410ff69e400565753980e132
+checkdir "$base/ddo133_maprar_1754558" DDO133_MAPRAR_COMPLETE 401fd165950ca8fd4f9f1ce51672461feb0aeafc
+checkdir "$base/ddo133_gravity_refine_1754134" DDO133_GRAVITY_REFINE_COMPLETE f16ad990c5b669c3315a1067e87a4a60101dd90c
+sha256sum provenance/results/ddo133_baryons_1674140/ddo133_maps.json >> parents.sha256
 checkdir "$base/ddo133_shellbound_1754588" DDO133_SHELLBOUND_COMPLETE 1241cb71e67fe5e5b52f27cf9baf323374fa6ade
 archive=/home/kjhan/BackUP/rar/data/littlethings/iorio2017/finalrot.zip
 sha256sum "$archive" >> parents.sha256

@@ -63,17 +63,25 @@ def nearest(r,b,v,initial,cov):
 
 def main(base,archive,out):
     r,s=errors(archive)
+    from ddo133_shellbound import inputs,solve,R,RADII,M_PER_KPC
+    use=R>1
+    np.testing.assert_array_equal(RADII[use],r)
     groups={}
-    with (base/'ddo133_shellbound_1754588/products/witness.csv').open() as f:
+    with (base/'ddo133_shellbound_1754588/products/bounds.csv').open() as f:
         for a in csv.DictReader(f):
             if a['condition']=='decreasing' and a['group']=='broad' and a['view']=='-1':
-                groups.setdefault(tuple(a[k] for k in keys),[]).append(a)
+                groups[tuple(a[k] for k in keys)]=float(a["speed"])
     assert len(groups)==144
     rows=[]
     profiles=[]
-    for key,table in groups.items():
-        np.testing.assert_array_equal(r,[float(a['ring']) for a in table])
-        b,v,x=[np.array([float(a[k]) for a in table]) for k in ('vbar2','vq','vfit')]
+    for info,g,q in inputs(base):
+        if info['view']!=-1:
+            continue
+        key=tuple(str(info[k]) for k in keys)
+        b=g[use]*R[use]*M_PER_KPC/1e6
+        v=np.sqrt(q[use]*R[use]*M_PER_KPC/1e6)
+        gap,x,_=solve(R[use],b,v,True)
+        np.testing.assert_allclose(gap,groups.pop(key),atol=1e-9)
         for rho in (0.,.5,.9):
             cov=np.outer(s,s)*rho**np.abs(np.subtract.outer(np.arange(10),np.arange(10)))
             lo,hi,fit=nearest(r,b,v,x,cov)
@@ -82,6 +90,7 @@ def main(base,archive,out):
                              scale90_upper=hi/(2*ndtri(.9))))
             for radius,y,z in zip(r,v,fit):
                 profiles.append(dict(**meta,radius=radius,qumond=y,halo=z))
+    assert not groups and len(rows)==432
     out.mkdir()
     write_csv(out/'errors.csv',[dict(radius=a,sigma=b) for a,b in zip(r,s)])
     write_csv(out/'bounds.csv',rows)
