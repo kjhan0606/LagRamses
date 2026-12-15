@@ -1,0 +1,4 @@
+PREFIX ONLY, steps 0 and 3. Step 8 failed gas positivity.
+mass_drift 2.020605904817785e-14 stars [9048.0, 18094.0, 27215.0, 36318.0, 45473.0, 54582.0, 63750.0] sinks [0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0]
+{'epoch': 0, 'bulk': np.float64(0.0002672392726035202), 'differential': np.float64(0.0031791784426189944), 'total': np.float64(0.0031903906342068823), 'shift': np.float64(0.0023024909978764416), 'source_change': np.float64(0.0), 'max_local': np.float64(0.003444797404065333)}
+{'epoch': 6, 'bulk': np.float64(0.0002734580611182042), 'differential': np.float64(0.0031759891117241466), 'total': np.float64(0.003187739975120439), 'shift': np.float64(0.0022916894950877065), 'source_change': np.float64(0.0016041396526324295), 'max_local': np.float64(0.0034650653305576453)}
