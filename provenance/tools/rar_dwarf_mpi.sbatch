@@ -24,8 +24,7 @@ test "$(git -C "$repo" rev-parse --verify "$rev^{commit}")" = "$rev"
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/rar_dwarf_mpi.sbatch")
 reader=$base/runs/dwarf_reader_1755035
 ids=$base/initial_conditions/dwarf_ids_1755054
-grep -Fxq DWARF_READER_VERIFIED "$reader/COMPLETE"
-(cd "$reader"; sha256sum -c --status artifacts.sha256; sha256sum -c --status inputs.sha256)
+git -C "$repo" show "$rev:provenance/tools/rar_dwarf_recheck.sh" | bash
 grep -Fxq DWARF_IDS_VERIFIED "$ids/COMPLETE"
 cmp "$ids/artifacts.sha256" <(git -C "$repo" show "$rev:provenance/results/dwarf_ids_1755054/artifacts.sha256")
 (cd "$ids"; sha256sum -c --status artifacts.sha256; sha256sum -c --status parents.sha256)
@@ -62,7 +61,7 @@ requested_snapshots=0 requested_backups=0 scheduled_dump_bytes=0 total_dump_byte
 free_bytes_before=$free
 EOF
 cat output_policy.txt effective.nml
-sha256sum job.sbatch effective.nml revisions.txt output_policy.txt ramses_final3d "$ic/artifacts.sha256" "$ids/artifacts.sha256" "$reader/artifacts.sha256" > inputs.sha256
+sha256sum job.sbatch effective.nml revisions.txt output_policy.txt ramses_final3d "$ic/artifacts.sha256" "$ids/artifacts.sha256" "$reader/inputs.sha256" "$reader/run.log" > inputs.sha256
 export OMP_NUM_THREADS=1 OMP_DYNAMIC=FALSE I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
 srun --mpi=pmi2 --ntasks=32 --cpu-bind=cores ./ramses_final3d effective.nml > run.log 2>&1
@@ -76,7 +75,14 @@ grep -Eq 'Level= *9 FFT direct solve DONE' run.log
 grep -Eq 'FFTW3 Poisson: level= *9 .*distributed=T' run.log
 grep -Eq 'Fine step= *0 .*a= *2.000E-02' run.log
 if grep -Eiq 'ERROR:|FATAL:|Aborting|failed to converge|\bNaN\b|\bInf\b|segmentation fault' run.log; then touch FAILED; exit 1; fi
-test -z "$(find . -maxdepth 1 \( -name 'output_*' -o -name 'backup_*' \) -print -quit)"
+test -f output_policy.txt
+test ! -L output_policy.txt
+for item in output_* backup_* *.h5 *.hdf5; do
+    if [[ "$item" != output_policy.txt && ( -e "$item" || -L "$item" ) ]]; then
+        echo "Unexpected dump or backup: $item" >&2
+        exit 1
+    fi
+done
 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B - <<'PY' > timing.json
 import json, math, re, statistics
 from pathlib import Path

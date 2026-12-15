@@ -65,7 +65,14 @@ for pattern in 'Level +9 has +16777216 grids' 'n1= *512 n2= *512 n3= *512' 'npar
     grep -E "$pattern" run.log
 done
 if grep -Eiq 'ERROR:|FATAL:|Aborting|failed to converge|\bNaN\b|\bInf\b|segmentation fault' run.log; then touch FAILED; exit 1; fi
-test -z "$(find . -maxdepth 1 \( -name 'output_*' -o -name 'backup_*' \) -print -quit)"
+test -f output_policy.txt
+test ! -L output_policy.txt
+for item in output_* backup_* *.h5 *.hdf5; do
+    if [[ "$item" != output_policy.txt && ( -e "$item" || -L "$item" ) ]]; then
+        echo "Unexpected dump or backup: $item" >&2
+        exit 1
+    fi
+done
 sha256sum -c --status inputs.sha256
 sha256sum inputs.sha256 run.log > artifacts.sha256
 echo DWARF_READER_VERIFIED > COMPLETE
