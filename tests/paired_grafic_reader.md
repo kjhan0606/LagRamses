@@ -76,3 +76,33 @@ contributions so nearly cancelling momenta remain testable. Require
 the expected CDM mass and particle count at each sample. Later gas
 mass differences are reported without classifying convergence. The
 diagnostic excludes cooling, star formation, metals and feedback.
+
+## Separate first-step allocation
+
+After inspecting the compiled reader results, the CPU runner accepts a
+full committed revision and the verified Grammar job number.
+
+    sbatch --parsable provenance/tools/paired_first_step.sbatch REV READER_JOB
+
+The job requests one core, 32 GiB and two hours. It requires 4 GiB of
+initial free space and 256 MiB for small diagnostic files after building.
+It runs three fresh one-rank calculations in one allocation. The job
+pins the template, checks the parent files and reader build, applies
+the inventory patch in a new checkout and records absolute namelist
+paths before execution. The unmodified scientific solver sources and
+Makefile must match the reader revision. Only the diagnostic patch is
+applied in this job. Each case requests one complete adiabatic coarse
+step and has no reachable scheduled or periodic dump. Inspect the logs
+for timestep, solver iteration counts, temperatures and memory use
+before considering any longer run.
+
+The LCDM branch uses a native adaptive timestep and live particles.
+Its FFT and refined gravity solve run independently of the gas-only
+composite tests. Only the latter share the 0.02 timestep cap, identical
+gas fields and background. Verify their actual clock agreement, leaf
+coverage, force coefficients, gas kicks and internal energy. The RMS
+differences in summary.json use volume weighting in code units. The
+LCDM inventory has its own epoch and is excluded from that difference.
+No stellar sources, cooling or feedback enter this diagnostic. A pass
+does not establish a common final epoch across all three branches or
+validate galaxy formation.
