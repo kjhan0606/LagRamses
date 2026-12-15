@@ -13,6 +13,11 @@ def free_fit(B, target, tides, cap):
     Q, _ = np.linalg.qr(tides)
     P = M-Q@(Q.conj().T@M)
     y = b-Q@(Q.conj().T@b)
+    # Normalize columns to prevent low-density shells from slowing convergence.
+    weights = np.linalg.norm(P, axis=0)
+    assert min(weights) > 0
+    P = P/weights
+    radii = cap*weights
     H = P.conj().T@P
     h = P.conj().T@y
     L = np.linalg.eigvalsh(H)[-1]
@@ -20,17 +25,19 @@ def free_fit(B, target, tides, cap):
     x = z = np.zeros(M.shape[1], complex)
     for i in range(30000):
         u = z-(H@z-h)/L
-        new = u/np.maximum(1, abs(u)/cap)
+        new = u/np.maximum(1, abs(u)/radii)
         z, x = new+i/(i+3)*(new-x), new
         if i % 50 == 0:
             d = y-P@x
             norm = np.linalg.norm(d)
             # Support function of the product of complex discs.
             w = d/norm
-            lower = (np.vdot(w,y).real-cap*abs(P.conj().T@w).sum())/scale
+            lower = (np.vdot(w,y).real-radii@abs(P.conj().T@w))/scale
             upper = norm/scale
             if upper-lower < 1.e-6:
                 break
+    x = x/weights
+    print("certificate", cap, i, lower, upper, max(abs(x)), flush=True)
     assert -1e-12 <= upper-lower < 1.e-6 and max(abs(x)) <= cap+1e-12
     np.testing.assert_allclose(tides.conj().T@w, 0., atol=1.e-9)
     tide = np.linalg.lstsq(tides, b-M@x, rcond=None)[0]
