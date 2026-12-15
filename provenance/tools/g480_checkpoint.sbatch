@@ -28,7 +28,13 @@ grep -Fxq runner=60bbacf989a373d5f98794edd7aa41bd2046df39 "$build/revisions.txt"
 grep -Fxq 48276dacd9802f940cf23820d8374e88439b2c6f "$ic/revision.txt"
 free=$(df -B1 --output=avail "$base" | tail -1)
 test "$free" -gt 21474836480
-root=$base/runs/g480_checkpoint_${SLURM_JOB_ID:?}
+export G480_TOLERANCE=${3:-baseline}
+case "$G480_TOLERANCE" in
+    baseline) label=checkpoint ;;
+    tight) label=tight ;;
+    *) exit 2 ;;
+esac
+root=$base/runs/g480_${label}_${SLURM_JOB_ID:?}
 mkdir "$root"
 cd "$root"
 trap 'touch FAILED' ERR
@@ -55,6 +61,12 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FA
 py=/home/kjhan/miniconda3/bin/python
 env -u LD_LIBRARY_PATH "$py" -EB "$tools/g480_checkpoint.py" stage "$prior" "$ic"
 cat storage.txt effective.nml
+if [[ "$G480_TOLERANCE" == tight ]]; then
+    for name in effective.nml resume/effective.nml; do
+        cmp "$name" <(git -C "$repo" show "$rev:$ref/g480_checkpoint_1760906/$name" | sed 's/^  epsilon=1.0d-4$/  epsilon=1.0d-6/')
+        grep -Fxq '  epsilon=1.0d-6' "$name"
+    done
+fi
 sha256sum resume/effective.nml target.xyz ramses_final3d effective.nml revision.txt job.sbatch parents.sha256 storage.txt > inputs.sha256
 module purge
 module load intel/tbb/2022.3 intel/umf/1.0.2 intel/compiler-rt/2025.3.0 intel/compiler/2025.3.0 intel/dev-utilities/2025.3.0 intel/mpi/2021.17 gnu13/13.2.0

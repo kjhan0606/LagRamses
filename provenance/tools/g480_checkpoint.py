@@ -1,5 +1,6 @@
 """Check a single HDF5 checkpoint and equal-rank replay of Group 480."""
 import json
+import os
 from pathlib import Path
 import re
 import sys
@@ -8,10 +9,14 @@ import numpy as np
 from g480_deep import config, prepare, census, analyze
 
 snap = Path('output_00001/data_00001.h5')
+tight = os.environ.get('G480_TOLERANCE','baseline') == 'tight'
 
 
 def configuration(restart):
     text = config().replace("  outformat=", "  informat='hdf5'\n  match_aout=.false.\n  outformat=")
+    if tight:
+        assert text.count('epsilon=1.0d-4') == 1
+        text = text.replace('epsilon=1.0d-4','epsilon=1.0d-6')
     if restart:
         return text.replace('nrestart=0','nrestart=1')
     return text.replace('noutput=1','noutput=2').replace('aout=1.1','aout=0.0204,1.1').replace(
@@ -39,7 +44,10 @@ def inspect(prior):
     history = census(log,data['initial_counts'])
     for step in (1,2):
         row = expected['history'][str(step)]
-        assert history[step]['a']==row['a'] and history[step]['bins']=={int(k):v for k,v in row['bins'].items()}
+        assert history[step]['a']==row['a']
+        # Only the original tolerance has a matching no-output control.
+        if not tight:
+            assert history[step]['bins']=={int(k):v for k,v in row['bins'].items()}
     with h5py.File(snap,'r') as f:
         h = f['header'].attrs
         get = lambda name: np.asarray(h[name]).item()
@@ -89,6 +97,17 @@ def replay():
         row, = re.findall(r'Main step=\s*2 mcons=\s*(\S+) econs=\s*(\S+) epot=\s*(\S+) ekin=\s*(\S+)',text)
         return list(map(float,row))
     result = dict(bin_delta=deltas,reference=energy(original),restart=energy(log))
+    if tight:
+        def fine(text):
+            pairs = re.findall(r'==> Level=\s*11 Step=\s*(\d+) Error=\s*([\d.E+-]+)',text)
+            return [(int(k),float(v)) for k,v in pairs]
+        left = fine(original.split('HDF5 output done.',1)[1])
+        right = fine(log)
+        assert len(left)==len(right)>0 and all(0<=v<=1e-6 for _,v in left+right)
+        delta = np.array(deltas)
+        assert not np.any(delta.sum(axis=0))
+        result.update(epsilon=1e-6, continuous_l11=left, resumed_l11=right,
+                      minimum_reassignments=int(abs(delta).sum()//2))
     Path('replay.json').write_text(json.dumps(result,indent=2,allow_nan=False)+'\n')
     assert not np.any(deltas) and result['reference']==result['restart'],result
 
