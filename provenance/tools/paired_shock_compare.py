@@ -93,8 +93,8 @@ def population(x, idx, sizes, vol, r, u, params, speed, dt):
     slab = abs((idx+.5)/sizes-.5) < 3./16.
     assert fsum(vol[slab]) == 3./8.
     assert not np.any(vol <= 0.)
-    np.testing.assert_allclose(vol@states[:, 3], params["exact_U"], atol=1.e-15, rtol=2.e-13)
-    np.testing.assert_allclose(vol@states[:, 0], r, atol=1.e-15, rtol=2.e-13)
+    np.testing.assert_allclose(fsum(vol*states[:, 3]), params["exact_U"], atol=1.e-15, rtol=2.e-13)
+    np.testing.assert_allclose(fsum(vol*states[:, 0]), r, atol=1.e-15, rtol=2.e-13)
     return dict(shock_cells=n*params["shock"], upstream_mach=params["mach"],
                 D=params["D"], s=params["s"], c=params["sound"], cstar=params["cstar"],
                 shock_x=params["shock"], fan_head=params["head"], jump=params["jump"],
