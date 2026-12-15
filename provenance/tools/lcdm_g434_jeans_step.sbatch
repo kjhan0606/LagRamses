@@ -40,7 +40,7 @@ archive=provenance/results/qumond_cosmo_cooling_1607453
 git -C "$repo" archive "$rev" "$archive/inputs.sha256" "$archive/newtonian/effective.nml" | tar -xf -
 python3 -B lcdm_g434_jeans_step.py prepare "$archive" "$base/runs/qumond_cosmo_step_1607453"
 cmp legacy/effective.nml proper/effective.nml
-printf '%s\n' 'z49 periodic gas only, ordinary Newtonian AMR levels 3-5, nstepmax=2' \
+printf '%s\n' 'z49 periodic gas only, ordinary Newtonian AMR levels 3-5, nstepmax=2 courant_factor=0.004' \
     'cooling and UV on, J=4 test, stars, metals, AGN, dust, RT and PIC off' \
     'noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1000000000' \
     'no scheduled outputs, zero expected snapshots/backups, 0 bytes, 1 GiB reserve' \
@@ -63,6 +63,7 @@ for case in legacy proper; do
     sha256sum -c --status inputs.sha256
     (cd "$case"; srun --mpi=pmi2 --ntasks=1 --cpu-bind=cores ./ramses_final3d effective.nml > run.log 2>&1)
     if compgen -G "$case/output_*" >/dev/null || compgen -G "$case/backup_*" >/dev/null; then exit 1; fi
+    if grep -F 'Too many iterations in solve_cooling' "$case/run.log" >&2; then exit 1; fi
     grep -Fq 'Run completed' "$case/run.log"
     if grep -Eiq 'failed to converge|NaN/Inf detected|FATAL:|ERROR:' "$case/run.log"; then exit 1; fi
 done

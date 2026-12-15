@@ -20,7 +20,10 @@ def prepare(root, archive, raw):
     if hashlib.sha256(template).hexdigest()!=NML or hashlib.sha256(manifest).hexdigest()!=MANIFEST:
         raise ValueError("Unexpected cooling fixture")
     body = template.decode().replace(" jeans_ncells=0.", " jeans_ncells=4.")
-    if body.count(" jeans_ncells=4.")!=1:
+    # At CFL 0.4 the legacy case exhausted the 500 cooling iterations
+    # before its first update (1751368). Shorten both hydro steps.
+    body = body.replace(" courant_factor=0.4\n"," courant_factor=0.004\n")
+    if body.count(" courant_factor=0.004\n")!=1 or body.count(" jeans_ncells=4.")!=1:
         raise ValueError("Expected one positive floor")
     expected = {f"ic{k}/ic_{key}" for k in LEVELS for key in ("deltab","refmap","tempb","velbx","velby","velbz")}
     for level in LEVELS:
@@ -47,7 +50,7 @@ def audit(log):
                    "FFTW3 CPU direct Poisson solver enabled","FFT direct solve DONE","eEOS polytropic floor:"):
         if marker not in log:
             raise ValueError("Missing "+marker)
-    if re.search(r"failed to converge|NaN/Inf detected|FATAL:|ERROR:|RAR_QUMOND_EVOLVE",log,re.I):
+    if re.search(r"Too many iterations in solve_cooling|failed to converge|NaN/Inf detected|FATAL:|ERROR:|RAR_QUMOND_EVOLVE",log,re.I):
         raise ValueError("Solver failure or composite evolution")
     conservation = [parse_record(line,("step",),("mcons","econs","epot","ekin","eint"))
                     for line in log.splitlines() if line.lstrip().startswith("Main step=")]

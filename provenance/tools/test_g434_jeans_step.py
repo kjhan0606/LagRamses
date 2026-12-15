@@ -24,7 +24,7 @@ class Step(unittest.TestCase):
         self.assertEqual(output["first_proper_minus_legacy"]["floor_abs_momentum_loss"],-3.)
 
     def test_failures(self):
-        for source,target in (("RAR_JEANS_V1","missing"),(" .02 "," .03 "),("nonfinite_cells=0","nonfinite_cells=1"),
+        for source,target in (("RAR_JEANS_V1","missing"),("Run completed","Too many iterations in solve_cooling Run completed"),(" .02 "," .03 "),("nonfinite_cells=0","nonfinite_cells=1"),
                               ("end=2","end=4"),("mcons=0","mcons=nan"),(" 3 0 .02"," 0 0 .02"),("Run completed","failed to converge")):
             with self.subTest(source=source),self.assertRaises(ValueError):
                 compare(dict(legacy=log(2),proper=log(1).replace(source,target,1)))
@@ -40,5 +40,6 @@ class Step(unittest.TestCase):
             self.assertEqual(len(list(root.glob("ic*/ic_*"))),18)
             body=(root/"legacy/effective.nml").read_text()
             self.assertEqual(body,(root/"proper/effective.nml").read_text())
-            self.assertEqual(body.replace(" jeans_ncells=4."," jeans_ncells=0."),
+            self.assertIn(" courant_factor=0.004\n",body)
+            self.assertEqual(body.replace(" courant_factor=0.004\n"," courant_factor=0.4\n").replace(" jeans_ncells=4."," jeans_ncells=0."),
                              (archive/"newtonian/effective.nml").read_text())
