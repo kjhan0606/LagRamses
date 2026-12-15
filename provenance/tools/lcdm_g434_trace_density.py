@@ -7,18 +7,18 @@ import sys
 import numpy as np
 
 
-def grid(path,redshift):
+def grid(path,redshift,level=12):
     with path.open("rb") as stream:
         start,nx,ny,nz,dx,x,y,z,a,om,ol,h0,ob,end = struct.unpack("<i3i9fi",stream.read(56))
     if start!=48 or end!=48 or min(nx,ny,nz)<=0 or not dx>0:
         raise ValueError("Invalid GRAFIC header")
     np.testing.assert_allclose([a,om,ol,h0,ob,dx],
-                               [1/(redshift+1),.315,.685,67.36,.0493017,25/.6736/4096],rtol=2e-6,atol=0)
+                               [1/(redshift+1),.315,.685,67.36,.0493017,25/.6736/(2**level)],rtol=2e-6,atol=0)
     origin = np.array([x,y,z])/dx
     offset = np.rint(origin).astype(int)
     np.testing.assert_allclose(origin,offset,atol=.001,rtol=0)
     size = nx*ny*4
-    if (np.any(offset<0) or np.any(offset+[nx,ny,nz]>4096)
+    if (np.any(offset<0) or np.any(offset+[nx,ny,nz]>2**level)
             or path.stat().st_size!=56+nz*(size+8)):
         raise ValueError("Invalid GRAFIC footprint")
     data = np.memmap(path,dtype="u1",mode="r")
