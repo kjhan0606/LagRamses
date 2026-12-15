@@ -1,11 +1,29 @@
 import unittest
+import csv
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 import numpy as np
 
-from mhongoose_frames import NORMAL,allowed,threshold,check,cartesian
+from mhongoose_frames import NORMAL,allowed,threshold,check,cartesian,run
 
 
 class Frames(unittest.TestCase):
+    def test_summary_including_subset(self):
+        q = np.ones((2,13,2,11))
+        ok = np.zeros((2,13,11),bool)
+        ok[:,[0,2,4]] = True
+        with TemporaryDirectory() as tmp, patch("mhongoose_frames.FOLDERS",{"toy":["a","b"]}), \
+                patch("mhongoose_frames.input_fields",return_value=(q,2*q,ok)):
+            dst = Path(tmp)/"results"
+            run(dst)
+            with (dst/"summary.csv").open() as fp:
+                records = list(csv.DictReader(fp))
+            self.assertEqual(len(records),12)
+            self.assertEqual({r["range_ml"] for r in records},{"restricted","all"})
+            self.assertTrue(all(r["covered"]==r["common_003"]=="1" for r in records))
+
     def test_per_angle_relaxation(self):
         q = np.ones((1,3,2,11))
         q[:,:,0] += .3*(-1.)**np.arange(11)

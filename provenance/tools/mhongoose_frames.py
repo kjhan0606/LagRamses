@@ -205,8 +205,8 @@ def run(output):
                                  r["galaxy"]==label and r["mesh"]==mesh and
                                  r["map"]==cfg and r["range_ml"]=="all"}
                         for r in rows:
-                            for key in ("common_003","common_005","uniform_003","uniform_005"):
-                                if r[key]=="feasible" and prior[r["middle_arcsec"]][key]!="feasible":
+                            for flag in ("common_003","common_005","uniform_003","uniform_005"):
+                                if r[flag]=="feasible" and prior[r["middle_arcsec"]][flag]!="feasible":
                                     raise ArithmeticError("Nested stellar intervals disagree")
                     summary.append(dict(**key,covered=len(rows),min_bound_dex=best[0],
                                         middle_arcsec=best[1],**counts))
