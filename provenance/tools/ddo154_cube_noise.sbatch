@@ -15,7 +15,7 @@ maps=$project/data/littlethings/ddo154
 out=/gpfs/kjhan/RAR_QUMOND/analysis/ddo154_noise_${SLURM_JOB_ID:?}
 revision=${1:?Pass full revision}
 shift
-[[ $# == 0 || ( $# == 1 && ( $1 == --rings || $1 == --directions ) ) ]]
+[[ $# == 0 || ( $# == 1 && ( $1 == --rings || $1 == --directions || $1 == --matched ) ) ]]
 test "$(git -C "$repo" rev-parse "$revision^{commit}")" = "$revision"
 cmp "$0" <(git -C "$repo" show "$revision:provenance/tools/ddo154_cube_noise.sbatch")
 test "$(df -B1 --output=avail /gpfs/kjhan/RAR_QUMOND | tail -1)" -gt 16777216
@@ -32,7 +32,10 @@ if [[ $# == 1 ]]; then
     done
 fi
 refs=()
-if [[ ${1:-} == --directions ]]; then
+if [[ ${1:-} == --matched ]]; then
+    git -C "$repo" show "$revision:provenance/tools/ddo154_beam_match.py" > ddo154_beam_match.py
+fi
+if [[ ${1:-} == --directions || ${1:-} == --matched ]]; then
     for name in ddo154_response ddo154_noise_direction ngc2403_external_halo ngc2403_cpu512_radial_holdout; do
         git -C "$repo" show "$revision:provenance/tools/$name.py" > "$name.py"
     done

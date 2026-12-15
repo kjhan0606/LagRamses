@@ -100,7 +100,9 @@ if __name__=="__main__":
     parser.add_argument("--headers-only",action="store_true")
     parser.add_argument("--rings",action="store_true")
     parser.add_argument("--directions",action="store_true")
+    parser.add_argument("--matched",action="store_true")
     args = parser.parse_args()
+    args.directions = args.directions or args.matched
     args.rings = args.rings or args.directions
     if args.rings and args.headers_only:
         parser.error("Ring extraction needs cube data")
@@ -109,8 +111,13 @@ if __name__=="__main__":
         info["sidebands"] = run(args.folder,info)
     if args.rings:
         from ddo154_ring_noise import run as measure
-        info["rings"] = measure(args.folder,info)
+        if args.matched:
+            info["rings"],info["matched"] = measure(args.folder,info,matched=True)
+        else:
+            info["rings"] = measure(args.folder,info)
     if args.directions:
         from ddo154_noise_direction import run as directions
         info["directions"] = directions(info["rings"])
+        if args.matched:
+            info["matched"]["directions"] = directions(info["matched"]["common"])
     print(json.dumps(info,indent=2,allow_nan=False))

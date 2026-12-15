@@ -79,7 +79,7 @@ def footprint(folder):
     return common,((r[common]-105)//30).astype(int),np.sin(inc)*x[common]/r[common]
 
 
-def run(folder,metadata):
+def run(folder,metadata,*,matched=False):
     mask,rings,axis = footprint(folder)
     grid = np.array(metadata["velocity_kms"])
     widths = -np.diff(metadata["edges_kms"])
@@ -88,6 +88,23 @@ def run(folder,metadata):
     for f in metadata["files"]:
         with fits.open(folder/f["file"],memmap=True) as hdul:
             planes.append(np.stack([plane[mask] for plane in hdul[0].data[0]]).astype(float))
+            if matched and len(planes)==2:
+                from astropy.wcs import WCS
+                from ddo154_beam_match import matching_kernel, extract
+                matrix = WCS(hdul[0].header).celestial.pixel_scale_matrix
+                kernel, details = matching_kernel(f["beam_deg"], metadata["files"][0]["beam_deg"], matrix)
+                smoothed = extract(hdul[0].data[0], mask, kernel)
+    def pair(a,b):
+        return compare([a,b],rings,axis,grid,widths,sides)
+    native = pair(*planes)
+    if matched:
+        return native, dict(beam=details, common=pair(planes[0],smoothed),
+                            smoothing=compare([planes[1],smoothed],rings,axis,grid,widths,sides,
+                                              order=("robust","robust_smoothed")))
+    return native
+
+
+def compare(planes,rings,axis,grid,widths,sides,order=("natural","robust")):
     out = []
     for half_width in (65.,80.):
         ids = np.flatnonzero(abs(grid-375.)<=half_width)
@@ -106,6 +123,6 @@ def run(folder,metadata):
                         systemic_kms=[float(sol[0][0]+375.) for sol in fits_by_map],
                         rotation_kms=[abs(sol[0][1:]).tolist() for sol in fits_by_map],
                         sidebands=results))
-    return dict(order=["natural","robust"],radii_arcsec=list(range(120,301,30)),
+    return dict(order=list(order),radii_arcsec=list(range(120,301,30)),
                 pixels=np.bincount(rings).tolist(),windows=out,
                 scope="Fixed footprint and geometry. Linearized additive channel noise only.")

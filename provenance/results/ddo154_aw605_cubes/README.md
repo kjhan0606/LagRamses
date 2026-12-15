@@ -236,3 +236,31 @@ uses the full 14 by 14 covariance. The transferred pressure profile
 is a sensitivity test. It omits pressure uncertainty, changes in gas
 dispersion with weighting, and differences in beam response. Neither
 margin is a likelihood ratio or a test against fitted halo families.
+
+### Common restoring beam
+
+The optional --matched mode includes --directions and repeats the
+comparison at the natural restoring beam. Request 4 GiB. Keep the
+native pair in rings and directions. The matched object contains
+the Gaussian kernel metadata, the common pair (natural and smoothed
+robust), the corresponding directions, and the smoothing pair
+(native and smoothed robust). The latter pair isolates the change
+within one cube. Each pair retains the cross covariance in its own
+14-speed matrix. These are overlapping measurements.
+
+The [beam matcher](../../tools/ddo154_beam_match.py) subtracts the
+robust Gaussian covariance from the natural covariance in east and
+north coordinates. It uses both position angles, maps the difference
+through the inverse celestial pixel matrix and verifies the sampled
+kernel moments. The tangent-plane pixel matrix is held constant.
+Scale Jy per beam by the target to source beam area ratio after
+unit-sum smoothing. Filter signal and sideband channels separately
+before applying the unchanged common mask. No smoothed cube is saved.
+
+Compare the signs and magnitudes of native and common margins for
+the same window, pressure choice, metric and model pair. If their
+orderings differ, the comparison is sensitive to angular resolution.
+A residual difference can include sampling of spatial frequencies,
+deconvolution residuals, masking and correlated noise. Equal Gaussian
+restoring beams do not ensure identical interferometric response.
+Neither stellar nor gas mass models are recomputed in this test.
