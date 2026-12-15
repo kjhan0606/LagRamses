@@ -36,7 +36,7 @@ def ledger(log, n, limited):
                        for s in range(n)])
     entry = np.array([[records[s,l,0] for l in (4,5)] for s in range(n+1)])
     # Sum the two disjoint leaf sets before differencing the conserved fields.
-    total = phases[:,:,:7].sum(2)
+    total = phases[..., :7].sum(2)
     begin = entry[:,:,:7].sum(1)
     changes = np.diff(np.concatenate((total,begin[1:,None]),axis=1),axis=1)
     flux = changes[:,1]
