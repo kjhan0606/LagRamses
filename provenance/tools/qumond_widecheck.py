@@ -27,7 +27,15 @@ def read(root,wide):
     assert len(np.unique(pos,axis=0))==len(pos)==(11520 if wide else 8000)
     print('wide',wide,status,'completed',done,flush=True)
     steps=[]
-    for j,file in enumerate(sorted(path.glob('gravity_kicks_*.tsv'))):
+    files=sorted(path.glob('gravity_kicks_*.tsv'))
+    count=8
+    if status=='executed' and len(files)==count+1:
+        last=files.pop()
+        assert last.name==f'gravity_kicks_{count:05d}.tsv'
+        with files[0].open('rb') as f:
+            header=f.readline()
+        assert header.startswith(b'# phase cell level ') and last.read_bytes()==header
+    for j,file in enumerate(files):
         assert file.name==f'gravity_kicks_{j:05d}.tsv'
         a=np.loadtxt(file)
         a=a[a[:,0]==0]

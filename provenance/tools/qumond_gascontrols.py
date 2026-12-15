@@ -26,6 +26,12 @@ for root,name,count in ((original,'original',8),(half,'half',16),(flat,'flat',8)
                     ('RAR_QUMOND_EVOLVE_END_V1','*** DIAG','Run completed')))
     completed=log.count('RAR_QUMOND_EVOLVE_END_V1')
     files=sorted(path.glob('gravity_kicks_*.tsv'))
+    if status=='executed' and len(files)==count+1:
+        last=files.pop()
+        assert last.name==f'gravity_kicks_{count:05d}.tsv'
+        with files[0].open('rb') as f:
+            header=f.readline()
+        assert header.startswith(b'# phase cell level ') and last.read_bytes()==header
     assert len(files) in (completed,completed+1) and 0<len(files)<=count
     if status=='executed':
         assert completed==count and '*** DIAG' not in log and 'Run completed' in log
