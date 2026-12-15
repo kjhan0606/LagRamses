@@ -360,7 +360,7 @@ def common_drift(offset,change):
                 fractions=x.tolist(),signed_gaps=signed.tolist(),dual_weights=weights.tolist())
 
 
-def joint_pressure(group,obs):
+def joint_pressure(group,obs,r,weights):
     """A single interpolation of log squared speeds for all grids and error choices."""
     vr,vc = (np.asarray(obs[key]["speed_kms"]) for key in ("rotation_fixed_cov","circular"))
     if len(group)!=4 or vr.shape!=(7,) or vc.shape!=(7,) or np.min([vr,vc])<=0:
@@ -386,6 +386,12 @@ def joint_pressure(group,obs):
             raise ValueError("Missing or duplicate pressure comparison")
         record = dict(height_kpc=group[0]["height_kpc"],anchor=anchor,variant=variant,
                       grid_covariance=tags,rotation_gap2=b,change_by_ring=np.asarray(m).tolist())
+        components = [shape_components(r,weights,obs["circular"]["cov_dex2"][label],q,n,vr,vc)
+                      for q,n,label in zip(qs,ns,labels)]
+        record["components"] = components
+        for name,expected in (("rotation_gap2",b),("change_by_ring",m)):
+            recovered = [np.sum([part[name] for part in row.values()],axis=0) for row in components]
+            np.testing.assert_allclose(recovered,expected,atol=1.e-9,rtol=1.e-9)
         for sign,model in ((1,"qumond"),(-1,"nfw")):
             result = common_drift(sign*np.asarray(b),sign*np.asarray(m))
             v = vr*(vc/vr)**np.asarray(result["fractions"])
@@ -393,7 +399,11 @@ def joint_pressure(group,obs):
             check = [sign*(distances(n,data)[label]**2-distances(q,data)[label]**2)
                      for q,n,label in zip(qs,ns,labels)]
             np.testing.assert_allclose(check,result["signed_gaps"],atol=1.e-9,rtol=1.e-9)
-            record[model] = dict(speed_kms=v.tolist(),**result)
+            split = [{key:float(part["rotation_gap2"]+np.dot(part["change_by_ring"],result["fractions"]))
+                      for key,part in row.items()} for row in components]
+            np.testing.assert_allclose([sum(row.values()) for row in split],sign*np.asarray(check),
+                                       atol=1.e-9,rtol=1.e-9)
+            record[model] = dict(speed_kms=v.tolist(),components_nfw_minus_qumond=split,**result)
         report.append(record)
     return report
 
@@ -425,5 +435,44 @@ def archived_pressure(r,profile,anchors,grids):
             group.append(dict(height_kpc=h,box_kpc=box,mesh=mesh,radial=models,
                               pressure_paths=influence(r,models,obs)))
         report["settings"].extend(group)
-        report["joint_pressure"].extend(joint_pressure(group,obs))
+        report["joint_pressure"].extend(joint_pressure(group,obs,r,profile["weights"]))
     return report
+
+
+def shape_components(r,weights,cov,q,n,vr,vc):
+    """Orthogonal contributions to the signed shape gap and its pressure response."""
+    r,w,c,q,n,vr,vc = (np.asarray(x,float) for x in (r,weights,cov,q,n,vr,vc))
+    if (r.shape!=(7,) or w.shape!=(2,7) or c.shape!=(7,7) or np.any(np.diff(r)<=0)
+            or not np.isfinite([r,q,n,vr,vc]).all() or np.min([r,q,n,vr,vc])<=0
+            or not np.isfinite(w).all() or not np.isfinite(c).all()):
+        raise ValueError("Invalid ring components")
+    x = np.log10(r)
+    x = (x-x.mean())/x.std()
+    poly = np.column_stack((np.ones(7),x,x*x))
+    np.testing.assert_allclose(w@poly,0.,atol=1.e-11)
+    np.testing.assert_allclose(c,c.T,atol=0.,rtol=1.e-12)
+    chol = np.linalg.cholesky(c)
+    whiten = np.linalg.solve(chol,np.eye(7))
+    # W annihilates quadratics, so W L is orthogonal to L^-1 poly.
+    basis = np.column_stack((whiten@poly,(w@chol).T))
+    if np.linalg.matrix_rank(basis)!=5:
+        raise ValueError("Dependent ring contrasts")
+    rotation = np.linalg.qr(basis,mode="complete")[0].T@whiten
+    parts = {}
+    for name,block in (("tilt",rotation[1:2]),("curvature",rotation[2:3]),
+                       ("bends",rotation[3:5]),("remainder",rotation[5:])):
+        def loss(v,model):
+            return float(np.linalg.norm(block@(2*np.log10(v/model)))**2)
+        start = loss(vr,n)-loss(vr,q)
+        end = loss(vc,n)-loss(vc,q)
+        change = (2*(block.T@(block@(2*np.log10(q/n)))))*(2*np.log10(vc/vr))
+        np.testing.assert_allclose(change.sum(),end-start,atol=1.e-9,rtol=1.e-9)
+        parts[name] = dict(rotation_gap2=start,circular_gap2=end,change_by_ring=change.tolist())
+    # Direct contrast likelihood retains the off-diagonal covariance of shared rings.
+    def contrast_loss(v,model):
+        residual = w@(2*np.log10(v/model))
+        return residual@np.linalg.solve(w@c@w.T,residual)
+    for field,v in (("rotation_gap2",vr),("circular_gap2",vc)):
+        np.testing.assert_allclose(parts["bends"][field],contrast_loss(v,n)-contrast_loss(v,q),
+                                   atol=1.e-9,rtol=1.e-9)
+    return parts

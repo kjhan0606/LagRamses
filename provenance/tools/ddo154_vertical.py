@@ -164,7 +164,7 @@ def main(column=False,balance=False,pressure_only=False):
             group = [row for row in results if row["height_kpc"]==h]
             if [(row["box_kpc"],row["mesh"]) for row in group]!=list(GRIDS):
                 raise ValueError("Incomplete vertical grid comparison")
-            report["joint_pressure"].extend(radial.joint_pressure(group,profile["observations"]))
+            report["joint_pressure"].extend(radial.joint_pressure(group,profile["observations"],r,profile["weights"]))
             columns = [row["spherical_column"] for row in group]
             for cell in sorted({row["cell_kpc"] for row in group}):
                 z,weights = quadrature(h,cell)

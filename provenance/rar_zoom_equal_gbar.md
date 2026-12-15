@@ -1842,3 +1842,31 @@ beyond tolerance shows attainability. A negative upper bound excludes
 simultaneous preference in the box. Near ties remain unresolved.
 The two optimizations may use different profiles. The eight constraints
 share data and carry no significance or model probabilities.
+
+### Which components change the observed shape ordering?
+
+For each nominal halo and covariance in joint_pressure, use the archived
+two balanced contrasts W without selecting new rings. The signed gap
+is always squared NFW distance minus squared QUMOND distance in the
+component tables, including the profile optimized in favour of NFW.
+Positive terms favour QUMOND. Opposing contributions can cancel, so
+fractions of the net gap are unstable near a tie.
+
+Let L be the Cholesky factor of the log acceleration covariance and x
+the standardized log radius. Orthogonalize the whitened columns for
+1, x and x² in that order. The two rows of W L annihilate these columns
+because W annihilates all three unwhitened polynomials. Project out
+the constant and retain the tilt, incremental curvature, two-dimensional
+bend space and two-dimensional remainder. The remainder can contain
+other local structure. These components use the same fixed halo.
+None corresponds to a separate fit of its mass or concentration.
+
+Each block A acts on log squared speed residuals after whitening has
+been included in A. The common radius term cancels. The block contributes
+the difference of squared norms for the two models. Its coefficient for
+the log correction in each ring is the matching element of
+2 Aᵀ A log10(V_Q² / V_NFW²). The four block contributions must recover
+the full shape gap and every ring coefficient. Check the bends separately
+with covariance W C Wᵀ. The optimized profiles target the full shape
+ordering, so their component values describe that same shared profile.
+They do not optimize the bend ordering or assign independent probabilities.

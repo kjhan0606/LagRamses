@@ -247,6 +247,10 @@ class GridSphere(unittest.TestCase):
         self.assertLessEqual(out["minimum_additional_error_lower_v2"],out["minimum_additional_error_upper_v2"])
 
 
+def synthetic_weights(r):
+    return np.linalg.qr(np.vander(np.log10(r),3),mode="complete")[0][:,3:5].T
+
+
 class CommonDriftTest(unittest.TestCase):
     def test_incompatible_individual_choices(self):
         from ddo154_column import common_drift
@@ -276,14 +280,14 @@ class CommonDriftTest(unittest.TestCase):
             models = dict(qumond=model(vc*(1+.03*i)),halo=model(vr))
             group.append(dict(radial=models,box_kpc=64,mesh=128*2**i,height_kpc=.2,
                               pressure_paths=influence(r,models,obs)))
-        result, = joint_pressure(group,obs)
+        result, = joint_pressure(group,obs,r,synthetic_weights(r))
         json.dumps(result,allow_nan=False)
         for key in ("qumond","nfw"):
             self.assertEqual(result[key]["status"],"attainable")
             self.assertEqual(len(result[key]["signed_gaps"]),8)
             self.assertTrue(np.all(np.array(result[key]["signed_gaps"])>0))
         with self.assertRaisesRegex(ValueError,"duplicate"):
-            joint_pressure([group[0]]*4,obs)
+            joint_pressure([group[0]]*4,obs,r,synthetic_weights(r))
 
     def test_archive_replay(self):
         from ddo154_column import archived_pressure
@@ -297,7 +301,7 @@ class CommonDriftTest(unittest.TestCase):
         scores = {k:{"halo":{label:dict(free_scale=dict(qumond=distances(q,o)[label],
                      nominal_nfw=distances(n,o)[label])) for label in cov}} for k,o in obs.items()}
         grids = [(64,256),(64,512),(64,1024),(128,1024)]
-        profile = dict(observations=obs,scored_indices=list(range(7)),settings=[
+        profile = dict(weights=synthetic_weights(r),observations=obs,scored_indices=list(range(7)),settings=[
             dict(height_kpc=h,box_kpc=box,mesh=mesh,baryon_kms=b,qumond_kms=q,scores=scores)
             for h in (.2,.65) for box,mesh in grids])
         anchors = dict(halo=[dict(stellar_offset_dex=0,concentration_offset_dex=0)])
@@ -307,3 +311,37 @@ class CommonDriftTest(unittest.TestCase):
             scores["circular"]["halo"]["a"]["free_scale"]["qumond"] += .01
             with self.assertRaises(AssertionError):
                 archived_pressure(r,profile,anchors,grids)
+
+
+class PressureComponentTest(unittest.TestCase):
+    def test_linear_drift_and_mixed_contrasts(self):
+        from ddo154_column import shape_components
+        r = np.arange(2.,9.)
+        w = synthetic_weights(r)
+        cov = .01*np.exp(-abs(r[:,None]-r[None,:]))
+        q = 24+3*r
+        n = 33+r+np.sin(r)
+        vc = q*r**.08
+        parts = shape_components(r,w,cov,q,n,q,vc)
+        for key in ("curvature","bends","remainder"):
+            self.assertAlmostEqual(parts[key]["rotation_gap2"],parts[key]["circular_gap2"])
+        self.assertGreater(abs(parts["tilt"]["rotation_gap2"]-parts["tilt"]["circular_gap2"]),.01)
+        rotated = shape_components(r,np.array([[1,2],[3,4]])@w,cov,q,n,q,vc)
+        for key in parts:
+            np.testing.assert_allclose(rotated[key]["change_by_ring"],parts[key]["change_by_ring"],atol=1.e-11)
+        with self.assertRaisesRegex(ValueError,"Dependent"):
+            shape_components(r,w[[0,0]],cov,q,n,q,vc)
+
+    def test_pure_bend_reversal(self):
+        from ddo154_column import shape_components
+        r = np.arange(2.,9.)
+        w = synthetic_weights(r)
+        cov = .01*np.exp(-abs(r[:,None]-r[None,:]))
+        n = 28+2*r
+        q = n*10**(cov@w[0])
+        parts = shape_components(r,w,cov,q,n,n,q)
+        for key in ("tilt","curvature","remainder"):
+            self.assertAlmostEqual(parts[key]["rotation_gap2"],0.)
+            self.assertAlmostEqual(parts[key]["circular_gap2"],0.)
+        self.assertLess(parts["bends"]["rotation_gap2"],0.)
+        self.assertGreater(parts["bends"]["circular_gap2"],0.)
