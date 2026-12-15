@@ -1,0 +1,43 @@
+--- /gpfs/kjhan/RAR_QUMOND/builds/paired_mesh_1758414/source/patch/lagRamses/amr_step.jaehyun.f90	2026-12-16 01:39:16.965438916 +0900
++++ source/patch/lagRamses/amr_step.jaehyun.f90	2026-12-16 01:58:40.289510000 +0900
+@@ -333,10 +333,10 @@
+        use ieee_arithmetic, only: ieee_is_finite
+        integer :: lev,ig,g,j,idx,axis,xyz(3),w,u,cover(0:15,0:15,0:15)
+        real(dp) :: avg(0:15,0:15,0:15),r,ei,rmin,rmax,emin,emax,sl,st,sd,sv,snh,st2
+-       if(ncpu/=1.or.levelmin/=5.or.nlevelmax/=6.or.ndim/=3.or.nvar/=18.or.boxlen/=1d0) &
++       if(ncpu/=1.or.levelmin<4.or.levelmin>5.or.nlevelmax/=levelmin+1.or.ndim/=3.or.nvar/=18.or.boxlen/=1d0) &
+             error stop 'unexpected growth fixture'
+        avg=0d0;cover=0;rmin=huge(1d0);rmax=0d0;emin=huge(1d0);emax=0d0
+-       do lev=5,6
++       do lev=levelmin,nlevelmax
+           w=8**(6-lev)
+           do ig=1,active(lev)%ngrid
+              g=active(lev)%igrid(ig)
+@@ -706,6 +706,18 @@
+ !    call MPI_BARRIER(MPI_COMM_WORLD,mpi_err)
+      if(bimond_twin_matter)bimond_epot_before=epot_tot
+      call force_fine(ilevel,icount)
++     block
++       integer :: ig,g,j,id
++       if(gravity_type/=1.or.any(gravity_params(1:3)/=0d0).or.pic.or.use_mond)error stop 'shear guard'
++       do ig=1,active(ilevel)%ngrid
++          g=active(ilevel)%igrid(ig)
++          do j=1,8
++             id=ICELL_OF(g,j)
++             if(any(f(id,1:3)/=0d0))error stop 'nonzero shear force'
++          enddo
++       enddo
++       write(*,'(a,3(1x,i0))') 'RAR_SHEAR_ZERO',nstep_coarse,ilevel,8*active(ilevel)%ngrid
++     end block
+      if(pic.and.nstep_coarse==0)then
+         block
+           integer :: u,ig,g,j,idx,axis,xyz(3)
+@@ -1492,7 +1504,7 @@
+                 xyz(axis)=nint(xg(g,axis)*2**lev)-1+ibits(j-1,axis-1,1)
+              enddo
+              key=xyz(1)+2**lev*(xyz(2)+2**lev*xyz(3))
+-             write(unit)real(nstep_coarse,dp),real(lev,dp),real(key,dp),cell(1),therm
++             write(unit)real(nstep_coarse,dp),real(lev,dp),real(key,dp),cell(1),therm,cell(2:4)
+           endif
+        enddo
+     enddo

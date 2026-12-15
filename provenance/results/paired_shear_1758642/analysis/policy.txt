@@ -1,0 +1,1 @@
+Read-only shear histories. No simulations or dumps. Budget 128 MiB.
