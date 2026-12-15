@@ -32,7 +32,7 @@ def stage(root,parent,template):
         print(nml.resolve(),f"initial_gas={mass[0]:.16g} initial_cdm={cold:.16g}")
 
 
-def log_check(log,branch,*,steps=1):
+def log_check(log,branch,*,steps=1,base=4):
     if re.search(r"failed to converge|NaN/Inf detected|NaN detected|FATAL:|ERROR:|Aborting|GRID_GROW|"
                  r"Floating point exception|QUMOND composite publication failed|RAR_AMR_MAP\] source=density",log,re.I):
         raise ValueError("Runtime or solver failure")
@@ -41,7 +41,7 @@ def log_check(log,branch,*,steps=1):
         if marker not in log:
             raise ValueError("Missing "+marker)
     floors = re.findall(r"\[RAR_IC_DENSITY\] level=(\d+).*?active_floored=(\d+) leaf_floored=(\d+)",log)
-    if not {"4","5"}.issubset({x[0] for x in floors}) or any(int(a)+int(b) for _,a,b in floors):
+    if not {str(base),str(base+1)}.issubset({x[0] for x in floors}) or any(int(a)+int(b) for _,a,b in floors):
         raise ValueError("Missing density checks or floored cells")
     if "NaN_CHK" not in log:
         raise ValueError("Missing NaN checks")

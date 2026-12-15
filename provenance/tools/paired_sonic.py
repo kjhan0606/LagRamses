@@ -7,7 +7,12 @@ import numpy as np
 import paired_growth as growth
 
 
-def ledger(log, n, limited):
+def ledger(log, n, limited, *, base=4):
+    if base not in (4,5):
+        raise ValueError("Unsupported AMR pair")
+    levels = (base,base+1)
+    factor = 8**(base-4)
+    counts = {base:4032*factor,base+1:512*factor}
     records = {}
     hits = trials = 0
     for line in log.splitlines():
@@ -22,19 +27,19 @@ def ledger(log, n, limited):
             step, lev, phase, cells = map(int, tok[1:5])
             v = np.array(tok[5:], float)
             key = step, lev, phase
-            if (key in records or lev not in (4, 5) or cells != {4:4032, 5:512}[lev]
+            if (key in records or lev not in levels or cells != counts[lev]
                     or v.shape != (9,) or not np.isfinite(v).all()
                     or min(v[0], v[4], v[5], v[6], v[7]) <= 0 or v[8] < v[7]):
                 raise ValueError("Invalid phase or thermal sign")
             records[key] = v
     # At the terminal call both buffers are prepared, without a transport step.
-    expected = {(s, l, p) for s in range(n+1) for l in (4, 5)
+    expected = {(s, l, p) for s in range(n+1) for l in levels
                 for p in range(5 if s<n else 2)}
-    if set(records) != expected or trials != (n*4608 if limited else 0):
+    if set(records) != expected or trials != (n*4608*factor if limited else 0):
         raise ValueError(f"Incomplete stages or counts {trials} for {n}")
-    phases = np.array([[[records[s,l,p] for l in (4,5)] for p in range(5)]
+    phases = np.array([[[records[s,l,p] for l in levels] for p in range(5)]
                        for s in range(n)])
-    entry = np.array([[records[s,l,0] for l in (4,5)] for s in range(n+1)])
+    entry = np.array([[records[s,l,0] for l in levels] for s in range(n+1)])
     # Sum the two disjoint leaf sets before differencing the conserved fields.
     total = phases[..., :7].sum(2)
     begin = entry[:,:,:7].sum(1)
@@ -61,24 +66,24 @@ def ledger(log, n, limited):
     return stat, entry
 
 
-def leaf_keys(lev):
+def leaf_keys(lev,base=4):
     m = 2**lev
     keys = np.arange(m**3)
     central = np.logical_and.reduce([((keys//d)%m >= 3*m//8) &
                                      ((keys//d)%m < 5*m//8) for d in (1,m,m*m)])
-    return keys[central if lev == 5 else ~central]
+    return keys[central if lev == base+1 else ~central]
 
 
-def entropy(raw, n, entry):
-    if raw.shape!=(9088,5) or not np.isfinite(raw).all() or raw[:,3:].min()<=0:
+def entropy(raw, n, entry, *, base=4):
+    if raw.shape!=(9088*8**(base-4),5) or not np.isfinite(raw).all() or raw[:,3:].min()<=0:
         raise ValueError("Invalid entropy history")
     parts = []
-    for j,lev in enumerate((4,5)):
+    for j,lev in enumerate((base,base+1)):
         pair = []
         for s in (0,n):
             a = raw[(raw[:,0]==s)&(raw[:,1]==lev)]
             a = a[np.argsort(a[:,2])]
-            np.testing.assert_array_equal(a[:,2],leaf_keys(lev))
+            np.testing.assert_array_equal(a[:,2],leaf_keys(lev,base))
             rho, u = a[:,3:].T
             np.testing.assert_allclose([rho.sum()/8**lev, u.sum()/8**lev, u.min(), u.max()],
                                        entry[s,j,[0,5,7,8]],rtol=2.e-12,atol=0.)
@@ -87,8 +92,14 @@ def entropy(raw, n, entry):
     # A coarse leaf covers eight finest lattice sites.
     ratio = np.r_[np.repeat(parts[0],8),parts[1]]
     quant = np.quantile(ratio,[0,.01,.5,.99,1])
+    m = 2**base
+    keys = leaf_keys(base,base)
+    region = np.logical_and.reduce([(keys//s)%m//(m//16)==i
+                                    for s,i in zip((1,m,m*m),(2,3,6))])
+    if region.sum()!=8**(base-4):
+        raise ValueError("Bad coverage of the original failed cell")
     return dict(K_ratio_min_p01_median_p99_max=quant.tolist(),
-                K_ratio_failed_cell=parts[0][np.flatnonzero(leaf_keys(4)==1586)[0]],
+                K_ratio_failed_cell=np.mean(parts[0][region]),
                 volume_fraction_K_outside_10pct=np.mean(abs(ratio-1)>.1))
 
 

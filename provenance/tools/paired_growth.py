@@ -41,9 +41,9 @@ def projection(f, seed):
     return float(np.vdot(seed,f).real/np.vdot(seed,seed).real)
 
 
-def diagnostic(log, a, time, branch, dt):
+def diagnostic(log, a, time, branch, dt, *, base=4):
     n = len(a)-1
-    log_check(log,branch,steps=n)
+    log_check(log,branch,steps=n,base=base)
     if "*** DIAG" in log:
         raise ValueError("Hydro diagnostic failed")
     if branch=="lcdm":
@@ -58,7 +58,7 @@ def diagnostic(log, a, time, branch, dt):
         raise ValueError("Missing composite fields")
     np.testing.assert_array_equal(pubs[:,0],np.r_[0,np.arange(n)])
     np.testing.assert_allclose(pubs[:,1],time,atol=1.e-11,rtol=0)
-    if (np.any(pubs[:,2]!=4544) or np.any(abs(pubs[:,5:7])>1.e-9)
+    if (np.any(pubs[:,2]!=4544*8**(base-4)) or np.any(abs(pubs[:,5:7])>1.e-9)
             or np.any(abs(pubs[:,7])>1.e-12) or np.any(pubs[:,9]<=0)):
         raise ValueError("Composite solver accuracy")
     factor = float(np.float32(25/.6736))*float(np.float32(67.36))**2*1.e8/(3.08e24*a**3)
@@ -66,7 +66,22 @@ def diagnostic(log, a, time, branch, dt):
                 initial_final_accel_ms2=(pubs[:,9]*factor)[[0,-1]].tolist())
 
 
-def load(folder,branch,n,dt):
+def restrict_initial(ic, base):
+    """Average leaf densities onto the common 16^3 output grid."""
+    if base not in (4,5):
+        raise ValueError("Unsupported AMR pair")
+    m = 2**base
+    n = m//4
+    active = slice(3*m//8,5*m//8)
+    sub = slice(3*m//4,5*m//4)
+    initial = ic[base].copy()
+    fine = ic[base+1][sub,sub,sub]
+    initial[active,active,active] = fine.reshape(n,2,n,2,n,2).mean(axis=(1,3,5))
+    r = m//16
+    return initial.reshape(16,r,16,r,16,r).mean(axis=(1,3,5))
+
+
+def load(folder,branch,n,dt,*,base=4,targets=None):
     run=folder/"run"
     if any(list(run.glob(p)) for p in ("output_*","backup_*","*.h5")):
         raise ValueError("Unexpected dump")
@@ -78,8 +93,8 @@ def load(folder,branch,n,dt):
     if np.any(np.diff(raw[:,1:4],axis=0)<=0):
         raise ValueError("Nonmonotone clock")
     log=(run/"run.log").read_text()
-    state=diagnostic(log,a,time,branch,dt)
-    ledger=verify(log,folder,branch,steps=n)
+    state=diagnostic(log,a,time,branch,dt,base=base)
+    ledger=verify(log,folder,branch,steps=n,base=base)
     expected=ledger["reference"][0]
     begins=ledger["records"][::2]
     np.testing.assert_allclose(a,[r["a"] for r in begins],atol=5.e-16,rtol=0.)
@@ -88,10 +103,8 @@ def load(folder,branch,n,dt):
     np.testing.assert_allclose(masses,[r["gas"][0] for r in begins],atol=2.e-13,rtol=0.)
     np.testing.assert_allclose(masses,expected,atol=0.,rtol=2.e-12)
     ic={}
-    reference(folder,branch,leaf_density=ic)
-    initial=ic[4].copy()
-    fine=ic[5][12:20,12:20,12:20]
-    initial[6:10,6:10,6:10]=fine.reshape(4,2,4,2,4,2).mean(axis=(1,3,5))
+    reference(folder,branch,leaf_density=ic,base=base)
+    initial=restrict_initial(ic,base)
     np.testing.assert_allclose(rho[0],initial,rtol=2.e-12,atol=0.)
     delta=rho/masses[:,None,None,None]-1.
     t2=raw[:,6:8]*raw[:,8:9]
@@ -103,7 +116,7 @@ def load(folder,branch,n,dt):
     omega=.315 if branch=="lcdm" else .0493017
     values={49.:modes(delta[0])}
     state["epochs"]={}
-    for z in TARGETS:
+    for z in (TARGETS if targets is None else targets):
         target=1/(1+z)
         field,j,w=at(a,delta,target)
         values[z]=modes(field)

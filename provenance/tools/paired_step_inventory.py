@@ -1,4 +1,4 @@
-"""One-rank z49 diagnostic for the fixed 16/32 adiabatic parent pair."""
+"""One-rank z49 diagnostic for the fixed 16/32 or 32/64 adiabatic parent pair."""
 import json
 from pathlib import Path
 import re
@@ -40,12 +40,14 @@ def settings(template,branch):
     return "\n".join(out)+"\n"
 
 
-def reference(folder,branch,*,leaf_density=None):
+def reference(folder,branch,*,leaf_density=None,base=4):
     """Integrate original GRAFIC records over leaves before any gas kicks."""
     omega = {"lcdm":.315,"qumond":.0493017,"newtonian":.0493017}[branch]
     total = np.zeros(4)
     absolute = np.zeros(4)
-    for lev in (4,5):
+    if base not in (4,5):
+        raise ValueError("Unsupported AMR pair")
+    for lev in (base,base+1):
         n = 2**lev
         header = np.float32([25/.6736/n,0,0,0,.02,omega,1-omega,67.36,.0493017]).astype(float)
         def read(key):
@@ -64,8 +66,8 @@ def reference(folder,branch,*,leaf_density=None):
         i = n//8
         inside[3*i:5*i,3*i:5*i,3*i:5*i] = True
         mask = read("refmap")
-        np.testing.assert_array_equal(mask,inside if lev==4 else np.zeros_like(inside))
-        use = ~inside if lev==4 else inside
+        np.testing.assert_array_equal(mask,inside if lev==base else np.zeros_like(inside))
+        use = ~inside if lev==base else inside
         delta = read("deltab")
         if delta.min()<=-.9:
             raise ValueError("Unexpected density floor")
@@ -104,8 +106,9 @@ def initial_gas_pair(folder,q,n):
     return dict(density_by_level=result,identical_newtonian_potential=True)
 
 
-def verify(log,folder,branch,*,steps=1):
-    expected,budget,cold = reference(folder,branch)
+def verify(log,folder,branch,*,steps=1,base=4):
+    expected,budget,cold = reference(folder,branch,base=base)
+    factor = 8**(base-4)
     # The last pass starts, then update_time stops before its endpoint.
     if steps<1:
         raise ValueError("Expected at least one complete step")
@@ -125,9 +128,9 @@ def verify(log,folder,branch,*,steps=1):
         leaves,count,mass = values[18:21]
         # merge_tree_fine attaches fine particle lists to parents without
         # clearing the child list. The ledger counts repeated visits separately.
-        # In this fixed two-level fixture there are exactly 8^3 fine particles.
-        expected_visits=512 if branch=="lcdm" and records else 0
-        if (leaves!=4544 or count!=(4544 if branch=="lcdm" else 0)
+        # In this fixed two-level fixture the central patch holds one particle per fine leaf initially.
+        expected_visits=512*factor if branch=="lcdm" and records else 0
+        if (leaves!=4544*factor or count!=(4544*factor if branch=="lcdm" else 0)
                 or values[26]!=expected_visits or np.any(values[21:26]!=0) or np.any(values[27:]!=0)):
             raise ValueError("Incorrect leaf count, particle family or tree integrity")
         np.testing.assert_allclose(mass,cold,atol=0,rtol=2.e-12)
