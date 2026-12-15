@@ -1,0 +1,5 @@
+tested 46 fixed 0 wide 4
+{'id': 66, 'name': 'Circinus Galaxy', 'inc_deg': '47', 'rhi': 1460, 'major': 123.8736, 'minor': 106.8129, 'deprojected': 181.6332, 'fixed_resolution': 0, 'spacing': 192, 'wide_count': 55, 'wide_mids': '392 408 424 440 456 472 488 504 520 536 552 568 584 600 616 632 648 664 680 696 712 728 744 760 776 792 808 824 840 856 872 888 904 920 936 952 968 984 1000 1016 1032 1048 1064 1080 1096 1112 1128 1144 1160 1176 1192 1208 1224 1240 1256'}
+{'id': 30, 'name': 'ESO 215-G?009', 'inc_deg': '24', 'rhi': 318, 'major': 47.1938, 'minor': 41.3338, 'deprojected': 51.6601, 'fixed_resolution': 0, 'spacing': 64, 'wide_count': 8, 'wide_mids': '136 152 168 184 200 216 232 248'}
+{'id': 31, 'name': 'NGC 3621', 'inc_deg': '75', 'rhi': 999, 'major': 74.5711, 'minor': 43.1824, 'deprojected': 288.1205, 'fixed_resolution': 0, 'spacing': 304, 'wide_count': 5, 'wide_mids': '616 632 648 664 680'}
+{'id': 75, 'name': 'IC 4662', 'inc_deg': '35', 'rhi': 304, 'major': 69.7627, 'minor': 61.8195, 'deprojected': 85.1646, 'fixed_resolution': 0, 'spacing': 96, 'wide_count': 1, 'wide_mids': '200'}
