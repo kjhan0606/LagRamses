@@ -1,0 +1,7 @@
+# DDO 52 mean radial force under gas rotations
+
+Grammar 1753906 recovered all 4096-angle baryon and QUMOND median bends from [the dense experiment](../ddo52_dense_symmetry_1753857/README.md) to 1e-12 dex. The [radial profiles](radial.csv) use mean inward acceleration. At fixed radius and gas mass a linear gravity solver respecting quarter turns preserves the mean exactly for the rotated average. Across all twelve rings and eight changes the maximum measured relative Newtonian shift was 2.0e-15. Both fixed halo controls and the empirical RAR of the mean baryon field preserved curvature within 1e-12 dex.
+
+For all eight changes the QUMOND mean curvature increased by 0.581 to 1.752 mdex. The maximum absolute change in the shift from 2048 to 4096 angles was below 0.000040 mdex. The median-based residual shifts span −1.978 to +4.737 mdex. [Mean and median comparison](mean.csv)
+
+Grammar 1753920 independently reconstructed the mean curvature change from ring ratios and converted the mean force to an equivalent circular speed at the adopted distance. The largest shift among all twelve sampled radii was 0.1315 km/s. The largest over the three curvature radii was 0.0935 km/s. This comparison changes the source of one static model. It cannot measure the velocity response of an observed disc or rule out a live halo. [Figure](../plot_ddo52_mean_response_1753920/response.pdf) · [Speed shifts](../plot_ddo52_mean_response_1753920/speeds.csv)
