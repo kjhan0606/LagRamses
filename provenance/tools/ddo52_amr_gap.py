@@ -1,5 +1,6 @@
 """Compare two AMR spacings with the same halo and three fixed angular rings."""
 import csv
+import sys
 import json
 from pathlib import Path
 import numpy as np
@@ -46,8 +47,11 @@ for n in (128,256,512):
         for identity,value in gaps(key,b,contrast(radius,q)).items():
             np.testing.assert_allclose(value,float(archived[identity][f"gap_{n}_dex"]),atol=1e-12,rtol=0)
 
+if sys.argv[1:] not in ([],["--native"]):
+    raise ValueError("Unknown option")
+native=bool(sys.argv[1:])
 all_rows={}
-for n in (128,256):
+for n in ((128,256,512) if native else (128,256)):
     data=json.loads(Path(f"extent{n}.json").read_text())
     for case in data["cases"]:
         key=case["map"]
@@ -60,6 +64,26 @@ for n in (128,256):
             row[n]=(value,m[ident],u[ident])
 if len(all_rows)!=144:
     raise ValueError("Incomplete matched design")
+if native:
+    with open("native.csv","x") as out:
+        w=csv.writer(out,lineterminator="\n")
+        w.writerow("map halo stellar_offset concentration_offset radius height amr128 amr256 amr512 matched512 full512 mesh512 source512 shift1 shift2".split())
+        for tag,row in sorted(all_rows.items()):
+            a,m,u=row[512]
+            b,c=row[256][0],row[128][0]
+            w.writerow([*tag,c,b,a,m,u,a-m,m-u,b-c,a-b])
+    for family in ("nfw","dc14"):
+        for R in (6,8):
+            for Z in (1,2):
+                sample=np.array([[v[n] for n in (128,256,512)] for k,v in all_rows.items()
+                                 if k[1]==family and k[-2:]==(R,Z)])
+                if sample.shape!=(18,3,3) or not np.isfinite(sample).all():
+                    raise ValueError("Invalid paired grid")
+                a,m,u=sample[:,2,:].T
+                d1,d2=np.diff(sample[:,:,0],axis=1).T
+                print(family,R,Z,"range",min(a),max(a),"mesh",max(abs(a-m)),
+                      "source",max(abs(m-u)),"shift",max(abs(d2)),
+                      "shrinking",sum(abs(d2)<abs(d1)),"nonnegative",sum(sample[:,:,0].max(axis=1)>=0))
 with open("gaps.csv","x") as out:
     w=csv.writer(out,lineterminator="\n")
     w.writerow("map halo stellar_offset concentration_offset radius height amr128 matched128 full128 amr256 matched256 full256 mesh256 source256 shift_amr".split())
