@@ -1,0 +1,5 @@
+replayed 64 inner masks and 33 wide triples
+NA_pass [296, 312, 328, 344, 488]
+RO_pass []
+both []
+fully inside 20
