@@ -67,6 +67,26 @@ def compare(rows, w, idx, mass):
                 bounding_halo_min_log_mass_slope=slope)
 
 
+def required_anchor(rows, w, idx, lower=2.75e9, upper=5e10):
+    """Invert only the halo calibration. Hold the measured disc field fixed."""
+    if not 0 < lower < upper:
+        raise ValueError("Invalid anchor interval")
+    # Verify Appendix B at the smallest mass. As mass increases, R200 grows
+    # and c/R200 decreases (d ln c/d ln M < 0.29 < 1/3).
+    low = compare(rows,w,idx,lower)["maximum_outer_residual"]["nfw_outer_kms"]
+    def endpoint(mass):
+        return evaluate(rows,w,idx,mass,-.15,.11,3.32,66.)
+    high = endpoint(upper)["nfw_outer_kms"]
+    summary = dict(interval_msun=[lower,upper], endpoint_kms=[low,high])
+    if low > 0 or high < 0:
+        return dict(summary,status="below_interval" if low > 0 else "above_interval")
+    root = brentq(lambda m: endpoint(m)["nfw_outer_kms"],lower,upper)
+    match = endpoint(root)
+    if abs(match["nfw_outer_kms"]) > 1e-8:
+        raise ArithmeticError("Unresolved outer residual")
+    return dict(summary,status="matched",anchor_msun_at_3p16=root,match=match)
+
+
 def run(root):
     archive = json.loads((root/"ngc2403_bend_data_1749496/bends.json").read_text())
     table = np.genfromtxt(root/"ngc2403_external_halo_1324385/rings.csv",delimiter=",",names=True)
@@ -88,6 +108,12 @@ def run(root):
         np.testing.assert_allclose([v["nfw_minus_qumond_bend_dex"] for v in baseline["nominal_geometry"]],
                                    np.array(ref["nfw_dex"][0])-ref["qumond_dex"][0],rtol=0,atol=1e-11)
         np.testing.assert_allclose(baseline["maximum_outer_residual"]["nfw_outer_kms"],limit,rtol=0,atol=1e-8)
+        critical = required_anchor(rows,w,idx)
+        if critical["status"] == "matched":
+            critical["dex_above_anchor"] = {
+                k:float(np.log10(critical["anchor_msun_at_3p16"]/v["anchor_msun_at_3p16"]))
+                for k,v in result.items()}
+        result["outer_zero_threshold"] = critical
         out[str(ml)] = result
     return out
 

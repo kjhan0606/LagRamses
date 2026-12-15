@@ -91,3 +91,17 @@ Crossings use sign brackets and exact nodes at nominal geometry and
 three stellar offsets. A missing crossing cannot exclude tangencies.
 The maximum signed outer residual applies to the NFW prediction over
 the Paper I Appendix B parameter ranges. It is not a confidence limit.
+
+For each fixed disc, outer_zero_threshold inverts the maximum signed
+mean residual over the same distance, inclination, stellar offset and
+concentration ranges. Search the halo calibration mass at 3.16 Mpc
+from 2.75e9 to 5e10 solar masses. The lower end includes the original
+Kroupa/1.06 anchor. The radius checks of Appendix B at the lower end
+suffice throughout. R200 grows with mass and the adopted concentration
+has logarithmic slope below 0.29, so c/R200 decreases. The endpoint
+residual therefore increases continuously with the calibration mass.
+A zero identifies the first mass in this interval that can remove the
+mean deficit. This uses observed speeds and cannot serve as an independent
+halo prior. It neither rescales the disc nor fits the full curve.
+The bend at this endpoint is evaluated separately from the nominal
+geometry crossings. No simultaneous match is assumed.

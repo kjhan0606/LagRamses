@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from ngc2403_mass_link import compare, evaluate, models, halo_parameters, dm_v2
+from ngc2403_mass_link import required_anchor, compare, evaluate, models, halo_parameters, dm_v2
 
 
 class MassLink(unittest.TestCase):
@@ -34,6 +34,17 @@ class MassLink(unittest.TestCase):
         for ds,dc,d,i in np.random.default_rng(42).uniform(
                 [-.15,-.11,3.,60.],[.15,.11,3.32,66.],(20,4)):
             self.assertLessEqual(evaluate(*self.args,self.mass,ds,dc,d,i)["nfw_outer_kms"], high)
+
+    def test_inverse(self):
+        # Construct observations with a known zero at the bounding geometry.
+        d = 3.32/3.16
+        halo = halo_parameters(self.mass*d*d,-.15,.11)
+        speed2 = self.rows["vbar"]**2*d + dm_v2(self.rows["radius_kpc"]*d,*halo)
+        self.rows["vobs"] = np.sqrt(speed2)*np.sin(np.deg2rad(66))/np.sin(np.deg2rad(63))
+        out = required_anchor(*self.args)
+        self.assertAlmostEqual(out["anchor_msun_at_3p16"]/self.mass,1.)
+        self.assertEqual(required_anchor(*self.args,upper=4e9)["status"],"above_interval")
+        self.assertEqual(required_anchor(*self.args,lower=6e9)["status"],"below_interval")
 
     def test_invalid(self):
         with self.assertRaises(ValueError):
