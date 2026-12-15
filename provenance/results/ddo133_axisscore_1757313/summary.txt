@@ -1,0 +1,41 @@
+32.5 q mid_expanded 469 0 3 104
+32.5 sphere mid_expanded 405 1 101 69
+32.5 one mid_expanded 504 0 2 70
+32.5 four mid_expanded 469 3 34 70
+32.5 two mid_expanded 475 1 10 90
+32.5 a-30_s-30 mid_expanded 7 0 0 569
+32.5 a-30_s0 mid_expanded 8 0 0 568
+32.5 a-30_s30 mid_expanded 54 0 0 522
+32.5 a15_s-30 mid_expanded 160 11 54 351
+32.5 a15_s0 mid_expanded 82 0 1 493
+32.5 a15_s30 mid_expanded 29 0 0 547
+32.5 a60_s-30 mid_expanded 0 0 0 576
+32.5 a60_s0 mid_expanded 0 0 0 576
+32.5 a60_s30 mid_expanded 6 1 4 565
+32.5 a105_s-30 mid_expanded 119 1 1 455
+32.5 a105_s0 mid_expanded 295 3 5 273
+32.5 a105_s30 mid_expanded 380 2 73 121
+87.5 q mid_expanded 494 1 1 80
+87.5 sphere mid_expanded 502 0 0 74
+87.5 one mid_expanded 501 0 0 75
+87.5 four mid_expanded 489 2 8 77
+87.5 two mid_expanded 424 1 7 144
+87.5 a-30_s-30 mid_expanded 0 0 0 576
+87.5 a-30_s0 mid_expanded 0 0 0 576
+87.5 a-30_s30 mid_expanded 0 0 0 576
+87.5 a15_s-30 mid_expanded 55 0 5 516
+87.5 a15_s0 mid_expanded 71 0 1 504
+87.5 a15_s30 mid_expanded 43 0 0 533
+87.5 a60_s-30 mid_expanded 0 0 0 576
+87.5 a60_s0 mid_expanded 0 0 0 576
+87.5 a60_s30 mid_expanded 0 0 0 576
+87.5 a105_s-30 mid_expanded 3 0 0 573
+87.5 a105_s0 mid_expanded 44 0 0 532
+87.5 a105_s30 mid_expanded 28 0 0 548
+bend [0, 0, 0, 0, 0]
+shape [0, 0, 0, 0, 0]
+full [1, 0, 0, 1, 0]
+trend [1, 0, 0, 1, 0]
+m3 [3, 3, 3, 3, 3]
+bend_m3 [1, 1, 1, 3, 2]
+full_m3 [3, 5, 3, 5, 8]
