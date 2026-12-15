@@ -9,12 +9,15 @@ from g480_scale import vector, shear, tensors, write
 ROOT = Path('provenance/results')
 
 
-def analyze(prior,level=11):
+def analyze(prior,level=11,threshold=8):
     assert level in (11,12)
+    assert threshold==8 or (threshold==4 and level==11)
     data = json.loads(Path('evolution.json').read_text())
     if level==11:
         ref = json.loads((ROOT/'g480_evolve_1758757/evolution.json').read_text())
-        for key in ('history','particle_signature','grid_counts','energy'):
+        keys = ('history','particle_signature','grid_counts','energy') if threshold==8 else (
+            'initial_counts','particle_signature','traced_sites')
+        for key in keys:
             assert ref[key]==data[key],key
     epochs = [np.fromfile(prior,dtype='<f8',count=1)[0]]+[data['history'][str(i)]['a'] for i in range(1,13)]
     assert np.all(np.diff(epochs)>0)

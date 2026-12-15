@@ -11,11 +11,12 @@ from lcdm_g434_phase_check import signatures
 from lcdm_g434_trace_density import grid
 
 
-def prepare(ic, adaptive=False, steps=0, last=11):
+def prepare(ic, adaptive=False, steps=0, last=11, threshold=8):
     assert last in (11,12)
+    assert threshold==8 or (threshold==4 and adaptive and last==11)
     config = Path('effective.nml').read_text()
     cut = '2.3283064365386963d-10' if last==11 else '2.9103830456733704d-11'
-    refinement = ('ic_refmap_fixed=.false.','m_refine=100*8.',f'mass_cut_refine={cut}') if adaptive else (
+    refinement = ('ic_refmap_fixed=.false.',f'm_refine=100*{threshold}.',f'mass_cut_refine={cut}') if adaptive else (
         'ic_refmap_fixed=.true.','m_refine=100*-1.')
     for assignment in (f'nstepmax={steps}','noutput=1','aout=1.1','tout=1.0d100','foutput=1000000000',
                        'fbackup=1000000000','cosmo=.true.','poisson=.true.','pic=.true.',
