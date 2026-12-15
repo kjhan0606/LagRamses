@@ -34,3 +34,21 @@ mkdir mass
 for f in pilot_rar.pdf core_separation.pdf ddo52_shape.pdf ddo154_pressure.pdf;do cmp "$f" "$src/reference/$f";done
 sha256sum *.pdf tables.json
 echo "Paper I. Four figures and eight tables verified."
+# Replay the correlation bounds from the profiles just regenerated.
+mkdir -p covariance/provenance/{tools,results/{ddo52_mass_audit_1759626,rar_marginal_1759449,ddo52_hi_refit_1746289/products}}
+cp mass/predictions.csv covariance/provenance/results/ddo52_mass_audit_1759626/
+cp ddo52.csv covariance/provenance/results/rar_marginal_1759449/
+cp "$r/ddo52_hi_refit_1746289/products/comparison.csv" covariance/provenance/results/ddo52_hi_refit_1746289/products/
+cp "$t/"rar_p1_{corr,covcheck}.py covariance/provenance/tools/
+(cd covariance
+ "$py" -Bs provenance/tools/rar_p1_corr.py
+ "$py" -Bs provenance/tools/rar_p1_covcheck.py
+ for f in bounds.csv summary.json verification.txt;do cmp "$f" "$src/correlation/$f";done)
+echo "Paper I. Recovered all correlation bounds and the unequal-correlation example."
+mkdir halo
+cp -r "$src/halo/provenance" halo/
+(cd halo
+ "$py" -Bs provenance/tools/rar_convex_pair.py > summary.txt
+ for f in bounds.json common.json;do cmp "$f" "$src/halo/$f";done)
+echo "Paper I. Recovered both NGC 2403 grid fits."
+sha256sum covariance/{bounds.csv,summary.json,verification.txt} halo/{bounds.json,common.json}

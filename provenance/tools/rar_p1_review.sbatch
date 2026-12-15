@@ -36,5 +36,7 @@ for f in check_tables.py rebuild.sh;do cmp "source/$f" <(git -C "$repo" show "$r
 bash source/rebuild.sh trial > replay.log 2>&1
 grep -Fxq 'Paper I. Four figures and eight tables verified.' replay.log
 sha256sum --status -c source.sha256
-sha256sum source.sha256 job.sbatch revision.txt versions.txt replay.log trial/tables.json trial/*.pdf > artifacts.sha256
+grep -Fxq 'Paper I. Recovered both NGC 2403 grid fits.' replay.log
+grep -Fxq 'Paper I. Recovered all correlation bounds and the unequal-correlation example.' replay.log
+sha256sum source.sha256 job.sbatch revision.txt versions.txt replay.log trial/tables.json trial/*.pdf trial/covariance/{verification.txt,bounds.csv,summary.json} trial/halo/{bounds.json,common.json} > artifacts.sha256
 echo PAPER_I_REVIEWED > COMPLETE
