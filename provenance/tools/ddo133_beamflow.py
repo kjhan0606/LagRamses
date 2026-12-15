@@ -35,7 +35,12 @@ def observation(k,tag,rec,stages=False):
         weighted=np.linalg.pinv(f[...,None]*basis)*f[:,None,:]
         np.testing.assert_allclose(weighted@basis,np.broadcast_to(np.eye(7),(6,7,7)),atol=1e-10)
         def pencil(offset):
-            x,y=RINGS[:,None]*np.stack([np.cos(theta),np.sin(theta)])-offset[:,None,None]
+            grid=RINGS[None,:,None]*np.stack([np.cos(theta),np.sin(theta)])[:,None,:]
+            x,y=grid-offset[:,None,None]
+            assert x.shape==y.shape==(6,256)
+            restored=x+offset[0]+1j*(y+offset[1])
+            np.testing.assert_allclose(restored,RINGS[:,None]*np.exp(1j*theta),atol=1e-11,rtol=0)
+            assert np.hypot(x,y).min()>=A[0] and np.hypot(x,y).max()<=A[-1]
             a=np.arctan2(y,x)
             return np.stack([np.hypot(x,y)-A[0],1+np.mod(a,2*np.pi)*128/(2*np.pi)]),a
         rays=[pencil(shift*0),pencil(shift)]
