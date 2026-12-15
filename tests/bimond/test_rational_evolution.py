@@ -63,6 +63,10 @@ class FirstKick(unittest.TestCase):
             result = evolution(case, steps=1, rational=True)[0]
             self.assertLess(result["total_momentum_relative"], 1.e-10)
             self.assertGreater(result["transport"]["difference"]["change_max"], 0.)
+            summed = result["fields"]["newtonian_sum"]
+            for name in ("mesh", "ordinary_sites", "twin_sites"):
+                self.assertTrue(summed[name]["resolved"])
+                self.assertLess(summed[name]["relative_error"], 1.e-10)
             split = result["density_response"]
             for name in ("ordinary", "twin", "difference"):
                 self.assertEqual(split["streaming"][name]["change_max"], 0.)
@@ -85,6 +89,46 @@ class FirstKick(unittest.TestCase):
                 g["bimond_f_twin_1"][:] *= -1
             with self.assertRaisesRegex(ValueError, "bimond_f_twin_1"):
                 evolution(case, steps=1, rational=True)
+
+
+class SumResponse(unittest.TestCase):
+    def test_cancellation(self):
+        from verify_rational_fields import sum_metrics
+        x = np.ones(3)
+        for amplitude in (0., 1.e-15):
+            row = sum_metrics(x, -x+amplitude, amplitude*x)
+            self.assertFalse(row["resolved"])
+            self.assertIsNone(row["relative_error"])
+        # A common perturbation passes each 1e-7 sector check but corrupts the sum.
+        with self.assertRaisesRegex(ValueError, "force sum"):
+            sum_metrics(x+1.e-9, -x+1.e-4+1.e-9, x*1.e-4)
+        with self.assertRaisesRegex(ValueError, "force sum"):
+            sum_metrics(x, -x+1.e-9, x*0.)
+
+    def test_stencil_null(self):
+        from verify_rational_fields import force_sum, fourth_order_force
+        n = 8
+        phi = np.cos(2*np.pi*(np.indices((n,)*3)[0]+.5)/n)
+        g = fourth_order_force(phi, 1/n)
+        x = np.array([[0., .4, .3], [.25, .2, .8]])
+        row = force_sum(.3*g, .7*g, phi, x, np.array([1,30]))
+        self.assertFalse(row["ordinary_sites"]["resolved"])
+        self.assertGreater(row["ordinary_sites"]["stencil_l2"], 1.)
+        self.assertTrue(row["twin_sites"]["resolved"])
+
+    def test_same_sites(self):
+        from verify_rational_fields import force_sum, fourth_order_force
+        n = 8
+        phi = np.sin(2*np.pi*np.indices((n,)*3)[0]/n)
+        g = fourth_order_force(phi, 1/n)
+        twist = np.roll(g, 2, axis=1)
+        x = np.array([[.97,.2,.3],[.26,.4,.8]])
+        tags = np.array([1,30])
+        row = force_sum(.5*g+twist, .5*g-twist, phi, x, tags)
+        for name, site in zip(("ordinary_sites","twin_sites"), x):
+            expected = np.linalg.norm(interpolate(site[None,:], g))
+            self.assertAlmostEqual(row[name]["signal_l2"], expected)
+            self.assertLess(row[name]["relative_error"], 1.e-12)
 
 
 class Transport(unittest.TestCase):

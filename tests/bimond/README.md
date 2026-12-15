@@ -513,3 +513,31 @@ at the same time. Its divergence measures the density response to the
 kick, while its face fluxes need not reproduce the actual path. The
 comparison holds all earlier kicks fixed. No cosmological time or
 lagCAMB transfer normalization enters the static-box check.
+
+### Newtonian force sum on the mesh and at both sets of particle sites
+
+The equal-coefficient rational model requires ordinary plus twin
+acceleration to equal the Newtonian acceleration sourced by ordinary
+plus twin density. At each pre-drift epoch, deposit both masses and
+solve the periodic Poisson equation for the sum. Apply the fourth-order
+force stencil directly to the Newtonian potential. Compare with the
+sum of the two saved accelerations before multiplying by a timestep.
+At each ordinary site sample both fields with the same CIC weights.
+Repeat at twin sites. Adding accelerations from different sites would
+mix spatial gradients into the test.
+
+Each trajectory entry records fields.newtonian_sum for the mesh and
+each set of sites. The residual norm must be at most 1e-7 times the
+Newtonian signal norm plus a roundoff allowance. Use 128 times double
+precision epsilon times the sum of sector norms. At particle sites
+allow for further cancellation inside each CIC stencil by interpolating
+absolute component values for all three fields and taking the larger
+scale. If the allowance exceeds the relative tolerance or the reference
+vanishes, report resolved=false and no relative error. An unresolved
+entry can still fail the absolute residual check.
+
+This test targets the Newtonian sum assumed in the
+[lagCAMB linear comparison](https://github.com/kjhan0606/lagCAMB/blob/a3e7c504d5ad9eb402886d6301ae81473836bce0/fortran/tests/bimond_coupled_twin.md).
+The static box has no radiation, expansion or relativistic volume terms.
+Agreement cannot establish a common cosmological clock or transfer
+normalization. The synthetic snapshot covers the verifier only.

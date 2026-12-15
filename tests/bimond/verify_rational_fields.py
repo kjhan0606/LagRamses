@@ -1,10 +1,38 @@
 """Native rational BIMOND field audit at the pre-drift particle epoch."""
 import numpy as np
 from rational_reference import solve
-from verify_bimond_two_sector import A0_CODE, deposit
+from verify_bimond_two_sector import A0_CODE, deposit, interpolate
 from analyze_qumond_spherical_reference import (
-    A0_CGS, UNITS_LENGTH_CM, UNITS_DENSITY_CGS, UNITS_TIME_S, periodic_poisson,
+    A0_CGS, UNITS_LENGTH_CM, UNITS_DENSITY_CGS, UNITS_TIME_S, fourth_order_force, periodic_poisson,
 )
+
+
+def sum_metrics(ordinary, twin, expected, *, stencil_scale=0.):
+    """Test the Newtonian sum without normalizing by either sector separately."""
+    signal = float(np.linalg.norm(expected))
+    scale = float(np.linalg.norm(ordinary) + np.linalg.norm(twin))
+    residual = float(np.linalg.norm((ordinary+twin)-expected))
+    floor = 128*np.finfo(float).eps*max(scale, stencil_scale)
+    if not np.isfinite([signal, scale, residual, stencil_scale]).all() or residual > 1.e-7*signal + floor:
+        raise ValueError(f"Newtonian force sum mismatch {residual} for signal {signal}")
+    resolved = signal > 0 and floor <= 1.e-7*signal
+    return dict(signal_l2=signal, sector_scale_l2=scale, residual_l2=residual,
+                stencil_l2=float(stencil_scale), roundoff_allowance=float(floor), resolved=bool(resolved),
+                relative_error=residual/signal if resolved else None)
+
+
+def force_sum(ordinary, twin, total, position, types):
+    """Sample both accelerations at each pre-drift position, regardless of tag."""
+    expected = fourth_order_force(total, 1/total.shape[0])
+    report = {"mesh": sum_metrics(ordinary, twin, expected)}
+    for name, tag in (("ordinary_sites", 1), ("twin_sites", 30)):
+        sites = position[types == tag]
+        fields = (ordinary, twin, expected)
+        # CIC weights are nonnegative. Bound cancellation inside the stencil
+        # before testing cancellation between the two interpolated vectors.
+        scale = sum(np.linalg.norm(interpolate(sites, abs(field))) for field in fields)
+        report[name] = sum_metrics(*(interpolate(sites, field) for field in fields), stencil_scale=scale)
+    return report
 
 
 def check(header, gravity, index, n, position, mass, types):
@@ -31,6 +59,7 @@ def check(header, gravity, index, n, position, mass, types):
         if not np.isfinite(error) or error > tol:
             raise ValueError(f"{name} relative error {error}")
         result[name] = float(error)
+        return data
 
     sources = []
     for tag, name in ((1, "ordinary"), (30, "twin")):
@@ -43,9 +72,12 @@ def check(header, gravity, index, n, position, mass, types):
     total = periodic_poisson(sources[0]+sources[1], 1/n)
     compare("phi", .5*(total+reference.difference_potential))
     compare("bimond_phi_twin", .5*(total-reference.difference_potential))
+    measured = []
     for prefix, field in (("f_", reference.ordinary), ("bimond_f_twin_", reference.twin)):
-        for axis, component in enumerate(field, 1):
-            compare(prefix+str(axis), component, scale=np.linalg.norm(field))
+        scale = np.linalg.norm(field)
+        measured.append(np.stack([compare(prefix+str(axis), component, scale=scale)
+                                  for axis, component in enumerate(field, 1)]))
+    result["newtonian_sum"] = force_sum(*measured, total, position, types)
     return result
 
 
