@@ -1,0 +1,1 @@
+Linear GR transfer tables only, no IC grids, snapshots or backups. free_bytes=192828932096000

@@ -1,0 +1,24 @@
+{
+  "camb": "1.6.5",
+  "axis_h_mpc": 1029.4370807283035,
+  "corner_h_mpc": 1783.0373270168054,
+  "tables": [
+    {
+      "sampling": 100,
+      "sigma8_z0": 0.8252602814962684,
+      "kmax_h_mpc": 2089.91357421875,
+      "rows": 1004
+    },
+    {
+      "sampling": 200,
+      "sigma8_z0": 0.8252607167380188,
+      "kmax_h_mpc": 2079.490234375,
+      "rows": 1810
+    }
+  ],
+  "max_fractional_power_error": {
+    "previous": 2.7610479255590903e-05,
+    "sampling": 0.00014538417666143388
+  },
+  "scope": "GR LCDM only. Interpolation and table overlap, no MUSIC normalization or IC realization."
+}
