@@ -1,7 +1,7 @@
 import unittest
 import numpy as np
 
-from ddo154_observed_sphere import observed_sphere, replay
+from ddo154_observed_sphere import observed_sphere, replay, dual_floor
 
 
 def native(v,d,err):
@@ -12,6 +12,18 @@ def native(v,d,err):
 
 
 class ObservedSphere(unittest.TestCase):
+    def test_width_repair_does_not_shift_well_constrained_rotation(self):
+        # A tiny line-width coefficient can require a much larger correction
+        # than a well resolved rotation constraint.
+        eq = np.array([[1.,1.e-10]])
+        obs = np.diag([1.,1.e-4])
+        out = dual_floor(eq,np.array([2002.]),obs,np.array([2000.,1.]),
+                         np.full(2,.1),np.full(2,.1),np.ones(1),np.array([1.,0.]))
+        self.assertAlmostEqual(out["width_repair"],1.e-6,places=12)
+        self.assertLess(out["rotation_repair_max"],1.e-11)
+        self.assertGreater(out["lower"],out["uniform_lower"]+.0019)
+        self.assertLessEqual(out["lower"],2.-1.e-6)
+
     def test_baryons_alone_too_fast(self):
         rows = native([8.],[3.],1.)
         fit = observed_sphere(np.ones((1,1)),np.zeros((1,1)),([100.],[9.]),

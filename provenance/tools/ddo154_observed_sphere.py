@@ -14,8 +14,16 @@ def dual_floor(eq, rhs, observable, base, down, up, eta, beta):
         raise ValueError("A column has no positive observable response")
     deficit = eta@eq-beta@observable
     margin = 1.e-13*(np.abs(eta)@abs(eq)+np.abs(beta)@observable)
-    repair = max(0.,float(np.max((deficit+margin)/scale)))
-    beta = beta+repair
+    need = np.maximum(0.,(deficit+margin)/scale)
+    # The rotation block is an identity. A weak line-width response to a
+    # ball must not shift all 21 rotation weights as well. Measure the
+    # original uniform repair on the same dual solution for comparison.
+    n = len(beta)//2
+    uniform = beta+need.max()
+    old_norm = np.maximum(uniform,0.)@up+np.maximum(-uniform,0.)@down
+    old_lower = max(0.,float((eta@rhs-uniform@base)/(max(1.,old_norm)*(1+1.e-13))))
+    width_shift = float(need[n:].max())
+    beta = beta+np.r_[need[:n],np.full(n,width_shift)]
     norm = np.maximum(beta,0.)@up+np.maximum(-beta,0.)@down
     factor = max(1.,float(norm))*(1+1.e-13)
     eta,beta = eta/factor,beta/factor
@@ -26,7 +34,8 @@ def dual_floor(eq, rhs, observable, base, down, up, eta, beta):
     if lower<=0:
         lower,eta,beta = 0.,np.zeros_like(eta),np.zeros_like(beta)
     return dict(lower=lower,window_weights=eta.tolist(),native_weights=beta.tolist(),
-                uniform_repair=repair)
+                rotation_repair_max=float(need[:n].max()),width_repair=width_shift,
+                uniform_lower=old_lower)
 
 
 def observed_sphere(mass,pressure,baryons,edges,basis,rows,inclination=67.9):
@@ -70,12 +79,24 @@ def observed_sphere(mass,pressure,baryons,edges,basis,rows,inclination=67.9):
         observable = np.block([[unit,np.zeros_like(width)],[np.zeros_like(unit),width]])
         base = speed**2-np.r_[np.zeros(n),offset]
         inequalities = np.column_stack((np.vstack((observable,-observable)),-np.r_[up,down]))
-        fit = linprog(np.r_[np.zeros(eq.shape[1]),1.],A_ub=inequalities,b_ub=np.r_[base,-base],
-                      A_eq=np.column_stack((eq,np.zeros(len(eq)))),b_eq=rhs,method="highs",
-                      options={"primal_feasibility_tolerance":1.e-9,"dual_feasibility_tolerance":1.e-9})
-        if not fit.success:
-            raise ArithmeticError(f"Observed spherical fit failed in {mode}: {fit.message}")
-        x = np.maximum(fit.x[:-1],0.)
+        trials = []
+        for units in (1.,4096.):
+            # Change only the units of the halo coefficients. Scaling
+            # gives small dual residuals less leverage on the bound.
+            scale = np.ones(eq.shape[1]+1)
+            scale[-len(edges)-1:-1] = units
+            fit = linprog(np.r_[np.zeros(eq.shape[1]),1.],A_ub=inequalities*scale,b_ub=np.r_[base,-base],
+                          A_eq=np.column_stack((eq,np.zeros(len(eq))))*scale,b_eq=rhs,method="highs",
+                          options={"primal_feasibility_tolerance":1.e-9,"dual_feasibility_tolerance":1.e-9})
+            if not fit.success:
+                raise ArithmeticError(f"Observed spherical fit failed in {mode}: {fit.message}")
+            left,right = np.split(fit.ineqlin.marginals,2)
+            cert = dual_floor(eq,rhs,observable,base,down,up,fit.eqlin.marginals,right-left)
+            trials.append(dict(units=units,minimum=float(fit.fun),lower=cert["lower"],
+                               uniform_lower=cert["uniform_lower"],width_shift=cert["width_repair"]))
+            if fit.fun-cert["lower"]<5.e-7*max(1.,fit.fun):
+                break
+        x = np.maximum(fit.x[:-1]*scale[:-1],0.)
         coeff = x[-len(edges):]/norm
         used = coeff>0
         ga,gz = np.split(basis[:,used]@coeff[used],2)
@@ -87,14 +108,12 @@ def observed_sphere(mass,pressure,baryons,edges,basis,rows,inclination=67.9):
         diff = np.r_[x[:n],w]-speed**2
         np.testing.assert_allclose(diff,observable@x-base,rtol=1.e-9,atol=1.e-7)
         upper = float(np.max(np.maximum(diff/up,-diff/down)))
-        left,right = np.split(fit.ineqlin.marginals,2)
-        cert = dual_floor(eq,rhs,observable,base,down,up,fit.eqlin.marginals,right-left)
         lower = cert["lower"]
         if (not np.isfinite([lower,upper,fit.fun]).all() or lower>fit.fun+1.e-7
                 or fit.fun>upper+1.e-7 or abs(lower-upper)>1.e-6*max(1.,upper)):
-            raise ArithmeticError("Inconsistent observed halo fit bounds")
+            raise ArithmeticError(f"{mode} upper={upper} inconsistent halo fit bounds {trials}")
         decision = "inside" if upper<1-1.e-7 else "outside" if lower>1+1.e-7 else "unresolved"
-        out[mode] = dict(**cert,upper=upper,status=decision,ball_radii_kpc=edges[used].tolist(),
+        out[mode] = dict(**cert,upper=upper,status=decision,trials=trials,ball_radii_kpc=edges[used].tolist(),
                          ball_force_per_radius_v2_kpc2=coeff[used].tolist(),
                          rotation_kms=np.sqrt(x[:n]).tolist(),projected_dispersion_kms=np.sqrt(w).tolist(),
                          radial_over_vertical_variance=(u/total_z).tolist(),
