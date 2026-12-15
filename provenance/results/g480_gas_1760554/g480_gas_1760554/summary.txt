@@ -1,0 +1,19 @@
+minimum density fraction 0.00027233321786489494
+10 low raw all/high/mesh median 0.357034 0.00276 0.00237
+10 low beam all/high/mesh median 0.146704 0.025015 0.000706
+10 full raw all/high/mesh median 0.502656 0.389697 0.015555
+10 full beam all/high/mesh median 0.17732 0.123152 0.003856
+10 increment raw all/high/mesh median 0.457414 0.389896 0.015592
+10 increment beam all/high/mesh median 0.139131 0.108537 0.003862
+30 low raw all/high/mesh median 1.210292 0.131452 0.037149
+30 low beam all/high/mesh median 0.507445 0.090993 0.010845
+30 full raw all/high/mesh median 1.720054 1.23652 0.138965
+30 full beam all/high/mesh median 0.577408 0.327403 0.035775
+30 increment raw all/high/mesh median 1.406669 1.204591 0.140844
+30 increment beam all/high/mesh median 0.37376 0.287644 0.033613
+60 low raw all/high/mesh median 2.261872 0.85946 0.221609
+60 low beam all/high/mesh median 0.986943 0.251612 0.065882
+60 full raw all/high/mesh median 2.684659 1.670298 0.35077
+60 full beam all/high/mesh median 0.998115 0.60977 0.084647
+60 increment raw all/high/mesh median 1.637912 1.338822 0.260448
+60 increment beam all/high/mesh median 0.510511 0.37442 0.0702
