@@ -33,6 +33,49 @@ def separation(t, q, controls, cov):
                 signed_linear_gaps=margin.tolist())
 
 
+def partial_removal(cases,used,q,weights,steps=32):
+    """Enclose the frozen score along a common linear force subtraction path."""
+    results = {}
+    t = np.linspace(0.,1.,steps+1)
+    for key in CASES:
+        case = cases[key]
+        full = case["fields"]["halo"]
+        kept = case["coarse_cdm"]["baryons_plus_finest_cdm"]
+        if "inward_m_s2" not in full and "inward_m_s2" not in kept:
+            results[key] = dict(status="missing_angles")
+            continue
+        def angles(field):
+            g = np.asarray(field.get("inward_m_s2"),float)
+            if g.shape!=(len(used),len(case["azimuths_rad"])) or not np.isfinite(g).all():
+                raise ValueError("Invalid coarse subtraction samples")
+            np.testing.assert_allclose(np.median(g,axis=1),field["median_m_s2"],rtol=1.e-12,atol=0)
+            return g[used]
+        a,b = angles(full),angles(kept)
+        # Enclose each angular acceleration over each subinterval before
+        # taking its median. Angular ranks may switch between endpoints.
+        path = (1-t[:,None,None])*a+t[:,None,None]*b
+        low = np.median(np.minimum(path[:-1],path[1:]),axis=2)
+        high = np.median(np.maximum(path[:-1],path[1:]),axis=2)
+        median = np.median(path,axis=2)
+        if np.any(low<=0):
+            results[key] = dict(status="nonpositive_sample" if np.any(median<=0)
+                                else "unresolved_positivity",
+                                affected_ring_indices=np.flatnonzero(used)[np.any(low<=0,axis=0)].tolist())
+            continue
+        reference = q[0]
+        offsets = (q-reference)@weights
+        terms = (reference-np.log10(median))@weights
+        bound = np.minimum((reference-np.log10(low))*weights,
+                           (reference-np.log10(high))*weights).sum(axis=1)
+        j = int(np.argmin(terms))
+        results[key] = dict(status="bounded",intervals=steps,
+                            minimum_lower=(offsets+bound.min()).tolist(),
+                            minimum_upper=(offsets+terms[j]).tolist(),
+                            sampled_minimum_removed_fraction=float(t[j]),
+                            endpoint_minimum=(offsets+min(terms[0],terms[-1])).tolist())
+    return results
+
+
 def coarse_sensitivity(report, used, q, controls, cov, operator, baseline):
     """Change only the halo force, keeping every selected ring and the original covariance."""
     cases = report["cases"]
@@ -63,6 +106,7 @@ def coarse_sensitivity(report, used, q, controls, cov, operator, baseline):
             expanded["worst_linear_gap_lower"] > baseline["worst_linear_gap_upper"]+1.e-8):
         raise ArithmeticError("Inconsistent coarse CDM sensitivity bounds")
     return dict(status="measured", retained_order=list(CASES),
+                frozen_partial_removal=partial_removal(cases,used,q,weights),
                 frozen_retained_gaps=gap.tolist(), frozen_joint_minimum=frozen,
                 expanded_control_order=[*CASES,"native",*["without_coarse_"+k for k in CASES]],
                 expanded=expanded)

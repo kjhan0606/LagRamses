@@ -162,3 +162,43 @@ class PairPower(unittest.TestCase):
         self.assertLess(stress["expanded"]["worst_linear_gap_upper"],
                         out["balanced_pairs"]["worst_linear_gap_lower"])
         json.dumps(out,allow_nan=False)
+
+
+class PartialRemoval(unittest.TestCase):
+    def test_rank_switch(self):
+        from rar_zoom_pair_power import partial_removal
+        data = fixture()
+        for case in data["cases"].values():
+            case["azimuths_rad"] = [0.,1.,2.,3.]
+            def field(row):
+                return dict(inward_m_s2=[row],median_m_s2=[float(np.median(row))])
+            case["fields"]["halo"] = field([1.,1.,1.,5.])
+            case["coarse_cdm"] = dict(baryons_plus_finest_cdm=field([1.,1.,5.,1.]))
+        def result():
+            return partial_removal(data["cases"],np.array([True]),np.array([[.1],[.2]]),
+                                   np.array([1.]))["base"]
+        out = result()
+        np.testing.assert_allclose(out["endpoint_minimum"],[.1,.2])
+        self.assertEqual(out["sampled_minimum_removed_fraction"],.5)
+        exact = np.array([.1,.2])-np.log10(2.)
+        np.testing.assert_allclose(out["minimum_upper"],exact)
+        self.assertTrue(np.all(np.array(out["minimum_lower"])<=exact+1.e-14))
+        self.assertLess(max(out["minimum_upper"]),0.)
+        data["cases"]["base"]["fields"]["halo"]["median_m_s2"] = [2.]
+        with self.assertRaises(AssertionError):
+            result()
+
+    def test_frozen_forecast(self):
+        from copy import deepcopy
+        data = fixture()
+        for case in data["cases"].values():
+            h = case["fields"]["halo"]
+            h["inward_m_s2"] = [[v,v] for v in h["median_m_s2"]]
+            case["coarse_cdm"] = dict(baryons_plus_finest_cdm=deepcopy(h))
+        result = forecast(data,noise(data),0.)["balanced_coarse_cdm"]
+        for i,key in enumerate(result["retained_order"]):
+            row = result["frozen_partial_removal"][key]
+            expected = np.array(result["frozen_retained_gaps"])[:,i]
+            for name in ("minimum_lower","minimum_upper","endpoint_minimum"):
+                np.testing.assert_allclose(row[name],expected,atol=1.e-12)
+        json.dumps(result,allow_nan=False)

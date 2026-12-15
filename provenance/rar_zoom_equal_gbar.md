@@ -2475,3 +2475,28 @@ its signed ring contributions and their absolute sum. A zero local count
 allows a nonzero force response from particles elsewhere in the cutout.
 The removal holds the evolved baryons fixed. It cannot undo dynamical
 effects of coarse particles during galaxy formation.
+
+### Partial subtraction of coarse CDM forces at fixed bend weights
+
+For each reconstructed halo keep the baseline statistic and covariance
+fixed. Scale the subtracted coarse Newtonian force by one fraction t
+from zero to one across all selected radii and angles. Interpolate the
+signed inward force at each azimuth before taking ring medians. Gravity
+is linear in the removed density at fixed baryons and fixed particle
+positions. The angular median can switch ranks along the path. For
+example, the samples (1,1,1,5) and (1,1,5,1) each have median one,
+but halfway between the samples the median reaches two.
+
+In frozen_partial_removal each control has a score for every QUMOND
+case in qumond_order, in units of the frozen noise standard deviation
+for a nonzero statistic. Divide the path into 32 intervals. Within one
+interval the median of the angular minima bounds the median from below.
+The median of the maxima bounds the median from above. Take logs only
+for positive bounds. Minimize each signed ring contribution over the
+interval bounds and sum to get a lower bound. The smallest score among
+33 sampled fractions supplies an upper bound on the true minimum.
+Compare both with endpoint_minimum. The native control remains fixed.
+Report missing angles and failures to establish positivity explicitly.
+A negative lower bound alone cannot demonstrate reversal. The path
+tests sensitivity to one coarse force contribution and cannot predict
+the evolved response to replacing coarse particles at higher resolution.
