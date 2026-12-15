@@ -128,6 +128,6 @@ for inc in (57.,63.,69.,46.5):
               'improved',sum(a['pixel']<a['raw'] for a in group),
               ' '.join(f'{col}={min(d[col] for d in group):.3f},{max(d[col] for d in group):.3f}'
                        for col in ('peak_U','pixel','raw','joint')),flush=True)
-        write_table(out/'orientation.csv',rows)
 assert checks==192 and len(rows)==768
+write_table(out/'orientation.csv',rows)
 print('reproduced',checks)
