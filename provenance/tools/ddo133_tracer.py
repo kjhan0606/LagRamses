@@ -35,7 +35,11 @@ def evolve(a,n,mono,F,halo,profile,amp,blocks=3):
         w=v-10*r
         sr=np.abs(u)+CS
         sp=np.abs(w)+CS
-        assert dt*np.max(sr/dr+sp/(r*dp))<.65
+        cfl=dt*np.max(sr/dr+sp/(r*dp))
+        if not np.isfinite(cfl):
+            raise ValueError("Nonfinite wave speed")
+        if cfl>=.65:
+            return None
         fr=np.stack((p,p*u+CS**2*q[0],j*u))
         face=.5*(fr[:,:-1]+fr[:,1:]-np.maximum(sr[:-1],sr[1:])*np.diff(q,axis=1))
         flux=np.zeros((3,len(r)+1,n))
@@ -54,11 +58,27 @@ def evolve(a,n,mono,F,halo,profile,amp,blocks=3):
     steps=int(np.ceil(10*MYR*np.max((CS+15)/dr+(np.abs(V-10*r)+CS+15)/(r*dp))/.45))
     dt=10*MYR/steps
     impulse=0.
+    accepted=0
+    deepest=0
+    def advance(t,end,h,level):
+        nonlocal q,impulse,accepted,deepest
+        first=rhs(q,t,h)
+        second=None if first is None else rhs(q+h*first[0],end,h)
+        if second is None:
+            if level>=10:
+                raise RuntimeError(f"CFL failure at {t/MYR} Myr, a={a[0]}, amp={amp}")
+            mid=(t+end)/2
+            advance(t,mid,h/2,level+1)
+            advance(mid,end,h/2,level+1)
+            return
+        f,z=first
+        g,y=second
+        q+=.5*h*(f+g)
+        impulse+=.5*h*(z+y)
+        accepted+=1
+        deepest=max(deepest,level)
     for k in range(blocks*steps):
-        f,z=rhs(q,k*dt,dt)
-        g,y=rhs(q+dt*f,(k+1)*dt,dt)
-        q+=.5*dt*(f+g)
-        impulse+=.5*dt*(z+y)
+        advance(k*dt,(k+1)*dt,dt,0)
         if (k+1)%steps:
             continue
         d,p,j=eq+q
@@ -73,7 +93,7 @@ def evolve(a,n,mono,F,halo,profile,amp,blocks=3):
         target=np.interp(RINGS,a,third)
         if amp==0:
             assert np.max(np.abs(q))<1.e-10
-        yield target,dict(myr=10*(k+1)//steps,steps=k+1,mass_error=mass,
+        yield target,dict(myr=10*(k+1)//steps,steps=accepted,nominal=k+1,depth=deepest,mass_error=mass,
             angular_error=angular,min_fraction=(d/rho).min(),max_fraction=(d/rho).max(),
             max_radial=np.abs(u).max(),max_tangential=np.abs(v).max())
 
