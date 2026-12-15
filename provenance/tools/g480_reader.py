@@ -11,8 +11,10 @@ from lcdm_g434_phase_check import signatures
 from lcdm_g434_trace_density import grid
 
 
-def prepare(ic, adaptive=False, steps=0, last=11, threshold=8):
+def prepare(ic, adaptive=False, steps=0, last=11, threshold=8, mesh=None):
     assert last in (11,12)
+    mesh = last if mesh is None else mesh
+    assert last<=mesh<=18
     assert threshold==8 or (threshold==4 and adaptive and last==11)
     config = Path('effective.nml').read_text()
     cut = '2.3283064365386963d-10' if last==11 else '2.9103830456733704d-11'
@@ -20,7 +22,7 @@ def prepare(ic, adaptive=False, steps=0, last=11, threshold=8):
         'ic_refmap_fixed=.true.','m_refine=100*-1.')
     for assignment in (f'nstepmax={steps}','noutput=1','aout=1.1','tout=1.0d100','foutput=1000000000',
                        'fbackup=1000000000','cosmo=.true.','poisson=.true.','pic=.true.',
-                       'hydro=.false.','levelmin=8',f'levelmax={last}','use_fftw=.true.',
+                       'hydro=.false.','levelmin=8',f'levelmax={mesh}','use_fftw=.true.',
                        'ivar_refine=0','abort_on_mg_nonconvergence=.true.',*refinement):
         assert config.splitlines().count('  '+assignment)==1
     report = json.loads((ic/'audit.json').read_text())
@@ -38,8 +40,10 @@ def prepare(ic, adaptive=False, steps=0, last=11, threshold=8):
             grid(path/f'ic_{field}',49,i)
 
 
-def analyze(log, adaptive=False, steps=0, last=11):
+def analyze(log, adaptive=False, steps=0, last=11, mesh=None):
     assert last in (11,12)
+    mesh = last if mesh is None else mesh
+    assert last<=mesh<=18
     mode = '[RAR_AMR_MAP] source=density level=' if adaptive else 'IC refinement map fixed:'
     for marker in ('Run completed','IC/namelist omega_b consistent:', mode,
                    'FFTW3 CPU direct Poisson solver enabled','FFT direct solve DONE',
@@ -61,7 +65,8 @@ def analyze(log, adaptive=False, steps=0, last=11):
         assert bins.tolist()==[leaves[i] for i in range(8,last+1)]+[0]*(12-last)
         assert sum(int(n)*8**(12-i) for i,n in enumerate(bins,8))==8**12
     solves = re.findall(r'Level=\s*(\d+) Step=\s*(\d+) Error=\s*([0-9.E+-]+)',log)
-    assert {int(i) for i,_,_ in solves}==set(range(9,last+1))
+    solved = {int(i) for i,_,_ in solves}
+    assert set(range(9,last+1))<=solved<=set(range(9,mesh+1))
     assert all(int(n)<100 and 0<=float(e)<=1.e-4 for _,n,e in solves)
     return dict(initial_counts=leaves,code_mass=1,particle_signature=sig,after_exchange=ranks,
                 traced_sites=int(sites[0]),missing=int(sites[1]),duplicate=int(sites[2]),
