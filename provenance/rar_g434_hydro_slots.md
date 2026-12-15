@@ -951,3 +951,12 @@ phase residuals and transverse fractions separately. Success does
 not waive the repeated checks in the paired startup and does not
 verify the refined patches or the spatial distribution of the halo
 at the final epoch.
+
+### Live pressure comparison after job 1751368
+
+The original z49 setup reached the cooling iteration limit. The current
+runner also sets courant_factor to 0.004 for both variants. The verified
+[paired run](results/g434_jeans_1751336/README.md) reached two cooling
+updates for each case. The revised coefficient reduced the added energy
+but left the first scalar momentum loss unchanged. Compare only the
+initial enforcement because the physical timesteps subsequently diverged.
