@@ -16,7 +16,8 @@ revision=${1:?Pass the full RAR commit}
 test "$(git -C "$repo" rev-parse --verify "$revision^{commit}")" = "$revision"
 cmp "$0" <(git -C "$repo" show "$revision:provenance/tools/rar_pilot_curvature.sbatch")
 root=$base/analysis/rar_pilot_curvature_${SLURM_JOB_ID:?}
-test "$#" -eq 1
+shift
+[[ $# == 0 || ( $# == 1 && $1 == --locations ) ]]
 test "$(df -B1 --output=avail "$base" | tail -1)" -gt 67108864
 mkdir "$root"
 trap 'touch "$root/FAILED"' ERR
@@ -27,7 +28,7 @@ git -C "$repo" archive "$revision" \
     provenance/tools/{ngc2403_joint_shape,rar_continuous_halo,rar_shared_ring_box,rar_zoom_equal_gbar,rar_zoom_matched_rar,rar_zoom_force_convergence}.py \
     provenance/results/{ngc7793_photometric_halo_20261203,ngc7793_rotation_provenance_20261202}/summary.json | tar -x -C revision
 git -C "$repo" archive "$revision" \
-    provenance/tools/rar_pilot_curvature.py \
+    provenance/tools/{rar_pilot_curvature,rar_bend_location}.py \
     provenance/results/{ddo154_force_grid_1749719,ngc7793_bend_data_1749720}/same_halo.csv \
     provenance/results/ddo154_force_grid_1749741/profile.json \
     provenance/results/ddo154_photometric_halo_20261203/summary.json | tar -x -C revision
@@ -37,7 +38,7 @@ cp "$0" job.sbatch
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 export MPLCONFIGDIR="$root/mpl-cache"
 srun --ntasks=1 --cpu-bind=cores env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B \
-    revision/provenance/tools/rar_pilot_curvature.py
+    revision/provenance/tools/rar_pilot_curvature.py "$@"
 sha256sum "${outputs[@]}" revision.txt job.sbatch > artifacts.sha256
 sha256sum -c --status artifacts.sha256
 printf 'RAR_CURVATURE_COMPLETE\n' > COMPLETE

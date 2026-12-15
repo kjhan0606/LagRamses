@@ -61,18 +61,22 @@ def shares(gap, envelope, shape, parts):
     return out
 
 
-def analyze(r, b, q, w, anchors, covs, cells=128):
+def analyze(r, b, q, w, anchors, covs, cells=128, *, observed=None):
     for name, cases in anchors.items():
         masses = [c["dmo_m200c_msun"] for c in cases]
         m, dc, gap, envelope = halo_mesh(r, b, q, w, (min(masses), max(masses)), cells)
+        extra = {}
+        if observed is not None:
+            from rar_bend_location import locate
+            extra["location"] = locate(r, w, q, *observed, gap, envelope)
         for label, cov in covs.items():
             result = shares(gap, envelope, *components(r, w, np.asarray(cov)))
             i, j = result["min_shape_node"]
             yield dict(anchor=name, covariance=label, mass_msun=float(m[i,0,0]),
-                       offset_dex=float(dc[j]), **result)
+                       offset_dex=float(dc[j]), **extra, **result)
 
 
-def main():
+def main(locations=False):
     from ngc7793_bend_data import main as replay
     root = Path(__file__).resolve().parents[1]/"results"
     def read(name, digest=None):
@@ -86,8 +90,10 @@ def main():
     anchors = read("ngc7793_photometric_halo_20261203/summary.json")["nfw_plus_baryons"]
     for scan in json.loads(Path("profile.json").read_text())["scan"]:
         r = np.array(scan["radii_kpc"])
-        covs = sensitivity(r, scan["observations"]["sparc_speed_km_s"]["speed_kms"], scan["errors_kms"])
-        for item in analyze(r, scan["baryon_v2"], scan["qumond_kms"], np.array(scan["weights"]), anchors, covs):
+        observed = (scan["observations"]["sparc_speed_km_s"]["speed_kms"], scan["errors_kms"])
+        covs = sensitivity(r, *observed)
+        for item in analyze(r, scan["baryon_v2"], scan["qumond_kms"], np.array(scan["weights"]), anchors, covs,
+                            observed=observed if locations else None):
             rows.append(dict(galaxy="NGC7793", tolerance_dex=scan["tolerance_dex"], **item))
 
     data = read("ddo154_force_grid_1749741/profile.json",
@@ -101,7 +107,12 @@ def main():
         q = np.array(field["qumond_kms"])[idx]
         for tracer in ("cb1989", "circular"):
             covs = data["observations"][tracer]["cov_dex2"]
-            for item in analyze(r, b, q, np.array(data["weights"]), anchors, covs):
+            v = np.array(data["observations"][tracer]["speed_kms"])
+            # Invert sensitivity() on the archived diagonal before using the exact speed box.
+            err = v*np.log(10)*np.sqrt(np.diag(covs["diagonal"]))/2
+            observed = (v, err)
+            for item in analyze(r, b, q, np.array(data["weights"]), anchors, covs,
+                            observed=observed if locations else None):
                 rows.append(dict(galaxy="DDO154", tolerance_dex=.05, tracer=tracer, **item,
                                  **{k:field[k] for k in ("height_kpc","box_kpc","mesh")}))
     def key(row):
@@ -124,4 +135,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--locations", action="store_true")
+    main(parser.parse_args().locations)
