@@ -1,0 +1,10 @@
+mode,tolerance,all_pairs,neither_in_99,nearby_nonpilot,nearby_neither_in_99
+nominal,0.1,775,146,79,0
+nominal,0.15,1046,204,110,0
+nominal,0.2,1286,237,131,0
+shared_grid,0.1,11,4,0,0
+shared_grid,0.15,219,38,21,0
+shared_grid,0.2,523,92,56,0
+independent,0.1,0,0,0,0
+independent,0.15,2,1,0,0
+independent,0.2,40,10,2,0
