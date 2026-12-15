@@ -27,6 +27,41 @@ class IntervalDecision(unittest.TestCase):
                 interval_decision(dict(qumond=q,baryons=b),limits)
 
 
+class Precision(unittest.TestCase):
+    def test_two_sided_band(self):
+        from ddo154_balance import precision_ranges
+        # Score (10 +/- t)^2. Q enters at .25, halo touches at .75.
+        scores = dict(qumond=[10.25**2,10.5**2],baryons=[9.25**2,80])
+        out = precision_ranges(scores,[1,0],[10,4],[1,.5])
+        self.assertEqual(out["both"]["inclusive_range"],[.25,.749999])
+        self.assertEqual(out["both"]["first_indices"],[0])
+        self.assertEqual(out["both"]["last_indices"],[0,1])
+        self.assertEqual(out["rotation_only"],out["both"])
+        self.assertIsNone(out["dispersion_only"]["inclusive_range"])
+
+    def test_signed_weights(self):
+        from ddo154_balance import precision_ranges
+        # The lower endpoint uses the larger dispersion for a negative weight.
+        scores = dict(qumond=[84],baryons=[100-4.25**2])
+        out = precision_ranges(scores,[1,-1],[10,4],[1,.5])
+        self.assertIsNone(out["rotation_only"]["inclusive_range"])
+        self.assertIsNone(out["dispersion_only"]["inclusive_range"])
+        # Leave a smaller nonzero rotation error fixed at 0.01.
+        scores["baryons"] = [9.99**2-4.25**2]
+        out = precision_ranges(scores,[1,-1],[10,4],[.01,.5])
+        self.assertEqual(out["dispersion_only"]["inclusive_range"],[0,.499999])
+        self.assertEqual(out["both"]["inclusive_range"][0],0.)
+
+    def test_abstentions(self):
+        from ddo154_balance import precision_ranges
+        for q,b,status in [(99,99,"no_common_threshold"),(130,90,"no_qumond_at_full_errors"),
+                           (120,99,"no_joint_range_on_grid")]:
+            out = precision_ranges(dict(qumond=[q],baryons=[b]),[1,0],[10,4],[1,.5])
+            self.assertEqual(out["both"]["status"],status)
+        with self.assertRaises(ValueError):
+            precision_ranges(dict(qumond=[1],baryons=[0]),[1,0],[10,4],[1,4])
+
+
 class Pressure(unittest.TestCase):
     def test_linear_pressure_and_constant_offset(self):
         r = np.linspace(1,7,21)

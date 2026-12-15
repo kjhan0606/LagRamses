@@ -2074,3 +2074,27 @@ and zero. Return a midpoint only for a gap above 1e-7. No separation
 by a common linear score leaves other observables and nonlinear
 decision rules open. The observed interval uses the same 21 rings
 once. The eight settings do not supply independent measurements.
+
+### DDO 154 sensitivity to narrower measurement intervals
+
+In each common_projection group, precision holds the observed centres,
+gravity solutions, score normalization and window weights fixed. Scale
+the quoted errors by a retained fraction t in [0,1] for both profiles,
+rotation alone or dispersion alone. Leave unselected errors unchanged.
+For each combined native weight c, sum the lesser and greater endpoints
+of c (v +/- t e)^2 separately. Negative weights reverse the endpoints.
+The interval expands monotonically because every speed exceeds its error.
+
+Only use scores with a verified common gap above 1e-7. Search the
+millionth grid by bisection for the first fraction admitting any discrete
+QUMOND prediction and the last fraction keeping the entire interval
+above the halo ceiling. Apply the same 1e-7 tolerance to both tests.
+The inclusive range requires both conditions. A lower endpoint above
+zero means further shrinking the errors can also lose every QUMOND
+prediction. Index lists refer to the local group order, starting at zero.
+An empty grid range does not exclude a narrower continuous range.
+
+The grid spacing controls numerical reporting only. The calculation
+tests sensitivity at fixed measured centres and fixed geometry. Future
+centres, calibration offsets, covariance and beam effects may change.
+No exposure time, significance or optimal observing strategy follows.

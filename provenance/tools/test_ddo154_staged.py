@@ -89,9 +89,12 @@ class Staged(unittest.TestCase):
                                rotation_weights=[.02]+[0.]*20,width_weights=[.025]+[0.]*20,
                                scores=dict(qumond=[2.2]*n,baryons=[1.7]*n),lower=.5,midpoint=1.95,
                                observed_interval=[.02*81+.025*3.5**2,.02*121+.025*4.5**2])
-        from ddo154_balance import interval_decision
+        from ddo154_balance import interval_decision, precision_ranges
         for group in groups.values():
             group["interval_test"] = interval_decision(group["scores"],group["observed_interval"])
+            group["precision"] = precision_ranges(group["scores"],
+                np.r_[group["rotation_weights"],group["width_weights"]],
+                np.r_[table[3:24,2],table[3:24,8]],np.r_[table[3:24,3],table[3:24,9]])
         report = dict(settings=cases,common_projection=groups)
         verify_balance(report,table,grids)
         cases[1]["balance"]["baryons"]["required_dispersion2"][0] *= 2.

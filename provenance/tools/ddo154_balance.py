@@ -434,6 +434,53 @@ def interval_decision(scores, interval):
                 lower_minus_halo_ceiling=float(low-ceiling),tolerance=SCORE_TOL)
 
 
+def precision_ranges(scores, coeff, speed, error):
+    """Shrink native errors at fixed centres and fixed score, without refitting."""
+    c,v,e = (np.asarray(x,dtype=float) for x in (coeff,speed,error))
+    if (v.ndim!=1 or not v.size or c.shape!=v.shape or e.shape!=v.shape
+            or not np.isfinite(np.r_[c,v,e]).all() or np.any(e<=0) or np.any(v<=e)):
+        raise ValueError("Invalid precision inputs")
+    steps = 1000000
+
+    def first_true(predicate):
+        # The interval expands monotonically as native errors grow.
+        lo,hi = -1,steps+1
+        while hi-lo>1:
+            mid = (lo+hi)//2
+            if predicate(mid):
+                hi = mid
+            else:
+                lo = mid
+        return hi
+
+    def scenario(mask):
+        def decision(k):
+            delta = e*np.where(mask,k/steps,1.)
+            ends = c*np.square([v-delta,v+delta])
+            return interval_decision(scores,[ends.min(axis=0).sum(),ends.max(axis=0).sum()])
+
+        initial = decision(steps)
+        if initial["status"]=="no_common_threshold":
+            return dict(status="no_common_threshold",inclusive_range=None)
+        if not initial["qumond_indices"]:
+            return dict(status="no_qumond_at_full_errors",inclusive_range=None)
+        first = first_true(lambda k: bool(decision(k)["qumond_indices"]))
+        last = first_true(lambda k: decision(k)["lower_minus_halo_ceiling"]<=SCORE_TOL)-1
+        if first>last:
+            return dict(status="no_joint_range_on_grid",inclusive_range=None)
+        left,right = decision(first),decision(last)
+        if any(d["status"]!="above_halo_ceiling_with_qumond_overlap" for d in (left,right)):
+            raise ArithmeticError("Inconsistent precision endpoints")
+        return dict(status="overlap_above_ceiling",inclusive_range=[first/steps,last/steps],
+                    first_indices=left["qumond_indices"],last_indices=right["qumond_indices"])
+
+    if v.size%2:
+        raise ValueError("Expected paired rotation and dispersion profiles")
+    rot = np.arange(v.size)<v.size//2
+    return dict(steps=steps,both=scenario(np.ones_like(rot)),
+                rotation_only=scenario(rot),dispersion_only=scenario(~rot))
+
+
 def common_projection(mass,pressure,rows,settings,inclination=67.9):
     """One observable and threshold across grids, heights and all declining spheres."""
     from scipy.optimize import linprog
@@ -521,5 +568,6 @@ def common_projection(mass,pressure,rows,settings,inclination=67.9):
                 window_weights=h.tolist(),rotation_weights=coeff[:n//2].tolist(),
                 width_weights=coeff[n//2:].tolist(),scores=score,observed_interval=[float(low),float(high)],
                 interval_test=interval_decision(score,[low,high]),
+                precision=precision_ranges(score,coeff,v,e),
                 midpoint=float((floor+ceiling)/2) if gap>SCORE_TOL else None,
                 q_mixture=fit.x[m:m+k].tolist(),b_mixture=fit.x[m+k:m+2*k].tolist())
