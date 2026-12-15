@@ -37,6 +37,16 @@ diff -u original.f90 "source/$file" > applied.patch || test "$?" = 1
 extra=()
 case "${2:-baseline}" in
   baseline) ;;
+  census)
+    target=source/patch/cuRamses/update_time.f90
+    git -C "$repo" show "$rev:provenance/tools/g480_census.inc" > census.inc
+    test "$(grep -Fc 'if(nstep_coarse .ne. nstep_coarse_old)then' "$target")" = 1
+    sed -i '/if(nstep_coarse .ne. nstep_coarse_old)then/a\     call rar_g480_census' "$target"
+    printf '\n' >> "$target"
+    cat census.inc >> "$target"
+    echo census=1 >> revisions.txt
+    extra=(census.inc "$target")
+    ;;
   fixed)
     git -C "$repo" show "$rev:provenance/tools/g434_fixed_map.patch" > fixed.patch
     git -C source apply ../fixed.patch
@@ -56,6 +66,7 @@ mapfile -t args < build_options.txt
 make -C source/bin -j1 "${args[@]}" GITHASH="$source_rev" GITBRANCH=g480-reader GITREPO=LagRamses > make.log 2>&1
 grep -F -- "-c ../$file" make.log | grep -F -- '-DUSE_FFTW' | grep -F -- '-DNPRE=8' > command.txt
 cp source/bin/ramses_final3d .
+if grep -Fxq census=1 revisions.txt; then grep -aFq G480_CENSUS ramses_final3d; fi
 for token in G480_BINS G480_SITES RAR_G434_PHASE_V1 RAR_AMR_MAP; do grep -aFq "$token" ramses_final3d; done
 ldd ramses_final3d > libraries.txt
 if grep -Fq 'not found' libraries.txt; then touch FAILED; exit 1; fi
