@@ -34,6 +34,10 @@ gfortran "${flags[@]}" axis.F90 -o axis
 cmp replay.txt provenance/results/g434_seed_axis_1754950/cases.txt
 gfortran "${flags[@]}" kernel.F90 -o grid
 ./grid > off.txt
+sed -e 's/numbp(1)=2/numbp(1)=1/' -e 's/if(any(flag2\/=merge(1,0,j<=2.or.j==4)))error stop 1/if(any(flag2\/=1))error stop 1/' -e 's/if(ok(i).neqv.(j==3.or.j>=8))error stop 2/if(ok(i))error stop 2/' kernel.F90 > single.F90
+gfortran "${flags[@]}" single.F90 -o single
+RAR_SINK_SITE_LEDGER=1 ./single > single.txt
+awk '/RAR_SINK_SITE_V1/{n++; if($6!=1 || $7!=0)exit 1; for(i=10;i<=18;i++)if($i!=0)exit 1}END{if(n!=8)exit 1}' single.txt
 RAR_SINK_SITE_LEDGER=1 ./grid > on.txt
 grep -v RAR_SINK_SITE_V1 on.txt | cmp off.txt -
 sed 's/vp=0;vp(:,2)=/vp(:,1)=[-7.d0,7.d0];vp(:,3)=[11.d0,-11.d0];vp(:,2)=/' kernel.F90 > tilted.F90
@@ -55,5 +59,5 @@ for path in ("on.txt","tilted.txt"):
         assert label==("sensitive" if path=="tilted.txt" or v>20 else "never" if v<20 else "boundary")
 PY
 sha256sum -c --status inputs.sha256
-sha256sum job.sbatch revision.txt inputs.sha256 replay.txt off.txt on.txt tilted.txt summary.json > results.sha256
+sha256sum job.sbatch revision.txt inputs.sha256 replay.txt off.txt on.txt tilted.txt single.txt summary.json > results.sha256
 echo G434_SITE_COMPLETE > COMPLETE

@@ -4,7 +4,7 @@ import hashlib
 
 src=Path("patch/lagRamses")
 s=(src/"sink_particle.kjhan.f90").read_bytes()
-assert hashlib.sha256(s).hexdigest()=="3943c2bc52bc774f002e14b38b281c054531da92fe86c51754625fbd8b87e85b"
+assert hashlib.sha256(s).hexdigest()=="001037b81993b36bc6cd8cdbbc40e075b4e6462333f13b8bd9ff50b23e4245c4"
 lines=s.decode().splitlines()
 def excerpt(a,b):
     return "\n".join(lines[a-1:b])+"\n"
@@ -46,7 +46,7 @@ subroutine units(l,t,d,v,n,temp)
  real(8)::l,t,d,v,n,temp
  l=1;t=1;d=1;v=1d5;n=1;temp=1
 end subroutine
-"""+excerpt(6047,6185)+"""
+"""+excerpt(6047,6178)+"""
 program test
  use amr_commons
  use pm_commons

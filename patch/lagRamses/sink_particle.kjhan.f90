@@ -6123,29 +6123,35 @@ subroutine kjhan_quenching(ilevel)
          ave_u=ave_u+mp(ipart)*vp(ipart,1)
          ave_v=ave_v+mp(ipart)*vp(ipart,2)
          ave_w=ave_w+mp(ipart)*vp(ipart,3)
-         sig_u=sig_u+mp(ipart)*vp(ipart,1)**2
-         sig_v=sig_v+mp(ipart)*vp(ipart,2)**2
-         sig_w=sig_w+mp(ipart)*vp(ipart,3)**2
       endif
       ipart=next_part  ! Go to next particle
    end do
      endif
 
-     ! Normalize velocity moments
-     if(npart2.gt.0)then
+     ! One star has exactly zero dispersion. For multiple stars avoid
+     ! cancellation in <v^2> - <v>^2 when bulk motion dominates.
+     str_d=tot_m/(2**ndim*vol_loc)*scale_nH
+     rar_cov=0.d0
+     if(npart2>1.and.str_d>0.1)then
        ave_u=ave_u/tot_m
        ave_v=ave_v/tot_m
        ave_w=ave_w/tot_m
-       sig_u=sqrt(sig_u/tot_m-ave_u**2)*scale_v/1d5
-       sig_v=sqrt(sig_v/tot_m-ave_v**2)*scale_v/1d5
-       sig_w=sqrt(sig_w/tot_m-ave_w**2)*scale_v/1d5
-       str_d=tot_m/(2**ndim*vol_loc)*scale_nH
+        ipart=headp(igrid)
+        do jpart=1,npart1
+           if(ptypep(ipart)==PTYPE_STAR)then
+              rar_dv=(vp(ipart,1:3)-[ave_u,ave_v,ave_w])*(scale_v/1.d5)
+              rar_cov(1:3)=rar_cov(1:3)+mp(ipart)*rar_dv**2
+              if(rar_site_log)rar_cov(4:6)=rar_cov(4:6)+mp(ipart)*rar_dv([1,1,2])*rar_dv([2,3,3])
+           endif
+           ipart=nextp(ipart)
+        enddo
+        rar_cov=rar_cov/tot_m
+        sig_u=sqrt(rar_cov(1))
+        sig_v=sqrt(rar_cov(2))
+        sig_w=sqrt(rar_cov(3))
      endif
-
-     ! Loop over cells
      do ind=1,twotondim
        ind_cell=ICELL_OF(igrid,ind)
-       ! AGN formation sites
        ! Stellar density above 0.1 H/cc and largest component dispersion above 20 km/s.
        if(str_d>0.1.and.MAX(sig_u,sig_v,sig_w)>20.)then
           flag2(ind_cell)=0
@@ -6153,22 +6159,9 @@ subroutine kjhan_quenching(ilevel)
           flag2(ind_cell)=1
        end if
      end do
-     ! Short diagnostics only. Include density-selected grids on both sides
-     ! of the velocity cut. The centred second pass does not feed selection.
      if(rar_site_log.and.str_d>0.1)then
-        rar_cov=0.d0
-        ipart=headp(igrid)
-        do jpart=1,npart1
-           if(ptypep(ipart)==PTYPE_STAR)then
-              rar_dv=(vp(ipart,1:3)-[ave_u,ave_v,ave_w])*(scale_v/1.d5)
-              rar_cov(1:3)=rar_cov(1:3)+mp(ipart)*rar_dv**2
-              rar_cov(4:6)=rar_cov(4:6)+mp(ipart)*rar_dv([1,1,2])*rar_dv([2,3,3])
-           endif
-           ipart=nextp(ipart)
-        enddo
-        rar_cov=rar_cov/tot_m
         ! Step, rank, level, grid, star count, accepted, a, density,
-        ! original dispersions, centred xx yy zz xy xz yz in (km/s)^2.
+        ! component dispersions, centred xx yy zz xy xz yz in (km/s)^2.
 !$omp critical(rar_site_output)
         write(*,'(A,6(1X,I0),11(1X,ES25.16E3))') 'RAR_SINK_SITE_V1',nstep_coarse,myid,ilevel,igrid, &
              npart2,1-flag2(ind_cell),aexp,str_d,sig_u,sig_v,sig_w,rar_cov
