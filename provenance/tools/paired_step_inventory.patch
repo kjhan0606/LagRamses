@@ -1,0 +1,10 @@
+--- a/patch/lagRamses/amr_step.jaehyun.f90
++++ b/patch/lagRamses/amr_step.jaehyun.f90
+@@ -325,2 +325,3 @@
+   pt_mktree = pt_mktree + dble(pt_t2-pt_t1)/dble(pt_rate)
++  if(ilevel==levelmin)call diag_rar_global_inventory('paired_begin')
+   if(ilevel==levelmin) call diag_check_nan('post_maketree')
+@@ -1247,2 +1248,3 @@
+   if(qh_regrid.and.ilevel==levelmin)call qumond_regrid_endpoint()
++  if(ilevel==levelmin)call diag_rar_global_inventory('paired_end')
+   if(qh_stellar_sources.and.ilevel==levelmin)call qumond_stellar_endpoint()

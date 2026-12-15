@@ -45,3 +45,34 @@ both COMPLETE and READER_COMPLETE, no FAILED marker, and verified
 artifacts.sha256, paired_inputs.sha256 and reader.sha256. Preserve
 the separate gas.log and particles.log. No other mode establishes
 compiled reader agreement.
+
+## First-step mass and momentum check
+
+After the reader stage the separate paired_step_inventory.patch inserts
+two calls to the existing leaf inventory in an isolated source checkout.
+Use only for the one-rank adiabatic comparison, with RAR_GLOBAL_INVENTORY=1.
+The first call follows base particle tree construction. The second follows
+the base particle merge and optional QUMOND update. The three configurations
+from paired_step_inventory.settings use the existing qumond_cosmo_step.nml.in
+template. Provide the LCDM pair of levels to lcdm and the same baryon-only
+levels to newtonian and qumond. The latter pair isolates the force law.
+The LCDM branch also changes the background and initial perturbations.
+
+For nstepmax=1 the first coarse pass reaches its endpoint. The next pass
+begins before update_time checks the step limit. Require both beginnings
+and one endpoint, with no extra clock advance on the last entry. Check
+the final run marker separately from successful initialization. Apply
+the checker to a completed log with the parent directory containing
+ic4 and ic5 and the branch name. Inspect solver convergence, actual
+output paths and the output policy separately before accepting a run.
+
+The mass reference uses only leaves. The velocity conversion uses
+the stored header scale factor divided by H0 times box length. The
+namelist sets omega_b to the exact promoted header value since the
+solver reads omega_m from disk but retains the configured omega_b.
+Require the initial mass and each signed momentum integral to agree
+with the files. Scale the error allowance by the sum of absolute
+contributions so nearly cancelling momenta remain testable. Require
+the expected CDM mass and particle count at each sample. Later gas
+mass differences are reported without classifying convergence. The
+diagnostic excludes cooling, star formation, metals and feedback.

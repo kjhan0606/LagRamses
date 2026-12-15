@@ -1,0 +1,49 @@
+from pathlib import Path
+import tempfile
+import unittest
+
+import numpy as np
+from paired_parent_ic import store
+from paired_step_inventory import settings,verify
+
+
+class Inventory(unittest.TestCase):
+    def test_settings(self):
+        template = (Path(__file__).resolve().parents[2]/"tests/qumond_cosmo_step.nml.in").read_text()
+        q = settings(template,"qumond")
+        self.assertEqual(settings(template,"newtonian"),q.replace("use_mond=.true.","use_mond=.false."))
+        mixed = settings(template,"lcdm")
+        self.assertIn(" pic=.true.",mixed)
+        self.assertIn(" omega_b=0.049301698803901672",mixed)
+        self.assertNotIn("ic3",mixed)
+        with self.assertRaises(ValueError):
+            settings(template+" aout=0.02\n","lcdm")
+
+    def test_initial_and_endpoint(self):
+        for branch,omega in (("lcdm",.315),("qumond",.0493017),("newtonian",.0493017)):
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                for lev in (4,5):
+                    path = root/f"ic{lev}"
+                    path.mkdir()
+                    n = 2**lev
+                    mask = np.zeros((n,)*3)
+                    if lev==4:
+                        mask[6:10,6:10,6:10] = 1
+                    store(path/"ic_refmap",mask,omega)
+                    for key,value in zip(("deltab","velbx","velby","velbz"),(.125,1.,-2.,3.)):
+                        store(path/("ic_"+key),np.full_like(mask,value),omega)
+                fraction = float(np.float32(.0493017))/float(np.float32(omega))
+                a = float(np.float32(.02))
+                unit = float(np.float32(25/.6736))*float(np.float32(67.36))/a
+                mass = 1.125*fraction
+                def row(label,step,epoch,count=4544,sign=1):
+                    values = [mass,sign*mass/unit,-2*mass/unit,3*mass/unit,1]+[0]*13
+                    values += [count,4544 if branch=="lcdm" else 0,1-fraction]+[0]*9
+                    return f"RAR_GLOBAL_INVENTORY_V1paired_{label} {step} {epoch} 18\n"+" ".join(map(str,values))+"\n"
+                rest = row("end",0,.021)+row("begin",1,.021)+"Run completed"
+                out = verify(row("begin",0,a)+rest,root,branch)
+                np.testing.assert_allclose(out["relative_gas_mass_change"],0,atol=1.e-13)
+                for bad in ("",row("begin",0,a,count=4608),row("begin",0,a,sign=-1)):
+                    with self.assertRaises(ValueError):
+                        verify(bad+rest,root,branch)
