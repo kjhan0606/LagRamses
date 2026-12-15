@@ -1,0 +1,9 @@
+# DDO 168 cross-map velocity agreement and pressure support
+
+Grammar 1756429 at 97f47388 uses the [component fits](../ddo168_components_1756387/README.md) on the combined grid. The 46.5 degree fit failed the [angular conditioning check](../ddo168_mixture_1756414/README.md) and is excluded. At each of the remaining inclinations the complete-grid single-line results with zero missing flux reproduce the previous estimates within 1e-12 dex.
+
+We sort each pair of fitted lines by velocity and require both centroids to agree between maps to within 3 or 6 km/s. At score above 10, 122 of 140 joint candidates satisfy the 3 km/s condition. Of these 108 agree on which component has greater area. The shared tracer chooses the component with the larger average fractional area across maps when both centroids match, falling back to the single fit elsewhere. Each map supplies its own centroid, integrated intensity and width for that choice. The comparison also uses a stricter score above 25.
+
+The zero variant includes unsampled or rejected locations on the sampled lattice with zero flux. The valid variant estimates the pressure gradient from accepted locations only. Neither estimates the unknown selection function. At 63 degrees shared-tracer bends are 0.07754–0.09918 dex with zero fill and 0.07285–0.09242 dex with valid support. The smallest paired excess over either fixed prediction is 0.07723 dex. At 69 degrees the valid-support excess can shrink to 0.02514 dex. Positive residuals survive these choices, but interpretation depends on velocity-field geometry and the sky area represented. The pooled fits cover at least 30 of 36 angular bins per ring at 63 degrees. The methods share the same observations, and a dominant spectral peak need not follow circular motion. No uncertainty model or discovery significance follows from these ranges.
+
+[Agreement](products/counts.csv) · [Ranges](products/summary.csv) · [Individual results](products/cases.csv)
