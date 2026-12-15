@@ -425,3 +425,47 @@ before compiling and checks logged commands and the tracked diff after
 compiling. The reader repeats the command comparison before startup.
 Matching commands alone cannot establish identical dynamic libraries,
 compiler internals or unrecorded inputs to the original build.
+
+### Jeans pressure floor and fresh black hole seeds
+
+Source audit at bc5a5fa. The archived Group 434 reader 1746923 has
+sink and cooling disabled. The compiled parameter defaults in
+patch/lagRamses/amr_parameters.jaehyun.f90 set jeans_ncells to −1
+and T2_star to zero. The following calculation applies only to a future
+CPU configuration with a positive jeans_ncells value.
+
+In patch/lagRamses/sink_particle.kjhan.f90, kjhan_make_sink computes
+dd_sink but leaves the assignment to d_thres commented out. The active
+test compares gas density d to the Jeans density. With star formation
+on, both gas and stellar density must also reach n_star/scale_nH.
+The star_ratio_floor rejection is commented out. Quenching, proximity
+to an existing sink, leaf status and the optional birth mask still
+apply. Changing n_sink alone cannot set the Jeans threshold here.
+
+The [floor diagnostic](tools/lcdm_g434_seed_floor.py) follows the CPU
+equilibrium cooling path in patch/cuRamses/cooling_fine.kjhan.f90.
+At gas density above smallr the floor uses nH = d scale_nH. The solver
+restores d before converting the temperature floor to energy density.
+For J = jeans_ncells and L the length used by the floor, the resulting
+minimum ratio in the sink test is
+
+    d_Jeans / d >= (J/4)^2 (L / (scale_l dx_loc))^2
+                   * scale_nH * G_cgs scale_d scale_t^2 / factG.
+
+For a fixed comoving mesh, constant hydrogen fraction and inactive
+proper resolution override, scale_nH varies as a^(-3), L/scale_l
+as a^(-1) and scale_d scale_t^2/factG is constant. The bound therefore
+varies as a^(-5). A ratio above unity excludes birth for gas retaining
+the floor regardless of density. Equality alone passes the Jeans cut.
+Positive thermal excess and smallc can only increase the threshold.
+Hydro changes between cooling and the seed scan can invalidate the
+assumption of a retained floor. The diagnostic uses double precision
+for decimal constants and does not resolve roundoff near equality.
+
+The [synthetic checks](tools/test_g434_seed_floor.py) follow the energy
+conversion, vary density, epoch and level, and bracket the critical J.
+The scaling describes the current code. A numerical choice for J needs
+a separate physical review of the hydrogen conversion and the factor
+1/a in the length. Check actual pre-seed energy and density before
+attributing an absence of seeds to the floor. No change to the solver,
+the prior reader or a production pressure prescription follows here.
