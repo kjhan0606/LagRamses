@@ -1,0 +1,28 @@
+{
+  "status": "PROVISIONAL_Z0_LCDM_200C_SCREENING_CATALOGUE",
+  "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/lcdm_z0_parent_direct_1271100/output_00003/data_00003.h5",
+  "aexp": 1.000000000000001,
+  "omega_m": 0.3149999976158142,
+  "h": 0.6736000061035157,
+  "parent_h0_km_s_mpc": 67.36000061035156,
+  "box_mpc_h": 24.99999983590096,
+  "particle_count": 16777216,
+  "particle_mass_msun": 120872887.07707731,
+  "rho_crit_msun_mpc3": 125928627705.72223,
+  "overdensity_definition": "M200c: mean enclosed density equals 200 times critical density at z=0",
+  "center_definition": "periodic circular-mean center of HOP member particles",
+  "mass_profile_particles": "all one-fluid particles within the query sphere, including particles not assigned to the HOP group",
+  "hop_candidate_filter": {
+    "minimum_hop_particles": 100,
+    "hop_member_mass_msun": [
+      0.0,
+      2000000000000.0
+    ]
+  },
+  "query_radius_mpc": 1.0,
+  "hop_groups_in_catalogue": 4659,
+  "candidates_profiled": 4610,
+  "candidates_with_200c_crossing": 4191,
+  "candidates_with_at_least_500_equivalent_particles_inside_m200c": 830,
+  "scope": "The 100-member diagnostic is not eligible for tracing below both 500-particle cuts."
+}

@@ -1,0 +1,77 @@
+{
+  "shift_xyz": [
+    -50,
+    119,
+    10
+  ],
+  "base": 8,
+  "redshift": 99,
+  "points": 2196,
+  "levels": [
+    {
+      "level": 8,
+      "trace_cells": 2196,
+      "minimum_buffer_cells": 0,
+      "parent_blocks_touching_edge": 5,
+      "uncovered": 0,
+      "fewer_than_layers": {
+        "1": 5,
+        "2": 71,
+        "4": 879,
+        "8": 2196
+      }
+    },
+    {
+      "level": 9,
+      "trace_cells": 17568,
+      "minimum_buffer_cells": 0,
+      "parent_blocks_touching_edge": 3,
+      "uncovered": 0,
+      "fewer_than_layers": {
+        "1": 8,
+        "2": 77,
+        "4": 1050,
+        "8": 8234
+      }
+    },
+    {
+      "level": 10,
+      "trace_cells": 140544,
+      "minimum_buffer_cells": 0,
+      "parent_blocks_touching_edge": 3,
+      "uncovered": 0,
+      "fewer_than_layers": {
+        "1": 9,
+        "2": 101,
+        "4": 915,
+        "8": 11303
+      }
+    },
+    {
+      "level": 11,
+      "trace_cells": 1124352,
+      "minimum_buffer_cells": 0,
+      "parent_blocks_touching_edge": 2,
+      "uncovered": 0,
+      "fewer_than_layers": {
+        "1": 9,
+        "2": 100,
+        "4": 1060,
+        "8": 8903
+      }
+    },
+    {
+      "level": 12,
+      "trace_cells": 8994816,
+      "minimum_buffer_cells": 0,
+      "parent_blocks_touching_edge": 2,
+      "uncovered": 0,
+      "fewer_than_layers": {
+        "1": 4,
+        "2": 44,
+        "4": 652,
+        "8": 8144
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+Matched historical profiles 1209
+DDO154 100 common_interval False common_groups 0
+DDO154 500 common_interval False common_groups 0
+DDO52 100 common_interval True common_groups 32
+DDO52 500 common_interval True common_groups 0
+DDO133 100 common_interval False common_groups 0
+DDO133 500 common_interval False common_groups 0
