@@ -1,0 +1,110 @@
+"""Change only the halo library while holding C1 calibration and injections fixed."""
+import csv
+import sys
+from pathlib import Path
+import numpy as np
+from scipy.spatial.distance import cdist
+
+
+def features(c):
+    assert np.min(c)>0 and np.isfinite(c).all()
+    z = 2*np.log10(c)
+    return np.concatenate([z.mean(-1,keepdims=True), (z@axis)[...,None],
+                           -.5*np.diff(z,n=2,axis=-1)],axis=-1)
+
+
+def predict(x,ref,L):
+    def white(v):
+        return np.linalg.solve(L,v.reshape(-1,L.shape[0]).T).T
+    y = white(x)
+    return np.stack([cdist(y,white(block)).min(1) for block in
+                     (ref[:,0],ref[:,1:])],axis=1)
+
+
+def save(name,rows):
+    with (out/name).open('x',newline='') as f:
+        w = csv.DictWriter(f,fieldnames=rows[0],lineterminator='\n')
+        w.writeheader()
+        w.writerows(rows)
+
+
+src,prior,out = map(Path,sys.argv[1:4])
+assert len(sys.argv)==5
+out.mkdir()
+with prior.open() as f:
+    old = list(csv.DictReader(f))
+assert len(old)==4608
+axis = np.arange(6)-2.5
+axis /= axis@axis
+assert np.linalg.matrix_rank(features(10**np.eye(6)))==6
+sets = dict(bend=[2,3,4,5],shape=[1,2,3,4,5],full=list(range(6)),trend=[0,1])
+names = ['q','sphere','one','four']
+libraries = dict(base=[0,1,2],expanded=[0,1,2,3],swap=[0,1,3])
+folds = []
+with np.load(src) as z:
+    assert list(z['names'])==names and list(z['ages'])==[35,60,85]
+    for tag in ('NA','R'):
+        ref = features(np.stack([z[f'{tag}_{k}_ref'][...,1] for k in (0,9)]))
+        obs = features(np.stack([z[f'{tag}_{k}_trials'][...,1] for k in (0,9)]))
+        assert ref.shape==(2,4,12,6) and obs.shape==(2,4,3,144,6)
+        for fold in range(4):
+            test = np.arange(144)//36==fold
+            cal = obs[:,:3,1][:,:,~test]
+            e = (cal-cal.mean(2,keepdims=True)).reshape(-1,6)
+            C = e.T@e/(6*107)
+            C = .9*C+.1*np.diag(np.diag(C))
+            x = obs[:,:,[0,2]][:,:,:,test].reshape(-1,6)
+            for label,use in sets.items():
+                L = np.linalg.cholesky(C[np.ix_(use,use)])
+                dc = predict(cal[...,use],ref[:,:3][...,use],L).reshape(2,3,108,2)
+                lim = np.sort(dc,axis=2)[:,:,103]
+                th = np.array([lim[:,0,0].max(),lim[:,1:,1].max()])
+                for lib,indices in libraries.items():
+                    d = predict(x[:,use],ref[:,indices][...,use],L).reshape(2,4,2,36,2)
+                    assert np.isfinite(d).all()
+                    ok = d<=th
+                    # 0 neither, 1 q only, 2 halo only, 3 both.
+                    state = ok[...,0].astype(int)+2*ok[...,1]
+                    if lib=='base':
+                        orig,dist = state,d
+                    else:
+                        np.testing.assert_array_equal(d[...,0],dist[...,0])
+                    if lib=='expanded':
+                        assert (d[...,1]<=dist[...,1]+1e-12).all()
+                        assert np.isin(state-orig,[0,2]).all()
+                    for c,i,j in np.ndindex(2,4,2):
+                        key = dict(tag=tag,centre=(0,9)[c],fold=fold,source=names[i],age=(35,85)[j])
+                        a,b = state[c,i,j],orig[c,i,j]
+                        counts = np.bincount(a,minlength=4)
+                        folds.append(dict(**key,metric=label,library=lib,correct=counts[1+int(i!=0)],
+                                          wrong=counts[2-int(i!=0)],both=counts[3],neither=counts[0],
+                                          q_to_both=sum((b==1)&(a==3)),neither_to_halo=sum((b==0)&(a==2))))
+                        if label=='bend' and lib=='base':
+                            start = (((int(tag=='R')*4+fold)*2+c)*4+i)*72+j*36
+                            block = old[start:start+36]
+                            assert all(all(str(v)==r[k] for k,v in key.items()) for r in block)
+                            np.testing.assert_allclose(d[c,i,j],[[float(r['dq']),float(r['dh'])] for r in block],atol=1e-9,rtol=0)
+                            np.testing.assert_array_equal(a,[int(r['q'])+2*int(r['halo']) for r in block])
+with Path(sys.argv[4]).open() as f:
+    baseline = {(r['metric'],int(r['age']),r['source']):r for r in csv.DictReader(f)}
+summary = []
+for label in sets:
+    for age in (35,85):
+        for source in names:
+            for lib in libraries:
+                sub = [r for r in folds if (r['metric'],r['age'],r['source'],r['library'])==(label,age,source,lib)]
+                count = {k:sum(r[k] for r in sub) for k in ('correct','wrong','both','neither')}
+                assert len(sub)==16 and sum(count.values())==576
+                if lib=='base':
+                    assert all(int(baseline[label,age,source][k])==v for k,v in count.items())
+                row = dict(metric=label,age=age,source=source,library=lib,**count,
+                           q_to_both=sum(r['q_to_both'] for r in sub),
+                           neither_to_halo=sum(r['neither_to_halo'] for r in sub),
+                           passed=int(count['correct']>=461 and count['wrong']<=28))
+                summary.append(row)
+                if label=='full' and age==85:
+                    print(source,lib,*count.values(),row['q_to_both'],row['neither_to_halo'])
+save('summary.csv',summary)
+save('folds.csv',folds)
+for label in sets:
+    print(label,[sum(r['passed'] for r in summary if r['metric']==label and r['library']==lib) for lib in libraries])
