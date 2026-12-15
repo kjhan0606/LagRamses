@@ -61,3 +61,30 @@ prevents a match. A relative error above 1e-9 is a mismatch and takes
 precedence over unresolved rows. This tolerance checks numerical transport
 only. The stored endpoints never reset the propagated state, and matching
 these rows does not select primordial modes or establish stability.
+
+### Vertex lattices and the linear CIC response
+
+Use chart_field_replay.py coupled.json chart.so --particles to compare
+the tangent of a particle deposit with the lagCAMB endpoint rows.
+For each sector use one equal-weight tracer per vertex of the periodic
+unit box. Keep the vertex labels in z,y,x order and vectors in x,y,z.
+Each upper face receives the average of four corner vectors. Invert
+the two transverse averaging factors (1 + exp(i k dx))/2 in Fourier
+space after shifting the normal index back one cell. Reject Nyquist
+components and check all recovered face means.
+
+For an undisplaced vertex, each adjacent cell receives weight 1/8.
+Differentiating a trilinear CIC weight gives +/- N/4 per component.
+The signed cell sums recover negative divergence for displacement and
+coordinate drift. Reverse the sign for acceleration divergence. Report
+all twelve basis columns at every propagated endpoint, including the
+ordinary minus twin difference. Any mismatch affects endpoint_status.
+
+The particle helper scales the perturbations together and rejects a
+component reaching half a cell. The finite CIC test uses the separate
+XYZ deposit routine and checks the quadratic remainder after subtracting
+the linear prediction. The map preserves the discrete linear response,
+not pointwise continuum longitudinality at short wavelengths. Coordinate
+drift still requires a metric conversion for canonical momentum.
+No primordial amplitude, physical particle mass or live solver update
+is assigned. No snapshot is requested.

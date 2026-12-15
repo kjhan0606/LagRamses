@@ -41,7 +41,7 @@ def endpoint(sample,k,measured):
     return rows
 
 
-def replay(report,path):
+def replay(report,path,*,particle_check=False):
     mode = np.array([-1,2,3],dtype=np.int32)
     n = 16
     cycles = np.linalg.norm(mode)
@@ -57,6 +57,9 @@ def replay(report,path):
     projector = cells/np.sum(cells*cells)
     errors = []
     projections = []
+    particle_projections = []
+    if particle_check:
+        from chart_particles import vertex_fields,cic_tangent
 
     def advance(a0,a1,k,transition,readout,state):
         local = state.copy()
@@ -64,10 +67,17 @@ def replay(report,path):
         y,f = update(a0,a1,k,transition,readout,local)
         maximum = np.zeros((2,10))
         measured = np.empty((2,3,12))
+        recovered = np.empty_like(measured)
         for j in range(12):
             amp = np.column_stack((y[:2,j],y[2:4,j],f[:,j]))
             if routine(n,len(indices),1,indices,mode,np.zeros(1),amp,out):
                 raise ValueError("Native field reconstruction failed")
+            if particle_check:
+                vertex = vertex_fields(out.reshape(n,n,n,2,10))
+                for sector in range(2):
+                    for slot,sign in enumerate((1.,1.,-1.)):
+                        value = cic_tangent(vertex[sector,:,slot])
+                        recovered[sector,slot,j] = sign*np.sum(projector*value)
             for sector,s in enumerate(realize(mode,n,y[:,j],f[:,j])):
                 grid = out[:,sector].reshape(n,n,n,10)
                 fields = (grid[...,0],-divergence(grid[...,4:7]),divergence(grid[...,7:10]))
@@ -80,6 +90,8 @@ def replay(report,path):
             raise ValueError("Compiled fields disagree with analytic reference")
         errors.append(maximum.tolist())
         projections.append(measured)
+        if particle_check:
+            particle_projections.append(recovered)
         y[:4] *= cycles
         return y,f*cycles
 
@@ -94,6 +106,11 @@ def replay(report,path):
             statuses.update(item["status"] for field in check.values() for item in field.values())
             rows.append(dict(endpoint=check,branch=case["branch"],epoch=step["epoch"],field_errors=errors[len(rows)],
                              chart_error=step["fortran_max_scaled_difference"]))
+            if particle_check:
+                sample = source["samples"][step["epoch"]]
+                particle = endpoint(sample,report["k"],particle_projections[len(rows)-1])
+                statuses.update(item["status"] for field in particle.values() for item in field.values())
+                rows[-1]["vertex_cic_tangent"] = particle
     if len(rows)!=len(errors):
         raise ValueError("Inconsistent step count")
     status = "mismatch" if "mismatch" in statuses else ("matched" if statuses=={"matched"} else "unresolved")
@@ -103,4 +120,7 @@ def replay(report,path):
 
 
 if __name__=="__main__":
-    print(json.dumps(replay(json.loads(Path(sys.argv[1]).read_text()),sys.argv[2]),allow_nan=False,indent=2))
+    if len(sys.argv)<3 or sys.argv[3:] not in ([],["--particles"]):
+        raise SystemExit("Expected coupled.json chart.so [--particles]")
+    result = replay(json.loads(Path(sys.argv[1]).read_text()),sys.argv[2],particle_check=len(sys.argv)==4)
+    print(json.dumps(result,allow_nan=False,indent=2))

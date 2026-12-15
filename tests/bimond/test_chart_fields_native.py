@@ -70,6 +70,51 @@ class NativeFields(unittest.TestCase):
                 face = center*np.exp(1j*np.pi*m[j]/n)*window/np.sinc(m[j]/n)
                 np.testing.assert_allclose(coeff[:,1+j::3],-1j*face*(m[j]/length)*amp,atol=1.e-13)
 
+    def test_particle_projection(self):
+        from chart_cells import divergence
+        from chart_particles import vertex_fields,particles,cic_tangent
+        from verify_bimond_two_sector import deposit
+        for n in (9,16):
+            cube = self.mesh(n)
+            vertices = vertex_fields(cube)
+            eps = .04/(n*np.max(abs(vertices)))
+            x,u,f = particles(vertices,eps)
+            np.testing.assert_allclose(u,eps*vertices[:,:,1])
+            np.testing.assert_allclose(f,eps*vertices[:,:,2])
+            self.assertTrue(np.all((x>=0)&(x<1)))
+            self.assertTrue(np.any(x[:,0]>.9))
+            for sector in (0,1):
+                state = cube[...,sector,:]
+                for j,target in enumerate((state[...,0],-divergence(state[...,4:7]),
+                                           -divergence(state[...,7:10]))):
+                    np.testing.assert_allclose(cic_tangent(vertices[sector,:,j]),target,atol=3.e-12)
+                # The native deposit uses XYZ storage. Its central difference
+                # has only a quadratic error term inside the same CIC stencil.
+                def density(h):
+                    pos = particles(vertices,h)[0][sector]
+                    rho = deposit(pos,1./n**3,n).T
+                    self.assertAlmostEqual(rho.mean(),1.)
+                    return rho
+                def derivative(h):
+                    return (density(h)-density(-h))/(2*h)
+                full,half = derivative(eps),derivative(.5*eps)
+                np.testing.assert_allclose((4*half-full)/3,state[...,0],atol=5.e-10,rtol=0.)
+                err = [abs(density(h)-1.-h*state[...,0]).max() for h in (eps,eps*.5)]
+                self.assertTrue(3.8<err[0]/err[1]<4.2)
+            with self.assertRaisesRegex(ValueError,"stencil"):
+                particles(vertices,1./(n*np.max(abs(vertices[:,:,0]))))
+
+    def test_particle_rejects_inconsistent_counts_and_nyquist(self):
+        from chart_particles import vertex_fields
+        data = self.mesh(8)
+        data[0,0,0,1,0] += 1.
+        with self.assertRaises(AssertionError):
+            vertex_fields(data)
+        data = self.mesh(8)
+        data[...,0,4] += (-1.)**np.arange(8)[:,None,None]
+        with self.assertRaisesRegex(ValueError,"Nyquist"):
+            vertex_fields(data)
+
     def test_transaction(self):
         out = np.full((1,2,10),42.)
         for mode in ((0,0,0),(0,4,1),(-4,1,1)):
@@ -91,15 +136,20 @@ class NativeFields(unittest.TestCase):
         from chart_field_replay import replay
         from test_chart_replay import example
         data = example()
-        self.assertEqual(replay(data,self.lib)["endpoint_status"],"matched")
+        result = replay(data,self.lib,particle_check=True)
+        self.assertEqual(result["endpoint_status"],"matched")
+        for row in result["steps"]:
+            for field in row["vertex_cic_tangent"].values():
+                self.assertEqual(field["ordinary_minus_twin"]["status"],"matched")
         sample = data["cases"][0]["samples"][1]
         sample["ordinary_volume_chart"]["twin_dz_dtau"][9] += 2
-        result = replay(data,self.lib)
+        result = replay(data,self.lib,particle_check=True)
         self.assertEqual(result["endpoint_status"],"mismatch")
         first,last = result["steps"][:2]
         diff = "ordinary_minus_twin"
         self.assertAlmostEqual(first["endpoint"]["count_rate"][diff]["signed_errors"][9],-2*10*.7**2)
         self.assertEqual(last["endpoint"]["count_rate"][diff]["status"],"matched")
+        self.assertAlmostEqual(first["vertex_cic_tangent"]["count_rate"][diff]["signed_errors"][9],-2*10*.7**2)
         data["cases"][0]["chart_transport"] = dict(status="unresolved_chart",epoch=1)
         self.assertEqual(replay(data,self.lib)["endpoint_status"],"unresolved")
 
