@@ -2,6 +2,8 @@
 """Isolate CAMB thermal-history and integration effects in archived GR settings."""
 
 import argparse
+import hashlib
+import io
 import json
 import math
 from pathlib import Path
@@ -9,6 +11,7 @@ from pathlib import Path
 import numpy as np
 
 
+LCDM_SHA = "fe6282a9c192146ce1dcea1fe8f682c5b1b325b0eacf27ceccc8e509242cb6b3"
 H = 0.6736
 PARENT_BAND_EDGE = math.sqrt(3) * math.pi * 256 / 25
 TRANSFER_NAMES = ('delta_baryon', 'v_newtonian_baryon')
@@ -86,6 +89,7 @@ def solve(profile, case, run):
         'camb_version': camb.__version__,
         'camb_module': camb.__file__,
         'h': H,
+        'H_km_s_Mpc': float(results.hubble_parameter(redshift)),
         'omega_b': 0.0493017,
         'omega_cdm': 0.0,
         'redshift': redshift,
@@ -190,6 +194,24 @@ def lattice_shells(n, pitch):
     return 2*np.pi*np.sqrt(shells)/(n*pitch),multiplicity[shells]
 
 
+def lcdm_reference(path):
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != LCDM_SHA:
+        raise ValueError("Wrong Group 434 reference checksum")
+    table = np.loadtxt(io.BytesIO(raw))
+    if table.shape != (1748, 13) or not np.isfinite(table).all():
+        raise ValueError("Invalid Group 434 transfer table")
+    return dict(q_Mpc_inv=table[:, 0]*H, transfer=table[:, [2, 11]])
+
+
+def lcdm_hubble99():
+    import camb
+    params = camb.CAMBparams()
+    params.set_cosmology(H0=100*H, ombh2=.0493017*H**2, omch2=(.315-.0493017)*H**2,
+                         omk=0., tau=.0544, TCMB=2.7255, mnu=0., num_massive_neutrinos=0, nnu=3.046)
+    return float(camb.get_background(params, no_thermo=True).hubble_parameter(99.))
+
+
 def lattice_comparison(data,edges,*,n=1272,pitch=25/4096):
     """Expected pre-filter transfer changes for the Group 434 L12 patch geometry."""
     from scipy.interpolate import CubicSpline
@@ -206,13 +228,18 @@ def lattice_comparison(data,edges,*,n=1272,pitch=25/4096):
             raise ValueError("Missing zoom transfer support")
         result = []
         for y in values.T:
-            positive = np.all(y>0)
-            spline = CubicSpline(np.log(x),np.log(y) if positive else y,
+            fixed_sign = np.all(y>0) or np.all(y<0)
+            spline = CubicSpline(np.log(x),np.log(np.abs(y)) if fixed_sign else y,
                                  bc_type="natural",extrapolate=False)
             v = spline(np.log(k))
-            result.append(np.exp(v) if positive else v)
+            result.append(np.sign(y[0])*np.exp(v) if fixed_sign else v)
         return np.asarray(result)
-    curves = {name:interpolate(data[name]) for name in ("coarse_fixed","fine","fine_tighter")}
+    pairs = [("sampling","coarse_fixed","fine"), ("tolerance","fine","fine_tighter")]
+    if "lcdm" in data:
+        pairs.append(("baryon_gr_over_lcdm","fine_tighter","lcdm"))
+    keys = {name for _, first, second in pairs for name in (first, second)}
+    curves = {key:interpolate(data[key]) for key in sorted(keys)}
+
     bands = []
     # The final bin includes the unique triple Nyquist mode.
     bins = np.searchsorted(edges[:-1],k,side="right")
@@ -221,13 +248,17 @@ def lattice_comparison(data,edges,*,n=1272,pitch=25/4096):
         if not use.any():
             continue
         row = dict(k_h_Mpc=[lo,hi],modes=int(counts[use].sum()))
-        for label,first,second in (("sampling","coarse_fixed","fine"),
-                                   ("tolerance","fine","fine_tighter")):
+        for label,first,second in pairs:
             stats = row[label] = {}
             for name,col,exponent in (("density",0,.965),("convergence",1,.965),
                                       ("speed_fourier_norm",1,.965-2)):
                 w = counts[use]*k[use]**exponent
                 a,b = curves[first][col,use],curves[second][col,use]
+                if second == "lcdm" and name == "speed_fourier_norm":
+                    # aH/k converts CAMB convergence to peculiar speed.
+                    # At identical epoch and k the common a/k cancels.
+                    a = a * data[first]["H_km_s_Mpc"]
+                    b = b * data[second]["H_km_s_Mpc"]
                 p,q = np.sum(w*a*a),np.sum(w*b*b)
                 if not np.isfinite([p,q]).all() or min(p,q)<=0:
                     raise ValueError("Invalid zoom transfer power")
@@ -282,6 +313,14 @@ def compare(profile, root):
     else:
         tolerance_pair = ('fine', 'fine_tighter')
         if profile == 'zoom99':
+            ref = data["lcdm"] = lcdm_reference(root / "lcdm_z99.dat")
+            h_lcdm = ref["H_km_s_Mpc"] = lcdm_hubble99()
+            h_b = data["fine_tighter"]["H_km_s_Mpc"] = settings["fine_tighter"]["H_km_s_Mpc"]
+            if not (0 < h_b < h_lcdm < math.inf):
+                raise ValueError("Invalid z99 expansion rates")
+            report["reference"] = dict(job=1746560, sha256=LCDM_SHA, H_km_s_Mpc=h_lcdm,
+                                       redshift=99, numerator="fine_tighter", denominator="lcdm",
+                                       scope="Same primordial spectrum, before MUSIC normalization and filters")
             report['enclosing_lattices'] = enclosing_lattices(data,band_edges)
         else:
             report['zoom_lattice'] = lattice_comparison(data,band_edges)

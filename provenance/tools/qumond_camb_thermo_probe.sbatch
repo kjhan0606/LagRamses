@@ -64,6 +64,11 @@ grep -Fxq '1.6.5' import.log
 grep -Fxq "$build/source/camb/__init__.py" import.log
 
 artifacts=(job.sbatch probe.py rar_revision.txt output_policy.txt import.log camb_build.sha256 source_revisions.txt)
+if [[ "$profile" == zoom99 ]]; then
+    cp "$base/initial_conditions/lcdm_g434_enclosing_z99_1746560/200/transfer_z99.dat" lcdm_z99.dat
+    printf '%s  lcdm_z99.dat\n' fe6282a9c192146ce1dcea1fe8f682c5b1b325b0eacf27ceccc8e509242cb6b3 | sha256sum -c -
+    artifacts+=(lcdm_z99.dat)
+fi
 for case in "${cases[@]}"; do
     srun --mpi=pmi2 --cpu-bind=cores env -u LD_LIBRARY_PATH "$python" \
         "$out/probe.py" --profile "$profile" solve "$case" "$out/$case" > "$case.log" 2>&1

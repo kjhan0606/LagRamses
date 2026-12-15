@@ -80,7 +80,7 @@ class ZoomTransfer(unittest.TestCase):
             for case, (sampling, kmax, boost) in cases.items():
                 run = root / case
                 run.mkdir()
-                settings = dict(case=case, profile="zoom99", redshift=99, k_per_logint=sampling,
+                settings = dict(H_km_s_Mpc=16000, case=case, profile="zoom99", redshift=99, k_per_logint=sampling,
                                 requested_kmax_Mpc_inv=kmax, integration_tolerance_boost=boost,
                                 init_vars_maxq_Mpc_inv=q)
                 (run/"settings.json").write_text(json.dumps(settings))
@@ -89,11 +89,42 @@ class ZoomTransfer(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "epoch mismatch"):
                 probe.compare("zoom99", root)
             np.savez(run/"samples.npz", redshift=99)
-            with patch.object(probe, "compare_pair", return_value={}), \
-                    patch.object(probe, "enclosing_lattices", return_value={}) as grids:
-                probe.compare("zoom99", root)
-                grids.assert_called_once()
+            with patch.object(probe, "lcdm_reference", return_value={}), patch.object(probe, "lcdm_hubble99", return_value=38000):
+                with patch.object(probe, "compare_pair", return_value={}), \
+                        patch.object(probe, "enclosing_lattices", return_value={}) as grids:
+                    probe.compare("zoom99", root)
+                    grids.assert_called_once()
             settings["redshift"] = 49
             (run/"settings.json").write_text(json.dumps(settings))
             with self.assertRaisesRegex(ValueError, "wrong parameters"):
                 probe.compare("zoom99", root)
+
+    def test_background_conversion(self):
+        k, _ = lattice_shells(8, .25)
+        x = np.geomspace(.5, 30, 13)
+        data = {key:dict(q_Mpc_inv=x*H, transfer=np.column_stack((x, -x)))
+                for key in ("fine", "fine_tighter", "coarse_fixed", "lcdm")}
+        data["fine_tighter"]["H_km_s_Mpc"] = 16000.
+        data["lcdm"]["H_km_s_Mpc"] = 40000.
+        data["lcdm"]["transfer"] *= [-2., .5]
+        row, = lattice_comparison(data, [k[-1]], n=8, pitch=.25)["bands"]
+        stats = row["baryon_gr_over_lcdm"]
+        self.assertAlmostEqual(stats["density"]["rms_ratio"], .5)
+        self.assertAlmostEqual(stats["density"]["correlation"], -1.)
+        self.assertAlmostEqual(stats["convergence"]["rms_ratio"], 2.)
+        self.assertAlmostEqual(stats["speed_fourier_norm"]["rms_ratio"], .8)
+        self.assertAlmostEqual(stats["speed_fourier_norm"]["residual_over_reference_rms"], .2)
+        self.assertAlmostEqual(row["tolerance"]["speed_fourier_norm"]["rms_ratio"], 1.)
+
+    def test_reference(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "lcdm_z99.dat"
+            path.write_bytes(b"wrong epoch")
+            with self.assertRaisesRegex(ValueError, "checksum"):
+                probe.lcdm_reference(path)
+            table = np.arange(1748*13).reshape(1748,13)
+            np.savetxt(path, table, fmt="%d")
+            with patch.object(probe, "LCDM_SHA", probe.hashlib.sha256(path.read_bytes()).hexdigest()):
+                ref = probe.lcdm_reference(path)
+            np.testing.assert_array_equal(ref["q_Mpc_inv"], table[:,0]*H)
+            np.testing.assert_array_equal(ref["transfer"], table[:,[2,11]])

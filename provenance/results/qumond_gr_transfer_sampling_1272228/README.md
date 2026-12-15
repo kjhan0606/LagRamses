@@ -570,8 +570,8 @@ integer coefficients and total count against 1272 cubed minus one.
 The first band starts at zero. Each shared edge belongs to the higher
 band and the last band includes the corner.
 
-Use natural cubic interpolation in log k for signed columns and log
-transfer in log k for strictly positive columns. Reject extrapolation.
+Use natural cubic interpolation in log k for columns crossing zero and log
+absolute transfer in log k for strictly one-sign columns, restoring the sign. Reject extrapolation.
 For density and dimensionless convergence use multiplicity times
 k^0.965 in the power sums. For the continuum longitudinal velocity
 norm use k^(0.965−2) because each velocity amplitude gains one inverse
@@ -605,3 +605,25 @@ cannot be used directly. Synthetic tests check epoch rejection and the
 grid selection against all four passes. The zoom99 transfer calculation
 has not run. This diagnostic tests sampling of baryon-only GR seeds.
 It generates neither GRAFIC data nor a relativistic MOND transfer function.
+
+### Reference spectrum for zoom99
+
+The probe checks the SHA-256 of the full 13-column CAMB table against
+[the original manifest](../lcdm_g434_enclosing_z99_1746560/measured/artifacts.sha256).
+Columns 1, 3 and 12 (one-based) give k/h, baryon density and Newtonian
+baryon velocity convergence. The probe compares fine_tighter to the
+archived ΛCDM table at the same primordial amplitude and tilt. For each
+Fourier band, the square of rms_ratio gives the ratio of summed powers.
+The signed correlation assumes common primordial phases.
+
+CAMB divides the negative velocity divergence by aH. For a longitudinal
+mode the peculiar speed amplitude therefore carries a factor aH/k.
+The factor a/k is common at fixed epoch and wavenumber. Only the speed
+statistic multiplies each convergence transfer by its own H(99), in
+km/s/Mpc. The archived ΛCDM parameters follow
+[the original generator](../../tools/lcdm_g205_z99_highk_camb.py).
+The probe recomputes its background with radiation included.
+
+The reference used default accuracy and 200 samples per log interval.
+The comparison includes differences in numerical accuracy. Neither
+MUSIC normalization nor subsequent QUMOND gravity enters these ratios.
