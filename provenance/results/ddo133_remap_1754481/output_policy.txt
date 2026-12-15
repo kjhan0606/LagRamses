@@ -1,0 +1,2 @@
+Static fields at nine orientations. No observed velocity data, dumps, or backups.
+free_bytes=193113943441408
