@@ -72,3 +72,105 @@ def audit(selection,obs,rings,axis,mapping,reference,w):
                 (p*q<0)&(np.minimum(abs(p),abs(q))>1.e-13)).tolist()
         out["phases"].append(row)
     return out
+
+
+def common_bias(w,residuals,prefer):
+    """Smallest common fractional ring bias giving weak preference on both bends."""
+    from scipy.optimize import linprog
+
+    w = np.asarray(w,float)
+    values = np.asarray(residuals,float)
+    if (prefer not in ("qumond","halo") or values.ndim!=3 or values.shape[1:]!=(2,2)
+            or not len(values) or w.shape!=(2,7) or not np.isfinite(values).all()
+            or not np.isfinite(w).all() or np.linalg.matrix_rank(w)!=2):
+        raise ValueError("Invalid shared angular comparison")
+    np.testing.assert_allclose(w.sum(axis=1),0.,atol=1.e-12)
+    q,h = values[:,0],values[:,1]
+    # Observed minus predicted. A log-acceleration perturbation t adds to both.
+    # (h+t)^2 - (q+t)^2 = 2(h-q)(t + (h+q)/2).
+    direction = (h-q)*(1 if prefer=="qumond" else -1)
+    midpoint = -(h+q)/2
+    lower = np.max(np.where(direction>1.e-13,midpoint,-np.inf),axis=0)
+    upper = np.min(np.where(direction< -1.e-13,midpoint,np.inf),axis=0)
+    def finite(a):
+        return [float(v) if np.isfinite(v) else None for v in a]
+    out = dict(lower_dex=finite(lower),upper_dex=finite(upper),
+               unresolved_model_gaps_by_bend=(abs(direction)<=1.e-13).sum(axis=0).tolist())
+    if not np.any(abs(direction)>1.e-13):
+        return dict(out,status="indistinguishable_predictions",fraction=0.,ring_fraction=[0.]*7)
+    if np.any(lower>upper):
+        return dict(out,status="conflicting_bounds",conflict_dex=np.maximum(lower-upper,0.).tolist())
+    # Full row rank makes a nonempty rectangle reachable. W removes the
+    # common log midpoint of [1-f,1+f], leaving half-width 2 atanh(f)/ln(10).
+    rhs = np.r_[lower,-upper]
+    keep = np.isfinite(rhs)
+    a,b = np.vstack([w,-w])[keep],rhs[keep]
+    if np.all(b<=0):
+        return dict(out,status="already_weakly_preferred",fraction=0.,ring_fraction=[0.]*7)
+    scale = b.max()
+    constraints = np.vstack([np.eye(7),-np.eye(7)])
+    fit = linprog(np.r_[np.zeros(7),1.],
+                  A_ub=np.vstack([np.c_[-a,np.zeros(len(b))],np.c_[constraints,-np.ones(14)]]),
+                  b_ub=np.r_[-b/scale,np.zeros(14)],bounds=[(None,None)]*7+[(0,None)],
+                  method="highs",options={"primal_feasibility_tolerance":1.e-10,
+                                          "dual_feasibility_tolerance":1.e-10})
+    if not fit.success:
+        raise ValueError(fit.message)
+    x = fit.x[:-1]
+    dual = np.maximum(0.,-fit.ineqlin.marginals[:len(b)])
+    dual /= max(1.,abs(dual@a).sum())
+    width = max(abs(x))
+    if max(b/scale-a@x)>1.e-8 or abs(width-dual@(b/scale))>1.e-8:
+        raise ArithmeticError("Unverified common angular bias")
+    fraction = np.tanh(np.log(10)*scale*width/2)
+    if fraction>=1:
+        raise ArithmeticError("Unrepresentable velocity correction")
+    shift = np.expm1(.5*(np.log(10)*x*scale+np.log1p(-fraction**2)))
+    if max(abs(shift))>fraction+1.e-11 or max(b-a@(2*np.log10(1+shift)))>1.e-10:
+        raise ArithmeticError("Invalid reconstructed ring correction")
+    return dict(out,status="requires_bias",fraction=float(fraction),ring_fraction=shift.tolist())
+
+
+def shared_comparison(rows,w,files):
+    """Envelope over correlated reductions. Each physical choice stays separate."""
+    from itertools import product
+    from ddo154_projection_check import ANCHORS,GRIDS
+
+    keys = [(r["file"],r["height_kpc"],r["pixel_arcsec"]) for r in rows]
+    if len(keys)!=8 or set(keys)!=set(product(files,(.2,.65),(1.5,.75))):
+        raise ValueError("Incomplete sky reductions")
+    phases = rows[0]["angular"]["complete_phases"]
+    output = []
+    for height,anchor,pressure in product((.2,.65),ANCHORS,(False,True)):
+        full,pooled = [],[]
+        for row in rows:
+            if row["height_kpc"]!=height:
+                continue
+            obs,angular = row["response"],row["angular"]
+            if angular["complete_phases"]!=phases:
+                raise ValueError("Angular selection changed")
+            models = obs["models"]
+            lookup = {(m["box_kpc"],m["mesh"],m["pressure"],m["model"]):i for i,m in enumerate(models)}
+            if len(lookup)!=24 or len(models)!=24:
+                raise ValueError("Invalid angular model family")
+            if phases:
+                order = [{k:m[k] for k in ("box_kpc","mesh","model","pressure")} for m in models]
+                if (angular["model_order"]!=order or
+                        [p["phase_index"] for p in angular["phases"]]!=phases):
+                    raise ValueError("Angular response order changed")
+            for box,mesh in GRIDS:
+                pair = [lookup[box,mesh,pressure,name] for name in ("qumond",anchor)]
+                full.append([models[j]["bend_residual_dex"] for j in pair])
+                if phases:
+                    for fit in [angular["union"],*angular["phases"]]:
+                        if fit["status"]=="measured":
+                            pooled.append([fit["bend_residual_dex"][j] for j in pair])
+        def evaluate(values):
+            return {name:common_bias(w,values,name) for name in ("qumond","halo")}
+        entry = dict(height_kpc=height,anchor=anchor,pressure=pressure,all_pixels=evaluate(full))
+        if len(phases)<2 or len(pooled)!=len(full)*(1+len(phases)):
+            entry["including_angular_samples"] = dict(status="insufficient_coverage_or_rotation")
+        else:
+            entry["including_angular_samples"] = evaluate(full+pooled)
+        output.append(entry)
+    return output

@@ -104,3 +104,31 @@ both map weightings. A flip relative to the pooled estimate measures
 sampling sensitivity. Shared data, correlated beams and overlapping
 rings preclude independent votes or significance from flip counts.
 The tests use synthetic velocities. No observed outcome is assumed.
+
+## Shared ring bias under correlated reductions
+
+The angular job reports common_ring_bias for each nominal halo anchor,
+pressure prescription and gas height. Compare all common pixels alone
+and then add the union of complete phases and every complete phase.
+Require one fractional correction per apparent rotation ring across
+both map weightings, sky steps, force grids and included sky selections.
+The question concerns simultaneous weak preference on both bends.
+No independence assumption or vote count enters the comparison.
+
+Let q and h denote observed minus predicted bends for QUMOND and NFW.
+A shared speed change adds t = W x to both residuals, with x equal
+to twice the base-ten log of the corrected to original speed ratio.
+QUMOND is at least as close when (h-q)(t+(h+q)/2) is nonnegative.
+Reverse the inequality for NFW. Treat model gaps up to 1e-13 dex as
+unresolved. Intersect bounds separately for each bend. Empty intervals
+exclude a common correction even with arbitrarily large log shifts.
+
+For a symmetric fractional speed bound f, each log interval has
+half-width 2 atanh(f) / ln(10). The common midpoint cancels under W.
+Minimize the largest absolute centred log shift with both bend intervals
+enforced. Check the linear program against a dual bound and reconstruct
+the actual seven fractional changes in increasing radius order.
+The minimum fraction measures sensitivity to an imposed common radial
+bias after extraction. No calibrated velocity errors enter the test.
+Individual map biases and physical model errors can differ. A conflict
+does not exclude a gravity law. Only synthetic examples have been tested.

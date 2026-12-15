@@ -51,3 +51,59 @@ class Angular(unittest.TestCase):
         one = self.sample(range(7))
         self.assertNotIn("residual_shift_dex",one["phases"][0])
         self.assertEqual(self.sample(range(8))["status"],"no_complete_phase")
+
+
+class CommonBias(unittest.TestCase):
+    w = np.diff(np.eye(7),axis=0)[:2]
+
+    def test_common_ring_and_duplicate_reductions(self):
+        from ddo154_angular import common_bias
+        # A single correction must lift both adjacent speed differences.
+        # Minimum centred shifts are [-0.1,0,+0.1] dex, twice the separate bound.
+        residual = [[[-.2,-.2],[0.,0.]]]
+        fit = common_bias(self.w,residual,"qumond")
+        self.assertEqual(fit,common_bias(self.w,residual*12,"qumond"))
+        self.assertAlmostEqual(fit["fraction"],np.tanh(.05*np.log(10)))
+        shift = 2*np.log10(1+np.array(fit["ring_fraction"]))
+        np.testing.assert_allclose(self.w@shift,[.1,.1],atol=1.e-12)
+        self.assertEqual(common_bias(self.w,residual,"halo")["fraction"],0.)
+        opposite = [[[.2,0.],[0.,0.]]]
+        conflict = common_bias(self.w,residual+opposite,"qumond")
+        self.assertEqual(conflict["status"],"conflicting_bounds")
+        np.testing.assert_allclose(conflict["conflict_dex"],[.2,0.])
+        self.assertNotIn("fraction",conflict)
+        tied = common_bias(self.w,[[[1.,1.],[1.,1.]]],"halo")
+        self.assertEqual(tied["status"],"indistinguishable_predictions")
+        self.assertEqual(tied["unresolved_model_gaps_by_bend"],[1,1])
+        json.dumps(tied,allow_nan=False)
+
+    def test_grid_envelope(self):
+        from itertools import product
+        from ddo154_angular import shared_comparison
+        from ddo154_projection_check import ANCHORS,GRIDS
+        models = [dict(box_kpc=b,mesh=m,pressure=p,model=k,
+                       bend_residual_dex=[-.2,-.2] if k=="qumond" else [0.,0.])
+                  for (b,m),p,k in product(GRIDS,(False,True),("qumond",*ANCHORS))]
+        def fit(factor):
+            return dict(status="measured",bend_residual_dex=[
+                (factor*np.array(m["bend_residual_dex"])).tolist() for m in models])
+        order = [{k:m[k] for k in ("box_kpc","mesh","pressure","model")} for m in models]
+        files = ["a","b"]
+        rows = [dict(file=f,height_kpc=h,pixel_arcsec=s,response=dict(models=models),
+                     angular=dict(complete_phases=[0,2],union=fit(1.),model_order=order,
+                                  phases=[dict(fit(1.),phase_index=0),dict(fit(1.5),phase_index=2)]))
+                for f,h,s in product(files,(.2,.65),(1.5,.75))]
+        result = shared_comparison(rows,self.w,files)
+        self.assertEqual(len(result),8)
+        json.dumps(result,allow_nan=False)
+        for entry in result:
+            self.assertGreater(entry["including_angular_samples"]["qumond"]["fraction"],
+                               entry["all_pixels"]["qumond"]["fraction"])
+        rows[0]["angular"]["phases"][0] = dict(status="inconsistent_rotation",phase_index=0)
+        self.assertEqual(shared_comparison(rows,self.w,files)[0]["including_angular_samples"]["status"],
+                         "insufficient_coverage_or_rotation")
+        with self.assertRaises(ValueError):
+            shared_comparison(rows[:-1],self.w,files)
+        rows[0]["angular"]["model_order"] = order[::-1]
+        with self.assertRaisesRegex(ValueError,"response order"):
+            shared_comparison(rows,self.w,files)
