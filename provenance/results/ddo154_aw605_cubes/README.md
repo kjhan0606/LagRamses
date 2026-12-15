@@ -78,3 +78,29 @@ The peak cuts probe sensitivity to line wings. Neither cut reproduces
 the published manual mask. Calibration still requires noisy cube
 recovery with a defined common reduction. Both model families use
 the same published pressure correction in this test.
+
+## Angular sampling of the published moment maps
+
+Use ddo154_sky.sbatch REV --angular. No channel cubes are required.
+Keep PA 226.1 deg and inclination 67.9 deg. Use the shared natural
+and robust brightness footprint before reading velocities. Project 64
+equally spaced directions per ring from 120 through 300 arcsec in
+30 arcsec steps. Accept the nearest common pixel within the square
+root of the pixel area in the same annulus. Reject duplicate pixels.
+Record holes by zero-based ring and angle index.
+
+Split into eight interleaved sets of eight directions. Phase j starts
+at 360 j / 64 degrees from the positive major axis. Retain a phase
+only with all 56 samples. The dense reference pools all retained
+phases. Fewer than two phases preclude an angular comparison. Refit
+a global offset and seven cosine amplitudes at actual pixel positions
+for each selection. Hold rotation sense fixed from the common footprint.
+The same extraction acts on the projected model response matrix.
+
+For each bend separately, positive abs_halo_minus_abs_qumond_dex means
+a smaller absolute QUMOND residual. Compare only matching mesh, box,
+pressure and gas height. Evaluate two sky steps, two gas heights and
+both map weightings. A flip relative to the pooled estimate measures
+sampling sensitivity. Shared data, correlated beams and overlapping
+rings preclude independent votes or significance from flip counts.
+The tests use synthetic velocities. No observed outcome is assumed.

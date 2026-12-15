@@ -1,4 +1,4 @@
-"""Forward projection of the frozen H I force source. Velocities with --moments or --response or --channels."""
+"""Forward projection of the frozen H I force source. Velocities with --moments or --response or --channels or --angular."""
 from pathlib import Path
 import json
 import re
@@ -97,8 +97,8 @@ def metrics(data,model):
                 shape_rms=float(np.mean((gain*model-data)**2)**.5))
 
 
-def run(folder,moments=False,transfer=False,channels=False):
-    transfer = transfer or channels
+def run(folder,moments=False,transfer=False,channels=False,angular=False):
+    transfer = transfer or channels or angular
     moments = moments or transfer
     if moments:
         from ddo154_moments import load_profile,read_pair,score
@@ -134,6 +134,9 @@ def run(folder,moments=False,transfer=False,channels=False):
         raise ValueError("No common coverage")
     rings = (r[common]-105)//30
     major = abs(u[common])>=r[common]/np.sqrt(2)
+    if angular:
+        from ddo154_angular import apertures,audit as angular_audit
+        selection = apertures(u[common],v[common],rings,pixel)
     rows = []
     for file,data,(a,b,pa) in maps:
         observed = data[common]
@@ -144,6 +147,8 @@ def run(folder,moments=False,transfer=False,channels=False):
                 for angle in (PA-3,PA,PA+3):
                     x,y = axes(base_e[common],base_n[common],angle)
                     for step in (1.5,.75):
+                        if angular and (inc!=67.9 or angle!=PA):
+                            continue
                         args = gas,contract,inc,(a,b,pa-angle),step,x,y
                         if transfer:
                             model,prediction,mapping = project(*args,profile=profile,transfer=True)
@@ -176,19 +181,22 @@ def run(folder,moments=False,transfer=False,channels=False):
                             axis = np.sin(np.radians(67.9))*u[common]/r[common]
                             rows[-1]["response"] = compare(forces,rows[-1]["height_kpc"],mapping,
                                                            pair[0],rings,axis)
+                            if angular:
+                                rows[-1]["angular"] = angular_audit(selection,pair[0],rings,axis,mapping,
+                                                                   rows[-1]["response"],forces[1])
                             if channels and inc==67.9 and angle==PA and step==1.5:
                                 payload = rows[-1]["response"],rings,axis,forces[1]
                                 project(*args,profile=profile,channels=payload)
     report = dict(scope="Shared VLA data. Projected H I in solar masses per square pc. No likelihood.",
                 support_pixels=int(support.sum()),common_pixels=int(common.sum()),cases=rows)
-    if transfer:
+    if transfer and not angular:
         from ddo154_projection_check import audit
         report["bend_check"] = audit(rows,forces[1],MAPS)
     return report
 
 
 if __name__=="__main__":
-    if len(sys.argv)!=2 and sys.argv[2:] not in (["--moments"],["--response"],["--channels"]):
-        raise SystemExit("Expected MAP_DIRECTORY [--moments|--response|--channels]")
+    if len(sys.argv)!=2 and sys.argv[2:] not in (["--moments"],["--response"],["--channels"],["--angular"]):
+        raise SystemExit("Expected MAP_DIRECTORY [--moments|--response|--channels|--angular]")
     with Path("sky.json").open("x") as f:
-        json.dump(run(Path(sys.argv[1]),len(sys.argv)==3,sys.argv[2:]==["--response"],sys.argv[2:]==["--channels"]),f,indent=2,allow_nan=False)
+        json.dump(run(Path(sys.argv[1]),len(sys.argv)==3,sys.argv[2:]==["--response"],sys.argv[2:]==["--channels"],sys.argv[2:]==["--angular"]),f,indent=2,allow_nan=False)
