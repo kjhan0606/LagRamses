@@ -43,7 +43,7 @@ def run(job):
     return rows,audit
 
 
-def main(base,images,out):
+def prepare(base,images):
     p3=SkyCoord(*json.loads((LIGHT/"geometry.json").read_text())["p3_icrs_deg"],unit="deg")
     sources={g:radio(images,g)[:2] for g in ("natural","robust")}
     with np.load(base/"ddo133_remap_1754481/products/fields.npz") as z:
@@ -71,6 +71,10 @@ def main(base,images,out):
         for j,label in enumerate(labels):
             jobs.append((k,rot,(nodes,profile),obs,label,h[j,DI],fields[int(j==0)]))
         print("prepared",views[-1],flush=True)
+    return jobs,views
+
+def main(base,images,out):
+    jobs,views=prepare(base,images)
     out.mkdir()
     rows=[]; audits=[]
     with get_context("spawn").Pool(int(os.environ["SLURM_CPUS_PER_TASK"])) as pool:
