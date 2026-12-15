@@ -23,6 +23,7 @@ echo "$rev" > revision.txt
 cp "$0" job.sbatch
 git -C "$repo" archive "$rev" provenance/tools/{n3621,lvhis_na,n13bounds}.py provenance/results/{lvhis_light_1761248,lvhis_flux_1761199/gas31.npz,lvhis_1759922/screen.csv,lvhis_w1_1761130/symmetry.csv,lvhis_outer_1760979/screen.csv,lvhis_origins_1761157/common.csv,lvhis_outer_inputs,lvhis_w1_inputs,lvhis_wide_inputs} | tar -xf -
 maps=/home/kjhan/BackUP/rar/data
+git -C "$repo" archive "$rev" provenance/results/n3621_1761264/fields.npz | tar -xf -
 sed "s|  |  $maps/lvhis_beams/|" provenance/results/lvhis_outer_inputs/maps.sha256 > parents.sha256
 sed "s|  |  $maps/lvhis_w1/|" provenance/results/lvhis_w1_inputs/maps.sha256 >> parents.sha256
 sed "s|  |  $maps/lvhis_wide/|" provenance/results/lvhis_wide_inputs/maps.sha256 >> parents.sha256
