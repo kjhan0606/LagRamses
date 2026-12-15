@@ -56,9 +56,11 @@ def extract(a):
 width = 18 if joint else 6
 names = ['q','sphere','one','four']
 ages = (35,85)
+grid = [f'a{a}_s{s}' for a in (-30,15,60,105) for s in (-30,0,30)]
+paired = {}
 if held:
     with np.load(sys.argv[6]) as h:
-        assert list(h['names'])==['q','sphere','two','twist']
+        assert list(h['names']) in (['q','sphere','two','twist'], names+['two']+grid)
         assert list(h['ages'])==[32.5,87.5]
         ages = tuple(h['ages'])
         injections = {k:h[k] for k in h.files if k.endswith('_trials')}
@@ -84,7 +86,7 @@ with np.load(src) as z:
         trials = obs[:,:,[0,2]]
         if held:
             trials = extract(np.stack([injections[f'{tag}_{k}_trials'] for k in (0,9)]))
-            assert trials.shape==(2,4,2,144,width)
+            assert trials.shape==(2,len(test_names),2,144,width)
         for fold in range(4):
             test = np.arange(144)//36==fold
             cal = obs[:,:3,1][:,:,~test]
@@ -99,7 +101,7 @@ with np.load(src) as z:
                 th = np.array([lim[:,0,0].max(),lim[:,1:,1].max()])
                 for lib,indices in libraries.items():
                     templates = dense if lib.startswith('mid_') else ref
-                    d = predict(x[:,use],templates[:,indices][...,use],L).reshape(2,4,2,36,2)
+                    d = predict(x[:,use],templates[:,indices][...,use],L).reshape(2,len(test_names),2,36,2)
                     assert np.isfinite(d).all()
                     ok = d<=th
                     # 0 neither, 1 q only, 2 halo only, 3 both.
@@ -116,7 +118,11 @@ with np.load(src) as z:
                         expanded_dist = d
                         assert (d[...,1]<=dist[...,1]+1e-12).all()
                         assert np.isin(state-orig,[0,2]).all()
-                    for c,i,j in np.ndindex(2,4,2):
+                    if len(test_names)>4 and lib=='mid_expanded':
+                        for j,age in enumerate(ages):
+                            for i,name in enumerate(test_names):
+                                paired.setdefault((label,age,name),[]).append(state[:,i,j].ravel())
+                    for c,i,j in np.ndindex(2,len(test_names),2):
                         key = dict(tag=tag,centre=(0,9)[c],fold=fold,source=test_names[i],age=ages[j])
                         a,b = state[c,i,j],orig[c,i,j]
                         if lib.startswith('mid_'):
@@ -155,5 +161,24 @@ for label in sets:
                     print(source,lib,*count.values(),row['q_to_both'],row['neither_to_halo'])
 save('summary.csv',summary)
 save('folds.csv',folds)
+if paired:
+    contrasts = []
+    for label in sets:
+        for age in ages:
+            for angle in (-30,15,60,105):
+                for step in (-30,30):
+                    fixed = np.concatenate(paired[label,age,f'a{angle}_s0'])
+                    twisted = np.concatenate(paired[label,age,f'a{angle}_s{step}'])
+                    assert fixed.shape==twisted.shape==(576,)
+                    transitions = np.bincount(4*fixed+twisted,minlength=16).reshape(4,4)
+                    assert transitions.sum()==576
+                    row = dict(metric=label,age=age,angle=angle,step=step,
+                               gained=sum((fixed!=2)&(twisted==2)),
+                               lost=sum((fixed==2)&(twisted!=2)))
+                    assert row['gained']-row['lost']==sum(twisted==2)-sum(fixed==2)
+                    for i,j in np.ndindex(4,4):
+                        row[f'n{i}{j}'] = transitions[i,j]
+                    contrasts.append(row)
+    save('paired.csv',contrasts)
 for label in sets:
     print(label,[sum(r['passed'] for r in summary if r['metric']==label and r['library']==lib) for lib in libraries])
