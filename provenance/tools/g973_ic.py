@@ -21,8 +21,8 @@ def noise(path, side):
     return np.memmap(path, mode='r', dtype='<f8', offset=12, shape=(side,)*3)
 
 
-def level9(cells, forecast, reference):
-    text = Path('g973/music.conf_log.txt').read_text().split('Grid structure for density convolution:',1)[1]
+def level9(cells, forecast, reference, work='g973'):
+    text = (Path(work)/'music.conf_log.txt').read_text().split('Grid structure for density convolution:',1)[1]
     offset, size = re.search(r'Level\s+9 :\s+offset = \(([^)]+)\).*?size = \(([^)]+)\)', text, re.S).groups()
     offset = np.fromstring(offset, sep=',', dtype=int)
     side = forecast['levels'][1]['noise_side']
@@ -31,7 +31,7 @@ def level9(cells, forecast, reference):
     fine = (2*cells[:,None]+np.array(list(product((0,1),repeat=3)))).reshape(-1,3)
     idx = (fine-origin)%512
     assert np.all(idx < side)
-    values = noise('g973/wnoise_0009.bin', side)[tuple(idx.T)]
+    values = noise(Path(work)/'wnoise_0009.bin', side)[tuple(idx.T)]
     parent = noise(reference, 512)
     ref = parent[tuple(fine.T)]
     control = parent[tuple(((fine+[1,0,0])%512).T)]
