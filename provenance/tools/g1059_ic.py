@@ -9,8 +9,8 @@ from lcdm_g434_trace_density import grid, traced
 
 
 def prepare():
-    c = read_config('reference.conf')
-    region = read_config('region.ini')['setup']
+    c = read_config(Path('reference.conf'))
+    region = read_config(Path('region.ini'))['setup']
     assert set(region)==REGION_KEYS and region['region']=='ellipsoid'
     c['setup'].update(region)
     assert [c['setup'][k] for k in ('boxlength','levelmin','levelmax','zstart','baryons')]==['25','8','12','99','yes']
