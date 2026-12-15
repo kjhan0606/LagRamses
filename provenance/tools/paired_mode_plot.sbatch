@@ -28,6 +28,9 @@ echo "$rev" > revision.txt
  echo '4ea329cfe46e2bd6194e0b2c1d19fa99b36b47e32cf87f142a937895b773022d  artifacts.sha256' |sha256sum -c --status
  sha256sum -c --status artifacts.sha256 inputs.sha256 parents.sha256)
 cp "$p"/{*.npz,amplitudes.csv,contrasts.csv,clock.json} .
+extra=$base/analysis/paired_shell_check_1760239
+(cd "$extra";grep -Fxq SHELL_CHECK_COMPLETE COMPLETE;sha256sum -c --status artifacts.sha256 inputs.sha256 parents.sha256)
+cp "$extra"/{endpoint.csv,extended_32.npz} .
 for f in paired_mode_plot paired_mode_reference;do git -C "$repo" show "$rev:provenance/tools/$f.py" > "$f.py";done
 sha256sum revision.txt job.sbatch *.py *.npz *.csv *.json > inputs.sha256
 unset LD_LIBRARY_PATH PYTHONPATH PYTHONOPTIMIZE

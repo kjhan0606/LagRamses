@@ -116,6 +116,24 @@ def report():
     if (len(amplitudes),len(checks))!=(16,32):
         raise ValueError("Incomplete measurements")
     print("Verified 16 amplitude rows and 32 complex vector comparisons.")
+    base=d["dense",32]
+    with np.load("extended_32.npz") as added:
+        i,n,q=[get_modes(added[k]) for k in ("initial","newtonian","qumond")]
+        with np.load("dense_32.npz") as orig:
+            np.testing.assert_array_equal(added['clock'],orig['clock'])
+    extra_rows=0
+    for row in read("endpoint.csv"):
+        if row["pair"]=="j7_vs_j15":
+            extra_rows+=1
+            s=window(row["band"])
+            new=q[s]-n[s]
+            added_rms=norm(i[s]-base["initial"][s])
+            verify([added_rms,norm(i[s]),norm(n[s]-i[s]),norm(q[s]-i[s]),norm(n[s]),norm(q[s]),
+                    added_rms/norm(new),*metrics(base["D"][s],new)],row,
+                    "initial_added initial growth_N growth_Q rms_N rms_Q added_over_gap norm reference relative cosine")
+    if extra_rows!=4:
+        raise ValueError("Missing cutoff comparison")
+    print("Verified all four cutoff comparisons on the 32 base mesh.")
     f=d["dense",64]
     with open("shells.csv","x") as file:
         out=csv.writer(file,lineterminator="\n")
