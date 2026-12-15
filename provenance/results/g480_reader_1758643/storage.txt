@@ -1,0 +1,2 @@
+Group 480 L11 z49 DMO reader only. nstepmax=0 noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1000000000. Zero dumps and backups, expected 0 bytes. free_bytes=190911162089472
+/gpfs/kjhan/RAR_QUMOND/runs/g480_l11_reader_1758643/effective.nml

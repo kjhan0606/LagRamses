@@ -1,0 +1,75 @@
+{
+  "baseline": {
+    "8": {
+      "initial": 2097152,
+      "final": 2097152,
+      "added": 0,
+      "growth_percent": 0.0
+    },
+    "9": {
+      "initial": 59354,
+      "final": 72192,
+      "added": 12838,
+      "growth_percent": 21.629544765306466
+    },
+    "10": {
+      "initial": 280721,
+      "final": 319869,
+      "added": 39148,
+      "growth_percent": 13.945518860363137
+    },
+    "11": {
+      "initial": 1615396,
+      "final": 1888179,
+      "added": 272783,
+      "growth_percent": 16.88644765741651
+    }
+  },
+  "control": {
+    "8": {
+      "initial": 2097152,
+      "final": 2097152,
+      "added": 0,
+      "growth_percent": 0.0
+    },
+    "9": {
+      "initial": 59354,
+      "final": 59354,
+      "added": 0,
+      "growth_percent": 0.0
+    },
+    "10": {
+      "initial": 280721,
+      "final": 280721,
+      "added": 0,
+      "growth_percent": 0.0
+    },
+    "11": {
+      "initial": 1615396,
+      "final": 1615396,
+      "added": 0,
+      "growth_percent": 0.0
+    }
+  },
+  "initial_signature": [
+    30465513,
+    32711379344222033,
+    32715107206058781
+  ],
+  "same_counts": true,
+  "control_max_mg_error": 9.123e-05,
+  "baseline_aexp": [
+    0.02,
+    0.02051,
+    0.02104,
+    0.02159,
+    0.02216
+  ],
+  "control_aexp": [
+    0.02,
+    0.02051,
+    0.02104,
+    0.02159,
+    0.02216
+  ]
+}
