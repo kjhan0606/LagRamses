@@ -4,6 +4,7 @@ import numpy as np
 from analyze_qumond_spherical_reference import fourth_order_force, periodic_poisson, central_divergence, FOURPI
 from ddo52_projection import sphere_density, sphere_rows, project, split, discrete_reference, A0_CGS, UNITS_TIME_S
 from ddo154_fixed_field import KPC_CM
+from rar_zoom_field_split import project_in_place
 
 
 class Projection(unittest.TestCase):
@@ -26,7 +27,7 @@ class Projection(unittest.TestCase):
         for a,b in zip(coarse,fine,strict=True):
             self.assertEqual(a["exact_dex"],b["exact_dex"])
             for k in ("field_max_radial_relative","newton_max_radial_relative","field_max_tangent_relative",
-                      "field_error_dex","projected_error_dex","gap_dex"):
+                      "field_error_dex","projected_error_dex","centred_error_dex","gap_dex"):
                 self.assertLess(abs(b[k]),abs(a[k]),k)
             self.assertLess(abs(b["field_error_dex"]),.01)
             self.assertLess(abs(b["gap_dex"]),.01)
@@ -54,6 +55,52 @@ class Projection(unittest.TestCase):
         np.testing.assert_allclose(project(excess)[0],excess,atol=1.e-13)
         np.testing.assert_allclose(actual,2*excess/3,atol=1.e-13)
 
+    def test_oblique_input_and_output(self):
+        n = 16
+        def solve(u):
+            return fourth_order_force(periodic_poisson(-central_divergence(u,1.)/FOURPI,1.),1.)
+        for modes,bound in [([1,3,6],.25),([1,2,4],1/7)]:
+            q = 2*np.pi*np.array(modes)/n
+            s = np.sin(q)
+            t = s*(4-np.cos(q))/3
+            p2,p4 = (np.outer(a,a)/(a@a) for a in (s,t))
+            k = np.outer(t,s)/(4*np.sum(np.sin(q/2)**2))
+            self.assertTrue(0.01 < np.linalg.norm(p4-p2,ord=2) <= bound)
+            wave = np.cos(np.einsum("i,ijkl->jkl",q,np.indices((n,)*3)))
+            for direction in np.eye(3):
+                u = direction[:,None,None,None]*wave
+                centred = u.copy()
+                project_in_place(centred,1.)
+                actual = solve(u)
+                for grid,matrix in ((centred,p2),(project(u)[0],p4),(actual,k)):
+                    np.testing.assert_allclose(grid,(matrix@direction)[:,None,None,None]*wave,atol=1.e-13)
+                np.testing.assert_allclose(solve(centred),actual,atol=1.e-13)
+                np.testing.assert_allclose(project(actual)[0],actual,atol=1.e-13)
+
+    def test_sector_perturbations(self):
+        from ddo52_projection import sector_margins, contrast, PRIMARY
+        def margins(pos,neg):
+            return [dict(mesh=256,box_kpc=64,weighting="natural",selection=side+"_major_axis",gap_dex=d)
+                    for side,d in (("positive",pos),("negative",neg))]
+        rows = margins(-.036,.010)
+        out, = sector_margins(rows[::-1])
+        self.assertTrue(out["opposite_signs"])
+        self.assertAlmostEqual(out["positive_minus_negative_dex"],-.046)
+        def increase(e):
+            return contrast(np.asarray(PRIMARY),10.**np.array([-e,e,-e]))
+        self.assertAlmostEqual(.010-increase(out["sign_radius_dex"]),0.)
+        self.assertAlmostEqual(.046-2*increase(out["order_radius_dex"]),0.)
+        self.assertAlmostEqual(contrast(np.asarray(PRIMARY),np.full(3,1.23)),0.)
+        tie, = sector_margins(margins(.016,.016))
+        self.assertFalse(tie["opposite_signs"])
+        self.assertEqual(tie["order_radius_dex"],0.)
+        zero, = sector_margins(margins(0.,-.01))
+        self.assertFalse(zero["opposite_signs"])
+        self.assertEqual(zero["sign_radius_dex"],0.)
+        for bad in (rows[:1],rows+rows[:1],margins(.01,np.nan)):
+            with self.assertRaises(ValueError):
+                list(sector_margins(bad))
+
     def test_ring_split(self):
         n = 32
         xyz = (np.indices((n,)*3)+.5-n/2)
@@ -75,6 +122,10 @@ class Projection(unittest.TestCase):
             shifts = [v for k,v in row.items() if k.endswith("_shift_dex")]
             self.assertEqual(len(shifts),5)
             self.assertAlmostEqual(sum(shifts),row["gap_dex"],places=13)
+            self.assertAlmostEqual(row["projection_shift_dex"]-row["projection2_dex"],
+                                   row["p4_minus_p2_dex"],places=13)
+            self.assertAlmostEqual(row["operator2_dex"]-row["operator_shift_dex"],
+                                   row["p4_minus_p2_dex"],places=13)
             self.assertAlmostEqual(row["mean_shift_dex"],0.,places=12)
             np.testing.assert_allclose(row["nyquist_rms_m_s2"],expected,rtol=1.e-10,atol=0.)
 
@@ -84,17 +135,19 @@ class Projection(unittest.TestCase):
         for selection,scale in zip(AZIMUTH_SELECTIONS,(0.,2.,-1.),strict=True):
             for (mesh,factor),value in zip(GRIDS,(1.,3.,4.,7.),strict=True):
                 base = dict(selection=selection,mesh=mesh,box_kpc=64*factor,**dict.fromkeys(METRICS,0.))
-                controls.append(dict(base,gap_dex=value,operator_shift_dex=value))
+                controls.append(dict(base,gap_dex=value,operator_shift_dex=value,operator2_dex=value))
                 for m in REDUCTIONS:
                     term = scale*value
                     if m=="robust" and factor==2:
                         term = -term
-                    rows.append(dict(base,weighting=m,gap_dex=term,projection_shift_dex=term))
+                    rows.append(dict(base,weighting=m,gap_dex=term,projection_shift_dex=term,
+                                     p4_minus_p2_dex=term,operator2_dex=term))
         result = list(stability(rows[::-1],controls))
-        self.assertEqual(len(result),48)
+        self.assertEqual(len(result),72)
         by = {(r["weighting"],r["selection"],r["metric"]):r for r in result}
         pair = by["natural","positive_minus_negative","gap_dex"]
         self.assertEqual(pair["base_to_wide_dex"],12.)
+        self.assertEqual(by["natural","positive_minus_negative","p4_minus_p2_dex"]["base_to_wide_dex"],12.)
         self.assertEqual(pair["base_to_fine_dex"],3.)
         self.assertTrue(pair["smaller_fine_step"])
         self.assertTrue(pair["same_sign"])
@@ -106,3 +159,5 @@ class Projection(unittest.TestCase):
                 list(stability(bad,controls))
         with self.assertRaises(AssertionError):
             list(stability(rows,[dict(controls[0],gap_dex=99.)]+controls[1:]))
+        with self.assertRaises(AssertionError):
+            list(stability([dict(rows[0],projection2_dex=1.)]+rows[1:],controls))

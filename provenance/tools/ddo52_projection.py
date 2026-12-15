@@ -1,4 +1,4 @@
-"""Periodic fourth-order gradient projection of the DDO 52 local excess field."""
+"""Compare input and output gradient projections of the periodic DDO 52 excess."""
 import csv
 from itertools import product
 
@@ -10,6 +10,7 @@ from ddo52_fixed_field import (A0_CGS, AZIMUTH_SELECTIONS, PRIMARY, REDUCTIONS, 
 from ddo154_fixed_field import KPC_CM
 from ddo52_vector_grid import BASE
 from ddo52_vector_response import local_projection
+from rar_zoom_field_split import project_in_place
 
 
 def project(excess):
@@ -61,6 +62,11 @@ def split(newton,qumond,a0,geometry,radii):
         excess[:,i::2,j::2,k::2] -= parity[:,i,j,k,None,None,None]
     curves["resolved"] = radial + samples(excess)[0]
     curves["projected"] = radial + samples(projected)[0]
+    del projected
+    # The divergence sees the second-order longitudinal component. Reuse
+    # the filtered cube only after sampling all unprojected stages.
+    project_in_place(excess,1./newton.shape[1])
+    curves["centred"] = radial + samples(excess)[0]
     medians = {key:azimuthal_medians(a) for key,a in curves.items()}
     for i,name in enumerate(AZIMUTH_SELECTIONS):
         c = {k:contrast(np.array(PRIMARY),a[i]) for k,a in medians.items()}
@@ -71,6 +77,9 @@ def split(newton,qumond,a0,geometry,radii):
                        operator=c["field"]-c["projected"])
         yield dict(selection=name,**{k+"_dex":v for k,v in c.items()},
                    **{k+"_shift_dex":v for k,v in changes.items()},gap_dex=c["field"]-c["local"],
+                   projection2_dex=c["centred"]-c["resolved"],
+                   operator2_dex=c["field"]-c["centred"],
+                   p4_minus_p2_dex=c["projected"]-c["centred"],
                    mean_norm_m_s2=factor*np.linalg.norm(mean),
                    nyquist_rms_m_s2=factor*np.linalg.norm(parity)/np.sqrt(8))
 
@@ -116,11 +125,37 @@ def sphere_rows(mesh, box_kpc, radii, radius_kpc=16.):
     for row in split(newton,qumond,a0,geometry,radii):
         yield dict(mesh=mesh,box_kpc=box_kpc,radius_kpc=radius_kpc,mass_imbalance=mass_imbalance,
                    exact_dex=exact,field_error_dex=row["field_dex"]-exact,
-                   projected_error_dex=row["projected_dex"]-exact,**errors,**row)
+                   projected_error_dex=row["projected_dex"]-exact,
+                   centred_error_dex=row["centred_dex"]-exact,**errors,**row)
 
 
 SHIFTS = ("interpolation", "mean", "nyquist", "projection", "operator")
-METRICS = ("gap_dex",) + tuple(k+"_shift_dex" for k in SHIFTS)
+MAIN_SHIFTS = tuple(k+"_shift_dex" for k in SHIFTS)
+METRICS = ("gap_dex",) + MAIN_SHIFTS + ("projection2_dex","operator2_dex","p4_minus_p2_dex")
+
+
+def sector_margins(rows):
+    """Sharp per-ring log-ratio perturbation radii for sector signs and ordering."""
+    pairs = {}
+    for row in rows:
+        if row["selection"] == "full_ring":
+            continue
+        key = row["weighting"],row["mesh"],row["box_kpc"]
+        pair = pairs.setdefault(key,{})
+        side = row["selection"]
+        if side in pair or side not in AZIMUTH_SELECTIONS[1:] or not np.isfinite(row["gap_dex"]):
+            raise ValueError("Invalid sector gap")
+        pair[side] = row["gap_dex"]
+    for (weighting,mesh,box),pair in sorted(pairs.items()):
+        if len(pair)!=2:
+            raise ValueError("Missing opposite sector")
+        pos,neg = pair["positive_major_axis"],pair["negative_major_axis"]
+        # Middle weight +1, endpoint weights negative and summing to -1.
+        # Opposite perturbations on the two sides attain the ordering bound.
+        yield dict(weighting=weighting,mesh=mesh,box_kpc=box,
+                   positive_dex=pos,negative_dex=neg,positive_minus_negative_dex=pos-neg,
+                   opposite_signs=bool(min(pos,neg)<0<max(pos,neg)),
+                   sign_radius_dex=min(abs(pos),abs(neg))/2,order_radius_dex=abs(neg-pos)/4)
 
 
 def stability(rows, controls):
@@ -135,7 +170,10 @@ def stability(rows, controls):
                 raise ValueError("Repeated projection case")
             if not np.isfinite([row[k] for k in METRICS]).all():
                 raise ValueError("Nonfinite projection term")
-            np.testing.assert_allclose(sum(row[k] for k in METRICS[1:]),row["gap_dex"],rtol=0,atol=1.e-12)
+            np.testing.assert_allclose(sum(row[k] for k in MAIN_SHIFTS),row["gap_dex"],rtol=0,atol=1.e-12)
+            np.testing.assert_allclose([row["projection_shift_dex"]-row["projection2_dex"],
+                                        row["operator2_dex"]-row["operator_shift_dex"]],
+                                       row["p4_minus_p2_dex"],rtol=0,atol=1.e-12)
             table[key] = row
         if set(table) != set(product(maps,AZIMUTH_SELECTIONS,grids)):
             raise ValueError("Incomplete or unexpected projection cases")
@@ -196,3 +234,4 @@ def run(output,inputs,mass_map):
                 for row in sphere_rows(mesh,source["box_kpc"]*scale,radii[primary])]
     write_csv(output/"projection_sphere.csv",controls)
     write_csv(output/"projection_stability.csv",list(stability(rows,controls)))
+    write_csv(output/"projection_margins.csv",list(sector_margins(rows)))

@@ -645,11 +645,33 @@ and logarithmic contrast for the full ring and both sectors. The five
 signed changes sum to the field minus local contrast. The partition
 depends on the reference gradient and order of operations.
 
+For each non-null mode, let K = g sᵀ/L. Define P₂ and P₄ as the
+orthogonal projectors along s and g, respectively. Then K P₂ = K
+and P₄ K = K. P₂ selects the input component seen by the divergence.
+P₄ selects the output space of the force gradient. Both projectors
+vanish on the eight constant or alternating modes. The [zoom
+projector](tools/rar_zoom_field_split.py) supplies P₂ on the same
+filtered cube. The column p4_minus_p2_dex measures the curvature
+difference between the two projected fields. Changing from P₂ to P₄
+adds the difference to the projection term and subtracts the same
+difference from the operator term. The three alternative columns
+do not contribute extra terms to the five-stage sum.
+
+The two projectors obey a mode-by-mode bound. Weight each component by
+sᵢ²/(sᵀs) and write xᵢ = (4 − cos qᵢ)/3. For 1 ≤ xᵢ ≤ M,
+the inequality (xᵢ − 1)(xᵢ − M) ≤ 0 gives
+⟨x²⟩ ≤ (1 + M)⟨x⟩ − M ≤ (1 + M)²⟨x⟩²/(4M).
+The squared operator norm of P₄ − P₂ equals the squared sine of the
+angle between g and s, or 1 − ⟨x⟩²/⟨x²⟩. The norm therefore cannot
+exceed (M − 1)/(M + 1). The bound is 1/4 over the grid (M = 5/3)
+and 1/7 for |qᵢ| ≤ π/2 along every axis (M = 4/3). Neither bound
+controls the error of a logarithmic contrast of sector medians.
+
 Use the Grammar runner after approval with
 `sbatch --mem=48G --time=02:00:00 provenance/tools/ddo52_force_resolution.sbatch FULL_REV --projection`.
 Both H I maps use 128, 256 and 512 cells per side at 64 kpc and 512
 at 128 kpc. The 256 results must reproduce the local and field
-contrasts from job 1746290. Only a small CSV and provenance are saved.
+contrasts from job 1746290. Only small tables, logs, and provenance are saved.
 The synthetic checks separate gradient, curl, mean and alternating
 modes and compare the alternating power with real-space sublattice
 averages. A physical interpretation still requires a converging
@@ -712,6 +734,27 @@ Both input and output checksum manifests passed for jobs 1746239 and
 1746290. Both maps show opposite signs in the two sectors on one grid.
 The scalar sequence cannot establish that the vector pattern survives
 a change of mesh or period. Both reductions share the same galaxy.
+
+The new projection_margins.csv table uses one row per grid and map.
+Write D₊ and D₋ for the field minus vector contrasts in the two
+sectors. At each radius take the log of the ratio of the two medians.
+Allow each log ratio to change independently by at most ε dex.
+The contrast weights sum to zero and have absolute sum two. Hence
+the sharp limits on the change of a single D and of D₊ − D₋ are
+2ε and 4ε. Alternating signs across radii attain the first limit.
+Reversing all signs in the other sector attains the second.
+
+| H I weighting | D₊ − D₋ (dex) | First zero in either sector (dex per ring) | First tie between sectors (dex per ring) |
+| --- | ---: | ---: | ---: |
+| Natural | −0.047180 | 0.005313 | 0.011795 |
+| Robust | −0.046772 | 0.005790 | 0.011693 |
+
+The arithmetic uses the unrounded job 1746290 values above. Preserving
+both signs requires ε strictly below min(|D₊|, |D₋|)/2 for a worst-case
+guarantee. Preserving the ordering requires ε below |D₊ − D₋|/4.
+A radius-independent offset cancels separately in each sector.
+The thresholds quantify sensitivity. They give neither measured
+discretisation errors nor uncertainties on observed speeds.
 
 The projection runner also writes projection_stability.csv. Each row
 pairs all four grids for one map, aperture and term. For the signed
