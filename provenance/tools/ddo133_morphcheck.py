@@ -4,7 +4,7 @@ from ddo133_weights import covariances
 from ddo133_parity import (Path,sys,np,measure,read,grid,TASKS,A,DI,axes,INCLINATION_DEG,
                             write_csv,get_context,RINGS,smooth,evolve,modes,map_coordinates)
 
-def projector():
+def projector(rot=None):
     x,y=np.mgrid[-210:211,-210:211]
     radius=np.hypot(x,y)
     phi=np.arctan2(y,x)
@@ -13,7 +13,7 @@ def projector():
     basis=[phase[:,mask.ravel()] for mask in weights]
     pos=np.stack((radius-A[0],1+np.mod(phi,2*np.pi)*128/(2*np.pi)))
     kernels={}
-    for gas,cov in covariances(axes(INCLINATION_DEG,20)).items():
+    for gas,cov in covariances(axes(INCLINATION_DEG,20) if rot is None else rot).items():
         if gas=="extra": continue
         xy=np.mgrid[-64:65,-64:65].reshape(2,-1)
         kernel=np.exp(-.5*(xy*np.linalg.solve(cov,xy)).sum(0)).reshape(129,129)
