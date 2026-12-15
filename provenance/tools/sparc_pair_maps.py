@@ -39,11 +39,14 @@ def footprints(image, w, coord, radii, ci):
     north = a * np.cos(pa) - b * np.sin(pa)
     pts = coord.directional_offset_by(np.arctan2(east, north)*u.rad,
                                      np.hypot(east, north)*u.arcsec)
-    x, y = (np.rint(v).astype(int) for v in w.world_to_pixel(pts))
+    px, py = w.world_to_pixel(pts)
+    residual = pts.separation(w.pixel_to_world(px, py)).arcsec.max()
+    assert residual < 0.001, residual
+    x, y = (np.rint(v).astype(int) for v in (px, py))
     inside = (x >= 0) & (y >= 0) & (x < image.shape[1]) & (y < image.shape[0])
     values = np.full(x.shape, np.nan)
     values[inside] = image[y[inside], x[inside]]
-    return dict(inside=inside, finite=np.isfinite(values), positive=values > 0,
+    return residual, dict(inside=inside, finite=np.isfinite(values), positive=values > 0,
                 zero=values == 0)
 
 
@@ -54,7 +57,15 @@ for distance, nominal, err, rings, centres, names in maps:
         im, h = fits.getdata(src/name, header=True, memmap=False)
         im = im.squeeze()
         assert im.ndim == 2
+        # S4G mosaics declare TAN, with untagged detector coefficients.
+        # Use the declared projection for a conditional footprint check.
+        if name.startswith('NGC0300'):
+            assert (h['CTYPE1'], h['CTYPE2']) == ('RA---TAN', 'DEC--TAN')
+            for k in list(h):
+                if re.fullmatch(r'(A|B|AP|BP)_(ORDER|[0-9]+_[0-9]+)', k):
+                    del h[k]
         wcs = WCS(h).celestial
+        assert wcs.sip is None
         area = abs(proj_plane_pixel_area(wcs))
         gas = name.startswith(('DDO', 'ngc'))
         if gas:
@@ -77,7 +88,7 @@ for distance, nominal, err, rings, centres, names in maps:
                     row.update(major=maj*3600, minor=minor*3600, bpa=angle,
                                best=low, worst=high, passing_pa=int((width <= gap).sum()),
                                Jy_km_s=flux, HI_Msun=235600*distance**2*flux)
-                fractions = footprints(im, wcs, SkyCoord(*centre, unit='deg'), radii, ci)
+                row["max_roundtrip_arcsec"], fractions = footprints(im, wcs, SkyCoord(*centre, unit='deg'), radii, ci)
                 for j, radius in enumerate(rings):
                     ring = dict(**key, kpc=radius, arcsec=radii[j])
                     for metric, mask in fractions.items():
