@@ -1,0 +1,9 @@
+name template branch steps dt slope
+baseline lcdm lcdm 28 native 1
+flat half lcdm 60 native 0
+lcdm lcdm lcdm 60 native 9
+half half lcdm 120 native 9
+newtonian newtonian newtonian 68 0.02 9
+qumond qumond qumond 68 0.02 9
+newtonian_half newtonian_half newtonian 136 0.01 9
+qumond_half qumond_half qumond 136 0.01 9

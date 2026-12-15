@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/gpfs/kjhan/RAR_QUMOND/analysis/sonic_audit_1758291/provenance/tools/paired_sonic.py", line 201, in <module>
+    summarize(*map(Path,sys.argv[1:]))
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/gpfs/kjhan/RAR_QUMOND/analysis/sonic_audit_1758291/provenance/tools/paired_sonic.py", line 150, in summarize
+    state, a, values = growth.load(folder,br,n,dt)
+                       ~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/gpfs/kjhan/RAR_QUMOND/analysis/sonic_audit_1758291/provenance/tools/paired_growth.py", line 108, in load
+    field,j,w=at(a,delta,target)
+              ~~^^^^^^^^^^^^^^^^
+  File "/gpfs/kjhan/RAR_QUMOND/analysis/sonic_audit_1758291/provenance/tools/paired_growth.py", line 20, in at
+    raise ValueError("Missing bracket or nonmonotone expansion")
+ValueError: Missing bracket or nonmonotone expansion

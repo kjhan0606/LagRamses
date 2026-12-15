@@ -1,0 +1,2 @@
+Adiabatic z=49 startup. Target z=48.75,48.5,48 and 47. Compare gas growth, entropy and momentum/energy budgets. Baseline and flat reproduce previous shorter horizons. Identical 16/32 fixed AMR maps, no cooling, star formation, feedback, sinks, dust or radiation. No external field. No pressure fix.
+No snapshot or backup. noutput=1 with aout=1.1 (z=-0.09091), tout=1e100, foutput=fbackup=1e9 with periodic step zero guard. Zero reachable dumps and bytes. Reserve 256 MiB for diagnostic files.

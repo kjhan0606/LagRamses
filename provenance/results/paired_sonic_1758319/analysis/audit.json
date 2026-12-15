@@ -1,0 +1,534 @@
+{
+  "baseline": {
+    "hits": 0,
+    "trials": 0,
+    "limited_fraction": null,
+    "min_phase_thermal": 8.274756489268175e-14,
+    "mass_flux_error": 3.5467363052020813e-15,
+    "momentum_flux_error": 1.763112255433567e-16,
+    "energy_flux_error": 5.079152178475314e-15,
+    "relative_energy_change": 0.06366545465875273,
+    "relative_flux_energy": -6.057654348712302e-15,
+    "relative_nonflux_energy": 0.0636654546587588,
+    "max_nonflux_thermal_change_over_initial": 2.4979477099010984e-14,
+    "final_to_initial_thermal": 1.5814997782584135,
+    "K_ratio_min_p01_median_p99_max": [
+      0.023243434086206657,
+      0.7508914815561705,
+      1.3501508006450298,
+      4.265294744235685,
+      8.999087677586518
+    ],
+    "K_ratio_failed_cell": 0.023243434086206657,
+    "volume_fraction_K_outside_10pct": 0.85052490234375,
+    "prefix_records": 29,
+    "identical_prefix": true,
+    "peak_relative_density_difference": 0.0,
+    "fft_count": 29,
+    "steps": 28,
+    "a_end": 0.020424574941290054,
+    "min_density": 0.13186728994254265,
+    "max_density": 0.18266613244658048,
+    "initial_min_T_over_mu": 33.90000151534217,
+    "min_T_over_mu": 0.7535893759995442,
+    "max_T_over_mu": 293.0980494856484,
+    "max_abs_mass_drift": 2.220446049250313e-16,
+    "max_abs_global_gas_momentum": 7.371812850395925e-10,
+    "max_ancestor_visits": 512,
+    "epochs": {
+      "48.75": {
+        "left": 6,
+        "right": 7,
+        "weight": 0.6791632144994324,
+        "frw_myr": 0.36806460782447953,
+        "runtime_myr": 0.3681190335274349
+      },
+      "48.5": {
+        "left": 13,
+        "right": 14,
+        "weight": 0.39425515505292236,
+        "frw_myr": 0.7407806486236929,
+        "runtime_myr": 0.7408468900308748
+      },
+      "48.0": {
+        "left": 26,
+        "right": 27,
+        "weight": 0.9298744608030537,
+        "frw_myr": 1.5005049250285583,
+        "runtime_myr": 1.5005368524419074
+      }
+    }
+  },
+  "flat": {
+    "hits": 0,
+    "trials": 0,
+    "limited_fraction": null,
+    "min_phase_thermal": 3.583049696601569e-12,
+    "mass_flux_error": 7.270809425664318e-15,
+    "momentum_flux_error": 1.7872941331322685e-16,
+    "energy_flux_error": 7.737135232002888e-15,
+    "relative_energy_change": 0.06835218751861245,
+    "relative_flux_energy": -6.923033541385488e-16,
+    "relative_nonflux_energy": 0.06835218751861315,
+    "max_nonflux_thermal_change_over_initial": 2.5551526192881463e-14,
+    "final_to_initial_thermal": 2.3898372848990252,
+    "K_ratio_min_p01_median_p99_max": [
+      1.0186450212945257,
+      1.0832878897750826,
+      1.99101956242761,
+      7.1711127971307285,
+      11.503018094966588
+    ],
+    "K_ratio_failed_cell": 1.2557276905709982,
+    "volume_fraction_K_outside_10pct": 0.984649658203125,
+    "prefix_records": 61,
+    "identical_prefix": true,
+    "peak_relative_density_difference": 0.0,
+    "fft_count": 61,
+    "steps": 60,
+    "a_end": 0.02045518751115491,
+    "min_density": 0.13197964132239517,
+    "max_density": 0.18253041251167193,
+    "initial_min_T_over_mu": 33.90000151534217,
+    "min_T_over_mu": 32.98549095692452,
+    "max_T_over_mu": 373.4057799265844,
+    "max_abs_mass_drift": 2.220446049250313e-16,
+    "max_abs_global_gas_momentum": 7.816684619268291e-10,
+    "max_ancestor_visits": 512,
+    "epochs": {
+      "48.75": {
+        "left": 13,
+        "right": 14,
+        "weight": 0.3595193822724937,
+        "frw_myr": 0.36806460782447953,
+        "runtime_myr": 0.36811903352582337
+      },
+      "48.5": {
+        "left": 26,
+        "right": 27,
+        "weight": 0.790948904203312,
+        "frw_myr": 0.7407806486236929,
+        "runtime_myr": 0.7408468900308748
+      },
+      "48.0": {
+        "left": 53,
+        "right": 54,
+        "weight": 0.8648749937017219,
+        "frw_myr": 1.5005049250285583,
+        "runtime_myr": 1.500536021576704
+      }
+    }
+  },
+  "lcdm": {
+    "hits": 276091,
+    "trials": 276480,
+    "limited_fraction": 0.9985930266203704,
+    "min_phase_thermal": 3.583049696601569e-12,
+    "mass_flux_error": 6.916135795144048e-15,
+    "momentum_flux_error": 3.2782376570213214e-16,
+    "energy_flux_error": 6.981444201216695e-15,
+    "relative_energy_change": 0.14154132347525622,
+    "relative_flux_energy": -1.7653735530532996e-14,
+    "relative_nonflux_energy": 0.14154132347527387,
+    "max_nonflux_thermal_change_over_initial": 3.0890651069005946e-14,
+    "final_to_initial_thermal": 3.8385585001378084,
+    "K_ratio_min_p01_median_p99_max": [
+      1.0363203053635759,
+      1.167333872151572,
+      3.003358993372033,
+      13.910959646548436,
+      23.130675876386604
+    ],
+    "K_ratio_failed_cell": 1.5122339417881152,
+    "volume_fraction_K_outside_10pct": 0.99810791015625,
+    "fft_count": 61,
+    "steps": 60,
+    "a_end": 0.020920792697300135,
+    "min_density": 0.13157377071320991,
+    "max_density": 0.1831454013146127,
+    "initial_min_T_over_mu": 33.90000151534217,
+    "min_T_over_mu": 32.052828793945054,
+    "max_T_over_mu": 719.0526738045664,
+    "max_abs_mass_drift": 2.220446049250313e-16,
+    "max_abs_global_gas_momentum": 1.548942340957116e-09,
+    "max_ancestor_visits": 512,
+    "epochs": {
+      "48.75": {
+        "left": 6,
+        "right": 7,
+        "weight": 0.6791632144994324,
+        "frw_myr": 0.36806460782447953,
+        "runtime_myr": 0.3681190335274349
+      },
+      "48.5": {
+        "left": 13,
+        "right": 14,
+        "weight": 0.39425515505292236,
+        "frw_myr": 0.7407806486236929,
+        "runtime_myr": 0.7408468900308748
+      },
+      "48.0": {
+        "left": 26,
+        "right": 27,
+        "weight": 0.9298744608030537,
+        "frw_myr": 1.5005049250285583,
+        "runtime_myr": 1.5005368524419074
+      },
+      "47.0": {
+        "left": 54,
+        "right": 55,
+        "weight": 0.4154844228146197,
+        "frw_myr": 3.0795628052245685,
+        "runtime_myr": 3.0796207499268156
+      }
+    }
+  },
+  "half": {
+    "hits": 552181,
+    "trials": 552960,
+    "limited_fraction": 0.9985912181712963,
+    "min_phase_thermal": 3.583049696601569e-12,
+    "mass_flux_error": 5.4974412730632094e-15,
+    "momentum_flux_error": 2.681089943834797e-16,
+    "energy_flux_error": 7.433052921077403e-15,
+    "relative_energy_change": 0.14152875102614032,
+    "relative_flux_energy": 3.7557456962016275e-14,
+    "relative_nonflux_energy": 0.14152875102610277,
+    "max_nonflux_thermal_change_over_initial": 3.279748138190755e-14,
+    "final_to_initial_thermal": 3.8388234983468106,
+    "K_ratio_min_p01_median_p99_max": [
+      1.0363486920250533,
+      1.1672781027135155,
+      3.0036744580941357,
+      13.907212190917921,
+      23.12373742660328
+    ],
+    "K_ratio_failed_cell": 1.512655124664289,
+    "volume_fraction_K_outside_10pct": 0.99810791015625,
+    "fft_count": 121,
+    "steps": 120,
+    "a_end": 0.02092070439577746,
+    "min_density": 0.13157387178356159,
+    "max_density": 0.18314534171166263,
+    "initial_min_T_over_mu": 33.90000151534217,
+    "min_T_over_mu": 32.05398362658868,
+    "max_T_over_mu": 718.8429907798669,
+    "max_abs_mass_drift": 2.220446049250313e-16,
+    "max_abs_global_gas_momentum": 1.548806868226964e-09,
+    "max_ancestor_visits": 512,
+    "epochs": {
+      "48.75": {
+        "left": 13,
+        "right": 14,
+        "weight": 0.3595193822724937,
+        "frw_myr": 0.36806460782447953,
+        "runtime_myr": 0.36811903352582337
+      },
+      "48.5": {
+        "left": 26,
+        "right": 27,
+        "weight": 0.790948904203312,
+        "frw_myr": 0.7407806486236929,
+        "runtime_myr": 0.7408468900308748
+      },
+      "48.0": {
+        "left": 53,
+        "right": 54,
+        "weight": 0.8648749937017219,
+        "frw_myr": 1.5005049250285583,
+        "runtime_myr": 1.500536021576704
+      },
+      "47.0": {
+        "left": 108,
+        "right": 109,
+        "weight": 0.8410971133174431,
+        "frw_myr": 3.0795628052245685,
+        "runtime_myr": 3.0796207499268156
+      }
+    }
+  },
+  "newtonian": {
+    "hits": 0,
+    "trials": 313344,
+    "limited_fraction": 0.0,
+    "min_phase_thermal": 2.704519693611175e-11,
+    "mass_flux_error": 5.2180482157385615e-15,
+    "momentum_flux_error": 7.763734157611585e-17,
+    "energy_flux_error": 6.2840343478045446e-15,
+    "relative_energy_change": 0.005819877644044762,
+    "relative_flux_energy": -6.6321141456822294e-15,
+    "relative_nonflux_energy": 0.005819877644051395,
+    "max_nonflux_thermal_change_over_initial": 3.581332360680371e-16,
+    "final_to_initial_thermal": 1.0000001571970085,
+    "K_ratio_min_p01_median_p99_max": [
+      0.9999993162748605,
+      1.0000000351552032,
+      1.0000001638930838,
+      1.0000002463706092,
+      1.0000004836116838
+    ],
+    "K_ratio_failed_cell": 1.0000001340451408,
+    "volume_fraction_K_outside_10pct": 0.0,
+    "prefix_records": 35,
+    "identical_prefix": true,
+    "peak_relative_density_difference": 0.0,
+    "worst_residual": 8.836444098733045e-10,
+    "initial_final_accel_ms2": [
+      4.962829913650464e-14,
+      4.752122724966489e-14
+    ],
+    "steps": 68,
+    "a_end": 0.020882350128758546,
+    "min_density": 0.999223953729606,
+    "max_density": 1.0007419800901367,
+    "initial_min_T_over_mu": 33.900001515448125,
+    "min_T_over_mu": 31.09504900066513,
+    "max_T_over_mu": 33.900001515448146,
+    "max_abs_mass_drift": 2.220446049250313e-16,
+    "max_abs_global_gas_momentum": 1.148955401645935e-11,
+    "max_ancestor_visits": 0,
+    "epochs": {
+      "48.75": {
+        "left": 7,
+        "right": 8,
+        "weight": 0.9672460591666415,
+        "frw_myr": 0.9302902090073699,
+        "runtime_myr": 0.9304277587932503
+      },
+      "48.5": {
+        "left": 15,
+        "right": 16,
+        "weight": 0.9572886404303795,
+        "frw_myr": 1.8723360157203583,
+        "runtime_myr": 1.8725034638452318
+      },
+      "48.0": {
+        "left": 32,
+        "right": 33,
+        "weight": 0.001868777725142338,
+        "frw_myr": 3.792548276871055,
+        "runtime_myr": 3.7926268595445127
+      },
+      "47.0": {
+        "left": 64,
+        "right": 65,
+        "weight": 0.3322367163963277,
+        "frw_myr": 7.783622520213952,
+        "runtime_myr": 7.783768967529314
+      }
+    }
+  },
+  "qumond": {
+    "hits": 0,
+    "trials": 313344,
+    "limited_fraction": 0.0,
+    "min_phase_thermal": 2.704070300561601e-11,
+    "mass_flux_error": 6.439293542826263e-15,
+    "momentum_flux_error": 6.847795601795429e-17,
+    "energy_flux_error": 7.066704340466716e-15,
+    "relative_energy_change": 0.7419509435555682,
+    "relative_flux_energy": 2.264066553181175e-14,
+    "relative_nonflux_energy": 0.7419509435555456,
+    "max_nonflux_thermal_change_over_initial": 3.581332360680371e-16,
+    "final_to_initial_thermal": 1.0000016444242754,
+    "K_ratio_min_p01_median_p99_max": [
+      0.9999931873292479,
+      1.0000002276720306,
+      1.0000014806659623,
+      1.0000046934332234,
+      1.000013027365827
+    ],
+    "K_ratio_failed_cell": 1.0000012667193883,
+    "volume_fraction_K_outside_10pct": 0.0,
+    "prefix_records": 35,
+    "identical_prefix": true,
+    "peak_relative_density_difference": 0.0,
+    "worst_residual": 9.99853674639098e-10,
+    "initial_final_accel_ms2": [
+      2.408786709298246e-12,
+      2.433042086961679e-12
+    ],
+    "steps": 68,
+    "a_end": 0.020882350128758546,
+    "min_density": 0.9991213243348988,
+    "max_density": 1.0008357286259353,
+    "initial_min_T_over_mu": 33.900001515448125,
+    "min_T_over_mu": 31.09307567356241,
+    "max_T_over_mu": 33.900001515448146,
+    "max_abs_mass_drift": 2.220446049250313e-16,
+    "max_abs_global_gas_momentum": 6.140111032777365e-10,
+    "max_ancestor_visits": 0,
+    "epochs": {
+      "48.75": {
+        "left": 7,
+        "right": 8,
+        "weight": 0.9672460591666415,
+        "frw_myr": 0.9302902090073699,
+        "runtime_myr": 0.9304277587932503
+      },
+      "48.5": {
+        "left": 15,
+        "right": 16,
+        "weight": 0.9572886404303795,
+        "frw_myr": 1.8723360157203583,
+        "runtime_myr": 1.8725034638452318
+      },
+      "48.0": {
+        "left": 32,
+        "right": 33,
+        "weight": 0.001868777725142338,
+        "frw_myr": 3.792548276871055,
+        "runtime_myr": 3.7926268595445127
+      },
+      "47.0": {
+        "left": 64,
+        "right": 65,
+        "weight": 0.3322367163963277,
+        "frw_myr": 7.783622520213952,
+        "runtime_myr": 7.783768967529314
+      }
+    }
+  },
+  "newtonian_half": {
+    "hits": 0,
+    "trials": 626688,
+    "limited_fraction": 0.0,
+    "min_phase_thermal": 2.7045196935945744e-11,
+    "mass_flux_error": 5.551115123126101e-15,
+    "momentum_flux_error": 7.313879267394722e-17,
+    "energy_flux_error": 6.046019876689583e-15,
+    "relative_energy_change": 0.005819876913995473,
+    "relative_flux_energy": 1.7952446911588105e-14,
+    "relative_nonflux_energy": 0.00581987691397752,
+    "max_nonflux_thermal_change_over_initial": 2.387554907120247e-16,
+    "final_to_initial_thermal": 1.000000157232683,
+    "K_ratio_min_p01_median_p99_max": [
+      0.9999993158349921,
+      1.0000000352064946,
+      1.0000001638660991,
+      1.0000002461902255,
+      1.000000483676737
+    ],
+    "K_ratio_failed_cell": 1.0000001341114502,
+    "volume_fraction_K_outside_10pct": 0.0,
+    "prefix_records": 69,
+    "identical_prefix": true,
+    "peak_relative_density_difference": 0.0,
+    "worst_residual": 9.371423645055228e-10,
+    "initial_final_accel_ms2": [
+      4.962829913650464e-14,
+      4.752122754893452e-14
+    ],
+    "steps": 136,
+    "a_end": 0.020882350128758227,
+    "min_density": 0.9992239537235914,
+    "max_density": 1.000741980097357,
+    "initial_min_T_over_mu": 33.900001515448125,
+    "min_T_over_mu": 31.095049000662375,
+    "max_T_over_mu": 33.900001515448146,
+    "max_abs_mass_drift": 2.220446049250313e-16,
+    "max_abs_global_gas_momentum": 1.148956007160725e-11,
+    "max_ancestor_visits": 0,
+    "epochs": {
+      "48.75": {
+        "left": 15,
+        "right": 16,
+        "weight": 0.9344921183392522,
+        "frw_myr": 0.9302902090073699,
+        "runtime_myr": 0.9304277587932503
+      },
+      "48.5": {
+        "left": 31,
+        "right": 32,
+        "weight": 0.91457728087219,
+        "frw_myr": 1.8723360157203583,
+        "runtime_myr": 1.8725034638452318
+      },
+      "48.0": {
+        "left": 64,
+        "right": 65,
+        "weight": 0.0037375554732843696,
+        "frw_myr": 3.792548276871055,
+        "runtime_myr": 3.7926268595380663
+      },
+      "47.0": {
+        "left": 128,
+        "right": 129,
+        "weight": 0.66447343283784,
+        "frw_myr": 7.783622520213952,
+        "runtime_myr": 7.783768967526091
+      }
+    }
+  },
+  "qumond_half": {
+    "hits": 0,
+    "trials": 626688,
+    "limited_fraction": 0.0,
+    "min_phase_thermal": 2.7040703194403267e-11,
+    "mass_flux_error": 5.9952043329761995e-15,
+    "momentum_flux_error": 8.574398219550153e-17,
+    "energy_flux_error": 5.289167290860129e-15,
+    "relative_energy_change": 0.7419496822559741,
+    "relative_flux_energy": 1.200641353959714e-14,
+    "relative_nonflux_energy": 0.7419496822559621,
+    "max_nonflux_thermal_change_over_initial": 3.581332360680371e-16,
+    "final_to_initial_thermal": 1.00000165061345,
+    "K_ratio_min_p01_median_p99_max": [
+      0.999993104586347,
+      1.0000002541191375,
+      1.0000014947764029,
+      1.0000046879183069,
+      1.000013020792543
+    ],
+    "K_ratio_failed_cell": 1.0000012846504,
+    "volume_fraction_K_outside_10pct": 0.0,
+    "prefix_records": 69,
+    "identical_prefix": true,
+    "peak_relative_density_difference": 0.0,
+    "worst_residual": 9.997751179034642e-10,
+    "initial_final_accel_ms2": [
+      2.408786709298246e-12,
+      2.4330425505518233e-12
+    ],
+    "steps": 136,
+    "a_end": 0.020882350128758227,
+    "min_density": 0.9991213235755368,
+    "max_density": 1.0008357293530559,
+    "initial_min_T_over_mu": 33.900001515448125,
+    "min_T_over_mu": 31.093075914274287,
+    "max_T_over_mu": 33.900001515448146,
+    "max_abs_mass_drift": 2.220446049250313e-16,
+    "max_abs_global_gas_momentum": 6.14030449517453e-10,
+    "max_ancestor_visits": 0,
+    "epochs": {
+      "48.75": {
+        "left": 15,
+        "right": 16,
+        "weight": 0.9344921183392522,
+        "frw_myr": 0.9302902090073699,
+        "runtime_myr": 0.9304277587932503
+      },
+      "48.5": {
+        "left": 31,
+        "right": 32,
+        "weight": 0.91457728087219,
+        "frw_myr": 1.8723360157203583,
+        "runtime_myr": 1.8725034638452318
+      },
+      "48.0": {
+        "left": 64,
+        "right": 65,
+        "weight": 0.0037375554732843696,
+        "frw_myr": 3.792548276871055,
+        "runtime_myr": 3.7926268595380663
+      },
+      "47.0": {
+        "left": 128,
+        "right": 129,
+        "weight": 0.66447343283784,
+        "frw_myr": 7.783622520213952,
+        "runtime_myr": 7.783768967526091
+      }
+    }
+  }
+}
