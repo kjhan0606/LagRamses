@@ -56,28 +56,29 @@ profiles={"static":np.zeros(6)}
 with np.load("speeds.npz") as z:
     for name,k in (("qumond",0),("nfw",5),("dc14",14)):
         profiles[name]=np.sin(inc)*z["0_extended_robust_fine_assigned"][0,0,k]
-out={}
-for mode,record in zip(("NA","R"),meta["files"],strict=True):
-    image,center=tracer(mode,folder)
-    f=map_coordinates(image,offsets+np.array(center)[:,None,None],order=1)
-    pieces=list(noise(folder/"noise_cubes"/record["file"]))
-    print(mode,"corner rms mJy",[float(p.std()*1000) for p in pieces],flush=True)
-    for name,speed in profiles.items():
-        truth=np.zeros((6,7))
-        truth[:,1]=speed
-        truth[:,3]=1.
-        truth[:,6]=-.5
-        initial=np.zeros_like(truth)
-        initial[:,1]=0 if name=="static" else 25
-        signal=line(truth,f)[0]
-        np.testing.assert_allclose(fit(signal[None],f,initial)[0],truth,atol=1e-7,rtol=0)
-        errors=np.concatenate([fit(chunk+signal,f,initial)-truth for a in pieces for chunk in np.split(a,6)])
-        out[name+"_truth"]=truth
-        out[name+"_"+mode]=errors
-        scale=errors.std(axis=0,ddof=1)
-        print(mode,name,"los",speed,"median sigma3",np.median(scale[:,3:5]),"outer",scale[-1,3:5],
-              "max abs mean3",abs(errors.mean(axis=0)[:,3:5]).max(),flush=True)
-for name in profiles:
-    a,b=[out[name+"_"+m][:,:,3:5].reshape(144,12) for m in ("NA","R")]
-    print(name,"paired median correlation",np.median(np.diag(np.corrcoef(a.T,b.T)[:12,12:])))
-np.savez_compressed("trials.npz",**out)
+if __name__=="__main__":
+    out={}
+    for mode,record in zip(("NA","R"),meta["files"],strict=True):
+        image,center=tracer(mode,folder)
+        f=map_coordinates(image,offsets+np.array(center)[:,None,None],order=1)
+        pieces=list(noise(folder/"noise_cubes"/record["file"]))
+        print(mode,"corner rms mJy",[float(p.std()*1000) for p in pieces],flush=True)
+        for name,speed in profiles.items():
+            truth=np.zeros((6,7))
+            truth[:,1]=speed
+            truth[:,3]=1.
+            truth[:,6]=-.5
+            initial=np.zeros_like(truth)
+            initial[:,1]=0 if name=="static" else 25
+            signal=line(truth,f)[0]
+            np.testing.assert_allclose(fit(signal[None],f,initial)[0],truth,atol=1e-7,rtol=0)
+            errors=np.concatenate([fit(chunk+signal,f,initial)-truth for a in pieces for chunk in np.split(a,6)])
+            out[name+"_truth"]=truth
+            out[name+"_"+mode]=errors
+            scale=errors.std(axis=0,ddof=1)
+            print(mode,name,"los",speed,"median sigma3",np.median(scale[:,3:5]),"outer",scale[-1,3:5],
+                  "max abs mean3",abs(errors.mean(axis=0)[:,3:5]).max(),flush=True)
+    for name in profiles:
+        a,b=[out[name+"_"+m][:,:,3:5].reshape(144,12) for m in ("NA","R")]
+        print(name,"paired median correlation",np.median(np.diag(np.corrcoef(a.T,b.T)[:12,12:])))
+    np.savez_compressed("trials.npz",**out)
