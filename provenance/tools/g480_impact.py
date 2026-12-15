@@ -40,7 +40,10 @@ def measure(x,y):
     np.testing.assert_allclose(between+within,energy.sum(),rtol=1e-11,atol=1e-30)
     s = shear(a)
     ds = shear(b)-s
-    np.testing.assert_allclose(ds,shear(diff),rtol=1e-10,atol=1e-18)
+    # Subtracting nearly equal gradients loses relative precision near zero.
+    # Bound absolute roundoff using the input scale and 64-term contractions.
+    atol = 128*np.finfo(a.dtype).eps*max(np.abs(a).max(),np.abs(b).max())
+    np.testing.assert_allclose(ds,shear(diff),rtol=1e-10,atol=atol)
     return dict(blocks=flags.size,flagged=int(flags.sum()),parents_flagged=int(flags.any(1).sum()),
                 coarse8=x[:,:,1].mean(),coarse4=y[:,:,1].mean(),
                 fallback8=x[:,:,0].mean(),fallback4=y[:,:,0].mean(),
