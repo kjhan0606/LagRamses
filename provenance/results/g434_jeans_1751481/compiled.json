@@ -1,0 +1,19 @@
+{
+  "source_sha256": {
+    "proper": "613366093d69befe1acb661c0a941f12ab5dd3272799225c2b1e61f96a60da73",
+    "thermal": "f23418c8ddbad2bd070d10a9313e44dcf469fe8be6a574e0bd39484498d307bc"
+  },
+  "compiled": 175,
+  "linked": 173,
+  "compiled_only": [
+    "snrt_agn_source.o",
+    "snrt_thermochemistry.o"
+  ],
+  "normalized_sha256": "46a1381cd09ac3a5576a540ed65b3702002a99c0b1eeb3fe7cb6767ba9c570b9",
+  "ignored_metadata_values": [
+    "-DBUILDDATE",
+    "-DGITBRANCH",
+    "-DGITHASH",
+    "-DGITREPO"
+  ]
+}

@@ -1,0 +1,7 @@
+z49 periodic gas only, ordinary Newtonian AMR levels 3-5, nstepmax=2 courant_factor=0.004
+cooling and UV on, J=4 test, stars, metals, AGN, dust, RT and PIC off
+noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1000000000
+no scheduled outputs, zero expected snapshots/backups, 0 bytes, 1 GiB reserve
+free_bytes=193202208374784
+/gpfs/kjhan/RAR_QUMOND/runs/g434_jeans_step_1751515/proper/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_jeans_step_1751515/thermal/effective.nml

@@ -1,0 +1,500 @@
+   _/_/_/   _/    _/   _/_/_/         _/_/     _/    _/    _/_/_/    _/_/_/_/   
+  _/_/_/ 
+  _/        _/    _/    _/    _/     _/  _/    _/_/_/_/   _/    _/   _/         
+ _/    _/
+ _/         _/    _/    _/    _/    _/    _/   _/ _/ _/   _/         _/         
+ _/      
+ _/         _/    _/    _/_/_/     _/_/_/_/    _/    _/     _/_/     _/_/_/     
+   _/_/  
+ _/         _/    _/    _/    _/   _/    _/    _/    _/         _/   _/         
+       _/
+  _/        _/    _/    _/    _/   _/    _/    _/    _/   _/    _/   _/         
+ _/    _/
+   _/_/_/    _/_/_/     _/    _/   _/    _/    _/    _/    _/_/_/    _/_/_/_/   
+  _/_/_/ 
+                               Version 3.0                                      
+        
+              written by Romain Teyssier (University of Zurich)                 
+        
+              GPU acceleration by Juhan Kim (KIAS)                              
+          
+                      (c) CEA 1999-2007, UZH 2008-2014                          
+        
+         GPU & optimization by Juhan Kim (KIAS) 2026                            
+        
+  
+ Working with nproc =    1 for ndim = 3
+  
+ IOGROUPSIZECONE=           2
+  
+  
+ compile date = 12/15/26-13:39:09
+ patch dir    = ../patch/lagRamses
+ remote repo  = /home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
+ local branch = HEAD
+ last commit  = 9caad93707e30ecb12ce3e29449a0a46832f3b20-dirty
+  
+Radiation transport selector: none
+ Fine MG max iterations = 10
+ Restart phi policy = cold predictor; checkpoint phi I/O retained
+ Abort on fine MG nonconvergence = T
+ FFTW3 CPU direct Poisson solver enabled (use_fftw=T)
+ Multigrid GPU smoother in merged red/black mode (mg_merged_rb=T)
+ Memory balance: mem_weight_grid=  3228 (nvar= 18)
+ Load-balance grid headroom= 0.850 x ngridmax
+ Memory balance particle placement: exact linked-list mode
+ IC refinement map fixed: initialize from GRAFIC ic_refmap and preserve existing refined cells
+ Stellar feedback mode: legacy
+ Stellar IMF id: 2
+ Stellar population model id: 0
+ Stellar yield source basis: per_star_cumulative
+ Stellar IMF mass support:   8.0000E-02   1.2000E+02
+ Stellar binary fraction:   0.0000E+00
+ Stellar terminal-fate policy: review_only_unresolved
+ Stellar fate-map SHA256: 
+ Stellar fate approval id: 
+ High-mass endpoint preset: source_consistent
+ Maximum remnant correction / initial mass:    0.0000000E+00
+ Stellar terminal-fate policy is review-only; production admission is blocked
+ Cooling method: original (RAMSES solve_cooling)
+ Original cooling varmax =    2.5600000E+02
+ Hydro var indices:
+    ichem   =            6
+Physics switches: Haardt-Madau UV=T J21=  0.0000E+00 self-shielding=F
+  RAMSES non-equilibrium chemistry (neq_chem)=F
+ K-section comm tree (non-ksection ordering):
+   nksec_levels  =  0
+   ksec_kmax     =  0
+   ksec_nbinodes =     1
+ Morton hash: building per-level hash tables...
+ Morton hash: inserted          0 grids total
+ Morton [init] self-lookups=         0 mismatch=         0
+ Morton hash: ALL CHECKS PASSED
+ Diagnostic: testing MPI after init_amr...
+ Diagnostic: ALLREDUCE OK, sum=     1
+ Reading file ../ic3/ic_deltab
+ IC/namelist omega_b consistent:  0.049302
+ Reading file ../ic4/ic_deltab
+ IC/namelist omega_b consistent:  0.049302
+ Reading file ../ic5/ic_deltab
+ IC/namelist omega_b consistent:  0.049302
+ Cosmological parameters:
+ aexp= 2.000E-02 H0= 6.736E+01 km s-1 Mpc-1
+ omega_m=  0.049 omega_l=  0.951
+ box size= 1.078E+01 h-1 Mpc
+ Initial conditions for level =   3
+ dx= 1.347E+00 h-1 Mpc
+ n1=   8 n2=   8 n3=   8
+ xoff= 0.000E+00 yoff= 0.000E+00 zoff= 0.000E+00 h-1 Mpc
+ Initial conditions for level =   4
+ dx= 6.736E-01 h-1 Mpc
+ n1=  16 n2=  16 n3=  16
+ xoff= 0.000E+00 yoff= 0.000E+00 zoff= 0.000E+00 h-1 Mpc
+ Initial conditions for level =   5
+ dx= 3.368E-01 h-1 Mpc
+ n1=  32 n2=  32 n3=  32
+ xoff= 0.000E+00 yoff= 0.000E+00 zoff= 0.000E+00 h-1 Mpc
+ Computing Friedman model
+ Computing cooling model
+ Diagnostic: all ranks at cooling model barrier
+ Starting with T/mu (K) =    38.3489674330456     
+ Building initial AMR grid
+ Reading file ../ic3/ic_deltab
+ Reading file ../ic3/ic_velbx
+ Reading file ../ic3/ic_velby
+ Reading file ../ic3/ic_velbz
+ Reading file ../ic3/ic_tempb
+ File ../ic3/ic_pvar_00001 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00002 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00003 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00004 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00005 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00006 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00007 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00008 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00009 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00010 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00011 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00012 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00013 not found
+ Initialize corresponding variable to default value
+ DEBUG init_refine: ilevel=           4  ivar_refine=           0  initfile=
+ ../ic4
+ Reading file ../ic3/ic_refmap
+ Reading file ../ic4/ic_deltab
+ Reading file ../ic4/ic_velbx
+ Reading file ../ic4/ic_velby
+ Reading file ../ic4/ic_velbz
+ Reading file ../ic4/ic_tempb
+ File ../ic4/ic_pvar_00001 not found
+ Initialize corresponding variable to default value
+ File ../ic4/ic_pvar_00002 not found
+ Initialize corresponding variable to default value
+ File ../ic4/ic_pvar_00003 not found
+ Initialize corresponding variable to default value
+ File ../ic4/ic_pvar_00004 not found
+ Initialize corresponding variable to default value
+ File ../ic4/ic_pvar_00005 not found
+ Initialize corresponding variable to default value
+ File ../ic4/ic_pvar_00006 not found
+ Initialize corresponding variable to default value
+ File ../ic4/ic_pvar_00007 not found
+ Initialize corresponding variable to default value
+ File ../ic4/ic_pvar_00008 not found
+ Initialize corresponding variable to default value
+ File ../ic4/ic_pvar_00009 not found
+ Initialize corresponding variable to default value
+ File ../ic4/ic_pvar_00010 not found
+ Initialize corresponding variable to default value
+ File ../ic4/ic_pvar_00011 not found
+ Initialize corresponding variable to default value
+ File ../ic4/ic_pvar_00012 not found
+ Initialize corresponding variable to default value
+ File ../ic4/ic_pvar_00013 not found
+ Initialize corresponding variable to default value
+ Reading file ../ic3/ic_deltab
+ Reading file ../ic3/ic_velbx
+ Reading file ../ic3/ic_velby
+ Reading file ../ic3/ic_velbz
+ Reading file ../ic3/ic_tempb
+ File ../ic3/ic_pvar_00001 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00002 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00003 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00004 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00005 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00006 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00007 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00008 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00009 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00010 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00011 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00012 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00013 not found
+ Initialize corresponding variable to default value
+ DEBUG init_refine: ilevel=           5  ivar_refine=           0  initfile=
+ ../ic5
+ Reading file ../ic4/ic_refmap
+ Reading file ../ic3/ic_refmap
+ Reading file ../ic5/ic_deltab
+ Reading file ../ic5/ic_velbx
+ Reading file ../ic5/ic_velby
+ Reading file ../ic5/ic_velbz
+ Reading file ../ic5/ic_tempb
+ File ../ic5/ic_pvar_00001 not found
+ Initialize corresponding variable to default value
+ File ../ic5/ic_pvar_00002 not found
+ Initialize corresponding variable to default value
+ File ../ic5/ic_pvar_00003 not found
+ Initialize corresponding variable to default value
+ File ../ic5/ic_pvar_00004 not found
+ Initialize corresponding variable to default value
+ File ../ic5/ic_pvar_00005 not found
+ Initialize corresponding variable to default value
+ File ../ic5/ic_pvar_00006 not found
+ Initialize corresponding variable to default value
+ File ../ic5/ic_pvar_00007 not found
+ Initialize corresponding variable to default value
+ File ../ic5/ic_pvar_00008 not found
+ Initialize corresponding variable to default value
+ File ../ic5/ic_pvar_00009 not found
+ Initialize corresponding variable to default value
+ File ../ic5/ic_pvar_00010 not found
+ Initialize corresponding variable to default value
+ File ../ic5/ic_pvar_00011 not found
+ Initialize corresponding variable to default value
+ File ../ic5/ic_pvar_00012 not found
+ Initialize corresponding variable to default value
+ File ../ic5/ic_pvar_00013 not found
+ Initialize corresponding variable to default value
+ Reading file ../ic4/ic_deltab
+ Reading file ../ic4/ic_velbx
+ Reading file ../ic4/ic_velby
+ Reading file ../ic4/ic_velbz
+ Reading file ../ic4/ic_tempb
+ File ../ic4/ic_pvar_00001 not found
+ Initialize corresponding variable to default value
+ File ../ic4/ic_pvar_00002 not found
+ Initialize corresponding variable to default value
+ File ../ic4/ic_pvar_00003 not found
+ Initialize corresponding variable to default value
+ File ../ic4/ic_pvar_00004 not found
+ Initialize corresponding variable to default value
+ File ../ic4/ic_pvar_00005 not found
+ Initialize corresponding variable to default value
+ File ../ic4/ic_pvar_00006 not found
+ Initialize corresponding variable to default value
+ File ../ic4/ic_pvar_00007 not found
+ Initialize corresponding variable to default value
+ File ../ic4/ic_pvar_00008 not found
+ Initialize corresponding variable to default value
+ File ../ic4/ic_pvar_00009 not found
+ Initialize corresponding variable to default value
+ File ../ic4/ic_pvar_00010 not found
+ Initialize corresponding variable to default value
+ File ../ic4/ic_pvar_00011 not found
+ Initialize corresponding variable to default value
+ File ../ic4/ic_pvar_00012 not found
+ Initialize corresponding variable to default value
+ File ../ic4/ic_pvar_00013 not found
+ Initialize corresponding variable to default value
+ Reading file ../ic3/ic_deltab
+ Reading file ../ic3/ic_velbx
+ Reading file ../ic3/ic_velby
+ Reading file ../ic3/ic_velbz
+ Reading file ../ic3/ic_tempb
+ File ../ic3/ic_pvar_00001 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00002 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00003 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00004 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00005 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00006 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00007 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00008 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00009 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00010 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00011 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00012 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00013 not found
+ Initialize corresponding variable to default value
+ Morton hash: building per-level hash tables...
+ Morton hash: inserted        145 grids total
+ Morton [init] self-lookups=       145 mismatch=         0
+ Morton hash: ALL CHECKS PASSED
+ Time elapsed since startup:   2.24283524975181     
+ Initial mesh structure
+ Level  1 has          1 grids (       1,       1,       1,)
+ Level  2 has          8 grids (       8,       8,       8,)
+ Level  3 has         64 grids (      64,      64,      64,)
+ Level  4 has         64 grids (      64,      64,      64,)
+ Level  5 has          8 grids (       8,       8,       8,)
+ eEOS polytropic floor: coeff= 5.250E-07 alpha= 2.00
+ Starting time integration
+ NaN_CHK post_maketree: uold=         0 f=         0 d0=         0
+ NaN_CHK post_kinfb: uold=         0 f=         0 d0=         0
+ NaN_CHK post_agnfb: uold=         0 f=         0 d0=         0
+RAR_JEANS_V1 1 0 3 448 0   1.9999999552965164E-002   9.4942481660038622E-005   3.1800131813030721E-007   5.6959443835189018E-009   0.0000000000000000E+000   0.0000000000000000E+000
+RAR_JEANS_V1 1 0 4 504 0   1.9999999552965164E-002   1.2374294974093813E-005   3.5375727062886301E-008   7.5891986045616653E-010   0.0000000000000000E+000   0.0000000000000000E+000
+RAR_JEANS_V1 1 0 5 64 0   1.9999999552965164E-002   1.1302551491827633E-007   5.0502598063625776E-010   3.7381138884328670E-012   0.0000000000000000E+000   0.0000000000000000E+000
+ eEOS post-sink floor:     1016 cells, dE_th= 3.304E-04
+ NaN_CHK pre_rho: uold=         0 f=         0 d0=         0
+ NaN_CHK post_rho: uold=         0 f=         0 d0=         0
+ NaN_CHK pre_sync1: uold=         0 f=         0 d0=         0
+ NaN_CHK post_sync1: uold=         0 f=         0 d0=         0
+ FFTW3 Poisson: level=  3 grid=    8x    8x    8 N=            512 distributed=F
+   FFTW3 initialized with   1 threads
+   ==> Level=    3 FFT direct solve DONE (fast path)
+ NaN_CHK post_force: uold=         0 f=         0 d0=         0
+ NaN_CHK post_sync2: uold=         0 f=         0 d0=         0
+ SGS_DT: level= 3 dt= 1.871E-01
+ Dynamic exchange [MG forward L1 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L1 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L2 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L2 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L3 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L3 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+   ==> Level=    4 Step=    4 Error= 5.163E-05
+ SGS_DT: level= 4 dt= 1.082E-01
+ Dynamic exchange [MG forward L1 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L1 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L2 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L2 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L3 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L3 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L4 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L4 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+   ==> Level=    5 Step=    2 Error= 1.195E-03
+ SGS_DT: level= 5 dt= 5.759E-02
+ Fine step=      0 t=-5.04652E+01 dt= 5.759E-02 a= 2.000E-02 mem= 1.0% 
+[RAR_FRW_CLOCK] level=5 end=-5.0407598283834389E+001 dt= 5.7588408242041318E-002 seconds= 1.0551912466856707E+013 endpoint_seconds= 1.0571040294069006E+013
+[RAR_COOLING_LEVEL] level=5 step=0 aexp= 2.0036276197067632E-002 time_code=-5.0407598283834389E+001 leaf_updates=64 heating_rhs_cells=64 cooling_rhs_cells=0 nonfinite_cells=0 heating_rhs_code= 9.0912994989366862E-018 cooling_rhs_code= 0.0000000000000000E+000 committed_energy_code= 1.4506370591824285E-012 energy_unit_erg= 1.4562840952887851E+066
+[RAR_FRW_CLOCK] level=4 end=-5.0407598283834389E+001 dt= 5.7588408242041318E-002 seconds= 1.0551912466856707E+013 endpoint_seconds= 1.0571040294069006E+013
+[RAR_COOLING_LEVEL] level=4 step=0 aexp= 2.0036276197067632E-002 time_code=-5.0407598283834389E+001 leaf_updates=504 heating_rhs_cells=504 cooling_rhs_cells=0 nonfinite_cells=0 heating_rhs_code= 5.9946681542919273E-016 cooling_rhs_code= 0.0000000000000000E+000 committed_energy_code= 5.5029809352870909E-015 energy_unit_erg= 1.4562840952887851E+066
+[RAR_FRW_CLOCK] level=3 end=-5.0407598283834389E+001 dt= 5.7588408242041318E-002 seconds= 1.0551912466856707E+013 endpoint_seconds= 1.0571040294069006E+013
+[RAR_COOLING_LEVEL] level=3 step=0 aexp= 2.0036276197067632E-002 time_code=-5.0407598283834389E+001 leaf_updates=448 heating_rhs_cells=448 cooling_rhs_cells=0 nonfinite_cells=0 heating_rhs_code= 4.6625879073077253E-015 cooling_rhs_code= 0.0000000000000000E+000 committed_energy_code= 4.2801579175362042E-014 energy_unit_erg= 1.4562840952887851E+066
+ Computing new cooling table
+ === Direct cooling timings ===
+   cooling_fine :      0.240 s
+   cooling_table:      0.000 s
+ === Direct SNRT timings ===
+   snrt_advance :      0.000 s
+   snrt_diagnose:      0.000 s
+ === Particle sub-timers ===
+   make_tree  :      0.000 s
+   kill+virt  :      0.000 s
+   synchro    :      0.000 s
+   move       :      0.000 s
+   merge      :      0.000 s
+   TOTAL      :      0.000 s
+ === Sink sub-timers ===
+   AGN_feedback :      0.000 s
+   create_sink  :      0.000 s
+   grow_bondi   :      0.000 s
+   bondi_hoyle  :      0.000 s
+   TOTAL        :      0.000 s
+ Time elapsed since last coarse step:    0.26 s      259.01 mus/pt      259.01 mus/pt (av)
+ Used memory:  88.3 Mb
+ Memory min/max:     88.3 /     88.3 Mb
+ Total running time:   2.510000     s
+ NaN_CHK post_maketree: uold=         0 f=         0 d0=         0
+ NaN_CHK post_kinfb: uold=         0 f=         0 d0=         0
+ NaN_CHK post_agnfb: uold=         0 f=         0 d0=         0
+RAR_JEANS_V1 1 1 3 0 0   2.0036276197067632E-002   0.0000000000000000E+000   0.0000000000000000E+000   0.0000000000000000E+000   0.0000000000000000E+000   0.0000000000000000E+000
+RAR_JEANS_V1 1 1 4 0 0   2.0036276197067632E-002   0.0000000000000000E+000   0.0000000000000000E+000   0.0000000000000000E+000   0.0000000000000000E+000   0.0000000000000000E+000
+RAR_JEANS_V1 1 1 5 0 0   2.0036276197067632E-002   0.0000000000000000E+000   0.0000000000000000E+000   0.0000000000000000E+000   0.0000000000000000E+000   0.0000000000000000E+000
+ NaN_CHK pre_rho: uold=         0 f=         0 d0=         0
+ NaN_CHK post_rho: uold=         0 f=         0 d0=         0
+ NaN_CHK pre_sync1: uold=         0 f=         0 d0=         0
+ NaN_CHK post_sync1: uold=         0 f=         0 d0=         0
+ FFTW3 Poisson: level=  3 grid=    8x    8x    8 N=            512 distributed=F
+   ==> Level=    3 FFT direct solve DONE (fast path)
+ NaN_CHK post_force: uold=         0 f=         0 d0=         0
+ NaN_CHK post_sync2: uold=         0 f=         0 d0=         0
+ SGS_DT: level= 3 dt= 1.869E-01
+ Dynamic exchange [MG forward L1 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L1 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L2 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L2 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L3 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L3 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+   ==> Level=    4 Step=    4 Error= 5.163E-05
+ SGS_DT: level= 4 dt= 1.080E-01
+ Dynamic exchange [MG forward L1 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L1 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L2 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L2 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L3 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L3 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L4 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L4 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+   ==> Level=    5 Step=    2 Error= 1.195E-03
+ SGS_DT: level= 5 dt= 5.751E-02
+ Mesh structure
+ Level  1 has          1 grids (       1,       1,       1,)
+ Level  2 has          8 grids (       8,       8,       8,)
+ Level  3 has         64 grids (      64,      64,      64,)
+ Level  4 has         64 grids (      64,      64,      64,)
+ Level  5 has          8 grids (       8,       8,       8,)
+ Main step=      1 mcons= 0.00E+00 econs= 0.00E+00 epot=-1.55E-07 ekin= 5.30E-07 eint= 5.30E-07
+ Fine step=      1 t=-5.04076E+01 dt= 5.751E-02 a= 2.004E-02 mem= 1.0% 
+[RAR_FRW_CLOCK] level=5 end=-5.0350087366657704E+001 dt= 5.7510917176682191E-002 seconds= 1.0575915292483193E+013 endpoint_seconds= 1.0595026206020936E+013
+[RAR_COOLING_LEVEL] level=5 step=1 aexp= 2.0072504027252771E-002 time_code=-5.0350087366657704E+001 leaf_updates=64 heating_rhs_cells=64 cooling_rhs_cells=0 nonfinite_cells=0 heating_rhs_code= 9.1118818707978214E-018 cooling_rhs_code= 0.0000000000000000E+000 committed_energy_code= 1.4483393723671091E-012 energy_unit_erg= 1.4510320945696117E+066
+[RAR_FRW_CLOCK] level=4 end=-5.0350087366657704E+001 dt= 5.7510917176682191E-002 seconds= 1.0575915292483193E+013 endpoint_seconds= 1.0595026206020936E+013
+[RAR_COOLING_LEVEL] level=4 step=1 aexp= 2.0072504027252771E-002 time_code=-5.0350087366657704E+001 leaf_updates=504 heating_rhs_cells=504 cooling_rhs_cells=0 nonfinite_cells=0 heating_rhs_code= 6.0082407844256387E-016 cooling_rhs_code= 0.0000000000000000E+000 committed_energy_code= 5.5220905232423008E-015 energy_unit_erg= 1.4510320945696117E+066
+[RAR_FRW_CLOCK] level=3 end=-5.0350087366657704E+001 dt= 5.7510917176682191E-002 seconds= 1.0575915292483193E+013 endpoint_seconds= 1.0595026206020936E+013
+[RAR_COOLING_LEVEL] level=3 step=1 aexp= 2.0072504027252771E-002 time_code=-5.0350087366657704E+001 leaf_updates=448 heating_rhs_cells=448 cooling_rhs_cells=0 nonfinite_cells=0 heating_rhs_code= 4.6731401751945465E-015 cooling_rhs_code= 0.0000000000000000E+000 committed_energy_code= 4.2950171197374826E-014 energy_unit_erg= 1.4510320945696117E+066
+ Computing new cooling table
+ === Direct cooling timings ===
+   cooling_fine :      0.240 s
+   cooling_table:      0.000 s
+ === Direct SNRT timings ===
+   snrt_advance :      0.000 s
+   snrt_diagnose:      0.000 s
+ === Particle sub-timers ===
+   make_tree  :      0.000 s
+   kill+virt  :      0.000 s
+   synchro    :      0.000 s
+   move       :      0.000 s
+   merge      :      0.000 s
+   TOTAL      :      0.000 s
+ === Sink sub-timers ===
+   AGN_feedback :      0.000 s
+   create_sink  :      0.000 s
+   grow_bondi   :      0.000 s
+   bondi_hoyle  :      0.000 s
+   TOTAL        :      0.000 s
+ Time elapsed since last coarse step:    0.26 s      251.65 mus/pt      251.65 mus/pt (av)
+ Used memory:  88.3 Mb
+ Memory min/max:     88.3 /     88.3 Mb
+ Total running time:   2.760000     s
+ NaN_CHK post_maketree: uold=         0 f=         0 d0=         0
+ NaN_CHK post_kinfb: uold=         0 f=         0 d0=         0
+ NaN_CHK post_agnfb: uold=         0 f=         0 d0=         0
+RAR_JEANS_V1 1 2 3 0 0   2.0072504027252771E-002   0.0000000000000000E+000   0.0000000000000000E+000   0.0000000000000000E+000   0.0000000000000000E+000   0.0000000000000000E+000
+RAR_JEANS_V1 1 2 4 0 0   2.0072504027252771E-002   0.0000000000000000E+000   0.0000000000000000E+000   0.0000000000000000E+000   0.0000000000000000E+000   0.0000000000000000E+000
+RAR_JEANS_V1 1 2 5 0 0   2.0072504027252771E-002   0.0000000000000000E+000   0.0000000000000000E+000   0.0000000000000000E+000   0.0000000000000000E+000   0.0000000000000000E+000
+ NaN_CHK pre_rho: uold=         0 f=         0 d0=         0
+ NaN_CHK post_rho: uold=         0 f=         0 d0=         0
+ NaN_CHK pre_sync1: uold=         0 f=         0 d0=         0
+ NaN_CHK post_sync1: uold=         0 f=         0 d0=         0
+ FFTW3 Poisson: level=  3 grid=    8x    8x    8 N=            512 distributed=F
+   ==> Level=    3 FFT direct solve DONE (fast path)
+ NaN_CHK post_force: uold=         0 f=         0 d0=         0
+ NaN_CHK post_sync2: uold=         0 f=         0 d0=         0
+ SGS_DT: level= 3 dt= 1.867E-01
+ Dynamic exchange [MG forward L1 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L1 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L2 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L2 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L3 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L3 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+   ==> Level=    4 Step=    4 Error= 5.163E-05
+ SGS_DT: level= 4 dt= 1.078E-01
+ Dynamic exchange [MG forward L1 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L1 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L2 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L2 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L3 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L3 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L4 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L4 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+   ==> Level=    5 Step=    2 Error= 1.196E-03
+ SGS_DT: level= 5 dt= 5.743E-02
+ Mesh structure
+ Level  1 has          1 grids (       1,       1,       1,)
+ Level  2 has          8 grids (       8,       8,       8,)
+ Level  3 has         64 grids (      64,      64,      64,)
+ Level  4 has         64 grids (      64,      64,      64,)
+ Level  5 has          8 grids (       8,       8,       8,)
+ Main step=      2 mcons= 0.00E+00 econs= 9.14E-04 epot=-1.55E-07 ekin= 5.31E-07 eint= 5.31E-07
+ Fine step=      2 t=-5.03501E+01 dt= 5.743E-02 a= 2.007E-02 mem= 1.0% 
+ Run completed
+ Total elapsed time:  0.514983688481152     
+
+     seconds         %    STEP (rank=      1)
+       0.001       0.2    coarse levels           
+       0.002       0.4    particles               
+       0.001       0.2    sinks                   
+       0.005       1.0    poisson                 
+       0.003       0.5    poisson-fftw3 base      
+       0.001       0.1    courant                 
+       0.002       0.3    hydro - set unew        
+       0.012       2.3    poisson - mg AMR        
+       0.018       3.3    hydro - godunov         
+       0.481      91.4    cooling                 
+       0.526     100.0    TOTAL

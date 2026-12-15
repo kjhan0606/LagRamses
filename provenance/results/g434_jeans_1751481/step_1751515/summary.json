@@ -1,0 +1,493 @@
+{
+  "first_thermal_minus_proper": {
+    "floor_cells": 0,
+    "mach_cells": 0,
+    "floor_abs_momentum_loss": -0.00010742980214905072,
+    "energy_added": 6.458602357863351e-09,
+    "floor_kinetic_to_heat": -6.4586023578635014e-09,
+    "mach_abs_momentum_loss": 0.0,
+    "mach_kinetic_to_heat": 0.0
+  },
+  "first_totals": {
+    "proper": {
+      "floor_cells": 1016,
+      "mach_cells": 0,
+      "floor_abs_momentum_loss": 0.00010742980214905072,
+      "energy_added": 3.538820711738298e-07,
+      "floor_kinetic_to_heat": 6.4586023578635014e-09,
+      "mach_abs_momentum_loss": 0.0,
+      "mach_kinetic_to_heat": 0.0
+    },
+    "thermal": {
+      "floor_cells": 1016,
+      "mach_cells": 0,
+      "floor_abs_momentum_loss": 0.0,
+      "energy_added": 3.6034067353169313e-07,
+      "floor_kinetic_to_heat": 0.0,
+      "mach_abs_momentum_loss": 0.0,
+      "mach_kinetic_to_heat": 0.0
+    }
+  },
+  "cases": {
+    "proper": {
+      "enforcement": [
+        {
+          "step": 0,
+          "level": 3,
+          "a": 0.019999999552965164,
+          "floor_cells": 448,
+          "mach_cells": 0,
+          "floor_abs_momentum_loss": 9.494248166003862e-05,
+          "energy_added": 3.180013181303072e-07,
+          "floor_kinetic_to_heat": 5.695944383518902e-09,
+          "mach_abs_momentum_loss": 0.0,
+          "mach_kinetic_to_heat": 0.0
+        },
+        {
+          "step": 0,
+          "level": 4,
+          "a": 0.019999999552965164,
+          "floor_cells": 504,
+          "mach_cells": 0,
+          "floor_abs_momentum_loss": 1.2374294974093813e-05,
+          "energy_added": 3.53757270628863e-08,
+          "floor_kinetic_to_heat": 7.589198604561665e-10,
+          "mach_abs_momentum_loss": 0.0,
+          "mach_kinetic_to_heat": 0.0
+        },
+        {
+          "step": 0,
+          "level": 5,
+          "a": 0.019999999552965164,
+          "floor_cells": 64,
+          "mach_cells": 0,
+          "floor_abs_momentum_loss": 1.1302551491827633e-07,
+          "energy_added": 5.050259806362578e-10,
+          "floor_kinetic_to_heat": 3.738113888432867e-12,
+          "mach_abs_momentum_loss": 0.0,
+          "mach_kinetic_to_heat": 0.0
+        },
+        {
+          "step": 1,
+          "level": 3,
+          "a": 0.020036276197067632,
+          "floor_cells": 0,
+          "mach_cells": 0,
+          "floor_abs_momentum_loss": 0.0,
+          "energy_added": 0.0,
+          "floor_kinetic_to_heat": 0.0,
+          "mach_abs_momentum_loss": 0.0,
+          "mach_kinetic_to_heat": 0.0
+        },
+        {
+          "step": 1,
+          "level": 4,
+          "a": 0.020036276197067632,
+          "floor_cells": 0,
+          "mach_cells": 0,
+          "floor_abs_momentum_loss": 0.0,
+          "energy_added": 0.0,
+          "floor_kinetic_to_heat": 0.0,
+          "mach_abs_momentum_loss": 0.0,
+          "mach_kinetic_to_heat": 0.0
+        },
+        {
+          "step": 1,
+          "level": 5,
+          "a": 0.020036276197067632,
+          "floor_cells": 0,
+          "mach_cells": 0,
+          "floor_abs_momentum_loss": 0.0,
+          "energy_added": 0.0,
+          "floor_kinetic_to_heat": 0.0,
+          "mach_abs_momentum_loss": 0.0,
+          "mach_kinetic_to_heat": 0.0
+        },
+        {
+          "step": 2,
+          "level": 3,
+          "a": 0.02007250402725277,
+          "floor_cells": 0,
+          "mach_cells": 0,
+          "floor_abs_momentum_loss": 0.0,
+          "energy_added": 0.0,
+          "floor_kinetic_to_heat": 0.0,
+          "mach_abs_momentum_loss": 0.0,
+          "mach_kinetic_to_heat": 0.0
+        },
+        {
+          "step": 2,
+          "level": 4,
+          "a": 0.02007250402725277,
+          "floor_cells": 0,
+          "mach_cells": 0,
+          "floor_abs_momentum_loss": 0.0,
+          "energy_added": 0.0,
+          "floor_kinetic_to_heat": 0.0,
+          "mach_abs_momentum_loss": 0.0,
+          "mach_kinetic_to_heat": 0.0
+        },
+        {
+          "step": 2,
+          "level": 5,
+          "a": 0.02007250402725277,
+          "floor_cells": 0,
+          "mach_cells": 0,
+          "floor_abs_momentum_loss": 0.0,
+          "energy_added": 0.0,
+          "floor_kinetic_to_heat": 0.0,
+          "mach_abs_momentum_loss": 0.0,
+          "mach_kinetic_to_heat": 0.0
+        }
+      ],
+      "cooling": [
+        {
+          "level": 5,
+          "step": 0,
+          "leaf_updates": 64,
+          "nonfinite_cells": 0,
+          "aexp": 0.020036276197067632,
+          "time_code": -50.40759828383439,
+          "committed_energy_code": 1.4506370591824285e-12
+        },
+        {
+          "level": 4,
+          "step": 0,
+          "leaf_updates": 504,
+          "nonfinite_cells": 0,
+          "aexp": 0.020036276197067632,
+          "time_code": -50.40759828383439,
+          "committed_energy_code": 5.502980935287091e-15
+        },
+        {
+          "level": 3,
+          "step": 0,
+          "leaf_updates": 448,
+          "nonfinite_cells": 0,
+          "aexp": 0.020036276197067632,
+          "time_code": -50.40759828383439,
+          "committed_energy_code": 4.280157917536204e-14
+        },
+        {
+          "level": 5,
+          "step": 1,
+          "leaf_updates": 64,
+          "nonfinite_cells": 0,
+          "aexp": 0.02007250402725277,
+          "time_code": -50.350087366657704,
+          "committed_energy_code": 1.448339372367109e-12
+        },
+        {
+          "level": 4,
+          "step": 1,
+          "leaf_updates": 504,
+          "nonfinite_cells": 0,
+          "aexp": 0.02007250402725277,
+          "time_code": -50.350087366657704,
+          "committed_energy_code": 5.522090523242301e-15
+        },
+        {
+          "level": 3,
+          "step": 1,
+          "leaf_updates": 448,
+          "nonfinite_cells": 0,
+          "aexp": 0.02007250402725277,
+          "time_code": -50.350087366657704,
+          "committed_energy_code": 4.2950171197374826e-14
+        }
+      ],
+      "clocks": [
+        {
+          "level": 5,
+          "end": -50.40759828383439,
+          "dt": 0.05758840824204132,
+          "seconds": 10551912466856.707,
+          "endpoint_seconds": 10571040294069.006
+        },
+        {
+          "level": 4,
+          "end": -50.40759828383439,
+          "dt": 0.05758840824204132,
+          "seconds": 10551912466856.707,
+          "endpoint_seconds": 10571040294069.006
+        },
+        {
+          "level": 3,
+          "end": -50.40759828383439,
+          "dt": 0.05758840824204132,
+          "seconds": 10551912466856.707,
+          "endpoint_seconds": 10571040294069.006
+        },
+        {
+          "level": 5,
+          "end": -50.350087366657704,
+          "dt": 0.05751091717668219,
+          "seconds": 10575915292483.193,
+          "endpoint_seconds": 10595026206020.936
+        },
+        {
+          "level": 4,
+          "end": -50.350087366657704,
+          "dt": 0.05751091717668219,
+          "seconds": 10575915292483.193,
+          "endpoint_seconds": 10595026206020.936
+        },
+        {
+          "level": 3,
+          "end": -50.350087366657704,
+          "dt": 0.05751091717668219,
+          "seconds": 10575915292483.193,
+          "endpoint_seconds": 10595026206020.936
+        }
+      ],
+      "coarse": [
+        {
+          "step": 1,
+          "mcons": 0.0,
+          "econs": 0.0,
+          "epot": -1.55e-07,
+          "ekin": 5.3e-07,
+          "eint": 5.3e-07
+        },
+        {
+          "step": 2,
+          "mcons": 0.0,
+          "econs": 0.000914,
+          "epot": -1.55e-07,
+          "ekin": 5.31e-07,
+          "eint": 5.31e-07
+        }
+      ]
+    },
+    "thermal": {
+      "enforcement": [
+        {
+          "step": 0,
+          "level": 3,
+          "a": 0.019999999552965164,
+          "floor_cells": 448,
+          "mach_cells": 0,
+          "floor_abs_momentum_loss": 0.0,
+          "energy_added": 3.23697262513826e-07,
+          "floor_kinetic_to_heat": 0.0,
+          "mach_abs_momentum_loss": 0.0,
+          "mach_kinetic_to_heat": 0.0
+        },
+        {
+          "step": 0,
+          "level": 4,
+          "a": 0.019999999552965164,
+          "floor_cells": 504,
+          "mach_cells": 0,
+          "floor_abs_momentum_loss": 0.0,
+          "energy_added": 3.613464692334244e-08,
+          "floor_kinetic_to_heat": 0.0,
+          "mach_abs_momentum_loss": 0.0,
+          "mach_kinetic_to_heat": 0.0
+        },
+        {
+          "step": 0,
+          "level": 5,
+          "a": 0.019999999552965164,
+          "floor_cells": 64,
+          "mach_cells": 0,
+          "floor_abs_momentum_loss": 0.0,
+          "energy_added": 5.08764094524691e-10,
+          "floor_kinetic_to_heat": 0.0,
+          "mach_abs_momentum_loss": 0.0,
+          "mach_kinetic_to_heat": 0.0
+        },
+        {
+          "step": 1,
+          "level": 3,
+          "a": 0.020034452411572694,
+          "floor_cells": 0,
+          "mach_cells": 0,
+          "floor_abs_momentum_loss": 0.0,
+          "energy_added": 0.0,
+          "floor_kinetic_to_heat": 0.0,
+          "mach_abs_momentum_loss": 0.0,
+          "mach_kinetic_to_heat": 0.0
+        },
+        {
+          "step": 1,
+          "level": 4,
+          "a": 0.020034452411572694,
+          "floor_cells": 0,
+          "mach_cells": 0,
+          "floor_abs_momentum_loss": 0.0,
+          "energy_added": 0.0,
+          "floor_kinetic_to_heat": 0.0,
+          "mach_abs_momentum_loss": 0.0,
+          "mach_kinetic_to_heat": 0.0
+        },
+        {
+          "step": 1,
+          "level": 5,
+          "a": 0.020034452411572694,
+          "floor_cells": 0,
+          "mach_cells": 0,
+          "floor_abs_momentum_loss": 0.0,
+          "energy_added": 0.0,
+          "floor_kinetic_to_heat": 0.0,
+          "mach_abs_momentum_loss": 0.0,
+          "mach_kinetic_to_heat": 0.0
+        },
+        {
+          "step": 2,
+          "level": 3,
+          "a": 0.020068875385959688,
+          "floor_cells": 0,
+          "mach_cells": 0,
+          "floor_abs_momentum_loss": 0.0,
+          "energy_added": 0.0,
+          "floor_kinetic_to_heat": 0.0,
+          "mach_abs_momentum_loss": 0.0,
+          "mach_kinetic_to_heat": 0.0
+        },
+        {
+          "step": 2,
+          "level": 4,
+          "a": 0.020068875385959688,
+          "floor_cells": 0,
+          "mach_cells": 0,
+          "floor_abs_momentum_loss": 0.0,
+          "energy_added": 0.0,
+          "floor_kinetic_to_heat": 0.0,
+          "mach_abs_momentum_loss": 0.0,
+          "mach_kinetic_to_heat": 0.0
+        },
+        {
+          "step": 2,
+          "level": 5,
+          "a": 0.020068875385959688,
+          "floor_cells": 0,
+          "mach_cells": 0,
+          "floor_abs_momentum_loss": 0.0,
+          "energy_added": 0.0,
+          "floor_kinetic_to_heat": 0.0,
+          "mach_abs_momentum_loss": 0.0,
+          "mach_kinetic_to_heat": 0.0
+        }
+      ],
+      "cooling": [
+        {
+          "level": 5,
+          "step": 0,
+          "leaf_updates": 64,
+          "nonfinite_cells": 0,
+          "aexp": 0.020034452411572694,
+          "time_code": -50.41049350488438,
+          "committed_energy_code": 1.3778831939677212e-12
+        },
+        {
+          "level": 4,
+          "step": 0,
+          "leaf_updates": 504,
+          "nonfinite_cells": 0,
+          "aexp": 0.020034452411572694,
+          "time_code": -50.41049350488438,
+          "committed_energy_code": 5.471982118647997e-15
+        },
+        {
+          "level": 3,
+          "step": 0,
+          "leaf_updates": 448,
+          "nonfinite_cells": 0,
+          "aexp": 0.020034452411572694,
+          "time_code": -50.41049350488438,
+          "committed_energy_code": 4.255882682975613e-14
+        },
+        {
+          "level": 5,
+          "step": 1,
+          "leaf_updates": 64,
+          "nonfinite_cells": 0,
+          "aexp": 0.020068875385959688,
+          "time_code": -50.35584775826283,
+          "committed_energy_code": 1.3768315664314994e-12
+        },
+        {
+          "level": 4,
+          "step": 1,
+          "leaf_updates": 504,
+          "nonfinite_cells": 0,
+          "aexp": 0.020068875385959688,
+          "time_code": -50.35584775826283,
+          "committed_energy_code": 5.4904964462508354e-15
+        },
+        {
+          "level": 3,
+          "step": 1,
+          "leaf_updates": 448,
+          "nonfinite_cells": 0,
+          "aexp": 0.020068875385959688,
+          "time_code": -50.35584775826283,
+          "committed_energy_code": 4.2701131130469833e-14
+        }
+      ],
+      "clocks": [
+        {
+          "level": 5,
+          "end": -50.41049350488438,
+          "dt": 0.05469318719204748,
+          "seconds": 10020508429860.85,
+          "endpoint_seconds": 10037760276312.457
+        },
+        {
+          "level": 4,
+          "end": -50.41049350488438,
+          "dt": 0.05469318719204748,
+          "seconds": 10020508429860.85,
+          "endpoint_seconds": 10037760276312.457
+        },
+        {
+          "level": 3,
+          "end": -50.41049350488438,
+          "dt": 0.05469318719204748,
+          "seconds": 10020508429860.85,
+          "endpoint_seconds": 10037760276312.457
+        },
+        {
+          "level": 5,
+          "end": -50.35584775826283,
+          "dt": 0.05464574662154665,
+          "seconds": 10046295256141.426,
+          "endpoint_seconds": 10063546803330.82
+        },
+        {
+          "level": 4,
+          "end": -50.35584775826283,
+          "dt": 0.05464574662154665,
+          "seconds": 10046295256141.426,
+          "endpoint_seconds": 10063546803330.82
+        },
+        {
+          "level": 3,
+          "end": -50.35584775826283,
+          "dt": 0.05464574662154665,
+          "seconds": 10046295256141.426,
+          "endpoint_seconds": 10063546803330.82
+        }
+      ],
+      "coarse": [
+        {
+          "step": 1,
+          "mcons": 0.0,
+          "econs": 0.0,
+          "epot": -1.54e-07,
+          "ekin": 5.36e-07,
+          "eint": 5.3e-07
+        },
+        {
+          "step": 2,
+          "mcons": 2.22e-16,
+          "econs": 0.000862,
+          "epot": -1.55e-07,
+          "ekin": 5.37e-07,
+          "eint": 5.31e-07
+        }
+      ]
+    }
+  }
+}
