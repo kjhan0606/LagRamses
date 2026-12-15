@@ -37,7 +37,8 @@ grep -Fxq G480_DMO_IC_VERIFIED "$ic/COMPLETE"
 grep -Fxq census=1 "$build/revisions.txt"
 grep -Fxq source=9caad93707e30ecb12ce3e29449a0a46832f3b20 "$build/revisions.txt"
 grep -Fxq probe=1 "$build/revisions.txt"
-grep -Fxq runner=c703136f57809437a7bf710e54318c7150692947 "$build/revisions.txt"
+grep -Fxq runner=ca68547f6ad5c54ffc988268973fdf75bfc87167 "$build/revisions.txt"
+grep -B1 -F 'if(nstep_coarse .ne. nstep_coarse_old)then' "$build/source/patch/cuRamses/update_time.f90" | grep -Fxq '  call g480_flush'
 (cd "$ctrl"; sha256sum -c --status inputs.sha256 artifacts.sha256)
 free=$(df -B1 --output=avail "$base" | tail -1)
 test "$free" -gt 8589934592
