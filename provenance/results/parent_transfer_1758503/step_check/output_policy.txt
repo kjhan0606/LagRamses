@@ -1,0 +1,2 @@
+Diagnostic CAMB only, no GRAFIC output or RAMSES dumps, free_bytes=191042041151488
+Test DVERK hmin only at initial GetTransfer, then keep hmin=1e-9 Mpc at tight-coupling exit as in 1757420. 256 MiB reserved.

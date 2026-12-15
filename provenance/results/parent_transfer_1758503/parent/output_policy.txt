@@ -1,0 +1,10 @@
+purpose=compare_z49_GR_baryon_transfers
+profile=parent
+nominal_kmax_Mpc_inv=40
+CAMB_redshifts=49,0
+archived_CAMB_build=/gpfs/kjhan/RAR_QUMOND/builds/camb_l512_1269774
+RAMSES_snapshots=0
+GRAFIC_sets=0
+expected_bytes_below=25000000
+reserved_bytes=268435456
+free_bytes_before=191683803217920

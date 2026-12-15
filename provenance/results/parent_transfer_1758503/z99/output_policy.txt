@@ -1,0 +1,2 @@
+Diagnostic CAMB only, no GRAFIC output or RAMSES dumps, free_bytes=191535056420864
+z99 full diagnostic, hmin=1e-9 Mpc after tight coupling for transfer-only modes, 256 MiB budget

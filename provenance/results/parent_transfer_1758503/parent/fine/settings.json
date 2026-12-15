@@ -1,0 +1,28 @@
+{
+  "case": "fine",
+  "profile": "parent",
+  "camb_version": "1.6.5",
+  "camb_module": "/gpfs/kjhan/RAR_QUMOND/builds/camb_l512_1269774/source/camb/__init__.py",
+  "h": 0.6736,
+  "H_km_s_Mpc": 5530.066166419095,
+  "omega_b": 0.0493017,
+  "omega_cdm": 0.0,
+  "redshift": 49.0,
+  "requested_kmax_Mpc_inv": 40.0,
+  "last_k_h_Mpc": 59.39510165024849,
+  "k_per_logint": 3200,
+  "integration_tolerance_boost": 1.0,
+  "cmb_or_nominal_maxq_Mpc_inv": 0.22220113167835295,
+  "init_vars_maxq_Mpc_inv": 40.01250195332847,
+  "init_vars_tau_start_Mpc": 2.4992188720575978e-05,
+  "transfer_fields": [
+    "delta_baryon",
+    "v_newtonian_baryon"
+  ],
+  "thermal_fields": [
+    "x_e",
+    "opacity",
+    "cs2b",
+    "T_b"
+  ]
+}

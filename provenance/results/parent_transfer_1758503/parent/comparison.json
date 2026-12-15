@@ -1,0 +1,283 @@
+{
+  "scope": "Baryon-only GR at z=49, diagnostic CAMB comparison.",
+  "profile": "parent",
+  "band_edges_h_Mpc": [
+    16,
+    32,
+    55.71991646927517
+  ],
+  "settings": {
+    "fine": {
+      "case": "fine",
+      "profile": "parent",
+      "camb_version": "1.6.5",
+      "camb_module": "/gpfs/kjhan/RAR_QUMOND/builds/camb_l512_1269774/source/camb/__init__.py",
+      "h": 0.6736,
+      "H_km_s_Mpc": 5530.066166419095,
+      "omega_b": 0.0493017,
+      "omega_cdm": 0.0,
+      "redshift": 49.0,
+      "requested_kmax_Mpc_inv": 40.0,
+      "last_k_h_Mpc": 59.39510165024849,
+      "k_per_logint": 3200,
+      "integration_tolerance_boost": 1.0,
+      "cmb_or_nominal_maxq_Mpc_inv": 0.22220113167835295,
+      "init_vars_maxq_Mpc_inv": 40.01250195332847,
+      "init_vars_tau_start_Mpc": 2.4992188720575978e-05,
+      "transfer_fields": [
+        "delta_baryon",
+        "v_newtonian_baryon"
+      ],
+      "thermal_fields": [
+        "x_e",
+        "opacity",
+        "cs2b",
+        "T_b"
+      ]
+    },
+    "coarse_fixed": {
+      "case": "coarse_fixed",
+      "profile": "parent",
+      "camb_version": "1.6.5",
+      "camb_module": "/gpfs/kjhan/RAR_QUMOND/builds/camb_l512_1269774/source/camb/__init__.py",
+      "h": 0.6736,
+      "H_km_s_Mpc": 5530.066166419095,
+      "omega_b": 0.0493017,
+      "omega_cdm": 0.0,
+      "redshift": 49.0,
+      "requested_kmax_Mpc_inv": 39.98750195292157,
+      "last_k_h_Mpc": 59.39510165024849,
+      "k_per_logint": 1600,
+      "integration_tolerance_boost": 1.0,
+      "cmb_or_nominal_maxq_Mpc_inv": 0.22220113167835295,
+      "init_vars_maxq_Mpc_inv": 40.01250195332847,
+      "init_vars_tau_start_Mpc": 2.4992188720575978e-05,
+      "transfer_fields": [
+        "delta_baryon",
+        "v_newtonian_baryon"
+      ],
+      "thermal_fields": [
+        "x_e",
+        "opacity",
+        "cs2b",
+        "T_b"
+      ]
+    },
+    "coarse": {
+      "case": "coarse",
+      "profile": "parent",
+      "camb_version": "1.6.5",
+      "camb_module": "/gpfs/kjhan/RAR_QUMOND/builds/camb_l512_1269774/source/camb/__init__.py",
+      "h": 0.6736,
+      "H_km_s_Mpc": 5530.066166419095,
+      "omega_b": 0.0493017,
+      "omega_cdm": 0.0,
+      "redshift": 49.0,
+      "requested_kmax_Mpc_inv": 40.0,
+      "last_k_h_Mpc": 59.39510165024849,
+      "k_per_logint": 1600,
+      "integration_tolerance_boost": 1.0,
+      "cmb_or_nominal_maxq_Mpc_inv": 0.22220113167835295,
+      "init_vars_maxq_Mpc_inv": 40.025007814127854,
+      "init_vars_tau_start_Mpc": 2.498437988179541e-05,
+      "transfer_fields": [
+        "delta_baryon",
+        "v_newtonian_baryon"
+      ],
+      "thermal_fields": [
+        "x_e",
+        "opacity",
+        "cs2b",
+        "T_b"
+      ]
+    },
+    "coarse_fixed_tighter": {
+      "case": "coarse_fixed_tighter",
+      "profile": "parent",
+      "camb_version": "1.6.5",
+      "camb_module": "/gpfs/kjhan/RAR_QUMOND/builds/camb_l512_1269774/source/camb/__init__.py",
+      "h": 0.6736,
+      "H_km_s_Mpc": 5530.066166419095,
+      "omega_b": 0.0493017,
+      "omega_cdm": 0.0,
+      "redshift": 49.0,
+      "requested_kmax_Mpc_inv": 39.98750195292157,
+      "last_k_h_Mpc": 59.39510165024849,
+      "k_per_logint": 1600,
+      "integration_tolerance_boost": 1.2,
+      "cmb_or_nominal_maxq_Mpc_inv": 0.22220113167835295,
+      "init_vars_maxq_Mpc_inv": 40.01250195332847,
+      "init_vars_tau_start_Mpc": 2.4992188720575978e-05,
+      "transfer_fields": [
+        "delta_baryon",
+        "v_newtonian_baryon"
+      ],
+      "thermal_fields": [
+        "x_e",
+        "opacity",
+        "cs2b",
+        "T_b"
+      ]
+    }
+  },
+  "vary_sampling_with_fixed_thermal_start": {
+    "shared_transfer_bands": [
+      {
+        "k_h_Mpc": [
+          16,
+          32
+        ],
+        "matched_nodes": 1109,
+        "rms_over_reference_rms": {
+          "delta_baryon": 0.0,
+          "v_newtonian_baryon": 0.0
+        },
+        "nonzero_sign_disagreement_fraction": {
+          "delta_baryon": 0.0,
+          "v_newtonian_baryon": 0.0
+        }
+      },
+      {
+        "k_h_Mpc": [
+          32,
+          55.71991646927517
+        ],
+        "matched_nodes": 887,
+        "rms_over_reference_rms": {
+          "delta_baryon": 0.0,
+          "v_newtonian_baryon": 0.0
+        },
+        "nonzero_sign_disagreement_fraction": {
+          "delta_baryon": 0.0,
+          "v_newtonian_baryon": 0.0
+        }
+      }
+    ],
+    "sampled_thermal_max_fractional_difference": {
+      "x_e": 0.0,
+      "opacity": 0.0,
+      "cs2b": 0.0,
+      "T_b": 0.0
+    }
+  },
+  "vary_sampling_and_thermal_start": {
+    "shared_transfer_bands": [
+      {
+        "k_h_Mpc": [
+          16,
+          32
+        ],
+        "matched_nodes": 1109,
+        "rms_over_reference_rms": {
+          "delta_baryon": 0.11226022373088226,
+          "v_newtonian_baryon": 0.11295848362203212
+        },
+        "nonzero_sign_disagreement_fraction": {
+          "delta_baryon": 0.045413260672116255,
+          "v_newtonian_baryon": 0.04640582347588717
+        }
+      },
+      {
+        "k_h_Mpc": [
+          32,
+          55.71991646927517
+        ],
+        "matched_nodes": 887,
+        "rms_over_reference_rms": {
+          "delta_baryon": 0.21831012469802077,
+          "v_newtonian_baryon": 0.21988706109402964
+        },
+        "nonzero_sign_disagreement_fraction": {
+          "delta_baryon": 0.0979498861047836,
+          "v_newtonian_baryon": 0.10079275198187995
+        }
+      }
+    ],
+    "sampled_thermal_max_fractional_difference": {
+      "x_e": 1.2005186785386156e-08,
+      "opacity": 1.2013994057966077e-08,
+      "cs2b": 7.631669180181351e-08,
+      "T_b": 1.5698155923919598e-10
+    }
+  },
+  "vary_thermal_start_at_fixed_sampling": {
+    "shared_transfer_bands": [
+      {
+        "k_h_Mpc": [
+          16,
+          32
+        ],
+        "matched_nodes": 1109,
+        "rms_over_reference_rms": {
+          "delta_baryon": 0.11226022373088226,
+          "v_newtonian_baryon": 0.11295848362203212
+        },
+        "nonzero_sign_disagreement_fraction": {
+          "delta_baryon": 0.045413260672116255,
+          "v_newtonian_baryon": 0.04640582347588717
+        }
+      },
+      {
+        "k_h_Mpc": [
+          32,
+          55.71991646927517
+        ],
+        "matched_nodes": 887,
+        "rms_over_reference_rms": {
+          "delta_baryon": 0.21831012469802077,
+          "v_newtonian_baryon": 0.21988706109402964
+        },
+        "nonzero_sign_disagreement_fraction": {
+          "delta_baryon": 0.0979498861047836,
+          "v_newtonian_baryon": 0.10079275198187995
+        }
+      }
+    ],
+    "sampled_thermal_max_fractional_difference": {
+      "x_e": 1.2005186785386156e-08,
+      "opacity": 1.2013994057966077e-08,
+      "cs2b": 7.631669180181351e-08,
+      "T_b": 1.5698155923919598e-10
+    }
+  },
+  "tighten_integration_tolerance_at_fixed_sampling_and_thermal_start": {
+    "shared_transfer_bands": [
+      {
+        "k_h_Mpc": [
+          16,
+          32
+        ],
+        "matched_nodes": 1109,
+        "rms_over_reference_rms": {
+          "delta_baryon": 0.00011116763093558348,
+          "v_newtonian_baryon": 0.00011177502863476723
+        },
+        "nonzero_sign_disagreement_fraction": {
+          "delta_baryon": 0.0,
+          "v_newtonian_baryon": 0.0
+        }
+      },
+      {
+        "k_h_Mpc": [
+          32,
+          55.71991646927517
+        ],
+        "matched_nodes": 887,
+        "rms_over_reference_rms": {
+          "delta_baryon": 0.0004318569066641978,
+          "v_newtonian_baryon": 0.0004341627757921294
+        },
+        "nonzero_sign_disagreement_fraction": {
+          "delta_baryon": 0.0,
+          "v_newtonian_baryon": 0.0
+        }
+      }
+    ],
+    "sampled_thermal_max_fractional_difference": {
+      "x_e": 0.0,
+      "opacity": 0.0,
+      "cs2b": 0.0,
+      "T_b": 0.0
+    }
+  }
+}
