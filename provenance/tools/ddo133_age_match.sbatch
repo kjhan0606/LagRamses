@@ -21,7 +21,7 @@ echo "$1" > revision.txt
 git -C "$repo" show "$1:provenance/tools/ddo133_age_match.py" > run.py
 b=$base/ddo133_wall_profiles_1754221
 (cd "$b";grep -Fxq DDO133_WALL_PROFILES_COMPLETE COMPLETE;grep -Fxq 82ea964ea8e9f3c4fe6fa47a99995d1eef85c85a revision.txt;sha256sum -c --status artifacts.sha256)
-for width in 11 16.5;do cp "$b/products/$width/changes.csv" "$width.csv";done
+for width in 11 16.5;do cp "$b/products/$width/rings.csv" "$width.csv";done
 sha256sum *.csv job.sbatch revision.txt run.py > inputs.sha256
 export OPENBLAS_NUM_THREADS=1 MPLCONFIGDIR=$root/mpl
 /home/kjhan/miniconda3/bin/python -B run.py > analysis.log
