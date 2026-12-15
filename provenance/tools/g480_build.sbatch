@@ -3,7 +3,7 @@
 #SBATCH --partition=normal
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
-#SBATCH --mem=16G
+#SBATCH --mem=32G
 #SBATCH --time=02:00:00
 #SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/g480_build_%j.out
 #SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/g480_build_%j.err
@@ -34,6 +34,17 @@ git -C "$repo" show "$rev:provenance/tools/g480_instrument.py" > instrument.py
 git -C source apply ../phase.patch
 /home/kjhan/miniconda3/bin/python -IB instrument.py
 diff -u original.f90 "source/$file" > applied.patch || test "$?" = 1
+extra=()
+case "${2:-baseline}" in
+  baseline) ;;
+  fixed)
+    git -C "$repo" show "$rev:provenance/tools/g434_fixed_map.patch" > fixed.patch
+    git -C source apply ../fixed.patch
+    echo fixed=1 >> revisions.txt
+    extra=(fixed.patch source/patch/lagRamses/flag_utils.kjhan.f90)
+    ;;
+  *) exit 2 ;;
+esac
 grep -Fq 'nstep_coarse>0.and.mod(nstep_coarse,foutput)==0' source/patch/lagRamses/amr_step.jaehyun.f90
 module purge
 module load intel/tbb/2022.3 intel/umf/1.0.2 intel/compiler-rt/2025.3.0 intel/compiler/2025.3.0 intel/dev-utilities/2025.3.0 intel/mpi/2021.17 gnu13/13.2.0
@@ -48,6 +59,7 @@ cp source/bin/ramses_final3d .
 for token in G480_BINS G480_SITES RAR_G434_PHASE_V1 RAR_AMR_MAP; do grep -aFq "$token" ramses_final3d; done
 ldd ramses_final3d > libraries.txt
 if grep -Fq 'not found' libraries.txt; then touch FAILED; exit 1; fi
-sha256sum ramses_final3d job.sbatch storage.txt revisions.txt phase.patch instrument.py applied.patch command.txt modules.txt build_options.txt libraries.txt make.log "source/$file" > artifacts.sha256
+grep -F -- '-c ../patch/lagRamses/flag_utils.kjhan.f90' make.log >> command.txt
+sha256sum ramses_final3d job.sbatch storage.txt revisions.txt phase.patch instrument.py applied.patch command.txt modules.txt build_options.txt libraries.txt make.log "source/$file" "${extra[@]}" > artifacts.sha256
 sha256sum -c --status artifacts.sha256
 echo G480_READER_BUILD_ONLY > COMPLETE
