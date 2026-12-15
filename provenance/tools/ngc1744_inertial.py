@@ -30,7 +30,7 @@ def angular(kernel,n,angle,omega):
     return field
 
 
-def worker(job):
+def worker(job,only=None):
     base,beam,c,angle,steps = job
     root = base/'ngc1744_centre_grids_1751504/products/fine'/c
     tracer = base/'ngc1744_disc_1751472/measured/r00_t00.npz'
@@ -48,6 +48,9 @@ def worker(job):
     params = [(contrast,omega) for contrast in CONTRASTS for omega in (0.,W)]
     if angle==0:
         params.append((0.,W))
+    if only is not None:
+        assert only in params
+        params = [only]
     for contrast,omega in params:
         extra = angular(contrast*kernel,n,angle,omega)
         meta = dict(case=c,angle=angle,contrast=contrast,omega=omega,resolution=steps)
