@@ -29,7 +29,8 @@ def measure(data,sel):
         within+=np.sum(w[mask]*(d-np.average(d,weights=w[mask]))**2)
     assert within<=sig[axis]**2+1e-8
     return dict(count=len(m),mass=m.sum(),max_sigma=max(sig),axis='xyz'[axis],
-                start_max=max(initial_sig),kick_max=max(kick),between=1-within/sig[axis]**2,
+                start_max=max(initial_sig),kick_max=max(kick),
+                between=1-within/sig[axis]**2 if sig[axis]>0 else None,
                 **dict(zip(('xx','yy','zz','xy','xz','yz'),C[[0,1,2,0,0,1],[0,1,2,1,2,2]])))
 
 
@@ -101,13 +102,17 @@ def main(live,seven):
                 for name,center in [('site',sink),('central',np.full(3,.53125))]:
                     choose=(abs(pos-center)*kpc<size/2).all(1)
                     if not choose.any():
-                        raise ValueError('empty aperture')
+                        common.append(dict(level=level,step=step+1,center=name,kpc=size,
+                                           density=0.,passes=False,count=0,mass=0.))
+                        continue
                     row=measure(data,choose)
                     density=calibration*row['mass']*(kpc/size)**3
                     common.append(dict(level=level,step=step+1,center=name,kpc=size,density=density,
                                        passes=density>.1 and row['max_sigma']>20,**row))
     save('native.csv',native)
-    save('common.csv',common)
+    assert len(common)==36
+    # Keep empty regions in the table with undefined moments.
+    save('common.csv',sorted(common,key=lambda x:-len(x)))
 
 
 if __name__=='__main__':
