@@ -1,0 +1,242 @@
+{
+  "sparc_diagonal": {
+    "shape": {
+      "sample_min": 1.3311237559418012,
+      "sample_max": 1.6369821902155797
+    },
+    "residual": {
+      "sample_min": 0.0599211790337049,
+      "sample_max": 0.2288888262480882,
+      "lower": 0.05939445973308365,
+      "upper": 0.22973962699205158
+    },
+    "bends": {
+      "sample_min": 0.026778900738473756,
+      "sample_max": 0.15759698103861275,
+      "lower": 0.02634654493470701,
+      "upper": 0.15826943557288925
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9734500805558605,
+      "sample_max": 0.9894252196770977
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.001807311872987332,
+      "sample_max": 0.02317867512955617
+    },
+    "bend_in_shape": {
+      "sample_min": 0.000360959014551412,
+      "sample_max": 0.01098841901919727
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.19972148689245178,
+      "sample_max": 0.47407450847720983
+    },
+    "fixed_pair_ideal_correct": {
+      "sample_min": 0.5053414582627068,
+      "sample_max": 0.5314035476465608,
+      "lower": 0.505255223363744,
+      "upper": 0.5315372653546041
+    }
+  },
+  "sparc_exponential_1kpc": {
+    "shape": {
+      "sample_min": 0.8730876729169004,
+      "sample_max": 1.0750047557906288
+    },
+    "residual": {
+      "sample_min": 0.09134356396821754,
+      "sample_max": 0.31007455774659337,
+      "lower": 0.0906216969948926,
+      "upper": 0.3113196361424179
+    },
+    "bends": {
+      "sample_min": 0.05644009754121488,
+      "sample_max": 0.24734734925089047,
+      "lower": 0.055771648645518604,
+      "upper": 0.2483895869806972
+    },
+    "slope_in_shape": {
+      "sample_min": 0.8692948051351512,
+      "sample_max": 0.9545946133778717
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.009727715227482229,
+      "sample_max": 0.09729697024306476
+    },
+    "bend_in_shape": {
+      "sample_min": 0.0037139021277424727,
+      "sample_max": 0.06191296061177446
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.38178565479077264,
+      "sample_max": 0.6363297896851782
+    },
+    "fixed_pair_ideal_correct": {
+      "sample_min": 0.511256676507685,
+      "sample_max": 0.5492131718924098,
+      "lower": 0.5111233927002298,
+      "upper": 0.5494194777414546
+    }
+  },
+  "cb1989_diagonal": {
+    "shape": {
+      "sample_min": 19.967760498612005,
+      "sample_max": 34.69012823691865
+    },
+    "residual": {
+      "sample_min": 2.8582874117819643,
+      "sample_max": 5.077048088213796,
+      "lower": 2.8554294206343105,
+      "upper": 5.079656074458854
+    },
+    "bends": {
+      "sample_min": 2.0261860750606515,
+      "sample_max": 3.554006699258872,
+      "lower": 2.0240604351961125,
+      "upper": 3.5559438271815202
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9599689083489072,
+      "sample_max": 0.987215367285643
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.010617709652076576,
+      "sample_max": 0.037576186230432386
+    },
+    "bend_in_shape": {
+      "sample_min": 0.0053881818236533475,
+      "sample_max": 0.01829331337375991
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.46596235934552893,
+      "sample_max": 0.5111614496165792
+    },
+    "fixed_pair_ideal_correct": {
+      "sample_min": 0.8444921382027941,
+      "sample_max": 0.9622161556427173,
+      "lower": 0.8442381972142716,
+      "upper": 0.962295766058294
+    }
+  },
+  "cb1989_exponential_1kpc": {
+    "shape": {
+      "sample_min": 17.242788861891825,
+      "sample_max": 29.694373275659245
+    },
+    "residual": {
+      "sample_min": 3.7099204845820277,
+      "sample_max": 6.618501759800339,
+      "lower": 3.7060569391370675,
+      "upper": 6.622088049615213
+    },
+    "bends": {
+      "sample_min": 2.722828117500434,
+      "sample_max": 4.76024061536905,
+      "lower": 2.7198574979828782,
+      "upper": 4.762946755775434
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9112060830025948,
+      "sample_max": 0.9699687237632763
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.025102308234477948,
+      "sample_max": 0.08243547843292791
+    },
+    "bend_in_shape": {
+      "sample_min": 0.013667273942340543,
+      "sample_max": 0.042329619329968954
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.48779612997923794,
+      "sample_max": 0.5491380626493001
+    },
+    "fixed_pair_ideal_correct": {
+      "sample_min": 0.9133085621270245,
+      "sample_max": 0.9913465067159625,
+      "lower": 0.9130737638307963,
+      "upper": 0.9913782314469316
+    }
+  },
+  "circular_diagonal": {
+    "shape": {
+      "sample_min": 3.7922139157642856,
+      "sample_max": 6.755816662020805
+    },
+    "residual": {
+      "sample_min": 0.4546221991770476,
+      "sample_max": 0.7888153611452157,
+      "lower": 0.4541698300391879,
+      "upper": 0.7892237545860854
+    },
+    "bends": {
+      "sample_min": 0.348939248532081,
+      "sample_max": 0.6161829449208005,
+      "lower": 0.3485915453002421,
+      "upper": 0.6164989105289341
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9684189432782171,
+      "sample_max": 0.9891398707606226
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.006874245702366945,
+      "sample_max": 0.026131701265746196
+    },
+    "bend_in_shape": {
+      "sample_min": 0.004090737718177659,
+      "sample_max": 0.015848375237308487
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.5571466263256714,
+      "sample_max": 0.63876687874602
+    },
+    "fixed_pair_ideal_correct": {
+      "sample_min": 0.5692517995235797,
+      "sample_max": 0.6209936350813754,
+      "lower": 0.5691834893331731,
+      "upper": 0.6210537382847305
+    }
+  },
+  "circular_exponential_1kpc": {
+    "shape": {
+      "sample_min": 3.0593338068618197,
+      "sample_max": 5.490415676187254
+    },
+    "residual": {
+      "sample_min": 0.5669964800353074,
+      "sample_max": 0.9875793225608279,
+      "lower": 0.5664241877061895,
+      "upper": 0.9881010314775573
+    },
+    "bends": {
+      "sample_min": 0.4434015666457267,
+      "sample_max": 0.7824345158789142,
+      "lower": 0.4429503699643125,
+      "upper": 0.7828423322148906
+    },
+    "slope_in_shape": {
+      "sample_min": 0.924302454963747,
+      "sample_max": 0.9750925858095363
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.016142755231973414,
+      "sample_max": 0.06272376277384124
+    },
+    "bend_in_shape": {
+      "sample_min": 0.009989803440819964,
+      "sample_max": 0.03905989755299899
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.5727901826930073,
+      "sample_max": 0.6581754794448512
+    },
+    "fixed_pair_ideal_correct": {
+      "sample_min": 0.5877265898577819,
+      "sample_max": 0.6521816735735122,
+      "lower": 0.587638771812031,
+      "upper": 0.6522570252246732
+    }
+  }
+}
