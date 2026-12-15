@@ -8,7 +8,7 @@ from paired_mesh_audit import entropy_change, shift
 
 class MeshTests(unittest.TestCase):
     def test_same_physical_patch(self):
-        for base in (4,5):
+        for base in (4,5,6):
             m=2**base
             x=restrict_initial({base:np.ones((m,)*3),base+1:np.full((2*m,)*3,2.)},base)
             expect=np.ones((16,)*3)

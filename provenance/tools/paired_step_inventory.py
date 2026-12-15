@@ -1,4 +1,4 @@
-"""One-rank z49 diagnostic for the fixed 16/32 or 32/64 adiabatic parent pair."""
+"""One-rank z49 diagnostic for the fixed 16/32, 32/64 or 64/128 adiabatic parent pair."""
 import json
 from pathlib import Path
 import re
@@ -45,7 +45,7 @@ def reference(folder,branch,*,leaf_density=None,base=4):
     omega = {"lcdm":.315,"shear":.315,"qumond":.0493017,"newtonian":.0493017}[branch]
     total = np.zeros(4)
     absolute = np.zeros(4)
-    if base not in (4,5):
+    if base not in (4,5,6):
         raise ValueError("Unsupported AMR pair")
     for lev in (base,base+1):
         n = 2**lev

@@ -68,7 +68,7 @@ def diagnostic(log, a, time, branch, dt, *, base=4):
 
 def restrict_initial(ic, base):
     """Average leaf densities onto the common 16^3 output grid."""
-    if base not in (4,5):
+    if base not in (4,5,6):
         raise ValueError("Unsupported AMR pair")
     m = 2**base
     n = m//4
