@@ -2,6 +2,7 @@
 import argparse
 from scipy.integrate import quad
 import json
+import math
 from pathlib import Path
 import re
 import sys
@@ -84,6 +85,44 @@ def check_motion(path, old, pre, post, dt, births, commits, born_at, now):
             raise ValueError("Invalid birth time, mass or identity")
         born_at[b[3]] = now
         np.testing.assert_array_equal(after[b[3]][[3,7,8,9]],b[[6,9,10,11]])
+
+
+def source_energy(a, om, h, dt, pre, post, ret, new, thermal, gas0, gas1):
+    """Fixed-epoch gas total plus stellar kinetic change across sources only.
+
+    Thermal entries are extensive signed increments per cell. The return
+    remainder includes all channels beyond comoving stellar bulk transfer.
+    Neither binding energy nor gravitational work is in this interval.
+    """
+    length = a*BOX_MPC*3.08e24
+    mass = om*1.88e-29*(h/100)**2/a**3 * length**3
+    velocity = length/(a**2*3.08e24/(h*1.e5))
+    unit = mass*velocity**2
+    units = np.array([mass/1.98847e33, mass*velocity, unit])
+    np.testing.assert_allclose(ret[:,8:11], np.broadcast_to(units,(len(ret),3)),
+                               rtol=1.e-10, atol=0., err_msg="Stellar conversion at source epoch")
+    # The pre-source particle file precedes the last gravity half-kick.
+    v = pre[:,7:10] + .5*dt*pre[:,10:13]
+    specific = .5*np.sum(v*v, axis=1)
+    by_slot = dict(zip(pre[:,0], specific, strict=True))
+    bulk = math.fsum(r[7]*by_slot[r[3]] for r in ret)
+    returned = math.fsum(ret[:,15])
+    remainder = returned-bulk
+    heating = math.fsum(thermal[thermal>0])
+    cooling = math.fsum(thermal[thermal<0])
+    removed = new[:,6] @ new[:,12]
+    initial = pre[:,3] @ specific
+    final = .5*post[:,3] @ np.sum(post[:,7:10]**2, axis=1)
+    measured = math.fsum([gas1,-gas0,final,-initial])
+    expected = math.fsum([remainder,heating,cooling,-removed])
+    scale = max(abs(gas0),abs(gas1),initial,final)
+    tol = 256*math.ulp(scale)+1.e-10*math.fsum(map(abs,[returned,bulk,heating,cooling,removed]))
+    np.testing.assert_allclose(measured,expected,rtol=0.,atol=tol,
+                               err_msg="Gas and stellar source energy mismatch")
+    terms = dict(return_total=returned,return_bulk=bulk,return_nonbulk=remainder,
+                 heating=heating,cooling=cooling,birth_internal_removed=removed,
+                 measured=measured,expected=expected,residual=measured-expected,tolerance=tol)
+    return dict(aexp=a,erg_per_code_energy=unit,erg={k:x*unit for k,x in terms.items()})
 
 
 def check_initial_chemistry(inventory):
@@ -224,6 +263,7 @@ def audit(path, steps, mond):
         inventories[label] = batch[:,3:]
     check_initial_chemistry(inventories['before_native_return'][0])
     chemistry = birth_chemistry(log,births,inventories)
+    energies = []
     born_at = {}
     cells = {int(row[0]):j for j,row in enumerate(ref)}
     for k in range(steps):
@@ -265,7 +305,11 @@ def audit(path, steps, mond):
         momentum = (new[:,6,None]*new[:,9:12]).sum(axis=0)
         energy = new[:,6]@(new[:,12]+.5*np.sum(new[:,9:12]**2,axis=1))
         np.testing.assert_allclose(donors[1:5]-final[1:5],np.r_[momentum,energy],atol=2.e-13,rtol=1.e-10)
-    return dict(steps=steps,births=len(births),birth_chemistry=chemistry,proper_clock=clock,supercomoving_dt=dt.tolist(),
+        energies.append(source_energy(scales[k+1],om,h,dt[k],pre,post,ret,new,
+                                      cooling["accepted"][k]*volume,before[4],final[4]))
+    totals_erg = {key:math.fsum(e["erg"][key] for e in energies) for key in energies[0]["erg"]}
+    return dict(source_energy=dict(epochs=energies,total_erg=totals_erg),
+                steps=steps,births=len(births),birth_chemistry=chemistry,proper_clock=clock,supercomoving_dt=dt.tolist(),
                 material_balance=material_balance(inventories,commits,chemistry),
                 model="qumond" if mond else "newtonian_baryons",cooling=cooling["statistics"],**totals)
 

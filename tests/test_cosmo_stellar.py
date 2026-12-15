@@ -5,7 +5,7 @@ import unittest
 
 import numpy as np
 
-from check_qumond_cosmo_stellar import audit, H0, OMEGA, records
+from check_qumond_cosmo_stellar import audit, H0, OMEGA, records, source_energy
 
 
 def fixture(root):
@@ -49,7 +49,10 @@ def fixture(root):
         if k:
             delta = np.zeros(18)
             delta[[0,5,6,8]] = [.01,.002,.008,.002]
-            add("RAR_STELLAR_COMMIT_V1",1,1,3,1,age,.125,.01,1,1,1,*delta)
+            delta[4] = .003
+            m = om*1.88e-29*(h/100)**2*(16*3.08e24)**3
+            v = 16*h*1.e5/a
+            add("RAR_STELLAR_COMMIT_V1",1,1,3,1,age,.125,.01,m/1.98847e33,m*v,m*v*v,*delta)
             for j in range(1,12):
                 add("RAR_STELLAR_ELEMENT_V1",1,1,3,1,age,j,6+j,delta[5+j],delta[5+j])
             state[:18] += delta
@@ -85,11 +88,34 @@ class StellarAudit(unittest.TestCase):
             np.testing.assert_array_equal(chem["between_updates_scalar_change_code"],np.zeros((1,12)))
             self.assertEqual(report["tracked_metal_return_code"],.002)
             self.assertEqual(report["cooling"]["records"],16)
+            energy = report["source_energy"]
+            u,w = [e["erg_per_code_energy"] for e in energy["epochs"]]
+            self.assertGreater(u,w)
+            np.testing.assert_allclose(energy["total_erg"]["expected"],-.048*u-.005*w,rtol=1.e-14)
+            np.testing.assert_allclose(energy["total_erg"]["measured"],-.048*u-.005*w,rtol=1.e-13)
             budget = report["material_balance"]
             self.assertEqual(budget["slots"],list(range(6,18)))
             np.testing.assert_allclose(budget["residual_code"],0.,atol=1.e-15)
             self.assertEqual(budget["returned_code"][:4],[.002,.008,0.,.002])
             self.assertEqual(budget["return_exceeds_budget_tolerance"][:4],[True,True,False,True])
+
+    def test_moving_sources(self):
+        pre,post = np.zeros((2,13)),np.zeros((3,13))
+        pre[:,0],pre[:,3],pre[:,7],pre[:,10] = [2,5],1.,[1.,2.],[2.,-2.]
+        post[:,3],post[:,7] = [.75,.5,.25],[2.,1.,4.]
+        ret,new = np.zeros((2,29)),np.zeros((1,13))
+        ret[:,3],ret[:,7],ret[:,15] = [5,2],[.5,.25],[.25,.625]
+        m = OMEGA*1.88e-29*(H0/100)**2*(16*3.08e24)**3
+        v = 16*H0*1.e5/.02
+        ret[:,8:11] = [m/1.98847e33,m*v,m*v*v]
+        new[0,[6,9,12]] = [.25,4.,.5]
+        args = (.02,OMEGA,H0,1.,pre,post,ret,new,np.array([.5,-.25]),4.)
+        result = source_energy(*args,3.)
+        for key,value in dict(return_bulk=.75,return_nonbulk=.125,heating=.5,
+                              cooling=-.25,measured=.25,residual=0.).items():
+            self.assertAlmostEqual(result["erg"][key]/result["erg_per_code_energy"],value)
+        with self.assertRaisesRegex(AssertionError,"source energy mismatch"):
+            source_energy(*args,3.001)
 
     def test_between_step_exchange_hidden_from_local_receipts(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -115,6 +141,7 @@ class StellarAudit(unittest.TestCase):
             original = fixture(root)
             for tag, index, value in (("RAR_STELLAR_ELEMENT_V1",8,"0"),
                                       ("RAR_STELLAR_COMMIT_V1",16,"0"),
+                                      ("RAR_STELLAR_COMMIT_V1",10,"1"),
                                       ("RAR_STELLAR_BIRTH_V1",5,"-50."),
                                       ("RAR_BIRTH_COMPOSITION_V1",4,"2"),
                                       ("RAR_BIRTH_COMPOSITION_V1",5,"0"),
