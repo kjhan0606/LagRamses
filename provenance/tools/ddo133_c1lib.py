@@ -29,8 +29,9 @@ def save(name,rows):
 
 
 src,prior,out = map(Path,sys.argv[1:4])
-assert sys.argv[5:] in ([],['--joint'],['--midpoints'])
-midpoints = sys.argv[5:]==['--midpoints']
+held = len(sys.argv)==7 and sys.argv[5]=='--held'
+assert held or sys.argv[5:] in ([],['--joint'],['--midpoints'])
+midpoints = held or sys.argv[5:]==['--midpoints']
 joint = bool(sys.argv[5:])
 out.mkdir()
 with prior.open() as f:
@@ -54,6 +55,17 @@ def extract(a):
 
 width = 18 if joint else 6
 names = ['q','sphere','one','four']
+ages = (35,85)
+if held:
+    with np.load(sys.argv[6]) as h:
+        assert list(h['names'])==['q','sphere','two','twist']
+        assert list(h['ages'])==[32.5,87.5]
+        ages = tuple(h['ages'])
+        injections = {k:h[k] for k in h.files if k.endswith('_trials')}
+        assert len(injections)==4 and len(h.files)==6
+        test_names = list(h['names'])
+else:
+    test_names = names
 libraries = dict(base=[0,1,2],expanded=[0,1,2,3],swap=[0,1,3])
 if midpoints:
     libraries.update(mid_base=[0,1,2],mid_expanded=[0,1,2,3])
@@ -69,13 +81,17 @@ with np.load(src) as z:
             assert dense.shape==(2,4,23,width)
         obs = extract(np.stack([z[f'{tag}_{k}_trials'] for k in (0,9)]))
         assert ref.shape==(2,4,12,width) and obs.shape==(2,4,3,144,width)
+        trials = obs[:,:,[0,2]]
+        if held:
+            trials = extract(np.stack([injections[f'{tag}_{k}_trials'] for k in (0,9)]))
+            assert trials.shape==(2,4,2,144,width)
         for fold in range(4):
             test = np.arange(144)//36==fold
             cal = obs[:,:3,1][:,:,~test]
             e = (cal-cal.mean(2,keepdims=True)).reshape(-1,width)
             C = e.T@e/(6*107)
             C = .9*C+.1*np.diag(np.diag(C))
-            x = obs[:,:,[0,2]][:,:,:,test].reshape(-1,width)
+            x = trials[:,:,:,test].reshape(-1,width)
             for label,use in sets.items():
                 L = np.linalg.cholesky(C[np.ix_(use,use)])
                 dc = predict(cal[...,use],ref[:,:3][...,use],L).reshape(2,3,108,2)
@@ -101,7 +117,7 @@ with np.load(src) as z:
                         assert (d[...,1]<=dist[...,1]+1e-12).all()
                         assert np.isin(state-orig,[0,2]).all()
                     for c,i,j in np.ndindex(2,4,2):
-                        key = dict(tag=tag,centre=(0,9)[c],fold=fold,source=names[i],age=(35,85)[j])
+                        key = dict(tag=tag,centre=(0,9)[c],fold=fold,source=test_names[i],age=ages[j])
                         a,b = state[c,i,j],orig[c,i,j]
                         if lib.startswith('mid_'):
                             q,h = (reference[c,i,j]<=th).T
@@ -110,7 +126,7 @@ with np.load(src) as z:
                         folds.append(dict(**key,metric=label,library=lib,correct=counts[1+int(i!=0)],
                                           wrong=counts[2-int(i!=0)],both=counts[3],neither=counts[0],
                                           q_to_both=sum((b==1)&(a==3)),neither_to_halo=sum((b==0)&(a==2))))
-                        if label=='bend' and lib=='base':
+                        if not held and label=='bend' and lib=='base':
                             start = (((int(tag=='R')*4+fold)*2+c)*4+i)*72+j*36
                             block = old[start:start+36]
                             assert all(all(str(v)==r[k] for k,v in key.items()) for r in block)
@@ -120,20 +136,22 @@ with Path(sys.argv[4]).open() as f:
     baseline = {(r['metric'],int(r['age']),r['source']):r for r in csv.DictReader(f)}
 summary = []
 for label in sets:
-    for age in (35,85):
-        for source in names:
+    for age in ages:
+        for source in test_names:
             for lib in libraries:
                 sub = [r for r in folds if (r['metric'],r['age'],r['source'],r['library'])==(label,age,source,lib)]
                 count = {k:sum(r[k] for r in sub) for k in ('correct','wrong','both','neither')}
                 assert len(sub)==16 and sum(count.values())==576
-                if lib=='base' and 'm3' not in label:
+                if not held and lib=='base' and 'm3' not in label:
                     assert all(int(baseline[label,age,source][k])==v for k,v in count.items())
                 row = dict(metric=label,age=age,source=source,library=lib,**count,
                            q_to_both=sum(r['q_to_both'] for r in sub),
                            neither_to_halo=sum(r['neither_to_halo'] for r in sub),
                            passed=int(count['correct']>=461 and count['wrong']<=28))
                 summary.append(row)
-                if label=='full' and age==85:
+                if held and label=='full_m3' and lib=='mid_expanded':
+                    print(age,source,lib,*count.values())
+                elif not held and label=='full' and age==85:
                     print(source,lib,*count.values(),row['q_to_both'],row['neither_to_halo'])
 save('summary.csv',summary)
 save('folds.csv',folds)
