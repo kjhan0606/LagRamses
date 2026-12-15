@@ -71,17 +71,29 @@ for task,(ml,i) in enumerate(TASKS):
                         speed,drag=(0.,5.,10.)[j//2],(.2,.5)[j%2]
                         for beam,_,P in ops:
                             fitrows,A,d,sol,rhs=fit(P,y[0]-y[1:],V,br,bt,speed,drag)
-                            for (halo,ds,dc),vals in zip(labels[1:],fitrows,strict=True):
+                            for ih,((halo,ds,dc),vals) in enumerate(zip(labels[1:],fitrows,strict=True)):
                                 tag=task,light,gas,mesh,speed,drag,beam,halo,ds,dc
                                 prev=old[tag]
                                 if abs(vals[0]-float(prev["free_edge"]))>1e-10 or not np.isfinite(vals).all():
                                     raise ValueError(tag)
                                 if prev["weak"]=="1":
                                     if bounded:
-                                        force=rhs[j].copy()
+                                        force=rhs[ih].copy()
                                         force[:,:,0]=0.
                                         force*=R[:,None,None]
-                                        result=constrained(A[j],d[j],V[j],sol[j],force)
+                                        result=constrained(A[ih],d[ih],V[ih],sol[ih],force)
+                                        # Replay from the saved coefficients and the named halo.
+                                        index=labels.index((halo,ds,dc))
+                                        vc=np.sqrt(b*R+h[index,NATIVE[OUTER]])
+                                        c0,c2=complex(*result[4:6]),complex(*result[6:8])
+                                        fr=-2*c2*R/R[-1]**2
+                                        ft=-2j*(c0+c2*(R/R[-1])**2)/R
+                                        signal,peak,_=response(vc,br+fr,bt+ft,speed,drag)
+                                        dist=np.linalg.norm(P@(y[0]-signal))
+                                        strength=np.max(np.sqrt(abs(fr)**2+abs(ft)**2)*R/vc**2)
+                                        np.testing.assert_allclose([dist,peak,strength],result[1:4],atol=1e-9,rtol=0)
+                                        if peak>.2+1e-9 or strength>.1+1e-9 or dist>vals[0]+1e-9:
+                                            raise ValueError(tag)
                                         if result[0]<vals[2]-1.e-4:
                                             raise ValueError("Below unconstrained optimum")
                                         rows.append(dict(zip("task light gas mesh pattern drag beam halo ds dc spherical both lower upper amp strength a0 b0 a2 b2".split(),[*tag,vals[0],vals[2],*result],strict=True)))
