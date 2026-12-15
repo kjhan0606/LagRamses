@@ -16,7 +16,8 @@ base=/gpfs/kjhan/RAR_QUMOND
 source_revision=9caad93707e30ecb12ce3e29449a0a46832f3b20
 runner=provenance/tools/lcdm_g434_birth_build.sbatch
 revision=${1:?Pass the full runner revision}
-test "$#" = 1
+phase=0
+if [[ $# == 2 && $2 == --phase ]]; then phase=1; else test "$#" = 1; fi
 test "$(git -C "$repo" rev-parse --verify "$revision^{commit}")" = "$revision"
 cmp "$0" <(git -C "$repo" show "$revision:$runner")
 free=$(df -B1 --output=avail "$base" | tail -1)
@@ -33,6 +34,12 @@ git -C source checkout --quiet --detach "$source_revision"
 test "$(git -C source rev-parse HEAD)" = "$source_revision"
 test -z "$(git -C source status --porcelain)"
 test ! -e source/bin/ramses_final3d
+if ((phase)); then
+    git -C "$repo" show "$revision:provenance/tools/g434_phase.patch" > phase.patch
+    git -C source apply ../phase.patch
+    test "$(git -C source diff --name-only)" = patch/lagRamses/init_part.f90
+    echo phase=1 >> revisions.txt
+fi
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
 module load intel/compiler/2025.3.0 intel/mpi/2021.17
@@ -58,6 +65,10 @@ for unit in "${files[@]}"; do
 done
 cp source/bin/ramses_final3d .
 test -x ramses_final3d
+if ((phase)); then
+    grep -aFq RAR_G434_PHASE_V1 ramses_final3d
+    sha256sum phase.patch >> physics_sources.sha256
+fi
 for marker in RAR_BIRTH_MASK RAR_COOLING_FRW_INTEGRAL RAR_FRW_CLOCK RAR_GLOBAL_INVENTORY_V1 PHASE0_YIELD_TABLE; do
     grep -aFq "$marker" ramses_final3d
 done

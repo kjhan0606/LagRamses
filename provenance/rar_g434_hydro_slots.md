@@ -819,3 +819,31 @@ diagnostics and density corrections. A zero L13 count is an allowed
 outcome. Inspect both audit.json files before deciding whether the
 adaptive mask is usable. The test cannot validate stellar birth,
 cooling, late-time force resolution or particle membership in the halo.
+
+### Particle positions and velocities in the paired startup
+
+The paired startup now requires the optional --phase argument after
+the full revision in lcdm_g434_birth_build.sbatch. The ordinary build
+continues to use the unchanged source. Only the isolated diagnostic
+checkout receives [the GRAFIC patch](tools/g434_phase.patch).
+The runner verifies the patch, the build manifest and the recovered
+original init_part source after reversing the patch in a private copy.
+
+Before the MPI exchange and immediately after redistribution, each rank
+reports the count, number of invalid records and two sums over complete
+(x,y,z,vx,vy,vz,m) records. The inputs are wrapped unit-box coordinates,
+scaled velocities and positive CDM masses in double precision. The
+[diagnostic](tools/lcdm_g434_phase_check.py) ignores generated particle
+IDs and rank order. Each polynomial folds four unsigned 16-bit pieces
+per field. Squaring modulo a prime before summation couples the fields
+in one record. Residues below 2^31 yield squares below 2^62 and a
+32-million-particle local sum below 2^56. Global sums use Python integers.
+
+The fixed and adaptive runs must match before accepting the comparison.
+A mismatch can also reflect floating-point differences. Matching sums
+are a collision-prone consistency check, not a proof of identical phase
+space. A common GRAFIC registration error could survive both comparisons.
+No full particle lists are written. The synthetic test compiles the
+diagnostic alone and checks reordering, a velocity swap, a one-ULP position
+change, an invalid coordinate and simulated rank reassignment. Actual
+MPI redistribution remains to be tested on Grammar.

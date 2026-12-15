@@ -1,3 +1,4 @@
+import json
 import gzip
 from pathlib import Path
 import tempfile
@@ -45,8 +46,14 @@ class Startup(unittest.TestCase):
                             continue
                         line = line.replace("source=ic_refmap_preserved","source=density")
                     lines.append(line)
+                from lcdm_g434_adaptive_start import census
+                for rank,n in census(self.log)["particles_by_rank"].items():
+                    for stage in ("loaded","exchanged"):
+                        lines.append(f"RAR_G434_PHASE_V1 {stage} {rank} {n} 0 12 34")
                 (folder/"run.log").write_text("\n".join(lines))
-                self.assertEqual(audit(folder)["initial"]["total_particles"],75559226)
+                report = audit(folder)
+                (folder/"audit.json").write_text(json.dumps(report))
+                self.assertEqual(report["initial"]["total_particles"],75559226)
                 (folder/"backup_00001").mkdir()
                 with self.assertRaisesRegex(ValueError,"dump"):
                     audit(folder)

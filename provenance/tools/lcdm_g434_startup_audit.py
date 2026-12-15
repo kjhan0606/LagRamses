@@ -8,6 +8,7 @@ import sys
 from lcdm_g434_adaptive_start import census, check_stage, compare_start, prepare
 from lcdm_g434_density_floor_summary import summarize
 from lcdm_g434_headers import check
+from lcdm_g434_phase_check import signatures, compare as compare_phase
 from lcdm_g434_metal_layout import verify
 from lcdm_g434_reader_check import compare
 
@@ -58,6 +59,7 @@ def audit(folder):
     result = step(log)
     verify(log,primordial=True)
     initial = census(log)
+    phase = signatures(log,initial["particles_by_rank"])
     density = summarize(log,expected_redshift=99)
     checked = compare(json.loads((folder/"geometry_z99.json").read_text()),density,
                       initial["particles_by_ic_level"])
@@ -68,7 +70,8 @@ def audit(folder):
             raise ValueError("Expected fixed support")
     else:
         compare_start((folder.parent/"fixed/run.log").read_text(),log)
-    return dict(initial=initial,step=result,density=checked)
+        compare_phase(json.loads((folder.parent/"fixed/audit.json").read_text())["phase"],phase)
+    return dict(initial=initial,step=result,density=checked,phase=phase)
 
 
 if __name__=="__main__":

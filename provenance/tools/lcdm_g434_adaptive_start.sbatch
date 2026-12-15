@@ -30,7 +30,9 @@ grep -Fxq Z99_GROUP434_IC_AND_RAW_FIELD_COMPARISON_COMPLETE "$ic/COMPLETE"
     sha256sum -c --status physics_sources.sha256
     grep -Fxq "source=$solver" revisions.txt
     test "$(git -C source rev-parse HEAD)" = "$solver"
-    git -C source diff --exit-code HEAD -- patch/lagRamses patch/cuRamses
+    grep -Fxq phase=1 revisions.txt
+    cmp phase.patch <(git -C "$repo" show "$revision:provenance/tools/g434_phase.patch")
+    test "$(git -C source diff --name-only HEAD)" = patch/lagRamses/init_part.f90
 )
 free=$(df -B1 --output=avail "$base" | tail -1)
 test "$free" -ge 536870912000
@@ -42,13 +44,18 @@ cp "$0" job.sbatch
 printf 'runner=%s\nsolver=%s\nbuild=%s\npayload=%s\n' "$revision" "$solver" "$build" "$3" > revisions.txt
 archive=provenance/results/lcdm_g434_enclosing_z99_1746560
 git -C "$repo" archive "$revision" \
-  provenance/tools/lcdm_g434_{adaptive_start,startup_audit,metal_layout,metal_pair,headers,reader_check,density_floor_summary,build_parity}.py \
+  provenance/tools/lcdm_g434_{adaptive_start,startup_audit,phase_check,metal_layout,metal_pair,headers,reader_check,density_floor_summary,build_parity}.py \
   provenance/tools/lcdm_compare_start_density_floors.py \
   "$archive"/reader_1746923/{selected_inputs.sha256,reader_density_check.json,effective.nml} \
   "$archive"/measured/geometry_z99.json | tar -x
 tools=$root/provenance/tools
 echo "1da0fcbca1c362bd7c820d1eeea85b0025dc57a2065d5918da48fc1a56aa31f3  $archive/reader_1746923/selected_inputs.sha256" | sha256sum -c --status
 echo "20214427860cfe7d6eedee6456185441fd76142d21a85b8bdbf38968eed883b4  $archive/measured/geometry_z99.json" | sha256sum -c --status
+python3 -IB -c 'import sys,pathlib
+sys.path.insert(0,sys.argv[1])
+from lcdm_g434_phase_check import verify_patch
+build=pathlib.Path(sys.argv[2])
+verify_patch(build/"source",build/"phase.patch")' "$tools" "$build"
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
 module load intel/compiler/2025.3.0 intel/mpi/2021.17

@@ -1,0 +1,51 @@
+--- a/patch/lagRamses/init_part.f90
++++ b/patch/lagRamses/init_part.f90
+@@ -1026,2 +1026,3 @@
+         ! Compute particle Hilbert ordering
++        call rar_g434_phase('loaded')
+         sendbuf=0
+@@ -1201,2 +1202,3 @@
+         write(*,*)'npart=',npart,'/',npartmax,' for PE=',myid
++        call rar_g434_phase('exchanged')
+ #endif
+@@ -1456,2 +1458,40 @@
+ end subroutine init_part
++
++! Test-only read-only diagnostic for the 3D double-precision GRAFIC reader.
++subroutine rar_g434_phase(stage)
++  use amr_commons, only: myid
++  use pm_commons, only: xp,vp,mp,npart
++  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
++  implicit none
++  character(len=*), intent(in) :: stage
++  integer(kind=8),parameter :: prime(2)=[2147483647_8,2147483629_8]
++  integer(kind=8),parameter :: factor(2)=[1000003_8,1000033_8]
++  integer(kind=8) :: h(2),total(2),word,part
++  integer :: p,i,k,bad
++  real(kind=8) :: row(7)
++  total=0_8
++  bad=0
++  do p=1,npart
++     row=[xp(p,1:3),vp(p,1:3),mp(p)]
++     if(.not.all(ieee_is_finite(row)))then
++        bad=bad+1
++        cycle
++     endif
++     if(any(row(1:3)<0.d0).or.any(row(1:3)>=1.d0).or.row(7)<=0.d0)then
++        bad=bad+1
++        cycle
++     endif
++     h=[17_8,31_8]
++     do i=1,7
++        word=transfer(row(i),word)
++        do k=0,3
++           part=ibits(word,16*k,16)
++           h=mod(h*factor+part,prime)
++        enddo
++     enddo
++     ! Mix before summing so permutation of only one column changes the result.
++     total=total+mod(h*h,prime)
++  enddo
++  write(*,'(A,1X,A,5(1X,I0))') 'RAR_G434_PHASE_V1',stage,myid,npart,bad,total
++end subroutine rar_g434_phase
+ !################################################################
