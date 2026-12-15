@@ -19,7 +19,7 @@ pair=$base/runs/qumond_seed_$2
 root=$base/runs/qumond_seed_audit_$SLURM_JOB_ID
 mkdir "$root"
 cd "$root"
-git -C "$repo" archive "$1" provenance/tools/qumond_seed_audit.py tests/{check_qumond_cosmo_step,check_grafic_zoom_reader}.py | tar -x
+git -C "$repo" archive "$1" provenance/tools/{qumond_seed_audit,rar_native_particles}.py tests/{check_qumond_cosmo_step,check_qumond_cosmo_stellar,check_grafic_zoom_reader}.py | tar -x
 printf 'audit=%s\npair=%s\n' "$1" "$pair" > revisions.txt
 cp "$0" job.sbatch
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH="$root/tests"

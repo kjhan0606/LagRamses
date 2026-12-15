@@ -12,13 +12,49 @@ mass = float(np.float32(.0493017))*1.88e-29*(h0/100)**2*(16*3.08e24)**3
 close = np.testing.assert_allclose
 
 
+def stellar(text, gross, heat, steps):
+    from check_qumond_cosmo_stellar import exchanges, birth_chemistry
+    births = records(text,"RAR_STELLAR_BIRTH_V1",13)
+    commits = records(text,"RAR_STELLAR_COMMIT_V1",28,True)
+    elements = records(text,"RAR_STELLAR_ELEMENT_V1",9,True)
+    result = exchanges(commits,elements)
+    inv = {}
+    for label in ("before_native_return","after_native_return","before_native_birth","after_native_birth"):
+        rows = records(text,"RAR_GLOBAL_INVENTORY_V1"+label,33)
+        np.testing.assert_array_equal(rows[:,0],np.arange(steps))
+        if np.any(rows[:,[22,23,29,30,31]]) or np.any(rows[:,32]!=1):
+            raise ValueError("Invalid particle inventory")
+        close(rows[:,27],rows[:,28],atol=1e-19,rtol=1e-10)
+        inv[label] = rows[:,3:]
+    _,chem = birth_chemistry(text,births,inv)
+    first = inv["before_native_return"][0]
+    end = inv["after_native_birth"]
+    total = end[:,0]+end[:,22]+end[:,25]+.1*gross.cumsum()
+    close(first[0],1.,atol=1e-12,rtol=0)
+    close(total,1.+1e-8,atol=1e-12,rtol=0)
+    close(end[-1,22],chem["birth_mass_code"]-result["stellar_debit_code"],rtol=1e-10,atol=1e-15)
+    positive = commits[commits[:,11]>0]
+    overlap = sorted(set(positive[:,0].astype(int).tolist()) & set(np.flatnonzero(heat>0).tolist()))
+    if np.any(heat>0) and not overlap:
+        raise ValueError("No concurrent stellar and AGN energy release")
+    result.update(births=len(births),positive_returns=len(positive),overlap_steps=overlap,
+                  birth_mass_code=chem["birth_mass_code"],final_stars_code=end[-1,22],
+                  max_mass_error_code=float(max(abs(total-1.-1e-8))),
+                  max_birth_debit_error=chem["max_abs_birth_debit_error_code"])
+    return result
+
+
 def audit(mode):
+    nml = (root/mode/"effective.nml").read_text()
+    steps = int(re.search(r"nstepmax=(\d+)",nml).group(1))
+    if steps not in (2,8):
+        raise ValueError("Unknown seed fixture")
     text = (root/mode/"run.log").read_text()
     clock = records(text,"RAR_QUMOND_SSP_CLOCK_V1",6)
     dt = records(text,"RAR_QUMOND_EVOLVE_END_V1",5)
     for rows in clock,dt:
-        np.testing.assert_array_equal(rows[:,0],[0,1])
-    if np.any(clock[:,5]<=0) or np.any(clock[:,3]<=.8):
+        np.testing.assert_array_equal(rows[:,0],np.arange(steps))
+    if np.any(clock[:,5]<=0) or np.any(clock[:,3]<=(.4 if steps==8 else .8)):
         raise ValueError("Invalid expansion or proper time")
     src = records(text,"RAR_NATIVE_SINK_SOURCE_V1",7)
     if len(src)<3 or np.any(src[:,2]!=1):
@@ -35,14 +71,14 @@ def audit(mode):
 
     def inventory(label):
         rows = records(compact,"RAR_NATIVE_SINK_INVENTORY_V1"+label,13)
-        np.testing.assert_array_equal(rows[:,0],[0,1])
+        np.testing.assert_array_equal(rows[:,0],np.arange(steps))
         close(rows[:,2],1,rtol=0,atol=0)
         close(rows[:,1],dt[:,2],rtol=1e-13,atol=1e-15)
         return rows
 
     pre,post = inventory("before_feedback"),inventory("after_feedback")
     before,after = inventory("before_accretion"),inventory("after_accretion")
-    gross = np.array([ev[ev[:,0]==k,7].sum() for k in range(2)])
+    gross = np.array([ev[ev[:,0]==k,7].sum() for k in range(steps)])
     if gross[0]<=0:
         raise ValueError("No first-step mass transfer")
     close(before[:,3]-after[:,3],gross,rtol=1e-7,atol=1e-14)
@@ -64,6 +100,8 @@ def audit(mode):
                deposited_erg=erg.tolist(),radiated_erg=(.1*gross*mass*2.99792458e10**2).tolist(),
                max_deposit_mass_error=float(max(abs(src[:,4]-src[:,5]))),
                endpoint_time_bias=(dt[:,3]*clock[:,3]**2/(clock[:,2]-clock[:,1])-1).tolist())
+    if steps==8:
+        out["stellar"]=stellar(text,gross,heat,steps)
     return pre[0], ev[ev[:,0]==0], out
 
 
