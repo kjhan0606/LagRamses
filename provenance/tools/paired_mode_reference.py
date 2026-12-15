@@ -136,8 +136,22 @@ def report():
             new=q[s]-n[s]
             added_rms=norm(i[s]-base["initial"][s])
             verify([added_rms,norm(i[s]),norm(n[s]-i[s]),norm(q[s]-i[s]),norm(n[s]),norm(q[s]),
-                    added_rms/norm(new),*metrics(base["D"][s],new)],row,
-                    "initial_added initial growth_N growth_Q rms_N rms_Q added_over_gap norm reference relative cosine")
+                    norm(base["D"][s]),norm(new)],row,
+                    "initial_added initial growth_N growth_Q rms_N rms_Q norm reference")
+            prior=q7[s]-n7[s]
+            full=q15[s]-n15[s]
+            ratios=[norm(i15[s]-i7[s])/norm(full),*metrics(prior,full)]
+            verify(ratios,row,"added_over_gap norm reference relative cosine")
+            # Bound discrepancies for any subset by the sum of the full vector shifts.
+            bound=norm(base["D"]-(q7-n7))+norm((q-n)-(q15-n15))
+            diff=abs(norm(base["D"][s]-new)-norm(prior-full))
+            seed_bound=norm(base["initial"]-i7)+norm(i-i15)
+            seed_diff=abs(added_rms-norm(i15[s]-i7[s]))
+            if (bound>4.e-16 or seed_bound>4.e-16 or diff>bound+1.e-19
+                    or seed_diff>seed_bound+1.e-19):
+                raise ValueError("Discrepancy exceeds the measured normalization difference")
+            print(row["band"],"RMS roundoff in numerator and full-vector limit",
+                  diff,bound,seed_diff,seed_bound,"relative shift",norm(base["D"][s]-new)/norm(new),ratios[-2])
     if extra_rows!=4:
         raise ValueError("Missing cutoff comparison")
     print("Verified all four cutoff comparisons on the 32 base mesh.")
