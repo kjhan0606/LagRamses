@@ -110,6 +110,27 @@ def audit(root):
             np.testing.assert_allclose(chemistry[:,6:].sum(axis=1),1.,rtol=1e-6)
         report[name]=dict(cut=cut,birth_events=len(births),stellar_mass_formed_code=float(births[:,6].sum()),
                           returns=exchanges(commits,elements) if name=="allow" else None)
+    states={}
+    for name in CUTS:
+        log=(root/name/"run.log").read_text()
+        joined=re.sub(r"RAR_GLOBAL_INVENTORY_V1\s*", "RAR_GLOBAL_INVENTORY_V1",log)
+        inv=records(joined,"RAR_GLOBAL_INVENTORY_V1after_cooling",33)
+        np.testing.assert_array_equal(inv[:,0],[0,1])
+        if np.any(inv[:,2]!=18) or np.any(inv[:,21:23]!=960) or np.any(inv[:,26:]):
+            raise ValueError("Invalid inventory or particle counts")
+        item=report[name]
+        returned=(item["returns"] or {}).get("stellar_debit_code",0.)
+        np.testing.assert_allclose(inv[-1,25],item["stellar_mass_formed_code"]-returned,rtol=1.e-10,atol=0.)
+        if inv[-1,24]!=item["birth_events"]:
+            raise ValueError("Stellar particle count mismatch")
+        states[name]=inv
+        item.update(final_gas_code=inv[-1,3],final_stars_code=inv[-1,25])
+    a,b=states["allow"],states["block"]
+    np.testing.assert_allclose(a[:,1],b[:,1],rtol=1.e-12)
+    np.testing.assert_allclose(a[:,23],b[:,23],rtol=1.e-12)
+    delta=(a[:,3]+a[:,25])-(b[:,3]+b[:,25])
+    np.testing.assert_allclose(delta,0.,rtol=0.,atol=1.e-12)
+    report["paired_baryon_difference_code"]=delta.tolist()
     print(json.dumps(report,allow_nan=False,indent=2))
 
 
