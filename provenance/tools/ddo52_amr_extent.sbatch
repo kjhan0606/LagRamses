@@ -25,7 +25,18 @@ for name in natural robust;do
     f=${name}_disc_map_code.dat.gz
     git -C "$repo" show "$1:provenance/results/ddo52_disc_map_20261203/$f" > "$f"
 done
-sha256sum *.py *.gz revision.txt job.sbatch > inputs.sha256
+extra=()
+if [[ ${2:-} == --verify ]];then
+    git -C "$repo" show "$1:provenance/results/ddo52_amr_extent_1753712/extent.json" > reference.json
+    extra=(reference.json)
+elif [[ ${2:-} == --native ]];then
+    [[ $3 =~ ^[0-9]+$ ]]
+    check=$base/analysis/ddo52_amr_extent_$3
+    (cd "$check";grep -Fxq COMPLETE COMPLETE;sha256sum -c --status inputs.sha256;sha256sum -c --status results.sha256;grep -q "^Direct comparison passed" analysis.log)
+    cmp "$check/revision.txt" revision.txt
+    set -- "$1" "$2"
+fi
+sha256sum *.py *.gz revision.txt job.sbatch "${extra[@]}" > inputs.sha256
 export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
 /home/kjhan/miniconda3/bin/python -B ddo52_amr_extent.py "${@:2}" > analysis.log
 sha256sum -c --status inputs.sha256

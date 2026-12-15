@@ -8,11 +8,11 @@ from scipy.sparse.linalg import splu
 from paired_composite import topology, reconstruct
 
 
-def solver(rows, coeff, a0):
+def solver(rows, coeff, a0, *, iterative=False, face_builder=topology):
     n = len(rows)
     h = rows[:,5]
     vol = h**3
-    l,r,axis,area = topology(rows)
+    l,r,axis,area = face_builder(rows)
     faces = np.arange(len(l))
     offset = rows[r,2:5]-rows[l,2:5]
     offset -= np.rint(offset)
@@ -36,10 +36,21 @@ def solver(rows, coeff, a0):
     coarse = np.where(h[l]>h[r],l,r)
     flux = sp.diags(1/dist)@(jump-sum(sp.diags(tangent[:,i])@g[coarse] for i,g in enumerate(gradient)))
     lap = div@flux
-    # Remove the constant mode by grounding one leaf. Check even its omitted equation.
-    lu = splu(lap[1:,1:].tocsc())
+    if iterative:
+        from scipy.sparse.linalg import bicgstab, LinearOperator
+        # Give the constant mode unit eigenvalue after diagonal scaling.
+        scale = 1/lap.diagonal()
+        matrix = (sp.diags(scale)@lap).tocsr()
+        operator = LinearOperator((n,n), matvec=lambda x: matrix@x+x.mean(), dtype=float)
+    else:
+        lu = splu(lap[1:,1:].tocsc())
     def solve(rhs):
-        phi = np.r_[0.,lu.solve(rhs[1:])]
+        if iterative:
+            phi,info = bicgstab(operator, scale*rhs, rtol=2e-13, atol=0, maxiter=4000)
+            if info:
+                raise ArithmeticError(f"BiCGSTAB status {info}")
+        else:
+            phi = np.r_[0.,lu.solve(rhs[1:])]
         error = np.linalg.norm(np.sqrt(vol)*(lap@phi-rhs))/np.linalg.norm(np.sqrt(vol)*rhs)
         if not error<1e-10:
             raise ArithmeticError(error)

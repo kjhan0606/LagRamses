@@ -7,9 +7,11 @@ from qumond_remap_fft import owner,uniform
 from qumond_remap_source import solver
 from paired_composite import topology
 
-if sys.argv[1:] not in ([],["--fine"]):
+if sys.argv[1:] not in ([],["--fine"],["--verify"],["--native"]):
     raise ValueError("Unknown mesh option")
-N=256 if sys.argv[1:] else 128
+verify = sys.argv[1:]==["--verify"]
+native = sys.argv[1:]==["--native"]
+N=512 if native else (256 if sys.argv[1:] else 128)
 LEVEL=N.bit_length()-1
 A0=1.2e-8*3.8707679655184575e15**2/1.974833652154475e23
 COEFF=4*np.pi
@@ -28,6 +30,36 @@ def density(name):
     return rho
 
 
+def faces(rows):
+    if not (verify or native):
+        return topology(rows)
+    # The smaller dyadic face is wholly contained in its neighbour.
+    # Emit equal faces only in the positive direction.
+    size=int(1/rows[:,5].min())
+    ids=owner(rows,size)
+    span=(size*rows[:,5]).astype(int)
+    corner=(size*rows[:,2:5]-span[:,None]/2).astype(int)
+    result=[]
+    for axis in range(3):
+        for forward in (True,False):
+            q=corner.copy()
+            q[:,axis]=(q[:,axis]+(span if forward else -1))%size
+            other=ids[tuple(q.T)]
+            take=span<=span[other] if forward else span<span[other]
+            i=np.flatnonzero(take)
+            j=other[i]
+            result.append((i if forward else j,j if forward else i,
+                           np.full(len(i),axis),rows[i,5]**2))
+    out=tuple(np.concatenate(x) for x in zip(*result))
+    for side in out[:2]:
+        np.testing.assert_array_equal(np.bincount(side,weights=out[3]),3*rows[:,5]**2)
+    if verify:
+        def ordered(parts):
+            return np.column_stack(parts)[np.lexsort(parts[:3])]
+        np.testing.assert_array_equal(ordered(out),ordered(topology(rows)))
+    return out
+
+
 def mesh(radius,height):
     rows=np.zeros((512,7))
     rows[:,1]=3
@@ -44,7 +76,7 @@ def mesh(radius,height):
         edge=64*(abs(rows[:,2:5]-.5)-rows[:,5,None]/2)
         rows=split((rows[:,1]==level)&np.all(edge<[radius,radius,height],axis=1))
     while True:
-        l,r,_,_=topology(rows)
+        l,r,_,_=faces(rows)
         flag=np.zeros(len(rows),bool)
         for i,j in ((l,r),(r,l)):
             flag[i[(rows[i,1]+1)<rows[j,1]]]=True
@@ -87,7 +119,7 @@ for radius,height in ((6,1),(8,1),(6,2),(8,2)):
     if np.min(rows[ids[mid-pad:mid+pad,mid-pad:mid+pad,mid-1:mid+1],1])!=LEVEL:
         raise ValueError("Ring coverage")
     print("factor",radius,height,len(rows),flush=True)
-    solve=solver(rows,COEFF,A0)
+    solve=solver(rows,COEFF,A0,iterative=verify or native,face_builder=faces)
     for key,rho in sources.items():
         avg=np.bincount(ids.ravel(),weights=rho.ravel())/(N*rows[:,5])**3
         np.testing.assert_allclose(avg@rows[:,5]**3,rho.mean(),rtol=1e-12)
@@ -98,5 +130,15 @@ for radius,height in ((6,1),(8,1),(6,2),(8,2)):
                           amr=amr,matched=matched))
         print(radius,height,len(rows),key,*[round(x[1]["bend"],7) for x in (amr,matched,ref[key])],flush=True)
     del solve,ids
+if verify:
+    with open("reference.json") as f:
+        old=json.load(f)["cases"]
+    for a,b in zip(cases,old,strict=True):
+        for key in ("radius","height","leaves","map"):
+            assert a[key]==b[key]
+        for x,y in zip(a["amr"],b["amr"],strict=True):
+            np.testing.assert_allclose(x["g_over_a0"],y["g_over_a0"],rtol=1e-8,atol=0)
+            np.testing.assert_allclose(x["bend"],y["bend"],rtol=0,atol=1e-9)
+    print("Direct comparison passed",max(a["residual"] for a in cases))
 with open("extent.json","x") as stream:
     json.dump(dict(uniform=ref,cases=cases),stream,indent=2,allow_nan=False)
