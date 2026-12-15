@@ -81,25 +81,26 @@ def solve(stars,gas,n):
     sl=slice(n//2-5*n//32,n//2+5*n//32)
     return {k:a[:,sl,sl].copy() for k,a in zip(("g","q"),(plane,q))}
 
-out=Path("products")
-out.mkdir()
-with np.load("provenance/results/ddo133_maps_1753106/products/p3_20.npz") as data:
-    stars=data["extended"]*(TASKS[5][0]/.5)
-    gas=data["robust"]
-checks=[]
-with np.load(Path(sys.argv[1])/"ddo133_mass_1753409_5/products/planes.npz") as old:
-    np.testing.assert_allclose(stars.sum(),old["extended_mass"],rtol=1.e-13)
-    for n,key in ((256,"base"),(512,"fine"),(1024,"ultra")):
-        fields=solve(stars,gas,n)
-        for k,z in fields.items():
-            assert np.isfinite(z).all()
-            err=None
-            if n<1024:
-                ref=old[f"extended_robust_{key}_{k}_plane"]
-                err=np.max(abs(z-ref))/np.max(abs(ref))
-                if err>1.e-9:
-                    raise ValueError((n,k,err))
-            print(n,k,err,flush=True)
-            checks.append(dict(n=n,component=k,relative_peak_error=err,max_abs_ms2=np.max(abs(z))))
-np.savez_compressed(out/"planes.npz",extended_mass=stars.sum(),g=fields["g"],q=fields["q"])
-write_csv(out/"checks.csv",checks)
+if __name__=="__main__":
+    out=Path("products")
+    out.mkdir()
+    with np.load("provenance/results/ddo133_maps_1753106/products/p3_20.npz") as data:
+        stars=data["extended"]*(TASKS[5][0]/.5)
+        gas=data["robust"]
+    checks=[]
+    with np.load(Path(sys.argv[1])/"ddo133_mass_1753409_5/products/planes.npz") as old:
+        np.testing.assert_allclose(stars.sum(),old["extended_mass"],rtol=1.e-13)
+        for n,key in ((256,"base"),(512,"fine"),(1024,"ultra")):
+            fields=solve(stars,gas,n)
+            for k,z in fields.items():
+                assert np.isfinite(z).all()
+                err=None
+                if n<1024:
+                    ref=old[f"extended_robust_{key}_{k}_plane"]
+                    err=np.max(abs(z-ref))/np.max(abs(ref))
+                    if err>1.e-9:
+                        raise ValueError((n,k,err))
+                print(n,k,err,flush=True)
+                checks.append(dict(n=n,component=k,relative_peak_error=err,max_abs_ms2=np.max(abs(z))))
+    np.savez_compressed(out/"planes.npz",extended_mass=stars.sum(),g=fields["g"],q=fields["q"])
+    write_csv(out/"checks.csv",checks)
