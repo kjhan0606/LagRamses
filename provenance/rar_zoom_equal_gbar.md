@@ -1813,3 +1813,32 @@ vertex and the clipped trial separately. A zero lower estimate does
 not establish compatibility. A positive lower estimate applies only
 to the sampled ranges and quadrature. No bound on continuum errors,
 observational significance or departures from spherical symmetry follows.
+
+### One pressure profile across DDO 154 grids and covariance choices
+
+The --pressure-only option of ddo154_vertical.sbatch replays the
+seven-ring midplane profiles of Grammar 1749741. Request one CPU,
+2 GiB and five minutes with sbatch overrides. The job checks each
+archived shape distance and writes vertical.json without recomputing
+the gravity field. The --column and --balance options also run this
+joint comparison for each force definition.
+
+For each fixed height, nominal halo and force definition, choose one
+speed per ring between the rotation and circular endpoints. Write
+V_i = Vrot_i (Vcirc_i / Vrot_i)^x_i with 0 <= x_i <= 1. These x_i
+interpolate log speeds. The scalar pressure_path fraction instead
+interpolates squared speeds. Free ring fractions allow the entire
+endpoint box, including profiles that may violate gas equilibrium.
+
+Each of four grids and two covariance choices gives one affine gap
+D_NFW² minus D_Q² = b_j + M_j x after removing a common normalization.
+Use the uncentered ring shifts in M because each x_i can vary separately.
+For each target model orient the sign to favour that model, maximize
+the minimum of the eight signed gaps, then check the resulting profile
+by recomputing every shape distance. A convex combination of rows
+with weights w gives the upper bound w·b + sum(max(w M,0)).
+Store those weights and the feasible profile. A positive lower bound
+beyond tolerance shows attainability. A negative upper bound excludes
+simultaneous preference in the box. Near ties remain unresolved.
+The two optimizations may use different profiles. The eight constraints
+share data and carry no significance or model probabilities.

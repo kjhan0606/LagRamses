@@ -82,6 +82,12 @@ def compare(fields,r,z,weights,h,anchors,archive,obs):
     return result
 
 
+def shape_slope(q,n,cov):
+    x = 2*np.log10(q/n)
+    a = np.linalg.solve(cov,np.ones_like(x))
+    return 2*np.linalg.solve(cov,x-(a@x)/a.sum())
+
+
 def pressure_path(q, n, vr, vc, cov):
     """D_NFW^2 - D_Q^2 along a linear interpolation in squared speed."""
     q,n,vr,vc,cov = (np.asarray(a,float) for a in (q,n,vr,vc,cov))
@@ -93,9 +99,7 @@ def pressure_path(q, n, vr, vc, cov):
     np.linalg.cholesky(cov)
     # P is the precision after removing a common shift in log acceleration.
     # The quadratic data terms cancel, leaving a fixed slope 2 P (q_log - n_log).
-    x = 2*np.log10(q/n)
-    a = np.linalg.solve(cov,np.ones_like(x))
-    slope = 2*np.linalg.solve(cov,x-(a@x)/a.sum())
+    slope = shape_slope(q,n,cov)
     start = slope @ (np.log10(vr/q)+np.log10(vr/n))
     ratio = (vc/vr)**2-1
     def change(t):
@@ -325,3 +329,101 @@ def grid_sphere(r,z,weights,columns):
     return dict(minimum_v2=lo.tolist(),maximum_v2=hi.tolist(),joint_box=joint,
                 radial_vertex_count=len(gaps),limiting_radial_fit=worst,radial_at_trial=same,
                 minimum_additional_error_lower_v2=lower,minimum_additional_error_upper_v2=upper)
+
+
+def common_drift(offset,change):
+    """Maximize the worst signed squared-distance gap under one bounded profile."""
+    from scipy.optimize import linprog
+    b,m = np.asarray(offset,float),np.asarray(change,float)
+    if (b.ndim!=1 or m.ndim!=2 or len(b)!=len(m) or not b.size or not m.shape[1]
+            or not np.isfinite(b).all() or not np.isfinite(m).all()):
+        raise ValueError("Invalid common drift constraints")
+    # b + m x >= t for every grid and covariance. Each x is a log shift fraction.
+    k = m.shape[1]
+    fit = linprog(np.r_[np.zeros(k),-1.], A_ub=np.column_stack((-m,np.ones(len(b)))),
+                  b_ub=b,bounds=[(0.,1.)]*k+[(None,None)],method="highs",
+                  options={"primal_feasibility_tolerance":1.e-9,"dual_feasibility_tolerance":1.e-9})
+    if not fit.success:
+        raise ValueError(f"Drift optimization failed: {fit.message}")
+    x = np.clip(fit.x[:k],0.,1.)
+    signed = b+m@x
+    # Any convex combination of the rows bounds their minimum from above.
+    weights = np.maximum(-fit.ineqlin.marginals,0.)
+    weights /= weights.sum()
+    upper = float(weights@b+np.maximum(weights@m,0.).sum())
+    lower = float(signed.min())
+    tol = 1.e-8*max(1.,float(np.max(abs(b)+abs(m).sum(axis=1))))
+    if not np.isfinite([upper,lower]).all() or abs(upper-lower)>tol:
+        raise ValueError("Common drift bounds do not agree")
+    status = "attainable" if lower>tol else "excluded" if upper < -tol else "unresolved"
+    return dict(status=status,minimum_gap=lower,upper_bound=upper,tolerance=tol,
+                fractions=x.tolist(),signed_gaps=signed.tolist(),dual_weights=weights.tolist())
+
+
+def joint_pressure(group,obs):
+    """A single interpolation of log squared speeds for all grids and error choices."""
+    vr,vc = (np.asarray(obs[key]["speed_kms"]) for key in ("rotation_fixed_cov","circular"))
+    if len(group)!=4 or vr.shape!=(7,) or vc.shape!=(7,) or np.min([vr,vc])<=0:
+        raise ValueError("Expected four grids and seven positive rings")
+    shift = 2*np.log10(vc/vr)
+    groups = {}
+    for row in group:
+        for item in row["pressure_paths"]:
+            anchor,variant,label = (item[k] for k in ("anchor","variant","covariance"))
+            q,n = (np.asarray(row["radial"][model][variant]["speed_kms"]) for model in ("qumond",anchor))
+            cov = np.asarray(obs["circular"]["cov_dex2"][label])
+            slope = shape_slope(q,n,cov)
+            terms = slope*shift
+            base = item["full"]["rotation_gap2"]
+            np.testing.assert_allclose(base+terms.sum(),item["full"]["circular_gap2"],atol=1.e-9,rtol=1.e-9)
+            key = (anchor,variant)
+            tag = [row["box_kpc"],row["mesh"],label]
+            groups.setdefault(key,[]).append((tag,base,terms,q,n,label))
+    report = []
+    for (anchor,variant),rows in groups.items():
+        tags,b,m,qs,ns,labels = zip(*rows)
+        if len(set(map(tuple,tags)))!=8 or len(rows)!=8:
+            raise ValueError("Missing or duplicate pressure comparison")
+        record = dict(height_kpc=group[0]["height_kpc"],anchor=anchor,variant=variant,
+                      grid_covariance=tags,rotation_gap2=b,change_by_ring=np.asarray(m).tolist())
+        for sign,model in ((1,"qumond"),(-1,"nfw")):
+            result = common_drift(sign*np.asarray(b),sign*np.asarray(m))
+            v = vr*(vc/vr)**np.asarray(result["fractions"])
+            data = dict(speed_kms=v,cov_dex2=obs["circular"]["cov_dex2"])
+            check = [sign*(distances(n,data)[label]**2-distances(q,data)[label]**2)
+                     for q,n,label in zip(qs,ns,labels)]
+            np.testing.assert_allclose(check,result["signed_gaps"],atol=1.e-9,rtol=1.e-9)
+            record[model] = dict(speed_kms=v.tolist(),**result)
+        report.append(record)
+    return report
+
+
+def archived_pressure(r,profile,anchors,grids):
+    """Replay only the midplane profiles of Grammar 1749741."""
+    obs = profile["observations"]
+    idx = profile["scored_indices"]
+    report = dict(radii_kpc=r.tolist(),settings=[],joint_pressure=[],source_job=1749741)
+    for h in (.2,.65):
+        group = []
+        for box,mesh in grids:
+            old, = [s for s in profile["settings"] if (s["height_kpc"],s["box_kpc"],s["mesh"])==(h,box,mesh)]
+            b,q = [np.asarray(old[name])[idx] for name in ("baryon_kms","qumond_kms")]
+            speeds_by_model = {"qumond":q}
+            for name,cases in anchors.items():
+                halo, = [c for c in cases if c["stellar_offset_dex"]==c["concentration_offset_dex"]==0]
+                speeds_by_model[name] = np.sqrt(b*b+halo_v2(r,np.array([0.]),halo)[:,0])
+            models = {}
+            for model,v in speeds_by_model.items():
+                scores = {key:distances(v,obs[key]) for key in ("rotation_fixed_cov","circular")}
+                for key,variants in scores.items():
+                    for label,value in variants.items():
+                        for anchor in (anchors if model=="qumond" else [model]):
+                            expected = old["scores"][key][anchor][label]["free_scale"]
+                            target = expected["qumond" if model=="qumond" else "nominal_nfw"]
+                            np.testing.assert_allclose(value,target,rtol=1.e-8,atol=1.e-9)
+                models[model] = dict(midplane_median=dict(speed_kms=v.tolist(),shape_distance=scores))
+            group.append(dict(height_kpc=h,box_kpc=box,mesh=mesh,radial=models,
+                              pressure_paths=influence(r,models,obs)))
+        report["settings"].extend(group)
+        report["joint_pressure"].extend(joint_pressure(group,obs))
+    return report

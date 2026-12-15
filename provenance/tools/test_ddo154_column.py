@@ -245,3 +245,65 @@ class GridSphere(unittest.TestCase):
         self.assertEqual(out["radial_vertex_count"],128)
         self.assertGreater(out["minimum_additional_error_lower_v2"],0.)
         self.assertLessEqual(out["minimum_additional_error_lower_v2"],out["minimum_additional_error_upper_v2"])
+
+
+class CommonDriftTest(unittest.TestCase):
+    def test_incompatible_individual_choices(self):
+        from ddo154_column import common_drift
+        # Each constraint separately permits a positive gap, at opposite ends.
+        for cut,status in ((.6,"excluded"),(.5,"unresolved"),(.4,"attainable")):
+            row = common_drift([-cut,1-cut],[[1],[-1]])
+            self.assertEqual(row["status"],status)
+            self.assertAlmostEqual(row["minimum_gap"],.5-cut)
+            self.assertAlmostEqual(row["upper_bound"],.5-cut)
+            np.testing.assert_allclose(row["dual_weights"],[.5,.5])
+
+    def test_common_profile(self):
+        import json
+        from ddo154_column import influence,joint_pressure
+        r = np.arange(1.,8.)
+        vr = 30+r
+        vc = vr+0.2*r**2
+        c = np.eye(7)*.01
+        cov = {"independent":c.tolist(),"correlated":(c+.001).tolist()}
+        obs = {k:dict(speed_kms=v.tolist(),cov_dex2=cov)
+               for k,v in (("rotation_fixed_cov",vr),("circular",vc))}
+        def model(v):
+            return dict(column_16h=dict(speed_kms=v.tolist(),
+                        shape_distance={k:distances(v,o) for k,o in obs.items()}))
+        group = []
+        for i in range(4):
+            models = dict(qumond=model(vc*(1+.03*i)),halo=model(vr))
+            group.append(dict(radial=models,box_kpc=64,mesh=128*2**i,height_kpc=.2,
+                              pressure_paths=influence(r,models,obs)))
+        result, = joint_pressure(group,obs)
+        json.dumps(result,allow_nan=False)
+        for key in ("qumond","nfw"):
+            self.assertEqual(result[key]["status"],"attainable")
+            self.assertEqual(len(result[key]["signed_gaps"]),8)
+            self.assertTrue(np.all(np.array(result[key]["signed_gaps"])>0))
+        with self.assertRaisesRegex(ValueError,"duplicate"):
+            joint_pressure([group[0]]*4,obs)
+
+    def test_archive_replay(self):
+        from ddo154_column import archived_pressure
+        r = np.arange(1.,8.)
+        b = 20+r
+        n = np.sqrt(b*b+100.)
+        q = 25+r**2/4
+        cov = {"a":np.eye(7).tolist(),"b":(np.eye(7)+.1).tolist()}
+        obs = {k:dict(speed_kms=v.tolist(),cov_dex2=cov)
+               for k,v in (("rotation_fixed_cov",n),("circular",q))}
+        scores = {k:{"halo":{label:dict(free_scale=dict(qumond=distances(q,o)[label],
+                     nominal_nfw=distances(n,o)[label])) for label in cov}} for k,o in obs.items()}
+        grids = [(64,256),(64,512),(64,1024),(128,1024)]
+        profile = dict(observations=obs,scored_indices=list(range(7)),settings=[
+            dict(height_kpc=h,box_kpc=box,mesh=mesh,baryon_kms=b,qumond_kms=q,scores=scores)
+            for h in (.2,.65) for box,mesh in grids])
+        anchors = dict(halo=[dict(stellar_offset_dex=0,concentration_offset_dex=0)])
+        with patch("ddo154_column.halo_v2",return_value=np.full((7,1),100.)):
+            out = archived_pressure(r,profile,anchors,grids)
+            self.assertEqual(len(out["joint_pressure"]),2)
+            scores["circular"]["halo"]["a"]["free_scale"]["qumond"] += .01
+            with self.assertRaises(AssertionError):
+                archived_pressure(r,profile,anchors,grids)

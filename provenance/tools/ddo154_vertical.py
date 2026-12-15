@@ -58,8 +58,10 @@ def moments(force, z, weights, h, vd):
                 increment_12_to_16h_kms=(sigma-inner).tolist())
 
 
-def main(column=False,balance=False):
-    column = column or balance
+def main(column=False,balance=False,pressure_only=False):
+    if pressure_only and (column or balance):
+        raise ValueError("Select only the archived pressure analysis")
+    column = column or balance or pressure_only
     inputs = Path("inputs")
     for name, digest in {
         "iorio.txt":"203c7398ea8b0eee70d5d8d2855595e543512d5cf14d751f290b1376c73b5853",
@@ -83,6 +85,11 @@ def main(column=False,balance=False):
         idx = profile["scored_indices"]
         np.testing.assert_allclose(np.array(profile["field_radii_kpc"])[idx],r,rtol=1.e-13)
     discs, anchors = sources(inputs)
+    if pressure_only:
+        report = radial.archived_pressure(r,profile,anchors,GRIDS)
+        with open("vertical.json","x") as stream:
+            json.dump(report,stream,indent=2,allow_nan=False)
+        return
     stars,gas = (np.loadtxt(inputs/name,skiprows=1) for name in ("star_profile_code.dat","hi_profile_code.dat"))
     if balance:
         from ddo154_balance import evaluate
@@ -152,10 +159,12 @@ def main(column=False,balance=False):
     report = dict(radii_kpc=r.tolist(),iorio_vd_kms=vd.tolist(),iorio_err_kms=err.tolist(),settings=results)
     if column:
         report["spherical_grid_ranges"] = []
+        report["joint_pressure"] = []
         for h in sorted({row["height_kpc"] for row in results}):
             group = [row for row in results if row["height_kpc"]==h]
             if [(row["box_kpc"],row["mesh"]) for row in group]!=list(GRIDS):
                 raise ValueError("Incomplete vertical grid comparison")
+            report["joint_pressure"].extend(radial.joint_pressure(group,profile["observations"]))
             columns = [row["spherical_column"] for row in group]
             for cell in sorted({row["cell_kpc"] for row in group}):
                 z,weights = quadrature(h,cell)
@@ -170,5 +179,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--column",action="store_true")
     parser.add_argument("--balance",action="store_true")
+    parser.add_argument("--pressure-only",action="store_true")
     args = parser.parse_args()
-    main(args.column,args.balance)
+    main(args.column,args.balance,args.pressure_only)
