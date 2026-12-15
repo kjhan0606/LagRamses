@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 import struct
 
-header = struct.unpack("<4i8fi", Path("header.bin").read_bytes())
+header = struct.unpack("<4i9fi", Path("header.bin").read_bytes())
 a0, om, ol, h0, ob = header[-6:-1]
 if header[:4] != (48,256,256,256) or header[-1]!=48 or om+ol!=1 or not 0<ob<om<1:
     raise ValueError("Unexpected extended flat GRAFIC header")
