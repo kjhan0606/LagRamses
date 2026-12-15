@@ -10,15 +10,18 @@ from analyze_qumond_spherical_reference import (discrete_phantom_density,
 src,light,out = map(Path,sys.argv[1:4])
 index,box = map(int,sys.argv[4:6])
 out.mkdir()
-cells = box*8
+fine = sys.argv[6:] == ['--fine']
+assert not fine or box == 32
+cells = 512 if fine else box*8
 dx = 1/cells
 length = box*KPC_CM
 a0 = A0_CGS*UNITS_TIME_S**2/length
-galaxy,name,r,stars,gas,ref = list(sources(src,light,256))[index]
+galaxy,name,r,stars,gas,ref = list(sources(src,light,512 if fine else 256))[index]
 mask = r>=1
 r = r[mask]
 ref = ref[:,mask]
-old = [d for d in read(root/'rar_relative_angle_1755807/products/rings.csv')
+archive = 'rar_angle_fine_1755810' if fine else 'rar_relative_angle_1755807'
+old = [d for d in read(root/archive/'products/rings.csv')
        if d['galaxy']==galaxy and d['gas']==name and d['stars_turns']=='0' and d['gas_turns']=='1']
 np.testing.assert_array_equal(r,[float(d['r']) for d in old])
 # Chae et al. 2021 Table 3 for DDO 168 only. DDO 133 is a matched stress test.
@@ -74,7 +77,7 @@ for tag,label,_ in cases:
     cross = effect-delta0
     np.testing.assert_allclose(cross,np.log10(b/turned[zero])-env,atol=1.e-14,rtol=0)
     dv = np.sqrt(r*M_PER_KPC)/1000*(np.sqrt(b)-np.sqrt(a))
-    key = dict(galaxy=galaxy,gas=name,box=box,tag=tag,axis=label,eN=levels[tag])
+    key = dict(galaxy=galaxy,gas=name,box=box,cells=cells,tag=tag,axis=label,eN=levels[tag])
     summary.append(dict(**key,env_rms=rms(env),turn_rms=rms(effect),ratio=rms(effect)/rms(delta0),
                         cross_rms=rms(cross),peak_kms=max(abs(dv)),turn_bend=bend(effect),
                         env_bend=bend(env),cross_bend=bend(cross)))
