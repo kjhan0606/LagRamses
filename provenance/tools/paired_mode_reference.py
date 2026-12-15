@@ -7,11 +7,11 @@ import numpy as np
 def fft(x):
     return np.fft.fftn(x)/x.size
 
-def get_modes(r):
+def get_modes(r, *, divide_first=False):
     n=len(r)//32
     # Sum disjoint offsets along each axis.
     b=sum(r[i::n,j::n,k::n] for i,j,k in np.ndindex(n,n,n))/n**3
-    return fft((b-b.mean())/b.mean())
+    return fft(b/b.mean()-1.) if divide_first else fft((b-b.mean())/b.mean())
 
 def grid(n):
     v=np.arange(n)
@@ -121,6 +121,13 @@ def report():
         i,n,q=[get_modes(added[k]) for k in ("initial","newtonian","qumond")]
         with np.load("dense_32.npz") as orig:
             np.testing.assert_array_equal(added['clock'],orig['clock'])
+    # Replay the original normalization order as well. For very small
+    # differences compare both paths before division by the response norm.
+    def direct(label):
+        with np.load(label) as data:
+            return [get_modes(data[k],divide_first=True) for k in ("initial","newtonian","qumond")]
+    i7,n7,q7=direct("dense_32.npz")
+    i15,n15,q15=direct("extended_32.npz")
     extra_rows=0
     for row in read("endpoint.csv"):
         if row["pair"]=="j7_vs_j15":
