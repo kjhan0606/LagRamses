@@ -4,9 +4,22 @@ import numpy as np
 
 from eso_pair_sources import balanced, axes, RADII
 from eso_pair_forces import evaluate, aggregate
+from eso_pair_ml import interval
 
 
 class TestPair(unittest.TestCase):
+    def test_intervals(self):
+        gas = np.array([[1.],[2.]])
+        light = gas[::-1]
+        np.testing.assert_allclose(interval(gas,light,0.),[.5,.5])
+        np.testing.assert_allclose(interval(gas,light,np.log10(1.5)),[.2,.8])
+        self.assertIsNone(interval(gas,light,0.,.6,1.))
+        self.assertIsNone(interval(gas,gas,.03))
+        self.assertIsNone(interval(-gas,-light,.05))
+        self.assertIsNone(interval(np.stack([gas,gas]),np.stack([light,2*light]),.001))
+        # Allow both accelerations to vanish at the pure gas endpoint.
+        self.assertEqual(interval(0*gas,light,.03),(0.,0.))
+
     def test_balance(self):
         flux = np.array([-1.,4.,-2.,7.,-1.])
         values, result = balanced(np.arange(5.),flux,np.arange(6.))
