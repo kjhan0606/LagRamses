@@ -18,3 +18,33 @@ The [estimator and conventions](../qumond_gr_transfer_sampling_1272228/README.md
 Density correlations change sign despite identical input noise. The signed transfers account for the contrast closely at low k. Treat both bands starting at 16 h/Mpc or above as sampling diagnostics. In the last band the convergence residual reaches 27% and the internal Q density versus convergence product residual reaches 21%. Common filtering errors can cancel even in bands with small residuals.
 
 The archived mixed GR gauges and different background expansion histories limit interpretation. No relativistic MOND growth or nonlinear evolution enters the measurement. A comparison of evolved galaxies from these two seeds alone would confound the force law with initial suppression. A separate control must hold the gas fields and background fixed while changing gravity.
+
+## Follow-up test of the final velocity rounding
+
+The updated noise replay adds directional_rounding to the paired
+convergence report over all retained modes and separately in the
+two bands above 16 h/Mpc. Job 1749701 predates the test.
+
+Let R be the signed difference of transfer-weighted convergences
+in one band. Set U = R / rms(R), with real FFT multiplicities.
+For each velocity component the map from normalized Fourier
+velocity to R multiplies by -i k_j G. The real gain G is the
+opposite transfer divided by the branch amplitude and velocity
+normalization, with a minus sign for LCDM. Transform i k_j G U
+back to real space with an unnormalized inverse FFT to obtain H.
+Set excluded modes to zero. Parseval gives
+
+    rms(R) = sum_{branch,j} mean(H_j e_j)
+           <= sum_{branch,j} mean(abs(H_j) b_j)
+
+if the entire residual comes from velocity rounding errors e_j
+bounded cell by cell by b_j. Use half the larger adjacent binary32
+spacing as b_j. Allow arbitrary correlations between components and
+between the two initial conditions. Each term on the right is an
+axis_bound. Their sum is the projected_bound in the residual units.
+The right side is attained along U by choosing e_j = sign(H_j) b_j
+in the relaxed symmetric error box. The resulting field need not
+reproduce the full vector R. A ratio above unity beyond numerical
+uncertainty excludes final rounding alone under the assumed transfer
+conventions. A smaller ratio leaves the cause open. The script keeps
+the six exponent grids in memory and writes no additional fields.

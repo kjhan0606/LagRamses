@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 import numpy as np
-from scipy.fft import rfftn
+from scipy.fft import irfftn, rfftn
 
 from qumond_parent_spectra import BOX, EDGES, N, correlations, lattice, modes, spline
 
@@ -82,6 +82,53 @@ def convergence_budget(states,white,k,w,ns,box):
         dict(k_h_Mpc=[a,b],**row((a<=k)&(k<b))) for a,b in zip(EDGES,EDGES[1:])])
 
 
+def directional_bound(residual, weights, mask, wave, gains, powers):
+    """Support of the real-space rounding box along a signed Fourier residual."""
+    n = mask.shape[0]
+    norm = float(np.sqrt(np.sum(weights*abs(residual)**2)))
+    if not np.isfinite(norm):
+        raise ValueError("Invalid velocity residual")
+    if norm==0:
+        return dict(status="zero_residual")
+    direction = residual/norm
+    grid = np.zeros(mask.shape,complex)
+    limits = {}
+    for branch,gain in gains.items():
+        limits[branch] = []
+        for axis,q in enumerate(wave):
+            # Adjoint of -i q times the real transfer multiplier. irfftn
+            # supplies the conjugate modes once, including the x=0 plane.
+            grid[mask] = 1j*q*gain*direction
+            dual = irfftn(grid,s=(n,)*3,norm="forward",workers=1)
+            np.abs(dual,out=dual)
+            np.ldexp(dual,powers[branch][axis],out=dual)
+            limits[branch].append(float(dual.mean()))
+            del dual
+    bound = sum(map(sum,limits.values()))
+    if not np.isfinite(bound) or bound<=0:
+        raise ValueError("Unresolved directional bound")
+    return dict(status="measured",residual_rms=norm,axis_bounds=limits,
+                projected_bound=bound,residual_over_projected_bound=norm/bound)
+
+
+def rounding_projection(states,mask,wave,k,w,powers,paired):
+    left,right = paired_convergence(states,k,w)
+    _,tq,fq,_ = states["qumond"]
+    _,tl,fl,_ = states["lcdm"]
+    gains = dict(qumond=tl/fq,lcdm=-tq/fl)
+    residual = left-right
+    del left,right
+    for row in [paired["retained"],*paired["bands"]]:
+        lo,hi = row.get("k_h_Mpc",(0.,np.inf))
+        if hi<=16:
+            continue
+        selected = np.where((k>=lo)&(k<hi),residual,0.)
+        check = directional_bound(selected,w,mask,wave,gains,powers)
+        row["directional_rounding"] = check
+        if check["status"]=="measured" and check["residual_over_projected_bound"] < row["pair_over_rounding"]*(1-1.e-10):
+            raise ArithmeticError("Directional bound violates global Cauchy limit")
+
+
 def verify_spectra(report,spectra):
     """Match an independent path which applies the target velocity conversion first."""
     for row,old in zip(report["paired_convergence"]["bands"],spectra["bands"],strict=True):
@@ -97,7 +144,7 @@ def run(archive,norm):
     white = noise(archive/"work_lcdm/wnoise_0008.bin",mask,N)
     if w.sum()!=(N-1)**3-1 or k.max()>=EDGES[-1]:
         raise ValueError("Incomplete mode support")
-    result,states = {},{}
+    result,states,powers = {},{},{}
     for branch,key in (("lcdm","lcdm"),("qumond","qumond_baryon_only_gr")):
         cfg = norm[key]
         path, = [archive/f for f in cfg["archive_sha256"] if f.endswith("transfer_out_z49.dat")]
@@ -107,15 +154,18 @@ def run(archive,norm):
         folder = archive/("ics_"+branch)/"level_008"
         vfact = cfg["music_vfact_km_s_per_Mpc_h"]
         fields = {}
+        powers[branch] = []
         divergence = np.zeros_like(white)
         vector_bound2 = 0.
         tt = spline(table,11,k)
         for name,expected in prediction(white,k,wave,spline(table,2,k),tt,
                                         cfg["music_pnorm"],norm["reference"]["n_s"],vfact,BOX):
-            actual,bound = modes(folder/name,mask,cfg["omega_m"],rounding=True)
+            power = np.empty((N,)*3,np.int16) if name.startswith("ic_velb") else None
+            actual,bound = modes(folder/name,mask,cfg["omega_m"],rounding=True,half_exponents=power)
             if name.startswith("ic_velb"):
                 divergence -= 1j*wave["xyz".index(name[-1])]*actual
                 vector_bound2 += bound**2
+                powers[branch].append(power)
             bands = []
             for lo,hi in zip(EDGES,EDGES[1:]):
                 take = (lo<=k)&(k<hi)
@@ -125,8 +175,10 @@ def run(archive,norm):
                                 retained=budget(actual,expected,w,bound),bands=bands)
         states[branch] = divergence,tt,np.sqrt(cfg["music_pnorm"])*vfact,np.sqrt(vector_bound2)
         result[branch] = dict(music_pnorm=cfg["music_pnorm"],music_vfact=vfact,fields=fields)
-    del actual,expected,wave,mask
+    del actual,expected,divergence,tt
     paired = convergence_budget(states,white,k,w,norm["reference"]["n_s"],BOX)
+    del white
+    rounding_projection(states,mask,wave,k,w,powers,paired)
     return dict(paired_convergence=paired,branches=result,mesh=N,box_Mpc_h=BOX,excluded="DC and Nyquist planes",
                 scope="Raw GR inputs. No fitted amplitude, phase shift, gravity solve or evolution.")
 

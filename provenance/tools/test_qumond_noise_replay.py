@@ -124,3 +124,57 @@ class AbsoluteReplay(unittest.TestCase):
         result["bands"][0]["relative_to_lcdm"] *= 2
         with self.assertRaises(AssertionError):
             replay.verify_spectra(dict(paired_convergence=result),old)
+
+    def test_directional_support_attained_and_stronger_than_global(self):
+        n = 8
+        mask,wave,k,w = spec.lattice(n,25.)
+        rng = np.random.default_rng(77)
+        # Include x=0 and nonzero x. Use full complex FFT for the independent replay.
+        residual = np.fft.fftn(rng.normal(size=(n,)*3))[:,:,:n//2+1][mask]/n**3
+        gains = dict(qumond=np.cos(3*k),lcdm=-np.sin(k))
+        powers = {key:rng.integers(-24,-17,(3,n,n,n),dtype=np.int16) for key in gains}
+        check = replay.directional_bound(residual,w,mask,wave,gains,powers)
+        full = np.zeros((n,)*3,complex)
+        full[:,:,:n//2+1][mask] = residual
+        full[:,:,n//2+1:] = full[(-np.arange(n))%n][:,(-np.arange(n))%n,n//2-1:0:-1].conj()
+        q = np.indices((n,)*3)[::-1]
+        q = np.fft.fftfreq(n,d=25/n)[q]*2*np.pi
+        radius = np.linalg.norm(q,axis=0)
+        aligned = np.zeros_like(residual)
+        for branch,gain in gains.items():
+            factor = np.cos(3*radius) if branch=="qumond" else -np.sin(radius)
+            for j,axis in enumerate(wave):
+                dual = np.fft.ifftn(1j*q[j]*factor*full).real
+                error = np.sign(dual)*np.exp2(powers[branch][j].astype(float))
+                aligned -= 1j*axis*gain*np.fft.fftn(error)[:,:,:n//2+1][mask]/n**3
+        measured = np.sum(w*(aligned*residual.conj()).real)/check["residual_rms"]
+        np.testing.assert_allclose(measured,check["projected_bound"],rtol=1.e-12)
+        global_limit = sum(np.max(k*abs(g))*np.sqrt(np.sum(np.exp2(2*powers[b].astype(float)))/n**3)
+                           for b,g in gains.items())
+        # A residual passing the global bound can still violate the cellwise bound.
+        self.assertLess(measured,global_limit)
+        trial = residual*(measured+global_limit)/(2*check["residual_rms"])
+        self.assertGreater(replay.directional_bound(trial,w,mask,wave,gains,powers)["residual_over_projected_bound"],1.)
+        self.assertEqual(replay.directional_bound(0*trial,w,mask,wave,gains,powers)["status"],"zero_residual")
+
+    def test_two_high_bands_and_retained_modes(self):
+        n = 8
+        mask,wave,k,w = spec.lattice(n,2*np.pi/10)
+        states,powers = {},{}
+        rng = np.random.default_rng(19)
+        for key in ("qumond","lcdm"):
+            power = np.full((3,n,n,n),-24,dtype=np.int16)
+            powers[key] = power
+            div = np.zeros(len(k),complex)
+            for axis in wave:
+                error = rng.uniform(-1,1,(n,)*3)*2**-24
+                div -= 1j*axis*np.fft.rfftn(error)[mask]/n**3
+            states[key] = div,np.ones(len(k)),1.,np.sqrt(3)*2**-24
+        with patch.object(replay,"EDGES",(0.,16.,32.,56.)):
+            paired = replay.convergence_budget(states,np.ones(len(k)),k,w,0.,2*np.pi)
+            replay.rounding_projection(states,mask,wave,k,w,powers,paired)
+        self.assertNotIn("directional_rounding",paired["bands"][0])
+        for row in [paired["retained"],*paired["bands"][1:]]:
+            ratio = row["directional_rounding"]["residual_over_projected_bound"]
+            self.assertGreater(ratio,row["pair_over_rounding"])
+            self.assertLessEqual(ratio,1.)

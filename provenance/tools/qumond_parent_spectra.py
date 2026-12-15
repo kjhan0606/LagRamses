@@ -26,7 +26,7 @@ def lattice(n, box):
     return mask,wave,np.sqrt(sum(v*v for v in wave)),np.where(ix==0,1.,2.)
 
 
-def modes(path, mask, omega, *, rounding=False):
+def modes(path, mask, omega, *, rounding=False, half_exponents=None):
     with ExitStack() as stack:
         stream, header, shape = open_field(stack,path)
         if shape != (N,N,N):
@@ -35,12 +35,18 @@ def modes(path, mask, omega, *, rounding=False):
             [BOX/.6736/N,0,0,0,.02,omega,1-omega,67.36,.0493017],rtol=2.e-6,atol=0)
         cube = np.empty(shape)
         bound2 = 0.
-        for plane in cube:
+        if half_exponents is not None and (not rounding or half_exponents.shape!=shape
+                                           or half_exponents.dtype!=np.int16):
+            raise ValueError("Expected int16 half-spacing exponent grid")
+        for index,plane in enumerate(cube):
             plane[:] = read_plane(stream,N*N,path).reshape(N,N)
             if rounding:
                 # Use the larger adjacent spacing at binade boundaries.
                 exponent = np.frexp(plane)[1]
-                half = np.ldexp(1.,np.where(plane==0,-150,np.maximum(exponent-25,-150)))
+                power = np.where(plane==0,-150,np.maximum(exponent-25,-150))
+                if half_exponents is not None:
+                    half_exponents[index] = power
+                half = np.ldexp(1.,power)
                 bound2 += np.sum(half**2)
     field = rfftn(cube,workers=1)[mask]/N**3
     return (field,float(np.sqrt(bound2/N**3))) if rounding else field
