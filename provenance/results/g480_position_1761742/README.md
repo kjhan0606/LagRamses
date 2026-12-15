@@ -1,0 +1,9 @@
+# Group 480 terminal position replay
+
+The [isolated build](../../tools/g480_position_build.sbatch) 1761729 at 2e0331ed starts from 9caad937. The [diagnostic](../../tools/g480_position_patch.py) emits five binary64 values per active particle at the final requested coarse census only. The first value is the ID, the second is 100 times the original particle mass level plus the current mesh level, and the remaining three are positions in box units. It does not record velocities and cannot serve as a restart file.
+
+Grammar 1761742 at aa66e8f5 replays the [continuous two-step control](../g480_id_pair_1761061/README.md) with identical effective inputs. The [audit](../../tools/g480_position.py) compares the two mass censuses, the exact solver stopping records and the particle values in ID order within each of eight ranks. The ID union must be complete without duplicates. The eight tables contain 1,218,620,520 bytes. The original run at /gpfs/kjhan/RAR_QUMOND/runs/g480_position_1761742 retains the catalogue and log. No scheduled snapshots or backups enter the test.
+
+The [report](report.json) confirms exact agreement for 30,465,513 particle positions, IDs and both level labels. Of 17 multigrid solves, 15 stopped on the absolute criterion alone. The largest reported relative residual was 5.50 × 10⁻⁶ and the maximum iteration count was 16. This verifies identical diagnostic output while preserving the [known relative-tolerance limitation](../g480_mg_restart_1761041/README.md). It does not certify restart equivalence, force accuracy or late-time contamination. Validate the ID mapping and mass census again for any subsequent run.
+
+Check retained files with `sha256sum -c --ignore-missing artifacts.sha256 inputs.sha256`. The inputs manifest also references the original control manifest.

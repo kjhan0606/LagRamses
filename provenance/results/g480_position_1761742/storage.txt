@@ -1,0 +1,1 @@
+Group 480 2-step DMO position replay, noutput=1 aout=1.1 tout=1d100 foutput=fbackup=1000000000. No snapshots or backups. 1218620520 bytes in 8 position tables. 3 GiB allowance. free_bytes=189283134603264 /gpfs/kjhan/RAR_QUMOND/runs/g480_position_1761742/effective.nml
