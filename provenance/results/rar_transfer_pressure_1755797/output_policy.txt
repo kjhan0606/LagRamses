@@ -1,0 +1,2 @@
+Static disc analysis. Archived Iorio circular speeds and pilot fields. No dumps or backups.
+free_bytes=192483371778048
