@@ -81,15 +81,16 @@ def evaluate(name,step):
                 for a,b in zip(refs[:-1],refs[1:])])
 
 
-# Cross-check both operators on an asymmetric uniform source before reading AMR.
-n=8
-cells=np.indices((n,n,n)).reshape(3,-1).T
-rows=np.zeros((n**3,13))
-rows[:,1]=3
-rows[:,2:5]=(cells+.5)/n
-rows[:,5]=1/n
-rows[:,6]=np.random.default_rng(434).uniform(.1,3.,len(rows))
-np.testing.assert_allclose(project(rows,n,.03,3.26),solver(rows,.03,3.26)(rows[:,6])[0],
-                           atol=1.e-12,rtol=1.e-10)
-print(json.dumps({name:[evaluate(name,k) for k in range(3)] for name in ("off","on")},
-                 indent=2,allow_nan=False))
+if __name__=="__main__":
+    # Cross-check both operators on an asymmetric uniform source before reading AMR.
+    n=8
+    cells=np.indices((n,n,n)).reshape(3,-1).T
+    rows=np.zeros((n**3,13))
+    rows[:,1]=3
+    rows[:,2:5]=(cells+.5)/n
+    rows[:,5]=1/n
+    rows[:,6]=np.random.default_rng(434).uniform(.1,3.,len(rows))
+    np.testing.assert_allclose(project(rows,n,.03,3.26),solver(rows,.03,3.26)(rows[:,6])[0],
+                               atol=1.e-12,rtol=1.e-10)
+    print(json.dumps({name:[evaluate(name,k) for k in range(3)] for name in ("off","on")},
+                     indent=2,allow_nan=False))
