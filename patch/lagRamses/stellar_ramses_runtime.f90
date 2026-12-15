@@ -80,6 +80,12 @@ module stellar_ramses_runtime
   implicit none
   private
 
+#ifdef RAR_POPIII
+#if defined(SNRT) || defined(DUST_LIVE) || defined(STELLAR_RADIOACTIVE) || defined(USE_CUDA)
+#error RAR_POPIII requires a CPU thermal-only build
+#endif
+#include "rar_popiii_data.inc"
+#endif
   real(stellar_dp), parameter :: source_tolerance = 1.0d-10
   integer, parameter :: phase0_mass_bins = 64
   integer, parameter :: n_stellar_feedback_locks = 4096
@@ -108,6 +114,9 @@ module stellar_ramses_runtime
 
 contains
 
+#ifdef RAR_POPIII
+#include "rar_popiii.inc"
+#endif
   subroutine phase0_initialize(ierr)
     integer, intent(out) :: ierr
     integer :: map_ierr, element
@@ -662,6 +671,7 @@ contains
   subroutine deposit_one_star(ilevel, parent_grid, ipart, ierr)
     integer, intent(in) :: ilevel, parent_grid, ipart
     integer, intent(out) :: ierr
+    logical :: apply_ia
     type(stellar_population_t) :: population
     type(stellar_source_t) :: source
     type(stellar_population_ledger_t) :: population_ledger
@@ -775,10 +785,22 @@ contains
        return
     end if
 
+    apply_ia=enable_snia
+#ifdef RAR_POPIII
+    if(population%birth_metallicity==0d0)then
+       apply_ia=.false.
+       source_ierr=5
+       if(enable_snii.and.all(active_element).and.rar_adaptive_birth.and.nrestart==0.and..not.cr_enabled) &
+            call p3_source(population%initial_mass,previous_age_gyr,age_gyr,source,population_ledger,source_ierr)
+    else
+#endif
     call compute_stellar_source_increment(yield_table, population, &
          previous_age_gyr, age_gyr, configured_channel_mass_min, &
          configured_channel_mass_max, &
          phase0_mass_bins, source, source_ierr, population_ledger)
+#ifdef RAR_POPIII
+    endif
+#endif
     if (source_ierr /= 0) then
        ierr = 50 + source_ierr
        if (myid == 1) write(*,*) 'Phase 0 source evaluation failed: ', source_ierr
@@ -852,7 +874,7 @@ contains
        return
     end if
     prior_snia_returned_code = max(0.0d0, prior_snia_returned_code)
-    if (.not. enable_snia .and. prior_snia_returned_code > &
+    if (.not. apply_ia .and. prior_snia_returned_code > &
          source_tolerance * particle_mass_scale) then
        ierr = 74
        if (myid == 1) write(*,*) &
@@ -906,7 +928,7 @@ contains
     snia_budget%momentum = 0.0d0
     snia_budget%ejected_mass = 0.0d0
     snia_budget%net_yield = 0.0d0
-    if (enable_snia) then
+    if (apply_ia) then
        if (.not. snia_runtime_contract_initialized) then
           ierr = 75
           call progress_abort(progress, progress_ierr)
@@ -1009,7 +1031,7 @@ contains
 
     ledger_remaining_code = (population_ledger%living_mass + &
          population_ledger%remnant_mass) / scale_mass
-    if (enable_snia) then
+    if (apply_ia) then
        if (snia_population%mass_accounting == snia_accounting_effective_ssp) &
             ledger_remaining_code = effective_remaining_code+prior_snia_returned_code
     endif
@@ -1050,7 +1072,7 @@ contains
     end if
 
     snia_delta = 0.0d0
-    if (enable_snia) then
+    if (apply_ia) then
        do element = 1, n_stellar_elements
           snia_element_var(element) = runtime_field_map%element_index(element)
        end do
@@ -1075,7 +1097,7 @@ contains
 
     staged_delta = generic_delta + snia_delta
     cr_energy=0;cr_snia_energy=0
-    if(enable_snia)cr_snia_energy=snia_budget%energy*snia_coupling%thermal_fraction
+    if(apply_ia)cr_snia_energy=snia_budget%energy*snia_coupling%thermal_fraction
     if(cr_enabled)then
        call cr_source_partition(source%channel_energy(channel_snii)+source%channel_energy(channel_pisn), &
             cr_snia_energy,cr_energy,snia_bridge_ierr)
@@ -1260,6 +1282,11 @@ contains
     call get_environment_variable('RAR_STELLAR_COMMIT_LEDGER', accounting_switch, status=accounting_status)
     if (accounting_status == 0 .and. trim(accounting_switch) == '1') then
 !$omp critical(rar_stellar_commit_output)
+#ifdef RAR_POPIII
+       if(population%birth_metallicity==0d0)write(*,*) 'RAR_POPIII_V1',myid,ilevel,ipart,target_cell, &
+            age_code,previous_age_gyr,age_gyr,population%initial_mass,source%returned_mass,source%energy, &
+            population_ledger%living_mass,population_ledger%remnant_mass
+#endif
        write(*,*) 'RAR_STELLAR_COMMIT_V1', myid, ilevel, ipart, target_cell, &
             age_code, volume, particle_mass_before_code-mp_after, &
             scale_mass, scale_momentum, scale_energy, &
@@ -1268,7 +1295,7 @@ contains
           ! Gross source masses are in solar masses; compare with measured
           ! extensive gas changes in code mass using the recorded conversion.
           ledger_remaining_code = source%ejected_mass(element)/scale_mass
-          if(enable_snia)ledger_remaining_code = ledger_remaining_code + &
+          if(apply_ia)ledger_remaining_code = ledger_remaining_code + &
                snia_budget%ejected_mass(element)/scale_mass
           write(*,*) 'RAR_STELLAR_ELEMENT_V1', myid, ilevel, ipart, target_cell, &
                age_code, element, runtime_field_map%element_index(element), &

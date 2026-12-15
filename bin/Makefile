@@ -380,6 +380,9 @@ ATON_OBJ = observe.o init_radiation.o rad_init.o rad_boundary.o rad_stars.o rad_
 
 # Phase 0 Fortran-native stellar enrichment modules.
 PHASE0_STELLAR_ENRICHMENT ?= 1
+ifeq ($(RAR_POPIII),1)
+  FFLAGS += -DRAR_POPIII
+endif
 ifeq ($(RADIOACTIVE),1)
   ifneq ($(PHASE0_STELLAR_ENRICHMENT),1)
     $(error RADIOACTIVE=1 requires PHASE0_STELLAR_ENRICHMENT=1)
@@ -777,6 +780,9 @@ stellar_cell_deposition.o: stellar_enrichment_config.o stellar_enrichment_contra
 stellar_ramses_field_map.o: stellar_enrichment_config.o
 stellar_ramses_bridge.o: stellar_enrichment_config.o stellar_enrichment_contract.o stellar_snia_physical_contract.o stellar_snia_cell_deposition.o stellar_ramses_field_map.o
 stellar_ramses_mapped_bridge.o: stellar_enrichment_config.o stellar_enrichment_contract.o stellar_ramses_field_map.o
+ifeq ($(RAR_POPIII),1)
+stellar_ramses_runtime.o: $(PATCH)/rar_popiii.inc $(PATCH)/rar_popiii_data.inc
+endif
 stellar_ramses_runtime.o: amr_commons.kjhan.o pm_commons.o hydro_commons.o stellar_enrichment_config.o stellar_enrichment_contract.o stellar_native_units.o stellar_progress_contract.o stellar_snia_runtime_accounting.o stellar_yield_tables.o stellar_yield_backend.o stellar_yield_audit.o stellar_enrichment_driver.o stellar_population_ledger.o stellar_snia_population_contract.o stellar_snia_physical_contract.o stellar_snia_cell_deposition.o stellar_ramses_field_map.o stellar_ramses_bridge.o
 feedback.kjhan3.o: stellar_ramses_runtime.o
 init_part.o backup_hdf5.o restore_hdf5.o: stellar_ramses_runtime.o

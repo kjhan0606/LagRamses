@@ -19,8 +19,10 @@ revision=${1:?Pass the full runner revision}
 phase=0
 cic=0
 tree=0
+popiii=0
 adaptive=0
 if [[ $# == 2 && $2 == --adaptive ]]; then adaptive=1; source_revision=$revision
+elif [[ $# == 2 && $2 == --popiii ]]; then adaptive=1; popiii=1; source_revision=$revision
 elif [[ $# == 2 && $2 == --tree ]]; then phase=1; cic=1; tree=1
 elif [[ $# == 2 && $2 == --cic ]]; then phase=1; cic=1
 elif [[ $# == 2 && $2 == --phase ]]; then phase=1
@@ -74,6 +76,14 @@ export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIB
 helpers='dust_pah_atomization.o dust_pah_hydrogen.o dust_pah_live_model.o dust_pah_radiation.o dust_stochastic.o snrt_dust_contract.o snrt_dust_ir.o snrt_moving_scatter.o'
 args=(NVECTOR=32 HDF5=1 USE_FFTW=1 USE_CUDA=0 SNRT=0 PHASE0_STELLAR_ENRICHMENT=1 "SNRT_MODOBJ=$helpers")
 printf '%s\n' "${args[@]}" > build_options.txt
+if ((popiii)); then
+    echo popiii=1 >> revisions.txt
+    src=/gpfs/kjhan/LRD_JWST/external/g2_candidates/heger_woosley2010_popiii/table8.dat.gz
+    OPENBLAS_NUM_THREADS=1 /home/kjhan/miniconda3/bin/python -EB source/provenance/tools/rar_popiii_embed.py "$src" source/patch/lagRamses/rar_popiii_data.inc
+    sha256sum source/patch/lagRamses/rar_popiii{,_data}.inc source/provenance/tools/rar_popiii{,_embed}.py >> physics_sources.sha256
+    args+=(RAR_POPIII=1)
+    echo RAR_POPIII=1 >> build_options.txt
+fi
 make -C source/bin -j1 "${args[@]}" > make.log 2>&1
 files=(lagRamses/{amr_parameters.jaehyun,read_hydro_params,init_flow_fine,init_part,amr_step.jaehyun,star_formation.kjhan,sink_particle.kjhan,stellar_ramses_runtime,feedback.kjhan3,agn_feedback_deposition} cuRamses/{diag_eint,cooling_fine.kjhan})
 if ((cic)); then files+=(cuRamses/{move,synchro}_fine.kjhan); fi
@@ -89,6 +99,9 @@ for unit in "${files[@]}"; do
 done
 cp source/bin/ramses_final3d .
 test -x ramses_final3d
+if ((popiii)); then
+    grep -aFq RAR_POPIII_V1 ramses_final3d
+fi
 if ((phase)); then
     grep -aFq RAR_G434_PHASE_V1 ramses_final3d
     sha256sum phase.patch >> physics_sources.sha256
