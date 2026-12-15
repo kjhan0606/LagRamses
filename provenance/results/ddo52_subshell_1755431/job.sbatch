@@ -1,0 +1,44 @@
+#!/bin/bash
+#SBATCH --job-name=rar-d52-sub
+#SBATCH --partition=normal
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=2G
+#SBATCH --time=00:05:00
+#SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/ddo52_subshell_%j.out
+#SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/ddo52_subshell_%j.err
+set -Eeuo pipefail
+umask 077
+repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
+base=/gpfs/kjhan/RAR_QUMOND/analysis
+rev=${1:?Pass the full revision}
+test "$(git -C "$repo" rev-parse --verify "$rev^{commit}")" = "$rev"
+cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/ddo52_subshell.sbatch")
+free=$(df -B1 --output=avail "$base" | tail -1)
+test "$free" -gt 2147483648
+root=$base/ddo52_subshell_${SLURM_JOB_ID:?}
+mkdir "$root"
+cd "$root"
+trap 'touch FAILED' ERR
+echo "$rev" > revision.txt
+printf '%s\n' 'Static finite halo density reconstruction. No observed velocity data, dumps, or backups.' "free_bytes=$free" > output_policy.txt
+cp "$0" job.sbatch
+git -C "$repo" archive "$rev" provenance/tools provenance/results/ddo52_disc_map_20261203 provenance/results/ddo52_stellar_source_20261203/summary.json provenance/results/ddo52_mean_response_1753906/radial.csv provenance/results/ddo133_support_1754018 provenance/results/ddo133_gradient_1754035 provenance/results/ddo133_domain_1754053 provenance/results/ddo133_tracer_1754110 provenance/results/ddo133_faces_1754164 provenance/results/ddo133_public_inputs provenance/results/ddo133_light_1753075 provenance/results/ddo133_baryons_1674140 | tar -xf -
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+if type module >/dev/null 2>&1; then module purge; fi
+py=/home/kjhan/miniconda3/bin/python
+checkdir() {
+    local parent="$1" signature="$2" pinned="$3"
+    grep -Fxq "$signature" "$parent/COMPLETE"
+    grep -Fxq "$pinned" "$parent/revision.txt"
+    (cd "$parent"; sha256sum -c --status artifacts.sha256)
+    sha256sum "$parent/artifacts.sha256" >> parents.sha256
+}
+checkdir "$base/ddo52_contrast_bound_1755402" DDO52_CONTRAST_BOUND_COMPLETE 87056f3e7da0a30fa148f2700be74ffad71d577e
+sha256sum provenance/results/ddo52_stellar_source_20261203/summary.json >> parents.sha256
+sha256sum -c --status parents.sha256
+srun --ntasks=1 --cpus-per-task=1 env -u LD_LIBRARY_PATH "$py" -B provenance/tools/ddo52_subshell.py "$base" products
+sha256sum -c --status parents.sha256
+sha256sum revision.txt output_policy.txt job.sbatch parents.sha256 products/* > artifacts.sha256
+sha256sum -c --status artifacts.sha256
+echo DDO52_SUBSHELL_COMPLETE > COMPLETE
