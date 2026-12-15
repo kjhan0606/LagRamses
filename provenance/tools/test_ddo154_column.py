@@ -323,6 +323,15 @@ class CommonDriftTest(unittest.TestCase):
                               pressure_paths=influence(r,models,obs)))
         result, = joint_pressure(group,obs,r,synthetic_weights(r))
         json.dumps(result,allow_nan=False)
+        mix = result["covariance_mixture"]
+        self.assertEqual(mix["covariance_endpoints"],["independent","correlated"])
+        for name,degree in (("bends",1),("shape",5),("other_shape",7)):
+            self.assertEqual(mix[name]["degree"],degree)
+            for bound in ("necessary","sufficient"):
+                np.testing.assert_allclose(mix[name]["qumond"][bound]["bounds"],[.5,1.],atol=1.e-6)
+                np.testing.assert_allclose(mix[name]["nfw"][bound]["bounds"],[0.,.5],atol=1.e-6)
+        self.assertEqual(mix["bends"]["qumond"]["sufficient"],mix["bends"]["qumond"]["necessary"])
+        np.testing.assert_allclose(mix["bends"]["endpoint_crossings"],.5,atol=1.e-9)
         scan = result["restore_rotation"]
         self.assertEqual(scan["corrected_ordering"],"qumond")
         windows = scan["windows"]
@@ -348,8 +357,13 @@ class CommonDriftTest(unittest.TestCase):
         cov = {"a":np.eye(7).tolist(),"b":(np.eye(7)+.1).tolist()}
         obs = {k:dict(speed_kms=v.tolist(),cov_dex2=cov)
                for k,v in (("rotation_fixed_cov",n),("circular",q))}
+        def bend(v,o,label):
+            w = synthetic_weights(r)
+            y = w @ (2*np.log10(np.asarray(o["speed_kms"])/v))
+            return np.linalg.norm(np.linalg.solve(np.linalg.cholesky(w@cov[label]@w.T),y))
         scores = {k:{"halo":{label:dict(free_scale=dict(qumond=distances(q,o)[label],
-                     nominal_nfw=distances(n,o)[label])) for label in cov}} for k,o in obs.items()}
+                     nominal_nfw=distances(n,o)[label]),bends=dict(qumond=bend(q,o,label),
+                     nominal_nfw=bend(n,o,label))) for label in cov}} for k,o in obs.items()}
         grids = [(64,256),(64,512),(64,1024),(128,1024)]
         profile = dict(weights=synthetic_weights(r),observations=obs,scored_indices=list(range(7)),settings=[
             dict(height_kpc=h,box_kpc=box,mesh=mesh,baryon_kms=b,qumond_kms=q,scores=scores)
@@ -358,9 +372,66 @@ class CommonDriftTest(unittest.TestCase):
         with patch("ddo154_column.halo_v2",return_value=np.full((7,1),100.)):
             out = archived_pressure(r,profile,anchors,grids)
             self.assertEqual(len(out["joint_pressure"]),2)
+            scores["rotation_fixed_cov"]["halo"]["b"]["bends"]["nominal_nfw"] += .01
+            with self.assertRaises(AssertionError):
+                archived_pressure(r,profile,anchors,grids)
+            scores["rotation_fixed_cov"]["halo"]["b"]["bends"]["nominal_nfw"] -= .01
             scores["circular"]["halo"]["a"]["free_scale"]["qumond"] += .01
             with self.assertRaises(AssertionError):
                 archived_pressure(r,profile,anchors,grids)
+
+
+class MixtureTest(unittest.TestCase):
+    def test_interior_reversal_in_shape(self):
+        from ddo154_mixture import grid_curves, subdivide
+        u,v,z = np.diff(np.eye(7),axis=0)[::2]/np.sqrt(2.)
+        cov = [np.eye(7),np.eye(7)+9*np.outer(u,u)-.9*np.outer(v,v)]
+        observed = np.ones(7)
+        q = 10**(np.sqrt(.6)*z/2)
+        n = 10**((u+np.sqrt(.1)*v)/2)
+        result = grid_curves([u,v],cov,observed,observed,q,n)
+        # Shape gap = 1/(1+9t) + .1/(1-.9t) - .6. Both endpoints
+        # are positive, yet the midpoint has the opposite ordering.
+        self.assertTrue(np.all(result["shape"][[0,-1]]>0))
+        halves = subdivide([result["shape"]],1)[0]
+        self.assertTrue(np.all(halves[0,-1]<0))
+        np.testing.assert_allclose(halves[0,-1],halves[1,0])
+        self.assertTrue(np.all(result["bends"]>0))
+        self.assertTrue(np.all(result["other_shape"]<0))
+        with self.assertRaises(ValueError):
+            grid_curves([u,u],cov,observed,observed,q,n)
+        with self.assertRaises(ValueError):
+            grid_curves([u,v],[cov[0],-cov[1]],observed,observed,q,n)
+
+    def test_mixed_covariance_and_partial_pressure(self):
+        from math import comb
+        from ddo154_mixture import grid_curves, subdivide
+        rng = np.random.default_rng(493)
+        a = rng.normal(size=(2,7,7))
+        cov = a @ a.transpose(0,2,1)+np.eye(7)
+        vr,vc,q,n = rng.uniform(10,40,(4,7))
+        w = synthetic_weights(np.arange(1.,8.))
+        curves = grid_curves(w,cov,vr,vc,q,n)
+        for t,f in ((.013,.284),(.487,.03),(.742,.99)):
+            c = (1-t)*cov[0]+t*cov[1]
+            v = vr*(vc/vr)**f
+            den,gap = {},{}
+            for name,rows in (("shape",np.diff(np.eye(7),axis=0)),("bends",w)):
+                def loss(model):
+                    y = rows @ (2*np.log10(v/model))
+                    return y @ np.linalg.solve(rows@c@rows.T,y)
+                gap[name] = loss(n)-loss(q)
+                den[name] = np.linalg.det(rows@c@rows.T)/np.linalg.det(rows@cov[0]@rows.T)
+            gap["other_shape"] = gap["shape"]-gap["bends"]
+            den["other_shape"] = den["shape"]*den["bends"]
+            for key,curve in curves.items():
+                pieces = subdivide([curve],3)[0]
+                index = int(t*8)
+                x = t*8-index
+                d = len(curve)-1
+                coeff = pieces[index] @ [1-f,f]
+                value = sum(comb(d,i)*(1-x)**(d-i)*x**i*y for i,y in enumerate(coeff))
+                self.assertAlmostEqual(value/den[key],gap[key],places=11)
 
 
 class PressureComponentTest(unittest.TestCase):

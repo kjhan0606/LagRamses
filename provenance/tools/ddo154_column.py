@@ -387,6 +387,62 @@ def shared_log_interval(start, end, tol):
                 limiting_rows=[left,right])
 
 
+def mixture_windows(tags, components, weights, obs, qs, ns):
+    """Bracket common log-pressure fractions valid across all grids and covariance mixtures."""
+    from ddo154_mixture import grid_curves, subdivide
+    labels = list(obs["circular"]["cov_dex2"])
+    if len(labels)!=2:
+        raise ValueError("Expected two covariance endpoints")
+    cov = [obs["circular"]["cov_dex2"][k] for k in labels]
+    for label,c in zip(labels,cov):
+        np.testing.assert_array_equal(obs["rotation_fixed_cov"]["cov_dex2"][label],c)
+    vr,vc = (obs[k]["speed_kms"] for k in ("rotation_fixed_cov","circular"))
+    grids = sorted({(box,mesh) for box,mesh,_ in tags})
+    lookup = {tuple(tag):i for i,tag in enumerate(tags)}
+    if len(grids)!=4 or set(lookup)!={(b,m,k) for b,m in grids for k in labels}:
+        raise ValueError("Missing paired covariance endpoints")
+    curves = []
+    for box,mesh in grids:
+        i,j = (lookup[box,mesh,k] for k in labels)
+        for speeds in (qs,ns):
+            np.testing.assert_array_equal(speeds[i],speeds[j])
+        grid = grid_curves(weights,cov,vr,vc,qs[i],ns[i])
+        # Covariance zero has unit determinant ratio. At endpoint one the
+        # positive determinant rescales the gap, preserving the tie fraction.
+        for name,rows in (("shape",np.diff(np.eye(7),axis=0)),("bends",np.asarray(weights))):
+            det = [np.linalg.det(rows @ np.asarray(c) @ rows.T) for c in cov]
+            for idx,end in ((i,0),(j,-1)):
+                expected = [sum(part[k] for key,part in components[idx].items()
+                                if name=="shape" or key=="bends") for k in ("rotation_gap2","circular_gap2")]
+                np.testing.assert_allclose(grid[name][end]*det[0]/det[end],expected,rtol=1.e-8,atol=1.e-9)
+        curves.append(grid)
+    tol = 1.e-10
+    result = dict(grids=grids,covariance_endpoints=labels,numerator_tolerance=tol)
+    for metric in curves[0]:
+        # The bend numerator is linear in mixture weight. No subdivision
+        # is needed. For higher degrees, endpoints alone give an outer bound.
+        depth = 0 if metric=="bends" else 6
+        coeff = np.stack([grid[metric] for grid in curves])
+        parts = subdivide(coeff,depth)
+        out = dict(degree=coeff.shape[1]-1,segments=2**depth,coefficients=coeff.tolist())
+        if metric=="bends":
+            # An endpoint tie is not a strict reversal. Near-zero cases
+            # remain visible in coefficients even when no crossing is reported.
+            out["endpoint_crossings"] = [[float(a/(a-b)) if min(a,b)<-tol and max(a,b)>tol
+                                          else None for a,b in row] for row in coeff]
+        for sign,model in ((1,"qumond"),(-1,"nfw")):
+            def region(values):
+                a,b = (sign*values.reshape(-1,2)).T
+                interval = shared_log_interval(a,b,tol)
+                if interval is not None:
+                    interval["limiting_rows"] = [None if k is None else
+                        list(map(int,np.unravel_index(k,values.shape[:-1]))) for k in interval["limiting_rows"]]
+                return interval
+            out[model] = dict(sufficient=region(parts),necessary=region(parts[:,:,[0,-1],:]))
+        result[metric] = out
+    return result
+
+
 def pressure_windows(r, base, terms, vr, vc, qs, ns, labels, covariance):
     """Restore rotation speeds on each contiguous interval without removing data."""
     r = np.asarray(r, float)
@@ -468,6 +524,7 @@ def joint_pressure(group,obs,r,weights):
         components = [shape_components(r,weights,obs["circular"]["cov_dex2"][label],q,n,vr,vc)
                       for q,n,label in zip(qs,ns,labels)]
         record["components"] = components
+        record["covariance_mixture"] = mixture_windows(tags,components,weights,obs,qs,ns)
         record["restore_rotation"] = pressure_windows(
             r,np.asarray(b),m,vr,vc,qs,ns,labels,obs["circular"]["cov_dex2"])
         for name,expected in (("rotation_gap2",b),("change_by_ring",m)):
@@ -508,10 +565,15 @@ def archived_pressure(r,profile,anchors,grids):
                 scores = {key:distances(v,obs[key]) for key in ("rotation_fixed_cov","circular")}
                 for key,variants in scores.items():
                     for label,value in variants.items():
+                        w = np.asarray(profile["weights"],float)
+                        residual = w @ (2*np.log10(np.asarray(obs[key]["speed_kms"])/v))
+                        c = w @ np.asarray(obs[key]["cov_dex2"][label]) @ w.T
+                        bend = np.sqrt(residual @ np.linalg.solve(c,residual))
                         for anchor in (anchors if model=="qumond" else [model]):
-                            expected = old["scores"][key][anchor][label]["free_scale"]
-                            target = expected["qumond" if model=="qumond" else "nominal_nfw"]
-                            np.testing.assert_allclose(value,target,rtol=1.e-8,atol=1.e-9)
+                            expected = old["scores"][key][anchor][label]
+                            metric = "qumond" if model=="qumond" else "nominal_nfw"
+                            np.testing.assert_allclose([value,bend],
+                                [expected["free_scale"][metric],expected["bends"][metric]],rtol=1.e-8,atol=1.e-9)
                 models[model] = dict(midplane_median=dict(speed_kms=v.tolist(),shape_distance=scores))
             group.append(dict(height_kpc=h,box_kpc=box,mesh=mesh,radial=models,
                               pressure_paths=influence(r,models,obs)))

@@ -1903,6 +1903,71 @@ with covariance W C Wᵀ. The optimized profiles target the full shape
 ordering, so their component values describe that same shared profile.
 They do not optimize the bend ordering or assign independent probabilities.
 
+### DDO 154 bend ordering under correlated errors and partial pressure support
+
+The two original contrasts span a two-dimensional space on seven
+rings. For each nominal halo define B as the squared NFW distance
+minus the squared QUMOND distance in the two contrasts. Interpolate
+the log accelerations as y + x δ from rotation (x = 0) to circular
+speeds (x = 1). Keep one fraction x at every ring. Use the circular
+covariances throughout, with Σ(t) = (1 − t) Σ₀ + t Σ₁ between the
+diagonal and exponential cases. The projected matrix C(t) = W Σ(t) Wᵀ
+is positive definite. The common quadratic term in the data cancels.
+Each entry of adj C(t) is affine in t. Hence det C(t) times B(x,t)
+is affine in each variable separately. Equal strict signs at both
+covariance endpoints give the same sign at every intermediate t for
+fixed x. The argument requires two contrasts and fixed predictions.
+Interpolating distances directly would give a different result.
+
+For the SPARC nominal halo at h = 0.65 kpc, the [archived distances](results/ddo154_force_grid_1749741/summary.csv)
+give the following x at equal bend distance. Use the bends rows for
+rotation_fixed_cov and circular. At each covariance endpoint take
+B(0) / [B(0) − B(1)] after squaring the two distances separately.
+
+| Box (kpc) | Cells per side | Independent errors | Exponential errors |
+| ---: | ---: | ---: | ---: |
+| 64 | 256 | 0.71977 | 0.49477 |
+| 64 | 512 | 0.75056 | 0.54655 |
+| 64 | 1024 | 0.84862 | 0.61878 |
+| 128 | 1024 | 0.70533 | 0.50250 |
+
+Every row favours NFW at x = 0 and QUMOND at x = 1. Below the
+smallest crossing all four grids and every mixture favour NFW.
+Above the largest crossing all favour QUMOND. At h = 0.20 kpc both
+nominal haloes give smaller bend distances for all x and t on all
+four grids. The interpolation describes sensitivity to the published
+correction. The fraction x does not measure a gas pressure fraction.
+
+The [covariance calculation](tools/ddo154_mixture.py) also treats
+the six shape coordinates and the four remaining coordinates after
+orthogonal removal of the bends. The --pressure-only runner checks
+both archived shape and bend distances before analysing the
+covariance mixtures. No new field solve is needed. The calculations
+below for the higher ranks remain to be run on the galaxy.
+
+For projected covariance endpoints C₀ and C₁, whiten by C₀ and
+diagonalize the whitened C₁ with eigenvalues μᵢ. Each squared distance
+difference becomes a sum of terms with denominators 1 − t + t μᵢ.
+Multiplication by the product of all denominators gives a polynomial
+of degree at most rank minus one. Subtract the bend gap from the
+shape gap over the common positive denominator to get degree at most
+seven for the remaining shape coordinates. The coefficients are
+affine in x. Direct solves check the signed gaps at t = 0, 1/2, and 1.
+
+In covariance_mixture, coefficients follow the grids order and then
+Bernstein index, with the two x endpoints in the last dimension.
+The reported intervals require signed numerators above 1e−10 after
+scaling each determinant by the determinant at t = 0. For the higher
+ranks, subdivide [0,1] into 64 segments. All Bernstein coefficients
+above the margin suffice for strict preference. The segment endpoints
+alone give necessary conditions. Limiting indices identify the grid,
+segment, and coefficient within the tested set, all counted from zero.
+An empty sufficient interval with a nonempty necessary interval leaves
+the result unresolved. For the bends a single segment is exact.
+The endpoint_crossings array reports strict reversals only, using
+the unshifted numerator for the tie. No probability follows from
+the intervals or the choice of covariance mixture.
+
 ### One halo for the absolute profile and the two observed bends
 
 The --joint-halo option of ddo154_vertical.sbatch uses the archived

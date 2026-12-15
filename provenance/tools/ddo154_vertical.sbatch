@@ -45,6 +45,7 @@ if [[ $# == 1 && ( $1 == --joint-halo || $1 == --pressure-only || $1 == --column
         git -C "$repo" show "$revision:provenance/tools/ddo154_log_bends.py" > ddo154_log_bends.py
     fi
     git -C "$repo" show "$revision:provenance/tools/ddo154_column.py" > ddo154_column.py
+    git -C "$repo" show "$revision:provenance/tools/ddo154_mixture.py" > ddo154_mixture.py
     git -C "$repo" show "$revision:provenance/results/ddo154_force_grid_1749741/profile.json" > inputs/profile.json
 else
     test "$#" -eq 0
