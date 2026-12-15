@@ -76,7 +76,9 @@ def inspect(prior):
     Path('checkpoint.json').write_text(json.dumps(data,indent=2)+'\n')
 
 
-def replay():
+def replay(diagnostics=False):
+    assert not diagnostics or tight
+    assert Path('effective.nml').read_text()==configuration(False)
     assert Path('resume/effective.nml').read_text()==configuration(True)
     log = Path('resume/run.log').read_text()
     for marker in ('HDF5 PART backup files read completed','Restarting at t=','Run completed',
@@ -103,13 +105,17 @@ def replay():
             return [(int(k),float(v)) for k,v in pairs]
         left = fine(original.split('HDF5 output done.',1)[1])
         right = fine(log)
-        assert len(left)==len(right)>0 and all(0<=v<=1e-6 for _,v in left+right)
+        assert len(left)==len(right)>0 and all(np.isfinite(v) and v>=0 for _,v in left+right)
         delta = np.array(deltas)
         assert not np.any(delta.sum(axis=0))
         result.update(epsilon=1e-6, continuous_l11=left, resumed_l11=right,
+                      relative_pass=all(v<=1e-6 for _,v in left+right),
                       minimum_reassignments=int(abs(delta).sum()//2))
+    result['strict_pass'] = (not np.any(deltas) and result['reference']==result['restart']
+                             and result.get('relative_pass',True))
     Path('replay.json').write_text(json.dumps(result,indent=2,allow_nan=False)+'\n')
-    assert not np.any(deltas) and result['reference']==result['restart'],result
+    if not diagnostics:
+        assert result['strict_pass'],result
 
 
 if __name__=='__main__':
