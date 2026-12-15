@@ -9,11 +9,28 @@ from astropy.coordinates import SkyCoord
 from astropy.wcs import WCS
 from scipy.signal import fftconvolve
 
-src, out = map(Path, sys.argv[1:])
+src, out = map(Path, sys.argv[1:3])
 out.mkdir()
 radii = np.array([1.24, 2.06, 2.89])
 scale = 4250 * np.deg2rad(1/3600)
 centres = dict(sparc=(198.6166561, 45.9197619), little=(198.6133333, 45.9294444))
+if len(sys.argv) == 4:
+    with Path(sys.argv[3]).open() as stream:
+        light = list(csv.DictReader(stream))
+    assert len(light) == 36
+    centres = {}
+    for method in ('moment','rotation'):
+        xy = np.array([[float(d['ra']),float(d['dec'])] for d in light if d['method']==method])
+        assert xy.shape == (18,2)
+        centres[method] = tuple(np.median(xy, axis=0))
+    for key in ('east','north'):
+        for which, pick in [('min',min), ('max',max)]:
+            point = pick(light,key=lambda d:float(d[key]))
+            centres[key+'_'+which] = (float(point['ra']),float(point['dec']))
+    with (out/'positions.csv').open('w') as stream:
+        print('label,ra,dec',file=stream)
+        for name, coord in centres.items():
+            print(name,*coord,sep=',',file=stream)
 G = 4.30091e-6  # kpc (km/s)^2 / solar mass
 mass_factor = 235600 * 4.25**2  # HI only
 fwhm = np.sqrt(8*np.log(2))
@@ -108,7 +125,7 @@ def write(name, data):
         writer.writeheader()
         writer.writerows(data)
 
-assert len(rows) == 2*2*2*36*3*2*3
+assert len(rows) == 2*len(centres)*2*36*3*2*3
 write('forces.csv', rows)
 summary = []
 for label in centres:
