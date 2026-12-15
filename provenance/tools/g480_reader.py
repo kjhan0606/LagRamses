@@ -11,12 +11,14 @@ from lcdm_g434_phase_check import signatures
 from lcdm_g434_trace_density import grid
 
 
-def prepare(ic):
+def prepare(ic, adaptive=False):
     config = Path('effective.nml').read_text()
+    refinement = ('ic_refmap_fixed=.false.','m_refine=100*8.','mass_cut_refine=2.3283064365386963d-10') if adaptive else (
+        'ic_refmap_fixed=.true.','m_refine=100*-1.')
     for assignment in ('nstepmax=0','noutput=1','aout=1.1','tout=1.0d100','foutput=1000000000',
                        'fbackup=1000000000','cosmo=.true.','poisson=.true.','pic=.true.',
                        'hydro=.false.','levelmin=8','levelmax=11','use_fftw=.true.',
-                       'ic_refmap_fixed=.true.','m_refine=100*-1.','abort_on_mg_nonconvergence=.true.'):
+                       'ivar_refine=0','abort_on_mg_nonconvergence=.true.',*refinement):
         assert config.splitlines().count('  '+assignment)==1
     report = json.loads((ic/'audit.json').read_text())
     assert report['points']==2930 and report['redshift']==49
@@ -32,8 +34,9 @@ def prepare(ic):
             grid(path/f'ic_{field}',49,i)
 
 
-def analyze(log):
-    for marker in ('Run completed','IC/namelist omega_b consistent:', 'IC refinement map fixed:',
+def analyze(log, adaptive=False):
+    mode = '[RAR_AMR_MAP] source=density level=' if adaptive else 'IC refinement map fixed:'
+    for marker in ('Run completed','IC/namelist omega_b consistent:', mode,
                    'FFTW3 CPU direct Poisson solver enabled','FFT direct solve DONE',
                    '[RAR_AMR_MAP] source=ic_refmap level='):
         assert marker in log,marker
@@ -58,11 +61,12 @@ def analyze(log):
     return dict(initial_counts=leaves,code_mass=1,particle_signature=sig,after_exchange=ranks,
                 traced_sites=int(sites[0]),missing=int(sites[1]),duplicate=int(sites[2]),
                 max_mg_steps=max(int(n) for _,n,_ in solves),max_mg_error=max(float(e) for _,_,e in solves),
-                scope='initialization and first coarse step, fixed map, no halo evolution')
+                adaptive=adaptive,scope='initialization and first coarse step, no halo evolution')
 
 
 if __name__=='__main__':
     if sys.argv[1]=='prepare':
-        prepare(Path(sys.argv[2]))
+        prepare(Path(sys.argv[2]),'--adaptive' in sys.argv)
     else:
-        Path('reader.json').write_text(json.dumps(analyze(Path('run.log').read_text()),indent=2)+'\n')
+        report = analyze(Path('run.log').read_text(),'--adaptive' in sys.argv)
+        Path('reader.json').write_text(json.dumps(report,indent=2)+'\n')

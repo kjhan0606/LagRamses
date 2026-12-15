@@ -25,6 +25,12 @@ test ! -e "$ic/FAILED" && test ! -e "$build/FAILED" || exit 2
 grep -Fxq G480_READER_BUILD_ONLY "$build/COMPLETE"
 grep -Fxq G480_DMO_IC_VERIFIED "$ic/COMPLETE"
 extra=()
+mode=()
+if [[ "${3:-}" == --adaptive ]]; then
+  test "$build_job" = 1758572
+  mode=(--adaptive)
+  extra=(mesh.json)
+fi
 if grep -Fxq fixed=1 "$build/revisions.txt"; then
   grep -Fxq 'runner=c137773465283f4f970e6ca27307f14bb385ca94' "$build/revisions.txt"
   cmp "$build/fixed.patch" <(git -C "$repo" show "$rev:provenance/tools/g434_fixed_map.patch")
@@ -59,13 +65,14 @@ for i in 8 9 10 11; do ln -s "$ic/ics/level_$(printf '%03d' "$i")" "ic$i"; done
 printf 'Group 480 L11 z49 DMO reader only. nstepmax=0 noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1000000000. Zero dumps and backups, expected 0 bytes. free_bytes=%s\n%s/effective.nml\n' "$free" "$root" > storage.txt
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FALSE
 py=/home/kjhan/miniconda3/bin/python
-env -u LD_LIBRARY_PATH "$py" -EB "$tools/g480_reader.py" prepare "$ic"
 if ((${#extra[@]})); then
   ref=provenance/results/g480_reader_1758575
   git -C "$repo" archive "$rev" "$ref" | tar -xf -
   cmp effective.nml "$ref/effective.nml"
-  cmp target.xyz "$ref/target.xyz"
 fi
+if ((${#mode[@]})); then env -u LD_LIBRARY_PATH "$py" -EB "$tools/g480_mesh.py" --prepare; fi
+env -u LD_LIBRARY_PATH "$py" -EB "$tools/g480_reader.py" prepare "$ic" "${mode[@]}"
+if ((${#extra[@]})); then cmp target.xyz "$ref/target.xyz"; fi
 cat storage.txt effective.nml
 sha256sum target.xyz ramses_final3d effective.nml revision.txt job.sbatch parents.sha256 storage.txt > inputs.sha256
 module purge
@@ -75,8 +82,8 @@ export I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
 export RAR_AMR_MAP_DIAGNOSTICS=1
 srun --mpi=pmi2 --cpu-bind=cores ./ramses_final3d effective.nml > run.log 2>&1
 if compgen -G 'output_*' || compgen -G 'backup_*' || compgen -G '*.h5'; then touch FAILED; exit 1; fi
-env -u LD_LIBRARY_PATH "$py" -EB "$tools/g480_reader.py" analyze
-if ((${#extra[@]})); then env -u LD_LIBRARY_PATH "$py" -EB "$tools/g480_mesh.py"; fi
+env -u LD_LIBRARY_PATH "$py" -EB "$tools/g480_reader.py" analyze "${mode[@]}"
+if ((${#extra[@]})); then env -u LD_LIBRARY_PATH "$py" -EB "$tools/g480_mesh.py" "${mode[@]}"; fi
 sha256sum -c --status inputs.sha256 parents.sha256
 sha256sum inputs.sha256 run.log reader.json "${extra[@]}" > artifacts.sha256
 sha256sum -c --status artifacts.sha256
