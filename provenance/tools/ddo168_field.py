@@ -39,10 +39,10 @@ def samples(image, wcs, centre, aperture, stars=False):
     return east[keep],north[keep],mass
 
 
-def plane(points, inc):
+def plane(points, inc, *, scale=SCALE, pa=PA):
     e,n,m = points
-    x = SCALE*(e*np.sin(PA)+n*np.cos(PA))
-    y = SCALE*(e*np.cos(PA)-n*np.sin(PA))/np.cos(np.deg2rad(inc))
+    x = scale*(e*np.sin(pa)+n*np.cos(pa))
+    y = scale*(e*np.cos(pa)-n*np.sin(pa))/np.cos(np.deg2rad(inc))
     radius = np.hypot(x,y)
     mass, info = balanced(radius,m,np.arange(0,16.25,0.25))
     uv = np.stack([x,y])/STEP+SIZE/2-.5
