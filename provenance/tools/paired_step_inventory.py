@@ -106,6 +106,31 @@ def initial_gas_pair(folder,q,n):
     return dict(density_by_level=result,identical_newtonian_potential=True)
 
 
+def mass64(record,position,cold,serial):
+    """Check the independent sum, mass classes, and the measured child-list size."""
+    tok=record.split()
+    phase='paired_end' if position%2 else 'paired_begin'
+    if len(tok)!=10 or tok[:2]!=['RAR_CDM_EXACT_V1',phase]:
+        raise ValueError('Wrong inventory stage')
+    step,coarse,fine,child,repeat,stale=map(int,tok[2:8])
+    if step!=position//2 or (coarse,fine)!=(258048,32768) or not 0<=child<=coarse+fine:
+        raise ValueError('Wrong particle counts')
+    if repeat!=(child if position else 0):
+        raise ValueError('Incorrect ancestor visits')
+    if not 0<=stale<=repeat or (position%2 and stale):
+        raise ValueError('Unexpected repeated address within a merged child list')
+    precise,ordinary=map(float,tok[-2:])
+    if not np.isfinite([precise,ordinary,serial,cold]).all() or cold<=0:
+        raise ValueError('Invalid reported mass')
+    np.testing.assert_allclose(precise,cold,rtol=2.e-12,atol=0.)
+    np.testing.assert_allclose(ordinary,serial,rtol=2.e-15,atol=0.)
+    # The sum of n positive binary64 numbers incurs at most gamma_(n-1).
+    nu=(coarse+fine-1)*2.**-53
+    if abs(ordinary-precise)>abs(precise)*nu/(1.-nu):
+        raise ValueError('Serial sum outside roundoff bound')
+    return repeat,precise
+
+
 def verify(log,folder,branch,*,steps=1,base=4):
     expected,budget,cold = reference(folder,branch,base=base)
     factor = 8**(base-4)
@@ -116,6 +141,15 @@ def verify(log,folder,branch,*,steps=1,base=4):
     if parts[1::2]!=["paired_begin","paired_end"]*steps+["paired_begin"] or "Run completed" not in parts[-1]:
         raise ValueError("Missing or out-of-order paired inventory")
     records = []
+    witness = []
+    if base==6 and branch=="lcdm":
+        import os
+        path = os.environ.get("RAR_CDM64_WITNESS")
+        if not path:
+            raise ValueError("The 64/128 LCDM inventory requires a matched precision replay")
+        witness=Path(path).read_text().splitlines()
+        if len(witness)!=2*steps+1:
+            raise ValueError("Incomplete mass and child-list witness")
     for position,chunk in enumerate(parts[2::2]):
         step=position//2
         tokens = chunk.replace("D","E").split()
@@ -130,17 +164,20 @@ def verify(log,folder,branch,*,steps=1,base=4):
         # clearing the child list. The ledger counts repeated visits separately.
         # In this fixed two-level fixture the central patch holds one particle per fine leaf initially.
         expected_visits=512*factor if branch=="lcdm" and records else 0
+        audit_mass=mass
+        if witness:
+            expected_visits,audit_mass=mass64(witness[position],position,cold,mass)
         if (leaves!=4544*factor or count!=(4544*factor if branch=="lcdm" else 0)
                 or values[26]!=expected_visits or np.any(values[21:26]!=0) or np.any(values[27:]!=0)):
             raise ValueError("Incorrect leaf count, particle family or tree integrity")
-        np.testing.assert_allclose(mass,cold,atol=0,rtol=2.e-12)
+        np.testing.assert_allclose(audit_mass,cold,atol=0,rtol=2.e-12)
         if values[0]<=0 or values[4]<=0:
             raise ValueError("Invalid integrated mass or energy")
         if not records:
             np.testing.assert_allclose(epoch,float(np.float32(.02)),rtol=1.e-10,atol=0)
             if np.any(abs(values[:4]-expected)>2.e-11*budget+1.e-18):
                 raise ValueError("Wrong gas mass or momentum at initialization")
-        records.append(dict(step=step,a=epoch,gas=values[:5].tolist(),cdm_mass=mass,ancestor_visits=int(values[26])))
+        records.append(dict(step=step,a=epoch,gas=values[:5].tolist(),cdm_mass=audit_mass,original_sum=mass,ancestor_visits=int(values[26])))
     for left,end,right in zip(records[::2][:-1],records[1::2],records[2::2],strict=True):
         if not left["a"]<end["a"] or end["a"]!=right["a"]:
             raise ValueError("Unexpected step clock")

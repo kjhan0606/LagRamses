@@ -26,7 +26,23 @@ trap 'touch FAILED' ERR
 cp "$0" job.sbatch
 echo "$rev" > revision.txt
 echo "Read-only z49 gas histories. No simulations or dumps. Budget 128 MiB." > policy.txt
+last=6
+witness=$base/runs/lcdm_grid64_inventory_1759262
+unset RAR_CDM64_WITNESS
+if [[ "$last" == 6 ]];then
+    cp "$witness/exact.txt" "$root/exact.txt"
+    export RAR_CDM64_WITNESS=$root/exact.txt
+fi
 check() {
+    if [[ "$last" == 6 ]];then
+       (cd "$witness"
+        grep -Fxq LCDM_MASS_REPLAY COMPLETE
+        grep -Fxq fc2bfbd5ec372d73f80a4299fefd262b330fe03b revision.txt
+        grep -Fq 'job=1759272 ' launch.txt
+        sha256sum --status -c raw.sha256 inputs.sha256
+        for f in entropy.bin gas_base.bin effective.nml;do cmp "run/$f" "$g/lcdm/run/$f";done
+        cmp "$root/exact.txt" exact.txt)
+    fi
     (cd "$g"
      echo '768b0836cbc5f00f15abff894d1b5a4bcf5ea502b75b8dd14a8bd3813df368a2  stage.sha256'|sha256sum --status -c
      sha256sum --status -c stage.sha256
@@ -54,6 +70,7 @@ check() {
 }
 check
 sha256sum "$p/raw.sha256" "$m"/*/raw.sha256 "$g"/*/raw.sha256 > parents.sha256
+if [[ "$last" == 6 ]];then sha256sum "$witness/raw.sha256" exact.txt >> parents.sha256; fi
 old=$base/runs/paired_growth_from_1757679/source
 test "$(git -C "$old" rev-parse HEAD)" = 6dd3c97d8c6e8968511cfdc2de51c57814d5fd63
 git -C "$repo" archive "$rev" -- 'provenance/tools/paired*.py' 'provenance/tools/test_paired*.py' provenance/tools/{lcdm_parent_source,qumond_parent_spectra,lcdm_g434_music_replay,qumond_noise_replay}.py tests/qumond_cosmo_step.nml.in tests/check_qumond_cosmo_step.py | tar xf -

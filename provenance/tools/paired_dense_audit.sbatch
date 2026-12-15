@@ -6,8 +6,8 @@
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=6G
 #SBATCH --time=00:10:00
-#SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/grid64_audit_%j.out
-#SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/grid64_audit_%j.err
+#SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/dense_audit_%j.out
+#SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/dense_audit_%j.err
 set -Eeuo pipefail
 ulimit -c 0
 umask 077
@@ -30,7 +30,22 @@ r=$base/runs/paired_dense_1759177
 last=${2:?level}
 [[ "$last" == 5 || "$last" == 6 ]]
 echo "$last" > last.txt
+witness=$base/runs/lcdm_grid64_inventory_1759262
+unset RAR_CDM64_WITNESS
+if [[ "$last" == 6 ]];then
+    cp "$witness/exact.txt" "$root/exact.txt"
+    export RAR_CDM64_WITNESS=$root/exact.txt
+fi
 check() {
+    if [[ "$last" == 6 ]];then
+       (cd "$witness"
+        grep -Fxq LCDM_MASS_REPLAY COMPLETE
+        grep -Fxq fc2bfbd5ec372d73f80a4299fefd262b330fe03b revision.txt
+        grep -Fq 'job=1759272 ' launch.txt
+        sha256sum --status -c raw.sha256 inputs.sha256
+        for f in entropy.bin gas_base.bin effective.nml;do cmp "run/$f" "$g/lcdm/run/$f";done
+        cmp "$root/exact.txt" exact.txt)
+    fi
     (cd "$r"
      echo '96d961c2c649d2e497e36e92a8281bc9f41d6b307363b64cbb0fb0d3f8eb4ef4  stage.sha256'|sha256sum --status -c
      sha256sum --status -c stage.sha256 builds.sha256 fields.sha256
@@ -74,6 +89,7 @@ check() {
 check
 sha256sum "$p/raw.sha256" "$m"/*/raw.sha256 "$r"/{4,5}/{qumond,newtonian}/raw.sha256 "$r"/stage.sha256 > parents.sha256
 if [[ "$last" == 6 ]];then sha256sum "$g"/*/raw.sha256 "$r"/6/{qumond,newtonian}/raw.sha256 >> parents.sha256;fi
+if [[ "$last" == 6 ]];then sha256sum "$witness/raw.sha256" exact.txt >> parents.sha256; fi
 old=$base/runs/paired_growth_from_1757679/source
 test "$(git -C "$old" rev-parse HEAD)" = 6dd3c97d8c6e8968511cfdc2de51c57814d5fd63
 git -C "$repo" archive "$rev" -- 'provenance/tools/paired*.py' 'provenance/tools/test_paired*.py' provenance/tools/{lcdm_parent_source,qumond_parent_spectra,lcdm_g434_music_replay,qumond_noise_replay}.py tests/qumond_cosmo_step.nml.in tests/check_qumond_cosmo_step.py | tar xf -

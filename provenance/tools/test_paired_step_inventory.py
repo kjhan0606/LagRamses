@@ -8,6 +8,22 @@ from paired_step_inventory import initial_gas_pair,settings,verify
 
 
 class Inventory(unittest.TestCase):
+    def test_mass64(self):
+        from paired_step_inventory import mass64
+        cold=0.843486669279179
+        ordinary=cold-2.83e-12
+        valid=f'RAR_CDM_EXACT_V1 paired_end 59 258048 32768 32714 32714 0 {cold} {ordinary}'
+        self.assertEqual(mass64(valid,119,cold,ordinary),(32714,cold))
+        for row in (valid.replace('32714 32714','32714 32713'),
+                    valid.replace('32714 0 ','32714 1 '), valid.replace('258048','258047'), valid.replace('paired_end','paired_begin'),
+                    valid.replace('59 ','58 '), valid.replace(str(cold),str(ordinary))):
+            with self.assertRaises((ValueError,AssertionError)):
+                mass64(row,119,cold,ordinary)
+        with self.assertRaises(AssertionError):
+            mass64(valid,119,cold,cold)
+        with self.assertRaises(ValueError):
+            mass64(valid.replace(str(ordinary),'0.8'),119,cold,.8)
+
     def test_settings(self):
         template = (Path(__file__).resolve().parents[2]/"tests/qumond_cosmo_step.nml.in").read_text()
         q = settings(template,"qumond")
