@@ -9,7 +9,7 @@ from g480_reader import prepare, analyze
 
 
 def config(steps=2):
-    assert steps in (2,64)
+    assert steps in (2,64,80)
     text = configuration().replace('levelmax=11','levelmax=17').replace('nstepmax=12',f'nstepmax={steps}')
     assert text.count('levelmax=17')==text.count(f'nstepmax={steps}')==1
     assert text.count('initfile(')==4
