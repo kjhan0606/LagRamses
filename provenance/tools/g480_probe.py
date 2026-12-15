@@ -38,4 +38,6 @@ sync = src/'cuRamses/synchro_fine.kjhan.f90'
 sync.write_text(change(sync.read_text(),'  ! Compute individual time steps',
                        '  call g480_collect(np,ind_part,ff,ok,ilevel)\n  ! Compute individual time steps'))
 time = src/'cuRamses/update_time.f90'
-time.write_text(change(time.read_text(),'     call rar_g480_census','     call g480_flush\n     call rar_g480_census'))
+# The coarse counter is still zero at the first fine time update.
+marker = '  if(nstep_coarse .ne. nstep_coarse_old)then'
+time.write_text(change(time.read_text(),marker,'  call g480_flush\n'+marker))
