@@ -1,0 +1,49 @@
+--- a/patch/lagRamses/amr_step.jaehyun.f90
++++ b/patch/lagRamses/amr_step.jaehyun.f90
+@@ -326,2 +326,46 @@
+   if(ilevel==levelmin)call diag_rar_global_inventory('paired_begin')
++  if(ilevel==levelmin)then
++     block
++       use ieee_arithmetic, only: ieee_is_finite
++       integer :: lev,ig,g,j,idx,axis,xyz(3),w,u,cover(0:15,0:15,0:15)
++       real(dp) :: avg(0:15,0:15,0:15),r,ei,rmin,rmax,emin,emax,sl,st,sd,sv,snh,st2
++       if(ncpu/=1.or.levelmin/=4.or.nlevelmax/=5.or.ndim/=3.or.nvar/=18.or.boxlen/=1d0) &
++            error stop 'unexpected growth fixture'
++       avg=0d0;cover=0;rmin=huge(1d0);rmax=0d0;emin=huge(1d0);emax=0d0
++       do lev=4,5
++          w=8**(5-lev)
++          do ig=1,active(lev)%ngrid
++             g=active(lev)%igrid(ig)
++             do j=1,8
++                idx=ICELL_OF(g,j)
++                if(son(idx)/=0)cycle
++                do axis=1,3
++                   xyz(axis)=nint(xg(g,axis)*2**lev)-1+ibits(j-1,axis-1,1)
++                enddo
++                if(any(xyz<0).or.any(xyz>=2**lev))error stop 'growth address'
++                xyz=xyz/2**(lev-4)
++                if(.not.all(ieee_is_finite(uold(idx,:))))error stop 'nonfinite leaf'
++                r=uold(idx,1)
++                if(r<=0d0)error stop 'nonpositive density'
++                ei=uold(idx,5)/r-0.5d0*sum((uold(idx,2:4)/r)**2)
++                if(.not.ieee_is_finite(ei).or.ei<=0d0)error stop 'nonpositive thermal energy'
++                rmin=min(rmin,r);rmax=max(rmax,r);emin=min(emin,ei);emax=max(emax,ei)
++                associate(x=>xyz(1),y=>xyz(2),z=>xyz(3))
++                  avg(x,y,z)=avg(x,y,z)+r*(w/8d0)
++                  cover(x,y,z)=cover(x,y,z)+w
++                end associate
++             enddo
++          enddo
++       enddo
++       if(any(cover/=8))error stop 'incomplete base-cell cover'
++       call units(sl,st,sd,sv,snh,st2)
++       if(nstep_coarse==0)then
++          open(newunit=u,file='gas_base.bin',access='stream',form='unformatted',status='new',action='write')
++       else
++          open(newunit=u,file='gas_base.bin',access='stream',form='unformatted',status='old',action='write',position='append')
++       endif
++       write(u)real(nstep_coarse,dp),aexp,t,texp,rmin,rmax,emin,emax,(gamma-1d0)*st2,avg
++       close(u)
++     end block
++  endif
+   if(ilevel==levelmin) call diag_check_nan('post_maketree')
