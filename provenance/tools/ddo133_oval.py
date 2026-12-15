@@ -6,6 +6,8 @@ import numpy as np
 from scipy.special import ndtri
 from ddo133_mode_forecast import (R,grid,TASKS,LIGHTS,GASES,OUTER,NATIVE,FACT,
                                  MESHES,projectors,modes,response,SINE,write_csv)
+from ddo133_constraint import constrained
+bounded=sys.argv[2:]==["--bounded"]
 base=Path(sys.argv[1])
 out=Path("products")
 out.mkdir()
@@ -50,7 +52,7 @@ def fit(P,delta,V,fr,ft,speed,drag):
     # Ratio of the external acceleration amplitude to the monopole.
     df=np.einsum("nrjk,nk->nrj",np.stack(rhs[1:],axis=-1),coeff)
     strength=np.max(np.linalg.norm(df,axis=-1)*R/V**2,axis=-1)
-    return np.stack([*ans,amp,strength,*coeff.T],axis=1)
+    return np.stack([*ans,amp,strength,*coeff.T],axis=1),A,d,sol,np.stack(rhs,axis=-1)
 
 rows=[]
 prior=np.load("modes.npz")
@@ -61,21 +63,42 @@ for task,(ml,i) in enumerate(TASKS):
             labels,h=grid(float(data[light+"_mass"]),ml,"assigned")
             for gas in GASES:
                 for mesh,(box,n) in MESHES.items():
+                    if bounded and mesh!="fine": continue
                     key=f"{light}_{gas}_{mesh}_"
                     b,br,bt=modes(data[key+"g_plane"],box/n,data[key+"g_mean"][1])
                     V=np.sqrt(b*R+h[1:,NATIVE[OUTER]])
                     for j,y in enumerate(prior[f"{task}_{key}"]):
                         speed,drag=(0.,5.,10.)[j//2],(.2,.5)[j%2]
                         for beam,_,P in ops:
-                            fitrows=fit(P,y[0]-y[1:],V,br,bt,speed,drag)
+                            fitrows,A,d,sol,rhs=fit(P,y[0]-y[1:],V,br,bt,speed,drag)
                             for (halo,ds,dc),vals in zip(labels[1:],fitrows,strict=True):
                                 tag=task,light,gas,mesh,speed,drag,beam,halo,ds,dc
                                 prev=old[tag]
                                 if abs(vals[0]-float(prev["free_edge"]))>1e-10 or not np.isfinite(vals).all():
                                     raise ValueError(tag)
                                 if prev["weak"]=="1":
+                                    if bounded:
+                                        force=rhs[j].copy()
+                                        force[:,:,0]=0.
+                                        force*=R[:,None,None]
+                                        result=constrained(A[j],d[j],V[j],sol[j],force)
+                                        if result[0]<vals[2]-1.e-4:
+                                            raise ValueError("Below unconstrained optimum")
+                                        rows.append(dict(zip("task light gas mesh pattern drag beam halo ds dc spherical both lower upper amp strength a0 b0 a2 b2".split(),[*tag,vals[0],vals[2],*result],strict=True)))
+                                        continue
                                     rows.append(dict(zip("task light gas mesh pattern drag beam halo ds dc spherical oval both amp strength a0 b0 a2 b2".split(),[*tag,*vals],strict=True)))
 write_csv(out/"sensitivity.csv",rows)
+if bounded:
+    if len(rows)!=6408:
+        raise ValueError(len(rows))
+    print("max distance bracket",max(x["upper"]-x["lower"] for x in rows))
+    for beam in ("robust","natural"):
+        for family in ("nfw","dc14"):
+            pick=[r for r in rows if r["beam"]==beam and r["halo"]==family]
+            a=np.array([[x[k] for k in ("spherical","both","lower","upper")] for x in pick])/(2*ndtri(.9))
+            print(beam,family,len(pick),"medians",np.median(a,axis=0),"range",min(a[:,2]),max(a[:,3]),
+                  "at 0.2",sum(a[:,2]>=.2),sum(a[:,3]>=.2),"at 0.5",sum(a[:,2]>=.5),sum(a[:,3]>=.5))
+    sys.exit(0)
 for beam in ("robust","natural"):
     for halo in ("nfw","dc14"):
         picked=[x for x in rows if x["mesh"]=="fine" and x["beam"]==beam and x["halo"]==halo]
