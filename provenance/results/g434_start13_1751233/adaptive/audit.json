@@ -1,0 +1,120 @@
+{
+  "initial": {
+    "particles_by_rank": {
+      "2": 9289371,
+      "4": 9518726,
+      "3": 9329701,
+      "6": 9253859,
+      "5": 9541767,
+      "7": 9311855,
+      "1": 9682511,
+      "8": 9631436
+    },
+    "particles_by_ic_level": {
+      "8": 16736572,
+      "9": 136722,
+      "10": 432708,
+      "11": 1504232,
+      "12": 56748992
+    },
+    "total_particles": 75559226,
+    "expected_cdm_mass_code": 0.8434866692791793,
+    "expected_particle_mass_code": {
+      "8": 5.027572329516287e-08,
+      "9": 6.284465411895359e-09,
+      "10": 7.855581764869199e-10,
+      "11": 9.819477206086498e-11,
+      "12": 1.2274346507608123e-11
+    }
+  },
+  "step": {
+    "main": {
+      "mcons": 0.0,
+      "econs": 0.0,
+      "epot": -1.74e-08,
+      "ekin": 1.13e-08,
+      "eint": 4.42e-12
+    },
+    "final_grids": {
+      "8": 2097152,
+      "9": 41044,
+      "10": 190912,
+      "11": 1091648,
+      "12": 7204035
+    },
+    "final_a": 0.01108,
+    "fine_clock_records": 9,
+    "l13_grids": 0,
+    "nan_checks": 18
+  },
+  "density": {
+    "levels": [
+      {
+        "level": 8,
+        "full_min_delta": -0.31976601481437683,
+        "reader_min_delta": -0.31976602274516763,
+        "marked_nonpositive": 0,
+        "full_nonpositive": 0,
+        "active_nonpositive": 0,
+        "leaf_nonpositive": 0,
+        "leaves": 16736572,
+        "leaf_positive_below_floor": 0,
+        "leaf_added_mass_msun": 0.0
+      },
+      {
+        "level": 9,
+        "full_min_delta": -0.32708922028541565,
+        "reader_min_delta": -0.2933256746886861,
+        "marked_nonpositive": 0,
+        "full_nonpositive": 0,
+        "active_nonpositive": 0,
+        "leaf_nonpositive": 0,
+        "leaves": 136722,
+        "leaf_positive_below_floor": 0,
+        "leaf_added_mass_msun": 0.0
+      },
+      {
+        "level": 10,
+        "full_min_delta": -0.3947431147098541,
+        "reader_min_delta": -0.35220254366444304,
+        "marked_nonpositive": 0,
+        "full_nonpositive": 0,
+        "active_nonpositive": 0,
+        "leaf_nonpositive": 0,
+        "leaves": 432708,
+        "leaf_positive_below_floor": 0,
+        "leaf_added_mass_msun": 0.0
+      },
+      {
+        "level": 11,
+        "full_min_delta": -0.47870680689811707,
+        "reader_min_delta": -0.47870681470951737,
+        "marked_nonpositive": 0,
+        "full_nonpositive": 0,
+        "active_nonpositive": 0,
+        "leaf_nonpositive": 0,
+        "leaves": 1504232,
+        "leaf_positive_below_floor": 0,
+        "leaf_added_mass_msun": 0.0
+      },
+      {
+        "level": 12,
+        "full_min_delta": -0.613503098487854,
+        "reader_min_delta": -0.6135031039176707,
+        "marked_nonpositive": 0,
+        "full_nonpositive": 0,
+        "active_nonpositive": 0,
+        "leaf_nonpositive": 0,
+        "leaves": 56748992,
+        "leaf_positive_below_floor": 0,
+        "leaf_added_mass_msun": 0.0
+      }
+    ],
+    "scope": "Final initialization pass. Marked, active and leaf sets differ. Extrema cannot establish spatial registration or evolved halo membership."
+  },
+  "phase": [
+    75559226,
+    81135310258424039,
+    81126726038692316
+  ]
+}

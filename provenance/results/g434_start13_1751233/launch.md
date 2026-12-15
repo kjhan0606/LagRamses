@@ -30,3 +30,36 @@ halo. The solver reported nine fine clocks, one coarse update, no L13
 grids and 18 clean NaN checks. The cooling and feedback modules stayed
 off. The archived fixed/run.log.gz expands to the original log.
 The adaptive branch requires a separate phase and density comparison.
+
+## Matched endpoint
+
+Grammar 1751233 completed in 44 min 30 s. Both branches passed the
+startup audit with no dumps or backups. Grammar 1751543 verified
+the input manifests and both raw logs. The initial density reports,
+particle counts and 16 rank signatures agree, as do all nine printed
+clocks through a = 0.01108. Each run passed 18 NaN checks.
+The printed main-step energies and conservation diagnostics agree
+at the precision of the log. These checks cannot establish equality
+of the evolved fields.
+
+| Leaf cells | Initial | Fixed IC support | Adaptive |
+|---|---:|---:|---:|
+| L8 | 16,736,572 | 16,727,318 | 16,736,172 |
+| L9 | 136,722 | 183,551 | 137,440 |
+| L10 | 432,708 | 466,161 | 435,648 |
+| L11 | 1,504,232 | 1,629,105 | 1,529,149 |
+| L12 | 56,748,992 | 67,536,952 | 57,632,280 |
+| L13 | 0 | 0 | 0 |
+
+The global oct totals imply eight cells per grid minus one covered
+cell per finer grid. The adaptive mesh ends with 9,904,672 fewer
+L12 leaves than the fixed IC map branch. Both totals exceed the
+initial count. A fixed input map still allows mesh expansion.
+The difference motivates a spatial check of the evolved target
+region before extending the run. Neither case exercises L13.
+
+The [displacement test](displaced_1751560/README.md) checks the
+initial raw footprint separately. To reproduce pair.json, run
+python3 ../../tools/lcdm_g434_pair_report.py . from this directory.
+The tool checks the uncompressed log hashes in artifacts.sha256.
+The full raw inputs and executable remain in the original GPFS run.

@@ -1,0 +1,10 @@
+{
+  "box_mpc_h": 24.99999983590096,
+  "trace_parents": 2196,
+  "children": 8994816,
+  "outside_mask": 0,
+  "parents_with_misses": 0,
+  "outside_rectangle": 0,
+  "max_axis_shift_L12_cells": 5.5005903244018555,
+  "scope": "Raw L12 mask at displaced IC centres only"
+}
