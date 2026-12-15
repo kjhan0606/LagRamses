@@ -19,6 +19,12 @@ def allowed(axes,ratio,shell):
     return use
 
 
+def record(grid,shell,target,fit):
+    values = dict(fit)
+    ml = values.pop("ml")
+    return dict(grid=grid,shell_kpc=shell,qumond_ml=target,newtonian_ml=ml,**values)
+
+
 def run():
     data = [json.loads(Path(f"grids_ml{tag}.json").read_text()) for tag in ("05","07")]
     controls = json.loads(Path("reference.json").read_text())
@@ -48,7 +54,7 @@ def run():
                     if (ref["difference"]["minimum_msun"]<100.) != (
                             fit["error_m_s2"]<=ref["tolerance_m_s2"]+1.e-18):
                         raise ArithmeticError("Mass and force extrema disagree")
-                rows.append(dict(grid=grid,shell_kpc=shell,ml=d["ml"],**fit))
+                rows.append(record(grid,shell,d["ml"],fit))
     if len(rows)!=30:
         raise ValueError("Missing fits")
     return rows
