@@ -8,7 +8,7 @@ subroutine rar_tree_census(label)
   implicit none
   character(len=*),intent(in)::label
   integer,allocatable::r_owner(:),r_expect(:)
-  integer::l,k,g,p,j,u,c,m,prev,ip
+  integer::l,k,g,p,j,u,c,m,rar_prior_slot,ip
   integer(kind=8)::stat(10,8:13)
   if(levelmin/=8.or.nlevelmax/=13)error stop 'Unexpected G434 tree'
   allocate(r_owner(ngridmax),r_expect(size(idp)))
@@ -34,13 +34,13 @@ subroutine rar_tree_census(label)
      do k=1,active(l)%ngrid
         g=active(l)%igrid(k)
         p=headp(g)
-        prev=0
+        rar_prior_slot=0
         do j=1,numbp(g)
            if(p<1.or.p>size(idp))then
               stat(5,l)=stat(5,l)+1
               exit
            endif
-           if(j>1.and.prevp(p)/=prev)stat(6,l)=stat(6,l)+1
+           if(j>1.and.prevp(p)/=rar_prior_slot)stat(6,l)=stat(6,l)+1
            if(j==numbp(g).and.p/=tailp(g))stat(7,l)=stat(7,l)+1
            if(r_expect(p)==0)then
               stat(1,l)=stat(1,l)+1
@@ -76,7 +76,7 @@ subroutine rar_tree_census(label)
                  exit
               endif
            enddo
-           prev=p
+           rar_prior_slot=p
            p=nextp(p)
         enddo
      enddo
