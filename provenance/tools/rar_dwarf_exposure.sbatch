@@ -29,8 +29,8 @@ echo "Read masks and parent particle positions, no IC grids, snapshots or backup
 awk -v dir="$src/" '$2=="music.log" || $2=="g434/points.txt" || $2 ~ /^ics\/level_0(08|09|10|11|12)\/ic_refmap$/ {print $1 "  " dir $2}' "$src/artifacts.sha256" > parents.sha256
 test "$(wc -l < parents.sha256)" -eq 7
 ref=provenance/results/lcdm_photometric_zoom_1578501
-git -C "$repo" archive "$rev" "$ref" provenance/results/dwarf_margin_1755184/products/margin.json | tar -xf -
-cp provenance/results/dwarf_margin_1755184/products/margin.json prior.json
+git -C "$repo" archive "$rev" "$ref" provenance/results/dwarf_margin_1755256/products/margin.json | tar -xf -
+cp provenance/results/dwarf_margin_1755256/products/margin.json prior.json
 (cd "$ref"; sha256sum -c --status results.sha256)
 grep -E "data_00003.h5$|cell_xyz_by_id.npy$" "$ref/parent_inputs.sha256" >> parents.sha256
 test "$(wc -l < parents.sha256)" -eq 9
