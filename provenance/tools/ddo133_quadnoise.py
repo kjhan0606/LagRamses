@@ -33,19 +33,20 @@ def tracks(job):
     return inject(k,q,base,fields,NAMES),checks
 
 
-def inject(k,q,base,fields,names):
+def inject(k,q,base,fields,names,ages=AGES,cadence=2):
     assert len(fields)==len(names)==4 and names[:2]==("q","sphere")
+    assert len(ages)==3 and ages[1]==60
     shift=axes(INCLINATION_DEG,20)@np.array(json.loads(Path("geometry.json").read_text())["p3_to_iorio_EN_arcsec"])
     if k==0: shift*=0
     vel=[]
     for g,field,halo in fields:
         seq={}
         for uv,s in evolve(A,128,g,field,halo,smooth(*q[2],11.),1.,12,True,min_steps=72,
-                            samples_per_block=2,projector=lambda u,v:np.stack([u,v])):
+                            samples_per_block=cadence,projector=lambda u,v:np.stack([u,v])):
             assert s["depth"]==0 and np.isfinite(uv).all()
-            if s["myr"]%10==0 or s["myr"] in AGES:
-                seq[int(s["myr"])]=uv
-        assert len(seq)==14
+            if s["myr"]%10==0 or s["myr"] in ages:
+                seq[s["myr"]]=uv
+        assert set(seq)==set(range(10,121,10)).union(ages)
         vel.append(seq)
     prior="ddo133_shellnoise_1754630" if k==0 else "ddo133_shellcenter_1754644"
     saved={}
@@ -69,9 +70,9 @@ def inject(k,q,base,fields,names):
                     u,v=[map_coordinates(np.pad(a,((0,0),(1,1)),mode="wrap"),coords,order=1,cval=np.nan) for a in uv]
                     signal=mix_spectra(np.sin(inc)*(u*np.sin(t)+v*np.cos(t)),W,f)
                     if age%10==0:
-                        ref[i,age//10-1]=fit(signal[None],f,start)[0]
-                    if age in AGES:
-                        trials[i,AGES.index(age)]=np.concatenate([fit(chunk+signal,f,start) for a in pieces for chunk in np.split(a,6)])
+                        ref[i,int(age//10)-1]=fit(signal[None],f,start)[0]
+                    if age in ages:
+                        trials[i,ages.index(age)]=np.concatenate([fit(chunk+signal,f,start) for a in pieces for chunk in np.split(a,6)])
                 print(k,tag,names[i],flush=True)
             np.testing.assert_allclose(ref[:2],old[tag+"_ref"],atol=1e-8,rtol=0)
             np.testing.assert_allclose(trials[:2,1],old[tag+"_trials"],atol=1e-8,rtol=0)
