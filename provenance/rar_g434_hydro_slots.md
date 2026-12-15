@@ -1076,3 +1076,40 @@ matched births less returned mass. This checks the paired mass
 budget over two steps only. It does not establish thermal convergence,
 changing mesh topology, or the accuracy of a galaxy rotation curve.
 See results/g434_birth_pilot_1752004/balance.json.
+
+## First return at the metallicity boundary
+
+Grammar job 1752049 ran four two-step synthetic z=49 tests with
+build 1751952 and runner 76f10d1. The actual decks under
+/gpfs/kjhan/RAR_QUMOND/runs/g434_birth_domain_1752049/
+were low/allow/effective.nml, low/block/effective.nml,
+zero/allow/effective.nml and missing/allow/effective.nml.
+The preparation list also includes two unused block templates.
+The decks matched the prior pilot byte for byte. The job used one
+core and 8 GiB with a 15-minute limit. No dumps or backups were
+scheduled or produced. Available space was 192545749467136 bytes.
+
+| Input | First births | First stellar source evaluation |
+| --- | ---: | --- |
+| Z=O=2^-26, H=0.75 | 38 | 38 returns and 75 births over both steps |
+| Same, birth cut 0.75 | 0 | No sources |
+| Z=O=0, H=0.75 | 38 | Failed, exit 53 |
+| Absent total Z, H=0.76 | 38 | Failed, exit 53 |
+
+Both negative controls logged high-mass previous cumulative channel 1
+status 3, source error 3 and feedback error 53 before any return.
+The birth records retain 0 and approximately 1e-50 respectively.
+Batch success means the expected failures were observed. The low-Z
+pair agreed in total baryonic mass to 7.22e-16 box mass units.
+No initial metallicity was clipped. A synthetic oxygen abundance
+does not establish physical primordial yields.
+
+Job 1752064 reproduced report.json with the stricter rejection checks
+and tested the admission rule on the four actual decks. The positive
+pilot now checks all total-Z planes against the staged history before
+launch. The deliberate rejection experiment stays separate. Apply
+lcdm_g434_birth_preflight.py to each effective deck directory with
+the same passive layout before future live-source runs. The checker
+assumes the pinned reader and slot 1 for Z. It does not cover changes
+during evolution. Retain runtime checks. Group 434 with primordial
+births requires a physically supported zero-metallicity history.

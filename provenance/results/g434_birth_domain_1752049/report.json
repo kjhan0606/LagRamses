@@ -1,0 +1,51 @@
+{
+  "low": {
+    "first_births": 38,
+    "first_Z": 1.4901161193847656e-08,
+    "source_errors": [],
+    "srun": 0,
+    "control": {
+      "allow": {
+        "cut": 0.5,
+        "birth_events": 75,
+        "stellar_mass_formed_code": 0.0002865844748253631,
+        "returns": {
+          "commits": 38,
+          "stellar_debit_code": 8.977736244110698e-06,
+          "total_metal_return_code": 3.036229431693644e-06,
+          "tracked_metal_return_code": 2.996734574812799e-06
+        },
+        "final_gas_code": 0.156235727820373,
+        "final_stars_code": 0.0002776067385812523
+      },
+      "block": {
+        "cut": 0.75,
+        "birth_events": 0,
+        "stellar_mass_formed_code": 0.0,
+        "returns": null,
+        "final_gas_code": 0.156513334558955,
+        "final_stars_code": 0.0
+      },
+      "paired_baryon_difference_code": [
+        1.6653345369377348e-16,
+        -7.216449660063518e-16
+      ]
+    }
+  },
+  "zero": {
+    "first_births": 38,
+    "first_Z": 0.0,
+    "source_errors": [
+      "3"
+    ],
+    "srun": 53
+  },
+  "missing": {
+    "first_births": 38,
+    "first_Z": 1.0000000000000002e-50,
+    "source_errors": [
+      "3"
+    ],
+    "srun": 53
+  }
+}

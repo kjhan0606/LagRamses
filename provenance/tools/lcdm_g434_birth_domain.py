@@ -50,7 +50,9 @@ def check(root):
             with contextlib.redirect_stdout(io.StringIO()) as stream:
                 audit(folder)
             item["control"]=json.loads(stream.getvalue())
-        elif len(errors)!=1 or errors[0]=="0" or "Run completed" in log or "RAR_STELLAR_COMMIT_V1" in log:
+        elif (status!=53 or errors!=["3"] or "Run completed" in log or "RAR_STELLAR_COMMIT_V1" in log
+              or not re.search(r"High-mass previous cumulative failed:\s*1\s+3\b",log)
+              or not re.search(r"Phase 0 feedback failed:\s*53\b",log)):
             raise ValueError("Unexpected source rejection behavior in "+case)
         result[case]=item
     if result["zero"]["source_errors"]!=result["missing"]["source_errors"]:

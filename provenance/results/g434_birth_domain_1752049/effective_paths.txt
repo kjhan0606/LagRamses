@@ -1,0 +1,6 @@
+/gpfs/kjhan/RAR_QUMOND/runs/g434_birth_domain_1752049/low/allow/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_birth_domain_1752049/low/block/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_birth_domain_1752049/zero/allow/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_birth_domain_1752049/zero/block/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_birth_domain_1752049/missing/allow/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_birth_domain_1752049/missing/block/effective.nml

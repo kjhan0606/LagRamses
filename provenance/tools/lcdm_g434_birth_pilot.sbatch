@@ -34,13 +34,14 @@ cp "$0" job.sbatch
 cp "$build"/{revisions.txt,ramses_final3d} .
 grep '  ramses_final3d$' "$build/PAYLOAD.sha256"|sha256sum -c --status
 printf 'pilot=%s\npayload=%s\n' "$1" "$2" >> revisions.txt
-git -C "$repo" archive "$1" provenance/tools/{lcdm_g434_birth_pilot,rar_native_particles}.py \
+git -C "$repo" archive "$1" provenance/tools/{lcdm_g434_birth_pilot,lcdm_g434_birth_preflight,rar_native_particles}.py \
     tests/{prepare_qumond_cosmo_stellar,check_qumond_cosmo_stellar,check_qumond_cosmo_step,check_grafic_zoom_reader}.py \
     tests/qumond_cosmo_step.nml.in provenance/results/rar_native_stellar_1279381/{effective.nml,inputs.sha256} |tar -x
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FALSE
 script=provenance/tools/lcdm_g434_birth_pilot.py
 python=/home/kjhan/miniconda3/bin/python
 "$python" -EB "$script" prepare "$base/runs/rar_native_stellar_1279399" > effective_paths.txt
+"$python" -EB provenance/tools/lcdm_g434_birth_preflight.py allow block > metallicity_check.txt
 printf 'Synthetic z49 CDM plus gas, two thermal stellar cases, nstepmax=2\nnoutput=1 aout=1.1 tout=1d100 foutput=fbackup=1000000000\nzero dumps and backups, planned bytes=0 free_bytes=%s\n' "$free" > output_policy.txt
 sha256sum job.sbatch ramses_final3d revisions.txt output_policy.txt effective_paths.txt ssp/* ic*/ic_* */effective.nml > inputs.sha256
 module purge
