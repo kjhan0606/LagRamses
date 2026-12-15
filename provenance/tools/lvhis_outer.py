@@ -11,7 +11,7 @@ from astropy.wcs import WCS
 # LVHIS Table 6, east of north
 PA = {30:139,31:167,66:25,75:79}
 
-def main(folder, audit=None):
+def main(folder, audit=None, offsets=None, prefix=''):
     inputs = read('provenance/results/lvhis_1759922/screen.csv')
     selected = {int(v['id']):v for v in read('provenance/results/lvhis_beams_1760971/resolution.csv')
                 if int(v['wide_count'])}
@@ -22,6 +22,9 @@ def main(folder, audit=None):
         if num not in selected:
             continue
         orig = position(row)
+        if offsets is not None:
+            east,north = offsets[num]
+            orig = SkyCoord(east*u.arcsec,north*u.arcsec,frame=orig.skyoffset_frame()).icrs
         path = folder/f'LVHIS{num:03d}.na.mom0.fits'
         im,h = fits.getdata(path,header=True)
         im = im.squeeze()
@@ -61,9 +64,9 @@ def main(folder, audit=None):
                             spacing=step,possible=pre['wide_count'],complete=len(wider),
                             mids=' '.join(map(str,wider))))
     assert len(summary)==4
-    save('rings.csv',rings)
-    save('screen.csv',summary)
-    print(Path('screen.csv').read_text())
+    save(prefix+'rings.csv',rings)
+    save(prefix+'screen.csv',summary)
+    print(Path(prefix+'screen.csv').read_text())
 
 if __name__=='__main__':
     main(Path(sys.argv[1]))
