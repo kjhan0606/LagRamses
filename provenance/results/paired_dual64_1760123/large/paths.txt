@@ -1,0 +1,2 @@
+/gpfs/kjhan/RAR_QUMOND/runs/paired_dual64_from_1760079/zero64/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_dual64_from_1760079/unit64/run/effective.nml

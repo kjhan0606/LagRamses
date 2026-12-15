@@ -1,0 +1,2 @@
+/gpfs/kjhan/RAR_QUMOND/runs/paired_dual_mass_1760088/zero64/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_dual_mass_1760088/unit64/run/effective.nml

@@ -1,0 +1,1 @@
+Short 60 step mass and child particle list validation. No snapshots or backups. Future noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. Zero dump bytes and 256 MiB diagnostic budget.

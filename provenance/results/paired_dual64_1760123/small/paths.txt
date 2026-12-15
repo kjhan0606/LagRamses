@@ -1,0 +1,4 @@
+/gpfs/kjhan/RAR_QUMOND/runs/paired_dual_from_1758466/zero16/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_dual_from_1758466/unit16/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_dual_from_1758466/zero32/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_dual_from_1758466/unit32/run/effective.nml
