@@ -19,6 +19,7 @@ CUTS = {"allow":.5, "block":.75}
 def deck(cut):
     s = without_external(namelist(False))
     changes = {
+        " cooling_varmax=256.":" cooling_varmax=4.",
         " nstepmax=4":" nstepmax=2",
         " gpu_fft=.false.":" gpu_fft=.false.\n gpu_particle=.false.\n gpu_poisson=.false.\n gpu_hydro=.false.",
         " omega_m=0.0493017":" omega_m=0.315",
