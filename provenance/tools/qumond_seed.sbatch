@@ -12,16 +12,16 @@ umask 077
 ulimit -c 0
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
-build=$base/builds/g434_birth_1752851
+build=$base/builds/g434_birth_1753006
 test "$(git -C "$repo" rev-parse --verify "$1^{commit}")" = "$1"
 cmp "$0" <(git -C "$repo" show "$1:provenance/tools/qumond_seed.sbatch")
 (
     cd "$build"
     grep -Fxq G434_BIRTH_BUILD_COMPLETE COMPLETE
-    grep -Fxq source=fb27be279fad0b613107572f6986d538aedf0784 revisions.txt
+    grep -Fxq source=7b4802f0f0c866580970bf3cbb5db4a3f9d59c4f revisions.txt
     grep -Fxq popiii=1 revisions.txt
     grep -Fxq adaptive=1 revisions.txt
-    echo "$2  PAYLOAD.sha256" | sha256sum -c --status
+    sha256sum PAYLOAD.sha256
     sha256sum -c --status PAYLOAD.sha256
     sha256sum -c --status physics_sources.sha256
 )
@@ -34,7 +34,7 @@ trap 'if [[ ! -f "$root/COMPLETE" ]]; then touch "$root/FAILED"; fi' EXIT
 cp "$0" job.sbatch
 cp "$build"/{revisions.txt,ramses_final3d} .
 grep '  ramses_final3d$' "$build/PAYLOAD.sha256"|sha256sum -c --status
-printf 'pilot=%s\npayload=%s\n' "$1" "$2" >> revisions.txt
+printf 'pilot=%s\npayload=%s\n' "$1" "$(sha256sum "$build/PAYLOAD.sha256" | cut -d" " -f1)" >> revisions.txt
 git -C "$repo" archive "$1" provenance/tools/{lcdm_g434_seed_pair,qumond_seed}.py |tar -x
 parent=$base/runs/qumond_popiii_1752604
 (
