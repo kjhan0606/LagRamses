@@ -1,0 +1,544 @@
+[
+  {
+    "label": "NGC2403_ml0.5_125to62.5",
+    "radii_kpc": [
+      1.06,
+      1.47,
+      1.87,
+      1.97,
+      2.37,
+      2.78
+    ],
+    "sigma_diagonal_dex": 0.021455882467374163,
+    "count": 9,
+    "sign_flips": 0,
+    "fine_gap_range_dex": [
+      0.001034858416539608,
+      0.007816345625356602
+    ],
+    "max_abs_shift_dex": 8.083001337300111e-05,
+    "max_sum_abs_ring_shifts_dex": 0.0031321680776479344,
+    "nominal": [
+      {
+        "anchor": "FR02",
+        "gap_dex": 0.004168124241463067,
+        "gap_over_sigma": 0.1942648710814445,
+        "inner_shift_dex": -1.902645683049542e-05,
+        "outer_shift_dex": 4.877002956504839e-05,
+        "shift_dex": 2.974357273455297e-05,
+        "sum_abs_ring_shifts_dex": 0.0027713860944529323
+      }
+    ]
+  },
+  {
+    "label": "NGC2403_ml0.7_125to62.5",
+    "radii_kpc": [
+      1.06,
+      1.47,
+      1.87,
+      1.97,
+      2.37,
+      2.78
+    ],
+    "sigma_diagonal_dex": 0.021455882467374163,
+    "count": 9,
+    "sign_flips": 0,
+    "fine_gap_range_dex": [
+      -0.0009327267091300273,
+      0.004997505259021762
+    ],
+    "max_abs_shift_dex": 4.523595052352558e-05,
+    "max_sum_abs_ring_shifts_dex": 0.0026165152609299858,
+    "nominal": [
+      {
+        "anchor": "FR02",
+        "gap_dex": 0.0017405929269893594,
+        "gap_over_sigma": 0.08112427580809631,
+        "inner_shift_dex": -2.5537824379862073e-05,
+        "outer_shift_dex": 2.738001815894009e-05,
+        "shift_dex": 1.8421937790780163e-06,
+        "sum_abs_ring_shifts_dex": 0.0023003921060908983
+      }
+    ]
+  },
+  {
+    "label": "DDO154_pair1_h0.2_250to125",
+    "radii_kpc": [
+      2.3503767260190305,
+      2.937970907523788,
+      3.5255650890285457,
+      4.113159270533303,
+      4.700753452038061,
+      5.288347633542818
+    ],
+    "sigma_diagonal_dex": 0.009559393005594897,
+    "count": 18,
+    "sign_flips": 0,
+    "fine_gap_range_dex": [
+      0.01645906240307593,
+      0.019549148685327755
+    ],
+    "max_abs_shift_dex": 0.00039515120355337885,
+    "max_sum_abs_ring_shifts_dex": 0.015378409774210011,
+    "nominal": [
+      {
+        "anchor": "sparc_m_l_0p5",
+        "gap_dex": 0.01853798460396694,
+        "gap_over_sigma": 1.9392428570639448,
+        "inner_shift_dex": 4.5622029177017076e-05,
+        "outer_shift_dex": 0.00028108680523386553,
+        "shift_dex": 0.0003267088344108826,
+        "sum_abs_ring_shifts_dex": 0.015197542450965051
+      },
+      {
+        "anchor": "zhang_photometry",
+        "gap_dex": 0.017790249122848545,
+        "gap_over_sigma": 1.8610228821470478,
+        "inner_shift_dex": 3.7939105501649806e-05,
+        "outer_shift_dex": 0.0003151042529028203,
+        "shift_dex": 0.0003530433584044701,
+        "sum_abs_ring_shifts_dex": 0.01506010199560004
+      }
+    ]
+  },
+  {
+    "label": "DDO154_pair1_h0.2_125to62.5",
+    "radii_kpc": [
+      2.3503767260190305,
+      2.937970907523788,
+      3.5255650890285457,
+      4.113159270533303,
+      4.700753452038061,
+      5.288347633542818
+    ],
+    "sigma_diagonal_dex": 0.009559393005594897,
+    "count": 18,
+    "sign_flips": 0,
+    "fine_gap_range_dex": [
+      0.017229854617272777,
+      0.020407456715964778
+    ],
+    "max_abs_shift_dex": 0.0008583080306370228,
+    "max_sum_abs_ring_shifts_dex": 0.0025323536521075773,
+    "nominal": [
+      {
+        "anchor": "sparc_m_l_0p5",
+        "gap_dex": 0.019366992816041706,
+        "gap_over_sigma": 2.025964703481345,
+        "inner_shift_dex": 0.0005666295670652133,
+        "outer_shift_dex": 0.0002623786450095533,
+        "shift_dex": 0.0008290082120747666,
+        "sum_abs_ring_shifts_dex": 0.002504925752996323
+      },
+      {
+        "anchor": "zhang_photometry",
+        "gap_dex": 0.01860112646512857,
+        "gap_over_sigma": 1.9458480736425159,
+        "inner_shift_dex": 0.0005511249562112353,
+        "outer_shift_dex": 0.00025975238606879003,
+        "shift_dex": 0.0008108773422800253,
+        "sum_abs_ring_shifts_dex": 0.0024870544126053273
+      }
+    ]
+  },
+  {
+    "label": "DDO154_pair1_h0.2_box64to128_at125",
+    "radii_kpc": [
+      2.3503767260190305,
+      2.937970907523788,
+      3.5255650890285457,
+      4.113159270533303,
+      4.700753452038061,
+      5.288347633542818
+    ],
+    "sigma_diagonal_dex": 0.009559393005594897,
+    "count": 18,
+    "sign_flips": 0,
+    "fine_gap_range_dex": [
+      0.016350379255950176,
+      0.01943750801858024
+    ],
+    "max_abs_shift_dex": 0.0001116406667475145,
+    "max_sum_abs_ring_shifts_dex": 0.0026652298220973814,
+    "nominal": [
+      {
+        "anchor": "sparc_m_l_0p5",
+        "gap_dex": 0.018427076357056427,
+        "gap_over_sigma": 1.9276408393578415,
+        "inner_shift_dex": 6.915321919875872e-06,
+        "outer_shift_dex": -0.00011782356883038858,
+        "shift_dex": -0.00011090824691051271,
+        "sum_abs_ring_shifts_dex": 0.0025883647777650287
+      },
+      {
+        "anchor": "zhang_photometry",
+        "gap_dex": 0.01768037292378999,
+        "gap_over_sigma": 1.8495288260919982,
+        "inner_shift_dex": 6.580235456299377e-06,
+        "outer_shift_dex": -0.00011645643451485554,
+        "shift_dex": -0.00010987619905855617,
+        "sum_abs_ring_shifts_dex": 0.002523945988154752
+      }
+    ]
+  },
+  {
+    "label": "DDO154_pair1_h0.65_250to125",
+    "radii_kpc": [
+      2.3503767260190305,
+      2.937970907523788,
+      3.5255650890285457,
+      4.113159270533303,
+      4.700753452038061,
+      5.288347633542818
+    ],
+    "sigma_diagonal_dex": 0.009559393005594897,
+    "count": 18,
+    "sign_flips": 0,
+    "fine_gap_range_dex": [
+      0.012156686004453854,
+      0.014306975290239055
+    ],
+    "max_abs_shift_dex": 0.0001485669825462832,
+    "max_sum_abs_ring_shifts_dex": 0.008660485621446723,
+    "nominal": [
+      {
+        "anchor": "sparc_m_l_0p5",
+        "gap_dex": 0.0135916984149701,
+        "gap_over_sigma": 1.4218160511881022,
+        "inner_shift_dex": 0.00024269532311016473,
+        "outer_shift_dex": -0.00014491170071440074,
+        "shift_dex": 9.778362239576399e-05,
+        "sum_abs_ring_shifts_dex": 0.00857466774464044
+      },
+      {
+        "anchor": "zhang_photometry",
+        "gap_dex": 0.013107178106446904,
+        "gap_over_sigma": 1.3711307923814375,
+        "inner_shift_dex": 0.0002336409271891382,
+        "outer_shift_dex": -0.00011537222376922784,
+        "shift_dex": 0.00011826870341991036,
+        "sum_abs_ring_shifts_dex": 0.008512327656592933
+      }
+    ]
+  },
+  {
+    "label": "DDO154_pair1_h0.65_125to62.5",
+    "radii_kpc": [
+      2.3503767260190305,
+      2.937970907523788,
+      3.5255650890285457,
+      4.113159270533303,
+      4.700753452038061,
+      5.288347633542818
+    ],
+    "sigma_diagonal_dex": 0.009559393005594897,
+    "count": 18,
+    "sign_flips": 0,
+    "fine_gap_range_dex": [
+      0.012494112610022534,
+      0.01469124620732698
+    ],
+    "max_abs_shift_dex": 0.0003842709170879255,
+    "max_sum_abs_ring_shifts_dex": 0.0007716691653745222,
+    "nominal": [
+      {
+        "anchor": "sparc_m_l_0p5",
+        "gap_dex": 0.013960493091048853,
+        "gap_over_sigma": 1.4603953496710609,
+        "inner_shift_dex": 0.0002968587055119931,
+        "outer_shift_dex": 7.193597056676104e-05,
+        "shift_dex": 0.00036879467607875416,
+        "sum_abs_ring_shifts_dex": 0.0007701753199104155
+      },
+      {
+        "anchor": "zhang_photometry",
+        "gap_dex": 0.013465989057109051,
+        "gap_over_sigma": 1.4086657018105346,
+        "inner_shift_dex": 0.0002896690758072973,
+        "outer_shift_dex": 6.914187485485002e-05,
+        "shift_dex": 0.0003588109506621473,
+        "sum_abs_ring_shifts_dex": 0.0007705495469846335
+      }
+    ]
+  },
+  {
+    "label": "DDO154_pair1_h0.65_box64to128_at125",
+    "radii_kpc": [
+      2.3503767260190305,
+      2.937970907523788,
+      3.5255650890285457,
+      4.113159270533303,
+      4.700753452038061,
+      5.288347633542818
+    ],
+    "sigma_diagonal_dex": 0.009559393005594897,
+    "count": 18,
+    "sign_flips": 0,
+    "fine_gap_range_dex": [
+      0.012052236890192969,
+      0.014199691691124783
+    ],
+    "max_abs_shift_dex": 0.00010728359911427177,
+    "max_sum_abs_ring_shifts_dex": 0.002607505069689431,
+    "nominal": [
+      {
+        "anchor": "sparc_m_l_0p5",
+        "gap_dex": 0.013485134818642885,
+        "gap_over_sigma": 1.4106685236970946,
+        "inner_shift_dex": 2.82353257996526e-07,
+        "outer_shift_dex": -0.00010684594958521032,
+        "shift_dex": -0.0001065635963272138,
+        "sum_abs_ring_shifts_dex": 0.0025284127926540334
+      },
+      {
+        "anchor": "zhang_photometry",
+        "gap_dex": 0.01300161626058538,
+        "gap_over_sigma": 1.360088057157586,
+        "inner_shift_dex": -4.626295890819421e-08,
+        "outer_shift_dex": -0.00010551558290261553,
+        "shift_dex": -0.00010556184586152373,
+        "sum_abs_ring_shifts_dex": 0.002461695701786115
+      }
+    ]
+  },
+  {
+    "label": "DDO154_pair2_h0.2_250to125",
+    "radii_kpc": [
+      2.937970907523788,
+      3.5255650890285457,
+      4.113159270533303,
+      4.700753452038061,
+      5.288347633542818,
+      5.875941815047576
+    ],
+    "sigma_diagonal_dex": 0.011896075578328618,
+    "count": 18,
+    "sign_flips": 0,
+    "fine_gap_range_dex": [
+      0.011080169103803494,
+      0.013110737544334228
+    ],
+    "max_abs_shift_dex": 0.0007504689871045134,
+    "max_sum_abs_ring_shifts_dex": 0.0124481076089632,
+    "nominal": [
+      {
+        "anchor": "sparc_m_l_0p5",
+        "gap_dex": 0.012467105178666005,
+        "gap_over_sigma": 1.048001510798876,
+        "inner_shift_dex": 0.0005949474027151513,
+        "outer_shift_dex": 0.00011946825897002356,
+        "shift_dex": 0.0007144156616851749,
+        "sum_abs_ring_shifts_dex": 0.012285536806418085
+      },
+      {
+        "anchor": "zhang_photometry",
+        "gap_dex": 0.011928749255466053,
+        "gap_over_sigma": 1.0027465929349808,
+        "inner_shift_dex": 0.0006019620254735791,
+        "outer_shift_dex": 0.00012587420971277297,
+        "shift_dex": 0.0007278362351863521,
+        "sum_abs_ring_shifts_dex": 0.012152792143497404
+      }
+    ]
+  },
+  {
+    "label": "DDO154_pair2_h0.2_125to62.5",
+    "radii_kpc": [
+      2.937970907523788,
+      3.5255650890285457,
+      4.113159270533303,
+      4.700753452038061,
+      5.288347633542818,
+      5.875941815047576
+    ],
+    "sigma_diagonal_dex": 0.011896075578328618,
+    "count": 18,
+    "sign_flips": 0,
+    "fine_gap_range_dex": [
+      0.011175773595898941,
+      0.013219067334813928
+    ],
+    "max_abs_shift_dex": 0.00010832979047969982,
+    "max_sum_abs_ring_shifts_dex": 0.002087588380065619,
+    "nominal": [
+      {
+        "anchor": "sparc_m_l_0p5",
+        "gap_dex": 0.012571922894828558,
+        "gap_over_sigma": 1.056812628000712,
+        "inner_shift_dex": -7.572835079849849e-05,
+        "outer_shift_dex": 0.00018054606696105147,
+        "shift_dex": 0.00010481771616255298,
+        "sum_abs_ring_shifts_dex": 0.0020794717398257
+      },
+      {
+        "anchor": "zhang_photometry",
+        "gap_dex": 0.012028901283369975,
+        "gap_over_sigma": 1.0111655061508964,
+        "inner_shift_dex": -7.282015444232126e-05,
+        "outer_shift_dex": 0.00017297218234624268,
+        "shift_dex": 0.00010015202790392141,
+        "sum_abs_ring_shifts_dex": 0.002072569207208441
+      }
+    ]
+  },
+  {
+    "label": "DDO154_pair2_h0.2_box64to128_at125",
+    "radii_kpc": [
+      2.937970907523788,
+      3.5255650890285457,
+      4.113159270533303,
+      4.700753452038061,
+      5.288347633542818,
+      5.875941815047576
+    ],
+    "sigma_diagonal_dex": 0.011896075578328618,
+    "count": 18,
+    "sign_flips": 0,
+    "fine_gap_range_dex": [
+      0.011043796839078412,
+      0.01307094891078553
+    ],
+    "max_abs_shift_dex": 3.978863354869855e-05,
+    "max_sum_abs_ring_shifts_dex": 0.0030657492802227404,
+    "nominal": [
+      {
+        "anchor": "sparc_m_l_0p5",
+        "gap_dex": 0.012428173929430852,
+        "gap_over_sigma": 1.0447288979965437,
+        "inner_shift_dex": -4.704390356935484e-06,
+        "outer_shift_dex": -3.422685887821686e-05,
+        "shift_dex": -3.893124923515234e-05,
+        "sum_abs_ring_shifts_dex": 0.002974452084554602
+      },
+      {
+        "anchor": "zhang_photometry",
+        "gap_dex": 0.011891028884210009,
+        "gap_over_sigma": 0.9995757681526668,
+        "inner_shift_dex": -4.961879239928635e-06,
+        "outer_shift_dex": -3.2758492016116136e-05,
+        "shift_dex": -3.772037125604477e-05,
+        "sum_abs_ring_shifts_dex": 0.002892367486412306
+      }
+    ]
+  },
+  {
+    "label": "DDO154_pair2_h0.65_250to125",
+    "radii_kpc": [
+      2.937970907523788,
+      3.5255650890285457,
+      4.113159270533303,
+      4.700753452038061,
+      5.288347633542818,
+      5.875941815047576
+    ],
+    "sigma_diagonal_dex": 0.011896075578328618,
+    "count": 18,
+    "sign_flips": 0,
+    "fine_gap_range_dex": [
+      0.00725503418089557,
+      0.008701678805954405
+    ],
+    "max_abs_shift_dex": 0.00027830752576829543,
+    "max_sum_abs_ring_shifts_dex": 0.006646533663773546,
+    "nominal": [
+      {
+        "anchor": "sparc_m_l_0p5",
+        "gap_dex": 0.008236898562593686,
+        "gap_over_sigma": 0.6924046933258438,
+        "inner_shift_dex": 0.00020194781051841026,
+        "outer_shift_dex": 5.2732585960280076e-05,
+        "shift_dex": 0.00025468039647869034,
+        "sum_abs_ring_shifts_dex": 0.006573020262480078
+      },
+      {
+        "anchor": "zhang_photometry",
+        "gap_dex": 0.007869203064628238,
+        "gap_over_sigma": 0.6614957187195216,
+        "inner_shift_dex": 0.00020790703114181852,
+        "outer_shift_dex": 5.5383201770231594e-05,
+        "shift_dex": 0.0002632902329120501,
+        "sum_abs_ring_shifts_dex": 0.0065149225754226325
+      }
+    ]
+  },
+  {
+    "label": "DDO154_pair2_h0.65_125to62.5",
+    "radii_kpc": [
+      2.937970907523788,
+      3.5255650890285457,
+      4.113159270533303,
+      4.700753452038061,
+      5.288347633542818,
+      5.875941815047576
+    ],
+    "sigma_diagonal_dex": 0.011896075578328618,
+    "count": 18,
+    "sign_flips": 0,
+    "fine_gap_range_dex": [
+      0.007181647164443583,
+      0.008625689478286347
+    ],
+    "max_abs_shift_dex": 7.598932766805788e-05,
+    "max_sum_abs_ring_shifts_dex": 0.0006649627156916083,
+    "nominal": [
+      {
+        "anchor": "sparc_m_l_0p5",
+        "gap_dex": 0.00816186211881964,
+        "gap_over_sigma": 0.6860970296530656,
+        "inner_shift_dex": -8.36934760055641e-05,
+        "outer_shift_dex": 8.657032231518258e-06,
+        "shift_dex": -7.503644377404584e-05,
+        "sum_abs_ring_shifts_dex": 0.0006637971903376005
+      },
+      {
+        "anchor": "zhang_photometry",
+        "gap_dex": 0.007794448696227696,
+        "gap_over_sigma": 0.6552117666793442,
+        "inner_shift_dex": -8.177442556633885e-05,
+        "outer_shift_dex": 7.020057165796345e-06,
+        "shift_dex": -7.47543684005425e-05,
+        "sum_abs_ring_shifts_dex": 0.0006616885329566724
+      }
+    ]
+  },
+  {
+    "label": "DDO154_pair2_h0.65_box64to128_at125",
+    "radii_kpc": [
+      2.937970907523788,
+      3.5255650890285457,
+      4.113159270533303,
+      4.700753452038061,
+      5.288347633542818,
+      5.875941815047576
+    ],
+    "sigma_diagonal_dex": 0.011896075578328618,
+    "count": 18,
+    "sign_flips": 0,
+    "fine_gap_range_dex": [
+      0.00721744777685418,
+      0.008661200252809254
+    ],
+    "max_abs_shift_dex": 4.047855314515125e-05,
+    "max_sum_abs_ring_shifts_dex": 0.003030761883397348,
+    "nominal": [
+      {
+        "anchor": "sparc_m_l_0p5",
+        "gap_dex": 0.00819713613522044,
+        "gap_over_sigma": 0.6890622105792072,
+        "inner_shift_dex": 8.082458992086927e-07,
+        "outer_shift_dex": -4.057067327245534e-05,
+        "shift_dex": -3.9762427373246645e-05,
+        "sum_abs_ring_shifts_dex": 0.002937112773116035
+      },
+      {
+        "anchor": "zhang_photometry",
+        "gap_dex": 0.007830511205941582,
+        "gap_over_sigma": 0.6582432294063953,
+        "inner_shift_dex": 4.731300468074906e-07,
+        "outer_shift_dex": -3.916498873346441e-05,
+        "shift_dex": -3.869185868665692e-05,
+        "sum_abs_ring_shifts_dex": 0.0028524418572836163
+      }
+    ]
+  }
+]
