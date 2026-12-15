@@ -48,7 +48,7 @@ def projection(folder,a,n,xy):
     print('constant coverage',support.min(),support.max(),flush=True)
     return lambda den:(W@den.ravel()).reshape(6,64)
 
-def main(folder,parent,ref):
+def main(folder,parent,ref,*,blocks=6):
     data = read(ref/'response.csv')
     case = data[0]
     origin = case['origin']
@@ -95,12 +95,16 @@ def main(folder,parent,ref):
             metrics.append(dict(law=law,modes=modes,myr=myr,group=group,
                                 amplitude=change,error=error,projection=dot))
     initial = None
-    run(folder,parent,number,step,pattern,res,density_hook=hook)
-    assert len(records)==600 and len(metrics)==75
-    for name in ['checks.csv','response.csv']:
-        assert Path(name).read_bytes()==(ref/name).read_bytes(),name
+    run(folder,parent,number,step,pattern,res,density_hook=hook,blocks=blocks)
+    assert len(records)==24*(4*blocks+1) and len(metrics)==3*(4*blocks+1)
     save('harmonics.csv',records)
     save('metrics.csv',metrics)
+    for name in ['checks.csv','response.csv','metrics.csv','harmonics.csv']:
+        if blocks==6:
+            if name in ('checks.csv','response.csv'):
+                assert Path(name).read_bytes()==(ref/name).read_bytes(),name
+        else:
+            assert [r for r in read(name) if int(r['myr'])<=60]==read(ref/name),name
 
 if __name__=='__main__':
-    main(*map(Path,sys.argv[1:]))
+    main(*map(Path,sys.argv[1:4]),blocks=int(sys.argv[4]) if len(sys.argv)>4 else 6)

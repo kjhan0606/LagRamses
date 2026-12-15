@@ -76,7 +76,8 @@ def polar(plane,a):
     assert np.isfinite(projected).all()
     return -projected[0].mean(axis=1),{k:2*(projected*np.exp(-1j*k*t)).mean(axis=2) for k in range(1,5)}
 
-def run(folder,parent,case,spacing,pattern,reservoir,*,density_hook=None):
+def run(folder,parent,case,spacing,pattern,reservoir,*,density_hook=None,blocks=6):
+    assert blocks in (6,12)
     key,ml = [('LVHIS',.5),('S4G',.5),('LVHIS',.7),('S4G',.7)][case]
     assert spacing in (2,4)
     a = np.arange(32.,337.,spacing)
@@ -116,7 +117,7 @@ def run(folder,parent,case,spacing,pattern,reservoir,*,density_hook=None):
                     render.myr += 10
                 return view(u,v,den)
             render.myr = 10
-            for obs,check in evolve(a,n,mono,applied,halo,f,1.,6,True,KPC=SCALE,SINE=S,
+            for obs,check in evolve(a,n,mono,applied,halo,f,1.,blocks,True,KPC=SCALE,SINE=S,
                     RINGS=A,min_steps=48 if spacing==4 else 96,projector=render,
                     density_observer=density.append,pattern=pattern,damping=.5,reservoir=reservoir):
                 assert np.isfinite(obs).all() and not density
@@ -129,7 +130,7 @@ def run(folder,parent,case,spacing,pattern,reservoir,*,density_hook=None):
                         rows.append(dict(origin=key,ml=ml,spacing=spacing,pattern=pattern,
                           reservoir=int(reservoir),law=law,modes=modes,myr=check['myr'],mid=mid,
                           beam=beam,mean_kms=v.mean(),**{f'p{k}':x for k,x in enumerate(v)}))
-    assert len(rows)==96 and len(checks)==24
+    assert len(rows)==16*blocks and len(checks)==4*blocks
     save('response.csv',rows)
     save('checks.csv',checks)
 

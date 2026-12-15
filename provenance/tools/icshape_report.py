@@ -27,9 +27,11 @@ def main(dirs):
         table = read(folder/'harmonics.csv')
         source = read(folder/'metrics.csv')
         obs,start = values(table,'initial',0)
+        blocks = len(table)//96
+        assert blocks in (6,12) and len(table)==24+96*blocks
         for law in ('q','h'):
             changes = []
-            for t in range(10,61,10):
+            for t in range(10,10*blocks+1,10):
                 measured,model = values(table,law,t)
                 np.testing.assert_array_equal(measured,obs)
                 changes.append(model-start)
@@ -37,7 +39,7 @@ def main(dirs):
                 y = (obs-start)[:,cols]
                 p = np.stack(changes)[:,:,cols]
                 # A block has both adjacent radii in the same radial zone.
-                err = (abs(p-y)**2).sum(axis=2).reshape(6,2,3).sum(axis=1)
+                err = (abs(p-y)**2).sum(axis=2).reshape(blocks,2,3).sum(axis=1)
                 base = (abs(y)**2).sum(axis=1).reshape(2,3).sum(axis=0)
                 direct = np.sqrt(err.sum(1)/base.sum())
                 target = [float(v['error']) for v in source if v['law']==law and v['modes']=='full' and v['group']==label]
