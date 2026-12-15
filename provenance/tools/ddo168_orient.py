@@ -29,7 +29,12 @@ def kernel(x,y):
     return a.tocsr()
 
 
-src,base,out = map(Path,sys.argv[1:])
+src,base,out = map(Path,sys.argv[1:4])
+angles = (95.5,89.7,101.3)
+fine = len(sys.argv)==5
+if fine:
+    assert sys.argv[4] in ('0','1','2')
+    angles = (angles[int(sys.argv[4])],)
 out.mkdir()
 z = np.load(base/'ddo168_components_1756387/products/fits.npz')
 old = read(base/'ddo168_steady_1756718/products/flows.csv')
@@ -51,12 +56,12 @@ for name in ('NA','R'):
     w,hi = match(src/f'DDO168_{name}_X0_P_R.FITS',13.5)
     maps[name] = samples(hi,w,origin,240)
 grid = np.arange(1,501)/100
-cells = 256
+cells = 512 if fine else 256
 rows = []
 checks = 0
 assert valid.sum()==2166
 for inc in (57.,63.,69.,46.5):
-    for pa in (95.5,89.7,101.3):
+    for pa in angles:
         angle = np.deg2rad(pa)
         stars,_ = plane(st,inc,pa=angle)
         halo = halo_parameters(stars.sum(),0.,0.)
@@ -128,6 +133,22 @@ for inc in (57.,63.,69.,46.5):
               'improved',sum(a['pixel']<a['raw'] for a in group),
               ' '.join(f'{col}={min(d[col] for d in group):.3f},{max(d[col] for d in group):.3f}'
                        for col in ('peak_U','pixel','raw','joint')),flush=True)
-assert checks==192 and len(rows)==768
+assert checks==(192 if 95.5 in angles else 0) and len(rows)==256*len(angles)
+if fine:
+    low = [a for a in read(base/'ddo168_orient_1756772/products/orientation.csv')
+           if float(a['pa'])==angles[0]]
+    assert len(low)==len(rows)
+    for i in range(0,len(rows),64):
+        hi,lo = rows[i:i+64],low[i:i+64]
+        for a,b in zip(hi,lo):
+            assert all(str(a[k])==b[k] for k in ('inc','map','cut','tol','h','support','model','pa','nmid'))
+        for field in ('joint','pixel','centred'):
+            def diff(group):
+                values = np.array([float(a[field]) for a in group])
+                return values[::2]-values[1::2]
+            x,y = diff(lo),diff(hi)
+            assert np.isfinite(x+y).all()
+            print('resolution',hi[0]['inc'],angles[0],field,'flips',sum((x<0)!=(y<0)),
+                  'max_change',abs(x-y).max(),'fine_range',y.min(),y.max())
 write_table(out/'orientation.csv',rows)
 print('reproduced',checks)
