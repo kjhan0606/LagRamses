@@ -69,7 +69,7 @@ def centroid(a, dv, beamratio):
     np.testing.assert_allclose(weights@np.stack([np.ones_like(v),profile,deriv],1),[0,0,1],atol=1.e-10)
     return np.tensordot(weights,a,axes=1)
 
-def harmonic(image,pa):
+def harmonic(image,pa,flux=None):
     t=np.arange(256)*np.pi/128
     p=np.deg2rad(pa)
     x,y=np.cos(t),np.sin(t)*np.cos(np.deg2rad(38.9))
@@ -80,6 +80,17 @@ def harmonic(image,pa):
     if coords.min()<0 or coords.max()>=511:
         raise ValueError("Aperture outside image")
     samples=map_coordinates(image,coords,order=1)
+    if flux is not None:
+        brightness,center=flux
+        f=map_coordinates(brightness,offsets+np.array(center)[:,None,None],order=1)
+        design=np.stack([np.ones_like(t)]+[fun(m*t) for m in (1,3,5) for fun in (np.cos,np.sin)],axis=1)
+        X=f[:,:,None]*design[None,:,:]
+        if np.max(np.linalg.cond(X))>100:
+            raise ValueError("Poor azimuth coverage")
+        op=np.linalg.pinv(X)
+        np.testing.assert_allclose(op@X,np.tile(np.eye(7),(6,1,1)),atol=1e-11)
+        h=np.einsum("rij,nrj->nir",op[:,1:],samples)
+        return h.reshape(len(samples),36),f
     basis=np.stack([f(m*t) for m in (1,3) for f in (np.cos,np.sin)])
     return (basis@samples.transpose(0,2,1)/128).reshape(len(centers.T),24)
 
@@ -89,6 +100,18 @@ grid=np.array(meta["velocity_kms"])
 areas=[np.prod(r["beam_deg"][:2]) for r in meta["files"]]
 meta["sides"]={}
 results={}
+def tracer(mode):
+    path=folder/f"DDO133_{mode}_X0_P_R.FITS"
+    with fits.open(path) as hdul:
+        h=hdul[0].header
+        if h["BUNIT"]!="JY/B*M/S":
+            raise ValueError("Flux units")
+        im=hdul[0].data.squeeze().astype(float)
+        im=np.where(np.isfinite(im)&(im>0),im/1000,0.)
+        sky=WCS(h).celestial
+        np.testing.assert_allclose(sky.wcs.cdelt*3600,[-1.5,1.5],atol=1e-5)
+        return im,sky.world_to_pixel_values(*json.loads(Path("geometry.json").read_text())["p3_icrs_deg"])[::-1]
+maps=[tracer(mode) for mode in ("NA","R")]
 for label,sign in (("high",1),("low",-1)):
     idx=51-sign*np.arange(29,44)
     idx.sort()
@@ -110,5 +133,16 @@ for label,sign in (("high",1),("low",-1)):
         results[f"{label}_{pa}"]=cov
         print(label,pa,"median sigma3 NA,R",np.median(sd.reshape(2,24)[:,12:],axis=1),
               "median cross3",np.median(np.diag(cov[:24,24:])[12:]/sd[12:24]/sd[36:]))
+    trials=[]
+    for im,area,tr in zip(images,areas,maps):
+        h,f=harmonic(im*.100*area/areas[1],20,tr)
+        trials.append(h)
+        print(label,"mean Jy km/s",np.mean(f,axis=1),"fraction positive",np.mean(f>0,axis=1))
+        print("sigma3 cos,sin",np.std(h,axis=0,ddof=1)[12:24])
+    cov=np.cov(np.column_stack(trials).T)
+    results[label+"_flux"]=cov
+    sd=np.sqrt(cov.diagonal())
+    print(label,"flux median sigma3 NA,R",np.median(sd.reshape(2,36)[:,12:24],axis=1),
+          "median cross3",np.median(np.diag(cov[:36,36:])[12:24]/sd[12:24]/sd[48:60]))
 np.savez_compressed("cov.npz",**results)
 Path("noise.json").write_text(json.dumps(meta,indent=2,allow_nan=False)+"\n")

@@ -25,7 +25,8 @@ echo "$revision" > revision.txt
 for f in ddo133_cubes.sha256 ddo133_sidebands.py ddo154_cube_noise.py;do
     git -C "$repo" show "$revision:provenance/tools/$f" > "$f"
 done
-sha256sum job.sbatch revision.txt *.py ddo133_cubes.sha256 > inputs.sha256
+git -C "$repo" show "$revision:provenance/results/ddo133_light_1753075/products/geometry.json" > geometry.json
+sha256sum job.sbatch geometry.json revision.txt *.py ddo133_cubes.sha256 > inputs.sha256
 (cd "$maps";sha256sum -c --status "$out/ddo133_cubes.sha256")
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B ddo133_sidebands.py "$maps" > analysis.log
