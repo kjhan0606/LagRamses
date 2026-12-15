@@ -1,0 +1,190 @@
+{
+  "centres_zero_based_xy": {
+    "P3": [
+      873.353,
+      382.8
+    ],
+    "HI": [
+      860.5570311113747,
+      392.2985062383727
+    ]
+  },
+  "disc_registration_arcsec": {
+    "P3": {
+      "pixels": 113432,
+      "linear_minus_tan": {
+        "max_arcsec": 0.010814452535798406,
+        "rms_arcsec": 0.005433677974733595,
+        "peak_pixel_xy": [
+          788,
+          119
+        ],
+        "peak_major_minor_arcsec": [
+          -0.0001992158204018324,
+          0.010812617477093056
+        ]
+      },
+      "sip_minus_tan": {
+        "max_arcsec": 4.024266207517742,
+        "rms_arcsec": 1.1077073376603155,
+        "peak_pixel_xy": [
+          807,
+          116
+        ],
+        "peak_major_minor_arcsec": [
+          -4.001049346658846,
+          -0.4316510564912903
+        ]
+      }
+    },
+    "HI": {
+      "pixels": 113446,
+      "linear_minus_tan": {
+        "max_arcsec": 0.010612425112482579,
+        "rms_arcsec": 0.005423374710062856,
+        "peak_pixel_xy": [
+          943,
+          657
+        ],
+        "peak_major_minor_arcsec": [
+          -1.3527659916690027e-06,
+          -0.010612425026264027
+        ]
+      },
+      "sip_minus_tan": {
+        "max_arcsec": 3.753381396981298,
+        "rms_arcsec": 0.9915997348157558,
+        "peak_pixel_xy": [
+          777,
+          128
+        ],
+        "peak_major_minor_arcsec": [
+          -3.724892195903152,
+          0.46157343955764585
+        ]
+      }
+    }
+  },
+  "mosaic": {
+    "files": [
+      "NGC1744.phot.1.fits",
+      "NGC1744.1.final_mask.fits"
+    ],
+    "shared_history": {
+      "input_count": 70,
+      "inputs": [
+        "correctedng001.1.fits",
+        "correctedng002.1.fits",
+        "correctedng003.1.fits",
+        "correctedng004.1.fits",
+        "correctedng005.1.fits",
+        "correctedng006.1.fits",
+        "correctedng007.1.fits",
+        "correctedng008.1.fits",
+        "correctedng009.1.fits",
+        "correctedng010.1.fits",
+        "correctedng011.1.fits",
+        "correctedng012.1.fits",
+        "correctedng013.1.fits",
+        "correctedng014.1.fits",
+        "correctedng015.1.fits",
+        "correctedng016.1.fits",
+        "correctedng017.1.fits",
+        "correctedng018.1.fits",
+        "correctedng019.1.fits",
+        "correctedng020.1.fits",
+        "correctedng021.1.fits",
+        "correctedng022.1.fits",
+        "correctedng023.1.fits",
+        "correctedng024.1.fits",
+        "correctedng025.1.fits",
+        "correctedng026.1.fits",
+        "correctedng027.1.fits",
+        "correctedng028.1.fits",
+        "correctedng029.1.fits",
+        "correctedng030.1.fits",
+        "correctedng031.1.fits",
+        "correctedng032.1.fits",
+        "correctedng033.1.fits",
+        "correctedng034.1.fits",
+        "correctedng035.1.fits",
+        "correctedng036.1.fits",
+        "correctedng037.1.fits",
+        "correctedng038.1.fits",
+        "correctedng039.1.fits",
+        "correctedng040.1.fits",
+        "correctedng041.1.fits",
+        "correctedng042.1.fits",
+        "correctedng043.1.fits",
+        "correctedng044.1.fits",
+        "correctedng045.1.fits",
+        "correctedng046.1.fits",
+        "correctedng047.1.fits",
+        "correctedng048.1.fits",
+        "correctedng049.1.fits",
+        "correctedng050.1.fits",
+        "correctedng051.1.fits",
+        "correctedng052.1.fits",
+        "correctedng053.1.fits",
+        "correctedng054.1.fits",
+        "correctedng055.1.fits",
+        "correctedng056.1.fits",
+        "correctedng057.1.fits",
+        "correctedng058.1.fits",
+        "correctedng059.1.fits",
+        "correctedng060.1.fits",
+        "correctedng061.1.fits",
+        "correctedng062.1.fits",
+        "correctedng063.1.fits",
+        "correctedng064.1.fits",
+        "correctedng065.1.fits",
+        "correctedng066.1.fits",
+        "correctedng067.1.fits",
+        "correctedng068.1.fits",
+        "correctedng069.1.fits",
+        "correctedng070.1.fits"
+      ],
+      "common": {
+        "VER": "WDRIZZLE Version 3.4.2 (Jul 3rd 2006)",
+        "GEOM": "Header WCS",
+        "OUDA": "NGC1744.1_dr.fits",
+        "PIXF": 0.75,
+        "COEF": "ch1_new2_coeffs.txt",
+        "INXC": 129.0,
+        "INYC": 129.0
+      },
+      "ctype": [
+        "RA---TAN",
+        "DEC--TAN"
+      ],
+      "sip_orders": {
+        "A_ORDER": 3,
+        "B_ORDER": 3,
+        "AP_ORDER": 3,
+        "BP_ORDER": 3
+      }
+    },
+    "placement": "TAN without additional detector SIP. SIP used for sensitivity only."
+  },
+  "centre_separation_arcsec": 11.952055158239627,
+  "disc_inc_deg": 62.0,
+  "disc_pa_deg": 162.0,
+  "pixel_to_east_north_arcsec": [
+    [
+      -0.749999999999988,
+      0.0
+    ],
+    [
+      0.0,
+      0.7499999999999988
+    ]
+  ],
+  "p3_center_icrs_deg": [
+    74.99220000535662,
+    -26.028089999920475
+  ],
+  "p3_axis_ratio": 0.3545199,
+  "p3_pa_image_deg": -10.45193,
+  "sky_MJy_sr": 0.041357,
+  "large_scale_sky_rms_MJy_sr": 0.003299
+}

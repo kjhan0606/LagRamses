@@ -1,0 +1,1170 @@
+{
+  "0.5": {
+    "fixed_kroupa": {
+      "anchor_msun_at_3p16": 2753141164.2560096,
+      "nominal_geometry": [
+        {
+          "stellar_offset_dex": -0.15,
+          "concentration_offset_dex": -0.11,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 187143679781.68573,
+          "r200_kpc": 117.54305617965848,
+          "concentration": 6.411412975888008,
+          "nfw_minus_qumond_bend_dex": -0.0018421174037773907,
+          "nfw_outer_kms": -39.16078683134965,
+          "qumond_outer_kms": -11.796622370263766
+        },
+        {
+          "stellar_offset_dex": -0.15,
+          "concentration_offset_dex": 0.0,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 187143679781.68573,
+          "r200_kpc": 117.54305617965848,
+          "concentration": 8.259499891907268,
+          "nfw_minus_qumond_bend_dex": -0.0046215056186857326,
+          "nfw_outer_kms": -33.5049443043495,
+          "qumond_outer_kms": -11.796622370263766
+        },
+        {
+          "stellar_offset_dex": -0.15,
+          "concentration_offset_dex": 0.11,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 187143679781.68573,
+          "r200_kpc": 117.54305617965848,
+          "concentration": 10.640297032959028,
+          "nfw_minus_qumond_bend_dex": -0.00773551561198299,
+          "nfw_outer_kms": -27.54078667674347,
+          "qumond_outer_kms": -11.796622370263766
+        },
+        {
+          "stellar_offset_dex": 0.0,
+          "concentration_offset_dex": -0.11,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 158089790331.11835,
+          "r200_kpc": 111.11512981713406,
+          "concentration": 6.530939153482445,
+          "nfw_minus_qumond_bend_dex": -0.0014359831595216338,
+          "nfw_outer_kms": -41.591033918938294,
+          "qumond_outer_kms": -11.796622370263766
+        },
+        {
+          "stellar_offset_dex": 0.0,
+          "concentration_offset_dex": 0.0,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 158089790331.11835,
+          "r200_kpc": 111.11512981713406,
+          "concentration": 8.413479436608895,
+          "nfw_minus_qumond_bend_dex": -0.004138380668728375,
+          "nfw_outer_kms": -36.42534548616222,
+          "qumond_outer_kms": -11.796622370263766
+        },
+        {
+          "stellar_offset_dex": 0.0,
+          "concentration_offset_dex": 0.11,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 158089790331.11835,
+          "r200_kpc": 111.11512981713406,
+          "concentration": 10.838661112390811,
+          "nfw_minus_qumond_bend_dex": -0.007175783317030483,
+          "nfw_outer_kms": -31.010683148083316,
+          "qumond_outer_kms": -11.796622370263766
+        },
+        {
+          "stellar_offset_dex": 0.15,
+          "concentration_offset_dex": -0.11,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 134401649315.74445,
+          "r200_kpc": 105.26244567872891,
+          "concentration": 6.64808195294559,
+          "nfw_minus_qumond_bend_dex": -0.0010474655093816038,
+          "nfw_outer_kms": -43.85973278878976,
+          "qumond_outer_kms": -11.796622370263766
+        },
+        {
+          "stellar_offset_dex": 0.15,
+          "concentration_offset_dex": 0.0,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 134401649315.74445,
+          "r200_kpc": 105.26244567872891,
+          "concentration": 8.564388595501372,
+          "nfw_minus_qumond_bend_dex": -0.003673092760415733,
+          "nfw_outer_kms": -39.14240518179879,
+          "qumond_outer_kms": -11.796622370263766
+        },
+        {
+          "stellar_offset_dex": 0.15,
+          "concentration_offset_dex": 0.11,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 134401649315.74445,
+          "r200_kpc": 105.26244567872891,
+          "concentration": 11.033069768680432,
+          "nfw_minus_qumond_bend_dex": -0.006632756423204295,
+          "nfw_outer_kms": -34.22621233477515,
+          "qumond_outer_kms": -11.796622370263766
+        }
+      ],
+      "bracketed_matches": [],
+      "maximum_outer_residual": {
+        "stellar_offset_dex": -0.15,
+        "concentration_offset_dex": 0.11,
+        "distance_mpc": 3.32,
+        "inclination_deg": 66.0,
+        "m200_msun": 196696384331.014,
+        "r200_kpc": 119.50994570826965,
+        "concentration": 10.582471757147795,
+        "nfw_minus_qumond_bend_dex": -0.007742941915417984,
+        "nfw_outer_kms": -22.183573029599412,
+        "qumond_outer_kms": -5.482444936166539
+      },
+      "max_radius_kpc": 21.92670886075949,
+      "min_halo_radius_kpc": 103.59555435139785,
+      "bounding_halo_min_log_mass_slope": 1.0400117121054182,
+      "joint_fraction": {
+        "nfw_lower": 0.17095457772525546,
+        "nfw_witness": {
+          "bend_gap_dex": 0.026041864826501445,
+          "bend_shifts": [
+            0.007495310851776771,
+            -0.007495310851776771,
+            0.007495310851776771,
+            -0.007495310851776771,
+            0.007495310851776771,
+            -0.007495310851776771
+          ],
+          "outer_shift": -0.17095457772525546,
+          "fraction": 0.17095457772525546,
+          "parameters": {
+            "stellar_offset_dex": -0.15,
+            "concentration_offset_dex": 0.11,
+            "distance_mpc": 3.32,
+            "inclination_deg": 66.0,
+            "m200_msun": 196696384331.014,
+            "r200_kpc": 119.50994570826965,
+            "concentration": 10.582471757147795,
+            "nfw_minus_qumond_bend_dex": -0.007742941915417984,
+            "nfw_outer_kms": -22.183573029599412,
+            "qumond_outer_kms": -5.482444936166539
+          }
+        },
+        "nfw_bound_attained": true,
+        "qumond_minimum": {
+          "bend_gap_dex": 0.03378480674191943,
+          "bend_shifts": [
+            0.009723742565572705,
+            -0.009723742565572705,
+            0.009723742565572705,
+            -0.009723742565572705,
+            0.009723742565572705,
+            -0.009723742565572705
+          ],
+          "outer_shift": -0.04224968888978119,
+          "fraction": 0.04224968888978119,
+          "parameters": {
+            "distance_mpc": 3.32,
+            "inclination_deg": 66.0,
+            "qumond_outer_kms": -5.482444936166539
+          }
+        }
+      }
+    },
+    "disc_direct": {
+      "anchor_msun_at_3p16": 5031602817.433399,
+      "nominal_geometry": [
+        {
+          "stellar_offset_dex": -0.15,
+          "concentration_offset_dex": -0.11,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 257453562893.22086,
+          "r200_kpc": 130.72888557658354,
+          "concentration": 6.191491626103773,
+          "nfw_minus_qumond_bend_dex": -0.0026157515322754454,
+          "nfw_outer_kms": -34.377204574837315,
+          "qumond_outer_kms": -11.796622370263766
+        },
+        {
+          "stellar_offset_dex": -0.15,
+          "concentration_offset_dex": 0.0,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 257453562893.22086,
+          "r200_kpc": 130.72888557658354,
+          "concentration": 7.976186311639979,
+          "nfw_minus_qumond_bend_dex": -0.005532300281939358,
+          "nfw_outer_kms": -27.73021724791713,
+          "qumond_outer_kms": -11.796622370263766
+        },
+        {
+          "stellar_offset_dex": -0.15,
+          "concentration_offset_dex": 0.11,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 257453562893.22086,
+          "r200_kpc": 130.72888557658354,
+          "concentration": 10.275318440191116,
+          "nfw_minus_qumond_bend_dex": -0.008778949366145221,
+          "nfw_outer_kms": -20.641087278422557,
+          "qumond_outer_kms": -11.796622370263766
+        },
+        {
+          "stellar_offset_dex": 0.0,
+          "concentration_offset_dex": -0.11,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 213463745400.75198,
+          "r200_kpc": 122.81364807638475,
+          "concentration": 6.319734056319428,
+          "nfw_minus_qumond_bend_dex": -0.0021604115464997353,
+          "nfw_outer_kms": -37.21633122840231,
+          "qumond_outer_kms": -11.796622370263766
+        },
+        {
+          "stellar_offset_dex": 0.0,
+          "concentration_offset_dex": 0.0,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 213463745400.75198,
+          "r200_kpc": 122.81364807638475,
+          "concentration": 8.141394564873334,
+          "nfw_minus_qumond_bend_dex": -0.004997757307333192,
+          "nfw_outer_kms": -31.16157175231172,
+          "qumond_outer_kms": -11.796622370263766
+        },
+        {
+          "stellar_offset_dex": 0.0,
+          "concentration_offset_dex": 0.11,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 213463745400.75198,
+          "r200_kpc": 122.81364807638475,
+          "concentration": 10.48814789835499,
+          "nfw_minus_qumond_bend_dex": -0.008168454016632517,
+          "nfw_outer_kms": -24.746810157368653,
+          "qumond_outer_kms": -11.796622370263766
+        },
+        {
+          "stellar_offset_dex": 0.15,
+          "concentration_offset_dex": -0.11,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 179156798144.90927,
+          "r200_kpc": 115.84652765117718,
+          "concentration": 6.442097559597018,
+          "nfw_minus_qumond_bend_dex": -0.0017369078963044016,
+          "nfw_outer_kms": -39.795923497622965,
+          "qumond_outer_kms": -11.796622370263766
+        },
+        {
+          "stellar_offset_dex": 0.15,
+          "concentration_offset_dex": 0.0,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 179156798144.90927,
+          "r200_kpc": 115.84652765117718,
+          "concentration": 8.299029293114291,
+          "nfw_minus_qumond_bend_dex": -0.0044966760385517085,
+          "nfw_outer_kms": -34.269115532535146,
+          "qumond_outer_kms": -11.796622370263766
+        },
+        {
+          "stellar_offset_dex": 0.15,
+          "concentration_offset_dex": 0.11,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 179156798144.90927,
+          "r200_kpc": 115.84652765117718,
+          "concentration": 10.691220766342672,
+          "nfw_minus_qumond_bend_dex": -0.007591300010252058,
+          "nfw_outer_kms": -28.450066004841517,
+          "qumond_outer_kms": -11.796622370263766
+        }
+      ],
+      "bracketed_matches": [],
+      "maximum_outer_residual": {
+        "stellar_offset_dex": -0.15,
+        "concentration_offset_dex": 0.11,
+        "distance_mpc": 3.32,
+        "inclination_deg": 66.0,
+        "m200_msun": 272448663498.28983,
+        "r200_kpc": 133.21919880676947,
+        "concentration": 10.211886675391796,
+        "nfw_minus_qumond_bend_dex": -0.008817993894577145,
+        "nfw_outer_kms": -14.95222264494069,
+        "qumond_outer_kms": -5.482444936166539
+      },
+      "max_radius_kpc": 21.92670886075949,
+      "min_halo_radius_kpc": 113.89563228017796,
+      "bounding_halo_min_log_mass_slope": 1.094568123649543,
+      "joint_fraction": {
+        "nfw_lower": 0.11522719558788752,
+        "nfw_witness": {
+          "bend_gap_dex": 0.024966812847342285,
+          "bend_shifts": [
+            0.007185902694774934,
+            -0.007185902694774934,
+            0.007185902694774934,
+            -0.007185902694774934,
+            0.007185902694774934,
+            -0.007185902694774934
+          ],
+          "outer_shift": -0.11522719558788752,
+          "fraction": 0.11522719558788752,
+          "parameters": {
+            "stellar_offset_dex": -0.15,
+            "concentration_offset_dex": 0.11,
+            "distance_mpc": 3.32,
+            "inclination_deg": 66.0,
+            "m200_msun": 272448663498.28983,
+            "r200_kpc": 133.21919880676947,
+            "concentration": 10.211886675391796,
+            "nfw_minus_qumond_bend_dex": -0.008817993894577145,
+            "nfw_outer_kms": -14.95222264494069,
+            "qumond_outer_kms": -5.482444936166539
+          }
+        },
+        "nfw_bound_attained": true,
+        "qumond_minimum": {
+          "bend_gap_dex": 0.03378480674191943,
+          "bend_shifts": [
+            0.009723742565572705,
+            -0.009723742565572705,
+            0.009723742565572705,
+            -0.009723742565572705,
+            0.009723742565572705,
+            -0.009723742565572705
+          ],
+          "outer_shift": -0.04224968888978119,
+          "fraction": 0.04224968888978119,
+          "parameters": {
+            "distance_mpc": 3.32,
+            "inclination_deg": 66.0,
+            "qumond_outer_kms": -5.482444936166539
+          }
+        }
+      }
+    },
+    "disc_divided_by_1p06": {
+      "anchor_msun_at_3p16": 4746795110.786225,
+      "nominal_geometry": [
+        {
+          "stellar_offset_dex": -0.15,
+          "concentration_offset_dex": -0.11,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 249173778803.58142,
+          "r200_kpc": 129.31216105337867,
+          "concentration": 6.213672067315888,
+          "nfw_minus_qumond_bend_dex": -0.0025361425992400655,
+          "nfw_outer_kms": -34.87829103990248,
+          "qumond_outer_kms": -11.796622370263766
+        },
+        {
+          "stellar_offset_dex": -0.15,
+          "concentration_offset_dex": 0.0,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 249173778803.58142,
+          "r200_kpc": 129.31216105337867,
+          "concentration": 8.004760255087842,
+          "nfw_minus_qumond_bend_dex": -0.00543916199652638,
+          "nfw_outer_kms": -28.336620614088076,
+          "qumond_outer_kms": -11.796622370263766
+        },
+        {
+          "stellar_offset_dex": -0.15,
+          "concentration_offset_dex": 0.11,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 249173778803.58142,
+          "r200_kpc": 129.31216105337867,
+          "concentration": 10.312128810027929,
+          "nfw_minus_qumond_bend_dex": -0.008672969000468305,
+          "nfw_outer_kms": -21.367876966267787,
+          "qumond_outer_kms": -11.796622370263766
+        },
+        {
+          "stellar_offset_dex": 0.0,
+          "concentration_offset_dex": -0.11,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 207096035439.02383,
+          "r200_kpc": 121.58010622975173,
+          "concentration": 6.340714200607697,
+          "nfw_minus_qumond_bend_dex": -0.002087046059027639,
+          "nfw_outer_kms": -37.66752862627459,
+          "qumond_outer_kms": -11.796622370263766
+        },
+        {
+          "stellar_offset_dex": 0.0,
+          "concentration_offset_dex": 0.0,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 207096035439.02383,
+          "r200_kpc": 121.58010622975173,
+          "concentration": 8.168422226347154,
+          "nfw_minus_qumond_bend_dex": -0.004911220542126886,
+          "nfw_outer_kms": -31.705841593281114,
+          "qumond_outer_kms": -11.796622370263766
+        },
+        {
+          "stellar_offset_dex": 0.0,
+          "concentration_offset_dex": 0.11,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 207096035439.02383,
+          "r200_kpc": 121.58010622975173,
+          "concentration": 10.522966271131953,
+          "nfw_minus_qumond_bend_dex": -0.008069113168580559,
+          "nfw_outer_kms": -25.396478325622436,
+          "qumond_outer_kms": -11.796622370263766
+        },
+        {
+          "stellar_offset_dex": 0.15,
+          "concentration_offset_dex": -0.11,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 174095799786.25854,
+          "r200_kpc": 114.74524247031873,
+          "concentration": 6.462338941088086,
+          "nfw_minus_qumond_bend_dex": -0.0016678651514869802,
+          "nfw_outer_kms": -40.21062886122275,
+          "qumond_outer_kms": -11.796622370263766
+        },
+        {
+          "stellar_offset_dex": 0.15,
+          "concentration_offset_dex": 0.0,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 174095799786.25854,
+          "r200_kpc": 114.74524247031873,
+          "concentration": 8.325105243745808,
+          "nfw_minus_qumond_bend_dex": -0.004414633962873754,
+          "nfw_outer_kms": -34.767722140373984,
+          "qumond_outer_kms": -11.796622370263766
+        },
+        {
+          "stellar_offset_dex": 0.15,
+          "concentration_offset_dex": 0.11,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 174095799786.25854,
+          "r200_kpc": 114.74524247031873,
+          "concentration": 10.724813098053696,
+          "nfw_minus_qumond_bend_dex": -0.007496361295281865,
+          "nfw_outer_kms": -29.042853313425017,
+          "qumond_outer_kms": -11.796622370263766
+        }
+      ],
+      "bracketed_matches": [],
+      "maximum_outer_residual": {
+        "stellar_offset_dex": -0.15,
+        "concentration_offset_dex": 0.11,
+        "distance_mpc": 3.32,
+        "inclination_deg": 66.0,
+        "m200_msun": 263451483113.52246,
+        "r200_kpc": 131.73630341771937,
+        "concentration": 10.249465382511318,
+        "nfw_minus_qumond_bend_dex": -0.008708202034174696,
+        "nfw_outer_kms": -15.719267284756093,
+        "qumond_outer_kms": -5.482444936166539
+      },
+      "max_radius_kpc": 21.92670886075949,
+      "min_halo_radius_kpc": 112.8273291524158,
+      "bounding_halo_min_log_mass_slope": 1.0889011095085128,
+      "joint_fraction": {
+        "nfw_lower": 0.12113831695328241,
+        "nfw_witness": {
+          "bend_gap_dex": 0.025076604707744733,
+          "bend_shifts": [
+            0.00721750169345742,
+            -0.00721750169345742,
+            0.00721750169345742,
+            -0.00721750169345742,
+            0.00721750169345742,
+            -0.00721750169345742
+          ],
+          "outer_shift": -0.12113831695328241,
+          "fraction": 0.12113831695328241,
+          "parameters": {
+            "stellar_offset_dex": -0.15,
+            "concentration_offset_dex": 0.11,
+            "distance_mpc": 3.32,
+            "inclination_deg": 66.0,
+            "m200_msun": 263451483113.52246,
+            "r200_kpc": 131.73630341771937,
+            "concentration": 10.249465382511318,
+            "nfw_minus_qumond_bend_dex": -0.008708202034174696,
+            "nfw_outer_kms": -15.719267284756093,
+            "qumond_outer_kms": -5.482444936166539
+          }
+        },
+        "nfw_bound_attained": true,
+        "qumond_minimum": {
+          "bend_gap_dex": 0.03378480674191943,
+          "bend_shifts": [
+            0.009723742565572705,
+            -0.009723742565572705,
+            0.009723742565572705,
+            -0.009723742565572705,
+            0.009723742565572705,
+            -0.009723742565572705
+          ],
+          "outer_shift": -0.04224968888978119,
+          "fraction": 0.04224968888978119,
+          "parameters": {
+            "distance_mpc": 3.32,
+            "inclination_deg": 66.0,
+            "qumond_outer_kms": -5.482444936166539
+          }
+        }
+      }
+    },
+    "outer_zero_threshold": {
+      "interval_msun": [
+        2750000000.0,
+        50000000000.0
+      ],
+      "endpoint_kms": [
+        -22.196015661786767,
+        68.87807817379873
+      ],
+      "status": "matched",
+      "anchor_msun_at_3p16": 12181364609.72208,
+      "match": {
+        "stellar_offset_dex": -0.15,
+        "concentration_offset_dex": 0.11,
+        "distance_mpc": 3.32,
+        "inclination_deg": 66.0,
+        "m200_msun": 505902031448.6236,
+        "r200_kpc": 163.74224151512513,
+        "concentration": 9.543985917310701,
+        "nfw_minus_qumond_bend_dex": -0.010794746659482993,
+        "nfw_outer_kms": 3.61730847296051e-14,
+        "qumond_outer_kms": -5.482444936166539
+      },
+      "dex_above_anchor": {
+        "fixed_kroupa": 0.6458674626572594,
+        "disc_direct": 0.38398959095542623,
+        "disc_divided_by_1p06": 0.4092954562201965
+      }
+    }
+  },
+  "0.7": {
+    "fixed_kroupa": {
+      "anchor_msun_at_3p16": 2753141164.2560096,
+      "nominal_geometry": [
+        {
+          "stellar_offset_dex": -0.15,
+          "concentration_offset_dex": -0.11,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 187143679781.68573,
+          "r200_kpc": 117.54305617965848,
+          "concentration": 6.411412975888008,
+          "nfw_minus_qumond_bend_dex": 0.0002334159807784314,
+          "nfw_outer_kms": -35.979941616294745,
+          "qumond_outer_kms": -5.460576279577907
+        },
+        {
+          "stellar_offset_dex": -0.15,
+          "concentration_offset_dex": 0.0,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 187143679781.68573,
+          "r200_kpc": 117.54305617965848,
+          "concentration": 8.259499891907268,
+          "nfw_minus_qumond_bend_dex": -0.002160235831598717,
+          "nfw_outer_kms": -30.500402418768275,
+          "qumond_outer_kms": -5.460576279577907
+        },
+        {
+          "stellar_offset_dex": -0.15,
+          "concentration_offset_dex": 0.11,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 187143679781.68573,
+          "r200_kpc": 117.54305617965848,
+          "concentration": 10.640297032959028,
+          "nfw_minus_qumond_bend_dex": -0.004952269308498229,
+          "nfw_outer_kms": -24.703297084261745,
+          "qumond_outer_kms": -5.460576279577907
+        },
+        {
+          "stellar_offset_dex": 0.0,
+          "concentration_offset_dex": -0.11,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 158089790331.11835,
+          "r200_kpc": 111.11512981713406,
+          "concentration": 6.530939153482445,
+          "nfw_minus_qumond_bend_dex": 0.0005750096446556774,
+          "nfw_outer_kms": -38.33135784107137,
+          "qumond_outer_kms": -5.460576279577907
+        },
+        {
+          "stellar_offset_dex": 0.0,
+          "concentration_offset_dex": 0.0,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 158089790331.11835,
+          "r200_kpc": 111.11512981713406,
+          "concentration": 8.413479436608895,
+          "nfw_minus_qumond_bend_dex": -0.0017387507332111973,
+          "nfw_outer_kms": -33.33543391400357,
+          "qumond_outer_kms": -5.460576279577907
+        },
+        {
+          "stellar_offset_dex": 0.0,
+          "concentration_offset_dex": 0.11,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 158089790331.11835,
+          "r200_kpc": 111.11512981713406,
+          "concentration": 10.838661112390811,
+          "nfw_minus_qumond_bend_dex": -0.004442949563467372,
+          "nfw_outer_kms": -28.081784988700402,
+          "qumond_outer_kms": -5.460576279577907
+        },
+        {
+          "stellar_offset_dex": 0.15,
+          "concentration_offset_dex": -0.11,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 134401649315.74445,
+          "r200_kpc": 105.26244567872891,
+          "concentration": 6.64808195294559,
+          "nfw_minus_qumond_bend_dex": 0.000900129973093175,
+          "nfw_outer_kms": -40.5227733063888,
+          "qumond_outer_kms": -5.460576279577907
+        },
+        {
+          "stellar_offset_dex": 0.15,
+          "concentration_offset_dex": 0.0,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 134401649315.74445,
+          "r200_kpc": 105.26244567872891,
+          "concentration": 8.564388595501372,
+          "nfw_minus_qumond_bend_dex": -0.0013353119712158773,
+          "nfw_outer_kms": -35.96850833495278,
+          "qumond_outer_kms": -5.460576279577907
+        },
+        {
+          "stellar_offset_dex": 0.15,
+          "concentration_offset_dex": 0.11,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 134401649315.74445,
+          "r200_kpc": 105.26244567872891,
+          "concentration": 11.033069768680432,
+          "nfw_minus_qumond_bend_dex": -0.003952399902158184,
+          "nfw_outer_kms": -31.207106824344336,
+          "qumond_outer_kms": -5.460576279577907
+        }
+      ],
+      "bracketed_matches": [
+        {
+          "stellar_offset_dex": -0.15,
+          "concentration_offset_dex": -0.09835369410614123,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 187143679781.68573,
+          "r200_kpc": 117.54305617965848,
+          "concentration": 6.585671406854239,
+          "nfw_minus_qumond_bend_dex": 2.3592239273284576e-16,
+          "nfw_outer_kms": -35.41847116294701,
+          "qumond_outer_kms": -5.460576279577907
+        },
+        {
+          "stellar_offset_dex": 0.0,
+          "concentration_offset_dex": -0.08075568612732577,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 158089790331.11835,
+          "r200_kpc": 111.11512981713406,
+          "concentration": 6.985861183276769,
+          "nfw_minus_qumond_bend_dex": 1.27675647831893e-15,
+          "nfw_outer_kms": -37.03478275929769,
+          "qumond_outer_kms": -5.460576279577907
+        },
+        {
+          "stellar_offset_dex": 0.15,
+          "concentration_offset_dex": -0.06330854505486921,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 134401649315.74445,
+          "r200_kpc": 105.26244567872891,
+          "concentration": 7.40266028117701,
+          "nfw_minus_qumond_bend_dex": 2.9698465908722937e-15,
+          "nfw_outer_kms": -38.62179611465818,
+          "qumond_outer_kms": -5.460576279577907
+        }
+      ],
+      "maximum_outer_residual": {
+        "stellar_offset_dex": -0.15,
+        "concentration_offset_dex": 0.11,
+        "distance_mpc": 3.32,
+        "inclination_deg": 66.0,
+        "m200_msun": 196696384331.014,
+        "r200_kpc": 119.50994570826965,
+        "concentration": 10.582471757147795,
+        "nfw_minus_qumond_bend_dex": -0.004959417499376319,
+        "nfw_outer_kms": -19.260955218965144,
+        "qumond_outer_kms": 1.0120267589096648
+      },
+      "max_radius_kpc": 21.92670886075949,
+      "min_halo_radius_kpc": 103.59555435139785,
+      "bounding_halo_min_log_mass_slope": 1.0400117121054182,
+      "joint_fraction": {
+        "nfw_lower": 0.14843183564927734,
+        "nfw_witness": {
+          "bend_gap_dex": 0.02991244525527182,
+          "bend_shifts": [
+            0.008609281102175707,
+            -0.008609281102175707,
+            0.008609281102175707,
+            -0.008609281102175707,
+            0.008609281102175707,
+            -0.008609281102175707
+          ],
+          "outer_shift": -0.14843183564927734,
+          "fraction": 0.14843183564927734,
+          "parameters": {
+            "stellar_offset_dex": -0.15,
+            "concentration_offset_dex": 0.11,
+            "distance_mpc": 3.32,
+            "inclination_deg": 66.0,
+            "m200_msun": 196696384331.014,
+            "r200_kpc": 119.50994570826965,
+            "concentration": 10.582471757147795,
+            "nfw_minus_qumond_bend_dex": -0.004959417499376319,
+            "nfw_outer_kms": -19.260955218965144,
+            "qumond_outer_kms": 1.0120267589096648
+          }
+        },
+        "nfw_bound_attained": true,
+        "qumond_minimum": {
+          "bend_gap_dex": 0.03487186275464814,
+          "bend_shifts": [
+            0.010036591891674817,
+            -0.010036591891674817,
+            0.010036591891674817,
+            -0.010036591891674817,
+            0.010036591891674817,
+            -0.010036591891674817
+          ],
+          "outer_shift": 2.2314845758524305e-16,
+          "fraction": 0.010036591891674817,
+          "parameters": {
+            "distance_mpc": 3.2939800280547566,
+            "inclination_deg": 65.51212552602668,
+            "qumond_outer_kms": 2.90676573720041e-14
+          }
+        }
+      }
+    },
+    "disc_direct": {
+      "anchor_msun_at_3p16": 7044243944.406757,
+      "nominal_geometry": [
+        {
+          "stellar_offset_dex": -0.15,
+          "concentration_offset_dex": -0.11,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 314489926516.8779,
+          "r200_kpc": 139.7464668182066,
+          "concentration": 6.057459048685925,
+          "nfw_minus_qumond_bend_dex": -0.0008398873412788915,
+          "nfw_outer_kms": -28.30930637957247,
+          "qumond_outer_kms": -5.460576279577907
+        },
+        {
+          "stellar_offset_dex": -0.15,
+          "concentration_offset_dex": 0.0,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 314489926516.8779,
+          "r200_kpc": 139.7464668182066,
+          "concentration": 7.803518903869161,
+          "nfw_minus_qumond_bend_dex": -0.0034677778589035507,
+          "nfw_outer_kms": -21.193372770751147,
+          "qumond_outer_kms": -5.460576279577907
+        },
+        {
+          "stellar_offset_dex": -0.15,
+          "concentration_offset_dex": 0.11,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 314489926516.8779,
+          "r200_kpc": 139.7464668182066,
+          "concentration": 10.052879729538343,
+          "nfw_minus_qumond_bend_dex": -0.006510441309523437,
+          "nfw_outer_kms": -13.52531328682016,
+          "qumond_outer_kms": -5.460576279577907
+        },
+        {
+          "stellar_offset_dex": 0.0,
+          "concentration_offset_dex": -0.11,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 256160818158.61868,
+          "r200_kpc": 130.50970982589553,
+          "concentration": 6.19490204085394,
+          "nfw_minus_qumond_bend_dex": -0.00041178349021496474,
+          "nfw_outer_kms": -31.41577585089287,
+          "qumond_outer_kms": -5.460576279577907
+        },
+        {
+          "stellar_offset_dex": 0.0,
+          "concentration_offset_dex": 0.0,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 256160818158.61868,
+          "r200_kpc": 130.50970982589553,
+          "concentration": 7.980579776912968,
+          "nfw_minus_qumond_bend_dex": -0.00294936734254541,
+          "nfw_outer_kms": -24.972298195574023,
+          "qumond_outer_kms": -5.460576279577907
+        },
+        {
+          "stellar_offset_dex": 0.0,
+          "concentration_offset_dex": 0.11,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 256160818158.61868,
+          "r200_kpc": 130.50970982589553,
+          "concentration": 10.280978319859424,
+          "nfw_minus_qumond_bend_dex": -0.00589672906805902,
+          "nfw_outer_kms": -18.078850737248413,
+          "qumond_outer_kms": -5.460576279577907
+        },
+        {
+          "stellar_offset_dex": 0.15,
+          "concentration_offset_dex": -0.11,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 212472326029.17242,
+          "r200_kpc": 122.62321945582444,
+          "concentration": 6.322954478692254,
+          "nfw_minus_qumond_bend_dex": -2.5991398595978654e-05,
+          "nfw_outer_kms": -34.163192667809945,
+          "qumond_outer_kms": -5.460576279577907
+        },
+        {
+          "stellar_offset_dex": 0.15,
+          "concentration_offset_dex": 0.0,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 212472326029.17242,
+          "r200_kpc": 122.62321945582444,
+          "concentration": 8.14554327255139,
+          "nfw_minus_qumond_bend_dex": -0.0024786245177303434,
+          "nfw_outer_kms": -28.303710551759902,
+          "qumond_outer_kms": -5.460576279577907
+        },
+        {
+          "stellar_offset_dex": 0.15,
+          "concentration_offset_dex": 0.11,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 212472326029.17242,
+          "r200_kpc": 122.62321945582444,
+          "concentration": 10.493492469161351,
+          "nfw_minus_qumond_bend_dex": -0.005334785920351748,
+          "nfw_outer_kms": -22.07651280155592,
+          "qumond_outer_kms": -5.460576279577907
+        }
+      ],
+      "bracketed_matches": [],
+      "maximum_outer_residual": {
+        "stellar_offset_dex": -0.15,
+        "concentration_offset_dex": 0.11,
+        "distance_mpc": 3.32,
+        "inclination_deg": 66.0,
+        "m200_msun": 335045337230.60236,
+        "r200_kpc": 142.7271026081988,
+        "concentration": 9.983531461542515,
+        "nfw_minus_qumond_bend_dex": -0.0065726122746268476,
+        "nfw_outer_kms": -7.481463223482186,
+        "qumond_outer_kms": 1.0120267589096648
+      },
+      "max_radius_kpc": 21.92670886075949,
+      "min_halo_radius_kpc": 120.44783586645767,
+      "bounding_halo_min_log_mass_slope": 1.1296371216756438,
+      "joint_fraction": {
+        "nfw_lower": 0.05765484146448709,
+        "nfw_witness": {
+          "bend_gap_dex": 0.02829925048002129,
+          "bend_shifts": [
+            0.008144998914294576,
+            -0.008144998914294576,
+            0.008144998914294576,
+            -0.008144998914294576,
+            0.008144998914294576,
+            -0.008144998914294576
+          ],
+          "outer_shift": -0.05765484146448709,
+          "fraction": 0.05765484146448709,
+          "parameters": {
+            "stellar_offset_dex": -0.15,
+            "concentration_offset_dex": 0.11,
+            "distance_mpc": 3.32,
+            "inclination_deg": 66.0,
+            "m200_msun": 335045337230.60236,
+            "r200_kpc": 142.7271026081988,
+            "concentration": 9.983531461542515,
+            "nfw_minus_qumond_bend_dex": -0.0065726122746268476,
+            "nfw_outer_kms": -7.481463223482186,
+            "qumond_outer_kms": 1.0120267589096648
+          }
+        },
+        "nfw_bound_attained": true,
+        "qumond_minimum": {
+          "bend_gap_dex": 0.03487186275464814,
+          "bend_shifts": [
+            0.010036591891674817,
+            -0.010036591891674817,
+            0.010036591891674817,
+            -0.010036591891674817,
+            0.010036591891674817,
+            -0.010036591891674817
+          ],
+          "outer_shift": 2.2314845758524305e-16,
+          "fraction": 0.010036591891674817,
+          "parameters": {
+            "distance_mpc": 3.2939800280547566,
+            "inclination_deg": 65.51212552602668,
+            "qumond_outer_kms": 2.90676573720041e-14
+          }
+        }
+      }
+    },
+    "disc_divided_by_1p06": {
+      "anchor_msun_at_3p16": 6645513155.100714,
+      "nominal_geometry": [
+        {
+          "stellar_offset_dex": -0.15,
+          "concentration_offset_dex": -0.11,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 303292859144.97394,
+          "r200_kpc": 138.0678785688793,
+          "concentration": 6.081519225093798,
+          "nfw_minus_qumond_bend_dex": -0.0007638700383433006,
+          "nfw_outer_kms": -28.865039775323577,
+          "qumond_outer_kms": -5.460576279577907
+        },
+        {
+          "stellar_offset_dex": -0.15,
+          "concentration_offset_dex": 0.0,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 303292859144.97394,
+          "r200_kpc": 138.0678785688793,
+          "concentration": 7.83451441534026,
+          "nfw_minus_qumond_bend_dex": -0.0033760332684830766,
+          "nfw_outer_kms": -21.870273006229567,
+          "qumond_outer_kms": -5.460576279577907
+        },
+        {
+          "stellar_offset_dex": -0.15,
+          "concentration_offset_dex": 0.11,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 303292859144.97394,
+          "r200_kpc": 138.0678785688793,
+          "concentration": 10.092809683295487,
+          "nfw_minus_qumond_bend_dex": -0.006402229691670612,
+          "nfw_outer_kms": -14.342359471609063,
+          "qumond_outer_kms": -5.460576279577907
+        },
+        {
+          "stellar_offset_dex": 0.0,
+          "concentration_offset_dex": -0.11,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 247941274288.54013,
+          "r200_kpc": 129.09860015634018,
+          "concentration": 6.217043742284655,
+          "nfw_minus_qumond_bend_dex": -0.0003441897112123199,
+          "nfw_outer_kms": -31.900877135094515,
+          "qumond_outer_kms": -5.460576279577907
+        },
+        {
+          "stellar_offset_dex": 0.0,
+          "concentration_offset_dex": 0.0,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 247941274288.54013,
+          "r200_kpc": 129.09860015634018,
+          "concentration": 8.00910381385481,
+          "nfw_minus_qumond_bend_dex": -0.0028671317451729184,
+          "nfw_outer_kms": -25.561288033817235,
+          "qumond_outer_kms": -5.460576279577907
+        },
+        {
+          "stellar_offset_dex": 0.0,
+          "concentration_offset_dex": 0.11,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 247941274288.54013,
+          "r200_kpc": 129.09860015634018,
+          "concentration": 10.31772439766223,
+          "nfw_minus_qumond_bend_dex": -0.00579887730351834,
+          "nfw_outer_kms": -18.786809477034453,
+          "qumond_outer_kms": -5.460576279577907
+        },
+        {
+          "stellar_offset_dex": 0.15,
+          "concentration_offset_dex": -0.11,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 206144548941.22137,
+          "r200_kpc": 121.3936235889416,
+          "concentration": 6.343910626099041,
+          "nfw_minus_qumond_bend_dex": 3.597974484061128e-05,
+          "nfw_outer_kms": -34.59953346265444,
+          "qumond_outer_kms": -5.460576279577907
+        },
+        {
+          "stellar_offset_dex": 0.15,
+          "concentration_offset_dex": 0.0,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 206144548941.22137,
+          "r200_kpc": 121.3936235889416,
+          "concentration": 8.172540020053399,
+          "nfw_minus_qumond_bend_dex": -0.002402697556108946,
+          "nfw_outer_kms": -28.83177884396234,
+          "qumond_outer_kms": -5.460576279577907
+        },
+        {
+          "stellar_offset_dex": 0.15,
+          "concentration_offset_dex": 0.11,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 206144548941.22137,
+          "r200_kpc": 121.3936235889416,
+          "concentration": 10.528271017027988,
+          "nfw_minus_qumond_bend_dex": -0.005243742952330176,
+          "nfw_outer_kms": -22.70866316816135,
+          "qumond_outer_kms": -5.460576279577907
+        }
+      ],
+      "bracketed_matches": [
+        {
+          "stellar_offset_dex": 0.15,
+          "concentration_offset_dex": -0.10822328981624249,
+          "distance_mpc": 3.16,
+          "inclination_deg": 63.0,
+          "m200_msun": 206144548941.22137,
+          "r200_kpc": 121.3936235889416,
+          "concentration": 6.369916891734478,
+          "nfw_minus_qumond_bend_dex": 9.71445146547012e-17,
+          "nfw_outer_kms": -34.50985674358774,
+          "qumond_outer_kms": -5.460576279577907
+        }
+      ],
+      "maximum_outer_residual": {
+        "stellar_offset_dex": -0.15,
+        "concentration_offset_dex": 0.11,
+        "distance_mpc": 3.32,
+        "inclination_deg": 66.0,
+        "m200_msun": 322668398212.3521,
+        "r200_kpc": 140.94750781310674,
+        "concentration": 10.024700533767136,
+        "nfw_minus_qumond_bend_dex": -0.006459275978537633,
+        "nfw_outer_kms": -8.35457022696604,
+        "qumond_outer_kms": 1.0120267589096648
+      },
+      "max_radius_kpc": 21.92670886075949,
+      "min_halo_radius_kpc": 119.26193138061005,
+      "bounding_halo_min_log_mass_slope": 1.1232357671068616,
+      "joint_fraction": {
+        "nfw_lower": 0.06438331748096948,
+        "nfw_witness": {
+          "bend_gap_dex": 0.028412586776110506,
+          "bend_shifts": [
+            0.008177617549752847,
+            -0.008177617549752847,
+            0.008177617549752847,
+            -0.008177617549752847,
+            0.008177617549752847,
+            -0.008177617549752847
+          ],
+          "outer_shift": -0.06438331748096948,
+          "fraction": 0.06438331748096948,
+          "parameters": {
+            "stellar_offset_dex": -0.15,
+            "concentration_offset_dex": 0.11,
+            "distance_mpc": 3.32,
+            "inclination_deg": 66.0,
+            "m200_msun": 322668398212.3521,
+            "r200_kpc": 140.94750781310674,
+            "concentration": 10.024700533767136,
+            "nfw_minus_qumond_bend_dex": -0.006459275978537633,
+            "nfw_outer_kms": -8.35457022696604,
+            "qumond_outer_kms": 1.0120267589096648
+          }
+        },
+        "nfw_bound_attained": true,
+        "qumond_minimum": {
+          "bend_gap_dex": 0.03487186275464814,
+          "bend_shifts": [
+            0.010036591891674817,
+            -0.010036591891674817,
+            0.010036591891674817,
+            -0.010036591891674817,
+            0.010036591891674817,
+            -0.010036591891674817
+          ],
+          "outer_shift": 2.2314845758524305e-16,
+          "fraction": 0.010036591891674817,
+          "parameters": {
+            "distance_mpc": 3.2939800280547566,
+            "inclination_deg": 65.51212552602668,
+            "qumond_outer_kms": 2.90676573720041e-14
+          }
+        }
+      }
+    },
+    "outer_zero_threshold": {
+      "interval_msun": [
+        2750000000.0,
+        50000000000.0
+      ],
+      "endpoint_kms": [
+        -19.27307714816365,
+        70.50677191335667
+      ],
+      "status": "matched",
+      "anchor_msun_at_3p16": 10840293982.165852,
+      "match": {
+        "stellar_offset_dex": -0.15,
+        "concentration_offset_dex": 0.11,
+        "distance_mpc": 3.32,
+        "inclination_deg": 66.0,
+        "m200_msun": 458192085240.6904,
+        "r200_kpc": 158.42405229626777,
+        "concentration": 9.647799000608194,
+        "nfw_minus_qumond_bend_dex": -0.007509891969331937,
+        "nfw_outer_kms": 1.227301089040173e-14,
+        "qumond_outer_kms": 1.0120267589096648
+      },
+      "dex_above_anchor": {
+        "fixed_kroupa": 0.595212580232194,
+        "disc_direct": 0.18720667285212292,
+        "disc_divided_by_1p06": 0.21251253811689325
+      }
+    }
+  }
+}

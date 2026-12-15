@@ -1,0 +1,780 @@
+{
+  "z": 99,
+  "level": 8,
+  "dmo_parent": {
+    "peak_xyz_cells": [
+      -50,
+      119,
+      10
+    ],
+    "expected_xyz_cells": [
+      -50,
+      119,
+      10
+    ],
+    "residual_xyz_cells": [
+      0,
+      0,
+      0
+    ],
+    "peak_cosine": 0.9999039790950573,
+    "next_cosine": 0.7739997373549722,
+    "expected_cosine": 0.9999039790950573,
+    "full_modes": 1097910,
+    "unique_peak": true,
+    "agrees": true,
+    "reference": "z49 DMO minus divergence of displacement"
+  },
+  "reference": "ic_deltab",
+  "component_offsets": {
+    "ic_posc": {
+      "x": {
+        "peak_xyz_cells": [
+          0,
+          0,
+          0
+        ],
+        "expected_xyz_cells": [
+          0,
+          0,
+          0
+        ],
+        "residual_xyz_cells": [
+          0,
+          0,
+          0
+        ],
+        "peak_cosine": 0.9998791736538526,
+        "next_cosine": 0.7746119180580516,
+        "expected_cosine": 0.9998791736538526,
+        "full_modes": 1085062,
+        "unique_peak": true,
+        "agrees": true
+      },
+      "y": {
+        "peak_xyz_cells": [
+          0,
+          0,
+          0
+        ],
+        "expected_xyz_cells": [
+          0,
+          0,
+          0
+        ],
+        "residual_xyz_cells": [
+          0,
+          0,
+          0
+        ],
+        "peak_cosine": 0.999880776815807,
+        "next_cosine": 0.7745998629985048,
+        "expected_cosine": 0.999880776815807,
+        "full_modes": 1085062,
+        "unique_peak": true,
+        "agrees": true
+      },
+      "z": {
+        "peak_xyz_cells": [
+          0,
+          0,
+          0
+        ],
+        "expected_xyz_cells": [
+          0,
+          0,
+          0
+        ],
+        "residual_xyz_cells": [
+          0,
+          0,
+          0
+        ],
+        "peak_cosine": 0.9998468429990459,
+        "next_cosine": 0.7745748910509577,
+        "expected_cosine": 0.9998468429990459,
+        "full_modes": 1085062,
+        "unique_peak": true,
+        "agrees": true
+      }
+    },
+    "ic_velc": {
+      "x": {
+        "peak_xyz_cells": [
+          0,
+          0,
+          0
+        ],
+        "expected_xyz_cells": [
+          0,
+          0,
+          0
+        ],
+        "residual_xyz_cells": [
+          0,
+          0,
+          0
+        ],
+        "peak_cosine": 0.9998778804166054,
+        "next_cosine": 0.7746101272954986,
+        "expected_cosine": 0.9998778804166054,
+        "full_modes": 1085062,
+        "unique_peak": true,
+        "agrees": true
+      },
+      "y": {
+        "peak_xyz_cells": [
+          0,
+          0,
+          0
+        ],
+        "expected_xyz_cells": [
+          0,
+          0,
+          0
+        ],
+        "residual_xyz_cells": [
+          0,
+          0,
+          0
+        ],
+        "peak_cosine": 0.9998806181073747,
+        "next_cosine": 0.774599730759656,
+        "expected_cosine": 0.9998806181073747,
+        "full_modes": 1085062,
+        "unique_peak": true,
+        "agrees": true
+      },
+      "z": {
+        "peak_xyz_cells": [
+          0,
+          0,
+          0
+        ],
+        "expected_xyz_cells": [
+          0,
+          0,
+          0
+        ],
+        "residual_xyz_cells": [
+          0,
+          0,
+          0
+        ],
+        "peak_cosine": 0.9998452049612152,
+        "next_cosine": 0.7745731964002441,
+        "expected_cosine": 0.9998452049612152,
+        "full_modes": 1085062,
+        "unique_peak": true,
+        "agrees": true
+      }
+    },
+    "ic_velb": {
+      "x": {
+        "peak_xyz_cells": [
+          0,
+          0,
+          0
+        ],
+        "expected_xyz_cells": [
+          0,
+          0,
+          0
+        ],
+        "residual_xyz_cells": [
+          0,
+          0,
+          0
+        ],
+        "peak_cosine": 0.9998782120112044,
+        "next_cosine": 0.7746102942146144,
+        "expected_cosine": 0.9998782120112044,
+        "full_modes": 1085062,
+        "unique_peak": true,
+        "agrees": true
+      },
+      "y": {
+        "peak_xyz_cells": [
+          0,
+          0,
+          0
+        ],
+        "expected_xyz_cells": [
+          0,
+          0,
+          0
+        ],
+        "residual_xyz_cells": [
+          0,
+          0,
+          0
+        ],
+        "peak_cosine": 0.9998809139195463,
+        "next_cosine": 0.7745997934502266,
+        "expected_cosine": 0.9998809139195463,
+        "full_modes": 1085062,
+        "unique_peak": true,
+        "agrees": true
+      },
+      "z": {
+        "peak_xyz_cells": [
+          0,
+          0,
+          0
+        ],
+        "expected_xyz_cells": [
+          0,
+          0,
+          0
+        ],
+        "residual_xyz_cells": [
+          0,
+          0,
+          0
+        ],
+        "peak_cosine": 0.9998455744602571,
+        "next_cosine": 0.774573363958882,
+        "expected_cosine": 0.9998455744602571,
+        "full_modes": 1085062,
+        "unique_peak": true,
+        "agrees": true
+      }
+    }
+  },
+  "components_aligned": true,
+  "cell_h_inverse_Mpc": 0.09765625,
+  "shells": [
+    {
+      "min_mode": 1,
+      "max_mode_exclusive": 2,
+      "ic_posc": {
+        "shift_parent_cells_xyz": [
+          0.0009207989253028562,
+          -0.00030606076679225315,
+          -0.0013272966226310682
+        ],
+        "transverse_power_fraction": 1.7142563757293383e-10,
+        "phase_cosine": 0.9999999933366717,
+        "corrected_phase_cosine": 0.9999999937002323,
+        "weight_outside_half_pi": 0.0,
+        "design_condition": 1.4554681417180064
+      },
+      "ic_posc_vs_dmo": {
+        "shift_parent_cells_xyz": [
+          0.0003408750799718776,
+          -0.0005525951191467654,
+          -0.0011971991084290458
+        ],
+        "transverse_power_fraction": 1.7142563757293383e-10,
+        "phase_cosine": 0.9999999941547205,
+        "corrected_phase_cosine": 0.9999999944322984,
+        "weight_outside_half_pi": 0.0,
+        "design_condition": 1.45597490406204
+      },
+      "ic_velc": {
+        "shift_parent_cells_xyz": [
+          9.857363257381498e-06,
+          1.666930042778676e-05,
+          -0.00010821501730462095
+        ],
+        "transverse_power_fraction": 1.8190838112085275e-10,
+        "phase_cosine": 0.9999999998603712,
+        "corrected_phase_cosine": 0.9999999998625916,
+        "weight_outside_half_pi": 0.0,
+        "design_condition": 1.455418915662038
+      },
+      "ic_velc_vs_dmo": {
+        "shift_parent_cells_xyz": [
+          -0.0005845334548200052,
+          -0.00022794007590583478,
+          1.13451924445684e-05
+        ],
+        "transverse_power_fraction": 1.8190838112085275e-10,
+        "phase_cosine": 0.9999999998213875,
+        "corrected_phase_cosine": 0.9999999998665086,
+        "weight_outside_half_pi": 0.0,
+        "design_condition": 1.455925343658382
+      },
+      "ic_velb": {
+        "shift_parent_cells_xyz": [
+          1.4032233468400547e-05,
+          1.8007058099846906e-05,
+          -0.00010849213991117657
+        ],
+        "transverse_power_fraction": 1.8116441641411245e-10,
+        "phase_cosine": 0.9999999998597786,
+        "corrected_phase_cosine": 0.9999999998620049,
+        "weight_outside_half_pi": 0.0,
+        "design_condition": 1.4552852771738074
+      },
+      "ic_velb_vs_dmo": {
+        "shift_parent_cells_xyz": [
+          -0.0005798620049854733,
+          -0.0002266155411339348,
+          1.0822328388180566e-05
+        ],
+        "transverse_power_fraction": 1.8116441641411245e-10,
+        "phase_cosine": 0.9999999998228051,
+        "corrected_phase_cosine": 0.9999999998672096,
+        "weight_outside_half_pi": 0.0,
+        "design_condition": 1.4557914126059286
+      }
+    },
+    {
+      "min_mode": 2,
+      "max_mode_exclusive": 4,
+      "ic_posc": {
+        "shift_parent_cells_xyz": [
+          0.0004047799752204489,
+          -0.0010159358534074588,
+          0.0005850020639910647
+        ],
+        "transverse_power_fraction": 3.1997492725433365e-09,
+        "phase_cosine": 0.9999999715616742,
+        "corrected_phase_cosine": 0.9999999729046855,
+        "weight_outside_half_pi": 0.0,
+        "design_condition": 1.1477174139938382
+      },
+      "ic_posc_vs_dmo": {
+        "shift_parent_cells_xyz": [
+          0.0005540884951547634,
+          -0.00093828129820572,
+          0.000636137222678954
+        ],
+        "transverse_power_fraction": 3.1997492725433365e-09,
+        "phase_cosine": 0.9999999709498459,
+        "corrected_phase_cosine": 0.9999999723488731,
+        "weight_outside_half_pi": 0.0,
+        "design_condition": 1.1476973148498864
+      },
+      "ic_velc": {
+        "shift_parent_cells_xyz": [
+          2.8813910039521188e-05,
+          -4.9116771342637707e-05,
+          7.136989211317947e-05
+        ],
+        "transverse_power_fraction": 3.3913499728103577e-09,
+        "phase_cosine": 0.9999999988800267,
+        "corrected_phase_cosine": 0.999999998886761,
+        "weight_outside_half_pi": 0.0,
+        "design_condition": 1.1477182769678413
+      },
+      "ic_velc_vs_dmo": {
+        "shift_parent_cells_xyz": [
+          0.00017818002958260118,
+          2.9063446008230595e-05,
+          0.00012195359192878286
+        ],
+        "transverse_power_fraction": 3.3913499728103577e-09,
+        "phase_cosine": 0.9999999985585891,
+        "corrected_phase_cosine": 0.9999999985947641,
+        "weight_outside_half_pi": 0.0,
+        "design_condition": 1.1476981789315668
+      },
+      "ic_velb": {
+        "shift_parent_cells_xyz": [
+          2.7751702689122397e-05,
+          -4.9202337779660315e-05,
+          7.042355999260415e-05
+        ],
+        "transverse_power_fraction": 3.38721332755366e-09,
+        "phase_cosine": 0.9999999988732532,
+        "corrected_phase_cosine": 0.9999999988798391,
+        "weight_outside_half_pi": 0.0,
+        "design_condition": 1.1477225956859944
+      },
+      "ic_velb_vs_dmo": {
+        "shift_parent_cells_xyz": [
+          0.00017710689908379977,
+          2.8955387295249063e-05,
+          0.00012100733543059374
+        ],
+        "transverse_power_fraction": 3.38721332755366e-09,
+        "phase_cosine": 0.9999999985633138,
+        "corrected_phase_cosine": 0.99999999859902,
+        "weight_outside_half_pi": 0.0,
+        "design_condition": 1.1477024964033302
+      }
+    },
+    {
+      "min_mode": 4,
+      "max_mode_exclusive": 8,
+      "ic_posc": {
+        "shift_parent_cells_xyz": [
+          -3.4252073354288925e-06,
+          -0.00017517268638189216,
+          -0.0001151434479985803
+        ],
+        "transverse_power_fraction": 1.9851580170526162e-08,
+        "phase_cosine": 0.9999999570420118,
+        "corrected_phase_cosine": 0.9999999571966076,
+        "weight_outside_half_pi": 0.0,
+        "design_condition": 1.0408023733416853
+      },
+      "ic_posc_vs_dmo": {
+        "shift_parent_cells_xyz": [
+          1.7565615334774727e-05,
+          -0.00019777869327701963,
+          -3.7086523253944775e-05
+        ],
+        "transverse_power_fraction": 1.9851580170526162e-08,
+        "phase_cosine": 0.999999953447942,
+        "corrected_phase_cosine": 0.9999999535942815,
+        "weight_outside_half_pi": 0.0,
+        "design_condition": 1.040809000674052
+      },
+      "ic_velc": {
+        "shift_parent_cells_xyz": [
+          3.356535086519291e-06,
+          -5.4025803024721634e-05,
+          -7.431810711995675e-05
+        ],
+        "transverse_power_fraction": 2.1006523934772287e-08,
+        "phase_cosine": 0.9999999889423723,
+        "corrected_phase_cosine": 0.9999999889721175,
+        "weight_outside_half_pi": 0.0,
+        "design_condition": 1.0407989216260642
+      },
+      "ic_velc_vs_dmo": {
+        "shift_parent_cells_xyz": [
+          2.434613286906256e-05,
+          -7.66267401755661e-05,
+          3.730015045978042e-06
+        ],
+        "transverse_power_fraction": 2.1006523934772287e-08,
+        "phase_cosine": 0.9999999845570089,
+        "corrected_phase_cosine": 0.9999999845807143,
+        "weight_outside_half_pi": 0.0,
+        "design_condition": 1.0408055469669102
+      },
+      "ic_velb": {
+        "shift_parent_cells_xyz": [
+          3.580496185216496e-06,
+          -5.381788210783563e-05,
+          -7.490417554589858e-05
+        ],
+        "transverse_power_fraction": 2.098293982613301e-08,
+        "phase_cosine": 0.9999999889290011,
+        "corrected_phase_cosine": 0.9999999889589848,
+        "weight_outside_half_pi": 0.0,
+        "design_condition": 1.0407987338180409
+      },
+      "ic_velb_vs_dmo": {
+        "shift_parent_cells_xyz": [
+          2.4569873527403953e-05,
+          -7.642029511616041e-05,
+          3.143555966641357e-06
+        ],
+        "transverse_power_fraction": 2.098293982613301e-08,
+        "phase_cosine": 0.999999984581593,
+        "corrected_phase_cosine": 0.9999999846052018,
+        "weight_outside_half_pi": 0.0,
+        "design_condition": 1.040805359212087
+      }
+    },
+    {
+      "min_mode": 8,
+      "max_mode_exclusive": 16,
+      "ic_posc": {
+        "shift_parent_cells_xyz": [
+          -4.8463791512363423e-05,
+          -5.460856273367721e-05,
+          -6.130182764414242e-05
+        ],
+        "transverse_power_fraction": 5.059332634793111e-08,
+        "phase_cosine": 0.9999999178484217,
+        "corrected_phase_cosine": 0.9999999179794076,
+        "weight_outside_half_pi": 0.0,
+        "design_condition": 1.0150870478966414
+      },
+      "ic_posc_vs_dmo": {
+        "shift_parent_cells_xyz": [
+          -1.7023720783683234e-05,
+          -1.8359626088921455e-05,
+          -8.208152357667903e-05
+        ],
+        "transverse_power_fraction": 5.059332634793111e-08,
+        "phase_cosine": 0.9999998905610895,
+        "corrected_phase_cosine": 0.9999998906684017,
+        "weight_outside_half_pi": 0.0,
+        "design_condition": 1.0150895009610295
+      },
+      "ic_velc": {
+        "shift_parent_cells_xyz": [
+          1.1153668357226283e-05,
+          -2.2460361178059667e-05,
+          -4.697123260359109e-06
+        ],
+        "transverse_power_fraction": 5.316823374494882e-08,
+        "phase_cosine": 0.9999999487714925,
+        "corrected_phase_cosine": 0.9999999487807614,
+        "weight_outside_half_pi": 0.0,
+        "design_condition": 1.0150783946934427
+      },
+      "ic_velc_vs_dmo": {
+        "shift_parent_cells_xyz": [
+          4.259736612919946e-05,
+          1.3785144643677953e-05,
+          -2.547792016485794e-05
+        ],
+        "transverse_power_fraction": 5.316823374494882e-08,
+        "phase_cosine": 0.9999999214657767,
+        "corrected_phase_cosine": 0.9999999215042432,
+        "weight_outside_half_pi": 0.0,
+        "design_condition": 1.0150808457899403
+      },
+      "ic_velb": {
+        "shift_parent_cells_xyz": [
+          1.1096967839624596e-05,
+          -2.239146412359235e-05,
+          -4.597472211833526e-06
+        ],
+        "transverse_power_fraction": 5.3111026941905574e-08,
+        "phase_cosine": 0.9999999487229175,
+        "corrected_phase_cosine": 0.9999999487321108,
+        "weight_outside_half_pi": 0.0,
+        "design_condition": 1.0150783868627629
+      },
+      "ic_velb_vs_dmo": {
+        "shift_parent_cells_xyz": [
+          4.2540834436490326e-05,
+          1.3854205707000062e-05,
+          -2.5377886151906335e-05
+        ],
+        "transverse_power_fraction": 5.3111026941905574e-08,
+        "phase_cosine": 0.9999999215961205,
+        "corrected_phase_cosine": 0.9999999216344698,
+        "weight_outside_half_pi": 0.0,
+        "design_condition": 1.015080837991943
+      }
+    },
+    {
+      "min_mode": 16,
+      "max_mode_exclusive": 32,
+      "ic_posc": {
+        "shift_parent_cells_xyz": [
+          -6.348258209898662e-06,
+          -2.115385766857101e-05,
+          -3.23701390502285e-05
+        ],
+        "transverse_power_fraction": 6.835897920756708e-07,
+        "phase_cosine": 0.9999996977799717,
+        "corrected_phase_cosine": 0.999999697867761,
+        "weight_outside_half_pi": 0.0,
+        "design_condition": 1.0075391352893786
+      },
+      "ic_posc_vs_dmo": {
+        "shift_parent_cells_xyz": [
+          -7.504780311259824e-06,
+          -1.334375918242526e-05,
+          -2.6012522397002027e-05
+        ],
+        "transverse_power_fraction": 6.835897920756708e-07,
+        "phase_cosine": 0.9999995204237409,
+        "corrected_phase_cosine": 0.9999995204759187,
+        "weight_outside_half_pi": 0.0,
+        "design_condition": 1.0075357209413045
+      },
+      "ic_velc": {
+        "shift_parent_cells_xyz": [
+          3.880467060842629e-06,
+          -1.486641934251214e-06,
+          -1.8572627488953302e-05
+        ],
+        "transverse_power_fraction": 6.88357496285335e-07,
+        "phase_cosine": 0.9999997281298522,
+        "corrected_phase_cosine": 0.999999728150557,
+        "weight_outside_half_pi": 0.0,
+        "design_condition": 1.0075391754316403
+      },
+      "ic_velc_vs_dmo": {
+        "shift_parent_cells_xyz": [
+          2.7304637677712907e-06,
+          6.3242857096358095e-06,
+          -1.2213010673437455e-05
+        ],
+        "transverse_power_fraction": 6.88357496285335e-07,
+        "phase_cosine": 0.9999995532426342,
+        "corrected_phase_cosine": 0.9999995532539123,
+        "weight_outside_half_pi": 0.0,
+        "design_condition": 1.0075357636498334
+      },
+      "ic_velb": {
+        "shift_parent_cells_xyz": [
+          3.913095110234845e-06,
+          -1.4559150686688273e-06,
+          -1.8590908583134063e-05
+        ],
+        "transverse_power_fraction": 6.88101107936789e-07,
+        "phase_cosine": 0.9999997280268254,
+        "corrected_phase_cosine": 0.9999997280475781,
+        "weight_outside_half_pi": 0.0,
+        "design_condition": 1.0075391889027072
+      },
+      "ic_velb_vs_dmo": {
+        "shift_parent_cells_xyz": [
+          2.7636199481117106e-06,
+          6.356444044566552e-06,
+          -1.2231360440945288e-05
+        ],
+        "transverse_power_fraction": 6.88101107936789e-07,
+        "phase_cosine": 0.9999995541108238,
+        "corrected_phase_cosine": 0.9999995541221596,
+        "weight_outside_half_pi": 0.0,
+        "design_condition": 1.0075357770690367
+      }
+    },
+    {
+      "min_mode": 32,
+      "max_mode_exclusive": 48,
+      "ic_posc": {
+        "shift_parent_cells_xyz": [
+          5.174267192311402e-06,
+          8.595043298936405e-06,
+          -5.84338717855452e-06
+        ],
+        "transverse_power_fraction": 2.800862105193372e-05,
+        "phase_cosine": 0.9999978775839868,
+        "corrected_phase_cosine": 0.9999978776055904,
+        "weight_outside_half_pi": 0.0,
+        "design_condition": 1.005531446106545
+      },
+      "ic_posc_vs_dmo": {
+        "shift_parent_cells_xyz": [
+          -3.3964423550625125e-06,
+          -2.840528733048014e-06,
+          -6.2915705565006324e-06
+        ],
+        "transverse_power_fraction": 2.800862105193372e-05,
+        "phase_cosine": 0.9999976877392922,
+        "corrected_phase_cosine": 0.9999976877487305,
+        "weight_outside_half_pi": 0.0,
+        "design_condition": 1.005529503638741
+      },
+      "ic_velc": {
+        "shift_parent_cells_xyz": [
+          9.58903375752889e-06,
+          9.949870486709884e-06,
+          -2.9291259960102782e-06
+        ],
+        "transverse_power_fraction": 2.802056170667675e-05,
+        "phase_cosine": 0.9999978605760458,
+        "corrected_phase_cosine": 0.9999978606079899,
+        "weight_outside_half_pi": 0.0,
+        "design_condition": 1.0055309081736374
+      },
+      "ic_velc_vs_dmo": {
+        "shift_parent_cells_xyz": [
+          1.0151185720464507e-06,
+          -1.4808221266751808e-06,
+          -3.376901322570223e-06
+        ],
+        "transverse_power_fraction": 2.802056170667675e-05,
+        "phase_cosine": 0.999997676913028,
+        "corrected_phase_cosine": 0.9999976769153653,
+        "weight_outside_half_pi": 0.0,
+        "design_condition": 1.0055289648752963
+      },
+      "ic_velb": {
+        "shift_parent_cells_xyz": [
+          9.55351984453291e-06,
+          9.967631548941627e-06,
+          -2.876808060260898e-06
+        ],
+        "transverse_power_fraction": 2.8016006669714007e-05,
+        "phase_cosine": 0.999997860913985,
+        "corrected_phase_cosine": 0.999997860945826,
+        "weight_outside_half_pi": 0.0,
+        "design_condition": 1.0055310325335731
+      },
+      "ic_velb_vs_dmo": {
+        "shift_parent_cells_xyz": [
+          9.791672139349423e-07,
+          -1.4635412804247547e-06,
+          -3.3228292464882973e-06
+        ],
+        "transverse_power_fraction": 2.8016006669714007e-05,
+        "phase_cosine": 0.9999976804799608,
+        "corrected_phase_cosine": 0.9999976804822197,
+        "weight_outside_half_pi": 0.0,
+        "design_condition": 1.005529089389114
+      }
+    },
+    {
+      "min_mode": 48,
+      "max_mode_exclusive": 64,
+      "ic_posc": {
+        "shift_parent_cells_xyz": [
+          2.194124639414766e-06,
+          -8.271210841240443e-06,
+          -8.707786158315706e-06
+        ],
+        "transverse_power_fraction": 0.00035040701284213443,
+        "phase_cosine": 0.9999899559803826,
+        "corrected_phase_cosine": 0.9999899560273089,
+        "weight_outside_half_pi": 8.08858666611042e-11,
+        "design_condition": 1.0058286261004226
+      },
+      "ic_posc_vs_dmo": {
+        "shift_parent_cells_xyz": [
+          2.1641606463803217e-06,
+          -7.521795385203028e-06,
+          -1.4131369453100716e-05
+        ],
+        "transverse_power_fraction": 0.00035040701284213443,
+        "phase_cosine": 0.9999933593941022,
+        "corrected_phase_cosine": 0.9999933594761795,
+        "weight_outside_half_pi": 3.3577025038951456e-09,
+        "design_condition": 1.0058446819856752
+      },
+      "ic_velc": {
+        "shift_parent_cells_xyz": [
+          1.211633041373462e-06,
+          -7.851872721015099e-06,
+          -9.03504592713601e-06
+        ],
+        "transverse_power_fraction": 0.00035043399396043564,
+        "phase_cosine": 0.9999898040293991,
+        "corrected_phase_cosine": 0.9999898040749184,
+        "weight_outside_half_pi": 8.128035756865252e-11,
+        "design_condition": 1.005829421929244
+      },
+      "ic_velc_vs_dmo": {
+        "shift_parent_cells_xyz": [
+          1.1921238120910897e-06,
+          -7.112218478664578e-06,
+          -1.4461521286592444e-05
+        ],
+        "transverse_power_fraction": 0.00035043399396043564,
+        "phase_cosine": 0.9999932362345989,
+        "corrected_phase_cosine": 0.9999932363166545,
+        "weight_outside_half_pi": 3.18484939374151e-09,
+        "design_condition": 1.0058454804412198
+      },
+      "ic_velb": {
+        "shift_parent_cells_xyz": [
+          1.2088272136523705e-06,
+          -7.85973648435343e-06,
+          -9.030719244069705e-06
+        ],
+        "transverse_power_fraction": 0.0003503891207604769,
+        "phase_cosine": 0.9999898066701198,
+        "corrected_phase_cosine": 0.9999898067156497,
+        "weight_outside_half_pi": 8.127463856580034e-11,
+        "design_condition": 1.00582928265737
+      },
+      "ic_velb_vs_dmo": {
+        "shift_parent_cells_xyz": [
+          1.192713011693535e-06,
+          -7.120897084966427e-06,
+          -1.4457397399444876e-05
+        ],
+        "transverse_power_fraction": 0.0003503891207604769,
+        "phase_cosine": 0.999993242463583,
+        "corrected_phase_cosine": 0.99999324254564,
+        "weight_outside_half_pi": 3.1809637029117995e-09,
+        "design_condition": 1.0058453410002768
+      }
+    }
+  ]
+}
