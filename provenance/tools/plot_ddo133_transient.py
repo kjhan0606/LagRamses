@@ -31,8 +31,8 @@ for ax,kind,title in zip(axes,("contrast","nonlinear"),("QUMOND versus DC14","De
     ax.grid(axis="y",lw=.4,color=".86")
     ax.set_xlim(4,126)
     ax.set_xticks(range(20,121,20))
-    ax.set_ylim(1e-6,1e3)
-    ax.set_yticks(10.**np.arange(-6,2))
+    ax.set_ylim(1e-8,1e4)
+    ax.set_yticks(10.**np.arange(-8,2))
     for row in part:
         print(kind,*[row[k] for k in ("myr","finest","gravity","gas","wall")])
 axes[0].set_ylabel(r"Six-ring norm (km s$^{-1}$)")
