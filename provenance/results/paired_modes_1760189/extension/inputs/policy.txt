@@ -1,0 +1,1 @@
+Fixed z49 adiabatic gas on two meshes, cutoff 15. GRAFIC IC only, 20 files under 64 MiB. No solver run or dumps.

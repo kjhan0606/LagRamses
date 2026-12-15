@@ -1,0 +1,9 @@
+test_gravity_sign_and_zero_scale (test_paired_harmonics.Harmonics.test_gravity_sign_and_zero_scale) ... ok
+test_mass_and_orientation (test_paired_harmonics.Harmonics.test_mass_and_orientation) ... ok
+test_time_scaling (test_paired_harmonics.Harmonics.test_time_scaling) ... ok
+test_top_hat (test_paired_harmonics.Harmonics.test_top_hat) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.258s
+
+OK
