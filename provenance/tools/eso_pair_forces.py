@@ -57,10 +57,12 @@ def aggregate(tables):
                 passed_003=counts["pass_003"],passed_005=counts["pass_005"])
 
 
-def solve(path, radii, mesh, scale):
+def solve(path, radii, mesh, scale, *, ml=.5, capture=None):
+    if not np.isfinite(ml) or ml<=0:
+        raise ValueError("Need a finite positive stellar normalization")
     with np.load(path) as z:
         paired = z["paired"]
-        stars = deposit(*z["stars_xy"],z["stars_msun"])
+        stars = deposit(*z["stars_xy"],z["stars_msun"]*(ml/.5))
         gas = deposit(*z["gas_xy"],z["gas_msun"])
     masses = [stars.sum(),gas.sum()]
     source = dict(box_kpc=BOX_KPC,pixels_per_axis=SIZE,step_kpc=PITCH,unit_density_g_cm3=UNIT_DENSITY,
@@ -73,6 +75,8 @@ def solve(path, radii, mesh, scale):
     newton,qumond = discrete_reference(density,1/mesh,A0_CGS*UNITS_TIME_S**2/geometry["unit_length_cm"])
     baryons,cn = sample(newton,radii,geometry)
     prediction,cq = sample(qumond,radii,geometry)
+    if capture is not None:
+        capture(geometry,newton,qumond,baryons,prediction,cn,cq)
     del density,newton,qumond
     halo = halo_parameters(masses[0],0.,0.)
     extra = dm_v2(radii,*halo)*1e6/(radii*M_PER_KPC)
