@@ -19,6 +19,28 @@ def apertures(x,y,rings,pixel_area):
     return indices,ok,distances
 
 
+def phase_average(out,w):
+    """Separate the log transform from the change in angular fit weights."""
+    phases = out["phases"]
+    if len(phases)<2 or any(r["status"]!="measured" for r in phases+[out["union"]]):
+        return dict(status="insufficient_coverage_or_rotation")
+    speeds = np.array([p["observed_kms"] for p in phases])
+    pooled = np.asarray(out["union"]["observed_kms"])
+    if (speeds.shape!=(len(phases),7) or pooled.shape!=(7,) or not np.isfinite(speeds).all()
+            or not np.isfinite(pooled).all() or np.any(speeds<=0) or np.any(pooled<=0)):
+        raise ValueError("Invalid rotation speeds for angular averaging")
+    mean = speeds.mean(axis=0)
+    curvature = 2*np.log10(speeds/mean).mean(axis=0)
+    weighting = 2*np.log10(mean/pooled)
+    shift = np.mean([p["observed_bend_shift_dex"] for p in phases],axis=0)
+    if np.any(curvature>1.e-13):
+        raise ArithmeticError("Logarithmic mean exceeds arithmetic mean")
+    np.testing.assert_allclose(w@(curvature+weighting),shift,atol=1.e-12,rtol=0.)
+    return dict(status="measured",mean_phase_kms=mean.tolist(),log_mean_dex=curvature.tolist(),
+                pooled_fit_dex=weighting.tolist(),log_mean_bends_dex=(w@curvature).tolist(),
+                pooled_fit_bends_dex=(w@weighting).tolist(),mean_bend_shift_dex=shift.tolist())
+
+
 def audit(selection,obs,rings,axis,mapping,reference,w):
     """Compare each interleaved octant phase with the union of complete phases."""
     indices,ok,distance = selection
@@ -71,6 +93,7 @@ def audit(selection,obs,rings,axis,mapping,reference,w):
             row["absolute_residual_order_reversal"] = (
                 (p*q<0)&(np.minimum(abs(p),abs(q))>1.e-13)).tolist()
         out["phases"].append(row)
+    out["phase_average"] = phase_average(out,w)
     return out
 
 

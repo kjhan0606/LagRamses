@@ -43,6 +43,24 @@ class Angular(unittest.TestCase):
             self.assertTrue(out["phases"][0]["residual_sign_reversal"][0][0])
             self.assertFalse(out["phases"][4]["residual_sign_reversal"][0][0])
 
+    def test_log_mean_and_fit_weights(self):
+        out = self.sample()
+        summary = out["phase_average"]
+        e = 11/70
+        exact = np.log10((1-e**2)*(1-e**2/2)**2)/4
+        np.testing.assert_allclose(summary["pooled_fit_dex"],0.,atol=1.e-13)
+        np.testing.assert_allclose(summary["log_mean_dex"],exact*np.eye(7)[3],atol=1.e-13)
+        np.testing.assert_allclose(summary["mean_bend_shift_dex"],[-2*exact,exact],atol=1.e-13)
+        from ddo154_angular import phase_average
+        w = np.diff(np.eye(7),n=2,axis=0)[2:4]
+        out["union"]["observed_kms"][3] *= 1.01
+        for phase in out["phases"]:
+            phase["observed_bend_shift_dex"] -= 2*np.log10(1.01)*w[:,3]
+        changed = phase_average(out,w)
+        self.assertAlmostEqual(changed["pooled_fit_dex"][3],-2*np.log10(1.01))
+        self.assertEqual(summary["log_mean_dex"],changed["log_mean_dex"])
+        self.assertEqual(self.sample(range(7))["phase_average"]["status"],"insufficient_coverage_or_rotation")
+
     def test_missing_pixels(self):
         out = self.sample([0,65])
         self.assertEqual(out["status"],"partial_coverage")
