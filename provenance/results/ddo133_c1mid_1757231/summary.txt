@@ -1,0 +1,27 @@
+q base 550 0 2 24 0 0
+q expanded 318 3 234 21 232 3
+q swap 318 3 234 21 232 3
+q mid_base 551 0 2 23 0 0
+q mid_expanded 319 3 234 20 0 0
+sphere base 36 5 512 23 0 0
+sphere expanded 37 5 512 22 0 1
+sphere swap 35 8 509 24 0 1
+sphere mid_base 32 6 516 22 0 0
+sphere mid_expanded 33 6 516 21 0 0
+one base 55 11 497 13 0 0
+one expanded 55 6 502 13 5 0
+one swap 12 101 407 56 5 0
+one mid_base 50 11 502 13 0 0
+one mid_expanded 50 6 507 13 0 0
+four base 6 358 175 37 0 0
+four expanded 26 9 524 17 349 20
+four swap 25 9 524 18 349 20
+four mid_base 6 357 176 37 1 0
+four mid_expanded 26 9 524 17 0 0
+bend [0, 0, 0, 0, 0]
+shape [0, 0, 0, 0, 0]
+full [1, 0, 0, 1, 0]
+trend [1, 0, 0, 1, 0]
+m3 [3, 3, 3, 4, 5]
+bend_m3 [2, 2, 2, 4, 3]
+full_m3 [2, 3, 2, 5, 7]
