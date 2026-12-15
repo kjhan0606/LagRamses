@@ -73,7 +73,7 @@ def sky_shift(geometry, sigma):
     return sigma*rms, sigma*rms*area*1e9*np.deg2rad(1/3600)**2
 
 
-def stars(light, fill, aligned, factor, pixel_shift=0.):
+def stars(light, fill, aligned, factor, pixel_shift=0., origin_override=None):
     x, y = light["major_arcsec"], light["minor_arcsec"]
     radius = np.hypot(x,y)
     edges = np.arange(0,209,4)
@@ -83,6 +83,10 @@ def stars(light, fill, aligned, factor, pixel_shift=0.):
     circular = light[fill+"_circular"]-pixel_shift
     np.testing.assert_allclose(np.histogram(radius,edges,weights=circular)[0],total,atol=1e-9)
     dx, dy = (0.,0.) if aligned else light["origin_in_hi_disc_arcsec"]
+    if origin_override is not None:
+        if aligned or np.shape(origin_override)!=(2,) or not np.isfinite(origin_override).all():
+            raise ValueError("Require one finite disc position without alignment")
+        dx,dy = map(float,origin_override)
     grids = {name: deposit((x+dx)*KPC_PER_ARCSEC,(y+dy)*KPC_PER_ARCSEC,values*factor)
              for name,values in (("resolved",flux),("circular",circular))}
     audit = centroid_audit(x,y,signed,flux,edges,(dx,dy))
@@ -122,7 +126,10 @@ def prepare(args):
     if star_norm not in ("HI","P3"):
         raise ValueError("Unknown stellar mass reference")
     with np.load(star) as light:
-        grids, info = stars(light,args.fill,args.aligned,factor,pixel_shift)
+        override = getattr(args,"origin_override",None)
+        grids, info = stars(light,args.fill,args.aligned,factor,pixel_shift,override)
+        if override is not None:
+            info["native_origin_arcsec"] = light["origin_in_hi_disc_arcsec"].tolist()
     native_star = float(grids["resolved"].sum())
     target_star = native_star
     if star_norm != args.centre:
