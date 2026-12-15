@@ -120,7 +120,12 @@ def verify(log,folder,branch):
         if len(values)!=30 or not np.isfinite(values).all() or not 0<epoch<1:
             raise ValueError("Invalid inventory")
         leaves,count,mass = values[18:21]
-        if leaves!=4544 or count!=(4544 if branch=="lcdm" else 0) or np.any(values[21:]!=0):
+        # merge_tree_fine attaches fine particle lists to parents without
+        # clearing the child list. The ledger counts repeated visits separately.
+        # In this fixed two-level fixture there are exactly 8^3 fine particles.
+        expected_visits=512 if branch=="lcdm" and records else 0
+        if (leaves!=4544 or count!=(4544 if branch=="lcdm" else 0)
+                or values[26]!=expected_visits or np.any(values[21:26]!=0) or np.any(values[27:]!=0)):
             raise ValueError("Incorrect leaf count, particle family or tree integrity")
         np.testing.assert_allclose(mass,cold,atol=0,rtol=2.e-12)
         if values[0]<=0 or values[4]<=0:
@@ -129,7 +134,7 @@ def verify(log,folder,branch):
             np.testing.assert_allclose(epoch,float(np.float32(.02)),rtol=1.e-10,atol=0)
             if np.any(abs(values[:4]-expected)>2.e-11*budget+1.e-18):
                 raise ValueError("Wrong gas mass or momentum at initialization")
-        records.append(dict(step=step,a=epoch,gas=values[:5].tolist(),cdm_mass=mass))
+        records.append(dict(step=step,a=epoch,gas=values[:5].tolist(),cdm_mass=mass,ancestor_visits=int(values[26])))
     if not records[0]["a"]<records[1]["a"] or records[1]["a"]!=records[2]["a"]:
         raise ValueError("Unexpected first-step clock")
     return dict(branch=branch,reference=expected.tolist(),records=records,

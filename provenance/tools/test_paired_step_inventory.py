@@ -37,13 +37,18 @@ class Inventory(unittest.TestCase):
                 a = float(np.float32(.02))
                 unit = float(np.float32(25/.6736))*float(np.float32(67.36))/a
                 mass = 1.125*fraction
-                def row(label,step,epoch,count=4544,sign=1):
+                def row(label,step,epoch,count=4544,sign=1,visits=None):
                     values = [mass,sign*mass/unit,-2*mass/unit,3*mass/unit,1]+[0]*13
                     values += [count,4544 if branch=="lcdm" else 0,1-fraction]+[0]*9
+                    values[26]=(512 if branch=="lcdm" and epoch!=a else 0) if visits is None else visits
                     return f"RAR_GLOBAL_INVENTORY_V1paired_{label} {step} {epoch} 18\n"+" ".join(map(str,values))+"\n"
                 rest = row("end",0,.021)+row("begin",1,.021)+"Run completed"
                 out = verify(row("begin",0,a)+rest,root,branch)
                 np.testing.assert_allclose(out["relative_gas_mass_change"],0,atol=1.e-13)
+                for visits in (1,511,513):
+                    with self.assertRaises(ValueError):
+                        verify(row("begin",0,a)+row("end",0,.021,visits=visits)
+                               +row("begin",1,.021)+"Run completed",root,branch)
                 for bad in ("",row("begin",0,a,count=4608),row("begin",0,a,sign=-1)):
                     with self.assertRaises(ValueError):
                         verify(bad+rest,root,branch)

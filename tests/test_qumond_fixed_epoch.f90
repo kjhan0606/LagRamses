@@ -3,7 +3,7 @@ program test_qumond_fixed_epoch
   use amr_commons, only: dp,active,son,xg,ncpu,ncoarse,levelmin,nlevelmax,boxlen, &
        aexp,h0,boxlen_ini,omega_m,omega_b,omega_l,cosmo,use_mond,a0_mond,g_ext_mond,units_time,units_length, &
        t,nstep_coarse,mond_type,hydro,static,nsubcycle,nremap,use_fftw,filetype,sp
-  use qumond_composite, only: composite_mesh_t,composite_native_build,composite_slopes,composite_apply
+  use qumond_composite, only: composite_mesh_t,composite_native_build,composite_slopes,composite_apply,composite_solve
   use qumond_composite_runtime, only: qumond_fixed_epoch_fields,qumond_publish_fixed_source,qumond_restore_published
   use poisson_commons, only: phi,phi_old,rho,f,qh_publish,qh_current,qh_previous, &
        qh_valid,qh_epoch,qh_time,qh_old_time,qumond_history_enter,qumond_history_configure
@@ -284,5 +284,24 @@ contains
     call qumond_fixed_epoch_fields(m,density,pn,pq,.false.,ph,p_used,a0_used,ext,iterations,residual,balance)
     if(p_used/=4d0*acos(-1d0).or.any(pq/=pn).or.iterations(2)/=0.or.any(ph/=0d0)) &
          error stop 'isolated Newtonian control'
+
+    ! A positive perturbation whose volume mean is too small to add to
+    ! unity in binary64. Its periodic source still has a resolved shape.
+    cosmo=.true.
+    density=1d0
+    density(1)=1d0+2d0**(-46)
+    reference_n=density-1d0
+    reference_n=p_ref*(reference_n-sum(reference_n*m%volume)/sum(m%volume))
+    pn=0d0;pq=0d0
+    call qumond_fixed_epoch_fields(m,density,pn,pq,.false.,ph,p_used,a0_used,ext,iterations,residual,balance)
+    call composite_apply(m,pn,lap,ierr)
+    if(ierr/=0)error stop 'weak source Laplacian'
+    source_error=sqrt(sum(m%volume*(lap-reference_n)**2)/sum(m%volume*reference_n**2))
+    if(.not.ieee_is_finite(source_error).or.source_error>1.1d-9)error stop 'weak source residual'
+    ! An incompatible direct solver input must still fail, even at this scale.
+    pn=0d0
+    call composite_solve(m,p_ref*(density-1d0),pn,1d-9,1200,40,iterations(1),residual(1),ierr)
+    if(ierr/=4)error stop 'incompatible periodic input accepted'
+    print '(a,es12.3)','PASS weak contrast and direct compatibility guard ',source_error
   end subroutine
 end program

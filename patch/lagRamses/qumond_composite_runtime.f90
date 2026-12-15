@@ -47,6 +47,11 @@ contains
     volume=sum(mesh%volume)
     allocate(rhs(mesh%n))
     rhs=fourpi*(density-sum(density*mesh%volume)/volume)
+    ! For a weak contrast the rounding error in the background mean
+    ! can exceed the periodic compatibility tolerance relative to the
+    ! contrast. Remove the remaining constant at the RHS scale, just
+    ! as for the combined source below. Keep the solver checks intact.
+    rhs=rhs-sum(rhs*mesh%volume)/volume
     call composite_solve(mesh,rhs,pn,1d-9,1200,40,iterations(1),residual(1),ierr)
     if(ierr/=0)call fail('Newtonian solve did not converge')
 

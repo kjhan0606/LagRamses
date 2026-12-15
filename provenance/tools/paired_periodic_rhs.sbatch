@@ -43,7 +43,8 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 mpiifx -qopenmp -O3 probe.f90 -o probe
 echo 'epoch norm mean relative_before relative_after max_error_vs_quad_over_norm max_shift' > offsets.txt
 srun --mpi=pmi2 ./probe >> offsets.txt
-env -u LD_LIBRARY_PATH PYTHONPATH="$old/source/provenance/tools" /home/kjhan/miniconda3/bin/python -B - "$pair" <<'PY' > records.json
+git -C "$repo" show "$rev:provenance/tools/paired_step_inventory.py" > paired_step_inventory.py
+env -u LD_LIBRARY_PATH PYTHONPATH="$root:$old/source/provenance/tools" /home/kjhan/miniconda3/bin/python -B - "$pair" <<'PY' > records.json
 import json,sys
 from pathlib import Path
 from paired_first_step import log_check,verify
@@ -68,5 +69,5 @@ for lev in (4,5):
 print(json.dumps(out,indent=2,allow_nan=False))
 PY
 sha256sum --quiet -c parent.sha256
-sha256sum revision.txt job.sbatch probe.f90 parent.sha256 offsets.txt records.json > artifacts.sha256
+sha256sum revision.txt job.sbatch probe.f90 paired_step_inventory.py parent.sha256 offsets.txt records.json > artifacts.sha256
 echo ZERO_MODE_DIAGNOSTIC > COMPLETE
