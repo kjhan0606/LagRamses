@@ -1,0 +1,1 @@
+Fixed z49 adiabatic gas on three meshes. GRAFIC IC only, 30 files under 64 MiB. No solver run or dumps.

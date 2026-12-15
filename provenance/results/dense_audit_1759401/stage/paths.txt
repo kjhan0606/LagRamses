@@ -1,0 +1,6 @@
+/gpfs/kjhan/RAR_QUMOND/runs/paired_dense_1759177/4/newtonian/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_dense_1759177/4/qumond/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_dense_1759177/5/newtonian/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_dense_1759177/5/qumond/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_dense_1759177/6/newtonian/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_dense_1759177/6/qumond/run/effective.nml
