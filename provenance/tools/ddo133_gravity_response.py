@@ -7,8 +7,8 @@ from ddo133_tracer import (read,RESULTS,RINGS,grid,TASKS,evolve,KPC,DENSE,
                            sample,write_csv)
 
 def run(base,out):
-    parent=collect(base/"ddo133_substep_1754144/products/rings.csv")
-    if len(parent)!=84:
+    parent=collect(base/"ddo133_standard120_1754160/products/rings.csv")
+    if len(parent)!=72:
         raise ValueError("Incomplete time reference")
     row,=[z for z in read(RESULTS/"ddo133_gradient_1754035/products/slopes.csv")
           if z["gas"]=="robust" and z["profile"]=="pad2_deg2"]
@@ -17,7 +17,7 @@ def run(base,out):
     with np.load(base/"ddo133_gravity_refine_1754134/products/planes.npz") as z:
         labels,h=grid(float(z["extended_mass"]),TASKS[5][0],"assigned")
         j=labels.index(("dc14",-.15,-.11))
-        for pad,step,n in ((0,1,128),(24,1,128),(0,.5,256)):
+        for pad,step,n in ((0,1,128),(12,1,128),(0,.5,256)):
             a=np.arange(88-pad,186+pad+.01,step)
             di=np.searchsorted(DENSE,a)
             np.testing.assert_array_equal(DENSE[di],a)

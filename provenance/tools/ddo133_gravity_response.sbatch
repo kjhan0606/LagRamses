@@ -34,7 +34,7 @@ checkdir() {
     (cd "$parent"; sha256sum -c --status artifacts.sha256)
     sha256sum "$parent/artifacts.sha256" >> parents.sha256
 }
-checkdir "$base/ddo133_substep_1754144" DDO133_SUBSTEP_COMPLETE c94be912f623f01ef3fe7dfcc2593c3d33f49436
+checkdir "$base/ddo133_standard120_1754160" DDO133_STANDARD120_COMPLETE 6222a92503fbb88099d5fec7a4a909d1105d8c93
 checkdir "$base/ddo133_gravity_refine_1754134" DDO133_GRAVITY_REFINE_COMPLETE f16ad990c5b669c3315a1067e87a4a60101dd90c
 sha256sum provenance/results/ddo133_tracer_1754110/products/rings.csv provenance/results/ddo133_support_1754018/products/selected.csv provenance/results/ddo133_gradient_1754035/products/*.csv provenance/results/ddo133_domain_1754053/products/diagnostics.csv >> parents.sha256
 sha256sum -c --status parents.sha256
