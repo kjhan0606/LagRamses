@@ -187,3 +187,25 @@ class VerticalGrids(unittest.TestCase):
         grids[GRIDS[-1]]["annular_flux"]["height_edges_kpc"][0][1] = .45
         with self.assertRaises(AssertionError):
             flux_ranges(grids)
+
+    def test_density_order(self):
+        from ngc2403_vertical_grids import density_order
+        r,z = [[1.,2.],[3.,4.]],[[0.,1.],[1.,2.]]
+        def test(x):
+            return density_order(np.array(x)/(KPC_CM/100),r,z)
+        self.assertEqual(test([[4.,2.],[3.,1.]])["joint_floor_m_s2"],0.)
+        # Unit slab width and height give a surface gain of 4 per slab.
+        # The two violated edges link extrema two units apart.
+        rising = test([[0.,1.],[1.,2.]])
+        np.testing.assert_allclose(rising["single_floor_m_s2"],.125)
+        self.assertAlmostEqual(rising["joint_floor_m_s2"],.25)
+        for offset in (-50.,5.):
+            shifted = test(np.array([[0.,1.],[1.,2.]])+offset)
+            self.assertAlmostEqual(shifted["joint_floor_m_s2"],.25)
+        # Raising both inner layers consumes the shared cap with opposite
+        # signs. Each annulus can gain only 3 per slab on average.
+        radial = test([[0.,0.],[1.,1.]])
+        self.assertAlmostEqual(radial["joint_floor_m_s2"],1/6)
+        self.assertAlmostEqual(test([[1.e12,0.],[0.,1.]])["joint_floor_m_s2"],.125)
+        with self.assertRaises(ValueError):
+            density_order(np.ones((2,2)),r,[[0.,1.],[1.5,2.]])

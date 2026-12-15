@@ -92,6 +92,62 @@ def excess_flux(newton,qumond):
                 four_pi_G_delta_rho_s2=source.tolist(),quadrature_change_s2=(source[1]-source[0]).tolist())
 
 
+def density_order(values, radial_edges, height_edges):
+    """Minimum common surface-mean force tolerance for four monotone cell averages."""
+    from scipy.optimize import linprog
+
+    radial = np.asarray(radial_edges,float)
+    height = np.asarray(height_edges,float)
+    v = np.asarray(values,float)
+    if (radial.shape!=(2,2) or height.shape!=(2,2) or v.shape!=(2,2)
+            or not np.isfinite([radial,height,v]).all() or np.any(np.diff(radial.ravel())<=0)
+            or radial.min()<=0 or height[0,0]<0 or height[0,1]!=height[1,0]
+            or np.any(height[:,1]<=height[:,0])):
+        raise ValueError("Invalid density-order geometry")
+    # Seven independent signed force means per annulus. The common cap
+    # enters the adjacent volume averages with opposite orientations.
+    response = np.zeros((4,14))
+    for i,(a,b) in enumerate(radial):
+        for j,(lo,hi) in enumerate(height):
+            k = 7*i
+            row = response[2*i+j]
+            row[k+2*j:k+2*j+2] = np.array([-a,b])/(.5*(b*b-a*a))
+            row[k+4+j:k+6+j] = np.array([-1.,1.])/(hi-lo)
+    # Upper minus lower at fixed radius, then outer minus inner at fixed height.
+    order = np.eye(4)[[1,3,2,3]]-np.eye(4)[[0,2,0,1]]
+    delta = order@v.ravel()
+    rhs = delta*(KPC_CM/100)
+    matrix = order@response
+    individual = np.maximum(rhs,0.)/np.sum(abs(matrix),axis=1)
+    budget = 0.
+    if np.max(rhs)>0:
+        # Raise each mean to the maximum of its descendants. A longest
+        # path has two edges. Each row has its own two radial walls, so
+        # 2 max(rhs) / min(wall gain) suffices even with every cap fixed.
+        force_scale = float(individual.max())
+        limits = np.sum(abs(matrix),axis=1)
+        wall_gain = np.min(2/(radial[:,1]-radial[:,0]))
+        cap = 1+2*max(rhs)/(force_scale*wall_gain)
+        target = np.maximum(rhs/force_scale,-cap*limits)
+        eye = np.eye(14)
+        fit = linprog(np.r_[np.zeros(14),1.],
+                      A_ub=np.vstack((np.column_stack((matrix,np.zeros(4))),
+                                      np.column_stack((np.vstack((eye,-eye)),-np.ones(28))))),
+                      b_ub=np.r_[-target,np.zeros(28)],bounds=[(None,None)]*14+[(0,None)],
+                      method="highs")
+        if not fit.success:
+            raise ArithmeticError(fit.message)
+        budget = float(fit.fun*force_scale)
+        dual = -fit.ineqlin.marginals[:4]
+        if (fit.fun>cap or min(dual)<-1.e-9 or np.sum(abs(dual@matrix))>1+1.e-8
+                or max(abs(fit.x[:-1]))>fit.fun+1.e-8
+                or np.max(matrix@fit.x[:-1]+target)>1.e-8
+                or abs(dual@target-fit.fun)>1.e-8*max(1.,fit.fun)):
+            raise ArithmeticError("Inconsistent shared-face tolerance")
+    return dict(differences_s2=delta.tolist(),single_floor_m_s2=individual.tolist(),
+                joint_floor_m_s2=budget)
+
+
 def flux_ranges(grids):
     """Extrema for each fixed volume across quadratures and mesh settings."""
     if set(grids)!=set(GRIDS):
@@ -104,7 +160,12 @@ def flux_ranges(grids):
     if values.shape!=(len(GRIDS),2,2,2) or not np.isfinite(values).all():
         raise ValueError("Missing flux estimate")
     low,high = values.min(axis=(0,1)),values.max(axis=(0,1))
+    tests = [[density_order(v,row["radial_edges_kpc"],row["height_edges_kpc"]) for v in pair]
+             for row,pair in zip(rows,values,strict=True)]
+    floors = np.array([[test["joint_floor_m_s2"] for test in group] for group in tests])
     return dict(min_s2=low.tolist(),max_s2=high.tolist(),
+                density_order=dict(grid_order=GRIDS,orders=rows[0]["orders"],tests=tests,
+                                   minimum_joint_floor_m_s2=float(floors.min())),
                 minimum_four_pi_G_background_s2=np.maximum(0.,-high).tolist())
 
 

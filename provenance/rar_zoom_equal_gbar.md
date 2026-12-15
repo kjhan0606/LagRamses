@@ -2331,3 +2331,52 @@ The ranges omit continuum errors, uncertain baryons and observational
 projection. The surfaces sample predicted forces away from the plane.
 Agreement with a measured rotation curve alone does not constrain
 the entire surface flux.
+
+### A test independent of the uniform density background
+
+For one box, one quadrature and one stellar normalization, compare
+four annular volume means of the inferred density contrast. Subtraction
+removes the same background from every pair. Suppose the azimuthal mean
+of the halo density decreases or stays constant with cylindrical radius
+at fixed height and with height above the plane at fixed radius. The
+two upper minus lower differences and two outer minus inner differences
+must all be nonpositive. The assumption permits flattening and azimuthal
+structure but excludes some displaced haloes, rings and substructure.
+Requiring the four inequalities on the averages alone relaxes the
+pointwise conditions. The test uses the positive height side.
+
+density_order stores the differences multiplied by 4 pi G in inverse
+seconds squared. Array order is vertical at inner and outer radii,
+then radial at lower and upper heights. Within one annulus each layer
+has two independent radial wall means. Three downward cap means serve
+both layers. One cap at the shared height must receive the same
+correction on both sides. Allow all fourteen mean force corrections,
+even a nonzero midplane term and corrections inconsistent with a
+potential. The relaxation can only lower the necessary tolerance.
+
+With cylindrical edges a,b and heights l,h in kpc, the four coefficients
+mapping force means to a volume source are
+
+    (-2a/(b²-a²), 2b/(b²-a²), -1/(h-l), 1/(h-l)).
+
+Assemble the rows in A and let D form the four differences. Multiply
+the reported source differences by metres per kpc to obtain d. Minimize
+the largest absolute entry of u subject to d + D A u <= 0. The result
+is a force in m/s². A dual witness y >= 0 gives the lower bound y d
+when the sum of absolute entries of y D A is at most one. Check both
+solutions. For scaling, raising each source to the maximum over all
+larger radii and heights takes at most twice the largest positive
+difference. The independent radial walls alone can supply the change.
+Use the resulting upper bound to limit numerically irrelevant slack.
+
+Report the minimum joint correction across the ten complete estimates.
+Keep each box and quadrature together. A common background never enters
+the differences. The result still depends on the sampled gravitational
+fields, surface quadrature and adopted baryon distribution. No positive
+floor alone rejects a cosmological halo population or establishes a
+measured deviation. For equal thickness and radial width of one kpc,
+a synthetic radial increase of one unit in both layers needs a uniform
+correction of 1/6 in matching force units. Independent comparisons
+give only 1/8 because each can spend the shared cap in a different
+direction. Adding a constant to all four densities leaves both bounds
+unchanged.
