@@ -1,0 +1,4 @@
+adaptive first step, z=99, primordial cooling and integrated FRW time
+noutput=1 aout=1.1 tout=1d100 foutput=fbackup=1000000000 nstepmax=0
+expected dumps and backups=0 free_bytes=192545179041792
+/gpfs/kjhan/RAR_QUMOND/runs/g434_cool13_1751862/adaptive/effective.nml
