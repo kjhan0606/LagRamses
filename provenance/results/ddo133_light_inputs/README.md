@@ -14,7 +14,7 @@ minus esky1, the [large scale noise](https://irsa.ipac.caltech.edu/data/SPITZER/
 The pixel dispersion ssky1 does not measure the error in a uniform
 background. Treat the shifts as sensitivity cases without assigning
 probabilities. Compare the P3 centre with the catalogue and with
-[the position in Iorio et al. Table 2](https://arxiv.org/html/1611.03865#S4.T2).
+[the position in Iorio et al. Table 2](https://arxiv.org/html/1611.03865#S5).
 Use the linear tangent plane for the mosaic, with P3 pixel coordinates
 counted from one. Fill masked or absent samples with the signed mean
 intensity in each 2 arcsec elliptical annulus.
