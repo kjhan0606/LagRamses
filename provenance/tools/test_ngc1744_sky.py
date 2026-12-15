@@ -56,6 +56,14 @@ class SkyTest(unittest.TestCase):
                 sweep(root,root,out,beams,ml=.5,star_height=.3,gas_height=.2)
             tracer = json.loads((out/"los_tracer.json").read_text())
             self.assertEqual(set(tracer),{"full","0.03","0.05"})
+            mixtures = json.loads((out/"los_tracer_mixtures.json").read_text())
+            self.assertEqual(set(mixtures),set(tracer))
+            for k,group in mixtures.items():
+                for morph,item in group.items():
+                    if tracer[k][morph]["status"]=="no_oriented_score":
+                        self.assertEqual(item,dict(status="no_oriented_score"))
+                    else:
+                        self.assertEqual(len(item["empirical"]["rows"]),24)
             for group in tracer.values():
                 for fit in group.values():
                     for row in fit.get("rows",[]):

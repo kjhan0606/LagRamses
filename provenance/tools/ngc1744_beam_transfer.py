@@ -99,7 +99,7 @@ def apertures():
     return np.stack((rays,-rays))
 
 
-def empirical_beam(points,flux,targets,cov,source_g,baryons):
+def empirical_beam(points,flux,targets,cov,source_g,baryons,*,centroids=None):
     """Cold scalar RAR at each emitting position, before flux weighting."""
     from ngc1744_rar import empirical_rar
 
@@ -120,6 +120,8 @@ def empirical_beam(points,flux,targets,cov,source_g,baryons):
     smoothed = weights@np.where(missing,0.,source)
     smoothed[(lost>0)|~covered] = np.nan
     smoothed = smoothed.reshape(direct.shape)
+    if centroids is not None:
+        centroids.append(smoothed.copy())
     lost[~covered] = np.nan
     lost = lost.reshape(direct.shape)
     for i,(a,b) in enumerate(zip(contrasts(direct,0.),contrasts(smoothed,0.),strict=True)):
@@ -131,7 +133,7 @@ def empirical_beam(points,flux,targets,cov,source_g,baryons):
                    empirical_max_unusable_flux_fraction=worst if np.isfinite(worst) else None)
 
 
-def transfer(points,flux,planes,morph,report,cov,flow=None,fields=None,halo_bounds=None,*,empirical=False):
+def transfer(points,flux,planes,morph,report,cov,flow=None,fields=None,halo_bounds=None,*,empirical=False,scalar_centroids=None):
     flow = flow or Streaming(0.,0.,None)
     targets = apertures()
     intrinsic,_,baryons = velocities(targets.reshape(-1,2),planes,morph,report,flow,with_baryons=True)
@@ -141,7 +143,7 @@ def transfer(points,flux,planes,morph,report,cov,flow=None,fields=None,halo_boun
     if empirical:
         if flow.sigma_kms or flow.radial_kms:
             raise ValueError("Empirical comparison requires cold circular motion")
-        scalar = list(empirical_beam(points,flux,targets,cov,source_g,baryons))
+        scalar = list(empirical_beam(points,flux,targets,cov,source_g,baryons,centroids=scalar_centroids))
     if fields is not None:
         for model,vel in speeds.items():
             fields.setdefault((morph,model),[]).append(vel)

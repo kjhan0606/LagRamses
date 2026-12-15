@@ -518,6 +518,24 @@ existing two-map limit. A missing prediction prevents a guarantee.
 
 Abstention need not imply any single mixture reverses the decision.
 The interval test covers cold QUMOND and the sampled halo families
-with a common beam and fixed source masses. The scalar empirical law
-still has only the separate two-map test. No change to the H I gravity
-source, smoothing kernel or galaxy sample is included.
+with a common beam and fixed source masses. The empirical RAR uses the
+same interval test on the projected velocities of individual emitters
+after beam averaging. No change to the H I gravity source, smoothing
+kernel or galaxy sample is included.
+
+For each selection and stellar representation, compare the empirical
+endpoint scores reconstructed from the individual beam centroids with
+the scores from the triplet tables. Keep the threshold fixed. The
+empirical rows of los_tracer_mixtures.json retain the smaller of half
+the minimum side difference and the minimum signed clearance below
+the threshold for each scenario. A null entry means the rotation sign
+or coverage could not be guaranteed. A nonpositive clearance in the
+independent intervals does not identify a realizable mixture.
+
+Require a pass of the original two-map scalar test, then require
+positive limits for QUMOND, the nominal NFW halo and the scalar law
+over all scenarios. For each passing halo family report the tighter
+of the family and empirical limits as including_empirical_strict_limit_kms.
+If the scalar test abstains, retain the separate halo assessment and
+omit the combined bound. A halo-only pass cannot establish a distinct
+prediction of the QUMOND field equation.

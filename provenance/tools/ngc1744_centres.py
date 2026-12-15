@@ -34,7 +34,7 @@ def differences(rows, key, identity):
                    same_nonzero_sign=(min(values)>0 or max(values)<0) if valid else None)
 
 
-def beam_comparison(gas, output, beam_table, *, halos=None, clipped_halos=None, tracer_pairs=None):
+def beam_comparison(gas, output, beam_table, *, halos=None, clipped_halos=None, tracer_pairs=None, scalar_pairs=None):
     """Apply the same H I tracer and extra smoothing to all four stored midplanes."""
     beams = {m["configuration"]:covariance(m) for m in beam_table}
     cov = beams["r10_t00"]-beams["r00_t00"]
@@ -63,12 +63,21 @@ def beam_comparison(gas, output, beam_table, *, halos=None, clipped_halos=None, 
                         if q is not None:
                             tracer_pairs[case,morph] = (q[0],q[-1])
             opposite = list(odd_features(RADII,samples))
-            case_rows = [r for morph in ("resolved","circular")
-                         for r in transfer(points,flux,models,morph,report,cov,empirical=True) if r["control"]=="nfw"]
-            # Change tracer weights only. Both variants use the same force planes.
-            alternative = case_rows if np.array_equal(flux,clipped) else [
-                r for morph in ("resolved","circular")
-                for r in transfer(points,clipped,models,morph,report,cov,empirical=True) if r["control"]=="nfw"]
+            def projected(weights):
+                rows,scalar = [],{}
+                for morph in ("resolved","circular"):
+                    rays = []
+                    rows.extend(r for r in transfer(points,weights,models,morph,report,cov,
+                                empirical=True,scalar_centroids=rays) if r["control"]=="nfw")
+                    scalar[morph], = rays
+                return rows,scalar
+            case_rows,first = projected(flux)
+            # Both tracers use the same force planes and emitter velocities.
+            alternative,second = ((case_rows,first) if np.array_equal(flux,clipped)
+                                  else projected(clipped))
+            if scalar_pairs is not None:
+                for morph in first:
+                    scalar_pairs[case,morph] = first[morph],second[morph]
         for row,ref,alt in zip(case_rows,opposite,alternative,strict=True):
             if any(alt[k]!=row[k] for k in ("morphology","middle_kpc")):
                 raise ValueError("Mismatched tracer apertures")

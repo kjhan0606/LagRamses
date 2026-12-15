@@ -118,3 +118,46 @@ class HaloTransferTest(unittest.TestCase):
         self.assertLess(decision(self.fit,mid)["score_kms"],1.)
         c[1,0,0] = np.nan
         self.assertIsNone(mixture_bound(self.fit,b,c,1))
+
+    def test_empirical_mixture(self):
+        from ngc1744_halo_transfer import mixture_limits
+        rays = []
+        ref = next(transfer(self.points,self.flux,self.planes,"resolved",self.report,
+                            self.cov,empirical=True,scalar_centroids=rays))
+        self.assertAlmostEqual(decision(self.fit,rays[0])["score_kms"],
+                               ref["empirical_smoothed_los_kms"]*.25)
+        r = RADII[[0,2,4]]
+        f = np.log(r[1]/r[0])/np.log(r[2]/r[0])
+        w = np.zeros(len(RADII))
+        w[[0,2,4]] = .25*np.array([f-1,1.,-f])
+        self.fit["ring_sum_weights"] = w.tolist()
+        key = ("s","resolved")
+        report = dict(resolved=self.fit,circular=dict(rotation=dict(status="abstain")),scenarios=["s"])
+        a = np.full_like(rays[0],20.)
+        a[1] *= -1
+        q = a.copy()
+        q[0,2] += 8.
+        samples = {key:self.samples()}
+        for _,los in samples[key]:
+            los[:] = a
+        ok = dict(status="preserved",joint_strict_limit_kms=.4)
+        crossed = dict(resolved=dict(nfw=ok,dc14=ok))
+        control = dict(threshold_kms=1.,rows=[dict(scenario="s",oriented_kms=0.)])
+        summary = dict(threshold_kms=1.,clipped_control=control,joint_strict_limit_kms=.5,
+                       status="separated_from_scalar_and_nominal_nfw")
+        def check(b):
+            data = mixture_limits(samples,samples,{key:(q,q)},report,crossed,
+                empirical=({key:(a,b)},dict(resolved=control),dict(resolved=summary)))
+            json.dumps(data,allow_nan=False)
+            return data["resolved"]
+        self.assertAlmostEqual(check(a)["empirical"]["joint_strict_limit_kms"],.5)
+        self.assertAlmostEqual(check(a+1.5)["dc14"]["including_empirical_strict_limit_kms"],.25)
+        uncertain = check(a+10.)
+        self.assertEqual(uncertain["empirical"]["status"],"abstain")
+        self.assertNotIn("including_empirical_strict_limit_kms",uncertain["nfw"])
+        self.assertEqual(uncertain["nfw"]["status"],"preserved")
+        with self.assertRaises(AssertionError):
+            check(q)
+        summary["threshold_kms"] = 2.
+        with self.assertRaisesRegex(ValueError,"threshold"):
+            check(a)

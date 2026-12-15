@@ -51,7 +51,7 @@ def envelope(tables):
 
 def sweep(light,gas,output,beams,**physics):
     from ngc1744_halo_transfer import audit, cross_tracers, mixture_limits
-    samples, clipped_samples, q_pairs = {}, {}, {}
+    samples, clipped_samples, q_pairs, scalar_pairs = {}, {}, {}, {}
     output.mkdir()
     for name,(fill,sigma) in SETTINGS.items():
         root = output/name
@@ -61,8 +61,10 @@ def sweep(light,gas,output,beams,**physics):
             meta = json.loads((root/case/"source/sources.json").read_text())
             if (meta["fill"],meta["sky_sigma"],meta["ml"]) != (fill,sigma,physics["ml"]):
                 raise ValueError("Unexpected stellar calibration")
-        halos, clipped, pairs = {}, {}, {}
-        beam_comparison(gas,root,beams,halos=halos,clipped_halos=clipped,tracer_pairs=pairs)
+        halos, clipped, pairs, empirical = {}, {}, {}, {}
+        beam_comparison(gas,root,beams,halos=halos,clipped_halos=clipped,tracer_pairs=pairs,
+                        scalar_pairs=empirical)
+        scalar_pairs.update({(name+"/"+case,m):v for (case,m),v in empirical.items()})
         q_pairs.update({(name+"/"+case,m):v for (case,m),v in pairs.items()})
         clipped_samples.update({(name+"/"+case,m):v for (case,m),v in clipped.items()})
         samples.update({(name+"/"+case,m):v for (case,m),v in halos.items()})
@@ -87,7 +89,8 @@ def sweep(light,gas,output,beams,**physics):
     (output/"los_empirical_tracer.json").write_text(json.dumps(scalar,indent=2,allow_nan=False)+"\n")
     crossed = {k:cross_tracers(halo_tests[k],audit(clipped_samples,v),tracer[k])
                for k,v in {"full":full,**matched}.items()}
-    mixtures = {k:mixture_limits(samples,clipped_samples,q_pairs,v,crossed[k])
+    mixtures = {k:mixture_limits(samples,clipped_samples,q_pairs,v,crossed[k],
+                                 empirical=(scalar_pairs,controls[k],scalar[k]))
                 for k,v in {"full":full,**matched}.items()}
     (output/"los_tracer_mixtures.json").write_text(json.dumps(mixtures,indent=2,allow_nan=False)+"\n")
     (output/"los_halo_tracers.json").write_text(json.dumps(crossed,indent=2,allow_nan=False)+"\n")

@@ -174,7 +174,7 @@ def mixture_bound(fit,a,b,direction):
     return min(side/2,direction*(score-fit["qumond_above_kms"]))
 
 
-def mixture_limits(original,clipped,q_pairs,report,crossed):
+def mixture_limits(original,clipped,q_pairs,report,crossed,*,empirical=None):
     """Sufficient bounds for all nonnegative mixtures at fixed gravitational mass."""
     output = {}
     for morph in MORPHS:
@@ -201,4 +201,33 @@ def mixture_limits(original,clipped,q_pairs,report,crossed):
                     and all(x is not None and x>0 for x in bounds)):
                 item.update(status="preserved",joint_strict_limit_kms=min(
                     min(bounds),previous["joint_strict_limit_kms"]))
+        if empirical is not None:
+            pairs,nominal,endpoint = empirical
+            summary = endpoint[morph]
+            first,second = nominal[morph],summary["clipped_control"]
+            if any(r["threshold_kms"]!=fit["qumond_above_kms"] for r in (first,second,summary)):
+                raise ValueError("Changed scalar decision threshold")
+            checks = []
+            for label,x,y in zip(report["scenarios"],first["rows"],second["rows"],strict=True):
+                pair = pairs[label,morph]
+                for sample,row in zip(pair,(x,y),strict=True):
+                    if row["scenario"]!=label:
+                        raise ValueError("Mismatched scalar tracer scenarios")
+                    if "oriented_kms" in row:
+                        value = oriented_score(fit,sample)
+                        if value is None:
+                            raise ValueError("Missing scalar rays at a scored endpoint")
+                        np.testing.assert_allclose(value,row["oriented_kms"],rtol=1.e-10,atol=1.e-9)
+                checks.append(dict(scenario=label,signed_limit_kms=mixture_bound(fit,*pair,-1)))
+            item = output[morph]["empirical"] = dict(status="abstain",rows=checks)
+            bounds = limits["qumond"]+limits["nominal"]+[x["signed_limit_kms"] for x in checks]
+            if (summary["status"]=="separated_from_scalar_and_nominal_nfw" and checks
+                    and len(limits["nominal"])==len(checks)
+                    and all(x is not None and x>0 for x in bounds)):
+                limit = min(min(bounds),summary["joint_strict_limit_kms"])
+                item.update(status="preserved",joint_strict_limit_kms=limit)
+                for family in ("nfw","dc14"):
+                    halo = output[morph][family]
+                    if halo["status"]=="preserved":
+                        halo["including_empirical_strict_limit_kms"] = min(limit,halo["joint_strict_limit_kms"])
     return output
