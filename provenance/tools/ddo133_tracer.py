@@ -11,7 +11,7 @@ CS=8.
 MYR=1.022712165e-3  # km/s * Myr in kpc
 
 
-def evolve(a,n,mono,F,halo,profile,amp,blocks=3,relative_face=False,*,min_steps=0,reservoir=False,joint=False,samples_per_block=1,ramp_myr=5.):
+def evolve(a,n,mono,F,halo,profile,amp,blocks=3,relative_face=False,*,min_steps=0,reservoir=False,joint=False,samples_per_block=1,ramp_myr=5.,projector=None):
     if not np.isfinite(ramp_myr) or ramp_myr<=0:
         raise ValueError("Positive ramp duration required")
     r=a[:,None]*KPC
@@ -136,6 +136,8 @@ def evolve(a,n,mono,F,halo,profile,amp,blocks=3,relative_face=False,*,min_steps=
             np.testing.assert_allclose(first,SINE*V[:,0]+2*(los*np.exp(-1j*phi)).mean(1),atol=1e-11,rtol=0)
             np.testing.assert_allclose(third,2*(total*np.exp(-3j*phi)).mean(1),atol=1e-11,rtol=0)
             target=np.stack((np.interp(RINGS,a,first),target))
+        if projector is not None:
+            target=projector(u,v+V)
         if amp==0:
             assert np.max(np.abs(q))<1.e-10
         yield target,dict(myr=10*(k+1)//steps if samples_per_block==1 else 10*(k+1)/steps,steps=accepted,nominal=k+1,depth=deepest,mass_error=mass,

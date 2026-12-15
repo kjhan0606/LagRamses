@@ -12,11 +12,11 @@ FACT = M_PER_KPC*1.e-6
 RADIAL = DENSE*KPC
 
 
-def grid(stellar, ml, prescription):
+def grid(stellar, ml, prescription, offsets=OFFSETS):
     anchor = stellar if prescription=="assigned" else stellar*(.5/ml)
     result = [(("qumond",0.,0.),np.zeros_like(DENSE))]
     for name,fn in (("nfw",dm_v2),("dc14",dc14_dm_v2)):
-        for ds,dc in OFFSETS:
+        for ds,dc in offsets:
             params = halo_parameters(anchor,ds,dc)
             v2 = fn(RADIAL,*params) if name=="nfw" else fn(RADIAL,stellar,*params)[0]
             if not (np.isfinite(v2) & (v2>0)).all():
