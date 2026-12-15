@@ -1,0 +1,9 @@
+# Reproducing the MNRAS tables, figures and NGC 7793 grid test
+
+Grammar job 1760959 finished in 72 seconds using four CPU cores and a peak of 2484452 KiB of memory. The scripts at lagRamses revision 7b0c6b97f52b1a3097d1e54d48f0b25b9e86304f reproduce 29 rows in eight tables and the four figure PDFs. The SHA256 digest of the tested paper1.tex in the source ZIP is `fead1230e2b85f3cb46a8d11a313d721f152254dcc74c4b87ac5a76edd6a5d24`.
+
+The scripts also recover the [DDO 52 correlation bounds](../rar_p1_corr_1760587) and the [two NGC 2403 halo fits](../rar_convex_pair_1760388). For [NGC 7793](../rar_p1_stellar_1760923) the replay starts from the prescribed surface densities and recomputes the two periodic fields on four grids. The calculated [32 combinations of grid, stellar mass and error model](trial/stellar/sensitivity.csv) agree byte for byte with the earlier results. The same six pairs pass the selection in every case. With independent errors, the paired bends retain less than 1.51 per cent of the squared separation in shape over the four grids and four calibrations. A 1 kpc exponential correlation length raises the upper estimate to just under 8.48 per cent.
+
+Run `sha256sum -c archive.sha256` in the archive directory. Unpack the source ZIP and run `bash rebuild.sh output` from the unpacked directory on a compute node with four cores and 12 GiB of memory. Use a fresh output path. The [versions](versions.txt) and [log](replay.log) record the environment and checks.
+
+The earlier pilot tables start from stored ring profiles and numerical bounds. The scripts do not refit the raw data cubes. DDO 52 provides a preselected bend. The full shape and covariance analyses are retrospective. Agreement on a periodic grid does not bound the uncertainty from isolated boundaries. Neither grid changes nor alternative mass assignments increase the galaxy sample.

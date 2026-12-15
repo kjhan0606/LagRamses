@@ -1,0 +1,75 @@
+test_dual (test_rar_marginal.Marginal.test_dual) ... ok
+test_exact_speeds (test_rar_marginal.Marginal.test_exact_speeds) ... ok
+test_intervals (test_rar_marginal.Marginal.test_intervals) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.095s
+
+OK
+Reproduced 68 NFW controls.
+sparc cusp 2 n 0 0 gap 0.0694548 0.0721532 shape 1.41799 1.45803 bends 0.0797917 0.0899725 slope_in_shape 0.984509 0.985983 bend_in_shape 0.00299489 0.00402597
+sparc partial 2 n 0.5 0.5 gap 0.0274349 0.0313539 shape 0.586822 0.651386 bends 0.021904 0.0300285 slope_in_shape 0.957807 0.962614 bend_in_shape 0.00113076 0.00261851
+sparc core 2 n 1 1 gap 0.0107756 0.0152133 shape 0.203802 0.28181 bends 0.0224481 0.0299087 slope_in_shape 0.92936 0.939407 bend_in_shape 0.0112637 0.0121323
+sparc envelope 0.0 0.06632298579876983 0.0797519752293252
+sparc envelope 0.5 0.012956255923189627 0.04322230825423911
+sparc envelope 1.0 -0.011819070373749041 0.03244455944218368
+cb1989 cusp 16 n 0 0 gap 0.190972 0.240316 shape 24.0756 30.1582 bends 2.19645 3.375 slope_in_shape 0.968219 0.983483 bend_in_shape 0.00692361 0.014383
+cb1989 partial 16 n 0.5 0.5 gap 0.184765 0.234301 shape 23.7047 29.7963 bends 2.27232 3.45071 slope_in_shape 0.965168 0.980847 bend_in_shape 0.00762165 0.0154332
+cb1989 core 16 n 1 1 gap 0.178569 0.228299 shape 23.3397 29.4391 bends 2.34791 3.52615 slope_in_shape 0.961722 0.977782 bend_in_shape 0.00836929 0.0165412
+cb1989 envelope 0.0 0.1516160145030621 0.2839197122209456
+cb1989 envelope 0.5 0.1455677046917608 0.2777634868233718
+cb1989 envelope 1.0 0.13953212861961373 0.2716186852485266
+circular cusp 16 n 0 0 gap 0.190972 0.240316 shape 4.64327 5.80518 bends 0.378444 0.585226 slope_in_shape 0.9753 0.985653 bend_in_shape 0.00537591 0.0120768
+circular partial 16 n 0.5 0.5 gap 0.184765 0.234301 shape 4.53051 5.69434 bends 0.391266 0.598028 slope_in_shape 0.971084 0.981922 bend_in_shape 0.00600484 0.0131572
+circular core 16 n 1 1 gap 0.178569 0.228299 shape 4.41982 5.58506 bends 0.40404 0.610785 slope_in_shape 0.9661 0.977407 bend_in_shape 0.00669323 0.0143222
+circular envelope 0.0 0.1516160145030621 0.2839197122209456
+circular envelope 0.5 0.1455677046917608 0.2777634868233718
+circular envelope 1.0 0.13953212861961373 0.2716186852485266
+Independent speed and distance reconstruction 1846
+sparc nfw 18 endpoint 0.4814004 0.5647239 quad 0.0240999 0.08819129 bend 0.008594902 0.05021883
+sparc age14 18 endpoint 0.01813169 0.3256531 quad 0.009702355 0.03872548 bend 0.00182125 0.02076691
+sparc full 18 endpoint -0.08179526 0.2308522 quad 0.007560097 0.03083198 bend 0.001443743 0.01941956
+sparc crossing 5 endpoint -5.958685e-16 0 quad 0.01335959 0.03572738 bend 0.004763155 0.01897097
+age range 15.502541260691466 32.50145497624388
+sparc 32 min endpoint, max quad, min margin -0.00938867955023816 0.15908746027154963 -0.09860130408905514
+sparc 64 min endpoint, max quad, min margin 0.004366479826500602 0.12339964366496269 -0.059460825347116324
+cb1989 nfw 144 endpoint 6.5201 12.04286 quad 1.41869 2.532893 bend 0.5515001 0.9372588
+cb1989 age14 144 endpoint 6.258494 11.61481 quad 1.462592 2.600466 bend 0.5748901 0.9733029
+cb1989 full 144 endpoint 6.005271 11.51889 quad 1.498796 2.619677 bend 0.594149 0.9835414
+cb1989 16 min endpoint, max quad, min margin 5.516362418115323 3.7675161950295015 2.6947819775042254
+cb1989 32 min endpoint, max quad, min margin 5.760721109790031 3.193936001786008 3.5171434696352377
+circular nfw 144 endpoint 1.87767 3.468123 quad 0.2275452 0.4062535 bend 0.08214535 0.1396037
+circular age14 144 endpoint 1.802332 3.344852 quad 0.2345868 0.4170917 bend 0.08562926 0.1449724
+circular full 144 endpoint 1.729408 3.317229 quad 0.2403936 0.4201729 bend 0.08849786 0.1464974
+circular 16 min endpoint, max quad, min margin 1.5886117322869642 0.6042761176946547 1.1281038135473291
+circular 32 min endpoint, max quad, min margin 1.6589825772492066 0.5122789518119972 1.2991326612945235
+NGC7793 quadratic_max example of equality 12.370888947476077 0.6079811619528926 0.042471971934710515
+NGC7793 pair_max example of equality 13.784997801202 0.6563545518937463 0.021044544845795207
+NGC7793 pair 0 radii [1.05 1.4  1.75 1.92 2.27 2.62] weights [ 0.23783231 -0.5444515   0.30661918 -0.6714435   1.4555485  -0.784105  ]
+NGC7793 min/max on plotted ages 0.01813168751258383 0.5007485288506065
+DDO154 pair 0 radii [2.35037673 2.93797091 3.52556509 4.11315927 4.70075345 5.28834763] weights [ 0.25073337 -0.55760621  0.30687284 -0.67600384  1.44239379 -0.76638995]
+DDO154 min/max on plotted ages 2.2438684013693124 2.342868608341696
+PASS. 48 fields, 528 profile checks, 2 velocity reductions.
+shares 2 rows checked
+distances 6 rows checked
+marginal 3 rows checked
+ddo52-mass 6 rows checked
+ngc2403 2 rows checked
+crossing 3 rows checked
+observed 3 rows checked
+pressure-endpoints 4 rows checked
+27fa7a758eab55ed3d3d05319be43c5d4406a12324e77ba710a42b5da44cb341  core_separation.pdf
+ed7636051b10d90da7797ed1f3ee824f184b6e8f9a9a50b5f303f4ede4ff61b7  ddo154_pressure.pdf
+3f021afb2410a129602b17b3d08629f9c2464e8de6f3cff9e80a4a30b0e1dfe7  ddo52_shape.pdf
+8180a17c6dcd1411f176f44fb86c8a4499aa5bd60460e8e93304bcf399bd5802  pilot_rar.pdf
+0ff954b22692f0c87b0291e922aa2cadad3960bedaf7189f2ceb86add97c4b6f  tables.json
+Paper I. Four figures and eight tables verified.
+Verified 540 pairs with two independent Mahalanobis distance formulae and dual bounds.
+Paper I. Recovered all correlation bounds and the unequal-correlation example.
+Paper I. Recovered both NGC 2403 grid fits.
+3b1af528cce35674707385eeebc33f5b414acc13f69d96b9a53ac72e8a5f9cb7  covariance/bounds.csv
+069aca2e1bd5ae6e6e0f8b1bfebbeac259faa9b3e7f47c2461c4ded3eb58003e  covariance/summary.json
+2781758342e647088c4b20d208e5aca7b54a8bec41ac550fa9a6bd015f853d32  covariance/verification.txt
+0ff6cefeaa85e371d7c43850535ba34095ef6fe46acdfd9ba4d959734e93e973  halo/bounds.json
+bab665f22c4f21c352cc96be5809ef5a3eac47453fc98c08ff6ad5db9a84b801  halo/common.json
+Paper I. Recovered the NGC 7793 fields and halo assignments on four grids.
