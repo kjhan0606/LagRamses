@@ -46,6 +46,13 @@ class PairedForces(unittest.TestCase):
         np.testing.assert_allclose(moved,-.5*n[:,10:13]*7.,atol=1.e-15)
         np.testing.assert_allclose(fixed,(q[:,10:13]-.5*n[:,10:13])*7.,atol=1.e-15)
         np.testing.assert_allclose(total,fixed+moved,atol=1.e-15)
+        split = row["fixed_mass_external_split"]
+        factor = .5*(1+np.sqrt(1+4*.04/.016))
+        isolated = (factor-1)*.5*n[:,10:13]*7.
+        def rms(x):
+            return np.sqrt(np.mean(np.sum(x*x,axis=1)))
+        self.assertAlmostEqual(split["zero_field_minus_newtonian_rms_cm_s2"],rms(isolated))
+        self.assertAlmostEqual(split["imposed_minus_zero_field_rms_cm_s2"],rms(fixed-isolated))
         self.assertLess(row["signed_inner_product_cm2_s4"],0.)
         self.assertLess(row["poisson_difference"]["residual_over_source"],1.e-12)
         with self.assertRaisesRegex(ValueError,"phantom"):

@@ -31,7 +31,7 @@ def audit(rows,coeff,a0):
     return reconstruct(rows,coeff,a0,np.zeros(3))[0]
 
 
-def reconstruct(rows,coeff,a0,external):
+def reconstruct(rows,coeff,a0,external,*,split_external=False):
     """Return the operator audit, both internal accelerations and the Newtonian residual."""
     external = np.asarray(external,dtype=float)
     if (not np.isfinite(rows).all() or not np.isfinite([coeff,a0]).all() or coeff<=0 or a0<0
@@ -70,12 +70,15 @@ def reconstruct(rows,coeff,a0,external):
     gradient,fq = field(rows[:,8])
     # fn is grad(phi_N). The imposed acceleration enters the nonlinear
     # face flux only. Neither of the two internal accelerations includes it.
-    effective = fn-external
-    mag = np.linalg.norm(effective,axis=1)
-    boost = np.zeros_like(mag)
-    active = mag>0
-    boost[active] = 2*a0/(np.sqrt(mag[active]**2+4*a0*mag[active])+mag[active])
-    phantom = div(boost*effective[normal])/coeff
+    def extra_flux(imposed):
+        effective = fn-imposed
+        mag = np.linalg.norm(effective,axis=1)
+        boost = np.zeros_like(mag)
+        active = mag>0
+        boost[active] = 2*a0/(np.sqrt(mag[active]**2+4*a0*mag[active])+mag[active])
+        return boost*effective[normal]
+    imposed_flux = extra_flux(external)
+    phantom = div(imposed_flux)/coeff
     baryon = rows[:,6]-np.average(rows[:,6],weights=volume)
     rhs = coeff*(baryon+phantom)
     differences = dict(newton=div(fn[normal])-coeff*baryon,phantom=phantom-rows[:,9],
@@ -108,4 +111,26 @@ def reconstruct(rows,coeff,a0,external):
                 signed_phantom_mass=float(w@phantom[use]),
                 residual_rms={key:rms(value) for key,value in differences.items()})
     report = dict(interface_faces=int(mixed.sum()),relative_l2=relative,regions=regions)
-    return report,-gn,-gradient,differences["newton"]
+    answer = report,-gn,-gradient,differences["newton"]
+    if not split_external:
+        return answer
+    # Solve L(delta phi) = source(external) - source(0) on the same leaves.
+    # Fix the constant mode with the volume mean. The corrected coarse-fine
+    # flux need not give a symmetric matrix, so use GMRES rather than CG.
+    from scipy.sparse.linalg import LinearOperator, gmres
+    source = div(imposed_flux-extra_flux(np.zeros(3)))
+    def apply(phi):
+        return div(field(phi)[1][normal])-volume@phi
+    correction = np.zeros(len(rows))
+    norm = np.linalg.norm(source)
+    if norm:
+        operator = LinearOperator((len(rows),)*2,matvec=apply,dtype=float)
+        correction,info = gmres(operator,source,rtol=1.e-11,atol=0.,restart=60,maxiter=50)
+        if info:
+            raise ValueError("External field correction failed to converge")
+    change,face = field(correction)
+    residual = np.linalg.norm(div(face[normal])-source)
+    if not np.isfinite(residual) or residual>1.e-9*norm:
+        raise ValueError("External field correction residual too large")
+    report["external_source_relative_residual"] = float(residual/norm) if norm else None
+    return (*answer,-change)

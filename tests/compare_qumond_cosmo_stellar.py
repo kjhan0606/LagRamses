@@ -41,7 +41,7 @@ def decompose(n, q, coeff, a0, external, unit):
     if np.any(n[:,9]) or a0<=0 or not np.isfinite(unit) or unit<=0:
         raise ValueError("Unexpected gravity branch or acceleration unit")
     nr,nn,_,rn = reconstruct(n,coeff,0.,np.zeros(3))
-    qr,nq,qq,rq = reconstruct(q,coeff,a0,external)
+    qr,nq,qq,rq,ext = reconstruct(q,coeff,a0,external,split_external=True)
     volume = q[:,5]**3
     np.testing.assert_allclose(volume.sum(),1.,atol=1.e-13,rtol=0.)
     fixed = (qq-nq)*unit
@@ -65,6 +65,13 @@ def decompose(n, q, coeff, a0, external, unit):
                   poisson_difference=dict(source_rms_code=signal,residual_rms_code=residual,
                                           residual_over_source=residual/signal if signal else None),
                   relative_operator_errors=dict(newtonian=nr["relative_l2"],qumond=qr["relative_l2"]))
+    imposed = ext*unit
+    isolated = fixed-imposed
+    report["fixed_mass_external_split"] = dict(
+        zero_field_minus_newtonian_rms_cm_s2=rms(isolated),
+        imposed_minus_zero_field_rms_cm_s2=rms(imposed),
+        signed_inner_product_cm2_s4=float(volume @ np.sum(isolated*imposed,axis=1)),
+        poisson_relative_residual=qr["external_source_relative_residual"])
     return report,(gap,fixed,moved)
 
 

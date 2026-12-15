@@ -80,3 +80,11 @@ class Composite(unittest.TestCase):
         self.assertLess(max(checked["relative_l2"].values()),1.e-12)
         np.testing.assert_allclose(gn,.5*rows[:,10:13],atol=1.e-15)
         np.testing.assert_allclose(gq,rows[:,10:13],atol=1.e-15)
+
+        report,_,_,_,change = reconstruct(rows,1.,2.5*slope,ext,split_external=True)
+        zero_factor = .5*(1+np.sqrt(1+4*2.5))
+        np.testing.assert_allclose(change,(2-zero_factor)*gn,atol=2.e-12)
+        self.assertLess(report["external_source_relative_residual"],1.e-9)
+        report,_,_,_,change = reconstruct(rows,1.,2*slope,np.zeros(3),split_external=True)
+        np.testing.assert_array_equal(change,0.)
+        self.assertIsNone(report["external_source_relative_residual"])

@@ -476,3 +476,29 @@ opposing force terms and an intentionally mismatched clock. The
 [refinement test](tools/test_paired_composite.py) also checks a transverse
 external field across coarse–fine interfaces. These synthetic examples
 do not measure the response of the cosmological stellar runs.
+
+### Instantaneous external field response at fixed baryon density
+
+For each common stellar epoch, keep the QUMOND run's Newtonian potential
+and leaf geometry fixed. Recompute the nonlinear face flux without the
+imposed field. The divergence of the imposed minus zero-field flux gives
+the source for a periodic correction solve on the same AMR mesh.
+The operator uses the same transverse correction at coarse-fine faces.
+GMRES fixes the constant mode by subtracting the volume mean of the
+trial potential from the Laplacian. Check the residual again without
+the gauge term and require a relative Euclidean norm below 1e-9.
+An exactly zero source gives zero correction and no relative residual.
+
+The negative gradient of the correction gives Q(external) minus Q(0)
+at fixed B_Q. Subtract the correction acceleration from the fixed-mass
+contrast to obtain Q(0) minus N on B_Q. The fixed_mass_external_split
+record gives both volume-weighted RMS accelerations and the signed
+inner product. Retain the cross term when reconstructing the squared
+fixed-mass contrast. The zero-field reconstruction inherits the residual
+of the original solve and the spatial discretization of the AMR mesh.
+
+A periodic wave tests an oblique imposed field. A triangular potential
+crossing refinement boundaries tests the sign and amplitude for a
+transverse field and the zero-source limit. The postprocessing does
+not evolve a zero-field galaxy. The baryons still carry the history
+of the imposed field. Job 1747147 predates the stellar diagnostic.
