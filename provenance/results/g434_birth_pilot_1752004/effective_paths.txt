@@ -1,0 +1,2 @@
+/gpfs/kjhan/RAR_QUMOND/runs/g434_birth_pilot_1752004/allow/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_birth_pilot_1752004/block/effective.nml

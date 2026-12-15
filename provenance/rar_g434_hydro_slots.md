@@ -783,7 +783,7 @@ map reader truncates the input to an integer. Equality with the
 marker criterion therefore requires appropriate input values, e.g.
 binary masks. During evolution the density and particle criteria
 replace the initial flag. These thresholds are diagnostic choices.
-The current RAR birth selector explicitly requires fixed mode.
+At revision 9caad93 the RAR birth selector required fixed mode.
 Do not activate adaptive star or sink production from these decks.
 
 Set RAR_AMR_MAP_DIAGNOSTICS=1. After both runs compare_start checks
@@ -1027,3 +1027,52 @@ construction. A spatially resolved gas disc can respond to extra
 thermal energy through pressure gradients and cooling. The local
 operation and the sampling test cannot predict the size of a bias
 in a simulated galaxy.
+
+## Adaptive birth selection, 15 December 2026
+
+Astra advised testing the spatial restriction on star and sink creation
+before combining it with zoom evolution. The existing selector and
+ejecta tests provide independent checks on threshold equality and
+dilution. Revision 69e00e5 uses the same selector for both creation
+paths when the RAR mask is active. The ordinary stellar refinement
+cut still applies outside RAR mode.
+
+Build with lcdm_g434_birth_build.sbatch <full-revision> --adaptive.
+Grammar build 1751952 passed payload and source checks. The opt-in
+rar_adaptive_birth path requires fresh CPU GRAFIC CDM inputs, a
+transported marker in slot 18, var_cut_refine=0.5, a birth cut in
+[0.5,1), and a birth level at least as high as the finest input.
+Parent refinement thresholds must be finite and positive. The
+particle cut must exceed the finest CDM mass and be at most eight
+times that mass. Use the tested chemistry layout, channel-resolved
+feedback and Bondi mode if sinks are enabled.
+
+The ejecta test reaches a marker fraction of 0.487804878 after two
+returns. Ejecta do not carry the marker. Its value controls local
+eligibility and cannot measure the purity of the initial particle
+population. The current stellar tables start at Z=1e-11. Group 434
+uses Z=1e-50. Resolve the stellar population model at primordial
+abundance before enabling production. The synthetic test below uses
+Z=1/512 and exercises only stellar feedback.
+
+Grammar 1751979 and 1752004 each used one core, 8 GiB and a 15-minute
+limit. Both started at z=49 with L3 and L4 GRAFIC inputs and an L5 cap.
+No L5 refinement was required. The central marker was 0.625. The two
+decks differed only in the birth threshold. Sinks, AGN, dust and
+radiative transfer were disabled. Both decks set nstepmax=2,
+noutput=1, aout=1.1, tout=1e100 and foutput=fbackup=1000000000.
+There were zero snapshots and backups. The effective decks are under
+/gpfs/kjhan/RAR_QUMOND/runs/g434_birth_pilot_1752004/{allow,block}/effective.nml.
+
+With cooling_varmax=256, the permissive case exhausted the cooling
+iteration budget at iteration 501 in three cells. The archived logs
+retain this failure. At the default of 4 both runs completed in job
+1752004. The 0.5 threshold produced 75 births and 38 stellar returns
+with 11 element records per return. The 0.75 threshold produced none.
+Grammar 1752039 ran the audit at 6056055 on the verified original
+logs. The paired gas plus star mass differences after cooling were
++1.67e-16 and -4.16e-16 in box mass units. The stellar mass also
+matched births less returned mass. This checks the paired mass
+budget over two steps only. It does not establish thermal convergence,
+changing mesh topology, or the accuracy of a galaxy rotation curve.
+See results/g434_birth_pilot_1752004/balance.json.

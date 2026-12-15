@@ -1,0 +1,19 @@
+{
+  "allow": {
+    "cut": 0.5,
+    "birth_events": 75,
+    "stellar_mass_formed_code": 0.0002865844748253631,
+    "returns": {
+      "commits": 38,
+      "stellar_debit_code": 1.1754737918789078e-05,
+      "total_metal_return_code": 3.1741504438802103e-06,
+      "tracked_metal_return_code": 3.1322556133277567e-06
+    }
+  },
+  "block": {
+    "cut": 0.75,
+    "birth_events": 0,
+    "stellar_mass_formed_code": 0.0,
+    "returns": null
+  }
+}
