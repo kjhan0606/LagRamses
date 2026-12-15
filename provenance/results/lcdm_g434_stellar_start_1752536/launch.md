@@ -20,3 +20,16 @@ The null prediction before collapse is no star births and agreement
 with the thermal control apart from replacing its missing-metal default.
 A passing startup cannot establish enriched feedback or late-time convergence.
 The tests use the runner's Python 3.13 interpreter (strict zip requires 3.10+).
+
+## Postprocessing recovery
+
+The solver reached z=89.24974 with no births, no backups and no snapshots.
+1752536 failed on an exact comparison of floating-point energy sums and
+Slurm cancelled 1752677 before it started. Grammar 1752793 replayed the
+pinned log and inputs. It matched the timing, conversion factors and cell
+counts exactly. Thermal energy sums differed by at most 2.106e-15 relative
+from 1752272 under a 1e-12 relative tolerance with zero absolute allowance.
+The L8 energy check and independent particle census passed. No drift
+estimate can be made from one time boundary. The raw history.json from the
+recheck contains one status line. It is preserved as history.txt with a
+separate clean JSON copy. The run log is compressed losslessly here.

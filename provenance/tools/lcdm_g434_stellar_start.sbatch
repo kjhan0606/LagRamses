@@ -30,10 +30,15 @@ steps=0
 if [[ $# == 3 && $3 == --three ]]; then
     steps=3
     prior=$base/runs/lcdm_g434_stellar_start_1752536
+    verified=$base/runs/g434_start_recheck_1752793
     (
-        cd "$prior/zoom"
-        grep -Fxq G434_STELLAR_START_COMPLETE ../COMPLETE
+        cd "$verified"
+        echo '1ffea987a1e2f339dd05c7cba240d70aae758c089121be7abe60e6f6e2d6240c  artifacts.sha256'|sha256sum -c --status
+        grep -Fxq G434_STELLAR_START_COMPLETE COMPLETE
         sha256sum -c --status artifacts.sha256
+        cmp run.log "$prior/zoom/run.log"
+        cmp effective.nml "$prior/zoom/effective.nml"
+        cd "$prior/zoom"
         sha256sum -c --status inputs.sha256
         cmp inputs.sha256 <(git -C "$repo" show "$1:provenance/results/lcdm_g434_stellar_start_1752536/zoom/inputs.sha256")
     )
@@ -66,7 +71,7 @@ python=/home/kjhan/miniconda3/bin/python
 "$python" -EB "$script" stage "$ic"
 if ((steps)); then
     cmp effective.nml "$prior/zoom/effective.nml"
-    cp "$prior/zoom/audit.json" reference.json
+    cp "$verified/audit.json" reference.json
     "$python" -EB -c 'import json,sys
 from pathlib import Path
 sys.path.insert(0,sys.argv[1])
@@ -75,6 +80,7 @@ print(json.dumps(history(Path(sys.argv[2]).read_text(),json.loads(Path("referenc
         "$root/provenance/tools" "$prior/zoom/run.log" > startup_recheck.json
     sed -i 's/^  nstepmax=0$/  nstepmax=3/' effective.nml
     echo '3445ceb23da26b672cc0a33cf30c798f5a14e2dc4adb158986087caf673e29ab  effective.nml' |sha256sum -c --status
+    echo recheck=1752793 >> ../revisions.txt
     echo reference=1752536 >> ../revisions.txt
 else
     echo '14b4b74c21065d4e3e5c975f463d7b2aa60d2b445057fad99fce4f8f7eb34136  effective.nml' |sha256sum -c --status

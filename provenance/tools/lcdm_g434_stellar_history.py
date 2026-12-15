@@ -94,7 +94,10 @@ def history(log,reference,count=3):
     mask,=re.findall(r"RAR_BIRTH_MASK slot=18 min_level=\s*(\d+)\s+cut=\s*(\S+)",log)
     if mask[0]!="12" or float(mask[1])!=.5:
         raise ValueError("Changed mask")
-    verify(log,primordial=True,zero_metal=True)
+    import contextlib
+    import sys
+    with contextlib.redirect_stdout(sys.stderr):
+        verify(log,primordial=True,zero_metal=True)
     checks=[line for line in log.splitlines() if "NaN_CHK" in line]
     if len(checks)<9*(count+1) or any(re.findall(r"=\s*(\S+)",x)!=["0"]*3 for x in checks):
         raise ValueError("NaN checks incomplete or failed")
