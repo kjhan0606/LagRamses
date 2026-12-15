@@ -3,10 +3,10 @@ from ddo133_age import (Path,sys,np,smooth,measure,read,RINGS,grid,TASKS,evolve,
                          DENSE,sample,write_csv,A,DI,get_context)
 
 def track(args):
-    law,h,forces,fitdata,w,op=args
+    law,h,forces,fitdata,w,op,*ramp=args
     history=[]
     for v,s in evolve(A,128,*forces,h,smooth(*fitdata,w),1.,18,True,min_steps=72,
-                      reservoir=op,samples_per_block=4):
+                      reservoir=op,samples_per_block=4,ramp_myr=ramp[0] if ramp else 5.):
         assert s["nominal"]*10==72*s["myr"] and np.isfinite(v).all()
         history.append((dict(law=law,width=w,opened=op,**s),v))
     return history

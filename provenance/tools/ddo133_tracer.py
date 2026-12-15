@@ -11,7 +11,9 @@ CS=8.
 MYR=1.022712165e-3  # km/s * Myr in kpc
 
 
-def evolve(a,n,mono,F,halo,profile,amp,blocks=3,relative_face=False,*,min_steps=0,reservoir=False,joint=False,samples_per_block=1):
+def evolve(a,n,mono,F,halo,profile,amp,blocks=3,relative_face=False,*,min_steps=0,reservoir=False,joint=False,samples_per_block=1,ramp_myr=5.):
+    if not np.isfinite(ramp_myr) or ramp_myr<=0:
+        raise ValueError("Positive ramp duration required")
     r=a[:,None]*KPC
     dr=r[1,0]-r[0,0]
     dp=2*np.pi/n
@@ -79,7 +81,7 @@ def evolve(a,n,mono,F,halo,profile,amp,blocks=3,relative_face=False,*,min_steps=
         fp=np.stack((d*w,p*w,j*w+r*CS**2*d))
         right=.5*(fp+np.roll(fp,-1,2)-np.maximum(sp,np.roll(sp,-1,1))*(np.roll(q,-1,2)-q))
         change=-(np.diff(flux,axis=1)/dr+(right-np.roll(right,1,2))/dp)/r
-        g,h=force*min(t/(5*MYR),1.)
+        g,h=force*min(t/(ramp_myr*MYR),1.)
         change[1]+=(d*v**2-rho*V**2+CS**2*q[0])/r-q[0]*inward+d*g-drag*p
         torque=r*d*(h-drag*(v-V))
         change[2]+=torque
