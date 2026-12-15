@@ -23,7 +23,7 @@ echo "$rev" > revision.txt
 cp "$0" job.sbatch
 module purge
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 G480_TOLERANCE=tight
-git -C "$repo" archive "$rev" provenance/tools | tar -xf -
+git -C "$repo" archive "$rev" provenance/tools provenance/results/g480_reader_1758652/effective.nml | tar -xf -
 src=/gpfs/kjhan/RAR_QUMOND/runs/g480_tight_1760953
 test -f "$src/FAILED"
 grep -Fxq runner=1ff378f92deded4574f06264458980c8360e1017 "$src/revision.txt"
