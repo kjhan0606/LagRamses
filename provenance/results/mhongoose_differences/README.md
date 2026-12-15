@@ -36,3 +36,34 @@ to differences at fixed inputs. A strict separation requires disjoint
 ranges with all required cases valid. Compare the two spatial origins
 separately and jointly. Do not open observed velocities or transfer
 a successful selection from a subset to the full family.
+
+## Projected comparisons
+
+Use a circular velocity proxy sqrt(R g) at each detected gas position
+with the fixed inclination and major axis. The input maps already
+contain the response of the radio beam. Smooth each with the Gaussian
+beam of the other reduction so both tracer maps have the same nominal
+final covariance. Transform each beam from east and north to the disc
+plane and truncate the additional kernel at five Gaussian widths.
+The calculation approximates the tracer with redistributed positive
+H I mass. No deconvolution, pressure correction, molecular gas,
+streaming, or measured velocity enters. Report the direct predictions
+along rays separately. A symmetric control has circular speed
+80 R / sqrt(R² + 4) km/s for R in kpc. A nonzero contrast from the
+control measures the influence of asymmetric emission and smoothing.
+
+For a unit rms error in each measured centroid, assume the Gaussian
+overlap correlation of the common beam. Propagate the full covariance
+including shared rings and angular positions. Half the independent
+model gap divided by the unit noise response gives the centroid rms
+for a one standard deviation displacement to the midpoint. The scale
+is conditional on the covariance and gives no observed significance.
+
+All 11 pairs must have positive tracer support on the three rings of
+a triplet, including the middle ring for the endpoint statistic. For
+projected contrasts reject any aperture receiving positive weight from
+an emitter without a positive inward force. For the halo sensitivity
+vary stellar offsets by 0 and ±0.15 dex and concentration offsets by
+0 and ±0.11 dex. Mark DC14 cases beyond the calibrated stellar fraction
+and exclude only the uncalibrated predictions from the comparison.
+Test both signs of the separation and report the full search.
