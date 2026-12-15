@@ -1,0 +1,3 @@
+static analysis only, zero snapshots and backups
+free_bytes=194832148463616
+reserve_bytes=268435456

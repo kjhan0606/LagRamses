@@ -1,0 +1,5 @@
+runner=5806fab31c8817b0251f8cb04f4bd2a031d0c2c8
+parent=1751178
+manifest=c0b256742283f4f1cb56dd0d572e8d935eadfa8e7972a5950cc5b6cd3679ba60
+free_bytes=194536835907584
+static fits only, zero dumps or backups
