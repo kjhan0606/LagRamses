@@ -44,11 +44,13 @@ def observation(k,tag,rec,stages=False):
             a=np.arctan2(y,x)
             return np.stack([np.hypot(x,y)-A[0],1+np.mod(a,2*np.pi)*128/(2*np.pi)]),a
         rays=[pencil(shift*0),pencil(shift)]
-    def project(uv):
+    def project(uv,save_signal=None):
         u,v=[map_coordinates(np.pad(a,((0,0),(1,1)),mode='wrap'),coords,order=1,cval=np.nan) for a in uv]
         speed=np.sin(inc)*(u*np.sin(t)+v*np.cos(t))
         signal=mix_spectra(speed,W,f)
         fitted=fit(signal[None],f,start)[0]
+        if save_signal is not None:
+            save_signal(signal,f,fitted)
         if not stages:
             return fitted
         result={tag:fitted}
@@ -62,7 +64,7 @@ def observation(k,tag,rec,stages=False):
     return project
 
 
-def run(job):
+def run(job,observe=None):
     base,k,origin,gas,profile,stellar,steps,*opts=job
     stages=bool(opts and opts[0])
     path=base/f'ddo133_mass_1753409_{5 if k==0 else 7}/products/planes.npz'
@@ -94,7 +96,8 @@ def run(job):
             tracks['intrinsic'].append(np.stack(co,axis=1))
             for tag,project in beams.items():
                 if not stages:
-                    tracks[tag].append(project(uv))
+                    callback=None if observe is None else observe(law,tag,s['myr'])
+                    tracks[tag].append(project(uv,callback))
                     continue
                 for name,values in project(uv).items():
                     if name in ('sample','offset') and tag=='R':
