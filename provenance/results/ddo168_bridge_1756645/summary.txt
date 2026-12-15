@@ -1,0 +1,27 @@
+middle 57 256 pair 0 gap_c1=0.15084,0.286 gap_third=0.018671,0.023542 gap_joint=0.15206,0.28691 q_joint=5.3256,6.3824 halo_joint=5.091,6.2514
+middle 57 256 q 32 raw_third=5.2824,5.7837 linear_third=2.8961,3.4235 beam_third=2.8153,3.3412 beam_c1=4.3376,5.1642 beam_s1=-1.8767,-1.1449 condition=1.1867,1.1899 peak_endpoint_coeff=3.7696,4.8698
+middle 57 256 nfw 32 raw_third=5.3149,5.8118 linear_third=2.9372,3.4651 beam_third=2.8075,3.3312 beam_c1=4.0527,5.0114 beam_s1=-1.8733,-1.1421 condition=1.1867,1.1899 peak_endpoint_coeff=3.7089,5.0577
+middle 57 512 pair 0 gap_c1=0.17893,0.31718 gap_third=0.01956,0.024449 gap_joint=0.18005,0.31806 q_joint=5.3578,6.411 halo_joint=5.0981,6.2572
+middle 57 512 q 32 raw_third=5.283,5.7853 linear_third=2.8981,3.4263 beam_third=2.8148,3.3414 beam_c1=4.3777,5.1996 beam_s1=-1.8767,-1.1445 condition=1.1867,1.1899 peak_endpoint_coeff=3.9315,5.0282
+middle 57 512 nfw 32 raw_third=5.3151,5.8122 linear_third=2.9377,3.4657 beam_third=2.8074,3.3312 beam_c1=4.0616,5.0186 beam_s1=-1.8733,-1.142 condition=1.1867,1.1899 peak_endpoint_coeff=3.7436,5.0899
+middle 63 256 pair 0 gap_c1=0.0020303,0.13919 gap_third=0.02121,0.027443 gap_joint=0.022589,0.14169 q_joint=2.7825,3.6517 halo_joint=2.669,3.6262
+middle 63 256 q 32 raw_third=4.9966,5.2121 linear_third=1.549,1.92 beam_third=1.316,1.7059 beam_c1=2.4102,3.2251 beam_s1=-0.54121,-0.28628 condition=1.2033,1.2083 peak_endpoint_coeff=4.966,5.6013
+middle 63 256 nfw 32 raw_third=5.0101,5.2258 linear_third=1.5939,1.964 beam_third=1.3,1.6882 beam_c1=2.2879,3.2046 beam_s1=-0.54029,-0.28706 condition=1.2033,1.2083 peak_endpoint_coeff=4.9873,6.2598
+middle 63 512 pair 0 gap_c1=0.024099,0.16458 gap_third=0.022028,0.02824 gap_joint=0.03346,0.16684 q_joint=2.8103,3.6731 halo_joint=2.6737,3.6294
+middle 63 512 q 32 raw_third=4.9996,5.2152 linear_third=1.553,1.9238 beam_third=1.3161,1.7061 beam_c1=2.4423,3.249 beam_s1=-0.54082,-0.28586 condition=1.2033,1.2083 peak_endpoint_coeff=4.9676,5.6028
+middle 63 512 nfw 32 raw_third=5.0106,5.2263 linear_third=1.5947,1.9647 beam_third=1.2999,1.6882 beam_c1=2.2934,3.2082 beam_s1=-0.54022,-0.28696 condition=1.2033,1.2083 peak_endpoint_coeff=4.9876,6.2876
+middle 69 256 pair 32 gap_c1=0.041691,0.19487 gap_third=0.0020278,0.018057 gap_joint=0.045347,0.19494 q_joint=1.4542,2.7082 halo_joint=1.5295,2.7762
+middle 69 256 q 32 raw_third=4.4075,4.7327 linear_third=0.97386,1.3556 beam_third=0.811,1.2277 beam_c1=0.68601,2.356 beam_s1=-0.90704,-0.58452 condition=1.2955,1.3035 peak_endpoint_coeff=6.093,7.2599
+middle 69 256 nfw 32 raw_third=4.4006,4.7135 linear_third=1.011,1.3867 beam_third=0.8152,1.2267 beam_c1=0.84571,2.4325 beam_s1=-0.91493,-0.59039 condition=1.2955,1.3035 peak_endpoint_coeff=5.7644,7.2878
+middle 69 512 pair 32 gap_c1=0.027844,0.1802 gap_third=0.0016773,0.017355 gap_joint=0.033005,0.1803 q_joint=1.4627,2.7179 halo_joint=1.5305,2.777
+middle 69 512 q 32 raw_third=4.408,4.7328 linear_third=0.97647,1.3575 beam_third=0.81042,1.2269 beam_c1=0.70215,2.3679 beam_s1=-0.906,-0.58358 condition=1.2955,1.3035 peak_endpoint_coeff=6.0504,7.2147
+middle 69 512 nfw 32 raw_third=4.4006,4.7135 linear_third=1.0114,1.3869 beam_third=0.81507,1.2266 beam_c1=0.84773,2.4335 beam_s1=-0.9148,-0.59028 condition=1.2955,1.3035 peak_endpoint_coeff=5.7881,7.3098
+57 c1 gap=0.50167,0.86642 gap_added=0.50167,0.86642 q_res=11.627,13.812 halo_res=10.764,13.304 rms3_obs=4.1787,4.4106 rms3_gap=0.038081,0.040564 rms3_q=3.9371,4.1628 rms3_halo=3.9494,4.1763
+57 first gap=0.54455,0.92641 gap_added=0.21181,0.32794 q_res=13.514,16.981 halo_res=12.901,16.653 rms3_obs=4.1787,4.4106 rms3_gap=0.038081,0.040564 rms3_q=3.9371,4.1628 rms3_halo=3.9494,4.1763
+57 joint gap=0.58668,0.95491 gap_added=0.21698,0.2343 q_res=33.609,37.398 halo_res=33.333,37.261 rms3_obs=4.1787,4.4106 rms3_gap=0.038081,0.040564 rms3_q=3.9371,4.1628 rms3_halo=3.9494,4.1763
+63 c1 gap=0.082224,0.44106 gap_added=0.082224,0.44106 q_res=7.0298,9.1129 halo_res=6.6317,8.9849 rms3_obs=4.7215,4.8638 rms3_gap=0.055836,0.057699 rms3_q=4.5902,4.7057 rms3_halo=4.5565,4.6768
+63 first gap=0.24941,0.52269 gap_added=0.23547,0.28181 q_res=7.8807,11.276 halo_res=7.593,11.241 rms3_obs=4.7215,4.8638 rms3_gap=0.055836,0.057699 rms3_q=4.5902,4.7057 rms3_halo=4.5565,4.6768
+63 joint gap=0.40169,0.60077 gap_added=0.29314,0.31584 q_res=31.081,33.089 halo_res=30.823,32.939 rms3_obs=4.7215,4.8638 rms3_gap=0.055836,0.057699 rms3_q=4.5902,4.7057 rms3_halo=4.5565,4.6768
+69 c1 gap=0.00081493,0.32825 gap_added=0.00081493,0.32825 q_res=1.7349,5.7752 halo_res=2.0632,5.823 rms3_obs=4.7202,4.816 rms3_gap=0.056797,0.067148 rms3_q=4.6188,4.763 rms3_halo=4.5895,4.7284
+69 first gap=0.1872,0.37237 gap_added=0.17375,0.19449 q_res=5.0066,8.2695 halo_res=5.0143,8.2618 rms3_obs=4.7202,4.816 rms3_gap=0.056797,0.067148 rms3_q=4.6188,4.763 rms3_halo=4.5895,4.7284
+69 joint gap=0.36449,0.54244 gap_added=0.30826,0.39551 q_res=29.057,29.626 halo_res=28.927,29.46 rms3_obs=4.7202,4.816 rms3_gap=0.056797,0.067148 rms3_q=4.6188,4.763 rms3_halo=4.5895,4.7284
