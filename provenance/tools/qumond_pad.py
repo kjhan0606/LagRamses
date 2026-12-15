@@ -4,10 +4,7 @@ from pathlib import Path
 import numpy as np
 from qumond_peak import refine, topology, solver, owner
 
-ref=json.loads(Path('edges.json').read_text())
-
-
-def trial(j):
+def trial(j, ref, *, layouts=None, anchor=None):
     with open(f"composite_epoch_{j:05d}_leaf.tsv") as stream:
         coeff,a0,*ext=map(float,next(stream).split()[2:])
         assert not any(ext)
@@ -22,8 +19,10 @@ def trial(j):
     out=[]
     # L5 widths 2, 4 and 6 include the full kernel. The extra half cell
     # in refine() keeps the kernel away from a patch face even at birth.
-    for layers in ((),(2,),(4,),(6,),(6,2),(6,3),(6,4),(6,4,2)):
-        f=refine(c,layers,pos=center)
+    if layouts is None:
+        layouts=((),(2,),(4,),(6,),(6,2),(6,3),(6,4),(6,4,2))
+    for layers in layouts:
+        f=refine(c,layers,pos=center if anchor is None else anchor)
         x=f[:,2:5]
         idx=ids[tuple((x*32).astype(int).T)]
         np.testing.assert_array_equal(f[:,6],c[idx,6])
@@ -49,4 +48,6 @@ def trial(j):
     return out
 
 
-print(json.dumps({j:trial(j) for j in (6,11,16)},indent=2,allow_nan=False))
+if __name__=="__main__":
+    ref=json.loads(Path('edges.json').read_text())
+    print(json.dumps({j:trial(j,ref) for j in (6,11,16)},indent=2,allow_nan=False))

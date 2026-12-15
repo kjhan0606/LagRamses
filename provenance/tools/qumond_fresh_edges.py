@@ -75,4 +75,5 @@ def inspect(j):
                 shifts=[norm(x[1]-y[1])/norm(direct) for x,y in zip(refs,refs[1:])])
 
 
-print(json.dumps({j:inspect(j) for j in (6,11,16)},allow_nan=False,indent=2))
+if __name__=="__main__":
+    print(json.dumps({j:inspect(j) for j in (6,11,16)},allow_nan=False,indent=2))
