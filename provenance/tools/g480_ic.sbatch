@@ -51,6 +51,17 @@ a15a81df64e8095399851cc8ce48a0c20434534da920d51f23416e13128c7bbf  $eight
 635f282b3d1629c892b89df710dec73353b35689c66b4453a61214586fd08d94  $nine
 END
 sha256sum -c --status parents.sha256
+paired=()
+if [[ "$last" == 12 ]]; then
+  low=$ic/dmo_g480_l11_1758457
+  phase=$base/analysis/g480_phase_1758481
+  grep -Fxq G480_DMO_IC_VERIFIED "$low/COMPLETE"
+  grep -Fxq G480_PHASE_ONLY "$phase/COMPLETE"
+  (cd "$low"; sha256sum -c --status inputs.sha256 artifacts.sha256)
+  (cd "$phase"; sha256sum -c --status artifacts.sha256 parents.sha256)
+  sha256sum "$low"/{inputs,artifacts}.sha256 "$phase"/artifacts.sha256 >> parents.sha256
+  paired=(pair.json)
+fi
 ref=provenance/results
 tools=provenance/tools
 git -C "$repo" archive "$rev" "$tools" "$ref/ngc1744_regions_1758353" "$ref/lcdm_photometric_l12_inputs_1578517/200/transfer_z49.dat" "$ref/lcdm_g434_multifluid_l12_1594575/audit_trace_coverage.py" "$ref/qumond_gr_transfer_sampling_1272228/verify_parent_noise.py" | tar -xf -
@@ -58,6 +69,7 @@ git -C "$repo" archive "$rev" "$tools" "$ref/ngc1744_regions_1758353" "$ref/lcdm
 cp "$ref/lcdm_g434_multifluid_l12_1594575/audit_trace_coverage.py" "$ref/qumond_gr_transfer_sampling_1272228/verify_parent_noise.py" "$tools/"
 run_check(){ env -u LD_LIBRARY_PATH "$py" -B "$tools/g480_ic.py" "$last" "$1" "$map" "$eight" "$nine"; }
 run_check prepare
+if [[ "$last" == 12 ]]; then cmp points.txt "$low/points.txt"; fi
 cat storage.txt forecast.json
 sha256sum forecast.json points.txt work/music.conf region.ini comparison/inputs.json "$ref/lcdm_photometric_l12_inputs_1578517/200/transfer_z49.dat" > inputs.sha256
 (cd work; srun --mpi=pmi2 --cpu-bind=cores "$music" music.conf > ../music.log 2>&1)
@@ -65,7 +77,10 @@ grep -Fq 'Done!' music.log
 grep -Fq 'Generating velocity perturbations' work/music.conf_log.txt
 if grep -Eiq 'ERROR:|FATAL|invalid conversion|(^|[^[:alpha:]])nan([^[:alpha:]]|$)' music.log; then touch FAILED; exit 1; fi
 run_check verify
+if [[ "$last" == 12 ]]; then
+  env -u LD_LIBRARY_PATH "$py" -B "$tools/g480_pair.py" "$low" "$root" pair.json
+fi
 sha256sum -c --status parents.sha256 inputs.sha256
-sha256sum parents.sha256 inputs.sha256 storage.txt libraries.txt revision.txt job.sbatch music.log work/music.conf_log.txt audit.json work/wnoise_*.bin ics/level_*/ic_* > artifacts.sha256
+sha256sum parents.sha256 inputs.sha256 storage.txt libraries.txt revision.txt job.sbatch music.log work/music.conf_log.txt audit.json "${paired[@]}" work/wnoise_*.bin ics/level_*/ic_* > artifacts.sha256
 sha256sum -c --status artifacts.sha256
 echo G480_DMO_IC_VERIFIED > COMPLETE
