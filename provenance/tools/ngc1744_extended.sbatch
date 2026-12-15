@@ -40,7 +40,7 @@ parent ngc1744_disc_1751472 NGC1744_HI_DISC_COMPLETE
 parent ngc1744_annulus_1757684 NGC1744_ANNULUS_COMPLETE
 sha256sum "$repo/$beam" >> parents.sha256
 cmp "$beam" "$repo/$beam"
-git -C "$repo" show 180b97ecf6bc964f1baaae7e0681dbfaf759e5ee:provenance/tools/rar_annulus.py | sed 's/extra_force=None)/extra_force=None,pattern=10.)/;s/-10\*r/-pattern*r/g' | cmp - provenance/tools/rar_annulus.py
+git -C "$repo" show 180b97ecf6bc964f1baaae7e0681dbfaf759e5ee:provenance/tools/rar_annulus.py | sed 's/extra_force=None)/extra_force=None,pattern=10.,damping=.5)/;s/drag=\.5\*/drag=damping*/;s/-10\*r/-pattern*r/g' | cmp - provenance/tools/rar_annulus.py
 srun --ntasks=1 --cpus-per-task=3 env -u LD_LIBRARY_PATH "$py" -B provenance/tools/ngc1744_pattern.py "$base" "$beam" products 18 > evolution.txt
 for f in checks rings summary; do
     awk -F, 'NR==1 || ($1!="" && (FILENAME ~ /checks/ ? $4 : $3)+0<=90)' "products/$f.csv" | cmp - "$base/ngc1744_pattern_1757722/products/$f.csv"

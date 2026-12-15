@@ -5,7 +5,7 @@ CS=8.
 MYR=1.022712165e-3  # km/s * Myr in kpc
 
 
-def evolve(a,n,mono,F,halo,profile,amp,blocks=3,relative_face=False,*,KPC,SINE,RINGS,min_steps=0,reservoir=False,joint=False,samples_per_block=1,ramp_myr=5.,projector=None,density_observer=None,extra_force=None,pattern=10.):
+def evolve(a,n,mono,F,halo,profile,amp,blocks=3,relative_face=False,*,KPC,SINE,RINGS,min_steps=0,reservoir=False,joint=False,samples_per_block=1,ramp_myr=5.,projector=None,density_observer=None,extra_force=None,pattern=10.,damping=.5):
     if not np.isfinite(ramp_myr) or ramp_myr<=0:
         raise ValueError("Positive ramp duration required")
     r=a[:,None]*KPC
@@ -27,7 +27,7 @@ def evolve(a,n,mono,F,halo,profile,amp,blocks=3,relative_face=False,*,KPC,SINE,R
     if not np.all(speed2>0):
         raise ValueError(f"No rotating equilibrium at {a[np.argmin(speed2)]} arcsec")
     V=np.sqrt(speed2)
-    drag=.5*V/r
+    drag=damping*V/r
     force=amp*sum(np.real(f[...,None]*np.exp(1j*m*phi)) for m,f in F.items())
     eq=np.stack((rho,0*rho,rho*r*V))
     # Evolve deviations from radial equilibrium. Angular momentum is inertial.

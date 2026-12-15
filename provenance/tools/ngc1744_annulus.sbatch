@@ -37,7 +37,7 @@ old=$base/ngc1744_harmonics_1757653
 (cd "$old"; grep -Fxq NGC1744_HARMONICS_COMPLETE COMPLETE; sha256sum -c --status artifacts.sha256)
 sha256sum "$old/products/fits.csv" "$sky/artifacts.sha256" "$gas/artifacts.sha256" "$repo/$beam" > parents.sha256
 cmp "$beam" "$repo/$beam"
-git -C "$repo" show a729381d3e02ba76e52e85c6ff49dd50833ba1cc:provenance/tools/ddo133_tracer.py | sed -n '10,150p' | sed 's/\*,min_steps/*,KPC,SINE,RINGS,min_steps/;s/extra_force=None)/extra_force=None,pattern=10.)/;s/-10\*r/-pattern*r/g' | cmp - <(tail -n +4 provenance/tools/rar_annulus.py)
+git -C "$repo" show a729381d3e02ba76e52e85c6ff49dd50833ba1cc:provenance/tools/ddo133_tracer.py | sed -n '10,150p' | sed 's/\*,min_steps/*,KPC,SINE,RINGS,min_steps/;s/extra_force=None)/extra_force=None,pattern=10.,damping=.5)/;s/drag=\.5\*/drag=damping*/;s/-10\*r/-pattern*r/g' | cmp - <(tail -n +4 provenance/tools/rar_annulus.py)
 srun --ntasks=1 env -u LD_LIBRARY_PATH "$py" -B provenance/tools/ngc1744_annulus.py "$sky/products" "$gas/measured/r00_t00.npz" "$beam" "$old/products/fits.csv" products > summary.txt
 sha256sum -c --status parents.sha256
 sha256sum revision.txt output_policy.txt job.sbatch parents.sha256 summary.txt products/* > artifacts.sha256

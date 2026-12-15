@@ -65,16 +65,18 @@ def rms(v):
     return np.sqrt(np.mean(np.abs(v)**2))
 
 
-def run(args):
+def run(args,case='A',damping=.5):
+    if case not in ('A','B','C','D') or not np.isfinite(damping) or damping<0:
+        raise ValueError('Invalid stellar case or damping')
     grid,root,pattern,tracer,beam,old,blocks = args
-    report = json.loads((root/'A/fields/report.json').read_text())
-    gas_pair(root/'A/source/sources.json',tracer,report)
+    report = json.loads((root/case/'fields/report.json').read_text())
+    gas_pair(root/case/'source/sources.json',tracer,report)
     f,view,obs = observation(tracer,beam)
     audit,rows,summary = [],[],[]
     data = {}
     meta = dict(grid=grid,pattern=pattern)
     for law,key in [('q','resolved_qumond'),('h','resolved_newton')]:
-        with np.load(root/'A/fields/planes.npz') as z:
+        with np.load(root/case/'fields/planes.npz') as z:
             mono,force = forces(z[key],report,a)
         halo = np.zeros_like(a) if law=='q' else dm_v2(a*K,report['m200_msun'],report['r200_kpc'],report['c200'])
         density = []
@@ -85,7 +87,7 @@ def run(args):
         def project(u,v):
             return view(u,v,density.pop())
         for result,check in evolve(a,n,mono,force,halo,f,1.,blocks,True,min_steps=48,projector=project,
-                KPC=K,SINE=S,RINGS=R,density_observer=density.append,pattern=pattern):
+                KPC=K,SINE=S,RINGS=R,density_observer=density.append,pattern=pattern,damping=damping):
             data[law,check['myr']] = result
             audit.append(dict(**meta,law=law,**check))
         assert not density
