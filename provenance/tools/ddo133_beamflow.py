@@ -14,7 +14,7 @@ phi=np.arange(128)*np.pi/64
 D=-.5*np.diff(np.eye(6),n=2,axis=0)
 
 
-def observation(k,tag,rec):
+def observation(k,tag,rec,stages=False):
     shift=axes(INCLINATION_DEG,20)@np.array(json.loads(Path('geometry.json').read_text())['p3_to_iorio_EN_arcsec'])
     if k==0:
         shift*=0
@@ -29,15 +29,37 @@ def observation(k,tag,rec):
     W=W[:,keep].multiply((1/weight)[:,None]).tocsr()
     t=t[keep]
     coords=np.stack((r[keep]-A[0],1+np.mod(t,2*np.pi)*128/(2*np.pi)))
+    if stages:
+        from ddo133_rotline import basis,theta
+        uniform=np.linalg.pinv(basis)
+        weighted=np.linalg.pinv(f[...,None]*basis)*f[:,None,:]
+        np.testing.assert_allclose(weighted@basis,np.broadcast_to(np.eye(7),(6,7,7)),atol=1e-10)
+        def pencil(offset):
+            x,y=RINGS[:,None]*np.stack([np.cos(theta),np.sin(theta)])-offset[:,None,None]
+            a=np.arctan2(y,x)
+            return np.stack([np.hypot(x,y)-A[0],1+np.mod(a,2*np.pi)*128/(2*np.pi)]),a
+        rays=[pencil(shift*0),pencil(shift)]
     def project(uv):
         u,v=[map_coordinates(np.pad(a,((0,0),(1,1)),mode='wrap'),coords,order=1,cval=np.nan) for a in uv]
-        signal=mix_spectra(np.sin(inc)*(u*np.sin(t)+v*np.cos(t)),W,f)
-        return fit(signal[None],f,start)[0]
+        speed=np.sin(inc)*(u*np.sin(t)+v*np.cos(t))
+        signal=mix_spectra(speed,W,f)
+        fitted=fit(signal[None],f,start)[0]
+        if not stages:
+            return fitted
+        result={tag:fitted}
+        for name,(pos,a) in zip(('sample','offset'),rays,strict=True):
+            u,v=[map_coordinates(np.pad(b,((0,0),(1,1)),mode='wrap'),pos,order=1,cval=np.nan) for b in uv]
+            result[name]=(np.sin(inc)*(u*np.sin(a)+v*np.cos(a)))@uniform.T
+        mean=(W@speed).reshape(f.shape)
+        result[tag+'_mean']=mean@uniform.T
+        result[tag+'_weighted']=(weighted@mean[...,None])[...,0]
+        return result
     return project
 
 
 def run(job):
-    base,k,origin,gas,profile,stellar,steps=job
+    base,k,origin,gas,profile,stellar,steps,*opts=job
+    stages=bool(opts and opts[0])
     path=base/f'ddo133_mass_1753409_{5 if k==0 else 7}/products/planes.npz'
     prefix=f'extended_{gas}_fine_'
     if gas in ('smoothed','normalized'):
@@ -46,7 +68,7 @@ def run(job):
     with np.load(path) as z:
         Q,N=[modes(z[prefix+m+'_plane']) for m in ('q','g')]
     labels,h=grid(stellar,.3,'assigned')
-    beams={tag:observation(k,tag,rec) for tag,rec in zip(('NA','R'),meta['files'],strict=True)}
+    beams={tag:observation(k,tag,rec,stages) for tag,rec in zip(('NA','R'),meta['files'],strict=True)}
     fitdata=smooth(*profile,11.)
     out={}; audit=[]
     for law in LAWS:
@@ -66,7 +88,14 @@ def run(job):
             co=[los.mean(1)]+[2*(los*fn(j*phi)).mean(1) for j in (1,3,5) for fn in (np.cos,np.sin)]
             tracks['intrinsic'].append(np.stack(co,axis=1))
             for tag,project in beams.items():
-                tracks[tag].append(project(uv))
+                if not stages:
+                    tracks[tag].append(project(uv))
+                    continue
+                for name,values in project(uv).items():
+                    if name in ('sample','offset') and tag=='R':
+                        np.testing.assert_allclose(values,tracks[name][-1],atol=1e-11)
+                    else:
+                        tracks.setdefault(name,[]).append(values)
         for tag,arr in tracks.items():
             z=np.stack(arr)
             assert z.shape==(12,6,7) and np.isfinite(z).all() and z[:,:,1].min()>0
