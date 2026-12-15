@@ -40,8 +40,10 @@ def settings(template,branch):
     return "\n".join(out)+"\n"
 
 
-def reference(folder,branch,*,leaf_density=None,base=4):
+def reference(folder,branch,*,leaf_density=None,base=4,box_mpc_h=25.):
     """Integrate original GRAFIC records over leaves before any gas kicks."""
+    if not np.isfinite(box_mpc_h) or box_mpc_h <= 0 or (branch != "shear" and box_mpc_h != 25.):
+        raise ValueError("Only zero-force tests vary the comoving box")
     omega = {"lcdm":.315,"shear":.315,"qumond":.0493017,"newtonian":.0493017}[branch]
     total = np.zeros(4)
     absolute = np.zeros(4)
@@ -49,7 +51,7 @@ def reference(folder,branch,*,leaf_density=None,base=4):
         raise ValueError("Unsupported AMR pair")
     for lev in (base,base+1):
         n = 2**lev
-        header = np.float32([25/.6736/n,0,0,0,.02,omega,1-omega,67.36,.0493017]).astype(float)
+        header = np.float32([box_mpc_h/.6736/n,0,0,0,.02,omega,1-omega,67.36,.0493017]).astype(float)
         def read(key):
             path = folder/f"ic{lev}"/("ic_"+key)
             if path.stat().st_size!=56+n*(8+4*n*n):
@@ -136,8 +138,8 @@ def mass64(record,position,cold,serial):
     return repeat,precise,tails
 
 
-def verify(log,folder,branch,*,steps=1,base=4):
-    expected,budget,cold = reference(folder,branch,base=base)
+def verify(log,folder,branch,*,steps=1,base=4,box_mpc_h=25.):
+    expected,budget,cold = reference(folder,branch,base=base,box_mpc_h=box_mpc_h)
     factor = 8**(base-4)
     # The last pass starts, then update_time stops before its endpoint.
     if steps<1:
