@@ -34,7 +34,7 @@ def check(folder, base, box, kind, steps, full_steps=STEPS):
     np.testing.assert_allclose(raw[:, 9:].mean(1), inv["reference"][0], atol=0., rtol=2.e-12)
     leaves = np.fromfile(run/"entropy.bin", "<f8").reshape(-1, 8)
     assert np.isfinite(leaves).all()
-    audit.update(entropy(leaves[:, :5], steps, entry, base=base))
+    audit.update(entropy(leaves[:, :5], steps, entry, base=base, ordered=(base == 6)))
     states = []
     for i in (0, steps):
         a = leaves[leaves[:, 0] == i]

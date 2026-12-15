@@ -74,7 +74,7 @@ def leaf_keys(lev,base=4):
     return keys[central if lev == base+1 else ~central]
 
 
-def entropy(raw, n, entry, *, base=4):
+def entropy(raw, n, entry, *, base=4, ordered=False):
     if raw.shape!=(9088*8**(base-4),5) or not np.isfinite(raw).all() or raw[:,3:].min()<=0:
         raise ValueError("Invalid entropy history")
     parts = []
@@ -88,7 +88,7 @@ def entropy(raw, n, entry, *, base=4):
             np.testing.assert_array_equal(a[:,2],leaf_keys(lev,base))
             rho, u = a[:,3:].T
             reference=entry[s,j,[0,5,7,8]].copy()
-            if base==7:
+            if base==7 or ordered:
                 # Fortran writes each leaf immediately after adding its mass
                 # and internal energy. Replay in file order before sorting.
                 from math import fsum
@@ -121,7 +121,7 @@ def entropy(raw, n, entry, *, base=4):
     return dict(K_ratio_min_p01_median_p99_max=quant.tolist(),
                 K_ratio_failed_cell=np.mean(parts[0][region]),
                 volume_fraction_K_outside_10pct=np.mean(abs(ratio-1)>.1),
-                **({"ordered_sums":witness} if base==7 else {}))
+                **({"ordered_sums":witness} if base==7 or ordered else {}))
 
 
 def write_table(name, rows):
