@@ -933,3 +933,21 @@ the registration of refined patches or the accuracy of later forces.
 The synthetic fixture moves only the y component by minus five cells
 in x modulo the box and leaves the other two components unchanged.
 Archived reader job 1746923 predates the component test.
+
+### Standalone phase check before allocating the L13 startup
+
+On Grammar, lcdm_g434_registration.sbatch accepts a full Git revision
+and requests one CPU and 4 GiB for ten minutes. The standalone job
+and the paired startup invoke the same lcdm_g434_registration.sh.
+Both verify the pinned geometry, input manifests and all 13 field
+checksums before reading the modes and recheck the fields after a
+successful comparison. No binary build or RAMSES run is needed for
+the standalone check. The job writes a small registration.json and
+verification records in a new analysis/g434_reg_JOBID directory.
+
+Require COMPLETE, no FAILED, a valid artifacts.sha256, agreement
+with the parent and all nine components aligned. Inspect shell
+phase residuals and transverse fractions separately. Success does
+not waive the repeated checks in the paired startup and does not
+verify the refined patches or the spatial distribution of the halo
+at the final epoch.
