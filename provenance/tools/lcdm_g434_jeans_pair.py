@@ -33,21 +33,30 @@ def compare(logs):
     return summary
 
 
+def variants(root):
+    return ("proper","thermal") if (root/"thermal.patch").is_file() else ("legacy","proper")
+
+
 def verify_sources(root):
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp)/COOL
         path.parent.mkdir(parents=True)
-        path.write_bytes((root/"proper/source"/COOL).read_bytes())
-        for patch, target in (("proper",root/"legacy/source"/COOL),("ledger",root/"original.f90")):
+        first,last = variants(root)
+        path.write_bytes((root/last/"source"/COOL).read_bytes())
+        checks = [(last,root/first/"source"/COOL)]
+        if first=="proper":
+            checks.append(("proper",None))
+        checks.append(("ledger",root/"original.f90"))
+        for patch,target in checks:
             subprocess.run(["git","apply","--reverse",str((root/(patch+".patch")).resolve())],
                            cwd=tmp,check=True)
-            if path.read_bytes()!=target.read_bytes():
+            if target is not None and path.read_bytes()!=target.read_bytes():
                 raise ValueError("Unexpected source difference after reversing "+patch)
     return {name: hashlib.sha256((root/name/"source"/COOL).read_bytes()).hexdigest()
-            for name in ("legacy","proper")}
+            for name in variants(root)}
 
 
 if __name__=="__main__":
     root = Path.cwd()
-    logs = [(root/name/sys.argv[1]).read_text() for name in ("legacy","proper")]
+    logs = [(root/name/sys.argv[1]).read_text() for name in variants(root)]
     print(json.dumps(dict(source_sha256=verify_sources(root), **compare(logs)),indent=2))

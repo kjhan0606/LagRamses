@@ -16,7 +16,14 @@ base=/gpfs/kjhan/RAR_QUMOND
 source_revision=9caad93707e30ecb12ce3e29449a0a46832f3b20
 runner=provenance/tools/lcdm_g434_jeans_build.sbatch
 revision=${1:?Pass the full runner revision}
-test "$#" = 1
+variants=(legacy proper)
+patches=(ledger proper)
+if [[ $# == 2 && $2 == --thermal ]]; then
+    variants=(proper thermal)
+    patches+=(thermal)
+else
+    test "$#" = 1
+fi
 test "$(git -C "$repo" rev-parse --verify "$revision^{commit}")" = "$revision"
 cmp "$0" <(git -C "$repo" show "$revision:$runner")
 free=$(df -B1 --output=avail "$base" | tail -1)
@@ -41,14 +48,14 @@ args=(NVECTOR=32 HDF5=1 USE_FFTW=1 USE_CUDA=0 SNRT=0 PHASE0_STELLAR_ENRICHMENT=1
 printf '%s\n' "${args[@]}" > build_options.txt
 file=patch/cuRamses/cooling_fine.kjhan.f90
 git -C "$repo" show "$source_revision:$file" > original.f90
-for name in ledger proper; do
+for name in "${patches[@]}"; do
     git -C "$repo" show "$revision:provenance/tools/g434_jeans_$name.patch" > "$name.patch"
 done
 for tool in lcdm_g434_build_parity lcdm_g434_jeans_pair; do
     git -C "$repo" show "$revision:provenance/tools/$tool.py" > "$tool.py"
 done
 sha256sum original.f90 *.patch *.py job.sbatch output_policy.txt revisions.txt compiler.txt modules.txt build_options.txt > inputs.sha256
-for name in legacy proper; do
+for name in "${variants[@]}"; do
     mkdir "$name"
     cd "$root/$name"
     git clone --quiet --shared --no-checkout "$repo" source
@@ -57,14 +64,15 @@ for name in legacy proper; do
     test -z "$(git -C source status --porcelain)"
     test ! -e source/bin/ramses_final3d
     git -C source apply "$root/ledger.patch"
-    if [[ $name == proper ]]; then git -C source apply "$root/proper.patch"; fi
+    if [[ $name != legacy ]]; then git -C source apply "$root/proper.patch"; fi
+    if [[ $name == thermal ]]; then git -C source apply "$root/thermal.patch"; fi
     test "$(git -C source diff HEAD --name-only)" = "$file"
     git -C source diff HEAD -- > applied.patch
     make -n -C source/bin -j1 "${args[@]}" > planned.log 2>&1
     cd "$root"
 done
 python3 -B lcdm_g434_jeans_pair.py planned.log > planned.json
-for name in legacy proper; do
+for name in "${variants[@]}"; do
     cd "$root/$name"
     make -C source/bin -j1 "${args[@]}" > make.log 2>&1
     files=(lagRamses/{amr_parameters.jaehyun,read_hydro_params,init_flow_fine,init_part,amr_step.jaehyun,star_formation.kjhan,sink_particle.kjhan,stellar_ramses_runtime,feedback.kjhan3,agn_feedback_deposition} cuRamses/{diag_eint,cooling_fine.kjhan})
@@ -99,9 +107,10 @@ for name in legacy proper; do
 done
 python3 -B lcdm_g434_jeans_pair.py make.log > compiled.json
 cmp planned.json compiled.json
-if cmp -s legacy/ramses_final3d proper/ramses_final3d; then exit 1; fi
-if cmp -s legacy/source/bin/cooling_fine.kjhan.o proper/source/bin/cooling_fine.kjhan.o; then exit 1; fi
+for part in ramses_final3d source/bin/cooling_fine.kjhan.o; do
+    if cmp -s "${variants[0]}/$part" "${variants[1]}/$part"; then exit 1; fi
+done
 sha256sum -c --status inputs.sha256
-sha256sum inputs.sha256 planned.json compiled.json {legacy,proper}/PAYLOAD.sha256 > comparison.sha256
+sha256sum inputs.sha256 planned.json compiled.json "${variants[@]/%//PAYLOAD.sha256}" > comparison.sha256
 sha256sum -c --status comparison.sha256
 echo G434_JEANS_PAIR_BUILT > COMPLETE

@@ -26,6 +26,15 @@ class Pair(unittest.TestCase):
                 raw = file.read_bytes()
             hashes = verify_sources(root)
             self.assertNotEqual(hashes["legacy"],hashes["proper"])
+            thermal = root/"thermal/source"/COOL
+            thermal.parent.mkdir(parents=True)
+            thermal.write_bytes(raw)
+            patch = root/"thermal.patch"
+            patch.write_bytes((TOOLS/"g434_jeans_thermal.patch").read_bytes())
+            subprocess.run(["git","apply",str(patch)],cwd=root/"thermal/source",check=True)
+            new = verify_sources(root)
+            self.assertEqual(new["proper"],hashes["proper"])
+            self.assertNotEqual(new["thermal"],new["proper"])
             file.write_bytes(raw+b"! unrelated edit\n")
             with self.assertRaises(ValueError):
                 verify_sources(root)

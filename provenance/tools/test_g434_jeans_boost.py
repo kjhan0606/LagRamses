@@ -86,3 +86,6 @@ class Boost(unittest.TestCase):
     def test_original_and_proper(self):
         for patches in (["ledger"],["ledger","proper"]):
             self.check_variant(patches,False)
+
+    def test_thermal_source(self):
+        self.check_variant(["ledger","proper","thermal"],True)

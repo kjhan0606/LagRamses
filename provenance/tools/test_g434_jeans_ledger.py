@@ -82,10 +82,21 @@ class Ledger(unittest.TestCase):
             for actual,expected in zip(map(float,original.split()[1:]),
                                        [-math.sqrt(3),math.sqrt(3),0,cap,2.5,1,20001,.25]):
                 self.assertAlmostEqual(actual,expected)
-            for patch in ("ledger","proper"):
+            for patch in ("ledger","proper","thermal"):
                 subprocess.run(["git","apply",str(ROOT/f"provenance/tools/g434_jeans_{patch}.patch")],
                                cwd=tmp,check=True)
                 compile_fixture()
+                if patch=="thermal":
+                    line,result = run("1")
+                    self.assertEqual([result],run("0"))
+                    for measured,target in zip(map(float,result.split()[1:]),
+                            [-2.,2.,.5,cap,3.,1.125,20001.,.25],strict=True):
+                        self.assertAlmostEqual(measured,target)
+                    self.assertEqual(line.split()[4:6],["3","1"])
+                    for measured,target in zip(map(float,line.split()[6:]),
+                            [.25,0,1.875/8,0,(200-cap)/8,(20000-cap**2/2)/8],strict=True):
+                        self.assertAlmostEqual(measured,target,places=10)
+                    continue
                 self.assertEqual(run("0"),[original])
                 line, result = run("1")
                 self.assertEqual(original,result)
