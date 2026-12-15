@@ -1,0 +1,2 @@
+group,z,level,blocks,cubes,simplexes,negative_simplexes,zero_simplexes,cubes_with_inversion,cubes_nonpositive_vertex,cubes_nonpositive_lower_bound,min_simplex,min_vertex,min_bound,q01_bound,median_bound,max_bound,registered_domain_sha256
+1059,99,11,810,388647,9327528,0,0,0,0,0,0.5319015720967063,0.5259076547233763,0.5259076547233763,0.6811092627613495,0.9056334854187941,1.6664916984663554,e652716898f97d16e81e6371ae332f6a9226387e835515cdc650a43fb57b683c

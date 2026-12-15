@@ -1,0 +1,9 @@
+test_negative_floor (test_g434_displaced.Displacement.test_negative_floor) ... ok
+test_wrap_and_axes (test_g434_displaced.Displacement.test_wrap_and_axes) ... ok
+test_diagonal_hole_and_edge (test_g434_displaced.Stencil.test_diagonal_hole_and_edge) ... ok
+test_periodic_lookup (test_g434_displaced.Stencil.test_periodic_lookup) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.242s
+
+OK
