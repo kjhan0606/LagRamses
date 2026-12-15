@@ -194,6 +194,7 @@ def main():
     modes = cli.add_mutually_exclusive_group()
     modes.add_argument("--family-separation", action="store_true")
     modes.add_argument("--local-scan", action="store_true")
+    modes.add_argument("--warp-bounds", action="store_true")
     args = cli.parse_args()
     data, _ = read_rings(HALO_CURVES)
     directory = RESULTS / HALO_CURVES
@@ -206,6 +207,9 @@ def main():
     if args.local_scan:
         from ngc2403_local_scan import local_scan
         analysis = local_scan
+    if args.warp_bounds:
+        from ngc2403_warp import warp_bounds
+        analysis = warp_bounds
     rows = list(analysis(data, haloes))
     with args.output.open("x", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator="\n")

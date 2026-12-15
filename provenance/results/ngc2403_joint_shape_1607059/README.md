@@ -135,3 +135,36 @@ disc geometry, correlated baryonic uncertainties and alternative halo
 families remain outside the search. The calculation assesses model
 adequacy along selected directions on a pilot galaxy. Independent galaxies
 are still needed for confirmation.
+
+## How far inward must a velocity correction extend?
+
+The warp mode of ngc2403_joint_shape.sbatch uses the same two archived
+tables. Supply the full commit followed by warp. The calculation fixes
+ring membership, baryonic fields, the selected halo and the log-error
+covariance. A single free coefficient along QUMOND minus NFW allows
+extrapolation for a conservative bound. The coefficient has no dynamical
+interpretation.
+
+For changes restricted to R >= 12 kpc, minimize the squared whitened
+residual after allowing a global intercept and log-radius slope. Free
+outer offsets give exactly the inner fit with the marginal covariance
+of the inner 46 rings. The code verifies both solutions. The binned
+variant removes a separate intercept and slope in each 4 kpc interval
+and keeps all cross-interval correlations. With independent errors
+the nominal binned residuals must reproduce 95.0584 and 95.5952 at
+M/L of 0.5 and 0.7 from the archived three inner bins.
+
+For a separate all-ring sensitivity calculation take a reference
+inclination of 63 degrees and hold projected major-axis speeds fixed.
+A per-ring angular tolerance a gives a log-acceleration interval with
+half-width log10[sin(min(90,63+a))/sin(63-a)] in degrees. Its midpoint
+is common to all rings and disappears with the free intercept.
+For projected residual y and projection T the code brackets the smallest
+half-width h allowing ||y+Tx|| <= sqrt(60) with every |x_i| <= h.
+A feasible x gives an upper bound. Every unit vector u gives a lower
+bound through u.y - h ||T^T u||_1 <= ||y+Tx||. The bracket closes
+to 1e-9 dex before inversion to degrees. The target 60 is the manuscript
+reference for one additional fitted pattern. It is not a chi-square
+expectation for 64 free offsets. The allowed inclinations need not form
+a smooth or physically possible warp. The calculation cannot infer
+a measured warp or account for changes to radii or mass maps.
