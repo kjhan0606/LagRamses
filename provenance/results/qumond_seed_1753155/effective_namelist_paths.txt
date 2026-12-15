@@ -1,0 +1,2 @@
+/gpfs/kjhan/RAR_QUMOND/runs/qumond_seed_1753155/off/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/qumond_seed_1753155/on/effective.nml

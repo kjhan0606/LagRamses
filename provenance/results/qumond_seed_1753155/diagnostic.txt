@@ -1,0 +1,8 @@
+ RAR_QUMOND_REGRID_V1           0  -2.31213367301244                0
+           6        1016         974
+--
+ RAR_QUMOND_REGRID_V1           1  -2.31188367301244                0
+          28         974         778
+--
+ QUMOND composite publication failed:
+ nonpositive raw evolving gas internal energy

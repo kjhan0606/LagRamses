@@ -45,7 +45,7 @@ for old,new in (("nstepmax=7",f"nstepmax={steps}"),("sink=.false.","sink=.true.\
     text=text.replace(old,new)
 if regrid:
     for old,new in (("ic_refmap_fixed=.true.","ic_refmap_fixed=.false."),
-                    ("m_refine=5*-1.","m_refine=60.,7.02,3*-1."),
+                    ("m_refine=5*-1.","m_refine=60.,7.02,3*-1.\n interpol_var=0\n interpol_type=0"),
                     ("ngridtot=15000","ngridtot=15000\n ngridmax_auto=.false.")):
         if text.count(old)!=1:
             raise ValueError(old)

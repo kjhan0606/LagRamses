@@ -75,6 +75,8 @@ if [[ ${2:-} == --regrid ]]; then
     export RAR_QUMOND_COMPOSITE_REGRID=1
     for name in off on; do
         grep -Fxq " ngridmax_auto=.false." "$name/effective.nml"
+        grep -Fxq " interpol_type=0" "$name/effective.nml"
+        grep -Fxq " interpol_var=0" "$name/effective.nml"
         grep -Fxq " m_refine=60.,7.02,3*-1." "$name/effective.nml"
     done
 fi
