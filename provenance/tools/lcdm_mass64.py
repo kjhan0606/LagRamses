@@ -25,6 +25,10 @@ replace("     allocate(seen(size(idp)));seen=.false.", """     allocate(seen(siz
      inv_n_coarse=0;inv_n_fine=0;inv_n_fine_list=0;wide_sum=0.0_16
      inv_m_coarse=(1d0-omega_b/omega_m)*0.5d0**18
      inv_m_fine=inv_m_coarse/8d0""")
+replace("              local(nvar+10)=local(nvar+10)+1d0", """              ! A null tail in a retired fine list can follow a parent relink.
+              ! All addresses in the active parent list and fresh lists must be valid.
+              if(part/=0.or.lev/=7.or.label/='paired_begin'.or.nstep_coarse==0)error stop 69
+              local(nvar+10)=local(nvar+10)+1d0""")
 replace("           if(seen(part))then", """           if(lev==7)inv_n_fine_list=inv_n_fine_list+1
            if(seen(part))then
               ! The parent list is authoritative after merge. make_tree_fine
@@ -54,9 +58,9 @@ replace("  if(allocated(seen))deallocate(seen)", """  if(allocated(seen_level))t
      else
         if(local(nvar+9)/=dble(inv_n_fine_list))error stop 67
      endif
-     write(*,'(A,1X,A,6(1X,I0),2(1X,ES26.17E3))')'RAR_CDM_EXACT_V1',trim(label), &
+     write(*,'(A,1X,A,7(1X,I0),2(1X,ES26.17E3))')'RAR_CDM_EXACT_V2',trim(label), &
           nstep_coarse,inv_n_coarse,inv_n_fine,inv_n_fine_list,int(local(nvar+9)),stale_entries, &
-          real(wide_sum,dp),local(nvar+3)
+          int(local(nvar+10)),real(wide_sum,dp),local(nvar+3)
      deallocate(seen_level)
   endif
   if(allocated(seen))deallocate(seen)""")

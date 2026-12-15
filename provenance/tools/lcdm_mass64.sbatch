@@ -15,7 +15,7 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=${1:?full commit}
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/lcdm_mass64.sbatch")
-root=$base/runs/lcdm_grid64_inventory_1759262
+root=$base/runs/lcdm_grid64_links_1759279
 built=$base/builds/paired_grid64_1758659
 prior=$base/runs/paired_grid64_from_1758659
 check() {
@@ -58,7 +58,7 @@ source source/provenance/tools/rar_uniform_cpu_build.sh
 cmp build_options.txt "$built/build_options.txt"
 make -C source/bin -j1 "${args[@]}" > make.log 2>&1
 grep -Fq ' -c ../patch/cuRamses/diag_eint.f90' make.log
-grep -aFq RAR_CDM_EXACT_V1 "$exe"
+grep -aFq RAR_CDM_EXACT_V2 "$exe"
 cp "$exe" execution/
 sha256sum job.sbatch revision.txt policy.txt launch.txt *.py *.patch make.log build_options.txt execution/* run/effective.nml > inputs.sha256
 for key in ${!RAR_@};do unset "$key";done
@@ -69,8 +69,13 @@ sha256sum --status -c inputs.sha256
 test -z "$(find run \( -name '*.h5' -o -name 'output_*' -o -name 'backup_*' \) -print -quit)"
 for s in 'Run completed' 'FFT direct solve DONE' 'FFTW3 CPU direct Poisson solver enabled' 'IC/namelist omega_b consistent';do grep -Fq "$s" run/run.log;done
 if grep -Ei 'failed to converge|FATAL:|ERROR:|NaN/Inf detected|\*\*\* DIAG|nonpositive thermal' run/run.log;then exit 5;fi
-grep RAR_CDM_EXACT_V1 run/run.log > exact.txt
+grep RAR_CDM_EXACT_V2 run/run.log > exact.txt
 test "$(wc -l < exact.txt)" = 121
+# Match the original inventory and preceding mass replay at all 121 stages.
+mass=$base/runs/lcdm_grid64_inventory_1759262
+(cd "$mass"; sha256sum --status -c raw.sha256 inputs.sha256)
+cmp <(awk '{$1="RAR_CDM_EXACT_V1";print $1,$2,$3,$4,$5,$6,$7,$8,$10,$11}' exact.txt) <(awk '{$1=$1;print}' "$mass/exact.txt")
+cmp <(grep -A11 'RAR_GLOBAL_INVENTORY_V1' run/run.log) <(grep -A11 'RAR_GLOBAL_INVENTORY_V1' "$prior/lcdm/run/run.log")
 for f in gas_base.bin entropy.bin;do cmp "run/$f" "$prior/lcdm/run/$f";done
 sha256sum inputs.sha256 exact.txt run/* > raw.sha256
 echo LCDM_MASS_REPLAY > COMPLETE
