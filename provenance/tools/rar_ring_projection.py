@@ -1,5 +1,6 @@
 """Reproduce Paper I from rings.json. Requires only Python 3, NumPy and Matplotlib."""
 from pathlib import Path
+from math import erf, sqrt
 import json
 import numpy as np
 
@@ -45,7 +46,7 @@ def bound(r, b, q, masses):
     mass_hi = hi*(1-xl/3+alpha[1:]*dl)
     assert np.all(mass_lo > 0) and np.all(mass_lo <= mass_hi)
 
-    def maximum(matrix, distance):
+    def extrema(matrix, distance):
         # Each point lies within half a cell of a vertex in both directions.
         def variation(a, z):
             pos, neg = matrix.clip(min=0).T, matrix.clip(max=0).T
@@ -56,10 +57,12 @@ def bound(r, b, q, masses):
         np.testing.assert_allclose(np.linalg.norm(vals, axis=-1), distance, rtol=2e-8, atol=1e-10)
         upper = max(np.linalg.norm(vals[i:i+N, j:j+N]+pad, axis=-1).max()
                     for i in (0, 1) for j in (0, 1))
-        if upper < distance.max()-1e-11:
-            raise ValueError("Failed to enclose the maximum")
-        return upper
-    return u, maximum
+        lower = min(np.linalg.norm(np.maximum(0., vals[i:i+N, j:j+N]-pad), axis=-1).min()
+                    for i in (0, 1) for j in (0, 1))
+        if lower > distance.min()+1e-11 or upper < distance.max()-1e-11:
+            raise ValueError("Failed to enclose sampled distances")
+        return dict(lower=float(lower), upper=float(upper))
+    return u, extrema
 
 
 def maps(r, w, cov):
@@ -97,7 +100,7 @@ def measure(group):
     sigma = 2*err/(v*np.log(10))
     for phot, calib in group["photometry"].items():
         mass = calib["mass_msun"]
-        u, upper = bound(r, b, q, mass)
+        u, extrema = bound(r, b, q, mass)
         fixed, _, rv, c, _, _ = nfw(r, b, q, mass[1], 0.)
         np.testing.assert_allclose([rv,c], [calib["nominal_r_kpc"],calib["nominal_c"]], rtol=1e-12)
         for label, corr in (("diagonal", np.eye(len(r))),
@@ -118,9 +121,9 @@ def measure(group):
             values = distances(u)
             result = {name:limits(a) for name,a in values.items()}
             for key, mat in (("bends", bend), ("residual", residual)):
-                result[key]["upper"] = float(upper(mat, values[key]))
+                result[key].update(extrema(mat, values[key]))
             result["nominal"] = {name:float(a) for name,a in distances(fixed).items()}
-            yield dict(galaxy=group["galaxy"], **group["setting"], anchor=phot, covariance=label, **result)
+            yield dict(galaxy=group["galaxy"], tracer=group["tracer"], **group["setting"], anchor=phot, covariance=label, **result)
 
 
 def diagram(groups):
@@ -132,8 +135,8 @@ def diagram(groups):
                          "axes.labelsize":10, "legend.fontsize":9, "pdf.fonttype":42,
                          "xtick.labelsize":8.4, "ytick.labelsize":8.4, "axes.linewidth":.65})
     fig, axes = plt.subplots(2, 2, figsize=(6.93, 5.15))
-    fig.subplots_adjust(left=.107, bottom=.088, right=.985, top=.99, hspace=.32, wspace=.23)
-    selected = [g for g in groups if not g["setting"] or
+    fig.subplots_adjust(left=.107, bottom=.088, right=.985, top=.99, hspace=.32, wspace=.30)
+    selected = [g for g in groups if g["tracer"] == "sparc" or g["tracer"] == "cb1989" and
                 g["setting"]==dict(height_kpc=.65, box_kpc=64, mesh=1024)]
     assert len(selected)==2
     for j, (group, name, phot) in enumerate(zip(selected, ("NGC 7793","DDO 154"),
@@ -148,7 +151,7 @@ def diagram(groups):
         pred = np.log10(q*q*scale)
         err = 2*e/(np.log(10)*v)
         a, d = axes[:, j]
-        qmark, = a.plot(g,pred,"o",color="#036e90",ms=4.,label="QUMOND",mec="white",mew=.3)
+        qmark, = a.plot(g,pred,"o",color="#036e90",ms=5.,label="QUMOND",mec="white",mew=.3)
         nmark, = a.plot(g,pred-u,"^",color="#bc4c10",ms=4.5,label="Baryons + NFW",mec="white",mew=.3)
         omark = a.errorbar(g,obs,err,fmt="o",c="0.14",ms=3.,mfc="white",mew=.7,lw=.7,
                            capsize=1.5,label="Observed")
@@ -157,10 +160,10 @@ def diagram(groups):
         a.margins(x=.09)
         lo = min((obs-err).min(),pred.min(),(pred-u).min())
         hi = max((obs+err).max(),pred.max(),(pred-u).max())
-        a.set_ylim(lo-.1*(hi-lo),hi+.51*(hi-lo))
+        a.set_ylim(lo-.1*(hi-lo),hi+.55*(hi-lo))
         a.text(.04,.95,name,ha="left",va="top",transform=a.transAxes)
         a.legend(handles=[omark,qmark,nmark],loc="upper right",frameon=False,handlelength=1.,handletextpad=.35,
-                 borderaxespad=.38,borderpad=0.,labelspacing=.10)
+                 borderaxespad=.55,borderpad=0.,labelspacing=.10)
         a.yaxis.set_major_locator(MaxNLocator(nbins=5))
         a.xaxis.set_major_locator(MaxNLocator(nbins=4))
         a.xaxis.set_major_formatter(FormatStrFormatter("%.2f"))
@@ -176,7 +179,7 @@ def diagram(groups):
         d.set_ylim(lo-.02*(hi-lo),hi+.45*(hi-lo))
         d.text(.04,.95,name,ha="left",va="top",transform=d.transAxes)
         d.legend(loc="upper right",frameon=False,handlelength=1.5,handletextpad=.4,
-                 borderaxespad=.38,borderpad=0.,labelspacing=.1)
+                 borderaxespad=.55,borderpad=0.,labelspacing=.1)
         d.set_ylabel(r"$\log_{10}(g_{\rm Q}/g_{\rm NFW})$",labelpad=1)
         d.set_xlabel(r"$R\ \mathrm{(kpc)}$",labelpad=1)
         d.yaxis.set_major_locator(MaxNLocator(nbins=5))
@@ -190,18 +193,22 @@ def diagram(groups):
 def main():
     groups = json.loads(Path("rings.json").read_text())
     records = [m for group in groups for m in measure(group)]
-    assert len(records)==36
+    assert len(records)==68
     with open("distances.json","x") as f:
         json.dump(records, f, indent=2, allow_nan=False)
     summary = {}
-    for name in ("NGC7793", "DDO154"):
+    for tracer in ("sparc", "cb1989", "circular"):
         for label in ("diagonal", "exponential_1kpc"):
-            rows = [r for r in records if r["galaxy"]==name and r["covariance"]==label]
-            assert len(rows)=={"NGC7793":2, "DDO154":16}[name]
-            summary[name+"_"+label] = {key: {stat: (min if stat=="sample_min" else max)(
+            rows = [r for r in records if r["tracer"]==tracer and r["covariance"]==label]
+            assert len(rows)==(2 if tracer=="sparc" else 16)
+            summary[tracer+"_"+label] = {key: {stat: (min if stat in ("lower", "sample_min") else max)(
                 row[key][stat] for row in rows) for stat in rows[0][key]} for key in (
                 "shape","residual","bends","slope_in_shape","nonquadratic_in_shape",
                 "bend_in_shape","bend_in_nonquadratic")}
+            limits_b = summary[tracer+"_"+label]["bends"]
+            # Equal-prior, known means and common Gaussian covariance only.
+            summary[tracer+"_"+label]["fixed_pair_ideal_correct"] = {
+                k: (1+erf(v/(2*sqrt(2))))/2 for k,v in limits_b.items()}
     with open("summary.json","x") as f:
         json.dump(summary, f, indent=2, allow_nan=False)
     diagram(groups)
