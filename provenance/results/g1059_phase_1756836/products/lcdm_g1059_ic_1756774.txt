@@ -1,0 +1,13 @@
+23:08:30 | info    | Grid structure for density convolution:
+23:08:30 | info    |    Domain shifted by      (  -43,  126, -127)
+23:08:30 | info    |    Level   8 :   offset = (    0,    0,    0)
+23:08:30 | info    |                    size = (  256,  256,  256)
+23:08:30 | info    |    Level   9 :   offset = (   69,   69,   69)
+23:08:30 | info    |                    size = (  236,  236,  236)
+23:08:30 | info    |    Level  10 :   offset = (   11,   10,   11)
+23:08:30 | info    |                    size = (  432,  432,  432)
+23:08:30 | info    |    Level  11 :   offset = (   10,   11,   11)
+23:08:30 | info    |                    size = (  820,  820,  820)
+23:08:30 | info    |    Level  12 :   offset = (   10,   11,   11)
+23:08:30 | info    |                    size = ( 1596, 1596, 1596)
+23:08:30 | info    | Computing white noise...
