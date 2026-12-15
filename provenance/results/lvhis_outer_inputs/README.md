@@ -1,0 +1,3 @@
+# LVHIS integrated intensity outside the S4G match
+
+For all four [geometric candidates](../lvhis_beams_1760971/README.md), use the full natural-weighted moment-zero images at the [registered archive](../lvhis_beams_inputs/README.md). The first blocks must match the original headers. Use column 7 of [Table 6](https://arxiv.org/pdf/1904.09648) for the position angles. Retain the previous nearest-pixel positive intensity test at every one of eleven opposite pairs on every ring. Only the survey origin is available here. Record all passing middle radii without ranking. No velocity observations enter.
