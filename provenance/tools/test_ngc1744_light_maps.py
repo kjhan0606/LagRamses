@@ -88,10 +88,45 @@ class LightMapTest(unittest.TestCase):
         for name in ("harmonic","mean"):
             key = name+"_bias_mJy"
             self.assertAlmostEqual(before[key]-after[key],20.)
+        # Independently replace a wedge, recompute the full mean and moment.
+        direct = flux.copy()
+        direct[:10] = flux[10:].mean()
+        for m in (1,2,3):
+            phase = np.exp(1j*m*angles)
+            change = (direct-direct.mean())@phase - (flux-flux.mean())@phase
+            self.assertAlmostEqual(change.real,after[f"mean_m{m}_error_cos_mJy"])
+            self.assertAlmostEqual(change.imag,after[f"mean_m{m}_error_sin_mJy"])
         sparse = list(withheld_sectors(angles[:10],design[:10],flux[:10]))
         self.assertEqual(sparse[0]["status"],"rank_deficient")
         self.assertIsNone(sparse[0]["mean_bias_mJy"])
         self.assertEqual(sparse[1]["status"],"empty")
+
+    def test_angular_flux(self):
+        from ngc1744_light_maps import angular_contrast
+        phi = np.arange(16)*2*np.pi/16
+        phase = np.exp(1j*phi)
+        visible = np.arange(16) < 8
+        light = 7 + .5*np.cos(phi) - .25*np.sin(2*phi) + .75*np.cos(3*phi)
+        row = angular_contrast(phase,visible,light)
+        for m,expected in enumerate([4,-2j,6],1):
+            def part(key):
+                return complex(row[f"m{m}_{key}_cos_mJy"],row[f"m{m}_{key}_sin_mJy"])
+            self.assertAlmostEqual(part("total"),expected)
+            self.assertAlmostEqual(part("visible")+part("filled"),expected)
+        # A circular comparison uses the exact same sampled positions.
+        irregular = angular_contrast(phase[:11],visible[:11],np.ones(11))
+        self.assertFalse(any(irregular.values()))
+
+    def test_angular_fill_and_sky(self):
+        _, rows = self.run_maps()
+        _, shifted = self.run_maps(1.1)
+        for a,b in zip(rows,shifted):
+            for key in a:
+                if "_cos_" in key or "_sin_" in key:
+                    self.assertAlmostEqual(a[key],b[key])
+                    if key.startswith("mean_") and "_filled_" in key:
+                        self.assertAlmostEqual(a[key],0.)
+        self.assertTrue(any(abs(a["harmonic_m2_filled_sin_mJy"])>1e-5 for a in rows))
 
     def test_no_support(self):
         self.mask[self.r < 4] = True

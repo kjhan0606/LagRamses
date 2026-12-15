@@ -647,3 +647,27 @@ comparison tests extrapolation into angular gaps on visible parts
 of the disc. It cannot measure the unobserved flux behind actual
 masks or establish the dynamical centre. Retain both restoration
 methods for the gravity calculation. Job 1748749 predates the test.
+
+### Angular structure of the stellar mask reconstruction
+
+The P3 and HI shell tables report the real and imaginary components
+of sum[(F - mean(F)) exp(i m phi)] in mJy for m = 1, 2 and 3.
+Use the same discrete pixels for the restored ring and its circular
+counterpart. Set the phase factor to zero at the exact centre. Odd
+modes change sign under a half turn. The second mode retains its sign.
+The visible and filled terms add to the total vector. Both terms use
+the restored mean, so the visible term also depends on the fill rule.
+Mean filling gives zero direct filled contrast by construction.
+
+The withheld tables measure the change in each moment on the observed
+support alone. Replace only the test wedge and recompute the mean over
+all observed pixels in the shell. Equivalently, multiply each prediction
+error by the phase factor minus its average over the observed support
+and sum over the wedge. The signed vector retains orientation and
+accounts for irregular sampling. A zero integrated flux error can still
+change a moment. Empty and rank-deficient cases have blank errors.
+
+The two sets of moments have different pixel support. Neither measures
+an error in the unseen light or a change in acceleration. Both precede
+the nonnegative redistribution and the projection onto the gravity mesh.
+No kinematic data enter the calculation.
