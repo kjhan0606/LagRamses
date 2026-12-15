@@ -36,7 +36,7 @@ original=$base/ddo133_c1parts_1757018
 (cd "$original"; grep -Fxq DDO133_C1PARTS_COMPLETE COMPLETE; sha256sum -c --status artifacts.sha256)
 sha256sum "$original/products/summary.csv" "$prior/products/decisions.csv" >> parents.sha256
 sha256sum -c --status parents.sha256
-srun --ntasks=1 env -u LD_LIBRARY_PATH "$py" -B provenance/tools/ddo133_c1m3.py "$data" "$prior/products/decisions.csv" products "$original/products/summary.csv" --joint > summary.txt
+srun --ntasks=1 env -u LD_LIBRARY_PATH "$py" -B provenance/tools/ddo133_c1lib.py "$data" "$prior/products/decisions.csv" products "$original/products/summary.csv" --joint > summary.txt
 sha256sum -c --status parents.sha256
 sha256sum revision.txt output_policy.txt job.sbatch parents.sha256 summary.txt products/* > artifacts.sha256
 sha256sum -c --status artifacts.sha256
