@@ -15,6 +15,14 @@ def match(path, target):
     w = WCS(h).celestial
     cd = w.pixel_scale_matrix*3600
     assert np.allclose(cd, np.diag([-1.5, 1.5]))
+    k,cov = kernel(h,cd,target)
+    flux = data*abs(np.linalg.det(cd))/(1000*2*np.pi*np.sqrt(np.linalg.det(cov)))
+    convolved = fftconvolve(flux, k, mode="same")
+    assert abs(convolved.sum()/flux.sum()-1) < 1e-6
+    return w, convolved
+
+
+def kernel(h,cd,target):
     hits = re.findall(r'CLEAN BMAJ=\s*(\S+) BMIN=\s*(\S+) BPA=\s*(\S+)', str(h['HISTORY']))
     a, b, pa = map(float, hits[-1])
     t = np.deg2rad(pa)
@@ -27,7 +35,4 @@ def match(path, target):
     k = np.exp(-0.5*(xy*np.linalg.solve(kernel_cov, xy)).sum(axis=0))
     k /= k.sum()
     assert np.max(abs((xy*k) @ xy.T-kernel_cov)) < 1e-5
-    flux = data*abs(np.linalg.det(cd))/(1000*2*np.pi*np.sqrt(np.linalg.det(cov)))
-    convolved = fftconvolve(flux, k.reshape(x.shape), mode='same')
-    assert abs(convolved.sum()/flux.sum()-1) < 1e-6
-    return w, convolved
+    return k.reshape(x.shape),cov
