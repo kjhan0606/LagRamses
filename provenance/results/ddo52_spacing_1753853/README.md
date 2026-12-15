@@ -1,0 +1,9 @@
+# DDO 52 bend differences at three spacings
+
+[Figure](spacing.pdf) · [Summary in dex](spacing.csv) · [Adaptive versus halo pairs](../ddo52_amr_gap_1753760/README.md) · [Scalar controls](../ddo52_bend_controls_1753777/controls.csv) · [Angular check](../ddo52_angle_split_1753842/README.md)
+
+Grammar 1753853 reproduced the statistics of 1753830 byte for byte with revised plot margins. The ordinate is the QUMOND bend minus the indicated control, in thousandths of a dex. Blue shows the mean and range over four refinement regions. Halo panels use the nominal assignment. The red uniform curve uses the same face-based operator convention as the adaptive reconstruction and 128 azimuths per ring. The purple curve uses the alternative uniform scheme with a cell-centred field and 64 azimuths. Each column has its own vertical scale.
+
+The summary uses all nine halo assignments. Maxima in the mesh, source and scheme columns compare adjacent methods at 0.125 kpc in this order: adaptive, uniform on the same averaged density, uniform with the original map, alternate uniform. The scheme column therefore includes angular sampling. The last step compares 0.25 and 0.125 kpc adaptive results. Sign reversals count opposite signs of the two successive changes. Nonnegative counts settings where the bend difference reaches or exceeds zero at any spacing.
+
+At 0.125 kpc the adaptive QUMOND minus empirical RAR bend ranges from −0.02042 to −0.02014 dex for natural weighting and −0.01997 to −0.01908 dex for robust weighting. In all 144 paired settings, the empirical RAR lies between QUMOND and the prescribed halo in bend. The alternative uniform result differs by up to 0.00729 dex from the face-based uniform result for the empirical control, compared with less than 0.00083 dex between adaptive and density-matched uniform solutions. Assess sampling before attributing these differences to a gravity operator.
