@@ -12,7 +12,7 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 p=$base/runs/lcdm_g434_stellar_start_1752802/zoom
 root=$base/runs/g434_age_$SLURM_JOB_ID
-cmp "$0" <(git -C "$repo" show "$1:provenance/tools/lcdm_g434_age.sbatch")
+cmp "$0" <(git -C "$repo" show "$1:provenance/tools/g434_age.sbatch")
 test "$(git -C "$repo" rev-parse "$1^{commit}")" = "$1"
 (cd "$p"
  grep -Fxq G434_STELLAR_THREE_COMPLETE ../COMPLETE
