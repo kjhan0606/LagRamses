@@ -1,0 +1,6 @@
+wide False incomplete completed 7
+wide True incomplete completed 7
+{'run': 'base', 'step': 8, 'minimum': np.float64(-1.5055260786591036e-06), 'nonpositive': 43, 'retained': 43, 'target_min': np.float64(-1.5055260786591036e-06), 'changed_mesh_only': 0}
+[('outside', 0), ('interior', 0), ('xy_only', 22), ('z_only', 0), ('xy_and_z', 21)]
+{'run': 'wide', 'step': 8, 'minimum': np.float64(-1.5169672081980987e-06), 'nonpositive': 43, 'retained': 43, 'target_min': np.float64(-1.5169672081980987e-06), 'changed_mesh_only': 0}
+[('outside', 0), ('interior', 0), ('xy_only', 22), ('z_only', 0), ('xy_and_z', 21)]
