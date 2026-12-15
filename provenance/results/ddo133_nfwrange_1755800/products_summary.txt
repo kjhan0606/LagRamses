@@ -1,0 +1,8 @@
+iorio min lower 0.9562965301560671 max upper 1.5903320329942676
+1.0 grid continuous excluded open 0 1 23 0
+0.5 grid continuous excluded open 0 0 24 0
+0.25 grid continuous excluded open 0 0 24 0
+p3 min lower 0.7504227105271973 max upper 1.256337848786627
+1.0 grid continuous excluded open 2 12 12 0
+0.5 grid continuous excluded open 0 0 24 0
+0.25 grid continuous excluded open 0 0 24 0
