@@ -52,12 +52,20 @@ report = json.loads(Path("inputs/vertical.json").read_text())
 table = np.loadtxt("inputs/iorio.txt")
 gas = np.loadtxt("inputs/hi_profile_code.dat",skiprows=1)
 out = from_columns(report,table,gas,GRIDS)
-r = np.asarray(out["radius_kpc"])
-ops = [kernels(r,gas*[64.,1.],r[4:17:2],width*4040*np.pi/648000) for width in (30,60)]
+# Reproduce the parent evaluate() operators from the exact archived knots.
+# Multiplying the angular conversion factors in another order can move a
+# window boundary one ulp past a knot and change the LP basis.
+r = np.asarray(report["settings"][0]["balance"]["radius_kpc"])
+np.testing.assert_array_equal(r,table[3:24,0]*4040*np.pi/648000)
+np.testing.assert_allclose(r,out["radius_kpc"],rtol=0.,atol=1.e-12)
+scale = 4040*np.pi/648000
+ops = [kernels(r,gas*[64.,1.],r[4:17:2],width*scale) for width in (30,60)]
 mass,pressure = (np.vstack(items) for items in zip(*ops))
 for case in report["settings"]:
     item = case["balance"]
+    np.testing.assert_array_equal(r,item["radius_kpc"])
     for name,values in item["profiles"].items():
+        print(case["height_kpc"],case["box_kpc"],case["mesh"],name,flush=True)
         actual = joint_support(mass,pressure,np.asarray(values["gravity_v2"]),
                                np.asarray(values["required_dispersion2"]),table[3:24])
         for mode in ("isotropic","constant_ratio","variable_ratio"):
