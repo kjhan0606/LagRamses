@@ -27,11 +27,11 @@ from scipy.ndimage import distance_transform_edt
 dist, idx = distance_transform_edt(~valid, return_indices=True)
 with (out/"coverage.csv").open("w") as f:
     print("radius_arcsec,valid_fraction,max_hole_depth_arcsec", file=f)
-    for limit in (60,90,120,165,190,260):
+    for limit in (60,90,120,145,150,165,190,260):
         sel = radius<limit
         print(limit,valid[sel].mean(),dist[sel].max()*p,sep=",",file=f)
 assert valid[radius<150].mean()>0.95 and dist[radius<150].max()*p < 6
-sky = (radius>190) & (radius<260) & valid
+sky = (radius>145) & (radius<180) & valid
 # Fit sector medians to reduce leverage from compact sources.
 angle = np.arctan2(dy,dx)
 samples = []
@@ -43,7 +43,8 @@ assert len(samples) >= 16
 u,v,z = np.array(samples).T
 design = np.column_stack([np.ones(len(z)), u, v])
 coef = np.linalg.lstsq(design,z,rcond=None)[0]
-backgrounds = dict(flat=np.median(z), plane=coef[0]+dx*coef[1]+dy*coef[2])
+backgrounds = dict(flat=np.median(z), plane=coef[0]+dx*coef[1]+dy*coef[2],
+                   inner=np.median(im[valid & (radius>130) & (radius<145)]))
 np.savetxt(out/'sky.csv', samples, delimiter=',', header='dx,dy,MJy_sr',comments='')
 im = im[tuple(idx)].astype(float)
 rows = []
@@ -51,7 +52,7 @@ for size in (7,15):
     smooth = gaussian_filter(median_filter(im,size=size), 3/p)
     for bg, model in backgrounds.items():
         image = smooth-model
-        for aperture in (60,90,120):
+        for aperture in (60,90,100):
             # Fixed offsets for opposite pairs around each candidate.
             b,a = np.mgrid[-aperture:aperture+1:3,-aperture:aperture+1:3]
             sel = a*a+b*b <= aperture**2
@@ -60,11 +61,11 @@ for size in (7,15):
             def asym(d):
                 values = map_coordinates(image, offsets+(origin+d/p)[::-1,None], order=1)
                 return np.mean(abs(values-values[::-1]))
-            trials = [minimize(asym, start, method='Powell', bounds=[(-30,30)]*2,
+            trials = [minimize(asym, start, method='Powell', bounds=[(-22,22)]*2,
                                options={'xtol':0.01}) for start in (xy-origin)*p]
             assert all(t.success for t in trials)
             best = min(trials,key=lambda t:t.fun)
-            assert abs(best.x).max() < 29.95
+            assert abs(best.x).max() < 21.95
             inside = radius <= aperture
             weights = image[inside]
             assert weights.sum()>0
