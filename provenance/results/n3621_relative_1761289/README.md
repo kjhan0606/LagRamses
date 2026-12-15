@@ -1,0 +1,7 @@
+# NGC 3621 centre subtraction
+
+Grammar 1761289 at c649ee1b reproduced the [first screen](../n3621_1761264/README.md) gas fields exactly. Subtract the acceleration at the chosen centre from each acceleration vector before projecting inwards. The axisymmetric stellar component has zero central field by construction. Each field centre in fields.npz stores the negative gas acceleration vector in m/s². For each triple, fitting an arbitrary uniform acceleration before or after subtraction gives the same optimal mismatch to within 1e-6 dex.
+
+The columns in [summary.txt](summary.txt) give grid spacing, middle radius and the counts passing 0.05 dex for raw, freely fitted and centre-subtracted accelerations respectively. Each row has 96 sensitivity cases. On the 4 arcsec grid only one raw case passes among all five triples. At 312, 616 and 920 arcsec all 96 pass after unconstrained optimization, but [the centre-subtracted range](limits.csv) is 0.09472–0.16479 dex. The minimum on the 8 arcsec grid is 0.09464 dex. No centre-subtracted case passes on either grid.
+
+The two frames represent distinct assumptions. A central test particle need not follow the actual extended galaxy centre. Axisymmetric stellar light removes any central pull from asymmetric stellar structure. The large inclination, gas smoothing, stellar truncation and missing molecular gas further limit the interpretation. Retain this as a sensitivity test. It cannot support a prospective gravity comparison or exclude a gravity law. Keep observed velocities sealed.
