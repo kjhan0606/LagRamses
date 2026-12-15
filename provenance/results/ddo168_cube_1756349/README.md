@@ -1,0 +1,7 @@
+# DDO 168 spectral window test
+
+Grammar 1756349 at 8601aa6 used the 103-channel [LITTLE THINGS cubes](https://things.cv.nrao.edu/littlethings/ddo168/HI/) DDO168_NA_ICL001.FITS and DDO168_R_ICL001.FITS. [Hashes](../ddo168_cubes/files.sha256) identify the local copies. Each channel is smoothed to 13.5 arcsec. Both spectral WCS grids agree. Noise scales are median absolute deviations divided by 0.67449 in channels beyond ±100 km/s around 192 km/s. A joint peak uses the mean of both noise-scaled spectra smoothed by one channel within ±85 km/s.
+
+At each position we take the signed flux centroid over 7, 15 or 25 channels centred on this peak. Sampling is about 2.58 km/s per channel. We require the shared published mask, peak channel above three noise units in both maps, positive total flux and centroids within 10 km/s of the peak for all windows and both reductions. These are selection rules, not detection significances. The same rotation fits as the [moment-map comparison](../ddo168_matched_1756313/README.md) use this restricted footprint.
+
+At 63 degrees each ring retains at least 88.8% of the common pixels with all 36 angular bins represented. The raw natural minus robust bend ranges from −0.00114 to −0.00061 dex at seven channels and −0.00144 to +0.00073 dex at 25. The absolute bend depends on window width. These are kinematic bends before pressure correction. Shared centring can induce agreement, so compare independent peak selection on identical pixels. No spectral component has been assigned to circular motion.
