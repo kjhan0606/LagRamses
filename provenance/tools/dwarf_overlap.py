@@ -68,7 +68,7 @@ def order(matrix,g):
     return sorted(pairs,key=lambda t:(-t[0],t[1]))
 
 
-def matches(matrix,source,target,source_profiles,target_profiles):
+def matches(matrix,source,target,source_profiles,target_profiles,coarse_floor=0.):
     reverse = matrix.T.tocsr()
     for g in source:
         total = int(matrix.getrow(g).sum())
@@ -83,13 +83,31 @@ def matches(matrix,source,target,source_profiles,target_profiles):
         m = float(source_profiles[g]['m200c_msun'])
         partner = target_profiles.get(h,{})
         measured = partner.get('status')=='measured_but_provisional'
+        both = bool(n*2>total and n*2>other)
+        eligible = partner.get('n200c_500_particle_flag')=='True'
+        if m<coarse_floor:
+            status = 'below_coarse_mass_floor'
+        elif h is None:
+            status = 'unassigned'
+        elif not measured:
+            status = 'unmeasured_partner'
+        elif not eligible:
+            status = 'underresolved_partner'
+        elif not mutual or not both:
+            status = 'ambiguous_membership'
+        else:
+            status = 'check_both_centers'
         yield dict(group_id=g,match=h,shared=n,total=total,other_total=other,
+                   status=status,material_link=mutual and both,
+                   other_unassigned=int(reverse[h,-1])/other if other else None,
+                   other_runner_up=(back[1][0] if len(back)>1 else 0)/other if other else None,
+                   other_distinct=len(back),
                    recovered=n/total,purity=n/other if other else None,
                    runner_up=second/total,unassigned=int(matrix[g,-1])/total,
                    distinct=len(ranked),tied=tie,mutual=mutual,
-                   both_majorities=bool(n*2>total and n*2>other),
+                   both_majorities=both,
                    also_ranked=h in target,partner_measured=measured,
-                   partner_eligible=partner.get('n200c_500_particle_flag')=='True',
+                   partner_eligible=eligible,
                    m200c=m,partner_over_source=float(partner['m200c_msun'])/m if measured else None)
 
 
@@ -109,6 +127,7 @@ def regression(labels,counts,targets,profiles,out):
     for row in recovered:
         assert row['mutual'] and row['both_majorities'] and row['recovered']==row['purity']==1.
         assert row['match']==len(counts)-1-row['group_id'] and row['partner_over_source']==1.
+    assert all(r['status']=='check_both_centers' for r in recovered)
     write(out/'synthetic_identity.csv',recovered)
     # Fixed split, merger, unassigned and tie cases.
     test = coo_matrix(np.array([[6,2,0,0],[7,0,0,1],[0,4,4,0],[0,0,0,8]])).tocsr()
@@ -117,6 +136,9 @@ def regression(labels,counts,targets,profiles,out):
     assert not a['mutual'] and a['runner_up']==.25 and a['purity']==6/13
     assert b['mutual'] and b['both_majorities'] and b['unassigned']==.125
     assert c['tied'] and not c['mutual'] and not c['both_majorities']
+    assert b['other_runner_up']==6/13 and b['status']=='unmeasured_partner'
+    hidden = list(matches(test,range(3),set(),refs,{},2.))
+    assert all(r['status']=='below_coarse_mass_floor' for r in hidden)
     # Registration sensitivity of real L8 HOP patches, without inferring evolution.
     shift_rows = []
     for axis,name in enumerate(('z','y','x')):
@@ -138,11 +160,15 @@ def main(old,new,mapping,out):
         regression(labels,counts,targets,profiles,out)
         return
     ids2,tags2,counts2,targets2,profiles2 = load(new,512)
+    coarse_mass = json.loads((old/'products/summary.json').read_text())['particle_mass_msun']
+    fine_mass = json.loads((new/'products/summary.json').read_text())['particle_mass_msun']
+    np.testing.assert_allclose(coarse_mass,8*fine_mass,rtol=1e-8)
+    print('500-particle coarse mass floor',500*coarse_mass)
     joint = overlap(labels,ids2,tags2,counts,counts2)
     for direction,mat,src,dst,p1,p2 in (
             ('coarse',joint,targets,targets2,profiles,profiles2),
             ('fine',joint.T.tocsr(),targets2,targets,profiles2,profiles)):
-        result = list(matches(mat,src,set(dst),p1,p2))
+        result = list(matches(mat,src,set(dst),p1,p2,500*coarse_mass))
         if result:
             write(out/(direction+'.csv'),result)
         print(direction,'unique ranked, mutual largest, both majorities, also ranked',

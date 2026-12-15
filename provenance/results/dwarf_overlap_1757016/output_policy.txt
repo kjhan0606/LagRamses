@@ -1,0 +1,1 @@
+Read archived halo labels and indices only. No dumps or backups. mode=replay free_bytes=191888552361984

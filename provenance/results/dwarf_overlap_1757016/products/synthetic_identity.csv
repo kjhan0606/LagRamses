@@ -1,0 +1,13 @@
+group_id,match,shared,total,other_total,recovered,purity,runner_up,unassigned,distinct,tied,mutual,both_majorities,also_ranked,partner_measured,partner_eligible,m200c,partner_over_source
+886,6614,5888,5888,5888,1.0,1.0,0.0,0.0,1,False,True,True,True,True,True,61632176032.048164,1.0
+894,6606,5824,5824,5824,1.0,1.0,0.0,0.0,1,False,True,True,True,True,True,60591390788.931274,1.0
+904,6596,5736,5736,5736,1.0,1.0,0.0,0.0,1,False,True,True,True,True,True,61204106693.64387,1.0
+934,6566,5536,5536,5536,1.0,1.0,0.0,0.0,1,False,True,True,True,True,True,60659391958.55941,1.0
+949,6551,5424,5424,5424,1.0,1.0,0.0,0.0,1,False,True,True,True,True,True,61090954892.433975,1.0
+956,6544,5392,5392,5392,1.0,1.0,0.0,0.0,1,False,True,True,True,True,True,61285234912.84184,1.0
+973,6527,5184,5184,5184,1.0,1.0,0.0,0.0,1,False,True,True,True,True,True,60727493892.57742,1.0
+1002,6498,5048,5048,5048,1.0,1.0,0.0,0.0,1,False,True,True,True,True,True,61691054876.616425,1.0
+1004,6496,5016,5016,5016,1.0,1.0,0.0,0.0,1,False,True,True,True,True,True,61602575742.89716,1.0
+1036,6464,4856,4856,4856,1.0,1.0,0.0,0.0,1,False,True,True,True,True,True,61097923905.784096,1.0
+1059,6441,4776,4776,4776,1.0,1.0,0.0,0.0,1,False,True,True,True,True,True,61715707630.01082,1.0
+1103,6397,4592,4592,4592,1.0,1.0,0.0,0.0,1,False,True,True,True,True,True,61139675259.03613,1.0

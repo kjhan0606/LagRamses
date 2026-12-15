@@ -1,0 +1,4 @@
+x retained after one L8 cell shift (min, median, max) 0.7353407290015848 0.7801765328787644 0.8171334431630972
+y retained after one L8 cell shift (min, median, max) 0.6703296703296703 0.7689530942281473 0.828665568369028
+z retained after one L8 cell shift (min, median, max) 0.716323296354992 0.777865356083086 0.8484320557491289
+Verified all synthetic octets, group totals, split, merge, tie and unassigned cases
