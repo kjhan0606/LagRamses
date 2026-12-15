@@ -1,0 +1,157 @@
+[
+  {
+    "level": 8,
+    "apertures": [
+      {
+        "r200": 1,
+        "parents": 1336,
+        "min_layers": 1,
+        "touching": 0,
+        "below_four": 404
+      },
+      {
+        "r200": 2,
+        "parents": 1907,
+        "min_layers": 0,
+        "touching": 1,
+        "below_four": 748
+      },
+      {
+        "r200": 3,
+        "parents": 2196,
+        "min_layers": 0,
+        "touching": 2,
+        "below_four": 918
+      }
+    ],
+    "nearest_incomplete_r200": 4.671523618835845,
+    "edge_r200": [
+      1.7067669595157098,
+      2.9226047724221496
+    ]
+  },
+  {
+    "level": 9,
+    "apertures": [
+      {
+        "r200": 1,
+        "parents": 1336,
+        "min_layers": 1,
+        "touching": 0,
+        "below_four": 89
+      },
+      {
+        "r200": 2,
+        "parents": 1907,
+        "min_layers": 0,
+        "touching": 1,
+        "below_four": 172
+      },
+      {
+        "r200": 3,
+        "parents": 2196,
+        "min_layers": 0,
+        "touching": 2,
+        "below_four": 226
+      }
+    ],
+    "nearest_incomplete_r200": 3.173649368979164,
+    "edge_r200": [
+      1.7067669595157098,
+      2.9226047724221496
+    ]
+  },
+  {
+    "level": 10,
+    "apertures": [
+      {
+        "r200": 1,
+        "parents": 1336,
+        "min_layers": 1,
+        "touching": 0,
+        "below_four": 10
+      },
+      {
+        "r200": 2,
+        "parents": 1907,
+        "min_layers": 0,
+        "touching": 1,
+        "below_four": 21
+      },
+      {
+        "r200": 3,
+        "parents": 2196,
+        "min_layers": 0,
+        "touching": 2,
+        "below_four": 41
+      }
+    ],
+    "nearest_incomplete_r200": 3.173649368979164,
+    "edge_r200": [
+      1.7067669595157098,
+      2.9226047724221496
+    ]
+  },
+  {
+    "level": 11,
+    "apertures": [
+      {
+        "r200": 1,
+        "parents": 1336,
+        "min_layers": 2,
+        "touching": 0,
+        "below_four": 2
+      },
+      {
+        "r200": 2,
+        "parents": 1907,
+        "min_layers": 0,
+        "touching": 1,
+        "below_four": 5
+      },
+      {
+        "r200": 3,
+        "parents": 2196,
+        "min_layers": 0,
+        "touching": 2,
+        "below_four": 12
+      }
+    ],
+    "nearest_incomplete_r200": 3.173649368979164,
+    "edge_r200": [
+      1.7067669595157098,
+      2.9226047724221496
+    ]
+  },
+  {
+    "level": 12,
+    "apertures": [
+      {
+        "r200": 1,
+        "parents": 1336,
+        "min_layers": 4,
+        "touching": 0,
+        "below_four": 0
+      },
+      {
+        "r200": 2,
+        "parents": 1907,
+        "min_layers": 0,
+        "touching": 1,
+        "below_four": 1
+      },
+      {
+        "r200": 3,
+        "parents": 2196,
+        "min_layers": 0,
+        "touching": 2,
+        "below_four": 4
+      }
+    ],
+    "nearest_incomplete_r200": 3.173649368979164,
+    "edge_r200": [
+      1.7067669595157098,
+      2.9226047724221496
+    ]
+  }
+]
