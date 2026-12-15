@@ -26,6 +26,14 @@ def envelope(values):
                 same_nonzero_sign=bool(lo > 1.e-13 or hi < -1.e-13))
 
 
+def ringwise_range(left, right, weights):
+    """Exact extrema if each radius and field can choose either mesh."""
+    terms = weights[:, None, None] * (left[:, :, None] - right[:, None, :])
+    lo = float(terms.min(axis=(1, 2)).sum())
+    hi = float(terms.max(axis=(1, 2)).sum())
+    return dict(minimum_dex=lo, maximum_dex=hi, same_nonzero_sign=lo > 1.e-13 or hi < -1.e-13)
+
+
 def residuals(forces, weights):
     # Each matrix is (radius, resolution). Keep a single mesh across
     # each radial window, but vary the baryon and total meshes independently.
@@ -36,13 +44,33 @@ def residuals(forces, weights):
         result[model] = envelope({
             f"{s}_bar_{b}": float(weights @ (total[:, i] - reference[:, j]))
             for i, s in enumerate(SCALES) for j, b in enumerate(SCALES)})
+        result[model]["ringwise"] = ringwise_range(total, reference, weights)
     # Shared reference cancels exactly. Varying it separately for the two
     # models would invent an extra error in their difference.
     q, h = (np.log10(forces[m]) for m in MODELS)
     result["qumond_minus_halo"] = envelope({
         f"{s}_{t}": float(weights @ (q[:, i] - h[:, j]))
         for i, s in enumerate(SCALES) for j, t in enumerate(SCALES)})
+    result["qumond_minus_halo"]["ringwise"] = ringwise_range(q, h, weights)
     return result
+
+
+def sampling_flags(row):
+    """Keep missing leaf information distinct from measured radial overlap."""
+    issues = []
+    if row["status"] != "measured":
+        issues.append("nonpositive_inward_force")
+    if not row["all_max_widths_decreased"]:
+        issues.append("width_not_reduced")
+    if row["touches_center_leaf"]:
+        issues.append("center_overlap")
+    for model, levels in row["radial_support"].items():
+        for level, data in levels.items():
+            disjoint = data.get("disjoint_rings") if data else None
+            if disjoint is not True:
+                reason = "radial_overlap" if disjoint is False else "unknown_support"
+                issues.append(f"{model}_{level}_{reason}")
+    return issues
 
 
 def compare(baryon, qumond, halo):
@@ -93,6 +121,7 @@ def compare(baryon, qumond, halo):
                       if r["height_kpc"] == 0.} for name, change in changes.items()}
     for row, check in zip(contrasts, direct, strict=True):
         row["radial_support"] = {m: data[tuple(row["radii_kpc"])] for m, data in support.items()}
+        row["sampling_issues"] = sampling_flags(row)
         if row["status"] == "measured":
             for key, value in row["residuals"]["qumond_minus_halo"]["dex"].items():
                 np.testing.assert_allclose(value, check["primary_minus_control"][key+"_dex"],

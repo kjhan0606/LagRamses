@@ -2583,3 +2583,33 @@ For comparisons across dark components use only matches common to all
 four grids and check the input radii. The sign flag includes a roundoff
 allowance. Neither a common sign nor a small interaction rules out a
 shared bias or a large shift with one numerical parameter alone.
+
+## Resolution sensitivity of a matched-source bend
+
+[Matched RAR comparison](tools/rar_zoom_matched_rar.py) takes coarse
+and fine force reports for each of the baryon, QUMOND and halo solves.
+Use a shared prescribed baryon map and sampling frame. For each
+midplane bend, inspect sampling_issues before reading the sign.
+The report lists nonpositive forces, failure to shrink the maximum
+leaf width, central overlap, and radial leaf reuse or unknown leaf
+support by model and mesh. An empty list says nothing about the
+evolved fine-particle count or the accuracy of the force solver.
+
+The original four combinations keep one mesh per field throughout
+a triplet. The nested ringwise interval allows each of the two fields
+to take either measured endpoint independently at every radius.
+Sum the minimum and maximum signed contributions separately over
+the three radii. These extrema reproduce all 64 choices without
+constructing hybrid snapshots. Use the empirical reference for a
+single model residual. Cancel the shared baryonic reference before
+forming the QUMOND minus halo interval.
+
+In the [synthetic example](../tests/test_zoom_matched_rar.py) a
+uniform 0.05 dex shift of the coarse QUMOND acceleration cancels
+in the bend. The coherent mesh comparisons retain +0.03 dex.
+The ringwise interval spans −0.02 to +0.08 dex because it also
+allows nonuniform shifts. This deliberately breaks spatial
+coherence. A sign change diagnoses sensitivity to that assumption.
+It does not demonstrate a physical sign reversal. Neither interval
+bounds the continuum error, and neither replaces independent
+evolution at higher mass and spatial resolution.

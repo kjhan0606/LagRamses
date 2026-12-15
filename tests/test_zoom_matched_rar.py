@@ -33,6 +33,31 @@ class Matched(unittest.TestCase):
             self.assertFalse(row["residuals"]["halo"]["same_nonzero_sign"])
             self.assertAlmostEqual(row["residuals"]["qumond_minus_halo"]["maximum_dex"], .03)
 
+    def test_coherent_normalization_can_hide_local_sensitivity(self):
+        pairs = cases()
+        for ring in pairs["qumond"][0]["rings"]:
+            ring["inward_force_median_m_s2"] *= 10**.05
+        row = compare(**pairs)["contrasts"][0]
+        self.assertEqual(len(row["sampling_issues"]), 6)
+        self.assertIn("halo_fine_unknown_support", row["sampling_issues"])
+        gap = row["residuals"]["qumond_minus_halo"]
+        self.assertTrue(gap["same_nonzero_sign"])
+        self.assertFalse(gap["ringwise"]["same_nonzero_sign"])
+        self.assertAlmostEqual(gap["ringwise"]["minimum_dex"], -.02)
+        self.assertAlmostEqual(gap["ringwise"]["maximum_dex"], .08)
+
+    def test_independent_endpoint_enumeration(self):
+        from itertools import product
+        from rar_zoom_matched_rar import ringwise_range
+        rng = np.random.default_rng(234)
+        x, y = rng.normal(size=(2, 3, 2))
+        w = np.array([-.31, 1., -.69])
+        result = ringwise_range(x, y, w)
+        values = [sum(w[j]*(x[j, bits[j]]-y[j, bits[j+3]]) for j in range(3))
+                  for bits in product(range(2), repeat=6)]
+        self.assertAlmostEqual(result["minimum_dex"], min(values))
+        self.assertAlmostEqual(result["maximum_dex"], max(values))
+
     def test_shared_baryon_uncertainty_cancels(self):
         pairs = cases()
         pairs["baryon"][0]["rings"][2]["inward_force_median_m_s2"] *= 2
@@ -43,6 +68,8 @@ class Matched(unittest.TestCase):
         gap = row["residuals"]["qumond_minus_halo"]
         self.assertAlmostEqual(gap["minimum_dex"], .03)
         self.assertAlmostEqual(gap["maximum_dex"], .03)
+        self.assertAlmostEqual(gap["ringwise"]["minimum_dex"], .03)
+        self.assertIn("center_overlap", row["sampling_issues"])
 
     def test_unsupported_windows_retain_signed_forces(self):
         pairs = cases()
@@ -86,6 +113,7 @@ class Matched(unittest.TestCase):
         for model in ("baryon", "qumond", "halo"):
             for scale in ("coarse", "fine"):
                 self.assertTrue(contrast["radial_support"][model][scale]["disjoint_rings"])
+        self.assertEqual(contrast["sampling_issues"], [])
         self.assertTrue(contrast["all_max_widths_decreased"])
         self.assertFalse(contrast["touches_center_leaf"])
         self.assertAlmostEqual(contrast["residuals"]["qumond_minus_halo"]["dex"]["fine_fine"], 0.)
