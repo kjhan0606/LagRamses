@@ -101,7 +101,7 @@ def regression(labels,counts,targets,profiles,out):
     for i,j,k in np.ndindex(2,2,2):
         fine[i::2,j::2,k::2] = np.where(cube<0,-1,len(counts)-1-cube)
     ids = np.arange(512**3,0,-1,dtype=np.int32)
-    joint = overlap(labels,ids,fine.ravel()[::-1],counts,counts[::-1])
+    joint = overlap(labels,ids,fine.ravel()[::-1],counts,8*counts[::-1])
     assert joint.nnz==int(np.count_nonzero(counts))+1
     lookup = {len(counts)-1-g:p for g,p in profiles.items()}
     recovered = list(matches(joint,targets,set(lookup),profiles,lookup))
