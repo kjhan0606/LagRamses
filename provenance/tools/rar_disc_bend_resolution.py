@@ -50,7 +50,15 @@ with open("bends.csv","x") as stream:
         span=float(r[h]-r[0])
         for j,y,z in zip(i,u[-1],v[-1]):
             writer.writerow([span,r[j],y,z,z-y])
-        result["bends"].append(dict(half_span_kpc=span,centres=len(i),
+        # Fix the central radii to remove edge attrition as span grows.
+        keep=(i>=8)&(i<len(x)-8)
+        if keep.sum()!=16:
+            raise ValueError("Wrong common radial support")
+        delta=v[-1,keep]-u[-1,keep]
+        common=dict(centres=int(keep.sum()),first_kpc=float(r[i[keep][0]]),last_kpc=float(r[i[keep][-1]]),
+                    shift_over_contrast=rms(delta)/rms(v[-1,keep]),
+                    sign_reversals=int(np.sum(u[-1,keep]*v[-1,keep]<0)))
+        result["bends"].append(dict(half_span_kpc=span,centres=len(i),common=common,
             high_rms_dex=dict(zip(labels,map(rms,v))),shift_rms_dex=dict(zip(labels,map(rms,v-u))),
             shift_over_contrast=rms(v[-1]-u[-1])/rms(v[-1]),
             contrast_sign_reversals=int(np.sum(u[-1]*v[-1]<0))))
