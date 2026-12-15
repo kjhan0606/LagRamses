@@ -1,0 +1,7 @@
+replayed 4608
+bend passed 0 correct [12, 11, 8, 10, 116, 13, 6, 3] AUC [np.float64(0.606), np.float64(0.581), np.float64(0.561), np.float64(0.845), np.float64(0.774), np.float64(0.711)]
+shape passed 0 correct [39, 22, 59, 24, 109, 26, 8, 14] AUC [np.float64(0.784), np.float64(0.882), np.float64(0.774), np.float64(0.916), np.float64(0.822), np.float64(0.814)]
+full passed 1 correct [129, 45, 146, 135, 550, 36, 55, 6] AUC [np.float64(0.878), np.float64(0.938), np.float64(0.865), np.float64(0.999), np.float64(0.998), np.float64(0.961)]
+trend passed 1 correct [182, 107, 367, 243, 546, 91, 42, 15] AUC [np.float64(0.82), np.float64(0.925), np.float64(0.859), np.float64(0.999), np.float64(0.996), np.float64(0.939)]
+level passed 1 correct [72, 359, 230, 196, 470, 319, 310, 24] AUC [np.float64(0.823), np.float64(0.608), np.float64(0.575), np.float64(0.999), np.float64(0.999), np.float64(0.964)]
+slope passed 0 correct [20, 246, 343, 198, 25, 264, 44, 34] AUC [np.float64(0.865), np.float64(0.938), np.float64(0.8), np.float64(0.907), np.float64(0.607), np.float64(0.563)]
