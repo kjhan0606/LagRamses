@@ -73,7 +73,7 @@ def project(src,box,n):
     np.testing.assert_allclose(result.sum(),mass.sum(),rtol=1e-11)
     return result
 
-def fields(s,g,box,n):
+def fields(s,g,box,n,*,return_planes=False):
     length = box*KPC_CM
     mass = UNIT_DENSITY*length**3/MSUN_G
     rho = np.zeros((n,n,n))
@@ -87,6 +87,9 @@ def fields(s,g,box,n):
     radii = R.ravel()*SCALE
     gn,gq = discrete_reference(rho,1/n,A0_CGS*UNITS_TIME_S**2/length)
     geometry = dict(unit_length_cm=length)
+    if return_planes:
+        from ngc1744_forces import midplane
+        return midplane(gn,geometry),midplane(gq,geometry)
     b,c = sample(gn,radii,geometry)
     q,d = sample(gq,radii,geometry)
     h = dm_v2(radii,*halo_parameters(s.sum(),0.,0.))*1e6/(radii*M_PER_KPC)
