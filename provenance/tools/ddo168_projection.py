@@ -14,14 +14,15 @@ r = np.array([1.24,2.06,2.89])
 w = np.array([r[1]-r[2],r[2]-r[0],r[0]-r[1]])/(r[2]-r[0])
 assert np.allclose([sum(w),w@r],[0,0])
 with (data/'SPARC_Lelli2016c.mrt').open() as stream:
-    inc0, = [float(line[26:30]) for line in stream if line[:11].strip()=='DDO168']
-assert inc0 == 63.
+    meta, = [line[:41].split() for line in stream if line[:11].strip()=='DDO168']
+assert meta[:7] == ["DDO168","10","4.25","0.21","2","63.0","6.0"]
+inc0 = float(meta[5])
 with (data/'MassModels_Lelli2016c.mrt').open() as stream:
     errors = [(float(line[19:25]),float(line[33:38])) for line in stream
               if line[:11].strip()=='DDO168' and float(line[19:25]) in r]
 rr, sigma = np.array(sorted(errors)).T
 np.testing.assert_array_equal(rr,r)
-assert np.all(sigma>0)
+np.testing.assert_array_equal(sigma,[1.50,1.10,1.70])
 los_sigma = sigma*np.sin(np.deg2rad(inc0))
 
 
