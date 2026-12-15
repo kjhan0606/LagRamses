@@ -32,7 +32,7 @@ def response(r,beam,scale,n,nt,h):
     return grid,op.reshape(33,-1)
 
 
-def design(grid,op,r,scale,width,spread):
+def design(grid,op,r,scale,width,spread,knots=24):
     spacing=np.median(np.diff(r.reshape(2,3),axis=1))
     x=np.log10(r).reshape(2,3)
     left,right=np.diff(x,axis=1).T
@@ -44,7 +44,7 @@ def design(grid,op,r,scale,width,spread):
     target*=np.minimum(grid/.2,1)
     signal=(op[:,:len(grid)]@target).reshape(11,3)
     # Regular near the origin, with no singular homogeneous term.
-    nodes=np.linspace(r[0]-spacing,r[-1]+spacing,24)
+    nodes=np.linspace(r[0]-spacing,r[-1]+spacing,knots)
     R=grid[:,None]
     s=spacing*spread
     U=R/nodes*np.exp(-.5*((R-nodes)/s)**2)
