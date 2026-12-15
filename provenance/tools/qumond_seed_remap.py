@@ -3,6 +3,7 @@ import numpy as np
 from check_qumond_cosmo_step import records
 from check_qumond_regrid_step import force_change
 from rar_native_particles import epoch
+from qumond_remap_stages import stage_change
 from rar_amr_remap_inventory import compare, read_leaf_table
 
 
@@ -53,7 +54,10 @@ def audit_remap(run, text, times, scales):
                                            rtol=1e-12,atol=0)
                 fields.append(dict(zip(keys,leaves[:,10:13]*width[:,None]**3)))
             np.testing.assert_array_equal(*rosters)
+            force = force_change(*fields)
+            gravity = [run/f"composite_epoch_{j:05d}_leaf.tsv" for j in (idx,idx+1)]
+            stages = stage_change(gravity,[k,t,scales[k]],force["all"]["rms_change_over_before"])
             changes.append(dict(step=k,created=int(created),removed=int(destroyed),stars=len(stars),
-                                max_relative_gas_change=max(errors),force=force_change(*fields)))
+                                max_relative_gas_change=max(errors),force=force,stages=stages))
         idx += count
     return changes
