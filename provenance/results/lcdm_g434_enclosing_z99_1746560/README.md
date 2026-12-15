@@ -945,3 +945,33 @@ measures sensitivity to the included particles. A converged estimate
 of the discretization error requires matched higher resolution runs
 and a cutout size check. Sources outside the cube and their earlier
 influence on the disc cannot be reconstructed by subtraction.
+
+### Gas contributions to a measured RAR bend
+
+For a midplane triplet with consistent rotation sign and positive
+density-weighted inward gravity, gas_budget separates the difference
+between the streaming and gravitational log-acceleration bends.
+The same subtraction applies to RAR residuals at fixed baryonic
+acceleration because the empirical reference cancels ring by ring.
+
+Use the definitions of G, U and S above. The squared-speed difference
+G minus U equals the sum of azimuthal variance, thermal support,
+radial and vertical transport, and the unclosed remainder G minus S.
+For each term X use the following signed contribution per ring in dex.
+
+    -X [ln(G) - ln(U)] / [(G - U) ln(10)]
+
+At equality the expression becomes -X / [U ln(10)]. This prescription
+integrates the logarithmic derivative along a straight path with all
+terms added together. The sum is exact, including cancellation between
+terms. The split is a convention, not a causal intervention. Apply
+the original signed triplet weights to each contribution before
+comparing with streaming_minus_gravity_dex. Missing spatial derivatives
+leave the split unavailable. No sign is assigned to a missing term.
+
+When all three azimuthal median forces are positive, add the separate
+weighted_minus_median_dex to recover streaming_minus_median_dex.
+The sampling change can cancel a physical support term. Neither
+statistic models beam averaging or emission weighting. Inspect the
+existing radial and vertical stencil diagnostics for shared leaves.
+No additional snapshot is required.

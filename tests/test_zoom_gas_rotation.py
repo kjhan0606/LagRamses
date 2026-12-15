@@ -71,6 +71,12 @@ class Rotation(unittest.TestCase):
         bends = gas_bends(rings)
         self.assertEqual(bends[0]["spatial_status"], "missing_gradient")
         self.assertAlmostEqual(bends[1]["spatial_minus_gravity_dex"], 0.)
+        self.assertEqual(bends[0]["gas_budget"]["status"], "missing_terms")
+        budget = bends[1]["gas_budget"]
+        self.assertEqual(budget["status"],"measured")
+        self.assertAlmostEqual(sum(budget["contributions_dex"].values()),bends[1]["streaming_minus_gravity_dex"])
+        self.assertAlmostEqual(budget["contributions_dex"]["unclosed"],0.)
+        self.assertNotEqual(budget["contributions_dex"]["vertical_flux"],0.)
         self.assertGreater(abs(bends[1]["streaming_minus_gravity_dex"]), 1.e-4)
         rings[2]["gas"]["spatial_balance_v2_km2_s2"] = -1.
         self.assertEqual(gas_bends(rings)[1]["spatial_status"], "nonpositive_balance")
@@ -127,3 +133,25 @@ class Rotation(unittest.TestCase):
         self.assertAlmostEqual(row["streaming_minus_gravity_dex"], 2*np.log10(.9))
         rows[1]["gas"]["mean_vphi_km_s"] = 9.
         self.assertEqual(gas_bends(rows)[0]["status"], "zero_or_reversing_rotation")
+
+    def test_signed_support_and_sampling(self):
+        from rar_zoom_gas_rotation import gas_bends
+        rows = []
+        for r,g in zip((1.,2.,4.),(100.,400.,100.)):
+            gas = dict(gravity_v2_km2_s2=g, mean_vphi_km_s=-10.,variance_vphi_km2_s2=5.,
+                       thermal_support_km2_s2=30.,radial_flux_term_km2_s2=-35.,
+                       vertical_flux_term_km2_s2=0.,gravity_minus_spatial_balance_km2_s2=g-100.)
+            rows.append(dict(height_physical_kpc=0.,radius_physical_kpc=r,gas=gas,azimuths_in_center_leaf=0,
+                             inward_force_median_m_s2=100.e6/(M_PER_KPC*r)))
+        report = gas_bends(rows)[0]["gas_budget"]
+        self.assertAlmostEqual(report["ring_contributions_dex"]["thermal"][0],-.3/np.log(10))
+        self.assertAlmostEqual(report["ring_contributions_dex"]["thermal"][1],-.1*np.log10(4))
+        self.assertAlmostEqual(report["contributions_dex"]["unclosed"],-np.log10(4))
+        self.assertAlmostEqual(report["weighted_minus_median_dex"],np.log10(4))
+        self.assertAlmostEqual(report["streaming_minus_median_dex"],0.)
+        json.dumps(report,allow_nan=False)
+        rows[0]["inward_force_median_m_s2"] = -1.
+        self.assertNotIn("streaming_minus_median_dex",gas_bends(rows)[0]["gas_budget"])
+        rows[0]["gas"]["radial_flux_term_km2_s2"] += 1.
+        with self.assertRaisesRegex(ValueError,"do not close"):
+            gas_bends(rows)

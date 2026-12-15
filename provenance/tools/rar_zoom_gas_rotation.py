@@ -105,6 +105,51 @@ def gas_rings(gas, velocity_unit_kms, systemic_kms, radii, radial, tangent, norm
     return result
 
 
+def bend_budget(rings, weights):
+    """Signed streaming minus gravitational bend at fixed radii and baryon reference."""
+    keys = ("variance_vphi_km2_s2", "thermal_support_km2_s2", "radial_flux_term_km2_s2",
+            "vertical_flux_term_km2_s2", "gravity_minus_spatial_balance_km2_s2")
+    labels = ("azimuthal_variance", "thermal", "radial_flux", "vertical_flux", "unclosed")
+    gas = [row["gas"] for row in rings]
+    if any(row.get(key) is None for row in gas for key in keys):
+        return dict(status="missing_terms")
+    terms = np.array([[row[key] for row in gas] for key in keys], float)
+    u = np.array([row["mean_vphi_km_s"]**2 for row in gas], float)
+    g = np.array([row["gravity_v2_km2_s2"] for row in gas], float)
+    w = np.asarray(weights, float)
+    if (w.shape != g.shape or not np.isfinite([u,g,w]).all() or not np.isfinite(terms).all()
+            or np.any(np.minimum(g,u) <= 0)):
+        raise ValueError("Invalid ring budget")
+    # g-u is the sum of signed support and unclosed terms in squared-speed units.
+    allowance = 128*np.finfo(float).eps*(g+u+np.sum(abs(terms),axis=0))
+    if np.any(abs(terms.sum(axis=0)-(g-u)) > allowance):
+        raise ValueError("Gas momentum terms do not close")
+    # All terms follow the same straight path between u and g. Use the
+    # analytic derivative at equality, including exact cancellations.
+    diff = g-u
+    close = abs(diff) <= .5*u
+    slope = 1/u
+    near = close & (diff != 0)
+    slope[near] = np.log1p(diff[near]/u[near])/diff[near]
+    slope[~close] = (np.log(g[~close])-np.log(u[~close]))/diff[~close]
+    pieces = -terms*slope/np.log(10.)
+    signed = pieces @ w
+    total = float(w @ (np.log10(u)-np.log10(g)))
+    error = float(signed.sum()-total)
+    if not np.isfinite(pieces).all() or abs(error) > 1.e-11*max(1.,float(np.sum(abs(pieces) @ abs(w)))):
+        raise ArithmeticError("Logarithmic ring budget failed")
+    out = dict(status="measured", contributions_dex=dict(zip(labels,signed.tolist(),strict=True)),
+               ring_contributions_dex=dict(zip(labels,pieces.tolist(),strict=True)),
+               streaming_minus_gravity_dex=total, closure_error_dex=error)
+    medians = [row.get("inward_force_median_m_s2") for row in rings]
+    if all(v is not None and np.isfinite(v) and v>0 for v in medians):
+        radii = np.array([row["radius_physical_kpc"] for row in rings])
+        median_v2 = np.array(medians)*radii*M_PER_KPC/1.e6
+        sampling = float(w @ (np.log10(g)-np.log10(median_v2)))
+        out.update(weighted_minus_median_dex=sampling, streaming_minus_median_dex=total+sampling)
+    return out
+
+
 def gas_bends(rings):
     """Contrast the density-weighted gravitational and streaming accelerations."""
     from ngc2403_radial_contrast import STRIDES, contrast_weights
@@ -130,6 +175,7 @@ def gas_bends(rings):
                 v = float(w @ np.log10(rotation[idx]**2/radii[idx]))
                 row.update(status="measured", gravity_dex=g, streaming_dex=v,
                            streaming_minus_gravity_dex=v-g)
+                row["gas_budget"] = bend_budget([rows[j] for j in idx], w)
             balance = [rows[j]["gas"].get("spatial_balance_v2_km2_s2") for j in idx]
             if None in balance:
                 row["spatial_status"] = "missing_gradient"
