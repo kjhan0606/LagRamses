@@ -1,0 +1,1 @@
+Verified 540 pairs with two independent Mahalanobis distance formulae and dual bounds.
