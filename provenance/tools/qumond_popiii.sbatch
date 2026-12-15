@@ -37,7 +37,7 @@ grep '  ramses_final3d$' "$build/PAYLOAD.sha256"|sha256sum -c --status
 printf 'pilot=%s\npayload=%s\n' "$1" "$2" >> revisions.txt
 mkdir source
 git -C "$repo" archive "$1" provenance/tools/{paired_composite,rar_evolving_thermal,rar_native_particles}.py \
-    tests/{prepare_qumond_cosmo_stellar,check_qumond_cosmo_stellar,compare_qumond_cosmo_stellar,check_qumond_cosmo_step,check_grafic_zoom_reader}.py \
+    tests/{qumond_thermal_clock,prepare_qumond_cosmo_stellar,check_qumond_cosmo_stellar,compare_qumond_cosmo_stellar,check_qumond_cosmo_step,check_grafic_zoom_reader}.py \
     tests/qumond_cosmo_step.nml.in provenance/results/rar_native_stellar_1279381/{effective.nml,inputs.sha256} |tar -x -C source
 exe=$root/ramses_final3d
 build_log=$build/make.log
@@ -51,7 +51,21 @@ module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
 module load intel/compiler/2025.3.0 intel/mpi/2021.17
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
 export I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
-unset RAR_COOLING_FRW_INTEGRAL
+unset RAR_COOLING_FRW_INTEGRAL RAR_COOLING_LEVEL_SUMMARY
+clock_args=()
+if [[ $# == 3 && $3 == --integrated ]]; then
+    old=$base/runs/qumond_popiii_1752465
+    (
+        cd "$old"
+        echo 'fedd36d7778e57e6ea6b0fc1e7d294e32124ec65909a5b4795a70afeaa16a18e  inputs.sha256' |sha256sum -c --status
+        echo 'cd7e0e6b2da23ded96fe2067b358575b654d23f4e4a07dac6d70debd6a9cd9b8  results.sha256' |sha256sum -c --status
+        sha256sum -c --status inputs.sha256
+        sha256sum -c --status results.sha256
+    )
+    export RAR_COOLING_FRW_INTEGRAL=1 RAR_COOLING_LEVEL_SUMMARY=1
+    clock_args=(--integrated)
+    echo 'integrated_reference=1752465' >> revisions.txt
+elif [[ $# != 2 ]]; then exit 2; fi
 cp "$build/revisions.txt" executable_revision.txt
 printf 'z49 primordial stellar test, seven steps, three baryonic cases, noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1000000000\nzero dumps and backups, planned bytes=0 free_bytes=%s\n' "$free" > output_policy.txt
         for unit in lagRamses/{init_time.kjhan,star_formation.kjhan,stellar_ramses_runtime,qumond_composite_runtime} cuRamses/{umuscl.kjhan,cooling_fine.kjhan}; do
@@ -75,6 +89,9 @@ if [[ "$build_mode" == --stellar ]]; then
     env -u LD_LIBRARY_PATH "$python" -B source/tests/prepare_qumond_cosmo_stellar.py "$root" \
         "$base/runs/rar_native_stellar_1279399" --primordial "${stellar_args[@]}"
     sha256sum ssp/* ic*/ic_* */effective.nml stellar_build_commands.txt executable_revision.txt "$exe" > inputs.sha256
+    if ((${#clock_args[@]})); then
+        cmp inputs.sha256 <(sed "s|$old/|$root/|g" "$old/inputs.sha256")
+    fi
     export RAR_QUMOND_STELLAR_PIC=1 RAR_QUMOND_STELLAR_SOURCES=1 RAR_NATIVE_PARTICLE_ROLE=baryon
     export RAR_GLOBAL_INVENTORY=1 RAR_COOLING_COMMIT_LEDGER=1 RAR_QUMOND_EVOLVE_DT=0.1
     export RAR_STELLAR_BIRTH_LEDGER=1 RAR_STELLAR_COMMIT_LEDGER=1
@@ -114,11 +131,15 @@ if [[ "$build_mode" == --stellar ]]; then
     done
     for name in "${stellar_cases[@]}"; do
         env -u LD_LIBRARY_PATH "$python" -B source/tests/check_qumond_cosmo_stellar.py \
-            "$name" --model "$name" --steps 7 --primordial > "$name/summary.json"
+            "$name" --model "$name" --steps 7 --primordial "${clock_args[@]}" > "$name/summary.json"
     done
     sha256sum -c --status inputs.sha256
     env -u LD_LIBRARY_PATH "$python" -B source/tests/compare_qumond_cosmo_stellar.py "$root" 7 "${stellar_args[@]}" > paired_forces.json
     sha256sum paired_forces.json */summary.json */run.log */composite_*.tsv */gravity_kicks_*.tsv */particle*.tsv > results.sha256
+    if ((${#clock_args[@]})); then
+        env -u LD_LIBRARY_PATH "$python" -B source/tests/qumond_thermal_clock.py "$old" "$root" > clock_contrast.json
+        sha256sum clock_contrast.json >> results.sha256
+    fi
     printf '%s\n' COSMO_STELLAR_TRANSACTIONS_VERIFIED > COMPLETE
     exit 0
 fi

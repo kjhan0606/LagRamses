@@ -101,7 +101,7 @@ def records(log, tag, size, assign_step=False):
     return out
 
 
-def cooling_receipts(log, initial, steps, dt, times, scale_factors, h0):
+def cooling_receipts(log, initial, steps, dt, times, scale_factors, h0, *, integrated_seconds=None):
     tools_dir = str(Path(__file__).resolve().parents[1] / "provenance/tools")
     if tools_dir not in sys.path:
         sys.path.insert(0, tools_dir)
@@ -109,6 +109,10 @@ def cooling_receipts(log, initial, steps, dt, times, scale_factors, h0):
 
     scale_factors = np.asarray(scale_factors)
     time_units = scale_factors**2 * 3.08e24/(1e5*h0)
+    if integrated_seconds is not None:
+        time_units = integrated_seconds/np.asarray(dt)
+    elif "[RAR_FRW_CLOCK]" in log:
+        raise ValueError("Unexpected integral in endpoint control")
     audit = thermal_accounting(log, initial, steps, dt, time_units, records,
                                end_times=times, scale_factors=scale_factors)
     if not np.any(audit["accepted"]):

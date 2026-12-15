@@ -302,7 +302,7 @@ def grafic_birth_sampling(log, initial, births):
                 particles_by_level={str(int(lev)):int(np.count_nonzero(births[:,1]==lev)) for lev in levels})
 
 
-def audit(path, steps, mond, *, fixed_grafic=True, zero=False, primordial=False):
+def audit(path, steps, mond, *, fixed_grafic=True, zero=False, primordial=False, integrated=False):
     log = (path/"run.log").read_text()
     if steps<2 or "Run completed" not in log or log.count("RAR_EMPTY_PIC_GRAFIC_V1")!=1:
         raise ValueError("Expected completed cold-start integration")
@@ -356,7 +356,13 @@ def audit(path, steps, mond, *, fixed_grafic=True, zero=False, primordial=False)
     np.testing.assert_allclose(dt,predicted,rtol=.02,atol=0.)
     clock = proper_clock(log,scales,om,ol,h)
     proper = records(log,"RAR_QUMOND_SSP_CLOCK_V1",6)[:,2]
-    cooling = cooling_receipts(log,ref,steps,dt,times[1:],scales[1:],h)
+    seconds = None
+    if integrated:
+        from qumond_thermal_clock import durations
+        seconds, timing = durations(log,ref[:,1],times[1:],dt,scales,h,clock["frw_interval_gyr"])
+    cooling = cooling_receipts(log,ref,steps,dt,times[1:],scales[1:],h,integrated_seconds=seconds)
+    if integrated:
+        cooling["statistics"]["clock"] = timing
     births = records(log,"RAR_STELLAR_BIRTH_V1",13)
     commits = records(log,"RAR_STELLAR_COMMIT_V1",28,True)
     elements = records(log,"RAR_STELLAR_ELEMENT_V1",9,True)
@@ -471,5 +477,6 @@ if __name__=="__main__":
     parser.add_argument("--steps",type=int,required=True)
     parser.add_argument("--model",choices=("qumond","newtonian","qumond_zero"),required=True)
     parser.add_argument("--primordial",action="store_true")
+    parser.add_argument("--integrated",action="store_true")
     args = parser.parse_args()
-    print(json.dumps(audit(args.case,args.steps,args.model!="newtonian",zero=args.model=="qumond_zero",primordial=args.primordial),indent=2,allow_nan=False))
+    print(json.dumps(audit(args.case,args.steps,args.model!="newtonian",zero=args.model=="qumond_zero",primordial=args.primordial,integrated=args.integrated),indent=2,allow_nan=False))
