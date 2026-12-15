@@ -1,0 +1,40 @@
+{
+  "header": {
+    "nstep_coarse": 1,
+    "aexp": 0.020509590931812885,
+    "aexp_old": 1.0,
+    "const": 0.0,
+    "epot_tot_int": 0.0,
+    "epot_tot_old": 0.0,
+    "mass_tot_0": 0.0
+  },
+  "first": [
+    0.020509590931812885,
+    0.0,
+    0.0,
+    -1.1072321893645387e-07,
+    7.24747278251535e-08,
+    0.0
+  ],
+  "continuous": {
+    "a": 0.02103207785046758,
+    "reference": -3.8248491111300375e-08,
+    "integral": -2.893901365896411e-09,
+    "potential": -1.1935173288604083e-07,
+    "kinetic": 7.820956893039298e-08,
+    "reported": 1.46e-06,
+    "reconstructed_integral": -2.893901365896411e-09,
+    "common_econs": 1.4609585881191964e-06
+  },
+  "restarted": {
+    "a": 0.02103207785046758,
+    "reference": 0.0,
+    "integral": 0.0,
+    "potential": -1.193517297421588e-07,
+    "kinetic": 7.820939426235586e-08,
+    "reported": 0.0,
+    "reconstructed_integral": -2.893901326352408e-09,
+    "common_econs": 3.641370140154635e-07
+  },
+  "difference": -1.0968215741037329e-06
+}

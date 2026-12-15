@@ -1,0 +1,1 @@
+Group 480 short DMO paired step 2. Both noutput=1 aout=1.1 tout=1d100 foutput=fbackup=1000000000. No new snapshots or backups. 2 x 30465513 x 72 bytes particle diagnostics. 6 GiB allowance. free_bytes=189495651598336 /gpfs/kjhan/RAR_QUMOND/runs/g480_id_pair_1761061/effective.nml /gpfs/kjhan/RAR_QUMOND/runs/g480_id_pair_1761061/resume/effective.nml
