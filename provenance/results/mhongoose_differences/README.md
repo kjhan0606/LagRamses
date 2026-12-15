@@ -67,3 +67,19 @@ vary stellar offsets by 0 and ±0.15 dex and concentration offsets by
 0 and ±0.11 dex. Mark DC14 cases beyond the calibrated stellar fraction
 and exclude only the uncalibrated predictions from the comparison.
 Test both signs of the separation and report the full search.
+
+## Combined contrasts
+
+Select common support and weights on the 250 pc mesh. Replay the same
+apertures, weights, and threshold on the 125 pc mesh without refitting.
+Treat loss of a required sample as missing. Compare steps alone, bends
+alone, and the union. Pivoted QR removes linearly dependent contrasts.
+Maximize the worst gap over independent baryonic choices with the
+absolute weights on all individual line-of-sight centroids summing
+to at most one. Use the fixed published direction of the receding side.
+Report one score against nominal NFW, one against the halo family, and
+one against all halo models plus the empirical local RAR and symmetric
+velocity control. Propagate a common Gaussian beam covariance for each
+nonzero score. The transfer between force meshes tests numerical
+stability on the same data. Statistical validation requires independent
+realizations and physical systematics beyond the tested model family.
