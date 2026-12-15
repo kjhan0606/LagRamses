@@ -229,3 +229,32 @@ class VerticalGrids(unittest.TestCase):
         np.testing.assert_allclose(cancelled["mixture_weights"],[.5,.5])
         self.assertEqual(mix([a*0])["common_floor_m_s2"],0.)
         self.assertAlmostEqual(mix([a*1.e-12])["common_floor_m_s2"]*1.e12,1/6)
+
+    def test_archived_face_means(self):
+        from ngc2403_vertical import compiled_flux
+        from ngc2403_vertical_grids import check_surfaces, flux_inventory
+        n = 16
+        dx = 1/(2*n)
+        length,time = 8*KPC_CM,1.e16
+        meta = dict(unit_length_cm=length,unit_time_s=time)
+        r = np.r_[np.linspace(1.06,1.47,5),np.linspace(1.47,1.87,5)[1:],
+                  np.linspace(1.97,2.37,5),np.linspace(2.37,2.78,5)[1:]]
+        data = {}
+        archive = dict(spherical_radii_kpc=r.tolist(),surface_flux_over_2pi_kpc2_m_s2=data)
+        reflected = []
+        rng = np.random.default_rng(42)
+        for name in ("newtonian","qumond"):
+            phi = rng.normal(size=(n,n,n))
+            full = phi
+            for axis in range(3):
+                full = np.concatenate((np.flip(full,axis),full),axis=axis)
+            data[name] = compiled_flux(fourth_order_force(full,dx),meta,r).tolist()
+            reflected.append(flux_inventory(phi,length,time,dx))
+        errors = check_surfaces(reflected,archive)
+        self.assertLess(np.max(list(errors.values())),1.e-21)
+        # Both the model difference and each net flux hide this error.
+        for values in data.values():
+            values[1][0][1][0] += 1.e-16
+            values[1][0][1][1] -= 1.e-16
+        with self.assertRaises(AssertionError):
+            check_surfaces(reflected,archive)

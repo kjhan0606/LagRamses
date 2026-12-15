@@ -8,7 +8,7 @@ import numpy as np
 
 from ngc2403_fr02_periodic_boxes import KPC_CM, reflect, solve_disc
 from ngc2403_frozen_bends import PAIR, frozen_bends
-from ngc2403_vertical import RUNS, compare
+from ngc2403_vertical import RUNS, compare, surface_flux, surface_inventory
 from rar_zoom_spherical import matched_ranges, nesting_ranges
 
 GRIDS = ((64, .125), (128, .125), (256, .125), (64, .0625), (128, .0625))
@@ -53,30 +53,35 @@ def interpolate_force(phi,x,y,z,length,time,dx):
 
 
 def cylinder_flux(phi,length,time,dx,radii,zrange,order):
-    """Inward flux divided by 2 pi on an upper annular slab, in kpc^2 m/s^2."""
-    a,b = radii
-    lo,hi = zrange
-    if not (0<a<b and 0<=lo<hi and max(b,hi)<len(phi)*dx*length/KPC_CM
-            and order>=2 and time>0):
-        raise ValueError("Invalid annular slab")
-    nodes,weights = np.polynomial.legendre.leggauss(order)
-    angle = 2*np.pi*np.arange(8*order)/(8*order)
-    c,s = np.cos(angle),np.sin(angle)
-    r = (a+b+(b-a)*nodes[:,None])/2
-    z = (lo+hi+(hi-lo)*nodes[:,None])/2
-    def wall(radius):
-        gx,gy,_ = interpolate_force(phi,radius*c,radius*s,z,length,time,dx)
-        return radius*(hi-lo)/2*(weights@(-gx*c-gy*s).mean(axis=1))
-    def cap(height):
-        gz = interpolate_force(phi,r*c,r*s,height,length,time,dx)[2]
-        return (b-a)/2*(weights@(-r*gz).mean(axis=1))
-    return np.array([-wall(a),wall(b),-cap(lo),cap(hi)])
+    return surface_flux(lambda x,y,z: interpolate_force(phi,x,y,z,length,time,dx),
+                        len(phi)*dx*length/KPC_CM,radii,zrange,order)
 
 
 def flux_inventory(phi,length,time,dx):
-    return np.array([[[cylinder_flux(phi,length,time,dx,(r[0],r[2]),z,order)
-                       for z in ((0.,.5),(.5,1.))]
-                      for r in (PAIR["inner_kpc"],PAIR["outer_kpc"])] for order in (8,16)])
+    return surface_inventory(lambda x,y,z: interpolate_force(phi,x,y,z,length,time,dx),
+                             len(phi)*dx*length/KPC_CM,(PAIR["inner_kpc"],PAIR["outer_kpc"]))
+
+
+def check_surfaces(fluxes,archive):
+    """Compare individual face means before subtraction can cancel errors."""
+    radii = np.asarray(archive["spherical_radii_kpc"])
+    areas = []
+    for key,idx in (("inner_kpc",[0,4,8]),("outer_kpc",[9,13,17])):
+        np.testing.assert_array_equal(radii[idx],PAIR[key])
+        a,_,b = PAIR[key]
+        cap = (b*b-a*a)/2
+        areas.append([a*.5,b*.5,cap,cap])
+    area = np.array(areas)[None,:,None,:]
+    errors = {}
+    for model,actual in zip(("newtonian","qumond"),fluxes,strict=True):
+        expected = np.array(archive["surface_flux_over_2pi_kpc2_m_s2"][model])
+        if (expected.shape!=(2,2,2,4) or np.shape(actual)!=expected.shape
+                or not np.isfinite([actual,expected]).all()):
+            raise ValueError("Invalid archived annular surface")
+        error = np.abs(actual-expected)/area
+        np.testing.assert_allclose(error,0.,rtol=0,atol=1.e-18,err_msg=model)
+        errors[model] = error.max(axis=(1,2)).tolist()
+    return errors
 
 
 def excess_flux(newton,qumond):
@@ -303,6 +308,7 @@ def run(workers):
                                     annular_flux=excess_flux(*fluxes),**compare(s,HEIGHTS,*fields))
             if (box,width)==GRIDS[0]:
                 baseline = grids[box,width]
+                baseline["compiled_face_max_error_m_s2"] = check_surfaces(fluxes,archive[label])
                 errors = crosscheck(baseline,archive[label],label,length,time)
                 baseline['compiled_max_abs_error_m_s2'] = errors
                 print(label,errors,flush=True)

@@ -17,6 +17,44 @@ RUNS = {
 }
 
 
+def surface_flux(force,extent,radii,zrange,order):
+    """Inward flux divided by 2 pi on an upper annular slab, in kpc^2 m/s^2."""
+    a,b = radii
+    lo,hi = zrange
+    if not (0<a<b and 0<=lo<hi and max(b,hi)<extent
+            and order>=2):
+        raise ValueError("Invalid annular slab")
+    nodes,weights = np.polynomial.legendre.leggauss(order)
+    angle = 2*np.pi*np.arange(8*order)/(8*order)
+    c,s = np.cos(angle),np.sin(angle)
+    r = (a+b+(b-a)*nodes[:,None])/2
+    z = (lo+hi+(hi-lo)*nodes[:,None])/2
+    def wall(radius):
+        gx,gy,_ = force(radius*c,radius*s,z)
+        return radius*(hi-lo)/2*(weights@(-gx*c-gy*s).mean(axis=1))
+    def cap(height):
+        gz = force(r*c,r*s,height)[2]
+        return (b-a)/2*(weights@(-r*gz).mean(axis=1))
+    return np.array([-wall(a),wall(b),-cap(lo),cap(hi)])
+
+
+def surface_inventory(force,extent,pairs):
+    return np.array([[[surface_flux(force,extent,(r[0],r[2]),z,order)
+                       for z in ((0.,.5),(.5,1.))]
+                      for r in pairs] for order in (8,16)])
+
+
+def compiled_flux(field,meta,s):
+    """Integrate the archived Cartesian forces directly, without reflection."""
+    length = meta["unit_length_cm"]
+    def force(x,y,z):
+        xyz = np.stack(np.broadcast_arrays(x,y,z),axis=-1)
+        pts = .5+xyz.reshape(-1,3)*CM_PER_KPC/length
+        values = trilinear(field,pts,1.)*length/meta["unit_time_s"]**2/100.
+        return values.reshape((3,)+xyz.shape[:-1])
+    return surface_inventory(force,.5*length/CM_PER_KPC,(s[[0,4,8]],s[[9,13,17]]))
+
+
 def sample(field,meta,s,heights):
     """Return midplane radial, even radial and odd restoring ring medians in SI."""
     if not np.all((s>max(heights))&(s<.5*meta["unit_length_cm"]/CM_PER_KPC)):
@@ -77,18 +115,20 @@ def run():
         if not (root/"COMPLETE").exists() or (root/"FAILED").exists():
             raise ValueError("Incomplete parent")
         fields,metadata = [],[]
+        surfaces = {}
         for model,column,digest in (("newtonian","newton",hb),("qumond","qumond",hq)):
             field,meta = read_uniform(root/model,oct_block=65536)
             if (meta["snapshot_sha256"]!=digest or meta["boxlen_code"]!=1 or meta["nmesh"]!=512
                     or not np.isclose(meta["dx_kpc"],.125,rtol=1.e-12,atol=0.)):
                 raise ValueError("Changed force archive")
             values = sample(field,meta,s,heights)
+            surfaces[model] = compiled_flux(field,meta,s).tolist()
             del field
             v = np.sqrt(values[0]*s*M_PER_KPC)/1000
             np.testing.assert_allclose(v,table[column+"_ml"+label],rtol=0,atol=1.e-6)
             fields.append(values)
             metadata.append(meta)
-        results[label] = dict(inputs=metadata,**compare(s,heights,*fields))
+        results[label] = dict(inputs=metadata,surface_flux_over_2pi_kpc2_m_s2=surfaces,**compare(s,heights,*fields))
     with open("vertical.json","x") as stream:
         json.dump(results,stream,allow_nan=False,indent=2)
 

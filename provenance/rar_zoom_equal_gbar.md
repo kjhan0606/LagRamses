@@ -2429,3 +2429,22 @@ differences across the sampled settings. A vanishing bound can arise
 from cancellation even if every setting fails separately. The mixture
 is a numerical sensitivity test and has no interpretation as an
 additional physical model or a continuum error distribution.
+
+### Check annular faces against the archived lagRamses field
+
+During the original four field reads, sample the full Cartesian force
+on each wall and cap by trilinear interpolation. Keep the positive
+height side and the signed inward flux divided by two pi. The archived
+field requires no symmetry extension. Both paths use the same surface
+quadrature, so agreement checks the force and interpolation paths but
+cannot bound quadrature bias. The analytic quadratic test checks signs
+and normalization separately.
+
+For the 64 kpc box at 0.125 kpc spacing, divide every flux discrepancy
+by the corresponding area divided by two pi. Require absolute agreement
+within 1e-18 m/s² for each face at each quadrature order for Newtonian
+baryons and QUMOND independently. Apply the comparison before combining
+the two fields in any inference. Save the maximum absolute errors over
+annuli and layers in compiled_face_max_error_m_s2 by model, order and
+face (inner, outer, bottom, top). No extra snapshot pass is needed.
+The check concerns the uniform reference grid only.
