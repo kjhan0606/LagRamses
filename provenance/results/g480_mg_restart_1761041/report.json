@@ -1,0 +1,118 @@
+{
+  "solves": [
+    {
+      "level": 9,
+      "iteration": 6,
+      "epsilon": 1e-06,
+      "error": 3.878725549287836e-07,
+      "res2": 9.623794045533201e-23,
+      "initial2": 6.396880216427456e-10,
+      "floor": 1e-20,
+      "relative": true,
+      "absolute": true
+    },
+    {
+      "level": 10,
+      "iteration": 5,
+      "epsilon": 1e-06,
+      "error": 4.540345533951706e-06,
+      "res2": 6.686457264456134e-21,
+      "initial2": 3.243532566106803e-10,
+      "floor": 1e-20,
+      "relative": false,
+      "absolute": true
+    },
+    {
+      "level": 11,
+      "iteration": 16,
+      "epsilon": 1e-06,
+      "error": 3.8640851897330125e-06,
+      "res2": 4.587832427578328e-21,
+      "initial2": 3.0726575580201413e-10,
+      "floor": 1e-20,
+      "relative": false,
+      "absolute": true
+    },
+    {
+      "level": 11,
+      "iteration": 15,
+      "epsilon": 1e-06,
+      "error": 3.572819827592229e-06,
+      "res2": 4.157358822837372e-21,
+      "initial2": 3.256831414182247e-10,
+      "floor": 1e-20,
+      "relative": false,
+      "absolute": true
+    },
+    {
+      "level": 10,
+      "iteration": 6,
+      "epsilon": 1e-06,
+      "error": 5.336131079107969e-07,
+      "res2": 1.0411070862799164e-22,
+      "initial2": 3.656305064438855e-10,
+      "floor": 1e-20,
+      "relative": true,
+      "absolute": true
+    },
+    {
+      "level": 11,
+      "iteration": 11,
+      "epsilon": 1e-06,
+      "error": 4.823649034430694e-06,
+      "res2": 7.44756228821094e-21,
+      "initial2": 3.2008309780347343e-10,
+      "floor": 1e-20,
+      "relative": false,
+      "absolute": true
+    },
+    {
+      "level": 11,
+      "iteration": 12,
+      "epsilon": 1e-06,
+      "error": 2.8749462447220395e-06,
+      "res2": 2.7491569708160232e-21,
+      "initial2": 3.326136593754968e-10,
+      "floor": 1e-20,
+      "relative": false,
+      "absolute": true
+    },
+    {
+      "level": 9,
+      "iteration": 6,
+      "epsilon": 1e-06,
+      "error": 4.0144910924137504e-07,
+      "res2": 9.55372356098734e-23,
+      "initial2": 5.928047481006181e-10,
+      "floor": 1e-20,
+      "relative": true,
+      "absolute": true
+    },
+    {
+      "level": 10,
+      "iteration": 5,
+      "epsilon": 1e-06,
+      "error": 4.532458991650079e-06,
+      "res2": 7.152628522815981e-21,
+      "initial2": 3.481752558267792e-10,
+      "floor": 1e-20,
+      "relative": false,
+      "absolute": true
+    },
+    {
+      "level": 11,
+      "iteration": 11,
+      "epsilon": 1e-06,
+      "error": 5.366417700001253e-06,
+      "res2": 9.628731051875846e-21,
+      "initial2": 3.343490622771538e-10,
+      "floor": 1e-20,
+      "relative": false,
+      "absolute": true
+    }
+  ],
+  "energy_reference": 0.0,
+  "integral": 0.0,
+  "potential": -1.193517297421588e-07,
+  "kinetic": 7.820939426235586e-08
+}

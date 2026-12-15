@@ -1,0 +1,5 @@
+   if(myid==1)write(*,"(A,2I6,6ES26.16E3,3(1X,L1))") "G480_MG_STOP",ilevel,iter, &
+        epsilon,err,res_norm2,i_res_norm2,rho_tot,1d-20*rho_tot**2, &
+        err<epsilon,res_norm2<1d-20*rho_tot**2,iter>=max(1,maxiter_fine)
+
+     if(myid==1)write(*,"(A,I8,4ES26.16E3)") "G480_ENERGY_REF",nstep_coarse,const,epot_tot_int,epot_tot,ekin_tot

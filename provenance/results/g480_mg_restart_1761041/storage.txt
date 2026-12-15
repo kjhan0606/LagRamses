@@ -1,0 +1,1 @@
+Short Group 480 DMO restart at step 1 to 2. noutput=1 aout=1.1 tout=1d100 foutput=fbackup=1000000000. Existing HDF5 only. 0 dumps, 0 backups, 1 GiB allowance. free_bytes=189496876335104 /gpfs/kjhan/RAR_QUMOND/runs/g480_mg_restart_1761041/effective.nml
