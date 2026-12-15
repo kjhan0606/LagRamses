@@ -1,0 +1,2 @@
+Four uniform 512-cubed static field solves. No measured velocities. No dumps or backups.
+free_bytes=191623958888448
