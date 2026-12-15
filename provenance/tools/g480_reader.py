@@ -11,11 +11,11 @@ from lcdm_g434_phase_check import signatures
 from lcdm_g434_trace_density import grid
 
 
-def prepare(ic, adaptive=False):
+def prepare(ic, adaptive=False, steps=0):
     config = Path('effective.nml').read_text()
     refinement = ('ic_refmap_fixed=.false.','m_refine=100*8.','mass_cut_refine=2.3283064365386963d-10') if adaptive else (
         'ic_refmap_fixed=.true.','m_refine=100*-1.')
-    for assignment in ('nstepmax=0','noutput=1','aout=1.1','tout=1.0d100','foutput=1000000000',
+    for assignment in (f'nstepmax={steps}','noutput=1','aout=1.1','tout=1.0d100','foutput=1000000000',
                        'fbackup=1000000000','cosmo=.true.','poisson=.true.','pic=.true.',
                        'hydro=.false.','levelmin=8','levelmax=11','use_fftw=.true.',
                        'ivar_refine=0','abort_on_mg_nonconvergence=.true.',*refinement):
@@ -34,14 +34,14 @@ def prepare(ic, adaptive=False):
             grid(path/f'ic_{field}',49,i)
 
 
-def analyze(log, adaptive=False):
+def analyze(log, adaptive=False, steps=0):
     mode = '[RAR_AMR_MAP] source=density level=' if adaptive else 'IC refinement map fixed:'
     for marker in ('Run completed','IC/namelist omega_b consistent:', mode,
                    'FFTW3 CPU direct Poisson solver enabled','FFT direct solve DONE',
                    '[RAR_AMR_MAP] source=ic_refmap level='):
         assert marker in log,marker
     assert not re.search(r'failed to converge|outside initial conditions|\b(?:nan|inf|infinity)\b|ERROR:',log,re.I)
-    assert re.findall(r'Main step=\s*(\d+)',log)==['1']
+    assert list(map(int,re.findall(r'Main step=\s*(\d+)',log)))==list(range(1,max(steps,1)+1))
     assert abs(float(re.search(r'aexp=\s*([0-9.E+-]+)',log)[1])-.02)<1.e-7
     leaves = initial_leaves(log,range(8,12))
     ranks = initial_particles(log,sum(leaves.values()))
@@ -61,7 +61,7 @@ def analyze(log, adaptive=False):
     return dict(initial_counts=leaves,code_mass=1,particle_signature=sig,after_exchange=ranks,
                 traced_sites=int(sites[0]),missing=int(sites[1]),duplicate=int(sites[2]),
                 max_mg_steps=max(int(n) for _,n,_ in solves),max_mg_error=max(float(e) for _,_,e in solves),
-                adaptive=adaptive,scope='initialization and first coarse step, no halo evolution')
+                adaptive=adaptive,scope=f'{steps} coarse steps' if steps else 'initialization and first coarse step, no halo evolution')
 
 
 if __name__=='__main__':
