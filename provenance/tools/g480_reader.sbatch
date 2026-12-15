@@ -14,7 +14,9 @@ ulimit -c 0
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 ic=$base/initial_conditions/dmo_g480_l11_1758457
-build=$base/builds/g480_reader_1758547
+build_job=${2:?Grammar reader build ID}
+[[ "$build_job" =~ ^[0-9]+$ ]]
+build=$base/builds/g480_reader_$build_job
 rev=${1:?revision}
 test "$(git -C "$repo" rev-parse "$rev^{commit}")" = "$rev"
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/g480_reader.sbatch")
@@ -32,6 +34,7 @@ mkdir "$root"
 cd "$root"
 trap 'touch FAILED' ERR
 echo "$rev" > revision.txt
+echo "build=$build_job" >> revision.txt
 cp "$0" job.sbatch
 (cd "$build"; sha256sum -c --status artifacts.sha256)
 (cd "$ic"; sha256sum -c --status inputs.sha256 artifacts.sha256)
