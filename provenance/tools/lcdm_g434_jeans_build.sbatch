@@ -23,7 +23,7 @@ free=$(df -B1 --output=avail "$base" | tail -1)
 test "$free" -gt 8589934592
 root=$base/builds/g434_jeans_${SLURM_JOB_ID:?}
 mkdir "$root"
-trap 'if [[ ! -f "$root/COMPLETE" ] ]; then touch "$root/FAILED"; fi' EXIT
+trap 'if [[ ! -f "$root/COMPLETE" ]]; then touch "$root/FAILED"; fi' EXIT
 cd "$root"
 printf 'build only, no simulations or dumps, free_bytes=%s\n' "$free" > output_policy.txt
 printf 'source=%s\nrunner=%s\n' "$source_revision" "$revision" > revisions.txt
