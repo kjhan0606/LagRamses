@@ -1,0 +1,7 @@
+# Group 480 L12 force series
+
+Grammar job 1759575 at dc66ce19 completed in 2 h 51 min 42 s using build 1759506. Each of the thirteen samples from a = 0.02 to 0.02704831 covers 12,001,280 traced L12 sites grouped into 187,520 L10 blocks. The initial sample passed the independent run comparison. The [census](evolution.json) covers twelve coarse intervals. The fraction of L12 mass particles occupying L12 declined from 89.24% to 89.04%. The maximum reported multigrid error was 6.959 × 10⁻⁵ and iterations peaked at 16 of 100. No snapshots or backups were generated.
+
+The [measurements](epochs.csv) fit the initial field of this realization to each epoch following the [L11 analysis](../g480_series_1759522/README.md). At the final sample the virial intersection shows a gain of 1.84061 with a 1.322% vector residual. The inner union gives 1.86676 and 2.062%. The corresponding shear residuals are 4.049% and 4.799%. These measure departures from uniform growth within L12. Cross-resolution differences require paired measurements on the same labels. The recorded velocities precede synchronization.
+
+The binary, target list, log and force arrays remain under /gpfs/kjhan/RAR_QUMOND/runs/g480_series_1759575. Check retained files with `sha256sum -c --ignore-missing inputs.sha256 artifacts.sha256`. The complete parent job verified the recorded inputs and artifacts. The downstream jobs additionally check series.sha256.

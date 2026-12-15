@@ -1,0 +1,2 @@
+Group 480 L12 z49 DMO short evolution. nstepmax=12 noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1000000000. No scheduled dumps or backups, expected 0 bytes. 13 block force samples 195020904 bytes. free_bytes=189731170156544
+/gpfs/kjhan/RAR_QUMOND/runs/g480_series_1759575/effective.nml
