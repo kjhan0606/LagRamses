@@ -64,6 +64,9 @@ def validate(folder,ref,tree=False):
         live_leaves_at_base_cooling=live,base_energy=base_energy_check(state,calls,live[8]),
         clocks=audit_clocks(log,summary),proper_time=check_integrals(log,calls,"integrated"),
         adiabatic_step=prior["step"])
+    if tree:
+        from lcdm_g434_tree import replay
+        current["replay"]=replay(log,ref.parents[1]/"g434_cool13_1751862/adaptive/run.log.gz")
     write(folder/"cic.json",cic_summary(log))
     write(folder/"audit.json",current)
 

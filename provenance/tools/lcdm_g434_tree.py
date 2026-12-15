@@ -48,3 +48,30 @@ def census(log, particles, ranks=8):
         raise ValueError("Inconsistent particle totals")
     return dict(unique_slots=unique,active_revisits=shared,reception_gaps=remote,
                 by_level_own_active_remote=totals)
+
+
+def replay(log,source):
+    """Confirm the added census reproduces the relevant measurements in 1751862."""
+    import hashlib
+    import gzip
+    from lcdm_g434_startup_audit import step
+    from lcdm_g434_cic_audit import summarize
+    from lcdm_g434_metal_pair import clocks
+
+    raw=gzip.decompress(source.read_bytes())
+    digest=hashlib.sha256(raw).hexdigest()
+    if digest!="d63107c07004a8c8847e859535d1123a1ec6966ec40d7b6ff6fd599eba199f28":
+        raise ValueError("Changed thermal reference")
+    prior=raw.decode()
+    checks=dict(step=lambda s:step(s,cooling=True),force_visits=summarize,clocks=clocks)
+    for key,read in checks.items():
+        if read(log)!=read(prior):
+            raise ValueError("Thermal replay differs in "+key)
+    def inventories(s):
+        sections=re.split(r"RAR_GLOBAL_INVENTORY_V1\s*(before_cooling|after_cooling)\s+",s)
+        if sections[1::2]!=["before_cooling","after_cooling"]:
+            raise ValueError("Incomplete thermal census")
+        return [[float(x) for x in part.split()[:33]] for part in sections[2::2]]
+    if inventories(prior)!=inventories(log):
+        raise ValueError("Thermal inventory differs from 1751862")
+    return dict(job=1751862,log_sha256=digest,matched=list(checks)+["inventories"])

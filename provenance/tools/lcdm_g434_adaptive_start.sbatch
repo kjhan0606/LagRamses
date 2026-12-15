@@ -84,7 +84,7 @@ if ((cic)); then
     python3 -IB "$build/lcdm_g434_cic_patch.py" source
     if ((tree)); then
         python3 -IB "$build/lcdm_g434_tree_patch.py" source
-        git -C "$repo" archive "$revision" provenance/tools/lcdm_g434_tree.py | tar -x
+        git -C "$repo" archive "$revision" provenance/tools/lcdm_g434_tree.py provenance/results/g434_cool13_1751862/adaptive/run.log.gz | tar -x
     fi
     for f in "${files[@]}"; do cmp "source/$f" "$build/source/$f"; done
     echo '1baceffbdf185b3aa021cd148de1ce0efa226e29ff7972d50f7a22367ba8555b  trace_points.txt' > trace.sha256
