@@ -17,7 +17,10 @@ source_revision=9caad93707e30ecb12ce3e29449a0a46832f3b20
 runner=provenance/tools/lcdm_g434_birth_build.sbatch
 revision=${1:?Pass the full runner revision}
 phase=0
-if [[ $# == 2 && $2 == --phase ]]; then phase=1; else test "$#" = 1; fi
+cic=0
+if [[ $# == 2 && $2 == --cic ]]; then phase=1; cic=1
+elif [[ $# == 2 && $2 == --phase ]]; then phase=1
+else test "$#" = 1; fi
 test "$(git -C "$repo" rev-parse --verify "$revision^{commit}")" = "$revision"
 cmp "$0" <(git -C "$repo" show "$revision:$runner")
 free=$(df -B1 --output=avail "$base" | tail -1)
@@ -40,6 +43,14 @@ if ((phase)); then
     test "$(git -C source diff --name-only)" = patch/lagRamses/init_part.f90
     echo phase=1 >> revisions.txt
 fi
+if ((cic)); then
+    for name in lcdm_g434_cic_patch.py g434_cic_trace.inc; do
+        git -C "$repo" show "$revision:provenance/tools/$name" > "$name"
+    done
+    python3 -IB lcdm_g434_cic_patch.py source
+    git -C source diff HEAD > diagnostic.patch
+    echo cic=1 >> revisions.txt
+fi
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
 module load intel/compiler/2025.3.0 intel/mpi/2021.17
@@ -53,6 +64,7 @@ args=(NVECTOR=32 HDF5=1 USE_FFTW=1 USE_CUDA=0 SNRT=0 PHASE0_STELLAR_ENRICHMENT=1
 printf '%s\n' "${args[@]}" > build_options.txt
 make -C source/bin -j1 "${args[@]}" > make.log 2>&1
 files=(lagRamses/{amr_parameters.jaehyun,read_hydro_params,init_flow_fine,init_part,amr_step.jaehyun,star_formation.kjhan,sink_particle.kjhan,stellar_ramses_runtime,feedback.kjhan3,agn_feedback_deposition} cuRamses/{diag_eint,cooling_fine.kjhan})
+if ((cic)); then files+=(cuRamses/{move,synchro}_fine.kjhan); fi
 for unit in "${files[@]}"; do
     command_line=$(grep -F -- "-c ../patch/$unit.f90 -o ${unit##*/}.o" make.log)
     [[ "$command_line" != *$'\n'* ]]
@@ -68,6 +80,11 @@ test -x ramses_final3d
 if ((phase)); then
     grep -aFq RAR_G434_PHASE_V1 ramses_final3d
     sha256sum phase.patch >> physics_sources.sha256
+fi
+if ((cic)); then
+    grep -aFq RAR_TRACE_CIC_V1 ramses_final3d
+    grep -aFq RAR_TRACE_IDS_V1 ramses_final3d
+    sha256sum diagnostic.patch lcdm_g434_cic_patch.py g434_cic_trace.inc >> physics_sources.sha256
 fi
 for marker in RAR_BIRTH_MASK RAR_COOLING_FRW_INTEGRAL RAR_FRW_CLOCK RAR_GLOBAL_INVENTORY_V1 PHASE0_YIELD_TABLE; do
     grep -aFq "$marker" ramses_final3d
