@@ -94,7 +94,7 @@ def compare(settings,steps):
                       sink_kpc=norm(sink-s0)*16000*row['a'] if len(sink)==len(s0)==1 else None)
             deltas.append(diff)
             if step==steps[-1]:
-                print(name,dict((k,float(v) if v is not None else None) for k,v in diff.items()))
+                print(name,{k:float(v) if isinstance(v,np.floating) else v for k,v in diff.items()})
     save('states.csv',entries)
     save('changes.csv',deltas)
 
