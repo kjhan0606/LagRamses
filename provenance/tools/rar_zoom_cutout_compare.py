@@ -242,36 +242,47 @@ def resolution_audit(cases, census):
                 scope="Single-snapshot reconstruction sensitivity only. No evolution convergence test.")
 
 
-def compare(snapshot, center, level, mesh, radii, normal, major, *, view=None, force_heights=None,
+def compare(snapshot, center, level, mesh, radii, normal, major, *, view=None, planned_view=None, force_heights=None,
             ic_reader=None, r200c_kpc=None, aexp=None):
     audit = (ic_reader, r200c_kpc, aexp)
     if any(x is None for x in audit) and not all(x is None for x in audit):
         raise ValueError("Specify IC reader, catalogue R200c and epoch together")
     if mesh*2 > 2**level or level >= 22 or len(radii) < 3:
         raise ValueError("Need three rings and space for a double-width and a finer cutout")
+    if planned_view is not None and (view is not None or "beam_cov_kpc2" not in planned_view):
+        raise ValueError("Plan a beam without loading gas velocities")
+    geometry = view if planned_view is None else planned_view
     azimuths = 64
-    if view is not None:
-        azimuths = view.get("azimuths",64)
+    if geometry is not None:
+        azimuths = geometry.get("azimuths",64)
         if type(azimuths) is not int or azimuths<8 or azimuths%8:
             raise ValueError("Need a positive multiple of eight azimuths")
-        if (set(view)-{"beam_cov_kpc2","azimuths","heights_kpc"}!={"indices","inclination_deg","systemic_kms"} or len(view["indices"])!=3
-                or any(type(i) is not int or not 0<=i<len(radii) for i in view["indices"])
-                or np.any(np.diff(view["indices"])<=0) or not 0<view["inclination_deg"]<90
-                or np.shape(view["systemic_kms"])!=(3,) or not np.isfinite(view["systemic_kms"]).all()):
+        if (set(geometry)-{"beam_cov_kpc2","azimuths","heights_kpc"}!={"indices","inclination_deg","systemic_kms"} or len(geometry["indices"])!=3
+                or any(type(i) is not int or not 0<=i<len(radii) for i in geometry["indices"])
+                or np.any(np.diff(geometry["indices"])<=0) or not 0<geometry["inclination_deg"]<90
+                or np.shape(geometry["systemic_kms"])!=(3,) or not np.isfinite(geometry["systemic_kms"]).all()):
             raise ValueError("Invalid gas viewing geometry")
     beam_data = {} if view is not None and "beam_cov_kpc2" in view else None
     heights = np.array([0.])
     slab = None
-    if view is not None and "heights_kpc" in view:
+    if geometry is not None and "heights_kpc" in geometry:
         from rar_zoom_beam import slab_heights
-        if beam_data is None:
+        if "beam_cov_kpc2" not in geometry:
             raise ValueError("A finite slab requires a beam")
-        heights = slab_heights(view["heights_kpc"])
-        slab = {}
-    if force_heights is not None:
+        heights = slab_heights(geometry["heights_kpc"])
         if view is not None:
+            slab = {}
+    if force_heights is not None:
+        if geometry is not None:
             raise ValueError("Use heights_kpc in the gas view for slab comparisons")
         heights = np.asarray(force_heights,float)
+    plan = None
+    if geometry is not None and "beam_cov_kpc2" in geometry:
+        from rar_zoom_beam import beam_coverage
+        coverage = dict(beam=beam_coverage(radii,geometry).tolist())
+        if "heights_kpc" in geometry:
+            coverage["slab"] = beam_coverage(radii,geometry,heights).tolist()
+        plan = dict(view=geometry,covered_indices=coverage)
     layers = {}
     before = snapshot.stat()
     if ic_reader is not None:
@@ -305,6 +316,8 @@ def compare(snapshot, center, level, mesh, radii, normal, major, *, view=None, f
     for family, mass in base["mass_msun"].items():
         np.testing.assert_allclose(fine["mass_msun"][family], mass, rtol=1.e-11, atol=0)
     result = dict(cases=cases, native=parent, bends=list(bends(radii, parent, cases)))
+    if plan is not None:
+        result["projection_plan"] = plan
     if ic_reader is not None:
         result["resolution_audit"] = resolution_audit(cases,census)
     if len(heights)>1:
@@ -380,6 +393,7 @@ if __name__ == "__main__":
     cli.add_argument("--mesh", type=int, required=True)
     cli.add_argument("--radii-kpc", type=float, nargs="+", required=True)
     cli.add_argument("--force-heights-kpc",type=float,nargs="+")
+    cli.add_argument("--planned-view",type=Path,help="Use gas-view sampling and beam without velocities")
     cli.add_argument("--gas-view",type=Path,help="JSON with inclination_deg, indices and systemic_kms")
     cli.add_argument("--ic-reader",type=Path)
     cli.add_argument("--r200c-kpc",type=float)
@@ -390,6 +404,7 @@ if __name__ == "__main__":
     data = compare(args.snapshot, args.center, args.level, args.mesh, args.radii_kpc, args.normal, args.major,
                    force_heights=args.force_heights_kpc,
                    ic_reader=args.ic_reader,r200c_kpc=args.r200c_kpc,aexp=args.aexp,
+                   planned_view=json.loads(args.planned_view.read_text()) if args.planned_view else None,
                    view=json.loads(args.gas_view.read_text()) if args.gas_view else None)
     payload = json.dumps(data, allow_nan=False, indent=2)
     with args.output.open("x") as stream:

@@ -38,15 +38,32 @@ def disc_profiles(r,phi,inc,covered,point,blurred):
     return profiles
 
 
-def measure(r, phi, view, density, los, cells, fields, *, heights=None, cylindrical=None):
-    """Use the same physical sky covariance and gas density for every model."""
-    r,phi = np.asarray(r),np.asarray(phi)
+def beam_coverage(r,view,heights=None):
+    """Full radial footprint, independent of gas density and velocities."""
+    r = np.asarray(r,float)
     idx = view["indices"]
     inc = np.deg2rad(view["inclination_deg"])
     cov = np.asarray(view["beam_cov_kpc2"],float)
     if (cov.shape!=(2,2) or not np.isfinite(cov).all() or not np.array_equal(cov,cov.T)
             or np.linalg.eigvalsh(cov)[0]<=0 or not 0<inc<np.pi/2):
         raise ValueError("Invalid sky beam or inclination")
+    # Bound the deprojected footprint by its longest principal radius.
+    deproj = np.diag([1.,1./np.cos(inc)])
+    reach = 5*np.sqrt(np.linalg.eigvalsh(deproj@cov@deproj)[-1])
+    if heights is not None:
+        reach += np.max(abs(heights))*np.tan(inc)
+    if r[idx[0]]-reach<=r[0] or r[idx[-1]]+reach>=r[-1]:
+        raise ValueError("Extend radial sampling to contain the five-sigma beam")
+    covered = np.flatnonzero((r-reach>r[0]) & (r+reach<r[-1]))
+    return covered
+
+
+def measure(r, phi, view, density, los, cells, fields, *, heights=None, cylindrical=None):
+    """Use the same physical sky covariance and gas density for every model."""
+    r,phi = np.asarray(r),np.asarray(phi)
+    idx = view["indices"]
+    inc = np.deg2rad(view["inclination_deg"])
+    cov = np.asarray(view["beam_cov_kpc2"],float)
     shape = (len(r),len(phi))
     if heights is not None:
         heights = slab_heights(heights)
@@ -56,15 +73,8 @@ def measure(r, phi, view, density, los, cells, fields, *, heights=None, cylindri
             or not np.all(np.isfinite(density)&(density>0)) or los.shape!=shape
             or not np.isfinite(los).all() or cells.shape!=shape+(2,)):
         raise ValueError("Invalid disc samples")
-    # Bound the deprojected footprint by its longest principal radius.
-    deproj = np.diag([1.,1./np.cos(inc)])
-    reach = 5*np.sqrt(np.linalg.eigvalsh(deproj@cov@deproj)[-1])
-    if heights is not None:
-        reach += np.max(abs(heights))*np.tan(inc)
-    if r[idx[0]]-reach<=r[0] or r[idx[-1]]+reach>=r[-1]:
-        raise ValueError("Extend radial sampling to contain the five-sigma beam")
+    covered = beam_coverage(r,view,heights)
     xy = r[:,None,None]*np.stack([np.cos(phi),np.sin(phi)*np.cos(inc)],axis=1)
-    covered = np.flatnonzero((r-reach>r[0]) & (r+reach<r[-1]))
     targets = xy[covered]
     # Trapezoid quadrature in polar area. Projection contributes a common factor.
     area = r*np.gradient(r)

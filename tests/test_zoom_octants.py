@@ -118,6 +118,15 @@ class ZoomOctants(unittest.TestCase):
             slab_view = dict(beam_view,heights_kpc=[-.1,0.,.1],beam_cov_kpc2=[[.0004,0.],[0.,.0004]])
             volume = cutouts(*args[:4],dense.tolist(),*args[5:],view=slab_view)
             json.dumps(volume,allow_nan=False)
+            from rar_zoom_pair_power import gravity_only, projection_support
+            planned = cutouts(*args[:4],dense.tolist(),*args[5:],planned_view=slab_view)
+            self.assertEqual(planned,gravity_only(volume))
+            covered = projection_support(planned,dense)
+            np.testing.assert_array_equal(covered,projection_support(volume,dense))
+            self.assertLess(len(covered),len(dense))
+            volume["octants"]["fine"]["slab"]["first_harmonic"]["covered_indices"] = []
+            with self.assertRaisesRegex(ValueError,"coverage changed"):
+                projection_support(volume,dense)
             gas = volume["native"]["midplane_gas"]
             self.assertEqual(gas["radii_kpc"],dense.tolist())
             self.assertEqual(len(gas["rings"]),len(dense))

@@ -108,6 +108,39 @@ def gravity_only(report):
     return gravity
 
 
+def projection_support(report, radius):
+    """Verify the geometry independently of measured first-harmonic speeds."""
+    from rar_zoom_beam import beam_coverage, slab_heights
+    plan = report["projection_plan"]
+    view = plan["view"]
+    count = view.get("azimuths",64)
+    if count != len(report["cases"]["base"]["azimuths_rad"]):
+        raise ValueError("Projection azimuth count changed")
+    coverage = dict(beam=beam_coverage(radius,view).tolist())
+    if "heights_kpc" in view:
+        heights = slab_heights(view["heights_kpc"])
+        coverage["slab"] = beam_coverage(radius,view,heights).tolist()
+    if coverage != plan["covered_indices"]:
+        raise ValueError("Invalid planned beam coverage")
+    if "octants" in report:
+        if report["native"].get("octants",{}).get("view") != view:
+            raise ValueError("Projection geometry changed")
+        for case in CASES:
+            projected = report["octants"][case]
+            if ("slab" in projected) != ("slab" in coverage):
+                raise ValueError("Projection slab changed")
+            for stage,indices in coverage.items():
+                row = projected[stage]
+                first = row["first_harmonic"]
+                if (row["cutoff_sigma"] != 5. or first["azimuth_count"] != 8
+                        or first["covered_indices"] != indices
+                        or ("all_angles" in first) != (count>8)
+                        or (count>8 and (first["all_angles"]["covered_indices"] != indices
+                                         or first["all_angles"]["azimuth_count"] != count))):
+                    raise ValueError("Projection coverage changed")
+    return radius[coverage.get("slab",coverage["beam"])]
+
+
 def forecast(report, noise, tolerance_dex, *, pilot=None, force_lock=None):
     gravity = gravity_only(report)
     if force_lock is not None:
@@ -127,6 +160,12 @@ def forecast(report, noise, tolerance_dex, *, pilot=None, force_lock=None):
     # No selection on model gap, sign stability or observed velocities.
     retained = [i for i, p in enumerate(pairs["pairs"])
                 if p["native_support_certified"] and p["status"]=="measured"]
+    if pilot is not None and "projection_plan" in report:
+        covered = set(projection_support(report,radius))
+        eligible = [i for i in retained if all(
+            r in covered for side in ("inner_kpc","outer_kpc") for r in pairs["pairs"][i][side])]
+        pairs["counts"]["outside_projection"] = len(retained)-len(eligible)
+        retained = eligible
     rows = [pairs["pairs"][i] for i in retained]
     w = design(radius, rows)
     used = np.any(w != 0., axis=0)
@@ -213,6 +252,7 @@ def forecast(report, noise, tolerance_dex, *, pilot=None, force_lock=None):
         if force_lock is not None and force_lock != result["force_sha256"]:
             raise ValueError("Force lock mismatch during replay")
         result["force_lock_verified"] = force_lock is not None
+        result["projection_plan_verified"] = force_lock is not None and "projection_plan" in report
         if report.get("octants"):
             from rar_zoom_projected_shape import compare_views
             fits = dict(shape=partition["shape"], bends=result["balanced_pairs"],

@@ -2258,16 +2258,27 @@ The 320 and 384 cell results do not supply missing grid corners.
 
 ### Replay a gravity-only forecast on projected velocities
 
-Run rar_zoom_pair_power.py with --pilot-tracers on the cutout made
-without --gas-view. Archive its force_sha256, source revision, numerical
+Make the first cutout with rar_zoom_cutout_compare.py --planned-view VIEW.json.
+This selects the azimuth count and heights without sampling gas velocities.
+Run rar_zoom_pair_power.py with --pilot-tracers on that cutout. Archive its force_sha256, source revision, numerical
 environment, error model and planned viewing geometry before inspecting
-gas velocities. Rerun on the same cutout with the planned projection,
-adding --force-lock DIGEST. Keep force heights and angular sampling
+gas velocities. Repeat extraction with --gas-view VIEW.json instead of
+--planned-view and pass --force-lock DIGEST to rar_zoom_pair_power.py. Keep force heights and angular sampling
 unchanged. The digest covers the gravity report, noise, tracer plan and
 exact fitted forecast in sorted compact JSON. It excludes both octant
 records and native midplane gas. A changed fit, including numerical
-roundoff, fails replay. A verified digest tests identity only. It cannot
-establish when inputs were chosen or validate the viewing geometry.
+roundoff, fails replay. A verified digest cannot establish when the inputs were chosen.
+
+For planned cutouts, the digest includes the inclination, systemic velocity,
+three diagnostic indices, beam covariance, azimuth sampling, heights and
+radial coverage. Both stages restrict the pilot to pairs with all six rings
+inside the five-sigma footprint, including the projected height excursion
+when a slab is present. outside_projection counts otherwise supported pairs
+excluded by this requirement. A change of coverage can change the fitted
+weights relative to older unrestricted runs. Use projection_plan_verified
+to distinguish a matched plan and force digest from a legacy gravity-only
+check. The coverage test does not certify spatial resolution or beam
+quadrature convergence.
 
 Each frozen_scores entry applies the corresponding gravity-only ring
 weights to a projected log acceleration difference. For QUMOND minus a

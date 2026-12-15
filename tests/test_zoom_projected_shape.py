@@ -130,3 +130,32 @@ class ProjectedShape(unittest.TestCase):
         data["cases"]["fine"]["source"]["snapshot"] = "other"
         with self.assertRaisesRegex(ValueError,"Unmatched"):
             replay()
+
+    def test_planned_footprint_and_replay(self):
+        from test_zoom_pair_power import many
+        data = many()
+        p,n = plan(data),noise(data)
+        r = p["radii_kpc"]
+        view = dict(indices=[3,6,9],inclination_deg=45.,systemic_kms=[0.,0.,0.],
+                    azimuths=8,beam_cov_kpc2=[[.01,0.],[0.,.01]])
+        covered = list(range(1,12))
+        data["projection_plan"] = dict(view=view,covered_indices=dict(beam=covered))
+        for case in data["cases"].values():
+            case["azimuths_rad"] = (np.arange(8)*np.pi/4).tolist()
+        blind = forecast(data,n,.03,pilot=p)
+        self.assertGreater(blind["counts"]["outside_projection"],0)
+        self.assertEqual(blind["used_radii_kpc"],r[1:-1])
+        speeds = {key:[20.]*len(r) for key in ("halo","native","gas","qumond")}
+        row = dict(covered_indices=covered,radii_kpc=r,azimuth_count=8,
+                   point_kms=speeds,convolved_kms={k:[None]+v[1:-1]+[None] for k,v in speeds.items()})
+        data["native"]["octants"] = dict(view=deepcopy(view))
+        data["octants"] = {k:dict(beam=dict(first_harmonic=row,cutoff_sigma=5.)) for k in data["cases"]}
+        def replay():
+            return forecast(data,n,.03,pilot=p,force_lock=blind["force_sha256"])
+        self.assertTrue(replay()["projection_plan_verified"])
+        data["native"]["octants"]["view"]["inclination_deg"] = 46.
+        with self.assertRaisesRegex(ValueError,"geometry changed"):
+            replay()
+        view["inclination_deg"] = 46.
+        with self.assertRaisesRegex(ValueError,"lock mismatch"):
+            replay()
