@@ -1,0 +1,190 @@
+{
+  "z": 99,
+  "reference": "ic_deltab",
+  "music_vfact": 561.248552588,
+  "gas_zero_mode": {
+    "cells": 16777216,
+    "mean_delta": -7.879737782949016e-14,
+    "half_step_bound": 2.0686249363163703e-09,
+    "tolerance": 2.06962493631637e-09,
+    "consistent_with_zero": true
+  },
+  "positive_cross_power": true,
+  "shells": [
+    {
+      "k_min_h_Mpc": 0.25132741228718347,
+      "k_max_h_Mpc": 0.5026548245743669,
+      "full_mode_count": 26,
+      "metrics": {
+        "cdm_density": {
+          "gain": 0.9979722774568515,
+          "correlation": 0.9999959590500591,
+          "power_ratio": 0.9959567157786151,
+          "relative_rms": 0.0034872431679620034
+        },
+        "cdm_velocity": {
+          "gain": 0.9984354556170939,
+          "correlation": 0.9999967059161244,
+          "power_ratio": 0.9968799266346812,
+          "relative_rms": 0.0030025656517939105
+        },
+        "gas_velocity": {
+          "gain": 0.9984647511142345,
+          "correlation": 0.9999980144657852,
+          "power_ratio": 0.9969358181140338,
+          "relative_rms": 0.0025131425675526562
+        }
+      }
+    },
+    {
+      "k_min_h_Mpc": 0.5026548245743669,
+      "k_max_h_Mpc": 1.0053096491487339,
+      "full_mode_count": 224,
+      "metrics": {
+        "cdm_density": {
+          "gain": 0.9999437977539045,
+          "correlation": 0.9999999017819861,
+          "power_ratio": 0.9998877950804788,
+          "relative_rms": 0.00044673556980667593
+        },
+        "cdm_velocity": {
+          "gain": 1.000108815068922,
+          "correlation": 0.9999999708408088,
+          "power_ratio": 1.0002177003096404,
+          "relative_rms": 0.0002648995977658181
+        },
+        "gas_velocity": {
+          "gain": 0.9999078859080296,
+          "correlation": 0.9999999195319311,
+          "power_ratio": 0.9998159412075747,
+          "relative_rms": 0.00041157200535502916
+        }
+      }
+    },
+    {
+      "k_min_h_Mpc": 1.0053096491487339,
+      "k_max_h_Mpc": 2.0106192982974678,
+      "full_mode_count": 1852,
+      "metrics": {
+        "cdm_density": {
+          "gain": 0.999818035475717,
+          "correlation": 0.9999999230384083,
+          "power_ratio": 0.9996362579297112,
+          "relative_rms": 0.000432409848767512
+        },
+        "cdm_velocity": {
+          "gain": 0.9999864967856268,
+          "correlation": 0.999999989239636,
+          "power_ratio": 0.9999730152737375,
+          "relative_rms": 0.00014731762815901406
+        },
+        "gas_velocity": {
+          "gain": 0.9998177036741621,
+          "correlation": 0.9999999229485897,
+          "power_ratio": 0.9996355946269333,
+          "relative_rms": 0.00043275698590837606
+        }
+      }
+    },
+    {
+      "k_min_h_Mpc": 2.0106192982974678,
+      "k_max_h_Mpc": 4.0212385965949355,
+      "full_mode_count": 14968,
+      "metrics": {
+        "cdm_density": {
+          "gain": 0.9998024391103408,
+          "correlation": 0.9999998490205617,
+          "power_ratio": 0.9996052190906332,
+          "relative_rms": 0.0005838406898590883
+        },
+        "cdm_velocity": {
+          "gain": 0.9999192639007884,
+          "correlation": 0.9999999341075291,
+          "power_ratio": 0.9998386660835706,
+          "relative_rms": 0.0003718628696913918
+        },
+        "gas_velocity": {
+          "gain": 0.9998028406159959,
+          "correlation": 0.9999998489273256,
+          "power_ratio": 0.9996060221301016,
+          "relative_rms": 0.0005838648044314676
+        }
+      }
+    },
+    {
+      "k_min_h_Mpc": 4.0212385965949355,
+      "k_max_h_Mpc": 8.042477193189871,
+      "full_mode_count": 119988,
+      "metrics": {
+        "cdm_density": {
+          "gain": 0.9987033096980236,
+          "correlation": 0.999998912472147,
+          "power_ratio": 0.9974104702239409,
+          "relative_rms": 0.0019623526426756654
+        },
+        "cdm_velocity": {
+          "gain": 0.9987687694712817,
+          "correlation": 0.999999002328336,
+          "power_ratio": 0.9975410453070543,
+          "relative_rms": 0.0018725289026058879
+        },
+        "gas_velocity": {
+          "gain": 0.9987035793071106,
+          "correlation": 0.9999989123747155,
+          "power_ratio": 0.9974110089385188,
+          "relative_rms": 0.001962224323948668
+        }
+      }
+    },
+    {
+      "k_min_h_Mpc": 8.042477193189871,
+      "k_max_h_Mpc": 12.063715789784805,
+      "full_mode_count": 325692,
+      "metrics": {
+        "cdm_density": {
+          "gain": 0.9916718170151191,
+          "correlation": 0.9999793419802904,
+          "power_ratio": 0.9834536246510982,
+          "relative_rms": 0.010487641339225978
+        },
+        "cdm_velocity": {
+          "gain": 0.9916864077731555,
+          "correlation": 0.9999793688892444,
+          "power_ratio": 0.9834825116166598,
+          "relative_rms": 0.010473589181771699
+        },
+        "gas_velocity": {
+          "gain": 0.9916725294756192,
+          "correlation": 0.9999793420460019,
+          "power_ratio": 0.9834550376347357,
+          "relative_rms": 0.010487072208053312
+        }
+      }
+    },
+    {
+      "k_min_h_Mpc": 12.063715789784805,
+      "k_max_h_Mpc": 16.084954386379742,
+      "full_mode_count": 635160,
+      "metrics": {
+        "cdm_density": {
+          "gain": 0.9711894264702214,
+          "correlation": 0.9998209899272407,
+          "power_ratio": 0.9435466805718578,
+          "relative_rms": 0.03417349311110969
+        },
+        "cdm_velocity": {
+          "gain": 0.9711908451394476,
+          "correlation": 0.9998209424570148,
+          "power_ratio": 0.9435495267508532,
+          "relative_rms": 0.034173622458816895
+        },
+        "gas_velocity": {
+          "gain": 0.9711911549848985,
+          "correlation": 0.9998210016015946,
+          "power_ratio": 0.943550017172935,
+          "relative_rms": 0.03417173105269892
+        }
+      }
+    }
+  ]
+}

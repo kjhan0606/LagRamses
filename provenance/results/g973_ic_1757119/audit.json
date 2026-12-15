@@ -1,0 +1,139 @@
+{
+  "shift_xyz": [
+    -56,
+    91,
+    34
+  ],
+  "base": 8,
+  "redshift": 99,
+  "points": 989,
+  "levels": [
+    {
+      "level": 8,
+      "trace_cells": 989,
+      "minimum_buffer_cells": 1,
+      "parent_blocks_touching_edge": 0,
+      "uncovered": 0,
+      "fewer_than_layers": {
+        "1": 0,
+        "2": 116,
+        "4": 872,
+        "8": 989
+      }
+    },
+    {
+      "level": 9,
+      "trace_cells": 7912,
+      "minimum_buffer_cells": 1,
+      "parent_blocks_touching_edge": 0,
+      "uncovered": 0,
+      "fewer_than_layers": {
+        "1": 0,
+        "2": 69,
+        "4": 1562,
+        "8": 7413
+      }
+    },
+    {
+      "level": 10,
+      "trace_cells": 63296,
+      "minimum_buffer_cells": 1,
+      "parent_blocks_touching_edge": 0,
+      "uncovered": 0,
+      "fewer_than_layers": {
+        "1": 0,
+        "2": 10,
+        "4": 1144,
+        "8": 15236
+      }
+    },
+    {
+      "level": 11,
+      "trace_cells": 506368,
+      "minimum_buffer_cells": 2,
+      "parent_blocks_touching_edge": 0,
+      "uncovered": 0,
+      "fewer_than_layers": {
+        "1": 0,
+        "2": 0,
+        "4": 315,
+        "8": 12315
+      }
+    },
+    {
+      "level": 12,
+      "trace_cells": 4050944,
+      "minimum_buffer_cells": 4,
+      "parent_blocks_touching_edge": 0,
+      "uncovered": 0,
+      "fewer_than_layers": {
+        "1": 0,
+        "2": 0,
+        "4": 0,
+        "8": 2520
+      }
+    }
+  ],
+  "noise": {
+    "exactly_equal_samples": 16777216,
+    "total_samples": 16777216,
+    "rms_difference": 0.0,
+    "max_absolute_difference": 0.0,
+    "reference_rms": 1.0001424328725788,
+    "max_absolute_difference_limit": 1.776609851007611e-15,
+    "agrees_to_roundoff": true
+  },
+  "fields": [
+    {
+      "level": 8,
+      "shape": [
+        256,
+        256,
+        256
+      ],
+      "minimum": -0.3197658956050873,
+      "nonpositive_selected": 0
+    },
+    {
+      "level": 9,
+      "shape": [
+        72,
+        76,
+        68
+      ],
+      "minimum": -0.2925759553909302,
+      "nonpositive_selected": 0
+    },
+    {
+      "level": 10,
+      "shape": [
+        112,
+        118,
+        104
+      ],
+      "minimum": -0.37790530920028687,
+      "nonpositive_selected": 0
+    },
+    {
+      "level": 11,
+      "shape": [
+        192,
+        202,
+        172
+      ],
+      "minimum": -0.4298801124095917,
+      "nonpositive_selected": 0
+    },
+    {
+      "level": 12,
+      "shape": [
+        350,
+        372,
+        308
+      ],
+      "minimum": -0.4765448272228241,
+      "nonpositive_selected": 0
+    }
+  ],
+  "traced_nonpositive": 0
+}

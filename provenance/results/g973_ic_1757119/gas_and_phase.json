@@ -1,0 +1,75 @@
+{
+  "group": 973,
+  "z": 99,
+  "levels": [
+    {
+      "level": 8,
+      "dimensions": [
+        256,
+        256,
+        256
+      ],
+      "marked": 4446,
+      "minimum": -0.3197658956050873,
+      "below_tenth": 0,
+      "nonpositive": 0
+    },
+    {
+      "level": 9,
+      "dimensions": [
+        68,
+        76,
+        72
+      ],
+      "marked": 31795,
+      "minimum": -0.2925759553909302,
+      "below_tenth": 0,
+      "nonpositive": 0
+    },
+    {
+      "level": 10,
+      "dimensions": [
+        104,
+        118,
+        112
+      ],
+      "marked": 239498,
+      "minimum": -0.37790530920028687,
+      "below_tenth": 0,
+      "nonpositive": 0
+    },
+    {
+      "level": 11,
+      "dimensions": [
+        172,
+        202,
+        192
+      ],
+      "marked": 1857879,
+      "minimum": -0.4298801124095917,
+      "below_tenth": 0,
+      "nonpositive": 0
+    },
+    {
+      "level": 12,
+      "dimensions": [
+        308,
+        372,
+        350
+      ],
+      "marked": 14863032,
+      "minimum": -0.4765448272228241,
+      "below_tenth": 0,
+      "nonpositive": 0
+    }
+  ],
+  "noise9": {
+    "samples": 7912,
+    "correlation": 0.9977562051738015,
+    "displaced_x": 0.010252774185468208,
+    "relative_rms": 0.0669956301041179
+  },
+  "n_equiv_min": 2018186.5657226765,
+  "particle_count_measured": false,
+  "scope": "DDO 47 high M/L IC diagnostic only. No evolution."
+}
