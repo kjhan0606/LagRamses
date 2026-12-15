@@ -47,3 +47,65 @@ def check(header, gravity, index, n, position, mass, types):
         for axis, component in enumerate(field, 1):
             compare(prefix+str(axis), component, scale=np.linalg.norm(field))
     return result
+
+
+def drift_flux(position, displacement, mass, n):
+    """Time-integrated upper-face CIC flux in density units, XYZ storage."""
+    x = position*n - .5
+    dx = displacement*n
+    if (x.shape != (len(mass), 3) or dx.shape != x.shape or not np.isfinite([x, dx]).all()
+            or not np.isfinite(mass).all() or np.any(mass <= 0) or np.max(abs(dx)) > n):
+        raise ValueError("Invalid drift or more than one box in one step")
+    # Split straight trajectories at all changes of the CIC stencil.
+    cuts = [np.zeros(len(x)), np.ones(len(x))]
+    for axis in range(3):
+        speed, start = dx[:, axis], x[:, axis]
+        for j in range(int(np.ceil(abs(speed).max()))):
+            boundary = np.where(speed > 0, np.floor(start)+1+j, np.ceil(start)-1-j)
+            t = np.divide(boundary-start, speed, out=np.ones_like(speed), where=speed != 0)
+            cuts.append(np.clip(t, 0., 1.))
+    times = np.sort(cuts, axis=0)
+    flux = np.zeros((3, n, n, n))
+    for lower, upper in zip(times[:-1], times[1:]):
+        use = upper > lower
+        if not use.any():
+            continue
+        delta = dx[use]*(upper-lower)[use, None]
+        mid = x[use] + dx[use]*(.5*(upper+lower))[use, None]
+        left = np.floor(mid).astype(int)
+        fraction = mid-left
+        for axis in range(3):
+            a, b = [k for k in range(3) if k != axis]
+            for i, j in np.ndindex(2, 2):
+                cell = left.copy()
+                cell[:, a] += i
+                cell[:, b] += j
+                # Integral of the product of the two linear transverse weights.
+                sa, sb = 2*i-1, 2*j-1
+                weight = (1-i+sa*fraction[:, a])*(1-j+sb*fraction[:, b])
+                weight += sa*sb*delta[:, a]*delta[:, b]/12
+                np.add.at(flux[axis], tuple((cell % n).T), mass[use]*n**3*delta[:, axis]*weight)
+    return flux
+
+
+def check_transport(position, displacement, final, mass, types, n):
+    """Check independent sector continuity and the source of the difference solve."""
+    changes, predictions = [], []
+    peak = 0.
+    for tag in (1, 30):
+        m = types == tag
+        flux = drift_flux(position[m], displacement[m], mass[m], n)
+        predictions.append(sum(np.roll(face, 1, axis=k)-face for k, face in enumerate(flux)))
+        before = deposit(position[m], mass[m], n)
+        after = deposit(final[m], mass[m], n)
+        peak = max(peak, before.max(), after.max())
+        changes.append(after-before)
+    report = {}
+    for name, weights in (("ordinary", (1, 0)), ("twin", (0, 1)), ("difference", (1, -1))):
+        observed, predicted = (weights[0]*v[0]+weights[1]*v[1] for v in (changes, predictions))
+        error = float(abs(observed-predicted).max())
+        scale = float(abs(observed).max())
+        if not np.isfinite(error) or error > 1.e-10*peak:
+            raise ValueError(f"{name} drift continuity error {error}")
+        report[name] = dict(change_max=scale, error_max=error, error_over_peak=float(error/peak))
+    return report

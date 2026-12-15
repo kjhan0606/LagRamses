@@ -62,6 +62,8 @@ class FirstKick(unittest.TestCase):
                     p[f"v_{i+1}"] = velocity[:, i]
             result = evolution(case, steps=1, rational=True)[0]
             self.assertLess(result["total_momentum_relative"], 1.e-10)
+            self.assertGreater(result["transport"]["difference"]["change_max"], 0.)
+            self.assertLess(result["transport"]["difference"]["error_over_peak"], 1.e-10)
             with h5py.File(file, "r+") as h:
                 h["header"].attrs["bimond_nr_schema"] = 1
             with self.assertRaisesRegex(ValueError, "schema"):
@@ -78,3 +80,28 @@ class FirstKick(unittest.TestCase):
                 g["bimond_f_twin_1"][:] *= -1
             with self.assertRaisesRegex(ValueError, "bimond_f_twin_1"):
                 evolution(case, steps=1, rational=True)
+
+
+class Transport(unittest.TestCase):
+    def test_periodic_crossings(self):
+        from verify_rational_fields import check_transport, drift_flux
+        n = 8
+        x = np.array([[.99, .02, .55], [.0625, .0625, .0625], [.9, .4, .2]])
+        dx = np.array([[.31, -.17, .23], [-.25, .25, .25], [.0, .0, .0]])
+        mass = np.array([.1, .2, .3])
+        types = np.array([1, 30, 30])
+        final = (x+dx) % 1.
+        flux = drift_flux(x, dx, mass, n)
+        np.testing.assert_allclose(flux.sum(axis=(1, 2, 3)), n**4*(mass@dx), atol=1.e-12)
+        np.testing.assert_allclose(drift_flux(final, -dx, mass, n), -flux, atol=1.e-12)
+        result = check_transport(x, dx, final, mass, types, n)
+        self.assertLess(result["difference"]["error_max"], 1.e-12)
+        with self.assertRaisesRegex(ValueError, "twin drift"):
+            check_transport(x, dx*np.array([[1], [-1], [1]]), final, mass, types, n)
+
+    def test_transverse_product(self):
+        from verify_rational_fields import drift_flux
+        n = 8
+        dx = np.full((1, 3), .25/n)
+        flux = drift_flux(np.zeros_like(dx), dx, np.array([1./n**3]), n)
+        self.assertAlmostEqual(flux[0, -1, 0, 0], .25*(.625**2+.25**2/12))

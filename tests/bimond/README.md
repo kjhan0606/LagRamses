@@ -467,3 +467,29 @@ divide by the larger of one and the reference row norm after unit
 conversion. Report unresolved branches separately. The kernel does
 not select physical modes, replace the nonlinear Poisson equation,
 add a new particle kick or enable the cosmological BIMOND namelist.
+
+### Finite drift of the rational two-sector source
+
+For each full trajectory step, reconstruct the unwrapped drift from
+the prior velocity, both step sizes and the two stored pre-drift forces.
+Split each particle path at cell centres where the cell-centred CIC
+stencil changes. On each segment, measure displacements in cell units.
+The integrated mass crossing the upper face of the left cell equals
+mass times signed normal displacement times the mean product of the
+two transverse weights. For linear weights a and b the mean product
+equals a(mid) b(mid) + delta(a) delta(b) / 12. Sum periodic face
+contributions and divide by cell volume. Incoming minus outgoing
+flux predicts the density change without using final positions.
+
+Compare against independent CIC deposits before and after the drift.
+The trajectory transport entries record peak change and residual for
+ordinary mass, twin mass and the signed source difference. Reject a
+maximum residual above 1e-10 times the largest density across both
+sectors and endpoints. The bound concerns density, so inspect the
+reported change before interpreting a tiny difference signal.
+The verifier rejects a drift longer than one box along any axis.
+
+The full trajectory uses fixed masses on a uniform periodic mesh.
+The test does not change the particle update or the force law.
+A synthetic HDF5 first step checks the interface. Only an executable
+run can test native snapshots. No expanding background enters here.
