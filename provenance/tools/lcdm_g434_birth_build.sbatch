@@ -21,7 +21,11 @@ cic=0
 tree=0
 popiii=0
 adaptive=0
+trace12=0
 if [[ $# == 2 && $2 == --adaptive ]]; then adaptive=1; source_revision=$revision
+elif [[ $# == 2 && $2 == --trace12 ]]; then
+    trace12=1; adaptive=1; popiii=1
+    source_revision=56bc54a36985661b729756277967e01d8d52e9b9
 elif [[ $# == 2 && $2 == --popiii ]]; then adaptive=1; popiii=1; source_revision=$revision
 elif [[ $# == 2 && $2 == --tree ]]; then phase=1; cic=1; tree=1
 elif [[ $# == 2 && $2 == --cic ]]; then phase=1; cic=1
@@ -44,6 +48,15 @@ git -C source checkout --quiet --detach "$source_revision"
 test "$(git -C source rev-parse HEAD)" = "$source_revision"
 test -z "$(git -C source status --porcelain)"
 test ! -e source/bin/ramses_final3d
+if ((trace12)); then
+    for name in g434_trace12.py g434_trace12.inc; do
+        git -C "$repo" show "$revision:provenance/tools/$name" > "$name"
+    done
+    python3 -IB g434_trace12.py
+    git -C source diff > trace12.patch
+    sha256sum g434_trace12.py g434_trace12.inc trace12.patch >> physics_sources.sha256
+    echo trace12=1 >> revisions.txt
+fi
 if ((phase)); then
     git -C "$repo" show "$revision:provenance/tools/g434_phase.patch" > phase.patch
     git -C source apply ../phase.patch
@@ -87,6 +100,7 @@ fi
 make -C source/bin -j1 "${args[@]}" > make.log 2>&1
 files=(lagRamses/{amr_parameters.jaehyun,read_hydro_params,init_flow_fine,init_part,amr_step.jaehyun,star_formation.kjhan,sink_particle.kjhan,stellar_ramses_runtime,feedback.kjhan3,agn_feedback_deposition} cuRamses/{diag_eint,cooling_fine.kjhan})
 if ((cic)); then files+=(cuRamses/{move,synchro}_fine.kjhan); fi
+if ((trace12)); then files+=(cuRamses/{godunov_fine,synchro_hydro_fine}.kjhan); fi
 for unit in "${files[@]}"; do
     command_line=$(grep -F -- "-c ../patch/$unit.f90 -o ${unit##*/}.o" make.log)
     [[ "$command_line" != *$'\n'* ]]
@@ -99,6 +113,7 @@ for unit in "${files[@]}"; do
 done
 cp source/bin/ramses_final3d .
 test -x ramses_final3d
+if ((trace12)); then grep -aFq RAR_TRACE12_V1 ramses_final3d; fi
 if ((popiii)); then
     grep -aFq RAR_POPIII_V1 ramses_final3d
 fi
