@@ -65,6 +65,56 @@ class EqualGbar(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"Unmatched gas radii"):
             check()
 
+    def test_projected_pair_on_fixed_baryon_windows(self):
+        from rar_zoom_beam import measure
+        from ramses_snapshot_units import M_PER_KPC
+        d = fixture()
+        old = paired_features(d,0.)
+        r = np.array(d["cases"]["base"]["radii_kpc"])
+        grid = np.linspace(.2,7.,69)
+        phi = np.arange(64)*np.pi/32
+        view = dict(indices=[10,20,30],inclination_deg=45.,beam_cov_kpc2=[[.01,0.],[0.,.01]])
+        v = 60.+15*np.exp(-((grid[:,None]-4.)/.1)**2)
+        los = v*np.cos(phi)*np.sin(np.pi/4)
+        rho = np.ones_like(los)
+        cells = np.zeros(los.shape+(2,),int)
+        halo = 60.**2*1.e6*rho/(grid[:,None]*M_PER_KPC)
+        q = halo*(v/60.)**2
+        def profile(z):
+            a = () if z is None else (len(z),)
+            def slab(x):
+                return np.broadcast_to(x,a+x.shape)
+            beam = measure(grid,phi,view,slab(rho),slab(los),slab(cells),
+                dict(native=slab(halo),halo=slab(halo),qumond=slab(q)),heights=z)
+            f = beam["first_harmonic"]
+            take = np.rint((r-.2)*10).astype(int)
+            np.testing.assert_allclose(grid[take],r)
+            f["radii_kpc"] = r.tolist()
+            for name in ("point_kms","convolved_kms"):
+                f[name] = {k:[values[i] for i in take] for k,values in f[name].items()}
+            return dict(first_harmonic=f)
+        obs = dict(beam=profile(None),slab=profile([-.08,0.,.08]))
+        d["octants"] = dict.fromkeys(d["cases"],obs)
+        def check():
+            result = paired_features(d,0.)
+            json.dumps(result,allow_nan=False)
+            self.assertEqual(result["counts"],old["counts"])
+            return result["pairs"][0]["balanced_projection"]["base"]
+        result = check()
+        point = result["stages"]["point"]
+        self.assertGreater(point["gaps_dex"]["qumond_minus_halo"],.1)
+        for stage in result["stages"].values():
+            self.assertAlmostEqual(stage["gaps_dex"]["qumond_minus_gas"],0.)
+        self.assertLess(result["shifts_dex"]["beam"]["qumond_minus_halo"],0.)
+        self.assertAlmostEqual(result["shifts_dex"]["thickness"]["qumond_minus_gas"],0.)
+        obs["slab"]["first_harmonic"]["convolved_kms"]["gas"][1] = None
+        shifts = check()["shifts_dex"]["thickness"]
+        self.assertIsNone(shifts["qumond_minus_gas"])
+        self.assertIsNotNone(shifts["qumond_minus_halo"])
+        obs["beam"]["first_harmonic"]["radii_kpc"].reverse()
+        with self.assertRaisesRegex(ValueError,"Unmatched projected radii"):
+            check()
+
     def test_kuzmin_matched_centers(self):
         data = fixture()
         r = np.array([.25,1/np.sqrt(6.),.6,.9,2/np.sqrt(3.),2.])

@@ -996,3 +996,28 @@ incomplete support information. A numerical decomposition may still
 close on unresolved cells. Missing gradients leave the net streaming
 shift available without a decomposition. Check convergence separately.
 Only synthetic tests have exercised the new comparison.
+
+### Projected rotation on the same six rings
+
+Supply beam_cov_kpc2 in the gas view and optionally heights_kpc.
+The three original indices still control the alternating octant check.
+For each covered ring the first cosine coefficient instead estimates
+rotation as the sum of eight LOS velocities times cos(phi), divided by
+4 sin(i). Compare point sampling in the midplane, density-weighted
+midplane beam centroids and density-weighted volume beam centroids.
+All models share the simulated CDM gas density. Circular velocities
+use the local radial force. The gas channel includes noncircular motion.
+
+Read balanced_projection on the original baryon-selected pairs. The
+balanced weights act on 2 log10(abs(V)) minus log10(R). The common
+unit conversion cancels. Beam shifts subtract point gaps from thin
+beam gaps. Thickness shifts subtract thin beam gaps from volume gaps.
+Null entries retain pairs with incomplete five-sigma coverage, invalid
+force samples or inconsistent rotation. Other model gaps remain usable.
+
+Inspect first_harmonic.covered_indices for row order in
+effective_leaves_by_covered_ring. Each entry counts effective AMR leaves
+per aperture. Overlapping beams can reuse leaves. Check angular aliasing,
+radial and height quadrature, slab extent and resolution before inference.
+The density proxy lacks neutral fraction and emission modelling. The
+analytic synthetic disc tests establish projection conventions only.

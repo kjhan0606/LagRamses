@@ -42,7 +42,8 @@ def measure(r, phi, view, density, los, cells, fields, *, heights=None, cylindri
     if r[idx[0]]-reach<=r[0] or r[idx[-1]]+reach>=r[-1]:
         raise ValueError("Extend radial sampling to contain the five-sigma beam")
     xy = r[:,None,None]*np.stack([np.cos(phi),np.sin(phi)*np.cos(inc)],axis=1)
-    targets = xy[idx,::len(phi)//8]
+    covered = np.flatnonzero((r-reach>r[0]) & (r+reach<r[-1]))
+    targets = xy[covered,::len(phi)//8]
     # Trapezoid quadrature in polar area. Projection contributes a common factor.
     area = r*np.gradient(r)
     area[[0,-1]] *= .5
@@ -56,10 +57,44 @@ def measure(r, phi, view, density, los, cells, fields, *, heights=None, cylindri
     w,valid = beam_weights(xy.reshape(-1,2),flux.ravel(),targets,cov,cutoff=5.)
     if not valid.all():
         raise ValueError("Missing beam apertures")
+    # Recover the first cosine harmonic separately from the alternating
+    # octant statistic. Retain incomplete apertures as null entries.
+    all_weights = w
+    selected = (8*np.searchsorted(covered,idx)[:,None]+np.arange(8)).ravel()
+    w = all_weights[selected]
+    cosine = np.cos(np.arange(8)*np.pi/4)
+    def harmonic(samples):
+        samples = samples.reshape(-1,8)
+        numerator = samples @ cosine
+        # Suppress roundoff when opposite sectors cancel a bulk velocity.
+        bound = 16*np.finfo(float).eps*(abs(samples) @ abs(cosine))
+        return np.where(abs(numerator)<=bound,0.,numerator)/(4*np.sin(inc))
+
+    profiles = dict(radii_kpc=r.tolist(),covered_indices=covered.tolist(),
+                    point_kms={},convolved_kms={})
+    def record(name,velocity,bad=None):
+        point = velocity if heights is None else velocity[len(heights)//2]
+        raw = harmonic(point[:,::len(phi)//8])
+        blurred = harmonic(all_weights @ velocity.ravel())
+        missing = np.zeros(len(r),bool)
+        contaminated = np.zeros(len(covered),bool)
+        if bad is not None:
+            plane = bad if heights is None else bad[len(heights)//2]
+            missing = plane[:,::len(phi)//8].any(axis=1)
+            contaminated = ((all_weights @ bad.ravel().astype(float))>0).reshape(-1,8).any(axis=1)
+        profiles["point_kms"][name] = [None if b else float(v) for v,b in zip(raw,missing)]
+        values = [None]*len(r)
+        for i,v,b in zip(covered,blurred,contaminated):
+            if not b:
+                values[i] = float(v)
+        profiles["convolved_kms"][name] = values
+    record("gas",los)
     # A single AMR leaf can contribute to multiple quadrature samples.
     _,group = np.unique(cells.reshape(-1,2),axis=0,return_inverse=True)
-    by_leaf = w@csr_matrix((np.ones(group.size),(np.arange(group.size),group)))
+    by_leaf = all_weights@csr_matrix((np.ones(group.size),(np.arange(group.size),group)))
     neff = 1./np.asarray(by_leaf.power(2).sum(axis=1)).ravel()
+    profiles["effective_leaves_by_covered_ring"] = neff.reshape(-1,8).tolist()
+    neff = neff[selected]
     used = np.unique(w.indices)
     def project(v):
         return velocity_bend(r[idx],(w@v.ravel()).reshape(3,8))
@@ -68,11 +103,10 @@ def measure(r, phi, view, density, los, cells, fields, *, heights=None, cylindri
         g = np.asarray(field)
         if g.shape!=shape or not np.isfinite(g).all():
             raise ValueError("Invalid acceleration array")
-        if np.any(g.ravel()[used]<=0):
-            models[key] = None
-            continue
         v = np.sqrt(np.maximum(g,0.)*r[:,None]*M_PER_KPC)/1000
-        models[key] = project(v*np.cos(phi)*np.sin(inc))
+        velocity = v*np.cos(phi)*np.sin(inc)
+        record(key,velocity,g<=0)
+        models[key] = None if np.any(g.ravel()[used]<=0) else project(velocity)
     def gap(a,b):
         if models[a] is not None and models[b] is not None:
             return models[a]["bend_kms"]-models[b]["bend_kms"]
@@ -80,7 +114,7 @@ def measure(r, phi, view, density, los, cells, fields, *, heights=None, cylindri
     if cylindrical is not None:
         streaming = third_mode(r,phi,idx,inc,cylindrical,los,np.asarray(fields["native"]),w)
     sigma_min = np.sqrt(np.linalg.eigvalsh(cov)[0])
-    return dict(max_radial_step_over_sigma=float(np.diff(r).max()/sigma_min),
+    return dict(first_harmonic=profiles,max_radial_step_over_sigma=float(np.diff(r).max()/sigma_min),
                 max_arc_step_over_sigma=float(2*np.pi*r[-1]/len(phi)/sigma_min),
                 weight="midplane_density_times_area" if heights is None else "gas_density_times_volume",
                 max_height_step_over_sigma=None if heights is None else

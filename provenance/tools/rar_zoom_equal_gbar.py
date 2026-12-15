@@ -126,6 +126,60 @@ def balanced_gas(r, idx, row, rings, data):
                 momentum_budget=budget,cases=comparisons)
 
 
+def projected_profiles(report, r):
+    """Read only complete, aligned sets of first-harmonic profiles."""
+    cases = report.get("octants",{})
+    if not any("first_harmonic" in c.get(k,{}) for c in cases.values() for k in ("beam","slab")):
+        return {}
+    stages = ["beam"]
+    if any("slab" in c for c in cases.values()):
+        stages.append("slab")
+    out = {}
+    for case in CASES:
+        series = {}
+        for stage in stages:
+            profile = cases.get(case,{}).get(stage,{}).get("first_harmonic")
+            if not profile or not np.array_equal(profile["radii_kpc"],r):
+                raise ValueError("Unmatched projected radii")
+            if stage == "beam":
+                series["point"] = profile["point_kms"]
+            series[stage] = profile["convolved_kms"]
+        for speeds in series.values():
+            if any(len(speeds[k]) != len(r) for k in ("qumond","halo","native","gas")):
+                raise ValueError("Invalid projected speed count")
+        out[case] = series
+    return out
+
+
+def projected_bends(r,idx,row,series):
+    """Use squared deprojected cosine amplitudes on fixed, baryon-selected rings."""
+    w = design(r[idx],[row],balance=True)[0]
+    stages = {}
+    for stage,speeds in series.items():
+        bends, rejected = {}, {}
+        for model in ("qumond","halo","native","gas"):
+            samples = [speeds[model][i] for i in idx]
+            if None in samples:
+                rejected[model] = "incomplete_aperture_or_force"
+                continue
+            v = np.asarray(samples,float)
+            if not np.isfinite(v).all():
+                raise ValueError("Nonfinite projected velocity")
+            if not (np.all(v>0) or (model=="gas" and np.all(v<0))):
+                rejected[model] = "zero_or_inconsistent_rotation"
+                continue
+            bends[model] = float(w @ (2*np.log10(abs(v))-np.log10(r[idx])))
+        gaps = {f"{a}_minus_{b}": bends[a]-bends[b] if a in bends and b in bends else None
+                for a,b in (("qumond","halo"),("halo","native"),("gas","native"),("qumond","gas"))}
+        stages[stage] = dict(bends_dex=bends,rejected=rejected,gaps_dex=gaps)
+    shifts = {}
+    for label,a,b in (("beam","beam","point"),("thickness","slab","beam")):
+        if a in stages:
+            before,after = stages[b]["gaps_dex"],stages[a]["gaps_dex"]
+            shifts[label] = {k: None if None in (v,before[k]) else v-before[k] for k,v in after.items()}
+    return dict(stages=stages,shifts_dex=shifts)
+
+
 def paired_features(report, tolerance_dex, *, pilot=None):
     """Use all non-overlapping, same-stride windows passing the input tolerance."""
     if not np.isfinite(tolerance_dex) or tolerance_dex < 0:
@@ -142,6 +196,7 @@ def paired_features(report, tolerance_dex, *, pilot=None):
             raise ValueError("Invalid ring series")
         return a
 
+    projected = projected_profiles(report,r)
     gas = native.get("midplane_gas")
     if gas is not None and (not np.array_equal(gas["radii_kpc"],r) or len(gas["rings"]) != len(r)):
         raise ValueError("Unmatched gas radii")
@@ -253,6 +308,9 @@ def paired_features(report, tolerance_dex, *, pilot=None):
                                    outer_minus_inner_dex=delta, qumond_minus_control_dex=difference)
             row.update(status="measured", contrasts=values, min_abs_gap_dex=min(map(abs, gaps)),
                        same_nonzero_gap_sign=min(gaps)>1.e-13 or max(gaps)<-1.e-13)
+            if projected:
+                row["balanced_projection"] = {key:projected_bends(r,idx,row,series)
+                                              for key,series in projected.items()}
             if gas is not None:
                 row["balanced_gas"] = balanced_gas(r,idx,row,gas["rings"],data)
     result = dict(tolerance_dex=float(tolerance_dex), case_order=list(CASES), counts=counts,
@@ -262,6 +320,8 @@ def paired_features(report, tolerance_dex, *, pilot=None):
     if gas is not None:
         result["scope"] = ("Force contrasts and intrinsic CDM gas streaming. Pairs may reuse rings "
                            "across rows. No QUMOND gas evolution or projected HI velocities.")
+    if projected:
+        result["scope"] += " Projected first harmonics use density-weighted gas as a tracer proxy."
     if "resolution_audit" in report:
         census = report["resolution_audit"]["census"]
         result["finest_cdm_inside_r200c"] = census["apertures"][0]["finest_cdm_count"]

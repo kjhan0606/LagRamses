@@ -166,7 +166,7 @@ class ZoomOctants(unittest.TestCase):
         g = np.ones_like(los)*1e-11
         out = measure(r,phi,view,rho,los,cells,dict(native=g,halo=g,qumond=g),heights=heights)
         flux = rho*R*np.array([.075,.1,.05,.1,.075])[:,None,None]
-        def direct(sign):
+        def direct(sign,first=False):
             values = []
             for radius in r[idx]:
                 for angle in phi[::8]:
@@ -175,7 +175,14 @@ class ZoomOctants(unittest.TestCase):
                     d2 = (dx**2+dy**2)/.0064
                     weights = flux*np.exp(-.5*d2)*(d2<=25.)
                     values.append(np.sum(los*weights)/weights.sum())
+            if first:
+                return np.reshape(values,(3,8))@np.cos(phi[::8])/(4*np.sin(np.pi/4))
             return velocity_bend(r[idx],np.reshape(values,(3,8)))["bend_kms"]
+        profile = out["first_harmonic"]
+        measured = profile["convolved_kms"]["gas"]
+        self.assertIsNone(measured[0])
+        np.testing.assert_allclose([measured[i] for i in idx],direct(-1,first=True),atol=1e-12)
+        np.testing.assert_allclose(profile["point_kms"]["gas"],0.)
         self.assertAlmostEqual(out["models"]["gas"]["bend_kms"],direct(-1))
         self.assertGreater(abs(direct(-1)-direct(1)),.01)
         for bad in ([-.2,0.,.1],[0.],[-.1,0.,0.,.1],[-.1,.1]):
@@ -198,6 +205,9 @@ class ZoomOctants(unittest.TestCase):
             return measure(r,phi,view,rho,v,cells,dict(native=g,halo=g,qumond=2*g))
         out = run()
         np.testing.assert_allclose(out["effective_leaves"],1.,atol=1.e-12)
+        profile = out["first_harmonic"]
+        np.testing.assert_allclose(profile["effective_leaves_by_covered_ring"],1.,atol=1.e-12)
+        np.testing.assert_allclose(profile["point_kms"]["gas"],0.,atol=1.e-14)
         self.assertAlmostEqual(out["q_minus_full_kms"],0.)
         self.assertTrue(0.<out["gas_minus_native_kms"]<1.)
         v += 123.
@@ -210,7 +220,12 @@ class ZoomOctants(unittest.TestCase):
         g[0,0] = -1.
         self.assertIsNotNone(run()["q_minus_full_kms"])
         g[18,0] = -1.
-        self.assertIsNone(run()["q_minus_full_kms"])
+        broken = run()
+        self.assertIsNone(broken["q_minus_full_kms"])
+        speeds = broken["first_harmonic"]["convolved_kms"]
+        self.assertIsNone(speeds["halo"][18])
+        self.assertIsNotNone(speeds["gas"][18])
+        self.assertIsNotNone(speeds["halo"][58])
         for cov in ([[1.,0.],[0.,1.]],[[.01,0.],[.01,.01]]):
             view["beam_cov_kpc2"] = cov
             with self.assertRaises(ValueError):
