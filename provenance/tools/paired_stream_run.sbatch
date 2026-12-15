@@ -91,7 +91,7 @@ for steps in 2 240;do
         log=$here/run/run.log
         grep -Fq 'Run completed' "$log"
         if grep -Eiq 'failed to converge|FATAL:|ERROR:|NaN/Inf detected|\*\*\* DIAG|nonpositive thermal' "$log";then false;fi
-        (unset LD_LIBRARY_PATH;"$py" -B "$tools/paired_shock_admit.py" "$here" "$lev" "$box" "$kind" "$steps") > "$here/audit.json"
+        (unset LD_LIBRARY_PATH;"$py" -B "$tools/paired_shock_admit.py" "$here" "$lev" "$box" "$kind" "$steps" 240) > "$here/audit.json"
         (cd "$here";sha256sum run/* launch.txt audit.json > artifacts.sha256
          if [[ $steps == 240 ]];then sha256sum transport.npz >> artifacts.sha256;fi
          sha256sum --status -c artifacts.sha256)
