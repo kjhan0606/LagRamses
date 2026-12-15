@@ -669,6 +669,9 @@ subroutine make_grid_fine(ind_grid,ind_cell,ind,ilevel,nn,ibound,boundary_region
 #ifdef SNRT
   use snrt_regrid, only: snrt_regrid_refine,snrt_regrid_check
 #endif
+#if defined(PHASE0_STELLAR_ENRICHMENT) && NDIM==3 && NENER==0 && NPRE==8 && !defined(SOLVERmhd)
+  use poisson_commons, only: qh_regrid
+#endif
   use amr_commons
   use hydro_commons
   use poisson_commons, ONLY:f,phi,phi_old,scalar_gr,scalar_gr_old
@@ -682,6 +685,12 @@ subroutine make_grid_fine(ind_grid,ind_cell,ind,ilevel,nn,ibound,boundary_region
 #endif
 #include "amr_index.h"
   implicit none
+#if defined(PHASE0_STELLAR_ENRICHMENT) && NDIM==3 && NENER==0 && NPRE==8 && !defined(SOLVERmhd)
+  logical :: qchild_ok
+  real(dp) :: qchild_theta
+  character(len=8) :: qchild_env
+  integer :: qchild_status
+#endif
   integer::nn,ind,ilevel,ibound
 #ifdef SNRT
   integer :: snrt_regrid_error
@@ -921,6 +930,20 @@ subroutine make_grid_fine(ind_grid,ind_cell,ind,ilevel,nn,ibound,boundary_region
         call interpol_hydro(u1,ind1,u2,nn)
 #else
         call interpol_hydro(u1,u2,nn)
+#if defined(PHASE0_STELLAR_ENRICHMENT) && NDIM==3 && NENER==0 && NPRE==8 && !defined(SOLVERmhd)
+        ! Only real regrid children. Leave initialization and halo buffers unchanged.
+        if(qh_regrid)then
+           call get_environment_variable('RAR_QUMOND_CHILD_LIMIT',qchild_env,status=qchild_status)
+           if(qchild_status==0.and.trim(qchild_env)=='1')then
+              if(interpol_type/=1.or.interpol_var/=0)error stop 'QUMOND limiter requires conserved minmod'
+              do i=1,nn
+                 call qumond_child_limit(u1(i,0,1:5),u2(i,:,1:5),qchild_theta,qchild_ok)
+                 if(.not.qchild_ok)error stop 'QUMOND invalid parent or nonconservative child states'
+                 if(qchild_theta<1d0)write(*,*)'RAR_QUMOND_CHILD_LIMIT_V1',nstep_coarse,ilevel,ind_fathers(i,0),qchild_theta
+              enddo
+           endif
+        endif
+#endif
 #endif
         ! Scatter to children cells
         do j=1,twotondim
@@ -1025,6 +1048,9 @@ subroutine make_grid_fine(ind_grid,ind_cell,ind,ilevel,nn,ibound,boundary_region
   end if
 #endif
 end subroutine make_grid_fine
+#if defined(PHASE0_STELLAR_ENRICHMENT) && NDIM==3 && NENER==0 && NPRE==8 && !defined(SOLVERmhd)
+#include "qumond_child_limit.inc"
+#endif
 !###############################################################
 !###############################################################
 !###############################################################

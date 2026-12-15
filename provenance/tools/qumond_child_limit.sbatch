@@ -18,7 +18,8 @@ mkdir "$root"
 cd "$root"
 cp "$0" job.sbatch
 echo "$1" > revision.txt
-for f in qumond_child_limit.f90 qumond_child_replay.py;do
+git -C "$repo" show "$1:patch/lagRamses/qumond_child_limit.inc" > qumond_child_limit.f90
+for f in qumond_child_replay.py;do
     git -C "$repo" show "$1:provenance/tools/$f" > "$f"
 done
 cp "$base"/runs/qumond_seed_1753155/off/gas_regrid_00002_{before,after}.tsv .

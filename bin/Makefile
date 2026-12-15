@@ -848,6 +848,7 @@ amr_constants.o: amr_parameters.jaehyun.o
 slope_types.o: amr_parameters.jaehyun.o
 endif
 
+refine_utils.o: ../patch/lagRamses/qumond_child_limit.inc
 qumond_composite_runtime.o: poisson_commons.o hydro_commons.o qumond_composite_particles.o qumond_composite_sinks.o dark_energy_commons.o
 test_grafic_zoom_reader.o: ../tests/test_grafic_zoom_reader.f90 init_flow_fine.o flag_utils.kjhan.o
 	$(F90) $(FFLAGS) -c $< -o $@
