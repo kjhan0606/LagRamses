@@ -11,7 +11,7 @@ CS=8.
 MYR=1.022712165e-3  # km/s * Myr in kpc
 
 
-def evolve(a,n,mono,F,halo,profile,amp,blocks=3,relative_face=False,*,min_steps=0):
+def evolve(a,n,mono,F,halo,profile,amp,blocks=3,relative_face=False,*,min_steps=0,reservoir=False):
     r=a[:,None]*KPC
     dr=r[1,0]-r[0,0]
     dp=2*np.pi/n
@@ -69,6 +69,13 @@ def evolve(a,n,mono,F,halo,profile,amp,blocks=3,relative_face=False,*,min_steps=
         flux[:,1:-1]=face*(r[:-1]+dr/2)
         flux[1,0]=CS**2*q[0,0]*(r[0]-dr/2)
         flux[1,-1]=CS**2*q[0,-1]*(r[-1]+dr/2)
+        if reservoir:
+            # Exterior ghost state is local equilibrium. Outward normals
+            # reverse at the inner face. Use the full radial Rusanov flux
+            # minus equilibrium pressure, with angular momentum per area.
+            for i,sign in ((0,-1),(-1,1)):
+                inside=np.stack((p[i],p[i]*u[i]+CS**2*q[0,i],j[i]*u[i]))
+                flux[:,i]=.5*(inside+sign*sr[i]*q[:,i])*(r[i]+sign*dr/2)
         fp=np.stack((d*w,p*w,j*w+r*CS**2*d))
         right=.5*(fp+np.roll(fp,-1,2)-np.maximum(sp,np.roll(sp,-1,1))*(np.roll(q,-1,2)-q))
         change=-(np.diff(flux,axis=1)/dr+(right-np.roll(right,1,2))/dp)/r
@@ -76,12 +83,13 @@ def evolve(a,n,mono,F,halo,profile,amp,blocks=3,relative_face=False,*,min_steps=
         change[1]+=(d*v**2-rho*V**2+CS**2*q[0])/r-q[0]*inward+d*g-drag*p
         torque=r*d*(h-drag*(v-V))
         change[2]+=torque
-        return change,(torque*r).sum()
+        net=(flux[:,0]-flux[:,-1]).sum(axis=1)/dr
+        return change,np.array([net[0],net[2],(torque*r).sum()])
     q=np.zeros((3,len(r),n))
     steps=int(np.ceil(10*MYR*np.max((CS+15)/dr+(np.abs(V-10*r)+CS+15)/(r*dp))/.45))
     steps=max(steps,min_steps)
     dt=10*MYR/steps
-    impulse=0.
+    impulse=np.zeros(3)
     accepted=0
     deepest=0
     def advance(t,end,h,level):
@@ -108,8 +116,8 @@ def evolve(a,n,mono,F,halo,profile,amp,blocks=3,relative_face=False,*,min_steps=
         if (k+1)%steps:
             continue
         d,p,j=eq+q
-        mass=abs((q[0]*r).sum())/(n*(rho*r).sum())
-        angular=abs((q[2]*r).sum()-impulse)/(n*(eq[2]*r).sum())
+        mass=abs((q[0]*r).sum()-impulse[0])/(n*(rho*r).sum())
+        angular=abs((q[2]*r).sum()-impulse[1]-impulse[2])/(n*(eq[2]*r).sum())
         assert max(mass,angular)<1.e-11 and d.min()>0
         u=p/d
         v=j/(r*d)-V
@@ -120,6 +128,7 @@ def evolve(a,n,mono,F,halo,profile,amp,blocks=3,relative_face=False,*,min_steps=
         if amp==0:
             assert np.max(np.abs(q))<1.e-10
         yield target,dict(myr=10*(k+1)//steps,steps=accepted,nominal=k+1,depth=deepest,mass_error=mass,
+            mass_exchange=impulse[0]/(n*(rho*r).sum()),angular_exchange=impulse[1]/(n*(eq[2]*r).sum()),
             angular_error=angular,min_fraction=(d/rho).min(),max_fraction=(d/rho).max(),
             max_radial=np.abs(u).max(),max_tangential=np.abs(v).max())
 
