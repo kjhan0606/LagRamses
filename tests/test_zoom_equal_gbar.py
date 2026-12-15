@@ -29,6 +29,42 @@ def fixture():
 
 
 class EqualGbar(unittest.TestCase):
+    def test_streaming_shift_after_pair_selection(self):
+        from ramses_snapshot_units import M_PER_KPC
+        d = fixture()
+        baseline = paired_features(d,0.)
+        radii = np.array(d["cases"]["base"]["radii_kpc"])
+        native = d["native"]
+        v2 = radii*M_PER_KPC*np.array(native["median_m_s2"])/1.e6
+        # Double the log-acceleration signal of QUMOND in the streaming curve.
+        speed = np.sqrt(v2)*10.**np.array([0.,-.02,0.,0.,.03,0.])
+        rings = [dict(mean_vphi_km_s=v,gravity_v2_km2_s2=g,variance_vphi_km2_s2=0.,
+                      thermal_support_km2_s2=g-v**2,radial_flux_term_km2_s2=0.,
+                      vertical_flux_term_km2_s2=0.,gravity_minus_spatial_balance_km2_s2=0.)
+                 for v,g in zip(speed,v2)]
+        native["midplane_gas"] = dict(radii_kpc=radii.tolist(),rings=rings)
+        def check():
+            result = paired_features(d,0.)
+            json.dumps(result,allow_nan=False)
+            self.assertEqual(result["counts"],baseline["counts"])
+            row, = result["pairs"]
+            gas = row.pop("balanced_gas")
+            self.assertEqual(row,baseline["pairs"][0])
+            return gas
+        gas = check()
+        for case in gas["cases"].values():
+            self.assertTrue(case["sign_reversed"])
+            self.assertAlmostEqual(case["qumond_minus_native_dex"],-case["qumond_minus_streaming_dex"])
+        self.assertAlmostEqual(gas["momentum_budget"]["contributions_dex"]["thermal"],
+                               gas["streaming_minus_median_dex"])
+        rings[0]["vertical_flux_term_km2_s2"] = None
+        self.assertEqual(check()["momentum_budget"]["status"],"missing_terms")
+        rings[1]["mean_vphi_km_s"] *= -1.
+        self.assertEqual(check()["status"],"zero_or_reversing_rotation")
+        native["midplane_gas"]["radii_kpc"].reverse()
+        with self.assertRaisesRegex(ValueError,"Unmatched gas radii"):
+            check()
+
     def test_kuzmin_matched_centers(self):
         data = fixture()
         r = np.array([.25,1/np.sqrt(6.),.6,.9,2/np.sqrt(3.),2.])

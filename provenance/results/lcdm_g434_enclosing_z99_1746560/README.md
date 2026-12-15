@@ -975,3 +975,24 @@ The sampling change can cancel a physical support term. Neither
 statistic models beam averaging or emission weighting. Inspect the
 existing radial and vertical stencil diagnostics for shared leaves.
 No additional snapshot is required.
+
+### Six-ring streaming comparison at matched baryonic acceleration
+
+With a gas view, rar_zoom_cutout_compare samples all midplane rings
+and azimuths at the native force locations. The three view indices
+still select only the projected octant check. Use a finite slab and
+at least one extra radial sample on each side for momentum gradients.
+
+rar_zoom_equal_gbar retains the force-selected pairs. Read balanced_gas
+for the same six log-acceleration weights in each reconstruction.
+QUMOND minus gas equals QUMOND minus reconstructed halo plus reconstructed
+halo minus native median minus the streaming shift from the native median.
+A sign reversal describes a signed contrast only. Gas comes from the
+CDM snapshot and supplies neither a QUMOND hydro prediction nor an HI map.
+
+Inspect native_support_certified and both momentum_budget stencil flags.
+False indicates shared cells or central contamination. Null indicates
+incomplete support information. A numerical decomposition may still
+close on unresolved cells. Missing gradients leave the net streaming
+shift available without a decomposition. Check convergence separately.
+Only synthetic tests have exercised the new comparison.

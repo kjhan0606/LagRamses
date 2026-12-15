@@ -118,6 +118,16 @@ class ZoomOctants(unittest.TestCase):
             slab_view = dict(beam_view,heights_kpc=[-.1,0.,.1],beam_cov_kpc2=[[.0004,0.],[0.,.0004]])
             volume = cutouts(*args[:4],dense.tolist(),*args[5:],view=slab_view)
             json.dumps(volume,allow_nan=False)
+            gas = volume["native"]["midplane_gas"]
+            self.assertEqual(gas["radii_kpc"],dense.tolist())
+            self.assertEqual(len(gas["rings"]),len(dense))
+            self.assertIsNone(output["native"]["midplane_gas"]["rings"][5]["vertical_flux_term_km2_s2"])
+            self.assertIsNone(gas["rings"][0]["radial_stencil_separate"])
+            self.assertFalse(gas["rings"][5]["radial_stencil_separate"])
+            self.assertFalse(gas["rings"][5]["vertical_stencil_separate"])
+            for g in gas["rings"]:
+                self.assertAlmostEqual(g["mean_vphi_km_s"],0.)
+                self.assertAlmostEqual(g["vertical_flux_term_km2_s2"],0.)
             for row in volume["octants"].values():
                 slab = row["slab"]
                 # At r=0.3 kpc the off-plane beam touches a ring sharing

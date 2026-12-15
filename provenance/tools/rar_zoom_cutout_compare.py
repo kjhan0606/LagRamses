@@ -111,14 +111,12 @@ def native(report, view=None, beam_data=None, heights=(0.,), slab=None):
         levels, rows, acc = leaf_forces(h, points, *bounds)
         if view is not None:
             from rar_zoom_ring_forces import take_cells
-            from rar_zoom_gas_rotation import read_gas
+            from rar_zoom_gas_rotation import read_gas, gas_rings
             index = np.asarray(view["indices"])
             sample_ids = mid*len(r)*len(phi)+np.arange(len(r)*len(phi)).reshape(len(r),-1)[index,::len(phi)//8].ravel()+1
-            if beam_data is None:
-                _,velocity,_,gamma = read_gas(h,levels[sample_ids],rows[sample_ids],take_cells)
-            else:
-                rho,all_v,_,gamma = read_gas(h,levels[1:],rows[1:],take_cells)
-                velocity = all_v[sample_ids-1]
+            gas = read_gas(h,levels[1:],rows[1:],take_cells)
+            rho,all_v,_,gamma = gas
+            velocity = all_v[sample_ids-1]
     scale = box*M_PER_KPC/meta["time_seconds"]**2
     stack = -np.sum((acc[1:]-acc[0]).reshape(planes.shape)*radial, axis=-1)*scale
     inward = stack[mid]
@@ -138,6 +136,18 @@ def native(report, view=None, beam_data=None, heights=(0.,), slab=None):
     if view is not None:
         from rar_zoom_octants import gas_comparison
         unit = box*M_PER_KPC/meta["time_seconds"]/1000
+        diagnostics = gas_rings(gas,unit,view["systemic_kms"],r,radial,np.cross(z,radial),z,
+                                stack,heights=heights)
+        result["midplane_gas"] = dict(radii_kpc=r.tolist(),heights_kpc=list(map(float,heights)),
+            systemic_kms=view["systemic_kms"],rings=diagnostics[mid*len(r):(mid+1)*len(r)])
+        windows = {tuple(s["radii_kpc"]): s["disjoint_rings"] for s in result["support"]}
+        for j,g in enumerate(result["midplane_gas"]["rings"]):
+            # Flux gradients use adjacent samples even for a wider bend stride.
+            g["vertical_stencil_separate"] = (
+                result["off_plane"]["support"][0][j]["separate_planes_and_center"] if mid else None)
+            g["radial_stencil_separate"] = (
+                bool(windows[tuple(r[j-1:j+2])] and not any(result["center_hits"][j-1:j+2]))
+                if 0 < j < len(r)-1 else None)
         v = velocity.reshape(3,8,3)*unit-np.asarray(view["systemic_kms"])
         if beam_data is not None:
             inc = np.deg2rad(view["inclination_deg"])

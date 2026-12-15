@@ -86,6 +86,46 @@ def pilot_labels(plan, r):
     return np.array(labels)
 
 
+def balanced_gas(r, idx, row, rings, data):
+    """Compare CDM gas streaming and gravitational bends on the same six rings."""
+    from rar_zoom_gas_rotation import bend_budget, M_PER_KPC
+
+    w = design(r[idx], [row], balance=True)[0]
+    native = data["base"]["native"][idx]
+    samples = [rings[i] for i in idx]
+    v = np.array([g["mean_vphi_km_s"] for g in samples], float)
+    gravity = np.array([g["gravity_v2_km2_s2"] for g in samples], float)
+    if not np.isfinite([v,gravity]).all():
+        raise ValueError("Nonfinite gas measurements")
+    if np.any(gravity <= 0):
+        return dict(status="nonpositive_gravity")
+    if not (np.all(v > 0) or np.all(v < 0)):
+        return dict(status="zero_or_reversing_rotation")
+    stream = v**2 * 1.e6 / (r[idx]*M_PER_KPC)
+    shift = float(w @ np.log10(stream/native))
+    budget = bend_budget([dict(gas=g,radius_physical_kpc=radius,inward_force_median_m_s2=m)
+                          for g,radius,m in zip(samples,r[idx],native,strict=True)],w)
+    for axis in ("vertical","radial"):
+        flags = [g.get(axis+"_stencil_separate") for g in samples]
+        budget[axis+"_stencils_separate"] = (
+            False if False in flags else None if None in flags else True)
+    if budget["status"] == "measured":
+        np.testing.assert_allclose(budget["streaming_minus_median_dex"],shift,atol=1.e-12,rtol=0)
+    comparisons = {}
+    for key,fields in data.items():
+        q, halo = fields["qumond"][idx], fields["halo"][idx]
+        qh = float(w @ np.log10(q/halo))
+        hn = float(w @ np.log10(halo/native))
+        qn = float(w @ np.log10(q/native))
+        qs = float(w @ np.log10(q/stream))
+        np.testing.assert_allclose(qs,qh+hn-shift,atol=1.e-12,rtol=0)
+        comparisons[key] = dict(qumond_minus_halo_dex=qh,halo_minus_native_dex=hn,
+            qumond_minus_native_dex=qn,qumond_minus_streaming_dex=qs,
+            sign_reversed=min(qn,qs)<-1.e-13 and max(qn,qs)>1.e-13)
+    return dict(status="measured",weights=w.tolist(),streaming_minus_median_dex=shift,
+                momentum_budget=budget,cases=comparisons)
+
+
 def paired_features(report, tolerance_dex, *, pilot=None):
     """Use all non-overlapping, same-stride windows passing the input tolerance."""
     if not np.isfinite(tolerance_dex) or tolerance_dex < 0:
@@ -102,6 +142,9 @@ def paired_features(report, tolerance_dex, *, pilot=None):
             raise ValueError("Invalid ring series")
         return a
 
+    gas = native.get("midplane_gas")
+    if gas is not None and (not np.array_equal(gas["radii_kpc"],r) or len(gas["rings"]) != len(r)):
+        raise ValueError("Unmatched gas radii")
     width = vector(native["max_width_kpc"])
     hits = vector(native["center_hits"])
     if np.any(width <= 0) or np.any(hits < 0):
@@ -210,10 +253,15 @@ def paired_features(report, tolerance_dex, *, pilot=None):
                                    outer_minus_inner_dex=delta, qumond_minus_control_dex=difference)
             row.update(status="measured", contrasts=values, min_abs_gap_dex=min(map(abs, gaps)),
                        same_nonzero_gap_sign=min(gaps)>1.e-13 or max(gaps)<-1.e-13)
+            if gas is not None:
+                row["balanced_gas"] = balanced_gas(r,idx,row,gas["rings"],data)
     result = dict(tolerance_dex=float(tolerance_dex), case_order=list(CASES), counts=counts,
                 pairs=rows, scope="Force contrasts only. Pairs may reuse rings across rows.")
 
 
+    if gas is not None:
+        result["scope"] = ("Force contrasts and intrinsic CDM gas streaming. Pairs may reuse rings "
+                           "across rows. No QUMOND gas evolution or projected HI velocities.")
     if "resolution_audit" in report:
         census = report["resolution_audit"]["census"]
         result["finest_cdm_inside_r200c"] = census["apertures"][0]["finest_cdm_count"]
