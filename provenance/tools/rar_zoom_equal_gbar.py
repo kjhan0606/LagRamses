@@ -113,6 +113,60 @@ def radial_mesh_limits(radii, physical_box_kpc):
                 first_diagonal_safe_level=first_level(diagonal))
 
 
+def interpolation_weights(points, mesh):
+    """Mean trilinear weights over rays before any radial projection or median."""
+    points = np.asarray(points, float)
+    if (points.ndim != 2 or points.shape[1] != 3 or not len(points)
+            or not np.all((points >= 0) & (points <= mesh-1))):
+        raise ValueError("Interpolation outside the force cutout")
+    lower = np.floor(points).astype(int)
+    frac = points-lower
+    corners = (np.arange(8)[:,None] >> np.arange(3)) & 1
+    nodes = lower[:,None,:]+corners
+    weights = np.prod(np.where(corners,frac[:,None,:],1-frac[:,None,:]),axis=2)
+    active = weights > 0
+    indices = np.ravel_multi_index(nodes[active].T,(mesh,)*3)
+    unique, inverse = np.unique(indices,return_inverse=True)
+    return dict(zip(unique,np.bincount(inverse,weights[active])/len(points),strict=True))
+
+
+def interpolation_audit(case):
+    """Record shared force samples for the actual cell-centred FFT readout."""
+    from functools import lru_cache
+    meta = case["source"]
+    if "center_grid" not in meta and "cell_kpc" not in meta:
+        return lambda indices: None
+    center = np.asarray(meta["center_grid"],float)
+    dx = meta["cell_kpc"]
+    if center.shape != (3,) or not np.isfinite(dx) or dx <= 0:
+        raise ValueError("Invalid interpolation geometry")
+    r = np.asarray(case["radii_kpc"],float)
+    phi = np.asarray(case["azimuths_rad"],float)[:,None]
+    x,z = np.asarray(case["major"]),np.asarray(case["disc_normal"])
+    radial = np.cos(phi)*x + np.sin(phi)*np.cross(z,x)
+
+    @lru_cache(None)
+    def weights(i):
+        points = center[None,:] if i==-1 else center+r[i]*radial/dx
+        return interpolation_weights(points,meta["mesh"])
+
+    @lru_cache(None)
+    def overlap(i,j):
+        a,b = weights(i),weights(j)
+        shared = a.keys() & b.keys()
+        if not shared:
+            return None
+        return dict(radii_kpc=[0. if i==-1 else float(r[i]),float(r[j])],
+                    common_nodes=len(shared),
+                    common_weight=float(sum(min(a[k],b[k]) for k in shared)))
+
+    def describe(indices):
+        pairs = [overlap(i,j) for i,j in combinations([-1,*map(int,indices)],2)]
+        hits = [row for row in pairs if row is not None]
+        return dict(disjoint=not hits, overlapping_pairs=hits)
+    return describe
+
+
 def sampled_mesh_limits(case):
     """Exact dyadic cell separation for sampled midplane rays, including cross-angle hits."""
     from functools import lru_cache
@@ -414,6 +468,9 @@ def paired_features(report, tolerance_dex, *, pilot=None):
         data[key]["native"] = vector(native["median_m_s2"])
 
     sampling = sampled_mesh_limits(cases["base"])
+    interpolation = {key: interpolation_audit(cases[key]) for key in CASES}
+    if "wide_fine" in report:
+        interpolation["wide_fine"] = interpolation_audit(report["wide_fine"])
     rectangle = fourth_case(report,data,r) if "wide_fine" in report else None
     counts = dict(candidates=0, nonpositive_center=0, outside_tolerance=0,
                   matched=0, unsupported_force=0, native_support_certified=0)
@@ -465,6 +522,7 @@ def paired_features(report, tolerance_dex, *, pilot=None):
                        native_diagonal_bound_sufficient=bool(separated),
                        native_support_certified=certified)
             row["sampled_mesh"] = sampling(idx)
+            row["force_interpolation"] = {k: evaluate(idx) for k,evaluate in interpolation.items() if k in CASES}
             row["mesh_limits"] = radial_mesh_limits(r[idx],cases["base"]["source"]["physical_box_kpc"])
             if pilot is not None:
                 row["tracer"] = str(labels[a[0]])
@@ -474,7 +532,8 @@ def paired_features(report, tolerance_dex, *, pilot=None):
             if rectangle is not None:
                 extra_bar = rectangle[3,0,centers]
                 offset = float(np.diff(np.log10(extra_bar))[0]) if min(extra_bar)>0 else None
-                box_check = dict(outer_minus_inner_log_gbar_dex=offset,
+                box_check = dict(force_interpolation=interpolation["wide_fine"](idx),
+                                 outer_minus_inner_log_gbar_dex=offset,
                                  matches=offset is not None and abs(offset)<=tolerance_dex+1.e-14,
                                  balanced=None)
                 if pilot is not None:

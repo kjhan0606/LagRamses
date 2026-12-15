@@ -318,3 +318,65 @@ class SampledMesh(unittest.TestCase):
         result = sampled_mesh_limits(case)(range(6))
         self.assertIsNone(result["first_disjoint_level"])
         self.assertIn([0.,1.e-10],result["limiting_radii_kpc"])
+
+
+class Interpolation(unittest.TestCase):
+    def test_against_scipy_readout(self):
+        from scipy.ndimage import map_coordinates
+        from rar_zoom_equal_gbar import interpolation_weights
+        rng = np.random.default_rng(434)
+        grid = rng.normal(size=(9,)*3)
+        pts = np.vstack([rng.uniform(0,8,(50,3)), [8,8,8], [0,3.5,2]])
+        weights = interpolation_weights(pts,9)
+        self.assertAlmostEqual(sum(weights.values()),1.)
+        expected = map_coordinates(grid,pts.T,order=1,cval=np.nan).mean()
+        self.assertAlmostEqual(sum(grid.flat[i]*w for i,w in weights.items()),expected)
+        self.assertEqual(interpolation_weights([[8,8,8]],9),{728:1.})
+        with self.assertRaises(ValueError):
+            interpolation_weights([[8.01,0,0]],9)
+
+    def test_distinct_cells_share_nodes(self):
+        from rar_zoom_equal_gbar import interpolation_audit
+        case = fixture()["cases"]["base"]
+        case["source"].update(center_grid=[7.,7.,7.],cell_kpc=1.)
+        case["azimuths_rad"] = [0.]
+        case["radii_kpc"] = [1.25,1.75,3.]
+        result = interpolation_audit(case)(range(3))
+        self.assertFalse(result["disjoint"])
+        row, = result["overlapping_pairs"]
+        self.assertEqual(row["radii_kpc"],[1.25,1.75])
+        self.assertEqual(row["common_nodes"],2)
+        self.assertAlmostEqual(row["common_weight"],.5)
+
+    def test_selection_and_legacy(self):
+        d = fixture()
+        ref = paired_features(d,0.)
+        self.assertIsNone(ref["pairs"][0]["force_interpolation"]["base"])
+        for case in d["cases"].values():
+            meta = case["source"]
+            meta.update(cell_kpc=64/2**meta["level"],center_grid=[meta["mesh"]/2-.5]*3)
+        updated = paired_features(d,0.)
+        self.assertEqual(updated["counts"],ref["counts"])
+        data = updated["pairs"][0]["force_interpolation"]
+        self.assertFalse(data["base"]["disjoint"])
+        for a,b in zip(data["base"]["overlapping_pairs"],data["wide"]["overlapping_pairs"],strict=True):
+            self.assertEqual(a["radii_kpc"],b["radii_kpc"])
+            self.assertEqual(a["common_nodes"],b["common_nodes"])
+            self.assertAlmostEqual(a["common_weight"],b["common_weight"])
+        json.dumps(updated,allow_nan=False)
+
+    def test_pilot_diagonal_counterexample(self):
+        from rar_zoom_equal_gbar import interpolation_audit
+        case = fixture()["cases"]["base"]
+        case.update(radii_kpc=[1.87,1.97],azimuths_rad=[0.],
+                    major=np.ones(3)/np.sqrt(3),disc_normal=np.array([1.,-1.,0.])/np.sqrt(2))
+        dx = 25000/.6736/2**20
+        # Place the midpoint of the two samples at a force node on level 20.
+        center = 128-1.92*case["major"]/dx
+        self.assertLess(dx*np.sqrt(3),.1)
+        case["source"].update(center_grid=center,cell_kpc=dx,mesh=256)
+        row, = interpolation_audit(case)(range(2))["overlapping_pairs"]
+        self.assertEqual(row["common_nodes"],1)
+        self.assertAlmostEqual(row["common_weight"],(1-.05/(dx*np.sqrt(3)))**3)
+        case["source"].update(center_grid=2*center+.5,cell_kpc=dx/2,mesh=512)
+        self.assertTrue(interpolation_audit(case)(range(2))["disjoint"])

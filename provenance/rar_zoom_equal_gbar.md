@@ -2649,3 +2649,35 @@ and fine_disjoint flags describe hypothetical uniform occupancy only.
 They neither certify independent interpolation stencils nor replace
 native_support_certified, the evolved halo census or force convergence.
 They never enter the baryonic pair selection.
+
+### Shared trilinear force nodes
+
+The native AMR sampler reads the containing leaf. The reconstructed
+FFT fields use order-one map_coordinates at cell-centred positions.
+For each selected pair, force_interpolation counts shared nodes
+with nonzero trilinear weight between any two rings or a ring and
+the centre, across all sampled azimuths. For the optional fourth
+grid this information stays within wide_fine. Missing historical
+grid coordinates and spacing give a null entry.
+
+For each ring first average its interpolation weights over all rays.
+The sum of the smaller of the two mean weights at every common node
+gives common_weight, between zero and one. This describes geometric
+overlap before projection, centre subtraction or azimuthal medians.
+All centre-subtracted measurements reuse the central force. Even
+disjoint nodes can depend on shared potential differences and on
+the same global Poisson solution. These weights do not estimate
+covariance or certify force accuracy. Selection remains unchanged.
+
+A force node can enter both samples if each lies within one cell
+width along each coordinate from that node. A separation exceeding
+twice the cell diagonal rules this out for any orientation. For
+100 pc between rings this gives a conservative width below 28.9 pc
+and level 21 at z = 0 for the Group 434 parent. This is a sufficient
+bound for the reconstructed field only. In the synthetic diagonal
+example, centring the 1.87 and 1.97 kpc sample midpoint on a level-20
+force node gives one common node with weight
+(1 − 50 pc / (√3 Δx))³. The aligned level-21 samples share none.
+Use the actual overlap diagnostics and force changes before deciding
+on additional refinement. The example does not prescribe a production
+AMR level or measure the disc orientation of Group 434.
