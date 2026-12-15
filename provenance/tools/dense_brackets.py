@@ -8,11 +8,11 @@ CASES=('archive_lcdm','archive_newtonian','archive_qumond','dense_newtonian','de
 EPOCHS=(48.75,48.5,48.,47.)
 
 
-def subset(base):
+def subset(base, last):
     # Store unmodified binary rows, including both neighbours of every target.
     pack={}
     new=base/'runs/paired_dense_1759177'
-    for l in (4,5):
+    for l in range(4,last+1):
         for case in CASES:
             source,branch=case.split('_')
             folder=new/str(l) if source=='dense' else Path((new/str(l)/'prior.txt').read_text().strip())
@@ -54,7 +54,19 @@ def verify():
         growth=list(csv.DictReader(f))
     with open('responses.csv') as f:
         responses=list(csv.DictReader(f))
-    assert len(growth)==40 and len(responses)==64
+    levels=(4,5,6) if '64_dense_qumond' in records else (4,5)
+    assert set(records)=={f'{2**l}_{c}' for l in levels for c in CASES}
+    bands=('0_7','0_3','3_5','5_7')
+    def keys(rows,columns):
+        found={tuple(r[k] for k in columns) for r in rows}
+        assert len(rows)==len(found)
+        return found
+    assert keys(growth,('base','case','z'))=={
+        (str(l),c,str(z)) for l in levels for c in CASES for z in EPOCHS}
+    assert keys(responses,('base','comparison','band','z'))=={
+        (str(2**l),change,b,str(z)) for l in levels for z in EPOCHS for b in bands
+        for change in ('change_seed','refine_archive','refine_dense')
+        if l>4 or change=='change_seed'}
     for r in growth:
         m,c,z=2**int(r['base']),r['case'],float(r['z'])
         a,b=modes(m,c,49),modes(m,c,z)
@@ -72,10 +84,14 @@ def verify():
             x,y=delta(m//2,key),delta(m,key)
         np.testing.assert_allclose([norm(x,band),norm(y,band),norm(x-y,band)/norm(y,band)],
               [float(r[k]) for k in ('low_norm','high_norm','relative_shift')],rtol=1.e-7,atol=0.)
-    print('Reproduced all 40 growth and 64 response rows from matched time brackets.')
+    print(f'Reproduced all {len(growth)} growth and {len(responses)} response rows from matched time brackets.')
 
 
 if __name__=='__main__':
-    if len(sys.argv)==2:
-        subset(Path(sys.argv[1]))
+    if not __debug__:
+        raise RuntimeError("Verification requires assertions")
+    if len(sys.argv)>1:
+        end=int(sys.argv[2]) if len(sys.argv)==3 else 5
+        assert len(sys.argv)<=3 and end in (5,6)
+        subset(Path(sys.argv[1]),end)
     verify()
