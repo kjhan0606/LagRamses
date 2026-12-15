@@ -7,7 +7,7 @@ from ddo133_tracer import (read,RESULTS,RINGS,grid,TASKS,evolve,KPC,DENSE,
                            sample,write_csv)
 
 def run(base,out):
-    parent=collect(base/"ddo133_duration_1754132/products/rings.csv")
+    parent=collect(base/"ddo133_substep_1754144/products/rings.csv")
     if len(parent)!=84:
         raise ValueError("Incomplete time reference")
     row,=[z for z in read(RESULTS/"ddo133_gradient_1754035/products/slopes.csv")
