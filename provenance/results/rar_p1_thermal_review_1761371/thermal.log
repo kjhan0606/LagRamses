@@ -1,0 +1,22 @@
+16 zero dlogK=0.65535175 deficit=0.008172265 mass_below=0.032923349 minimum_K_ratio=0.00022655211 U_over_U0=2.3072519
+16 unit dlogK=-0.00037142279 deficit=0.00063129967 mass_below=0.0052982422 minimum_K_ratio=0.68648258 U_over_U0=1.0000674
+32 zero dlogK=0.28296429 deficit=0.0018729272 mass_below=0.016695828 minimum_K_ratio=0.00071606567 U_over_U0=1.3876912
+32 unit dlogK=-0.00024640179 deficit=0.00035511072 mass_below=0.0021099509 minimum_K_ratio=0.49849597 U_over_U0=1.0000906
+64 zero dlogK=0.083960466 deficit=6.7965897e-05 mass_below=0.00095570711 minimum_K_ratio=0.32275754 U_over_U0=1.0926684
+64 unit dlogK=-7.8501748e-05 deficit=0.00011848052 mass_below=0.00065034818 minimum_K_ratio=0.23467706 U_over_U0=1.0000985
+Checked six runs, leaf mass and volume, caps and lower tails.
+0 0 U=1.0926684 dlogK=0.083960466 minimum=0.32275754 cells=274 mass=0.00095570711 fraction_edge=0.48611339 edge_min=0.32275754 growth_distance_z47=0
+0 1 U=1.0926635 dlogK=0.08403487 minimum=0.86392588 cells=157 mass=0.00051519649 fraction_edge=0.046722754 edge_min=0.90699649 growth_distance_z47=2.3848782e-06
+0 2 U=1.0926616 dlogK=0.084033613 minimum=0.86392588 cells=156 mass=0.00051179384 fraction_edge=0.040384912 edge_min=0.91375445 growth_distance_z47=0.00026488812
+1 0 U=1.0000985 dlogK=-7.8501748e-05 minimum=0.23467706 cells=168 mass=0.00065034818 fraction_edge=0.99294614 edge_min=0.23467706 growth_distance_z47=0
+1 1 U=1.0000985 dlogK=-1.9580622e-06 minimum=0.99979038 cells=1 mass=4.5874644e-06 fraction_edge=0 edge_min=1.0303936 growth_distance_z47=2.3855875e-06
+1 2 U=1.0000985 dlogK=-1.9583781e-06 minimum=0.99979038 cells=1 mass=4.5874644e-06 fraction_edge=0 edge_min=1.0303743 growth_distance_z47=0.0002648959
+Verified the six density responses, thermal budgets and leaf distributions.
+16 0 min_K_ratio=0.6864826 bad_cell_count=21 face_count=20 bad_mass=0.005298242 dlogK=-0.0003714228 delta_at_z47=0
+16 1 min_K_ratio=0.9992354 bad_cell_count=1 face_count=0 bad_mass=0.0002861305 dlogK=-7.008275e-06 delta_at_z47=0.0001108614
+32 0 min_K_ratio=0.498496 bad_cell_count=68 face_count=67 bad_mass=0.002109951 dlogK=-0.0002464018 delta_at_z47=0
+32 1 min_K_ratio=0.9990247 bad_cell_count=1 face_count=0 bad_mass=3.662725e-05 dlogK=-5.15016e-06 delta_at_z47=1.597946e-05
+64 0 min_K_ratio=0.2346771 bad_cell_count=168 face_count=167 bad_mass=0.0006503482 dlogK=-7.850175e-05 delta_at_z47=0
+64 1 min_K_ratio=0.9997904 bad_cell_count=1 face_count=0 bad_mass=4.587464e-06 dlogK=-1.958062e-06 delta_at_z47=2.385588e-06
+Checked both energy interpolation choices on the three meshes.
+Matched the three entropy and growth tables.

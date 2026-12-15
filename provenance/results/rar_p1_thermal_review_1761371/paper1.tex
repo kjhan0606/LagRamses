@@ -1,0 +1,1481 @@
+\RequirePackage{fix-cm}
+% Let the class step each caption counter and create the link once.
+\makeatletter
+\def\hyper@nopatch@caption{}
+\makeatother
+\documentclass[fleqn,usenatbib]{mnras}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage{graphicx,amsmath,booktabs,microtype}
+\hypersetup{pdftitle={The Radial Acceleration Relation (RAR) and the Limits of Rotation Curve Bends as a Test of Gravity},pdfauthor={Juhan Kim and Ji Hoon Kim}}
+\setlength{\emergencystretch}{1.5em}
+\newcommand{\gbar}{g_{\rm bar}}
+\newcommand{\gtot}{g_{\rm tot}}
+
+\title[The RAR and rotation curve bends]{The Radial Acceleration Relation (RAR) and the Limits of Rotation Curve Bends as a Test of Gravity}
+\author[J. Kim and J. H. Kim]{Juhan Kim$^{1}$ and Ji Hoon Kim$^{2}$\\
+$^{1}$Korea Institute for Advanced Study, 85 Hoegiro, Dongdaemun-gu, Seoul 02455, Republic of Korea\\
+$^{2}$Astronomy Program, Department of Physics and Astronomy, Seoul National University, Gwanak-gu, Seoul 08826, Republic of Korea}
+\date{Paper I \quad Working draft, December 2026}
+\pubyear{2026}
+
+\begin{document}
+\label{firstpage}
+\pagerange{\pageref{firstpage}--\pageref{lastpage}}
+\maketitle
+\begin{abstract}
+Can local bends distinguish gravity models as well as the full
+rotation curve? We examine the radial acceleration relation in four galaxies.
+For the same baryons we solve the quasi-linear
+formulation of modified Newtonian dynamics (QUMOND) and compute the
+Newtonian field with a photometrically constrained Navarro--Frenk--White
+(NFW) halo. We remove a common speed scale and pair bends at similar
+baryonic accelerations. With independent speed errors the bends
+retain at most about 1.11 per cent of the squared shape separation in
+NGC~7793 and 1.84 per cent in DDO~154 for the reference calculations. In NGC~7793 the fraction stays below
+1.51 per cent when we assign haloes using the disc stellar mass and
+vary the grid resolution. Radial slopes account for 96 to 99 per cent
+in the reference calculations. Under the least favourable correlations
+for each contrast, the endpoints separate the models better than any
+linear contrast removing a quadratic in log radius. A dark matter core
+can reverse the ordering in NGC~7793. In NGC~2403 a halo can match a
+QUMOND bend while underpredicting the outer speed. In DDO~52 we fixed
+the bend and both predictions before examining the circular speeds.
+The published bend lies closer to QUMOND. Refitting the same neutral
+hydrogen cube reverses the ranking. In a retrospective comparison at
+the adopted stellar mass, the nominal NFW halo fits the three-ring
+shape better in both reductions for every positive definite correlation
+matrix at fixed marginal errors. Higher stellar mass permits a reversal.
+\end{abstract}
+\begin{keywords}
+galaxies: kinematics and dynamics
+--- galaxies: dwarf --- galaxies: spiral --- gravitation
+\end{keywords}
+
+\section{Introduction}
+The radial acceleration relation connects the observed centripetal
+acceleration $V^2/R$ to the Newtonian acceleration $\gbar$ from gas
+and stars \citep{McGaugh2016,Lelli2016}. Two radii with comparable
+$\gbar$ can sample different parts of a disc. In QUMOND the mass
+distribution across the disc enters a field equation
+\citep{Milgrom2010}. A spherical halo instead supplies a radial
+acceleration determined by the enclosed dark mass. Comparing the
+curvature near each radius can suppress a smooth background.
+The same subtraction can also remove the principal difference
+between the predictions.
+
+A search for corresponding features in the light and rotation
+profiles tests a different aspect of the same problem.
+\citet{Ko2025} examined the correspondence in SPARC and found
+few clearly resolved baryonic features for a decisive test.
+Here we start with a fixed baryon map and two gravitational fields.
+Even a precisely measured bend can carry little information about
+the difference between the fields if the rotation curves differ
+mainly over a larger radial interval.
+
+We measure the loss by applying two operations to the same rings.
+First we remove a common speed normalization. We then compress the
+remaining shape into differences between pairs of local bends.
+We compare predictions before measuring the distance from either
+prediction to an observed curve. The distinction matters whenever
+both models reproduce a bend but miss the broader radial trend.
+
+A second question concerns the errors shared by neighbouring
+rings. For a given set of marginal errors we ask how large the
+noise in each contrast can become. We compare the resulting
+separation for the two endpoints with the largest separation
+available after removing a quadratic trend. Finally, we examine
+how much of the observed radial rise survives compression to
+a single bend in DDO~52.
+
+\section{Disc fields and measurements}
+We use NGC~7793 and DDO~154 as development galaxies. We hold the
+stellar mass-to-light ratio at 0.50 in solar units and prescribe
+the gas and stellar distributions. The Newtonian potential $\Phi_N$
+of the baryons and the QUMOND potential $\Phi_Q$ satisfy
+\begin{align}
+ \nabla^2\Phi_N&=4\pi G\rho_{\rm bar},\\
+ \nabla^2\Phi_Q&=\nabla\cdot[\nu(|\nabla\Phi_N|/a_0)\nabla\Phi_N],\\
+ \nu(y)&=\tfrac12+\sqrt{\tfrac14+1/y}.
+\end{align}
+We adopt $a_0=1.2\times10^{-10}\,{\rm m\,s^{-2}}$.
+For the halo comparison we add the radial force of a spherical
+Navarro--Frenk--White (NFW) halo to the Newtonian baryonic force.
+We assign halo masses from stellar photometry \citep{Moster2013}
+and concentrations from the mass dependence of \citet{Klypin2016}
+for mass-selected haloes at redshift zero. We use
+$H_0=70.4\,{\rm km\,s^{-1}\,Mpc^{-1}}$ for the halo radii.
+We invert the stellar mass relation at redshift zero after shifting
+the predicted log stellar mass by up to $\pm0.15$ dex.
+The halo mass refers to the total mass within a mean density of
+200 times the critical density. We multiply the enclosed NFW mass
+by $1-0.046/0.272$ to obtain the dark component.
+We search the interval between the extreme assigned masses and
+allow a concentration offset of $\pm0.11$ dex at each mass.
+The resulting family represents a restricted halo model within
+$\Lambda$CDM. The calculation excludes the response of the halo to
+galaxy formation.
+
+We model both pilot discs as axisymmetric. The stellar light
+profiles at $3.6\,\mu{\rm m}$ come from SPARC \citep{Lelli2016}.
+We multiply the atomic hydrogen surface density by 1.33 for helium
+and omit molecular gas. We average the vertical exponential
+profiles over each cell and take the median inward radial acceleration
+at 64 azimuths in the midplane. Both periodic solvers invert
+the seven-point Laplacian with the mean source removed.
+We set the external field to zero.
+
+For NGC~7793 we adopt a distance of 3.61 Mpc and stellar and
+gas scale heights of 0.221 and 0.20 kpc. We deproject the naturally
+weighted THINGS map \citep{Walter2008} at inclination $50^\circ$
+and position angle $290^\circ$. We average the positive emission
+over the full area of each 0.1 kpc annulus, assigning zero to
+blank and nonpositive pixels. We taper the gas profile linearly
+to zero from 9.5 to 10 kpc. We compute both fields with
+\textsc{lagRamses} on a periodic $512^3$ grid in a 64 kpc box.
+We use the SPARC speeds and errors without rescaling the
+kinematics to the gas map inclination. We require a single
+kinematic tracer across each pair of windows. All selected
+rings use H$\alpha$ velocities from \citet{Dicaire2008}.
+
+For the reference halo assignments in NGC~7793 we keep the
+stellar force fixed. The THINGS Kroupa mass-to-light ratio
+of 0.22 \citep{deBlok2008} applied to the SPARC luminosity
+gives $1.46\times10^9\,{\rm M}_\odot$ after division by 1.06
+for the Chabrier mass scale \citep{Speagle2014}. The PHANGS
+estimate \citep{Leroy2021PHANGS} gives
+$2.28\times10^9\,{\rm M}_\odot$ after rescaling the distance
+from 3.62 to 3.61 Mpc.
+
+For DDO~154 we adopt 4.04 Mpc and convert the angular radii of
+\citet{CarignanBeaulieu1989} at the same distance. We normalize the
+stellar profile to the SPARC luminosity and use a stellar scale
+height of 0.104 kpc. We assign each H\,{\sc i} surface density
+from \citet{Iorio2017} to an annulus bounded by the midpoints
+between ring centres. We extend the first annulus to the centre
+and truncate the last at $397.5''$. We assign haloes using the
+SPARC luminosity or the photometry of \citet{Zhang2012}
+rescaled to the adopted distance.
+
+We solve the periodic field equations for DDO~154 with a separate
+reference code. We use gas scale heights $h=0.20$ and $0.65$ kpc.
+The larger value follows a QUMOND rotation curve fit by
+\citet{Angus2012}. We treat the two heights as a sensitivity test.
+A 64 kpc box contains $256^3$, $512^3$, or $1024^3$ cells.
+A 128 kpc box contains $1024^3$ cells. We retain only pairs
+passing the selection on all eight combinations. The grid
+comparison probes sensitivity to spatial resolution and periodic
+images. An isolated disc can have a different outer field.
+
+\subsection{Comparing bends at similar baryonic accelerations}
+Let $x=\log_{10}(R/{\rm kpc})$ and $y=\log_{10}[g/({\rm m\,s^{-2}})]$.
+For three successive sample points in a window we define
+\begin{equation}
+ C=y_2-\frac{(x_3-x_2)y_1+(x_2-x_1)y_3}{x_3-x_1},
+ \qquad p=(x_2-x_1)(x_3-x_2).
+\end{equation}
+A positive bend places the middle point above the chord.
+We use ring index strides of one, two, or four and pair disjoint
+windows with the same stride. Each window starts at or beyond 1 kpc,
+spans 0.5 to 4 kpc, and has baryonic circular speeds of at least
+$10\,{\rm km\,s^{-1}}$ at all three points. We require the central
+values of $\log_{10}\gbar$ to agree within 0.05 dex.
+For a quadratic trend $y=a+bx+kx^2$, the bend equals $-kp$.
+We cancel the common quadratic term by forming
+\begin{equation}
+ C_{\rm pair}=2\frac{p_{\rm in}C_{\rm out}-p_{\rm out}C_{\rm in}}
+                         {p_{\rm in}+p_{\rm out}}.
+\end{equation}
+The matrix $W$ maps the ring values to all selected pairs.
+In NGC~7793 six pairs on 12 rings give five independent coordinates.
+In DDO~154 two pairs use seven distinct rings. Tightening the tolerance to
+0.03 dex leaves three pairs in NGC~7793 and none in DDO~154.
+
+\subsection{Measuring the loss of separation}
+For two log acceleration profiles let $\boldsymbol u$ denote the
+difference. We propagate speed errors to log acceleration using
+$s_i=2\sigma_{V,i}/(V_i\ln 10)$. We set $\Sigma_{ij}=s_i s_j\rho_{ij}$
+with either $\rho_{ij}=\delta_{ij}$ or
+$\rho_{ij}=\exp(-|R_i-R_j|/1\,{\rm kpc})$. The exponential model
+tests sensitivity to correlations. The correlation length remains
+unmeasured. For a linear map $A$ we define
+\begin{equation}
+ D_A^2=(A\boldsymbol u)^{\mathsf T}(A\Sigma A^{\mathsf T})^+
+       (A\boldsymbol u),\qquad
+ f_{\rm bend}=D_W^2/D_{\rm shape}^2 .
+\end{equation}
+The pseudoinverse accounts for redundant contrasts. For
+$D_{\rm shape}$ we take adjacent differences in log acceleration.
+A multiplicative change in all speeds adds a constant and drops out.
+Every row of $W$ sums to zero. The bend coordinates therefore span
+a subspace of the shape coordinates after whitening by the covariance.
+For nonzero shape separation, $f_{\rm bend}$ lies between zero and one.
+
+We evaluate both distances at the same halo mass and concentration.
+On a mesh of $128\times128$ cells in log mass and concentration offset,
+we bound the variation of the log force using derivatives within each
+cell. We bound the squared bend component from above and the squared
+orthogonal component from below before maximizing the fraction.
+Separate fits to the numerator and denominator could select different
+haloes and would lose the projection interpretation.
+
+How much separation could any linear contrast retain after removing
+a quadratic trend? Let $X$ have columns $1$, $x$, and $x^2$ evaluated
+at the sampled radii. Define
+\begin{equation}
+ D_\perp^2=\min_{\boldsymbol b}
+ (\boldsymbol u-X\boldsymbol b)^{\mathsf T}\Sigma^{-1}
+ (\boldsymbol u-X\boldsymbol b).
+ \label{eq:residual}
+\end{equation}
+For $\Sigma=LL^{\mathsf T}$, the fit removes the projection of
+$L^{-1}\boldsymbol u$ onto the columns of $L^{-1}X$.
+If $AX=0$, every row of $AL$ lies in the orthogonal complement
+of the columns. The distance $D_A$ is the length of the projection
+onto the row space of $AL$. Hence
+\begin{equation}
+ D_A\leq D_\perp\leq D_{\rm shape}\qquad (AX=0).
+ \label{eq:ceiling}
+\end{equation}
+The bound applies to $W$ and to any alternative linear combination
+of the same log accelerations cancelling all three trends.
+We bound $D_W$ and $D_\perp$ over each halo cell by propagating the
+derivative intervals through the corresponding linear maps.
+
+\begin{figure*}
+\centering
+\includegraphics[width=\textwidth]{pilot_rar.pdf}
+\caption{Radial acceleration relation on the rings used for the paired
+bends in NGC~7793 and DDO~154. The upper panels show $g=V^2/R$ against
+$\gbar$ in units of $a_0$. Open circles give the SPARC speeds in
+NGC~7793 and the rotation speeds of \citet{CarignanBeaulieu1989} in
+DDO~154, with propagated marginal errors. Filled circles show QUMOND
+and triangles show baryons plus the nominal NFW halo. We use the
+THINGS stellar calibration for NGC~7793 and the SPARC calibration
+for DDO~154. For DDO~154 we adopt $h=0.65$ kpc and $1024^3$ cells
+in a 64 kpc box. The lower panels show the log ratio of the two
+predictions at the same radii in kpc. Dashed and solid curves fit
+a line and a quadratic in log radius, respectively, with independent
+speed errors. Both fits follow the broad trend removed by the
+paired bends.}
+\label{fig:pilot-rar}
+\end{figure*}
+
+\section{Results}
+\subsection{Separation retained by paired bends}
+\begin{table}
+\setlength{\tabcolsep}{3pt}
+\centering
+\caption{Largest numerical upper estimates for $100 f_{\rm bend}$
+in per cent for the two reference halo calibrations per galaxy.
+We use the $512^3$ grid for NGC~7793 and all eight combinations
+of gas height and grid for DDO~154.
+The errors refer to SPARC in NGC~7793 and the original rotation
+speeds of \citet{CarignanBeaulieu1989} in DDO~154. The shape and bend columns give the ranks. The last two
+columns differ only in the assumed correlation between rings.}
+\label{tab:shares}
+\begin{tabular}{lrrrr}
+\toprule
+Galaxy & Shape & Bends & Independent & Exponential\\
+\midrule
+NGC~7793 & 11 & 5 & 1.11 & 6.26\\
+DDO~154 & 6 & 2 & 1.84 & 4.25\\
+\bottomrule
+\end{tabular}
+\end{table}
+The five independent bends in NGC~7793 span nearly half the
+available shape coordinates. Even with correlated errors the
+bends retain only a small fraction of the squared separation
+(Table~\ref{tab:shares}). The result also holds for the two bends
+in DDO~154. The complementary coordinates can contain both broad
+radial trends and localized structure. The fractions measure
+neither a probability of choosing a model nor the fraction of
+observed structure explained by baryons.
+
+\paragraph*{Velocity precision needed to recover the shape separation.}
+Suppose a new observation reduces every speed error by a common
+factor $p>1$ while preserving the correlations, central speeds,
+and set of radii. The covariance of the new measurement becomes
+$\Sigma/p^2$. The bend distance increases from $D_W$ to $pD_W$.
+To reach the shape distance of the original data, the new observation
+would require
+\begin{equation}
+ p_{\rm req} = D_{\rm shape}/D_W = f_{\rm bend}^{-1/2}
+ \qquad (D_W>0).
+ \label{eq:precision}
+\end{equation}
+The numerical upper estimates in Table~\ref{tab:shares} therefore
+give lower estimates for the required precision gain. With independent
+errors, the gains are approximately 9.49 for NGC~7793 and 7.38 for
+DDO~154. With the assumed exponential correlations, the gains fall
+to 4.00 and 4.85, respectively. We use the unrounded fractions in
+equation~\ref{eq:precision}. Reducing the errors for both statistics
+by the same factor leaves $f_{\rm bend}$ unchanged. The calculation
+holds the baryonic field and halo fixed and sets no detection threshold.
+
+\subsection{Radial slopes and absolute separation}
+Figure~\ref{fig:pilot-rar} shows why the retained fractions are small.
+For the nominal haloes in the figure the ratio of the QUMOND
+acceleration to the Newtonian acceleration including the halo
+rises outwards in both galaxies. A straight line in log radius
+fits most of the change. We fit a constant to the log ratio and
+then add a linear term in $x$. We divide the reduction in squared
+distance by $D_{\rm shape}^2$. For independent errors the slope
+accounts for 97.3 to 98.9 per cent in NGC~7793 and 96.0 to 98.7 per
+cent in DDO~154 across the sampled halo grids of Table~\ref{tab:shares}.
+The ranges become 86.9 to 95.5 and 91.1 to 97.0 per cent, respectively,
+under the exponential correlation model.
+
+\begin{table}
+\setlength{\tabcolsep}{3pt}
+\centering
+\caption{Separation between the predicted log accelerations on fixed
+rings. We give numerical bounds on the dimensionless bend distance
+$D_W$ and an upper estimate for $D_\perp$ from equation~(\ref{eq:residual}),
+rounded outwards. We use the same halo calibrations and grids
+as in Table~\ref{tab:shares}. We use independent errors (I) or
+an exponential correlation (E) with a 1 kpc length. For DDO~154,
+CB denotes the rotation speeds of \citet{CarignanBeaulieu1989}
+and I17 the circular speeds of \citet{Iorio2017}.}
+\label{tab:distances}
+\begin{tabular}{llcrr}
+\toprule
+Galaxy & Speeds & Errors & $D_W$ & Max.\ $D_\perp$\\
+\midrule
+NGC~7793 & SPARC & I & $0.026$ to $0.159$ & 0.230\\
+         &       & E & $0.055$ to $0.249$ & 0.312\\
+DDO~154  & CB    & I & $2.024$ to $3.556$ & 5.080\\
+         &       & E & $2.719$ to $4.763$ & 6.623\\
+DDO~154  & I17   & I & $0.348$ to $0.617$ & 0.790\\
+         &       & E & $0.442$ to $0.783$ & 0.989\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A small fraction of a large separation can still be measurable.
+Table~\ref{tab:distances} compares the absolute distances.
+For DDO~154 we hold the seven radii, the force fields, and the
+bend weights fixed. Only the fractional speed errors entering
+$\Sigma$ change between the two velocity catalogues. The quoted
+errors range from 0.2 to $0.6\,{\rm km\,s^{-1}}$ for the rotation
+speeds and from 1.36 to $2.41\,{\rm km\,s^{-1}}$ for the circular
+speeds. With independent errors $D_W$ exceeds two for the first
+choice and remains below 0.62 for the second. No observed residual
+enters the difference between the two predicted means.
+
+For example, take two fixed predictions with equal prior probabilities
+and common Gaussian errors in log acceleration. The optimal decision
+from the bends selects the nearer prediction in the covariance metric.
+Along the line between the whitened means the noise has unit variance
+and the decision boundary lies at $D_W/2$ from either mean.
+The probability of a correct decision is therefore $F(D_W/2)$,
+where $F$ is the standard normal cumulative distribution.
+For DDO~154 the independent errors give approximately 84 to 96 per
+cent for the rotation catalogue and 57 to 62 per cent for the
+circular catalogue. The rates describe ideal pairs of fixed models.
+Uncertain halo parameters, gas structure, and velocity extraction
+preclude interpreting the rates as measured preferences.
+
+\subsection{How much separation survives unknown correlations?}
+\label{sec:marginal}
+
+The ring catalogues give individual errors. Can a single difference
+between the innermost and outermost rings preserve more separation
+than a combination of bends even without a measured covariance?
+For a fixed linear contrast $\boldsymbol w$ we define
+\begin{equation}
+ B(\boldsymbol w)=
+ \frac{|\boldsymbol w^{\mathsf T}\boldsymbol u|}
+ {\sum_i |w_i|s_i}.
+ \label{eq:guarantee}
+\end{equation}
+The denominator is the largest possible standard deviation of the
+contrast at fixed marginal errors. The triangle inequality gives
+the upper bound. A single random variable with unit variance
+and ring coefficients $s_i\,{\rm sign}(w_i)$ attains the bound
+on the support of the contrast. We allow either sign of the
+correlations. Each contrast can have a different least favourable
+covariance.
+
+Consider the endpoint difference $y_{\rm out}-y_{\rm in}$ across
+the selected rings. A common change in speed scale cancels.
+For comparison we maximize $B$ over all contrasts removing a
+quadratic in log radius, including every combination of the paired
+bends. Appendix~\ref{app:marginal} gives the finite search.
+Table~\ref{tab:marginal} compares the smallest endpoint separation
+with the largest separation after quadratic removal across the
+same halo and disc ranges. The endpoints retain more separation
+in all three comparisons. For DDO~154 with circular-speed errors,
+the endpoint difference gives $B\geq1.868$. Every contrast
+removing a quadratic gives $B\leq0.418$. The comparison concerns
+predicted means and the least favourable correlations for each
+contrast. A measured covariance could change the ordering.
+
+\begin{table}
+\centering
+\caption{Separation in units of the largest standard deviation
+allowed by the marginal errors. We give numerical lower bounds
+for the same two endpoints throughout each row and upper bounds
+for all linear contrasts removing a quadratic. We round outwards.
+The catalogues, calibrations, and grids follow Table~\ref{tab:distances}.}
+\label{tab:marginal}
+\begin{tabular}{llrr}
+\toprule
+Galaxy & Speeds & Endpoints & Quadratic removed\\
+\midrule
+NGC~7793 & SPARC & $\geq 0.477$ & $\leq 0.093$\\
+DDO~154 & CB & $\geq 6.489$ & $\leq 2.605$\\
+DDO~154 & I17 & $\geq 1.868$ & $\leq 0.418$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph*{Using the disc mass for the halo in NGC~7793.}
+The stellar masses used for the two reference halo assignments
+are smaller than the mass of the prescribed disc. Integrating
+the stellar surface density gives $3.50\times10^9\,{\rm M}_\odot$.
+Multiplying the SPARC luminosity by the same mass-to-light
+ratio of 0.50 gives $3.525\times10^9\,{\rm M}_\odot$.
+We use each mass directly in the stellar mass relation and
+keep the original six pairs. On the $512^3$ grid the upper
+estimate for $f_{\rm bend}$ rises from about 1.11 to 1.39 per cent
+for independent errors.
+
+We repeated the field calculation on the four grids used for
+DDO~154. The reference code reproduces both \textsc{lagRamses}
+accelerations to within a relative difference of $2.4\times10^{-14}$
+on the 12 rings at $256^3$ and $512^3$. All six pairs satisfy the
+0.05 dex criterion on every grid. Across the four stellar mass
+estimates and four grids the bends retain less than 1.51 per cent
+of the squared shape separation for independent errors and less
+than 8.48 per cent for exponential correlations. The largest
+upper estimates occur at 62.5 pc resolution. The slope accounts
+for at least 96.5 per cent for independent errors. With the
+least favourable correlations for each contrast, the endpoints
+give $B>0.453$ and every contrast removing a quadratic gives
+$B<0.104$. The ordering persists despite the change in halo mass.
+
+\subsection{Can a dark matter core change the ordering?}
+\label{sec:core}
+
+The two galaxies sample different parts of a possible dark
+matter core. We keep the baryons and the NFW parameters fixed
+and change the enclosed dark mass using the coreNFW profile
+\citep{ReadCore2016},
+\begin{equation}
+ M_{\rm core}(<R)=M_{\rm NFW}(<R)\tanh^n(R/r_c),
+ \qquad r_c=1.75R_{1/2}.
+ \label{eq:core}
+\end{equation}
+Here $n=0$ recovers NFW and $n=1$ gives a constant central
+density in the limit $R\to0$. We use the projected half-light
+radius at $3.6\,\mu{\rm m}$ for $R_{1/2}$ under the assumption
+of a constant stellar mass-to-light ratio. The SPARC radii are
+2.19 kpc for NGC~7793 and 0.65 kpc for DDO~154
+\citep{Lelli2016}. All 12 rings in NGC~7793 lie inside
+$r_c=3.83$ kpc. All seven rings in DDO~154 lie outside
+$r_c=1.14$ kpc.
+
+In DDO~154 the endpoints retain more separation for every
+$0\leq n\leq1$ across the adopted halo and disc ranges.
+With the circular-speed errors the endpoints give $B\geq1.658$
+and every linear contrast removing a quadratic gives
+$B\leq0.513$. With the rotation-speed errors the corresponding
+bounds are $5.760$ and $3.194$ (Appendix~\ref{app:marginal}).
+
+\begin{figure*}
+\centering
+\includegraphics[width=\textwidth]{core_separation.pdf}
+\caption{Sensitivity of the separation $B$ to the duration of
+star formation in the coreNFW prescription. Solid curves compare
+the two endpoints. Dashed curves maximize $B$ over all linear
+contrasts removing a quadratic in log radius. Dotted curves give
+the largest $B$ among the original bend pairs. The maximizing
+weights may vary along each curve. Points mark 14 Gyr.
+Left panel. For NGC~7793 we use the upper limits on halo mass
+and concentration offset in the PHANGS calibration. The ordering
+reverses at small separation. Right panel. DDO~154 uses the nominal SPARC halo,
+$h=0.65$ kpc, a $64$ kpc box with $1024^3$ cells, and the
+circular-speed errors of \citet{Iorio2017}. The horizontal
+line marks unit separation.}
+\label{fig:core}
+\end{figure*}
+
+To illustrate core growth we follow \citet{ReadCore2016} and set
+$n=\tanh(0.04\,t_{\rm SF}/t_{\rm dyn})$. We compute the circular
+period $t_{\rm dyn}$ at the NFW scale radius using the total
+enclosed NFW mass before subtracting the cosmic baryon fraction.
+We vary the duration of star formation $t_{\rm SF}$ from zero
+to the 14 Gyr value adopted by \citet{ReadRotation2016} for
+isolated dwarfs. We use the prescription as a sensitivity test.
+Extrapolation to NGC~7793 supplies no independent estimate of
+the core size or star formation history.
+
+Figure~\ref{fig:core} shows a counterexample in NGC~7793.
+We take the largest mass in the PHANGS calibration,
+$1.705\times10^{11}\,{\rm M}_\odot$, and a concentration offset
+of $+0.11$ dex, giving $c=10.75$.
+As $n$ increases from zero to 0.663, the endpoint separation
+falls from 0.501 to 0.018. The best of the six bend pairs gives
+0.021 at the upper limit and the best contrast removing a
+quadratic gives 0.039. Computing the period from the dark
+mass alone gives 0.036, 0.022, and 0.042, respectively,
+at 14 Gyr. The best individual pair then falls below the
+endpoint separation. Core formation suppresses the dark force
+more strongly at the inner radius. The resulting increase in the
+outer-to-inner speed ratio brings the halo prediction closer to
+QUMOND. The reversal reflects a loss of endpoint separation.
+The bend pair also loses separation as the core grows.
+
+\subsection{A prospective bend measurement in DDO~52}
+\label{sec:ddo52}
+
+A model comparison also requires a reproducible velocity measurement.
+We tested the sensitivity to velocity extraction in DDO~52, a LITTLE
+THINGS galaxy outside SPARC \citep{Hunter2012,Iorio2017}. We selected
+the galaxy using radial coverage and mean inclination. We fixed the
+three radii, the model predictions, and the rule for comparing
+absolute residuals before examining the published circular speeds.
+We use one bend $C$ at $36'',72'',108''$ without pairing the triplet with a second
+window. The bend can also measure a smooth change in slope across the three rings.
+We exclude DDO~52 from the estimates of $f_{\rm bend}$.
+
+We retained the azimuthal structure of the naturally weighted
+H\,{\sc i} map and adopted an axisymmetric stellar distribution
+from $3.6\,\mu{\rm m}$ photometry with $\Upsilon_\star=0.50$.
+We computed the Newtonian and QUMOND fields with \textsc{lagRamses}
+on a uniform $256^3$ grid in a periodic box of side 64 kpc.
+At each radius we took the median inward acceleration over azimuth.
+The QUMOND and nominal photometric NFW models give
+$C=-0.04378$ and $+0.01013$ dex, respectively. Equal absolute
+residuals occur at the midpoint $C=-0.01683$ dex.
+
+\begin{figure*}
+\centering
+\includegraphics[width=\textwidth]{ddo52_shape.pdf}
+\caption{Circular speeds and the shape of the rotation curve in
+DDO~52. Left panel. The filled circles give the published speeds
+with marginal errors \citep{Iorio2017}. Open circles show a fit
+at fixed viewing angles with the published pressure correction.
+Lines join model predictions at the three radii. Right panel.
+The bend and the log ratio of the outer and inner speeds specify
+the shape up to a common speed scale. Subscripts give angular radii
+in arcseconds. The shaded hexagon contains every shape allowed by
+varying each published speed within one quoted error. The dashed
+line marks equal absolute bend residuals. The published bend lies
+closer to QUMOND. At the adopted stellar mass of
+$9.47\times10^7\,{\rm M}_\odot$ only the nominal NFW prediction
+lies inside the hexagon. The hexagon carries no joint confidence level.}
+\label{fig:ddo52-ranking}
+\end{figure*}
+
+The published circular speeds are $34.82\pm2.73$, $43.82\pm4.36$,
+and $53.20\pm4.46\,{\rm km\,s^{-1}}$ in order of increasing radius
+\citep{Iorio2017}. The resulting bend of $-0.03260$ dex lies closer
+to QUMOND (Fig.~\ref{fig:ddo52-ranking}). Independent speed errors
+give a first-order uncertainty of 0.10105 dex. The published table
+provides no covariance between rings. Varying each speed within
+one quoted error gives $-0.19195\leq C\leq+0.12395$ dex. The bend interval
+contains both predicted bends and carries no joint confidence level.
+
+After examining the published speeds, we refitted the naturally
+weighted cube with \textsc{3DBarolo} \citep{DiTeodoro2015}.
+A two-stage fit failed to converge at $108''$. We then fixed the
+inclination at $55.1^\circ$ and the position angle at $6.5^\circ$
+\citep{Iorio2017} and fitted the rotation speed and dispersion
+in each ring. We retained the published pressure term in squared
+speed to isolate the change in the inferred rotation curve.
+The bend increases to $+0.03070$ dex and lies closer to NFW.
+The shift of 0.06330 dex exceeds the model gap of 0.05391 dex.
+The outer line width remains poorly constrained. The two fits use
+the same galaxy and share the pressure correction. The reversal
+measures sensitivity to the reduction and supplies no independent
+evidence for a halo.
+
+\subsection{The full shape on the same three rings}
+\label{sec:ddo52-shape}
+
+Why does the bend alone give a fragile ranking? After examining
+the speeds we added a second coordinate, the log speed ratio
+$\log_{10}(V_{108}/V_{36})$. The subscripts give angular radii
+in arcseconds. The ratio fixes the slope between the endpoints.
+The bend then fixes the middle speed relative to both endpoints.
+Both coordinates are linear in the three log speeds. The eight
+corners of the published speed intervals therefore project onto
+points with a hexagonal convex hull (Fig.~\ref{fig:ddo52-ranking}).
+
+QUMOND predicts $28.14$ and $55.11\,{\rm km\,s^{-1}}$ at the
+inner and outer radii. The speed ratio of 1.959 exceeds the
+largest ratio allowed by the intervals,
+$(53.20+4.46)/(34.82-2.73)\simeq1.797$.
+Raising the common speed scale to match the inner ring further
+increases the excess at the outer ring. The nominal NFW model
+gives a ratio of 1.402 and matches all three intervals.
+
+For a model with speeds $m_i>0$, let $T$ denote the smallest
+factor multiplying all reported errors $\sigma_i$ for a common
+scale $\lambda$ to match all three speeds $V_i$. The intervals
+$(V_i\pm T\sigma_i)/m_i$ for $\lambda$ must overlap. Comparing
+each lower endpoint with every upper endpoint gives
+\begin{equation}
+ T=\min_{\lambda>0}\max_i\frac{|V_i-\lambda m_i|}{\sigma_i}
+  =\max_{i<j}\frac{|V_i m_j-V_j m_i|}
+                       {\sigma_i m_j+\sigma_j m_i}.
+ \label{eq:ddo52-box}
+\end{equation}
+We obtain $T\simeq1.530$ for QUMOND and $0.530$ for the nominal
+NFW model. The factor measures compatibility with a set of
+intervals. A significance estimate would require a noise model.
+
+We repeated the comparison using the natural and robust
+H\,{\sc i} maps on $128^3$, $256^3$, and $512^3$ periodic grids
+in the same 64 kpc box. We used a discrete reference solver
+at the two additional resolutions. For each map and grid we
+combined offsets in log stellar mass at fixed halo mass of $-0.15$, 0, and $+0.15$ dex
+with concentration offsets of $-0.11$, 0, and $+0.11$ dex.
+The six QUMOND predictions give $1.47<T<1.58$.
+The 54 sampled NFW predictions give $0.32<T<0.87$.
+All comparisons use the same galaxy. The range covers the
+sampled force fields at fixed disc geometry and stellar
+mass-to-light ratio.
+
+For the original fields and independent published errors,
+$D_{\rm shape}$ relative to the data is 2.18 for QUMOND and
+0.81 for the nominal NFW model. Applying the same weights to
+the fixed-angle fit gives 2.34 and 0.68, respectively.
+The fit supplies no independent covariance. Does the ordering require independent errors?
+
+We keep the published fractional speed errors for both reductions
+and vary all three correlations. At the adopted stellar mass the
+nominal halo gives a smaller shape residual than QUMOND for every
+positive definite correlation matrix. The ordering holds for both
+maps on all three grids. We then vary the halo mass and concentration.
+Of the 54 combinations, 49 preserve the ordering for all correlations
+with the published speeds. The refit gives the same count but a
+different set of five exceptions.
+All 54 preserve the ordering if the two adjacent pairs have
+equal correlations or if independent noise supplies at least
+10 per cent of the variance in each ring
+(Appendix~\ref{app:three}). Neither condition follows from the
+published errors. The comparison ranks fixed predictions and
+provides no significance for rejecting QUMOND.
+
+\subsection{How stellar mass changes the three speeds}
+\label{sec:ddo52-mass}
+
+A common speed multiplier preserves the shape of a rotation curve.
+The stellar and gas profiles have different radial slopes, so a
+change in stellar mass can also change the shape.
+We therefore repeated the field calculation for DDO~52 with
+different stellar masses after examining the speeds.
+
+We used the $3.6\,\mu{\rm m}$ growth curve of UGC~4426 from the
+\textit{Spitzer} Survey of Stellar Structure in Galaxies
+(S$^4$G, \citealt{Sheth2010,MunozMateos2015}).
+At $63''$ we joined the measured profile to an exponential with
+the outer scale length of 0.84 kpc from \citet{Herrmann2013}.
+The integrated flux density is 2.536 mJy. At 10.3 Mpc and
+$\Upsilon_\star=0.50$ the stellar mass is
+$9.47\times10^7\,{\rm M}_\odot$.
+The S$^4$G asymptotic magnitude of 15.487 AB gives 2.319 mJy.
+\citet[table~2]{Dale2009} report $4.27\pm0.58$ mJy.
+We used the alternative fluxes to normalize the same radial profile.
+
+For each stellar mass we solved both field equations with the
+discrete reference solver. We kept each gas map fixed and
+reassigned the nominal halo from the revised stellar mass.
+For absolute speeds we fixed $\lambda=1$ and evaluated
+\mbox{$T_1=\max_i |V_i-m_i|/\sigma_i$}.
+Table~\ref{tab:ddo52-mass} separates the change in shape from
+the change in absolute speed.
+
+\begin{table}
+\centering
+\caption{DDO~52 residuals for the published circular speeds.
+$F$ is the total flux density at $3.6\,\mu{\rm m}$ in mJy and
+$\Upsilon_\star$ is in solar units. Each range spans two
+H\,{\sc i} maps and two grids ($256^3$ and $512^3$).
+$T$ allows a common speed multiplier and $T_1$ keeps the
+predicted speeds. Values at or below unity place all three
+speeds within the individual errors. NFW includes the baryons
+and the nominal reassigned halo. Single entries have identical
+bounds to two decimal places.}
+\label{tab:ddo52-mass}
+\small
+\setlength{\tabcolsep}{3.1pt}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{QUMOND} & \multicolumn{2}{c}{NFW}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+$F$ & $\Upsilon_\star$ & $T$ & $T_1$ & $T$ & $T_1$\\
+\midrule
+2.319 & 0.50 & 1.54--1.61 & 2.36--2.63 & 0.53--0.54 & 0.63--0.68\\
+2.319 & 0.70 & 1.27--1.32 & 1.67--1.90 & 0.52 & 1.05--1.10\\
+2.536 & 0.50 & 1.47--1.53 & 2.19--2.45 & 0.53 & 0.74--0.79\\
+2.536 & 0.70 & 1.20--1.24 & 1.46--1.68 & 0.52 & 1.17--1.21\\
+4.27 & 0.50 & 1.04--1.08 & 1.10--1.20 & 0.51--0.52 & 1.43--1.47\\
+4.27 & 0.70 & 0.77--0.80 & 1.38--1.53 & 0.52 & 1.96--2.00\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At 2.536 mJy raising $\Upsilon_\star$ to 0.70 reduces the QUMOND
+shape residual but leaves $T>1$. At 4.27 mJy and
+$\Upsilon_\star=0.70$, QUMOND gives $T<1$ with optimal multipliers
+between 0.943 and 0.955. At unit scale the predicted outer speeds range from
+$59.36$ to $60.02\,{\rm km\,s^{-1}}$, above the upper endpoint
+of $57.66\,{\rm km\,s^{-1}}$. At $\Upsilon_\star=0.50$ the
+QUMOND value of $T$ falls below unity only at the upper flux
+endpoint of 4.85 mJy among the fluxes tested.
+
+With independent errors the nominal halo gives smaller
+$D_{\rm shape}$ in both reductions for every entry in Table~\ref{tab:ddo52-mass}. At 4.27 mJy
+QUMOND gives a smaller maximum residual at unit scale, $T_1$.
+The ordering by $D_{\rm shape}$ for the published speeds can also
+reverse within the nine halo choices. The inferred preference
+therefore depends on the stellar mass, the halo assignment, and
+whether the comparison retains the absolute speed.
+
+With equal correlations between adjacent rings the nominal
+reassigned halo retains a smaller shape residual in both reductions
+for all 24 combinations of stellar mass, map, and grid in
+Table~\ref{tab:ddo52-mass}. Unequal
+correlations can reverse the ordering. For example, take the
+published speeds, 4.27 mJy, $\Upsilon_\star=0.70$, and the
+naturally weighted map on the $256^3$ grid. With independent errors,
+$D_{\rm shape}$ is 1.167 for QUMOND and 0.818 for NFW. Setting
+only the correlation between $72''$ and $108''$ to 0.6 gives
+1.106 and 1.161, respectively. The example illustrates sensitivity
+to correlations at the higher stellar mass. We have no measurement
+of the correlation between the outer rings.
+
+\subsection{Local bends and outer speeds in NGC~2403}
+We use NGC~2403 as a retrospective check on the interpretation of a
+single bend pair. We compare SPARC speeds \citep{Lelli2016} with
+predictions on a periodic grid of side 256 kpc and cell width
+0.125 kpc. We use the SPARC light profile and an H\,{\sc i}
+profile digitized from fig.~9 of \citet{Fraternali2002}.
+We multiply the H\,{\sc i} surface density by 1.33 to include helium.
+We use two stellar mass estimates for different purposes.
+To assign the NFW halo, we adopt the single-disc Kroupa
+mass-to-light ratio of 0.29 in solar units at $3.6\,\mu{\rm m}$
+from \citet{deBlok2008}. We apply the ratio to the SPARC light
+profile at 3.16 Mpc and obtain $2.92\times10^9\,M_\odot$.
+We divide the mass by 1.06 to convert to the Chabrier scale
+\citep[equation~2]{Speagle2014}.
+We use the resulting $2.75\times10^9\,M_\odot$ to infer the halo
+mass from the stellar mass relation of \citet{Moster2013}.
+
+To compute the disc force, we apply $\Upsilon_\star=0.50$ and
+$0.70$ to the same light profile. The corresponding stellar masses
+are $5.03\times10^9$ and $7.04\times10^9\,M_\odot$.
+At fixed distance, changing $\Upsilon_\star$ changes the stellar
+density in both gravity calculations and leaves the gas and halo
+profiles unchanged.
+
+The inner window samples 1.06, 1.47, and 1.87 kpc.
+The outer window samples 1.97, 2.37, and 2.78 kpc.
+The SPARC speeds give $C_{\rm pair}=0.00283$ dex.
+Independent speed errors give a linearized uncertainty of
+0.02146 dex. Both nominal models predict larger contrasts
+(Table~\ref{tab:ngc2403}). Raising the stellar mass-to-light ratio
+reduces the separation between the predictions from 0.193 to
+0.081 times the propagated uncertainty. Both predictions move
+farther from the observed contrast.
+
+\begin{table}
+\setlength{\tabcolsep}{3pt}
+\centering
+\caption{Predicted bend contrasts in NGC~2403 and mean outer speed
+residuals for two disc mass-to-light ratios $\Upsilon_\star$ in
+solar units. We average $\Delta V=V_{\rm model}-V_{\rm SPARC}$
+over the 22 rings from 10 to 20.87 kpc with equal weights.
+Both rows use the same nominal halo. The speed residuals retain
+the absolute normalization.}
+\label{tab:ngc2403}
+\begin{tabular}{lrrrr}
+\toprule
+& \multicolumn{2}{c}{$C_{\rm pair}$ (dex)}
+& \multicolumn{2}{c}{Mean $\Delta V$ ($\mathrm{km\,s^{-1}}$)}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+$\Upsilon_\star$ & QUMOND & NFW & QUMOND & NFW\\
+\midrule
+0.50 & 0.03661 & 0.03247 & $-11.80$ & $-36.43$\\
+0.70 & 0.03770 & 0.03596 & $-5.46$ & $-33.34$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Both models underpredict the mean outer speed. Adding stellar
+mass reduces the outer deficit in both models. The inner bend
+contrast removes a common velocity scale and samples no ring
+beyond 2.78 kpc. Agreement between the two bend predictions
+therefore places little constraint on the outer speed deficit.
+We report a single contrast for NGC~2403 and leave the
+continuous search for the maximum of $f_{\rm bend}$ to the two
+galaxies in Table~\ref{tab:shares}.
+
+\paragraph*{Matching the inner contrast at fixed halo mass.}
+We fix $\Upsilon_\star=0.70$, the distance at 3.16 Mpc, and the
+inclination at $63^\circ$. We vary the halo concentration $c$ at
+each of three masses from the photometric calibration. Let
+$\delta_c$ denote the offset in $\log_{10}c$ from the adopted
+mass dependence. We define $\Delta C$ as the NFW prediction for
+$C_{\rm pair}$ minus the QUMOND prediction. At each mass,
+$\Delta C$ changes sign between $\delta_c=-0.11$ and $0$
+(Table~\ref{tab:crossing}). The predicted contrast varies continuously
+with $c$. At least one concentration in each interval therefore
+reproduces the QUMOND contrast on the adopted grid.
+
+\begin{table}
+\setlength{\tabcolsep}{3pt}
+\centering
+\caption{Inner contrast differences and outer speed residuals in
+NGC~2403 at $\Upsilon_\star=0.70$. The column headings give
+$\delta_c$ in dex. Each row holds the halo mass fixed.
+The outer residual uses the same 22 rings as Table~\ref{tab:ngc2403}.}
+\label{tab:crossing}
+\begin{tabular}{lrrrr}
+\toprule
+$M_{200{\rm c}}$ & \multicolumn{2}{c}{$\Delta C$ ($10^{-3}$ dex)}
+& \multicolumn{2}{c}{Mean NFW $\Delta V$ ($\mathrm{km\,s^{-1}}$)}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+($10^{11}\,M_\odot$) & $-0.11$ & $0$ & $-0.11$ & $0$\\
+\midrule
+1.871 & $+0.233$ & $-2.160$ & $-35.98$ & $-30.50$\\
+1.581 & $+0.575$ & $-1.739$ & $-38.33$ & $-33.34$\\
+1.344 & $+0.900$ & $-1.335$ & $-40.52$ & $-35.97$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The endpoint speeds bound the outer residual throughout each
+concentration interval. At fixed halo mass the enclosed dark mass
+at $x=R/R_{200{\rm c}}$ scales as $F(cx)/F(c)$, where
+$F(u)=\ln(1+u)-u/(1+u)$. The logarithmic slope
+$S(u)=u^2/[(1+u)^2F(u)]$ decreases for $u>0$ because
+$u^2>2(1+u)F(u)$. The difference between the two sides vanishes
+at zero and has derivative $2[u-\ln(1+u)]>0$.
+All outer rings lie inside $R_{200{\rm c}}$. Hence
+$S(cx)-S(c)>0$, and the speed increases with concentration
+at every outer ring. Even the largest mean speed in
+Table~\ref{tab:crossing} falls short of the observed mean by
+$30.5\,{\rm km\,s^{-1}}$. The bound applies only to the three
+masses and concentration intervals shown. Matching the QUMOND
+contrast does not imply a fit to the observed contrast or to
+the six individual speeds. The smallest positive endpoint
+difference is only $2.33\times10^{-4}$ dex. A numerical shift of
+comparable magnitude could remove the sign change at the largest
+halo mass.
+
+\paragraph*{Distance and inclination.}
+We keep the same 22 angular rings and vary the distance $D$ from
+3.00 to 3.32 Mpc and the inclination $i$ from $60^\circ$ to
+$66^\circ$ \citep{Lelli2016}. We rescale all disc lengths by
+$d=D/(3.16\,{\rm Mpc})$ at fixed surface density. The baryonic
+and QUMOND accelerations then remain unchanged at fixed angular
+radius, and both circular speeds scale as $\sqrt d$. We rescale
+the photometric stellar mass by $d^2$ before assigning the halo.
+We multiply the observed speeds by $\sin 63^\circ/\sin i$ and
+retain the original deprojection of the mass maps.
+
+We allow the stellar mass offset at fixed halo mass to vary
+by $\pm0.15$ dex and the concentration offset by $\pm0.11$ dex.
+With the halo calibration fixed at $\Upsilon_\star=0.29$, the
+mean NFW speed falls short of the observed mean by at least
+$22.18\,{\rm km\,s^{-1}}$ at $\Upsilon_\star=0.50$ and
+$19.26\,{\rm km\,s^{-1}}$ at $\Upsilon_\star=0.70$ throughout
+the continuous parameter ranges (Appendix~\ref{app:outer}).
+The corresponding QUMOND mean residuals range from $-18.74$ to
+$-5.48\,{\rm km\,s^{-1}}$ and from $-12.57$ to
+$+1.01\,{\rm km\,s^{-1}}$, respectively. A vanishing mean
+residual allows discrepancies at individual radii. The ranges
+describe sensitivity to common parameter shifts and carry no
+probability assignment.
+
+\paragraph*{Using the disc stellar mass to assign the halo.}
+We repeat the outer speed comparison with the stellar mass inferred
+from each disc in place of the separate photometric estimate.
+We retain the same disc forces, geometry ranges, and offsets in
+both population relations. At $\Upsilon_\star=0.50$ and $0.70$,
+the minimum NFW deficits fall to $14.95$ and
+$7.48\,{\rm km\,s^{-1}}$, respectively. Dividing each disc mass
+by 1.06 before assigning the halo gives minima of $15.72$ and
+$8.35\,{\rm km\,s^{-1}}$. We use the division only to test
+sensitivity to the stellar mass scale. Neither reference disc
+assumes a specific stellar initial mass function.
+The QUMOND predictions remain unchanged because the baryonic
+mass distributions remain fixed in each comparison.
+
+\paragraph*{How strongly does the halo profile constrain the comparison?}
+We now relax the NFW form and the photometric halo calibration.
+At the nominal geometry we keep the baryonic force fixed and fit a
+spherical halo to the computed QUMOND speeds. We allow a constant
+density in each shell bounded by consecutive sample radii, starting
+at the origin. We require nonnegative densities in nonincreasing
+radial order. For the enclosed halo mass $M_i$ at radius $R_i$,
+we minimize
+\begin{equation}
+ k = \max_i \frac{\left|\sqrt{V_{{\rm bar},i}^2+GM_i/R_i}
+                 -V_{{\rm Q},i}\right|}{\sigma_{V,i}} ,
+\end{equation}
+where $V_{{\rm bar},i}$ is the Newtonian baryonic speed,
+$V_{{\rm Q},i}$ is the QUMOND speed, and $\sigma_{V,i}$ is the
+quoted SPARC speed error. The observed speeds do not enter the fit.
+
+For a trial $k$, the allowed speeds give lower and upper bounds on
+$M_i$. The slope of enclosed mass against enclosed volume equals the
+shell density. We construct the least nondecreasing concave curve
+above the lower bounds with zero mass at the origin. A feasible
+profile exists if the curve respects every upper bound. Bisection
+gives $k\simeq0.00438$ at $\Upsilon_\star=0.50$ and
+$k\simeq0.000947$ at $\Upsilon_\star=0.70$ across all 64 radii.
+Each disc requires a separate fit. Halving the cell width from
+125 to 62.5 pc and refitting the shell densities raises $k$ to
+0.00845 and 0.00257, respectively. Both grids admit a mismatch
+below one per cent of the quoted error at every radius. The fits
+impose no constraints from halo abundance or dynamical equilibrium.
+
+\paragraph*{Discrimination using all 64 speeds.}
+For each disc, require a choice between two fixed mean curves,
+the numerical QUMOND prediction and the spherical fit to QUMOND.
+Assign equal prior probabilities and assume independent Gaussian
+speed errors with standard deviations $\sigma_{V,i}$ under both
+hypotheses. Let $\delta v_i$ denote the difference between the
+two predictions. In units of the quoted errors, the distance
+between the means satisfies
+\begin{equation}
+ d_V^2=\sum_{i=1}^{64}(\delta v_i/\sigma_{V,i})^2\leq 64k^2 .
+\end{equation}
+The optimal decision projects the standardized speeds onto the
+line joining the means and selects the nearer mean. The projected
+noise has unit variance and each mean lies $d_V/2$ from the
+midpoint. For the standard normal cumulative distribution $F$,
+the mean probability of a correct decision satisfies
+\begin{equation}
+ P_{\rm correct}=F(d_V/2)\leq F(4k)
+ \leq \tfrac12+4k/\sqrt{2\pi}.
+\end{equation}
+On the 125 pc grid the upper limits are 50.70 per cent at $\Upsilon_\star=0.50$
+and 50.16 per cent at $\Upsilon_\star=0.70$, rounded upwards.
+No statistic of the same speeds can improve on the optimal decision.
+Correlations at fixed marginal errors can change the limits.
+The calculation concerns a specific pair of predictions for each
+disc and gives no average over a cosmological halo population.
+
+\paragraph*{Sensitivity to box size and cell width.}
+We recompute the QUMOND contrast from the same six radii in periodic
+boxes of side 64, 96, 128, 192, and 256 kpc at fixed cell width
+0.125 kpc. Increasing the box side from 64 to 256 kpc reduces
+$C_{\rm pair}$ by $5.77\times10^{-5}$ dex at $\Upsilon_\star=0.50$
+and $4.92\times10^{-5}$ dex at $\Upsilon_\star=0.70$.
+Over the same sequence the mean outer speed rises by 3.24 and
+$3.39\,{\rm km\,s^{-1}}$, respectively. The final increase from
+192 to 256 kpc changes each mean by less than
+$0.07\,{\rm km\,s^{-1}}$. The small change in the inner contrast
+alone cannot establish convergence of the outer speeds.
+
+The two nearest samples across the windows lie only 0.10 kpc apart.
+We examine the cell width separately in a 64 kpc box using a gas
+profile from The H\,{\sc i} Nearby Galaxy Survey (THINGS) and
+$\Upsilon_\star=0.50$. We retain the six radii and the same weights.
+Reducing the cell width from 0.50 to 0.25 kpc increases the QUMOND
+contrast by 0.00986 dex. A further reduction to 0.125 kpc increases
+the contrast by 0.00264 dex. Each step changes both the density
+sampling and the force calculation. The THINGS profile differs
+from the gas profile in Table~\ref{tab:ngc2403}.
+
+We therefore repeat the calculation in Table~\ref{tab:ngc2403}
+with 62.5 pc cells in the same 256 kpc box. We keep the gas profile,
+stellar scale height, halo parameters, and six radii fixed.
+At $\Upsilon_\star=0.50$ the QUMOND and NFW contrasts rise to
+0.03714 and 0.03297 dex. At $\Upsilon_\star=0.70$ the contrasts
+rise to 0.03824 and 0.03650 dex. The two predictions shift together.
+The separations reach 0.194 and 0.081 times the propagated
+uncertainty, respectively. Each mean outer speed changes by less
+than $0.02\,{\rm km\,s^{-1}}$.
+
+At $\Upsilon_\star=0.70$ the sign change in
+Table~\ref{tab:crossing} persists at all three masses on the finer
+grid. Comparing both models at the same cell width matters.
+At the highest mass and $\delta_c=-0.11$, the NFW contrast exceeds
+the QUMOND contrast by 0.00023 dex at 125 pc and by 0.00026 dex
+at 62.5 pc. Pairing the coarse NFW solution with the fine QUMOND
+solution reverses the sign. Two cell widths cannot establish the
+order of convergence.
+
+\paragraph*{Local curvature across all 64 rings.}
+We next remove a linear trend in $\log R$ from each nominal
+log acceleration profile. For each triplet we subtract the linear
+interpolation between the two endpoints from the central value.
+We collect the contrasts in the matrix $A$ and compute $D_A$.
+Each triplet uses a spacing of one, two, or four ring indices.
+The 178 overlapping contrasts span 62 independent coordinates.
+With independent speed errors, $D_A$ rises from 5.79 to 5.90
+at $\Upsilon_\star=0.50$ and from 3.73 to 3.82 at
+$\Upsilon_\star=0.70$ as the cell width falls from 125 to 62.5 pc.
+
+To measure local curvature we retain only triplets within a
+common radial interval. We use intervals of width 2 or 4 kpc
+starting at zero and shift the boundaries by half an interval in a second pass.
+Each interval now admits a separate normalization and slope.
+On the finer grid the largest $D_A$ across the four partitions
+falls to 0.968 and 0.742 for the two stellar masses.
+For a sensitivity check we assign equal weights to independent
+errors and an exponential correlation in the correlation matrix,
+with a decay length of 0.5 or 2 kpc. At $\Upsilon_\star=0.50$
+the 2 kpc correlation length and unshifted 4 kpc intervals give
+$D_A=1.017$. The distances measure separation between predictions.
+Removing local slopes can also suppress genuine disc structure.
+
+\subsection{Pressure support in DDO~154}
+We next use the rotation and circular speeds of \citet{Iorio2017}
+on the seven rings from $120''$ to $300''$ at intervals of $30''$
+(Fig.~\ref{fig:ddo154-pressure}).
+We keep the circular-speed covariance fixed for both profiles.
+Let $\boldsymbol q$ and $\boldsymbol n$ denote the predicted log
+accelerations for QUMOND and NFW. For the adjacent difference matrix
+$A$, define $P=A^{\mathsf T}(A\Sigma A^{\mathsf T})^+A$.
+The pressure correction adds $\delta_i=2\log_{10}(V_{{\rm c},i}/
+V_{{\rm rot},i})$ to the observed profile $\boldsymbol y$.
+For $S=D_{\rm shape,NFW}^2-D_{\rm shape,Q}^2$ measured relative
+to the data, expansion gives
+\begin{equation}
+ S(\boldsymbol y+\boldsymbol\delta)-S(\boldsymbol y)
+ =2\boldsymbol\delta^{\mathsf T}P(\boldsymbol q-\boldsymbol n).
+\end{equation}
+Only the radial variation of the pressure correction can change
+the ranking because $P\boldsymbol 1=0$.
+
+\begin{figure*}
+\centering
+\includegraphics[width=0.90\textwidth]{ddo154_pressure.pdf}
+\caption{Pressure support and rotation curve shape in DDO~154.
+The upper panel shows the percentage increase from rotation speed
+to circular speed at the seven selected radii \citep{Iorio2017}.
+The lower panels compare the nominal NFW and QUMOND dimensionless shape distances
+to each observed profile at fixed circular-speed covariance.
+Positive differences favour QUMOND in shape alone.
+Blue circles denote rotation speeds and orange squares denote
+circular speeds. Each line joins measurements on one grid.
+Row labels give the photometric estimate for the halo and the
+gas scale height in kpc. From top to bottom within each row,
+the 64 kpc box uses $256^3$, $512^3$, and $1024^3$ cells,
+followed by the 128 kpc box with $1024^3$ cells.
+Only the lower halo mass with the thicker gas disc crosses zero.}
+\label{fig:ddo154-pressure}
+\end{figure*}
+Before correction both nominal haloes give smaller shape residuals
+than QUMOND. After correction only the thicker gas layer with the
+lower halo mass from the Zhang photometry favours QUMOND on all
+four grids under both error assumptions. The photometric estimates
+change only the halo assignment. We retain the published pressure
+correction and viewing geometry at both heights.
+
+\begin{table}
+\setlength{\tabcolsep}{3pt}
+\centering
+\caption{Dimensionless distances from the observations of DDO~154
+for $h=0.65$ kpc on the $1024^3$ grid in the 64 kpc box.
+All columns use independent circular-speed errors. The shape columns
+compare rotation and corrected circular speeds. The final column
+uses the two bends in the corrected profile. Smaller distances
+indicate closer agreement.}
+\label{tab:observed}
+\begin{tabular}{lrrr}
+\toprule
+& \multicolumn{2}{c}{Shape} & Bends\\
+\cmidrule(lr){2-3}
+Prediction & Rotation & Circular & Circular\\
+\midrule
+QUMOND & 3.910 & 3.430 & 0.252\\
+NFW (SPARC) & 2.997 & 3.194 & 0.260\\
+NFW (Zhang) & 3.291 & 3.537 & 0.248\\
+\bottomrule
+\end{tabular}
+\end{table}
+The two summaries reverse the ranking of the nominal haloes
+relative to QUMOND on the same corrected curve
+(Table~\ref{tab:observed}). The SPARC halo gives the smallest
+shape residual and the Zhang halo gives the smallest bend residual.
+With exponential correlations the Zhang halo gives a bend distance
+of approximately 0.369 compared with 0.362 for QUMOND.
+Allowing mass and concentration to vary reduces the minimum NFW
+shape distance below the QUMOND distance in every corrected case.
+The minimum carries no penalty for the two additional parameters.
+
+\subsection{Sensitivity to radial correlations at fixed pressure support}
+For $h=0.65$ kpc and the nominal Zhang halo, both error models
+favour NFW before correction and QUMOND after correction.
+Do both rankings change at the same pressure amplitude?
+We scale the published increment in squared speed by a common
+fraction $t$ on all seven rings,
+\begin{equation}
+ V_i^2(t)=V_{{\rm rot},i}^2+
+ t\left(V_{{\rm c},i}^2-V_{{\rm rot},i}^2\right).
+ \label{eq:pressure-scale}
+\end{equation}
+We retain the circular-speed covariance within each comparison.
+For every $0.70\le t\le0.78$, independent errors give a smaller
+shape residual for NFW and exponential correlations give a smaller
+residual for QUMOND on all four grids
+(Appendix~\ref{app:pressure}). Only the weighting of the same
+seven residuals changes between the two comparisons.
+At the outermost ring the published rotation and circular speeds
+are 45.26 and $47.56\,{\rm km\,s^{-1}}$, respectively
+\citep{Iorio2017}. Equation~(\ref{eq:pressure-scale}) gives
+approximately 46.88 to $47.06\,{\rm km\,s^{-1}}$ over the interval.
+The interval gives a sufficient range for opposite rankings.
+The data provide no confidence interval for $t$ in our analysis.
+
+\section{Discussion and conclusions}
+Matching the baryonic acceleration at two radii reduces the range
+of environments entering a comparison. Subtracting a common
+quadratic trend further restricts the observable. In both pilots
+the projection discards most of the squared difference between
+the model shapes. The choice of bends explains only part of
+the loss. Under the SPARC uncertainties in NGC~7793 and the
+circular-speed uncertainties of \citet{Iorio2017} in DDO~154,
+even the full residual after a quadratic fit has $D_\perp<1$
+for both correlation models. Equation~(\ref{eq:ceiling}) limits
+every linear contrast cancelling the same trends on the sampled
+rings. For NFW haloes the two endpoints give a larger minimum
+separation than any linear contrast removing a quadratic
+(Table~\ref{tab:marginal}). A dark core can reduce the slope
+difference across rings inside the core scale
+(Fig.~\ref{fig:core}). The endpoint comparison also retains
+sensitivity to radial variations in pressure support and viewing
+angle.
+
+In DDO~52 the published bend agrees closely with QUMOND.
+At the adopted stellar mass the predicted speed rises too steeply
+from the first ring to the last. Increasing the stellar mass
+can reconcile the slope with the published intervals while
+overpredicting the outer speed. The two reductions of the same
+cube reverse the ranking by bend alone. At the adopted stellar
+mass both reductions favour the nominal halo in shape for any
+correlations at fixed marginal errors. Changing the stellar
+mass can restore sensitivity to the correlations.
+A future test should specify both the velocity extraction and
+the radial statistic before examining the circular speeds.
+
+A test on independent galaxies should preserve the full shape and
+use the bends to locate the source of a discrepancy. Such a test
+requires a selection fixed before access to the velocities, a
+covariance estimated from the kinematic data, and independent
+constraints on gas structure and halo parameters. Before testing
+independent galaxies, we should apply the same tilted-ring fits and
+radial selection to mock H\,{\sc i} cubes with warps, noncircular
+flows, beam smoothing, and correlated noise. Smooth rotation curves
+provide a control for spurious bends across the full search.
+Recovery tests should report errors in both directions and count
+failed fits and inconclusive classifications among all trials.
+
+DDO~154 illustrates
+a specific limitation. Changing a constant scale height modifies
+the computed force while leaving the radial derivative of the log
+height zero. A flaring disc can also change the pressure correction.
+The observed reversal alone cannot determine the gas thickness.
+
+In NGC~2403, varying the halo concentration can remove the difference
+in a local bend while leaving a large outer speed deficit.
+The lower bound on the deficit depends on the stellar mass used
+to assign the halo. Using the higher disc masses in the same
+population relation raises the inferred halo masses and
+increases the predicted outer speeds at fixed offsets
+(Appendix~\ref{app:outer}).
+The outer test retains the absolute velocity scale discarded by
+$D_{\rm shape}$. A joint test should preserve the normalization
+as a separate observable and propagate distance and inclination
+errors across all radii.
+The flexible spherical profiles reproduce even the absolute
+QUMOND speeds. Independent constraints on the halo density profile
+are therefore essential for interpreting a difference in outer speed.
+A comparison with hydrodynamic galaxy formation calculations remains
+necessary to establish how often flattened haloes reproduce the forces.
+
+A measurement above the disc could test the spherical assumption.
+Assume axial symmetry and circular motion in the midplane.
+At cylindrical radius $R$ and height $z>0$, let $K_z$ denote the
+acceleration towards the midplane and $K_{z,{\rm bar}}$ the
+Newtonian contribution from the baryons. Set $s=\sqrt{R^2+z^2}$.
+A centred spherical halo contributes $GM(<s)z/s^3$ vertically
+and $GM(<s)/s$ to the squared circular speed in the midplane at
+radius $s$. Eliminating the halo mass gives
+\begin{equation}
+ K_z(R,z)-K_{z,{\rm bar}}(R,z)
+ -\frac{z}{s^2}\left[V_{\rm circ}^2(s)-V_{\rm bar}^2(s)\right]=0 .
+\end{equation}
+The midplane speed must therefore be evaluated at the spherical
+radius $s$. The 64 midplane measurements alone cannot determine $K_z$.
+A nonzero residual could also arise from halo flattening or errors
+in the baryonic mass distribution.
+
+We test the sensitivity to halo shape using the computed fields of
+NGC~2403. At each of the 64 radii $s$, we average the inward
+midplane acceleration and $K_z$ at $z=0.5$ and $1\,{\rm kpc}$
+over azimuth. We fit the QUMOND accelerations with a Newtonian
+disc and a sum of uniform coaxial spheroids. We allow one disc
+mass-to-light ratio $0.50\leq\Upsilon_\star\leq0.70$ per fit.
+Each spheroid has a nonnegative mass. We use the 64 sampled radii
+and 40 logarithmically spaced lengths from 0.25 to $80\,{\rm kpc}$
+as equatorial semiaxes. A linear programme minimizes the largest
+absolute error among the sampled acceleration components.
+
+In a $128\,{\rm kpc}$ periodic box with $62.5\,{\rm pc}$ cells,
+spheres give minimum errors of $1.84$ and $3.68$ in units of
+$10^{-11}\,{\rm m\,s^{-2}}$ for QUMOND discs with
+$\Upsilon_\star=0.50$ and $0.70$, respectively. Adding oblate
+components with polar-to-equatorial axis ratios of 0.8 and 0.6
+reduces the errors to $1.41$ and $2.33$ in the same units.
+Adding ratios of 0.4, 0.2 and 0.1 further reduces the errors to
+$0.31$ and $0.27$. The fitted Newtonian disc moves from
+$\Upsilon_\star=0.70$ for spheres to $0.50$ for the full mixture.
+Restricting the full mixture to the 26 outer rings with
+$s\geq8.45\,{\rm kpc}$ gives errors of $0.24$ and $0.21$.
+The fits compare model predictions without measured vertical forces.
+The most flexible fits admit very thin dark components without a
+dynamical stability constraint. A test of gravity with $K_z$ therefore
+requires independent constraints on the halo shape and stellar mass.
+
+\section*{Acknowledgements}
+We used S$^4$G photometry from the NASA/IPAC Infrared Science
+Archive (\href{https://doi.org/10.26131/IRSA425}{10.26131/IRSA425}).
+The survey, data products, and extensions are described by
+\citet{Sheth2010,MunozMateos2013,MunozMateos2015,Querejeta2015,Watkins2022,SanchezAlarcon2025}.
+We used OpenAI Codex to assist with analysis code, numerical checks,
+figure preparation, and drafting and editing the manuscript.
+
+\section*{Data availability}
+The \href{https://github.com/kjhan0606/LagRamses/tree/cc5f15ef8ddf528428c31bce8aac88a635de0016/provenance/results/rar_p1_review_1760959}{reproduction package}
+contains the inputs and scripts for all eight tables and four figures.
+The scripts use archived ring measurements and model calculations.
+For NGC~7793 we also recompute the gravitational fields from
+the surface density profiles on four grids. The package does
+not repeat the velocity extraction from the original data cubes.
+
+We archive the \href{https://github.com/kjhan0606/LagRamses/tree/a3c97df4bfa0b58438a5598f841923fbce20139d/provenance/results/rar_p1_stellar_1760923}{NGC~7793 density profiles, grid tests, and halo assignments}
+and the \href{https://github.com/kjhan0606/LagRamses/tree/a3c97df4bfa0b58438a5598f841923fbce20139d/provenance/results/ddo154_fixed_source_inputs_20261202}{DDO~154 density profiles}.
+We provide \href{https://github.com/kjhan0606/LagRamses/tree/f471a2de7af8cc247c1f0a7ba5fe696be7f47d3a/provenance/results/rar_ring_projection_1759026}{ring measurements} and \href{https://github.com/kjhan0606/LagRamses/blob/c0e554f4dbcc6fbd84ac79955f00464c988e46b8/provenance/tools/rar_ring_projection.py}{code} for
+Fig.~\ref{fig:pilot-rar} and Table~\ref{tab:distances},
+fixed-halo fractions for \href{https://github.com/kjhan0606/LagRamses/tree/db6456b3b12950be1df2673e9d020eb7372580de/provenance/results/ngc7793_bend_data_1749720}{NGC~7793} and \href{https://github.com/kjhan0606/LagRamses/tree/db6456b3b12950be1df2673e9d020eb7372580de/provenance/results/ddo154_force_grid_1749719}{DDO~154},
+and \href{https://github.com/kjhan0606/LagRamses/tree/bb9071385af0686f7da3a1bf2c3e8ec4c838032b/provenance/results/ddo154_force_grid_1749741}{seven-ring profiles and covariances} for DDO~154.
+For NGC~2403 we archive \href{https://github.com/kjhan0606/LagRamses/tree/244a56e3bc94ecc0b211363e1587ba405a745813/provenance/results/ngc2403_bend_data_1749496}{contrasts}, \href{https://github.com/kjhan0606/LagRamses/tree/244a56e3bc94ecc0b211363e1587ba405a745813/provenance/results/ngc2403_external_halo_1324385}{profiles and halo masses},
+\href{https://github.com/kjhan0606/LagRamses/tree/97ad6ef625ac154acfd676d08caf6099d2e5f3e4/provenance/results/ngc2403_mass_1751168}{stellar calibrations}, \href{https://github.com/kjhan0606/LagRamses/tree/c9a5e3f482d8db71c1c8c5919670fb9c5443aa76/provenance/results/ngc2403_excess_1748438}{spherical fits}, \href{https://github.com/kjhan0606/LagRamses/tree/ebff8f37809188dbfafc008cce74aef4a39f5616/provenance/results/rar_convex_pair_1760388}{fits on both grids}, and \href{https://github.com/kjhan0606/LagRamses/tree/f222f4419166ad0e24dd4f402e0b325b6472463a/provenance/results/ngc2403_oblate_1751257}{spheroid fits}.
+Numerical checks cover \href{https://github.com/kjhan0606/LagRamses/tree/294682b5240b43126a0a4decc8385956890200a7/provenance/results/ngc2403_fr02_boxes_20261118/box_size}{box size}, \href{https://github.com/kjhan0606/LagRamses/tree/294682b5240b43126a0a4decc8385956890200a7/provenance/results/ngc2403_mesh_bends_1270973}{THINGS maps},
+\href{https://github.com/kjhan0606/LagRamses/tree/d5dde35d3a4654579db9796bde5fffd9798ccd01/provenance/results/ngc2403_table2_1751183}{matched grids}, and \href{https://github.com/kjhan0606/LagRamses/tree/d5dde35d3a4654579db9796bde5fffd9798ccd01/provenance/results/ngc2403_mesh_shape_1751698}{curvature}.
+The \href{https://github.com/kjhan0606/LagRamses/tree/e7d55b7f5622faeb60a166ed521aa234ded95c2c/provenance/results/rar_core_time_1759945}{coreNFW profiles and bounds}
+include the code for Fig.~\ref{fig:core}.
+For DDO~52 we provide \href{https://github.com/kjhan0606/LagRamses/tree/585d83d4fad9c42062e42f9067d07c2316bd587f/provenance/results/ddo52_fixed_field_1657967}{prospective predictions},
+\href{https://github.com/kjhan0606/LagRamses/tree/7cf32c55879fbe3b166d7842674ca50274f1a6bc/provenance/results/ddo52_score_1662465}{published speeds}, and the \href{https://github.com/kjhan0606/LagRamses/tree/9d04df7859818f81d465a0d28d83ea65e025d3be/provenance/results/ddo52_hi_refit_1746289}{fixed-angle fit}.
+The \href{https://github.com/kjhan0606/LagRamses/tree/2f2c4cd68ec44729048eea63945a281726e77cb9/provenance/results/rar_paper1_1758730}{data} and \href{https://github.com/kjhan0606/LagRamses/blob/9c16c238a9be9a5f38a28ee3c29e7b456dca8557/provenance/tools/rar_paper1.py}{code} reproduce equation~(\ref{eq:precision})
+and the original bend comparison. The \href{https://github.com/kjhan0606/LagRamses/tree/dc3a4c1bfb7209b3090e2f3495b7319dd0e100d2/provenance/results/rar_marginal_1759449}{contrast and shape archive}
+reproduces Table~\ref{tab:marginal} and Fig.~\ref{fig:ddo52-ranking}.
+We provide \href{https://github.com/kjhan0606/LagRamses/tree/f28ab495c89cdf8ae48223aa10a87cd445d93706/provenance/results/ddo52_mass_audit_1759626}{individual fields and speeds} for
+Table~\ref{tab:ddo52-mass}. The \href{https://github.com/kjhan0606/LagRamses/tree/c6f6ec0787646673a70f355a801d94f007e48f90/provenance/results/rar_p1_corr_1760587}{three-ring correlation bounds}
+include the velocity tables and two calculations of the extrema.
+
+\bibliographystyle{mnras}
+\bibliography{references}
+
+\appendix
+\section{A common interval of opposite rankings}
+\label{app:pressure}
+We bound the effect of interpolating squared speeds in
+equation~(\ref{eq:pressure-scale}) using only the endpoint distances
+and the published speeds and errors. Define
+$\lVert u\rVert_P^2=u^{\mathsf T}Pu$.
+For the linear path in log acceleration,
+$\boldsymbol y+\beta\boldsymbol\delta$, the squared distance
+difference is $(1-\beta)S_0+\beta S_1$.
+Here $S_0$ and $S_1$ denote the rotation and circular endpoints.
+Table~\ref{tab:pressure-endpoints} gives both values for each grid.
+
+\begin{table}
+\setlength{\tabcolsep}{3pt}
+\centering
+\caption{Dimensionless squared shape distance of the nominal Zhang
+halo minus the corresponding QUMOND value for DDO~154 at $h=0.65$ kpc.
+Positive entries favour QUMOND. We use the
+\href{https://github.com/kjhan0606/LagRamses/blob/bb9071385af0686f7da3a1bf2c3e8ec4c838032b/provenance/results/ddo154_force_grid_1749741/summary.csv}{archived distances}
+with a free normalization and the circular-speed covariance at both
+endpoints. $L$ denotes box width and $N$ denotes cells per side.}
+\label{tab:pressure-endpoints}
+\begin{tabular}{rrrrrr}
+\toprule
+ & & \multicolumn{2}{c}{Independent}&\multicolumn{2}{c}{Exponential}\\
+$L$ (kpc)&$N$&$S_0$&$S_1$&$S_0$&$S_1$\\
+\midrule
+64&256&$-4.834$&0.423&$-2.190$&1.177\\
+64&512&$-4.450$&0.751&$-1.986$&1.345\\
+64&1024&$-4.451$&0.743&$-1.993$&1.333\\
+128&1024&$-4.550$&0.662&$-2.053$&1.287\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the squared-speed path put $s_i=2\ln(V_{{\rm c},i}/V_{{\rm rot},i})$
+and $f_t(s)=\ln(1-t+t\,e^s)$. The seven values of $s_i$ lie in
+$[0.049,0.101]$ \citep{Iorio2017}. The log acceleration increment
+is $f_t(s_i)/\ln 10$ in dex. Since $f_t'(0)=t$ and
+$0\le f_t''=f_t'(1-f_t')\le1/4$, the secant over the interval has
+slope $t\le\beta\le t+0.101/4$. The secant exceeds the function by
+at most $0.052^2/32$. Subtracting half the maximum allowed excess
+from the secant leaves an error $e_i$ bounded by
+$0.052^2/(64\ln 10)$ dex. The constant intercept drops out of $P$.
+
+Each marginal error exceeds 0.025 dex. The adjacent correlation
+$\rho$ is below 0.56 for the equally spaced rings in either model.
+For the exponential correlation matrix the tridiagonal inverse
+has maximum absolute row sum $(1+\rho)/(1-\rho)$. The independent
+case uses $\rho=0$. Removing a constant can only reduce the norm.
+The triangle inequality at the circular endpoint gives
+$\lVert\boldsymbol q-\boldsymbol n\rVert_P\le
+D_{\rm shape,Q}+D_{\rm shape,NFW}<7.1$ on every grid.
+The resulting error in $S$ satisfies
+\begin{equation}
+ |2\boldsymbol e^{\mathsf T}P(\boldsymbol q-\boldsymbol n)|
+ \le 2(7.1)\sqrt{7\,\frac{1.56}{0.44}}\,
+ \frac{0.052^2}{64\ln(10)\,(0.025)} < 0.06 .
+\end{equation}
+For $0.70\le t\le0.78$ we have $0.70\le\beta<0.806$.
+The independent case gives $S_0<-4.40$ and $S_1<0.76$.
+Even at $\beta=0.806$ the linear combination lies below $-0.24$.
+For exponential correlations $S_0>-2.20$ and $S_1>1.17$ give
+a linear combination above $0.15$ at $\beta=0.70$.
+Both margins exceed the interpolation error.
+
+\section{Maximum outer speed of the photometric halo family}
+\label{app:outer}
+Write $M=M_{200{\rm c}}$ and $y=cR/R_{200{\rm c}}$.
+The dark component supplies a squared speed
+$V_{\rm h}^2\propto M F(y)/[R F(c)]$.
+The functions $F$ and $S$ follow the definitions in the discussion
+of Table~\ref{tab:crossing}. The largest sampled radius remains
+below 22 kpc, and the smallest allowed halo radius exceeds 103 kpc.
+Hence $0<S(c)<S(y)<2$. At fixed $R$ and fixed concentration
+offset, $R_{200{\rm c}}\propto M^{1/3}$ gives
+\begin{equation}
+ \frac{\partial\ln V_{\rm h}^2}{\partial\ln M}
+ =1-\frac{S(y)}{3}+\alpha\,[S(y)-S(c)]
+ > 1-\frac{2}{3}-2(0.110)>0 ,
+\end{equation}
+where $\alpha={\rm d}\ln c/{\rm d}\ln M\ge-0.110$ from the
+adopted concentration relation \citep{Klypin2016}. The halo
+speed also increases with concentration at fixed $M$.
+
+The adopted stellar mass relation \citep{Moster2013} has
+a positive logarithmic slope between $1-0.608$ and $1+1.376$. The largest allowed halo
+mass therefore occurs at $D=3.32$ Mpc and a stellar mass offset
+of $-0.15$ dex. At the upper concentration offset of $+0.11$ dex
+the original photometric calibration gives $M\simeq1.967\times10^{11}\,M_\odot$,
+$R_{200{\rm c}}\simeq119.51$ kpc, and $c\simeq10.58$.
+Using the two disc masses directly gives maximum halo masses
+of approximately $2.724\times10^{11}$ and
+$3.350\times10^{11}\,M_\odot$, respectively. At the upper
+concentration offset, the ratio $c/R_{200{\rm c}}$ decreases with
+$M$ because the adopted relation gives $\alpha<0.29<1/3$.
+The bound on $y$ below therefore holds for all the larger
+calibration masses, including the disc masses divided by 1.06.
+At fixed physical radius, each limiting halo gives an upper bound
+on $V_{\rm h}$ for all allowed distances and offsets at the
+corresponding calibration.
+For the bounding halo, $y<1.95$ on every ring over the entire
+distance interval. The radial logarithmic derivative of
+$V_{\rm h}^2$ equals $S(y)-1>S(2)-1>0$.
+Increasing $D$ therefore raises the upper bound on the halo
+speed as well as the baryonic speed. Both maxima occur at the
+same allowed distance. The observed speeds reach a minimum at
+$i=66^\circ$. The same parameter combination thus maximizes
+every signed speed residual and the mean over the 22 rings.
+The argument allows no radial variation in inclination and no
+independent rescaling of the halo outside the photometric range.
+
+\section{Bounding contrasts from marginal errors}
+\label{app:marginal}
+
+We maximize $|\boldsymbol w^{\mathsf T}\boldsymbol u|$ subject
+to $X^{\mathsf T}\boldsymbol w=0$ and
+$\sum_i s_i|w_i|\leq1$. We maximize each sign of the numerator separately.
+Each linear objective attains a maximum at a vertex. Within an orthant the three moment conditions and
+the normalization fix at most four nonzero weights at a vertex.
+For a larger support, a small perturbation in either direction
+along a common null vector preserves all four constraints and
+the signs. Distinct radii require at least four nonzero weights
+to cancel the three moments. On each set of four radii we use
+\begin{equation}
+ w_i\propto\left[\prod_{j\ne i}(x_i-x_j)\right]^{-1}
+\end{equation}
+and normalize to unit maximum standard deviation. Polynomial
+interpolation gives zero moments through degree two. We enumerate
+495 quadruples in NGC~7793 and 35 in DDO~154.
+
+For each calibration in Table~\ref{tab:distances} we divide the
+allowed log halo mass and log concentration offset into
+$256\times256$ cells. All rings lie inside $R_{200{\rm c}}$,
+where enclosed dark mass increases along both axes
+(Appendix~\ref{app:outer}). Opposite corners bound each component
+of $\boldsymbol u$ at fixed baryonic mass profile. We propagate
+bounds by weight sign. The endpoint difference retains one sign
+across each range. Table~\ref{tab:marginal} covers all disc models
+without assigning probabilities to haloes or correlations.
+
+For the DDO~154 coreNFW bounds we use $32^3$ cells in log
+mass, log concentration offset, and $n$. The enclosed dark mass
+in equation~(\ref{eq:core}) decreases with $n$ at fixed halo
+parameters and increases along both halo axes at fixed $n$.
+Opposite corners again bound each log acceleration. We apply
+the same four-ring search to the resulting intervals.
+
+\section{Shape rankings for three correlated rings}
+\label{app:three}
+
+Let $A$ take the two adjacent differences of three log accelerations.
+For model $m$ let $\boldsymbol r_m$ be the two differences of
+the observed minus predicted log accelerations. Write
+$S={\rm diag}(s_1,s_2,s_3)$ for the marginal errors,
+$R$ for the correlation matrix, and $H(R)=ASRSA^{\mathsf T}$.
+For positive definite $R$ the sign of the difference between
+the two squared shape distances equals the sign of
+\begin{align}
+ F(R)&=\frac{\det H(R)}{\det H(I)}
+       \left(D_{\rm shape,Q}^2-D_{\rm shape,NFW}^2\right)\\
+     &=c+aR_{12}+bR_{23}+dR_{13}.
+\end{align}
+The second line follows because
+$\det(H)D_{\rm shape,m}^2=\boldsymbol r_m^{\mathsf T}
+{\rm adj}(H)\boldsymbol r_m$ and the adjugate of a two by two
+matrix is linear in the entries. We extend only the affine
+function $F$ to singular matrices.
+
+Represent the correlations as dot products of three unit vectors
+$\boldsymbol e_i$. Fix $t=\boldsymbol e_1\cdot\boldsymbol e_3$.
+The middle vector minimizes $F$ by pointing opposite to
+$a\boldsymbol e_1+b\boldsymbol e_3$ whenever the sum is nonzero.
+Hence
+\begin{equation}
+ F_{\min}=c+\min_{-1\leq t\leq1}
+ \left[dt-\sqrt{a^2+b^2+2abt}\right].
+\end{equation}
+We check both endpoints and any interior stationary point.
+To impose $R_{12}=R_{23}$ we replace both $a$ and $b$ by
+$(a+b)/2$. Averaging a minimizing matrix with the matrix obtained
+by reversing the ring order enforces the equality and preserves
+the symmetrized objective.
+
+For the nominal halo at the adopted stellar mass the smallest
+$F_{\min}$ over both maps and three grids exceeds 0.077 for the
+published speeds and 0.137 for the fixed-angle fit.
+If independent noise supplies at least a fraction $\eta$ of
+each variance, write $R=\eta I+(1-\eta)R'$ with $R'$ a
+correlation matrix. The minimum becomes
+$\eta c+(1-\eta)F_{\min}$. Across all 54 combinations at the
+same stellar mass, the largest fraction needed to reach a tie
+from a negative minimum is 0.07487 for the published speeds
+and 0.09777 for the refit, rounded upwards.
+Positive minima constrain the ordering of residuals without
+determining the probability of either model.
+
+\bsp
+\label{lastpage}
+\end{document}
