@@ -14,30 +14,34 @@ def measure(name):
     steps = np.arange(8)
     close = np.testing.assert_allclose
 
-    def snapshot(tag):
+    def snapshot(tag, expected_steps=steps):
         a = records(log, 'RAR_GLOBAL_INVENTORY_V1'+tag, 33)
-        np.testing.assert_array_equal(a[:, 0], steps)
+        np.testing.assert_array_equal(a[:, 0], expected_steps)
         np.testing.assert_array_equal(a[:, 2], 18)
         np.testing.assert_array_equal(a[:, [22, 23, 30, 31]], 0)
         close(a[:, 27], a[:, 28], rtol=1e-10, atol=0)
         return a
 
-    before = snapshot('before_native_seed')
-    after = snapshot('after_native_seed')
+    # A search runs only while the fresh mode is active and the roster is empty.
+    window = steps[:{'seed': 3, 'empty': 8, 'original/prior': 0}[name]]
+    pre = snapshot('before_native_seed', window)
+    post = snapshot('after_native_seed', window)
+    before = snapshot('before_native_return')
     end = snapshot('after_native_birth')
-    born = after[:, 28]-before[:, 28]
-    close(before[:, 3]-after[:, 3], born, atol=4e-15, rtol=0)
+    born = np.zeros(8)
+    born[window] = post[:, 28]-pre[:, 28]
+    close(pre[:, 3]-post[:, 3], born[window], atol=4e-15, rtol=0)
     if name == 'seed':
         np.testing.assert_array_equal(np.flatnonzero(born), [2])
-        close(before[2, 9:11]-after[2, 9:11], born[2]*np.array([.75, .25]),
+        close(pre[2, 9:11]-post[2, 9:11], born[2]*np.array([.75, .25]),
               atol=4e-15, rtol=0)
-        np.testing.assert_array_equal(before[2, 11:21], 0)
-        np.testing.assert_array_equal(after[2, 11:21], 0)
+        np.testing.assert_array_equal(pre[2, 11:21], 0)
+        np.testing.assert_array_equal(post[2, 11:21], 0)
     else:
         np.testing.assert_array_equal(born, 0)
     event = records(log, 'RAR_NATIVE_SINK_ACCRETION_V1', 50)
     gross = np.array([event[event[:, 0] == i, 7].sum() for i in steps])
-    close(end[:, 28]-after[:, 28], .9*gross, rtol=1e-8, atol=1e-21)
+    close(end[:, 28]-before[:, 28]-born, .9*gross, rtol=1e-8, atol=1e-21)
     if name == 'seed':
         np.testing.assert_array_equal(np.flatnonzero(gross), steps[3:])
     expected = np.full(8, 1e-8 if name == 'original/prior' else 0.) + np.cumsum(born+.9*gross)
