@@ -83,3 +83,38 @@ class HaloTransferTest(unittest.TestCase):
         samples[8][1][0,2] += .2
         with self.assertRaises(AssertionError):
             cross_tracers(base,check(),control)
+
+    def test_tracer_interval(self):
+        from ngc1744_halo_transfer import mixture_bound,mixture_limits
+        q = []
+        rows = list(predictions(self.points,self.flux,self.cov,self.planes,"resolved",
+                                self.report,1.e9,qumond=q))
+        ref = next(transfer(self.points,self.flux,self.planes,"resolved",self.report,self.cov))
+        self.assertAlmostEqual(decision(self.fit,q[0])["score_kms"],ref["qumond_smoothed_los_kms"]*.25)
+        w = np.zeros(len(RADII))
+        f = np.log(RADII[2]/RADII[0])/np.log(RADII[4]/RADII[0])
+        w[[0,2,4]] = .25*np.array([f-1,1.,-f])
+        self.fit["ring_sum_weights"] = w.tolist()
+        a = np.ones_like(q[0])*20
+        a[1] *= -1
+        for _,los in rows:
+            los[:] = a
+        b = a.copy()
+        b[0,2] += 8.
+        report = dict(resolved=self.fit,circular=dict(rotation=dict(status="abstain")),scenarios=["s"])
+        key = ("s","resolved")
+        ok = dict(status="preserved",joint_strict_limit_kms=.5)
+        def check(c):
+            return mixture_limits({key:rows},{key:rows},{key:(b,c)},report,
+                                  dict(resolved=dict(nfw=ok,dc14=ok)))["resolved"]
+        self.assertEqual(check(b)["dc14"],ok)
+        # A uniform shift leaves either endpoint score unchanged. Unequal
+        # beam flux ratios can realize a worse intermediate score.
+        c = b+10.
+        self.assertAlmostEqual(mixture_bound(self.fit,b,c,1),-4.)
+        self.assertEqual(check(c)["nfw"]["status"],"abstain")
+        ratio = np.where(w>0,.01,100.)[None,:,None]
+        mid = (b+ratio*c)/(1+ratio)
+        self.assertLess(decision(self.fit,mid)["score_kms"],1.)
+        c[1,0,0] = np.nan
+        self.assertIsNone(mixture_bound(self.fit,b,c,1))

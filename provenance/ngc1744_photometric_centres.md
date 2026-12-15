@@ -492,3 +492,32 @@ the DC14 comparison. A surviving limit applies to per-sample velocity
 errors strictly below it across this discrete grid. It gives no bound
 between grid points or under changes to the gravitational gas source.
 The calculation uses model velocities only.
+
+### Continuous mixing of the two H I tracer maps
+
+The sky runner writes los_tracer_mixtures.json before any velocity
+access. For a fixed gravitational field, let a and b be two predicted
+centroids of one beam with positive fluxes A and B. Mixing the tracer
+maps in proportions 1-t and t gives a centroid
+
+    ((1-t) A a + t B b) / ((1-t) A + t B).
+
+Each centroid lies between a and b. The fraction of the second
+centroid depends on the beam. The score over many beams can therefore
+leave the interval spanned by the two endpoint scores.
+
+For a sufficient test, allow every selected centroid to vary independently
+within its interval. Minimize the mean side difference using the lower
+endpoint on the first side and the upper endpoint on the second, counting
+repeated rings as in the frozen rotation rule. Require a positive result.
+Combine triplet weights at shared radii before minimizing the QUMOND
+score or maximizing each halo score. Preserve the nominal NFW control
+for the DC14 check. The strict per-sample limit is the minimum of half
+the worst side difference, every positive threshold clearance and the
+existing two-map limit. A missing prediction prevents a guarantee.
+
+Abstention need not imply any single mixture reverses the decision.
+The interval test covers cold QUMOND and the sampled halo families
+with a common beam and fixed source masses. The scalar empirical law
+still has only the separate two-map test. No change to the H I gravity
+source, smoothing kernel or galaxy sample is included.

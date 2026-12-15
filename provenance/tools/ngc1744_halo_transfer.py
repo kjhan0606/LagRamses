@@ -10,13 +10,19 @@ from ngc1744_streaming import Streaming
 OFFSETS = tuple(product((-.15,0.,.15),(-.11,0.,.11)))
 
 
-def predictions(points,flux,cov,planes,morph,report,stellar):
+def predictions(points,flux,cov,planes,morph,report,stellar,*,qumond=None):
     """Apply the halo at each emitter before projecting and mixing velocities."""
     nominal = [report[k] for k in ("m200_msun","r200_kpc","c200")]
     np.testing.assert_allclose(nominal,halo_parameters(stellar,0.,0.),rtol=1e-12,atol=0)
     original,outside,g = velocities(points,planes,morph,report,with_baryons=True)
     targets = apertures()
     weights,valid = beam_weights(points,flux,targets,cov)
+    if qumond is not None:
+        speed = original["qumond"]
+        bad = ~np.isfinite(speed)
+        mixed = weights@np.where(bad,0.,speed)
+        mixed[~valid | ((weights@bad.astype(float))>0)] = np.nan
+        qumond.append(mixed.reshape(targets.shape[:-1]))
     xy = points*KPC_PER_ARCSEC
     radius = np.linalg.norm(xy,axis=1)
     use = (radius>0)&~outside
@@ -147,3 +153,52 @@ def cross_tracers(original,clipped,tracer):
                     c["joint_strict_limit_kms"] for c in checks_for_family))
         result[morph] = summary
     return result
+
+
+def mixture_bound(fit,a,b,direction):
+    """Allow each beam centroid to move independently between two tracer maps."""
+    if a is None or b is None:
+        return None
+    idx = np.searchsorted(RADII,fit["triplets_kpc"])
+    lo,hi = np.minimum(a,b),np.maximum(a,b)
+    side = float((lo[0,idx]-hi[1,idx]).mean())
+    if not np.isfinite(side):
+        return None
+    # Combine repeated radii before choosing extremes, keeping the side
+    # statistic's original triplet multiplicities.
+    w = np.asarray(fit["ring_sum_weights"])
+    worst = np.where((direction*w)[None,:,None]>=0,lo,hi)
+    score = oriented_score(fit,worst)
+    if side<=0 or score is None:
+        return None
+    return min(side/2,direction*(score-fit["qumond_above_kms"]))
+
+
+def mixture_limits(original,clipped,q_pairs,report,crossed):
+    """Sufficient bounds for all nonnegative mixtures at fixed gravitational mass."""
+    output = {}
+    for morph in MORPHS:
+        fit = report[morph]
+        if fit["rotation"]["status"]!="conditional":
+            output[morph] = dict(status="no_oriented_score")
+            continue
+        limits = {"qumond":[],"nfw":[],"dc14":[],"nominal":[]}
+        for label in report["scenarios"]:
+            key = label,morph
+            limits["qumond"].append(mixture_bound(fit,*q_pairs[key],1))
+            for (meta,a),(other,b) in zip(original[key],clipped[key],strict=True):
+                if meta!=other:
+                    raise ValueError("Mismatched halo rows in tracer mixture")
+                limits[meta["profile"]].append(mixture_bound(fit,a,b,-1))
+                if meta["profile"]=="nfw" and meta["stellar_offset_dex"]==meta["concentration_offset_dex"]==0:
+                    limits["nominal"].append(limits["nfw"][-1])
+        output[morph] = {}
+        for family in ("nfw","dc14"):
+            previous = crossed[morph][family]
+            bounds = limits["qumond"]+limits["nominal"]+limits[family]
+            item = output[morph][family] = dict(status="abstain")
+            if (previous["status"]=="preserved" and bounds
+                    and all(x is not None and x>0 for x in bounds)):
+                item.update(status="preserved",joint_strict_limit_kms=min(
+                    min(bounds),previous["joint_strict_limit_kms"]))
+    return output
