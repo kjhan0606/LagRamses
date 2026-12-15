@@ -1,0 +1,7 @@
+# Effect of an unknown forcing age in DDO 133
+
+Grammar 1754252 used 9971603 and the [closed annuli](../ddo133_wall_profiles_1754221/README.md). Job 1754247 stopped while reading the change summary. The corrected job reads individual complex harmonics. At each age the pattern has the same orientation at projection. We hold one synthetic response fixed and search the other law at 10 Myr intervals from 10 through 120 Myr. The distance is the Euclidean norm of the six complex third-harmonic differences in km/s. A second calculation omits the outermost and innermost rings.
+
+On 64–210 arcsec at 60 Myr the paired distance is 2.486–2.488 for smoothing widths of 11 and 16.5 arcsec. Holding DC14 fixed and varying only QUMOND age gives 0.484–0.501 at 10 Myr. Holding QUMOND fixed gives 1.996–2.002 at 120 Myr. Allowing the competing profile to vary as well gives 0.483–0.501 and 1.974–1.996 respectively. For the four central rings the latter two ranges become 0.430–0.443 and 1.663–1.680.
+
+In [matches.csv](matches.csv), min_domain and max_domain repeat the last search separately on nine matched annuli. The near_wall_shift column measures the larger source change when either edge moves 12 arcsec toward the rings. The distance itself is symmetric. Fixing different synthetic sources gives different nearest alternatives. Both six-ring matches at 60 Myr reach the search limits. Extend the sampled ages and vary the forcing history before interpreting any remaining separation. These are noiseless templates for one halo and contain no observed velocities.

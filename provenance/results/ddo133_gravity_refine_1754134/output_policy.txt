@@ -1,0 +1,2 @@
+Static periodic gravity up to 1024 cubed. No observed velocity data, dumps, or backups.
+free_bytes=193160315666432
