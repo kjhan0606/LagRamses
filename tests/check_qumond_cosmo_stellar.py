@@ -87,6 +87,54 @@ def check_motion(path, old, pre, post, dt, births, commits, born_at, now):
         np.testing.assert_array_equal(after[b[3]][[3,7,8,9]],b[[6,9,10,11]])
 
 
+def gravity_exchange(path, ref, volume, densities, forces, dt, before):
+    """Independently join gas-only impulses to the pre-return inventory."""
+    data = np.loadtxt(path,ndmin=2)
+    if data.shape!=(2*len(ref),17) or not np.isfinite(data).all():
+        raise ValueError("Invalid gas kick ledger")
+    phases = []
+    for phase in (0,1):
+        rows = data[data[:,0]==phase]
+        rows = rows[rows[:,1].argsort()]
+        np.testing.assert_array_equal(rows[:,1:3],ref[:,:2])
+        np.testing.assert_allclose(rows[:,3],densities[phase],rtol=1.e-11,atol=2.e-14)
+        np.testing.assert_allclose(rows[:,4],densities[1],rtol=1.e-11,atol=2.e-14)
+        np.testing.assert_array_equal(rows[:,5],.5*dt)
+        np.testing.assert_array_equal(rows[:,6:9],forces[phase])
+        impulse = rows[:,3,None]*rows[:,6:9]*(.5*dt)
+        initial,final = rows[:,9:12],rows[:,13:16]
+        np.testing.assert_allclose(final,initial+impulse,rtol=1.e-13,atol=2.e-14)
+        work = np.sum((final-initial)*(final+initial),axis=1)/(2*rows[:,4])
+        np.testing.assert_allclose(rows[:,16],rows[:,12]+work,rtol=1.e-13,atol=2.e-14)
+        if phase==0:
+            first_end = rows[:,13:17]
+        else:
+            # In stellar PIC mode cooling follows the last gravity kick.
+            np.testing.assert_allclose(rows[:,9:13],first_end,atol=2.e-14,rtol=1.e-13,
+                                       err_msg="Gas state changed between gravity kicks")
+        phases.append(dict(impulse_code=(volume@impulse).tolist(),work_code=float(volume@work)))
+    np.testing.assert_allclose(volume@rows[:,13:17],before[1:5],rtol=1.e-11,atol=2.e-13,
+                               err_msg="Last gas kick disagrees with pre-return inventory")
+    return phases
+
+
+def source_momentum(pre, post, dt, before, final):
+    """Gas plus stars at one epoch, from the last gravity kick through birth."""
+    v = pre[:,7:10]+.5*dt*pre[:,10:13]
+    old = pre[:,3,None]*v
+    new = post[:,3,None]*post[:,7:10]
+    gas = final[1:4]-before[1:4]
+    stellar = np.array([math.fsum(x) for x in np.vstack((new,-old)).T])
+    residual = gas+stellar
+    # Global gas inventories are accumulated over the entire leaf hierarchy.
+    scale = abs(before[1:4])+abs(final[1:4])+abs(old).sum(axis=0)+abs(new).sum(axis=0)
+    tolerance = 4.e-13+1.e-11*scale
+    if not np.all(abs(residual)<=tolerance):
+        raise ValueError("Gas and stellar source momentum mismatch")
+    return dict(gas_change_code=gas.tolist(),stellar_change_code=stellar.tolist(),
+                residual_code=residual.tolist(),tolerance_code=tolerance.tolist())
+
+
 def source_energy(a, om, h, dt, pre, post, ret, new, thermal, gas0, gas1):
     """Fixed-epoch gas total plus stellar kinetic change across sources only.
 
@@ -206,7 +254,7 @@ def audit(path, steps, mond):
         raise ValueError("Nonpositive dynamical timestep")
     np.testing.assert_array_equal(ends[:,1],times[:-1])
     np.testing.assert_allclose(times[:-1]+dt,times[1:],atol=2.e-13,rtol=0.)
-    scales, particles, gas = [], [], []
+    scales, particles, gas, forces = [], [], [], []
     om, ol, h = [float(np.float32(v)) for v in (OMEGA,1-OMEGA,H0)]
     for i in range(2*steps+1):
         idx = (i+1)//2
@@ -231,6 +279,7 @@ def audit(path, steps, mond):
             raise ValueError("Unexpected MOND field")
         part,deposited,_ = epoch(path/f"particles_epoch_{i:05d}.tsv",state,role="baryon")
         particles.append(part)
+        forces.append(state[:,10:13].copy())
         gas.append(state[:,6]-deposited)
         if np.any(gas[-1]<=0):
             raise ValueError("Invalid reconstructed gas density")
@@ -263,7 +312,7 @@ def audit(path, steps, mond):
         inventories[label] = batch[:,3:]
     check_initial_chemistry(inventories['before_native_return'][0])
     chemistry = birth_chemistry(log,births,inventories)
-    energies = []
+    energies, impulses = [], []
     born_at = {}
     cells = {int(row[0]):j for j,row in enumerate(ref)}
     for k in range(steps):
@@ -272,6 +321,9 @@ def audit(path, steps, mond):
         ret = commits[commits[:,0]==k]
         check_motion(path/f"particle_step_{k:05d}.tsv",old,pre,post,dt[k],new,ret,born_at,proper[k])
         before,after,donors,final = (inventories[label][k] for label in labels)
+        phases = gravity_exchange(path/f"gravity_kicks_{k:05d}.tsv",ref,volume,
+                                  gas[2*k:2*k+2],forces[2*k:2*k+2],dt[k],before)
+        impulses.append(dict(step=k,gravity=phases,sources=source_momentum(pre,post,dt[k],before,final)))
         for inv,part in ((before,pre),(final,post)):
             np.testing.assert_allclose(inv[21:23],[len(part),part[:,3].sum()],atol=1.e-15,rtol=1.e-12)
         for inv,g in ((before,gas[2*k+1]),(final,gas[2*k+2])):
@@ -308,7 +360,7 @@ def audit(path, steps, mond):
         energies.append(source_energy(scales[k+1],om,h,dt[k],pre,post,ret,new,
                                       cooling["accepted"][k]*volume,before[4],final[4]))
     totals_erg = {key:math.fsum(e["erg"][key] for e in energies) for key in energies[0]["erg"]}
-    return dict(source_energy=dict(epochs=energies,total_erg=totals_erg),
+    return dict(momentum=impulses,source_energy=dict(epochs=energies,total_erg=totals_erg),
                 steps=steps,births=len(births),birth_chemistry=chemistry,proper_clock=clock,supercomoving_dt=dt.tolist(),
                 material_balance=material_balance(inventories,commits,chemistry),
                 model="qumond" if mond else "newtonian_baryons",cooling=cooling["statistics"],**totals)

@@ -336,3 +336,36 @@ one billion steps. No dumps or backups are expected. The 2 GiB reserve
 includes the isolated build, table copies and diagnostics. The
 [staging tests](../tests/test_prepare_cosmo_stellar.py) use dummy table
 bytes. The four real donor hashes were verified separately on Grammar.
+
+### Separating gravity from stellar momentum exchange
+
+In the cosmological stellar fixture the gas operator records two
+half-kicks before the old stars return mass, the gas cools and new
+stars form. The first gas impulse density uses the old gas density
+and the old field. The second uses the transported gas density and
+the new field. Both fields include stellar gravity. Subtract the
+independent stellar cloud deposit from each published density before
+checking the gas mass accelerated by the field. Both kinetic energy
+changes use the transported receiver density.
+
+The stellar checker reads the existing gravity_kicks tables. Require
+one record per leaf per phase. Check the change in momentum density
+against rho_source times acceleration times half the dynamical step.
+The change in gas energy density must equal the change in kinetic
+energy density. Join both phases leaf by leaf, then compare volume
+integrals after the second kick with the gas inventory immediately
+before stellar return. In the separate gas-only cooling test the
+thermal operator can run between kicks. The stellar join applies only
+to the stellar endpoint sequence.
+
+Each momentum entry records both integrated gas impulses and works
+in code units. The sources entry adds the change in gas momentum
+to the change in stellar momentum over the fixed-epoch source update.
+Complete the old stellar velocities with the last half-kick before
+computing the initial momentum. Include newborns in the final sum.
+Require closure in each component within 4e-13 plus 1e-11 times the
+sum of absolute initial and final gas inventories and individual
+stellar momenta for that component. No cancellation across epochs
+is allowed. This check does not constrain cosmological expansion,
+net gravitational self-force or AGN injection. The synthetic replay
+uses no live galaxy or new simulation output.

@@ -5,7 +5,7 @@ import unittest
 
 import numpy as np
 
-from check_qumond_cosmo_stellar import audit, H0, OMEGA, records, source_energy
+from check_qumond_cosmo_stellar import audit, H0, OMEGA, records, source_energy, source_momentum, gravity_exchange
 
 
 def fixture(root):
@@ -45,6 +45,17 @@ def fixture(root):
         np.savetxt(root/f"particle_step_{k:05d}.tsv",moved,header="step")
         def inventory(label):
             add("RAR_GLOBAL_INVENTORY_V1",label,k,a,18,*state)
+        rho = np.ones(8)
+        if k:
+            rho[0] -= .04/.125
+        kicks = np.zeros((16,17))
+        kicks[:,0] = np.repeat([0,1],8)
+        kicks[:,1] = np.tile(np.arange(1,9),2)
+        kicks[:,2] = 1
+        kicks[:,3:5] = np.tile(rho,2)[:,None]
+        kicks[:,5] = .5*dt
+        kicks[:,[12,16]] = state[4]
+        np.savetxt(root/f"gravity_kicks_{k:05d}.tsv",kicks)
         inventory("before_native_return")
         if k:
             delta = np.zeros(18)
@@ -99,6 +110,45 @@ class StellarAudit(unittest.TestCase):
             self.assertEqual(budget["returned_code"][:4],[.002,.008,0.,.002])
             self.assertEqual(budget["return_exceeds_budget_tolerance"][:4],[True,True,False,True])
 
+    def test_gas_impulses(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/"kicks.tsv"
+            ref = np.array([[1,3],[2,4]])
+            volume = np.array([.125,.015625])
+            densities = np.array([[1.,2.],[2.,1.]])
+            forces = np.array([[[2.,0.,0.],[-1.,0.,0.]],[[1.,0.,0.],[0.,3.,0.]]])
+            data = np.zeros((4,17))
+            data[:,0] = [0,0,1,1]
+            data[:,1:3] = np.tile(ref,(2,1))
+            data[:,3] = densities.ravel()
+            data[:,4] = np.tile(densities[1],2)
+            data[:,5] = .5
+            data[:,6:9] = forces.reshape(4,3)
+            data[:,13:16] = data[:,3,None]*.5*data[:,6:9]
+            data[:,16] = np.sum(data[:,13:16]**2,axis=1)/(2*data[:,4])
+            data[2:,9:13] = data[:2,13:17]
+            data[2:,13:16] += data[2:,9:12]
+            data[2:,16] = np.sum(data[2:,13:16]**2,axis=1)/(2*data[2:,4])
+            before = np.r_[1.,volume@data[2:,13:17]]
+            def run():
+                np.savetxt(path,data[::-1])
+                return gravity_exchange(path,ref,volume,densities,forces,1.,before)
+            first,last = run()
+            self.assertEqual(first["impulse_code"],[.109375,0.,0.])
+            self.assertEqual(last["impulse_code"],[.125,.0234375,0.])
+            for column in (1,3,4,5,6,13,16):
+                data[0,column] += .1
+                with self.assertRaises(AssertionError):
+                    run()
+                data[0,column] -= .1
+            data[2,[12,16]] += .01
+            with self.assertRaisesRegex(AssertionError,"between gravity kicks"):
+                run()
+            data[2,[12,16]] -= .01
+            before[1] += .001
+            with self.assertRaisesRegex(AssertionError,"pre-return"):
+                run()
+
     def test_moving_sources(self):
         pre,post = np.zeros((2,13)),np.zeros((3,13))
         pre[:,0],pre[:,3],pre[:,7],pre[:,10] = [2,5],1.,[1.,2.],[2.,-2.]
@@ -111,6 +161,17 @@ class StellarAudit(unittest.TestCase):
         new[0,[6,9,12]] = [.25,4.,.5]
         args = (.02,OMEGA,H0,1.,pre,post,ret,new,np.array([.5,-.25]),4.)
         result = source_energy(*args,3.)
+        # Complete the old stars' second kick before evaluating birth and return.
+        pre[:,10] = [2.,0.]
+        post[1,7] = 2.
+        before,final = np.zeros(5),np.zeros(5)
+        final[1] = .5
+        closure = source_momentum(pre,post,1.,before,final)
+        self.assertEqual(closure["stellar_change_code"],[-.5,0.,0.])
+        final[2] = .001
+        with self.assertRaisesRegex(ValueError,"momentum mismatch"):
+            source_momentum(pre,post,1.,before,final)
+        pre[:,10],post[1,7] = [2.,-2.],1.
         for key,value in dict(return_bulk=.75,return_nonbulk=.125,heating=.5,
                               cooling=-.25,measured=.25,residual=0.).items():
             self.assertAlmostEqual(result["erg"][key]/result["erg_per_code_energy"],value)
