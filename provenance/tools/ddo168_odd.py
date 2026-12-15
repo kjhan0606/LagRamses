@@ -30,7 +30,11 @@ def kernel(x,y):
     return a.tocsr()
 
 
-base,out = map(Path,sys.argv[1:])
+bridge = sys.argv[3:] == ['--bridge']
+if bridge:
+    from ddo168_bridge import predict, summarize
+    predictions = []
+base,out = map(Path,sys.argv[1:3] if bridge else sys.argv[1:])
 out.mkdir()
 z = np.load(base/'ddo168_components_1756387/products/fits.npz')
 old = read(base/'ddo168_jointlines_1756429/products/cases.csv')
@@ -138,6 +142,8 @@ for j,inc in enumerate((57.,63.,69.)):
                             assert np.all(sign*y[::4]>0)
                             y*=sign
                             m=A@mixed
+                            if bridge:
+                                predictions.append(predict(key,model,R,r,t,A,K,flux*(~bad),y,m))
                             np.testing.assert_allclose(y[::4],observed*np.sin(np.deg2rad(inc)),atol=1e-10)
                             np.testing.assert_allclose(m[::4],recover(mixed)*np.sin(np.deg2rad(inc)),atol=1e-10)
                             for l,x in enumerate(R):
@@ -167,6 +173,8 @@ for j,inc in enumerate((57.,63.,69.)):
                                         rms3_halo=np.sqrt(np.mean((y-m)[2::4]**2+(y-m)[3::4]**2))))
                                     last=result
 assert len(rows)==1152 and len(scores)==1152
+if bridge:
+    summarize(predictions,out,write_table)
 write_table(out/'rings.csv',rows)
 write_table(out/'scores.csv',scores)
 for inc in (57,63,69):
