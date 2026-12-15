@@ -127,6 +127,9 @@ def main(column=False,balance=False):
                 old, = [s for s in profile["settings"] if (s["height_kpc"],s["box_kpc"],s["mesh"]) == (h,box,mesh)]
                 for field,key in zip(radial_fields,("baryon_kms","qumond_kms"),strict=True):
                     np.testing.assert_allclose(np.sqrt(field[0]),np.array(old[key])[idx],rtol=1.e-9)
+                results[-1]["spherical_column"] = radial.spherical_column(
+                    r,z,weights,radial_fields[1][2]-radial_fields[0][2],q-b)
+                results[-1]["spherical_dispersion"] = radial.dispersion_range(results[-1]["spherical_column"],b@weights)
                 results[-1]["radial"] = radial.compare(radial_fields,r,z,weights,h,anchors,old,profile["observations"])
                 results[-1]["pressure_paths"] = radial.influence(r,results[-1]["radial"],profile["observations"])
                 if balance:

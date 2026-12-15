@@ -1710,3 +1710,43 @@ Report reversal only with opposite signs beyond roundoff at feasible
 points. When the enclosure straddles zero without such evidence, leave
 the ordering undetermined. The procedure assigns no probability to any
 profile. The equilibrium branch holds the measured dispersion fixed.
+
+### Can a spherical halo reproduce both column moments?
+
+Astra's follow-up prioritizes the matched-sphere test in NGC 2403
+before interpreting any dispersion prediction. The complementary
+DDO 154 test uses the existing --column or --balance calculation.
+At each cylindrical radius R subtract the Newtonian baryon field
+from QUMOND before forming two excess moments in (km/s)^2. Let G
+be the column average of R times inward radial acceleration and D
+the integral of z times restoring acceleration. The positive quadrature
+measure u is weights/z. Only G divides by Z = sum(u), preserving the
+existing cutoff convention at 16 scale heights.
+
+For spherical gravity set s = hypot(R,z) and F = G_Newton M(s)/s^3.
+Then G = R^2 sum(u F)/Z and D = sum(u z^2 F). Nonnegative density
+makes M nondecreasing. Outward nonincreasing density also makes F
+nonincreasing. Weighting u by F therefore lowers the mean of z^2,
+while weighting u/s^3 by M raises the corresponding mean. Hence
+
+    l G <= D <= h G
+    l = Z sum(u z^2/s^3) / (R^2 sum(u/s^3))
+    h = sum(u z^2) / R^2.
+
+At one radius a compact mass inside R and a constant density core
+covering the sampled column attain the extremes. Positive mixtures
+span the interval. The smallest common absolute error in G and D
+allowing a nonnegative spherical pair is
+
+    max(0, -G, -D, (l G - D)/(1+l), (D - h G)/(1+h)).
+
+The report includes an attaining pair. For exact radial agreement
+add the baryon vertical moment to both limits and take square roots.
+Positive signed distance means QUMOND requires more vertical dispersion
+than the upper limit. Negative G precludes exact radial agreement and
+returns null. The test permits a different sphere at each radius.
+Joint feasibility across radii does not follow from passing every ring.
+The line-of-sight width alone cannot determine vertical dispersion.
+Independent gas heights, anisotropy, nonthermal support, force convergence
+and flattened haloes remain necessary controls. No cosmological exclusion
+follows from rejecting a spherical halo.

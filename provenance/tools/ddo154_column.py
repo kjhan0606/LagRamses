@@ -166,3 +166,50 @@ def influence(r,models,obs):
                 rows.append(dict(anchor=anchor,variant=variant,covariance=label,
                                  full=full,leave_one_out=deletions))
     return rows
+
+
+def spherical_column(r,z,weights,radial_excess,restoring_excess):
+    """Sharp single-column bounds for nonnegative, nonincreasing spherical halo density."""
+    r,z,weights,fr,fz = (np.asarray(x,float) for x in (r,z,weights,radial_excess,restoring_excess))
+    if (r.ndim!=1 or z.ndim!=1 or not r.size or not z.size or weights.shape!=z.shape
+            or fr.shape!=fz.shape or fr.shape!=(len(r),len(z))
+            or not all(np.isfinite(x).all() for x in (r,z,weights,fr,fz))
+            or min(r)<=0 or min(z)<=0 or min(weights)<=0):
+        raise ValueError("Invalid column samples")
+    measure = weights/z
+    g = np.average(fr,axis=1,weights=measure)
+    d = fz@weights
+    point = measure/np.hypot(r[:,None],z)**3
+    # D is truncated without renormalizing, G uses a normalized column average.
+    lower = measure.sum()*(point@z**2)/point.sum(axis=1)/r**2
+    upper = (measure@z**2)/r**2
+    if np.any(lower>upper*(1+1.e-12)):
+        raise ArithmeticError("Inverted spherical column interval")
+    # The error square intersects G>=0 and lower*G<=D<=upper*G at this radius.
+    error = np.maximum.reduce([np.zeros_like(g),-g,-d,(lower*g-d)/(1+lower),(d-upper*g)/(1+upper)])
+    witness_g = np.maximum.reduce([np.zeros_like(g),g-error,(d-error)/upper])
+    witness_d = np.maximum(lower*witness_g,d-error)
+    scale = np.maximum(abs(g),abs(d))
+    if (np.any(witness_g>g+error+1.e-12*scale) or np.any(witness_d>d+error+1.e-12*scale)
+            or np.any(witness_d>upper*witness_g+1.e-12*scale)):
+        raise ArithmeticError("Infeasible column witness")
+    return dict(radial_excess_v2=g.tolist(),vertical_excess_v2=d.tolist(),
+                ratio_lower=lower.tolist(),ratio_upper=upper.tolist(),
+                minimum_common_error_v2=error.tolist(),witness_radial_v2=witness_g.tolist(),
+                witness_vertical_v2=witness_d.tolist())
+
+
+def dispersion_range(column,baryon_v2):
+    """Required total dispersion when the spherical halo matches the radial column exactly."""
+    rows = []
+    for g,d,lo,hi,b in zip(column["radial_excess_v2"],column["vertical_excess_v2"],
+                           column["ratio_lower"],column["ratio_upper"],baryon_v2,strict=True):
+        if not np.isfinite(b) or min(b,b+d)<0:
+            raise ValueError("Invalid vertical support")
+        if g<0:
+            rows.append(None)
+            continue
+        low,high,target = np.sqrt([b+lo*g,b+hi*g,b+d])
+        rows.append(dict(allowed_kms=[float(low),float(high)],qumond_kms=float(target),
+                         signed_distance_kms=float(target-np.clip(target,low,high))))
+    return rows

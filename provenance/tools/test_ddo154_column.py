@@ -99,3 +99,47 @@ class PressureTest(unittest.TestCase):
         obs["circular"]["cov_dex2"]["exp"][0][0] *= 2
         with self.assertRaises(ValueError):
             influence(r,models,obs)
+
+
+class SphericalColumn(unittest.TestCase):
+    def test_extremal_profiles(self):
+        from ddo154_column import spherical_column
+        r = np.array([1.,2.,4.])
+        z,w = quadrature(.65,.125)
+        s = np.hypot(r[:,None],z)
+        for slope in (0,1,2,3):
+            f = 60*s**(-slope)
+            out = spherical_column(r,z,w,r[:,None]**2*f,z*f)
+            np.testing.assert_allclose(out["minimum_common_error_v2"],0,atol=1.e-12)
+            ratio = np.array(out["vertical_excess_v2"])/out["radial_excess_v2"]
+            if slope in (0,3):
+                np.testing.assert_allclose(ratio,out["ratio_upper" if slope==0 else "ratio_lower"],rtol=1.e-12)
+            else:
+                self.assertTrue(np.all((ratio>out["ratio_lower"]) & (ratio<out["ratio_upper"])))
+
+    def test_projection_for_signed_excess(self):
+        from ddo154_column import spherical_column
+        from scipy.optimize import linprog
+        r = np.arange(1.,7.)
+        z,w = quadrature(.2,.25)
+        fr = np.broadcast_to(np.array([1,10,1,-1,-1,-10])[:,None],(len(r),len(z)))
+        fz = np.array([1,0,-3,2,-3,-1])[:,None]*z
+        row = spherical_column(r,z,w,fr,fz)
+        for g,d,lo,hi,error in zip(*(row[k] for k in ("radial_excess_v2","vertical_excess_v2",
+                "ratio_lower","ratio_upper","minimum_common_error_v2")),strict=True):
+            fit = linprog([0,0,1],A_ub=[[1,0,-1],[-1,0,-1],[0,1,-1],[0,-1,-1],[lo,-1,0],[-hi,1,0]],
+                          b_ub=[g,-g,d,-d,0,0])
+            self.assertTrue(fit.success)
+            self.assertAlmostEqual(fit.fun,error)
+        with self.assertRaises(ValueError):
+            spherical_column(r,z,-w,fr,fz)
+
+    def test_radial_match_dispersion(self):
+        from ddo154_column import dispersion_range
+        row = dict(radial_excess_v2=[4,4,4,-1],vertical_excess_v2=[5,2,0,1],
+                   ratio_lower=[.25]*4,ratio_upper=[.5]*4)
+        above,inside,below,missing = dispersion_range(row,[4]*4)
+        self.assertAlmostEqual(above["signed_distance_kms"],3-np.sqrt(6))
+        self.assertEqual(inside["signed_distance_kms"],0)
+        self.assertAlmostEqual(below["signed_distance_kms"],2-np.sqrt(5))
+        self.assertIsNone(missing)
