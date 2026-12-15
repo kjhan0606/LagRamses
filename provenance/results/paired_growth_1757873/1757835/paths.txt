@@ -1,0 +1,6 @@
+/gpfs/kjhan/RAR_QUMOND/runs/paired_growth_from_1757779/lcdm/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_growth_from_1757779/half/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_growth_from_1757779/lcdm_flat/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_growth_from_1757779/lcdm_multidim/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_growth_from_1757779/newtonian_flat/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_growth_from_1757779/qumond_flat/run/effective.nml

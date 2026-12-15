@@ -1,0 +1,6 @@
+lcdm REVIEW 128
+half REVIEW 128
+newtonian DONE
+qumond DONE
+newtonian_half DONE
+qumond_half DONE

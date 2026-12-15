@@ -1,0 +1,6 @@
+lcdm DONE
+half DONE
+lcdm_flat DONE
+lcdm_multidim REVIEW 128
+newtonian_flat DONE
+qumond_flat DONE

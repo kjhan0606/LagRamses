@@ -1,0 +1,7 @@
+name branch steps cap
+lcdm lcdm 30 native
+half lcdm 60 native
+newtonian newtonian 34 0.02
+qumond qumond 34 0.02
+newtonian_half newtonian 68 0.01
+qumond_half qumond 68 0.01

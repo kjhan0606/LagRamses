@@ -1,0 +1,7 @@
+name branch steps cap
+lcdm lcdm 28 native
+half lcdm 56 native
+lcdm_flat lcdm 60 native
+lcdm_multidim lcdm 60 native
+newtonian_flat newtonian 68 0.01
+qumond_flat qumond 68 0.01
