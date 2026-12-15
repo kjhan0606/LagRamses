@@ -37,7 +37,9 @@ def trial(j):
         edge=np.unique(np.r_[l[changed],r[changed]])
         if layers:
             assert min(f[w>0,1])==4+len(layers)
-        fields,res=solver(f,coeff,a0,iterative=len(f)>3500)(f[:,6])
+        # Sparse LU fixes the constant mode explicitly. The projected
+        # BiCGSTAB iteration broke down on the nested hierarchy in 1755460.
+        fields,res=solver(f,coeff,a0)(f[:,6])
         acceleration=w@fields[1]
         if not layers:
             np.testing.assert_allclose(acceleration,ref[str(j)]["amr"],rtol=1e-6,atol=1e-14)
