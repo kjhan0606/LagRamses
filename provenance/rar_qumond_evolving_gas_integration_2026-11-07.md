@@ -299,9 +299,25 @@ cosmological stellar calculation was used in this replay.
 
 ### Paired z=49 stellar run preparation
 
-The Grammar runner `provenance/tools/qumond_cosmo_step.sbatch REV --stellar`
-builds the requested revision and stages the four verified SSP inputs
-from run 1279399. The reference manifest is under
+For a clean build and both short integrations in a single Grammar
+allocation, use one CPU and override the gas-only memory and time defaults.
+REV denotes the full Git revision of the isolated source.
+
+```bash
+sbatch --mem=32G --time=02:00:00 provenance/tools/qumond_cosmo_step.sbatch REV --stellar
+```
+
+The AMR module has changed since build 1602168. The stellar path builds
+the hydro kernel from source. To reuse an audited full executable from
+[a compatible build](../tests/bimond/build_rational.sbatch), append
+`FULL_BUILD_JOB_ID EXECUTABLE_SHA256` after `--stellar` and use the
+8 GiB, one-hour defaults. Both paths record the compiler commands for
+the IC reader, hydro, cooling, stellar sources and composite evolution.
+They check the linked diagnostic strings and hash the executable with
+the shared inputs before each integration. BIMOND remains inactive.
+
+The runner stages the four verified SSP inputs from run 1279399.
+The reference manifest is under
 `provenance/results/rar_native_stellar_1279381`. The two namelists differ
 only in use_mond. They share a 16 Mpc periodic box with no CDM, fixed
 levels 3 to 5, a common gas perturbation, and 8192 particle slots.
@@ -320,6 +336,17 @@ representable fractions the initial mixture uses X = 0.75 and Z = 1/512,
 with all metals in oxygen and helium accounting for the balance.
 Passive fields 1, 2, 3 and 6 hold Z, H, He and O. The checker compares
 these fractions with the full gas inventory before the first return.
+
+The sampling check uses the initial 448, 504 and 64 leaves on levels
+3, 4 and 5. It verifies the cell-averaged perturbation and the three
+baryon header checks. In box mass units the common birth quantum is
+`0.1 * (omega_b_namelist / omega_m_header) / 32**3`. The namelist
+retains double precision while GRAFIC stores the header in binary32.
+The last populated initial level sets the same quantum for all donors.
+One occupied cell produces one particle per step, even when the sampler
+accepts several quanta. The summary records both counts and checks the
+half-cell gas mass limit. These checks cannot establish the stochastic
+birth rate or the timing of the first positive return.
 
 At the timestep cap of 0.02 the prior clock implies roughly 0.47 Myr
 over four steps. Stars born at the first endpoint would be about

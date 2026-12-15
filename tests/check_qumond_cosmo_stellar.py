@@ -274,7 +274,34 @@ def cohort_returns(cohorts, particles, commits, interval_gyr):
                     (row["age_interval_myr"] for row in positive),key=lambda interval: interval[1],default=None))
 
 
-def audit(path, steps, mond):
+def grafic_birth_sampling(log, initial, births):
+    """Check the three-level cold start and the sampler's aggregated birth masses."""
+    if log.count("IC/namelist omega_b consistent") != 3:
+        raise ValueError("Expected a checked baryon header on each initial level")
+    levels, counts = np.unique(initial[:,1], return_counts=True)
+    np.testing.assert_array_equal(levels, [3,4,5])
+    np.testing.assert_array_equal(counts, [448,504,64])
+    np.testing.assert_array_equal(initial[:,5], 2.**(-initial[:,1]))
+    # init_cosmo keeps omega_b from the double precision namelist but reads
+    # omega_m as binary32. The last populated IC level sets mass_sph for ALL donors.
+    fraction = OMEGA/float(np.float32(OMEGA))
+    delta = (.12*np.cos(2*np.pi*initial[:,2])+.04*np.sin(2*np.pi*initial[:,3]))*np.sinc(initial[:,5])
+    np.testing.assert_allclose(initial[:,6],(1+delta)*fraction,rtol=1.e-8,atol=0.)
+    quantum = .1*fraction*2.**(-3*levels[-1])
+    if len(set(map(tuple,births[:,[0,2]]))) != len(births):
+        raise ValueError("Multiple stellar particles from one cell in one step")
+    units = births[:,6]/quantum
+    rounded = np.rint(units)
+    if np.any(rounded<1) or not np.allclose(units,rounded,rtol=1.e-12,atol=0.):
+        raise ValueError("Stellar birth mass is not a positive integer multiple of the GRAFIC quantum")
+    if np.any(rounded > np.floor(.5*births[:,7]*births[:,5]/quantum)):
+        raise ValueError("Stellar birth exceeds the donor mass cap")
+    return dict(quantum_code=float(quantum), accepted_quanta=int(rounded.sum()),
+                multiquantum_particles=int(np.count_nonzero(rounded>1)),
+                particles_by_level={str(int(lev)):int(np.count_nonzero(births[:,1]==lev)) for lev in levels})
+
+
+def audit(path, steps, mond, *, fixed_grafic=True):
     log = (path/"run.log").read_text()
     if steps<2 or "Run completed" not in log or log.count("RAR_EMPTY_PIC_GRAFIC_V1")!=1:
         raise ValueError("Expected completed cold-start integration")
@@ -336,6 +363,8 @@ def audit(path, steps, mond):
         if not len(table) or not np.isin(table[:,0],np.arange(steps)).all():
             raise ValueError("Missing or out-of-step stellar events")
     totals = exchanges(commits,elements)
+    if fixed_grafic:
+        totals["birth_sampling"] = grafic_birth_sampling(log,ref,births)
     inventories = {}
     labels = ("before_native_return","after_native_return","before_native_birth","after_native_birth")
     joined = re.sub(r"RAR_GLOBAL_INVENTORY_V1\s*", "RAR_GLOBAL_INVENTORY_V1",log)

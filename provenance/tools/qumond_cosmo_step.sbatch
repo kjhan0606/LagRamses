@@ -17,6 +17,10 @@ build_mode=${2:-build}
 if (( $# > 2 )); then
     [[ $# == 4 && $build_mode == --stellar && $3 =~ ^[1-9][0-9]*$ && $4 =~ ^[0-9a-f]{64}$ ]]
 fi
+if [[ $build_mode == --stellar && $# == 2 ]] && (( ${SLURM_MEM_PER_NODE:-0} < 32768 )); then
+    echo 'Full stellar build needs sbatch --mem=32G --time=02:00:00 or a verified build ID and SHA256.' >&2
+    exit 2
+fi
 thermal_args=()
 cases=(newtonian qumond qumond_half)
 steps="2 Newtonian, 2 QUMOND, 4 QUMOND half steps"
@@ -80,9 +84,27 @@ case "$build_mode" in
     --stellar)
         if (( $# == 4 )); then
             reuse_full_cpu_solver "$3" "$4"
+            build_log="$(cat executable_origin.txt)/make.log"
         else
-            build_solver
-        fi ;;
+            # The 1602168 hydro object predates the current AMR parameter module.
+            test ! -e "$exe"
+            make -j1 -C source/bin "${args[@]}" > make.log 2>&1
+            printf '%s\n' "$revision" > executable_revision.txt
+            build_log=make.log
+        fi
+        test -x "$exe"
+        for unit in lagRamses/{init_time.kjhan,star_formation.kjhan,stellar_ramses_runtime,qumond_composite_runtime} cuRamses/{umuscl.kjhan,cooling_fine.kjhan}; do
+            line=$(grep -F -- "-c ../patch/$unit.f90 -o ${unit##*/}.o" "$build_log")
+            [[ "$line" != *$'\n'* ]]
+            for flag in -DNDIM=3 -DNPRE=8 -DNVAR=18 -DNENER=0 -DUSE_FFTW -DHDF5 -DPHASE0_STELLAR_ENRICHMENT; do
+                [[ " $line " == *" $flag "* ]]
+            done
+            if grep -Eq -- ' -D(SNRT|DUST_LIVE|USE_CUDA)(=| )' <<< "$line"; then exit 1; fi
+            printf '%s\n' "$line" >> stellar_build_commands.txt
+        done
+        for marker in RAR_BIRTH_COMPOSITION_V1 RAR_STELLAR_COMMIT_V1 RAR_QUMOND_SSP_CLOCK_V1 RAR_EMPTY_PIC_GRAFIC_V1; do
+            grep -aFq "$marker" "$exe"
+        done ;;
     build|--empty-pic|--cooling|--cooling-paired|--regrid) build_solver ;;
     --reuse-1607241)
         built=$base/runs/qumond_cosmo_step_1607241
@@ -107,7 +129,7 @@ unset RAR_GLOBAL_INVENTORY RAR_COOLING_COMMIT_LEDGER RAR_QUMOND_COMPOSITE_REGRID
 if [[ "$build_mode" == --stellar ]]; then
     env -u LD_LIBRARY_PATH "$python" -B source/tests/prepare_qumond_cosmo_stellar.py "$root" \
         "$base/runs/rar_native_stellar_1279399"
-    sha256sum ssp/* ic*/ic_* */effective.nml > inputs.sha256
+    sha256sum ssp/* ic*/ic_* */effective.nml stellar_build_commands.txt executable_revision.txt "$exe" > inputs.sha256
     export RAR_QUMOND_STELLAR_PIC=1 RAR_QUMOND_STELLAR_SOURCES=1 RAR_NATIVE_PARTICLE_ROLE=baryon
     export RAR_GLOBAL_INVENTORY=1 RAR_COOLING_COMMIT_LEDGER=1 RAR_QUMOND_EVOLVE_DT=0.02
     export RAR_STELLAR_BIRTH_LEDGER=1 RAR_STELLAR_COMMIT_LEDGER=1
@@ -122,7 +144,8 @@ if [[ "$build_mode" == --stellar ]]; then
         for setting in "use_mond=$mond" cosmo=.true. pic=.true. hydro=.true. poisson=.true. use_fftw=.true. \
             nstepmax=4 nparttot=8192 noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 \
             sink=.false. rt=.false. dust_mass_enabled=.false. metal=.true. cooling=.true. "cooling_method='original'" \
-            eps_star=0.3 n_star=0.01 m_star=0.1 \
+            eps_star=0.3 n_star=0.01 m_star=0.1 del_star=0. f_w=0. T2_star=0. \
+            levelmin=3 levelmax=5 omega_b=0.0493017 omega_m=0.0493017 \
             "radiation_transport='none'" haardt_madau=.true. neq_chem=.false. \
             sf_birth_properties=.false. sf_virial=.false. ic_refmap_fixed=.true. abort_on_mg_nonconvergence=.true.; do
             grep -Fxq " $setting" "$path"

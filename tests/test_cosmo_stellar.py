@@ -1,11 +1,17 @@
 """Fabricated two-clock transaction replay. No gravity or hydro integration."""
+from functools import partial
 from pathlib import Path
+from struct import pack, unpack
 import tempfile
 import unittest
 
 import numpy as np
 
-from check_qumond_cosmo_stellar import audit, H0, OMEGA, records, source_energy, source_momentum, gravity_exchange
+from check_qumond_cosmo_stellar import (audit as audit_run, H0, OMEGA, records, source_energy,
+                                        source_momentum, gravity_exchange, grafic_birth_sampling)
+
+# The transaction replay below has eight level-1 cells and an arbitrary birth mass.
+audit = partial(audit_run, fixed_grafic=False)
 
 
 def fixture(root):
@@ -86,6 +92,33 @@ def fixture(root):
 
 
 class StellarAudit(unittest.TestCase):
+    def test_grafic_quantum_across_levels(self):
+        log = "IC/namelist omega_b consistent: 0.049302\n"*3
+        fraction = .0493017/unpack("<f",pack("<f",.0493017))[0]
+        quantum = .1*fraction/32**3
+        initial = np.zeros((1016,7))
+        initial[:,1] = np.repeat([3,4,5],[448,504,64])
+        initial[:,5] = 2.**(-initial[:,1])
+        initial[:,6] = (1+.12*np.sinc(initial[:,5]))*fraction
+        births = np.zeros((2,13))
+        births[:,1:3] = [[3,1],[5,1016]]
+        births[:,5:8] = [[1/512,2*quantum,1.],[1/32768,quantum,1.]]
+        report = grafic_birth_sampling(log,initial,births)
+        self.assertEqual(report["accepted_quanta"],3)
+        self.assertEqual(report["multiquantum_particles"],1)
+        self.assertEqual(report["particles_by_level"],{"3":1,"4":0,"5":1})
+        with self.assertRaisesRegex(ValueError,"baryon header"):
+            grafic_birth_sampling("",initial,births)
+        with self.assertRaisesRegex(ValueError,"one cell"):
+            grafic_birth_sampling(log,initial,births[[0,0]])
+        for mass in (0.,1.5*quantum,.1/32768):
+            births[1,6] = mass
+            with self.assertRaisesRegex(ValueError,"integer multiple"):
+                grafic_birth_sampling(log,initial,births)
+        births[1,6] = 6*quantum
+        with self.assertRaisesRegex(ValueError,"mass cap"):
+            grafic_birth_sampling(log,initial,births)
+
     def test_cold_start(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
