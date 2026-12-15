@@ -130,12 +130,12 @@ def tracer(wcs,support,origin,rotation):
     ok[inside] = support[y[inside],x[inside]]
     return ok.all(axis=1)
 
-def prepare(folder,output):
+def prepare(folder,output,*,targets=TARGETS,photometry=PUBLIC/"s4gcat.csv"):
     output.mkdir()
     summary,rows = {}, []
-    with (PUBLIC/"s4gcat.csv").open() as file:
+    with photometry.open() as file:
         catalog = {r["object"]:r for r in csv.DictReader(file)}
-    for label,(ra,dec,inc,pa,d) in TARGETS.items():
+    for label,(ra,dec,inc,pa,d) in targets.items():
         root = folder/label.lower().replace("-","-g")
         rotation = axes(inc,pa)
         scale = d*1000*np.deg2rad(1/3600)

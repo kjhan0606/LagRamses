@@ -97,15 +97,16 @@ def check_superposition(g,s,reference):
             np.testing.assert_allclose(mismatch,float(rec["mismatch_dex"]),atol=1e-10,rtol=1e-10)
 
 
-def run(root,out,mesh,scale):
-    reference = Path(__file__).resolve().parents[1]/"results/eso_pair_forces_1751856/products/contrasts.csv"
+def run(root,out,mesh,scale,*,targets=TARGETS,reference=None):
+    if reference is None:
+        reference = Path(__file__).resolve().parents[1]/"results/eso_pair_forces_1751856/products/contrasts.csv"
     with reference.open() as stream:
         checks = list(csv.DictReader(stream))
     out.mkdir()
     if (mesh,scale) not in ((256,1),(512,1),(512,2)):
         raise ValueError("Unsupported grid")
     report,fields = [],{}
-    for label,(_,_,_,_,d) in TARGETS.items():
+    for label,(_,_,_,_,d) in targets.items():
         radii = RADII*(d*1000*np.deg2rad(1/3600))
         for origin in (("kin","p3") if mesh==256 else ("p3",)):
             sources = []

@@ -92,13 +92,13 @@ def solve(path, radii, mesh, scale):
                                newton_kms=speeds[0],qumond_kms=speeds[1],nfw_kms=speeds[2]))
         yield frame,params,curves,list(evaluate(radii,g,q,h,paired))
 
-def run(root,output,mesh=256,scale=1):
+def run(root,output,mesh=256,scale=1,*,targets=TARGETS):
     output.mkdir()
     if (mesh,scale) not in ((256,1),(512,1),(512,2)):
         raise ValueError("Unsupported grid")
     catalog = json.loads((root/"sources.json").read_text())
     params, curves, contrasts, counts = [], [], [], []
-    for label,(_,_,_,_,d) in TARGETS.items():
+    for label,(_,_,_,_,d) in targets.items():
         radii = RADII*catalog[label]["kpc_arcsec"]
         np.testing.assert_allclose(radii,RADII*d*1000*np.deg2rad(1/3600))
         groups = {}
