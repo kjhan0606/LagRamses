@@ -1,0 +1,9 @@
+# External Newtonian fields and gas orientation
+
+Grammar array 1755896 at a60273e repeats the [relative gas turn](../rar_relative_angle_1755807/README.md) on 32 kpc periodic cubes with 125 pc cells. The zero-field run checks both unrotated and turned solutions against the previous archives. The fixed Newtonian baryonic field is computed once per map orientation. For each imposed constant vector we recompute the phantom density and solve the second Poisson equation. The returned internal field excludes a uniform acceleration. Gas turns preserve ring-mean Newtonian acceleration and leave an added fixed spherical halo contribution unchanged.
+
+[Chae et al. 2021, Table 3](https://astroweb.case.edu/ssm/papers/Chae_2021_ApJ_921_104.pdf#page=19) give log10 of external Newtonian acceleration in units of a0 for DDO 168 as −3.081 ± 0.319 without clustering and −2.194 ± 0.287 at maximum clustering. Low and high use their central values only. Both strengths are hypothetical for DDO 133. Axes ±x, ±y and ±z refer to the computational disc, with z normal. Actual directions remain unknown. The ±z results must agree for midplane averages by reflection symmetry.
+
+The tables use log10 ratios of ring-mean inward accelerations. The env column compares an unturned source with and without the external field. The turn column changes the gas orientation at a fixed external field. The cross column subtracts the zero-field turn from that response. The equivalent speed difference in km/s uses the same field before and after the turn. Synthetic turns are not equilibrium predictions. A change of gas orientation relative to a fixed galaxy also changes its alignment with the environment.
+
+[DDO 133 natural](0/products/summary.csv) · [DDO 133 robust](1/products/summary.csv) · [DDO 168 natural](2/products/summary.csv) · [DDO 168 robust](3/products/summary.csv)
