@@ -1750,3 +1750,35 @@ The line-of-sight width alone cannot determine vertical dispersion.
 Independent gas heights, anisotropy, nonthermal support, force convergence
 and flattened haloes remain necessary controls. No cosmological exclusion
 follows from rejecting a spherical halo.
+
+### One declining spherical halo across the seven columns
+
+The joint_sphere entry in the same DDO 154 run requires one density
+profile across all radii in each grid and thickness setting. The test
+first fits G alone and then fits G and D together in squared speed units.
+For a uniform ball ending at a with unit interior force per radius,
+F(s) = min(1,(a/s)^3). The two rows per column average R^2 F and
+integrate z^2 F with the respective normalization above. Stack all G
+rows followed by all D rows. Use only G rows in the radial fit.
+
+Taking a from every distinct quadrature radius s suffices for exact
+representation at the sampled points. Replace any nonnegative declining
+density by the volume average in each shell between successive sampled
+radii, including the central ball. The shell averages remain nonnegative
+and ordered and preserve enclosed mass at each node. Exterior density
+can be set to zero. Successive downward steps in shell density then
+supply nonnegative coefficients for the nested balls. Conversely any
+nonnegative mixture has nonincreasing density. This argument applies to
+the finite quadrature and does not bound integration error between nodes.
+
+For response matrix A and target y, minimize max |A c - y| over c >= 0.
+A feasible mixture gives an upper estimate. For any row p with
+p A <= 0 and sum |p| <= 1, p y gives a lower estimate by applying p
+to the residual y - A c. Report both estimates, the dual weights and
+the sparse ball radii and coefficients for reconstruction. The increase
+in minimum error from adding D is bounded by subtracting the opposite
+endpoints and clipping at zero. All errors use (km/s)^2. A positive
+increase quantifies a tension between predicted moments for the adopted
+source. The error metric does not use observational uncertainties.
+Neither the fitted mixture nor the line width alone establishes a
+dynamically realizable halo or a measured vertical force.

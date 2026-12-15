@@ -213,3 +213,74 @@ def dispersion_range(column,baryon_v2):
         rows.append(dict(allowed_kms=[float(low),float(high)],qumond_kms=float(target),
                          signed_distance_kms=float(target-np.clip(target,low,high))))
     return rows
+
+
+def sphere_basis(r,z,weights):
+    """Column response to uniform balls ending at each distinct sampled spherical radius."""
+    r,z,weights = map(lambda x:np.asarray(x,float),(r,z,weights))
+    if (any(x.ndim!=1 or not x.size or not np.isfinite(x).all() or min(x)<=0 for x in (r,z,weights))
+            or weights.shape!=z.shape or np.any(np.diff(z)<=0) or np.any(np.diff(r)<=0)):
+        raise ValueError("Invalid spherical column grid")
+    s = np.hypot(r[:,None],z)
+    edges = np.unique(s)
+    measure = weights/z
+    basis = np.empty((2,len(r),len(edges)))
+    for i,si in enumerate(s):
+        # Inside a ball F=1 and outside F=(edge/s)^3. Sum both pieces in O(n log n).
+        count = np.searchsorted(si,edges,side="right")
+        for j,w in enumerate((measure*r[i]**2/measure.sum(),weights*z)):
+            inside = np.r_[0.,np.cumsum(w)]
+            outside = np.r_[np.cumsum((w/si**3)[::-1])[::-1],0.]
+            basis[j,i] = inside[count]+edges**3*outside[count]
+    return edges,basis.reshape(2*len(r),-1)
+
+
+def sphere_distance(edges,basis,target):
+    """Numerically bracket the closest nonnegative mixture in maximum absolute error."""
+    from scipy.optimize import linprog
+
+    scale = max(1.,float(np.max(abs(target))))
+    norm = basis.max(axis=0)
+    matrix = basis/norm
+    y = target/scale
+    both = np.vstack((matrix,-matrix))
+    fit = linprog(np.r_[np.zeros(len(edges)),1.],A_ub=np.column_stack((both,-np.ones(len(both)))),
+                  b_ub=np.r_[y,-y],method="highs",
+                  options={"primal_feasibility_tolerance":1.e-9,"dual_feasibility_tolerance":1.e-9})
+    if not fit.success:
+        raise ArithmeticError(fit.message)
+    coeff = np.maximum(0.,fit.x[:-1])*scale/norm
+    used = coeff>0
+    prediction = basis[:,used]@coeff[used]
+    upper = float(np.max(abs(prediction-target)))
+    # For any p with p A <= 0 and ||p||_1 <= 1, p y is a lower bound.
+    left,right = np.split(fit.ineqlin.marginals,2)
+    p = left-right
+    # Each normalized column sums to at least one. Repair positive roundoff
+    # in the dual constraints by a common shift before normalization.
+    p -= max(0.,float(np.max(p@matrix)))+1.e-13
+    p /= max(1.,float(abs(p).sum()))
+    if p@target<=0:
+        p.fill(0.)
+    lower = float(p@target)
+    if np.max(p@matrix)>1.e-14 or lower>upper+1.e-10*scale:
+        raise ArithmeticError("Inconsistent spherical halo bounds")
+    return dict(lower_v2=lower,upper_v2=upper,dual_weights=p.tolist(),
+                ball_radii_kpc=edges[used].tolist(),ball_force_per_radius_v2_kpc2=coeff[used].tolist(),
+                predicted_v2=prediction.tolist())
+
+
+def joint_sphere(r,z,weights,column):
+    edges,basis = sphere_basis(r,z,weights)
+    g,d = (np.asarray(column[key],float) for key in ("radial_excess_v2","vertical_excess_v2"))
+    if g.shape!=(len(r),) or d.shape!=g.shape or not np.isfinite([g,d]).all():
+        raise ValueError("Invalid target moments")
+    radial = sphere_distance(edges,basis[:len(r)],g)
+    joint = sphere_distance(edges,basis,np.r_[g,d])
+    local = max(column["minimum_common_error_v2"])
+    tol = 1.e-10*max(1.,np.max(abs(g)),np.max(abs(d)))
+    if joint["upper_v2"]+tol<max(local,radial["lower_v2"]):
+        raise ArithmeticError("Joint fit violates a relaxed bound")
+    return dict(radial_only=radial,joint=joint,
+                additional_error_lower_v2=max(0.,joint["lower_v2"]-radial["upper_v2"]),
+                additional_error_upper_v2=max(0.,joint["upper_v2"]-radial["lower_v2"]))

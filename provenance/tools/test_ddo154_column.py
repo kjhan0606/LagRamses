@@ -143,3 +143,56 @@ class SphericalColumn(unittest.TestCase):
         self.assertEqual(inside["signed_distance_kms"],0)
         self.assertAlmostEqual(below["signed_distance_kms"],2-np.sqrt(5))
         self.assertIsNone(missing)
+
+
+class JointSphere(unittest.TestCase):
+    def test_basis_and_shared_halo(self):
+        from ddo154_column import sphere_basis, spherical_column, joint_sphere
+        r = np.linspace(2.,6.,7)
+        z,w = quadrature(.65,.125)
+        edges,a = sphere_basis(r,z,w)
+        s = np.hypot(r[:,None],z)
+        f = np.zeros_like(s)
+        for j in [0,len(edges)//3,-1]:
+            u = np.minimum(1.,(edges[j]/s)**3)
+            direct = np.r_[r**2*np.average(u,axis=1,weights=w/z),(z*u)@w]
+            np.testing.assert_allclose(a[:,j],direct,rtol=1.e-12)
+            f += 50*u
+        column = spherical_column(r,z,w,f*r[:,None]**2,f*z)
+        result = joint_sphere(r,z,w,column)
+        self.assertLess(result["joint"]["upper_v2"],1.e-5)
+        self.assertLess(result["radial_only"]["upper_v2"],1.e-5)
+        self.assertTrue(np.all(np.array(result["joint"]["ball_force_per_radius_v2_kpc2"])>=0))
+
+    def test_incompatible_local_cores(self):
+        from ddo154_column import sphere_basis, spherical_column, joint_sphere
+        r = np.array([1.,2.])
+        z,w = quadrature(.65,.25)
+        # A compact ball fixes both radial targets. Local uniform cores
+        # at different densities give the same radial targets but larger D.
+        s = np.hypot(r[:,None],z)
+        f = np.average(100/s**3,axis=1,weights=w/z)[:,None]+np.zeros_like(s)
+        column = spherical_column(r,z,w,f*r[:,None]**2,f*z)
+        self.assertLess(max(column["minimum_common_error_v2"]),1.e-10)
+        result = joint_sphere(r,z,w,column)
+        self.assertLess(result["radial_only"]["upper_v2"],1.e-7)
+        self.assertGreater(result["additional_error_lower_v2"],1.)
+        edges,a = sphere_basis(r,z,w)
+        joint = result["joint"]
+        p = np.array(joint["dual_weights"])
+        self.assertLessEqual(abs(p).sum(),1.+1.e-12)
+        self.assertLessEqual(max(p@a),1.e-12)
+        self.assertAlmostEqual(joint["lower_v2"],joint["upper_v2"],places=6)
+        np.testing.assert_allclose(a[:,np.searchsorted(edges,joint["ball_radii_kpc"])]@
+                                   joint["ball_force_per_radius_v2_kpc2"],joint["predicted_v2"])
+
+    def test_single_ring_agrees_with_analytic_limits(self):
+        from ddo154_column import spherical_column, joint_sphere
+        r = np.array([2.5])
+        z,w = quadrature(.2,.0625)
+        for g,d in ((1000.,100.),(1000.,0.),(-10.,4.),(0.,0.)):
+            col = spherical_column(r,z,w,np.full((1,len(z)),g),np.full((1,len(z)),d/w.sum()))
+            expected = col["minimum_common_error_v2"][0]
+            fit = joint_sphere(r,z,w,col)["joint"]
+            for key in ("lower_v2","upper_v2"):
+                self.assertAlmostEqual(fit[key],expected,places=6)
