@@ -19,15 +19,17 @@ python=/home/kjhan/miniconda3/bin/python3
 tool=provenance/tools/qumond_camb_thermo_probe
 revision=${1:?Pass the committed full RAR Git revision}
 profile=${2:-parent}
+redshift=49
 case "$profile" in
     parent)
         cases=(coarse fine coarse_fixed coarse_fixed_tighter)
         nominal_kmax=40
         ;;
-    zoom)
+    zoom|zoom99)
         cases=(coarse_fixed fine fine_tighter)
         nominal_kmax=640
-        out=$base/analysis/q_camb_thermo_zoom_${SLURM_JOB_ID}
+        if [[ "$profile" == zoom99 ]]; then redshift=99; fi
+        out=$base/analysis/q_camb_thermo_${profile}_${SLURM_JOB_ID}
         ;;
     *) printf 'Unknown CAMB probe profile: %s\n' "$profile" >&2; exit 2 ;;
 esac
@@ -49,8 +51,8 @@ cp "$build/"{artifacts.sha256,source_revisions.txt} "$out/"
 mv "$out/artifacts.sha256" "$out/camb_build.sha256"
 git -C "$repo" show "$revision:$tool.py" > "$out/probe.py"
 printf '%s\n' "$revision" > "$out/rar_revision.txt"
-printf 'purpose=compare_z49_GR_baryon_transfers\nprofile=%s\nnominal_kmax_Mpc_inv=%s\nCAMB_redshifts=49,0\narchived_CAMB_build=%s\nRAMSES_snapshots=0\nGRAFIC_sets=0\nexpected_bytes_below=25000000\nreserved_bytes=%s\nfree_bytes_before=%s\n' \
-    "$profile" "$nominal_kmax" "$build" "$budget_bytes" "$free_bytes" > "$out/output_policy.txt"
+printf 'purpose=compare_z%s_GR_baryon_transfers\nprofile=%s\nnominal_kmax_Mpc_inv=%s\nCAMB_redshifts=%s,0\narchived_CAMB_build=%s\nRAMSES_snapshots=0\nGRAFIC_sets=0\nexpected_bytes_below=25000000\nreserved_bytes=%s\nfree_bytes_before=%s\n' \
+    "$redshift" "$profile" "$nominal_kmax" "$redshift" "$build" "$budget_bytes" "$free_bytes" > "$out/output_policy.txt"
 
 export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 PYTHONPATH="$build/source" PYTHONDONTWRITEBYTECODE=1
 export OMP_DYNAMIC=FALSE OMP_PROC_BIND=close OMP_PLACES=cores

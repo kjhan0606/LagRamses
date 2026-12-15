@@ -1,0 +1,40 @@
+16:40:53 | info    | Performing noise convolution on level   8
+16:40:54 | info    | Performing kernel convolution on (  256,  256,  256) grid
+16:40:55 | info    | Performing noise convolution on level   9... (SPMD)
+16:40:55 | info    | Performing kernel convolution on (  248,  248,  248) grid
+16:40:57 | info    | Performing noise convolution on level  10... (SPMD)
+16:40:57 | info    | Performing kernel convolution on (  408,  408,  408) grid
+16:41:04 | info    | Performing noise convolution on level  11... (SPMD)
+16:41:05 | info    | Performing kernel convolution on (  728,  728,  728) grid
+16:41:36 | info    | Performing noise convolution on level  12... (SPMD)
+16:41:47 | info    | Performing kernel convolution on ( 1368, 1368, 1368) grid
+16:53:34 | info    | Performing noise convolution on level   8
+16:53:35 | info    | Performing kernel convolution on (  256,  256,  256) grid
+16:53:36 | info    | Performing noise convolution on level   9... (SPMD)
+16:53:36 | info    | Performing kernel convolution on (  248,  248,  248) grid
+16:53:38 | info    | Performing noise convolution on level  10... (SPMD)
+16:53:38 | info    | Performing kernel convolution on (  408,  408,  408) grid
+16:53:45 | info    | Performing noise convolution on level  11... (SPMD)
+16:53:47 | info    | Performing kernel convolution on (  728,  728,  728) grid
+16:54:17 | info    | Performing noise convolution on level  12... (SPMD)
+16:54:25 | info    | Performing kernel convolution on ( 1368, 1368, 1368) grid
+16:59:50 | info    | Performing noise convolution on level   8
+16:59:50 | info    | Performing kernel convolution on (  256,  256,  256) grid
+16:59:51 | info    | Performing noise convolution on level   9... (SPMD)
+16:59:51 | info    | Performing kernel convolution on (  248,  248,  248) grid
+16:59:53 | info    | Performing noise convolution on level  10... (SPMD)
+16:59:54 | info    | Performing kernel convolution on (  408,  408,  408) grid
+17:00:01 | info    | Performing noise convolution on level  11... (SPMD)
+17:00:02 | info    | Performing kernel convolution on (  728,  728,  728) grid
+17:00:33 | info    | Performing noise convolution on level  12... (SPMD)
+17:00:41 | info    | Performing kernel convolution on ( 1368, 1368, 1368) grid
+17:12:56 | info    | Performing noise convolution on level   8
+17:12:56 | info    | Performing kernel convolution on (  256,  256,  256) grid
+17:12:58 | info    | Performing noise convolution on level   9... (SPMD)
+17:12:58 | info    | Performing kernel convolution on (  248,  248,  248) grid
+17:13:00 | info    | Performing noise convolution on level  10... (SPMD)
+17:13:00 | info    | Performing kernel convolution on (  408,  408,  408) grid
+17:13:07 | info    | Performing noise convolution on level  11... (SPMD)
+17:13:08 | info    | Performing kernel convolution on (  728,  728,  728) grid
+17:13:39 | info    | Performing noise convolution on level  12... (SPMD)
+17:13:47 | info    | Performing kernel convolution on ( 1368, 1368, 1368) grid

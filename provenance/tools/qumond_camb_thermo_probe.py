@@ -16,7 +16,12 @@ THERMAL_NAMES = ('x_e', 'opacity', 'cs2b', 'T_b')
 PROFILE_SAMPLING = {
     'parent': (40.0, 1600, 3200, 8),
     'zoom': (640.0, 256, 512, 12),
+    'zoom99': (640.0, 256, 512, 12),
 }
+
+
+def target_epoch(profile):
+    return 99.0 if profile == 'zoom99' else 49.0
 
 
 def profile_settings(profile):
@@ -45,7 +50,8 @@ def solve(profile, case, run):
     params.InitPower.set_params(ns=0.965, As=2.1e-9)
     params.set_accuracy(AccuracyBoost=5, lAccuracyBoost=10, lSampleBoost=5)
     params.Accuracy.IntTolBoost = tolerance_boost
-    params.set_matter_power(redshifts=[49.0, 0.0], kmax=kmax, k_per_logint=sampling, nonlinear=False)
+    redshift = target_epoch(profile)
+    params.set_matter_power(redshifts=[redshift, 0.0], kmax=kmax, k_per_logint=sampling, nonlinear=False)
     params.NonLinear = camb.model.NonLinear_none
     camb.set_feedback_level(1)
     results = camb.get_results(params)
@@ -57,7 +63,7 @@ def solve(profile, case, run):
     if (effective_sampling != sampling or effective_kmax != kmax or guard_maxq <= cmb_maxq
             or effective.Accuracy.IntTolBoost != tolerance_boost or not effective.Transfer.high_precision):
         raise ValueError('effective CAMB settings do not give the intended InitVars branch and tolerance')
-    if not np.array_equal(np.asarray(results.transfer_redshifts), [49.0, 0.0]):
+    if not np.array_equal(np.asarray(results.transfer_redshifts), [redshift, 0.0]):
         raise ValueError('unexpected CAMB transfer epochs')
 
     transfer = results.get_matter_transfer_data()
@@ -73,7 +79,7 @@ def solve(profile, case, run):
     if results.tau0 <= sampled_eta[-1] or not np.isfinite(thermal).all() or np.any(thermal[:, (0, 1, 3)] <= 0):
         raise ValueError('invalid sampled thermal history')
 
-    np.savez_compressed(run / 'samples.npz', q_Mpc_inv=q, transfer=values, eta_Mpc=sampled_eta, thermal=thermal)
+    np.savez_compressed(run / 'samples.npz', redshift=redshift, q_Mpc_inv=q, transfer=values, eta_Mpc=sampled_eta, thermal=thermal)
     settings = {
         'case': case,
         'profile': profile,
@@ -82,7 +88,7 @@ def solve(profile, case, run):
         'h': H,
         'omega_b': 0.0493017,
         'omega_cdm': 0.0,
-        'redshift': 49.0,
+        'redshift': redshift,
         'requested_kmax_Mpc_inv': kmax,
         'last_k_h_Mpc': float(q[-1] / H),
         'k_per_logint': effective_sampling,
@@ -235,6 +241,14 @@ def lattice_comparison(data,edges,*,n=1272,pitch=25/4096):
     return dict(padded_mesh=n,cell_mpc_over_h=pitch,ns=.965,bands=bands)
 
 
+def enclosing_lattices(data, edges):
+    """Group 434 job 1746560 convolution grids, not the output GRAFIC array shapes."""
+    levels = {}
+    for level, n in enumerate((256,248,408,728,1368),8):
+        levels[str(level)] = lattice_comparison(data,edges[:level-5],n=n,pitch=25/2**level)
+    return levels
+
+
 def compare(profile, root):
     cases, fixed_maxq, band_edges = profile_settings(profile)
     settings, data = {}, {}
@@ -242,21 +256,23 @@ def compare(profile, root):
         run = root / case
         settings[case] = json.loads((run / 'settings.json').read_text())
         saved = settings[case]
-        if (saved['case'] != case or saved['profile'] != profile or saved['k_per_logint'] != sampling
+        if (saved['redshift'] != target_epoch(profile) or saved['case'] != case or saved['profile'] != profile or saved['k_per_logint'] != sampling
                 or saved['requested_kmax_Mpc_inv'] != kmax or saved['integration_tolerance_boost'] != tolerance):
             raise ValueError(f'wrong parameters for {profile} case {case}')
         expected_maxq = kmax * math.exp(1 / sampling) if case == 'coarse' else fixed_maxq
         if not math.isclose(saved['init_vars_maxq_Mpc_inv'], expected_maxq, rel_tol=1e-14):
             raise ValueError(f'unexpected InitVars maxq for {profile} case {case}')
         with np.load(run / 'samples.npz') as arrays:
+            if arrays["redshift"].item()!=target_epoch(profile):
+                raise ValueError("Transfer array epoch mismatch")
             data[case] = dict(arrays)
     report = {
-        'scope': 'Baryon-only GR at z=49, diagnostic CAMB comparison.',
+        'scope': f'Baryon-only GR at z={target_epoch(profile):g}, diagnostic CAMB comparison.',
         'profile': profile,
         'band_edges_h_Mpc': band_edges,
         'settings': settings,
         'vary_sampling_with_fixed_thermal_start': compare_pair(
-            data['coarse_fixed'], data['fine'], band_edges, check_interpolation=profile == 'zoom'),
+            data['coarse_fixed'], data['fine'], band_edges, check_interpolation=profile != 'parent'),
     }
     if profile == 'parent':
         report['vary_sampling_and_thermal_start'] = compare_pair(data['coarse'], data['fine'], band_edges)
@@ -265,7 +281,10 @@ def compare(profile, root):
         tolerance_pair = ('coarse_fixed', 'coarse_fixed_tighter')
     else:
         tolerance_pair = ('fine', 'fine_tighter')
-        report['zoom_lattice'] = lattice_comparison(data,band_edges)
+        if profile == 'zoom99':
+            report['enclosing_lattices'] = enclosing_lattices(data,band_edges)
+        else:
+            report['zoom_lattice'] = lattice_comparison(data,band_edges)
     report['tighten_integration_tolerance_at_fixed_sampling_and_thermal_start'] = compare_pair(
         data[tolerance_pair[0]], data[tolerance_pair[1]], band_edges)
     with (root / 'comparison.json').open('x') as handle:

@@ -587,3 +587,21 @@ filters, discrete velocity operators, restrictions between levels and
 storage rounding. They do not measure realized powers or establish
 physical accuracy of the GR seeds. The archived 1272228 run predates
 the diagnostic. Only synthetic small cubes have tested the new path.
+
+## Group 434 at z = 99
+
+The parent and historical zoom profiles retain z = 49. The latter uses
+a 1272³ convolution grid at level 12. For the enclosing Group 434 volume,
+use the separate zoom99 profile. The [log excerpt](../lcdm_g434_enclosing_z99_1746560/convolution_grids.txt)
+from job 1746560 records four passes with padded grid sides of 256, 248,
+408, 728 and 1368 cells on levels 8 through 12. The pitch on each level
+is 25 / 2^level in Mpc/h. The GRAFIC output dimensions do not specify the
+convolution grid. Each level has its own upper band edge at its Fourier
+corner. The requested fine CAMB cutoff is 640 inverse Mpc.
+
+New samples and settings both record the redshift. Comparison requires
+both to match the profile, so archived arrays without epoch metadata
+cannot be used directly. Synthetic tests check epoch rejection and the
+grid selection against all four passes. The zoom99 transfer calculation
+has not run. This diagnostic tests sampling of baryon-only GR seeds.
+It generates neither GRAFIC data nor a relativistic MOND transfer function.

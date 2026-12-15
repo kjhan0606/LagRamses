@@ -1,5 +1,11 @@
 """Small exact Fourier cubes only. No transfer solve or generated ICs."""
 import unittest
+import json
+import re
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+import qumond_camb_thermo_probe as probe
 import numpy as np
 
 from qumond_camb_thermo_probe import H, lattice_shells, lattice_comparison
@@ -51,3 +57,43 @@ class ZoomTransfer(unittest.TestCase):
             w = k**power
             expected = np.sqrt(np.sum(w)*np.log(2.)**2/np.sum(w*np.log(k/6)**2))
             self.assertAlmostEqual(row["sampling"][name]["residual_over_reference_rms"],expected)
+
+    def test_enclosing_grids(self):
+        log = Path(__file__).resolve().parents[1] / "results/lcdm_g434_enclosing_z99_1746560/convolution_grids.txt"
+        lines = log.read_text().splitlines()
+        rows = [(int(re.search(r"level\s+(\d+)", line)[1]),
+                 tuple(map(int, grid.split("(")[1].split(")")[0].split(","))))
+                for line, grid in zip(lines[::2], lines[1::2])]
+        _, _, edges = probe.profile_settings("zoom99")
+        def check(data, bands, *, n, pitch):
+            self.assertAlmostEqual(bands[-1], np.sqrt(3)*np.pi/pitch)
+            return (n,)*3
+        with patch.object(probe, "lattice_comparison", side_effect=check):
+            grids = probe.enclosing_lattices({}, edges)
+        self.assertEqual(rows, [(level, grids[str(level)]) for level in range(8,13)]*4)
+
+    def test_epoch(self):
+        self.assertEqual([probe.target_epoch(p) for p in ("parent","zoom","zoom99")], [49,49,99])
+        cases, q, _ = probe.profile_settings("zoom99")
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for case, (sampling, kmax, boost) in cases.items():
+                run = root / case
+                run.mkdir()
+                settings = dict(case=case, profile="zoom99", redshift=99, k_per_logint=sampling,
+                                requested_kmax_Mpc_inv=kmax, integration_tolerance_boost=boost,
+                                init_vars_maxq_Mpc_inv=q)
+                (run/"settings.json").write_text(json.dumps(settings))
+                np.savez(run/"samples.npz", redshift=99)
+            np.savez(run/"samples.npz", redshift=49)
+            with self.assertRaisesRegex(ValueError, "epoch mismatch"):
+                probe.compare("zoom99", root)
+            np.savez(run/"samples.npz", redshift=99)
+            with patch.object(probe, "compare_pair", return_value={}), \
+                    patch.object(probe, "enclosing_lattices", return_value={}) as grids:
+                probe.compare("zoom99", root)
+                grids.assert_called_once()
+            settings["redshift"] = 49
+            (run/"settings.json").write_text(json.dumps(settings))
+            with self.assertRaisesRegex(ValueError, "wrong parameters"):
+                probe.compare("zoom99", root)
