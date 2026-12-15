@@ -8,14 +8,14 @@ import numpy as np
 
 from ngc2403_fr02_periodic_boxes import KPC_CM, reflect, solve_disc
 from ngc2403_frozen_bends import PAIR, frozen_bends
-from ngc2403_vertical import RUNS, compare, surface_flux, surface_inventory
+from ngc2403_vertical import RUNS, free_stellar_fit, compare, surface_flux, surface_inventory
 from rar_zoom_spherical import matched_ranges, nesting_ranges
 
 GRIDS = ((64, .125), (128, .125), (256, .125), (64, .0625), (128, .0625))
 HEIGHTS = [.5, 1.]
 
 
-def rings(phi, s, heights, length, time, dx):
+def rings(phi, s, heights, length, time, dx, *, means=None):
     """Interpolate signed 4th-order force at upper rings using even potential parity."""
     n = len(phi)
     if (phi.shape != (n,n,n) or not np.all(np.isfinite(s)) or
@@ -26,7 +26,10 @@ def rings(phi, s, heights, length, time, dx):
     r = np.sqrt(s[None,:,None]**2-z*z)
     x,y = r*np.cos(az),r*np.sin(az)
     force = interpolate_force(phi,x,y,z,length,time,dx)
-    inward = np.median(-force[0]*np.cos(az)-force[1]*np.sin(az),axis=-1)
+    radial = -force[0]*np.cos(az)-force[1]*np.sin(az)
+    if means is not None:
+        means.append(np.vstack([radial[0].mean(axis=-1),-force[2,1:].mean(axis=-1)]))
+    inward = np.median(radial,axis=-1)
     return inward[0],inward[1:],np.median(-force[2,1:],axis=-1)
 
 
@@ -284,6 +287,7 @@ def run(workers):
     s = table['radius_kpc']
     if len(s)!=64 or not np.all(np.diff(s)>0) or not np.isclose(length/KPC_CM,64):
         raise ValueError("Changed FR02 reference")
+    means = {}
     by_label = {label:{} for label in RUNS}
     masses_by_label = {label:{} for label in RUNS}
     for box,width in GRIDS:
@@ -292,8 +296,9 @@ def run(workers):
             mass_at_width = masses_by_label[label]
             dx = width/64
             fields,fluxes = [],[]
+            pair = means[label,box,width] = []
             def capture(phi,speed):
-                values = rings(phi,s,HEIGHTS,length,time,dx)
+                values = rings(phi,s,HEIGHTS,length,time,dx,means=pair)
                 np.testing.assert_allclose(np.sqrt(values[0]*s*KPC_CM/100)/1000,speed,
                                            rtol=0,atol=1.e-7)
                 fields.append(values)
@@ -308,6 +313,9 @@ def run(workers):
                                     annular_flux=excess_flux(*fluxes),**compare(s,HEIGHTS,*fields))
             if (box,width)==GRIDS[0]:
                 baseline = grids[box,width]
+                for model,actual in zip(("newtonian","qumond"),pair,strict=True):
+                    np.testing.assert_allclose(actual,archive[label]["mean_midplane_and_vertical_m_s2"][model],
+                                               rtol=0,atol=1e-18)
                 baseline["compiled_face_max_error_m_s2"] = check_surfaces(fluxes,archive[label])
                 errors = crosscheck(baseline,archive[label],label,length,time)
                 baseline['compiled_max_abs_error_m_s2'] = errors
@@ -316,8 +324,17 @@ def run(workers):
     for ml,label in ((.5,'05'),(.7,'07')):
         grids = by_label[label]
         bends = frozen_bends(root,s,[grids[k] for k in GRIDS],compare_mesh=True)
+        fits = []
+        for target_grid,model_grid in product(GRIDS,repeat=2):
+            target = means[(label,)+target_grid][1]
+            lo,hi = (means[(key,)+model_grid][0] for key in ("05","07"))
+            fits.append(dict(qumond_grid=target_grid,newtonian_grid=model_grid,
+                             **free_stellar_fit(s,HEIGHTS,target,lo,hi)))
+        for key in GRIDS:
+            grids[key]["mean_midplane_and_vertical_m_s2"] = {
+                name:v.tolist() for name,v in zip(("newtonian","qumond"),means[(label,)+key],strict=True)}
         with open(f'grids_ml{label}.json','x') as stream:
-            json.dump(dict(ml=ml,frozen_bends=bends,annular_ranges=flux_ranges(grids),grids=[grids[k] for k in GRIDS],**sensitivity(grids)),
+            json.dump(dict(ml=ml,free_stellar_fits=fits,frozen_bends=bends,annular_ranges=flux_ranges(grids),grids=[grids[k] for k in GRIDS],**sensitivity(grids)),
                       stream,allow_nan=False,indent=2)
 
 

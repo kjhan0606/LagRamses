@@ -101,3 +101,28 @@ the intervals. The widths describe the imposed closeness to a numerical
 curve. They omit force errors, baryon uncertainty and measurement noise.
 These are excess forces only. The archived midplane table cannot supply
 the vertical QUMOND excess or an observed restoring force.
+
+### Joint vertical and radial fit with an independent stellar normalization
+
+The vertical sampler reads four archived 64 kpc fields. In addition to
+the original medians, retain means over 64 azimuths of the inward
+midplane acceleration and the mirror-averaged restoring acceleration at
+heights 0.5 and 1 kpc, sampled at the same spherical radius s. Interpolate
+only the Newtonian means between M/L 0.50 and 0.70. The gas stays fixed
+and Newtonian forces are linear in the stellar density. A median need
+not obey the same interpolation. Fit each QUMOND endpoint separately.
+
+Use one M/L across all 192 components. A nonnegative sum of uniform
+spheres ending at the sampled radii represents every nonnegative,
+nonincreasing shell density. For edge u and unit inward acceleration
+at u, the midplane response at s is min(s/u,(u/s)^2). Multiply by z/s
+for the vertical component. Minimize the largest absolute acceleration
+residual with a linear program after scaling by the largest absolute
+input component. The reported M/L is one feasible optimizer and may
+be nonunique. The fit uses no measured vertical force or halo prior.
+
+The grid runner checks the mean forces against the archived field
+sampler before comparing all 25 ordered pairs of sampled grids per
+QUMOND target. Report matched and crossed grids separately. Neither
+the grid spread nor the optimization tolerance bounds the continuum
+error. The fits are planned diagnostics and are absent from job 1748438.

@@ -18,9 +18,11 @@ class VerticalGrids(unittest.TestCase):
             z = [.5,1.]
             side = 2*n*dx
             meta = dict(unit_length_cm=side*length,unit_time_s=time)
-            reference = sample(fourth_order_force(full,dx)/side,meta,s,z)
-            for actual,expected in zip(rings(phi,s,z,length,time,dx),reference,strict=True):
+            full_means, sparse_means = [], []
+            reference = sample(fourth_order_force(full,dx)/side,meta,s,z,means=full_means)
+            for actual,expected in zip(rings(phi,s,z,length,time,dx,means=sparse_means),reference,strict=True):
                 np.testing.assert_allclose(actual,expected,rtol=0,atol=2.e-12)
+            np.testing.assert_allclose(full_means[0],sparse_means[0],atol=2e-12,rtol=0)
             with self.assertRaises(ValueError):
                 rings(phi,s,[1.1],length,time,dx)
 
@@ -258,3 +260,28 @@ class VerticalGrids(unittest.TestCase):
             values[1][0][1][1] -= 1.e-16
         with self.assertRaises(AssertionError):
             check_surfaces(reflected,archive)
+
+
+class FreeStellarTest(unittest.TestCase):
+    def test_one_common_ml_and_spherical_mass(self):
+        from ngc2403_vertical_grids import free_stellar_fit
+        s = np.array([2.,3.,5.,7.])
+        h = np.array([.5,1.])
+        b = np.ones((3,4))*1e-11
+        high = b.copy()
+        high[1:] *= 2
+        halo = np.vstack([np.ones(4),h[:,None]/s])*1e-10/s**2
+        target = b+.6*(high-b)+halo
+        result = free_stellar_fit(s,h,target,b,high)
+        self.assertAlmostEqual(result["stellar_ml"],.62)
+        np.testing.assert_allclose(result["halo_midplane_m_s2"],halo[0],rtol=1e-8)
+        self.assertLess(result["max_error_m_s2"],1e-19)
+        target[1,0] += 2e-11
+        self.assertGreater(free_stellar_fit(s,h,target,b,high)["max_error_m_s2"],0.)
+
+    def test_no_stellar_leverage(self):
+        from ngc2403_vertical_grids import free_stellar_fit
+        b = np.zeros((2,1))
+        # min max(|a-2|, |a/2-4|) at a=4.
+        result = free_stellar_fit([2.],[1.],np.array([[2.],[4.]])*1e-11,b,b)
+        self.assertAlmostEqual(result["max_error_m_s2"]/1e-11,2.)
