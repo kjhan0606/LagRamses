@@ -4,11 +4,21 @@ import sys
 import numpy as np
 from ddo133_tracer import read,RESULTS,RINGS,grid,TASKS,evolve,KPC,DENSE,sample,write_csv
 
-base,out=map(Path,sys.argv[1:])
+base,out=map(Path,sys.argv[1:3])
 p,=[t for t in read(RESULTS/"ddo133_gradient_1754035/products/slopes.csv")
     if t["gas"]=="robust" and t["profile"]=="pad2_deg2"]
 fit=np.polyfit(np.log(RINGS/132),[float(p[f"p{int(a)}"]) for a in RINGS],1)
 old=read(base/"ddo133_faces_1754164/products/rings.csv")
+if len(sys.argv)==4:
+    from ddo133_hiwalls import smooth
+    width=float(sys.argv[3])
+    assert width in (11.,16.5)
+    path=base/"ddo133_hiwalls_1754207/products"
+    measured=read(path/"density.csv")
+    radii,density=[np.array([float(r[k]) for r in measured]) for k in ("arcsec","msun_kpc2")]
+    np.testing.assert_array_equal(radii,np.arange(44.,232.,11.))
+    fit=smooth(radii,density,width)
+    old=[r for r in read(path/"rings.csv") if float(r["width"])==width]
 rows,series,changes,replay=[],[],[],[]
 vectors={}
 pads=(0,12,24)
