@@ -1,5 +1,14 @@
 # Baryonic acceleration matching and an external dwarf sample
 
+**Follow-up on 15 December 2026.** The original sample screen below
+predates the [16-galaxy coordinate comparison](../mhongoose_centres_1752132/README.md).
+The [NGC 1744 maps](../ngc1744_sky_1751511/README.md),
+[two ESO sources](../eso_pair_sources_1751832/README.md), and
+[NGC 7424](../mhongoose_ngc7424_1752108/README.md) now have measured
+coverage and force calculations. None passed the original opposing-ray
+selection. Retain the original statements about missing data as a
+record of the survey stage.
+
 All 26 remaining SPARC candidates appear by name in the project's earlier 99-galaxy RAR population fit (Grammar 1266796). We removed UGCA 442 from the 27-galaxy planning pool after its [rotation-curve audit](../ugca442_kinematics_20261203/README.md). These 26 galaxies can support internal tests of a new local statistic. An independent test on galaxies outside that development sample requires additional targets. The earlier selection already used SPARC velocity errors divided by speeds. The present calculation uses its saved membership and selects only radius, gas, disc and bulge columns from the rotation-model archive. [Original forecast](../sparc_feature_power_20261203/README.md) · [SPARC catalogue](https://astroweb.case.edu/SPARC/)
 
 ## Support at similar baryonic acceleration
