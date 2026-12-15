@@ -30,6 +30,11 @@ def tracks(job):
         field=N.copy()
         field[2]=N[2]+delta
         fields.append((g,field,h))
+    return inject(k,q,base,fields,NAMES),checks
+
+
+def inject(k,q,base,fields,names):
+    assert len(fields)==len(names)==4 and names[:2]==("q","sphere")
     shift=axes(INCLINATION_DEG,20)@np.array(json.loads(Path("geometry.json").read_text())["p3_to_iorio_EN_arcsec"])
     if k==0: shift*=0
     vel=[]
@@ -67,12 +72,12 @@ def tracks(job):
                         ref[i,age//10-1]=fit(signal[None],f,start)[0]
                     if age in AGES:
                         trials[i,AGES.index(age)]=np.concatenate([fit(chunk+signal,f,start) for a in pieces for chunk in np.split(a,6)])
-                print(k,tag,NAMES[i],flush=True)
+                print(k,tag,names[i],flush=True)
             np.testing.assert_allclose(ref[:2],old[tag+"_ref"],atol=1e-8,rtol=0)
             np.testing.assert_allclose(trials[:2,1],old[tag+"_trials"],atol=1e-8,rtol=0)
             saved[f"{tag}_{k}_ref"]=ref
             saved[f"{tag}_{k}_trials"]=trials
-    return saved,checks
+    return saved
 
 def main(base,out):
     jobs,_=prepare(base,folder)
