@@ -9,11 +9,18 @@ from ddo133_mixture import (RESULTS, R, S0, COLUMNS, read_rows, write_csv, data,
 PHI1 = np.exp(-.5)/np.sqrt(2*np.pi)
 
 
-def classify(q,h,step):
+def classify(q,h,step,halo_weights=None):
     # Same affine isometry in both classes. PCA uses only noiseless predictions.
     z = np.vstack((q,h))
-    z -= .5*(q.mean(0)+h.mean(0))
     weights = np.repeat([1/len(q),1/len(h)],[len(q),len(h)])
+    if halo_weights is None:
+        z -= .5*(q.mean(0)+h.mean(0))
+    else:
+        p = np.asarray(halo_weights)
+        if p.shape!=(len(h),) or not np.isfinite(p).all() or p.min()<0 or abs(p.sum()-1)>1.e-12:
+            raise ValueError("Invalid class conditional weights")
+        weights[len(q):] = p/p.sum()
+        z -= .5*(q.mean(0)+weights[len(q):]@h)
     axes = np.linalg.eigh((z.T*weights)@z)[1][:,::-1]
     x = z@axes
     grids = []
