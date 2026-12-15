@@ -1,0 +1,18 @@
+test_history (test_g434_stellar_history.Precollapse.test_history) ... Verified 15 passes and 195 passive field events. Mask slot 18 primordial H and He True pre-enriched False
+ok
+test_reductions_only (test_g434_stellar_history.Precollapse.test_reductions_only) ... ok
+test_reject (test_g434_stellar_history.Precollapse.test_reject) ... Verified 15 passes and 195 passive field events. Mask slot 18 primordial H and He True pre-enriched False
+Verified 15 passes and 195 passive field events. Mask slot 18 primordial H and He True pre-enriched False
+Verified 15 passes and 195 passive field events. Mask slot 18 primordial H and He True pre-enriched False
+Verified 15 passes and 195 passive field events. Mask slot 18 primordial H and He True pre-enriched False
+ok
+test_last_descent (test_g434_adaptive_history.AdaptiveHistory.test_last_descent) ... ok
+test_recorded_three (test_g434_adaptive_history.AdaptiveHistory.test_recorded_three) ... Verified 15 passes and 195 passive field events. Mask slot 18 primordial H and He True pre-enriched False
+Verified 15 passes and 195 passive field events. Mask slot 18 primordial H and He True pre-enriched False
+ok
+test_reject (test_g434_adaptive_history.AdaptiveHistory.test_reject) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.221s
+
+OK
