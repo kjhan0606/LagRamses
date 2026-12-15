@@ -81,3 +81,55 @@ class Registration(unittest.TestCase):
         for row in report["shells"]:
             for prefix, expected in zip(("ic_posc","ic_velc","ic_velb"), np.eye(3)):
                 np.testing.assert_allclose(row[prefix]["shift_parent_cells_xyz"],expected,atol=1.e-6)
+
+
+class ParentRegistration(unittest.TestCase):
+    def test_joint_shift_and_axis_order(self):
+        from lcdm_g434_registration import periodic_offset
+        n = 24
+        grid = np.random.default_rng(434).normal(size=(n,)*3)
+        freq = np.fft.fftfreq(n)*n
+        radius2 = freq[:,None,None]**2 + freq[None,:,None]**2 + np.arange(n//2+1)**2
+        mask = (radius2 > 0) & (radius2 < 36)
+        expected = [-10, 11, 3]
+        parent = np.fft.rfftn(grid)[mask]
+        for offset in ([0,0,0], [1,0,0], [0,1,-2]):
+            shift = np.add(expected, offset)
+            translated = np.roll(grid,shift[::-1],axis=(0,1,2))
+            gas = np.fft.rfftn(translated)[mask]*(1+radius2[mask])
+            result = periodic_offset(parent,gas,mask,expected)
+            self.assertAlmostEqual(result["peak_cosine"],1.)
+            self.assertEqual(result["agrees"], not any(offset))
+            self.assertEqual(result["residual_xyz_cells"],offset)
+            self.assertEqual(result["full_modes"],2*mask.sum()-mask[:,:,0].sum())
+
+    def test_ambiguous_peak_and_zero_power(self):
+        from lcdm_g434_registration import periodic_offset
+        mask = np.zeros((16,16,9),bool)
+        mask[0,0,1] = True
+        a = np.ones(1, complex)
+        result = periodic_offset(a,a,mask,[0,0,0])
+        self.assertFalse(result["agrees"])
+        self.assertFalse(result["unique_peak"])
+        with self.assertRaises(ValueError):
+            periodic_offset(a,0*a,mask,[0,0,0])
+
+    def test_common_translation_against_independent_displacement(self):
+        from unittest.mock import patch
+        import lcdm_g434_registration as registration
+        import lcdm_g434_mode_pairs as modes
+        from pathlib import Path
+        n = 24
+        expected = [3, -2, 5]
+        with patch.multiple(modes,N=n,EDGES=np.array([1, 6])), patch.object(registration,"N",n):
+            select, _, _, k, wave = modes.parent_modes()
+            density = np.fft.rfftn(np.random.default_rng(5).normal(size=(n,)*3))[select]
+            gas = density*np.exp(-1j*np.dot(expected,wave)*modes.BOX/n)
+            def read(path,z,mask):
+                self.assertEqual(z,49)
+                self.assertIs(mask,select)
+                return 1j*wave["xyz".index(path.name[-1])]*density/k**2
+            with patch.object(registration,"modes",side_effect=read):
+                result, aligned = registration.parent_check(Path("."),gas,select,wave,expected)
+            self.assertTrue(result["agrees"])
+            np.testing.assert_allclose(aligned,gas,atol=1e-10)

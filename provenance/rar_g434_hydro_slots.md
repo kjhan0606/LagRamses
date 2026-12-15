@@ -880,3 +880,35 @@ to continuum k. The output is diagnostic and supplies no automatic
 physical acceptance threshold. It cannot validate absolute placement
 against the parent halo or the refined subvolume. The MPI particle
 signature separately tests redistribution after reading the fields.
+
+### Independent check against the halo-selection parent
+
+The paired startup also reads the three level-8 displacement fields
+from the exact initial-condition directory linked as ic by Grammar
+run 1271100. The run preserved the checksums of job 1269226. The
+runner verifies the manifest digest, link destination and individual
+files. The historical one-fluid files use the name ic_posc for
+total-matter displacements. This reference differs from the uniform
+two-fluid comparison used in the earlier z49 geometry audit.
+
+Recover the z49 parent density proxy as minus the displacement
+divergence. Form the Fourier cross product of z99 gas contrast
+with the conjugate proxy and divide each nonzero product by its
+magnitude. Transform the retained modes (1 ≤ |n| < 64) back to
+the periodic 256³ lattice. The strongest signed peak gives the
+integer displacement from the parent to the zoom, including the
+MUSIC domain shift. The search uses no expected location. Compare
+its result in x, y, z order modulo 256 with the archived geometry
+(−50, 119, 10). A mismatch or tied peak stops the runner before
+either RAMSES launch and preserves registration.json. The tie
+tolerance of 1e-12 in mean phase cosine is numerical.
+
+The per-shell vector fits against the DMO proxy use the declared
+shift even if the search disagrees. They diagnose smaller offsets
+relative to the external reference. Different epochs and transfer
+amplitudes preclude interpreting the comparison as a growth test.
+The common-phase assumption applies to these large-scale modes.
+It cannot establish that the refined cells trace the final halo.
+The synthetic tests exercise the sign, axis order, periodic wrapping,
+positive scale-dependent gains, and a nonunique single-mode peak.
+No measurement of the actual DMO-to-zoom shift is reported here.

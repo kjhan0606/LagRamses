@@ -61,8 +61,16 @@ grep -E '  ics/level_008/ic_(deltab|posc[xyz]|vel[cb][xyz])$' \
     "$archive/reader_1746923/selected_inputs.sha256" > registration.sha256
 test "$(wc -l < registration.sha256)" -eq 10
 (cd "$ic" && sha256sum -c --status "$root/registration.sha256")
+parent=$base/runs/lcdm_z0_parent_direct_1271100
+test "$(realpath "$parent/ic")" = "$base/initial_conditions/dmo_parent_z49_n256_1269226/ics/level_008"
+echo "0ef2082836a15fd890f6c3893cfb9780402eb3a7eebc6c45447703bd889b8494  $parent/ic_artifacts.sha256" | sha256sum -c --status
+sed -n 's|  [.]/ics/level_008/\(ic_posc[xyz]\)$|  \1|p' "$parent/ic_artifacts.sha256" > dmo.sha256
+test "$(wc -l < dmo.sha256)" -eq 3
+(cd "$parent/ic" && sha256sum -c --status "$root/dmo.sha256")
 env -u LD_LIBRARY_PATH OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
-    /home/kjhan/miniconda3/bin/python3 -EB "$tools/lcdm_g434_registration.py" "$ic" > registration.json
+    /home/kjhan/miniconda3/bin/python3 -EB "$tools/lcdm_g434_registration.py" "$ic" \
+    "$parent/ic" "$archive/measured/geometry_z99.json" > registration.json
+(cd "$parent/ic" && sha256sum -c --status "$root/dmo.sha256")
 (cd "$ic" && sha256sum -c --status "$root/registration.sha256")
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
@@ -87,6 +95,6 @@ for mode in fixed adaptive; do
     python3 -EB "$tools/lcdm_g434_startup_audit.py" audit "$ic"
 done
 cd "$root"
-sha256sum job.sbatch revisions.txt registration.sha256 registration.json output_policy.txt build_check.json {fixed,adaptive}/{inputs.sha256,run.log,audit.json} > artifacts.sha256
+sha256sum job.sbatch revisions.txt dmo.sha256 registration.sha256 registration.json output_policy.txt build_check.json {fixed,adaptive}/{inputs.sha256,run.log,audit.json} > artifacts.sha256
 sha256sum -c --status artifacts.sha256
 echo G434_STARTUP_COMPARE_COMPLETE > COMPLETE
