@@ -100,3 +100,38 @@ can require a velocity correction even for a single ring. The subtraction
 isolates the extra maximum correction imposed by radial ordering. The
 [corresponding angular test](../ngc1744_hi_1737671/README.md#separating-angular-mismatch-from-radial-mass-ordering)
 also retains a shared systemic velocity and all sightlines on each ring.
+
+## Conditional calibration of local residual searches
+
+A separate Grammar mode uses the local designs from the archived comparison.
+The command takes the full revision and the scan argument.
+
+    sbatch --parsable provenance/tools/ngc2403_joint_shape.sbatch REV scan
+
+For each covariance, keep the four joint 2 and 4 kpc designs and the individual
+unshifted bins. Individual bins use nominal haloes only. Exclude the global
+shape projection. For each design and template pair, form the unit vector
+along the whitened QUMOND minus NFW prediction. Skip distances at or below
+1e-11. Project the whitened residual from a specified null curve onto every
+retained direction, including directions from other templates. Positive
+scores point along the template difference even when the null curve differs
+from both templates. A peak alone cannot identify the preferred gravity law.
+
+For each of 100000 realizations, draw one Gaussian vector on the 64 rings
+and apply every filter to the same noise. The maximum absolute score
+preserves shared rings and duplicated directions. The simulated maximum
+has the same null distribution for every specified mean at fixed covariance.
+The single_tail column ignores selection. The scan_tail column counts
+maxima at least as large as the observed maximum, adding one to numerator
+and denominator. The minimum reportable tail is 1/100001.
+The family_tail column uses the largest corrected tail over the four QUMOND
+or 36 NFW null curves separately. A rejection requires disagreement with
+every member of the respective finite grid. No prior weights enter.
+
+The three covariance scenarios remain separate. Keep the velocity-derived
+log errors fixed within each scenario. Calibration covers only the listed
+filters under the assumed Gaussian errors. Prior pilot choices, distance,
+disc geometry, correlated baryonic uncertainties and alternative halo
+families remain outside the search. The calculation assesses model
+adequacy along selected directions on a pilot galaxy. Independent galaxies
+are still needed for confirmation.

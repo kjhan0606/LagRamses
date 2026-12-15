@@ -16,6 +16,7 @@ revision=${1:?Pass the full RAR commit}
 mode=${2:-matched}
 case "$mode" in
     matched) output=joint_shape.csv; options=() ;;
+    scan) output=local_scan.csv; options=(--local-scan) ;;
     family) output=family_separation.csv; options=(--family-separation) ;;
     *) echo "Unknown comparison mode: $mode" >&2; exit 2 ;;
 esac
@@ -29,7 +30,7 @@ mkdir revision
 inputs=provenance/results/ngc2403_external_halo_1324385
 git -C "$repo" archive "$revision" \
     "$inputs/rings.csv" "$inputs/halo.csv" "$inputs/results.sha256" \
-    provenance/tools/{ngc2403_joint_shape,ngc2403_radial_contrast,ngc2403_external_halo,ngc2403_cpu512_radial_holdout}.py \
+    provenance/tools/{ngc2403_joint_shape,ngc2403_local_scan,ngc2403_radial_contrast,ngc2403_external_halo,ngc2403_cpu512_radial_holdout}.py \
     | tar -x -C revision
 printf '%s\n' "$revision" > revision.txt
 cp "$0" job.sbatch

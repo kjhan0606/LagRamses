@@ -191,7 +191,9 @@ def family_separation(rings, haloes):
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("output", type=Path)
-    cli.add_argument("--family-separation", action="store_true")
+    modes = cli.add_mutually_exclusive_group()
+    modes.add_argument("--family-separation", action="store_true")
+    modes.add_argument("--local-scan", action="store_true")
     args = cli.parse_args()
     data, _ = read_rings(HALO_CURVES)
     directory = RESULTS / HALO_CURVES
@@ -201,6 +203,9 @@ def main():
         raise ValueError("Halo table checksum mismatch")
     haloes = np.genfromtxt(io.BytesIO(path.read_bytes()), names=True, delimiter=",")
     analysis = family_separation if args.family_separation else measure
+    if args.local_scan:
+        from ngc2403_local_scan import local_scan
+        analysis = local_scan
     rows = list(analysis(data, haloes))
     with args.output.open("x", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator="\n")
