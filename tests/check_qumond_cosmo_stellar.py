@@ -173,9 +173,10 @@ def source_energy(a, om, h, dt, pre, post, ret, new, thermal, gas0, gas1):
     return dict(aexp=a,erg_per_code_energy=unit,erg={k:x*unit for k,x in terms.items()})
 
 
-def check_initial_chemistry(inventory):
-    from prepare_qumond_cosmo_stellar import ABUNDANCE
-    fractions = np.array([ABUNDANCE.get(slot,0.) for slot in range(1,13)])
+def check_initial_chemistry(inventory,primordial=False):
+    from prepare_qumond_cosmo_stellar import ABUNDANCE, PRIMORDIAL
+    mixture=PRIMORDIAL if primordial else ABUNDANCE
+    fractions = np.array([mixture.get(slot,0.) for slot in range(1,13)])
     np.testing.assert_allclose(inventory[5:17]/inventory[0],fractions,rtol=1.e-10,atol=1.e-16,
                                err_msg="GRAFIC passive composition before first stellar return")
 
@@ -301,7 +302,7 @@ def grafic_birth_sampling(log, initial, births):
                 particles_by_level={str(int(lev)):int(np.count_nonzero(births[:,1]==lev)) for lev in levels})
 
 
-def audit(path, steps, mond, *, fixed_grafic=True, zero=False):
+def audit(path, steps, mond, *, fixed_grafic=True, zero=False, primordial=False):
     log = (path/"run.log").read_text()
     if steps<2 or "Run completed" not in log or log.count("RAR_EMPTY_PIC_GRAFIC_V1")!=1:
         raise ValueError("Expected completed cold-start integration")
@@ -375,8 +376,40 @@ def audit(path, steps, mond, *, fixed_grafic=True, zero=False):
         if np.any(batch[:,2]!=18) or np.any(batch[:,21]!=len(ref)) or np.any(batch[:,[22,23,*range(26,33)]]):
             raise ValueError("Unexpected hydro layout, nonstellar particles or invalid lists")
         inventories[label] = batch[:,3:]
-    check_initial_chemistry(inventories['before_native_return'][0])
+    check_initial_chemistry(inventories['before_native_return'][0],primordial)
     cohorts, chemistry = birth_chemistry(log,births,inventories)
+    if primordial:
+        pop = records(log,"RAR_POPIII_V1",12,True)
+        lookup = {tuple(r[:6]):r for r in pop}
+        if len(lookup)!=len(pop):
+            raise ValueError("Duplicate primordial record")
+        positive = []
+        for k in range(1,steps):
+            pre = particles[2*k+1]
+            identity = dict(zip(pre[:,0],pre[:,1],strict=True))
+            for c in commits[commits[:,0]==k]:
+                z = cohorts[identity[c[3]]][1][0]
+                r = lookup.pop(tuple(c[:6]),None)
+                if (z==0)!=(r is not None) or (z!=0 and not 1.e-11<=z<=.03):
+                    raise ValueError("Invalid SSP routing at birth Z="+str(z))
+                if r is None:
+                    continue
+                if r[9]==0:
+                    np.testing.assert_array_equal(c[11:16],np.zeros(5))
+                    if r[10]!=0:
+                        raise ValueError("Energy before mass return")
+                    continue
+                if min(c[11],r[9],r[10])<=0 or r[7]<.0027:
+                    raise ValueError("Invalid or premature primordial feedback")
+                thermal = c[15]-np.dot(c[12:15],c[12:15])/(2*c[11])
+                np.testing.assert_allclose([c[11]*c[8],thermal*c[10]],r[9:11],rtol=1.e-7,atol=0.)
+                positive.append(r[7])
+        if lookup or not positive:
+            raise ValueError("Unmatched primordial receipt or missing first return")
+        zs = np.array([v[1][0] for v in cohorts.values()])
+        totals["primordial"] = dict(records=len(pop),positive=len(positive),
+            first_end_myr=1000*min(positive),zero_births=int(sum(zs==0)),
+            unresolved_births=int(sum((zs>0)&(zs<1.e-11))))
     energies, impulses = [], []
     born_at = {}
     cells = {int(row[0]):j for j,row in enumerate(ref)}
@@ -437,5 +470,6 @@ if __name__=="__main__":
     parser.add_argument("case",type=Path)
     parser.add_argument("--steps",type=int,required=True)
     parser.add_argument("--model",choices=("qumond","newtonian","qumond_zero"),required=True)
+    parser.add_argument("--primordial",action="store_true")
     args = parser.parse_args()
-    print(json.dumps(audit(args.case,args.steps,args.model!="newtonian",zero=args.model=="qumond_zero"),indent=2,allow_nan=False))
+    print(json.dumps(audit(args.case,args.steps,args.model!="newtonian",zero=args.model=="qumond_zero",primordial=args.primordial),indent=2,allow_nan=False))
