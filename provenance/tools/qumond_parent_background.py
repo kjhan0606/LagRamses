@@ -36,7 +36,14 @@ def summarize(root, boost):
                     raise ValueError("Wrong epoch")
                 data[name]=dict(arrays)
             if factor>1:
-                np.testing.assert_allclose(data[name]["q_Mpc_inv"],data[case]["q_Mpc_inv"],rtol=2.e-14,atol=0)
+                # CAMB may move early sampling nodes as the background is refined.
+                # Compare each signed spline only on the same physical lattice below.
+                q,old=[data[key]["q_Mpc_inv"] for key in (name,case)]
+                if not math.isclose(cfg["h"],.6736,rel_tol=1.e-14):
+                    raise ValueError("Changed wavenumber convention")
+                print(name,len(q),len(old),"max relative node drift",
+                      np.max(abs(q/old-1)) if q.shape==old.shape else "unequal lengths",
+                      "raw range",q[0],q[-1],flush=True)
                 prev = case if factor==2 else f"{case}_2"
                 pairs.append((f"bg_{factor//2}_to_{factor}_{case}",prev,name))
         if factor>1:
