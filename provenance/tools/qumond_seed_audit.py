@@ -30,8 +30,10 @@ def stellar(text, gross, heat, steps):
     first = inv["before_native_return"][0]
     end = inv["after_native_birth"]
     total = end[:,0]+end[:,22]+end[:,25]+.1*gross.cumsum()
-    close(first[0],1.,atol=1e-12,rtol=0)
-    close(total,1.+1e-8,atol=1e-12,rtol=0)
+    # GRAFIC stores Omega_m in binary32. The namelist Omega_b is binary64.
+    gas_ic = .0493017/float(np.float32(.0493017))
+    close(first[0],gas_ic,atol=1e-12,rtol=0)
+    close(total,gas_ic+1e-8,atol=1e-12,rtol=0)
     close(end[-1,22],chem["birth_mass_code"]-result["stellar_debit_code"],rtol=1e-10,atol=1e-15)
     positive = commits[commits[:,11]>0]
     overlap = sorted(set(positive[:,0].astype(int).tolist()) & set(np.flatnonzero(heat>0).tolist()))
@@ -39,7 +41,7 @@ def stellar(text, gross, heat, steps):
         raise ValueError("No concurrent stellar and AGN energy release")
     result.update(births=len(births),positive_returns=len(positive),overlap_steps=overlap,
                   birth_mass_code=chem["birth_mass_code"],final_stars_code=end[-1,22],
-                  max_mass_error_code=float(max(abs(total-1.-1e-8))),
+                  max_mass_error_code=float(max(abs(total-(gas_ic+1e-8)))),
                   max_birth_debit_error=chem["max_abs_birth_debit_error_code"])
     return result
 
@@ -65,7 +67,14 @@ def audit(mode):
         raise ValueError("Missing or invalid donor events")
     close(ev[:,8],.9*ev[:,7],rtol=1e-12,atol=0)
     close(ev[:,10],.1*ev[:,7]*mass*2.99792458e10**2,rtol=1e-10,atol=0)
-    close((ev[:,11]-ev[:,29])*ev[:,6],ev[:,7],atol=5e-19,rtol=1e-8)
+    # A single rounded subtraction can lose up to half a density ULP.
+    if np.any(ev[:,11]<=0) or np.any(ev[:,29]<=0):
+        raise ValueError("Invalid gas density")
+    close(ev[:,6],2.**(-3*ev[:,1]),atol=0,rtol=1e-13)
+    residual = abs((ev[:,11]-ev[:,29])*ev[:,6]-ev[:,7])
+    ulp = np.spacing(ev[:,11])*ev[:,6]
+    if np.any(residual > .5*ulp + 4*np.spacing(ev[:,7])):
+        raise ValueError("Donor debit outside rounding bound",max(residual/ulp))
     close(ev[:,29:46],ev[:,11:28]*(ev[:,29:30]/ev[:,11:12]),rtol=1e-12,atol=5e-15)
     compact = re.sub(r"RAR_NATIVE_SINK_INVENTORY_V1\s*","RAR_NATIVE_SINK_INVENTORY_V1",text)
 
@@ -96,7 +105,7 @@ def audit(mode):
         close(erg,.15*.1*.9*gross*mass*3e10**2,rtol=1e-6,atol=0)
     elif np.any(heat) or "RAR_AGN_COMMIT_V1" in text:
         raise ValueError("Disabled AGN deposited energy")
-    out = dict(scale_factor=clock[:,3].tolist(),gross_code=gross.tolist(),final_bh_code=post[-1,8],
+    out = dict(max_donor_ulp=float(max(residual/ulp)),scale_factor=clock[:,3].tolist(),gross_code=gross.tolist(),final_bh_code=post[-1,8],
                deposited_erg=erg.tolist(),radiated_erg=(.1*gross*mass*2.99792458e10**2).tolist(),
                max_deposit_mass_error=float(max(abs(src[:,4]-src[:,5]))),
                endpoint_time_bias=(dt[:,3]*clock[:,3]**2/(clock[:,2]-clock[:,1])-1).tolist())
