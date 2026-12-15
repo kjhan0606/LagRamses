@@ -5,7 +5,7 @@ import numpy as np
 from ddo133_contrast_bound import bracket,A,read,write_csv
 
 
-def support(M,w,n):
+def support(M,w,n,A=A):
     # In log source radius u, the response within a constant-density shell
     # is alpha + beta exp(5u). Integrate the secant upper bound on its modulus.
     lo,hi=A[:-1].astype(float),A[1:].astype(float)

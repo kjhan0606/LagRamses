@@ -10,7 +10,9 @@ from ddo133_free_contrast import support
 R=A*KPC
 
 
-def measure(planes,key,pitch,tol=.1):
+def measure(planes,key,pitch,tol=.1,R=R,angles=A):
+    assert len(R)==len(angles) and np.all(np.diff(R)>0)
+    np.testing.assert_allclose(R/angles,R[0]/angles[0],rtol=1e-12,atol=0)
     (g,N),(q,F)=[sample(planes[key+m+"_plane"],R,pitch) for m in ("g","q")]
     assert np.isfinite([g,q]).all() and min(q)>0
     e,_,den=solve(R,g*R,np.sqrt(q*R),False)
@@ -22,7 +24,7 @@ def measure(planes,key,pitch,tol=.1):
         return row,None
     core=.12*den[0]*R[0]**5*np.r_[-3/R**4,2j/R**4]
     tail=.225*den[-1]*np.r_[2*R,2j*R]
-    M=basis(R,den,146).reshape(len(b),146)/scale
+    M=basis(R,den,len(R)-1).reshape(len(b),len(R)-1)/scale
     T=np.column_stack((core,tail))/scale
     Q,_=np.linalg.qr(T)
     project=lambda z:z-Q@(Q.conj().T@z)
@@ -30,7 +32,7 @@ def measure(planes,key,pitch,tol=.1):
     w=project(w)
     w/=np.linalg.norm(w)
     np.testing.assert_allclose(T.conj().T@w,0,atol=1e-12)
-    low=(np.vdot(w,b).real-tol)/support(M,w,64)
+    low=(np.vdot(w,b).real-tol)/support(M,w,64,angles)
     if result is None:
         row.update(status="excluded" if low>1 else "undecided",lower=low)
         return row,w
