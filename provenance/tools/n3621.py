@@ -49,7 +49,7 @@ def field(coords,mass,step,eps):
         out.append(map_coordinates(result,np.moveaxis(sites,-1,0)/step+half,order=1))
     return G*np.sum(np.stack(out,axis=-1)*rays,axis=-1),G*np.array(central)
 
-def stellar(origin,method,sky,eps):
+def stellar(origin,method,sky,eps,return_weights=False):
     table = [v for v in profiles if int(v['origin'])==origin]
     radii = np.array([float(v['r_mid']) for v in table])
     counts = np.array([float(v['pixels']) for v in table])
@@ -69,6 +69,8 @@ def stellar(origin,method,sky,eps):
             m[i]=0
     assert m.min()>=0
     np.testing.assert_allclose(m.sum(),total)
+    if return_weights:
+        return radii,m
     t = (np.arange(2048)+.5)*np.pi/1024
     x = radii[:,None]*np.cos(t)
     y = radii[:,None]*np.sin(t)
@@ -83,53 +85,54 @@ np.testing.assert_allclose(test,np.broadcast_to((G*r/(r*r+16**2)**1.5)[:,:,None,
 np.testing.assert_allclose(zero,0,atol=1e-23)
 profiles = rows('lvhis_light_1761248/profiles.csv')
 totals = rows('lvhis_light_1761248/summary.csv')
-with np.load(src/'lvhis_flux_1761199/gas31.npz') as f:
-    i,j,flux = f['x'],f['y'],f['flux_jykms']
-hdr = fits.getheader(Path(sys.argv[1])/'LVHIS031.na.mom0.fits')
-w = WCS(hdr).celestial
-o = position(lv)
-results,fields = [],{}
-for step,sub in [(8,3),(4,6)]:
-    off = (np.arange(sub)+.5)/sub-.5
-    du,dv = np.meshgrid(off,off)
-    sky = w.pixel_to_world(i[:,None]+du.ravel(),j[:,None]+dv.ravel()).transform_to(o.skyoffset_frame())
-    coords = xy(sky.lon.arcsec.ravel(),sky.lat.arcsec.ravel())
-    mass = np.repeat(flux*235600*1.33/(1e6*arc)**2/sub**2,sub**2)
-    for s in [dict(lo=0,east=0,north=0)]+rows('lvhis_w1_1761130/symmetry.csv'):
-        k = int(s['lo'])
-        centre = xy(int(s['east']),int(s['north']))
-        for eps in (16,32):
-            gas,central = field(coords-centre[:,None],mass,step,eps)
-            tag = f'g{step}_{k}_{eps}'
-            fields[tag] = gas
-            fields['centre_'+tag] = central
-            with np.load(src/'n3621_1761264/fields.npz') as prior:
-                np.testing.assert_array_equal(prior[tag],gas)
-            for method,shift in product(['median','clipped'],[-1,0,1]):
-                star = stellar(k,method,shift,eps)
-                fields[f's{k}_{eps}_{method}_{shift}'] = star
-                for ml in (.5,.7):
-                    for mid,g in zip(mids,gas+ml*star,strict=True):
-                        assert g.min()>0
-                        raw = np.abs(np.log10(g[:,0]/g[:,1])).max()
-                        best = optimum(g,unit)[0]
-                        subtracted = g - rays@central
-                        assert subtracted.min()>0
-                        relative = np.abs(np.log10(subtracted[:,0]/subtracted[:,1])).max()
-                        assert abs(optimum(subtracted,unit)[0]-best)<1e-6
-                        assert best<=raw+1e-7
-                        results.append(dict(step=step,origin=k,soft=eps,method=method,
-                            sky=shift,ml=ml,mid=mid,raw=raw,free=best,relative=relative))
-assert len(results)==960
-save('trials.csv',results)
-np.savez_compressed('fields.npz',r=r,rays=rays,**fields)
-limits = []
-for step,mid in product([8,4],mids):
-    subset = [v for v in results if v['step']==step and v['mid']==mid]
-    assert len(subset)==96
-    limits.append(dict(step=step,mid=mid,**{f'{k}_{func.__name__}':func(x[k] for x in subset)
-                       for k in ['raw','free','relative'] for func in [min,max]}))
-save('limits.csv',limits)
-for x in limits:
-    sub = [v for v in results if v['step']==x['step'] and v['mid']==x['mid']]
-    print(x['step'],x['mid'],*[sum(v[k]<=.05 for v in sub) for k in ['raw','free','relative']])
+if __name__=='__main__':
+    with np.load(src/'lvhis_flux_1761199/gas31.npz') as f:
+        i,j,flux = f['x'],f['y'],f['flux_jykms']
+    hdr = fits.getheader(Path(sys.argv[1])/'LVHIS031.na.mom0.fits')
+    w = WCS(hdr).celestial
+    o = position(lv)
+    results,fields = [],{}
+    for step,sub in [(8,3),(4,6)]:
+        off = (np.arange(sub)+.5)/sub-.5
+        du,dv = np.meshgrid(off,off)
+        sky = w.pixel_to_world(i[:,None]+du.ravel(),j[:,None]+dv.ravel()).transform_to(o.skyoffset_frame())
+        coords = xy(sky.lon.arcsec.ravel(),sky.lat.arcsec.ravel())
+        mass = np.repeat(flux*235600*1.33/(1e6*arc)**2/sub**2,sub**2)
+        for s in [dict(lo=0,east=0,north=0)]+rows('lvhis_w1_1761130/symmetry.csv'):
+            k = int(s['lo'])
+            centre = xy(int(s['east']),int(s['north']))
+            for eps in (16,32):
+                gas,central = field(coords-centre[:,None],mass,step,eps)
+                tag = f'g{step}_{k}_{eps}'
+                fields[tag] = gas
+                fields['centre_'+tag] = central
+                with np.load(src/'n3621_1761264/fields.npz') as prior:
+                    np.testing.assert_array_equal(prior[tag],gas)
+                for method,shift in product(['median','clipped'],[-1,0,1]):
+                    star = stellar(k,method,shift,eps)
+                    fields[f's{k}_{eps}_{method}_{shift}'] = star
+                    for ml in (.5,.7):
+                        for mid,g in zip(mids,gas+ml*star,strict=True):
+                            assert g.min()>0
+                            raw = np.abs(np.log10(g[:,0]/g[:,1])).max()
+                            best = optimum(g,unit)[0]
+                            subtracted = g - rays@central
+                            assert subtracted.min()>0
+                            relative = np.abs(np.log10(subtracted[:,0]/subtracted[:,1])).max()
+                            assert abs(optimum(subtracted,unit)[0]-best)<1e-6
+                            assert best<=raw+1e-7
+                            results.append(dict(step=step,origin=k,soft=eps,method=method,
+                                sky=shift,ml=ml,mid=mid,raw=raw,free=best,relative=relative))
+    assert len(results)==960
+    save('trials.csv',results)
+    np.savez_compressed('fields.npz',r=r,rays=rays,**fields)
+    limits = []
+    for step,mid in product([8,4],mids):
+        subset = [v for v in results if v['step']==step and v['mid']==mid]
+        assert len(subset)==96
+        limits.append(dict(step=step,mid=mid,**{f'{k}_{func.__name__}':func(x[k] for x in subset)
+                           for k in ['raw','free','relative'] for func in [min,max]}))
+    save('limits.csv',limits)
+    for x in limits:
+        sub = [v for v in results if v['step']==x['step'] and v['mid']==x['mid']]
+        print(x['step'],x['mid'],*[sum(v[k]<=.05 for v in sub) for k in ['raw','free','relative']])
