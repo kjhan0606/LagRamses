@@ -96,3 +96,54 @@ def audit(samples,report):
             summary[p] = result
         output[morph] = summary
     return output
+
+
+def cross_tracers(original,clipped,tracer):
+    """Keep the QUMOND sign and threshold under both tracers for every halo."""
+    result = {}
+    for morph in MORPHS:
+        ref,alt,control = original[morph],clipped[morph],tracer[morph]
+        if control["status"]=="no_oriented_score":
+            if ref!=control or alt!=control:
+                raise ValueError("Inconsistent score availability")
+            result[morph] = dict(status="no_oriented_score")
+            continue
+        def index(group):
+            rows = group["rows"]
+            data = {(r["scenario"],r["profile"],r["stellar_offset_dex"],r["concentration_offset_dex"]):r
+                    for r in rows}
+            if not data or len(data)!=len(rows):
+                raise ValueError("Missing or duplicate tracer cases")
+            return data
+        x,y = index(ref),index(alt)
+        if x.keys()!=y.keys():
+            raise ValueError("Different halo cases across tracers")
+        checks = {r["scenario"]:r for r in control["rows"] if r["model"]=="nfw"}
+        if set(checks)!={key[0] for key in x}:
+            raise ValueError("Different photometric cases")
+        rows = []
+        for key,a in x.items():
+            b = y[key]
+            for field in ("m200_msun","r200_kpc","c200"):
+                if a[field]!=b[field]:
+                    raise ValueError("Tracer changed the halo")
+            row = dict(scenario=key[0],profile=key[1],stellar_offset_dex=key[2],
+                       concentration_offset_dex=key[3],original=a["status"],clipped=b["status"])
+            if "score_kms" in a and "score_kms" in b and min(a["side_difference_kms"],b["side_difference_kms"])>0:
+                row.update(shift_kms=b["score_kms"]-a["score_kms"],
+                           threshold_crossed=bool(a["clearance_kms"]*b["clearance_kms"]<0))
+                if key[1:]==("nfw",0.,0.):
+                    check = checks[key[0]]
+                    np.testing.assert_allclose([row["shift_kms"],b["clearance_kms"],b["side_difference_kms"]],
+                        [check["shift_kms"],check["clearance_kms"],check["side_difference_kms"]],
+                        rtol=1.e-10,atol=1.e-9)
+            rows.append(row)
+        summary = dict(rows=rows,clipped=alt)
+        for family in ("nfw","dc14"):
+            checks_for_family = (ref[family],alt[family],control)
+            item = summary[family] = dict(status="abstain")
+            if all(c["status"]=="preserved" for c in checks_for_family):
+                item.update(status="preserved",joint_strict_limit_kms=min(
+                    c["joint_strict_limit_kms"] for c in checks_for_family))
+        result[morph] = summary
+    return result

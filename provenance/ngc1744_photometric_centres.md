@@ -470,3 +470,25 @@ nominal NFW prescription at fixed gravity and cold circular motion.
 The separate halo, streaming and resolution checks still apply.
 No observed velocities enter the forecast. Existing tables lacking
 the clipped scalar columns require new forecasts before use.
+
+### Cross both H I tracer choices with the halo grid
+
+Read los_halo_tracers.json alongside los_halos.json. Keep the original
+decision rule for the full sample and the 0.03 and 0.05 dex selections.
+For each photometric scenario and representation, recompute the beam
+centroid for every NFW and DC14 prediction with clipped positive H I
+weights. Keep the stellar and gas gravity planes unchanged. Pair the
+results by scenario, profile, stellar offset and concentration offset.
+Check the nominal NFW score shift, clipped clearance and rotation sign
+statistic against the independent beam contrast calculation when both
+orientations are positive.
+
+Report a strict crossing only for positive orientations and opposite
+nonzero clearance signs. A tie, missing ray, failed rotation check or
+uncalibrated halo prevents a guarantee. For each family take the least
+of its two tracer limits and the two-tracer nominal QUMOND and NFW
+limit. This last requirement retains the nominal reference even for
+the DC14 comparison. A surviving limit applies to per-sample velocity
+errors strictly below it across this discrete grid. It gives no bound
+between grid points or under changes to the gravitational gas source.
+The calculation uses model velocities only.

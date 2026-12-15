@@ -50,8 +50,8 @@ def envelope(tables):
 
 
 def sweep(light,gas,output,beams,**physics):
-    from ngc1744_halo_transfer import audit
-    samples = {}
+    from ngc1744_halo_transfer import audit, cross_tracers
+    samples, clipped_samples = {}, {}
     output.mkdir()
     for name,(fill,sigma) in SETTINGS.items():
         root = output/name
@@ -61,8 +61,9 @@ def sweep(light,gas,output,beams,**physics):
             meta = json.loads((root/case/"source/sources.json").read_text())
             if (meta["fill"],meta["sky_sigma"],meta["ml"]) != (fill,sigma,physics["ml"]):
                 raise ValueError("Unexpected stellar calibration")
-        halos = {}
-        beam_comparison(gas,root,beams,halos=halos)
+        halos, clipped = {}, {}
+        beam_comparison(gas,root,beams,halos=halos,clipped_halos=clipped)
+        clipped_samples.update({(name+"/"+case,m):v for (case,m),v in clipped.items()})
         samples.update({(name+"/"+case,m):v for (case,m),v in halos.items()})
     match_report({name:output/name for name in SETTINGS},CASES,output)
     with (output/"ray_terms.csv").open(newline="") as stream:
@@ -83,6 +84,9 @@ def sweep(light,gas,output,beams,**physics):
     (output/"los_tracer.json").write_text(json.dumps(tracer,indent=2,allow_nan=False)+"\n")
     scalar = {k:empirical_tracer(cases,v,controls[k],tracer[k]) for k,v in {"full":full,**matched}.items()}
     (output/"los_empirical_tracer.json").write_text(json.dumps(scalar,indent=2,allow_nan=False)+"\n")
+    crossed = {k:cross_tracers(halo_tests[k],audit(clipped_samples,v),tracer[k])
+               for k,v in {"full":full,**matched}.items()}
+    (output/"los_halo_tracers.json").write_text(json.dumps(crossed,indent=2,allow_nan=False)+"\n")
     for file,count in (("bends_dex.csv",108),("opposite_m_s2.csv",18),("beam_changes.csv",108)):
         tables = {}
         for name in SETTINGS:

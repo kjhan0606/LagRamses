@@ -60,3 +60,26 @@ class HaloTransferTest(unittest.TestCase):
         self.report["c200"] *= 2.
         with self.assertRaises(AssertionError):
             self.samples()
+
+    def test_crossed_tracer_failure_despite_separate_passes(self):
+        from ngc1744_halo_transfer import cross_tracers
+        samples = self.samples()
+        for _,los in samples:
+            los[0],los[1] = 20.,-20.
+        report = dict(resolved=self.fit,circular=dict(rotation=dict(status="abstain")),scenarios=["s"])
+        def check():
+            return audit({("s","resolved"):samples},report)
+        base = check()
+        control = dict(resolved=dict(status="preserved",joint_strict_limit_kms=.3,
+                       rows=[dict(scenario="s",model="nfw",shift_kms=0.,clearance_kms=1.,
+                                  side_difference_kms=40.)]),circular=dict(status="no_oriented_score"))
+        self.assertEqual(cross_tracers(base,check(),control)["resolved"]["dc14"]["joint_strict_limit_kms"],.3)
+        samples[-1][1][0,2] += 5.
+        out = cross_tracers(base,check(),control)["resolved"]
+        self.assertTrue(out["rows"][-1]["threshold_crossed"])
+        self.assertEqual(out["dc14"],dict(status="abstain"))
+        self.assertEqual(out["nfw"]["status"],"preserved")
+        json.dumps(out,allow_nan=False)
+        samples[8][1][0,2] += .2
+        with self.assertRaises(AssertionError):
+            cross_tracers(base,check(),control)
