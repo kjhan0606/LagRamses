@@ -1,0 +1,2 @@
+z49 primordial stellar test, seven steps, three baryonic cases, noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1000000000
+zero dumps and backups, planned bytes=0 free_bytes=191921435705344

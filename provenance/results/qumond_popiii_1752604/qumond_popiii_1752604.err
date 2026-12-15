@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/gpfs/kjhan/RAR_QUMOND/runs/qumond_popiii_1752604/source/tests/check_qumond_cosmo_stellar.py", line 482, in <module>
+    print(json.dumps(audit(args.case,args.steps,args.model!="newtonian",zero=args.model=="qumond_zero",primordial=args.primordial,integrated=args.integrated),indent=2,allow_nan=False))
+                     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/gpfs/kjhan/RAR_QUMOND/runs/qumond_popiii_1752604/source/tests/check_qumond_cosmo_stellar.py", line 362, in audit
+    seconds, timing = durations(log,ref[:,1],times[1:],dt,scales,h,clock["frw_interval_gyr"])
+                      ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/gpfs/kjhan/RAR_QUMOND/runs/qumond_popiii_1752604/source/tests/qumond_thermal_clock.py", line 20, in durations
+    raise ValueError("Malformed thermal clock")
+ValueError: Malformed thermal clock
