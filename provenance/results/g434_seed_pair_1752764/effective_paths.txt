@@ -1,0 +1,2 @@
+/gpfs/kjhan/RAR_QUMOND/runs/g434_seed_pair_1752764/off/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_seed_pair_1752764/on/effective.nml
