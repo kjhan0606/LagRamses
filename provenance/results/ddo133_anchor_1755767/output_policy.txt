@@ -1,0 +1,2 @@
+Outer NFW continuation and ten-ring speed tolerances. No observed velocity data, dumps, or backups.
+free_bytes=192496139239424
