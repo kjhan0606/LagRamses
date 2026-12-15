@@ -54,6 +54,9 @@ def main():
     trace_summary = json.loads(trace_summary_path.read_text())
     if trace_summary.get("status") != "PRELIMINARY_Z0_LAGRANGIAN_TRACE_NO_TARGET_APPROVAL":
         raise ValueError("unexpected candidate trace status")
+    grid = trace_summary["parent_IC_grid"]
+    if grid not in ([256]*3, [512]*3):
+        raise ValueError("Unsupported parent lattice")
     groups = [int(item["group_id"]) for item in trace_summary["candidates"]]
     if not groups or len(set(groups)) != len(groups):
         raise ValueError("empty or duplicate trace candidates")
@@ -75,7 +78,7 @@ def main():
         count = len(p["mass"])
         if (abs(aexp - 1.0) > 1e-8 or abs(box - 1.0) > 1e-12
                 or abs(box_mpc_h - 25.0) > 1e-4 or abs(h - 0.6736) > 1e-4
-                or abs(omega_m - 0.315) > 1e-6 or count != 256**3):
+                or abs(omega_m - 0.315) > 1e-6 or count != grid[0]**3):
             raise ValueError("unexpected parent snapshot")
         xyz = np.column_stack([p[f"x_{axis}"][:] for axis in (1, 2, 3)]).astype(np.float64, copy=False)
         if not np.isfinite(xyz).all() or np.any(xyz < 0.0) or np.any(xyz >= 1.0):

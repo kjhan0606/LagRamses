@@ -9,6 +9,11 @@ import numpy as np
 
 def export(run):
     trace = json.loads((run / 'summary.json').read_text())
+    grid = trace["parent_IC_grid"]
+    if grid not in ([256]*3, [512]*3):
+        raise ValueError("Unsupported parent lattice")
+    n = grid[0]
+    dtype = np.uint16 if n == 512 else np.uint8
     checks = json.loads((run / 'center_sensitivity.json').read_text())
     centers = {g['group_id']: g['centers'] for g in checks['candidates']}
     rows = []
@@ -28,18 +33,21 @@ def export(run):
             ids3 = archive[f'g{gid}_r3_ids']
             cells = archive[f'g{gid}_r3_cell_xyz']
             expected = next(t for t in obj['traces'] if t['radius_multiple_R200c'] == 3)
-            if (not np.isin(ids2, ids3).all() or cells.dtype != np.uint8
+            if (not np.isin(ids2, ids3).all() or cells.dtype != dtype or np.any(cells >= n)
                     or cells.shape != (expected['union_particle_count'], 3)
                     or len(ids3) != len(cells) or len(np.unique(cells,axis=0)) != len(cells)):
                 raise ValueError(f'inconsistent particle/cell inventory for group {gid}')
+            if n == 512:
+                x,y,z = cells.astype(np.int64).T
+                np.testing.assert_array_equal(ids3, 1+x+n*(y+n*z))
             role = ''
             if admissible:
                 n_previous = sum(bool(row['point_file']) for row in rows)
                 if n_previous < 2:
                     role = f'points_g{gid}.txt'
-                    points = (cells.astype(float)+.5)/256.
+                    points = (cells.astype(float)+.5)/n
                     np.savetxt(run/role, points, fmt='%.12f')
-                    np.testing.assert_array_equal(np.floor(np.loadtxt(run/role)*256).astype(int), cells)
+                    np.testing.assert_array_equal(np.floor(np.loadtxt(run/role)*n).astype(int), cells)
             rows.append(dict(rank=obj['rank_by_M200c_proximity'], group_id=gid,
                              m200c_msun=obj['provisional_M200c_msun'], r200c_kpc=r200*1000,
                              n200c_equivalent=obj['equivalent_particles_inside_M200c'],

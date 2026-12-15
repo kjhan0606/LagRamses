@@ -17,7 +17,6 @@ from scipy.io import FortranFile
 from scipy.optimize import brentq
 
 
-N = 256
 MAX_CANDIDATES = 12
 RADIUS_MULTIPLIERS = (2.0, 3.0)
 
@@ -106,7 +105,21 @@ def main():
     map_audit = json.loads(map_audit_path.read_text())
     if parent_summary.get("status") != "PROVISIONAL_Z0_LCDM_200C_SCREENING_CATALOGUE":
         raise ValueError("unexpected M200c screening catalogue")
-    if map_audit.get("unique_lagrangian_cells") != N**3 or map_audit.get("duplicate_lagrangian_cells") != 0:
+    explicit = sys.argv[10:11] == ["--dwarf"]
+    N = 512 if explicit else 256
+    if explicit:
+        from hashlib import file_digest
+        if (map_audit.get("checked") != N**3 or map_audit.get("n") != N
+                or map_audit.get("formula") != "1+x+n*(y+n*z)"
+                or parent_summary.get("particle_count") != N**3
+                or parent_summary.get("id_source_sha256") != "d20c57735d36ddffd592c9de73692327046e21dfb9588b44d5773b84c5d8cba2"):
+            raise ValueError("Unverified 512 cubed lattice or wrong parent")
+        with map_path.open("rb") as stream:
+            if file_digest(stream, "sha256").hexdigest() != parent_summary["id_source_sha256"]:
+                raise ValueError("GRAFIC ID field does not match the parent")
+        if "init_part: idp set from genetIC ic_particle_ids" not in (snapshot.parents[1]/"run.log").read_text():
+            raise ValueError("Explicit IDs were not imported")
+    elif map_audit.get("unique_lagrangian_cells") != N**3 or map_audit.get("duplicate_lagrangian_cells") != 0:
         raise ValueError("upstream ID-to-IC-cell map failed its uniqueness audit")
 
     hop_rows = list(csv.DictReader(catalog_path.open(newline="")))
@@ -114,11 +127,11 @@ def main():
     if len(hop) != len(hop_rows):
         raise ValueError("duplicate HOP group IDs")
     m200_rows = list(csv.DictReader(m200_path.open(newline="")))
-    target_mass = float(parent_summary["ngc2403_reference_m200c_msun"])
+    target_mass = None if explicit else float(parent_summary["ngc2403_reference_m200c_msun"])
     reference = {"source": "conditional analytic NFW rotation-curve fit",
                  "comparison_m200c_msun": target_mass}
     ranked_ids = None
-    if sys.argv[10:11] == ["--shared-anchor"]:
+    if explicit or sys.argv[10:11] == ["--shared-anchor"]:
         reference, ranked_ids = shared_anchor_reference(Path(sys.argv[11]), sys.argv[12], parent_summary["parent_h0_km_s_mpc"])
         target_mass = reference["comparison_m200c_msun"]
     elif len(sys.argv) > 10:
@@ -164,6 +177,9 @@ def main():
         ids = np.asarray(particles["identity"][:], dtype=np.int64)
         if ids.min() != 1 or ids.max() != count:
             raise ValueError("parent IDs outside the verified map")
+        if explicit and (particles["identity"].dtype.kind not in "iu" or
+                         not np.all(np.bincount(ids, minlength=count+1)[1:] == 1)):
+            raise ValueError("Snapshot IDs do not form a complete permutation")
         if not np.array_equal(ids, row_ids):
             raise ValueError("HOP tag row order does not match the z=0 snapshot")
         expected_mass = 1.0 / count
@@ -177,8 +193,8 @@ def main():
             raise ValueError("invalid periodic parent coordinates")
 
     tags, tag_counts, ngroups = tag_catalog(tags_path, count)
-    cell_by_id = np.load(map_path, mmap_mode="r")
-    if cell_by_id.shape != (count, 3) or cell_by_id.dtype != np.uint8:
+    cell_by_id = None if explicit else np.load(map_path, mmap_mode="r")
+    if not explicit and (cell_by_id.shape != (count, 3) or cell_by_id.dtype != np.uint8):
         raise ValueError("unexpected ID-to-IC-cell map format")
     box_mpc = box_mpc_h / h
     particle_mass_msun = omega_m * (2.77536627e11 * h**2) * box_mpc**3 / count
@@ -239,7 +255,11 @@ def main():
         for multiple in RADIUS_MULTIPLIERS:
             inside = distance2 <= (multiple * r200_box) ** 2
             selected_ids = np.union1d(ids[inside], member_ids).astype(np.int64, copy=False)
-            cells = np.asarray(cell_by_id[selected_ids - 1], dtype=np.uint8)
+            if explicit:
+                from rar_dwarf_ids import decode
+                cells = np.column_stack(decode(selected_ids, N)).astype(np.uint16)
+            else:
+                cells = np.asarray(cell_by_id[selected_ids - 1], dtype=np.uint8)
             if len(np.unique(cells, axis=0)) != len(cells):
                 raise ValueError(f"duplicate initial cells in group {gid}, radius {multiple}R200c")
             points = (cells.astype(np.float64) + 0.5) / N
@@ -286,6 +306,12 @@ def main():
         "hop_groups_in_tag_file": ngroups,
         "saved_arrays": "candidate_traces.npz stores particle IDs and inferred initial-cell coordinates for each candidate and radius.",
     }
+    if explicit:
+        summary["parent_IC"] = str(map_path)
+        summary["trace_definition"] = summary["trace_definition"].split(";")[0] + "; explicit GRAFIC lattice IDs."
+        summary["limitations"][0] = summary["limitations"][0].replace("256^3", "512^3")
+        summary["limitations"][2] = "An ID permutation alone does not prove correct phase-space association."
+        summary["saved_arrays"] = "candidate_traces.npz contains one-based IDs and zero-based uint16 cell coordinates."
     (out / "summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
     print(json.dumps(summary, indent=2, allow_nan=False))
 
