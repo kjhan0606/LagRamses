@@ -37,6 +37,8 @@ for col,beam in enumerate(("robust","natural")):
     ax.set_xticks(np.arange(0,.81,.2),["0","0.2","0.4","0.6","0.8"])
     ax.set_xlabel(r"Coefficient error $\sigma$ (km s$^{-1}$)")
     ax.legend(frameon=False,ncol=2,loc="upper left",bbox_to_anchor=(.01,.89),handlelength=1.5,columnspacing=.75,handletextpad=.3)
+axes[0].get_xticklabels()[-1].set_horizontalalignment("right")
+axes[1].get_xticklabels()[0].set_horizontalalignment("left")
 axes[0].set_ylabel("Fraction reaching 90% recovery")
 fig.subplots_adjust(left=.089,right=.979,top=.985,bottom=.15)
 for ext in ("pdf","png"):
