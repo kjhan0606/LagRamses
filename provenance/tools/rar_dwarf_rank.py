@@ -20,7 +20,7 @@ def write(path, rows, names=None):
         w.writerows(rows)
 
 
-def anchors(root):
+def anchors(root, include_47=False):
     groups = defaultdict(dict)
     for r in read(root/"rar_zoom_mass_selection_20261203/photometric_mass_budget.csv"):
         if r["galaxy"] in ("DDO154","DDO52"):
@@ -28,12 +28,16 @@ def anchors(root):
     for r in read(root/"ddo133_parent_screen_1755010/products/scenarios.csv"):
         groups["DDO133",r["light"]+"_"+r["ml"]][float(r["ds"]),float(r["dc"])] = float(r["m200c_msun"])
     assert len(groups)==11
+    if include_47:
+        for r in read(root/"ddo47_parent_1756650/products/scenarios.csv"):
+            groups["DDO47","ml"+r["ml"]][float(r["ds"]),float(r["dc"])] = float(r["m200c"])
+        assert len(groups)==14
     for key, grid in groups.items():
         assert set(grid)==set(product((-.15,0.,.15),(-.11,0.,.11)))
         yield key, (min(grid.values()),grid[0.,0.],max(grid.values()))
 
 
-def rank(root, out, previous=None):
+def rank(root, out, previous=None, include_47=False):
     meta = json.loads((out/"summary.json").read_text())
     catalogue = {int(r["group_id"]):r for r in read(out/"candidate_m200c.csv")}
     if previous:
@@ -46,7 +50,7 @@ def rank(root, out, previous=None):
     selections = defaultdict(dict)
     ranges, overlap, short = [], [], []
     fields = ["galaxy","rank","group_id","parent_m200c_msun","min_nominal_target_msun","max_nominal_target_msun"]
-    for (gal,anchor),(lo,mid,hi) in anchors(root):
+    for (gal,anchor),(lo,mid,hi) in anchors(root, include_47):
         key = gal+"_"+anchor
         for floor in (100,500):
             pool = {}

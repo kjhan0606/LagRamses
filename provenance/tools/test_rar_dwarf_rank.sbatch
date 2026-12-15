@@ -17,7 +17,7 @@ cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/test_rar_dwarf_rank.sbatch
 mkdir "$root"
 cd "$root"
 trap 'touch FAILED' ERR
-git -C "$repo" archive "$rev" provenance/tools/{test_rar_dwarf_rank,rar_dwarf_rank,lcdm_z0_candidate_lagrangian_trace}.py provenance/results/ddo133_parent_screen_1755010/products/scenarios.csv provenance/results/rar_zoom_mass_selection_20261203/photometric_mass_budget.csv | tar -xf -
+git -C "$repo" archive "$rev" provenance/tools/{test_rar_dwarf_rank,rar_dwarf_rank,lcdm_z0_candidate_lagrangian_trace}.py provenance/results/{ddo133_parent_screen_1755010,ddo47_parent_1756650}/products/scenarios.csv provenance/results/rar_zoom_mass_selection_20261203/photometric_mass_budget.csv | tar -xf -
 echo "$rev" > revision.txt
 cp "$0" job.sbatch
 export OPENBLAS_NUM_THREADS=1

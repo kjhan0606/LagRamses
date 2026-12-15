@@ -20,11 +20,11 @@ with tempfile.TemporaryDirectory(dir=".") as tmp:
         copy[field] = 499
         catalogue.append(copy)
     write(out/"candidate_m200c.csv",catalogue[::-1])
-    rank(root,out)
+    rank(root,out,include_47=True)
     path = out/"shortlist.csv"
     short = read(path)
     keys = sorted(set(row["galaxy"] for row in short))
-    assert len(keys)==12 and "DDO52" in keys and not {"DDO154","DDO133"}.intersection(keys)
+    assert len(keys)==15 and "DDO52" in keys and not {"DDO154","DDO133","DDO47"}.intersection(keys)
     for key in keys:
         ref, ordered = shared_anchor_reference(path,key,67.36)
         available = [r for r in read(out/"ranges.csv") if int(r["floor"])==500 and
@@ -35,5 +35,5 @@ with tempfile.TemporaryDirectory(dir=".") as tmp:
         def score(r):
             return max(abs(math.log10(r["m200c_msun"]/m)) for m in nominal), r["group_id"]
         assert ordered==[r["group_id"] for r in sorted(allowed,key=score)[:12]]
-    print("Validated all 11 individual rankings and the DDO52 common ranking against independent minimax scores")
+    print("Validated all 14 individual rankings and the DDO52 common ranking against independent minimax scores")
     print("Synthetic mass grid only. No selected simulation IDs.")
