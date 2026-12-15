@@ -51,7 +51,10 @@ def spectra(k,h,W,r,t,f):
     profiles_in=np.exp(-(v-speed[:,None])**2/128)/(8*np.sqrt(2*np.pi))
     mix=W@profiles_in
     # Verify spectral centroid against a separate brightness-weighted average.
-    np.testing.assert_allclose((mix@v)/mix.sum(1),W@speed,rtol=0,atol=1e-6)
+    widths=-np.diff(np.asarray(meta["edges_kms"])[19:85])
+    if widths.shape!=v.shape or min(widths)<=0:
+        raise ValueError("Invalid optical velocity widths")
+    np.testing.assert_allclose((mix@(widths*v))/(mix@widths),W@speed,rtol=0,atol=1e-6)
     return mix.reshape(6,256,-1)*f[...,None]
 
 def classify(ref,test):
