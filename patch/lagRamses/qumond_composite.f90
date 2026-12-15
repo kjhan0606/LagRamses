@@ -2,11 +2,28 @@
 ! composite_solve reports its residual; hierarchy force publication is separate.
 module qumond_composite
   use amr_commons
+#if defined(USE_FFTW) && (NPRE == 8)
+#define QH_BASE_FFT
+  use, intrinsic :: iso_c_binding
+#endif
   use, intrinsic :: iso_fortran_env, only: int64
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
 #include "amr_index.h"
   implicit none
   private
+#ifdef QH_BASE_FFT
+  include 'fftw3.f03'
+#endif
+  ! A local workspace is owned by one linear solve, never by the AMR hierarchy.
+  type base_inverse_t
+     logical :: enabled=.false.
+#ifdef QH_BASE_FFT
+     type(c_ptr) :: forward=c_null_ptr,backward=c_null_ptr
+     integer,allocatable :: parent(:,:)
+     real(dp),allocatable :: cube(:,:,:),green(:,:,:),lap(:)
+     complex(c_double_complex),allocatable :: spectrum(:,:,:)
+#endif
+  end type
   public :: composite_mesh_t, composite_native_build, composite_apply, composite_phantom
   public :: composite_slopes, composite_face_gradient, composite_solve
   type composite_mesh_t
@@ -273,11 +290,116 @@ contains
     ierr=0
   end subroutine
 
+#ifdef QH_BASE_FFT
+  subroutine init_base_inverse(mesh,pc,ierr)
+    type(composite_mesh_t),intent(in)::mesh
+    type(base_inverse_t),intent(inout)::pc
+    integer,intent(out)::ierr
+    integer::i,j,k,n,lev,idx(3),stat
+    real(dp)::dx
+    real(dp),allocatable::wave(:)
+    ierr=5
+    if(.not.allocated(mesh%center).or..not.allocated(mesh%level))return
+    if(mesh%box<=0d0.or..not.ieee_is_finite(mesh%box))return
+    lev=minval(mesh%level)
+    ! The leaf count uses default integers and must cover the coarsest cube.
+    if(lev<1.or.lev>(bit_size(mesh%n)-2)/3)return
+    n=2**lev
+    if(n**3>mesh%n)return
+    dx=mesh%box/n
+    allocate(pc%cube(0:n-1,0:n-1,0:n-1),pc%green(0:n/2,0:n-1,0:n-1), &
+         pc%spectrum(0:n/2,0:n-1,0:n-1),pc%parent(3,mesh%n),pc%lap(mesh%n),wave(0:n-1),stat=stat)
+    if(stat/=0)return
+    pc%cube=0d0
+    do i=1,mesh%n
+       idx=floor(mesh%center(:,i)/dx)
+       if(any(idx<0).or.any(idx>=n))return
+       pc%parent(:,i)=idx
+       pc%cube(idx(1),idx(2),idx(3))=pc%cube(idx(1),idx(2),idx(3))+mesh%volume(i)/dx**3
+    enddo
+    if(maxval(abs(pc%cube-1d0))>1d-10)return
+    do i=0,n-1
+       wave(i)=4d0*(sin(acos(-1d0)*i/n)/dx)**2
+    enddo
+    ! FFTW has unnormalised transforms. The operator in Arnoldi is -L.
+    pc%green=0d0
+    do k=0,n-1
+       do j=0,n-1
+          do i=0,n/2
+             if(i+j+k/=0)pc%green(i,j,k)=1d0/((wave(i)+wave(j)+wave(k))*real(n,dp)**3)
+          enddo
+       enddo
+    enddo
+    pc%forward=fftw_plan_dft_r2c_3d(n,n,n,pc%cube,pc%spectrum,FFTW_ESTIMATE)
+    if(.not.c_associated(pc%forward))return
+    pc%backward=fftw_plan_dft_c2r_3d(n,n,n,pc%spectrum,pc%cube,FFTW_ESTIMATE)
+    if(.not.c_associated(pc%backward))return
+    ierr=0
+  end subroutine
+
+  subroutine base_correction(mesh,pc,diagonal,v,z,ierr)
+    type(composite_mesh_t),intent(in)::mesh
+    type(base_inverse_t),intent(inout)::pc
+    real(dp),intent(in)::diagonal(:),v(:)
+    real(dp),intent(out)::z(:)
+    integer,intent(out)::ierr
+    integer::n,i,idx(3),nb(3)
+    real(dp)::dx,t(3),a(3)
+    n=size(pc%cube,1);dx=mesh%box/n
+    pc%cube=0d0
+    do i=1,mesh%n
+       idx=pc%parent(:,i)
+       pc%cube(idx(1),idx(2),idx(3))=pc%cube(idx(1),idx(2),idx(3))+v(i)*mesh%volume(i)
+    enddo
+    pc%cube=pc%cube/dx**3
+    call fftw_execute_dft_r2c(pc%forward,pc%cube,pc%spectrum)
+    pc%spectrum=pc%spectrum*pc%green
+    call fftw_execute_dft_c2r(pc%backward,pc%spectrum,pc%cube)
+    ! Interpolate between periodic base-cell centres, including across seams.
+    do i=1,mesh%n
+       idx=pc%parent(:,i)
+       if(mesh%width(i)==dx)then
+          z(i)=pc%cube(idx(1),idx(2),idx(3))
+       else
+          t=mesh%center(:,i)/dx-real(idx,dp)-0.5d0
+          nb=modulo(idx+merge(1,-1,t>=0d0),n)
+          t=abs(t);a=1d0-t
+          associate(p=>pc%cube,x=>idx(1),y=>idx(2),k=>idx(3),xx=>nb(1),yy=>nb(2),kk=>nb(3))
+            z(i)=a(3)*(a(2)*(a(1)*p(x,y,k)+t(1)*p(xx,y,k))+t(2)*(a(1)*p(x,yy,k)+t(1)*p(xx,yy,k))) &
+                +t(3)*(a(2)*(a(1)*p(x,y,kk)+t(1)*p(xx,y,kk))+t(2)*(a(1)*p(x,yy,kk)+t(1)*p(xx,yy,kk)))
+          end associate
+       endif
+    enddo
+    ! One fixed damped Jacobi correction for v-(-L)z on the actual leaf mesh.
+    call composite_apply(mesh,z,pc%lap,ierr)
+    if(ierr/=0)return
+    z=z+(2d0/3d0)*(v+pc%lap)/diagonal
+  end subroutine
+#endif
+
+  subroutine composite_solve(mesh,rhs,x,rtol,maxiter,restart,iterations,relative_residual,ierr,fft_base)
+    type(composite_mesh_t),intent(in)::mesh
+    real(dp),intent(in)::rhs(:),rtol
+    real(dp),intent(inout)::x(:)
+    integer,intent(in)::maxiter,restart
+    integer,intent(out)::iterations,ierr
+    real(dp),intent(out)::relative_residual
+    logical,optional,intent(in)::fft_base
+    type(base_inverse_t)::pc
+    if(present(fft_base))pc%enabled=fft_base
+    call solve_gmres(mesh,rhs,x,rtol,maxiter,restart,iterations,relative_residual,ierr,pc)
+#ifdef QH_BASE_FFT
+    if(c_associated(pc%forward))call fftw_destroy_plan(pc%forward)
+    if(c_associated(pc%backward))call fftw_destroy_plan(pc%backward)
+#endif
+  end subroutine
+
   ! Restarted right-preconditioned GMRES for L phi = rhs on the
-  ! volume-weighted zero-mean space. The preconditioner divides by the fixed
-  ! two-point face diagonal and projects out the volume-weighted mean.
+  ! volume-weighted zero-mean space. Both fixed right preconditioners
+  ! leave the face operator, source compatibility and true residual intact.
   ! Success requires the independently recomputed, unpreconditioned residual.
-  subroutine composite_solve(mesh,rhs,x,rtol,maxiter,restart,iterations,relative_residual,ierr)
+  subroutine solve_gmres(mesh,rhs,x,rtol,maxiter,restart,iterations,relative_residual,ierr,pc)
+    type(base_inverse_t),intent(inout)::pc
     type(composite_mesh_t),intent(in)::mesh
     real(dp),intent(in)::rhs(:),rtol
     real(dp),intent(inout)::x(:)
@@ -313,6 +435,16 @@ contains
     enddo
     diagonal=diagonal/mesh%volume
     if(any(diagonal<=0d0).or..not.all(ieee_is_finite(diagonal)))return
+    if(pc%enabled)then
+#ifdef QH_BASE_FFT
+       call init_base_inverse(mesh,pc,status)
+       if(status/=0)then
+          ierr=5;return
+       endif
+#else
+       ierr=5;return
+#endif
+    endif
     call project(x)
     call composite_apply(mesh,x,w,status)
     if(status/=0)return
@@ -333,7 +465,8 @@ contains
        h=0d0;g=0d0;g(1)=beta;v(:,1)=r/beta;k=0
        do j=1,min(m,maxiter-iterations)
           ! Reuse the residual vector after seeding the Arnoldi basis.
-          r=v(:,j)/diagonal;call project(r)
+          call precondition(v(:,j),r,status)
+          if(status/=0)return
           call composite_apply(mesh,r,w,status)
           if(status/=0)return
           w=-w;call project(w)
@@ -369,7 +502,9 @@ contains
        enddo
        ! A fixed linear preconditioner commutes with forming the weighted sum.
        ! Apply it once here to avoid retaining a second Krylov basis.
-       r=matmul(v(:,1:k),y(1:k))/diagonal;call project(r)
+       w=matmul(v(:,1:k),y(1:k))
+       call precondition(w,r,status)
+       if(status/=0)return
        x=x+r;call project(x)
        if(.not.all(ieee_is_finite(x)))return
        call composite_apply(mesh,x,w,status)
@@ -377,6 +512,23 @@ contains
        r=b+w
     enddo
   contains
+    subroutine precondition(input,output,info)
+      real(dp),intent(in)::input(:)
+      real(dp),intent(out)::output(:)
+      integer,intent(out)::info
+      info=0
+#ifdef QH_BASE_FFT
+      if(pc%enabled)then
+         call base_correction(mesh,pc,diagonal,input,output,info)
+         if(info/=0)return
+      else
+         output=input/diagonal
+      endif
+#else
+      output=input/diagonal
+#endif
+      call project(output)
+    end subroutine
     subroutine project(q)
       real(dp),intent(inout)::q(:)
       q=q-sum(q*mesh%volume)/volume_sum
@@ -385,6 +537,6 @@ contains
       real(dp),intent(in)::q(:)
       norm=sqrt(sum(mesh%volume*q*q))
     end function
-  end subroutine composite_solve
+  end subroutine solve_gmres
 
 end module qumond_composite

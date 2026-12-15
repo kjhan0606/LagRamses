@@ -40,8 +40,15 @@ contains
     integer,intent(out) :: iterations(2)
     real(dp),allocatable :: rhs(:)
     real(dp) :: volume,scale_l,scale_t,scale_d,scale_v,scale_nH,scale_T2
-    integer :: ierr
+    integer :: ierr,env_status
+    logical :: fft_base
+    character(len=8) :: flag
 
+    call get_environment_variable('RAR_QUMOND_FFT_PRECOND',flag,status=env_status)
+    if(env_status==1)flag='0'
+    if(env_status/=0.and.env_status/=1)call fail('cannot read RAR_QUMOND_FFT_PRECOND')
+    if(flag/='0'.and.flag/='1')call fail('RAR_QUMOND_FFT_PRECOND must be 0 or 1')
+    fft_base=flag=='1'
     fourpi=cosmo_poisson_fourpi(aexp,1d0)
     if(.not.ieee_is_finite(fourpi).or.fourpi<=0d0)call fail('invalid Poisson coefficient')
     volume=sum(mesh%volume)
@@ -52,9 +59,11 @@ contains
     ! contrast. Remove the remaining constant at the RHS scale, just
     ! as for the combined source below. Keep the solver checks intact.
     rhs=rhs-sum(rhs*mesh%volume)/volume
-    call composite_solve(mesh,rhs,pn,1d-9,1200,40,iterations(1),residual(1),ierr)
+    call composite_solve(mesh,rhs,pn,1d-9,1200,40,iterations(1),residual(1),ierr,fft_base)
+    if(ierr==5)call fail('FFT preconditioner unavailable or invalid base geometry')
     if(ierr/=0)call fail('Newtonian solve did not converge')
 
+    if(fft_base.and.iterations(1)>0)write(*,*) 'RAR_QUMOND_FFT_PRECOND_V1',mesh%n,iterations(1)
     if(.not.use_mond)then
        a0=0d0;external=0d0;phantom=0d0;balance=0d0
        pq=pn;iterations(2)=0;residual(2)=residual(1)
@@ -71,7 +80,8 @@ contains
     rhs=rhs+fourpi*phantom
     rhs=rhs-sum(rhs*mesh%volume)/volume
     if(.not.have_q_guess)pq=pn
-    call composite_solve(mesh,rhs,pq,1d-9,1200,40,iterations(2),residual(2),ierr)
+    call composite_solve(mesh,rhs,pq,1d-9,1200,40,iterations(2),residual(2),ierr,fft_base)
+    if(ierr==5)call fail('FFT preconditioner unavailable or invalid base geometry')
     if(ierr/=0)call fail('QUMOND solve did not converge')
   end subroutine qumond_fixed_epoch_fields
 

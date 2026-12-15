@@ -26,10 +26,20 @@ program test_qumond_fixed_epoch
      if(option/='4'.or.command_argument_count()/=1)error stop 'optional argument 4 doubles the three-level mesh'
      publication_base=4
   endif
+#if defined(USE_FFTW) && (NPRE == 8)
+  call populate_octree(3,1,.false.,.true.)
+  call composite_native_build(mesh,status)
+  if(status/=0.or.mesh%n/=512)error stop 'uniform preconditioner fixture'
+  call check_preconditioner(mesh,.true.)
+  call release_octree()
+#endif
   do base=3,4
      call populate_octree(base,1,.false.)
      call composite_native_build(mesh,status)
      if(status/=0)error stop 'native octree geometry'
+#if defined(USE_FFTW) && (NPRE == 8)
+     call check_preconditioner(mesh,.false.)
+#endif
      do epoch=1,size(epochs)
         call measure(mesh,epochs(epoch),errors)
         if(base==4)then
@@ -50,6 +60,9 @@ program test_qumond_fixed_epoch
      if(status/=0)error stop 'three-level native geometry'
      if(any([size(mesh%left),size(mesh%right),size(mesh%axis),size(mesh%area),size(mesh%distance)]/=mesh%nface)) &
           error stop 'face arrays must match the assembled subface count'
+#if defined(USE_FFTW) && (NPRE == 8)
+     call check_preconditioner(mesh,.false.)
+#endif
      call check_publication(mesh)
      print '(a)','PASS three-level frozen publication'
   else if(command_argument_count()>0)then
@@ -57,6 +70,50 @@ program test_qumond_fixed_epoch
   endif
   print '(a)','PASS fixed-epoch QUMOND interface regression'
 contains
+#if defined(USE_FFTW) && (NPRE == 8)
+  subroutine check_preconditioner(m,uniform)
+    type(composite_mesh_t),intent(in)::m
+    logical,intent(in)::uniform
+    real(dp)::p(m%n),rhs(m%n),x(m%n),ref(m%n),w(m%n),grad(3,m%n),other(3,m%n)
+    real(dp)::k,res,diff,rel
+    integer::it,baseline,err
+    k=2d0*acos(-1d0)/m%box
+    p=sin(k*(m%center(1,:)+2*m%center(3,:)))+0.25d0*cos(3*k*m%center(2,:))
+    p=p-sum(m%volume*p)/sum(m%volume)
+    call composite_apply(m,p,rhs,err)
+    if(err/=0)error stop 'manufactured right hand side'
+    ref=0d0
+    call composite_solve(m,rhs,ref,1d-10,1200,40,baseline,res,err)
+    if(err/=0.or.res>1d-10)error stop 'Jacobi reference'
+    x=0d0
+    call composite_solve(m,rhs,x,1d-10,1200,40,it,res,err,.true.)
+    if(err/=0.or.res>1d-10)error stop 'FFT preconditioner solve'
+    if(uniform.and.it/=1)error stop 'FFT must invert the uniform periodic operator in one step'
+    call composite_apply(m,x,w,err)
+    if(err/=0)error stop 'independent residual'
+    rel=sqrt(sum(m%volume*(w-rhs)**2)/sum(m%volume*rhs**2))
+    if(.not.ieee_is_finite(rel).or.rel>1.01d-10)error stop 'unpreconditioned residual'
+    if(abs(sum(x*m%volume))>1d-12*sum(m%volume))error stop 'constant mode'
+    if(maxval(abs(x-p))>1d-7)error stop 'manufactured solution'
+    call composite_slopes(m,x,grad,err)
+    if(err/=0)error stop 'FFT gradient'
+    call composite_slopes(m,ref,other,err)
+    if(err/=0)error stop 'Jacobi gradient'
+    diff=maxval(abs(grad-other))/maxval(abs(other))
+    if(.not.ieee_is_finite(diff).or.diff>1d-7)error stop 'force comparison'
+    print '(a,3i9,2es17.8)','BASE_FFT_COMPARE leaves, Jacobi, FFT, residual, relative force ',m%n,baseline,it,rel,diff
+    x=0d0
+    call composite_solve(m,rhs+1d0,x,1d-9,100,10,it,res,err,.true.)
+    if(err/=4.or.it/=0)error stop 'FFT cannot hide incompatible periodic source'
+    call composite_solve(m,0d0*rhs,x,1d-9,100,10,it,res,err,.true.)
+    if(err/=0.or.it/=0.or.any(x/=0d0))error stop 'FFT zero source'
+    if(.not.uniform)then
+       call composite_solve(m,rhs,x,1d-12,1,1,it,res,err,.true.)
+       if(err/=2.or.it/=1)error stop 'premature FFT convergence'
+    endif
+  end subroutine
+#endif
+
   subroutine release_octree()
     integer :: lev
     do lev=1,nlevelmax
@@ -65,9 +122,10 @@ contains
     deallocate(active,xg,son)
   end subroutine
 
-  subroutine populate_octree(level,extra_levels,unbalanced)
+  subroutine populate_octree(level,extra_levels,unbalanced,uniform)
     integer,intent(in) :: level,extra_levels
     logical,intent(in) :: unbalanced
+    logical,optional,intent(in) :: uniform
     integer :: capacity,lev,g,grid,child,cell,d,next_grid
     real(dp) :: position(3)
     levelmin=level;nlevelmax=level+extra_levels
@@ -80,6 +138,9 @@ contains
     enddo
     active(1)%igrid(1)=1;active(1)%ngrid=1
     do lev=1,nlevelmax-1
+       if(present(uniform))then
+          if(uniform.and.lev==levelmin)exit
+       endif
        do g=1,active(lev)%ngrid
           grid=active(lev)%igrid(g)
           do child=1,8
