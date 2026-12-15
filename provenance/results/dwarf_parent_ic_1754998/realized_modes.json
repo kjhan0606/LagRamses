@@ -1,0 +1,226 @@
+{
+  "white_noise": {
+    "shared": {
+      "through_n_over_8": {
+        "full_mode_count": 137064,
+        "coherence": 1.0000000000000002,
+        "power_ratio": 1.0000000000000007,
+        "relative_l2": 7.626434222487487e-16
+      },
+      "through_n_over_4": {
+        "full_mode_count": 960852,
+        "coherence": 0.9999999999999999,
+        "power_ratio": 1.0000000000000007,
+        "relative_l2": 7.659736480255035e-16
+      },
+      "remaining_interior_cube": {
+        "full_mode_count": 15483458,
+        "coherence": 1.0,
+        "power_ratio": 1.0000000000000009,
+        "relative_l2": 7.804226781386987e-16
+      }
+    },
+    "new_band_mean_power": 1.0000664901115648,
+    "fine_range": [
+      -5.932999942910629,
+      5.887940644440138
+    ],
+    "passed": true
+  },
+  "ic_deltab": {
+    "shared": {
+      "through_n_over_8": {
+        "full_mode_count": 137064,
+        "coherence": 0.9999999999999999,
+        "power_ratio": 1.000000000004639,
+        "relative_l2": 3.759816224123065e-09
+      },
+      "through_n_over_4": {
+        "full_mode_count": 960852,
+        "coherence": 1.0000000000000004,
+        "power_ratio": 1.0000000000494496,
+        "relative_l2": 1.4252072243278072e-08
+      },
+      "remaining_interior_cube": {
+        "full_mode_count": 15483458,
+        "coherence": 0.9999999999999989,
+        "power_ratio": 1.0000000000239664,
+        "relative_l2": 4.414616439538819e-08
+      }
+    },
+    "new_band_mean_power": 7.768572851177583e-11,
+    "fine_range": [
+      -1.0478065013885498,
+      1.0566332340240479
+    ],
+    "passed": true
+  },
+  "ic_poscx": {
+    "shared": {
+      "through_n_over_8": {
+        "full_mode_count": 137064,
+        "coherence": 1.0000000000000007,
+        "power_ratio": 1.0000000000151845,
+        "relative_l2": 2.441832961219319e-09
+      },
+      "through_n_over_4": {
+        "full_mode_count": 960852,
+        "coherence": 0.9999999999999941,
+        "power_ratio": 1.0000000002143832,
+        "relative_l2": 9.982294718509034e-08
+      },
+      "remaining_interior_cube": {
+        "full_mode_count": 15483458,
+        "coherence": 0.9999999999997751,
+        "power_ratio": 1.0000000003021754,
+        "relative_l2": 6.707677920711206e-07
+      }
+    },
+    "new_band_mean_power": 9.173242174060389e-15,
+    "fine_range": [
+      -0.22053711116313934,
+      0.23082852363586426
+    ],
+    "passed": true
+  },
+  "ic_poscy": {
+    "shared": {
+      "through_n_over_8": {
+        "full_mode_count": 137064,
+        "coherence": 1.0000000000000009,
+        "power_ratio": 0.9999999999799765,
+        "relative_l2": 2.4535162796169657e-09
+      },
+      "through_n_over_4": {
+        "full_mode_count": 960852,
+        "coherence": 0.9999999999999947,
+        "power_ratio": 0.9999999997463772,
+        "relative_l2": 1.1291728757417087e-07
+      },
+      "remaining_interior_cube": {
+        "full_mode_count": 15483458,
+        "coherence": 0.9999999999997135,
+        "power_ratio": 0.9999999999401297,
+        "relative_l2": 7.587378151658894e-07
+      }
+    },
+    "new_band_mean_power": 9.171147945989058e-15,
+    "fine_range": [
+      -0.2173183262348175,
+      0.242562398314476
+    ],
+    "passed": true
+  },
+  "ic_poscz": {
+    "shared": {
+      "through_n_over_8": {
+        "full_mode_count": 137064,
+        "coherence": 0.9999999999999987,
+        "power_ratio": 1.0000000000567033,
+        "relative_l2": 2.4493722487740498e-09
+      },
+      "through_n_over_4": {
+        "full_mode_count": 960852,
+        "coherence": 0.999999999999993,
+        "power_ratio": 1.0000000001811695,
+        "relative_l2": 1.226812342213854e-07
+      },
+      "remaining_interior_cube": {
+        "full_mode_count": 15483458,
+        "coherence": 0.9999999999996603,
+        "power_ratio": 0.9999999995861087,
+        "relative_l2": 8.256627079782991e-07
+      }
+    },
+    "new_band_mean_power": 9.162596120556387e-15,
+    "fine_range": [
+      -0.2549770474433899,
+      0.22798557579517365
+    ],
+    "passed": true
+  },
+  "ic_velcx": {
+    "shared": {
+      "through_n_over_8": {
+        "full_mode_count": 137064,
+        "coherence": 0.9999999999999998,
+        "power_ratio": 0.999999999987472,
+        "relative_l2": 2.432880850109845e-09
+      },
+      "through_n_over_4": {
+        "full_mode_count": 960852,
+        "coherence": 0.9999999999999954,
+        "power_ratio": 1.0000000000880083,
+        "relative_l2": 9.941007882594162e-08
+      },
+      "remaining_interior_cube": {
+        "full_mode_count": 15483458,
+        "coherence": 0.9999999999997762,
+        "power_ratio": 1.0000000000015368,
+        "relative_l2": 6.690141507043011e-07
+      }
+    },
+    "new_band_mean_power": 1.4149779955175893e-09,
+    "fine_range": [
+      -86.6683578491211,
+      90.71290588378906
+    ],
+    "passed": true
+  },
+  "ic_velcy": {
+    "shared": {
+      "through_n_over_8": {
+        "full_mode_count": 137064,
+        "coherence": 0.9999999999999987,
+        "power_ratio": 1.0000000000038614,
+        "relative_l2": 2.4161738383273454e-09
+      },
+      "through_n_over_4": {
+        "full_mode_count": 960852,
+        "coherence": 0.9999999999999934,
+        "power_ratio": 1.0000000000255969,
+        "relative_l2": 1.1180178300805087e-07
+      },
+      "remaining_interior_cube": {
+        "full_mode_count": 15483458,
+        "coherence": 0.9999999999997178,
+        "power_ratio": 0.9999999991641859,
+        "relative_l2": 7.514337667365963e-07
+      }
+    },
+    "new_band_mean_power": 1.4146550438363685e-09,
+    "fine_range": [
+      -85.40374755859375,
+      95.32434844970703
+    ],
+    "passed": true
+  },
+  "ic_velcz": {
+    "shared": {
+      "through_n_over_8": {
+        "full_mode_count": 137064,
+        "coherence": 1.0000000000000004,
+        "power_ratio": 1.0000000000255367,
+        "relative_l2": 2.4121277505375637e-09
+      },
+      "through_n_over_4": {
+        "full_mode_count": 960852,
+        "coherence": 0.9999999999999918,
+        "power_ratio": 1.0000000001556975,
+        "relative_l2": 1.2100059963971434e-07
+      },
+      "remaining_interior_cube": {
+        "full_mode_count": 15483458,
+        "coherence": 0.9999999999996682,
+        "power_ratio": 0.9999999993457295,
+        "relative_l2": 8.149694076205126e-07
+      }
+    },
+    "new_band_mean_power": 1.4133376223343e-09,
+    "fine_range": [
+      -100.20342254638672,
+      89.59628295898438
+    ],
+    "passed": true
+  }
+}

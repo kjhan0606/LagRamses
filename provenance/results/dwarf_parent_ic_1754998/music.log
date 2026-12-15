@@ -1,0 +1,92 @@
+
+    __    __     __  __     ______     __     ______      
+   /\ "-./  \   /\ \/\ \   /\  ___\   /\ \   /\  ___\  
+   \ \ \-./\ \  \ \ \_\ \  \ \___  \  \ \ \  \ \ \____ 
+    \ \_\ \ \_\  \ \_____\  \/\_____\  \ \_\  \ \_____\ 
+     \/_/  \/_/   \/_____/   \/_____/   \/_/   \/_____/ 
+
+                            this is music! version 1.53
+
+ - Version built from git rev.: N/A, tag: N/A, branch: N/A
+ - Version was compiled for double precision.
+
+
+ - Opening log file '/gpfs/kjhan/RAR_QUMOND/initial_conditions/dmo_parent_z49_n512_1754998/effective.conf_log.txt'.
+ - Using k-space sampled transfer functions...
+ - Selecting transfer function plug-in 'camb_file'...
+ - Reading tabulated transfer function data from file 
+    '/gpfs/kjhan/RAR_QUMOND/initial_conditions/dmo_parent_z49_n512_1754998/transfer.dat'
+ - CAUTION: make sure that this transfer function 
+	 has been output for z=49.000000!
+ - Read CAMB transfer function table with 222 rows
+ - starting at a=0.02
+ - DMO velocity growth-factor scale=1
+ - Selecting region generator plug-in 'box'...
+ - Selecting random number generator plug-in 'MUSIC'...
+-------------------------------------------------------------
+ - Grid structure:
+     Level   9 :   offset = (    0,     0,     0)
+                     size = (  512,   512,   512)
+-------------------------------------------------------------
+ - Finest level :
+                   extent =  25000 x 25000 x 25000 h-3 kpc**3
+                 mtotgrid =  1.36592e+15 h-1 M_o
+            particle mass =  1.01769e+07 h-1 M_o
+                       dx =  48.8281 h-1 kpc
+-------------------------------------------------------------
+ - Selecting output plug-in 'grafic2'...
+=============================================================
+   GENERATING WHITE NOISE
+-------------------------------------------------------------
+ - Found 0 density constraint(s) to be obeyed.
+ - Generating random numbers (2) with seed 20261103
+ - Generating random numbers w/ sample cube size of 32
+ - Generating random numbers w/ sample cube size of 32
+ - Generating a constrained random number set with seed 20261104
+    using coarse mode replacement...
+ - rng-ctor-profile nx=512  init=0.000s  fill_sub=4.406s  alloc_f=0.005s  copy_f=0.199s  alloc_c=0.002s  copy_c=0.573s  fft_fwd=4.077s  kembed=0.104s  fft_inv=3.767s  writeback=0.167s  free=0.003s
+=============================================================
+   COMPUTING DARK MATTER DISPLACEMENTS
+-------------------------------------------------------------
+ - Using k-space transfer function kernel.
+ - Performing noise convolution on level   9
+   - Performing density convolution... (512, 512, 512)
+ - Density calculation took 11.5954s with 1 threads.
+ - density-profile per-level (s): L     pre       conv      interp    post
+ - density-profile  L=  9    0.0000   11.3428    0.0000    0.2481
+ - density-profile  SUM      0.0000   11.3428    0.0000    0.2481 tail=0.0000
+ - density-profile  total=11.595s  rank-0 serial=0.248s (2.1%)  SPMD=11.343s (97.8%)  unaccounted=0.004s
+ - density-profile sub-phase (s): L  pre_alloc  pre_load  post_addp post_copy
+ - density-profile  L=  9    0.0000    0.0000    0.0000    0.0000
+ - density-profile  SUM      0.0000    0.0000    0.0000    0.0000
+ - Top grid mean density is off by 4.75266e-21, correcting...
+-------------------------------------------------------------
+ - Invoking unigrid FFT Poisson solver...
+ - max. x-displacement of HR particles is 4.727368 [mean dx]
+ - max. y-displacement of HR particles is 4.967678 [mean dx]
+ - max. z-displacement of HR particles is -5.221930 [mean dx]
+=============================================================
+   COMPUTING VELOCITIES
+-------------------------------------------------------------
+ - Using k-space transfer function kernel.
+ - Performing noise convolution on level   9
+   - Performing density convolution... (512, 512, 512)
+ - Density calculation took 11.6402s with 1 threads.
+ - density-profile per-level (s): L     pre       conv      interp    post
+ - density-profile  L=  9    0.0000   11.3902    0.0000    0.2498
+ - density-profile  SUM      0.0000   11.3902    0.0000    0.2498 tail=0.0000
+ - density-profile  total=11.640s  rank-0 serial=0.250s (2.1%)  SPMD=11.390s (97.9%)  unaccounted=0.000s
+ - density-profile sub-phase (s): L  pre_alloc  pre_load  post_addp post_copy
+ - density-profile  L=  9    0.0000    0.0000    0.0000    0.0000
+ - density-profile  SUM      0.0000    0.0000    0.0000    0.0000
+ - Top grid mean density is off by -3.98783e-20, correcting...
+-------------------------------------------------------------
+ - Invoking unigrid FFT Poisson solver...
+ - sigma of x-velocity of high-res particles is 0.943599
+ - sigma of y-velocity of high-res particles is 1.064823
+ - sigma of z-velocity of high-res particles is 1.155934
+=============================================================
+ - Wrote output file '/gpfs/kjhan/RAR_QUMOND/initial_conditions/dmo_parent_z49_n512_1754998/ics'
+     using plugin 'grafic2'...
+ - Done!
+
