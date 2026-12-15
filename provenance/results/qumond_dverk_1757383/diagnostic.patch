@@ -1,0 +1,17 @@
+--- /gpfs/kjhan/RAR_QUMOND/builds/camb_l512_1269774/source/fortran/equations.f90	2026-11-05 05:00:58.553415746 +0900
++++ source/fortran/equations.f90	2026-12-16 00:20:00.649414000 +0900
+@@ -209,6 +209,14 @@
+ 
+     call dverk(EV,EV%ScalEqsToPropagate,derivs,tau,y,tauend,tol1,ind,c,EV%nvar,w)
+     if (ind==-3) then
++        ! Only on DVERK failure, log the largest weighted component before the original error path.
++        block
++        integer :: n, bad
++        n=EV%ScalEqsToPropagate
++        bad=maxloc(abs(w(1:n,2))/max(1._dl,abs(y(1:n))),dim=1)
++        write(*,'(A,1X,L1,4(1X,I0),13(1X,ES25.16E3))') 'RAR_DVERK_V1', EV%TransferOnly,EV%q_ix,n,EV%nvar,bad, &
++          EV%q,tau,tauend,tol1,c(1),c(12),c(13),c(14),c(19),y(bad),w(bad,2),c(22),c(23)
++        end block
+         call GlobalError('Dverk error -3: the subroutine was unable  to  satisfy  the  error ' &
+             //'requirement  with a particular step-size that is less than or * ' &
+             //'equal to hmin, which may mean that tol is too small' &

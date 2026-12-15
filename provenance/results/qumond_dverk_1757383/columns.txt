@@ -1,0 +1,1 @@
+transfer_only q_index propagated nvar worst_component q tau tauend tolerance weight_type weighted_norm hmin hmag estimate y_worst local_estimate accepted consecutive_rejects
