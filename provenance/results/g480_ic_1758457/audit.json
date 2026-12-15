@@ -1,0 +1,119 @@
+{
+  "shift_xyz": [
+    -1,
+    26,
+    -37
+  ],
+  "base": 8,
+  "redshift": 49,
+  "points": 2930,
+  "levels": [
+    {
+      "level": 8,
+      "trace_cells": 2930,
+      "minimum_buffer_cells": 1,
+      "parent_blocks_touching_edge": 0,
+      "uncovered": 0,
+      "fewer_than_layers": {
+        "1": 0,
+        "2": 51,
+        "4": 960,
+        "8": 2930
+      },
+      "marked": 25857,
+      "rms": {
+        "ic_deltab": 0.1614343781264348,
+        "ic_poscx": 0.059998074815373045,
+        "ic_poscy": 0.06771245215252861,
+        "ic_poscz": 0.07351044322506302,
+        "ic_velcx": 23.57888144868411,
+        "ic_velcy": 26.610599128157236,
+        "ic_velcz": 28.889279354016214
+      }
+    },
+    {
+      "level": 9,
+      "trace_cells": 23440,
+      "minimum_buffer_cells": 1,
+      "parent_blocks_touching_edge": 0,
+      "uncovered": 0,
+      "fewer_than_layers": {
+        "1": 0,
+        "2": 7,
+        "4": 869,
+        "8": 9207
+      },
+      "marked": 192658,
+      "rms": {
+        "ic_deltab": 0.18232352552934905,
+        "ic_poscx": 0.05080938939691859,
+        "ic_poscy": 0.0718865183504535,
+        "ic_poscz": 0.06517875235213721,
+        "ic_velcx": 19.967844429530295,
+        "ic_velcy": 28.25105139120757,
+        "ic_velcz": 25.61510943524895
+      }
+    },
+    {
+      "level": 10,
+      "trace_cells": 187520,
+      "minimum_buffer_cells": 2,
+      "parent_blocks_touching_edge": 0,
+      "uncovered": 0,
+      "fewer_than_layers": {
+        "1": 0,
+        "2": 0,
+        "4": 182,
+        "8": 9120
+      },
+      "marked": 1485424,
+      "rms": {
+        "ic_deltab": 0.20957493707950142,
+        "ic_poscx": 0.05232331477209558,
+        "ic_poscy": 0.07283558470521219,
+        "ic_poscz": 0.06305983666814796,
+        "ic_velcx": 20.562820390523108,
+        "ic_velcy": 28.62401588352892,
+        "ic_velcz": 24.782406546342823
+      }
+    },
+    {
+      "level": 11,
+      "trace_cells": 1500160,
+      "minimum_buffer_cells": 4,
+      "parent_blocks_touching_edge": 0,
+      "uncovered": 0,
+      "fewer_than_layers": {
+        "1": 0,
+        "2": 0,
+        "4": 0,
+        "8": 1456
+      },
+      "marked": 11883392,
+      "rms": {
+        "ic_deltab": 0.2437872461438972,
+        "ic_poscx": 0.05324771998462629,
+        "ic_poscy": 0.07396504339779798,
+        "ic_poscz": 0.06239746252833757,
+        "ic_velcx": 20.92610439835871,
+        "ic_velcy": 29.0678726977704,
+        "ic_velcz": 24.52210204564122
+      }
+    }
+  ],
+  "parent8": {
+    "exactly_equal_samples": 13465952,
+    "total_samples": 16777216,
+    "rms_difference": 1.0278642776323657e-17,
+    "max_absolute_difference": 2.7755575615628914e-17,
+    "reference_rms": 1.0001424328725785,
+    "max_absolute_difference_limit": 1.7766098510076108e-15,
+    "agrees_to_roundoff": true
+  },
+  "parent9": {
+    "samples": 23440,
+    "correlation": 0.9994742801705966,
+    "displaced_x": 0.005560235950786252,
+    "relative_rms": 0.03242470157196424
+  }
+}

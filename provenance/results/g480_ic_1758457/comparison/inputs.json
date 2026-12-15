@@ -1,0 +1,17 @@
+{
+  "original_config_sha256": "a1daaaa0922e71fd352647c70f2b96bc133cf468c1c0f267739f2802332255ae",
+  "transfer_sha256": "96d94a9ba8b69f102511435032698bdc53199f15b3d6d89012e7ce9224d28493",
+  "dense_table_sha256": "2382c3c8a00d8302f06e23db2b108f3218bfd8d8dda2fb61c4d355621e0c3e8f",
+  "fundamental_h_mpc": 0.25132741228718347,
+  "diagonal_nyquist_h_mpc": 111.43983293855034,
+  "table_max_h_mpc": 155.8788,
+  "comparison_samples": 1101,
+  "max_fractional_transfer_difference": {
+    "density": 0.00011901665291813579,
+    "velocity": 0.00011912045294537599
+  },
+  "equal_volume_particle_mass_ratio": 0.125,
+  "expected_grafic_bytes": 3758125448,
+  "expected_white_noise_bytes": 1073741836,
+  "effective_config": "/gpfs/kjhan/RAR_QUMOND/initial_conditions/dmo_g480_l11_1758457/comparison/effective.conf"
+}

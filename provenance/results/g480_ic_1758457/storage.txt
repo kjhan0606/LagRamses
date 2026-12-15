@@ -1,0 +1,1 @@
+Group 480 DMO IC z49 L8-11 only. No snapshots or backups. budget_GiB=16 free_bytes=191027981844480 config=/gpfs/kjhan/RAR_QUMOND/initial_conditions/dmo_g480_l11_1758457/work/music.conf
