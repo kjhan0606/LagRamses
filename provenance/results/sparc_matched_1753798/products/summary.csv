@@ -1,0 +1,16 @@
+tau,group,total,possible,matched,stable
+0.01,all,175,134,12,11
+0.01,nearby,48,31,4,4
+0.01,nearby_nonpilot,45,28,3,3
+0.02,all,175,134,18,16
+0.02,nearby,48,31,5,5
+0.02,nearby_nonpilot,45,28,4,4
+0.03,all,175,134,24,22
+0.03,nearby,48,31,6,6
+0.03,nearby_nonpilot,45,28,5,5
+0.05,all,175,134,47,39
+0.05,nearby,48,31,15,15
+0.05,nearby_nonpilot,45,28,13,13
+0.1,all,175,134,88,76
+0.1,nearby,48,31,19,19
+0.1,nearby_nonpilot,45,28,17,17
