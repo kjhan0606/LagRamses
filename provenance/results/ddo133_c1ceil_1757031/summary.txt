@@ -1,0 +1,19 @@
+replayed 4608
+bend passed 0 correct [12, 11, 8, 10, 116, 13, 6, 3] AUC [0.606, 0.581, 0.561, 0.845, 0.774, 0.711]
+shape passed 0 correct [39, 22, 59, 24, 109, 26, 8, 14] AUC [0.784, 0.882, 0.774, 0.916, 0.822, 0.814]
+full passed 1 correct [129, 45, 146, 135, 550, 36, 55, 6] AUC [0.878, 0.938, 0.865, 0.999, 0.998, 0.961]
+trend passed 1 correct [182, 107, 367, 243, 546, 91, 42, 15] AUC [0.82, 0.925, 0.859, 0.999, 0.996, 0.939]
+level passed 1 correct [72, 359, 230, 196, 470, 319, 310, 24] AUC [0.823, 0.608, 0.575, 0.999, 0.999, 0.964]
+slope passed 0 correct [20, 246, 343, 198, 25, 264, 44, 34] AUC [0.865, 0.938, 0.8, 0.907, 0.607, 0.563]
+caps bend all 0 17 0
+caps bend four 0 17 0
+caps shape all 91 61 0
+caps shape four 91 61 0
+caps full all 3 10 0
+caps full four 3 10 0
+caps trend all 8 8 0
+caps trend four 8 8 0
+caps level all 2 3 0
+caps level four 2 3 0
+caps slope all 16 66 0
+caps slope four 18 66 0
