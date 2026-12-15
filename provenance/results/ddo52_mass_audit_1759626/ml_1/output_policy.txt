@@ -1,0 +1,2 @@
+map=robust free_bytes=190180866654208
+DDO 52 fixed periodic 3D Poisson solves. No RAMSES evolution, backup or snapshot. Budget 256 MiB.

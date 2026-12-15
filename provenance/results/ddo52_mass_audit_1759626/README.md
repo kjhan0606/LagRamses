@@ -1,0 +1,19 @@
+# DDO 52 stellar normalization and three-ring speeds
+
+We kept the radii and measured velocities fixed after opening the DDO 52 data. The tests measure sensitivity to stellar mass. The tests do not constitute a new prospective comparison.
+
+## Reading the results
+
+* [summary.csv](summary.csv) gives extrema over the natural and robust H I maps on two meshes per map. The first six rows give the main comparison. The next four use the two flux endpoints for the brighter measurement. The final two reproduce a historical rounded input only.
+* [predictions.csv](predictions.csv) gives the full comparisons including the published velocities and the fixed-angle reduction with the published error weights. The shared pressure correction and common data cube preclude counting two independent measurements. The column inflation gives the minimum largest absolute residual in units of the individual published speed errors over one positive common multiplier. The column scale gives a minimizing multiplier. The column unscaled fixes the multiplier at one. The columns scale_low and scale_high bound acceptable multipliers at one quoted error. An inverted interval means no acceptable scale. None of the interval comparisons assigns joint statistical coverage.
+* [results.json](results.json) gives matched differences and extrema. The nominal NFW mass follows the revised photometry with no offsets. The held halo keeps the original mass and concentration. Each revised mass also has nine halo variants, including the nominal halo. No halo is fitted to the measured velocities.
+
+The stellar mass changes the predicted shape as well as the absolute speed. At 4.27 mJy and a mass-to-light ratio of 0.70 the QUMOND shapes enter the three intervals after rescaling. The minimizing multipliers range from 0.943 to 0.955. Without rescaling, the outer speed exceeds the interval. The nominal reassigned halo has a smaller shape residual in both reductions but a larger maximum unscaled residual for the published speeds at the same bright normalization. The shape ordering need not hold across all halo variants.
+
+## Inputs and verification
+
+DDO 52 is UGC 04426. We used the same [radial light profile](../ddo52_stellar_source_20261203/) and [disc maps](../ddo52_disc_map_20261203/) throughout. We changed only the stellar normalization. The input profile integrates to 2.536 mJy. The [S4G catalogue](https://irsa.ipac.caltech.edu/data/SPITZER/S4G/galaxies/UGC04426.html) gives an asymptotic magnitude of 15.487 AB, equivalent to 2.319 mJy. [Dale et al. 2009, Table 2](https://doi.org/10.1088/0004-637X/703/1/517) give 4.27 ± 0.58 mJy at 3.6 microns. The rounded value 4.3 mJy remains only as a separate control. Applying alternative total fluxes to one radial profile does not reconstruct independent stellar maps.
+
+Grammar Slurm arrays 1759549 and 1759605 recomputed the Newtonian and QUMOND fields on periodic 256³ and 512³ meshes in a 64 kpc box. The calculations used the discrete field solver, with no AMR evolution or snapshots. The four subdirectories preserve the Slurm scripts, source revisions, input hashes, forces and speed predictions. Each array index 0 uses natural weighting and index 1 uses robust weighting. Each job script lists the exact Git paths to extract at the revision in the adjacent revision.txt. To verify the inputs, use inputs.sha256 relative to the extracted Git tree. The computations share observations and many model inputs.
+
+Grammar job 1759626 checked 48 fields and 528 profiles. The audit reconstructs speeds from the forces, checks the halo prescription and recomputes the profile comparisons. Run `sha256sum -c verify.sha256 artifacts.sha256` from the archive root to check the packaged files. To repeat the audit on a compute node, copy the four subdirectories, ddo52_mass_audit.py and verify.sha256 into an empty directory. Run `python3 ddo52_mass_audit.py` in the copy. The program refuses to replace existing tables.
