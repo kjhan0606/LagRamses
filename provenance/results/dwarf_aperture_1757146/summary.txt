@@ -1,0 +1,9 @@
+particles 16777216 mass 120872887.07707731 groups 12 max_abs_field_check 1.8691461090676716e-13
+DDO47 hop 12 empty_any 8 empty_all 1 peak_at_origin 0 outer_max 6 interval_total_max 5
+DDO47 peak 12 empty_any 6 empty_all 2 peak_at_origin 12 outer_max 9 interval_total_max 8
+DDO47 centroid64 12 empty_any 5 empty_all 0 peak_at_origin 0 outer_max 12 interval_total_max 11
+DDO47 centroid128 12 empty_any 4 empty_all 4 peak_at_origin 0 outer_max 13 interval_total_max 12
+DDO47 centroid256 12 empty_any 3 empty_all 0 peak_at_origin 0 outer_max 7 interval_total_max 6
+screened DDO47 973 outer [2, 3, 5, 5, 6] intervals [2, 2, 3, 3, 4]
+screened DDO47 1059 outer [4, 9, 12, 13, 7] intervals [2, 8, 11, 12, 6]
+DDO133 no ranked groups
