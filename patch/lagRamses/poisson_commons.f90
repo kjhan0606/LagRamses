@@ -7,6 +7,7 @@ module poisson_commons
   ! authoritative unless explicitly enabled. This does not repair AMR source loss.
   logical :: qh_checked=.false.,qh_enabled=.false.,qh_publish=.false.,qh_evolve=.false.
   logical :: qh_stellar_sources=.false.,qh_sink_sources=.false.,qh_regrid=.false.
+  logical :: qh_fresh_sink=.false.,qh_seed_window=.false.
   logical :: qh_empty_pic=.false.,qh_stellar_pic=.false.
   integer :: qh_kick_unit=0
   integer :: qh_stage=0
@@ -138,6 +139,11 @@ contains
     integer::status
     qh_empty_pic=qumond_pic_switch('RAR_QUMOND_EMPTY_PIC')
     qh_stellar_pic=qumond_pic_switch('RAR_QUMOND_STELLAR_PIC')
+    qh_fresh_sink=qumond_pic_switch('RAR_QUMOND_FRESH_SINK')
+    if(qh_fresh_sink.and.(.not.qh_stellar_pic.or..not.sink))then
+       write(*,*) 'Fresh composite sink requires stellar PIC and active sinks'
+       call clean_stop
+    endif
     if(.not.(qh_empty_pic.or.qh_stellar_pic))return
     if(qh_empty_pic.and.qh_stellar_pic)then
        write(*,*) 'Empty and stellar PIC modes are mutually exclusive'

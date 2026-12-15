@@ -4,18 +4,19 @@ import hashlib
 
 src=Path("patch/lagRamses")
 s=(src/"sink_particle.kjhan.f90").read_bytes()
-assert hashlib.sha256(s).hexdigest()=="001037b81993b36bc6cd8cdbbc40e075b4e6462333f13b8bd9ff50b23e4245c4"
+assert hashlib.sha256(s).hexdigest()=="790a33781db9f73e46f2602932b497e801e31abe3fac109b39ba2fada86e349e"
 lines=s.decode().splitlines()
 def excerpt(a,b):
     return "\n".join(lines[a-1:b])+"\n"
-assert excerpt(829,837)==excerpt(990,998)
-assert excerpt(871,873)==excerpt(1028,1030)
+assert excerpt(834,842)==excerpt(995,1003)
+assert excerpt(876,878)==excerpt(1033,1035)
 p=(src/"amr_parameters.jaehyun.f90").read_text()
 helpers=p[p.index("  pure logical function rar_birth_allowed"):p.index("  end subroutine rar_seed_densities")+len("  end subroutine rar_seed_densities")]
 code="""module amr_parameters
  implicit none
  integer,parameter::dp=kind(1.d0),twotondim=8,amr_block_size=1
  integer::rar_birth_level=1
+ logical::qh_fresh_sink=.false.
  real(dp)::rar_birth_cut=.5_dp
 contains
 """+helpers+"""
@@ -46,7 +47,7 @@ subroutine units(l,t,d,v,n,temp)
  real(8)::l,t,d,v,n,temp
  l=1;t=1;d=1;v=1d5;n=1;temp=1
 end subroutine
-"""+excerpt(6047,6178)+"""
+"""+excerpt(6052,6183)+"""
 program test
  use amr_commons
  use pm_commons
@@ -76,11 +77,11 @@ program test
     before=uold(1,7:18)
     ok=.true.;msink_new=0;debit=0
     Mseed=merge(.125d0,.25d0,j==3)
-"""+excerpt(489,513)+"""
+"""+excerpt(490,514)+"""
     if(ok(i).neqv.(j==3.or.j>=8))error stop 2
     if(ok(i))then
        e=uold(1,5)
-"""+excerpt(829,837)+excerpt(871,873)+"""
+"""+excerpt(834,842)+excerpt(876,878)+"""
        expected=merge(.125d0,.21875d0,j==3)
        debit=(d-uold(1,1))*dx_loc**3
        if(abs(debit-expected)>1d-14.or.abs(debit-msink_new(1))>1d-14)error stop 3

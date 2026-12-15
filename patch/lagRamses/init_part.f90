@@ -1,10 +1,10 @@
 subroutine init_part
-  use poisson_commons, only: qh_empty_pic,qh_stellar_pic
+  use poisson_commons, only: qh_empty_pic,qh_stellar_pic,qh_fresh_sink
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use amr_parameters, ONLY: grafic_nreaders
   use amr_commons
   use pm_commons
-  use hydro_parameters, ONLY: ichem
+  use hydro_parameters, ONLY: ichem,nvar
   use clfind_commons
   use ksection
 #ifdef PHASE0_STELLAR_ENRICHMENT
@@ -1413,19 +1413,27 @@ subroutine init_part
   if(qh_stellar_pic.and.sink)then
      ! The legacy Bondi sampler extends four proper finest-cell widths.
      ! Reject oversized clouds before the first create_sink builds proxies.
-     if(create_sinks.or.sink_refine.or..not.bondi.or.accretion_scheme/='bondi'.or. &
+     if((create_sinks.neqv.qh_fresh_sink).or.sink_refine.or..not.bondi.or.accretion_scheme/='bondi'.or. &
           .not.ieee_is_finite(aexp).or.aexp<=8d0*0.5d0**nlevelmax)then
-        write(*,*) 'Composite stellar PIC needs a preloaded Bondi seed with sub-half-box sampling radius'
+        write(*,*) 'Composite sink mode mismatch or invalid Bondi sampling radius'
         call clean_stop
      endif
   endif
   if(sink .and. .not. allocated(idsink)) call init_sink
   if(qh_stellar_pic.and.sink)then
-     if(nsink/=1.or.npart/=1.or.nDM/=0)then
+     if(qh_fresh_sink)then
+        if(nsink/=0.or.npart/=0.or.nDM/=0.or.ichem/=7.or.nvar/=18.or.nsinkmax<1.or. &
+             .not.ieee_is_finite(Mseed).or.Mseed<=0.d0)then
+           write(*,*) 'Fresh composite sink needs empty ICs, 18 fields and a positive seed mass'
+           call clean_stop
+        endif
+        write(*,*) 'RAR_QUMOND_FRESH_V1',aexp,Mseed,4d0*0.5d0**nlevelmax/aexp
+     else if(nsink/=1.or.npart/=1.or.nDM/=0)then
         write(*,*) 'Composite stellar PIC requires exactly one initial sink and no other particles'
         call clean_stop
+     else
+        write(*,*) 'RAR_QUMOND_SEED_V1',aexp,msink(1),4d0*0.5d0**nlevelmax/aexp
      endif
-     write(*,*) 'RAR_QUMOND_SEED_V1',aexp,msink(1),4d0*0.5d0**nlevelmax/aexp
   endif
 
   ! Admit ordinary stars/sinks and explicitly selected twin particles only.

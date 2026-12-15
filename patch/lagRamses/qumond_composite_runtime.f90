@@ -449,7 +449,7 @@ contains
        scale(v)=sum(abs(uold(qh_composite_mesh%cell,v))*qh_composite_mesh%volume)
     enddo
     if(qh_stellar_pic)call native_particle_remap(qh_composite_mesh,.false.)
-    if(qh_sink_sources)bh_velocity=vsink(1,:)
+    if(qh_sink_sources.and.nsink>0)bh_velocity=vsink(1,:)
     created=0;destroyed=0
     do lev=levelmin,nlevelmax-1
        if(numbtot(1,lev)==0)exit
@@ -460,7 +460,10 @@ contains
        call build_comm(lev+1)
     enddo
     if(qh_sink_sources)then
-       if(.not.native_sinks_cached().or.any(vsink(1,:)/=bh_velocity))call fail('remap changed BH')
+       if(.not.native_sinks_cached())call fail('remap changed BH')
+       if(nsink>0)then
+          if(any(vsink(1,:)/=bh_velocity))call fail('remap changed BH velocity')
+       endif
     endif
     if(created==0.and.destroyed==0)then
        if(qh_stellar_pic)call native_particle_remap(qh_composite_mesh,.true.)
@@ -513,7 +516,7 @@ contains
   end subroutine export_regrid_gas
 
   subroutine qumond_stellar_endpoint()
-    integer :: lev,ivar,i
+    integer :: lev,ivar,i,prior_sinks
     if(.not.qh_stellar_sources.or.evolution_open.or.saved_time/=t.or.published_generation/=source_generation) &
          call fail('stellar source transaction requires a synchronized completed endpoint')
     call native_stellar_begin()
@@ -559,7 +562,13 @@ contains
        enddo
        call native_sinks_sync_clouds(.true.)
        call native_sinks_inventory(mesh,'before_creation')
+       prior_sinks=nsink
+       qh_seed_window=qh_fresh_sink.and.prior_sinks==0
+       if(qh_seed_window)call diag_rar_global_inventory('before_native_seed')
        call create_sink
+       if(qh_seed_window)call diag_rar_global_inventory('after_native_seed')
+       qh_seed_window=.false.
+       if(nsink<prior_sinks.or.nsink>1)call fail('unexpected composite sink transition')
        call native_sinks_inventory(mesh,'after_creation')
        ! create_sink returns canonical base lists. Repartition before donor
        ! updates, using the already sampled common-time Bondi gas moments.
@@ -568,7 +577,8 @@ contains
        enddo
        if(bondi.and.nsink>0)call kjhan_refresh_canonical_sink_map
        call native_sinks_inventory(mesh,'before_accretion')
-       if(bondi.and.nsink>0)then
+       ! Newborns did not experience the just-completed interval.
+       if(bondi.and.prior_sinks>0)then
           do lev=nlevelmax,levelmin,-1
              call grow_bondi(lev)
           enddo
@@ -577,7 +587,7 @@ contains
        call native_sinks_sync_clouds(.false.)
        call native_sinks_inventory(mesh,'after_accretion')
        call native_sinks_inventory(mesh,'before_feedback')
-       if(sink_AGN.and.nsink>0)call AGN_feedback
+       if(sink_AGN.and.prior_sinks>0)call AGN_feedback
        call restrict_gas_and_ghosts()
        call native_sinks_inventory(mesh,'after_feedback')
     endif

@@ -21,6 +21,8 @@ cd "$root"
 cp "$0" job.sbatch
 echo "$1" > revision.txt
 module load gnu13
+git -C "$repo" archive "$1" tests/test_qumond_empty_pic.py patch/lagRamses/{poisson_commons,qumond_composite_particles,dust_mass_physics,stellar_enrichment_config}.f90 |tar -xf -
+(cd tests; /home/kjhan/miniconda3/bin/python -EB -m unittest -v test_qumond_empty_pic.EmptyPIC) > guards.txt 2>&1
 git -C "$repo" archive "$1" provenance/tools/g434_seed_kernel.py provenance/tools/g434_seed_axis.py provenance/tools/g434_site_report.py provenance/results/g434_seed_axis_1754950/cases.txt patch/lagRamses/{amr_parameters.jaehyun.f90,sink_particle.kjhan.f90,amr_index.h} | tar -xf -
 sha256sum job.sbatch revision.txt provenance/tools/*.py patch/lagRamses/* > inputs.sha256
 /home/kjhan/miniconda3/bin/python -EB provenance/tools/g434_seed_axis.py
@@ -34,6 +36,12 @@ gfortran "${flags[@]}" axis.F90 -o axis
 cmp replay.txt provenance/results/g434_seed_axis_1754950/cases.txt
 gfortran "${flags[@]}" kernel.F90 -o grid
 ./grid > off.txt
+sed -e 's/rar_birth_level=1/rar_birth_level=0/' -e 's/qh_fresh_sink=.false./qh_fresh_sink=.true./' \
+    -e 's/if(j==5)uold(1,18)=1.d0/if(j==5)rho_star=0.d0/' \
+    -e 's/if(j==6)rho_star/if(j==5.or.j==6)rho_star/' kernel.F90 > fresh.F90
+gfortran "${flags[@]}" fresh.F90 -o fresh
+./fresh > fresh.txt
+cmp fresh.txt off.txt
 sed -e 's/numbp(1)=2/numbp(1)=1/' -e 's/if(any(flag2\/=merge(1,0,j<=2.or.j==4)))error stop 1/if(any(flag2\/=1))error stop 1/' -e 's/if(ok(i).neqv.(j==3.or.j>=8))error stop 2/if(ok(i))error stop 2/' kernel.F90 > single.F90
 gfortran "${flags[@]}" single.F90 -o single
 RAR_SINK_SITE_LEDGER=1 ./single > single.txt
@@ -59,5 +67,5 @@ for path in ("on.txt","tilted.txt"):
         assert label==("sensitive" if path=="tilted.txt" or v>20 else "never" if v<20 else "boundary")
 PY
 sha256sum -c --status inputs.sha256
-sha256sum job.sbatch revision.txt inputs.sha256 replay.txt off.txt on.txt tilted.txt single.txt summary.json > results.sha256
+sha256sum job.sbatch revision.txt inputs.sha256 replay.txt off.txt on.txt tilted.txt single.txt summary.json guards.txt fresh.txt > results.sha256
 echo G434_SITE_COMPLETE > COMPLETE

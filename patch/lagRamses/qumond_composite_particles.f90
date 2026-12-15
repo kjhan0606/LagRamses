@@ -6,7 +6,7 @@ module qumond_composite_particles
   use pm_commons
   use qumond_composite, only: composite_mesh_t
   use qumond_composite_clouds, only: native_cloud_map
-  use poisson_commons, only: qh_sink_sources,qh_empty_pic,qh_stellar_pic
+  use poisson_commons, only: qh_sink_sources,qh_empty_pic,qh_stellar_pic,qh_fresh_sink
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
 #include "amr_index.h"
   implicit none
@@ -76,7 +76,11 @@ contains
     if(total_live/=live_count)call fail('live tree roster does not match npart')
     if(qh_stellar_pic.and..not.initialized)then
        if(count/=0)call fail('stellar PIC cannot start with ordinary particles')
-       if(qh_sink_sources.and.(nsink/=1.or.total_live==0))call fail('missing initial sink cloud')
+       if(qh_fresh_sink)then
+          if(nsink/=0.or.total_live/=0)call fail('unexpected initial sink cloud')
+       else if(qh_sink_sources.and.(nsink/=1.or.total_live==0))then
+          call fail('missing initial sink cloud')
+       endif
     endif
     np=count;slots=slots(:np);identities=identities(:np);species=species(:np);masses=masses(:np)
     allocate(source_x(np,3),accel(np,3),start_x(np,3),start_v(np,3),start_a(np,3),half_v(np,3))

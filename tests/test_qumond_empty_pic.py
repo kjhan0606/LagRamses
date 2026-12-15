@@ -34,6 +34,9 @@ class EmptyPIC(unittest.TestCase):
  integer,parameter::PTYPE_STAR=2
  logical::qh_enabled,qh_publish,qh_evolve,qh_regrid,qh_sink_sources,qh_stellar_sources
  logical::qh_checked=.false.,qh_empty_pic=.false.,initialized=.true.
+ logical::qh_fresh_sink=.false.,rar_adaptive_birth=.false.,sink_refine=.false.
+ integer::ivar_refine=0,rar_birth_level=0
+ real(dp)::m_refine(4)=4.d0
  logical::cosmo=.true.,hydro=.true.,pic=.true.,poisson=.true.,static=.false.
  logical::star=.false.,sink=.false.,tracer=.false.,sidm=.false.,use_fdm=.false.
  logical::use_bimond=.false.,use_neutrino=.false.,ic_refmap_fixed=.true.,ngridmax_auto=.false.
@@ -154,6 +157,10 @@ contains
         env = dict(RAR_QUMOND_EMPTY_PIC=None, RAR_QUMOND_STELLAR_PIC='1',
                    RAR_QUMOND_STELLAR_SOURCES='1')
         self.check('ssp', 'T', **env)
+        self.check('ssp', None, **env, RAR_QUMOND_FRESH_SINK='1')
+        self.check('ssp_sink', 'T', **env, RAR_QUMOND_FRESH_SINK='1', RAR_QUMOND_SINK_SOURCES='1')
+        self.check('ssp_sink', None, **env, RAR_QUMOND_FRESH_SINK='1')
+        self.check('ssp_sink', None, **env, RAR_QUMOND_FRESH_SINK='11', RAR_QUMOND_SINK_SOURCES='1')
         self.check('ssp', None, **dict(env, RAR_QUMOND_EMPTY_PIC='1'))
         self.check('ssp', None, **dict(env, RAR_QUMOND_STELLAR_SOURCES='0'))
         for bad in ('legacy','decay','metal','sink','dust','rt','cold','wind','mass','files',

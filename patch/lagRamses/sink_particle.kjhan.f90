@@ -4,7 +4,7 @@
 !################################################################
 subroutine create_sink
   use amr_commons
-  use poisson_commons, only: qh_sink_sources
+  use poisson_commons, only: qh_sink_sources,qh_fresh_sink,qh_seed_window
   use pm_commons
   use hydro_commons
   use cooling_module, ONLY: XH=>X, rhoc, mH
@@ -54,7 +54,7 @@ subroutine create_sink
   ! may be created. Existing sinks still pass through merge/cloud and
   ! Bondi maintenance when create_sinks is false.
   t_stage=omp_get_wtime()
-  if(create_sinks)then
+  if(create_sinks.and.(.not.qh_fresh_sink.or.qh_seed_window))then
      do ilevel=levelmin,nlevelmax
         call kjhan_get_rho_star(ilevel)
      enddo
@@ -65,9 +65,10 @@ subroutine create_sink
 
   ! Create new sink particles and gather all particles back to level 1.
   t_stage=omp_get_wtime()
-  if(create_sinks)call kjhan_make_sink(nlevelmax)
+  if(create_sinks.and.(.not.qh_fresh_sink.or.qh_seed_window))call kjhan_make_sink(nlevelmax)
   do ilevel=nlevelmax-1,1,-1
-     if(create_sinks.and.ilevel>=levelmin)call kjhan_make_sink(ilevel)
+     if(create_sinks.and.ilevel>=levelmin.and.(.not.qh_fresh_sink.or.(qh_seed_window.and.nsink==0))) &
+          call kjhan_make_sink(ilevel)
      call merge_tree_fine(ilevel)
   end do
   t_make_sink=t_make_sink+omp_get_wtime()-t_stage
@@ -750,6 +751,10 @@ subroutine kjhan_make_sink(ilevel)
   end do
 #endif
 
+  if(qh_fresh_sink.and.(.not.qh_seed_window.or.nsink+ntot_all>1))then
+     write(*,*) 'Fresh composite mode admits only one sink at a synchronized endpoint'
+     call clean_stop
+  endif
   nsink=nsink+ntot_all
   nindsink=nindsink+ntot_all
   if(nsink>nsinkmax)then
@@ -869,7 +874,7 @@ subroutine kjhan_make_sink(ilevel)
           vsink_new(index_sink,3)=w
 
           uold(ind_cell_new(i),1)=d-msink_new(index_sink)/dx_loc**3
-          if(rar_birth_level>0)call rar_seed_densities(uold(ind_cell_new(i),ichem:nvar), &
+          if(rar_birth_level>0.or.qh_fresh_sink)call rar_seed_densities(uold(ind_cell_new(i),ichem:nvar), &
                d,uold(ind_cell_new(i),1))
 
        end do
@@ -1026,7 +1031,7 @@ subroutine kjhan_make_sink(ilevel)
           vsink_new(index_sink,3)=w
 
           uold(ind_cell_new(i),1)=d-msink_new(index_sink)/dx_loc**3
-          if(rar_birth_level>0)call rar_seed_densities(uold(ind_cell_new(i),ichem:nvar), &
+          if(rar_birth_level>0.or.qh_fresh_sink)call rar_seed_densities(uold(ind_cell_new(i),ichem:nvar), &
                d,uold(ind_cell_new(i),1))
 
        end do
