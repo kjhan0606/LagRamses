@@ -159,6 +159,50 @@ def regions(leaves):
                 fine_interior=fine&~hit,coarse_interior=~fine&~hit)
 
 
+def interface_faces(leaves):
+    """Return coarse and fine row indices and coarse-to-fine normals in XYZ."""
+    owner = np.full((32,)*3,-1,int)
+    for level in (4,5):
+        ids = np.flatnonzero(leaves[:,1]==level)
+        xyz = leaves[ids,2:5]*2**level
+        base = np.floor(xyz).astype(int)
+        if (not len(ids) or base.min()<0 or base.max()>=2**level or
+                not np.array_equal(xyz,base+.5) or np.any(leaves[ids,5]!=2.**-level)):
+            raise ValueError("Invalid two-level cell geometry")
+        width = 32//2**level
+        for offset in np.ndindex((width,)*3):
+            owner[tuple((width*base+offset).T)] = ids
+    if np.any(owner<0) or not np.array_equal(np.bincount(owner.ravel()),(32*leaves[:,5])**3):
+        raise ValueError("Incomplete or overlapping AMR cover")
+    groups = []
+    fine = leaves[owner,1]==5
+    for axis in range(3):
+        for sign in (-1,1):
+            # At a fine voxel, look back along the oriented normal.
+            neighbour = np.roll(owner,sign,axis)
+            hit = fine & (leaves[neighbour,1]==4)
+            groups.append(np.column_stack((neighbour[hit],owner[hit],
+                                           np.tile(sign*np.eye(3,dtype=int)[axis],(hit.sum(),1)))))
+    faces = np.vstack(groups)
+    return faces[:,0],faces[:,1],faces[:,2:]
+
+
+def interface_residual(faces, value, reference):
+    """Compare cell-average changes across equally sized fine subfaces."""
+    coarse,fine,normal = faces
+    residual = value-reference
+    jump = residual[fine]-residual[coarse]
+    signed = (jump*normal).sum(axis=1)
+    tangent = jump-signed[:,None]*normal
+    def rms(v):
+        return float(np.sqrt(np.mean(np.sum(v*v,axis=1))))
+    scale = rms(np.vstack((reference[fine],reference[coarse])))
+    return dict(subfaces=len(fine),reference_rms=scale,normal_mean=float(signed.mean()),
+                normal_rms=float(np.sqrt(np.mean(signed**2))),tangent_rms=rms(tangent),
+                jump_rms=rms(jump),relative_jump_rms=rms(jump)/scale if scale else None,
+                maximum_jump=float(np.max(np.linalg.norm(jump,axis=1))))
+
+
 def measure(value,ref,volume):
     def dot(x,y):
         return float(volume@np.sum(x*y,axis=1)/volume.sum())
@@ -176,6 +220,7 @@ def compare(leaves,other,source,p,a0):
         return dict(newtonian=n,qumond=q,gap=q-n)
     native = fields(leaves[:,10:13],other[:,10:13])
     masks = regions(leaves)
+    faces = interface_faces(leaves)
     analytic = spectral_newtonian(source,p,extra_sizes=(64,128))
     continuum = spectral_leaves(analytic,leaves)
     prior_spectral = None
@@ -207,6 +252,10 @@ def compare(leaves,other,source,p,a0):
                     native_vs_center=measure(native["newtonian"][take],ctr,v),
                     native_vs_average=measure(native["newtonian"][take],avg,v),
                     center_vs_average=measure(ctr,avg,v))
+        rows["all"]["interface_residual"] = {
+            label:{name:interface_residual(faces,data[name],spectral[name]) for name in spectral}
+            for label,data in (("native",native),("uniform",ref),("previous_spectral",prior_spectral))
+            if data is not None}
         report[str(m)] = rows
         previous = ref
         prior_spectral = spectral

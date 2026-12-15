@@ -104,3 +104,38 @@ class Force(unittest.TestCase):
         np.testing.assert_allclose(spectral_gap(f,a0),expected,atol=1.e-14)
         np.testing.assert_array_equal(spectral_gap(f,0.),0.)
         np.testing.assert_array_equal(spectral_gap(f*0,a0),0.)
+
+
+class Boundary(unittest.TestCase):
+    def test_wrapped_slab(self):
+        from qumond_parent_force import interface_faces,interface_residual
+        for axis in range(3):
+            rows = []
+            for level in (4,5):
+                n = 2**level
+                xyz = (np.indices((n,)*3).reshape(3,-1).T+.5)/n
+                xyz = xyz[(xyz[:,axis]<.25)==(level==5)]
+                rows.append(np.column_stack((np.zeros(len(xyz)),np.full(len(xyz),level),xyz,np.full(len(xyz),1/n))))
+            leaves = np.vstack(rows)
+            np.random.default_rng(42).shuffle(leaves)
+            faces = interface_faces(leaves)
+            c,f,normal = faces
+            self.assertEqual(len(c),2*32**2)
+            self.assertTrue(np.all(np.unique(c,return_counts=True)[1]==4))
+            delta = (leaves[f,2:5]-leaves[c,2:5]+.5)%1-.5
+            np.testing.assert_allclose((delta*normal).sum(axis=1),1.5/32)
+            reference = leaves[:,2:5]*4
+            shifted = reference+2
+            self.assertEqual(interface_residual(faces,shifted,reference)["jump_rms"],0.)
+            shifted[f] += 3*normal
+            shifted[f,(axis+1)%3] -= 4
+            result = interface_residual(faces,shifted,reference)
+            self.assertEqual(result["normal_mean"],3.)
+            self.assertEqual(result["normal_rms"],3.)
+            self.assertEqual(result["tangent_rms"],4.)
+            self.assertEqual(result["maximum_jump"],5.)
+            self.assertEqual(result["jump_rms"],5.)
+            with self.assertRaises(ValueError):
+                interface_faces(leaves[:-1])
+            with self.assertRaises(ValueError):
+                interface_faces(np.vstack((leaves,leaves[0])))

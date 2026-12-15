@@ -148,3 +148,36 @@ To repeat the Group 434 comparison, use the same build as the gas reader above. 
 python3 ../tests/check_grafic_zoom_particles.py ./test_grafic_zoom_reader \
   --archive /gpfs/kjhan/RAR_QUMOND/initial_conditions/lcdm_g434_multifluid_l12_1594575/ics
 ```
+
+### Force residual across a coarse and fine cell pair
+
+For the separate two-level parent test, tests/qumond_parent_force.py
+records interface_residual under each all entry. Rasterize the XYZ
+leaf addresses at level 5, checking unique coverage and cell centres.
+Count each fine subface adjacent to a coarse leaf once, including
+periodic neighbours. Equal subface areas give an area-weighted sample.
+The normal points from coarse to fine. A coarse face contributes four
+subfaces, and one corner leaf can contribute to several faces.
+
+Subtract the reference acceleration averaged over the corresponding
+leaf before differencing fine minus coarse. Report the signed normal
+mean, normal RMS, tangential vector RMS and maximum jump in code units.
+The relative RMS divides the vector jump RMS by the reference RMS
+over both endpoints with subface multiplicity. A uniform offset
+cancels. The existing volume-weighted diagnostic remains necessary.
+
+Compare Newtonian, QUMOND and QUMOND minus Newtonian fields with the
+same spectral reference at 32, 64 and 128 cells per axis. Newtonian
+leaf averages use the analytic Fourier window. The nonlinear increment
+uses block averages of the sampled longitudinal projection. The
+previous_spectral comparison measures sensitivity to sampling the
+nonlinear term. The uniform comparison uses the finite-volume FFT
+solution. A large native residual can include source restriction and
+force reconstruction errors. No jump here measures a failure of
+Poisson face flux conservation directly. The parent input is a gas
+perturbation, so the difference field cannot represent a CDM halo test.
+
+The periodic slab fixture permutes the three axes and the leaf order.
+A common offset gives zero jump. Injecting a normal residual of three
+and a transverse residual of four recovers a vector RMS of five.
+The fixture supplies no native solver accuracy measurement.
