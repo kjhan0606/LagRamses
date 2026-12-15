@@ -3,8 +3,12 @@
 Grammar 1752377 finished on grammar050 in 18 s. The [design](../mhongoose_differences/README.md)
 uses [48 static force solutions](../mhongoose_odd_1752289/README.md).
 The 1,920 rows describe 20 models in two frames for each solution.
-All 18 halo choices fall within the calibration checks. An evaluated
-case can contain undefined circular speeds. The binary archive preserves
+All nine DC14 choices pass the stellar-to-dark mass ratio check.
+The projection evaluates the analytic DC14 profile at every emitter.
+No radial cut restricts the emitters to the fit interval from 0.01
+to 1 virial radius. The resulting predictions can include radial
+extrapolations. An evaluated case can contain undefined circular
+speeds. The binary archive preserves
 those values, both filter families, the coverage masks, the covariance
 for unit centroid noise, and the smooth rotation control.
 
