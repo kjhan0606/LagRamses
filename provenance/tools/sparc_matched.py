@@ -28,7 +28,7 @@ def interval(v,w):
     return lo,hi,max(0.,lo,-hi)
 
 
-def screen(name,table,distance,inc,quality):
+def screen(name,table,distance,inc,quality,*,all_pairs=None):
     r,gas,disk,bulge = table.T
     v2 = gas*abs(gas)+BULGE_ML*bulge*abs(bulge)+DISK_ML[[0,2],None]*disk*abs(disk)
     local = distance<=15 and 30<=inc<70 and quality in (1,2)
@@ -45,6 +45,8 @@ def screen(name,table,distance,inc,quality):
         filtered.append(dict(**key,stride=pair["stride"],mismatch=pair["robust_dex"],
                              low=lo,high=hi,floor=floor,min_spacing_arcsec=np.diff(radii).min()*206.264806/distance,
                              **{f"r{j+1}":x for j,x in enumerate(radii)}))
+    if all_pairs is not None:
+        all_pairs.extend(filtered)
     for tau in TAUS:
         use = [p for p in filtered if p["mismatch"]<=tau]
         best = max(use,key=lambda p:(p["floor"],-p["mismatch"])) if use else {}
