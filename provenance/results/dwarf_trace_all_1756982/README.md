@@ -1,0 +1,9 @@
+# One trace per distinct dwarf halo
+
+Grammar 1756982 ran revision 5390a437 in 23 seconds against the [256³ catalogue](../dwarf_catalog_1756883/README.md). [Checks](products/checks.txt) reproduced all 48 arrays in the earlier two- and three-radius traces, 60 sets of centre coordinates and masses, the neighbour distances and screen decisions, and all 810 four-radius cells of Group 1059. Repeated scenario membership and the explicit 512³ ID decoder were tested on manufactured data only.
+
+[Candidate properties](products/groups.csv) have one row per group. The [rank index](products/ranks.csv) preserves every photometric selection. HOP membership is included even outside the sphere. The two- and three-radius regions use the HOP centre. Four-radius regions use the union across five centres with bracketed profiles. The [archive](products/traces.npz) stores paired ID and lattice coordinate arrays named g<ID>_r<multiple>_ids and g<ID>_r<multiple>_cell_xyz. Blank four-radius columns mark incomplete centring tests.
+
+Groups 973 and 1059 pass the original screen. Only 1059 also remains above the 500-particle threshold under every alternative centre. The smallest periodic full-cell boxes for four radii span 16 × 19 × 16 and 15 × 22 × 69 coarse cells respectively. The L12 single-array lower bounds of 1.67 and 80.20 GiB assume a doubled cubic convolution over that minimum span. Ellipsoid extent, padding, alignment and solver work arrays increase the cost. The [actual 1059 L12 noise array](../g1059_phase_1756836/README.md) would require 242.31 GiB. Neither the lower bound nor equivalent particle count validates a zoom.
+
+Grammar 1756990 is linked to successful completion of catalogue job 1756897. It will use the parent ID permutation and the original GRAFIC ID checksum before accepting the 512³ traces.

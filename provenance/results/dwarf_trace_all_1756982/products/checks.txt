@@ -1,0 +1,3 @@
+Reproduced 48 particle and cell arrays, 60 centres and Group 1059 four-radius union
+Synthetic checks passed for duplicate scenarios and 512-grid decoding
+list rows, distinct groups, passed 12 12 2
