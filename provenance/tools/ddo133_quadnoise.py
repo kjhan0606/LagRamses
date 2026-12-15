@@ -34,7 +34,7 @@ def tracks(job):
 
 
 def inject(k,q,base,fields,names,ages=AGES,cadence=2):
-    assert len(fields)==len(names)==4 and names[:2]==("q","sphere")
+    assert len(fields)==len(names)>=2 and names[:2]==("q","sphere")
     assert len(ages)==3 and ages[1]==60
     shift=axes(INCLINATION_DEG,20)@np.array(json.loads(Path("geometry.json").read_text())["p3_to_iorio_EN_arcsec"])
     if k==0: shift*=0
@@ -63,7 +63,7 @@ def inject(k,q,base,fields,names,ages=AGES,cadence=2):
             W=W[:,keep].multiply((1/weight)[:,None]).tocsr()
             t=t[keep]
             coords=np.stack((r[keep]-A[0],1+np.mod(t,2*np.pi)*128/(2*np.pi)))
-            ref=np.empty((4,12,6,7)); trials=np.empty((4,3,144,6,7))
+            ref=np.empty((len(names),12,6,7)); trials=np.empty((len(names),3,144,6,7))
             pieces=list(noise(folder/"noise_cubes"/rec["file"]))
             for i,track in enumerate(vel):
                 for age,uv in track.items():
