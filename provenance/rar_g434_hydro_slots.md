@@ -622,3 +622,30 @@ the centre. Force convergence, clean particle sampling and the
 million-particle target require independent measurements. Keep the
 L12 IC hierarchy distinct from later adaptive refinement. No change
 to the reader or production namelist follows from the example.
+
+### First live pressure comparison on the ordinary AMR branch
+
+After a separate runtime approval, the [step runner](tools/lcdm_g434_jeans_step.sbatch)
+takes a full runner commit, an approved paired build job number and the
+SHA256 of comparison.sha256 from the reviewed build. Verify both binaries
+and source manifests before staging. One CPU, 8 GiB, 30 minutes and 1 GiB
+of free space cover the two sequential runs. No full outputs or backups
+are scheduled. Both absolute effective namelist paths go into output_policy.txt.
+
+Use the 18 GRAFIC files from 1607453 with their archived checksums.
+The [preparation and audit](tools/lcdm_g434_jeans_step.py) changes only
+jeans_ncells from zero to four in the archived Newtonian input. Both
+runs turn on the integrated FRW clock and the thermal and enforcement
+summaries. This synthetic baryon-only box at z=49 has primordial gas,
+background heating and cooling, no CDM, stars, metals, sinks, AGN, dust
+or radiation transport. J=4 exercises the numerical operator only.
+
+Compare proper minus legacy on the first enforcement at equal a before
+the first coarse advance. The pressure correction follows the optional
+sink creation call. The ledger cannot establish eligibility at an earlier
+seed scan. The solver checks nstepmax inside update_time, so a final
+enforcement can precede termination without a subsequent cooling call.
+Retain any such step-2 record separately. Check the two completed cooling
+cycles, coarse conservation lines and proper times. Report subsequent
+epochs separately because adaptive steps can differ. The experiment
+neither measures galaxy rotation nor demonstrates live black hole growth.
