@@ -1,0 +1,66 @@
+{
+  "worst_residual": 6.653164515258025e-10,
+  "initial_final_accel_ms2": [
+    2.432063932952086e-12,
+    2.4305671233150207e-12
+  ],
+  "initial_ordered_mass": 0.9999999999995544,
+  "initial_compensated_mass": 1.0000000000000022,
+  "initial_logged_mass": 0.999999999999554,
+  "initial_restricted_mass": 1.0000000000000022,
+  "steps": 2,
+  "a_end": 0.020025196737752774,
+  "min_density": 0.9992371076212654,
+  "max_density": 1.0007414539678485,
+  "initial_min_T_over_mu": 33.900001515448125,
+  "min_T_over_mu": 33.81471897194303,
+  "max_T_over_mu": 33.900001515448146,
+  "max_abs_mass_drift": 0.0,
+  "max_abs_global_gas_momentum": 1.008493094541288e-12,
+  "max_ancestor_visits": 0,
+  "max_retired_null_tails": 0,
+  "steps_with_retired_null_tails": 0,
+  "epochs": {},
+  "hits": 0,
+  "trials": 589824,
+  "limited_fraction": 0.0,
+  "min_phase_thermal": 2.7046136703146998e-11,
+  "mass_flux_error": 4.0645264931543384e-13,
+  "momentum_flux_error": 3.150397318386812e-16,
+  "energy_flux_error": 3.3742121983948264e-14,
+  "relative_energy_change": 0.008100515911991731,
+  "relative_flux_energy": 4.4379468914481114e-14,
+  "relative_nonflux_energy": 0.008100515911947352,
+  "max_nonflux_thermal_change_over_initial": 1.1937774535600392e-16,
+  "final_to_initial_thermal": 1.0000000003358205,
+  "K_ratio_min_p01_median_p99_max": [
+    0.9999999947216691,
+    0.999999999882758,
+    1.0000000002937985,
+    1.0000000009823926,
+    1.0000000028288931
+  ],
+  "K_ratio_failed_cell": 1.0000000000383413,
+  "volume_fraction_K_outside_10pct": 0.0,
+  "delta_mass_weighted_lnK": 2.516351571557607e-10,
+  "compression_upper_over_initial": 1.0005082254160713,
+  "compression_lower_over_initial": 0.9995067685023532,
+  "final_U_over_compression_bound": 0.9994920330814462,
+  "initial_K_max": 2.7080560520514812e-11,
+  "initial_K_min": 2.705345428203351e-11,
+  "max_relative_acceleration_change": 1.4349232912991283e-10,
+  "max_history_density_change": 6.661338147750939e-16,
+  "iterations": [
+    41.0,
+    43.0
+  ],
+  "reference_iterations": [
+    1222.0,
+    1285.0
+  ],
+  "iteration_max": [
+    19.0,
+    19.0
+  ],
+  "peak_phantom_imbalance": 5.438020914485773e-17
+}

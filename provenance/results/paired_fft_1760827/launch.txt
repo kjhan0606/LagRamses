@@ -1,0 +1,18 @@
+Fixed hierarchy, adiabatic short evolution at z=49, 25 comoving Mpc/h periodic cube.
+Identical gas ICs to validated 1760232 tasks 4,5 with cutoff 15. Omega_b=Omega_m=0.0493017.
+GRAFIC deltab, three baryon velocity fields, fixed refinement, level 6 plus central level 7.
+290816 leaves, 240000 grid capacity, no particles, constant dt 0.02, no subcycling.
+Euler gamma 5/3, LLF, slope 9, pressure fix off. Isolate the force solver.
+No cooling/heating, stars, feedback, metal evolution, sink/BH, dust, RT or external field.
+One rank, FFT right preconditioner, original conservative subfaces and true residual 1e-9.
+Two QUMOND updates before releasing the 68-update Newtonian and QUMOND pair.
+noutput=1 aout=1.1 (z=-0.09091, unreachable), tout=1e100, foutput=fbackup=1000000000.
+No reachable dumps or backups, total 0 bytes. Do not request a manual dump.
+A hypothetical full hydro dump is of order 0.2 GiB from 290816 leaves with 18 hydro variables plus hierarchy and gravity.
+Reserve 2 GiB for copies and diagnostics. Free bytes 189521253629952. No backup, no external dump request.
+/gpfs/kjhan/RAR_QUMOND/runs/paired_fft_1760792_b5f44214/gate/run/effective.nml
+cosmo=.true. hydro=.true. pic=.false. poisson=.true. sink=.false. rt=.false. nstepmax=2 nsubcycle=7*1 use_mond=.true. use_fftw=.true. gpu_fft=.false. noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 levelmin=6 levelmax=7 ngridtot=240000 nparttot=0 ic_refmap_fixed=.true. cooling=.false. metal=.false. t_star=0. eps_star=0. dust_mass_enabled=.false. maxiter_fine=100 abort_on_mg_nonconvergence=.true.
+/gpfs/kjhan/RAR_QUMOND/runs/paired_fft_1760792_b5f44214/newtonian/run/effective.nml
+cosmo=.true. hydro=.true. pic=.false. poisson=.true. sink=.false. rt=.false. nstepmax=68 nsubcycle=7*1 use_mond=.false. use_fftw=.true. gpu_fft=.false. noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 levelmin=6 levelmax=7 ngridtot=240000 nparttot=0 ic_refmap_fixed=.true. cooling=.false. metal=.false. t_star=0. eps_star=0. dust_mass_enabled=.false. maxiter_fine=100 abort_on_mg_nonconvergence=.true.
+/gpfs/kjhan/RAR_QUMOND/runs/paired_fft_1760792_b5f44214/qumond/run/effective.nml
+cosmo=.true. hydro=.true. pic=.false. poisson=.true. sink=.false. rt=.false. nstepmax=68 nsubcycle=7*1 use_mond=.true. use_fftw=.true. gpu_fft=.false. noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 levelmin=6 levelmax=7 ngridtot=240000 nparttot=0 ic_refmap_fixed=.true. cooling=.false. metal=.false. t_star=0. eps_star=0. dust_mass_enabled=.false. maxiter_fine=100 abort_on_mg_nonconvergence=.true.

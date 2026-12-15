@@ -1,0 +1,91 @@
+#!/bin/bash
+#SBATCH --job-name=rar-fft-pair
+#SBATCH --partition=normal
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=8G
+#SBATCH --time=00:40:00
+#SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/paired_fft_run_%j.out
+#SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/paired_fft_run_%j.err
+set -Eeuo pipefail
+umask 077
+ulimit -c 0
+base=/gpfs/kjhan/RAR_QUMOND
+repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
+rev=${1:?revision}
+test "$(git -C "$repo" rev-parse --verify "$rev^{commit}")" = "$rev"
+cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/paired_fft_run.sbatch")
+root=${2:?stage}
+digest=${3:?stage checksum}
+[[ $root =~ ^/gpfs/kjhan/RAR_QUMOND/runs/paired_fft_[0-9]+_[a-f0-9]{8}$ && $digest =~ ^[0-9a-f]{64}$ ]]
+cd "$root"
+echo "$digest  stage.sha256" |sha256sum -c --status
+sha256sum -c --status stage.sha256 parents.sha256
+test "$(cat revision.txt)" = "$rev"
+parent=$base/runs/paired_dense_1760211
+(cd "$parent";sha256sum --status -c fields.sha256 stage.sha256 6/{qumond,newtonian}/raw.sha256)
+built=$(cat build.txt)
+(cd "$built";grep -Fxq FFT_BUILD_VERIFIED COMPLETE;sha256sum --status -c inputs.sha256)
+free=$(df -B1 --output=avail "$base"|tail -1)
+test "$free" -gt 2147483648
+extract_code() {
+    git -C "$repo" archive "$rev" -- provenance/tools/{paired_fft_verify,paired_growth,paired_harmonics,paired_response,paired_step_inventory,paired_first_step,paired_sonic,paired_mesh_audit}.py tests/qumond_parent_force.py |tar xf - -C "$1"
+}
+module purge
+module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
+module load intel/compiler/2025.3.0 intel/mpi/2021.17
+export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FALSE
+export I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
+export PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1
+unset PYTHONPATH PYTHONOPTIMIZE
+for key in ${!RAR_@};do unset "$key";done
+name=${4:?case}
+case "$name" in
+    gate) n=2;branch=qumond;;
+    newtonian|qumond)
+        n=68
+        branch=$name
+        grep -Fxq FFT_RUN_VERIFIED gate/COMPLETE
+        sha256sum --status -c gate/artifacts.sha256;;
+    *) exit 2;;
+esac
+for l in 6 7;do
+    test "$(realpath -e "$name/ic$l")" = "$parent/6/ic$l"
+done
+test -z "$(find "$name/run" -mindepth 1 ! -name effective.nml -print -quit)"
+grep -Fxq " nstepmax=$n" "$name/run/effective.nml"
+mkdir "$name/execution"
+trap 'if [[ ! -f "$name/COMPLETE" ]];then touch "$name/REVIEW_REQUIRED";fi' EXIT
+cp "$0" "$name/job.sbatch"
+echo "$rev" > "$name/revision.txt"
+echo "job=$SLURM_JOB_ID path=$root/$name/run/effective.nml build=$built steps=$n runner=$rev free_bytes=$free" > "$name/launch.txt"
+work=$root/$name/execution
+extract_code "$work"
+exe=$work/ramses_final3d
+cp "$built/source/bin/ramses_final3d" "$exe"
+cmp "$exe" "$built/source/bin/ramses_final3d"
+sha256sum stage.sha256 "$name"/{job.sbatch,launch.txt,revision.txt,execution/ramses_final3d,execution/provenance/tools/*.py,execution/tests/*.py} > "$name/inputs.sha256"
+export RAR_SLOPE_COUNTS=1 RAR_GLOBAL_INVENTORY=1 RAR_AMR_MAP_DIAGNOSTICS=1 RAR_IC_DENSITY_DIAGNOSTICS=1
+export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
+export RAR_QUMOND_EVOLVE_DT=0.02 RAR_QUMOND_FFT_PRECOND=1
+log=$name/run/run.log
+(cd "$name/run";srun --input=none --mpi=pmi2 --ntasks=1 --cpu-bind=cores "$exe" effective.nml </dev/null >run.log 2>&1)
+test -z "$(find "$name/run" \( -name '*.h5' -o -name 'output_*' -o -name 'backup_*' \) -print -quit)"
+grep -Fq 'MUSCL: minmod with sound speed velocity slope limit' "$log"
+grep -Fq 'Run completed' "$log"
+if grep -Eiq 'failed to converge|FATAL:|ERROR:|NaN/Inf detected|\*\*\* DIAG|nonpositive thermal' "$log";then exit 1;fi
+test "$(stat -c%s "$name/run/entropy.bin")" = "$((2*290816*5*8))"
+test "$(stat -c%s "$name/run/gas_base.bin")" = "$(((n+1)*4105*8))"
+sha256sum --status -c "$name/inputs.sha256" stage.sha256 parents.sha256
+sha256sum "$name"/{inputs.sha256,run/*} > "$name/raw.sha256"
+unset LD_LIBRARY_PATH
+export PYTHONPATH="$work/tests"
+/home/kjhan/miniconda3/bin/python -B "$work/provenance/tools/paired_fft_verify.py" "$root/$name" "$parent/6" "$branch" "$n" > "$name/audit.json"
+test -s "$name/audit.json"
+if ((n==68));then test -s "$name/density.npz";fi
+sha256sum --status -c "$name/raw.sha256" "$name/inputs.sha256"
+shopt -s nullglob
+sha256sum "$name"/{raw.sha256,audit.json,*.npz} > "$name/artifacts.sha256"
+echo FFT_RUN_VERIFIED > "$name/COMPLETE"

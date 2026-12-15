@@ -1,0 +1,1 @@
+Isolated CPU build and analytic tests only. No evolution, dumps or raw IC copy.

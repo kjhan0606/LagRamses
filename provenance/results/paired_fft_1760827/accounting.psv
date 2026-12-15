@@ -1,0 +1,13 @@
+JobID|JobName|State|Elapsed|ElapsedRaw|AllocCPUS|MaxRSS|NodeList|ExitCode
+1760232_4|rar-shell15|COMPLETED|00:30:38|1838|1||grammar055|0:0
+1760232_4.0|ramses_final3d|COMPLETED|00:30:28|1828|1|653560K|grammar055|0:0
+1760232_5|rar-shell15|COMPLETED|01:03:04|3784|1||grammar055|0:0
+1760232_5.0|ramses_final3d|COMPLETED|01:03:00|3780|1|666992K|grammar055|0:0
+1760792|rar-fft-build|COMPLETED|00:03:51|231|1||grammar048|0:0
+1760821|rar-fft-gate|COMPLETED|00:00:28|28|1||grammar013|0:0
+1760821.0|ramses_final3d|COMPLETED|00:00:21|21|1|605464K|grammar013|0:0
+1760823|rar-fft-newtonian|COMPLETED|00:04:24|264|1||grammar013|0:0
+1760823.0|ramses_final3d|COMPLETED|00:04:13|253|1|597188K|grammar013|0:0
+1760825|rar-fft-qumond|COMPLETED|00:06:25|385|1||grammar044|0:0
+1760825.0|ramses_final3d|COMPLETED|00:06:21|381|1|613184K|grammar044|0:0
+1760827|rar-fft-compare|COMPLETED|00:00:08|8|1||grammar013|0:0
