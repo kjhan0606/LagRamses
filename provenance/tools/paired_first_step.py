@@ -32,7 +32,7 @@ def stage(root,parent,template):
         print(nml.resolve(),f"initial_gas={mass[0]:.16g} initial_cdm={cold:.16g}")
 
 
-def log_check(log,branch):
+def log_check(log,branch,*,steps=1):
     if re.search(r"failed to converge|NaN/Inf detected|NaN detected|FATAL:|ERROR:|Aborting|GRID_GROW|"
                  r"Floating point exception|QUMOND composite publication failed|RAR_AMR_MAP\] source=density",log,re.I):
         raise ValueError("Runtime or solver failure")
@@ -54,7 +54,7 @@ def log_check(log,branch):
     if branch=="lcdm":
         if tags or "FFT direct solve DONE" not in log or "RAR_QUMOND_EVOLVE_BEGIN_V1" in log:
             raise ValueError("Unexpected LCDM gravity path")
-    elif tags!=[("T" if branch=="qumond" else "F","0")]*2:
+    elif tags!=[("T" if branch=="qumond" else "F","0")]*(steps+1):
         raise ValueError("Wrong composite gravity path")
 
 

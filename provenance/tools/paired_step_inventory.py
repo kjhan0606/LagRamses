@@ -104,14 +104,17 @@ def initial_gas_pair(folder,q,n):
     return dict(density_by_level=result,identical_newtonian_potential=True)
 
 
-def verify(log,folder,branch):
+def verify(log,folder,branch,*,steps=1):
     expected,budget,cold = reference(folder,branch)
-    # The second pass starts, then update_time stops before its endpoint.
+    # The last pass starts, then update_time stops before its endpoint.
+    if steps<1:
+        raise ValueError("Expected at least one complete step")
     parts = re.split(r"RAR_GLOBAL_INVENTORY_V1\s*(paired_begin|paired_end)\s+",log)
-    if parts[1::2]!=["paired_begin","paired_end","paired_begin"] or "Run completed" not in parts[-1]:
+    if parts[1::2]!=["paired_begin","paired_end"]*steps+["paired_begin"] or "Run completed" not in parts[-1]:
         raise ValueError("Missing or out-of-order paired inventory")
     records = []
-    for step,chunk in zip((0,0,1),parts[2::2],strict=True):
+    for position,chunk in enumerate(parts[2::2]):
+        step=position//2
         tokens = chunk.replace("D","E").split()
         if len(tokens)<3 or int(tokens[0])!=step or int(tokens[2])!=18:
             raise ValueError("Unexpected adiabatic inventory layout")
@@ -135,8 +138,10 @@ def verify(log,folder,branch):
             if np.any(abs(values[:4]-expected)>2.e-11*budget+1.e-18):
                 raise ValueError("Wrong gas mass or momentum at initialization")
         records.append(dict(step=step,a=epoch,gas=values[:5].tolist(),cdm_mass=mass,ancestor_visits=int(values[26])))
-    if not records[0]["a"]<records[1]["a"] or records[1]["a"]!=records[2]["a"]:
-        raise ValueError("Unexpected first-step clock")
+    for left,end,right in zip(records[::2][:-1],records[1::2],records[2::2],strict=True):
+        if not left["a"]<end["a"] or end["a"]!=right["a"]:
+            raise ValueError("Unexpected step clock")
+        np.testing.assert_allclose(end["gas"],right["gas"],atol=2.e-18,rtol=2.e-12)
     return dict(branch=branch,reference=expected.tolist(),records=records,
                 relative_gas_mass_change=[row["gas"][0]/expected[0]-1 for row in records],
                 scope="Initial mass and momentum check. Later gas mass changes are measurements.")
