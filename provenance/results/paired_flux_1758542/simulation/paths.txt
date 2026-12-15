@@ -1,0 +1,4 @@
+/gpfs/kjhan/RAR_QUMOND/runs/paired_flux_from_1758466/min16/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_flux_from_1758466/flat16/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_flux_from_1758466/min32/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_flux_from_1758466/flat32/run/effective.nml

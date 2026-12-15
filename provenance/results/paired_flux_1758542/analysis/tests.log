@@ -1,0 +1,41 @@
+test_centroid_and_poisson (test_paired_base_source.Source.test_centroid_and_poisson) ... ok
+test_periodic (test_paired_base_source.Source.test_periodic) ... ok
+test_exact_wave (test_paired_composite.Composite.test_exact_wave) ... ok
+test_refinement (test_paired_composite.Composite.test_refinement) ... ok
+test_gravity (test_paired_first_step.FirstStep.test_gravity) ... ok
+test_stage (test_paired_first_step.FirstStep.test_stage) ... ok
+test_bracket (test_paired_growth.Growth.test_bracket) ... ok
+test_gas_pair (test_paired_growth.Growth.test_gas_pair) ... ok
+test_modes (test_paired_growth.Growth.test_modes) ... ok
+test_bad_force_or_clock (test_paired_initial_force.InitialForce.test_bad_force_or_clock) ... ok
+test_nonperiodic_patch (test_paired_initial_force.InitialForce.test_nonperiodic_patch) ... ok
+test_phase_and_sign (test_paired_initial_force.InitialForce.test_phase_and_sign) ... ok
+test_mass_weighted_entropy (test_paired_mesh.MeshTests.test_mass_weighted_entropy) ... ok
+test_phase (test_paired_mesh.MeshTests.test_phase) ... ok
+test_same_physical_patch (test_paired_mesh.MeshTests.test_same_physical_patch) ... ok
+test_correlated_and_uniform_flow (test_paired_parent_ic.GasRestriction.test_correlated_and_uniform_flow) ... ok
+test_branches (test_paired_parent_ic.Paired.test_branches) ... ok
+test_longitudinal_lattice_and_force_budget (test_paired_parent_ic.Paired.test_longitudinal_lattice_and_force_budget) ... ok
+test_offset_and_high_frequency_rejection (test_paired_parent_ic.Paired.test_offset_and_high_frequency_rejection) ... ok
+test_periodic_cic_and_directional_derivative (test_paired_parent_ic.Paired.test_periodic_cic_and_directional_derivative) ... ok
+test_epoch_mismatch (test_paired_response.ResponseTests.test_epoch_mismatch) ... ok
+test_matter_clock (test_paired_response.ResponseTests.test_matter_clock) ... ok
+test_signed_response (test_paired_response.ResponseTests.test_signed_response) ... ok
+test_constant_magnitude (test_paired_seed_force.Periodic.test_constant_magnitude) ... ok
+test_oblique (test_paired_seed_force.Periodic.test_oblique) ... ok
+test_one_dimensional (test_paired_seed_force.Periodic.test_one_dimensional) ... ok
+test_ledger_coverage (test_paired_sonic.TestBudgets.test_ledger_coverage) ... ok
+test_reject_bad_cells (test_paired_sonic.TestBudgets.test_reject_bad_cells) ... ok
+test_sonic_stages (test_paired_sonic.TestBudgets.test_sonic_stages) ... ok
+test_transport_sum_and_thermal_sign (test_paired_sonic.TestBudgets.test_transport_sum_and_thermal_sign) ... ok
+test_initial_and_endpoint (test_paired_step_inventory.Inventory.test_initial_and_endpoint) ... ok
+test_settings (test_paired_step_inventory.Inventory.test_settings) ... ok
+test_shared_source_permutation (test_paired_step_inventory.Inventory.test_shared_source_permutation) ... ok
+
+----------------------------------------------------------------------
+Ran 33 tests in 1.982s
+
+OK
+/tmp/tmprm0qcdzo/lcdm/run/effective.nml initial_gas=1 initial_cdm=0
+/tmp/tmprm0qcdzo/newtonian/run/effective.nml initial_gas=1 initial_cdm=0
+/tmp/tmprm0qcdzo/qumond/run/effective.nml initial_gas=1 initial_cdm=0
