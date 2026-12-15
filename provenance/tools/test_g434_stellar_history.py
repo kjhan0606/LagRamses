@@ -3,7 +3,7 @@ import re
 import unittest
 
 from lcdm_g434_stellar_start import control, inventories
-from lcdm_g434_stellar_history import history, thermal_budget
+from lcdm_g434_stellar_history import history, thermal_budget, thermal_difference
 
 
 class Precollapse(unittest.TestCase):
@@ -25,6 +25,15 @@ class Precollapse(unittest.TestCase):
         report=history(self.text,self.ref,1)
         self.assertGreater(report["proper_Myr"],2.)
         self.assertEqual(report["steps"][0]["relative_drift"]["gas"],0.)
+
+    def test_reductions_only(self):
+        ref=self.ref["thermal"]["calls"][0]
+        key="heating_rhs_code"
+        self.assertGreater(thermal_difference([{**ref,key:ref[key]*(1+1e-14)}],[ref]),0)
+        for name,value in [(key,ref[key]*(1+1e-9)),("cooling_rhs_code",1e-60),
+                           ("leaf_updates",ref["leaf_updates"]+1),("aexp",ref["aexp"]+1e-16)]:
+            with self.assertRaises(ValueError):
+                thermal_difference([{**ref,name:value}],[ref])
 
     def test_reject(self):
         for bad in (self.text.replace("before_stellar_transport","after_stellar_transport"),

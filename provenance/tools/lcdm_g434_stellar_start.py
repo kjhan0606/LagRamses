@@ -54,6 +54,23 @@ def inventories(log):
     return [list(map(float,s.split()[:33])) for s in parts[2::2]]
 
 
+def thermal_difference(calls,reference):
+    """Only reduced energies admit roundoff. Preserve zeros and all call metadata."""
+    energies={"heating_rhs_code","cooling_rhs_code","committed_energy_code"}
+    maximum=0.
+    for i,(row,ref) in enumerate(zip(calls,reference,strict=True)):
+        if row.keys()!=ref.keys() or not energies<=row.keys():
+            raise ValueError("Thermal schema changed")
+        for key,x in row.items():
+            y=ref[key]
+            if x==y:
+                continue
+            if key not in energies or not math.isclose(x,y,rel_tol=1e-12,abs_tol=0.):
+                raise ValueError(f"Thermal call {i} {key} changed from {y} to {x}")
+            maximum=max(maximum,abs(x-y)/abs(y))
+    return maximum
+
+
 def audit():
     log=Path("run.log").read_text()
     old=gzip.decompress((control/"run.log.gz").read_bytes()).decode()
@@ -65,8 +82,9 @@ def audit():
     if current!=step(old,cooling=True) or clocks(log)!=clocks(old):
         raise ValueError("Initial step changed")
     budget=thermal_budget(log)
-    if not budget or budget["nonfinite_updates"] or budget!=thermal_budget(old):
+    if not budget or budget["nonfinite_updates"]:
         raise ValueError("Cooling changed")
+    difference=thermal_difference(budget["calls"],thermal_budget(old)["calls"])
     rows=inventories(log)
     for row,ref in zip(rows,inventories(old),strict=True):
         if len(row)!=33 or row[8]!=0 or row[22]!=75559226:
@@ -75,7 +93,7 @@ def audit():
             if j!=8 and not math.isclose(x,y,rel_tol=1e-11,abs_tol=1.e-18):
                 raise ValueError(f"Inventory slot {j} changed from {y} to {x}")
     Path("audit.json").write_text(json.dumps(dict(step=current,control=1752272,
-        thermal=budget,inventory=rows,births=0),indent=2,allow_nan=False)+"\n")
+        thermal=budget,max_relative_thermal_difference=difference,inventory=rows,births=0),indent=2,allow_nan=False)+"\n")
 
 
 if __name__=="__main__":

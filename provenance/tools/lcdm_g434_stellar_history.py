@@ -6,7 +6,7 @@ import re
 
 from lcdm_g434_density_floor_summary import parse_record, thermal_budget
 from lcdm_g434_metal_pair import base_energy_check, clocks, cooling_mesh
-from lcdm_g434_stellar_start import deck, verify
+from lcdm_g434_stellar_start import deck, verify, thermal_difference
 
 PHASES=("before_stellar_transport","after_stellar_transport","before_cooling","after_cooling")
 HUBBLE_SECONDS=3.08e24/(67.36000061035156*1.e5)
@@ -109,7 +109,8 @@ def history(log,reference,count=3):
     if not budget or budget["nonfinite_updates"] or len(budget["calls"])!=len(records) or len(records)!=16*count:
         raise ValueError("Thermal history missing or changed refinement regime")
     blocks=census(log,count)
-    if blocks[0][2:]!=reference["inventory"] or budget["calls"][:16]!=reference["thermal"]["calls"]:
+    thermal_difference(budget["calls"][:16],reference["thermal"]["calls"])
+    if blocks[0][2:]!=reference["inventory"]:
         raise ValueError("First coarse update differs from the verified startup")
     steps=[]
     for k,block in enumerate(blocks):
