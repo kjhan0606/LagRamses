@@ -16,7 +16,11 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=${1:?full commit}
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/paired_dual.sbatch")
-root=$base/runs/paired_dual_from_1758466
+case ${3:-small} in
+    small) root=$base/runs/paired_dual_from_1758466 ;;
+    grid64) root=$base/runs/paired_dual64_from_1760079 ;;
+    *) exit 2 ;;
+esac
 cd "$root"
 mapfile -t configs < <(tail -n +2 cases.txt)
 read -r name lev control n build parent inputs beta <<< "${configs[${SLURM_ARRAY_TASK_ID:?}]}"
