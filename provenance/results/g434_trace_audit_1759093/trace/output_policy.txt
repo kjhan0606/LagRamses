@@ -1,0 +1,2 @@
+Short LCDM z99 L8-13 thermal diagnosis, 12 steps. No snapshots or backups, zero dump bytes. noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1000000000. free_bytes=192041124364288
+/gpfs/kjhan/RAR_QUMOND/runs/lcdm_g434_trace12_1755487/zoom/effective.nml

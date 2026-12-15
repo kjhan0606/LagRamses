@@ -1,0 +1,83 @@
+{
+  "physics_approved": false,
+  "selected": 6,
+  "original": [
+    [
+      1,
+      2,
+      -2.261e-13
+    ],
+    [
+      4,
+      2,
+      -7.619e-13
+    ],
+    [
+      5,
+      1,
+      -3.082e-13
+    ],
+    [
+      6,
+      1,
+      -4.683e-13
+    ]
+  ],
+  "replay": [
+    [
+      1,
+      2,
+      -2.261e-13
+    ],
+    [
+      4,
+      2,
+      -7.619e-13
+    ],
+    [
+      5,
+      1,
+      -3.082e-13
+    ],
+    [
+      6,
+      1,
+      -4.683e-13
+    ]
+  ],
+  "traced_kick": [
+    [
+      1,
+      2,
+      -2.261e-13
+    ],
+    [
+      4,
+      2,
+      -7.619e-13
+    ],
+    [
+      5,
+      1,
+      -3.082e-13
+    ],
+    [
+      6,
+      1,
+      -4.683e-13
+    ]
+  ],
+  "rank_minima_and_counts_reproduced": true,
+  "branches": {
+    "dual": 6
+  },
+  "commit_mismatch_or_ambiguous": 0,
+  "nonpositive": {
+    "flux": 6,
+    "gravity": 6,
+    "pdv": 6,
+    "commit": 6,
+    "kick": 6,
+    "cooling": 0
+  }
+}
