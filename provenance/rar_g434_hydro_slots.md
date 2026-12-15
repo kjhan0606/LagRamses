@@ -680,3 +680,30 @@ This is a three-cell operator check with prescribed loading and spin.
 It contains no MPI exchange, live seed formation, accretion history,
 stellar yield calculation or measurement of the frequency of cut crossings
 in a galaxy. No production threshold is selected.
+
+### Comparing transported gas and particle contamination on one disc
+
+For an evolved fixed-map run, supply --birth-log RUN/run.log to
+lcdm_zoom_halo_particles.py with --ic-reader, --annulus-edges-kpc,
+--disc-normal and --half-height-kpc. Use physical kpc and the same
+catalogue centre and epoch as the rotation analysis. The log must
+contain exactly one slot-18 RAR_BIRTH_MASK record. Its SHA256 identifies
+the supplied file. Pair it with the snapshot through the run manifest,
+since the marker record alone cannot identify a snapshot. The adiabatic
+reader 1746923 does not activate this mode.
+
+Each disc_annuli row now optionally includes gas_marker. Assign each
+terminal cell by its centre, using periodic displacements, the same
+half-open radial bins and inclusive height limits as the particle census.
+Integrate the stored densities with cell volumes. Report the largest
+sampled leaf width to assess bin-edge sensitivity. Empty gas bins have
+null fractions. Report the gas mass fractions above the strict tracer cut,
+at or above minimum level, and satisfying both conditions. Retain raw
+values outside [0,1] and flag their gas mass fraction separately. These
+are two selection conditions only. Actual births also require the other
+physical and numerical criteria of the active model.
+
+Use coarser_fraction_of_cdm_mass for local particle contamination.
+Gas marker transport and this particle fraction have different
+denominators. Neither measures the force due to exterior particles.
+Use the full and coarse-removed force reconstructions for that sensitivity.

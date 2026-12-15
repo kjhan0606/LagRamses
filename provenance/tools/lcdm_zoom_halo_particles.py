@@ -41,7 +41,7 @@ def initial_classes(reader):
 
 
 def inventory(snapshot, center_box, r200c_kpc, expected_a, fine_mass_code, *, science_radii_kpc=(),
-              annulus_edges_kpc=None, disc_normal=None, half_height_kpc=None, ic_reader=None):
+              annulus_edges_kpc=None, disc_normal=None, half_height_kpc=None, ic_reader=None, birth_log=None):
     center_box = np.asarray(center_box, dtype=np.float64)
     if center_box.shape != (3,) or not np.all((0 <= center_box) & (center_box < 1)):
         raise ValueError("Expected three halo-centre coordinates in [0, 1) in the snapshot frame")
@@ -55,6 +55,8 @@ def inventory(snapshot, center_box, r200c_kpc, expected_a, fine_mass_code, *, sc
         raise ValueError("Science aperture radii must be finite, positive and unique")
 
     annuli = any(v is not None for v in (annulus_edges_kpc, disc_normal, half_height_kpc))
+    if birth_log is not None and (not annuli or ic_reader is None):
+        raise ValueError("Birth marker requires disc annuli and a verified IC reader")
     if annuli:
         edges = np.asarray(annulus_edges_kpc, dtype=float)
         normal = np.asarray(disc_normal, dtype=float)
@@ -164,6 +166,9 @@ def inventory(snapshot, center_box, r200c_kpc, expected_a, fine_mass_code, *, sc
                     masses[index, mass_class] += mass[mask].sum()
                 star_mass_squared[index] += np.square(mass[inside & star]).sum()
 
+        if birth_log is not None:
+            from rar_zoom_birth_annuli import census as marker_census
+            settings,gas_rows = marker_census(handle,birth_log,center_box,frame,edges,half_height_kpc,units)
     if counts[0, :2].sum() == 0:
         raise ValueError("The supplied R200c sphere contains no CDM particles")
     apertures = []
@@ -231,6 +236,10 @@ def inventory(snapshot, center_box, r200c_kpc, expected_a, fine_mass_code, *, sc
             ))
         result["disc_annuli"] = dict(normal=normal.tolist(), half_height_kpc=half_height_kpc,
                                      rings=rings)
+        if birth_log is not None:
+            result["disc_annuli"]["birth_mask"] = settings
+            for ring,gas in zip(rings,gas_rows,strict=True):
+                ring["gas_marker"] = gas
     return result
 
 
@@ -248,13 +257,14 @@ def main():
     parser.add_argument("--annulus-edges-kpc", type=float, nargs="+", help="Physical edges, [inner, outer)")
     parser.add_argument("--disc-normal", type=float, nargs=3)
     parser.add_argument("--half-height-kpc", type=float)
+    parser.add_argument("--birth-log",type=Path,help="Matching run.log for slot-18 gas marker census")
     args = parser.parse_args()
     if args.output.exists():
         raise FileExistsError(args.output)
     result = inventory(
         args.snapshot, args.center_box, args.r200c_kpc, args.aexp, args.finest_mass_code,
         science_radii_kpc=args.science_radius_kpc, annulus_edges_kpc=args.annulus_edges_kpc,
-        disc_normal=args.disc_normal, half_height_kpc=args.half_height_kpc, ic_reader=args.ic_reader,
+        disc_normal=args.disc_normal, half_height_kpc=args.half_height_kpc, ic_reader=args.ic_reader, birth_log=args.birth_log,
     )
     with args.output.open("x") as stream:
         json.dump(result, stream, indent=2, allow_nan=False)
