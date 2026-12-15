@@ -30,7 +30,10 @@ def check():
     np.testing.assert_allclose(W@np.ones(6),0,atol=1e-14)
 
 def gaussian_nodes(e,n,outer):
-    edges = np.unique(np.clip(np.r_[0.,outer,(R[:,None]+e*np.array([-8,-2,0,2,8])).ravel()],0,outer))
+    # Resolve both tails beyond the last near-ring panel geometrically.
+    offsets = e*2.**np.arange(0,11)
+    edges = np.unique(np.clip(np.r_[0.,outer,R[0]-offsets,R[-1]+offsets,
+                                    (R[:,None]+e*np.array([-8,-2,0,2,8])).ravel()],0,outer))
     t,a = roots_legendre(n)
     h = np.diff(edges)[:,None]/2
     return (edges[:-1,None]+h*(1+t)).ravel(),(h*a).ravel()
@@ -86,8 +89,8 @@ def main():
     rows = []
     for e in [.125,.25,.5,1.]:
         h = {k:halos[k] for k in 'AD'}
-        low = covariance(e,16,1024,h)
-        high = covariance(e,32,2048,h)
+        low = covariance(e,24,1536,h)
+        high = covariance(e,48,3072,h)
         for k in h:
             delta = np.linalg.norm(low[k]-high[k])/np.linalg.norm(high[k])
             assert delta<1e-5,delta
