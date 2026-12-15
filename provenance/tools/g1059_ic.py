@@ -8,7 +8,7 @@ from rar_dwarf_margin import audit
 from lcdm_g434_trace_density import grid, traced
 
 
-def prepare(last):
+def prepare(last, work='g1059'):
     c = read_config(Path('reference.conf'))
     region = read_config(Path('region.ini'))['setup']
     assert set(region)==REGION_KEYS and region['region']=='ellipsoid'
@@ -23,15 +23,15 @@ def prepare(last):
     assert c['cosmology']['transfer_file']=='../200/transfer_z99.dat'
     table = np.loadtxt('200/transfer_z99.dat')
     assert np.isfinite(table).all() and table[-1,0]>np.sqrt(3)*np.pi*2**last/25
-    with open('g1059/music.conf','x') as f:
+    with open(Path(work)/'music.conf','x') as f:
         c.write(f)
 
 
-def verify(reference,last):
+def verify(reference,last, work='g1059', count=810):
     report = audit(Path('.'),Path('points.txt'),8,last,99)
-    assert report['points']==810
+    assert report['points']==count
     shift = np.array(report['shift_xyz'])
-    report['noise'] = compare_noise(Path('g1059/wnoise_0008.bin'),shift,reference,np.array([-50,119,10]))
+    report['noise'] = compare_noise(Path(work)/'wnoise_0008.bin',shift,reference,np.array([-50,119,10]))
     report['fields'] = []
     for level in range(8,last+1):
         root = Path(f'ics/level_{level:03d}')
@@ -53,7 +53,8 @@ def verify(reference,last):
     assert report['levels'][-1]['minimum_buffer_cells']>=4
 
 
-if sys.argv[1]=='prepare':
-    prepare(int(sys.argv[2]))
-else:
-    verify(Path(sys.argv[1]),int(sys.argv[2]))
+if __name__ == '__main__':
+    if sys.argv[1]=='prepare':
+        prepare(int(sys.argv[2]))
+    else:
+        verify(Path(sys.argv[1]),int(sys.argv[2]))

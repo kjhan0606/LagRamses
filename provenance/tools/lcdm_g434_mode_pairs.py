@@ -65,14 +65,14 @@ def metrics(measured,predicted,weights):
                 power_ratio=float(actual/power),relative_rms=float(np.sqrt(residual/power)))
 
 
-def ratios(root,z,k):
+def ratios(root,z,k,work="g434"):
     table = np.loadtxt(root/f"200/transfer_z{z}.dat")
     if (table.shape[1]!=13 or not np.isfinite(table).all() or np.any(np.diff(table[:,0])<=0)
             or not 0<table[0,0]<=k.min() or table[-1,0]<k.max()):
         raise ValueError("Invalid CAMB table or insufficient support")
     # Linear interpolation of signed transfer values, not power amplitudes.
     values = [np.interp(np.log(k),np.log(table[:,0]),table[:,i]) for i in (1,2,10,11)]
-    raw = (root/"g434/music.conf_log.txt").read_text()
+    raw = (root/work/"music.conf_log.txt").read_text()
     factor, = re.findall(r"cosmology/vfact\s*=\s*([0-9.eE+-]+)",raw)
     factor = float(factor)
     if not np.isfinite(factor) or factor<=0:
@@ -81,8 +81,8 @@ def ratios(root,z,k):
                 gas_velocity=values[3]*factor),factor
 
 
-def music_amplitudes(root,k,transfers,factor):
-    table = np.loadtxt(root/"g434/input_powerspec.txt")
+def music_amplitudes(root,k,transfers,factor,work="g434"):
+    table = np.loadtxt(root/work/"input_powerspec.txt")
     if (table.shape[1]!=7 or not np.isfinite(table).all() or np.any(table[:,:5]<=0)
             or np.any(np.diff(table[:,0])<=0) or table[0,0]>k.min() or table[-1,0]<k.max()):
         raise ValueError("Invalid MUSIC power or insufficient support")

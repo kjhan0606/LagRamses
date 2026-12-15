@@ -17,10 +17,10 @@ def compare(data, amplitudes, weights):
             for key in ("cdm_density","cdm_velocity","gas_velocity")}
 
 
-def run(root):
+def run(root, work="g434"):
     select,weight,radius,k,wave = parent_modes()
-    signed,factor = ratios(root,99,k)
-    amplitudes = music_amplitudes(root,k,signed,factor)
+    signed,factor = ratios(root,99,k,work=work)
+    amplitudes = music_amplitudes(root,k,signed,factor,work=work)
     dc = {}
     measured = fields(root,99,select,wave,dc)
     rows = []
