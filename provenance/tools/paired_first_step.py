@@ -108,6 +108,8 @@ def summarize(root):
         change = (value-ends["newtonian"][key]).reshape(len(volume),-1)
         gap[key] = float(np.sqrt(volume@np.sum(change**2,axis=1)))
     result["gas_only_rms_gap_code_units"] = gap
+    from paired_response import response
+    result["physical_response"] = response(root,result,q[0],ends)
     result["scope"] = "Native LCDM has its own timestep. Only the two gas-only endpoints share a clock."
     return result
 

@@ -132,3 +132,21 @@ comparison uses z=49 GR seeds. The QUMOND to LCDM ratio includes
 different source fields, background parameters and numerical methods.
 The gas-only Newtonian pair isolates the change of force law under
 the prescribed common inputs. No galaxy rotation curve is inferred.
+
+### First-step durations and gas velocities
+
+The physical_response section estimates elapsed Myr by integrating
+da/(a H) over the two inventory epochs for each background. The estimate
+uses 3.085677581491367e19 km per Mpc and Julian years, independently
+of the simulation clock. The duration ratio diagnoses unequal steps.
+Do not rescale the native LCDM endpoint into a matched gravity response.
+
+For the two gas-only runs, convert velocity to km/s with box H0/a_end.
+Subtract Newtonian from QUMOND after dividing each branch's transported
+momentum and both impulses by its own final gas density. The first
+impulse uses the initial density as source. The pre-kick term can
+include gravity in the flux predictor. The three contributions must
+recover the endpoint velocity. Each Gram matrix contains mean vector
+dot products weighted by leaf volume within the indicated region.
+Summing all nine entries gives the squared RMS gap, including signed
+cross terms. Direct vector sums avoid cancellation errors in the RMS.
