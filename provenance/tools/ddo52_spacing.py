@@ -40,7 +40,7 @@ for k,(x,z) in product(maps,areas):
                                                c[n,k,"0","0","full"]["Q_E"],ref[n,k]["Q_E"]] for n in levels],float)
 plt.rcParams.update({"font.size":11,"font.family":"STIXGeneral","mathtext.fontset":"stix","pdf.fonttype":42,
                      "xtick.direction":"in","ytick.direction":"in"})
-fig,axes=plt.subplots(2,3,figsize=(10,5.5),sharex=True,sharey="col",gridspec_kw={"wspace":0,"hspace":0})
+fig,axes=plt.subplots(2,3,figsize=(10.8,5.5),sharex=True,sharey="col",gridspec_kw={"wspace":.14,"hspace":0})
 with open("spacing.csv","x") as stream:
     w=csv.writer(stream,lineterminator="\n")
     w.writerow("map control count min512 max512 max_mesh max_source max_scheme max_last_step shrinking sign_reversals nonnegative".split())
@@ -76,7 +76,7 @@ with open("spacing.csv","x") as stream:
             ax.set_xlabel("Cell width (kpc)")
 for ax in axes[0]:
     lo,hi=ax.get_ylim()
-    ax.set_ylim(lo-.10*(hi-lo),hi+.52*(hi-lo))
+    ax.set_ylim(lo-.15*(hi-lo),hi+.52*(hi-lo))
 axes[0,0].legend(loc="upper left",bbox_to_anchor=(.01,.87),frameon=False,ncol=3,
                  borderaxespad=.15,handlelength=1.05,handletextpad=.2,columnspacing=.5)
 fig.subplots_adjust(left=.078,right=.992,bottom=.10,top=.99)
