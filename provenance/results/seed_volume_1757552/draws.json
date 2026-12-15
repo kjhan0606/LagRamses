@@ -1,0 +1,2002 @@
+[
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 5.2117843056659234e-14,
+        "algebraic_rms": 2.4744471454361964e-12,
+        "upper_bound": 2.527022782560777e-12,
+        "qumond_rms": 2.466528743231407e-12,
+        "retained_rms": 2.4662889880264643e-12,
+        "outside_input_power_fraction": 0.00019439753384509206,
+        "upper_bound_over_lcdm": 0.08467318368433385,
+        "qumond_over_lcdm": 0.08264620437124968,
+        "alignment": 0.7108811201858131,
+        "gap_over_lcdm": 0.9430414319699296
+      },
+      "lcdm_gas": {
+        "newton_rms": 4.0318647327807525e-12,
+        "algebraic_rms": 2.3309643274498295e-11,
+        "upper_bound": 2.410411362333298e-11,
+        "qumond_rms": 2.3201968405741364e-11,
+        "retained_rms": 2.317811869380548e-11,
+        "outside_input_power_fraction": 0.002054778607536223,
+        "upper_bound_over_lcdm": 0.8076587415283584,
+        "qumond_over_lcdm": 0.7774304791453535,
+        "alignment": 0.992441627415787,
+        "gap_over_lcdm": 0.24756698094227936
+      }
+    },
+    "64": {
+      "qumond_newtonian_input": {
+        "newton_rms": 5.2117843056659234e-14,
+        "algebraic_rms": 2.474444781637738e-12,
+        "upper_bound": 2.527022782560777e-12,
+        "qumond_rms": 2.466526449326269e-12,
+        "retained_rms": 2.4662870802199082e-12,
+        "outside_input_power_fraction": 0.0001940846743353486,
+        "upper_bound_over_lcdm": 0.08467318368433385,
+        "qumond_over_lcdm": 0.08264612750916027,
+        "alignment": 0.7108952916027728,
+        "gap_over_lcdm": 0.94304024122056
+      },
+      "lcdm_gas": {
+        "newton_rms": 4.031864732780753e-12,
+        "algebraic_rms": 2.33098571823806e-11,
+        "upper_bound": 2.410411362333298e-11,
+        "qumond_rms": 2.3202553509709477e-11,
+        "retained_rms": 2.3178294836934738e-11,
+        "outside_input_power_fraction": 0.0020899416379052127,
+        "upper_bound_over_lcdm": 0.8076587415283584,
+        "qumond_over_lcdm": 0.77745008427757,
+        "alignment": 0.9924227755284747,
+        "gap_over_lcdm": 0.2476091528922465
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 4.510189350459343e-14,
+        "algebraic_rms": 2.283756827879104e-12,
+        "upper_bound": 2.3490796411273814e-12,
+        "qumond_rms": 2.2761207751877945e-12,
+        "retained_rms": 2.2758022979215328e-12,
+        "outside_input_power_fraction": 0.0002798225725915149,
+        "upper_bound_over_lcdm": 0.07917038626382905,
+        "qumond_over_lcdm": 0.07671147363409979,
+        "alignment": 0.633628427237193,
+        "gap_over_lcdm": 0.9532426288240947
+      },
+      "lcdm_gas": {
+        "newton_rms": 4.005436700989702e-12,
+        "algebraic_rms": 2.3100855041649716e-11,
+        "upper_bound": 2.4017787846414527e-11,
+        "qumond_rms": 2.298172714269468e-11,
+        "retained_rms": 2.2957942408519452e-11,
+        "outside_input_power_fraction": 0.0020688111148517985,
+        "upper_bound_over_lcdm": 0.8094649103045145,
+        "qumond_over_lcdm": 0.7745468408316086,
+        "alignment": 0.9910629958115119,
+        "gap_over_lcdm": 0.2543096217220117
+      }
+    },
+    "64": {
+      "qumond_newtonian_input": {
+        "newton_rms": 4.510189350459343e-14,
+        "algebraic_rms": 2.2837085054854552e-12,
+        "upper_bound": 2.3490796411273814e-12,
+        "qumond_rms": 2.276040757513358e-12,
+        "retained_rms": 2.2757550691967322e-12,
+        "outside_input_power_fraction": 0.0002510239642273815,
+        "upper_bound_over_lcdm": 0.07917038626382905,
+        "qumond_over_lcdm": 0.0767087768203851,
+        "alignment": 0.6336776166078242,
+        "gap_over_lcdm": 0.9532402460578306
+      },
+      "lcdm_gas": {
+        "newton_rms": 4.005436700989703e-12,
+        "algebraic_rms": 2.3100659821264228e-11,
+        "upper_bound": 2.401778784641453e-11,
+        "qumond_rms": 2.298183640777114e-11,
+        "retained_rms": 2.2957793420053217e-11,
+        "outside_input_power_fraction": 0.002091252476391303,
+        "upper_bound_over_lcdm": 0.8094649103045146,
+        "qumond_over_lcdm": 0.7745505233624845,
+        "alignment": 0.9910529267516424,
+        "gap_over_lcdm": 0.25433715232007587
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 2.4984507749398818e-14,
+        "algebraic_rms": 1.7202364319647136e-12,
+        "upper_bound": 1.7440513739554226e-12,
+        "qumond_rms": 1.7148592659757776e-12,
+        "retained_rms": 1.7148258787636521e-12,
+        "outside_input_power_fraction": 3.8938340625516155e-05,
+        "upper_bound_over_lcdm": 0.07074567708763056,
+        "qumond_over_lcdm": 0.06956152880193449,
+        "alignment": 0.4458552511824086,
+        "gap_over_lcdm": 0.97098406809588
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.3246199481731195e-12,
+        "algebraic_rms": 2.087816137006944e-11,
+        "upper_bound": 2.17052056788175e-11,
+        "qumond_rms": 2.07502897381593e-11,
+        "retained_rms": 2.071978104523729e-11,
+        "outside_input_power_fraction": 0.0029383941311525996,
+        "upper_bound_over_lcdm": 0.88044967883697,
+        "qumond_over_lcdm": 0.8417144811286468,
+        "alignment": 0.9915581048341253,
+        "gap_over_lcdm": 0.19815558610078848
+      }
+    },
+    "64": {
+      "qumond_newtonian_input": {
+        "newton_rms": 2.498450774939882e-14,
+        "algebraic_rms": 1.7202366696061948e-12,
+        "upper_bound": 1.7440513739554226e-12,
+        "qumond_rms": 1.714860125809641e-12,
+        "retained_rms": 1.714826193492216e-12,
+        "outside_input_power_fraction": 3.95740517855625e-05,
+        "upper_bound_over_lcdm": 0.07074567708763056,
+        "qumond_over_lcdm": 0.06956156368022406,
+        "alignment": 0.44585447034687564,
+        "gap_over_lcdm": 0.97098411051847
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.3246199481731195e-12,
+        "algebraic_rms": 2.087821148369134e-11,
+        "upper_bound": 2.17052056788175e-11,
+        "qumond_rms": 2.0750865324899366e-11,
+        "retained_rms": 2.0719859170507014e-11,
+        "outside_input_power_fraction": 0.002986187713268307,
+        "upper_bound_over_lcdm": 0.88044967883697,
+        "qumond_over_lcdm": 0.8417378292216312,
+        "alignment": 0.9915315810887156,
+        "gap_over_lcdm": 0.19825057831474124
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 6.483468270570959e-14,
+        "algebraic_rms": 2.762145708876785e-12,
+        "upper_bound": 2.8218998755705436e-12,
+        "qumond_rms": 2.7531548997153766e-12,
+        "retained_rms": 2.752912334884727e-12,
+        "outside_input_power_fraction": 0.00017620087062308887,
+        "upper_bound_over_lcdm": 0.0858369420741657,
+        "qumond_over_lcdm": 0.08374584785730343,
+        "alignment": 0.7977262793843806,
+        "gap_over_lcdm": 0.9345591686903214
+      },
+      "lcdm_gas": {
+        "newton_rms": 4.444378225640774e-12,
+        "algebraic_rms": 2.465781712883883e-11,
+        "upper_bound": 2.5422695821296178e-11,
+        "qumond_rms": 2.4538768496406126e-11,
+        "retained_rms": 2.4522882584765155e-11,
+        "outside_input_power_fraction": 0.0012943411998334042,
+        "upper_bound_over_lcdm": 0.7733110899764035,
+        "qumond_over_lcdm": 0.746423665925251,
+        "alignment": 0.9935349339513913,
+        "gap_over_lcdm": 0.2719417470777364
+      }
+    },
+    "64": {
+      "qumond_newtonian_input": {
+        "newton_rms": 6.48346827057096e-14,
+        "algebraic_rms": 2.7621320660438122e-12,
+        "upper_bound": 2.8218998755705436e-12,
+        "qumond_rms": 2.75313585105176e-12,
+        "retained_rms": 2.7529014999704394e-12,
+        "outside_input_power_fraction": 0.00017023577465102857,
+        "upper_bound_over_lcdm": 0.08583694207416569,
+        "qumond_over_lcdm": 0.08374526843240972,
+        "alignment": 0.7977286722561463,
+        "gap_over_lcdm": 0.9345593969332151
+      },
+      "lcdm_gas": {
+        "newton_rms": 4.444378225640774e-12,
+        "algebraic_rms": 2.4657778045164736e-11,
+        "upper_bound": 2.5422695821296178e-11,
+        "qumond_rms": 2.453884798665566e-11,
+        "retained_rms": 2.452284147885572e-11,
+        "outside_input_power_fraction": 0.001304159620347467,
+        "upper_bound_over_lcdm": 0.7733110899764033,
+        "qumond_over_lcdm": 0.7464260838706939,
+        "alignment": 0.9935308807251906,
+        "gap_over_lcdm": 0.27195067507533305
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 5.6587492714491585e-14,
+        "algebraic_rms": 2.579576969298304e-12,
+        "upper_bound": 2.634305960799442e-12,
+        "qumond_rms": 2.5705887233429172e-12,
+        "retained_rms": 2.570493925895497e-12,
+        "outside_input_power_fraction": 7.375407711274207e-05,
+        "upper_bound_over_lcdm": 0.08109771803109912,
+        "qumond_over_lcdm": 0.07913616814514675,
+        "alignment": 0.7167352216772035,
+        "gap_over_lcdm": 0.9448932082898599
+      },
+      "lcdm_gas": {
+        "newton_rms": 4.388072706636793e-12,
+        "algebraic_rms": 2.4444268887174817e-11,
+        "upper_bound": 2.5245772086579304e-11,
+        "qumond_rms": 2.43163708929976e-11,
+        "retained_rms": 2.42989539249126e-11,
+        "outside_input_power_fraction": 0.0014320171853219321,
+        "upper_bound_over_lcdm": 0.7771969302812031,
+        "qumond_over_lcdm": 0.7485850996675781,
+        "alignment": 0.9933678871769209,
+        "gap_over_lcdm": 0.2704419601069778
+      }
+    },
+    "64": {
+      "qumond_newtonian_input": {
+        "newton_rms": 5.6587492714491585e-14,
+        "algebraic_rms": 2.5795785484212105e-12,
+        "upper_bound": 2.634305960799442e-12,
+        "qumond_rms": 2.5705923733046057e-12,
+        "retained_rms": 2.570495669027435e-12,
+        "outside_input_power_fraction": 7.52374893772112e-05,
+        "upper_bound_over_lcdm": 0.08109771803109912,
+        "qumond_over_lcdm": 0.07913628051006116,
+        "alignment": 0.7167353005620507,
+        "gap_over_lcdm": 0.9448931258610597
+      },
+      "lcdm_gas": {
+        "newton_rms": 4.388072706636793e-12,
+        "algebraic_rms": 2.4444251559631732e-11,
+        "upper_bound": 2.5245772086579304e-11,
+        "qumond_rms": 2.4316518651186014e-11,
+        "retained_rms": 2.4298950573360297e-11,
+        "outside_input_power_fraction": 0.0014444281131485992,
+        "upper_bound_over_lcdm": 0.7771969302812031,
+        "qumond_over_lcdm": 0.7485896484375688,
+        "alignment": 0.993361715566138,
+        "gap_over_lcdm": 0.2704549258081502
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 4.5736566502045926e-14,
+        "algebraic_rms": 2.2880448938808123e-12,
+        "upper_bound": 2.36571077446215e-12,
+        "qumond_rms": 2.28008512104024e-12,
+        "retained_rms": 2.2798538056536446e-12,
+        "outside_input_power_fraction": 0.00020289036663556637,
+        "upper_bound_over_lcdm": 0.0851624910141485,
+        "qumond_over_lcdm": 0.0820800795804085,
+        "alignment": 0.6786941744373133,
+        "gap_over_lcdm": 0.9462148782209978
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.752257617649111e-12,
+        "algebraic_rms": 2.2359607614354654e-11,
+        "upper_bound": 2.3178494250840492e-11,
+        "qumond_rms": 2.221919379697072e-11,
+        "retained_rms": 2.21965840515399e-11,
+        "outside_input_power_fraction": 0.002034118974466481,
+        "upper_bound_over_lcdm": 0.8343954509009985,
+        "qumond_over_lcdm": 0.7998618903472462,
+        "alignment": 0.9923428197233716,
+        "gap_over_lcdm": 0.22870206889524394
+      }
+    },
+    "64": {
+      "qumond_newtonian_input": {
+        "newton_rms": 4.5736566502045926e-14,
+        "algebraic_rms": 2.2880129074049137e-12,
+        "upper_bound": 2.36571077446215e-12,
+        "qumond_rms": 2.2800205803384308e-12,
+        "retained_rms": 2.2798167940590217e-12,
+        "outside_input_power_fraction": 0.00017875029203240356,
+        "upper_bound_over_lcdm": 0.0851624910141485,
+        "qumond_over_lcdm": 0.08207775619963129,
+        "alignment": 0.6787249899749443,
+        "gap_over_lcdm": 0.9462136701375884
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.752257617649111e-12,
+        "algebraic_rms": 2.235943861273581e-11,
+        "upper_bound": 2.3178494250840492e-11,
+        "qumond_rms": 2.2219259205998853e-11,
+        "retained_rms": 2.2196442614276992e-11,
+        "outside_input_power_fraction": 0.00205271260568185,
+        "upper_bound_over_lcdm": 0.8343954509009985,
+        "qumond_over_lcdm": 0.7998642449866343,
+        "alignment": 0.9923349438093226,
+        "gap_over_lcdm": 0.2287276310379721
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 4.458863141701784e-14,
+        "algebraic_rms": 2.2981921771338683e-12,
+        "upper_bound": 2.3355458814823335e-12,
+        "qumond_rms": 2.2906934400831055e-12,
+        "retained_rms": 2.2906388539184557e-12,
+        "outside_input_power_fraction": 4.765850664534277e-05,
+        "upper_bound_over_lcdm": 0.08969113467580549,
+        "qumond_over_lcdm": 0.08796868238147351,
+        "alignment": 0.7028649453373117,
+        "gap_over_lcdm": 0.9402543713341793
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.518347935175309e-12,
+        "algebraic_rms": 2.1696215623996716e-11,
+        "upper_bound": 2.2381890696216673e-11,
+        "qumond_rms": 2.15749295343429e-11,
+        "retained_rms": 2.1550909925802585e-11,
+        "outside_input_power_fraction": 0.0022253827391365277,
+        "upper_bound_over_lcdm": 0.8595237578717257,
+        "qumond_over_lcdm": 0.8285343164646366,
+        "alignment": 0.9939129717979798,
+        "gap_over_lcdm": 0.19871362341715035
+      }
+    },
+    "64": {
+      "qumond_newtonian_input": {
+        "newton_rms": 4.458863141701784e-14,
+        "algebraic_rms": 2.2981961946508474e-12,
+        "upper_bound": 2.3355458814823335e-12,
+        "qumond_rms": 2.2906989062999365e-12,
+        "retained_rms": 2.290641791200153e-12,
+        "outside_input_power_fraction": 4.986634217840624e-05,
+        "upper_bound_over_lcdm": 0.08969113467580549,
+        "qumond_over_lcdm": 0.08796889229864699,
+        "alignment": 0.70286186176406,
+        "gap_over_lcdm": 0.9402545225499066
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.5183479351753093e-12,
+        "algebraic_rms": 2.169634254726904e-11,
+        "upper_bound": 2.2381890696216673e-11,
+        "qumond_rms": 2.1575325891169237e-11,
+        "retained_rms": 2.1550980199513036e-11,
+        "outside_input_power_fraction": 0.0022555354099135227,
+        "upper_bound_over_lcdm": 0.8595237578717257,
+        "qumond_over_lcdm": 0.8285495376143356,
+        "alignment": 0.993898686097197,
+        "gap_over_lcdm": 0.19876051589355678
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 3.156304376135054e-14,
+        "algebraic_rms": 1.9084953553828495e-12,
+        "upper_bound": 1.9620123169805096e-12,
+        "qumond_rms": 1.9015801413192873e-12,
+        "retained_rms": 1.9014757280834434e-12,
+        "outside_input_power_fraction": 0.00010981432439183259,
+        "upper_bound_over_lcdm": 0.07014813707278673,
+        "qumond_over_lcdm": 0.06798749592634674,
+        "alignment": 0.48835533583358964,
+        "gap_over_lcdm": 0.9686166356155274
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.77174597953115e-12,
+        "algebraic_rms": 2.2387969710334954e-11,
+        "upper_bound": 2.324391677840093e-11,
+        "qumond_rms": 2.2258752179639207e-11,
+        "retained_rms": 2.2231637018453322e-11,
+        "outside_input_power_fraction": 0.0024348755399257183,
+        "upper_bound_over_lcdm": 0.8310434374790487,
+        "qumond_over_lcdm": 0.7958206915691001,
+        "alignment": 0.9922447913029372,
+        "gap_over_lcdm": 0.23244935166276373
+      }
+    },
+    "64": {
+      "qumond_newtonian_input": {
+        "newton_rms": 3.1563043761350544e-14,
+        "algebraic_rms": 1.9085049499012164e-12,
+        "upper_bound": 1.96201231698051e-12,
+        "qumond_rms": 1.9015982239631195e-12,
+        "retained_rms": 1.9014851018737905e-12,
+        "outside_input_power_fraction": 0.00011897226575585673,
+        "upper_bound_over_lcdm": 0.07014813707278673,
+        "qumond_over_lcdm": 0.06798814243797523,
+        "alignment": 0.48834776144209496,
+        "gap_over_lcdm": 0.9686168866914222
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.77174597953115e-12,
+        "algebraic_rms": 2.2388061482853656e-11,
+        "upper_bound": 2.324391677840093e-11,
+        "qumond_rms": 2.2259225174045865e-11,
+        "retained_rms": 2.2231671383015988e-11,
+        "outside_input_power_fraction": 0.002474186496161157,
+        "upper_bound_over_lcdm": 0.8310434374790486,
+        "qumond_over_lcdm": 0.7958376026130245,
+        "alignment": 0.9922262478230444,
+        "gap_over_lcdm": 0.23249854429314062
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 4.61304215718079e-14,
+        "algebraic_rms": 2.3317699233798567e-12,
+        "upper_bound": 2.3759745997266566e-12,
+        "qumond_rms": 2.3239367615468444e-12,
+        "retained_rms": 2.3238276867336395e-12,
+        "outside_input_power_fraction": 9.38685211032686e-05,
+        "upper_bound_over_lcdm": 0.083273045708594,
+        "qumond_over_lcdm": 0.08144922601042785,
+        "alignment": 0.6735539363134462,
+        "gap_over_lcdm": 0.9470549523864406
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.8522764397346585e-12,
+        "algebraic_rms": 2.2767696150510922e-11,
+        "upper_bound": 2.3512781803578824e-11,
+        "qumond_rms": 2.2642774050772305e-11,
+        "retained_rms": 2.262346630379197e-11,
+        "outside_input_power_fraction": 0.0017046952790353842,
+        "upper_bound_over_lcdm": 0.8240748676736157,
+        "qumond_over_lcdm": 0.7935828769870894,
+        "alignment": 0.9935882668376251,
+        "gap_over_lcdm": 0.22974880189430544
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 4.404212036778021e-14,
+        "algebraic_rms": 2.2830764261935158e-12,
+        "upper_bound": 2.321051153772325e-12,
+        "qumond_rms": 2.2755556573709482e-12,
+        "retained_rms": 2.2754960363763926e-12,
+        "outside_input_power_fraction": 5.24005759285906e-05,
+        "upper_bound_over_lcdm": 0.0805258692519587,
+        "qumond_over_lcdm": 0.07894746181840605,
+        "alignment": 0.6352556673971249,
+        "gap_over_lcdm": 0.9518030555918843
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.891583837903172e-12,
+        "algebraic_rms": 2.2866749984889483e-11,
+        "upper_bound": 2.3643168874248232e-11,
+        "qumond_rms": 2.2730489756574517e-11,
+        "retained_rms": 2.2708381507223417e-11,
+        "outside_input_power_fraction": 0.001944304594089341,
+        "upper_bound_over_lcdm": 0.8202691794945454,
+        "qumond_over_lcdm": 0.788604957368575,
+        "alignment": 0.9932653579320143,
+        "gap_over_lcdm": 0.2351803739493902
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 2.531593907026891e-14,
+        "algebraic_rms": 1.7276449613507597e-12,
+        "upper_bound": 1.7556648291386822e-12,
+        "qumond_rms": 1.7218979657440743e-12,
+        "retained_rms": 1.7218514279951152e-12,
+        "outside_input_power_fraction": 5.405328422114497e-05,
+        "upper_bound_over_lcdm": 0.07366206881853224,
+        "qumond_over_lcdm": 0.07224531946303034,
+        "alignment": 0.46171850275167803,
+        "gap_over_lcdm": 0.9687648758691355
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.2144403419770104e-12,
+        "algebraic_rms": 2.054349148592364e-11,
+        "upper_bound": 2.1312955318789348e-11,
+        "qumond_rms": 2.0423162629899315e-11,
+        "retained_rms": 2.0388058972000163e-11,
+        "outside_input_power_fraction": 0.0034346775933776774,
+        "upper_bound_over_lcdm": 0.8942232910077569,
+        "qumond_over_lcdm": 0.8568904418241232,
+        "alignment": 0.9923694143678562,
+        "gap_over_lcdm": 0.1831870558437574
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 5.86073833386661e-14,
+        "algebraic_rms": 2.640913786000453e-12,
+        "upper_bound": 2.6814244858612913e-12,
+        "qumond_rms": 2.632453193755048e-12,
+        "retained_rms": 2.6323909790618292e-12,
+        "outside_input_power_fraction": 4.726690539735845e-05,
+        "upper_bound_over_lcdm": 0.08282116052844948,
+        "qumond_over_lcdm": 0.08130858418471777,
+        "alignment": 0.7446536317633742,
+        "gap_over_lcdm": 0.9410194582731787
+      },
+      "lcdm_gas": {
+        "newton_rms": 4.374201982831366e-12,
+        "algebraic_rms": 2.4407888913943996e-11,
+        "upper_bound": 2.520204502103295e-11,
+        "qumond_rms": 2.4280555627960724e-11,
+        "retained_rms": 2.4265467626947416e-11,
+        "outside_input_power_fraction": 0.0012424191095706805,
+        "upper_bound_over_lcdm": 0.7784155874379355,
+        "qumond_over_lcdm": 0.749953543717773,
+        "alignment": 0.9932418409743298,
+        "gap_over_lcdm": 0.2695548940752492
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 4.934674997466841e-14,
+        "algebraic_rms": 2.415456315294291e-12,
+        "upper_bound": 2.4582342993106756e-12,
+        "qumond_rms": 2.4074187668710844e-12,
+        "retained_rms": 2.4073544352038855e-12,
+        "outside_input_power_fraction": 5.344380341332222e-05,
+        "upper_bound_over_lcdm": 0.08213389949380269,
+        "qumond_over_lcdm": 0.08043606384189278,
+        "alignment": 0.6847522196148089,
+        "gap_over_lcdm": 0.946737774603268
+      },
+      "lcdm_gas": {
+        "newton_rms": 4.041179852593442e-12,
+        "algebraic_rms": 2.3336419455471202e-11,
+        "upper_bound": 2.41344852403626e-11,
+        "qumond_rms": 2.3212164597124328e-11,
+        "retained_rms": 2.3193495628570706e-11,
+        "outside_input_power_fraction": 0.001607903561189894,
+        "upper_bound_over_lcdm": 0.8063752855545382,
+        "qumond_over_lcdm": 0.7755589426884273,
+        "alignment": 0.9927557526721514,
+        "gap_over_lcdm": 0.24821456404380546
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 7.059442693507335e-14,
+        "algebraic_rms": 2.888539343468803e-12,
+        "upper_bound": 2.9460663773634607e-12,
+        "qumond_rms": 2.8786943582575843e-12,
+        "retained_rms": 2.8785952497342888e-12,
+        "outside_input_power_fraction": 6.885539407308627e-05,
+        "upper_bound_over_lcdm": 0.08559100870473874,
+        "qumond_over_lcdm": 0.08363367362293128,
+        "alignment": 0.8303029755993867,
+        "gap_over_lcdm": 0.9317252895702742
+      },
+      "lcdm_gas": {
+        "newton_rms": 4.654330444916027e-12,
+        "algebraic_rms": 2.5261053212372094e-11,
+        "upper_bound": 2.607448825817177e-11,
+        "qumond_rms": 2.5126968843691718e-11,
+        "retained_rms": 2.5110950426399457e-11,
+        "outside_input_power_fraction": 0.001274591577634654,
+        "upper_bound_over_lcdm": 0.7575327455704012,
+        "qumond_over_lcdm": 0.7300048042192462,
+        "alignment": 0.993619321584619,
+        "gap_over_lcdm": 0.28672854329400177
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 4.978641341168524e-14,
+        "algebraic_rms": 2.4208944663227832e-12,
+        "upper_bound": 2.4692723264706817e-12,
+        "qumond_rms": 2.4126146407235847e-12,
+        "retained_rms": 2.4125195944584405e-12,
+        "outside_input_power_fraction": 7.878953508788644e-05,
+        "upper_bound_over_lcdm": 0.08278100943338706,
+        "qumond_over_lcdm": 0.0808815913870155,
+        "alignment": 0.6827305019072047,
+        "gap_over_lcdm": 0.9466262054580337
+      },
+      "lcdm_gas": {
+        "newton_rms": 4.02837157948654e-12,
+        "algebraic_rms": 2.3164494865763868e-11,
+        "upper_bound": 2.4092716853516252e-11,
+        "qumond_rms": 2.3017163143709153e-11,
+        "retained_rms": 2.2995178404814127e-11,
+        "outside_input_power_fraction": 0.001909378618559443,
+        "upper_bound_over_lcdm": 0.8076952062948302,
+        "qumond_over_lcdm": 0.771637854157849,
+        "alignment": 0.9919647431609615,
+        "gap_over_lcdm": 0.254066696643613
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 3.055248487369987e-14,
+        "algebraic_rms": 1.8909106117661583e-12,
+        "upper_bound": 1.9300951760248207e-12,
+        "qumond_rms": 1.8843014023597245e-12,
+        "retained_rms": 1.8842312080394498e-12,
+        "outside_input_power_fraction": 7.45029566302513e-05,
+        "upper_bound_over_lcdm": 0.07356905176863683,
+        "qumond_over_lcdm": 0.07182353965747378,
+        "alignment": 0.5029769475428507,
+        "gap_over_lcdm": 0.9658713430740403
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.53905379391725e-12,
+        "algebraic_rms": 2.1560326871091707e-11,
+        "upper_bound": 2.2453280925401574e-11,
+        "qumond_rms": 2.1437070139346834e-11,
+        "retained_rms": 2.1407815769573628e-11,
+        "outside_input_power_fraction": 0.002727463073052383,
+        "upper_bound_over_lcdm": 0.8558472179484746,
+        "qumond_over_lcdm": 0.8171125146779936,
+        "alignment": 0.9908116155104046,
+        "gap_over_lcdm": 0.2201447710022889
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 1.468307072374608e-14,
+        "algebraic_rms": 1.3064618798587068e-12,
+        "upper_bound": 1.3347534476901445e-12,
+        "qumond_rms": 1.301812993801772e-12,
+        "retained_rms": 1.3017549697275585e-12,
+        "outside_input_power_fraction": 8.914149939009963e-05,
+        "upper_bound_over_lcdm": 0.058704066792988854,
+        "qumond_over_lcdm": 0.0572553058936626,
+        "alignment": 0.319926080914812,
+        "gap_over_lcdm": 0.9831801659923274
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.0652378827592344e-12,
+        "algebraic_rms": 2.0048940499198443e-11,
+        "upper_bound": 2.0772615478556636e-11,
+        "qumond_rms": 1.993843547319105e-11,
+        "retained_rms": 1.9901902436154255e-11,
+        "outside_input_power_fraction": 0.0036612268288550576,
+        "upper_bound_over_lcdm": 0.9136046875387793,
+        "qumond_over_lcdm": 0.8769164445999041,
+        "alignment": 0.9921970444774108,
+        "gap_over_lcdm": 0.1698076607176737
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 5.140208189034772e-14,
+        "algebraic_rms": 2.4616320202043483e-12,
+        "upper_bound": 2.5094301667452054e-12,
+        "qumond_rms": 2.4531998173449584e-12,
+        "retained_rms": 2.4531105760382528e-12,
+        "outside_input_power_fraction": 7.27537014197921e-05,
+        "upper_bound_over_lcdm": 0.09029729694096066,
+        "qumond_over_lcdm": 0.0882739497188805,
+        "alignment": 0.7552205356483185,
+        "gap_over_lcdm": 0.9351254947962867
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.7564129200028176e-12,
+        "algebraic_rms": 2.2449567623919158e-11,
+        "upper_bound": 2.319245544763241e-11,
+        "qumond_rms": 2.232738687040589e-11,
+        "retained_rms": 2.230394501161934e-11,
+        "outside_input_power_fraction": 0.00209872771433095,
+        "upper_bound_over_lcdm": 0.8345384797302869,
+        "qumond_over_lcdm": 0.803410554662967,
+        "alignment": 0.9933086516240051,
+        "gap_over_lcdm": 0.22225933014909638
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 4.0422839818954156e-14,
+        "algebraic_rms": 2.177108292922692e-12,
+        "upper_bound": 2.222743889538303e-12,
+        "qumond_rms": 2.16955221400144e-12,
+        "retained_rms": 2.169462551588723e-12,
+        "outside_input_power_fraction": 8.265351658454101e-05,
+        "upper_bound_over_lcdm": 0.08772903644647577,
+        "qumond_over_lcdm": 0.08562962478515662,
+        "alignment": 0.6480085541482676,
+        "gap_over_lcdm": 0.9467602515643919
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.422608016555362e-12,
+        "algebraic_rms": 2.1223179607979713e-11,
+        "upper_bound": 2.2049482967943432e-11,
+        "qumond_rms": 2.1091179062683576e-11,
+        "retained_rms": 2.1061718011956805e-11,
+        "outside_input_power_fraction": 0.002791733398932794,
+        "upper_bound_over_lcdm": 0.8702666573621558,
+        "qumond_over_lcdm": 0.83244355114329,
+        "alignment": 0.9919706018339745,
+        "gap_over_lcdm": 0.20357604230166831
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 6.858298482448349e-14,
+        "algebraic_rms": 2.8637469287349495e-12,
+        "upper_bound": 2.903286801817588e-12,
+        "qumond_rms": 2.854918752510571e-12,
+        "retained_rms": 2.854864407905502e-12,
+        "outside_input_power_fraction": 3.807049695170317e-05,
+        "upper_bound_over_lcdm": 0.08149208415717774,
+        "qumond_over_lcdm": 0.08013444593067584,
+        "alignment": 0.7843745062095896,
+        "gap_over_lcdm": 0.9384618780270781
+      },
+      "lcdm_gas": {
+        "newton_rms": 4.814961920139414e-12,
+        "algebraic_rms": 2.5769169276611504e-11,
+        "upper_bound": 2.6565117330166593e-11,
+        "qumond_rms": 2.5632140690384427e-11,
+        "retained_rms": 2.5617600658113515e-11,
+        "outside_input_power_fraction": 0.0011341938601994173,
+        "upper_bound_over_lcdm": 0.7456537796265753,
+        "qumond_over_lcdm": 0.719466146080275,
+        "alignment": 0.9942376790891778,
+        "gap_over_lcdm": 0.29494208385957416
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 4.1188081451984505e-14,
+        "algebraic_rms": 2.1638595079158896e-12,
+        "upper_bound": 2.2438785229170513e-12,
+        "qumond_rms": 2.1569740389644915e-12,
+        "retained_rms": 2.1566299427877685e-12,
+        "outside_input_power_fraction": 0.0003190290881076585,
+        "upper_bound_over_lcdm": 0.07941650012221382,
+        "qumond_over_lcdm": 0.07634073203140505,
+        "alignment": 0.5958846819237826,
+        "gap_over_lcdm": 0.9564765348498444
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.813882961879328e-12,
+        "algebraic_rms": 2.2438264837070518e-11,
+        "upper_bound": 2.3384892529334566e-11,
+        "qumond_rms": 2.2297414823871997e-11,
+        "retained_rms": 2.2269880743204784e-11,
+        "outside_input_power_fraction": 0.0024681857140818053,
+        "upper_bound_over_lcdm": 0.827650116281499,
+        "qumond_over_lcdm": 0.789161547294039,
+        "alignment": 0.9915247021591239,
+        "gap_over_lcdm": 0.24047788142615253
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 3.37740906129138e-14,
+        "algebraic_rms": 1.985571747379865e-12,
+        "upper_bound": 2.0301371653483848e-12,
+        "qumond_rms": 1.9788814257949284e-12,
+        "retained_rms": 1.9787323308553116e-12,
+        "outside_input_power_fraction": 0.00015068040059462717,
+        "upper_bound_over_lcdm": 0.08244576918173277,
+        "qumond_over_lcdm": 0.08036422565620548,
+        "alignment": 0.571021274584207,
+        "gap_over_lcdm": 0.9563885421913852
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.323357844497083e-12,
+        "algebraic_rms": 2.09021338487018e-11,
+        "upper_bound": 2.170074372528501e-11,
+        "qumond_rms": 2.0779879029396745e-11,
+        "retained_rms": 2.0750265939235598e-11,
+        "outside_input_power_fraction": 0.00284813877276735,
+        "upper_bound_over_lcdm": 0.8812875005614493,
+        "qumond_over_lcdm": 0.8438903239269425,
+        "alignment": 0.9919612263102978,
+        "gap_over_lcdm": 0.1947765838841806
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 2.631723400333096e-14,
+        "algebraic_rms": 1.7587164909010813e-12,
+        "upper_bound": 1.7903027387883909e-12,
+        "qumond_rms": 1.752810069983578e-12,
+        "retained_rms": 1.7527451695951853e-12,
+        "outside_input_power_fraction": 7.405159062878752e-05,
+        "upper_bound_over_lcdm": 0.07953951994850211,
+        "qumond_over_lcdm": 0.07787379670867665,
+        "alignment": 0.4977944172459531,
+        "gap_over_lcdm": 0.9636047144504709
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.037556208392993e-12,
+        "algebraic_rms": 1.9924136967060978e-11,
+        "upper_bound": 2.0671152159047917e-11,
+        "qumond_rms": 1.9806042811891342e-11,
+        "retained_rms": 1.9769523180789686e-11,
+        "outside_input_power_fraction": 0.0036843263289332295,
+        "upper_bound_over_lcdm": 0.9183773693078462,
+        "qumond_over_lcdm": 0.8799423154563594,
+        "alignment": 0.9919999864994429,
+        "gap_over_lcdm": 0.16879854390576038
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 3.5662570267461965e-14,
+        "algebraic_rms": 2.0552015978811232e-12,
+        "upper_bound": 2.086605411718109e-12,
+        "qumond_rms": 2.0484905348697003e-12,
+        "retained_rms": 2.0484434756863177e-12,
+        "outside_input_power_fraction": 4.5944701276834365e-05,
+        "upper_bound_over_lcdm": 0.07462461965953297,
+        "qumond_over_lcdm": 0.07326149265324364,
+        "alignment": 0.5481857440522949,
+        "gap_over_lcdm": 0.9617928231094163
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.771739626069719e-12,
+        "algebraic_rms": 2.241435003794167e-11,
+        "upper_bound": 2.324389547272734e-11,
+        "qumond_rms": 2.228841763703743e-11,
+        "retained_rms": 2.2265172023020946e-11,
+        "outside_input_power_fraction": 0.0020848040839691606,
+        "upper_bound_over_lcdm": 0.83128647578364,
+        "qumond_over_lcdm": 0.7971151036204849,
+        "alignment": 0.9922940062290374,
+        "gap_over_lcdm": 0.2311869572995109
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 2.909176199500842e-14,
+        "algebraic_rms": 1.8474759875455945e-12,
+        "upper_bound": 1.883027355900321e-12,
+        "qumond_rms": 1.841264371363797e-12,
+        "retained_rms": 1.841173481523082e-12,
+        "outside_input_power_fraction": 9.872302841806846e-05,
+        "upper_bound_over_lcdm": 0.06941542611648617,
+        "qumond_over_lcdm": 0.0678758864181301,
+        "alignment": 0.4722050616652631,
+        "gap_over_lcdm": 0.9697960928430944
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.658893889799887e-12,
+        "algebraic_rms": 2.211146632881349e-11,
+        "upper_bound": 2.2863090064915796e-11,
+        "qumond_rms": 2.199086895167667e-11,
+        "retained_rms": 2.196369787215677e-11,
+        "outside_input_power_fraction": 0.002469597159115322,
+        "upper_bound_over_lcdm": 0.8428189501458007,
+        "qumond_over_lcdm": 0.8106656200024149,
+        "alignment": 0.9930006641968152,
+        "gap_over_lcdm": 0.21724582676327267
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 5.752299166417196e-14,
+        "algebraic_rms": 2.616061584304464e-12,
+        "upper_bound": 2.656229140417483e-12,
+        "qumond_rms": 2.6077168955053174e-12,
+        "retained_rms": 2.607658012419412e-12,
+        "outside_input_power_fraction": 4.516013314737055e-05,
+        "upper_bound_over_lcdm": 0.08288496038622686,
+        "qumond_over_lcdm": 0.08137118454640613,
+        "alignment": 0.7362900546780757,
+        "gap_over_lcdm": 0.9416982966092159
+      },
+      "lcdm_gas": {
+        "newton_rms": 4.3294282559361226e-12,
+        "algebraic_rms": 2.4349832085284436e-11,
+        "upper_bound": 2.5060508020475025e-11,
+        "qumond_rms": 2.4220118361461925e-11,
+        "retained_rms": 2.420384950123508e-11,
+        "outside_input_power_fraction": 0.0013429658780351739,
+        "upper_bound_over_lcdm": 0.7819879629094523,
+        "qumond_over_lcdm": 0.755764448327669,
+        "alignment": 0.9943552621535112,
+        "gap_over_lcdm": 0.2611191089707905
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 4.460874522888067e-14,
+        "algebraic_rms": 2.3000936062113107e-12,
+        "upper_bound": 2.336077678818703e-12,
+        "qumond_rms": 2.2926904302531125e-12,
+        "retained_rms": 2.29264194339468e-12,
+        "outside_input_power_fraction": 4.229646103270923e-05,
+        "upper_bound_over_lcdm": 0.08313653250147747,
+        "qumond_over_lcdm": 0.08159246338373011,
+        "alignment": 0.654275506658658,
+        "gap_over_lcdm": 0.9486250204591851
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.794503404300593e-12,
+        "algebraic_rms": 2.250662317972197e-11,
+        "upper_bound": 2.3320136020966548e-11,
+        "qumond_rms": 2.2390527594861642e-11,
+        "retained_rms": 2.2366889098782578e-11,
+        "outside_input_power_fraction": 0.0021103583171966367,
+        "upper_bound_over_lcdm": 0.8299189979103527,
+        "qumond_over_lcdm": 0.7968360136280841,
+        "alignment": 0.9922432221281267,
+        "gap_over_lcdm": 0.2315974206993077
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 6.109668050148081e-14,
+        "algebraic_rms": 2.663803660624552e-12,
+        "upper_bound": 2.738413710107553e-12,
+        "qumond_rms": 2.6547419712541627e-12,
+        "retained_rms": 2.6544471982731884e-12,
+        "outside_input_power_fraction": 0.00022206046305150995,
+        "upper_bound_over_lcdm": 0.08401675822852461,
+        "qumond_over_lcdm": 0.08144964127762043,
+        "alignment": 0.7706392404269108,
+        "gap_over_lcdm": 0.9386679203476559
+      },
+      "lcdm_gas": {
+        "newton_rms": 4.404555138645499e-12,
+        "algebraic_rms": 2.459681098962587e-11,
+        "upper_bound": 2.5297658993534e-11,
+        "qumond_rms": 2.4492060746733053e-11,
+        "retained_rms": 2.4473159287807437e-11,
+        "outside_input_power_fraction": 0.0015428808242827774,
+        "upper_bound_over_lcdm": 0.7761527381937954,
+        "qumond_over_lcdm": 0.7514363292447107,
+        "alignment": 0.9942038030759762,
+        "gap_over_lcdm": 0.26550865202414703
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 4.723508210187957e-14,
+        "algebraic_rms": 2.3599517056280052e-12,
+        "upper_bound": 2.4045349357689595e-12,
+        "qumond_rms": 2.351950846214222e-12,
+        "retained_rms": 2.3518643207553357e-12,
+        "outside_input_power_fraction": 7.357625474313512e-05,
+        "upper_bound_over_lcdm": 0.07877077184059422,
+        "qumond_over_lcdm": 0.07704815626984687,
+        "alignment": 0.6474842799340625,
+        "gap_over_lcdm": 0.9519251432856077
+      },
+      "lcdm_gas": {
+        "newton_rms": 4.120743729010186e-12,
+        "algebraic_rms": 2.3634845211294223e-11,
+        "upper_bound": 2.4392733577975225e-11,
+        "qumond_rms": 2.3516994309125356e-11,
+        "retained_rms": 2.3495141676471516e-11,
+        "outside_input_power_fraction": 0.0018575910965088482,
+        "upper_bound_over_lcdm": 0.7990877664768142,
+        "qumond_over_lcdm": 0.770399200920015,
+        "alignment": 0.9936765817961154,
+        "gap_over_lcdm": 0.24991926616585453
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 5.6890865550698e-14,
+        "algebraic_rms": 2.5961610344347755e-12,
+        "upper_bound": 2.6414347187712822e-12,
+        "qumond_rms": 2.5876044656256047e-12,
+        "retained_rms": 2.587534537841009e-12,
+        "outside_input_power_fraction": 5.404754911764176e-05,
+        "upper_bound_over_lcdm": 0.08220356084671489,
+        "qumond_over_lcdm": 0.08052832031988742,
+        "alignment": 0.7223224659028771,
+        "gap_over_lcdm": 0.9434775993931104
+      },
+      "lcdm_gas": {
+        "newton_rms": 4.341116816783338e-12,
+        "algebraic_rms": 2.4300102311630166e-11,
+        "upper_bound": 2.5097515071198886e-11,
+        "qumond_rms": 2.4178572989178223e-11,
+        "retained_rms": 2.415947995274291e-11,
+        "outside_input_power_fraction": 0.0015787116855437988,
+        "upper_bound_over_lcdm": 0.7810547399090512,
+        "qumond_over_lcdm": 0.7524565274235533,
+        "alignment": 0.9933285766520105,
+        "gap_over_lcdm": 0.267053707905371
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 4.416715673286969e-14,
+        "algebraic_rms": 2.2768093290177805e-12,
+        "upper_bound": 2.324375152511167e-12,
+        "qumond_rms": 2.269367466693158e-12,
+        "retained_rms": 2.2691845246809018e-12,
+        "outside_input_power_fraction": 0.00016122081692693246,
+        "upper_bound_over_lcdm": 0.08493584059599137,
+        "qumond_over_lcdm": 0.08292578467659935,
+        "alignment": 0.6684356832550835,
+        "gap_over_lcdm": 0.9465809942549537
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.695916507819831e-12,
+        "algebraic_rms": 2.2288914875090463e-11,
+        "upper_bound": 2.2988557361943104e-11,
+        "qumond_rms": 2.2171627467189463e-11,
+        "retained_rms": 2.2147191043469362e-11,
+        "outside_input_power_fraction": 0.0022030820672592766,
+        "upper_bound_over_lcdm": 0.8400332629250229,
+        "qumond_over_lcdm": 0.8101815295488798,
+        "alignment": 0.993605338961901,
+        "gap_over_lcdm": 0.21538970320326453
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 4.976648091166563e-14,
+        "algebraic_rms": 2.4008605038816575e-12,
+        "upper_bound": 2.468772944402281e-12,
+        "qumond_rms": 2.39245831456739e-12,
+        "retained_rms": 2.3922478146394154e-12,
+        "outside_input_power_fraction": 0.0001759618266263807,
+        "upper_bound_over_lcdm": 0.08592738684807205,
+        "qumond_over_lcdm": 0.08327120223017973,
+        "alignment": 0.7089095394476242,
+        "gap_over_lcdm": 0.9427993391365768
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.881336276557225e-12,
+        "algebraic_rms": 2.2802252902837255e-11,
+        "upper_bound": 2.360922937362132e-11,
+        "qumond_rms": 2.266572613542372e-11,
+        "retained_rms": 2.2644806701018422e-11,
+        "outside_input_power_fraction": 0.0018450571966754925,
+        "upper_bound_over_lcdm": 0.8217359114259057,
+        "qumond_over_lcdm": 0.7888966145092577,
+        "alignment": 0.9927999069508737,
+        "gap_over_lcdm": 0.23648445493703663
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 2.1400993980838272e-14,
+        "algebraic_rms": 1.5866997159693515e-12,
+        "upper_bound": 1.6132714870986372e-12,
+        "qumond_rms": 1.5814278952057951e-12,
+        "retained_rms": 1.5813874479232638e-12,
+        "outside_input_power_fraction": 5.115220922213837e-05,
+        "upper_bound_over_lcdm": 0.071699414384859,
+        "qumond_over_lcdm": 0.07028417404317704,
+        "alignment": 0.42010494521342157,
+        "gap_over_lcdm": 0.9725669164378217
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.035191900781979e-12,
+        "algebraic_rms": 1.9904615497856024e-11,
+        "upper_bound": 2.066246799390386e-11,
+        "qumond_rms": 1.9789819892660255e-11,
+        "retained_rms": 1.9752195156743146e-11,
+        "outside_input_power_fraction": 0.003798818759645717,
+        "upper_bound_over_lcdm": 0.9183121791690224,
+        "qumond_over_lcdm": 0.8795286524510546,
+        "alignment": 0.9921128677189874,
+        "gap_over_lcdm": 0.16848520182468046
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 3.384437054468742e-14,
+        "algebraic_rms": 1.998756468100314e-12,
+        "upper_bound": 2.032266033283616e-12,
+        "qumond_rms": 1.9921249527333406e-12,
+        "retained_rms": 1.992069240756738e-12,
+        "outside_input_power_fraction": 5.5931428902145086e-05,
+        "upper_bound_over_lcdm": 0.08399499237083284,
+        "qumond_over_lcdm": 0.08233593312398332,
+        "alignment": 0.5864263329639219,
+        "gap_over_lcdm": 0.9540499395824501
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.2656607726909557e-12,
+        "algebraic_rms": 2.073709362813656e-11,
+        "upper_bound": 2.1495998003658882e-11,
+        "qumond_rms": 2.061807208079348e-11,
+        "retained_rms": 2.0588011292606042e-11,
+        "outside_input_power_fraction": 0.00291383927830291,
+        "upper_bound_over_lcdm": 0.8884447994259168,
+        "qumond_over_lcdm": 0.8521595001661104,
+        "alignment": 0.992373937598071,
+        "gap_over_lcdm": 0.18669241130924707
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 6.17820738364178e-14,
+        "algebraic_rms": 2.695529097336981e-12,
+        "upper_bound": 2.753904646236388e-12,
+        "qumond_rms": 2.6863178989237643e-12,
+        "retained_rms": 2.6861733410260726e-12,
+        "outside_input_power_fraction": 0.00010762241373396542,
+        "upper_bound_over_lcdm": 0.08218852615278822,
+        "qumond_over_lcdm": 0.0801714428246937,
+        "alignment": 0.7487471483851068,
+        "gap_over_lcdm": 0.941472878977815
+      },
+      "lcdm_gas": {
+        "newton_rms": 4.5276555891844956e-12,
+        "algebraic_rms": 2.4836771785871922e-11,
+        "upper_bound": 2.568270024793013e-11,
+        "qumond_rms": 2.4696708165427152e-11,
+        "retained_rms": 2.467909920545324e-11,
+        "outside_input_power_fraction": 0.0014255083866203666,
+        "upper_bound_over_lcdm": 0.7664837937965548,
+        "qumond_over_lcdm": 0.7370574895234613,
+        "alignment": 0.9931488312485949,
+        "gap_over_lcdm": 0.28149276064604145
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 5.2126659289359825e-14,
+        "algebraic_rms": 2.4478745291689337e-12,
+        "upper_bound": 2.5272387357038683e-12,
+        "qumond_rms": 2.4391214931106848e-12,
+        "retained_rms": 2.4389484099320567e-12,
+        "outside_input_power_fraction": 0.00014191752072634234,
+        "upper_bound_over_lcdm": 0.08113804065552209,
+        "qumond_over_lcdm": 0.07830900028392183,
+        "alignment": 0.6882199351108857,
+        "gap_over_lcdm": 0.9478104606605003
+      },
+      "lcdm_gas": {
+        "newton_rms": 4.20615823422993e-12,
+        "algebraic_rms": 2.350395596191989e-11,
+        "upper_bound": 2.4667695884976027e-11,
+        "qumond_rms": 2.331887485684503e-11,
+        "retained_rms": 2.3297279485257095e-11,
+        "outside_input_power_fraction": 0.001851321909314474,
+        "upper_bound_over_lcdm": 0.7919665377540202,
+        "qumond_over_lcdm": 0.7486620830258699,
+        "alignment": 0.9899807114684807,
+        "gap_over_lcdm": 0.27959411895421543
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 4.787817027131158e-14,
+        "algebraic_rms": 2.3870947319905522e-12,
+        "upper_bound": 2.421010947294678e-12,
+        "qumond_rms": 2.379664600019598e-12,
+        "retained_rms": 2.3796182084322918e-12,
+        "outside_input_power_fraction": 3.898964173665309e-05,
+        "upper_bound_over_lcdm": 0.08749987888082711,
+        "qumond_over_lcdm": 0.08600554430015254,
+        "alignment": 0.7121712038063265,
+        "gap_over_lcdm": 0.9406889016108617
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.738619710526313e-12,
+        "algebraic_rms": 2.2347191182970228e-11,
+        "upper_bound": 2.313262767253103e-11,
+        "qumond_rms": 2.2213454749528897e-11,
+        "retained_rms": 2.2187702471140907e-11,
+        "outside_input_power_fraction": 0.0023172758350585854,
+        "upper_bound_over_lcdm": 0.8360565745493785,
+        "qumond_over_lcdm": 0.8028359402011138,
+        "alignment": 0.9930228866803069,
+        "gap_over_lcdm": 0.22377806224067165
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 3.2867824358620797e-14,
+        "algebraic_rms": 1.9605000151240366e-12,
+        "upper_bound": 2.0024875359528512e-12,
+        "qumond_rms": 1.9538124915762046e-12,
+        "retained_rms": 1.9536831140779573e-12,
+        "outside_input_power_fraction": 0.00013243155650544125,
+        "upper_bound_over_lcdm": 0.08732863286039634,
+        "qumond_over_lcdm": 0.08520591049458195,
+        "alignment": 0.5997969246840154,
+        "gap_over_lcdm": 0.9513398767128954
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.0961228226530123e-12,
+        "algebraic_rms": 2.005712789340526e-11,
+        "upper_bound": 2.0885363003110186e-11,
+        "qumond_rms": 1.9933127631185073e-11,
+        "retained_rms": 1.9897790323231013e-11,
+        "outside_input_power_fraction": 0.003542443086932301,
+        "upper_bound_over_lcdm": 0.9108122598060745,
+        "qumond_over_lcdm": 0.8692852032334292,
+        "alignment": 0.9907344511418201,
+        "gap_over_lcdm": 0.18219540921282792
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 4.145304315726224e-14,
+        "algebraic_rms": 2.1971926440140915e-12,
+        "upper_bound": 2.251151316896379e-12,
+        "qumond_rms": 2.189324896098312e-12,
+        "retained_rms": 2.189214926893251e-12,
+        "outside_input_power_fraction": 0.00010045694304683384,
+        "upper_bound_over_lcdm": 0.07773466197674198,
+        "qumond_over_lcdm": 0.07559972955976187,
+        "alignment": 0.5969829009499982,
+        "gap_over_lcdm": 0.9567924682930282
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.909003025567028e-12,
+        "algebraic_rms": 2.288373115079963e-11,
+        "upper_bound": 2.3700775658749677e-11,
+        "qumond_rms": 2.2754127572031954e-11,
+        "retained_rms": 2.272802233605059e-11,
+        "outside_input_power_fraction": 0.002293233257109284,
+        "upper_bound_over_lcdm": 0.8184131251379159,
+        "qumond_over_lcdm": 0.7857243545165854,
+        "alignment": 0.9929231306500228,
+        "gap_over_lcdm": 0.23881999382663138
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 6.085474338414292e-14,
+        "algebraic_rms": 2.641653302663905e-12,
+        "upper_bound": 2.7329252960289687e-12,
+        "qumond_rms": 2.6327216590549154e-12,
+        "retained_rms": 2.6324143337934293e-12,
+        "outside_input_power_fraction": 0.00023345219419090846,
+        "upper_bound_over_lcdm": 0.07784694281008189,
+        "qumond_over_lcdm": 0.07499265813270128,
+        "alignment": 0.7099517610151279,
+        "gap_over_lcdm": 0.9482307521720517
+      },
+      "lcdm_gas": {
+        "newton_rms": 4.741530073952919e-12,
+        "algebraic_rms": 2.5459362231374662e-11,
+        "upper_bound": 2.6341666891827487e-11,
+        "qumond_rms": 2.53190238149623e-11,
+        "retained_rms": 2.5300582681069025e-11,
+        "outside_input_power_fraction": 0.0014561713136906906,
+        "upper_bound_over_lcdm": 0.7503381958628501,
+        "qumond_over_lcdm": 0.7212083703108946,
+        "alignment": 0.9934099614648227,
+        "gap_over_lcdm": 0.2953478537067597
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 4.357999181019938e-14,
+        "algebraic_rms": 2.2677770514089157e-12,
+        "upper_bound": 2.308725460920558e-12,
+        "qumond_rms": 2.2601835705760307e-12,
+        "retained_rms": 2.260099157583158e-12,
+        "outside_input_power_fraction": 7.469430151574308e-05,
+        "upper_bound_over_lcdm": 0.07813887142336273,
+        "qumond_over_lcdm": 0.07649596992100496,
+        "alignment": 0.617525876929392,
+        "gap_over_lcdm": 0.9546597046068768
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.9892358571901064e-12,
+        "algebraic_rms": 2.3242820929834423e-11,
+        "upper_bound": 2.3964752282847092e-11,
+        "qumond_rms": 2.3128302714509053e-11,
+        "retained_rms": 2.3102594623638342e-11,
+        "outside_input_power_fraction": 0.002221849425820599,
+        "upper_bound_over_lcdm": 0.8110876451180445,
+        "qumond_over_lcdm": 0.7827779883923667,
+        "alignment": 0.9938647996323652,
+        "gap_over_lcdm": 0.23830736860447585
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 4.962219443927925e-14,
+        "algebraic_rms": 2.4165815352941034e-12,
+        "upper_bound": 2.4651551146193898e-12,
+        "qumond_rms": 2.4086432246942138e-12,
+        "retained_rms": 2.4084815055603867e-12,
+        "outside_input_power_fraction": 0.00013427784004116372,
+        "upper_bound_over_lcdm": 0.0831938099226947,
+        "qumond_over_lcdm": 0.08128665227532159,
+        "alignment": 0.6902340457804145,
+        "gap_over_lcdm": 0.9457240031331801
+      },
+      "lcdm_gas": {
+        "newton_rms": 4.002447609555837e-12,
+        "algebraic_rms": 2.317789115983215e-11,
+        "upper_bound": 2.400800934614016e-11,
+        "qumond_rms": 2.3038519968463814e-11,
+        "retained_rms": 2.301532951934167e-11,
+        "outside_input_power_fraction": 0.0020121759091973335,
+        "upper_bound_over_lcdm": 0.8102199144873853,
+        "qumond_over_lcdm": 0.7775016832774476,
+        "alignment": 0.9926816414847803,
+        "gap_over_lcdm": 0.24675002142490599
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 2.0918470983684196e-14,
+        "algebraic_rms": 1.5601431416036215e-12,
+        "upper_bound": 1.594860041364263e-12,
+        "qumond_rms": 1.5549278343298066e-12,
+        "retained_rms": 1.5547839346764945e-12,
+        "outside_input_power_fraction": 0.000185079965245194,
+        "upper_bound_over_lcdm": 0.06695158674170024,
+        "qumond_over_lcdm": 0.06527524865953976,
+        "alignment": 0.39745454955547477,
+        "gap_over_lcdm": 0.9758959826648365
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.2120768635109423e-12,
+        "algebraic_rms": 2.055405882511885e-11,
+        "upper_bound": 2.130447956463674e-11,
+        "qumond_rms": 2.043547251167568e-11,
+        "retained_rms": 2.0398990410831986e-11,
+        "outside_input_power_fraction": 0.0035672809893684265,
+        "upper_bound_over_lcdm": 0.8943535323252711,
+        "qumond_over_lcdm": 0.8578729637634664,
+        "alignment": 0.9922551021983604,
+        "gap_over_lcdm": 0.18299828220957856
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 5.4485460834710006e-14,
+        "algebraic_rms": 2.5443005845622878e-12,
+        "upper_bound": 2.584389082608757e-12,
+        "qumond_rms": 2.53613335202221e-12,
+        "retained_rms": 2.5360687468449904e-12,
+        "outside_input_power_fraction": 5.094712728392903e-05,
+        "upper_bound_over_lcdm": 0.07392708172916972,
+        "qumond_over_lcdm": 0.07254671475463838,
+        "alignment": 0.6537705354915855,
+        "gap_over_lcdm": 0.9541515690471302
+      },
+      "lcdm_gas": {
+        "newton_rms": 4.718340444370558e-12,
+        "algebraic_rms": 2.5431731587890497e-11,
+        "upper_bound": 2.6270810430705328e-11,
+        "qumond_rms": 2.5302166650175434e-11,
+        "retained_rms": 2.5285810310437568e-11,
+        "outside_input_power_fraction": 0.0012924626784339699,
+        "upper_bound_over_lcdm": 0.7514829569864304,
+        "qumond_over_lcdm": 0.7237746647592395,
+        "alignment": 0.9936414259680184,
+        "gap_over_lcdm": 0.2924120131006237
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 4.719435696136473e-14,
+        "algebraic_rms": 2.3361617581870377e-12,
+        "upper_bound": 2.4034878613054246e-12,
+        "qumond_rms": 2.3279597899778684e-12,
+        "retained_rms": 2.3277822229116647e-12,
+        "outside_input_power_fraction": 0.00015254584287105466,
+        "upper_bound_over_lcdm": 0.07961942757691504,
+        "qumond_over_lcdm": 0.07711743790519593,
+        "alignment": 0.6481622198726726,
+        "gap_over_lcdm": 0.9518287029408244
+      },
+      "lcdm_gas": {
+        "newton_rms": 4.075580580335798e-12,
+        "algebraic_rms": 2.3439489592319364e-11,
+        "upper_bound": 2.4246398056234603e-11,
+        "qumond_rms": 2.3310415294576967e-11,
+        "retained_rms": 2.3285736954856782e-11,
+        "outside_input_power_fraction": 0.0021162451324422404,
+        "upper_bound_over_lcdm": 0.8032011998558236,
+        "qumond_over_lcdm": 0.7721952551598662,
+        "alignment": 0.9931119933464665,
+        "gap_over_lcdm": 0.2500655391740631
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 4.467019789984409e-14,
+        "algebraic_rms": 2.277744331982353e-12,
+        "upper_bound": 2.337701723186005e-12,
+        "qumond_rms": 2.2699456144835863e-12,
+        "retained_rms": 2.2697204759436e-12,
+        "outside_input_power_fraction": 0.00019835486248231948,
+        "upper_bound_over_lcdm": 0.08451415188850761,
+        "qumond_over_lcdm": 0.0820645878549721,
+        "alignment": 0.6658092341068566,
+        "gap_over_lcdm": 0.9473414779295684
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.735011570958356e-12,
+        "algebraic_rms": 2.242879551629346e-11,
+        "upper_bound": 2.3120481256546774e-11,
+        "qumond_rms": 2.2307770130052264e-11,
+        "retained_rms": 2.2286419700855055e-11,
+        "outside_input_power_fraction": 0.001913253721591901,
+        "upper_bound_over_lcdm": 0.8358670592021086,
+        "qumond_over_lcdm": 0.8064853844979349,
+        "alignment": 0.9939270445284908,
+        "gap_over_lcdm": 0.21735548318335604
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 3.9427592281370106e-14,
+        "algebraic_rms": 2.164010879232887e-12,
+        "upper_bound": 2.1949608413111154e-12,
+        "qumond_rms": 2.1572502410786665e-12,
+        "retained_rms": 2.1572063700525417e-12,
+        "outside_input_power_fraction": 4.0672685251652574e-05,
+        "upper_bound_over_lcdm": 0.08088920053511169,
+        "qumond_over_lcdm": 0.0794994808430374,
+        "alignment": 0.6085799272433546,
+        "gap_over_lcdm": 0.9537067635912163
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.6621696542498526e-12,
+        "algebraic_rms": 2.1936056575850455e-11,
+        "upper_bound": 2.2874212687642942e-11,
+        "qumond_rms": 2.1827274574706637e-11,
+        "retained_rms": 2.179765562070157e-11,
+        "outside_input_power_fraction": 0.0027120983785341446,
+        "upper_bound_over_lcdm": 0.8429657342170718,
+        "qumond_over_lcdm": 0.8043837306699967,
+        "alignment": 0.9897320191872662,
+        "gap_over_lcdm": 0.23406092850319538
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 2.91512975381153e-14,
+        "algebraic_rms": 1.8491414977451662e-12,
+        "upper_bound": 1.8849681621498384e-12,
+        "qumond_rms": 1.842922170239829e-12,
+        "retained_rms": 1.8428291285335856e-12,
+        "outside_input_power_fraction": 0.00010096938340142803,
+        "upper_bound_over_lcdm": 0.07766394549487729,
+        "qumond_over_lcdm": 0.07593157797294911,
+        "alignment": 0.510010947788903,
+        "gap_over_lcdm": 0.9634903904218665
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.2750087064490166e-12,
+        "algebraic_rms": 2.0687985422565428e-11,
+        "upper_bound": 2.152927313532911e-11,
+        "qumond_rms": 2.055090576686622e-11,
+        "retained_rms": 2.0514918721940873e-11,
+        "outside_input_power_fraction": 0.003499168023662347,
+        "upper_bound_over_lcdm": 0.8870432556375522,
+        "qumond_over_lcdm": 0.8467328294436118,
+        "alignment": 0.9914235374406213,
+        "gap_over_lcdm": 0.19497376846489034
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 3.264645001484461e-14,
+        "algebraic_rms": 1.9561328636122753e-12,
+        "upper_bound": 1.9956767683280682e-12,
+        "qumond_rms": 1.9494278444485664e-12,
+        "retained_rms": 1.9493365641117645e-12,
+        "outside_input_power_fraction": 9.364614340456878e-05,
+        "upper_bound_over_lcdm": 0.07810706679949016,
+        "qumond_over_lcdm": 0.07629697017252629,
+        "alignment": 0.5394838451608198,
+        "gap_over_lcdm": 0.9609886898251808
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.4474015976659957e-12,
+        "algebraic_rms": 2.140295453515232e-11,
+        "upper_bound": 2.2135935761320986e-11,
+        "qumond_rms": 2.1286908809509353e-11,
+        "retained_rms": 2.1259340922896195e-11,
+        "outside_input_power_fraction": 0.0025884486832364884,
+        "upper_bound_over_lcdm": 0.8663592424474705,
+        "qumond_over_lcdm": 0.8331299109784892,
+        "alignment": 0.9927360699918479,
+        "gap_over_lcdm": 0.1998730130161107
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 6.127023842781812e-14,
+        "algebraic_rms": 2.6923936174328585e-12,
+        "upper_bound": 2.7423443812601605e-12,
+        "qumond_rms": 2.6833139105594683e-12,
+        "retained_rms": 2.6832257897235112e-12,
+        "outside_input_power_fraction": 6.567952310976288e-05,
+        "upper_bound_over_lcdm": 0.08361710935975782,
+        "qumond_over_lcdm": 0.08181720510343331,
+        "alignment": 0.7630654538219594,
+        "gap_over_lcdm": 0.9390581928536409
+      },
+      "lcdm_gas": {
+        "newton_rms": 4.431825852541846e-12,
+        "algebraic_rms": 2.4667566048720516e-11,
+        "upper_bound": 2.5383333421480054e-11,
+        "qumond_rms": 2.4543977905861504e-11,
+        "retained_rms": 2.4528115741226154e-11,
+        "outside_input_power_fraction": 0.001292132761382625,
+        "upper_bound_over_lcdm": 0.7739658742800829,
+        "qumond_over_lcdm": 0.7483729974624233,
+        "alignment": 0.9944862256503789,
+        "gap_over_lcdm": 0.26752358415803296
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 3.390217487461405e-14,
+        "algebraic_rms": 1.990805614242472e-12,
+        "upper_bound": 2.0340153710730554e-12,
+        "qumond_rms": 1.9839864308072755e-12,
+        "retained_rms": 1.9838563066488833e-12,
+        "outside_input_power_fraction": 0.00013117014222552292,
+        "upper_bound_over_lcdm": 0.07296884731779132,
+        "qumond_over_lcdm": 0.07117409485149176,
+        "alignment": 0.517526649502113,
+        "gap_over_lcdm": 0.9650889959471369
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.760543452430783e-12,
+        "algebraic_rms": 2.238122883523953e-11,
+        "upper_bound": 2.320632705897909e-11,
+        "qumond_rms": 2.2260788877898366e-11,
+        "retained_rms": 2.2231767848393662e-11,
+        "outside_input_power_fraction": 0.002605667978883064,
+        "upper_bound_over_lcdm": 0.8325103930163736,
+        "qumond_over_lcdm": 0.7985898867362157,
+        "alignment": 0.9917566264187166,
+        "gap_over_lcdm": 0.23180203466348864
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 5.727346775788952e-14,
+        "algebraic_rms": 2.6053693072245396e-12,
+        "upper_bound": 2.6503987737052133e-12,
+        "qumond_rms": 2.596726172309794e-12,
+        "retained_rms": 2.5966532520849815e-12,
+        "outside_input_power_fraction": 5.616241075523387e-05,
+        "upper_bound_over_lcdm": 0.0862966780812164,
+        "qumond_over_lcdm": 0.08454910437632564,
+        "alignment": 0.7606374879590658,
+        "gap_over_lcdm": 0.9372972390479151
+      },
+      "lcdm_gas": {
+        "newton_rms": 4.1506099794285915e-12,
+        "algebraic_rms": 2.363850043435863e-11,
+        "upper_bound": 2.4489141973411756e-11,
+        "qumond_rms": 2.3524147595496506e-11,
+        "retained_rms": 2.350431351257264e-11,
+        "outside_input_power_fraction": 0.0016855634336793157,
+        "upper_bound_over_lcdm": 0.7973636353635631,
+        "qumond_over_lcdm": 0.7659435298280034,
+        "alignment": 0.9921852802993074,
+        "gap_over_lcdm": 0.25836737257963566
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 4.7098221576243246e-14,
+        "algebraic_rms": 2.3559752284049338e-12,
+        "upper_bound": 2.4010143891398583e-12,
+        "qumond_rms": 2.348052689321148e-12,
+        "retained_rms": 2.347960067725872e-12,
+        "outside_input_power_fraction": 7.889070710853652e-05,
+        "upper_bound_over_lcdm": 0.08892598322223703,
+        "qumond_over_lcdm": 0.08696444927608397,
+        "alignment": 0.712258917572439,
+        "gap_over_lcdm": 0.940042768399693
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.6480835692706066e-12,
+        "algebraic_rms": 2.2084971498575847e-11,
+        "upper_bound": 2.2826354913064002e-11,
+        "qumond_rms": 2.1964160558992588e-11,
+        "retained_rms": 2.1939664587705454e-11,
+        "outside_input_power_fraction": 0.0022292963493275586,
+        "upper_bound_over_lcdm": 0.8454160304933178,
+        "qumond_over_lcdm": 0.8134830770669417,
+        "alignment": 0.9931235376713385,
+        "gap_over_lcdm": 0.21442092717205796
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 4.389084372932213e-14,
+        "algebraic_rms": 2.242295155268581e-12,
+        "upper_bound": 2.3170233832985365e-12,
+        "qumond_rms": 2.234599981774152e-12,
+        "retained_rms": 2.2344115860012623e-12,
+        "outside_input_power_fraction": 0.00016860989236888724,
+        "upper_bound_over_lcdm": 0.08193388566604097,
+        "qumond_over_lcdm": 0.07901925407216767,
+        "alignment": 0.6407666410780415,
+        "gap_over_lcdm": 0.9513034418572716
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.818200098483805e-12,
+        "algebraic_rms": 2.2637191127933785e-11,
+        "upper_bound": 2.3399299555437093e-11,
+        "qumond_rms": 2.2515000807875538e-11,
+        "retained_rms": 2.249080930837748e-11,
+        "outside_input_power_fraction": 0.0021477683512477475,
+        "upper_bound_over_lcdm": 0.8274390100074381,
+        "qumond_over_lcdm": 0.7961687030266836,
+        "alignment": 0.9931244374187534,
+        "gap_over_lcdm": 0.2291187751180685
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 4.7889295361880536e-14,
+        "algebraic_rms": 2.3697321577283447e-12,
+        "upper_bound": 2.4212950162291484e-12,
+        "qumond_rms": 2.361426067182269e-12,
+        "retained_rms": 2.361324647968981e-12,
+        "outside_input_power_fraction": 8.589473691877902e-05,
+        "upper_bound_over_lcdm": 0.08144395922391243,
+        "qumond_over_lcdm": 0.07943017560305228,
+        "alignment": 0.6654779142125345,
+        "gap_over_lcdm": 0.9489947827172828
+      },
+      "lcdm_gas": {
+        "newton_rms": 4.013854654731377e-12,
+        "algebraic_rms": 2.316111974606662e-11,
+        "upper_bound": 2.4045310114337432e-11,
+        "qumond_rms": 2.3012027747976948e-11,
+        "retained_rms": 2.2987791506168474e-11,
+        "outside_input_power_fraction": 0.002105288528453264,
+        "upper_bound_over_lcdm": 0.808800762960432,
+        "qumond_over_lcdm": 0.7740447310235593,
+        "alignment": 0.9925471308638562,
+        "gap_over_lcdm": 0.25018691362638523
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 5.556984046957082e-14,
+        "algebraic_rms": 2.5450699519365095e-12,
+        "upper_bound": 2.610255221737002e-12,
+        "qumond_rms": 2.536445700906278e-12,
+        "retained_rms": 2.5362073741296176e-12,
+        "outside_input_power_fraction": 0.0001879130153452646,
+        "upper_bound_over_lcdm": 0.08639584439670144,
+        "qumond_over_lcdm": 0.08395285115083681,
+        "alignment": 0.7457953250250051,
+        "gap_over_lcdm": 0.939055266421911
+      },
+      "lcdm_gas": {
+        "newton_rms": 4.083077400943641e-12,
+        "algebraic_rms": 2.3501732710095773e-11,
+        "upper_bound": 2.4270735005753776e-11,
+        "qumond_rms": 2.3379231946661385e-11,
+        "retained_rms": 2.3358279304434285e-11,
+        "outside_input_power_fraction": 0.0017916117447893676,
+        "upper_bound_over_lcdm": 0.8033278230759733,
+        "qumond_over_lcdm": 0.7738203025350221,
+        "alignment": 0.9934211137419704,
+        "gap_over_lcdm": 0.2476671295396561
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 5.787785766414085e-14,
+        "algebraic_rms": 2.616671133960916e-12,
+        "upper_bound": 2.6644996625847283e-12,
+        "qumond_rms": 2.607910147001843e-12,
+        "retained_rms": 2.6078129981693294e-12,
+        "outside_input_power_fraction": 7.450181759571795e-05,
+        "upper_bound_over_lcdm": 0.0779624109314457,
+        "qumond_over_lcdm": 0.07630661974098836,
+        "alignment": 0.6995742307179115,
+        "gap_over_lcdm": 0.9481869070011057
+      },
+      "lcdm_gas": {
+        "newton_rms": 4.614948194817702e-12,
+        "algebraic_rms": 2.513508800211805e-11,
+        "upper_bound": 2.5953154888799422e-11,
+        "qumond_rms": 2.4997130769369427e-11,
+        "retained_rms": 2.497931459724788e-11,
+        "outside_input_power_fraction": 0.0014249493861844265,
+        "upper_bound_over_lcdm": 0.7593810405835238,
+        "qumond_over_lcdm": 0.7314080795409722,
+        "alignment": 0.9940971607811956,
+        "gap_over_lcdm": 0.2842118722530753
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 5.251068118638793e-14,
+        "algebraic_rms": 2.4850826637458613e-12,
+        "upper_bound": 2.5366280390736836e-12,
+        "qumond_rms": 2.476440008186549e-12,
+        "retained_rms": 2.476345229248773e-12,
+        "outside_input_power_fraction": 7.654304062365558e-05,
+        "upper_bound_over_lcdm": 0.08740672121821683,
+        "qumond_over_lcdm": 0.0853327717248783,
+        "alignment": 0.7409867669346786,
+        "gap_over_lcdm": 0.9385205233037076
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.9213926803445776e-12,
+        "algebraic_rms": 2.3016149322298542e-11,
+        "upper_bound": 2.374168465061666e-11,
+        "qumond_rms": 2.2898829556395875e-11,
+        "retained_rms": 2.2878788759258403e-11,
+        "outside_input_power_fraction": 0.0017496114679942387,
+        "upper_bound_over_lcdm": 0.8180871533159728,
+        "qumond_over_lcdm": 0.7890441879646898,
+        "alignment": 0.9936562057921555,
+        "gap_over_lcdm": 0.2334810967298312
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 4.1100258906651477e-14,
+        "algebraic_rms": 2.2062301008483816e-12,
+        "upper_bound": 2.241462864483391e-12,
+        "qumond_rms": 2.1990074149958996e-12,
+        "retained_rms": 2.1989509831060305e-12,
+        "outside_input_power_fraction": 5.1324216002623935e-05,
+        "upper_bound_over_lcdm": 0.08463987346973459,
+        "qumond_over_lcdm": 0.083036713350662,
+        "alignment": 0.6438701861449777,
+        "gap_over_lcdm": 0.9486650449975292
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.5761782392492265e-12,
+        "algebraic_rms": 2.1715605946707897e-11,
+        "upper_bound": 2.258084390126976e-11,
+        "qumond_rms": 2.1572040714797526e-11,
+        "retained_rms": 2.1544443922202614e-11,
+        "outside_input_power_fraction": 0.0025569338455508905,
+        "upper_bound_over_lcdm": 0.8526751885687832,
+        "qumond_over_lcdm": 0.8145817740349874,
+        "alignment": 0.9917193771248787,
+        "gap_over_lcdm": 0.21879306996217734
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 5.384899767352576e-14,
+        "algebraic_rms": 2.5166986745909087e-12,
+        "upper_bound": 2.569089845438101e-12,
+        "qumond_rms": 2.5079459671003098e-12,
+        "retained_rms": 2.5078623531462383e-12,
+        "outside_input_power_fraction": 6.667811933724899e-05,
+        "upper_bound_over_lcdm": 0.08070635414810994,
+        "qumond_over_lcdm": 0.07878555736948376,
+        "alignment": 0.6982767020003331,
+        "gap_over_lcdm": 0.9466672729737614
+      },
+      "lcdm_gas": {
+        "newton_rms": 4.299343788151895e-12,
+        "algebraic_rms": 2.4162592511604376e-11,
+        "upper_bound": 2.4965068972154767e-11,
+        "qumond_rms": 2.4018928362863306e-11,
+        "retained_rms": 2.4001941121593796e-11,
+        "outside_input_power_fraction": 0.0014139876643401994,
+        "upper_bound_over_lcdm": 0.7842620612807442,
+        "qumond_over_lcdm": 0.7545396445178677,
+        "alignment": 0.9935324460876851,
+        "gap_over_lcdm": 0.2645956117799598
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 3.582043551041075e-14,
+        "algebraic_rms": 2.0561056190810337e-12,
+        "upper_bound": 2.0912584849668014e-12,
+        "qumond_rms": 2.049220802729845e-12,
+        "retained_rms": 2.049165495946457e-12,
+        "outside_input_power_fraction": 5.397762600545253e-05,
+        "upper_bound_over_lcdm": 0.07528671275171138,
+        "qumond_over_lcdm": 0.07377332790231449,
+        "alignment": 0.5486697710444937,
+        "gap_over_lcdm": 0.961503049423701
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.747504004813852e-12,
+        "algebraic_rms": 2.2322467063345316e-11,
+        "upper_bound": 2.3162514933685633e-11,
+        "qumond_rms": 2.2198012287451616e-11,
+        "retained_rms": 2.217174733939474e-11,
+        "outside_input_power_fraction": 0.0023650234282169835,
+        "upper_bound_over_lcdm": 0.8338661246112283,
+        "qumond_over_lcdm": 0.7991433802937373,
+        "alignment": 0.992311033703896,
+        "gap_over_lcdm": 0.22941786049366913
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 3.6621606428169245e-14,
+        "algebraic_rms": 2.086972951391684e-12,
+        "upper_bound": 2.114719173950725e-12,
+        "qumond_rms": 2.080565973394435e-12,
+        "retained_rms": 2.080528919891766e-12,
+        "outside_input_power_fraction": 3.56183588445802e-05,
+        "upper_bound_over_lcdm": 0.0788607194327291,
+        "qumond_over_lcdm": 0.07758710069413904,
+        "alignment": 0.5761997939011113,
+        "gap_over_lcdm": 0.957396686507441
+      },
+      "lcdm_gas": {
+        "newton_rms": 3.618553986525573e-12,
+        "algebraic_rms": 2.193307516316963e-11,
+        "upper_bound": 2.272577673919109e-11,
+        "qumond_rms": 2.1799635255267314e-11,
+        "retained_rms": 2.177286808863514e-11,
+        "outside_input_power_fraction": 0.0024542367786170027,
+        "upper_bound_over_lcdm": 0.8474747500265247,
+        "qumond_over_lcdm": 0.8129376896837663,
+        "alignment": 0.9927315434485472,
+        "gap_over_lcdm": 0.21635598557436894
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 6.250851908303413e-14,
+        "algebraic_rms": 2.722787722864938e-12,
+        "upper_bound": 2.770232010218507e-12,
+        "qumond_rms": 2.713778902964796e-12,
+        "retained_rms": 2.713696493795612e-12,
+        "outside_input_power_fraction": 6.073296379205395e-05,
+        "upper_bound_over_lcdm": 0.08805591868889358,
+        "qumond_over_lcdm": 0.08626147324037821,
+        "alignment": 0.808398266935867,
+        "gap_over_lcdm": 0.931651110032016
+      },
+      "lcdm_gas": {
+        "newton_rms": 4.253309686704404e-12,
+        "algebraic_rms": 2.409824587004776e-11,
+        "upper_bound": 2.481849970504826e-11,
+        "qumond_rms": 2.397599337189738e-11,
+        "retained_rms": 2.3959870914817665e-11,
+        "outside_input_power_fraction": 0.0013444311669359443,
+        "upper_bound_over_lcdm": 0.7888926934447199,
+        "qumond_over_lcdm": 0.7621123844694583,
+        "alignment": 0.993902903657604,
+        "gap_over_lcdm": 0.25667852050082707
+      }
+    }
+  },
+  {
+    "32": {
+      "qumond_newtonian_input": {
+        "newton_rms": 2.437168823204129e-14,
+        "algebraic_rms": 1.6804994474899306e-12,
+        "upper_bound": 1.722376208561387e-12,
+        "qumond_rms": 1.674434675070747e-12,
+        "retained_rms": 1.6743431510597508e-12,
+        "outside_input_power_fraction": 0.00010931630958643801,
+        "upper_bound_over_lcdm": 0.0799649561852649,
+        "qumond_over_lcdm": 0.07773916915570794,
+        "alignment": 0.4861873944906721,
+        "gap_over_lcdm": 0.9645992796066422
+      },
+      "lcdm_gas": {
+        "newton_rms": 2.9056826151319406e-12,
+        "algebraic_rms": 1.950389574678386e-11,
+        "upper_bound": 2.0182301034979434e-11,
+        "qumond_rms": 1.9394548553454685e-11,
+        "retained_rms": 1.9359318934800063e-11,
+        "outside_input_power_fraction": 0.0036296407500435723,
+        "upper_bound_over_lcdm": 0.9370059862403383,
+        "qumond_over_lcdm": 0.9004329121599811,
+        "alignment": 0.9928651776902528,
+        "gap_over_lcdm": 0.15087233888676077
+      }
+    }
+  }
+]

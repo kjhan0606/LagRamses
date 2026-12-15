@@ -1,0 +1,274 @@
+{
+  "replay_relative_errors": {
+    "lcdm_total": 1.310811235722356e-10,
+    "lcdm_gas": 3.103560471234811e-10,
+    "qumond_newtonian_input": 5.371111836487122e-11
+  },
+  "expected_rms_by_box": {
+    "25": {
+      "full": {
+        "modes": 1418,
+        "lcdm_total": 2.8625137494488822e-11,
+        "lcdm_gas": {
+          "newton_rms": 3.86545085048668e-12,
+          "upper_bound_over_lcdm": 0.8229320820421236,
+          "linear_alignment": 0.9999964940871675
+        },
+        "qumond_newtonian_input": {
+          "newton_rms": 4.5835630227120705e-14,
+          "upper_bound_over_lcdm": 0.08273484910970341,
+          "linear_alignment": 0.6656348261345815
+        }
+      },
+      "original_band": {
+        "modes": 1418,
+        "lcdm_total": 2.8625137494488822e-11,
+        "lcdm_gas": {
+          "newton_rms": 3.86545085048668e-12,
+          "upper_bound_over_lcdm": 0.8229320820421236,
+          "linear_alignment": 0.9999964940871675
+        },
+        "qumond_newtonian_input": {
+          "newton_rms": 4.5835630227120705e-14,
+          "upper_bound_over_lcdm": 0.08273484910970341,
+          "linear_alignment": 0.6656348261345815
+        }
+      },
+      "long_wave_share_of_newtonian_power": {
+        "lcdm_total": 0.0,
+        "lcdm_gas": 0.0,
+        "qumond_newtonian_input": 0.0
+      }
+    },
+    "50": {
+      "full": {
+        "modes": 11512,
+        "lcdm_total": 4.0235700252175316e-11,
+        "lcdm_gas": {
+          "newton_rms": 5.4531415824379665e-12,
+          "upper_bound_over_lcdm": 0.7071397198847735,
+          "linear_alignment": 0.9998972573456398
+        },
+        "qumond_newtonian_input": {
+          "newton_rms": 6.112770058050153e-13,
+          "upper_bound_over_lcdm": 0.22059367360855264,
+          "linear_alignment": -0.7042459798991929
+        }
+      },
+      "original_band": {
+        "modes": 11486,
+        "lcdm_total": 2.5199894528256226e-11,
+        "lcdm_gas": {
+          "newton_rms": 3.399411708607936e-12,
+          "upper_bound_over_lcdm": 0.8717640289235303,
+          "linear_alignment": 0.9999977692567561
+        },
+        "qumond_newtonian_input": {
+          "newton_rms": 1.6787685124037507e-14,
+          "upper_bound_over_lcdm": 0.05665727350623159,
+          "linear_alignment": 0.13969136453414568
+        }
+      },
+      "long_wave_share_of_newtonian_power": {
+        "lcdm_total": 0.6077397344444845,
+        "lcdm_gas": 0.6113899887213502,
+        "qumond_newtonian_input": 0.9992457670335557
+      }
+    },
+    "100": {
+      "full": {
+        "modes": 91964,
+        "lcdm_total": 5.148857724533865e-11,
+        "lcdm_gas": {
+          "newton_rms": 6.996413708401084e-12,
+          "upper_bound_over_lcdm": 0.6347804322201552,
+          "linear_alignment": 0.9998270878456246
+        },
+        "qumond_newtonian_input": {
+          "newton_rms": 7.134669681883462e-13,
+          "upper_bound_over_lcdm": 0.186769600990523,
+          "linear_alignment": 0.57453340516599
+        }
+      },
+      "original_band": {
+        "modes": 91714,
+        "lcdm_total": 2.467753575728849e-11,
+        "lcdm_gas": {
+          "newton_rms": 3.3343237665874912e-12,
+          "upper_bound_over_lcdm": 0.8809424222243827,
+          "linear_alignment": 0.9999901351904263
+        },
+        "qumond_newtonian_input": {
+          "newton_rms": 1.9087911962414698e-14,
+          "upper_bound_over_lcdm": 0.06171727136069901,
+          "linear_alignment": -0.18063108663090635
+        }
+      },
+      "long_wave_share_of_newtonian_power": {
+        "lcdm_total": 0.7702889975985183,
+        "lcdm_gas": 0.7728751926468047,
+        "qumond_newtonian_input": 0.9992842372312516
+      }
+    },
+    "200": {
+      "full": {
+        "modes": 735316,
+        "lcdm_total": 5.97121831405503e-11,
+        "lcdm_gas": {
+          "newton_rms": 8.01667976414166e-12,
+          "upper_bound_over_lcdm": 0.5908748015951877,
+          "linear_alignment": 0.9995269809953597
+        },
+        "qumond_newtonian_input": {
+          "newton_rms": 2.538647924364994e-12,
+          "upper_bound_over_lcdm": 0.31432938011707745,
+          "linear_alignment": -0.3319522952988444
+        }
+      },
+      "original_band": {
+        "modes": 733214,
+        "lcdm_total": 2.447489968858668e-11,
+        "lcdm_gas": {
+          "newton_rms": 3.30515829566698e-12,
+          "upper_bound_over_lcdm": 0.8840209009828776,
+          "linear_alignment": 0.9999908654064118
+        },
+        "qumond_newtonian_input": {
+          "newton_rms": 1.8600493491809213e-14,
+          "upper_bound_over_lcdm": 0.06142362107699523,
+          "linear_alignment": -0.0625288947424496
+        }
+      },
+      "long_wave_share_of_newtonian_power": {
+        "lcdm_total": 0.8319974237380617,
+        "lcdm_gas": 0.8300209266386721,
+        "qumond_newtonian_input": 0.9999463161091539
+      }
+    },
+    "400": {
+      "full": {
+        "modes": 5883932,
+        "lcdm_total": 6.480962078822308e-11,
+        "lcdm_gas": {
+          "newton_rms": 8.867609975232108e-12,
+          "upper_bound_over_lcdm": 0.5763726810372547,
+          "linear_alignment": 0.9989461145946262
+        },
+        "qumond_newtonian_input": {
+          "newton_rms": 3.890262625118414e-12,
+          "upper_bound_over_lcdm": 0.3647420686289102,
+          "linear_alignment": 0.1486743857882373
+        }
+      },
+      "original_band": {
+        "modes": 5866862,
+        "lcdm_total": 2.4404741692772708e-11,
+        "lcdm_gas": {
+          "newton_rms": 3.2955913642924055e-12,
+          "upper_bound_over_lcdm": 0.8851722050902654,
+          "linear_alignment": 0.9999909892812908
+        },
+        "qumond_newtonian_input": {
+          "newton_rms": 1.8262455516594032e-14,
+          "upper_bound_over_lcdm": 0.061034416177904456,
+          "linear_alignment": -0.08369037548310632
+        }
+      },
+      "long_wave_share_of_newtonian_power": {
+        "lcdm_total": 0.8582022074570388,
+        "lcdm_gas": 0.8618809616802673,
+        "qumond_newtonian_input": 0.9999779625925923
+      }
+    },
+    "800": {
+      "full": {
+        "modes": 47077536,
+        "lcdm_total": 6.667665342921136e-11,
+        "lcdm_gas": {
+          "newton_rms": 9.196378419479253e-12,
+          "upper_bound_over_lcdm": 0.5719373273258522,
+          "linear_alignment": 0.9985345246796543
+        },
+        "qumond_newtonian_input": {
+          "newton_rms": 7.402400324328407e-12,
+          "upper_bound_over_lcdm": 0.5059386686276837,
+          "linear_alignment": 0.28268026392011514
+        }
+      },
+      "original_band": {
+        "modes": 46940478,
+        "lcdm_total": 2.4387589396463574e-11,
+        "lcdm_gas": {
+          "newton_rms": 3.293251171552856e-12,
+          "upper_bound_over_lcdm": 0.8854542430178264,
+          "linear_alignment": 0.9999909858365055
+        },
+        "qumond_newtonian_input": {
+          "newton_rms": 1.8215663466745823e-14,
+          "upper_bound_over_lcdm": 0.060998564281890696,
+          "linear_alignment": -0.08762639373854947
+        }
+      },
+      "long_wave_share_of_newtonian_power": {
+        "lcdm_total": 0.8662203175513735,
+        "lcdm_gas": 0.8717622047564916,
+        "qumond_newtonian_input": 0.9999939445719122
+      }
+    }
+  },
+  "gaussian_25": {
+    "qumond_newtonian_input": {
+      "qumond_over_lcdm": {
+        "p05_p50_p95": [
+          0.0682236008576849,
+          0.07981696338685662,
+          0.08622308389934435
+        ],
+        "max_abs_resolution_change_first_eight": 2.696813714689328e-06
+      },
+      "alignment": {
+        "p05_p50_p95": [
+          0.448234738917799,
+          0.6598767104355963,
+          0.7823142163421877
+        ],
+        "max_abs_resolution_change_first_eight": 4.9189370631141927e-05
+      },
+      "gap_over_lcdm": {
+        "p05_p50_p95": [
+          0.9354512564340309,
+          0.9484278863156184,
+          0.9708058718079622
+        ],
+        "max_abs_resolution_change_first_eight": 2.3827662640751868e-06
+      }
+    },
+    "lcdm_gas": {
+      "qumond_over_lcdm": {
+        "p05_p50_p95": [
+          0.7302152955175051,
+          0.7913722121405642,
+          0.8757717583949328
+        ],
+        "max_abs_resolution_change_first_eight": 2.334809298443208e-05
+      },
+      "alignment": {
+        "p05_p50_p95": [
+          0.9908493225555708,
+          0.9928325423205633,
+          0.9941878067317591
+        ],
+        "max_abs_resolution_change_first_eight": 2.6523745409678945e-05
+      },
+      "gap_over_lcdm": {
+        "p05_p50_p95": [
+          0.17166582299194683,
+          0.23377101261651329,
+          0.28635104263786276
+        ],
+        "max_abs_resolution_change_first_eight": 9.499221395276036e-05
+      }
+    }
+  },
+  "scope": "Fixed upper k at z49. Larger boxes give bounds on joint volume and ensemble RMS. No evolved systems."
+}
