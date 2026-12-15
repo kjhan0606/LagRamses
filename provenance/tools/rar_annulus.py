@@ -5,7 +5,7 @@ CS=8.
 MYR=1.022712165e-3  # km/s * Myr in kpc
 
 
-def evolve(a,n,mono,F,halo,profile,amp,blocks=3,relative_face=False,*,KPC,SINE,RINGS,min_steps=0,reservoir=False,joint=False,samples_per_block=1,ramp_myr=5.,projector=None,density_observer=None,extra_force=None):
+def evolve(a,n,mono,F,halo,profile,amp,blocks=3,relative_face=False,*,KPC,SINE,RINGS,min_steps=0,reservoir=False,joint=False,samples_per_block=1,ramp_myr=5.,projector=None,density_observer=None,extra_force=None,pattern=10.):
     if not np.isfinite(ramp_myr) or ramp_myr<=0:
         raise ValueError("Positive ramp duration required")
     r=a[:,None]*KPC
@@ -36,7 +36,7 @@ def evolve(a,n,mono,F,halo,profile,amp,blocks=3,relative_face=False,*,KPC,SINE,R
         assert d.min()>0
         u=p/d
         v=j/(d*r)
-        w=v-10*r
+        w=v-pattern*r
         sr=np.abs(u)+CS
         sp=np.abs(w)+CS
         cfl=dt*np.max(sr/dr+sp/(r*dp))
@@ -84,7 +84,7 @@ def evolve(a,n,mono,F,halo,profile,amp,blocks=3,relative_face=False,*,KPC,SINE,R
         net=(flux[:,0]-flux[:,-1]).sum(axis=1)/dr
         return change,np.array([net[0],net[2],(torque*r).sum()])
     q=np.zeros((3,len(r),n))
-    steps=int(np.ceil(10*MYR*np.max((CS+15)/dr+(np.abs(V-10*r)+CS+15)/(r*dp))/.45))
+    steps=int(np.ceil(10*MYR*np.max((CS+15)/dr+(np.abs(V-pattern*r)+CS+15)/(r*dp))/.45))
     steps=max(steps,min_steps)
     if samples_per_block < 1 or steps % samples_per_block:
         raise ValueError("Sample cadence must divide steps per 10 Myr")
@@ -99,7 +99,7 @@ def evolve(a,n,mono,F,halo,profile,amp,blocks=3,relative_face=False,*,KPC,SINE,R
         if second is None:
             if level>=10:
                 den,mom,ang=eq+q
-                i,l=np.unravel_index(np.argmax(np.abs(mom/den)/dr+np.abs(ang/(r*den)-10*r)/(r*dp)),den.shape)
+                i,l=np.unravel_index(np.argmax(np.abs(mom/den)/dr+np.abs(ang/(r*den)-pattern*r)/(r*dp)),den.shape)
                 raise RuntimeError(f"CFL failure at {t/MYR} Myr, a={a[0]}, amp={amp}, ring={a[i]}, az={l}, fraction={den[i,l]/rho[i,0]}, u={mom[i,l]/den[i,l]}, v={ang[i,l]/(r[i,0]*den[i,l])}")
             mid=(t+end)/2
             advance(t,mid,h/2,level+1)
