@@ -2613,3 +2613,39 @@ coherence. A sign change diagnoses sensitivity to that assumption.
 It does not demonstrate a physical sign reversal. Neither interval
 bounds the continuum error, and neither replaces independent
 evolution at higher mass and spatial resolution.
+
+### Sampled radii and the Group 434 resolution budget
+
+For the frozen NGC 2403 pilot the nearest radii across the two
+triplets are 1.87 and 1.97 kpc. Their 100 pc separation is smaller
+than either bend's internal spacing. A cubic cell of width below
+100/√3 ≈ 57.7 pc cannot contain samples from both rings, even at
+different azimuths. This bound assumes no shorter separation across
+the periodic boundary, as holds for this small disc in the parent box.
+At z = 0 in the 25 Mpc/h box with h = 0.6736, levels 18, 19 and 20
+give widths of about 141.6, 70.8 and 35.4 pc. Level 20 is the first
+uniform mesh satisfying the orientation-independent diagonal bound.
+Coarser grids can still separate the specific samples. These numbers
+use the pilot radii to plan a test. Group 434 has no measured disc
+radii at this stage.
+
+For every retained pair, sampled_mesh reports the first uniform level
+at which the centre and all six sampled rings occupy disjoint sets of
+cells. It uses the actual cutout centre, major axis, normal and azimuth
+list and the same periodic positions as the native sampler. A point
+on a grid plane belongs to the cell on the positive side. Repeated
+hits within one ring are allowed. Cross-angle hits between different
+rings count as overlap. The search uses nested dyadic labels through
+level 22. A null first_disjoint_level means unresolved within that
+range. limiting_radii_kpc lists the last pairs to separate or the
+pairs still sharing at level 22. Radius zero represents the centre.
+
+The [synthetic test](../tests/test_zoom_equal_gbar.py) uses a single
+positive x ray at the pilot radii. Moving the centre from half the
+box by half a level-18 cell changes the level-18 overlap outcome.
+The tests also compare all directions together against direct
+periodic cell occupancy for twelve tilted discs. The base_disjoint
+and fine_disjoint flags describe hypothetical uniform occupancy only.
+They neither certify independent interpolation stencils nor replace
+native_support_certified, the evolved halo census or force convergence.
+They never enter the baryonic pair selection.

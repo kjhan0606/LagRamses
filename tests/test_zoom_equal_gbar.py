@@ -269,3 +269,52 @@ class RadialMesh(unittest.TestCase):
             with self.assertRaises(ValueError):
                 radial_mesh_limits(radii,32.)
         self.assertIsNone(radial_mesh_limits([1.,1.+1.e-8],32.)["first_diagonal_safe_level"])
+
+
+class SampledMesh(unittest.TestCase):
+    def test_ngc2403_geometry_and_phase(self):
+        from rar_zoom_equal_gbar import sampled_mesh_limits
+        case = fixture()["cases"]["base"]
+        case["radii_kpc"] = [1.06,1.47,1.87,1.97,2.37,2.78]
+        case["source"].update(physical_box_kpc=25000/.6736,level=18)
+        case["azimuths_rad"] = [0.]
+        result = sampled_mesh_limits(case)(range(6))
+        self.assertIn([1.87,1.97],result["limiting_radii_kpc"])
+        self.assertTrue(result["fine_disjoint"])
+        self.assertFalse(result["base_disjoint"])
+        case["source"]["center_box"][0] += .5/2**18
+        shifted = sampled_mesh_limits(case)(range(6))
+        self.assertTrue(shifted["base_disjoint"])
+
+    def test_all_angles_against_direct_periodic_occupancy(self):
+        from rar_zoom_equal_gbar import sampled_mesh_limits
+        rng = np.random.default_rng(434)
+        case = fixture()["cases"]["base"]
+        for _ in range(12):
+            x,y,z = np.linalg.qr(rng.normal(size=(3,3)))[0]
+            phi = np.arange(32)*2*np.pi/32
+            center = rng.uniform(.98,1.,3)
+            case.update(major=x,disc_normal=z,azimuths_rad=phi)
+            case["source"]["center_box"] = center
+            result = sampled_mesh_limits(case)(range(6))
+            dirs = np.outer(np.cos(phi),x)+np.outer(np.sin(phi),y)
+            for level in range(1,12):
+                occupied = set()
+                overlap = False
+                for radius in [0.,*case["radii_kpc"]]:
+                    pts = (center + radius*dirs/64.)%1
+                    ids = set(map(tuple,np.floor(pts*2**level)))
+                    overlap |= not occupied.isdisjoint(ids)
+                    occupied.update(ids)
+                self.assertEqual(not overlap,level>=result["first_disjoint_level"])
+
+    def test_unresolved_and_native_independence(self):
+        from rar_zoom_equal_gbar import sampled_mesh_limits
+        d = fixture()
+        row, = paired_features(d,0.)["pairs"]
+        self.assertIn("sampled_mesh",row)
+        case = d["cases"]["base"]
+        case["radii_kpc"][0] = 1.e-10
+        result = sampled_mesh_limits(case)(range(6))
+        self.assertIsNone(result["first_disjoint_level"])
+        self.assertIn([0.,1.e-10],result["limiting_radii_kpc"])

@@ -113,6 +113,53 @@ def radial_mesh_limits(radii, physical_box_kpc):
                 first_diagonal_safe_level=first_level(diagonal))
 
 
+def sampled_mesh_limits(case):
+    """Exact dyadic cell separation for sampled midplane rays, including cross-angle hits."""
+    from functools import lru_cache
+    source = case["source"]
+    center = np.asarray(source["center_box"],float)
+    box = source["physical_box_kpc"]
+    r = np.asarray(case["radii_kpc"],float)
+    phi = np.asarray(case["azimuths_rad"],float)
+    x,z = np.asarray(case["major"],float),np.asarray(case["disc_normal"],float)
+    if (center.shape!=(3,) or not np.all((center>=0)&(center<1))
+            or phi.ndim!=1 or not len(phi) or not np.isfinite(phi).all()
+            or x.shape!=(3,) or z.shape!=(3,) or not np.isfinite(box) or box<=0
+            or not np.allclose([x@x,z@z,x@z],[1,1,0],rtol=0,atol=1.e-10)):
+        raise ValueError("Invalid disc sampling geometry")
+    radial = np.cos(phi[:,None])*x + np.sin(phi[:,None])*np.cross(z,x)
+    points = (center + r[:,None,None]*radial/box) % 1
+    points = np.minimum(points,np.nextafter(1.,0.))
+    # -1 denotes the centre. Keep three integers to avoid overflow at level 22.
+    cells = np.floor(np.concatenate([points,np.broadcast_to(center,points[:1].shape)])*2**22).astype(int)
+
+    @lru_cache(None)
+    def labels(i,level):
+        return set(map(tuple,cells[i] >> (22-level)))
+
+    @lru_cache(None)
+    def first(i,j):
+        lo,hi = 0,23
+        while hi-lo>1:
+            level = (hi+lo)//2
+            if labels(i,level).isdisjoint(labels(j,level)):
+                hi = level
+            else:
+                lo = level
+        return hi
+
+    def describe(indices):
+        levels = {(i,j):first(i,j) for i,j in combinations([-1,*map(int,indices)],2)}
+        needed = max(levels.values())
+        def radius(i):
+            return 0. if i==-1 else float(r[i])
+        return dict(first_disjoint_level=needed if needed<=22 else None,
+                    limiting_radii_kpc=[[radius(i),radius(j)] for (i,j),n in levels.items() if n==needed],
+                    base_disjoint=bool(needed<=min(source["level"],22)),
+                    fine_disjoint=bool(needed<=min(source["level"]+1,22)))
+    return describe
+
+
 def native_leaf_sets(native, radii, angles):
     """Check the archived midplane identities against the independent sampling counts."""
     if "midplane_leaf_labels" not in native:
@@ -366,6 +413,7 @@ def paired_features(report, tolerance_dex, *, pilot=None):
                      for m in ("baryon", "qumond", "halo")}
         data[key]["native"] = vector(native["median_m_s2"])
 
+    sampling = sampled_mesh_limits(cases["base"])
     rectangle = fourth_case(report,data,r) if "wide_fine" in report else None
     counts = dict(candidates=0, nonpositive_center=0, outside_tolerance=0,
                   matched=0, unsupported_force=0, native_support_certified=0)
@@ -416,6 +464,7 @@ def paired_features(report, tolerance_dex, *, pilot=None):
                        native_shared_leaves_between_windows=shared,
                        native_diagonal_bound_sufficient=bool(separated),
                        native_support_certified=certified)
+            row["sampled_mesh"] = sampling(idx)
             row["mesh_limits"] = radial_mesh_limits(r[idx],cases["base"]["source"]["physical_box_kpc"])
             if pilot is not None:
                 row["tracer"] = str(labels[a[0]])
