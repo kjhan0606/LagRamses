@@ -11,7 +11,7 @@ CS=8.
 MYR=1.022712165e-3  # km/s * Myr in kpc
 
 
-def evolve(a,n,mono,F,halo,profile,amp,blocks=3):
+def evolve(a,n,mono,F,halo,profile,amp,blocks=3,relative_face=False):
     r=a[:,None]*KPC
     dr=r[1,0]-r[0,0]
     dp=2*np.pi/n
@@ -40,8 +40,23 @@ def evolve(a,n,mono,F,halo,profile,amp,blocks=3):
             raise ValueError("Nonfinite wave speed")
         if cfl>=.65:
             return None
-        fr=np.stack((p,p*u+CS**2*q[0],j*u))
-        face=.5*(fr[:,:-1]+fr[:,1:]-np.maximum(sr[:-1],sr[1:])*np.diff(q,axis=1))
+        speed=np.maximum(sr[:-1],sr[1:])
+        if relative_face:
+            # Reconstruct both states on the same equilibrium at the face.
+            # Density scales multiplicatively, velocity deviations add.
+            rf=r[:-1]+dr/2
+            df=np.sqrt(rho[:-1]*rho[1:])
+            vf=.5*(V[:-1]+V[1:])
+            def side(s,sign):
+                den=df*(d[s]/rho[s])
+                vel=u[s]
+                ell=rf*(vf+(v[s]-V[s]))
+                flux=den*(vel+sign*speed)
+                return np.stack((flux,flux*vel+CS**2*(den-df),flux*ell))
+            face=.5*(side(slice(None,-1),1)+side(slice(1,None),-1))
+        else:
+            fr=np.stack((p,p*u+CS**2*q[0],j*u))
+            face=.5*(fr[:,:-1]+fr[:,1:]-speed*np.diff(q,axis=1))
         flux=np.zeros((3,len(r)+1,n))
         flux[:,1:-1]=face*(r[:-1]+dr/2)
         flux[1,0]=CS**2*q[0,0]*(r[0]-dr/2)
@@ -66,7 +81,9 @@ def evolve(a,n,mono,F,halo,profile,amp,blocks=3):
         second=None if first is None else rhs(q+h*first[0],end,h)
         if second is None:
             if level>=10:
-                raise RuntimeError(f"CFL failure at {t/MYR} Myr, a={a[0]}, amp={amp}")
+                den,mom,ang=eq+q
+                i,l=np.unravel_index(np.argmax(np.abs(mom/den)/dr+np.abs(ang/(r*den)-10*r)/(r*dp)),den.shape)
+                raise RuntimeError(f"CFL failure at {t/MYR} Myr, a={a[0]}, amp={amp}, ring={a[i]}, az={l}, fraction={den[i,l]/rho[i,0]}, u={mom[i,l]/den[i,l]}, v={ang[i,l]/(r[i,0]*den[i,l])}")
             mid=(t+end)/2
             advance(t,mid,h/2,level+1)
             advance(mid,end,h/2,level+1)
