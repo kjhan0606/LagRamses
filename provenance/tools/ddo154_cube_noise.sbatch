@@ -14,7 +14,8 @@ repo=$project/build/rar_qumond_amr_history_20261107
 maps=$project/data/littlethings/ddo154
 out=/gpfs/kjhan/RAR_QUMOND/analysis/ddo154_noise_${SLURM_JOB_ID:?}
 revision=${1:?Pass full revision}
-test "$#" = 1
+shift
+[[ $# == 0 || ( $# == 1 && $1 == --rings ) ]]
 test "$(git -C "$repo" rev-parse "$revision^{commit}")" = "$revision"
 cmp "$0" <(git -C "$repo" show "$revision:provenance/tools/ddo154_cube_noise.sbatch")
 test "$(df -B1 --output=avail /gpfs/kjhan/RAR_QUMOND | tail -1)" -gt 16777216
@@ -25,10 +26,16 @@ cp "$0" job.sbatch
 echo "$revision" > revision.txt
 git -C "$repo" show "$revision:provenance/tools/ddo154_cube_noise.py" > ddo154_cube_noise.py
 git -C "$repo" show "$revision:provenance/results/ddo154_aw605_cubes/inputs.sha256" > cubes.sha256
-sha256sum job.sbatch revision.txt ddo154_cube_noise.py cubes.sha256 > inputs.sha256
+if [[ $# == 1 ]]; then
+    for name in ddo154_ring_noise ddo154_hi_annuli; do
+        git -C "$repo" show "$revision:provenance/tools/$name.py" > "$name.py"
+    done
+fi
+printf '%s\n' "$@" > options.txt
+sha256sum job.sbatch revision.txt options.txt *.py cubes.sha256 > inputs.sha256
 (cd "$maps" && sha256sum -c --status "$out/cubes.sha256")
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
-env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B ddo154_cube_noise.py "$maps" > noise.json
+env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B ddo154_cube_noise.py "$maps" "$@" > noise.json
 (cd "$maps" && sha256sum -c --status "$out/cubes.sha256")
 sha256sum -c --status inputs.sha256
 sha256sum inputs.sha256 noise.json > results.sha256

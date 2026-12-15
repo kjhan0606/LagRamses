@@ -132,3 +132,54 @@ The minimum fraction measures sensitivity to an imposed common radial
 bias after extraction. No calibrated velocity errors enter the test.
 Individual map biases and physical model errors can differ. A conflict
 does not exclude a gravity law. Only synthetic examples have been tested.
+
+## Paired ring noise from AW605 channel maps
+
+The optional Grammar invocation with --mem=4G and
+ddo154_cube_noise.sbatch REV --rings adds a fixed-window rotation
+estimate to the original sideband diagnostics. Use one CPU for up to
+five minutes. The job reads the two cubes and both moment-zero maps.
+Only the JSON table, source, manifests and logs remain in the job
+directory. The input checksums must match before and after extraction.
+
+[Ring extraction](../../tools/ddo154_ring_noise.py) retains pixels
+nonzero in both moment-zero maps, with PA 226.1 degrees and inclination
+67.9 degrees. Use seven disjoint 30 arcsec annuli centred from 120 to
+300 arcsec. The design X fits one systemic offset and seven amplitudes
+of sin(i) cos(theta). Sum channels within 65 or 80 km/s of 375 km/s
+using positive velocity widths from the FITS channel edges. With
+integrated intensity F and first moment numerator M at each pixel,
+solve X' diag(F) X b = X' M. Retain signed flux without per-pixel
+division or clipping. Reject ill-conditioned or indefinite normal
+matrices and inconsistent rotation senses. The reported speeds are
+absolute amplitudes. The windows test sensitivity to line truncation
+and added noise. Neither window reproduces the original tilted-ring fit.
+
+For additive channel noise E, the first-order perturbation of b is
+the inverse normal matrix times X' [dM - diag(dF) X b]. Both terms
+use the same noise planes. Retain the systemic offset in the solve,
+then keep the seven speed responses including the fitted sign.
+Use the paired raw sideband images as zero-mean noise realizations
+without subtracting a fitted spatial baseline. Check the separate
+channel means and RMS for contamination before interpretation.
+
+In each sideband of n channels, the empirical spectral lag d uses
+all n-|d| overlapping pairs and denominator n. Multiply the lag by
+max(0,1-|d|/B) for B = 1, 3, 5 channels. Assume stationarity in
+channel index across the target window. Summing outer products over
+zero-padded shifts of length-B blocks gives the same positive
+semidefinite covariance without wrapping the spectrum. The
+[tests](../../tools/test_ddo154_ring_noise.py) compare the Gram
+matrix to the explicit lag sum and the linearization to finite
+differences. The two weightings share every spectral shift.
+
+Each matrix orders seven natural speeds then seven robust speeds
+in increasing radius, in squared km/s. Inspect adjacent for the six
+neighbour correlations per weighting and same_ring_cross for the
+correlation across weightings. Do not invert the joint matrix as
+an independent 14-ring likelihood. Few channels, emission leakage,
+selection on the moment maps and correlated imaging artifacts limit
+the estimate. The covariance is conditional on the measured flux,
+footprint and geometry. It excludes pressure correction, inclination,
+noncircular motions and mask uncertainty. It cannot replace the
+published circular-speed covariance in the Paper I comparison.

@@ -98,8 +98,14 @@ if __name__=="__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("folder",type=Path)
     parser.add_argument("--headers-only",action="store_true")
+    parser.add_argument("--rings",action="store_true")
     args = parser.parse_args()
+    if args.rings and args.headers_only:
+        parser.error("Ring extraction needs cube data")
     info = inspect(args.folder)
     if not args.headers_only:
         info["sidebands"] = run(args.folder,info)
+    if args.rings:
+        from ddo154_ring_noise import run as measure
+        info["rings"] = measure(args.folder,info)
     print(json.dumps(info,indent=2,allow_nan=False))
