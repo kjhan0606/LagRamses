@@ -109,3 +109,18 @@ def check_transport(position, displacement, final, mass, types, n):
             raise ValueError(f"{name} drift continuity error {error}")
         report[name] = dict(change_max=scale, error_max=error, error_over_peak=float(error/peak))
     return report
+
+
+def kick_response(position, velocity, acceleration, dt, old_dt, final, mass, types, n):
+    """Separate the count change caused by this kick from free streaming."""
+    if (not np.isfinite([dt, old_dt]).all() or dt <= 0 or old_dt < 0
+            or set(types) != {1, 30}):
+        raise ValueError("Invalid rational kick step or sectors")
+    stream = dt*velocity
+    extra = .5*dt*(old_dt+dt)*acceleration
+    free = (position+stream) % 1.
+    # The second leg joins two endpoints. Its flux is not the native
+    # time history of the current, but its divergence is path independent.
+    response = check_transport(free, extra, final, mass, types, n)
+    streaming = check_transport(position, stream, free, mass, types, n)
+    return dict(streaming=streaming, kick_at_fixed_drift_time=response)

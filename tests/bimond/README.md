@@ -493,3 +493,23 @@ The full trajectory uses fixed masses on a uniform periodic mesh.
 The test does not change the particle update or the force law.
 A synthetic HDF5 first step checks the interface. Only an executable
 run can test native snapshots. No expanding background enters here.
+
+### Density response to one rational gravity kick
+
+The trajectory verifier records density_response at each step alongside
+the direct transport check. At fixed particle masses, first advance the
+previous positions by dt times the previous staggered velocities with
+no new kick. Compare the free endpoint with the saved positions by
+adding a displacement dt (old_dt + dt) g / 2, using the pre-drift force
+of the appropriate sector. The first step uses old_dt = 0. Evaluate
+both changes with periodic CIC deposition and independent face fluxes
+for each sector and for ordinary minus twin density. Each displacement
+must remain within one box per axis, including the diagnostic legs.
+
+At each cell the streaming and kick changes sum to the total density
+change. Peak absolute changes need not add. Equal and opposite changes
+can hide both terms. The extra segment joins two possible endpoints
+at the same time. Its divergence measures the density response to the
+kick, while its face fluxes need not reproduce the actual path. The
+comparison holds all earlier kicks fixed. No cosmological time or
+lagCAMB transfer normalization enters the static-box check.

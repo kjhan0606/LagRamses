@@ -49,7 +49,7 @@ def evolution(directory, *, steps=4, check_fields=None, rational=False):
             acceleration = np.zeros_like(position)
             if rational:
                 assert np.isfinite(dt) and dt > 0 and np.isfinite(time)
-                from verify_rational_fields import check, check_transport
+                from verify_rational_fields import check, check_transport, kick_response
                 field_errors = check(header, gravity, index, n, previous_x, mass, types)
             if check_fields is not None:
                 check_fields(len(errors), previous_dt, gravity, index, n)
@@ -80,6 +80,8 @@ def evolution(directory, *, steps=4, check_fields=None, rational=False):
         if rational:
             errors[-1]["fields"] = field_errors
             errors[-1]["transport"] = check_transport(previous_x, dt*expected_v, position, mass, types, n)
+            errors[-1]["density_response"] = kick_response(
+                previous_x, previous_v, acceleration, dt, old_dt, position, mass, types, n)
         previous_x, previous_v, previous_dt = position, velocity, dt
     return errors
 

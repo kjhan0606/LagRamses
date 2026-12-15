@@ -63,6 +63,11 @@ class FirstKick(unittest.TestCase):
             result = evolution(case, steps=1, rational=True)[0]
             self.assertLess(result["total_momentum_relative"], 1.e-10)
             self.assertGreater(result["transport"]["difference"]["change_max"], 0.)
+            split = result["density_response"]
+            for name in ("ordinary", "twin", "difference"):
+                self.assertEqual(split["streaming"][name]["change_max"], 0.)
+                self.assertEqual(split["kick_at_fixed_drift_time"][name]["change_max"],
+                                 result["transport"][name]["change_max"])
             self.assertLess(result["transport"]["difference"]["error_over_peak"], 1.e-10)
             with h5py.File(file, "r+") as h:
                 h["header"].attrs["bimond_nr_schema"] = 1
@@ -105,3 +110,29 @@ class Transport(unittest.TestCase):
         dx = np.full((1, 3), .25/n)
         flux = drift_flux(np.zeros_like(dx), dx, np.array([1./n**3]), n)
         self.assertAlmostEqual(flux[0, -1, 0, 0], .25*(.625**2+.25**2/12))
+
+    def test_kick_opposes_streaming(self):
+        from verify_rational_fields import kick_response
+        n = 8
+        x = np.array([[.99,.25,.5],[.99,.25,.5]])
+        mass = np.full(2, 1./n**3)
+        types = np.array([1,30])
+        dt, old_dt = .25, .125
+        v = np.array([[1.,.5,-.25],[1.,.5,-.25]])
+        acceleration = -2*v/(old_dt+dt)
+        # Both sectors return to their initial positions despite a large
+        # drift across the boundary. The difference source stays zero.
+        result = kick_response(x,v,acceleration,dt,old_dt,x,mass,types,n)
+        for part in result.values():
+            self.assertGreater(part["ordinary"]["change_max"],.1)
+            self.assertEqual(part["difference"]["change_max"],0.)
+        self.assertAlmostEqual(result["streaming"]["ordinary"]["change_max"],
+                               result["kick_at_fixed_drift_time"]["ordinary"]["change_max"])
+        acceleration[1] *= -1
+        with self.assertRaisesRegex(ValueError,"twin drift"):
+            kick_response(x,v,acceleration,dt,old_dt,x,mass,types,n)
+        end = (x+dt*v+.5*dt*(old_dt+dt)*acceleration)%1.
+        result = kick_response(x,v,acceleration,dt,old_dt,end,mass,types,n)
+        self.assertGreater(result["kick_at_fixed_drift_time"]["difference"]["change_max"],.1)
+        with self.assertRaisesRegex(ValueError,"ordinary drift"):
+            kick_response(x,v,acceleration,dt,0.,end,mass,types,n)
