@@ -1924,3 +1924,38 @@ constraint on the finest grid in the 64 kpc box has a negative
 upper estimate. The obstruction concerns simultaneous agreement
 across numerical settings. The sign change precludes treating the
 obstruction as evidence of a converged physical discrepancy.
+
+### Joint support of the DDO 154 gas layer
+
+The --balance run reports joint_support for each prescribed gravity
+field and height. Use all 21 native Iorio radii from 60 to 360 arcsec.
+Treat the published intrinsic dispersion as a proxy for a projected
+local width at the tabulated mean inclination of 67.9 degrees. This
+assumption requires a separate check against the data cube. Neglect
+beam mixing, vertical shear, radial flow, stress tilt and flaring.
+Take the two in-plane variances equal and write both as k D, where D
+is the vertical second moment required by the model. Compare k = 1
+with one nonnegative k shared by all radii. At k = 0 the in-plane
+support vanishes, a limiting case.
+
+With the mass and pressure operators M and P stacked for both window
+half-widths, the 14 radial equations and 21 projected widths obey
+
+    M x + k P D = M G
+    width^2 = D (cos^2 i + k sin^2 i).
+
+Here x is one nonnegative native rotation-squared profile. G denotes
+the radial gravity moment. No additional drift correction enters.
+Each model can choose its own feasible witness. The windows overlap
+and give no independent trial count.
+
+Minimize t >= 0 with linear programming. For each tabulated speed v
+with error e, constrain its predicted square to lie between
+v^2 - t e (2v-e) and v^2 + t e (2v+e). At t = 1 these are exactly
+the squares of the quoted endpoints. Larger t scales squared-speed
+offsets. It has no interpretation as a number of standard deviations.
+Treat distances within 1e-7 of unity as boundary cases. Replay every
+returned profile through both window operators and the projected
+width relation. Infeasibility even with unbounded dilation can arise
+from incompatible radial equations or exact zero-error entries.
+Rejecting this constant-ratio closure cannot rule out a gravity law.

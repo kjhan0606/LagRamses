@@ -115,3 +115,30 @@ class Pressure(unittest.TestCase):
         self.assertEqual(obs["status"],"nonpositive_in_box")
         self.assertNotIn("both",obs)
         self.assertEqual(virial["status"],"compared")
+
+    def test_one_anisotropy_for_rotation_and_width(self):
+        from ddo154_balance import joint_support
+        rows = np.zeros((2,12))
+        rows[:,[2,3,8,9]] = [10.,1.,4.,.25]
+        # With k=4 the pressure term removes 16, and edge-on width is 4.
+        out = joint_support(np.eye(2),np.eye(2),np.full(2,116.),np.full(2,4.),rows,90.)
+        self.assertEqual(out["isotropic"]["status"],"outside")
+        fit = out["constant_ratio"]
+        self.assertAlmostEqual(fit["dilation_v2"],0.)
+        self.assertAlmostEqual(fit["radial_over_vertical_variance"],4.)
+        np.testing.assert_allclose(fit["rotation_kms"],10.)
+        # A face-on width is independent of k.
+        face = joint_support(np.eye(2),np.eye(2),np.full(2,116.),np.full(2,4.),rows,0.)
+        self.assertAlmostEqual(face["constant_ratio"]["dilation_v2"],12/(16-3.75**2))
+
+    def test_shared_native_rotation_and_boundary(self):
+        from ddo154_balance import joint_support
+        rows = np.zeros((1,12))
+        rows[:,[2,3,8,9]] = [10.,1.,4.,.25]
+        mass = np.ones((2,1))
+        out = joint_support(mass,np.zeros_like(mass),np.array([121.]),np.array([16.]),rows)
+        self.assertEqual(out["isotropic"]["status"],"boundary")
+        # Each window fits separately at k=1, but would need a different rotation.
+        out = joint_support(mass,np.array([[0.],[1.]]),np.array([100.]),np.array([16.]),rows)
+        self.assertEqual(out["isotropic"]["status"],"infeasible_even_without_error_bounds")
+        self.assertEqual(out["constant_ratio"]["status"],"outside")

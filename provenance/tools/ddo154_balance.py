@@ -79,6 +79,56 @@ def shape_comparison(r,mass,rotation,error,models,published):
     return dict(rotation_cov_dex2=cov,shape_distance=scores,nfw_minus_qumond_distance2=gaps)
 
 
+def joint_support(mass,pressure,gravity,vertical,rows,inclination=67.9):
+    """Least dilation of the native squared-speed box across all weak windows."""
+    from scipy.optimize import linprog
+
+    vr,er,vd,ed = rows[:,[2,3,8,9]].T
+    speed,error = np.r_[vr,vd],np.r_[er,ed]
+    n = len(vr)
+    if (not n or mass.ndim!=2 or not len(mass) or mass.shape!=pressure.shape
+            or mass.shape[1]!=n or gravity.shape!=vertical.shape or gravity.shape!=(n,)
+            or not all(np.isfinite(x).all() for x in (mass,pressure,speed,error,gravity,vertical))
+            or min(vertical)<=0 or min(gravity)<=0 or min(error)<0 or min(speed-error)<=0
+            or np.any(mass<0) or not 0<=inclination<=90):
+        raise ValueError("Invalid joint support inputs")
+    np.testing.assert_allclose(mass.sum(axis=1),1.,rtol=1.e-12,atol=0.)
+    # Variables are native rotation squared, k = sigma_R^2/sigma_z^2 and dilation.
+    # Equal in-plane dispersions cancel the azimuthal stress difference.
+    sin2 = np.sin(np.deg2rad(inclination))**2
+    projection = np.zeros((2*n,n+1))
+    projection[:n,:n] = np.eye(n)
+    projection[n:,-1] = vertical*sin2
+    offset = np.r_[np.zeros(n),vertical*(1-sin2)]
+    base = speed**2-offset
+    lower,upper = error*(2*speed-error),error*(2*speed+error)
+    inequalities = np.column_stack((np.vstack((projection,-projection)),-np.r_[upper,lower]))
+    equality = np.column_stack((mass,pressure@vertical,np.zeros(len(mass))))
+    rhs = mass@gravity
+    out = {}
+    for name,bound in (("isotropic",(1.,1.)),("constant_ratio",(0.,None))):
+        fit = linprog(np.r_[np.zeros(n+1),1.], A_ub=inequalities,b_ub=np.r_[base,-base],
+                      A_eq=equality,b_eq=rhs,bounds=[(0.,None)]*n+[bound,(0.,None)],method="highs")
+        if fit.status==2:
+            out[name] = dict(status="infeasible_even_without_error_bounds")
+            continue
+        if not fit.success:
+            raise ArithmeticError(fit.message)
+        k,t = fit.x[-2:]
+        v2 = fit.x[:n]
+        projected = vertical*((1-sin2)+sin2*k)
+        delta = np.r_[v2,projected]-speed**2
+        residual = mass@v2 + pressure@(k*vertical) - rhs
+        if (not np.isfinite(fit.x).all() or min(fit.x)<0 or max(abs(residual))>1.e-6
+                or np.any(delta>t*upper+1.e-6) or np.any(delta< -t*lower-1.e-6)):
+            raise ArithmeticError("Joint support witness failed replay")
+        out[name] = dict(status="inside" if t<1-1.e-7 else "outside" if t>1+1.e-7 else "boundary",
+                         dilation_v2=float(t),radial_over_vertical_variance=float(k),
+                         rotation_kms=np.sqrt(v2).tolist(),projected_dispersion_kms=np.sqrt(projected).tolist(),
+                         max_window_residual_v2=float(max(abs(residual))))
+    return dict(inclination_deg=inclination,**out)
+
+
 def evaluate(r,gas,table,models,weights=None):
     scale = 4040*np.pi/648000
     np.testing.assert_allclose(r,scale*np.arange(60,361,15),atol=1e-12,rtol=0)
@@ -86,10 +136,12 @@ def evaluate(r,gas,table,models,weights=None):
     np.testing.assert_allclose(rows[:,0]*scale,r,atol=1e-12,rtol=0)
     centers = r[4:17:2]
     observed = rows[:,2]**2
+    operators = []
     results = []
     for width in (30,60):
         mass,pressure = kernels(r,gas,centers,width*scale)
         np.testing.assert_allclose(mass.sum(axis=1),1.,rtol=1.e-12)
+        operators.append((mass,pressure))
         item = dict(half_width_arcsec=width,observed_v2=(mass@observed).tolist(),
                     published_drift_v2=(mass@rows[:,4]**2).tolist(),models={})
         for name,(force,required) in models.items():
@@ -101,7 +153,9 @@ def evaluate(r,gas,table,models,weights=None):
         if weights is not None:
             item["bend_loss_bounds_v4"] = bend_bounds(item,mass,pressure,weights,rows)
         results.append(item)
-    return dict(radius_kpc=r.tolist(),observed_dispersion2=np.square(rows[:,8]).tolist(),
+    both_mass,both_pressure = (np.vstack(arrays) for arrays in zip(*operators))
+    joint = {name:joint_support(both_mass,both_pressure,g,d,rows) for name,(g,d) in models.items()}
+    return dict(joint_support=joint,radius_kpc=r.tolist(),observed_dispersion2=np.square(rows[:,8]).tolist(),
                 profiles={name:dict(gravity_v2=g.tolist(),required_dispersion2=d.tolist())
                           for name,(g,d) in models.items()},windows=results)
 
