@@ -1,0 +1,612 @@
+{
+  "initial": {
+    "particles_by_rank": {
+      "2": 9289371,
+      "3": 9329701,
+      "4": 9518726,
+      "6": 9253859,
+      "5": 9541767,
+      "1": 9682511,
+      "7": 9311855,
+      "8": 9631436
+    },
+    "particles_by_ic_level": {
+      "8": 16736572,
+      "9": 136722,
+      "10": 432708,
+      "11": 1504232,
+      "12": 56748992
+    },
+    "total_particles": 75559226,
+    "expected_cdm_mass_code": 0.8434866692791793,
+    "expected_particle_mass_code": {
+      "8": 5.027572329516287e-08,
+      "9": 6.284465411895359e-09,
+      "10": 7.855581764869199e-10,
+      "11": 9.819477206086498e-11,
+      "12": 1.2274346507608123e-11
+    }
+  },
+  "step": {
+    "main": {
+      "mcons": 0.0,
+      "econs": 0.0,
+      "epot": -1.74e-08,
+      "ekin": 1.13e-08,
+      "eint": 4.58e-12
+    },
+    "final_grids": {
+      "8": 2097152,
+      "9": 41044,
+      "10": 190912,
+      "11": 1091648,
+      "12": 7204035
+    },
+    "final_a": 0.01108,
+    "fine_clock_records": 9,
+    "l13_grids": 0,
+    "nan_checks": 18
+  },
+  "density": {
+    "levels": [
+      {
+        "level": 8,
+        "full_min_delta": -0.31976601481437683,
+        "reader_min_delta": -0.31976602274516763,
+        "marked_nonpositive": 0,
+        "full_nonpositive": 0,
+        "active_nonpositive": 0,
+        "leaf_nonpositive": 0,
+        "leaves": 16736572,
+        "leaf_positive_below_floor": 0,
+        "leaf_added_mass_msun": 0.0
+      },
+      {
+        "level": 9,
+        "full_min_delta": -0.32708922028541565,
+        "reader_min_delta": -0.2933256746886861,
+        "marked_nonpositive": 0,
+        "full_nonpositive": 0,
+        "active_nonpositive": 0,
+        "leaf_nonpositive": 0,
+        "leaves": 136722,
+        "leaf_positive_below_floor": 0,
+        "leaf_added_mass_msun": 0.0
+      },
+      {
+        "level": 10,
+        "full_min_delta": -0.3947431147098541,
+        "reader_min_delta": -0.35220254366444304,
+        "marked_nonpositive": 0,
+        "full_nonpositive": 0,
+        "active_nonpositive": 0,
+        "leaf_nonpositive": 0,
+        "leaves": 432708,
+        "leaf_positive_below_floor": 0,
+        "leaf_added_mass_msun": 0.0
+      },
+      {
+        "level": 11,
+        "full_min_delta": -0.47870680689811707,
+        "reader_min_delta": -0.47870681470951737,
+        "marked_nonpositive": 0,
+        "full_nonpositive": 0,
+        "active_nonpositive": 0,
+        "leaf_nonpositive": 0,
+        "leaves": 1504232,
+        "leaf_positive_below_floor": 0,
+        "leaf_added_mass_msun": 0.0
+      },
+      {
+        "level": 12,
+        "full_min_delta": -0.613503098487854,
+        "reader_min_delta": -0.6135031039176707,
+        "marked_nonpositive": 0,
+        "full_nonpositive": 0,
+        "active_nonpositive": 0,
+        "leaf_nonpositive": 0,
+        "leaves": 56748992,
+        "leaf_positive_below_floor": 0,
+        "leaf_added_mass_msun": 0.0
+      }
+    ],
+    "scope": "Final initialization pass. Marked, active and leaf sets differ. Extrema cannot establish spatial registration or evolved halo membership."
+  },
+  "phase": [
+    75559226,
+    81135310258424039,
+    81126726038692316
+  ],
+  "thermal": {
+    "budget": {
+      "calls": [
+        {
+          "level": 12,
+          "step": 0,
+          "leaf_updates": 56748992,
+          "heating_rhs_cells": 56748992,
+          "cooling_rhs_cells": 0,
+          "nonfinite_cells": 0,
+          "aexp": 0.010126216166468818,
+          "time_code": -31.356307334879986,
+          "heating_rhs_code": 1.6667604550863844e-17,
+          "cooling_rhs_code": 0.0,
+          "committed_energy_code": 1.6667604550864023e-17,
+          "energy_unit_erg": 2.4463810709502654e+69
+        },
+        {
+          "level": 12,
+          "step": 0,
+          "leaf_updates": 56748992,
+          "heating_rhs_cells": 56748992,
+          "cooling_rhs_cells": 0,
+          "nonfinite_cells": 0,
+          "aexp": 0.01025480652134106,
+          "time_code": -31.133589872068534,
+          "heating_rhs_code": 1.8192460293641874e-17,
+          "cooling_rhs_code": 0.0,
+          "committed_energy_code": 1.8192460293641658e-17,
+          "energy_unit_erg": 2.385412848501636e+69
+        },
+        {
+          "level": 11,
+          "step": 0,
+          "leaf_updates": 1504232,
+          "heating_rhs_cells": 1504232,
+          "cooling_rhs_cells": 0,
+          "nonfinite_cells": 0,
+          "aexp": 0.01025480652134106,
+          "time_code": -31.133589872068534,
+          "heating_rhs_code": 7.584813140789942e-18,
+          "cooling_rhs_code": 0.0,
+          "committed_energy_code": 7.584813140789927e-18,
+          "energy_unit_erg": 2.385412848501636e+69
+        },
+        {
+          "level": 12,
+          "step": 0,
+          "leaf_updates": 57608216,
+          "heating_rhs_cells": 57608216,
+          "cooling_rhs_cells": 0,
+          "nonfinite_cells": 0,
+          "aexp": 0.010385841413313364,
+          "time_code": -30.91087240925708,
+          "heating_rhs_code": 2.0143514928788165e-17,
+          "cooling_rhs_code": 0.0,
+          "committed_energy_code": 2.0143514928788073e-17,
+          "energy_unit_erg": 2.325600554187187e+69
+        },
+        {
+          "level": 12,
+          "step": 0,
+          "leaf_updates": 57608216,
+          "heating_rhs_cells": 57608216,
+          "cooling_rhs_cells": 0,
+          "nonfinite_cells": 0,
+          "aexp": 0.010519401573240413,
+          "time_code": -30.68815494644563,
+          "heating_rhs_code": 2.1948243212084414e-17,
+          "cooling_rhs_code": 0.0,
+          "committed_energy_code": 2.194824321208463e-17,
+          "energy_unit_erg": 2.2669212164546013e+69
+        },
+        {
+          "level": 11,
+          "step": 0,
+          "leaf_updates": 1396829,
+          "heating_rhs_cells": 1396829,
+          "cooling_rhs_cells": 0,
+          "nonfinite_cells": 0,
+          "aexp": 0.010519401573240413,
+          "time_code": -30.68815494644563,
+          "heating_rhs_code": 8.347877887444946e-18,
+          "cooling_rhs_code": 0.0,
+          "committed_energy_code": 8.347877887444981e-18,
+          "energy_unit_erg": 2.2669212164546013e+69
+        },
+        {
+          "level": 10,
+          "step": 0,
+          "leaf_updates": 432708,
+          "heating_rhs_cells": 432708,
+          "cooling_rhs_cells": 0,
+          "nonfinite_cells": 0,
+          "aexp": 0.010519401573240413,
+          "time_code": -30.68815494644563,
+          "heating_rhs_code": 4.028453724376218e-17,
+          "cooling_rhs_code": 0.0,
+          "committed_energy_code": 4.0284537243762196e-17,
+          "energy_unit_erg": 2.2669212164546013e+69
+        },
+        {
+          "level": 12,
+          "step": 0,
+          "leaf_updates": 57616392,
+          "heating_rhs_cells": 57616392,
+          "cooling_rhs_cells": 0,
+          "nonfinite_cells": 0,
+          "aexp": 0.010655598557178462,
+          "time_code": -30.465437483634176,
+          "heating_rhs_code": 2.390141055576234e-17,
+          "cooling_rhs_code": 0.0,
+          "committed_energy_code": 2.390141055576254e-17,
+          "energy_unit_erg": 2.209341219396573e+69
+        },
+        {
+          "level": 12,
+          "step": 0,
+          "leaf_updates": 57616392,
+          "heating_rhs_cells": 57616392,
+          "cooling_rhs_cells": 0,
+          "nonfinite_cells": 0,
+          "aexp": 0.010794442499184534,
+          "time_code": -30.242720020822723,
+          "heating_rhs_code": 2.600814498231707e-17,
+          "cooling_rhs_code": 0.0,
+          "committed_energy_code": 2.6008144982316685e-17,
+          "energy_unit_erg": 2.1528712666884464e+69
+        },
+        {
+          "level": 11,
+          "step": 0,
+          "leaf_updates": 1528183,
+          "heating_rhs_cells": 1528183,
+          "cooling_rhs_cells": 0,
+          "nonfinite_cells": 0,
+          "aexp": 0.010794442499184534,
+          "time_code": -30.242720020822723,
+          "heating_rhs_code": 1.081779746240604e-17,
+          "cooling_rhs_code": 0.0,
+          "committed_energy_code": 1.0817797462405914e-17,
+          "energy_unit_erg": 2.1528712666884464e+69
+        },
+        {
+          "level": 12,
+          "step": 0,
+          "leaf_updates": 57624728,
+          "heating_rhs_cells": 57624728,
+          "cooling_rhs_cells": 0,
+          "nonfinite_cells": 0,
+          "aexp": 0.010936006171525944,
+          "time_code": -30.02000255801127,
+          "heating_rhs_code": 2.828858291028802e-17,
+          "cooling_rhs_code": 0.0,
+          "committed_energy_code": 2.828858291028768e-17,
+          "energy_unit_erg": 2.0974953304631708e+69
+        },
+        {
+          "level": 12,
+          "step": 0,
+          "leaf_updates": 57624728,
+          "heating_rhs_cells": 57624728,
+          "cooling_rhs_cells": 0,
+          "nonfinite_cells": 0,
+          "aexp": 0.01108036453450181,
+          "time_code": -29.79728509519982,
+          "heating_rhs_code": 3.0749473159832366e-17,
+          "cooling_rhs_code": 0.0,
+          "committed_energy_code": 3.074947315983255e-17,
+          "energy_unit_erg": 2.043197736787964e+69
+        },
+        {
+          "level": 11,
+          "step": 0,
+          "leaf_updates": 1527141,
+          "heating_rhs_cells": 1527141,
+          "cooling_rhs_cells": 0,
+          "nonfinite_cells": 0,
+          "aexp": 0.01108036453450181,
+          "time_code": -29.79728509519982,
+          "heating_rhs_code": 1.276815720370117e-17,
+          "cooling_rhs_code": 0.0,
+          "committed_energy_code": 1.2768157203701186e-17,
+          "energy_unit_erg": 2.043197736787964e+69
+        },
+        {
+          "level": 10,
+          "step": 0,
+          "leaf_updates": 416161,
+          "heating_rhs_cells": 416161,
+          "cooling_rhs_cells": 0,
+          "nonfinite_cells": 0,
+          "aexp": 0.01108036453450181,
+          "time_code": -29.79728509519982,
+          "heating_rhs_code": 5.40424020281479e-17,
+          "cooling_rhs_code": 0.0,
+          "committed_energy_code": 5.4042402028147876e-17,
+          "energy_unit_erg": 2.043197736787964e+69
+        },
+        {
+          "level": 9,
+          "step": 0,
+          "leaf_updates": 136722,
+          "heating_rhs_cells": 136722,
+          "cooling_rhs_cells": 0,
+          "nonfinite_cells": 0,
+          "aexp": 0.01108036453450181,
+          "time_code": -29.79728509519982,
+          "heating_rhs_code": 2.6877658705027146e-16,
+          "cooling_rhs_code": 0.0,
+          "committed_energy_code": 2.687765870502715e-16,
+          "energy_unit_erg": 2.043197736787964e+69
+        },
+        {
+          "level": 8,
+          "step": 0,
+          "leaf_updates": 16736572,
+          "heating_rhs_cells": 16694715,
+          "cooling_rhs_cells": 41857,
+          "nonfinite_cells": 0,
+          "aexp": 0.01108036453450181,
+          "time_code": -29.79728509519982,
+          "heating_rhs_code": 2.5514279056071837e-13,
+          "cooling_rhs_code": 2.2028677001194894e-16,
+          "committed_energy_code": 2.549225038845781e-13,
+          "energy_unit_erg": 2.043197736787964e+69
+        }
+      ],
+      "leaf_updates": 482875204,
+      "nonfinite_updates": 0,
+      "heating_rhs_erg": 5.2255620475150445e+56,
+      "cooling_rhs_erg": 4.500894299327448e+53,
+      "committed_energy_erg": 5.221061155133701e+56
+    },
+    "coarse_table_updates": 1,
+    "initial_T_over_mu_K": 132.699283580732
+  },
+  "inventory": {
+    "ancestry": {
+      "unique_slots": 75559226,
+      "active_revisits": 173769050,
+      "reception_gaps": 9794,
+      "by_level_own_active_remote": {
+        "13": [
+          0,
+          0,
+          0
+        ],
+        "12": [
+          56853679,
+          0,
+          0
+        ],
+        "11": [
+          1399405,
+          56853559,
+          120
+        ],
+        "10": [
+          418997,
+          58252633,
+          451
+        ],
+        "9": [
+          148617,
+          58662858,
+          9223
+        ],
+        "8": [
+          16738528,
+          0,
+          0
+        ]
+      }
+    },
+    "lowz_check": null,
+    "element_fractions_slots_7_to_17": [
+      0.7599999904633222,
+      0.23999999463558475,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "primordial_checked": true,
+    "step": 0.0,
+    "aexp": 0.01108036453450181,
+    "gas_mass_code": 0.156513330720845,
+    "leaf_count": 76441324,
+    "dm_count": 75559226,
+    "dm_mass_code": 0.843486669364938,
+    "dm_mass_relative_error": 1.0167178210451766e-10,
+    "mask_mass_code": 0.0001240938668374618,
+    "metal_fraction": 1.0000000000000032e-50,
+    "total_energy_before_code": 1.620385318453031e-09,
+    "total_energy_after_code": 1.620640240956922e-09,
+    "base_cooling_total_energy_change_code": 2.5492250389088364e-13
+  },
+  "gas_mass_check": {
+    "initial": {
+      "replaced_volume_fraction": 0.0024225711822509766,
+      "cosmic_baryon_fraction": 0.15651333072082074,
+      "relative_to_cosmic_minus_one": [
+        -0.0018454827974203416,
+        0.0017540013504229932
+      ],
+      "gas_mass_code": [
+        0.1562244880614085,
+        0.15678785531426426
+      ]
+    },
+    "at_base_cooling_code": 0.156513330720845,
+    "within_initial_interval": true,
+    "minimum_absolute_change_code": 0.0,
+    "total_gas_plus_cdm_code": 1.000000000085783
+  },
+  "live_leaves_at_base_cooling": {
+    "8": 16736572,
+    "9": 136722,
+    "10": 416161,
+    "11": 1527141,
+    "12": 57624728
+  },
+  "base_energy": {
+    "global_change_erg": 5.208570830061744e+56,
+    "accepted_erg": 5.208570829932909e+56,
+    "residual_erg": 1.2883456086335588e+46,
+    "roundoff_allowance_erg": 1.1239872259749656e+53,
+    "accepted_exceeds_allowance": true
+  },
+  "clocks": {
+    "duration_bounds": {
+      "endpoint_duration_Myr": {
+        "12": [
+          2.8968525425764535,
+          2.9036248308735875
+        ],
+        "11": [
+          2.9324355686532373,
+          2.93925740424833
+        ],
+        "10": [
+          3.0095026608158397,
+          3.016431405326868
+        ],
+        "9": [
+          3.165518261352103,
+          3.1726616687056524
+        ],
+        "8": [
+          3.165518261352103,
+          3.1726616687056524
+        ]
+      },
+      "friedmann": {
+        "code_duration": [
+          1.7815999999999974,
+          1.781800000000004
+        ],
+        "end_aexp": [
+          0.011080238538292651,
+          0.011080381938802498
+        ],
+        "proper_time_Myr": [
+          2.862758208615429,
+          2.863117828053919
+        ],
+        "end_overlaps_printed_aexp": true,
+        "endpoint_over_proper_minus_one": {
+          "12": [
+            0.01178251002874875,
+            0.014275261576465414
+          ],
+          "11": [
+            0.024210579082745598,
+            0.026722199381937983
+          ],
+          "10": [
+            0.05112777103603161,
+            0.05368011739481249
+          ],
+          "9": [
+            0.10561927641787894,
+            0.10825345261698094
+          ],
+          "8": [
+            0.10561927641787894,
+            0.10825345261698094
+          ]
+        },
+        "trial_trapezoid_over_proper_minus_one": {
+          "12": [
+            -0.0010374431972319798,
+            0.0014357633797146274
+          ],
+          "11": [
+            -0.0014293273692155273,
+            0.0010432029884366312
+          ],
+          "10": [
+            -0.00015204186789097296,
+            0.0023221246078100055
+          ],
+          "9": [
+            0.0030596506100339926,
+            0.005537467042975974
+          ],
+          "8": [
+            0.0030596506100339926,
+            0.005537467042975974
+          ]
+        }
+      },
+      "base_over_finest_minus_one": [
+        0.09019534055979328,
+        0.09520992942357176
+      ]
+    },
+    "fine_intervals": 8,
+    "checked_calls": 16,
+    "final_aexp": 0.01108036453450181,
+    "max_abs_relative_unit_error": 4.9449690231462284e-08
+  },
+  "proper_time": {
+    "mode": "integrated",
+    "checked_calls": 16,
+    "integrated_Myr": 2.8630227009588687,
+    "duration_ratios": [
+      0.9875507789775901,
+      0.9874713722843466,
+      0.9752053035893713,
+      0.9873955081627759,
+      0.9873193850990704,
+      0.9749005106376011,
+      0.9508320121694872,
+      0.9872336712584798,
+      0.9871495724501141,
+      0.9745749562531753,
+      0.9870667064437475,
+      0.9869843831124936,
+      0.9742495099096811,
+      0.9495883903234447,
+      0.9032911806830428,
+      0.9032911806830428
+    ],
+    "endpoint_Myr": {
+      "8": 3.1695457258798134,
+      "9": 3.1695457258798134,
+      "10": 3.013143775602654,
+      "11": 2.9373012644933985,
+      "12": 2.899966922724851
+    },
+    "integrated_over_proper_minus_one": [
+      4.239034649744511e-06,
+      5.581013285516079e-06
+    ]
+  },
+  "adiabatic_step": {
+    "main": {
+      "mcons": 0.0,
+      "econs": 0.0,
+      "epot": -1.74e-08,
+      "ekin": 1.13e-08,
+      "eint": 4.42e-12
+    },
+    "final_grids": {
+      "8": 2097152,
+      "9": 41044,
+      "10": 190912,
+      "11": 1091648,
+      "12": 7204035
+    },
+    "final_a": 0.01108,
+    "fine_clock_records": 9,
+    "l13_grids": 0,
+    "nan_checks": 18
+  },
+  "replay": {
+    "job": 1751862,
+    "log_sha256": "d63107c07004a8c8847e859535d1123a1ec6966ec40d7b6ff6fd599eba199f28",
+    "matched": [
+      "step",
+      "force_visits",
+      "clocks",
+      "inventories"
+    ]
+  }
+}

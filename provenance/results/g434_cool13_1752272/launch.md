@@ -13,3 +13,18 @@ The first coarse update uses nstepmax=0, noutput=1, aout=1.1,
 tout=1e100 and foutput=fbackup=1000000000. No snapshots or backups
 are scheduled, for zero dump bytes. Free space was 192366451359744
 bytes. This record establishes launch only.
+
+## Completed in 22 min 13 s
+
+Both manifests passed after the run. No snapshot or backup directories
+were present. Before and after cooling, the census found 75,559,226
+unique particle slots across ranks and 173,769,050 local ancestor
+revisits. MPI reception regions account for all 9,794 missing visits
+in the earlier level-weighted estimate of 173,778,844. The gaps were
+9,223 at L9, 451 at L10 and 120 at L11. Every rank passed the pointer,
+ownership and per-level move checks. The step, force visit counts,
+clocks and both inventories reproduced job 1751862.
+
+This resolves the local traversal accounting discrepancy for this first
+coarse update. It does not prove global ID uniqueness, convergence of
+the acceleration or L13 accuracy. No L13 grids were populated.
