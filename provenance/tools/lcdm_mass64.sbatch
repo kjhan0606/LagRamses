@@ -15,7 +15,7 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=${1:?full commit}
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/lcdm_mass64.sbatch")
-root=$base/runs/lcdm_grid64_inventory_1759251
+root=$base/runs/lcdm_grid64_inventory_1759262
 built=$base/builds/paired_grid64_1758659
 prior=$base/runs/paired_grid64_from_1758659
 check() {

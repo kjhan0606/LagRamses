@@ -16,16 +16,24 @@ replace("  logical,allocatable::seen(:)", """  logical,allocatable::seen(:)
   integer,allocatable :: seen_level(:)
   integer :: inv_n_coarse,inv_n_fine,inv_n_fine_list
   real(dp) :: inv_m_coarse,inv_m_fine
+  integer :: stale_entries
   real(16) :: wide_sum""")
 replace("     allocate(seen(size(idp)));seen=.false.", """     allocate(seen(size(idp)));seen=.false.
      if(ncpu/=1.or.levelmin/=6.or.nlevelmax/=7)error stop 61
+     stale_entries=0
      allocate(seen_level(size(idp)));seen_level=0
      inv_n_coarse=0;inv_n_fine=0;inv_n_fine_list=0;wide_sum=0.0_16
      inv_m_coarse=(1d0-omega_b/omega_m)*0.5d0**18
      inv_m_fine=inv_m_coarse/8d0""")
 replace("           if(seen(part))then", """           if(lev==7)inv_n_fine_list=inv_n_fine_list+1
            if(seen(part))then
-              if(lev/=7.or.seen_level(part)/=6)error stop 62
+              ! The parent list is authoritative after merge. make_tree_fine
+              ! can relink nextp before the old child pointers are cleared.
+              if(lev/=7)error stop 62
+              if(seen_level(part)/=6)then
+                 if(label/='paired_begin'.or.nstep_coarse==0)error stop 68
+                 stale_entries=stale_entries+1
+              endif
               seen_level(part)=7""")
 replace("              seen(part)=.true.", """              seen(part)=.true.
               seen_level(part)=lev""")
@@ -46,8 +54,9 @@ replace("  if(allocated(seen))deallocate(seen)", """  if(allocated(seen_level))t
      else
         if(local(nvar+9)/=dble(inv_n_fine_list))error stop 67
      endif
-     write(*,'(A,1X,A,5(1X,I0),2(1X,ES26.17E3))')'RAR_CDM_EXACT_V1',trim(label), &
-          nstep_coarse,inv_n_coarse,inv_n_fine,inv_n_fine_list,int(local(nvar+9)),real(wide_sum,dp),local(nvar+3)
+     write(*,'(A,1X,A,6(1X,I0),2(1X,ES26.17E3))')'RAR_CDM_EXACT_V1',trim(label), &
+          nstep_coarse,inv_n_coarse,inv_n_fine,inv_n_fine_list,int(local(nvar+9)),stale_entries, &
+          real(wide_sum,dp),local(nvar+3)
      deallocate(seen_level)
   endif
   if(allocated(seen))deallocate(seen)""")
