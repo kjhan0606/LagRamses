@@ -58,7 +58,8 @@ def replace(a,b):
 replace('levelmin/=5.or.nlevelmax/=6','levelmin<4.or.levelmin>5.or.nlevelmax/=levelmin+1')
 replace('       do lev=5,6','       do lev=levelmin,nlevelmax')
 replace('real(key,dp),cell(1),therm','real(key,dp),cell(1),therm,cell(2:4)')
-replace('     call force_fine(ilevel,icount)\n',"""     call force_fine(ilevel,icount)
+replace('\n     call force_fine(ilevel,icount)\n',"""
+     call force_fine(ilevel,icount)
      block
        integer :: ig,g,j,id
        if(gravity_type/=1.or.any(gravity_params(1:3)/=0d0).or.pic.or.use_mond)error stop 'shear guard'
