@@ -68,6 +68,39 @@ def coarse_sensitivity(report, used, q, controls, cov, operator, baseline):
                 expanded=expanded)
 
 
+def shape_partition(labels, chol, bends, q, controls, cov):
+    """Remove one constant per tracer, then split the shape at fixed model pairs."""
+    labels = np.asarray(labels)
+    groups = list(dict.fromkeys(labels.tolist()))
+    nuisance = np.column_stack([labels == key for key in groups]).astype(float)
+    # After whitening, offsets span L^-1 N and bend rows span W L.
+    axes = np.linalg.qr(np.linalg.solve(chol, nuisance), mode="reduced")[0]
+    basis = np.column_stack((axes, (bends @ chol).T))
+    np.testing.assert_allclose(basis.T @ basis, np.eye(basis.shape[1]), atol=1.e-9, rtol=0.)
+    rest = np.linalg.qr(basis, mode="complete")[0][:, basis.shape[1]:]
+    other = np.linalg.solve(chol.T, rest).T
+    shape = np.vstack((bends, other))
+    np.testing.assert_allclose(shape @ nuisance, 0., atol=1.e-10*np.linalg.norm(shape), rtol=0.)
+    results = dict(tracer_order=groups, shape=separation(shape,q,controls,cov),
+                   outside_bends=separation(other,q,controls,cov))
+    gap = q[:,None]-controls
+    def power(matrix):
+        return np.sum((gap @ matrix.T)**2,axis=-1)
+    bend2, other2 = power(bends), power(other)
+    shape2 = bend2+other2
+    offset2 = power(np.linalg.solve(chol.T, axes).T)
+    total = power(np.linalg.solve(chol, np.eye(len(chol))))
+    np.testing.assert_allclose(shape2+offset2,total,rtol=1.e-9,atol=1.e-16)
+    np.testing.assert_allclose(shape2,np.square(results["shape"]["model_distances"]),rtol=1.e-9,atol=1.e-16)
+    # Suppress ratios when a pure calibration shift leaves only roundoff.
+    resolved = shape2 > 1.e-20*np.maximum(1.,total)
+    fraction = np.divide(bend2,shape2,out=np.zeros_like(shape2),where=resolved)
+    results["same_pair_squared"] = dict(offsets=offset2.tolist(),shape=shape2.tolist(),
+                                        bends=bend2.tolist(),outside_bends=other2.tolist(),
+                                        bend_share=np.where(resolved,fraction,None).tolist())
+    return results, shape, other
+
+
 def forecast(report, noise, tolerance_dex, *, pilot=None):
     pairs = paired_features(report, tolerance_dex, pilot=pilot)
     radius = np.asarray(report["cases"]["base"]["radii_kpc"])
@@ -130,8 +163,15 @@ def forecast(report, noise, tolerance_dex, *, pilot=None):
         identity = np.eye(len(chol))
         for label, operator in (("full",identity),("free_scale",np.diff(identity,axis=0))):
             result[label] = separation(shape_coordinates(operator,chol), q, controls, cov)
-        for larger,smaller in (("full","free_scale"),("free_scale","balanced_pairs")):
-            hi,lo = result[larger],result[smaller]
+        labels = np.asarray(pilot["tracers"])[used]
+        partition, shape, other = shape_partition(labels,chol,u,q,controls,cov)
+        result["tracer_profile"] = partition
+        for name,op in (("shape",shape),("outside_bends",other)):
+            partition[name+"_coarse_cdm"] = coarse_sensitivity(report,used,q,controls,cov,op,partition[name])
+        for hi,lo in ((result["full"],result["free_scale"]),
+                      (result["free_scale"],partition["shape"]),
+                      (partition["shape"],result["balanced_pairs"]),
+                      (partition["shape"],partition["outside_bends"])):
             if (np.any(np.array(lo["model_distances"]) > np.array(hi["model_distances"])+1.e-8)
                     or lo["worst_linear_gap_lower"] > hi["worst_linear_gap_upper"]+1.e-8):
                 raise ArithmeticError("Inconsistent nested shape distances")

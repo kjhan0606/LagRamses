@@ -2158,3 +2158,36 @@ beam and slab labels to detect a displaced or reversed feature.
 Native support, particle count and radial force convergence still need
 separate checks. Gas traces the CDM calculation only. No independent
 QUMOND hydrodynamic velocity field follows from the projection.
+
+### Separating tracer calibration from zoom profile shape
+
+With --pilot-tracers, the [power analysis](tools/rar_zoom_pair_power.py)
+also reports tracer_profile on the same union of supported rings.
+Pair selection excludes mixed tracers within a contrast. Separate
+contrasts can still sample different tracers. A relative speed calibration
+between HI and H-alpha then survives one common normalization. Compare
+free_scale to tracer_profile.shape to check sensitivity to one free
+multiplicative speed factor per tracer and reduction label. Fix labels
+before reading the velocities. A single label reproduces free_scale.
+
+Write the covariance as L L^T. In whitened log acceleration coordinates,
+remove the span of L^-1 N, where N has one indicator column per retained
+label. Every balanced row W obeys W N = 0. The rows of W L therefore
+remain after the removal. Construct an orthonormal basis for the remaining
+space outside the offsets and bends. Report the common linear statistic
+for that space as outside_bends. Keep the same covariance and analyze the
+same rings after removing coarse CDM contributions when available.
+
+The same_pair_squared arrays use qumond_order for rows and control_order
+for columns. At every pair, offsets plus shape gives the full squared
+distance. The bend and outside_bends contributions sum to shape. A null
+bend_share indicates unresolved shape after removing calibration. Avoid
+dividing separately optimized worst-case gaps. Distinct model pairs can
+set the two minima. The controls describe force reconstructions of a
+single snapshot and do not increase the galaxy count. The complement
+can contain both smooth and localized differences. The calculation
+assumes fixed log offsets and cannot remove a radial warp.
+
+[Synthetic checks](../tests/test_zoom_tracer_shape.py) cover opposite
+tracer offsets, a correlated covariance checked by independent generalized
+least squares, coarse CDM exclusion and an unused ring between tracers.
