@@ -98,6 +98,10 @@ def summarize(root):
     q,n = states["qumond"],states["newtonian"]
     np.testing.assert_array_equal(q[0][:,:7],n[0][:,:7])
     np.testing.assert_array_equal(result["qumond"]["gas_step"]["a"],result["newtonian"]["gas_step"]["a"])
+    from paired_initial_force import compare
+    epoch = result["lcdm"]["records"][0]["a"]
+    np.testing.assert_allclose(epoch,result["qumond"]["gas_step"]["a"][0],rtol=1.e-12,atol=0)
+    result["initial_force"] = compare(root/"lcdm/run",states,epoch)
     volume = q[0][:,5]**3
     gap = {}
     for key,value in ends["qumond"].items():

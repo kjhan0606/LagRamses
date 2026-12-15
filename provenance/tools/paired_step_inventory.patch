@@ -4,7 +4,33 @@
    pt_mktree = pt_mktree + dble(pt_t2-pt_t1)/dble(pt_rate)
 +  if(ilevel==levelmin)call diag_rar_global_inventory('paired_begin')
    if(ilevel==levelmin) call diag_check_nan('post_maketree')
-@@ -1247,2 +1248,3 @@
+@@ -659,2 +660,25 @@
+      call force_fine(ilevel,icount)
++     if(pic.and.nstep_coarse==0)then
++        block
++          integer :: u,ig,g,j,idx,axis,xyz(3)
++          character(len=40) :: filename
++          real(dp) :: sl,st,sd,sv,snh,st2
++          if(ncpu/=1.or.use_mond.or.gravity_type/=0)error stop 'unexpected paired_force configuration'
++          write(filename,'("paired_force_",i0,".tsv")') ilevel
++          open(newunit=u,file=trim(filename),status='new',action='write')
++          call units(sl,st,sd,sv,snh,st2)
++          write(u,'(A,2(1X,ES25.16E3))') '#',aexp,sl/st**2/100d0
++          do ig=1,active(ilevel)%ngrid
++             g=active(ilevel)%igrid(ig)
++             do j=1,8
++                idx=ICELL_OF(g,j)
++                do axis=1,3
++                   xyz(axis)=nint(xg(g,axis)*2**ilevel)-1+ibits(j-1,axis-1,1)
++                enddo
++                write(u,'(4(I0,1X),4(ES25.16E3,1X))') xyz,merge(1,0,son(idx)==0),phi(idx),f(idx,1:3)
++             enddo
++          enddo
++          close(u)
++        end block
++     endif
+      call qumond_history_capture(1,ilevel)
+@@ -1247,2 +1271,3 @@
    if(qh_regrid.and.ilevel==levelmin)call qumond_regrid_endpoint()
 +  if(ilevel==levelmin)call diag_rar_global_inventory('paired_end')
    if(qh_stellar_sources.and.ilevel==levelmin)call qumond_stellar_endpoint()

@@ -106,3 +106,29 @@ LCDM inventory has its own epoch and is excluded from that difference.
 No stellar sources, cooling or feedback enter this diagnostic. A pass
 does not establish a common final epoch across all three branches or
 validate galaxy formation.
+
+### Common initial acceleration sample
+
+The isolated first-step patch writes paired_force_4.tsv and
+paired_force_5.tsv during the first native LCDM solve, immediately
+after force_fine and before velocity synchronization. Each header
+stores a and the acceleration unit in m/s² from units(). Each row
+contains the zero-based xyz index, leaf flag, potential and signed
+xyz acceleration. The reader checks the epoch and unit against the
+gas-only initial exports and the solver's 3.08e24 cm per Mpc constant.
+
+Compare the negative fourth-order potential gradient with the native
+force on all 4096 periodic base cells and the 64 fine cells with
+complete five-point stencils. The 448 boundary cells require coarse
+interpolation and have no independent stencil check. The test checks
+the gradient of the exported potential only. It cannot validate the
+potential or establish AMR convergence.
+
+Match the 4544 leaves by level and physical centre, excluding covered
+base cells. Report volume-weighted RMS accelerations and vector gaps
+in m/s², RMS ratios and normalized vector inner products. Report
+base leaves, fine interior and fine boundary separately. This initial
+comparison uses z=49 GR seeds. The QUMOND to LCDM ratio includes
+different source fields, background parameters and numerical methods.
+The gas-only Newtonian pair isolates the change of force law under
+the prescribed common inputs. No galaxy rotation curve is inferred.
