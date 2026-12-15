@@ -1,0 +1,5 @@
+adiabatic initialization only, z=99, two serial cases
+noutput=1 aout=1.1 tout=1d100 foutput=fbackup=1000000000 nstepmax=0
+expected dumps and backups=0 free_bytes=194651172634624
+/gpfs/kjhan/RAR_QUMOND/runs/g434_start13_1751233/fixed/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_start13_1751233/adaptive/effective.nml

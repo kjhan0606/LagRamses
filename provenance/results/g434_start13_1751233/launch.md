@@ -20,3 +20,13 @@ The preceding job 1751229 stopped in OPEN on unit 34 (exit 43).
 Both decks now give an explicit absent filename for the unused legacy
 table. The executable passed command and link parity against the z99
 reader. This record covers launch only.
+
+## Fixed IC support
+
+The fixed run passed the first-step checks at a = 0.01108. The reader
+counted 75,559,226 CDM particles including 56,748,992 from L12 across
+the entire box. Neither count measures the population inside the final
+halo. The solver reported nine fine clocks, one coarse update, no L13
+grids and 18 clean NaN checks. The cooling and feedback modules stayed
+off. The archived fixed/run.log.gz expands to the original log.
+The adaptive branch requires a separate phase and density comparison.
