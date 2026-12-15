@@ -158,12 +158,60 @@ def projected_profiles(report, r, *, dense=False):
     return out
 
 
+LABELS = ("inner_up", "inner_down", "outer_up", "outer_down")
+
+
+def bend_labels(lower, upper):
+    # Signs of inner+outer and inner-outer identify the larger absolute residual.
+    # The four cones meet at ties. Never resolve a tie by row ordering.
+    result = []
+    for lo, hi in zip(lower, upper, strict=True):
+        plus, minus = np.where(lo > 1e-12, 1, np.where(hi < -1e-12, -1, 0))
+        result.append({(1,1):LABELS[0], (-1,-1):LABELS[1],
+                       (1,-1):LABELS[2], (-1,1):LABELS[3]}.get((plus,minus)))
+    return result
+
+
+def signed_location(inner, outer):
+    """Unscaled pilot chords and exact fractional speed distance to a tie."""
+    tests = np.array([[inner+outer, inner-outer]])
+    label = bend_labels(tests,tests)[0]
+    margin = float(np.min(abs(tests)))
+    return dict(inner_outer_dex=[float(inner),float(outer)], dominant=label,
+                fractional_speed_to_tie=float(np.tanh(np.log(10)*margin/8)) if label else 0.)
+
+
+def stable_locations(projections):
+    """Require agreement across all grids and supplied angular samplings at each stage."""
+    samples = []
+    for key in CASES:
+        case = projections[key]
+        samples.append(case["stages"])
+        if "all_angles" in case:
+            samples.append(case["all_angles"]["stages"])
+    if len(samples) not in (len(CASES),2*len(CASES)) or any(set(s)!=set(samples[0]) for s in samples):
+        raise ValueError("Incomplete projection comparison")
+    result = {}
+    for stage in samples[0]:
+        result[stage] = {}
+        for model in ("qumond","halo","native","gas"):
+            items = [s[stage]["locations"].get(model) for s in samples]
+            resolved = [item for item in items if item and item["dominant"]]
+            common = len(resolved)==len(samples) and len({item["dominant"] for item in resolved})==1
+            result[stage][model] = dict(
+                dominant=resolved[0]["dominant"] if common else None,
+                minimum_fractional_speed_to_tie=min(item["fractional_speed_to_tie"] for item in resolved)
+                if common else None, resolved=len(resolved), total=len(samples))
+    return result
+
+
 def projected_bends(r,idx,row,series):
     """Use squared deprojected cosine amplitudes on fixed, baryon-selected rings."""
     w = design(r[idx],[row],balance=True)[0]
+    raw = design(r[idx],[row])[0]
     stages = {}
     for stage,speeds in series.items():
-        bends, rejected = {}, {}
+        bends, rejected, locations = {}, {}, {}
         for model in ("qumond","halo","native","gas"):
             samples = [speeds[model][i] for i in idx]
             if None in samples:
@@ -175,10 +223,12 @@ def projected_bends(r,idx,row,series):
             if not (np.all(v>0) or (model=="gas" and np.all(v<0))):
                 rejected[model] = "zero_or_inconsistent_rotation"
                 continue
-            bends[model] = float(w @ (2*np.log10(abs(v))-np.log10(r[idx])))
+            logs = 2*np.log10(abs(v))-np.log10(r[idx])
+            bends[model] = float(w @ logs)
+            locations[model] = signed_location(-raw[:3]@logs[:3],raw[3:]@logs[3:])
         gaps = {f"{a}_minus_{b}": bends[a]-bends[b] if a in bends and b in bends else None
                 for a,b in (("qumond","halo"),("halo","native"),("gas","native"),("qumond","gas"))}
-        stages[stage] = dict(bends_dex=bends,rejected=rejected,gaps_dex=gaps)
+        stages[stage] = dict(bends_dex=bends,rejected=rejected,gaps_dex=gaps,locations=locations)
     shifts = {}
     for label,a,b in (("beam","beam","point"),("thickness","slab","beam")):
         if a in stages:
@@ -313,6 +363,7 @@ def paired_features(report, tolerance_dex, *, pilot=None):
                 values[key] = dict(center_outer_minus_inner_dex=center,
                                    center_excess_outer_minus_inner_m_s2=excess,
                                    inner_dex=inner, outer_dex=outer,
+                                   locations={m:signed_location(inner[m],outer[m]) for m in inner},
                                    outer_minus_inner_dex=delta, qumond_minus_control_dex=difference)
             row.update(status="measured", contrasts=values, min_abs_gap_dex=min(map(abs, gaps)),
                        same_nonzero_gap_sign=min(gaps)>1.e-13 or max(gaps)<-1.e-13)
@@ -335,6 +386,7 @@ def paired_features(report, tolerance_dex, *, pilot=None):
                             for k,v in details["gaps_dex"].items()}
                     comparison["all_minus_octants_dex"] = changes
                     comparison["angular_sign_reversal"] = flips
+                row["stable_projected_locations"] = stable_locations(row["balanced_projection"])
             if gas is not None:
                 row["balanced_gas"] = balanced_gas(r,idx,row,gas["rings"],data)
     result = dict(tolerance_dex=float(tolerance_dex), case_order=list(CASES), counts=counts,

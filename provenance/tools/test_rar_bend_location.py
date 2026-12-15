@@ -61,3 +61,46 @@ class Location(unittest.TestCase):
         for row in extended:
             self.assertEqual(row.pop("location"),self.run_case(self.v,1.))
         self.assertEqual(plain,extended)
+
+    def test_zoom_projection(self):
+        from rar_zoom_equal_gbar import projected_bends, stable_locations, CASES
+        r = self.r[:6]
+        row = dict(inner_kpc=r[:3],outer_kpc=r[3:])
+        v = self.v[:6]
+        speeds = dict(qumond=v,halo=v,native=v,gas=-v)
+        def project():
+            return projected_bends(r,np.arange(6),row,dict(point=speeds,beam=speeds))
+        cases = {key:project() for key in CASES}
+        obs = self.run_case(self.v,.1)["observed"]
+        point = cases["base"]["stages"]["point"]["locations"]["gas"]
+        self.assertEqual(point["dominant"],obs["dominant"][0])
+        np.testing.assert_allclose(point["inner_outer_dex"],np.array(obs["inner_outer_dex"])[0,:,0],atol=1e-13)
+        self.assertEqual(stable_locations(cases)["point"]["gas"]["dominant"],"inner_up")
+        for key in CASES:
+            cases[key]["all_angles"] = project()
+        speeds.update(gas=[None]*6,halo=[30,30,30,30,50,30])
+        cases["wide"]["all_angles"] = project()
+        summary = stable_locations(cases)["beam"]
+        self.assertIsNone(summary["gas"]["dominant"])
+        self.assertEqual(summary["gas"]["resolved"],5)
+        self.assertIsNone(summary["halo"]["dominant"])
+        self.assertEqual(summary["halo"]["resolved"],6)
+        self.assertEqual(summary["qumond"]["dominant"],"inner_up")
+        del cases["base"]["all_angles"]
+        with self.assertRaises(ValueError):
+            stable_locations(cases)
+
+    def test_fraction_to_tie(self):
+        from rar_zoom_equal_gbar import signed_location
+        _,chords = windows(self.r,self.w)
+        for pair in chords:
+            score = signed_location(*(pair@(2*np.log10(self.v))))
+            fraction = score["fractional_speed_to_tie"]
+            self.assertGreater(fraction,0)
+            for factor in (.99,1):
+                labels = set()
+                for choice in product((-1,1),repeat=7):
+                    v = self.v*(1+factor*fraction*np.array(choice))
+                    labels.add(signed_location(*(pair@(2*np.log10(v))))["dominant"])
+                self.assertEqual(None in labels,factor==1)
+                self.assertEqual(labels-{None},{score["dominant"]})

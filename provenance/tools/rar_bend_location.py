@@ -1,9 +1,7 @@
 """Classify the dominant signed chord residual within each frozen pair."""
 import numpy as np
 
-from rar_zoom_equal_gbar import design
-
-LABELS = ("inner_up", "inner_down", "outer_up", "outer_down")
+from rar_zoom_equal_gbar import design, bend_labels as labels
 
 
 def windows(r, weights):
@@ -22,17 +20,6 @@ def windows(r, weights):
         maps.append(np.stack((-raw[0]*(r <= r[idx[2]]), raw[0]*(r >= r[idx[3]]))))
     np.testing.assert_allclose(weights, design(r, pairs, balance=True), atol=1e-13, rtol=0)
     return r[indices], np.array(maps)
-
-
-def labels(lower, upper):
-    # Signs of inner+outer and inner-outer identify the larger absolute residual.
-    # The four cones meet at ties. Never resolve a tie by row ordering.
-    result = []
-    for lo, hi in zip(lower, upper, strict=True):
-        plus, minus = np.where(lo > 1e-12, 1, np.where(hi < -1e-12, -1, 0))
-        result.append({(1,1):LABELS[0], (-1,-1):LABELS[1],
-                       (1,-1):LABELS[2], (-1,1):LABELS[3]}.get((plus,minus)))
-    return result
 
 
 def locate(r, w, q, v, err, gap, envelope):

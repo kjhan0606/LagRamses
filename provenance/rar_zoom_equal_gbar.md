@@ -2098,3 +2098,34 @@ The grid spacing controls numerical reporting only. The calculation
 tests sensitivity at fixed measured centres and fixed geometry. Future
 centres, calibration offsets, covariance and beam effects may change.
 No exposure time, significance or optimal observing strategy follows.
+
+### Transfer of signed pilot locations to projected zoom profiles
+
+The zoom and observed pilot use the same bend_labels function. Keep the
+original baryon-selected pairs. For each force profile and projected
+first harmonic, report the unscaled inner and outer chord residuals I
+and O in dex. The signs of I+O and I-O determine the dominant radius
+and direction as in tools/rar_bend_location.md. A common rotation
+reversal leaves squared gas speed unchanged. Missing or inconsistent
+rotation withholds the corresponding projected label.
+
+For each of the two signed tests, the positive chord weights sum to
+two and the negative weights to minus two. Under independent fractional
+speed shifts bounded by f, the maximum movement in either direction
+is 4 log10((1+f)/(1-f)). Thus fractional_speed_to_tie equals
+
+    tanh(ln(10) min(|I+O|, |I-O|) / 8).
+
+A numerical tie within 1e-12 dex returns zero. For force profiles the
+bound refers to equivalent circular speeds. For projected profiles the
+bound applies after extraction of the first harmonic. A shared scale
+change cancels. The rectangular perturbations need no probability law.
+
+For each stage separately, stable_projected_locations requires agreement
+across base, wide and fine and across both angular samplings when present.
+The smallest speed margin gives the distance to losing unanimity.
+Unanimity does not require agreement between stages. Compare point,
+beam and slab labels to detect a displaced or reversed feature.
+Native support, particle count and radial force convergence still need
+separate checks. Gas traces the CDM calculation only. No independent
+QUMOND hydrodynamic velocity field follows from the projection.
