@@ -1,4 +1,13 @@
-# DDO 133 gas response during the first 30 Myr
+# Superseded DDO 133 gas response during the first 30 Myr
+
+**Withdrawn for gravity inference.** The original radial momentum
+source omitted the DC14 halo acceleration acting on density deviations.
+This omission vanishes in the equilibrium control. Retain the tables
+only for regression tests. Job 1754113 also used these obsolete inputs.
+Use the [corrected solver](https://github.com/kjhan0606/LagRamses/commit/64145f786bccd0a8fb54b7c911d8529f6836be75)
+and Grammar jobs 1754110 and 1754115. Replaying the forced disc with the
+halo folded into the total monopole verifies source consistency.
+The corrected finest-grid nonlinear shift at 30 Myr is 2.47%.
 
 Grammar job 1754103 used [revision 1a989a1](https://github.com/kjhan0606/LagRamses/tree/1a989a1f2792c589334cfd6278bc5b6b4389e709).
 The [stationary series](../ddo133_cubic_1754097/README.md) lacked a
