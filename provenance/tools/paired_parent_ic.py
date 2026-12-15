@@ -55,6 +55,43 @@ def store(path,data,omega):
     return dict(min=float(values.min()),max=float(values.max()),rms=float(np.sqrt(np.mean(values.astype(float)**2))))
 
 
+
+def gas_restriction(fields):
+    """Measure the momentum change from replacing coarse cells by their eight children."""
+    def block(x):
+        return x.reshape(16,2,16,2,16,2).mean(axis=(1,3,5))
+
+    coarse,fine = fields[16],fields[32]
+    rho = 1+fine["deltab"]
+    mean = block(rho)
+    parent = 1+coarse["deltab"]
+    if min(rho.min(),parent.min())<=0:
+        raise ValueError("Nonpositive gas density")
+    # Velocities are in km/s. Densities are relative to the cosmic mean gas density.
+    cov,change,spread = [],[],np.zeros_like(mean)
+    for field in GAS[1:]:
+        v = fine[field]
+        bulk = block(v)
+        flux = block(rho*v)
+        cov.append(flux-mean*bulk)
+        change.append(flux-parent*coarse[field])
+        residual = v.reshape(16,2,16,2,16,2)-(flux/mean)[:,None,:,None,:,None]
+        spread += block(rho*residual.reshape(rho.shape)**2)
+    cov,change = np.stack(cov),np.stack(change)
+    refined = np.zeros_like(mean,dtype=bool)
+    refined[6:10,6:10,6:10] = True
+
+    def summary(mask):
+        def rms(x):
+            return float(np.sqrt(np.mean(np.sum((x[:,mask]/mean[mask])**2,axis=0))))
+        return dict(cells=int(mask.sum()),density_weighted_minus_volume_velocity_rms_kms=rms(cov),
+                    rounding_flux_over_density_rms_kms=rms(change-cov),
+                    internal_velocity_variance_kms2=float(spread[mask].sum()/mean[mask].sum()),
+                    delta_mass_box_fraction=float((mean-parent)[mask].sum()/mean.size),
+                    delta_momentum_per_box_gas_mass_kms=(change[:,mask].sum(axis=1)/mean.size).tolist())
+    return dict(refined=summary(refined),unrefined=summary(~refined))
+
+
 def prepare(archive,root,norm,n=N):
     mask,wave,_,weights = support(n,BOX)
     if weights.sum()!=1418 or norm["reference"]["z"]!=49 or norm["reference"]["h"]!=.6736:
@@ -79,6 +116,7 @@ def prepare(archive,root,norm,n=N):
             if m==16:
                 refinement[6:10,6:10,6:10] = 1
             report[branch][m] = dict(refmap=store(folder/"ic_refmap",refinement,omega))
+        gas = {m:{} for m in folders}
         for field in GAS+(CDM if branch=="lcdm" else ()):
             name = "ic_"+field
             coeff = modes(archive/("ics_"+branch)/"level_008"/name,mask,omega)
@@ -91,6 +129,9 @@ def prepare(archive,root,norm,n=N):
                 if row["rms"]<=0 or (field=="deltab" and row["min"]<=-.9):
                     raise ValueError("Missing signal or density near floor")
                 report[branch][m][field] = row
+                if field in GAS:
+                    gas[m][field] = cubes[m].astype("<f4").astype(float)
+        report[branch]["gas_restriction"] = gas_restriction(gas)
         if branch=="lcdm":
             report[branch]["uniform_cic"] = {m:staged(folder,m) for m,folder in folders.items()}
     return report

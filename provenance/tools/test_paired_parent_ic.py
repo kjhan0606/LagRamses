@@ -58,6 +58,20 @@ class Paired(unittest.TestCase):
                                 cube = np.stack([f.read_reals("<f4").reshape(size,size) for _ in range(size)])
                         scale = 1.5 if field.startswith("vel") else .5
                         np.testing.assert_allclose(cube,expected*scale,atol=1.e-10,rtol=1.e-7)
+            # Independent leaf inventory minus the uniform coarse gas momentum.
+            from paired_step_inventory import reference
+            for name in ("lcdm","qumond"):
+                total,_,cold = reference(output/name,name)
+                coarse = output/name/"ic4"
+                def stored(field):
+                    with FortranFile(coarse/("ic_"+field),"r") as f:
+                        f.read_record("u1")
+                        return np.stack([f.read_reals("<f4") for _ in range(16)]).astype(float)
+                unit = float(np.float32(25/.6736))*float(np.float32(67.36))/float(np.float32(.02))
+                baseline = np.array([np.mean((1+stored("deltab"))*stored(v)) for v in ic.GAS[1:]])
+                difference = total[1:]*unit/(1-cold)-baseline
+                measured = report[name]["gas_restriction"]["refined"]["delta_momentum_per_box_gas_mass_kms"]
+                np.testing.assert_allclose(difference,measured,atol=1.e-16,rtol=0.)
             with self.assertRaises(FileExistsError):
                 ic.prepare(base,output,cfg,n)
 
@@ -92,3 +106,29 @@ class Paired(unittest.TestCase):
         for row in response(gas,d)["bands"]:
             power = row["directional_minus_linear_rms"]**2+row["deposited_minus_directional_rms"]**2
             np.testing.assert_allclose(row["change_rms"]**2,power+row["twice_cross"],rtol=1.e-10)
+
+class GasRestriction(unittest.TestCase):
+    def test_correlated_and_uniform_flow(self):
+        fields = {n:{name:np.zeros((n,)*3) for name in ic.GAS} for n in (16,32)}
+        sign = 2*(np.indices((32,)*3)[2]%2)-1
+        fields[32]["deltab"] = .5*sign
+        fields[32]["velbx"] = -2.*sign
+        for n in fields:
+            fields[n]["velby"].fill(3.)
+        # Half the children have three times the density of the others.
+        # Their mass-weighted mean x speed is -1 and the variance is 3.
+        report = ic.gas_restriction(fields)
+        for key,count in (("refined",64),("unrefined",4032)):
+            row = report[key]
+            self.assertEqual(row["cells"],count)
+            self.assertEqual(row["density_weighted_minus_volume_velocity_rms_kms"],1.)
+            self.assertEqual(row["internal_velocity_variance_kms2"],3.)
+            self.assertEqual(row["delta_mass_box_fraction"],0.)
+            self.assertEqual(row["rounding_flux_over_density_rms_kms"],0.)
+            self.assertEqual(row["delta_momentum_per_box_gas_mass_kms"],[-count/4096,0.,0.])
+        fields[32]["velbx"].fill(0.)
+        fields[16]["velby"] += 2**-22
+        row = ic.gas_restriction(fields)["refined"]
+        self.assertEqual(row["density_weighted_minus_volume_velocity_rms_kms"],0.)
+        self.assertEqual(row["internal_velocity_variance_kms2"],0.)
+        self.assertEqual(row["rounding_flux_over_density_rms_kms"],2**-22)

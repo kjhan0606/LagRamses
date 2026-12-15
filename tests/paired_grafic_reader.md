@@ -171,3 +171,22 @@ The two tolerances are diagnostic choices pending measurement in
 the compiled job. Neither test constrains the fine-grid potential
 boundary interpolation. The periodic check uses the cosmological
 Newtonian source and does not apply to the QUMOND phantom density.
+
+### Gas momentum across refinement levels
+
+The paired.json gas_restriction entry measures a consequence of
+averaging density and velocity separately. For each group of eight
+children, compare the mean of density times peculiar velocity with
+the parent product. The difference includes a density and velocity
+covariance and a residual from storing the two levels as float32.
+The report divides each contribution by the mean child density before
+computing an equal-parent-weight RMS. The internal variance measures
+the mass-weighted mean squared vector speed about each group's own
+mass-weighted velocity.
+
+Both regions report the signed change from replacing parents by children,
+normalized by the cosmic mean gas mass in the entire box. The refined
+entry gives the actual change from uniform level 4 to the prescribed
+tree. The unrefined entry gives the additional change from the tree to
+uniform level 5. No velocity correction is applied. Compare each
+branch with its own initialization before interpreting a velocity drift.
