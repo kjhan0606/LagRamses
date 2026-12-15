@@ -11,7 +11,7 @@ CS=8.
 MYR=1.022712165e-3  # km/s * Myr in kpc
 
 
-def evolve(a,n,mono,F,halo,profile,amp,blocks=3,relative_face=False,*,min_steps=0,reservoir=False,joint=False):
+def evolve(a,n,mono,F,halo,profile,amp,blocks=3,relative_face=False,*,min_steps=0,reservoir=False,joint=False,samples_per_block=1):
     r=a[:,None]*KPC
     dr=r[1,0]-r[0,0]
     dp=2*np.pi/n
