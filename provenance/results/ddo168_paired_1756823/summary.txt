@@ -1,0 +1,5 @@
+inc groups 96 sign_changes 88 median_span 0.1395052941962316
+pa groups 128 sign_changes 23 median_span 0.025967612552878272
+map groups 192 sign_changes 15 median_span 0.032111220831972265
+support groups 192 sign_changes 9 median_span 0.003752130460365155
+h groups 192 sign_changes 9 median_span 0.002635881358206138
