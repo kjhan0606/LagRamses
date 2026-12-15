@@ -11,7 +11,8 @@
 set -Eeuo pipefail
 umask 077
 ulimit -c 0
-test "$#" = 3
+cic=0
+if [[ $# == 4 && $4 == --cic ]]; then cic=1; else test "$#" = 3; fi
 revision=$1
 [[ $2 =~ ^[0-9]+$ && $3 =~ ^[a-f0-9]{64}$ ]]
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
@@ -32,7 +33,15 @@ grep -Fxq Z99_GROUP434_IC_AND_RAW_FIELD_COMPARISON_COMPLETE "$ic/COMPLETE"
     test "$(git -C source rev-parse HEAD)" = "$solver"
     grep -Fxq phase=1 revisions.txt
     cmp phase.patch <(git -C "$repo" show "$revision:provenance/tools/g434_phase.patch")
-    test "$(git -C source diff --name-only HEAD)" = patch/lagRamses/init_part.f90
+    if ((cic)); then
+        grep -Fxq cic=1 revisions.txt
+        for f in g434_cic_trace.inc lcdm_g434_cic_patch.py; do
+            cmp "$f" <(git -C "$repo" show "$revision:provenance/tools/$f")
+        done
+        cmp diagnostic.patch <(git -C source diff HEAD)
+    else
+        test "$(git -C source diff --name-only HEAD)" = patch/lagRamses/init_part.f90
+    fi
 )
 free=$(df -B1 --output=avail "$base" | tail -1)
 test "$free" -ge 536870912000
@@ -49,11 +58,26 @@ git -C "$repo" archive "$revision" \
   "$archive"/reader_1746923/{selected_inputs.sha256,reader_density_check.json,effective.nml} \
   "$archive"/measured/geometry_z99.json | tar -x
 tools=$root/provenance/tools
+if ((cic)); then
+    git -C "$repo" archive "$revision" provenance/tools/lcdm_g434_cic_audit.py \
+        provenance/results/g434_start13_1751233/{fixed,adaptive}/{effective.nml,audit.json} | tar -x
+    ref=$root/provenance/results/g434_start13_1751233
+    mkdir source
+    files=(patch/lagRamses/init_part.f90 patch/cuRamses/{move,synchro}_fine.kjhan.f90)
+    git -C "$repo" archive "$solver" "${files[@]}" | tar -x -C source
+    (cd source; patch -s -p1 < "$build/phase.patch")
+    python3 -IB "$build/lcdm_g434_cic_patch.py" source
+    for f in "${files[@]}"; do cmp "source/$f" "$build/source/$f"; done
+    echo '1baceffbdf185b3aa021cd148de1ce0efa226e29ff7972d50f7a22367ba8555b  trace_points.txt' > trace.sha256
+    cp "$ic/g434/points.txt" trace_points.txt
+    sha256sum -c --status trace.sha256
+else
 python3 -IB -c 'import sys,pathlib
 sys.path.insert(0,sys.argv[1])
 from lcdm_g434_phase_check import verify_patch
 build=pathlib.Path(sys.argv[2])
 verify_patch(build/"source",build/"phase.patch")' "$tools" "$build"
+fi
 bash "$tools/lcdm_g434_registration.sh" "$base" "$ic" "$archive"
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
@@ -73,11 +97,21 @@ for mode in fixed adaptive; do
     realpath effective.nml | tee -a "$root/output_policy.txt"
     python3 -EB "$tools/lcdm_g434_startup_audit.py" header "$ic"
     sha256sum effective.nml header.json selected_inputs.sha256 ../ramses_final3d > inputs.sha256
+    if ((cic)); then
+        cmp effective.nml "$ref/$mode/effective.nml"
+        cp ../trace_points.txt .
+        sha256sum -c --status ../trace.sha256
+        cat ../trace.sha256 >> inputs.sha256
+    fi
     srun --mpi=pmi2 --ntasks=8 --cpu-bind=cores ../ramses_final3d effective.nml > run.log 2>&1
     sha256sum -c --status inputs.sha256
     python3 -EB "$tools/lcdm_g434_startup_audit.py" audit "$ic"
+    if ((cic)); then
+        python3 -EB "$tools/lcdm_g434_cic_audit.py" "$ref/$mode/audit.json" > cic.json
+    fi
 done
 cd "$root"
 sha256sum job.sbatch revisions.txt dmo.sha256 registration.sha256 registration.json output_policy.txt build_check.json {fixed,adaptive}/{inputs.sha256,run.log,audit.json} > artifacts.sha256
+if ((cic)); then sha256sum trace.sha256 {fixed,adaptive}/cic.json >> artifacts.sha256; fi
 sha256sum -c --status artifacts.sha256
 echo G434_STARTUP_COMPARE_COMPLETE > COMPLETE
