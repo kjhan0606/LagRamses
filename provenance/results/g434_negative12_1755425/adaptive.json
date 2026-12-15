@@ -1,0 +1,17 @@
+{
+  "accepted": false,
+  "negative_cells": 6,
+  "min_energy_density": -7.619e-13,
+  "level8_cooling_updates": 16736467,
+  "relative_drift": {
+    "gas": 1.1513012765362873e-13,
+    "H": 2.0183854587685346e-13,
+    "He": 1.41886502547095e-13,
+    "DM": 4.845457368674033e-12,
+    "mask": 1.6842083283563625e-13
+  },
+  "final_a": 0.03402524319065912,
+  "last_base_cooling": "[RAR_COOLING_LEVEL] level=8 step=11 aexp= 3.4025243190659124E-002 time_code=-1.5262897844461753E+001 leaf_updates=16736467 heating_rhs_cells=12608063 cooling_rhs_cells=4128404 nonfinite_cells=0 heating_rhs_code= 3.3724202288034594E-014 cooling_rhs_code= 6.7834017482910876E-013 committed_energy_code=-6.4461578628169889E-013 energy_unit_erg= 2.1667859959504144E+068",
+  "level13_calls": 62,
+  "proper_Myr": 90.80693638046205
+}
