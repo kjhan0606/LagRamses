@@ -1,0 +1,4 @@
+/gpfs/kjhan/RAR_QUMOND/runs/paired_interp_mesh_9c9ee995c9b3/unit16/n2/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_interp_mesh_9c9ee995c9b3/unit16/n60/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_interp_mesh_9c9ee995c9b3/unit32/n2/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_interp_mesh_9c9ee995c9b3/unit32/n60/run/effective.nml

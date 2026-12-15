@@ -1,0 +1,7 @@
+16 0 min_K_ratio=0.6864826 bad_cell_count=21 face_count=20 bad_mass=0.005298242 dlogK=-0.0003714228 delta_at_z47=0
+16 1 min_K_ratio=0.9992354 bad_cell_count=1 face_count=0 bad_mass=0.0002861305 dlogK=-7.008275e-06 delta_at_z47=0.0001108614
+32 0 min_K_ratio=0.498496 bad_cell_count=68 face_count=67 bad_mass=0.002109951 dlogK=-0.0002464018 delta_at_z47=0
+32 1 min_K_ratio=0.9990247 bad_cell_count=1 face_count=0 bad_mass=3.662725e-05 dlogK=-5.15016e-06 delta_at_z47=1.597946e-05
+64 0 min_K_ratio=0.2346771 bad_cell_count=168 face_count=167 bad_mass=0.0006503482 dlogK=-7.850175e-05 delta_at_z47=0
+64 1 min_K_ratio=0.9997904 bad_cell_count=1 face_count=0 bad_mass=4.587464e-06 dlogK=-1.958062e-06 delta_at_z47=2.385588e-06
+Checked both energy interpolation choices on the three meshes.

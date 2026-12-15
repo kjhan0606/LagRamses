@@ -1,0 +1,7 @@
+16 zero dlogK=0.65535175 deficit=0.008172265 mass_below=0.032923349 minimum_K_ratio=0.00022655211 U_over_U0=2.3072519
+16 unit dlogK=-0.00037142279 deficit=0.00063129967 mass_below=0.0052982422 minimum_K_ratio=0.68648258 U_over_U0=1.0000674
+32 zero dlogK=0.28296429 deficit=0.0018729272 mass_below=0.016695828 minimum_K_ratio=0.00071606567 U_over_U0=1.3876912
+32 unit dlogK=-0.00024640179 deficit=0.00035511072 mass_below=0.0021099509 minimum_K_ratio=0.49849597 U_over_U0=1.0000906
+64 zero dlogK=0.083960466 deficit=6.7965897e-05 mass_below=0.00095570711 minimum_K_ratio=0.32275754 U_over_U0=1.0926684
+64 unit dlogK=-7.8501748e-05 deficit=0.00011848052 mass_below=0.00065034818 minimum_K_ratio=0.23467706 U_over_U0=1.0000985
+Checked six runs, leaf mass and volume, caps and lower tails.

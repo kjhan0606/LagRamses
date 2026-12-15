@@ -1,0 +1,8 @@
+/gpfs/kjhan/RAR_QUMOND/runs/paired_interp_e8552f1b74cf/unit1/n2/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_interp_e8552f1b74cf/unit1/n60/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_interp_e8552f1b74cf/zero1/n2/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_interp_e8552f1b74cf/zero1/n60/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_interp_e8552f1b74cf/unit2/n2/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_interp_e8552f1b74cf/unit2/n60/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_interp_e8552f1b74cf/zero2/n2/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_interp_e8552f1b74cf/zero2/n60/run/effective.nml

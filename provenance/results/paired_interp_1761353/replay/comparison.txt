@@ -1,0 +1,7 @@
+0 0 U=1.0926684 dlogK=0.083960466 minimum=0.32275754 cells=274 mass=0.00095570711 fraction_edge=0.48611339 edge_min=0.32275754 growth_distance_z47=0
+0 1 U=1.0926635 dlogK=0.08403487 minimum=0.86392588 cells=157 mass=0.00051519649 fraction_edge=0.046722754 edge_min=0.90699649 growth_distance_z47=2.3848782e-06
+0 2 U=1.0926616 dlogK=0.084033613 minimum=0.86392588 cells=156 mass=0.00051179384 fraction_edge=0.040384912 edge_min=0.91375445 growth_distance_z47=0.00026488812
+1 0 U=1.0000985 dlogK=-7.8501748e-05 minimum=0.23467706 cells=168 mass=0.00065034818 fraction_edge=0.99294614 edge_min=0.23467706 growth_distance_z47=0
+1 1 U=1.0000985 dlogK=-1.9580622e-06 minimum=0.99979038 cells=1 mass=4.5874644e-06 fraction_edge=0 edge_min=1.0303936 growth_distance_z47=2.3855875e-06
+1 2 U=1.0000985 dlogK=-1.9583781e-06 minimum=0.99979038 cells=1 mass=4.5874644e-06 fraction_edge=0 edge_min=1.0303743 growth_distance_z47=0.0002648959
+Verified the six density responses, thermal budgets and leaf distributions.
