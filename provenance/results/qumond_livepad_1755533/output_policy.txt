@@ -1,0 +1,3 @@
+Two fixed hierarchies, 8 steps, z49, noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1000000000. Zero dumps/backups and dump bytes. free_bytes=192575143149568
+/gpfs/kjhan/RAR_QUMOND/runs/qumond_livepad_1755254/l5/seed/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/qumond_livepad_1755254/l6/seed/effective.nml
