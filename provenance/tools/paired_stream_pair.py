@@ -12,7 +12,8 @@ from paired_entropy import extract, volumes, measure, localize
 
 
 def verify(folder, parent, branch, n, base):
-    assert base == 6 and n in (2, 68) and branch in ("qumond", "newtonian")
+    size = 2**base
+    assert base in (6, 7) and n in (2, 68) and branch in ("qumond", "newtonian")
     log = (folder/"run/run.log").read_text()
     assert log.count("RAR_QUMOND_FFT_PRECOND_V1") == n+1
     state, _, _ = load(folder, branch, n, .02, base=base, targets=() if n==2 else (48., 47.))
@@ -34,12 +35,12 @@ def verify(folder, parent, branch, n, base):
     prior = np.fromfile(old/"run/gas_base.bin", "<f8").reshape(69, 4105)
     np.testing.assert_array_equal(clock[:, :4], prior[:n+1, :4])
     np.testing.assert_array_equal(clock[0], prior[0])
-    first, last = extract(folder/"run/entropy.bin",64,n)
-    np.testing.assert_array_equal(first, extract(old/"run/entropy.bin",64,68)[0])
-    a, b = [np.column_stack((d, volumes(64))) for d in (first,last)]
-    state["thermal"] = dict(**measure(a,b), **localize(a,b,64))
+    first, last = extract(folder/"run/entropy.bin",size,n)
+    np.testing.assert_array_equal(first, extract(old/"run/entropy.bin",size,68)[0])
+    a, b = [np.column_stack((d, volumes(size))) for d in (first,last)]
+    state["thermal"] = dict(**measure(a,b), **localize(a,b,size))
     np.testing.assert_allclose(state["thermal"]["U_over_U0"], state["final_U_over_U0"], rtol=3.e-12)
-    initial, final = [reconstruct(cells[cells[:,0]==i],64) for i in (0,n)]
+    initial, final = [reconstruct(cells[cells[:,0]==i],size) for i in (0,n)]
     for i, field in ((0,initial),(n,final)):
         np.testing.assert_allclose(average(field,16).ravel(),clock[i,9:],rtol=1.e-13,atol=0.)
     if n == 68:
