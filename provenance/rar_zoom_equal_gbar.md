@@ -1942,8 +1942,8 @@ The [covariance calculation](tools/ddo154_mixture.py) also treats
 the six shape coordinates and the four remaining coordinates after
 orthogonal removal of the bends. The --pressure-only runner checks
 both archived shape and bend distances before analysing the
-covariance mixtures. No new field solve is needed. The calculations
-below for the higher ranks remain to be run on the galaxy.
+covariance mixtures. [Grammar 1751158](results/ddo154_pressure_1751158/)
+completed all three comparisons with the archived fields.
 
 For projected covariance endpoints C₀ and C₁, whiten by C₀ and
 diagonalize the whitened C₁ with eigenvalues μᵢ. Each squared distance
