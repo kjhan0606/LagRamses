@@ -6,7 +6,6 @@ import numpy as np
 
 R = np.arange(120,201,16)
 X = np.column_stack((np.ones(6),R-R.mean()))
-H = [(w,t) for w in (0,10,20) for t in range(10,91,10)]
 grids = ('base','fine','wide')
 
 
@@ -32,14 +31,16 @@ def distances(d):
     return np.sqrt(np.mean(d[:,0]**2)/2),np.sqrt(np.mean(d[:,1:]**2))
 
 
-def main(src,out):
+def main(src,out,blocks=9):
+    assert blocks in (9,18)
+    H = [(w,t) for w in (0,10,20) for t in range(10,10*blocks+1,10)]
     out.mkdir()
     entries = read(src/'rings.csv')
     keys = [(v['grid'],v['law'],int(v['pattern']),int(v['myr']),int(float(v['r']))) for v in entries]
     tab = dict(zip(keys,entries))
-    assert len(tab)==len(entries)==1080
+    assert len(tab)==len(entries)==108*(blocks+1)
     summary = read(src/'summary.csv')
-    assert len(summary)==90
+    assert len(summary)==9*(blocks+1)
     full = np.ones(6,bool)
     selected, bounds, predictions = [], [], []
     for grid in grids:
@@ -112,4 +113,4 @@ def main(src,out):
 
 
 if __name__=='__main__':
-    main(*map(Path,sys.argv[1:]))
+    main(*map(Path,sys.argv[1:3]),blocks=int(sys.argv[3]) if len(sys.argv)>3 else 9)

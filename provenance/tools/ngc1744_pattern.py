@@ -66,7 +66,7 @@ def rms(v):
 
 
 def run(args):
-    grid,root,pattern,tracer,beam,old = args
+    grid,root,pattern,tracer,beam,old,blocks = args
     report = json.loads((root/'A/fields/report.json').read_text())
     gas_pair(root/'A/source/sources.json',tracer,report)
     f,view,obs = observation(tracer,beam)
@@ -84,13 +84,13 @@ def run(args):
         data[law,0] = view(np.zeros_like(init),init,np.broadcast_to(d,init.shape))
         def project(u,v):
             return view(u,v,density.pop())
-        for result,check in evolve(a,n,mono,force,halo,f,1.,9,True,min_steps=48,projector=project,
+        for result,check in evolve(a,n,mono,force,halo,f,1.,blocks,True,min_steps=48,projector=project,
                 KPC=K,SINE=S,RINGS=R,density_observer=density.append,pattern=pattern):
             data[law,check['myr']] = result
             audit.append(dict(**meta,law=law,**check))
         assert not density
     baseline = rms(data['q',0][2]-obs)
-    for t in range(0,91,10):
+    for t in range(0,blocks*10+1,10):
         q,h = data['q',t],data['h',t]
         stat = dict(**meta,myr=t,initial_error=baseline)
         for law,v in [('q',q),('h',h)]:
@@ -102,7 +102,7 @@ def run(args):
                                  model_c=v[2][i].real,model_s=v[2][i].imag,
                                  fixed1=v[0][i,0],fixed3c=v[0][i,1],fixed3s=v[0][i,2],
                                  live1=v[1][i,0],live3c=v[1][i,1],live3s=v[1][i,2]))
-            if grid=='base' and pattern==10:
+            if grid=='base' and pattern==10 and t<=90:
                 np.testing.assert_allclose(v[0],old[law,t],atol=1e-10,rtol=0)
         for k,name in enumerate(('fixed','live')):
             assert min(q[k][:,0].min(),h[k][:,0].min())>0
@@ -114,7 +114,8 @@ def run(args):
     return audit,rows,summary
 
 
-def main(base,beam,out):
+def main(base,beam,out,blocks=9):
+    assert blocks in (9,18)
     out.mkdir()
     roots = [base/'ngc1744_centres_1751479/products']+[base/'ngc1744_centre_grids_1751504/products'/k for k in ('fine','wide')]
     reference = check_grid(roots[0],GRIDS[0])
@@ -127,10 +128,10 @@ def main(base,beam,out):
                 for law in ('q','h'):
                     old.setdefault((law,int(row['myr'])),[]).append([float(row[law+k]) for k in ('1','c','s')])
     tracer = base/'ngc1744_disc_1751472/measured/r00_t00.npz'
-    jobs = [(grid,root,w,tracer,beam,old) for grid,root in zip(('base','fine','wide'),roots) for w in (0,10,20)]
+    jobs = [(grid,root,w,tracer,beam,old,blocks) for grid,root in zip(('base','fine','wide'),roots) for w in (0,10,20)]
     with get_context('spawn').Pool(3) as pool:
         results = pool.map(run,jobs)
-    for j,(name,size) in enumerate([('checks',162),('rings',1080),('summary',90)]):
+    for j,(name,size) in enumerate([('checks',18*blocks),('rings',108*(blocks+1)),('summary',9*(blocks+1))]):
         rows = [v for result in results for v in result[j]]
         assert len(rows)==size
         save(out/(name+'.csv'),rows)
@@ -144,4 +145,4 @@ def main(base,beam,out):
 
 
 if __name__=='__main__':
-    main(*map(Path,sys.argv[1:]))
+    main(*map(Path,sys.argv[1:4]),blocks=int(sys.argv[4]) if len(sys.argv)>4 else 9)
