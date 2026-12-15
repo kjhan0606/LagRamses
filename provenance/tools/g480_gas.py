@@ -52,7 +52,7 @@ def modes(plane,rep,a):
         np.testing.assert_allclose(out[m],v)
     return mono,out
 
-def task(job):
+def task(job,capture=None):
     base,beam,case,da,pattern = job
     root = base/'ngc1744_centre_grids_1751504/products/fine'/case
     tracer = base/'ngc1744_disc_1751472/measured/r00_t00.npz'
@@ -67,10 +67,14 @@ def task(job):
     cov, = [covariance(v) for v in json.loads(beam.read_text())['maps'] if v['configuration']=='r10_t00']
     B,ok = beam_weights(pos.reshape(-1,2),np.repeat(a,n),R[:,None,None]*unit,cov)
     assert ok.all()
+    if capture is not None:
+        capture.prepare(pos,a,n,cov)
     store = []
     def project(u,v):
         d = store.pop()
         los = S*(u*np.sin(theta)+v*np.cos(theta))
+        if capture is not None:
+            capture.record(law,high,d,los)
         raw = los[np.searchsorted(a,R),::n//64]
         live = ((B@(d*los).ravel())/(B@d.ravel())).reshape(6,64)
         both = np.stack([raw,live])
