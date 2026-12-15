@@ -1,0 +1,1 @@
+Read-only z49 transfer and signed power comparison. No GRAFIC or RAMSES outputs.

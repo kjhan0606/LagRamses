@@ -1,0 +1,1 @@
+z49 GR transfer convergence only, 256 MiB, free=190769864376320, no GRAFIC or RAMSES dumps

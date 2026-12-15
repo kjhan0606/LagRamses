@@ -1,0 +1,311 @@
+{
+  "padded_mesh": 256,
+  "cell_mpc_over_h": 0.09765625,
+  "ns": 0.965,
+  "bands": [
+    {
+      "k_h_Mpc": [
+        0.0,
+        1.761805160133156
+      ],
+      "modes": 1418,
+      "thermal_start": {
+        "density": {
+          "rms_ratio": 0.9999990769477141,
+          "correlation": 0.9999999999984881,
+          "residual_over_reference_rms": 1.968580436131786e-06,
+          "opposite_sign_reference_power_fraction": 0.0,
+          "reference_power_weight": 160562.02855596074
+        },
+        "convergence": {
+          "rms_ratio": 0.9999988963195691,
+          "correlation": 0.9999999999983872,
+          "residual_over_reference_rms": 2.1079567866385457e-06,
+          "opposite_sign_reference_power_fraction": 0.0,
+          "reference_power_weight": 143374.52873363724
+        },
+        "speed_fourier_norm": {
+          "rms_ratio": 0.9999988708799256,
+          "correlation": 0.9999999999996008,
+          "residual_over_reference_rms": 1.4400728900204145e-06,
+          "opposite_sign_reference_power_fraction": 0.0,
+          "reference_power_weight": 2267176.892477084
+        }
+      },
+      "sampling": {
+        "density": {
+          "rms_ratio": 1.0000000000293947,
+          "correlation": 0.9999999999999998,
+          "residual_over_reference_rms": 2.6296270825079388e-08,
+          "opposite_sign_reference_power_fraction": 0.0,
+          "reference_power_weight": 160562.02854652138
+        },
+        "convergence": {
+          "rms_ratio": 1.00000000009454,
+          "correlation": 0.9999999999999998,
+          "residual_over_reference_rms": 2.7212320903056744e-08,
+          "opposite_sign_reference_power_fraction": 0.0,
+          "reference_power_weight": 143374.528706528
+        },
+        "speed_fourier_norm": {
+          "rms_ratio": 1.0000000000510316,
+          "correlation": 1.0000000000000002,
+          "residual_over_reference_rms": 5.151694840052303e-09,
+          "opposite_sign_reference_power_fraction": 0.0,
+          "reference_power_weight": 2267176.8922456885
+        }
+      },
+      "integration": {
+        "density": {
+          "rms_ratio": 0.9999999997657802,
+          "correlation": 1.0000000000000002,
+          "residual_over_reference_rms": 2.8885831643574146e-09,
+          "opposite_sign_reference_power_fraction": 0.0,
+          "reference_power_weight": 160562.02863117433
+        },
+        "convergence": {
+          "rms_ratio": 0.9999999911848363,
+          "correlation": 0.9999999999999998,
+          "residual_over_reference_rms": 1.1119726640037917e-08,
+          "opposite_sign_reference_power_fraction": 0.0,
+          "reference_power_weight": 143374.53126137715
+        },
+        "speed_fourier_norm": {
+          "rms_ratio": 0.9999999910239512,
+          "correlation": 1.0000000000000002,
+          "residual_over_reference_rms": 1.0134840368371621e-08,
+          "opposite_sign_reference_power_fraction": 0.0,
+          "reference_power_weight": 2267176.9331776653
+        }
+      }
+    },
+    {
+      "k_h_Mpc": [
+        1.761805160133156,
+        16.0
+      ],
+      "modes": 1079332,
+      "thermal_start": {
+        "density": {
+          "rms_ratio": 0.9990426730393915,
+          "correlation": 0.999774689387019,
+          "residual_over_reference_rms": 0.021239263382300918,
+          "opposite_sign_reference_power_fraction": 4.983570413432854e-06,
+          "reference_power_weight": 0.0008592705496874237
+        },
+        "convergence": {
+          "rms_ratio": 0.9990070611506958,
+          "correlation": 0.9997719010910953,
+          "residual_over_reference_rms": 0.021371260347276787,
+          "opposite_sign_reference_power_fraction": 3.564078016835778e-06,
+          "reference_power_weight": 0.0008072303317109507
+        },
+        "speed_fourier_norm": {
+          "rms_ratio": 0.999066333977482,
+          "correlation": 0.9998942316856052,
+          "residual_over_reference_rms": 0.0145674588198794,
+          "opposite_sign_reference_power_fraction": 6.037040951106697e-07,
+          "reference_power_weight": 0.00014257081517618828
+        }
+      },
+      "sampling": {
+        "density": {
+          "rms_ratio": 0.9879580100130705,
+          "correlation": 0.9730934840056559,
+          "residual_over_reference_rms": 0.23088963926334877,
+          "opposite_sign_reference_power_fraction": 0.011935427561621883,
+          "reference_power_weight": 0.0008803451051462135
+        },
+        "convergence": {
+          "rms_ratio": 0.987782259779183,
+          "correlation": 0.9727902436979289,
+          "residual_over_reference_rms": 0.23217213939726847,
+          "opposite_sign_reference_power_fraction": 0.01195548255703043,
+          "reference_power_weight": 0.0008273228663178592
+        },
+        "speed_fourier_norm": {
+          "rms_ratio": 0.9965339821219732,
+          "correlation": 0.9981099236226785,
+          "residual_over_reference_rms": 0.061474091758604306,
+          "opposite_sign_reference_power_fraction": 0.0007562174200600577,
+          "reference_power_weight": 0.0001435642832429983
+        }
+      },
+      "integration": {
+        "density": {
+          "rms_ratio": 0.99999929722383,
+          "correlation": 0.9999999999721233,
+          "residual_over_reference_rms": 7.499795802957943e-06,
+          "opposite_sign_reference_power_fraction": 0.0,
+          "reference_power_weight": 0.0008592717574384287
+        },
+        "convergence": {
+          "rms_ratio": 0.9999992814149792,
+          "correlation": 0.9999999999718295,
+          "residual_over_reference_rms": 7.540390593398934e-06,
+          "opposite_sign_reference_power_fraction": 0.0,
+          "reference_power_weight": 0.0008072314918394506
+        },
+        "speed_fourier_norm": {
+          "rms_ratio": 0.9999996211588705,
+          "correlation": 0.9999999999973268,
+          "residual_over_reference_rms": 2.3429439548171137e-06,
+          "opposite_sign_reference_power_fraction": 0.0,
+          "reference_power_weight": 0.00014257092319962697
+        }
+      }
+    },
+    {
+      "k_h_Mpc": [
+        16.0,
+        32.0
+      ],
+      "modes": 7566332,
+      "thermal_start": {
+        "density": {
+          "rms_ratio": 1.0029853976624774,
+          "correlation": 0.9923670906709753,
+          "residual_over_reference_rms": 0.12377522287028943,
+          "opposite_sign_reference_power_fraction": 0.00039996156046963435,
+          "reference_power_weight": 7.499248889538386e-06
+        },
+        "convergence": {
+          "rms_ratio": 1.0029712519459226,
+          "correlation": 0.9922590448944736,
+          "residual_over_reference_rms": 0.12464645684904194,
+          "opposite_sign_reference_power_fraction": 0.0004208484650366305,
+          "reference_power_weight": 6.959592863546563e-06
+        },
+        "speed_fourier_norm": {
+          "rms_ratio": 1.0015074589668405,
+          "correlation": 0.9933108136135992,
+          "residual_over_reference_rms": 0.11576187867055751,
+          "opposite_sign_reference_power_fraction": 0.0003510404547623159,
+          "reference_power_weight": 1.701226846843223e-08
+        }
+      },
+      "sampling": {
+        "density": {
+          "rms_ratio": 0.9984287966168802,
+          "correlation": 0.63570547559251,
+          "residual_over_reference_rms": 0.8529048926560622,
+          "opposite_sign_reference_power_fraction": 0.17393308933458515,
+          "reference_power_weight": 7.522870236310681e-06
+        },
+        "convergence": {
+          "rms_ratio": 0.9985435778798323,
+          "correlation": 0.6287417554285395,
+          "residual_over_reference_rms": 0.8610674728898637,
+          "opposite_sign_reference_power_fraction": 0.17872075030958742,
+          "reference_power_weight": 6.979909447035062e-06
+        },
+        "speed_fourier_norm": {
+          "rms_ratio": 1.0218622402976065,
+          "correlation": 0.5247079443473159,
+          "residual_over_reference_rms": 0.9858214681780079,
+          "opposite_sign_reference_power_fraction": 0.2350192282803465,
+          "reference_power_weight": 1.6292117167086016e-08
+        }
+      },
+      "integration": {
+        "density": {
+          "rms_ratio": 0.9999775199522387,
+          "correlation": 0.999999989826858,
+          "residual_over_reference_rms": 0.00014439937368134105,
+          "opposite_sign_reference_power_fraction": 0.0,
+          "reference_power_weight": 7.499586067854441e-06
+        },
+        "convergence": {
+          "rms_ratio": 0.9999771462884874,
+          "correlation": 0.9999999897100453,
+          "residual_over_reference_rms": 0.00014526434951633844,
+          "opposite_sign_reference_power_fraction": 0.0,
+          "reference_power_weight": 6.959910979506813e-06
+        },
+        "speed_fourier_norm": {
+          "rms_ratio": 0.9999792071010286,
+          "correlation": 0.9999999926115641,
+          "residual_over_reference_rms": 0.00012332440965952442,
+          "opposite_sign_reference_power_fraction": 0.0,
+          "reference_power_weight": 1.7012975959257408e-08
+        }
+      }
+    },
+    {
+      "k_h_Mpc": [
+        32.0,
+        55.71991646927517
+      ],
+      "modes": 8130133,
+      "thermal_start": {
+        "density": {
+          "rms_ratio": 1.0000271514854195,
+          "correlation": 0.9794959618577538,
+          "residual_over_reference_rms": 0.20250726024486446,
+          "opposite_sign_reference_power_fraction": 0.001660446667259792,
+          "reference_power_weight": 7.048674132630782e-07
+        },
+        "convergence": {
+          "rms_ratio": 0.9999314036922361,
+          "correlation": 0.9791284851386038,
+          "residual_over_reference_rms": 0.2043041140323203,
+          "opposite_sign_reference_power_fraction": 0.0017132917522343944,
+          "reference_power_weight": 6.406842905287133e-07
+        },
+        "speed_fourier_norm": {
+          "rms_ratio": 0.9995701135406319,
+          "correlation": 0.980025866143269,
+          "residual_over_reference_rms": 0.19982812438809658,
+          "opposite_sign_reference_power_fraction": 0.0015839544309846404,
+          "reference_power_weight": 5.079462505789415e-10
+        }
+      },
+      "sampling": {
+        "density": {
+          "rms_ratio": 0.9505055161149302,
+          "correlation": 0.7598492445274596,
+          "residual_over_reference_rms": 0.6774798443398033,
+          "opposite_sign_reference_power_fraction": 0.11868468602748783,
+          "reference_power_weight": 7.801859948614502e-07
+        },
+        "convergence": {
+          "rms_ratio": 0.9496632104864595,
+          "correlation": 0.7568254503036664,
+          "residual_over_reference_rms": 0.6814702044293416,
+          "opposite_sign_reference_power_fraction": 0.12160676324468578,
+          "reference_power_weight": 7.104030991098201e-07
+        },
+        "speed_fourier_norm": {
+          "rms_ratio": 0.9453586972790708,
+          "correlation": 0.8023369474097102,
+          "residual_over_reference_rms": 0.6137675812202549,
+          "opposite_sign_reference_power_fraction": 0.09709944662201223,
+          "reference_power_weight": 5.683613155275019e-10
+        }
+      },
+      "integration": {
+        "density": {
+          "rms_ratio": 0.9999252329879964,
+          "correlation": 0.9999999301305429,
+          "residual_over_reference_rms": 0.0003812067321776659,
+          "opposite_sign_reference_power_fraction": 4.0188213383293045e-15,
+          "reference_power_weight": 7.049728267458044e-07
+        },
+        "convergence": {
+          "rms_ratio": 0.9999236775997968,
+          "correlation": 0.999999929096236,
+          "residual_over_reference_rms": 0.0003842158418809202,
+          "opposite_sign_reference_power_fraction": 5.568532821170683e-11,
+          "reference_power_weight": 6.40782098851671e-07
+        },
+        "speed_fourier_norm": {
+          "rms_ratio": 0.9999264663842702,
+          "correlation": 0.9999999353502491,
+          "residual_over_reference_rms": 0.0003670111522974023,
+          "opposite_sign_reference_power_fraction": 6.592402318911534e-11,
+          "reference_power_weight": 5.08020961068242e-10
+        }
+      }
+    }
+  ]
+}

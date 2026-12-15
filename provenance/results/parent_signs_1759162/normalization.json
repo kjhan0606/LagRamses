@@ -1,0 +1,265 @@
+{
+  "reference": {
+    "z": 49,
+    "h": 0.6736,
+    "n_s": 0.965,
+    "A_s": 2.1e-09,
+    "pivot_Mpc_inverse": 0.05,
+    "T_CMB_K": 2.7255,
+    "N_eff": 3.046,
+    "omega_r": 9.22054646899653e-05,
+    "force_pnorm": 3.141142378358898e-11
+  },
+  "lcdm": {
+    "archive_sha256": {
+      "lcdm_control_transfer_out_z49.dat": "96d94a9ba8b69f102511435032698bdc53199f15b3d6d89012e7ce9224d28493",
+      "lcdm_n256.conf_log.txt": "2f1d3eaf12baeec48fe79a434755e2ff16bc7f28ebb8291d16956fc8c7e65b4e",
+      "work_lcdm/input_powerspec.txt": "001509b3d4b50738dbe46a9ae7347b60189572c99ab043258ee3e9acc53127ec"
+    },
+    "omega_m": 0.315,
+    "music_pnorm": 3.08228450916e-11,
+    "music_vfact_km_s_per_Mpc_h": 396.862382871,
+    "camb_H_km_s_Mpc": 13463.909160512927,
+    "target_vfact_km_s_per_Mpc_h": 399.75977317437435,
+    "vfact_scale": 1.0073007430999479,
+    "legacy_over_primordial_density_power": 0.9812622727309647,
+    "legacy_over_primordial_velocity_power": 0.9670897779767664,
+    "music_diagnostic_rows": 300,
+    "music_diagnostic_k_h_Mpc": [
+      1.15828e-05,
+      118.638
+    ],
+    "music_diagnostic_relative_l2_density": 1.0775937549379955e-06,
+    "music_diagnostic_relative_l2_velocity": 9.606065888642107e-07,
+    "gauge_sensitivity_256_cubed_in_25_Mpc_h": {
+      "fundamental_mode_density_correction_fraction": 9.686320811236055e-05,
+      "relative_velocity_identity_l2_over_cdm_velocity": 2.2420601411670982e-07,
+      "bands": [
+        {
+          "k_h_Mpc": [
+            0,
+            0.5
+          ],
+          "mode_count": 26,
+          "correction_rms_over_synchronous_rms": 7.074227452359458e-05,
+          "newtonian_over_synchronous_density_variance": 1.000130990206567
+        },
+        {
+          "k_h_Mpc": [
+            0.5,
+            2
+          ],
+          "mode_count": 2076,
+          "correction_rms_over_synchronous_rms": 9.261287722055243e-06,
+          "newtonian_over_synchronous_density_variance": 1.000014146657322
+        },
+        {
+          "k_h_Mpc": [
+            2,
+            8
+          ],
+          "mode_count": 132940,
+          "correction_rms_over_synchronous_rms": 5.800863195750153e-07,
+          "newtonian_over_synchronous_density_variance": 1.0000009008007427
+        },
+        {
+          "k_h_Mpc": [
+            8,
+            16
+          ],
+          "mode_count": 945708,
+          "correction_rms_over_synchronous_rms": 5.4281098557265325e-08,
+          "newtonian_over_synchronous_density_variance": 1.0000001007952348
+        },
+        {
+          "k_h_Mpc": [
+            16,
+            32
+          ],
+          "mode_count": 7566332,
+          "correction_rms_over_synchronous_rms": 1.3629185190599514e-08,
+          "newtonian_over_synchronous_density_variance": 1.0000000253181527
+        },
+        {
+          "k_h_Mpc": [
+            32,
+            56
+          ],
+          "mode_count": 8130133,
+          "correction_rms_over_synchronous_rms": 4.717908816333394e-09,
+          "newtonian_over_synchronous_density_variance": 1.0000000092684758
+        },
+        {
+          "k_h_Mpc": [
+            0,
+            56
+          ],
+          "mode_count": 16777215,
+          "correction_rms_over_synchronous_rms": 1.2734327566328532e-05,
+          "newtonian_over_synchronous_density_variance": 1.0000060317370563
+        }
+      ]
+    }
+  },
+  "qumond_baryon_only_gr": {
+    "archive_sha256": {
+      "qumond_baryon_transfer_out_z49.dat": "ffdf7a937487566942427918948e22420193d60d112316e93723e647b5ad39c6",
+      "qumond_n256.conf_log.txt": "0071a02861e4faac53baa3ee998455b88f28ee633e34011175894bc2cf18fc6e",
+      "work_qumond/input_powerspec.txt": "5428f1e64b655aaef66fb6146f000993e1b77d73b98ac3ff40b17504ab5e5a39"
+    },
+    "omega_m": 0.0493017,
+    "music_pnorm": 2.82361935462e-11,
+    "music_vfact_km_s_per_Mpc_h": 157.004790743,
+    "camb_H_km_s_Mpc": 5530.066166419094,
+    "target_vfact_km_s_per_Mpc_h": 164.19436361101825,
+    "vfact_scale": 1.0457920604460205,
+    "legacy_over_primordial_density_power": 0.8989147942078355,
+    "legacy_over_primordial_velocity_power": 0.8219167805931259,
+    "music_diagnostic_rows": 300,
+    "music_diagnostic_k_h_Mpc": [
+      5.83329e-06,
+      118.003
+    ],
+    "music_diagnostic_relative_l2_density": 1.6061803373531025e-06,
+    "music_diagnostic_relative_l2_velocity": 1.4941050842530969e-06,
+    "gauge_sensitivity_256_cubed_in_25_Mpc_h": {
+      "fundamental_mode_density_correction_fraction": 1.591679308694097e-05,
+      "relative_velocity_identity_l2_over_cdm_velocity": 2.295740509527556e-07,
+      "bands": [
+        {
+          "k_h_Mpc": [
+            0,
+            0.5
+          ],
+          "mode_count": 26,
+          "correction_rms_over_synchronous_rms": 1.5986244756381967e-05,
+          "newtonian_over_synchronous_density_variance": 1.0000319128116502
+        },
+        {
+          "k_h_Mpc": [
+            0.5,
+            2
+          ],
+          "mode_count": 2076,
+          "correction_rms_over_synchronous_rms": 2.0876679322593303e-05,
+          "newtonian_over_synchronous_density_variance": 1.0000299923404332
+        },
+        {
+          "k_h_Mpc": [
+            2,
+            8
+          ],
+          "mode_count": 132940,
+          "correction_rms_over_synchronous_rms": 0.00013263700985297674,
+          "newtonian_over_synchronous_density_variance": 0.9999135463762012
+        },
+        {
+          "k_h_Mpc": [
+            8,
+            16
+          ],
+          "mode_count": 945708,
+          "correction_rms_over_synchronous_rms": 2.5340001955702874e-05,
+          "newtonian_over_synchronous_density_variance": 0.9999514391920341
+        },
+        {
+          "k_h_Mpc": [
+            16,
+            32
+          ],
+          "mode_count": 7566332,
+          "correction_rms_over_synchronous_rms": 1.2294804977987631e-05,
+          "newtonian_over_synchronous_density_variance": 0.9999765280822045
+        },
+        {
+          "k_h_Mpc": [
+            32,
+            56
+          ],
+          "mode_count": 8130133,
+          "correction_rms_over_synchronous_rms": 1.4569251353038623e-05,
+          "newtonian_over_synchronous_density_variance": 1.0000190652751597
+        },
+        {
+          "k_h_Mpc": [
+            0,
+            56
+          ],
+          "mode_count": 16777215,
+          "correction_rms_over_synchronous_rms": 1.599167389829685e-05,
+          "newtonian_over_synchronous_density_variance": 1.0000319109657216
+        }
+      ]
+    }
+  },
+  "dense_qumond_gr_gauge_sensitivity": {
+    "transfer_sha256": "5164770087306c4952b44305efd62d0b90cd4f76985c476eeec866dfd3ddc5b1",
+    "fundamental_mode_density_correction_fraction": 1.5946796426040368e-05,
+    "relative_velocity_identity_l2_over_cdm_velocity": 5.333911724452008e-08,
+    "bands": [
+      {
+        "k_h_Mpc": [
+          0,
+          0.5
+        ],
+        "mode_count": 26,
+        "correction_rms_over_synchronous_rms": 1.6017145513440364e-05,
+        "newtonian_over_synchronous_density_variance": 1.000031979575663
+      },
+      {
+        "k_h_Mpc": [
+          0.5,
+          2
+        ],
+        "mode_count": 2076,
+        "correction_rms_over_synchronous_rms": 0.0001565719074526734,
+        "newtonian_over_synchronous_density_variance": 1.0001199617837366
+      },
+      {
+        "k_h_Mpc": [
+          2,
+          8
+        ],
+        "mode_count": 132940,
+        "correction_rms_over_synchronous_rms": 0.0005526928546871336,
+        "newtonian_over_synchronous_density_variance": 0.9996413007663016
+      },
+      {
+        "k_h_Mpc": [
+          8,
+          16
+        ],
+        "mode_count": 945708,
+        "correction_rms_over_synchronous_rms": 0.00013714789373725763,
+        "newtonian_over_synchronous_density_variance": 0.9998638013371212
+      },
+      {
+        "k_h_Mpc": [
+          16,
+          32
+        ],
+        "mode_count": 7566332,
+        "correction_rms_over_synchronous_rms": 6.788736378632106e-05,
+        "newtonian_over_synchronous_density_variance": 0.9999301104712797
+      },
+      {
+        "k_h_Mpc": [
+          32,
+          56
+        ],
+        "mode_count": 8130133,
+        "correction_rms_over_synchronous_rms": 3.829421991410026e-05,
+        "newtonian_over_synchronous_density_variance": 0.9999587868774877
+      },
+      {
+        "k_h_Mpc": [
+          0,
+          56
+        ],
+        "mode_count": 16777215,
+        "correction_rms_over_synchronous_rms": 1.6028230735358205e-05,
+        "newtonian_over_synchronous_density_variance": 1.0000319808585556
+      }
+    ]
+  }
+}
