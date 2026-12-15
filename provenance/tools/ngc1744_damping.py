@@ -31,6 +31,10 @@ def main(base,beam,out):
         baseline = [v for v in rows if v['case']=='A' and v['damping']==.5]
         for ref,v in zip([k for k in original if k['grid']=='fine'],baseline,strict=True):
             assert all(str(v[k])==s for k,s in ref.items())
+    select(rows,out)
+
+
+def select(rows,out,free=False):
     # Store each time series as a matrix over its six rings.
     bykey = {}
     for v in rows:
@@ -45,9 +49,9 @@ def main(base,beam,out):
         vel[k] = np.array([[v['live'+s] for s in ('1','3c','3s')] for v in group])
         assert np.isfinite(vel[k]).all() and np.isfinite(errors[k]).all()
     rows,folds = [],[]
-    for c,d in settings:
-        lib = {law:[k for k in bykey if k[:3]==(c,d,law)] for law in 'qh'}
-        assert all(len(v)==54 for v in lib.values())
+    for c,d in ([(v,'free') for v in 'ABCD'] if free else settings):
+        lib = {law:[k for k in bykey if k[0]==c and k[2]==law and (free or k[1]==d)] for law in 'qh'}
+        assert all(len(v)==(162 if free else 54) for v in lib.values())
         hold = []
         for omit in [-1,*range(6)]:
             mask = np.arange(6)!=omit
@@ -59,6 +63,8 @@ def main(base,beam,out):
                        qw=q[3],qt=q[4],hw=h[3],ht=h[4],
                        qerr=np.sqrt(errors[q][test].mean()),herr=np.sqrt(errors[h][test].mean()),
                        shape=shape,third=third)
+            if free:
+                rec.update(q_drag=q[1],h_drag=h[1])
             folds.append(rec)
             if omit<0:
                 best = rec.copy()
@@ -80,5 +86,23 @@ def main(base,beam,out):
     save(out/'folds.csv',folds)
 
 
+def replay(src,out):
+    rows = read(src/'rings.csv')
+    assert len(rows)==8208
+    for v in rows:
+        for k in v.keys()-{'grid','case','law'}:
+            v[k] = int(v[k]) if k in ('pattern','myr') else float(v[k])
+    check = out.with_name('replay')
+    check.mkdir()
+    select(rows,check)
+    for f in ('selected.csv','folds.csv'):
+        assert (check/f).read_bytes()==(src/f).read_bytes()
+    out.mkdir()
+    select(rows,out,free=True)
+
+
 if __name__=='__main__':
-    main(*map(Path,sys.argv[1:]))
+    if sys.argv[1]=='--free':
+        replay(*map(Path,sys.argv[2:]))
+    else:
+        main(*map(Path,sys.argv[1:]))
