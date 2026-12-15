@@ -8,14 +8,15 @@ from g480_evolve import configuration, REF
 from g480_reader import prepare, analyze
 
 
-def config():
-    text = configuration().replace('levelmax=11','levelmax=17').replace('nstepmax=12','nstepmax=2')
-    assert text.count('levelmax=17')==text.count('nstepmax=2')==1
+def config(steps=2):
+    assert steps in (2,64)
+    text = configuration().replace('levelmax=11','levelmax=17').replace('nstepmax=12',f'nstepmax={steps}')
+    assert text.count('levelmax=17')==text.count(f'nstepmax={steps}')==1
     assert text.count('initfile(')==4
     return text
 
 
-def census(log,initial):
+def census(log,initial,steps=2):
     groups = {}
     for line in log.splitlines():
         if 'G480_CENSUS' not in line:
@@ -26,25 +27,33 @@ def census(log,initial):
         bins = list(map(int,values))
         assert len(bins)==6 and bins[-1]==0 and min(bins)>=0
         row['bins'][int(lev)] = bins[:-1]
-    assert sorted(groups)==[1,2] and .02<groups[1]['a']<groups[2]['a']<.03
+    assert sorted(groups)==list(range(1,steps+1))
+    assert .02<groups[1]['a']<groups[2]['a']<.03
+    assert np.all(np.diff([groups[k]['a'] for k in sorted(groups)])>0)
+    assert groups[steps]['a']<1
     for row in groups.values():
         assert sorted(row['bins'])==list(range(8,18))
         totals = np.sum(list(row['bins'].values()),axis=0)
         assert totals.tolist()==[initial[l] for l in range(8,12)]+[0]
         assert totals@np.array([4096,512,64,8,1])==8**12
         row['above_ic'] = sum(sum(row['bins'][l]) for l in range(12,18))
+        row['coarse_above_ic'] = sum(sum(row['bins'][l][:3]) for l in range(12,18))
+        row['top_occupied'] = max(l for l,counts in row['bins'].items() if sum(counts))
     return groups
 
 
-def run():
-    assert Path('effective.nml').read_text()==config()
+def run(steps=2):
+    assert Path('effective.nml').read_text()==config(steps)
     log = Path('run.log').read_text()
     assert re.findall(r'G480_IC_TOP\s+(\d+)\s+(\d+)',log)==[('11','17')]
     ref = json.loads((REF/'reader.json').read_text())
-    data = analyze(log,True,2,last=11,mesh=17)
+    data = analyze(log,True,steps,last=11,mesh=17)
     assert data['particle_signature']==ref['particle_signature']
-    assert log.count('FFT direct solve DONE')>=2
-    data['history'] = census(log,data['initial_counts'])
+    assert log.count('FFT direct solve DONE')>=steps
+    data['history'] = census(log,data['initial_counts'],steps)
+    data['energy'] = [list(map(float,row)) for row in re.findall(
+        r'Main step=\s*\d+ mcons=\s*(\S+) econs=\s*(\S+) epot=\s*(\S+) ekin=\s*(\S+)',log)]
+    assert len(data['energy'])==steps and np.isfinite(data['energy']).all()
     data['highest_solve'] = max(map(int,re.findall(r'Level=\s*(\d+) Step=',log)))
     Path('evolution.json').write_text(json.dumps(data,indent=2,allow_nan=False)+'\n')
 
