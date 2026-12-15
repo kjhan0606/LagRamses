@@ -512,3 +512,51 @@ The isolated check omits the full integrator, concurrent coefficient
 updates, gas dynamics, black hole creation and feedback. A live comparison
 requires separate builds and assessment of the pressure and seed criteria
 at the actual mesh levels and epochs.
+
+### Momentum and energy changes during floor enforcement
+
+At aed478f the coarse step in patch/lagRamses/amr_step.jaehyun.f90
+calls enforce_eeos_after_sink after the sink call and before the Poisson
+source. The guard requires hydro and a positive floor coefficient.
+The call can run with sinks disabled. The after_agn inventory precedes
+seed creation and enforcement, so the AGN energy ledger alone cannot
+measure the change. The composite QUMOND gas path explicitly rejects
+positive jeans_ncells in poisson_commons.f90. Preserve the restriction.
+The small z=49 composite cooling calculation cannot serve as a live
+floor comparison. Use the ordinary CPU AMR branch for a first comparison.
+
+The [optional ledger](tools/g434_jeans_ledger.patch) applies to either
+CPU cooling source in the paired comparison. RAR_JEANS_LEDGER=1 writes
+one RAR_JEANS_V1 line per rank and level per enforcement call. Columns
+after the label give rank, coarse step, level, floor count, Mach count,
+scale factor and five volume-weighted sums in code units.
+
+1. Momentum magnitude removed by the floor, summed over individual leaves.
+2. Net total energy added by the floor.
+3. Kinetic energy converted to internal energy by the floor.
+4. Momentum magnitude removed by the Mach cap.
+5. Kinetic energy converted to internal energy by the Mach cap.
+
+For hydro with NENER=0, no magnetic fields and positive gas density above
+smallr, both operations rescale momentum along the initial direction.
+The sum of removed magnitudes therefore bounds the norm of the total
+momentum change even under cancellation. The sum carries no radius or
+direction information. Measuring an actual rotation curve bias requires
+spatially resolved pre/post velocities and a common centre and axis.
+The existing dE_th message counts the thermal deficit before correction.
+The deficit includes kinetic conversion and any net addition, and lacks
+the per-level volume weighting required for an AMR energy budget.
+
+The [one-oct regression](tools/test_g434_jeans_ledger.py) compiles the
+full enforcement subroutine with the production AMR indexing header.
+Two equal unit-density cells at opposite radii start with tangential
+momenta −2 and +2, total energy density 2.5 and floor energy density 1.
+Both keep total energy and reach momentum magnitudes sqrt(3). Net vector
+momentum remains zero for the pair, while angular momentum about the
+ring axis falls by 13.4 percent at fixed radii. A separate leaf with
+energy density 0.25 gains 0.75, or 0.09375 after volume weighting.
+A high Mach leaf tests the separate cap and a covered cell stays unchanged.
+The printed state agrees with the original routine for either ledger
+switch. The fixture prescribes the floor coefficient and cannot measure
+the effect of changing the Jeans formula on real galaxies. No production
+binary includes the ledger as a result of the test.
