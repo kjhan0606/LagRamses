@@ -593,3 +593,31 @@ astrometric error or selects a dynamical centre. The archived job
 1748749 predates the check. Synthetic tests exercise the sign of the
 translation, a rotated image with reversed parity, a crossing of zero
 right ascension and a known quadratic distortion.
+
+### Evidence for the NGC 1744 mosaic convention
+
+The [header record](results/ngc1744_public_inputs/drizzle.json)
+identifies 70 distinct input names in the P1 image. D001 through D070
+all record WDRIZZLE 3.4.2, header WCS geometry, the same channel 1
+coefficient file and the same output mosaic. The P2 mask repeats the
+same history. The two headers describe one set of exposures. PIXF
+records the drizzle drop size and must not be used as a plate scale.
+
+The [registered FITS convention](https://fits.gsfc.nasa.gov/registry/sip.html)
+identifies SIP axes by the -SIP suffix. Neither mosaic axis carries the
+suffix. The drizzle history supplies additional evidence of geometric
+processing upstream. Retain the TAN solution for the direct sky check
+and do not apply the detector polynomial again to the nominal stellar
+mass map. The coefficient filename does not establish the contents of
+the file, the final astrometric residual or alignment with the H I map.
+Keep the alternate displacement diagnostic separate from the uncertainty
+budget until an independent reference constrains the registration.
+
+From the repository root, reproduce the record using the two stellar
+FITS files in [the photometry manifest](results/ngc1744_public_inputs/photometry.sha256).
+
+    python provenance/tools/ngc1744_mosaic.py /home/kjhan/BackUP/rar/data/mhongoose/ngc1744
+
+The standalone check reads only primary headers. The photometry runner
+also checks the input hashes and compares the mask and image WCS before
+measuring the light. The archived photometry run predates the new check.

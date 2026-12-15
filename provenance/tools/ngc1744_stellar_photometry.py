@@ -12,6 +12,7 @@ from scipy.ndimage import map_coordinates
 
 from eso444_mhongoose_hi import read_image
 from ngc1744_light_maps import light_maps
+from ngc1744_mosaic import verify as verify_mosaic
 from ngc1744_disc import CENTRE, disc_offsets, stellar_origin
 
 
@@ -166,6 +167,7 @@ def measure(data, output):
     mask, mask_header = read_image(data / "NGC1744.1.final_mask.fits")
     if image.shape != mask.shape or header["BUNIT"].strip() != "MJy/sr":
         raise ValueError("Unexpected NGC 1744 IRAC1 image or mask")
+    history = verify_mosaic(header,mask_header)
     sky_grid = ("CTYPE1", "CTYPE2", "CRVAL1", "CRVAL2", "CRPIX1", "CRPIX2", "CD1_1", "CD1_2", "CD2_1", "CD2_2")
     if any(header[k] != mask_header[k] for k in sky_grid):
         raise ValueError("The P1 and P2 sky grids differ")
@@ -228,6 +230,7 @@ def measure(data, output):
             writer.writerows(shells)
     return rows, diagnostics, {"centres_zero_based_xy":centres,
                   "disc_registration_arcsec":checks,
+                  "mosaic":history,
                   "centre_separation_arcsec":float(hi.separation(measured).arcsec),
                   "disc_inc_deg":62., "disc_pa_deg":162.,
                   "pixel_to_east_north_arcsec":(linear.pixel_scale_matrix*3600).tolist(),

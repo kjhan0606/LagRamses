@@ -101,3 +101,30 @@ class Registration(unittest.TestCase):
         maps["origin_in_hi_disc_arcsec"] = (0.,0.)
         lost = registration(header,hi,pixels,maps)["linear_minus_tan"]
         self.assertAlmostEqual(lost["max_arcsec"],np.linalg.norm(offset),places=5)
+
+
+class MosaicHistory(unittest.TestCase):
+    def test_paired_headers(self):
+        from astropy.io.fits import Header
+        from ngc1744_mosaic import verify
+        image = Header(dict(CTYPE1="RA---TAN",CTYPE2="DEC--TAN",RADESYS="ICRS",
+                            A_ORDER=3,B_ORDER=3,AP_ORDER=3,BP_ORDER=3))
+        for j in (1,2):
+            for key,value in dict(VER="WDRIZZLE 3",GEOM="Header WCS",DATA=f"input{j}",
+                                  COEF="/example/ch1_new2_coeffs.txt",OUDA="NGC1744.1_dr.fits",
+                                  INXC=129.,INYC=129.,PIXF=.75).items():
+                image[f"D{j:03d}{key}"] = value
+        mask = image.copy()
+        self.assertEqual(verify(image,mask)["shared_history"]["input_count"],2)
+        mask["D002DATA"] = "another"
+        with self.assertRaisesRegex(ValueError,"Different"):
+            verify(image,mask)
+        mask["D002COEF"] = "none"
+        with self.assertRaisesRegex(ValueError,"geometry"):
+            verify(image,mask)
+        del mask["D002COEF"]
+        with self.assertRaisesRegex(ValueError,"Incomplete"):
+            verify(image,mask)
+        image["CTYPE1"] = "RA---TAN-SIP"
+        with self.assertRaisesRegex(ValueError,"projection"):
+            verify(image,image)
