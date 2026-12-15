@@ -1,0 +1,3 @@
+Group 480 L11 z49 DMO restart test. nstepmax=2 noutput=2 aout=0.0204,1.1 tout=2*1e100 foutput=fbackup=1000000000. One HDF5 checkpoint estimated 6 GiB, no backup. Resume noutput=1 aout=1.1 tout=1e100 with identical periodic clocks, no dumps. free_bytes=189512814690304
+/gpfs/kjhan/RAR_QUMOND/runs/g480_tight_1760953/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g480_tight_1760953/resume/effective.nml
