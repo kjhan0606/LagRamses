@@ -1,0 +1,71 @@
+#!/bin/bash
+#SBATCH --job-name=rar-grid64-audit
+#SBATCH --partition=normal
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=6G
+#SBATCH --time=00:10:00
+#SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/grid64_audit_%j.out
+#SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/grid64_audit_%j.err
+set -Eeuo pipefail
+ulimit -c 0
+umask 077
+repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
+base=/gpfs/kjhan/RAR_QUMOND
+rev=${1:?commit}
+cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/paired_grid64_audit.sbatch")
+p=$base/runs/paired_sonic_from_1757995
+m=$base/runs/paired_mesh_from_1758414
+g=$base/runs/paired_grid64_from_1758659
+root=$base/analysis/grid64_audit_${SLURM_JOB_ID:?}
+test "$(df -B1 --output=avail "$base"|tail -1)" -gt 134217728
+mkdir "$root"
+cd "$root"
+trap 'touch FAILED' ERR
+cp "$0" job.sbatch
+echo "$rev" > revision.txt
+echo "Read-only z49 gas histories. No simulations or dumps. Budget 128 MiB." > policy.txt
+check() {
+    (cd "$g"
+     echo '768b0836cbc5f00f15abff894d1b5a4bcf5ea502b75b8dd14a8bd3813df368a2  stage.sha256'|sha256sum --status -c
+     sha256sum --status -c stage.sha256
+     for case in lcdm newtonian qumond;do
+         grep -Fxq GRID64_RUN_FINISHED_REQUIRES_ANALYSIS "$case/COMPLETE"
+         grep -Fxq 30a8a40879491cecaf77d7bc462e5915aa78eded "$case/revision.txt"
+         grep -Fq "array=1758762 case=$case " "$case/launch.txt"
+         sha256sum --status -c "$case/raw.sha256" "$case/inputs.sha256"
+     done)
+    (cd "$base/builds/paired_grid64_1758659";sha256sum --status -c "$g/paired_inputs.sha256" "$g/inputs.sha256")
+    (cd "$p"
+     echo 'f367d38ede157da1a977e5f6d1ead1f1ef18bebc09db4203c24468c1297683df  raw.sha256'|sha256sum --status -c
+     sha256sum --status -c raw.sha256 inputs.sha256 stage.sha256)
+    (cd "$base/analysis/qumond_parent_spectra_1757442";sha256sum --status -c "$p/paired_inputs.sha256")
+    (cd "$m"
+     echo 'c14bdc3900371b38afebfb18625cfad73620aa5c9e6fafa26a9f3b7a6d9753ce  stage.sha256'|sha256sum --status -c
+     sha256sum --status -c stage.sha256
+     for case in lcdm half baseline flat newtonian qumond;do
+         grep -Fxq MESH_RUN_FINISHED_REQUIRES_ANALYSIS "$case/COMPLETE"
+         grep -Fxq f203c71ca126e43c2f287f8c4d06f83e6c17df5a "$case/revision.txt"
+         grep -Fq "array=1758435 case=$case " "$case/launch.txt"
+         sha256sum --status -c "$case/raw.sha256" "$case/inputs.sha256"
+     done)
+    (cd "$base/builds/paired_mesh_1758414";sha256sum --status -c "$m/paired_inputs.sha256" "$m/inputs.sha256")
+}
+check
+sha256sum "$p/raw.sha256" "$m"/*/raw.sha256 "$g"/*/raw.sha256 > parents.sha256
+old=$base/runs/paired_growth_from_1757679/source
+test "$(git -C "$old" rev-parse HEAD)" = 6dd3c97d8c6e8968511cfdc2de51c57814d5fd63
+git -C "$repo" archive "$rev" -- 'provenance/tools/paired*.py' 'provenance/tools/test_paired*.py' provenance/tools/{lcdm_parent_source,qumond_parent_spectra,lcdm_g434_music_replay,qumond_noise_replay}.py tests/qumond_cosmo_step.nml.in tests/check_qumond_cosmo_step.py | tar xf -
+tools=$root/provenance/tools
+export PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$tools:$root/tests:$old/provenance/tools:$old/tests"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+unset LD_LIBRARY_PATH PYTHONOPTIMIZE
+py=/home/kjhan/miniconda3/bin/python
+sha256sum revision.txt policy.txt parents.sha256 job.sbatch provenance/tools/*.py tests/* > inputs.sha256
+(cd "$tools"; "$py" -B -m unittest discover -v -p 'test_paired_*.py') > tests.log 2>&1
+"$py" -B "$tools/paired_grid64_audit.py" "$p" "$m" "$g" > review.log
+check
+sha256sum --status -c inputs.sha256
+sha256sum inputs.sha256 review.log tests.log audit.json growth.csv vectors.csv > artifacts.sha256
+echo GRID64_COMPARISON > COMPLETE
