@@ -100,7 +100,10 @@ def main(column=False,balance=False,pressure_only=False,joint_halo=False):
     with open("vertical.json","x") as stream:
         json.dump(report,stream,indent=2,allow_nan=False)
     if balance:
-        verify_balance(json.loads(Path("vertical.json").read_text()),table,GRIDS)
+        from ddo154_observed_sphere import from_columns
+        fits = from_columns(json.loads(Path("vertical.json").read_text()),table,gas,GRIDS)
+        with open("observed_sphere.json","x") as stream:
+            json.dump(fits,stream,indent=2,allow_nan=False)
 
 
 def verify_balance(report,table,grids):

@@ -2067,6 +2067,64 @@ At s = 0 the identity loses the radial equation, so the solver retains
 the original equations. A variable ratio gives a permissive bound.
 The solution need not be smooth or unique.
 
+### Direct test of observed rotation and line widths with a declining spherical halo
+
+The [observed spherical fit](tools/ddo154_observed_sphere.py) reads the
+baryon moments from vertical.json after the --balance calculation.
+The target consists of the 21 Iorio rotation speeds and 21 line widths.
+The runner reuses the two sets of radial windows and the vertical
+quadrature at each of the eight settings. No additional force solve or
+snapshot is required. The independent output is observed_sphere.json.
+
+Let A and Z contain the radial and vertical moments of the Newtonian
+baryons and let R and D contain the responses to the nested uniform
+spheres at every sampled spherical radius. One nonnegative vector c
+sets the halo at all 21 rings. Write x for the rotation speed squared,
+u for the in-plane variance, s for the squared sine of the inclination,
+and w for the apparent line variance. Require
+
+    M x + P u = M (A + R c)
+    w = s u + (1 − s) (Z + D c).
+
+The isotropic fit substitutes u = Z + D c. The second fit allows u
+to vary independently at each radius subject to nonnegativity.
+The inclination is fixed at 67.9 degrees. The implementation requires
+an inclination strictly between zero and 90 degrees to keep a positive
+observable response for each free variable.
+
+Each measurement v with uncertainty e supplies one interval around
+v² with lower and upper half-widths d = e (2v − e) and p = e (2v + e).
+The objective minimizes a common nonnegative dilation t. After moving
+the baryonic offsets to the right, the constraints take the form
+
+    E X = g,  −t d ≤ O X − b ≤ t p,  X ≥ 0.
+
+Here X includes c, x, and any free in-plane variances. A fitted halo and
+kinematic profile provide an upper estimate. For window weights η and
+native weights β, impose
+
+    β O ≥ η E,  max(β,0) p + max(−β,0) d ≤ 1.
+
+Then η g − β b ≤ β (O X − b) ≤ t. The code checks the sign for every
+ball, including all unused radii. A small positive shift of the native
+weights repairs numerical violations before normalization. The runner
+replays the serialized halo and the lower bound in physical units.
+Each lower estimate must also permit every available nominal NFW
+witness for the same pressure assumption.
+
+An upper estimate below 1 − 10⁻⁷ demonstrates compatibility. A lower
+estimate above 1 + 10⁻⁷ excludes the sampled spherical family for the
+adopted gas layer. All other cases remain unresolved. The test uses
+ordinary floating point arithmetic. The nominal error intervals carry
+no joint coverage guarantee. A separate halo may fit each grid and
+gas height. Fitting the measured profiles does not establish equality
+of the halo and QUMOND forces or a dynamical formation history.
+
+Synthetic tests check exact one-ring limits, shared coefficients across
+rings, rescaled sphere bases, and replay after deliberate perturbations.
+The staged test exercises all eight settings with manufactured fields.
+The observed comparison awaits execution on Grammar.
+
 ### Minimum joint gap in the DDO 154 pressure windows
 
 The --balance output includes support_gaps for each nominal halo against

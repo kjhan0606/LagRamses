@@ -43,6 +43,7 @@ if [[ $# == 1 && ( $1 == --joint-halo || $1 == --pressure-only || $1 == --column
     if [[ $1 == --balance ]]; then
         git -C "$repo" show "$revision:provenance/tools/ddo154_balance.py" > ddo154_balance.py
         git -C "$repo" show "$revision:provenance/tools/ddo154_log_bends.py" > ddo154_log_bends.py
+        git -C "$repo" show "$revision:provenance/tools/ddo154_observed_sphere.py" > ddo154_observed_sphere.py
     fi
     git -C "$repo" show "$revision:provenance/tools/ddo154_column.py" > ddo154_column.py
     git -C "$repo" show "$revision:provenance/tools/ddo154_mixture.py" > ddo154_mixture.py
@@ -58,5 +59,10 @@ sha256sum inputs/* *.py job.sbatch revision.txt output_policy.txt > inputs.sha25
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MPLCONFIGDIR="$root/mpl"
 /home/kjhan/miniconda3/bin/python -B ddo154_vertical.py "$@"
 sha256sum -c --status inputs.sha256
-sha256sum vertical.json > results.sha256
+products=(vertical.json)
+if [[ ${1:-} == --balance ]]; then
+    products+=(observed_sphere.json)
+fi
+sha256sum "${products[@]}" > results.sha256
+sha256sum -c --status results.sha256
 printf 'DDO154_VERTICAL_COMPLETE\n' > COMPLETE

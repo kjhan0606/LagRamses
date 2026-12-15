@@ -64,6 +64,10 @@ def synthetic():
         json.dump(result,stream,allow_nan=False)
     saved = json.loads(Path("vertical.json").read_text())
     v.verify_balance(saved,table,grids)
+    from ddo154_observed_sphere import from_columns
+    observed = from_columns(saved,table,gas,grids)
+    with open("observed_sphere.json","x") as stream:
+        json.dump(observed,stream,allow_nan=False)
     saved["common_projection"]["both"]["scores"]["qumond"][0] += .1
     with unittest.TestCase().assertRaises(AssertionError):
         v.verify_balance(saved,table,grids)
@@ -117,6 +121,15 @@ class Staged(unittest.TestCase):
                                     MPLCONFIGDIR=str(root/"mpl")))
             data = json.loads((root/"vertical.json").read_text())
             self.assertEqual(len(data["settings"]),8)
+            fits = json.loads((root/"observed_sphere.json").read_text())
+            self.assertEqual(len(fits["settings"]),8)
+            for case in fits["settings"]:
+                self.assertGreater(case["ball_count"],21)
+                for mode in ("isotropic","variable_ratio"):
+                    profile = case[mode]
+                    self.assertEqual(len(profile["window_weights"]),14)
+                    self.assertEqual(len(profile["native_weights"]),42)
+                    self.assertLess(profile["max_window_residual_v2"],1.e-6)
             self.assertEqual(len(data["common_projection"]["both"]["settings"]),8)
             self.assertIsNone(data["common_projection"]["both"]["midpoint"])
             for case in data["settings"]:
