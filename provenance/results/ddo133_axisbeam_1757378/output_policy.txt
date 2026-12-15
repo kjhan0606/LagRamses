@@ -1,0 +1,2 @@
+H I brightness and synthetic rotation checks only. No dumps or backups.
+free_bytes=191656439578624
