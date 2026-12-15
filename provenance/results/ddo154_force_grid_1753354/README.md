@@ -1,0 +1,3 @@
+# DDO 154 individual ring forces
+
+Grammar 1753354 finished the eight static reference cases in 75 s without snapshots. All input and result checksums passed in the run directory. The five legacy data products (fields.json, gaps.csv, changes.csv, radius_pairs.json and bends.json) were byte-identical to the files archived in ../ddo154_force_grid_1749719. The new ring_fields.json retains baryon-only Newtonian and QUMOND speeds on the same twelve original angular rings. The nominal stellar mass-to-light ratio is 0.5 and the distance is 4.04 Mpc. Both gas scale heights have three cell widths in the 64 kpc box and a 125 pc control in the 128 kpc box.
