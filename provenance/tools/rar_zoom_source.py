@@ -245,15 +245,15 @@ def extract(snapshot, center, level, n, *, anchor_level=None, fdm=False, ic_read
     return (*pair,meta,coarse*units.mass_msun)
 
 
-def point_forces(baryons, dark, meta, at, radial, *, centres=None, vertical=None, coarse=None):
+def point_forces(baryons, dark, meta, at, radial, *, centres=None, vertical=None, coarse=None, split=None):
     """Project centre-subtracted fields at arbitrary grid points, leaving exterior samples missing."""
     dx = meta["cell_kpc"]
     points = np.vstack([meta["center_grid"],at])
-    def sample(field, name):
+    def sample(field, name=None):
         acc = np.stack([map_coordinates(f,points.T,order=1,cval=np.nan) for f in field],axis=1)
-        if centres is not None:
+        if name is not None and centres is not None:
             centres[name] = (acc[0]*1.e6/M_PER_KPC).tolist()
-        if vertical is not None:
+        if name is not None and vertical is not None:
             axis, values = vertical
             values[name] = -((acc[1:]-acc[0]) @ axis)*1.e6/M_PER_KPC
         return -np.sum((acc[1:]-acc[0])*radial,axis=1)*1.e6/M_PER_KPC
@@ -263,7 +263,11 @@ def point_forces(baryons, dark, meta, at, radial, *, centres=None, vertical=None
     a0 = A0_CGS*M_PER_KPC*1.e-8
     newton,qumond = discrete_reference(baryons*factor,dx,a0)
     result = dict(baryon=sample(newton,"baryon"),qumond=sample(qumond,"qumond"))
-    del newton,qumond
+    del qumond
+    if split is not None:
+        from rar_zoom_field_split import sample_controls
+        split.update(sample_controls(newton,dx,a0,sample))
+    del newton
     name = "fdm" if meta.get("wave") else "halo"
     result[name] = sample(fourth_order_force(periodic_poisson((baryons+dark)*factor,dx),dx),name)
     if coarse is not None:
@@ -315,7 +319,8 @@ def polar_excess(r, heights, inward, down):
     return dict(positive_heights_kpc=h[mid+1:].tolist(), fields=out)
 
 
-def forces(baryons, dark, meta, radii, normal, major, azimuths=64, *, heights=(0.,), layers=None, coarse=None):
+def forces(baryons, dark, meta, radii, normal, major, azimuths=64, *, heights=(0.,), layers=None, coarse=None,
+           field_split=False):
     """Sample all three fixed fields in the same disc frame without saving cubes."""
     r,x,z = map(lambda v:np.asarray(v,float),(radii,major,normal))
     if (r.ndim!=1 or not len(r) or not np.isfinite(r).all() or r[0]<=0 or np.any(np.diff(r)<=0)
@@ -340,9 +345,10 @@ def forces(baryons, dark, meta, radii, normal, major, azimuths=64, *, heights=(0
         raise ValueError("Rings cross the cutout boundary")
     centres = {}
     down, inward_grid = {}, {}
+    split = {} if field_split else None
     samples = point_forces(baryons, dark, meta, at.reshape(-1,3),
                            np.broadcast_to(radial,at.shape).reshape(-1,3),centres=centres,
-                           vertical=(z,down) if mid else None,coarse=coarse)
+                           vertical=(z,down) if mid else None,coarse=coarse,split=split)
     if coarse is not None:
         # Subtract at each azimuth before taking a median or converting to speed.
         removed = samples.pop("coarse").reshape(at.shape[:-1])[mid]
@@ -371,6 +377,10 @@ def forces(baryons, dark, meta, radii, normal, major, azimuths=64, *, heights=(0
     report = dict(source=meta,radii_kpc=r.tolist(),disc_normal=z.tolist(),major=x.tolist(),
                 azimuths_rad=phi.tolist(),fields=result,centre_acceleration_m_s2=centres,
                 boundary="Periodic cutout, mean density removed, no imposed external field")
+    if field_split:
+        from rar_zoom_field_split import ring_controls
+        report["field_split"] = ring_controls(samples["baryon"].reshape(at.shape[:-1])[mid],
+                                              {k:v.reshape(at.shape[:-1])[mid] for k,v in split.items()})
     if coarse is not None:
         kept = result.pop("fine_only")
         def change(key):
@@ -396,12 +406,13 @@ if __name__=="__main__":
     cli.add_argument("--radii-kpc",type=float,nargs="+",required=True)
     cli.add_argument("--heights-kpc",type=float,nargs="+",default=[0.])
     cli.add_argument("--fdm",action="store_true",help="Use pure FDM with the matching DM provenance file")
+    cli.add_argument("--field-split",action="store_true",help="Measure local and longitudinal force controls")
     cli.add_argument("--ic-reader",type=Path,help="Verify all CDM mass classes and isolate coarse forces")
     args = cli.parse_args()
     if args.output.exists():
         raise FileExistsError(args.output)
     data = extract(args.snapshot,args.center,args.level,args.mesh,fdm=args.fdm,ic_reader=args.ic_reader)
     result = forces(*data[:3],args.radii_kpc,args.normal,args.major,heights=args.heights_kpc,
-                    coarse=data[3] if args.ic_reader is not None else None)
+                    coarse=data[3] if args.ic_reader is not None else None,field_split=args.field_split)
     with args.output.open("x") as stream:
         json.dump(result,stream,allow_nan=False,indent=2)

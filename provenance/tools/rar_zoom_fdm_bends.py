@@ -44,6 +44,9 @@ def paired(radii, cases, tolerance_dex):
                        outer_minus_inner_gbar_dex=dict(zip(CASES, offsets.tolist())))
             rows.append(row)
             idx = np.r_[a,b]
+            if any("field_split" in case for case in cases.values()):
+                from rar_zoom_field_split import bend_split
+                row["field_split"] = bend_split(cases,"fdm",r,row,idx)
             if np.any(g[:,:,idx] <= 0):
                 counts["unsupported_force"] += 1
                 row["balanced"] = None
@@ -52,7 +55,7 @@ def paired(radii, cases, tolerance_dex):
     return dict(counts=counts, pairs=rows, tolerance_dex=tolerance_dex)
 
 
-def compare(snapshot, center, level, mesh, radii, normal, major, tolerance_dex):
+def compare(snapshot, center, level, mesh, radii, normal, major, tolerance_dex, *, field_split=False):
     if not 1 <= level < 22 or not 8 <= mesh <= 2**(level-1) or mesh%2:
         raise ValueError("Need space for a double-width FDM box and a finer mesh")
     def stamp():
@@ -62,7 +65,7 @@ def compare(snapshot, center, level, mesh, radii, normal, major, tolerance_dex):
     cases = {}
     for name, lev, n in zip(CASES, (level,level,level+1,level+1), (mesh,2*mesh,2*mesh,4*mesh)):
         b,d,meta = extract(snapshot,center,lev,n,anchor_level=level,fdm=True)
-        cases[name] = forces(b,d,meta,radii,normal,major)
+        cases[name] = forces(b,d,meta,radii,normal,major,field_split=field_split)
         del b,d
         base = cases["base"]["source"]
         for key in ("wave","scale_factor","time_seconds","physical_box_kpc","unit_source"):
@@ -90,11 +93,12 @@ if __name__ == "__main__":
         cli.add_argument("--"+arg, type=int, required=True)
     cli.add_argument("--radii-kpc", type=float, nargs="+", required=True)
     cli.add_argument("--tolerance-dex", type=float, required=True)
+    cli.add_argument("--field-split",action="store_true",help="Measure local and longitudinal force controls")
     args = cli.parse_args()
     if args.output.exists():
         raise FileExistsError(args.output)
     report = compare(args.snapshot,args.center,args.level,args.mesh,args.radii_kpc,
-                     args.normal,args.major,args.tolerance_dex)
+                     args.normal,args.major,args.tolerance_dex,field_split=args.field_split)
     payload = json.dumps(report, allow_nan=False, indent=2)
     with args.output.open("x") as stream:
         stream.write(payload)

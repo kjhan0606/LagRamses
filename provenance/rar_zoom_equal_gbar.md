@@ -1,5 +1,8 @@
 # Comparing two bends at similar baryonic acceleration
 
+For the contribution of the full three-dimensional QUMOND solution
+to a six-ring bend, see the [fixed-source force split](rar_zoom_field_split.md).
+
 Run `provenance/tools/rar_zoom_equal_gbar.py CUTOUT.json PAIRS.json --tolerance-dex T`
 on the output of `rar_zoom_cutout_compare.py`. This reads the existing force
 tables. Specify T and the physical ring grid before inspecting the rotation

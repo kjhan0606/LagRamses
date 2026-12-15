@@ -244,7 +244,7 @@ def resolution_audit(cases, census):
 
 def compare(snapshot, center, level, mesh, radii, normal, major, *, view=None, planned_view=None, force_heights=None,
             ic_reader=None, r200c_kpc=None, aexp=None, annulus_edges=None,
-            half_height=None, birth_log=None, wide_fine=False):
+            half_height=None, birth_log=None, wide_fine=False, field_split=False):
     audit = (ic_reader, r200c_kpc, aexp)
     if any(x is None for x in audit) and not all(x is None for x in audit):
         raise ValueError("Specify IC reader, catalogue R200c and epoch together")
@@ -307,7 +307,7 @@ def compare(snapshot, center, level, mesh, radii, normal, major, *, view=None, p
         layers[key] = {} if slab is not None else None
         b, d, meta, *extra = extract(snapshot, center, lev, n, anchor_level=level, ic_reader=ic_reader)
         report = forces(b,d,meta,radii,normal,major,azimuths,heights=heights,layers=layers[key],
-                        coarse=extra[0] if extra else None)
+                        coarse=extra[0] if extra else None,field_split=field_split)
         del b,d,extra
         if report["source"]["mass_msun"]["cdm"] <= 0:
             raise ValueError("No CDM in the reconstructed halo cutout")
@@ -326,7 +326,7 @@ def compare(snapshot, center, level, mesh, radii, normal, major, *, view=None, p
         np.testing.assert_array_equal(np.asarray(wide["start"])*2,meta["start"])
         for family,mass in wide["mass_msun"].items():
             np.testing.assert_allclose(meta["mass_msun"][family],mass,rtol=1.e-11,atol=0.)
-        fourth = forces(b,d,meta,radii,normal,major,azimuths)
+        fourth = forces(b,d,meta,radii,normal,major,azimuths,field_split=field_split)
         del b,d
     after = snapshot.stat()
     if (before.st_ino, before.st_size, before.st_mtime_ns) != (after.st_ino, after.st_size, after.st_mtime_ns):
@@ -416,6 +416,7 @@ if __name__ == "__main__":
     cli.add_argument("--radii-kpc", type=float, nargs="+", required=True)
     cli.add_argument("--force-heights-kpc",type=float,nargs="+")
     cli.add_argument("--wide-fine",action="store_true",help="Add a midplane grid with 4*mesh cells per side")
+    cli.add_argument("--field-split",action="store_true",help="Measure local and longitudinal force controls")
     cli.add_argument("--planned-view",type=Path,help="Use gas-view sampling and beam without velocities")
     cli.add_argument("--gas-view",type=Path,help="JSON with inclination_deg, indices and systemic_kms")
     cli.add_argument("--ic-reader",type=Path)
@@ -429,7 +430,7 @@ if __name__ == "__main__":
         raise FileExistsError(args.output)
     data = compare(args.snapshot, args.center, args.level, args.mesh, args.radii_kpc, args.normal, args.major,
                    wide_fine=args.wide_fine,force_heights=args.force_heights_kpc,annulus_edges=args.annulus_edges_kpc,
-                   half_height=args.half_height_kpc,birth_log=args.birth_log,
+                   half_height=args.half_height_kpc,birth_log=args.birth_log,field_split=args.field_split,
                    ic_reader=args.ic_reader,r200c_kpc=args.r200c_kpc,aexp=args.aexp,
                    planned_view=json.loads(args.planned_view.read_text()) if args.planned_view else None,
                    view=json.loads(args.gas_view.read_text()) if args.gas_view else None)

@@ -129,6 +129,12 @@ def discrete_reference(density: np.ndarray, dx: float, a0_code: float,
     return newtonian, qumond
 
 
+def simple_nu_excess_factor(gnorm, a0_code):
+    """The same simple-nu factor for the Poisson source and local diagnostics."""
+    x = np.maximum(gnorm / a0_code, 1.0e-30)
+    return 0.5 * (np.sqrt(1.0 + 4.0 / x) - 1.0)
+
+
 def discrete_phantom_density(newtonian, dx, a0_code, external_newtonian=None):
     """Simple-nu phantom density in a periodic box with Poisson prefactor 4 pi."""
     total_newtonian = newtonian
@@ -138,8 +144,7 @@ def discrete_phantom_density(newtonian, dx, a0_code, external_newtonian=None):
             raise ValueError("The external Newtonian field must have three finite components")
         total_newtonian = newtonian + external[:, None, None, None]
     gnorm = np.sqrt(np.sum(total_newtonian**2, axis=0))
-    x = np.maximum(gnorm / a0_code, 1.0e-30)
-    nu_minus_one = 0.5 * (np.sqrt(1.0 + 4.0 / x) - 1.0)
+    nu_minus_one = simple_nu_excess_factor(gnorm, a0_code)
     return -central_divergence(nu_minus_one[None, ...] * total_newtonian, dx) / FOURPI
 
 

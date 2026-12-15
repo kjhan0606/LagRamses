@@ -472,6 +472,10 @@ def paired_features(report, tolerance_dex, *, pilot=None):
     if "wide_fine" in report:
         interpolation["wide_fine"] = interpolation_audit(report["wide_fine"])
     rectangle = fourth_case(report,data,r) if "wide_fine" in report else None
+    split_cases = {key:cases[key] for key in CASES}
+    if rectangle is not None:
+        split_cases["wide_fine"] = report["wide_fine"]
+    has_split = any("field_split" in case for case in split_cases.values())
     counts = dict(candidates=0, nonpositive_center=0, outside_tolerance=0,
                   matched=0, unsupported_force=0, native_support_certified=0)
     if pilot is not None:
@@ -542,6 +546,9 @@ def paired_features(report, tolerance_dex, *, pilot=None):
                 if np.all(rectangle[:,:,idx]>0):
                     box_check["balanced"] = balanced_rectangle(r,row,idx,rectangle[:,:,idx],"halo")
                 row["wide_fine"] = box_check
+            if has_split:
+                from rar_zoom_field_split import bend_split
+                row["field_split"] = bend_split(split_cases,"halo",r,row,idx)
             rows.append(row)
             bad = [key+"/"+name for key, fields in data.items() for name, g in fields.items()
                    if np.any(g[idx] <= 0)]

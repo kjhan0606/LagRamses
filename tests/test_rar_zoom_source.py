@@ -332,6 +332,19 @@ class ZoomSource(unittest.TestCase):
         original = compare(*args)
         report = compare(*args,wide_fine=True)
         self.assertEqual({k:v for k,v in report.items() if k!="wide_fine"},original)
+        split = compare(*args,wide_fine=True,field_split=True)
+        pairs = paired_features(split,10.)
+        detail = pairs["pairs"][0].pop("field_split")
+        self.assertEqual(pairs,paired_features(report,10.))
+        self.assertEqual(detail["control"],"halo")
+        self.assertEqual(len(detail["cases"]),4)
+        for key,case in detail["cases"].items():
+            expected = pairs["pairs"][0]["wide_fine"]["balanced"]["qumond_minus_halo_dex"][key]
+            self.assertAlmostEqual(sum(case["terms_dex"].values()),expected)
+        split["cases"]["fine"]["field_split"]["median_m_s2"]["local_vector"][0] = -1.
+        checked = paired_features(split,10.)
+        self.assertEqual(checked["pairs"][0].pop("field_split")["cases"]["fine"]["unsupported"],["local_vector"])
+        self.assertEqual(checked,pairs)
         def projected():
             result = paired_features(report,10.)
             json.dumps(result,allow_nan=False)
@@ -447,6 +460,13 @@ nstep_coarse = 3
         from rar_zoom_fdm_bends import compare
         path,_ = self.wave_snapshot()
         report = compare(path,[.0625]*3,4,8,[.2,.4,.6,.8,1.,1.2],[0,0,1],[1,0,0],10.)
+        split = compare(path,[.0625]*3,4,8,[.2,.4,.6,.8,1.,1.2],[0,0,1],[1,0,0],10.,field_split=True)
+        detail = split["pairs"][0].pop("field_split")
+        self.assertEqual(detail["control"],"fdm")
+        for key,case in detail["cases"].items():
+            expected = report["pairs"][0]["balanced"]["qumond_minus_fdm_dex"][key]
+            self.assertAlmostEqual(sum(case["terms_dex"].values()),expected)
+        self.assertEqual(split["pairs"],report["pairs"])
         json.dumps(report,allow_nan=False)
         self.assertEqual(report["counts"]["matched"],1)
         self.assertIsNotNone(report["pairs"][0]["balanced"])
