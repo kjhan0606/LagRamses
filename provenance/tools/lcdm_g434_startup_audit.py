@@ -13,14 +13,16 @@ from lcdm_g434_metal_layout import verify
 from lcdm_g434_reader_check import compare
 
 
-def step(log):
+def step(log, *, cooling=False):
+    if ("[RAR_COOLING_LEVEL]" in log)!=cooling:
+        raise ValueError("Unexpected cooling mode")
     for token in ("Run completed","IC/namelist omega_b consistent",
                   "FFTW3 CPU direct Poisson solver enabled","FFT direct solve DONE"):
         if token not in log:
             raise ValueError("Missing "+token)
     error = re.search(r"ERROR:|FATAL:|Aborting|GRID_CAPACITY_FIXED|GRID_GROW|failed to converge|"
                       r"NaN/Inf detected|NaN detected|Floating point exception|segmentation fault|"
-                      r"Some grid are outside|RAR_BIRTH_MASK|RAR_COOLING_LEVEL|\b(?:nan|inf(?:inity)?)\b",log,re.I)
+                      r"Some grid are outside|RAR_BIRTH_MASK|Too many iterations in solve_cooling|\*\*\* DIAG|\b(?:nan|inf(?:inity)?)\b",log,re.I)
     if error:
         raise ValueError("Invalid solver log: "+error[0])
     checks = [line for line in log.splitlines() if "NaN_CHK" in line]
@@ -52,11 +54,11 @@ def step(log):
                 l13_grids=dict(grid).get(13,0),nan_checks=len(checks))
 
 
-def audit(folder):
+def audit(folder, *, cooling_reference=None):
     if any(folder.glob("output_*")) or any(folder.glob("backup_*")):
         raise ValueError("Unexpected RAMSES dump")
     log = (folder/"run.log").read_text()
-    result = step(log)
+    result = step(log, cooling=cooling_reference is not None)
     verify(log,primordial=True)
     initial = census(log)
     phase = signatures(log,initial["particles_by_rank"])
@@ -65,7 +67,14 @@ def audit(folder):
                       initial["particles_by_ic_level"])
     if any(row["active_floored"] for row in density["levels"]):
         raise ValueError("Unexpected initialization floor")
-    if folder.name=="fixed":
+    if cooling_reference is not None:
+        if (folder.name!="adaptive" or "IC refinement map fixed:" in log or
+                "[RAR_AMR_MAP] source=density " not in log.partition("Starting time integration")[2]):
+            raise ValueError("Cooling pilot requires adaptive density flags")
+        compare_phase(cooling_reference["phase"],phase)
+        if json.loads(json.dumps(initial))!=cooling_reference["initial"] or checked!=cooling_reference["density"]:
+            raise ValueError("Cooling changed the IC census or density")
+    elif folder.name=="fixed":
         if "IC refinement map fixed:" not in log or "source=density " in log:
             raise ValueError("Expected fixed support")
     else:

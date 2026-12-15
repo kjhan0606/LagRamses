@@ -12,7 +12,10 @@ set -Eeuo pipefail
 umask 077
 ulimit -c 0
 cic=0
-if [[ $# == 4 && $4 == --cic ]]; then cic=1; else test "$#" = 3; fi
+thermal=0
+if [[ $# == 4 && $4 == --cic ]]; then cic=1
+elif [[ $# == 4 && $4 == --cooling ]]; then cic=1; thermal=1
+else test "$#" = 3; fi
 revision=$1
 [[ $2 =~ ^[0-9]+$ && $3 =~ ^[a-f0-9]{64}$ ]]
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
@@ -46,6 +49,7 @@ grep -Fxq Z99_GROUP434_IC_AND_RAW_FIELD_COMPARISON_COMPLETE "$ic/COMPLETE"
 free=$(df -B1 --output=avail "$base" | tail -1)
 test "$free" -ge 536870912000
 root=$base/runs/g434_start13_$SLURM_JOB_ID
+if ((thermal)); then root=$base/runs/g434_cool13_$SLURM_JOB_ID; fi
 mkdir "$root"
 trap 'if [[ ! -f "$root/COMPLETE" ]]; then touch "$root/FAILED"; fi' EXIT
 cd "$root"
@@ -89,29 +93,54 @@ export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIB
 python3 -EB "$tools/lcdm_g434_build_parity.py" "$build" > build_check.json
 cp "$build/ramses_final3d" .
 grep '  ramses_final3d$' "$build/PAYLOAD.sha256" | sha256sum -c --status
-printf 'adiabatic initialization only, z=99, two serial cases\nnoutput=1 aout=1.1 tout=1d100 foutput=fbackup=1000000000 nstepmax=0\nexpected dumps and backups=0 free_bytes=%s\n' "$free" > output_policy.txt
-python3 -EB "$tools/lcdm_g434_startup_audit.py" prepare "$ic"
-for mode in fixed adaptive; do
+modes=(fixed adaptive)
+purpose="adiabatic initialization only, z=99, two serial cases"
+if ((thermal)); then
+    modes=(adaptive)
+    purpose="adaptive first step, z=99, primordial cooling and integrated FRW time"
+    git -C "$repo" archive "$revision" provenance/tools/lcdm_g434_{adaptive_cooling,thermal_pair}.py \
+        "$archive/reader_1746923/density_velocity.json" | tar -x
+    export RAR_COOLING_FRW_INTEGRAL=1 RAR_COOLING_LEVEL_SUMMARY=1 RAR_GLOBAL_INVENTORY=1
+    unset RAR_COOLING_COMMIT_LEDGER
+fi
+printf '%s\nnoutput=1 aout=1.1 tout=1d100 foutput=fbackup=1000000000 nstepmax=0\nexpected dumps and backups=0 free_bytes=%s\n' "$purpose" "$free" > output_policy.txt
+if ((thermal)); then
+    python3 -EB "$tools/lcdm_g434_adaptive_cooling.py" prepare "$ic" "$ref/adaptive"
+else
+    python3 -EB "$tools/lcdm_g434_startup_audit.py" prepare "$ic"
+fi
+for mode in "${modes[@]}"; do
     cd "$root/$mode"
-    cp "$root/$archive/measured/geometry_z99.json" .
+    if ((!thermal)); then
+        cp "$root/$archive/measured/geometry_z99.json" .
+        python3 -EB "$tools/lcdm_g434_startup_audit.py" header "$ic"
+    fi
     realpath effective.nml | tee -a "$root/output_policy.txt"
-    python3 -EB "$tools/lcdm_g434_startup_audit.py" header "$ic"
     sha256sum effective.nml header.json selected_inputs.sha256 ../ramses_final3d > inputs.sha256
     if ((cic)); then
-        cmp effective.nml "$ref/$mode/effective.nml"
+        if ((!thermal)); then cmp effective.nml "$ref/$mode/effective.nml"; fi
         cp ../trace_points.txt .
         sha256sum -c --status ../trace.sha256
         cat ../trace.sha256 >> inputs.sha256
     fi
     srun --mpi=pmi2 --ntasks=8 --cpu-bind=cores ../ramses_final3d effective.nml > run.log 2>&1
     sha256sum -c --status inputs.sha256
-    python3 -EB "$tools/lcdm_g434_startup_audit.py" audit "$ic"
-    if ((cic)); then
-        python3 -EB "$tools/lcdm_g434_cic_audit.py" "$ref/$mode/audit.json" > cic.json
+    if ((thermal)); then
+        python3 -EB "$tools/lcdm_g434_adaptive_cooling.py" audit "$ic" "$ref/adaptive"
+    else
+        python3 -EB "$tools/lcdm_g434_startup_audit.py" audit "$ic"
+        if ((cic)); then
+            python3 -EB "$tools/lcdm_g434_cic_audit.py" "$ref/$mode/audit.json" > cic.json
+        fi
     fi
 done
 cd "$root"
-sha256sum job.sbatch revisions.txt dmo.sha256 registration.sha256 registration.json output_policy.txt build_check.json {fixed,adaptive}/{inputs.sha256,run.log,audit.json} > artifacts.sha256
-if ((cic)); then sha256sum trace.sha256 {fixed,adaptive}/cic.json >> artifacts.sha256; fi
+sha256sum job.sbatch revisions.txt dmo.sha256 registration.sha256 registration.json output_policy.txt build_check.json > artifacts.sha256
+for mode in "${modes[@]}"; do
+    sha256sum "$mode"/{inputs.sha256,run.log,audit.json} >> artifacts.sha256
+    if ((cic)); then sha256sum "$mode/cic.json" >> artifacts.sha256; fi
+done
+if ((cic)); then sha256sum trace.sha256 >> artifacts.sha256; fi
 sha256sum -c --status artifacts.sha256
-echo G434_STARTUP_COMPARE_COMPLETE > COMPLETE
+if ((thermal)); then echo G434_ADAPTIVE_COOLING_COMPLETE > COMPLETE
+else echo G434_STARTUP_COMPARE_COMPLETE > COMPLETE; fi

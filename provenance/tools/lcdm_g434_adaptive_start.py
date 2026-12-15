@@ -40,7 +40,7 @@ def decks():
     return {"fixed":base, "adaptive":base.replace(old,new)}
 
 
-def prepare(root, source):
+def prepare(root, source, *, adaptive_only=False):
     """Create both views in new directories only after checking the original input hashes."""
     raw = (ARCHIVE/"selected_inputs.sha256").read_bytes()
     if any((root/m).exists() for m in decks()):
@@ -54,6 +54,8 @@ def prepare(root, source):
         if h.hexdigest()!=digest:
             raise ValueError("Changed Group 434 input "+name)
     for mode, body in decks().items():
+        if adaptive_only and mode!="adaptive":
+            continue
         folder = root/mode
         folder.mkdir()
         (folder/"selected_inputs.sha256").write_bytes(raw)

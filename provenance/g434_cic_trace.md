@@ -32,3 +32,28 @@ energies, final mesh counts and clock summaries to 1751233. Preserve
 any discrepancy for investigation. No additional output times apply.
 The comparison is restricted to the first coarse update with no cooling
 or stellar or black-hole sources.
+
+## Adaptive thermal startup
+
+The --cooling option runs only the adaptive case, using the same
+trace build and all 60 IC hashes. The completed adaptive run 1751233
+supplies the reference deck, gas density and phase signature. The
+separate adiabatic replay 1751770 will supply the matched CIC counts.
+No conclusion about the replay depends on the cooling job.
+
+The change enables native equilibrium cooling and the Haardt and
+Madau background prescription with J21 = 0 and z_reion = 8.5.
+Enabling the prescription does not imply a significant external UV
+field at z = 99. The thermal solver uses cooling_varmax = 4 and
+integrates the FRW proper duration of each subcycle. Gas starts
+with primordial H and He in the metal-capable layout. There are
+no stellar, black hole, dust or radiation sources. This first update
+does not probe feedback or later enrichment.
+
+Check the actual cooling intervals against the nine printed clocks
+and the eight finest intervals. The global inventories bracket the
+base cooling call alone, after the finer updates. Compare the energy
+change only with the accepted base increment. Report the sum of
+increments over all 16 calls separately. The leaf counts reconstruct
+the AMR volume at the base call. If L13 activates, the L8–12 clock
+and volume checks no longer apply and the logs need separate analysis.
