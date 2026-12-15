@@ -21,7 +21,9 @@ for root,name,count in ((original,'original',8),(half,'half',16),(flat,'flat',8)
     if (root/'COMPLETE').exists():
         assert (root/'COMPLETE').read_text().strip()=='EIGHT'+name.upper()+'_EXECUTED'
         status='executed'
-    log=(path/'run.log').read_text()
+    with (path/'run.log').open() as stream:
+        log=''.join(line for line in stream if any(t in line for t in
+                    ('RAR_QUMOND_EVOLVE_END_V1','*** DIAG','Run completed')))
     completed=log.count('RAR_QUMOND_EVOLVE_END_V1')
     files=sorted(path.glob('gravity_kicks_*.tsv'))
     assert len(files) in (completed,completed+1) and 0<len(files)<=count

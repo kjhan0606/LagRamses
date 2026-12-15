@@ -3,7 +3,7 @@
 #SBATCH --partition=normal
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
-#SBATCH --mem=2G
+#SBATCH --mem=8G
 #SBATCH --time=00:05:00
 #SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/qumond_widecheck_%j.out
 #SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/qumond_widecheck_%j.err

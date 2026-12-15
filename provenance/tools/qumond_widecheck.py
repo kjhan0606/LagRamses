@@ -6,7 +6,9 @@ import numpy as np
 
 def read(root,wide):
     path=root/'l8/seed'
-    log=(path/'run.log').read_text()
+    with (path/'run.log').open() as stream:
+        log=''.join(line for line in stream if any(t in line for t in
+                    ('RAR_QUMOND_EVOLVE_END_V1','*** DIAG','Run completed')))
     done=log.count('RAR_QUMOND_EVOLVE_END_V1')
     status='incomplete'
     if (root/'COMPLETE').exists():
