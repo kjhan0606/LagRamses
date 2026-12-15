@@ -60,5 +60,66 @@ program test_rar_birth_mask
   call agn_deposit_material(row,fields,1,fraction,loaded,velocity*loaded,0._dp, &
        1._dp,5._dp/3,1._dp,1.e9_dp,deferred,ierr)
   if(ierr/=0.or.maxval(abs(row-initial))>1.e-14_dp)error stop 15
+  call check_jet(0.75_dp,0.375_dp,[0.5625_dp,5._dp/12._dp])
+  call check_jet(0.25_dp,0.625_dp,[0.4375_dp,7._dp/12._dp])
+  call check_jet(0.75_dp,0.375_dp,[0.5625_dp,0.5625_dp],.true.)
   print *, 'RAR birth mask and donor fraction checks passed'
+contains
+  subroutine check_jet(donor_tag, ambient_tag, expected, equal_mass)
+    use agn_feedback_deposition, only: agn_pack_load,agn_unpack_load,agn_jet_geometry,agn_jet_delta
+    implicit none
+    logical, optional, intent(in) :: equal_mass
+    real(dp), intent(in) :: donor_tag,ambient_tag,expected(2)
+    real(dp), parameter :: volumes(3)=[1._dp,1._dp,8._dp], spin(3)=[0._dp,0._dp,1._dp]
+    real(dp), parameter :: speed=2._dp
+    real(dp) :: gas(18,3),total(18),payload(17),bulk(3),material(13),mass,weights(2,2),axis(3)
+    real(dp) :: dm,dpjet(3),de,debt,tag(2),norm(2)
+    integer :: j,rc
+    logical :: star_ok,sink_ok
+    ! Conservative densities. Hydrogen, helium and oxygen close the mass budget.
+    gas=0._dp
+    gas(1,:)=[8._dp,1._dp,1._dp]
+    gas(2,1)=4._dp
+    gas(5,:)=[9._dp,1._dp,1._dp]
+    gas(6,:)=[1._dp,0._dp,0._dp]
+    gas(7,:)=[5._dp,0.75_dp,0.75_dp]
+    gas(8,:)=0.25_dp*gas(1,:)
+    gas(11,:)=gas(6,:)
+    gas(18,:)=[8._dp*donor_tag,ambient_tag,ambient_tag]
+    if(present(equal_mass))then
+       if(equal_mass)gas(:,3)=gas(:,3)/volumes(3)
+    endif
+    total=matmul(gas,volumes)
+    call agn_withdraw_cell(gas(:,1),fields,1,3._dp,volumes(1),mass,bulk,material,rc)
+    if(rc/=0.or.mass/=2._dp)error stop 30
+    call agn_pack_load(mass,bulk,material,payload)
+    mass=0._dp
+    bulk=0._dp
+    material=0._dp
+    call agn_unpack_load(payload,mass,bulk,material)
+    if(material(13)/=donor_tag.or.mass/=2._dp)error stop 31
+    call agn_jet_geometry(spin,spin,2._dp,weights(:,1),axis)
+    call agn_jet_geometry(-spin,spin,2._dp,weights(:,2),axis)
+    norm=matmul(weights,volumes(2:3))
+    do j=1,2
+       call agn_jet_delta(mass,weights(:,j),norm,bulk,axis,speed,dm,dpjet,de)
+       if(dm*volumes(j+1)/=1._dp)error stop 32
+       call agn_deposit_material(gas(:,j+1),fields,1,material,dm,dpjet,de, &
+            volumes(j+1),5._dp/3,1._dp,1.e9_dp,debt,rc)
+       if(rc/=0.or.debt/=0._dp)error stop 33
+       if(abs(gas(11,j+1)*volumes(j+1)-0.125_dp)>1.e-14_dp)error stop 40
+       if(gas(6,j+1)/=gas(11,j+1))error stop 41
+       tag(j)=gas(18,j+1)/gas(1,j+1)
+       star_ok=rar_birth_allowed(14-j,tag(j),1._dp)
+       sink_ok=rar_birth_allowed(14-j,gas(18,j+1),gas(1,j+1))
+       if(star_ok.neqv.sink_ok)error stop 34
+       if(star_ok.neqv.(expected(j)>rar_birth_cut))error stop 35
+       if(rar_birth_allowed(11,tag(j),1._dp))error stop 36
+    enddo
+    if(maxval(abs(tag-expected))>1.e-14_dp)error stop 37
+    total(5)=total(5)+0.5_dp*mass*speed**2
+    if(maxval(abs(matmul(gas,volumes)-total))>1.e-13_dp)error stop 38
+    if(maxval(abs(sum(gas(7:17,:),dim=1)-gas(1,:)))>1.e-14_dp)error stop 39
+    print '(a,3f10.6)', 'Jet tracer before and after on small and large cells ',ambient_tag,tag
+  end subroutine
 end program

@@ -649,3 +649,34 @@ Retain any such step-2 record separately. Check the two completed cooling
 cycles, coarse conservation lines and proper times. Report subsequent
 epochs separately because adaptive steps can differ. The experiment
 neither measures galaxy rotation nor demonstrates live black hole growth.
+
+### AGN jets and the local birth threshold
+
+The synthetic test in [run_rar_birth_mask.sh](../tests/run_rar_birth_mask.sh)
+uses the production scalar selector, donor withdrawal, load packing and
+unpacking, bipolar geometry, jet increments and receiver deposition.
+A donor with mass eight supplies two units after the withdrawal cap.
+Each lobe transfers one unit to a different receiver. The L13 and L12
+receivers have volumes one and eight. Both meet the example L12 minimum.
+The threshold is strictly above 0.5 for both star and sink selection.
+
+| Donor fraction | Initial receiver fraction | Receiver masses | Final L13 | Final L12 |
+|---:|---:|---:|---:|---:|
+| 0.75 | 0.375 | 1, 8 | 0.562500 | 0.416667 |
+| 0.25 | 0.625 | 1, 8 | 0.437500 | 0.583333 |
+| 0.75 | 0.375 | 1, 1 | 0.562500 | 0.562500 |
+
+For pre-existing mass M and incoming mass m the new fraction is
+(M f_cell + m f_jet)/(M+m). Equal initial masses remove the difference
+between levels. With equal density, the smaller receiver changes eligibility
+in both directions. L11 remains excluded. A transported marker alone
+therefore cannot certify local CDM particle purity after AGN feedback.
+Compare the independent particle census at the same physical radii.
+
+All 18 volume-integrated fields close to 1e-13 in code units after adding
+the prescribed jet energy. Each receiver gains 0.125 oxygen mass, also
+recorded in total metals. The marker contributes no additional gas mass.
+This is a three-cell operator check with prescribed loading and spin.
+It contains no MPI exchange, live seed formation, accretion history,
+stellar yield calculation or measurement of the frequency of cut crossings
+in a galaxy. No production threshold is selected.
