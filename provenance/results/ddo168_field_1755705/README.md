@@ -1,0 +1,11 @@
+# Paired static gravity fields in DDO 168
+
+Grammar 1755705 at e5bd8b3 used three [LITTLE THINGS images](../sparc_pair_inputs/urls.txt) and the [median IRAC position](../ddo168_light_1755630/README.md). The distance is 4.25 Mpc. Both inclinations use PA 95.5 degrees modulo 180 from [Johnson et al. 2015](https://arxiv.org/pdf/1504.06673#page=4). We use their published geometry for sensitivity tests. The numerical pipeline reads no observed rotation curve.
+
+IRAC channel 1 uses a 15 pixel median filter, sky median in the 145 to 180 arcsec annulus, a 130 arcsec aperture and stellar M/L 0.5. The two H I weightings use a 13.5 arcsec circular beam and 240 arcsec aperture with a helium multiplier of 1.33. Flux is conserved when removing negative pixels within deprojected 250 pc annuli, merging negative bins as needed. The stellar and gas exponential heights of 300 and 200 pc are inherited test assumptions. Photometric calibration, point sources, thickness and missing outer matter remain uncertain.
+
+We assign mass on a 62.5 pc plane and integrate the vertical density into each 3D cell. Both theories use identical baryons. The periodic uniform reference solver subtracts mean density, solves the Newtonian field, constructs the simple-nu phantom source at a0 = 1.2e-10 m/s², and solves the second Poisson equation. The Newtonian comparison adds the project NFW model from the stellar mass, using zero offsets for stellar mass and concentration. Baryons alone are a diagnostic. This calculation tests a prescribed halo and a discrete reference solver. Cosmological formation and lagRamses AMR accuracy require separate tests.
+
+We take the log10 of the mean inward acceleration over 64 directions. The 2.06 kpc value minus the linear interpolant at that radius from 1.24 and 2.89 kpc defines the bend. The gap is QUMOND minus NFW in dex. Speeds are circular equivalents of mean forces. At 256³ the 46.5 degree gaps are -0.00584 and -0.00818 dex. At 63 degrees the robust map changes sign between resolutions. The stellar mass of 1.043e8 solar masses warrants checking against independent normalizations before interpreting the gap.
+
+[Forces and speeds](products/curves.csv) · [Bends](products/bends.csv)
