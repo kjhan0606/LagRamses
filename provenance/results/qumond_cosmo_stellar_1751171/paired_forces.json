@@ -1,0 +1,520 @@
+{
+  "control": "Newtonian baryons",
+  "external_field": "0.5 a0 along +y in QUMOND only",
+  "common_epochs": [
+    {
+      "rms_cm_s2": {
+        "total": 5.478412878078264e-10,
+        "fixed_qumond_baryons": 5.478412878078264e-10,
+        "newtonian_redistribution": 0.0,
+        "closure": 1.0670941404827687e-25
+      },
+      "signed_inner_product_cm2_s4": 0.0,
+      "density_difference_rms_code": 0.0,
+      "poisson_difference": {
+        "source_rms_code": 0.0,
+        "residual_rms_code": 0.0,
+        "residual_over_source": null
+      },
+      "relative_operator_errors": {
+        "newtonian": {
+          "newton": 9.380664292805533e-10,
+          "total": 9.380664292805533e-10,
+          "force": 1.3558525646851505e-16
+        },
+        "qumond": {
+          "newton": 9.380664292805533e-10,
+          "phantom": 3.697825723380764e-15,
+          "total": 9.699053514067424e-10,
+          "force": 1.3353963091740775e-16
+        }
+      },
+      "fixed_mass_external_split": {
+        "zero_field_minus_newtonian_rms_cm_s2": 2.139835928828768e-09,
+        "imposed_minus_zero_field_rms_cm_s2": 1.6193717153081788e-09,
+        "signed_inner_product_cm2_s4": -3.4505662390098447e-18,
+        "poisson_relative_residual": 9.078431177022966e-12
+      },
+      "external_history": {
+        "imposed_minus_zero_rms_cm_s2": 1.6193717149507942e-09,
+        "instantaneous_rms_cm_s2": 1.6193717153081788e-09,
+        "redistribution_at_zero_field_rms_cm_s2": 7.501229059026183e-19,
+        "signed_inner_product_cm2_s4": -5.7873811385747255e-28,
+        "density_difference_rms_code": 0.0
+      },
+      "zero_minus_newtonian_rms_cm_s2": 2.139835928472439e-09,
+      "step": null,
+      "phase": "initial",
+      "aexp": 0.019999999552965164,
+      "elapsed_myr": 0.0
+    },
+    {
+      "rms_cm_s2": {
+        "total": 5.47071204476202e-10,
+        "fixed_qumond_baryons": 5.470710487895522e-10,
+        "newtonian_redistribution": 1.56046820263326e-16,
+        "closure": 1.1151142246305801e-25
+      },
+      "signed_inner_product_cm2_s4": 8.51716587083324e-26,
+      "density_difference_rms_code": 2.437425727871674e-08,
+      "poisson_difference": {
+        "source_rms_code": 3.6073477368959746e-11,
+        "residual_rms_code": 1.1428013130440294e-16,
+        "residual_over_source": 3.167982119814651e-06
+      },
+      "relative_operator_errors": {
+        "newtonian": {
+          "newton": 7.571756789558434e-10,
+          "total": 7.571756789558434e-10,
+          "force": 1.4346799392264735e-16
+        },
+        "qumond": {
+          "newton": 7.573474244530098e-10,
+          "phantom": 3.730339463384087e-15,
+          "total": 8.613051366066556e-10,
+          "force": 1.3733035759143612e-16
+        }
+      },
+      "fixed_mass_external_split": {
+        "zero_field_minus_newtonian_rms_cm_s2": 2.13855482521925e-09,
+        "imposed_minus_zero_field_rms_cm_s2": 1.618827953859337e-09,
+        "signed_inner_product_cm2_s4": -3.447366976120622e-18,
+        "poisson_relative_residual": 9.681992402822914e-12
+      },
+      "external_history": {
+        "imposed_minus_zero_rms_cm_s2": 1.6188292055957722e-09,
+        "instantaneous_rms_cm_s2": 1.618827953859337e-09,
+        "redistribution_at_zero_field_rms_cm_s2": 1.2689141704070715e-15,
+        "signed_inner_product_cm2_s4": 2.0263459108995935e-24,
+        "density_difference_rms_code": 7.215287684030385e-08
+      },
+      "zero_minus_newtonian_rms_cm_s2": 2.1385562053387508e-09,
+      "step": 0,
+      "phase": "before_sources",
+      "aexp": 0.020012598145358974,
+      "elapsed_myr": 0.1163704435647658
+    },
+    {
+      "rms_cm_s2": {
+        "total": 5.470760329630113e-10,
+        "fixed_qumond_baryons": 5.470758772763348e-10,
+        "newtonian_redistribution": 1.5604684593386216e-16,
+        "closure": 1.1089054745988587e-25
+      },
+      "signed_inner_product_cm2_s4": 8.517242511919869e-26,
+      "density_difference_rms_code": 2.437425727871674e-08,
+      "poisson_difference": {
+        "source_rms_code": 3.6073477368959746e-11,
+        "residual_rms_code": 3.8416062923584324e-19,
+        "residual_over_source": 1.0649392774271412e-08
+      },
+      "relative_operator_errors": {
+        "newtonian": {
+          "newton": 8.486356563587141e-10,
+          "total": 8.486356563587141e-10,
+          "force": 1.421579804201844e-16
+        },
+        "qumond": {
+          "newton": 8.486354296963724e-10,
+          "phantom": 3.8135015827307066e-15,
+          "total": 7.036830820464806e-10,
+          "force": 1.3830901921192493e-16
+        }
+      },
+      "fixed_mass_external_split": {
+        "zero_field_minus_newtonian_rms_cm_s2": 2.1385621974500846e-09,
+        "imposed_minus_zero_field_rms_cm_s2": 1.6188315629563131e-09,
+        "signed_inner_product_cm2_s4": -3.4473859430442212e-18,
+        "poisson_relative_residual": 8.860997855094403e-12
+      },
+      "external_history": {
+        "imposed_minus_zero_rms_cm_s2": 1.6188328152120543e-09,
+        "instantaneous_rms_cm_s2": 1.6188315629563131e-09,
+        "redistribution_at_zero_field_rms_cm_s2": 1.269458737931541e-15,
+        "signed_inner_product_cm2_s4": 2.0271910973003325e-24,
+        "density_difference_rms_code": 7.215287684030385e-08
+      },
+      "zero_minus_newtonian_rms_cm_s2": 2.138563578070679e-09,
+      "step": 0,
+      "phase": "after_sources",
+      "aexp": 0.020012598145358974,
+      "elapsed_myr": 0.1163704435647658,
+      "birth_overlap": {
+        "common_cells": 25,
+        "newtonian_only_cells": 0,
+        "qumond_only_cells": 0,
+        "shared_mass_code": 7.934570504998971e-05,
+        "qumond_minus_newtonian_mass_code": 0.0,
+        "absolute_cell_mass_difference_code": 0.0
+      },
+      "external_birth_overlap": {
+        "three_way_shared_mass_code": 7.934570504998971e-05,
+        "shared_mass_code": 7.934570504998971e-05,
+        "imposed_only_cells": 0,
+        "zero_only_cells": 0,
+        "imposed_excess_mass_code": 0.0,
+        "zero_excess_mass_code": 0.0,
+        "imposed_minus_zero_mass_code": 0.0,
+        "absolute_cell_mass_difference_code": 0.0
+      },
+      "source_update_rms_change_cm_s2": {
+        "total": 1.8936752362463274e-13,
+        "fixed_qumond_baryons": 1.8936752362675956e-13,
+        "newtonian_redistribution": 1.2666585736003358e-22
+      }
+    },
+    {
+      "rms_cm_s2": {
+        "total": 5.463083551488873e-10,
+        "fixed_qumond_baryons": 5.463077326945383e-10,
+        "newtonian_redistribution": 6.238939527513839e-16,
+        "closure": 1.1464358862859352e-25
+      },
+      "signed_inner_product_cm2_s4": 3.400516231732783e-25,
+      "density_difference_rms_code": 9.750470607209124e-08,
+      "poisson_difference": {
+        "source_rms_code": 1.443961161799176e-10,
+        "residual_rms_code": 2.658573864730253e-16,
+        "residual_over_source": 1.8411671553670247e-06
+      },
+      "relative_operator_errors": {
+        "newtonian": {
+          "newton": 6.521344263841372e-10,
+          "total": 6.521344263841372e-10,
+          "force": 1.4812543543702582e-16
+        },
+        "qumond": {
+          "newton": 6.524855456175624e-10,
+          "phantom": 3.720212321884569e-15,
+          "total": 5.798675051322436e-10,
+          "force": 1.4394653319037917e-16
+        }
+      },
+      "fixed_mass_external_split": {
+        "zero_field_minus_newtonian_rms_cm_s2": 2.1372834997298794e-09,
+        "imposed_minus_zero_field_rms_cm_s2": 1.618288199739693e-09,
+        "signed_inner_product_cm2_s4": -3.4441926584162462e-18,
+        "poisson_relative_residual": 8.490274712108034e-12
+      },
+      "external_history": {
+        "imposed_minus_zero_rms_cm_s2": 1.6182932070964912e-09,
+        "instantaneous_rms_cm_s2": 1.618288199739693e-09,
+        "redistribution_at_zero_field_rms_cm_s2": 5.074091204978133e-15,
+        "signed_inner_product_cm2_s4": 8.103346081740337e-24,
+        "density_difference_rms_code": 2.884675410232771e-07
+      },
+      "zero_minus_newtonian_rms_cm_s2": 2.137289020911758e-09,
+      "step": 1,
+      "phase": "before_sources",
+      "aexp": 0.020025196737752774,
+      "elapsed_myr": 0.23274088712953162
+    },
+    {
+      "rms_cm_s2": {
+        "total": 5.463094441412065e-10,
+        "fixed_qumond_baryons": 5.463088216868205e-10,
+        "newtonian_redistribution": 6.238940121615043e-16,
+        "closure": 1.1553441778363913e-25
+      },
+      "signed_inner_product_cm2_s4": 3.400523212555222e-25,
+      "density_difference_rms_code": 9.75047050687575e-08,
+      "poisson_difference": {
+        "source_rms_code": 1.4439611469406627e-10,
+        "residual_rms_code": 3.557589144200296e-19,
+        "residual_over_source": 2.4637706850615763e-09
+      },
+      "relative_operator_errors": {
+        "newtonian": {
+          "newton": 6.695703061946167e-10,
+          "total": 6.695703061946167e-10,
+          "force": 1.4160982961763515e-16
+        },
+        "qumond": {
+          "newton": 6.695695851730616e-10,
+          "phantom": 3.5152453791633007e-15,
+          "total": 6.302398380755752e-10,
+          "force": 1.3819879845289558e-16
+        }
+      },
+      "fixed_mass_external_split": {
+        "zero_field_minus_newtonian_rms_cm_s2": 2.1372798273011526e-09,
+        "imposed_minus_zero_field_rms_cm_s2": 1.6182831454146706e-09,
+        "signed_inner_product_cm2_s4": -3.444176035134403e-18,
+        "poisson_relative_residual": 9.044563076261712e-12
+      },
+      "external_history": {
+        "imposed_minus_zero_rms_cm_s2": 1.6182881525779514e-09,
+        "instantaneous_rms_cm_s2": 1.6182831454146706e-09,
+        "redistribution_at_zero_field_rms_cm_s2": 5.073929446732919e-15,
+        "signed_inner_product_cm2_s4": 8.103007607003714e-24,
+        "density_difference_rms_code": 2.884675377915431e-07
+      },
+      "zero_minus_newtonian_rms_cm_s2": 2.137285348280606e-09,
+      "step": 1,
+      "phase": "after_sources",
+      "aexp": 0.020025196737752774,
+      "elapsed_myr": 0.23274088712953162,
+      "birth_overlap": {
+        "common_cells": 42,
+        "newtonian_only_cells": 0,
+        "qumond_only_cells": 0,
+        "shared_mass_code": 0.0001342773470076749,
+        "qumond_minus_newtonian_mass_code": 0.0,
+        "absolute_cell_mass_difference_code": 0.0
+      },
+      "external_birth_overlap": {
+        "three_way_shared_mass_code": 0.0001342773470076749,
+        "shared_mass_code": 0.0001342773470076749,
+        "imposed_only_cells": 0,
+        "zero_only_cells": 0,
+        "imposed_excess_mass_code": 0.0,
+        "zero_excess_mass_code": 0.0,
+        "imposed_minus_zero_mass_code": 0.0,
+        "absolute_cell_mass_difference_code": 0.0
+      },
+      "source_update_rms_change_cm_s2": {
+        "total": 8.486233477755936e-14,
+        "fixed_qumond_baryons": 8.486233478288311e-14,
+        "newtonian_redistribution": 3.21581915254308e-22
+      }
+    },
+    {
+      "rms_cm_s2": {
+        "total": 5.455441749928675e-10,
+        "fixed_qumond_baryons": 5.455427757433694e-10,
+        "newtonian_redistribution": 1.402484647337016e-15,
+        "closure": 1.1922210042496048e-25
+      },
+      "signed_inner_product_cm2_s4": 7.633504505197219e-25,
+      "density_difference_rms_code": 2.1941586884058478e-07,
+      "poisson_difference": {
+        "source_rms_code": 3.25140533083456e-10,
+        "residual_rms_code": 4.478396614926044e-16,
+        "residual_over_source": 1.377372600227774e-06
+      },
+      "relative_operator_errors": {
+        "newtonian": {
+          "newton": 6.639264040391804e-10,
+          "total": 6.639264040391804e-10,
+          "force": 1.363827758603092e-16
+        },
+        "qumond": {
+          "newton": 6.645484018360178e-10,
+          "phantom": 3.711894651190099e-15,
+          "total": 5.905110339571723e-10,
+          "force": 1.4024017101816562e-16
+        }
+      },
+      "fixed_mass_external_split": {
+        "zero_field_minus_newtonian_rms_cm_s2": 2.136003546311891e-09,
+        "imposed_minus_zero_field_rms_cm_s2": 1.6177401891186015e-09,
+        "signed_inner_product_cm2_s4": -3.440988774590343e-18,
+        "poisson_relative_residual": 7.31717652758581e-12
+      },
+      "external_history": {
+        "imposed_minus_zero_rms_cm_s2": 1.6177514543075531e-09,
+        "instantaneous_rms_cm_s2": 1.6177401891186015e-09,
+        "redistribution_at_zero_field_rms_cm_s2": 1.1414008314365665e-14,
+        "signed_inner_product_cm2_s4": 1.822414721767296e-23,
+        "density_difference_rms_code": 6.492031811579239e-07
+      },
+      "zero_minus_newtonian_rms_cm_s2": 2.1360159669393443e-09,
+      "step": 2,
+      "phase": "before_sources",
+      "aexp": 0.020037795330146577,
+      "elapsed_myr": 0.34911133069751465
+    },
+    {
+      "rms_cm_s2": {
+        "total": 5.455495445360182e-10,
+        "fixed_qumond_baryons": 5.455481452858622e-10,
+        "newtonian_redistribution": 1.4024847197410542e-15,
+        "closure": 1.0938436532608443e-25
+      },
+      "signed_inner_product_cm2_s4": 7.633583228716747e-25,
+      "density_difference_rms_code": 2.1941586349106067e-07,
+      "poisson_difference": {
+        "source_rms_code": 3.2514052515628496e-10,
+        "residual_rms_code": 2.0722561012319344e-19,
+        "residual_over_source": 6.373416848717536e-10
+      },
+      "relative_operator_errors": {
+        "newtonian": {
+          "newton": 6.517323432558851e-10,
+          "total": 6.517323432558851e-10,
+          "force": 1.4784979585432055e-16
+        },
+        "qumond": {
+          "newton": 6.517307317331229e-10,
+          "phantom": 3.4004314256580016e-15,
+          "total": 8.584278694063171e-10,
+          "force": 1.3623141984273832e-16
+        }
+      },
+      "fixed_mass_external_split": {
+        "zero_field_minus_newtonian_rms_cm_s2": 2.1360085313025545e-09,
+        "imposed_minus_zero_field_rms_cm_s2": 1.617741399242764e-09,
+        "signed_inner_product_cm2_s4": -3.4409984508981934e-18,
+        "poisson_relative_residual": 7.76973091769452e-12
+      },
+      "external_history": {
+        "imposed_minus_zero_rms_cm_s2": 1.6177526651070917e-09,
+        "instantaneous_rms_cm_s2": 1.617741399242764e-09,
+        "redistribution_at_zero_field_rms_cm_s2": 1.1414672792872779e-14,
+        "signed_inner_product_cm2_s4": 1.8225253433665573e-23,
+        "density_difference_rms_code": 6.492031645037246e-07
+      },
+      "zero_minus_newtonian_rms_cm_s2": 2.136020952598369e-09,
+      "step": 2,
+      "phase": "after_sources",
+      "aexp": 0.020037795330146577,
+      "elapsed_myr": 0.34911133069751465,
+      "birth_overlap": {
+        "common_cells": 26,
+        "newtonian_only_cells": 0,
+        "qumond_only_cells": 0,
+        "shared_mass_code": 7.934570504998971e-05,
+        "qumond_minus_newtonian_mass_code": 0.0,
+        "absolute_cell_mass_difference_code": 0.0
+      },
+      "external_birth_overlap": {
+        "three_way_shared_mass_code": 7.934570504998971e-05,
+        "shared_mass_code": 7.934570504998971e-05,
+        "imposed_only_cells": 0,
+        "zero_only_cells": 0,
+        "imposed_excess_mass_code": 0.0,
+        "zero_excess_mass_code": 0.0,
+        "imposed_minus_zero_mass_code": 0.0,
+        "absolute_cell_mass_difference_code": 0.0
+      },
+      "source_update_rms_change_cm_s2": {
+        "total": 1.8933387443734967e-13,
+        "fixed_qumond_baryons": 1.8933387445686142e-13,
+        "newtonian_redistribution": 5.416204020947024e-22
+      }
+    },
+    {
+      "rms_cm_s2": {
+        "total": 5.447866653026291e-10,
+        "fixed_qumond_baryons": 5.447841802361865e-10,
+        "newtonian_redistribution": 2.4908092504168618e-15,
+        "closure": 1.1354109631843107e-25
+      },
+      "signed_inner_product_cm2_s4": 1.3538248704351511e-24,
+      "density_difference_rms_code": 3.901308981455443e-07,
+      "poisson_difference": {
+        "source_rms_code": 5.784774048643787e-10,
+        "residual_rms_code": 7.79999764026508e-16,
+        "residual_over_source": 1.3483668635413257e-06
+      },
+      "relative_operator_errors": {
+        "newtonian": {
+          "newton": 6.931004556501868e-10,
+          "total": 6.931004556501868e-10,
+          "force": 1.35931632054726e-16
+        },
+        "qumond": {
+          "newton": 6.940209648819835e-10,
+          "phantom": 3.783165112520964e-15,
+          "total": 6.152985901492207e-10,
+          "force": 1.3808143061673506e-16
+        }
+      },
+      "fixed_mass_external_split": {
+        "zero_field_minus_newtonian_rms_cm_s2": 2.134734649916014e-09,
+        "imposed_minus_zero_field_rms_cm_s2": 1.6171988471614995e-09,
+        "signed_inner_product_cm2_s4": -3.4378171668884584e-18,
+        "poisson_relative_residual": 9.376122989223034e-12
+      },
+      "external_history": {
+        "imposed_minus_zero_rms_cm_s2": 1.6172188707621481e-09,
+        "instantaneous_rms_cm_s2": 1.6171988471614995e-09,
+        "redistribution_at_zero_field_rms_cm_s2": 2.0286831591807478e-14,
+        "signed_inner_product_cm2_s4": 3.2382138579597166e-23,
+        "density_difference_rms_code": 1.154582776633588e-06
+      },
+      "zero_minus_newtonian_rms_cm_s2": 2.134756725983364e-09,
+      "step": 3,
+      "phase": "before_sources",
+      "aexp": 0.020050393922540384,
+      "elapsed_myr": 0.4654817742654977
+    },
+    {
+      "rms_cm_s2": {
+        "total": 5.447880083791754e-10,
+        "fixed_qumond_baryons": 5.447855233128795e-10,
+        "newtonian_redistribution": 2.4908093081613885e-15,
+        "closure": 1.0926512857739474e-25
+      },
+      "signed_inner_product_cm2_s4": 1.353828128148109e-24,
+      "density_difference_rms_code": 3.9013088365872507e-07,
+      "poisson_difference": {
+        "source_rms_code": 5.784773833836457e-10,
+        "residual_rms_code": 4.0127109477958817e-19,
+        "residual_over_source": 6.936677324054785e-10
+      },
+      "relative_operator_errors": {
+        "newtonian": {
+          "newton": 6.404134794174387e-10,
+          "total": 6.404134794174387e-10,
+          "force": 1.3509277438219356e-16
+        },
+        "qumond": {
+          "newton": 6.404107657413199e-10,
+          "phantom": 3.614423473724581e-15,
+          "total": 5.930656361317518e-10,
+          "force": 1.3595229696150042e-16
+        }
+      },
+      "fixed_mass_external_split": {
+        "zero_field_minus_newtonian_rms_cm_s2": 2.1347378130954037e-09,
+        "imposed_minus_zero_field_rms_cm_s2": 1.6172002833500926e-09,
+        "signed_inner_product_cm2_s4": -3.4378255103578394e-18,
+        "poisson_relative_residual": 7.866643667917896e-12
+      },
+      "external_history": {
+        "imposed_minus_zero_rms_cm_s2": 1.617220307012141e-09,
+        "instantaneous_rms_cm_s2": 1.6172002833500926e-09,
+        "redistribution_at_zero_field_rms_cm_s2": 2.0286886710249212e-14,
+        "signed_inner_product_cm2_s4": 3.2382266632832796e-23,
+        "density_difference_rms_code": 1.1545827321572237e-06
+      },
+      "zero_minus_newtonian_rms_cm_s2": 2.1347598892330215e-09,
+      "step": 3,
+      "phase": "after_sources",
+      "aexp": 0.020050393922540384,
+      "elapsed_myr": 0.4654817742654977,
+      "birth_overlap": {
+        "common_cells": 43,
+        "newtonian_only_cells": 0,
+        "qumond_only_cells": 0,
+        "shared_mass_code": 0.00013732910489421297,
+        "qumond_minus_newtonian_mass_code": 0.0,
+        "absolute_cell_mass_difference_code": 0.0
+      },
+      "external_birth_overlap": {
+        "three_way_shared_mass_code": 0.00013732910489421297,
+        "shared_mass_code": 0.00013732910489421297,
+        "imposed_only_cells": 0,
+        "zero_only_cells": 0,
+        "imposed_excess_mass_code": 0.0,
+        "zero_excess_mass_code": 0.0,
+        "imposed_minus_zero_mass_code": 0.0,
+        "absolute_cell_mass_difference_code": 0.0
+      },
+      "source_update_rms_change_cm_s2": {
+        "total": 1.6322391200918945e-13,
+        "fixed_qumond_baryons": 1.6322391200481191e-13,
+        "newtonian_redistribution": 7.86978555355332e-22
+      }
+    }
+  ],
+  "first_unmatched_step": null,
+  "models": [
+    "newtonian",
+    "qumond",
+    "qumond_zero"
+  ],
+  "expected_epochs": 9,
+  "complete": true
+}

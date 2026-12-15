@@ -1,0 +1,3 @@
+/gpfs/kjhan/RAR_QUMOND/runs/qumond_cosmo_stellar_1751171/newtonian/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/qumond_cosmo_stellar_1751171/qumond/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/qumond_cosmo_stellar_1751171/qumond_zero/effective.nml
