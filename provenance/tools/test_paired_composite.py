@@ -2,7 +2,7 @@ import json
 import unittest
 
 import numpy as np
-from paired_composite import audit,topology
+from paired_composite import audit,reconstruct,topology
 
 
 class Composite(unittest.TestCase):
@@ -72,3 +72,11 @@ class Composite(unittest.TestCase):
             region = result["regions"][f"level{lev}_interface"]
             self.assertEqual(region["leaves"],count)
             self.assertLess(region["phantom_rms"],1.e-13)
+
+        # A transverse external field preserves the constant x-face boost
+        # when a0 is rescaled by the same factor as the field magnitude.
+        ext = np.array([0.,.75*slope,0.])
+        checked,gn,gq,_ = reconstruct(rows,1.,2.5*slope,ext)
+        self.assertLess(max(checked["relative_l2"].values()),1.e-12)
+        np.testing.assert_allclose(gn,.5*rows[:,10:13],atol=1.e-15)
+        np.testing.assert_allclose(gq,rows[:,10:13],atol=1.e-15)

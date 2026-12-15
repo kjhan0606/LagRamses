@@ -166,7 +166,8 @@ if [[ "$build_mode" == --stellar ]]; then
             "$name" --model "$name" --steps 4 > "$name/summary.json"
     done
     sha256sum -c --status inputs.sha256
-    sha256sum */summary.json */run.log */composite_*.tsv */gravity_kicks_*.tsv */particle*.tsv > results.sha256
+    env -u LD_LIBRARY_PATH "$python" -B source/tests/compare_qumond_cosmo_stellar.py "$root" 4 > paired_forces.json
+    sha256sum paired_forces.json */summary.json */run.log */composite_*.tsv */gravity_kicks_*.tsv */particle*.tsv > results.sha256
     printf '%s\n' COSMO_STELLAR_TRANSACTIONS_VERIFIED > COMPLETE
     exit 0
 fi

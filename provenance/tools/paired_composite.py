@@ -27,7 +27,15 @@ def topology(rows):
 
 
 def audit(rows,coeff,a0):
-    if not np.isfinite(rows).all() or coeff<=0 or a0<0:
+    """Preserve the zero-external-field report used by paired_first_step."""
+    return reconstruct(rows,coeff,a0,np.zeros(3))[0]
+
+
+def reconstruct(rows,coeff,a0,external):
+    """Return the operator audit, both internal accelerations and the Newtonian residual."""
+    external = np.asarray(external,dtype=float)
+    if (not np.isfinite(rows).all() or not np.isfinite([coeff,a0]).all() or coeff<=0 or a0<0
+            or external.shape!=(3,) or not np.isfinite(external).all()):
         raise ValueError("Invalid gas field")
     width = rows[:,5]
     volume = width**3
@@ -58,13 +66,16 @@ def audit(rows,coeff,a0):
         return (np.bincount(l,area*flux,minlength=len(rows))-
                 np.bincount(r,area*flux,minlength=len(rows)))/volume
 
-    _,fn = field(rows[:,7])
+    gn,fn = field(rows[:,7])
     gradient,fq = field(rows[:,8])
-    mag = np.linalg.norm(fn,axis=1)
+    # fn is grad(phi_N). The imposed acceleration enters the nonlinear
+    # face flux only. Neither of the two internal accelerations includes it.
+    effective = fn-external
+    mag = np.linalg.norm(effective,axis=1)
     boost = np.zeros_like(mag)
     active = mag>0
     boost[active] = 2*a0/(np.sqrt(mag[active]**2+4*a0*mag[active])+mag[active])
-    phantom = div(boost*fn[normal])/coeff
+    phantom = div(boost*effective[normal])/coeff
     baryon = rows[:,6]-np.average(rows[:,6],weights=volume)
     rhs = coeff*(baryon+phantom)
     differences = dict(newton=div(fn[normal])-coeff*baryon,phantom=phantom-rows[:,9],
@@ -96,4 +107,5 @@ def audit(rows,coeff,a0):
                 leaves=int(use.sum()),volume=float(w.sum()),phantom_rms=rms(phantom),
                 signed_phantom_mass=float(w@phantom[use]),
                 residual_rms={key:rms(value) for key,value in differences.items()})
-    return dict(interface_faces=int(mixed.sum()),relative_l2=relative,regions=regions)
+    report = dict(interface_faces=int(mixed.sum()),relative_l2=relative,regions=regions)
+    return report,-gn,-gradient,differences["newton"]

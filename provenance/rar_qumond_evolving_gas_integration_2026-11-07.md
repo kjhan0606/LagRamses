@@ -430,3 +430,49 @@ The stellar runtime uses birth metallicity but does not supply the
 individual donor fractions to the yield model. In particular the initial
 oxygen-only mixture need not match the table mixture. The excess is
 a comparison with passive recycling, not a nucleosynthetic yield.
+
+### Separating the force law from baryon redistribution
+
+The [paired analysis](../tests/compare_qumond_cosmo_stellar.py) reads the
+two stellar runs after their individual audits. At a common epoch let
+`B_Q` and `B_N` denote the respective gas plus deposited stellar density
+fields. Both are baryon-only sources. The QUMOND solve already supplies
+the Newtonian potential for `B_Q`, so no extra dynamical run is needed.
+
+```text
+g_Q(B_Q) - g_N(B_N) = [g_Q(B_Q) - g_N(B_Q)] + [g_N(B_Q) - g_N(B_N)]
+```
+
+The first term changes the force law at the QUMOND baryon distribution.
+The second measures the Newtonian response to the changed mass field.
+This choice of intermediate field matters because QUMOND is nonlinear.
+The imposed Newtonian external field of 0.5 a0 along positive y enters
+the QUMOND face flux. Neither internal acceleration includes a uniform
+external kick. The Newtonian control contains no CDM halo.
+
+The [operator reconstruction](tools/paired_composite.py) uses physical
+leaf centres to recover periodic neighbours and coarse–fine subfaces.
+It checks both Poisson equations, the phantom density and the exported
+acceleration. The paired report compares the difference between the
+two Newtonian equation residuals to the change in the mean-subtracted
+Poisson source. This ratio is undefined for zero source change. A large
+ratio cautions against attributing a small field difference to mass
+redistribution. It does not bound the force error or AMR truncation error.
+
+`paired_forces.json` records the initial field and both sides of each
+stellar update. It stops at the first mismatch in scale factor,
+supercomoving time or proper clock. Each acceleration RMS uses leaf
+volume weights and cm/s². The squared RMS of the sum includes twice
+the signed inner product. Opposing terms can partially cancel. The
+source update compares vectors at the same time before taking the RMS.
+Gas conversion into extended particle clouds can change this field even
+when total baryon mass is conserved. The paired birth record compares
+the masses formed in corresponding cells. The sum of absolute cell
+differences can remain positive when the two totals agree.
+
+The [periodic wave tests](../tests/test_compare_cosmo_stellar.py) use
+an independently integrated one-dimensional flux, shuffled cell IDs,
+opposing force terms and an intentionally mismatched clock. The
+[refinement test](tools/test_paired_composite.py) also checks a transverse
+external field across coarse–fine interfaces. These synthetic examples
+do not measure the response of the cosmological stellar runs.
