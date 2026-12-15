@@ -21,6 +21,8 @@ case "$series" in
             stage=b4e5f563f9bb74eabd008736f10a7faf7066820392c5a4a7ad9a42dc9f163c81;;
   tighter) root=$base/runs/paired_growth_from_1757725
            stage=b1066f778dfa18f65d555455bb145812d78e5a99daa1f27a9aef2a75bb401bf3;;
+  matched) root=$base/runs/paired_growth_from_1757779
+           stage=7df4542552963f296ed69a065ef70b063418086e08ab5f7313d8a29249cd8ca7;;
   *) exit 2;;
 esac
 old=$base/runs/paired_z49_center_from_1757586
@@ -63,7 +65,7 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FA
 export I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
 export PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1
 unset PYTHONPATH PYTHONOPTIMIZE
-if [[ $series == tighter ]];then
+if [[ $series != original ]];then
     prev=$base/runs/paired_growth_from_1757679
     (cd "$prev"
      echo '17289c127515833ca9bc7e9767c02a82b4142ede4302f96650d90ecaeeb82d30  inputs.sha256' |sha256sum --status -c
@@ -130,6 +132,6 @@ done
 check
 sha256sum --status -c inputs.sha256
 shopt -s nullglob
-sha256sum inputs.sha256 status.txt */run/{run.log,gas_base.bin} {lcdm,half}/run/paired_force_*.tsv > raw.sha256
+sha256sum inputs.sha256 status.txt */run/{run.log,gas_base.bin} */run/paired_force_*.tsv > raw.sha256
 test "$failed" = 0
 echo GROWTH_RUNS_FINISHED_REQUIRES_ANALYSIS > COMPLETE
