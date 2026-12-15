@@ -33,7 +33,8 @@ mkdir work comparison
 echo "$rev" > revision.txt
 cp "$0" job.sbatch
 echo "Group 480 DMO IC z49 L8-$last only. No snapshots or backups. budget_GiB=$budget free_bytes=$free config=$root/work/music.conf" > storage.txt
-if type module >/dev/null 2>&1; then module purge; fi
+module purge
+module load intel/compiler/2025.3.0 intel/mpi/2021.17 gnu13/13.2.0
 export PYTHONOPTIMIZE=0 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 OMP_DYNAMIC=FALSE
 export I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
 py=/home/kjhan/miniconda3/bin/python
@@ -41,6 +42,8 @@ map=$base/analysis/dmo_lagrangian_id_1269366/cell_xyz_by_id.npy
 eight=$ic/dmo_parent_z49_n256_1269226/work/wnoise_0008.bin
 nine=$ic/dmo_parent_z49_n512_1754998/work/wnoise_0009.bin
 music=/home/kjhan/BackUP/rar/build/lagmusic_qumond_cpu_20261103/MUSIC
+ldd "$music" > libraries.txt
+if grep -F 'not found' libraries.txt; then touch FAILED; exit 1; fi
 cat > parents.sha256 <<END
 687220cdb68d6ee9fafd4da3a23b1ef751dcb10d3ce621a183ee1fd66f9fe415  $music
 c0de6ba260c2d693eaa60d765d6a285a8db9883669ac41afe8287c386ab77ae4  $map
@@ -63,6 +66,6 @@ grep -Fq 'Generating velocity perturbations' work/music.conf_log.txt
 if grep -Eiq 'ERROR:|FATAL|invalid conversion|(^|[^[:alpha:]])nan([^[:alpha:]]|$)' music.log; then touch FAILED; exit 1; fi
 run_check verify
 sha256sum -c --status parents.sha256 inputs.sha256
-sha256sum parents.sha256 inputs.sha256 storage.txt revision.txt job.sbatch music.log work/music.conf_log.txt audit.json work/wnoise_*.bin ics/level_*/ic_* > artifacts.sha256
+sha256sum parents.sha256 inputs.sha256 storage.txt libraries.txt revision.txt job.sbatch music.log work/music.conf_log.txt audit.json work/wnoise_*.bin ics/level_*/ic_* > artifacts.sha256
 sha256sum -c --status artifacts.sha256
 echo G480_DMO_IC_VERIFIED > COMPLETE
