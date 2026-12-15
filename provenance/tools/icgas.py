@@ -48,9 +48,12 @@ def projector(a,n,cov):
     np.testing.assert_allclose(W@np.ones(len(a)*n),1,atol=1e-12)
     ii = np.searchsorted(a,A)
     np.testing.assert_array_equal(a[ii],A)
+    az = RAYS*(n//64)
+    np.testing.assert_allclose(points[ii][:,az],targets,atol=1.e-12)
+    np.testing.assert_allclose(points[ii][:,az].sum(axis=1),0,atol=1.e-12)
     def view(u,v,rho):
         los = S*(u*np.sin(theta)+v*np.cos(theta))
-        raw = los[ii][:,RAYS]
+        raw = los[ii][:,az]
         blurred = ((W@(rho*los).ravel())/(W@rho.ravel())).reshape(raw.shape)
         result = []
         for obs in (raw,blurred):
@@ -60,6 +63,8 @@ def projector(a,n,cov):
             np.testing.assert_allclose(avg,np.einsum('ij,ijk->ik',bend,pairs+100),atol=1.e-11)
             result.append(avg)
         return np.array(result)
+    dummy = np.ones((len(a),n))
+    np.testing.assert_allclose(view(dummy,80*dummy,dummy),0,atol=1e-10)
     return view
 
 def polar(plane,a):
