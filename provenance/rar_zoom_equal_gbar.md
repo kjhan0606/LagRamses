@@ -2231,3 +2231,27 @@ ties. A null minimum means either no unanimous corrected ordering or no
 unanimous reversal. These substitutions isolate the correction while
 retaining radial leverage. They need not be equilibrium pressure profiles
 and cannot justify removing any rings or assigning a detection significance.
+
+### Does changing the box alter the mesh response of the FR02 pair?
+
+The five-grid vertical runner requests mesh_response at each stellar
+normalization. Each entry reports the QUMOND shift, nine NFW shifts
+in halo_offsets_dex order, their paired differences and six signed
+ring contributions per halo. Keep each halo fixed and add the same
+dark acceleration to the Newtonian baryon solution on each grid.
+All entries use the frozen radii even if the baryonic cuts change.
+Read passes_all before interpreting the choice of radii.
+
+Let C(L,h) be the QUMOND minus NFW contrast for one halo, box side L
+and spacing h in kpc. mesh_64 and mesh_128 give C(L,0.0625) minus
+C(L,0.125). box_coarse and box_fine give C(128,h) minus C(64,h).
+The interaction equals mesh_128 minus mesh_64 and also box_fine
+minus box_coarse. A nonzero interaction changes the mesh response
+with box size. A zero interaction across the sampled rectangle
+cannot establish convergence. box_coarse_outer extends from 128
+to 256 kpc only at 0.125 kpc spacing. No fine 256 kpc value follows.
+
+The earlier standalone comparison in Grammar 1270126 uses a
+30 arcsec map joined to HALOGAS at 11 to 12 kpc. The map differs
+from the digitized FR02 profile of the main photometric calculation.
+The 320 and 384 cell results do not supply missing grid corners.

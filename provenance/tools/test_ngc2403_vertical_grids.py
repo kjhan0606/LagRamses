@@ -130,3 +130,26 @@ class VerticalGrids(unittest.TestCase):
         r[17] += .01
         with self.assertRaises(AssertionError):
             evaluate(r,b,q,dark)
+
+    def test_mesh_box_interaction(self):
+        from ngc2403_frozen_bends import mesh_response
+        rows = [dict(box_kpc=x,cell_kpc=y) for x,y in GRIDS]
+        w = np.array([.5,-1,.5,0,-.5,1,-.5])
+        q = np.ones((5,7))
+        b = q.copy()
+        dark = np.arange(1,10)[:,None]*np.ones((9,7))
+        q[:,5] = 10.**np.array([0.,.1,.3,.2,.3])
+        b[4,1] = 2.
+        out = mesh_response(rows,b,q,dark,w)
+        np.testing.assert_allclose(out["interaction"]["qumond_dex"],0.,atol=1e-14)
+        expected = np.log10((dark[:,1]+2)/(dark[:,1]+1))
+        np.testing.assert_allclose(out["interaction"]["gap_dex"],expected)
+        for hi,lo in (("mesh_128","mesh_64"),("box_fine","box_coarse")):
+            np.testing.assert_allclose(np.subtract(out[hi]["gap_dex"],out[lo]["gap_dex"]),expected)
+        terms = np.array(out["interaction"]["gap_ring_terms_dex"])
+        np.testing.assert_allclose(terms[:,1],expected)
+        self.assertEqual(terms.shape,(9,6))
+        reversed_out = mesh_response(rows[::-1],b[::-1],q[::-1],dark,w)
+        np.testing.assert_allclose(reversed_out["interaction"]["gap_dex"],expected)
+        with self.assertRaises(ValueError):
+            mesh_response(rows[:-1]+rows[:1],b,q,dark,w)

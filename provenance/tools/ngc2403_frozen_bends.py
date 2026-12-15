@@ -35,7 +35,34 @@ def evaluate(r,b,q,dark):
                 nfw_dex=nb.tolist(),gap=intervals(qb,nb))
 
 
-def frozen_bends(root,r,grids):
+def mesh_response(grids,b,q,dark,w):
+    """Hold each physical halo fixed across the two box and mesh steps."""
+    keys = [(row["box_kpc"],row["cell_kpc"]) for row in grids]
+    expected = {(64,.125),(128,.125),(256,.125),(64,.0625),(128,.0625)}
+    if len(keys)!=5 or set(keys)!=expected:
+        raise ValueError("Incomplete frozen-pair mesh design")
+    idx = np.flatnonzero(w)
+    # Subtract logarithms ring by ring before combining the grids.
+    lq = np.log10(q[:,idx])
+    ln = np.log10(b[:,None,idx]+dark[None,:,idx])
+    def contrast(terms):
+        weights = np.zeros(len(keys))
+        for key,c in terms:
+            weights[keys.index(key)] = c
+        dq = weights@lq
+        dn = np.einsum("g,ghi->hi",weights,ln)
+        contributions = (dq-dn)*w[idx]
+        return dict(qumond_dex=float(dq@w[idx]),nfw_dex=(dn@w[idx]).tolist(),
+                    gap_dex=contributions.sum(axis=1).tolist(),
+                    gap_ring_terms_dex=contributions.tolist())
+    a,c,e,d,f = (64,.125),(128,.125),(256,.125),(64,.0625),(128,.0625)
+    return dict(mesh_64=contrast([(d,1),(a,-1)]),mesh_128=contrast([(f,1),(c,-1)]),
+                box_coarse=contrast([(c,1),(a,-1)]),box_fine=contrast([(f,1),(d,-1)]),
+                box_coarse_outer=contrast([(e,1),(c,-1)]),
+                interaction=contrast([(f,1),(c,-1),(d,-1),(a,1)]))
+
+
+def frozen_bends(root,r,grids,*,compare_mesh=False):
     table = np.genfromtxt(root/'ngc2403_external_halo_1324385/halo.csv',delimiter=',',names=True)
     table = table[table['distance_mpc']==3.16]
     table.sort(order=['stellar_offset_dex','c_offset_dex'])
@@ -47,4 +74,8 @@ def frozen_bends(root,r,grids):
     for row in grids:
         np.testing.assert_array_equal(row['spherical_radii_kpc'],r)
     b,q = [np.array([row[k+'_midplane_m_s2'] for row in grids]) for k in ('newtonian','qumond')]
-    return dict(halo_offsets_dex=offsets,**evaluate(r,b,q,dark))
+    result = evaluate(r,b,q,dark)
+    if not compare_mesh:
+        return dict(halo_offsets_dex=offsets,**result)
+    w = design(r,[PAIR],balance=True)[0]
+    return dict(halo_offsets_dex=offsets,mesh_response=mesh_response(grids,b,q,dark,w),**result)

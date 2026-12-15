@@ -139,7 +139,7 @@ def run(workers):
             print(ml,box,width,masses,flush=True)
     for ml,label in ((.5,'05'),(.7,'07')):
         grids = by_label[label]
-        bends = frozen_bends(root,s,[grids[k] for k in GRIDS])
+        bends = frozen_bends(root,s,[grids[k] for k in GRIDS],compare_mesh=True)
         with open(f'grids_ml{label}.json','x') as stream:
             json.dump(dict(ml=ml,frozen_bends=bends,grids=[grids[k] for k in GRIDS],**sensitivity(grids)),
                       stream,allow_nan=False,indent=2)
