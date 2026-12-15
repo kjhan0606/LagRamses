@@ -1,0 +1,10 @@
+galaxy,origin,map,covered,positive,inward_covered,min_worst_dex,best_middle_arcsec,passed_003,passed_005
+NGC7424,kin,r00_t00,9,0,0,,,0,0
+NGC7424,kin,r10_t00,9,0,0,,,0,0
+NGC7424,kin,both,9,0,0,,,0,0
+NGC7424,p3,r00_t00,9,9,9,0.22910797372434138,40,0,0
+NGC7424,p3,r10_t00,9,9,9,0.21618995350435422,40,0,0
+NGC7424,p3,both,9,9,9,0.22910797372434138,40,0,0
+NGC7424,both,r00_t00,9,0,0,,,0,0
+NGC7424,both,r10_t00,9,0,0,,,0,0
+NGC7424,both,both,9,0,0,,,0,0
