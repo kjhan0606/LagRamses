@@ -9,6 +9,16 @@ from scipy.spatial import cKDTree
 from ddo133_particleforce import check,field,kernel,G
 
 
+# Angular radii (arcsec) and distances (kpc) from ddo47_outer,
+# ddo52_contrast_bound, ddo133_quadscore and ddo154_angular.
+APERTURES = {
+    'DDO47': (np.arange(120.,211.,15.),5200),
+    'DDO52': (np.array([36.,72.,108.]),10300),
+    'DDO133': (np.arange(110.,166.,11.),3500),
+    'DDO154': (np.arange(120.,301.,30.),4040),
+}
+
+
 def read(file):
     with file.open() as f:
         return list(csv.DictReader(f))
@@ -63,6 +73,7 @@ def main(snap,cat,trace,out):
             assert np.all(p['ptypep'][sl]==0) and np.all(p['mass'][sl]==1/n)
     tree = cKDTree(xyz,boxsize=1.)
     rows = []
+    intervals = []
     residual = 0.
     with np.load(trace/'traces.npz') as saved:
         for obj in centres:
@@ -88,15 +99,15 @@ def main(snap,cat,trace,out):
                 assert radius.max()<=2*R+1e-6
                 ranked = sorted(set(a.split('_')[0] for a in obj['ranks']))
                 for galaxy in ranked:
-                    if galaxy not in ('DDO47','DDO133'):
-                        continue
-                    if galaxy=='DDO47':
-                        rings = np.array([120.,165.,210.])*5200*np.deg2rad(1/3600)
-                    else:
-                        rings = np.arange(110.,166.,11.)*3500*np.deg2rad(1/3600)
+                    angles,distance = APERTURES[galaxy]
+                    rings = angles*distance*np.deg2rad(1/3600)
                     delta = verify_force(points,mass,rings)
                     residual = max(residual,delta)
                     shell = np.diff([(radius<=r).sum() for r in rings])
+                    for j,count in enumerate(shell):
+                        intervals.append(dict(galaxy=galaxy,group_id=g,centre=centre['method'],
+                                              lo_arcsec=angles[j],hi_arcsec=angles[j+1],
+                                              lo_kpc=rings[j],hi_kpc=rings[j+1],particles=count))
                     rows.append(dict(galaxy=galaxy,group_id=g,passes=group['passes'],centre=centre['method'],
                                      offset_kpc=np.linalg.norm(local(pos,hop,box)),r200_kpc=R,
                                      n200=int(sum(radius<=R)),central=int(sum(radius<1.e-8)),
@@ -107,7 +118,8 @@ def main(snap,cat,trace,out):
     print('particles',n,'mass',mass,'groups',len(groups),'max_abs_field_check',residual)
     if rows:
         save(out/'centres.csv',rows)
-    for galaxy in ('DDO47','DDO133'):
+        save(out/'intervals.csv',intervals)
+    for galaxy in APERTURES:
         selected = [row for row in rows if row['galaxy']==galaxy]
         if not selected:
             print(galaxy,'no ranked groups')
