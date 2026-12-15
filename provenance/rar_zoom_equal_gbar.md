@@ -2232,6 +2232,31 @@ unanimous reversal. These substitutions isolate the correction while
 retaining radial leverage. They need not be equilibrium pressure profiles
 and cannot justify removing any rings or assigning a detection significance.
 
+### Partial restoration within the same 28 intervals
+
+For a given interval, restore a common fraction t of the log speed
+difference on its rings. Set V = Vcirc (Vrot/Vcirc)^t there and keep
+Vcirc elsewhere. Thus t = 0 retains the full pressure correction and
+t = 1 removes it locally. This fraction runs in the opposite direction
+to the ring fractions in joint_pressure. It does not interpolate pressure
+forces or squared speeds.
+
+After fitting the normalization, the two quadratic data terms cancel.
+Each squared distance gap therefore interpolates linearly between its
+two endpoint values. For each model, require the gap oriented toward
+that model to exceed the recorded tolerance in every grid and covariance
+choice. Intersect the eight linear inequalities with [0,1]. A common
+interval can exist even if both endpoints give mixed rankings.
+
+Each log_restoration entry gives the bounds, inclusion flags and the
+zero-based limiting rows in grid_covariance order. A null row means
+the corresponding physical endpoint is included. A null entry for a
+model means no common fraction meets its margin. The peak absolute
+speed changes in km/s refer to the fully corrected profile and approach
+the reported values at open ends. Recompute the distances at the
+midpoint of every nonempty interval. These are conditional sensitivity
+ranges for fixed nominal haloes, without a probability interpretation.
+
 ### Does changing the box alter the mesh response of the FR02 pair?
 
 The five-grid vertical runner requests mesh_response at each stellar

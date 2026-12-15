@@ -262,6 +262,20 @@ class CommonDriftTest(unittest.TestCase):
             self.assertAlmostEqual(row["upper_bound"],.5-cut)
             np.testing.assert_allclose(row["dual_weights"],[.5,.5])
 
+    def test_common_log_interval(self):
+        from ddo154_column import shared_log_interval
+        # Neither endpoint is unanimous, but the interior can be.
+        region = shared_log_interval([-1,3,1],[3,-1,1],.2)
+        np.testing.assert_allclose(region["bounds"],[.3,.7])
+        self.assertEqual(region["limiting_rows"],[0,1])
+        self.assertEqual(region["included"],[False,False])
+        self.assertIsNone(shared_log_interval([-1,1],[1,-1],0))
+        self.assertIsNone(shared_log_interval([1,0],[1,0],0))
+        self.assertEqual(shared_log_interval([0],[1],0)["included"],[False,True])
+        self.assertEqual(shared_log_interval([1],[1],0)["included"],[True,True])
+        with self.assertRaises(ValueError):
+            shared_log_interval([np.nan],[1],0)
+
     def test_single_ring_reversal_and_mixed_baseline(self):
         from ddo154_column import pressure_windows, shape_slope
         r = np.arange(1.,8.)
@@ -278,6 +292,12 @@ class CommonDriftTest(unittest.TestCase):
             singles = result["windows"][:7]
             if sign==1:
                 self.assertEqual(result["minimum_reversal_count"],1)
+                region = singles[3]["log_restoration"]["nfw"]
+                self.assertAlmostEqual(region["bounds"][0],.5)
+                self.assertEqual(region["included"],[False,True])
+                changes = region["peak_speed_change_at_bounds_kms"]
+                np.testing.assert_allclose(changes,[35-np.sqrt(35*30),5])
+                self.assertIsNone(singles[0]["log_restoration"]["nfw"])
                 self.assertEqual([w["first_kpc"] for w in singles if w["ordering"]=="nfw"],[4.])
             else:
                 self.assertEqual(result["corrected_ordering"],"mixed_or_tied")

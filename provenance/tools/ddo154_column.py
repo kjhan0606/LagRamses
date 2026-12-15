@@ -360,6 +360,33 @@ def common_drift(offset,change):
                 fractions=x.tolist(),signed_gaps=signed.tolist(),dual_weights=weights.tolist())
 
 
+def shared_log_interval(start, end, tol):
+    """Intersection of strict positive-margin regions on a common log-speed path."""
+    a,b = np.asarray(start,float),np.asarray(end,float)
+    if (a.ndim!=1 or not a.size or a.shape!=b.shape or not np.isfinite([a,b]).all()
+            or not 0<=tol<np.inf):
+        raise ValueError("Invalid pressure endpoints")
+    if np.any(np.maximum(a,b)<=tol):
+        return None
+    # For any row needing a cut, exactly one endpoint exceeds the margin.
+    lower,upper = np.flatnonzero(a<=tol),np.flatnonzero(b<=tol)
+    lo,hi = 0.,1.
+    left = right = None
+    for indices,increasing in ((lower,True),(upper,False)):
+        if indices.size:
+            cuts = (tol-a[indices])/(b[indices]-a[indices])
+            if increasing:
+                j = np.argmax(cuts)
+                lo,left = float(cuts[j]),int(indices[j])
+            else:
+                j = np.argmin(cuts)
+                hi,right = float(cuts[j]),int(indices[j])
+    if lo>=hi:
+        return None
+    return dict(bounds=[lo,hi],included=[left is None,right is None],
+                limiting_rows=[left,right])
+
+
 def pressure_windows(r, base, terms, vr, vc, qs, ns, labels, covariance):
     """Restore rotation speeds on each contiguous interval without removing data."""
     r = np.asarray(r, float)
@@ -387,7 +414,24 @@ def pressure_windows(r, base, terms, vr, vc, qs, ns, labels, covariance):
                 data = dict(speed_kms=v,cov_dex2={label:covariance[label]})
                 direct.append(distances(n,data)[label]**2 - distances(q,data)[label]**2)
             np.testing.assert_allclose(gap,direct,rtol=1.e-9,atol=1.e-9)
-            windows.append(dict(first_kpc=float(r[start]),last_kpc=float(r[stop-1]),
+            ranges = {}
+            for model,sign in (("qumond",1),("nfw",-1)):
+                region = shared_log_interval(sign*corrected,sign*gap,tol)
+                ranges[model] = region
+                if region is None:
+                    continue
+                lo,hi = region["bounds"]
+                t = (lo+hi)/2
+                trial = vc*(v/vc)**t
+                data = dict(speed_kms=trial,cov_dex2=covariance)
+                check = np.array([distances(n,data)[label]**2-distances(q,data)[label]**2
+                                  for q,n,label in zip(qs,ns,labels,strict=True)])
+                np.testing.assert_allclose(check,(1-t)*corrected+t*gap,rtol=1.e-9,atol=1.e-9)
+                if ordering(check)!=model:
+                    raise ArithmeticError("Unresolved pressure interval midpoint")
+                region["peak_speed_change_at_bounds_kms"] = [
+                    float(np.max(abs(vc*((v/vc)**f-1)))) for f in (lo,hi)]
+            windows.append(dict(log_restoration=ranges,first_kpc=float(r[start]),last_kpc=float(r[stop-1]),
                                 count=width,gap2=gap.tolist(),ordering=ordering(gap)))
     opposite = {"nfw":"qumond","qumond":"nfw"}.get(initial)
     shortest = next((w["count"] for w in windows if w["ordering"]==opposite),None)
