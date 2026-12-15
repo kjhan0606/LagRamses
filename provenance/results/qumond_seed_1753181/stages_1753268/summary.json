@@ -1,0 +1,548 @@
+{
+  "off": {
+    "max_donor_ulp": 0.4831206916809066,
+    "scale_factor": [
+      0.4000210256136936,
+      0.4000420452669228,
+      0.400063064920152,
+      0.40008408457338107,
+      0.4001051042266103,
+      0.40012612387983937,
+      0.4001471435330685,
+      0.40016816318629767
+    ],
+    "gross_code": [
+      4.743104701671333e-13,
+      3.3332062866904795e-13,
+      2.810387742241177e-13,
+      2.9215807691473974e-13,
+      3.034823843887376e-13,
+      1.0303485976866497e-13,
+      1.6203205039012463e-14,
+      3.611897157953832e-15
+    ],
+    "final_bh_code": 1.00016264442667e-08,
+    "deposited_erg": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "radiated_erg": [
+      2.1455572789804673e+54,
+      1.5077856089139676e+54,
+      1.271287111793736e+54,
+      1.3215856026042902e+54,
+      1.372811438546068e+54,
+      4.6608120054253315e+53,
+      7.32956717190241e+52,
+      1.633852239324592e+52
+    ],
+    "max_deposit_mass_error": 9.926167350636332e-24,
+    "endpoint_time_bias": [
+      -0.0011015972946818442,
+      -0.0009966175616659134,
+      -0.0008916323207994736,
+      -0.0007866415499256929,
+      -0.0006816452767424153,
+      -0.0005766434818604838,
+      -0.0004716361708195782,
+      -0.0003666233436196986
+    ],
+    "stellar": {
+      "commits": 28,
+      "stellar_debit_code": 2.0430756441855747e-05,
+      "total_metal_return_code": 2.2161754023642534e-06,
+      "tracked_metal_return_code": 2.2148245668801696e-06,
+      "max_element_discrepancy_code": 4.165919792833463e-18,
+      "primordial_heat_erg": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        8.730294441698877e+56,
+        4.059970105828031e+57,
+        9.822338649144987e+57
+      ],
+      "births": 8,
+      "positive_returns": 9,
+      "overlap_steps": [],
+      "birth_mass_code": 0.000415039072569177,
+      "final_stars_code": 0.0003946083161273213,
+      "max_mass_error_code": 1.3322676295501878e-15,
+      "max_birth_debit_error": 8.93457129027414e-16
+    },
+    "remap": [
+      {
+        "step": 0,
+        "created": 0,
+        "removed": 6,
+        "stars": 0,
+        "max_relative_gas_change": 0.0,
+        "force": {
+          "refined": null,
+          "coarsened": {
+            "fine_partition_rms_change_code": 0.26925609721861243,
+            "regions": 6,
+            "volume": 0.00146484375,
+            "rms_change_code": 0.09036647969424695,
+            "max_change_code": 0.10998247806078945,
+            "rms_change_over_before": 0.18410937713018438
+          },
+          "unchanged": {
+            "fine_partition_rms_change_code": 0.006576284820693544,
+            "regions": 968,
+            "volume": 0.99853515625,
+            "rms_change_code": 0.006576284820693543,
+            "max_change_code": 0.8053739253164883,
+            "rms_change_over_before": 0.09264863997062382
+          },
+          "all": {
+            "fine_partition_rms_change_code": 0.01222226053002537,
+            "regions": 974,
+            "volume": 1.0,
+            "rms_change_code": 0.007426050948044622,
+            "max_change_code": 0.8053739253164883,
+            "rms_change_over_before": 0.10120757166117887
+          }
+        },
+        "stages": {
+          "newton_relative": 0.33000726294870475,
+          "extra_relative": 0.08263800243299513,
+          "total_relative": 0.10120757166117886,
+          "cosine": 0.7319492692356115,
+          "squared_change_fractions": {
+            "newton": 0.08368776990260089,
+            "extra": 0.5908029924888889,
+            "cross": 0.3255092376085102
+          },
+          "baryonic_mass_L1": 1.8973538018496328e-19,
+          "phantom_mass_L1": 0.41662958746587503,
+          "operator_residuals": [
+            {
+              "newton": 8.834566247004556e-10,
+              "phantom": 2.0500035908249406e-16,
+              "total": 6.315982073767671e-10,
+              "force": 1.571609742823712e-16
+            },
+            {
+              "newton": 7.6767437687439e-10,
+              "phantom": 2.3848661039179933e-16,
+              "total": 6.805340564210206e-10,
+              "force": 1.5166419370241598e-16
+            }
+          ]
+        }
+      },
+      {
+        "step": 1,
+        "created": 1,
+        "removed": 18,
+        "stars": 1,
+        "max_relative_gas_change": 3.6216657859181055e-20,
+        "force": {
+          "refined": {
+            "fine_partition_rms_change_code": 0.43043222530300024,
+            "regions": 1,
+            "volume": 0.000244140625,
+            "rms_change_code": 0.06717256082341576,
+            "max_change_code": 0.06717256082341576,
+            "rms_change_over_before": 0.11893992285639704
+          },
+          "coarsened": {
+            "fine_partition_rms_change_code": 0.022773183590670994,
+            "regions": 18,
+            "volume": 0.03515625,
+            "rms_change_code": 0.0056506490462848585,
+            "max_change_code": 0.008670670035740805,
+            "rms_change_over_before": 0.052161929704043576
+          },
+          "unchanged": {
+            "fine_partition_rms_change_code": 0.005050223192936957,
+            "regions": 829,
+            "volume": 0.964599609375,
+            "rms_change_code": 0.005050223192936957,
+            "max_change_code": 0.5899543024796972,
+            "rms_change_over_before": 0.07125727434712735
+          },
+          "all": {
+            "fine_partition_rms_change_code": 0.009384398428308249,
+            "regions": 848,
+            "volume": 1.0,
+            "rms_change_code": 0.00517938308281637,
+            "max_change_code": 0.5899543024796972,
+            "rms_change_over_before": 0.07090647046819197
+          }
+        },
+        "stages": {
+          "newton_relative": 0.20331249920340222,
+          "extra_relative": 0.05782606847691852,
+          "total_relative": 0.07090647046819196,
+          "cosine": 0.800850282925944,
+          "squared_change_fractions": {
+            "newton": 0.07555744205021907,
+            "extra": 0.5870970681388438,
+            "cross": 0.33734548981093726
+          },
+          "baryonic_mass_L1": 0.0,
+          "phantom_mass_L1": 0.2926391841366725,
+          "operator_residuals": [
+            {
+              "newton": 8.420314924675125e-10,
+              "phantom": 2.2814322212228675e-16,
+              "total": 7.402160664343144e-10,
+              "force": 1.6492455683948289e-16
+            },
+            {
+              "newton": 9.50685485105307e-10,
+              "phantom": 2.098964608410947e-16,
+              "total": 8.853670478216209e-10,
+              "force": 1.5614388757345643e-16
+            }
+          ]
+        }
+      },
+      {
+        "step": 2,
+        "created": 12,
+        "removed": 0,
+        "stars": 2,
+        "max_relative_gas_change": 2.283573845812405e-18,
+        "force": {
+          "refined": {
+            "fine_partition_rms_change_code": 0.05218963719123946,
+            "regions": 12,
+            "volume": 0.021728515625,
+            "rms_change_code": 0.010277104183569122,
+            "max_change_code": 0.06481140503349125,
+            "rms_change_over_before": 0.08195965376458089
+          },
+          "coarsened": null,
+          "unchanged": {
+            "fine_partition_rms_change_code": 0.004485237523456318,
+            "regions": 843,
+            "volume": 0.978271484375,
+            "rms_change_code": 0.004485237523456318,
+            "max_change_code": 0.4594983935088815,
+            "rms_change_over_before": 0.06248618707104256
+          },
+          "all": {
+            "fine_partition_rms_change_code": 0.008880510043236806,
+            "regions": 855,
+            "volume": 1.0,
+            "rms_change_code": 0.004687768834019378,
+            "max_change_code": 0.4594983935088815,
+            "rms_change_over_before": 0.06389898174115216
+          }
+        },
+        "stages": {
+          "newton_relative": 0.16266690439101347,
+          "extra_relative": 0.05405610768770963,
+          "total_relative": 0.06389898174115212,
+          "cosine": 0.7919166373417118,
+          "squared_change_fractions": {
+            "newton": 0.060469404955400936,
+            "extra": 0.6303180060300575,
+            "cross": 0.3092125890145414
+          },
+          "baryonic_mass_L1": 1.7618285302889447e-18,
+          "phantom_mass_L1": 0.26973666500737675,
+          "operator_residuals": [
+            {
+              "newton": 9.124951240026423e-10,
+              "phantom": 1.7967618775713374e-16,
+              "total": 8.051036201372435e-10,
+              "force": 1.6460691678169446e-16
+            },
+            {
+              "newton": 8.437122749067269e-10,
+              "phantom": 2.1858114145804137e-16,
+              "total": 7.691518040964028e-10,
+              "force": 1.5914564736484042e-16
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "on": {
+    "max_donor_ulp": 0.4958241310669109,
+    "scale_factor": [
+      0.4000210256136936,
+      0.4000420452669228,
+      0.400063064920152,
+      0.40008408457338107,
+      0.4001051042266103,
+      0.40012612387983937,
+      0.4001471435330685,
+      0.40016816318629767
+    ],
+    "gross_code": [
+      4.743104701671333e-13,
+      3.331320606992537e-13,
+      2.807974284743116e-13,
+      2.9181083642547565e-13,
+      3.0301304797456525e-13,
+      1.0294013345172526e-13,
+      1.6198586925804866e-14,
+      3.6115134034780755e-15
+    ],
+    "final_bh_code": 1.000162523266977e-08,
+    "deposited_erg": [
+      2.9005141284432664e+53,
+      2.0371767217514474e+53,
+      1.7171387935814557e+53,
+      1.7844882353431057e+53,
+      1.8529922530405432e+53,
+      6.295018352893795e+52,
+      9.905796556931017e+51,
+      2.2085208621638506e+51
+    ],
+    "radiated_erg": [
+      2.1455572789804673e+54,
+      1.5069326161895354e+54,
+      1.2701953772383825e+54,
+      1.3200148500990068e+54,
+      1.370688381554804e+54,
+      4.656527032783902e+53,
+      7.327478154891206e+52,
+      1.6336786468655195e+52
+    ],
+    "max_deposit_mass_error": 9.926167350636332e-24,
+    "endpoint_time_bias": [
+      -0.0011015972946818442,
+      -0.0009966175616659134,
+      -0.0008916323207994736,
+      -0.0007866415499256929,
+      -0.0006816452767424153,
+      -0.0005766434818604838,
+      -0.0004716361708195782,
+      -0.0003666233436196986
+    ],
+    "stellar": {
+      "commits": 28,
+      "stellar_debit_code": 2.0430756442010632e-05,
+      "total_metal_return_code": 2.216175402364274e-06,
+      "tracked_metal_return_code": 2.214824566880185e-06,
+      "max_element_discrepancy_code": 5.111888426884598e-18,
+      "primordial_heat_erg": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        8.730294441698879e+56,
+        4.0599701058280306e+57,
+        9.822338649144988e+57
+      ],
+      "births": 8,
+      "positive_returns": 9,
+      "overlap_steps": [
+        5,
+        6,
+        7
+      ],
+      "birth_mass_code": 0.000415039072569177,
+      "final_stars_code": 0.0003946083161271664,
+      "max_mass_error_code": 1.5543122344752192e-15,
+      "max_birth_debit_error": 9.72327754878051e-16
+    },
+    "remap": [
+      {
+        "step": 0,
+        "created": 0,
+        "removed": 6,
+        "stars": 0,
+        "max_relative_gas_change": 0.0,
+        "force": {
+          "refined": null,
+          "coarsened": {
+            "fine_partition_rms_change_code": 0.26925609721861243,
+            "regions": 6,
+            "volume": 0.00146484375,
+            "rms_change_code": 0.09036647969424695,
+            "max_change_code": 0.10998247806078945,
+            "rms_change_over_before": 0.18410937713018438
+          },
+          "unchanged": {
+            "fine_partition_rms_change_code": 0.006576284820693544,
+            "regions": 968,
+            "volume": 0.99853515625,
+            "rms_change_code": 0.006576284820693543,
+            "max_change_code": 0.8053739253164883,
+            "rms_change_over_before": 0.09264863997062382
+          },
+          "all": {
+            "fine_partition_rms_change_code": 0.01222226053002537,
+            "regions": 974,
+            "volume": 1.0,
+            "rms_change_code": 0.007426050948044622,
+            "max_change_code": 0.8053739253164883,
+            "rms_change_over_before": 0.10120757166117887
+          }
+        },
+        "stages": {
+          "newton_relative": 0.33000726294870475,
+          "extra_relative": 0.08263800243299513,
+          "total_relative": 0.10120757166117886,
+          "cosine": 0.7319492692356115,
+          "squared_change_fractions": {
+            "newton": 0.08368776990260089,
+            "extra": 0.5908029924888889,
+            "cross": 0.3255092376085102
+          },
+          "baryonic_mass_L1": 1.8973538018496328e-19,
+          "phantom_mass_L1": 0.41662958746587503,
+          "operator_residuals": [
+            {
+              "newton": 8.834566247004556e-10,
+              "phantom": 2.0500035908249406e-16,
+              "total": 6.315982073767671e-10,
+              "force": 1.571609742823712e-16
+            },
+            {
+              "newton": 7.6767437687439e-10,
+              "phantom": 2.3848661039179933e-16,
+              "total": 6.805340564210206e-10,
+              "force": 1.5166419370241598e-16
+            }
+          ]
+        }
+      },
+      {
+        "step": 1,
+        "created": 1,
+        "removed": 18,
+        "stars": 1,
+        "max_relative_gas_change": 3.614249809873442e-20,
+        "force": {
+          "refined": {
+            "fine_partition_rms_change_code": 0.43043221948162114,
+            "regions": 1,
+            "volume": 0.000244140625,
+            "rms_change_code": 0.06717255869661869,
+            "max_change_code": 0.06717255869661869,
+            "rms_change_over_before": 0.11893991956226614
+          },
+          "coarsened": {
+            "fine_partition_rms_change_code": 0.022773183590438513,
+            "regions": 18,
+            "volume": 0.03515625,
+            "rms_change_code": 0.005650649053197345,
+            "max_change_code": 0.00867067003611242,
+            "rms_change_over_before": 0.052161929770695885
+          },
+          "unchanged": {
+            "fine_partition_rms_change_code": 0.005050223120996165,
+            "regions": 829,
+            "volume": 0.964599609375,
+            "rms_change_code": 0.005050223120996166,
+            "max_change_code": 0.5899542904203077,
+            "rms_change_over_before": 0.07125727337631822
+          },
+          "all": {
+            "fine_partition_rms_change_code": 0.009384398325756441,
+            "regions": 848,
+            "volume": 1.0,
+            "rms_change_code": 0.005179383008683834,
+            "max_change_code": 0.5899542904203077,
+            "rms_change_over_before": 0.07090646949770026
+          }
+        },
+        "stages": {
+          "newton_relative": 0.20331249651487027,
+          "extra_relative": 0.05782606791650694,
+          "total_relative": 0.07090646949770024,
+          "cosine": 0.8008502853211673,
+          "squared_change_fractions": {
+            "newton": 0.07555743960287042,
+            "extra": 0.5870970735003036,
+            "cross": 0.3373454868968258
+          },
+          "baryonic_mass_L1": 0.0,
+          "phantom_mass_L1": 0.29263917866619965,
+          "operator_residuals": [
+            {
+              "newton": 8.414255064033494e-10,
+              "phantom": 1.9218345940962162e-16,
+              "total": 7.402033162296357e-10,
+              "force": 1.59969984767216e-16
+            },
+            {
+              "newton": 9.50685509791613e-10,
+              "phantom": 2.0025887350678738e-16,
+              "total": 8.853670426006654e-10,
+              "force": 1.5197978104368425e-16
+            }
+          ]
+        }
+      },
+      {
+        "step": 2,
+        "created": 12,
+        "removed": 0,
+        "stars": 2,
+        "max_relative_gas_change": 1.9210922485956466e-18,
+        "force": {
+          "refined": {
+            "fine_partition_rms_change_code": 0.05218963577790639,
+            "regions": 12,
+            "volume": 0.021728515625,
+            "rms_change_code": 0.010277103769771171,
+            "max_change_code": 0.06481139978153151,
+            "rms_change_over_before": 0.08195965066887595
+          },
+          "coarsened": null,
+          "unchanged": {
+            "fine_partition_rms_change_code": 0.004485237360069116,
+            "regions": 843,
+            "volume": 0.978271484375,
+            "rms_change_code": 0.0044852373600691164,
+            "max_change_code": 0.45949836784038484,
+            "rms_change_over_before": 0.062486184897632274
+          },
+          "all": {
+            "fine_partition_rms_change_code": 0.008880509782032045,
+            "regions": 855,
+            "volume": 1.0,
+            "rms_change_code": 0.00468776866137632,
+            "max_change_code": 0.45949836784038484,
+            "rms_change_over_before": 0.06389897949643888
+          }
+        },
+        "stages": {
+          "newton_relative": 0.16266689859318406,
+          "extra_relative": 0.054056106247009454,
+          "total_relative": 0.06389897949643886,
+          "cosine": 0.7919166437720735,
+          "squared_change_fractions": {
+            "newton": 0.06046939985160796,
+            "extra": 0.6303180185912238,
+            "cross": 0.309212581557168
+          },
+          "baryonic_mass_L1": 1.3552527156068805e-18,
+          "phantom_mass_L1": 0.26973665371088146,
+          "operator_residuals": [
+            {
+              "newton": 9.119332244208189e-10,
+              "phantom": 1.9478257720995696e-16,
+              "total": 8.050341686658265e-10,
+              "force": 1.6530217741697746e-16
+            },
+            {
+              "newton": 8.437123085436926e-10,
+              "phantom": 2.955531828059134e-16,
+              "total": 7.691516504157042e-10,
+              "force": 1.466604178803645e-16
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

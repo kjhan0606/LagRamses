@@ -1,0 +1,140 @@
+{
+  "source_commit": "f0a51296ddd8e25602e51f08ad3ed98311634c2b",
+  "radius_kpc": [
+    0.625,
+    2.5
+  ],
+  "cell_kpc": [
+    0.15625,
+    0.078125
+  ],
+  "force_shift_rms_dex": {
+    "newtonian_baryon": 0.004224703384323401,
+    "newtonian_halo": 0.005808826248351517,
+    "qumond_baryon": 0.003827363163005032,
+    "extra": 0.0032618322495917428,
+    "halo_over_qumond": 0.0020778963938620516
+  },
+  "bends": [
+    {
+      "half_span_kpc": 0.06048387096774188,
+      "centres": 30,
+      "high_rms_dex": {
+        "newtonian_baryon": 0.000728058283813949,
+        "newtonian_halo": 0.00032876193423443255,
+        "qumond_baryon": 0.00048376537805761694,
+        "extra": 0.00025881409467168185,
+        "halo_over_qumond": 0.0001618196553770104
+      },
+      "shift_rms_dex": {
+        "newtonian_baryon": 9.776108136247747e-05,
+        "newtonian_halo": 0.00015707196806806394,
+        "qumond_baryon": 7.587697225371606e-05,
+        "extra": 6.455950198874017e-05,
+        "halo_over_qumond": 0.0002114709755661686
+      },
+      "shift_over_contrast": 1.3068312070834638,
+      "contrast_sign_reversals": 10
+    },
+    {
+      "half_span_kpc": 0.12096774193548387,
+      "centres": 28,
+      "high_rms_dex": {
+        "newtonian_baryon": 0.002750624023594136,
+        "newtonian_halo": 0.0012487184290181008,
+        "qumond_baryon": 0.0018127035576524183,
+        "extra": 0.0010202275301047009,
+        "halo_over_qumond": 0.000579055202715506
+      },
+      "shift_rms_dex": {
+        "newtonian_baryon": 8.907444809176604e-05,
+        "newtonian_halo": 0.0001698843750870223,
+        "qumond_baryon": 9.09801704849229e-05,
+        "extra": 0.00010332097070421603,
+        "halo_over_qumond": 0.00013969682005180947
+      },
+      "shift_over_contrast": 0.24124957240120595,
+      "contrast_sign_reversals": 0
+    },
+    {
+      "half_span_kpc": 0.18145161290322576,
+      "centres": 26,
+      "high_rms_dex": {
+        "newtonian_baryon": 0.005902484064047904,
+        "newtonian_halo": 0.0026911013975997582,
+        "qumond_baryon": 0.0038606175277780983,
+        "extra": 0.0022725227979106216,
+        "halo_over_qumond": 0.0011971971355065555
+      },
+      "shift_rms_dex": {
+        "newtonian_baryon": 0.00012951486461079632,
+        "newtonian_halo": 0.00023836833171111756,
+        "qumond_baryon": 0.00014421516968294665,
+        "extra": 0.00016756682353622707,
+        "halo_over_qumond": 0.00012898095637572195
+      },
+      "shift_over_contrast": 0.10773577095233175,
+      "contrast_sign_reversals": 0
+    },
+    {
+      "half_span_kpc": 0.24193548387096775,
+      "centres": 24,
+      "high_rms_dex": {
+        "newtonian_baryon": 0.010078999867166018,
+        "newtonian_halo": 0.004594501742316635,
+        "qumond_baryon": 0.006548574192570052,
+        "extra": 0.00401080160665717,
+        "halo_over_qumond": 0.002001833985250321
+      },
+      "shift_rms_dex": {
+        "newtonian_baryon": 0.00020648955715206127,
+        "newtonian_halo": 0.00033639855687736504,
+        "qumond_baryon": 0.00022408769469833007,
+        "extra": 0.0002485837017886566,
+        "halo_over_qumond": 0.00020235623420603537
+      },
+      "shift_over_contrast": 0.10108542251605922,
+      "contrast_sign_reversals": 0
+    },
+    {
+      "half_span_kpc": 0.3629032258064515,
+      "centres": 20,
+      "high_rms_dex": {
+        "newtonian_baryon": 0.021246706864102013,
+        "newtonian_halo": 0.009747026435597028,
+        "qumond_baryon": 0.013648056522750786,
+        "extra": 0.008925085886802783,
+        "halo_over_qumond": 0.003989038048599702
+      },
+      "shift_rms_dex": {
+        "newtonian_baryon": 0.00032565642921542873,
+        "newtonian_halo": 0.000570558828045332,
+        "qumond_baryon": 0.0003497487116971404,
+        "extra": 0.0003569931002258321,
+        "halo_over_qumond": 0.00025585940433659284
+      },
+      "shift_over_contrast": 0.06414062769504263,
+      "contrast_sign_reversals": 0
+    },
+    {
+      "half_span_kpc": 0.4838709677419355,
+      "centres": 16,
+      "high_rms_dex": {
+        "newtonian_baryon": 0.03602597646363882,
+        "newtonian_halo": 0.016647001720536136,
+        "qumond_baryon": 0.022939000339878942,
+        "extra": 0.015742534780583926,
+        "halo_over_qumond": 0.00640308331074047
+      },
+      "shift_rms_dex": {
+        "newtonian_baryon": 0.0005016068618167623,
+        "newtonian_halo": 0.0007807006997432668,
+        "qumond_baryon": 0.0005201062360387491,
+        "extra": 0.00048424965804571657,
+        "halo_over_qumond": 0.000269294181545794
+      },
+      "shift_over_contrast": 0.0420569542011241,
+      "contrast_sign_reversals": 0
+    }
+  ]
+}
