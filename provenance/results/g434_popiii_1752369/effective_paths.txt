@@ -1,0 +1,6 @@
+/gpfs/kjhan/RAR_QUMOND/runs/g434_popiii_1752369/low/allow/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_popiii_1752369/low/block/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_popiii_1752369/zero/allow/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_popiii_1752369/zero/block/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_popiii_1752369/missing/allow/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_popiii_1752369/missing/block/effective.nml
