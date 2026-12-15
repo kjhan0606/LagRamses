@@ -140,6 +140,9 @@ def audit(mode):
                endpoint_time_bias=(dt[:,3]*clock[:,3]**2/(clock[:,2]-clock[:,1])-1).tolist())
     if steps==8:
         out["stellar"]=stellar(text,gross,heat,steps,ev)
+    if "ic_refmap_fixed=.false." in nml:
+        from qumond_seed_remap import audit_remap
+        out["remap"]=audit_remap(root/mode,text,dt[:,2],clock[:,3])
     return pre[0], ev[ev[:,0]==0], out
 
 
