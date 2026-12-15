@@ -37,6 +37,7 @@ for dir in "${dirs[@]}"; do
 done
 srun --ntasks=1 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B provenance/tools/lvhis_even.py "${dirs[@]}" > summary.txt
 sha256sum -c --status parents.sha256
-sha256sum revision.txt job.sbatch parents.sha256 summary.txt profiles.csv pairs.csv > artifacts.sha256
+srun --ntasks=1 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B provenance/tools/ic5152_audit.py "${dirs[@]:2}" > audit.txt
+sha256sum revision.txt job.sbatch parents.sha256 summary.txt profiles.csv pairs.csv sensitivity.csv audit.txt > artifacts.sha256
 sha256sum -c --status artifacts.sha256
 echo LVHIS_EVEN_COMPLETE > COMPLETE

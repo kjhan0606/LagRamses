@@ -4,6 +4,7 @@ import sys
 import numpy as np
 from astropy.io import fits
 from astropy.wcs import WCS
+from scipy.ndimage import label
 from lvhis_na import read,save,position
 from eso_pair_sources import stars,axes,positions,RAYS,HI_MASS_PER_FLUX,HELIUM_FACTOR
 from eso_pair_forces import (UNIT_DENSITY,discrete_reference,A0_CGS,UNITS_TIME_S,
@@ -34,9 +35,16 @@ def maps(folder,sub):
     w = WCS(h).celestial
     area = abs(np.linalg.det(w.pixel_scale_matrix))
     beam = np.pi*h['BMAJ']*h['BMIN']/(4*np.log(2))
-    j,i = np.nonzero(np.isfinite(im)&(im>0))
+    positive = np.isfinite(im)&(im>0)
+    regions,num = label(positive)
+    other,_ = label(positive,np.ones((3,3)))
+    a,b = (w.world_to_array_index(position(v)) for v in (lv,cat))
+    core = regions==regions[a]
+    assert regions[a]==regions[b]>0 and np.array_equal(core,other==other[a])
+    assert num==143 and core.sum()==11276
+    j,i = np.nonzero(core)
     flux = im[j,i].astype(float)*area/beam
-    print('flux signed/positive/published',np.nansum(im,dtype=float)*area/beam,flux.sum(),98.4,flush=True)
+    print('flux signed/central/published',np.nansum(im,dtype=float)*area/beam,flux.sum(),98.4,flush=True)
     assert abs(flux.sum()/98.4-1)<.1
     offsets = (np.arange(sub)+.5)/sub-.5
     dx,dy = np.meshgrid(offsets,offsets)
