@@ -14,16 +14,16 @@ def replace(marker,extra):
 
 replace("  logical,allocatable::seen(:)", """  logical,allocatable::seen(:)
   integer,allocatable :: seen_level(:)
-  integer :: ncoarse,nfine,nfine_list
-  real(dp) :: mcoarse,mfine
+  integer :: inv_n_coarse,inv_n_fine,inv_n_fine_list
+  real(dp) :: inv_m_coarse,inv_m_fine
   real(16) :: wide_sum""")
 replace("     allocate(seen(size(idp)));seen=.false.", """     allocate(seen(size(idp)));seen=.false.
      if(ncpu/=1.or.levelmin/=6.or.nlevelmax/=7)error stop 61
      allocate(seen_level(size(idp)));seen_level=0
-     ncoarse=0;nfine=0;nfine_list=0;wide_sum=0.0_16
-     mcoarse=(1d0-omega_b/omega_m)*0.5d0**18
-     mfine=mcoarse/8d0""")
-replace("           if(seen(part))then", """           if(lev==7)nfine_list=nfine_list+1
+     inv_n_coarse=0;inv_n_fine=0;inv_n_fine_list=0;wide_sum=0.0_16
+     inv_m_coarse=(1d0-omega_b/omega_m)*0.5d0**18
+     inv_m_fine=inv_m_coarse/8d0""")
+replace("           if(seen(part))then", """           if(lev==7)inv_n_fine_list=inv_n_fine_list+1
            if(seen(part))then
               if(lev/=7.or.seen_level(part)/=6)error stop 62
               seen_level(part)=7""")
@@ -31,23 +31,23 @@ replace("              seen(part)=.true.", """              seen(part)=.true.
               seen_level(part)=lev""")
 replace("                 local(nvar+3)=local(nvar+3)+mp(part)", """                 local(nvar+3)=local(nvar+3)+mp(part)
                  wide_sum=wide_sum+real(mp(part),16)
-                 if(abs(mp(part)-mcoarse)<1d-13*mcoarse)then
-                    ncoarse=ncoarse+1
-                 else if(abs(mp(part)-mfine)<1d-13*mfine)then
-                    nfine=nfine+1
+                 if(abs(mp(part)-inv_m_coarse)<1d-13*inv_m_coarse)then
+                    inv_n_coarse=inv_n_coarse+1
+                 else if(abs(mp(part)-inv_m_fine)<1d-13*inv_m_fine)then
+                    inv_n_fine=inv_n_fine+1
                  else
                     error stop 63
                  endif""")
 replace("  if(allocated(seen))deallocate(seen)", """  if(allocated(seen_level))then
-     if(ncoarse/=258048.or.nfine/=32768)error stop 64
+     if(inv_n_coarse/=258048.or.inv_n_fine/=32768)error stop 64
      if(abs(real(wide_sum,dp)-(1d0-omega_b/omega_m))>1d-13)error stop 65
      if(label=='paired_begin'.and.nstep_coarse==0)then
         if(local(nvar+9)/=0d0)error stop 66
      else
-        if(local(nvar+9)/=dble(nfine_list))error stop 67
+        if(local(nvar+9)/=dble(inv_n_fine_list))error stop 67
      endif
      write(*,'(A,1X,A,5(1X,I0),2(1X,ES26.17E3))')'RAR_CDM_EXACT_V1',trim(label), &
-          nstep_coarse,ncoarse,nfine,nfine_list,int(local(nvar+9)),real(wide_sum,dp),local(nvar+3)
+          nstep_coarse,inv_n_coarse,inv_n_fine,inv_n_fine_list,int(local(nvar+9)),real(wide_sum,dp),local(nvar+3)
      deallocate(seen_level)
   endif
   if(allocated(seen))deallocate(seen)""")
