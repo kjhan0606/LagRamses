@@ -1,0 +1,8 @@
+test_constant_magnitude (__main__.Periodic.test_constant_magnitude) ... ok
+test_oblique (__main__.Periodic.test_oblique) ... ok
+test_one_dimensional (__main__.Periodic.test_one_dimensional) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.124s
+
+OK

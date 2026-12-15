@@ -1,0 +1,346 @@
+{
+  "lcdm": {
+    "16": {
+      "refmap": {
+        "min": 0.0,
+        "max": 1.0,
+        "rms": 0.125
+      },
+      "deltab": {
+        "min": -0.15420621633529663,
+        "max": 0.16291536390781403,
+        "rms": 0.04772236805613759
+      },
+      "velbx": {
+        "min": -68.06624603271484,
+        "max": 64.18445587158203,
+        "rms": 22.183017851399544
+      },
+      "velby": {
+        "min": -67.93755340576172,
+        "max": 73.46112060546875,
+        "rms": 25.346660628265177
+      },
+      "velbz": {
+        "min": -79.63074493408203,
+        "max": 70.19436645507812,
+        "rms": 27.753411983653404
+      },
+      "poscx": {
+        "min": -0.17850463092327118,
+        "max": 0.16827848553657532,
+        "rms": 0.05815113788422166
+      },
+      "poscy": {
+        "min": -0.17818249762058258,
+        "max": 0.19259637594223022,
+        "rms": 0.06644721456404869
+      },
+      "poscz": {
+        "min": -0.208734929561615,
+        "max": 0.18400821089744568,
+        "rms": 0.07273281819937966
+      },
+      "velcx": {
+        "min": -69.04965209960938,
+        "max": 65.10112762451172,
+        "rms": 22.497954654256464
+      },
+      "velcy": {
+        "min": -68.92269134521484,
+        "max": 74.50963592529297,
+        "rms": 25.707129957323474
+      },
+      "velcz": {
+        "min": -80.75892639160156,
+        "max": 71.19078063964844,
+        "rms": 28.14263010552341
+      }
+    },
+    "32": {
+      "refmap": {
+        "min": 0.0,
+        "max": 0.0,
+        "rms": 0.0
+      },
+      "deltab": {
+        "min": -0.1697518527507782,
+        "max": 0.18736675381660461,
+        "rms": 0.05130555125044217
+      },
+      "velbx": {
+        "min": -72.03919219970703,
+        "max": 70.15119171142578,
+        "rms": 22.717085401600716
+      },
+      "velby": {
+        "min": -72.46289825439453,
+        "max": 80.6504898071289,
+        "rms": 25.880475616049086
+      },
+      "velbz": {
+        "min": -83.22068786621094,
+        "max": 71.5375747680664,
+        "rms": 28.229683131678488
+      },
+      "poscx": {
+        "min": -0.18892304599285126,
+        "max": 0.18389347195625305,
+        "rms": 0.05955179397827635
+      },
+      "poscy": {
+        "min": -0.19004100561141968,
+        "max": 0.2114437371492386,
+        "rms": 0.06784721420314066
+      },
+      "poscz": {
+        "min": -0.21814920008182526,
+        "max": 0.18754366040229797,
+        "rms": 0.07398200413133572
+      },
+      "velcx": {
+        "min": -73.07994079589844,
+        "max": 71.14674377441406,
+        "rms": 23.039758143079972
+      },
+      "velcy": {
+        "min": -73.51129913330078,
+        "max": 81.8013916015625,
+        "rms": 26.248678202643806
+      },
+      "velcz": {
+        "min": -84.40069580078125,
+        "max": 72.55632019042969,
+        "rms": 28.625824332466014
+      }
+    },
+    "gas_restriction": {
+      "refined": {
+        "cells": 64,
+        "density_weighted_minus_volume_velocity_rms_kms": 0.08596792411314823,
+        "rounding_flux_over_density_rms_kms": 6.554420489926306e-07,
+        "internal_velocity_variance_kms2": 88.49838096212282,
+        "delta_mass_box_fraction": -1.8416379532482097e-12,
+        "delta_momentum_per_box_gas_mass_kms": [
+          -0.00010328582273978044,
+          1.855649892159225e-05,
+          0.0002458227311806716
+        ]
+      },
+      "unrefined": {
+        "cells": 4032,
+        "density_weighted_minus_volume_velocity_rms_kms": 0.09081465212397467,
+        "rounding_flux_over_density_rms_kms": 1.184267303756306e-06,
+        "internal_velocity_variance_kms2": 78.05100764393073,
+        "delta_mass_box_fraction": 1.674124359106466e-11,
+        "delta_momentum_per_box_gas_mass_kms": [
+          0.00010328003510235748,
+          -1.8567091657392342e-05,
+          -0.00024582296313048864
+        ]
+      }
+    },
+    "uniform_cic": {
+      "16": {
+        "bands": [
+          {
+            "mode_radius_open_closed": [
+              0,
+              2
+            ],
+            "modes": 32,
+            "linear_total_rms": 2.4957818458490834e-11,
+            "deposited_total_rms": 2.4336105393494306e-11,
+            "change_rms": 1.9100062799226796e-12,
+            "directional_minus_linear_rms": 1.8692350956520457e-12,
+            "deposited_minus_directional_rms": 1.8868634749186935e-13,
+            "twice_cross": 1.1848160879693957e-25
+          },
+          {
+            "mode_radius_open_closed": [
+              2,
+              4
+            ],
+            "modes": 224,
+            "linear_total_rms": 1.2721414495662992e-11,
+            "deposited_total_rms": 1.1962465401688017e-11,
+            "change_rms": 3.819365318522503e-12,
+            "directional_minus_linear_rms": 3.6847529073904566e-12,
+            "deposited_minus_directional_rms": 2.638533332142788e-13,
+            "twice_cross": 9.40528866361784e-25
+          },
+          {
+            "mode_radius_open_closed": [
+              4,
+              7
+            ],
+            "modes": 1162,
+            "linear_total_rms": 6.550023255534936e-12,
+            "deposited_total_rms": 5.70067746834962e-12,
+            "change_rms": 3.760465526146873e-12,
+            "directional_minus_linear_rms": 3.692300581046807e-12,
+            "deposited_minus_directional_rms": 2.1912177164141242e-13,
+            "twice_cross": 4.600030417332245e-25
+          },
+          {
+            "mode_radius_open_closed": [
+              0,
+              7
+            ],
+            "modes": 1418,
+            "linear_total_rms": 2.8768557378247146e-11,
+            "deposited_total_rms": 2.7710004110573394e-11,
+            "change_rms": 5.690059437212905e-12,
+            "directional_minus_linear_rms": 5.541166611115239e-12,
+            "deposited_minus_directional_rms": 3.914530239829281e-13,
+            "twice_cross": 1.5190135168919483e-24
+          }
+        ],
+        "max_abs_displacement_cells": 0.1335903549194336,
+        "rms_unit": "m/s^2",
+        "twice_cross_unit": "(m/s^2)^2"
+      },
+      "32": {
+        "bands": [
+          {
+            "mode_radius_open_closed": [
+              0,
+              2
+            ],
+            "modes": 32,
+            "linear_total_rms": 2.5137800605187482e-11,
+            "deposited_total_rms": 2.49561193484642e-11,
+            "change_rms": 9.525866541626426e-13,
+            "directional_minus_linear_rms": 9.034727709614409e-13,
+            "deposited_minus_directional_rms": 1.973979120282048e-13,
+            "twice_cross": 5.219235014693894e-26
+          },
+          {
+            "mode_radius_open_closed": [
+              2,
+              4
+            ],
+            "modes": 224,
+            "linear_total_rms": 1.3178516903345613e-11,
+            "deposited_total_rms": 1.2952100751405146e-11,
+            "change_rms": 2.067642108565574e-12,
+            "directional_minus_linear_rms": 1.9014616175963163e-12,
+            "deposited_minus_directional_rms": 2.975690268668742e-13,
+            "twice_cross": 5.710402801709938e-25
+          },
+          {
+            "mode_radius_open_closed": [
+              4,
+              7
+            ],
+            "modes": 1162,
+            "linear_total_rms": 7.479633368664055e-12,
+            "deposited_total_rms": 7.2259767229330005e-12,
+            "change_rms": 2.287466929376179e-12,
+            "directional_minus_linear_rms": 2.1471869885927873e-12,
+            "deposited_minus_directional_rms": 2.828210846865274e-13,
+            "twice_cross": 5.421052230642592e-25
+          },
+          {
+            "mode_radius_open_closed": [
+              0,
+              7
+            ],
+            "modes": 1418,
+            "linear_total_rms": 2.93517843131821e-11,
+            "deposited_total_rms": 2.9030665621196292e-11,
+            "change_rms": 3.2272387850594448e-12,
+            "directional_minus_linear_rms": 3.0070303116268896e-12,
+            "deposited_minus_directional_rms": 4.555228066374472e-13,
+            "twice_cross": 1.1653378533821924e-24
+          }
+        ],
+        "max_abs_displacement_cells": 0.27923097610473635,
+        "rms_unit": "m/s^2",
+        "twice_cross_unit": "(m/s^2)^2"
+      }
+    }
+  },
+  "qumond": {
+    "16": {
+      "refmap": {
+        "min": 0.0,
+        "max": 1.0,
+        "rms": 0.125
+      },
+      "deltab": {
+        "min": -0.0007424314972013235,
+        "max": 0.0007098877686075866,
+        "rms": 0.00031264499500886637
+      },
+      "velbx": {
+        "min": -0.12875382602214813,
+        "max": 0.1303076595067978,
+        "rms": 0.08937976734131953
+      },
+      "velby": {
+        "min": -0.15032702684402466,
+        "max": 0.15363088250160217,
+        "rms": 0.10343142921214468
+      },
+      "velbz": {
+        "min": -0.19747008383274078,
+        "max": 0.19328215718269348,
+        "rms": 0.13608935368265043
+      }
+    },
+    "32": {
+      "refmap": {
+        "min": 0.0,
+        "max": 0.0,
+        "rms": 0.0
+      },
+      "deltab": {
+        "min": -0.0007470963755622506,
+        "max": 0.000716807902790606,
+        "rms": 0.00031416593247635523
+      },
+      "velbx": {
+        "min": -0.12943564355373383,
+        "max": 0.13148683309555054,
+        "rms": 0.08981312184808347
+      },
+      "velby": {
+        "min": -0.15099722146987915,
+        "max": 0.1537429690361023,
+        "rms": 0.10393287099777603
+      },
+      "velbz": {
+        "min": -0.20003320276737213,
+        "max": 0.19635061919689178,
+        "rms": 0.13674844524874133
+      }
+    },
+    "gas_restriction": {
+      "refined": {
+        "cells": 64,
+        "density_weighted_minus_volume_velocity_rms_kms": 2.6342630935407483e-07,
+        "rounding_flux_over_density_rms_kms": 3.4208584908182787e-09,
+        "internal_velocity_variance_kms2": 0.00048307934026250277,
+        "delta_mass_box_fraction": -1.140710789715449e-14,
+        "delta_momentum_per_box_gas_mass_kms": [
+          -9.519360340530541e-10,
+          -7.889768559595465e-10,
+          2.1714505577103595e-09
+        ]
+      },
+      "unrefined": {
+        "cells": 4032,
+        "density_weighted_minus_volume_velocity_rms_kms": 2.5801394373891817e-07,
+        "rounding_flux_over_density_rms_kms": 5.169082552241857e-09,
+        "internal_velocity_variance_kms2": 0.0003595291208458383,
+        "delta_mass_box_fraction": -1.0279998423692871e-14,
+        "delta_momentum_per_box_gas_mass_kms": [
+          8.928662214542465e-10,
+          8.032520579083962e-10,
+          -2.17065158113671e-09
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+PASS fine-displacements single: 80 CDM particles, 48 outside
+PASS base-displacements single: 80 CDM particles, 48 outside
+PASS split-velocities split: 80 CDM particles, 48 outside
+PASS file-ids single: 32 CDM particles, 0 outside
+PASS split-ids split: 32 CDM particles, 0 outside
+PASS paired LCDM: 4544 unique CDM particles, mass 0.843486669279194

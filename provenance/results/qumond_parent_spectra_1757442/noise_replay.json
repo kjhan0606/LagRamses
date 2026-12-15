@@ -1,0 +1,1073 @@
+{
+  "paired_convergence": {
+    "retained": {
+      "modes": 16581374,
+      "relative_to_lcdm": 6.274558448565503e-10,
+      "qumond_error_over_common": 6.273555401268439e-10,
+      "lcdm_error_over_common": 1.3568583979229642e-11,
+      "signed_cross_over_common_power": 2.912147962674948e-23,
+      "qumond_over_rounding": 0.014160015133973431,
+      "lcdm_over_rounding": 0.0002096213010637654,
+      "pair_over_rounding": 0.00575469354490198,
+      "pair_bound_over_lcdm": 1.0903375478828173e-07,
+      "directional_rounding": {
+        "status": "measured",
+        "residual_rms": 0.0006622353137520941,
+        "axis_bounds": {
+          "qumond": [
+            0.0006551901094382391,
+            0.0009667553166724244,
+            0.001422941156648662
+          ],
+          "lcdm": [
+            0.00048036486815343044,
+            0.0001480361137975475,
+            7.162465566770721e-05
+          ]
+        },
+        "projected_bound": 0.0037449122203780105,
+        "residual_over_projected_bound": 0.17683600436574407
+      }
+    },
+    "bands": [
+      {
+        "k_h_Mpc": [
+          0.0,
+          0.5
+        ],
+        "modes": 26,
+        "relative_to_lcdm": 1.653619011142824e-11,
+        "qumond_error_over_common": 1.203876912668019e-11,
+        "lcdm_error_over_common": 1.3558896118219836e-11,
+        "signed_cross_over_common_power": 2.766502131613066e-23,
+        "qumond_over_rounding": 0.00027171298231569386,
+        "lcdm_over_rounding": 0.00020946117823035404,
+        "pair_over_rounding": 0.000151653630652463,
+        "pair_bound_over_lcdm": 1.0903919701944622e-07
+      },
+      {
+        "k_h_Mpc": [
+          0.5,
+          1.0
+        ],
+        "modes": 224,
+        "relative_to_lcdm": 3.191813373774535e-09,
+        "qumond_error_over_common": 3.1956823439379484e-09,
+        "lcdm_error_over_common": 5.2635664801460966e-11,
+        "signed_cross_over_common_power": 1.3741771612003376e-20,
+        "qumond_over_rounding": 0.0010103557394487528,
+        "lcdm_over_rounding": 0.0004032240001957946,
+        "pair_over_rounding": 0.0009691353790219159,
+        "pair_bound_over_lcdm": 3.2934649202424332e-06
+      },
+      {
+        "k_h_Mpc": [
+          1.0,
+          2.0
+        ],
+        "modes": 1852,
+        "relative_to_lcdm": 2.6066734888182205e-07,
+        "qumond_error_over_common": 2.606723237773672e-07,
+        "lcdm_error_over_common": 3.121713924131836e-10,
+        "signed_cross_over_common_power": 1.3455320760044115e-18,
+        "qumond_over_rounding": 0.002668466688425822,
+        "lcdm_over_rounding": 0.0009370412537553285,
+        "pair_over_rounding": 0.0026593464109881115,
+        "pair_bound_over_lcdm": 9.80193282848653e-05
+      },
+      {
+        "k_h_Mpc": [
+          2.0,
+          4.0
+        ],
+        "modes": 14776,
+        "relative_to_lcdm": 1.9020749580970164e-05,
+        "qumond_error_over_common": 1.9020792509407526e-05,
+        "lcdm_error_over_common": 1.7549873822582637e-09,
+        "signed_cross_over_common_power": 8.180738694196227e-16,
+        "qumond_over_rounding": 0.007355684726741378,
+        "lcdm_over_rounding": 0.0037945244134399265,
+        "pair_over_rounding": 0.007354352732271801,
+        "pair_bound_over_lcdm": 0.0025863254420072598
+      },
+      {
+        "k_h_Mpc": [
+          4.0,
+          8.0
+        ],
+        "modes": 118164,
+        "relative_to_lcdm": 0.00017432243750417506,
+        "qumond_error_over_common": 0.00017432246830830983,
+        "lcdm_error_over_common": 9.57773560582486e-09,
+        "signed_cross_over_common_power": 5.413981688793893e-15,
+        "qumond_over_rounding": 0.02014180352946974,
+        "lcdm_over_rounding": 0.014205207697591803,
+        "pair_over_rounding": 0.02014023096509308,
+        "pair_bound_over_lcdm": 0.008655433882874014
+      },
+      {
+        "k_h_Mpc": [
+          8.0,
+          16.0
+        ],
+        "modes": 945708,
+        "relative_to_lcdm": 0.0016039924911416064,
+        "qumond_error_over_common": 0.0016039924825769593,
+        "lcdm_error_over_common": 4.0766696494662926e-08,
+        "signed_cross_over_common_power": -1.2864846749688507e-14,
+        "qumond_over_rounding": 0.05624694619542731,
+        "lcdm_over_rounding": 0.02515494096867591,
+        "pair_over_rounding": 0.05624375015383237,
+        "pair_bound_over_lcdm": 0.02851859071904921
+      },
+      {
+        "k_h_Mpc": [
+          16.0,
+          32.0
+        ],
+        "modes": 7566332,
+        "relative_to_lcdm": 0.018367297338887756,
+        "qumond_error_over_common": 0.01836729736810234,
+        "lcdm_error_over_common": 2.15439657340311e-07,
+        "signed_cross_over_common_power": 5.795024288091494e-13,
+        "qumond_over_rounding": 0.1574319081533507,
+        "lcdm_over_rounding": 0.10876490867145236,
+        "pair_over_rounding": 0.15742923507359444,
+        "pair_bound_over_lcdm": 0.11667018092479126,
+        "directional_rounding": {
+          "status": "measured",
+          "residual_rms": 0.0004549397685732649,
+          "axis_bounds": {
+            "qumond": [
+              0.00032588181395653746,
+              0.0005290902453788804,
+              0.0007753745834302756
+            ],
+            "lcdm": [
+              4.4363968796938616e-09,
+              5.867557156553534e-09,
+              7.233464478275709e-09
+            ]
+          },
+          "projected_bound": 0.001630364180184208,
+          "residual_over_projected_bound": 0.2790418080222194
+        }
+      },
+      {
+        "k_h_Mpc": [
+          32.0,
+          56.0
+        ],
+        "modes": 7934292,
+        "relative_to_lcdm": 0.2728259523202803,
+        "qumond_error_over_common": 0.27282595224906897,
+        "lcdm_error_over_common": 8.626985980880567e-07,
+        "signed_cross_over_common_power": -7.648699338688589e-11,
+        "qumond_over_rounding": 0.20038714936295507,
+        "lcdm_over_rounding": 0.15106286468396546,
+        "pair_over_rounding": 0.20038630903911467,
+        "pair_bound_over_lcdm": 1.3614999628893092,
+        "directional_rounding": {
+          "status": "measured",
+          "residual_rms": 0.0003276187096240384,
+          "axis_bounds": {
+            "qumond": [
+              0.0002288034827620192,
+              0.00035375408627100376,
+              0.000502647329581139
+            ],
+            "lcdm": [
+              7.889170661450073e-10,
+              1.005129245539177e-09,
+              1.1904070665787506e-09
+            ]
+          },
+          "projected_bound": 0.0010852078830675402,
+          "residual_over_projected_bound": 0.3018948855199648
+        }
+      }
+    ]
+  },
+  "branches": {
+    "lcdm": {
+      "music_pnorm": 3.08228450916e-11,
+      "music_vfact": 396.862382871,
+      "fields": {
+        "ic_deltab": {
+          "global_float32_rounding_rms_bound": 6.117276333604446e-09,
+          "retained": {
+            "correlation": 0.9999999999999994,
+            "rms_ratio": 1.0000000000281213,
+            "residual_over_second_rms": 2.522171141853789e-08,
+            "residual_rms": 3.5089063948984055e-09,
+            "residual_over_global_rounding_bound": 0.5736059977579717
+          },
+          "bands": [
+            {
+              "k_h_Mpc": [
+                0.0,
+                0.5
+              ],
+              "modes": 26,
+              "correlation": 1.0,
+              "rms_ratio": 1.000000000028237,
+              "residual_over_second_rms": 1.8068291074616838e-10,
+              "residual_rms": 4.352613132891533e-12,
+              "residual_over_global_rounding_bound": 0.000711527957136909
+            },
+            {
+              "k_h_Mpc": [
+                0.5,
+                1.0
+              ],
+              "modes": 224,
+              "correlation": 0.9999999999999999,
+              "rms_ratio": 1.0000000000325444,
+              "residual_over_second_rms": 3.9830450032198393e-10,
+              "residual_rms": 1.237800560046245e-11,
+              "residual_over_global_rounding_bound": 0.002023450458248145
+            },
+            {
+              "k_h_Mpc": [
+                1.0,
+                2.0
+              ],
+              "modes": 1852,
+              "correlation": 1.0000000000000002,
+              "rms_ratio": 0.9999999999995599,
+              "residual_over_second_rms": 9.587542887149812e-10,
+              "residual_rms": 3.69708344951514e-11,
+              "residual_over_global_rounding_bound": 0.006043675727391457
+            },
+            {
+              "k_h_Mpc": [
+                2.0,
+                4.0
+              ],
+              "modes": 14776,
+              "correlation": 1.0,
+              "rms_ratio": 1.0000000000297262,
+              "residual_over_second_rms": 2.2149751456974116e-09,
+              "residual_rms": 1.0411055976015957e-10,
+              "residual_over_global_rounding_bound": 0.01701910361450275
+            },
+            {
+              "k_h_Mpc": [
+                4.0,
+                8.0
+              ],
+              "modes": 118164,
+              "correlation": 1.0,
+              "rms_ratio": 1.0000000000701128,
+              "residual_over_second_rms": 5.317790693072092e-09,
+              "residual_rms": 2.9702750649494347e-10,
+              "residual_over_global_rounding_bound": 0.04855551560802677
+            },
+            {
+              "k_h_Mpc": [
+                8.0,
+                16.0
+              ],
+              "modes": 945708,
+              "correlation": 0.9999999999999998,
+              "rms_ratio": 1.0000000000155624,
+              "residual_over_second_rms": 1.3081761761814667e-08,
+              "residual_rms": 8.374106025401992e-10,
+              "residual_over_global_rounding_bound": 0.13689272102030034
+            },
+            {
+              "k_h_Mpc": [
+                16.0,
+                32.0
+              ],
+              "modes": 7566332,
+              "correlation": 0.9999999999999996,
+              "rms_ratio": 1.000000000019107,
+              "residual_over_second_rms": 3.283742229441236e-08,
+              "residual_rms": 2.3700142527698754e-09,
+              "residual_over_global_rounding_bound": 0.3874296539050421
+            },
+            {
+              "k_h_Mpc": [
+                32.0,
+                56.0
+              ],
+              "modes": 7934292,
+              "correlation": 0.9999999999999982,
+              "rms_ratio": 1.0000000000293074,
+              "residual_over_second_rms": 5.9123127126933145e-08,
+              "residual_rms": 2.4276730960828845e-09,
+              "residual_over_global_rounding_bound": 0.3968552283222493
+            }
+          ]
+        },
+        "ic_velbx": {
+          "global_float32_rounding_rms_bound": 1.0191572923177064e-06,
+          "retained": {
+            "correlation": 0.9999999999999996,
+            "rms_ratio": 0.9999999999842042,
+            "residual_over_second_rms": 2.510018274424116e-08,
+            "residual_rms": 5.850075325025009e-07,
+            "residual_over_global_rounding_bound": 0.574011035305563
+          },
+          "bands": [
+            {
+              "k_h_Mpc": [
+                0.0,
+                0.5
+              ],
+              "modes": 26,
+              "correlation": 1.0,
+              "rms_ratio": 0.9999999999768521,
+              "residual_over_second_rms": 5.3132498958453164e-11,
+              "residual_rms": 9.431177621791003e-10,
+              "residual_over_global_rounding_bound": 0.0009253897992863481
+            },
+            {
+              "k_h_Mpc": [
+                0.5,
+                1.0
+              ],
+              "modes": 224,
+              "correlation": 1.0,
+              "rms_ratio": 0.9999999999981619,
+              "residual_over_second_rms": 1.8487524463783753e-10,
+              "residual_rms": 2.259422590714296e-09,
+              "residual_over_global_rounding_bound": 0.0022169517970833065
+            },
+            {
+              "k_h_Mpc": [
+                1.0,
+                2.0
+              ],
+              "modes": 1852,
+              "correlation": 1.0000000000000002,
+              "rms_ratio": 0.9999999999558408,
+              "residual_over_second_rms": 8.98218507410485e-10,
+              "residual_rms": 6.292144306853099e-09,
+              "residual_over_global_rounding_bound": 0.006173869680649472
+            },
+            {
+              "k_h_Mpc": [
+                2.0,
+                4.0
+              ],
+              "modes": 14776,
+              "correlation": 0.9999999999999998,
+              "rms_ratio": 0.9999999999955494,
+              "residual_over_second_rms": 3.877052222736827e-09,
+              "residual_rms": 1.7215864324901268e-08,
+              "residual_over_global_rounding_bound": 0.01689225446814984
+            },
+            {
+              "k_h_Mpc": [
+                4.0,
+                8.0
+              ],
+              "modes": 118164,
+              "correlation": 0.9999999999999999,
+              "rms_ratio": 1.0000000001283915,
+              "residual_over_second_rms": 1.8724218034743637e-08,
+              "residual_rms": 4.9188094703181084e-08,
+              "residual_over_global_rounding_bound": 0.04826349678695863
+            },
+            {
+              "k_h_Mpc": [
+                8.0,
+                16.0
+              ],
+              "modes": 945708,
+              "correlation": 0.9999999999999959,
+              "rms_ratio": 1.0000000000714897,
+              "residual_over_second_rms": 9.25810164315551e-08,
+              "residual_rms": 1.3968625902268498e-07,
+              "residual_over_global_rounding_bound": 0.13706055000108852
+            },
+            {
+              "k_h_Mpc": [
+                16.0,
+                32.0
+              ],
+              "modes": 7566332,
+              "correlation": 0.9999999999998921,
+              "rms_ratio": 1.000000000117055,
+              "residual_over_second_rms": 4.6438364641013364e-07,
+              "residual_rms": 3.952892786927376e-07,
+              "residual_over_global_rounding_bound": 0.3878589513830534
+            },
+            {
+              "k_h_Mpc": [
+                32.0,
+                56.0
+              ],
+              "modes": 7934292,
+              "correlation": 0.9999999999990474,
+              "rms_ratio": 1.0000000012623087,
+              "residual_over_second_rms": 1.3802709837234085e-06,
+              "residual_rms": 4.0460660905250874e-07,
+              "residual_over_global_rounding_bound": 0.3970011421224065
+            }
+          ]
+        },
+        "ic_velby": {
+          "global_float32_rounding_rms_bound": 1.1457204814137254e-06,
+          "retained": {
+            "correlation": 0.9999999999999999,
+            "rms_ratio": 0.9999999999947676,
+            "residual_over_second_rms": 2.499722926664703e-08,
+            "residual_rms": 6.574665948227161e-07,
+            "residual_over_global_rounding_bound": 0.573845545653034
+          },
+          "bands": [
+            {
+              "k_h_Mpc": [
+                0.0,
+                0.5
+              ],
+              "modes": 26,
+              "correlation": 1.0000000000000002,
+              "rms_ratio": 0.999999999995334,
+              "residual_over_second_rms": 3.8212910931925294e-11,
+              "residual_rms": 8.064634772600763e-10,
+              "residual_over_global_rounding_bound": 0.0007038919966456097
+            },
+            {
+              "k_h_Mpc": [
+                0.5,
+                1.0
+              ],
+              "modes": 224,
+              "correlation": 1.0000000000000002,
+              "rms_ratio": 0.9999999999960334,
+              "residual_over_second_rms": 1.5988669901874522e-10,
+              "residual_rms": 2.0447041665430922e-09,
+              "residual_over_global_rounding_bound": 0.0017846448585959592
+            },
+            {
+              "k_h_Mpc": [
+                1.0,
+                2.0
+              ],
+              "modes": 1852,
+              "correlation": 0.9999999999999999,
+              "rms_ratio": 1.00000000000088,
+              "residual_over_second_rms": 9.149094937072066e-10,
+              "residual_rms": 6.739443893877001e-09,
+              "residual_over_global_rounding_bound": 0.0058822758283600535
+            },
+            {
+              "k_h_Mpc": [
+                2.0,
+                4.0
+              ],
+              "modes": 14776,
+              "correlation": 1.0,
+              "rms_ratio": 0.9999999999788457,
+              "residual_over_second_rms": 4.512719203910741e-09,
+              "residual_rms": 1.9475783852357772e-08,
+              "residual_over_global_rounding_bound": 0.01699872191193287
+            },
+            {
+              "k_h_Mpc": [
+                4.0,
+                8.0
+              ],
+              "modes": 118164,
+              "correlation": 0.9999999999999998,
+              "rms_ratio": 0.9999999999341312,
+              "residual_over_second_rms": 2.110718579172242e-08,
+              "residual_rms": 5.5317978275521334e-08,
+              "residual_over_global_rounding_bound": 0.04828226358253059
+            },
+            {
+              "k_h_Mpc": [
+                8.0,
+                16.0
+              ],
+              "modes": 945708,
+              "correlation": 0.9999999999999946,
+              "rms_ratio": 0.999999999948145,
+              "residual_over_second_rms": 1.0453653831112441e-07,
+              "residual_rms": 1.572614399862975e-07,
+              "residual_over_global_rounding_bound": 0.1372598662042331
+            },
+            {
+              "k_h_Mpc": [
+                16.0,
+                32.0
+              ],
+              "modes": 7566332,
+              "correlation": 0.9999999999998638,
+              "rms_ratio": 0.9999999999128811,
+              "residual_over_second_rms": 5.218528990337801e-07,
+              "residual_rms": 4.442004234015296e-07,
+              "residual_over_global_rounding_bound": 0.38770400861946935
+            },
+            {
+              "k_h_Mpc": [
+                32.0,
+                56.0
+              ],
+              "modes": 7934292,
+              "correlation": 0.9999999999987972,
+              "rms_ratio": 1.0000000010070773,
+              "residual_over_second_rms": 1.551022138765703e-06,
+              "residual_rms": 4.5467297090490553e-07,
+              "residual_over_global_rounding_bound": 0.3968445866865156
+            }
+          ]
+        },
+        "ic_velbz": {
+          "global_float32_rounding_rms_bound": 1.242388916096115e-06,
+          "retained": {
+            "correlation": 1.0,
+            "rms_ratio": 1.0000000000063107,
+            "residual_over_second_rms": 2.4973495046150948e-08,
+            "residual_rms": 7.131675658776802e-07,
+            "residual_over_global_rounding_bound": 0.5740292404721578
+          },
+          "bands": [
+            {
+              "k_h_Mpc": [
+                0.0,
+                0.5
+              ],
+              "modes": 26,
+              "correlation": 1.0,
+              "rms_ratio": 1.0000000000010698,
+              "residual_over_second_rms": 3.3650317270749446e-11,
+              "residual_rms": 8.181625317676191e-10,
+              "residual_over_global_rounding_bound": 0.0006585397866704113
+            },
+            {
+              "k_h_Mpc": [
+                0.5,
+                1.0
+              ],
+              "modes": 224,
+              "correlation": 1.0000000000000002,
+              "rms_ratio": 1.0000000000160831,
+              "residual_over_second_rms": 2.160239115190667e-10,
+              "residual_rms": 2.5695024082366193e-09,
+              "residual_over_global_rounding_bound": 0.0020681948904620094
+            },
+            {
+              "k_h_Mpc": [
+                1.0,
+                2.0
+              ],
+              "modes": 1852,
+              "correlation": 0.9999999999999999,
+              "rms_ratio": 0.999999999982759,
+              "residual_over_second_rms": 1.0436969893141619e-09,
+              "residual_rms": 7.626441523702209e-09,
+              "residual_over_global_rounding_bound": 0.006138529911926713
+            },
+            {
+              "k_h_Mpc": [
+                2.0,
+                4.0
+              ],
+              "modes": 14776,
+              "correlation": 1.0,
+              "rms_ratio": 1.0000000001180007,
+              "residual_over_second_rms": 4.8211557020168415e-09,
+              "residual_rms": 2.1283434862236625e-08,
+              "residual_over_global_rounding_bound": 0.01713105661720993
+            },
+            {
+              "k_h_Mpc": [
+                4.0,
+                8.0
+              ],
+              "modes": 118164,
+              "correlation": 0.9999999999999997,
+              "rms_ratio": 1.000000000131855,
+              "residual_over_second_rms": 2.2837072927022958e-08,
+              "residual_rms": 5.998556788908959e-08,
+              "residual_over_global_rounding_bound": 0.04828243967080669
+            },
+            {
+              "k_h_Mpc": [
+                8.0,
+                16.0
+              ],
+              "modes": 945708,
+              "correlation": 0.9999999999999938,
+              "rms_ratio": 0.9999999999762212,
+              "residual_over_second_rms": 1.1305848199857939e-07,
+              "residual_rms": 1.704809370510318e-07,
+              "residual_over_global_rounding_bound": 0.13722026560468997
+            },
+            {
+              "k_h_Mpc": [
+                16.0,
+                32.0
+              ],
+              "modes": 7566332,
+              "correlation": 0.9999999999998398,
+              "rms_ratio": 1.0000000000041895,
+              "residual_over_second_rms": 5.6576244151333e-07,
+              "residual_rms": 4.817278257269504e-07,
+              "residual_over_global_rounding_bound": 0.38774317726582364
+            },
+            {
+              "k_h_Mpc": [
+                32.0,
+                56.0
+              ],
+              "modes": 7934292,
+              "correlation": 0.9999999999985824,
+              "rms_ratio": 1.0000000000085647,
+              "residual_over_second_rms": 1.683861002347311e-06,
+              "residual_rms": 4.933212358545919e-07,
+              "residual_over_global_rounding_bound": 0.3970747239155401
+            }
+          ]
+        }
+      }
+    },
+    "qumond": {
+      "music_pnorm": 2.82361935462e-11,
+      "music_vfact": 157.004790743,
+      "fields": {
+        "ic_deltab": {
+          "global_float32_rounding_rms_bound": 1.3464062563257392e-11,
+          "retained": {
+            "correlation": 0.9999999999999997,
+            "rms_ratio": 1.0000000000046196,
+            "residual_over_second_rms": 2.590653023304854e-08,
+            "residual_rms": 7.728912040679124e-12,
+            "residual_over_global_rounding_bound": 0.5740401163740025
+          },
+          "bands": [
+            {
+              "k_h_Mpc": [
+                0.0,
+                0.5
+              ],
+              "modes": 26,
+              "correlation": 0.9999999999999999,
+              "rms_ratio": 1.0000000000040723,
+              "residual_over_second_rms": 2.9301532423547426e-11,
+              "residual_rms": 8.737208390798315e-15,
+              "residual_over_global_rounding_bound": 0.0006489280891074902
+            },
+            {
+              "k_h_Mpc": [
+                0.5,
+                1.0
+              ],
+              "modes": 224,
+              "correlation": 1.0,
+              "rms_ratio": 1.000000000504588,
+              "residual_over_second_rms": 2.645962593682725e-09,
+              "residual_rms": 2.5449821035631767e-14,
+              "residual_over_global_rounding_bound": 0.001890203711997208
+            },
+            {
+              "k_h_Mpc": [
+                1.0,
+                2.0
+              ],
+              "modes": 1852,
+              "correlation": 0.9999999999999916,
+              "rms_ratio": 1.000000006219203,
+              "residual_over_second_rms": 1.303172045914809e-07,
+              "residual_rms": 8.00307088717894e-14,
+              "residual_over_global_rounding_bound": 0.0059440238409310675
+            },
+            {
+              "k_h_Mpc": [
+                2.0,
+                4.0
+              ],
+              "modes": 14776,
+              "correlation": 0.9999999999916424,
+              "rms_ratio": 1.0000000053497944,
+              "residual_over_second_rms": 4.08841960179993e-06,
+              "residual_rms": 2.320392891001359e-13,
+              "residual_over_global_rounding_bound": 0.017233972882253014
+            },
+            {
+              "k_h_Mpc": [
+                4.0,
+                8.0
+              ],
+              "modes": 118164,
+              "correlation": 0.9999999998419244,
+              "rms_ratio": 0.9999999962181253,
+              "residual_over_second_rms": 1.778063321114482e-05,
+              "residual_rms": 6.586593277199175e-13,
+              "residual_over_global_rounding_bound": 0.04891980593712917
+            },
+            {
+              "k_h_Mpc": [
+                8.0,
+                16.0
+              ],
+              "modes": 945708,
+              "correlation": 0.9999999960590729,
+              "rms_ratio": 1.0000000201496573,
+              "residual_over_second_rms": 8.87798103041035e-05,
+              "residual_rms": 1.846069272468228e-12,
+              "residual_over_global_rounding_bound": 0.13711086559461175
+            },
+            {
+              "k_h_Mpc": [
+                16.0,
+                32.0
+              ],
+              "modes": 7566332,
+              "correlation": 0.9999998784604369,
+              "rms_ratio": 1.000000157398945,
+              "residual_over_second_rms": 0.0004930306163607455,
+              "residual_rms": 5.221599297685737e-12,
+              "residual_over_global_rounding_bound": 0.38781751593572983
+            },
+            {
+              "k_h_Mpc": [
+                32.0,
+                56.0
+              ],
+              "modes": 7934292,
+              "correlation": 0.9999943275985389,
+              "rms_ratio": 1.0000071499166439,
+              "residual_over_second_rms": 0.003368224333086322,
+              "residual_rms": 5.344923484949892e-12,
+              "residual_over_global_rounding_bound": 0.396977023824582
+            }
+          ]
+        },
+        "ic_velbx": {
+          "global_float32_rounding_rms_bound": 3.091542445655006e-09,
+          "retained": {
+            "correlation": 0.9999999999999993,
+            "rms_ratio": 0.999999999995958,
+            "residual_over_second_rms": 2.1756295732174e-08,
+            "residual_rms": 1.7743000283329086e-09,
+            "residual_over_global_rounding_bound": 0.5739206430196649
+          },
+          "bands": [
+            {
+              "k_h_Mpc": [
+                0.0,
+                0.5
+              ],
+              "modes": 26,
+              "correlation": 1.0,
+              "rms_ratio": 0.9999999999958856,
+              "residual_over_second_rms": 2.0628583097062666e-11,
+              "residual_rms": 1.6820564828518417e-12,
+              "residual_over_global_rounding_bound": 0.0005440832569566949
+            },
+            {
+              "k_h_Mpc": [
+                0.5,
+                1.0
+              ],
+              "modes": 224,
+              "correlation": 1.0,
+              "rms_ratio": 1.0000000002172793,
+              "residual_over_second_rms": 4.309883776317317e-09,
+              "residual_rms": 6.34920830317771e-12,
+              "residual_over_global_rounding_bound": 0.0020537347989839747
+            },
+            {
+              "k_h_Mpc": [
+                1.0,
+                2.0
+              ],
+              "modes": 1852,
+              "correlation": 0.9999999999999015,
+              "rms_ratio": 1.0000000006086138,
+              "residual_over_second_rms": 4.4349869408231683e-07,
+              "residual_rms": 1.9279773173079735e-11,
+              "residual_over_global_rounding_bound": 0.006236295801203183
+            },
+            {
+              "k_h_Mpc": [
+                2.0,
+                4.0
+              ],
+              "modes": 14776,
+              "correlation": 0.9999999996534048,
+              "rms_ratio": 0.9999996402335061,
+              "residual_over_second_rms": 2.633096740008551e-05,
+              "residual_rms": 5.296878891599529e-11,
+              "residual_over_global_rounding_bound": 0.017133450323620826
+            },
+            {
+              "k_h_Mpc": [
+                4.0,
+                8.0
+              ],
+              "modes": 118164,
+              "correlation": 0.9999999693312264,
+              "rms_ratio": 0.9999999032014368,
+              "residual_over_second_rms": 0.00024766418983444073,
+              "residual_rms": 1.4995772381905419e-10,
+              "residual_over_global_rounding_bound": 0.048505794908237976
+            },
+            {
+              "k_h_Mpc": [
+                8.0,
+                16.0
+              ],
+              "modes": 945708,
+              "correlation": 0.9999972447198375,
+              "rms_ratio": 1.0000016899090396,
+              "residual_over_second_rms": 0.002347460860790689,
+              "residual_rms": 4.23388086338005e-10,
+              "residual_over_global_rounding_bound": 0.13695043615948208
+            },
+            {
+              "k_h_Mpc": [
+                16.0,
+                32.0
+              ],
+              "modes": 7566332,
+              "correlation": 0.9996415894923844,
+              "rms_ratio": 1.0003643116439505,
+              "residual_over_second_rms": 0.026780867880772722,
+              "residual_rms": 1.1987830722636191e-09,
+              "residual_over_global_rounding_bound": 0.3877621262966786
+            },
+            {
+              "k_h_Mpc": [
+                32.0,
+                56.0
+              ],
+              "modes": 7934292,
+              "correlation": 0.947927304844414,
+              "rms_ratio": 1.0549211195306714,
+              "residual_over_second_rms": 0.33597842358032864,
+              "residual_rms": 1.2272303783713504e-09,
+              "residual_over_global_rounding_bound": 0.3969637810071654
+            }
+          ]
+        },
+        "ic_velby": {
+          "global_float32_rounding_rms_bound": 4.411651528637995e-09,
+          "retained": {
+            "correlation": 0.9999999999999998,
+            "rms_ratio": 1.0000000000006883,
+            "residual_over_second_rms": 2.6835996406650607e-08,
+            "residual_rms": 2.5326367303947117e-09,
+            "residual_over_global_rounding_bound": 0.5740790526981197
+          },
+          "bands": [
+            {
+              "k_h_Mpc": [
+                0.0,
+                0.5
+              ],
+              "modes": 26,
+              "correlation": 1.0000000000000002,
+              "rms_ratio": 1.0000000000005138,
+              "residual_over_second_rms": 3.294238387113873e-11,
+              "residual_rms": 3.108514696793342e-12,
+              "residual_over_global_rounding_bound": 0.0007046147404468799
+            },
+            {
+              "k_h_Mpc": [
+                0.5,
+                1.0
+              ],
+              "modes": 224,
+              "correlation": 1.0,
+              "rms_ratio": 1.0000000006619254,
+              "residual_over_second_rms": 5.851952854786148e-09,
+              "residual_rms": 8.96433632926941e-12,
+              "residual_over_global_rounding_bound": 0.002031968361752489
+            },
+            {
+              "k_h_Mpc": [
+                1.0,
+                2.0
+              ],
+              "modes": 1852,
+              "correlation": 0.999999999999842,
+              "rms_ratio": 0.9999999994432893,
+              "residual_over_second_rms": 5.618043911791605e-07,
+              "residual_rms": 2.695236263012343e-11,
+              "residual_over_global_rounding_bound": 0.0061093589226537135
+            },
+            {
+              "k_h_Mpc": [
+                2.0,
+                4.0
+              ],
+              "modes": 14776,
+              "correlation": 0.9999999992286944,
+              "rms_ratio": 0.9999997252753271,
+              "residual_over_second_rms": 3.9277046962711135e-05,
+              "residual_rms": 7.644844172599933e-11,
+              "residual_over_global_rounding_bound": 0.017328758001337694
+            },
+            {
+              "k_h_Mpc": [
+                4.0,
+                8.0
+              ],
+              "modes": 118164,
+              "correlation": 0.9999999367753158,
+              "rms_ratio": 0.9999995823863029,
+              "residual_over_second_rms": 0.00035559737015305136,
+              "residual_rms": 2.1374129175354684e-10,
+              "residual_over_global_rounding_bound": 0.0484492690245494
+            },
+            {
+              "k_h_Mpc": [
+                8.0,
+                16.0
+              ],
+              "modes": 945708,
+              "correlation": 0.9999943345347834,
+              "rms_ratio": 1.0000059393145002,
+              "residual_over_second_rms": 0.0033661599794075382,
+              "residual_rms": 6.040561652027949e-10,
+              "residual_over_global_rounding_bound": 0.13692290999903262
+            },
+            {
+              "k_h_Mpc": [
+                16.0,
+                32.0
+              ],
+              "modes": 7566332,
+              "correlation": 0.9992702901751553,
+              "rms_ratio": 1.0007292915640467,
+              "residual_over_second_rms": 0.03822323715116297,
+              "residual_rms": 1.7109375394789685e-09,
+              "residual_over_global_rounding_bound": 0.3878224579553736
+            },
+            {
+              "k_h_Mpc": [
+                32.0,
+                56.0
+              ],
+              "modes": 7934292,
+              "correlation": 0.901644657173087,
+              "rms_ratio": 1.1090391015486796,
+              "residual_over_second_rms": 0.4796346190060589,
+              "residual_rms": 1.7520592276926495e-09,
+              "residual_over_global_rounding_bound": 0.39714361307080864
+            }
+          ]
+        },
+        "ic_velbz": {
+          "global_float32_rounding_rms_bound": 5.636058825340848e-09,
+          "retained": {
+            "correlation": 0.9999999999999997,
+            "rms_ratio": 1.0000000000012712,
+            "residual_over_second_rms": 2.604906964765779e-08,
+            "residual_rms": 3.2345670068522383e-09,
+            "residual_over_global_rounding_bound": 0.573905828006794
+          },
+          "bands": [
+            {
+              "k_h_Mpc": [
+                0.0,
+                0.5
+              ],
+              "modes": 26,
+              "correlation": 1.0000000000000002,
+              "rms_ratio": 1.000000000001191,
+              "residual_over_second_rms": 3.2713958563481385e-11,
+              "residual_rms": 4.061872440140581e-12,
+              "residual_over_global_rounding_bound": 0.0007206937624351239
+            },
+            {
+              "k_h_Mpc": [
+                0.5,
+                1.0
+              ],
+              "modes": 224,
+              "correlation": 1.0,
+              "rms_ratio": 1.0000000005630398,
+              "residual_over_second_rms": 8.880333204511686e-09,
+              "residual_rms": 1.3114008306933366e-11,
+              "residual_over_global_rounding_bound": 0.0023268047253109142
+            },
+            {
+              "k_h_Mpc": [
+                1.0,
+                2.0
+              ],
+              "modes": 1852,
+              "correlation": 0.9999999999997755,
+              "rms_ratio": 1.0000000034136565,
+              "residual_over_second_rms": 6.701355918862045e-07,
+              "residual_rms": 3.529989892857349e-11,
+              "residual_over_global_rounding_bound": 0.006263224005018911
+            },
+            {
+              "k_h_Mpc": [
+                2.0,
+                4.0
+              ],
+              "modes": 14776,
+              "correlation": 0.9999999988116147,
+              "rms_ratio": 0.9999992114730423,
+              "residual_over_second_rms": 4.875848979139366e-05,
+              "residual_rms": 9.72874143623481e-11,
+              "residual_over_global_rounding_bound": 0.017261603786838494
+            },
+            {
+              "k_h_Mpc": [
+                4.0,
+                8.0
+              ],
+              "modes": 118164,
+              "correlation": 0.9999998981299645,
+              "rms_ratio": 0.9999982584874255,
+              "residual_over_second_rms": 0.0004513787205638661,
+              "residual_rms": 2.7344443618594957e-10,
+              "residual_over_global_rounding_bound": 0.04851695921917789
+            },
+            {
+              "k_h_Mpc": [
+                8.0,
+                16.0
+              ],
+              "modes": 945708,
+              "correlation": 0.9999908197776409,
+              "rms_ratio": 1.000003858576408,
+              "residual_over_second_rms": 0.0042849189551142,
+              "residual_rms": 7.720773922165987e-10,
+              "residual_over_global_rounding_bound": 0.1369888810856949
+            },
+            {
+              "k_h_Mpc": [
+                16.0,
+                32.0
+              ],
+              "modes": 7566332,
+              "correlation": 0.9988104742863866,
+              "rms_ratio": 1.001209335242491,
+              "residual_over_second_rms": 0.04881998555602282,
+              "residual_rms": 2.1859483076940703e-09,
+              "residual_over_global_rounding_bound": 0.3878505131752013
+            },
+            {
+              "k_h_Mpc": [
+                32.0,
+                56.0
+              ],
+              "modes": 7934292,
+              "correlation": 0.8526880268213438,
+              "rms_ratio": 1.1727237155252284,
+              "residual_over_second_rms": 0.6126548546773241,
+              "residual_rms": 2.2365775101199085e-09,
+              "residual_over_global_rounding_bound": 0.39683359940528096
+            }
+          ]
+        }
+      }
+    }
+  },
+  "mesh": 256,
+  "box_Mpc_h": 25.0,
+  "excluded": "DC and Nyquist planes",
+  "scope": "Raw GR inputs. No fitted amplitude, phase shift, gravity solve or evolution."
+}

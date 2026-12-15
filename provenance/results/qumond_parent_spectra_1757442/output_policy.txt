@@ -1,0 +1,5 @@
+purpose=restricted z49 GR inputs and optional standalone reader. No evolution, snapshots or backups.
+expected_GRAFIC_files=32 bytes=2367232
+reserved_bytes=4294967296
+mode=--paired-reader
+free_bytes_before=191496653373440

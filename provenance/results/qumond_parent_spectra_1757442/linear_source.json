@@ -1,0 +1,272 @@
+{
+  "bands": [
+    {
+      "mode_radius_open_closed": [
+        0,
+        2
+      ],
+      "modes": 32,
+      "transfer_checks": {
+        "cdm_density": {
+          "correlation": 1.0000000000000002,
+          "rms_ratio": 0.9999999999963961,
+          "residual_over_second_rms": 3.4759926883526334e-11
+        },
+        "gas_density": {
+          "correlation": 1.0,
+          "rms_ratio": 1.0000000000273364,
+          "residual_over_second_rms": 1.9501072367751264e-10
+        },
+        "cdm_convergence": {
+          "correlation": 1.0000000000000002,
+          "rms_ratio": 0.9999999999969436,
+          "residual_over_second_rms": 2.9510059731589345e-11
+        },
+        "gas_convergence": {
+          "correlation": 0.9999999999999999,
+          "rms_ratio": 0.9999999999944083,
+          "residual_over_second_rms": 2.9103541992647655e-11
+        },
+        "total_density": {
+          "correlation": 0.9999999999999601,
+          "rms_ratio": 1.0000001783010788,
+          "residual_over_second_rms": 3.3488320466553244e-07
+        },
+        "total_convergence": {
+          "correlation": 1.0,
+          "rms_ratio": 0.9999999999965516,
+          "residual_over_second_rms": 2.417918149351052e-11
+        }
+      },
+      "gas_minus_cdm_km_s": {
+        "vector_rms": 0.538093054584595,
+        "longitudinal_rms": 0.538093054584595,
+        "transverse_rms": 1.8095265658889083e-09,
+        "transfer_difference_rms": 0.5380930543743371,
+        "direct_transfer_rms": 0.5380837104155803,
+        "longitudinal_replay_error_rms": 1.3718662930194908e-09,
+        "transfer_disagreement_rms": 1.0127794607943915e-05,
+        "twice_error_cross_km2_s2": 5.979710019838312e-15,
+        "vector_error_vs_direct_rms": 1.0128090071023116e-05
+      },
+      "acceleration_rms_m_s2": {
+        "lcdm_gas": 3.4049464948694477e-12,
+        "lcdm_cdm": 2.179226950070394e-11,
+        "lcdm_total": 2.5197198953102058e-11,
+        "qumond_newtonian_input": 5.0488825428564973e-14
+      },
+      "gas_cdm": {
+        "correlation": 0.9999942127501665,
+        "rms_ratio": 0.15624561245259294,
+        "residual_over_second_rms": 0.8437554592239921
+      },
+      "baryon_seed_vs_lcdm": {
+        "correlation": 0.8247446233072955,
+        "rms_ratio": 0.002003747540452278,
+        "residual_over_second_rms": 0.998348063043796
+      }
+    },
+    {
+      "mode_radius_open_closed": [
+        2,
+        4
+      ],
+      "modes": 224,
+      "transfer_checks": {
+        "cdm_density": {
+          "correlation": 0.9999999999999998,
+          "rms_ratio": 1.0000000000042686,
+          "residual_over_second_rms": 1.3879073188462568e-10
+        },
+        "gas_density": {
+          "correlation": 0.9999999999999999,
+          "rms_ratio": 1.0000000000304705,
+          "residual_over_second_rms": 4.09853661220698e-10
+        },
+        "cdm_convergence": {
+          "correlation": 1.0,
+          "rms_ratio": 1.0000000000018863,
+          "residual_over_second_rms": 1.3263573804651992e-10
+        },
+        "gas_convergence": {
+          "correlation": 0.9999999999999998,
+          "rms_ratio": 0.9999999999963888,
+          "residual_over_second_rms": 1.3036809450789477e-10
+        },
+        "total_density": {
+          "correlation": 0.9999999999999982,
+          "rms_ratio": 1.0000000154487878,
+          "residual_over_second_rms": 6.240255788755162e-08
+        },
+        "total_convergence": {
+          "correlation": 1.0,
+          "rms_ratio": 1.000000000001036,
+          "residual_over_second_rms": 1.1303825120638193e-10
+        }
+      },
+      "gas_minus_cdm_km_s": {
+        "vector_rms": 0.29065107819152014,
+        "longitudinal_rms": 0.29065107819152014,
+        "transverse_rms": 4.920942283915343e-09,
+        "transfer_difference_rms": 0.2906510781759905,
+        "direct_transfer_rms": 0.29065043358040593,
+        "longitudinal_replay_error_rms": 3.3348861599572597e-09,
+        "transfer_disagreement_rms": 2.2819435998755267e-06,
+        "twice_error_cross_km2_s2": -4.4816218935974424e-17,
+        "vector_error_vs_direct_rms": 2.2819415228957003e-06
+      },
+      "acceleration_rms_m_s2": {
+        "lcdm_gas": 1.7991479518282902e-12,
+        "lcdm_cdm": 1.1532960312835883e-11,
+        "lcdm_total": 1.333210822420418e-11,
+        "qumond_newtonian_input": 6.434037457431782e-16
+      },
+      "gas_cdm": {
+        "correlation": 0.9999999740033768,
+        "rms_ratio": 0.1560005326495302,
+        "residual_over_second_rms": 0.8439994721555523
+      },
+      "baryon_seed_vs_lcdm": {
+        "correlation": 0.5738029199952115,
+        "rms_ratio": 4.8259715187061815e-05,
+        "residual_over_second_rms": 0.9999723092156179
+      }
+    },
+    {
+      "mode_radius_open_closed": [
+        4,
+        7
+      ],
+      "modes": 1162,
+      "transfer_checks": {
+        "cdm_density": {
+          "correlation": 1.0000000000000002,
+          "rms_ratio": 0.99999999998623,
+          "residual_over_second_rms": 5.362213514929368e-10
+        },
+        "gas_density": {
+          "correlation": 1.0000000000000002,
+          "rms_ratio": 0.9999999999950374,
+          "residual_over_second_rms": 8.657326861267237e-10
+        },
+        "cdm_convergence": {
+          "correlation": 1.0000000000000002,
+          "rms_ratio": 0.9999999999856299,
+          "residual_over_second_rms": 5.377880391620768e-10
+        },
+        "gas_convergence": {
+          "correlation": 1.0,
+          "rms_ratio": 0.9999999999852579,
+          "residual_over_second_rms": 5.09705836667368e-10
+        },
+        "total_density": {
+          "correlation": 0.9999999999999959,
+          "rms_ratio": 0.9999999092945125,
+          "residual_over_second_rms": 1.2882379900108055e-07
+        },
+        "total_convergence": {
+          "correlation": 1.0,
+          "rms_ratio": 0.9999999999855724,
+          "residual_over_second_rms": 4.6501712675562956e-10
+        }
+      },
+      "gas_minus_cdm_km_s": {
+        "vector_rms": 0.16969644682767904,
+        "longitudinal_rms": 0.16969644682767868,
+        "transverse_rms": 1.1556180298019146e-08,
+        "transfer_difference_rms": 0.1696964468072545,
+        "direct_transfer_rms": 0.16969800513743247,
+        "longitudinal_replay_error_rms": 7.780795392921994e-09,
+        "transfer_disagreement_rms": 1.6865072375465177e-06,
+        "twice_error_cross_km2_s2": -2.5368863050299323e-16,
+        "vector_error_vs_direct_rms": 1.686489567053825e-06
+      },
+      "acceleration_rms_m_s2": {
+        "lcdm_gas": 1.0542730954629823e-12,
+        "lcdm_cdm": 6.756366160914087e-12,
+        "lcdm_total": 7.810639256197479e-12,
+        "qumond_newtonian_input": 2.3070616777346494e-17
+      },
+      "gas_cdm": {
+        "correlation": 0.9999999998030744,
+        "rms_ratio": 0.15604143860082723,
+        "residual_over_second_rms": 0.8439585614355827
+      },
+      "baryon_seed_vs_lcdm": {
+        "correlation": -0.4156166025869747,
+        "rms_ratio": 2.953742455720347e-06,
+        "residual_over_second_rms": 1.000001227628013
+      }
+    },
+    {
+      "mode_radius_open_closed": [
+        0,
+        7
+      ],
+      "modes": 1418,
+      "transfer_checks": {
+        "cdm_density": {
+          "correlation": 0.9999999999999998,
+          "rms_ratio": 0.9999999999946855,
+          "residual_over_second_rms": 3.5929805223180695e-10
+        },
+        "gas_density": {
+          "correlation": 1.0,
+          "rms_ratio": 1.0000000000146265,
+          "residual_over_second_rms": 6.197777042210367e-10
+        },
+        "cdm_convergence": {
+          "correlation": 0.9999999999999999,
+          "rms_ratio": 0.9999999999937705,
+          "residual_over_second_rms": 3.594102527735018e-10
+        },
+        "gas_convergence": {
+          "correlation": 1.0,
+          "rms_ratio": 0.9999999999911713,
+          "residual_over_second_rms": 3.412480668696172e-10
+        },
+        "total_density": {
+          "correlation": 0.9999999999999822,
+          "rms_ratio": 1.000000009651917,
+          "residual_over_second_rms": 1.8837863679448543e-07
+        },
+        "total_convergence": {
+          "correlation": 1.0,
+          "rms_ratio": 0.9999999999933686,
+          "residual_over_second_rms": 3.1054983000357114e-10
+        }
+      },
+      "gas_minus_cdm_km_s": {
+        "vector_rms": 0.634680288580016,
+        "longitudinal_rms": 0.6346802885800159,
+        "transverse_rms": 1.2689970939076635e-08,
+        "transfer_difference_rms": 0.634680288389183,
+        "direct_transfer_rms": 0.6346724879043523,
+        "longitudinal_replay_error_rms": 8.575794993603428e-09,
+        "transfer_disagreement_rms": 1.0517784789393986e-05,
+        "twice_error_cross_km2_s2": 5.681205170399344e-15,
+        "vector_error_vs_direct_rms": 1.0518066013315089e-05
+      },
+      "acceleration_rms_m_s2": {
+        "lcdm_gas": 3.992754155380564e-12,
+        "lcdm_cdm": 2.5564832627441618e-11,
+        "lcdm_total": 2.9557571455966297e-11,
+        "qumond_newtonian_input": 5.049293013669839e-14
+      },
+      "gas_cdm": {
+        "correlation": 0.9999955618046837,
+        "rms_ratio": 0.15618150971560407,
+        "residual_over_second_rms": 0.843819311745072
+      },
+      "baryon_seed_vs_lcdm": {
+        "correlation": 0.7062678200381358,
+        "rms_ratio": 0.0017082908929754517,
+        "residual_over_second_rms": 0.9987942212927693
+      }
+    }
+  ],
+  "baryon_fraction_lcdm": 0.1565133333333333,
+  "redshift": 49,
+  "box_Mpc_h": 25.0,
+  "scope": "Linear GR seeds before restriction. No particle deposition, QUMOND boost or evolution."
+}

@@ -1,0 +1,95 @@
+{
+  "redshift": 49,
+  "units": "m/s^2",
+  "a0": 1.2e-10,
+  "mode_count": 1418,
+  "k_max_h_Mpc": 1.7592918860102842,
+  "grids": {
+    "32": {
+      "lcdm_rms": 2.9557571455966297e-11,
+      "baryon_only_gr": {
+        "newton_rms": 5.049293013669839e-14,
+        "algebraic_rms": 2.450619722774954e-12,
+        "upper_bound": 2.486910333349771e-12,
+        "qumond_rms": 2.44282804438874e-12,
+        "retained_rms": 2.4427789238609856e-12,
+        "outside_input_power_fraction": 4.021571146439751e-05,
+        "upper_bound_over_lcdm": 0.08413784390421493,
+        "qumond_over_lcdm": 0.08264643961118283,
+        "alignment": 0.6970217758882126,
+        "gap_over_lcdm": 0.9442551020583133
+      },
+      "lcdm_baryon_control": {
+        "newton_rms": 3.992754155380566e-12,
+        "algebraic_rms": 2.3203435570800955e-11,
+        "upper_bound": 2.3976277443296925e-11,
+        "qumond_rms": 2.3077131931183e-11,
+        "retained_rms": 2.3056029722934637e-11,
+        "outside_input_power_fraction": 0.0018280053312286215,
+        "upper_bound_over_lcdm": 0.8111721045491115,
+        "qumond_over_lcdm": 0.780751962845202,
+        "alignment": 0.9934561207541088,
+        "gap_over_lcdm": 0.2414290681089058
+      }
+    },
+    "64": {
+      "lcdm_rms": 2.9557571455966297e-11,
+      "baryon_only_gr": {
+        "newton_rms": 5.0492930136698397e-14,
+        "algebraic_rms": 2.4506190013470585e-12,
+        "upper_bound": 2.4869103333497713e-12,
+        "qumond_rms": 2.4428279067687887e-12,
+        "retained_rms": 2.4427787077732503e-12,
+        "outside_input_power_fraction": 4.027995583610888e-05,
+        "upper_bound_over_lcdm": 0.08413784390421494,
+        "qumond_over_lcdm": 0.08264643495518627,
+        "alignment": 0.6970212157547275,
+        "gap_over_lcdm": 0.9442551541136993,
+        "retained_relative_change": 0.00010881373874532601
+      },
+      "lcdm_baryon_control": {
+        "newton_rms": 3.992754155380566e-12,
+        "algebraic_rms": 2.3203428561450033e-11,
+        "upper_bound": 2.3976277443296925e-11,
+        "qumond_rms": 2.3077376131884368e-11,
+        "retained_rms": 2.3056013723845645e-11,
+        "outside_input_power_fraction": 0.0018505154549462999,
+        "upper_bound_over_lcdm": 0.8111721045491115,
+        "qumond_over_lcdm": 0.7807602247114291,
+        "alignment": 0.9934456684491904,
+        "gap_over_lcdm": 0.24145558974161266,
+        "retained_relative_change": 0.0005004215852038454
+      }
+    },
+    "128": {
+      "lcdm_rms": 2.9557571455966297e-11,
+      "baryon_only_gr": {
+        "newton_rms": 5.049293013669839e-14,
+        "algebraic_rms": 2.450619167209647e-12,
+        "upper_bound": 2.486910333349771e-12,
+        "qumond_rms": 2.442828127516045e-12,
+        "retained_rms": 2.4427787886284136e-12,
+        "outside_input_power_fraction": 4.039448278470026e-05,
+        "upper_bound_over_lcdm": 0.08413784390421493,
+        "qumond_over_lcdm": 0.08264644242356899,
+        "alignment": 0.6970212220894213,
+        "gap_over_lcdm": 0.9442551486999868,
+        "retained_relative_change": 9.12259193517726e-06
+      },
+      "lcdm_baryon_control": {
+        "newton_rms": 3.992754155380566e-12,
+        "algebraic_rms": 2.3203431256445058e-11,
+        "upper_bound": 2.3976277443296925e-11,
+        "qumond_rms": 2.307739241463123e-11,
+        "retained_rms": 2.3056014352277833e-11,
+        "outside_input_power_fraction": 0.0018518695732407942,
+        "upper_bound_over_lcdm": 0.8111721045491115,
+        "qumond_over_lcdm": 0.7807607755938615,
+        "alignment": 0.9934450020900951,
+        "gap_over_lcdm": 0.24145725920442349,
+        "retained_relative_change": 4.385981547844994e-05
+      }
+    }
+  },
+  "scope": "Periodic zero external field. Common primordial normalization. Linear LCDM density, before CIC or evolution."
+}
