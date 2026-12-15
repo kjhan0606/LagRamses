@@ -1,0 +1,36 @@
+NA full completed -1
+NA full completed 0
+NA full completed 1
+NA full completed 2
+NA full completed 3
+NA_full peak circular leakage 0.13948520134657705 median sigma 0.08320998690600134
+raw accuracy [[1.         1.         1.         1.        ]
+ [1.         1.         0.99652778 0.99652778]]
+oracle accuracy [[1.         1.         1.         1.        ]
+ [1.         1.         0.99652778 0.99652778]]
+halo 1 raw distances [0.87023403 1.08425518 1.49643258 1.4100272 ] net [0.97857079 1.18810076 1.5980842  1.51657886]
+halo 2 raw distances [0.81902505 0.9816261  1.3165906  1.23034233] net [0.86183353 1.03005336 1.36541718 1.27875192]
+NA extra completed -1
+NA extra completed 0
+NA extra completed 1
+NA extra completed 2
+NA extra completed 3
+NA_extra peak circular leakage 0.1021790973140518 median sigma 0.08282494748442862
+raw accuracy [[1.         1.         1.         1.        ]
+ [1.         1.         0.99652778 0.99652778]]
+oracle accuracy [[1.         1.         1.         1.        ]
+ [1.         1.         0.99652778 0.99652778]]
+halo 1 raw distances [0.92307585 1.13732372 1.5478602  1.4636743 ] net [0.99337176 1.20579585 1.61442829 1.53294388]
+halo 2 raw distances [0.84507004 1.01407911 1.34633867 1.25911448] net [0.87565289 1.04752682 1.38001282 1.29290131]
+R full completed -1
+R full completed 0
+R full completed 1
+R full completed 2
+R full completed 3
+R_full peak circular leakage 0.06122308918467336 median sigma 0.1206635987859116
+raw accuracy [[1.         1.         1.         1.        ]
+ [0.99305556 1.         0.99305556 0.99305556]]
+oracle accuracy [[1.         1.         1.         1.        ]
+ [0.99305556 1.         0.99305556 0.99305556]]
+halo 1 raw distances [0.95650934 1.17261427 1.58151732 1.49781331] net [1.00177667 1.21618084 1.6241782  1.54241925]
+halo 2 raw distances [0.86809726 1.03912831 1.3694148  1.28252908] net [0.88361748 1.05804962 1.38879527 1.30121455]
