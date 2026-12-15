@@ -1,0 +1,5 @@
+# 512³ one-fluid MPI gate for the dwarf parent
+
+Grammar 1756340 completed in 177 s with 32 ranks. The executable at fd43ea8e and the runner at e93528cd verified explicit GRAFIC IDs, the extended baryon fraction header and distributed level-9 FFT. The total inventory was 134217728 particles. The largest initial rank held 4394804 of 6000000 slots. The [twelve steps](run.log) ended at printed a = 0.02705 with zero mass error at printed precision and no dumps or backups. The [median](timing.json) after the first step was 8.86 s. This does not predict late refinement costs.
+
+For the z=0 screening parent, retain both levels of refinement beyond the base, automatic capacity growth, subcycling and remapping every ten steps. The previous 256³ parent 1271100 reached 1185 coarse steps with at most six reported fine MG iterations. Retain the 100-iteration ceiling and fail on nonconvergence. The earlier final output was 3.0 GiB. Scaling by eight gives about 24 GiB before changes in refined fraction. Plan only a final snapshot, reserve 96 GiB free before launch and check the final ID permutation. This is a candidate catalogue calculation without gas.

@@ -1,0 +1,5 @@
+purpose=512^3 one-fluid LCDM MPI ID import and 12 coarse steps from z=49
+effective_namelist=/gpfs/kjhan/RAR_QUMOND/runs/dwarf_mpi_1756340/effective.nml
+noutput=1 aout=1.1 (dummy future) tout=1e100 foutput=1000000000 fbackup=1000000000
+requested_snapshots=0 requested_backups=0 scheduled_dump_bytes=0 total_dump_bytes=0
+free_bytes_before=191999500091392

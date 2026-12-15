@@ -1,0 +1,19 @@
+{
+  "seconds": [
+    23.35,
+    8.86,
+    8.81,
+    8.8,
+    8.83,
+    8.84,
+    8.86,
+    8.87,
+    8.89,
+    8.9,
+    23.76,
+    8.95
+  ],
+  "median_after_first": 8.86,
+  "max_mass_error": 0.0,
+  "peak_initial_rank_particles": 4394804
+}
