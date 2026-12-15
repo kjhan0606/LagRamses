@@ -55,37 +55,38 @@ def fit(r,t,I,v,inc,width,m):
     return abs(speeds),noncirc,cover,condition
 
 
-base,out,src = map(Path,sys.argv[1:])
-out.mkdir()
-row, = [d for d in read(root/'ddo168_light_1755630/products/summary.csv') if d['method']=='all']
-centre = SkyCoord(float(row['ra']),float(row['dec']),unit='deg')
-rows,profiles = [],[]
-for name in ('NA','R'):
-    e,n,I,v,s = maps(src,name,centre)
-    for i in range(8):
-        ref, = [d for d in read(base/f'ddo168_inclinations_1756144_{i}/products/summary.csv')
-                if d['map']==name and d['centre']=='origin' and d['cells']=='512' and float(d['rho'])==0]
-        inc = float(ref['inc'])
-        x = e*np.sin(PA)+n*np.cos(PA)
-        y = (e*np.cos(PA)-n*np.sin(PA))/np.cos(np.deg2rad(inc))
-        r,t = np.hypot(x,y),np.arctan2(y,x)
-        for width in (.16,.24):
-            for m in (1,3):
-                rot,harm,coverage,cond = fit(r,t,I,v,inc,width,m)
-                raw = W@np.log10(rot**2/R)
-                for h in (.25,.40):
-                    dp,disp = pressure(r,I,s,h)
-                    assert np.all(rot**2+dp>0)
-                    vc = np.sqrt(rot**2+dp)
-                    corrected = W@np.log10(vc**2/R)
-                    key = dict(map=name,inc=inc,width=width,order=m,smoothing=h)
-                    rows.append(dict(**key,coverage=min(coverage),condition=max(cond),raw=raw,
-                                     corrected=corrected,shift=corrected-raw,sparc=float(ref['obs']),
-                                     q=float(ref['qumond']),halo=float(ref['nfw'])))
-                    for j,rad in enumerate(R):
-                        profiles.append(dict(**key,r=rad,rotation=rot[j],width_rms=disp[j],
-                                             pressure_v2=dp[j],vc=vc[j],other_los=harm[j],
-                                             coverage=coverage[j],condition=cond[j]))
-assert len(rows)==128 and all(np.isfinite(d['corrected']) for d in rows)
-write_table(out/'summary.csv',rows)
-write_table(out/'profiles.csv',profiles)
+if __name__=="__main__":
+    base,out,src = map(Path,sys.argv[1:])
+    out.mkdir()
+    row, = [d for d in read(root/'ddo168_light_1755630/products/summary.csv') if d['method']=='all']
+    centre = SkyCoord(float(row['ra']),float(row['dec']),unit='deg')
+    rows,profiles = [],[]
+    for name in ('NA','R'):
+        e,n,I,v,s = maps(src,name,centre)
+        for i in range(8):
+            ref, = [d for d in read(base/f'ddo168_inclinations_1756144_{i}/products/summary.csv')
+                    if d['map']==name and d['centre']=='origin' and d['cells']=='512' and float(d['rho'])==0]
+            inc = float(ref['inc'])
+            x = e*np.sin(PA)+n*np.cos(PA)
+            y = (e*np.cos(PA)-n*np.sin(PA))/np.cos(np.deg2rad(inc))
+            r,t = np.hypot(x,y),np.arctan2(y,x)
+            for width in (.16,.24):
+                for m in (1,3):
+                    rot,harm,coverage,cond = fit(r,t,I,v,inc,width,m)
+                    raw = W@np.log10(rot**2/R)
+                    for h in (.25,.40):
+                        dp,disp = pressure(r,I,s,h)
+                        assert np.all(rot**2+dp>0)
+                        vc = np.sqrt(rot**2+dp)
+                        corrected = W@np.log10(vc**2/R)
+                        key = dict(map=name,inc=inc,width=width,order=m,smoothing=h)
+                        rows.append(dict(**key,coverage=min(coverage),condition=max(cond),raw=raw,
+                                         corrected=corrected,shift=corrected-raw,sparc=float(ref['obs']),
+                                         q=float(ref['qumond']),halo=float(ref['nfw'])))
+                        for j,rad in enumerate(R):
+                            profiles.append(dict(**key,r=rad,rotation=rot[j],width_rms=disp[j],
+                                                 pressure_v2=dp[j],vc=vc[j],other_los=harm[j],
+                                                 coverage=coverage[j],condition=cond[j]))
+    assert len(rows)==128 and all(np.isfinite(d['corrected']) for d in rows)
+    write_table(out/'summary.csv',rows)
+    write_table(out/'profiles.csv',profiles)
