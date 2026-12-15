@@ -79,6 +79,12 @@ def run(folder, workers=4, *, bends=False, profiles=False):
                     rows.append(dict(**setting,triplet=label,anchor=name,stellar_offset=case["stellar_offset_dex"],
                                      c_offset=case["concentration_offset_dex"],qumond_dex=q,nfw_dex=n,gap_dex=q-n))
     if bends:
+        # Keep individual forces so that cancellations within the paired
+        # bend can be measured without selecting new radii.
+        with (folder/"ring_fields.json").open("x") as stream:
+            json.dump([dict(height_kpc=h,box_kpc=l,mesh=n,radii_kpc=sampled[0].tolist(),
+                            baryon_kms=b.tolist(),qumond_kms=q.tolist())
+                       for (h,(l,n)),(b,q) in extra.items()],stream,indent=2,allow_nan=False)
         report = ddo154_bends.analyze(sampled, extra, anchors, GRIDS)
         with (folder/"bends.json").open("x") as stream:
             json.dump(report,stream,indent=2,allow_nan=False)

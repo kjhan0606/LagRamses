@@ -38,7 +38,7 @@ options=()
 extra=()
 if [[ $# == 2 && ( $2 == --bends || $2 == --profiles ) ]]; then
     options=("$2")
-    extra=(bends.json)
+    extra=(bends.json ring_fields.json)
     if [[ $2 == --profiles ]]; then
         extra+=(profile.json)
         cp /home/kjhan/BackUP/rar/data/littlethings/iorio2017/ddo154_onlinetab.txt inputs/iorio.txt
