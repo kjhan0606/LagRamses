@@ -92,6 +92,7 @@ class PairedForces(unittest.TestCase):
                 text = namelist(name!="newtonian")
                 (root/name/"effective.nml").write_text(without_external(text) if name=="qumond_zero" else text)
             log = (root/"qumond/run.log").read_text()
+            log = log.replace(" 612 3 "," 1 3 ").replace(" 611 4 "," 1 4 ")
             (z/"run.log").write_text(log)
             for i in range(5):
                 step = (i+1)//2
@@ -104,13 +105,31 @@ class PairedForces(unittest.TestCase):
                 np.savetxt(z/f"composite_epoch_{i:05d}_leaf.tsv",rows,header=header)
             result = compare(root,2,zero=True)
             json.dumps(result,allow_nan=False)
+            self.assertTrue(result["complete"])
+            overlap = result["common_epochs"][2]["external_birth_overlap"]
+            self.assertEqual(overlap["three_way_shared_mass_code"],.01)
+            different = result["common_epochs"][-1]["external_birth_overlap"]
+            self.assertEqual(different["imposed_minus_zero_mass_code"],0.)
+            self.assertEqual(different["absolute_cell_mass_difference_code"],.02)
+            self.assertEqual(different["imposed_only_cells"],1)
+            self.assertEqual(different["zero_only_cells"],1)
             first,_,last,*_ = [v["external_history"] for v in result["common_epochs"]]
             self.assertLess(first["redistribution_at_zero_field_rms_cm_s2"],
                             first["instantaneous_rms_cm_s2"]*1.e-8)
             self.assertGreater(last["density_difference_rms_code"],0.)
             self.assertGreater(last["redistribution_at_zero_field_rms_cm_s2"],0.)
             (z/"run.log").write_text(log.replace("0.0002","0.0003"))
-            self.assertEqual(compare(root,2,zero=True)["first_unmatched_step"],1)
+            partial = compare(root,2,zero=True)
+            self.assertFalse(partial["complete"])
+            self.assertEqual(partial["first_unmatched_step"],1)
+            self.assertEqual(partial["unmatched_epoch"]["by_model"]["qumond_zero"]["clock"][-1],.0003)
+            import sys, subprocess
+            run = subprocess.run([sys.executable,"-B",str(Path(__file__).with_name(
+                "compare_qumond_cosmo_stellar.py")),str(root),"2","--zero-field"],
+                capture_output=True,text=True)
+            self.assertNotEqual(run.returncode,0)
+            self.assertIn("partial",run.stderr)
+            self.assertEqual(len(json.loads(run.stdout)["common_epochs"]),3)
             (z/"effective.nml").write_text(namelist(True))
             with self.assertRaisesRegex(ValueError,"external vector"):
                 compare(root,2,zero=True)

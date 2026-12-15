@@ -530,3 +530,22 @@ exactly. Stop the comparison at the first unmatched time or clock and
 inspect first_unmatched_step before interpreting a final difference.
 The auxiliary zero_minus_newtonian_rms_cm_s2 compares the evolved
 zero-field case to Newtonian baryons. No case includes CDM or AGN.
+
+### Matched stellar births and partial comparisons
+
+For each matched post-source epoch, map each case's birth ledger onto
+the same ordered physical leaves using the local storage IDs for that
+case. The external_birth_overlap entry compares formed stellar mass
+in the imposed and zero-field runs. The shared mass sums the smaller
+mass in each cell. The three-way sum includes Newtonian baryons in
+the minimum. The two excess masses include unequal births in common
+cells. Their difference gives the signed total change and their sum
+gives the absolute cell difference. Equal totals can hide different
+birth sites. Stochastic sampling limits interpretation of a single pair.
+
+The command requires the initial state and both sides of all four
+updates for a complete comparison. On a later clock mismatch the JSON
+retains matched epochs, the first unmatched step and all clocks at
+the mismatch. The command exits unsuccessfully after writing the
+report. The Slurm wrapper marks FAILED and cannot reach COMPLETE.
+A partial comparison does not imply a failed individual evolution.

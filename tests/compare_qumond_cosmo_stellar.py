@@ -13,7 +13,7 @@ from paired_composite import reconstruct
 TERMS = ("total","fixed_qumond_baryons","newtonian_redistribution")
 
 
-def birth_overlap(step,leaves,ledgers):
+def birth_cells(step,leaves,ledgers):
     """Pair the mass formed in physical donor cells, independent of particle numbering."""
     masses = []
     for rows,events in zip(leaves,ledgers,strict=True):
@@ -25,13 +25,33 @@ def birth_overlap(step,leaves,ledgers):
                 raise ValueError("Invalid or duplicate birth on paired grid")
             formed[j] = event[6]
         masses.append(formed)
-    n,q = masses
+    return masses
+
+
+def birth_overlap(step,leaves,ledgers):
+    n,q = birth_cells(step,leaves,ledgers)
     return dict(common_cells=int(np.count_nonzero((n>0)&(q>0))),
                 newtonian_only_cells=int(np.count_nonzero((n>0)&(q==0))),
                 qumond_only_cells=int(np.count_nonzero((n==0)&(q>0))),
                 shared_mass_code=float(np.minimum(n,q).sum()),
                 qumond_minus_newtonian_mass_code=float((q-n).sum()),
                 absolute_cell_mass_difference_code=float(abs(q-n).sum()))
+
+
+def external_birth_overlap(step,leaves,ledgers):
+    """Compare the two stellar histories with and without the imposed field."""
+    n,e,z = birth_cells(step,leaves,ledgers)
+    common = np.minimum(e,z)
+    excess = e-common
+    lost = z-common
+    return dict(three_way_shared_mass_code=float(np.minimum(n,common).sum()),
+                shared_mass_code=float(common.sum()),
+                imposed_only_cells=int(np.count_nonzero((e>0)&(z==0))),
+                zero_only_cells=int(np.count_nonzero((e==0)&(z>0))),
+                imposed_excess_mass_code=float(excess.sum()),
+                zero_excess_mass_code=float(lost.sum()),
+                imposed_minus_zero_mass_code=float((e-z).sum()),
+                absolute_cell_mass_difference_code=float(abs(e-z).sum()))
 
 
 def decompose(n, q, coeff, a0, external, unit):
@@ -112,7 +132,8 @@ def compare(root,steps,*,zero=False):
     for clock in clocks:
         np.testing.assert_array_equal(clock[:,0],np.arange(steps))
     out = dict(control="Newtonian baryons",external_field="0.5 a0 along +y in QUMOND only",
-               common_epochs=[],first_unmatched_step=None)
+               common_epochs=[],first_unmatched_step=None,models=[p.name for p in modes],
+               expected_epochs=2*steps+1)
     h = float(np.float32(H0))
     for i in range(2*steps+1):
         k = (i-1)//2
@@ -123,6 +144,9 @@ def compare(root,steps,*,zero=False):
             if not i:
                 raise ValueError("Different starting epochs")
             out["first_unmatched_step"] = k
+            out["unmatched_epoch"] = dict(index=i, by_model={
+                path.name:dict(aexp=float(case[0]),time=float(case[1]),clock=clock[k].tolist())
+                for path,case,clock in zip(modes,[n,q,*control],clocks,strict=True)})
             break
         unit = a*BOX_MPC*3.08e24/(a*a*3.08e24/(h*1.e5))**2
         coeff = 1.5*float(np.float32(OMEGA))*a
@@ -150,10 +174,13 @@ def compare(root,steps,*,zero=False):
             before = fields
         elif i:
             row["birth_overlap"] = birth_overlap(k,(left,right),births[:2])
+            if zero:
+                row["external_birth_overlap"] = external_birth_overlap(k,(left,right,z),births)
             row["source_update_rms_change_cm_s2"] = {
                 key:float(np.sqrt((left[:,5]**3) @ np.sum((post-pre)**2,axis=1)))
                 for key,post,pre in zip(TERMS,fields,before,strict=True)}
         out["common_epochs"].append(row)
+    out["complete"] = len(out["common_epochs"])==out["expected_epochs"]
     return out
 
 
@@ -164,4 +191,7 @@ if __name__=="__main__":
     cli.add_argument("steps",type=int)
     cli.add_argument("--zero-field",action="store_true")
     args = cli.parse_args()
-    print(json.dumps(compare(args.root,args.steps,zero=args.zero_field),indent=2,allow_nan=False))
+    report = compare(args.root,args.steps,zero=args.zero_field)
+    print(json.dumps(report,indent=2,allow_nan=False))
+    if not report["complete"]:
+        raise SystemExit("Stellar clocks diverged. Only partial paired results are available.")
