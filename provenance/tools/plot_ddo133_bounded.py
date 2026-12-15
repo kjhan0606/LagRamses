@@ -34,7 +34,7 @@ for col,beam in enumerate(("robust","natural")):
     ax.set_xlim(0,.8)
     ax.set_ylim(-.04,1.48)
     ax.set_yticks(np.arange(0,1.01,.2))
-    ax.set_xticks(np.arange(0,.81,.2),["0","0.2","0.4","0.6","0.8"])
+    ax.set_xticks(np.arange(0,.81,.2),["0" if col==0 else "  0","0.2","0.4","0.6","0.8  " if col==0 else "0.8"])
     ax.set_xlabel(r"Coefficient error $\sigma$ (km s$^{-1}$)")
     ax.legend(frameon=False,ncol=2,loc="upper left",bbox_to_anchor=(.01,.89),handlelength=1.5,columnspacing=.75,handletextpad=.3)
 axes[0].get_xticklabels()[-1].set_horizontalalignment("right")
