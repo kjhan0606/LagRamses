@@ -1,0 +1,1 @@
+Analysis of existing 512-cubed forces. No simulation or dumps. 128 MiB reserve.

@@ -1,0 +1,8 @@
+0.5 1.0 peak of common lower bound 1.834299684411901 s and R 3.19 3.1505713767505727
+0.5 0.6 peak of common lower bound 1.3896106571668827 s and R 3.49 3.453997683844041
+0.5 0.4 peak of common lower bound 0.9422701490776546 s and R 3.69 3.6559677241463713
+0.5 0.2 peak of common lower bound 0.0 s and R 1.06 0.9346657156438338
+1.0 1.0 peak of common lower bound 1.6101712858152002 s and R 3.59 3.447912411880557
+1.0 0.6 peak of common lower bound 0.9565989800868103 s and R 3.99 3.8626545276532305
+1.0 0.4 peak of common lower bound 0.21243606941802762 s and R 8.94 8.883895541934292
+1.0 0.2 peak of common lower bound 0.0 s and R 1.06 0.3515679166249393
