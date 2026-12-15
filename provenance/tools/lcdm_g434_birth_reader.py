@@ -10,6 +10,43 @@ import sys
 from lcdm_g434_metal_pair import initial_particles
 
 
+def rank_one_history(log):
+    """Associate existing-child counts with the following fine clock on rank one."""
+    maps = {}
+    clocks = []
+    visited = []
+    for line in log.splitlines():
+        if "source=ic_refmap_preserved" in line:
+            match = re.fullmatch(r"\s*\[RAR_AMR_MAP\] source=ic_refmap_preserved level=(\d+) "
+                                 r"step=(\d+) active=(\d+) flagged=(\d+)\s*",line)
+            if not match:
+                raise ValueError("Malformed rank-one support")
+            level,step,active,children = map(int,match.groups())
+            if (level not in range(8,13) or step!=len(clocks)//8 or active%8 or children>active
+                    or (level==12 and children) or (visited and level<=visited[-1])):
+                raise ValueError("Invalid rank-one refinement visit")
+            maps[level] = (active,children)
+            visited.append(level)
+        elif line.lstrip().startswith("Fine step="):
+            fine = int(line.split("=")[1].split()[0])
+            first = 8 if fine in (0,8) else 10 if fine==4 else 11 if fine%2==0 else 12
+            if fine!=len(clocks) or visited!=list(range(first,13)):
+                raise ValueError("Unexpected refinement subcycle")
+            # Only compare levels revisited together. Coarser counts can be stale.
+            # Cross-rank child grids can invalidate local equality. Preserve
+            # the discrepancy without imposing a global identity on one rank.
+            differences = {str(l):maps[l+1][0]-8*maps[l][1] for l in visited[:-1]}
+            active = maps[12][0]
+            delta = active-clocks[-1]["active_l12"] if clocks else None
+            clocks.append(dict(fine_step=fine,visited_levels=visited,active_l12=active,
+                               active_change_l12=delta,child_cell_discrepancy=differences,
+                               existing_children={str(l):maps[l][1] for l in visited[:-1]}))
+            visited = []
+    if len(clocks)!=9 or visited:
+        raise ValueError("Incomplete rank-one mesh history")
+    return clocks
+
+
 def trace(log, leaves):
     fields = re.findall(r"Reading file (ic\d+/ic_(?:vel[bc]|posc)[xyz])\s*$", log, re.M)
     expected = [f"ic{level}/ic_velb{axis}" for top in range(8,13)
@@ -79,14 +116,17 @@ def compare(root):
     now = json.loads((root/"reader_density_check.json").read_text())
     def leaves(report):
         return sum(row["leaves"] for row in report["levels"])
-    before = trace(reference.decode(),leaves(prior))
-    after = trace((root/"run.log").read_text(),leaves(now))
+    control_log = reference.decode()
+    run_log = (root/"run.log").read_text()
+    before = trace(control_log,leaves(prior))
+    after = trace(run_log,leaves(now))
     changed = [name for name in before if before[name]!=after[name]]
     if prior["levels"]!=now["levels"]:
         changed.append("density_and_leaves")
     bounds = refinement_bounds(after["initial_grids"],after["final_grids"],
                                {r["level"]:r["leaves"] for r in now["levels"]})
     return dict(reference_job=1746923,reference=before,current=after,changed=changed,
+                rank_one_support=dict(reference=rank_one_history(control_log),current=rank_one_history(run_log)),
                 refinement_bounds=bounds,
                 matches_printed_diagnostics=not changed,
                 scope="Aggregate diagnostics at log precision. No pointwise phase-space comparison.")
@@ -119,7 +159,15 @@ def fixed_control(result):
             raise ValueError("Nonfinite clock or conservation diagnostic")
     result["counts_unchanged"] = after["initial_grids"] == after["final_grids"]
     result["l12_leaf_change_vs_baseline_end"] = 8*(after["final_grids"][-1][1]-before["final_grids"][-1][1])
-    result["scope"] += " Equal endpoint counts cannot establish identical cell locations."
+    local = result["rank_one_support"]
+    result["rank_one_first_visit_matches"] = local["reference"][0]==local["current"][0]
+    result["rank_one_child_counts_close"] = all(
+        not any(row["child_cell_discrepancy"].values()) for row in local["current"])
+    result["rank_one_changed_steps"] = [row["fine_step"] for row in local["current"][1:]
+                                         if row["active_change_l12"]]
+    result["rank_one_l12_difference_vs_reference"] = [
+        a["active_l12"]-b["active_l12"] for a,b in zip(local["current"],local["reference"])]
+    result["scope"] += " Rank-one active counts can reflect ownership changes. Equal endpoint counts cannot establish identical cell locations."
     return result
 
 

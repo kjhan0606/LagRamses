@@ -376,3 +376,33 @@ changes in global final counts, clocks and coarse energies. A residual
 increase would require investigating mandatory nesting or other
 refinement paths. Equal counts alone cannot establish fixed spatial
 support, force convergence or uncontaminated galaxy formation.
+
+### Subcycle timing of the first mesh change
+
+In the [1746923 log](results/lcdm_g434_enclosing_z99_1746560/reader_1746923/run.log.gz)
+the rank-one active cell count at level 12 changes on the visits
+immediately preceding fine clocks 2, 4, 6 and 8. Each coincides with
+a new level-11 support report. The intervening visits to level 12 alone
+repeat the preceding count.
+
+| Fine clock | Rank-one level-11 cells with children | Rank-one active level-12 cells |
+|---:|---:|---:|
+| 0 | 803549 | 6428392 |
+| 2 | 842893 | 6743144 |
+| 4 | 883147 | 7065176 |
+| 6 | 924310 | 7394480 |
+| 8 | 966386 | 7731088 |
+
+The pinned rho_fine.kjhan.f90 reads existing children through son.
+The flagged column therefore measures realized support before the next
+refinement pass. The child count times eight agrees with the next
+level's active count for each adjacent pair visited together. Avoid
+comparing a fresh count with a stale parent from a previous subcycle.
+
+Compare rank_one_support between the two builds alongside the global
+endpoint counts. rank_one_l12_difference_vs_reference uses control
+minus archived counts at each printed fine step. Inspect the clock
+values separately before comparing physical epochs. Ownership changes
+can affect rank-local counts. Neither local agreement nor the timing
+identifies the refinement operation responsible for growth. No fixed
+control run has yet established the effect of the optional buffer.

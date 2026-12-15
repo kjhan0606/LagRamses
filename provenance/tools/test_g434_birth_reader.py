@@ -63,6 +63,27 @@ class ReaderPair(unittest.TestCase):
         with self.assertRaises(ValueError):
             refinement_bounds(old,new,dict(leaves,unused=0))
 
+    def test_rank_one_subcycle_record(self):
+        from lcdm_g434_birth_reader import fixed_control,rank_one_history
+        replay = fixed_control(compare(self.root))
+        self.assertEqual(replay["rank_one_changed_steps"],[2,4,6,8])
+        self.assertTrue(replay["rank_one_first_visit_matches"])
+        self.assertTrue(replay["rank_one_child_counts_close"])
+        self.assertEqual(replay["rank_one_l12_difference_vs_reference"],[0]*9)
+        visits = replay["rank_one_support"]["reference"]
+        self.assertEqual([v["active_l12"] for v in visits[::2]],
+                         [6428392,6743144,7065176,7394480,7731088])
+        # A changed local owner count must not invalidate global volume.
+        (self.root/"run.log").write_text(self.log.replace("active=6743144","active=6743152",1))
+        shifted = fixed_control(compare(self.root))
+        self.assertFalse(shifted["rank_one_child_counts_close"])
+        self.assertEqual(shifted["rank_one_l12_difference_vs_reference"][2],8)
+        self.assertEqual(shifted["refinement_bounds"],replay["refinement_bounds"])
+        for old,new in (("active=6743144","active=6743143"),("level=11 step=0","level=11 step=1"),
+                        ("active=6743144 flagged=0","active=6743144 flagged=1")):
+            with self.assertRaises(ValueError):
+                rank_one_history(self.log.replace(old,new,1))
+
     def test_fixed_map_control(self):
         from lcdm_g434_birth_reader import fixed_control
         replay = fixed_control(compare(self.root))
