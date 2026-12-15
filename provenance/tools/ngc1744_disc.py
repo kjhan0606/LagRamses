@@ -1,6 +1,7 @@
 """NGC 1744 angular coordinates and signed vs nonnegative disc sources."""
 import argparse
 import csv
+import json
 from pathlib import Path
 
 import numpy as np
@@ -62,6 +63,46 @@ def prepare(sky, flux, reference):
                 positive_rescale=scale, distance_mpc=DISTANCE_MPC)
 
 
+def angular_audit(data):
+    """Resolve angular mass changes without dividing by a faint ring's net flux."""
+    x,y,signed,mass = (np.asarray(data[k],float) for k in
+                       ("major_arcsec","minor_arcsec","signed_hi_msun","hi_msun"))
+    edges = np.asarray(data["edges_arcsec"],float)
+    if (x.ndim!=1 or not np.isfinite([x,y,signed,mass]).all() or not 0<signed.sum()<np.inf
+            or edges.ndim!=1 or len(edges)<2 or edges[0]!=0 or not np.all(np.diff(edges)>0)):
+        raise ValueError("Invalid angular mass samples")
+    radius = np.hypot(x,y)
+    expected,target,_ = redistribute(radius,signed,edges)
+    np.testing.assert_allclose(mass,expected,rtol=1.e-11,atol=0.)
+    bins = np.searchsorted(edges,radius,side="right")-1
+    def sums(v):
+        return np.bincount(bins,weights=v,minlength=len(target))
+    change = mass-signed
+    moved = sums(np.maximum(-signed,0.))
+    # Large nearly positive rings can lose precision when their two
+    # independently accumulated mass totals are divided.
+    tol = 1.e-5+1.e-11*sums(abs(signed))
+    if np.any(abs(sums(abs(change))-2*moved)>tol):
+        raise ArithmeticError("Inconsistent redistributed mass")
+    # A pixel exactly at the origin has no preferred direction.
+    unit = np.divide(x+1j*y,radius,out=np.zeros_like(x,dtype=complex),where=radius>0)
+    modes = {}
+    for m in (1,2,3):
+        phase = unit**m
+        def moment(v):
+            return np.column_stack((sums(v*phase.real),sums(v*phase.imag)))
+        delta = moment(change)
+        amplitude = np.linalg.norm(delta,axis=1)
+        if np.any(amplitude>2*moved+tol):
+            raise ArithmeticError("Angular change exceeds redistributed mass bound")
+        modes[str(m)] = dict(signed_xy_msun=moment(signed).tolist(),
+                             redistributed_xy_msun=moment(mass).tolist(),
+                             change_xy_msun=delta.tolist(),
+                             sum_ring_change_amplitudes_over_disc=float(amplitude.sum()/signed.sum()))
+    return dict(edges_arcsec=edges.tolist(),annular_msun=target.tolist(),
+                removed_negative_msun=moved.tolist(),modes=modes)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("data", type=Path)
@@ -71,10 +112,14 @@ def main():
     with archive.open(newline="") as stream:
         rows = list(csv.DictReader(stream))
     args.output.mkdir()
+    audit = {}
     for config in CONFIGS:
         sky, flux, _ = load_maps(args.data, config, distance_mpc=DISTANCE_MPC, source_label=1)
         reference = [r for r in rows if r["configuration"] == config and r["geometry"] == "Veronese2026"]
-        np.savez_compressed(args.output/f"{config}.npz", **prepare(sky, flux, reference))
+        data = prepare(sky, flux, reference)
+        audit[config] = angular_audit(data)
+        np.savez_compressed(args.output/f"{config}.npz", **data)
+    (args.output/"angular_mass.json").write_text(json.dumps(audit,allow_nan=False,indent=2)+"\n")
 
 
 if __name__ == "__main__":

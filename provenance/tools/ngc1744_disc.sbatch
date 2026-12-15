@@ -31,6 +31,6 @@ git -C "$repo" archive "$revision" provenance/tools "$manifest" "$reference" "$b
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
 srun --ntasks=1 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B \
     provenance/tools/ngc1744_disc.py "$data" measured
-sha256sum revision.txt "$manifest" "$reference" measured/{r00_t00,r10_t00}.npz > artifacts.sha256
+sha256sum revision.txt "$manifest" "$reference" measured/{r00_t00,r10_t00}.npz measured/angular_mass.json > artifacts.sha256
 sha256sum -c --status artifacts.sha256
 printf 'NGC1744_HI_DISC_COMPLETE\n' > COMPLETE

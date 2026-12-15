@@ -42,3 +42,29 @@ class DiscTest(unittest.TestCase):
         star = gas+np.array([-np.sin(angle),np.cos(angle)])
         np.testing.assert_allclose(stellar_origin(star,gas,matrix),[.75,0.],atol=1e-12)
         np.testing.assert_array_equal(stellar_origin(gas,gas,matrix),[0.,0.])
+
+    def test_angular_mass(self):
+        from ngc1744_disc import angular_audit
+        import json
+        # A zero-net ring can have a dipole. The opposite change in the
+        # second ring cancels it globally. A central mass has no phase.
+        x = np.array([1.,-1.,-3.,3.,0.])
+        y = np.zeros_like(x)
+        signed = np.array([2.,-2.,3.,-2.,4.])
+        edges = np.array([0.,.5,2.,4.,6.])
+        mass = redistribute(abs(x),signed,edges)[0]
+        def audit(a,b):
+            data = angular_audit(dict(major_arcsec=a,minor_arcsec=b,signed_hi_msun=signed,
+                                      hi_msun=mass,edges_arcsec=edges))
+            json.dumps(data,allow_nan=False)
+            np.testing.assert_array_equal(data["removed_negative_msun"],[0.,2.,2.,0.])
+            return data["modes"]
+        modes = audit(x,y)
+        np.testing.assert_allclose(modes["1"]["change_xy_msun"],[[0,0],[-4,0],[4,0],[0,0]])
+        self.assertAlmostEqual(modes["1"]["sum_ring_change_amplitudes_over_disc"],8/5)
+        np.testing.assert_allclose(modes["2"]["change_xy_msun"],0.)
+        rotated = audit(-y,x)
+        np.testing.assert_allclose(rotated["3"]["change_xy_msun"],[[0,0],[0,4],[0,-4],[0,0]])
+        mass[0] += 1
+        with self.assertRaises(AssertionError):
+            audit(x,y)

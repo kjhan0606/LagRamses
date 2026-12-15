@@ -539,3 +539,25 @@ of the family and empirical limits as including_empirical_strict_limit_kms.
 If the scalar test abstains, retain the separate halo assessment and
 omit the combined bound. A halo-only pass cannot establish a distinct
 prediction of the QUMOND field equation.
+
+### Angular mass changes during H I registration
+
+The disc job writes measured/angular_mass.json for each of the two
+map resolutions in one file. For each 16 arcsec ring and m = 1, 2, 3,
+sum the pixel masses times (cos m phi, sin m phi) before and after
+nonnegative redistribution. Measure phi from the positive major axis
+towards the positive deprojected minor axis. Assign a central pixel
+zero angular weight. Keep both components in solar masses of H I.
+The two odd modes reverse sign under a half turn. The second mode
+provides an even comparison. A mass harmonic alone cannot predict a
+velocity contrast.
+
+Let N be the magnitude of the negative mass removed in one ring.
+Rescaling the positive pixels removes another N from the positive
+part, so the absolute pixel changes sum to 2N. The triangle inequality
+bounds the change of every angular moment by 2N. Retain empty and
+zero-net rings. Sum the lengths of the changes over rings before
+dividing by total signed disc mass to prevent radial cancellation.
+The ratio can exceed one. The audit measures the effect of changing
+the representation of the same intensity map. It does not estimate
+the noise or assign a physical interpretation to negative intensities.
