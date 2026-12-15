@@ -52,7 +52,7 @@ for size in (7,15):
     smooth = gaussian_filter(median_filter(im,size=size), 3/p)
     for bg, model in backgrounds.items():
         image = smooth-model
-        for aperture in (60,90,100):
+        for aperture in (60,90,99):
             # Fixed offsets for opposite pairs around each candidate.
             b,a = np.mgrid[-aperture:aperture+1:3,-aperture:aperture+1:3]
             sel = a*a+b*b <= aperture**2
