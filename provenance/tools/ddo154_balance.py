@@ -138,6 +138,85 @@ def joint_support(mass,pressure,gravity,vertical,rows,inclination=67.9):
     return dict(inclination_deg=inclination,**out)
 
 
+def support_gap(mass,pressure,q,halo,rows,inclination=67.9):
+    """Closest physical profiles in units of the native squared-speed interval widths."""
+    from scipy.optimize import linprog
+
+    n = len(rows)
+    vr,er,vd,ed = rows[:,[2,3,8,9]].T
+    width = 4*np.r_[vr*er,vd*ed]
+    if not np.isfinite(width).all() or np.any(width<0) or not 0<inclination<=90:
+        raise ValueError("Invalid support gap scale")
+    if min(width)==0:
+        return dict(status="missing_positive_error_scale")
+    s = np.sin(np.deg2rad(inclination))**2
+    # Unknowns per galaxy model are rotation squared and in-plane variance.
+    # A single vector covers both window widths. Width offsets differ by model.
+    op = np.column_stack((mass,pressure))
+    target = np.stack([mass@g for g,d in (q,halo)])
+    floor = np.stack([np.r_[np.zeros(n),(1-s)*d] for g,d in (q,halo)])
+    scale = np.r_[np.ones(n),np.full(n,s)]
+    zeros = np.zeros_like(op)
+    equality = np.column_stack((np.block([[op,zeros],[zeros,op]]),np.zeros(2*len(mass))))
+    output = {}
+    for name,size in (("rotation",n),("joint",2*n)):
+        block = np.diag(scale)[:size]
+        diff = np.column_stack((block,-block))
+        offset = (floor[0]-floor[1])[:size]
+        constraints = np.column_stack((np.vstack((diff,-diff)),-np.tile(width[:size],2)))
+        fit = linprog(np.r_[np.zeros(4*n),1.],A_ub=constraints,b_ub=np.r_[-offset,offset],
+                      A_eq=equality,b_eq=target.ravel(),bounds=(0,None),method="highs")
+        if not fit.success:
+            raise ArithmeticError(fit.message)
+        profiles = fit.x[:-1].reshape(2,2*n)
+        predicted = profiles*scale+floor
+        upper = float(np.max(abs(predicted[0,:size]-predicted[1,:size])/width[:size]))
+        if (not np.isfinite(fit.x).all() or np.min(profiles)<-1.e-8 or abs(fit.fun-upper)>1.e-7
+                or np.max(abs(profiles@op.T-target))>1.e-6):
+            raise ArithmeticError("Invalid profile witness")
+        row = dict(upper=upper,rotation_squared=profiles[:,:n].tolist(),
+                   radial_variance=profiles[:,n:].tolist(),projected_variance=predicted[:,n:].tolist())
+        if size==2*n:
+            # Independent lower bound from the pressure-eliminated equation.
+            # Normalize the actual coefficients after combining overlapping windows.
+            operator = np.column_stack((s*mass,pressure))
+            radial = s*(target[0]-target[1])
+            vertical = (1-s)*(pressure@(q[1]-halo[1]))
+            rhs = radial+vertical
+            m = len(mass)
+            identity = np.eye(2*n)
+            limits = np.block([[operator.T,-identity],[-operator.T,-identity]])
+            dual = linprog(np.r_[-rhs,np.zeros(2*n)],
+                           A_ub=np.vstack((limits,np.r_[np.zeros(m),width])),
+                           b_ub=np.r_[np.zeros(4*n),1.],
+                           bounds=[(None,None)]*m+[(0,None)]*(2*n),method="highs")
+            if not dual.success:
+                raise ArithmeticError(dual.message)
+            weights = dual.x[:m]
+            coeff = weights@operator
+            norm = abs(coeff)@width
+            if norm>1.e-10:
+                weights = weights/norm
+                coeff = weights@operator
+            else:
+                weights = np.zeros_like(weights)
+                coeff = np.zeros_like(coeff)
+            lower = float(weights@rhs)
+            scores = predicted@coeff
+            if (not np.isfinite([lower,*scores]).all() or abs(coeff)@width>1+1.e-7
+                    or lower< -1.e-7 or lower>upper+1.e-7 or abs(scores[0]-scores[1]-lower)>1.e-6):
+                raise ArithmeticError("Inconsistent pressure projection")
+            row.update(lower=max(0.,lower),window_weights=weights.tolist(),
+                       radial_by_window=(weights*radial).tolist(),vertical_by_window=(weights*vertical).tolist(),
+                       radial_gap_v2=radial.tolist(),vertical_gap_v2=vertical.tolist(),
+                       rotation_weights=coeff[:n].tolist(),width_weights=coeff[n:].tolist(),
+                       scores=scores.tolist())
+        output[name] = row
+    if output["rotation"]["upper"]>output["joint"]["upper"]+1.e-7:
+        raise ArithmeticError("Adding widths reduced the minimum gap")
+    return output
+
+
 def evaluate(r,gas,table,models,weights=None):
     scale = 4040*np.pi/648000
     np.testing.assert_allclose(r,scale*np.arange(60,361,15),atol=1e-12,rtol=0)
@@ -164,7 +243,9 @@ def evaluate(r,gas,table,models,weights=None):
         results.append(item)
     both_mass,both_pressure = (np.vstack(arrays) for arrays in zip(*operators))
     joint = {name:joint_support(both_mass,both_pressure,g,d,rows) for name,(g,d) in models.items()}
-    return dict(joint_support=joint,radius_kpc=r.tolist(),observed_dispersion2=np.square(rows[:,8]).tolist(),
+    gaps = {key:support_gap(both_mass,both_pressure,models["qumond"],model,rows)
+            for key,model in models.items() if key!="qumond"}
+    return dict(joint_support=joint,support_gaps=gaps,radius_kpc=r.tolist(),observed_dispersion2=np.square(rows[:,8]).tolist(),
                 profiles={name:dict(gravity_v2=g.tolist(),required_dispersion2=d.tolist())
                           for name,(g,d) in models.items()},windows=results)
 

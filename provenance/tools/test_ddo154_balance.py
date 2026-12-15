@@ -158,3 +158,54 @@ class Pressure(unittest.TestCase):
         np.testing.assert_allclose(free["radial_over_vertical_variance"],[1.,7.])
         np.testing.assert_allclose(free["projected_dispersion_kms"],[2.,4.])
         np.testing.assert_allclose(free["rotation_kms"],10.)
+
+    def test_shared_rotation_separated_by_width(self):
+        from ddo154_balance import support_gap
+        rows = np.zeros((1,12))
+        rows[:,[2,3,8,9]] = [10.,.1,5.,.2]
+        # Two identical windows must count once. x + u = G and w = (u + D)/2.
+        # A change of 12 in G shifts 0.5*x + w by 6. Both interval widths are 4.
+        m = np.ones((2,1))
+        q = np.array([100.]),np.array([4.])
+        halo = np.array([112.]),np.array([4.])
+        out = support_gap(m,m,q,halo,rows,45.)
+        self.assertAlmostEqual(out["rotation"]["upper"],0.)
+        self.assertAlmostEqual(out["joint"]["upper"],1.)
+        self.assertAlmostEqual(out["joint"]["lower"],1.)
+        self.assertAlmostEqual(out["joint"]["rotation_weights"][0],-1/12)
+        self.assertAlmostEqual(out["joint"]["width_weights"][0],-1/6)
+        # Opposite vertical change exactly cancels the radial difference.
+        q = np.array([100.]),np.array([16.])
+        same = support_gap(m,m,q,halo,rows,45.)
+        self.assertAlmostEqual(same["joint"]["upper"],0.)
+        self.assertAlmostEqual(same["joint"]["lower"],0.)
+        edge = support_gap(m,m,q,halo,rows,90.)
+        self.assertAlmostEqual(edge["joint"]["lower"],1.5)
+
+    def test_positive_variance_can_raise_gap(self):
+        from ddo154_balance import support_gap
+        m = np.eye(1)
+        rows = np.zeros((1,12))
+        rows[:,[2,3,8,9]] = [10.,.1,5.,.2]
+        q = np.array([1.]),np.array([40.])
+        halo = np.array([1.]),np.array([4.])
+        result = support_gap(m,m,q,halo,rows,45.)["joint"]
+        self.assertGreater(result["upper"],result["lower"])
+        self.assertAlmostEqual(result["upper"],17.5/4)
+        self.assertAlmostEqual(result["lower"],3.)
+
+    def test_overlapping_window_force_budget(self):
+        t = np.zeros((26,12))
+        t[:,0] = np.arange(15,391,15)
+        t[:,[2,3,4,8,9]] = [30.,1.,6.,8.,.5]
+        r = t[3:24,0]*4040*np.pi/648000
+        models = {"qumond":(900+r,50-r),"halo":(900+r**2,60-r)}
+        out = evaluate(r,np.array([[0.,5.],[8.,5.]]),t,models)
+        gap = out["support_gaps"]["halo"]["joint"]
+        self.assertEqual(len(gap["window_weights"]),14)
+        self.assertEqual(len(gap["width_weights"]),21)
+        self.assertAlmostEqual(sum(gap["radial_by_window"])+sum(gap["vertical_by_window"]),gap["lower"])
+        self.assertAlmostEqual(120*np.linalg.norm(gap["rotation_weights"],1)
+                               +16*np.linalg.norm(gap["width_weights"],1),1.)
+        self.assertGreater(gap["lower"],0.)
+        self.assertLessEqual(gap["lower"],gap["upper"]+1.e-7)

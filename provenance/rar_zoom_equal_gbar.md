@@ -1969,3 +1969,38 @@ minimum dilation to decrease or stay fixed as constraints are removed.
 At s = 0 the identity loses the radial equation, so the solver retains
 the original equations. A variable ratio gives a permissive bound.
 The solution need not be smooth or unique.
+
+### Minimum joint gap in the DDO 154 pressure windows
+
+The --balance output includes support_gaps for each nominal halo against
+QUMOND. Fix one gas layer and the inclination. For each model separately
+allow any nonnegative squared streaming speed x and radial variance u at
+the 21 radii. Require M x + P u = M G across all 14 windows. Use
+w = s u + (1-s) D as the projected variance. Keep QUMOND first in
+each stored profile pair. Nonnegative u allows a limiting cold disc.
+The profiles need not be smooth or resemble the observed central values.
+
+For a tabulated speed or dispersion v with positive error e define
+d = (v+e)^2 - (v-e)^2 = 4 v e. For the two predictions y = (x,w)
+minimize max_j |y_Qj - y_Nj| / d_j over both sets of profiles. First
+use x alone, then include w. The same x and u for each model enter
+both window widths within a fit. The reported upper comes from direct
+replay of the feasible minimizing profiles. A zero gap permits identical
+observables under the assumed equations. It says nothing about agreement
+with the actual galaxy. Inspect joint_support for agreement with data.
+
+For a separate lower bound write L = [s M, P]. Any feasible difference
+satisfies L (y_Q - y_N) = b with b = s M (G_Q - G_N) + (1-s) P (D_Q - D_N).
+Maximize h dot b subject to sum_j d_j |(h L)_j| <= 1. The weighted
+triangle inequality bounds the optimum by the joint gap. The lower
+bound drops positivity and can be strictly smaller. Recompute the
+normalization after combining all windows. The resulting rotation
+and width weights act on native squared speeds. The signed radial
+and vertical contributions sum to the lower bound up to roundoff.
+A separation above one rules out two predictions in the same quoted
+box. A smaller lower bound alone leaves the question open.
+
+These are pairwise diagnostics conditional on the error scales of the
+pilot, fixed tracer profile and local projection. The weights can vary
+with the halo. Neither a common decision rule for the halo family nor a
+probability of model selection follows from the gap.
