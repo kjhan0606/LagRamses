@@ -9,12 +9,12 @@ from qumond_noise_replay import noise
 from qumond_parent_spectra import BOX, N, correlations, modes, spline
 
 
-def support(n, box):
-    if n<16 or n%2 or not np.isfinite(box) or box<=0:
+def support(n, box, *, cutoff=7):
+    if cutoff not in (7,15) or 2*cutoff>=n or n<16 or n%2 or not np.isfinite(box) or box<=0:
         raise ValueError("Invalid parent mesh")
     m = np.rint(np.fft.fftfreq(n)*n).astype(int)
     r2 = m[:,None,None]**2 + m[None,:,None]**2 + np.arange(n//2+1)[None,None,:]**2
-    mask = (r2>0)&(r2<=49)
+    mask = (r2>0)&(r2<=cutoff**2)
     z,y,x = np.where(mask)
     wave = np.array([x,m[y],m[z]])*(2*np.pi/box)
     return mask,wave,np.linalg.norm(wave,axis=0),np.where(x==0,1.,2.)

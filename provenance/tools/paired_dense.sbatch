@@ -16,11 +16,19 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=${1:?full commit}
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/paired_dense.sbatch")
-root=$base/runs/paired_dense_1759177
+case ${2:-1759177} in
+   1759177) root=$base/runs/paired_dense_1759177
+            digest=96d961c2c649d2e497e36e92a8281bc9f41d6b307363b64cbb0fb0d3f8eb4ef4 ;;
+   *) [[ "$2" =~ ^[0-9]+$ && "$3" =~ ^[a-f0-9]{64}$ ]]
+      root=$base/runs/paired_dense_$2
+      digest=$3
+      grep -Fq '"cutoff": 15' "$root/sphere.txt"
+      ((SLURM_ARRAY_TASK_ID>=2 && SLURM_ARRAY_TASK_ID<=5));;
+esac
 cd "$root"
 check() {
     grep -Fxq DENSE_INPUTS_ONLY COMPLETE
-    echo '96d961c2c649d2e497e36e92a8281bc9f41d6b307363b64cbb0fb0d3f8eb4ef4  stage.sha256' | sha256sum --status -c
+    echo "$digest  stage.sha256" | sha256sum --status -c
     sha256sum --status -c stage.sha256 fields.sha256 builds.sha256
 }
 check

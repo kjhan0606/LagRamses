@@ -15,8 +15,19 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 rev=${1:?revision}
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/paired_dense_ic.sbatch")
 src=$base/analysis/parent_signs_1759162
+cutoff=${2:-7}
+case "$cutoff" in
+    7) count=30;desc="three meshes";;
+    15) count=20;desc="two meshes";;
+    *) exit 2;;
+esac
 root=$base/runs/paired_dense_${SLURM_JOB_ID:?}
 check() {
+    if [[ $cutoff == 15 ]];then
+        (cd "$base/runs/paired_dense_1759177"
+         echo "96d961c2c649d2e497e36e92a8281bc9f41d6b307363b64cbb0fb0d3f8eb4ef4  stage.sha256"|sha256sum --status -c
+         sha256sum --status -c stage.sha256 fields.sha256)
+    fi
     (cd "$src"
      echo 'c2ae413ef398204bb8e1d825b63ac57146fb3182efcd7bf503f1fd7a756004f4  artifacts.sha256'|sha256sum -c --status
      sha256sum -c --status artifacts.sha256 inputs.sha256 data.sha256 archive.sha256)
@@ -28,14 +39,15 @@ cd "$root"
 trap 'touch FAILED' ERR
 cp "$0" job.sbatch
 echo "$rev" > revision.txt
-echo "Fixed z49 adiabatic gas on three meshes. GRAFIC IC only, 30 files under 64 MiB. No solver run or dumps." > policy.txt
+echo "Fixed z49 adiabatic gas on $desc, cutoff $cutoff. GRAFIC IC only, $count files under 64 MiB. No solver run or dumps." > policy.txt
 for f in paired_dense_ic paired_parent_ic paired_parent_cic lcdm_parent_source lcdm_g434_music_replay qumond_noise_replay qumond_parent_spectra;do
     git -C "$repo" show "$rev:provenance/tools/$f.py" > "$f.py"
 done
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONNOUSERSITE=1
 unset LD_LIBRARY_PATH PYTHONPATH PYTHONOPTIMIZE
-srun --ntasks=1 /home/kjhan/miniconda3/bin/python -EB paired_dense_ic.py "$base"
+srun --ntasks=1 /home/kjhan/miniconda3/bin/python -EB paired_dense_ic.py "$base" "$cutoff"
 while read -r lev name digest build buildhash;do
+    if [[ $lev == 4 && $cutoff == 15 ]];then continue;fi
     prior=$base/runs/paired_$name
     b=$base/builds/paired_$build
     (cd "$prior";echo "$digest  stage.sha256"|sha256sum --status -c;sha256sum --status -c stage.sha256)
@@ -60,7 +72,7 @@ done <<'BUILDS'
 BUILDS
 check
 sha256sum [456]/ic?/ic_* > fields.sha256
-test "$(wc -l < fields.sha256)" = 30
+test "$(wc -l < fields.sha256)" = "$count"
 sha256sum *.py job.sbatch *.txt dense.json builds.sha256 fields.sha256 [456]/*.txt [456]/*/run/effective.nml > stage.sha256
 sha256sum -c --status stage.sha256 fields.sha256 builds.sha256
 echo DENSE_INPUTS_ONLY > COMPLETE
