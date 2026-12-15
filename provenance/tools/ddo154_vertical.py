@@ -97,7 +97,8 @@ def main(column=False,balance=False,pressure_only=False,joint_halo=False):
         return
     stars,gas = (np.loadtxt(inputs/name,skiprows=1) for name in ("star_profile_code.dat","hi_profile_code.dat"))
     if balance:
-        from ddo154_balance import evaluate
+        from ddo154_balance import evaluate, kernels, common_projection
+        projected = []
         grid_r = table[3:24,0]*4040*np.pi/648000
         subset = slice(4,17,2)
         np.testing.assert_allclose(grid_r[subset],r)
@@ -163,7 +164,20 @@ def main(column=False,balance=False,pressure_only=False,joint_halo=False):
                     baryons = (np.average(br,axis=1,weights=weights/z),bz@weights)
                     sphere = (baryons,*radial.sphere_basis(grid_r,z,weights))
                     results[-1]["balance"] = evaluate(grid_r,density,table,pairs,profile["weights"],sphere=sphere)
+                    frozen = results[-1]["balance"]["spherical_support"]["window_weights"]
+                    projected.append(((h,box,mesh),np.concatenate(pairs["qumond"]),
+                                      np.concatenate(baryons),sphere[2],frozen))
     report = dict(radii_kpc=r.tolist(),iorio_vd_kms=vd.tolist(),iorio_err_kms=err.tolist(),settings=results)
+    if balance:
+        ops = [kernels(grid_r,density,grid_r[subset],width*4040*np.pi/648000) for width in (30,60)]
+        mass,pressure = (np.vstack(items) for items in zip(*ops))
+        heights = sorted({key[0] for key,*_ in projected})
+        if len(heights)!=2 or len(projected)!=2*len(GRIDS):
+            raise ValueError("Missing height or grid")
+        groups = {str(h):[case for case in projected if case[0][0]==h] for h in heights}
+        groups["both"] = projected
+        report["common_projection"] = {key:common_projection(mass,pressure,table[3:24],group)
+                                       for key,group in groups.items()}
     if column:
         report["spherical_grid_ranges"] = []
         report["joint_pressure"] = []

@@ -250,3 +250,56 @@ class Pressure(unittest.TestCase):
         result = evaluate(r,np.array([[0.,5.],[8.,5.]]),t,{"qumond":q},
                           sphere=(baryons,edges,basis))["spherical_support"]
         self.assertLess(result["upper"],1.e-6)
+
+    def test_common_pressure_threshold(self):
+        from ddo154_balance import common_projection
+        rows = np.zeros((2,12))
+        rows[:,[2,3,8,9]] = [10.,.1,5.,.2]
+        m,p = np.eye(2),np.zeros((2,2))
+        sphere = np.ones((4,1))
+        base = np.array([100.,100.,4.,4.])
+        def case(label,diff,shift=0.,balls=sphere):
+            b = base+np.array([shift,0.,0.,0.])
+            return label,b+[10+diff,10.,0.,0.],b,balls,[.125,-.125]
+        def compare(*cases):
+            return common_projection(m,p,rows,cases,90.)
+        out = compare(case("a",8.),case("b",12.,4.))
+        self.assertAlmostEqual(out["lower"],.5)
+        self.assertAlmostEqual(out["relaxed_optimum"],.5)
+        self.assertAlmostEqual(out["midpoint"],.75)
+        self.assertAlmostEqual(out["frozen"][0]["gap"],.5)
+        # Each setting separates by itself, but the baselines move past one another.
+        left,right = case("a",8.),case("b",8.,12.)
+        self.assertGreater(compare(left)["lower"],0.)
+        self.assertGreater(compare(right)["lower"],0.)
+        both = compare(left,right)
+        self.assertIsNone(both["midpoint"])
+        self.assertAlmostEqual(both["relaxed_optimum"],0.)
+        # A ray present only in the second setting breaks the first certificate.
+        added = case("c",8.,balls=np.array([[2.],[1.],[1.],[1.]]))
+        self.assertIsNone(compare(left,added)["frozen"][0]["gap"])
+        with self.assertRaises(ValueError):
+            compare(left,left)
+
+    def test_common_native_pressure_windows(self):
+        import json
+        from ddo154_balance import common_projection
+        from ddo154_column import sphere_basis
+        rows = np.zeros((21,12))
+        rows[:,[2,3,8,9]] = [30.,1.,8.,.5]
+        r = np.linspace(1.,7.,21)
+        gas = np.array([[0.,5.],[8.,4.]])
+        ops = [kernels(r,gas,r[4:17:2],width) for width in (.6,1.2)]
+        mass,pressure = (np.vstack(values) for values in zip(*ops))
+        settings = []
+        for j,height in enumerate((.2,.65)):
+            z = height*np.arange(1,9)
+            edges,basis = sphere_basis(r,z,z/8)
+            b = np.r_[400+r,30-r]
+            q = b+basis[:,[5,27,60]]@[1.,2.,3.]
+            settings.append(((height,64,256),q,b,basis,np.zeros(14)))
+        out = common_projection(mass,pressure,rows,settings)
+        self.assertIsNone(out["midpoint"])
+        self.assertLess(out["relaxed_optimum"],1.e-7)
+        self.assertEqual(len(out["rotation_weights"]),21)
+        json.dumps(out,allow_nan=False)

@@ -2042,3 +2042,35 @@ A positive qumond_minus_upper puts the QUMOND prediction above the box.
 A compatible score alone cannot establish a fit to all radii. The
 weights use pilot errors and the adopted baryonic distribution. No
 sampling probability or independent test follows from the interval.
+
+### A single decision threshold across force grids and heights
+
+The --balance report evaluates common_projection separately at each gas
+height across four grids and jointly across all eight settings. Each
+frozen row reuses one setting's original window weights without fitting.
+The order follows settings. Any positive response to a uniform ball
+in any setting removes the finite halo ceiling for the unbounded mass
+family. A null gap in a frozen row denotes loss of the bound.
+
+The joint optimization chooses one set of weights h. Require h T B_j
+to be nonpositive for every ball in every setting j and retain the
+normalization sum d |h L| <= 1. The shared projected gap is the minimum
+QUMOND score minus the maximum Newtonian baryon score. The two extrema
+may occur at different heights and resolutions. Positive gaps within
+each setting do not imply a common threshold.
+
+To obtain the relaxed optimum minimize max |z| subject to
+
+    sum_j T B_j c_j + L diag(d) z = sum_i p_i T Q_i - sum_j r_j T b_j.
+
+Q_i and b_j contain full QUMOND and baryonic gravity moments. Each
+coefficient c is nonnegative. The p and r vectors lie on separate
+probability simplices. The mixtures describe convex hulls in observable
+space and have no interpretation as physical discs or probabilities
+of the settings. Equality multipliers yield candidate window weights.
+Recheck the sign on every ball and the error normalization. Retain the
+largest verified gap among the repaired candidate, frozen candidates
+and zero. Return a midpoint only for a gap above 1e-7. No separation
+by a common linear score leaves other observables and nonlinear
+decision rules open. The observed interval uses the same 21 rings
+once. The eight settings do not supply independent measurements.

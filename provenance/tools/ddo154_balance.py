@@ -407,3 +407,93 @@ def bend_bounds(item,mass,pressure,weights,rows):
                 entry[label] = shared_bounds(q[s],n[s],rotation[s],dispersion[s],vr,er,vd,ed)
             results.append(entry)
     return results
+
+
+def common_projection(mass,pressure,rows,settings,inclination=67.9):
+    """One observable and threshold across grids, heights and all declining spheres."""
+    from scipy.optimize import linprog
+    from scipy.sparse import csr_matrix, hstack
+
+    s = np.sin(np.deg2rad(inclination))**2
+    gravity = np.column_stack((s*mass,(1-s)*pressure))
+    observable = np.column_stack((s*mass,pressure))
+    vr,er,vd,ed = rows[:,[2,3,8,9]].T
+    v,e = np.r_[vr,vd],np.r_[er,ed]
+    widths = 4*v*e
+    if (not settings or not 0<inclination<=90 or not np.isfinite([v,e]).all()
+            or min(e)<=0 or min(v-e)<=0):
+        raise ValueError("Invalid common score domain")
+    labels,q,b,balls,individual = zip(*settings,strict=True)
+    if len(set(labels))!=len(labels):
+        raise ValueError("Duplicate pressure setting")
+    q,b = gravity@np.stack(q).T,gravity@np.stack(b).T
+    columns = gravity@np.column_stack(balls)
+    if not all(np.isfinite(x).all() for x in (q,b,columns)):
+        raise ValueError("Nonfinite pressure setting")
+    scale = abs(columns).max(axis=0)
+    a = columns[:,scale>0]/scale[scale>0]
+    m,n,k = a.shape[1],len(widths),len(labels)
+    # Distance between the convex hulls in projected coordinates.
+    # Each model has its own simplex of settings. All ball rays are unbounded.
+    eq = np.column_stack((a,-q,b,observable*widths,np.zeros(len(mass))))
+    simplex = np.zeros((2,eq.shape[1]))
+    simplex[0,m:m+k] = 1.
+    simplex[1,m+k:m+2*k] = 1.
+    identity = np.eye(n)
+    ub = hstack((csr_matrix((2*n,m+2*k)),np.vstack((identity,-identity)),-np.ones((2*n,1))))
+    fit = linprog(np.r_[np.zeros(m+2*k+n),1.],A_ub=ub,b_ub=np.zeros(2*n),
+                  A_eq=np.vstack((eq,simplex)),b_eq=np.r_[np.zeros(len(mass)),1.,1.],
+                  bounds=[(0,None)]*(m+2*k)+[(None,None)]*n+[(0,None)],method="highs",
+                  options={"primal_feasibility_tolerance":1.e-9,"dual_feasibility_tolerance":1.e-9})
+    if not fit.success:
+        raise ArithmeticError(fit.message)
+    np.testing.assert_allclose(eq@fit.x,0.,atol=1.e-6)
+    np.testing.assert_allclose(simplex@fit.x,1.,atol=1.e-9)
+    if min(fit.x[:m+2*k])< -1.e-8 or max(abs(fit.x[-n-1:-1]))>fit.fun+1.e-7:
+        raise ArithmeticError("Invalid common hull witness")
+
+    def replay(h):
+        coeff = h@observable
+        if abs(coeff)@widths>1+1.e-8:
+            raise ValueError("Invalid common score normalization")
+        # No finite baseline bound if even one permitted ball has positive weight.
+        qvals,bvals = h@q,h@b
+        if not np.isfinite(h).all():
+            raise ValueError("Invalid pressure projection")
+        maximum = float(np.max(h@a,initial=0.))
+        if np.any(h@columns>0):
+            return dict(qumond=qvals.tolist(),baryons=bvals.tolist(),max_positive_ball=maximum,gap=None)
+        return dict(qumond=qvals.tolist(),baryons=bvals.tolist(),max_positive_ball=maximum,
+                    gap=float(min(qvals)-max(bvals)) if maximum==0 else None)
+
+    frozen = [replay(np.asarray(h)) for h in individual]
+    h = fit.eqlin.marginals[:-2].copy()
+    if fit.fun<=1.e-7:
+        h.fill(0.)
+    elif m:
+        margin = max(0.,np.max(h@a))+1.e-12*max(1.,abs(h).sum())
+        floor = a.min(axis=1)
+        j = int(np.argmax(floor))
+        if floor[j]>0:
+            h[j] -= margin/floor[j]
+        elif np.max(h@a)>=0:
+            h.fill(0.)
+    h /= max(1.,abs(h@observable)@widths)
+    candidates = [(0.,np.zeros_like(h))]
+    for weights in [h,*individual]:
+        gap = replay(np.asarray(weights))["gap"]
+        if gap is not None:
+            candidates.append((gap,np.asarray(weights)))
+    gap,h = max(candidates,key=lambda item:item[0])
+    if gap>fit.fun+1.e-6:
+        raise ArithmeticError("Inconsistent common projected gap")
+    score = replay(h)
+    coeff = h@observable
+    endpoints = coeff*(v+np.array([[-1.],[1.]])*e)**2
+    low,high = endpoints.min(axis=0).sum(),endpoints.max(axis=0).sum()
+    floor,ceiling = min(score["qumond"]),max(score["baryons"])
+    return dict(settings=list(labels),frozen=frozen,lower=gap,relaxed_optimum=float(fit.fun),
+                window_weights=h.tolist(),rotation_weights=coeff[:n//2].tolist(),
+                width_weights=coeff[n//2:].tolist(),scores=score,observed_interval=[float(low),float(high)],
+                midpoint=float((floor+ceiling)/2) if gap>1.e-7 else None,
+                q_mixture=fit.x[m:m+k].tolist(),b_mixture=fit.x[m+k:m+2*k].tolist())
