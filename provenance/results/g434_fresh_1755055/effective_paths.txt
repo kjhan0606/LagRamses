@@ -1,0 +1,2 @@
+/gpfs/kjhan/RAR_QUMOND/runs/g434_fresh_from_1755026/quiet/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_fresh_from_1755026/ledger/effective.nml

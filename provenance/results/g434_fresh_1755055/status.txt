@@ -1,0 +1,6 @@
+ Main step=      1 mcons= 0.00E+00 econs= 0.00E+00 epot=-1.23E-05 ekin= 1.91E-07 eint= 6.47E-10
+ Level =      5 New sink =      1 Tot =       1
+ Main step=      2 mcons=-8.72E-03 econs= 3.80E-01 epot=-1.27E-05 ekin= 4.87E-07 eint= 1.00E-09
+ Main step=      3 mcons=-1.36E-02 econs= 3.95E-01 epot=-1.32E-05 ekin= 8.76E-07 eint= 1.16E-09
+ Main step=      4 mcons=-1.64E-02 econs= 3.78E-01 epot=-1.37E-05 ekin= 1.30E-06 eint= 8.54E-10
+ Run completed
