@@ -75,12 +75,37 @@ def decompose(n, q, coeff, a0, external, unit):
     return report,(gap,fixed,moved)
 
 
-def compare(root,steps):
+def history_split(q,z,coeff,a0,external,unit,initial):
+    """Both QUMOND histories at the same epoch. Use imposed-run mass as bridge."""
+    np.testing.assert_array_equal(q[:,1:6],z[:,1:6])
+    if initial:
+        np.testing.assert_array_equal(q[:,6:8],z[:,6:8])
+    reconstruct(z,coeff,a0,np.zeros(3))
+    _,_,_,_,instant = reconstruct(q,coeff,a0,external,split_external=True)
+    volume = q[:,5]**3
+    total = (q[:,10:13]-z[:,10:13])*unit
+    instant *= unit
+    history = total-instant
+    def rms(field):
+        return float(np.sqrt(volume@np.sum(field**2,axis=1)))
+    return dict(imposed_minus_zero_rms_cm_s2=rms(total),
+                instantaneous_rms_cm_s2=rms(instant),
+                redistribution_at_zero_field_rms_cm_s2=rms(history),
+                signed_inner_product_cm2_s4=float(volume@np.sum(history*instant,axis=1)),
+                density_difference_rms_code=rms(q[:,6:7]-z[:,6:7]))
+
+
+def compare(root,steps,*,zero=False):
     """Run after both per-case audits. Never interpolate across unequal stellar epochs."""
     modes = [root/name for name in ("newtonian","qumond")]
     nml, qml = [(case/"effective.nml").read_text() for case in modes]
     if nml.count("use_mond=.false.")!=1 or nml.replace("use_mond=.false.","use_mond=.true.")!=qml:
         raise ValueError("Paired inputs differ outside the gravity switch")
+    if zero:
+        from prepare_qumond_cosmo_stellar import without_external
+        modes.append(root/"qumond_zero")
+        if (modes[-1]/"effective.nml").read_text()!=without_external(qml):
+            raise ValueError("Zero-field inputs differ outside the external vector")
     logs = [(case/"run.log").read_text() for case in modes]
     clocks = [records(log,"RAR_QUMOND_SSP_CLOCK_V1",6) for log in logs]
     births = [records(log,"RAR_STELLAR_BIRTH_V1",13) for log in logs]
@@ -91,9 +116,10 @@ def compare(root,steps):
     h = float(np.float32(H0))
     for i in range(2*steps+1):
         k = (i-1)//2
-        n,q = [read_epoch(case/f"composite_epoch_{i:05d}_leaf.tsv") for case in modes]
+        n,q,*control = [read_epoch(case/f"composite_epoch_{i:05d}_leaf.tsv") for case in modes]
         a,t,const,_ = q
-        if n[:2]!=(a,t) or (i and not np.array_equal(clocks[0][k],clocks[1][k])):
+        if (any(case[:2]!=(a,t) for case in [n,*control]) or
+                (i and any(not np.array_equal(clocks[0][k],clock[k]) for clock in clocks[1:]))):
             if not i:
                 raise ValueError("Different starting epochs")
             out["first_unmatched_step"] = k
@@ -110,13 +136,20 @@ def compare(root,steps):
             geometry = left[:,1:6]
         np.testing.assert_array_equal(left[:,1:6],geometry)
         row,fields = decompose(left,right,coeff,const[1],const[2:],unit)
+        if zero:
+            _,_,zc,zrows = control[0]
+            np.testing.assert_allclose(zc,[coeff,a0,0.,0.,0.],rtol=2.e-12,atol=0.)
+            z = zrows[np.lexsort(zrows[:,1:5].T)]
+            row["external_history"] = history_split(right,z,coeff,const[1],const[2:],unit,i==0)
+            row["zero_minus_newtonian_rms_cm_s2"] = float(np.sqrt(
+                (left[:,5]**3)@np.sum(((z[:,10:13]-left[:,10:13])*unit)**2,axis=1)))
         phase = "initial" if not i else ("before_sources" if i%2 else "after_sources")
         row.update(step=k if i else None,phase=phase,aexp=a,
                    elapsed_myr=1000*float(clocks[0][:k+1,5].sum()))
         if i%2:
             before = fields
         elif i:
-            row["birth_overlap"] = birth_overlap(k,(left,right),births)
+            row["birth_overlap"] = birth_overlap(k,(left,right),births[:2])
             row["source_update_rms_change_cm_s2"] = {
                 key:float(np.sqrt((left[:,5]**3) @ np.sum((post-pre)**2,axis=1)))
                 for key,post,pre in zip(TERMS,fields,before,strict=True)}
@@ -125,4 +158,10 @@ def compare(root,steps):
 
 
 if __name__=="__main__":
-    print(json.dumps(compare(Path(sys.argv[1]),int(sys.argv[2])),indent=2,allow_nan=False))
+    import argparse
+    cli = argparse.ArgumentParser()
+    cli.add_argument("root",type=Path)
+    cli.add_argument("steps",type=int)
+    cli.add_argument("--zero-field",action="store_true")
+    args = cli.parse_args()
+    print(json.dumps(compare(args.root,args.steps,zero=args.zero_field),indent=2,allow_nan=False))

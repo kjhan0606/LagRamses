@@ -58,7 +58,14 @@ def namelist(mond):
     return template
 
 
-def stage(root, donor):
+def without_external(text):
+    key = "g_ext_mond=0.,6d-9,0."
+    if text.count(key)!=1 or text.count("g_ext_mond=")!=1:
+        raise ValueError("Unexpected external field setting")
+    return text.replace(key,"g_ext_mond=0.,0.,0.")
+
+
+def stage(root, donor, *, zero=False):
     hashes = {name:key for key,name in (line.split() for line in (ARCHIVE/"inputs.sha256").read_text().splitlines())}
     if digest(ARCHIVE/"effective.nml")!=hashes["effective.nml"]:
         raise ValueError("SSP reference namelist changed")
@@ -70,15 +77,17 @@ def stage(root, donor):
         if digest(tables/name)!=hashes[name]:
             raise ValueError("SSP file mismatch for "+name)
     write_fields(root,127.,ABUNDANCE)
-    for model in ("newtonian","qumond"):
+    for model in (["newtonian","qumond"] + (["qumond_zero"] if zero else [])):
         case = root/model
         case.mkdir()
-        (case/"effective.nml").write_text(namelist(model=="qumond"))
+        text = namelist(model!="newtonian")
+        (case/"effective.nml").write_text(without_external(text) if model=="qumond_zero" else text)
 
 
 if __name__=="__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("root",type=Path)
     cli.add_argument("donor",type=Path)
+    cli.add_argument("--zero-field",action="store_true")
     args = cli.parse_args()
-    stage(args.root,args.donor)
+    stage(args.root,args.donor,zero=args.zero_field)

@@ -21,7 +21,7 @@ def wave(amp,coeff,a0,external):
     if a0:
         acceleration = external[0]-slope
         mag = np.hypot(acceleration,external[1])
-        correction = -(.5*np.sqrt(1+4*a0/mag)-.5)*acceleration
+        correction = -(.5*np.sqrt(1+4*a0/np.where(mag>0,mag,1.))-.5)*acceleration
         slope = slope+correction-correction.mean()
         pq = np.r_[0.,np.cumsum(slope[:-1])/n]
         ph = n*(correction-np.roll(correction,1))/coeff
@@ -80,6 +80,40 @@ class PairedForces(unittest.TestCase):
                 header = (f"constants {coeff} {a0} 0 {a0/2} 0\n"
                           f"source_aexp {a}\nepoch {step} {-20+step}")
                 np.savetxt(path/f"composite_epoch_{i:05d}_leaf.tsv",rows,header=header)
+
+    def test_external_history(self):
+        from prepare_qumond_cosmo_stellar import namelist, without_external
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self.write_cases(root)
+            z = root/"qumond_zero"
+            z.mkdir()
+            for name in ("newtonian","qumond","qumond_zero"):
+                text = namelist(name!="newtonian")
+                (root/name/"effective.nml").write_text(without_external(text) if name=="qumond_zero" else text)
+            log = (root/"qumond/run.log").read_text()
+            (z/"run.log").write_text(log)
+            for i in range(5):
+                step = (i+1)//2
+                a = .02+.001*step
+                coeff = 1.5*float(np.float32(OMEGA))*a
+                a0 = 1.2e-8*3.08e24*a**3/(16*(float(np.float32(H0))*1.e5)**2)
+                rows = wave(1.e-6,coeff,a0,[0.,0.,0.])
+                header = (f"constants {coeff} {a0} 0 0 0\n"
+                          f"source_aexp {a}\nepoch {step} {-20+step}")
+                np.savetxt(z/f"composite_epoch_{i:05d}_leaf.tsv",rows,header=header)
+            result = compare(root,2,zero=True)
+            json.dumps(result,allow_nan=False)
+            first,_,last,*_ = [v["external_history"] for v in result["common_epochs"]]
+            self.assertLess(first["redistribution_at_zero_field_rms_cm_s2"],
+                            first["instantaneous_rms_cm_s2"]*1.e-8)
+            self.assertGreater(last["density_difference_rms_code"],0.)
+            self.assertGreater(last["redistribution_at_zero_field_rms_cm_s2"],0.)
+            (z/"run.log").write_text(log.replace("0.0002","0.0003"))
+            self.assertEqual(compare(root,2,zero=True)["first_unmatched_step"],1)
+            (z/"effective.nml").write_text(namelist(True))
+            with self.assertRaisesRegex(ValueError,"external vector"):
+                compare(root,2,zero=True)
 
     def test_epochs_and_refresh(self):
         with tempfile.TemporaryDirectory() as temp:

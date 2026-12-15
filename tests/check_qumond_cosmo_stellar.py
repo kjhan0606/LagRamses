@@ -301,7 +301,7 @@ def grafic_birth_sampling(log, initial, births):
                 particles_by_level={str(int(lev)):int(np.count_nonzero(births[:,1]==lev)) for lev in levels})
 
 
-def audit(path, steps, mond, *, fixed_grafic=True):
+def audit(path, steps, mond, *, fixed_grafic=True, zero=False):
     log = (path/"run.log").read_text()
     if steps<2 or "Run completed" not in log or log.count("RAR_EMPTY_PIC_GRAFIC_V1")!=1:
         raise ValueError("Expected completed cold-start integration")
@@ -334,7 +334,7 @@ def audit(path, steps, mond, *, fixed_grafic=True):
         elif a!=scales[-1]:
             raise ValueError("Scale factor changed during source replacement")
         a0 = 1.2e-8*3.08e24*a**3/(1.e12*h*(BOX_MPC*h/100)) if mond else 0.
-        np.testing.assert_allclose(constants,[1.5*om*a,a0,0.,a0/2,0.],rtol=2.e-12,atol=0.)
+        np.testing.assert_allclose(constants,[1.5*om*a,a0,0.,0. if zero else a0/2,0.],rtol=2.e-12,atol=0.)
         if mond:
             if not np.any(state[:,9]):
                 raise ValueError("Missing phantom density")
@@ -429,13 +429,13 @@ def audit(path, steps, mond, *, fixed_grafic=True):
                 steps=steps,births=len(births),birth_chemistry=chemistry,proper_clock=clock,supercomoving_dt=dt.tolist(),
                 material_balance=material_balance(inventories,commits,chemistry),
                 return_history=cohort_returns(cohorts,particles,commits,clock["interval_gyr"]),
-                model="qumond" if mond else "newtonian_baryons",cooling=cooling["statistics"],**totals)
+                model="qumond_zero" if zero else "qumond" if mond else "newtonian_baryons",cooling=cooling["statistics"],**totals)
 
 
 if __name__=="__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("case",type=Path)
     parser.add_argument("--steps",type=int,required=True)
-    parser.add_argument("--model",choices=("qumond","newtonian"),required=True)
+    parser.add_argument("--model",choices=("qumond","newtonian","qumond_zero"),required=True)
     args = parser.parse_args()
-    print(json.dumps(audit(args.case,args.steps,args.model=="qumond"),indent=2,allow_nan=False))
+    print(json.dumps(audit(args.case,args.steps,args.model!="newtonian",zero=args.model=="qumond_zero"),indent=2,allow_nan=False))

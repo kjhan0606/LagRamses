@@ -502,3 +502,31 @@ crossing refinement boundaries tests the sign and amplitude for a
 transverse field and the zero-source limit. The postprocessing does
 not evolve a zero-field galaxy. The baryons still carry the history
 of the imposed field. Job 1747147 predates the stellar diagnostic.
+
+### Evolving the zero-field stellar control
+
+The optional qumond_cosmo_step.sbatch mode --stellar-zero retains
+both --stellar cases and adds qumond_zero. All three start from the
+same GRAFIC files and use the same SSP tables. Each advances four
+steps on the fixed z49 test hierarchy. The two QUMOND namelists
+differ only in g_ext_mond. The runner checks the effective vector
+before launch and the exported code-unit coefficients at every epoch.
+The third case uses the same inaccessible output schedule. No snapshots
+or backups are requested. The same full-build resource rules apply.
+
+Write B_e and B_0 for the two evolving QUMOND mass distributions.
+At each common epoch the external_history entry in paired_forces.json
+uses the vector identity
+
+    Q_e(B_e) - Q_0(B_0) = [Q_e(B_e) - Q_0(B_e)] + [Q_0(B_e) - Q_0(B_0)].
+
+The first term uses the instantaneous solve. The second term retains
+the difference between the two mass histories at zero imposed field.
+The signed inner product accounts for reinforcement or cancellation.
+The second term includes numerical residuals. It does not isolate
+stellar feedback from gas transport. Compare the initial value against
+the later terms. The initial mass and Newtonian potential must agree
+exactly. Stop the comparison at the first unmatched time or clock and
+inspect first_unmatched_step before interpreting a final difference.
+The auxiliary zero_minus_newtonian_rms_cm_s2 compares the evolved
+zero-field case to Newtonian baryons. No case includes CDM or AGN.
