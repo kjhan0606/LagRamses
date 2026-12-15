@@ -146,7 +146,7 @@ def summarize(root, prior, matched):
                 path = "run/paired_force_%d.tsv"%lev
                 if (folder/path).read_bytes()!=(matched/template/path).read_bytes():
                     raise ValueError("Changed LCDM initial forces")
-        growth.TARGETS = (48.75,48.5,48.) if name=="baseline" else (48.75,48.5,48.,47.)
+        growth.TARGETS = (48.75,48.5,48.) if name in controls else (48.75,48.5,48.,47.)
         state, a, values = growth.load(folder,br,n,dt)
         stat.update(state)
         cases[name], clocks[name], fields[name] = stat, a, values
@@ -187,7 +187,7 @@ def summarize(root, prior, matched):
                 Q_minus_N=norm(signal),relative_QN_timestep=norm(signal-coarse)/norm(signal),
                 QN_aligned_fraction=(growth.projection(signal,seed["qumond"])*norm(seed["qumond"])/norm(signal))**2,
                 relative_L_timestep=norm(f["half"]-f["lcdm"])/norm(f["half"]-seed["half"]),
-                relative_L_flat=norm(f["half"]-f["flat"])/norm(f["half"]-seed["half"]),
+                relative_L_flat=norm(f["half"]-f["flat"])/norm(f["half"]-seed["half"]) if "flat" in f else None,
                 relative_L_minmod=norm(f["lcdm"]-f["baseline"])/norm(f["lcdm"]-seed["lcdm"]) if "baseline" in f else None))
     write_table("growth.csv",rows)
     write_table("history.csv",phases)
