@@ -1,0 +1,37 @@
+0 {'galaxy': 'DDO133', 'window': 'broad', 'origin': 'p3', 'pa': '0', 'light': 'cut', 'gas': 'natural', 'grid': 'base', 'inc': 38.9, 'unit': 'projected_kms'}
+12 {'galaxy': 'DDO133', 'window': 'broad', 'origin': 'p3', 'pa': '0', 'light': 'extended', 'gas': 'natural', 'grid': 'base', 'inc': 38.9, 'unit': 'projected_kms'}
+24 {'galaxy': 'DDO133', 'window': 'broad', 'origin': 'p3', 'pa': '20', 'light': 'cut', 'gas': 'natural', 'grid': 'base', 'inc': 38.9, 'unit': 'projected_kms'}
+36 {'galaxy': 'DDO133', 'window': 'broad', 'origin': 'p3', 'pa': '20', 'light': 'extended', 'gas': 'natural', 'grid': 'base', 'inc': 38.9, 'unit': 'projected_kms'}
+48 {'galaxy': 'DDO133', 'window': 'broad', 'origin': 'iorio', 'pa': '0', 'light': 'cut', 'gas': 'natural', 'grid': 'base', 'inc': 38.9, 'unit': 'projected_kms'}
+60 {'galaxy': 'DDO133', 'window': 'broad', 'origin': 'iorio', 'pa': '0', 'light': 'extended', 'gas': 'natural', 'grid': 'base', 'inc': 38.9, 'unit': 'projected_kms'}
+72 {'galaxy': 'DDO133', 'window': 'broad', 'origin': 'iorio', 'pa': '20', 'light': 'cut', 'gas': 'natural', 'grid': 'base', 'inc': 38.9, 'unit': 'projected_kms'}
+84 {'galaxy': 'DDO133', 'window': 'broad', 'origin': 'iorio', 'pa': '20', 'light': 'extended', 'gas': 'natural', 'grid': 'base', 'inc': 38.9, 'unit': 'projected_kms'}
+96 {'galaxy': 'DDO47', 'window': 'broad', 'origin': 'fixed', 'pa': '310', 'light': '0.5', 'gas': 'NA', 'grid': 'base', 'inc': 37.4, 'unit': 'projected_kms'}
+108 {'galaxy': 'DDO47', 'window': 'broad', 'origin': 'fixed', 'pa': '310', 'light': '2.0', 'gas': 'R', 'grid': 'base', 'inc': 37.4, 'unit': 'projected_kms'}
+120 {'galaxy': 'DDO47', 'window': 'broad', 'origin': 'fixed', 'pa': '310', 'light': '0.5', 'gas': 'R', 'grid': 'base', 'inc': 30.0, 'unit': 'projected_kms'}
+132 {'galaxy': 'DDO47', 'window': 'broad', 'origin': 'fixed', 'pa': '310', 'light': '2.0', 'gas': 'NA', 'grid': 'base', 'inc': 55.0, 'unit': 'projected_kms'}
+144 {'galaxy': 'NGC2403', 'window': 'all', 'origin': 'fixed', 'pa': 'fixed', 'light': '0.5', 'gas': 'FR02', 'grid': 'base', 'inc': 63.0, 'unit': 'catalog_error_scale'}
+DDO133 broad 16 nominal_nfw min/median/max 4.896953537346537 5.599065981217393 6.400292776607861 near zero 0
+DDO133 broad 16 ordered_hi min/median/max 1e-13 0.04203170255265 0.3273918912804 near zero 8
+DDO133 broad 16 convex_hi min/median/max 0.1337159788629 0.280876264595 0.9256847825548 near zero 0
+DDO133 broad 16 convex_ceiling min/median/max 0.04569291334152096 0.09597996385299845 0.31632146666786043 near zero 0
+DDO133 broad 16 convex_power min/median/max 0.06537669221711469 0.08703977596987736 0.2360184466262738 near zero 0
+DDO133 outer 16 nominal_nfw min/median/max 2.2938579429030246 2.9776741987931015 4.558409998496015 near zero 0
+DDO133 outer 16 ordered_hi min/median/max 1e-13 1e-13 1e-13 near zero 16
+DDO133 outer 16 convex_hi min/median/max 0.0215135116419 0.1063677177363 0.4252186753976 near zero 0
+DDO133 outer 16 convex_ceiling min/median/max 0.007351514990837645 0.036347570052516834 0.1453041009112311 near zero 0
+DDO133 outer 16 convex_power min/median/max 0.052258359286697705 0.061969700228798594 0.11130164529166098 near zero 0
+DDO47 broad 6 nominal_nfw min/median/max 5.163458532158377 6.111903199253613 8.9902759012466 near zero 0
+DDO47 broad 6 ordered_hi min/median/max 1e-13 0.0432578385168 0.2722573486011 near zero 1
+DDO47 broad 6 convex_hi min/median/max 0.1809033512874 0.3153371568426 0.8333429673763 near zero 0
+DDO47 broad 6 convex_ceiling min/median/max 0.061817601934029784 0.10775580826988408 0.284766774441615 near zero 0
+DDO47 broad 6 convex_power min/median/max 0.07160376752438373 0.09216987988012837 0.2085362369523724 near zero 0
+DDO47 outer 6 nominal_nfw min/median/max 3.166419850118461 4.5018393751712775 5.539325581988761 near zero 0
+DDO47 outer 6 ordered_hi min/median/max 1e-13 1e-13 1e-13 near zero 6
+DDO47 outer 6 convex_hi min/median/max 0.0163674910414 0.06550744218995 0.1102808839646 near zero 0
+DDO47 outer 6 convex_ceiling min/median/max 0.0055930364952091185 0.02238495282810633 0.0376847622630604 near zero 0
+DDO47 outer 6 convex_power min/median/max 0.05171092330286248 0.05712849298100335 0.062444406115364545 near zero 0
+NGC2403 all 2 ordered_hi min/median/max 0.0051974535805 0.01348128462355 0.0217651156666 near zero 0
+NGC2403 all 2 convex_hi min/median/max 0.3050734867161 0.36119560693175 0.4173177271474 near zero 0
+NGC2403 all 2 convex_ceiling min/median/max 0.10424854613379363 0.12342638260003524 0.14260421906627685 near zero 0
+NGC2403 all 2 convex_power min/median/max 0.09015841704547967 0.09998451785299026 0.10981061866050085 near zero 0
