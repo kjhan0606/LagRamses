@@ -1,20 +1,25 @@
 """DDO 52 matched finest-spacing fields with variable disc coverage."""
 import json
+import sys
 import numpy as np
 from scipy.ndimage import map_coordinates
 from qumond_remap_fft import owner,uniform
 from qumond_remap_source import solver
 from paired_composite import topology
 
-N=128
+if sys.argv[1:] not in ([],["--fine"]):
+    raise ValueError("Unknown mesh option")
+N=256 if sys.argv[1:] else 128
+LEVEL=N.bit_length()-1
 A0=1.2e-8*3.8707679655184575e15**2/1.974833652154475e23
 COEFF=4*np.pi
 
 
 def density(name):
     table=np.loadtxt(name+"_disc_map_code.dat.gz",skiprows=2)
-    surface=table.reshape(256,256,2).transpose(1,0,2).reshape(64,4,64,4,2).mean((1,3))
-    surface=np.pad(surface,((32,32),(32,32),(0,0)))
+    block=512//N
+    surface=table.reshape(256,256,2).transpose(1,0,2).reshape(N//2,block,N//2,block,2).mean((1,3))
+    surface=np.pad(surface,((N//4,N//4),(N//4,N//4),(0,0)))
     heights=np.array([.2565462950223418,.2])/64
     z=np.arange(N+1)/N-.5
     cdf=.5*np.sign(z[:,None])*(-np.expm1(-abs(z[:,None])/heights))
@@ -35,7 +40,7 @@ def mesh(radius,height):
         child[:,5]*=.5
         child[:,2:5]+=np.tile(bits,(flag.sum(),1))*child[:,5,None]
         return np.vstack((rows[~flag],child))
-    for level in range(3,7):
+    for level in range(3,LEVEL):
         edge=64*(abs(rows[:,2:5]-.5)-rows[:,5,None]/2)
         rows=split((rows[:,1]==level)&np.all(edge<[radius,radius,height],axis=1))
     for _ in range(5):
@@ -73,8 +78,11 @@ cases=[]
 for radius,height in ((6,1),(8,1),(6,2),(8,2)):
     rows=mesh(radius,height)
     ids=owner(rows,N)
-    if np.min(rows[ids[52:76,52:76,63:65],1])!=7:
+    mid=N//2
+    pad=6*N//64
+    if np.min(rows[ids[mid-pad:mid+pad,mid-pad:mid+pad,mid-1:mid+1],1])!=LEVEL:
         raise ValueError("Ring coverage")
+    print("factor",radius,height,len(rows),flush=True)
     solve=solver(rows,COEFF,A0)
     for key,rho in sources.items():
         avg=np.bincount(ids.ravel(),weights=rho.ravel())/(N*rows[:,5])**3
@@ -85,5 +93,6 @@ for radius,height in ((6,1),(8,1),(6,2),(8,2)):
         cases.append(dict(radius=radius,height=height,leaves=len(rows),map=key,residual=res,
                           amr=amr,matched=matched))
         print(radius,height,len(rows),key,*[round(x[1]["bend"],7) for x in (amr,matched,ref[key])],flush=True)
+    del solve,ids
 with open("extent.json","x") as stream:
     json.dump(dict(uniform=ref,cases=cases),stream,indent=2,allow_nan=False)

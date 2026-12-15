@@ -3,8 +3,8 @@
 #SBATCH --partition=normal
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
-#SBATCH --mem=12G
-#SBATCH --time=00:15:00
+#SBATCH --mem=32G
+#SBATCH --time=00:30:00
 #SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/ddo52_amr_extent_%j.out
 #SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/ddo52_amr_extent_%j.err
 set -Eeuo pipefail
@@ -27,7 +27,7 @@ for name in natural robust;do
 done
 sha256sum *.py *.gz revision.txt job.sbatch > inputs.sha256
 export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
-/home/kjhan/miniconda3/bin/python -B ddo52_amr_extent.py > analysis.log
+/home/kjhan/miniconda3/bin/python -B ddo52_amr_extent.py "${@:2}" > analysis.log
 sha256sum -c --status inputs.sha256
 sha256sum extent.json analysis.log inputs.sha256 > results.sha256
 echo COMPLETE > COMPLETE
