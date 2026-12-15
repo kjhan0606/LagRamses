@@ -12,7 +12,7 @@ PHASES=("before_stellar_transport","after_stellar_transport","before_cooling","a
 HUBBLE_SECONDS=3.08e24/(67.36000061035156*1.e5)
 
 
-def census(log,count):
+def census(log,count,*,expected_particles=75559226):
     chunks=re.split(r"RAR_GLOBAL_INVENTORY_V1\s*(\w+)\s+",log)
     if chunks[1::2]!=list(PHASES)*count:
         raise ValueError("Missing or reordered source boundary")
@@ -21,7 +21,7 @@ def census(log,count):
         r=list(map(float,text.split()[:33]))
         if len(r)!=33 or not all(map(math.isfinite,r)) or r[0]!=i//4 or r[2]!=18:
             raise ValueError("Bad source header or inventory")
-        if (r[22]!=75559226 or any(r[24:29]+r[30:]) or r[29]<0
+        if (r[22]!=expected_particles or any(r[24:29]+r[30:]) or r[29]<0
                 or not math.isclose(r[23],1-.04930169880390167/.3149999976158142,rel_tol=1e-8)):
             raise ValueError("DM mass, count, linked list or unexpected family")
         if r[8]!=0 or any(r[11:20]) or not 0<r[20]<r[3] or r[7]<=0:
