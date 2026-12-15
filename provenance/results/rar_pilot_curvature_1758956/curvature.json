@@ -1,0 +1,5946 @@
+[
+  {
+    "galaxy": "NGC7793",
+    "tolerance_dex": 0.03,
+    "anchor": "things_kroupa_ml_with_sparc_luminosity",
+    "covariance": "diagonal",
+    "mass_msun": 138108905314.78555,
+    "offset_dex": -0.11,
+    "remainder_rank": 5,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 1.58249482763295,
+      "curvature": 0.013396324011903075,
+      "bends": 0.0008314219071865287,
+      "remainder": 0.004410343401135786
+    },
+    "slope_in_shape": {
+      "lower": 0.9741409894382129,
+      "sample_min": 0.9743635737522327,
+      "sample_max": 0.9889748547235219,
+      "upper": 0.9890328848331554,
+      "denominator_distance_min_bounds": [
+        1.2647742032212863,
+        1.265358809568723
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.006251661386973749,
+      "sample_min": 0.006281685830574218,
+      "sample_max": 0.00898249707245228,
+      "upper": 0.009004227121129343,
+      "denominator_distance_min_bounds": [
+        1.2647742032212863,
+        1.265358809568723
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.0002007993213097927,
+      "sample_min": 0.00020880085313770128,
+      "sample_max": 0.006215484870544613,
+      "upper": 0.0062851956245098895,
+      "denominator_distance_min_bounds": [
+        1.2647742032212863,
+        1.265358809568723
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.002005620166716304,
+      "sample_min": 0.002042648204025821,
+      "sample_max": 0.019354740417193143,
+      "upper": 0.019549741130213696,
+      "denominator_distance_min_bounds": [
+        1.2647742032212863,
+        1.265358809568723
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.09745795358605376,
+      "sample_min": 0.10222066272899032,
+      "sample_max": 0.32113501584466064,
+      "upper": 0.32475084270992133,
+      "denominator_distance_min_bounds": [
+        0.05848786538736669,
+        0.05899730281994621
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.01817743702462249,
+      "sample_min": 0.018938603338241104,
+      "sample_max": 0.24244739927765518,
+      "upper": 0.24519172483619822,
+      "denominator_distance_min_bounds": [
+        0.13608262850639702,
+        0.13645261995220961
+      ]
+    }
+  },
+  {
+    "galaxy": "NGC7793",
+    "tolerance_dex": 0.03,
+    "anchor": "things_kroupa_ml_with_sparc_luminosity",
+    "covariance": "exponential_1kpc",
+    "mass_msun": 138108905314.78555,
+    "offset_dex": -0.11,
+    "remainder_rank": 5,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 0.7472200407786701,
+      "curvature": 0.027468272786068455,
+      "bends": 0.0029491383188346956,
+      "remainder": 0.00862656276179111
+    },
+    "slope_in_shape": {
+      "lower": 0.8837444099951635,
+      "sample_min": 0.8846673071898656,
+      "sample_max": 0.9550196388612395,
+      "upper": 0.9552759041668348,
+      "denominator_distance_min_bounds": [
+        0.8863143697485919,
+        0.8867152951457217
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.034848590769999556,
+      "sample_min": 0.03493517733792982,
+      "sample_max": 0.0367901666565346,
+      "upper": 0.036967315145045705,
+      "denominator_distance_min_bounds": [
+        0.8863143697485919,
+        0.8867152951457217
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.0015892612696998118,
+      "sample_min": 0.001647105269205778,
+      "sample_max": 0.04162729824547735,
+      "upper": 0.0420936958761383,
+      "denominator_distance_min_bounds": [
+        0.8863143697485919,
+        0.8867152951457217
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.00957789407286822,
+      "sample_min": 0.009757096316958579,
+      "sample_max": 0.07868185958965641,
+      "upper": 0.07947970833606254,
+      "denominator_distance_min_bounds": [
+        0.8863143697485919,
+        0.8867152951457217
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.16200489413672337,
+      "sample_min": 0.16881100849060832,
+      "sample_max": 0.5290583936700666,
+      "upper": 0.5334708103816803,
+      "denominator_distance_min_bounds": [
+        0.08983296414440364,
+        0.09064132045281949
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.035266925778140765,
+      "sample_min": 0.036618320251467204,
+      "sample_max": 0.36093233610703934,
+      "upper": 0.364387289440049,
+      "denominator_distance_min_bounds": [
+        0.19410876875653327,
+        0.19461548665549808
+      ]
+    }
+  },
+  {
+    "galaxy": "NGC7793",
+    "tolerance_dex": 0.03,
+    "anchor": "phangs_chabrier_stellar_mass",
+    "covariance": "diagonal",
+    "mass_msun": 170452535242.00735,
+    "offset_dex": -0.11,
+    "remainder_rank": 5,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 1.5150738464584665,
+      "curvature": 0.012157252129038523,
+      "bends": 0.001277662472543831,
+      "remainder": 0.005446319104399047
+    },
+    "slope_in_shape": {
+      "lower": 0.9703193182348704,
+      "sample_min": 0.9705723792059053,
+      "sample_max": 0.9886321735103922,
+      "upper": 0.9887016389096269,
+      "denominator_distance_min_bounds": [
+        1.2379932181321691,
+        1.2385294022204107
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.005807657733891313,
+      "sample_min": 0.005835978090544923,
+      "sample_max": 0.008597232363485374,
+      "upper": 0.008619726870593675,
+      "denominator_distance_min_bounds": [
+        1.2379932181321691,
+        1.2385294022204107
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.0003739257534619573,
+      "sample_min": 0.0003858997453477969,
+      "sample_max": 0.007761230524352616,
+      "upper": 0.00784404723921737,
+      "denominator_distance_min_bounds": [
+        1.2379932181321691,
+        1.2385294022204107
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.002722714901957541,
+      "sample_min": 0.002770594126122416,
+      "sample_max": 0.02359164270354981,
+      "upper": 0.02381911169120268,
+      "denominator_distance_min_bounds": [
+        1.2379932181321691,
+        1.2385294022204107
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.13399963061791575,
+      "sample_min": 0.1392841130028247,
+      "sample_max": 0.32898220025961955,
+      "upper": 0.3324741155364834,
+      "denominator_distance_min_bounds": [
+        0.06681626197014333,
+        0.06737162441599664
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.03281780869418766,
+      "sample_min": 0.03394666040166761,
+      "sample_max": 0.26373965393458065,
+      "upper": 0.26656630147812643,
+      "denominator_distance_min_bounds": [
+        0.13607995122828329,
+        0.13645262506767455
+      ]
+    }
+  },
+  {
+    "galaxy": "NGC7793",
+    "tolerance_dex": 0.03,
+    "anchor": "phangs_chabrier_stellar_mass",
+    "covariance": "exponential_1kpc",
+    "mass_msun": 170452535242.00735,
+    "offset_dex": -0.11,
+    "remainder_rank": 5,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 0.7099985267001564,
+      "curvature": 0.02600609802545614,
+      "bends": 0.004396717250476056,
+      "remainder": 0.010014209515952183
+    },
+    "slope_in_shape": {
+      "lower": 0.8672145178091438,
+      "sample_min": 0.8682428562576208,
+      "sample_max": 0.9522497932661236,
+      "upper": 0.9525450720901114,
+      "denominator_distance_min_bounds": [
+        0.8658861746670111,
+        0.866265289326567
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.034571146109518176,
+      "sample_min": 0.03465559578789189,
+      "sample_max": 0.03675551689602613,
+      "upper": 0.036938873776066125,
+      "denominator_distance_min_bounds": [
+        0.8658861746670111,
+        0.866265289326567
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.0027660238436412574,
+      "sample_min": 0.002850788187828644,
+      "sample_max": 0.051685901534955024,
+      "upper": 0.052233880559136706,
+      "denominator_distance_min_bounds": [
+        0.8658861746670111,
+        0.866265289326567
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.012469117733048006,
+      "sample_min": 0.012692142215091518,
+      "sample_max": 0.09533574432865549,
+      "upper": 0.0962489357408121,
+      "denominator_distance_min_bounds": [
+        0.8658861746670111,
+        0.866265289326567
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.217201296389532,
+      "sample_min": 0.22461048257392915,
+      "sample_max": 0.5421460953488308,
+      "upper": 0.5463664922878322,
+      "denominator_distance_min_bounds": [
+        0.10029246462243398,
+        0.10115986681737385
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.0578350393400663,
+      "sample_min": 0.05970211194512281,
+      "sample_max": 0.3922815876763,
+      "upper": 0.39577054844628845,
+      "denominator_distance_min_bounds": [
+        0.19564326807546845,
+        0.19621328651527273
+      ]
+    }
+  },
+  {
+    "galaxy": "NGC7793",
+    "tolerance_dex": 0.05,
+    "anchor": "things_kroupa_ml_with_sparc_luminosity",
+    "covariance": "diagonal",
+    "mass_msun": 138108905314.78555,
+    "offset_dex": -0.11,
+    "remainder_rank": 4,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 1.8366910835131232,
+      "curvature": 0.014458914783045897,
+      "bends": 0.0014417187037008999,
+      "remainder": 0.004075650401310112
+    },
+    "slope_in_shape": {
+      "lower": 0.9769221453282902,
+      "sample_min": 0.9771349132338234,
+      "sample_max": 0.9894252196770982,
+      "upper": 0.989492946296595,
+      "denominator_distance_min_bounds": [
+        1.3620219604733603,
+        1.362595819530201
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.00397758220907159,
+      "sample_min": 0.00400115968059426,
+      "sample_max": 0.008767808936360923,
+      "upper": 0.008799322421894608,
+      "denominator_distance_min_bounds": [
+        1.36202196047336,
+        1.362595819530201
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.0003490324634101981,
+      "sample_min": 0.0003609590145511467,
+      "sample_max": 0.008726190920866322,
+      "upper": 0.008822873157602652,
+      "denominator_distance_min_bounds": [
+        1.36202196047336,
+        1.362595819530201
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.0017713149868755886,
+      "sample_min": 0.001807311872987717,
+      "sample_max": 0.018863927085582433,
+      "upper": 0.019054794043843165,
+      "denominator_distance_min_bounds": [
+        1.36202196047336,
+        1.362595819530201
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.1920867788527154,
+      "sample_min": 0.19972148689226246,
+      "sample_max": 0.46258612436726854,
+      "upper": 0.4666550807716233,
+      "denominator_distance_min_bounds": [
+        0.05934742386748632,
+        0.05992117903371137
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.03292640020774712,
+      "sample_min": 0.03413285021122888,
+      "sample_max": 0.38163821594478214,
+      "upper": 0.38525280260836275,
+      "denominator_distance_min_bounds": [
+        0.14083733782741165,
+        0.14133748224748066
+      ]
+    }
+  },
+  {
+    "galaxy": "NGC7793",
+    "tolerance_dex": 0.05,
+    "anchor": "things_kroupa_ml_with_sparc_luminosity",
+    "covariance": "exponential_1kpc",
+    "mass_msun": 138108905314.78555,
+    "offset_dex": -0.11,
+    "remainder_rank": 4,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 0.7598700953501244,
+      "curvature": 0.02791337971183221,
+      "bends": 0.005103575848101078,
+      "remainder": 0.006722500940139945
+    },
+    "slope_in_shape": {
+      "lower": 0.884807239279426,
+      "sample_min": 0.8857538778643333,
+      "sample_max": 0.9545946133778724,
+      "upper": 0.9548545649293959,
+      "denominator_distance_min_bounds": [
+        0.8938114009401886,
+        0.8942088972103764
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.03393299891059908,
+      "sample_min": 0.03410740681185239,
+      "sample_max": 0.035815829505897276,
+      "upper": 0.03592921051487701,
+      "denominator_distance_min_bounds": [
+        0.8938114009401886,
+        0.8942088972103764
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.0036210283225160344,
+      "sample_min": 0.0037139021277433778,
+      "sample_max": 0.050074138372009504,
+      "upper": 0.05062757350823041,
+      "denominator_distance_min_bounds": [
+        0.8938114009401886,
+        0.8942088972103764
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.009535445425223468,
+      "sample_min": 0.009727715227482132,
+      "sample_max": 0.08013871532381421,
+      "upper": 0.08097586144948467,
+      "denominator_distance_min_bounds": [
+        0.8938114009401886,
+        0.8942088972103764
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.37224162718078757,
+      "sample_min": 0.3817856547908695,
+      "sample_max": 0.6248432879124199,
+      "upper": 0.629167948783395,
+      "denominator_distance_min_bounds": [
+        0.09046258373583806,
+        0.09134356396821704
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.07970676023068983,
+      "sample_min": 0.08179430688810543,
+      "sample_max": 0.4383005517906924,
+      "upper": 0.44200051946841673,
+      "denominator_distance_min_bounds": [
+        0.19682622945830025,
+        0.19734504084884275
+      ]
+    }
+  },
+  {
+    "galaxy": "NGC7793",
+    "tolerance_dex": 0.05,
+    "anchor": "phangs_chabrier_stellar_mass",
+    "covariance": "diagonal",
+    "mass_msun": 170452535242.00735,
+    "offset_dex": -0.11,
+    "remainder_rank": 4,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 1.7521455986626535,
+      "curvature": 0.012590388372360933,
+      "bends": 0.0021420021429254385,
+      "remainder": 0.005012464454672465
+    },
+    "slope_in_shape": {
+      "lower": 0.9732051704971367,
+      "sample_min": 0.9734500805558607,
+      "sample_max": 0.9893568714445663,
+      "upper": 0.9894344575476623,
+      "denominator_distance_min_bounds": [
+        1.3306051034747586,
+        1.3311237559418028
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.003348687308534691,
+      "sample_min": 0.0033712443145831193,
+      "sample_max": 0.008150295055673256,
+      "upper": 0.00818244995273347,
+      "denominator_distance_min_bounds": [
+        1.3306051034747586,
+        1.331123755941803
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.0005784801672687874,
+      "sample_min": 0.0005957393222000678,
+      "sample_max": 0.010988419019197176,
+      "upper": 0.011104079363354355,
+      "denominator_distance_min_bounds": [
+        1.3306051034747586,
+        1.331123755941803
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.0024464683472931255,
+      "sample_min": 0.002492833499760449,
+      "sample_max": 0.02317867512955613,
+      "upper": 0.023402843757759865,
+      "denominator_distance_min_bounds": [
+        1.3306051034747586,
+        1.331123755941803
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.23122823620812066,
+      "sample_min": 0.23898079123909233,
+      "sample_max": 0.4740745084772067,
+      "upper": 0.47796888397028586,
+      "denominator_distance_min_bounds": [
+        0.06826947687632873,
+        0.06888575002807254
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.054213799274874686,
+      "sample_min": 0.05597407934116526,
+      "sample_max": 0.4138776783227797,
+      "upper": 0.417529927739838,
+      "denominator_distance_min_bounds": [
+        0.13994609046347264,
+        0.14051638683783055
+      ]
+    }
+  },
+  {
+    "galaxy": "NGC7793",
+    "tolerance_dex": 0.05,
+    "anchor": "phangs_chabrier_stellar_mass",
+    "covariance": "exponential_1kpc",
+    "mass_msun": 170452535242.00735,
+    "offset_dex": -0.11,
+    "remainder_rank": 4,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 0.7213788184267921,
+      "curvature": 0.026135440654043184,
+      "bends": 0.0068627004951735075,
+      "remainder": 0.00790512502343843
+    },
+    "slope_in_shape": {
+      "lower": 0.8682375533496279,
+      "sample_min": 0.8692948051351508,
+      "sample_max": 0.952071335063462,
+      "upper": 0.9523700230097932,
+      "denominator_distance_min_bounds": [
+        0.872712392381677,
+        0.8730876729168997
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.03323395051736845,
+      "sample_min": 0.03340822462178461,
+      "sample_max": 0.035326967436960184,
+      "upper": 0.035438335296492596,
+      "denominator_distance_min_bounds": [
+        0.8727123923816769,
+        0.8730876729168996
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.00513081031474539,
+      "sample_min": 0.005251327206108283,
+      "sample_max": 0.061912960611774086,
+      "upper": 0.06256076456805336,
+      "denominator_distance_min_bounds": [
+        0.8727123923816769,
+        0.8730876729168996
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.012480808820264993,
+      "sample_min": 0.01271750759545506,
+      "sample_max": 0.09729697024306458,
+      "upper": 0.09825528274820768,
+      "denominator_distance_min_bounds": [
+        0.8727123923816769,
+        0.8730876729168996
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.4037891038537592,
+      "sample_min": 0.4129210984694033,
+      "sample_max": 0.6363297896851757,
+      "upper": 0.640435798465723,
+      "denominator_distance_min_bounds": [
+        0.10121573355138117,
+        0.10214739192129157
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.10701662508044729,
+      "sample_min": 0.10956548055451831,
+      "sample_max": 0.4736840083195841,
+      "upper": 0.4773678728810388,
+      "denominator_distance_min_bounds": [
+        0.19771740104911187,
+        0.19830056223095202
+      ]
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "cb1989",
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "diagonal",
+    "mass_msun": 24307464516.754322,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 560.431079110412,
+      "curvature": 1.702335119705586,
+      "bends": 9.29383406415091,
+      "remainder": 9.512132972054873
+    },
+    "slope_in_shape": {
+      "lower": 0.9645532955301629,
+      "sample_min": 0.9646980342231101,
+      "sample_max": 0.9775609507024305,
+      "upper": 0.9776374013365514,
+      "denominator_distance_min_bounds": [
+        24.07184086614141,
+        24.10268410916766
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.0022240342073972844,
+      "sample_min": 0.002231514265441353,
+      "sample_max": 0.0029371617637950495,
+      "upper": 0.0029524523685545835,
+      "denominator_distance_min_bounds": [
+        24.071840866141407,
+        24.102684109167665
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.009965845828986379,
+      "sample_min": 0.009999645715911215,
+      "sample_max": 0.015997941203249714,
+      "upper": 0.016061502756605988,
+      "denominator_distance_min_bounds": [
+        24.071840866141407,
+        24.102684109167665
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.02013835676846491,
+      "sample_min": 0.020207535032128174,
+      "sample_max": 0.03237165123013835,
+      "upper": 0.03250131528850277,
+      "denominator_distance_min_bounds": [
+        24.071840866141407,
+        24.10268410916766
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.4918857961794867,
+      "sample_min": 0.4927172795080864,
+      "sample_max": 0.4959327234644249,
+      "upper": 0.49649537588659826,
+      "denominator_distance_min_bounds": [
+        4.201309140099459,
+        4.204808872824436
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.44368611233074445,
+      "sample_min": 0.4444171572173346,
+      "sample_max": 0.4531742312696534,
+      "upper": 0.45398282478867413,
+      "denominator_distance_min_bounds": [
+        4.419931027263045,
+        4.423779777738035
+      ]
+    },
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 256
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "cb1989",
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "exponential_1kpc",
+    "mass_msun": 24307464516.754322,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 410.22336044303364,
+      "curvature": 3.072635414474684,
+      "bends": 16.672632044483613,
+      "remainder": 15.517856981294408
+    },
+    "slope_in_shape": {
+      "lower": 0.9205440143972212,
+      "sample_min": 0.9208435594864537,
+      "sample_max": 0.9480350200007098,
+      "upper": 0.9482020087312397,
+      "denominator_distance_min_bounds": [
+        21.08085118749683,
+        21.106550757603344
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.005201683727572311,
+      "sample_min": 0.005217743413401081,
+      "sample_max": 0.006897258432609214,
+      "upper": 0.006929795904804491,
+      "denominator_distance_min_bounds": [
+        21.08085118749683,
+        21.106550757603348
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.024186130862376042,
+      "sample_min": 0.02426530531306026,
+      "sample_max": 0.037425674201657766,
+      "upper": 0.03756788657936455,
+      "denominator_distance_min_bounds": [
+        21.08085118749683,
+        21.106550757603348
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.0465952744333183,
+      "sample_min": 0.04674723658588911,
+      "sample_max": 0.0722591820809371,
+      "upper": 0.07253003051529354,
+      "denominator_distance_min_bounds": [
+        21.08085118749683,
+        21.106550757603348
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.5156993761831766,
+      "sample_min": 0.5165268090549666,
+      "sample_max": 0.5200000121475384,
+      "upper": 0.5205563683616351,
+      "denominator_distance_min_bounds": [
+        5.496367696122211,
+        5.500918445568419
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.4647891006510781,
+      "sample_min": 0.4655334332470294,
+      "sample_max": 0.47280643190686406,
+      "upper": 0.473597825043343,
+      "denominator_distance_min_bounds": [
+        5.786980767023727,
+        5.7918734176977384
+      ]
+    },
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 256
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "cb1989",
+    "anchor": "zhang_photometry",
+    "covariance": "diagonal",
+    "mass_msun": 16083012718.292147,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 653.0543350609736,
+      "curvature": 1.9587655369835026,
+      "bends": 8.452328691328194,
+      "remainder": 8.727191366927752
+    },
+    "slope_in_shape": {
+      "lower": 0.9714095897808476,
+      "sample_min": 0.9715285693309811,
+      "sample_max": 0.9815394578287808,
+      "upper": 0.9816016969020236,
+      "denominator_distance_min_bounds": [
+        25.894354714392005,
+        25.92667777900233
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.001950689019308304,
+      "sample_min": 0.0019563653575317137,
+      "sample_max": 0.0029139944069473743,
+      "upper": 0.00292784688295562,
+      "denominator_distance_min_bounds": [
+        25.894354714392005,
+        25.926677779002326
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.008103406728983532,
+      "sample_min": 0.00813100445631949,
+      "sample_max": 0.012574265815469379,
+      "upper": 0.012625828782756709,
+      "denominator_distance_min_bounds": [
+        25.894354714392005,
+        25.926677779002326
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.016447476228031086,
+      "sample_min": 0.016504176813687422,
+      "sample_max": 0.025557436262071465,
+      "upper": 0.02566316082247939,
+      "denominator_distance_min_bounds": [
+        25.894354714392005,
+        25.926677779002326
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.48904565355071317,
+      "sample_min": 0.48997949846759786,
+      "sample_max": 0.4942940130956428,
+      "upper": 0.49492176721219844,
+      "denominator_distance_min_bounds": [
+        3.984015906566434,
+        3.9877447456724666
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.43198899412125824,
+      "sample_min": 0.43290028571293754,
+      "sample_max": 0.44404236740830677,
+      "upper": 0.44464402808880227,
+      "denominator_distance_min_bounds": [
+        4.238548072030319,
+        4.242505066766679
+      ]
+    },
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 256
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "cb1989",
+    "anchor": "zhang_photometry",
+    "covariance": "exponential_1kpc",
+    "mass_msun": 16083012718.292147,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 472.9218090380072,
+      "curvature": 3.3595184703799226,
+      "bends": 15.166416429996518,
+      "remainder": 14.234802340383862
+    },
+    "slope_in_shape": {
+      "lower": 0.9349614413772084,
+      "sample_min": 0.9352148151407617,
+      "sample_max": 0.956783075384541,
+      "upper": 0.9569221145574445,
+      "denominator_distance_min_bounds": [
+        22.460430890425563,
+        22.487386381675563
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.004556332442494232,
+      "sample_min": 0.004568913185749156,
+      "sample_max": 0.006643532578100732,
+      "upper": 0.006671855496609269,
+      "denominator_distance_min_bounds": [
+        22.460430890425563,
+        22.48738638167556
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.019919671709978156,
+      "sample_min": 0.019985631779715036,
+      "sample_max": 0.0299919713298464,
+      "upper": 0.0301107682668284,
+      "denominator_distance_min_bounds": [
+        22.460430890425563,
+        22.48738638167556
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.03852082769764226,
+      "sample_min": 0.038648011429709854,
+      "sample_max": 0.058141652281137615,
+      "upper": 0.058369496890744964,
+      "denominator_distance_min_bounds": [
+        22.460430890425563,
+        22.487386381675563
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.5129778361542212,
+      "sample_min": 0.5139089245054487,
+      "sample_max": 0.5185893951282871,
+      "upper": 0.5192110481410444,
+      "denominator_distance_min_bounds": [
+        5.211622030275065,
+        5.21647821295383
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.4545669008715447,
+      "sample_min": 0.45547261045359605,
+      "sample_max": 0.4655875633357446,
+      "upper": 0.46618684213274425,
+      "denominator_distance_min_bounds": [
+        5.53595072078257,
+        5.541015240121609
+      ]
+    },
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 256
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "circular",
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "diagonal",
+    "mass_msun": 24307464516.754322,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 19.887261997392073,
+      "curvature": 0.11562991988276516,
+      "bends": 0.2793851421758315,
+      "remainder": 0.159346639804518
+    },
+    "slope_in_shape": {
+      "lower": 0.9727611636136096,
+      "sample_min": 0.9728807402964122,
+      "sample_max": 0.9832777365424108,
+      "upper": 0.9833369722938242,
+      "denominator_distance_min_bounds": [
+        4.514979693962418,
+        4.52124138918231
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.0040078968116805756,
+      "sample_min": 0.004021504754392494,
+      "sample_max": 0.005656591745546039,
+      "upper": 0.00568644028804305,
+      "denominator_distance_min_bounds": [
+        4.514979693962417,
+        4.52124138918231
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.008048728483557487,
+      "sample_min": 0.008077698841276324,
+      "sample_max": 0.013667463323180693,
+      "upper": 0.013725014846275923,
+      "denominator_distance_min_bounds": [
+        4.514979693962417,
+        4.52124138918231
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.01265491260422095,
+      "sample_min": 0.012700758703196643,
+      "sample_max": 0.021462667958041668,
+      "upper": 0.02155338245950596,
+      "denominator_distance_min_bounds": [
+        4.514979693962418,
+        4.52124138918231
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.6329171141314225,
+      "sample_min": 0.6336836463504533,
+      "sample_max": 0.6387668787460177,
+      "upper": 0.6392867957397405,
+      "denominator_distance_min_bounds": [
+        0.6422293301730273,
+        0.6427554918153932
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.4810609197818282,
+      "sample_min": 0.4817455628048376,
+      "sample_max": 0.5039762689898417,
+      "upper": 0.5048383606645862,
+      "denominator_distance_min_bounds": [
+        0.7342930843399289,
+        0.7349397796458134
+      ]
+    },
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 256
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "circular",
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "exponential_1kpc",
+    "mass_msun": 24307464516.754322,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 12.513310904524108,
+      "curvature": 0.16792007178716092,
+      "bends": 0.4504824401157785,
+      "remainder": 0.23682789445336214
+    },
+    "slope_in_shape": {
+      "lower": 0.9357500671544872,
+      "sample_min": 0.936026647450291,
+      "sample_max": 0.9610545582825726,
+      "upper": 0.9611939063650016,
+      "denominator_distance_min_bounds": [
+        3.65115631304367,
+        3.6563015891581494
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.008709797670964676,
+      "sample_min": 0.008739402439954665,
+      "sample_max": 0.0125608372583248,
+      "upper": 0.012624809572000923,
+      "denominator_distance_min_bounds": [
+        3.65115631304367,
+        3.6563015891581494
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.019718003820457963,
+      "sample_min": 0.01978978812517083,
+      "sample_max": 0.03369720223321142,
+      "upper": 0.03383929990061535,
+      "denominator_distance_min_bounds": [
+        3.65115631304367,
+        3.6563015891581494
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.0300951566699248,
+      "sample_min": 0.030206039277472847,
+      "sample_max": 0.05141251529138421,
+      "upper": 0.05163018952227492,
+      "denominator_distance_min_bounds": [
+        3.65115631304367,
+        3.6563015891581494
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.6511248454441793,
+      "sample_min": 0.6519122840497081,
+      "sample_max": 0.6581754794448538,
+      "upper": 0.6587157487295315,
+      "denominator_distance_min_bounds": [
+        0.8040088557775019,
+        0.8046931298586126
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.5059862875452851,
+      "sample_min": 0.5067013089293918,
+      "sample_max": 0.5267381009464494,
+      "upper": 0.52760141651721,
+      "denominator_distance_min_bounds": [
+        0.910017712726377,
+        0.9108237647250154
+      ]
+    },
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 256
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "circular",
+    "anchor": "zhang_photometry",
+    "covariance": "diagonal",
+    "mass_msun": 16083012718.292147,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 23.76130884815897,
+      "curvature": 0.13121980486602713,
+      "bends": 0.2539681128092946,
+      "remainder": 0.14777493963525062
+    },
+    "slope_in_shape": {
+      "lower": 0.9779661675702488,
+      "sample_min": 0.9780622006795708,
+      "sample_max": 0.9863298993608405,
+      "upper": 0.9863763344750028,
+      "denominator_distance_min_bounds": [
+        4.922328919918067,
+        4.928921961795453
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.0034608022079640655,
+      "sample_min": 0.0034707231493626123,
+      "sample_max": 0.005401265222389222,
+      "upper": 0.005426472224628204,
+      "denominator_distance_min_bounds": [
+        4.922328919918068,
+        4.928921961795453
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.006410876132416548,
+      "sample_min": 0.006433896588218111,
+      "sample_max": 0.010453826971570298,
+      "upper": 0.01049889234978514,
+      "denominator_distance_min_bounds": [
+        4.922328919918068,
+        4.928921961795453
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.010162728040010298,
+      "sample_min": 0.010199377489796926,
+      "sample_max": 0.01653653409803999,
+      "upper": 0.01660802501489412,
+      "denominator_distance_min_bounds": [
+        4.922328919918068,
+        4.928921961795453
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.6270315870405195,
+      "sample_min": 0.6278952025517861,
+      "sample_max": 0.634645855551602,
+      "upper": 0.6352257838242493,
+      "denominator_distance_min_bounds": [
+        0.6099126245600993,
+        0.6104737318622123
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.4558690989387535,
+      "sample_min": 0.45675391279775707,
+      "sample_max": 0.4791902455871806,
+      "upper": 0.479754985078697,
+      "denominator_distance_min_bounds": [
+        0.7151260230150667,
+        0.7157632982522403
+      ]
+    },
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 256
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "circular",
+    "anchor": "zhang_photometry",
+    "covariance": "exponential_1kpc",
+    "mass_msun": 16083012718.292147,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 15.105184557281646,
+      "curvature": 0.18724950295066403,
+      "bends": 0.4095158958322279,
+      "remainder": 0.22031037935523537
+    },
+    "slope_in_shape": {
+      "lower": 0.9484608113159622,
+      "sample_min": 0.9486834305603894,
+      "sample_max": 0.9683077997688196,
+      "upper": 0.9684177121715587,
+      "denominator_distance_min_bounds": [
+        3.9848346956730745,
+        3.9902707095408667
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.007481740794438839,
+      "sample_min": 0.007503696077477423,
+      "sample_max": 0.011760233723482037,
+      "upper": 0.011814006182091313,
+      "denominator_distance_min_bounds": [
+        3.9848346956730745,
+        3.9902707095408667
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.015652342924507956,
+      "sample_min": 0.015709280492092616,
+      "sample_max": 0.02571970858441761,
+      "upper": 0.0258311189381935,
+      "denominator_distance_min_bounds": [
+        3.9848346956730745,
+        3.9902707095408667
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.024099822854147565,
+      "sample_min": 0.0241885041537029,
+      "sample_max": 0.03955633571612862,
+      "upper": 0.03972859263588022,
+      "denominator_distance_min_bounds": [
+        3.9848346956730745,
+        3.9902707095408667
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.6445188821512343,
+      "sample_min": 0.6454064708100555,
+      "sample_max": 0.6536748904247139,
+      "upper": 0.6542768221792823,
+      "denominator_distance_min_bounds": [
+        0.7638957852204876,
+        0.7646254435973673
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.48158669426531675,
+      "sample_min": 0.48249536174946256,
+      "sample_max": 0.5043368656509063,
+      "upper": 0.5049252144123019,
+      "denominator_distance_min_bounds": [
+        0.8835347855481284,
+        0.8843391090753561
+      ]
+    },
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 256
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "cb1989",
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "diagonal",
+    "mass_msun": 24307464516.754322,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 555.1693442068308,
+      "curvature": 1.2811040612308584,
+      "bends": 9.92378478110184,
+      "remainder": 11.059206250340804
+    },
+    "slope_in_shape": {
+      "lower": 0.9612896765667014,
+      "sample_min": 0.9614430104365231,
+      "sample_max": 0.975793532853302,
+      "upper": 0.97587451345764,
+      "denominator_distance_min_bounds": [
+        23.999128330226906,
+        24.02984476228476
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.0017483615093233206,
+      "sample_min": 0.0017544532813708667,
+      "sample_max": 0.002264369280176021,
+      "upper": 0.002276262972363836,
+      "denominator_distance_min_bounds": [
+        23.999128330226906,
+        24.02984476228476
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.010623433936458563,
+      "sample_min": 0.010658858166785837,
+      "sample_max": 0.017186023714076164,
+      "upper": 0.017252815224514818,
+      "denominator_distance_min_bounds": [
+        23.999128330226906,
+        24.02984476228476
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.02237694069476098,
+      "sample_min": 0.02245201386532727,
+      "sample_max": 0.03633837184229842,
+      "upper": 0.03647955890079016,
+      "denominator_distance_min_bounds": [
+        23.999128330226906,
+        24.02984476228476
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.47014313353304604,
+      "sample_min": 0.4709077998361141,
+      "sample_max": 0.47623997498138954,
+      "upper": 0.47676479933254945,
+      "denominator_distance_min_bounds": [
+        4.4500271412761965,
+        4.453450681171975
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.43791612856396744,
+      "sample_min": 0.43865351831043503,
+      "sample_max": 0.44573043457613887,
+      "upper": 0.4464785562290683,
+      "denominator_distance_min_bounds": [
+        4.609854134640615,
+        4.613589693268107
+      ]
+    },
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 512
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "cb1989",
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "exponential_1kpc",
+    "mass_msun": 24307464516.754322,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 408.69012147274844,
+      "curvature": 2.5581220680709365,
+      "bends": 17.759096095086726,
+      "remainder": 18.095985924520768
+    },
+    "slope_in_shape": {
+      "lower": 0.9137688697234209,
+      "sample_min": 0.914084280094475,
+      "sample_max": 0.9440582783343293,
+      "upper": 0.9442349573635564,
+      "denominator_distance_min_bounds": [
+        21.119251644300657,
+        21.144817936327257
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.004413093909615493,
+      "sample_min": 0.004426924872552349,
+      "sample_max": 0.005721545606632267,
+      "upper": 0.0057494964662832045,
+      "denominator_distance_min_bounds": [
+        21.119251644300657,
+        21.144817936327257
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.025557932998609086,
+      "sample_min": 0.02564014034989344,
+      "sample_max": 0.03972033997471699,
+      "upper": 0.03986764113140321,
+      "denominator_distance_min_bounds": [
+        21.119251644300657,
+        21.144817936327257
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.05135098654602458,
+      "sample_min": 0.05151479679311843,
+      "sample_max": 0.08019417429889282,
+      "upper": 0.08048525189552201,
+      "denominator_distance_min_bounds": [
+        21.119251644300657,
+        21.144817936327257
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.49236067786557736,
+      "sample_min": 0.4931349869095649,
+      "sample_max": 0.4992319502754288,
+      "upper": 0.49976196218806895,
+      "denominator_distance_min_bounds": [
+        5.8174515684141594,
+        5.821961928209633
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.4551619049061041,
+      "sample_min": 0.4559498040269843,
+      "sample_max": 0.4623174899586989,
+      "upper": 0.463061650092648,
+      "denominator_distance_min_bounds": [
+        6.049886962123993,
+        6.054715655142232
+      ]
+    },
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 512
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "cb1989",
+    "anchor": "zhang_photometry",
+    "covariance": "diagonal",
+    "mass_msun": 16083012718.292147,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 647.766913699709,
+      "curvature": 1.5165802585198311,
+      "bends": 9.07933965321444,
+      "remainder": 10.241362033995323
+    },
+    "slope_in_shape": {
+      "lower": 0.9687083523024255,
+      "sample_min": 0.9688346527266191,
+      "sample_max": 0.9800013401969996,
+      "upper": 0.9800675297133732,
+      "denominator_distance_min_bounds": [
+        25.825178267325605,
+        25.857381840500377
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.0015410990770398736,
+      "sample_min": 0.0015457823782547876,
+      "sample_max": 0.0022682781059364977,
+      "upper": 0.0022796473205996337,
+      "denominator_distance_min_bounds": [
+        25.8251782673256,
+        25.857381840500377
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.008677473033941563,
+      "sample_min": 0.008706424577811301,
+      "sample_max": 0.01357954334170709,
+      "upper": 0.01363383947360937,
+      "denominator_distance_min_bounds": [
+        25.8251782673256,
+        25.857381840500377
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.018391247702144203,
+      "sample_min": 0.01845287742474564,
+      "sample_max": 0.028897069167444393,
+      "upper": 0.02901254265228379,
+      "denominator_distance_min_bounds": [
+        25.8251782673256,
+        25.857381840500377
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.46633964170107073,
+      "sample_min": 0.4671934477491784,
+      "sample_max": 0.4739891103402501,
+      "upper": 0.4745723757290755,
+      "denominator_distance_min_bounds": [
+        4.2402865813932085,
+        4.243931449025574
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.4271702738968788,
+      "sample_min": 0.4280193071071395,
+      "sample_max": 0.4388322324178565,
+      "upper": 0.43940171567362785,
+      "denominator_distance_min_bounds": [
+        4.430028010511403,
+        4.433891404342312
+      ]
+    },
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 512
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "cb1989",
+    "anchor": "zhang_photometry",
+    "covariance": "exponential_1kpc",
+    "mass_msun": 16083012718.292147,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 471.61946137398166,
+      "curvature": 2.83742173938977,
+      "bends": 16.249786784132567,
+      "remainder": 16.772045355089112
+    },
+    "slope_in_shape": {
+      "lower": 0.9290704524272453,
+      "sample_min": 0.9293384080931102,
+      "sample_max": 0.9532193589222039,
+      "upper": 0.9533669105953072,
+      "denominator_distance_min_bounds": [
+        22.50045588174892,
+        22.527288235661945
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.0038776661633097686,
+      "sample_min": 0.0038883779521251783,
+      "sample_max": 0.005591213294487568,
+      "upper": 0.005615694639512673,
+      "denominator_distance_min_bounds": [
+        22.50045588174892,
+        22.527288235661945
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.02115144896051992,
+      "sample_min": 0.02122005734218262,
+      "sample_max": 0.03202062726127218,
+      "upper": 0.03214411682070497,
+      "denominator_distance_min_bounds": [
+        22.50045588174892,
+        22.527288235661945
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.04275476099971456,
+      "sample_min": 0.042892263125670904,
+      "sample_max": 0.0650703786124022,
+      "upper": 0.06531649594524477,
+      "denominator_distance_min_bounds": [
+        22.50045588174892,
+        22.527288235661945
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.48831062446824164,
+      "sample_min": 0.48917616842541495,
+      "sample_max": 0.4969610661821793,
+      "upper": 0.49755079221766907,
+      "denominator_distance_min_bounds": [
+        5.5441263404722045,
+        5.548933232830187
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.44525244277014664,
+      "sample_min": 0.44610422915195075,
+      "sample_max": 0.45693853913510013,
+      "upper": 0.4575119788020785,
+      "denominator_distance_min_bounds": [
+        5.805625457606402,
+        5.81064006803596
+      ]
+    },
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 512
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "circular",
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "diagonal",
+    "mass_msun": 24307464516.754322,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 19.589068042003195,
+      "curvature": 0.09709528402768526,
+      "bends": 0.2998976358650667,
+      "remainder": 0.20072189829436152
+    },
+    "slope_in_shape": {
+      "lower": 0.9702634745257276,
+      "sample_min": 0.9703907837951807,
+      "sample_max": 0.9820316612806914,
+      "upper": 0.982094581922232,
+      "denominator_distance_min_bounds": [
+        4.4867262390462015,
+        4.492970382741278
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.0034717613501288897,
+      "sample_min": 0.0034837857448872635,
+      "sample_max": 0.004809844376894928,
+      "upper": 0.004836221964023258,
+      "denominator_distance_min_bounds": [
+        4.4867262390462015,
+        4.492970382741278
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.008657933051115133,
+      "sample_min": 0.00868864603247329,
+      "sample_max": 0.014856138194089609,
+      "upper": 0.014917548845319241,
+      "denominator_distance_min_bounds": [
+        4.4867262390462015,
+        4.492970382741278
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.01443344416553008,
+      "sample_min": 0.014484552974421295,
+      "sample_max": 0.02479937182792428,
+      "upper": 0.02490128995408936,
+      "denominator_distance_min_bounds": [
+        4.4867262390462015,
+        4.492970382741278
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.5946902486070086,
+      "sample_min": 0.5954130010448992,
+      "sample_max": 0.6029687710943475,
+      "upper": 0.6034642761028083,
+      "denominator_distance_min_bounds": [
+        0.6879274340978871,
+        0.6884439735708547
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.4817799888656838,
+      "sample_min": 0.4824289510380514,
+      "sample_max": 0.5017403396065451,
+      "upper": 0.5025431931161375,
+      "denominator_distance_min_bounds": [
+        0.7621853875959506,
+        0.7628148277643944
+      ]
+    },
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 512
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "circular",
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "exponential_1kpc",
+    "mass_msun": 24307464516.754322,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 12.311246319056144,
+      "curvature": 0.14971522206827437,
+      "bends": 0.4833728133292628,
+      "remainder": 0.30963486838011395
+    },
+    "slope_in_shape": {
+      "lower": 0.928573512240736,
+      "sample_min": 0.9288724088665048,
+      "sample_max": 0.9573070368063423,
+      "upper": 0.9574576705078329,
+      "denominator_distance_min_bounds": [
+        3.6354744034146558,
+        3.640600118501591
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.0079262100921644,
+      "sample_min": 0.007953481148167728,
+      "sample_max": 0.011295878204571851,
+      "upper": 0.011354725310088055,
+      "denominator_distance_min_bounds": [
+        3.6354744034146558,
+        3.6406001185015904
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.02115964877245879,
+      "sample_min": 0.021235453270151392,
+      "sample_max": 0.03647004193253395,
+      "upper": 0.036620596992035244,
+      "denominator_distance_min_bounds": [
+        3.6354744034146558,
+        3.6406001185015904
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.034614955411929396,
+      "sample_min": 0.034739482045489864,
+      "sample_max": 0.05983171292892334,
+      "upper": 0.0600770489956872,
+      "denominator_distance_min_bounds": [
+        3.6354744034146558,
+        3.6406001185015904
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.6045554800578831,
+      "sample_min": 0.6053071101054545,
+      "sample_max": 0.6147953991917228,
+      "upper": 0.615318881464105,
+      "denominator_distance_min_bounds": [
+        0.8661781373923717,
+        0.8668553676686239
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.4951330033492803,
+      "sample_min": 0.49582837341459435,
+      "sample_max": 0.5127411367564166,
+      "upper": 0.5135458472539065,
+      "denominator_distance_min_bounds": [
+        0.9557479194541485,
+        0.9565413772711724
+      ]
+    },
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 512
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "circular",
+    "anchor": "zhang_photometry",
+    "covariance": "diagonal",
+    "mass_msun": 16083012718.292147,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 23.441409186211754,
+      "curvature": 0.11200562925757003,
+      "bends": 0.2743097999358323,
+      "remainder": 0.1877589996660975
+    },
+    "slope_in_shape": {
+      "lower": 0.9759933768002841,
+      "sample_min": 0.9760956540346649,
+      "sample_max": 0.9852793750973172,
+      "upper": 0.9853287999572024,
+      "denominator_distance_min_bounds": [
+        4.89398268194879,
+        4.900559520613055
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.0030083544975528912,
+      "sample_min": 0.0030169988682876465,
+      "sample_max": 0.004663892306015413,
+      "upper": 0.004686323553189045,
+      "denominator_distance_min_bounds": [
+        4.89398268194879,
+        4.900559520613055
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.006928338768718,
+      "sample_min": 0.006952763827795641,
+      "sample_max": 0.011422205953982344,
+      "upper": 0.011470370195749705,
+      "denominator_distance_min_bounds": [
+        4.89398268194879,
+        4.900559520613055
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.01166271807063976,
+      "sample_min": 0.01170362603439509,
+      "sample_max": 0.01924045365931969,
+      "upper": 0.0193209653877359,
+      "denominator_distance_min_bounds": [
+        4.89398268194879,
+        4.900559520613055
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.5879461332079096,
+      "sample_min": 0.5887560150081343,
+      "sample_max": 0.5983383198130603,
+      "upper": 0.5988893028139857,
+      "denominator_distance_min_bounds": [
+        0.656471733374232,
+        0.6570223645043609
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.45960881581460655,
+      "sample_min": 0.46044678393488686,
+      "sample_max": 0.4800700355721012,
+      "upper": 0.480612171978636,
+      "denominator_distance_min_bounds": [
+        0.7423211799539782,
+        0.7429474722698542
+      ]
+    },
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 512
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "circular",
+    "anchor": "zhang_photometry",
+    "covariance": "exponential_1kpc",
+    "mass_msun": 16083012718.292147,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 14.885304746781145,
+      "curvature": 0.16865040702337628,
+      "bends": 0.44213750380514955,
+      "remainder": 0.290767080351151
+    },
+    "slope_in_shape": {
+      "lower": 0.9426508639249187,
+      "sample_min": 0.9428920630103648,
+      "sample_max": 0.9651350374468273,
+      "upper": 0.9652541839981436,
+      "denominator_distance_min_bounds": [
+        3.9678487780900875,
+        3.973268143224268
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.00682773308143857,
+      "sample_min": 0.006847784720445209,
+      "sample_max": 0.010682961008251838,
+      "upper": 0.010732690070745206,
+      "denominator_distance_min_bounds": [
+        3.9678487780900875,
+        3.973268143224268
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.016881891524948418,
+      "sample_min": 0.016942110987782026,
+      "sample_max": 0.02800667841128613,
+      "upper": 0.028125099832705967,
+      "denominator_distance_min_bounds": [
+        3.9678487780900875,
+        3.973268143224268
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.027917358727045007,
+      "sample_min": 0.028017177832727492,
+      "sample_max": 0.046424975981383454,
+      "upper": 0.046620012418405424,
+      "denominator_distance_min_bounds": [
+        3.9678487780900875,
+        3.973268143224268
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.5967506696577838,
+      "sample_min": 0.5975918740332173,
+      "sample_max": 0.609557287801295,
+      "upper": 0.6101376868316204,
+      "denominator_distance_min_bounds": [
+        0.8272351785973309,
+        0.8279564731698922
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.4730856501146949,
+      "sample_min": 0.4739407175530418,
+      "sample_max": 0.4939264607588014,
+      "upper": 0.49449096992303254,
+      "denominator_distance_min_bounds": [
+        0.9289135801212469,
+        0.9297107159932285
+      ]
+    },
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 512
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "cb1989",
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "diagonal",
+    "mass_msun": 24307464516.754322,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 556.3470852822788,
+      "curvature": 1.4227330318199005,
+      "bends": 10.601834587696423,
+      "remainder": 11.17533080121305
+    },
+    "slope_in_shape": {
+      "lower": 0.9598106192421543,
+      "sample_min": 0.9599689083489075,
+      "sample_max": 0.9748515700675774,
+      "upper": 0.9749352365050598,
+      "denominator_distance_min_bounds": [
+        24.0430635727994,
+        24.07378208140566
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.0019181585688526203,
+      "sample_min": 0.0019247717858605828,
+      "sample_max": 0.0024834944289802265,
+      "upper": 0.0024963184135045565,
+      "denominator_distance_min_bounds": [
+        24.0430635727994,
+        24.07378208140566
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.011308891025172468,
+      "sample_min": 0.011346374882235602,
+      "sample_max": 0.01829331337375985,
+      "upper": 0.018363963824747424,
+      "denominator_distance_min_bounds": [
+        24.0430635727994,
+        24.07378208140566
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.02314639981284685,
+      "sample_min": 0.023223658146561976,
+      "sample_max": 0.03757618623043217,
+      "upper": 0.03772134937550772,
+      "denominator_distance_min_bounds": [
+        24.0430635727994,
+        24.07378208140566
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.4841139286717325,
+      "sample_min": 0.48487276452313194,
+      "sample_max": 0.4900201403575152,
+      "upper": 0.4905406759808293,
+      "denominator_distance_min_bounds": [
+        4.534789266368376,
+        4.538239991554254
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.4490057931460273,
+      "sample_min": 0.44972081827645827,
+      "sample_max": 0.45697762961856603,
+      "upper": 0.45772311875727556,
+      "denominator_distance_min_bounds": [
+        4.70721086555042,
+        4.710985154425342
+      ]
+    },
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 1024
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "cb1989",
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "exponential_1kpc",
+    "mass_msun": 24307464516.754322,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 409.25027991185596,
+      "curvature": 2.855767549026572,
+      "bends": 19.011515487548213,
+      "remainder": 18.012757344536325
+    },
+    "slope_in_shape": {
+      "lower": 0.9108825830009855,
+      "sample_min": 0.9112060830025962,
+      "sample_max": 0.9421196893416978,
+      "upper": 0.942301241601076,
+      "denominator_distance_min_bounds": [
+        21.16713407954936,
+        21.192694974754083
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.004872484364447957,
+      "sample_min": 0.0048876047370080165,
+      "sample_max": 0.0063584385644766955,
+      "upper": 0.006388872814725427,
+      "denominator_distance_min_bounds": [
+        21.16713407954936,
+        21.192694974754083
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.02724985449266185,
+      "sample_min": 0.027336681298715856,
+      "sample_max": 0.042329619329968704,
+      "upper": 0.042485027619541545,
+      "denominator_distance_min_bounds": [
+        21.16713407954936,
+        21.192694974754083
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.05282520128324791,
+      "sample_min": 0.05299270592129419,
+      "sample_max": 0.08243547843292712,
+      "upper": 0.08273256501546317,
+      "denominator_distance_min_bounds": [
+        21.16713407954936,
+        21.192694974754083
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.5106562626115778,
+      "sample_min": 0.5114225115053931,
+      "sample_max": 0.5172951822384749,
+      "upper": 0.5178194349145677,
+      "denominator_distance_min_bounds": [
+        5.913166859736781,
+        5.917700193247886
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.46948035984813036,
+      "sample_min": 0.470250561087752,
+      "sample_max": 0.4767175586049024,
+      "upper": 0.4774575394509585,
+      "denominator_distance_min_bounds": [
+        6.166359883924305,
+        6.1712253984597005
+      ]
+    },
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 1024
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "cb1989",
+    "anchor": "zhang_photometry",
+    "covariance": "diagonal",
+    "mass_msun": 16083012718.292147,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 648.9883683295863,
+      "curvature": 1.6632791969727847,
+      "bends": 9.711922695325336,
+      "remainder": 10.356937378206574
+    },
+    "slope_in_shape": {
+      "lower": 0.9674683059106646,
+      "sample_min": 0.9675988149694951,
+      "sample_max": 0.9792011763298636,
+      "upper": 0.9792695220391094,
+      "denominator_distance_min_bounds": [
+        25.866065250330873,
+        25.898272289866963
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.001685692477358569,
+      "sample_min": 0.0016907008940184637,
+      "sample_max": 0.002479839483250891,
+      "upper": 0.002492083484472771,
+      "denominator_distance_min_bounds": [
+        25.866065250330877,
+        25.898272289866963
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.009251169138961797,
+      "sample_min": 0.00928183295332985,
+      "sample_max": 0.01447983561748488,
+      "upper": 0.014537348847659963,
+      "denominator_distance_min_bounds": [
+        25.866065250330877,
+        25.898272289866963
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.019044650701347147,
+      "sample_min": 0.01910812277611789,
+      "sample_max": 0.029921345547253977,
+      "upper": 0.03004021135175546,
+      "denominator_distance_min_bounds": [
+        25.866065250330873,
+        25.898272289866963
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.48045204886311327,
+      "sample_min": 0.4812991671974841,
+      "sample_max": 0.4878452114685165,
+      "upper": 0.48842361829092706,
+      "denominator_distance_min_bounds": [
+        4.323271443274264,
+        4.326945740765439
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.4383415961325085,
+      "sample_min": 0.4391862435606152,
+      "sample_max": 0.4496884152764348,
+      "upper": 0.450253643684036,
+      "denominator_distance_min_bounds": [
+        4.525748920632551,
+        4.529649939265332
+      ]
+    },
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 1024
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "cb1989",
+    "anchor": "zhang_photometry",
+    "covariance": "exponential_1kpc",
+    "mass_msun": 16083012718.292147,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 472.2006148276776,
+      "curvature": 3.137840723383918,
+      "bends": 17.41862265890307,
+      "remainder": 16.706853269029583
+    },
+    "slope_in_shape": {
+      "lower": 0.9265825896440495,
+      "sample_min": 0.9268577923796496,
+      "sample_max": 0.9515423116924624,
+      "upper": 0.9516941295021544,
+      "denominator_distance_min_bounds": [
+        22.54447856443665,
+        22.57130770422915
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.004272838448729313,
+      "sample_min": 0.0042846661317401105,
+      "sample_max": 0.0061591027931548374,
+      "upper": 0.006185679743842547,
+      "denominator_distance_min_bounds": [
+        22.544478564436652,
+        22.57130770422915
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.022588466854171627,
+      "sample_min": 0.022661012286820548,
+      "sample_max": 0.034190099794378204,
+      "upper": 0.0343206010161644,
+      "denominator_distance_min_bounds": [
+        22.544478564436652,
+        22.57130770422915
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.04403228243800375,
+      "sample_min": 0.0441730221757975,
+      "sample_max": 0.06698310482719558,
+      "upper": 0.06723466546219989,
+      "denominator_distance_min_bounds": [
+        22.544478564436652,
+        22.57130770422915
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.5067931761806554,
+      "sample_min": 0.5076496588589905,
+      "sample_max": 0.5151307758259044,
+      "upper": 0.515714064986893,
+      "denominator_distance_min_bounds": [
+        5.638043269257735,
+        5.642875479068504
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.4595299048745471,
+      "sample_min": 0.4603753874095335,
+      "sample_max": 0.47090968715240117,
+      "upper": 0.4714782826537866,
+      "denominator_distance_min_bounds": [
+        5.920470552460001,
+        5.925519989067071
+      ]
+    },
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 1024
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "circular",
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "diagonal",
+    "mass_msun": 24307464516.754322,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 19.491073410857545,
+      "curvature": 0.10967751919012138,
+      "bends": 0.31897542622155384,
+      "remainder": 0.2069693740702455
+    },
+    "slope_in_shape": {
+      "lower": 0.968284004908286,
+      "sample_min": 0.9684189432782169,
+      "sample_max": 0.9808465393918414,
+      "upper": 0.9809131815427619,
+      "denominator_distance_min_bounds": [
+        4.480039297770267,
+        4.486278605965023
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.003892009744999,
+      "sample_min": 0.0039053805456597443,
+      "sample_max": 0.0054493554560369716,
+      "upper": 0.005478626516083582,
+      "denominator_distance_min_bounds": [
+        4.480039297770267,
+        4.486278605965023
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.009224056900478873,
+      "sample_min": 0.009256637952332615,
+      "sample_max": 0.01584837523730846,
+      "upper": 0.01591360234980878,
+      "denominator_distance_min_bounds": [
+        4.480039297770267,
+        4.486278605965023
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.015194563621659989,
+      "sample_min": 0.01524808006249888,
+      "sample_max": 0.026131701265746144,
+      "upper": 0.02623850780919862,
+      "denominator_distance_min_bounds": [
+        4.480039297770267,
+        4.486278605965023
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.602160123403692,
+      "sample_min": 0.6028665516970393,
+      "sample_max": 0.6101949770146972,
+      "upper": 0.6106782583250534,
+      "denominator_distance_min_bounds": [
+        0.7053550761240934,
+        0.7058763147322031
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.48170310222759616,
+      "sample_min": 0.48233125788654163,
+      "sample_max": 0.501831695402928,
+      "upper": 0.502622579972334,
+      "denominator_distance_min_bounds": [
+        0.7861757305674656,
+        0.786814456185752
+      ]
+    },
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 1024
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "circular",
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "exponential_1kpc",
+    "mass_msun": 24307464516.754322,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 12.16985022141359,
+      "curvature": 0.17081961222852401,
+      "bends": 0.5142830686329829,
+      "remainder": 0.31157084334333307
+    },
+    "slope_in_shape": {
+      "lower": 0.9239859487260563,
+      "sample_min": 0.9243024549637474,
+      "sample_max": 0.9545882001465796,
+      "upper": 0.9547477495452283,
+      "denominator_distance_min_bounds": [
+        3.6234525390437105,
+        3.6285704823826186
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.009005158682883378,
+      "sample_min": 0.009035902906123371,
+      "sample_max": 0.012973782262411486,
+      "upper": 0.013039990645472522,
+      "denominator_distance_min_bounds": [
+        3.6234525390437105,
+        3.6285704823826186
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.022623335963457034,
+      "sample_min": 0.02270407956864909,
+      "sample_max": 0.03905989755299888,
+      "upper": 0.03922044565798841,
+      "denominator_distance_min_bounds": [
+        3.6234525390437105,
+        3.6285704823826186
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.03624573113034878,
+      "sample_min": 0.03637589694729689,
+      "sample_max": 0.06272376277384109,
+      "upper": 0.06298023746348004,
+      "denominator_distance_min_bounds": [
+        3.6234525390437105,
+        3.6285704823826186
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.6177810740886264,
+      "sample_min": 0.6185202435787858,
+      "sample_max": 0.6276998490644057,
+      "upper": 0.6282156925118614,
+      "denominator_distance_min_bounds": [
+        0.8842023570625483,
+        0.88488885992109
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.4979747535304815,
+      "sample_min": 0.4986484956762582,
+      "sample_max": 0.5159995285751019,
+      "upper": 0.5167980117468645,
+      "denominator_distance_min_bounds": [
+        0.9830775031641275,
+        0.9838853911181269
+      ]
+    },
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 1024
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "circular",
+    "anchor": "zhang_photometry",
+    "covariance": "diagonal",
+    "mass_msun": 16083012718.292147,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 23.33684694176537,
+      "curvature": 0.12495810116008943,
+      "bends": 0.29209676036082427,
+      "remainder": 0.19382296251722392
+    },
+    "slope_in_shape": {
+      "lower": 0.9743828150397658,
+      "sample_min": 0.974491195718499,
+      "sample_max": 0.9842987770974703,
+      "upper": 0.9843511904701273,
+      "denominator_distance_min_bounds": [
+        4.887069105219959,
+        4.8936412583886355
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.003360466462214718,
+      "sample_min": 0.003370186777872267,
+      "sample_max": 0.005217952953030641,
+      "upper": 0.005242701716896859,
+      "denominator_distance_min_bounds": [
+        4.88706910521996,
+        4.8936412583886355
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.0073884347017417334,
+      "sample_min": 0.0074143524660672845,
+      "sample_max": 0.01219726563660561,
+      "upper": 0.012248443351835763,
+      "denominator_distance_min_bounds": [
+        4.88706910521996,
+        4.8936412583886355
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.012288193357854398,
+      "sample_min": 0.012331036124657432,
+      "sample_max": 0.020290851328470427,
+      "upper": 0.02037524926761293,
+      "denominator_distance_min_bounds": [
+        4.88706910521996,
+        4.8936412583886355
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.5954648571747976,
+      "sample_min": 0.5962564972203488,
+      "sample_max": 0.6055475587803,
+      "upper": 0.6060851298256977,
+      "denominator_distance_min_bounds": [
+        0.6735066477406407,
+        0.6740624678375756
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.460216934949447,
+      "sample_min": 0.46104065037140163,
+      "sample_max": 0.4798497121888396,
+      "upper": 0.4803804883313976,
+      "denominator_distance_min_bounds": [
+        0.7659267536824799,
+        0.7665616682772834
+      ]
+    },
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 1024
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "circular",
+    "anchor": "zhang_photometry",
+    "covariance": "exponential_1kpc",
+    "mass_msun": 16083012718.292147,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 14.734109216923821,
+      "curvature": 0.19018738633207144,
+      "bends": 0.47096001256348463,
+      "remainder": 0.2929738718823665
+    },
+    "slope_in_shape": {
+      "lower": 0.9389269267937128,
+      "sample_min": 0.9391823525587621,
+      "sample_max": 0.9628929943398898,
+      "upper": 0.9630193245358691,
+      "denominator_distance_min_bounds": [
+        3.9554252244584927,
+        3.9608370943150066
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.007729317959524629,
+      "sample_min": 0.00775215759078043,
+      "sample_max": 0.012122934226467567,
+      "upper": 0.012178580385490734,
+      "denominator_distance_min_bounds": [
+        3.9554252244584927,
+        3.9608370943150066
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.018063950774683944,
+      "sample_min": 0.01812810289304075,
+      "sample_max": 0.03001995750461964,
+      "upper": 0.030146280276559894,
+      "denominator_distance_min_bounds": [
+        3.9554252244584927,
+        3.9608370943150066
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.029250495888932478,
+      "sample_min": 0.02935484806932968,
+      "sample_max": 0.04869471321477022,
+      "upper": 0.04889864616183927,
+      "denominator_distance_min_bounds": [
+        3.9554252244584927,
+        3.9608370943150066
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.6100256731715256,
+      "sample_min": 0.6108524480446851,
+      "sample_max": 0.6224211844702581,
+      "upper": 0.6229927275201036,
+      "denominator_distance_min_bounds": [
+        0.8449059380315671,
+        0.8456368668552299
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.47633141957870784,
+      "sample_min": 0.4771764848609247,
+      "sample_max": 0.49649006323421574,
+      "upper": 0.49704679484329084,
+      "denominator_distance_min_bounds": [
+        0.9559707549262795,
+        0.9567810189472062
+      ]
+    },
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 1024
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "cb1989",
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "diagonal",
+    "mass_msun": 24307464516.754322,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 557.0501351266245,
+      "curvature": 1.2944953323092527,
+      "bends": 9.819859192519981,
+      "remainder": 10.992868596301047
+    },
+    "slope_in_shape": {
+      "lower": 0.961676715157156,
+      "sample_min": 0.9618286415491365,
+      "sample_max": 0.97600669522098,
+      "upper": 0.9760869894838852,
+      "denominator_distance_min_bounds": [
+        24.0349614388444,
+        24.065688401700765
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.0017596704709611827,
+      "sample_min": 0.0017657882234670972,
+      "sample_max": 0.0022786009344709303,
+      "upper": 0.002290537546140047,
+      "denominator_distance_min_bounds": [
+        24.034961438844398,
+        24.065688401700765
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.010493843386504846,
+      "sample_min": 0.010528859748402305,
+      "sample_max": 0.016955425071745692,
+      "upper": 0.0170213780152322,
+      "denominator_distance_min_bounds": [
+        24.0349614388444,
+        24.065688401700765
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.022153156496044508,
+      "sample_min": 0.022227516555552933,
+      "sample_max": 0.035936222673212864,
+      "upper": 0.03607594283644834,
+      "denominator_distance_min_bounds": [
+        24.0349614388444,
+        24.065688401700765
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.4689784742776324,
+      "sample_min": 0.46974548220113915,
+      "sample_max": 0.47521295298297117,
+      "upper": 0.4757393499110988,
+      "denominator_distance_min_bounds": [
+        4.43162632342824,
+        4.435047159136856
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.4363300345840256,
+      "sample_min": 0.43707439022396827,
+      "sample_max": 0.44419234106042343,
+      "upper": 0.4449424760691606,
+      "denominator_distance_min_bounds": [
+        4.593519368097606,
+        4.597254010057666
+      ]
+    },
+    "height_kpc": 0.2,
+    "box_kpc": 128,
+    "mesh": 1024
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "cb1989",
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "exponential_1kpc",
+    "mass_msun": 24307464516.754322,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 409.85474779186745,
+      "curvature": 2.5715702410413015,
+      "bends": 17.57010062545389,
+      "remainder": 17.993167134394724
+    },
+    "slope_in_shape": {
+      "lower": 0.9145625899734412,
+      "sample_min": 0.9148756149467026,
+      "sample_max": 0.9445284777745476,
+      "upper": 0.9447038555181659,
+      "denominator_distance_min_bounds": [
+        21.140187210773018,
+        21.165764474564988
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.004425917210365268,
+      "sample_min": 0.004439772551278574,
+      "sample_max": 0.0057402455829205935,
+      "upper": 0.005768248159084045,
+      "denominator_distance_min_bounds": [
+        21.140187210773018,
+        21.165764474564988
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.025258648826482717,
+      "sample_min": 0.02534000084903136,
+      "sample_max": 0.03921988631579914,
+      "upper": 0.03936557955241177,
+      "denominator_distance_min_bounds": [
+        21.140187210773018,
+        21.16576447456499
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.05086927019557743,
+      "sample_min": 0.051031749674173836,
+      "sample_max": 0.07938413947037687,
+      "upper": 0.07967275558664513,
+      "denominator_distance_min_bounds": [
+        21.140187210773018,
+        21.165764474564988
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.4910614244471656,
+      "sample_min": 0.4918388668176207,
+      "sample_max": 0.49809423800177904,
+      "upper": 0.4986264317023764,
+      "denominator_distance_min_bounds": [
+        5.793340709579252,
+        5.797851152428434
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.45351982759536086,
+      "sample_min": 0.45431027123778717,
+      "sample_max": 0.4607362072717832,
+      "upper": 0.4614829138067932,
+      "denominator_distance_min_bounds": [
+        6.027737974896249,
+        6.032567726631266
+      ]
+    },
+    "height_kpc": 0.2,
+    "box_kpc": 128,
+    "mesh": 1024
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "cb1989",
+    "anchor": "zhang_photometry",
+    "covariance": "diagonal",
+    "mass_msun": 16083012718.292147,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 649.6692756962057,
+      "curvature": 1.5294433763607491,
+      "bends": 8.981281518288098,
+      "remainder": 10.17888642169373
+    },
+    "slope_in_shape": {
+      "lower": 0.9690113340016153,
+      "sample_min": 0.9691365152052421,
+      "sample_max": 0.980174981336927,
+      "upper": 0.9802406239360003,
+      "denominator_distance_min_bounds": [
+        25.85907748036832,
+        25.89128979044011
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.001549770111955369,
+      "sample_min": 0.0015544720166565157,
+      "sample_max": 0.002281529201733578,
+      "upper": 0.0022929365779480277,
+      "denominator_distance_min_bounds": [
+        25.85907748036832,
+        25.89128979044011
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.008571613137262438,
+      "sample_min": 0.008600239247821244,
+      "sample_max": 0.01339772126884622,
+      "upper": 0.013451351334209568,
+      "denominator_distance_min_bounds": [
+        25.85907748036832,
+        25.89128979044011
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.01820948291839093,
+      "sample_min": 0.0182705466464164,
+      "sample_max": 0.028581955593024264,
+      "upper": 0.02869626833709073,
+      "denominator_distance_min_bounds": [
+        25.85907748036832,
+        25.89128979044011
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.4651059653318133,
+      "sample_min": 0.4659623593455402,
+      "sample_max": 0.47292244703792813,
+      "upper": 0.4735074358197271,
+      "denominator_distance_min_bounds": [
+        4.222277069266109,
+        4.2259186208965644
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.4254746548178138,
+      "sample_min": 0.42632536291906215,
+      "sample_max": 0.4373147894225373,
+      "upper": 0.4378853516157643,
+      "denominator_distance_min_bounds": [
+        4.414141861297599,
+        4.418002549051904
+      ]
+    },
+    "height_kpc": 0.2,
+    "box_kpc": 128,
+    "mesh": 1024
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "cb1989",
+    "anchor": "zhang_photometry",
+    "covariance": "exponential_1kpc",
+    "mass_msun": 16083012718.292147,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 472.78241874547695,
+      "curvature": 2.8493255820341674,
+      "bends": 16.071366595261697,
+      "remainder": 16.67561535509687
+    },
+    "slope_in_shape": {
+      "lower": 0.9297147792817847,
+      "sample_min": 0.9299807295379694,
+      "sample_max": 0.9536106559400127,
+      "upper": 0.9537571540797014,
+      "denominator_distance_min_bounds": [
+        22.520414306773482,
+        22.547255404546906
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.0038866755701956403,
+      "sample_min": 0.0038974200517514416,
+      "sample_max": 0.005604730164253142,
+      "upper": 0.005629242790187417,
+      "denominator_distance_min_bounds": [
+        22.520414306773482,
+        22.547255404546906
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.020901789432434124,
+      "sample_min": 0.020969693363246545,
+      "sample_max": 0.03161298017509374,
+      "upper": 0.031735126368232856,
+      "denominator_distance_min_bounds": [
+        22.520414306773482,
+        22.547255404546906
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.04235550996725174,
+      "sample_min": 0.0424919240082359,
+      "sample_max": 0.06441454029777736,
+      "upper": 0.06465860286610413,
+      "denominator_distance_min_bounds": [
+        22.520414306773482,
+        22.547255404546906
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.48692710523052485,
+      "sample_min": 0.4877961299792466,
+      "sample_max": 0.4957750478449328,
+      "upper": 0.49636716629275646,
+      "denominator_distance_min_bounds": [
+        5.5205634502961844,
+        5.525369925647208
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.44352091493943346,
+      "sample_min": 0.44437523056940686,
+      "sample_max": 0.455399999450167,
+      "upper": 0.455975345521678,
+      "denominator_distance_min_bounds": [
+        5.78401334496392,
+        5.789027505273164
+      ]
+    },
+    "height_kpc": 0.2,
+    "box_kpc": 128,
+    "mesh": 1024
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "circular",
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "diagonal",
+    "mass_msun": 24307464516.754322,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 19.679353318310323,
+      "curvature": 0.0980914067176264,
+      "bends": 0.29686814546732454,
+      "remainder": 0.2002386833634144
+    },
+    "slope_in_shape": {
+      "lower": 0.9705168746369762,
+      "sample_min": 0.9706430875194827,
+      "sample_max": 0.9821553134664572,
+      "upper": 0.9822177606251623,
+      "denominator_distance_min_bounds": [
+        4.4964808503759475,
+        4.502727124072553
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.003490890980700025,
+      "sample_min": 0.0035029536640303074,
+      "sample_max": 0.004838154198234657,
+      "upper": 0.00486460134324422,
+      "denominator_distance_min_bounds": [
+        4.496480850375947,
+        4.502727124072553
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.008547537400855268,
+      "sample_min": 0.008577866466121804,
+      "sample_max": 0.014642402554685562,
+      "upper": 0.01470294625652736,
+      "denominator_distance_min_bounds": [
+        4.496480850375947,
+        4.502727124072553
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.01429113692120175,
+      "sample_min": 0.014341732869512474,
+      "sample_max": 0.024518758282282636,
+      "upper": 0.02461950291708179,
+      "denominator_distance_min_bounds": [
+        4.4964808503759475,
+        4.502727124072553
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.5927646933057803,
+      "sample_min": 0.593490160930151,
+      "sample_max": 0.6012628417999988,
+      "upper": 0.6017601313537801,
+      "denominator_distance_min_bounds": [
+        0.6854781212698445,
+        0.685994163612691
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.47886231567513865,
+      "sample_min": 0.4795148844329128,
+      "sample_max": 0.49877188428459523,
+      "upper": 0.4995761626019129,
+      "denominator_distance_min_bounds": [
+        0.7606178075576836,
+        0.761247241984739
+      ]
+    },
+    "height_kpc": 0.2,
+    "box_kpc": 128,
+    "mesh": 1024
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "circular",
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "exponential_1kpc",
+    "mass_msun": 24307464516.754322,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 12.374264730675637,
+      "curvature": 0.15104642324661807,
+      "bends": 0.47847880804145876,
+      "remainder": 0.3094761474733325
+    },
+    "slope_in_shape": {
+      "lower": 0.9291723483977063,
+      "sample_min": 0.9294687441051146,
+      "sample_max": 0.957599801895145,
+      "upper": 0.9577493260703464,
+      "denominator_distance_min_bounds": [
+        3.6436069499886545,
+        3.6487348642285653
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.007960189150919564,
+      "sample_min": 0.007987518406628527,
+      "sample_max": 0.011345557281360847,
+      "upper": 0.01140449527453323,
+      "denominator_distance_min_bounds": [
+        3.6436069499886545,
+        3.6487348642285653
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.020886333596145824,
+      "sample_min": 0.02096118025975295,
+      "sample_max": 0.03594000180784273,
+      "upper": 0.03608843257733987,
+      "denominator_distance_min_bounds": [
+        3.6436069499886545,
+        3.6487348642285653
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.034289327010893975,
+      "sample_min": 0.034412679698226534,
+      "sample_max": 0.05918569861352453,
+      "upper": 0.05942840103981836,
+      "denominator_distance_min_bounds": [
+        3.6436069499886545,
+        3.6487348642285653
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.6021760233934864,
+      "sample_min": 0.602930807634707,
+      "sample_max": 0.6126838379834744,
+      "upper": 0.6132094901117218,
+      "denominator_distance_min_bounds": [
+        0.8633852080869422,
+        0.8640620637764793
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.4920062900133768,
+      "sample_min": 0.49270702032640473,
+      "sample_max": 0.5095613476868337,
+      "upper": 0.5103674915928674,
+      "denominator_distance_min_bounds": [
+        0.9538970038229514,
+        0.9546904642251315
+      ]
+    },
+    "height_kpc": 0.2,
+    "box_kpc": 128,
+    "mesh": 1024
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "circular",
+    "anchor": "zhang_photometry",
+    "covariance": "diagonal",
+    "mass_msun": 16083012718.292147,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 23.535181443099244,
+      "curvature": 0.1129678904568695,
+      "bends": 0.2714546584918609,
+      "remainder": 0.18731335046486564
+    },
+    "slope_in_shape": {
+      "lower": 0.9761818719451029,
+      "sample_min": 0.9762833260142585,
+      "sample_max": 0.9853766556113581,
+      "upper": 0.9854257337209956,
+      "denominator_distance_min_bounds": [
+        4.90330089830467,
+        4.909879564970289
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.0030231474578654763,
+      "sample_min": 0.003031834977296266,
+      "sample_max": 0.004686119293139536,
+      "upper": 0.0047085977880073114,
+      "denominator_distance_min_bounds": [
+        4.90330089830467,
+        4.909879564970289
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.006840784363184407,
+      "sample_min": 0.006864914813069359,
+      "sample_max": 0.011260446727178483,
+      "upper": 0.011307958231467012,
+      "denominator_distance_min_bounds": [
+        4.90330089830467,
+        4.909879564970289
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.011550991505131003,
+      "sample_min": 0.011591509411345584,
+      "sample_max": 0.019030554692602012,
+      "upper": 0.019110191107941637,
+      "denominator_distance_min_bounds": [
+        4.90330089830467,
+        4.909879564970289
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.585909999301116,
+      "sample_min": 0.5867228988618143,
+      "sample_max": 0.5965659978060671,
+      "upper": 0.5971189447454751,
+      "denominator_distance_min_bounds": [
+        0.6540880093243937,
+        0.6546380428463594
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.4565367173524524,
+      "sample_min": 0.4573751042982953,
+      "sample_max": 0.4772091588070837,
+      "upper": 0.47775167266306434,
+      "denominator_distance_min_bounds": [
+        0.7408235520169992,
+        0.741449366055505
+      ]
+    },
+    "height_kpc": 0.2,
+    "box_kpc": 128,
+    "mesh": 1024
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "circular",
+    "anchor": "zhang_photometry",
+    "covariance": "exponential_1kpc",
+    "mass_msun": 16083012718.292147,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 14.95136561968649,
+      "curvature": 0.1699239056841692,
+      "bends": 0.437524655866541,
+      "remainder": 0.2906441998879297
+    },
+    "slope_in_shape": {
+      "lower": 0.943096758053,
+      "sample_min": 0.943336059829769,
+      "sample_max": 0.9653637262297282,
+      "upper": 0.9654820573085693,
+      "denominator_distance_min_bounds": [
+        3.975716673393344,
+        3.9811378249346165
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.006853910833414123,
+      "sample_min": 0.006874035725448422,
+      "sample_max": 0.010721117504338754,
+      "upper": 0.010770904050643675,
+      "denominator_distance_min_bounds": [
+        3.975716673393344,
+        3.9811378249346165
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.01666564057685118,
+      "sample_min": 0.01672512397442935,
+      "sample_max": 0.027605022540554584,
+      "upper": 0.027721828312287672,
+      "denominator_distance_min_bounds": [
+        3.975716673393344,
+        3.9811378249346165
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.027663309167795042,
+      "sample_min": 0.02776223804482336,
+      "sample_max": 0.04594282266589221,
+      "upper": 0.046135877510731754,
+      "denominator_distance_min_bounds": [
+        3.975716673393344,
+        3.9811378249346165
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.594239112585894,
+      "sample_min": 0.5950838001679626,
+      "sample_max": 0.6073663897970696,
+      "upper": 0.6079491657660692,
+      "denominator_distance_min_bounds": [
+        0.8245280920759648,
+        0.8252489082042364
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.4698030666855154,
+      "sample_min": 0.47065877867053896,
+      "sample_max": 0.4908854643196575,
+      "upper": 0.4914505875398726,
+      "denominator_distance_min_bounds": [
+        0.9271455589377029,
+        0.9279422319966386
+      ]
+    },
+    "height_kpc": 0.2,
+    "box_kpc": 128,
+    "mesh": 1024
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "cb1989",
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "diagonal",
+    "mass_msun": 24307464516.754322,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 397.4841821918746,
+      "curvature": 1.4500736433139374,
+      "bends": 4.838810310546245,
+      "remainder": 4.692762272915285
+    },
+    "slope_in_shape": {
+      "lower": 0.9729842604930888,
+      "sample_min": 0.9731148961241379,
+      "sample_max": 0.9842757398926086,
+      "upper": 0.9843364351918135,
+      "denominator_distance_min_bounds": [
+        20.179535028135476,
+        20.21053755887384
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.0025444459738173534,
+      "sample_min": 0.0025541303959962635,
+      "sample_max": 0.003550048847238475,
+      "upper": 0.0035723938790257832,
+      "denominator_distance_min_bounds": [
+        20.179535028135476,
+        20.21053755887384
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.006690405306675108,
+      "sample_min": 0.006715974270700908,
+      "sample_max": 0.011846303837164047,
+      "upper": 0.011900891482657598,
+      "denominator_distance_min_bounds": [
+        20.179535028135476,
+        20.21053755887384
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.013118945998696948,
+      "sample_min": 0.013170129711395038,
+      "sample_max": 0.023335055028623614,
+      "upper": 0.023444164710936376,
+      "denominator_distance_min_bounds": [
+        20.179535028135476,
+        20.21053755887384
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.5049482635848934,
+      "sample_min": 0.5058526705038988,
+      "sample_max": 0.5111614496165822,
+      "upper": 0.5117947748927454,
+      "denominator_distance_min_bounds": [
+        2.998189092679984,
+        3.000901695174225
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.42556136442687403,
+      "sample_min": 0.4263040063543667,
+      "sample_max": 0.44062704358006455,
+      "upper": 0.4415372106738774,
+      "denominator_distance_min_bounds": [
+        3.2548612432826056,
+        3.258041947209772
+      ]
+    },
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 256
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "cb1989",
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "exponential_1kpc",
+    "mass_msun": 24307464516.754322,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 284.8420007316199,
+      "curvature": 2.480043301953348,
+      "bends": 8.728075739892361,
+      "remainder": 7.324124139117703
+    },
+    "slope_in_shape": {
+      "lower": 0.9386349860664293,
+      "sample_min": 0.9389129316254565,
+      "sample_max": 0.963368441643727,
+      "upper": 0.9635044245122663,
+      "denominator_distance_min_bounds": [
+        17.391997626194733,
+        17.417641743720168
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.005777165176080079,
+      "sample_min": 0.005797656481509008,
+      "sample_max": 0.008174864385217775,
+      "upper": 0.008220146793022787,
+      "denominator_distance_min_bounds": [
+        17.391997626194733,
+        17.417641743720168
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.016795480930629287,
+      "sample_min": 0.016857713956971,
+      "sample_max": 0.028769995855044764,
+      "upper": 0.028897166648383106,
+      "denominator_distance_min_bounds": [
+        17.391997626194733,
+        17.417641743720168
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.030717546410342467,
+      "sample_min": 0.03083390187476393,
+      "sample_max": 0.052912203989325717,
+      "upper": 0.05314862721443767,
+      "denominator_distance_min_bounds": [
+        17.391997626194733,
+        17.417641743720168
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.5410386812602951,
+      "sample_min": 0.5419529199121288,
+      "sample_max": 0.5477929620697078,
+      "upper": 0.5484331106120612,
+      "denominator_distance_min_bounds": [
+        3.890996337126395,
+        3.8945567092953777
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.45837955179609563,
+      "sample_min": 0.45914643795572574,
+      "sample_max": 0.47096704131629175,
+      "upper": 0.4718650778437535,
+      "denominator_distance_min_bounds": [
+        4.218821418077529,
+        4.222828700815062
+      ]
+    },
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 256
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "cb1989",
+    "anchor": "zhang_photometry",
+    "covariance": "diagonal",
+    "mass_msun": 16083012718.292147,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 479.09088002013607,
+      "curvature": 1.6671524122020305,
+      "bends": 4.428997980963503,
+      "remainder": 4.341685513339411
+    },
+    "slope_in_shape": {
+      "lower": 0.9785744139996819,
+      "sample_min": 0.978677786272973,
+      "sample_max": 0.9872153672856427,
+      "upper": 0.9872632462863198,
+      "denominator_distance_min_bounds": [
+        22.09276445243658,
+        22.12529583817222
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.002159851292718663,
+      "sample_min": 0.0021669230622807082,
+      "sample_max": 0.0034056274084886652,
+      "upper": 0.0034243663009638123,
+      "denominator_distance_min_bounds": [
+        22.092764452436583,
+        22.12529583817222
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.005367823419986067,
+      "sample_min": 0.005388181823653308,
+      "sample_max": 0.009047473287812632,
+      "upper": 0.009089860427053016,
+      "denominator_distance_min_bounds": [
+        22.092764452436583,
+        22.12529583817222
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.010576793673221447,
+      "sample_min": 0.010617709652076588,
+      "sample_max": 0.017916586318538374,
+      "upper": 0.018001764809880794,
+      "denominator_distance_min_bounds": [
+        22.09276445243658,
+        22.12529583817222
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.5015013721243361,
+      "sample_min": 0.5025124885782737,
+      "sample_max": 0.5093157914307295,
+      "upper": 0.5100140496907374,
+      "denominator_distance_min_bounds": [
+        2.8553978888562805,
+        2.858287411781982
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.41174298765568457,
+      "sample_min": 0.4127211925483109,
+      "sample_max": 0.4252292700796802,
+      "upper": 0.4258838182019049,
+      "denominator_distance_min_bounds": [
+        3.150712300323569,
+        3.1539219486586796
+      ]
+    },
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 256
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "cb1989",
+    "anchor": "zhang_photometry",
+    "covariance": "exponential_1kpc",
+    "mass_msun": 16083012718.292147,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 340.1119394931137,
+      "curvature": 2.727955497638416,
+      "bends": 7.993568441071886,
+      "remainder": 6.779465842424027
+    },
+    "slope_in_shape": {
+      "lower": 0.9508365025197731,
+      "sample_min": 0.9510616413767494,
+      "sample_max": 0.9699687237632771,
+      "upper": 0.970078323251723,
+      "denominator_distance_min_bounds": [
+        18.883728538950827,
+        18.910656500350484
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.004913400592453853,
+      "sample_min": 0.004928968002244919,
+      "sample_max": 0.007628235095343512,
+      "upper": 0.007666201557064407,
+      "denominator_distance_min_bounds": [
+        18.883728538950827,
+        18.910656500350484
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.013616967534877263,
+      "sample_min": 0.013667273942340373,
+      "sample_max": 0.022352571136883416,
+      "upper": 0.02245382922217056,
+      "denominator_distance_min_bounds": [
+        18.883728538950827,
+        18.910656500350484
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.02500769581533381,
+      "sample_min": 0.025102308234477934,
+      "sample_max": 0.04131012352790717,
+      "upper": 0.04149986027921493,
+      "denominator_distance_min_bounds": [
+        18.883728538950827,
+        18.910656500350484
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.5376321338693338,
+      "sample_min": 0.5386556885864147,
+      "sample_max": 0.5461662068834694,
+      "upper": 0.5468728996798804,
+      "denominator_distance_min_bounds": [
+        3.7061230285118767,
+        3.7099204845820295
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.4455913270794547,
+      "sample_min": 0.4465771729405626,
+      "sample_max": 0.4585328096043192,
+      "upper": 0.45919880151074516,
+      "denominator_distance_min_bounds": [
+        4.070394034198221,
+        4.074477901521048
+      ]
+    },
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 256
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "circular",
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "diagonal",
+    "mass_msun": 24307464516.754322,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 14.510624829188538,
+      "curvature": 0.10702737263861449,
+      "bends": 0.14383936255153362,
+      "remainder": 0.09552023127938429
+    },
+    "slope_in_shape": {
+      "lower": 0.9765650869835995,
+      "sample_min": 0.9766852869719896,
+      "sample_max": 0.9866036007424662,
+      "upper": 0.9866559387151757,
+      "denominator_distance_min_bounds": [
+        3.8481389438235976,
+        3.8544794454839257
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.004742109474060361,
+      "sample_min": 0.004760007468937184,
+      "sample_max": 0.007203829014249892,
+      "upper": 0.007246966461864377,
+      "denominator_distance_min_bounds": [
+        3.8481389438235976,
+        3.8544794454839253
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.005175897426337775,
+      "sample_min": 0.005196753985329833,
+      "sample_max": 0.00968158096189776,
+      "upper": 0.009728747027508103,
+      "denominator_distance_min_bounds": [
+        3.8481389438235976,
+        3.8544794454839253
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.008601762272945401,
+      "sample_min": 0.00863639178859659,
+      "sample_max": 0.016110884013760443,
+      "upper": 0.01618895605788333,
+      "denominator_distance_min_bounds": [
+        3.8481389438235976,
+        3.8544794454839253
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.5959580186313732,
+      "sample_min": 0.5967867607150077,
+      "sample_max": 0.6052968200417546,
+      "upper": 0.60587337413774,
+      "denominator_distance_min_bounds": [
+        0.47575064599200895,
+        0.47616122121927634
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.3866191160160547,
+      "sample_min": 0.3872701185985826,
+      "sample_max": 0.4152562783108801,
+      "upper": 0.4161753580546249,
+      "denominator_distance_min_bounds": [
+        0.5857115437793371,
+        0.5862790521886587
+      ]
+    },
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 256
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "circular",
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "exponential_1kpc",
+    "mass_msun": 24307464516.754322,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 9.156489309221973,
+      "curvature": 0.1590521805755893,
+      "bends": 0.23219223035183886,
+      "remainder": 0.13934748303399186
+    },
+    "slope_in_shape": {
+      "lower": 0.9449467744804166,
+      "sample_min": 0.94522685597112,
+      "sample_max": 0.9691433657843822,
+      "upper": 0.9692668120315824,
+      "denominator_distance_min_bounds": [
+        3.1071955746748188,
+        3.112407621630463
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.010472295169808625,
+      "sample_min": 0.010511727894260064,
+      "sample_max": 0.016418999411641266,
+      "upper": 0.01651348560757745,
+      "denominator_distance_min_bounds": [
+        3.1071955746748188,
+        3.112407621630463
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.012689804329022938,
+      "sample_min": 0.012741802201747091,
+      "sample_max": 0.023969266436574856,
+      "upper": 0.02408716020084168,
+      "denominator_distance_min_bounds": [
+        3.1071955746748188,
+        3.112407621630463
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.020259865885890876,
+      "sample_min": 0.020344906321357693,
+      "sample_max": 0.03835414461723872,
+      "upper": 0.03854509825828434,
+      "denominator_distance_min_bounds": [
+        3.1071955746748188,
+        3.112407621630463
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.6193363089105657,
+      "sample_min": 0.6202422059520037,
+      "sample_max": 0.6302743094068547,
+      "upper": 0.6309249256635289,
+      "denominator_distance_min_bounds": [
+        0.5928964636805096,
+        0.5934562694023617
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.41141178812461543,
+      "sample_min": 0.4121225044328422,
+      "sample_max": 0.43760983346029375,
+      "upper": 0.4385594661417149,
+      "denominator_distance_min_bounds": [
+        0.7230226544981889,
+        0.7237375024135533
+      ]
+    },
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 256
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "circular",
+    "anchor": "zhang_photometry",
+    "covariance": "diagonal",
+    "mass_msun": 16083012718.292147,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 17.915842081944206,
+      "curvature": 0.12058739000180005,
+      "bends": 0.1315029811053889,
+      "remainder": 0.08959543284732029
+    },
+    "slope_in_shape": {
+      "lower": 0.9811917426006008,
+      "sample_min": 0.9812852098000403,
+      "sample_max": 0.9891398707606224,
+      "upper": 0.9891798787592022,
+      "denominator_distance_min_bounds": [
+        4.266200210247692,
+        4.272882854221341
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.003972909957027998,
+      "sample_min": 0.003985883537010649,
+      "sample_max": 0.006604803824231662,
+      "upper": 0.0066397973243005025,
+      "denominator_distance_min_bounds": [
+        4.266200210247692,
+        4.272882854221341
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.0040745227357115756,
+      "sample_min": 0.004090737718177661,
+      "sample_max": 0.0072026717925462325,
+      "upper": 0.0072380812215121215,
+      "denominator_distance_min_bounds": [
+        4.266200210247692,
+        4.272882854221341
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.006847094111246631,
+      "sample_min": 0.006874245702366922,
+      "sample_max": 0.012109986375728094,
+      "upper": 0.012169099861697681,
+      "denominator_distance_min_bounds": [
+        4.266200210247692,
+        4.272882854221341
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.5881796068416172,
+      "sample_min": 0.589112673736165,
+      "sample_max": 0.5999857599646761,
+      "upper": 0.6006246988908999,
+      "denominator_distance_min_bounds": [
+        0.45418283301133716,
+        0.4546221991770511
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.36354849855360977,
+      "sample_min": 0.3644275644182814,
+      "sample_max": 0.3848652170603398,
+      "upper": 0.3857659420904336,
+      "denominator_distance_min_bounds": [
+        0.5774780721557011,
+        0.5780217921567056
+      ]
+    },
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 256
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "circular",
+    "anchor": "zhang_photometry",
+    "covariance": "exponential_1kpc",
+    "mass_msun": 16083012718.292147,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 11.4286773170122,
+      "curvature": 0.176069523311347,
+      "bends": 0.2123089197545103,
+      "remainder": 0.13125584321985145
+    },
+    "slope_in_shape": {
+      "lower": 0.9562922836994905,
+      "sample_min": 0.9565098146467587,
+      "sample_max": 0.9750925858095366,
+      "upper": 0.975187499182089,
+      "denominator_distance_min_bounds": [
+        3.4511239065082675,
+        3.456632986491032
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.00873572374227163,
+      "sample_min": 0.008764658958490046,
+      "sample_max": 0.014735933339966565,
+      "upper": 0.014812014980226034,
+      "denominator_distance_min_bounds": [
+        3.451123906508267,
+        3.4566329864910315
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.00994950241126754,
+      "sample_min": 0.009989803440819931,
+      "sample_max": 0.017768947346159764,
+      "upper": 0.017857322453914585,
+      "denominator_distance_min_bounds": [
+        3.451123906508267,
+        3.4566329864910315
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.01607612935806486,
+      "sample_min": 0.016142755231973373,
+      "sample_max": 0.028754252013274653,
+      "upper": 0.028899091380285177,
+      "denominator_distance_min_bounds": [
+        3.451123906508267,
+        3.4566329864910315
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.6105389780150741,
+      "sample_min": 0.61155246491659,
+      "sample_max": 0.6243410267764302,
+      "upper": 0.6250553479705401,
+      "denominator_distance_min_bounds": [
+        0.5664003166386976,
+        0.566996480035311
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.38771323619831943,
+      "sample_min": 0.388644548380347,
+      "sample_max": 0.4091487580256524,
+      "upper": 0.4097705750596526,
+      "denominator_distance_min_bounds": [
+        0.71055371553428,
+        0.7112477952900196
+      ]
+    },
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 256
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "cb1989",
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "diagonal",
+    "mass_msun": 24307464516.754322,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 387.93149889662715,
+      "curvature": 1.3274993654205391,
+      "bends": 4.99294084797338,
+      "remainder": 5.107342685133338
+    },
+    "slope_in_shape": {
+      "lower": 0.9712473539119935,
+      "sample_min": 0.9713847069056255,
+      "sample_max": 0.9835008506973679,
+      "upper": 0.9835641374100969,
+      "denominator_distance_min_bounds": [
+        19.953060688936052,
+        19.983975625364298
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.0023956941408529264,
+      "sample_min": 0.0024049422187985086,
+      "sample_max": 0.003324072898602269,
+      "upper": 0.0033454785751132277,
+      "denominator_distance_min_bounds": [
+        19.953060688936052,
+        19.983975625364298
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.006983836392064151,
+      "sample_min": 0.007010364833108837,
+      "sample_max": 0.01250237837350288,
+      "upper": 0.01255956718293973,
+      "denominator_distance_min_bounds": [
+        19.953060688936052,
+        19.983975625364298
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.014039995801770953,
+      "sample_min": 0.014094207083833483,
+      "sample_max": 0.025291220195772273,
+      "upper": 0.02540800489396205,
+      "denominator_distance_min_bounds": [
+        19.953060688936052,
+        19.983975625364298
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.4913274798516169,
+      "sample_min": 0.49218453330657186,
+      "sample_max": 0.49887370149960764,
+      "upper": 0.4994804179644227,
+      "denominator_distance_min_bounds": [
+        3.0922651222133486,
+        3.0949203739438644
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.42322812361862405,
+      "sample_min": 0.42395567795827305,
+      "sample_max": 0.4369124695759524,
+      "upper": 0.4377804271695515,
+      "denominator_distance_min_bounds": [
+        3.3231027441112473,
+        3.326209345460921
+      ]
+    },
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 512
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "cb1989",
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "exponential_1kpc",
+    "mass_msun": 24307464516.754322,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 278.5468425328367,
+      "curvature": 2.362646462158858,
+      "bends": 8.99227550280009,
+      "remainder": 7.990207318341593
+    },
+    "slope_in_shape": {
+      "lower": 0.9347677158710579,
+      "sample_min": 0.935059917307068,
+      "sample_max": 0.9615045147883114,
+      "upper": 0.9616467294131539,
+      "denominator_distance_min_bounds": [
+        17.233997632502497,
+        17.259547265676968
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.005609429822703226,
+      "sample_min": 0.0056293913032058026,
+      "sample_max": 0.00793121898436764,
+      "upper": 0.00797563702989291,
+      "denominator_distance_min_bounds": [
+        17.233997632502497,
+        17.259547265676968
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.01746816989186377,
+      "sample_min": 0.01753253068772644,
+      "sample_max": 0.030186364029810904,
+      "upper": 0.030318701837277487,
+      "denominator_distance_min_bounds": [
+        17.233997632502497,
+        17.259547265676968
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.03274296174597885,
+      "sample_min": 0.032866093908482774,
+      "sample_max": 0.05700886370856443,
+      "upper": 0.057260561147885275,
+      "denominator_distance_min_bounds": [
+        17.233997632502497,
+        17.259547265676968
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.5263180065940639,
+      "sample_min": 0.5271971056391548,
+      "sample_max": 0.5349332511191245,
+      "upper": 0.535558395609977,
+      "denominator_distance_min_bounds": [
+        4.010311201983692,
+        4.013835494939042
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.45331018153978514,
+      "sample_min": 0.45407936907101887,
+      "sample_max": 0.4648340867156968,
+      "upper": 0.4656997029300283,
+      "denominator_distance_min_bounds": [
+        4.315818665526248,
+        4.31977967678274
+      ]
+    },
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 512
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "cb1989",
+    "anchor": "zhang_photometry",
+    "covariance": "diagonal",
+    "mass_msun": 16083012718.292147,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 468.8833266031221,
+      "curvature": 1.5429464193357523,
+      "bends": 4.590045565624071,
+      "remainder": 4.755474144587366
+    },
+    "slope_in_shape": {
+      "lower": 0.9771963470971545,
+      "sample_min": 0.9773049055937012,
+      "sample_max": 0.9865553020746672,
+      "upper": 0.9866051989980011,
+      "denominator_distance_min_bounds": [
+        21.87124659422728,
+        21.903693586531684
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.002037734761730737,
+      "sample_min": 0.0020444246973423813,
+      "sample_max": 0.0032160006959714867,
+      "upper": 0.0032340127190813557,
+      "denominator_distance_min_bounds": [
+        21.87124659422728,
+        21.903693586531684
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.005616035763291395,
+      "sample_min": 0.005637139418436934,
+      "sample_max": 0.009567143452682435,
+      "upper": 0.009611492910254777,
+      "denominator_distance_min_bounds": [
+        21.87124659422728,
+        21.903693586531684
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.011356959588583907,
+      "sample_min": 0.011400273227990464,
+      "sample_max": 0.019479093710327397,
+      "upper": 0.019570197117492437,
+      "denominator_distance_min_bounds": [
+        21.87124659422728,
+        21.903693586531684
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.48730134054745183,
+      "sample_min": 0.4882556579242622,
+      "sample_max": 0.4966475892557425,
+      "upper": 0.49731454490619703,
+      "denominator_distance_min_bounds": [
+        2.9549043193598385,
+        2.957731047741737
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.4096268001535556,
+      "sample_min": 0.41056199285743245,
+      "sample_max": 0.4230499606305576,
+      "upper": 0.42368140137819016,
+      "denominator_distance_min_bounds": [
+        3.2223260412302355,
+        3.2254695859479567
+      ]
+    },
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 512
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "cb1989",
+    "anchor": "zhang_photometry",
+    "covariance": "exponential_1kpc",
+    "mass_msun": 16083012718.292147,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 333.4771335098311,
+      "curvature": 2.614592554020018,
+      "bends": 8.271008255511704,
+      "remainder": 7.450711535021868
+    },
+    "slope_in_shape": {
+      "lower": 0.947643809831205,
+      "sample_min": 0.9478805811414526,
+      "sample_max": 0.9683469924406233,
+      "upper": 0.9684616782574992,
+      "denominator_distance_min_bounds": [
+        18.729852339515265,
+        18.756690695706016
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.004777752191425013,
+      "sample_min": 0.004792884911370525,
+      "sample_max": 0.007431758464121339,
+      "upper": 0.007469056999369809,
+      "denominator_distance_min_bounds": [
+        18.729852339515265,
+        18.75669069570602
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.01419634728911383,
+      "sample_min": 0.014248350020845565,
+      "sample_max": 0.0235096422634599,
+      "upper": 0.023614988895201514,
+      "denominator_distance_min_bounds": [
+        18.729852339515265,
+        18.75669069570602
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.026759981862497596,
+      "sample_min": 0.02686012264800628,
+      "sample_max": 0.04468766039442614,
+      "upper": 0.04488980224015414,
+      "denominator_distance_min_bounds": [
+        18.729852339515265,
+        18.75669069570602
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.5220028050490215,
+      "sample_min": 0.5229818847337794,
+      "sample_max": 0.5326979206392042,
+      "upper": 0.5333849584638833,
+      "denominator_distance_min_bounds": [
+        3.8334964362709654,
+        3.8372497846303744
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.4402211460109285,
+      "sample_min": 0.44116936631006703,
+      "sample_max": 0.4537438875354616,
+      "upper": 0.4543929722555327,
+      "denominator_distance_min_bounds": [
+        4.1738852936931385,
+        4.17792576561846
+      ]
+    },
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 512
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "circular",
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "diagonal",
+    "mass_msun": 24307464516.754322,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 14.09138275855945,
+      "curvature": 0.10419639783897655,
+      "bends": 0.14888056749058798,
+      "remainder": 0.1113191689522196
+    },
+    "slope_in_shape": {
+      "lower": 0.9746633373035658,
+      "sample_min": 0.9747923555705296,
+      "sample_max": 0.9857567470338161,
+      "upper": 0.9858123492712136,
+      "denominator_distance_min_bounds": [
+        3.7957478171703363,
+        3.8020756032516285
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.004718131640147974,
+      "sample_min": 0.0047360854397918975,
+      "sample_max": 0.0072079407558299415,
+      "upper": 0.007251548934357112,
+      "denominator_distance_min_bounds": [
+        3.7957478171703363,
+        3.802075603251628
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.0054326839003595315,
+      "sample_min": 0.0054544758122890835,
+      "sample_max": 0.010299034634814203,
+      "upper": 0.010348974046971717,
+      "denominator_distance_min_bounds": [
+        3.7957478171703363,
+        3.802075603251628
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.009469315522732674,
+      "sample_min": 0.009507167526391998,
+      "sample_max": 0.017999703673640392,
+      "upper": 0.018086228960356967,
+      "denominator_distance_min_bounds": [
+        3.7957478171703363,
+        3.802075603251628
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.567156100466659,
+      "sample_min": 0.5679594945462813,
+      "sample_max": 0.5773136214127528,
+      "upper": 0.5778790834137537,
+      "denominator_distance_min_bounds": [
+        0.49691849653798154,
+        0.4973265455645332
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.38175319806307617,
+      "sample_min": 0.3823812172690106,
+      "sample_max": 0.40856791135841203,
+      "upper": 0.40944688212782065,
+      "denominator_distance_min_bounds": [
+        0.6007628332816695,
+        0.6013246094117072
+      ]
+    },
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 512
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "circular",
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "exponential_1kpc",
+    "mass_msun": 24307464516.754322,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 8.863696790412215,
+      "curvature": 0.15959366184353646,
+      "bends": 0.24024389149383743,
+      "remainder": 0.1667321621623241
+    },
+    "slope_in_shape": {
+      "lower": 0.9396159980154145,
+      "sample_min": 0.9399200738235223,
+      "sample_max": 0.9666934480926858,
+      "upper": 0.9668261774057142,
+      "denominator_distance_min_bounds": [
+        3.0656762482801594,
+        3.0708738993830265
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.010701524542542163,
+      "sample_min": 0.01074203460234961,
+      "sample_max": 0.01692355796556607,
+      "upper": 0.017021343357268775,
+      "denominator_distance_min_bounds": [
+        3.0656762482801594,
+        3.0708738993830265
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.013317451528394527,
+      "sample_min": 0.01337174951674321,
+      "sample_max": 0.02547583266530448,
+      "upper": 0.02560041604781222,
+      "denominator_distance_min_bounds": [
+        3.0656762482801594,
+        3.0708738993830265
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.022471166540476376,
+      "sample_min": 0.02256451730496461,
+      "sample_max": 0.04315636821091162,
+      "upper": 0.043368733682138075,
+      "denominator_distance_min_bounds": [
+        3.0656762482801594,
+        3.0708738993830265
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.5845918411256695,
+      "sample_min": 0.5854706443235744,
+      "sample_max": 0.596664114280488,
+      "upper": 0.5973000991866897,
+      "denominator_distance_min_bounds": [
+        0.6217028878748145,
+        0.6222603679461642
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.40001756254925264,
+      "sample_min": 0.400700999304679,
+      "sample_max": 0.4240323563393242,
+      "upper": 0.4249349547272267,
+      "denominator_distance_min_bounds": [
+        0.7473523924734562,
+        0.7480634944999635
+      ]
+    },
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 512
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "circular",
+    "anchor": "zhang_photometry",
+    "covariance": "diagonal",
+    "mass_msun": 16083012718.292147,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 17.45542027905493,
+      "curvature": 0.11791459442441034,
+      "bends": 0.1367214866581393,
+      "remainder": 0.10487015892504595
+    },
+    "slope_in_shape": {
+      "lower": 0.9797198712960292,
+      "sample_min": 0.9798199425845001,
+      "sample_max": 0.9884424336590987,
+      "upper": 0.9884849054021938,
+      "denominator_distance_min_bounds": [
+        4.214102712597742,
+        4.220773213412742
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.0039560111291932045,
+      "sample_min": 0.003968955692093993,
+      "sample_max": 0.006618865045457137,
+      "upper": 0.00665423176656993,
+      "denominator_distance_min_bounds": [
+        4.214102712597742,
+        4.220773213412742
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.004286317345757718,
+      "sample_min": 0.0043032419733904665,
+      "sample_max": 0.0076745467634594545,
+      "upper": 0.007711964398242265,
+      "denominator_distance_min_bounds": [
+        4.214102712597742,
+        4.220773213412742
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.007558959221605459,
+      "sample_min": 0.007588610648807352,
+      "sample_max": 0.013561192370042878,
+      "upper": 0.013626601200787637,
+      "denominator_distance_min_bounds": [
+        4.214102712597742,
+        4.220773213412742
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.5593243584715241,
+      "sample_min": 0.5602243569015892,
+      "sample_max": 0.571974377698726,
+      "upper": 0.5725987265352394,
+      "denominator_distance_min_bounds": [
+        0.47587295172953487,
+        0.47630931985493735
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.3603962099795846,
+      "sample_min": 0.3612423583829381,
+      "sample_max": 0.38030351477418217,
+      "upper": 0.3811683941713091,
+      "denominator_distance_min_bounds": [
+        0.5926180619449927,
+        0.5931584727006549
+      ]
+    },
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 512
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "circular",
+    "anchor": "zhang_photometry",
+    "covariance": "exponential_1kpc",
+    "mass_msun": 16083012718.292147,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 11.104261318787566,
+      "curvature": 0.1769694970214559,
+      "bends": 0.22064954109164406,
+      "remainder": 0.15773693400177236
+    },
+    "slope_in_shape": {
+      "lower": 0.9521334590169043,
+      "sample_min": 0.952369279517588,
+      "sample_max": 0.9730792562703553,
+      "upper": 0.9731812596554741,
+      "denominator_distance_min_bounds": [
+        3.409121884054293,
+        3.414618176444101
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.00892974342423159,
+      "sample_min": 0.008959373473122301,
+      "sample_max": 0.015177985057840496,
+      "upper": 0.015256645756166242,
+      "denominator_distance_min_bounds": [
+        3.409121884054293,
+        3.414618176444101
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.010466330568352515,
+      "sample_min": 0.010508381747765227,
+      "sample_max": 0.0189242524507051,
+      "upper": 0.01901753201816456,
+      "denominator_distance_min_bounds": [
+        3.409121884054293,
+        3.414618176444101
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.017888289329109047,
+      "sample_min": 0.017961370256522474,
+      "sample_max": 0.032452735424571534,
+      "upper": 0.03261372603364454,
+      "denominator_distance_min_bounds": [
+        3.409121884054293,
+        3.414618176444101
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.5756362323928752,
+      "sample_min": 0.5766142292938609,
+      "sample_max": 0.5906207706877946,
+      "upper": 0.5913161607121348,
+      "denominator_distance_min_bounds": [
+        0.5958736175893775,
+        0.5964668250926735
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.3780483933179239,
+      "sample_min": 0.3789369674814065,
+      "sample_max": 0.3979299094088512,
+      "upper": 0.39852791504598056,
+      "denominator_distance_min_bounds": [
+        0.7350833074527494,
+        0.7357757731008121
+      ]
+    },
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 512
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "cb1989",
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "diagonal",
+    "mass_msun": 24307464516.754322,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 387.04195997495344,
+      "curvature": 1.4544440471458526,
+      "bends": 5.161634377008354,
+      "remainder": 5.053420930821989
+    },
+    "slope_in_shape": {
+      "lower": 0.9705915180240288,
+      "sample_min": 0.9707319689918422,
+      "sample_max": 0.9831178516660706,
+      "upper": 0.9831824869598499,
+      "denominator_distance_min_bounds": [
+        19.936841885489596,
+        19.967760498611998
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.002596827141428765,
+      "sample_min": 0.0026067580327122056,
+      "sample_max": 0.00364786116152813,
+      "upper": 0.0036708996432539675,
+      "denominator_distance_min_bounds": [
+        19.936841885489596,
+        19.967760498611995
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.007227480208430963,
+      "sample_min": 0.0072549013736936474,
+      "sample_max": 0.012945788881219876,
+      "upper": 0.01300496934812827,
+      "denominator_distance_min_bounds": [
+        19.936841885489596,
+        19.967760498611995
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.014220499261751061,
+      "sample_min": 0.014275390301217255,
+      "sample_max": 0.02562016984662959,
+      "upper": 0.025738489407381188,
+      "denominator_distance_min_bounds": [
+        19.936841885489596,
+        19.967760498611998
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.5023461030316531,
+      "sample_min": 0.5032036074256078,
+      "sample_max": 0.5096587865215072,
+      "upper": 0.5102651252594933,
+      "denominator_distance_min_bounds": [
+        3.1097793469925414,
+        3.1124476125778924
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.4281391369832292,
+      "sample_min": 0.4288610183667714,
+      "sample_max": 0.4423184080135615,
+      "upper": 0.44318885072336295,
+      "denominator_distance_min_bounds": [
+        3.35897441640222,
+        3.3621066541737905
+      ]
+    },
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 1024
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "cb1989",
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "exponential_1kpc",
+    "mass_msun": 24307464516.754322,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 277.61357541006635,
+      "curvature": 2.5717419082231245,
+      "bends": 9.316821494896132,
+      "remainder": 7.81162892259479
+    },
+    "slope_in_shape": {
+      "lower": 0.9334418206077476,
+      "sample_min": 0.933739387598016,
+      "sample_max": 0.9607063282746164,
+      "upper": 0.9608510970377625,
+      "denominator_distance_min_bounds": [
+        17.217241542164174,
+        17.242788861891814
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.006060648116264691,
+      "sample_min": 0.006082113560590763,
+      "sample_max": 0.008649925389626101,
+      "upper": 0.008697612315141509,
+      "denominator_distance_min_bounds": [
+        17.217241542164174,
+        17.242788861891814
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.018123876395612852,
+      "sample_min": 0.018190381074634096,
+      "sample_max": 0.03133666350485287,
+      "upper": 0.031473563399399614,
+      "denominator_distance_min_bounds": [
+        17.217241542164174,
+        17.242788861891814
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.03308730463190625,
+      "sample_min": 0.03321155816479284,
+      "sample_max": 0.057610687012357914,
+      "upper": 0.05786478731353615,
+      "denominator_distance_min_bounds": [
+        17.217241542164174,
+        17.242788861891814
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.5408465628639326,
+      "sample_min": 0.5417218625176867,
+      "sample_max": 0.549138062649297,
+      "upper": 0.5497596496585835,
+      "denominator_distance_min_bounds": [
+        4.027441626299186,
+        4.030969228598846
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.46093926658710116,
+      "sample_min": 0.4616963319419299,
+      "sample_max": 0.47293048417274464,
+      "upper": 0.4737956373864532,
+      "denominator_distance_min_bounds": [
+        4.35616821258428,
+        4.3601445376241355
+      ]
+    },
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 1024
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "cb1989",
+    "anchor": "zhang_photometry",
+    "covariance": "diagonal",
+    "mass_msun": 16083012718.292147,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 467.87454338132966,
+      "curvature": 1.6754172454617255,
+      "bends": 4.746589999487187,
+      "remainder": 4.705075610851852
+    },
+    "slope_in_shape": {
+      "lower": 0.9766592609009395,
+      "sample_min": 0.9767702607959575,
+      "sample_max": 0.9862396168051729,
+      "upper": 0.9862905852035757,
+      "denominator_distance_min_bounds": [
+        21.853655275689253,
+        21.88610578054329
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.0022057440083162747,
+      "sample_min": 0.0022129707989927117,
+      "sample_max": 0.0034977276770920772,
+      "upper": 0.003517032091485104,
+      "denominator_distance_min_bounds": [
+        21.853655275689253,
+        21.88610578054329
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.005813761559997793,
+      "sample_min": 0.005835577841622363,
+      "sample_max": 0.009909340051253565,
+      "upper": 0.009955238348729484,
+      "denominator_distance_min_bounds": [
+        21.853655275689253,
+        21.88610578054329
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.01150355436914583,
+      "sample_min": 0.011547412395834311,
+      "sample_max": 0.019732011526950387,
+      "upper": 0.01982430883954314,
+      "denominator_distance_min_bounds": [
+        21.853655275689253,
+        21.88610578054329
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.49842351300523097,
+      "sample_min": 0.4993784934464808,
+      "sample_max": 0.5074812975025345,
+      "upper": 0.5081478654130468,
+      "denominator_distance_min_bounds": [
+        2.9716439642214842,
+        2.9744847728953125
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.41444843669655396,
+      "sample_min": 0.4153831540637667,
+      "sample_max": 0.42787182727581924,
+      "upper": 0.4285019427655792,
+      "denominator_distance_min_bounds": [
+        3.258222038388797,
+        3.2613861876564245
+      ]
+    },
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 1024
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "cb1989",
+    "anchor": "zhang_photometry",
+    "covariance": "exponential_1kpc",
+    "mass_msun": 16083012718.292147,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 332.4417372212695,
+      "curvature": 2.8276797697666836,
+      "bends": 8.572601436758402,
+      "remainder": 7.283357978232373
+    },
+    "slope_in_shape": {
+      "lower": 0.9465481391792576,
+      "sample_min": 0.9467892654868885,
+      "sample_max": 0.9676835414845641,
+      "upper": 0.9678002677570486,
+      "denominator_distance_min_bounds": [
+        18.71150340560329,
+        18.738339745186256
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.0051571016064057024,
+      "sample_min": 0.005173411662303394,
+      "sample_max": 0.00805319113847491,
+      "upper": 0.00809312522100652,
+      "denominator_distance_min_bounds": [
+        18.71150340560329,
+        18.738339745186256
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.014734677233627987,
+      "sample_min": 0.014788415886565586,
+      "sample_max": 0.02441464506070162,
+      "upper": 0.02452363559335321,
+      "denominator_distance_min_bounds": [
+        18.71150340560329,
+        18.738339745186256
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.027041992911408266,
+      "sample_min": 0.027143046853132367,
+      "sample_max": 0.04515754337463663,
+      "upper": 0.0453616094646398,
+      "denominator_distance_min_bounds": [
+        18.71150340560329,
+        18.738339745186256
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.5366885729092565,
+      "sample_min": 0.5376638083180659,
+      "sample_max": 0.546984449729206,
+      "upper": 0.5476677497736829,
+      "denominator_distance_min_bounds": [
+        3.849758316761771,
+        3.853516147182551
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.4477932157466295,
+      "sample_min": 0.4487383870624388,
+      "sample_max": 0.4612162708852756,
+      "upper": 0.46186190501496494,
+      "denominator_distance_min_bounds": [
+        4.214040368831546,
+        4.218091280716886
+      ]
+    },
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 1024
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "circular",
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "diagonal",
+    "mass_msun": 24307464516.754322,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 14.001555559101341,
+      "curvature": 0.11398563919972633,
+      "bends": 0.153224167866572,
+      "remainder": 0.11212101674865287
+    },
+    "slope_in_shape": {
+      "lower": 0.9734877093407291,
+      "sample_min": 0.9736225700061454,
+      "sample_max": 0.9851158929808864,
+      "upper": 0.9851738774327609,
+      "denominator_distance_min_bounds": [
+        3.785888024333342,
+        3.792213915764285
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.00512923780150826,
+      "sample_min": 0.005148633249949424,
+      "sample_max": 0.007926190094592157,
+      "upper": 0.007973422838839023,
+      "denominator_distance_min_bounds": [
+        3.7858880243333424,
+        3.792213915764285
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.005612306370099717,
+      "sample_min": 0.005634810465643138,
+      "sample_max": 0.010654709576775043,
+      "upper": 0.01070639518455201,
+      "denominator_distance_min_bounds": [
+        3.7858880243333424,
+        3.792213915764285
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.00969666077823145,
+      "sample_min": 0.009735473769164176,
+      "sample_max": 0.018451239899262433,
+      "upper": 0.018540097385449133,
+      "denominator_distance_min_bounds": [
+        3.785888024333342,
+        3.792213915764285
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.5724103120850835,
+      "sample_min": 0.5732130163028673,
+      "sample_max": 0.5824270684907076,
+      "upper": 0.5829920089788444,
+      "denominator_distance_min_bounds": [
+        0.501837738953225,
+        0.5022504802051463
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.37738228288436776,
+      "sample_min": 0.37800317644491044,
+      "sample_max": 0.40393281601950515,
+      "upper": 0.40480350105979784,
+      "denominator_distance_min_bounds": [
+        0.6130665676813133,
+        0.6136360841277526
+      ]
+    },
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 1024
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "circular",
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "exponential_1kpc",
+    "mass_msun": 24307464516.754322,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 8.77190183262361,
+      "curvature": 0.17449365773008965,
+      "bends": 0.24738378055584231,
+      "remainder": 0.16574407089808693
+    },
+    "slope_in_shape": {
+      "lower": 0.9368996139090833,
+      "sample_min": 0.9372167269930083,
+      "sample_max": 0.9652428582923887,
+      "upper": 0.9653809748352793,
+      "denominator_distance_min_bounds": [
+        3.054140250123284,
+        3.059333806861819
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.011663223513053777,
+      "sample_min": 0.01170713777595528,
+      "sample_max": 0.018643434217493947,
+      "upper": 0.018749701075449533,
+      "denominator_distance_min_bounds": [
+        3.054140250123284,
+        3.0593338068618188
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.01379144937059969,
+      "sample_min": 0.013847689942353131,
+      "sample_max": 0.02643123709631824,
+      "upper": 0.026560595265910918,
+      "denominator_distance_min_bounds": [
+        3.054140250123284,
+        3.059333806861819
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.022954556103164974,
+      "sample_min": 0.02305000393165601,
+      "sample_max": 0.044139838789497676,
+      "upper": 0.044357394972141195,
+      "denominator_distance_min_bounds": [
+        3.054140250123284,
+        3.0593338068618188
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.5930512160373822,
+      "sample_min": 0.5939267717670883,
+      "sample_max": 0.6049056708683402,
+      "upper": 0.6055386259320111,
+      "denominator_distance_min_bounds": [
+        0.6264197526133714,
+        0.6269818389353295
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.39697999610606477,
+      "sample_min": 0.39765472704868693,
+      "sample_max": 0.4209917041657709,
+      "upper": 0.4218867741853259,
+      "denominator_distance_min_bounds": [
+        0.7612962314176508,
+        0.7620150423503058
+      ]
+    },
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 1024
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "circular",
+    "anchor": "zhang_photometry",
+    "covariance": "diagonal",
+    "mass_msun": 16083012718.292147,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 17.356150139046814,
+      "curvature": 0.12801240521748367,
+      "bends": 0.14074260384982334,
+      "remainder": 0.10567172524871066
+    },
+    "slope_in_shape": {
+      "lower": 0.9787779129317893,
+      "sample_min": 0.978882427966654,
+      "sample_max": 0.9879214462830677,
+      "upper": 0.9879657647907931,
+      "denominator_distance_min_bounds": [
+        4.204100617558912,
+        4.2107691546038035
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.004293628067050299,
+      "sample_min": 0.004307684468850258,
+      "sample_max": 0.007219866907421409,
+      "upper": 0.007258013417419657,
+      "denominator_distance_min_bounds": [
+        4.204100617558912,
+        4.2107691546038035
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.004427964877863015,
+      "sample_min": 0.004445437453452244,
+      "sample_max": 0.007937846853774121,
+      "upper": 0.007976550742154028,
+      "denominator_distance_min_bounds": [
+        4.204100617558912,
+        4.2107691546038035
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.0077404690929805675,
+      "sample_min": 0.007770869248082152,
+      "sample_max": 0.013897705125924555,
+      "upper": 0.013964848413527717,
+      "denominator_distance_min_bounds": [
+        4.204100617558912,
+        4.2107691546038035
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.5645362440906332,
+      "sample_min": 0.5654354900717385,
+      "sample_max": 0.577023590364663,
+      "upper": 0.5776472784865542,
+      "denominator_distance_min_bounds": [
+        0.48064107592236566,
+        0.48108245040957753
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.3561882476500538,
+      "sample_min": 0.35702404300489327,
+      "sample_max": 0.3758882338007307,
+      "upper": 0.37674329642845195,
+      "denominator_distance_min_bounds": [
+        0.6048808130385362,
+        0.6054277379672168
+      ]
+    },
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 1024
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "circular",
+    "anchor": "zhang_photometry",
+    "covariance": "exponential_1kpc",
+    "mass_msun": 16083012718.292147,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 11.00303725999638,
+      "curvature": 0.192195778486512,
+      "bends": 0.22726520561781505,
+      "remainder": 0.15690787542184031
+    },
+    "slope_in_shape": {
+      "lower": 0.9499789005121927,
+      "sample_min": 0.950224661474268,
+      "sample_max": 0.9719060934678592,
+      "upper": 0.9720122925543359,
+      "denominator_distance_min_bounds": [
+        3.3973603717575283,
+        3.4028526444033025
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.009715616409235784,
+      "sample_min": 0.009747880692687241,
+      "sample_max": 0.01659806871809042,
+      "upper": 0.01668322592394999,
+      "denominator_distance_min_bounds": [
+        3.3973603717575283,
+        3.4028526444033025
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.010837516320208022,
+      "sample_min": 0.01088105464877665,
+      "sample_max": 0.019626671978854978,
+      "upper": 0.019723459125572954,
+      "denominator_distance_min_bounds": [
+        3.3973603717575283,
+        3.4028526444033025
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.018271305508782955,
+      "sample_min": 0.0183460258394537,
+      "sample_max": 0.03317726980764156,
+      "upper": 0.03334209455791621,
+      "denominator_distance_min_bounds": [
+        3.3973603717575283,
+        3.4028526444033025
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.5840212419341031,
+      "sample_min": 0.5849958205617316,
+      "sample_max": 0.5987536998867797,
+      "upper": 0.5994457233186198,
+      "denominator_distance_min_bounds": [
+        0.6004643521426596,
+        0.6010624623089709
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.3751247631621319,
+      "sample_min": 0.3760033827257414,
+      "sample_max": 0.39487622572931175,
+      "upper": 0.3954676122177709,
+      "denominator_distance_min_bounds": [
+        0.7490229955497759,
+        0.7497217526435332
+      ]
+    },
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 1024
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "cb1989",
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "diagonal",
+    "mass_msun": 24307464516.754322,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 389.7399587708316,
+      "curvature": 1.3449820131758654,
+      "bends": 4.9210864388252915,
+      "remainder": 5.074171379661326
+    },
+    "slope_in_shape": {
+      "lower": 0.971589946608533,
+      "sample_min": 0.9717257549208964,
+      "sample_max": 0.9836644141076681,
+      "upper": 0.9837270751305437,
+      "denominator_distance_min_bounds": [
+        19.996060783055214,
+        20.026986757934758
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.0024142408145967588,
+      "sample_min": 0.0024235346837645252,
+      "sample_max": 0.003353399190142671,
+      "upper": 0.0033749056300609965,
+      "denominator_distance_min_bounds": [
+        19.996060783055214,
+        20.026986757934758
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.00686773908231806,
+      "sample_min": 0.006893850431790902,
+      "sample_max": 0.012269582133379073,
+      "upper": 0.01232575775533206,
+      "denominator_distance_min_bounds": [
+        19.996060783055214,
+        20.026986757934758
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.01385851241766962,
+      "sample_min": 0.013912051208567413,
+      "sample_max": 0.024920845888960978,
+      "upper": 0.025035977877441534,
+      "denominator_distance_min_bounds": [
+        19.996060783055214,
+        20.026986757934758
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.4892663174953641,
+      "sample_min": 0.49012688136000193,
+      "sample_max": 0.49705347740996997,
+      "upper": 0.497662595931362,
+      "denominator_distance_min_bounds": [
+        3.0759042217530586,
+        3.078557061548733
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.4202798162605355,
+      "sample_min": 0.42101210660034,
+      "sample_max": 0.4339490620899733,
+      "upper": 0.43481903622505597,
+      "denominator_distance_min_bounds": [
+        3.3104984009701384,
+        3.313605383169119
+      ]
+    },
+    "height_kpc": 0.65,
+    "box_kpc": 128,
+    "mesh": 1024
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "cb1989",
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "exponential_1kpc",
+    "mass_msun": 24307464516.754322,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 279.6947540431492,
+      "curvature": 2.3801920918019843,
+      "bends": 8.861157721160023,
+      "remainder": 7.948500834433052
+    },
+    "slope_in_shape": {
+      "lower": 0.9355057946482837,
+      "sample_min": 0.9357951184295236,
+      "sample_max": 0.9618829481133201,
+      "upper": 0.9620239032675743,
+      "denominator_distance_min_bounds": [
+        17.262718078653744,
+        17.288279402258176
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.005630443008878116,
+      "sample_min": 0.005650467747548824,
+      "sample_max": 0.007963582113124765,
+      "upper": 0.008008081202491357,
+      "denominator_distance_min_bounds": [
+        17.262718078653744,
+        17.288279402258173
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.017184608396145915,
+      "sample_min": 0.01724802138299156,
+      "sample_max": 0.02964742105179552,
+      "upper": 0.029777627670158898,
+      "denominator_distance_min_bounds": [
+        17.262718078653744,
+        17.288279402258173
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.032344779193831746,
+      "sample_min": 0.03246658413913105,
+      "sample_max": 0.056241299457351665,
+      "upper": 0.05649000137765469,
+      "denominator_distance_min_bounds": [
+        17.262718078653744,
+        17.288279402258176
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.5238765737181318,
+      "sample_min": 0.5247605820825278,
+      "sample_max": 0.5327890041440752,
+      "upper": 0.5334176753884587,
+      "denominator_distance_min_bounds": [
+        3.9895747962771937,
+        3.993100307308764
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.4502584291572145,
+      "sample_min": 0.4510357890529319,
+      "sample_max": 0.461762724680866,
+      "upper": 0.4626313248459245,
+      "denominator_distance_min_bounds": [
+        4.298503322408227,
+        4.302466864870995
+      ]
+    },
+    "height_kpc": 0.65,
+    "box_kpc": 128,
+    "mesh": 1024
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "cb1989",
+    "anchor": "zhang_photometry",
+    "covariance": "diagonal",
+    "mass_msun": 16083012718.292147,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 470.75691835026714,
+      "curvature": 1.5600626387139562,
+      "bends": 4.5220231556324375,
+      "remainder": 4.7243059459872345
+    },
+    "slope_in_shape": {
+      "lower": 0.97745236359225,
+      "sample_min": 0.9775597693721714,
+      "sample_max": 0.986685469231318,
+      "upper": 0.9867348964800174,
+      "denominator_distance_min_bounds": [
+        21.91209457938461,
+        21.944550806307266
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.0020522045441856893,
+      "sample_min": 0.0020589396475307812,
+      "sample_max": 0.0032395795236569162,
+      "upper": 0.00325766327922263,
+      "denominator_distance_min_bounds": [
+        21.91209457938461,
+        21.944550806307262
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.005522961433585185,
+      "sample_min": 0.005543742963285185,
+      "sample_max": 0.009390298348895538,
+      "upper": 0.009433887944995008,
+      "denominator_distance_min_bounds": [
+        21.91209457938461,
+        21.944550806307262
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.011212792565976053,
+      "sample_min": 0.011255591121151215,
+      "sample_max": 0.0192006511041717,
+      "upper": 0.019290525365894474,
+      "denominator_distance_min_bounds": [
+        21.91209457938461,
+        21.944550806307262
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.48512564375705275,
+      "sample_min": 0.48608383240728187,
+      "sample_max": 0.49476442255579456,
+      "upper": 0.49543398474649314,
+      "denominator_distance_min_bounds": [
+        2.9389056845719317,
+        2.9417294476444353
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.4064504972053381,
+      "sample_min": 0.40738655293741155,
+      "sample_max": 0.420159767943243,
+      "upper": 0.42079215303473333,
+      "denominator_distance_min_bounds": [
+        3.2101859673496738,
+        3.2133273555073143
+      ]
+    },
+    "height_kpc": 0.65,
+    "box_kpc": 128,
+    "mesh": 1024
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "cb1989",
+    "anchor": "zhang_photometry",
+    "covariance": "exponential_1kpc",
+    "mass_msun": 16083012718.292147,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 334.655518266007,
+      "curvature": 2.6308615141770786,
+      "bends": 8.146787218905544,
+      "remainder": 7.412010754447632
+    },
+    "slope_in_shape": {
+      "lower": 0.9482140841620533,
+      "sample_min": 0.9484486096612159,
+      "sample_max": 0.9686529831811431,
+      "upper": 0.968766684588003,
+      "denominator_distance_min_bounds": [
+        18.757325879597147,
+        18.78417359783329
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.004793456563140165,
+      "sample_min": 0.004808639374398081,
+      "sample_max": 0.007456135665299465,
+      "upper": 0.007493485674678665,
+      "denominator_distance_min_bounds": [
+        18.757325879597147,
+        18.78417359783329
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.013965348697917272,
+      "sample_min": 0.014016602204618457,
+      "sample_max": 0.023088843868502813,
+      "upper": 0.023192525014263943,
+      "denominator_distance_min_bounds": [
+        18.757325879597147,
+        18.78417359783329
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.026439273655641148,
+      "sample_min": 0.026538377444458708,
+      "sample_max": 0.04409525467348462,
+      "upper": 0.044295074982735695,
+      "denominator_distance_min_bounds": [
+        18.757325879597147,
+        18.78417359783329
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.5194146646235936,
+      "sample_min": 0.5203991552797382,
+      "sample_max": 0.5304723479904946,
+      "upper": 0.5311631997795327,
+      "denominator_distance_min_bounds": [
+        3.813273615755414,
+        3.817027738560044
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.4369384912228638,
+      "sample_min": 0.4378891283857479,
+      "sample_max": 0.45078533282244526,
+      "upper": 0.45143650829810184,
+      "denominator_distance_min_bounds": [
+        4.157091431954534,
+        4.161132318413
+      ]
+    },
+    "height_kpc": 0.65,
+    "box_kpc": 128,
+    "mesh": 1024
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "circular",
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "diagonal",
+    "mass_msun": 24307464516.754322,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 14.17558917540314,
+      "curvature": 0.10543921901505783,
+      "bends": 0.14679542832007209,
+      "remainder": 0.11104060669489388
+    },
+    "slope_in_shape": {
+      "lower": 0.9748856874256508,
+      "sample_min": 0.9750135056425321,
+      "sample_max": 0.9858475419167899,
+      "upper": 0.985902725584012,
+      "denominator_distance_min_bounds": [
+        3.8066562734492453,
+        3.812986287600988
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.00474656227020037,
+      "sample_min": 0.004764574556998399,
+      "sample_max": 0.007252232079528969,
+      "upper": 0.007295937117573286,
+      "denominator_distance_min_bounds": [
+        3.8066562734492453,
+        3.812986287600988
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.0053396109955633295,
+      "sample_min": 0.005361040241325293,
+      "sample_max": 0.01009676024097814,
+      "upper": 0.010145732651805382,
+      "denominator_distance_min_bounds": [
+        3.8066562734492453,
+        3.812986287600988
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.009350509970277717,
+      "sample_min": 0.009387883526211711,
+      "sample_max": 0.017734262277939023,
+      "upper": 0.01781947856942112,
+      "denominator_distance_min_bounds": [
+        3.8066562734492453,
+        3.812986287600988
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.5642252925969101,
+      "sample_min": 0.565032906038692,
+      "sample_max": 0.5747089211248149,
+      "upper": 0.5752772608008471,
+      "denominator_distance_min_bounds": [
+        0.49463077659415455,
+        0.4950385226268501
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.3775558061212919,
+      "sample_min": 0.37818549099172466,
+      "sample_max": 0.40408870874518693,
+      "upper": 0.4049664053748686,
+      "denominator_distance_min_bounds": [
+        0.599893932476094,
+        0.6004559960661334
+      ]
+    },
+    "height_kpc": 0.65,
+    "box_kpc": 128,
+    "mesh": 1024
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "circular",
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "exponential_1kpc",
+    "mass_msun": 24307464516.754322,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 8.922219625773895,
+      "curvature": 0.16120209741063599,
+      "bends": 0.23686898064171563,
+      "remainder": 0.16681201280496363
+    },
+    "slope_in_shape": {
+      "lower": 0.9401566204485539,
+      "sample_min": 0.9404577869841068,
+      "sample_max": 0.9669145763712702,
+      "upper": 0.9670462749023586,
+      "denominator_distance_min_bounds": [
+        3.0749141788685113,
+        3.0801140752626694
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.010748039525797884,
+      "sample_min": 0.010788620653354165,
+      "sample_max": 0.01699170992720921,
+      "upper": 0.01708954801152654,
+      "denominator_distance_min_bounds": [
+        3.074914178868511,
+        3.0801140752626694
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.013085733283421986,
+      "sample_min": 0.013139112463208428,
+      "sample_max": 0.024967472970064544,
+      "upper": 0.02508961584263969,
+      "denominator_distance_min_bounds": [
+        3.074914178868511,
+        3.0801140752626694
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.02220456224217773,
+      "sample_min": 0.022296802975375587,
+      "sample_max": 0.04255050308868407,
+      "upper": 0.04275983767013432,
+      "denominator_distance_min_bounds": [
+        3.074914178868511,
+        3.0801140752626694
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.5809436080331026,
+      "sample_min": 0.5818269078858643,
+      "sample_max": 0.593415153073131,
+      "upper": 0.5940543257329909,
+      "denominator_distance_min_bounds": [
+        0.6191599565774176,
+        0.619717146179541
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.39559579021481245,
+      "sample_min": 0.3962819348243545,
+      "sample_max": 0.4193238998926713,
+      "upper": 0.4202250184512124,
+      "denominator_distance_min_bounds": [
+        0.7462928260783196,
+        0.7470040086810549
+      ]
+    },
+    "height_kpc": 0.65,
+    "box_kpc": 128,
+    "mesh": 1024
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "circular",
+    "anchor": "zhang_photometry",
+    "covariance": "diagonal",
+    "mass_msun": 16083012718.292147,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 17.544670206135784,
+      "curvature": 0.11912551478135035,
+      "bends": 0.13475039348155254,
+      "remainder": 0.10461315391530424
+    },
+    "slope_in_shape": {
+      "lower": 0.9798769845441052,
+      "sample_min": 0.9799762121977722,
+      "sample_max": 0.9885121327960305,
+      "upper": 0.9885543160361813,
+      "denominator_distance_min_bounds": [
+        4.224540082437639,
+        4.231212505690773
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.0039783367951327685,
+      "sample_min": 0.003991345535950517,
+      "sample_max": 0.006653882311832265,
+      "upper": 0.006689319399096273,
+      "denominator_distance_min_bounds": [
+        4.224540082437639,
+        4.231212505690773
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.004213601067545814,
+      "sample_min": 0.004230254601722363,
+      "sample_max": 0.007526626527868815,
+      "upper": 0.007563353844653235,
+      "denominator_distance_min_bounds": [
+        4.224540082437639,
+        4.231212505690773
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.007467223312674392,
+      "sample_min": 0.007496521668018949,
+      "sample_max": 0.013369905490395528,
+      "upper": 0.013434393333540035,
+      "denominator_distance_min_bounds": [
+        4.224540082437638,
+        4.231212505690773
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.5562419667795893,
+      "sample_min": 0.5571466263256862,
+      "sample_max": 0.5692831966012105,
+      "upper": 0.5699106723810284,
+      "denominator_distance_min_bounds": [
+        0.47364587554845294,
+        0.47408186953208925
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.3560426955147968,
+      "sample_min": 0.35688620250322795,
+      "sample_max": 0.3758842533794442,
+      "upper": 0.3767469694810371,
+      "denominator_distance_min_bounds": [
+        0.5918028330244985,
+        0.5923429450330508
+      ]
+    },
+    "height_kpc": 0.65,
+    "box_kpc": 128,
+    "mesh": 1024
+  },
+  {
+    "galaxy": "DDO154",
+    "tolerance_dex": 0.05,
+    "tracer": "circular",
+    "anchor": "zhang_photometry",
+    "covariance": "exponential_1kpc",
+    "mass_msun": 16083012718.292147,
+    "offset_dex": -0.11,
+    "remainder_rank": 2,
+    "min_shape_node": [
+      128,
+      0
+    ],
+    "min_shape_node_squared": {
+      "slope": 11.16686927656819,
+      "curvature": 0.17851926961814846,
+      "bends": 0.2174583783681446,
+      "remainder": 0.15783169692607266
+    },
+    "slope_in_shape": {
+      "lower": 0.9525156163857643,
+      "sample_min": 0.9527493788715103,
+      "sample_max": 0.9732473128978039,
+      "upper": 0.9733485993411269,
+      "denominator_distance_min_bounds": [
+        3.4180495498842975,
+        3.4235476660155553
+      ]
+    },
+    "curvature_in_shape": {
+      "lower": 0.008966314620887997,
+      "sample_min": 0.008996040873283678,
+      "sample_max": 0.015231137665610519,
+      "upper": 0.015309837010540412,
+      "denominator_distance_min_bounds": [
+        3.418049549884297,
+        3.4235476660155553
+      ]
+    },
+    "bend_in_shape": {
+      "lower": 0.01028605516615961,
+      "sample_min": 0.010327421047178618,
+      "sample_max": 0.018553394849476323,
+      "upper": 0.018644926793731656,
+      "denominator_distance_min_bounds": [
+        3.418049549884297,
+        3.4235476660155553
+      ]
+    },
+    "nonquadratic_in_shape": {
+      "lower": 0.01768438141894773,
+      "sample_min": 0.01775664622891243,
+      "sample_max": 0.032019483462879104,
+      "upper": 0.03217833788322002,
+      "denominator_distance_min_bounds": [
+        3.4180495498842975,
+        3.4235476660155553
+      ]
+    },
+    "bend_in_nonquadratic": {
+      "lower": 0.5718073060771218,
+      "sample_min": 0.5727901826930205,
+      "sample_max": 0.5872688234045037,
+      "upper": 0.5879676437023124,
+      "denominator_distance_min_bounds": [
+        0.5934099150714528,
+        0.5940027335206395
+      ]
+    },
+    "bend_after_slope": {
+      "lower": 0.37345116991700755,
+      "sample_min": 0.37433710306075063,
+      "sample_max": 0.3935937020860386,
+      "upper": 0.3941909302128763,
+      "denominator_distance_min_bounds": [
+        0.7340837416296014,
+        0.734775706301629
+      ]
+    },
+    "height_kpc": 0.65,
+    "box_kpc": 128,
+    "mesh": 1024
+  }
+]
