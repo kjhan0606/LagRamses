@@ -25,7 +25,8 @@ def margin(mask, origin, cells, base, level, shift, point_level):
     if not ((mask==0)|(mask==1)).all():
         raise ValueError("Non-binary mask")
     # The file edge is a conservative boundary even if the physical box wraps.
-    dist = distance_transform_cdt(np.pad(mask==1,1),metric="chessboard")[1:-1,1:-1]
+    dist = distance_transform_cdt(np.pad(mask==1,1),metric="chessboard")[1:-1,1:-1,1:-1]
+    assert dist.shape == mask.shape
     minima = np.empty(len(cells),dtype=int)
     counts = np.zeros(5,dtype=np.int64)
     for i, start in enumerate(starts):

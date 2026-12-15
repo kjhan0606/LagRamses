@@ -56,7 +56,8 @@ def main(base,ref,src):
     for old in previous["levels"]:
         level=old["level"]
         mask,origin=grid(src/f"ics/level_{level:03d}/ic_refmap",99,level)
-        dist=distance_transform_cdt(np.pad(mask==1,1),metric="chessboard")[1:-1,1:-1]
+        dist=distance_transform_cdt(np.pad(mask==1,1),metric="chessboard")[1:-1,1:-1,1:-1]
+        assert dist.shape == mask.shape
         blocks=reduce_blocks(dist,origin,2**(level-8))
         del dist
         near=by_cell<=3

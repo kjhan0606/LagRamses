@@ -1,3 +1,5 @@
+**Superseded.** The distance array retained padding along x, shifting the lookup by one cell. Disregard all margin statistics from this job.
+
 # Group 434 refinement margin at z = 99
 
 Grammar 1755184 (5c520cd) verified the 2,196 traced cells at level 8
