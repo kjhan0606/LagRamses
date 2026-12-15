@@ -1,0 +1,2 @@
+Archived synthetic spectra only. No galaxy velocity data, dumps, or backups.
+free_bytes=193077603991552
