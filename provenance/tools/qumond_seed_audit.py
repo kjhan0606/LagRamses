@@ -143,6 +143,26 @@ def audit(mode):
     if "ic_refmap_fixed=.false." in nml:
         from qumond_seed_remap import audit_remap
         out["remap"]=audit_remap(root/mode,text,dt[:,2],clock[:,3])
+        if root.name=="qumond_seed_limited_1753629":
+            limited=records(text,"RAR_QUMOND_CHILD_LIMIT_V1",4)
+            if not len(limited) or not np.all((limited[:,3]>=0)&(limited[:,3]<1)):
+                raise ValueError("Missing or invalid Euler limiter")
+            for change in out["remap"]:
+                step=change["step"]
+                rows=limited[limited[:,0]==step]
+                if len(rows)>change["created"]:
+                    raise ValueError("More limited octets than new grids")
+                change["theta"]=rows[:,3].tolist()
+                path=root/mode/f"gas_regrid_{step:05d}_after.tsv"
+                u=np.loadtxt(path)[:,4:]
+                if np.any(u[:,0]<=0) or not np.isfinite(u).all():
+                    raise ValueError("Invalid density or state")
+                internal=u[:,4]-.5*(u[:,1:4]**2).sum(1)/u[:,0]
+                if min(internal)<=0:
+                    raise ValueError("Nonpositive energy after refinement")
+                change["min_internal"]=float(min(internal))
+            if sum(len(x["theta"]) for x in out["remap"])!=len(limited):
+                raise ValueError("Unmatched limiter application")
     return pre[0], ev[ev[:,0]==0], out
 
 
