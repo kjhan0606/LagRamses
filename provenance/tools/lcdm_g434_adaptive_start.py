@@ -14,6 +14,9 @@ DM = 1.-0.04930169880390167/0.3149999976158142
 CUT = 2*DM/8**12
 
 
+NO_TABLE = "unused_adiabatic_yields.dat"
+
+
 def decks():
     raw = (ARCHIVE/"effective.nml").read_bytes()
     if hashlib.sha256(raw).hexdigest()!=TEMPLATE:
@@ -21,6 +24,11 @@ def decks():
     # Replace the obsolete parent comment, keep the archived no-dump schedule.
     base = "! Group 434, z=99, L8-12 GRAFIC, L13 startup only.\n"+raw.decode().split("\n",2)[2]
     base = base.replace("levelmax=12","levelmax=13").replace("metal=.false.","metal=.true.")
+    # Job 1751229 reached OPEN(34) with an unset filename. The primordial
+    # H/He fields are supplied by GRAFIC, with no stellar or sink sources.
+    if base.count("&PHYSICS_PARAMS\n")!=1 or "yieldtablefilename" in base.lower():
+        raise ValueError("Unexpected physics block")
+    base = base.replace("&PHYSICS_PARAMS\n",f"&PHYSICS_PARAMS\n  yieldtablefilename='{NO_TABLE}'\n")
     layout = scalar_layout(base,primordial=True)
     if layout["mask_slot"]!=18 or not DM/8**12 < CUT < DM/8**11:
         raise ValueError("Unsafe mask or particle mass cut")
@@ -56,6 +64,8 @@ def prepare(root, source):
 
 def check_stage(root, mode, source):
     """Require the same verified primordial IC view for both cases."""
+    if (root/NO_TABLE).exists() or (root/NO_TABLE).is_symlink():
+        raise ValueError("Unexpected legacy yield table")
     if (root/"effective.nml").read_text()!=decks()[mode]:
         raise ValueError("Unexpected startup deck")
     # Check the passive files independently of the fixed-only layout validator.

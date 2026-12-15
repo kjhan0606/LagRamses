@@ -26,6 +26,15 @@ class AdaptiveStart(unittest.TestCase):
         self.assertIn("ivar_refine=18",pair["adaptive"])
         self.assertTrue(DM/8**12<CUT<DM/8**11)
 
+    def test_no_legacy_yields(self):
+        from lcdm_g434_adaptive_start import check_stage, NO_TABLE
+        for mode,text in decks().items():
+            self.assertEqual(text.count(f"yieldtablefilename='{NO_TABLE}'"),1)
+            with tempfile.TemporaryDirectory() as tmp:
+                (Path(tmp)/NO_TABLE).touch()
+                with self.assertRaisesRegex(ValueError,"legacy yield"):
+                    check_stage(Path(tmp),mode,None)
+
     def test_archived_counts(self):
         report = census(self.log)
         self.assertEqual(report["total_particles"],75559226)
