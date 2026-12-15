@@ -1,0 +1,629 @@
+{
+  "deck_sha256": "14b4b74c21065d4e3e5c975f463d7b2aa60d2b445057fad99fce4f8f7eb34136",
+  "box_mpc": 37.114013671875,
+  "gas_L12_msun": 4597.173884110328,
+  "stellar_quantum_msun": 459.7173884110328,
+  "CDM_L12_msun": 24775.23716188866,
+  "switch_redshift": 28.612849579718308,
+  "ddo154_min_gap_kpc": 0.5875941815047572,
+  "initial_L12": {
+    "level": 12,
+    "a": 0.01,
+    "proper_kpc": 0.09061038494110107,
+    "threshold_nH": 38.50874792434401,
+    "threshold_gas_msun": 919434.776822066,
+    "one_quantum_nH": 0.038508747924343986,
+    "limiting_nH": 38.50874792434401,
+    "gas_only_refinement_nH": 1.5403499169737596,
+    "max_quanta_at_threshold": 1000,
+    "nominal_quanta_per_freefall": 20.00000000000001
+  },
+  "cases": [
+    {
+      "cap": 13,
+      "first_allowed_a": 0.0,
+      "permitted_ceiling": [
+        {
+          "level": 13,
+          "a": 0.01,
+          "proper_kpc": 0.04530519247055054,
+          "threshold_nH": 38.50874792434401,
+          "threshold_gas_msun": 114929.34710275826,
+          "one_quantum_nH": 0.3080699833947519,
+          "limiting_nH": 38.50874792434401,
+          "gas_only_refinement_nH": 12.322799335790076,
+          "max_quanta_at_threshold": 125,
+          "nominal_quanta_per_freefall": 2.5000000000000013
+        },
+        {
+          "level": 13,
+          "a": 0.02,
+          "proper_kpc": 0.09061038494110107,
+          "threshold_nH": 4.813593490543001,
+          "threshold_gas_msun": 114929.34710275826,
+          "one_quantum_nH": 0.038508747924343986,
+          "limiting_nH": 4.813593490543001,
+          "gas_only_refinement_nH": 1.5403499169737596,
+          "max_quanta_at_threshold": 125,
+          "nominal_quanta_per_freefall": 2.5000000000000013
+        },
+        {
+          "level": 13,
+          "a": 0.05,
+          "proper_kpc": 0.2265259623527527,
+          "threshold_nH": 1.0,
+          "threshold_gas_msun": 373062.4640424351,
+          "one_quantum_nH": 0.002464559867158015,
+          "limiting_nH": 1.0,
+          "gas_only_refinement_nH": 0.0985823946863206,
+          "max_quanta_at_threshold": 405,
+          "nominal_quanta_per_freefall": 8.115039227293277
+        },
+        {
+          "level": 13,
+          "a": 0.1,
+          "proper_kpc": 0.4530519247055054,
+          "threshold_nH": 1.0,
+          "threshold_gas_msun": 2984499.712339481,
+          "one_quantum_nH": 0.00030806998339475187,
+          "limiting_nH": 1.0,
+          "gas_only_refinement_nH": 0.012322799335790075,
+          "max_quanta_at_threshold": 3246,
+          "nominal_quanta_per_freefall": 64.92031381834622
+        },
+        {
+          "level": 13,
+          "a": 0.2,
+          "proper_kpc": 0.9061038494110109,
+          "threshold_nH": 1.0,
+          "threshold_gas_msun": 23875997.698715847,
+          "one_quantum_nH": 3.8508747924343984e-05,
+          "limiting_nH": 1.0,
+          "gas_only_refinement_nH": 0.0015403499169737594,
+          "max_quanta_at_threshold": 25968,
+          "nominal_quanta_per_freefall": 519.3625105467697
+        },
+        {
+          "level": 13,
+          "a": 0.5,
+          "proper_kpc": 2.265259623527527,
+          "threshold_nH": 1.0,
+          "threshold_gas_msun": 373062464.0424349,
+          "one_quantum_nH": 2.4645598671580164e-06,
+          "limiting_nH": 1.0,
+          "gas_only_refinement_nH": 9.858239468632065e-05,
+          "max_quanta_at_threshold": 405751,
+          "nominal_quanta_per_freefall": 8115.039227293272
+        },
+        {
+          "level": 13,
+          "a": 1.0,
+          "proper_kpc": 4.530519247055054,
+          "threshold_nH": 1.0,
+          "threshold_gas_msun": 2984499712.339479,
+          "one_quantum_nH": 3.0806998339475205e-07,
+          "limiting_nH": 1.0,
+          "gas_only_refinement_nH": 1.2322799335790082e-05,
+          "max_quanta_at_threshold": 3246015,
+          "nominal_quanta_per_freefall": 64920.31381834618
+        }
+      ],
+      "diagonal_below_gap_z0": false
+    },
+    {
+      "cap": 17,
+      "first_allowed_a": 0.7937005259840997,
+      "permitted_ceiling": [
+        {
+          "level": 13,
+          "a": 0.01,
+          "proper_kpc": 0.04530519247055054,
+          "threshold_nH": 38.50874792434401,
+          "threshold_gas_msun": 114929.34710275826,
+          "one_quantum_nH": 0.3080699833947519,
+          "limiting_nH": 38.50874792434401,
+          "gas_only_refinement_nH": 12.322799335790076,
+          "max_quanta_at_threshold": 125,
+          "nominal_quanta_per_freefall": 2.5000000000000013
+        },
+        {
+          "level": 13,
+          "a": 0.02,
+          "proper_kpc": 0.09061038494110107,
+          "threshold_nH": 4.813593490543001,
+          "threshold_gas_msun": 114929.34710275826,
+          "one_quantum_nH": 0.038508747924343986,
+          "limiting_nH": 4.813593490543001,
+          "gas_only_refinement_nH": 1.5403499169737596,
+          "max_quanta_at_threshold": 125,
+          "nominal_quanta_per_freefall": 2.5000000000000013
+        },
+        {
+          "level": 13,
+          "a": 0.05,
+          "proper_kpc": 0.2265259623527527,
+          "threshold_nH": 1.0,
+          "threshold_gas_msun": 373062.4640424351,
+          "one_quantum_nH": 0.002464559867158015,
+          "limiting_nH": 1.0,
+          "gas_only_refinement_nH": 0.0985823946863206,
+          "max_quanta_at_threshold": 405,
+          "nominal_quanta_per_freefall": 8.115039227293277
+        },
+        {
+          "level": 14,
+          "a": 0.1,
+          "proper_kpc": 0.2265259623527527,
+          "threshold_nH": 1.0,
+          "threshold_gas_msun": 373062.4640424351,
+          "one_quantum_nH": 0.002464559867158015,
+          "limiting_nH": 1.0,
+          "gas_only_refinement_nH": 0.0985823946863206,
+          "max_quanta_at_threshold": 405,
+          "nominal_quanta_per_freefall": 8.115039227293277
+        },
+        {
+          "level": 15,
+          "a": 0.2,
+          "proper_kpc": 0.2265259623527527,
+          "threshold_nH": 1.0,
+          "threshold_gas_msun": 373062.4640424351,
+          "one_quantum_nH": 0.002464559867158015,
+          "limiting_nH": 1.0,
+          "gas_only_refinement_nH": 0.0985823946863206,
+          "max_quanta_at_threshold": 405,
+          "nominal_quanta_per_freefall": 8.115039227293277
+        },
+        {
+          "level": 16,
+          "a": 0.5,
+          "proper_kpc": 0.28315745294094086,
+          "threshold_nH": 1.0,
+          "threshold_gas_msun": 728637.6250828806,
+          "one_quantum_nH": 0.0012618546519849044,
+          "limiting_nH": 1.0,
+          "gas_only_refinement_nH": 0.050474186079396174,
+          "max_quanta_at_threshold": 792,
+          "nominal_quanta_per_freefall": 15.849685990807172
+        },
+        {
+          "level": 17,
+          "a": 0.7937005259840997,
+          "proper_kpc": 0.2247422193355427,
+          "threshold_nH": 1.0,
+          "threshold_gas_msun": 364318.81254144025,
+          "one_quantum_nH": 0.0025237093039698092,
+          "limiting_nH": 1.0,
+          "gas_only_refinement_nH": 0.10094837215879238,
+          "max_quanta_at_threshold": 396,
+          "nominal_quanta_per_freefall": 7.924842995403585
+        },
+        {
+          "level": 17,
+          "a": 1.0,
+          "proper_kpc": 0.28315745294094086,
+          "threshold_nH": 1.0,
+          "threshold_gas_msun": 728637.6250828806,
+          "one_quantum_nH": 0.0012618546519849044,
+          "limiting_nH": 1.0,
+          "gas_only_refinement_nH": 0.050474186079396174,
+          "max_quanta_at_threshold": 792,
+          "nominal_quanta_per_freefall": 15.849685990807172
+        }
+      ],
+      "diagonal_below_gap_z0": true
+    },
+    {
+      "cap": 18,
+      "first_allowed_a": 0.7937005259840997,
+      "permitted_ceiling": [
+        {
+          "level": 13,
+          "a": 0.01,
+          "proper_kpc": 0.04530519247055054,
+          "threshold_nH": 38.50874792434401,
+          "threshold_gas_msun": 114929.34710275826,
+          "one_quantum_nH": 0.3080699833947519,
+          "limiting_nH": 38.50874792434401,
+          "gas_only_refinement_nH": 12.322799335790076,
+          "max_quanta_at_threshold": 125,
+          "nominal_quanta_per_freefall": 2.5000000000000013
+        },
+        {
+          "level": 13,
+          "a": 0.02,
+          "proper_kpc": 0.09061038494110107,
+          "threshold_nH": 4.813593490543001,
+          "threshold_gas_msun": 114929.34710275826,
+          "one_quantum_nH": 0.038508747924343986,
+          "limiting_nH": 4.813593490543001,
+          "gas_only_refinement_nH": 1.5403499169737596,
+          "max_quanta_at_threshold": 125,
+          "nominal_quanta_per_freefall": 2.5000000000000013
+        },
+        {
+          "level": 14,
+          "a": 0.05,
+          "proper_kpc": 0.11326298117637636,
+          "threshold_nH": 1.0,
+          "threshold_gas_msun": 46632.80800530439,
+          "one_quantum_nH": 0.01971647893726412,
+          "limiting_nH": 1.0,
+          "gas_only_refinement_nH": 0.7886591574905648,
+          "max_quanta_at_threshold": 50,
+          "nominal_quanta_per_freefall": 1.0143799034116596
+        },
+        {
+          "level": 15,
+          "a": 0.1,
+          "proper_kpc": 0.11326298117637636,
+          "threshold_nH": 1.0,
+          "threshold_gas_msun": 46632.80800530439,
+          "one_quantum_nH": 0.01971647893726412,
+          "limiting_nH": 1.0,
+          "gas_only_refinement_nH": 0.7886591574905648,
+          "max_quanta_at_threshold": 50,
+          "nominal_quanta_per_freefall": 1.0143799034116596
+        },
+        {
+          "level": 16,
+          "a": 0.2,
+          "proper_kpc": 0.11326298117637636,
+          "threshold_nH": 1.0,
+          "threshold_gas_msun": 46632.80800530439,
+          "one_quantum_nH": 0.01971647893726412,
+          "limiting_nH": 1.0,
+          "gas_only_refinement_nH": 0.7886591574905648,
+          "max_quanta_at_threshold": 50,
+          "nominal_quanta_per_freefall": 1.0143799034116596
+        },
+        {
+          "level": 17,
+          "a": 0.5,
+          "proper_kpc": 0.14157872647047043,
+          "threshold_nH": 1.0,
+          "threshold_gas_msun": 91079.70313536008,
+          "one_quantum_nH": 0.010094837215879235,
+          "limiting_nH": 1.0,
+          "gas_only_refinement_nH": 0.4037934886351694,
+          "max_quanta_at_threshold": 99,
+          "nominal_quanta_per_freefall": 1.9812107488508965
+        },
+        {
+          "level": 18,
+          "a": 0.7937005259840997,
+          "proper_kpc": 0.11237110966777135,
+          "threshold_nH": 1.0,
+          "threshold_gas_msun": 45539.85156768003,
+          "one_quantum_nH": 0.020189674431758474,
+          "limiting_nH": 1.0,
+          "gas_only_refinement_nH": 0.807586977270339,
+          "max_quanta_at_threshold": 49,
+          "nominal_quanta_per_freefall": 0.9906053744254482
+        },
+        {
+          "level": 18,
+          "a": 1.0,
+          "proper_kpc": 0.14157872647047043,
+          "threshold_nH": 1.0,
+          "threshold_gas_msun": 91079.70313536008,
+          "one_quantum_nH": 0.010094837215879235,
+          "limiting_nH": 1.0,
+          "gas_only_refinement_nH": 0.4037934886351694,
+          "max_quanta_at_threshold": 99,
+          "nominal_quanta_per_freefall": 1.9812107488508965
+        }
+      ],
+      "diagonal_below_gap_z0": true
+    },
+    {
+      "cap": 19,
+      "first_allowed_a": 0.7937005259840997,
+      "permitted_ceiling": [
+        {
+          "level": 13,
+          "a": 0.01,
+          "proper_kpc": 0.04530519247055054,
+          "threshold_nH": 38.50874792434401,
+          "threshold_gas_msun": 114929.34710275826,
+          "one_quantum_nH": 0.3080699833947519,
+          "limiting_nH": 38.50874792434401,
+          "gas_only_refinement_nH": 12.322799335790076,
+          "max_quanta_at_threshold": 125,
+          "nominal_quanta_per_freefall": 2.5000000000000013
+        },
+        {
+          "level": 13,
+          "a": 0.02,
+          "proper_kpc": 0.09061038494110107,
+          "threshold_nH": 4.813593490543001,
+          "threshold_gas_msun": 114929.34710275826,
+          "one_quantum_nH": 0.038508747924343986,
+          "limiting_nH": 4.813593490543001,
+          "gas_only_refinement_nH": 1.5403499169737596,
+          "max_quanta_at_threshold": 125,
+          "nominal_quanta_per_freefall": 2.5000000000000013
+        },
+        {
+          "level": 15,
+          "a": 0.05,
+          "proper_kpc": 0.05663149058818818,
+          "threshold_nH": 1.0,
+          "threshold_gas_msun": 5829.101000663049,
+          "one_quantum_nH": 0.15773183149811296,
+          "limiting_nH": 1.0,
+          "gas_only_refinement_nH": 6.3092732599245185,
+          "max_quanta_at_threshold": 6,
+          "nominal_quanta_per_freefall": 0.12679748792645745
+        },
+        {
+          "level": 16,
+          "a": 0.1,
+          "proper_kpc": 0.05663149058818818,
+          "threshold_nH": 1.0,
+          "threshold_gas_msun": 5829.101000663049,
+          "one_quantum_nH": 0.15773183149811296,
+          "limiting_nH": 1.0,
+          "gas_only_refinement_nH": 6.3092732599245185,
+          "max_quanta_at_threshold": 6,
+          "nominal_quanta_per_freefall": 0.12679748792645745
+        },
+        {
+          "level": 17,
+          "a": 0.2,
+          "proper_kpc": 0.05663149058818818,
+          "threshold_nH": 1.0,
+          "threshold_gas_msun": 5829.101000663049,
+          "one_quantum_nH": 0.15773183149811296,
+          "limiting_nH": 1.0,
+          "gas_only_refinement_nH": 6.3092732599245185,
+          "max_quanta_at_threshold": 6,
+          "nominal_quanta_per_freefall": 0.12679748792645745
+        },
+        {
+          "level": 18,
+          "a": 0.5,
+          "proper_kpc": 0.07078936323523521,
+          "threshold_nH": 1.0,
+          "threshold_gas_msun": 11384.96289192001,
+          "one_quantum_nH": 0.08075869772703388,
+          "limiting_nH": 1.0,
+          "gas_only_refinement_nH": 3.230347909081355,
+          "max_quanta_at_threshold": 12,
+          "nominal_quanta_per_freefall": 0.24765134360636207
+        },
+        {
+          "level": 19,
+          "a": 0.7937005259840997,
+          "proper_kpc": 0.056185554833885674,
+          "threshold_nH": 1.0,
+          "threshold_gas_msun": 5692.481445960004,
+          "one_quantum_nH": 0.1615173954540678,
+          "limiting_nH": 1.0,
+          "gas_only_refinement_nH": 6.460695818162712,
+          "max_quanta_at_threshold": 6,
+          "nominal_quanta_per_freefall": 0.12382567180318102
+        },
+        {
+          "level": 19,
+          "a": 1.0,
+          "proper_kpc": 0.07078936323523521,
+          "threshold_nH": 1.0,
+          "threshold_gas_msun": 11384.96289192001,
+          "one_quantum_nH": 0.08075869772703388,
+          "limiting_nH": 1.0,
+          "gas_only_refinement_nH": 3.230347909081355,
+          "max_quanta_at_threshold": 12,
+          "nominal_quanta_per_freefall": 0.24765134360636207
+        }
+      ],
+      "diagonal_below_gap_z0": true
+    },
+    {
+      "cap": 20,
+      "first_allowed_a": 0.7937005259840997,
+      "permitted_ceiling": [
+        {
+          "level": 13,
+          "a": 0.01,
+          "proper_kpc": 0.04530519247055054,
+          "threshold_nH": 38.50874792434401,
+          "threshold_gas_msun": 114929.34710275826,
+          "one_quantum_nH": 0.3080699833947519,
+          "limiting_nH": 38.50874792434401,
+          "gas_only_refinement_nH": 12.322799335790076,
+          "max_quanta_at_threshold": 125,
+          "nominal_quanta_per_freefall": 2.5000000000000013
+        },
+        {
+          "level": 14,
+          "a": 0.02,
+          "proper_kpc": 0.04530519247055054,
+          "threshold_nH": 4.813593490543001,
+          "threshold_gas_msun": 14366.168387844782,
+          "one_quantum_nH": 0.3080699833947519,
+          "limiting_nH": 4.813593490543001,
+          "gas_only_refinement_nH": 12.322799335790076,
+          "max_quanta_at_threshold": 15,
+          "nominal_quanta_per_freefall": 0.31250000000000017
+        },
+        {
+          "level": 16,
+          "a": 0.05,
+          "proper_kpc": 0.02831574529409409,
+          "threshold_nH": 1.0,
+          "threshold_gas_msun": 728.6376250828811,
+          "one_quantum_nH": 1.2618546519849037,
+          "limiting_nH": 1.2618546519849037,
+          "gas_only_refinement_nH": 50.47418607939615,
+          "max_quanta_at_threshold": 0,
+          "nominal_quanta_per_freefall": 0.01584968599080718
+        },
+        {
+          "level": 17,
+          "a": 0.1,
+          "proper_kpc": 0.02831574529409409,
+          "threshold_nH": 1.0,
+          "threshold_gas_msun": 728.6376250828811,
+          "one_quantum_nH": 1.2618546519849037,
+          "limiting_nH": 1.2618546519849037,
+          "gas_only_refinement_nH": 50.47418607939615,
+          "max_quanta_at_threshold": 0,
+          "nominal_quanta_per_freefall": 0.01584968599080718
+        },
+        {
+          "level": 18,
+          "a": 0.2,
+          "proper_kpc": 0.02831574529409409,
+          "threshold_nH": 1.0,
+          "threshold_gas_msun": 728.6376250828811,
+          "one_quantum_nH": 1.2618546519849037,
+          "limiting_nH": 1.2618546519849037,
+          "gas_only_refinement_nH": 50.47418607939615,
+          "max_quanta_at_threshold": 0,
+          "nominal_quanta_per_freefall": 0.01584968599080718
+        },
+        {
+          "level": 19,
+          "a": 0.5,
+          "proper_kpc": 0.03539468161761761,
+          "threshold_nH": 1.0,
+          "threshold_gas_msun": 1423.1203614900012,
+          "one_quantum_nH": 0.646069581816271,
+          "limiting_nH": 1.0,
+          "gas_only_refinement_nH": 25.84278327265084,
+          "max_quanta_at_threshold": 1,
+          "nominal_quanta_per_freefall": 0.03095641795079526
+        },
+        {
+          "level": 20,
+          "a": 0.7937005259840997,
+          "proper_kpc": 0.028092777416942837,
+          "threshold_nH": 1.0,
+          "threshold_gas_msun": 711.5601807450005,
+          "one_quantum_nH": 1.2921391636325423,
+          "limiting_nH": 1.2921391636325423,
+          "gas_only_refinement_nH": 51.6855665453017,
+          "max_quanta_at_threshold": 0,
+          "nominal_quanta_per_freefall": 0.015478208975397627
+        },
+        {
+          "level": 20,
+          "a": 1.0,
+          "proper_kpc": 0.03539468161761761,
+          "threshold_nH": 1.0,
+          "threshold_gas_msun": 1423.1203614900012,
+          "one_quantum_nH": 0.646069581816271,
+          "limiting_nH": 1.0,
+          "gas_only_refinement_nH": 25.84278327265084,
+          "max_quanta_at_threshold": 1,
+          "nominal_quanta_per_freefall": 0.03095641795079526
+        }
+      ],
+      "diagonal_below_gap_z0": true
+    },
+    {
+      "cap": 21,
+      "first_allowed_a": 0.7937005259840997,
+      "permitted_ceiling": [
+        {
+          "level": 14,
+          "a": 0.01,
+          "proper_kpc": 0.02265259623527527,
+          "threshold_nH": 38.50874792434401,
+          "threshold_gas_msun": 14366.168387844782,
+          "one_quantum_nH": 2.464559867158015,
+          "limiting_nH": 38.50874792434401,
+          "gas_only_refinement_nH": 98.58239468632061,
+          "max_quanta_at_threshold": 15,
+          "nominal_quanta_per_freefall": 0.31250000000000017
+        },
+        {
+          "level": 15,
+          "a": 0.02,
+          "proper_kpc": 0.02265259623527527,
+          "threshold_nH": 4.813593490543001,
+          "threshold_gas_msun": 1795.7710484805978,
+          "one_quantum_nH": 2.464559867158015,
+          "limiting_nH": 4.813593490543001,
+          "gas_only_refinement_nH": 98.58239468632061,
+          "max_quanta_at_threshold": 1,
+          "nominal_quanta_per_freefall": 0.03906250000000002
+        },
+        {
+          "level": 17,
+          "a": 0.05,
+          "proper_kpc": 0.014157872647047045,
+          "threshold_nH": 1.0,
+          "threshold_gas_msun": 91.07970313536013,
+          "one_quantum_nH": 10.09483721587923,
+          "limiting_nH": 10.09483721587923,
+          "gas_only_refinement_nH": 403.7934886351692,
+          "max_quanta_at_threshold": 0,
+          "nominal_quanta_per_freefall": 0.0019812107488508977
+        },
+        {
+          "level": 18,
+          "a": 0.1,
+          "proper_kpc": 0.014157872647047045,
+          "threshold_nH": 1.0,
+          "threshold_gas_msun": 91.07970313536013,
+          "one_quantum_nH": 10.09483721587923,
+          "limiting_nH": 10.09483721587923,
+          "gas_only_refinement_nH": 403.7934886351692,
+          "max_quanta_at_threshold": 0,
+          "nominal_quanta_per_freefall": 0.0019812107488508977
+        },
+        {
+          "level": 19,
+          "a": 0.2,
+          "proper_kpc": 0.014157872647047045,
+          "threshold_nH": 1.0,
+          "threshold_gas_msun": 91.07970313536013,
+          "one_quantum_nH": 10.09483721587923,
+          "limiting_nH": 10.09483721587923,
+          "gas_only_refinement_nH": 403.7934886351692,
+          "max_quanta_at_threshold": 0,
+          "nominal_quanta_per_freefall": 0.0019812107488508977
+        },
+        {
+          "level": 20,
+          "a": 0.5,
+          "proper_kpc": 0.017697340808808804,
+          "threshold_nH": 1.0,
+          "threshold_gas_msun": 177.89004518625015,
+          "one_quantum_nH": 5.168556654530168,
+          "limiting_nH": 5.168556654530168,
+          "gas_only_refinement_nH": 206.74226618120673,
+          "max_quanta_at_threshold": 0,
+          "nominal_quanta_per_freefall": 0.0038695522438494073
+        },
+        {
+          "level": 21,
+          "a": 0.7937005259840997,
+          "proper_kpc": 0.014046388708471419,
+          "threshold_nH": 1.0,
+          "threshold_gas_msun": 88.94502259312506,
+          "one_quantum_nH": 10.337113309060339,
+          "limiting_nH": 10.337113309060339,
+          "gas_only_refinement_nH": 413.4845323624136,
+          "max_quanta_at_threshold": 0,
+          "nominal_quanta_per_freefall": 0.0019347761219247034
+        },
+        {
+          "level": 21,
+          "a": 1.0,
+          "proper_kpc": 0.017697340808808804,
+          "threshold_nH": 1.0,
+          "threshold_gas_msun": 177.89004518625015,
+          "one_quantum_nH": 5.168556654530168,
+          "limiting_nH": 5.168556654530168,
+          "gas_only_refinement_nH": 206.74226618120673,
+          "max_quanta_at_threshold": 0,
+          "nominal_quanta_per_freefall": 0.0038695522438494073
+        }
+      ],
+      "diagonal_below_gap_z0": true
+    }
+  ]
+}
