@@ -44,7 +44,7 @@ cp "$0" job.sbatch
 printf 'runner=%s\nsolver=%s\nbuild=%s\npayload=%s\n' "$revision" "$solver" "$build" "$3" > revisions.txt
 archive=provenance/results/lcdm_g434_enclosing_z99_1746560
 git -C "$repo" archive "$revision" \
-  provenance/tools/lcdm_g434_{adaptive_start,startup_audit,phase_check,metal_layout,metal_pair,headers,reader_check,density_floor_summary,build_parity}.py \
+  provenance/tools/lcdm_g434_{adaptive_start,startup_audit,phase_check,registration,mode_pairs,metal_layout,metal_pair,headers,reader_check,density_floor_summary,build_parity}.py \
   provenance/tools/lcdm_compare_start_density_floors.py \
   "$archive"/reader_1746923/{selected_inputs.sha256,reader_density_check.json,effective.nml} \
   "$archive"/measured/geometry_z99.json | tar -x
@@ -56,6 +56,14 @@ sys.path.insert(0,sys.argv[1])
 from lcdm_g434_phase_check import verify_patch
 build=pathlib.Path(sys.argv[2])
 verify_patch(build/"source",build/"phase.patch")' "$tools" "$build"
+# Test the raw periodic field registration once, independently of MPI redistribution.
+grep -E '  ics/level_008/ic_(deltab|posc[xyz]|vel[cb][xyz])$' \
+    "$archive/reader_1746923/selected_inputs.sha256" > registration.sha256
+test "$(wc -l < registration.sha256)" -eq 10
+(cd "$ic" && sha256sum -c --status "$root/registration.sha256")
+env -u LD_LIBRARY_PATH OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+    /home/kjhan/miniconda3/bin/python3 -EB "$tools/lcdm_g434_registration.py" "$ic" > registration.json
+(cd "$ic" && sha256sum -c --status "$root/registration.sha256")
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
 module load intel/compiler/2025.3.0 intel/mpi/2021.17
@@ -79,6 +87,6 @@ for mode in fixed adaptive; do
     python3 -EB "$tools/lcdm_g434_startup_audit.py" audit "$ic"
 done
 cd "$root"
-sha256sum job.sbatch revisions.txt output_policy.txt build_check.json {fixed,adaptive}/{inputs.sha256,run.log,audit.json} > artifacts.sha256
+sha256sum job.sbatch revisions.txt registration.sha256 registration.json output_policy.txt build_check.json {fixed,adaptive}/{inputs.sha256,run.log,audit.json} > artifacts.sha256
 sha256sum -c --status artifacts.sha256
 echo G434_STARTUP_COMPARE_COMPLETE > COMPLETE

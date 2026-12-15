@@ -847,3 +847,36 @@ No full particle lists are written. The synthetic test compiles the
 diagnostic alone and checks reordering, a velocity swap, a one-ULP position
 change, an invalid coordinate and simulated rank reassignment. Actual
 MPI redistribution remains to be tested on Grammar.
+
+### Relative registration on the periodic parent
+
+Before either L13 startup case, the runner checks the ten L8 field
+hashes from reader 1746923 and writes registration.json once. The
+[vector diagnostic](tools/lcdm_g434_registration.py) reads the gas
+contrast, CDM displacement, CDM velocity and gas velocity. It uses
+the same periodic modes and seven shells as the signed scalar test.
+No additional lagRamses run or snapshot is required.
+
+For each vector v, measure the fraction of its Fourier power
+perpendicular to k with the real FFT multiplicities. For registration
+fit the principal phase of (−i k·v) times the conjugate gas contrast
+to −k·Δx. Weight by cross amplitude times multiplicity and express Δx
+in parent cells along x, y and z. A positive offset corresponds to
+moving the vector field toward increasing coordinate. Compare the
+weighted phase cosine before and after this fitted shift. The fit
+does not change any input. Inspect the weight at absolute phase
+at least π/2 and the design condition before interpreting the slope.
+A sign reversal or wrapped phase can invalidate the translation
+interpretation. The test assumes a positive longitudinal response
+relative to the gas contrast.
+
+The [synthetic checks](tools/test_g434_registration.py) recover
+one-cell shifts in all three axes from Fortran records and a smaller
+three-axis translation with positive cross power. A divergence-free
+addition carrying half the vector power leaves the scalar test
+unchanged. A common translation of every field remains invisible.
+Finite-difference gradients can contribute transverse power relative
+to continuum k. The output is diagnostic and supplies no automatic
+physical acceptance threshold. It cannot validate absolute placement
+against the parent halo or the refined subvolume. The MPI particle
+signature separately tests redistribution after reading the fields.
