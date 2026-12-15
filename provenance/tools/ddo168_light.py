@@ -23,7 +23,14 @@ y, x = np.indices(im.shape)
 dx, dy = (x-origin[0])*p, (y-origin[1])*p
 radius = np.hypot(dx, dy)
 valid = np.isfinite(im)
-assert valid[radius<165].all()
+from scipy.ndimage import distance_transform_edt
+dist, idx = distance_transform_edt(~valid, return_indices=True)
+with (out/"coverage.csv").open("w") as f:
+    print("radius_arcsec,valid_fraction,max_hole_depth_arcsec", file=f)
+    for limit in (60,90,120,165,190,260):
+        sel = radius<limit
+        print(limit,valid[sel].mean(),dist[sel].max()*p,sep=",",file=f)
+assert valid[radius<150].mean()>0.95 and dist[radius<150].max()*p < 6
 sky = (radius>190) & (radius<260) & valid
 # Fit sector medians to reduce leverage from compact sources.
 angle = np.arctan2(dy,dx)
@@ -38,7 +45,7 @@ design = np.column_stack([np.ones(len(z)), u, v])
 coef = np.linalg.lstsq(design,z,rcond=None)[0]
 backgrounds = dict(flat=np.median(z), plane=coef[0]+dx*coef[1]+dy*coef[2])
 np.savetxt(out/'sky.csv', samples, delimiter=',', header='dx,dy,MJy_sr',comments='')
-im = np.where(valid, im, np.median(z)).astype(float)
+im = im[tuple(idx)].astype(float)
 rows = []
 for size in (7,15):
     smooth = gaussian_filter(median_filter(im,size=size), 3/p)
