@@ -81,6 +81,26 @@ def restrict_initial(ic, base):
     return initial.reshape(16,r,16,r,16,r).mean(axis=(1,3,5))
 
 
+def initial_mass_crosscheck(cells,base,reported):
+    """Replay the original ordered reduction and independently sum the same leaves."""
+    from math import fsum
+    initial=cells[cells[:,0]==0]
+    count=8**(base-4)
+    if (len(initial)!=4544*count or np.any(initial[:4032*count,1]!=base)
+            or np.any(initial[4032*count:,1]!=base+1)
+            or not np.isfinite(initial).all() or np.any(initial[:,3]<=0)):
+        raise ValueError("Invalid initial mass records")
+    weights=np.ldexp(initial[:,3],-3*initial[:,1].astype(int))
+    ordered=np.cumsum(weights,dtype=np.float64)[-1]
+    # The inventory prints 15 significant decimal digits.
+    np.testing.assert_allclose(ordered,reported,rtol=6.e-15,atol=0.)
+    exact=fsum(weights)
+    nu=(len(weights)-1)*2.**-53
+    if abs(ordered-exact)>exact*nu/(1.-nu):
+        raise ValueError("Ordered gas sum exceeds binary64 summation bound")
+    return exact,ordered
+
+
 def load(folder,branch,n,dt,*,base=4,targets=None):
     run=folder/"run"
     if any(list(run.glob(p)) for p in ("output_*","backup_*","*.h5")):
@@ -100,7 +120,16 @@ def load(folder,branch,n,dt,*,base=4,targets=None):
     np.testing.assert_allclose(a,[r["a"] for r in begins],atol=5.e-16,rtol=0.)
     rho=raw[:,9:].reshape(n+1,16,16,16).transpose(0,3,2,1)
     masses=rho.mean(axis=(1,2,3))
-    np.testing.assert_allclose(masses,[r["gas"][0] for r in begins],atol=2.e-13,rtol=0.)
+    logged=np.array([r["gas"][0] for r in begins])
+    if base==6:
+        # The independent leaf record at initialization permits a compensated
+        # sum without changing the comparison tolerance or any later entry.
+        leaves=np.fromfile(run/"entropy.bin",dtype="<f8").reshape(-1,5)
+        precise,ordered=initial_mass_crosscheck(leaves,base,logged[0])
+        state.update(initial_ordered_mass=ordered,initial_compensated_mass=precise,
+                     initial_logged_mass=logged[0],initial_restricted_mass=masses[0])
+        logged[0]=precise
+    np.testing.assert_allclose(masses,logged,atol=2.e-13,rtol=0.)
     np.testing.assert_allclose(masses,expected,atol=0.,rtol=2.e-12)
     ic={}
     reference(folder,branch,leaf_density=ic,base=base)

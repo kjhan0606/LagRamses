@@ -6,6 +6,23 @@ from paired_growth import at,modes,norm,projection,score,BRANCHES,TARGETS
 
 
 class Growth(TestCase):
+    def test_initial_mass_crosscheck(self):
+        from paired_growth import initial_mass_crosscheck
+        cells=np.zeros((4544,5))
+        cells[:4032,1]=4
+        cells[4032:,1]=5
+        cells[:,3]=1.
+        self.assertEqual(initial_mass_crosscheck(cells,4,1.),(1.,1.))
+        with self.assertRaises(AssertionError):
+            initial_mass_crosscheck(cells,4,1.+1.e-13)
+        with self.assertRaises(ValueError):
+            initial_mass_crosscheck(cells[:-1],4,1.)
+        with self.assertRaises(ValueError):
+            initial_mass_crosscheck(cells[::-1],4,1.)
+        cells[0,3]=0
+        with self.assertRaises(ValueError):
+            initial_mass_crosscheck(cells,4,1.)
+
     def test_bracket(self):
         a=np.array([.02,.021,.023])
         got,j,w=at(a,np.column_stack((a,-a)),.022)
