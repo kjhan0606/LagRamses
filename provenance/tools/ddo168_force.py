@@ -14,7 +14,10 @@ out.mkdir()
 radii = np.array([1.24, 2.06, 2.89])
 scale = 4250 * np.deg2rad(1/3600)
 centres = dict(sparc=(198.6166561, 45.9197619), little=(198.6133333, 45.9294444))
-if len(sys.argv) == 4:
+literature = sys.argv[4:] == ['--geometry']
+angles = range(0,180,5)
+inclinations = (57,63,69)
+if len(sys.argv) >= 4:
     with Path(sys.argv[3]).open() as stream:
         light = list(csv.DictReader(stream))
     assert len(light) == 36
@@ -27,6 +30,13 @@ if len(sys.argv) == 4:
         for which, pick in [('min',min), ('max',max)]:
             point = pick(light,key=lambda d:float(d[key]))
             centres[key+'_'+which] = (float(point['ra']),float(point['dec']))
+    if literature:
+        # Johnson et al. 2015, Table 1. PA modulo 180 for a ring average.
+        angles = (89.7,95.5,101.3)
+        inclinations = (46.5,63)
+        coord = SkyCoord('13h14m27.3s', '+45d55m37.3s')
+        centres = dict(moment=centres['moment'], rotation=centres['rotation'],
+                       hi=(coord.ra.deg, coord.dec.deg))
     with (out/'positions.csv').open('w') as stream:
         print('label,ra,dec',file=stream)
         for name, coord in centres.items():
@@ -97,11 +107,11 @@ for target in (13.5, 16.0):
             sel = np.hypot(east, north) <= aperture
             flux = np.stack([na.ravel()[sel], robust.ravel()[sel]])
             total = flux.sum(axis=1)
-            for pa in range(0, 180, 5):
+            for pa in angles:
                 a = np.deg2rad(pa)
                 major = (east[sel]*np.sin(a)+north[sel]*np.cos(a))*scale
                 minor = (east[sel]*np.cos(a)-north[sel]*np.sin(a))*scale
-                for inc in (57, 63, 69):
+                for inc in inclinations:
                     s = np.hypot(major, minor/np.cos(np.deg2rad(inc)))
                     for eps, (grid, kernel, err) in kernels.items():
                         assert s.max() < grid[-1]
@@ -125,7 +135,7 @@ def write(name, data):
         writer.writeheader()
         writer.writerows(data)
 
-assert len(rows) == 2*len(centres)*2*36*3*2*3
+assert len(rows) == 2*len(centres)*2*len(angles)*len(inclinations)*2*3
 write('forces.csv', rows)
 summary = []
 for label in centres:
