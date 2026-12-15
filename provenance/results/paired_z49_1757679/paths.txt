@@ -1,0 +1,4 @@
+/gpfs/kjhan/RAR_QUMOND/runs/paired_z49_center_from_1757586/lcdm/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_z49_center_from_1757586/half/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_z49_center_from_1757586/newtonian/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_z49_center_from_1757586/qumond/run/effective.nml

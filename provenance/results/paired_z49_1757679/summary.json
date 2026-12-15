@@ -1,0 +1,753 @@
+{
+  "lcdm": {
+    "branch": "lcdm",
+    "reference": [
+      0.15651333071995852,
+      -1.293126244665246e-10,
+      2.3239683857396557e-11,
+      3.077892591462899e-10
+    ],
+    "records": [
+      {
+        "step": 0,
+        "a": 0.01999999955296517,
+        "gas": [
+          0.156513330719959,
+          -1.293126244665153e-10,
+          2.323968385798024e-11,
+          3.077892591531222e-10,
+          9.558591419304182e-09
+        ],
+        "cdm_mass": 0.843486669279186,
+        "ancestor_visits": 0
+      },
+      {
+        "step": 0,
+        "a": 0.0200300882499776,
+        "gas": [
+          0.156513330719959,
+          -1.718076255639768e-10,
+          7.216822152169221e-11,
+          3.0753512478603e-10,
+          9.60072530285417e-09
+        ],
+        "cdm_mass": 0.843486669279186,
+        "ancestor_visits": 512
+      },
+      {
+        "step": 1,
+        "a": 0.0200300882499776,
+        "gas": [
+          0.156513330719959,
+          -1.718076255639768e-10,
+          7.216822152169221e-11,
+          3.0753512478603e-10,
+          9.60072530285417e-09
+        ],
+        "cdm_mass": 0.843486669279186,
+        "ancestor_visits": 512
+      }
+    ],
+    "relative_gas_mass_change": [
+      3.1086244689504383e-15,
+      3.1086244689504383e-15,
+      3.1086244689504383e-15
+    ],
+    "scope": "Initial mass and momentum check. Later gas mass changes are measurements."
+  },
+  "newtonian": {
+    "branch": "newtonian",
+    "reference": [
+      0.9999999999999387,
+      -7.224307013960573e-15,
+      -6.389018533380436e-15,
+      1.699309942817554e-14
+    ],
+    "records": [
+      {
+        "step": 0,
+        "a": 0.01999999955296516,
+        "gas": [
+          0.999999999999938,
+          -7.224307021056232e-15,
+          -6.389018527884209e-15,
+          1.699309939140801e-14,
+          2.825767220148882e-11
+        ],
+        "cdm_mass": 0.0,
+        "ancestor_visits": 0
+      },
+      {
+        "step": 0,
+        "a": 0.02001259814535897,
+        "gas": [
+          0.999999999999938,
+          1.548789210865298e-13,
+          -5.268651541072605e-14,
+          -1.060566857430948e-13,
+          2.825991595745764e-11
+        ],
+        "cdm_mass": 0.0,
+        "ancestor_visits": 0
+      },
+      {
+        "step": 1,
+        "a": 0.02001259814535897,
+        "gas": [
+          0.999999999999938,
+          1.548789210865298e-13,
+          -5.268651541072605e-14,
+          -1.060566857430948e-13,
+          2.825991595745764e-11
+        ],
+        "cdm_mass": 0.0,
+        "ancestor_visits": 0
+      }
+    ],
+    "relative_gas_mass_change": [
+      -6.661338147750939e-16,
+      -6.661338147750939e-16,
+      -6.661338147750939e-16
+    ],
+    "scope": "Initial mass and momentum check. Later gas mass changes are measurements.",
+    "gas_step": {
+      "leaves": 4544,
+      "time": [
+        -50.46518669207643,
+        -50.445186692076426
+      ],
+      "a": [
+        0.019999999552965164,
+        0.020012598145358974
+      ],
+      "mass_relative_error": 0.0,
+      "frw_relative_error": 0.002484024279666208,
+      "gravity_kick_max_relative_internal_energy_error": [
+        2.220446049250313e-16,
+        2.220446049250313e-16
+      ],
+      "max_energy_join_error_code": 0.0,
+      "stellar_clock": {
+        "interval_gyr": [
+          0.0001163704435647658
+        ],
+        "integrated_gyr": 0.0001163704435647658,
+        "frw_interval_gyr": [
+          0.00011627479918254076
+        ],
+        "max_relative_error": 0.0008225718977581398
+      }
+    },
+    "composite_fields": [
+      {
+        "interface_faces": 384,
+        "relative_l2": {
+          "newton": 8.83644506458913e-10,
+          "total": 8.83644506458913e-10,
+          "force": 3.8479031943513994e-17
+        },
+        "regions": {
+          "level4_interface": {
+            "leaves": 96,
+            "volume": 0.0234375,
+            "phantom_rms": 0.0,
+            "signed_phantom_mass": 0.0,
+            "residual_rms": {
+              "newton": 4.621593560621438e-16,
+              "phantom": 0.0,
+              "total": 4.621593560621438e-16,
+              "force": 1.5625327177288547e-23
+            }
+          },
+          "level4_interior": {
+            "leaves": 3936,
+            "volume": 0.9609375,
+            "phantom_rms": 0.0,
+            "signed_phantom_mass": 0.0,
+            "residual_rms": {
+              "newton": 3.341729024180868e-16,
+              "phantom": 0.0,
+              "total": 3.341729024180868e-16,
+              "force": 0.0
+            }
+          },
+          "level5_interface": {
+            "leaves": 296,
+            "volume": 0.009033203125,
+            "phantom_rms": 0.0,
+            "signed_phantom_mass": 0.0,
+            "residual_rms": {
+              "newton": 1.627201246374438e-15,
+              "phantom": 0.0,
+              "total": 1.627201246374438e-15,
+              "force": 1.519287424202533e-23
+            }
+          },
+          "level5_interior": {
+            "leaves": 216,
+            "volume": 0.006591796875,
+            "phantom_rms": 0.0,
+            "signed_phantom_mass": 0.0,
+            "residual_rms": {
+              "newton": 2.159799130391669e-15,
+              "phantom": 0.0,
+              "total": 2.159799130391669e-15,
+              "force": 0.0
+            }
+          }
+        }
+      },
+      {
+        "interface_faces": 384,
+        "relative_l2": {
+          "newton": 8.35462208719779e-10,
+          "total": 8.35462208719779e-10,
+          "force": 3.910159111778565e-17
+        },
+        "regions": {
+          "level4_interface": {
+            "leaves": 96,
+            "volume": 0.0234375,
+            "phantom_rms": 0.0,
+            "signed_phantom_mass": 0.0,
+            "residual_rms": {
+              "newton": 4.617212159458035e-16,
+              "phantom": 0.0,
+              "total": 4.617212159458035e-16,
+              "force": 1.6030085346517277e-23
+            }
+          },
+          "level4_interior": {
+            "leaves": 3936,
+            "volume": 0.9609375,
+            "phantom_rms": 0.0,
+            "signed_phantom_mass": 0.0,
+            "residual_rms": {
+              "newton": 3.006746501004161e-16,
+              "phantom": 0.0,
+              "total": 3.006746501004161e-16,
+              "force": 0.0
+            }
+          },
+          "level5_interface": {
+            "leaves": 296,
+            "volume": 0.009033203125,
+            "phantom_rms": 0.0,
+            "signed_phantom_mass": 0.0,
+            "residual_rms": {
+              "newton": 1.8010266550442447e-15,
+              "phantom": 0.0,
+              "total": 1.8010266550442447e-15,
+              "force": 1.5100179984919076e-23
+            }
+          },
+          "level5_interior": {
+            "leaves": 216,
+            "volume": 0.006591796875,
+            "phantom_rms": 0.0,
+            "signed_phantom_mass": 0.0,
+            "residual_rms": {
+              "newton": 2.0783139546439004e-15,
+              "phantom": 0.0,
+              "total": 2.0783139546439004e-15,
+              "force": 0.0
+            }
+          }
+        }
+      }
+    ]
+  },
+  "qumond": {
+    "branch": "qumond",
+    "reference": [
+      0.9999999999999387,
+      -7.224307013960573e-15,
+      -6.389018533380436e-15,
+      1.699309942817554e-14
+    ],
+    "records": [
+      {
+        "step": 0,
+        "a": 0.01999999955296516,
+        "gas": [
+          0.999999999999938,
+          -7.224307021056232e-15,
+          -6.389018527884209e-15,
+          1.699309939140801e-14,
+          2.825767220148882e-11
+        ],
+        "cdm_mass": 0.0,
+        "ancestor_visits": 0
+      },
+      {
+        "step": 0,
+        "a": 0.02001259814535897,
+        "gas": [
+          0.999999999999938,
+          8.444462319254993e-12,
+          -1.913983600215651e-12,
+          -5.444699336196837e-12,
+          2.83687896462547e-11
+        ],
+        "cdm_mass": 0.0,
+        "ancestor_visits": 0
+      },
+      {
+        "step": 1,
+        "a": 0.02001259814535897,
+        "gas": [
+          0.999999999999938,
+          8.444462319254993e-12,
+          -1.913983600215651e-12,
+          -5.444699336196837e-12,
+          2.83687896462547e-11
+        ],
+        "cdm_mass": 0.0,
+        "ancestor_visits": 0
+      }
+    ],
+    "relative_gas_mass_change": [
+      -6.661338147750939e-16,
+      -6.661338147750939e-16,
+      -6.661338147750939e-16
+    ],
+    "scope": "Initial mass and momentum check. Later gas mass changes are measurements.",
+    "gas_step": {
+      "leaves": 4544,
+      "time": [
+        -50.46518669207643,
+        -50.445186692076426
+      ],
+      "a": [
+        0.019999999552965164,
+        0.020012598145358974
+      ],
+      "mass_relative_error": 3.3306690738754696e-16,
+      "frw_relative_error": 0.002484024279666208,
+      "gravity_kick_max_relative_internal_energy_error": [
+        2.220446049250313e-16,
+        4.440892098500626e-16
+      ],
+      "max_energy_join_error_code": 0.0,
+      "stellar_clock": {
+        "interval_gyr": [
+          0.0001163704435647658
+        ],
+        "integrated_gyr": 0.0001163704435647658,
+        "frw_interval_gyr": [
+          0.00011627479918254076
+        ],
+        "max_relative_error": 0.0008225718977581398
+      }
+    },
+    "composite_fields": [
+      {
+        "interface_faces": 384,
+        "relative_l2": {
+          "newton": 8.83644506458913e-10,
+          "phantom": 6.091454221029175e-16,
+          "total": 9.948173526732154e-10,
+          "force": 3.9448755698084285e-17
+        },
+        "regions": {
+          "level4_interface": {
+            "leaves": 96,
+            "volume": 0.0234375,
+            "phantom_rms": 0.010577569886328875,
+            "signed_phantom_mass": -0.00013079268884928227,
+            "residual_rms": {
+              "newton": 4.621593560621438e-16,
+              "phantom": 8.795019435271894e-18,
+              "total": 2.453899619196938e-14,
+              "force": 7.803594886243832e-22
+            }
+          },
+          "level4_interior": {
+            "leaves": 3936,
+            "volume": 0.9609375,
+            "phantom_rms": 0.015331969584291146,
+            "signed_phantom_mass": 0.0002138869556893561,
+            "residual_rms": {
+              "newton": 3.341729024180868e-16,
+              "phantom": 9.041134399334185e-18,
+              "total": 1.794599502995836e-14,
+              "force": 0.0
+            }
+          },
+          "level5_interface": {
+            "leaves": 296,
+            "volume": 0.009033203125,
+            "phantom_rms": 0.009249742867194466,
+            "signed_phantom_mass": -5.1144597895354296e-05,
+            "residual_rms": {
+              "newton": 1.627201246374438e-15,
+              "phantom": 1.9462310129085396e-17,
+              "total": 1.0442241067117819e-13,
+              "force": 7.483432163038378e-22
+            }
+          },
+          "level5_interior": {
+            "leaves": 216,
+            "volume": 0.006591796875,
+            "phantom_rms": 0.007079728980891396,
+            "signed_phantom_mass": -3.19496689447195e-05,
+            "residual_rms": {
+              "newton": 2.159799130391669e-15,
+              "phantom": 1.4656258506264872e-17,
+              "total": 1.2022758063264091e-13,
+              "force": 0.0
+            }
+          }
+        }
+      },
+      {
+        "interface_faces": 384,
+        "relative_l2": {
+          "newton": 8.843753912691871e-10,
+          "phantom": 6.211513457770263e-16,
+          "total": 8.055935942919729e-10,
+          "force": 4.1882472218887316e-17
+        },
+        "regions": {
+          "level4_interface": {
+            "leaves": 96,
+            "volume": 0.0234375,
+            "phantom_rms": 0.010587868634007656,
+            "signed_phantom_mass": -0.0001309170420000949,
+            "residual_rms": {
+              "newton": 4.92088650207344e-16,
+              "phantom": 8.42831146726618e-18,
+              "total": 1.9362377489628795e-14,
+              "force": 8.269868227942526e-22
+            }
+          },
+          "level4_interior": {
+            "leaves": 3936,
+            "volume": 0.9609375,
+            "phantom_rms": 0.015346625129415375,
+            "signed_phantom_mass": 0.00021408998173682938,
+            "residual_rms": {
+              "newton": 3.1235668577838076e-16,
+              "phantom": 9.237681458629843e-18,
+              "total": 1.1849159544734563e-14,
+              "force": 0.0
+            }
+          },
+          "level5_interface": {
+            "leaves": 296,
+            "volume": 0.009033203125,
+            "phantom_rms": 0.009258409613769381,
+            "signed_phantom_mass": -5.119297965774259e-05,
+            "residual_rms": {
+              "newton": 1.947383405680778e-15,
+              "phantom": 2.0703166459518833e-17,
+              "total": 8.588971484254379e-14,
+              "force": 8.033515349363034e-22
+            }
+          },
+          "level5_interior": {
+            "leaves": 216,
+            "volume": 0.006591796875,
+            "phantom_rms": 0.0070865096476441574,
+            "signed_phantom_mass": -3.1979960078991724e-05,
+            "residual_rms": {
+              "newton": 2.270975360934746e-15,
+              "phantom": 1.361833384343505e-17,
+              "total": 1.404343936215515e-13,
+              "force": 0.0
+            }
+          }
+        }
+      }
+    ]
+  },
+  "initial_gas_pair": {
+    "density_by_level": {
+      "4": {
+        "leaves": 4032,
+        "max_abs_error": 2.220446049250313e-16
+      },
+      "5": {
+        "leaves": 512,
+        "max_abs_error": 2.220446049250313e-16
+      }
+    },
+    "identical_newtonian_potential": true
+  },
+  "initial_force": {
+    "epoch": 0.01999999955296517,
+    "unit_m_s2": 6.834416059764938e-07,
+    "native_gradient": {
+      "4": {
+        "rho_tot": 0.999999999999142,
+        "checked": 4096,
+        "max_error_over_peak": 1.806367318679514e-16,
+        "poisson_relative_l2": 2.6612532249622402e-15,
+        "rho_tot_minus_base_mean": 4.218847493575595e-15,
+        "source": {
+          "gas_mass": 0.15651333071995854,
+          "cold_mass": 0.8434866692791791,
+          "deposited_mass": 0.9999999999991378,
+          "max_abs_density_error": 1.3322676295501878e-15,
+          "gas_density_rms": 0.007480065728978563,
+          "cold_density_rms": 0.0500345726078838,
+          "twice_covariance": 0.0005821809126884681
+        }
+      },
+      "5": {
+        "rho_tot": 0.999999999999142,
+        "checked": 64,
+        "max_error_over_peak": 2.04709916673777e-16,
+        "poisson": {
+          "216": {
+            "relative_l2": 5.566676603778103e-05,
+            "max_abs": 1.0244589912673796e-07,
+            "outward_phi_flux": 1.434316539728248e-06,
+            "integrated_source": 1.4344047181569069e-06,
+            "flux_minus_source": -8.817842865892085e-11
+          },
+          "64": {
+            "relative_l2": 0.00010294126337158934,
+            "max_abs": 1.0244589912673796e-07,
+            "outward_phi_flux": 5.602687456174877e-07,
+            "integrated_source": 5.603316922530954e-07,
+            "flux_minus_source": -6.294663560765523e-11
+          }
+        }
+      }
+    },
+    "regions": {
+      "base": {
+        "leaves": 4032,
+        "volume": 0.984375,
+        "rms_m_s2": {
+          "lcdm": 2.8533908050603334e-11,
+          "newtonian": 4.9735564133649125e-14,
+          "qumond": 2.4135248926816633e-12
+        },
+        "qumond_over_lcdm": {
+          "rms_ratio": 0.08458444908427575,
+          "alignment": 0.7217099396900473,
+          "gap_rms_m_s2": 2.6844079142171413e-11
+        },
+        "qumond_over_newtonian": {
+          "rms_ratio": 48.52714420200509,
+          "alignment": 0.9977890756729905,
+          "gap_rms_m_s2": 2.3639016011086153e-12
+        }
+      },
+      "fine_interior": {
+        "leaves": 64,
+        "volume": 0.001953125,
+        "rms_m_s2": {
+          "lcdm": 1.2048278598139005e-11,
+          "newtonian": 3.795437121127948e-14,
+          "qumond": 1.9167986006978012e-12
+        },
+        "qumond_over_lcdm": {
+          "rms_ratio": 0.15909315053470569,
+          "alignment": 0.15225652609613302,
+          "gap_rms_m_s2": 1.1908092710494898e-11
+        },
+        "qumond_over_newtonian": {
+          "rms_ratio": 50.50270995210578,
+          "alignment": 0.999262615377823,
+          "gap_rms_m_s2": 1.8788727816016247e-12
+        }
+      },
+      "fine_boundary": {
+        "leaves": 448,
+        "volume": 0.013671875,
+        "rms_m_s2": {
+          "lcdm": 2.1756660977439572e-11,
+          "newtonian": 4.291427500495231e-14,
+          "qumond": 2.112142313711741e-12
+        },
+        "qumond_over_lcdm": {
+          "rms_ratio": 0.0970802604269981,
+          "alignment": 0.6247949789653405,
+          "gap_rms_m_s2": 2.050343457696204e-11
+        },
+        "qumond_over_newtonian": {
+          "rms_ratio": 49.217709339561246,
+          "alignment": 0.998037148869628,
+          "gap_rms_m_s2": 2.0693140182121204e-12
+        }
+      },
+      "all": {
+        "leaves": 4544,
+        "volume": 1.0,
+        "rms_m_s2": {
+          "lcdm": 2.8429164885966366e-11,
+          "newtonian": 4.96282991365046e-14,
+          "qumond": 2.408786709298243e-12
+        },
+        "qumond_over_lcdm": {
+          "rms_ratio": 0.08472942201996601,
+          "alignment": 0.720285761881746,
+          "gap_rms_m_s2": 2.6746394664811172e-11
+        },
+        "qumond_over_newtonian": {
+          "rms_ratio": 48.536555779854154,
+          "alignment": 0.9977914405522103,
+          "gap_rms_m_s2": 2.3592703202986944e-12
+        }
+      }
+    },
+    "scope": "Initial peculiar accelerations. LCDM changes the sources, background and discretization."
+  },
+  "gas_only_rms_gap_code_units": {
+    "density": 4.453072131547768e-09,
+    "peculiar_velocity": 6.909556459077202e-08,
+    "internal_energy": 2.0334449091751254e-19,
+    "acceleration": 3.457512827981643e-06
+  },
+  "physical_response": {
+    "frw_estimate_myr": {
+      "lcdm": 0.11009486890284442,
+      "newtonian": 0.11648913673051194,
+      "qumond": 0.11648913673051194
+    },
+    "lcdm_to_qumond_duration": 0.9451084624100174,
+    "endpoint_unit_kms": 124921.3103382011,
+    "terms": [
+      "before_kicks",
+      "first_kick",
+      "second_kick"
+    ],
+    "qumond_minus_newtonian_by_level": {
+      "all": {
+        "rms_kms": 0.00863150846723705,
+        "term_rms_kms": [
+          1.3029056095203032e-09,
+          0.004312338282955979,
+          0.004319170329826063
+        ],
+        "gram_kms2": [
+          [
+            1.6975630273194727e-18,
+            -6.274844616662554e-13,
+            -6.28473435357099e-13
+          ],
+          [
+            -6.274844616662554e-13,
+            1.859626146664772e-05,
+            1.8625723563600788e-05
+          ],
+          [
+            -6.28473435357099e-13,
+            1.8625723563600788e-05,
+            1.8655232338049783e-05
+          ]
+        ]
+      },
+      "4": {
+        "rms_kms": 0.008648452190053132,
+        "term_rms_kms": [
+          1.2973037756317553e-09,
+          0.004320803460544741,
+          0.00432764886882795
+        ],
+        "gram_kms2": [
+          [
+            1.6829970862684074e-18,
+            -6.018165879805498e-13,
+            -6.027647430234863e-13
+          ],
+          [
+            -6.018165879805498e-13,
+            1.8669342544655408e-05,
+            1.8698920208136293e-05
+          ],
+          [
+            -6.027647430234863e-13,
+            1.8698920208136293e-05,
+            1.8728544731867833e-05
+          ]
+        ]
+      },
+      "5": {
+        "rms_kms": 0.007487146720215792,
+        "term_rms_kms": [
+          1.6171633540049979e-09,
+          0.0037406087141217408,
+          0.0037465386061686238
+        ],
+        "gram_kms2": [
+          [
+            2.615217313536694e-18,
+            -2.2445605038656103e-12,
+            -2.2481210523746927e-12
+          ],
+          [
+            -2.2445605038656103e-12,
+            1.3992153552163502e-05,
+            1.4014334957861586e-05
+          ],
+          [
+            -2.2481210523746927e-12,
+            1.4014334957861586e-05,
+            1.4036551527511933e-05
+          ]
+        ]
+      }
+    }
+  },
+  "scope": "Native LCDM has its own timestep. Only the two gas-only endpoints share a clock.",
+  "lcdm_half": {
+    "branch": "lcdm",
+    "reference": [
+      0.15651333071995852,
+      -1.293126244665246e-10,
+      2.3239683857396557e-11,
+      3.077892591462899e-10
+    ],
+    "records": [
+      {
+        "step": 0,
+        "a": 0.01999999955296517,
+        "gas": [
+          0.156513330719959,
+          -1.293126244665153e-10,
+          2.323968385798024e-11,
+          3.077892591531222e-10,
+          9.558591419304182e-09
+        ],
+        "cdm_mass": 0.843486669279186,
+        "ancestor_visits": 0
+      },
+      {
+        "step": 0,
+        "a": 0.02001504390147138,
+        "gas": [
+          0.156513330719959,
+          -1.505602774672926e-10,
+          4.769951670495321e-11,
+          3.076703964791544e-10,
+          9.579646117101253e-09
+        ],
+        "cdm_mass": 0.843486669279186,
+        "ancestor_visits": 512
+      },
+      {
+        "step": 1,
+        "a": 0.02001504390147138,
+        "gas": [
+          0.156513330719959,
+          -1.505602774672926e-10,
+          4.769951670495321e-11,
+          3.076703964791544e-10,
+          9.579646117101253e-09
+        ],
+        "cdm_mass": 0.843486669279186,
+        "ancestor_visits": 512
+      }
+    ],
+    "relative_gas_mass_change": [
+      3.1086244689504383e-15,
+      3.1086244689504383e-15,
+      3.1086244689504383e-15
+    ],
+    "scope": "Initial mass and momentum check. Later gas mass changes are measurements."
+  }
+}

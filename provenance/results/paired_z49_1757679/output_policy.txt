@@ -1,0 +1,2 @@
+z=49 gas startup only. Reuse the two unchanged LCDM results from 1757586. L4/5 frozen, gamma 5/3 adiabatic, no cooling, star formation, feedback, metals, sinks, dust, RT. Check the weak-contrast periodic source in Newtonian and QUMOND.
+One step. noutput=1, only a=1.1 (z=-0.09091), tout=1e100, foutput=fbackup=1e9, periodic step zero guarded. No reachable outputs, zero dumps and backups, zero bytes of snapshots. Reserve 256 MiB for logs/tables, 4 GiB free for build.
