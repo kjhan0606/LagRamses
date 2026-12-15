@@ -25,7 +25,7 @@ def moments(r, den, coeff):
     R = r[:, None, None]
     inner = s < R
     kernel = np.stack((np.where(inner, -.6*s**2/R**4, .4*R/s**3),
-                       -.4j*np.where(inner, s**2/R**4, R/s**3)))
+                       +.4j*np.where(inner, s**2/R**4, R/s**3)))
     mean = (kernel * dgm * c[:, None]).sum(axis=(-1, -2))
     # Poisson second moment, including fluctuations in the shell population.
     noise = 7.5 * GRAV * (abs(kernel)**2*dgm).sum(axis=(-1, -2))
