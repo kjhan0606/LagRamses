@@ -7,11 +7,12 @@ from qumond_remap_fft import owner,project
 from paired_composite import topology
 
 
-def refine(c,layers):
-    peak=np.argmax(c[:,6])
-    if c[peak,1]!=5:
-        raise ValueError("Expected L5 peak")
-    pos=c[peak,2:5]
+def refine(c,layers,*,pos=None):
+    if pos is None:
+        peak=np.argmax(c[:,6])
+        if c[peak,1]!=5:
+            raise ValueError("Expected L5 peak")
+        pos=c[peak,2:5]
     def split(rows,flag):
         if not flag.any():
             return rows
@@ -75,4 +76,5 @@ def case(step):
     return dict(step=step,peak= c[np.argmax(c[:,6]),2:5].tolist(),cases=results)
 
 
-Path("peak.json").write_text(json.dumps([case(k) for k in range(3)],allow_nan=False,indent=2))
+if __name__=="__main__":
+    Path("peak.json").write_text(json.dumps([case(k) for k in range(3)],allow_nan=False,indent=2))
