@@ -1,0 +1,2 @@
+NGC 1744 isothermal pattern. No dumps or backups.
+free_bytes=191052845678592
