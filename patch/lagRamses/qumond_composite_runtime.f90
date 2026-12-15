@@ -5,7 +5,7 @@ module qumond_composite_runtime
   use poisson_commons
   use qumond_composite_particles
   use qumond_composite_sinks
-  use pm_commons, only: nsink
+  use pm_commons, only: nsink,vsink
   use hydro_commons, only: uold,unew,smallr,nvar,courant_factor
 #ifdef PHASE0_STELLAR_ENRICHMENT
   use stellar_enrichment_config, only: use_channel_resolved_feedback
@@ -427,6 +427,7 @@ contains
   end subroutine qumond_evolution_end
 
   subroutine qumond_regrid_endpoint()
+    real(dp) :: bh_velocity(3)
     integer::lev,created,destroyed,previous_leaves,ierr,v,export_status
     real(dp),allocatable::before_cells(:,:)
     character(len=8)::export_env
@@ -447,6 +448,8 @@ contains
        before(v)=sum(uold(qh_composite_mesh%cell,v)*qh_composite_mesh%volume)
        scale(v)=sum(abs(uold(qh_composite_mesh%cell,v))*qh_composite_mesh%volume)
     enddo
+    if(qh_stellar_pic)call native_particle_remap(qh_composite_mesh,.false.)
+    if(qh_sink_sources)bh_velocity=vsink(1,:)
     created=0;destroyed=0
     do lev=levelmin,nlevelmax-1
        if(numbtot(1,lev)==0)exit
@@ -456,7 +459,13 @@ contains
        destroyed=destroyed+nkill
        call build_comm(lev+1)
     enddo
-    if(created==0.and.destroyed==0)return
+    if(qh_sink_sources)then
+       if(.not.native_sinks_cached().or.any(vsink(1,:)/=bh_velocity))call fail('remap changed BH')
+    endif
+    if(created==0.and.destroyed==0)then
+       if(qh_stellar_pic)call native_particle_remap(qh_composite_mesh,.true.)
+       return
+    endif
     previous_leaves=qh_composite_mesh%n
     if(export_remap)call export_regrid_gas('before',qh_composite_mesh,before_cells)
     ! Cell addresses may be reused. Never use an old potential as a guess on
@@ -474,6 +483,10 @@ contains
     if(.not.all(ieee_is_finite(after)))call fail('nonfinite gas inventory after regrid')
     mass_error=abs(after(1)-before(1))/before(1)
     if(mass_error>1d-12)call fail('gas mass changed during regrid')
+    if(qh_stellar_pic)then
+       if(any(abs(after-before)>1d-11*scale))call fail('nonconservative stellar gas remap')
+       call native_particle_remap(qh_composite_mesh,.true.)
+    endif
     if(export_remap)call export_regrid_gas('after',qh_composite_mesh,uold(qh_composite_mesh%cell,:))
     call qumond_publish_fixed_source(regridded=.true.)
     call refresh_gas_and_gravity_ghosts()

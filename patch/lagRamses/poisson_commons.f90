@@ -144,7 +144,7 @@ contains
        call clean_stop
     endif
     call qumond_history_configure()
-    if(.not.qh_evolve.or.qh_regrid.or..not.cosmo.or.filetype/='grafic'.or. &
+    if(.not.qh_evolve.or.(qh_regrid.and..not.qh_stellar_pic).or..not.cosmo.or.filetype/='grafic'.or. &
          .not.hydro.or..not.pic.or..not.poisson.or.static.or.ncpu/=1.or.nrestart/=0.or. &
          (star.neqv.qh_stellar_pic).or.(qh_stellar_sources.neqv.qh_stellar_pic).or. &
          (sink.neqv.qh_sink_sources).or.use_fdm.or.tracer.or.sidm.or.use_bimond.or.use_neutrino)then
@@ -184,6 +184,7 @@ contains
   end subroutine qumond_check_pic_header
 
   subroutine qumond_history_configure()
+    use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
     character(len=8)::env
     integer::status
     if(qh_checked)return
@@ -200,8 +201,8 @@ contains
     call get_environment_variable('RAR_QUMOND_COMPOSITE_REGRID',env,status=status)
     qh_regrid=status==0.and.trim(env)=='1'
     if(qh_regrid.and.(.not.qh_evolve.or..not.poisson.or..not.hydro.or.static.or. &
-         pic.or.star.or.sink.or.ic_refmap_fixed.or.ngridmax_auto))then
-       write(*,*) 'QUMOND regrid requires evolving gas only and fixed grid capacity'
+         ((pic.or.star.or.sink).and..not.qh_stellar_pic).or.ic_refmap_fixed.or.ngridmax_auto))then
+       write(*,*) 'QUMOND regrid requires gas or stellar GRAFIC and fixed grid capacity'
        call clean_stop
     endif
     env=''
@@ -210,6 +211,15 @@ contains
     env=''
     call get_environment_variable('RAR_QUMOND_SINK_SOURCES',env,status=status)
     qh_sink_sources=status==0.and.trim(env)=='1'
+    if(qh_regrid.and.qh_stellar_pic)then
+       if(.not.qh_stellar_sources.or.(sink.neqv.qh_sink_sources).or.ivar_refine/=0.or. &
+            rar_adaptive_birth.or.rar_birth_level/=0.or.sink_refine.or. &
+            .not.all(ieee_is_finite(m_refine(levelmin:nlevelmax-1))).or. &
+            any(m_refine(levelmin:nlevelmax-1)<=0d0))then
+          write(*,*) 'Stellar composite regrid needs GRAFIC initialization and positive gas mass cuts'
+          call clean_stop
+       endif
+    endif
     if(qh_sink_sources.and.(.not.qh_stellar_sources.or..not.sink))then
        write(*,*) 'Native sink sources require the synchronized stellar endpoint and sink physics'
        call clean_stop

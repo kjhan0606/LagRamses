@@ -971,7 +971,9 @@ subroutine poisson_refine(ind_cell,ok,ncell,ilevel)
            do i=1,ncell
               ok(i)=ok(i).or.(son(ind_cell(i))>0)
            end do
-        else if(ivar_refine < 0 .and. m_refine_eff(ilevel) > 0.0d0)then
+        else if((ivar_refine < 0.or.(qh_regrid.and.qh_stellar_pic)).and.m_refine_eff(ilevel)>0.0d0)then
+           ! Composite evolution skips rho_fine. Only initialization uses
+           ! the GRAFIC cpu_map2 flags. Subsequent decisions use gas mass.
            ! Zoom-in: use density criterion (quasi-Lagrangian)
            d_scale=mass_sph/vol_loc
            if(use_fdm)then

@@ -83,6 +83,8 @@ contains
     if(.not.initialized)call initialize(mesh)
     call validate()
     if(mesh%box/=domain_width)call fail('physical sink domain changed')
+    if(cloud_width<minval(mesh%width))call fail('mesh cannot resolve sink cloud')
+    displacement_limit=0.5d0*minval(mesh%width)
     source_x=xsink(:nb,:)
     call native_cloud_map(mesh,source_x,cloud_width,ptr,leaf,weights,max_error)
     allocate(sink_rho(mesh%n));sink_rho=0d0

@@ -13,6 +13,7 @@ module qumond_composite_particles
   private
   public :: native_particles_source,native_particles_force,native_particles_cached
   public :: native_particles_begin,native_particles_drift,native_particles_finish,native_particles_export
+  public :: native_particle_remap
   public :: native_stellar_begin,native_stellar_reconcile,native_stellar_identity
   integer,allocatable :: slots(:),ptr(:),leaf(:),slot_index(:)
   integer(i8b),allocatable :: identities(:)
@@ -391,15 +392,30 @@ contains
     drifted=.true.
   end subroutine
 
-  subroutine native_particles_finish(dt)
-    real(dp),intent(in) :: dt
-    integer :: p,grid,lev,child,d,unit,ios,status
+  subroutine native_particle_remap(mesh,after)
+    type(composite_mesh_t),intent(in) :: mesh
+    logical,intent(in) :: after
+    real(dp),allocatable,save :: birth(:,:),velocity(:,:)
+    if(step_open.or.stellar_open.or.(allocated(birth).neqv.after))call fail('invalid remap phase')
+    call check_base_lists()
+    if(.not.native_particles_cached())call fail('remap moved particle centres')
+    if(.not.after)then
+       allocate(birth(np,3))
+       birth(:,1)=tpp(slots);birth(:,2)=mp0(slots);birth(:,3)=indtab(slots)
+       velocity=vp(slots,:)
+    else
+       if(any(tpp(slots)/=birth(:,1)).or.any(mp0(slots)/=birth(:,2)).or.any(indtab(slots)/=birth(:,3)).or. &
+            any(vp(slots,:)/=velocity))call fail('remap changed stellar history or velocity')
+       deallocate(birth,velocity)
+       if(cloud_width<minval(mesh%width))call fail('remapped mesh cannot resolve stellar cloud')
+       displacement_limit=0.5d0*minval(mesh%width)
+       call refresh_particle_levels()
+    endif
+  end subroutine
+
+  subroutine refresh_particle_levels()
+    integer :: p,grid,lev,child,d
     real(dp) :: q(3)
-    character(len=8) :: env
-    character(len=80) :: filename
-    if(.not.step_open.or..not.drifted)call fail('invalid endpoint particle kick')
-    call validate_roster()
-    vp(slots,:)=half_v+0.5d0*dt*accel
     do p=1,np
        q=xp(slots(p),:)/boxlen;grid=son(1)
        do lev=1,nlevelmax
@@ -413,6 +429,18 @@ contains
        if(lev>nlevelmax)call fail('particle centre has no containing leaf')
        levelp(slots(p))=lev
     enddo
+  end subroutine
+
+  subroutine native_particles_finish(dt)
+    real(dp),intent(in) :: dt
+    integer :: p,grid,lev,child,d,unit,ios,status
+    real(dp) :: q(3)
+    character(len=8) :: env
+    character(len=80) :: filename
+    if(.not.step_open.or..not.drifted)call fail('invalid endpoint particle kick')
+    call validate_roster()
+    vp(slots,:)=half_v+0.5d0*dt*accel
+    call refresh_particle_levels()
     call validate_roster()
     env='';call get_environment_variable('RAR_QUMOND_GRAVITY_KICKS',env,status=status)
     if(status==0.and.trim(env)=='1')then
