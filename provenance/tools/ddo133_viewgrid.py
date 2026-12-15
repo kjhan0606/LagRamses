@@ -80,7 +80,7 @@ def score(audit,y,out):
                 if case=="free":
                     assert np.all(best<=np.minimum(prev["inc"],prev["pa"])+1e-10)
                 prev[case]=best
-                for k,(j,l) in enumerate(zip(*np.unravel_index(d.argmin(1),ok.shape))):
+                for k,(j,l) in enumerate(zip(*np.unravel_index(d.argmin(1),dist.shape[1:]))):
                     diff=data[qi[k],0]-data[hi[j],l]
                     assert abs(np.linalg.norm(diff)-best[k])<1.e-10
                     rows.append(dict(mode=mode,family=family,case=case,myr=audit[qi[k]]["myr"],
