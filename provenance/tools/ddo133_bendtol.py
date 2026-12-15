@@ -7,14 +7,18 @@ from scipy.optimize import linprog
 from ddo133_joint import R,RADII,GROUPS,selection,bends,label,M_PER_KPC,write_csv
 
 
-def bounds(r,b,q,C,tol,decline):
+def bounds(r,b,q,C,tol,decline,*,dex=False):
     # x is the total force ratio. The halo mass at each sample is
     # proportional to r^2*(q*x-b). Parameterize the halo by nonnegative
     # shell densities or their successive nonnegative decreases.
     v=np.sqrt(q*r)
-    lo=(1-tol/v)**2
-    hi=(1+tol/v)**2
-    assert min(v)>tol
+    if dex:
+        lo=np.full_like(v,10**(-tol))
+        hi=np.full_like(v,10**tol)
+    else:
+        lo=(1-tol/v)**2
+        hi=(1+tol/v)**2
+        assert min(v)>tol
     A=np.tril(np.ones((len(r),len(r))))*np.diff(np.r_[0,r**3])
     if decline:
         A=A@np.triu(np.ones_like(A))
@@ -58,7 +62,7 @@ def bounds(r,b,q,C,tol,decline):
     lower=max(0.,d@dual+np.minimum(cost*L,cost*U).sum()-1.e-10)
     x=B+A@np.maximum(0,res.x[:m])
     err=v*(np.sqrt(x)-1)
-    assert max(abs(err))<=tol+1e-7
+    assert max(abs(np.log10(x) if dex else err))<=tol+1e-7
     gap=-C@np.log10(x)
     upper=max(abs(gap))
     assert lower<=upper+1.e-9
