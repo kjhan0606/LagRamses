@@ -1,0 +1,2 @@
+Static disc analysis. DDO 47 map-only forecast. No dumps or backups.
+free_bytes=192085281996800
