@@ -85,13 +85,45 @@ def gravity_budget(directory, z, vectors, target, modes, wb, wf, H):
         parallel = unit @ response
         rows.append(dict(vector=vector, k_Mpc_inv=float(target[i]), k2_psi=psi, velocity_budget=velocity_budget,
                          direct_sync=direct, interpolated_sync=staged,
+                         direct_fields={label: {key: row[key] for key in
+                                        ("synchronous","count","newtonian","volume_shift","velocity","growth")
+                                        if key in row} for label,row in (("baryon",gas[i]),("fdm",wave[i]))},
                          direct_sync_minus_psi=direct-psi, interpolation_shift=staged-direct,
                          mesh_shift=staged*(parallel-1), longitudinal_minus_psi=staged*parallel-psi,
                          response_xyz=response.tolist(), transverse_xyz=(staged*(response-parallel*unit)).tolist()))
     return rows
 
 
-def prepare(run, source, *, oblique=False, continuity=None, gravity=None):
+def direct_pair(budget, density, wb, wf, z, H):
+    """Keep velocities and phases identical between the two direct density conventions."""
+    if density not in ("synchronous","count") or not budget:
+        raise ValueError("Direct density requires a validated gravity export")
+    modes = {key: [] for key in ("deltab","deltac","velb","velc")}
+    forecast = []
+    for row in budget:
+        shifts = []
+        scale = 1.
+        for label,species in (("b","baryon"),("c","fdm")):
+            field = row["direct_fields"][species]
+            if not {"newtonian","volume_shift"} <= field.keys() or not np.isfinite(list(field.values())).all():
+                raise ValueError("Incomplete coordinate density export")
+            scale = max(scale, *(abs(field[k]) for k in ("count","synchronous","newtonian","volume_shift")))
+            if abs(field["newtonian"]+field["volume_shift"]-field["count"]) > 1.e-13*scale:
+                raise ValueError("Inconsistent volume conversion")
+            shifts.append(field["count"]-field["synchronous"])
+            modes["delta"+label].append(field[density])
+            modes["vel"+label].append(-H/(1+z)/row["k_Mpc_inv"]*field["velocity"])
+        if abs(shifts[0]-shifts[1]) > 1.e-13*scale:
+            raise ValueError("Gauge shift differs between species")
+        source = -1.5*(100/299792.458)**2*(1+z)*(wb*modes["deltab"][-1]+wf*modes["deltac"][-1])
+        unit = np.asarray(row["vector"])/np.linalg.norm(row["vector"])
+        predicted = source*np.array(row["response_xyz"])
+        forecast.append(dict(vector=row["vector"], source=source, common_count_shift=shifts[0],
+                             mesh_xyz=predicted.tolist(), longitudinal_minus_psi=float(unit@predicted-row["k2_psi"])))
+    return {key:np.asarray(value) for key,value in modes.items()},forecast
+
+
+def prepare(run, source, *, oblique=False, continuity=None, gravity=None, direct_density=None):
     with np.load(source, allow_pickle=False) as archive:
         data = {key: archive[key] for key in archive.files}
     if data.pop("schema").item() != "rar_signed_v1":
@@ -134,6 +166,9 @@ def prepare(run, source, *, oblique=False, continuity=None, gravity=None):
     budget = None
     if gravity is not None:
         budget = gravity_budget(gravity, z, vectors, target, modes, wb, wf, H)
+    direct_forecast = None
+    if direct_density is not None:
+        modes,direct_forecast = direct_pair(budget,direct_density,wb,wf,z,H)
     peak = max(np.abs(modes[key]).max() for key in ("velb", "velc"))
     if not np.isfinite(peak) or peak == 0:
         raise ValueError("No velocity signal")
@@ -163,7 +198,14 @@ def prepare(run, source, *, oblique=False, continuity=None, gravity=None):
     report = dict(vectors=vectors, offsets_rad=offsets, z=z, H_km_s_Mpc=H, k_Mpc_inv=target.tolist(), curvature_amplitude=scale,
                   amplitudes={key: (scale*value).tolist() for key, value in modes.items()})
     report["reader_continuity"] = checked
-    report["gravity_forecast"] = budget
+    if direct_density is None:
+        report["gravity_forecast"] = budget
+    else:
+        report["density_convention"] = "direct_"+direct_density
+        report["velocity_convention"] = "direct_newtonian"
+        report["direct_gravity_forecast"] = direct_forecast
+        report["interpolated_reference"] = budget
+        report["interpolated_continuity"] = report.pop("reader_continuity")
     with (run / "signed_modes.json").open("x") as stream:
         json.dump(report, stream, indent=2, allow_nan=False)
 
@@ -191,11 +233,14 @@ if __name__ == "__main__":
     parser.add_argument("--redshift",type=int,choices=(19,49,99))
     parser.add_argument("--oblique",action="store_true")
     parser.add_argument("--continuity", type=Path)
+    parser.add_argument("--direct-density",choices=("synchronous","count"))
     args = parser.parse_args()
+    if args.direct_density and args.redshift is None:
+        parser.error("Direct staging requires --redshift")
     parser_error = args.redshift is not None and args.continuity is None
     if parser_error:
         parser.error("Native signed staging requires --continuity")
     prepare(args.run, args.source, oblique=args.oblique, continuity=args.continuity,
-            gravity=args.continuity.parent if args.redshift is not None else None)
+            gravity=args.continuity.parent if args.redshift is not None else None, direct_density=args.direct_density)
     if args.redshift is not None:
         print(configure(args.run, Path(__file__).with_name("fdm_grafic_phase.nml"),args.redshift))

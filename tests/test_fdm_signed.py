@@ -155,6 +155,7 @@ class SignedReader(unittest.TestCase):
             sys.modules["fdm_helpers"] = SimpleNamespace(__path__=[str(path)],__spec__=spec)
             continuity = importlib.import_module("fdm_helpers.fdm_continuity")
             exporter = importlib.import_module("fdm_helpers.fdm_export")
+            gauge = importlib.import_module("fdm_helpers.fdm_density_gauge")
         k = self.k*np.array([.5,1.,7.,8.,16.])
         d = np.array([2.,4.,-3.,6.,7.])[:,None]/(1+continuity.REDSHIFTS)**2
         fields = dict(delta_baryon=d,delta_fdm=-2*d,v_newtonian_baryon=2*d,v_newtonian_fdm=-4*d)
@@ -186,3 +187,64 @@ class SignedReader(unittest.TestCase):
                     np.testing.assert_allclose(1j*projection[1:],expected,rtol=2.e-6,atol=1.e-12)
                     expected_d = report["amplitudes"]["delta"+key[-1]][i]
                     np.testing.assert_allclose(projection[0],expected_d,rtol=2.e-6,atol=0.)
+
+        # A time-independent curvature shifts both coordinate densities without changing their growth.
+        vectors = np.array([(1,0,0),(0,0,8),(2,-3,6)])
+        target = self.k*np.linalg.norm(vectors,axis=1)
+        take = [1,3,2]
+        transfer = {key:value[take] for key,value in fields.items()}
+        shift = np.array([.00001,-.00002,.00003])
+        hconf = 13000./299792.458/(1+continuity.REDSHIFTS)
+        transfer.update(H=np.broadcast_to(hconf,transfer["delta_baryon"].shape),
+                        v_newtonian_cdm=d[take],etak=np.broadcast_to(
+                            (-shift*target/3)[:,None],transfer["delta_baryon"].shape))
+        counts = gauge.count_rows(vectors,target,transfer)
+        self.assertEqual({row["status"] for row in counts},{"consistent"})
+        (self.run/"coordinate_counts.json").write_text(json.dumps(counts))
+        frames,sources = [],[]
+        for z in continuity.CENTRES:
+            for i,(mode,ki) in enumerate(zip(vectors,target,strict=True)):
+                base = dict(z=z,vector=mode.tolist(),k_Mpc_inv=ki)
+                b = 1.*np.array([4.,6.,-3.])[i]/(1+z)**2
+                frames.append(dict(**base,synchronous_baryon=b,synchronous_fdm=-2*b,
+                                   k_over_Hconf=ki*299792.458*(1+z)/13000))
+                factor = -1.5*(100/299792.458)**2*(1+z)
+                sync = factor*(.022*b-.24*b)
+                sources.append(dict(**base,matter_sync=sync,matter_count=sync+factor*.142*shift[i],k2_psi=sync))
+        (self.run/"density_frames.json").write_text(json.dumps(frames))
+        (self.run/"gravity_sources.json").write_text(json.dumps(sources))
+        for z in continuity.CENTRES:
+            paths = []
+            for definition in ("synchronous","count"):
+                root = self.run/f"{z}_{definition}"
+                root.mkdir()
+                paths.append(root/"ic")
+                prepare(root,self.run/f"signed_z{z}.npz",oblique=True,continuity=modes,
+                        gravity=self.run,direct_density=definition)
+                report = json.loads((root/"signed_modes.json").read_text())
+                self.assertEqual(report["density_convention"],"direct_"+definition)
+                self.assertNotIn("gravity_forecast",report)
+                for row in report["direct_gravity_forecast"]:
+                    expected = next(r for r in sources if r["z"]==z and r["vector"]==row["vector"])
+                    field = "matter_count" if definition=="count" else "matter_sync"
+                    np.testing.assert_allclose(row["source"],expected[field],rtol=1.e-12,atol=0.)
+            for field in ("velb","velc"):
+                for axis in "xyz":
+                    left,right = [(p/("ic_"+field+axis)).read_bytes() for p in paths]
+                    self.assertEqual(left,right)
+            for field in ("delta","deltac","deltab"):
+                left,right = [read_grafic(p/("ic_"+field))[1] for p in paths]
+                fft = np.fft.fftn(right-left,norm="forward")
+                for i,mode in enumerate(vectors):
+                    actual = 2*fft[tuple(mode)]*np.exp(-1j*report["offsets_rad"][i])
+                    np.testing.assert_allclose(actual,shift[i]*report["curvature_amplitude"],rtol=1.e-4,atol=0.)
+
+    def test_reject_inconsistent_coordinate_fields(self):
+        from prepare_fdm_signed import direct_pair
+        base = dict(count=1.25,synchronous=1.,newtonian=1.5,volume_shift=-.25,velocity=1.,growth=1.)
+        for change,msg in ((dict(volume_shift=-.2),"volume conversion"),
+                           (dict(synchronous=.9),"between species"),
+                           (dict(newtonian=np.nan),"Incomplete")):
+            row = dict(direct_fields=dict(baryon=base,fdm=base | change),k_Mpc_inv=self.k)
+            with self.assertRaisesRegex(ValueError,msg):
+                direct_pair([row],"count",.022,.12,49,13000.)

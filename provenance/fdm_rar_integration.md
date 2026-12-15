@@ -574,3 +574,30 @@ transfer table to the lagCAMB export and continuity functions, stages
 all three redshifts, and recovers signed complex Fourier coefficients
 of both densities and all six velocity components from the float32
 GRAFIC files. Native CAMB and lagRamses execution remain separate.
+
+### Direct densities at fixed velocity
+
+The two optional reader modes --direct-synchronous and --direct-count
+take the same TRANSFER_JOB REDSHIFT CAMB_REVISION arguments as --signed.
+Use the same export and redshift for both. Each mode stages one 32 cubed
+initial state, with one scheduled initial dump, no backup and no requested
+evolution. Estimate 8 MiB per dump with a 32 MiB cap and reserve 1 GiB
+per run. Separate submissions require separate approval.
+
+Both variants use the direct Newtonian velocity transfer at each mesh
+wave number for both species. The peak velocity fixes a common curvature
+amplitude. The count variant replaces the direct synchronous density by
+the coordinate mass contrast from lagCAMB count_rows. Require equality
+to the Newtonian density plus the volume shift and the same additive
+correction to synchronous density for both species. The gas minus wave
+density is unchanged before float32 rounding. The weighted Poisson
+source changes even for a common shift.
+
+The signed_modes.json direct_gravity_forecast uses the selected density
+and the original seven-point Poisson and fourth-order gradient symbols.
+The interpolated table budget remains under interpolated_reference.
+Only the original interpolated mode supports --signed-force. Direct
+reader completion verifies initialization, not an evolved force or
+the physical choice of density gauge. The synthetic lagCAMB export test
+compares both species and total density Fourier amplitudes and requires
+byte-identical velocity files across the two conventions at each epoch.

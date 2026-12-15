@@ -15,6 +15,7 @@ base=/gpfs/kjhan/RAR_QUMOND
 revision=${1:?Pass the full RAR analysis revision}
 fixture=()
 signed=0
+density_args=()
 force_args=()
 steps=0
 period=1000000000
@@ -25,7 +26,7 @@ times='1.0d100'
 purpose='initial FDM phase'
 case "${2:-}" in
     "") ;;
-    --signed|--signed-force)
+    --signed|--signed-force|--direct-count|--direct-synchronous)
         signed=1
         if [[ $2 == --signed-force ]]; then
             [[ $# == 7 && $6 =~ ^[1-9][0-9]*$ && $7 =~ ^[0-9a-f]{64}$ ]]
@@ -41,6 +42,10 @@ case "${2:-}" in
         redshift=$4
         fixture=(--signed --mode 2 -3 6)
         purpose="signed lagCAMB gas and FDM modes at initialization"
+        if [[ $2 == --direct-* ]]; then
+            density_args=(--direct-density "${2#--direct-}")
+            purpose="direct lagCAMB ${2#--direct-} density and Newtonian velocities at initialization"
+        fi
         ;;
     --coherent) fixture=(--coherent); purpose="matched gas and FDM phases at initialization" ;;
     --mixed) fixture=(--mixed) ;;
@@ -57,7 +62,7 @@ case "${2:-}" in
             purpose='initial FDM phase and two force and wave updates with separate stale source controls'
         fi
         ;;
-    *) echo "Expected optional --signed-force TRANSFER_JOB REDSHIFT CAMB_REVISION BUILD_JOB SHA256, --signed TRANSFER_JOB REDSHIFT CAMB_REVISION, --coherent, --mixed, --force, --rebuild-force or --refresh BUILD_JOB SHA256" >&2; exit 2 ;;
+    *) echo "Expected optional --direct-count or --direct-synchronous TRANSFER_JOB REDSHIFT CAMB_REVISION, --signed-force TRANSFER_JOB REDSHIFT CAMB_REVISION BUILD_JOB SHA256, --signed TRANSFER_JOB REDSHIFT CAMB_REVISION, --coherent, --mixed, --force, --rebuild-force or --refresh BUILD_JOB SHA256" >&2; exit 2 ;;
 esac
 build=$base/runs/qumond_cosmo_step_1607453
 binary=$build/source/bin/ramses_final3d
@@ -101,7 +106,7 @@ if (( signed )); then
     done
     grep -E "^[0-9a-f]{64}  signed_z$redshift[.]npz$" transfer.sha256 | sha256sum -c --status
     schedule=$(env -u LD_LIBRARY_PATH OPENBLAS_NUM_THREADS=1 /home/kjhan/miniconda3/bin/python -B \
-        tests/prepare_fdm_signed.py "$root" "signed_z$redshift.npz" --redshift "$redshift" --oblique --continuity reader_modes.json)
+        tests/prepare_fdm_signed.py "$root" "signed_z$redshift.npz" --redshift "$redshift" --oblique --continuity reader_modes.json "${density_args[@]}")
     if (( steps )); then
         schedule="$schedule,1.1"
         purpose="signed lagCAMB first force and wave step"
@@ -214,6 +219,10 @@ sha256sum "${results[@]}" > results.sha256
 if (( steps == 1 )); then grep -Fq '"clock": "elapsed_interval"' wave_step.json; fi
 if (( ${#fixture[@]} )); then
     grep -Fq '"initial_density"' summary.json
+fi
+if (( ${#density_args[@]} )); then
+    printf 'FDM_DIRECT_%s_PHASE_VERIFIED\n' "${density_args[1]^^}" > COMPLETE
+    exit 0
 fi
 if (( signed && steps )); then
     printf 'FDM_SIGNED_FORCE_VERIFIED\n' > COMPLETE
