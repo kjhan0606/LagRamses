@@ -1,0 +1,2 @@
+RAR_SWITCH q_index k_Mpc_inv tau_Mpc hmin_Mpc tolerance
+RAR_SAMPLE q_index k_Mpc_inv delta_baryon v_newtonian_baryon

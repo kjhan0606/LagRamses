@@ -1,0 +1,1 @@
+Diagnostic CAMB only, no GRAFIC output or RAMSES dumps, free_bytes=191620016242688
