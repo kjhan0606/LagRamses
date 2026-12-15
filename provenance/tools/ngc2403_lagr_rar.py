@@ -48,7 +48,42 @@ def sha256_file(path):
     return digest.hexdigest()
 
 
-def read_uniform(case_root):
+def read_oct_blocks(amr, gravity, nmesh, boxlen, block):
+    """Stream flat RAMSES oct records and certify exact coverage at oct scale."""
+    if not isinstance(block, int) or block<1 or nmesh<2 or nmesh%2 or not 0<boxlen<np.inf:
+        raise ValueError("Invalid oct geometry or block size")
+    side = nmesh//2
+    count = side**3
+    axes = [amr[f"xg_{i}"] for i in (1,2,3)]
+    components = [gravity[f"f_{i}"] for i in (1,2,3)]
+    if any(a.shape!=(count,) for a in axes) or any(
+            f.shape!=(8*count,) for f in [amr["son_flag"],*components]):
+        raise ValueError("Expected one flat record per oct or child")
+    child = np.arange(8)
+    offsets = np.column_stack((child%2,child//2%2,child//4))
+    seen = np.zeros((side,)*3,bool)
+    forces = np.empty((3,nmesh,nmesh,nmesh))
+    for start in range(0,count,block):
+        stop = min(count,start+block)
+        cells = slice(8*start,8*stop)
+        if np.any(amr["son_flag"][cells]!=0):
+            raise ValueError("Uniform mesh contains refined cells")
+        coords = np.column_stack([a[start:stop] for a in axes])*(side/boxlen)-.5
+        if not np.isfinite(coords).all() or np.any(abs(coords-np.rint(coords))>1.e-8):
+            raise ValueError("Misaligned oct centre")
+        octs = np.rint(coords).astype(np.int64)%side
+        seen[tuple(octs.T)] = True
+        indices = (2*octs[:,None,:]+offsets).reshape(-1,3)
+        xyz = tuple(indices.T)
+        for axis,values in enumerate(components):
+            forces[axis][xyz] = values[cells]
+    # Exactly count octs were read. Any duplicate necessarily leaves a hole.
+    if not seen.all():
+        raise ValueError("Incomplete or duplicated oct coordinates")
+    return forces
+
+
+def read_uniform(case_root, *, oct_block=None):
     snapshot = case_root / 'output_00001/data_00001.h5'
     info = case_root / 'output_00001/info_00001.txt'
     units = info_units(info)
@@ -64,24 +99,27 @@ def read_uniform(case_root):
         dx = boxlen / nmesh
         amr = handle[f'amr/level_{level}']
         gravity = handle[f'gravity/level_{level}']
-        xg = np.column_stack([np.asarray(amr[f'xg_{axis}']) for axis in (1, 2, 3)])
-        ngrid = len(xg)
-        if 8 * ngrid != nmesh**3:
-            raise ValueError(f'incomplete uniform mesh: {ngrid} grids at {nmesh}^3')
-        if np.any(np.asarray(amr['son_flag']) != 0):
-            raise ValueError('uniform-grid reference unexpectedly contains refined cells')
-        child = np.arange(8)
-        child_xyz = np.column_stack((child % 2, (child // 2) % 2, child // 4))
-        positions = (xg[:, None, :] + (child_xyz[None, :, :] - 0.5) * dx) % boxlen
-        ijk = np.rint(positions / dx - 0.5).astype(np.int64) % nmesh
-        flat = np.ravel_multi_index(ijk.reshape(-1, 3).T, (nmesh,) * 3)
-        if not np.all(np.bincount(flat, minlength=nmesh**3) == 1):
-            raise ValueError('AMR coordinates do not map one-to-one to the uniform grid')
-        forces = np.empty((3, nmesh, nmesh, nmesh), dtype=np.float64)
-        for axis in range(3):
-            values = np.asarray(gravity[f'f_{axis + 1}'], dtype=np.float64).reshape(ngrid, 8)
-            forces[axis, ijk[..., 0], ijk[..., 1], ijk[..., 2]] = values
-        del positions, ijk, flat, xg, values
+        if oct_block is not None:
+            forces = read_oct_blocks(amr, gravity, nmesh, boxlen, oct_block)
+        else:
+            xg = np.column_stack([np.asarray(amr[f'xg_{axis}']) for axis in (1, 2, 3)])
+            ngrid = len(xg)
+            if 8 * ngrid != nmesh**3:
+                raise ValueError(f'incomplete uniform mesh: {ngrid} grids at {nmesh}^3')
+            if np.any(np.asarray(amr['son_flag']) != 0):
+                raise ValueError('uniform-grid reference unexpectedly contains refined cells')
+            child = np.arange(8)
+            child_xyz = np.column_stack((child % 2, (child // 2) % 2, child // 4))
+            positions = (xg[:, None, :] + (child_xyz[None, :, :] - 0.5) * dx) % boxlen
+            ijk = np.rint(positions / dx - 0.5).astype(np.int64) % nmesh
+            flat = np.ravel_multi_index(ijk.reshape(-1, 3).T, (nmesh,) * 3)
+            if not np.all(np.bincount(flat, minlength=nmesh**3) == 1):
+                raise ValueError('AMR coordinates do not map one-to-one to the uniform grid')
+            forces = np.empty((3, nmesh, nmesh, nmesh), dtype=np.float64)
+            for axis in range(3):
+                values = np.asarray(gravity[f'f_{axis + 1}'], dtype=np.float64).reshape(ngrid, 8)
+                forces[axis, ijk[..., 0], ijk[..., 1], ijk[..., 2]] = values
+            del positions, ijk, flat, xg, values
     if not np.all(np.isfinite(forces)):
         raise ValueError(f'nonfinite forces in {snapshot}')
     snapshot_sha256 = sha256_file(snapshot)

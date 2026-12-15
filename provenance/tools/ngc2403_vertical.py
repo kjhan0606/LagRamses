@@ -78,7 +78,7 @@ def run():
             raise ValueError("Incomplete parent")
         fields,metadata = [],[]
         for model,column,digest in (("newtonian","newton",hb),("qumond","qumond",hq)):
-            field,meta = read_uniform(root/model)
+            field,meta = read_uniform(root/model,oct_block=65536)
             if (meta["snapshot_sha256"]!=digest or meta["boxlen_code"]!=1 or meta["nmesh"]!=512
                     or not np.isclose(meta["dx_kpc"],.125,rtol=1.e-12,atol=0.)):
                 raise ValueError("Changed force archive")

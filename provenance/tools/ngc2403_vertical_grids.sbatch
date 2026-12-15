@@ -21,14 +21,17 @@ parent=$base/analysis/ngc2403_vertical_$parent_id
 test ! -e "$parent/FAILED"
 grep -Fxq NGC2403_VERTICAL_COMPLETE "$parent/COMPLETE"
 test "$(cat "$parent/revision.txt")" = "$revision"
+free=$(df -B1 --output=avail "$base" | tail -1)
+test "$free" -gt 268435456
 root=$base/analysis/ngc2403_vertical_grids_${SLURM_JOB_ID:?}
 mkdir "$root"
 trap 'touch "$root/FAILED"' ERR
 cd "$root"
+printf "%s\n" "static analysis only, zero snapshots and backups" "free_bytes=$free" "reserve_bytes=268435456" > output_policy.txt
 mkdir revision
 printf '%s\n' "$parent_id" > parent_job.txt
 mkdir compiled
-cp "$parent"/{vertical.json,artifacts.sha256,revision.txt,job.sbatch} compiled/
+cp "$parent"/{vertical.json,artifacts.sha256,revision.txt,job.sbatch,output_policy.txt} compiled/
 (cd compiled && sha256sum -c --status artifacts.sha256)
 grep -Eq '^[0-9a-f]{64}  vertical.json$' compiled/artifacts.sha256
 test "$(cat compiled/revision.txt)" = "$revision"
@@ -48,6 +51,6 @@ export MPLCONFIGDIR="$root/mpl-cache"
 srun --ntasks=1 --cpu-bind=cores env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B \
     revision/provenance/tools/ngc2403_vertical_grids.py "$SLURM_CPUS_PER_TASK"
 sha256sum -c --status inputs.sha256
-sha256sum grids_ml{05,07}.json inputs.sha256 revision.txt job.sbatch > artifacts.sha256
+sha256sum grids_ml{05,07}.json inputs.sha256 revision.txt job.sbatch output_policy.txt > artifacts.sha256
 sha256sum -c --status artifacts.sha256
 printf 'NGC2403_VERTICAL_GRIDS_COMPLETE\n' > COMPLETE
