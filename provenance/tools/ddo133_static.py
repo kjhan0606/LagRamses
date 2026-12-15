@@ -49,9 +49,7 @@ def previous(base,name):
     return result
 
 
-def main(base,out):
-    old=previous(base,"ddo133_shellbeam_1754629")
-    old.update(previous(base,"ddo133_quadrupole_1754656"))
+def trajectories(base, speeds):
     jobs=[]
     r=A*KPC
     with np.load(base/"ddo133_remap_1754481/products/fields.npz") as src:
@@ -66,10 +64,16 @@ def main(base,out):
             for w in (11.,16.5):
                 for op in (False,True):
                     for age in (60,120):
-                        for omega in ((0,10) if k==0 else (0,)):
+                        for omega in speeds(k):
                             jobs.append((k,w,op,age,omega,g,N,v*v-r*g,(src["nodes"],src["sigma"][k]),delta))
     with get_context("spawn").Pool(8) as pool:
-        result=pool.map(run,jobs,chunksize=1)
+        return pool.map(run,jobs,chunksize=1)
+
+
+def main(base,out):
+    old=previous(base,"ddo133_shellbeam_1754629")
+    old.update(previous(base,"ddo133_quadrupole_1754656"))
+    result=trajectories(base, lambda k: (0,10) if k==0 else (0,))
     X=np.stack([np.ones(6),np.log(RINGS/132)],axis=1)
     P=np.eye(6)-X@np.linalg.pinv(X)
     rows=[]
