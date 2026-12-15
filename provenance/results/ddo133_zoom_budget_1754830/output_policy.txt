@@ -1,0 +1,2 @@
+Read two existing z=0 DMO snapshots for resolution counts. No observed velocity data, dumps, or backups.
+free_bytes=192917113143296
