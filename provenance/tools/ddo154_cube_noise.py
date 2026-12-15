@@ -99,7 +99,9 @@ if __name__=="__main__":
     parser.add_argument("folder",type=Path)
     parser.add_argument("--headers-only",action="store_true")
     parser.add_argument("--rings",action="store_true")
+    parser.add_argument("--directions",action="store_true")
     args = parser.parse_args()
+    args.rings = args.rings or args.directions
     if args.rings and args.headers_only:
         parser.error("Ring extraction needs cube data")
     info = inspect(args.folder)
@@ -108,4 +110,7 @@ if __name__=="__main__":
     if args.rings:
         from ddo154_ring_noise import run as measure
         info["rings"] = measure(args.folder,info)
+    if args.directions:
+        from ddo154_noise_direction import run as directions
+        info["directions"] = directions(info["rings"])
     print(json.dumps(info,indent=2,allow_nan=False))

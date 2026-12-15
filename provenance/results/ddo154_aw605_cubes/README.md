@@ -183,3 +183,30 @@ the estimate. The covariance is conditional on the measured flux,
 footprint and geometry. It excludes pressure correction, inclination,
 noncircular motions and mask uncertainty. It cannot replace the
 published circular-speed covariance in the Paper I comparison.
+
+### Direction of the weighting shift
+
+The optional --directions mode includes --rings and compares robust
+minus natural weighting against QUMOND minus nominal NFW. Use 4 GiB
+for either ring mode. The runner pins the published table and the
+[seven-ring comparison](../ddo154_force_grid_1749741/). It checks
+both archived model distances before projecting the new measurements.
+
+For each window let d = 2 log10(Vrobust/Vnatural) and
+m = 2 log10(Vqumond/Vnfw). Apply either six adjacent differences
+or the two fixed bend contrasts, then whiten with the corresponding
+projection of the original circular-speed covariance. Both choices
+remove a constant offset. In those coordinates signed_fraction is
+the dot product of d and m divided by the squared length of m.
+A value of +1 means a shift of one model separation toward QUMOND
+along that axis. Inspect model_distance and perpendicular_distance
+as well. A small model gap can amplify a small change in the data.
+
+The two weighting estimates share channel noise. paired_sd propagates
+their joint matrix through the derivative of signed_fraction.
+independent_sd drops only the cross blocks as a diagnostic.
+The metric, grid, height, halo, velocity window and noise variants
+reuse the same galaxy. The model directions use circular speeds
+without beam convolution. The measured shifts use apparent rotation
+without pressure correction. This measures sensitivity to imaging
+choices and cannot establish a preferred gravity model.
