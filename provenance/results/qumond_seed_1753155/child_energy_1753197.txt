@@ -1,0 +1,5 @@
+49c0bc618dce891c685bd519341abfb1114186e712b696274a7b1e2009e7bbd0  gas_regrid_00002_before.tsv
+ea0f9aec9d6ce40b01bd70c1fdae770b52785c2b72428ce25f5d8f6844300bf6  gas_regrid_00002_after.tsv
+before 778 min_eint 3.574650023287577e-08 nonpositive 0
+after 939 min_eint -3.301645670455002e-07 nonpositive 39
+nonpositive newly refined children 39

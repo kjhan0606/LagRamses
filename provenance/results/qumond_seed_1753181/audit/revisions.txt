@@ -1,0 +1,2 @@
+audit=0cbdac3a34c9dac2b111bc4f4c8a1bf14b7f5565
+pair=/gpfs/kjhan/RAR_QUMOND/runs/qumond_seed_1753181
