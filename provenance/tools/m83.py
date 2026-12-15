@@ -19,7 +19,9 @@ east = np.sin(pa)*x + np.cos(pa)*y
 north = np.cos(pa)*x - np.sin(pa)*y
 common = np.ones(len(r),bool)
 rows = []
-p = np.genfromtxt(base/'NGC5236.1fx2a_noclean_fin.dat',usecols=(0,1,2))
+p = np.genfromtxt(base/'NGC5236.1fx2a_noclean_fin.dat',usecols=(50,1,2,0))
+p = p[np.isfinite(p[:,0]) & (p[:,0]>0)]
+np.testing.assert_allclose(p[:,0],.75*p[:,3],rtol=2e-6)
 assert np.all(np.diff(p[:,0])>0)
 centres = {'LVHIS':(204.2539583,-29.8654167),'S4G':(204.253572,-29.865537)}
 for mode in ['NA','RO']:
@@ -40,7 +42,7 @@ for mode in ['NA','RO']:
         common &= mask.all(axis=1)
         for radius,m in zip(r,mask):
             k = np.argmin(abs(p[:,0]-radius))
-            assert abs(p[k,0]-radius)<0.1
+            assert abs(p[k,0]-radius)<0.1 and np.isfinite(p[k,1:3]).all()
             rows.append([mode,beam,name,radius,m.sum(),''.join(map(str,m.astype(int))),p[k,1],p[k,2]])
         print(mode,beam,name,mask.sum(axis=1).tolist())
 with open('screen.csv','x') as f:
