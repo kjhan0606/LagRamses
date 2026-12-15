@@ -77,3 +77,17 @@ Each ring imposes a strip on the intercept and slope of the difference between t
 The software regression compares the joint calculation to a direct generalized least-squares fit on the original rings and the error-box calculation to a linear program. The Grammar job reads two checksummed tables and writes a CSV without RAMSES snapshots. [Analysis](../../tools/ngc2403_joint_shape.py) · [Regression](../../tools/test_ngc2403_joint_shape.py) · [Grammar job](../../tools/ngc2403_joint_shape.sbatch)
 
 Grammar job 1607059 completed the joint comparison. The nominal model separation falls below one unit of the assumed errors for every 2 and 4 kpc partition at stellar M/L of 0.5 and 0.7 under all three ring covariance assumptions. [Measured separations and tests against the SPARC curve](../ngc2403_joint_shape_1607059/README.md)
+
+### Disc mass sensitivity test
+
+The separate ngc2403_mass_link.sbatch job takes a full Git revision.
+It keeps the archived fields at each disc M/L and varies the stellar
+mass used to infer the NFW halo. The control uses the Kroupa mass
+divided by 1.06. The two alternatives use the disc mass directly or
+divide it by 1.06 as a sensitivity check. Neither choice establishes
+an IMF conversion for the disc. The script checks the original signed
+bend differences and 22-ring outer bounds before writing results.
+Crossings use sign brackets and exact nodes at nominal geometry and
+three stellar offsets. A missing crossing cannot exclude tangencies.
+The maximum signed outer residual applies to the NFW prediction over
+the Paper I Appendix B parameter ranges. It is not a confidence limit.
