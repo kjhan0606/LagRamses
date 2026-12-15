@@ -1,0 +1,13 @@
+57.0 95.5 q_wins 0 0 0 improved 64 peak_U=7.071,13.426 pixel=5.413,5.967 raw=5.851,6.572 joint=5.694,6.798
+57.0 89.7 q_wins 0 0 0 improved 64 peak_U=12.497,28.122 pixel=5.837,6.691 raw=6.827,7.643 joint=6.313,8.226
+57.0 101.3 q_wins 0 0 0 improved 64 peak_U=6.362,11.827 pixel=4.611,5.103 raw=5.147,5.674 joint=4.064,5.086
+63.0 95.5 q_wins 0 0 0 improved 64 peak_U=8.921,36.751 pixel=4.776,5.690 raw=5.423,6.061 joint=3.343,5.009
+63.0 89.7 q_wins 16 16 16 improved 64 peak_U=7.124,11.650 pixel=5.660,6.144 raw=6.221,7.014 joint=5.634,6.400
+63.0 101.3 q_wins 0 0 0 improved 64 peak_U=11.888,40.809 pixel=4.170,5.128 raw=4.862,5.318 joint=2.178,3.696
+69.0 95.5 q_wins 28 31 28 improved 34 peak_U=20.444,53.514 pixel=4.758,7.039 raw=5.213,6.083 joint=2.063,6.390
+69.0 89.7 q_wins 32 32 32 improved 49 peak_U=11.740,50.643 pixel=5.187,6.323 raw=5.486,6.699 joint=2.679,5.119
+69.0 101.3 q_wins 24 24 24 improved 40 peak_U=19.824,46.026 pixel=4.713,6.246 raw=5.015,5.695 joint=0.773,4.738
+46.5 95.5 q_wins 0 0 0 improved 34 peak_U=15.701,29.909 pixel=7.076,7.950 raw=6.760,8.295 joint=9.618,11.425
+46.5 89.7 q_wins 0 0 0 improved 58 peak_U=20.233,35.873 pixel=6.889,8.155 raw=7.710,9.163 joint=9.310,12.004
+46.5 101.3 q_wins 0 0 0 improved 28 peak_U=11.564,21.472 pixel=6.572,6.980 raw=6.011,7.394 joint=9.173,9.966
+reproduced 192
