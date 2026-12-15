@@ -34,8 +34,8 @@ checkdir() {
     (cd "$parent"; sha256sum -c --status artifacts.sha256)
     sha256sum "$parent/artifacts.sha256" >> parents.sha256
 }
-parent="$base/ddo133_tracer_1754103"
-checkdir "$parent" DDO133_TRACER_COMPLETE 1a989a1f2792c589334cfd6278bc5b6b4389e709
+parent="$base/ddo133_tracer_1754110"
+checkdir "$parent" DDO133_TRACER_COMPLETE 64145f786bccd0a8fb54b7c911d8529f6836be75
 sha256sum -c --status parents.sha256
 srun --ntasks=1 env -u LD_LIBRARY_PATH "$py" -B provenance/tools/ddo133_trdiff.py "$parent/products" products
 sha256sum -c --status parents.sha256

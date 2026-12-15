@@ -1,5 +1,7 @@
 # Superseded DDO 133 gas response during the first 30 Myr
 
+> Superseded by [corrected run 1754110](../ddo133_tracer_1754110/README.md). This historical calculation omitted halo gravity on density perturbations. Use the corrected DC14 and contrast tables.
+
 **Withdrawn for gravity inference.** The original radial momentum
 source omitted the DC14 halo acceleration acting on density deviations.
 This omission vanishes in the equilibrium control. Retain the tables
