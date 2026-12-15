@@ -2500,3 +2500,29 @@ Report missing angles and failures to establish positivity explicitly.
 A negative lower bound alone cannot demonstrate reversal. The path
 tests sensitivity to one coarse force contribution and cannot predict
 the evolved response to replacing coarse particles at higher resolution.
+
+### Radial ordering under partial subtraction
+
+Use frozen_partial_removal[control].ring_order to check individual
+radii even if the frozen statistic gives a ring zero weight. Map
+ring_index into the original radii_kpc array. For each valid ring,
+qumond_comparisons follows qumond_order. The same reconstruction on
+both sides isolates the effect of subtraction. Other combinations
+also vary the numerical reconstruction. The native force is unchanged
+and does not enter the angular interpolation.
+
+Each gap is log10(g_Q/g_halo) in dex. gap_bounds_dex encloses the
+whole path. sampled_extrema_dex gives the smallest and largest sampled
+gaps in that order. sampled_extrema_removed_fraction gives the two
+corresponding fractions, possibly in decreasing order. The extrema
+apply to one radius at a time. Combining extrema from different radii
+would generally require different removal fractions.
+
+qumond_above and qumond_below require the full enclosure to clear
+zero by 1e-12 dex. reversal_sampled requires sampled gaps of both
+signs beyond that tolerance for the same pair of reconstructions.
+A bound straddling zero or a sampled equality alone is unresolved.
+A nonpositive or uncertified median invalidates the joint score
+but does not suppress valid neighbouring diagnostics. Missing angular
+samples preclude the path check. No sign result supplies a resolution
+cut, measures a velocity residual or admits a ring into the selection.

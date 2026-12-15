@@ -180,6 +180,12 @@ class PartialRemoval(unittest.TestCase):
         out = result()
         np.testing.assert_allclose(out["endpoint_minimum"],[.1,.2])
         self.assertEqual(out["sampled_minimum_removed_fraction"],.5)
+        row = out["ring_order"][0]
+        self.assertEqual(row["sampled_extrema_removed_fraction"],[.5,0.])
+        for label in row["qumond_comparisons"]:
+            self.assertEqual(label["status"],"reversal_sampled")
+            self.assertLess(label["sampled_extrema_dex"][0],0.)
+            self.assertGreater(label["sampled_extrema_dex"][1],0.)
         exact = np.array([.1,.2])-np.log10(2.)
         np.testing.assert_allclose(out["minimum_upper"],exact)
         self.assertTrue(np.all(np.array(out["minimum_lower"])<=exact+1.e-14))
@@ -202,3 +208,35 @@ class PartialRemoval(unittest.TestCase):
             for name in ("minimum_lower","minimum_upper","endpoint_minimum"):
                 np.testing.assert_allclose(row[name],expected,atol=1.e-12)
         json.dumps(result,allow_nan=False)
+
+    def test_ring_order_without_score_and_with_failed_neighbour(self):
+        from rar_zoom_pair_power import partial_removal
+        data = fixture()
+        for case in data["cases"].values():
+            def field(rows):
+                return dict(inward_m_s2=rows,median_m_s2=np.median(rows,axis=1).tolist())
+            case["fields"]["halo"] = field([[1,1],[4,4],[1,1]])
+            case["coarse_cdm"] = dict(baryons_plus_finest_cdm=field([[-1,-1],[4,4],[2,2]]))
+        out = partial_removal(data["cases"], np.array([True,False,True]),
+                              np.log10([[1,3],[1,.5],[1,2]]),np.zeros(2))["base"]
+        self.assertEqual(out["status"],"nonpositive_sample")
+        bad, good = out["ring_order"]
+        self.assertEqual(bad["status"],"nonpositive_sample")
+        self.assertEqual(good["ring_index"],2)
+        self.assertEqual([r["status"] for r in good["qumond_comparisons"]],
+                         ["qumond_above","qumond_below","unresolved"])
+        json.dumps(out,allow_nan=False)
+
+    def test_bounds_alone_do_not_prove_reversal(self):
+        from rar_zoom_pair_power import partial_removal
+        data = fixture()
+        for case in data["cases"].values():
+            case["fields"]["halo"] = dict(inward_m_s2=[[1.,3.]],median_m_s2=[2.])
+            case["coarse_cdm"] = dict(baryons_plus_finest_cdm=dict(
+                inward_m_s2=[[3.,1.]],median_m_s2=[2.]))
+        row = partial_removal(data["cases"], np.array([True]), np.log10([[2.1]]),
+                              np.zeros(1),steps=1)["base"]["ring_order"][0]
+        item = row["qumond_comparisons"][0]
+        self.assertLess(item["gap_bounds_dex"][0],0.)
+        self.assertGreater(item["sampled_extrema_dex"][0],0.)
+        self.assertEqual(item["status"],"unresolved")

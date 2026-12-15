@@ -33,6 +33,37 @@ def separation(t, q, controls, cov):
                 signed_linear_gaps=margin.tolist())
 
 
+def ring_order(used, q, t, median, low, high):
+    """Enclose log Q/halo on each retained ring, independent of score weights."""
+    rows = []
+    eps = 1.e-12
+    for j,index in enumerate(np.flatnonzero(used)):
+        if low[:,j].min() <= 0:
+            rows.append(dict(ring_index=int(index), status="nonpositive_sample" if
+                             median[:,j].min() <= 0 else "unresolved_positivity"))
+            continue
+        h = np.log10(median[:,j])
+        imin, imax = int(h.argmax()), int(h.argmin())
+        lo, hi = np.log10(low[:,j].min()), np.log10(high[:,j].max())
+        comparisons = []
+        for value in q[:,j]:
+            lower, upper = float(value-hi), float(value-lo)
+            if lower > eps:
+                status = "qumond_above"
+            elif upper < -eps:
+                status = "qumond_below"
+            elif value-h[imin] < -eps and value-h[imax] > eps:
+                status = "reversal_sampled"
+            else:
+                status = "unresolved"
+            comparisons.append(dict(status=status, gap_bounds_dex=[lower,upper],
+                                    sampled_extrema_dex=[float(value-h[imin]),float(value-h[imax])]))
+        rows.append(dict(ring_index=int(index), status="bounded",
+                         sampled_extrema_removed_fraction=[float(t[imin]),float(t[imax])],
+                         qumond_comparisons=comparisons))
+    return rows
+
+
 def partial_removal(cases,used,q,weights,steps=32):
     """Enclose the frozen score along a common linear force subtraction path."""
     results = {}
@@ -57,10 +88,11 @@ def partial_removal(cases,used,q,weights,steps=32):
         low = np.median(np.minimum(path[:-1],path[1:]),axis=2)
         high = np.median(np.maximum(path[:-1],path[1:]),axis=2)
         median = np.median(path,axis=2)
+        rings = ring_order(used,q,t,median,low,high)
         if np.any(low<=0):
             results[key] = dict(status="nonpositive_sample" if np.any(median<=0)
                                 else "unresolved_positivity",
-                                affected_ring_indices=np.flatnonzero(used)[np.any(low<=0,axis=0)].tolist())
+                                ring_order=rings, affected_ring_indices=np.flatnonzero(used)[np.any(low<=0,axis=0)].tolist())
             continue
         reference = q[0]
         offsets = (q-reference)@weights
@@ -68,7 +100,7 @@ def partial_removal(cases,used,q,weights,steps=32):
         bound = np.minimum((reference-np.log10(low))*weights,
                            (reference-np.log10(high))*weights).sum(axis=1)
         j = int(np.argmin(terms))
-        results[key] = dict(status="bounded",intervals=steps,
+        results[key] = dict(status="bounded",intervals=steps,ring_order=rings,
                             minimum_lower=(offsets+bound.min()).tolist(),
                             minimum_upper=(offsets+terms[j]).tolist(),
                             sampled_minimum_removed_fraction=float(t[j]),
