@@ -960,3 +960,35 @@ runner also sets courant_factor to 0.004 for both variants. The verified
 updates for each case. The revised coefficient reduced the added energy
 but left the first scalar momentum loss unchanged. Compare only the
 initial enforcement because the physical timesteps subsequently diverged.
+
+### Frame dependence of the pressure operation
+
+After job 1751376, Astra 6.3 recommended a boost test at fixed pressure
+coefficient and a separate Mach-cap control. The diagnostic patch lives
+only in isolated CPU builds. No default production solver has changed.
+
+The [pair test](tools/test_g434_jeans_boost.py) extracts the active CPU
+routine and assigns equal unit densities, internal energy 0.5 and a floor
+of 1. Two cells at opposite positions have tangential velocities U ± 2.
+We set total energy from the boosted velocities for each U. In the
+absence of the Mach cap the original floor maps each velocity v to
+sign(v) sqrt(max(0,v² − 1)). The relative speed divided by four also
+gives the fraction of the original angular momentum about the centre
+of mass. At U = 0 the fraction is sqrt(3)/2. At U = 1 the fraction is
+sqrt(2)/2. The coefficient correction alone cannot change the mapping
+at a fixed floor. The test measures a single local update in code units.
+
+The [thermal control](tools/g434_jeans_thermal.patch) adds the missing
+internal energy to total energy while preserving momentum. Both cells
+retain the full relative speed for all seven integer boosts from −3 to
+3. The total energy increase for the pair is one before multiplying
+by cell volume. This explicit numerical support has an energy cost.
+The [ledger test](tools/test_g434_jeans_ledger.py) separately verifies
+the unchanged Mach limiter, which can still remove momentum.
+
+Use the optional --thermal argument to the paired build to compare
+proper and thermal at the same coefficient. The step runner requires
+the archived patch and digests. At the initial epoch the new total
+energy source must equal the original net input plus thermalized kinetic
+energy on each level. Later times may diverge. The test cannot establish
+galaxy-scale angular momentum retention, AGN behaviour or GPU parity.

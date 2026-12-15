@@ -23,6 +23,16 @@ class Step(unittest.TestCase):
         output=compare(dict(legacy=log(2),proper=log(1)))
         self.assertEqual(output["first_proper_minus_legacy"]["floor_abs_momentum_loss"],-3.)
 
+    def test_thermal(self):
+        cases = ("proper","thermal")
+        thermal = log(0).replace(" 0 .2 0 0"," .2 0 0 0")
+        output = compare(dict(proper=log(1),thermal=thermal),cases)
+        self.assertEqual(output["first_thermal_minus_proper"]["floor_abs_momentum_loss"],-3.)
+        for bad in (log(0),thermal.replace(" .02 0 "," .02 1 ",1),
+                    thermal.replace(" 3 0 .02"," 3 1 .02",1)):
+            with self.assertRaises(ValueError):
+                compare(dict(proper=log(1),thermal=bad),cases)
+
     def test_failures(self):
         for source,target in (("RAR_JEANS_V1","missing"),("Run completed","Too many iterations in solve_cooling Run completed"),(" .02 "," .03 "),("nonfinite_cells=0","nonfinite_cells=1"),
                               ("end=2","end=4"),("mcons=0","mcons=nan"),(" 3 0 .02"," 0 0 .02"),("Run completed","failed to converge")):

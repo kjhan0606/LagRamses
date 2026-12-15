@@ -14,7 +14,7 @@ NML = "cf8f2c4762d78992244e3c80237f4934a1e3e5bd652dcd9a4be3028ab3781767"
 MANIFEST = "d0c573c6f4cdc206dfd14dafbbea941343e3e4ac90b917f081fd514fbd462ee0"
 
 
-def prepare(root, archive, raw):
+def prepare(root, archive, raw, cases=CASES):
     template = (archive/"newtonian/effective.nml").read_bytes()
     manifest = (archive/"inputs.sha256").read_bytes()
     if hashlib.sha256(template).hexdigest()!=NML or hashlib.sha256(manifest).hexdigest()!=MANIFEST:
@@ -39,7 +39,7 @@ def prepare(root, archive, raw):
         expected.remove(name)
     if expected:
         raise ValueError("Missing fields")
-    for case in CASES:
+    for case in cases:
         folder = root/case
         folder.mkdir()
         (folder/"effective.nml").write_text(body)
@@ -96,21 +96,37 @@ def audit(log):
                 cooling=thermal,clocks=clocks,coarse=conservation)
 
 
-def compare(logs):
-    data = {case:audit(logs[case]) for case in CASES}
-    first = [[row for row in data[case]["enforcement"] if row["step"]==0] for case in CASES]
+def compare(logs, cases=CASES):
+    data = {case:audit(logs[case]) for case in cases}
+    first = [[row for row in data[case]["enforcement"] if row["step"]==0] for case in cases]
     if len({row["a"] for rows in first for row in rows})!=1 or not math.isclose(first[0][0]["a"],.02,rel_tol=1e-6):
         raise ValueError("Different initial epochs")
     fields = ("floor_cells","mach_cells","floor_abs_momentum_loss","energy_added","floor_kinetic_to_heat",
               "mach_abs_momentum_loss","mach_kinetic_to_heat")
     delta = {key:sum(row[key] for row in first[1])-sum(row[key] for row in first[0]) for key in fields}
-    return dict(first_proper_minus_legacy=delta,cases=data)
+    if cases==CASES:
+        return dict(first_proper_minus_legacy=delta,cases=data)
+    if cases!=("proper","thermal"):
+        raise ValueError("Invalid comparison")
+    for base,test in zip(*first):
+        if base["floor_cells"]!=test["floor_cells"] or base["mach_cells"] or test["mach_cells"]:
+            raise ValueError("Initial floor or Mach mismatch")
+        expected = base["energy_added"]+base["floor_kinetic_to_heat"]
+        if not math.isclose(test["energy_added"],expected,rel_tol=1e-10,abs_tol=1e-18):
+            raise ValueError("Thermal deficit mismatch")
+    if not delta["floor_abs_momentum_loss"]<0.:
+        raise ValueError("No measurable initial impulse control")
+    for row in data["thermal"]["enforcement"]:
+        if abs(row["floor_abs_momentum_loss"])>1e-18 or abs(row["floor_kinetic_to_heat"])>1e-18:
+            raise ValueError("Thermal floor changed momentum")
+    return dict(first_thermal_minus_proper=delta,cases=data)
 
 
 if __name__=="__main__":
+    cases = ("proper","thermal") if sys.argv[-1]=="--thermal" else CASES
     if sys.argv[1]=="prepare":
-        prepare(Path.cwd(),Path(sys.argv[2]),Path(sys.argv[3]))
+        prepare(Path.cwd(),Path(sys.argv[2]),Path(sys.argv[3]),cases)
     elif sys.argv[1]=="check":
-        print(json.dumps(compare({case:Path(case,"run.log").read_text() for case in CASES}),indent=2,allow_nan=False))
+        print(json.dumps(compare({case:Path(case,"run.log").read_text() for case in cases},cases),indent=2,allow_nan=False))
     else:
         raise ValueError("Expected prepare or check")
