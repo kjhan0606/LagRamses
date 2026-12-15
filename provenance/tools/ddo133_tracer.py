@@ -19,7 +19,10 @@ def evolve(a,n,mono,F,halo,profile,amp):
     x=np.log(r/(132*KPC))
     b,c=profile
     rho=np.exp(-.5*b*x*x-c*x)
-    V=np.sqrt(mono[:,None]*r+halo[:,None]-CS**2*(b*x+c))
+    # halo stores squared speed. Both equilibrium and density perturbations
+    # feel the same inward acceleration in the prescribed external potential.
+    inward=mono[:,None]+halo[:,None]/r
+    V=np.sqrt(inward*r-CS**2*(b*x+c))
     drag=.5*V/r
     force=amp*sum(np.real(f[...,None]*np.exp(1j*m*phi)) for m,f in F.items())
     eq=np.stack((rho,0*rho,rho*r*V))
@@ -43,7 +46,7 @@ def evolve(a,n,mono,F,halo,profile,amp):
         right=.5*(fp+np.roll(fp,-1,2)-np.maximum(sp,np.roll(sp,-1,1))*(np.roll(q,-1,2)-q))
         change=-(np.diff(flux,axis=1)/dr+(right-np.roll(right,1,2))/dp)/r
         g,h=force*min(t/(5*MYR),1.)
-        change[1]+=(d*v**2-rho*V**2+CS**2*q[0])/r-q[0]*mono[:,None]+d*g-drag*p
+        change[1]+=(d*v**2-rho*V**2+CS**2*q[0])/r-q[0]*inward+d*g-drag*p
         torque=r*d*(h-drag*(v-V))
         change[2]+=torque
         return change,(torque*r).sum()
@@ -79,7 +82,7 @@ def run(base,out):
     p,=[t for t in read(RESULTS/"ddo133_gradient_1754035/products/slopes.csv")
         if t["gas"]=="robust" and t["profile"]=="pad2_deg2"]
     fit=np.polyfit(np.log(RINGS/132),[float(p[f"p{int(a)}"]) for a in RINGS],1)
-    audit,rows,summary=[],[],[]
+    audit,rows,summary,split=[],[],[],[]
     with np.load(base/"ddo133_mass_1753409_5/products/planes.npz") as data:
         labels,h=grid(float(data["extended_mass"]),TASKS[5][0],"assigned")
         j=labels.index(("dc14",-.15,-.11))
@@ -97,6 +100,17 @@ def run(base,out):
                         meta=dict(mesh=mesh,pad=pad,step=da,nphi=n,myr=stats["myr"])
                         audit.append(dict(**meta,law=law,amp=amp,**{k:x for k,x in stats.items() if k!="myr"}))
                         values[law,amp,stats["myr"]]=v
+            # On a forced disc, folding halo gravity into the monopole must
+            # reproduce the split-source result. An equilibrium test alone
+            # cannot expose an omitted source proportional to delta density.
+            total=mono+h[j,di]/(a*KPC)
+            for replay,stats in evolve(a,n,total,F,np.zeros_like(total),fit,1.):
+                original=values["dc14",1.,stats["myr"]]
+                np.testing.assert_allclose(replay,original,rtol=0,atol=1.e-10)
+                if stats["max_fraction"]<=1.000001 or not np.any(abs(original)>1.e-6):
+                    raise ValueError("Inactive perturbation in gravity split test")
+                split.append(dict(mesh=mesh,pad=pad,step=da,nphi=n,myr=stats["myr"],
+                                  peak_difference=max(abs(original-replay))))
             for time in (10,20,30):
                 meta=dict(mesh=mesh,pad=pad,step=da,nphi=n,myr=time)
                 def gap(amp):
@@ -110,7 +124,9 @@ def run(base,out):
                     q,d=[values[law,1.,time][i] for law in ("qumond","dc14")]
                     rows.append(dict(**meta,ring=ring,q_real=q.real,q_imag=q.imag,d_real=d.real,d_imag=d.imag,
                                      tangent_real=linear[i].real,tangent_imag=linear[i].imag))
+    assert len(split)==18
     out.mkdir()
+    write_csv(out/"split.csv",split)
     write_csv(out/"audit.csv",audit)
     write_csv(out/"rings.csv",rows)
     write_csv(out/"summary.csv",summary)
