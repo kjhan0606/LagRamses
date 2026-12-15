@@ -1,0 +1,50 @@
+collision_16_2_b0 heat=1.680633 correction=1.274534e-15 measured_S=0.6136252 entropy_relative=1.899171 centre_relative=1.468468
+collision_16_2_b1 heat=0.6907202 correction=-0.7947123 measured_S=0.1678464 entropy_relative=0.5194848 centre_relative=0.4380119
+shear_16_2_b0 heat=1.733067 correction=-1.551962e-14 measured_S=1.005032
+shear_16_2_b1 heat=1.733067 correction=-1.551962e-14 measured_S=1.005032
+collision_16_32_b0 heat=0.2282127 correction=4.478783e-15 measured_S=0.1525106 entropy_relative=7.55233 centre_relative=5.554042
+collision_16_32_b1 heat=0.003477796 correction=-0.2075584 measured_S=0.0001484441 entropy_relative=0.007350956 centre_relative=0.003100915
+shear_16_32_b0 heat=0.1441176 correction=-4.430156e-15 measured_S=0.1345491
+shear_16_32_b1 heat=1.100261e-06 correction=-0.1423966 measured_S=7.764205e-07
+collision_32_2_b0 heat=1.576156 correction=-6.567175e-15 measured_S=0.4719282 entropy_relative=1.460619 centre_relative=1.231268
+collision_32_2_b1 heat=1.079548 correction=-0.4011696 measured_S=0.2425854 entropy_relative=0.7508022 centre_relative=0.691804
+shear_32_2_b0 heat=0.5785174 correction=-2.239391e-15 measured_S=0.4560646
+shear_32_2_b1 heat=0.5785174 correction=-2.239391e-15 measured_S=0.4560646
+collision_32_32_b0 heat=0.1872465 correction=-3.908058e-15 measured_S=0.1126915 entropy_relative=5.580484 centre_relative=3.924745
+collision_32_32_b1 heat=0.006414339 correction=-0.1609515 measured_S=0.0005134395 entropy_relative=0.02542554 centre_relative=0.01227878
+shear_32_32_b0 heat=0.031414 correction=3.720973e-14 measured_S=0.03088871
+shear_32_32_b1 heat=0.0001216966 correction=-0.03119744 measured_S=0.0001212147
+Checked 16 histories and matched initial states, clocks, energy, mass and waves.
+16 2 0 slab S/S*, projected, mass error, energy error
+  0.125 1.353172 1.320982 -0.03871333 -0.01918758
+  0.1875 1.468468 1.320982 -0.008772749 -0.009990617
+16 2 1 slab S/S*, projected, mass error, energy error
+  0.125 0.4137205 1.320982 -0.01800632 -0.2919944
+  0.1875 0.4380119 1.320982 -0.009625309 -0.2540813
+16 32 0 slab S/S*, projected, mass error, energy error
+  0.125 5.552504 4.528909 -0.0001054714 -4.005859e-05
+  0.1875 5.554042 4.528909 -7.841054e-07 -3.309591e-07
+16 32 1 slab S/S*, projected, mass error, energy error
+  0.125 0.002737316 4.528909 -5.083374e-05 -0.1651797
+  0.1875 0.003100915 4.528909 -2.423888e-07 -0.1134868
+32 2 0 slab S/S*, projected, mass error, energy error
+  0.125 1.224122 1.135297 -0.004740488 -0.0019827
+  0.15625 1.23004 1.135297 -0.0007690471 -0.0008621068
+  0.1875 1.231268 1.135297 -0.001596333 -0.002572682
+  0.21875 1.233602 1.135297 -0.004353611 -0.006599476
+32 2 1 slab S/S*, projected, mass error, energy error
+  0.125 0.6906714 1.135297 -0.001321475 -0.1435994
+  0.15625 0.6915739 1.135297 -0.0007922983 -0.1316825
+  0.1875 0.691804 1.135297 -0.002445456 -0.1238231
+  0.21875 0.6926654 1.135297 -0.006136843 -0.1207036
+32 32 0 slab S/S*, projected, mass error, energy error
+  0.125 3.924745 3.337914 -1.3876e-07 -6.777771e-08
+  0.15625 3.924745 3.337914 -1.425362e-09 -7.151348e-10
+  0.1875 3.924745 3.337914 -1.253575e-11 -6.352474e-12
+  0.21875 3.924745 3.337914 1.538769e-13 1.565414e-13
+32 32 1 slab S/S*, projected, mass error, energy error
+  0.125 0.01227837 3.337914 -5.097918e-08 -0.1255084
+  0.15625 0.01227877 3.337914 -5.418336e-10 -0.1022372
+  0.1875 0.01227878 3.337914 -5.063949e-12 -0.08624581
+  0.21875 0.01227878 3.337914 1.620926e-14 -0.07458038
+Pressure jump, cell averages and central slab integrals verified.

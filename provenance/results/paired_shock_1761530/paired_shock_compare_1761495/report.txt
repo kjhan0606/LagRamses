@@ -1,0 +1,17 @@
+collision_16_2_b0 heat=1.680633 correction=1.274534e-15 measured_S=0.6136252 entropy_relative=1.899171 centre_relative=1.468468
+collision_16_2_b1 heat=0.6907202 correction=-0.7947123 measured_S=0.1678464 entropy_relative=0.5194848 centre_relative=0.4380119
+shear_16_2_b0 heat=1.733067 correction=-1.551962e-14 measured_S=1.005032
+shear_16_2_b1 heat=1.733067 correction=-1.551962e-14 measured_S=1.005032
+collision_16_32_b0 heat=0.2282127 correction=4.478783e-15 measured_S=0.1525106 entropy_relative=7.55233 centre_relative=5.554042
+collision_16_32_b1 heat=0.003477796 correction=-0.2075584 measured_S=0.0001484441 entropy_relative=0.007350956 centre_relative=0.003100915
+shear_16_32_b0 heat=0.1441176 correction=-4.430156e-15 measured_S=0.1345491
+shear_16_32_b1 heat=1.100261e-06 correction=-0.1423966 measured_S=7.764205e-07
+collision_32_2_b0 heat=1.576156 correction=-6.567175e-15 measured_S=0.4719282 entropy_relative=1.460619 centre_relative=1.231268
+collision_32_2_b1 heat=1.079548 correction=-0.4011696 measured_S=0.2425854 entropy_relative=0.7508022 centre_relative=0.691804
+shear_32_2_b0 heat=0.5785174 correction=-2.239391e-15 measured_S=0.4560646
+shear_32_2_b1 heat=0.5785174 correction=-2.239391e-15 measured_S=0.4560646
+collision_32_32_b0 heat=0.1872465 correction=-3.908058e-15 measured_S=0.1126915 entropy_relative=5.580484 centre_relative=3.924745
+collision_32_32_b1 heat=0.006414339 correction=-0.1609515 measured_S=0.0005134395 entropy_relative=0.02542554 centre_relative=0.01227878
+shear_32_32_b0 heat=0.031414 correction=3.720973e-14 measured_S=0.03088871
+shear_32_32_b1 heat=0.0001216966 correction=-0.03119744 measured_S=0.0001212147
+Checked 16 histories and matched initial states, clocks, energy, mass and waves.

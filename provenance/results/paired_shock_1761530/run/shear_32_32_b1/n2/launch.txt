@@ -1,0 +1,1 @@
+1761455 1761455 70b88deaaac19d960ff4666ef662b33365c7202c /gpfs/kjhan/RAR_QUMOND/runs/paired_shock_1761437/shear_32_32_b1/n2/run/effective.nml

@@ -1,0 +1,42 @@
+{
+  "transport_errors_mass_momentum_energy": [
+    1.9507049678503345e-15,
+    1.6294592907870913e-15,
+    5.784520502022898e-14
+  ],
+  "other_max_abs_dU_over_U0": 0.0,
+  "precommit_min": 0.0006614166634737063,
+  "committed_min": 0.000661416663473705,
+  "precommit_nonpositive_steps_by_level": [
+    0,
+    0
+  ],
+  "first_precommit_nonpositive_update": null,
+  "transport_dU_over_U0": 0.03937769708433048,
+  "commit_dU_over_U0": -6.551819070914521e-16,
+  "commit_dU_over_Egas0": -1.0366524197173653e-16,
+  "final_U_over_U0": 1.0393776970843298,
+  "K_ratio_min_p01_median_p99_max": [
+    1.0046387846931453,
+    1.0117140347395348,
+    1.0340869541205593,
+    1.0456764094872129,
+    1.049911965340818
+  ],
+  "K_ratio_failed_cell": 1.0340488799103913,
+  "volume_fraction_K_outside_10pct": 0.0,
+  "base": 16,
+  "box": 2,
+  "kind": "shear",
+  "steps": 2,
+  "z": 48.92490645280252,
+  "dt": 0.018894510338547832,
+  "unit": 10.000000161390904,
+  "min_T_mu": 33.90000151544807,
+  "max_T_mu": 35.47483848677966,
+  "min_density": 0.15566692328639986,
+  "max_density": 0.15737764740343593,
+  "mass_drift": 2.6867397195928788e-14,
+  "momentum_error": 1.7942553301119644e-15,
+  "accounted_energy_error": 5.784520502022898e-14
+}
