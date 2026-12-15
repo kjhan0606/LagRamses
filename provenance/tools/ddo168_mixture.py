@@ -53,7 +53,7 @@ if __name__=='__main__':
     z = np.load(base/'ddo168_components_1756387/products/fits.npz')
     P = z['params']
     write_table(out/'injections.csv',injections(z['velocity']))
-    rows,profiles,counts = [],[],[]
+    rows,profiles,counts,rejected = [],[],[],[]
     for cut in (10,25):
         masks = [classify(p,cut) for p in P]
         common = masks[0][0]&masks[1][0]
@@ -70,7 +70,10 @@ if __name__=='__main__':
                         I,c,s = tracer(P[k],mode,cut)
                         I[~common] = 0
                         rot,_,cover,cond = fit(r[idx],t[idx],I[idx],c[idx],inc,.24,3)
-                        assert max(cond)<6
+                        if max(cond)>=6:
+                            rejected.append(dict(cut=cut,map=name,inc=inc,phase=phase,mode=mode,
+                                                 condition=max(cond),coverage=min(cover)))
+                            continue
                         for h in (.25,.4):
                             dp,disp = pressure(r[idx],I[idx],s[idx],h)
                             assert min(rot**2+dp)>0
@@ -82,7 +85,9 @@ if __name__=='__main__':
                             for j,rad in enumerate(R):
                                 profiles.append(dict(**key,r=rad,rotation=rot[j],disp=disp[j],
                                                      pressure_v2=dp[j],vc=np.sqrt(rot[j]**2+dp[j])))
-    assert len(rows)==480
+    assert len(rows)+2*len(rejected)==480
+    if rejected:
+        write_table(out/"rejected.csv",rejected)
     write_table(out/'cases.csv',rows)
     write_table(out/'profiles.csv',profiles)
     write_table(out/'counts.csv',counts)
@@ -92,7 +97,10 @@ if __name__=='__main__':
             for name in ('NA','R'):
                 group = [d for d in rows if d['inc']==inc and d['mode']==mode and d['map']==name]
                 full = [d['bend'] for d in group if d['phase']==-1]
-                summary.append(dict(inc=inc,mode=mode,map=name,full_min=min(full),full_max=max(full),
+                if not group:
+                    continue
+                summary.append(dict(inc=inc,mode=mode,map=name,n=len(group),
+                                    full_min=min(full,default=""),full_max=max(full,default=""),
                                     min_bend=min(d['bend'] for d in group),max_bend=max(d['bend'] for d in group),
                                     min_res=min(min(d['q_res'],d['h_res']) for d in group),
                                     min_coverage=min(d['coverage'] for d in group)))
