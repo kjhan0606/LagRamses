@@ -12,12 +12,20 @@ mass = float(np.float32(.0493017))*1.88e-29*(h0/100)**2*(16*3.08e24)**3
 close = np.testing.assert_allclose
 
 
-def stellar(text, gross, heat, steps):
+def stellar(text, gross, heat, steps, ev):
     from check_qumond_cosmo_stellar import exchanges, birth_chemistry
     births = records(text,"RAR_STELLAR_BIRTH_V1",13)
     commits = records(text,"RAR_STELLAR_COMMIT_V1",28,True)
     elements = records(text,"RAR_STELLAR_ELEMENT_V1",9,True)
-    result = exchanges(commits,elements)
+    # The first Bondi receipt for a leaf records its post-SSP state
+    # before gas removal. No new sinks or hydro transport intervene.
+    precision = {}
+    for row in ev:
+        key = (row[0],1,row[1],row[2])
+        if key not in precision:
+            precision[key] = np.spacing(abs(row[11:29])*row[6])
+    result = exchanges(commits,elements,receiver_ulp=precision)
+    result["max_element_discrepancy_code"] = float(max(abs(elements[:,8]-elements[:,9])))
     inv = {}
     for label in ("before_native_return","after_native_return","before_native_birth","after_native_birth"):
         rows = records(text,"RAR_GLOBAL_INVENTORY_V1"+label,33)
@@ -110,7 +118,7 @@ def audit(mode):
                max_deposit_mass_error=float(max(abs(src[:,4]-src[:,5]))),
                endpoint_time_bias=(dt[:,3]*clock[:,3]**2/(clock[:,2]-clock[:,1])-1).tolist())
     if steps==8:
-        out["stellar"]=stellar(text,gross,heat,steps)
+        out["stellar"]=stellar(text,gross,heat,steps,ev)
     return pre[0], ev[ev[:,0]==0], out
 
 

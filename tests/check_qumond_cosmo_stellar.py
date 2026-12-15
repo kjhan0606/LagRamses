@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"provenance/tools"))
 from rar_native_particles import epoch
 
 
-def exchanges(commits, elements):
+def exchanges(commits, elements, *, receiver_ulp=None):
     """Join by step, rank, level, particle slot, receiver and proper age."""
     expected = {tuple(r[:6]): r for r in commits}
     if not expected or len(expected)!=len(commits):
@@ -28,7 +28,12 @@ def exchanges(commits, elements):
         if not 1<=element<=11 or int(element)!=element or field!=6+element:
             raise ValueError("Unexpected element layout for non-virial Euler fixture")
         seen.add((key,element))
-        if request<0 or deposited<0 or abs(request-deposited)>1.e-8*request:
+        tol = 1.e-8*request
+        if receiver_ulp is not None:
+            # Positive additions cannot have coarser spacing than the final
+            # extensive receiver field. Never accept a lost positive receipt.
+            tol += .5*receiver_ulp[key[:3]+(key[4],)][int(field)-1]
+        if request<0 or deposited<0 or (request>0 and deposited==0) or abs(request-deposited)>tol:
             raise ValueError("Unresolved or inconsistent stellar element return")
         np.testing.assert_allclose(deposited,expected[key][10+int(field)],atol=0.,rtol=1.e-12)
     if len(seen)!=11*len(commits):
@@ -37,7 +42,12 @@ def exchanges(commits, elements):
     debit, gas, metals = commits[:,7], commits[:,11], commits[:,16]
     if np.any(debit<0) or np.any(gas<0) or np.any(metals<0):
         raise ValueError("Negative mass transfer")
-    np.testing.assert_allclose(gas,debit,atol=1.e-18,rtol=1.e-8)
+    if receiver_ulp is None:
+        np.testing.assert_allclose(gas,debit,atol=1.e-18,rtol=1.e-8)
+    else:
+        bounds = np.array([receiver_ulp[tuple(c[:3])+(c[4],)][0] for c in commits])
+        if np.any((debit>0)&(gas==0)) or np.any(abs(gas-debit)>1.e-8*debit+.5*bounds):
+            raise ValueError("Stellar debit outside receiver precision")
     traced = commits[:,19:28].sum(axis=1)  # C through Fe, excluding H and He
     if not np.any((debit>0)&(metals>0)&(traced>0)):
         raise ValueError("No positive stellar mass and metal return")
