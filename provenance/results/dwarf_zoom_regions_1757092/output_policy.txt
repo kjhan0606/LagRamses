@@ -1,0 +1,1 @@
+Read archived halo traces only. No simulation dumps, backups or ICs. n=256 free_bytes=191771850047488

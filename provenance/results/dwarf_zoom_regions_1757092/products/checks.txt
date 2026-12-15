@@ -1,0 +1,5 @@
+Verified G1059 shift and logged convolution sizes 11 [256, 480, 872, 1656]
+Verified G1059 shift and logged convolution sizes 12 [256, 472, 864, 1640, 3192]
+973 octet outer corners verified 7912 grid {'level': 12, 'origin': [1894, 1848, 1872], 'size': [308, 372, 350], 'noise_side': 760}
+1059 octet outer corners verified 6480 grid {'level': 12, 'origin': [1896, 1828, 1262], 'size': [308, 438, 1586], 'noise_side': 3192}
+Parent N, groups, passing, regions 256 12 2 2
