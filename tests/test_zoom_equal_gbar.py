@@ -233,3 +233,39 @@ class EqualGbar(unittest.TestCase):
         native["support"][1]["disjoint_rings"] = True
         with self.assertRaisesRegex(ValueError,"triplet support"):
             pair()
+
+
+class RadialMesh(unittest.TestCase):
+    def test_crowded_interval(self):
+        from rar_zoom_equal_gbar import radial_mesh_limits
+        r = [1.,1.1,1.2,1.3,1.4,10.]
+        out = radial_mesh_limits(r,64.)
+        self.assertEqual(out["limiting_indices"],[0,4])
+        self.assertAlmostEqual(out["necessary_width_below_kpc"],.4)
+        self.assertEqual(out["first_level_not_excluded"],8)
+        self.assertEqual(out["first_diagonal_safe_level"],11)
+        row, = paired_features(fixture(),0.)["pairs"]
+        self.assertEqual(row["mesh_limits"],radial_mesh_limits([1,1.4,2,3,4,6],64.))
+
+    def test_exact_crossing_and_periodic_rays(self):
+        from rar_zoom_equal_gbar import radial_mesh_limits
+        self.assertEqual(radial_mesh_limits([1,2,3,4,5],32.)["first_level_not_excluded"],4)
+        rng = np.random.default_rng(434)
+        for count in (5,6,7,8,12):
+            r = np.linspace(.5,6,count)
+            out = radial_mesh_limits(r,32.)
+            axes = rng.normal(size=(256,3))
+            axes /= np.linalg.norm(axes,axis=1)[:,None]
+            points = (rng.random((256,1,3))*32+axes[:,None,:]*r[None,:,None])%32
+            for key in ("first_level_not_excluded","first_diagonal_safe_level"):
+                level = out[key]-int(key=="first_level_not_excluded")
+                cells = np.floor(points*2**level/32)
+                separate = np.any(np.diff(cells,axis=1)!=0,axis=2).all(axis=1)
+                self.assertTrue(np.all(separate==(key=="first_diagonal_safe_level")))
+
+    def test_invalid_and_unreachable(self):
+        from rar_zoom_equal_gbar import radial_mesh_limits
+        for radii in ([1,1],[1,16],[0,2],[1,np.nan]):
+            with self.assertRaises(ValueError):
+                radial_mesh_limits(radii,32.)
+        self.assertIsNone(radial_mesh_limits([1.,1.+1.e-8],32.)["first_diagonal_safe_level"])

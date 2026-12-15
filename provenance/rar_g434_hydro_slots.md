@@ -579,3 +579,46 @@ The build marker certifies compilation only. Retain the job ID, comparison
 manifest and binary hashes for separate runtime approval. Verify the effective
 input uses the ordinary CPU AMR branch, explicit Jeans settings and no dust
 or radiation transport. The small composite QUMOND runner remains ineligible.
+
+### Can the Group 434 mesh separate the pilot rings at redshift zero?
+
+The [initialization](results/lcdm_g434_enclosing_z99_1746560/reader_1746923/effective.nml)
+ends at level 12. The [box](results/lcdm_g434_enclosing_z99_1746560/reader_1746923/density_floor_summary.json)
+has comoving side 25/0.6736 Mpc. At scale factor one a cell spans
+25000/(0.6736 times 2^level) kpc. The small proper cell at redshift
+99 does not persist at a fixed level. Use the seven
+[DDO 154 radii](results/ddo154_force_grid_1749741/profile.json)
+from 2.3504 to 5.8759 kpc as a physical sampling example only.
+Both six-ring contrasts use consecutive radii spaced by 0.58759 kpc.
+
+| Level | Width at z=0 (kpc) | Geometric implication for either six-ring contrast |
+| ---: | ---: | --- |
+| 12 | 9.061 | Impossible to separate on a common ray |
+| 14 | 2.265 | Impossible even for favourable orientation |
+| 15 | 1.133 | First level surviving the necessary bound |
+| 16 | 0.566 | Cell diagonal still exceeds the spacing |
+| 17 | 0.283 | Diagonal below the spacing if all samples reach L17 |
+
+For six distinct leaves along one ray, at least five finest-grid
+planes must be crossed. Count crossings in each direction separately.
+Two crossings along one axis require a projected span strictly larger
+than one cell for half-open cells. The least demanding distribution
+is 2,2,1. The full span must therefore exceed sqrt(2) cell widths.
+Here the span is 2.938 kpc, below sqrt(2) times the L14 width.
+A coarser AMR leaf can only merge samples. For seven consecutive
+rings the corresponding distribution is 2,2,2. The span of 3.526 kpc
+also excludes L14. The argument assumes direct native leaf sampling
+at common azimuths. Interpolation can produce distinct values without
+providing independent native support.
+
+The [pair analysis](tools/rar_zoom_equal_gbar.py) applies the crossing
+bound to every consecutive subset of at least five selected radii.
+The upper limit for the sufficient width uses the smallest adjacent
+spacing, including the centre, divided by sqrt(3). Null level results
+mean the requested bound exceeds the reader range through L22.
+Use actual leaf identities to assess intermediate cases. The diagonal
+condition only prevents sharing a leaf between distinct rings and
+the centre. Force convergence, clean particle sampling and the
+million-particle target require independent measurements. Keep the
+L12 IC hierarchy distinct from later adaptive refinement. No change
+to the reader or production namelist follows from the example.

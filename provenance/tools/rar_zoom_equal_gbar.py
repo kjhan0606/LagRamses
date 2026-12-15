@@ -32,6 +32,35 @@ def design(radius, rows, *, balance=False):
     return w
 
 
+def radial_mesh_limits(radii, physical_box_kpc):
+    """Necessary and sufficient geometric bounds for distinct cells along common rays."""
+    r = np.asarray(radii,float)
+    box = float(physical_box_kpc)
+    if (r.ndim!=1 or len(r)<2 or not np.isfinite(r).all() or r[0]<=0
+            or np.any(np.diff(r)<=0) or not np.isfinite(box) or box<=2*r[-1]):
+        raise ValueError("Invalid radial mesh geometry")
+    # m points require m-1 plane crossings. The sum of squared spans
+    # along the three axes is smallest for evenly split crossing counts.
+    bounds = []
+    for size in range(5,len(r)+1):
+        q,extra = divmod(size-1,3)
+        distance = np.sqrt((3-extra)*(q-1)**2+extra*q**2)
+        spans = r[size-1:]-r[:len(r)-size+1]
+        i = int(np.argmin(spans))
+        bounds.append((float(spans[i]/distance),i,i+size-1))
+    limit = min(bounds) if bounds else None
+    diagonal = float(np.min(np.diff(np.r_[0.,r]))/np.sqrt(3.))
+
+    def first_level(width):
+        return next((level for level in range(1,23) if box/2**level<width),None)
+
+    return dict(necessary_width_below_kpc=limit[0] if limit else None,
+                limiting_indices=list(limit[1:]) if limit else None,
+                first_level_not_excluded=first_level(limit[0]) if limit else 1,
+                sufficient_width_below_kpc=diagonal,
+                first_diagonal_safe_level=first_level(diagonal))
+
+
 def native_leaf_sets(native, radii, angles):
     """Check the archived midplane identities against the independent sampling counts."""
     if "midplane_leaf_labels" not in native:
@@ -334,6 +363,7 @@ def paired_features(report, tolerance_dex, *, pilot=None):
                        native_shared_leaves_between_windows=shared,
                        native_diagonal_bound_sufficient=bool(separated),
                        native_support_certified=certified)
+            row["mesh_limits"] = radial_mesh_limits(r[idx],cases["base"]["source"]["physical_box_kpc"])
             if pilot is not None:
                 row["tracer"] = str(labels[a[0]])
                 row["minimum_baryon_speed_kms"] = {k: float(np.sqrt(min(v[idx]))) for k,v in speed2.items()}
