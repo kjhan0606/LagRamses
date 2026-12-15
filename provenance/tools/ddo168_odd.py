@@ -30,7 +30,11 @@ def kernel(x,y):
     return a.tocsr()
 
 
-bridge = sys.argv[3:] == ['--bridge']
+steady = sys.argv[3:] == ['--steady']
+if steady:
+    from ddo168_steady import tracer_slope,fitflow,report
+    flows = []
+bridge = steady or sys.argv[3:] == ['--bridge']
 if bridge:
     from ddo168_bridge import predict, summarize
     predictions = []
@@ -113,6 +117,8 @@ for j,inc in enumerate((57.,63.,69.)):
                         select = valid if support=='valid' else np.ones(len(I),bool)
                         inputs = radius[select],I[select],a[select,2],h
                         dp = profile(grid,*inputs)
+                        if steady:
+                            slope = np.interp(r,grid,tracer_slope(grid,*inputs))
                         np.testing.assert_allclose(dp[idx],pressure(*inputs)[0],atol=1e-9)
                         obs = bend(np.sqrt(observed**2+dp[idx]))
                         ref, = [d for d in old if d['map']==name and d['mode']=='shared' and float(d['inc'])==inc
@@ -142,6 +148,8 @@ for j,inc in enumerate((57.,63.,69.)):
                             assert np.all(sign*y[::4]>0)
                             y*=sign
                             m=A@mixed
+                            if steady:
+                                flows.append(fitflow(key,model,R,r,t,A,K,flux*(~bad),y,m,slope))
                             if bridge:
                                 predictions.append(predict(key,model,R,r,t,A,K,flux*(~bad),y,m))
                             np.testing.assert_allclose(y[::4],observed*np.sin(np.deg2rad(inc)),atol=1e-10)
@@ -173,6 +181,8 @@ for j,inc in enumerate((57.,63.,69.)):
                                         rms3_halo=np.sqrt(np.mean((y-m)[2::4]**2+(y-m)[3::4]**2))))
                                     last=result
 assert len(rows)==1152 and len(scores)==1152
+if steady:
+    report(flows,out,write_table)
 if bridge:
     summarize(predictions,out,write_table)
 write_table(out/'rings.csv',rows)
