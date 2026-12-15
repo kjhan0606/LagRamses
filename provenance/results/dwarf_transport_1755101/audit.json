@@ -1,0 +1,11 @@
+{
+  "aexp": 0.020509590931812878,
+  "checked": 32768,
+  "max_cell_error": 0.0,
+  "x_midplane_or_wrap": 8128,
+  "periodic_crossings_by_axis": [
+    4064,
+    5120,
+    7168
+  ]
+}

@@ -1,0 +1,5 @@
+purpose=32^3 manufactured DMO shear and MPI identity round trip from z=49
+effective_namelist=/gpfs/kjhan/RAR_QUMOND/runs/dwarf_transport_1755101/effective.nml
+noutput=1 aout=0.02001 (first crossing, z about 48) tout=1e100 foutput=1000000000 fbackup=1000000000
+requested_snapshots=1 requested_backups=0 estimated_bytes=6291456 total_budget_bytes=67108864
+free_bytes_before=192828831432704
