@@ -1003,3 +1003,27 @@ the archived patch and digests. At the initial epoch the new total
 energy source must equal the original net input plus thermalized kinetic
 energy on each level. Later times may diverge. The test cannot establish
 galaxy-scale angular momentum retention, AGN behaviour or GPU parity.
+
+### Rotation estimator with eight azimuths
+
+The [ring regression](tools/test_g434_jeans_rotation.py) passes eight
+synthetic Euler states through the compiled local CPU routine. The test
+assigns azimuths spaced by 45 degrees to eight otherwise independent
+leaves. Repeating the same pattern at three radii supplies the radial
+stencil for gas_rings. The input tangential speed is two in code units.
+The estimator removes the known Cartesian systemic velocity. The
+unmodified input returns the same rotation at every tested boost.
+
+| Boost | Original enforcement at proper coefficient, speed ratio | Squared speed ratio | Thermal control speed ratio |
+|---:|---:|---:|---:|
+| 0 | 0.86603 | 0.75000 | 1 |
+| 1 | 0.83513 | 0.69744 | 1 |
+| 2 | 0.94221 | 0.88776 | 1 |
+| 3 | 1.03603 | 1.07336 | 1 |
+
+The squared ratio measures the change in the streaming proxy
+(mean azimuthal speed)²/R at fixed R. Gravity stays fixed by
+construction. A spatially resolved gas disc can respond to extra
+thermal energy through pressure gradients and cooling. The local
+operation and the sampling test cannot predict the size of a bias
+in a simulated galaxy.

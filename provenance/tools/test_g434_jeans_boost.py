@@ -33,7 +33,7 @@ end program
 """
 
 
-def fixture(patches):
+def fixture(patches,driver=DRIVER):
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
         (folder/COOL).parent.mkdir(parents=True)
@@ -44,7 +44,7 @@ def fixture(patches):
         text = (folder/COOL).read_text()
         start = "subroutine enforce_eeos_after_sink"
         sub = text[text.index(start):text.index("end "+start)]+"end "+start
-        (folder/"boost.F90").write_text(MODULES+sub+"\n"+DRIVER)
+        (folder/"boost.F90").write_text(MODULES+sub+"\n"+driver)
         subprocess.run(["gfortran","-std=f2008","-ffree-line-length-none","-DNENER=0",
                         "-fcheck=all","-I"+str(ROOT/"patch/lagRamses"),"boost.F90","-o","boost"],
                        cwd=tmp,check=True)
