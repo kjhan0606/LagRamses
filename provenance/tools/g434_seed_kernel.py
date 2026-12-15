@@ -4,7 +4,7 @@ import hashlib
 
 src=Path("patch/lagRamses")
 s=(src/"sink_particle.kjhan.f90").read_bytes()
-assert hashlib.sha256(s).hexdigest()=="371addfd8cbe9a694e49b6b2a855ad330b46e9c18a5c8406f707e77d396a2bcb"
+assert hashlib.sha256(s).hexdigest()=="3943c2bc52bc774f002e14b38b281c054531da92fe86c51754625fbd8b87e85b"
 lines=s.decode().splitlines()
 def excerpt(a,b):
     return "\n".join(lines[a-1:b])+"\n"
@@ -30,6 +30,8 @@ module amr_commons
  integer,parameter::ndim=3,nvector=1,ncoarse=0
  integer::numbtot(1,1)=1,icoarse_max=0,icoarse_min=0,jcoarse_min=0,kcoarse_min=0,flag2(8)
  logical::verbose=.false.
+ integer::myid=1,nstep_coarse=7
+ real(dp)::aexp=.5d0
  real(dp)::boxlen=1
 end module
 module pm_commons
@@ -44,7 +46,7 @@ subroutine units(l,t,d,v,n,temp)
  real(8)::l,t,d,v,n,temp
  l=1;t=1;d=1;v=1d5;n=1;temp=1
 end subroutine
-"""+excerpt(6047,6158)+"""
+"""+excerpt(6047,6185)+"""
 program test
  use amr_commons
  use pm_commons

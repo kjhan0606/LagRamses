@@ -7,7 +7,7 @@ import re
 from lcdm_g434_sampling import plan, RESULTS, X, MH, MPC, RHOC, MSUN
 
 source=Path("patch/lagRamses/sink_particle.kjhan.f90").read_bytes()
-assert hashlib.sha256(source).hexdigest()=="371addfd8cbe9a694e49b6b2a855ad330b46e9c18a5c8406f707e77d396a2bcb"
+assert hashlib.sha256(source).hexdigest()=="3943c2bc52bc774f002e14b38b281c054531da92fe86c51754625fbd8b87e85b"
 deck=(RESULTS/"lcdm_g434_twelve_1753530/effective.nml").read_bytes()
 assert hashlib.sha256(deck).hexdigest()=="004668fafbd945f64942b107e63ca91b5e9cb56e2648fe25b24db71bddfab386"
 def value(key):

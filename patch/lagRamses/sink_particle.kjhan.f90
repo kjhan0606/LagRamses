@@ -6060,6 +6060,10 @@ subroutine kjhan_quenching(ilevel)
   real(dp)::scale_nH,scale_T2,scale_l,scale_d,scale_t,scale_v
   real(dp)::dx,dx_loc,scale,vol_loc
   real(dp)::str_d,tot_m,ave_u,ave_v,ave_w,sig_u,sig_v,sig_w
+  character(len=16)::rar_site_env
+  integer::rar_site_status
+  logical::rar_site_log
+  real(dp)::rar_cov(6),rar_dv(3)
   integer::igrid,jgrid,ipart,jpart,next_part,ind_cell,ind
   integer::i,ig,ip,npart1,npart2,icpu,nx_loc
   real(dp),dimension(1:3)::skip_loc
@@ -6084,10 +6088,12 @@ subroutine kjhan_quenching(ilevel)
 
 #if NDIM==3
   ! Gather star particles only.
+  call get_environment_variable('RAR_SINK_SITE_LEDGER',rar_site_env,status=rar_site_status)
+  rar_site_log=rar_site_status==0.and.rar_site_env=='1'
 
   ! Loop over grids
 !$omp parallel do private(i,igrid,npart1,npart2, str_d, tot_m,ave_u, ave_v, ave_w,&
-!$omp                   sig_u,sig_v,sig_w,ipart,jpart,next_part,ind,ind_cell)
+!$omp                   sig_u,sig_v,sig_w,ipart,jpart,next_part,ind,ind_cell,rar_cov,rar_dv)
   do i=1,active(ilevel)%ngrid
      igrid=active(ilevel)%igrid(i)
      ! Number of particles in the grid
@@ -6140,13 +6146,34 @@ subroutine kjhan_quenching(ilevel)
      do ind=1,twotondim
        ind_cell=ICELL_OF(igrid,ind)
        ! AGN formation sites
-       ! if n_star>0.1 H/cc and v_disp>75 km/s
+       ! Stellar density above 0.1 H/cc and largest component dispersion above 20 km/s.
        if(str_d>0.1.and.MAX(sig_u,sig_v,sig_w)>20.)then
           flag2(ind_cell)=0
        else
           flag2(ind_cell)=1
        end if
      end do
+     ! Short diagnostics only. Include density-selected grids on both sides
+     ! of the velocity cut. The centred second pass does not feed selection.
+     if(rar_site_log.and.str_d>0.1)then
+        rar_cov=0.d0
+        ipart=headp(igrid)
+        do jpart=1,npart1
+           if(ptypep(ipart)==PTYPE_STAR)then
+              rar_dv=(vp(ipart,1:3)-[ave_u,ave_v,ave_w])*(scale_v/1.d5)
+              rar_cov(1:3)=rar_cov(1:3)+mp(ipart)*rar_dv**2
+              rar_cov(4:6)=rar_cov(4:6)+mp(ipart)*rar_dv([1,1,2])*rar_dv([2,3,3])
+           endif
+           ipart=nextp(ipart)
+        enddo
+        rar_cov=rar_cov/tot_m
+        ! Step, rank, level, grid, star count, accepted, a, density,
+        ! original dispersions, centred xx yy zz xy xz yz in (km/s)^2.
+!$omp critical(rar_site_output)
+        write(*,'(A,6(1X,I0),11(1X,ES25.16E3))') 'RAR_SINK_SITE_V1',nstep_coarse,myid,ilevel,igrid, &
+             npart2,1-flag2(ind_cell),aexp,str_d,sig_u,sig_v,sig_w,rar_cov
+!$omp end critical(rar_site_output)
+     endif
   end do
 !$omp end parallel do
   ! End loop over grids
