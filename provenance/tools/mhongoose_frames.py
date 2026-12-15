@@ -67,18 +67,26 @@ def bound(g,s,low,high):
     return 2*np.arctanh(a)/np.log(10.)
 
 
-def cartesian(g,s,k,low,high):
-    """Maximize the smallest half-sum with a separate uniform vector per reduction."""
-    maps = len(g)
+def cartesian(g,s,k,low,high,*,common=False,witness=None):
+    """Force strictly positive masses and half-sums where possible."""
+    maps = 1 if common else len(g)
     h,c = means(g)
     hs,cs = means(s)
     a,b = [],[]
+    # At a pure endpoint a feasible solution may coexist with a physical
+    # interior one. Maximize the minimum of H, t and 1-t, not just H.
+    for sign,rhs in ((-1.,0.),(1.,1.)):
+        r = np.zeros(2+2*maps)
+        r[0],r[-1] = sign,1.
+        a.append(r)
+        b.append(rhs)
     for m,i,j in np.ndindex(h.shape):
+        index = 0 if common else m
         for sign in (-1,1):
             # sign*(a_vec.n-c) <= k*h
             r = np.zeros(2+2*maps)
             r[0] = sign*(c[m,i,j]-cs[m,i,j])+k*(h[m,i,j]-hs[m,i,j])
-            r[1+2*m:3+2*m] = sign*NORMAL[j]
+            r[1+2*index:3+2*index] = sign*NORMAL[j]
             a.append(r)
             b.append(k*h[m,i,j]+sign*c[m,i,j])
         r = np.zeros(2+2*maps)
@@ -105,6 +113,9 @@ def cartesian(g,s,k,low,high):
         raise ArithmeticError("Witness fails the signed pair inequalities")
     if not (1e-9<t<1-1e-9 and np.min(f)>1e-9):
         return "boundary"
+    if witness is not None:
+        witness["t"] = t
+        witness["vectors"] = result.x[1:-1].reshape(maps,2)
     return "feasible"
 
 
@@ -122,6 +133,26 @@ def check(g,s,lo,hi):
         row["arbitrary_"+key] = candidate is not None
         row["uniform_"+key] = ("excluded_by_relaxation" if candidate is None
                                 else cartesian(g,s,k,lo,hi))
+        witness = {}
+        row["common_"+key] = ("excluded_by_relaxation" if candidate is None
+                               else cartesian(g,s,k,lo,hi,common=True,witness=witness))
+        for field in ("ml_","ax_ms2_","ay_ms2_","actual_dex_"):
+            row[field+key] = None
+        if witness:
+            t = witness["t"]
+            ml = .5*t/(1.-t)
+            vector = scale*witness["vectors"][0]/(1.-t)
+            both = scale*(g+2*ml*s)
+            both[:,:,0] += NORMAL@vector
+            both[:,:,1] -= NORMAL@vector
+            if np.min(both)<=0 or not np.isfinite(both).all():
+                raise ArithmeticError("Nonpositive unscaled witness")
+            mismatch = np.max(abs(np.log10(both[:,:,0]/both[:,:,1])))
+            if not np.isfinite(mismatch) or mismatch>d+1e-8 or row["uniform_"+key]!="feasible":
+                raise ArithmeticError("Common acceleration fails independent replay")
+            row["ml_"+key] = ml
+            row["ax_ms2_"+key],row["ay_ms2_"+key] = vector
+            row["actual_dex_"+key] = mismatch
     return row
 
 def input_fields(label,tag):
@@ -168,6 +199,15 @@ def run(output):
                         counts["arbitrary_"+suffix] = sum(r["arbitrary_"+suffix] for r in rows)
                         counts["uniform_"+suffix] = sum(r["uniform_"+suffix]=="feasible" for r in rows)
                         counts["boundary_"+suffix] = sum(r["uniform_"+suffix]=="boundary" for r in rows)
+                        counts["common_"+suffix] = sum(r["common_"+suffix]=="feasible" for r in rows)
+                    if group=="restricted":
+                        prior = {r["middle_arcsec"]:r for r in records if
+                                 r["galaxy"]==label and r["mesh"]==mesh and
+                                 r["map"]==cfg and r["range_ml"]=="all"}
+                        for r in rows:
+                            for key in ("common_003","common_005","uniform_003","uniform_005"):
+                                if r[key]=="feasible" and prior[r["middle_arcsec"]][key]!="feasible":
+                                    raise ArithmeticError("Nested stellar intervals disagree")
                     summary.append(dict(**key,covered=len(rows),min_bound_dex=best[0],
                                         middle_arcsec=best[1],**counts))
     write_csv(output/"triplets.csv",records)

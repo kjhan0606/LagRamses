@@ -20,6 +20,16 @@ class Frames(unittest.TestCase):
         q[:,:,0] += dot[:,None,:]
         q[:,:,1] -= dot[:,None,:]
         self.assertEqual(cartesian(q,q,threshold(.03),.4,.6),"feasible")
+        self.assertEqual(cartesian(q,q,threshold(.03),.4,.6,common=True),"infeasible")
+
+    def test_avoid_pure_endpoint(self):
+        g = np.ones((2,3,2,11))
+        g[:,:,0] += .3
+        g[:,:,1] -= .3
+        rec = check(g,2*g,0.,1.)
+        self.assertEqual(rec["common_005"],"feasible")
+        self.assertGreater(rec["ml_005"],0)
+        self.assertLessEqual(rec["actual_dex_005"],.05+1.e-8)
 
     def test_radius_dependence(self):
         q = np.ones((1,3,2,11))
