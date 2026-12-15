@@ -1,0 +1,58 @@
+{
+  "scope": "Raw force evaluation counts only. Thermal linked-list audit failed.",
+  "thermal_inventory_passed": false,
+  "unique_slots": 75559226.0,
+  "dm_mass": 0.843486669364938,
+  "repeated_slots": 173769050.0,
+  "last_move_by_level": {
+    "12": 56853679,
+    "11": 1399405,
+    "10": 418997,
+    "9": 148617
+  },
+  "all_ancestors_active_estimate": 173778844,
+  "observed_minus_estimate": -9794.0,
+  "cases": {
+    "cooling": {
+      "move": {
+        "traced_visits": 71958528,
+        "host_below_L12": 0,
+        "L12_fallback": 0,
+        "fraction_below_L12": 0.0,
+        "L12_visits_per_call": [
+          8994816,
+          8994816,
+          8994816,
+          8994816,
+          8994816,
+          8994816,
+          8994816,
+          8994816
+        ],
+        "all_L12_calls_have_full_count": true,
+        "all_visits": 477656428,
+        "all_fallback": 1877231
+      },
+      "sync": {
+        "traced_visits": 80953344,
+        "host_below_L12": 0,
+        "L12_fallback": 0,
+        "fraction_below_L12": 0.0,
+        "L12_visits_per_call": [
+          8994816,
+          8994816,
+          8994816,
+          8994816,
+          8994816,
+          8994816,
+          8994816,
+          8994816,
+          8994816
+        ],
+        "all_L12_calls_have_full_count": true,
+        "all_visits": 553215654,
+        "all_fallback": 2130987
+      }
+    }
+  }
+}
