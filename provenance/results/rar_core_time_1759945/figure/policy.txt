@@ -1,0 +1,1 @@
+Existing ring tables only. No simulations, snapshots, backups, or new velocities.

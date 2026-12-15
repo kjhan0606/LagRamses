@@ -1,0 +1,3390 @@
+[
+  {
+    "galaxy": "NGC7793",
+    "tracer": "sparc",
+    "anchor": "things_kroupa_ml_with_sparc_luminosity",
+    "covariance": "diagonal",
+    "shape": {
+      "sample_min": 1.3625958195301997,
+      "sample_max": 1.6369821902155797
+    },
+    "residual": {
+      "sample_min": 0.0599211790337049,
+      "sample_max": 0.21385678973092156,
+      "lower": 0.05939445973308365,
+      "upper": 0.2146879206010776
+    },
+    "bends": {
+      "sample_min": 0.026778900738473756,
+      "sample_max": 0.14545188168984088,
+      "lower": 0.02634654493470701,
+      "upper": 0.14610766245934265
+    },
+    "slope_in_shape": {
+      "sample_min": 0.977134913233823,
+      "sample_max": 0.9894252196770977
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.001807311872987332,
+      "sample_max": 0.018863927085582315
+    },
+    "bend_in_shape": {
+      "sample_min": 0.000360959014551412,
+      "sample_max": 0.00872619092086628
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.19972148689245178,
+      "sample_max": 0.4625861243672693
+    },
+    "nominal": {
+      "shape": 1.458032317402107,
+      "residual": 0.1289178132589014,
+      "bends": 0.07979169275076249,
+      "slope_in_shape": 0.985983385927204,
+      "nonquadratic_in_shape": 0.007817926084520288,
+      "bend_in_shape": 0.0029948912474323775,
+      "bend_in_nonquadratic": 0.3830800157297913
+    }
+  },
+  {
+    "galaxy": "NGC7793",
+    "tracer": "sparc",
+    "anchor": "things_kroupa_ml_with_sparc_luminosity",
+    "covariance": "exponential_1kpc",
+    "shape": {
+      "sample_min": 0.8942088972103776,
+      "sample_max": 1.0750047557906288
+    },
+    "residual": {
+      "sample_min": 0.09134356396821754,
+      "sample_max": 0.2904764894530678,
+      "lower": 0.0906216969948926,
+      "upper": 0.291691609756174
+    },
+    "bends": {
+      "sample_min": 0.05644009754121488,
+      "sample_max": 0.2296130364252095,
+      "lower": 0.055771648645518604,
+      "upper": 0.2306311545453136
+    },
+    "slope_in_shape": {
+      "sample_min": 0.8857538778643335,
+      "sample_max": 0.9545946133778717
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.009727715227482229,
+      "sample_max": 0.08013871532381396
+    },
+    "bend_in_shape": {
+      "sample_min": 0.0037139021277424727,
+      "sample_max": 0.050074138372009296
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.38178565479077264,
+      "sample_max": 0.6248432879124193
+    },
+    "nominal": {
+      "shape": 0.9557680101001961,
+      "residual": 0.17904193355288858,
+      "bends": 0.1321566895296798,
+      "slope_in_shape": 0.9295303619434804,
+      "nonquadratic_in_shape": 0.03509171049764796,
+      "bend_in_shape": 0.01911935871969898,
+      "bend_in_nonquadratic": 0.5448397484351885
+    }
+  },
+  {
+    "galaxy": "NGC7793",
+    "tracer": "sparc",
+    "anchor": "phangs_chabrier_stellar_mass",
+    "covariance": "diagonal",
+    "shape": {
+      "sample_min": 1.3311237559418012,
+      "sample_max": 1.5862296023154259
+    },
+    "residual": {
+      "sample_min": 0.06888575002806607,
+      "sample_max": 0.2288888262480882,
+      "lower": 0.0683160358558982,
+      "upper": 0.22973962699205158
+    },
+    "bends": {
+      "sample_min": 0.033675254665700906,
+      "sample_max": 0.15759698103861275,
+      "lower": 0.033196756073234295,
+      "upper": 0.15826943557288925
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9734500805558605,
+      "sample_max": 0.9893568714445657
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.002492833499759987,
+      "sample_max": 0.02317867512955617
+    },
+    "bend_in_shape": {
+      "sample_min": 0.00059573932220011,
+      "sample_max": 0.01098841901919727
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.23898079123915358,
+      "sample_max": 0.47407450847720983
+    },
+    "nominal": {
+      "shape": 1.4179947775195605,
+      "residual": 0.14144796825171302,
+      "bends": 0.08997249583190264,
+      "slope_in_shape": 0.984508756053799,
+      "nonquadratic_in_shape": 0.009950483059046554,
+      "bend_in_shape": 0.004025967579108157,
+      "bend_in_nonquadratic": 0.4046002144034525
+    }
+  },
+  {
+    "galaxy": "NGC7793",
+    "tracer": "sparc",
+    "anchor": "phangs_chabrier_stellar_mass",
+    "covariance": "exponential_1kpc",
+    "shape": {
+      "sample_min": 0.8730876729169004,
+      "sample_max": 1.043790133915347
+    },
+    "residual": {
+      "sample_min": 0.10214739192128956,
+      "sample_max": 0.31007455774659337,
+      "lower": 0.10135874398217637,
+      "upper": 0.3113196361424179
+    },
+    "bends": {
+      "sample_min": 0.065638828224385,
+      "sample_max": 0.24734734925089047,
+      "lower": 0.06490811810259077,
+      "upper": 0.2483895869806972
+    },
+    "slope_in_shape": {
+      "sample_min": 0.8692948051351512,
+      "sample_max": 0.9520713350634629
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.012717507595454541,
+      "sample_max": 0.09729697024306476
+    },
+    "bend_in_shape": {
+      "sample_min": 0.00525132720610243,
+      "sample_max": 0.06191296061177446
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.4129210984689599,
+      "sample_max": 0.6363297896851782
+    },
+    "nominal": {
+      "shape": 0.9301894421658904,
+      "residual": 0.19513400293350824,
+      "bends": 0.14677059132439615,
+      "slope_in_shape": 0.9212128269122467,
+      "nonquadratic_in_shape": 0.04400713499890117,
+      "bend_in_shape": 0.024896326805468737,
+      "bend_in_nonquadratic": 0.5657338703392162
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "cb1989",
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 256,
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "diagonal",
+    "shape": {
+      "sample_min": 24.102684109167665,
+      "sample_max": 32.67671309882104
+    },
+    "residual": {
+      "sample_min": 4.204808872824419,
+      "sample_max": 4.754515219194123,
+      "lower": 4.201354714332858,
+      "upper": 4.757143433053916
+    },
+    "bends": {
+      "sample_min": 2.9515160999925896,
+      "sample_max": 3.3482480509800387,
+      "lower": 2.9489978148650384,
+      "upper": 3.350194634778786
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9646980342231101,
+      "sample_max": 0.9775609507024311
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.020207535032127993,
+      "sample_max": 0.03237165123013855
+    },
+    "bend_in_shape": {
+      "sample_min": 0.009999645715911137,
+      "sample_max": 0.015997941203249724
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.4927172795080913,
+      "sample_max": 0.49593272346442224
+    },
+    "nominal": {
+      "shape": 28.18733817847681,
+      "residual": 4.505781900788014,
+      "bends": 3.16795136149265,
+      "slope_in_shape": 0.9717733544312207,
+      "nonquadratic_in_shape": 0.025552429598551255,
+      "bend_in_shape": 0.012631324090746611,
+      "bend_in_nonquadratic": 0.4943296699842103
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "cb1989",
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 256,
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "exponential_1kpc",
+    "shape": {
+      "sample_min": 21.10655075760335,
+      "sample_max": 28.102465932818816
+    },
+    "residual": {
+      "sample_min": 5.500918445568408,
+      "sample_max": 6.219954132861424,
+      "lower": 5.496168532167081,
+      "upper": 6.223619162827669
+    },
+    "bends": {
+      "sample_min": 3.953499061460756,
+      "sample_max": 4.485272763802658,
+      "lower": 3.9500116756742347,
+      "upper": 4.487991231539626
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9208435594864528,
+      "sample_max": 0.9480350200007102
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.04674723658588869,
+      "sample_max": 0.0722591820809378
+    },
+    "bend_in_shape": {
+      "sample_min": 0.024265305313060176,
+      "sample_max": 0.03742567420165805
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.5165268090549666,
+      "sample_max": 0.5200000121475407
+    },
+    "nominal": {
+      "shape": 24.445446838951217,
+      "residual": 5.894886715425248,
+      "bends": 4.2436218087138835,
+      "slope_in_shape": 0.9356367457951049,
+      "nonquadratic_in_shape": 0.0581507026340687,
+      "bend_in_shape": 0.030135429462434596,
+      "bend_in_nonquadratic": 0.5182298424160258
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "cb1989",
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 256,
+    "anchor": "zhang_photometry",
+    "covariance": "diagonal",
+    "shape": {
+      "sample_min": 25.926677779002333,
+      "sample_max": 34.69012823691865
+    },
+    "residual": {
+      "sample_min": 3.9877447456724475,
+      "sample_max": 4.593977805825202,
+      "lower": 3.984062413480634,
+      "upper": 4.596813951359875
+    },
+    "bends": {
+      "sample_min": 2.791362925018346,
+      "sample_max": 3.229844158149908,
+      "lower": 2.7886796755638006,
+      "upper": 3.2319415266351577
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9715285693309812,
+      "sample_max": 0.9815394578287809
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.0165041768136874,
+      "sample_max": 0.025557436262071496
+    },
+    "bend_in_shape": {
+      "sample_min": 0.008131004456319512,
+      "sample_max": 0.012574265815469398
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.48997949846759076,
+      "sample_max": 0.49429401309564014
+    },
+    "nominal": {
+      "shape": 30.15816824634973,
+      "residual": 4.317465687505274,
+      "bends": 3.0290242570886985,
+      "slope_in_shape": 0.9770101476670427,
+      "nonquadratic_in_shape": 0.02049499751829847,
+      "bend_in_shape": 0.010087779553334734,
+      "bend_in_nonquadratic": 0.49220691753332024
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "cb1989",
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 256,
+    "anchor": "zhang_photometry",
+    "covariance": "exponential_1kpc",
+    "shape": {
+      "sample_min": 22.487386381675556,
+      "sample_max": 29.648190847880112
+    },
+    "residual": {
+      "sample_min": 5.216478212953833,
+      "sample_max": 6.008896038185394,
+      "lower": 5.211436545498561,
+      "upper": 6.012826896339686
+    },
+    "bends": {
+      "sample_min": 3.7395597586262896,
+      "sample_max": 4.327195391735923,
+      "lower": 3.735851544039358,
+      "upper": 4.330115029295896
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9352148151407605,
+      "sample_max": 0.9567830753845403
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.038648011429709826,
+      "sample_max": 0.0581416522811382
+    },
+    "bend_in_shape": {
+      "sample_min": 0.01998563177971523,
+      "sample_max": 0.0299919713298468
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.5139089245054498,
+      "sample_max": 0.5185893951282872
+    },
+    "nominal": {
+      "shape": 25.95163124686269,
+      "residual": 5.6477220890049935,
+      "bends": 4.058079029662289,
+      "slope_in_shape": 0.9469344092442598,
+      "nonquadratic_in_shape": 0.047360612765832595,
+      "bend_in_shape": 0.024451847462175033,
+      "bend_in_nonquadratic": 0.5162907748485752
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "cb1989",
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 512,
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "diagonal",
+    "shape": {
+      "sample_min": 24.029844762284778,
+      "sample_max": 32.57575225064407
+    },
+    "residual": {
+      "sample_min": 4.453450681171957,
+      "sample_max": 4.986665978184108,
+      "lower": 4.450057429651509,
+      "upper": 4.98926078406581
+    },
+    "bends": {
+      "sample_min": 3.056079088028972,
+      "sample_max": 3.4413052910200905,
+      "lower": 3.0536179142937017,
+      "upper": 3.4432139345111925
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9614430104365231,
+      "sample_max": 0.9757935328533016
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.022452013865327202,
+      "sample_max": 0.03633837184229874
+    },
+    "bend_in_shape": {
+      "sample_min": 0.010658858166785834,
+      "sample_max": 0.017186023714076196
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.47090779983611375,
+      "sample_max": 0.476239974981387
+    },
+    "nominal": {
+      "shape": 28.09870525750467,
+      "residual": 4.7452682860826165,
+      "bends": 3.2661506833316407,
+      "slope_in_shape": 0.9694009068545069,
+      "nonquadratic_in_shape": 0.028519960867503785,
+      "bend_in_shape": 0.013511383357624248,
+      "bend_in_nonquadratic": 0.4737518196604325
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "cb1989",
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 512,
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "exponential_1kpc",
+    "shape": {
+      "sample_min": 21.144817936327282,
+      "sample_max": 28.10514846247316
+    },
+    "residual": {
+      "sample_min": 5.821961928209612,
+      "sample_max": 6.516951450530709,
+      "lower": 5.817348138296865,
+      "upper": 6.520522122000091
+    },
+    "bends": {
+      "sample_min": 4.088389545493046,
+      "sample_max": 4.6046398912926785,
+      "lower": 4.084983828958052,
+      "upper": 4.607303086001994
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9140842800944737,
+      "sample_max": 0.9440582783343291
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.05151479679311812,
+      "sample_max": 0.08019417429889383
+    },
+    "bend_in_shape": {
+      "sample_min": 0.025640140349893474,
+      "sample_max": 0.039720339974716926
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.49313498690957136,
+      "sample_max": 0.4992319502754298
+    },
+    "nominal": {
+      "shape": 24.46391560865195,
+      "residual": 6.202583204952804,
+      "bends": 4.369926925504176,
+      "slope_in_shape": 0.9304848678892413,
+      "nonquadratic_in_shape": 0.06428257391627717,
+      "bend_in_shape": 0.031907766818120055,
+      "bend_in_nonquadratic": 0.49636728702987726
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "cb1989",
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 512,
+    "anchor": "zhang_photometry",
+    "covariance": "diagonal",
+    "shape": {
+      "sample_min": 25.857381840500384,
+      "sample_max": 34.59426545021705
+    },
+    "residual": {
+      "sample_min": 4.243931449025562,
+      "sample_max": 4.831845602451732,
+      "lower": 4.240317126521496,
+      "upper": 4.834641849624777
+    },
+    "bends": {
+      "sample_min": 2.9007929543145137,
+      "sample_max": 3.3265743182626903,
+      "lower": 2.8981717213269103,
+      "upper": 3.328629193692523
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9688346527266195,
+      "sample_max": 0.9800013401969998
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.01845287742474561,
+      "sample_max": 0.028897069167444465
+    },
+    "bend_in_shape": {
+      "sample_min": 0.00870642457781132,
+      "sample_max": 0.013579543341707122
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.4671934477491691,
+      "sample_max": 0.47398911034025
+    },
+    "nominal": {
+      "shape": 30.073903371478995,
+      "residual": 4.563559740687049,
+      "bends": 3.1314844853691652,
+      "slope_in_shape": 0.9750036543581998,
+      "nonquadratic_in_shape": 0.02302649732850222,
+      "bend_in_shape": 0.010842287741750023,
+      "bend_in_nonquadratic": 0.47086135537989227
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "cb1989",
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 512,
+    "anchor": "zhang_photometry",
+    "covariance": "exponential_1kpc",
+    "shape": {
+      "sample_min": 22.52728823566195,
+      "sample_max": 29.654947416945507
+    },
+    "residual": {
+      "sample_min": 5.548933232830192,
+      "sample_max": 6.314585870241516,
+      "lower": 5.544039668038854,
+      "upper": 6.3184134153875515
+    },
+    "bends": {
+      "sample_min": 3.880986613356294,
+      "sample_max": 4.4514967062037725,
+      "lower": 3.877366863939477,
+      "upper": 4.4543548582274965
+    },
+    "slope_in_shape": {
+      "sample_min": 0.929338408093109,
+      "sample_max": 0.9532193589222032
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.042892263125670946,
+      "sample_max": 0.06507037861240278
+    },
+    "bend_in_shape": {
+      "sample_min": 0.021220057342182887,
+      "sample_max": 0.0320206272612726
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.4891761684254129,
+      "sample_max": 0.4969610661821797
+    },
+    "nominal": {
+      "shape": 25.972997380168078,
+      "residual": 5.96543559687732,
+      "bends": 4.190107962506212,
+      "slope_in_shape": 0.9424017923475245,
+      "nonquadratic_in_shape": 0.05275215178151259,
+      "bend_in_shape": 0.026025931530007925,
+      "bend_in_nonquadratic": 0.4933624629721534
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "cb1989",
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 1024,
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "diagonal",
+    "shape": {
+      "sample_min": 24.07378208140566,
+      "sample_max": 32.61753585254083
+    },
+    "residual": {
+      "sample_min": 4.53823999155423,
+      "sample_max": 5.077048088213796,
+      "lower": 4.534824466381635,
+      "upper": 5.079656074458854
+    },
+    "bends": {
+      "sample_min": 3.1601038405948376,
+      "sample_max": 3.554006699258872,
+      "lower": 3.157598905142912,
+      "upper": 3.5559438271815202
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9599689083489072,
+      "sample_max": 0.9748515700675777
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.02322365814656199,
+      "sample_max": 0.037576186230432386
+    },
+    "bend_in_shape": {
+      "sample_min": 0.011346374882235619,
+      "sample_max": 0.01829331337375991
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.48487276452313116,
+      "sample_max": 0.49002014035751257
+    },
+    "nominal": {
+      "shape": 28.141674484479804,
+      "residual": 4.833158285050668,
+      "bends": 3.3750048238316492,
+      "slope_in_shape": 0.968218806147106,
+      "nonquadratic_in_shape": 0.02949593492222705,
+      "bend_in_shape": 0.014382981615130899,
+      "bend_in_nonquadratic": 0.4876258932986869
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "cb1989",
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 1024,
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "exponential_1kpc",
+    "shape": {
+      "sample_min": 21.192694974754094,
+      "sample_max": 28.1480037871228
+    },
+    "residual": {
+      "sample_min": 5.917700193247866,
+      "sample_max": 6.618501759800339,
+      "lower": 5.913061232308411,
+      "upper": 6.622088049615213
+    },
+    "bends": {
+      "sample_min": 4.231972911600757,
+      "sample_max": 4.76024061536905,
+      "lower": 4.228502764926391,
+      "upper": 4.762946755775434
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9112060830025948,
+      "sample_max": 0.9421196893416977
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.05299270592129409,
+      "sample_max": 0.08243547843292791
+    },
+    "bend_in_shape": {
+      "sample_min": 0.027336681298715935,
+      "sample_max": 0.042329619329968954
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.5114225115053966,
+      "sample_max": 0.5172951822384753
+    },
+    "nominal": {
+      "shape": 24.509400772220143,
+      "residual": 6.301529917016117,
+      "bends": 4.520201843960858,
+      "slope_in_shape": 0.9281105589950791,
+      "nonquadratic_in_shape": 0.06610382928462782,
+      "bend_in_shape": 0.034013417471243715,
+      "bend_in_nonquadratic": 0.5145453423702548
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "cb1989",
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 1024,
+    "anchor": "zhang_photometry",
+    "covariance": "diagonal",
+    "shape": {
+      "sample_min": 25.898272289866966,
+      "sample_max": 34.63331611287432
+    },
+    "residual": {
+      "sample_min": 4.32694574076543,
+      "sample_max": 4.9209928493845405,
+      "lower": 4.323307076542029,
+      "upper": 4.9238041900938505
+    },
+    "bends": {
+      "sample_min": 3.0018501191862894,
+      "sample_max": 3.437112578731386,
+      "lower": 2.9991818173701885,
+      "upper": 3.4391989089694874
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9675988149694953,
+      "sample_max": 0.9792011763298639
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.01910812277611786,
+      "sample_max": 0.02992134554725405
+    },
+    "bend_in_shape": {
+      "sample_min": 0.009281832953329893,
+      "sample_max": 0.014479835617484959
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.481299167197484,
+      "sample_max": 0.4878452114685143
+    },
+    "nominal": {
+      "shape": 30.113986667737397,
+      "residual": 4.6499551399221195,
+      "bends": 3.2377836728576472,
+      "slope_in_shape": 0.9740074413212098,
+      "nonquadratic_in_shape": 0.023843006577699298,
+      "bend_in_shape": 0.011560035023191945,
+      "bend_in_nonquadratic": 0.4848396524792393
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "cb1989",
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 1024,
+    "anchor": "zhang_photometry",
+    "covariance": "exponential_1kpc",
+    "shape": {
+      "sample_min": 22.571307704229152,
+      "sample_max": 29.694373275659245
+    },
+    "residual": {
+      "sample_min": 5.642875479068514,
+      "sample_max": 6.4149228574646004,
+      "lower": 5.637954361311045,
+      "upper": 6.418767989570931
+    },
+    "bends": {
+      "sample_min": 4.020522678409135,
+      "sample_max": 4.604157659051034,
+      "lower": 4.0168338468692575,
+      "upper": 4.607062873168911
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9268577923796484,
+      "sample_max": 0.9515423116924622
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.04417302217579757,
+      "sample_max": 0.06698310482719608
+    },
+    "bend_in_shape": {
+      "sample_min": 0.022661012286820718,
+      "sample_max": 0.0341900997943786
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.5076496588589857,
+      "sample_max": 0.5151307758259048
+    },
+    "nominal": {
+      "shape": 26.0148304163901,
+      "residual": 6.062890404719023,
+      "bends": 4.336904006893036,
+      "slope_in_shape": 0.9403552584486017,
+      "nonquadratic_in_shape": 0.05431470652140676,
+      "bend_in_shape": 0.027791860472705484,
+      "bend_in_nonquadratic": 0.5116820517432424
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "cb1989",
+    "height_kpc": 0.2,
+    "box_kpc": 128,
+    "mesh": 1024,
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "diagonal",
+    "shape": {
+      "sample_min": 24.06568840170077,
+      "sample_max": 32.61411766743403
+    },
+    "residual": {
+      "sample_min": 4.435047159136834,
+      "sample_max": 4.967737535430622,
+      "lower": 4.431655720746354,
+      "upper": 4.970331661586128
+    },
+    "bends": {
+      "sample_min": 3.039691773593635,
+      "sample_max": 3.424544210152528,
+      "lower": 3.03723269815404,
+      "upper": 3.4264516257841
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9618286415491366,
+      "sample_max": 0.9760066952209802
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.02222751655555283,
+      "sample_max": 0.035936222673213065
+    },
+    "bend_in_shape": {
+      "sample_min": 0.010528859748402238,
+      "sample_max": 0.01695542507174578
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.4697454822011416,
+      "sample_max": 0.47521295298296923
+    },
+    "nominal": {
+      "shape": 28.13598591461998,
+      "residual": 4.726564163739656,
+      "bends": 3.2495501542418324,
+      "slope_in_shape": 0.9696863244609887,
+      "nonquadratic_in_shape": 0.028220638785773106,
+      "bend_in_shape": 0.01333896745394338,
+      "bend_in_nonquadratic": 0.47266709854448674
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "cb1989",
+    "height_kpc": 0.2,
+    "box_kpc": 128,
+    "mesh": 1024,
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "exponential_1kpc",
+    "shape": {
+      "sample_min": 21.165764474565,
+      "sample_max": 28.129032360341956
+    },
+    "residual": {
+      "sample_min": 5.797851152428415,
+      "sample_max": 6.492112299457286,
+      "lower": 5.793242401221343,
+      "upper": 6.495679860883945
+    },
+    "bends": {
+      "sample_min": 4.066104015452686,
+      "sample_max": 4.581859656125263,
+      "lower": 4.062701426379781,
+      "upper": 4.584520942880884
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9148756149467016,
+      "sample_max": 0.944528477774548
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.05103174967417348,
+      "sample_max": 0.07938413947037751
+    },
+    "bend_in_shape": {
+      "sample_min": 0.025340000849031243,
+      "sample_max": 0.03921988631579942
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.4918388668176266,
+      "sample_max": 0.49809423800178115
+    },
+    "nominal": {
+      "shape": 24.48648781159657,
+      "residual": 6.178054829496602,
+      "bends": 4.347358985899751,
+      "slope_in_shape": 0.9310941775640529,
+      "nonquadratic_in_shape": 0.06365763831705784,
+      "bend_in_shape": 0.031520856758404124,
+      "bend_in_nonquadratic": 0.49516220820837054
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "cb1989",
+    "height_kpc": 0.2,
+    "box_kpc": 128,
+    "mesh": 1024,
+    "anchor": "zhang_photometry",
+    "covariance": "diagonal",
+    "shape": {
+      "sample_min": 25.891289790440116,
+      "sample_max": 34.630244077539615
+    },
+    "residual": {
+      "sample_min": 4.22591862089654,
+      "sample_max": 4.813189333768459,
+      "lower": 4.222306643423078,
+      "upper": 4.815984546262399
+    },
+    "bends": {
+      "sample_min": 2.884672718927713,
+      "sample_max": 3.3099993588897956,
+      "lower": 2.882054000266287,
+      "upper": 3.312052721772378
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9691365152052427,
+      "sample_max": 0.9801749813369276
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.01827054664641638,
+      "sample_max": 0.028581955593024313
+    },
+    "bend_in_shape": {
+      "sample_min": 0.008600239247821264,
+      "sample_max": 0.01339772126884625
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.46596235934552893,
+      "sample_max": 0.4729224470379275
+    },
+    "nominal": {
+      "shape": 30.10902363732871,
+      "residual": 4.545181253357582,
+      "bends": 3.115106925013505,
+      "slope_in_shape": 0.9752310946950368,
+      "nonquadratic_in_shape": 0.022788149936423894,
+      "bend_in_shape": 0.010704159487634512,
+      "bend_in_nonquadratic": 0.46972481388343446
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "cb1989",
+    "height_kpc": 0.2,
+    "box_kpc": 128,
+    "mesh": 1024,
+    "anchor": "zhang_photometry",
+    "covariance": "exponential_1kpc",
+    "shape": {
+      "sample_min": 22.547255404546906,
+      "sample_max": 29.677327535743064
+    },
+    "residual": {
+      "sample_min": 5.5253699256472055,
+      "sample_max": 6.290127067425036,
+      "lower": 5.520482363744618,
+      "upper": 6.293950882934036
+    },
+    "bends": {
+      "sample_min": 3.8590511477116807,
+      "sample_max": 4.4289599319625115,
+      "lower": 3.8554351018457034,
+      "upper": 4.431815788577952
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9299807295379686,
+      "sample_max": 0.9536106559400125
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.042491924008235905,
+      "sample_max": 0.06441454029777798
+    },
+    "bend_in_shape": {
+      "sample_min": 0.020969693363246705,
+      "sample_max": 0.031612980175094035
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.48779612997923794,
+      "sample_max": 0.4957750478449337
+    },
+    "nominal": {
+      "shape": 25.994326672936523,
+      "residual": 5.941362695595049,
+      "bends": 4.167831980001644,
+      "slope_in_shape": 0.9429013708121575,
+      "nonquadratic_in_shape": 0.05224142144671495,
+      "bend_in_shape": 0.02570770220801634,
+      "bend_in_nonquadratic": 0.4920942328155755
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "cb1989",
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 256,
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "diagonal",
+    "shape": {
+      "sample_min": 20.21053755887385,
+      "sample_max": 28.852432888959363
+    },
+    "residual": {
+      "sample_min": 3.000901695174201,
+      "sample_max": 3.380083536636535,
+      "lower": 2.9982219235176983,
+      "upper": 3.3821853947547904
+    },
+    "bends": {
+      "sample_min": 2.1343409276148515,
+      "sample_max": 2.4166095103169516,
+      "lower": 2.1323463029575076,
+      "upper": 2.4181910951715135
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9731148961241382,
+      "sample_max": 0.9842757398926091
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.01317012971139497,
+      "sample_max": 0.023335055028623947
+    },
+    "bend_in_shape": {
+      "sample_min": 0.006715974270700874,
+      "sample_max": 0.011846303837164002
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.5058526705038991,
+      "sample_max": 0.5111614496165792
+    },
+    "nominal": {
+      "shape": 24.328942125040474,
+      "residual": 3.208483374840369,
+      "bends": 2.288343136955515,
+      "slope_in_shape": 0.9794584280610101,
+      "nonquadratic_in_shape": 0.01739214453915955,
+      "bend_in_shape": 0.00884699627326068,
+      "bend_in_nonquadratic": 0.5086777109827425
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "cb1989",
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 256,
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "exponential_1kpc",
+    "shape": {
+      "sample_min": 17.41764174372019,
+      "sample_max": 24.459684434656886
+    },
+    "residual": {
+      "sample_min": 3.89455670929536,
+      "sample_max": 4.384653546204366,
+      "lower": 3.890913199635873,
+      "upper": 4.387549724046663
+    },
+    "bends": {
+      "sample_min": 2.867073405537199,
+      "sample_max": 3.245215243989981,
+      "lower": 2.864279154982331,
+      "upper": 3.247451583294182
+    },
+    "slope_in_shape": {
+      "sample_min": 0.938912931625455,
+      "sample_max": 0.9633684416437273
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.03083390187476372,
+      "sample_max": 0.052912203989326674
+    },
+    "bend_in_shape": {
+      "sample_min": 0.01685771395697101,
+      "sample_max": 0.028769995855044788
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.5419529199121383,
+      "sample_max": 0.5477929620697124
+    },
+    "nominal": {
+      "shape": 20.776297794381502,
+      "residual": 4.16306083467935,
+      "bends": 3.073408921574153,
+      "slope_in_shape": 0.9527195876107523,
+      "nonquadratic_in_shape": 0.040150336679185064,
+      "bend_in_shape": 0.021882874623511565,
+      "bend_in_nonquadratic": 0.5450234402357127
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "cb1989",
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 256,
+    "anchor": "zhang_photometry",
+    "covariance": "diagonal",
+    "shape": {
+      "sample_min": 22.125295838172224,
+      "sample_max": 30.969496480089706
+    },
+    "residual": {
+      "sample_min": 2.8582874117819643,
+      "sample_max": 3.278753064637819,
+      "lower": 2.8554294206343105,
+      "upper": 3.2810047165304774
+    },
+    "bends": {
+      "sample_min": 2.0261860750606515,
+      "sample_max": 2.339926847626663,
+      "lower": 2.0240604351961125,
+      "upper": 2.3416185438106907
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9786777862729733,
+      "sample_max": 0.987215367285643
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.010617709652076576,
+      "sample_max": 0.017916586318538447
+    },
+    "bend_in_shape": {
+      "sample_min": 0.0053881818236533475,
+      "sample_max": 0.009047473287812684
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.5025124885782595,
+      "sample_max": 0.5093157914307244
+    },
+    "nominal": {
+      "shape": 26.39706287271535,
+      "residual": 3.087194763049285,
+      "bends": 2.1964530986115647,
+      "slope_in_shape": 0.9834832156971479,
+      "nonquadratic_in_shape": 0.013677818737832357,
+      "bend_in_shape": 0.006923610925267617,
+      "bend_in_nonquadratic": 0.5061926216434759
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "cb1989",
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 256,
+    "anchor": "zhang_photometry",
+    "covariance": "exponential_1kpc",
+    "shape": {
+      "sample_min": 18.910656500350484,
+      "sample_max": 26.126268548793973
+    },
+    "residual": {
+      "sample_min": 3.7099204845820277,
+      "sample_max": 4.2529620147545915,
+      "lower": 3.7060569391370675,
+      "upper": 4.256044236219741
+    },
+    "bends": {
+      "sample_min": 2.722828117500434,
+      "sample_max": 3.143069009539336,
+      "lower": 2.7198574979828782,
+      "upper": 3.1454525071773722
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9510616413767484,
+      "sample_max": 0.9699687237632763
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.025102308234477948,
+      "sample_max": 0.04131012352790785
+    },
+    "bend_in_shape": {
+      "sample_min": 0.013667273942340543,
+      "sample_max": 0.02235257113688411
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.5386556885864152,
+      "sample_max": 0.546166206883466
+    },
+    "nominal": {
+      "shape": 22.399340171765637,
+      "residual": 4.005740312007026,
+      "bends": 2.950919180609464,
+      "slope_in_shape": 0.9616683639501763,
+      "nonquadratic_in_shape": 0.03198122769482639,
+      "bend_in_shape": 0.017355781738545413,
+      "bend_in_nonquadratic": 0.5426865379953209
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "cb1989",
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 512,
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "diagonal",
+    "shape": {
+      "sample_min": 19.983975625364316,
+      "sample_max": 28.607466355130867
+    },
+    "residual": {
+      "sample_min": 3.094920373943846,
+      "sample_max": 3.4623643192940716,
+      "lower": 3.0922828962433426,
+      "upper": 3.4644449462890443
+    },
+    "bends": {
+      "sample_min": 2.171268145983454,
+      "sample_max": 2.445502261472354,
+      "lower": 2.169312922241795,
+      "upper": 2.447057643598689
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9713847069056254,
+      "sample_max": 0.9835008506973681
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.014094207083833288,
+      "sample_max": 0.025291220195772582
+    },
+    "bend_in_shape": {
+      "sample_min": 0.007010364833108754,
+      "sample_max": 0.012502378373502984
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.49218453330658113,
+      "sample_max": 0.49887370149960303
+    },
+    "nominal": {
+      "shape": 24.091929556734794,
+      "residual": 3.2959839760661818,
+      "bends": 2.3208306077354757,
+      "slope_in_shape": 0.9783200581306941,
+      "nonquadratic_in_shape": 0.018716602370848035,
+      "bend_in_shape": 0.009279909001179237,
+      "bend_in_nonquadratic": 0.4958116231412342
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "cb1989",
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 512,
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "exponential_1kpc",
+    "shape": {
+      "sample_min": 17.259547265676993,
+      "sample_max": 24.27881817820354
+    },
+    "residual": {
+      "sample_min": 4.013835494939028,
+      "sample_max": 4.486913127950764,
+      "lower": 4.0102980034299724,
+      "upper": 4.489733916627309
+    },
+    "bends": {
+      "sample_min": 2.914379328412357,
+      "sample_max": 3.281689279021962,
+      "lower": 2.911640656152468,
+      "upper": 3.2838880625777604
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9350599173070667,
+      "sample_max": 0.9615045147883119
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.032866093908482254,
+      "sample_max": 0.05700886370856539
+    },
+    "bend_in_shape": {
+      "sample_min": 0.017532530687726342,
+      "sample_max": 0.03018636402981103
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.5271971056391653,
+      "sample_max": 0.5349332511191257
+    },
+    "nominal": {
+      "shape": 20.605302203659548,
+      "residual": 4.2728849355659095,
+      "bends": 3.1147308073238933,
+      "slope_in_shape": 0.9500720806245132,
+      "nonquadratic_in_shape": 0.043001580578718744,
+      "bend_in_shape": 0.022849834563289314,
+      "bend_in_nonquadratic": 0.5313719694898278
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "cb1989",
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 512,
+    "anchor": "zhang_photometry",
+    "covariance": "diagonal",
+    "shape": {
+      "sample_min": 21.90369358653169,
+      "sample_max": 30.730161341678404
+    },
+    "residual": {
+      "sample_min": 2.9577310477417367,
+      "sample_max": 3.365182172652181,
+      "lower": 2.9549209979390234,
+      "upper": 3.367407477928694
+    },
+    "bends": {
+      "sample_min": 2.0667232373290747,
+      "sample_max": 2.3715525117901066,
+      "lower": 2.06464055299349,
+      "upper": 2.3732147042235407
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9773049055937016,
+      "sample_max": 0.9865553020746674
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.011400273227990443,
+      "sample_max": 0.01947909371032745
+    },
+    "bend_in_shape": {
+      "sample_min": 0.00563713941843695,
+      "sample_max": 0.009567143452682354
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.48825565792424824,
+      "sample_max": 0.496647589255742
+    },
+    "nominal": {
+      "shape": 26.165387643221333,
+      "residual": 3.1794695352487703,
+      "bends": 2.232104819907056,
+      "slope_in_shape": 0.9825498917512845,
+      "nonquadratic_in_shape": 0.01476573227081726,
+      "bend_in_shape": 0.007277376165132171,
+      "bend_in_nonquadratic": 0.4928557576189468
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "cb1989",
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 512,
+    "anchor": "zhang_photometry",
+    "covariance": "exponential_1kpc",
+    "shape": {
+      "sample_min": 18.756690695706016,
+      "sample_max": 25.950808710728285
+    },
+    "residual": {
+      "sample_min": 3.83724978463039,
+      "sample_max": 4.361420931671161,
+      "lower": 3.8335002214377054,
+      "upper": 4.364420667521802
+    },
+    "bends": {
+      "sample_min": 2.7750025932894076,
+      "sample_max": 3.183233556336606,
+      "lower": 2.772092406223593,
+      "upper": 3.1855750295184024
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9478805811414511,
+      "sample_max": 0.9683469924406227
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.02686012264800632,
+      "sample_max": 0.044687660394426745
+    },
+    "bend_in_shape": {
+      "sample_min": 0.014248350020845688,
+      "sample_max": 0.023509642263460365
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.5229818847338004,
+      "sample_max": 0.5326979206392044
+    },
+    "nominal": {
+      "shape": 22.233185001314684,
+      "residual": 4.12267309144945,
+      "bends": 2.996511818555758,
+      "slope_in_shape": 0.9594306374089839,
+      "nonquadratic_in_shape": 0.034383844481188086,
+      "bend_in_shape": 0.018164716593940526,
+      "bend_in_nonquadratic": 0.5282921926859783
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "cb1989",
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 1024,
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "diagonal",
+    "shape": {
+      "sample_min": 19.967760498612005,
+      "sample_max": 28.590878107475685
+    },
+    "residual": {
+      "sample_min": 3.112447612577864,
+      "sample_max": 3.482497935555207,
+      "lower": 3.1097963282015324,
+      "upper": 3.484587771292569
+    },
+    "bends": {
+      "sample_min": 2.2078721596358495,
+      "sample_max": 2.4861688776577044,
+      "lower": 2.2058954049399513,
+      "upper": 2.4877383167974156
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9707319689918421,
+      "sample_max": 0.9831178516660706
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.014275390301217172,
+      "sample_max": 0.025620169846629706
+    },
+    "bend_in_shape": {
+      "sample_min": 0.007254901373693607,
+      "sample_max": 0.012945788881219883
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.5032036074256173,
+      "sample_max": 0.5096587865215039
+    },
+    "nominal": {
+      "shape": 24.075630310075724,
+      "residual": 3.314962427940864,
+      "bends": 2.3597053273723456,
+      "slope_in_shape": 0.9778176872150376,
+      "nonquadratic_in_shape": 0.018958409028927353,
+      "bend_in_shape": 0.009606389999666837,
+      "bend_in_nonquadratic": 0.5067086581479013
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "cb1989",
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 1024,
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "exponential_1kpc",
+    "shape": {
+      "sample_min": 17.242788861891825,
+      "sample_max": 24.260405588915514
+    },
+    "residual": {
+      "sample_min": 4.03096922859882,
+      "sample_max": 4.507019511973769,
+      "lower": 4.027417622823124,
+      "upper": 4.509849211364935
+    },
+    "bends": {
+      "sample_min": 2.9668641741024837,
+      "sample_max": 3.3398749912958388,
+      "lower": 2.964091818151353,
+      "upper": 3.342096740846692
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9337393875980149,
+      "sample_max": 0.9607063282746164
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.033211558164792536,
+      "sample_max": 0.05761068701235845
+    },
+    "bend_in_shape": {
+      "sample_min": 0.018190381074633992,
+      "sample_max": 0.031336663504853084
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.5417218625177003,
+      "sample_max": 0.5491380626493001
+    },
+    "nominal": {
+      "shape": 20.58781177915094,
+      "residual": 4.291666569953334,
+      "bends": 3.1704034637522156,
+      "slope_in_shape": 0.9490404853183425,
+      "nonquadratic_in_shape": 0.043454180916097936,
+      "bend_in_shape": 0.023714211525382577,
+      "bend_in_nonquadratic": 0.5457291111106289
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "cb1989",
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 1024,
+    "anchor": "zhang_photometry",
+    "covariance": "diagonal",
+    "shape": {
+      "sample_min": 21.8861057805433,
+      "sample_max": 30.712202278679193
+    },
+    "residual": {
+      "sample_min": 2.974484772895313,
+      "sample_max": 3.3847958733008627,
+      "lower": 2.9716596914667135,
+      "upper": 3.3870313815454933
+    },
+    "bends": {
+      "sample_min": 2.101970745700075,
+      "sample_max": 2.4112514600633155,
+      "lower": 2.0998648867683536,
+      "upper": 2.412929114138005
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9767702607959579,
+      "sample_max": 0.9862396168051728
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.011547412395834294,
+      "sample_max": 0.019732011526950352
+    },
+    "bend_in_shape": {
+      "sample_min": 0.005835577841622398,
+      "sample_max": 0.009909340051253514
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.49937849344646196,
+      "sample_max": 0.5074812975025301
+    },
+    "nominal": {
+      "shape": 26.147716722334327,
+      "residual": 3.197807666744244,
+      "bends": 2.269824707057014,
+      "slope_in_shape": 0.9821370139569442,
+      "nonquadratic_in_shape": 0.014956746614393116,
+      "bend_in_shape": 0.0075355871250165985,
+      "bend_in_nonquadratic": 0.5038252849563544
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "cb1989",
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 1024,
+    "anchor": "zhang_photometry",
+    "covariance": "exponential_1kpc",
+    "shape": {
+      "sample_min": 18.738339745186252,
+      "sample_max": 25.930866684662902
+    },
+    "residual": {
+      "sample_min": 3.853516147182579,
+      "sample_max": 4.380957312726987,
+      "lower": 3.8497512797039923,
+      "upper": 4.383966884061478
+    },
+    "bends": {
+      "sample_min": 2.825612382341528,
+      "sample_max": 3.240085804851812,
+      "lower": 2.822666175214286,
+      "upper": 3.242452200180329
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9467892654868874,
+      "sample_max": 0.9676835414845639
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.02714304685313241,
+      "sample_max": 0.04515754337463698
+    },
+    "bend_in_shape": {
+      "sample_min": 0.014788415886565803,
+      "sample_max": 0.024414645060702202
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.5376638083180797,
+      "sample_max": 0.5469844497292037
+    },
+    "nominal": {
+      "shape": 22.21413243809028,
+      "residual": 4.140743891934579,
+      "bends": 3.0505902855437137,
+      "slope_in_shape": 0.9585758795885132,
+      "nonquadratic_in_shape": 0.03474545684408785,
+      "bend_in_shape": 0.018858582776256277,
+      "bend_in_nonquadratic": 0.542763989573652
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "cb1989",
+    "height_kpc": 0.65,
+    "box_kpc": 128,
+    "mesh": 1024,
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "diagonal",
+    "shape": {
+      "sample_min": 20.026986757934775,
+      "sample_max": 28.652943677656122
+    },
+    "residual": {
+      "sample_min": 3.07855706154871,
+      "sample_max": 3.445535059589858,
+      "lower": 3.075920709947567,
+      "upper": 3.447615475514412
+    },
+    "bends": {
+      "sample_min": 2.1552689332438986,
+      "sample_max": 2.429171804605911,
+      "lower": 2.153315532383985,
+      "upper": 2.430726064867121
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9717257549208964,
+      "sample_max": 0.9836644141076684
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.013912051208567294,
+      "sample_max": 0.02492084588896126
+    },
+    "bend_in_shape": {
+      "sample_min": 0.006893850431790861,
+      "sample_max": 0.01226958213337901
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.49012688136000954,
+      "sample_max": 0.4970534774099703
+    },
+    "nominal": {
+      "shape": 24.13637363916718,
+      "residual": 3.2793561656037973,
+      "bends": 2.3046445357154886,
+      "slope_in_shape": 0.9785530428636323,
+      "nonquadratic_in_shape": 0.018460061095147712,
+      "bend_in_shape": 0.009117249918512373,
+      "bend_in_nonquadratic": 0.4938905603572934
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "cb1989",
+    "height_kpc": 0.65,
+    "box_kpc": 128,
+    "mesh": 1024,
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "exponential_1kpc",
+    "shape": {
+      "sample_min": 17.2882794022582,
+      "sample_max": 24.31038958461123
+    },
+    "residual": {
+      "sample_min": 3.993100307308742,
+      "sample_max": 4.465521221490319,
+      "lower": 3.989568207773906,
+      "upper": 4.468338410552623
+    },
+    "bends": {
+      "sample_min": 2.892616255386067,
+      "sample_max": 3.2594909847274396,
+      "lower": 2.88988030897577,
+      "upper": 3.2616880159757202
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9357951184295221,
+      "sample_max": 0.9618829481133202
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.03246658413913067,
+      "sample_max": 0.056241299457352706
+    },
+    "bend_in_shape": {
+      "sample_min": 0.017248021382991526,
+      "sample_max": 0.029647421051795554
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.5247605820825391,
+      "sample_max": 0.5327890041440798
+    },
+    "nominal": {
+      "shape": 20.635651243411775,
+      "residual": 4.251776294532356,
+      "bends": 3.0927221199088115,
+      "slope_in_shape": 0.9505949169357698,
+      "nonquadratic_in_shape": 0.04245261564099213,
+      "bend_in_shape": 0.02246184584101726,
+      "bend_in_nonquadratic": 0.5291039315685454
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "cb1989",
+    "height_kpc": 0.65,
+    "box_kpc": 128,
+    "mesh": 1024,
+    "anchor": "zhang_photometry",
+    "covariance": "diagonal",
+    "shape": {
+      "sample_min": 21.94455080630727,
+      "sample_max": 30.773038821391424
+    },
+    "residual": {
+      "sample_min": 2.9417294476444233,
+      "sample_max": 3.3486120074650416,
+      "lower": 2.938920966336344,
+      "upper": 3.3508368031030575
+    },
+    "bends": {
+      "sample_min": 2.0509653161660193,
+      "sample_max": 2.355396696700912,
+      "lower": 2.048884795442043,
+      "upper": 2.357057526212085
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9775597693721718,
+      "sample_max": 0.9866854692313184
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.011255591121151208,
+      "sample_max": 0.019200651104171636
+    },
+    "bend_in_shape": {
+      "sample_min": 0.005543742963285204,
+      "sample_max": 0.009390298348895511
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.48608383240727104,
+      "sample_max": 0.49476442255579084
+    },
+    "nominal": {
+      "shape": 26.20745054780277,
+      "residual": 3.163147224224638,
+      "bends": 2.21612407737914,
+      "slope_in_shape": 0.9827292920578505,
+      "nonquadratic_in_shape": 0.014567642065131666,
+      "bend_in_shape": 0.007150535950598729,
+      "bend_in_nonquadratic": 0.4908506070254068
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "cb1989",
+    "height_kpc": 0.65,
+    "box_kpc": 128,
+    "mesh": 1024,
+    "anchor": "zhang_photometry",
+    "covariance": "exponential_1kpc",
+    "shape": {
+      "sample_min": 18.78417359783329,
+      "sample_max": 25.98059306560056
+    },
+    "residual": {
+      "sample_min": 3.8170277385600495,
+      "sample_max": 4.34039490643543,
+      "lower": 3.8132845065451852,
+      "upper": 4.3433904542910735
+    },
+    "bends": {
+      "sample_min": 2.7535540609525997,
+      "sample_max": 3.1612629418021725,
+      "lower": 2.7506470648458166,
+      "upper": 3.1636023390992842
+    },
+    "slope_in_shape": {
+      "sample_min": 0.948448609661215,
+      "sample_max": 0.9686529831811431
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.02653837744445877,
+      "sample_max": 0.044095254673485025
+    },
+    "bend_in_shape": {
+      "sample_min": 0.014016602204618703,
+      "sample_max": 0.02308884386850319
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.5203991552797421,
+      "sample_max": 0.5304723479904928
+    },
+    "nominal": {
+      "shape": 22.262004017060917,
+      "residual": 4.101996611275236,
+      "bends": 2.974770831818944,
+      "slope_in_shape": 0.9598430842473924,
+      "nonquadratic_in_shape": 0.033951743479628635,
+      "bend_in_shape": 0.017855767215881634,
+      "bend_in_nonquadratic": 0.525916061618316
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "circular",
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 256,
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "diagonal",
+    "shape": {
+      "sample_min": 4.52124138918231,
+      "sample_max": 6.300513015289676
+    },
+    "residual": {
+      "sample_min": 0.6427554918153902,
+      "sample_max": 0.7261227262868234,
+      "lower": 0.6422262204988599,
+      "upper": 0.7265293435073849
+    },
+    "bends": {
+      "sample_min": 0.5116606823536494,
+      "sample_max": 0.5803382878513668,
+      "lower": 0.5112443304066956,
+      "upper": 0.580656082329575
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9728807402964125,
+      "sample_max": 0.9832777365424114
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.012700758703196594,
+      "sample_max": 0.0214626679580417
+    },
+    "bend_in_shape": {
+      "sample_min": 0.008077698841276315,
+      "sample_max": 0.013667463323180648
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.6336836463504547,
+      "sample_max": 0.63876687874602
+    },
+    "nominal": {
+      "shape": 5.363305502654713,
+      "residual": 0.6883252175057399,
+      "bends": 0.5491230153100809,
+      "slope_in_shape": 0.9785722618723484,
+      "nonquadratic_in_shape": 0.0164710880857815,
+      "bend_in_shape": 0.010482725695495056,
+      "bend_in_nonquadratic": 0.6364318884642578
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "circular",
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 256,
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "exponential_1kpc",
+    "shape": {
+      "sample_min": 3.65630158915815,
+      "sample_max": 5.111571640421562
+    },
+    "residual": {
+      "sample_min": 0.8046931298586091,
+      "sample_max": 0.9083627861927431,
+      "lower": 0.8040149583971545,
+      "upper": 0.9088860218210629
+    },
+    "bends": {
+      "sample_min": 0.6497179656386505,
+      "sample_max": 0.7369366961273213,
+      "lower": 0.6491824591245425,
+      "upper": 0.7373469436728809
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9360266474502906,
+      "sample_max": 0.9610545582825726
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.03020603927747269,
+      "sample_max": 0.05141251529138431
+    },
+    "bend_in_shape": {
+      "sample_min": 0.019789788125170717,
+      "sample_max": 0.033697202233211355
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.6519122840497062,
+      "sample_max": 0.6581754794448512
+    },
+    "nominal": {
+      "shape": 4.342973054412549,
+      "residual": 0.8614129052845761,
+      "bends": 0.6972945838103614,
+      "slope_in_shape": 0.9498148199855073,
+      "nonquadratic_in_shape": 0.03934127928920662,
+      "bend_in_shape": 0.02577853983199573,
+      "bend_in_nonquadratic": 0.655254234171997
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "circular",
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 256,
+    "anchor": "zhang_photometry",
+    "covariance": "diagonal",
+    "shape": {
+      "sample_min": 4.928921961795454,
+      "sample_max": 6.755816662020805
+    },
+    "residual": {
+      "sample_min": 0.610473731862209,
+      "sample_max": 0.702532540467867,
+      "lower": 0.6099088829902741,
+      "upper": 0.7029712373392916
+    },
+    "bends": {
+      "sample_min": 0.4837383999833986,
+      "sample_max": 0.5596701819143041,
+      "lower": 0.48329347089435803,
+      "upper": 0.5600141737780481
+    },
+    "slope_in_shape": {
+      "sample_min": 0.978062200679571,
+      "sample_max": 0.9863298993608407
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.010199377489796938,
+      "sample_max": 0.016536534098039974
+    },
+    "bend_in_shape": {
+      "sample_min": 0.006433896588218119,
+      "sample_max": 0.010453826971570166
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.6278952025517726,
+      "sample_max": 0.6346458555516015
+    },
+    "nominal": {
+      "shape": 5.805179234649654,
+      "residual": 0.6604789366161653,
+      "bends": 0.5248901950030915,
+      "slope_in_shape": 0.9825576899327195,
+      "nonquadratic_in_shape": 0.012944541670205733,
+      "bend_in_shape": 0.0081753368149204,
+      "bend_in_nonquadratic": 0.6315663407177601
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "circular",
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 256,
+    "anchor": "zhang_photometry",
+    "covariance": "exponential_1kpc",
+    "shape": {
+      "sample_min": 3.9902707095408676,
+      "sample_max": 5.490415676187254
+    },
+    "residual": {
+      "sample_min": 0.7646254435973657,
+      "sample_max": 0.8790424540711688,
+      "lower": 0.763903271848407,
+      "upper": 0.8796051762986589
+    },
+    "bends": {
+      "sample_min": 0.6142786244879467,
+      "sample_max": 0.7107072595173279,
+      "lower": 0.6137067341421159,
+      "upper": 0.7111507931583262
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9486834305603892,
+      "sample_max": 0.9683077997688196
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.024188504153702887,
+      "sample_max": 0.03955633571612868
+    },
+    "bend_in_shape": {
+      "sample_min": 0.015709280492092612,
+      "sample_max": 0.02571970858441773
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.6454064708100489,
+      "sample_max": 0.6536748904247114
+    },
+    "nominal": {
+      "shape": 4.707799956593966,
+      "residual": 0.8268290688911946,
+      "bends": 0.6665392733378072,
+      "slope_in_shape": 0.9594343688314669,
+      "nonquadratic_in_shape": 0.03084575980105534,
+      "bend_in_shape": 0.020045435048984973,
+      "bend_in_nonquadratic": 0.6498603107289694
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "circular",
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 512,
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "diagonal",
+    "shape": {
+      "sample_min": 4.49297038274128,
+      "sample_max": 6.268320354217157
+    },
+    "residual": {
+      "sample_min": 0.688443973570852,
+      "sample_max": 0.7700249556839054,
+      "lower": 0.6879214404922466,
+      "upper": 0.7704280073658144
+    },
+    "bends": {
+      "sample_min": 0.5312240876291093,
+      "sample_max": 0.5979325696969232,
+      "lower": 0.5308171685430728,
+      "upper": 0.5982441828740541
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9703907837951807,
+      "sample_max": 0.9820316612806919
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.014484552974421267,
+      "sample_max": 0.024799371827924382
+    },
+    "bend_in_shape": {
+      "sample_min": 0.008688646032473326,
+      "sample_max": 0.014856138194089572
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.5954130010448991,
+      "sample_max": 0.6029687710943477
+    },
+    "nominal": {
+      "shape": 5.33282320909374,
+      "residual": 0.7330185674478489,
+      "bends": 0.5675969744246107,
+      "slope_in_shape": 0.9768353625206254,
+      "nonquadratic_in_shape": 0.018893637482795284,
+      "bend_in_shape": 0.011328326843154504,
+      "bend_in_nonquadratic": 0.5995842173573077
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "circular",
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 512,
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "exponential_1kpc",
+    "shape": {
+      "sample_min": 3.6406001185015935,
+      "sample_max": 5.090595786880544
+    },
+    "residual": {
+      "sample_min": 0.866855367668621,
+      "sample_max": 0.9681788854682811,
+      "lower": 0.8661847370079511,
+      "upper": 0.9686986075639861
+    },
+    "bends": {
+      "sample_min": 0.6744263506784157,
+      "sample_max": 0.7591383148951321,
+      "lower": 0.6739041044148434,
+      "upper": 0.7595395911448485
+    },
+    "slope_in_shape": {
+      "sample_min": 0.928872408866504,
+      "sample_max": 0.9573070368063427
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.03473948204548968,
+      "sample_max": 0.05983171292892366
+    },
+    "bend_in_shape": {
+      "sample_min": 0.021235453270151368,
+      "sample_max": 0.03647004193253397
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.6053071101054573,
+      "sample_max": 0.6147953991917204
+    },
+    "nominal": {
+      "shape": 4.324330030522561,
+      "residual": 0.9222668171101356,
+      "bends": 0.7206159236345373,
+      "slope_in_shape": 0.9446802355635694,
+      "nonquadratic_in_shape": 0.04548576496468067,
+      "bend_in_shape": 0.027769626969019495,
+      "bend_in_nonquadratic": 0.6105124755092585
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "circular",
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 512,
+    "anchor": "zhang_photometry",
+    "covariance": "diagonal",
+    "shape": {
+      "sample_min": 4.900559520613056,
+      "sample_max": 6.723795223463907
+    },
+    "residual": {
+      "sample_min": 0.6570223645043594,
+      "sample_max": 0.7470921042663767,
+      "lower": 0.6564651115621793,
+      "upper": 0.7475264746342816
+    },
+    "bends": {
+      "sample_min": 0.5041361395153446,
+      "sample_max": 0.5778931615682108,
+      "lower": 0.5037014714343079,
+      "upper": 0.5782301987480462
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9760956540346651,
+      "sample_max": 0.9852793750973174
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.01170362603439509,
+      "sample_max": 0.01924045365931968
+    },
+    "bend_in_shape": {
+      "sample_min": 0.006952763827795612,
+      "sample_max": 0.011422205953982245
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.5887560150081254,
+      "sample_max": 0.5983383198130598
+    },
+    "nominal": {
+      "shape": 5.7747532759256,
+      "residual": 0.705928242507558,
+      "bends": 0.5440939554321846,
+      "slope_in_shape": 0.9811458601846725,
+      "nonquadratic_in_shape": 0.014943566028769778,
+      "bend_in_shape": 0.008877300773629738,
+      "bend_in_nonquadratic": 0.5940550439258545
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "circular",
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 512,
+    "anchor": "zhang_photometry",
+    "covariance": "exponential_1kpc",
+    "shape": {
+      "sample_min": 3.973268143224269,
+      "sample_max": 5.4687614338172175
+    },
+    "residual": {
+      "sample_min": 0.8279564731698902,
+      "sample_max": 0.939754179159232,
+      "lower": 0.8272427786981926,
+      "upper": 0.9403125078839838
+    },
+    "bends": {
+      "sample_min": 0.6400440249074592,
+      "sample_max": 0.7337050862517671,
+      "lower": 0.6394865032798368,
+      "upper": 0.7341386435909062
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9428920630103642,
+      "sample_max": 0.9651350374468268
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.02801717783272747,
+      "sample_max": 0.04642497598138351
+    },
+    "bend_in_shape": {
+      "sample_min": 0.01694211098778203,
+      "sample_max": 0.028006678411286023
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.5975918740332213,
+      "sample_max": 0.6095572878012946
+    },
+    "nominal": {
+      "shape": 4.688200673664108,
+      "residual": 0.8887110454636556,
+      "bends": 0.690785096149669,
+      "slope_in_shape": 0.9551965948235086,
+      "nonquadratic_in_shape": 0.03593426530417168,
+      "bend_in_shape": 0.021710685293932927,
+      "bend_in_nonquadratic": 0.6041777982702345
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "circular",
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 1024,
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "diagonal",
+    "shape": {
+      "sample_min": 4.486278605965023,
+      "sample_max": 6.260094481865185
+    },
+    "residual": {
+      "sample_min": 0.7058763147322005,
+      "sample_max": 0.7888153611452157,
+      "lower": 0.7053461902290901,
+      "upper": 0.7892237545860854
+    },
+    "bends": {
+      "sample_min": 0.5480740050399786,
+      "sample_max": 0.6161829449208005,
+      "lower": 0.5476603030421486,
+      "upper": 0.6164989105289341
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9684189432782171,
+      "sample_max": 0.9808465393918421
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.015248080062498908,
+      "sample_max": 0.026131701265746196
+    },
+    "bend_in_shape": {
+      "sample_min": 0.009256637952332671,
+      "sample_max": 0.015848375237308487
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.6028665516970382,
+      "sample_max": 0.610194977014699
+    },
+    "nominal": {
+      "shape": 5.325338236259069,
+      "residual": 0.7512020915468438,
+      "bends": 0.5852257652100037,
+      "slope_in_shape": 0.9752997893214398,
+      "nonquadratic_in_shape": 0.019898447012207537,
+      "bend_in_shape": 0.012076816913009911,
+      "bend_in_nonquadratic": 0.6069225857475652
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "circular",
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 1024,
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "exponential_1kpc",
+    "shape": {
+      "sample_min": 3.6285704823826195,
+      "sample_max": 5.075737584196293
+    },
+    "residual": {
+      "sample_min": 0.8848888599210863,
+      "sample_max": 0.9875793225608279,
+      "lower": 0.8842142711810969,
+      "upper": 0.9881010314775573
+    },
+    "bends": {
+      "sample_min": 0.6959302058317821,
+      "sample_max": 0.7824345158789142,
+      "lower": 0.6953982385615081,
+      "upper": 0.7828423322148906
+    },
+    "slope_in_shape": {
+      "sample_min": 0.924302454963747,
+      "sample_max": 0.95458820014658
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.03637589694729691,
+      "sample_max": 0.06272376277384124
+    },
+    "bend_in_shape": {
+      "sample_min": 0.022704079568649147,
+      "sample_max": 0.03905989755299899
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.6185202435787897,
+      "sample_max": 0.6276998490644023
+    },
+    "nominal": {
+      "shape": 4.310833842961949,
+      "residual": 0.9410491646795724,
+      "bends": 0.7431167703571606,
+      "slope_in_shape": 0.9411372352758525,
+      "nonquadratic_in_shape": 0.047654296174704215,
+      "bend_in_shape": 0.029716082636021216,
+      "bend_in_nonquadratic": 0.6235761520237301
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "circular",
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 1024,
+    "anchor": "zhang_photometry",
+    "covariance": "diagonal",
+    "shape": {
+      "sample_min": 4.893641258388637,
+      "sample_max": 6.715391586180235
+    },
+    "residual": {
+      "sample_min": 0.6740624678375735,
+      "sample_max": 0.7656220537911398,
+      "lower": 0.6734970539029173,
+      "upper": 0.7660622384367144
+    },
+    "bends": {
+      "sample_min": 0.5204951754024401,
+      "sample_max": 0.5957836265214134,
+      "lower": 0.5200531950428717,
+      "upper": 0.5961254983636062
+    },
+    "slope_in_shape": {
+      "sample_min": 0.974491195718499,
+      "sample_max": 0.9842987770974703
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.012331036124657448,
+      "sample_max": 0.020290851328470385
+    },
+    "bend_in_shape": {
+      "sample_min": 0.007414352466067299,
+      "sample_max": 0.012197265636605508
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.5962564972203391,
+      "sample_max": 0.6055475587802995
+    },
+    "nominal": {
+      "shape": 5.767064807321585,
+      "residual": 0.7237883786713437,
+      "bends": 0.5612989421938401,
+      "slope_in_shape": 0.9798865066883765,
+      "nonquadratic_in_shape": 0.015751196437338456,
+      "bend_in_shape": 0.009472809069052686,
+      "bend_in_nonquadratic": 0.6014025097545763
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "circular",
+    "height_kpc": 0.2,
+    "box_kpc": 64,
+    "mesh": 1024,
+    "anchor": "zhang_photometry",
+    "covariance": "exponential_1kpc",
+    "shape": {
+      "sample_min": 3.9608370943150066,
+      "sample_max": 5.453638942949566
+    },
+    "residual": {
+      "sample_min": 0.8456368668552289,
+      "sample_max": 0.958942836287116,
+      "lower": 0.8449187173230586,
+      "upper": 0.9595036439086413
+    },
+    "bends": {
+      "sample_min": 0.6609248296982221,
+      "sample_max": 0.7565452379925388,
+      "lower": 0.6603568868466473,
+      "upper": 0.7569859582108917
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9391823525587624,
+      "sample_max": 0.9628929943398902
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.02935484806932969,
+      "sample_max": 0.04869471321477028
+    },
+    "bend_in_shape": {
+      "sample_min": 0.01812810289304075,
+      "sample_max": 0.030019957504619613
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.6108524480446863,
+      "sample_max": 0.6224211844702559
+    },
+    "nominal": {
+      "shape": 4.674370693747915,
+      "residual": 0.9072148619013531,
+      "bends": 0.7127484236829832,
+      "slope_in_shape": 0.9523001707047707,
+      "nonquadratic_in_shape": 0.037668125734031374,
+      "bend_in_shape": 0.023250175211128255,
+      "bend_in_nonquadratic": 0.6172373792976594
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "circular",
+    "height_kpc": 0.2,
+    "box_kpc": 128,
+    "mesh": 1024,
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "diagonal",
+    "shape": {
+      "sample_min": 4.502727124072553,
+      "sample_max": 6.2785418262443695
+    },
+    "residual": {
+      "sample_min": 0.6859941636126885,
+      "sample_max": 0.7674890278399337,
+      "lower": 0.6854719882043045,
+      "upper": 0.7678919039912737
+    },
+    "bends": {
+      "sample_min": 0.5284783282282777,
+      "sample_max": 0.5951197428239955,
+      "lower": 0.5280717578096968,
+      "upper": 0.5954311572959482
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9706430875194828,
+      "sample_max": 0.9821553134664577
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.014341732869512423,
+      "sample_max": 0.024518758282282737
+    },
+    "bend_in_shape": {
+      "sample_min": 0.008577866466121763,
+      "sample_max": 0.014642402554685555
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.5934901609301505,
+      "sample_max": 0.6012628418000009
+    },
+    "nominal": {
+      "shape": 5.342848977891805,
+      "residual": 0.7305197179825319,
+      "bends": 0.564812996513628,
+      "slope_in_shape": 0.9770108318668473,
+      "nonquadratic_in_shape": 0.01869468227765719,
+      "bend_in_shape": 0.01117541258494808,
+      "bend_in_nonquadratic": 0.5977856386628349
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "circular",
+    "height_kpc": 0.2,
+    "box_kpc": 128,
+    "mesh": 1024,
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "exponential_1kpc",
+    "shape": {
+      "sample_min": 3.648734864228565,
+      "sample_max": 5.099266826953182
+    },
+    "residual": {
+      "sample_min": 0.8640620637764754,
+      "sample_max": 0.9652728182288717,
+      "lower": 0.8633918170321276,
+      "upper": 0.9657923890432947
+    },
+    "bends": {
+      "sample_min": 0.6709322622589904,
+      "sample_max": 0.7555588360113277,
+      "lower": 0.6704105510523973,
+      "upper": 0.7559597837301091
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9294687441051144,
+      "sample_max": 0.9575998018951446
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.03441267969822641,
+      "sample_max": 0.059185698613524886
+    },
+    "bend_in_shape": {
+      "sample_min": 0.020961180259752746,
+      "sample_max": 0.03594000180784287
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.6029308076347116,
+      "sample_max": 0.6126838379834725
+    },
+    "nominal": {
+      "shape": 4.332771014572293,
+      "residual": 0.9194093135055009,
+      "bends": 0.7170731595187368,
+      "slope_in_shape": 0.9450963701940299,
+      "nonquadratic_in_shape": 0.04502838004335877,
+      "bend_in_shape": 0.02739021612721288,
+      "bend_in_nonquadratic": 0.6082878420418026
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "circular",
+    "height_kpc": 0.2,
+    "box_kpc": 128,
+    "mesh": 1024,
+    "anchor": "zhang_photometry",
+    "covariance": "diagonal",
+    "shape": {
+      "sample_min": 4.909879564970291,
+      "sample_max": 6.733502200389372
+    },
+    "residual": {
+      "sample_min": 0.654638042846357,
+      "sample_max": 0.7446028541395374,
+      "lower": 0.6540812345996825,
+      "upper": 0.7450369889452135
+    },
+    "bends": {
+      "sample_min": 0.5014385961924075,
+      "sample_max": 0.5751140066873426,
+      "lower": 0.5010043487021627,
+      "upper": 0.5754507952660827
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9762833260142586,
+      "sample_max": 0.9853766556113585
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.011591509411345603,
+      "sample_max": 0.019030554692602012
+    },
+    "bend_in_shape": {
+      "sample_min": 0.0068649148130693425,
+      "sample_max": 0.011260446727178366
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.5867228988618023,
+      "sample_max": 0.596565997806067
+    },
+    "nominal": {
+      "shape": 5.78430357439174,
+      "residual": 0.7034846279233585,
+      "bends": 0.5413502749000282,
+      "slope_in_shape": 0.9812797530217392,
+      "nonquadratic_in_shape": 0.014791324620057281,
+      "bend_in_shape": 0.008759000837387764,
+      "bend_in_nonquadratic": 0.5921714966292073
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "circular",
+    "height_kpc": 0.2,
+    "box_kpc": 128,
+    "mesh": 1024,
+    "anchor": "zhang_photometry",
+    "covariance": "exponential_1kpc",
+    "shape": {
+      "sample_min": 3.981137824934617,
+      "sample_max": 5.477067050458535
+    },
+    "residual": {
+      "sample_min": 0.8252489082042352,
+      "sample_max": 0.9369091181849164,
+      "lower": 0.8245357071037617,
+      "upper": 0.9374672213203435
+    },
+    "bends": {
+      "sample_min": 0.636610829631434,
+      "sample_max": 0.730168079827506,
+      "lower": 0.6360539401744139,
+      "upper": 0.7306012428354195
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9433360598297693,
+      "sample_max": 0.9653637262297282
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.027762238044823372,
+      "sample_max": 0.045942822665892155
+    },
+    "bend_in_shape": {
+      "sample_min": 0.01672512397442935,
+      "sample_max": 0.02760502254055488
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.5950838001679581,
+      "sample_max": 0.6073663897970684
+    },
+    "nominal": {
+      "shape": 4.696324472831726,
+      "residual": 0.885925776069488,
+      "bends": 0.6872931947023048,
+      "slope_in_shape": 0.955513062467274,
+      "nonquadratic_in_shape": 0.03558594353632503,
+      "bend_in_shape": 0.021417456691627732,
+      "bend_in_nonquadratic": 0.6018515897931849
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "circular",
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 256,
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "diagonal",
+    "shape": {
+      "sample_min": 3.854479445483927,
+      "sample_max": 5.654496289817038
+    },
+    "residual": {
+      "sample_min": 0.4761612212192728,
+      "sample_max": 0.5356705702969732,
+      "lower": 0.4757373233278482,
+      "upper": 0.536006721109149
+    },
+    "bends": {
+      "sample_min": 0.36784394652045005,
+      "sample_max": 0.41675611711181393,
+      "lower": 0.36751878610178373,
+      "upper": 0.4170103371693207
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9766852869719898,
+      "sample_max": 0.9866036007424669
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.008636391788596539,
+      "sample_max": 0.016110884013760596
+    },
+    "bend_in_shape": {
+      "sample_min": 0.005196753985329853,
+      "sample_max": 0.009681580961897678
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.5967867607150089,
+      "sample_max": 0.605296820041756
+    },
+    "nominal": {
+      "shape": 4.7075410853157615,
+      "residual": 0.5086622373417253,
+      "bends": 0.39452292454764637,
+      "slope_in_shape": 0.9822599497182569,
+      "nonquadratic_in_shape": 0.011675372789008213,
+      "bend_in_shape": 0.007023543064139016,
+      "bend_in_nonquadratic": 0.6015690625957002
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "circular",
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 256,
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "exponential_1kpc",
+    "shape": {
+      "sample_min": 3.112407621630466,
+      "sample_max": 4.5881245129788315
+    },
+    "residual": {
+      "sample_min": 0.5934562694023576,
+      "sample_max": 0.6669440420181358,
+      "lower": 0.5929199838493547,
+      "upper": 0.6673704921124047
+    },
+    "bends": {
+      "sample_min": 0.4673791990312814,
+      "sample_max": 0.5294856565833738,
+      "lower": 0.46695691249284516,
+      "upper": 0.5298173398035348
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9452268559711197,
+      "sample_max": 0.9691433657843821
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.020344906321357617,
+      "sample_max": 0.03835414461723922
+    },
+    "bend_in_shape": {
+      "sample_min": 0.012741802201747051,
+      "sample_max": 0.023969266436574828
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.6202422059520151,
+      "sample_max": 0.6302743094068491
+    },
+    "nominal": {
+      "shape": 3.809749816102424,
+      "residual": 0.6336119421357134,
+      "bends": 0.5012558486069553,
+      "slope_in_shape": 0.9588053169675337,
+      "nonquadratic_in_shape": 0.027660103109113484,
+      "bend_in_shape": 0.01731115290494925,
+      "bend_in_nonquadratic": 0.6258527973182266
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "circular",
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 256,
+    "anchor": "zhang_photometry",
+    "covariance": "diagonal",
+    "shape": {
+      "sample_min": 4.272882854221342,
+      "sample_max": 6.123210416366864
+    },
+    "residual": {
+      "sample_min": 0.4546221991770476,
+      "sample_max": 0.5206887979621074,
+      "lower": 0.4541698300391879,
+      "upper": 0.5210486788620938
+    },
+    "bends": {
+      "sample_min": 0.348939248532081,
+      "sample_max": 0.4033190224633332,
+      "lower": 0.3485915453002421,
+      "upper": 0.40359232582869525
+    },
+    "slope_in_shape": {
+      "sample_min": 0.98128520980004,
+      "sample_max": 0.9891398707606226
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.006874245702366945,
+      "sample_max": 0.012109986375728033
+    },
+    "bend_in_shape": {
+      "sample_min": 0.004090737718177659,
+      "sample_max": 0.007202671792546146
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.5891126737361472,
+      "sample_max": 0.5999857599646735
+    },
+    "nominal": {
+      "shape": 5.161499100847288,
+      "residual": 0.49052351270314015,
+      "bends": 0.37844403221924006,
+      "slope_in_shape": 0.9856533008499441,
+      "nonquadratic_in_shape": 0.009031667636030024,
+      "bend_in_shape": 0.0053759053058460345,
+      "bend_in_nonquadratic": 0.5952284254128154
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "circular",
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 256,
+    "anchor": "zhang_photometry",
+    "covariance": "exponential_1kpc",
+    "shape": {
+      "sample_min": 3.4566329864910315,
+      "sample_max": 4.978852050831699
+    },
+    "residual": {
+      "sample_min": 0.5669964800353074,
+      "sample_max": 0.6485415124247199,
+      "lower": 0.5664241877061895,
+      "upper": 0.6489978190169133
+    },
+    "bends": {
+      "sample_min": 0.4434015666457267,
+      "sample_max": 0.5124467193603218,
+      "lower": 0.4429503699643125,
+      "upper": 0.5128027488615439
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9565098146467587,
+      "sample_max": 0.9750925858095363
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.016142755231973414,
+      "sample_max": 0.028754252013274573
+    },
+    "bend_in_shape": {
+      "sample_min": 0.009989803440819964,
+      "sample_max": 0.017768947346159986
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.6115524649165759,
+      "sample_max": 0.6243410267764234
+    },
+    "nominal": {
+      "shape": 4.185701786614226,
+      "residual": 0.6113297992363255,
+      "bends": 0.4808641662178852,
+      "slope_in_shape": 0.9669551170753292,
+      "nonquadratic_in_shape": 0.02133116450487503,
+      "bend_in_shape": 0.013198004215613623,
+      "bend_in_nonquadratic": 0.6187193489880664
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "circular",
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 512,
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "diagonal",
+    "shape": {
+      "sample_min": 3.8020756032516307,
+      "sample_max": 5.599197048407566
+    },
+    "residual": {
+      "sample_min": 0.497326545564531,
+      "sample_max": 0.5558507161421774,
+      "lower": 0.4969060614007925,
+      "upper": 0.5561852539500374
+    },
+    "bends": {
+      "sample_min": 0.3748006392962752,
+      "sample_max": 0.42234180513724123,
+      "lower": 0.3744820222479735,
+      "upper": 0.4225917272075712
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9747923555705299,
+      "sample_max": 0.9857567470338172
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.0095071675263919,
+      "sample_max": 0.017999703673640507
+    },
+    "bend_in_shape": {
+      "sample_min": 0.005454475812289063,
+      "sample_max": 0.01029903463481422
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.5679594945462791,
+      "sample_max": 0.5773136214127544
+    },
+    "nominal": {
+      "shape": 4.653505986434788,
+      "residual": 0.5292791275291067,
+      "bends": 0.40072156506332435,
+      "slope_in_shape": 0.9810122610865035,
+      "nonquadratic_in_shape": 0.01293626731937431,
+      "bend_in_shape": 0.0074152342628895735,
+      "bend_in_nonquadratic": 0.5732128194184708
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "circular",
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 512,
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "exponential_1kpc",
+    "shape": {
+      "sample_min": 3.0708738993830287,
+      "sample_max": 4.5428158741295945
+    },
+    "residual": {
+      "sample_min": 0.6222603679461614,
+      "sample_max": 0.6945446993801857,
+      "lower": 0.621726047636656,
+      "upper": 0.694971816906012
+    },
+    "bends": {
+      "sample_min": 0.4761290760478328,
+      "sample_max": 0.5364943596590143,
+      "lower": 0.4757158019473425,
+      "upper": 0.5368199627195541
+    },
+    "slope_in_shape": {
+      "sample_min": 0.939920073823522,
+      "sample_max": 0.9666934480926862
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.022564517304964317,
+      "sample_max": 0.04315636821091198
+    },
+    "bend_in_shape": {
+      "sample_min": 0.013371749516743067,
+      "sample_max": 0.02547583266530457
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.5854706443235793,
+      "sample_max": 0.5966641142804848
+    },
+    "nominal": {
+      "shape": 3.7660980362447702,
+      "residual": 0.6617434331706845,
+      "bends": 0.5090430237081681,
+      "slope_in_shape": 0.9552422511051021,
+      "nonquadratic_in_shape": 0.030874223123044796,
+      "bend_in_shape": 0.018269461131244214,
+      "bend_in_nonquadratic": 0.5917383267729164
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "circular",
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 512,
+    "anchor": "zhang_photometry",
+    "covariance": "diagonal",
+    "shape": {
+      "sample_min": 4.220773213412744,
+      "sample_max": 6.068323918719686
+    },
+    "residual": {
+      "sample_min": 0.4763093198549363,
+      "sample_max": 0.541283724996413,
+      "lower": 0.47586082496381704,
+      "upper": 0.5416415557806203
+    },
+    "bends": {
+      "sample_min": 0.35650865088930744,
+      "sample_max": 0.40936740167297814,
+      "lower": 0.35616809324483084,
+      "upper": 0.40963584694039473
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9798199425844998,
+      "sample_max": 0.9884424336590991
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.007588610648807373,
+      "sample_max": 0.013561192370042852
+    },
+    "bend_in_shape": {
+      "sample_min": 0.004303241973390455,
+      "sample_max": 0.007674546763459311
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.5602243569015847,
+      "sample_max": 0.5719743776987302
+    },
+    "nominal": {
+      "shape": 5.10782880114814,
+      "residual": 0.5116084841640645,
+      "bends": 0.38517899899009306,
+      "slope_in_shape": 0.984658191960034,
+      "nonquadratic_in_shape": 0.010032353131402178,
+      "bend_in_shape": 0.005686598093989945,
+      "bend_in_nonquadratic": 0.5668259499548891
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "circular",
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 512,
+    "anchor": "zhang_photometry",
+    "covariance": "exponential_1kpc",
+    "shape": {
+      "sample_min": 3.4146181764441015,
+      "sample_max": 4.933415601471404
+    },
+    "residual": {
+      "sample_min": 0.5964668250926738,
+      "sample_max": 0.6766810230233249,
+      "lower": 0.5958971745597571,
+      "upper": 0.6771373905050337
+    },
+    "bends": {
+      "sample_min": 0.4529277932487593,
+      "sample_max": 0.5200419225858771,
+      "lower": 0.4524863976573606,
+      "upper": 0.5203911551753805
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9523692795175878,
+      "sample_max": 0.9730792562703553
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.01796137025652253,
+      "sample_max": 0.03245273542457156
+    },
+    "bend_in_shape": {
+      "sample_min": 0.010508381747765297,
+      "sample_max": 0.018924252450705115
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.5766142292938548,
+      "sample_max": 0.5906207706877932
+    },
+    "nominal": {
+      "shape": 4.141775477406026,
+      "residual": 0.640064048611747,
+      "bends": 0.4893311103475499,
+      "slope_in_shape": 0.9641047261031015,
+      "nonquadratic_in_shape": 0.023882168802176747,
+      "bend_in_shape": 0.01395830073228082,
+      "bend_in_nonquadratic": 0.5844653744767345
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "circular",
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 1024,
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "diagonal",
+    "shape": {
+      "sample_min": 3.7922139157642856,
+      "sample_max": 5.588602972781262
+    },
+    "residual": {
+      "sample_min": 0.5022504802051431,
+      "sample_max": 0.5613849406495234,
+      "lower": 0.5018267156219959,
+      "upper": 0.5617216892757214
+    },
+    "bends": {
+      "sample_min": 0.38025801997056347,
+      "sample_max": 0.4284316374432912,
+      "lower": 0.3799362961051907,
+      "upper": 0.42868352071687066
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9736225700061458,
+      "sample_max": 0.9851158929808865
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.009735473769164175,
+      "sample_max": 0.018451239899262412
+    },
+    "bend_in_shape": {
+      "sample_min": 0.005634810465643154,
+      "sample_max": 0.01065470957677503
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.5732130163028679,
+      "sample_max": 0.5824270684907077
+    },
+    "nominal": {
+      "shape": 4.643271713983247,
+      "residual": 0.5345425721922017,
+      "bends": 0.40653227887150933,
+      "slope_in_shape": 0.9801441198858298,
+      "nonquadratic_in_shape": 0.013253067244444578,
+      "bend_in_shape": 0.00766552443368878,
+      "bend_in_nonquadratic": 0.5783962529053052
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "circular",
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 1024,
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "exponential_1kpc",
+    "shape": {
+      "sample_min": 3.0593338068618197,
+      "sample_max": 4.529863532292337
+    },
+    "residual": {
+      "sample_min": 0.626981838935325,
+      "sample_max": 0.6999218464450677,
+      "lower": 0.6264422035297085,
+      "upper": 0.7003532473205578
+    },
+    "bends": {
+      "sample_min": 0.4831938658348257,
+      "sample_max": 0.5443689894549723,
+      "lower": 0.48277560702943184,
+      "upper": 0.5446980455716616
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9372167269930087,
+      "sample_max": 0.9652428582923889
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.023050003931656043,
+      "sample_max": 0.0441398387894977
+    },
+    "bend_in_shape": {
+      "sample_min": 0.013847689942353116,
+      "sample_max": 0.026431237096318408
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.5939267717670916,
+      "sample_max": 0.6049056708683366
+    },
+    "nominal": {
+      "shape": 3.7538275617989054,
+      "residual": 0.6668265590656659,
+      "bends": 0.516560437924203,
+      "slope_in_shape": 0.9532588847934182,
+      "nonquadratic_in_shape": 0.031555650741543234,
+      "bend_in_shape": 0.018936235485976394,
+      "bend_in_nonquadratic": 0.6000901594796366
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "circular",
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 1024,
+    "anchor": "zhang_photometry",
+    "covariance": "diagonal",
+    "shape": {
+      "sample_min": 4.210769154603805,
+      "sample_max": 6.0575927664743245
+    },
+    "residual": {
+      "sample_min": 0.4810824504095766,
+      "sample_max": 0.5467256560966166,
+      "lower": 0.4806304174182758,
+      "upper": 0.5470858983564186
+    },
+    "bends": {
+      "sample_min": 0.3617520878659388,
+      "sample_max": 0.41530411929301175,
+      "lower": 0.3614081707597313,
+      "upper": 0.4155747451183336
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9788824279666538,
+      "sample_max": 0.9879214462830682
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.007770869248082188,
+      "sample_max": 0.013897705125924526
+    },
+    "bend_in_shape": {
+      "sample_min": 0.004445437453452256,
+      "sample_max": 0.00793784685377412
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.5654354900717262,
+      "sample_max": 0.5770235903646621
+    },
+    "nominal": {
+      "shape": 5.097453947716677,
+      "residual": 0.516752193346443,
+      "bends": 0.3908073016192595,
+      "slope_in_shape": 0.9839569185049647,
+      "nonquadratic_in_shape": 0.010276803096720043,
+      "bend_in_shape": 0.005877852947704977,
+      "bend_in_nonquadratic": 0.5719534462600494
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "circular",
+    "height_kpc": 0.65,
+    "box_kpc": 64,
+    "mesh": 1024,
+    "anchor": "zhang_photometry",
+    "covariance": "exponential_1kpc",
+    "shape": {
+      "sample_min": 3.4028526444033034,
+      "sample_max": 4.920291868954287
+    },
+    "residual": {
+      "sample_min": 0.6010624623089706,
+      "sample_max": 0.6819973548503847,
+      "lower": 0.6004871138003305,
+      "upper": 0.6824582793916179
+    },
+    "bends": {
+      "sample_min": 0.45972274141390046,
+      "sample_max": 0.5277239388321431,
+      "lower": 0.4592760237790554,
+      "upper": 0.5280769043938408
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9502246614742681,
+      "sample_max": 0.9719060934678586
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.018346025839453727,
+      "sample_max": 0.0331772698076415
+    },
+    "bend_in_shape": {
+      "sample_min": 0.010881054648776667,
+      "sample_max": 0.019626671978855103
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.5849958205617356,
+      "sample_max": 0.5987536998867748
+    },
+    "nominal": {
+      "shape": 4.12930759085507,
+      "residual": 0.6450563142823583,
+      "bends": 0.496618697230752,
+      "slope_in_shape": 0.9625151122766739,
+      "nonquadratic_in_shape": 0.02440286360256389,
+      "bend_in_shape": 0.014464108253684785,
+      "bend_in_nonquadratic": 0.5927217595956694
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "circular",
+    "height_kpc": 0.65,
+    "box_kpc": 128,
+    "mesh": 1024,
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "diagonal",
+    "shape": {
+      "sample_min": 3.8129862876009906,
+      "sample_max": 5.610566534962591
+    },
+    "residual": {
+      "sample_min": 0.4950385226268473,
+      "sample_max": 0.5534866707304194,
+      "lower": 0.49461834505678964,
+      "upper": 0.553821053315531
+    },
+    "bends": {
+      "sample_min": 0.3721138770953231,
+      "sample_max": 0.41959580330917856,
+      "lower": 0.37179556018204435,
+      "upper": 0.41984554612160785
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9750135056425319,
+      "sample_max": 0.9858475419167906
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.009387883526211652,
+      "sample_max": 0.017734262277939162
+    },
+    "bend_in_shape": {
+      "sample_min": 0.005361040241325311,
+      "sample_max": 0.01009676024097808
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.5650329060386928,
+      "sample_max": 0.5747089211248179
+    },
+    "nominal": {
+      "shape": 4.664686221969988,
+      "residual": 0.5269482031710174,
+      "bends": 0.3980014017516612,
+      "slope_in_shape": 0.981151711673989,
+      "nonquadratic_in_shape": 0.0127611844175711,
+      "bend_in_shape": 0.0072798818728589156,
+      "bend_in_nonquadratic": 0.5704707051200606
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "circular",
+    "height_kpc": 0.65,
+    "box_kpc": 128,
+    "mesh": 1024,
+    "anchor": "sparc_m_l_0p5",
+    "covariance": "exponential_1kpc",
+    "shape": {
+      "sample_min": 3.080114075262672,
+      "sample_max": 4.552568410539886
+    },
+    "residual": {
+      "sample_min": 0.619717146179537,
+      "sample_max": 0.6919018937786162,
+      "lower": 0.619183144518827,
+      "upper": 0.6923288855990501
+    },
+    "bends": {
+      "sample_min": 0.47270523659686214,
+      "sample_max": 0.5329958595059562,
+      "lower": 0.47229243139291543,
+      "upper": 0.5333211595276482
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9404577869841062,
+      "sample_max": 0.9669145763712701
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.022296802975375434,
+      "sample_max": 0.04255050308868461
+    },
+    "bend_in_shape": {
+      "sample_min": 0.013139112463208334,
+      "sample_max": 0.024967472970064464
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.5818269078858712,
+      "sample_max": 0.593415153073128
+    },
+    "nominal": {
+      "shape": 3.775637961773754,
+      "residual": 0.6591440553886148,
+      "bends": 0.505577078850085,
+      "slope_in_shape": 0.9555825419569298,
+      "nonquadratic_in_shape": 0.030477545711578534,
+      "bend_in_shape": 0.01793056871396162,
+      "bend_in_nonquadratic": 0.5883206240963729
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "circular",
+    "height_kpc": 0.65,
+    "box_kpc": 128,
+    "mesh": 1024,
+    "anchor": "zhang_photometry",
+    "covariance": "diagonal",
+    "shape": {
+      "sample_min": 4.231212505690774,
+      "sample_max": 6.079145520310139
+    },
+    "residual": {
+      "sample_min": 0.4740818695320876,
+      "sample_max": 0.5389639119990711,
+      "lower": 0.4736337585527404,
+      "upper": 0.539321534259227
+    },
+    "bends": {
+      "sample_min": 0.35386539897387964,
+      "sample_max": 0.4066528956663625,
+      "lower": 0.35352520066989257,
+      "upper": 0.40692111925409796
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9799762121977723,
+      "sample_max": 0.9885121327960305
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.0074965216680189725,
+      "sample_max": 0.013369905490395519
+    },
+    "bend_in_shape": {
+      "sample_min": 0.004230254601722365,
+      "sample_max": 0.007526626527868767
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.5571466263256714,
+      "sample_max": 0.5692831966012093
+    },
+    "nominal": {
+      "shape": 5.118498806932594,
+      "residual": 0.5093292479708312,
+      "bends": 0.3824958624011257,
+      "slope_in_shape": 0.9847606070600752,
+      "nonquadratic_in_shape": 0.009901751418904502,
+      "bend_in_shape": 0.005584293943316264,
+      "bend_in_nonquadratic": 0.5639703227304501
+    }
+  },
+  {
+    "galaxy": "DDO154",
+    "tracer": "circular",
+    "height_kpc": 0.65,
+    "box_kpc": 128,
+    "mesh": 1024,
+    "anchor": "zhang_photometry",
+    "covariance": "exponential_1kpc",
+    "shape": {
+      "sample_min": 3.423547666015556,
+      "sample_max": 4.942758650877903
+    },
+    "residual": {
+      "sample_min": 0.5940027335206386,
+      "sample_max": 0.6740957264397693,
+      "lower": 0.5934334941728177,
+      "upper": 0.6745519064811398
+    },
+    "bends": {
+      "sample_min": 0.44955851342921715,
+      "sample_max": 0.5165829247328003,
+      "lower": 0.449117665639579,
+      "upper": 0.516931799225846
+    },
+    "slope_in_shape": {
+      "sample_min": 0.9527493788715101,
+      "sample_max": 0.973247312897804
+    },
+    "nonquadratic_in_shape": {
+      "sample_min": 0.017756646228912484,
+      "sample_max": 0.03201948346287902
+    },
+    "bend_in_shape": {
+      "sample_min": 0.010327421047178698,
+      "sample_max": 0.018553394849476462
+    },
+    "bend_in_nonquadratic": {
+      "sample_min": 0.5727901826930073,
+      "sample_max": 0.587268823404501
+    },
+    "nominal": {
+      "shape": 4.150951664828229,
+      "residual": 0.6375320133661103,
+      "bends": 0.4859116045656869,
+      "slope_in_shape": 0.9643535130414213,
+      "nonquadratic_in_shape": 0.023588951770320152,
+      "bend_in_shape": 0.013703111433119293,
+      "bend_in_nonquadratic": 0.5809122663246394
+    }
+  }
+]
