@@ -82,8 +82,8 @@ def partition(ring_gap, matrices, entries, envelope):
                 upper_bend_share=limit,shape_separated=entries["free_scale"]["lower"]>0.)
 
 
-def bound(r, b, q, w, mass_range, cells=128, *, covariances=None):
-    """Enclose min over log mass and concentration offset of max absolute bend gap in dex."""
+def halo_mesh(r,b,q,w,mass_range,cells):
+    """Log speed residuals and half-cell variation bounds for any linear projection."""
     r,b,q,w = (np.asarray(x,float) for x in (r,b,q,w))
     low, high = mass_range
     if (not 1e9 <= low < high <= 1e14 or cells<2 or r.ndim!=1 or not len(r)
@@ -98,9 +98,6 @@ def bound(r, b, q, w, mass_range, cells=128, *, covariances=None):
     x = c*r/rv
     dark = dm_v2(r,m,rv,c)
     ring_gap = np.log10(q**2/(b+dark))
-    gap = ring_gap @ w.T
-    objective = np.max(abs(gap),axis=2)
-    i,j = np.unravel_index(objective.argmin(),objective.shape)
     # c and x decrease with mass throughout the admitted domain. At fixed offset
     # dark V² increases with mass since 1-S(x)/3-0.11*(S(x)-S(c)) > 0.
     frac = dark/(b+dark)
@@ -119,6 +116,17 @@ def bound(r, b, q, w, mass_range, cells=128, *, covariances=None):
         dm = variation(f0*(1-s1/3+alpha[:-1]*t1), f1*(1-s0/3+alpha[1:]*t0))
         ds = variation(f0*t0,f1*t1)
         return (dm*(lm[1]-lm[0])+ds*(dc[1]-dc[0]))/2 + 1.e-12
+    return m,dc,ring_gap,envelope
+
+
+def bound(r, b, q, w, mass_range, cells=128, *, covariances=None):
+    """Enclose min over log mass and concentration offset of max absolute bend gap in dex."""
+    r,b,q,w = (np.asarray(x,float) for x in (r,b,q,w))
+    low,high = mass_range
+    m,dc,ring_gap,envelope = halo_mesh(r,b,q,w,mass_range,cells)
+    gap = ring_gap @ w.T
+    objective = np.max(abs(gap),axis=2)
+    i,j = np.unravel_index(objective.argmin(),objective.shape)
     # Every point has a corner within half a cell on each coordinate.
     err = envelope(w)
     distances, shares = {}, {}
@@ -230,3 +238,55 @@ def observed_scores(r, b, q, w, group, v, covs, cells=128):
             result[label][key] = dict(qumond=dq, nominal_nfw=dn, fitted_nfw=row,
                                       fitted_nfw_minus_qumond=[row["lower"]-dq, row["upper"]-dq])
     return result
+
+
+def joint_fit(r,profiles,v,w,covariances,domain,cells=128):
+    """Minimize the worst NFW-minus-QUMOND distance over one common halo."""
+    r,v,w = (np.asarray(x,float) for x in (r,v,w))
+    if not profiles or not covariances or not np.isfinite(v).all() or np.any(v<=0):
+        raise ValueError("Missing joint constraints")
+    metrics = ("full","bends")
+    corners = ((0,0),(0,1),(1,0),(1,1))
+    def summarize(selected):
+        # Each quarter cell uses its own closest corner for every constraint.
+        upper = np.maximum.reduce([entry[0] for entry in selected.values()])
+        lower = np.maximum.reduce([entry[1] for entry in selected.values()])
+        u,j = np.unravel_index(np.argmin(upper),upper.shape)
+        lo,hi = float(lower.min()),float(upper[u,j])
+        if not np.isfinite([lo,hi]).all() or lo>hi+1.e-10:
+            raise ValueError("Invalid joint bounds")
+        mass,offset = float(m[u,0,0]),float(dc[j])
+        witness = {}
+        for tag,(_,_,b,matrices,targets) in selected.items():
+            speed = np.sqrt(b+dm_v2(r,mass,*halo_structure(mass,offset)))
+            distances = {key:float(np.linalg.norm(t@(2*np.log10(v/speed)))) for key,t in matrices.items()}
+            witness[tag] = dict(nfw=distances,qumond=targets)
+        value = max(row["nfw"][key]-row["qumond"][key] for row in witness.values() for key in metrics)
+        np.testing.assert_allclose(value,hi,atol=1.e-10,rtol=1.e-10)
+        status = "strict_improvement" if hi < -1.e-9 else "excluded" if lo>1.e-9 else "unresolved"
+        return dict(lower=lo,upper=hi,status=status,mass_msun=mass,offset_dex=offset,distances=witness)
+    sets = {}
+    for grid,(b,q) in profiles.items():
+        b,q = np.asarray(b,float),np.asarray(q,float)
+        if q.shape!=r.shape or not np.isfinite(q).all() or np.any(q<=0):
+            raise ValueError("Invalid QUMOND prediction")
+        m,dc,gap,envelope = halo_mesh(r,b,v,w,domain,cells)
+        for label,cov in covariances.items():
+            matrices = transforms(w,np.asarray(cov,float))
+            targets = {key:float(np.linalg.norm(t@(2*np.log10(v/q)))) for key,t in matrices.items()}
+            upper = np.full(gap.shape[:2],-np.inf)
+            lower = np.full((4,cells,cells),-np.inf)
+            for key in metrics:
+                t = matrices[key]
+                values = abs(gap@t.T)
+                radius = envelope(t)
+                upper = np.maximum(upper,np.linalg.norm(values,axis=2)-targets[key])
+                for k,(i,j) in enumerate(corners):
+                    reduced = np.maximum(0.,values[i:i+cells,j:j+cells]-radius)
+                    lower[k] = np.maximum(lower[k],np.linalg.norm(reduced,axis=2)-targets[key])
+            tag = f"{grid}/{label}"
+            if tag in sets:
+                raise ValueError("Duplicate joint fit label")
+            sets[tag] = upper,lower,b,matrices,targets
+    return dict(cells_per_axis=cells,mass_range_msun=list(map(float,domain)),
+                shared=summarize(sets),individual={k:summarize({k:x}) for k,x in sets.items()})

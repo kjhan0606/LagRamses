@@ -476,3 +476,32 @@ def shape_components(r,weights,cov,q,n,vr,vc):
         np.testing.assert_allclose(parts["bends"][field],contrast_loss(v,n)-contrast_loss(v,q),
                                    atol=1.e-9,rtol=1.e-9)
     return parts
+
+
+def archived_joint(r,profile,anchors,grids):
+    """Require the same NFW parameters for absolute speeds and both local bends."""
+    from rar_continuous_halo import joint_fit
+    idx = profile["scored_indices"]
+    obs = profile["observations"]["circular"]
+    settings = []
+    for h in (.2,.65):
+        fields = {}
+        for box,mesh in grids:
+            row, = [s for s in profile["settings"] if (s["height_kpc"],s["box_kpc"],s["mesh"])==(h,box,mesh)]
+            fields[f"{box}_{mesh}"] = np.asarray(row["baryon_kms"])[idx]**2,np.asarray(row["qumond_kms"])[idx]
+        for name,group in anchors.items():
+            mass = [halo["dmo_m200c_msun"] for halo in group]
+            fit = joint_fit(r,fields,obs["speed_kms"],profile["weights"],obs["cov_dex2"],(min(mass),max(mass)))
+            for box,mesh in grids:
+                row, = [s for s in profile["settings"] if (s["height_kpc"],s["box_kpc"],s["mesh"])==(h,box,mesh)]
+                for label,scores in row["scores"]["circular"][name].items():
+                    tag = f"{box}_{mesh}/{label}"
+                    for key,metric in scores.items():
+                        for comparison in (fit["shared"],fit["individual"][tag]):
+                            actual = comparison["distances"][tag]
+                            np.testing.assert_allclose(actual["qumond"][key],metric["qumond"],atol=1.e-10,rtol=1.e-10)
+                            if actual["nfw"][key]<metric["fitted_nfw"]["lower"]-1.e-9:
+                                raise ValueError("Witness violates archived lower bound")
+            settings.append(dict(height_kpc=h,anchor=name,**fit))
+    return dict(source_job=1749741,radii_kpc=r.tolist(),observation="circular",
+                objective="max of full and bends NFW minus QUMOND distances",settings=settings)

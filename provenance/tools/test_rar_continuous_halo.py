@@ -178,3 +178,31 @@ class HaloTest(unittest.TestCase):
         best = result["conditional_distances"]["test"]["free_scale"]["same_halo_squared"]
         self.assertLess(best["bends"]+best["other_shape"],1.e-25)
         self.assertAlmostEqual(best["normalization"],9*np.log10(4.)**2)
+
+
+    def test_joint(self):
+        from rar_continuous_halo import joint_fit
+        v = self.speed(10**10.5,0.)
+        q = v.copy()
+        q[1] *= 1.1
+        cov = {"a":np.eye(len(v)),"b":np.eye(len(v))+.1}
+        result = joint_fit(self.r,{"grid":(self.b,q)},v,self.w,cov,self.domain,16)
+        json.dumps(result,allow_nan=False)
+        self.assertEqual(result["shared"]["status"],"strict_improvement")
+        self.assertEqual(len(result["shared"]["distances"]),2)
+        tied = joint_fit(self.r,{"grid":(self.b,v)},v,self.w,cov,self.domain,16)
+        self.assertEqual(tied["shared"]["status"],"unresolved")
+        poor = joint_fit(self.r,{"grid":(self.b,v)},v,self.w,cov,(1.e12,2.e12),16)
+        self.assertEqual(poor["shared"]["status"],"excluded")
+
+    def test_disjoint_joint_halo(self):
+        from rar_continuous_halo import joint_fit
+        v = self.speed(1.e11,0.)
+        b2 = v**2-dm_v2(self.r,1.e10,*halo_structure(1.e10,0.))
+        q = v.copy()
+        q[1] *= 1.001
+        result = joint_fit(self.r,{"a":(self.b,q),"b":(b2,q)},v,self.w,
+                           {"fixed":np.eye(len(v))},self.domain,32)
+        self.assertEqual(result["shared"]["status"],"excluded")
+        for fit in result["individual"].values():
+            self.assertEqual(fit["status"],"strict_improvement")

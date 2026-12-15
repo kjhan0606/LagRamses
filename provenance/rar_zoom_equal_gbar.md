@@ -1870,3 +1870,36 @@ the full shape gap and every ring coefficient. Check the bends separately
 with covariance W C Wᵀ. The optimized profiles target the full shape
 ordering, so their component values describe that same shared profile.
 They do not optimize the bend ordering or assign independent probabilities.
+
+### One halo for the absolute profile and the two observed bends
+
+The --joint-halo option of ddo154_vertical.sbatch uses the archived
+pressure-corrected speeds and midplane fields of Grammar 1749741.
+Request one CPU, 2 GiB and five minutes. No field solve or snapshot
+is required. Keep each gas thickness and photometric mass interval
+separate. The diagnostic follows the observed result in Table 12 and
+is retrospective.
+
+At a fixed log halo mass and log concentration offset, take the larger
+of the NFW minus QUMOND distances for the full profile and the bend
+contrasts. Minimize the resulting signed excess. The full profile
+retains the speed normalization and already contains the bends.
+Taking a maximum imposes simultaneous inequalities without adding
+the same information twice. The free-scale distance is reported at
+the selected halo and does not enter the optimization.
+
+The individual result uses one grid and one assumed covariance.
+The shared result takes the maximum over all four grids and both
+covariances before minimizing. A common halo must satisfy every
+constraint at the same parameter values. Within each quarter of a
+mass and concentration cell, reduce absolute projected residuals
+at the nearest corner by the corresponding derivative envelopes
+and clip at zero. Take norms, subtract the QUMOND distances and
+combine constraints in the same quarter before minimizing. The
+sampled upper estimate is checked by evaluating all distances at
+one explicit halo. A negative upper estimate establishes strict
+improvement and a positive lower estimate excludes simultaneous
+parity within the adopted domain, subject to a 1e-9 tolerance and
+ordinary floating point arithmetic. Intervals spanning zero remain
+unresolved. The test has no probability interpretation and includes
+no penalty for fitting the two halo parameters.

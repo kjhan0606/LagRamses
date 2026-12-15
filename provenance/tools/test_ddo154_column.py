@@ -345,3 +345,24 @@ class PressureComponentTest(unittest.TestCase):
             self.assertAlmostEqual(parts[key]["circular_gap2"],0.)
         self.assertLess(parts["bends"]["rotation_gap2"],0.)
         self.assertGreater(parts["bends"]["circular_gap2"],0.)
+
+
+class ArchivedJointTest(unittest.TestCase):
+    def test_archive_contract(self):
+        from ddo154_column import archived_joint
+        from rar_continuous_halo import transforms
+        r = np.arange(1.,8.)
+        w = synthetic_weights(r)
+        obs = dict(speed_kms=20+r,cov_dex2={"unit":np.eye(7)})
+        q = 23+r**2/4
+        scores = {k:dict(qumond=np.linalg.norm(t@(2*np.log10(obs["speed_kms"]/q))),
+                         fitted_nfw=dict(lower=0.)) for k,t in transforms(w,np.eye(7)).items()}
+        profile = dict(weights=w,scored_indices=list(range(7)),observations=dict(circular=obs),
+                       settings=[dict(height_kpc=h,box_kpc=64,mesh=256,baryon_kms=10+r,
+                           qumond_kms=q,scores=dict(circular=dict(test=dict(unit=scores)))) for h in (.2,.65)])
+        anchors = dict(test=[dict(dmo_m200c_msun=m) for m in (1.e10,2.e10)])
+        result = archived_joint(r,profile,anchors,[(64,256)])
+        self.assertEqual(len(result["settings"]),2)
+        scores["full"]["fitted_nfw"]["lower"] = 1.e5
+        with self.assertRaisesRegex(ValueError,"archived lower"):
+            archived_joint(r,profile,anchors,[(64,256)])
