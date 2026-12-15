@@ -62,7 +62,8 @@ def diagnose(root,old):
     def summary(text):
         return sorted((int(i),int(n),float(e)) for i,e,n in re.findall(PAT,text))
     actual=[]
-    for i in counts:
+    # MPI stdout does not guarantee rank order.
+    for i in sorted(counts):
         seq=[c['kick'] for c in cells if c['rank']==i and c['kick']<0]
         if seq:
             actual.append((i,len(seq),float(format(min(seq),'.3e'))))
@@ -93,10 +94,15 @@ def smoke(old):
                         records.append(f'{i} {k+1} 1 {k+1} {j} {i/16} {k/16} 0 1 {1+e} 1 {e} {val} 1e-11 0')
             lines.append(f'RAR_TRACE12_V1 {i} {(len(records)-1)//6}')
             (root/f'trace12_{i:04}.txt').write_text('\n'.join(records)+'\n')
-        (root/'run.log').write_text('\n'.join(lines))
+        # A replay can receive the same trace messages in another order.
+        (root/'run.log').write_text('\n'.join([lines[0], *lines[:0:-1]]))
         result,cells=diagnose(root,old)
         assert result['rank_minima_and_counts_reproduced'] and result['branches']=={'dual':6}
         assert all(c['commit_consistent'] and c['first_nonpositive']=='commit' for c in cells)
+        # An actual change to one minimum must not be hidden by sorting.
+        modified = re.sub(PAT, lambda m: m[0].replace(m[2], '-1.000e-10'), old, count=1)
+        mismatch, _ = diagnose(root, modified)
+        assert not mismatch['rank_minima_and_counts_reproduced']
         p=root/'trace12_0001.txt'
         p.write_text(p.read_text().replace('1 1 1 1 2 ','1 1 1 1 3 ',1))
         try:
