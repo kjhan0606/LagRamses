@@ -29,7 +29,8 @@ def save(name,rows):
         w.writerows(rows)
 
 
-src,prior,out = map(Path,sys.argv[1:])
+src,prior,out = map(Path,sys.argv[1:4])
+assert sys.argv[4:] in ([],['--ceilings'])
 out.mkdir()
 with prior.open() as f:
     old = list(csv.DictReader(f))
@@ -41,6 +42,7 @@ sets = dict(bend=[2,3,4,5],shape=[1,2,3,4,5],full=list(range(6)),
             trend=[0,1],level=[0],slope=[1])
 names = ['q','sphere','one','four']
 folds,rocs,thresholds = [],[],[]
+by_metric = {label:{} for label in sets}
 rng = np.random.default_rng(1754679)
 checked = 0
 with np.load(src) as z:
@@ -74,6 +76,7 @@ with np.load(src) as z:
                 for c,i,j in np.ndindex(2,4,2):
                     key = dict(tag=tag,centre=(0,9)[c],fold=fold,source=names[i],age=(35,85)[j])
                     side = int(i!=0)
+                    by_metric[label].setdefault((key['age'],names[i]),[]).append(margin[c,i,j])
                     a,b = accept[c,i,j].T[[side,1-side]]
                     if label=='bend':
                         block = old[checked:checked+36]
@@ -110,4 +113,18 @@ print('replayed',checked)
 for label in sets:
     sub = [r for r in summary if r['metric']==label]
     print(label,'passed',sum(r['passed'] for r in sub),'correct',[r['correct'] for r in sub],
-          'AUC',[round(r['auc'],3) for r in sub if r['auc']!=''])
+          'AUC',[round(float(r['auc']),3) for r in sub if r['auc']!=''])
+if sys.argv[4:]:
+    from ddo133_c1ceil import ceiling
+    caps = []
+    for label in sets:
+        grouped = {k:np.concatenate(v) for k,v in by_metric[label].items()}
+        assert len(grouped)==8
+        for domain in ('all','35','85','four','sphere','one'):
+            subset = {(age,name):v for (age,name),v in grouped.items()
+                      if domain=='all' or domain==str(age) or (domain in names and name in ('q',domain))}
+            row = ceiling(subset,label,domain)
+            caps.append(row)
+            if domain in ('all','four'):
+                print('caps',label,domain,row['q_cap'],row['halo_cap'],row['all_pass'])
+    save('ceilings.csv',caps)
