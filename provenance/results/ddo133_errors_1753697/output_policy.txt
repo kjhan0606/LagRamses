@@ -1,0 +1,2 @@
+Static disc analysis. Only radii and err_Vc from the released table. No observed speed values, dumps, or backups.
+free_bytes=191415048994816
