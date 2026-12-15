@@ -469,3 +469,46 @@ a separate physical review of the hydrogen conversion and the factor
 1/a in the length. Check actual pre-seed energy and density before
 attributing an absence of seeds to the floor. No change to the solver,
 the prior reader or a production pressure prescription follows here.
+
+### Proper-length Jeans comparison for an isolated CPU build
+
+The [candidate patch](tools/g434_jeans_proper.patch) targets the source
+at d8d5153. No build script applies the patch automatically. The reference
+uses adiabatic sound speed squared gamma P/rho and the smallest proper
+cell width, as in [Hierarchical fragmentation in high redshift galaxies
+revealed by hydrodynamical simulations](https://academic.oup.com/mnras/article/502/3/4641/6127301).
+For a positive J = jeans_ncells, define
+
+    L = max(scale_l boxlen 2^(-levelmax) / nx_loc, dr_proper in cm)
+    P_floor = G (J L rho)^2 / (pi gamma).
+
+The old floor mixes a coefficient per unit code density with a numerical
+hydrogen number density. Removing the spurious scale_nH removes a factor
+proportional to a^(-3). Removing the extra division of the width by a
+removes another a^(-2) for one coarse cell without a proper override.
+The gamma convention is an additional physical choice independent of
+both unit conversions. The patch leaves the T2_star branch unchanged.
+
+The existing seed scan uses P/rho. Retaining the scan therefore gives
+
+    minimum d_Jeans/d = (J/4)^2 (L/(dx_loc scale_l))^2
+                         * G scale_d scale_t^2 / (gamma factG).
+
+At fixed level relative to the finest mesh and without a proper override,
+the factor G scale_d scale_t^2 / factG is independent of a. A proper
+override can introduce real epoch dependence. The archived diagnostic
+floor_limit still describes the original executable only. Neither a
+specific J nor a modified seed threshold has been selected for production.
+
+The [compiled comparison](tools/test_g434_jeans_proper.py) uses actual
+units.f90, the startup subroutine and extracted runtime statements with
+synthetic module data. Both variants passed 32 combinations of expansion
+factor, hydrogen fraction, density, coarse geometry and proper length
+override each. The pressure agreed with the respective independent
+formula within relative tolerance 1e-12. The inactive Jeans branch with
+a positive T2_star also passed. Run from provenance/tools with
+`python3 -B -m unittest test_g434_jeans_proper test_g434_seed_floor`.
+The isolated check omits the full integrator, concurrent coefficient
+updates, gas dynamics, black hole creation and feedback. A live comparison
+requires separate builds and assessment of the pressure and seed criteria
+at the actual mesh levels and epochs.
