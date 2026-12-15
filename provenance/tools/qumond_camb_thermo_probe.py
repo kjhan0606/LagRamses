@@ -41,7 +41,7 @@ def profile_settings(profile):
     return cases, fixed_maxq, band_edges
 
 
-def solve(profile, case, run):
+def solve(profile, case, run, *, background_boost=None):
     import camb
 
     cases, _, band_edges = profile_settings(profile)
@@ -53,6 +53,10 @@ def solve(profile, case, run):
     params.InitPower.set_params(ns=0.965, As=2.1e-9)
     params.set_accuracy(AccuracyBoost=5, lAccuracyBoost=10, lSampleBoost=5)
     params.Accuracy.IntTolBoost = tolerance_boost
+    if background_boost is not None:
+        if background_boost not in (2.,4.) or params.Accuracy.BackgroundTimeStepBoost!=1.:
+            raise ValueError("Unexpected background time sampling")
+        params.Accuracy.BackgroundTimeStepBoost = background_boost
     redshift = target_epoch(profile)
     params.set_matter_power(redshifts=[redshift, 0.0], kmax=kmax, k_per_logint=sampling, nonlinear=False)
     params.NonLinear = camb.model.NonLinear_none
@@ -103,6 +107,10 @@ def solve(profile, case, run):
         'transfer_fields': TRANSFER_NAMES,
         'thermal_fields': THERMAL_NAMES,
     }
+    if background_boost is not None:
+        if effective.Accuracy.BackgroundTimeStepBoost != background_boost:
+            raise ValueError("Background time sampling changed")
+        settings['background_boost'] = background_boost
     (run / 'settings.json').write_text(json.dumps(settings, indent=2, allow_nan=False) + '\n')
 
 
@@ -212,8 +220,8 @@ def lcdm_hubble99():
     return float(camb.get_background(params, no_thermo=True).hubble_parameter(99.))
 
 
-def lattice_comparison(data,edges,*,n=1272,pitch=25/4096):
-    """Expected pre-filter transfer changes for the Group 434 L12 patch geometry."""
+def lattice_comparison(data,edges,*,n=1272,pitch=25/4096,pairs=None):
+    """Expected pre-filter transfer changes on the requested periodic convolution grid."""
     from scipy.interpolate import CubicSpline
 
     k,counts = lattice_shells(n,pitch)
@@ -234,9 +242,11 @@ def lattice_comparison(data,edges,*,n=1272,pitch=25/4096):
             v = spline(np.log(k))
             result.append(np.sign(y[0])*np.exp(v) if fixed_sign else v)
         return np.asarray(result)
-    pairs = [("sampling","coarse_fixed","fine"), ("tolerance","fine","fine_tighter")]
-    if "lcdm" in data:
-        pairs.append(("baryon_gr_over_lcdm","fine_tighter","lcdm"))
+    include_power = pairs is not None
+    if pairs is None:
+        pairs = [("sampling","coarse_fixed","fine"), ("tolerance","fine","fine_tighter")]
+        if "lcdm" in data:
+            pairs.append(("baryon_gr_over_lcdm","fine_tighter","lcdm"))
     keys = {name for _, first, second in pairs for name in (first, second)}
     curves = {key:interpolate(data[key]) for key in sorted(keys)}
 
@@ -266,6 +276,8 @@ def lattice_comparison(data,edges,*,n=1272,pitch=25/4096):
                                    correlation=float(np.sum(w*a*b)/np.sqrt(p*q)),
                                    residual_over_reference_rms=float(np.sqrt(np.sum(w*(a-b)**2)/q)),
                                    opposite_sign_reference_power_fraction=float(np.sum(w*(a*b<0)*b*b)/q))
+                if include_power:
+                    stats[name]["reference_power_weight"] = float(q)
         bands.append(row)
     if sum(b["modes"] for b in bands)!=n**3-1:
         raise ArithmeticError("Missing zoom modes")
