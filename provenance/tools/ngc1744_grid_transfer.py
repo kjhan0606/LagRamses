@@ -30,12 +30,19 @@ def index(rows, ray=False):
     return table
 
 
-def evaluate(report, rays, grids):
-    if set(grids)!={"fine","wide"} or report["required_frames"]!=list(FRAMES):
-        raise ValueError("Incomplete grid or frame test")
-    tolerance = report["tolerance_dex"]
-    if tolerance not in (.03,.05):
-        raise ValueError("Unexpected matching tolerance")
+def evaluate(report, rays, grids, *, unrestricted=False):
+    if set(grids)!={"fine","wide"}:
+        raise ValueError("Incomplete grid test")
+    if unrestricted:
+        if "required_frames" in report or "tolerance_dex" in report:
+            raise ValueError("Cannot drop matching from a restricted score")
+        tolerance = None
+    else:
+        if report["required_frames"]!=list(FRAMES):
+            raise ValueError("Incomplete frame test")
+        tolerance = report["tolerance_dex"]
+        if tolerance not in (.03,.05):
+            raise ValueError("Unexpected matching tolerance")
     result = {}
     for morph in MORPHS:
         fit = report[morph]
@@ -59,7 +66,7 @@ def evaluate(report, rays, grids):
                     row = dict(grid=grid,case=case,model="qumond" if direction==1 else "nfw",
                                max_mismatch_dex=worst,status="unmatched")
                     rows.append(row)
-                    if worst is None or worst>tolerance:
+                    if not unrestricted and (worst is None or worst>tolerance):
                         continue
                     values = [[r[model+s] for r in selected] for s in ("_smoothed_los_kms","_side_difference_kms")]
                     if any("" in v for v in values):
@@ -82,7 +89,7 @@ def evaluate(report, rays, grids):
     return result
 
 
-def transfer(sky, baseline, grid):
+def transfer(sky, baseline, grid, *, include_unrestricted=False):
     def read(path,ray=False):
         with path.open(newline="") as stream:
             return index(csv.DictReader(stream),ray)
@@ -101,11 +108,20 @@ def transfer(sky, baseline, grid):
     reports = json.loads((sky/"los_equal_gbar.json").read_text())
     if set(reports)!={"0.03","0.05"} or any(float(t)!=v["tolerance_dex"] for t,v in reports.items()):
         raise ValueError("Missing or inconsistent tolerances")
-    return {t:evaluate(v,rays,tables) for t,v in reports.items()}
+    out = {t:evaluate(v,rays,tables) for t,v in reports.items()}
+    if include_unrestricted:
+        full = json.loads((sky/"los_margin.json").read_text())
+        if any(v["scenarios"]!=full["scenarios"] or v["radii_kpc"]!=full["radii_kpc"]
+               for v in reports.values()):
+            raise ValueError("Different photometric inputs or radii")
+        out["unrestricted"] = evaluate(full,rays,tables,unrestricted=True)
+    return out
 
 
 if __name__=="__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--include-unrestricted",action="store_true",
+                        help="Also transfer the separately optimized score without a baryon cut")
     for name in ("sky","baseline","grid"):
         parser.add_argument(name,type=Path)
     print(json.dumps(transfer(**vars(parser.parse_args())),indent=2,allow_nan=False))

@@ -33,6 +33,19 @@ class TransferTest(unittest.TestCase):
         self.last["control_side_difference_kms"] = -4.9
         self.assertAlmostEqual(self.run_fit()["joint_strict_limit_kms"],.025)
 
+    def test_unrestricted_is_a_separate_score(self):
+        with self.assertRaises(ValueError):
+            evaluate(self.report,self.rays,self.grids,unrestricted=True)
+        full = {m:self.report[m] for m in ("resolved","circular")}
+        for item in self.rays.values():
+            item["max_ray_mismatch_dex"] = ""
+        self.assertEqual(self.run_fit()["status"],"abstain")
+        def check():
+            return evaluate(full,self.rays,self.grids,unrestricted=True)["resolved"]
+        self.assertEqual(check()["status"],"preserved")
+        self.last["control_smoothed_los_kms"] = ""
+        self.assertEqual(check()["status"],"abstain")
+
     def test_no_refit_or_reselection(self):
         for name,value,status in (("control_smoothed_los_kms",-2,"threshold_lost"),
                                   ("control_smoothed_los_kms","","missing_projection"),
@@ -97,6 +110,11 @@ class TransferTest(unittest.TestCase):
             for report in output.values():
                 for m in MORPHS:
                     self.assertEqual(report[m]["status"],"preserved")
+            full = forecast(dict.fromkeys(SETTINGS,rows),CASES)
+            (sky/"los_margin.json").write_text(json.dumps(full,allow_nan=False))
+            extra = transfer(sky,base,grid,include_unrestricted=True)
+            self.assertEqual(extra.pop("unrestricted"),output["0.03"])
+            self.assertEqual(extra,output)
             rows[0]["control_smoothed_los_kms"] = 3
             base = Path(tmp)/"changed"
             base.mkdir()
