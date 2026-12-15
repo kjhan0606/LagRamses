@@ -560,3 +560,22 @@ The printed state agrees with the original routine for either ledger
 switch. The fixture prescribes the floor coefficient and cannot measure
 the effect of changing the Jeans formula on real galaxies. No production
 binary includes the ledger as a result of the test.
+
+### Paired CPU build before the live floor test
+
+The [Grammar build](tools/lcdm_g434_jeans_build.sbatch) takes one full
+runner revision and reserves one CPU, 32 GiB and four hours for sequential
+builds in separate source directories. Require 8 GiB free. No IC reads,
+solver launches, checkpoints or snapshots. Both variants use 9caad93 and
+the identical optional enforcement ledger. Only the proper variant receives
+the pressure patch. The build checks each tracked diff after compilation.
+
+The [comparison](tools/lcdm_g434_jeans_pair.py) reverses both patches and
+checks the cooling sources byte for byte. Dry runs with the pinned Makefile,
+include fragments and placeholder sources matched the 1746923 command digest
+for both variants. The runner also requires the same digest for the actual
+compiler and linker logs. Both cooling objects and both binaries must differ.
+The build marker certifies compilation only. Retain the job ID, comparison
+manifest and binary hashes for separate runtime approval. Verify the effective
+input uses the ordinary CPU AMR branch, explicit Jeans settings and no dust
+or radiation transport. The small composite QUMOND runner remains ineligible.
