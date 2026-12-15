@@ -9,16 +9,14 @@ from ngc1744_annulus import (K,R,S,profile,forces,dm_v2,evolve,beam_weights,
                              covariance,gas_pair,save,map_coordinates)
 from ngc1744_centre_grids import check_grid,GRIDS
 
-a = np.arange(64.,257.,2)
-n = 128
-theta = np.arange(n)*2*np.pi/n
 phi = np.arange(64)*np.pi/32
 unit = np.stack((np.cos(phi),np.sin(phi)),1)
 basis = np.stack((np.cos(phi),np.cos(3*phi),np.sin(3*phi)))/32
 X = np.column_stack((np.ones(6),R-R.mean()))
 
 
-def observation(tracer,beam):
+def observation(tracer,beam,a,n):
+    theta = np.arange(n)*2*np.pi/n
     with np.load(tracer) as z:
         p = np.column_stack((z['major_arcsec'],z['minor_arcsec']))
         f = z['hi_msun']
@@ -38,7 +36,7 @@ def observation(tracer,beam):
     assert ok.all() and norm.min()>.995
     W = W[:,take]
     angle = np.arctan2(p[take,1],p[take,0])
-    idx = np.stack(((rr[take]-64)/2,1+np.mod(angle,2*np.pi)*n/(2*np.pi)))
+    idx = np.stack(((rr[take]-a[0])/(a[1]-a[0]),1+np.mod(angle,2*np.pi)*n/(2*np.pi)))
     pol = a[:,None,None]*np.stack((np.cos(theta),np.sin(theta)),1)
     # Integrate the smoothed density over each 16 arcsec bin with the polar Jacobian.
     radii = R[:,None]+np.arange(-6,8,4)
@@ -65,13 +63,17 @@ def rms(v):
     return np.sqrt(np.mean(np.abs(v)**2))
 
 
-def run(args,case='A',damping=.5):
+def run(args,case='A',damping=.5,spacing=2,steps=48):
+    if spacing not in (1,2,4) or steps<=0:
+        raise ValueError('Invalid gas mesh or step count')
+    a = np.arange(64.,257.,spacing)
+    n = 256//spacing
     if case not in ('A','B','C','D') or not np.isfinite(damping) or damping<0:
         raise ValueError('Invalid stellar case or damping')
     grid,root,pattern,tracer,beam,old,blocks = args
     report = json.loads((root/case/'fields/report.json').read_text())
     gas_pair(root/case/'source/sources.json',tracer,report)
-    f,view,obs = observation(tracer,beam)
+    f,view,obs = observation(tracer,beam,a,n)
     audit,rows,summary = [],[],[]
     data = {}
     meta = dict(grid=grid,pattern=pattern)
@@ -86,7 +88,7 @@ def run(args,case='A',damping=.5):
         data[law,0] = view(np.zeros_like(init),init,np.broadcast_to(d,init.shape))
         def project(u,v):
             return view(u,v,density.pop())
-        for result,check in evolve(a,n,mono,force,halo,f,1.,blocks,True,min_steps=48,projector=project,
+        for result,check in evolve(a,n,mono,force,halo,f,1.,blocks,True,min_steps=steps,projector=project,
                 KPC=K,SINE=S,RINGS=R,density_observer=density.append,pattern=pattern,damping=damping):
             data[law,check['myr']] = result
             audit.append(dict(**meta,law=law,**check))

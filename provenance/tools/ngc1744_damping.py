@@ -34,14 +34,14 @@ def main(base,beam,out):
     select(rows,out)
 
 
-def select(rows,out,free=False):
+def select(rows,out,free=False,choices=settings):
     # Store each time series as a matrix over its six rings.
     bykey = {}
     for v in rows:
         if v['myr']:
             key = tuple(v[k] for k in ('case','damping','law','pattern','myr'))
             bykey.setdefault(key,[]).append(v)
-    assert len(bykey)==1296
+    assert len(bykey)==108*len(choices)
     errors,vel = {},{}
     for k,group in bykey.items():
         np.testing.assert_array_equal([v['r'] for v in group],R)
@@ -49,7 +49,7 @@ def select(rows,out,free=False):
         vel[k] = np.array([[v['live'+s] for s in ('1','3c','3s')] for v in group])
         assert np.isfinite(vel[k]).all() and np.isfinite(errors[k]).all()
     rows,folds = [],[]
-    for c,d in ([(v,'free') for v in 'ABCD'] if free else settings):
+    for c,d in ([(v,'free') for v in 'ABCD'] if free else choices):
         lib = {law:[k for k in bykey if k[0]==c and k[2]==law and (free or k[1]==d)] for law in 'qh'}
         assert all(len(v)==(162 if free else 54) for v in lib.values())
         hold = []
