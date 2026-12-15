@@ -1,0 +1,13 @@
+# Signed W1 profiles and the sensitivity to bright structure
+
+Grammar 1761248 at 2a8b53f2 used [these W1 fields](../lvhis_wide_1761221/README.md). The [analysis](../../tools/lvhis_light.py) forms elliptical rings of width 8 arcsec at fixed LVHIS inclination and position angle. The aperture ends at the outermost common triple for that galaxy. Trial origins use the [W1 measurements](../lvhis_w1_1761130/README.md) as small offsets in the survey tangent frame. No velocity data enter.
+
+The background is a circular annulus at 1.02–1.10 times the tabulated H I radius, fixed about the survey origin. Divide into twelve sectors. Compute the pixel mean, median and a single mean clipped symmetrically at three times 1.4826 MAD from the median separately in each sector and each disc ring. For each estimator subtract the median of the corresponding sector estimates. Retain negative light. The sum weights each ring by its pixel count. The sky perturbation is one scaled sector MAD applied coherently across the entire aperture. This tests sky sensitivity and is not a confidence interval. Bright outliers can be foreground stars or genuine disc structure.
+
+Use the [AllWISE image calibration](https://irsa.ipac.caltech.edu/data/WISE/docs/release/AllWISE/expsup/sec4_3a.html) and [solar W1 Vega magnitude 3.24](https://arxiv.org/pdf/2507.15699#page=6). The [profiles](profiles.csv) give nominal face-on W1 solar luminosities per square parsec. Multiply signed DN per pixel by 10^((3.24−20.5)/2.5) cos(i)/(100 Ωpix), using the linear WCS pixel solid angle. The [integrals](summary.csv) are in W1 solar luminosities per squared distance in Mpc. No extended-aperture, extinction, colour or foreground correction has been applied. Treat these as sensitivity tests only. The background annulus can contain galaxy light or diffuse emission.
+
+## Results
+
+At the survey origin NGC 3621 gives 643 and 689 million W1 solar luminosities per Mpc squared for the median and clipped estimates. A uniform shift by one sector MAD changes these by 25 and 23 million. The untrimmed mean gives 1599 million. Only 89.9% of the nominal sky area is present, though every sector has data. Test both robust estimates in a conditional acceleration screen. No origin was selected by comparison to rotation.
+
+Circinus gives 3268 million with a 6496 million sector perturbation in the median test. IC 4662 gives 39 and 106 million respectively. ESO 215-G?009 has a slightly negative nominal median integral, and the clipped estimate remains negative at all four origins. These signs indicate unstable background subtraction. Do not assign zero stellar mass to these objects. They require separate sky and foreground modelling.
