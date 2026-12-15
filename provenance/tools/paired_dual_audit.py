@@ -1,5 +1,6 @@
 """Measure energy replaced at the hydro commit in the adiabatic CDM runs."""
 import json
+import os
 from pathlib import Path
 import sys
 
@@ -130,7 +131,13 @@ def run(root, large=None, prior=None):
                 f = f"paired_force_{l}.tsv"
                 if (folder/"run"/f).read_bytes()!=(control/f).read_bytes():
                     raise ValueError("Force change")
-            state,records,fields,raw,hist,endpoint = measure(folder,base,name,n)
+            if base==6:
+                os.environ["RAR_CDM64_WITNESS"] = str(Path("witness",name+".txt").resolve(strict=True))
+            try:
+                state,records,fields,raw,hist,endpoint = measure(folder,base,name,n)
+            finally:
+                if base==6:
+                    os.environ.pop("RAR_CDM64_WITNESS")
             if not extra and (abs(state["commit_dU_over_U0"])>1.e-8 or
                               state["first_precommit_nonpositive_update"] is not None):
                 raise ValueError("Invalid pressure-off reference")
