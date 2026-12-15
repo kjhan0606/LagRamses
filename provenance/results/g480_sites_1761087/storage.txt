@@ -1,0 +1,1 @@
+Group 480 2-step DMO site test, noutput=1 aout=1.1 tout=1d100 foutput=fbackup=1000000000. No snapshots or backups. 230 MB diagnostics. 1 GiB allowance. free_bytes=189461811953664 /gpfs/kjhan/RAR_QUMOND/runs/g480_sites_1761087/effective.nml
