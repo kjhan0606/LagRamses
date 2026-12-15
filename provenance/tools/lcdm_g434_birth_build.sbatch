@@ -22,8 +22,10 @@ tree=0
 popiii=0
 adaptive=0
 trace12=0
+stencil12=0
 if [[ $# == 2 && $2 == --adaptive ]]; then adaptive=1; source_revision=$revision
-elif [[ $# == 2 && $2 == --trace12 ]]; then
+elif [[ $# == 2 && ( $2 == --trace12 || $2 == --stencil12 ) ]]; then
+    if [[ $2 == --stencil12 ]]; then stencil12=1; fi
     trace12=1; adaptive=1; popiii=1
     source_revision=56bc54a36985661b729756277967e01d8d52e9b9
 elif [[ $# == 2 && $2 == --popiii ]]; then adaptive=1; popiii=1; source_revision=$revision
@@ -53,6 +55,13 @@ if ((trace12)); then
         git -C "$repo" show "$revision:provenance/tools/$name" > "$name"
     done
     python3 -IB g434_trace12.py
+    if ((stencil12)); then
+        git -C "$repo" show "$revision:provenance/tools/g434_stencil12.py" > g434_stencil12.py
+        git -C "$repo" show "$revision:provenance/results/g434_trace_audit_1759093/cells.csv" > cells.csv
+        python3 -IB g434_stencil12.py
+        sha256sum g434_stencil12.py cells.csv >> physics_sources.sha256
+        echo stencil12=1 >> revisions.txt
+    fi
     git -C source diff > trace12.patch
     sha256sum g434_trace12.py g434_trace12.inc trace12.patch >> physics_sources.sha256
     echo trace12=1 >> revisions.txt
@@ -114,6 +123,9 @@ done
 cp source/bin/ramses_final3d .
 test -x ramses_final3d
 if ((trace12)); then grep -aFq RAR_TRACE12_V1 ramses_final3d; fi
+if ((stencil12)); then
+    for name in entry stencil faces;do grep -aFq "RAR_SITE12_$name" ramses_final3d; done
+fi
 if ((popiii)); then
     grep -aFq RAR_POPIII_V1 ramses_final3d
 fi
