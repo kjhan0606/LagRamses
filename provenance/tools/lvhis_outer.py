@@ -11,7 +11,7 @@ from astropy.wcs import WCS
 # LVHIS Table 6, east of north
 PA = {30:139,31:167,66:25,75:79}
 
-def main(folder):
+def main(folder, audit=None):
     inputs = read('provenance/results/lvhis_1759922/screen.csv')
     selected = {int(v['id']):v for v in read('provenance/results/lvhis_beams_1760971/resolution.csv')
                 if int(v['wide_count'])}
@@ -55,6 +55,8 @@ def main(folder):
             rings.append(dict(id=num,origin='LVHIS',arcsec=rad,inside=b.sum(),pairs=m.sum(),
                               mask=''.join(map(str,m.astype(int)))))
         wider = triples(r,common,step,outer)
+        if audit is not None:
+            audit(num,path,im,h,w,orig,r,i,j,step,wider)
         summary.append(dict(id=num,name=row['name'],offset=round(offset,3),pa=PA[num],
                             spacing=step,possible=pre['wide_count'],complete=len(wider),
                             mids=' '.join(map(str,wider))))
