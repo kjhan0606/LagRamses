@@ -5,7 +5,9 @@ import numpy as np
 from ddo47_bounds import read, write_table, M_PER_KPC, G, DARK_FRACTION
 from ngc2403_external_halo import halo_structure, nfw_f, halo_parameters
 
-base,out = map(Path,sys.argv[1:])
+base,out = map(Path,sys.argv[1:3])
+wide = sys.argv[3:] == ["wide"]
+assert wide or len(sys.argv)==3
 out.mkdir()
 data = [d for i in range(6) for d in read(base/f'ddo47_outer_1756508_{i}/products/rings.csv')]
 stars = read(base/'ddo47_outer_1756508_0/products/summary.csv')
@@ -26,6 +28,8 @@ def solve(key, size):
     m0 = halo_parameters(ms,0.,0.)[0]
     dm,dc = np.meshgrid(np.linspace(-.2,.2,size),np.linspace(-.1,.1,size))
     dm,dc = dm.ravel(),dc.ravel()
+    if wide:
+        dm,dc = 3*dm,2*dc
     mass = m0*10**dm
     radius,c = halo_structure(mass,dc)
     h = G*DARK_FRACTION*mass[:,None]*nfw_f(r*(c/radius)[:,None])/nfw_f(c)[:,None]/r
@@ -74,9 +78,13 @@ def solve(key, size):
 for ref in read(base/'ddo47_separate_1756563/products/summary.csv'):
     if ref['window']=='outer':
         key = {k:ref[k] for k in ('inc','cells','ml')}
+        if wide:
+            if key["cells"]=="512":
+                solve(key,161)
+            continue
         solve(key,41)
         if key['cells']=='512':
             solve(key,81)
-assert len(results)==90 and len(rings)==1260
+assert len(results)==(18 if wide else 90) and len(rings)==14*len(results)
 write_table(out/'summary.csv',results)
 write_table(out/'rings.csv',rings)
