@@ -1,0 +1,3 @@
+positive and within half pixel diagonal [64 64 64 64 64 64]
+complete opposing directions [np.int64(32), np.int64(32)]
+exact replay of 48 histories
