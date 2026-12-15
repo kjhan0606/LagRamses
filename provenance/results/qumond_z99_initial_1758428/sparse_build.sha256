@@ -1,0 +1,3 @@
+d5c1acef7da74e62a966f0cb04c28252c9d1cb53ccffc1735e33fc13ff4cfaed  source/fortran/cmbmain.f90
+10def6f780ab7b43b103d3d9c67753965a4b7e52eadb236c888cb0c66d61bfc3  source/fortran/equations.f90
+28660ed26cec986c4fff6dc7713b1813570e88e9ac7e0314fb712ff37a5ad05d  source/camb/camblib.so
