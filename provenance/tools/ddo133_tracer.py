@@ -17,12 +17,20 @@ def evolve(a,n,mono,F,halo,profile,amp,blocks=3,relative_face=False):
     dp=2*np.pi/n
     phi=dp*np.arange(n)
     x=np.log(r/(132*KPC))
-    b,c=profile
-    rho=np.exp(-.5*b*x*x-c*x)
+    if callable(profile):
+        rho,slope=profile(a[:,None])
+        assert rho.shape==slope.shape==r.shape and np.all(rho>0)
+    else:
+        b,c=profile
+        rho=np.exp(-.5*b*x*x-c*x)
+        slope=b*x+c
     # halo stores squared speed. Both equilibrium and density perturbations
     # feel the same inward acceleration in the prescribed external potential.
     inward=mono[:,None]+halo[:,None]/r
-    V=np.sqrt(inward*r-CS**2*(b*x+c))
+    speed2=inward*r-CS**2*slope
+    if not np.all(speed2>0):
+        raise ValueError(f"No rotating equilibrium at {a[np.argmin(speed2)]} arcsec")
+    V=np.sqrt(speed2)
     drag=.5*V/r
     force=amp*sum(np.real(f[...,None]*np.exp(1j*m*phi)) for m,f in F.items())
     eq=np.stack((rho,0*rho,rho*r*V))
