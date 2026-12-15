@@ -38,7 +38,7 @@ for n in 5;do
     checkdir "$base/ddo133_mass_1753409_$n" DDO133_MASS_COMPLETE e64beb7c31953de121d08bc3b3528dce2856a0fc
 done
 checkdir "$base/ddo133_faces_1754164" DDO133_FACES_COMPLETE 155388baf93237803dbec10967cd20f7542b891c
-checkdir "$base/ddo133_hiwalls_1754207" DDO133_HIWALLS_COMPLETE 8f057a38a716eb6b2d18b0b3b6051fc1fca3e977
+checkdir "$base/ddo133_hiwalls_1754218" DDO133_HIWALLS_COMPLETE 471d37feb5f3c70fbec99d5a51decc47badbf6d6
 sha256sum provenance/results/ddo133_tracer_1754110/products/rings.csv provenance/results/ddo133_support_1754018/products/selected.csv provenance/results/ddo133_gradient_1754035/products/*.csv provenance/results/ddo133_domain_1754053/products/diagnostics.csv >> parents.sha256
 sha256sum -c --status parents.sha256
 mkdir products

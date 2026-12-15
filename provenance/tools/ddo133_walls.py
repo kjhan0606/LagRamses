@@ -13,7 +13,7 @@ if len(sys.argv)==4:
     from ddo133_hiwalls import smooth
     width=float(sys.argv[3])
     assert width in (11.,16.5)
-    path=base/"ddo133_hiwalls_1754207/products"
+    path=base/"ddo133_hiwalls_1754218/products"
     measured=read(path/"density.csv")
     radii,density=[np.array([float(r[k]) for r in measured]) for k in ("arcsec","msun_kpc2")]
     np.testing.assert_array_equal(radii,np.arange(44.,232.,11.))
