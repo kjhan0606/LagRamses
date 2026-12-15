@@ -859,6 +859,14 @@ check_grafic_zoom_reader: test_grafic_zoom_reader
 	python3 ../tests/check_grafic_zoom_reader.py ./test_grafic_zoom_reader
 	python3 ../tests/check_grafic_zoom_particles.py ./test_grafic_zoom_reader
 
+test_sonic_slope.o: ../tests/test_sonic_slope.f90 umuscl.kjhan.o
+	$(F90) $(FFLAGS) -c $< -o $@
+test_sonic_slope: $(MODOBJ) $(AMRLIB) $(CUDA_OBJS) test_sonic_slope.o
+	$(F90) $^ -o $@ $(LIBS)
+.PHONY: check_sonic_slope
+check_sonic_slope: test_sonic_slope
+	./test_sonic_slope
+
 test_qumond_fixed_epoch.o: ../tests/test_qumond_fixed_epoch.f90 qumond_composite_runtime.o
 	$(F90) $(FFLAGS) -c $< -o $@
 test_qumond_fixed_epoch: $(MODOBJ) $(AMRLIB) $(CUDA_OBJS) test_qumond_fixed_epoch.o

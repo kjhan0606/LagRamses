@@ -1,0 +1,71 @@
+--- a/patch/lagRamses/amr_step.jaehyun.f90
++++ b/patch/lagRamses/amr_step.jaehyun.f90
+@@ -326,2 +326,6 @@
+   if(ilevel==levelmin)call diag_rar_global_inventory('paired_begin')
++  if(ilevel==levelmin)then
++     call sonic_budget(levelmin,0,uold)
++     call sonic_budget(nlevelmax,0,uold)
++  endif
+   if(ilevel==levelmin)then
+@@ -953,4 +957,5 @@
+                                call timer('hydro - set unew','start')
+   if(hydro)call set_unew(ilevel)
++  call sonic_budget(ilevel,1,unew)
+ 
+ #ifdef RT
+@@ -1100,3 +1105,5 @@
+                                call timer('hydro - set uold','start')
++     call sonic_budget(ilevel,2,unew)
+      call set_uold(ilevel)
++     call sonic_budget(ilevel,3,uold)
+      if(star.and.ilevel==levelmin.and..not.qh_stellar_sources)call diag_rar_global_inventory('after_stellar_transport')
+@@ -1108,2 +1115,3 @@
+      if(poisson.and..not.qh_publish)call synchro_hydro_fine(ilevel,+0.5*dtnew(ilevel))
++     call sonic_budget(ilevel,4,uold)
+      call diag_check_eint('godunov+sync',ilevel)
+@@ -1450,3 +1458,45 @@
+ 999 format(' Entering amr_step',i1,' for level',i2, '  for a levelmin ',i3)
+ 
++contains
++  subroutine sonic_budget(lev,stage,conserved)
++    use ieee_arithmetic, only: ieee_is_finite
++    integer,intent(in)::lev,stage
++    real(dp),intent(in)::conserved(:,:)
++    integer :: ig,g,j,id,n,axis,xyz(3),key,unit
++    real(dp) :: cell(5),therm,volume,totals(7),minp,maxp
++    logical :: emit
++    emit=stage==0.and.(nstep_coarse==0.or.nstep_coarse==nstepmax)
++    if(emit)then
++       if(lev==levelmin.and.nstep_coarse==0)then
++          open(newunit=unit,file='entropy.bin',form='unformatted',access='stream',action='write',status='new')
++       else
++          open(newunit=unit,file='entropy.bin',form='unformatted',access='stream',action='write',status='old',position='append')
++       endif
++    endif
++    n=0
++    volume=0.5d0**(3*lev)
++    totals=0d0;minp=huge(1d0);maxp=-huge(1d0)
++    do ig=1,active(lev)%ngrid
++       g=active(lev)%igrid(ig)
++       do j=1,8
++          id=ICELL_OF(g,j)
++          if(son(id)/=0)cycle
++          cell=conserved(id,1:5)
++          if(.not.all(ieee_is_finite(cell)).or.cell(1)<=0d0)error stop 'invalid budget state'
++          therm=cell(5)-0.5d0*sum(cell(2:4)**2)/cell(1)
++          minp=min(minp,therm);maxp=max(maxp,therm)
++          totals=totals+[cell,therm,cell(1)*sum(abs(cell(2:4)/cell(1)))]
++          n=n+1
++          if(emit)then
++             do axis=1,3
++                xyz(axis)=nint(xg(g,axis)*2**lev)-1+ibits(j-1,axis-1,1)
++             enddo
++             key=xyz(1)+2**lev*(xyz(2)+2**lev*xyz(3))
++             write(unit)real(nstep_coarse,dp),real(lev,dp),real(key,dp),cell(1),therm
++          endif
++       enddo
++    enddo
++    if(emit)close(unit)
++    write(*,'(a,4(1x,i0),9(1x,es25.16e3))')'RAR_SONIC_BUDGET',nstep_coarse,lev,stage,n,volume*totals,minp,maxp
++  end subroutine
+ end subroutine amr_step

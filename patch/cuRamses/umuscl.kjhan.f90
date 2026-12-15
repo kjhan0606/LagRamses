@@ -1802,7 +1802,7 @@ subroutine uslope(q,dq,dx,dt,ngrid)
 #endif
 
 #if NDIM==3
-  if(slope_type==1)then  ! minmod
+  if(slope_type==1.or.slope_type==9)then  ! minmod
      do n = 1, nvar
         do k = klo, khi
            do j = jlo, jhi
@@ -1847,6 +1847,38 @@ subroutine uslope(q,dq,dx,dt,ngrid)
            end do
         end do
      end do
+     ! Type 9 keeps the scalar minmod slopes. Limit the velocity change
+     ! across a cell by the local sound speed, using the Frobenius norm
+     ! of all three velocity slopes. The centre velocity is not a trigger.
+     ! Both grid stencils reconstruct the same state on a shared face.
+     if(slope_type==9)then
+        block
+          use ieee_arithmetic, only: ieee_is_finite
+          real(dp)::dv2,cs2,alpha
+          integer::hit,stat
+          character(len=8)::report
+          hit=0
+          do k=klo,khi
+             do j=jlo,jhi
+                do i=ilo,ihi
+                   do l=1,ngrid
+                      if(q(l,i,j,k,1)<=0d0)error stop 'sound speed limiter: invalid density'
+                      cs2=gamma*q(l,i,j,k,5)/q(l,i,j,k,1)
+                      dv2=sum(dq(l,i,j,k,2:4,1:3)**2)
+                      if(.not.ieee_is_finite(cs2).or.cs2<=0d0.or..not.ieee_is_finite(dv2)) &
+                           error stop 'sound speed limiter: invalid primitive state'
+                      if(dv2<=cs2)cycle
+                      alpha=sqrt(cs2/dv2)
+                      dq(l,i,j,k,2:4,1:3)=alpha*dq(l,i,j,k,2:4,1:3)
+                      if(min(i,j,k)>=1.and.max(i,j,k)<=2)hit=hit+1
+                   end do
+                end do
+             end do
+          end do
+          call get_environment_variable('RAR_SLOPE_COUNTS',report,status=stat)
+          if(stat==0.and.trim(report)=='1')write(*,'(a,2(1x,i0))') 'RAR_SONIC_SLOPE_V1',hit,8*ngrid
+        end block
+     endif
   else if(slope_type==2)then ! moncen
      do n = 1, nvar
         do k = klo, khi

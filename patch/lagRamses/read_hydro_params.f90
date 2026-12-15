@@ -341,6 +341,17 @@ subroutine read_hydro_params(nml_ok)
   if(aton)call read_radiation_params(1)
 #endif
 
+  if(slope_type==9)then
+     ! Only the CPU ideal gas MUSCL predictor implements this choice.
+     if(ndim/=3.or.nener/=0.or.mhd_enabled.or.gpu_hydro.or.use_sgs.or.dust_relative_motion.or. &
+          scheme/='muscl'.or.riemann/='llf'.or.pressure_fix.or.isothermal)then
+        if(myid==1)write(*,*)'slope_type=9 requires 3D CPU MUSCL LLF ideal gas without pressure fix'
+        nml_ok=.false.
+     else
+        if(myid==1)write(*,*)'MUSCL: minmod with sound speed velocity slope limit'
+     end if
+  end if
+
   select case(scheme)
   case('muscl','plmde')
   case('weno3')
