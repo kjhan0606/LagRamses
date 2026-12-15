@@ -98,6 +98,13 @@ def summarize(root):
     q,n = states["qumond"],states["newtonian"]
     result["initial_gas_pair"] = initial_gas_pair(root/"qumond",q[0],n[0])
     np.testing.assert_array_equal(result["qumond"]["gas_step"]["a"],result["newtonian"]["gas_step"]["a"])
+    from paired_composite import audit as check_fields
+    from check_qumond_cosmo_step import read_epoch
+    for branch in ("newtonian","qumond"):
+        files = sorted((root/branch/"run").glob("composite_epoch_*_leaf.tsv"))
+        result[branch]["composite_fields"] = [
+            check_fields(rows,*read_epoch(path)[2][:2])
+            for path,rows in zip(files,states[branch],strict=True)]
     from paired_initial_force import compare
     epoch = result["lcdm"]["records"][0]["a"]
     np.testing.assert_allclose(epoch,result["qumond"]["gas_step"]["a"][0],rtol=1.e-12,atol=0)

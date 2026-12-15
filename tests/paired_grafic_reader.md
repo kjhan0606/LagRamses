@@ -224,3 +224,25 @@ relative tolerance 2e-12. Check 4032 coarse leaves and 512 fine leaves
 separately. A shared axis exchange preserves integrated mass and equality
 between the two runs while failing this spatial test. This check does
 not constrain subsequent density evolution or the distinct LCDM source.
+
+### Composite gas fields on both sides of the refinement interface
+
+At both epochs the paired runner reconstructs periodic neighbours from
+the leaf positions on a 32³ ownership map. It groups adjacent unit tiles
+by the cells sharing them, independently of native face numbering.
+For zero external field, paired_composite.py reconstructs the least-squares
+slopes, transverse corrections at split faces, nonlinear phantom flux,
+both Poisson equations and the acceleration from the final potential.
+The global volume-weighted relative L2 limits are 1.1e-9 for the two
+Poisson residuals (solver target 1e-9 with 10 percent reconstruction
+margin) and 1e-11 for phantom density and force. The Newtonian control
+requires zero phantom density and omits its undefined relative error.
+
+The 384 mixed subfaces touch 96 coarse and 296 fine cells. Each side
+and each remaining interior has a separate report in code units, including
+signed phantom mass and absolute RMS residuals. These interface groups
+differ from the wider force-stencil boundary used for native LCDM.
+An exact periodic triangular potential checks normal and tangential
+linear fields across split faces. Its density lies away from the interface.
+This tests discrete consistency. Curved-field truncation errors and
+continuum convergence require actual resolution comparisons.

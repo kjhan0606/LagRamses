@@ -66,7 +66,7 @@ printf '%s\n' 'purpose=first adiabatic step at z=49 on fixed levels 4/5, no stel
 cat output_policy.txt effective_namelist_paths.txt
 sha256sum job.sbatch revision.txt reader_path.txt paired_inputs.sha256 output_policy.txt effective_namelist_paths.txt \
     compiler.txt modules.txt build_options.txt make.log "$exe" source/patch/lagRamses/amr_step.jaehyun.f90 \
-    "$tools"/paired_{first_step.py,base_source.py,initial_force.py,response.py,step_inventory.py,step_inventory.patch} source/tests/check_qumond_cosmo_step.py \
+    "$tools"/paired_{first_step.py,composite.py,base_source.py,initial_force.py,response.py,step_inventory.py,step_inventory.patch} source/tests/check_qumond_cosmo_step.py \
     {lcdm,newtonian,qumond}/run/effective.nml > inputs.sha256
 for key in ${!RAR_@}; do unset "$key"; done
 export RAR_GLOBAL_INVENTORY=1 RAR_AMR_MAP_DIAGNOSTICS=1 RAR_IC_DENSITY_DIAGNOSTICS=1
