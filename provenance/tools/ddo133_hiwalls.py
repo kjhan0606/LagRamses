@@ -69,7 +69,6 @@ def main(base,images,out):
                         v2=mono*a*KPC+h[ix,di]-CS**2*slope[:,0]
                         for z,d,p,s in zip(a,rho[:,0],slope[:,0],v2):
                             profiles.append(dict(width=width,law=law,arcsec=z,relative=d,slope=p,v2=s))
-                        write_csv(out/"profiles.csv",profiles)
                     for amp in (0.,1.):
                         for v,stats in evolve(a,128,mono,F,h[ix,di],fit,amp,12,True):
                             audit.append(dict(width=width,pad=pad,law=law,amp=amp,**stats))
@@ -91,6 +90,8 @@ def main(base,images,out):
                 for ring,x in zip(RINGS,y):
                     rows.append(dict(myr=t,pad=pad,width=w,ring=ring,real=x.real,imag=x.imag))
     assert len(audit)==288 and len(summary)==108
+    assert len(profiles)==588
+    write_csv(out/"profiles.csv",profiles)
     for name,table in (("audit",audit),("rings",rows),("changes",summary)):
         write_csv(out/(name+".csv"),table)
 
