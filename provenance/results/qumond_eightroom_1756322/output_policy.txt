@@ -1,0 +1,2 @@
+One fixed hierarchy L3-L8, 16 steps, z49, noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1000000000. Zero dumps/backups and dump bytes. free_bytes=192252148187136
+/gpfs/kjhan/RAR_QUMOND/runs/qumond_l8_room_from_1756109/l8/seed/effective.nml
