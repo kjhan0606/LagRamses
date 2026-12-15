@@ -10,6 +10,24 @@ with open("symmetry.csv") as f:
     s=list(csv.DictReader(f))
 with open("rings.csv") as f:
     p=list(csv.DictReader(f))
+if s and "nphi" in s[0]:
+    if len(s)!=36 or len(p)!=432:
+        raise ValueError("Incomplete nested grid")
+    for count in (64,2048,4096):
+        rows=[row for row in s if int(row["nphi"])==count]
+        pairs={(row["n"],row["map"],row["order"]):float(row["Q_E"]) for row in rows}
+        if len(pairs)!=12:
+            raise ValueError("Missing angular pair")
+        if count==4096:
+            fine=pairs
+        elif count==2048:
+            medium=pairs
+        else:
+            sparse=pairs
+    for group in (sparse,medium):
+        print("Max change to 4096",max(abs(group[tag]-v) for tag,v in fine.items()))
+    s=[row for row in s if row["nphi"]=="4096"]
+    p=[row for row in p if row["nphi"]=="4096"]
 if len(s)!=12 or len(p)!=144:
     raise ValueError("Incomplete grid")
 fig,axes=plt.subplots(2,2,figsize=(8,6),sharey="row",gridspec_kw={"wspace":0,"hspace":.28})
