@@ -1,0 +1,2 @@
+Read DDO 154 archived columns and kinematics only. No field solve, snapshots, or backups.
+free_bytes=193641083568128

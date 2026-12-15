@@ -1,0 +1,11 @@
+Checked {'height_kpc': 0.2, 'box_kpc': 64, 'mesh': 256} 42 profiles
+Checked {'height_kpc': 0.2, 'box_kpc': 64, 'mesh': 512} 42 profiles
+Checked {'height_kpc': 0.2, 'box_kpc': 64, 'mesh': 1024} 42 profiles
+Checked {'height_kpc': 0.2, 'box_kpc': 128, 'mesh': 1024} 42 profiles
+Checked {'height_kpc': 0.65, 'box_kpc': 64, 'mesh': 256} 42 profiles
+Checked {'height_kpc': 0.65, 'box_kpc': 64, 'mesh': 512} 42 profiles
+Checked {'height_kpc': 0.65, 'box_kpc': 64, 'mesh': 1024} 42 profiles
+Checked {'height_kpc': 0.65, 'box_kpc': 128, 'mesh': 1024} 42 profiles
+max_variance_gap 9.96019266147341e-07
+max_residual_v2 1.42168950389987e-07
+max_excess_v2 2.0421555291250115e-07
