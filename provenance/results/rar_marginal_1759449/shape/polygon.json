@@ -1,0 +1,932 @@
+{
+  "vertices": [
+    [
+      -0.19194559923916055,
+      0.18626469671200185
+    ],
+    [
+      -0.09984359282541444,
+      0.11327558350851819
+    ],
+    [
+      0.07357583666688994,
+      0.11327558350851819
+    ],
+    [
+      0.12394670942353825,
+      0.1815158077532013
+    ],
+    [
+      0.03184470300979214,
+      0.254504920956685
+    ],
+    [
+      -0.14157472648251224,
+      0.254504920956685
+    ]
+  ],
+  "nominal": [
+    [
+      -0.04378255566149658,
+      0.2919589488454528
+    ],
+    [
+      0.010130131102453532,
+      0.14665900184186076
+    ],
+    [
+      -0.03259950106387022,
+      0.18408286551373587
+    ],
+    [
+      0.030701758717365468,
+      0.1768497113151004
+    ]
+  ],
+  "positions": [
+    {
+      "model": "qumond",
+      "weighting": "natural",
+      "mesh": 256,
+      "region": "positive_major_axis",
+      "ds": 0.0,
+      "dc": 0.0,
+      "xy": [
+        -0.1260634630737214,
+        0.2658116621307416
+      ],
+      "inside": false
+    },
+    {
+      "model": "qumond",
+      "weighting": "natural",
+      "mesh": 256,
+      "region": "negative_major_axis",
+      "ds": 0.0,
+      "dc": 0.0,
+      "xy": [
+        0.060713241490156555,
+        0.26515128946875177
+      ],
+      "inside": false
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "natural",
+      "mesh": 256,
+      "region": "positive_major_axis",
+      "ds": 0.0,
+      "dc": 0.0,
+      "xy": [
+        -0.0030002963013928685,
+        0.142757218514439
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "natural",
+      "mesh": 256,
+      "region": "negative_major_axis",
+      "ds": 0.0,
+      "dc": 0.0,
+      "xy": [
+        0.028560621754640803,
+        0.14186042851687208
+      ],
+      "inside": true
+    },
+    {
+      "model": "qumond",
+      "weighting": "natural",
+      "mesh": 128,
+      "region": "full_ring",
+      "ds": 0.0,
+      "dc": 0.0,
+      "xy": [
+        -0.03775415131915372,
+        0.2953619221879342
+      ],
+      "inside": false
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "natural",
+      "mesh": 128,
+      "region": "full_ring",
+      "ds": -0.15,
+      "dc": -0.11,
+      "xy": [
+        0.007902863354429357,
+        0.16665577420860234
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "natural",
+      "mesh": 128,
+      "region": "full_ring",
+      "ds": -0.15,
+      "dc": 0.0,
+      "xy": [
+        0.011083054501139777,
+        0.14972313243338276
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "natural",
+      "mesh": 128,
+      "region": "full_ring",
+      "ds": -0.15,
+      "dc": 0.11,
+      "xy": [
+        0.013868462778046098,
+        0.13062299515756481
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "natural",
+      "mesh": 128,
+      "region": "full_ring",
+      "ds": 0.0,
+      "dc": -0.11,
+      "xy": [
+        0.0079040930466725,
+        0.16364878225035873
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "natural",
+      "mesh": 128,
+      "region": "full_ring",
+      "ds": 0.0,
+      "dc": 0.0,
+      "xy": [
+        0.011060773380008548,
+        0.14618525589099862
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "natural",
+      "mesh": 128,
+      "region": "full_ring",
+      "ds": 0.0,
+      "dc": 0.11,
+      "xy": [
+        0.013784249515617741,
+        0.126593706492367
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "natural",
+      "mesh": 128,
+      "region": "full_ring",
+      "ds": 0.15,
+      "dc": -0.11,
+      "xy": [
+        0.007855028381262397,
+        0.16061825251244066
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "natural",
+      "mesh": 128,
+      "region": "full_ring",
+      "ds": 0.15,
+      "dc": 0.0,
+      "xy": [
+        0.010976239848229596,
+        0.1426372431956815
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "natural",
+      "mesh": 128,
+      "region": "full_ring",
+      "ds": 0.15,
+      "dc": 0.11,
+      "xy": [
+        0.013626691036801475,
+        0.12257565549883975
+      ],
+      "inside": true
+    },
+    {
+      "model": "qumond",
+      "weighting": "natural",
+      "mesh": 256,
+      "region": "full_ring",
+      "ds": 0.0,
+      "dc": 0.0,
+      "xy": [
+        -0.04378255566149658,
+        0.2919589488454528
+      ],
+      "inside": false
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "natural",
+      "mesh": 256,
+      "region": "full_ring",
+      "ds": -0.15,
+      "dc": -0.11,
+      "xy": [
+        0.006835822308566275,
+        0.1671345504924302
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "natural",
+      "mesh": 256,
+      "region": "full_ring",
+      "ds": -0.15,
+      "dc": 0.0,
+      "xy": [
+        0.010200503491611723,
+        0.15016310247060916
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "natural",
+      "mesh": 256,
+      "region": "full_ring",
+      "ds": -0.15,
+      "dc": 0.11,
+      "xy": [
+        0.013136840523684246,
+        0.13102601993586305
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "natural",
+      "mesh": 256,
+      "region": "full_ring",
+      "ds": 0.0,
+      "dc": -0.11,
+      "xy": [
+        0.006785509856258809,
+        0.16416141500616055
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "natural",
+      "mesh": 256,
+      "region": "full_ring",
+      "ds": 0.0,
+      "dc": 0.0,
+      "xy": [
+        0.010130131102453532,
+        0.14665900184186076
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "natural",
+      "mesh": 256,
+      "region": "full_ring",
+      "ds": 0.0,
+      "dc": 0.11,
+      "xy": [
+        0.013007894404724052,
+        0.12702997604427235
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "natural",
+      "mesh": 256,
+      "region": "full_ring",
+      "ds": 0.15,
+      "dc": -0.11,
+      "xy": [
+        0.006681916070717442,
+        0.16116713955800943
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "natural",
+      "mesh": 256,
+      "region": "full_ring",
+      "ds": 0.15,
+      "dc": 0.0,
+      "xy": [
+        0.009994350665693208,
+        0.1431473573047748
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "natural",
+      "mesh": 256,
+      "region": "full_ring",
+      "ds": 0.15,
+      "dc": 0.11,
+      "xy": [
+        0.012802345080686006,
+        0.1230479068492778
+      ],
+      "inside": true
+    },
+    {
+      "model": "qumond",
+      "weighting": "natural",
+      "mesh": 512,
+      "region": "full_ring",
+      "ds": 0.0,
+      "dc": 0.0,
+      "xy": [
+        -0.048102869576604146,
+        0.29229430594686634
+      ],
+      "inside": false
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "natural",
+      "mesh": 512,
+      "region": "full_ring",
+      "ds": -0.15,
+      "dc": -0.11,
+      "xy": [
+        0.00619941942249147,
+        0.16711214836892574
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "natural",
+      "mesh": 512,
+      "region": "full_ring",
+      "ds": -0.15,
+      "dc": 0.0,
+      "xy": [
+        0.00968946367127721,
+        0.15015106469617212
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "natural",
+      "mesh": 512,
+      "region": "full_ring",
+      "ds": -0.15,
+      "dc": 0.11,
+      "xy": [
+        0.012726500856851786,
+        0.1310216941347866
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "natural",
+      "mesh": 512,
+      "region": "full_ring",
+      "ds": 0.0,
+      "dc": -0.11,
+      "xy": [
+        0.006120423141189324,
+        0.16413938994821042
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "natural",
+      "mesh": 512,
+      "region": "full_ring",
+      "ds": 0.0,
+      "dc": 0.0,
+      "xy": [
+        0.009593317955308489,
+        0.1466476551287148
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "natural",
+      "mesh": 512,
+      "region": "full_ring",
+      "ds": 0.0,
+      "dc": 0.11,
+      "xy": [
+        0.012574440069108128,
+        0.12702657910979132
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "natural",
+      "mesh": 512,
+      "region": "full_ring",
+      "ds": 0.15,
+      "dc": -0.11,
+      "xy": [
+        0.00598648305212901,
+        0.1611455661361776
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "natural",
+      "mesh": 512,
+      "region": "full_ring",
+      "ds": 0.15,
+      "dc": 0.0,
+      "xy": [
+        0.009430074203859995,
+        0.14313679251829892
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "natural",
+      "mesh": 512,
+      "region": "full_ring",
+      "ds": 0.15,
+      "dc": 0.11,
+      "xy": [
+        0.01234409404857395,
+        0.12304554463212813
+      ],
+      "inside": true
+    },
+    {
+      "model": "qumond",
+      "weighting": "robust",
+      "mesh": 256,
+      "region": "positive_major_axis",
+      "ds": 0.0,
+      "dc": 0.0,
+      "xy": [
+        -0.13382394375507722,
+        0.2753522489479048
+      ],
+      "inside": false
+    },
+    {
+      "model": "qumond",
+      "weighting": "robust",
+      "mesh": 256,
+      "region": "negative_major_axis",
+      "ds": 0.0,
+      "dc": 0.0,
+      "xy": [
+        0.07326328085129674,
+        0.2679883384705877
+      ],
+      "inside": false
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "robust",
+      "mesh": 256,
+      "region": "positive_major_axis",
+      "ds": 0.0,
+      "dc": 0.0,
+      "xy": [
+        -0.005321103523438175,
+        0.14499349145736984
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "robust",
+      "mesh": 256,
+      "region": "negative_major_axis",
+      "ds": 0.0,
+      "dc": 0.0,
+      "xy": [
+        0.03197297594459769,
+        0.14242487216445743
+      ],
+      "inside": true
+    },
+    {
+      "model": "qumond",
+      "weighting": "robust",
+      "mesh": 128,
+      "region": "full_ring",
+      "ds": 0.0,
+      "dc": 0.0,
+      "xy": [
+        -0.030788602008736454,
+        0.2906553455480294
+      ],
+      "inside": false
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "robust",
+      "mesh": 128,
+      "region": "full_ring",
+      "ds": -0.15,
+      "dc": -0.11,
+      "xy": [
+        0.00891387314266412,
+        0.16706035265451802
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "robust",
+      "mesh": 128,
+      "region": "full_ring",
+      "ds": -0.15,
+      "dc": 0.0,
+      "xy": [
+        0.011864676219937031,
+        0.15013343713624128
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "robust",
+      "mesh": 128,
+      "region": "full_ring",
+      "ds": -0.15,
+      "dc": 0.11,
+      "xy": [
+        0.014468777795846766,
+        0.13102905867186987
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "robust",
+      "mesh": 128,
+      "region": "full_ring",
+      "ds": 0.0,
+      "dc": -0.11,
+      "xy": [
+        0.008957875266810245,
+        0.1640908040106186
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "robust",
+      "mesh": 128,
+      "region": "full_ring",
+      "ds": 0.0,
+      "dc": 0.0,
+      "xy": [
+        0.011878601281724244,
+        0.1466343340012044
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "robust",
+      "mesh": 128,
+      "region": "full_ring",
+      "ds": 0.0,
+      "dc": 0.11,
+      "xy": [
+        0.014414981249542436,
+        0.12703905583877062
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "robust",
+      "mesh": 128,
+      "region": "full_ring",
+      "ds": 0.15,
+      "dc": -0.11,
+      "xy": [
+        0.008954189780163713,
+        0.16110058355298085
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "robust",
+      "mesh": 128,
+      "region": "full_ring",
+      "ds": 0.15,
+      "dc": 0.0,
+      "xy": [
+        0.011832756451481963,
+        0.1431282394373441
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "robust",
+      "mesh": 128,
+      "region": "full_ring",
+      "ds": 0.15,
+      "dc": 0.11,
+      "xy": [
+        0.014290144019028617,
+        0.12306365598291347
+      ],
+      "inside": true
+    },
+    {
+      "model": "qumond",
+      "weighting": "robust",
+      "mesh": 256,
+      "region": "full_ring",
+      "ds": 0.0,
+      "dc": 0.0,
+      "xy": [
+        -0.035276955117413245,
+        0.29042898066464007
+      ],
+      "inside": false
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "robust",
+      "mesh": 256,
+      "region": "full_ring",
+      "ds": -0.15,
+      "dc": -0.11,
+      "xy": [
+        0.007920699272818688,
+        0.16672350442028128
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "robust",
+      "mesh": 256,
+      "region": "full_ring",
+      "ds": -0.15,
+      "dc": 0.0,
+      "xy": [
+        0.01106401888290831,
+        0.1499286207910342
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "robust",
+      "mesh": 256,
+      "region": "full_ring",
+      "ds": -0.15,
+      "dc": 0.11,
+      "xy": [
+        0.013823329878743351,
+        0.13092380614309174
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "robust",
+      "mesh": 256,
+      "region": "full_ring",
+      "ds": 0.0,
+      "dc": -0.11,
+      "xy": [
+        0.00792215325901724,
+        0.16375436520695308
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "robust",
+      "mesh": 256,
+      "region": "full_ring",
+      "ds": 0.0,
+      "dc": 0.0,
+      "xy": [
+        0.011039250599979233,
+        0.1464337480318485
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "robust",
+      "mesh": 256,
+      "region": "full_ring",
+      "ds": 0.0,
+      "dc": 0.11,
+      "xy": [
+        0.01373439064568327,
+        0.1269410035908789
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "robust",
+      "mesh": 256,
+      "region": "full_ring",
+      "ds": 0.15,
+      "dc": -0.11,
+      "xy": [
+        0.007873682958400074,
+        0.16076516927537665
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "robust",
+      "mesh": 256,
+      "region": "full_ring",
+      "ds": 0.15,
+      "dc": 0.0,
+      "xy": [
+        0.010952372344398498,
+        0.14293267052675596
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "robust",
+      "mesh": 256,
+      "region": "full_ring",
+      "ds": 0.15,
+      "dc": 0.11,
+      "xy": [
+        0.013572019569416671,
+        0.12297375434710167
+      ],
+      "inside": true
+    },
+    {
+      "model": "qumond",
+      "weighting": "robust",
+      "mesh": 512,
+      "region": "full_ring",
+      "ds": 0.0,
+      "dc": 0.0,
+      "xy": [
+        -0.04946048929285585,
+        0.2879085928900924
+      ],
+      "inside": false
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "robust",
+      "mesh": 512,
+      "region": "full_ring",
+      "ds": -0.15,
+      "dc": -0.11,
+      "xy": [
+        0.006535606180155806,
+        0.16689311419389852
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "robust",
+      "mesh": 512,
+      "region": "full_ring",
+      "ds": -0.15,
+      "dc": 0.0,
+      "xy": [
+        0.009942660940975845,
+        0.15008012954344774
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "robust",
+      "mesh": 512,
+      "region": "full_ring",
+      "ds": -0.15,
+      "dc": 0.11,
+      "xy": [
+        0.012915207637309134,
+        0.1310591986834131
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "robust",
+      "mesh": 512,
+      "region": "full_ring",
+      "ds": 0.0,
+      "dc": -0.11,
+      "xy": [
+        0.006473733467218246,
+        0.16393482485611588
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "robust",
+      "mesh": 512,
+      "region": "full_ring",
+      "ds": 0.0,
+      "dc": 0.0,
+      "xy": [
+        0.009860352643120684,
+        0.14659594394490982
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "robust",
+      "mesh": 512,
+      "region": "full_ring",
+      "ds": 0.0,
+      "dc": 0.11,
+      "xy": [
+        0.012774125722504248,
+        0.12708680965353136
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "robust",
+      "mesh": 512,
+      "region": "full_ring",
+      "ds": 0.15,
+      "dc": -0.11,
+      "xy": [
+        0.006358277121796263,
+        0.16095720876757813
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "robust",
+      "mesh": 512,
+      "region": "full_ring",
+      "ds": 0.15,
+      "dc": 0.0,
+      "xy": [
+        0.009712169030671625,
+        0.14310634149075163
+      ],
+      "inside": true
+    },
+    {
+      "model": "nfw_plus_baryons",
+      "weighting": "robust",
+      "mesh": 512,
+      "region": "full_ring",
+      "ds": 0.15,
+      "dc": 0.11,
+      "xy": [
+        0.012555823473339167,
+        0.12313080438291135
+      ],
+      "inside": true
+    }
+  ]
+}

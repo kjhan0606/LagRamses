@@ -1,0 +1,589 @@
+{
+  "target": "DDO 52",
+  "primary_arcsec": [
+    36,
+    72,
+    108
+  ],
+  "primary_map": "natural",
+  "primary_halo": "nfw_plus_baryons",
+  "archive_sha256": "d4c456c65801f65742a6c5b2b377cbd7c05b30db1acca75523554d0b98ce2285",
+  "inclination_reference_deg": 55.1,
+  "analysis_revision": "9ac19c4bb6527dd474f2f7e3a759c6d014417084",
+  "binary_revision": "29b3889c3d95520f2a027f0f2f10bc41ee1ea1ac",
+  "inputs_sha256": {
+    "predicted_features.csv": "7872eb679d88fd44d83b80771d0aeaeeb31e7f53dbd7641dda1df2b143f68442",
+    "halo_sensitivity.csv": "be9e40f769dd905aebe07bb11975667a1865281528eb24864e7e0c69f2e58419",
+    "analysis_revision.txt": "79944420ec343465090bbe003d946a3fd07e052ec1f491b95ba4774b19d7b45d",
+    "binary_revision.txt": "f85e86f1440bd7764d5a1f6fda613875ae1f72462f1ada0c6a0813ff0582dbff",
+    "primary_azimuthal_sensitivity.csv": "4f6205644053ce0f72eb031a7135decfe2c289aa7a8aa76b40225c32ccdc61a0"
+  },
+  "cases": [
+    {
+      "weighting": "natural",
+      "halo_model": "nfw_plus_baryons",
+      "stellar_offset_dex": -0.15,
+      "concentration_offset_dex": -0.11,
+      "qumond_dex": -0.04378255566149569,
+      "halo_dex": 0.006835822308566719,
+      "gap_dex": 0.05061837797006241,
+      "equal_fractional_speed_error_at_midpoint": 0.014568109591177221,
+      "independent_inclination_half_range_at_midpoint_deg": 1.196327884362833
+    },
+    {
+      "weighting": "natural",
+      "halo_model": "dc14_plus_baryons",
+      "stellar_offset_dex": -0.15,
+      "concentration_offset_dex": -0.11,
+      "qumond_dex": -0.04378255566149569,
+      "halo_dex": 0.007733427247623048,
+      "gap_dex": 0.05151598290911874,
+      "equal_fractional_speed_error_at_midpoint": 0.014826405252408695,
+      "independent_inclination_half_range_at_midpoint_deg": 1.2175327012867065
+    },
+    {
+      "weighting": "natural",
+      "halo_model": "nfw_plus_baryons",
+      "stellar_offset_dex": -0.15,
+      "concentration_offset_dex": 0.0,
+      "qumond_dex": -0.04378255566149569,
+      "halo_dex": 0.010200503491612167,
+      "gap_dex": 0.05398305915310786,
+      "equal_fractional_speed_error_at_midpoint": 0.015536323190171026,
+      "independent_inclination_half_range_at_midpoint_deg": 1.27581177377537
+    },
+    {
+      "weighting": "natural",
+      "halo_model": "dc14_plus_baryons",
+      "stellar_offset_dex": -0.15,
+      "concentration_offset_dex": 0.0,
+      "qumond_dex": -0.04378255566149569,
+      "halo_dex": 0.02585604127914909,
+      "gap_dex": 0.06963859694064478,
+      "equal_fractional_speed_error_at_midpoint": 0.020040915688363064,
+      "independent_inclination_half_range_at_midpoint_deg": 1.6455393599862576
+    },
+    {
+      "weighting": "natural",
+      "halo_model": "nfw_plus_baryons",
+      "stellar_offset_dex": -0.15,
+      "concentration_offset_dex": 0.11,
+      "qumond_dex": -0.04378255566149569,
+      "halo_dex": 0.013136840523682913,
+      "gap_dex": 0.056919396185178606,
+      "equal_fractional_speed_error_at_midpoint": 0.01638125363040678,
+      "independent_inclination_half_range_at_midpoint_deg": 1.3451709344839826
+    },
+    {
+      "weighting": "natural",
+      "halo_model": "dc14_plus_baryons",
+      "stellar_offset_dex": -0.15,
+      "concentration_offset_dex": 0.11,
+      "qumond_dex": -0.04378255566149569,
+      "halo_dex": 0.040914023104132724,
+      "gap_dex": 0.08469657876562842,
+      "equal_fractional_speed_error_at_midpoint": 0.024372807150985575,
+      "independent_inclination_half_range_at_midpoint_deg": 2.000963125717275
+    },
+    {
+      "weighting": "natural",
+      "halo_model": "nfw_plus_baryons",
+      "stellar_offset_dex": 0.0,
+      "concentration_offset_dex": -0.11,
+      "qumond_dex": -0.04378255566149569,
+      "halo_dex": 0.006785509856258365,
+      "gap_dex": 0.05056806551775406,
+      "equal_fractional_speed_error_at_midpoint": 0.014553631573607895,
+      "independent_inclination_half_range_at_midpoint_deg": 1.195139299815101
+    },
+    {
+      "weighting": "natural",
+      "halo_model": "dc14_plus_baryons",
+      "stellar_offset_dex": 0.0,
+      "concentration_offset_dex": -0.11,
+      "qumond_dex": -0.04378255566149569,
+      "halo_dex": 0.01013766279657613,
+      "gap_dex": 0.05392021845807182,
+      "equal_fractional_speed_error_at_midpoint": 0.015518240544932104,
+      "independent_inclination_half_range_at_midpoint_deg": 1.2743273530617225
+    },
+    {
+      "weighting": "natural",
+      "halo_model": "nfw_plus_baryons",
+      "stellar_offset_dex": 0.0,
+      "concentration_offset_dex": 0.0,
+      "qumond_dex": -0.04378255566149569,
+      "halo_dex": 0.010130131102452644,
+      "gap_dex": 0.053912686763948336,
+      "equal_fractional_speed_error_at_midpoint": 0.01551607327107195,
+      "independent_inclination_half_range_at_midpoint_deg": 1.2741494394741528
+    },
+    {
+      "weighting": "natural",
+      "halo_model": "dc14_plus_baryons",
+      "stellar_offset_dex": 0.0,
+      "concentration_offset_dex": 0.0,
+      "qumond_dex": -0.04378255566149569,
+      "halo_dex": 0.028379746029639108,
+      "gap_dex": 0.0721623016911348,
+      "equal_fractional_speed_error_at_midpoint": 0.02076699386582369,
+      "independent_inclination_half_range_at_midpoint_deg": 1.7051223267486304
+    },
+    {
+      "weighting": "natural",
+      "halo_model": "nfw_plus_baryons",
+      "stellar_offset_dex": 0.0,
+      "concentration_offset_dex": 0.11,
+      "qumond_dex": -0.04378255566149569,
+      "halo_dex": 0.01300789440472272,
+      "gap_dex": 0.05679045006621841,
+      "equal_fractional_speed_error_at_midpoint": 0.01634414989073822,
+      "independent_inclination_half_range_at_midpoint_deg": 1.3421252215648374
+    },
+    {
+      "weighting": "natural",
+      "halo_model": "dc14_plus_baryons",
+      "stellar_offset_dex": 0.0,
+      "concentration_offset_dex": 0.11,
+      "qumond_dex": -0.04378255566149569,
+      "halo_dex": 0.04251509383328145,
+      "gap_dex": 0.08629764949477714,
+      "equal_fractional_speed_error_at_midpoint": 0.024833353399221738,
+      "independent_inclination_half_range_at_midpoint_deg": 2.0387415233986212
+    },
+    {
+      "weighting": "natural",
+      "halo_model": "nfw_plus_baryons",
+      "stellar_offset_dex": 0.15,
+      "concentration_offset_dex": -0.11,
+      "qumond_dex": -0.04378255566149569,
+      "halo_dex": 0.00668191607071833,
+      "gap_dex": 0.05046447173221402,
+      "equal_fractional_speed_error_at_midpoint": 0.0145238211878107,
+      "independent_inclination_half_range_at_midpoint_deg": 1.192691988873378
+    },
+    {
+      "weighting": "natural",
+      "halo_model": "dc14_plus_baryons",
+      "stellar_offset_dex": 0.15,
+      "concentration_offset_dex": -0.11,
+      "qumond_dex": -0.04378255566149569,
+      "halo_dex": 0.012800259612081533,
+      "gap_dex": 0.056582815273577225,
+      "equal_fractional_speed_error_at_midpoint": 0.0162844036994842,
+      "independent_inclination_half_range_at_midpoint_deg": 1.3372208550647475
+    },
+    {
+      "weighting": "natural",
+      "halo_model": "nfw_plus_baryons",
+      "stellar_offset_dex": 0.15,
+      "concentration_offset_dex": 0.0,
+      "qumond_dex": -0.04378255566149569,
+      "halo_dex": 0.009994350665693652,
+      "gap_dex": 0.053776906327189344,
+      "equal_fractional_speed_error_at_midpoint": 0.015477001904832961,
+      "independent_inclination_half_range_at_midpoint_deg": 1.270942029374992
+    },
+    {
+      "weighting": "natural",
+      "halo_model": "dc14_plus_baryons",
+      "stellar_offset_dex": 0.15,
+      "concentration_offset_dex": 0.0,
+      "qumond_dex": -0.04378255566149569,
+      "halo_dex": 0.030760079231225035,
+      "gap_dex": 0.07454263489272073,
+      "equal_fractional_speed_error_at_midpoint": 0.021451803515463625,
+      "independent_inclination_half_range_at_midpoint_deg": 1.761315363724075
+    },
+    {
+      "weighting": "natural",
+      "halo_model": "nfw_plus_baryons",
+      "stellar_offset_dex": 0.15,
+      "concentration_offset_dex": 0.11,
+      "qumond_dex": -0.04378255566149569,
+      "halo_dex": 0.01280234508068645,
+      "gap_dex": 0.05658490074218214,
+      "equal_fractional_speed_error_at_midpoint": 0.01628500378641919,
+      "independent_inclination_half_range_at_midpoint_deg": 1.337270114306684
+    },
+    {
+      "weighting": "natural",
+      "halo_model": "dc14_plus_baryons",
+      "stellar_offset_dex": 0.15,
+      "concentration_offset_dex": 0.11,
+      "qumond_dex": -0.04378255566149569,
+      "halo_dex": 0.04354004991319549,
+      "gap_dex": 0.08732260557469118,
+      "equal_fractional_speed_error_at_midpoint": 0.025128175375728368,
+      "independent_inclination_half_range_at_midpoint_deg": 2.062924706102355
+    },
+    {
+      "weighting": "robust",
+      "halo_model": "nfw_plus_baryons",
+      "stellar_offset_dex": -0.15,
+      "concentration_offset_dex": -0.11,
+      "qumond_dex": -0.03527695511741413,
+      "halo_dex": 0.007920699272818688,
+      "gap_dex": 0.04319765439023282,
+      "equal_fractional_speed_error_at_midpoint": 0.0124326437481312,
+      "independent_inclination_half_range_at_midpoint_deg": 1.0210045113768766
+    },
+    {
+      "weighting": "robust",
+      "halo_model": "dc14_plus_baryons",
+      "stellar_offset_dex": -0.15,
+      "concentration_offset_dex": -0.11,
+      "qumond_dex": -0.03527695511741413,
+      "halo_dex": 0.009112066196700574,
+      "gap_dex": 0.04438902131411471,
+      "equal_fractional_speed_error_at_midpoint": 0.012775492235239732,
+      "independent_inclination_half_range_at_midpoint_deg": 1.0491540076667931
+    },
+    {
+      "weighting": "robust",
+      "halo_model": "nfw_plus_baryons",
+      "stellar_offset_dex": -0.15,
+      "concentration_offset_dex": 0.0,
+      "qumond_dex": -0.03527695511741413,
+      "halo_dex": 0.011064018882908755,
+      "gap_dex": 0.04634097400032289,
+      "equal_fractional_speed_error_at_midpoint": 0.013337213593101228,
+      "independent_inclination_half_range_at_midpoint_deg": 1.0952729096972738
+    },
+    {
+      "weighting": "robust",
+      "halo_model": "dc14_plus_baryons",
+      "stellar_offset_dex": -0.15,
+      "concentration_offset_dex": 0.0,
+      "qumond_dex": -0.03527695511741413,
+      "halo_dex": 0.026744059721885094,
+      "gap_dex": 0.06202101483929923,
+      "equal_fractional_speed_error_at_midpoint": 0.017849187120354135,
+      "independent_inclination_half_range_at_midpoint_deg": 1.46566205172045
+    },
+    {
+      "weighting": "robust",
+      "halo_model": "nfw_plus_baryons",
+      "stellar_offset_dex": -0.15,
+      "concentration_offset_dex": 0.11,
+      "qumond_dex": -0.03527695511741413,
+      "halo_dex": 0.013823329878743351,
+      "gap_dex": 0.049100284996157484,
+      "equal_fractional_speed_error_at_midpoint": 0.014131257288972474,
+      "independent_inclination_half_range_at_midpoint_deg": 1.1604636931415722
+    },
+    {
+      "weighting": "robust",
+      "halo_model": "dc14_plus_baryons",
+      "stellar_offset_dex": -0.15,
+      "concentration_offset_dex": 0.11,
+      "qumond_dex": -0.03527695511741413,
+      "halo_dex": 0.04154679688581897,
+      "gap_dex": 0.0768237520032331,
+      "equal_fractional_speed_error_at_midpoint": 0.02210805032519948,
+      "independent_inclination_half_range_at_midpoint_deg": 1.8151614572450478
+    },
+    {
+      "weighting": "robust",
+      "halo_model": "nfw_plus_baryons",
+      "stellar_offset_dex": 0.0,
+      "concentration_offset_dex": -0.11,
+      "qumond_dex": -0.03527695511741413,
+      "halo_dex": 0.007922153259016795,
+      "gap_dex": 0.04319910837643093,
+      "equal_fractional_speed_error_at_midpoint": 0.012433062174310774,
+      "independent_inclination_half_range_at_midpoint_deg": 1.0210388664654537
+    },
+    {
+      "weighting": "robust",
+      "halo_model": "dc14_plus_baryons",
+      "stellar_offset_dex": 0.0,
+      "concentration_offset_dex": -0.11,
+      "qumond_dex": -0.03527695511741413,
+      "halo_dex": 0.01151664078956216,
+      "gap_dex": 0.04679359590697629,
+      "equal_fractional_speed_error_at_midpoint": 0.013467465249437033,
+      "independent_inclination_half_range_at_midpoint_deg": 1.1059667361747703
+    },
+    {
+      "weighting": "robust",
+      "halo_model": "nfw_plus_baryons",
+      "stellar_offset_dex": 0.0,
+      "concentration_offset_dex": 0.0,
+      "qumond_dex": -0.03527695511741413,
+      "halo_dex": 0.011039250599978345,
+      "gap_dex": 0.04631620571739248,
+      "equal_fractional_speed_error_at_midpoint": 0.013330085975636901,
+      "independent_inclination_half_range_at_midpoint_deg": 1.09468772103822
+    },
+    {
+      "weighting": "robust",
+      "halo_model": "dc14_plus_baryons",
+      "stellar_offset_dex": 0.0,
+      "concentration_offset_dex": 0.0,
+      "qumond_dex": -0.03527695511741413,
+      "halo_dex": 0.029283659908741377,
+      "gap_dex": 0.06456061502615551,
+      "equal_fractional_speed_error_at_midpoint": 0.018579900270460616,
+      "independent_inclination_half_range_at_midpoint_deg": 1.5256357814731396
+    },
+    {
+      "weighting": "robust",
+      "halo_model": "nfw_plus_baryons",
+      "stellar_offset_dex": 0.0,
+      "concentration_offset_dex": 0.11,
+      "qumond_dex": -0.03527695511741413,
+      "halo_dex": 0.01373439064568327,
+      "gap_dex": 0.0490113457630974,
+      "equal_fractional_speed_error_at_midpoint": 0.01410566362257189,
+      "independent_inclination_half_range_at_midpoint_deg": 1.1583625056663065
+    },
+    {
+      "weighting": "robust",
+      "halo_model": "dc14_plus_baryons",
+      "stellar_offset_dex": 0.0,
+      "concentration_offset_dex": 0.11,
+      "qumond_dex": -0.03527695511741413,
+      "halo_dex": 0.04317647000620273,
+      "gap_dex": 0.07845342512361686,
+      "equal_fractional_speed_error_at_midpoint": 0.022576873798952797,
+      "independent_inclination_half_range_at_midpoint_deg": 1.853627209709768
+    },
+    {
+      "weighting": "robust",
+      "halo_model": "nfw_plus_baryons",
+      "stellar_offset_dex": 0.15,
+      "concentration_offset_dex": -0.11,
+      "qumond_dex": -0.03527695511741413,
+      "halo_dex": 0.007873682958399186,
+      "gap_dex": 0.04315063807581332,
+      "equal_fractional_speed_error_at_midpoint": 0.012419113454475899,
+      "independent_inclination_half_range_at_midpoint_deg": 1.019893599523788
+    },
+    {
+      "weighting": "robust",
+      "halo_model": "dc14_plus_baryons",
+      "stellar_offset_dex": 0.15,
+      "concentration_offset_dex": -0.11,
+      "qumond_dex": -0.03527695511741413,
+      "halo_dex": 0.014177917303718424,
+      "gap_dex": 0.049454872421132556,
+      "equal_fractional_speed_error_at_midpoint": 0.014233295226018348,
+      "independent_inclination_half_range_at_midpoint_deg": 1.1688407672300731
+    },
+    {
+      "weighting": "robust",
+      "halo_model": "nfw_plus_baryons",
+      "stellar_offset_dex": 0.15,
+      "concentration_offset_dex": 0.0,
+      "qumond_dex": -0.03527695511741413,
+      "halo_dex": 0.010952372344398498,
+      "gap_dex": 0.04622932746181263,
+      "equal_fractional_speed_error_at_midpoint": 0.013305084838553045,
+      "independent_inclination_half_range_at_midpoint_deg": 1.0926350863642904
+    },
+    {
+      "weighting": "robust",
+      "halo_model": "dc14_plus_baryons",
+      "stellar_offset_dex": 0.15,
+      "concentration_offset_dex": 0.0,
+      "qumond_dex": -0.03527695511741413,
+      "halo_dex": 0.0316841612882337,
+      "gap_dex": 0.06696111640564784,
+      "equal_fractional_speed_error_at_midpoint": 0.019270572616462672,
+      "independent_inclination_half_range_at_midpoint_deg": 1.5823200659389396
+    },
+    {
+      "weighting": "robust",
+      "halo_model": "nfw_plus_baryons",
+      "stellar_offset_dex": 0.15,
+      "concentration_offset_dex": 0.11,
+      "qumond_dex": -0.03527695511741413,
+      "halo_dex": 0.013572019569416227,
+      "gap_dex": 0.04884897468683036,
+      "equal_fractional_speed_error_at_midpoint": 0.014058938738018325,
+      "independent_inclination_half_range_at_midpoint_deg": 1.154526480523314
+    },
+    {
+      "weighting": "robust",
+      "halo_model": "dc14_plus_baryons",
+      "stellar_offset_dex": 0.15,
+      "concentration_offset_dex": 0.11,
+      "qumond_dex": -0.03527695511741413,
+      "halo_dex": 0.04423596404656305,
+      "gap_dex": 0.07951291916397718,
+      "equal_fractional_speed_error_at_midpoint": 0.02288166315296013,
+      "independent_inclination_half_range_at_midpoint_deg": 1.8786334928900694
+    }
+  ],
+  "azimuthal_sensitivity": [
+    {
+      "weighting": "natural",
+      "selection": "full_ring",
+      "model": "newtonian",
+      "contrast_dex": -0.04260869322481309,
+      "offset_from_full_ring_dex": 0.0
+    },
+    {
+      "weighting": "natural",
+      "selection": "full_ring",
+      "model": "qumond",
+      "contrast_dex": -0.04378255566149569,
+      "offset_from_full_ring_dex": 0.0
+    },
+    {
+      "weighting": "natural",
+      "selection": "full_ring",
+      "model": "nfw_plus_baryons",
+      "contrast_dex": 0.010130131102452644,
+      "offset_from_full_ring_dex": 0.0
+    },
+    {
+      "weighting": "natural",
+      "selection": "full_ring",
+      "model": "dc14_plus_baryons",
+      "contrast_dex": 0.028379746029639108,
+      "offset_from_full_ring_dex": 0.0
+    },
+    {
+      "weighting": "natural",
+      "selection": "positive_major_axis",
+      "model": "newtonian",
+      "contrast_dex": -0.16966992164303374,
+      "offset_from_full_ring_dex": -0.12706122841822065
+    },
+    {
+      "weighting": "natural",
+      "selection": "positive_major_axis",
+      "model": "qumond",
+      "contrast_dex": -0.12606346307372096,
+      "offset_from_full_ring_dex": -0.08228090741222527
+    },
+    {
+      "weighting": "natural",
+      "selection": "positive_major_axis",
+      "model": "nfw_plus_baryons",
+      "contrast_dex": -0.0030002963013924244,
+      "offset_from_full_ring_dex": -0.013130427403845069
+    },
+    {
+      "weighting": "natural",
+      "selection": "positive_major_axis",
+      "model": "dc14_plus_baryons",
+      "contrast_dex": 0.005008934959119138,
+      "offset_from_full_ring_dex": -0.02337081107051997
+    },
+    {
+      "weighting": "natural",
+      "selection": "negative_major_axis",
+      "model": "newtonian",
+      "contrast_dex": 0.08984452138330745,
+      "offset_from_full_ring_dex": 0.13245321460812054
+    },
+    {
+      "weighting": "natural",
+      "selection": "negative_major_axis",
+      "model": "qumond",
+      "contrast_dex": 0.060713241490157444,
+      "offset_from_full_ring_dex": 0.10449579715165314
+    },
+    {
+      "weighting": "natural",
+      "selection": "negative_major_axis",
+      "model": "nfw_plus_baryons",
+      "contrast_dex": 0.02856062175463947,
+      "offset_from_full_ring_dex": 0.018430490652186826
+    },
+    {
+      "weighting": "natural",
+      "selection": "negative_major_axis",
+      "model": "dc14_plus_baryons",
+      "contrast_dex": 0.054924307247444126,
+      "offset_from_full_ring_dex": 0.02654456121780502
+    },
+    {
+      "weighting": "robust",
+      "selection": "full_ring",
+      "model": "newtonian",
+      "contrast_dex": -0.03358462416200414,
+      "offset_from_full_ring_dex": 0.0
+    },
+    {
+      "weighting": "robust",
+      "selection": "full_ring",
+      "model": "qumond",
+      "contrast_dex": -0.03527695511741413,
+      "offset_from_full_ring_dex": 0.0
+    },
+    {
+      "weighting": "robust",
+      "selection": "full_ring",
+      "model": "nfw_plus_baryons",
+      "contrast_dex": 0.011039250599978345,
+      "offset_from_full_ring_dex": 0.0
+    },
+    {
+      "weighting": "robust",
+      "selection": "full_ring",
+      "model": "dc14_plus_baryons",
+      "contrast_dex": 0.029283659908741377,
+      "offset_from_full_ring_dex": 0.0
+    },
+    {
+      "weighting": "robust",
+      "selection": "positive_major_axis",
+      "model": "newtonian",
+      "contrast_dex": -0.18344576743811114,
+      "offset_from_full_ring_dex": -0.149861143276107
+    },
+    {
+      "weighting": "robust",
+      "selection": "positive_major_axis",
+      "model": "qumond",
+      "contrast_dex": -0.13382394375507722,
+      "offset_from_full_ring_dex": -0.09854698863766309
+    },
+    {
+      "weighting": "robust",
+      "selection": "positive_major_axis",
+      "model": "nfw_plus_baryons",
+      "contrast_dex": -0.005321103523437287,
+      "offset_from_full_ring_dex": -0.016360354123415632
+    },
+    {
+      "weighting": "robust",
+      "selection": "positive_major_axis",
+      "model": "dc14_plus_baryons",
+      "contrast_dex": 0.0022167168954894123,
+      "offset_from_full_ring_dex": -0.027066943013251965
+    },
+    {
+      "weighting": "robust",
+      "selection": "negative_major_axis",
+      "model": "newtonian",
+      "contrast_dex": 0.10847427964653189,
+      "offset_from_full_ring_dex": 0.14205890380853603
+    },
+    {
+      "weighting": "robust",
+      "selection": "negative_major_axis",
+      "model": "qumond",
+      "contrast_dex": 0.07326328085129674,
+      "offset_from_full_ring_dex": 0.10854023596871087
+    },
+    {
+      "weighting": "robust",
+      "selection": "negative_major_axis",
+      "model": "nfw_plus_baryons",
+      "contrast_dex": 0.03197297594459769,
+      "offset_from_full_ring_dex": 0.020933725344619347
+    },
+    {
+      "weighting": "robust",
+      "selection": "negative_major_axis",
+      "model": "dc14_plus_baryons",
+      "contrast_dex": 0.05992844571924216,
+      "offset_from_full_ring_dex": 0.030644785810500785
+    }
+  ]
+}

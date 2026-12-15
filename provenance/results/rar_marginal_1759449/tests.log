@@ -1,0 +1,8 @@
+test_dual (test_rar_marginal.Marginal.test_dual) ... ok
+test_exact_speeds (test_rar_marginal.Marginal.test_exact_speeds) ... ok
+test_intervals (test_rar_marginal.Marginal.test_intervals) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.308s
+
+OK
