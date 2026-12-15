@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/gpfs/kjhan/RAR_QUMOND/analysis/ddo154_vertical_1751249/ddo154_vertical.py", line 268, in <module>
+    main(args.column,args.balance,args.pressure_only,args.joint_halo)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/gpfs/kjhan/RAR_QUMOND/analysis/ddo154_vertical_1751249/ddo154_vertical.py", line 104, in main
+    fits = from_columns(json.loads(Path("vertical.json").read_text()),table,gas,GRIDS)
+  File "/gpfs/kjhan/RAR_QUMOND/analysis/ddo154_vertical_1751249/ddo154_observed_sphere.py", line 176, in from_columns
+    fit = observed_sphere(mass,pressure,baryons,edges,basis,rows,inclination)
+  File "/gpfs/kjhan/RAR_QUMOND/analysis/ddo154_vertical_1751249/ddo154_observed_sphere.py", line 95, in observed_sphere
+    raise ArithmeticError("Inconsistent observed halo fit bounds")
+ArithmeticError: Inconsistent observed halo fit bounds

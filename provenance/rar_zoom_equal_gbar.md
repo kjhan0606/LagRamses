@@ -2106,8 +2106,9 @@ native weights β, impose
     β O ≥ η E,  max(β,0) p + max(−β,0) d ≤ 1.
 
 Then η g − β b ≤ β (O X − b) ≤ t. The code checks the sign for every
-ball, including all unused radii. A small positive shift of the native
-weights repairs numerical violations before normalization. The runner
+ball, including all unused radii. Separate nonnegative shifts repair
+individual rotation weights and a common offset repairs the line-width
+weights before normalization. The runner
 replays the serialized halo and the lower bound in physical units.
 Each lower estimate must also permit every available nominal NFW
 witness for the same pressure assumption.
@@ -2123,7 +2124,13 @@ of the halo and QUMOND forces or a dynamical formation history.
 Synthetic tests check exact one-ring limits, shared coefficients across
 rings, rescaled sphere bases, and replay after deliberate perturbations.
 The staged test exercises all eight settings with manufactured fields.
-The observed comparison awaits execution on Grammar.
+[Grammar 1751317](results/ddo154_balance_1751317/README.md) completed the
+observed comparison using the saved columns from failed job 1751249.
+With a free variance ratio at each radius, the fitted spherical family
+reaches t below 0.113 for every grid and gas height. Isotropy raises
+the minimum above 3.91. QUMOND and both nominal NFW models require t
+above unity even with a free ratio. The flexible halo uses the observed
+kinematics directly. The comparison cannot select a cosmology.
 
 ### Minimum joint gap in the DDO 154 pressure windows
 

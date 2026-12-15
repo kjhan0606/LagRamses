@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "<stdin>", line 18, in <module>
+  File "/gpfs/kjhan/RAR_QUMOND/analysis/ddo154_fit_1751305/ddo154_balance.py", line 130, in joint_support
+    raise ArithmeticError("Joint support witness failed replay")
+ArithmeticError: Joint support witness failed replay

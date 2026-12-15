@@ -667,7 +667,7 @@ exceed (M − 1)/(M + 1). The bound is 1/4 over the grid (M = 5/3)
 and 1/7 for |qᵢ| ≤ π/2 along every axis (M = 4/3). Neither bound
 controls the error of a logarithmic contrast of sector medians.
 
-Use the Grammar runner after approval with
+Grammar 1751256 used
 `sbatch --mem=48G --time=02:00:00 provenance/tools/ddo52_force_resolution.sbatch FULL_REV --projection`.
 Both H I maps use 128, 256 and 512 cells per side at 64 kpc and 512
 at 128 kpc. The 256 results must reproduce the local and field
@@ -676,8 +676,9 @@ The synthetic checks separate gradient, curl, mean and alternating
 modes and compare the alternating power with real-space sublattice
 averages. A physical interpretation still requires a converging
 spherical control, stable projection shifts across grids and boxes,
-and small operator and interpolation shifts. No DDO 52 decomposition
-has been measured yet.
+and small operator and interpolation shifts. The
+[measured changes](results/ddo52_projection_1751256/projection_stability.csv)
+still depend on resolution.
 
 ### Compact spherical control for the periodic projection
 
@@ -732,8 +733,8 @@ the local vector function before the radial median. The compiled
 
 Both input and output checksum manifests passed for jobs 1746239 and
 1746290. Both maps show opposite signs in the two sectors on one grid.
-The scalar sequence cannot establish that the vector pattern survives
-a change of mesh or period. Both reductions share the same galaxy.
+The separate vector calculation below varies the mesh and period.
+Both reductions share the same galaxy.
 
 The new projection_margins.csv table uses one row per grid and map.
 Write D₊ and D₋ for the field minus vector contrasts in the two
@@ -767,6 +768,28 @@ The strict sign flags include the coarse grid. A zero fails the flag.
 The four sphere entries are independent diagnostics of the numerical
 method, with no correction applied to the disc. The output checks
 coverage and closure of all five increments before reporting changes.
+
+### Sector comparison on four periodic grids
+
+[Grammar 1751256](results/ddo52_projection_1751256/README.md) reproduces
+the compiled reference on the original mesh. The independent discrete
+calculation retains D₊ < 0 < D₋ in all eight grid and map combinations.
+The entries below give D₊ − D₋ in dex.
+
+| Weighting | 128³, 64 kpc | 256³, 64 kpc | 512³, 64 kpc | 512³, 128 kpc |
+| --- | ---: | ---: | ---: | ---: |
+| Natural | −0.03862 | −0.04718 | −0.05109 | −0.04697 |
+| Robust | −0.04980 | −0.04677 | −0.05310 | −0.04647 |
+
+Doubling the period at 0.25 kpc per cell changes the difference by
++0.00021 and +0.00030 dex. Halving the cell width instead changes
+the difference by −0.00390 and −0.00633 dex. For robust weighting the
+last refinement reverses the previous change and increases the magnitude
+of the change. The isolated fourth-order projection contribution moves
+from −0.00655 to −0.02970 dex on the same step. A stable sign of the
+total difference cannot establish a converged nonlocal contribution.
+The comparison uses the QUMOND field and a local vector law. No separate
+velocity measurement on either side of DDO 52 enters the calculation.
 
 ## Signal lost from the calibration line wings
 

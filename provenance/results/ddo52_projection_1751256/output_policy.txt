@@ -1,0 +1,3 @@
+Second- and fourth-order gradient projections and sector margins on both DDO 52 maps
+No RAMSES evolution or snapshots. Outputs are small CSV/JSON files.
+free_bytes=194442027859968
