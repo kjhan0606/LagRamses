@@ -1,0 +1,7 @@
+# Paper I numerical review for the revised MNRAS draft
+
+The replay archive includes the Paper I manuscript at Overleaf revision b0e6270751ecefffe56cc0e8a2a72c0e842f799b. Grammar job 1760653 ran the scripts at lagRamses revision 3f8151338e61b3f85cfe210c705fd4d91e9fc103 on a single CPU in 36 seconds. The replay reproduces 29 numerical rows in eight tables and compares the four figure PDFs byte for byte. The two additional calculations recover the [DDO 52 shape rankings](../rar_p1_corr_1760587) and the [NGC 2403 halo fits on two grids](../rar_convex_pair_1760388). The earlier review at 1760011 predates both additions.
+
+Run `sha256sum -c source.sha256 artifacts.sha256` from the archive directory. Unpack the source ZIP. From the unpacked directory run `bash rebuild.sh output` on a compute node with a fresh output path. The [version record](versions.txt) gives the Python and numerical package versions. The [log](replay.log) identifies the tests and hashes.
+
+The calculation starts from the ring profiles and prior numerical enclosures for the bend fractions. The archive does not include an independent reduction of the original data cubes. The DDO 52 shape, correlation and stellar mass calculations are retrospective. Only the original bend was fixed before inspecting the circular speeds. The refit and published speeds use the same cube and pressure term. The results describe the prescribed halo and baryon choices. Independent galaxy tests and coauthor approval remain open.
