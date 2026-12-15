@@ -1,0 +1,2 @@
+Isothermal annulus, 120 Myr, prescribed gravity. Off-source noise only. No galaxy velocity data, dumps, or backups.
+free_bytes=192822858743808
