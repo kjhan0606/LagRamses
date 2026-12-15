@@ -1,0 +1,10 @@
+f951: Warning: Reading file '<stdin>' as free form
+test_bad_settings (test_qumond_empty_pic.EmptyPIC.test_bad_settings) ... ok
+test_cosmological_stellar_mode (test_qumond_empty_pic.EmptyPIC.test_cosmological_stellar_mode) ... ok
+test_defaults_and_unused_slots (test_qumond_empty_pic.EmptyPIC.test_defaults_and_unused_slots) ... ok
+test_header_and_live_roster (test_qumond_empty_pic.EmptyPIC.test_header_and_live_roster) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.872s
+
+OK
