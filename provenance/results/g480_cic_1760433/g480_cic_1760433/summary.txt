@@ -1,0 +1,6 @@
+4 16 of 1584 [1584 1584 1584] stencil by ring [264 264 264 264 264 264] complete trials 12
+4 17 of 1584 [1584 1584 1584] stencil by ring [264 264 264 264 264 264] complete trials 12
+4 18 of 1584 [143 894 796] stencil by ring [264 258 174  71  20   9] complete trials 0
+8 16 of 1584 [1584 1584 1584] stencil by ring [264 264 264 264 264 264] complete trials 12
+8 17 of 1584 [1579 1584 1584] stencil by ring [264 264 264 264 264 264] complete trials 12
+8 18 of 1584 [0 8 5] stencil by ring [5 0 0 0 0 0] complete trials 0
