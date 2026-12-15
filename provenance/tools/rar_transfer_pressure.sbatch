@@ -21,7 +21,7 @@ mkdir "$root"
 cd "$root"
 trap 'touch FAILED' ERR
 echo "$rev" > revision.txt
-printf '%s\n' 'Static disc analysis. Archived Iorio circular speeds and pilot fields, dumps, or backups.' "free_bytes=$free" > output_policy.txt
+printf '%s\n' 'Static disc analysis. Archived Iorio circular speeds and pilot fields. No dumps or backups.' "free_bytes=$free" > output_policy.txt
 cp "$0" job.sbatch
 git -C "$repo" archive "$rev" provenance/tools provenance/results/ddo154_force_grid_1749741/profile.json provenance/results/ddo154_pressure_projection_1753425/projection.csv provenance/results/rar_pilot_transfer_1755792/products/cases.csv | tar -xf -
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
