@@ -1,0 +1,302 @@
+{
+  "status": "COMPILED_QUMOND_RAR_RESOLUTION_COMPARISON",
+  "comparison": "128^3, dx=0.500 kpc to 256^3, dx=0.250 kpc",
+  "box_kpc": 64.00000000000016,
+  "points_per_scenario": 64,
+  "radius_kpc": [
+    1.06,
+    20.87
+  ],
+  "source_files_match": true,
+  "scenarios": {
+    "HALOGAS": {
+      "grid": [
+        {
+          "nmesh": 128,
+          "dx_kpc": 0.5000000000000012,
+          "box_kpc": 64.00000000000016
+        },
+        {
+          "nmesh": 256,
+          "dx_kpc": 0.2500000000000006,
+          "box_kpc": 64.00000000000016
+        }
+      ],
+      "source_hashes": {
+        "source_contract.json": "9b9493553a1b5b54c684f1b9ec7b4592071f6031fd2e396d046202bdd34f343d",
+        "star_profile_code.dat": "1cf451b8f9ff983ec083d332f7b4a32ea40ff803752e48e5d756328b297d89d3",
+        "hi_profile_code.dat": "a3b9f7e38f0cb7fe9ea833a98a5b6d471b53d1db88489dbf0420bc2965d3ace0"
+      },
+      "all_radii": {
+        "delta_log10_gbar_dex": {
+          "median_signed": 0.004820021464333055,
+          "median_absolute": 0.004820021464333055,
+          "p90_absolute": 0.01644139512176441,
+          "maximum_absolute": 0.027058581962269315,
+          "rms": 0.00946582094711301
+        },
+        "delta_log10_gqumond_dex": {
+          "median_signed": 0.005332771179463555,
+          "median_absolute": 0.005332771179463555,
+          "p90_absolute": 0.01567047274363882,
+          "maximum_absolute": 0.02499871072827581,
+          "rms": 0.008956813401391057
+        },
+        "delta_log10_rar_residual_dex": {
+          "median_signed": 0.001554116461146636,
+          "median_absolute": 0.001554116461146636,
+          "p90_absolute": 0.004810142937269947,
+          "maximum_absolute": 0.00672870918058564,
+          "rms": 0.002708166817442266
+        },
+        "delta_vqumond_km_s": {
+          "median_signed": 0.47567741898164684,
+          "median_absolute": 0.47567741898164684,
+          "p90_absolute": 1.627389252424218,
+          "maximum_absolute": 2.7029698536329505,
+          "rms": 0.9688635304392833
+        }
+      },
+      "radial_bins": {
+        "1_to_5_kpc": {
+          "delta_log10_gbar_dex": {
+            "median_signed": 0.010020066952533858,
+            "median_absolute": 0.010020066952533858,
+            "p90_absolute": 0.02197710069995039,
+            "maximum_absolute": 0.027058581962269315,
+            "rms": 0.013270112347409754
+          },
+          "delta_log10_gqumond_dex": {
+            "median_signed": 0.009303270855938236,
+            "median_absolute": 0.009303270855938236,
+            "p90_absolute": 0.02077454982666112,
+            "maximum_absolute": 0.02499871072827581,
+            "rms": 0.012493823162657992
+          },
+          "delta_log10_rar_residual_dex": {
+            "median_signed": 0.0031215243011092787,
+            "median_absolute": 0.0031215243011092787,
+            "p90_absolute": 0.005919659099287563,
+            "maximum_absolute": 0.00672870918058564,
+            "rms": 0.0036717103420431337
+          },
+          "delta_vqumond_km_s": {
+            "median_signed": 1.074465755681267,
+            "median_absolute": 1.074465755681267,
+            "p90_absolute": 2.2301713678013857,
+            "maximum_absolute": 2.7029698536329505,
+            "rms": 1.3429217329723715
+          }
+        },
+        "5_to_10_kpc": {
+          "delta_log10_gbar_dex": {
+            "median_signed": 0.0019327205695709873,
+            "median_absolute": 0.0019327205695709873,
+            "p90_absolute": 0.0034280319952784428,
+            "maximum_absolute": 0.005316340820665946,
+            "rms": 0.00252036142555871
+          },
+          "delta_log10_gqumond_dex": {
+            "median_signed": 0.002097204248059053,
+            "median_absolute": 0.002097204248059053,
+            "p90_absolute": 0.0038871806771772197,
+            "maximum_absolute": 0.005660131430815156,
+            "rms": 0.002744990882817996
+          },
+          "delta_log10_rar_residual_dex": {
+            "median_signed": 0.0009454951684490474,
+            "median_absolute": 0.0009454951684490474,
+            "p90_absolute": 0.0018040757718706215,
+            "maximum_absolute": 0.0023988332858450763,
+            "rms": 0.0012335273664280074
+          },
+          "delta_vqumond_km_s": {
+            "median_signed": 0.2672248860397488,
+            "median_absolute": 0.2672248860397488,
+            "p90_absolute": 0.4927288060431422,
+            "maximum_absolute": 0.7164728549496289,
+            "rms": 0.3487974858098922
+          }
+        },
+        "10_to_21_kpc": {
+          "delta_log10_gbar_dex": {
+            "median_signed": 0.0010630650224606637,
+            "median_absolute": 0.0010630650224606637,
+            "p90_absolute": 0.001720483283647751,
+            "maximum_absolute": 0.0024430190737386864,
+            "rms": 0.0012778285027363271
+          },
+          "delta_log10_gqumond_dex": {
+            "median_signed": 0.001585381165509174,
+            "median_absolute": 0.001585381165509174,
+            "p90_absolute": 0.0022719059888935632,
+            "maximum_absolute": 0.002602127304223185,
+            "rms": 0.0017050580257988136
+          },
+          "delta_log10_rar_residual_dex": {
+            "median_signed": 0.0010041291614748767,
+            "median_absolute": 0.0010041291614748767,
+            "p90_absolute": 0.0012598568510650886,
+            "maximum_absolute": 0.00133922794224269,
+            "rms": 0.0010172200156466438
+          },
+          "delta_vqumond_km_s": {
+            "median_signed": 0.21205937245059658,
+            "median_absolute": 0.21205937245059658,
+            "p90_absolute": 0.3073231232656866,
+            "maximum_absolute": 0.3452039026473699,
+            "rms": 0.22862640723159855
+          }
+        }
+      }
+    },
+    "THINGS": {
+      "grid": [
+        {
+          "nmesh": 128,
+          "dx_kpc": 0.5000000000000012,
+          "box_kpc": 64.00000000000016
+        },
+        {
+          "nmesh": 256,
+          "dx_kpc": 0.2500000000000006,
+          "box_kpc": 64.00000000000016
+        }
+      ],
+      "source_hashes": {
+        "source_contract.json": "e0561823cb9c1d964002601b028b4acf08c971bd75bc32bd7e3c11d16255731b",
+        "star_profile_code.dat": "1cf451b8f9ff983ec083d332f7b4a32ea40ff803752e48e5d756328b297d89d3",
+        "hi_profile_code.dat": "6415a65b9e892c8515c0b724551552ca04553e7cb7a912c6b9179c6f9e803c4a"
+      },
+      "all_radii": {
+        "delta_log10_gbar_dex": {
+          "median_signed": 0.004772010511328246,
+          "median_absolute": 0.004772010511328246,
+          "p90_absolute": 0.016496034337598997,
+          "maximum_absolute": 0.027075490039635806,
+          "rms": 0.009470911648928363
+        },
+        "delta_log10_gqumond_dex": {
+          "median_signed": 0.0053702306245719065,
+          "median_absolute": 0.0053702306245719065,
+          "p90_absolute": 0.015751130341955664,
+          "maximum_absolute": 0.025038280825157928,
+          "rms": 0.008989510128864031
+        },
+        "delta_log10_rar_residual_dex": {
+          "median_signed": 0.0016094055722674847,
+          "median_absolute": 0.0016094055722674847,
+          "p90_absolute": 0.004865461314142756,
+          "maximum_absolute": 0.006760790329913981,
+          "rms": 0.0027398368165764907
+        },
+        "delta_vqumond_km_s": {
+          "median_signed": 0.4873918666537378,
+          "median_absolute": 0.4873918666537378,
+          "p90_absolute": 1.633158921505554,
+          "maximum_absolute": 2.7082833435809732,
+          "rms": 0.9721040541307666
+        }
+      },
+      "radial_bins": {
+        "1_to_5_kpc": {
+          "delta_log10_gbar_dex": {
+            "median_signed": 0.010056981303660062,
+            "median_absolute": 0.010056981303660062,
+            "p90_absolute": 0.022038150591454957,
+            "maximum_absolute": 0.027075490039635806,
+            "rms": 0.013288080921766645
+          },
+          "delta_log10_gqumond_dex": {
+            "median_signed": 0.00937094892987246,
+            "median_absolute": 0.00937094892987246,
+            "p90_absolute": 0.02079425153841701,
+            "maximum_absolute": 0.025038280825157928,
+            "rms": 0.012549375314711099
+          },
+          "delta_log10_rar_residual_dex": {
+            "median_signed": 0.0031908129031620446,
+            "median_absolute": 0.0031908129031620446,
+            "p90_absolute": 0.005953721079280067,
+            "maximum_absolute": 0.006760790329913981,
+            "rms": 0.003720450914137455
+          },
+          "delta_vqumond_km_s": {
+            "median_signed": 1.080434736364161,
+            "median_absolute": 1.080434736364161,
+            "p90_absolute": 2.2399576215104475,
+            "maximum_absolute": 2.7082833435809732,
+            "rms": 1.349400130060597
+          }
+        },
+        "5_to_10_kpc": {
+          "delta_log10_gbar_dex": {
+            "median_signed": 0.001749782939972346,
+            "median_absolute": 0.001749782939972346,
+            "p90_absolute": 0.003482775791660776,
+            "maximum_absolute": 0.005346760083927316,
+            "rms": 0.0024682122812454735
+          },
+          "delta_log10_gqumond_dex": {
+            "median_signed": 0.0020098087938433705,
+            "median_absolute": 0.0020098087938433705,
+            "p90_absolute": 0.0040058055698393115,
+            "maximum_absolute": 0.005774809866493894,
+            "rms": 0.002754805211810759
+          },
+          "delta_log10_rar_residual_dex": {
+            "median_signed": 0.0009599439405053225,
+            "median_absolute": 0.0009599439405053225,
+            "p90_absolute": 0.0018918212532234404,
+            "maximum_absolute": 0.002498043107405864,
+            "rms": 0.0012745005565641114
+          },
+          "delta_vqumond_km_s": {
+            "median_signed": 0.25447887232255084,
+            "median_absolute": 0.25447887232255084,
+            "p90_absolute": 0.5065858499724867,
+            "maximum_absolute": 0.7297613994451666,
+            "rms": 0.3486120582547367
+          }
+        },
+        "10_to_21_kpc": {
+          "delta_log10_gbar_dex": {
+            "median_signed": 0.0009970565710079806,
+            "median_absolute": 0.0009970565710079806,
+            "p90_absolute": 0.0017587405476318899,
+            "maximum_absolute": 0.002133391882417114,
+            "rms": 0.001156463500845601
+          },
+          "delta_log10_gqumond_dex": {
+            "median_signed": 0.0013941017028173998,
+            "median_absolute": 0.0013941017028173998,
+            "p90_absolute": 0.002277693438286857,
+            "maximum_absolute": 0.0025700576548836123,
+            "rms": 0.0016019154448116016
+          },
+          "delta_log10_rar_residual_dex": {
+            "median_signed": 0.0009082011346497348,
+            "median_absolute": 0.0009082011346497348,
+            "p90_absolute": 0.001305315930967586,
+            "maximum_absolute": 0.0013860366370580506,
+            "rms": 0.0009827950212376753
+          },
+          "delta_vqumond_km_s": {
+            "median_signed": 0.18107761639888054,
+            "median_absolute": 0.18107761639888054,
+            "p90_absolute": 0.30553805838110437,
+            "maximum_absolute": 0.3441638010656618,
+            "rms": 0.21273503235783975
+          }
+        }
+      }
+    }
+  },
+  "limitations": [
+    "Static prescribed baryons in a periodic force calculation do not represent galaxy evolution.",
+    "The two uniform grids measure resolution sensitivity and do not establish a continuum limit.",
+    "Distance, inclination, stellar mass-to-light ratio, gas reconstruction, and velocity covariance remain unpropagated.",
+    "The empirical RAR residual is descriptive and is not an independent likelihood.",
+    "The comparison does not establish a cosmological QUMOND prediction or a Lambda CDM galaxy population."
+  ]
+}

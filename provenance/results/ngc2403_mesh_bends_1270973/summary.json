@@ -1,0 +1,53 @@
+{
+  "status": "INDEPENDENT_PERIODIC_QUMOND_REFERENCE_NGC2403",
+  "scope": "Independent SciPy reconstruction of the same discrete periodic operators used by lagRamses; fixed THINGS-like baryons, not a compiled 512^3 run or cosmological evolution.",
+  "n_points": 64,
+  "radius_kpc": [
+    1.06,
+    20.87
+  ],
+  "grid": {
+    "nmesh": [
+      256,
+      512
+    ],
+    "box_kpc": 64.0,
+    "cell_width_kpc": [
+      0.25,
+      0.125
+    ]
+  },
+  "rar_512": {
+    "median_log10_gq_over_gobs_dex": -0.1103905306166057,
+    "rms_log10_gq_over_gobs_dex": 0.09912098294251678,
+    "median_log10_gq_over_empirical_rar_dex": -0.01849680972729892,
+    "rms_velocity_residual_km_s": 13.332653493914034
+  },
+  "resolution_256_to_512": {
+    "median_signed_delta_log10_gq_dex": 0.0016083392348693816,
+    "p90_abs_delta_log10_gq_dex": 0.006510891740071973,
+    "max_abs_delta_log10_gq_dex": 0.010424031959120603,
+    "median_signed_delta_v_512_minus_256_km_s": 0.18461525595306938,
+    "max_abs_delta_v_km_s": 1.1507433522424577
+  },
+  "mass_code": [
+    0.002210383388585189,
+    0.002210160046971655
+  ],
+  "max_relative_mass_difference": 0.00010105223548850795,
+  "source_profile_max_beyond_16kpc": {
+    "stars": 5.287585924985065e-06,
+    "gas": 0.0012958577757310671
+  },
+  "compiled_256_validation": {
+    "max_relative_gbar": 1.0547118733938987e-14,
+    "max_relative_gq": 1.27675647831893e-14
+  },
+  "input_sha256": {
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_matched_uniform256_things_448346/source_contract.json": "e0561823cb9c1d964002601b028b4acf08c971bd75bc32bd7e3c11d16255731b",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_matched_uniform256_things_448346/star_profile_code.dat": "1cf451b8f9ff983ec083d332f7b4a32ea40ff803752e48e5d756328b297d89d3",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_matched_uniform256_things_448346/hi_profile_code.dat": "6415a65b9e892c8515c0b724551552ca04553e7cb7a912c6b9179c6f9e803c4a",
+    "/home/kjhan/BackUP/rar/reports/two_galaxy_fixed_source_1270437/radii.csv": "94733f41d5028c0e38fc73fbac5ce2b07677e9c32f61b4294fd363bdbcece40c"
+  },
+  "limits": "The 256^3 comparison validates the independent implementation against the compiled periodic discrete field. The 512^3 values are an independent numerical reference, not a compiled lagRamses result. Periodic-boundary, continuum, vertical-profile, observational nuisance, and cosmological uncertainties are not established."
+}

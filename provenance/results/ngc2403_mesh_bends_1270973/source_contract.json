@@ -1,0 +1,31 @@
+{
+  "scope": "conditional matched HI profile for uniform periodic lagRamses gate",
+  "unit_length_cm": 1.974833652154475e+23,
+  "unit_density_g_cm3": 1e-24,
+  "surface_density_factor_per_msun_pc2": 0.001057517184997013,
+  "star_rows": 73,
+  "gas_rows": 2501,
+  "stellar_ml": 0.5,
+  "gas_helium_rescale": 0.9779411764705882,
+  "star_exp_scaleheight_code": 0.003772284732776389,
+  "gas_exp_scaleheight_code": 0.003125,
+  "gas_taper_start_code": 0.359375,
+  "gas_taper_end_code": 0.390625,
+  "radial_contract": "piecewise-linear separately for stars and HI; constant inside first sample; star zero past last, HI last value through taper",
+  "vertical_contract": "finite-cell average of normalized exp(-abs(z)/h)/(2h); do not multiply by dz again",
+  "inputs_sha256": {
+    "/gpfs/kjhan/RAR_QUMOND/analysis/ngc2403_matched_hi_448318/annuli.csv": "6cf06b790199dd05ce5fa30cf3d55f6fa007805f45f6884e1d7009299451fb07",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/ngc2403_halogas_448201/annular_coverage.csv": "58ada8d43ba92a7f8b86a8d3e4686e0dc6ff016a9ebf4d199d449a96ee8be7f4",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/ngc2403_lagr_input_448232/star_profile_code.dat": "1cf451b8f9ff983ec083d332f7b4a32ea40ff803752e48e5d756328b297d89d3"
+  },
+  "gpu": "NVIDIA A10",
+  "limits": "approximate common-beam map scenarios; shared outer profile, vertical structure and stellar M/L assumptions; periodic test only",
+  "scenario": "things",
+  "gas_radial_spacing_kpc": 0.01,
+  "blend_kpc": [
+    11,
+    12
+  ],
+  "gas_table_max_abs_interpolation_difference_msun_pc2": 1.5058083342900375e-05,
+  "gas_table_max_abs_over_peak": 1.581139285348419e-06
+}
