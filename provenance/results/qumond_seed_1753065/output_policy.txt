@@ -1,0 +1,1 @@
+a=0.4 compensated peak fixed QUMOND 8 steps each, noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1000000000, zero dumps and backups, dump bytes=0 free_bytes=191605654945792
