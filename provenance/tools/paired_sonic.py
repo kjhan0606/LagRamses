@@ -78,15 +78,35 @@ def entropy(raw, n, entry, *, base=4):
     if raw.shape!=(9088*8**(base-4),5) or not np.isfinite(raw).all() or raw[:,3:].min()<=0:
         raise ValueError("Invalid entropy history")
     parts = []
+    witness = []
     for j,lev in enumerate((base,base+1)):
         pair = []
         for s in (0,n):
             a = raw[(raw[:,0]==s)&(raw[:,1]==lev)]
+            record=a
             a = a[np.argsort(a[:,2])]
             np.testing.assert_array_equal(a[:,2],leaf_keys(lev,base))
             rho, u = a[:,3:].T
+            reference=entry[s,j,[0,5,7,8]].copy()
+            if base==7:
+                # Fortran writes each leaf immediately after adding its mass
+                # and internal energy. Replay in file order before sorting.
+                from math import fsum
+                for i,name in enumerate(("mass","thermal")):
+                    terms=record[:,3+i]
+                    serial=np.cumsum(terms,dtype=np.float64)[-1]/8**lev
+                    precise=fsum(terms)/8**lev
+                    logged=reference[i]
+                    np.testing.assert_allclose(serial,logged,rtol=6.e-15,atol=0.)
+                    nu=(len(terms)-1)*2.**-53
+                    if abs(serial-precise)>precise*nu/(1.-nu):
+                        raise ValueError("Serial sum outside floating point bound")
+                    witness.append(dict(step=s,level=lev,field=name,count=len(terms),
+                                        logged=logged,ordered=serial,compensated=precise,
+                                        relative=abs(serial/precise-1.)))
+                    reference[i]=precise
             np.testing.assert_allclose([rho.sum()/8**lev, u.sum()/8**lev, u.min(), u.max()],
-                                       entry[s,j,[0,5,7,8]],rtol=2.e-12,atol=0.)
+                                       reference,rtol=2.e-12,atol=0.)
             pair.append(u/rho**(5./3.))
         parts.append(pair[1]/pair[0])
     # A coarse leaf covers eight finest lattice sites.
@@ -100,7 +120,8 @@ def entropy(raw, n, entry, *, base=4):
         raise ValueError("Bad coverage of the original failed cell")
     return dict(K_ratio_min_p01_median_p99_max=quant.tolist(),
                 K_ratio_failed_cell=np.mean(parts[0][region]),
-                volume_fraction_K_outside_10pct=np.mean(abs(ratio-1)>.1))
+                volume_fraction_K_outside_10pct=np.mean(abs(ratio-1)>.1),
+                **({"ordered_sums":witness} if base==7 else {}))
 
 
 def write_table(name, rows):
