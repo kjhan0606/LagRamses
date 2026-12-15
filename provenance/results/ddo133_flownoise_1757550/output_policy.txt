@@ -1,0 +1,2 @@
+Isothermal annulus, 120 Myr, prescribed gravity. 24 velocity tracks with 144 off-source noise placements at each of three epochs, fixed tracer profile. No galaxy velocity data, dumps, or backups.
+free_bytes=191317606924288
