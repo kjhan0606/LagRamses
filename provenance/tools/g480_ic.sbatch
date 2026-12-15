@@ -34,7 +34,7 @@ echo "$rev" > revision.txt
 cp "$0" job.sbatch
 echo "Group 480 DMO IC z49 L8-$last only. No snapshots or backups. budget_GiB=$budget free_bytes=$free config=$root/work/music.conf" > storage.txt
 module purge
-module load intel/compiler/2025.3.0 intel/mpi/2021.17 gnu13/13.2.0
+module load intel/tbb/2022.3 intel/umf/1.0.2 intel/compiler-rt/2025.3.0 intel/compiler/2025.3.0 intel/dev-utilities/2025.3.0 intel/mpi/2021.17 gnu13/13.2.0
 export PYTHONOPTIMIZE=0 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 OMP_DYNAMIC=FALSE
 export I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
 py=/home/kjhan/miniconda3/bin/python
