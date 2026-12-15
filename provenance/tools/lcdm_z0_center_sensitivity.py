@@ -11,7 +11,6 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 
-snapshot, catalog_path, tags_path, m200_path, trace_summary_path, out = map(Path, sys.argv[1:7])
 K_DENSITY = 64
 CENTROID_NEIGHBORS = (64, 128, 256)
 QUERY_RADIUS_MPC = 1.0
@@ -49,6 +48,7 @@ def m200c_at_center(xyz, center, box_mpc, particle_mass, rho_crit):
 
 
 def main():
+    snapshot, catalog_path, tags_path, m200_path, trace_summary_path, out = map(Path, sys.argv[1:7])
     if not out.is_dir():
         raise ValueError("Slurm runner must create the output directory")
     trace_summary = json.loads(trace_summary_path.read_text())
