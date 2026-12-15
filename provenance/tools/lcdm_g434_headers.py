@@ -8,12 +8,14 @@ import struct
 from lcdm_g434_metal_layout import FIELDS, LEVELS
 
 
-def check(root, *, metal=False, primordial=False, lowz=False):
+def check(root, *, metal=False, primordial=False, lowz=False, startup_l13=False):
     if lowz and (not metal or primordial):
         raise ValueError("Invalid low-Z layout")
     if primordial and not metal:
         raise ValueError("Primordial ICs require the metal layout")
     nml = (root/"effective.nml").read_text()
+    if startup_l13 and (not primordial or re.search(r"(?im)^\s*initfile\((?![1-5]\))",nml)):
+        raise ValueError("L13 startup requires primordial L8 through L12 inputs only")
     geometry = json.loads((root/"geometry_z99.json").read_text())
     if geometry["candidate_group"]!=434 or geometry["initial_redshift"]!=99:
         raise ValueError("Wrong initial conditions")
@@ -24,7 +26,7 @@ def check(root, *, metal=False, primordial=False, lowz=False):
         return float(values[0].lower().replace("d","e"))
     params = [number(k) for k in ("omega_m","omega_l","h0","omega_b")]
     if (params!=[.3149999976158142,.6850000023841858,67.36000061035156,.04930169880390167]
-            or [number(k) for k in ("boxlen","levelmin","levelmax")]!=[1.,8.,12.]):
+            or [number(k) for k in ("boxlen","levelmin","levelmax")]!=[1.,8.,13. if startup_l13 else 12.]):
         raise ValueError("Changed Group 434 cosmology or AMR range")
     levels = {}
     names = set(FIELDS)

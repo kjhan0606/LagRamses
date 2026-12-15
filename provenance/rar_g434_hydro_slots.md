@@ -797,3 +797,25 @@ identical coordinates, velocities or a common Lagrangian selection.
 A later L13 child does not add CDM particles. The map trace is local
 to rank one. Check global coverage, solver convergence, resource use
 and zero dumps separately before accepting the first step.
+
+[Paired startup runner](tools/lcdm_g434_adaptive_start.sbatch) takes
+the full runner Git revision, the completed g434_birth build number
+and the reviewed SHA256 of the build's PAYLOAD.sha256. The two runs
+execute serially on eight Grammar tasks in one 256 GiB, two-hour
+allocation. The driver checks the executable, compiler and link inputs,
+the 60 original IC digests and the effective headers with two extra
+primordial fields at each input level. Each run writes its own
+effective.nml under runs/g434_start13_JOBID/{fixed,adaptive}.
+The suppression schedule uses noutput=1, aout=1.1, tout=1d100,
+foutput=fbackup=1000000000 and nstepmax=0. Expect zero dumps, with
+500 GiB minimum free space including contingency. Preserve any
+unexpected outputs for inspection. No particle trajectories or
+post-step snapshots are collected.
+
+[Log analysis](tools/lcdm_g434_startup_audit.py) checks the reference
+census before proceeding to the second case, rejects failed gravity
+solves and reports final grid counts, clock records, conservation
+diagnostics and density corrections. A zero L13 count is an allowed
+outcome. Inspect both audit.json files before deciding whether the
+adaptive mask is usable. The test cannot validate stellar birth,
+cooling, late-time force resolution or particle membership in the halo.

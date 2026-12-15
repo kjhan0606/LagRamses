@@ -1,3 +1,4 @@
+import os
 import json
 from pathlib import Path
 import struct
@@ -26,7 +27,7 @@ class Headers(unittest.TestCase):
                 f.write(struct.pack("<4i9fi",48,n,n,n,dx,0.,0.,0.,.01,.315,.685,67.36,.0493017,48))
                 f.truncate(56+n*(8+4*n*n))
             for field in set(FIELDS)-{"deltab"}:
-                (d/("ic_"+field)).hardlink_to(template)
+                os.link(template,(d/("ic_"+field)))
         (root/"geometry_z99.json").write_text(json.dumps(geometry))
 
     def test_layouts_and_registration(self):
@@ -40,19 +41,36 @@ class Headers(unittest.TestCase):
         for level in LEVELS:
             d = self.root/f"ic{level}"
             for slot in (2,3):
-                (d/f"ic_pvar_{slot:05d}").hardlink_to(d/"ic_refmap")
+                os.link(d/"ic_refmap",(d/f"ic_pvar_{slot:05d}"))
         self.assertEqual(check(self.root,metal=True,primordial=True)["levels"][10]["fields"],14)
 
         for level in LEVELS:
             d = self.root/f"ic{level}"
             for slot in (1,6):
-                (d/f"ic_pvar_{slot:05d}").hardlink_to(d/"ic_refmap")
+                os.link(d/"ic_refmap",(d/f"ic_pvar_{slot:05d}"))
         self.assertEqual(check(self.root,metal=True,lowz=True)["levels"][12]["fields"],16)
         with self.assertRaises(ValueError):
             check(self.root,metal=True,lowz=True,primordial=True)
         (self.root/"ic12/ic_pvar_00006").unlink()
         with self.assertRaisesRegex(ValueError,"passive"):
             check(self.root,metal=True,lowz=True)
+
+    def test_empty_child_level(self):
+        from lcdm_g434_adaptive_start import decks
+        for level in LEVELS:
+            folder = self.root/f"ic{level}"
+            (folder/"ic_pvar_00001").rename(folder/"ic_pvar_00013")
+            for slot in (2,3):
+                os.link(folder/"ic_refmap",(folder/f"ic_pvar_{slot:05d}"))
+        for body in decks().values():
+            path = self.root/"effective.nml"
+            path.write_text(body)
+            self.assertEqual(len(check(self.root,metal=True,primordial=True,startup_l13=True)["levels"]),5)
+            with self.assertRaises(ValueError):
+                check(self.root,metal=True,primordial=True)
+            path.write_text(body+"\n initfile(6)='ic13'\n")
+            with self.assertRaises(ValueError):
+                check(self.root,metal=True,primordial=True,startup_l13=True)
 
     def test_invalid_geometry(self):
         for offset,value,message in [(48,.04,"cosmology"),(32,.02,"redshift"),(16,.5,"size"),
