@@ -1,0 +1,3 @@
+/gpfs/kjhan/RAR_QUMOND/runs/qumond_popiii_1752465/newtonian/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/qumond_popiii_1752465/qumond/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/qumond_popiii_1752465/qumond_zero/effective.nml
