@@ -11,7 +11,7 @@ CS=8.
 MYR=1.022712165e-3  # km/s * Myr in kpc
 
 
-def evolve(a,n,mono,F,halo,profile,amp,blocks=3,relative_face=False):
+def evolve(a,n,mono,F,halo,profile,amp,blocks=3,relative_face=False,*,min_steps=0):
     r=a[:,None]*KPC
     dr=r[1,0]-r[0,0]
     dp=2*np.pi/n
@@ -79,6 +79,7 @@ def evolve(a,n,mono,F,halo,profile,amp,blocks=3,relative_face=False):
         return change,(torque*r).sum()
     q=np.zeros((3,len(r),n))
     steps=int(np.ceil(10*MYR*np.max((CS+15)/dr+(np.abs(V-10*r)+CS+15)/(r*dp))/.45))
+    steps=max(steps,min_steps)
     dt=10*MYR/steps
     impulse=0.
     accepted=0
