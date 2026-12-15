@@ -1,0 +1,8 @@
+10 2 0.25 rank=12,12 peak=14.61,17.86 energy_ratio=115.2,198.7 fit_error=3.886e-16,2.998e-15 refined_error=7.356e-06,1.177e-05 fifth=0.05849,0.07905 midpoint=3.335,3.618
+10 2 0.5 rank=12,12 peak=15.04,17.75 energy_ratio=119.7,205.8 fit_error=9.273e-14,9.894e-13 refined_error=6.962e-06,7.976e-06 fifth=0.05694,0.07097 midpoint=3.325,4.019
+10 3 0.25 rank=18,18 peak=14.85,18.24 energy_ratio=138.3,242.2 fit_error=9.905e-16,2.887e-15 refined_error=2.766e-06,5.717e-06 fifth=4.046e-07,5.716e-07 midpoint=3.16,3.53
+10 3 0.5 rank=18,18 peak=15.05,17.58 energy_ratio=142.3,248.4 fit_error=1.069e-13,1.076e-12 refined_error=2.901e-06,4.902e-06 fifth=3.404e-07,4.29e-07 midpoint=3.211,3.709
+30 2 0.25 rank=12,12 peak=15.44,22.1 energy_ratio=311.7,366.2 fit_error=8.327e-16,2.942e-15 refined_error=1.18e-06,1.863e-06 fifth=0.07589,0.1118 midpoint=1.178,1.738
+30 2 0.5 rank=12,12 peak=13.75,19.84 energy_ratio=276.3,352.4 fit_error=6.858e-14,5.396e-13 refined_error=1.19e-06,1.858e-06 fifth=0.06761,0.1003 midpoint=1.153,1.696
+30 3 0.25 rank=18,18 peak=203,385.4 energy_ratio=4.993e+04,1.116e+05 fit_error=8.882e-15,2.556e-14 refined_error=9.587e-06,1.762e-05 fifth=3.032e-06,6.851e-06 midpoint=1.043,1.623
+30 3 0.5 rank=18,18 peak=169.7,322 energy_ratio=4.012e+04,9.125e+04 fit_error=1.283e-12,1.029e-11 refined_error=9.163e-06,1.58e-05 fifth=2.943e-06,5.946e-06 midpoint=0.991,1.627
