@@ -1,0 +1,15 @@
+cold max amplitudes [0.17436334 0.04182087 0.06082246]
+cold 1 intrinsic distances 2.97516960480121 1.7033223789065608
+cold 2 intrinsic distances 2.9990607052457867 2.169552374918898
+fixed max amplitudes [0.18430629 0.04618646 0.07220577]
+fixed 1 intrinsic distances 3.2753322658454285 2.0556203921910354
+fixed 2 intrinsic distances 3.2915105126023847 2.5210740577717945
+gradient max amplitudes [0.18774039 0.04812145 0.08134031]
+gradient 1 intrinsic distances 3.365112210262689 2.1743260173140744
+gradient 2 intrinsic distances 3.365069429928481 2.6318694881428537
+NA_cold third [1. 1. 1. 1.] joint [1. 1. 1. 1.]
+NA_fixed third [1. 1. 1. 1.] joint [1. 1. 1. 1.]
+NA_gradient third [1. 1. 1. 1.] joint [1. 1. 1. 1.]
+R_cold third [1. 1. 1. 1.] joint [1. 1. 1. 1.]
+R_fixed third [1. 1. 1. 1.] joint [1. 1. 1. 1.]
+R_gradient third [1. 1. 1. 1.] joint [1. 1. 1. 1.]
