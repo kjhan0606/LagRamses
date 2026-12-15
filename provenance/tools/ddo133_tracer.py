@@ -11,7 +11,7 @@ CS=8.
 MYR=1.022712165e-3  # km/s * Myr in kpc
 
 
-def evolve(a,n,mono,F,halo,profile,amp,blocks=3,relative_face=False,*,min_steps=0,reservoir=False):
+def evolve(a,n,mono,F,halo,profile,amp,blocks=3,relative_face=False,*,min_steps=0,reservoir=False,joint=False):
     r=a[:,None]*KPC
     dr=r[1,0]-r[0,0]
     dp=2*np.pi/n
@@ -88,6 +88,8 @@ def evolve(a,n,mono,F,halo,profile,amp,blocks=3,relative_face=False,*,min_steps=
     q=np.zeros((3,len(r),n))
     steps=int(np.ceil(10*MYR*np.max((CS+15)/dr+(np.abs(V-10*r)+CS+15)/(r*dp))/.45))
     steps=max(steps,min_steps)
+    if samples_per_block < 1 or steps % samples_per_block:
+        raise ValueError("Sample cadence must divide steps per 10 Myr")
     dt=10*MYR/steps
     impulse=np.zeros(3)
     accepted=0
@@ -113,7 +115,7 @@ def evolve(a,n,mono,F,halo,profile,amp,blocks=3,relative_face=False,*,min_steps=
         deepest=max(deepest,level)
     for k in range(blocks*steps):
         advance(k*dt,(k+1)*dt,dt,0)
-        if (k+1)%steps:
+        if (k+1)%(steps//samples_per_block):
             continue
         d,p,j=eq+q
         mass=abs((q[0]*r).sum()-impulse[0])/(n*(rho*r).sum())
@@ -125,9 +127,16 @@ def evolve(a,n,mono,F,halo,profile,amp,blocks=3,relative_face=False,*,min_steps=
         los=SINE*(u*np.sin(phi)+v*np.cos(phi))
         third=2*(los*np.exp(-3j*phi)).mean(1)
         target=np.interp(RINGS,a,third)
+        if joint:
+            # Restore the pressure-supported background before projection.
+            total=los+SINE*V*np.cos(phi)
+            first=2*(total*np.exp(-1j*phi)).mean(1)
+            np.testing.assert_allclose(first,SINE*V[:,0]+2*(los*np.exp(-1j*phi)).mean(1),atol=1e-11,rtol=0)
+            np.testing.assert_allclose(third,2*(total*np.exp(-3j*phi)).mean(1),atol=1e-11,rtol=0)
+            target=np.stack((np.interp(RINGS,a,first),target))
         if amp==0:
             assert np.max(np.abs(q))<1.e-10
-        yield target,dict(myr=10*(k+1)//steps,steps=accepted,nominal=k+1,depth=deepest,mass_error=mass,
+        yield target,dict(myr=10*(k+1)//steps if samples_per_block==1 else 10*(k+1)/steps,steps=accepted,nominal=k+1,depth=deepest,mass_error=mass,
             mass_exchange=impulse[0]/(n*(rho*r).sum()),angular_exchange=impulse[1]/(n*(eq[2]*r).sum()),
             angular_error=angular,min_fraction=(d/rho).min(),max_fraction=(d/rho).max(),
             max_radial=np.abs(u).max(),max_tangential=np.abs(v).max())
