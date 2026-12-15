@@ -90,21 +90,28 @@ def measure(folder, base, name, n):
         rows.append(dict(grid=2**base,case=name,z=z,left=j-1,right=j,weight=w,
                          U_over_U0=u,commit_over_U0=c,commit_over_Egas0=e,
                          transport_over_U0=u-1-c,growth=norm(f[z]["0_7"])/norm(seed)))
-    return state,rows,f,raw,hist
+    return state,rows,f,raw,hist,entry[-1]
 
 
-def run(root):
-    cases = (root/"cases.txt").read_text().splitlines()[1:]
+def run(root, large=None, prior=None):
+    roots = (root,root) if large is None else (root,root,large)
+    Path("compact").mkdir()
     data,rows,vectors,states = {},[],[],{}
-    for base in (4,5):
+    for base,folder_root in enumerate(roots,4):
+        cases = (folder_root/"cases.txt").read_text().splitlines()[1:]
         subset = [s.split() for s in cases if int(s.split()[1])==base]
         if len(subset)!=2 or [s[-1] for s in subset]!=["0","1"]:
             raise ValueError("Thresholds missing")
-        old = root.parent/subset[0][5]
-        control = old/"baseline"/"run"
+        old = folder_root.parent/subset[0][5]
+        control = old/subset[0][2]/"run"
         baseline = (control/"effective.nml").read_text()
-        for name,folder,n in (("off",old/"baseline",28),("sonic",old/"lcdm",60),
-                              ("zero",root/subset[0][0],60),("unit",root/subset[1][0],60)):
+        if base==6:
+            baseline = baseline.replace("slope_type=9","slope_type=1")
+        entries = [("sonic",old/"lcdm",60),("zero",folder_root/subset[0][0],60),
+                   ("unit",folder_root/subset[1][0],60)]
+        if base!=6:
+            entries.insert(0,("off",old/"baseline",28))
+        for name,folder,n in entries:
             print(base,name,flush=True)
             extra = name in ("zero","unit")
             if name=="sonic":
@@ -123,12 +130,17 @@ def run(root):
                 f = f"paired_force_{l}.tsv"
                 if (folder/"run"/f).read_bytes()!=(control/f).read_bytes():
                     raise ValueError("Force change")
-            state,records,fields,raw,hist = measure(folder,base,name,n)
+            state,records,fields,raw,hist,endpoint = measure(folder,base,name,n)
             if not extra and (abs(state["commit_dU_over_U0"])>1.e-8 or
                               state["first_precommit_nonpositive_update"] is not None):
                 raise ValueError("Invalid pressure-off reference")
-            if name=="off":
-                short,ref = raw,hist
+            prefix = Path("compact")/f"{2**base}_{name}"
+            np.savez_compressed(prefix,phase=hist,gas=raw[[0]+sorted({r[k] for r in records for k in ("left","right")})],
+                                endpoint=endpoint)
+            if name=="off" or (base==6 and name=="sonic"):
+                short,ref = raw[:29],hist[:28]
+                if base==6:
+                    clock = raw[:,:4]
             else:
                 np.testing.assert_array_equal(raw[:29,:4],short[:,:4])
                 np.testing.assert_array_equal(raw[0],short[0])
@@ -136,7 +148,7 @@ def run(root):
                     clock=raw[:,:4]
                 else:
                     np.testing.assert_array_equal(raw[:,:4],clock)
-                if name=="zero":
+                if name=="zero" and base!=6:
                     np.testing.assert_array_equal(raw[:29],short)
                     np.testing.assert_array_equal(hist[:28],ref)
             rows.extend(records)
@@ -151,13 +163,25 @@ def run(root):
                 vectors.append(dict(pair=label,z=z,band=band,**d))
     for name in ("off","sonic","zero","unit"):
         compare(name+"_16_32",data[4,name],data[5,name])
-    for b in (4,5):
+        if large is not None and name!="off":
+            compare(name+"_32_64",data[5,name],data[6,name])
+    for b in range(4,4+len(roots)):
         compare(f"unit_zero_{2**b}",data[b,"unit"],data[b,"zero"])
         compare(f"sonic_zero_{2**b}",data[b,"sonic"],data[b,"zero"])
+    if prior is not None:
+        original = json.loads((prior/"audit.json").read_text())
+        replay = {k:v for k,v in states.items() if not k.startswith("64_")}
+        if json.loads(json.dumps(replay,allow_nan=False))!=original:
+            raise ValueError("Small meshes changed")
+        for base in (5,6):
+            initial = data[base,"zero"][49.]["0_7"]
+            seed = data[4,"zero"][49.]["0_7"]
+            if norm(initial-seed)>1.e-6*norm(seed):
+                raise ValueError("Initial modes differ across grids")
     write_table("growth.csv",rows)
     write_table("vectors.csv",vectors)
     Path("audit.json").write_text(json.dumps(states,indent=2,allow_nan=False)+"\n")
 
 
 if __name__=="__main__":
-    run(Path(sys.argv[1]))
+    run(*map(Path,sys.argv[1:]))
