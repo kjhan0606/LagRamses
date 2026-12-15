@@ -26,9 +26,10 @@ cp "$src"/{extent128.json,extent256.json,gaps.csv} .
 if [[ $2 != 1753713 ]];then
     cp "$src"/{extent512.json,native.csv} .
 fi
+git -C "$repo" show "$1:provenance/results/ddo52_force_grid_1630196/resolution_rings.csv" > resolution_rings.csv
 sha256sum *.json *.csv controls.py job.sbatch revision.txt > inputs.sha256
 export OPENBLAS_NUM_THREADS=1
 /home/kjhan/miniconda3/bin/python -B controls.py > analysis.log
 sha256sum -c --status inputs.sha256
-sha256sum controls.csv partition.csv analysis.log inputs.sha256 > results.sha256
+sha256sum reference.csv controls.csv partition.csv analysis.log inputs.sha256 > results.sha256
 echo COMPLETE > COMPLETE

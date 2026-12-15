@@ -72,3 +72,23 @@ with open("partition.csv","x") as out:
                 raise ValueError("Invalid halo grid")
             qh,qe,eh=np.array(sample).T
             print(n,family,"E-H",min(eh),max(eh),"same direction",sum(qe*eh>0),"/72")
+
+# Alternate uniform reference has a different force stencil and ring sampling.
+with open("resolution_rings.csv") as f:
+    rings={}
+    for s in csv.DictReader(f):
+        tag=(s["weighting"],int(s["mesh"]),s["model"],float(s["angle_arcsec"]))
+        if tag in rings:
+            raise ValueError("Duplicate reference ring")
+        rings[tag]=float(s["g_m_s2"])/1.2e-10
+with open("reference.csv","x") as out:
+    writer=csv.writer(out,lineterminator="\n")
+    writer.writerow("n map baryons qumond empirical simple Q_E Q_S S_E".split())
+    for n,k in product((128,256,512),keys):
+        pair=[]
+        for model in ("newtonian","qumond"):
+            g=np.array([rings[k,n,model,a] for a in (36,72,108)])
+            pair.append(dict(g_over_a0=g,bend=bend(g)))
+        control=decomposition(pair)
+        writer.writerow([n,k,*control])
+        print("reference",n,k,"Q-E",control[4],"S-E",control[6])
