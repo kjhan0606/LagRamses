@@ -41,7 +41,7 @@ def initial_classes(reader):
 
 
 def inventory(snapshot, center_box, r200c_kpc, expected_a, fine_mass_code, *, science_radii_kpc=(),
-              annulus_edges_kpc=None, disc_normal=None, half_height_kpc=None, ic_reader=None, birth_log=None):
+              annulus_edges_kpc=None, disc_normal=None, half_height_kpc=None, ic_reader=None, birth_log=None, dark_layers=False):
     center_box = np.asarray(center_box, dtype=np.float64)
     if center_box.shape != (3,) or not np.all((0 <= center_box) & (center_box < 1)):
         raise ValueError("Expected three halo-centre coordinates in [0, 1) in the snapshot frame")
@@ -55,6 +55,8 @@ def inventory(snapshot, center_box, r200c_kpc, expected_a, fine_mass_code, *, sc
         raise ValueError("Science aperture radii must be finite, positive and unique")
 
     annuli = any(v is not None for v in (annulus_edges_kpc, disc_normal, half_height_kpc))
+    if dark_layers and not annuli:
+        raise ValueError("Dark layers require a disc frame")
     if birth_log is not None and (not annuli or ic_reader is None):
         raise ValueError("Birth marker requires disc annuli and a verified IC reader")
     if annuli:
@@ -99,6 +101,11 @@ def inventory(snapshot, center_box, r200c_kpc, expected_a, fine_mass_code, *, sc
                 raise ValueError("Snapshot or finest mass disagrees with IC reader")
             fine_mass_code = float(classes[-1])
             census = np.zeros((1+len(all_radii_box),len(levels)),dtype=np.int64)
+        if dark_layers:
+            if units.box_kpc<=32:
+                raise ValueError("Dark layers require a box wider than 32 physical kpc")
+            shells = ((2,8),(8,16),(2,16))
+            layers = np.zeros((3,2,3))  # shell, height band, mass/second moment/coarse count
         mass_unit = units.mass_msun
 
         particles = handle["particles"]
@@ -140,6 +147,16 @@ def inventory(snapshot, center_box, r200c_kpc, expected_a, fine_mass_code, *, sc
                 dm_distance = distance[cdm]
                 for row,limit in zip(census[1:],all_radii_box):
                     row += np.bincount(ids[dm_distance<=limit],minlength=len(levels))
+            if dark_layers:
+                # Use spherical radii, independent of the cylindrical stellar aperture.
+                local = cdm & (distance < 16/units.box_kpc)
+                s = distance[local]*units.box_kpc
+                height = abs(delta[local]@normal)*units.box_kpc
+                m = mass[local]*mass_unit
+                for j,(lo,hi) in enumerate(shells):
+                    for k in range(2):
+                        use = (s>=lo)&(s<hi)&(height>=k*.5)&(height<(k+1)*.5)
+                        layers[j,k] += (m[use].sum(),m[use]@m[use],coarse[local][use].sum())
             nearest_coarse_box = min(nearest_coarse_box, distance[coarse].min(initial=np.inf))
             if annuli:
                 # Reject distant particles before projecting into disc coordinates.
@@ -202,6 +219,13 @@ def inventory(snapshot, center_box, r200c_kpc, expected_a, fine_mass_code, *, sc
             reader=str(ic_reader.resolve()), levels=levels.tolist(), mass_code=classes.tolist(),
             domain_counts=census[0].tolist(), sphere_radii_kpc=np.r_[radius_kpc,science_radii].tolist(),
             sphere_counts=census[1:].tolist())
+    if dark_layers:
+        result["dark_layers"] = dict(normal=normal.tolist(),abs_z_edges_kpc=[0.,.5,1.],
+            shells=[dict(spherical_edges_kpc=[lo,hi],mass_msun=row[:,0].tolist(),
+                         difference_msun=float(row[0,0]-row[1,0]),
+                         poisson_scale_msun=float(np.sqrt(row[:,1].sum())),
+                         coarser_counts=row[:,2].astype(int).tolist())
+                    for (lo,hi),row in zip(shells,layers,strict=True)])
     if science_radii.size:
         science = []
         for index, radius in enumerate(science_radii, start=3):
@@ -258,13 +282,15 @@ def main():
     parser.add_argument("--disc-normal", type=float, nargs=3)
     parser.add_argument("--half-height-kpc", type=float)
     parser.add_argument("--birth-log",type=Path,help="Matching run.log for slot-18 gas marker census")
+    parser.add_argument("--dark-layers",action="store_true",
+                        help="Count CDM in the NGC 2403 equal-volume spherical bands")
     args = parser.parse_args()
     if args.output.exists():
         raise FileExistsError(args.output)
     result = inventory(
         args.snapshot, args.center_box, args.r200c_kpc, args.aexp, args.finest_mass_code,
         science_radii_kpc=args.science_radius_kpc, annulus_edges_kpc=args.annulus_edges_kpc,
-        disc_normal=args.disc_normal, half_height_kpc=args.half_height_kpc, ic_reader=args.ic_reader, birth_log=args.birth_log,
+        disc_normal=args.disc_normal, half_height_kpc=args.half_height_kpc, ic_reader=args.ic_reader, birth_log=args.birth_log, dark_layers=args.dark_layers,
     )
     with args.output.open("x") as stream:
         json.dump(result, stream, indent=2, allow_nan=False)

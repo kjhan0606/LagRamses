@@ -48,6 +48,24 @@ class DiscParticles(unittest.TestCase):
         self.assertEqual(result["science_sphere_apertures"][0]["stellar_particle_count"],3)
         self.assertEqual(self.measure()["apertures"],result["apertures"])
 
+    def test_dark_layers(self):
+        with self.assertRaises(ValueError):
+            self.measure(dark_layers=True)
+        with h5py.File(self.path,"a") as f:
+            f["particles/x_1"][:2] = (self.center[0]+np.array([3.,9.])/64)%1.
+            f["particles/x_2"][0] = self.center[1]-.75/64
+        with patch.object(halo,"CHUNK_SIZE",1):
+            r = self.measure(dark_layers=True,annulus_edges_kpc=[0,1],disc_normal=[0,-2,0],
+                             half_height_kpc=.1)
+        a,b,c = r["dark_layers"]["shells"]
+        unit = r["mass_unit_msun"]*1e-6
+        self.assertAlmostEqual(a["difference_msun"]/unit,-1.)
+        self.assertAlmostEqual(b["difference_msun"]/unit,8.)
+        self.assertAlmostEqual(c["difference_msun"]/unit,7.)
+        self.assertAlmostEqual(c["poisson_scale_msun"]/unit,np.sqrt(65.))
+        self.assertEqual(c["coarser_counts"],[1,0])
+        json.dumps(r,allow_nan=False)
+
     def test_invalid_geometry(self):
         for edges, normal in (([1,1],[1,0,0]),([1,32],[1,0,0]),([0,2],None),([0,2],[0,0,0])):
             with self.assertRaises(ValueError):
