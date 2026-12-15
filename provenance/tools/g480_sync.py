@@ -13,7 +13,9 @@ def check(before,after,kick):
     return error.max()/scale
 
 
-def analyze(base):
+def analyze(base,level=11):
+    assert level in (11,12)
+    count = 8**(level-10)
     events = [r.split() for r in Path('run.log').read_text().splitlines() if 'G480_SYNC_KICK' in r]
     assert len(events)==13
     rows = []
@@ -26,9 +28,9 @@ def analyze(base):
         assert f[0]==v[0]==g[0] and abs(float(epoch)-v[0])<1e-15
         np.testing.assert_allclose(f,g,rtol=1e-12,atol=1e-18)
         f = f[1:].reshape(2930*64,10)
-        assert np.all(f[:,0]==8)
-        before = f[:,7:]/8
-        after,kick = np.split(v[1:].reshape(2930*64,6)/8,2,axis=1)
+        assert np.all(f[:,0]==count)
+        before = f[:,7:]/count
+        after,kick = np.split(v[1:].reshape(2930*64,6)/count,2,axis=1)
         residual = check(before,after,kick)
         if i>1:
             assert np.linalg.norm(kick)>0
@@ -47,4 +49,4 @@ if __name__=='__main__':
         pass
     else:
         raise AssertionError('Reversed kick accepted')
-    analyze(Path(sys.argv[1]))
+    analyze(Path(sys.argv[1]),int(sys.argv[2]) if len(sys.argv)>2 else 11)
