@@ -9,11 +9,13 @@ from g480_scale import vector, shear, tensors, write
 ROOT = Path('provenance/results')
 
 
-def analyze(prior):
-    ref = json.loads((ROOT/'g480_evolve_1758757/evolution.json').read_text())
+def analyze(prior,level=11):
+    assert level in (11,12)
     data = json.loads(Path('evolution.json').read_text())
-    for key in ('history','particle_signature','grid_counts','energy'):
-        assert ref[key]==data[key],key
+    if level==11:
+        ref = json.loads((ROOT/'g480_evolve_1758757/evolution.json').read_text())
+        for key in ('history','particle_signature','grid_counts','energy'):
+            assert ref[key]==data[key],key
     epochs = [np.fromfile(prior,dtype='<f8',count=1)[0]]+[data['history'][str(i)]['a'] for i in range(1,13)]
     assert np.all(np.diff(epochs)>0)
     lines = [line.split() for line in Path('run.log').read_text().splitlines() if 'G480_SERIES_FORCE' in line]
@@ -25,12 +27,12 @@ def analyze(prior):
     rows = []
     for i,(line,a) in enumerate(zip(lines,epochs,strict=True)):
         tag,n,scale,count = line
-        assert tag=='G480_SERIES_FORCE' and int(n)==i+1 and int(count)==1500160
+        assert tag=='G480_SERIES_FORCE' and int(n)==i+1 and int(count)==2930*8**(level-8)
         raw = np.fromfile(f'forces_{i+1:04d}.bin',dtype='<f8')
         np.testing.assert_allclose([float(scale),raw[0]],a,atol=1e-15,rtol=0)
         if i==0:
             np.testing.assert_allclose(raw,np.fromfile(prior,dtype='<f8'),rtol=1e-12,atol=1e-18)
-        z = raw[1:].reshape(2930,64,10)/8
+        z = raw[1:].reshape(2930,64,10)/8**(level-10)
         assert np.isfinite(z).all() and np.all(z[:,:,0]==1)
         assert np.all((z[:,:,1:3]>=0)&(z[:,:,1:3]<=1))
         g = z[:,:,3:6]
@@ -47,7 +49,7 @@ def analyze(prior):
                              coarser=z[take,:,2].mean(),gain=vec['gain'],residual=vec['fitted_fractional_rms'],
                              shear_gain=tidal['gain'],shear_residual=tidal['fitted_fractional_rms'],
                              torque_rotation_deg=angle(first,t),torque_ratio=np.linalg.norm(t)/np.linalg.norm(first),
-                             torque_bound_fraction=bound(var[take].mean(),11)/np.linalg.norm(t)))
+                             torque_bound_fraction=bound(var[take].mean(),level)/np.linalg.norm(t)))
     write(Path('epochs.csv'),rows)
 
 
