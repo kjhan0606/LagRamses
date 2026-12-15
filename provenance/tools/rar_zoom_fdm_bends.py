@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 
 from ngc2403_radial_contrast import STRIDES, contrast_weights
-from rar_zoom_equal_gbar import design
+from rar_zoom_equal_gbar import balanced_rectangle
 from rar_zoom_source import extract, forces
 
 
@@ -48,21 +48,7 @@ def paired(radii, cases, tolerance_dex):
                 counts["unsupported_force"] += 1
                 row["balanced"] = None
                 continue
-            weights = design(r, [row], balance=True)[0,idx]
-            logs = np.log10(g[:,:,idx])
-            projection = logs @ weights
-            scale = (abs(logs[:,1])+abs(logs[:,2])) @ abs(weights)
-            floor = 64*np.finfo(float).eps*np.maximum(1.,scale)
-            gap = projection[:,1] - projection[:,2]
-            base, wide, fine, wide_fine = gap.tolist()
-            row["balanced"] = dict(
-                weights=weights.tolist(),
-                bends_dex={key:dict(zip(FIELDS, v.tolist())) for key,v in zip(CASES,projection)},
-                qumond_minus_fdm_dex=dict(zip(CASES, gap.tolist())),
-                box_shift_dex=wide-base, mesh_shift_dex=fine-base,
-                interaction_dex=(wide_fine-wide)-(fine-base),
-                roundoff_floor_dex=dict(zip(CASES, floor.tolist())),
-                same_nonzero_sign=None if np.any(abs(gap)<=floor) else bool(np.min(gap)>0 or np.max(gap)<0))
+            row["balanced"] = balanced_rectangle(r, row, idx, g[:,:,idx], "fdm")
     return dict(counts=counts, pairs=rows, tolerance_dex=tolerance_dex)
 
 

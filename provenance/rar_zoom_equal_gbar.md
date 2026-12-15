@@ -2551,3 +2551,35 @@ A nonpositive or uncertified median invalidates the joint score
 but does not suppress valid neighbouring diagnostics. Missing angular
 samples preclude the path check. No sign result supplies a resolution
 cut, measures a velocity residual or admits a ring into the selection.
+
+### Joint sensitivity of a CDM pair to box size and grid pitch
+
+Pass --wide-fine to rar_zoom_cutout_compare.py to add the midplane
+calculation at twice the box width and half the cell spacing. The
+largest grid then has 4N cells per side for a base grid of N per side.
+Reserve memory accordingly. The fourth calculation reuses the same
+snapshot, anchor, orientation and angles. Within the larger volume
+the mass of each component must agree between resolutions.
+
+The original three cases still select the pairs. For each selected
+pair, wide_fine.matches reports whether the extra reconstruction meets
+the same central baryonic acceleration tolerance. Check passes_pilot_windows
+as well when using pilot cuts. A failed cut leaves the pair in the
+report. Nonpositive accelerations suppress the balanced logarithmic
+comparison. The fourth reconstruction supplies no additional native
+AMR data, projected velocities or particle mass classification.
+
+For the fixed six radii, apply the balanced weights to log median
+inward acceleration in each reconstruction. Let G denote the QUMOND
+contrast minus the baryons plus CDM contrast. The interaction is
+
+    (G_wide_fine - G_wide) - (G_fine - G_base).
+
+The signed contributions follow inner then outer triplet order.
+Compare their absolute sum with the absolute net interaction to
+identify cancellations. The FDM calculation shares the same projection
+and interaction routine but requires a baryonic match in all four cases.
+For comparisons across dark components use only matches common to all
+four grids and check the input radii. The sign flag includes a roundoff
+allowance. Neither a common sign nor a small interaction rules out a
+shared bias or a large shift with one numerical parameter alone.

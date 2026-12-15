@@ -32,6 +32,58 @@ def design(radius, rows, *, balance=False):
     return w
 
 
+def balanced_rectangle(r, row, idx, g, control):
+    """Project one fixed pair in base, wide, fine and wide-fine order."""
+    keys = (*CASES, "wide_fine")
+    fields = ("baryon", "qumond", control)
+    if g.shape != (4,3,6) or np.any(g<=0) or not np.isfinite(g).all():
+        raise ValueError("Expected four positive six-ring profiles for all three fields")
+    weights = design(r, [row], balance=True)[0,idx]
+    logs = np.log10(g)
+    projection = logs @ weights
+    scale = (abs(logs[:,1])+abs(logs[:,2])) @ abs(weights)
+    floor = 64*np.finfo(float).eps*np.maximum(1.,scale)
+    gap = projection[:,1] - projection[:,2]
+    base, wide, fine, wide_fine = gap.tolist()
+    # Subtract the same two models at each radius before combining grids.
+    terms = (logs[:,1]-logs[:,2])*weights
+    interaction = (terms[3]-terms[1])-(terms[2]-terms[0])
+    net = (wide_fine-wide)-(fine-base)
+    if abs(interaction.sum()-net)>floor.sum():
+        raise ArithmeticError("Inconsistent six-ring mesh response")
+    return dict(
+        weights=weights.tolist(),
+        bends_dex={key:dict(zip(fields, v.tolist())) for key,v in zip(keys,projection)},
+        **{f"qumond_minus_{control}_dex":dict(zip(keys, gap.tolist()))},
+        box_shift_dex=wide-base, mesh_shift_dex=fine-base,
+        interaction_dex=net, interaction_by_ring_dex=interaction.tolist(),
+        interaction_abs_sum_dex=float(np.sum(abs(interaction))),
+        roundoff_floor_dex=dict(zip(keys, floor.tolist())),
+        same_nonzero_sign=None if np.any(abs(gap)<=floor) else bool(np.min(gap)>0 or np.max(gap)<0))
+
+
+def fourth_case(report, data, r):
+    """Read an optional fourth midplane profile without modifying sample selection."""
+    extra = report["wide_fine"]
+    wide = report["cases"]["wide"]
+    for key in ("radii_kpc","disc_normal","major","azimuths_rad"):
+        if not np.array_equal(extra[key],wide[key]):
+            raise ValueError(f"Unmatched wide-fine {key}")
+    f,w = extra["source"],wide["source"]
+    for key in ("snapshot","center_box","physical_box_kpc","scale_factor","time_seconds","dark_component"):
+        if not np.array_equal(f[key],w[key]):
+            raise ValueError(f"Unmatched wide-fine {key}")
+    if (f["level"]!=w["level"]+1 or f["mesh"]!=2*w["mesh"]
+            or not np.array_equal(f["start"],2*np.asarray(w["start"]))):
+        raise ValueError("Unaligned wide-fine cutout")
+    fields = ("baryon","qumond","halo")
+    g = np.asarray([[data[k][name] for name in fields] for k in CASES]+
+                   [[extra["fields"][name]["median_m_s2"] for name in fields]],float)
+    if g.shape!=(4,3,len(r)) or not np.isfinite(g).all():
+        raise ValueError("Invalid wide-fine forces")
+    return g
+
+
 def radial_mesh_limits(radii, physical_box_kpc):
     """Necessary and sufficient geometric bounds for distinct cells along common rays."""
     r = np.asarray(radii,float)
@@ -314,6 +366,7 @@ def paired_features(report, tolerance_dex, *, pilot=None):
                      for m in ("baryon", "qumond", "halo")}
         data[key]["native"] = vector(native["median_m_s2"])
 
+    rectangle = fourth_case(report,data,r) if "wide_fine" in report else None
     counts = dict(candidates=0, nonpositive_center=0, outside_tolerance=0,
                   matched=0, unsupported_force=0, native_support_certified=0)
     if pilot is not None:
@@ -369,6 +422,18 @@ def paired_features(report, tolerance_dex, *, pilot=None):
                 row["minimum_baryon_speed_kms"] = {k: float(np.sqrt(min(v[idx]))) for k,v in speed2.items()}
             if "resolution_audit" in report:
                 row["balanced_resolution_shifts"] = resolution_shifts(report,row,idx)
+            if rectangle is not None:
+                extra_bar = rectangle[3,0,centers]
+                offset = float(np.diff(np.log10(extra_bar))[0]) if min(extra_bar)>0 else None
+                box_check = dict(outer_minus_inner_log_gbar_dex=offset,
+                                 matches=offset is not None and abs(offset)<=tolerance_dex+1.e-14,
+                                 balanced=None)
+                if pilot is not None:
+                    speed_sq = rectangle[3,0]*r*(M_PER_KPC/1.e6)
+                    box_check["passes_pilot_windows"] = all(pilot_window(r,speed_sq,t) for t in (a,b))
+                if np.all(rectangle[:,:,idx]>0):
+                    box_check["balanced"] = balanced_rectangle(r,row,idx,rectangle[:,:,idx],"halo")
+                row["wide_fine"] = box_check
             rows.append(row)
             bad = [key+"/"+name for key, fields in data.items() for name, g in fields.items()
                    if np.any(g[idx] <= 0)]

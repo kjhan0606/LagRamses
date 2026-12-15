@@ -244,7 +244,7 @@ def resolution_audit(cases, census):
 
 def compare(snapshot, center, level, mesh, radii, normal, major, *, view=None, planned_view=None, force_heights=None,
             ic_reader=None, r200c_kpc=None, aexp=None, annulus_edges=None,
-            half_height=None, birth_log=None):
+            half_height=None, birth_log=None, wide_fine=False):
     audit = (ic_reader, r200c_kpc, aexp)
     if any(x is None for x in audit) and not all(x is None for x in audit):
         raise ValueError("Specify IC reader, catalogue R200c and epoch together")
@@ -319,6 +319,15 @@ def compare(snapshot, center, level, mesh, radii, normal, major, *, view=None, p
         report["halo_minus_native_m_s2"] = dict(rms=np.sqrt(np.mean(diff**2, axis=1)).tolist(),
                                                peak_abs=np.max(abs(diff), axis=1).tolist())
         cases[key] = report
+    if wide_fine:
+        # Keep the extra midplane check separate from the original three-case selection.
+        b,d,meta = extract(snapshot,center,level+1,4*mesh,anchor_level=level)
+        wide = cases["wide"]["source"]
+        np.testing.assert_array_equal(np.asarray(wide["start"])*2,meta["start"])
+        for family,mass in wide["mass_msun"].items():
+            np.testing.assert_allclose(meta["mass_msun"][family],mass,rtol=1.e-11,atol=0.)
+        fourth = forces(b,d,meta,radii,normal,major,azimuths)
+        del b,d
     after = snapshot.stat()
     if (before.st_ino, before.st_size, before.st_mtime_ns) != (after.st_ino, after.st_size, after.st_mtime_ns):
         raise ValueError("Snapshot changed during extraction")
@@ -327,6 +336,8 @@ def compare(snapshot, center, level, mesh, radii, normal, major, *, view=None, p
     for family, mass in base["mass_msun"].items():
         np.testing.assert_allclose(fine["mass_msun"][family], mass, rtol=1.e-11, atol=0)
     result = dict(cases=cases, native=parent, bends=list(bends(radii, parent, cases)))
+    if wide_fine:
+        result["wide_fine"] = fourth
     if plan is not None:
         result["projection_plan"] = plan
     if ic_reader is not None:
@@ -404,6 +415,7 @@ if __name__ == "__main__":
     cli.add_argument("--mesh", type=int, required=True)
     cli.add_argument("--radii-kpc", type=float, nargs="+", required=True)
     cli.add_argument("--force-heights-kpc",type=float,nargs="+")
+    cli.add_argument("--wide-fine",action="store_true",help="Add a midplane grid with 4*mesh cells per side")
     cli.add_argument("--planned-view",type=Path,help="Use gas-view sampling and beam without velocities")
     cli.add_argument("--gas-view",type=Path,help="JSON with inclination_deg, indices and systemic_kms")
     cli.add_argument("--ic-reader",type=Path)
@@ -416,7 +428,7 @@ if __name__ == "__main__":
     if args.output.exists():
         raise FileExistsError(args.output)
     data = compare(args.snapshot, args.center, args.level, args.mesh, args.radii_kpc, args.normal, args.major,
-                   force_heights=args.force_heights_kpc,annulus_edges=args.annulus_edges_kpc,
+                   wide_fine=args.wide_fine,force_heights=args.force_heights_kpc,annulus_edges=args.annulus_edges_kpc,
                    half_height=args.half_height_kpc,birth_log=args.birth_log,
                    ic_reader=args.ic_reader,r200c_kpc=args.r200c_kpc,aexp=args.aexp,
                    planned_view=json.loads(args.planned_view.read_text()) if args.planned_view else None,

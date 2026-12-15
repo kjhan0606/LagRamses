@@ -322,6 +322,37 @@ class ZoomSource(unittest.TestCase):
         self.assertEqual(result["counts"]["matched"], 1)
         self.assertFalse(result["pairs"][0]["native_support_certified"])
 
+    def test_wide_fine_frozen_selection(self):
+        from rar_zoom_cutout_compare import compare
+        from rar_zoom_equal_gbar import paired_features
+        with h5py.File(self.path, "a") as h:
+            for d in (1,2,3):
+                h[f"particles/x_{d}"][1] = .53
+        args = (self.path,[.52]*3,4,8,[.2,.4,.6,.8,1.,1.2],[0,0,1],[1,0,0])
+        original = compare(*args)
+        report = compare(*args,wide_fine=True)
+        self.assertEqual({k:v for k,v in report.items() if k!="wide_fine"},original)
+        def projected():
+            result = paired_features(report,10.)
+            json.dumps(result,allow_nan=False)
+            return result["pairs"][0].pop("wide_fine")
+        trial = projected()
+        self.assertTrue(trial["matches"])
+        b = trial["balanced"]
+        g = b["qumond_minus_halo_dex"]
+        self.assertAlmostEqual(b["interaction_dex"],g["base"]+g["wide_fine"]-g["fine"]-g["wide"])
+        extra = report["wide_fine"]
+        extra["fields"]["baryon"]["median_m_s2"][1] *= 1.e20
+        self.assertFalse(projected()["matches"])
+        extra["fields"]["halo"]["median_m_s2"][3] = 0.
+        self.assertIsNone(projected()["balanced"])
+        result = paired_features(report,10.)
+        del result["pairs"][0]["wide_fine"]
+        self.assertEqual(result,paired_features(original,10.))
+        extra["source"]["start"][0] += 1
+        with self.assertRaisesRegex(ValueError,"Unaligned"):
+            projected()
+
     def test_bend_sign_and_nonpositive_mask(self):
         from rar_zoom_cutout_compare import bends
         r = [1.,2.,4.]
@@ -446,6 +477,8 @@ nstep_coarse = 3
         self.assertAlmostEqual(row["box_shift_dex"],.1*w)
         self.assertAlmostEqual(row["mesh_shift_dex"],.2*w)
         self.assertAlmostEqual(row["interaction_dex"],-.5*w)
+        np.testing.assert_allclose(row["interaction_by_ring_dex"],[0,0,0,0,-.5*w,0],atol=1.e-14)
+        self.assertAlmostEqual(row["interaction_abs_sum_dex"],.5*w)
         self.assertFalse(row["same_nonzero_sign"])
         fields["qumond"]["median_m_s2"] = (10**(baseline+.2)).tolist()
         self.assertIsNone(run()["pairs"][0]["balanced"]["same_nonzero_sign"])
