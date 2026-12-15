@@ -176,9 +176,10 @@ def main():
                 assert r["steps"] == 60
                 stop = np.column_stack((data[f"{key}{n}"], vol))
                 stats = measure(start, stop)
-                stats.update(localize(start, stop, n))
-                np.testing.assert_allclose(sum(stats[k] for k in stats if k.endswith("_below") and k != "mass_below"),
+                regions = localize(start, stop, n)
+                np.testing.assert_allclose(sum(regions[k] for k in regions if k.endswith("_below")),
                                            stats["mass_below"], atol=1e-14, rtol=0.)
+                stats.update(regions)
                 kvals = start[:, 1] / start[:, 0]**(5./3.)
                 np.testing.assert_allclose([kvals.min(), kvals.max()],
                                            [r["initial_K_min"], r["initial_K_max"]], rtol=3e-14, atol=0)
