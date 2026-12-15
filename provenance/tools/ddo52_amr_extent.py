@@ -1,0 +1,89 @@
+"""DDO 52 matched finest-spacing fields with variable disc coverage."""
+import json
+import numpy as np
+from scipy.ndimage import map_coordinates
+from qumond_remap_fft import owner,uniform
+from qumond_remap_source import solver
+from paired_composite import topology
+
+N=128
+A0=1.2e-8*3.8707679655184575e15**2/1.974833652154475e23
+COEFF=4*np.pi
+
+
+def density(name):
+    table=np.loadtxt(name+"_disc_map_code.dat.gz",skiprows=2)
+    surface=table.reshape(256,256,2).transpose(1,0,2).reshape(64,4,64,4,2).mean((1,3))
+    surface=np.pad(surface,((32,32),(32,32),(0,0)))
+    heights=np.array([.2565462950223418,.2])/64
+    z=np.arange(N+1)/N-.5
+    cdf=.5*np.sign(z[:,None])*(-np.expm1(-abs(z[:,None])/heights))
+    rho=surface@np.diff(cdf,axis=0).T*N
+    np.testing.assert_allclose(rho.mean(),table.sum()/512**2,rtol=1e-12)
+    return rho
+
+
+def mesh(radius,height):
+    rows=np.zeros((512,7))
+    rows[:,1]=3
+    rows[:,2:5]=(np.indices((8,)*3).reshape(3,-1).T+.5)/8
+    rows[:,5]=.125
+    bits=np.indices((2,)*3).reshape(3,-1).T-.5
+    def split(flag):
+        child=np.repeat(rows[flag],8,axis=0)
+        child[:,1]+=1
+        child[:,5]*=.5
+        child[:,2:5]+=np.tile(bits,(flag.sum(),1))*child[:,5,None]
+        return np.vstack((rows[~flag],child))
+    for level in range(3,7):
+        edge=64*(abs(rows[:,2:5]-.5)-rows[:,5,None]/2)
+        rows=split((rows[:,1]==level)&np.all(edge<[radius,radius,height],axis=1))
+    for _ in range(5):
+        l,r,_,_=topology(rows)
+        flag=np.zeros(len(rows),bool)
+        for i,j in ((l,r),(r,l)):
+            flag[i[(rows[i,1]+1)<rows[j,1]]]=True
+        if not flag.any():
+            return rows
+        rows=split(flag)
+    raise ValueError("Unbalanced hierarchy")
+
+
+def rings(get):
+    radius=np.array([36,72,108])*10300*np.pi/648000
+    phi=np.arange(128)*np.pi/64
+    direction=np.array([np.cos(phi),np.sin(phi)])
+    xy=N/2-.5+radius[:,None]*direction[:,None,:]*N/64
+    coords=np.concatenate((xy,np.full((1,3,128),N/2-.5)))
+    inward=sum(-direction[j]*map_coordinates(get(j),coords,order=1) for j in range(2))
+    med=np.median(inward,axis=1)
+    if min(med)<=0:
+        raise ValueError("Nonpositive median")
+    w=np.log(2)/np.log(3)
+    return dict(g_over_a0=(med/A0).tolist(),bend=float(np.log10(med)@np.array([w-1,1,-w])))
+
+
+def fft(rho):
+    return [rings(lambda j:-v[j]) for v in uniform(rho,COEFF,A0)]
+
+
+sources={key:density(key) for key in ("natural","robust")}
+ref={key:fft(rho) for key,rho in sources.items()}
+cases=[]
+for radius,height in ((6,1),(8,1),(6,2),(8,2)):
+    rows=mesh(radius,height)
+    ids=owner(rows,N)
+    if np.min(rows[ids[52:76,52:76,63:65],1])!=7:
+        raise ValueError("Ring coverage")
+    solve=solver(rows,COEFF,A0)
+    for key,rho in sources.items():
+        avg=np.bincount(ids.ravel(),weights=rho.ravel())/(N*rows[:,5])**3
+        np.testing.assert_allclose(avg@rows[:,5]**3,rho.mean(),rtol=1e-12)
+        fields,res=solve(avg)
+        amr=[rings(lambda j:v[ids,j]) for v in fields]
+        matched=fft(avg[ids])
+        cases.append(dict(radius=radius,height=height,leaves=len(rows),map=key,residual=res,
+                          amr=amr,matched=matched))
+        print(radius,height,len(rows),key,*[round(x[1]["bend"],7) for x in (amr,matched,ref[key])],flush=True)
+with open("extent.json","x") as stream:
+    json.dump(dict(uniform=ref,cases=cases),stream,indent=2,allow_nan=False)
