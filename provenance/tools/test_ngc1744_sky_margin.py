@@ -159,3 +159,38 @@ class MatchedForecastTest(unittest.TestCase):
         self.assertEqual(result["rows"][0]["status"],"threshold_lost")
         self.assertEqual(result["rows"][3]["status"],"rotation_not_preserved")
         self.assertEqual(result["rows"][5]["status"],"unavailable")
+
+    def test_scalar_tracer_ambiguity(self):
+        import json
+        from ngc1744_sky_margin import forecast,empirical_control,empirical_tracer,tracer_control
+        report = forecast(self.tables,self.cases,self.limits(),.03)
+        frozen = json.dumps(report,sort_keys=True)
+        for rows in self.tables.values():
+            for r in rows:
+                r.update(empirical_smoothed_los_kms=1.,empirical_direct_los_kms=1.,
+                         empirical_side_difference_kms=10.,clipped_empirical_smoothed_los_kms=1.,
+                         clipped_empirical_side_difference_kms=.2,clipped_qumond_smoothed_los_kms=3.,
+                         clipped_control_smoothed_los_kms=1.,clipped_qumond_side_difference_kms=10.,
+                         clipped_control_side_difference_kms=10.)
+        def run():
+            result = empirical_tracer(self.tables,report,empirical_control(self.tables,report),
+                                      tracer_control(self.tables,report))
+            json.dumps(result,allow_nan=False)
+            self.assertEqual(json.dumps(report,sort_keys=True),frozen)
+            return result["resolved"]
+        self.assertAlmostEqual(run()["joint_strict_limit_kms"],.1)
+        first = next(iter(self.tables.values()))[0]
+        first["clipped_empirical_smoothed_los_kms"] = 3.
+        row = run()
+        self.assertTrue(row["paired"][0]["opposite_classifications"])
+        self.assertEqual(row["status"],"abstain")
+        first["clipped_empirical_smoothed_los_kms"] = 1.
+        for key,value in (("clipped_empirical_side_difference_kms",-1.),
+                          ("clipped_empirical_side_difference_kms",0.),
+                          ("clipped_empirical_smoothed_los_kms",""),
+                          ("clipped_qumond_smoothed_los_kms",""),
+                          ("clipped_control_side_difference_kms",0.)):
+            old = first[key]
+            first[key] = value
+            self.assertNotIn("joint_strict_limit_kms",run())
+            first[key] = old

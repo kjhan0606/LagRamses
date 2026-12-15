@@ -447,3 +447,26 @@ half each mean sector difference. A zero limit gives no guarantee.
 The bound excludes changes in the tracer weights and baryonic selection.
 The zoom projection samples the disc midplane with imposed H I weights.
 No observed velocity or fitted halo enters the diagnostic.
+
+### Scalar RAR under both tracer choices
+
+The sky runner also writes los_empirical_tracer.json. Keep the selected
+triplets, velocity weights and decision threshold fixed for each
+representation and tolerance. Evaluate the scalar RAR at the emitting
+positions with the same gravity map for both tracer choices. Verify
+the direct scalar contrast is unchanged. Recompute the beam centroid
+with the clipped tracer and store the alternative scalar prediction,
+rotation statistic, unusable flux and paired changes in oriented score.
+A change from strictly above to strictly below, or conversely, gives
+opposite classifications. A missing or tied score cannot show a switch.
+
+Require the nominal NFW and QUMOND tracer check to pass. Only report
+separation from the scalar control when both tracer choices on every
+map also give a positive scalar rotation statistic and a scalar score
+strictly below the original threshold. Reduce the tracer error limit
+by taking the minimum with every scalar clearance and half every
+scalar side difference. The extra test covers a scalar law and the
+nominal NFW prescription at fixed gravity and cold circular motion.
+The separate halo, streaming and resolution checks still apply.
+No observed velocities enter the forecast. Existing tables lacking
+the clipped scalar columns require new forecasts before use.

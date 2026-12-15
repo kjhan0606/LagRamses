@@ -178,7 +178,7 @@ def forecast(tables, cases, limits=None, tolerance=None):
     return result
 
 
-def empirical_control(tables, report):
+def empirical_control(tables, report, *, clipped=False):
     """Audit the scalar law with the existing QUMOND versus NFW weights frozen."""
     lookup = {(name+"/"+r["case"],r["morphology"],aperture(r)):r
               for name,rows in tables.items() for r in rows}
@@ -196,14 +196,16 @@ def empirical_control(tables, report):
             def column(key):
                 return np.array([float(r[key]) if r[key]!="" else np.nan for r in selected])
 
-            q = float(w@column("qumond_smoothed_los_kms"))
-            h = float(w@column("control_smoothed_los_kms"))
+            prefix = "clipped_" if clipped else ""
+            q = float(w@column(prefix+"qumond_smoothed_los_kms"))
+            h = float(w@column(prefix+"control_smoothed_los_kms"))
             direct = float(w@column("empirical_direct_los_kms"))
-            beam = float(w@column("empirical_smoothed_los_kms"))
-            sign = float(column("empirical_side_difference_kms").mean())
-            row = dict(scenario=label,qumond_kms=q,nfw_kms=h,status="unavailable",
+            beam = float(w@column(prefix+"empirical_smoothed_los_kms"))
+            sign = float(column(prefix+"empirical_side_difference_kms").mean())
+            row = dict(scenario=label,qumond_kms=q if np.isfinite(q) else None,
+                       nfw_kms=h if np.isfinite(h) else None,status="unavailable",
                        empirical_direct_kms=direct if np.isfinite(direct) else None)
-            if np.isfinite([beam,sign]).all():
+            if np.isfinite([q,h,beam,sign]).all():
                 row.update(empirical_smoothed_kms=beam,side_difference_kms=sign,
                            qumond_minus_empirical_kms=q-beam,empirical_minus_nfw_kms=beam-h)
                 if np.isfinite(direct):
@@ -259,5 +261,38 @@ def tracer_control(tables, report):
             # can change by twice the uniform per-sample perturbation.
             summary["joint_strict_limit_kms"] = min(fit["rotation"]["joint_strict_limit_kms"],
                 min(min(r["clearance_kms"],r["side_difference_kms"]/2) for r in rows))
+        result[morph] = summary
+    return result
+
+def empirical_tracer(tables,report,nominal,tracer):
+    """Test scalar-law ambiguity under both tracer choices at one frozen threshold."""
+    alternative = empirical_control(tables,report,clipped=True)
+    result = {}
+    for morph in MORPHS:
+        fit = report[morph]
+        if fit["rotation"]["status"]!="conditional":
+            result[morph] = dict(status="no_oriented_score")
+            continue
+        cut = fit["qumond_above_kms"]
+        base,alt = nominal[morph],alternative[morph]
+        if base["threshold_kms"]!=cut or alt["threshold_kms"]!=cut:
+            raise ValueError("Changed empirical threshold")
+        paired = []
+        limits = []
+        for label,a,b in zip(report["scenarios"],base["rows"],alt["rows"],strict=True):
+            if a["scenario"]!=label or b["scenario"]!=label:
+                raise ValueError("Mismatched empirical scenarios")
+            row = dict(scenario=label,nominal=a["status"],clipped=b["status"])
+            paired.append(row)
+            if all("oriented_kms" in x for x in (a,b)):
+                row["oriented_shift_kms"] = b["oriented_kms"]-a["oriented_kms"]
+                row["opposite_classifications"] = {a["status"],b["status"]}=={"above","below"}
+                for x in (a,b):
+                    limits.append(min(cut-x["oriented_kms"],x["side_difference_kms"]/2))
+        summary = dict(status="abstain",threshold_kms=cut,paired=paired,clipped_control=alt)
+        if (paired and len(limits)==2*len(paired) and min(limits)>0
+                and tracer[morph]["status"]=="preserved"):
+            summary.update(status="separated_from_scalar_and_nominal_nfw",
+                           joint_strict_limit_kms=min(min(limits),tracer[morph]["joint_strict_limit_kms"]))
         result[morph] = summary
     return result

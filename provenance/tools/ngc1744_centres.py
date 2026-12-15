@@ -62,11 +62,14 @@ def beam_comparison(gas, output, beam_table, *, halos=None):
             # Change tracer weights only. Both variants use the same force planes.
             alternative = case_rows if np.array_equal(flux,clipped) else [
                 r for morph in ("resolved","circular")
-                for r in transfer(points,clipped,models,morph,report,cov) if r["control"]=="nfw"]
+                for r in transfer(points,clipped,models,morph,report,cov,empirical=True) if r["control"]=="nfw"]
         for row,ref,alt in zip(case_rows,opposite,alternative,strict=True):
             if any(alt[k]!=row[k] for k in ("morphology","middle_kpc")):
                 raise ValueError("Mismatched tracer apertures")
-            for model in ("qumond","control"):
+            if row["empirical_direct_los_kms"]!=alt["empirical_direct_los_kms"]:
+                raise ValueError("Tracer changed the intrinsic empirical prediction")
+            row["clipped_empirical_max_unusable_flux_fraction"] = alt["empirical_max_unusable_flux_fraction"]
+            for model in ("qumond","control","empirical"):
                 for suffix in ("_smoothed_los_kms","_side_difference_kms"):
                     row["clipped_"+model+suffix] = alt[model+suffix]
             if any(row[k]!=ref[k] for k in ("morphology","middle_kpc")):
