@@ -373,6 +373,9 @@ contains
          endif
          do iteration=1,80
             td=.5d0*(left_t+right_t)
+            ! With no representable midpoint left, further sampling cannot
+            ! change the rounded temperature returned by this inversion.
+            if(td==left_t.or.td==right_t)exit
             call spectrum_at(td,sample_spectrum)
             if(sum(sample_spectrum)>wanted)then
                right_t=td

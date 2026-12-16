@@ -1798,6 +1798,28 @@
     "active_earlier_failure_replay_checkpoint_scale_factor": 0.041,
     "scope": "The same density, velocity and particle-position inputs and the same density-law star formation settings give a historical onset reference. The thermal initial condition, radiation, material chemistry and feedback history differ. The reference brackets birth of a star particle and does not predict the onset of coupled luminosity or dust heating in the M5 replay."
   },
+  "cold_dust_planck_inverse_timing": {
+    "status": "CMB_INVERSION_PAIRED_COMPARISON_PASS",
+    "grammar_job": 1763780,
+    "scope": "Source-dark periodic 4 pc cells, 16 cubed mesh, live dust and CPU CHIMES with the same named publisher-source v5 input. Four alternating baseline/optimized/optimized/baseline evolutions on one CPU node, six steps each, MPI2/OpenMP4 and no raw outputs. Only the cold Planck inverse implementation differs.",
+    "dust_stage_s_means_baseline_optimized": [
+      19.590850000000003,
+      14.3053
+    ],
+    "chimes_stage_s_means_baseline_optimized": [
+      15.812650000000001,
+      15.780050000000001
+    ],
+    "evolution_s_means_baseline_optimized": [
+      36.61607031477615,
+      31.31410273676735
+    ],
+    "printed_timestep_and_material_energy_terms_match": true,
+    "result": {
+      "path": "/gpfs/kjhan/LRD_JWST/.dust-cmb-inverse-pair-v7nrhamy/comparison.json",
+      "sha256": "c79fb1b8e12cca47f37a1806bda4a49e9f6cab568d5019a0b4a6b4d97d9bf479"
+    }
+  },
   "chimes_source_free_cvode_tolerance_comparison": {
     "status": "single_source_free_interval_comparison",
     "job": 1692115,
