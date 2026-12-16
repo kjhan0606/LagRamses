@@ -14,8 +14,8 @@ DENSE = (.1, 1.)
 class ResolutionBudget:
     def setup(self, file):
         header = file["header"].attrs
-        self.ranks = int(header["ncpu"])
-        self.capacity = int(header["ngridmax"])
+        self.ranks = int(header["ncpu"].item())
+        self.capacity = int(header["ngridmax"].item())
         self.owners = {}
         for name, group in file["amr"].items():
             level = int(name.removeprefix("level_"))
@@ -26,16 +26,16 @@ class ResolutionBudget:
                 self.owners[level] = counts
         self.finest = max(self.owners)
         self.active = sum(self.owners.values())
-        if np.any(self.active > self.capacity) or self.finest > int(header["nlevelmax"]):
+        if np.any(self.active > self.capacity) or self.finest > int(header["nlevelmax"].item()):
             raise ValueError("Checkpoint counts exceed the advertised limits")
-        self.ends = np.cumsum(self.owners[self.finest])
+        self.ends = {level: np.cumsum(counts) for level, counts in self.owners.items()}
         self.leaves = np.zeros(2, dtype=np.int64)
         self.mass_volume = np.zeros((2, 2))
         self.under = {value: np.zeros((2, 2)) for value in CELLS}
         self.high_density = {value: np.zeros((2, 2)) for value in DENSE}
         self.additional = {
-            (region, limit): np.zeros((3, self.ranks), dtype=np.int64)
-            for region in range(2) for limit in CELLS
+            (region, limit, level): np.zeros((3, self.ranks), dtype=np.int64)
+            for region in range(2) for limit in CELLS for level in self.owners
         }
 
     def add(self, level, parents, regions, rho, jeans, hydrogen):
@@ -51,13 +51,11 @@ class ResolutionBudget:
                 for limit, sums in limits.items():
                     mask = sample[local] < limit if is_low else sample[local] >= limit
                     sums[i] += dv * np.array([densities[mask].sum(), mask.sum()])
-            if level != self.finest:
-                continue
-            owner = np.searchsorted(self.ends, parents[local], side="right")
+            owner = np.searchsorted(self.ends[level], parents[local], side="right")
             values = jeans[local]
             for limit in CELLS:
                 for row, factor in enumerate((1, 2, 4)):
-                    self.additional[i, limit][row] += np.bincount(
+                    self.additional[i, limit, level][row] += np.bincount(
                         owner[values < limit / factor], minlength=self.ranks)
 
     def report(self, measured):
@@ -76,22 +74,30 @@ class ResolutionBudget:
                                     for limit, sums in self.high_density.items()},
             )
         extra = {}
+        all_levels = {}
         for i, region in enumerate(REGIONS):
             for limit in CELLS:
-                first, second, deeper = self.additional[i, limit]
-                # One first-level oct per selected leaf. Eight more octs
-                # if all children need a second level at fixed gas state.
-                rows = []
-                for rank, active in enumerate(self.active):
-                    rows.append(dict(rank_one_based=rank+1, checkpoint_owned_octs=int(active),
-                                     needs_one_or_more=int(first[rank]), needs_two_or_more=int(second[rank]),
-                                     unresolved_after_two=int(deeper[rank]),
-                                     owned_octs_after_one=int(active+first[rank]),
-                                     owned_octs_after_two=int(active+first[rank]+8*second[rank])))
-                extra[f"{region}_{limit}"] = rows
+                key = f"{region}_{limit}"
+                extra[key] = self.project(self.additional[i, limit, self.finest])
+                all_levels[key] = self.project(sum(self.additional[i, limit, level] for level in self.owners))
         return dict(snapshot=measured, region_fractions=diagnostics, rank_projection=extra,
+                    rank_projection_all_occupied_levels=all_levels,
                     finest_occupied_level=self.finest, checkpoint_oct_capacity_per_rank=self.capacity,
                     occupied_octs_per_rank=self.active.tolist())
+
+    def project(self, requested):
+        first, second, deeper = requested
+        # One first-level oct per selected leaf. Eight more octs
+        # if all children need a second level at fixed gas state.
+        rows = []
+        for rank, active in enumerate(self.active):
+            rows.append(dict(rank_one_based=rank+1, checkpoint_owned_octs=int(active),
+                             needs_one_or_more=int(first[rank]), needs_two_or_more=int(second[rank]),
+                             unresolved_after_two=int(deeper[rank]),
+                             owned_octs_after_one=int(active+first[rank]),
+                             owned_octs_after_two=int(active+first[rank]+8*second[rank])))
+        return rows
+
 
 
 if __name__ == "__main__":
