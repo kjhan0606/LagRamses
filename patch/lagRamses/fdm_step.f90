@@ -2409,7 +2409,8 @@ subroutine fdm_wave_ghost(igrid, ilevel, ind, idim, inbor, gre, gim, found)
 
   integer::icell_pf, icell_pn, axis, pgrid, pchild, left, right
   real(dp)::rho_g, S_g, amp, theta, rho_neighbor, action_neighbor
-  real(dp)::side, minus(2), plus(2), centre(2)
+  real(dp)::side, minus(2), plus(2), centre(2),dx_coarse,dx_fine
+  real(dp)::period(3),origin(3),ghost_position(3),affine(3)
   real(dp),parameter::w = 0.25d0
 
   found = .false.
@@ -2436,6 +2437,13 @@ subroutine fdm_wave_ghost(igrid, ilevel, ind, idim, inbor, gre, gim, found)
         pgrid=IGRID_OF(icell_pn)
         pchild=ICHILD_OF(icell_pn)
         centre=[rho_neighbor,action_neighbor]
+        dx_fine=0.5d0**ilevel
+        dx_coarse=2.0d0*dx_fine
+        period=dble([nx,ny,nz])
+        origin=cell_centre(icell_pn,dx_coarse)
+        affine=w*periodic_offset(cell_centre(icell_pf,dx_coarse))
+        ghost_position=cell_centre(ICELL_OF(igrid,ind),dx_fine)
+        ghost_position(idim)=ghost_position(idim)+dble(2*inbor-3)*dx_fine
         do axis=1,ndim
            if(axis==idim)cycle
            call fdm_neighbor_cell(pgrid,ilevel-1,pchild,axis,1,left)
@@ -2448,9 +2456,14 @@ subroutine fdm_wave_ghost(igrid, ilevel, ind, idim, inbor, gre, gim, found)
            ! The fluid action is unwrapped. Reject under-resolved jumps in this smooth-field test.
            if(max(abs(minus(2)-centre(2)),abs(plus(2)-centre(2)))>acos(-1.0d0)*hbar_code)return
            side=2.0d0*dble(ibits(ind-1,axis-1,1))-1.0d0
+           affine=affine+0.125d0*side*(periodic_offset(cell_centre(right,dx_coarse))- &
+                periodic_offset(cell_centre(left,dx_coarse)))
            rho_g=rho_g+0.125d0*side*(plus(1)-minus(1))
            S_g=S_g+0.125d0*side*(plus(2)-minus(2))
         end do
+        ! The same stencil applied to an affine coordinate field must reach
+        ! the physical fine ghost centre in all three directions.
+        if(any(abs(affine-periodic_offset(ghost_position))>1.0d-10*dx_coarse))return
         if(.not.all(ieee_is_finite([rho_g,S_g])).or.rho_g<=0.0d0)return
      end if
      amp = sqrt(max(rho_g, 0.0d0))
@@ -2465,6 +2478,27 @@ subroutine fdm_wave_ghost(igrid, ilevel, ind, idim, inbor, gre, gim, found)
   found = .true.
 
 contains
+
+  function cell_centre(cell,dx) result(position)
+    integer,intent(in)::cell
+    real(dp),intent(in)::dx
+    real(dp)::position(3)
+    integer::bits,axis
+
+    bits=ICHILD_OF(cell)-1
+    position=xg(IGRID_OF(cell),1:3)
+    do axis=1,3
+       position(axis)=position(axis)+(dble(ibits(bits,axis-1,1))-0.5d0)*dx
+    end do
+  end function cell_centre
+
+  function periodic_offset(position) result(delta)
+    real(dp),intent(in)::position(3)
+    real(dp)::delta(3)
+
+    delta=position-origin
+    delta=delta-period*anint(delta/period)
+  end function periodic_offset
 
   function midpoint_state(cell) result(state)
     integer,intent(in)::cell
