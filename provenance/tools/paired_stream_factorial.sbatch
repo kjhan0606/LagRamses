@@ -39,7 +39,34 @@ cp "$src"/replay/*.{npz,json,py} replay/
 sha256sum "$w/artifacts.sha256" "$src/artifacts.sha256" > parents.sha256
 if [[ $mode == common ]];then
     cp "$w"/replay/*.{npz,json} "$w"/replay/paired_shock_*.py replay/
+elif (( $# == 4 ));then
+    # Only the n2 comparator failed after completion of the 68-step gas
+    # runs. The original logs and failure markers remain read-only.
+    fine=$base/runs/paired_stream_fine_1761800
+    (cd "$fine"
+     echo '2b2e84524ae16c9399b9d0a388bfda28c66f6894051b1e0f0799b76d07832f7c  stage.sha256'|sha256sum --status -c
+     sha256sum --status -c stage.sha256 parents.sha256
+     grep -Fxq 356ce7e25512b4d3afd1587a8a0cf65d8bfef849 revision.txt)
+    sha256sum "$fine"/{stage,parents}.sha256 >> parents.sha256
+    for gas in newtonian qumond;do
+        if [[ $gas == newtonian ]]; then id=$3;else id=$4;fi
+        [[ $id =~ ^[0-9]+$ ]]
+        recovered=$base/analysis/paired_stream_reaudit_$id
+        (cd "$recovered"
+         grep -Fxq STREAM_PAIR_REVERIFIED COMPLETE
+         grep -Fxq "$gas" branch.txt
+         grep -Fxq 77935688eaed05412124754c45edf2ac06e1925a revision.txt
+         test "$(readlink -e n68/run)" = "$fine/mc/$gas/n68/run"
+         sha256sum --status -c artifacts.sha256 parents.sha256 inputs.sha256
+         cmp n2/audit.json "$fine/mc/$gas/n2/audit.json")
+        (cd "$fine"
+         grep -Fxq STREAM_PAIR_VERIFIED "mc/$gas/n2/COMPLETE"
+         sha256sum --status -c mc/"$gas"/n2/{inputs,raw,artifacts}.sha256 mc/"$gas"/n68/{inputs,raw}.sha256)
+        sha256sum "$recovered"/{artifacts,parents}.sha256 "$recovered/n68/density.npz" >> parents.sha256
+        cp "$recovered/n68/density.npz" "replay/fine_$gas.npz"
+    done
 else
+    test "$#" -eq 2
     fine=/gpfs/kjhan/RAR_QUMOND/runs/paired_stream_fine_1761800
     (cd "$fine"
      echo '2b2e84524ae16c9399b9d0a388bfda28c66f6894051b1e0f0799b76d07832f7c  stage.sha256'|sha256sum --status -c
