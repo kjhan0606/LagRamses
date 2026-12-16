@@ -1,0 +1,11 @@
+# Molecular gas at the fixed NGC 4826 apertures
+
+Grammar 1764378 used the [BIMA SONG combined CO(1–0) integrated intensity and primary gain maps](https://ned.ipac.caltech.edu/level5/March02/SONG/SONG.html). The [map manifest](map_manifest.csv) names the two inputs and their digests. The source calculation at c8f78cb7 used the existing stellar and H I maps and the fixed opposing 15° sectors at sky position angles 142.5° and 322.5°. We used disc-plane radii of 40, 72, and 104 arcsec and kept the original 0.05 dex criterion. No velocity field or channel cube was opened.
+
+The [calculation](../../tools/things_co4826.py) reproduced the no-CO common interval over all 32 geometry, softening, and grid combinations in the original and centre-subtracted frames. The CO calculation used the released masked image, positive pixels, and 4.35 solar masses per square parsec per K km/s including helium. Rayleigh–Jeans conversion uses the reported 7.46 by 5.22 arcsec beam. The [map properties](map_properties.csv) show the positive and signed sums for primary gain cuts of 0.25 and 0.5. These cuts test sensitivity to excluding low-gain image regions. The mass conversion factors test uniform normalization only.
+
+For the nominal conversion both gain cuts leave the full interval 0.5–0.7 in solar units. The largest centre-subtracted mismatches are 0.0447 and 0.0449 dex for gain cuts of 0.25 and 0.5. Doubling the conversion leaves 0.520–0.700 and 0.539–0.700, respectively. The values come from exact intersections of the linear inequalities in the stellar normalization. See [summary.csv](summary.csv).
+
+Both sectors at 72 and 104 arcsec have zero finite CO pixels across all eight deprojections under either cut. At a gain cut of 0.25, all four outer sectors have full primary gain coverage. A masked pixel does not constrain the mass of undetected molecular gas. The result is conditional on the mapped gas and retains NGC 4826 as a provisional imaging candidate under the 50 per cent stellar and H I coverage rule. The prior stellar and H I overlap is 74.58 per cent. The code reproduced the archived stellar astrometry, for which Astropy reports a SIP keyword warning. Neither that warning nor the CO completeness limit is resolved by the original control match.
+
+Verify with `sha256sum -c artifacts.sha256`.
