@@ -23,7 +23,7 @@ rays = np.stack([np.cos(phi),np.sin(phi)])
 points = rays[:,None,:]*radii[None,:,None]
 
 
-def solve(sources,n,dx,unit):
+def solve(sources,n,dx,unit,planes=None):
     # mass in Msun, length in arcsec, acceleration in 1e-10 m/s^2
     rho = np.zeros((n,n,n))
     scale = G*1e16/M_PER_KPC/unit**2
@@ -45,12 +45,16 @@ def solve(sources,n,dx,unit):
     for f in discrete_reference(rho,dx,A0_CGS/1e-8):
         assert np.isfinite(f).all()
         mid = f[:2,:,:,n//2-1:n//2+1].mean(axis=3)
+        if planes is not None:
+            half = 320//dx
+            section = slice(n//2-half,n//2+half)
+            planes.append(mid[:,section,section].copy())
         xy = np.stack([map_coordinates(a,points/dx+n/2-.5,order=1) for a in mid])
         samples.append(-np.sum(xy*rays[:,None,:],axis=0))
     return samples
 
 
-def measure(meta, images, maps, mode, iso='1_25p5', thickness='0.2', *, export=True):
+def measure(meta, images, maps, mode, iso='1_25p5', thickness='0.2', *, export=True, planes=None):
     hashes = {r['file']:r['sha256'] for r in read_csv(meta/'s4g_inputs.csv')}
     stars = {r['object']:r for r in read_csv(meta/'s4g_geometry.csv')}
     profiles = read_csv(Path('profiles.csv'))
@@ -139,7 +143,10 @@ def measure(meta, images, maps, mode, iso='1_25p5', thickness='0.2', *, export=T
                     np.testing.assert_allclose(m.sum(),float(ref['median_fill'])-shift*float(ref['sky_shift']),rtol=1e-9)
             m *= ml/.5
             print(name,mode,ml,shift,m.sum(),gm.sum(),max(abs(gx)),max(abs(gy)),flush=True)
-            bar,q = solve([(gx,gy,gm,.1),(x,y,m,.2)],ncell,dx,unit)
+            layers = [] if planes is not None else None
+            bar,q = solve([(gx,gy,gm,.1),(x,y,m,.2)],ncell,dx,unit,layers)
+            if planes is not None:
+                planes[f'{iso}_{thickness}_{name}_{ml}_{shift}'] = np.stack(layers)
             mass,r200,c = halo_parameters(m.sum(),0.,0.)
             kpc = radii*unit
             halo = dm_v2(kpc,mass,r200,c)*1e16/(kpc*M_PER_KPC)
