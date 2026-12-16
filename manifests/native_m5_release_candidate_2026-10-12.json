@@ -793,7 +793,44 @@
         8.682137375264e+52,
         6.7494401346084e+52
       ],
-      "interpretation": "The first, source-free M5 state agrees at printed precision. The old build used step-boundary doses; the newer static D03/CHIMES transition receiver integrates local isotropic emission during material coupling. The source-active end states differ across these builds. This comparison neither isolates the source quadrature change nor measures timestep convergence."
+      "interpretation": "The first, source-free M5 state agrees at printed precision. The old build injected the full source dose before transport at each RT substep; the newer static D03/CHIMES transition receiver integrates local isotropic emission during material coupling. The source-active end states differ across these builds. This comparison neither isolates the source quadrature change nor measures timestep convergence."
+    },
+    "controlled_source_timing_comparison": {
+      "status": "completed_source_timing_control",
+      "grammar_job": 1762487,
+      "accounting": {
+        "state": "COMPLETED",
+        "exit_code": "0:0",
+        "elapsed": "00:05:56"
+      },
+      "result": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-stellar-emission-ab.x8CEjV3m/result.json",
+        "sha256": "366675e948a73944050026ea98e9695882b9532de47469bdd2941103c644fe4c"
+      },
+      "scope": "AGN-off four-coarse-step reference-control test. The additional executable relinks only the M_N driver from the clean source snapshot to force the existing boundary split-dose route. The four hydro steps use the same namelist and reference assets. Output snapshots are suppressed.",
+      "source_active_intervals": 3,
+      "summaries": {
+        "padded_historical": {
+          "absorbed_photons_code": 2.70315353598512e-07,
+          "dust_heat_erg": 1.49808508438648e+53,
+          "max_source_relative_photon_residual": 5.132258675948514e-16
+        },
+        "continuous_clean": {
+          "absorbed_photons_code": 2.1079875017945502e-07,
+          "dust_heat_erg": 1.088217657752158e+53,
+          "max_source_relative_photon_residual": 6.800402311929269e-16
+        },
+        "split_dose_clean": {
+          "absorbed_photons_code": 1.9761312919165e-07,
+          "dust_heat_erg": 1.063970128175195e+53,
+          "max_source_relative_photon_residual": 3.209729601212638e-16
+        }
+      },
+      "continuous_relative_to_split_dose": {
+        "absorbed_photons_code": 0.06672441776384863,
+        "dust_heat_erg": 0.02278967137785126
+      },
+      "interpretation": "Continuous local emission coupled to symmetric primary transport increases absorption relative to the current split-dose route. The historical executable placed the full source dose before transport at each RT substep, so the current split-dose experiment does not reproduce that source order. This test does not establish the timestep-converged answer."
     },
     "release_admission_check": {
       "status": "expected_rejection",
