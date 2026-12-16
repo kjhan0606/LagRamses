@@ -373,6 +373,17 @@ The low-order hydro correction no longer triggered the stop. The CHIMES
 1 K lower admission limit remains in force. The continuation has not
 qualified cosmological stellar first light or dust heating. The step-89
 checkpoint remains the latest verified restart point for this run.
+
+For a receiver rejected below 1 K, the runtime now also records one
+`SNRT_CHIMES_SUBK_STATE` row for the failure. After the MPI rank and cell
+index it reports the scale factor, solid charge per H nucleus, absolute
+maxima of the incident photon number and energy, absolute maxima of the
+emitted photon number and energy, the nine receiver controls, the 11 gas
+element abundances, and the 157 species abundances. The abundances are
+normalized to the number of hydrogen nuclei. The record is sufficient to
+check the primordial composition limits and reconstruct a dark receiver
+when all four photon maxima are zero. The earlier status-2 record did not
+include the electron fraction or the radiation field.
 Option `SNRT_CHIMES_PRIMORDIAL_IGM=2` adds experimental local He II
 recombination and reionization of H by helium recombination photons. It
 uses the physical local-absorption limit in cells with hydrogen optical

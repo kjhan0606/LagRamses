@@ -665,7 +665,7 @@ contains
     real(dp)::old(chimes_ns),elements(11),new(chimes_ns),controls(9),bins(4),grains(2),alpha(128,chimes_ng)
     real(dp)::pn(nd,chimes_ng),pe(nd,chimes_ng),budget(11),gn(chimes_ng),ge(chimes_ng),row(nvar_all),staged(chimes_ns)
     real(dp)::nh,cv,t,nonthermal,thermal,area,ratio,surface,proposed_energy,events(2),normalized_solid_charge
-    real(dp)::measured(11),charge,locked(11),excess(11)
+    real(dp)::measured(11),charge,locked(11),excess(11),emitted_max(2)
     integer::s,k,j,capture_seen,diag_status,diag_element,receiver_status
     ierr=1
     ! The live Draine/CHIMES dust phase bank is tabulated only on d03_ng
@@ -789,6 +789,15 @@ contains
        else
           write(*,'(A,I0,A,I0,A,I0,A,I0,A,I0)')'SNRT_CHIMES_COLD_RECEIVER_REJECT rank=',myid, &
                ' thread=',omp_get_thread_num(),' cell=',cell,' status=',receiver_status,' budget_status=',diag_status
+       endif
+       if(controls(2)<primordial_min_temperature)then
+          ! Record the rejected composition for a one-cell reproduction.
+          emitted_max=0d0
+          if(present(emitted_number))emitted_max(1)=maxval(abs(emitted_number))
+          if(present(emitted_energy))emitted_max(2)=maxval(abs(emitted_energy))
+          write(*,'(A,2(1X,I0),*(1X,ES24.16E3))') 'SNRT_CHIMES_SUBK_STATE',myid,cell, &
+               aexp,normalized_solid_charge,maxval(abs(number)),maxval(abs(radiation_energy)),emitted_max, &
+               controls,elements/elements(1),old/elements(1)
        endif
        ierr=receiver_status
        return

@@ -11,7 +11,8 @@ module snrt_chimes
   private
   integer,parameter,public::chimes_ns=157
   integer,parameter::electron=1,neutral_h=2,ionized_h=3,neutral_he=5,ionized_he=6,doubly_ionized_he=7
-  real(c_double),parameter::primordial_min_temperature=1d0,chimes_min_temperature=10d0
+  real(c_double),parameter,public::primordial_min_temperature=1d0
+  real(c_double),parameter::chimes_min_temperature=10d0
   real(c_double),parameter::helium_rate_min_temperature=3.162277660168379d0
   real(c_double),parameter::hi_cross_section_he_edge=1.239522243134448d-18
   ! Last local split timings; thread-private, never part of the physical state.
