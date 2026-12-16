@@ -50,7 +50,10 @@ def gas_state(file):
 
 
 def main():
-    with h5py.File("continuous/output_00001/data_00001.h5") as checkpoint, +         h5py.File("resume/output_00002/data_00002.h5") as resumed:
+    with (
+        h5py.File("continuous/output_00001/data_00001.h5") as checkpoint,
+        h5py.File("resume/output_00002/data_00002.h5") as resumed,
+    ):
         initial, final = gas_state(checkpoint), gas_state(resumed)
         headers = [file["header"].attrs for file in (checkpoint, resumed)]
         split, end = [h["nstep_coarse"].item() for h in headers]
