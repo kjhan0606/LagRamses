@@ -1,0 +1,1566 @@
+{
+  "m22": 1.0,
+  "hbar_over_m_kpc_kms": 19.17152357104347,
+  "cases": [
+    {
+      "outer_radius_kpc": 12,
+      "dr_kpc": 0.025,
+      "dt_myr": 0.025,
+      "anchor": "sparc_m_l_0p5",
+      "gas_height_kpc": 0.2,
+      "initialization": "stationary_with_baryons",
+      "core_mass_msun": 274854745.3297225,
+      "join_kpc": 0.9243562422742357,
+      "initial_reference": {
+        "core_kpc": 0.673064417770589,
+        "rho_c_msun_kpc3": 83935704.679622,
+        "mass_at_join_msun": 135221714.40208068,
+        "outer_quarter_mass_fraction": 1.7622753267398765e-22
+      },
+      "isolated_from_baryons": {
+        "iterations": 48,
+        "energy_kms2": -7655.609353306632,
+        "equation_residual": 2.4314270750298365e-12
+      },
+      "with_baryons": {
+        "iterations": 47,
+        "energy_kms2": -8286.594716699434,
+        "equation_residual": 2.032180171941254e-12
+      },
+      "norm_error": 5.793143742494067e-13,
+      "states": [
+        {
+          "time_myr": 0,
+          "core_kpc": 0.6025026816953163,
+          "rho_c_msun_kpc3": 111864546.77085233,
+          "mass_at_join_msun": 155333953.97816986,
+          "outer_quarter_mass_fraction": 2.0019676159557715e-24,
+          "innermost_speed_kms": 13.87915265487974,
+          "peak_speed_difference_from_prescribed": 4.865941355849472
+        },
+        {
+          "time_myr": 20,
+          "core_kpc": 0.602502429335454,
+          "rho_c_msun_kpc3": 111864624.19491279,
+          "mass_at_join_msun": 155333975.65860802,
+          "outer_quarter_mass_fraction": 1.1082194386328897e-21,
+          "innermost_speed_kms": 13.879155933093227,
+          "peak_speed_difference_from_prescribed": 4.865941293914062
+        },
+        {
+          "time_myr": 40,
+          "core_kpc": 0.6025024139854487,
+          "rho_c_msun_kpc3": 111864643.98424779,
+          "mass_at_join_msun": 155333996.43605167,
+          "outer_quarter_mass_fraction": 4.9747017436063116e-20,
+          "innermost_speed_kms": 13.879156910536194,
+          "peak_speed_difference_from_prescribed": 4.865941906594493
+        },
+        {
+          "time_myr": 80,
+          "core_kpc": 0.6025023907273258,
+          "rho_c_msun_kpc3": 111864660.59976308,
+          "mass_at_join_msun": 155334010.68699983,
+          "outer_quarter_mass_fraction": 2.927945471279299e-17,
+          "innermost_speed_kms": 13.879157713855575,
+          "peak_speed_difference_from_prescribed": 4.865942387319663
+        }
+      ]
+    },
+    {
+      "outer_radius_kpc": 12,
+      "dr_kpc": 0.025,
+      "dt_myr": 0.025,
+      "anchor": "sparc_m_l_0p5",
+      "gas_height_kpc": 0.2,
+      "initialization": "sudden_baryon_potential",
+      "core_mass_msun": 274854745.3297225,
+      "join_kpc": 0.9243562422742357,
+      "initial_reference": {
+        "core_kpc": 0.673064417770589,
+        "rho_c_msun_kpc3": 83935704.679622,
+        "mass_at_join_msun": 135221714.40208068,
+        "outer_quarter_mass_fraction": 1.7622753267398765e-22
+      },
+      "isolated_from_baryons": {
+        "iterations": 48,
+        "energy_kms2": -7655.609353306632,
+        "equation_residual": 2.4314270750298365e-12
+      },
+      "with_baryons": {
+        "iterations": 47,
+        "energy_kms2": -8286.594716699434,
+        "equation_residual": 2.032180171941254e-12
+      },
+      "norm_error": 5.788702850395566e-13,
+      "states": [
+        {
+          "time_myr": 0,
+          "core_kpc": 0.673064417770589,
+          "rho_c_msun_kpc3": 83935704.679622,
+          "mass_at_join_msun": 135221714.40208068,
+          "outer_quarter_mass_fraction": 1.7622753267398765e-22,
+          "innermost_speed_kms": 12.488801772373904,
+          "peak_speed_difference_from_prescribed": 4.4105234365963994
+        },
+        {
+          "time_myr": 20,
+          "core_kpc": 0.6264212683454915,
+          "rho_c_msun_kpc3": 97111265.93191676,
+          "mass_at_join_msun": 142751022.43860912,
+          "outer_quarter_mass_fraction": 1.1329342228882805e-13,
+          "innermost_speed_kms": 13.147985240815085,
+          "peak_speed_difference_from_prescribed": 4.51986780992295
+        },
+        {
+          "time_myr": 40,
+          "core_kpc": 0.5963770590226702,
+          "rho_c_msun_kpc3": 114501340.70946689,
+          "mass_at_join_msun": 156600339.9317734,
+          "outer_quarter_mass_fraction": 4.609384345659153e-11,
+          "innermost_speed_kms": 14.00045014872671,
+          "peak_speed_difference_from_prescribed": 4.854071407569016
+        },
+        {
+          "time_myr": 80,
+          "core_kpc": 0.5690997054079716,
+          "rho_c_msun_kpc3": 135005820.77394155,
+          "mass_at_join_msun": 171507401.81515616,
+          "outer_quarter_mass_fraction": 6.776779797100523e-08,
+          "innermost_speed_kms": 14.931654050799178,
+          "peak_speed_difference_from_prescribed": 5.2158958756761535
+        }
+      ]
+    },
+    {
+      "outer_radius_kpc": 12,
+      "dr_kpc": 0.025,
+      "dt_myr": 0.025,
+      "anchor": "sparc_m_l_0p5",
+      "gas_height_kpc": 0.65,
+      "initialization": "stationary_with_baryons",
+      "core_mass_msun": 274854745.3297225,
+      "join_kpc": 0.9243562422742357,
+      "initial_reference": {
+        "core_kpc": 0.673064417770589,
+        "rho_c_msun_kpc3": 83935704.679622,
+        "mass_at_join_msun": 135221714.40208068,
+        "outer_quarter_mass_fraction": 1.7622753267398765e-22
+      },
+      "isolated_from_baryons": {
+        "iterations": 48,
+        "energy_kms2": -7655.609353306632,
+        "equation_residual": 2.4314270750298365e-12
+      },
+      "with_baryons": {
+        "iterations": 47,
+        "energy_kms2": -8255.621923367311,
+        "equation_residual": 1.997093355280475e-12
+      },
+      "norm_error": 5.856426454897701e-13,
+      "states": [
+        {
+          "time_myr": 0,
+          "core_kpc": 0.6091493082796283,
+          "rho_c_msun_kpc3": 108563894.94203575,
+          "mass_at_join_msun": 153136486.59636307,
+          "outer_quarter_mass_fraction": 2.931960676443601e-24,
+          "innermost_speed_kms": 13.737609032564105,
+          "peak_speed_difference_from_prescribed": 4.831835401098289
+        },
+        {
+          "time_myr": 20,
+          "core_kpc": 0.6091490663820002,
+          "rho_c_msun_kpc3": 108563966.25323445,
+          "mass_at_join_msun": 153136507.2403167,
+          "outer_quarter_mass_fraction": 1.0389141595907998e-21,
+          "innermost_speed_kms": 13.737612097250373,
+          "peak_speed_difference_from_prescribed": 4.831835344410429
+        },
+        {
+          "time_myr": 40,
+          "core_kpc": 0.6091490510116275,
+          "rho_c_msun_kpc3": 108563984.93353675,
+          "mass_at_join_msun": 153136527.14497042,
+          "outer_quarter_mass_fraction": 4.2988636173193834e-20,
+          "innermost_speed_kms": 13.737613031678642,
+          "peak_speed_difference_from_prescribed": 4.8318359368522295
+        },
+        {
+          "time_myr": 80,
+          "core_kpc": 0.6091490278638313,
+          "rho_c_msun_kpc3": 108564001.02219719,
+          "mass_at_join_msun": 153136541.35884696,
+          "outer_quarter_mass_fraction": 2.4530000477774514e-17,
+          "innermost_speed_kms": 13.737613820027121,
+          "peak_speed_difference_from_prescribed": 4.831836430156464
+        }
+      ]
+    },
+    {
+      "outer_radius_kpc": 12,
+      "dr_kpc": 0.025,
+      "dt_myr": 0.025,
+      "anchor": "sparc_m_l_0p5",
+      "gas_height_kpc": 0.65,
+      "initialization": "sudden_baryon_potential",
+      "core_mass_msun": 274854745.3297225,
+      "join_kpc": 0.9243562422742357,
+      "initial_reference": {
+        "core_kpc": 0.673064417770589,
+        "rho_c_msun_kpc3": 83935704.679622,
+        "mass_at_join_msun": 135221714.40208068,
+        "outer_quarter_mass_fraction": 1.7622753267398765e-22
+      },
+      "isolated_from_baryons": {
+        "iterations": 48,
+        "energy_kms2": -7655.609353306632,
+        "equation_residual": 2.4314270750298365e-12
+      },
+      "with_baryons": {
+        "iterations": 47,
+        "energy_kms2": -8255.621923367311,
+        "equation_residual": 1.997093355280475e-12
+      },
+      "norm_error": 5.822009541134321e-13,
+      "states": [
+        {
+          "time_myr": 0,
+          "core_kpc": 0.673064417770589,
+          "rho_c_msun_kpc3": 83935704.679622,
+          "mass_at_join_msun": 135221714.40208068,
+          "outer_quarter_mass_fraction": 1.7622753267398765e-22,
+          "innermost_speed_kms": 12.504343357075083,
+          "peak_speed_difference_from_prescribed": 4.420341103540878
+        },
+        {
+          "time_myr": 20,
+          "core_kpc": 0.6310810049642323,
+          "rho_c_msun_kpc3": 95571094.88826239,
+          "mass_at_join_msun": 141867429.9868127,
+          "outer_quarter_mass_fraction": 1.0830833306223674e-13,
+          "innermost_speed_kms": 13.08735473102428,
+          "peak_speed_difference_from_prescribed": 4.51679311950317
+        },
+        {
+          "time_myr": 40,
+          "core_kpc": 0.6041051716692236,
+          "rho_c_msun_kpc3": 110529873.9638367,
+          "mass_at_join_msun": 154041270.92260805,
+          "outer_quarter_mass_fraction": 4.014679766619984e-11,
+          "innermost_speed_kms": 13.829042826486276,
+          "peak_speed_difference_from_prescribed": 4.8171938418889155
+        },
+        {
+          "time_myr": 80,
+          "core_kpc": 0.5783559952280286,
+          "rho_c_msun_kpc3": 128693508.73586978,
+          "mass_at_join_msun": 167712734.86991376,
+          "outer_quarter_mass_fraction": 6.087571701971301e-08,
+          "innermost_speed_kms": 14.670156637514795,
+          "peak_speed_difference_from_prescribed": 5.16158169390674
+        }
+      ]
+    },
+    {
+      "outer_radius_kpc": 12,
+      "dr_kpc": 0.025,
+      "dt_myr": 0.025,
+      "anchor": "zhang_photometry",
+      "gas_height_kpc": 0.2,
+      "initialization": "stationary_with_baryons",
+      "core_mass_msun": 267552983.60889867,
+      "join_kpc": 0.9867773760094768,
+      "initial_reference": {
+        "core_kpc": 0.7031832824207986,
+        "rho_c_msun_kpc3": 71252479.41323714,
+        "mass_at_join_msun": 135850231.7128842,
+        "outer_quarter_mass_fraction": 1.46567343730797e-20
+      },
+      "isolated_from_baryons": {
+        "iterations": 49,
+        "energy_kms2": -5838.658437890734,
+        "equation_residual": 2.4465751185593907e-12
+      },
+      "with_baryons": {
+        "iterations": 48,
+        "energy_kms2": -6467.348789008776,
+        "equation_residual": 2.1165126174035175e-12
+      },
+      "norm_error": 5.826450433232822e-13,
+      "states": [
+        {
+          "time_myr": 0,
+          "core_kpc": 0.6208942359378328,
+          "rho_c_msun_kpc3": 98581724.67965254,
+          "mass_at_join_msun": 158094354.0670357,
+          "outer_quarter_mass_fraction": 1.1686134804119626e-22,
+          "innermost_speed_kms": 13.219297353831358,
+          "peak_speed_difference_from_prescribed": 4.593947740814276
+        },
+        {
+          "time_myr": 20,
+          "core_kpc": 0.6208940082140261,
+          "rho_c_msun_kpc3": 98581783.93207867,
+          "mass_at_join_msun": 158094369.69925117,
+          "outer_quarter_mass_fraction": 1.0294968778352762e-21,
+          "innermost_speed_kms": 13.219300008340053,
+          "peak_speed_difference_from_prescribed": 4.5939476898234695
+        },
+        {
+          "time_myr": 40,
+          "core_kpc": 0.6208939932311459,
+          "rho_c_msun_kpc3": 98581799.80280101,
+          "mass_at_join_msun": 158094388.06019315,
+          "outer_quarter_mass_fraction": 4.5756853187357716e-20,
+          "innermost_speed_kms": 13.21930083687053,
+          "peak_speed_difference_from_prescribed": 4.593948257662614
+        },
+        {
+          "time_myr": 80,
+          "core_kpc": 0.6208939710256867,
+          "rho_c_msun_kpc3": 98581814.57228588,
+          "mass_at_join_msun": 158094402.84851497,
+          "outer_quarter_mass_fraction": 2.252061689743384e-17,
+          "innermost_speed_kms": 13.21930159351665,
+          "peak_speed_difference_from_prescribed": 4.593948823253047
+        }
+      ]
+    },
+    {
+      "outer_radius_kpc": 12,
+      "dr_kpc": 0.025,
+      "dt_myr": 0.025,
+      "anchor": "zhang_photometry",
+      "gas_height_kpc": 0.2,
+      "initialization": "sudden_baryon_potential",
+      "core_mass_msun": 267552983.60889867,
+      "join_kpc": 0.9867773760094768,
+      "initial_reference": {
+        "core_kpc": 0.7031832824207986,
+        "rho_c_msun_kpc3": 71252479.41323714,
+        "mass_at_join_msun": 135850231.7128842,
+        "outer_quarter_mass_fraction": 1.46567343730797e-20
+      },
+      "isolated_from_baryons": {
+        "iterations": 49,
+        "energy_kms2": -5838.658437890734,
+        "equation_residual": 2.4465751185593907e-12
+      },
+      "with_baryons": {
+        "iterations": 48,
+        "energy_kms2": -6467.348789008776,
+        "equation_residual": 2.1165126174035175e-12
+      },
+      "norm_error": 5.846434447676074e-13,
+      "states": [
+        {
+          "time_myr": 0,
+          "core_kpc": 0.7031832824207986,
+          "rho_c_msun_kpc3": 71252479.41323714,
+          "mass_at_join_msun": 135850231.7128842,
+          "outer_quarter_mass_fraction": 1.46567343730797e-20,
+          "innermost_speed_kms": 11.766110164487412,
+          "peak_speed_difference_from_prescribed": 4.078188207046626
+        },
+        {
+          "time_myr": 20,
+          "core_kpc": 0.6523425409782394,
+          "rho_c_msun_kpc3": 82559762.75356135,
+          "mass_at_join_msun": 142777585.98140743,
+          "outer_quarter_mass_fraction": 9.975690770756242e-14,
+          "innermost_speed_kms": 12.372883515125528,
+          "peak_speed_difference_from_prescribed": 4.116966734607491
+        },
+        {
+          "time_myr": 40,
+          "core_kpc": 0.6194734563067311,
+          "rho_c_msun_kpc3": 97959810.16102909,
+          "mass_at_join_msun": 156583536.75359192,
+          "outer_quarter_mass_fraction": 4.197131577610491e-11,
+          "innermost_speed_kms": 13.183673674953004,
+          "peak_speed_difference_from_prescribed": 4.500916116549707
+        },
+        {
+          "time_myr": 80,
+          "core_kpc": 0.5835434844662304,
+          "rho_c_msun_kpc3": 121386827.45900102,
+          "mass_at_join_msun": 175758128.97507033,
+          "outer_quarter_mass_fraction": 7.20146500262356e-08,
+          "innermost_speed_kms": 14.315561825194514,
+          "peak_speed_difference_from_prescribed": 5.044855535036287
+        }
+      ]
+    },
+    {
+      "outer_radius_kpc": 12,
+      "dr_kpc": 0.025,
+      "dt_myr": 0.025,
+      "anchor": "zhang_photometry",
+      "gas_height_kpc": 0.65,
+      "initialization": "stationary_with_baryons",
+      "core_mass_msun": 267552983.60889867,
+      "join_kpc": 0.9867773760094768,
+      "initial_reference": {
+        "core_kpc": 0.7031832824207986,
+        "rho_c_msun_kpc3": 71252479.41323714,
+        "mass_at_join_msun": 135850231.7128842,
+        "outer_quarter_mass_fraction": 1.46567343730797e-20
+      },
+      "isolated_from_baryons": {
+        "iterations": 49,
+        "energy_kms2": -5838.658437890734,
+        "equation_residual": 2.4465751185593907e-12
+      },
+      "with_baryons": {
+        "iterations": 48,
+        "energy_kms2": -6436.603242511483,
+        "equation_residual": 2.1055384606592144e-12
+      },
+      "norm_error": 5.837552663479073e-13,
+      "states": [
+        {
+          "time_myr": 0,
+          "core_kpc": 0.62848615582707,
+          "rho_c_msun_kpc3": 95326307.43774523,
+          "mass_at_join_msun": 155693414.08926436,
+          "outer_quarter_mass_fraction": 1.7566760180360927e-22,
+          "innermost_speed_kms": 13.071079818507414,
+          "peak_speed_difference_from_prescribed": 4.5468571990133455
+        },
+        {
+          "time_myr": 20,
+          "core_kpc": 0.6284859341216628,
+          "rho_c_msun_kpc3": 95326361.46099868,
+          "mass_at_join_msun": 155693428.9188518,
+          "outer_quarter_mass_fraction": 1.0231949617907397e-21,
+          "innermost_speed_kms": 13.071082277888143,
+          "peak_speed_difference_from_prescribed": 4.546857153835184
+        },
+        {
+          "time_myr": 40,
+          "core_kpc": 0.6284859186791365,
+          "rho_c_msun_kpc3": 95326376.3518733,
+          "mass_at_join_msun": 155693446.40648076,
+          "outer_quarter_mass_fraction": 3.937445654759659e-20,
+          "innermost_speed_kms": 13.07108306585587,
+          "peak_speed_difference_from_prescribed": 4.546857699656108
+        },
+        {
+          "time_myr": 80,
+          "core_kpc": 0.6284858965034461,
+          "rho_c_msun_kpc3": 95326390.35171835,
+          "mass_at_join_msun": 155693460.88926953,
+          "outer_quarter_mass_fraction": 1.8520734864107012e-17,
+          "innermost_speed_kms": 13.071083793745975,
+          "peak_speed_difference_from_prescribed": 4.5468582678667815
+        }
+      ]
+    },
+    {
+      "outer_radius_kpc": 12,
+      "dr_kpc": 0.025,
+      "dt_myr": 0.025,
+      "anchor": "zhang_photometry",
+      "gas_height_kpc": 0.65,
+      "initialization": "sudden_baryon_potential",
+      "core_mass_msun": 267552983.60889867,
+      "join_kpc": 0.9867773760094768,
+      "initial_reference": {
+        "core_kpc": 0.7031832824207986,
+        "rho_c_msun_kpc3": 71252479.41323714,
+        "mass_at_join_msun": 135850231.7128842,
+        "outer_quarter_mass_fraction": 1.46567343730797e-20
+      },
+      "isolated_from_baryons": {
+        "iterations": 49,
+        "energy_kms2": -5838.658437890734,
+        "equation_residual": 2.4465751185593907e-12
+      },
+      "with_baryons": {
+        "iterations": 48,
+        "energy_kms2": -6436.603242511483,
+        "equation_residual": 2.1055384606592144e-12
+      },
+      "norm_error": 5.848654893725325e-13,
+      "states": [
+        {
+          "time_myr": 0,
+          "core_kpc": 0.7031832824207986,
+          "rho_c_msun_kpc3": 71252479.41323714,
+          "mass_at_join_msun": 135850231.7128842,
+          "outer_quarter_mass_fraction": 1.46567343730797e-20,
+          "innermost_speed_kms": 11.782605038141275,
+          "peak_speed_difference_from_prescribed": 4.094695388524006
+        },
+        {
+          "time_myr": 20,
+          "core_kpc": 0.6574164033457321,
+          "rho_c_msun_kpc3": 81234017.85940085,
+          "mass_at_join_msun": 141959233.98610115,
+          "outer_quarter_mass_fraction": 9.530397458545932e-14,
+          "innermost_speed_kms": 12.31891039973937,
+          "peak_speed_difference_from_prescribed": 4.127885247752463
+        },
+        {
+          "time_myr": 40,
+          "core_kpc": 0.6278944131440705,
+          "rho_c_msun_kpc3": 94458924.798026,
+          "mass_at_join_msun": 154098609.0023943,
+          "outer_quarter_mass_fraction": 3.650677405115941e-11,
+          "innermost_speed_kms": 13.023020133303946,
+          "peak_speed_difference_from_prescribed": 4.456797489536484
+        },
+        {
+          "time_myr": 80,
+          "core_kpc": 0.5943000321090036,
+          "rho_c_msun_kpc3": 114863239.93961966,
+          "mass_at_join_msun": 171455373.92095163,
+          "outer_quarter_mass_fraction": 6.467341455513595e-08,
+          "innermost_speed_kms": 14.02956564926704,
+          "peak_speed_difference_from_prescribed": 4.965978729109651
+        }
+      ]
+    },
+    {
+      "outer_radius_kpc": 12,
+      "dr_kpc": 0.0125,
+      "dt_myr": 0.0125,
+      "anchor": "sparc_m_l_0p5",
+      "gas_height_kpc": 0.2,
+      "initialization": "stationary_with_baryons",
+      "core_mass_msun": 274912346.33047897,
+      "join_kpc": 0.9243562422742357,
+      "initial_reference": {
+        "core_kpc": 0.6732152162069013,
+        "rho_c_msun_kpc3": 83908448.32392481,
+        "mass_at_join_msun": 135221714.40207714,
+        "outer_quarter_mass_fraction": 1.6618077450198123e-22
+      },
+      "isolated_from_baryons": {
+        "iterations": 48,
+        "energy_kms2": -7655.658618684363,
+        "equation_residual": 2.3800994415649513e-12
+      },
+      "with_baryons": {
+        "iterations": 47,
+        "energy_kms2": -8286.588356320626,
+        "equation_residual": 2.0190505472041746e-12
+      },
+      "norm_error": 2.503552920529728e-13,
+      "states": [
+        {
+          "time_myr": 0,
+          "core_kpc": 0.6026841801261802,
+          "rho_c_msun_kpc3": 111806072.6927825,
+          "mass_at_join_msun": 155331639.38485342,
+          "outer_quarter_mass_fraction": 1.8777377741606685e-24,
+          "innermost_speed_kms": 13.864649489061359,
+          "peak_speed_difference_from_prescribed": 4.867695764956622
+        },
+        {
+          "time_myr": 20,
+          "core_kpc": 0.6026841173909324,
+          "rho_c_msun_kpc3": 111806092.03043966,
+          "mass_at_join_msun": 155331644.80900303,
+          "outer_quarter_mass_fraction": 8.780521518010001e-23,
+          "innermost_speed_kms": 13.864650307748569,
+          "peak_speed_difference_from_prescribed": 4.867695749520074
+        },
+        {
+          "time_myr": 40,
+          "core_kpc": 0.6026841136074043,
+          "rho_c_msun_kpc3": 111806096.96184771,
+          "mass_at_join_msun": 155331649.99921092,
+          "outer_quarter_mass_fraction": 3.1494962992769915e-21,
+          "innermost_speed_kms": 13.864650551477627,
+          "peak_speed_difference_from_prescribed": 4.867695902710345
+        },
+        {
+          "time_myr": 80,
+          "core_kpc": 0.6026841076457405,
+          "rho_c_msun_kpc3": 111806101.1517097,
+          "mass_at_join_msun": 155331653.5562563,
+          "outer_quarter_mass_fraction": 1.855142990113784e-18,
+          "innermost_speed_kms": 13.864650751639086,
+          "peak_speed_difference_from_prescribed": 4.867696022741434
+        }
+      ]
+    },
+    {
+      "outer_radius_kpc": 12,
+      "dr_kpc": 0.0125,
+      "dt_myr": 0.0125,
+      "anchor": "sparc_m_l_0p5",
+      "gas_height_kpc": 0.2,
+      "initialization": "sudden_baryon_potential",
+      "core_mass_msun": 274912346.33047897,
+      "join_kpc": 0.9243562422742357,
+      "initial_reference": {
+        "core_kpc": 0.6732152162069013,
+        "rho_c_msun_kpc3": 83908448.32392481,
+        "mass_at_join_msun": 135221714.40207714,
+        "outer_quarter_mass_fraction": 1.6618077450198123e-22
+      },
+      "isolated_from_baryons": {
+        "iterations": 48,
+        "energy_kms2": -7655.658618684363,
+        "equation_residual": 2.3800994415649513e-12
+      },
+      "with_baryons": {
+        "iterations": 47,
+        "energy_kms2": -8286.588356320626,
+        "equation_residual": 2.0190505472041746e-12
+      },
+      "norm_error": 2.569056078982612e-13,
+      "states": [
+        {
+          "time_myr": 0,
+          "core_kpc": 0.6732152162069013,
+          "rho_c_msun_kpc3": 83908448.32392481,
+          "mass_at_join_msun": 135221714.40207714,
+          "outer_quarter_mass_fraction": 1.6618077450198123e-22,
+          "innermost_speed_kms": 12.476635822549836,
+          "peak_speed_difference_from_prescribed": 4.412238198643891
+        },
+        {
+          "time_myr": 20,
+          "core_kpc": 0.6265802541651047,
+          "rho_c_msun_kpc3": 97076501.63911271,
+          "mass_at_join_msun": 142755834.90644616,
+          "outer_quarter_mass_fraction": 1.7980270365717319e-13,
+          "innermost_speed_kms": 13.135153899084276,
+          "peak_speed_difference_from_prescribed": 4.521660607847153
+        },
+        {
+          "time_myr": 40,
+          "core_kpc": 0.5965396014085296,
+          "rho_c_msun_kpc3": 114450025.23188077,
+          "mass_at_join_msun": 156606103.53394115,
+          "outer_quarter_mass_fraction": 5.064752002107961e-11,
+          "innermost_speed_kms": 13.98624090010031,
+          "peak_speed_difference_from_prescribed": 4.856024350630129
+        },
+        {
+          "time_myr": 80,
+          "core_kpc": 0.5692761632329614,
+          "rho_c_msun_kpc3": 134914622.76461923,
+          "mass_at_join_msun": 171498748.1939007,
+          "outer_quarter_mass_fraction": 6.888257202977197e-08,
+          "innermost_speed_kms": 14.91493740688063,
+          "peak_speed_difference_from_prescribed": 5.217642547746074
+        }
+      ]
+    },
+    {
+      "outer_radius_kpc": 12,
+      "dr_kpc": 0.0125,
+      "dt_myr": 0.0125,
+      "anchor": "sparc_m_l_0p5",
+      "gas_height_kpc": 0.65,
+      "initialization": "stationary_with_baryons",
+      "core_mass_msun": 274912346.33047897,
+      "join_kpc": 0.9243562422742357,
+      "initial_reference": {
+        "core_kpc": 0.6732152162069013,
+        "rho_c_msun_kpc3": 83908448.32392481,
+        "mass_at_join_msun": 135221714.40207714,
+        "outer_quarter_mass_fraction": 1.6618077450198123e-22
+      },
+      "isolated_from_baryons": {
+        "iterations": 48,
+        "energy_kms2": -7655.658618684363,
+        "equation_residual": 2.3800994415649513e-12
+      },
+      "with_baryons": {
+        "iterations": 47,
+        "energy_kms2": -8255.621957749489,
+        "equation_residual": 1.9598566859525626e-12
+      },
+      "norm_error": 2.481348460037225e-13,
+      "states": [
+        {
+          "time_myr": 0,
+          "core_kpc": 0.6092940033993748,
+          "rho_c_msun_kpc3": 108509168.704153,
+          "mass_at_join_msun": 153134233.15139145,
+          "outer_quarter_mass_fraction": 2.7510117411707726e-24,
+          "innermost_speed_kms": 13.723370768061681,
+          "peak_speed_difference_from_prescribed": 4.833584428858167
+        },
+        {
+          "time_myr": 20,
+          "core_kpc": 0.6092939432224176,
+          "rho_c_msun_kpc3": 108509186.51569314,
+          "mass_at_join_msun": 153134238.31629106,
+          "outer_quarter_mass_fraction": 8.266258555552294e-23,
+          "innermost_speed_kms": 13.72337153342626,
+          "peak_speed_difference_from_prescribed": 4.833584414730993
+        },
+        {
+          "time_myr": 40,
+          "core_kpc": 0.6092939394313064,
+          "rho_c_msun_kpc3": 108509191.1712291,
+          "mass_at_join_msun": 153134243.2886428,
+          "outer_quarter_mass_fraction": 2.7042090390915705e-21,
+          "innermost_speed_kms": 13.72337176643463,
+          "peak_speed_difference_from_prescribed": 4.8335845628660365
+        },
+        {
+          "time_myr": 80,
+          "core_kpc": 0.6092939335181835,
+          "rho_c_msun_kpc3": 108509195.22249243,
+          "mass_at_join_msun": 153134246.8367112,
+          "outer_quarter_mass_fraction": 1.55417406673262e-18,
+          "innermost_speed_kms": 13.723371962900117,
+          "peak_speed_difference_from_prescribed": 4.83358468605055
+        }
+      ]
+    },
+    {
+      "outer_radius_kpc": 12,
+      "dr_kpc": 0.0125,
+      "dt_myr": 0.0125,
+      "anchor": "sparc_m_l_0p5",
+      "gas_height_kpc": 0.65,
+      "initialization": "sudden_baryon_potential",
+      "core_mass_msun": 274912346.33047897,
+      "join_kpc": 0.9243562422742357,
+      "initial_reference": {
+        "core_kpc": 0.6732152162069013,
+        "rho_c_msun_kpc3": 83908448.32392481,
+        "mass_at_join_msun": 135221714.40207714,
+        "outer_quarter_mass_fraction": 1.6618077450198123e-22
+      },
+      "isolated_from_baryons": {
+        "iterations": 48,
+        "energy_kms2": -7655.658618684363,
+        "equation_residual": 2.3800994415649513e-12
+      },
+      "with_baryons": {
+        "iterations": 47,
+        "energy_kms2": -8255.621957749489,
+        "equation_residual": 1.9598566859525626e-12
+      },
+      "norm_error": 2.5346391652192324e-13,
+      "states": [
+        {
+          "time_myr": 0,
+          "core_kpc": 0.6732152162069013,
+          "rho_c_msun_kpc3": 83908448.32392481,
+          "mass_at_join_msun": 135221714.40207714,
+          "outer_quarter_mass_fraction": 1.6618077450198123e-22,
+          "innermost_speed_kms": 12.492192542965066,
+          "peak_speed_difference_from_prescribed": 4.42205921731837
+        },
+        {
+          "time_myr": 20,
+          "core_kpc": 0.6312161776924682,
+          "rho_c_msun_kpc3": 95536957.73406711,
+          "mass_at_join_msun": 141871608.24351788,
+          "outer_quarter_mass_fraction": 1.7226594497727157e-13,
+          "innermost_speed_kms": 13.074603283210845,
+          "peak_speed_difference_from_prescribed": 4.518581144932959
+        },
+        {
+          "time_myr": 40,
+          "core_kpc": 0.6042625204074985,
+          "rho_c_msun_kpc3": 110481709.00010024,
+          "mass_at_join_msun": 154046133.76175857,
+          "outer_quarter_mass_fraction": 4.4075641372932837e-11,
+          "innermost_speed_kms": 13.815083519313337,
+          "peak_speed_difference_from_prescribed": 4.8191229201629255
+        },
+        {
+          "time_myr": 80,
+          "core_kpc": 0.5785391994198573,
+          "rho_c_msun_kpc3": 128611952.27119116,
+          "mass_at_join_msun": 167705193.64099726,
+          "outer_quarter_mass_fraction": 6.186978990632022e-08,
+          "innermost_speed_kms": 14.653989117822197,
+          "peak_speed_difference_from_prescribed": 5.163329849915343
+        }
+      ]
+    },
+    {
+      "outer_radius_kpc": 12,
+      "dr_kpc": 0.0125,
+      "dt_myr": 0.0125,
+      "anchor": "zhang_photometry",
+      "gas_height_kpc": 0.2,
+      "initialization": "stationary_with_baryons",
+      "core_mass_msun": 267612562.39146623,
+      "join_kpc": 0.9867773760094768,
+      "initial_reference": {
+        "core_kpc": 0.703313551238583,
+        "rho_c_msun_kpc3": 71235832.85162605,
+        "mass_at_join_msun": 135850231.71288484,
+        "outer_quarter_mass_fraction": 1.3909672932793217e-20
+      },
+      "isolated_from_baryons": {
+        "iterations": 49,
+        "energy_kms2": -5838.738195545289,
+        "equation_residual": 2.3883070792973203e-12
+      },
+      "with_baryons": {
+        "iterations": 48,
+        "energy_kms2": -6467.376747465807,
+        "equation_residual": 2.033737746393307e-12
+      },
+      "norm_error": 2.5368596112684827e-13,
+      "states": [
+        {
+          "time_myr": 0,
+          "core_kpc": 0.6210594062633954,
+          "rho_c_msun_kpc3": 98537633.85724115,
+          "mass_at_join_msun": 158084611.44125178,
+          "outer_quarter_mass_fraction": 1.1030648922018246e-22,
+          "innermost_speed_kms": 13.205973201229943,
+          "peak_speed_difference_from_prescribed": 4.595831691416695
+        },
+        {
+          "time_myr": 20,
+          "core_kpc": 0.621059349047235,
+          "rho_c_msun_kpc3": 98537648.66229352,
+          "mass_at_join_msun": 158084615.35177603,
+          "outer_quarter_mass_fraction": 1.630210780422315e-22,
+          "innermost_speed_kms": 13.205973864209067,
+          "peak_speed_difference_from_prescribed": 4.595831678712496
+        },
+        {
+          "time_myr": 40,
+          "core_kpc": 0.6210593452364154,
+          "rho_c_msun_kpc3": 98537652.63543792,
+          "mass_at_join_msun": 158084619.93778098,
+          "outer_quarter_mass_fraction": 3.1616328603753912e-21,
+          "innermost_speed_kms": 13.205974070877032,
+          "peak_speed_difference_from_prescribed": 4.595831820705985
+        },
+        {
+          "time_myr": 80,
+          "core_kpc": 0.6210593397492062,
+          "rho_c_msun_kpc3": 98537656.3030432,
+          "mass_at_join_msun": 158084623.62971792,
+          "outer_quarter_mass_fraction": 1.425760302002908e-18,
+          "innermost_speed_kms": 13.205974259490091,
+          "peak_speed_difference_from_prescribed": 4.595831961971552
+        }
+      ]
+    },
+    {
+      "outer_radius_kpc": 12,
+      "dr_kpc": 0.0125,
+      "dt_myr": 0.0125,
+      "anchor": "zhang_photometry",
+      "gas_height_kpc": 0.2,
+      "initialization": "sudden_baryon_potential",
+      "core_mass_msun": 267612562.39146623,
+      "join_kpc": 0.9867773760094768,
+      "initial_reference": {
+        "core_kpc": 0.703313551238583,
+        "rho_c_msun_kpc3": 71235832.85162605,
+        "mass_at_join_msun": 135850231.71288484,
+        "outer_quarter_mass_fraction": 1.3909672932793217e-20
+      },
+      "isolated_from_baryons": {
+        "iterations": 49,
+        "energy_kms2": -5838.738195545289,
+        "equation_residual": 2.3883070792973203e-12
+      },
+      "with_baryons": {
+        "iterations": 48,
+        "energy_kms2": -6467.376747465807,
+        "equation_residual": 2.033737746393307e-12
+      },
+      "norm_error": 2.525757381022231e-13,
+      "states": [
+        {
+          "time_myr": 0,
+          "core_kpc": 0.703313551238583,
+          "rho_c_msun_kpc3": 71235832.85162605,
+          "mass_at_join_msun": 135850231.71288484,
+          "outer_quarter_mass_fraction": 1.3909672932793217e-20,
+          "innermost_speed_kms": 11.755255076421745,
+          "peak_speed_difference_from_prescribed": 4.079600729055731
+        },
+        {
+          "time_myr": 20,
+          "core_kpc": 0.6524831964026435,
+          "rho_c_msun_kpc3": 82537919.78129016,
+          "mass_at_join_msun": 142779530.54017574,
+          "outer_quarter_mass_fraction": 1.5875068217129298e-13,
+          "innermost_speed_kms": 12.361407778055499,
+          "peak_speed_difference_from_prescribed": 4.1189048834488595
+        },
+        {
+          "time_myr": 40,
+          "core_kpc": 0.6196114869223401,
+          "rho_c_msun_kpc3": 97926333.5710674,
+          "mass_at_join_msun": 156582748.50408366,
+          "outer_quarter_mass_fraction": 4.637459044119448e-11,
+          "innermost_speed_kms": 13.170926430449972,
+          "peak_speed_difference_from_prescribed": 4.5030309617235496
+        },
+        {
+          "time_myr": 80,
+          "core_kpc": 0.5837116992673709,
+          "rho_c_msun_kpc3": 121311727.34943405,
+          "mass_at_join_msun": 175740172.48206878,
+          "outer_quarter_mass_fraction": 7.328276393417737e-08,
+          "innermost_speed_kms": 14.300210246912473,
+          "peak_speed_difference_from_prescribed": 5.046814226197984
+        }
+      ]
+    },
+    {
+      "outer_radius_kpc": 12,
+      "dr_kpc": 0.0125,
+      "dt_myr": 0.0125,
+      "anchor": "zhang_photometry",
+      "gas_height_kpc": 0.65,
+      "initialization": "stationary_with_baryons",
+      "core_mass_msun": 267612562.39146623,
+      "join_kpc": 0.9867773760094768,
+      "initial_reference": {
+        "core_kpc": 0.703313551238583,
+        "rho_c_msun_kpc3": 71235832.85162605,
+        "mass_at_join_msun": 135850231.71288484,
+        "outer_quarter_mass_fraction": 1.3909672932793217e-20
+      },
+      "isolated_from_baryons": {
+        "iterations": 49,
+        "energy_kms2": -5838.738195545289,
+        "equation_residual": 2.3883070792973203e-12
+      },
+      "with_baryons": {
+        "iterations": 48,
+        "energy_kms2": -6436.63725718995,
+        "equation_residual": 2.0977645382531503e-12
+      },
+      "norm_error": 2.552402733613235e-13,
+      "states": [
+        {
+          "time_myr": 0,
+          "core_kpc": 0.6286505247623184,
+          "rho_c_msun_kpc3": 95285588.67149965,
+          "mass_at_join_msun": 155684543.14466125,
+          "outer_quarter_mass_fraction": 1.658731565695472e-22,
+          "innermost_speed_kms": 13.0580356730515,
+          "peak_speed_difference_from_prescribed": 4.548736405432805
+        },
+        {
+          "time_myr": 20,
+          "core_kpc": 0.6286504696102465,
+          "rho_c_msun_kpc3": 95285602.17075615,
+          "mass_at_join_msun": 155684546.85439023,
+          "outer_quarter_mass_fraction": 2.1099843322350412e-22,
+          "innermost_speed_kms": 13.058036287300228,
+          "peak_speed_difference_from_prescribed": 4.548736394179649
+        },
+        {
+          "time_myr": 40,
+          "core_kpc": 0.6286504657222469,
+          "rho_c_msun_kpc3": 95285605.899013,
+          "mass_at_join_msun": 155684551.22245753,
+          "outer_quarter_mass_fraction": 2.790979580929157e-21,
+          "innermost_speed_kms": 13.058036483856421,
+          "peak_speed_difference_from_prescribed": 4.548736530672585
+        },
+        {
+          "time_myr": 80,
+          "core_kpc": 0.6286504602932816,
+          "rho_c_msun_kpc3": 95285609.37646945,
+          "mass_at_join_msun": 155684554.83843905,
+          "outer_quarter_mass_fraction": 1.1708447348036132e-18,
+          "innermost_speed_kms": 13.058036665317971,
+          "peak_speed_difference_from_prescribed": 4.548736672602708
+        }
+      ]
+    },
+    {
+      "outer_radius_kpc": 12,
+      "dr_kpc": 0.0125,
+      "dt_myr": 0.0125,
+      "anchor": "zhang_photometry",
+      "gas_height_kpc": 0.65,
+      "initialization": "sudden_baryon_potential",
+      "core_mass_msun": 267612562.39146623,
+      "join_kpc": 0.9867773760094768,
+      "initial_reference": {
+        "core_kpc": 0.703313551238583,
+        "rho_c_msun_kpc3": 71235832.85162605,
+        "mass_at_join_msun": 135850231.71288484,
+        "outer_quarter_mass_fraction": 1.3909672932793217e-20
+      },
+      "isolated_from_baryons": {
+        "iterations": 49,
+        "energy_kms2": -5838.738195545289,
+        "equation_residual": 2.3883070792973203e-12
+      },
+      "with_baryons": {
+        "iterations": 48,
+        "energy_kms2": -6436.63725718995,
+        "equation_residual": 2.0977645382531503e-12
+      },
+      "norm_error": 2.525757381022231e-13,
+      "states": [
+        {
+          "time_myr": 0,
+          "core_kpc": 0.703313551238583,
+          "rho_c_msun_kpc3": 71235832.85162605,
+          "mass_at_join_msun": 135850231.71288484,
+          "outer_quarter_mass_fraction": 1.3909672932793217e-20,
+          "innermost_speed_kms": 11.771765160489627,
+          "peak_speed_difference_from_prescribed": 4.096112976126225
+        },
+        {
+          "time_myr": 20,
+          "core_kpc": 0.6575322418419784,
+          "rho_c_msun_kpc3": 81212567.1958129,
+          "mass_at_join_msun": 141960896.33822364,
+          "outer_quarter_mass_fraction": 1.5203800137308156e-13,
+          "innermost_speed_kms": 12.307510728135085,
+          "peak_speed_difference_from_prescribed": 4.129335722145402
+        },
+        {
+          "time_myr": 40,
+          "core_kpc": 0.6280429813857425,
+          "rho_c_msun_kpc3": 94427666.59506498,
+          "mass_at_join_msun": 154097735.67876416,
+          "outer_quarter_mass_fraction": 4.0321131105125346e-11,
+          "innermost_speed_kms": 13.010506716887132,
+          "peak_speed_difference_from_prescribed": 4.458886698338816
+        },
+        {
+          "time_myr": 80,
+          "core_kpc": 0.5944824808708545,
+          "rho_c_msun_kpc3": 114796803.3153239,
+          "mass_at_join_msun": 171439521.43171495,
+          "outer_quarter_mass_fraction": 6.580461105307878e-08,
+          "innermost_speed_kms": 14.014773831554598,
+          "peak_speed_difference_from_prescribed": 4.967931813523762
+        }
+      ]
+    },
+    {
+      "outer_radius_kpc": 18,
+      "dr_kpc": 0.0125,
+      "dt_myr": 0.0125,
+      "anchor": "sparc_m_l_0p5",
+      "gas_height_kpc": 0.2,
+      "initialization": "stationary_with_baryons",
+      "core_mass_msun": 274912346.3304683,
+      "join_kpc": 0.9243562422742357,
+      "initial_reference": {
+        "core_kpc": 0.6732152162068985,
+        "rho_c_msun_kpc3": 83908448.32393001,
+        "mass_at_join_msun": 135221714.40208387,
+        "outer_quarter_mass_fraction": 1.4484029193180579e-39
+      },
+      "isolated_from_baryons": {
+        "iterations": 48,
+        "energy_kms2": -7655.65861868451,
+        "equation_residual": 1.9884946642175343e-12
+      },
+      "with_baryons": {
+        "iterations": 47,
+        "energy_kms2": -8286.58837215498,
+        "equation_residual": 1.731319465585834e-12
+      },
+      "norm_error": 2.5357493882438575e-13,
+      "states": [
+        {
+          "time_myr": 0,
+          "core_kpc": 0.602684180126198,
+          "rho_c_msun_kpc3": 111806072.69278154,
+          "mass_at_join_msun": 155331639.38485572,
+          "outer_quarter_mass_fraction": 1.107285250468181e-42,
+          "innermost_speed_kms": 13.864649489061312,
+          "peak_speed_difference_from_prescribed": 4.867695764956359
+        },
+        {
+          "time_myr": 20,
+          "core_kpc": 0.6026841173796476,
+          "rho_c_msun_kpc3": 111806092.03313893,
+          "mass_at_join_msun": 155331644.8089987,
+          "outer_quarter_mass_fraction": 6.908016582561817e-24,
+          "innermost_speed_kms": 13.86465030774851,
+          "peak_speed_difference_from_prescribed": 4.867695749519669
+        },
+        {
+          "time_myr": 40,
+          "core_kpc": 0.6026841136015196,
+          "rho_c_msun_kpc3": 111806096.96295147,
+          "mass_at_join_msun": 155331649.99920356,
+          "outer_quarter_mass_fraction": 3.5634691659695532e-22,
+          "innermost_speed_kms": 13.864650551474837,
+          "peak_speed_difference_from_prescribed": 4.867695902708519
+        },
+        {
+          "time_myr": 80,
+          "core_kpc": 0.6026841077381307,
+          "rho_c_msun_kpc3": 111806101.1274607,
+          "mass_at_join_msun": 155331653.55637392,
+          "outer_quarter_mass_fraction": 2.736316083863401e-20,
+          "innermost_speed_kms": 13.864650751634152,
+          "peak_speed_difference_from_prescribed": 4.867696022724445
+        }
+      ]
+    },
+    {
+      "outer_radius_kpc": 18,
+      "dr_kpc": 0.0125,
+      "dt_myr": 0.0125,
+      "anchor": "sparc_m_l_0p5",
+      "gas_height_kpc": 0.2,
+      "initialization": "sudden_baryon_potential",
+      "core_mass_msun": 274912346.3304683,
+      "join_kpc": 0.9243562422742357,
+      "initial_reference": {
+        "core_kpc": 0.6732152162068985,
+        "rho_c_msun_kpc3": 83908448.32393001,
+        "mass_at_join_msun": 135221714.40208387,
+        "outer_quarter_mass_fraction": 1.4484029193180579e-39
+      },
+      "isolated_from_baryons": {
+        "iterations": 48,
+        "energy_kms2": -7655.65861868451,
+        "equation_residual": 1.9884946642175343e-12
+      },
+      "with_baryons": {
+        "iterations": 47,
+        "energy_kms2": -8286.58837215498,
+        "equation_residual": 1.731319465585834e-12
+      },
+      "norm_error": 2.524647157997606e-13,
+      "states": [
+        {
+          "time_myr": 0,
+          "core_kpc": 0.6732152162068985,
+          "rho_c_msun_kpc3": 83908448.32393001,
+          "mass_at_join_msun": 135221714.40208387,
+          "outer_quarter_mass_fraction": 1.4484029193180579e-39,
+          "innermost_speed_kms": 12.476635822550156,
+          "peak_speed_difference_from_prescribed": 4.412238198643685
+        },
+        {
+          "time_myr": 20,
+          "core_kpc": 0.6265802565786754,
+          "rho_c_msun_kpc3": 97076501.34658746,
+          "mass_at_join_msun": 142755834.9014501,
+          "outer_quarter_mass_fraction": 1.7550361966258172e-15,
+          "innermost_speed_kms": 13.13515389918158,
+          "peak_speed_difference_from_prescribed": 4.5216606077645025
+        },
+        {
+          "time_myr": 40,
+          "core_kpc": 0.59654065487381,
+          "rho_c_msun_kpc3": 114449750.02269587,
+          "mass_at_join_msun": 156606102.60150898,
+          "outer_quarter_mass_fraction": 1.8814480374799614e-12,
+          "innermost_speed_kms": 13.986240320570973,
+          "peak_speed_difference_from_prescribed": 4.856024326039183
+        },
+        {
+          "time_myr": 80,
+          "core_kpc": 0.5692853232382652,
+          "rho_c_msun_kpc3": 134911508.14136058,
+          "mass_at_join_msun": 171498736.6917675,
+          "outer_quarter_mass_fraction": 1.1915972519686523e-09,
+          "innermost_speed_kms": 14.914940962565433,
+          "peak_speed_difference_from_prescribed": 5.217641955111162
+        }
+      ]
+    },
+    {
+      "outer_radius_kpc": 18,
+      "dr_kpc": 0.0125,
+      "dt_myr": 0.0125,
+      "anchor": "sparc_m_l_0p5",
+      "gas_height_kpc": 0.65,
+      "initialization": "stationary_with_baryons",
+      "core_mass_msun": 274912346.3304683,
+      "join_kpc": 0.9243562422742357,
+      "initial_reference": {
+        "core_kpc": 0.6732152162068985,
+        "rho_c_msun_kpc3": 83908448.32393001,
+        "mass_at_join_msun": 135221714.40208387,
+        "outer_quarter_mass_fraction": 1.4484029193180579e-39
+      },
+      "isolated_from_baryons": {
+        "iterations": 48,
+        "energy_kms2": -7655.65861868451,
+        "equation_residual": 1.9884946642175343e-12
+      },
+      "with_baryons": {
+        "iterations": 47,
+        "energy_kms2": -8255.621982138578,
+        "equation_residual": 1.7139109500890993e-12
+      },
+      "norm_error": 2.5579538487363607e-13,
+      "states": [
+        {
+          "time_myr": 0,
+          "core_kpc": 0.6092940033993676,
+          "rho_c_msun_kpc3": 108509168.70413263,
+          "mass_at_join_msun": 153134233.15136167,
+          "outer_quarter_mass_fraction": 1.9077870655622623e-42,
+          "innermost_speed_kms": 13.723370768060626,
+          "peak_speed_difference_from_prescribed": 4.833584428857257
+        },
+        {
+          "time_myr": 20,
+          "core_kpc": 0.6092939432112875,
+          "rho_c_msun_kpc3": 108509186.5183051,
+          "mass_at_join_msun": 153134238.316268,
+          "outer_quarter_mass_fraction": 6.647291693113746e-24,
+          "innermost_speed_kms": 13.723371533425064,
+          "peak_speed_difference_from_prescribed": 4.83358441473019
+        },
+        {
+          "time_myr": 40,
+          "core_kpc": 0.6092939394252543,
+          "rho_c_msun_kpc3": 108509191.17227796,
+          "mass_at_join_msun": 153134243.28864157,
+          "outer_quarter_mass_fraction": 3.3381032115612217e-22,
+          "innermost_speed_kms": 13.723371766432301,
+          "peak_speed_difference_from_prescribed": 4.833584562864303
+        },
+        {
+          "time_myr": 80,
+          "core_kpc": 0.6092939335918534,
+          "rho_c_msun_kpc3": 108509195.20363903,
+          "mass_at_join_msun": 153134246.83690712,
+          "outer_quarter_mass_fraction": 2.1431747177389824e-20,
+          "innermost_speed_kms": 13.723371962889736,
+          "peak_speed_difference_from_prescribed": 4.833584686035458
+        }
+      ]
+    },
+    {
+      "outer_radius_kpc": 18,
+      "dr_kpc": 0.0125,
+      "dt_myr": 0.0125,
+      "anchor": "sparc_m_l_0p5",
+      "gas_height_kpc": 0.65,
+      "initialization": "sudden_baryon_potential",
+      "core_mass_msun": 274912346.3304683,
+      "join_kpc": 0.9243562422742357,
+      "initial_reference": {
+        "core_kpc": 0.6732152162068985,
+        "rho_c_msun_kpc3": 83908448.32393001,
+        "mass_at_join_msun": 135221714.40208387,
+        "outer_quarter_mass_fraction": 1.4484029193180579e-39
+      },
+      "isolated_from_baryons": {
+        "iterations": 48,
+        "energy_kms2": -7655.65861868451,
+        "equation_residual": 1.9884946642175343e-12
+      },
+      "with_baryons": {
+        "iterations": 47,
+        "energy_kms2": -8255.621982138578,
+        "equation_residual": 1.7139109500890993e-12
+      },
+      "norm_error": 2.540190280342358e-13,
+      "states": [
+        {
+          "time_myr": 0,
+          "core_kpc": 0.6732152162068985,
+          "rho_c_msun_kpc3": 83908448.32393001,
+          "mass_at_join_msun": 135221714.40208387,
+          "outer_quarter_mass_fraction": 1.4484029193180579e-39,
+          "innermost_speed_kms": 12.492192542965386,
+          "peak_speed_difference_from_prescribed": 4.422059217318164
+        },
+        {
+          "time_myr": 20,
+          "core_kpc": 0.6312161799166944,
+          "rho_c_msun_kpc3": 95536957.47344388,
+          "mass_at_join_msun": 141871608.238626,
+          "outer_quarter_mass_fraction": 1.7322311633097306e-15,
+          "innermost_speed_kms": 13.074603283285922,
+          "peak_speed_difference_from_prescribed": 4.518581144840795
+        },
+        {
+          "time_myr": 40,
+          "core_kpc": 0.6042636383325686,
+          "rho_c_msun_kpc3": 110481425.89215095,
+          "mass_at_join_msun": 154046132.7991907,
+          "outer_quarter_mass_fraction": 1.7980070557284164e-12,
+          "innermost_speed_kms": 13.815082918231228,
+          "peak_speed_difference_from_prescribed": 4.819122896950411
+        },
+        {
+          "time_myr": 80,
+          "core_kpc": 0.5785471599496961,
+          "rho_c_msun_kpc3": 128609436.56287771,
+          "mass_at_join_msun": 167705188.2002454,
+          "outer_quarter_mass_fraction": 1.0741523449563342e-09,
+          "innermost_speed_kms": 14.653992032873765,
+          "peak_speed_difference_from_prescribed": 5.163329339384042
+        }
+      ]
+    },
+    {
+      "outer_radius_kpc": 18,
+      "dr_kpc": 0.0125,
+      "dt_myr": 0.0125,
+      "anchor": "zhang_photometry",
+      "gas_height_kpc": 0.2,
+      "initialization": "stationary_with_baryons",
+      "core_mass_msun": 267612562.39150485,
+      "join_kpc": 0.9867773760094768,
+      "initial_reference": {
+        "core_kpc": 0.7033135512385471,
+        "rho_c_msun_kpc3": 71235832.85162781,
+        "mass_at_join_msun": 135850231.71288007,
+        "outer_quarter_mass_fraction": 5.1489129232734685e-36
+      },
+      "isolated_from_baryons": {
+        "iterations": 49,
+        "energy_kms2": -5838.738195545009,
+        "equation_residual": 2.1327132876977103e-12
+      },
+      "with_baryons": {
+        "iterations": 48,
+        "energy_kms2": -6467.376763300039,
+        "equation_residual": 1.8209410706505643e-12
+      },
+      "norm_error": 2.5413005033669833e-13,
+      "states": [
+        {
+          "time_myr": 0,
+          "core_kpc": 0.6210594062633547,
+          "rho_c_msun_kpc3": 98537633.85728411,
+          "mass_at_join_msun": 158084611.44130057,
+          "outer_quarter_mass_fraction": 2.148953155519211e-39,
+          "innermost_speed_kms": 13.205973201232133,
+          "peak_speed_difference_from_prescribed": 4.595831691418713
+        },
+        {
+          "time_myr": 20,
+          "core_kpc": 0.621059349050823,
+          "rho_c_msun_kpc3": 98537648.66156976,
+          "mass_at_join_msun": 158084615.35181922,
+          "outer_quarter_mass_fraction": 4.261031795472427e-24,
+          "innermost_speed_kms": 13.205973864210755,
+          "peak_speed_difference_from_prescribed": 4.595831678714372
+        },
+        {
+          "time_myr": 40,
+          "core_kpc": 0.6210593452995754,
+          "rho_c_msun_kpc3": 98537652.62167683,
+          "mass_at_join_msun": 158084619.93785435,
+          "outer_quarter_mass_fraction": 2.992954210197881e-22,
+          "innermost_speed_kms": 13.205974070854227,
+          "peak_speed_difference_from_prescribed": 4.595831820707335
+        },
+        {
+          "time_myr": 80,
+          "core_kpc": 0.6210593396663087,
+          "rho_c_msun_kpc3": 98537656.32026628,
+          "mass_at_join_msun": 158084623.62999007,
+          "outer_quarter_mass_fraction": 1.9928281064939792e-20,
+          "innermost_speed_kms": 13.205974259473647,
+          "peak_speed_difference_from_prescribed": 4.595831961979837
+        }
+      ]
+    },
+    {
+      "outer_radius_kpc": 18,
+      "dr_kpc": 0.0125,
+      "dt_myr": 0.0125,
+      "anchor": "zhang_photometry",
+      "gas_height_kpc": 0.2,
+      "initialization": "sudden_baryon_potential",
+      "core_mass_msun": 267612562.39150485,
+      "join_kpc": 0.9867773760094768,
+      "initial_reference": {
+        "core_kpc": 0.7033135512385471,
+        "rho_c_msun_kpc3": 71235832.85162781,
+        "mass_at_join_msun": 135850231.71288007,
+        "outer_quarter_mass_fraction": 5.1489129232734685e-36
+      },
+      "isolated_from_baryons": {
+        "iterations": 49,
+        "energy_kms2": -5838.738195545009,
+        "equation_residual": 2.1327132876977103e-12
+      },
+      "with_baryons": {
+        "iterations": 48,
+        "energy_kms2": -6467.376763300039,
+        "equation_residual": 1.8209410706505643e-12
+      },
+      "norm_error": 2.545741395465484e-13,
+      "states": [
+        {
+          "time_myr": 0,
+          "core_kpc": 0.7033135512385471,
+          "rho_c_msun_kpc3": 71235832.85162781,
+          "mass_at_join_msun": 135850231.71288007,
+          "outer_quarter_mass_fraction": 5.1489129232734685e-36,
+          "innermost_speed_kms": 11.755255076421815,
+          "peak_speed_difference_from_prescribed": 4.079600729056633
+        },
+        {
+          "time_myr": 20,
+          "core_kpc": 0.6524831964044676,
+          "rho_c_msun_kpc3": 82537919.80450332,
+          "mass_at_join_msun": 142779530.54807913,
+          "outer_quarter_mass_fraction": 1.539730680533295e-15,
+          "innermost_speed_kms": 12.361407778217593,
+          "peak_speed_difference_from_prescribed": 4.118904883272631
+        },
+        {
+          "time_myr": 40,
+          "core_kpc": 0.61961309402182,
+          "rho_c_msun_kpc3": 97925980.51851946,
+          "mass_at_join_msun": 156582750.13706636,
+          "outer_quarter_mass_fraction": 1.6800627437798651e-12,
+          "innermost_speed_kms": 13.17092568790423,
+          "peak_speed_difference_from_prescribed": 4.5030309764691445
+        },
+        {
+          "time_myr": 80,
+          "core_kpc": 0.5836988841498671,
+          "rho_c_msun_kpc3": 121315345.03007826,
+          "mass_at_join_msun": 175740237.855423,
+          "outer_quarter_mass_fraction": 1.2164775241795704e-09,
+          "innermost_speed_kms": 14.300205515865022,
+          "peak_speed_difference_from_prescribed": 5.046815066201798
+        }
+      ]
+    },
+    {
+      "outer_radius_kpc": 18,
+      "dr_kpc": 0.0125,
+      "dt_myr": 0.0125,
+      "anchor": "zhang_photometry",
+      "gas_height_kpc": 0.65,
+      "initialization": "stationary_with_baryons",
+      "core_mass_msun": 267612562.39150485,
+      "join_kpc": 0.9867773760094768,
+      "initial_reference": {
+        "core_kpc": 0.7033135512385471,
+        "rho_c_msun_kpc3": 71235832.85162781,
+        "mass_at_join_msun": 135850231.71288007,
+        "outer_quarter_mass_fraction": 5.1489129232734685e-36
+      },
+      "isolated_from_baryons": {
+        "iterations": 49,
+        "energy_kms2": -5838.738195545009,
+        "equation_residual": 2.1327132876977103e-12
+      },
+      "with_baryons": {
+        "iterations": 48,
+        "energy_kms2": -6436.637281579322,
+        "equation_residual": 1.856967203942669e-12
+      },
+      "norm_error": 2.6068036618198676e-13,
+      "states": [
+        {
+          "time_myr": 0,
+          "core_kpc": 0.6286505247622768,
+          "rho_c_msun_kpc3": 95285588.67151798,
+          "mass_at_join_msun": 155684543.14467964,
+          "outer_quarter_mass_fraction": 3.851844540963724e-39,
+          "innermost_speed_kms": 13.058035673052439,
+          "peak_speed_difference_from_prescribed": 4.548736405434163
+        },
+        {
+          "time_myr": 20,
+          "core_kpc": 0.6286504696141306,
+          "rho_c_msun_kpc3": 95285602.16999483,
+          "mass_at_join_msun": 155684546.85441357,
+          "outer_quarter_mass_fraction": 4.04319211844603e-24,
+          "innermost_speed_kms": 13.05803628730071,
+          "peak_speed_difference_from_prescribed": 4.54873639418097
+        },
+        {
+          "time_myr": 40,
+          "core_kpc": 0.628650465786448,
+          "rho_c_msun_kpc3": 95285605.88567083,
+          "mass_at_join_msun": 155684551.22252727,
+          "outer_quarter_mass_fraction": 2.729311701024341e-22,
+          "innermost_speed_kms": 13.05803648383489,
+          "peak_speed_difference_from_prescribed": 4.548736530673914
+        },
+        {
+          "time_myr": 80,
+          "core_kpc": 0.628650460215195,
+          "rho_c_msun_kpc3": 95285609.3919699,
+          "mass_at_join_msun": 155684554.8386986,
+          "outer_quarter_mass_fraction": 1.519456158712457e-20,
+          "innermost_speed_kms": 13.058036665305202,
+          "peak_speed_difference_from_prescribed": 4.548736672611824
+        }
+      ]
+    },
+    {
+      "outer_radius_kpc": 18,
+      "dr_kpc": 0.0125,
+      "dt_myr": 0.0125,
+      "anchor": "zhang_photometry",
+      "gas_height_kpc": 0.65,
+      "initialization": "sudden_baryon_potential",
+      "core_mass_msun": 267612562.39150485,
+      "join_kpc": 0.9867773760094768,
+      "initial_reference": {
+        "core_kpc": 0.7033135512385471,
+        "rho_c_msun_kpc3": 71235832.85162781,
+        "mass_at_join_msun": 135850231.71288007,
+        "outer_quarter_mass_fraction": 5.1489129232734685e-36
+      },
+      "isolated_from_baryons": {
+        "iterations": 49,
+        "energy_kms2": -5838.738195545009,
+        "equation_residual": 2.1327132876977103e-12
+      },
+      "with_baryons": {
+        "iterations": 48,
+        "energy_kms2": -6436.637281579322,
+        "equation_residual": 1.856967203942669e-12
+      },
+      "norm_error": 2.5357493882438575e-13,
+      "states": [
+        {
+          "time_myr": 0,
+          "core_kpc": 0.7033135512385471,
+          "rho_c_msun_kpc3": 71235832.85162781,
+          "mass_at_join_msun": 135850231.71288007,
+          "outer_quarter_mass_fraction": 5.1489129232734685e-36,
+          "innermost_speed_kms": 11.771765160489698,
+          "peak_speed_difference_from_prescribed": 4.096112976127127
+        },
+        {
+          "time_myr": 20,
+          "core_kpc": 0.6575322411175942,
+          "rho_c_msun_kpc3": 81212567.27727246,
+          "mass_at_join_msun": 141960896.34632385,
+          "outer_quarter_mass_fraction": 1.5200813509160207e-15,
+          "innermost_speed_kms": 12.307510728257487,
+          "peak_speed_difference_from_prescribed": 4.129335722204392
+        },
+        {
+          "time_myr": 40,
+          "core_kpc": 0.628044621131093,
+          "rho_c_msun_kpc3": 94427321.61857237,
+          "mass_at_join_msun": 154097737.2403072,
+          "outer_quarter_mass_fraction": 1.6034248678898338e-12,
+          "innermost_speed_kms": 13.010505984734161,
+          "peak_speed_difference_from_prescribed": 4.45888671497449
+        },
+        {
+          "time_myr": 80,
+          "core_kpc": 0.5944685083125075,
+          "rho_c_msun_kpc3": 114800404.39873672,
+          "mass_at_join_msun": 171439586.0216875,
+          "outer_quarter_mass_fraction": 1.098781558493937e-09,
+          "innermost_speed_kms": 14.01476913148759,
+          "peak_speed_difference_from_prescribed": 4.9679327121804775
+        }
+      ]
+    }
+  ]
+}

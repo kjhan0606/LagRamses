@@ -1,0 +1,1 @@
+Spherical reference only. Store scalar diagnostics and sampled speeds, no snapshots or backups.
