@@ -1,0 +1,241 @@
+{
+  "hbar_code": 2.059e-07,
+  "aligned_offset": [
+    -16,
+    -8,
+    -16
+  ],
+  "intervals": [
+    0.013890574341768124,
+    0.01388513745584707,
+    0.013879706949890587,
+    0.013874282811429736,
+    0.013868865028029675,
+    0.013863453587289534,
+    0.013858048476842291,
+    0.013852627174345293,
+    0.013847209367595953,
+    0.013841797913470212,
+    0.013836392799562232,
+    0.013830994013500072,
+    0.010117774594284328
+  ],
+  "first_native_flux_expected": [
+    -2.567207539721024e-09,
+    4.326958894599037e-09
+  ],
+  "first_native_flux_replayed": {
+    "relative_solve_residual": 1.5176275964157222e-16,
+    "relative_mass_drift": 9.590476551641674e-15,
+    "interface_balance_error": 3.024209542621434e-19,
+    "signed_patch_gain": -2.5672379998791027e-09,
+    "unsigned_interface_exchange": 4.327010234401269e-09
+  },
+  "frozen_kick_phase_max_per_step_rad": 0.003927085970731112,
+  "first_drift": {
+    "uniform_sampled": {
+      "fine_interior": {
+        "delta_rms_code": 2.0523515240414143e-13,
+        "reference_rms_code": 1.7726319835114105e-07,
+        "delta_over_reference": 1.1577989921945934e-06
+      },
+      "fine_interface": {
+        "delta_rms_code": 7.124818935465224e-13,
+        "reference_rms_code": 2.0210811269601098e-07,
+        "delta_over_reference": 3.5252513322815504e-06
+      },
+      "coarse_interface": {
+        "delta_rms_code": 1.565246066234665e-12,
+        "reference_rms_code": 2.2986852807201957e-07,
+        "delta_over_reference": 6.809309997166126e-06
+      },
+      "coarse_exterior": {
+        "delta_rms_code": 1.845198762720432e-12,
+        "reference_rms_code": 2.6789947001541583e-07,
+        "delta_over_reference": 6.887653650879761e-06
+      }
+    },
+    "repeated": {
+      "fine_interior": {
+        "delta_rms_code": 1.1216172461621225e-11,
+        "reference_rms_code": 1.7726319835114105e-07,
+        "delta_over_reference": 6.327411761691835e-05
+      },
+      "fine_interface": {
+        "delta_rms_code": 1.7649933067760773e-11,
+        "reference_rms_code": 2.0210811269601098e-07,
+        "delta_over_reference": 8.732916671340097e-05
+      },
+      "coarse_interface": {
+        "delta_rms_code": 1.0723200473818758e-11,
+        "reference_rms_code": 2.2986852807201957e-07,
+        "delta_over_reference": 4.66492762787392e-05
+      },
+      "coarse_exterior": {
+        "delta_rms_code": 2.744220170633279e-12,
+        "reference_rms_code": 2.6789947001541583e-07,
+        "delta_over_reference": 1.0243469949661966e-05
+      }
+    },
+    "interpolated": {
+      "fine_interior": {
+        "delta_rms_code": 3.135806351700895e-12,
+        "reference_rms_code": 1.7726319835114105e-07,
+        "delta_over_reference": 1.7690114930055417e-05
+      },
+      "fine_interface": {
+        "delta_rms_code": 3.029082553949096e-12,
+        "reference_rms_code": 2.0210811269601098e-07,
+        "delta_over_reference": 1.4987436741369765e-05
+      },
+      "coarse_interface": {
+        "delta_rms_code": 2.747339803613264e-12,
+        "reference_rms_code": 2.2986852807201957e-07,
+        "delta_over_reference": 1.195178751374134e-05
+      },
+      "coarse_exterior": {
+        "delta_rms_code": 2.7437966090958607e-12,
+        "reference_rms_code": 2.6789947001541583e-07,
+        "delta_over_reference": 1.0241888903094782e-05
+      }
+    }
+  },
+  "endpoint": {
+    "free": {
+      "uniform_sampled": {
+        "fine_interior": {
+          "delta_rms_code": 5.214015814493143e-12,
+          "reference_rms_code": 1.7726319835114105e-07,
+          "delta_over_reference": 2.9413977988621684e-05
+        },
+        "fine_interface": {
+          "delta_rms_code": 1.8100830372448622e-11,
+          "reference_rms_code": 2.0210811269601098e-07,
+          "delta_over_reference": 8.956013754714498e-05
+        },
+        "coarse_interface": {
+          "delta_rms_code": 3.9765377932679224e-11,
+          "reference_rms_code": 2.2986852807201957e-07,
+          "delta_over_reference": 0.00017299183261929805
+        },
+        "coarse_exterior": {
+          "delta_rms_code": 4.687776977260179e-11,
+          "reference_rms_code": 2.6789947001541583e-07,
+          "delta_over_reference": 0.00017498268947640803
+        }
+      },
+      "repeated": {
+        "fine_interior": {
+          "delta_rms_code": 2.8494794599073524e-10,
+          "reference_rms_code": 1.7726319835114105e-07,
+          "delta_over_reference": 0.0016074850766614357
+        },
+        "fine_interface": {
+          "delta_rms_code": 4.484049057889265e-10,
+          "reference_rms_code": 2.0210811269601098e-07,
+          "delta_over_reference": 0.002218638825564456
+        },
+        "coarse_interface": {
+          "delta_rms_code": 2.7241751502686643e-10,
+          "reference_rms_code": 2.2986852807201957e-07,
+          "delta_over_reference": 0.0011851014025787642
+        },
+        "coarse_exterior": {
+          "delta_rms_code": 6.971765027913205e-11,
+          "reference_rms_code": 2.6789947001541583e-07,
+          "delta_over_reference": 0.0002602381045215217
+        }
+      },
+      "interpolated": {
+        "fine_interior": {
+          "delta_rms_code": 7.966559259713205e-11,
+          "reference_rms_code": 1.7726319835114105e-07,
+          "delta_over_reference": 0.0004494198081618854
+        },
+        "fine_interface": {
+          "delta_rms_code": 7.69542018646935e-11,
+          "reference_rms_code": 2.0210811269601098e-07,
+          "delta_over_reference": 0.00038075760956928845
+        },
+        "coarse_interface": {
+          "delta_rms_code": 6.979676311461656e-11,
+          "reference_rms_code": 2.2986852807201957e-07,
+          "delta_over_reference": 0.00030363775197946496
+        },
+        "coarse_exterior": {
+          "delta_rms_code": 6.970688780385339e-11,
+          "reference_rms_code": 2.6789947001541583e-07,
+          "delta_over_reference": 0.0002601979309620964
+        }
+      }
+    },
+    "shared_frozen_potential": {
+      "uniform_sampled": {
+        "fine_interior": {
+          "delta_rms_code": 5.276674305079528e-12,
+          "reference_rms_code": 1.7726319835114105e-07,
+          "delta_over_reference": 2.9767455141066296e-05
+        },
+        "fine_interface": {
+          "delta_rms_code": 1.825633884037003e-11,
+          "reference_rms_code": 2.0210811269601098e-07,
+          "delta_over_reference": 9.032956963894481e-05
+        },
+        "coarse_interface": {
+          "delta_rms_code": 4.013953548649879e-11,
+          "reference_rms_code": 2.2986852807201957e-07,
+          "delta_over_reference": 0.00017461953501491412
+        },
+        "coarse_exterior": {
+          "delta_rms_code": 4.738224075049742e-11,
+          "reference_rms_code": 2.6789947001541583e-07,
+          "delta_over_reference": 0.00017686575023000562
+        }
+      },
+      "repeated": {
+        "fine_interior": {
+          "delta_rms_code": 2.849439728907661e-10,
+          "reference_rms_code": 1.7726319835114105e-07,
+          "delta_over_reference": 0.0016074626630978414
+        },
+        "fine_interface": {
+          "delta_rms_code": 4.4841357842635964e-10,
+          "reference_rms_code": 2.0210811269601098e-07,
+          "delta_over_reference": 0.0022186817364467427
+        },
+        "coarse_interface": {
+          "delta_rms_code": 2.723697289676865e-10,
+          "reference_rms_code": 2.2986852807201957e-07,
+          "delta_over_reference": 0.0011848935182738498
+        },
+        "coarse_exterior": {
+          "delta_rms_code": 7.018077777217063e-11,
+          "reference_rms_code": 2.6789947001541583e-07,
+          "delta_over_reference": 0.000261966840651578
+        }
+      },
+      "interpolated": {
+        "fine_interior": {
+          "delta_rms_code": 7.968542866233199e-11,
+          "reference_rms_code": 1.7726319835114105e-07,
+          "delta_over_reference": 0.0004495317099293388
+        },
+        "fine_interface": {
+          "delta_rms_code": 7.703244792971005e-11,
+          "reference_rms_code": 2.0210811269601098e-07,
+          "delta_over_reference": 0.0003811447591199561
+        },
+        "coarse_interface": {
+          "delta_rms_code": 7.010518062770037e-11,
+          "reference_rms_code": 2.2986852807201957e-07,
+          "delta_over_reference": 0.0003049794646343926
+        },
+        "coarse_exterior": {
+          "delta_rms_code": 7.016990238083342e-11,
+          "reference_rms_code": 2.6789947001541583e-07,
+          "delta_over_reference": 0.0002619262456054714
+        }
+      }
+    }
+  }
+}

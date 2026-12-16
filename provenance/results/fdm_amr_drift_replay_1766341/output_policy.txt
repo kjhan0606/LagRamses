@@ -1,0 +1,1 @@
+Replay archived wave states with free and shared frozen-potential operators. No new simulation snapshots or backups.
