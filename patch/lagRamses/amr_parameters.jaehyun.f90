@@ -461,6 +461,7 @@ module amr_parameters
   integer ::fdm_split_order=2         ! Operator-split order: 2=Strang(DKD), 4=Yoshida
   integer ::fdm_kinetic=0             ! Fine-level drift: 0=explicit subcycled, 1=Crank-Nicolson implicit
   real(dp)::fdm_cn_tol=1.0d-10        ! CN BiCGSTAB relative-residual tolerance (fine-level kinetic drift)
+  logical ::fdm_hjm_cn_reflect_probe=.false. ! Diagnostic only: close HJM–wave transport at the interface
   integer ::fdm_cost_mode=0           ! Deprecated FDM alias: 0=unchanged, 1=timed work balance
   ! Compute-only counters sampled with the load-balance CPU timer.  They are
   ! diagnostics for calibrating the level model, not direct domain weights.

@@ -1440,7 +1440,7 @@ subroutine fdm_drift_fd_cn(ilevel, dt_half)
   ! Credit -drho_i * (V_fine/V_parent) to the parent-level neighbour
   ! cell so total fluid+wave mass is machine-conserved.
   ! ================================================================
-  if(fdm_use_hjm) then
+  if(fdm_use_hjm.and..not.fdm_hjm_cn_reflect_probe) then
      allocate(dmb(ntot)); dmb = 0.0d0
      cfac = hbar_code * dt_half / dx_loc**2
      vratio = 0.5d0**ndim
@@ -1552,6 +1552,16 @@ subroutine fdm_drift_fd_cn(ilevel, dt_half)
              nstep_coarse,ilevel,nint(audit_global(8)),audit_global(9)
      end if
      deallocate(dmb)
+  else if(flux_audit.and.fdm_hjm_cn_reflect_probe) then
+     audit_local(1:2) = [audit_mass(1),audit_mass(7)]
+#ifndef WITHOUTMPI
+     call MPI_ALLREDUCE(audit_local,audit_global,2,MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,flux_info)
+#else
+     audit_global(1:2)=audit_local(1:2)
+#endif
+     audit_bound = 2.0d0*sqrt(audit_global(2))*audit_residual*bnorm*audit_volume
+     if(myid==1)write(*,'(A,1X,2(I0,1X),4(ES25.16E3,1X))') &
+          'RAR_FDM_REFLECT_DRIFT_V1',nstep_coarse,ilevel,dt_half,audit_residual,audit_global(1),audit_bound
   end if
 
   deallocate(br,bi,rr,ri,rhr,rhi,pr,pi,vr,vi,sr,si,trr,tii,xr,xi)
@@ -1582,7 +1592,7 @@ subroutine cn_matvec(ilevel, gg, inr, ini, outr, outi, bmode)
   !     0 = correction vector: Dirichlet, contributes 0
   !     1 = b-build from psi^n: contributes 2*ghost (psi_g^n + psi_g^{n+1})
   !         with the ghost interpolated/converted from the fluid parent
-  !   Legacy (no hybrid): Neumann (centre value), byte-identical to before
+  !   All-wave or reflecting HJM probe: Neumann (centre value)
   integer,intent(in)::bmode
   integer::igrid,ind,icell,idim,inbor,icn,i
   real(dp)::nr,ni,gre,gim
@@ -1615,7 +1625,7 @@ subroutine cn_matvec(ilevel, gg, inr, ini, outr, outi, bmode)
                  call fdm_neighbor_cell(igrid, ilevel, ind, idim, inbor, icn)
                  if(icn > 0) then
                     nr = nr + inr(icn); ni = ni + ini(icn)
-                 else if(fdm_use_hjm) then
+                 else if(fdm_use_hjm.and..not.fdm_hjm_cn_reflect_probe) then
                     if(bmode == 1) then
                        call fdm_wave_ghost(igrid, ilevel, idim, inbor, gre, gim, gfound)
                        if(gfound) then
