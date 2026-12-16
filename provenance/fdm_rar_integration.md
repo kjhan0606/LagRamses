@@ -1187,6 +1187,25 @@ the full HJM approximation. Testing the coarse HJM quantum
 pressure and its interface with the wave level separately
 is necessary to attribute the representation difference.
 
+[Grammar 1766078](results/fdm_amr_quantum_pressure_1766078/)
+enabled the coarse HJM quantum-pressure term in the base-64
+synchronous control. The deposited initial gas and FDM densities
+were identical to those of the QP-off control. The parent and
+wave clocks remained the same. Relative to the final force in
+the base-128 all-wave case, the QP-on and QP-off final
+accelerations differ by 2.96e-10 and 5.01e-10 on the two sides
+of the refinement interface. The discrepancies between the
+synchronous HJM–wave and all-wave cases remain 2.57 and
+0.322 per cent. This test rules out the omitted term in the
+current coarse HJM stencil as the explanation for the measured
+discrepancy on this smooth patch. It leaves the representation
+and coarse–fine boundary treatment to be investigated.
+
+The effective input is
+`/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_qp_1766078/hjm_qp64/effective.nml`.
+The run wrote its initial and final states and no backups.
+Available space at startup was 187516309209088 bytes.
+
 ### Matched baryonic accelerations for FDM and QUMOND
 
 [rar_zoom_fdm_bends.py](tools/rar_zoom_fdm_bends.py) uses one FDM

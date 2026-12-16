@@ -1,0 +1,5 @@
+Synchronous HJM base 64. The only namelist change is fdm_hjm_qp=.true.
+noutput=2, aout=0.009899999778717757,0.0101. The first threshold writes the initial state at a~0.01.
+Expect two 67571168 byte HDF5 files, capped at 160 MiB each. No periodic snapshots or backups.
+Free bytes before launch: 187516309209088.
+effective=/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_qp_1766078/hjm_qp64/effective.nml
