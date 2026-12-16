@@ -1238,6 +1238,23 @@ The particular interface operation remains to be isolated.
 The job wrote the initial and final state of each branch
 and no backups. The measured HDF5 payload was 270284672 bytes.
 
+[Grammar 1766122](results/fdm_amr_reflect_probe_1766122/)
+tested a matched reflecting CN diagnostic. The fine wave
+boundary becomes Neumann and the corresponding parent mass
+credit is disabled. The same-binary connected control transfers
+1.6204e-7 net FDM mass into the fine patch. The reflecting
+candidate changes fine mass by 1.80e-19 code units over the
+history. Both conserve global mass and retain the same
+accepted gas and FDM clocks. The final-force discrepancies
+relative to the all-wave comparison increase from 2.57 to
+2.69 per cent on the fine side and from 0.322 to 0.666 per
+cent on the coarse side. The fine boundary condition and
+its exchange alone do not account for the discrepancy with
+the all-wave evolution. This test leaves the coarse FFT and
+its associated transfer down the fine subtree open as a
+separate numerical difference. Astra 6.3 reviewed the
+controlled design and diagnostic interpretation.
+
 ### Matched baryonic accelerations for FDM and QUMOND
 
 [rar_zoom_fdm_bends.py](tools/rar_zoom_fdm_bends.py) uses one FDM
