@@ -38,3 +38,36 @@ in gas density contrast, velocity, specific internal energy, and
 force inside and outside the original zoom mask. The earlier
 [timestep test](results/qumond_g434_timestep_1764627) used two
 fine steps at z near 98 and compared global diagnostics only.
+
+## Readiness for a self-consistent galaxy evolution run
+
+Astra 6.3 reviewed Paper II revision 795d22c and the tracked validation
+records. The time-step comparison should resolve the gravity-law signal
+on the common zoom region. The suggested provisional criterion is a
+regional RMS numerical difference below 10 percent of the QUMOND minus
+Newtonian baryon-only difference at the same epoch. Each ratio must use
+the same physical variable, weighting, volume, and reference subtraction.
+A field with a signal consistent with zero cannot pass a ratio-based
+discrimination criterion. The 24-step Newtonian control records global
+diagnostics without a snapshot. Its global force difference alone cannot
+normalize local density, velocity, or force differences. An eventual
+local comparison requires matching output fields or a matched reduction
+from the Newtonian branch.
+
+Before a long evolution beyond incipient collapse, branch from the
+same pre-collapse checkpoint and compare the gas at two resolutions.
+Track whether the densest gas and the first star-forming region occupy
+the same initial material region. Check the Jeans length, cooling time,
+and entropy against refinement and integration scales, including
+coarse-to-fine interfaces. A collapse supported only by boundary cells
+or absent on refinement does not pass. Validate the mass, energy, and
+metal inventories on the first actual stellar, supernova, sink, and
+AGN events before using the simulated galaxy for an RAR inference.
+
+At fixed epoch the Lambda-CDM comparison measures differences between
+complete prescribed cosmologies. The same-input Newtonian baryon-only
+arm isolates the gravity switch. Keep the Paper III comparison focused
+on the vertical-force prediction and the admissible halo family,
+including tracer weighting, tilts, and displacements. The early power
+increase within QUMOND alone establishes neither an observational
+model exclusion nor an evolved galaxy.
