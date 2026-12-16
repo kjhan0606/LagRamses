@@ -202,6 +202,7 @@ fi
 if [[ "$model" == stellar || "$model" == adaptive || "$model" == zoom-tracer ]]; then
     export RAR_QUMOND_STELLAR_PIC=1 RAR_QUMOND_STELLAR_SOURCES=1 RAR_NATIVE_PARTICLE_ROLE=baryon
     export RAR_QUMOND_EVOLVE_DT=0.05
+    if [[ "$extension" == --extend-refine ]]; then export RAR_QUMOND_EVOLVE_DT=0.01; fi
     if [[ "$extension" != --extend-refine ]]; then
         export RAR_QUMOND_SINK_SOURCES=1 RAR_QUMOND_FRESH_SINK=1
     fi
