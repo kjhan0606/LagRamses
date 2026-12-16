@@ -801,6 +801,45 @@
       "report_sha256": "bca4c899654da648cb21d340c39739a8ebce08d650db24898a825bc673b6311b"
     }
   },
+  "historical_first_stellar_birth_reference_2026_12_16": {
+    "status": "historical_planning_reference",
+    "source_job": 1687287,
+    "reference_log": "/gpfs/kjhan/LRD_JWST/.agn128-prod-fresh-20261209.WVpnfP/science/run.log",
+    "reference_log_sha256": "330908c3bb5b92d7139cc4092325def5cd7368a6d38a6ed06892f929951b401b",
+    "matched_initial_density_velocity_and_position_sha256": {
+      "ic_deltab": "5a4d5f70a98d2f9e7daed46d7ca5fe2925fa2b2d505ee1e5c0299add7c87ec4d",
+      "ic_velbx": "617f962e8d8df4cef3b4e6a12138378a08b499d1c57cfe658e48d224d6caa3f2",
+      "ic_velby": "07d616be908fd041a1548ca412966b0755a49b55aac93be079d186ff41da6a5e",
+      "ic_velbz": "688a2e46eeb92d83460045ffaf679d415b9c2e874152fefb9de1fa168f7bfc70",
+      "ic_velcx": "c00110a1d2b35a914e73044c143af02b59f2869703a7cbc11744831a534f7b45",
+      "ic_velcy": "4efb8e219cc229acfcd1e550bd3ae64d46ea5c4d2e4934a64407d3abb46b0f0e",
+      "ic_velcz": "37e88b603688775c339c6ce8bb9076e78eab5f676e6abe3d5b7d992a09c9dbb0",
+      "ic_poscx": "3d50e2d3aba8974b91f00303061abb1069e906979f57049b4e39ce8ed35ff515",
+      "ic_poscy": "537a205342f4b9c06b6bea904764e546492fd0a850cdacab3e7c9e2d9488063f",
+      "ic_poscz": "d27051e7db9ae0e6913b211822ebce2cc978be9e5706cd16e77beed1ae2ef544"
+    },
+    "first_star": {
+      "log_line": 27313,
+      "amr_level": 9,
+      "new_stars": 1,
+      "total_stars": 1
+    },
+    "bracketing_fine_steps": [
+      290,
+      291
+    ],
+    "bracketing_reported_scale_factors": [
+      0.07582,
+      0.07599
+    ],
+    "bracket_redshift": [
+      12.159626266614028,
+      12.189132155104195
+    ],
+    "active_thermal_ic": "/gpfs/kjhan/LRD_JWST/.camb-thermal-ic.XloeZMtO/level_007/ic_tempb",
+    "active_earlier_failure_replay_checkpoint_scale_factor": 0.041,
+    "scope": "The same density, velocity and particle-position inputs and the same density-law star formation settings give a historical onset reference. The thermal initial condition, radiation, material chemistry and feedback history differ. The reference brackets birth of a star particle and does not predict the onset of coupled luminosity or dust heating in the M5 replay."
+  },
   "chimes_source_free_cvode_tolerance_comparison": {
     "status": "single_source_free_interval_comparison",
     "job": 1692115,
