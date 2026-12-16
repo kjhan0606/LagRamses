@@ -125,7 +125,7 @@ def uniform_cn(n, timestep, steps, mode, amplitude):
     x = (np.arange(n)+.5)/n
     centres = np.stack(np.meshgrid(x,x,x,indexing="ij"), axis=-1).reshape(-1,3)
     initial = exact_state(centres, 0, mode, amplitude).reshape((n,)*3)
-    k = np.fft.fftfreq(n)*2*np.pi
+    k = np.fft.fftfreq(n, d=1/n)*2*np.pi
     energy = 0.5*(k[:,None,None]**2+k[None,:,None]**2+k[None,None,:]**2)
     factor = (1-0.5j*timestep*energy)/(1+0.5j*timestep*energy)
     return initial, np.fft.ifftn(np.fft.fftn(initial)*factor**steps)
@@ -213,6 +213,8 @@ def test_mesh(n, report_size, time, steps):
     uniform_change = uniform_force-force(abs(u0)**2, report_size)
     exact_patch_gain = float(np.sum((ref1-ref0)[mask])/report_size**3)
     uniform_patch_gain = float(np.sum((abs(u1)**2-abs(u0)**2)[mask])/report_size**3)
+    if abs(uniform_patch_gain-exact_patch_gain) > 0.01*abs(exact_patch_gain):
+        raise ValueError("Uniform CN failed the analytic packet transfer comparison")
     output = {"exact_sampled_patch_gain": exact_patch_gain,
               "uniform_cn": dict(patch_gain=uniform_patch_gain, force=compare(exact_force,uniform_force,masks),
                                   force_change_over_final=compare(exact_change,uniform_change,masks,
