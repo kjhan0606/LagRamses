@@ -53,11 +53,17 @@ def run(ref,cfg,summary,detail):
     points = [row for row in read('curves') if same(row) and row['limit']=='4']
     r,b,q = np.array([[float(row[k]) for k in ('radius_kpc','baryon_kms','qumond_kms')]
                       for row in points]).T
+    old = {row['case']:row for row in read('scan') if same(row)}
+    optimize(h,tag,ms,cfg,r,b,q,old,summary,detail)
+
+
+def optimize(h,tag,ms,cfg,r,b,q,old,summary,detail,*,profile=None):
+    """With a new vertical profile, use the prior solutions only as starts."""
     assert len(r)==12 and np.all(np.diff(r)>0)
     lo,hi = [[np.log10(halo_parameters(ms,-i*.3,0)[0]),i*.22,(i+1)/2,rc]
              for i,rc in [(-1,1.1375),(1,9.1)]]
     bounds = list(zip(lo,hi))
-    energy = fast_work(cfg,h,ms)
+    energy = fast_work(cfg,h if profile is None else profile,ms)
     def speeds(x):
         m = 10**x[0]
         rv,c = halo_structure(m,x[1])
@@ -68,8 +74,7 @@ def run(ref,cfg,summary,detail):
     def vector(row):
         return np.array([np.log10(float(row['mass'])),float(row['dc']),
                          float(row['exponent']),float(row['core_kpc'])])
-    old = {row['case']:row for row in read('scan') if same(row)}
-    for row in old.values():
+    for row in (old.values() if profile is None else ()):
         x = vector(row)
         np.testing.assert_allclose(energy(x),float(row['ratio_return40']),rtol=2e-4)
         np.testing.assert_allclose(loss(x),100*float(row['rms_dex'])**2,rtol=1e-10)
@@ -90,12 +95,12 @@ def run(ref,cfg,summary,detail):
         mass = 10**x[0]
         rv,c = halo_structure(mass,x[1])
         row = dict(mass=mass,c=c,dc=x[1],height=h,core_kpc=x[3],exponent=x[2])
-        work = evaluate(row,cfg,32)
+        work = evaluate(row,cfg,32,gas_profile=profile)
         work[1] *= ms/cfg['stellar_mass_msun']
         actual = work.sum()*.6/(ms*1e49)
         np.testing.assert_allclose(energy(x),actual,rtol=2e-4)
         assert 0<actual<=cap
-        if cap==.20:
+        if cap==.20 and profile is None:
             np.testing.assert_allclose(best.fun,100*float(old['MCR']['rms_dex'])**2,atol=1e-8)
         v = speeds(x)
         dv = v-q

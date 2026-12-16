@@ -24,10 +24,13 @@ def shells(cfg,gas_height,gas,order):
     np.testing.assert_allclose(mass.sum(),target,rtol=.002)
     z,weights = roots_laguerre(2*order)
     scale = gas_height if gas else 64*cfg['star_exp_scaleheight_code']
+    if callable(scale):
+        scale = scale(u.ravel()[:,None])
+        assert np.isfinite(scale).all() and np.all(scale>0)
     return np.hypot(u.ravel()[:,None],scale*z),mass.ravel()[:,None]*weights
 
 
-def evaluate(row,cfg,order):
+def evaluate(row,cfg,order,*,gas_profile=None):
     m,c,dc,h,rc,n = [float(row[k]) for k in ('mass','c','dc','height','core_kpc','exponent')]
     rv,expected = halo_structure(m,dc)
     np.testing.assert_allclose(c,expected)
@@ -56,7 +59,7 @@ def evaluate(row,cfg,order):
     unit = .5*G*1.98847e43
     contributions = [raw*unit]
     for gas in (False,True):
-        radius,dm = shells(cfg,h,gas,order)
+        radius,dm = shells(cfg,h if gas_profile is None else gas_profile,gas,order)
         # A baryon shell exterior to the truncated halo contributes zero.
         s = np.minimum(radius,rv)
         extra = np.interp(s,r,tail)+delta(s)/s
