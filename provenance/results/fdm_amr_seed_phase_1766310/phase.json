@@ -1,0 +1,27 @@
+{
+  "level": 7,
+  "fine_cells": 32768,
+  "phase_gauge_rad": 0.0008159247262177879,
+  "phase_error_rms_rad": 0.04201831067192426,
+  "phase_error_max_rad": 0.12110407449787315,
+  "density_error_rms": 0.00017673267227729723,
+  "density_contrast_rms": 0.0010325428297465464,
+  "fine_face_pairs": {
+    "same_coarse_parent": {
+      "count": 49152,
+      "phase_increment_amr_rms_rad": 1.377033894959041e-17,
+      "phase_increment_uniform_rms_rad": 0.04850496317042011,
+      "phase_increment_error_rms_rad": 0.0485049631704201,
+      "current_amr_rms_over_uniform": 2.843426476548753e-16,
+      "current_difference_rms_over_uniform": 1.0
+    },
+    "different_coarse_parents": {
+      "count": 46080,
+      "phase_increment_amr_rms_rad": 0.09244899778893395,
+      "phase_increment_uniform_rms_rad": 0.0468944777193932,
+      "phase_increment_error_rms_rad": 0.045682240661778804,
+      "current_amr_rms_over_uniform": 1.9644790884387064,
+      "current_difference_rms_over_uniform": 0.9671797671466287
+    }
+  }
+}
