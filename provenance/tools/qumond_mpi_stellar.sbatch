@@ -17,13 +17,14 @@ revision=$1
 build_parent=${2:-}
 mode=${3:-stationary}
 case "$mode" in
-    stationary) steps=4 ;;
-    drift|adaptive) steps=8 ;;
+    stationary) steps=4; budget=268435456 ;;
+    drift) steps=8; budget=268435456 ;;
+    adaptive) steps=8; budget=2147483648 ;;
     *) echo 'Expected stationary, drift or adaptive stellar fixture' >&2; exit 2 ;;
 esac
 cmp "$0" <(git -C "$repo" show "$revision:provenance/tools/qumond_mpi_stellar.sbatch")
 free=$(df -B1 --output=avail "$base" | tail -1)
-test "$free" -gt 268435456
+test "$free" -gt "$budget"
 out=$base/runs/qumond_mpi_stellar_$SLURM_JOB_ID
 mkdir "$out"
 cd "$out"
@@ -68,7 +69,7 @@ for n in 1 4; do
     grep -Eq "^ +feedback_mode='channel_resolved'," "$path"
     printf '%s ranks=%s\n' "$path" "$n" >> output_policy.txt
 done
-printf '%s stellar gravity, cooling and feedback steps in the %s periodic three-level GRAFIC hierarchy. One unreachable a=1.1 output, tout=1e100 and foutput/fbackup=1e9. No snapshots or backups. Build and diagnostic budget 256 MiB. Available bytes %s.\n' "$steps" "$mode" "$free" >> output_policy.txt
+printf '%s stellar gravity, cooling and feedback steps in the %s periodic three-level GRAFIC hierarchy. One unreachable a=1.1 output, tout=1e100 and foutput/fbackup=1e9. No snapshots or backups. Build and diagnostic budget %s bytes. Available bytes %s.\n' "$steps" "$mode" "$budget" "$free" >> output_policy.txt
 cat output_policy.txt
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
@@ -142,6 +143,7 @@ for n in 1 4; do
          ../../ramses_final3d effective.nml > launcher.log 2>&1
      test -z "$(find . -maxdepth 1 -type d \( -name 'output_*' -o -name 'backup_*' \) -print -quit)")
 done
+test "$(du -sb "$out" | cut -f1)" -lt "$budget"
 "$python" -B tests/check_qumond_mpi_stellar.py . --steps "$steps" --mode "$mode" > summary.json
 sha256sum --status -c parents.sha256 inherited_objects.sha256
 sha256sum ramses_final3d job.sbatch revision.txt compiler.txt parents.sha256 inherited_objects.sha256 build.log \
