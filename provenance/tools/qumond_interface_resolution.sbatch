@@ -26,7 +26,7 @@ cd "$root"
 trap 'touch FAILED' ERR
 cp "$0" job.sbatch
 printf '%s\n' "$revision" > revision.txt
-git -C "$repo" archive "$revision" provenance/tools/qumond_interface_resolution.py \
+git -C "$repo" archive "$revision" provenance/tools/qumond_interface_resolution.py provenance/tools/test_qumond_interface_resolution.py \
     tests/check_grafic_zoom_reader.py tests/check_qumond_cosmo_step.py tests/check_qumond_parent_step.py \
     tests/qumond_parent_force.py tests/qumond_cosmo_step.nml.in \
     provenance/results/qumond_parent_spectra_1749701/normalization.json | tar -xf -
@@ -40,6 +40,7 @@ printf '%s\n' "Fixed two-level gas gravity, base 32, fine 64, at z49. One step p
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
 export PYTHONPATH="$root/tests"
 python=/home/kjhan/miniconda3/bin/python
+env -u LD_LIBRARY_PATH "$python" -sB provenance/tools/test_qumond_interface_resolution.py > regression.log 2>&1
 env -u LD_LIBRARY_PATH "$python" -sB provenance/tools/qumond_interface_resolution.py prepare "$archive" > effective_namelist_paths.txt
 for case in newtonian qumond; do
     for setting in cosmo=.true. hydro=.true. poisson=.true. pic=.false. use_fftw=.true. \
@@ -73,7 +74,7 @@ done
 env -u LD_LIBRARY_PATH "$python" -sB provenance/tools/qumond_interface_resolution.py measure "$archive" \
     --newton newtonian/composite_epoch_00000_leaf.tsv --qumond qumond/composite_epoch_00000_leaf.tsv > summary.json
 sha256sum --strict --status -c inputs.sha256
-sha256sum inputs.sha256 summary.json newtonian/run.log qumond/run.log \
+sha256sum inputs.sha256 regression.log summary.json newtonian/run.log qumond/run.log \
     newtonian/composite_epoch_00000_leaf.tsv qumond/composite_epoch_00000_leaf.tsv > results.sha256
 sha256sum --strict --status -c results.sha256
 echo QUMOND_INTERFACE_RESOLUTION_VERIFIED > COMPLETE
