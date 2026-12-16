@@ -55,20 +55,26 @@ def coefficients(x):
 def record(key, model, radial, radii, index, offsets=(0., 0.)):
     rays = radial[:, RAYS[:, index]]
     mean = rays.mean(axis=(1, 2))
-    if np.any(rays <= 0):
-        raise ValueError(f"Outward force in finite bend window for {model}, {key}")
-    speed = np.sqrt(mean * radii * M_PER_KPC) / 1000
+    if not np.isfinite(rays).all():
+        raise ValueError(f"Nonfinite sampled acceleration for {model}, {key}")
+    speed = [float(np.sqrt(g * r * M_PER_KPC) / 1000) if g > 0 else None
+             for g, r in zip(mean, radii)]
+    log_weights = coefficients(np.log10(radii))
     even = rays.mean(axis=1)
-    odd = np.log10(rays[:, 0]) - np.log10(rays[:, 1])
+    pair_bends, odd_bends = {}, {}
+    for i, g, pair in zip(index, even.T, np.moveaxis(rays, 2, 0)):
+        pair_bends[f"bend_pair_{i}_dex"] = float(log_weights @ np.log10(g)) if (g > 0).all() else None
+        odd_bends[f"odd_bend_pair_{i}_dex"] = (float(log_weights @ (np.log10(pair[:, 0]) -
+                                                                  np.log10(pair[:, 1])))
+                                              if (pair > 0).all() else None)
     return dict(**key, model=model, stellar_relation_offset_dex=offsets[0],
                 concentration_offset_dex=offsets[1],
-                bend_kms=float(coefficients(radii) @ speed),
-                bend_dex=float(coefficients(np.log10(radii)) @ np.log10(mean)),
+                outward_samples=int(np.count_nonzero(rays <= 0)),
+                min_sample_ms2=float(rays.min()),
+                bend_kms=float(coefficients(radii) @ speed) if None not in speed else None,
+                bend_dex=float(log_weights @ np.log10(mean)) if (mean > 0).all() else None,
                 **{f"speed_{int(a)}_kms": v for a, v in zip(RADII, speed)},
-                **{f"bend_pair_{i}_dex": float(coefficients(np.log10(radii)) @ np.log10(g))
-                   for i, g in zip(index, even.T)},
-                **{f"odd_bend_pair_{i}_dex": float(coefficients(np.log10(radii)) @ g)
-                   for i, g in zip(index, odd.T)})
+                **pair_bends, **odd_bends)
 
 
 def force_fields(path, mesh, masses, radii):
@@ -135,12 +141,12 @@ def run(root, inputs, parent, co_file, out):
                 if radii.min() > .01 * virial and radii.max() < virial:
                     core = newton + (response * to_accel)[:, None]
                     rows.append(record(key, "dc14", core, radii, index, (ds, dc)))
-            a, b = newton[:, RAYS[:, index]].transpose(1, 0, 2)
-            mismatch = abs(np.log10(a / b)).max(axis=0)
-            for i, dex in zip(index, mismatch):
+            for i, pair in zip(index, np.moveaxis(newton[:, RAYS[:, index]], 2, 0)):
+                inward = bool((pair > 0).all())
+                dex = float(abs(np.log10(pair[:, 0]) - np.log10(pair[:, 1])).max()) if inward else None
                 matched.append(dict(**key, pair=int(i), azimuth_deg=float(np.rad2deg(PHI[i])),
-                                    max_baryon_mismatch_dex=float(dex),
-                                    pass_003=bool(dex <= .03), pass_005=bool(dex <= .05)))
+                                    inward_at_all_samples=inward, max_baryon_mismatch_dex=dex,
+                                    pass_003=inward and dex <= .03, pass_005=inward and dex <= .05))
             print(key, flush=True)
     write_csv(out / "predictions.csv", rows)
     write_csv(out / "matching.csv", matched)

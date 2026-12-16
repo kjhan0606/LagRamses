@@ -41,3 +41,10 @@ describes the CO release. The [exact CO map](https://www.cadc-ccda.hia-iha.nrc-c
 is identified by its checksum. Use [the existing DR3/S4G photometry
 registration](../mhongoose_dr3_screen_inputs) and the
 [high-resolution test](../mhongoose_dr3_photometry_1765694).
+
+Keep signed force samples when a direction is outward. A non-positive
+opposing ray excludes that pair from the match and odd logarithmic
+contrast. The even pair contrast uses the signed pair mean and the
+common-mask contrast uses the signed sector mean. Either requires
+positive means across the three radii. Store counts of non-positive
+samples and leave undefined logarithmic statistics blank.
