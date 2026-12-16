@@ -10,18 +10,26 @@ from g434_matched_thermal import CHUNK, LEVEL, refmap
 from lcdm_g205_spatial_refinement_z49 import CHILD_BITS, grid_parent_coordinates
 
 
-def read_fields(gas, gravity, slab, parents, children):
+def read_gas_fields(gas, slab, parents, children):
     hydro = np.array([gas[f"uold_{i}"][slab].reshape(-1, 8)[parents, children]
                       for i in range(1, 6)])
-    force = np.array([gravity[f"f_{i}"][slab].reshape(-1, 8)[parents, children] for i in range(1, 4)])
     rho = hydro[0]
-    if np.any(rho <= 0) or not np.isfinite(hydro).all() or not np.isfinite(force).all():
-        raise ValueError("Invalid gas or force values")
+    if np.any(rho <= 0) or not np.isfinite(hydro).all():
+        raise ValueError("Invalid gas values")
     velocity = hydro[1:4] / rho
     energy = hydro[4] / rho - .5*np.sum(velocity**2, axis=0)
     if np.any(energy <= 0):
         raise ValueError("Nonpositive specific internal energy")
-    return rho - 1., velocity, energy, force
+    return rho - 1., velocity, energy
+
+
+def read_fields(gas, gravity, slab, parents, children):
+    thermal = read_gas_fields(gas, slab, parents, children)
+    force = np.array([gravity[f"f_{i}"][slab].reshape(-1, 8)[parents, children]
+                      for i in range(1, 4)])
+    if not np.isfinite(force).all():
+        raise ValueError("Invalid force values")
+    return (*thermal, force)
 
 
 def compare(reference, coarser, marker, comparison="timestep"):
