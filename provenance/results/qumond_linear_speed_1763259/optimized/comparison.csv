@@ -1,0 +1,3 @@
+model,ranks,leaves,faces,shared,shared_refinement,shared_periodic,frozen_max_relative,solved_max_relative,integrated_defect
+gas64,1,290816,874752,0,0,0,0.0,0.0,9.858795772831574e-17
+gas64,4,290816,874752,17152,1024,4096,0.0,1.1244528201931289e-13,9.858795772831574e-17

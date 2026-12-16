@@ -1,0 +1,1 @@
+Diagnostic baryon-only Group 434 zoom at z=99, one synchronized HLLC step with heating and cooling. Effective namelist /gpfs/kjhan/RAR_QUMOND/runs/qumond_g434_first_step_1763071/effective.nml. One dummy a=1.1 (z=-0.09091), tout=1e100, periodic intervals 1e9. Zero snapshots and backups. New logs and executable below 256 MiB. Free bytes 190832963485696.

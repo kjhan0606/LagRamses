@@ -1,0 +1,30 @@
+[
+  {
+    "ranks": 1,
+    "steps": 8,
+    "mesh_changes": 3,
+    "created_step": null,
+    "accretion_receipts": 16872,
+    "agn_receipts": 175,
+    "gas_removed": 1.4377205037359044e-12,
+    "sink_growth": 1.2939484533623142e-12,
+    "radiated_energy_erg": 6.503570732569052e+54,
+    "committed_agn_energy": 2.406809155017447e-10,
+    "final_sink_mass": 1.0001293948453359e-08,
+    "max_poisson_residual": 9.554390169831846e-10
+  },
+  {
+    "ranks": 4,
+    "steps": 8,
+    "mesh_changes": 3,
+    "created_step": null,
+    "accretion_receipts": 16872,
+    "agn_receipts": 175,
+    "gas_removed": 1.4377205037359038e-12,
+    "sink_growth": 1.2939484533623136e-12,
+    "radiated_energy_erg": 6.503570732569049e+54,
+    "committed_agn_energy": 2.406809155017447e-10,
+    "final_sink_mass": 1.0001293948453359e-08,
+    "max_poisson_residual": 9.554389680452005e-10
+  }
+]
