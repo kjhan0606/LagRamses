@@ -347,6 +347,12 @@ subroutine fdm_drift_fft_reflux(ilevel, dt_half)
 
   call fdm_drift_fft(ilevel,dt_half)
 
+  if(fdm_fft_uniform_transfer_probe)then
+     call fdm_fft_uniform_transfer(ilevel,dt_half,nchild,rho_parent_old)
+     deallocate(rho_parent_old)
+     return
+  end if
+
   if(fdm_ghost2) then
      call make_virtual_fine_dp2(psi_re(1),psi_im(1),ilevel)
   else
@@ -470,6 +476,78 @@ subroutine fdm_drift_fft_reflux(ilevel, dt_half)
 #endif
 
 end subroutine fdm_drift_fft_reflux
+
+! Diagnostic redistribution only. Keep the total covered FFT mass and the
+! phases, but replace individual parent ratios by one fine-patch factor.
+subroutine fdm_fft_uniform_transfer(ilevel,dt_half,nchild,rho_parent_old)
+  use amr_commons
+  use fdm_commons
+  use poisson_commons
+#include "amr_index.h"
+  implicit none
+  integer,intent(in)::ilevel,nchild
+  real(dp),intent(in)::dt_half,rho_parent_old(nchild)
+  integer::i,ichild,igrid,iparent,icell
+  real(dp)::parent_old,parent_target,child_old,child_after,scale_amp,cell_mass
+  real(dp)::parent_volume,child_volume,density_fft,density_new,delta,delta_l1,delta_sum,parent_factor
+
+  parent_volume=(0.5d0**ilevel*boxlen/dble(icoarse_max-icoarse_min+1))**ndim
+  child_volume=parent_volume/dble(twotondim)
+  parent_old=sum(rho_parent_old)
+  parent_target=0.0d0
+  child_old=0.0d0
+  do i=1,nchild
+     igrid=active(ilevel+1)%igrid(i)
+     iparent=father(igrid)
+     parent_target=parent_target+psi_re(iparent)**2+psi_im(iparent)**2
+     do ichild=1,twotondim
+        icell=ICELL_OF(igrid,ichild)
+        child_old=child_old+psi_re(icell)**2+psi_im(icell)**2
+     end do
+  end do
+  parent_old=parent_old*parent_volume
+  parent_target=parent_target*parent_volume
+  child_old=child_old*child_volume
+  if(.not.(child_old>0.0d0.and.parent_target>0.0d0 &
+       .and.abs(parent_old-child_old)<=1.0d-11*child_old))then
+     write(*,*)'ERROR: FFT uniform transfer has inconsistent pre-transfer patch mass'
+     call clean_stop
+  end if
+  scale_amp=sqrt(parent_target/child_old)
+  child_after=0.0d0
+  delta_l1=0.0d0
+  delta_sum=0.0d0
+  do i=1,nchild
+     igrid=active(ilevel+1)%igrid(i)
+     iparent=father(igrid)
+     density_fft=psi_re(iparent)**2+psi_im(iparent)**2
+     cell_mass=0.0d0
+     do ichild=1,twotondim
+        icell=ICELL_OF(igrid,ichild)
+        psi_re(icell)=psi_re(icell)*scale_amp
+        psi_im(icell)=psi_im(icell)*scale_amp
+        cell_mass=cell_mass+psi_re(icell)**2+psi_im(icell)**2
+     end do
+     density_new=cell_mass/dble(twotondim)
+     if(.not.(density_fft>1.0d-30.and.density_new>1.0d-30))then
+        write(*,*)'ERROR: FFT uniform transfer would encounter an undefined parent phase'
+        call clean_stop
+     end if
+     parent_factor=sqrt(density_new/density_fft)
+     psi_re(iparent)=psi_re(iparent)*parent_factor
+     psi_im(iparent)=psi_im(iparent)*parent_factor
+     child_after=child_after+cell_mass*child_volume
+     delta=(density_new-density_fft)*parent_volume
+     delta_l1=delta_l1+abs(delta)
+     delta_sum=delta_sum+delta
+  end do
+  if(.not.(abs(child_after-parent_target)<=1.0d-11*parent_target))then
+     write(*,*)'ERROR: FFT uniform transfer does not preserve the covered mass target'
+     call clean_stop
+  end if
+  write(*,'(A,1X,2(I0,1X),*(ES25.16E3,1X))') 'RAR_FDM_FFT_UNIFORM_V1', &
+       nstep_coarse,ilevel,dt_half,parent_old,child_old,parent_target,child_after,delta_sum,delta_l1
+end subroutine fdm_fft_uniform_transfer
 #endif
 !################################################################
 !################################################################
