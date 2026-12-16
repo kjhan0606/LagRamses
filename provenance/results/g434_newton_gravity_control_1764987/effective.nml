@@ -1,0 +1,131 @@
+&RUN_PARAMS
+ cosmo=.true.
+ hydro=.true.
+ poisson=.true.
+ pic=.true.
+ sink=.true.
+ gpu_sink=.false.
+ rt=.false.
+ radiation_transport='none'
+ static=.false.
+ nrestart=0
+ nstepmax=4
+ ncontrol=1
+ nremap=0
+ remap_thresh=0.
+ nsubcycle=6*1
+ use_mond=.false.
+ use_fftw=.true.
+ gpu_fft=.false.
+/
+&COSMO_PARAMS
+ omega_b=0.0493017
+ omega_m=0.0493017
+ omega_l=0.9506983
+ h0=67.36
+/
+&AMR_PARAMS
+ levelmin=8
+ levelmax=13
+ boxlen=1.
+ ngridtot=40000000
+ ngridmax_auto=.false.
+ nparttot=4194304
+ npartmax_auto=.false.
+ nexpand=6*0
+/
+&INIT_PARAMS
+ filetype='grafic'
+ initfile(1)='ic8'
+ initfile(2)='ic9'
+ initfile(3)='ic10'
+ initfile(4)='ic11'
+ initfile(5)='ic12'
+ grafic_nreaders=1
+/
+&REFINE_PARAMS
+ ivar_refine=0
+ sink_refine=.false.
+ ic_refmap_fixed=.false.
+ m_refine=32768.,4096.,512.,64.,8.
+ interpol_var=0
+ interpol_type=0
+/
+&OUTPUT_PARAMS
+ noutput=1
+ aout=1.1
+ tout=1.0d100
+ foutput=1000000000
+ fbackup=1000000000
+ outformat='hdf5'
+/
+&HYDRO_PARAMS
+ gamma=1.6666666666666667
+ smallr=1d-10
+ smallc=1d-10
+ pressure_fix=.false.
+ slope_type=2
+ courant_factor=0.4
+ riemann='hllc'
+/
+&PHYSICS_PARAMS
+ sink_AGN=.true.
+ agn=.true.
+ smbh=.true.
+ bondi=.true.
+ spin_bh=.false.
+ mad_jet=.false.
+ drag=.false.
+ agn_coarse_dump=.false.
+ Mseed=1.d5
+  yieldtablefilename='ssp/legacy_yield_table_parser_only.asc'
+  cooling=.true.
+  haardt_madau=.true.
+  cooling_method='original'
+  cooling_varmax=4.0d0
+  J21=0.0d0
+  z_reion=8.5d0
+  metal=.true.
+  isothermal=.false.
+  t_star=0.0
+  eps_star=0.01
+  n_star=1.0
+  del_star=200.
+  m_star=0.1
+  f_w=0.
+  sf_virial=.false.
+  sf_birth_properties=.false.
+  delayed_cooling=.false.
+  T2_star=0.
+  jeans_ncells=0.
+  self_shielding=.false.
+  neq_chem=.false.
+  cr_enabled=.false.
+  dust_mass_enabled=.false.
+/
+&POISSON_PARAMS
+ gravity_type=0
+ maxiter_fine=100
+ abort_on_mg_nonconvergence=.true.
+/
+&stellar_enrichment_params
+ feedback_mode='channel_resolved', fate_policy='user_selected_model_v1',
+ high_mass_preset='source_consistent', high_mass_history_path='ssp/history.nml',
+ yield_source_basis='per_star_cumulative', population_model='effective_ssp',
+ imf_id=1, imf_mass_min_msun=.08, imf_mass_max_msun=600, binary_fraction=0,
+ channel_mass_min_msun=2,2,2,3,2, channel_mass_max_msun=600,600,600,8,600,
+ use_wind=.true.,use_agb=.true.,use_snii=.true.,use_snia=.true.,use_pisn=.true.
+/
+&MOND_PARAMS
+ mond_type=1
+ mond_mu_type=1
+ a0_mond=1.2d-8
+ g_ext_mond=0.,0.,0.
+/
+
+&SINK_PARAMS
+ create_sinks=.true.
+ nsinkmax=8
+ accretion_scheme='bondi'
+ eddington_limit=.true.
+/
