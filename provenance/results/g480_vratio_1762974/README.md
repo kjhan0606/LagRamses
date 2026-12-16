@@ -1,0 +1,14 @@
+# Group 480 base-grid species transfer ratios
+
+Grammar 1762974 at 906efccc. The [calculation](../../tools/g480_vratio.py) uses the [two-fluid Group 480 ICs](../g480_reaudit_1762966/README.md) and the [total-matter realization](../g480_ic_1758457/README.md) at z = 49. Check all four random fields, point list and 13-column CAMB table before reading modes. Only the periodic 256³ level is transformed. The refined subvolumes are not periodic realizations of their own.
+
+For every Fourier mode with integer radius from 1 up to but excluding 128, interpolate transfer functions with natural cubic splines against log k. Use log values when the column is everywhere positive. Form the total velocity transfer on the input grid with baryon fraction 0.0493017 / 0.315, then interpolate. Predict each species velocity from the total-matter velocity multiplied by the corresponding transfer ratio. Predict the difference using (T_vb − T_vc) / T_vm. Compare the weighted sum directly to the one-fluid velocity. The equal-velocity control substitutes the CDM field for gas. The density test uses the total and baryon density grids. The CDM density proxy is the negative Fourier divergence of the displacement. Its one-fluid counterpart provides a separate check on differentiation.
+
+The [shell table](shells.csv) reports measured-versus-predicted gain, real normalized inner product and the residual norm divided by the measured norm. Stack all three vector components and weight the real FFT half-space by multiplicity. A small error in bulk flow does not imply a small relative error in the difference. The comparison does not validate common absolute normalization, subvolume modes or the subsequent AMR evolution.
+
+
+Across the seven shells, the gas density error rises from 4.09 × 10⁻⁷ to 1.48 × 10⁻⁴. Substituting the total density directly gives 0.160 and 0.161 at the same endpoints. The relative velocity errors increase from 2.68 × 10⁻⁵ to 0.00600. At modes 96–127 (continuous radius below 128) the gas and CDM velocity errors are 8.13 × 10⁻⁵ and 1.49 × 10⁻⁵, and the weighted velocity error is 1.41 × 10⁻⁶.
+
+A density inferred by differentiating displacements needs a separate qualification. The baryon prediction based on the CDM displacement divergence gives residuals of 0.00225, 0.0246, 0.125 and 0.352 in the four shells starting at 16, 32, 64 and 96. Even for one-fluid initial conditions the displacement divergence compared to its own grid density gives 0.00225, 0.0251, 0.139 and 0.494. These use different denominators. Comparing like with like, the CDM divergence predicted from the one-fluid divergence with the CAMB ratio differs by just 1.58 × 10⁻⁵ in the last shell. Do not use high-frequency divergence as an interchangeable density grid. The origin of the common response requires a separate operator test.
+
+Verify with `sha256sum -c artifacts.sha256`.
