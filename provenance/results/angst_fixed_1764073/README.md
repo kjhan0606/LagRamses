@@ -1,0 +1,11 @@
+# Force bends at fixed sky coordinates
+
+Grammar 1764073 at 7ede9ec4 uses the [coarse](../angst_plane_1764066/README.md) and [fine](../angst_plane_1764067/README.md) vector maps without any observed velocities. The [earlier sweep](../angst_sweep_1764031/README.md) holds the sky angle boundaries fixed while the ellipse changes with inclination. The [new calculation](../../tools/angst_fixed.py) instead freezes every sky position on the nominal 40, 72 and 104 arcsec ellipses, then maps it into all eight candidate planes. Consequently the alternative geometries sample different physical radii. Each antipodal pair still has equal radii within a given geometry.
+
+The [details](details.csv) report the signed inward acceleration bend in units of 10⁻¹⁰ m/s². Order 1 is the point evaluation. Orders 7 and 11 are product Gauss-Hermite rules for a normalized Gaussian with the natural restoring beam's measured axes and position angle. The code verifies the beam covariance and tests cancellation of a spherical field. It recovers the original point results in the reference geometry. A centred spherical halo drops out under this symmetric angular weighting, so the Newtonian baryon bend equals the total NFW bend.
+
+The [ranges](ranges.csv) record signed interval separations over the sampled geometries, stellar normalizations and meshes. Positive gaps indicate disjoint ranges. The mesh, quad and smooth columns are maximum absolute changes in the paired QUMOND minus halo result with grid spacing, quadrature order and smoothing. The all_gap column includes both point and beam calculations. This smoothing test acts directly on the force. Observed velocities require a separate projection, intensity weighting and gas dynamics model.
+
+At the 75 percent coverage cut, the overlapping DDO 99 wedges centred at 60° (30° wide) and 52.5° (15° wide) have beam gaps of 1.390 and 1.239 × 10⁻¹² m/s². Pooling all three quadrature settings leaves gaps of 1.329 and 1.199 × 10⁻¹² m/s². The largest change between orders 7 and 11 for these wedges is below 2 × 10⁻¹⁵ m/s². This candidate region [fails baryonic matching](../angst_match_1764102/README.md). Its force morphology alone cannot establish discrimination at matched acceleration.
+
+Verify with `sha256sum -c artifacts.sha256`.
