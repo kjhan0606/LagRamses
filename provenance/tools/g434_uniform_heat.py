@@ -25,11 +25,13 @@ def prepare(root, template):
         ic = folder / "ic4"
         ic.mkdir(parents=True)
         zero = np.zeros((16,16,16))
+        phase = 2*np.pi*(np.arange(16)+.5)/16
+        density = np.broadcast_to(1e-5*np.cos(phase), zero.shape)
         # GRAFIC temperature inputs are fractional corrections to the
         # initialization temperature, which differs when cooling is disabled.
         fallback = 1.356e-2 / float(np.float32(INITIAL_A))**2
         correction = 0. if radiative else TEMPERATURE_OVER_MU_K / fallback - 1
-        for field, data in (("deltab",zero),("velbx",zero),("velby",zero),("velbz",zero),
+        for field, data in (("deltab",density),("velbx",zero),("velby",zero),("velbz",zero),
                             ("tempb",zero+correction)):
             store(ic / f"ic_{field}", data, .0493017, scale_factor=INITIAL_A)
         for key, (steps, _) in STEPS.items():

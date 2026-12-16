@@ -34,7 +34,7 @@ trap 'touch FAILED' ERR
 cp "$0" job.sbatch
 cp "$build/ramses_final3d" ramses_final3d
 printf '%s\n' "$rev" > revision.txt
-printf '%s\n' "free_bytes=$free" "Uniform z99 gas, no PIC, sinks, star formation, metals, RT or dust." \
+printf '%s\n' "free_bytes=$free" "Nearly uniform z99 gas with a 1e-5 density wave, no PIC, sinks, star formation, metals, RT or dust." \
     "noutput=1 aout=1.1 tout=1e100 foutput=1000000000 fbackup=1000000000" \
     "One common endpoint after code time 2.04. Zero snapshots or backups." > output_policy.txt
 git -C "$repo" archive "$rev" provenance/tools tests/{check_qumond_cosmo_step,check_grafic_zoom_reader}.py | tar -xf -
