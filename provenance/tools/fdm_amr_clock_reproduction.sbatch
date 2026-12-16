@@ -206,7 +206,9 @@ for name in "${cases[@]}"; do
         test "${#snapshots[@]}" -eq 0
     )
 done
-"${py[@]}" - "$substeps" "$clock_mode" "$remote_credits" "$unequal_steps" "$ranks" <<'PY' > clock.json
+require_background=0
+if grep -aFq RAR_FDM_POISSON_BACKGROUND_V1 "$build/ramses_final3d"; then require_background=1; fi
+"${py[@]}" - "$substeps" "$clock_mode" "$remote_credits" "$unequal_steps" "$ranks" "$require_background" <<'PY' > clock.json
 import json
 from pathlib import Path
 import re
@@ -223,6 +225,7 @@ verify_subcycle = sys.argv[2].startswith('verify-subcycle')
 require_remote_credits = sys.argv[3] == '1'
 require_unequal_steps = sys.argv[4] == '1'
 mpi_ranks = int(sys.argv[5])
+require_background = sys.argv[6] == '1'
 require_flux = sys.argv[2] == 'verify-flux' or verify_subcycle
 cases = ('all_wave',) if require_child_limit else ('hjm_wave',) if require_flux else ('all_wave', 'hjm_wave')
 for name in cases:
@@ -279,6 +282,28 @@ for name in cases:
             raise ValueError("The MPI fixture did not exercise nonzero remote parent credits")
         result["remote_faces_per_half_drift"] = faces
         result["remote_unsigned_mass_per_half_drift"] = masses
+    if require_background:
+        mean_by_step = {}
+        fine_cycles = set()
+        for line in lines:
+            if "RAR_FDM_POISSON_BACKGROUND_V1" not in line:
+                continue
+            step, level, cycle, value = line.split("RAR_FDM_POISSON_BACKGROUND_V1", 1)[1].split()
+            step, level, cycle, value = int(step), int(level), int(cycle), float(value)
+            if level == 6 and cycle == 1:
+                mean_by_step[step] = value
+            elif level == 7 and 1 <= cycle <= children:
+                fine_cycles.add((step, cycle))
+            else:
+                raise ValueError(f"Unexpected Poisson solve in {line}")
+            # The distributed synthetic fixture uses total matter normalized to unity.
+            if not 0.999999 < value < 1.000001 or value != mean_by_step.get(step):
+                raise ValueError(f"Inconsistent periodic background in {line}")
+        missing = {(step, cycle) for step in range(steps) for cycle in range(1, children+1)} - fine_cycles
+        if missing:
+            raise ValueError(f"{name} missed fine Poisson background records {sorted(missing)}")
+        result["poisson_background"] = dict(base_by_step=mean_by_step,
+                                             fine_cycles=[list(entry) for entry in sorted(fine_cycles)])
     report[name] = dict(result, mpi_ranks=mpi_ranks, refined_oct_counts=sorted(set(counts)),
                         committed_intervals_verified=verify or verify_subcycle)
 print(json.dumps(report, indent=2, allow_nan=False))
