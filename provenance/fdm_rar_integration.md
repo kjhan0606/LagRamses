@@ -887,6 +887,27 @@ A regional inventory change is an integrated diagnostic. It
 does not determine a face-resolved flux or its convergence
 with timestep. The experiment uses no AMR subcycling.
 
+[Grammar 1765791](results/fdm_amr_interface_1765791/) completed
+all three histories. At the fine interface the HJM–wave and
+all-wave AMR force changes differ by 30.04 per cent of the
+all-wave AMR change. Their FDM mass drift stays below 7.8e-13
+in magnitude. [Grammar 1765809](results/fdm_interface_bands_1765809/)
+finds that the force-change difference remains 29.25 per cent
+after retaining only integer modes with radius at most eight.
+The initial long-wavelength AMR force agrees to roundoff across
+the two representations. The separate uniform reference starts
+with a different mapped field. The results motivate an explicit
+boundary flux and convergence check before production.
+
+The first tighter-CFL trial, 1765803, retained the same expansion
+cap at both levels and did not exercise a child-driven change.
+HJM forces CN in the wave branch, so 1765828 uses a single
+all-wave control with an explicit child drift. At the measured
+code value of hbar, the chosen wave CFL 0.0007 places the L7 cap
+below the expansion limit and leaves the L6 cap above it.
+This measures parent retiming, not the accuracy of the explicit
+drift or of a mixed interface.
+
 ### Design for two fine steps per coarse step
 
 Astra 6.3 reviewed the native scheduling and flux updates. After
