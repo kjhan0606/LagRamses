@@ -13,7 +13,9 @@ base=/gpfs/kjhan/RAR_QUMOND
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 rev=${1:?Pass the analysis revision}
 job=${2:?Pass the matched-epoch LCDM job}
+mode=${3:-pair}
 [[ $job =~ ^[1-9][0-9]*$ ]]
+[[ "$mode" == pair || "$mode" == jeans ]]
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/g434_matched_late_pair.sbatch")
 lcdm=$base/runs/lcdm_g434_qumond_epoch_$job
 qumond=$base/runs/qumond_g434_sources_1764616
@@ -39,7 +41,7 @@ cd "$out"
 trap 'touch FAILED' ERR
 cp "$0" job.sbatch
 printf '%s\n' "$rev" > revision.txt
-git -C "$repo" archive "$rev" -- provenance/tools/{g434_matched_density,g434_matched_thermal,lcdm_g434_mode_pairs,rar_zoom_source,analyze_qumond_spherical_reference,lcdm_g205_spatial_refinement_z49,ramses_snapshot_units}.py | tar -xf -
+git -C "$repo" archive "$rev" -- provenance/tools/{g434_jeans_snapshot,g434_matched_density,g434_matched_thermal,lcdm_g434_mode_pairs,rar_zoom_source,analyze_qumond_spherical_reference,lcdm_g205_spatial_refinement_z49,ramses_snapshot_units}.py | tar -xf -
 printf '%s  %s\n' \
     bbc971ff5e63c5dfc5ea8b7e6f89a1f89024adb081dc0a8c4616342c9fe6f9d0 "$lcdm_ic/ic_deltab" \
     5f4a3205d219f8a0ba9fe1f2b7a25a6bef9af269d46747d66f706753d3a13ec5 "$qumond_ic/ic_deltab" \
@@ -52,6 +54,14 @@ sha256sum --strict --status -c inputs.sha256
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 python=(env -u LD_LIBRARY_PATH -u PYTHONPATH -u PYTHONHOME -u PYTHONOPTIMIZE
         /home/kjhan/miniconda3/bin/python -sB)
+if [[ "$mode" == jeans ]]; then
+    "${python[@]}" provenance/tools/g434_jeans_snapshot.py "$lcdm_ic/ic_refmap" "$qumond_ic/ic_refmap" \
+        "$lcdm_snapshot" "$qumond_snapshot" jeans.json
+    sha256sum --strict --status -c inputs.sha256
+    sha256sum inputs.sha256 jeans.json > artifacts.sha256
+    printf '%s\n' G434_LATE_GAS_JEANS_PROXY_VERIFIED > COMPLETE
+    exit 0
+fi
 "${python[@]}" provenance/tools/g434_matched_density.py "$lcdm_ic/ic_deltab" "$qumond_ic/ic_deltab" \
     "$lcdm_snapshot" "$qumond_snapshot" density.json --expected-aexp "$target"
 "${python[@]}" provenance/tools/g434_matched_thermal.py "$lcdm_ic/ic_refmap" "$qumond_ic/ic_refmap" \
