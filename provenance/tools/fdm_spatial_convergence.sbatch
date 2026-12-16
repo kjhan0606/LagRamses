@@ -12,6 +12,12 @@ umask 077
 base=/gpfs/kjhan/RAR_QUMOND
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 rev=$1
+mode=${2:-frames}
+case "$mode" in
+    frames) cases=(synchronous count) ;;
+    nonlinear) cases=(positive negative) ;;
+    *) exit 2 ;;
+esac
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/fdm_spatial_convergence.sbatch")
 sync=$base/runs/fdm_grafic_phase_1764758
 count=$base/runs/fdm_grafic_phase_1764826
@@ -31,12 +37,15 @@ trap 'touch FAILED' ERR
 cp "$0" job.sbatch
 printf '%s\n' "$rev" > revision.txt
 git -C "$repo" archive "$rev" tests/{check_fdm_clock,check_fdm_grafic_phase,check_grafic_zoom_reader}.py \
-    provenance/tools/{fdm_spatial_convergence,fdm_timestep_convergence,fdm_phase_velocity_response,analyze_qumond_spherical_reference}.py | tar xf -
+    provenance/tools/{fdm_spatial_convergence,fdm_nonlinear_force,fdm_timestep_convergence,fdm_phase_velocity_response,analyze_qumond_spherical_reference}.py | tar xf -
 end=0.012277424405233901
 printf '%s\n' "Free bytes=$free. Two frames on both 64 and 128 cubed. Start z=99, end a=$end." \
     'noutput=2, aout=0.009899999778717757,0.012277424405233901. The first threshold writes the initial state.' \
     'No periodic outputs or backups. Eight new outputs total, estimated 2.1 GiB and capped at 3 GiB.' \
     'Each 64 cubed output is capped at 96 MiB and each 128 cubed output at 672 MiB.' > output_policy.txt
+if [[ "$mode" == nonlinear ]]; then
+    printf '%s\n' 'Use opposite signs with magnitude 1000 times the signed synchronous transfer amplitudes.' >> output_policy.txt
+fi
 sha256sum "$temporal"/{inputs.sha256,artifacts.sha256} "$sync"/{inputs.sha256,executable.sha256,signed_modes.json} \
     "$count"/{inputs.sha256,executable.sha256,signed_modes.json} job.sbatch revision.txt > inputs.sha256
 module purge
@@ -47,22 +56,31 @@ export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIB
 for name in ${!RAR_@}; do unset "$name"; done
 export OMP_NUM_THREADS=1 OMP_DYNAMIC=FALSE OPENBLAS_NUM_THREADS=1 RAR_FDM_CLOCK=1 PYTHONPATH=$root/tests
 python=(env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -sB "$root/provenance/tools/fdm_spatial_convergence.py")
-for frame in synchronous count; do
+case_dirs=()
+for frame in "${cases[@]}"; do
     parent=$sync
     if [[ "$frame" == count ]]; then parent=$count; fi
-    mkdir -p "fixture_$frame/ic"
-    "${python[@]}" init "$parent" "fixture_$frame" 32
+    scale=1
+    if [[ "$frame" == positive ]]; then scale=1000; fi
+    if [[ "$frame" == negative ]]; then scale=-1000; fi
+    deck_frame=$frame
+    if [[ "$mode" == nonlinear ]]; then deck_frame=synchronous; fi
+    if [[ "$mode" == frames ]]; then
+        mkdir -p "fixture_$frame/ic"
+        "${python[@]}" init "$parent" "fixture_$frame" 32
+    fi
     for n in 64 128; do
         path=$root/${frame}_$n
+        case_dirs+=("${frame}_$n")
         mkdir -p "$path/ic"
-        "${python[@]}" init "$parent" "$path" "$n"
+        "${python[@]}" init "$parent" "$path" "$n" --amplitude-scale "$scale"
         level=6
         grids=60000
         cap=100663296
         if ((n == 128)); then level=7; grids=360000; cap=704643072; fi
         sed -e "s/^ levelmin=5$/ levelmin=$level/" -e "s/^ levelmax=5$/ levelmax=$level/" \
             -e "s/^ ngridtot=10000$/ ngridtot=$grids/" -e 's/^ nstepmax=128$/ nstepmax=256/' \
-            "$temporal/${frame}_0.003125/effective.nml" > "$path/effective.nml"
+            "$temporal/${deck_frame}_0.003125/effective.nml" > "$path/effective.nml"
         for setting in "levelmin=$level" "levelmax=$level" "ngridtot=$grids" 'nstepmax=256' \
             'aexp_step_limit=0.003125' 'match_aout=.true.' 'noutput=2' "aout=0.009899999778717757,$end" \
             'tout=1.0d100,1.0d100' 'foutput=1000000000' 'fbackup=1000000000' \
@@ -74,11 +92,13 @@ for frame in synchronous count; do
         printf 'effective_namelist=%s cap_bytes=%s\n' "$path/effective.nml" "$cap" >> output_policy.txt
     done
 done
-sha256sum output_policy.txt provenance/tools/*.py tests/*.py \
-    {synchronous,count}_*/{effective.nml,ic/ic_*} >> inputs.sha256
+sha256sum output_policy.txt provenance/tools/*.py tests/*.py >> inputs.sha256
+for path in "${case_dirs[@]}"; do
+    sha256sum "$path"/{effective.nml,ic/ic_*} >> inputs.sha256
+done
 cat output_policy.txt
 for n in 64 128; do
-    for frame in synchronous count; do
+    for frame in "${cases[@]}"; do
         (
             cd "${frame}_$n"
             cap=100663296
@@ -97,7 +117,17 @@ for n in 64 128; do
         )
     done
 done
-"${python[@]}" report "$root" "$temporal" "$sync" "$end" > convergence.json
+if [[ "$mode" == nonlinear ]]; then
+    env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -sB provenance/tools/fdm_nonlinear_force.py \
+        "$root" "$sync" "$end" > convergence.json
+else
+    "${python[@]}" report "$root" "$temporal" "$sync" "$end" > convergence.json
+fi
 sha256sum --strict --status -c inputs.sha256
-sha256sum inputs.sha256 convergence.json {synchronous,count}_*/{run.log,output_*/data_*.h5} > artifacts.sha256
-printf '%s\n' FDM_SPATIAL_CONVERGENCE_VERIFIED > COMPLETE
+sha256sum inputs.sha256 convergence.json > artifacts.sha256
+for path in "${case_dirs[@]}"; do
+    sha256sum "$path"/{run.log,output_*/data_*.h5} >> artifacts.sha256
+done
+marker=FDM_SPATIAL_CONVERGENCE_VERIFIED
+if [[ "$mode" == nonlinear ]]; then marker=FDM_NONLINEAR_FORCE_VERIFIED; fi
+printf '%s\n' "$marker" > COMPLETE

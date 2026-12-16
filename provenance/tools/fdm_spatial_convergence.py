@@ -14,7 +14,7 @@ from check_grafic_zoom_reader import HEADER, record
 from fdm_timestep_convergence import poisson_force
 
 
-def init(parent, target, n):
+def init(parent, target, n, amplitude_scale=1.0):
     modes = json.loads((parent / "signed_modes.json").read_text())
     vectors = np.asarray(modes["vectors"], dtype=int)
     offsets = np.asarray(modes["offsets_rad"])
@@ -29,15 +29,17 @@ def init(parent, target, n):
                       for (i,j,k), phase in zip(vectors, offsets, strict=True)])
     fields = {"posc"+axis: np.zeros((n,)*3) for axis in "xyz"}
     for species in ("b", "c"):
-        density = modes["amplitudes"]["delta"+species]
-        velocity = modes["amplitudes"]["vel"+species]
+        density = amplitude_scale * np.asarray(modes["amplitudes"]["delta"+species])
+        velocity = amplitude_scale * np.asarray(modes["amplitudes"]["vel"+species])
         fields["delta"+species] = np.einsum("i,ijkl->jkl", density, np.cos(angle))
+        if np.min(fields["delta"+species]) <= -1.0:
+            raise ValueError("Scaled mode amplitudes produce nonpositive density")
         values = np.einsum("i,ia,ijkl->ajkl", velocity, directions, np.sin(angle))
         fields.update({"vel"+species+axis: value for axis, value in zip("xyz", values, strict=True)})
     fraction = header[-1]/header[8]
     fields["delta"] = fraction*fields["deltab"] + (1-fraction)*fields["deltac"]
     for name, values in fields.items():
-        if n == 32:
+        if n == 32 and amplitude_scale == 1.0:
             _, coarse = read_grafic(parent / "ic" / ("ic_"+name))
             np.testing.assert_allclose(values.T, coarse, rtol=3.e-6, atol=2.e-10)
         with (target / "ic" / ("ic_"+name)).open("xb") as out:
@@ -114,13 +116,16 @@ if __name__ == "__main__":
     for arg in ("parent","target"):
         stage.add_argument(arg,type=Path)
     stage.add_argument("n",type=int)
+    stage.add_argument("--amplitude-scale", type=float, default=1.0)
     compare = subparser.add_parser("report")
     for arg in ("root","time_reference","parent"):
         compare.add_argument(arg,type=Path)
     compare.add_argument("end",type=float)
     args = parser.parse_args()
     if args.mode == "init":
-        init(args.parent,args.target,args.n)
+        if not np.isfinite(args.amplitude_scale) or args.amplitude_scale == 0:
+            parser.error("Expected a finite, nonzero amplitude multiplier")
+        init(args.parent,args.target,args.n,args.amplitude_scale)
     else:
         json.dump(report(args.root,args.time_reference,args.parent,args.end),sys.stdout,indent=2,allow_nan=False)
         print()
