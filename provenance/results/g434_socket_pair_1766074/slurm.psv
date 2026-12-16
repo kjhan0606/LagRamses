@@ -1,0 +1,2 @@
+JobID|State|Elapsed|ExitCode|NodeList|AllocTRES
+1766074|COMPLETED|00:58:03|0:0|grammar021|billing=32,cpu=32,mem=192G,node=1
