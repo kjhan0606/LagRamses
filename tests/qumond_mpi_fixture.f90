@@ -1,0 +1,128 @@
+! Frozen AMR fixture. The topology and registered native fields are inputs.
+program composite_mpi_fixture
+  use mpi_mod
+  use amr_commons, only: dp
+  use qumond_composite
+  implicit none
+  type(composite_mesh_t)::mesh
+  type(composite_exchange_t)::exchange
+  integer::rank,nrank,status,unit,slots,solve_case,i,nf,iterations
+  integer,allocatable::ids(:),owner(:),owner_index(:),face(:,:)
+  real(dp),allocatable::gas(:,:),metrics(:,:),geom(:,:),gr(:,:),d(:),rhs(:),pn(:),pq(:),ph(:)
+  real(dp)::params(5),resn,resq,mean_source,mean_rhs,elapsed
+  character(300)::tag,path
+  call MPI_Init(status)
+  call MPI_Comm_rank(MPI_COMM_WORLD,rank,status)
+  call MPI_Comm_size(MPI_COMM_WORLD,nrank,status)
+  call get_command_argument(1,tag)
+  write(path,'(A,".",I0,".",I0)') trim(tag),nrank,rank
+  open(newunit=unit,file=trim(path)//'.bin',form='unformatted',access='stream',status='old',action='read')
+  read(unit)mesh%n,slots,nf,solve_case
+  mesh%nface=nf;mesh%box=1d0
+  allocate(ids(mesh%n),owner(slots-mesh%n),owner_index(slots-mesh%n),mesh%center(3,slots),mesh%width(slots), &
+       mesh%volume(mesh%n),mesh%left(nf),mesh%right(nf),mesh%axis(nf),mesh%area(nf),mesh%distance(nf), &
+       gas(4,mesh%n),face(3,nf),geom(2,nf),gr(3,mesh%n),d(mesh%n),rhs(mesh%n),pn(mesh%n),pq(mesh%n),ph(mesh%n))
+  read(unit)params,ids,owner,owner_index,mesh%center,mesh%width,gas,face,geom
+  close(unit)
+  mesh%volume=mesh%width(:mesh%n)**3
+  mesh%left=face(1,:);mesh%right=face(2,:);mesh%axis=face(3,:)
+  mesh%area=geom(1,:);mesh%distance=geom(2,:)
+  deallocate(face,geom)
+  call composite_partition_geometry(mesh,status)
+  call check("geometry",status)
+  call composite_exchange_init(exchange,MPI_COMM_WORLD,mesh%n,owner,owner_index,status)
+  call check("exchange setup",status)
+  allocate(metrics(7+6*solve_case,mesh%n))
+  elapsed=MPI_Wtime()
+  if(nrank==1)then
+     call composite_apply(mesh,gas(2,:),d,status)
+  else
+     call composite_apply(mesh,gas(2,:),d,status,exchange)
+  endif
+  call check("Newtonian Laplacian",status)
+  metrics(1,:)=d
+  if(nrank==1)then
+     call composite_apply(mesh,gas(3,:),d,status)
+  else
+     call composite_apply(mesh,gas(3,:),d,status,exchange)
+  endif
+  call check("QUMOND Laplacian",status)
+  metrics(2,:)=d
+  if(nrank==1)then
+     call composite_phantom(mesh,gas(2,:),params(2),params(1),params(3:5),ph,status)
+  else
+     call composite_phantom(mesh,gas(2,:),params(2),params(1),params(3:5),ph,status,exchange)
+  endif
+  call check("phantom density",status)
+  metrics(3,:)=ph
+  if(nrank==1)then
+     call composite_slopes(mesh,gas(2,:),gr,status)
+  else
+     call composite_slopes(mesh,gas(2,:),gr,status,exchange)
+  endif
+  call check("Newtonian gradient",status)
+  metrics(4,:)=gr(3,:)
+  if(nrank==1)then
+     call composite_slopes(mesh,gas(3,:),gr,status)
+  else
+     call composite_slopes(mesh,gas(3,:),gr,status,exchange)
+  endif
+  call check("QUMOND gradient",status)
+  metrics(5:7,:)=gr
+  resn=0d0;resq=0d0
+  if(solve_case==1)then
+     mean_source=composite_global_sum(exchange,sum(mesh%volume*gas(1,:)))
+     rhs=params(1)*(gas(1,:)-mean_source);pn=0d0;pq=0d0
+     call solve(pn,resn)
+     if(nrank==1)then
+        call composite_phantom(mesh,pn,params(2),params(1),params(3:5),ph,status)
+     else
+        call composite_phantom(mesh,pn,params(2),params(1),params(3:5),ph,status,exchange)
+     endif
+     call check("phantom from solved potential",status)
+     rhs=rhs+params(1)*ph
+     mean_rhs=composite_global_sum(exchange,sum(mesh%volume*rhs))
+     if(abs(mean_rhs)>1d-12)call check("source integral",1)
+     rhs=rhs-mean_rhs
+     call solve(pq,resq)
+     if(nrank==1)then
+        call composite_slopes(mesh,pq,gr,status)
+     else
+        call composite_slopes(mesh,pq,gr,status,exchange)
+     endif
+     call check("force from solved potential",status)
+     metrics(8,:)=pn;metrics(9,:)=pq;metrics(10,:)=ph;metrics(11:13,:)=gr
+  endif
+  elapsed=MPI_Wtime()-elapsed
+  open(newunit=unit,file=trim(path)//'.out',form='unformatted',access='stream',status='new',action='write')
+  write(unit)mesh%n,ids,metrics
+  close(unit)
+  open(newunit=unit,file=trim(path)//'.metrics',status='new',action='write')
+  write(unit,'(A,I0,A,I0,A,ES24.16E3,A,ES24.16E3,A,ES24.16E3,A)') &
+       '{"leaves":',mesh%n,',"ghosts":',slots-mesh%n,',"residual_newton":',resn, &
+       ',"residual_qumond":',resq,',"seconds":',elapsed,'}'
+  close(unit)
+  call MPI_Finalize(status)
+contains
+  subroutine check(context,code)
+    character(*),intent(in)::context
+    integer,intent(in)::code
+    integer::ignored
+    if(code==0)return
+    write(*,*)trim(context),rank,code
+    call MPI_Abort(MPI_COMM_WORLD,3,ignored)
+    error stop "MPI_Abort returned"
+  end subroutine
+
+  subroutine solve(x,residual)
+    real(dp),intent(inout)::x(:)
+    real(dp),intent(out)::residual
+    if(nrank==1)then
+       call composite_solve(mesh,rhs,x,1d-10,2000,40,iterations,residual,status)
+    else
+       call composite_solve(mesh,rhs,x,1d-10,2000,40,iterations,residual,status,exchange=exchange)
+    endif
+    call check("GMRES",status)
+    if(rank==0)write(*,*)'True residual and iterations',residual,iterations
+  end subroutine
+end program

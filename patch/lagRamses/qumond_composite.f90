@@ -7,7 +7,11 @@ module qumond_composite
   use, intrinsic :: iso_c_binding
 #endif
   use, intrinsic :: iso_fortran_env, only: int64
-  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite,ieee_value,ieee_quiet_nan
+#ifndef WITHOUTMPI
+  use mpi_mod, only: MPI_Comm_size,MPI_Comm_rank,MPI_Alltoall,MPI_Alltoallv,MPI_Allreduce, &
+       MPI_SUCCESS,MPI_INTEGER,MPI_DOUBLE_PRECISION,MPI_LOGICAL,MPI_LAND,MPI_SUM
+#endif
 #include "amr_index.h"
   implicit none
   private
@@ -32,7 +36,130 @@ module qumond_composite
      integer,allocatable :: cell(:),level(:),left(:),right(:),axis(:)
      real(dp),allocatable :: center(:,:),width(:),volume(:),area(:),distance(:),inverse(:,:,:)
   end type
+  ! Rank-local leaf identifiers on the sending rank are used only at setup.
+  ! A stencil owns the first mesh%n slots and keeps remote endpoints after them.
+  ! Shared faces use the same positively oriented descriptor on both ranks.
+  type,public :: composite_exchange_t
+     integer :: comm=-1
+     logical :: active=.false.
+     integer,allocatable :: send_count(:),recv_count(:),send_start(:),recv_start(:)
+     integer,allocatable :: send_index(:),recv_index(:)
+  end type
+  public :: composite_exchange_init, composite_partition_geometry, composite_global_sum
 contains
+
+  subroutine composite_exchange_init(exchange,comm,nowned,owner,owner_index,ierr)
+    type(composite_exchange_t),intent(out)::exchange
+    integer,intent(in)::comm,nowned,owner(:),owner_index(:)
+    integer,intent(out)::ierr
+#ifndef WITHOUTMPI
+    integer::nrank,rank,stat,j,k,ig,requested
+    integer,allocatable::cursor(:),request(:)
+    ierr=1
+    call MPI_Comm_size(comm,nrank,stat)
+    if(stat/=MPI_SUCCESS)return
+    call MPI_Comm_rank(comm,rank,stat)
+    if(stat/=MPI_SUCCESS)return
+    exchange%comm=comm
+    exchange%active=.true.
+    if(.not.collective_valid(exchange,nowned>=0.and.size(owner)==size(owner_index).and. &
+         all(owner>=0.and.owner<nrank.and.owner/=rank).and.all(owner_index>0)))return
+    allocate(exchange%recv_count(0:nrank-1),exchange%send_count(0:nrank-1), &
+         exchange%recv_start(0:nrank-1),exchange%send_start(0:nrank-1),cursor(0:nrank-1))
+    exchange%recv_count=0
+    do ig=1,size(owner)
+       j=owner(ig)
+       exchange%recv_count(j)=exchange%recv_count(j)+1
+    enddo
+    call MPI_Alltoall(exchange%recv_count,1,MPI_INTEGER,exchange%send_count,1,MPI_INTEGER,comm,stat)
+    if(stat/=MPI_SUCCESS)return
+    if(.not.collective_valid(exchange,sum(int(exchange%send_count,int64))<=huge(1)/3_int64.and. &
+         size(owner)<=huge(1)/3))return
+    exchange%recv_start(0)=0;exchange%send_start(0)=0
+    do j=1,nrank-1
+       exchange%recv_start(j)=exchange%recv_start(j-1)+exchange%recv_count(j-1)
+       exchange%send_start(j)=exchange%send_start(j-1)+exchange%send_count(j-1)
+    enddo
+    cursor=exchange%recv_start
+    allocate(request(max(1,size(owner))),exchange%recv_index(size(owner)))
+    do ig=1,size(owner)
+       j=owner(ig);k=cursor(j)+1;cursor(j)=k
+       request(k)=owner_index(ig)
+       exchange%recv_index(k)=nowned+ig
+    enddo
+    requested=sum(exchange%send_count)
+    allocate(exchange%send_index(max(1,requested)))
+    call MPI_Alltoallv(request,exchange%recv_count,exchange%recv_start,MPI_INTEGER, &
+         exchange%send_index,exchange%send_count,exchange%send_start,MPI_INTEGER,comm,stat)
+    if(stat/=MPI_SUCCESS)return
+    if(.not.collective_valid(exchange,all(exchange%send_index(:requested)>0.and. &
+         exchange%send_index(:requested)<=nowned)))return
+    ierr=0
+#else
+    ierr=1
+#endif
+  end subroutine
+
+  logical function collective_valid(exchange,local) result(valid)
+    type(composite_exchange_t),optional,intent(in)::exchange
+    logical,intent(in)::local
+#ifndef WITHOUTMPI
+    integer::stat
+#endif
+    valid=local
+#ifndef WITHOUTMPI
+    if(.not.present(exchange))return
+    if(.not.exchange%active)return
+    call MPI_Allreduce(local,valid,1,MPI_LOGICAL,MPI_LAND,exchange%comm,stat)
+    if(stat/=MPI_SUCCESS)valid=.false.
+#endif
+  end function
+
+  real(dp) function composite_global_sum(exchange,local) result(total)
+    type(composite_exchange_t),optional,intent(in)::exchange
+    real(dp),intent(in)::local
+#ifndef WITHOUTMPI
+    integer::stat
+#endif
+    total=local
+#ifndef WITHOUTMPI
+    if(.not.present(exchange))return
+    if(.not.exchange%active)return
+    call MPI_Allreduce(local,total,1,MPI_DOUBLE_PRECISION,MPI_SUM,exchange%comm,stat)
+    if(stat/=MPI_SUCCESS)total=ieee_value(total,ieee_quiet_nan)
+#endif
+  end function
+
+  subroutine exchange_field(exchange,field,ierr)
+    type(composite_exchange_t),intent(in)::exchange
+    real(dp),intent(inout)::field(:,:)
+    integer,intent(out)::ierr
+#ifndef WITHOUTMPI
+    real(dp),allocatable::send(:,:),receive(:,:)
+    integer::ncomponent,ns,nr,slot,stat
+    if(.not.exchange%active)then
+       ierr=0;return
+    endif
+    ncomponent=size(field,1)
+    ns=sum(exchange%send_count);nr=size(exchange%recv_index)
+    allocate(send(ncomponent,max(1,ns)),receive(ncomponent,max(1,nr)))
+    do slot=1,ns
+       send(:,slot)=field(:,exchange%send_index(slot))
+    enddo
+    call MPI_Alltoallv(send,ncomponent*exchange%send_count,ncomponent*exchange%send_start,MPI_DOUBLE_PRECISION, &
+         receive,ncomponent*exchange%recv_count,ncomponent*exchange%recv_start,MPI_DOUBLE_PRECISION, &
+         exchange%comm,stat)
+    if(stat/=MPI_SUCCESS)then
+       ierr=1;return
+    endif
+    do slot=1,nr
+       field(:,exchange%recv_index(slot))=receive(:,slot)
+    enddo
+    ierr=0
+#else
+    ierr=1
+#endif
+  end subroutine
   integer function locate_leaf(point) result(cell)
     real(dp),intent(in)::point(3)
     real(dp)::q(3)
@@ -57,9 +184,8 @@ contains
     integer,intent(out)::ierr
     integer,allocatable::lookup(:),forward(:,:)
     integer(int64)::face_count
-    real(dp),allocatable::coverage(:,:,:)
     integer::lev,g,grid,c,cell,i,j,a,b,d,sgn1,sgn2,tangent(2),k,f,l,r
-    real(dp)::point(3),delta(3),w,det,mat(3,3),scale
+    real(dp)::point(3),w
     ierr=1
     if(ndim/=3.or.ncpu/=1.or.nx/=1.or.ny/=1.or.nz/=1.or.simple_boundary.or. &
          nlevelmax<=levelmin.or.levelmin<2.or.boxlen<=0d0)return
@@ -148,21 +274,46 @@ contains
     enddo
     if(mesh%nface/=face_count)return
     deallocate(lookup,forward)
+    call composite_partition_geometry(mesh,ierr)
+  contains
+    subroutine append_face(l,r,a)
+      integer,intent(in)::l,r,a
+      mesh%nface=mesh%nface+1
+      f=mesh%nface
+      mesh%left(f)=l;mesh%right(f)=r;mesh%axis(f)=a
+      mesh%area(f)=min(mesh%width(l),mesh%width(r))**2
+      mesh%distance(f)=0.5d0*(mesh%width(l)+mesh%width(r))
+    end subroutine
+  end subroutine
+
+  subroutine composite_partition_geometry(mesh,ierr)
+    type(composite_mesh_t),intent(inout)::mesh
+    integer,intent(out)::ierr
+    real(dp),allocatable::coverage(:,:,:)
+    integer::f,l,r,a,b,i,slots
+    real(dp)::delta(3),w,det,mat(3,3),scale
+    ierr=1
+    slots=size(mesh%width)
+    if(mesh%n<0.or.mesh%n>slots.or.size(mesh%center,2)/=slots.or.size(mesh%volume)/=mesh%n)return
+    if(any(mesh%left<1.or.mesh%left>slots).or.any(mesh%right<1.or.mesh%right>slots))return
+    if(any(mesh%left>mesh%n.and.mesh%right>mesh%n).or.any(mesh%axis<1.or.mesh%axis>3))return
+    if(any(mesh%distance<=0d0).or.any(mesh%area<=0d0).or.mesh%box<=0d0)return
+    if(allocated(mesh%inverse))deallocate(mesh%inverse)
     allocate(coverage(3,2,mesh%n),mesh%inverse(3,3,mesh%n))
     ! Accumulate the local least-squares matrices in their final storage.
     ! Each cell's matrix is replaced by its inverse after the face pass.
     coverage=0d0;mesh%inverse=0d0
     do f=1,mesh%nface
        l=mesh%left(f);r=mesh%right(f);a=mesh%axis(f)
-       coverage(a,1,l)=coverage(a,1,l)+mesh%area(f)
-       coverage(a,2,r)=coverage(a,2,r)+mesh%area(f)
+       if(l<=mesh%n)coverage(a,1,l)=coverage(a,1,l)+mesh%area(f)
+       if(r<=mesh%n)coverage(a,2,r)=coverage(a,2,r)+mesh%area(f)
        delta=mesh%center(:,r)-mesh%center(:,l)
        delta=delta-mesh%box*anint(delta/mesh%box)
        w=mesh%area(f)/mesh%distance(f)
        do a=1,3
           do b=1,3
-             mesh%inverse(a,b,l)=mesh%inverse(a,b,l)+w*delta(a)*delta(b)
-             mesh%inverse(a,b,r)=mesh%inverse(a,b,r)+w*delta(a)*delta(b)
+             if(l<=mesh%n)mesh%inverse(a,b,l)=mesh%inverse(a,b,l)+w*delta(a)*delta(b)
+             if(r<=mesh%n)mesh%inverse(a,b,r)=mesh%inverse(a,b,r)+w*delta(a)*delta(b)
           enddo
        enddo
     enddo
@@ -184,18 +335,9 @@ contains
        mesh%inverse(3,3,i)=(mat(1,1)*mat(2,2)-mat(1,2)*mat(2,1))/det
     enddo
     ierr=0
-  contains
-    subroutine append_face(l,r,a)
-      integer,intent(in)::l,r,a
-      mesh%nface=mesh%nface+1
-      f=mesh%nface
-      mesh%left(f)=l;mesh%right(f)=r;mesh%axis(f)=a
-      mesh%area(f)=min(mesh%width(l),mesh%width(r))**2
-      mesh%distance(f)=0.5d0*(mesh%width(l)+mesh%width(r))
-    end subroutine
   end subroutine
 
-  subroutine composite_slopes(mesh,p,gradient,ierr)
+  subroutine slopes_field(mesh,p,gradient,ierr)
     type(composite_mesh_t),intent(in)::mesh
     real(dp),intent(in)::p(:)
     real(dp),intent(out)::gradient(:,:)
@@ -203,14 +345,15 @@ contains
     integer::f,l,r,i
     real(dp)::delta(3),term(3)
     ierr=1;gradient=0d0
-    if(size(p)/=mesh%n.or.size(gradient,1)/=3.or.size(gradient,2)/=mesh%n)return
+    if(size(p)/=size(mesh%width).or.size(gradient,1)/=3.or.size(gradient,2)/=mesh%n)return
     if(.not.all(ieee_is_finite(p)))return
     do f=1,mesh%nface
        l=mesh%left(f);r=mesh%right(f)
        delta=mesh%center(:,r)-mesh%center(:,l)
        delta=delta-mesh%box*anint(delta/mesh%box)
        term=mesh%area(f)/mesh%distance(f)*delta*(p(r)-p(l))
-       gradient(:,l)=gradient(:,l)+term;gradient(:,r)=gradient(:,r)+term
+       if(l<=mesh%n)gradient(:,l)=gradient(:,l)+term
+       if(r<=mesh%n)gradient(:,r)=gradient(:,r)+term
     enddo
     do i=1,mesh%n
        gradient(:,i)=matmul(mesh%inverse(:,:,i),gradient(:,i))
@@ -236,58 +379,119 @@ contains
     vector(a)=(pr-pl)/mesh%distance(f)
   end subroutine
 
-  subroutine composite_apply(mesh,p,laplacian,ierr)
+  subroutine composite_slopes(mesh,p,gradient,ierr,exchange)
+    type(composite_mesh_t),intent(in)::mesh
+    real(dp),intent(in)::p(:)
+    real(dp),intent(out)::gradient(:,:)
+    integer,intent(out)::ierr
+    type(composite_exchange_t),optional,intent(in)::exchange
+    real(dp),allocatable::potential(:,:),slope(:,:)
+    if(present(exchange))then
+       call face_fields(mesh,p,potential,slope,ierr,exchange)
+       if(ierr/=0)return
+       gradient=slope(:,:mesh%n)
+    else
+       call slopes_field(mesh,p,gradient,ierr)
+    endif
+  end subroutine
+
+  subroutine face_fields(mesh,p,potential,slope,ierr,exchange)
+    type(composite_mesh_t),intent(in)::mesh
+    real(dp),intent(in)::p(:)
+    real(dp),allocatable,intent(out)::potential(:,:),slope(:,:)
+    integer,intent(out)::ierr
+    type(composite_exchange_t),intent(in)::exchange
+    integer::slots
+    slots=size(mesh%width)
+    ierr=1
+    if(.not.collective_valid(exchange,exchange%active.and.size(p)==mesh%n.and. &
+         all(ieee_is_finite(p)).and.allocated(exchange%recv_index)))return
+    if(.not.collective_valid(exchange,slots==mesh%n+size(exchange%recv_index)))return
+    allocate(potential(1,slots),slope(3,slots))
+    potential(1,:mesh%n)=p
+    call exchange_field(exchange,potential,ierr)
+    if(.not.collective_valid(exchange,ierr==0))then
+       ierr=1;return
+    endif
+    call slopes_field(mesh,potential(1,:),slope(:,:mesh%n),ierr)
+    if(.not.collective_valid(exchange,ierr==0))then
+       ierr=1;return
+    endif
+    call exchange_field(exchange,slope,ierr)
+  end subroutine
+
+  subroutine face_divergence(mesh,p,gradient,result,phantom,a0,fourpi,external,ierr)
+    type(composite_mesh_t),intent(in)::mesh
+    real(dp),intent(in)::p(:),gradient(:,:),a0,fourpi,external(3)
+    real(dp),intent(out)::result(:)
+    logical,intent(in)::phantom
+    integer,intent(out)::ierr
+    integer::f,l,r
+    real(dp)::vector(3),term,mag,boost
+    result=0d0
+    do f=1,mesh%nface
+       call composite_face_gradient(mesh,p,gradient,f,vector)
+       if(phantom)then
+          vector=-vector+external;mag=sqrt(sum(vector**2))
+          if(mag==0d0)cycle
+          boost=2d0*(a0/mag)/(sqrt(1d0+4d0*(a0/mag))+1d0)
+          term=-(mesh%area(f)*boost*vector(mesh%axis(f))/fourpi)
+       else
+          term=mesh%area(f)*vector(mesh%axis(f))
+       endif
+       l=mesh%left(f);r=mesh%right(f)
+       if(l<=mesh%n)result(l)=result(l)+term
+       if(r<=mesh%n)result(r)=result(r)-term
+    enddo
+    result=result/mesh%volume
+    ierr=0
+    if(.not.all(ieee_is_finite(result)))ierr=2
+  end subroutine
+
+  subroutine apply_face_operator(mesh,p,result,phantom,a0,fourpi,external,ierr,exchange)
+    type(composite_mesh_t),intent(in)::mesh
+    real(dp),intent(in)::p(:),a0,fourpi,external(3)
+    real(dp),intent(out)::result(:)
+    logical,intent(in)::phantom
+    integer,intent(out)::ierr
+    type(composite_exchange_t),optional,intent(in)::exchange
+    real(dp),allocatable::gradient(:,:),potential(:,:)
+    ierr=1
+    if(.not.collective_valid(exchange,size(result)==mesh%n))return
+    if(phantom)then
+       if(.not.collective_valid(exchange,a0>0d0.and.fourpi>0d0.and.all(ieee_is_finite([a0,fourpi,external]))))return
+    endif
+    if(present(exchange))then
+       call face_fields(mesh,p,potential,gradient,ierr,exchange)
+       if(.not.collective_valid(exchange,ierr==0))then
+          ierr=1;return
+       endif
+       call face_divergence(mesh,potential(1,:),gradient,result,phantom,a0,fourpi,external,ierr)
+       if(.not.collective_valid(exchange,ierr==0))ierr=2
+    else
+       allocate(gradient(3,mesh%n))
+       call slopes_field(mesh,p,gradient,ierr)
+       if(ierr/=0)return
+       call face_divergence(mesh,p,gradient,result,phantom,a0,fourpi,external,ierr)
+    endif
+  end subroutine
+
+  subroutine composite_apply(mesh,p,laplacian,ierr,exchange)
     type(composite_mesh_t),intent(in)::mesh
     real(dp),intent(in)::p(:)
     real(dp),intent(out)::laplacian(:)
     integer,intent(out)::ierr
-    real(dp),allocatable::gradient(:,:)
-    real(dp)::vector(3),term
-    integer::f,l,r
-    ierr=1;laplacian=0d0
-    if(size(laplacian)/=mesh%n)return
-    allocate(gradient(3,mesh%n));call composite_slopes(mesh,p,gradient,ierr)
-    if(ierr/=0)return
-    do f=1,mesh%nface
-       call composite_face_gradient(mesh,p,gradient,f,vector)
-       term=mesh%area(f)*vector(mesh%axis(f))
-       l=mesh%left(f);r=mesh%right(f)
-       laplacian(l)=laplacian(l)+term;laplacian(r)=laplacian(r)-term
-    enddo
-    laplacian=laplacian/mesh%volume
-    if(.not.all(ieee_is_finite(laplacian)))then
-       ierr=2;return
-    endif
-    ierr=0
+    type(composite_exchange_t),optional,intent(in)::exchange
+    call apply_face_operator(mesh,p,laplacian,.false.,0d0,0d0,[0d0,0d0,0d0],ierr,exchange)
   end subroutine
 
-  subroutine composite_phantom(mesh,p,a0,fourpi,external,rho,ierr)
+  subroutine composite_phantom(mesh,p,a0,fourpi,external,rho,ierr,exchange)
     type(composite_mesh_t),intent(in)::mesh
     real(dp),intent(in)::p(:),a0,fourpi,external(3)
     real(dp),intent(out)::rho(:)
     integer,intent(out)::ierr
-    real(dp),allocatable::gradient(:,:)
-    real(dp)::vector(3),mag,boost,term
-    integer::f,l,r
-    ierr=1;rho=0d0
-    if(size(rho)/=mesh%n.or.a0<=0d0.or.fourpi<=0d0)return
-    if(.not.all(ieee_is_finite([a0,fourpi,external])))return
-    allocate(gradient(3,mesh%n));call composite_slopes(mesh,p,gradient,ierr)
-    if(ierr/=0)return
-    do f=1,mesh%nface
-       call composite_face_gradient(mesh,p,gradient,f,vector)
-       vector=-vector+external;mag=sqrt(sum(vector**2))
-       if(mag==0d0)cycle
-       boost=2d0*(a0/mag)/(sqrt(1d0+4d0*(a0/mag))+1d0)
-       term=mesh%area(f)*boost*vector(mesh%axis(f))/fourpi
-       l=mesh%left(f);r=mesh%right(f)
-       rho(l)=rho(l)-term;rho(r)=rho(r)+term
-    enddo
-    rho=rho/mesh%volume
-    if(.not.all(ieee_is_finite(rho)))then
-       ierr=2;return
-    endif
-    ierr=0
+    type(composite_exchange_t),optional,intent(in)::exchange
+    call apply_face_operator(mesh,p,rho,.true.,a0,fourpi,external,ierr,exchange)
   end subroutine
 
 #ifdef QH_BASE_FFT
@@ -377,7 +581,7 @@ contains
   end subroutine
 #endif
 
-  subroutine composite_solve(mesh,rhs,x,rtol,maxiter,restart,iterations,relative_residual,ierr,fft_base)
+  subroutine composite_solve(mesh,rhs,x,rtol,maxiter,restart,iterations,relative_residual,ierr,fft_base,exchange)
     type(composite_mesh_t),intent(in)::mesh
     real(dp),intent(in)::rhs(:),rtol
     real(dp),intent(inout)::x(:)
@@ -385,9 +589,10 @@ contains
     integer,intent(out)::iterations,ierr
     real(dp),intent(out)::relative_residual
     logical,optional,intent(in)::fft_base
+    type(composite_exchange_t),optional,intent(in)::exchange
     type(base_inverse_t)::pc
     if(present(fft_base))pc%enabled=fft_base
-    call solve_gmres(mesh,rhs,x,rtol,maxiter,restart,iterations,relative_residual,ierr,pc)
+    call solve_gmres(mesh,rhs,x,rtol,maxiter,restart,iterations,relative_residual,ierr,pc,exchange)
 #ifdef QH_BASE_FFT
     if(c_associated(pc%forward))call fftw_destroy_plan(pc%forward)
     if(c_associated(pc%backward))call fftw_destroy_plan(pc%backward)
@@ -398,8 +603,9 @@ contains
   ! volume-weighted zero-mean space. Both fixed right preconditioners
   ! leave the face operator, source compatibility and true residual intact.
   ! Success requires the independently recomputed, unpreconditioned residual.
-  subroutine solve_gmres(mesh,rhs,x,rtol,maxiter,restart,iterations,relative_residual,ierr,pc)
+  subroutine solve_gmres(mesh,rhs,x,rtol,maxiter,restart,iterations,relative_residual,ierr,pc,exchange)
     type(base_inverse_t),intent(inout)::pc
+    type(composite_exchange_t),optional,intent(in)::exchange
     type(composite_mesh_t),intent(in)::mesh
     real(dp),intent(in)::rhs(:),rtol
     real(dp),intent(inout)::x(:)
@@ -412,14 +618,19 @@ contains
     logical::happy
     ierr=1;iterations=0;relative_residual=huge(1d0)
     n=mesh%n;m=min(restart,maxiter)
-    if(n<=0.or.size(rhs)/=n.or.size(x)/=n.or.m<1.or.rtol<=0d0.or.rtol>=1d0)return
-    if(.not.all(ieee_is_finite(rhs)).or..not.all(ieee_is_finite(x)))return
-    if(.not.ieee_is_finite(rtol))return
+    if(.not.collective_valid(exchange,n>=0.and.size(rhs)==n.and.size(x)==n.and.m>=1.and. &
+         rtol>0d0.and.rtol<1d0.and.ieee_is_finite(rtol).and. &
+         all(ieee_is_finite(rhs)).and.all(ieee_is_finite(x))))return
+    ! The existing base FFT assumes complete local coverage of its cube.
+    if(present(exchange).and.pc%enabled)then
+       ierr=5;return
+    endif
     allocate(v(n,m+1),h(m+1,m),cs(m),sn(m),g(m+1),y(m),b(n),r(n),w(n),diagonal(n))
-    volume_sum=sum(mesh%volume)
+    volume_sum=composite_global_sum(exchange,sum(mesh%volume))
+    if(volume_sum<=0d0.or..not.ieee_is_finite(volume_sum))return
     b=-rhs;bnorm=weighted_norm(b)
     if(.not.ieee_is_finite(bnorm))return
-    mean_rhs=sum(b*mesh%volume)/volume_sum
+    mean_rhs=composite_global_sum(exchange,sum(b*mesh%volume))/volume_sum
     if(abs(mean_rhs)*sqrt(volume_sum)>1d-12*bnorm)then
        ierr=4;return ! Incompatible periodic source must be fixed by caller.
     endif
@@ -431,10 +642,11 @@ contains
     do f=1,mesh%nface
        l=mesh%left(f);rr=mesh%right(f)
        entry=mesh%area(f)/mesh%distance(f)
-       diagonal(l)=diagonal(l)+entry;diagonal(rr)=diagonal(rr)+entry
+       if(l<=n)diagonal(l)=diagonal(l)+entry
+       if(rr<=n)diagonal(rr)=diagonal(rr)+entry
     enddo
     diagonal=diagonal/mesh%volume
-    if(any(diagonal<=0d0).or..not.all(ieee_is_finite(diagonal)))return
+    if(.not.collective_valid(exchange,all(diagonal>0d0).and.all(ieee_is_finite(diagonal))))return
     if(pc%enabled)then
 #ifdef QH_BASE_FFT
        call init_base_inverse(mesh,pc,status)
@@ -446,7 +658,7 @@ contains
 #endif
     endif
     call project(x)
-    call composite_apply(mesh,x,w,status)
+    call composite_apply(mesh,x,w,status,exchange)
     if(status/=0)return
     r=b+w
     do
@@ -467,13 +679,13 @@ contains
           ! Reuse the residual vector after seeding the Arnoldi basis.
           call precondition(v(:,j),r,status)
           if(status/=0)return
-          call composite_apply(mesh,r,w,status)
+          call composite_apply(mesh,r,w,status,exchange)
           if(status/=0)return
           w=-w;call project(w)
           ! Two modified Gram-Schmidt passes control loss of orthogonality.
           do pass=1,2
              do i=1,j
-                entry=sum(mesh%volume*v(:,i)*w)
+                entry=composite_global_sum(exchange,sum(mesh%volume*v(:,i)*w))
                 h(i,j)=h(i,j)+entry;w=w-entry*v(:,i)
              enddo
           enddo
@@ -506,8 +718,8 @@ contains
        call precondition(w,r,status)
        if(status/=0)return
        x=x+r;call project(x)
-       if(.not.all(ieee_is_finite(x)))return
-       call composite_apply(mesh,x,w,status)
+       if(.not.collective_valid(exchange,all(ieee_is_finite(x))))return
+       call composite_apply(mesh,x,w,status,exchange)
        if(status/=0)return
        r=b+w
     enddo
@@ -531,11 +743,11 @@ contains
     end subroutine
     subroutine project(q)
       real(dp),intent(inout)::q(:)
-      q=q-sum(q*mesh%volume)/volume_sum
+      q=q-composite_global_sum(exchange,sum(q*mesh%volume))/volume_sum
     end subroutine
     real(dp) function weighted_norm(q) result(norm)
       real(dp),intent(in)::q(:)
-      norm=sqrt(sum(mesh%volume*q*q))
+      norm=sqrt(composite_global_sum(exchange,sum(mesh%volume*q*q)))
     end function
   end subroutine solve_gmres
 

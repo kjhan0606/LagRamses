@@ -747,7 +747,7 @@ dust_mass_smoke: dust_multifluid.o dust_iron_material.o dust_pah_atomization.o d
 	  dust_pah_live_model.o dust_pah_mixed.o snrt_dust_material.o -lstdc++ -o $@
 cosmic_ray_smoke: cosmic_ray_physics.o ../patch/lagRamses/cosmic_ray_smoke.f90
 	$(F90) -fpp -I. ../patch/lagRamses/cosmic_ray_smoke.f90 cosmic_ray_physics.o -o $@
-qumond_composite.o: amr_commons.kjhan.o amr_index.o
+qumond_composite.o: amr_commons.kjhan.o amr_index.o mpi_mod.o
 qumond_composite_clouds.o: qumond_composite.o amr_index.o
 qumond_composite_particles.o: qumond_composite.o qumond_composite_clouds.o poisson_commons.o pm_commons.o amr_index.o
 qumond_composite_sinks.o: qumond_composite.o qumond_composite_clouds.o pm_commons.o hydro_commons.o
