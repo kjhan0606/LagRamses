@@ -17,6 +17,14 @@ revision=$1
 mode=$2
 phase=${3:-compare}
 checkpoint_job=${4:-}
+continuation=${5:-standard}
+case "$continuation" in
+    standard) timestep=0.01; steps=1 ;;
+    matched_full) timestep=0.085; steps=1 ;;
+    matched_half) timestep=0.0425; steps=2 ;;
+    *) exit 2 ;;
+esac
+if [[ "$continuation" != standard ]]; then test "$phase" = resume; fi
 cmp "$0" <(git -C "$repo" show "$revision:provenance/tools/qumond_g434_sources.sbatch")
 free=$(df -B1 --output=avail "$base" | tail -1)
 python=/home/kjhan/miniconda3/bin/python
@@ -92,7 +100,7 @@ if [[ "$phase" == resume ]]; then
     mkdir output_00001
     for file in COMPLETE data_00001.h5; do ln -s "$prior/output_00001/$file" "output_00001/$file"; done
     sha256sum "$prior/artifacts.sha256" "$prior/checkpoint.sha256" >> parents.sha256
-    max_step=2
+    max_step=$((1+steps))
 fi
 sed -e "s/^ nstepmax=1$/ nstepmax=$max_step/" -e "s/^ foutput=1000000000$/ foutput=$period/" \
     "$stage/effective.nml" > effective.nml
@@ -122,6 +130,7 @@ fi
 printf 'requested_nodes=%s ranks_per_node=%s\n' "$nodes" "$ranks_per_node" > layout.txt
 printf 'Group 434 QUMOND %s with 16 CPU ranks. Effective namelist %s/effective.nml. noutput=1, aout=1.1, tout=1e100 and fbackup=1e9. nstepmax=%s, foutput=%s. Checkpoint mode writes one HDF5 at step 1, a=0.010002228. Other modes write zero dumps. No backups. File budget %s bytes, available bytes %s.\n' \
     "$phase" "$run_dir" "$max_step" "$period" "$budget" "$free" > output_policy.txt
+printf 'Requested steps %s, synchronized timestep cap %s.\n' "$steps" "$timestep" >> output_policy.txt
 cat output_policy.txt
 sha256sum job.sbatch revision.txt effective.nml parents.sha256 output_policy.txt layout.txt ramses_final3d > inputs.sha256
 module purge
@@ -134,7 +143,7 @@ while IFS= read -r key; do unset "$key"; done < <(compgen -e RAR_ || true)
 export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
 export RAR_QUMOND_STELLAR_PIC=1 RAR_QUMOND_STELLAR_SOURCES=1 RAR_NATIVE_PARTICLE_ROLE=baryon
 export RAR_QUMOND_SINK_SOURCES=1 RAR_QUMOND_FRESH_SINK=1 RAR_GLOBAL_INVENTORY=1
-export RAR_QUMOND_FFT_PRECOND=1 RAR_QUMOND_EVOLVE_DT=0.01 RAR_COOLING_FRW_INTEGRAL=1
+export RAR_QUMOND_FFT_PRECOND=1 RAR_QUMOND_EVOLVE_DT="$timestep" RAR_COOLING_FRW_INTEGRAL=1
 export RAR_NATIVE_PARTICLE_CLOUD_WIDTH=0.000244140625 RAR_NATIVE_SINK_CLOUD_WIDTH=0.000244140625
 export PHASE0_STELLAR_ENRICHMENT=1 PHASE0_YIELD_TABLE="$run_dir/ssp/phase0_yields.dat"
 export PHASE0_SNIA_RUNTIME_CONTRACT="$run_dir/ssp/snia_effective_ssp_runtime.nml"
@@ -155,6 +164,10 @@ else
     test "$(find . -maxdepth 1 -type d -name 'output_*' -printf '%f\n')" = output_00001
     test -f output_00001/COMPLETE
     test -s output_00001/data_00001.h5
+    if [[ "$phase" == resume ]]; then
+        test -L output_00001/data_00001.h5
+        test "$(readlink output_00001/data_00001.h5)" = "$prior/output_00001/data_00001.h5"
+    fi
 fi
 test "$(du -sb "$run_dir" | cut -f1)" -lt "$budget"
 for f in rank_*.log; do
@@ -162,7 +175,7 @@ for f in rank_*.log; do
 done
 if [[ "$phase" == resume ]]; then
     "$python" -B provenance/tools/qumond_g434_sources.py audit rank_0.log \
-        --resume-from "$prior/summary.json" > summary.json
+        --resume-from "$prior/summary.json" --expected-steps "$steps" --timestep "$timestep" > summary.json
 else
     "$python" -B provenance/tools/qumond_g434_sources.py audit rank_0.log > summary.json
 fi

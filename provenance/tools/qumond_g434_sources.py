@@ -113,7 +113,7 @@ def stage(qumond, lcdm, gas_deck, output):
                       "fixed_refinement_mask":True,"steps":1},indent=2))
 
 
-def audit(path, resume_from):
+def audit(path, resume_from, expected_steps=1, timestep=None):
     log = path.read_text()
     if "Run completed" not in log or re.search(r"ERROR:|FATAL:|failed to converge|NaN/Inf detected|did not converge",log,re.I):
         raise ValueError("The coupled Group 434 startup did not complete cleanly")
@@ -125,38 +125,52 @@ def audit(path, resume_from):
         raise ValueError("Missing synchronized QUMOND restart or distributed restore receipt")
     field = records(log,"RAR_QUMOND_PUBLICATION_V1",10)
     end = records(log,"RAR_QUMOND_EVOLVE_END_V1",5)
-    if len(field)!=3 or field[:,2].min()<1_000_000 or end.shape!=(1,5) or field[:,5:7].max()>1e-9:
-        raise ValueError("Incomplete first step or inaccurate gravity fields")
-    if field[:,7].max()>1e-12 or not np.all(field[:,2]==field[0,2]):
+    if len(field)<2*expected_steps+1 or end.shape!=(expected_steps,5):
+        raise ValueError("Missing synchronized steps or gravity fields")
+    if field[:,2].min()<1_000_000 or np.max(abs(field[:,5:7]))>1e-9:
+        raise ValueError("Inaccurate gravity fields")
+    if np.max(abs(field[:,7]))>1e-12 or not np.all(field[:,2]==field[0,2]):
         raise ValueError("Unexpected source integral or change to the fixed initial topology")
     inventory = re.sub(r"RAR_GLOBAL_INVENTORY_V1\s*","RAR_GLOBAL_INVENTORY_V1",log)
     gas = records(inventory,"RAR_GLOBAL_INVENTORY_V1before_native_return",33)
     endpoint = records(inventory,"RAR_GLOBAL_INVENTORY_V1after_native_birth",33)
     for row in (gas,endpoint):
-        if row.shape!=(1,33) or row[0,21]!=field[0,2] or row[0,22]!=0 or np.any(row[0,[23,29,30,31]]):
+        if (row.shape!=(expected_steps,33) or np.any(row[:,21]!=field[0,2])
+                or np.any(row[:,22]!=0) or np.any(row[:,[23,29,30,31]])):
             raise ValueError("Invalid particle census or coverage")
-        if row[0,3]<=0. or not np.isfinite(row).all():
+        if np.any(row[:,3]<=0.) or not np.isfinite(row).all():
             raise ValueError("Invalid final gas inventory")
     heat = records(re.sub(r"RAR_GLOBAL_INVENTORY_V2\s*","RAR_GLOBAL_INVENTORY_V2",log),
                    "RAR_GLOBAL_INVENTORY_V2after_cooling",35)
-    if len(heat)==0:
-        raise ValueError("Missing cooling inventory")
     birth = re.sub(r"RAR_NATIVE_SINK_INVENTORY_V1\s*","RAR_NATIVE_SINK_INVENTORY_V1",log)
     sink = records(birth,"RAR_NATIVE_SINK_INVENTORY_V1after_creation",13)
-    if sink.shape!=(1,13):
+    if sink.shape!=(expected_steps,13):
         raise ValueError("Missing sink source census")
     initial_scale = .01 if reference is None else reference["final_scale_factor"]
     expected_step = 0 if reference is None else 1
-    if end[0,0] != expected_step or not np.all(field[:,0]==expected_step) or gas[0,1]<=initial_scale:
-        raise ValueError("Incorrect synchronized step or expansion epoch")
+    epochs = np.arange(expected_step, expected_step+expected_steps)
+    for ledger in (end, gas, endpoint, sink):
+        np.testing.assert_array_equal(ledger[:,0], epochs)
+    np.testing.assert_array_equal(np.unique(heat[:,0]), epochs)
+    np.testing.assert_array_equal(np.unique(field[:,0]), epochs)
+    if not np.all(np.diff(np.r_[initial_scale, gas[:,1]])>0.):
+        raise ValueError("Non-increasing expansion epoch")
+    np.testing.assert_allclose(gas[:,1], endpoint[:,1], rtol=0., atol=1e-14)
+    np.testing.assert_allclose(end[:,2]-end[:,1], end[:,3], rtol=0., atol=1e-11)
+    np.testing.assert_allclose(end[1:,1], end[:-1,2], rtol=0., atol=1e-11)
+    np.testing.assert_allclose(field[[0,-1],1], [end[0,1],end[-1,2]], rtol=0., atol=1e-11)
+    if timestep is not None:
+        np.testing.assert_allclose(end[:,3], timestep, rtol=0., atol=1e-12)
     if reference is not None:
         if field[0,2] != reference["leaves"] or not np.isclose(field[0,-1],reference["rms_force"][-1],rtol=5e-8,atol=0.):
             raise ValueError("Restored mesh or initial force differs from the checkpoint")
-        if not np.isclose(endpoint[0,3],reference["gas_mass"],rtol=1e-11,atol=0.):
+        if not np.allclose(endpoint[:,3],reference["gas_mass"],rtol=1e-11,atol=0.):
             raise ValueError("Gas mass changed across the fixed-mesh continuation")
-    print(json.dumps(dict(leaves=int(field[0,2]),initial_scale_factor=initial_scale,final_scale_factor=gas[0,1],
-                          completed_steps=len(end),stars=int(endpoint[0,24]),sinks=int(sink[0,2]),
-                          gas_mass=float(endpoint[0,3]),iterations=field[:,3:5].astype(int).tolist(),
+    print(json.dumps(dict(leaves=int(field[0,2]),initial_scale_factor=initial_scale,final_scale_factor=gas[-1,1],
+                          completed_steps=len(end),stars=int(endpoint[-1,24]),sinks=int(sink[-1,2]),
+                          gas_mass=float(endpoint[-1,3]),iterations=field[:,3:5].astype(int).tolist(),
+                          initial_time=float(end[0,1]),final_time=float(end[-1,2]),timesteps=end[:,3].tolist(),
+                          final_gas_momentum=endpoint[-1,4:7].tolist(),final_gas_energy=float(endpoint[-1,7]),
                           relative_residuals=field[:,5:7].tolist(),rms_force=field[:,-1].tolist()),indent=2))
 
 
@@ -169,8 +183,10 @@ if __name__=="__main__":
     audit_parser = mode.add_parser("audit")
     audit_parser.add_argument("log",type=Path)
     audit_parser.add_argument("--resume-from",type=Path)
+    audit_parser.add_argument("--expected-steps",type=int,default=1)
+    audit_parser.add_argument("--timestep",type=float)
     args=parser.parse_args()
     if args.mode=="stage":
         stage(args.qumond,args.lcdm,args.gas_deck,args.output)
     else:
-        audit(args.log,args.resume_from)
+        audit(args.log,args.resume_from,args.expected_steps,args.timestep)
