@@ -326,7 +326,7 @@ def compare_spatial(root, endpoint, *, sources=False):
                 histories=histories, comparisons=comparisons)
 
 
-def compare_wave_controls(root, endpoint):
+def compare_wave_controls(root, endpoint, *, quantum_pressure=False):
     """Compare spatial and solver effects with matched parent clocks."""
     cases = {
         "wave64": (7, 1, "wave64", 2),
@@ -335,14 +335,21 @@ def compare_wave_controls(root, endpoint):
         "hjm_sub64": (7, 2, "hjm_initial64", 1),
         "hjm_sub128": (8, 2, "hjm_sub128", 2),
     }
+    if quantum_pressure:
+        cases["hjm_qp64"] = (7, 1, "hjm_qp64", 2)
     reference_epochs = None
     histories, final_forces, changes = {}, {}, {}
+    hjm_initial_density = None
     for name, (fine_level, children, initial_run, final_id) in cases.items():
         run = root / name
         initial, d0, m0, start = fields(
             root / initial_run / "output_00001/data_00001.h5", name, fine_level=fine_level)
         final, d1, m1, steps = fields(
             run / f"output_{final_id:05d}/data_{final_id:05d}.h5", name, fine_level=fine_level)
+        if quantum_pressure and name == "hjm_sync64":
+            hjm_initial_density = d0
+        if name == "hjm_qp64":
+            np.testing.assert_array_equal(d0, hjm_initial_density)
         np.testing.assert_allclose([initial["aexp"], final["aexp"]],
                                    [float(np.float32(.01)), endpoint], rtol=1.e-11, atol=0)
         if start != 0:
@@ -385,6 +392,9 @@ def compare_wave_controls(root, endpoint):
         "hybrid_schedule64": ("hjm_sub64", "hjm_sync64"),
         "combined_solver128": ("hjm_sub128", "wave128"),
     }
+    if quantum_pressure:
+        pairs["quantum_pressure_only64"] = ("hjm_qp64", "hjm_sync64")
+        pairs["quantum_pressure_vs_wave64"] = ("hjm_qp64", "wave64")
     comparisons = {}
     for label, limit in (("full", None), ("modes_le_8", 8), ("modes_le_16", 16)):
         response, final = changes, final_forces
@@ -421,15 +431,18 @@ if __name__ == "__main__":
     mode.add_argument("--spatial", action="store_true")
     mode.add_argument("--wave-controls", action="store_true")
     parser.add_argument("--sources", action="store_true", help="Decompose the spatial force comparison")
+    parser.add_argument("--quantum-pressure", action="store_true", help="Include a matched QP-on HJM run")
     args = parser.parse_args()
     if args.sources and not args.spatial:
         parser.error("--sources requires --spatial")
+    if args.quantum_pressure and not args.wave_controls:
+        parser.error("--quantum-pressure requires --wave-controls")
     if args.temporal:
         result = compare_temporal(args.root, args.endpoint)
     elif args.spatial:
         result = compare_spatial(args.root, args.endpoint, sources=args.sources)
     elif args.wave_controls:
-        result = compare_wave_controls(args.root, args.endpoint)
+        result = compare_wave_controls(args.root, args.endpoint, quantum_pressure=args.quantum_pressure)
     else:
         result = compare(args.root, args.endpoint, spectral_bands=args.spectral_bands, subcycle=args.subcycle)
     print(json.dumps(result, indent=2, allow_nan=False))
