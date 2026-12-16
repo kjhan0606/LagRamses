@@ -1,0 +1,2 @@
+Group 480 L11 z49 DMO short evolution. IC L11 AMR cap L17 nstepmax=64 noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1000000000. No scheduled dumps or backups, expected 0 bytes. free_bytes=189540916527104
+/gpfs/kjhan/RAR_QUMOND/runs/g480_growth_1760858/effective.nml
