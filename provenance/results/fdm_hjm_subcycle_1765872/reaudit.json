@@ -1,0 +1,74 @@
+{
+  "clock": {
+    "completed_coarse_steps": 4,
+    "levels": {
+      "6": {
+        "representation": "hjm",
+        "calls": 4,
+        "fdm_elapsed": 0.22172869671305032,
+        "gas_elapsed": 0.22172869671305032,
+        "zero_fdm_calls": 0,
+        "changed_after_selection": 0,
+        "maximum_fractional_difference": 0.0
+      },
+      "7": {
+        "representation": "wave",
+        "calls": 8,
+        "fdm_elapsed": 0.22172869671305032,
+        "gas_elapsed": 0.22172869671305032,
+        "zero_fdm_calls": 0,
+        "changed_after_selection": 0,
+        "maximum_fractional_difference": 0.0
+      }
+    },
+    "matched": true,
+    "mismatch_count": 0,
+    "first_mismatch": null
+  },
+  "per_parent_step": [
+    {
+      "step": 0,
+      "committed_interval": 0.055562297367072494,
+      "child_total": 0.055562297367072494,
+      "registered": -7.728004059482314e-09,
+      "requested": -7.728004059482322e-09,
+      "applied": -7.728004059482322e-09,
+      "closure": -2.246040388247774e-12,
+      "closure_over_unsigned": -5.366247549761538e-05,
+      "residual_error_bound": 5.5883578945128585e-12
+    },
+    {
+      "step": 1,
+      "committed_interval": 0.05547540921855998,
+      "child_total": 0.05547540921855998,
+      "registered": -5.127757415534914e-08,
+      "requested": -5.1277574155349185e-08,
+      "applied": -5.1277574155349185e-08,
+      "closure": -1.1806035658788148e-12,
+      "closure_over_unsigned": -1.8459589071111376e-05,
+      "residual_error_bound": 2.3363193294935386e-12
+    },
+    {
+      "step": 2,
+      "committed_interval": 0.05538873580668292,
+      "child_total": 0.05538873580668292,
+      "registered": -9.395797148423501e-08,
+      "requested": -9.395797148423492e-08,
+      "applied": -9.395797148423492e-08,
+      "closure": 6.90195400298408e-17,
+      "closure_over_unsigned": 6.878330835022267e-10,
+      "residual_error_bound": 4.853008952431646e-16
+    },
+    {
+      "step": 3,
+      "committed_interval": 0.05530225432073493,
+      "child_total": 0.05530225432073493,
+      "registered": -1.3519103678718094e-07,
+      "requested": -1.3519103678718102e-07,
+      "applied": -1.3519103678718102e-07,
+      "closure": 5.842655922636832e-17,
+      "closure_over_unsigned": 4.1779237140876517e-10,
+      "residual_error_bound": 6.416810080119303e-16
+    }
+  ]
+}
