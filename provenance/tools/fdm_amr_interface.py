@@ -28,7 +28,7 @@ def fields(path, case):
         if (first, last, boundary, header["boxlen"]) != (7 if case == "uniform" else 6, 7, 0, 1.0):
             raise ValueError(f"{case} does not use the registered periodic 64–128 mesh")
         wave = fdm_layout(path, snapshot)
-        if wave["first_wave_level"] != (7 if case == "hjm_wave" else 0) or "particles" in snapshot:
+        if wave["first_wave_level"] != (7 if case.startswith("hjm_") else 0) or "particles" in snapshot:
             raise ValueError(f"{case} does not use the registered pure FDM representation")
         grid = np.stack([leaf_grid(snapshot, np.zeros(3, dtype=int), LEVEL, N, wave=layout) * N**3
                          for layout in (None, wave)])
@@ -82,9 +82,10 @@ def compare_regions(other, reference, masks):
     return summaries
 
 
-def compare(root, endpoint, *, spectral_bands=False):
+def compare(root, endpoint, *, spectral_bands=False, subcycle=False):
+    cases = (*CASES, 'hjm_subcycle') if subcycle else CASES
     raw = {case: [fields(root / case / f"output_{i:05d}/data_{i:05d}.h5", case)
-                  for i in (1, 2)] for case in CASES}
+                  for i in (1, 2)] for case in cases}
     initial_a = float(np.float32(.01))
     refined = raw["all_wave"][0][2]
     masks = regions(refined)
@@ -106,8 +107,11 @@ def compare(root, endpoint, *, spectral_bands=False):
         clocks = audit((root / case / "run.log").read_text().splitlines(), first, steps)
         if not clocks["matched"] or set(clocks["levels"]) != set(range(first, LEVEL+1)):
             raise ValueError(f"{case} has unmatched time integration")
-        if clocks["levels"][first]["representation"] != ("hjm" if case == "hjm_wave" else "wave"):
+        if clocks["levels"][first]["representation"] != ("hjm" if case.startswith("hjm_") else "wave"):
             raise ValueError(f"{case} did not exercise its expected FDM representation")
+        calls = clocks["levels"][LEVEL]["calls"]
+        if calls != steps * (2 if case == "hjm_subcycle" else 1):
+            raise ValueError(f"{case} has incorrect fine-step count")
         source_mass = np.array([initial[1].mean(axis=(1, 2, 3)), density.mean(axis=(1, 2, 3))])
         fraction = header["omega_b"] / header["omega_m"]
         np.testing.assert_allclose(source_mass[0], [fraction, 1-fraction], rtol=1e-7, atol=0)
@@ -122,14 +126,16 @@ def compare(root, endpoint, *, spectral_bands=False):
         force_change[case] = poisson_force(density.sum(axis=0), header) - force_initial[case]
 
     pairs = (("hjm_wave", "all_wave"), ("all_wave", "uniform"), ("hjm_wave", "uniform"))
+    if subcycle:
+        pairs += (("hjm_subcycle", "hjm_wave"), ("hjm_subcycle", "uniform"))
     for other, reference in pairs:
         report["force_change_comparison"][f"{other}_versus_{reference}"] = compare_regions(
             force_change[other], force_change[reference], masks)
     if spectral_bands:
         report["spectral_bands"] = {}
         for limit in (8, 16):
-            initial = {case: lowpass_force(force_initial[case], limit) for case in CASES}
-            change = {case: lowpass_force(force_change[case], limit) for case in CASES}
+            initial = {case: lowpass_force(force_initial[case], limit) for case in cases}
+            change = {case: lowpass_force(force_change[case], limit) for case in cases}
             report["spectral_bands"][limit] = {
                 f"{other}_versus_{ref}": {
                     "initial_force": compare_regions(initial[other], initial[ref], masks),
@@ -144,6 +150,7 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path)
     parser.add_argument("endpoint", type=float)
     parser.add_argument("--spectral-bands", action="store_true")
+    parser.add_argument("--subcycle", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(compare(args.root, args.endpoint, spectral_bands=args.spectral_bands),
+    print(json.dumps(compare(args.root, args.endpoint, spectral_bands=args.spectral_bands, subcycle=args.subcycle),
                      indent=2, allow_nan=False))
