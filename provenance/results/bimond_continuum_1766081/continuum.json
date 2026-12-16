@@ -1,0 +1,86 @@
+{
+  "a0": 0.25,
+  "results": [
+    {
+      "n": 16,
+      "iterations": 26,
+      "residual": 9.042006505612131e-10,
+      "sum": {
+        "relative_l2": 0.01216237305128735,
+        "peak_error_over_peak_signal": 0.012162373051288934
+      },
+      "difference": {
+        "relative_l2": 0.05841640354438428,
+        "peak_error_over_peak_signal": 0.08871605633585411
+      },
+      "ordinary": {
+        "relative_l2": 0.055460871078492555,
+        "peak_error_over_peak_signal": 0.08225599545791341
+      },
+      "twin": {
+        "relative_l2": 0.055460871078492555,
+        "peak_error_over_peak_signal": 0.08225599545791387
+      }
+    },
+    {
+      "n": 32,
+      "iterations": 36,
+      "residual": 8.000920652763429e-10,
+      "sum": {
+        "relative_l2": 0.0031694877448375236,
+        "peak_error_over_peak_signal": 0.0031694877448398503
+      },
+      "difference": {
+        "relative_l2": 0.018499196464270673,
+        "peak_error_over_peak_signal": 0.04604523111686779
+      },
+      "ordinary": {
+        "relative_l2": 0.017549182938216668,
+        "peak_error_over_peak_signal": 0.04198469888190924
+      },
+      "twin": {
+        "relative_l2": 0.0175491829382167,
+        "peak_error_over_peak_signal": 0.0419846988819073
+      }
+    },
+    {
+      "n": 64,
+      "iterations": 46,
+      "residual": 9.992987954908926e-10,
+      "sum": {
+        "relative_l2": 0.0008004821933301154,
+        "peak_error_over_peak_signal": 0.0008004821933318188
+      },
+      "difference": {
+        "relative_l2": 0.005501196481891594,
+        "peak_error_over_peak_signal": 0.025359329617427068
+      },
+      "ordinary": {
+        "relative_l2": 0.005216240173853632,
+        "peak_error_over_peak_signal": 0.02298949316569079
+      },
+      "twin": {
+        "relative_l2": 0.005216240173853629,
+        "peak_error_over_peak_signal": 0.022989493165690333
+      }
+    }
+  ],
+  "observed_l2_orders": {
+    "sum": [
+      1.9401031517045055,
+      1.9853084741087472
+    ],
+    "difference": [
+      1.6589109333132315,
+      1.7496452702236465
+    ],
+    "ordinary": [
+      1.6600664132566094,
+      1.750321659616341
+    ],
+    "twin": [
+      1.6600664132566068,
+      1.750321659616344
+    ]
+  }
+}
