@@ -10,6 +10,10 @@ program check_prolongation
   real(qp)::exact_child_kinetic,exact_child_thermal
   character(40)::mode
   call get_command_argument(1,mode)
+  if(trim(mode)=='--verify-entropy-bound')then
+     call check_entropy_bound()
+     stop
+  endif
   if(trim(mode)=='--reject-thermal-parent')then
      call reject_parent_from_worker()
      error stop 'invalid parent was accepted'
@@ -104,6 +108,45 @@ program check_prolongation
        4.1378253566591302d-6,'rank2-vector14')
   write(*,*)'GRACKLE_THERMAL_RUNTIME_PARENT_FALLBACK_PASS count=4'
 contains
+  subroutine check_entropy_bound()
+    real(dp)::stencil(nvector,0:twondim,nvar),children(nvector,twotondim,nvar)
+    real(dp)::bound,s_min,before,mean_error
+    integer::j
+    ! Seven-cell level-7 donor at (85,111,71) in the step-89 CAMB checkpoint.
+    ! All eight unlimited children have positive thermal energy.
+    stencil=0d0
+    stencil(1,0,1:5)=[.155647470d0,1.23242953d-5,1.36341957d-6,-4.04972695d-5,5.81894303d-9]
+    stencil(1,1,1:5)=[.156375967d0,1.41344480d-5,2.07217471d-6,-4.09252005d-5,6.05854020d-9]
+    stencil(1,2,1:5)=[.154580766d0,1.15477751d-5,-4.98073121d-7,-4.37959410d-5,6.70297918d-9]
+    stencil(1,3,1:5)=[.159320997d0,1.39880474d-5,-1.80622814d-6,-4.46203687d-5,6.93357768d-9]
+    stencil(1,4,1:5)=[.161286667d0,1.25761404d-5,7.88370129d-6,-3.96322827d-5,5.61401275d-9]
+    stencil(1,5,1:5)=[.161711893d0,1.37979351d-5,1.15023436d-6,-3.80411854d-5,5.11653429d-9]
+    stencil(1,6,1:5)=[.175295486d0,1.11474789d-5,4.74762003d-6,-5.38108407d-5,8.76286272d-9]
+    stencil(1,:,6)=0.76d0*stencil(1,:,1)
+    interpol_var=0;interpol_type=1
+    cooling=.true.;cooling_method='original';gamma=5d0/3d0
+    hydro_entropy_limit=.false.
+    bound=minval([(entropy_indicator(stencil(1,j,1:5)),j=0,twondim)])
+    call interpol_hydro(stencil,children,1)
+    before=minval([(entropy_indicator(children(1,j,1:5)),j=1,twotondim)])
+    if(before<=0d0.or.before>=1d-3*bound)error stop 'positive-only control did not expose entropy loss'
+
+    hydro_entropy_limit=.true.
+    call interpol_hydro(stencil,children,1)
+    s_min=minval([(entropy_indicator(children(1,j,1:5)),j=1,twotondim)])
+    if(s_min<(1d0-1d-10)*bound)error stop 'AMR child below the stencil entropy bound'
+    mean_error=maxval(abs(sum(children(1,:,:),dim=1)/real(twotondim,dp)-stencil(1,0,:))/ &
+         max(abs(stencil(1,0,:)),1d-20))
+    if(mean_error>1d-13)error stop 'entropy-limited AMR did not conserve the parent averages'
+    if(all(children(1,:,1)==stencil(1,0,1)))error stop 'fixture lost all density substructure'
+    write(*,*)'AMR_ENTROPY_PROLONGATION_PASS before/after/minimum, relative budget error=',before,s_min,bound,mean_error
+  end subroutine check_entropy_bound
+
+  real(dp) function entropy_indicator(state)
+    real(dp),intent(in)::state(5)
+    entropy_indicator=(state(5)-.5d0*sum(state(2:4)**2)/state(1))/state(1)**gamma
+  end function entropy_indicator
+
   subroutine reject_parent_from_worker()
     use omp_lib, only: omp_get_thread_num,omp_get_num_threads
     real(dp)::stencil(nvector,0:twondim,nvar),children(nvector,twotondim,nvar)

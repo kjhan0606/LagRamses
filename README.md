@@ -134,17 +134,31 @@ from the advanced editor and are recorded in the generated namelist comment.
 
 For periodic 3-D gas runs, `hydro_entropy_limit=.true.` in
 `&HYDRO_PARAMS` enables the conservative Euler entropy limiter. Both namelist
-generators accept `--hydro-entropy-limit` and set `gpu_hydro=.false.`.
-The option defaults to off. It requires `SOLVER=hydro`, `NENER=0`,
-`scheme='muscl'`, `beta_fix=0` and `eeos_poly_coeff=0`, with isothermal
-gas, SGS and relative dust dynamics off. Other GPU solvers remain selectable.
+generators accept `--hydro-entropy-limit` and select CPU hydro and conserved
+AMR interpolation (`gpu_hydro=.false.`, `interpol_var=0`). The option
+defaults to off. It requires `SOLVER=hydro`, `NENER=0`, `scheme='muscl'`,
+`beta_fix=0` and `eeos_poly_coeff=0`, with isothermal gas, SGS and relative
+dust dynamics off. Other GPU solvers remain selectable.
 
 The limiter checks thermal energy and a local entropy bound after the face
 update. It applies a shared MUSCL/LLF flux blend to mass, momentum, total
-energy and advected fields, including fine-to-coarse reflux. Gravity,
-cooling, feedback and radiation-matter exchange still act after the
-Euler check. If the flux trials cannot admit the state, the run stops with
-the coarse step and level in the error message.
+energy and advected fields, including fine-to-coarse reflux. AMR
+prolongation applies the same entropy bound from the parent and six donors.
+It contracts all child deviations by one factor when needed, preserving
+the parent volume averages. Gravity, cooling, feedback and radiation-matter
+exchange still act after the Euler check. If the flux trials cannot admit
+the state, the run stops with the coarse step and level in the error message.
+
+A seven-cell stencil from the step-89 CAMB checkpoint reproduced an
+entropy loss despite positive thermal energy. The Intel regression gave a
+minimum child entropy indicator of 1.95e-5 times the stencil minimum
+before limiting and matched that minimum within 2e-12 relative afterward.
+The checkpoint already contains low-entropy gas from the earlier
+unlimited evolution. First-light qualification therefore needs a replay
+from the original thermal initial conditions.
+The two-level M5/dust/CHIMES restart reached coarse step 5 and closed
+six stellar emission, absorption and dust-heating intervals. Its maximum
+photon residual relative to injection was 2.23e-14.
 
 The Intel MPI CPU build passed a three-step 128-cubed M5/dust/CHIMES
 restart across the sub-kelvin receiver failure (Grammar job 1744546).

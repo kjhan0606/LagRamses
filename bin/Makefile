@@ -475,6 +475,8 @@ ifeq ($(SOLVER),mhd)
              mhd_courant_fine.o mhd_godunov_fine.o mhd_uplmde.o mhd_umuscl.o \
              mhd_interpol_hydro.o mhd_godunov_utils.o condinit.o hydro_flag.kjhan.o \
              mhd_hydro_boundary.o boundana.o read_hydro_params.o synchro_hydro_fine.kjhan.o
+else
+  interpol_hydro.kjhan.o: godunov_fine.kjhan.o
 endif
 # All objects
 AMRLIB = $(AMROBJ) $(HYDROOBJ) $(PMOBJ) $(POISSONOBJ) $(SIDM_OBJ) $(ADM_OBJ) $(PBH_OBJ) $(FDM_OBJ)

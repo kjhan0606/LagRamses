@@ -400,6 +400,9 @@ end subroutine upl
 !###########################################################
 !###########################################################
 subroutine interpol_hydro(u1,u2,nn)
+#ifndef SOLVERmhd
+  use hydro_entropy_limiter, only: old_entropy_bound,entropy_admitted
+#endif
 #ifdef STELLAR_RADIOACTIVE
   use stellar_radioactive_runtime, only: radioactive_limit_children
 #endif
@@ -426,7 +429,8 @@ subroutine interpol_hydro(u1,u2,nn)
   real(dp)::theta,theta_lo,theta_hi,theta_mid
   real(dp)::energy_scale,parent_thermal,thermal_reserve
   real(dp),dimension(1:nvar)::trial_child
-  integer::positivity_iter
+  integer::positivity_iter,jneighbor
+  real(dp)::entropy_floor,neighbor_entropy
   logical::children_valid,original_cooling_limit
 #ifdef GRACKLE_CLOSURE_TRACE
   logical,save::closure_reported=.false.
@@ -520,14 +524,25 @@ subroutine interpol_hydro(u1,u2,nn)
   ! Restrict the gas-energy check to Euler hydro without extra energies.
 #ifndef SOLVERmhd
   original_cooling_limit=cooling.and.cooling_method=='original'
-  if((original_cooling_limit.or.cooling_method=='grackle_neq').and.interpol_var==0.and.nener==0)then
+  if((hydro_entropy_limit.or.original_cooling_limit.or.cooling_method=='grackle_neq').and. &
+       interpol_var==0.and.nener==0)then
      do i=1,nn
+        entropy_floor=0d0
+        if(hydro_entropy_limit)then
+           ! Apply the face update's entropy bound to the parent and its six
+           ! donors. One contraction for all children retains every mean.
+           entropy_floor=old_entropy_bound(u1(i,0,1:5))
+           do jneighbor=1,twondim
+              neighbor_entropy=old_entropy_bound(u1(i,jneighbor,1:5))
+              if(neighbor_entropy>0d0)entropy_floor=min(entropy_floor,neighbor_entropy)
+           enddo
+        endif
         children_valid=.true.
         do ind=1,twotondim
-           if(.not.thermal_admissible(u2(i,ind,:)))children_valid=.false.
+           if(.not.thermal_admissible(u2(i,ind,:),entropy_floor))children_valid=.false.
         enddo
         if(children_valid)cycle
-        if(.not.thermal_admissible(u1(i,0,:)))then
+        if(.not.thermal_admissible(u1(i,0,:),entropy_floor))then
            call reject_thermal_parent(i)
         endif
         theta_lo=0d0;theta_hi=1d0
@@ -536,7 +551,7 @@ subroutine interpol_hydro(u1,u2,nn)
            children_valid=.true.
            do ind=1,twotondim
               trial_child=u1(i,0,:)+theta_mid*(u2(i,ind,:)-u1(i,0,:))
-              if(.not.thermal_admissible(trial_child))children_valid=.false.
+              if(.not.thermal_admissible(trial_child,entropy_floor))children_valid=.false.
            enddo
            if(children_valid)then
               theta_lo=theta_mid
@@ -557,12 +572,12 @@ subroutine interpol_hydro(u1,u2,nn)
         do ind=1,twotondim
            u2(i,ind,:)=u1(i,0,:)+theta*(u2(i,ind,:)-u1(i,0,:))
         enddo
-        if(original_cooling_limit)then
-           ! Near E=K the last rounding can move a contracted child
-           ! onto the pressure boundary. The constant reconstruction
-           ! retains the admissible parent and all of its conserved sums.
+        if(original_cooling_limit.or.hydro_entropy_limit)then
+           ! Rounding can move a contracted child outside its thermal or
+           ! entropy bound. Constant reconstruction retains the admissible
+           ! parent and all of its conserved sums.
            do ind=1,twotondim
-              if(thermal_admissible(u2(i,ind,:)))cycle
+              if(thermal_admissible(u2(i,ind,:),entropy_floor))cycle
               do j=1,twotondim
                  u2(i,j,:)=u1(i,0,:)
               enddo
@@ -706,7 +721,7 @@ contains
     ! other threads/ranks are still evolving. Fail the process without MPI;
     ! the Slurm launcher uses --kill-on-bad-exit for the remaining ranks.
 !$omp critical(grackle_thermal_parent_failure)
-    if(original_cooling_limit)then
+    if(original_cooling_limit.or.hydro_entropy_limit)then
        write(error_unit,*)'ERROR: conservative AMR parent is thermally inadmissible'
        write(error_unit,*)'AMR_THERMAL_PARENT rank/step/vector:',myid,nstep_coarse,vector_index
     else
@@ -736,14 +751,19 @@ contains
 !$omp end critical(grackle_thermal_parent_failure)
   end subroutine reject_thermal_parent
 
-  pure logical function thermal_admissible(state)
+  pure logical function thermal_admissible(state,entropy_floor)
     use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
-    real(dp),intent(in)::state(nvar)
+    real(dp),intent(in)::state(nvar),entropy_floor
     real(dp)::thermal,kinetic,roundoff_margin
     real(thermal_qp)::kinetic_q,thermal_q
     thermal_admissible=.false.
     if(.not.all(ieee_is_finite(state)))return
     if(state(1)<smallr)return
+#ifndef SOLVERmhd
+    if(hydro_entropy_limit)then
+       if(.not.entropy_admitted(state(1:5),entropy_floor))return
+    endif
+#endif
     kinetic=0.5d0*sum(state(2:ndim+1)**2)/state(1)
     thermal=state(ndim+2)-kinetic
     ! An 8-ULP reserve is the fast path. Near cancellation, evaluate the sign

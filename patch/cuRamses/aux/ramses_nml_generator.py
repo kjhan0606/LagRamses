@@ -245,7 +245,7 @@ PARAMS = [
     ParamDef('difmag',    'real', 0.0,     'HYDRO_PARAMS', S_HYDRO, 'Magnetic diffusivity',
              visible_when='hydro==True'),
     ParamDef('hydro_entropy_limit','bool',False,'HYDRO_PARAMS', S_HYDRO,
-             'Conservative entropy limiter for periodic 3-D CPU MUSCL gas'),
+             'Conservative face and AMR entropy limiter for periodic 3-D CPU MUSCL gas'),
     ParamDef('pressure_fix','bool',False,  'HYDRO_PARAMS', S_HYDRO, 'Pressure fix for low-p regions',
              visible_when='hydro==True'),
     ParamDef('beta_fix',  'real', 0.0,     'HYDRO_PARAMS', S_HYDRO, 'Beta for pressure fix',
@@ -759,6 +759,7 @@ def apply_simple_physics_options(values, *, dmo=False, hydro=False,
             raise ValueError("--hydro-entropy-limit requires a hydro run.")
         set_value('hydro_entropy_limit', True)
         set_value('gpu_hydro', False)
+        set_value('interpol_var', 0)
 
     if dmo:
         for name, value in (
@@ -879,10 +880,10 @@ def validate_params(values):
         incompatible = ('gpu_hydro', 'mhd_enabled', 'isothermal', 'dust_relative_motion', 'use_sgs')
         if (not values.get('hydro') or scheme != 'muscl'
                 or any(values.get(key) for key in incompatible)
-                or not all(is_zero(key) for key in ('nboundary', 'beta_fix', 'eeos_poly_coeff'))):
+                or not all(is_zero(key) for key in ('nboundary', 'beta_fix', 'eeos_poly_coeff', 'interpol_var'))):
             msgs.append(ValidationMsg('ERROR',
                 'hydro_entropy_limit needs periodic CPU MUSCL hydro with MHD, isothermal, '
-                'relative dust and SGS off, and beta_fix=eeos_poly_coeff=0. Use NDIM=3, NENER=0.'))
+                'relative dust and SGS off, and interpol_var=beta_fix=eeos_poly_coeff=0. Use NDIM=3, NENER=0.'))
     delayed_model = str(values.get('delayed_cooling_model','first_event_fixed')).strip("'\"").lower()
     if delayed_model not in ('first_event_fixed','legacy_accumulating'):
         msgs.append(ValidationMsg('ERROR',

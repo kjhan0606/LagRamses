@@ -275,14 +275,14 @@ subroutine read_hydro_params(nml_ok)
      if(myid==1)write(*,*)'ERROR: hydro_entropy_limit requires SOLVER=hydro'
      nml_ok=.false.
 #else
-     if(ndim/=3.or.nener/=0.or.nboundary/=0.or.scheme/='muscl'.or. &
+     if(ndim/=3.or.nener/=0.or.nboundary/=0.or.scheme/='muscl'.or.interpol_var/=0.or. &
           gpu_hydro.or.isothermal.or.dust_relative_motion.or.use_sgs.or. &
           beta_fix/=0._dp.or.eeos_poly_coeff/=0._dp)then
         if(myid==1)write(*,*)'ERROR: hydro_entropy_limit needs periodic 3-D CPU MUSCL gas, NENER=0, '// &
-             'isothermal/relative dust/SGS off and beta_fix=eeos_poly_coeff=0'
+             'isothermal/relative dust/SGS off and interpol_var=beta_fix=eeos_poly_coeff=0'
         nml_ok=.false.
      else
-        if(myid==1)write(*,*)' Hydro entropy limiter: conservative MUSCL/LLF face correction'
+        if(myid==1)write(*,*)' Hydro entropy limiter: conservative MUSCL/LLF face correction and AMR prolongation'
      endif
 #endif
   endif
