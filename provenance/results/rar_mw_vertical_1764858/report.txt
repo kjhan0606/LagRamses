@@ -1,0 +1,33 @@
+Mixed solenoidal and gradient errors [np.float64(0.00025121480987166933), np.float64(6.280465325048112e-05), np.float64(1.5701260332345868e-05)]
+Analytic vector tests at all selected points 2 256 {'sphere': np.float64(2.9654415307474025e-06), 'sphere_extra': np.float64(1.025785020403859e-06), 'flat': np.float64(5.975355173393871e-06), 'sheet_extra': np.float64(0.004535905038489897)}
+medium fiducial -0.04356491214158087
+medium star-1_gas-1_length-1 -0.2501970151936648
+medium star-1_gas-1_length+1 0.054086689781914554
+medium star-1_gas+1_length-1 -0.1313955344723834
+medium star-1_gas+1_length+1 0.1753993277512893
+medium star+1_gas-1_length-1 -0.2739807574439288
+medium star+1_gas-1_length+1 0.057948345844461846
+medium star+1_gas+1_length-1 -0.16335009160934866
+medium star+1_gas+1_length+1 0.17137461476179183
+medium low_bulge -0.030985638841978025
+medium high_bulge -0.055401012102386016
+medium lower_scaleheights 0.02692151436433221
+medium higher_scaleheights -0.09725547833478565
+Analytic vector tests at all selected points 2 512 {'sphere': np.float64(6.710995506789981e-07), 'sphere_extra': np.float64(2.396462854652333e-07), 'flat': np.float64(6.662710009377926e-07), 'sheet_extra': np.float64(0.0016483415582855187)}
+fine fiducial -0.0427028397135496
+fine star-1_gas-1_length-1 -0.24962412183075555
+fine star-1_gas-1_length+1 0.054971596966006286
+fine star-1_gas+1_length-1 -0.13059699197460595
+fine star-1_gas+1_length+1 0.176527974976463
+fine star+1_gas-1_length-1 -0.2734011034263777
+fine star+1_gas-1_length+1 0.05887356794821508
+fine star+1_gas+1_length-1 -0.16256196602625939
+fine star+1_gas+1_length+1 0.17252647047543834
+fine low_bulge -0.030081534952203448
+fine high_bulge -0.05457659019305794
+fine lower_scaleheights 0.028023392708620642
+fine higher_scaleheights -0.09652552159868955
+Analytic vector tests at all selected points 2 512 {'sphere': np.float64(6.711375453426973e-07), 'sphere_extra': np.float64(2.3966507374803353e-07), 'flat': np.float64(6.559222864836348e-07), 'sheet_extra': np.float64(0.0016482265264123946)}
+extended fiducial -0.0427028396892255
+Largest medium-to-fine change in D 0.0011518557136465102
+Fiducial extension change in D 2.432409829111748e-11
