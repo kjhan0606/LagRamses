@@ -16,9 +16,9 @@ base=/gpfs/kjhan/RAR_QUMOND
 revision=$1
 script=provenance/tools/rar_hilbert_restore.sbatch
 cmp "$0" <(git -C "$repo" show "$revision:$script")
-donor=$base/builds/paired_fft_1760792
+donor=$base/builds/g480_mg_1761030
 fixture=$base/runs/qumond_cosmo_stellar_1751171
-(cd "$donor"; grep -Fxq FFT_BUILD_VERIFIED COMPLETE; sha256sum --status -c inputs.sha256)
+(cd "$donor"; grep -Fxq G480_MG_BUILD_ONLY COMPLETE; sha256sum --status -c artifacts.sha256)
 (cd "$fixture"; grep -Fxq COSMO_STELLAR_TRANSACTIONS_VERIFIED COMPLETE; sha256sum --status -c inputs.sha256)
 free=$(df -B1 --output=avail "$base" | tail -1)
 test "$free" -gt 268435456
