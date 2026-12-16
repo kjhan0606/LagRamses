@@ -1,0 +1,39 @@
+{
+  "level": 11,
+  "box_mpc_h": 24.99999983590096,
+  "regions": {
+    "3": {
+      "parents": 2309,
+      "sites": 1182208,
+      "outside_rectangle": 0,
+      "outside_mask": 0,
+      "incomplete_cic": 0,
+      "affected_parents": 0,
+      "minimum_layers": 3,
+      "below_four_layers": 10,
+      "max_axis_cells": 14.35461711883545
+    },
+    "4": {
+      "parents": 2606,
+      "sites": 1334272,
+      "outside_rectangle": 0,
+      "outside_mask": 0,
+      "incomplete_cic": 0,
+      "affected_parents": 0,
+      "minimum_layers": 2,
+      "below_four_layers": 38,
+      "max_axis_cells": 14.35461711883545
+    },
+    "5": {
+      "parents": 2930,
+      "sites": 1500160,
+      "outside_rectangle": 0,
+      "outside_mask": 0,
+      "incomplete_cic": 0,
+      "affected_parents": 0,
+      "minimum_layers": 2,
+      "below_four_layers": 40,
+      "max_axis_cells": 14.35461711883545
+    }
+  }
+}

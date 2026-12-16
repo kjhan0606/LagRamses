@@ -1,0 +1,2 @@
+Group 480 z49 L8-11 two-fluid MUSIC only. No simulation dumps or backups. Budget 20 GiB. free_bytes=190898512068608 config=/gpfs/kjhan/RAR_QUMOND/initial_conditions/lcdm_g480_fluid_1762772/work/music.conf
+noise and 12 fields, estimated bytes 12502958512
