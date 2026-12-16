@@ -98,7 +98,7 @@ mkdir "$root"
 trap 'touch "$root/FAILED"' ERR
 cd "$root"
 git -C "$repo" archive "$revision" tests/{fdm_grafic_phase.nml,prepare_fdm_signed.py,prepare_fdm_grafic_phase.py,check_fdm_grafic_phase.py,check_grafic_zoom_reader.py,check_fdm_first_force.py,check_fdm_wave_step.py,check_fdm_clock.py,check_fdm_refresh.py} \
-    provenance/tools/{analyze_qumond_spherical_reference.py,fdm_phase_velocity_response.py} | tar -xf -
+    provenance/tools/{analyze_qumond_spherical_reference.py,fdm_phase_velocity_response.py,rar_uniform_cpu_build.sh} | tar -xf -
 cp "$0" job.sbatch
 printf '%s\n' "$revision" > analysis_revision.txt
 printf '%s\n' "$binary_revision" > binary_revision.txt
@@ -167,11 +167,16 @@ if (( rebuild )); then
     export RAR_FDM_CLOCK=1
     test "$free_bytes" -gt 2147483648
     test "${SLURM_MEM_PER_NODE:?}" -ge 8192
-    echo 'reserve 2 GiB including isolated checkout and diagnostics' | tee -a output_policy.txt
-    git clone --quiet --shared --no-checkout "$repo" source
-    git -C source checkout --quiet --detach "$revision"
+    if (( signed || steps == 2 )); then
+        echo 'Reuse the verified full CPU executable without a source checkout.' | tee -a output_policy.txt
+        mkdir -p source/bin
+    else
+        echo 'Reserve 2 GiB including isolated checkout and diagnostics.' | tee -a output_policy.txt
+        git clone --quiet --shared --no-checkout "$repo" source
+        git -C source checkout --quiet --detach "$revision"
+    fi
     mpiifx --version > compiler.txt
-    source "$root/source/provenance/tools/rar_uniform_cpu_build.sh"
+    source "$root/provenance/tools/rar_uniform_cpu_build.sh"
     if (( signed )); then
         reuse_full_cpu_solver "$6" "$7"
         cp executable_revision.txt binary_revision.txt
