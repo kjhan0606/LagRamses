@@ -1,0 +1,32 @@
+--- /gpfs/kjhan/RAR_QUMOND/builds/paired_shear_1758589/source/patch/lagRamses/amr_step.jaehyun.f90	2026-12-16 01:58:40.289510000 +0900
++++ source/patch/lagRamses/amr_step.jaehyun.f90	2026-12-16 08:35:57.824937000 +0900
+@@ -333,11 +333,11 @@
+        use ieee_arithmetic, only: ieee_is_finite
+        integer :: lev,ig,g,j,idx,axis,xyz(3),w,u,cover(0:15,0:15,0:15)
+        real(dp) :: avg(0:15,0:15,0:15),r,ei,rmin,rmax,emin,emax,sl,st,sd,sv,snh,st2
+-       if(ncpu/=1.or.levelmin<4.or.levelmin>5.or.nlevelmax/=levelmin+1.or.ndim/=3.or.nvar/=18.or.boxlen/=1d0) &
++       if(ncpu/=1.or.levelmin<4.or.levelmin>6.or.nlevelmax/=levelmin+1.or.ndim/=3.or.nvar/=18.or.boxlen/=1d0) &
+             error stop 'unexpected growth fixture'
+        avg=0d0;cover=0;rmin=huge(1d0);rmax=0d0;emin=huge(1d0);emax=0d0
+        do lev=levelmin,nlevelmax
+-          w=8**(6-lev)
++          w=8**(7-lev)
+           do ig=1,active(lev)%ngrid
+              g=active(lev)%igrid(ig)
+              do j=1,8
+@@ -355,13 +355,13 @@
+                 if(.not.ieee_is_finite(ei).or.ei<=0d0)error stop 'nonpositive thermal energy'
+                 rmin=min(rmin,r);rmax=max(rmax,r);emin=min(emin,ei);emax=max(emax,ei)
+                 associate(x=>xyz(1),y=>xyz(2),z=>xyz(3))
+-                  avg(x,y,z)=avg(x,y,z)+r*(w/64d0)
++                  avg(x,y,z)=avg(x,y,z)+r*(w/512d0)
+                   cover(x,y,z)=cover(x,y,z)+w
+                 end associate
+              enddo
+           enddo
+        enddo
+-       if(any(cover/=64))error stop 'incomplete base-cell cover'
++       if(any(cover/=512))error stop 'incomplete base-cell cover'
+        call units(sl,st,sd,sv,snh,st2)
+        if(nstep_coarse==0)then
+           open(newunit=u,file='gas_base.bin',access='stream',form='unformatted',status='new',action='write')

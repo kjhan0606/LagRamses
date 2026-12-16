@@ -1,0 +1,165 @@
+{
+  "worst_residual": 6.644533377409321e-10,
+  "initial_final_accel_ms2": [
+    2.432063932952086e-12,
+    2.4305671283491987e-12
+  ],
+  "initial_ordered_mass": 0.9999999999995544,
+  "initial_compensated_mass": 1.0000000000000022,
+  "initial_logged_mass": 0.999999999999554,
+  "initial_restricted_mass": 1.0000000000000022,
+  "steps": 2,
+  "a_end": 0.020025196737752774,
+  "min_density": 0.9992371081899178,
+  "max_density": 1.0007414544267181,
+  "initial_min_T_over_mu": 33.900001515448125,
+  "min_T_over_mu": 33.81471898506501,
+  "max_T_over_mu": 33.900001515448146,
+  "max_abs_mass_drift": 0.0,
+  "max_abs_global_gas_momentum": 1.008491994526688e-12,
+  "max_ancestor_visits": 0,
+  "max_retired_null_tails": 0,
+  "steps_with_retired_null_tails": 0,
+  "epochs": {},
+  "transport_errors_mass_momentum_energy": [
+    4.071187831302092e-13,
+    3.2868936471780364e-16,
+    3.75166644431696e-14
+  ],
+  "other_max_abs_dU_over_U0": 1.1937774535600392e-16,
+  "precommit_min": 2.704613672903398e-11,
+  "committed_min": 2.7046136729033984e-11,
+  "precommit_nonpositive_steps_by_level": [
+    0,
+    0
+  ],
+  "first_precommit_nonpositive_update": null,
+  "transport_dU_over_U0": 3.0130298288030464e-10,
+  "commit_dU_over_U0": 0.0,
+  "commit_dU_over_Egas0": 0.0,
+  "final_U_over_U0": 1.0000000003013028,
+  "K_ratio_min_p01_median_p99_max": [
+    0.999999999190376,
+    0.999999999834756,
+    1.0000000002652978,
+    1.0000000009246488,
+    1.000000001071562
+  ],
+  "K_ratio_failed_cell": 1.0000000000187053,
+  "volume_fraction_K_outside_10pct": 0.0,
+  "ordered_sums": [
+    {
+      "step": 0,
+      "level": 6,
+      "field": "mass",
+      "count": 258048,
+      "logged": 0.9843769919796436,
+      "ordered": 0.9843769919796436,
+      "compensated": 0.9843769919800491,
+      "relative": 4.120037644383956e-13
+    },
+    {
+      "step": 0,
+      "level": 6,
+      "field": "thermal",
+      "count": 258048,
+      "logged": 2.6643941019328537e-11,
+      "ordered": 2.6643941019328537e-11,
+      "compensated": 2.664394101932838e-11,
+      "relative": 5.995204332975845e-15
+    },
+    {
+      "step": 2,
+      "level": 6,
+      "field": "mass",
+      "count": 258048,
+      "logged": 0.9843769945621628,
+      "ordered": 0.9843769945621628,
+      "compensated": 0.9843769945621582,
+      "relative": 4.6629367034256575e-15
+    },
+    {
+      "step": 2,
+      "level": 6,
+      "field": "thermal",
+      "count": 258048,
+      "logged": 2.6643941143982048e-11,
+      "ordered": 2.6643941143982048e-11,
+      "compensated": 2.664394114398217e-11,
+      "relative": 4.6629367034256575e-15
+    },
+    {
+      "step": 0,
+      "level": 7,
+      "field": "mass",
+      "count": 32768,
+      "logged": 0.015623008019952919,
+      "ordered": 0.015623008019952919,
+      "compensated": 0.015623008019953052,
+      "relative": 8.548717289613705e-15
+    },
+    {
+      "step": 0,
+      "level": 7,
+      "field": "thermal",
+      "count": 32768,
+      "logged": 4.228649263640672e-13,
+      "ordered": 4.228649263640672e-13,
+      "compensated": 4.228649263640651e-13,
+      "relative": 5.10702591327572e-15
+    },
+    {
+      "step": 2,
+      "level": 7,
+      "field": "mass",
+      "count": 32768,
+      "logged": 0.01562300543784396,
+      "ordered": 0.01562300543784396,
+      "compensated": 0.015623005437843935,
+      "relative": 1.5543122344752192e-15
+    },
+    {
+      "step": 2,
+      "level": 7,
+      "field": "thermal",
+      "count": 32768,
+      "logged": 4.228648098658643e-13,
+      "ordered": 4.228648098658643e-13,
+      "compensated": 4.228648098658693e-13,
+      "relative": 1.176836406102666e-14
+    }
+  ],
+  "thermal": {
+    "deficit": 0.0,
+    "cap": 0.0,
+    "mass_coordinate": 0.0,
+    "tail_deficit": 0.0,
+    "direct": 0.0,
+    "dlogK": 2.1714335997667256e-10,
+    "dmean": 1.3027001699583707e-10,
+    "mass_below": 0.0,
+    "n_below": 0,
+    "minimum_K_ratio": 1.0000000006723122,
+    "floor_U_over_U0": 0.0,
+    "U_over_U0": 1.0000000003013136,
+    "mass": 1.0000000000000022,
+    "mass_drift": 0.0,
+    "base_bulk_mass": 0.9777554514046889,
+    "base_bulk_below": 0.0,
+    "base_bulk_min": 1.000000000672312,
+    "base_edge_mass": 0.006621543157467117,
+    "base_edge_below": 0.0,
+    "base_edge_min": 1.000353864727441,
+    "fine_edge_mass": 0.0027500653352719026,
+    "fine_edge_below": 0.0,
+    "fine_edge_min": 1.0003770662384914,
+    "fine_bulk_mass": 0.012872940102571999,
+    "fine_bulk_below": 0.0,
+    "fine_bulk_min": 1.0003924429723592
+  },
+  "iterations": [
+    41.0,
+    43.0
+  ],
+  "peak_phantom_imbalance": 4.225796909048399e-17
+}

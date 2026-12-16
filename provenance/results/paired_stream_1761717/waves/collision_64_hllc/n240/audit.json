@@ -1,0 +1,124 @@
+{
+  "transport_errors_mass_momentum_energy": [
+    1.7425115467345514e-12,
+    3.0074189696487033e-15,
+    1.8563057526470638e-12
+  ],
+  "other_max_abs_dU_over_U0": 3.2759095354655104e-16,
+  "precommit_min": 1.4994988283703721e-05,
+  "committed_min": 1.4994988283703721e-05,
+  "precommit_nonpositive_steps_by_level": [
+    0,
+    0
+  ],
+  "first_precommit_nonpositive_update": null,
+  "transport_dU_over_U0": 1.5267533710617316,
+  "commit_dU_over_U0": 1.1465683374129286e-15,
+  "commit_dU_over_Egas0": 3.1326278371399144e-16,
+  "final_U_over_U0": 2.5267533710617336,
+  "K_ratio_min_p01_median_p99_max": [
+    1.000000002162935,
+    1.0000000231101607,
+    1.224170211466662,
+    3.350262745085505,
+    3.350262745085505
+  ],
+  "K_ratio_failed_cell": 1.3211423879969357,
+  "volume_fraction_K_outside_10pct": 0.5616416931152344,
+  "ordered_sums": [
+    {
+      "step": 0,
+      "level": 6,
+      "field": "mass",
+      "count": 258048,
+      "logged": 0.15406780992823704,
+      "ordered": 0.15406780992823704,
+      "compensated": 0.15406780992830793,
+      "relative": 4.600764214046649e-13
+    },
+    {
+      "step": 0,
+      "level": 6,
+      "field": "thermal",
+      "count": 258048,
+      "logged": 0.0006515817985729025,
+      "ordered": 0.0006515817985729025,
+      "compensated": 0.000651581798574581,
+      "relative": 2.5759394617352882e-12
+    },
+    {
+      "step": 240,
+      "level": 6,
+      "field": "mass",
+      "count": 258048,
+      "logged": 0.15076894179726888,
+      "ordered": 0.15076894179726888,
+      "compensated": 0.15076894179726108,
+      "relative": 5.1736392947532295e-14
+    },
+    {
+      "step": 240,
+      "level": 6,
+      "field": "thermal",
+      "count": 258048,
+      "logged": 0.0015840378844727183,
+      "ordered": 0.0015840378844727183,
+      "compensated": 0.0015840378844732808,
+      "relative": 3.5504932327512506e-13
+    },
+    {
+      "step": 0,
+      "level": 7,
+      "field": "mass",
+      "count": 32768,
+      "logged": 0.002445520792511491,
+      "ordered": 0.002445520792511491,
+      "compensated": 0.002445520792512824,
+      "relative": 5.451195050909519e-13
+    },
+    {
+      "step": 0,
+      "level": 7,
+      "field": "thermal",
+      "count": 32768,
+      "logged": 1.0342568231346347e-05,
+      "ordered": 1.0342568231346347e-05,
+      "compensated": 1.0342568231342554e-05,
+      "relative": 3.668176873361517e-13
+    },
+    {
+      "step": 240,
+      "level": 7,
+      "field": "mass",
+      "count": 32768,
+      "logged": 0.005744388923559713,
+      "ordered": 0.005744388923559713,
+      "compensated": 0.005744388923559651,
+      "relative": 1.0658141036401503e-14
+    },
+    {
+      "step": 240,
+      "level": 7,
+      "field": "thermal",
+      "count": 32768,
+      "logged": 8.848174073782065e-05,
+      "ordered": 8.848174073782065e-05,
+      "compensated": 8.848174073782147e-05,
+      "relative": 9.325873406851315e-15
+    }
+  ],
+  "base": 64,
+  "box": 2,
+  "kind": "collision",
+  "steps": 240,
+  "z": 44.696176283923464,
+  "dt": 1.1088491469707016,
+  "unit": 10.000000161390904,
+  "min_T_mu": 12.856472863855139,
+  "max_T_mu": 148.95359052243487,
+  "min_density": 0.007808842619840416,
+  "max_density": 0.5420815232330999,
+  "mass_drift": 2.6311175460591585e-12,
+  "momentum_error": 1.984821197973408e-15,
+  "accounted_energy_error": 5.624543777932226e-12
+}

@@ -1,0 +1,6 @@
+llf newtonian llf 1
+llf qumond llf 1
+hllc newtonian hllc 1
+hllc qumond hllc 1
+mc newtonian hllc 2
+mc qumond hllc 2

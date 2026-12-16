@@ -1,0 +1,1 @@
+job=1761721 path=/gpfs/kjhan/RAR_QUMOND/runs/paired_stream_pair_1760792_7c7c4124/llf/newtonian/n68/run/effective.nml build=/gpfs/kjhan/RAR_QUMOND/builds/paired_fft_1760792 steps=68 runner=7c7c4124ec3e16336a7dd38c4c336775aad39fdd free_bytes=189286724927488

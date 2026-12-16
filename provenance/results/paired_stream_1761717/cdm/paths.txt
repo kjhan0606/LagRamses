@@ -1,0 +1,6 @@
+/gpfs/kjhan/RAR_QUMOND/runs/paired_stream_cdm_dadc5e2046ba/llf/n2/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_stream_cdm_dadc5e2046ba/llf/n60/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_stream_cdm_dadc5e2046ba/hllc/n2/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_stream_cdm_dadc5e2046ba/hllc/n60/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_stream_cdm_dadc5e2046ba/mc/n2/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_stream_cdm_dadc5e2046ba/mc/n60/run/effective.nml

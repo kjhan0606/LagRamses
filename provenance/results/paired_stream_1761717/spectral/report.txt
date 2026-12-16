@@ -1,0 +1,15 @@
+limit64 limit128 0 7 relative=0.0012378476 gain=1.0001706 orthogonal=0.0012260329
+limit64 limit128 7 15 relative=0.062702588 gain=0.98443762 orthogonal=0.060740652
+llf limit64 0 7 relative=0 gain=1 orthogonal=1.1129952e-15
+llf limit64 7 15 relative=0 gain=1 orthogonal=1.1078055e-15
+hllc llf 0 7 relative=0.00445286 gain=1.0000159 orthogonal=0.0044528316
+hllc llf 7 15 relative=0.072415505 gain=0.99988079 orthogonal=0.072415407
+mc hllc 0 7 relative=0.0046186571 gain=1.0000551 orthogonal=0.0046183283
+mc hllc 7 15 relative=0.092042919 gain=0.99278671 orthogonal=0.091759836
+hllc limit64 0 7 relative=0.00445286 gain=1.0000159 orthogonal=0.0044528316
+hllc limit64 7 15 relative=0.072415505 gain=0.99988079 orthogonal=0.072415407
+mc limit64 0 7 relative=0.001692531 gain=1.0000902 orthogonal=0.0016901283
+mc limit64 7 15 relative=0.080804447 gain=0.99624587 orthogonal=0.080717193
+mc llf 0 7 relative=0.001692531 gain=1.0000902 orthogonal=0.0016901283
+mc llf 7 15 relative=0.080804447 gain=0.99624587 orthogonal=0.080717193
+Matched 68 steps through z 46.887330393087794

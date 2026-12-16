@@ -1,0 +1,24 @@
+Fixed hierarchy, adiabatic short evolution at z=49, 25 comoving Mpc/h periodic cube.
+Identical gas ICs to validated 1760232 tasks 4,5 with cutoff 15. Omega_b=Omega_m=0.0493017.
+GRAFIC deltab, three baryon velocity fields, fixed refinement, level 6 plus central level 7.
+290816 leaves, 240000 grid capacity, no particles, constant dt 0.02, no subcycling.
+Euler gamma 5/3, LLF minmod, HLLC minmod and HLLC monotonized central. Use the supported conservative total energy evolution and interlevel transfers. No dual energy.
+No cooling/heating, stars, feedback, metal evolution, sink/BH, dust, RT or external field.
+One rank, FFT right preconditioner, original conservative subfaces and true residual 1e-9.
+Two steps before each independent 68-step run for each gas and each numerical method.
+noutput=1 aout=1.1 (z=-0.09091, unreachable), tout=1e100, foutput=fbackup=1000000000.
+No reachable dumps or backups, total 0 bytes. Do not request a manual dump.
+A hypothetical full hydro dump is of order 0.2 GiB from 290816 leaves with 18 hydro variables plus hierarchy and gravity.
+Reserve 4 GiB for copies and diagnostics. Free bytes 189286976585728. No backup, no external dump request.
+/gpfs/kjhan/RAR_QUMOND/runs/paired_stream_pair_1760792_7c7c4124/llf/newtonian/n2/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_stream_pair_1760792_7c7c4124/llf/newtonian/n68/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_stream_pair_1760792_7c7c4124/llf/qumond/n2/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_stream_pair_1760792_7c7c4124/llf/qumond/n68/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_stream_pair_1760792_7c7c4124/hllc/newtonian/n2/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_stream_pair_1760792_7c7c4124/hllc/newtonian/n68/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_stream_pair_1760792_7c7c4124/hllc/qumond/n2/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_stream_pair_1760792_7c7c4124/hllc/qumond/n68/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_stream_pair_1760792_7c7c4124/mc/newtonian/n2/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_stream_pair_1760792_7c7c4124/mc/newtonian/n68/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_stream_pair_1760792_7c7c4124/mc/qumond/n2/run/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/paired_stream_pair_1760792_7c7c4124/mc/qumond/n68/run/effective.nml

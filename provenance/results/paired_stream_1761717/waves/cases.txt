@@ -1,0 +1,14 @@
+0 collision_64_llf 6 2 collision 1d-4
+1 collision_64_hllc 6 2 collision 1d-4
+2 collision_64_mc 6 2 collision 1d-4
+3 collision_64_strong 6 2 collision 1.0d0
+4 shear_64_llf 6 2 shear 1d-4
+5 shear_64_hllc 6 2 shear 1d-4
+6 shear_64_mc 6 2 shear 1d-4
+7 collision_32_llf 5 2 collision 1d-4
+8 collision_32_hllc 5 2 collision 1d-4
+9 collision_32_mc 5 2 collision 1d-4
+10 collision_32_strong 5 2 collision 1.0d0
+11 shear_32_llf 5 2 shear 1d-4
+12 shear_32_hllc 5 2 shear 1d-4
+13 shear_32_mc 5 2 shear 1d-4

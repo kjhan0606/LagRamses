@@ -1,0 +1,5 @@
+bd6472ac57c67baaaac31ed4307d9aff5742d1f94ed5297095b36436cd8027ec  mc/qumond/n68/inputs.sha256
+6dd15765249316ab83160f499fb9baabd23c3bc4e1aeaa13597d56265615e617  mc/qumond/n68/run/effective.nml
+20f2b836678be8660ba46125d3bb9d863907f20c7d0998e745f891142ee59107  mc/qumond/n68/run/entropy.bin
+d27df5dc1f4852000abf82d39b9276c48c746cffbbb76c98e5d81fbb25f6ac1c  mc/qumond/n68/run/gas_base.bin
+e59770dbdfc1a91649821fc7b4abb8310c3df29e5ce6befa73235a6bed6c20ec  mc/qumond/n68/run/run.log

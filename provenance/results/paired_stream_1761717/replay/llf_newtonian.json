@@ -1,0 +1,180 @@
+{
+  "worst_residual": 6.573934743316828e-10,
+  "initial_final_accel_ms2": [
+    5.00583951329989e-14,
+    4.7921363011288076e-14
+  ],
+  "initial_ordered_mass": 0.9999999999995544,
+  "initial_compensated_mass": 1.0000000000000022,
+  "initial_logged_mass": 0.999999999999554,
+  "initial_restricted_mass": 1.0000000000000022,
+  "steps": 68,
+  "a_end": 0.020882350128758546,
+  "min_density": 0.9992049423974526,
+  "max_density": 1.0007727768284205,
+  "initial_min_T_over_mu": 33.900001515448125,
+  "min_T_over_mu": 31.095052783920554,
+  "max_T_over_mu": 33.900001515448146,
+  "max_abs_mass_drift": 2.220446049250313e-16,
+  "max_abs_global_gas_momentum": 7.097400343006767e-13,
+  "max_ancestor_visits": 0,
+  "max_retired_null_tails": 0,
+  "steps_with_retired_null_tails": 0,
+  "epochs": {
+    "48.0": {
+      "left": 32,
+      "right": 33,
+      "weight": 0.001868777725142338,
+      "frw_myr": 3.792548276871055,
+      "runtime_myr": 3.7926268595445127
+    },
+    "47.0": {
+      "left": 64,
+      "right": 65,
+      "weight": 0.3322367163963277,
+      "frw_myr": 7.783622520213952,
+      "runtime_myr": 7.783768967529314
+    }
+  },
+  "transport_errors_mass_momentum_energy": [
+    4.093392291794604e-13,
+    4.55301752862773e-16,
+    5.43253822399996e-14
+  ],
+  "other_max_abs_dU_over_U0": 2.3875549071200784e-16,
+  "precommit_min": 2.704468566202138e-11,
+  "committed_min": 2.7044685662021377e-11,
+  "precommit_nonpositive_steps_by_level": [
+    0,
+    0
+  ],
+  "first_precommit_nonpositive_update": null,
+  "transport_dU_over_U0": 1.119972640004671e-08,
+  "commit_dU_over_U0": 1.1937774535600392e-16,
+  "commit_dU_over_Egas0": 1.1438007452185855e-16,
+  "final_U_over_U0": 1.0000000111997265,
+  "K_ratio_min_p01_median_p99_max": [
+    0.9999998137136397,
+    1.0000000027928617,
+    1.0000000114553116,
+    1.0000000166120628,
+    1.000000088291095
+  ],
+  "K_ratio_failed_cell": 1.0000000060024141,
+  "volume_fraction_K_outside_10pct": 0.0,
+  "ordered_sums": [
+    {
+      "step": 0,
+      "level": 6,
+      "field": "mass",
+      "count": 258048,
+      "logged": 0.9843769919796436,
+      "ordered": 0.9843769919796436,
+      "compensated": 0.9843769919800491,
+      "relative": 4.120037644383956e-13
+    },
+    {
+      "step": 0,
+      "level": 6,
+      "field": "thermal",
+      "count": 258048,
+      "logged": 2.6643941019328537e-11,
+      "ordered": 2.6643941019328537e-11,
+      "compensated": 2.664394101932838e-11,
+      "relative": 5.995204332975845e-15
+    },
+    {
+      "step": 68,
+      "level": 6,
+      "field": "mass",
+      "count": 258048,
+      "logged": 0.9843770789499671,
+      "ordered": 0.9843770789499671,
+      "compensated": 0.984377078949953,
+      "relative": 1.4432899320127035e-14
+    },
+    {
+      "step": 68,
+      "level": 6,
+      "field": "thermal",
+      "count": 258048,
+      "logged": 2.6643945245300473e-11,
+      "ordered": 2.6643945245300473e-11,
+      "compensated": 2.664394524530103e-11,
+      "relative": 2.098321516541546e-14
+    },
+    {
+      "step": 0,
+      "level": 7,
+      "field": "mass",
+      "count": 32768,
+      "logged": 0.015623008019952919,
+      "ordered": 0.015623008019952919,
+      "compensated": 0.015623008019953052,
+      "relative": 8.548717289613705e-15
+    },
+    {
+      "step": 0,
+      "level": 7,
+      "field": "thermal",
+      "count": 32768,
+      "logged": 4.228649263640672e-13,
+      "ordered": 4.228649263640672e-13,
+      "compensated": 4.228649263640651e-13,
+      "relative": 5.10702591327572e-15
+    },
+    {
+      "step": 68,
+      "level": 7,
+      "field": "mass",
+      "count": 32768,
+      "logged": 0.015622921050049131,
+      "ordered": 0.015622921050049131,
+      "compensated": 0.01562292105004918,
+      "relative": 3.1086244689504383e-15
+    },
+    {
+      "step": 68,
+      "level": 7,
+      "field": "thermal",
+      "count": 32768,
+      "logged": 4.2286100353295675e-13,
+      "ordered": 4.2286100353295675e-13,
+      "compensated": 4.2286100353295615e-13,
+      "relative": 1.3322676295501878e-15
+    }
+  ],
+  "thermal": {
+    "deficit": 0.0,
+    "cap": 0.0,
+    "mass_coordinate": 0.0,
+    "tail_deficit": 0.0,
+    "direct": 0.0,
+    "dlogK": 8.273507680256078e-09,
+    "dmean": 4.96402963179321e-09,
+    "mass_below": 0.0,
+    "n_below": 0,
+    "minimum_K_ratio": 1.0000000055182985,
+    "floor_U_over_U0": 0.0,
+    "U_over_U0": 1.0000000111997531,
+    "mass": 1.0000000000000022,
+    "mass_drift": 0.0,
+    "base_bulk_mass": 0.9777555684491119,
+    "base_bulk_below": 0.0,
+    "base_bulk_min": 1.0000000055182985,
+    "base_edge_mass": 0.006621510500838891,
+    "base_edge_below": 0.0,
+    "base_edge_min": 1.0003538750820073,
+    "fine_edge_mass": 0.002750051300621757,
+    "fine_edge_below": 0.0,
+    "fine_edge_min": 1.000377087102455,
+    "fine_bulk_mass": 0.012872869749427389,
+    "fine_bulk_below": 0.0,
+    "fine_bulk_min": 1.000392447806537
+  },
+  "iterations": [
+    767.0,
+    0.0
+  ],
+  "peak_phantom_imbalance": 0.0
+}
