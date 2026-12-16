@@ -776,7 +776,7 @@ contains
     real(dp),intent(out)::relative_residual
     real(dp),allocatable::v(:,:),h(:,:),cs(:),sn(:),g(:),y(:),b(:),r(:),w(:),diagonal(:)
     real(dp)::bnorm,beta,hn,entry,tmp,radius,volume_sum,mean_rhs
-    integer::n,m,f,l,rr,i,j,k,pass,status
+    integer::n,m,f,l,rr,i,j,k,status
     logical::happy
     ierr=1;iterations=0;relative_residual=huge(1d0)
     n=mesh%n;m=min(restart,maxiter)
@@ -840,13 +840,8 @@ contains
           call composite_apply(mesh,r,w,status,exchange)
           if(status/=0)return
           w=-w;call project(w)
-          ! Two modified Gram-Schmidt passes control loss of orthogonality.
-          do pass=1,2
-             do i=1,j
-                entry=composite_global_sum(exchange,sum(mesh%volume*v(:,i)*w))
-                h(i,j)=h(i,j)+entry;w=w-entry*v(:,i)
-             enddo
-          enddo
+          call orthogonalize(w,v(:,:j),h(:j,j),status)
+          if(status/=0)return
           hn=weighted_norm(w);h(j+1,j)=hn;happy=hn<=tiny(1d0)
           if(.not.happy)v(:,j+1)=w/hn
           do i=1,j-1
@@ -882,6 +877,45 @@ contains
        r=b+w
     enddo
   contains
+    ! Two classical Gram-Schmidt passes each reduce one vector of coefficients.
+    ! Work in cell blocks to reuse the locally weighted image across the basis.
+    subroutine orthogonalize(image,basis,coefficients,info)
+      real(dp),intent(inout)::image(:)
+      real(dp),intent(in)::basis(:,:)
+      real(dp),intent(out)::coefficients(:)
+      integer,intent(out)::info
+      integer,parameter::block_size=1024
+      real(dp)::weighted(block_size),projection(size(coefficients))
+      integer::first,last,count,pass,column
+      info=0;coefficients=0d0
+      do pass=1,2
+         projection=0d0
+         do first=1,size(image),block_size
+            last=min(first+block_size-1,size(image))
+            count=last-first+1
+            weighted(:count)=image(first:last)*mesh%volume(first:last)
+            do column=1,size(coefficients)
+               projection(column)=projection(column)+dot_product(basis(first:last,column),weighted(:count))
+            enddo
+         enddo
+#ifndef WITHOUTMPI
+         if(present(exchange))then
+            if(exchange%active)then
+               call MPI_Allreduce(MPI_IN_PLACE,projection,size(projection),MPI_DOUBLE_PRECISION,MPI_SUM,exchange%comm,info)
+               if(info/=MPI_SUCCESS)return
+            endif
+         endif
+#endif
+         coefficients=coefficients+projection
+         do first=1,size(image),block_size
+            last=min(first+block_size-1,size(image))
+            do column=1,size(coefficients)
+               image(first:last)=image(first:last)-projection(column)*basis(first:last,column)
+            enddo
+         enddo
+      enddo
+    end subroutine
+
     subroutine precondition(input,output,info)
       real(dp),intent(in)::input(:)
       real(dp),intent(out)::output(:)

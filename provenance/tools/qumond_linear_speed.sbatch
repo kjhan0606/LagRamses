@@ -14,7 +14,7 @@ ulimit -c 0
 base=/gpfs/kjhan/RAR_QUMOND
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 rev=$1
-reference=c2e2fcf2d9d3fbc1e494b8b27d6503456d99f85b
+reference=${2:-c2e2fcf2d9d3fbc1e494b8b27d6503456d99f85b}
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/qumond_linear_speed.sbatch")
 available=$(df -B1 --output=avail "$base" | tail -1)
 test "$available" -gt 2147483648
