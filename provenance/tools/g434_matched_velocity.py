@@ -69,7 +69,8 @@ def project(fields, select, radius, waves):
     # parent_modes returns waves in GRAFIC z-y-x axis order. The
     # snapshot and transposed GRAFIC fields here are x-y-z.
     direction = np.array(waves[::-1])/(radius*2*np.pi/BOX)
-    transforms = np.array([rfftn(field, workers=1)[select]/N**3 for field in fields])
+    transforms = np.array([rfftn(np.asarray(field, dtype=np.float64), workers=1)[select]/N**3
+                           for field in fields])
     longitudinal = np.sum(direction*transforms, axis=0)
     transverse = transforms-direction*longitudinal
     np.testing.assert_allclose(np.sum(abs(transforms)**2, axis=0),
