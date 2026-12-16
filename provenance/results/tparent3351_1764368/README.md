@@ -1,0 +1,9 @@
+# NGC 3351 sampling in the existing z=0 parent
+
+Grammar 1764368 at b47916c4 checked the parent ledger and [photometric inputs](../tfield3351_1764227/README.md). The 25 Mpc/h one-fluid box has 256³ particles of 1.20873e8 solar masses. We convert the nominal NFW profiles at M/L 0.5 and 0.7 to the parent critical density at fixed physical profile, then take the 12 nearest objects in log mass at each anchor among 830 eligible candidates. No velocity information enters.
+
+[Counts](counts.csv) use all particles within 5.092 kpc of each candidate, including nonmembers. The alternative centre starts at the HOP centre and repeatedly shifts to the mean position within a sphere, starting at R200c and shrinking by a factor 0.8 until fewer than 128 particles remain. [Median displacements](summary.csv) are 19.22 and 17.70 kpc. HOP-centred counts have medians 4 and 7, versus 12.5 and 17 after recentering. The innermost fitted shell has a median of just one particle after recentering in each sample. Do not infer local angular structure, a physical offset or a calibrated halo prior from this parent.
+
+The [budget](budget.csv) assumes a complete high-resolution region and unchanged smooth NFW mass fractions. Expected particle numbers scale by eight per additional level at fixed box size, with the same dark fraction applied to particle and shell masses. For the [density test](../tcap3351_1764364/README.md), w is the radial sin² envelope and u² denotes sin(theta)^(2m). Under independent isotropic angular sampling, complex coefficient RMS is 2/sqrt(N E[w²] E[u²]). The last column gives the count for an illustrative 0.02 absolute RMS. These are conditional estimates for fixed centres and orientations, with no AMR force convergence or galaxy formation claim.
+
+Verify with `sha256sum -c artifacts.sha256`.
