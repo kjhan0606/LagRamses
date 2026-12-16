@@ -103,7 +103,7 @@ with h5py.File("continuous/output_00001/data_00001.h5") as checkpoint, \
      h5py.File("resume/output_00002/data_00002.h5") as resumed:
     for field in ("bound_key", "bound_key_middle", "bound_key_low"):
         np.testing.assert_array_equal(checkpoint["domain"][field][:], resumed["domain"][field][:])
-    for field in ("aexp", "t", "nstep_coarse"):
+    for field in ("aexp", "time", "nstep_coarse"):
         np.testing.assert_allclose(uninterrupted["header"].attrs[field], resumed["header"].attrs[field], rtol=1e-12)
     errors = {}
     for level in uninterrupted["hydro"]:
