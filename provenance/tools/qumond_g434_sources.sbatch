@@ -1,0 +1,102 @@
+#!/bin/bash
+#SBATCH --job-name=rar-q-g434-sources
+#SBATCH --partition=normal
+#SBATCH --nodes=1
+#SBATCH --ntasks=16
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=192G
+#SBATCH --time=02:00:00
+#SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/qumond_g434_sources_%j.out
+#SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/qumond_g434_sources_%j.err
+set -Eeuo pipefail
+umask 077
+ulimit -c 0
+base=/gpfs/kjhan/RAR_QUMOND
+repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
+revision=$1
+mode=$2
+cmp "$0" <(git -C "$repo" show "$revision:provenance/tools/qumond_g434_sources.sbatch")
+free=$(df -B1 --output=avail "$base" | tail -1)
+python=/home/kjhan/miniconda3/bin/python
+run_dir=$base/runs/qumond_g434_sources_$SLURM_JOB_ID
+mkdir "$run_dir"
+cd "$run_dir"
+trap 'touch FAILED' ERR
+cp "$0" job.sbatch
+printf '%s\n' "$revision" > revision.txt
+git -C "$repo" archive "$revision" -- provenance/tools/qumond_g434_sources.py \
+    tests/{check_qumond_cosmo_step,check_grafic_zoom_reader}.py | tar xf -
+export PYTHONPATH="$PWD/tests"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FALSE
+if [[ "$mode" == stage ]]; then
+    test "$free" -gt 4294967296
+    qumond=$base/initial_conditions/qumond_g434_zoom_ic_1763070
+    lcdm=$base/runs/lcdm_g434_hllc_1762380
+    reference=$base/runs/lcdm_g434_twelve_from_1752802/zoom
+    first=$base/runs/qumond_g434_first_step_1763071
+    (cd "$qumond"; grep -Fxq GROUP434_Z99_BARYON_DIAGNOSTIC_IC_VERIFIED COMPLETE; sha256sum --status -c artifacts.sha256)
+    (cd "$first"; sha256sum --status -c inputs.sha256)
+    awk '$2 ~ /^ic(8|9|10|11|12)\/ic_pvar_0000[123]$/ {print}' "$reference/matched.sha256" > primordial_reference.sha256
+    test "$(wc -l < primordial_reference.sha256)" -eq 15
+    (cd "$lcdm/full"; sha256sum --status -c "$run_dir/primordial_reference.sha256")
+    sha256sum "$qumond/artifacts.sha256" "$first/inputs.sha256" "$lcdm/full/effective.nml" \
+        "$reference/matched.sha256" > parents.sha256
+    "$python" -B provenance/tools/qumond_g434_sources.py stage \
+        "$qumond" "$lcdm" "$first/effective.nml" "$run_dir" > stage.json
+    printf 'Registered Group 434 GRAFIC chemistry and audited startup inputs. No simulation steps or snapshots. New data budget 4 GiB, available bytes %s.\n' "$free" > output_policy.txt
+    test "$(du -sb "$run_dir" | cut -f1)" -lt 4294967296
+    sha256sum --status -c parents.sha256
+    sha256sum job.sbatch revision.txt effective.nml stage.json parents.sha256 primordial_reference.sha256 \
+        output_policy.txt ic*/ic_* ssp/* tests/*.py provenance/tools/*.py > artifacts.sha256
+    echo G434_QUMOND_COUPLED_INPUTS_VERIFIED > COMPLETE
+    exit 0
+fi
+
+[[ "$mode" =~ ^[1-9][0-9]*$ ]]
+test "$free" -gt 268435456
+stage=$base/runs/qumond_g434_sources_$mode
+verified=$base/runs/qumond_mpi_stellar_1763265
+(cd "$stage"; grep -Fxq G434_QUMOND_COUPLED_INPUTS_VERIFIED COMPLETE; sha256sum --status -c artifacts.sha256 parents.sha256)
+(cd "$verified"; grep -Fxq RAR_QUMOND_MPI_SINK_VERIFIED COMPLETE; sha256sum --status -c artifacts.sha256 inherited_objects.sha256)
+for level in 8 9 10 11 12; do ln -s "$stage/ic$level" "ic$level"; done
+ln -s "$stage/ssp" ssp
+cp "$stage/effective.nml" .
+cp "$verified/ramses_final3d" .
+cmp ramses_final3d "$verified/ramses_final3d"
+sha256sum "$stage/artifacts.sha256" "$verified/artifacts.sha256" "$verified/revision.txt" > parents.sha256
+for field in cosmo=.true. hydro=.true. pic=.true. poisson=.true. sink=.true. rt=.false. \
+    "radiation_transport='none'" levelmin=8 levelmax=12 ngridmax_auto=.false. npartmax_auto=.false. \
+    nstepmax=1 noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 \
+    use_mond=.true. use_fftw=.true. abort_on_mg_nonconvergence=.true. ic_refmap_fixed=.true. \
+    "riemann='hllc'" 'pressure_fix=.false.' cooling=.true. metal=.true. \
+    "cooling_method='original'" dust_mass_enabled=.false. sink_AGN=.true. create_sinks=.true. "accretion_scheme='bondi'"; do
+    grep -Fxq "$field" <(sed -e "s/^[[:blank:]]*//" -e "s/[[:blank:]]*$//" effective.nml)
+done
+test ! -e ic_sink
+printf 'Group 434 coupled startup at z=99. One synchronized HLLC step with primordial gas, stellar enrichment, Bondi accretion and AGN feedback enabled. No seed present initially. Effective namelist %s/effective.nml. One unreachable a=1.1 output, tout=1e100, periodic intervals 1e9. Zero dumps and backups. New logs and binary below 256 MiB. Available bytes %s.\n' \
+    "$run_dir" "$free" > output_policy.txt
+cat output_policy.txt
+sha256sum job.sbatch revision.txt effective.nml parents.sha256 output_policy.txt ramses_final3d > inputs.sha256
+module purge
+module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
+module load intel/compiler/2025.3.0 intel/mpi/2021.17
+export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
+export I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
+while IFS= read -r key; do unset "$key"; done < <(compgen -e RAR_ || true)
+export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
+export RAR_QUMOND_STELLAR_PIC=1 RAR_QUMOND_STELLAR_SOURCES=1 RAR_NATIVE_PARTICLE_ROLE=baryon
+export RAR_QUMOND_SINK_SOURCES=1 RAR_QUMOND_FRESH_SINK=1 RAR_GLOBAL_INVENTORY=1
+export RAR_QUMOND_FFT_PRECOND=1 RAR_QUMOND_EVOLVE_DT=0.01 RAR_COOLING_FRW_INTEGRAL=1
+export RAR_NATIVE_PARTICLE_CLOUD_WIDTH=0.000244140625 RAR_NATIVE_SINK_CLOUD_WIDTH=0.000244140625
+export PHASE0_STELLAR_ENRICHMENT=1 PHASE0_YIELD_TABLE="$run_dir/ssp/phase0_yields.dat"
+export PHASE0_SNIA_RUNTIME_CONTRACT="$run_dir/ssp/snia_effective_ssp_runtime.nml"
+srun --mpi=pmi2 --cpu-bind=cores --output='rank_%t.log' --error='rank_%t.log' ./ramses_final3d effective.nml > launcher.log 2>&1
+test -z "$(find . -maxdepth 1 -type d \( -name 'output_*' -o -name 'backup_*' \) -print -quit)"
+test "$(du -sb "$run_dir" | cut -f1)" -lt 268435456
+for f in rank_*.log; do
+    if grep -Eqi 'FATAL:|failed to converge|ERROR:|NaN/Inf detected|Native composite .*failed' "$f"; then exit 1; fi
+done
+"$python" -B provenance/tools/qumond_g434_sources.py audit rank_0.log > summary.json
+sha256sum --status -c inputs.sha256 parents.sha256
+sha256sum inputs.sha256 summary.json launcher.log rank_*.log > artifacts.sha256
+echo G434_QUMOND_COUPLED_FIRST_STEP_VERIFIED > COMPLETE
