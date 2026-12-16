@@ -95,11 +95,14 @@ def classify(q,n,qtest,ntest):
     assert qc+qw<=1 and nc+nw<=1
     return [qc,qw,nc,nw,int(min(qc,nc)>=.8 and max(qw,nw)<=.05)]
 
-def simulations(folder):
+def simulations(folder,extend=None):
     info = inspect(folder)
     grid = np.array(info['velocity_kms'])-375
     edges = np.array(info['edges_kms'])-375
     cases,w,va = library(KPC,np.loadtxt('iorio.txt'))
+    if extend is not None:
+        extend(cases)
+    extra_rng = np.random.default_rng(1762663)
     mask,rings,axis = footprint(folder)
     x = np.column_stack([np.ones(len(axis)),axis[:,None]*(rings[:,None]==np.arange(7))])
     op = np.column_stack([x,x[:,1:]**2])
@@ -125,7 +128,8 @@ def simulations(folder):
                 d,u = np.linalg.eigh(covariance(r,block))
                 assert d[0]>-1e-10*d[-1]
                 for (h,name),t in base.items():
-                    noise = ((rng.normal(size=(N,len(d)))*np.sqrt(d.clip(0)))@u.T).reshape(N,2,23)
+                    generator = extra_rng if isinstance(name,tuple) else rng
+                    noise = ((generator.normal(size=(N,len(d)))*np.sqrt(d.clip(0)))@u.T).reshape(N,2,23)
                     fitted = solve(t[j]+noise)[...,1:]
                     assert fitted.min()>0
                     data[h,name,side] = np.log10(fitted**2+va[2:9]**2)
