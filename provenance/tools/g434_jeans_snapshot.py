@@ -17,7 +17,7 @@ M_H_KG = 1.6605390e-27
 REGIONS = ("unmarked", "initial_zoom_mask")
 
 
-def measure(snapshot, mask):
+def measure(snapshot, mask, *, ledger=None):
     counts = np.zeros(2, dtype=np.int64)
     volume = np.zeros(2, dtype=np.int64)
     profiles = {region: {} for region in REGIONS}
@@ -34,6 +34,8 @@ def measure(snapshot, mask):
         ):
             raise ValueError("Expected nonrelativistic ideal gas without additional energy fields")
         units = physical_units(snapshot, a, box, h0, om)
+        if ledger is not None:
+            ledger.setup(f)
         length = units.box_kpc * M_PER_KPC
         scale_d = units.mass_msun * (MSUN_G / 1000) / length**3
         scale_v = length / units.time_seconds
@@ -70,6 +72,8 @@ def measure(snapshot, mask):
                 n_h = X_H * density / (1e6 * M_H_KG)
                 sound_speed_squared = gamma * (gamma - 1) * energy * scale_v**2
                 jeans_cells = np.sqrt(np.pi * sound_speed_squared / (G_SI * density)) / dx
+                if ledger is not None:
+                    ledger.add(level, start + parents, regions, rho, jeans_cells, n_h)
                 for i, region in enumerate(REGIONS):
                     if not count[i]:
                         continue
