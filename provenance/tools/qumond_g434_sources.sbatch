@@ -27,7 +27,15 @@ case "$continuation" in
     standard|profile) timestep=0.01; steps=1 ;;
     matched_full) timestep=0.085; steps=1 ;;
     matched_half) timestep=0.0425; steps=2 ;;
-    adaptive_segment|adaptive_newton) timestep=0.085; steps=4 ;;
+    adaptive_segment) timestep=0.085; steps=4 ;;
+    adaptive_newton)
+        timestep=0.085
+        steps=4
+        if (( $# > 10 )); then
+            test "$#" -eq 12
+            steps=24
+        fi
+        ;;
     adaptive_probe) timestep=0.17; steps=1; paired_control=${10:?Pass the two-step control job} ;;
     adaptive_resume)
         timestep=0.085
@@ -267,10 +275,29 @@ if [[ "$continuation" == adaptive_newton ]]; then
      sha256sum --strict --status -c artifacts.sha256 inputs.sha256 parents.sha256)
     cmp ramses_final3d "$control/ramses_final3d"
     printf 'requested_nodes=%s ranks_per_node=%s\n' "$nodes" "$ranks_per_node" | cmp - "$control/layout.txt"
-    diff -u <(sed -E 's/^ foutput=4$/ foutput=1000000000/' "$control/effective.nml") \
+    diff -u <(sed -e 's/^ foutput=4$/ foutput=1000000000/' \
+        -e "s/^ nstepmax=4$/ nstepmax=$max_step/" "$control/effective.nml") \
         <(sed 's/^ use_mond=.false.$/ use_mond=.true./' effective.nml)
     cmp parents.sha256 "$control/parents.sha256"
     sha256sum "$control/artifacts.sha256" >> parents.sha256
+    gravity_refs=("$control/summary.json")
+    previous=$control
+    for job in "${:11}"; do
+        [[ "$job" =~ ^[1-9][0-9]*$ ]]
+        segment=$base/runs/qumond_g434_sources_$job
+        (cd "$segment"
+         grep -Fxq G434_QUMOND_ADAPTIVE_CHECKPOINT_VERIFIED COMPLETE
+         sha256sum --strict --status -c artifacts.sha256 inputs.sha256 parents.sha256
+         awk -v manifest="$previous/checkpoint.sha256" '$2==manifest {print}' parents.sha256 |
+             sha256sum --strict --status -c -)
+        cmp ramses_final3d "$segment/ramses_final3d"
+        cmp "$control/layout.txt" "$segment/layout.txt"
+        diff -u <(sed -E '/^[[:space:]]*(nstepmax|foutput|nrestart|informat)=/d' "$control/effective.nml") \
+            <(sed -E '/^[[:space:]]*(nstepmax|foutput|nrestart|informat)=/d' "$segment/effective.nml")
+        sha256sum "$segment/artifacts.sha256" >> parents.sha256
+        gravity_refs+=("$segment/summary.json")
+        previous=$segment
+    done
 fi
 printf 'requested_nodes=%s ranks_per_node=%s\n' "$nodes" "$ranks_per_node" > layout.txt
 printf 'Group 434 QUMOND %s with 16 CPU ranks. Effective namelist %s/effective.nml. noutput=1, aout=1.1, tout=1e100 and fbackup=1e9. nstepmax=%s, foutput=%s. No backups. File budget %s bytes, available bytes %s.\n' \
@@ -380,7 +407,7 @@ if [[ "$continuation" == adaptive_newton ]]; then
     grep -Eq 'RAR_COMPOSITE_MODEL_V1[[:space:]]+F[[:space:]]+0' rank_0.log
     if grep -Eq 'RAR_COMPOSITE_MODEL_V1[[:space:]]+T' rank_0.log; then exit 1; fi
     "$python" -B provenance/tools/qumond_g434_sources.py compare-gravity \
-        summary.json "$control/summary.json" > comparison.json
+        summary.json "${gravity_refs[@]}" > comparison.json
 fi
 if [[ "$continuation" == profile ]]; then
     mpi_control=$base/runs/qumond_g434_sources_1763876

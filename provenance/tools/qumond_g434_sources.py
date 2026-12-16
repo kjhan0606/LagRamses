@@ -246,8 +246,26 @@ def compare_adaptive_probe(full_path, control_path, parent_path):
     compare_endpoints(full, half)
 
 
-def compare_gravity(newton_path, qumond_path):
-    newton, qumond = [json.loads(path.read_text()) for path in (newton_path, qumond_path)]
+def compare_gravity(newton_path, *qumond_paths):
+    newton = json.loads(newton_path.read_text())
+    first, *continuations = [json.loads(path.read_text()) for path in qumond_paths]
+    qumond = first.copy()
+    if continuations:
+        previous = first
+        for next_segment in continuations:
+            for start, end in (("initial_time", "final_time"),
+                               ("initial_scale_factor", "final_scale_factor"),
+                               ("leaves", "final_leaves")):
+                np.testing.assert_allclose(next_segment[start], previous[end], rtol=0., atol=1.e-11)
+            np.testing.assert_equal(next_segment["final_coarse_step"],
+                                    previous["final_coarse_step"] + next_segment["completed_steps"])
+            for key in ("timesteps", "iterations", "rms_force", "regrids"):
+                qumond[key] += next_segment[key]
+            qumond["completed_steps"] += next_segment["completed_steps"]
+            previous = next_segment
+        for key in ("final_time", "final_scale_factor", "final_coarse_step", "final_leaves",
+                    "stars", "sinks", "gas_mass", "final_gas_energy", "final_gas_momentum"):
+            qumond[key] = previous[key]
     for key in ("leaves", "completed_steps"):
         np.testing.assert_equal(newton[key], qumond[key])
     np.testing.assert_equal(newton["final_coarse_step"], qumond.get("final_coarse_step", qumond["completed_steps"]))
@@ -326,7 +344,7 @@ if __name__=="__main__":
     probe_parser.add_argument("parent", type=Path)
     gravity_parser = mode.add_parser("compare-gravity")
     gravity_parser.add_argument("newton", type=Path)
-    gravity_parser.add_argument("qumond", type=Path)
+    gravity_parser.add_argument("qumond", type=Path, nargs="+")
     profile_parser = mode.add_parser("summarize-profile")
     profile_parser.add_argument("directory", type=Path)
     profile_parser.add_argument("reference", type=Path)
@@ -338,7 +356,7 @@ if __name__=="__main__":
     elif args.mode=="compare-adaptive-probe":
         compare_adaptive_probe(args.full,args.control,args.parent)
     elif args.mode=="compare-gravity":
-        compare_gravity(args.newton,args.qumond)
+        compare_gravity(args.newton,*args.qumond)
     elif args.mode=="summarize-profile":
         summarize_profile(args.directory, args.reference)
     else:
