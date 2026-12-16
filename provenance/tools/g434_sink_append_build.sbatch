@@ -18,6 +18,10 @@ test "$(git -C "$repo" rev-parse --verify "$revision^{commit}")" = "$revision"
 cmp "$0" <(git -C "$repo" show "$revision:provenance/tools/g434_sink_append_build.sbatch")
 donor=$base/builds/qumond_g434_fft_1764118
 objects=$base/builds/paired_fft_1760792/source/bin
+module_dir=$base/runs/rar_hilbert_restore_1763964
+printf '%s  %s\n' \
+  61c067ece7d2334dab28fdb0fc35bebe58ec66e60af2ec9984e5f9924eda7e4e "$module_dir/poisson_commons.mod" \
+  61db577a4dfbfa4c398116543402b62baa0af943a8d3e2bca5c597e23edafa2a "$module_dir/qumond_composite_runtime.mod" | sha256sum --strict --status -c
 (cd "$donor"; grep -Fxq G434_ADAPTIVE_MPI_FFT_RELINK_VERIFIED COMPLETE; sha256sum --strict --status -c artifacts.sha256; sha256sum --strict --status -c reference_objects.sha256)
 test "$(df -B1 --output=avail "$base" | tail -1)" -gt 2147483648
 out=$base/builds/g434_sink_append_${SLURM_JOB_ID:?}
@@ -32,6 +36,7 @@ git -C "$repo" show "$revision:tests/load_balance/test_particle_tree_append.f90"
 cmp patch/lagRamses/amr_index.h "$donor/patch/lagRamses/amr_index.h"
 printf '%s\n' 'Isolated CPU build and 1/2-thread linked-list unit checks. No simulation snapshots or backups. Reserve 2 GiB.' > output_policy.txt
 sha256sum job.sbatch revision.txt output_policy.txt patch/lagRamses/* tests/load_balance/*.f90 > inputs.sha256
+sha256sum "$module_dir"/{poisson_commons,qumond_composite_runtime}.mod >> inputs.sha256
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
 module load intel/compiler/2025.3.0 intel/mpi/2021.17
@@ -40,17 +45,18 @@ export OMP_DYNAMIC=FALSE OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 unset PYTHONPATH PYTHONOPTIMIZE
 mpiifx --version > compiler.txt
 cmp compiler.txt "$donor/compiler.txt"
-/home/kjhan/miniconda3/bin/python - "$donor" "$objects" > build.log 2>&1 <<'PY'
+/home/kjhan/miniconda3/bin/python - "$donor" "$objects" "$module_dir" > build.log 2>&1 <<'PY'
 from pathlib import Path
 import shlex
 import subprocess
 import sys
 
-donor,objects=map(Path,sys.argv[1:])
+donor,objects,module_dir=map(Path,sys.argv[1:])
 make=(objects.parent.parent/'make.log').read_text().splitlines()
 template=shlex.split(next(x for x in make if x.startswith('mpiifx ') and '-c ../patch/lagRamses/sink_particle.kjhan.f90' in x))
 flags=template[:template.index('-c')]
 flags[flags.index('-I../patch/lagRamses')]='-Ipatch/lagRamses'
+flags.insert(1,'-I'+str(module_dir))
 flags.append('-I'+str(objects))
 for unit in ('particle_tree.kjhan','sink_particle.kjhan'):
     command=flags+['-c','patch/lagRamses/'+unit+'.f90','-o',unit+'.o']
