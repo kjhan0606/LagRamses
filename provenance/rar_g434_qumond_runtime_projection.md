@@ -103,6 +103,12 @@ budgeted around the first collapsing material. The current
 level-13 cap corresponds to 4.52 kpc at z = 0. Resolving nominal
 100 pc cells at that epoch requires localized refinement to level
 19 and a new runtime measurement on the resulting AMR hierarchy.
+The [pre-birth restart test](results/qumond_cap_restart_1765577)
+demonstrates that the cap can increase from 10 to 11 with preserved
+Hilbert ownership and matching fields when the added level remains
+empty. Testing a populated new level is still required. Once a
+checkpoint has physical Bondi sinks, a cap change also needs
+an explicit transition for their sampling scale.
 
 At fixed epoch the Lambda-CDM comparison measures differences between
 complete prescribed cosmologies. The same-input Newtonian baryon-only
