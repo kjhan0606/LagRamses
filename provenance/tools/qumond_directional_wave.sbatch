@@ -16,8 +16,14 @@ revision=${1:?Pinned source revision}
 amplitude=${2:-0.0001}
 tool=provenance/tools/qumond_directional_wave
 cmp "$0" <(git -C "$repo" show "$revision:$tool.sbatch")
-build=$base/builds/qumond_g434_fft_1764118
-(cd "$build"; grep -Fxq G434_ADAPTIVE_MPI_FFT_RELINK_VERIFIED COMPLETE
+build_job=${3:-1764118}
+[[ "$build_job" =~ ^[1-9][0-9]*$ ]]
+build=$base/builds/qumond_g434_fft_$build_job
+marker=G434_ADAPTIVE_MPI_FFT_RELINK_VERIFIED
+if [[ "$build_job" != 1764118 ]]; then
+    marker=G434_MPI_FFT_EXTERNAL_RECENTER_RELINK_VERIFIED
+fi
+(cd "$build"; grep -Fxq "$marker" COMPLETE
  sha256sum --strict --status -c artifacts.sha256)
 free=$(df -B1 --output=avail "$base/analysis" | tail -1)
 test "$free" -gt 2147483648
@@ -30,7 +36,7 @@ cp "$build/ramses_final3d" ramses_final3d
 cmp ramses_final3d "$build/ramses_final3d"
 printf '%s\n' "$revision" > revision.txt
 printf '%s\n' "available_bytes=$free" "diagnostic_budget_bytes=2147483648" \
-    "run=initial z49 publication, runner can take the first internal step" "amplitude=$amplitude" "noutput=1 aout=1.1 tout=1e100" \
+    "run=initial z49 publication, runner can take the first internal step" "amplitude=$amplitude" "binary_build_job=$build_job" "noutput=1 aout=1.1 tout=1e100" \
     "nstepmax=0 foutput=1000000000 fbackup=1000000000 snapshots=0" > output_policy.txt
 git -C "$repo" archive "$revision" provenance/tools | tar -xf -
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1

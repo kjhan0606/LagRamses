@@ -13,14 +13,14 @@ base=/gpfs/kjhan/RAR_QUMOND
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 rev=$1
 mode=${2:-fixed}
-[[ "$mode" == fixed || "$mode" == adaptive || "$mode" == profile ]]
+[[ "$mode" == fixed || "$mode" == adaptive || "$mode" == profile || "$mode" == weak_flux ]]
 fft_revision=5963f8f0806f9c3682709b087d125e3d1dc641e3
 script=provenance/tools/qumond_g434_fft_build.sbatch
 cmp "$0" <(git -C "$repo" show "$rev:$script")
 verified=$base/runs/qumond_mpi_stellar_1763434
 restart=$base/runs/rar_hilbert_restore_1763618
 prior_fft=$base/builds/qumond_g434_fft_1763875
-if [[ "$mode" == adaptive ]]; then
+if [[ "$mode" == adaptive || "$mode" == weak_flux ]]; then
     restart=$base/runs/rar_hilbert_restore_1763964
     (cd "$prior_fft"
      grep -Fxq G434_MPI_FFT_RELINK_VERIFIED COMPLETE
@@ -51,10 +51,15 @@ if [[ "$mode" == profile ]]; then
 fi
 printf '%s\n' "$object_revision" > object_revision.txt
 git -C "$repo" archive "$object_revision" -- patch/lagRamses/{amr_index.h,qumond_composite.f90} | tar xf -
-if [[ "$mode" == adaptive ]]; then
+if [[ "$mode" == adaptive || "$mode" == weak_flux ]]; then
     sha256sum "$prior_fft/artifacts.sha256" "$restart/ramses_final3d" >> parents.sha256
     cmp patch/lagRamses/qumond_composite.f90 "$prior_fft/patch/lagRamses/qumond_composite.f90"
-    cp "$prior_fft/qumond_composite.o" .
+    if [[ "$mode" == adaptive ]]; then
+        cp "$prior_fft/qumond_composite.o" .
+    else
+        git -C "$repo" show "$rev:provenance/tools/qumond_external_recenter.patch" > external_recenter.patch
+        patch --batch --forward --fuzz=0 -p1 < external_recenter.patch
+    fi
 fi
 module purge
 module load intel/tbb/2022.3 intel/umf/1.0.2 intel/compiler-rt/2025.3.0 intel/compiler/2025.3.0 intel/mpi/2021.17
@@ -70,7 +75,7 @@ import subprocess
 import sys
 
 verified, restart = map(Path,sys.argv[1:3])
-adaptive = sys.argv[3] == "adaptive"
+adaptive = sys.argv[3] in ("adaptive", "weak_flux")
 lines = (verified/"build.log").read_text().splitlines()
 compile_args = shlex.split(next(line for line in lines
                                 if line.startswith("mpiifx ") and line.endswith(" -o qumond_composite.o")))
@@ -104,7 +109,7 @@ with Path("reference_objects.sha256").open("w") as stream:
         stream.write(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path}\n")
 run(reference)
 run(["cmp", "reference-final3d", str(restart/"ramses_final3d")])
-if not adaptive:
+if sys.argv[3] != "adaptive":
     run(compile_args)
 optimized = ["qumond_composite.o" if Path(x).name=="qumond_composite.o" else x for x in reference]
 optimized[out] = "ramses_final3d"
@@ -121,6 +126,9 @@ if [[ "$mode" == adaptive ]]; then
     echo G434_ADAPTIVE_MPI_FFT_RELINK_VERIFIED > COMPLETE
 elif [[ "$mode" == profile ]]; then
     echo G434_MPI_FFT_PROFILE_RELINK_VERIFIED > COMPLETE
+elif [[ "$mode" == weak_flux ]]; then
+    sha256sum external_recenter.patch >> artifacts.sha256
+    echo G434_MPI_FFT_EXTERNAL_RECENTER_RELINK_VERIFIED > COMPLETE
 else
     echo G434_MPI_FFT_RELINK_VERIFIED > COMPLETE
 fi
