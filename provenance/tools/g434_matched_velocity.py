@@ -16,7 +16,8 @@ from lcdm_g434_mode_pairs import BOX, EDGES, metrics, parent_modes
 from ramses_snapshot_units import M_PER_KPC, physical_units
 
 
-def snapshot_velocity(path):
+def snapshot_gas_moments(path):
+    """Project mass and momentum to the common parent grid."""
     totals = np.zeros((4, N**3))
     coverage = np.zeros(N**3, dtype=np.int64)
     with h5py.File(path, "r") as snapshot:
@@ -61,8 +62,13 @@ def snapshot_velocity(path):
         raise ValueError("Incomplete leaf coverage on the parent mesh")
     np.testing.assert_allclose(totals[0].sum(), ob/om, rtol=3.e-6, atol=0)
     scale = units.box_kpc*M_PER_KPC/units.time_seconds/1000.
-    fields = (totals[1:]/totals[0]*scale).reshape(3, N, N, N)
-    return fields, dict(aexp=a, omega_m=om, omega_b=ob, h0=h0, box_mpc_h=box)
+    totals[1:] *= scale
+    return totals.reshape(4, N, N, N), dict(aexp=a, omega_m=om, omega_b=ob, h0=h0, box_mpc_h=box)
+
+
+def snapshot_velocity(path):
+    moments, header = snapshot_gas_moments(path)
+    return moments[1:]/moments[0], header
 
 
 def project(fields, select, radius, waves):

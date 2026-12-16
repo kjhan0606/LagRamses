@@ -14,7 +14,20 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 rev=$1
 pair=$2
 mode=${3:-comparison}
-[[ "$pair" =~ ^[0-9]+$ && ( "$mode" == comparison || "$mode" == fixed-ic ) ]]
+[[ "$pair" =~ ^[0-9]+$ ]]
+case "$mode" in
+    comparison|fixed-ic)
+        analysis=g434_matched_density_sites
+        product=sites.json
+        marker=G434_MATCHED_DENSITY_SITES_VERIFIED
+        ;;
+    inflow|inflow-fixed-ic)
+        analysis=g434_matched_inflow
+        product=inflow.json
+        marker=G434_MATCHED_INFLOW_VERIFIED
+        ;;
+    *) exit 2 ;;
+esac
 prior=$base/analysis/g434_matched_late_pair_$pair
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/g434_matched_density_sites.sbatch")
 (
@@ -30,7 +43,7 @@ lcdm_ic=$base/initial_conditions/lcdm_g434_enclosing_z99_1746560/ics/level_008
 qumond_ic=$base/initial_conditions/qumond_g434_zoom_ic_1763070/zoom/ics/level_008
 extra=()
 extra_input=()
-if [[ "$mode" == fixed-ic ]]; then
+if [[ "$mode" == *fixed-ic ]]; then
     control_job=$4
     [[ "$control_job" =~ ^[0-9]+$ ]]
     control=$base/runs/qumond_g434_sources_$control_job
@@ -41,20 +54,28 @@ if [[ "$mode" == fixed-ic ]]; then
     extra=(--newton "$control/$checkpoint")
     extra_input=("$control/checkpoint.sha256" "$control/effective.nml")
 fi
-out=$base/analysis/g434_matched_density_sites_$SLURM_JOB_ID
+out=$base/analysis/"$analysis"_$SLURM_JOB_ID
 mkdir "$out"
 cd "$out"
 trap 'touch FAILED' ERR
 cp "$0" job.sbatch
 printf '%s\n' "$rev" > revision.txt
 printf '%s\n' 'Read existing matched density snapshots. No new simulation dumps or backups.' > output_policy.txt
-git -C "$repo" archive "$rev" -- provenance/tools/{g434_matched_density_sites,g434_matched_density,g434_matched_thermal,lcdm_g434_mode_pairs,rar_zoom_source,analyze_qumond_spherical_reference,lcdm_g205_spatial_refinement_z49,ramses_snapshot_units}.py | tar -xf -
+git -C "$repo" archive "$rev" -- provenance/tools/{g434_matched_density_sites,g434_matched_inflow,g434_matched_velocity,g434_initial_velocity,g434_matched_density,g434_matched_thermal,lcdm_g434_mode_pairs,rar_zoom_source,analyze_qumond_spherical_reference,lcdm_g205_spatial_refinement_z49,ramses_snapshot_units}.py | tar -xf -
+if [[ "$analysis" == g434_matched_inflow ]]; then
+    standard=$lcdm_ic/ic_refmap
+    modified=$qumond_ic/ic_refmap
+    extra_input+=("$standard" "$modified")
+else
+    standard=$lcdm_ic
+    modified=$qumond_ic
+fi
 sha256sum job.sbatch revision.txt provenance/tools/*.py "$prior/artifacts.sha256" \
     "$lcdm_ic"/ic_deltab "$qumond_ic"/ic_deltab "$lsnap" "$qsnap" "${extra_input[@]}" > inputs.sha256
 target=$(awk '$1=="aexp" && $2=="=" {print $3}' "$info")
 env -u LD_LIBRARY_PATH -u PYTHONPATH OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
-    /home/kjhan/miniconda3/bin/python -sB provenance/tools/g434_matched_density_sites.py \
-    "$lcdm_ic" "$qumond_ic" "$lsnap" "$qsnap" "$target" "${extra[@]}" > sites.json
+    /home/kjhan/miniconda3/bin/python -sB provenance/tools/"$analysis".py \
+    "$standard" "$modified" "$lsnap" "$qsnap" "$target" "${extra[@]}" > "$product"
 sha256sum --strict --status -c inputs.sha256
-sha256sum inputs.sha256 output_policy.txt sites.json > artifacts.sha256
-printf 'G434_MATCHED_DENSITY_SITES_VERIFIED\n' > COMPLETE
+sha256sum inputs.sha256 output_policy.txt "$product" > artifacts.sha256
+printf '%s\n' "$marker" > COMPLETE
