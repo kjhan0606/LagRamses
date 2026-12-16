@@ -1,0 +1,1563 @@
+{
+  "distance_mpc": 4.04,
+  "stellar_ml": 0.5,
+  "native_beam_arcsec": 15,
+  "halos": {
+    "sparc_m_l_0p5": {
+      "dark_mass_in_r200c_msun": 17456661511.227688,
+      "r200c_kpc": 56.70384065376289,
+      "concentration": 10.49753571473094
+    },
+    "zhang_photometry": {
+      "dark_mass_in_r200c_msun": 11552961047.184902,
+      "r200c_kpc": 49.41474002121806,
+      "concentration": 10.984236680801741
+    }
+  },
+  "models": {
+    "sparc_m_l_0p5": {
+      "m22_1": {
+        "core_kpc": 0.696814787021689,
+        "valid": true,
+        "join_kpc": 0.9243562422742357,
+        "join_over_core": 1.3265451013534022,
+        "central_density_msun_kpc3": 80590558.98966247,
+        "m22_inferred_profile": 0.9999999999999996,
+        "nfw_inner_mass_msun": 135221714.40208116,
+        "soliton_core_mass_msun": 76069788.13427165,
+        "log_density_slope_inside": -2.2084979524498336,
+        "log_density_slope_outside": -1.2922408283807199
+      },
+      "rc_0.25": {
+        "core_kpc": 0.25,
+        "valid": true,
+        "join_kpc": 0.3089018631587785,
+        "join_over_core": 1.235607452635114,
+        "central_density_msun_kpc3": 255341568.0642908,
+        "m22_inferred_profile": 4.364515323355411,
+        "nfw_inner_mass_msun": 17330332.896124046,
+        "soliton_core_mass_msun": 11130572.710737621,
+        "log_density_slope_inside": -1.9517518535898397,
+        "log_density_slope_outside": -1.1081866561208478
+      },
+      "rc_0.5": {
+        "core_kpc": 0.5,
+        "valid": true,
+        "join_kpc": 0.6435860213614489,
+        "join_over_core": 1.2871720427228979,
+        "central_density_msun_kpc3": 118792858.46233317,
+        "m22_inferred_profile": 1.5997113474379636,
+        "nfw_inner_mass_msun": 69689441.16396886,
+        "soliton_core_mass_msun": 41426315.61809617,
+        "log_density_slope_inside": -2.096264527957458,
+        "log_density_slope_outside": -1.2129239536731955
+      },
+      "rc_1": {
+        "core_kpc": 1.0,
+        "valid": true,
+        "join_kpc": 1.3847784471885605,
+        "join_over_core": 1.3847784471885605,
+        "central_density_msun_kpc3": 51580366.30760816,
+        "m22_inferred_profile": 0.6069243885485962,
+        "nfw_inner_mass_msun": 275922832.1211463,
+        "soliton_core_mass_msun": 143899864.82451865,
+        "log_density_slope_inside": -2.3772123150504436,
+        "log_density_slope_outside": -1.4081032677094851
+      },
+      "rc_2": {
+        "core_kpc": 2.0,
+        "valid": true,
+        "join_kpc": 3.1079417728646814,
+        "join_over_core": 1.5539708864323407,
+        "central_density_msun_kpc3": 19778286.750329316,
+        "m22_inferred_profile": 0.24503181367501903,
+        "nfw_inner_mass_msun": 1019034601.5796398,
+        "soliton_core_mass_msun": 441422656.49837464,
+        "log_density_slope_inside": -2.882548458418789,
+        "log_density_slope_outside": -1.7304575541749703
+      }
+    },
+    "zhang_photometry": {
+      "m22_1": {
+        "core_kpc": 0.725374141875588,
+        "valid": true,
+        "join_kpc": 0.9867773760094768,
+        "join_over_core": 1.3603702131674873,
+        "central_density_msun_kpc3": 68628628.79769562,
+        "m22_inferred_profile": 0.9999999999999984,
+        "nfw_inner_mass_msun": 135850231.71288553,
+        "soliton_core_mass_msun": 73074776.39126952,
+        "log_density_slope_inside": -2.306121071965814,
+        "log_density_slope_outside": -1.3597783945107262
+      },
+      "rc_0.25": {
+        "core_kpc": 0.25,
+        "valid": true,
+        "join_kpc": 0.3115205311709128,
+        "join_over_core": 1.246082124683651,
+        "central_density_msun_kpc3": 234304152.26873365,
+        "m22_inferred_profile": 4.556242078332899,
+        "nfw_inner_mass_msun": 16162394.741988732,
+        "soliton_core_mass_msun": 10213532.496981623,
+        "log_density_slope_inside": -1.9808692512068435,
+        "log_density_slope_outside": -1.1295245395181195
+      },
+      "rc_0.5": {
+        "core_kpc": 0.5,
+        "valid": true,
+        "join_kpc": 0.6536968314852186,
+        "join_over_core": 1.3073936629704372,
+        "central_density_msun_kpc3": 107473964.1222715,
+        "m22_inferred_profile": 1.681841860985766,
+        "nfw_inner_mass_msun": 64886688.53033819,
+        "soliton_core_mass_msun": 37479107.886513926,
+        "log_density_slope_inside": -2.1537114688537473,
+        "log_density_slope_outside": -1.2537449574672868
+      },
+      "rc_1": {
+        "core_kpc": 1.0,
+        "valid": true,
+        "join_kpc": 1.4215926299909303,
+        "join_over_core": 1.4215926299909303,
+        "central_density_msun_kpc3": 45443983.22171816,
+        "m22_inferred_profile": 0.6466043248141838,
+        "nfw_inner_mass_msun": 254170096.9125715,
+        "soliton_core_mass_msun": 126780469.21369712,
+        "log_density_slope_inside": -2.485393334168563,
+        "log_density_slope_outside": -1.4802443778559775
+      },
+      "rc_2": {
+        "core_kpc": 2.0,
+        "valid": true,
+        "join_kpc": 3.2243730291692563,
+        "join_over_core": 1.6121865145846281,
+        "central_density_msun_kpc3": 16672281.67217424,
+        "m22_inferred_profile": 0.2668820037689636,
+        "nfw_inner_mass_msun": 906266571.5144594,
+        "soliton_core_mass_msun": 372101130.82710654,
+        "log_density_slope_inside": -3.060483310870228,
+        "log_density_slope_outside": -1.8349978687799302
+      }
+    }
+  },
+  "grids": [
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 64,
+      "mesh": 256,
+      "stellar_mass_msun": 26356914.431181576,
+      "gas_mass_msun": 319475974.9999999
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 64,
+      "mesh": 512,
+      "stellar_mass_msun": 26478922.547802255,
+      "gas_mass_msun": 319307231.2499999
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 64,
+      "mesh": 1024,
+      "stellar_mass_msun": 26499537.32867696,
+      "gas_mass_msun": 319437737.49999994
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 128,
+      "mesh": 1024,
+      "stellar_mass_msun": 26478922.547802255,
+      "gas_mass_msun": 319307231.2499999
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 64,
+      "mesh": 256,
+      "stellar_mass_msun": 26356914.431181576,
+      "gas_mass_msun": 319475974.99999994
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 64,
+      "mesh": 512,
+      "stellar_mass_msun": 26478922.547802255,
+      "gas_mass_msun": 319307231.2499999
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 64,
+      "mesh": 1024,
+      "stellar_mass_msun": 26499537.32867696,
+      "gas_mass_msun": 319437737.4999999
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 128,
+      "mesh": 1024,
+      "stellar_mass_msun": 26478922.547802255,
+      "gas_mass_msun": 319307231.2499999
+    }
+  ],
+  "cases": [
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 64,
+      "mesh": 256,
+      "anchor": "sparc_m_l_0p5",
+      "model": "m22_1",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -4.068795970238741,
+      "peak_over_published_sigma": 1.8327909775850182
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 64,
+      "mesh": 256,
+      "anchor": "sparc_m_l_0p5",
+      "model": "rc_0.25",
+      "inside_arcsec": [
+        15.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -0.014362202313240147,
+      "peak_over_published_sigma": 0.006469460501459525
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 64,
+      "mesh": 256,
+      "anchor": "sparc_m_l_0p5",
+      "model": "rc_0.5",
+      "inside_arcsec": [
+        15.0,
+        30.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -2.3800896064678536,
+      "peak_over_published_sigma": 1.07211243534588
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 64,
+      "mesh": 256,
+      "anchor": "sparc_m_l_0p5",
+      "model": "rc_1",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0,
+        60.0
+      ],
+      "legacy_rings_inside": 1,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -5.812273729160131,
+      "peak_over_published_sigma": 2.6181413194415
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 64,
+      "mesh": 256,
+      "anchor": "sparc_m_l_0p5",
+      "model": "rc_2",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0,
+        60.0,
+        75.0,
+        90.0,
+        105.0,
+        120.0,
+        135.0,
+        150.0
+      ],
+      "legacy_rings_inside": 4,
+      "peak_arcsec": 30.0,
+      "peak_shift_kms": -8.600300824444192,
+      "peak_over_published_sigma": 5.195890317826421
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 64,
+      "mesh": 256,
+      "anchor": "zhang_photometry",
+      "model": "m22_1",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -4.187027356798993,
+      "peak_over_published_sigma": 1.886048358918465
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 64,
+      "mesh": 256,
+      "anchor": "zhang_photometry",
+      "model": "rc_0.25",
+      "inside_arcsec": [
+        15.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -0.018670633102571443,
+      "peak_over_published_sigma": 0.008410195091248397
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 64,
+      "mesh": 256,
+      "anchor": "zhang_photometry",
+      "model": "rc_0.5",
+      "inside_arcsec": [
+        15.0,
+        30.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -2.350091070349995,
+      "peak_over_published_sigma": 1.0585995812387365
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 64,
+      "mesh": 256,
+      "anchor": "zhang_photometry",
+      "model": "rc_1",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0,
+        60.0
+      ],
+      "legacy_rings_inside": 1,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -5.673846162019842,
+      "peak_over_published_sigma": 2.5557865594683973
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 64,
+      "mesh": 256,
+      "anchor": "zhang_photometry",
+      "model": "rc_2",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0,
+        60.0,
+        75.0,
+        90.0,
+        105.0,
+        120.0,
+        135.0,
+        150.0
+      ],
+      "legacy_rings_inside": 4,
+      "peak_arcsec": 30.0,
+      "peak_shift_kms": -8.378330157008593,
+      "peak_over_published_sigma": 5.199222414065873
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 64,
+      "mesh": 512,
+      "anchor": "sparc_m_l_0p5",
+      "model": "m22_1",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -4.0147237014579655,
+      "peak_over_published_sigma": 1.8084340997558401
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 64,
+      "mesh": 512,
+      "anchor": "sparc_m_l_0p5",
+      "model": "rc_0.25",
+      "inside_arcsec": [
+        15.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -0.014218728410074988,
+      "peak_over_published_sigma": 0.006404832617150895
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 64,
+      "mesh": 512,
+      "anchor": "sparc_m_l_0p5",
+      "model": "rc_0.5",
+      "inside_arcsec": [
+        15.0,
+        30.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -2.3522810267547207,
+      "peak_over_published_sigma": 1.059586048087712
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 64,
+      "mesh": 512,
+      "anchor": "sparc_m_l_0p5",
+      "model": "rc_1",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0,
+        60.0
+      ],
+      "legacy_rings_inside": 1,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -5.722297859908906,
+      "peak_over_published_sigma": 2.5776116486076153
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 64,
+      "mesh": 512,
+      "anchor": "sparc_m_l_0p5",
+      "model": "rc_2",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0,
+        60.0,
+        75.0,
+        90.0,
+        105.0,
+        120.0,
+        135.0,
+        150.0
+      ],
+      "legacy_rings_inside": 4,
+      "peak_arcsec": 30.0,
+      "peak_shift_kms": -8.472605221810259,
+      "peak_over_published_sigma": 5.175704996399816
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 64,
+      "mesh": 512,
+      "anchor": "zhang_photometry",
+      "model": "m22_1",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -4.125716211923828,
+      "peak_over_published_sigma": 1.8584307260918145
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 64,
+      "mesh": 512,
+      "anchor": "zhang_photometry",
+      "model": "rc_0.25",
+      "inside_arcsec": [
+        15.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -0.01846963584726602,
+      "peak_over_published_sigma": 0.008319655787056764
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 64,
+      "mesh": 512,
+      "anchor": "zhang_photometry",
+      "model": "rc_0.5",
+      "inside_arcsec": [
+        15.0,
+        30.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -2.320387367933911,
+      "peak_over_published_sigma": 1.0452195351053652
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 64,
+      "mesh": 512,
+      "anchor": "zhang_photometry",
+      "model": "rc_1",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0,
+        60.0
+      ],
+      "legacy_rings_inside": 1,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -5.578573096726519,
+      "peak_over_published_sigma": 2.5128707642912245
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 64,
+      "mesh": 512,
+      "anchor": "zhang_photometry",
+      "model": "rc_2",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0,
+        60.0,
+        75.0,
+        90.0,
+        105.0,
+        120.0,
+        135.0,
+        150.0
+      ],
+      "legacy_rings_inside": 4,
+      "peak_arcsec": 30.0,
+      "peak_shift_kms": -8.242193116825371,
+      "peak_over_published_sigma": 5.176516386077829
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 64,
+      "mesh": 1024,
+      "anchor": "sparc_m_l_0p5",
+      "model": "m22_1",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -3.992873281559554,
+      "peak_over_published_sigma": 1.798591568270069
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 64,
+      "mesh": 1024,
+      "anchor": "sparc_m_l_0p5",
+      "model": "rc_0.25",
+      "inside_arcsec": [
+        15.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -0.014160298230667223,
+      "peak_over_published_sigma": 0.006378512716516766
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 64,
+      "mesh": 1024,
+      "anchor": "sparc_m_l_0p5",
+      "model": "rc_0.5",
+      "inside_arcsec": [
+        15.0,
+        30.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -2.340998906894079,
+      "peak_over_published_sigma": 1.0545040121144498
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 64,
+      "mesh": 1024,
+      "anchor": "sparc_m_l_0p5",
+      "model": "rc_1",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0,
+        60.0
+      ],
+      "legacy_rings_inside": 1,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -5.686156384271328,
+      "peak_over_published_sigma": 2.561331704626724
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 64,
+      "mesh": 1024,
+      "anchor": "sparc_m_l_0p5",
+      "model": "rc_2",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0,
+        60.0,
+        75.0,
+        90.0,
+        105.0,
+        120.0,
+        135.0,
+        150.0
+      ],
+      "legacy_rings_inside": 4,
+      "peak_arcsec": 30.0,
+      "peak_shift_kms": -8.45511499527002,
+      "peak_over_published_sigma": 5.174534145328124
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 64,
+      "mesh": 1024,
+      "anchor": "zhang_photometry",
+      "model": "m22_1",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -4.101017116449997,
+      "peak_over_published_sigma": 1.8473050074099084
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 64,
+      "mesh": 1024,
+      "anchor": "zhang_photometry",
+      "model": "rc_0.25",
+      "inside_arcsec": [
+        15.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -0.018387913983966442,
+      "peak_over_published_sigma": 0.00828284413692182
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 64,
+      "mesh": 1024,
+      "anchor": "zhang_photometry",
+      "model": "rc_0.5",
+      "inside_arcsec": [
+        15.0,
+        30.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -2.308361180801251,
+      "peak_over_published_sigma": 1.039802333694257
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 64,
+      "mesh": 1024,
+      "anchor": "zhang_photometry",
+      "model": "rc_1",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0,
+        60.0
+      ],
+      "legacy_rings_inside": 1,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -5.540419868183614,
+      "peak_over_published_sigma": 2.495684625307934
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 64,
+      "mesh": 1024,
+      "anchor": "zhang_photometry",
+      "model": "rc_2",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0,
+        60.0,
+        75.0,
+        90.0,
+        105.0,
+        120.0,
+        135.0,
+        150.0
+      ],
+      "legacy_rings_inside": 4,
+      "peak_arcsec": 30.0,
+      "peak_shift_kms": -8.223596527690042,
+      "peak_over_published_sigma": 5.1752003739841195
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 128,
+      "mesh": 1024,
+      "anchor": "sparc_m_l_0p5",
+      "model": "m22_1",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -4.014705348757623,
+      "peak_over_published_sigma": 1.808425832773704
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 128,
+      "mesh": 1024,
+      "anchor": "sparc_m_l_0p5",
+      "model": "rc_0.25",
+      "inside_arcsec": [
+        15.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -0.01421867944244326,
+      "peak_over_published_sigma": 0.006404810559659126
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 128,
+      "mesh": 1024,
+      "anchor": "sparc_m_l_0p5",
+      "model": "rc_0.5",
+      "inside_arcsec": [
+        15.0,
+        30.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -2.352271561386859,
+      "peak_over_published_sigma": 1.059581784408495
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 128,
+      "mesh": 1024,
+      "anchor": "sparc_m_l_0p5",
+      "model": "rc_1",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0,
+        60.0
+      ],
+      "legacy_rings_inside": 1,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -5.722267452123873,
+      "peak_over_published_sigma": 2.57759795140715
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 128,
+      "mesh": 1024,
+      "anchor": "sparc_m_l_0p5",
+      "model": "rc_2",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0,
+        60.0,
+        75.0,
+        90.0,
+        105.0,
+        120.0,
+        135.0,
+        150.0
+      ],
+      "legacy_rings_inside": 4,
+      "peak_arcsec": 30.0,
+      "peak_shift_kms": -8.472509526963005,
+      "peak_over_published_sigma": 5.175596054152406
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 128,
+      "mesh": 1024,
+      "anchor": "zhang_photometry",
+      "model": "m22_1",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -4.125695448241737,
+      "peak_over_published_sigma": 1.8584213730818635
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 128,
+      "mesh": 1024,
+      "anchor": "zhang_photometry",
+      "model": "rc_0.25",
+      "inside_arcsec": [
+        15.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -0.01846956732741667,
+      "peak_over_published_sigma": 0.008319624922259761
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 128,
+      "mesh": 1024,
+      "anchor": "zhang_photometry",
+      "model": "rc_0.5",
+      "inside_arcsec": [
+        15.0,
+        30.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -2.3203772723526104,
+      "peak_over_published_sigma": 1.0452149875462209
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 128,
+      "mesh": 1024,
+      "anchor": "zhang_photometry",
+      "model": "rc_1",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0,
+        60.0
+      ],
+      "legacy_rings_inside": 1,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -5.578540968731936,
+      "peak_over_published_sigma": 2.5128562922215925
+    },
+    {
+      "gas_height_kpc": 0.2,
+      "box_kpc": 128,
+      "mesh": 1024,
+      "anchor": "zhang_photometry",
+      "model": "rc_2",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0,
+        60.0,
+        75.0,
+        90.0,
+        105.0,
+        120.0,
+        135.0,
+        150.0
+      ],
+      "legacy_rings_inside": 4,
+      "peak_arcsec": 30.0,
+      "peak_shift_kms": -8.242091336439184,
+      "peak_over_published_sigma": 5.176393932414387
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 64,
+      "mesh": 256,
+      "anchor": "sparc_m_l_0p5",
+      "model": "m22_1",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -4.065399775803419,
+      "peak_over_published_sigma": 1.8312611602718103
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 64,
+      "mesh": 256,
+      "anchor": "sparc_m_l_0p5",
+      "model": "rc_0.25",
+      "inside_arcsec": [
+        15.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -0.014353237968226296,
+      "peak_over_published_sigma": 0.006465422508210043
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 64,
+      "mesh": 256,
+      "anchor": "sparc_m_l_0p5",
+      "model": "rc_0.5",
+      "inside_arcsec": [
+        15.0,
+        30.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -2.378347667956362,
+      "peak_over_published_sigma": 1.0713277783587216
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 64,
+      "mesh": 256,
+      "anchor": "sparc_m_l_0p5",
+      "model": "rc_1",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0,
+        60.0
+      ],
+      "legacy_rings_inside": 1,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -5.806599430226143,
+      "peak_over_published_sigma": 2.615585328930695
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 64,
+      "mesh": 256,
+      "anchor": "sparc_m_l_0p5",
+      "model": "rc_2",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0,
+        60.0,
+        75.0,
+        90.0,
+        105.0,
+        120.0,
+        135.0,
+        150.0
+      ],
+      "legacy_rings_inside": 4,
+      "peak_arcsec": 30.0,
+      "peak_shift_kms": -8.583842746589868,
+      "peak_over_published_sigma": 5.199115534191535
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 64,
+      "mesh": 256,
+      "anchor": "zhang_photometry",
+      "model": "m22_1",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -4.183168459107943,
+      "peak_over_published_sigma": 1.8843101167152894
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 64,
+      "mesh": 256,
+      "anchor": "zhang_photometry",
+      "model": "rc_0.25",
+      "inside_arcsec": [
+        15.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -0.018658060788279585,
+      "peak_over_published_sigma": 0.008404531886612424
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 64,
+      "mesh": 256,
+      "anchor": "zhang_photometry",
+      "model": "rc_0.5",
+      "inside_arcsec": [
+        15.0,
+        30.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -2.3482278469854077,
+      "peak_over_published_sigma": 1.0577602914348683
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 64,
+      "mesh": 256,
+      "anchor": "zhang_photometry",
+      "model": "rc_1",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0,
+        60.0
+      ],
+      "legacy_rings_inside": 1,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -5.667825421124583,
+      "peak_over_published_sigma": 2.553074514020082
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 64,
+      "mesh": 256,
+      "anchor": "zhang_photometry",
+      "model": "rc_2",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0,
+        60.0,
+        75.0,
+        90.0,
+        105.0,
+        120.0,
+        135.0,
+        150.0
+      ],
+      "legacy_rings_inside": 4,
+      "peak_arcsec": 30.0,
+      "peak_shift_kms": -8.360747701741488,
+      "peak_over_published_sigma": 5.202853578507852
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 64,
+      "mesh": 512,
+      "anchor": "sparc_m_l_0p5",
+      "model": "m22_1",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -4.010348036472104,
+      "peak_over_published_sigma": 1.8064630794919385
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 64,
+      "mesh": 512,
+      "anchor": "sparc_m_l_0p5",
+      "model": "rc_0.25",
+      "inside_arcsec": [
+        15.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -0.014207048307003589,
+      "peak_over_published_sigma": 0.006399571309461075
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 64,
+      "mesh": 512,
+      "anchor": "sparc_m_l_0p5",
+      "model": "rc_0.5",
+      "inside_arcsec": [
+        15.0,
+        30.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -2.3500237736337617,
+      "peak_over_published_sigma": 1.0585692674025953
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 64,
+      "mesh": 512,
+      "anchor": "sparc_m_l_0p5",
+      "model": "rc_1",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0,
+        60.0
+      ],
+      "legacy_rings_inside": 1,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -5.715050484196109,
+      "peak_over_published_sigma": 2.574347064953202
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 64,
+      "mesh": 512,
+      "anchor": "sparc_m_l_0p5",
+      "model": "rc_2",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0,
+        60.0,
+        75.0,
+        90.0,
+        105.0,
+        120.0,
+        135.0,
+        150.0
+      ],
+      "legacy_rings_inside": 4,
+      "peak_arcsec": 30.0,
+      "peak_shift_kms": -8.458063372845858,
+      "peak_over_published_sigma": 5.179937744347023
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 64,
+      "mesh": 512,
+      "anchor": "zhang_photometry",
+      "model": "m22_1",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -4.1207665927192405,
+      "peak_over_published_sigma": 1.8562011678915495
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 64,
+      "mesh": 512,
+      "anchor": "zhang_photometry",
+      "model": "rc_0.25",
+      "inside_arcsec": [
+        15.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -0.018453293561046635,
+      "peak_over_published_sigma": 0.008312294396867852
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 64,
+      "mesh": 512,
+      "anchor": "zhang_photometry",
+      "model": "rc_0.5",
+      "inside_arcsec": [
+        15.0,
+        30.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -2.3179801087974408,
+      "peak_over_published_sigma": 1.0441351841429913
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 64,
+      "mesh": 512,
+      "anchor": "zhang_photometry",
+      "model": "rc_1",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0,
+        60.0
+      ],
+      "legacy_rings_inside": 1,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -5.570917047520913,
+      "peak_over_published_sigma": 2.5094220934778884
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 64,
+      "mesh": 512,
+      "anchor": "zhang_photometry",
+      "model": "rc_2",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0,
+        60.0,
+        75.0,
+        90.0,
+        105.0,
+        120.0,
+        135.0,
+        150.0
+      ],
+      "legacy_rings_inside": 4,
+      "peak_arcsec": 30.0,
+      "peak_shift_kms": -8.226730578195045,
+      "peak_over_published_sigma": 5.181274867150716
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 64,
+      "mesh": 1024,
+      "anchor": "sparc_m_l_0p5",
+      "model": "m22_1",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -3.9890140226378747,
+      "peak_over_published_sigma": 1.796853163350394
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 64,
+      "mesh": 1024,
+      "anchor": "sparc_m_l_0p5",
+      "model": "rc_0.25",
+      "inside_arcsec": [
+        15.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -0.014149951135230765,
+      "peak_over_published_sigma": 0.00637385186271656
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 64,
+      "mesh": 1024,
+      "anchor": "sparc_m_l_0p5",
+      "model": "rc_0.5",
+      "inside_arcsec": [
+        15.0,
+        30.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -2.3390035811754686,
+      "peak_over_published_sigma": 1.0536052167457064
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 64,
+      "mesh": 1024,
+      "anchor": "sparc_m_l_0p5",
+      "model": "rc_1",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0,
+        60.0
+      ],
+      "legacy_rings_inside": 1,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -5.679785714653969,
+      "peak_over_published_sigma": 2.558462033627914
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 64,
+      "mesh": 1024,
+      "anchor": "sparc_m_l_0p5",
+      "model": "rc_2",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0,
+        60.0,
+        75.0,
+        90.0,
+        105.0,
+        120.0,
+        135.0,
+        150.0
+      ],
+      "legacy_rings_inside": 4,
+      "peak_arcsec": 30.0,
+      "peak_shift_kms": -8.43845485516838,
+      "peak_over_published_sigma": 5.178343047350559
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 64,
+      "mesh": 1024,
+      "anchor": "zhang_photometry",
+      "model": "m22_1",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -4.096659233393863,
+      "peak_over_published_sigma": 1.8453419970242626
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 64,
+      "mesh": 1024,
+      "anchor": "zhang_photometry",
+      "model": "rc_0.25",
+      "inside_arcsec": [
+        15.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -0.01837345036584992,
+      "peak_over_published_sigma": 0.008276328993626089
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 64,
+      "mesh": 1024,
+      "anchor": "zhang_photometry",
+      "model": "rc_0.5",
+      "inside_arcsec": [
+        15.0,
+        30.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -2.30623573758068,
+      "peak_over_published_sigma": 1.0388449268381441
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 64,
+      "mesh": 1024,
+      "anchor": "zhang_photometry",
+      "model": "rc_1",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0,
+        60.0
+      ],
+      "legacy_rings_inside": 1,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -5.53370135833347,
+      "peak_over_published_sigma": 2.492658269519581
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 64,
+      "mesh": 1024,
+      "anchor": "zhang_photometry",
+      "model": "rc_2",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0,
+        60.0,
+        75.0,
+        90.0,
+        105.0,
+        120.0,
+        135.0,
+        150.0
+      ],
+      "legacy_rings_inside": 4,
+      "peak_arcsec": 30.0,
+      "peak_shift_kms": -8.205893523023642,
+      "peak_over_published_sigma": 5.179481922213332
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 128,
+      "mesh": 1024,
+      "anchor": "sparc_m_l_0p5",
+      "model": "m22_1",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -4.0103297606399035,
+      "peak_over_published_sigma": 1.8064548471350916
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 128,
+      "mesh": 1024,
+      "anchor": "sparc_m_l_0p5",
+      "model": "rc_0.25",
+      "inside_arcsec": [
+        15.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -0.014206999500828488,
+      "peak_over_published_sigma": 0.006399549324697516
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 128,
+      "mesh": 1024,
+      "anchor": "sparc_m_l_0p5",
+      "model": "rc_0.5",
+      "inside_arcsec": [
+        15.0,
+        30.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -2.350014343609658,
+      "peak_over_published_sigma": 1.05856501964399
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 128,
+      "mesh": 1024,
+      "anchor": "sparc_m_l_0p5",
+      "model": "rc_1",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0,
+        60.0
+      ],
+      "legacy_rings_inside": 1,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -5.715020224492326,
+      "peak_over_published_sigma": 2.5743334344560025
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 128,
+      "mesh": 1024,
+      "anchor": "sparc_m_l_0p5",
+      "model": "rc_2",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0,
+        60.0,
+        75.0,
+        90.0,
+        105.0,
+        120.0,
+        135.0,
+        150.0
+      ],
+      "legacy_rings_inside": 4,
+      "peak_arcsec": 30.0,
+      "peak_shift_kms": -8.457968275410453,
+      "peak_over_published_sigma": 5.1798285979077265
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 128,
+      "mesh": 1024,
+      "anchor": "zhang_photometry",
+      "model": "m22_1",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -4.1207459233314125,
+      "peak_over_published_sigma": 1.856191857356492
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 128,
+      "mesh": 1024,
+      "anchor": "zhang_photometry",
+      "model": "rc_0.25",
+      "inside_arcsec": [
+        15.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -0.018453225280113728,
+      "peak_over_published_sigma": 0.008312263639690868
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 128,
+      "mesh": 1024,
+      "anchor": "zhang_photometry",
+      "model": "rc_0.5",
+      "inside_arcsec": [
+        15.0,
+        30.0
+      ],
+      "legacy_rings_inside": 0,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -2.3179700532962713,
+      "peak_over_published_sigma": 1.0441306546379598
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 128,
+      "mesh": 1024,
+      "anchor": "zhang_photometry",
+      "model": "rc_1",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0,
+        60.0
+      ],
+      "legacy_rings_inside": 1,
+      "peak_arcsec": 15.0,
+      "peak_shift_kms": -5.570885087051378,
+      "peak_over_published_sigma": 2.50940769686999
+    },
+    {
+      "gas_height_kpc": 0.65,
+      "box_kpc": 128,
+      "mesh": 1024,
+      "anchor": "zhang_photometry",
+      "model": "rc_2",
+      "inside_arcsec": [
+        15.0,
+        30.0,
+        45.0,
+        60.0,
+        75.0,
+        90.0,
+        105.0,
+        120.0,
+        135.0,
+        150.0
+      ],
+      "legacy_rings_inside": 4,
+      "peak_arcsec": 30.0,
+      "peak_shift_kms": -8.226629486791854,
+      "peak_over_published_sigma": 5.181152145134434
+    }
+  ]
+}

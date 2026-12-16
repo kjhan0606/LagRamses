@@ -1,0 +1,2 @@
+Static reference force calculation. No snapshots or backups.
+free_bytes=185793859551232
