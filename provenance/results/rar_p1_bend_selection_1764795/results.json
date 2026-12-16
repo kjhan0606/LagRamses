@@ -1,0 +1,3797 @@
+{
+  "NGC7793_Halpha": {
+    "matched": [
+      {
+        "stride": 2,
+        "inner_kpc": [
+          1.05,
+          1.4,
+          1.75
+        ],
+        "outer_kpc": [
+          1.92,
+          2.27,
+          2.62
+        ],
+        "offset_dex": 0.004005478460475667,
+        "tracer": "Dicaire2008_T3_Halpha_36cm"
+      },
+      {
+        "stride": 2,
+        "inner_kpc": [
+          1.05,
+          1.4,
+          1.75
+        ],
+        "outer_kpc": [
+          2.1,
+          2.45,
+          2.79
+        ],
+        "offset_dex": -0.01899806268516491,
+        "tracer": "Dicaire2008_T3_Halpha_36cm"
+      },
+      {
+        "stride": 2,
+        "inner_kpc": [
+          1.05,
+          1.4,
+          1.75
+        ],
+        "outer_kpc": [
+          2.27,
+          2.62,
+          2.97
+        ],
+        "offset_dex": -0.0475723125435894,
+        "tracer": "Dicaire2008_T3_Halpha_36cm"
+      },
+      {
+        "stride": 2,
+        "inner_kpc": [
+          1.22,
+          1.57,
+          1.92
+        ],
+        "outer_kpc": [
+          2.1,
+          2.45,
+          2.79
+        ],
+        "offset_dex": -0.011095058025505804,
+        "tracer": "Dicaire2008_T3_Halpha_36cm"
+      },
+      {
+        "stride": 2,
+        "inner_kpc": [
+          1.22,
+          1.57,
+          1.92
+        ],
+        "outer_kpc": [
+          2.27,
+          2.62,
+          2.97
+        ],
+        "offset_dex": -0.039669307883930305,
+        "tracer": "Dicaire2008_T3_Halpha_36cm"
+      },
+      {
+        "stride": 2,
+        "inner_kpc": [
+          1.4,
+          1.75,
+          2.1
+        ],
+        "outer_kpc": [
+          2.27,
+          2.62,
+          2.97
+        ],
+        "offset_dex": -0.03852385270846495,
+        "tracer": "Dicaire2008_T3_Halpha_36cm"
+      }
+    ],
+    "omitted_pairs": 66,
+    "geometry_control": [
+      {
+        "matched": {
+          "stride": 2,
+          "inner_kpc": [
+            1.05,
+            1.4,
+            1.75
+          ],
+          "outer_kpc": [
+            1.92,
+            2.27,
+            2.62
+          ],
+          "offset_dex": 0.004005478460475667,
+          "tracer": "Dicaire2008_T3_Halpha_36cm"
+        },
+        "comparison": {
+          "stride": 2,
+          "inner_kpc": [
+            1.57,
+            1.92,
+            2.27
+          ],
+          "outer_kpc": [
+            2.45,
+            2.79,
+            3.16
+          ],
+          "offset_dex": -0.06569116574318584,
+          "tracer": "Dicaire2008_T3_Halpha_36cm"
+        },
+        "geometry_distance": 0.014184634991956102
+      },
+      {
+        "matched": {
+          "stride": 2,
+          "inner_kpc": [
+            1.05,
+            1.4,
+            1.75
+          ],
+          "outer_kpc": [
+            2.1,
+            2.45,
+            2.79
+          ],
+          "offset_dex": -0.01899806268516491,
+          "tracer": "Dicaire2008_T3_Halpha_36cm"
+        },
+        "comparison": {
+          "stride": 2,
+          "inner_kpc": [
+            2.45,
+            2.79,
+            3.16
+          ],
+          "outer_kpc": [
+            3.51,
+            3.85,
+            4.2
+          ],
+          "offset_dex": -0.14311692580910038,
+          "tracer": "Dicaire2008_T3_Halpha_36cm"
+        },
+        "geometry_distance": 0.017060200960446834
+      },
+      {
+        "matched": {
+          "stride": 2,
+          "inner_kpc": [
+            1.05,
+            1.4,
+            1.75
+          ],
+          "outer_kpc": [
+            2.27,
+            2.62,
+            2.97
+          ],
+          "offset_dex": -0.0475723125435894,
+          "tracer": "Dicaire2008_T3_Halpha_36cm"
+        },
+        "comparison": {
+          "stride": 2,
+          "inner_kpc": [
+            1.22,
+            1.57,
+            1.92
+          ],
+          "outer_kpc": [
+            2.45,
+            2.79,
+            3.16
+          ],
+          "offset_dex": -0.05971590238057755,
+          "tracer": "Dicaire2008_T3_Halpha_36cm"
+        },
+        "geometry_distance": 0.014184634991956102
+      },
+      {
+        "matched": {
+          "stride": 2,
+          "inner_kpc": [
+            1.22,
+            1.57,
+            1.92
+          ],
+          "outer_kpc": [
+            2.1,
+            2.45,
+            2.79
+          ],
+          "offset_dex": -0.011095058025505804,
+          "tracer": "Dicaire2008_T3_Halpha_36cm"
+        },
+        "comparison": {
+          "stride": 2,
+          "inner_kpc": [
+            2.27,
+            2.62,
+            2.97
+          ],
+          "outer_kpc": [
+            3.16,
+            3.51,
+            3.85
+          ],
+          "offset_dex": -0.11391308224292637,
+          "tracer": "Dicaire2008_T3_Halpha_36cm"
+        },
+        "geometry_distance": 0.011299555253932891
+      },
+      {
+        "matched": {
+          "stride": 2,
+          "inner_kpc": [
+            1.22,
+            1.57,
+            1.92
+          ],
+          "outer_kpc": [
+            2.27,
+            2.62,
+            2.97
+          ],
+          "offset_dex": -0.039669307883930305,
+          "tracer": "Dicaire2008_T3_Halpha_36cm"
+        },
+        "comparison": {
+          "stride": 2,
+          "inner_kpc": [
+            2.27,
+            2.62,
+            2.97
+          ],
+          "outer_kpc": [
+            3.33,
+            3.68,
+            4.03
+          ],
+          "offset_dex": -0.13881084606343277,
+          "tracer": "Dicaire2008_T3_Halpha_36cm"
+        },
+        "geometry_distance": 0.009478743954543775
+      },
+      {
+        "matched": {
+          "stride": 2,
+          "inner_kpc": [
+            1.4,
+            1.75,
+            2.1
+          ],
+          "outer_kpc": [
+            2.27,
+            2.62,
+            2.97
+          ],
+          "offset_dex": -0.03852385270846495,
+          "tracer": "Dicaire2008_T3_Halpha_36cm"
+        },
+        "comparison": {
+          "stride": 2,
+          "inner_kpc": [
+            1.75,
+            2.1,
+            2.45
+          ],
+          "outer_kpc": [
+            2.62,
+            2.97,
+            3.33
+          ],
+          "offset_dex": -0.09192899040728371,
+          "tracer": "Dicaire2008_T3_Halpha_36cm"
+        },
+        "geometry_distance": 0.014184634991956102
+      }
+    ],
+    "ring_count": 20,
+    "records": [
+      {
+        "covariance": "diagonal",
+        "anchor": "things_kroupa_ml_with_sparc_luminosity",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 2.4420673598110114,
+          "after_slope": 0.1751449305538658,
+          "after_quadratic": 0.1611454601082125,
+          "matched": 0.07979169275075969,
+          "matched_plus_unmatched": 0.15863443244225592,
+          "geometry_control": 0.040648511040628756
+        },
+        "ranks": {
+          "shape": 19,
+          "after_slope": 18,
+          "after_quadratic": 17,
+          "matched": 5,
+          "matched_plus_unmatched": 15,
+          "geometry_control": 6
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "anchor": "things_kroupa_ml_with_sparc_luminosity",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 1.406478856377877,
+          "after_slope": 0.20285558882222116,
+          "after_quadratic": 0.17577937060022186,
+          "matched": 0.09453075868529287,
+          "matched_plus_unmatched": 0.17285814301443264,
+          "geometry_control": 0.03966341153498527
+        },
+        "ranks": {
+          "shape": 19,
+          "after_slope": 18,
+          "after_quadratic": 17,
+          "matched": 5,
+          "matched_plus_unmatched": 15,
+          "geometry_control": 6
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "anchor": "phangs_chabrier_stellar_mass",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 2.306745773373672,
+          "after_slope": 0.18220366776035318,
+          "after_quadratic": 0.18162012611458253,
+          "matched": 0.08997249583189854,
+          "matched_plus_unmatched": 0.1789207055534734,
+          "geometry_control": 0.042744820699930526
+        },
+        "ranks": {
+          "shape": 19,
+          "after_slope": 18,
+          "after_quadratic": 17,
+          "matched": 5,
+          "matched_plus_unmatched": 15,
+          "geometry_control": 6
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "anchor": "phangs_chabrier_stellar_mass",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 1.406478856377877,
+          "after_slope": 0.20285558882222116,
+          "after_quadratic": 0.17577937060022186,
+          "matched": 0.09453075868529287,
+          "matched_plus_unmatched": 0.17285814301443264,
+          "geometry_control": 0.03966341153498527
+        },
+        "ranks": {
+          "shape": 19,
+          "after_slope": 18,
+          "after_quadratic": 17,
+          "matched": 5,
+          "matched_plus_unmatched": 15,
+          "geometry_control": 6
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "anchor": "things_kroupa_ml_with_sparc_luminosity",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 1.3113331776451886,
+          "after_slope": 0.2593577071708235,
+          "after_quadratic": 0.21563747604081035,
+          "matched": 0.13215668952969414,
+          "matched_plus_unmatched": 0.21310517268813362,
+          "geometry_control": 0.07635317392919679
+        },
+        "ranks": {
+          "shape": 19,
+          "after_slope": 18,
+          "after_quadratic": 17,
+          "matched": 5,
+          "matched_plus_unmatched": 15,
+          "geometry_control": 6
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "anchor": "things_kroupa_ml_with_sparc_luminosity",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 0.7819754921590043,
+          "after_slope": 0.2346261749680584,
+          "after_quadratic": 0.23393326535776413,
+          "matched": 0.1533669987361023,
+          "matched_plus_unmatched": 0.23099003809360968,
+          "geometry_control": 0.07544399888599829
+        },
+        "ranks": {
+          "shape": 19,
+          "after_slope": 18,
+          "after_quadratic": 17,
+          "matched": 5,
+          "matched_plus_unmatched": 15,
+          "geometry_control": 6
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "anchor": "phangs_chabrier_stellar_mass",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 1.243200645331255,
+          "after_slope": 0.26332767648923955,
+          "after_quadratic": 0.23889240550500387,
+          "matched": 0.14677059132440715,
+          "matched_plus_unmatched": 0.23622377993905785,
+          "geometry_control": 0.07974930957524334
+        },
+        "ranks": {
+          "shape": 19,
+          "after_slope": 18,
+          "after_quadratic": 17,
+          "matched": 5,
+          "matched_plus_unmatched": 15,
+          "geometry_control": 6
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "anchor": "phangs_chabrier_stellar_mass",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 0.7819754921590043,
+          "after_slope": 0.2346261749680584,
+          "after_quadratic": 0.23393326535776413,
+          "matched": 0.1533669987361023,
+          "matched_plus_unmatched": 0.23099003809360968,
+          "geometry_control": 0.07544399888599829
+        },
+        "ranks": {
+          "shape": 19,
+          "after_slope": 18,
+          "after_quadratic": 17,
+          "matched": 5,
+          "matched_plus_unmatched": 15,
+          "geometry_control": 6
+        }
+      }
+    ]
+  },
+  "DDO154_CB1989": {
+    "matched": [
+      {
+        "stride": 1,
+        "inner_kpc": [
+          2.3503767260190305,
+          2.937970907523788,
+          3.5255650890285457
+        ],
+        "outer_kpc": [
+          4.113159270533303,
+          4.700753452038061,
+          5.288347633542818
+        ],
+        "max_abs_offset_dex": 0.03762621474896466,
+        "min_gap_by_halo_dex": [
+          0.01296885805744008,
+          0.013633555561737065,
+          0.014199691691124894,
+          0.012792787343667733,
+          0.01348513481864222,
+          0.014069463370300017,
+          0.012605777821565134,
+          0.013325801540174265,
+          0.013927798351929699,
+          0.012440658901894608,
+          0.013179100272657784,
+          0.01379995871686246,
+          0.0122311967433264,
+          0.01298890940302666,
+          0.013634241131537106,
+          0.012008119021906793,
+          0.012784105928825618,
+          0.013451010390295615
+        ],
+        "max_gap_by_halo_dex": [
+          0.018654924456925848,
+          0.019602936032255158,
+          0.02040745671596511,
+          0.01839333494162876,
+          0.019366992816042483,
+          0.02019492380764465,
+          0.018115575429062503,
+          0.019114066020290643,
+          0.019964669605165852,
+          0.017870504407464516,
+          0.01888893055815899,
+          0.01975775965487081,
+          0.01755998118824298,
+          0.018601126465129347,
+          0.019490783291194802,
+          0.01722985461727422,
+          0.018292196779791325,
+          0.019201384434237134
+        ],
+        "same_sign_all": true
+      },
+      {
+        "stride": 1,
+        "inner_kpc": [
+          2.937970907523788,
+          3.5255650890285457,
+          4.113159270533303
+        ],
+        "outer_kpc": [
+          4.700753452038061,
+          5.288347633542818,
+          5.875941815047576
+        ],
+        "max_abs_offset_dex": 0.045253815771112336,
+        "min_gap_by_halo_dex": [
+          0.00767692445960666,
+          0.008096250446998354,
+          0.008457820649082848,
+          0.007550242260087714,
+          0.007982218166115551,
+          0.008354573810245292,
+          0.007414797855839872,
+          0.00785894581615576,
+          0.00824161229326048,
+          0.007294510172643598,
+          0.007748367365722153,
+          0.008139217583110536,
+          0.007141069588507243,
+          0.007605912831714967,
+          0.00800598784609452,
+          0.0069767266551279405,
+          0.007451729276986008,
+          0.007860312305457029
+        ],
+        "max_gap_by_halo_dex": [
+          0.012172274285938922,
+          0.012737330884721398,
+          0.013219067334814039,
+          0.01199147322240135,
+          0.012571922894828003,
+          0.013067207347618126,
+          0.011798354669269262,
+          0.012393538600340204,
+          0.012901779651947276,
+          0.011627063182326314,
+          0.012233929714210223,
+          0.012752449578060432,
+          0.011408917164617893,
+          0.012028901283370086,
+          0.012558988600784193,
+          0.011175773595898608,
+          0.011807754227662226,
+          0.01234847182714427
+        ],
+        "same_sign_all": true
+      }
+    ],
+    "omitted_pairs": 32,
+    "geometry_control": [
+      {
+        "matched": {
+          "stride": 1,
+          "inner_kpc": [
+            2.3503767260190305,
+            2.937970907523788,
+            3.5255650890285457
+          ],
+          "outer_kpc": [
+            4.113159270533303,
+            4.700753452038061,
+            5.288347633542818
+          ],
+          "max_abs_offset_dex": 0.03762621474896466,
+          "min_gap_by_halo_dex": [
+            0.01296885805744008,
+            0.013633555561737065,
+            0.014199691691124894,
+            0.012792787343667733,
+            0.01348513481864222,
+            0.014069463370300017,
+            0.012605777821565134,
+            0.013325801540174265,
+            0.013927798351929699,
+            0.012440658901894608,
+            0.013179100272657784,
+            0.01379995871686246,
+            0.0122311967433264,
+            0.01298890940302666,
+            0.013634241131537106,
+            0.012008119021906793,
+            0.012784105928825618,
+            0.013451010390295615
+          ],
+          "max_gap_by_halo_dex": [
+            0.018654924456925848,
+            0.019602936032255158,
+            0.02040745671596511,
+            0.01839333494162876,
+            0.019366992816042483,
+            0.02019492380764465,
+            0.018115575429062503,
+            0.019114066020290643,
+            0.019964669605165852,
+            0.017870504407464516,
+            0.01888893055815899,
+            0.01975775965487081,
+            0.01755998118824298,
+            0.018601126465129347,
+            0.019490783291194802,
+            0.01722985461727422,
+            0.018292196779791325,
+            0.019201384434237134
+          ],
+          "same_sign_all": true
+        },
+        "comparison": {
+          "stride": 1,
+          "inner_kpc": [
+            1.7627825445142729,
+            2.3503767260190305,
+            2.937970907523788
+          ],
+          "outer_kpc": [
+            3.5255650890285457,
+            4.113159270533303,
+            4.700753452038061
+          ],
+          "offset_dex": -0.07012313271025473,
+          "tracer": "CB1989"
+        },
+        "geometry_distance": 2.220446049250313e-16
+      },
+      {
+        "matched": {
+          "stride": 1,
+          "inner_kpc": [
+            2.937970907523788,
+            3.5255650890285457,
+            4.113159270533303
+          ],
+          "outer_kpc": [
+            4.700753452038061,
+            5.288347633542818,
+            5.875941815047576
+          ],
+          "max_abs_offset_dex": 0.045253815771112336,
+          "min_gap_by_halo_dex": [
+            0.00767692445960666,
+            0.008096250446998354,
+            0.008457820649082848,
+            0.007550242260087714,
+            0.007982218166115551,
+            0.008354573810245292,
+            0.007414797855839872,
+            0.00785894581615576,
+            0.00824161229326048,
+            0.007294510172643598,
+            0.007748367365722153,
+            0.008139217583110536,
+            0.007141069588507243,
+            0.007605912831714967,
+            0.00800598784609452,
+            0.0069767266551279405,
+            0.007451729276986008,
+            0.007860312305457029
+          ],
+          "max_gap_by_halo_dex": [
+            0.012172274285938922,
+            0.012737330884721398,
+            0.013219067334814039,
+            0.01199147322240135,
+            0.012571922894828003,
+            0.013067207347618126,
+            0.011798354669269262,
+            0.012393538600340204,
+            0.012901779651947276,
+            0.011627063182326314,
+            0.012233929714210223,
+            0.012752449578060432,
+            0.011408917164617893,
+            0.012028901283370086,
+            0.012558988600784193,
+            0.011175773595898608,
+            0.011807754227662226,
+            0.01234847182714427
+          ],
+          "same_sign_all": true
+        },
+        "comparison": {
+          "stride": 1,
+          "inner_kpc": [
+            4.113159270533303,
+            4.700753452038061,
+            5.288347633542818
+          ],
+          "outer_kpc": [
+            5.875941815047576,
+            6.463535996552333,
+            7.051130178057091
+          ],
+          "offset_dex": -0.13774910868383106,
+          "tracer": "CB1989"
+        },
+        "geometry_distance": 3.608224830031759e-16
+      }
+    ],
+    "ring_count": 12,
+    "records": [
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 256,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 31.84069529373583,
+          "after_slope": 7.3544007204262565,
+          "after_quadratic": 5.873493688404933,
+          "matched": 3.167951361492655,
+          "matched_plus_unmatched": 5.873493688404941,
+          "geometry_control": 0.5234530579121589
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 256,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 12.32074730741455,
+          "after_slope": 2.221476314088325,
+          "after_quadratic": 1.5956751029156402,
+          "matched": 0.8123951099427454,
+          "matched_plus_unmatched": 1.5956751029156266,
+          "geometry_control": 0.12729486109419566
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 256,
+        "anchor": "zhang_photometry",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 34.32724905567863,
+          "after_slope": 7.2575891061195605,
+          "after_quadratic": 5.650705254823331,
+          "matched": 3.0290242570887034,
+          "matched_plus_unmatched": 5.6507052548233565,
+          "geometry_control": 0.49408356254259417
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 256,
+        "anchor": "zhang_photometry",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 12.32074730741455,
+          "after_slope": 2.221476314088325,
+          "after_quadratic": 1.5956751029156402,
+          "matched": 0.8123951099427454,
+          "matched_plus_unmatched": 1.5956751029156266,
+          "geometry_control": 0.12729486109419566
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 512,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 31.604043456067444,
+          "after_slope": 7.7241649733700815,
+          "after_quadratic": 6.188957136994262,
+          "matched": 3.266150683331651,
+          "matched_plus_unmatched": 6.1889571369942695,
+          "geometry_control": 0.5290902029885023
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 512,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 12.334063737447298,
+          "after_slope": 2.558194686027587,
+          "after_quadratic": 1.9839949597738542,
+          "matched": 0.9869474101803312,
+          "matched_plus_unmatched": 1.9839949597738422,
+          "geometry_control": 0.20157651455121747
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 512,
+        "anchor": "zhang_photometry",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 34.09175011645333,
+          "after_slope": 7.6288444144841225,
+          "after_quadratic": 5.972112569535087,
+          "matched": 3.1314844853691697,
+          "matched_plus_unmatched": 5.972112569535119,
+          "geometry_control": 0.5100597089883739
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 512,
+        "anchor": "zhang_photometry",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 12.334063737447298,
+          "after_slope": 2.558194686027587,
+          "after_quadratic": 1.9839949597738542,
+          "matched": 0.9869474101803312,
+          "matched_plus_unmatched": 1.9839949597738422,
+          "geometry_control": 0.20157651455121747
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 1024,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 31.614508489810618,
+          "after_slope": 7.857676483623474,
+          "after_quadratic": 6.290872077634035,
+          "matched": 3.3750048238316515,
+          "matched_plus_unmatched": 6.290872077634045,
+          "geometry_control": 0.5353303671507661
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 1024,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 12.323431016347364,
+          "after_slope": 2.647245783324363,
+          "after_quadratic": 2.057681129842706,
+          "matched": 1.0413574668954098,
+          "matched_plus_unmatched": 2.0576811298426945,
+          "geometry_control": 0.2050206057964194
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 1024,
+        "anchor": "zhang_photometry",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 34.09827628687991,
+          "after_slope": 7.7603914185569085,
+          "after_quadratic": 6.072558322729075,
+          "matched": 3.237783672857642,
+          "matched_plus_unmatched": 6.072558322729106,
+          "geometry_control": 0.5134117700291485
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 1024,
+        "anchor": "zhang_photometry",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 12.323431016347364,
+          "after_slope": 2.647245783324363,
+          "after_quadratic": 2.057681129842706,
+          "matched": 1.0413574668954098,
+          "matched_plus_unmatched": 2.0576811298426945,
+          "geometry_control": 0.2050206057964194
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.2,
+        "box_kpc": 128,
+        "mesh": 1024,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 31.656039557399815,
+          "after_slope": 7.713665426452605,
+          "after_quadratic": 6.167123101987195,
+          "matched": 3.2495501542418332,
+          "matched_plus_unmatched": 6.167123101987201,
+          "geometry_control": 0.5332403404901778
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.2,
+        "box_kpc": 128,
+        "mesh": 1024,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 12.349960078000466,
+          "after_slope": 2.5498514071834335,
+          "after_quadratic": 1.9757428100431929,
+          "matched": 0.9769317364407476,
+          "matched_plus_unmatched": 1.9757428100431813,
+          "geometry_control": 0.20830192027548314
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.2,
+        "box_kpc": 128,
+        "mesh": 1024,
+        "anchor": "zhang_photometry",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 34.14110274876762,
+          "after_slope": 7.618634454932214,
+          "after_quadratic": 5.950900301543765,
+          "matched": 3.115106925013502,
+          "matched_plus_unmatched": 5.950900301543799,
+          "geometry_control": 0.5144536627614228
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.2,
+        "box_kpc": 128,
+        "mesh": 1024,
+        "anchor": "zhang_photometry",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 12.349960078000466,
+          "after_slope": 2.5498514071834335,
+          "after_quadratic": 1.9757428100431929,
+          "matched": 0.9769317364407476,
+          "matched_plus_unmatched": 1.9757428100431813,
+          "geometry_control": 0.20830192027548314
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 256,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 27.385030008562804,
+          "after_slope": 6.551537760754621,
+          "after_quadratic": 4.577097068547722,
+          "matched": 2.2883431369555147,
+          "matched_plus_unmatched": 4.577097068547725,
+          "geometry_control": 0.38046238762671725
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 256,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 8.078556318292327,
+          "after_slope": 1.446162524789788,
+          "after_quadratic": 0.9870764912176192,
+          "matched": 0.45617745997559,
+          "matched_plus_unmatched": 0.9870764912176113,
+          "geometry_control": 0.1514365288177558
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 256,
+        "anchor": "zhang_photometry",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 29.96311320538332,
+          "after_slope": 6.5264825255868715,
+          "after_quadratic": 4.4293504216178645,
+          "matched": 2.196453098611563,
+          "matched_plus_unmatched": 4.429350421617888,
+          "geometry_control": 0.37582233370517126
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 256,
+        "anchor": "zhang_photometry",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 8.078556318292327,
+          "after_slope": 1.446162524789788,
+          "after_quadratic": 0.9870764912176192,
+          "matched": 0.45617745997559,
+          "matched_plus_unmatched": 0.9870764912176113,
+          "geometry_control": 0.1514365288177558
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 512,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 26.9810663109267,
+          "after_slope": 6.942214699008796,
+          "after_quadratic": 4.774972249278293,
+          "matched": 2.320830607735476,
+          "matched_plus_unmatched": 4.7749722492783,
+          "geometry_control": 0.475296215033863
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 512,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 7.888724113161239,
+          "after_slope": 1.7532227633560744,
+          "after_quadratic": 1.2085174141168835,
+          "matched": 0.5450957716199833,
+          "matched_plus_unmatched": 1.2085174141168757,
+          "geometry_control": 0.21288911241881128
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 512,
+        "anchor": "zhang_photometry",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 29.557383005484414,
+          "after_slope": 6.919460004259671,
+          "after_quadratic": 4.6310672230421455,
+          "matched": 2.232104819907063,
+          "matched_plus_unmatched": 4.631067223042172,
+          "geometry_control": 0.47339197322362714
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 512,
+        "anchor": "zhang_photometry",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 7.888724113161239,
+          "after_slope": 1.7532227633560744,
+          "after_quadratic": 1.2085174141168835,
+          "matched": 0.5450957716199833,
+          "matched_plus_unmatched": 1.2085174141168757,
+          "geometry_control": 0.21288911241881128
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 1024,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 26.924441045740092,
+          "after_slope": 7.070574666429599,
+          "after_quadratic": 4.824000777434631,
+          "matched": 2.359705327372349,
+          "matched_plus_unmatched": 4.824000777434636,
+          "geometry_control": 0.45905910217805695
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 1024,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 7.818749513321858,
+          "after_slope": 1.84354414365063,
+          "after_quadratic": 1.2389948595429814,
+          "matched": 0.5558021870727151,
+          "matched_plus_unmatched": 1.238994859542974,
+          "geometry_control": 0.21519389061726837
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 1024,
+        "anchor": "zhang_photometry",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 29.49690081649803,
+          "after_slope": 7.047676223779276,
+          "after_quadratic": 4.679550857021541,
+          "matched": 2.2698247070570092,
+          "matched_plus_unmatched": 4.67955085702157,
+          "geometry_control": 0.4571184836621391
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 1024,
+        "anchor": "zhang_photometry",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 7.818749513321858,
+          "after_slope": 1.84354414365063,
+          "after_quadratic": 1.2389948595429814,
+          "matched": 0.5558021870727151,
+          "matched_plus_unmatched": 1.238994859542974,
+          "geometry_control": 0.21519389061726837
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.65,
+        "box_kpc": 128,
+        "mesh": 1024,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 27.04058636934788,
+          "after_slope": 6.939089979333836,
+          "after_quadratic": 4.7550425488213754,
+          "matched": 2.3046445357154903,
+          "matched_plus_unmatched": 4.755042548821382,
+          "geometry_control": 0.4791669342736775
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.65,
+        "box_kpc": 128,
+        "mesh": 1024,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 7.905449658376965,
+          "after_slope": 1.7476849330702071,
+          "after_quadratic": 1.2015556917854309,
+          "matched": 0.5347042678051774,
+          "matched_plus_unmatched": 1.201555691785423,
+          "geometry_control": 0.2181148321116706
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.65,
+        "box_kpc": 128,
+        "mesh": 1024,
+        "anchor": "zhang_photometry",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 29.614043859779027,
+          "after_slope": 6.916318694731518,
+          "after_quadratic": 4.611773944112659,
+          "matched": 2.2161240773791504,
+          "matched_plus_unmatched": 4.611773944112686,
+          "geometry_control": 0.4774224089165806
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.65,
+        "box_kpc": 128,
+        "mesh": 1024,
+        "anchor": "zhang_photometry",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 7.905449658376965,
+          "after_slope": 1.7476849330702071,
+          "after_quadratic": 1.2015556917854309,
+          "matched": 0.5347042678051774,
+          "matched_plus_unmatched": 1.201555691785423,
+          "geometry_control": 0.2181148321116706
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 256,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 25.166343762932712,
+          "after_slope": 8.073882301686028,
+          "after_quadratic": 6.555549326126726,
+          "matched": 4.243621808713878,
+          "matched_plus_unmatched": 6.555549326126721,
+          "geometry_control": 0.8402569650202434
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 256,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 9.407206099882313,
+          "after_slope": 2.359710138756648,
+          "after_quadratic": 1.7730540290273478,
+          "matched": 1.096737402242015,
+          "matched_plus_unmatched": 1.773054029027342,
+          "geometry_control": 0.20368615919365174
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 256,
+        "anchor": "zhang_photometry",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 26.802737513186006,
+          "after_slope": 7.9105081317363,
+          "after_quadratic": 6.2973781245088425,
+          "matched": 4.05807902966228,
+          "matched_plus_unmatched": 6.2973781245088505,
+          "geometry_control": 0.7923539638809494
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 256,
+        "anchor": "zhang_photometry",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 9.407206099882313,
+          "after_slope": 2.359710138756648,
+          "after_quadratic": 1.7730540290273478,
+          "matched": 1.096737402242015,
+          "matched_plus_unmatched": 1.773054029027342,
+          "geometry_control": 0.20368615919365174
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 512,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 25.1468007882806,
+          "after_slope": 8.49016132684467,
+          "after_quadratic": 6.909707752996379,
+          "matched": 4.36992692550418,
+          "matched_plus_unmatched": 6.909707752996377,
+          "geometry_control": 0.8461132970388208
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 512,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 9.605337938584496,
+          "after_slope": 2.816724307109657,
+          "after_quadratic": 2.266667642734793,
+          "matched": 1.3244255397639237,
+          "matched_plus_unmatched": 2.2666676427347876,
+          "geometry_control": 0.3277066169238763
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 512,
+        "anchor": "zhang_photometry",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 26.78153794070668,
+          "after_slope": 8.332242300704168,
+          "after_quadratic": 6.661152836132025,
+          "matched": 4.190107962506199,
+          "matched_plus_unmatched": 6.6611528361320325,
+          "geometry_control": 0.8160933972091673
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 512,
+        "anchor": "zhang_photometry",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 9.605337938584496,
+          "after_slope": 2.816724307109657,
+          "after_quadratic": 2.266667642734793,
+          "matched": 1.3244255397639237,
+          "matched_plus_unmatched": 2.2666676427347876,
+          "geometry_control": 0.3277066169238763
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 1024,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 25.188418140388354,
+          "after_slope": 8.625108221404554,
+          "after_quadratic": 7.011027098697028,
+          "matched": 4.520201843960855,
+          "matched_plus_unmatched": 7.011027098697027,
+          "geometry_control": 0.8557896575350508
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 1024,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 9.62117140603058,
+          "after_slope": 2.910848361128597,
+          "after_quadratic": 2.342553018304587,
+          "matched": 1.3997197965047907,
+          "matched_plus_unmatched": 2.3425530183045797,
+          "geometry_control": 0.3316719287956554
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 1024,
+        "anchor": "zhang_photometry",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 26.818341252162913,
+          "after_slope": 8.465594389295614,
+          "after_quadratic": 6.761299007058009,
+          "matched": 4.336904006893038,
+          "matched_plus_unmatched": 6.761299007058017,
+          "geometry_control": 0.8206944121816934
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 1024,
+        "anchor": "zhang_photometry",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 9.62117140603058,
+          "after_slope": 2.910848361128597,
+          "after_quadratic": 2.342553018304587,
+          "matched": 1.3997197965047907,
+          "matched_plus_unmatched": 2.3425530183045797,
+          "geometry_control": 0.3316719287956554
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.2,
+        "box_kpc": 128,
+        "mesh": 1024,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 25.17266616952856,
+          "after_slope": 8.473643489553659,
+          "after_quadratic": 6.886042173480488,
+          "matched": 4.347358985899744,
+          "matched_plus_unmatched": 6.886042173480486,
+          "geometry_control": 0.852827421668925
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.2,
+        "box_kpc": 128,
+        "mesh": 1024,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 9.610794941634802,
+          "after_slope": 2.8065848477840545,
+          "after_quadratic": 2.2575792629442306,
+          "matched": 1.3104782831643311,
+          "matched_plus_unmatched": 2.257579262944224,
+          "geometry_control": 0.33876109347505734
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.2,
+        "box_kpc": 128,
+        "mesh": 1024,
+        "anchor": "zhang_photometry",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 26.80606960247988,
+          "after_slope": 8.316048627372352,
+          "after_quadratic": 6.63810681475782,
+          "matched": 4.167831980001636,
+          "matched_plus_unmatched": 6.6381068147578235,
+          "geometry_control": 0.8232325821085921
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.2,
+        "box_kpc": 128,
+        "mesh": 1024,
+        "anchor": "zhang_photometry",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 9.610794941634802,
+          "after_slope": 2.8065848477840545,
+          "after_quadratic": 2.2575792629442306,
+          "matched": 1.3104782831643311,
+          "matched_plus_unmatched": 2.257579262944224,
+          "geometry_control": 0.33876109347505734
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 256,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 21.355656666650578,
+          "after_slope": 6.773863906324555,
+          "after_quadratic": 4.864010508643892,
+          "matched": 3.0734089215741496,
+          "matched_plus_unmatched": 4.864010508643888,
+          "geometry_control": 0.6133381237917962
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 256,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 6.113383511996834,
+          "after_slope": 1.4830253069105044,
+          "after_quadratic": 1.0931113854239096,
+          "matched": 0.6265742130646603,
+          "matched_plus_unmatched": 1.0931113854239043,
+          "geometry_control": 0.25010081356988095
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 256,
+        "anchor": "zhang_photometry",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 23.10004325716736,
+          "after_slope": 6.703372486432716,
+          "after_quadratic": 4.699510615370001,
+          "matched": 2.9509191806094393,
+          "matched_plus_unmatched": 4.699510615370004,
+          "geometry_control": 0.6069753132877063
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 256,
+        "anchor": "zhang_photometry",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 6.113383511996834,
+          "after_slope": 1.4830253069105044,
+          "after_quadratic": 1.0931113854239096,
+          "matched": 0.6265742130646603,
+          "matched_plus_unmatched": 1.0931113854239043,
+          "geometry_control": 0.25010081356988095
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 512,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 21.152286649699207,
+          "after_slope": 7.147191489448062,
+          "after_quadratic": 5.053844304639221,
+          "matched": 3.1147308073238826,
+          "matched_plus_unmatched": 5.053844304639215,
+          "geometry_control": 0.7745447593964041
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 512,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 6.085606775899841,
+          "after_slope": 1.8226287759338433,
+          "after_quadratic": 1.3521253502477817,
+          "matched": 0.7424576628271881,
+          "matched_plus_unmatched": 1.3521253502477755,
+          "geometry_control": 0.35260060173700186
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 512,
+        "anchor": "zhang_photometry",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 22.89270513245588,
+          "after_slope": 7.081440086642598,
+          "after_quadratic": 4.896004035520221,
+          "matched": 2.9965118185557444,
+          "matched_plus_unmatched": 4.896004035520225,
+          "geometry_control": 0.7726086783009153
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 512,
+        "anchor": "zhang_photometry",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 6.085606775899841,
+          "after_slope": 1.8226287759338433,
+          "after_quadratic": 1.3521253502477817,
+          "matched": 0.7424576628271881,
+          "matched_plus_unmatched": 1.3521253502477755,
+          "geometry_control": 0.35260060173700186
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 1024,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 21.12722570046663,
+          "after_slope": 7.259169960585821,
+          "after_quadratic": 5.090294663875918,
+          "matched": 3.170403463752207,
+          "matched_plus_unmatched": 5.090294663875913,
+          "geometry_control": 0.7462763237177138
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 1024,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 6.0431819478649915,
+          "after_slope": 1.8985128245747853,
+          "after_quadratic": 1.371872735491929,
+          "matched": 0.7588830841930613,
+          "matched_plus_unmatched": 1.3718727354919231,
+          "geometry_control": 0.3560027440763066
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 1024,
+        "anchor": "zhang_photometry",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 22.863500128520368,
+          "after_slope": 7.193507261708866,
+          "after_quadratic": 4.932108190392508,
+          "matched": 3.0505902855437057,
+          "matched_plus_unmatched": 4.932108190392509,
+          "geometry_control": 0.7443291867746346
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 1024,
+        "anchor": "zhang_photometry",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 6.0431819478649915,
+          "after_slope": 1.8985128245747853,
+          "after_quadratic": 1.371872735491929,
+          "matched": 0.7588830841930613,
+          "matched_plus_unmatched": 1.3718727354919231,
+          "geometry_control": 0.3560027440763066
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.65,
+        "box_kpc": 128,
+        "mesh": 1024,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 21.186019930089067,
+          "after_slope": 7.137883938736508,
+          "after_quadratic": 5.032813774567114,
+          "matched": 3.092722119908805,
+          "matched_plus_unmatched": 5.032813774567111,
+          "geometry_control": 0.781163848238837
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.65,
+        "box_kpc": 128,
+        "mesh": 1024,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 6.093254223777599,
+          "after_slope": 1.8157868004080318,
+          "after_quadratic": 1.3450092156417963,
+          "matched": 0.7279520523447616,
+          "matched_plus_unmatched": 1.3450092156417903,
+          "geometry_control": 0.3613852427084025
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.65,
+        "box_kpc": 128,
+        "mesh": 1024,
+        "anchor": "zhang_photometry",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 22.92487807595337,
+          "after_slope": 7.072278858955218,
+          "after_quadratic": 4.8755995137947465,
+          "matched": 2.97477083181893,
+          "matched_plus_unmatched": 4.87559951379475,
+          "geometry_control": 0.7794934122455208
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.65,
+        "box_kpc": 128,
+        "mesh": 1024,
+        "anchor": "zhang_photometry",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 6.093254223777599,
+          "after_slope": 1.8157868004080318,
+          "after_quadratic": 1.3450092156417963,
+          "matched": 0.7279520523447616,
+          "matched_plus_unmatched": 1.3450092156417903,
+          "geometry_control": 0.3613852427084025
+        },
+        "ranks": {
+          "shape": 11,
+          "after_slope": 10,
+          "after_quadratic": 9,
+          "matched": 2,
+          "matched_plus_unmatched": 9,
+          "geometry_control": 2
+        }
+      }
+    ]
+  },
+  "DDO154_Iorio": {
+    "matched": [
+      {
+        "stride": 1,
+        "inner_kpc": [
+          2.3503767260190305,
+          2.937970907523788,
+          3.5255650890285457
+        ],
+        "outer_kpc": [
+          4.113159270533303,
+          4.700753452038061,
+          5.288347633542818
+        ],
+        "max_abs_offset_dex": 0.03762621474896466,
+        "min_gap_by_halo_dex": [
+          0.01296885805744008,
+          0.013633555561737065,
+          0.014199691691124894,
+          0.012792787343667733,
+          0.01348513481864222,
+          0.014069463370300017,
+          0.012605777821565134,
+          0.013325801540174265,
+          0.013927798351929699,
+          0.012440658901894608,
+          0.013179100272657784,
+          0.01379995871686246,
+          0.0122311967433264,
+          0.01298890940302666,
+          0.013634241131537106,
+          0.012008119021906793,
+          0.012784105928825618,
+          0.013451010390295615
+        ],
+        "max_gap_by_halo_dex": [
+          0.018654924456925848,
+          0.019602936032255158,
+          0.02040745671596511,
+          0.01839333494162876,
+          0.019366992816042483,
+          0.02019492380764465,
+          0.018115575429062503,
+          0.019114066020290643,
+          0.019964669605165852,
+          0.017870504407464516,
+          0.01888893055815899,
+          0.01975775965487081,
+          0.01755998118824298,
+          0.018601126465129347,
+          0.019490783291194802,
+          0.01722985461727422,
+          0.018292196779791325,
+          0.019201384434237134
+        ],
+        "same_sign_all": true
+      },
+      {
+        "stride": 1,
+        "inner_kpc": [
+          2.937970907523788,
+          3.5255650890285457,
+          4.113159270533303
+        ],
+        "outer_kpc": [
+          4.700753452038061,
+          5.288347633542818,
+          5.875941815047576
+        ],
+        "max_abs_offset_dex": 0.045253815771112336,
+        "min_gap_by_halo_dex": [
+          0.00767692445960666,
+          0.008096250446998354,
+          0.008457820649082848,
+          0.007550242260087714,
+          0.007982218166115551,
+          0.008354573810245292,
+          0.007414797855839872,
+          0.00785894581615576,
+          0.00824161229326048,
+          0.007294510172643598,
+          0.007748367365722153,
+          0.008139217583110536,
+          0.007141069588507243,
+          0.007605912831714967,
+          0.00800598784609452,
+          0.0069767266551279405,
+          0.007451729276986008,
+          0.007860312305457029
+        ],
+        "max_gap_by_halo_dex": [
+          0.012172274285938922,
+          0.012737330884721398,
+          0.013219067334814039,
+          0.01199147322240135,
+          0.012571922894828003,
+          0.013067207347618126,
+          0.011798354669269262,
+          0.012393538600340204,
+          0.012901779651947276,
+          0.011627063182326314,
+          0.012233929714210223,
+          0.012752449578060432,
+          0.011408917164617893,
+          0.012028901283370086,
+          0.012558988600784193,
+          0.011175773595898608,
+          0.011807754227662226,
+          0.01234847182714427
+        ],
+        "same_sign_all": true
+      }
+    ],
+    "omitted_pairs": 1,
+    "geometry_control": null,
+    "ring_count": 7,
+    "records": [
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 256,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 5.363305502654711,
+          "after_slope": 0.785092269158439,
+          "after_quadratic": 0.6883252175057399,
+          "matched": 0.5491230153100815,
+          "matched_plus_unmatched": 0.610977727622903
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 256,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 2.103443275055096,
+          "after_slope": 0.2352506764865824,
+          "after_quadratic": 0.188883169856163,
+          "matched": 0.1386848542745452,
+          "matched_plus_unmatched": 0.15291309663181335
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 256,
+        "anchor": "zhang_photometry",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 5.805179234649654,
+          "after_slope": 0.7666861790964089,
+          "after_quadratic": 0.6604789366161659,
+          "matched": 0.5248901950030936,
+          "matched_plus_unmatched": 0.5840482888388419
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 256,
+        "anchor": "zhang_photometry",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 2.103443275055096,
+          "after_slope": 0.2352506764865824,
+          "after_quadratic": 0.188883169856163,
+          "matched": 0.1386848542745452,
+          "matched_plus_unmatched": 0.15291309663181335
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 512,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 5.332823209093739,
+          "after_slope": 0.811652144431133,
+          "after_quadratic": 0.7330185674478491,
+          "matched": 0.567596974424611,
+          "matched_plus_unmatched": 0.6357017271308593
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 512,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 2.0936289605073632,
+          "after_slope": 0.2774439010972631,
+          "after_quadratic": 0.2473094613990595,
+          "matched": 0.17044395258422518,
+          "matched_plus_unmatched": 0.19468046279215617
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 512,
+        "anchor": "zhang_photometry",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 5.774753275925599,
+          "after_slope": 0.7929335532568448,
+          "after_quadratic": 0.705928242507558,
+          "matched": 0.5440939554321859,
+          "matched_plus_unmatched": 0.6096591707911226
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 512,
+        "anchor": "zhang_photometry",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 2.0936289605073632,
+          "after_slope": 0.2774439010972631,
+          "after_quadratic": 0.2473094613990595,
+          "matched": 0.17044395258422518,
+          "matched_plus_unmatched": 0.19468046279215617
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 1024,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 5.325338236259069,
+          "after_slope": 0.8369461689655414,
+          "after_quadratic": 0.7512020915468438,
+          "matched": 0.5852257652100039,
+          "matched_plus_unmatched": 0.6466415559595029
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 1024,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 2.09065054586381,
+          "after_slope": 0.288030982755586,
+          "after_quadratic": 0.25711429436947325,
+          "matched": 0.17925535142603877,
+          "matched_plus_unmatched": 0.20107715207358434
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 1024,
+        "anchor": "zhang_photometry",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 5.767064807321585,
+          "after_slope": 0.8178969421814765,
+          "after_quadratic": 0.7237883786713437,
+          "matched": 0.5612989421938418,
+          "matched_plus_unmatched": 0.620360767377425
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 1024,
+        "anchor": "zhang_photometry",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 2.09065054586381,
+          "after_slope": 0.288030982755586,
+          "after_quadratic": 0.25711429436947325,
+          "matched": 0.17925535142603877,
+          "matched_plus_unmatched": 0.20107715207358434
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.2,
+        "box_kpc": 128,
+        "mesh": 1024,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 5.342848977891805,
+          "after_slope": 0.810092342119446,
+          "after_quadratic": 0.730519717982532,
+          "matched": 0.5648129965136282,
+          "matched_plus_unmatched": 0.632838813920262
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.2,
+        "box_kpc": 128,
+        "mesh": 1024,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 2.0974381568693716,
+          "after_slope": 0.27648904224450116,
+          "after_quadratic": 0.2463175758071885,
+          "matched": 0.16884727299629732,
+          "matched_plus_unmatched": 0.19305603691780265
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.2,
+        "box_kpc": 128,
+        "mesh": 1024,
+        "anchor": "zhang_photometry",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 5.784303574391739,
+          "after_slope": 0.7914197150806999,
+          "after_quadratic": 0.7034846279233581,
+          "matched": 0.5413502749000315,
+          "matched_plus_unmatched": 0.6068348325074436
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.2,
+        "box_kpc": 128,
+        "mesh": 1024,
+        "anchor": "zhang_photometry",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 2.0974381568693716,
+          "after_slope": 0.27648904224450116,
+          "after_quadratic": 0.2463175758071885,
+          "matched": 0.16884727299629732,
+          "matched_plus_unmatched": 0.19305603691780265
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 256,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 4.707541085315761,
+          "after_slope": 0.6270057769682174,
+          "after_quadratic": 0.5086622373417256,
+          "matched": 0.3945229245476458,
+          "matched_plus_unmatched": 0.4246523284064088
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 256,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 1.398327413469436,
+          "after_slope": 0.1536972352508883,
+          "after_quadratic": 0.12535473324905252,
+          "matched": 0.07560767087345077,
+          "matched_plus_unmatched": 0.07940510602657025
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 256,
+        "anchor": "zhang_photometry",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 5.161499100847288,
+          "after_slope": 0.618232528186012,
+          "after_quadratic": 0.4905235127031404,
+          "matched": 0.3784440322192438,
+          "matched_plus_unmatched": 0.40705353183085863
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 256,
+        "anchor": "zhang_photometry",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 1.398327413469436,
+          "after_slope": 0.1536972352508883,
+          "after_quadratic": 0.12535473324905252,
+          "matched": 0.07560767087345077,
+          "matched_plus_unmatched": 0.07940510602657025
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 512,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 4.653505986434788,
+          "after_slope": 0.641234532815643,
+          "after_quadratic": 0.5292791275291069,
+          "matched": 0.40072156506332424,
+          "matched_plus_unmatched": 0.4307734057772828
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 512,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 1.3645902633412323,
+          "after_slope": 0.1783492480405044,
+          "after_quadratic": 0.15269200383460932,
+          "matched": 0.09160382313578444,
+          "matched_plus_unmatched": 0.09866365350296366
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 512,
+        "anchor": "zhang_photometry",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 5.1078288011481385,
+          "after_slope": 0.6326661589319797,
+          "after_quadratic": 0.5116084841640641,
+          "matched": 0.38517899899009655,
+          "matched_plus_unmatched": 0.4138541163546545
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 512,
+        "anchor": "zhang_photometry",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 1.3645902633412323,
+          "after_slope": 0.1783492480405044,
+          "after_quadratic": 0.15269200383460932,
+          "matched": 0.09160382313578444,
+          "matched_plus_unmatched": 0.09866365350296366
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 1024,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 4.643271713983246,
+          "after_slope": 0.6542875693945045,
+          "after_quadratic": 0.5345425721922024,
+          "matched": 0.40653227887150933,
+          "matched_plus_unmatched": 0.43352128002502444
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 1024,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 1.3560241635220691,
+          "after_slope": 0.1822807994524309,
+          "after_quadratic": 0.15388187912110304,
+          "matched": 0.09302191853027093,
+          "matched_plus_unmatched": 0.09891424666210384
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 1024,
+        "anchor": "zhang_photometry",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 5.097453947716677,
+          "after_slope": 0.6456500748359679,
+          "after_quadratic": 0.5167521933464428,
+          "matched": 0.3908073016192606,
+          "matched_plus_unmatched": 0.416506402863178
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 1024,
+        "anchor": "zhang_photometry",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 1.3560241635220691,
+          "after_slope": 0.1822807994524309,
+          "after_quadratic": 0.15388187912110304,
+          "matched": 0.09302191853027093,
+          "matched_plus_unmatched": 0.09891424666210384
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.65,
+        "box_kpc": 128,
+        "mesh": 1024,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 4.664686221969987,
+          "after_slope": 0.6404104261981158,
+          "after_quadratic": 0.5269482031710178,
+          "matched": 0.3980014017516615,
+          "matched_plus_unmatched": 0.4280604815059437
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.65,
+        "box_kpc": 128,
+        "mesh": 1024,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 1.3685478476949258,
+          "after_slope": 0.17765027352633145,
+          "after_quadratic": 0.15180427823090537,
+          "matched": 0.08993132534344758,
+          "matched_plus_unmatched": 0.09702341854375822
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.65,
+        "box_kpc": 128,
+        "mesh": 1024,
+        "anchor": "zhang_photometry",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 5.118498806932594,
+          "after_slope": 0.6318681139068488,
+          "after_quadratic": 0.5093292479708311,
+          "matched": 0.38249586240112854,
+          "matched_plus_unmatched": 0.4111757437708905
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "diagonal",
+        "height_kpc": 0.65,
+        "box_kpc": 128,
+        "mesh": 1024,
+        "anchor": "zhang_photometry",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 1.3685478476949258,
+          "after_slope": 0.17765027352633145,
+          "after_quadratic": 0.15180427823090537,
+          "matched": 0.08993132534344758,
+          "matched_plus_unmatched": 0.09702341854375822
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 256,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 4.342973054412549,
+          "after_slope": 0.9729149524299225,
+          "after_quadratic": 0.8614129052845758,
+          "matched": 0.6972945838103626,
+          "matched_plus_unmatched": 0.7768970671098826
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 256,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 1.7117925870420307,
+          "after_slope": 0.29276897995273327,
+          "after_quadratic": 0.23760999604020303,
+          "matched": 0.1764726597032496,
+          "matched_plus_unmatched": 0.19406831939550367
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 256,
+        "anchor": "zhang_photometry",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 4.7077999565939646,
+          "after_slope": 0.9481938177525971,
+          "after_quadratic": 0.8268290688911942,
+          "matched": 0.6665392733378106,
+          "matched_plus_unmatched": 0.7426721525847643
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 256,
+        "anchor": "zhang_photometry",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 1.7117925870420307,
+          "after_slope": 0.29276897995273327,
+          "after_quadratic": 0.23760999604020303,
+          "matched": 0.1764726597032496,
+          "matched_plus_unmatched": 0.19406831939550367
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 512,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 4.32433003052256,
+          "after_slope": 1.0170890828131653,
+          "after_quadratic": 0.9222668171101349,
+          "matched": 0.7206159236345376,
+          "matched_plus_unmatched": 0.8101109264093903
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 512,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 1.7067720809086155,
+          "after_slope": 0.35525659171618135,
+          "after_quadratic": 0.31666619129793255,
+          "matched": 0.2165128165101658,
+          "matched_plus_unmatched": 0.24981490344621077
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 512,
+        "anchor": "zhang_photometry",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 4.688200673664107,
+          "after_slope": 0.9923427573552218,
+          "after_quadratic": 0.888711045463656,
+          "matched": 0.6907850961496691,
+          "matched_plus_unmatched": 0.7770447885582199
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 512,
+        "anchor": "zhang_photometry",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 1.7067720809086155,
+          "after_slope": 0.35525659171618135,
+          "after_quadratic": 0.31666619129793255,
+          "matched": 0.2165128165101658,
+          "matched_plus_unmatched": 0.24981490344621077
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 1024,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 4.310833842961948,
+          "after_slope": 1.0458794070843684,
+          "after_quadratic": 0.9410491646795726,
+          "matched": 0.7431167703571611,
+          "matched_plus_unmatched": 0.8203779093370536
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 1024,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 1.701703698790825,
+          "after_slope": 0.36785084354765724,
+          "after_quadratic": 0.32738301194477004,
+          "matched": 0.22779563694037036,
+          "matched_plus_unmatched": 0.2564457073171539
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 1024,
+        "anchor": "zhang_photometry",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 4.674370693747914,
+          "after_slope": 1.0208961426577474,
+          "after_quadratic": 0.9072148619013529,
+          "matched": 0.7127484236829871,
+          "matched_plus_unmatched": 0.7871034461013657
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.2,
+        "box_kpc": 64,
+        "mesh": 1024,
+        "anchor": "zhang_photometry",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 1.701703698790825,
+          "after_slope": 0.36785084354765724,
+          "after_quadratic": 0.32738301194477004,
+          "matched": 0.22779563694037036,
+          "matched_plus_unmatched": 0.2564457073171539
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.2,
+        "box_kpc": 128,
+        "mesh": 1024,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 4.332771014572292,
+          "after_slope": 1.015234262667703,
+          "after_quadratic": 0.9194093135055003,
+          "matched": 0.717073159518737,
+          "matched_plus_unmatched": 0.8065738469071433
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.2,
+        "box_kpc": 128,
+        "mesh": 1024,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 1.710225305315333,
+          "after_slope": 0.35438236777336296,
+          "after_quadratic": 0.31574965795782123,
+          "matched": 0.21446647226761717,
+          "matched_plus_unmatched": 0.24781601138532094
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.2,
+        "box_kpc": 128,
+        "mesh": 1024,
+        "anchor": "zhang_photometry",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 4.6963244728317255,
+          "after_slope": 0.9905453191991629,
+          "after_quadratic": 0.8859257760694881,
+          "matched": 0.6872931947023058,
+          "matched_plus_unmatched": 0.7735540840020021
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.2,
+        "box_kpc": 128,
+        "mesh": 1024,
+        "anchor": "zhang_photometry",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 1.710225305315333,
+          "after_slope": 0.35438236777336296,
+          "after_quadratic": 0.31574965795782123,
+          "matched": 0.21446647226761717,
+          "matched_plus_unmatched": 0.24781601138532094
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 256,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 3.8097498161024235,
+          "after_slope": 0.7732448560118376,
+          "after_quadratic": 0.6336119421357129,
+          "matched": 0.501255848606955,
+          "matched_plus_unmatched": 0.5347434645318081
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 256,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 1.1406331972468255,
+          "after_slope": 0.1990008147375408,
+          "after_quadratic": 0.16093683182589164,
+          "matched": 0.09698590886519998,
+          "matched_plus_unmatched": 0.10028567783402144
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 256,
+        "anchor": "zhang_photometry",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 4.185701786614224,
+          "after_slope": 0.7608873997097344,
+          "after_quadratic": 0.6113297992363255,
+          "matched": 0.48086416621788275,
+          "matched_plus_unmatched": 0.512509962656939
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 256,
+        "anchor": "zhang_photometry",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 1.1406331972468255,
+          "after_slope": 0.1990008147375408,
+          "after_quadratic": 0.16093683182589164,
+          "matched": 0.09698590886519998,
+          "matched_plus_unmatched": 0.10028567783402144
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 512,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 3.76609803624477,
+          "after_slope": 0.7967567267618044,
+          "after_quadratic": 0.6617434331706843,
+          "matched": 0.5090430237081686,
+          "matched_plus_unmatched": 0.542222282754255
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 512,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 1.1124767608443615,
+          "after_slope": 0.23237094941896155,
+          "after_quadratic": 0.1968998040848279,
+          "matched": 0.11699102539951346,
+          "matched_plus_unmatched": 0.12472663534107224
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 512,
+        "anchor": "zhang_photometry",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 4.141775477406025,
+          "after_slope": 0.7847027745384562,
+          "after_quadratic": 0.6400640486117471,
+          "matched": 0.48933111034755133,
+          "matched_plus_unmatched": 0.5208763165492184
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 512,
+        "anchor": "zhang_photometry",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 1.1124767608443615,
+          "after_slope": 0.23237094941896155,
+          "after_quadratic": 0.1968998040848279,
+          "matched": 0.11699102539951346,
+          "matched_plus_unmatched": 0.12472663534107224
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 1024,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 3.7538275617989054,
+          "after_slope": 0.8115660177478685,
+          "after_quadratic": 0.666826559065666,
+          "matched": 0.5165604379242031,
+          "matched_plus_unmatched": 0.5447103566201111
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 1024,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 1.1041666561179837,
+          "after_slope": 0.23687480871903235,
+          "after_quadratic": 0.19789706037211216,
+          "matched": 0.11894321989009063,
+          "matched_plus_unmatched": 0.1248150005554511
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 1024,
+        "anchor": "zhang_photometry",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 4.129307590855068,
+          "after_slope": 0.7994758358314483,
+          "after_quadratic": 0.6450563142823587,
+          "matched": 0.49661869723075197,
+          "matched_plus_unmatched": 0.5232885294678499
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.65,
+        "box_kpc": 64,
+        "mesh": 1024,
+        "anchor": "zhang_photometry",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 1.1041666561179837,
+          "after_slope": 0.23687480871903235,
+          "after_quadratic": 0.19789706037211216,
+          "matched": 0.11894321989009063,
+          "matched_plus_unmatched": 0.1248150005554511
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.65,
+        "box_kpc": 128,
+        "mesh": 1024,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 3.7756379617737537,
+          "after_slope": 0.7957326798222666,
+          "after_quadratic": 0.6591440553886146,
+          "matched": 0.5055770788500852,
+          "matched_plus_unmatched": 0.5388698073072772
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.65,
+        "box_kpc": 128,
+        "mesh": 1024,
+        "anchor": "sparc_m_l_0p5",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 1.1161165038379133,
+          "after_slope": 0.23181271684060242,
+          "after_quadratic": 0.19617065771849884,
+          "matched": 0.11482893563794719,
+          "matched_plus_unmatched": 0.12268148024342584
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.65,
+        "box_kpc": 128,
+        "mesh": 1024,
+        "anchor": "zhang_photometry",
+        "comparator": "NFW",
+        "distances": {
+          "shape": 4.150951664828228,
+          "after_slope": 0.7837111834364806,
+          "after_quadratic": 0.6375320133661101,
+          "matched": 0.48591160456568655,
+          "matched_plus_unmatched": 0.5175645465814014
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      },
+      {
+        "covariance": "exponential_1kpc",
+        "height_kpc": 0.65,
+        "box_kpc": 128,
+        "mesh": 1024,
+        "anchor": "zhang_photometry",
+        "comparator": "simple_scalar",
+        "distances": {
+          "shape": 1.1161165038379133,
+          "after_slope": 0.23181271684060242,
+          "after_quadratic": 0.19617065771849884,
+          "matched": 0.11482893563794719,
+          "matched_plus_unmatched": 0.12268148024342584
+        },
+        "ranks": {
+          "shape": 6,
+          "after_slope": 5,
+          "after_quadratic": 4,
+          "matched": 2,
+          "matched_plus_unmatched": 3
+        }
+      }
+    ]
+  }
+}
