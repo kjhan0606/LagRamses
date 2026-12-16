@@ -113,8 +113,9 @@ def audit(root, ranks, steps, mode):
     gross, net, radiated = acc[:, 7], acc[:, 8], acc[:, 10]
     np.testing.assert_allclose((acc[:, 11] - acc[:, 29]) * acc[:, 6], gross, atol=4e-15, rtol=1e-8)
     np.testing.assert_allclose(net, gross * (1 - acc[:, 9]), atol=1e-20, rtol=1e-10)
-    if np.any(gross <= 0.) or np.any(radiated <= 0.):
+    if np.any(gross < 0.) or np.any(radiated < 0.) or np.any((gross == 0.) != (radiated == 0.)):
         raise ValueError("Invalid Bondi mass transfer or luminosity")
+    np.testing.assert_array_equal(np.unique(acc[gross > 0., 3]), identities)
     step = acc[:, 0].astype(int)
     by_step = np.arange(steps)
     np.testing.assert_allclose(before_acc[:, 3] - after_acc[:, 3],
