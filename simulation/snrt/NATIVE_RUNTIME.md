@@ -2747,8 +2747,11 @@ IR is accounted for directly without dispatching radiation scattering.
 Grammar CPU job `1763030` advanced three steps on a 4³ grid (MPI2/OpenMP4)
 with CHIMES and live grains, zero RT transactions, no snapshots and a
 maximum dust exchange/escape energy-balance residual of `6.618e-14`.
-The otherwise identical one-step baseline `1762898` skipped the material
-advance. This check covers an initially warm grain population.
+The matched one-step baseline `1762898` skipped the material advance.
+Grammar CPU job `1763114` began at a grain temperature of 1.534 K,
+recorded positive CMB receipts on two successive steps, and closed the
+material energy ledger with a maximum relative residual of `3.333e-14`.
+CHIMES retains its 1 K lower grain-temperature input bound.
 
 The existing `gpu_*` RUN_PARAMS remain independent: `radiation_transport='none'`
 does not turn CUDA hydro/Poisson on or off. The current cosmological dust
