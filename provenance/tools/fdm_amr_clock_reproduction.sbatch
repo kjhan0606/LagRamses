@@ -14,6 +14,8 @@ base=/gpfs/kjhan/RAR_QUMOND
 rev=${1:?Pass the diagnostic source revision}
 [[ "${2:-2}" == 1 || "${2:-2}" == 2 ]]
 substeps=${2:-2}
+clock_mode=${4:-measure}
+[[ "$clock_mode" == measure || ( "$clock_mode" == verify && "$substeps" == 1 ) ]]
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/fdm_amr_clock_reproduction.sbatch")
 source_run=$base/runs/fdm_spatial_convergence_1765652
 build=$base/runs/fdm_grafic_phase_1764758
@@ -41,7 +43,7 @@ sha256sum "$build/ramses_final3d" > executable.sha256
 git -C "$repo" show "$rev:tests/check_fdm_clock.py" > check_fdm_clock.py
 cat > output_policy.txt <<POLICY
 Effective inputs: $root/all_wave/effective.nml and $root/hjm_wave/effective.nml.
-Short fixed-patch L6 to L7 hydro and FDM clock reproduction, with $substeps child steps per coarse step.
+Short fixed-patch L6 to L7 hydro and FDM clock reproduction, with $substeps child steps per coarse step. Clock mode: $clock_mode.
 noutput=1, unreachable aout=1.1 and tout=1.0d100. Periodic snapshot and backup intervals 1000000000.
 No simulation dumps or backups. Source and diagnostic data budget 2 GiB. Free bytes at launch $free.
 POLICY
@@ -127,7 +129,7 @@ for name in all_wave hjm_wave; do
         test "${#snapshots[@]}" -eq 0
     )
 done
-"${py[@]}" - "$substeps" <<'PY' > clock.json
+"${py[@]}" - "$substeps" "$clock_mode" <<'PY' > clock.json
 import json
 from pathlib import Path
 import re
@@ -137,6 +139,7 @@ from check_fdm_clock import audit
 
 report = {}
 children = int(sys.argv[1])
+verify = sys.argv[2] == 'verify'
 for name in ("all_wave", "hjm_wave"):
     lines = (Path(name) / "run.log").read_text().splitlines()
     counts = [int(match[1]) for line in lines if (match := re.search(r"Level\s+7 has\s+(\d+) grids", line))]
@@ -150,7 +153,21 @@ for name in ("all_wave", "hjm_wave"):
     if (steps < 2 or set(levels) != {6, 7} or levels[6]["representation"] != mode
             or levels[7]["representation"] != "wave" or levels[7]["calls"] != steps * children):
         raise ValueError(f"{name} did not complete the requested two-level paths")
-    report[name] = dict(result, refined_oct_counts=sorted(set(counts)))
+    if verify:
+        committed = [
+            line.split("RAR_FDM_COMMITTED_DT_V1", 1)[1].split()
+            for line in lines if "RAR_FDM_COMMITTED_DT_V1" in line
+        ]
+        expected = [(str(step), str(level)) for step in range(steps) for level in (6, 7)]
+        actual = [tuple(row[:2]) for row in committed]
+        if actual != expected:
+            raise ValueError(f"{name} did not commit exactly once per level, parent first")
+        gas = {tuple(row[:2]): float(row[9]) for row in records}
+        if not result["matched"] or any(float(row[2]) != gas[tuple(row[:2])] for row in committed):
+            raise ValueError(f"{name} used different FDM and gas intervals")
+        if len(set(gas.values())) < 2:
+            raise ValueError(f"{name} never changed the shared interval")
+    report[name] = dict(result, refined_oct_counts=sorted(set(counts)), committed_intervals_verified=verify)
 print(json.dumps(report, indent=2, allow_nan=False))
 PY
 sha256sum --strict --status -c inputs.sha256

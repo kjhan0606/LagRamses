@@ -58,6 +58,7 @@ recursive subroutine amr_step(ilevel,icount)
   integer(kind=8)::nleaf_lb
   logical::ok_defrag,output_now_all,lb_timing_sample
   logical::phi_topology_changed,phi_topology_changed_all,advance_uniform_wave
+  logical::advance_synchronized_fdm,fdm_last_occupied_level
 !!$  integer::i,idim,ivar
 !!$  logical::ok_defrag
   logical,save::first_step=.true.
@@ -497,6 +498,7 @@ recursive subroutine amr_step(ilevel,icount)
   ! Gravity update
   !---------------
   advance_uniform_wave=.false.
+  advance_synchronized_fdm=.false.
   fdm_clock_log=.false.
   if(use_fdm.and.hydro.and..not.static.and.myid==1)then
      fdm_clock_env=''
@@ -772,11 +774,12 @@ recursive subroutine amr_step(ilevel,icount)
 
      ! FDM is a wave/fluid field and must also evolve when PIC is disabled.
      ! For PIC runs this remains after the particle gravity synchronization.
-     ! The wave uses a full interval, unlike the gravity synchronization
-     ! above. For a uniform wave without particles the CFL step is final
-     ! after newdt_fine. A subcycled parent can still be retimed by children.
+     ! The wave uses a full interval, unlike the gravity synchronization above.
      advance_uniform_wave=use_fdm.and.levelmin==nlevelmax.and..not.pic.and..not.fdm_use_hjm
-     if(use_fdm.and..not.advance_uniform_wave)then
+     if(use_fdm.and.hydro.and..not.pic.and..not.static.and.levelmin<nlevelmax)then
+        advance_synchronized_fdm=all(nsubcycle(levelmin:nlevelmax-1)==1)
+     endif
+     if(use_fdm.and..not.advance_uniform_wave.and..not.advance_synchronized_fdm)then
         if(fdm_clock_log)fdm_clock_used=dtnew(ilevel)
         call fdm_step(ilevel)
      endif
@@ -875,6 +878,24 @@ recursive subroutine amr_step(ilevel,icount)
      if(fdm_clock_log)fdm_clock_used=dtnew(ilevel)
      call fdm_step(ilevel)
      call timer('courant','start')
+  end if
+
+  if(advance_synchronized_fdm)then
+     fdm_last_occupied_level=ilevel==nlevelmax
+     if(ilevel<nlevelmax)fdm_last_occupied_level=numbtot(1,ilevel+1)==0
+     if(fdm_last_occupied_level)then
+        ! The finest occupied level has selected the shared interval after
+        ! every parent cap. Advance coarse FDM first to fill the fine ghosts.
+        ! Fine wave reflux then credits the updated parent before restriction.
+        dtnew(levelmin:ilevel)=dtnew(ilevel)
+        do i=levelmin,ilevel
+           if(fdm_clock_log)then
+              write(*,'(A,1X,2(I0,1X),ES25.16E3)') 'RAR_FDM_COMMITTED_DT_V1', nstep_coarse,i,dtnew(i)
+           end if
+           call fdm_step(i)
+        end do
+        call timer('courant','start')
+     end if
   end if
 
 #ifdef STELLAR_RADIOACTIVE
@@ -988,7 +1009,10 @@ recursive subroutine amr_step(ilevel,icount)
      ! waiting until post-hydro dust growth would transport stale abundances.
      call chimes_prepare_level(ilevel,.true.)
 #endif
-     if(fdm_clock_log)fdm_clock_gas=dtnew(ilevel)
+     if(fdm_clock_log)then
+        if(advance_synchronized_fdm)fdm_clock_used=dtnew(ilevel)
+        fdm_clock_gas=dtnew(ilevel)
+     end if
      call godunov_fine(ilevel)
      if(fdm_clock_log)then
         write(*,'(A,1X,5(I0,1X),5(ES25.16E3,1X))') 'RAR_FDM_CLOCK_V1', &
