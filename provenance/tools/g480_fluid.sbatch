@@ -69,7 +69,9 @@ cat storage.txt work/music.conf
 sha256sum work/music.conf points.txt storage.txt job.sbatch revision.txt parents.sha256 > inputs.sha256
 (cd work; srun --mpi=pmi2 --cpu-bind=cores ../MUSIC music.conf > ../music.log 2>&1)
 grep -Fq 'Done!' music.log
-grep -Fq 'Generating velocity perturbations' work/music.conf_log.txt
+for species in CDM baryon; do
+    test "$(grep -Fc "Writing $species velocities" work/music.conf_log.txt)" -eq 3
+done
 if grep -Eiq 'ERROR:|FATAL|invalid conversion|(^|[^[:alpha:]])nan([^[:alpha:]]|$)' music.log; then touch FAILED; exit 1; fi
 grep '  work/wnoise_' "$old/artifacts.sha256" > noise.sha256
 test "$(wc -l < noise.sha256)" -eq 4
