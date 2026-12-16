@@ -15,7 +15,7 @@ pixel. The survey and stellar centres match the same label within 0.31 arcsec.
 Both geometries now satisfy 16 arcsec and at least seven pairs including
 the major axis. The detected atomic mass changes from 7.72e8 to 7.26e8
 solar masses across these releases. At 104 arcsec it changes by 1.2%
-in the H I geometry and 0.7% in the infrared geometry. Those values
+in the H I geometry and 0.9% in the infrared geometry. Those values
 describe the detected flux in the source mask. The 18.53-degree difference
 between the stellar and H I axes remains a geometry systematic. This
 analysis used total-intensity maps, their masks and S4G photometry.
