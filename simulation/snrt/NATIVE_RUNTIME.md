@@ -2851,6 +2851,21 @@ impulse immediately. The comparison establishes an early-time difference.
 It leaves terminal normalization open pending a later-time fine reference
 with sufficient separation from the periodic boundaries.
 
+Grammar job 1763453 put both coarse pulses at the same cell center and used
+the same 2.5 kyr timestep cap. At 50.000 kyr the mechanical and thermal
+runs yield 479,822 and 7,392 solar masses km/s, with 5.43e48 and 5.33e49 erg
+of excess gas energy. The earlier coarse thermal pulse shared heat among
+eight cells through cloud-in-cell initialization and used a different
+timestep policy. The independently repeated mechanical result and the
+matched-center control show that the difference from the resolved 4 pc
+calculation persists when both coarse runs use the same location and output
+time. A comparison of the terminal fits uses the later contained fine-grid
+evolution. The FIRE-3 stationary unresolved
+deposition normalization is approximately 2.5e5 solar masses km/s for
+this environment (Appendix B, https://arxiv.org/abs/2203.00040).
+Kim and Ostriker (https://arxiv.org/abs/1410.1537) offer an independent
+converged momentum reference.
+
 The existing `gpu_*` RUN_PARAMS remain independent: `radiation_transport='none'`
 does not turn CUDA hydro/Poisson on or off. The current cosmological dust
 composition admission explicitly rejects `gpu_hydro`; the H200 comparison

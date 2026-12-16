@@ -895,6 +895,32 @@
           },
           "interpretation": "The configured terminal-scale impulse survives to 50 kyr and exceeds the time-dependent fine thermal result. The retained gas energy is also lower than the fine reference. Keep the shell as an explicit candidate. A larger, late-time fine-grid comparison is necessary before calibrating terminal normalization or claiming agreement."
         },
+        "same_center_single_explosion_comparison": {
+          "status": "measured_same_cell_and_age_disagreement",
+          "scope": "One 1e51 erg event in uniform solar gas at nH=1 cm^-3, with identical 128 pc mesh, source center, timestep cap and 50 kyr output in both controls.",
+          "grammar_job": 1763453,
+          "accounting": {
+            "state": "COMPLETED",
+            "exit_code": "0:0",
+            "elapsed": "00:09:47",
+            "mpi": 2,
+            "omp_per_rank": 4
+          },
+          "signed_radial_momentum_msun_km_s": {
+            "mechanical128": 479822.18094836734,
+            "thermal128": 7391.593769237461,
+            "thermal04": 168512.51658291582
+          },
+          "excess_gas_energy_erg": {
+            "mechanical128": 5.426261914399601e+48,
+            "thermal128": 5.331297590418742e+49,
+            "thermal04": 3.0058224971110348e+50
+          },
+          "result": {
+            "path": "/gpfs/kjhan/LRD_JWST/.ccsn-single-remnant-jdm3y5im/matched-center-result.json",
+            "sha256": "767dab8172e4212fb222efd327b7e62ae353d0edab1c871320a52f704049c4bb"
+          }
+        },
         "limits": "The AMR wiring fixture uses overlapping shell transactions. The single explosion comparison measures early evolution in uniform ambient gas, with terminal calibration unresolved. The validated Hilbert restart can assign different IDs to new stars because ID allocation uses rank-local order. Shell packets and the sampled material states are replicated across MPI ranks, so the small MPI pair gives no production scaling measurement."
       }
     },
