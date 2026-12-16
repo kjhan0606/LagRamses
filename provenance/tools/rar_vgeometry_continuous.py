@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 import numpy as np
-from scipy.optimize import differential_evolution, minimize
+from scipy.optimize import differential_evolution, minimize, minimize_scalar
 
 from rar_vgeometry import annulus_pair, validate
 from rar_vtilt import aperture
@@ -62,18 +62,45 @@ def main(source, previous):
     # A spherical halo is independent of the orientation assigned to its axes.
     np.testing.assert_allclose(first,evaluate(meshes[3],trial,floor),rtol=3.e-12,atol=0)
 
-    bounds = [(np.log(.1),np.log(30.)),(0.,1.),(0.,1.),(0.,np.pi/2),(0.,np.pi),
+    largest = max(np.hypot(r+.5*width+1.,z+.5*width+1.) for r,z in centers) / floor
+    bounds = [(np.log(.001),np.log(largest)),(0.,1.),(0.,1.),(0.,np.pi/2),(0.,np.pi),
               (0.,1.),(-np.pi,np.pi),(-1.,1.)]
     trials = {"calls":0,"nonpositive_or_nonfinite":0}
     candidates = [("published_grid",old_parameters)]
+    # Interior plateaus of uniform ellipsoids have exactly unit ratio. Seed
+    # the actual force-transition region and optimize the aligned boundary
+    # separately before testing perturbations away from it.
+    def aligned_boundary(radius):
+        x = old_parameters.copy()
+        x[0] = np.log(radius)
+        return x
+
+    aligned_score = objective(meshes[2],floor,trials)
+    sweep_radii = np.geomspace(.001,largest,150)
+    scores = [aligned_score(aligned_boundary(r)) for r in sweep_radii]
+    best = int(np.argmin(scores))
+    if 0 < best < len(sweep_radii)-1:
+        edge = minimize_scalar(lambda r: aligned_score(aligned_boundary(r)), method="bounded",
+                               bounds=(sweep_radii[best-1],sweep_radii[best+1]),options={"xatol":1.e-6})
+        candidates.append(("aligned_boundary",aligned_boundary(edge.x)))
+    candidates.append(("small_aligned_boundary",aligned_boundary(sweep_radii[0])))
+
+    widths = np.array([.18,.16,.20,.22,.65,.20,.85,.20])
+    pivot = max((x for _,x in candidates), key=lambda x:-aligned_score(x))
+    lower, upper = np.array(bounds).T
     for seed in (1764679, 1765264, 1765311):
+        rng=np.random.default_rng(seed)
+        global_draws=rng.uniform(lower,upper,(32,len(bounds)))
+        local_draws=np.clip(pivot+rng.normal(0.,widths,(32,len(bounds))),lower,upper)
         search = differential_evolution(objective(meshes[0],floor,trials),bounds,seed=seed,
-                                        x0=old_parameters,maxiter=85,popsize=8,tol=1.e-7,polish=False)
+                                        x0=pivot,init=np.vstack((global_draws,local_draws)),
+                                        maxiter=135,tol=1.e-8,polish=False)
         candidates.append((f"global_{seed}",search.x))
         for i,index in enumerate(np.argsort(search.population_energies)[:2]):
             candidates.append((f"global_{seed}_population_{i}",search.population[index]))
     for label,initial in candidates.copy():
-        search = minimize(objective(meshes[1],floor,trials),initial,method="Powell",bounds=bounds,
+        local_bounds = list(zip(np.maximum(lower,initial-widths),np.minimum(upper,initial+widths),strict=True))
+        search = minimize(objective(meshes[1],floor,trials),initial,method="Powell",bounds=local_bounds,
                           options={"xtol":1.e-5,"ftol":1.e-7,"maxfev":1200})
         candidates.append((label+"_local",search.x))
     results = []
@@ -91,7 +118,7 @@ def main(source, previous):
                             quadrature_ratios=ratios))
     report = dict(centers_kpc=centers, window_width_kpc=width, minimum_short_ratio=floor,
                   qumond_reference_minimum=float(old["required_ratio"]), trials=trials,
-                  quadratures=quadratures, candidates=sorted(results,key=lambda r:r["quadrature_ratios"][-1],reverse=True))
+                  parameter_bounds=bounds, quadratures=quadratures, candidates=sorted(results,key=lambda r:r["quadrature_ratios"][-1],reverse=True))
     with Path("search.json").open("x") as stream:
         json.dump(report,stream,indent=2,allow_nan=False)
         stream.write("\n")
