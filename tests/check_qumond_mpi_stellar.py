@@ -32,15 +32,23 @@ def particles(root, pattern, columns, ranks):
     return rows
 
 
-def audit(root, ranks, steps):
+def audit(root, ranks, steps, adaptive):
     logs = [(root / f"rank_{rank}.log").read_text() for rank in range(ranks)]
     log = logs[0]
     if "Run completed" not in log or re.search(r"failed to converge|NaN/Inf detected|FATAL:", "\n".join(logs), re.I):
         raise ValueError(f"Invalid or incomplete run on {ranks} ranks")
     fields = records(log, "RAR_QUMOND_PUBLICATION_V1", 10)
     ends = records(log, "RAR_QUMOND_EVOLVE_END_V1", 5)
-    if fields.shape != (2 * steps + 1, 10) or ends.shape != (steps, 5) or np.max(fields[:, 5:7]) > 1e-9:
-        raise ValueError("Invalid QUMOND epoch sequence or solve residual")
+    changes = records(log, "RAR_QUMOND_REGRID_INVENTORY_V1", 20)
+    regridded = set(changes[:, 0].astype(int))
+    if len(changes) != len(regridded) or not regridded <= set(range(steps)):
+        raise ValueError("Unexpected regrid schedule")
+    if adaptive != bool(regridded):
+        raise ValueError("Unexpected mesh topology history")
+    if fields.shape != (2 * steps + 1 + len(changes), 10) or ends.shape != (steps, 5):
+        raise ValueError("Invalid QUMOND epoch sequence")
+    if np.max(fields[:, 5:7]) > 1e-9 or np.max(np.abs(changes[:, 2:]), initial=0.) > 1e-11:
+        raise ValueError("Inaccurate Poisson solve or gas remap")
 
     # Every rank records the particle kick before its stellar source events.
     events = [entry.replace("RAR_NATIVE_PARTICLE_END_V1", "RAR_QUMOND_EVOLVE_END_V1") for entry in logs]
@@ -60,10 +68,25 @@ def audit(root, ranks, steps):
     material_balance(inventories, commits, chemistry)
 
     suffix = "_rank*" if ranks > 1 else ""
-    epochs = [particles(root, f"particles_epoch_{epoch:05d}{suffix}.tsv", 13, ranks) for epoch in range(2 * steps + 1)]
+    epochs = [particles(root, f"particles_epoch_{epoch:05d}{suffix}.tsv", 13, ranks) for epoch in range(len(fields))]
     migrated = wrapped = 0
+    index = 0
+    remapped_stars = 0
     for step in range(steps):
-        old, before, after = epochs[2 * step:2 * step + 3]
+        old, before = epochs[index:index + 2]
+        index += 2
+        if step in regridded:
+            remap = epochs[index]
+            if set(remap) != set(before):
+                raise ValueError("A stellar identity changed during regridding")
+            for identity, (rank, values) in remap.items():
+                old_rank, prior = before[identity]
+                if rank != old_rank:
+                    raise ValueError("Regridding moved a star to another owner")
+                np.testing.assert_array_equal(values[:7], prior[:7])
+            remapped_stars += len(remap)
+            index += 1
+        after = epochs[index]
         motion = particles(root, f"particle_step_{step:05d}{suffix}.tsv", 26, ranks)
         born = {int(row[3]): row for row in births if row[0] == step}
         if set(old) != set(before) or set(old) != set(motion) or set(born) & set(old):
@@ -83,6 +106,8 @@ def audit(root, ranks, steps):
             np.testing.assert_allclose(before[identity][1][4:], np.r_[x1, half, a1], atol=1e-14, rtol=0.)
             np.testing.assert_allclose(v1, half + 0.5 * dt * a1, atol=1e-14, rtol=0.)
             np.testing.assert_allclose(after[identity][1][4:10], np.r_[x1, v1], atol=1e-14, rtol=0.)
+            if step in regridded:
+                np.testing.assert_allclose(remap[identity][1][7:10], v1, atol=1e-14, rtol=0.)
             migrated += rank != after[identity][0]
             wrapped += bool(np.any(abs(x1 - x0) > 0.5))
             if not 0 <= after[identity][1][3] <= row[3] == old[identity][1][3] == before[identity][1][3]:
@@ -98,6 +123,8 @@ def audit(root, ranks, steps):
     combined = np.r_[pre[0, 0] + pre[0, 22], post[:, 0] + post[:, 22]]
     np.testing.assert_allclose(combined, combined[0], atol=0., rtol=1e-12)
     return dict(ranks=ranks, stars=len(epochs[-1]), migrated_base_owners=migrated, periodic_wraps=wrapped,
+                regrid_events=len(changes), stars_in_remaps=remapped_stars,
+                max_relative_remap_error=float(np.max(np.abs(changes[:, 2:]), initial=0.)),
                 max_poisson_residual=float(np.max(fields[:, 5:7])),
                 relative_combined_mass_error=float(np.max(abs(combined / combined[0] - 1))),
                 **totals)
@@ -107,9 +134,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("base", type=Path)
     parser.add_argument("--steps", type=int, default=4)
-    parser.add_argument("--mode", choices=("stationary", "drift"), default="stationary")
+    parser.add_argument("--mode", choices=("stationary", "drift", "adaptive"), default="stationary")
     args = parser.parse_args()
-    result = [audit(args.base / f"ranks_{n}/run", n, args.steps) for n in (1, 4)]
-    if args.mode == "drift" and (not result[1]["migrated_base_owners"] or not result[1]["periodic_wraps"]):
+    result = [audit(args.base / f"ranks_{n}/run", n, args.steps, args.mode == "adaptive") for n in (1, 4)]
+    if args.mode != "stationary" and (not result[1]["migrated_base_owners"] or not result[1]["periodic_wraps"]):
         raise ValueError("The four-rank drift must cross a rank interface and the periodic boundary")
+    if args.mode == "adaptive" and not result[1]["stars_in_remaps"]:
+        raise ValueError("At least one existing star must survive a distributed mesh change")
     print(json.dumps(result, indent=2))

@@ -295,8 +295,8 @@ contains
        write(*,*) 'Distributed QUMOND requires periodic gas or stellar PIC with no sinks'
        call qumond_history_abort()
     endif
-    if(qh_mpi.and.qh_stellar_pic.and.(qh_regrid.or.ordering/='hilbert'.or.use_cpubox_decomp))then
-       write(*,*) 'Distributed QUMOND stellar PIC requires a fixed Hilbert hierarchy'
+    if(qh_mpi.and.qh_stellar_pic.and.(ordering/='hilbert'.or.use_cpubox_decomp))then
+       write(*,*) 'Distributed QUMOND stellar PIC requires a Hilbert hierarchy'
        call qumond_history_abort()
     endif
     if(.not.multilevel_publication.and.(cosmo.or.nlevelmax/=levelmin+1))then

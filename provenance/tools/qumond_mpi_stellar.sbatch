@@ -18,8 +18,8 @@ build_parent=${2:-}
 mode=${3:-stationary}
 case "$mode" in
     stationary) steps=4 ;;
-    drift) steps=8 ;;
-    *) echo 'Expected stationary or drift stellar fixture' >&2; exit 2 ;;
+    drift|adaptive) steps=8 ;;
+    *) echo 'Expected stationary, drift or adaptive stellar fixture' >&2; exit 2 ;;
 esac
 cmp "$0" <(git -C "$repo" show "$revision:provenance/tools/qumond_mpi_stellar.sbatch")
 free=$(df -B1 --output=avail "$base" | tail -1)
@@ -43,7 +43,7 @@ git -C "$repo" archive "$revision" -- amr/mpi_mod.f90 \
     tests/{check_grafic_zoom_reader,check_qumond_cosmo_step,check_qumond_cosmo_stellar,check_qumond_mpi_stellar,stage_qumond_mpi_stellar_drift}.py | tar xf -
 python=/home/kjhan/miniconda3/bin/python
 ic_source=$fixture
-if [[ "$mode" == drift ]]; then
+if [[ "$mode" != stationary ]]; then
     "$python" -Bs tests/stage_qumond_mpi_stellar_drift.py "$fixture" "$out" > drift.json
     ic_source=$out
 fi
@@ -53,16 +53,22 @@ for n in 1 4; do
     for lev in 3 4 5; do ln -s "$ic_source/ic$lev" "ranks_$n/ic$lev"; done
     path="$out/ranks_$n/run/effective.nml"
     sed "s/^ nstepmax=4$/ nstepmax=$steps/" "$fixture/qumond_zero/effective.nml" > "$path"
+    ic_refmap=.true.
+    if [[ "$mode" == adaptive ]]; then
+        ic_refmap=.false.
+        sed -i -e 's/^ ic_refmap_fixed=.true.$/ ic_refmap_fixed=.false./'             -e 's/^ m_refine=.*$/ m_refine=64., 8., -1./' "$path"
+        grep -Fxq ' m_refine=64., 8., -1.' "$path"
+    fi
     for setting in cosmo=.true. pic=.true. hydro=.true. poisson=.true. use_mond=.true. use_fftw=.true. \
         "nstepmax=$steps" noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 \
         sink=.false. rt=.false. dust_mass_enabled=.false. metal=.true. cooling=.true. "cooling_method='original'" \
-        ic_refmap_fixed=.true. abort_on_mg_nonconvergence=.true.; do
+        "ic_refmap_fixed=$ic_refmap" abort_on_mg_nonconvergence=.true.; do
         grep -Fxq " $setting" "$path"
     done
     grep -Eq "^ +feedback_mode='channel_resolved'," "$path"
     printf '%s ranks=%s\n' "$path" "$n" >> output_policy.txt
 done
-printf '%s stellar gravity, cooling and feedback steps on a fixed periodic three-level GRAFIC hierarchy. One unreachable a=1.1 output, tout=1e100 and foutput/fbackup=1e9. No snapshots or backups. Build and diagnostic budget 256 MiB. Available bytes %s.\n' "$steps" "$free" >> output_policy.txt
+printf '%s stellar gravity, cooling and feedback steps in the %s periodic three-level GRAFIC hierarchy. One unreachable a=1.1 output, tout=1e100 and foutput/fbackup=1e9. No snapshots or backups. Build and diagnostic budget 256 MiB. Available bytes %s.\n' "$steps" "$mode" "$free" >> output_policy.txt
 cat output_policy.txt
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
@@ -125,6 +131,7 @@ sha256sum --status -c inherited_objects.sha256
 export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
 export RAR_QUMOND_STELLAR_PIC=1 RAR_QUMOND_STELLAR_SOURCES=1 RAR_NATIVE_PARTICLE_ROLE=baryon
 export RAR_QUMOND_FFT_PRECOND=1 RAR_QUMOND_EVOLVE_DT=0.02 RAR_GLOBAL_INVENTORY=1
+if [[ "$mode" == adaptive ]]; then export RAR_QUMOND_COMPOSITE_REGRID=1; fi
 export RAR_QUMOND_COMPOSITE_EXPORT=1 RAR_QUMOND_GRAVITY_KICKS=1 RAR_COOLING_COMMIT_LEDGER=1
 export RAR_STELLAR_BIRTH_LEDGER=1 RAR_STELLAR_COMMIT_LEDGER=1 PHASE0_STELLAR_ENRICHMENT=1
 export PHASE0_YIELD_TABLE="$fixture/ssp/phase0_yields.dat"
@@ -139,7 +146,7 @@ done
 sha256sum --status -c parents.sha256 inherited_objects.sha256
 sha256sum ramses_final3d job.sbatch revision.txt compiler.txt parents.sha256 inherited_objects.sha256 build.log \
     output_policy.txt summary.json tests/*.py ranks_*/run/{effective.nml,launcher.log,rank_*.log,particles*.tsv,particle_step*.tsv} > artifacts.sha256
-if [[ "$mode" == drift ]]; then
+if [[ "$mode" != stationary ]]; then
     sha256sum drift.json ic{3,4,5}/ic_velby >> artifacts.sha256
 fi
 echo RAR_QUMOND_MPI_STELLAR_VERIFIED > COMPLETE

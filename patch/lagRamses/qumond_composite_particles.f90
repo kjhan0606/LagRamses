@@ -39,6 +39,7 @@ contains
     logical,intent(in),optional :: canonical
     integer :: lev,g,grid,p,j,count,status,ios,last_level,total_live
     character(len=128) :: width_env
+    real(dp) :: finest_width
     integer(i8b),allocatable :: sorted(:)
     if(.not.allocated(idp).or..not.allocated(xp).or..not.allocated(vp).or..not.allocated(mp)) &
          call fail('particle arrays are not allocated')
@@ -114,19 +115,21 @@ contains
        call fail('unknown particle source role')
     end select
     if(.not.initialized)then
-    cloud_width=mesh%box*0.5d0**levelmin
-    width_env=''
-    call get_environment_variable('RAR_NATIVE_PARTICLE_CLOUD_WIDTH',width_env,status=status)
-    if(status==-1)call fail('particle cloud width setting is truncated')
-    if(status==0.and.len_trim(width_env)>0)then
-       read(width_env,*,iostat=ios)cloud_width
-       if(ios/=0)call fail('invalid particle cloud width setting')
-    endif
-    if(.not.ieee_is_finite(cloud_width))call fail('nonfinite particle cloud width')
-    if(cloud_width<minval(mesh%width).or.cloud_width>mesh%box) &
-         call fail('particle cloud width must span at least a finest cell and at most the domain')
-    domain_width=mesh%box
-    displacement_limit=0.5d0*minval(mesh%width)
+       finest_width=minval(mesh%width)
+       if(qh_mpi)finest_width=mesh%box*0.5d0**nlevelmax
+       cloud_width=mesh%box*0.5d0**levelmin
+       width_env=''
+       call get_environment_variable('RAR_NATIVE_PARTICLE_CLOUD_WIDTH',width_env,status=status)
+       if(status==-1)call fail('particle cloud width setting is truncated')
+       if(status==0.and.len_trim(width_env)>0)then
+          read(width_env,*,iostat=ios)cloud_width
+          if(ios/=0)call fail('invalid particle cloud width setting')
+       endif
+       if(.not.ieee_is_finite(cloud_width))call fail('nonfinite particle cloud width')
+       if(cloud_width<finest_width.or.cloud_width>mesh%box) &
+            call fail('particle cloud width must span at least a finest cell and at most the domain')
+       domain_width=mesh%box
+       displacement_limit=0.5d0*finest_width
     endif
     source_x=-huge(1d0);accel=0d0
     initialized=.true.
@@ -450,16 +453,28 @@ contains
     call check_base_lists()
     if(.not.native_particles_cached())call fail('remap moved particle centres')
     if(.not.after)then
-       allocate(birth(np,3))
+       allocate(birth(np,5))
        birth(:,1)=tpp(slots);birth(:,2)=mp0(slots);birth(:,3)=indtab(slots)
+       if(allocated(tp))birth(:,4)=tp(slots)
+       if(allocated(zp))birth(:,5)=zp(slots)
        velocity=vp(slots,:)
     else
        if(any(tpp(slots)/=birth(:,1)).or.any(mp0(slots)/=birth(:,2)).or.any(indtab(slots)/=birth(:,3)).or. &
             any(vp(slots,:)/=velocity))call fail('remap changed stellar history or velocity')
+       if(allocated(tp))then
+          if(any(tp(slots)/=birth(:,4)))call fail('remap changed stellar formation time')
+       endif
+       if(allocated(zp))then
+          if(any(zp(slots)/=birth(:,5)))call fail('remap changed stellar abundance')
+       endif
        deallocate(birth,velocity)
-       if(cloud_width<minval(mesh%width))call fail('remapped mesh cannot resolve stellar cloud')
-       displacement_limit=0.5d0*minval(mesh%width)
-       call refresh_particle_levels()
+       ! Base-grid lists may belong to a reception rank after the drift.
+       ! The SSP endpoint obtains each live particle's level on its owner.
+       if(.not.qh_mpi)then
+          if(cloud_width<minval(mesh%width))call fail('remapped mesh cannot resolve stellar cloud')
+          displacement_limit=0.5d0*minval(mesh%width)
+          call refresh_particle_levels()
+       endif
     endif
   end subroutine
 
