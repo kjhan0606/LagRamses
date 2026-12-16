@@ -89,6 +89,18 @@ mask. The result verifies differences between the prescribed
 histories at common redshift. The same-input Newtonian-baryon
 comparison at z = 94.52 tests the gravity switch separately.
 
+Grammar job 1765696 also depends on 1765633. It uses the existing
+[gas resolution analysis](tools/g434_jeans_snapshot.py) on the same
+checkpoints, with two CPU cores, 12 GiB and a 40-minute limit.
+The analysis verifies the common initial refinement mask and
+endpoint scale factor. It records the densest leaf and its position
+on each occupied level, the count above the adopted star formation
+density threshold, and the minimum gas-only Newtonian Jeans length
+in units of cell width. It writes a JSON report and no snapshots.
+The same diagnostic at [z = 94.52](results/g434_jeans_snapshot_1765520)
+provides the earlier comparison. These measurements track when the
+runs approach collapse and where additional resolution will matter.
+
 ## Continuation from the z-near-86 checkpoint to z = 49
 
 The next two jobs continue from the verified output of 1765622
