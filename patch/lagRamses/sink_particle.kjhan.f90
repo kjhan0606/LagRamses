@@ -67,7 +67,10 @@ subroutine create_sink
 #endif
   if(tree_min<0.or.tree_min/=tree_max)then
      if(myid==1)write(*,*) 'ERROR: inconsistent RAR_SINK_TREE_APPEND_REBUILD or physics eligibility'
-     call clean_stop
+#ifndef WITHOUTMPI
+     call MPI_ABORT(MPI_COMM_WORLD,2,info)
+#endif
+     error stop 2
   endif
   tree_append_experiment=tree_mode==3
   if(myid==1)then
