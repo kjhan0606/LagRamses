@@ -78,9 +78,7 @@
  g_ext_mond={vector}
 /
 &STELLAR_ENRICHMENT_PARAMS
- feedback_mode='channel_resolved'
- population_model='single_star_ssp'
- yield_source_basis='per_star_cumulative'
+ feedback_mode='legacy'
  use_wind=.false.
  use_agb=.false.
  use_snii=.false.
