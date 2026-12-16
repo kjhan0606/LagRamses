@@ -570,10 +570,10 @@ subroutine read_hydro_params(nml_ok)
      if(dust_composition_enabled().and..not.all(active_element))dust_ok=.false.
 #endif
      if(.not.hydro.or..not.metal.or.nboundary>0) dust_ok=.false.
-     if(cosmo)then
-        ! Narrow cosmological path: coadvected C/silicate with CHIMES and an
-        ! explicitly ledgered optically thin CMB. RT may be absent (dark-ISM
-        ! matter operator) or SNRT; unrelated RT engines/layouts stay closed.
+     if(cosmo.or.(dust_chimes_ok.and.trim(radiation_transport)=='none'))then
+        ! The RT-free CHIMES operator uses the static two-size DL01/D03
+        ! layout, including in a nonexpanding box with the present-day CMB.
+        ! Cosmological SNRT retains the same admissible layouts.
 #if defined(SNRT_CHIMES) && !defined(SOLVERmhd)
         if(.not.snrt_chimes_transition_enabled().or. &
              (.not.snrt_transport_selected().and.trim(radiation_transport)/='none').or.nener/=0)dust_ok=.false.

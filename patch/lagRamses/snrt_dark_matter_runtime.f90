@@ -13,6 +13,7 @@ module snrt_dark_matter_runtime
   use snrt_dust_live, only: snrt_dust_live_prepare,snrt_dust_live_stage,dust_live_coarse_trial
   use snrt_dust_ir, only: dust_ir_diagnostics,snrt_dust_material_temperature
   use dust_composition_material, only: dust_composition_curve,dust_composition_area
+  use dust_iron_compare, only: iron_compare_temperature
   use dust_composition_optics, only: d03_cell_weights
   use snrt_chimes_runtime, only: chimes_live_initialize,chimes_live_capacity, &
        chimes_live_stage,chimes_live_band_stage,chimes_live_cold_stage
@@ -56,6 +57,24 @@ module snrt_dark_matter_runtime
   end interface
 #endif
 contains
+  subroutine dark_cell_dust_temperature(row,sv,curve,temperature,status)
+    real(dp),intent(in)::row(:),sv,curve(:)
+    real(dp),intent(out)::temperature
+    integer,intent(out)::status
+    real(dp)::energy_per_h
+    ! E_d and rho_d are both code densities. Their ratio cancels the
+    ! cgs density unit before multiplication by the reference dust mass.
+    energy_per_h=row(idust_energy)*sv**2/row(idust)*snrt_dust_contract_mass_per_h_g
+    if(energy_per_h<curve(1))then
+       ! Invert the same DL01 cold enthalpy used by the signed CMB receiver.
+       call iron_compare_temperature(row(idust_species:idust_species+1),0d0, &
+            row(idust_energy)*sv**2,temperature,status)
+    else
+       call snrt_dust_material_temperature(snrt_dust_contract_temperature_k(1:size(curve)), &
+            curve,energy_per_h,temperature,status)
+    endif
+  end subroutine dark_cell_dust_temperature
+
 #ifdef SNRT_CHIMES_CUDA
   subroutine dark_tile_cell(index,context) bind(C)
     integer(c_int),value::index
@@ -84,11 +103,10 @@ contains
           call dust_composition_curve(snrt_dust_contract_temperature_k(1:size(cell_curve)), &
                row(idust_species:idust_species+1),snrt_dust_contract_mass_per_h_g,cell_curve,ierr)
           if(ierr/=0)return
-          call snrt_dust_material_temperature(snrt_dust_contract_temperature_k(1:size(cell_curve)), &
-               cell_curve,row(idust_energy)*work%sv**2/cell_density,cell_td,ierr)
+          call dark_cell_dust_temperature(row,work%sv,cell_curve,cell_td,ierr)
           if(ierr/=0)return
        else
-          cell_td=2.727d0/aexp
+          cell_td=2.727d0/merge(aexp,1d0,cosmo)
        endif
     else
        cell_td=td(j)
@@ -139,18 +157,16 @@ contains
     include 'mpif.h'
 
     if(.not.dust_chimes_enabled().or.trim(radiation_transport)/='none')return
-    ! The dark orchestrator currently shares the exact, admitted cosmological
-    ! two-size/DL01/D03 closure. Other material layouts retain their explicit
-    ! admission failures rather than receiving an unvalidated approximation.
-    if(.not.cosmo.or..not.dust_optics_enabled().or..not.dust_material_composition_enabled())return
+    ! Only the static two-size DL01/D03 closure is admitted at startup.
+    if(.not.dust_optics_enabled().or..not.dust_material_composition_enabled())return
     if(.not.snrt_dust_contract_loaded.or.snrt_dust_contract_version/=4.or. &
          .not.snrt_dust_contract_exchange_enabled)return
-    if(.not.ieee_is_finite(aexp).or.aexp<=0)return
+    if(cosmo.and.(.not.ieee_is_finite(aexp).or.aexp<=0))return
     if(ichem<1.or.ichem+10>nvar)return
 
     call units(sl,st,sd,sv,snh,st2)
     dt=dtnew(ilevel)*st;dx=(boxlen/2d0**ilevel)*sl;volume=dx**3;energy_unit=sd*sv**2
-    physical_cmb=2.727d0/aexp
+    physical_cmb=2.727d0/merge(aexp,1d0,cosmo)
     chat=.01d0*snrt_c_cgs
     if(any(.not.ieee_is_finite([sl,st,sd,sv,snh,st2,dt,dx,volume,energy_unit,physical_cmb])).or. &
          min(sl,st,sd,sv,snh,st2,dt,dx,volume,energy_unit,physical_cmb)<=0)then
@@ -245,8 +261,7 @@ contains
           if(density(j)>0)then
              call dust_composition_curve(snrt_dust_contract_temperature_k(1:nt), &
                   row(idust_species:idust_species+1),snrt_dust_contract_mass_per_h_g,curve(:,j),status)
-             if(status==0)call snrt_dust_material_temperature(snrt_dust_contract_temperature_k(1:nt), &
-                  curve(:,j),row(idust_energy)*sv**2/density(j),td,status)
+             if(status==0)call dark_cell_dust_temperature(row,sv,curve(:,j),td,status)
              if(status/=0)then
                 bad=1;cycle
              endif

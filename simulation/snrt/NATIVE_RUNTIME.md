@@ -2716,7 +2716,7 @@ time reduction is about 9--10%, not a whole-simulation speedup claim.
 Integrated comparison remains pending; see
 [measured evidence and library identities](../../provenance/chimes_parallel_efficiency_2026-09-27.md).
 
-### RT-independent cosmological dust + CHIMES matter stage (2026-09-30)
+### RT-independent dust + CHIMES matter stage
 
 For the admitted cosmological two-size C/silicate + DL01/D03 + CHIMES profile,
 `radiation_transport='none'` now means zero local transported photons, not zero
@@ -2735,6 +2735,21 @@ NENER=0, C/silicate DL01/D03; no sinks, CR, SGS, Fe, PAH or drift). `snrt_sn`
 and `snrt_mn` retain their existing shared finite-photon/material transactions;
 other RT engines are not admitted for this profile. No new namelist selector
 or restart field is introduced.
+
+The same static matter profile supports nonexpanding boxes with
+`radiation_transport='none'`. A v4 dust contract with gas exchange is
+required. The bath is fixed at 2.727 K in these boxes and follows
+`2.727 K / aexp` in cosmological runs. Both paths account for signed CMB
+exchange and optically thin IR escape with the same material solver.
+The next CHIMES and dust-mass steps can recover the grain temperature below
+the 5 K DL01 table boundary using the same cold enthalpy law. The escaping
+IR is accounted for directly without dispatching radiation scattering.
+Grammar CPU job `1763030` advanced three steps on a 4³ grid (MPI2/OpenMP4)
+with CHIMES and live grains, zero RT transactions, no snapshots and a
+maximum dust exchange/escape energy-balance residual of `6.618e-14`.
+The otherwise identical one-step baseline `1762898` skipped the material
+advance. This check covers an initially warm grain population.
+
 The existing `gpu_*` RUN_PARAMS remain independent: `radiation_transport='none'`
 does not turn CUDA hydro/Poisson on or off. The current cosmological dust
 composition admission explicitly rejects `gpu_hydro`; the H200 comparison

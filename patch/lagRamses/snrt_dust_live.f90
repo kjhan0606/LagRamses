@@ -602,7 +602,7 @@ contains
     if(present(thin_local_escape))escape_local_emission=thin_local_escape
     nullify(ghost_arg,remote_arg,transport_arg)
     if(.not.local_material)transport_arg=>snrt_runtime_ir_transport
-    if(escape_local_emission.and.(.not.local_material.or..not.cosmo.or..not.present(gas_energy).or. &
+    if(escape_local_emission.and.(.not.local_material.or..not.present(gas_energy).or. &
          present(phase_density).or.present(sublimation_bins).or.dust_iron_enabled().or.dust_pah_enabled()))then
        ierr=dust_err_config;return
     endif
@@ -622,14 +622,16 @@ contains
              if(any(abs(sqrt(sum(directions**2,dim=1))-1d0)>1d-6))return
              trial=incoming_radiation;material=0d0
              temperature=snrt_dust_contract_ir_background_k
-             if(cosmo)temperature=2.727d0/aexp
+             if(cosmo.or.escape_local_emission)temperature=2.727d0/merge(aexp,1d0,cosmo)
              diagnostics=dust_ir_diagnostics()
              if(present(gas_transfer))gas_transfer=0d0
              ierr=dust_ok;return
           endif
        endif
     endif
-    if(present(cell_weights))scatter_sigma=matmul(scattering_basis,cell_weights)
+    ! The thin CMB closure emits directly to the escape ledger. There are
+    ! no retained photons to scatter and no transport backend was started.
+    if(present(cell_weights).and..not.escape_local_emission)scatter_sigma=matmul(scattering_basis,cell_weights)
     if(present(phase_density))then
        nbulk=size(absorption_basis,2)
        phase_p_stage=phase_momentum
@@ -900,7 +902,7 @@ contains
              sub_bins=sub_trial
              exchange_sum=exchange_sum+exchange
           endif
-       else if(cosmo.and.present(gas_energy))then
+       else if((cosmo.or.escape_local_emission).and.present(gas_energy))then
        conductance=2*kb*n_hydrogen*density*snrt_dust_contract_collision_area_per_h* &
             snrt_dust_contract_accommodation*sqrt((8*kb/(acos(-1d0)*mp))*(gas_work/gas_capacity))
        if(present(cell_collision_area))conductance=2*kb*n_hydrogen*density*cell_collision_area* &
@@ -974,7 +976,7 @@ contains
     ! Their reported temperature is only a harmless diagnostic placeholder.
     do i=1,size(slots)
        if(density(i)==0)temperature(i)=snrt_dust_contract_ir_background_k
-       if(cosmo.and.density(i)==0)temperature(i)=2.727d0/aexp
+       if((cosmo.or.escape_local_emission).and.density(i)==0)temperature(i)=2.727d0/merge(aexp,1d0,cosmo)
     end do
     if(present(gas_transfer))gas_transfer=exchange_sum
     if(dust_pah_charged())gas_electrons=electron_work
@@ -1012,13 +1014,13 @@ contains
       real(dust_dp),allocatable::bands(:,:,:)
       integer::cell,status,bad
       ierr=dust_err_config
-      if(.not.ieee_is_finite(aexp).or.aexp<=0)return
+      if(cosmo.and.(.not.ieee_is_finite(aexp).or.aexp<=0))return
       if(.not.use_u.or..not.present(cell_material_u).or..not.present(cell_weights))return
       if(.not.present(basis_power).or..not.present(basis_band))return
       if(size(cell_weights,1)/=4.or.size(basis_band,3)/=4)return
       if(present(phase_density).or.dust_iron_enabled().or.dust_pah_enabled())return
       if(size(cell_material_u,1)/=size(log_t).or.size(cell_material_u,2)/=size(density))return
-      physical_bath=2.727d0/aexp
+      physical_bath=2.727d0/merge(aexp,1d0,cosmo)
       if(.not.ieee_is_finite(physical_bath).or.physical_bath<=0)return
       allocate(bands(size(rate,1),size(log_t),6));bands=0;bands(:,:,1:4)=basis_band
       rate=0;temperature=physical_bath;next_energy=old_energy;gas_transfer=0;background_transfer=0
@@ -1147,9 +1149,10 @@ contains
     subroutine validate_stage()
       ierr=dust_err_config
       if(snrt_state_is_moment().and..not.local_material)return
-      if(cosmo)then
-         if(.not.ieee_is_finite(aexp).or.aexp<=0)return
-         if(2.727d0/aexp>snrt_dust_contract_temperature_k(snrt_dust_contract_number_temperature))return
+      if(cosmo.or.escape_local_emission)then
+         if(cosmo.and.(.not.ieee_is_finite(aexp).or.aexp<=0))return
+         if(2.727d0/merge(aexp,1d0,cosmo)> &
+              snrt_dust_contract_temperature_k(snrt_dust_contract_number_temperature))return
          if(.not.present(gas_energy).or..not.present(cell_weights).or..not.present(cell_material_u))return
          if(present(phase_density).or.present(sublimation_bins).or.dust_iron_enabled().or.dust_pah_enabled())return
          ! A caller-owned local material solve (including the RT-off CMB

@@ -2130,6 +2130,10 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
            if(myid==1)write(*,'(A)') &
                 'Radiation-free dust/CHIMES startup rejected: require admitted SNRT_DUST_CONTRACT v4 material data.'
            nml_ok=.false.
+        else if(dust_chimes_enabled().and.trim(radiation_transport)=='none'.and. &
+             .not.snrt_dust_contract_exchange_enabled)then
+           if(myid==1)write(*,'(A)')'Radiation-free CHIMES requires v4 dust gas exchange.'
+           nml_ok=.false.
         else if(myid==1)then
            write(*,'(A)')'Dust material contract admitted independently of local photon transport.'
         endif

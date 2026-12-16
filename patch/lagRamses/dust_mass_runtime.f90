@@ -3,6 +3,7 @@ module dust_mass_runtime
   use dust_phase_state, only: dust_phase_read,dust_phase_kinetic,dust_phase_erode
 #endif
   use amr_commons
+  use amr_parameters, only: radiation_transport
   use hydro_commons
   use dust_mass_physics
   use dust_composition_material
@@ -126,6 +127,7 @@ contains
     real(dp)::material_curve(snrt_dust_contract_max_temperature),td,unew_specific(2),material_weight
     real(dp)::evaporated_bins(4),evaporated_code(4),evaporated_ed,vapor_heat,phase_energy,olivine_latent
     integer::nt,material_interval,grain_bin
+    logical::cmb_dust_material
 #ifdef DUST_DYNAMICS
     real(dp)::phase_mass(ndust_phase),phase_pd(3,ndust_phase),phase_rg,phase_pg(3),phase_ke
     real(dp)::phase_p(3,0:6),fe_phase_p(3,0:2),mixing_heat,phase_row(nvar)
@@ -138,6 +140,7 @@ contains
 #endif
     include 'mpif.h'
     if(.not.dust_mass_enabled)return
+    cmb_dust_material=cosmo.or.(dust_chimes_enabled().and.trim(radiation_transport)=='none')
 #ifdef SNRT_CHIMES
     if(dust_chimes_enabled())call chimes_prepare_level(ilevel)
 #endif
@@ -331,8 +334,8 @@ contains
              eg=eg+phase_ke-dust_phase_kinetic(phase_row)
           endif
 #endif
-          if((dust_iron_enabled().or.dust_pah_enabled().or.dust_relative_motion.or.cosmo).and.dust>0)then
-             ! Fe, relative IR and cosmological CMB use analytic mixture enthalpy
+          if((dust_iron_enabled().or.dust_pah_enabled().or.dust_relative_motion.or.cmb_dust_material).and.dust>0)then
+             ! Fe, relative IR and the CMB receiver use analytic mixture enthalpy
              ! (including phase plateaus), unlike the C/silicate U(log T) path.
              call iron_compare_temperature(grains,iron_mass,ed*sv**2,td,status)
              if(status==0)call iron_mixture_enthalpy(td,[next_grains,sum(next_iron)],new_ed,enthalpy_hi,status)
