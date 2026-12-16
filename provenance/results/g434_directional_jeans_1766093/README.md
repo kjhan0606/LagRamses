@@ -13,7 +13,7 @@ field, linearizing the quasi-linear flux gives
 Gamma(theta) = nu(y) + y nu'(y) cos²(theta), with y = |g_N|/a0.
 The conditional Jeans length is the Newtonian gas length divided by
 sqrt(Gamma). The parallel and transverse directions bracket this
-linear kernel. See [Milgrom (2010), section 6.3](https://arxiv.org/pdf/0911.5464#page=18).
+linear kernel. See [Milgrom (2010), equation 67](https://arxiv.org/pdf/0911.5464#page=18).
 The local acceleration proxy uses the gas-only Newtonian run, which
 has evolved to a slightly different density from the QUMOND run.
 The actual box has zero imposed external field and a spatially
