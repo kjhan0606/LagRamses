@@ -11,11 +11,12 @@ from lcdm_compare_start_density_floors import initial_leaves
 REF = Path('provenance/results/lcdm_g434_enclosing_z99_1746560/reader_1746923')
 
 
-def deck():
+def deck(z=49):
+    assert z in (49,99)
     src = (REF/'effective.nml').read_bytes()
     assert hashlib.sha256(src).hexdigest()=='afaa2458a64bcebdbeef98b53c252971568db1e6d64cb8e8f0d06677eff48089'
     text = src.decode().replace("  initfile(5)='ic12'\n",'').replace('levelmax=12','levelmax=11')
-    text = '! Group 480 z49 two-fluid initialization only\n'+text[text.index('&RUN_PARAMS'):]
+    text = f'! Group 480 z{z} two-fluid initialization only\n'+text[text.index('&RUN_PARAMS'):]
     assert text.count('initfile(')==4 and 'levelmax=11' in text and 'ic12' not in text
     for line in ('hydro=.true.','pic=.true.','poisson=.true.','cosmo=.true.','use_fftw=.true.',
                  'nstepmax=0','ic_refmap_fixed=.true.','maxiter_fine=100','abort_on_mg_nonconvergence=.true.',
@@ -52,17 +53,19 @@ def check(log,last,z):
 
 
 def main():
+    z = int(sys.argv[3]) if len(sys.argv)==4 else 49
     if sys.argv[1]=='prepare':
         with gzip.open(REF/'run.log.gz','rt') as f:
             d,leaves = check(f.read(),12,99)
         previous = json.loads((REF/'density_floor_summary.json').read_text())
         assert d['levels']==previous['levels']
         print('Regression passed',sum(leaves.values()))
-        Path('effective.nml').write_text(deck())
+        Path('effective.nml').write_text(deck(z))
         return
-    assert Path('effective.nml').read_text()==deck()
-    d,leaves = check(Path('run.log').read_text(),11,49)
+    assert Path('effective.nml').read_text()==deck(z)
+    d,leaves = check(Path('run.log').read_text(),11,z)
     raw = json.loads((Path(sys.argv[2])/'audit.json').read_text())
+    assert raw['redshift']==z
     for r,a in zip(d['levels'],raw['levels'],strict=True):
         assert r['level']==a['level']
         relative = r['minimum']/(10*r['floor'])-1
