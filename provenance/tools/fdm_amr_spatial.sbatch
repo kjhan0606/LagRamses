@@ -132,7 +132,8 @@ cat output_policy.txt
 for n in 32 128; do
     (
         cd "mesh$n"
-        test -s ic/ic_deltab && test -s ic_fine/ic_deltab
+        test -s ic/ic_deltab
+        test -s ic_fine/ic_deltab
         srun --mpi=pmi2 --ntasks=1 --cpus-per-task=1 --cpu-bind=cores "$binary" effective.nml > run.log 2>&1
         grep -Fq 'Run completed' run.log
         grep -Fq 'FFT direct solve DONE' run.log
