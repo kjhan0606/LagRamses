@@ -65,9 +65,9 @@ import sys
 
 donor = Path(sys.argv[1])
 bin_dir = donor / "source/bin"
-commands = [shlex.split(line) for line in (donor / "make.log").read_text().splitlines()
-            if line.startswith("mpiifx ")]
-template = next(cmd for cmd in commands if cmd[-1] == "qumond_composite.o")
+commands = (donor / "make.log").read_text().splitlines()
+template = shlex.split(next(line for line in commands
+                            if line.startswith("mpiifx ") and line.endswith(" -o qumond_composite.o")))
 flags = template[:template.index("-c")]
 flags[flags.index("-I../patch/lagRamses")] = "-Ipatch/lagRamses"
 flags += [f"-I{bin_dir}"]
@@ -97,7 +97,8 @@ sources = {
 }
 for obj, source in sources.items():
     execute(flags + ["-c", source, "-o", obj])
-link = next(cmd for cmd in commands if "ramses_final3d" in cmd and "-c" not in cmd)
+link = shlex.split(next(line for line in commands
+                       if line.startswith("mpiifx ") and " -o ramses_final3d " in line))
 inherited = [bin_dir / arg for arg in link if arg.endswith(".o") and arg not in sources]
 manifest = {path: digest(path) for path in inherited}
 Path("inherited_objects.sha256").write_text("".join(f"{value}  {path}\n" for path, value in manifest.items()))
