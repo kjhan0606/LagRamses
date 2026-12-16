@@ -49,13 +49,13 @@
  ngridtot=15000
  nparttot=1
  boxlen=1.
+ nexpand=4*0
 /
 &REFINE_PARAMS
  ivar_refine=-1
  ic_refmap_fixed=.false.
  mass_sph=0.001953125
  m_refine=2*-1., 1., -1.
- nexpand=4*0
 /
 &HYDRO_PARAMS
  gamma=1.6666666666666667
