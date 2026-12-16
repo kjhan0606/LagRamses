@@ -1,0 +1,7 @@
+{
+  "steps": 2,
+  "leaves": 290816,
+  "max_relative_force_rms_difference": 4.218847493575595e-15,
+  "max_relative_poisson_residual": 6.71575320981994e-10,
+  "final_time": -50.4251866920764
+}

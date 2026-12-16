@@ -1,0 +1,3 @@
+/gpfs/kjhan/RAR_QUMOND/runs/qumond_mpi_radiative_1762820/ranks_1/run/effective.nml ranks=1
+/gpfs/kjhan/RAR_QUMOND/runs/qumond_mpi_radiative_1762820/ranks_4/run/effective.nml ranks=4
+Two evolving gas steps on the native 64 cubed base mesh and one retained fine level. One unreachable a=1.1 (z=-0.09091) output, tout=1e100 and periodic intervals 1e9. Zero snapshots or backups. Binary and compact logs below 256 MiB. Available bytes 190886147260416.
