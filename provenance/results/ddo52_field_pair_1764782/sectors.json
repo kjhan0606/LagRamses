@@ -1,0 +1,479 @@
+{
+  "common": {
+    "weighting": "natural",
+    "seed": 521501,
+    "noise_sha256": "5a222ed62f98daabf6b6d95048eabe5e0b1947a531a66412fe5a6a1a94c6fc44",
+    "response": 1.0,
+    "radial_kms": 0.0,
+    "cutoff_arcsec": 234.0,
+    "sigma_kms": 8.0,
+    "scale_arcsec": 77.0,
+    "core": 1.2,
+    "angles_deg": [
+      55.1,
+      6.5
+    ]
+  },
+  "models": {
+    "qumond": {
+      "positive_major_axis": {
+        "rings": [
+          {
+            "radius_arcsec": 36,
+            "window": {
+              "speed_kms": 23.327105061215626,
+              "signed_flux_sum": 3.423334254748981,
+              "sightlines": 87,
+              "selected_voxels": 6090
+            },
+            "masked": {
+              "speed_kms": 27.087095690315596,
+              "signed_flux_sum": 3.2068262914036563,
+              "sightlines": 87,
+              "selected_voxels": 907
+            }
+          },
+          {
+            "radius_arcsec": 72,
+            "window": {
+              "speed_kms": 45.11703418465075,
+              "signed_flux_sum": 4.679382642374366,
+              "sightlines": 173,
+              "selected_voxels": 12110
+            },
+            "masked": {
+              "speed_kms": 37.9968777549234,
+              "signed_flux_sum": 5.008077416020506,
+              "sightlines": 173,
+              "selected_voxels": 1741
+            }
+          },
+          {
+            "radius_arcsec": 108,
+            "window": {
+              "speed_kms": 63.86680662920776,
+              "signed_flux_sum": 6.468505823918225,
+              "sightlines": 258,
+              "selected_voxels": 18060
+            },
+            "masked": {
+              "speed_kms": 53.02303023740188,
+              "signed_flux_sum": 5.721952261988417,
+              "sightlines": 258,
+              "selected_voxels": 2106
+            }
+          }
+        ],
+        "window_dex": 0.021003931312916557,
+        "masked_dex": -0.07411613113161186,
+        "force_dex": -0.12606346307372096,
+        "response_dex": -0.12606346307372096,
+        "streaming_dex": -0.12903551300907257,
+        "aperture_dex": -0.10518546793270633,
+        "projected_dex": -0.10518546793270633,
+        "noiseless_dex": -0.09478650239592845
+      },
+      "negative_major_axis": {
+        "rings": [
+          {
+            "radius_arcsec": 36,
+            "window": {
+              "speed_kms": 26.78230059204276,
+              "signed_flux_sum": 3.515930739507434,
+              "sightlines": 87,
+              "selected_voxels": 6090
+            },
+            "masked": {
+              "speed_kms": 29.47825995050265,
+              "signed_flux_sum": 3.54445940645775,
+              "sightlines": 87,
+              "selected_voxels": 1082
+            }
+          },
+          {
+            "radius_arcsec": 72,
+            "window": {
+              "speed_kms": 35.19273235516331,
+              "signed_flux_sum": 5.2467398881724,
+              "sightlines": 175,
+              "selected_voxels": 12250
+            },
+            "masked": {
+              "speed_kms": 40.600463942410194,
+              "signed_flux_sum": 4.951313262949915,
+              "sightlines": 175,
+              "selected_voxels": 1778
+            }
+          },
+          {
+            "radius_arcsec": 108,
+            "window": {
+              "speed_kms": 64.70471548182391,
+              "signed_flux_sum": 4.731007423781821,
+              "sightlines": 257,
+              "selected_voxels": 17990
+            },
+            "masked": {
+              "speed_kms": 48.5277719990034,
+              "signed_flux_sum": 5.07349235901862,
+              "sightlines": 257,
+              "selected_voxels": 2043
+            }
+          }
+        ],
+        "window_dex": -0.24619308704667597,
+        "masked_dex": 0.00488022173164715,
+        "force_dex": 0.060713241490156555,
+        "response_dex": 0.060713241490156555,
+        "streaming_dex": 0.062185242377803096,
+        "aperture_dex": 0.03661172104140464,
+        "projected_dex": 0.03661172104140464,
+        "noiseless_dex": 0.04056791714373065
+      }
+    },
+    "nfw_plus_baryons": {
+      "positive_major_axis": {
+        "rings": [
+          {
+            "radius_arcsec": 36,
+            "window": {
+              "speed_kms": 30.90810758041846,
+              "signed_flux_sum": 3.4233342537690854,
+              "sightlines": 87,
+              "selected_voxels": 6090
+            },
+            "masked": {
+              "speed_kms": 33.922417457796016,
+              "signed_flux_sum": 3.1818549602995905,
+              "sightlines": 87,
+              "selected_voxels": 959
+            }
+          },
+          {
+            "radius_arcsec": 72,
+            "window": {
+              "speed_kms": 52.32617493578152,
+              "signed_flux_sum": 4.679382638262912,
+              "sightlines": 173,
+              "selected_voxels": 12110
+            },
+            "masked": {
+              "speed_kms": 44.29468171344847,
+              "signed_flux_sum": 4.748697836410956,
+              "sightlines": 173,
+              "selected_voxels": 1675
+            }
+          },
+          {
+            "radius_arcsec": 108,
+            "window": {
+              "speed_kms": 60.305837991175345,
+              "signed_flux_sum": 6.468505866072324,
+              "sightlines": 258,
+              "selected_voxels": 18060
+            },
+            "masked": {
+              "speed_kms": 49.980522375017436,
+              "signed_flux_sum": 5.914879536965088,
+              "sightlines": 258,
+              "selected_voxels": 2265
+            }
+          }
+        ],
+        "window_dex": 0.09099181031531123,
+        "masked_dex": 0.019340965252897413,
+        "force_dex": -0.0030002963013933126,
+        "response_dex": -0.0030002963013933126,
+        "streaming_dex": -0.0023752622767183595,
+        "aperture_dex": 0.001964638706221322,
+        "projected_dex": 0.001964638706221322,
+        "noiseless_dex": 0.005599358630116069
+      },
+      "negative_major_axis": {
+        "rings": [
+          {
+            "radius_arcsec": 36,
+            "window": {
+              "speed_kms": 35.22559424586724,
+              "signed_flux_sum": 3.5159307380658,
+              "sightlines": 87,
+              "selected_voxels": 6090
+            },
+            "masked": {
+              "speed_kms": 38.07107673791754,
+              "signed_flux_sum": 3.487781784054982,
+              "sightlines": 87,
+              "selected_voxels": 907
+            }
+          },
+          {
+            "radius_arcsec": 72,
+            "window": {
+              "speed_kms": 37.319503284783245,
+              "signed_flux_sum": 5.24673989016012,
+              "sightlines": 175,
+              "selected_voxels": 12250
+            },
+            "masked": {
+              "speed_kms": 42.494649656242444,
+              "signed_flux_sum": 4.734576592990383,
+              "sightlines": 175,
+              "selected_voxels": 1679
+            }
+          },
+          {
+            "radius_arcsec": 108,
+            "window": {
+              "speed_kms": 61.11877325266277,
+              "signed_flux_sum": 4.7310074333932395,
+              "sightlines": 257,
+              "selected_voxels": 17990
+            },
+            "masked": {
+              "speed_kms": 46.04684347476216,
+              "signed_flux_sum": 5.145529561502004,
+              "sightlines": 257,
+              "selected_voxels": 2060
+            }
+          }
+        ],
+        "window_dex": -0.2518284959728396,
+        "masked_dex": -0.00875734546165019,
+        "force_dex": 0.02856062175464036,
+        "response_dex": 0.02856062175464036,
+        "streaming_dex": 0.029811135475656947,
+        "aperture_dex": 0.02593594357408624,
+        "projected_dex": 0.02593594357408624,
+        "noiseless_dex": 0.028601293027501584
+      }
+    },
+    "local_vector": {
+      "positive_major_axis": {
+        "rings": [
+          {
+            "radius_arcsec": 36,
+            "window": {
+              "speed_kms": 26.96840916605136,
+              "signed_flux_sum": 3.4233342498390265,
+              "sightlines": 87,
+              "selected_voxels": 6090
+            },
+            "masked": {
+              "speed_kms": 30.589860942963128,
+              "signed_flux_sum": 3.2626715698163444,
+              "sightlines": 87,
+              "selected_voxels": 976
+            }
+          },
+          {
+            "radius_arcsec": 72,
+            "window": {
+              "speed_kms": 48.57915712092072,
+              "signed_flux_sum": 4.679382646695474,
+              "sightlines": 173,
+              "selected_voxels": 12110
+            },
+            "masked": {
+              "speed_kms": 41.053128525665855,
+              "signed_flux_sum": 4.815049716903105,
+              "sightlines": 173,
+              "selected_voxels": 1675
+            }
+          },
+          {
+            "radius_arcsec": 108,
+            "window": {
+              "speed_kms": 63.56870007010073,
+              "signed_flux_sum": 6.468505839010301,
+              "sightlines": 258,
+              "selected_voxels": 18060
+            },
+            "masked": {
+              "speed_kms": 52.73318228799519,
+              "signed_flux_sum": 5.744729390594348,
+              "sightlines": 258,
+              "selected_voxels": 2126
+            }
+          }
+        ],
+        "window_dex": 0.04128795263232887,
+        "masked_dex": -0.04290043514603381,
+        "force_dex": -0.089508621005292,
+        "response_dex": -0.089508621005292,
+        "streaming_dex": -0.09119025834707806,
+        "aperture_dex": -0.07111372143531436,
+        "projected_dex": -0.07111372143531436,
+        "noiseless_dex": -0.06274086869926421
+      },
+      "negative_major_axis": {
+        "rings": [
+          {
+            "radius_arcsec": 36,
+            "window": {
+              "speed_kms": 30.941399127106614,
+              "signed_flux_sum": 3.5159307397583226,
+              "sightlines": 87,
+              "selected_voxels": 6090
+            },
+            "masked": {
+              "speed_kms": 33.934280664168845,
+              "signed_flux_sum": 3.5446643140095206,
+              "sightlines": 87,
+              "selected_voxels": 1010
+            }
+          },
+          {
+            "radius_arcsec": 72,
+            "window": {
+              "speed_kms": 37.263579151019414,
+              "signed_flux_sum": 5.2467398887891,
+              "sightlines": 175,
+              "selected_voxels": 12250
+            },
+            "masked": {
+              "speed_kms": 42.534733978597,
+              "signed_flux_sum": 4.735096862360344,
+              "sightlines": 175,
+              "selected_voxels": 1697
+            }
+          },
+          {
+            "radius_arcsec": 108,
+            "window": {
+              "speed_kms": 64.74097501151554,
+              "signed_flux_sum": 4.731007429160584,
+              "sightlines": 257,
+              "selected_voxels": 17990
+            },
+            "masked": {
+              "speed_kms": 48.57499901290865,
+              "signed_flux_sum": 5.069948235058783,
+              "sightlines": 257,
+              "selected_voxels": 2044
+            }
+          }
+        ],
+        "window_dex": -0.24311249678574087,
+        "masked_dex": -0.0003549488990381988,
+        "force_dex": 0.05008765950176297,
+        "response_dex": 0.05008765950176297,
+        "streaming_dex": 0.05138953581385275,
+        "aperture_dex": 0.031645293885791737,
+        "projected_dex": 0.031645293885791737,
+        "noiseless_dex": 0.03526511773534036
+      }
+    }
+  },
+  "qumond_minus_nfw": {
+    "positive_major_axis": {
+      "force_dex": -0.12306316677232765,
+      "response_dex": -0.12306316677232765,
+      "streaming_dex": -0.1266602507323542,
+      "aperture_dex": -0.10715010663892766,
+      "projected_dex": -0.10715010663892766,
+      "noiseless_dex": -0.10038586102604452,
+      "window_dex": -0.06998787900239467,
+      "masked_dex": -0.09345709638450928,
+      "response_shift_dex": 0.0,
+      "pressure_shift_dex": -0.003597083960026559,
+      "aperture_shift_dex": 0.01951014409342655,
+      "radial_shift_dex": 0.0,
+      "instrument_window_shift_dex": 0.006764245612883135,
+      "noise_shift_dex": 0.03039798202364985,
+      "mask_shift_dex": -0.023469217382114604,
+      "net_shift_dex": 0.029606070387818373
+    },
+    "negative_major_axis": {
+      "force_dex": 0.0321526197355162,
+      "response_dex": 0.0321526197355162,
+      "streaming_dex": 0.03237410690214615,
+      "aperture_dex": 0.010675777467318404,
+      "projected_dex": 0.010675777467318404,
+      "noiseless_dex": 0.011966624116229063,
+      "window_dex": 0.005635408926163654,
+      "masked_dex": 0.01363756719329734,
+      "response_shift_dex": 0.0,
+      "pressure_shift_dex": 0.00022148716662995227,
+      "aperture_shift_dex": -0.021698329434827746,
+      "radial_shift_dex": 0.0,
+      "instrument_window_shift_dex": 0.0012908466489106596,
+      "noise_shift_dex": -0.006331215190065409,
+      "mask_shift_dex": 0.008002158267133685,
+      "net_shift_dex": -0.018515052542218857
+    },
+    "positive_minus_negative": {
+      "force_dex": -0.15521578650784384,
+      "response_dex": -0.15521578650784384,
+      "streaming_dex": -0.15903435763450036,
+      "aperture_dex": -0.11782588410624606,
+      "projected_dex": -0.11782588410624606,
+      "noiseless_dex": -0.11235248514227358,
+      "window_dex": -0.07562328792855832,
+      "masked_dex": -0.10709466357780661,
+      "response_shift_dex": 0.0,
+      "pressure_shift_dex": -0.0038185711266565114,
+      "aperture_shift_dex": 0.0412084735282543,
+      "radial_shift_dex": 0.0,
+      "instrument_window_shift_dex": 0.005473398963972476,
+      "noise_shift_dex": 0.03672919721371526,
+      "mask_shift_dex": -0.03147137564924829,
+      "net_shift_dex": 0.04812112293003723
+    }
+  },
+  "qumond_minus_local": {
+    "positive_major_axis": {
+      "force_dex": -0.03655484206842896,
+      "response_dex": -0.03655484206842896,
+      "streaming_dex": -0.03784525466199451,
+      "aperture_dex": -0.034071746497391975,
+      "projected_dex": -0.034071746497391975,
+      "noiseless_dex": -0.032045633696664244,
+      "window_dex": -0.020284021319412315,
+      "masked_dex": -0.03121569598557805,
+      "response_shift_dex": 0.0,
+      "pressure_shift_dex": -0.0012904125935655486,
+      "aperture_shift_dex": 0.003773508164602535,
+      "radial_shift_dex": 0.0,
+      "instrument_window_shift_dex": 0.0020261128007277307,
+      "noise_shift_dex": 0.011761612377251929,
+      "mask_shift_dex": -0.010931674666165736,
+      "net_shift_dex": 0.00533914608285091
+    },
+    "negative_major_axis": {
+      "force_dex": 0.010625581988393584,
+      "response_dex": 0.010625581988393584,
+      "streaming_dex": 0.010795706563950347,
+      "aperture_dex": 0.004966427155612907,
+      "projected_dex": 0.004966427155612907,
+      "noiseless_dex": 0.005302799408390291,
+      "window_dex": -0.003080590260935101,
+      "masked_dex": 0.0052351706306853485,
+      "response_shift_dex": 0.0,
+      "pressure_shift_dex": 0.00017012457555676264,
+      "aperture_shift_dex": -0.00582927940833744,
+      "radial_shift_dex": 0.0,
+      "instrument_window_shift_dex": 0.0003363722527773838,
+      "noise_shift_dex": -0.008383389669325392,
+      "mask_shift_dex": 0.00831576089162045,
+      "net_shift_dex": -0.005390411357708236
+    },
+    "positive_minus_negative": {
+      "force_dex": -0.047180424056822545,
+      "response_dex": -0.047180424056822545,
+      "streaming_dex": -0.048640961225944856,
+      "aperture_dex": -0.03903817365300488,
+      "projected_dex": -0.03903817365300488,
+      "noiseless_dex": -0.037348433105054535,
+      "window_dex": -0.017203431058477214,
+      "masked_dex": -0.0364508666162634,
+      "response_shift_dex": 0.0,
+      "pressure_shift_dex": -0.0014605371691223112,
+      "aperture_shift_dex": 0.009602787572939975,
+      "radial_shift_dex": 0.0,
+      "instrument_window_shift_dex": 0.001689740547950347,
+      "noise_shift_dex": 0.02014500204657732,
+      "mask_shift_dex": -0.019247435557786186,
+      "net_shift_dex": 0.010729557440559145
+    }
+  }
+}
