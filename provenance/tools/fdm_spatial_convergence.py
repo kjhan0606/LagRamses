@@ -48,7 +48,7 @@ def init(parent, target, n, amplitude_scale=1.0):
                 out.write(record(plane.tobytes()))
 
 
-def coefficients(path, vectors, expected_a):
+def coefficients(path, vectors, expected_a, *, split_sources=False):
     with h5py.File(path, "r") as snapshot:
         attrs = snapshot["header"].attrs
         a = float(attrs["aexp"].item())
@@ -60,13 +60,22 @@ def coefficients(path, vectors, expected_a):
     if (box, wave_box, wave_n) != (1., 1., n):
         raise ValueError("Unexpected periodic code box")
     # The native saved force is sourced at the beginning of the last step.
-    fields = poisson_force(gas[0] + np.sum(wave**2, axis=0), {"aexp": a, "omega_m": omega})
+    wave_density = np.sum(wave**2, axis=0)
+    header = {"aexp": a, "omega_m": omega}
+    fields = poisson_force(gas[0] + wave_density, header)
     # Convert array-index Fourier phase to cell-centred physical coordinates.
     phases = np.exp(-1j*np.pi*np.sum(vectors,axis=1)/n)
     mode_index = tuple(vectors.T)
-    amplitudes = np.array([np.fft.fftn(field)[mode_index] / n**3 * phases for field in fields]).T
+    def project(force):
+        return np.array([np.fft.fftn(field)[mode_index] / n**3 * phases for field in force]).T
+
+    amplitudes = project(fields)
     supported = float(2*np.sum(abs(amplitudes)**2)/np.mean(np.sum(fields**2,axis=0)))
-    masses = [float(gas.mean()), float(np.sum(wave**2,axis=0).mean())]
+    masses = [float(gas.mean()), float(wave_density.mean())]
+    if split_sources:
+        amplitudes = np.stack([
+            amplitudes, project(poisson_force(gas[0], header)), project(poisson_force(wave_density, header))
+        ])
     return n, step, amplitudes, supported, masses
 
 
