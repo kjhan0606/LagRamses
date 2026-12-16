@@ -14,11 +14,11 @@ repo=$project/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=$1
 extra=()
-if [[ ${2:-} == --alternate ]]; then
-    extra+=(--alternate)
-else
-    test $# -eq 1
-fi
+case "${2:-}" in
+    --alternate|--both) extra+=("$2") ;;
+    "") test $# -eq 1 ;;
+    *) exit 2 ;;
+esac
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/rar_wallaby_mom0_geometry.sbatch")
 out=$base/analysis/rar_wallaby_mom0_geometry_$SLURM_JOB_ID
 mkdir "$out"

@@ -67,7 +67,15 @@ def geometry(image, wcs, sky_centre):
     return component, minor_to_major, pa, power.max() / power.sum()
 
 
-def main(screen, manifest, input_dir, s4g, *, alternate=False):
+def common_symmetric_rays(cases):
+    """Keep a ray pair only if both azimuths about the major axis survive every ring and geometry."""
+    supported = np.array([[ch == "1" for ch in c["support_all_rings"]] for c in cases])
+    common = supported.all(axis=0)
+    shared = common & common[::-1]
+    return shared
+
+
+def main(screen, manifest, input_dir, s4g, *, aperture_set="original"):
     source_by_name = {r["name"]: r for r in read(screen) if r["review_moment0"] == "1"}
     counterparts = {r["object"]: r for r in read(s4g)}
     maps = read(manifest)
@@ -75,7 +83,7 @@ def main(screen, manifest, input_dir, s4g, *, alternate=False):
         raise ValueError("The manifest and registered candidate set differ")
     np.testing.assert_allclose(beam_width(12., 8., 27., 27., .5)[1], 16., rtol=1.e-13)
     np.testing.assert_allclose(beam_width(12., 8., 27., 27., .5)[0][5], 12., rtol=1.e-13)
-    triples = ALTERNATE if alternate else (RADII,)
+    triples = {"original": (RADII,), "alternate": ALTERNATE, "both": (RADII,) + ALTERNATE}[aperture_set]
     searched_radii = np.unique(np.concatenate(triples))
     ring_indices = [np.searchsorted(searched_radii, radii) for radii in triples]
     rows, summary = [], []
@@ -116,12 +124,17 @@ def main(screen, manifest, input_dir, s4g, *, alternate=False):
                     name=m["name"], radii_arcsec=" ".join(map(lambda r: str(int(r)), radii)),
                     centre=centre_name, dq=dq, dpa_deg=dpa, q=q, pa_deg=pa,
                     support_inner=int(count[0]), support_middle=int(count[1]), support_outer=int(count[2]),
+                    support_all_rings="".join(str(int(ok)) for ok in in_rings.all(axis=0)),
                     max_ray_fwhm_arcsec=worst_ray, max_disc_fwhm_arcsec=worst,
                     one_beam=int(in_rings.all() and worst_ray <= 32.),
                     two_beams=int(in_rings.all() and 2 * worst_ray <= 32.),
                 ))
         for trial_rows in cases:
             nominal = [case for case in trial_rows if case["dq"] == 0 and case["dpa_deg"] == 0]
+            common = common_symmetric_rays(trial_rows)
+            passes_beam = all(2 * case["max_ray_fwhm_arcsec"] <= 32. for case in trial_rows)
+            paired_ray_count = int(common.sum())
+            has_major_axis = bool(common[len(PHI) // 2])
             summary.append(dict(
                 name=m["name"], s4g=m["s4g"], radii_arcsec=trial_rows[0]["radii_arcsec"],
                 beam_major_arcsec=major, beam_minor_arcsec=minor, beam_pa_deg=angle,
@@ -129,6 +142,10 @@ def main(screen, manifest, input_dir, s4g, *, alternate=False):
                 scenarios=len(trial_rows), one_beam=sum(c["one_beam"] for c in trial_rows),
                 two_beams=sum(c["two_beams"] for c in trial_rows),
                 two_beams_nominal_centres=sum(c["two_beams"] for c in nominal),
+                common_symmetric_pairs=paired_ray_count, has_major_axis=int(has_major_axis),
+                common_azimuth_deg=" ".join(f"{a:.3f}" for a in np.rad2deg(PHI[common])),
+                worst_geometry_beam_pass=int(passes_beam),
+                common_mask_viable=int(passes_beam and has_major_axis and paired_ray_count >= 7),
             ))
             rows.extend(trial_rows)
     for name, records in (("geometry", rows), ("summary", summary)):
@@ -142,6 +159,9 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     for name in ("screen", "manifest", "input_dir", "s4g"):
         cli.add_argument(name, type=Path)
-    cli.add_argument('--alternate', action='store_true')
+    group = cli.add_mutually_exclusive_group()
+    group.add_argument("--alternate", dest="aperture_set", action="store_const", const="alternate")
+    group.add_argument("--both", dest="aperture_set", action="store_const", const="both")
+    cli.set_defaults(aperture_set="original")
     args = cli.parse_args()
-    main(args.screen, args.manifest, args.input_dir, args.s4g, alternate=args.alternate)
+    main(args.screen, args.manifest, args.input_dir, args.s4g, aperture_set=args.aperture_set)

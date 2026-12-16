@@ -22,3 +22,26 @@ flux-weighted connected component is required at 40, 72 and
 two directional beam widths between the three radii in every
 scenario. This flag measures geometry, without establishing the
 inclination, halo, orbital, or velocity model.
+
+## Common angular support for force and velocity estimators
+
+A separate design asks whether one common angular mask can define
+a rotation statistic when H I gaps prevent full coverage. The
+mask intersects covered opposing-ray pairs over the three radii
+and all 18 source geometry scenarios. Remove both azimuths
+reflected across the major axis if either fails the intersection.
+The same mask and uniform azimuth weights enter all three radii,
+both sides, and the model and observed estimators. This preserves
+angular parity for circular projections and cancels the
+odd-in-azimuth part of a radial-flow projection under ideal
+symmetric sampling.
+
+The feasibility threshold is at least seven of the eleven original
+opposing-ray pairs including the major axis. Retain the original
+two-beam requirement at every geometry, evaluated over all rays.
+The threshold preserves more than half the declared angles and
+the best projected rotation leverage. Seven aperture rays do
+not imply seven independent measurements. The common mask still
+requires mock velocity recovery, a covariance estimate, and an
+independently evaluated prediction gap. No speed data enter the
+mask definition or the geometry screen.
