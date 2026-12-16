@@ -1,0 +1,1755 @@
+{
+  "radii_arcsec": [
+    40.0,
+    72.0,
+    104.0
+  ],
+  "radii_kpc": [
+    2.482246047280824,
+    4.468042885105484,
+    6.453839722930143
+  ],
+  "stellar_msun": 6349999623.765075,
+  "halo_offset_bounds_dex": [
+    [
+      -0.15,
+      0.15
+    ],
+    [
+      -0.11,
+      0.11
+    ]
+  ],
+  "models_per_family": 28,
+  "search": "21 x 21 grid, then bounded local optimization of eight source pairs and three starts per pair. All positive minima are feasible upper bounds, not certified global separation.",
+  "results": [
+    {
+      "model": "nfw",
+      "scope": "all_sources",
+      "geometry": null,
+      "calibration": "absolute",
+      "possible_source_pairs": 784,
+      "grid_minimum_kms": 2.7913773649328846,
+      "closest_feasible_max_residual_kms": 2.7913773649328846,
+      "qumond_source": {
+        "origin": "survey",
+        "geometry": "hi_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      },
+      "halo_source": {
+        "origin": "survey",
+        "geometry": "infrared_geometry",
+        "mesh": 512,
+        "co_factor": 2.0,
+        "box_kpc": 64.0
+      },
+      "stellar_relation_offset_dex": -0.15,
+      "concentration_offset_dex": 0.11,
+      "converged_local_fit": true,
+      "q_kms": [
+        107.81030084806159,
+        121.62175239346304,
+        120.9407566046712
+      ],
+      "halo_kms": [
+        108.13105776221303,
+        119.70821533142824,
+        118.14937923973831
+      ],
+      "calibration_added_to_halo_kms": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "residual_kms": [
+        -0.32075691415144547,
+        1.9135370620348056,
+        2.7913773649328846
+      ]
+    },
+    {
+      "model": "nfw",
+      "scope": "all_sources",
+      "geometry": null,
+      "calibration": "offset",
+      "possible_source_pairs": 784,
+      "grid_minimum_kms": 0.2584062028454426,
+      "closest_feasible_max_residual_kms": 0.2525062516862562,
+      "qumond_source": {
+        "origin": "s4g",
+        "geometry": "hi_geometry",
+        "mesh": 512,
+        "co_factor": 2.0,
+        "box_kpc": 64.0
+      },
+      "halo_source": {
+        "origin": "survey",
+        "geometry": "infrared_geometry",
+        "mesh": 512,
+        "co_factor": 1.0,
+        "box_kpc": 64.0
+      },
+      "stellar_relation_offset_dex": -0.06280965182446077,
+      "concentration_offset_dex": 0.10999999999999971,
+      "converged_local_fit": true,
+      "q_kms": [
+        114.01481479699441,
+        126.3363167237901,
+        124.75093470138498
+      ],
+      "halo_kms": [
+        104.81500714796947,
+        116.63149657139265,
+        115.55112705236
+      ],
+      "calibration_added_to_halo_kms": [
+        9.452313900711204,
+        9.452313900711204,
+        9.452313900711204
+      ],
+      "residual_kms": [
+        -0.2525062516862562,
+        0.2525062516862562,
+        -0.25250625168622776
+      ]
+    },
+    {
+      "model": "nfw",
+      "scope": "all_sources",
+      "geometry": null,
+      "calibration": "offset_and_slope",
+      "possible_source_pairs": 784,
+      "grid_minimum_kms": 0.16028538680288307,
+      "closest_feasible_max_residual_kms": 0.1602853868028724,
+      "qumond_source": {
+        "origin": "s4g",
+        "geometry": "hi_geometry",
+        "mesh": 512,
+        "co_factor": 2.0,
+        "box_kpc": 64.0
+      },
+      "halo_source": {
+        "origin": "s4g",
+        "geometry": "infrared_geometry",
+        "mesh": 512,
+        "co_factor": 2.0,
+        "box_kpc": 64.0
+      },
+      "stellar_relation_offset_dex": 0.14999999999999764,
+      "concentration_offset_dex": 0.11,
+      "converged_local_fit": true,
+      "q_kms": [
+        114.01481479699441,
+        126.3363167237901,
+        124.75093470138498
+      ],
+      "halo_kms": [
+        105.92495458453067,
+        116.44004301627355,
+        113.6893890460271
+      ],
+      "calibration_added_to_halo_kms": [
+        8.25014559926662,
+        9.735988320713684,
+        11.221831042160748
+      ],
+      "residual_kms": [
+        -0.1602853868028724,
+        0.1602853868028724,
+        -0.1602853868028724
+      ]
+    },
+    {
+      "model": "nfw",
+      "scope": "identical_source",
+      "geometry": null,
+      "calibration": "absolute",
+      "possible_source_pairs": 28,
+      "grid_minimum_kms": 7.768528844124475,
+      "closest_feasible_max_residual_kms": 7.768528844124475,
+      "qumond_source": {
+        "origin": "s4g",
+        "geometry": "hi_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      },
+      "halo_source": {
+        "origin": "s4g",
+        "geometry": "hi_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      },
+      "stellar_relation_offset_dex": -0.15,
+      "concentration_offset_dex": 0.11,
+      "converged_local_fit": true,
+      "q_kms": [
+        107.60513987292212,
+        121.34240310146737,
+        121.04080889349333
+      ],
+      "halo_kms": [
+        103.67017955140642,
+        113.5738742573429,
+        113.30393700213564
+      ],
+      "calibration_added_to_halo_kms": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "residual_kms": [
+        3.934960321515703,
+        7.768528844124475,
+        7.736871891357694
+      ]
+    },
+    {
+      "model": "nfw",
+      "scope": "identical_source",
+      "geometry": null,
+      "calibration": "offset",
+      "possible_source_pairs": 28,
+      "grid_minimum_kms": 1.916784261304386,
+      "closest_feasible_max_residual_kms": 1.916784261304386,
+      "qumond_source": {
+        "origin": "s4g",
+        "geometry": "hi_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      },
+      "halo_source": {
+        "origin": "s4g",
+        "geometry": "hi_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      },
+      "stellar_relation_offset_dex": -0.15,
+      "concentration_offset_dex": 0.11,
+      "converged_local_fit": true,
+      "q_kms": [
+        107.60513987292212,
+        121.34240310146737,
+        121.04080889349333
+      ],
+      "halo_kms": [
+        103.67017955140642,
+        113.5738742573429,
+        113.30393700213564
+      ],
+      "calibration_added_to_halo_kms": [
+        5.851744582820089,
+        5.851744582820089,
+        5.851744582820089
+      ],
+      "residual_kms": [
+        -1.916784261304386,
+        1.916784261304386,
+        1.885127308537605
+      ]
+    },
+    {
+      "model": "nfw",
+      "scope": "identical_source",
+      "geometry": null,
+      "calibration": "offset_and_slope",
+      "possible_source_pairs": 28,
+      "grid_minimum_kms": 0.8620927510588068,
+      "closest_feasible_max_residual_kms": 0.8620927510588068,
+      "qumond_source": {
+        "origin": "survey",
+        "geometry": "infrared_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      },
+      "halo_source": {
+        "origin": "survey",
+        "geometry": "infrared_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      },
+      "stellar_relation_offset_dex": 0.15,
+      "concentration_offset_dex": 0.11,
+      "converged_local_fit": true,
+      "q_kms": [
+        105.6523709993808,
+        123.49259159095075,
+        125.19673810966201
+      ],
+      "halo_kms": [
+        100.69649131122162,
+        112.32947289695137,
+        111.27475141405766
+      ],
+      "calibration_added_to_halo_kms": [
+        5.817972439217993,
+        10.301025942940573,
+        14.784079446663153
+      ],
+      "residual_kms": [
+        -0.8620927510588068,
+        0.8620927510588068,
+        -0.8620927510588068
+      ]
+    },
+    {
+      "model": "nfw",
+      "scope": "fixed_geometry",
+      "geometry": [
+        "s4g",
+        "hi_geometry"
+      ],
+      "calibration": "absolute",
+      "possible_source_pairs": 49,
+      "grid_minimum_kms": 5.286619124949766,
+      "closest_feasible_max_residual_kms": 5.286619124949766,
+      "qumond_source": {
+        "origin": "s4g",
+        "geometry": "hi_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      },
+      "halo_source": {
+        "origin": "s4g",
+        "geometry": "hi_geometry",
+        "mesh": 512,
+        "co_factor": 2.0,
+        "box_kpc": 64.0
+      },
+      "stellar_relation_offset_dex": -0.15,
+      "concentration_offset_dex": 0.11,
+      "converged_local_fit": true,
+      "q_kms": [
+        107.60513987292212,
+        121.34240310146737,
+        121.04080889349333
+      ],
+      "halo_kms": [
+        109.14430950924252,
+        117.40643112190563,
+        115.75418976854357
+      ],
+      "calibration_added_to_halo_kms": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "residual_kms": [
+        -1.5391696363203948,
+        3.9359719795617423,
+        5.286619124949766
+      ]
+    },
+    {
+      "model": "nfw",
+      "scope": "fixed_geometry",
+      "geometry": [
+        "s4g",
+        "hi_geometry"
+      ],
+      "calibration": "offset",
+      "possible_source_pairs": 49,
+      "grid_minimum_kms": 1.2089036104296085,
+      "closest_feasible_max_residual_kms": 1.2089036104296085,
+      "qumond_source": {
+        "origin": "s4g",
+        "geometry": "hi_geometry",
+        "mesh": 512,
+        "co_factor": 2.0,
+        "box_kpc": 64.0
+      },
+      "halo_source": {
+        "origin": "s4g",
+        "geometry": "hi_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      },
+      "stellar_relation_offset_dex": -0.15,
+      "concentration_offset_dex": 0.11,
+      "converged_local_fit": true,
+      "q_kms": [
+        114.01481479699441,
+        126.3363167237901,
+        124.75093470138498
+      ],
+      "halo_kms": [
+        103.67017955140642,
+        113.5738742573429,
+        113.30393700213564
+      ],
+      "calibration_added_to_halo_kms": [
+        11.553538856017603,
+        11.553538856017603,
+        11.553538856017603
+      ],
+      "residual_kms": [
+        -1.2089036104296085,
+        1.2089036104296085,
+        -0.10654115676826592
+      ]
+    },
+    {
+      "model": "nfw",
+      "scope": "fixed_geometry",
+      "geometry": [
+        "s4g",
+        "hi_geometry"
+      ],
+      "calibration": "offset_and_slope",
+      "possible_source_pairs": 49,
+      "grid_minimum_kms": 0.9168318797051178,
+      "closest_feasible_max_residual_kms": 0.9168318797051,
+      "qumond_source": {
+        "origin": "s4g",
+        "geometry": "hi_geometry",
+        "mesh": 512,
+        "co_factor": 2.0,
+        "box_kpc": 64.0
+      },
+      "halo_source": {
+        "origin": "s4g",
+        "geometry": "hi_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      },
+      "stellar_relation_offset_dex": 0.14999999999999675,
+      "concentration_offset_dex": 0.11,
+      "converged_local_fit": true,
+      "q_kms": [
+        114.01481479699441,
+        126.3363167237901,
+        124.75093470138498
+      ],
+      "halo_kms": [
+        101.8255321977284,
+        110.43962739908267,
+        108.81416617005651
+      ],
+      "calibration_added_to_halo_kms": [
+        13.106114478971108,
+        14.979857445002338,
+        16.853600411033568
+      ],
+      "residual_kms": [
+        -0.9168318797051,
+        0.9168318797051,
+        -0.9168318797051
+      ]
+    },
+    {
+      "model": "nfw",
+      "scope": "fixed_geometry",
+      "geometry": [
+        "s4g",
+        "infrared_geometry"
+      ],
+      "calibration": "absolute",
+      "possible_source_pairs": 49,
+      "grid_minimum_kms": 6.9732194845148,
+      "closest_feasible_max_residual_kms": 6.9732194845148,
+      "qumond_source": {
+        "origin": "s4g",
+        "geometry": "infrared_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      },
+      "halo_source": {
+        "origin": "s4g",
+        "geometry": "infrared_geometry",
+        "mesh": 512,
+        "co_factor": 2.0,
+        "box_kpc": 64.0
+      },
+      "stellar_relation_offset_dex": -0.15,
+      "concentration_offset_dex": 0.11,
+      "converged_local_fit": true,
+      "q_kms": [
+        105.27811924631528,
+        123.18575423333796,
+        124.96701831546251
+      ],
+      "halo_kms": [
+        107.69941097612886,
+        119.41690513242318,
+        117.99379883094771
+      ],
+      "calibration_added_to_halo_kms": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "residual_kms": [
+        -2.421291729813575,
+        3.768849100914778,
+        6.9732194845148
+      ]
+    },
+    {
+      "model": "nfw",
+      "scope": "fixed_geometry",
+      "geometry": [
+        "s4g",
+        "infrared_geometry"
+      ],
+      "calibration": "offset",
+      "possible_source_pairs": 49,
+      "grid_minimum_kms": 2.0873173948556527,
+      "closest_feasible_max_residual_kms": 2.08731739485561,
+      "qumond_source": {
+        "origin": "s4g",
+        "geometry": "infrared_geometry",
+        "mesh": 512,
+        "co_factor": 2.0,
+        "box_kpc": 64.0
+      },
+      "halo_source": {
+        "origin": "s4g",
+        "geometry": "infrared_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      },
+      "stellar_relation_offset_dex": -0.1499999999999998,
+      "concentration_offset_dex": 0.10999999999999982,
+      "converged_local_fit": true,
+      "q_kms": [
+        111.65978385919065,
+        128.71473515671588,
+        128.56373593535656
+      ],
+      "halo_kms": [
+        102.28033288501423,
+        115.16064939282823,
+        115.522536794451
+      ],
+      "calibration_added_to_halo_kms": [
+        11.466768369032032,
+        11.466768369032032,
+        11.466768369032032
+      ],
+      "residual_kms": [
+        -2.08731739485561,
+        2.08731739485561,
+        1.57443077187353
+      ]
+    },
+    {
+      "model": "nfw",
+      "scope": "fixed_geometry",
+      "geometry": [
+        "s4g",
+        "infrared_geometry"
+      ],
+      "calibration": "offset_and_slope",
+      "possible_source_pairs": 49,
+      "grid_minimum_kms": 0.7151571257272096,
+      "closest_feasible_max_residual_kms": 0.7151571257271989,
+      "qumond_source": {
+        "origin": "s4g",
+        "geometry": "infrared_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      },
+      "halo_source": {
+        "origin": "s4g",
+        "geometry": "infrared_geometry",
+        "mesh": 512,
+        "co_factor": 2.0,
+        "box_kpc": 64.0
+      },
+      "stellar_relation_offset_dex": 0.14999999999999764,
+      "concentration_offset_dex": 0.11,
+      "converged_local_fit": true,
+      "q_kms": [
+        105.27811924631528,
+        123.18575423333796,
+        124.96701831546251
+      ],
+      "halo_kms": [
+        105.92495458453067,
+        116.44004301627355,
+        113.6893890460271
+      ],
+      "calibration_added_to_halo_kms": [
+        0.06832178751181672,
+        6.030554091337212,
+        11.992786395162607
+      ],
+      "residual_kms": [
+        -0.7151571257271989,
+        0.7151571257271989,
+        -0.7151571257271989
+      ]
+    },
+    {
+      "model": "nfw",
+      "scope": "fixed_geometry",
+      "geometry": [
+        "survey",
+        "hi_geometry"
+      ],
+      "calibration": "absolute",
+      "possible_source_pairs": 49,
+      "grid_minimum_kms": 5.228152507030771,
+      "closest_feasible_max_residual_kms": 5.228152507030771,
+      "qumond_source": {
+        "origin": "survey",
+        "geometry": "hi_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      },
+      "halo_source": {
+        "origin": "survey",
+        "geometry": "hi_geometry",
+        "mesh": 512,
+        "co_factor": 2.0,
+        "box_kpc": 64.0
+      },
+      "stellar_relation_offset_dex": -0.15,
+      "concentration_offset_dex": 0.11,
+      "converged_local_fit": true,
+      "q_kms": [
+        107.81030084806159,
+        121.62175239346304,
+        120.9407566046712
+      ],
+      "halo_kms": [
+        109.36800947070829,
+        117.63427017791228,
+        115.71260409764042
+      ],
+      "calibration_added_to_halo_kms": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "residual_kms": [
+        -1.5577086226467003,
+        3.987482215550756,
+        5.228152507030771
+      ]
+    },
+    {
+      "model": "nfw",
+      "scope": "fixed_geometry",
+      "geometry": [
+        "survey",
+        "hi_geometry"
+      ],
+      "calibration": "offset",
+      "possible_source_pairs": 49,
+      "grid_minimum_kms": 1.1735754894025803,
+      "closest_feasible_max_residual_kms": 1.1735754894025803,
+      "qumond_source": {
+        "origin": "survey",
+        "geometry": "hi_geometry",
+        "mesh": 512,
+        "co_factor": 2.0,
+        "box_kpc": 64.0
+      },
+      "halo_source": {
+        "origin": "survey",
+        "geometry": "hi_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      },
+      "stellar_relation_offset_dex": -0.15,
+      "concentration_offset_dex": 0.11,
+      "converged_local_fit": true,
+      "q_kms": [
+        114.3010546316675,
+        126.62103515079684,
+        124.66845269015118
+      ],
+      "halo_kms": [
+        103.80815844025352,
+        113.7809879805777,
+        113.25297039956325
+      ],
+      "calibration_added_to_halo_kms": [
+        11.666471680816556,
+        11.666471680816556,
+        11.666471680816556
+      ],
+      "residual_kms": [
+        -1.1735754894025803,
+        1.1735754894025803,
+        -0.2509893902286251
+      ]
+    },
+    {
+      "model": "nfw",
+      "scope": "fixed_geometry",
+      "geometry": [
+        "survey",
+        "hi_geometry"
+      ],
+      "calibration": "offset_and_slope",
+      "possible_source_pairs": 49,
+      "grid_minimum_kms": 0.901979795386989,
+      "closest_feasible_max_residual_kms": 0.9019797953869713,
+      "qumond_source": {
+        "origin": "survey",
+        "geometry": "hi_geometry",
+        "mesh": 256,
+        "co_factor": 1.0,
+        "box_kpc": 64.0
+      },
+      "halo_source": {
+        "origin": "survey",
+        "geometry": "hi_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      },
+      "stellar_relation_offset_dex": 0.14999999999999913,
+      "concentration_offset_dex": 0.11,
+      "converged_local_fit": true,
+      "q_kms": [
+        110.54671096848945,
+        123.72500908204779,
+        122.71727532219018
+      ],
+      "halo_kms": [
+        101.96600726657174,
+        110.65260779602913,
+        108.76109563361845
+      ],
+      "calibration_added_to_halo_kms": [
+        9.482683497304684,
+        12.17042149063169,
+        14.858159483958694
+      ],
+      "residual_kms": [
+        -0.9019797953869713,
+        0.9019797953869713,
+        -0.9019797953869713
+      ]
+    },
+    {
+      "model": "nfw",
+      "scope": "fixed_geometry",
+      "geometry": [
+        "survey",
+        "infrared_geometry"
+      ],
+      "calibration": "absolute",
+      "possible_source_pairs": 49,
+      "grid_minimum_kms": 7.047358869923698,
+      "closest_feasible_max_residual_kms": 7.047358869923698,
+      "qumond_source": {
+        "origin": "survey",
+        "geometry": "infrared_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      },
+      "halo_source": {
+        "origin": "survey",
+        "geometry": "infrared_geometry",
+        "mesh": 512,
+        "co_factor": 2.0,
+        "box_kpc": 64.0
+      },
+      "stellar_relation_offset_dex": -0.15,
+      "concentration_offset_dex": 0.11,
+      "converged_local_fit": true,
+      "q_kms": [
+        105.6523709993808,
+        123.49259159095075,
+        125.19673810966201
+      ],
+      "halo_kms": [
+        108.13105776221303,
+        119.70821533142824,
+        118.14937923973831
+      ],
+      "calibration_added_to_halo_kms": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "residual_kms": [
+        -2.4786867628322256,
+        3.784376259522517,
+        7.047358869923698
+      ]
+    },
+    {
+      "model": "nfw",
+      "scope": "fixed_geometry",
+      "geometry": [
+        "survey",
+        "infrared_geometry"
+      ],
+      "calibration": "offset",
+      "possible_source_pairs": 49,
+      "grid_minimum_kms": 1.9939937413066744,
+      "closest_feasible_max_residual_kms": 1.9939937413066744,
+      "qumond_source": {
+        "origin": "survey",
+        "geometry": "infrared_geometry",
+        "mesh": 512,
+        "co_factor": 2.0,
+        "box_kpc": 64.0
+      },
+      "halo_source": {
+        "origin": "survey",
+        "geometry": "infrared_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      },
+      "stellar_relation_offset_dex": -0.15,
+      "concentration_offset_dex": 0.11,
+      "converged_local_fit": true,
+      "q_kms": [
+        112.21749870509522,
+        129.0564475910793,
+        128.79832749488907
+      ],
+      "halo_kms": [
+        102.56144735357996,
+        115.41240875695068,
+        115.66905240019727
+      ],
+      "calibration_added_to_halo_kms": [
+        11.650045092821934,
+        11.650045092821934,
+        11.650045092821934
+      ],
+      "residual_kms": [
+        -1.9939937413066744,
+        1.9939937413066744,
+        1.4792300018698583
+      ]
+    },
+    {
+      "model": "nfw",
+      "scope": "fixed_geometry",
+      "geometry": [
+        "survey",
+        "infrared_geometry"
+      ],
+      "calibration": "offset_and_slope",
+      "possible_source_pairs": 49,
+      "grid_minimum_kms": 0.7182911679031427,
+      "closest_feasible_max_residual_kms": 0.7182911679031321,
+      "qumond_source": {
+        "origin": "survey",
+        "geometry": "infrared_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      },
+      "halo_source": {
+        "origin": "survey",
+        "geometry": "infrared_geometry",
+        "mesh": 512,
+        "co_factor": 2.0,
+        "box_kpc": 64.0
+      },
+      "stellar_relation_offset_dex": 0.14999999999999816,
+      "concentration_offset_dex": 0.11,
+      "converged_local_fit": true,
+      "q_kms": [
+        105.6523709993808,
+        123.49259159095075,
+        125.19673810966201
+      ],
+      "halo_kms": [
+        106.36380273337745,
+        116.73878191955347,
+        113.85085170448333
+      ],
+      "calibration_added_to_halo_kms": [
+        0.006859433906484469,
+        6.035518503494146,
+        12.064177573081807
+      ],
+      "residual_kms": [
+        -0.7182911679031321,
+        0.7182911679031321,
+        -0.7182911679031321
+      ]
+    },
+    {
+      "model": "dc14",
+      "scope": "all_sources",
+      "geometry": null,
+      "calibration": "absolute",
+      "possible_source_pairs": 784,
+      "grid_minimum_kms": 0.08516392057137523,
+      "closest_feasible_max_residual_kms": 0.02982498012687529,
+      "qumond_source": {
+        "origin": "s4g",
+        "geometry": "hi_geometry",
+        "mesh": 512,
+        "co_factor": 1.0,
+        "box_kpc": 64.0
+      },
+      "halo_source": {
+        "origin": "s4g",
+        "geometry": "infrared_geometry",
+        "mesh": 512,
+        "co_factor": 2.0,
+        "box_kpc": 64.0
+      },
+      "stellar_relation_offset_dex": -0.01784059687882596,
+      "concentration_offset_dex": 0.03470282728379986,
+      "converged_local_fit": true,
+      "q_kms": [
+        110.88003519710372,
+        123.8830724799214,
+        122.92329826497944
+      ],
+      "halo_kms": [
+        110.9098601772306,
+        123.85324749979465,
+        122.9531232451063
+      ],
+      "calibration_added_to_halo_kms": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "residual_kms": [
+        -0.02982498012687529,
+        0.02982498012674739,
+        -0.029824980126861078
+      ]
+    },
+    {
+      "model": "dc14",
+      "scope": "all_sources",
+      "geometry": null,
+      "calibration": "offset",
+      "possible_source_pairs": 784,
+      "grid_minimum_kms": 0.00531843454741221,
+      "closest_feasible_max_residual_kms": 7.105427357601002e-15,
+      "qumond_source": {
+        "origin": "s4g",
+        "geometry": "hi_geometry",
+        "mesh": 512,
+        "co_factor": 2.0,
+        "box_kpc": 64.0
+      },
+      "halo_source": {
+        "origin": "survey",
+        "geometry": "infrared_geometry",
+        "mesh": 512,
+        "co_factor": 2.0,
+        "box_kpc": 64.0
+      },
+      "stellar_relation_offset_dex": 0.04677480413149491,
+      "concentration_offset_dex": 0.04699048844287696,
+      "converged_local_fit": true,
+      "q_kms": [
+        114.01481479699441,
+        126.3363167237901,
+        124.75093470138498
+      ],
+      "halo_kms": [
+        113.77981717131202,
+        126.1013190981077,
+        124.51593707570258
+      ],
+      "calibration_added_to_halo_kms": [
+        0.23499762568240357,
+        0.23499762568240357,
+        0.23499762568240357
+      ],
+      "residual_kms": [
+        -7.105427357601002e-15,
+        7.105427357601002e-15,
+        -7.105427357601002e-15
+      ]
+    },
+    {
+      "model": "dc14",
+      "scope": "all_sources",
+      "geometry": null,
+      "calibration": "offset_and_slope",
+      "possible_source_pairs": 784,
+      "grid_minimum_kms": 2.239765994005438e-06,
+      "closest_feasible_max_residual_kms": 0.0,
+      "qumond_source": {
+        "origin": "s4g",
+        "geometry": "hi_geometry",
+        "mesh": 512,
+        "co_factor": 1.0,
+        "box_kpc": 64.0
+      },
+      "halo_source": {
+        "origin": "survey",
+        "geometry": "infrared_geometry",
+        "mesh": 256,
+        "co_factor": 1.0,
+        "box_kpc": 64.0
+      },
+      "stellar_relation_offset_dex": -0.029950865090946615,
+      "concentration_offset_dex": 0.10956679079541859,
+      "converged_local_fit": true,
+      "q_kms": [
+        110.88003519710372,
+        123.8830724799214,
+        122.92329826497944
+      ],
+      "halo_kms": [
+        113.20535239253189,
+        127.43358395126393,
+        127.69900401223633
+      ],
+      "calibration_added_to_halo_kms": [
+        -2.3253171954281697,
+        -3.5505114713425314,
+        -4.775705747256893
+      ],
+      "residual_kms": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "model": "dc14",
+      "scope": "identical_source",
+      "geometry": null,
+      "calibration": "absolute",
+      "possible_source_pairs": 28,
+      "grid_minimum_kms": 0.7249188268530986,
+      "closest_feasible_max_residual_kms": 0.6837675995040655,
+      "qumond_source": {
+        "origin": "s4g",
+        "geometry": "hi_geometry",
+        "mesh": 768,
+        "co_factor": 1.0,
+        "box_kpc": 96.0
+      },
+      "halo_source": {
+        "origin": "s4g",
+        "geometry": "hi_geometry",
+        "mesh": 768,
+        "co_factor": 1.0,
+        "box_kpc": 96.0
+      },
+      "stellar_relation_offset_dex": -0.08889519449416697,
+      "concentration_offset_dex": 0.09286180188333025,
+      "converged_local_fit": true,
+      "q_kms": [
+        110.89888832116833,
+        123.94374159506346,
+        123.074271672359
+      ],
+      "halo_kms": [
+        111.58265592067238,
+        123.25997399555939,
+        123.75803927186307
+      ],
+      "calibration_added_to_halo_kms": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "residual_kms": [
+        -0.6837675995040513,
+        0.6837675995040655,
+        -0.6837675995040655
+      ]
+    },
+    {
+      "model": "dc14",
+      "scope": "identical_source",
+      "geometry": null,
+      "calibration": "offset",
+      "possible_source_pairs": 28,
+      "grid_minimum_kms": 0.6467293082464849,
+      "closest_feasible_max_residual_kms": 0.6272922629803404,
+      "qumond_source": {
+        "origin": "s4g",
+        "geometry": "hi_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      },
+      "halo_source": {
+        "origin": "s4g",
+        "geometry": "hi_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      },
+      "stellar_relation_offset_dex": -0.06854255004800548,
+      "concentration_offset_dex": 0.11,
+      "converged_local_fit": true,
+      "q_kms": [
+        107.60513987292212,
+        121.34240310146737,
+        121.04080889349333
+      ],
+      "halo_kms": [
+        110.80771534551208,
+        123.29039404809664,
+        124.24338436608328
+      ],
+      "calibration_added_to_halo_kms": [
+        -2.5752832096096157,
+        -2.5752832096096157,
+        -2.5752832096096157
+      ],
+      "residual_kms": [
+        -0.6272922629803404,
+        0.6272922629803404,
+        -0.6272922629803261
+      ]
+    },
+    {
+      "model": "dc14",
+      "scope": "identical_source",
+      "geometry": null,
+      "calibration": "offset_and_slope",
+      "possible_source_pairs": 28,
+      "grid_minimum_kms": 0.5847876255667259,
+      "closest_feasible_max_residual_kms": 0.584710587580858,
+      "qumond_source": {
+        "origin": "survey",
+        "geometry": "infrared_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      },
+      "halo_source": {
+        "origin": "survey",
+        "geometry": "infrared_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      },
+      "stellar_relation_offset_dex": -0.06504826154450956,
+      "concentration_offset_dex": 0.11,
+      "converged_local_fit": true,
+      "q_kms": [
+        105.6523709993808,
+        123.49259159095075,
+        125.19673810966201
+      ],
+      "halo_kms": [
+        109.87744516211986,
+        125.05370085499945,
+        126.43272482534378
+      ],
+      "calibration_added_to_halo_kms": [
+        -3.64036357515819,
+        -2.145819851629554,
+        -0.6512761281009176
+      ],
+      "residual_kms": [
+        -0.584710587580858,
+        0.584710587580858,
+        -0.584710587580858
+      ]
+    },
+    {
+      "model": "dc14",
+      "scope": "fixed_geometry",
+      "geometry": [
+        "s4g",
+        "hi_geometry"
+      ],
+      "calibration": "absolute",
+      "possible_source_pairs": 49,
+      "grid_minimum_kms": 0.6560119621961036,
+      "closest_feasible_max_residual_kms": 0.6139528041213822,
+      "qumond_source": {
+        "origin": "s4g",
+        "geometry": "hi_geometry",
+        "mesh": 768,
+        "co_factor": 1.0,
+        "box_kpc": 96.0
+      },
+      "halo_source": {
+        "origin": "s4g",
+        "geometry": "hi_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      },
+      "stellar_relation_offset_dex": -0.016541222870479433,
+      "concentration_offset_dex": 0.09902064277044971,
+      "converged_local_fit": true,
+      "q_kms": [
+        110.89888832116833,
+        123.94374159506346,
+        123.074271672359
+      ],
+      "halo_kms": [
+        111.51284112528933,
+        123.32978879094223,
+        123.68822447648039
+      ],
+      "calibration_added_to_halo_kms": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "residual_kms": [
+        -0.6139528041209985,
+        0.6139528041212259,
+        -0.6139528041213822
+      ]
+    },
+    {
+      "model": "dc14",
+      "scope": "fixed_geometry",
+      "geometry": [
+        "s4g",
+        "hi_geometry"
+      ],
+      "calibration": "offset",
+      "possible_source_pairs": 49,
+      "grid_minimum_kms": 0.6078740547392627,
+      "closest_feasible_max_residual_kms": 0.5952052144353672,
+      "qumond_source": {
+        "origin": "s4g",
+        "geometry": "hi_geometry",
+        "mesh": 768,
+        "co_factor": 1.0,
+        "box_kpc": 96.0
+      },
+      "halo_source": {
+        "origin": "s4g",
+        "geometry": "hi_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      },
+      "stellar_relation_offset_dex": -0.012777400985385268,
+      "concentration_offset_dex": 0.10999999999998253,
+      "converged_local_fit": true,
+      "q_kms": [
+        110.89888832116833,
+        123.94374159506346,
+        123.074271672359
+      ],
+      "halo_kms": [
+        112.43846423422875,
+        124.29290707925314,
+        124.61384758541868
+      ],
+      "calibration_added_to_halo_kms": [
+        -0.9443706986250504,
+        -0.9443706986250504,
+        -0.9443706986250504
+      ],
+      "residual_kms": [
+        -0.5952052144353672,
+        0.5952052144353672,
+        -0.5952052144346283
+      ]
+    },
+    {
+      "model": "dc14",
+      "scope": "fixed_geometry",
+      "geometry": [
+        "s4g",
+        "hi_geometry"
+      ],
+      "calibration": "offset_and_slope",
+      "possible_source_pairs": 49,
+      "grid_minimum_kms": 0.5915721266012213,
+      "closest_feasible_max_residual_kms": 0.5914255041983907,
+      "qumond_source": {
+        "origin": "s4g",
+        "geometry": "hi_geometry",
+        "mesh": 512,
+        "co_factor": 2.0,
+        "box_kpc": 64.0
+      },
+      "halo_source": {
+        "origin": "s4g",
+        "geometry": "hi_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      },
+      "stellar_relation_offset_dex": -0.03807388267998296,
+      "concentration_offset_dex": 0.10999999999999913,
+      "converged_local_fit": true,
+      "q_kms": [
+        114.01481479699441,
+        126.3363167237901,
+        124.75093470138498
+      ],
+      "halo_kms": [
+        111.71257871710563,
+        123.86250737567416,
+        124.47125410183543
+      ],
+      "calibration_added_to_halo_kms": [
+        2.8936615840871767,
+        1.8823838439175589,
+        0.8711061037479411
+      ],
+      "residual_kms": [
+        -0.5914255041983907,
+        0.5914255041983907,
+        -0.5914255041983907
+      ]
+    },
+    {
+      "model": "dc14",
+      "scope": "fixed_geometry",
+      "geometry": [
+        "s4g",
+        "infrared_geometry"
+      ],
+      "calibration": "absolute",
+      "possible_source_pairs": 49,
+      "grid_minimum_kms": 0.9690349994792484,
+      "closest_feasible_max_residual_kms": 0.9500164626097529,
+      "qumond_source": {
+        "origin": "s4g",
+        "geometry": "infrared_geometry",
+        "mesh": 512,
+        "co_factor": 0.5,
+        "box_kpc": 64.0
+      },
+      "halo_source": {
+        "origin": "s4g",
+        "geometry": "infrared_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      },
+      "stellar_relation_offset_dex": -0.12059324444063264,
+      "concentration_offset_dex": 0.10999999999999645,
+      "converged_local_fit": true,
+      "q_kms": [
+        106.9268767729692,
+        124.60760843989398,
+        125.88461819289337
+      ],
+      "halo_kms": [
+        107.87689323557845,
+        123.65759197728423,
+        125.74725425162592
+      ],
+      "calibration_added_to_halo_kms": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "residual_kms": [
+        -0.9500164626092555,
+        0.9500164626097529,
+        0.1373639412674521
+      ]
+    },
+    {
+      "model": "dc14",
+      "scope": "fixed_geometry",
+      "geometry": [
+        "s4g",
+        "infrared_geometry"
+      ],
+      "calibration": "offset",
+      "possible_source_pairs": 49,
+      "grid_minimum_kms": 0.7326700181823966,
+      "closest_feasible_max_residual_kms": 0.7326700181823966,
+      "qumond_source": {
+        "origin": "s4g",
+        "geometry": "infrared_geometry",
+        "mesh": 256,
+        "co_factor": 1.0,
+        "box_kpc": 64.0
+      },
+      "halo_source": {
+        "origin": "s4g",
+        "geometry": "infrared_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      },
+      "stellar_relation_offset_dex": -0.15,
+      "concentration_offset_dex": 0.11,
+      "converged_local_fit": true,
+      "q_kms": [
+        107.99624263606778,
+        125.50601758338732,
+        126.61747126018658
+      ],
+      "halo_kms": [
+        106.9235762318844,
+        122.96801114283915,
+        125.37373317231933
+      ],
+      "calibration_added_to_halo_kms": [
+        1.8053364223657766,
+        1.8053364223657766,
+        1.8053364223657766
+      ],
+      "residual_kms": [
+        -0.7326700181823966,
+        0.7326700181823966,
+        -0.5615983344985338
+      ]
+    },
+    {
+      "model": "dc14",
+      "scope": "fixed_geometry",
+      "geometry": [
+        "s4g",
+        "infrared_geometry"
+      ],
+      "calibration": "offset_and_slope",
+      "possible_source_pairs": 49,
+      "grid_minimum_kms": 0.464684443904698,
+      "closest_feasible_max_residual_kms": 0.46453812160194374,
+      "qumond_source": {
+        "origin": "s4g",
+        "geometry": "infrared_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      },
+      "halo_source": {
+        "origin": "s4g",
+        "geometry": "infrared_geometry",
+        "mesh": 512,
+        "co_factor": 2.0,
+        "box_kpc": 64.0
+      },
+      "stellar_relation_offset_dex": -0.05213463764701143,
+      "concentration_offset_dex": 0.1099999999999998,
+      "converged_local_fit": true,
+      "q_kms": [
+        105.27811924631528,
+        123.18575423333796,
+        124.96701831546251
+      ],
+      "halo_kms": [
+        115.06133016071091,
+        128.99512244545724,
+        128.66069631171322
+      ],
+      "calibration_added_to_halo_kms": [
+        -9.31867279279368,
+        -6.273906333721225,
+        -3.2291398746487694
+      ],
+      "residual_kms": [
+        -0.46453812160194374,
+        0.46453812160194374,
+        -0.46453812160194374
+      ]
+    },
+    {
+      "model": "dc14",
+      "scope": "fixed_geometry",
+      "geometry": [
+        "survey",
+        "hi_geometry"
+      ],
+      "calibration": "absolute",
+      "possible_source_pairs": 49,
+      "grid_minimum_kms": 0.6804916500991709,
+      "closest_feasible_max_residual_kms": 0.6120936621584008,
+      "qumond_source": {
+        "origin": "survey",
+        "geometry": "hi_geometry",
+        "mesh": 256,
+        "co_factor": 1.0,
+        "box_kpc": 64.0
+      },
+      "halo_source": {
+        "origin": "survey",
+        "geometry": "hi_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      },
+      "stellar_relation_offset_dex": -0.025500463974866404,
+      "concentration_offset_dex": 0.09592584911070717,
+      "converged_local_fit": true,
+      "q_kms": [
+        110.54671096848945,
+        123.72500908204779,
+        122.71727532219018
+      ],
+      "halo_kms": [
+        111.15880463064696,
+        123.11291541988939,
+        123.32936898434743
+      ],
+      "calibration_added_to_halo_kms": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "residual_kms": [
+        -0.6120936621575055,
+        0.6120936621584008,
+        -0.6120936621572497
+      ]
+    },
+    {
+      "model": "dc14",
+      "scope": "fixed_geometry",
+      "geometry": [
+        "survey",
+        "hi_geometry"
+      ],
+      "calibration": "offset",
+      "possible_source_pairs": 49,
+      "grid_minimum_kms": 0.6176013806749836,
+      "closest_feasible_max_residual_kms": 0.5877406757463248,
+      "qumond_source": {
+        "origin": "survey",
+        "geometry": "hi_geometry",
+        "mesh": 256,
+        "co_factor": 1.0,
+        "box_kpc": 64.0
+      },
+      "halo_source": {
+        "origin": "survey",
+        "geometry": "hi_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      },
+      "stellar_relation_offset_dex": -0.02002760565564715,
+      "concentration_offset_dex": 0.11,
+      "converged_local_fit": true,
+      "q_kms": [
+        110.54671096848945,
+        123.72500908204779,
+        122.71727532219018
+      ],
+      "halo_kms": [
+        112.36038817494504,
+        124.36320493701076,
+        124.5309525286458
+      ],
+      "calibration_added_to_halo_kms": [
+        -1.2259365307092978,
+        -1.2259365307092978,
+        -1.2259365307092978
+      ],
+      "residual_kms": [
+        -0.5877406757462964,
+        0.5877406757463248,
+        -0.5877406757463248
+      ]
+    },
+    {
+      "model": "dc14",
+      "scope": "fixed_geometry",
+      "geometry": [
+        "survey",
+        "hi_geometry"
+      ],
+      "calibration": "offset_and_slope",
+      "possible_source_pairs": 49,
+      "grid_minimum_kms": 0.5867648203702345,
+      "closest_feasible_max_residual_kms": 0.5866572186482841,
+      "qumond_source": {
+        "origin": "survey",
+        "geometry": "hi_geometry",
+        "mesh": 256,
+        "co_factor": 1.0,
+        "box_kpc": 64.0
+      },
+      "halo_source": {
+        "origin": "survey",
+        "geometry": "hi_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      },
+      "stellar_relation_offset_dex": -0.039048341855257324,
+      "concentration_offset_dex": 0.11,
+      "converged_local_fit": true,
+      "q_kms": [
+        110.54671096848945,
+        123.72500908204779,
+        122.71727532219018
+      ],
+      "halo_kms": [
+        111.81222795479654,
+        124.03507579425445,
+        124.41852063488955
+      ],
+      "calibration_added_to_halo_kms": [
+        -0.6788597676588068,
+        -0.8967239308549466,
+        -1.1145880940510864
+      ],
+      "residual_kms": [
+        -0.5866572186482841,
+        0.5866572186482841,
+        -0.5866572186482841
+      ]
+    },
+    {
+      "model": "dc14",
+      "scope": "fixed_geometry",
+      "geometry": [
+        "survey",
+        "infrared_geometry"
+      ],
+      "calibration": "absolute",
+      "possible_source_pairs": 49,
+      "grid_minimum_kms": 1.0180958575441252,
+      "closest_feasible_max_residual_kms": 0.9332333953789202,
+      "qumond_source": {
+        "origin": "survey",
+        "geometry": "infrared_geometry",
+        "mesh": 512,
+        "co_factor": 0.5,
+        "box_kpc": 64.0
+      },
+      "halo_source": {
+        "origin": "survey",
+        "geometry": "infrared_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      },
+      "stellar_relation_offset_dex": -0.1162132859712275,
+      "concentration_offset_dex": 0.11,
+      "converged_local_fit": true,
+      "q_kms": [
+        107.35008559897118,
+        124.92355260847252,
+        126.11556498293893
+      ],
+      "halo_kms": [
+        108.28331899434967,
+        123.9903192130936,
+        125.93260108467484
+      ],
+      "calibration_added_to_halo_kms": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "residual_kms": [
+        -0.9332333953784939,
+        0.9332333953789202,
+        0.18296389826409154
+      ]
+    },
+    {
+      "model": "dc14",
+      "scope": "fixed_geometry",
+      "geometry": [
+        "survey",
+        "infrared_geometry"
+      ],
+      "calibration": "offset",
+      "possible_source_pairs": 49,
+      "grid_minimum_kms": 0.6825313213841255,
+      "closest_feasible_max_residual_kms": 0.6825313213841255,
+      "qumond_source": {
+        "origin": "survey",
+        "geometry": "infrared_geometry",
+        "mesh": 256,
+        "co_factor": 1.0,
+        "box_kpc": 64.0
+      },
+      "halo_source": {
+        "origin": "survey",
+        "geometry": "infrared_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      },
+      "stellar_relation_offset_dex": -0.15,
+      "concentration_offset_dex": 0.11,
+      "converged_local_fit": true,
+      "q_kms": [
+        108.44349317632951,
+        125.81985910370997,
+        126.7807928368234
+      ],
+      "halo_kms": [
+        107.19251439539711,
+        123.20381768000932,
+        125.50874927788186
+      ],
+      "calibration_added_to_halo_kms": [
+        1.933510102316525,
+        1.933510102316525,
+        1.933510102316525
+      ],
+      "residual_kms": [
+        -0.6825313213841255,
+        0.6825313213841255,
+        -0.661466543374992
+      ]
+    },
+    {
+      "model": "dc14",
+      "scope": "fixed_geometry",
+      "geometry": [
+        "survey",
+        "infrared_geometry"
+      ],
+      "calibration": "offset_and_slope",
+      "possible_source_pairs": 49,
+      "grid_minimum_kms": 0.4688932362503415,
+      "closest_feasible_max_residual_kms": 0.4688008657002207,
+      "qumond_source": {
+        "origin": "survey",
+        "geometry": "infrared_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      },
+      "halo_source": {
+        "origin": "survey",
+        "geometry": "infrared_geometry",
+        "mesh": 512,
+        "co_factor": 2.0,
+        "box_kpc": 64.0
+      },
+      "stellar_relation_offset_dex": -0.05067727051671198,
+      "concentration_offset_dex": 0.11,
+      "converged_local_fit": true,
+      "q_kms": [
+        105.6523709993808,
+        123.49259159095075,
+        125.19673810966201
+      ],
+      "halo_kms": [
+        115.50709527728593,
+        129.29085333797622,
+        128.8137407886087
+      ],
+      "calibration_added_to_halo_kms": [
+        -9.3859234122049,
+        -6.2670626127256845,
+        -3.1482018132464695
+      ],
+      "residual_kms": [
+        -0.4688008657002207,
+        0.4688008657002207,
+        -0.4688008657002207
+      ]
+    }
+  ]
+}
