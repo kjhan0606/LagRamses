@@ -23,6 +23,7 @@ case "$width" in
     1) kind=control ;;
     2) kind=half ;;
     4) kind=quarter ;;
+    8) kind=eighth ;;
     *) exit 2 ;;
 esac
 out=$base/runs/g480_region_run_${SLURM_JOB_ID:?}
@@ -85,7 +86,7 @@ cmp <(grep -F '  ../ssp/' "$control/zoom/ssp.sha256") <(grep -F '  ../ssp/' zoom
 case "$width" in
     1) replay=$control ;;
     2) replay=$base/runs/g480_half_1763541 ;;
-    4) replay=$base/runs/g480_quarter_1763624 ;;
+    4|8) replay=$base/runs/g480_quarter_1763624 ;;
 esac
 grep -Eq '^G480_(PFIX_RUN|HALF|QUARTER)_COMPLETE$' "$replay/COMPLETE"
 (cd "$replay"; sha256sum -c --status artifacts.sha256 inputs.sha256)

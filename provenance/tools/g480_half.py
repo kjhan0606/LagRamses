@@ -15,7 +15,7 @@ base = ref/'g480_twelve_1763185/zoom'
 # In the matter-dominated limit the integration coordinate varies as -1/sqrt(a).
 # Divide a reference expansion interval geometrically, then verify actual epochs.
 def step_limit(width):
-    assert width in (1,2,4)
+    assert width in (1,2,4,8)
     if width==1:
         return .1
     return 2*(1-(1-.1/2)**(1/width))
@@ -27,8 +27,8 @@ def deck(width=2):
     assert 'aexp_step_limit' not in original and original.count('nstepmax=12')==1
     if width==1:
         return original.replace('nstepmax=12','nstepmax=4')
-    if width==4:
-        # The two shorter runs have no periodic redistribution in this window.
+    if width in (4,8):
+        # Prevent periodic redistribution in the 16 and 32 step trials.
         assert original.count('nremap=10')==1
         original = original.replace('nremap=10','nremap=40')
     setting = f'nstepmax={4*width}\n  aexp_step_limit={step_limit(width):.17e}'
@@ -63,7 +63,7 @@ def aggregate(report, clock, rows, width):
 
 def run(test,width=2):
     count = 4*width
-    label = {1:'control',2:'half',4:'quarter'}[width]
+    label = {1:'control',2:'half',4:'quarter',8:'eighth'}[width]
     if test:
         assert deck(2)==(ref/'g480_half_1763537/zoom/effective.nml').read_text()
         Path('effective.nml').write_text(deck(width))
