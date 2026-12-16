@@ -55,16 +55,16 @@ import sys
 from pathlib import Path
 donor = Path(sys.argv[1])
 bin_dir = donor / "source/bin"
-commands = [shlex.split(line) for line in (donor / "make.log").read_text().splitlines() if line.startswith("mpiifx ")]
+commands = [line for line in (donor / "make.log").read_text().splitlines() if line.startswith("mpiifx ")]
 replaced = ("backup_hdf5.o", "restore_hdf5.o")
 for obj in replaced:
-    command = next(cmd for cmd in commands if cmd[-2:] == ["-o", obj])
+    command = shlex.split(next(line for line in commands if line.endswith(f" -o {obj}")))
     command[command.index("-I../patch/lagRamses")] = "-Ipatch/lagRamses"
     command.insert(1, f"-I{bin_dir}")
     source = next(i for i, arg in enumerate(command) if arg.endswith(".f90"))
     command[source] = command[source][3:]
     subprocess.run(command, check=True)
-link = next(cmd for cmd in commands if "-o" in cmd and cmd[cmd.index("-o") + 1] == "ramses_final3d")
+link = shlex.split(next(line for line in commands if " -o ramses_final3d " in line))
 link = [str(bin_dir / arg) if arg.endswith(".o") and arg not in replaced else arg for arg in link]
 subprocess.run(link, check=True)
 PY
