@@ -15,7 +15,11 @@ module qumond_composite
   implicit none
   private
 #ifdef QH_BASE_FFT
+#ifndef WITHOUTMPI
+  include 'fftw3-mpi.f03'
+#else
   include 'fftw3.f03'
+#endif
 #endif
   ! A local workspace is owned by one linear solve, never by the AMR hierarchy.
   type base_inverse_t
@@ -25,6 +29,12 @@ module qumond_composite
      integer,allocatable :: parent(:,:)
      real(dp),allocatable :: cube(:,:,:),green(:,:,:),lap(:)
      complex(c_double_complex),allocatable :: spectrum(:,:,:)
+#ifndef WITHOUTMPI
+     logical :: distributed=.false.
+     integer :: slab_planes=0
+     integer,allocatable :: slab_counts(:),slab_offsets(:)
+     real(dp),allocatable :: slab(:),packed(:)
+#endif
 #endif
   end type
   public :: composite_mesh_t, composite_native_build, composite_apply, composite_phantom
@@ -642,7 +652,12 @@ contains
     type(base_inverse_t),intent(inout)::pc
     integer,intent(out)::ierr
     type(composite_exchange_t),optional,intent(in)::exchange
-    integer::i,j,k,n,lev,idx(3),stat
+    integer::i,j,k,n,lev,idx(3),stat,planes,start
+#ifndef WITHOUTMPI
+    integer::env_status,rank,nrank,selected_count
+    integer(c_intptr_t)::local_planes,first_plane,local_size
+    character(len=8)::fft_mode
+#endif
     real(dp)::dx
     real(dp),allocatable::wave(:)
     ierr=5
@@ -653,8 +668,43 @@ contains
     if(lev<1.or.lev>(bit_size(mesh%n)-2)/3)return
     n=2**lev
     dx=mesh%box/n
-    allocate(pc%cube(0:n-1,0:n-1,0:n-1),pc%green(0:n/2,0:n-1,0:n-1), &
-         pc%spectrum(0:n/2,0:n-1,0:n-1),pc%parent(3,mesh%n),pc%lap(mesh%n),wave(0:n-1),stat=stat)
+    planes=n;start=0
+#ifndef WITHOUTMPI
+    if(present(exchange))then
+       if(exchange%active)then
+          call get_environment_variable('RAR_QUMOND_MPI_FFT',fft_mode,status=env_status)
+          if(.not.collective_valid(exchange,env_status==1.or. &
+               (env_status==0.and.(fft_mode=='0'.or.fft_mode=='1'))))return
+          pc%distributed=env_status==0.and.fft_mode=='1'
+          call MPI_Comm_size(exchange%comm,nrank,stat)
+          if(stat/=MPI_SUCCESS)return
+          selected_count=int(composite_global_sum(exchange,merge(1d0,0d0,pc%distributed)))
+          if(selected_count/=0.and.selected_count/=nrank)return
+          if(pc%distributed)then
+             call fftw_mpi_init()
+             local_size=fftw_mpi_local_size_3d(int(n,c_intptr_t),int(n,c_intptr_t), &
+                  int(n/2+1,c_intptr_t),exchange%comm,local_planes,first_plane)
+             planes=int(local_planes)
+             if(planes>0)start=int(first_plane)
+             call MPI_Comm_rank(exchange%comm,rank,stat)
+             if(stat/=MPI_SUCCESS)return
+             allocate(pc%slab_counts(nrank),pc%slab_offsets(nrank),pc%packed(max(1,n*n*planes)), &
+                  pc%slab(max(1,2*int(local_size))),stat=stat)
+             if(.not.collective_valid(exchange,stat==0))return
+             call MPI_Allgather(n*n*planes,1,MPI_INTEGER,pc%slab_counts,1,MPI_INTEGER,exchange%comm,stat)
+             if(stat/=MPI_SUCCESS)return
+             pc%slab_offsets(1)=0
+             do i=2,nrank
+                pc%slab_offsets(i)=pc%slab_offsets(i-1)+pc%slab_counts(i-1)
+             enddo
+             if(.not.collective_valid(exchange,sum(pc%slab_counts)==n**3.and. &
+                  (planes==0.or.pc%slab_offsets(rank+1)==n*n*start)))return
+          endif
+       endif
+    endif
+#endif
+    allocate(pc%cube(0:n-1,0:n-1,0:n-1),pc%green(0:n/2,0:n-1,0:planes-1), &
+         pc%parent(3,mesh%n),pc%lap(mesh%n),wave(0:n-1),stat=stat)
     if(.not.collective_valid(exchange,stat==0))return
     pc%cube=0d0
     do i=1,mesh%n
@@ -672,13 +722,30 @@ contains
     enddo
     ! FFTW has unnormalised transforms. The operator in Arnoldi is -L.
     pc%green=0d0
-    do k=0,n-1
+    do k=0,planes-1
        do j=0,n-1
           do i=0,n/2
-             if(i+j+k/=0)pc%green(i,j,k)=1d0/((wave(i)+wave(j)+wave(k))*real(n,dp)**3)
+             if(i+j+k+start/=0)pc%green(i,j,k)=1d0/((wave(i)+wave(j)+wave(k+start))*real(n,dp)**3)
           enddo
        enddo
     enddo
+#ifndef WITHOUTMPI
+    if(pc%distributed)then
+       ! MPI real transforms pad the fastest axis on every local row.
+       allocate(pc%spectrum(max(1,int(local_size)),1,1),stat=stat)
+       if(.not.collective_valid(exchange,stat==0))return
+       pc%forward=fftw_mpi_plan_dft_r2c_3d(int(n,c_intptr_t),int(n,c_intptr_t),int(n,c_intptr_t), &
+            pc%slab,pc%spectrum,exchange%comm,FFTW_ESTIMATE)
+       if(.not.collective_valid(exchange,c_associated(pc%forward)))return
+       pc%backward=fftw_mpi_plan_dft_c2r_3d(int(n,c_intptr_t),int(n,c_intptr_t),int(n,c_intptr_t), &
+            pc%spectrum,pc%slab,exchange%comm,FFTW_ESTIMATE)
+       if(.not.collective_valid(exchange,c_associated(pc%backward)))return
+       ierr=0
+       return
+    endif
+#endif
+    allocate(pc%spectrum(0:n/2,0:n-1,0:n-1),stat=stat)
+    if(.not.collective_valid(exchange,stat==0))return
     pc%forward=fftw_plan_dft_r2c_3d(n,n,n,pc%cube,pc%spectrum,FFTW_ESTIMATE)
     if(.not.collective_valid(exchange,c_associated(pc%forward)))return
     pc%backward=fftw_plan_dft_c2r_3d(n,n,n,pc%spectrum,pc%cube,FFTW_ESTIMATE)
@@ -702,11 +769,20 @@ contains
        pc%cube(idx(1),idx(2),idx(3))=pc%cube(idx(1),idx(2),idx(3))+v(i)*mesh%volume(i)
     enddo
     pc%cube=pc%cube/dx**3
-    call sum_base_grid(pc%cube,exchange,ierr)
-    if(ierr/=0)return
-    call fftw_execute_dft_r2c(pc%forward,pc%cube,pc%spectrum)
-    pc%spectrum=pc%spectrum*pc%green
-    call fftw_execute_dft_c2r(pc%backward,pc%spectrum,pc%cube)
+#ifndef WITHOUTMPI
+    if(pc%distributed)then
+       call distributed_base_inverse(pc,n,exchange,ierr)
+       if(ierr/=0)return
+    else
+#endif
+       call sum_base_grid(pc%cube,exchange,ierr)
+       if(ierr/=0)return
+       call fftw_execute_dft_r2c(pc%forward,pc%cube,pc%spectrum)
+       pc%spectrum=pc%spectrum*pc%green
+       call fftw_execute_dft_c2r(pc%backward,pc%spectrum,pc%cube)
+#ifndef WITHOUTMPI
+    endif
+#endif
     ! Interpolate between periodic base-cell centres, including across seams.
     do i=1,mesh%n
        idx=pc%parent(:,i)
@@ -728,8 +804,42 @@ contains
     z=z+(2d0/3d0)*(v+pc%lap)/diagonal
   end subroutine
 
-  ! The base correction is replicated. The Krylov vectors and the
-  ! leaf operator remain distributed across the AMR ownership partition.
+#ifndef WITHOUTMPI
+  subroutine distributed_base_inverse(pc,n,exchange,ierr)
+    type(base_inverse_t),intent(inout)::pc
+    integer,intent(in)::n
+    type(composite_exchange_t),intent(in)::exchange
+    integer,intent(out)::ierr
+    integer::i,j,k,row,padded,offset,number
+    call MPI_Reduce_scatter(pc%cube,pc%packed,pc%slab_counts,MPI_DOUBLE_PRECISION,MPI_SUM,exchange%comm,ierr)
+    if(ierr/=MPI_SUCCESS)return
+    pc%slab=0d0
+    padded=2*(n/2+1)
+    do row=0,n*pc%slab_planes-1
+       pc%slab(row*padded+1:row*padded+n)=pc%packed(row*n+1:(row+1)*n)
+    enddo
+    call fftw_mpi_execute_dft_r2c(pc%forward,pc%slab,pc%spectrum)
+    offset=0
+    do k=0,pc%slab_planes-1
+       do j=0,n-1
+          do i=0,n/2
+             offset=offset+1
+             pc%spectrum(offset,1,1)=pc%spectrum(offset,1,1)*pc%green(i,j,k)
+          enddo
+       enddo
+    enddo
+    call fftw_mpi_execute_dft_c2r(pc%backward,pc%spectrum,pc%slab)
+    do row=0,n*pc%slab_planes-1
+       pc%packed(row*n+1:(row+1)*n)=pc%slab(row*padded+1:row*padded+n)
+    enddo
+    number=n*n*pc%slab_planes
+    call MPI_Allgatherv(pc%packed,number,MPI_DOUBLE_PRECISION,pc%cube,pc%slab_counts,pc%slab_offsets, &
+         MPI_DOUBLE_PRECISION,exchange%comm,ierr)
+  end subroutine
+#endif
+
+  ! The base density is replicated only for the geometry check and the
+  ! serial FFT path. The Krylov vectors and leaf operator stay distributed.
   subroutine sum_base_grid(cube,exchange,ierr)
     real(dp),intent(inout)::cube(:,:,:)
     type(composite_exchange_t),optional,intent(in)::exchange

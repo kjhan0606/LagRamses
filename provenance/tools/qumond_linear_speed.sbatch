@@ -47,6 +47,7 @@ unset PYTHONPATH PYTHONOPTIMIZE
 mpiifx --version > compiler.txt
 python=/home/kjhan/miniconda3/bin/python
 "$python" -Bs provenance/tools/qumond_mpi.py solve-prepare > geometry.txt
+unset RAR_QUMOND_MPI_FFT
 for mode in reference optimized; do
     mkdir "$mode"
     if [[ "$mode" == reference ]]; then
@@ -56,10 +57,13 @@ for mode in reference optimized; do
     fi
     (
         cd "$mode"
+        if [[ "$mode" == optimized && "${3:-}" == mpi_fft ]]; then
+            export RAR_QUMOND_MPI_FFT=1
+        fi
         for file in ../gas64.*.bin ../gas64.*.json ../native; do ln -s "$file" .; done
         mpiifx -fpp -O3 -DUSE_FFTW -DNPRE=8 -I../patch/lagRamses -I/home/kjhan/local/include \
             ../amr/mpi_mod.f90 ../tests/qumond_mpi_stub.f90 "$module_path" ../tests/qumond_mpi_fixture.f90 \
-            -L/home/kjhan/local/lib -lfftw3 -lm -o freeze
+            -L/home/kjhan/local/lib -lfftw3_mpi -lfftw3 -lm -o freeze
         for ranks in 1 4; do
             srun --ntasks="$ranks" --mpi=pmi2 --cpu-bind=cores ./freeze gas64 timed-fft > "gas64.$ranks.log"
         done
