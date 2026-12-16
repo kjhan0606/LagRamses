@@ -1,0 +1,135 @@
+#!/bin/bash
+#SBATCH --job-name=rar-fdm-amr-clock
+#SBATCH --partition=normal
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=2
+#SBATCH --mem=8G
+#SBATCH --time=00:25:00
+#SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/fdm_amr_clock_%j.out
+#SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/fdm_amr_clock_%j.err
+set -Eeuo pipefail
+umask 077
+repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
+base=/gpfs/kjhan/RAR_QUMOND
+rev=${1:?Pass the diagnostic source revision}
+[[ "${2:-2}" == 1 || "${2:-2}" == 2 ]]
+substeps=${2:-2}
+cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/fdm_amr_clock_reproduction.sbatch")
+source_run=$base/runs/fdm_spatial_convergence_1765652
+build=$base/runs/fdm_grafic_phase_1764758
+(cd "$build" && sha256sum --strict --status -c executable.sha256)
+(cd "$source_run" && grep -Fxq FDM_NONLINEAR_FORCE_VERIFIED COMPLETE
+ sha256sum --strict --status -c inputs.sha256)
+free=$(df -B1 --output=avail "$base" | tail -1)
+test "$free" -gt 2147483648
+root=$base/runs/fdm_amr_clock_${SLURM_JOB_ID:?}
+mkdir "$root"
+cd "$root"
+trap 'touch FAILED' ERR
+cp "$0" job.sbatch
+echo "$rev" > revision.txt
+cp "$build"/{executable_revision,binary_revision}.txt .
+git -C "$repo" show "$rev:tests/check_fdm_clock.py" > check_fdm_clock.py
+cat > output_policy.txt <<POLICY
+Effective inputs: $root/all_wave/effective.nml and $root/hjm_wave/effective.nml.
+Short fixed-patch L6 to L7 hydro and FDM clock reproduction, with $substeps child steps per coarse step.
+noutput=0, unused aout=1.1 and tout=1.0d100. Periodic snapshot and backup intervals 1000000000.
+No simulation dumps or backups. Source and diagnostic data budget 2 GiB. Free bytes at launch $free.
+POLICY
+mkdir ic
+cp "$source_run"/positive_64/ic/ic_* ic/
+module purge
+module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
+module load intel/compiler/2025.3.0 intel/mpi/2021.17
+export I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
+export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
+for name in ${!RAR_@}; do unset "$name"; done
+export OMP_NUM_THREADS=1 OMP_DYNAMIC=FALSE OPENBLAS_NUM_THREADS=1 RAR_FDM_CLOCK=1
+py=(env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -sB)
+"${py[@]}" - <<'PY'
+from pathlib import Path
+import struct
+
+# Retain the base IC header and write a central binary patch in native GRAFIC order.
+ic = Path("ic")
+with (ic / "ic_deltab").open("rb") as stream:
+    header = stream.read(56)
+assert len(header) == 56 and struct.unpack_from("<4i", header) == (48, 64, 64, 64)
+length = struct.pack("<i", 64**2 * 4)
+empty = bytes(64**2 * 4)
+slab = bytearray(empty)
+for y in range(20, 36):
+    for x in range(24, 40):
+        struct.pack_into("<f", slab, 4*(64*y+x), 1.)
+with (ic / "ic_refmap").open("xb") as stream:
+    stream.write(header)
+    for z in range(64):
+        stream.write(length + (bytes(slab) if 24 <= z < 40 else empty) + length)
+PY
+for name in all_wave hjm_wave; do
+    mkdir "$name"
+    hjm=.false.
+    if [[ "$name" == hjm_wave ]]; then hjm=.true.; fi
+    sed -e 's/^ nstepmax=256$/ nstepmax=4/' \
+        -e "s/^ nsubcycle=1$/ nsubcycle=$substeps,1/" \
+        -e 's/^ noutput=2$/ noutput=0/' \
+        -e 's/^ aout=.*$/ aout=1.1/' -e 's/^ tout=.*$/ tout=1.0d100/' \
+        -e "s|^ initfile(1)='ic'$| initfile(1)='../ic'|" \
+        -e 's/^ levelmax=6$/ levelmax=7/' \
+        -e 's/^ ngridtot=60000$/ ngridtot=120000\n nexpand=2*0/' \
+        -e '/^&PHYSICS_PARAMS/i\&REFINE_PARAMS\n ic_refmap_fixed=.true.\n ivar_refine=0\n/' \
+        -e "s/^ fdm_use_hjm=.false.$/ fdm_use_hjm=$hjm\n fdm_first_wave_level=7\n fdm_kinetic=1\n fdm_refine_matched=.true./" \
+        "$source_run/positive_64/effective.nml" > "$name/effective.nml"
+    for setting in 'cosmo=.true.' 'pic=.false.' 'hydro=.true.' 'poisson=.true.' 'sink=.false.' \
+        'use_fdm=.true.' 'use_fftw=.true.' 'cooling=.false.' 'metal=.false.' 'rt=.false.' \
+        'dust_mass_enabled=.false.' 'levelmin=6' 'levelmax=7' 'nstepmax=4' "nsubcycle=$substeps,1" \
+        "fdm_use_hjm=$hjm" 'fdm_first_wave_level=7' 'fdm_kinetic=1' 'fdm_refine_matched=.true.' \
+        'ic_refmap_fixed=.true.' 'ivar_refine=0' 'noutput=0' 'aout=1.1' 'tout=1.0d100' \
+        'foutput=1000000000' 'fbackup=1000000000' "initfile(1)='../ic'"; do
+        grep -Fxq " $setting" "$name/effective.nml"
+    done
+done
+sha256sum job.sbatch revision.txt check_fdm_clock.py output_policy.txt ic/ic_* \
+    all_wave/effective.nml hjm_wave/effective.nml "$build/executable.sha256" > inputs.sha256
+for name in all_wave hjm_wave; do
+    (
+        cd "$name"
+        srun --mpi=pmi2 --ntasks=1 --cpus-per-task=1 --cpu-bind=cores \
+            "$build/ramses_final3d" effective.nml > run.log 2>&1
+        grep -Fq 'Run completed' run.log
+        grep -Fq 'FFT direct solve DONE' run.log
+        if grep -Eiq 'failed to converge|NaN/Inf detected|Aborting|No more free' run.log; then exit 1; fi
+        shopt -s nullglob
+        snapshots=(output_[0-9]* backup_[0-9]*)
+        test "${#snapshots[@]}" -eq 0
+    )
+done
+"${py[@]}" - "$substeps" <<'PY' > clock.json
+import json
+from pathlib import Path
+import re
+import sys
+
+from check_fdm_clock import audit
+
+report = {}
+children = int(sys.argv[1])
+for name in ("all_wave", "hjm_wave"):
+    lines = (Path(name) / "run.log").read_text().splitlines()
+    counts = [int(match[1]) for line in lines if (match := re.search(r"Level\s+7 has\s+(\d+) grids", line))]
+    if not any(0 < n < 64**3 for n in counts):
+        raise ValueError(f"{name} did not exercise a partial L7 mesh")
+    records = [line.split("RAR_FDM_CLOCK_V1", 1)[1].split() for line in lines if "RAR_FDM_CLOCK_V1" in line]
+    steps = sum(int(row[1]) == 6 for row in records)
+    result = audit(lines, 6, steps)
+    levels = result["levels"]
+    mode = "hjm" if name == "hjm_wave" else "wave"
+    if (steps < 2 or set(levels) != {6, 7} or levels[6]["representation"] != mode
+            or levels[7]["representation"] != "wave" or levels[7]["calls"] != steps * children):
+        raise ValueError(f"{name} did not complete the requested two-level paths")
+    report[name] = dict(result, refined_oct_counts=sorted(set(counts)))
+print(json.dumps(report, indent=2, allow_nan=False))
+PY
+sha256sum --strict --status -c inputs.sha256
+sha256sum inputs.sha256 clock.json {all_wave,hjm_wave}/run.log > artifacts.sha256
+echo FDM_AMR_CLOCK_REPRODUCTION_MEASURED > COMPLETE
