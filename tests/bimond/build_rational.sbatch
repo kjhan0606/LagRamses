@@ -23,6 +23,9 @@ trap 'touch "$record/FAILED"' ERR
 test "$(df -B1 --output=avail "$record" | tail -1)" -gt 2147483648
 cp "$0" "$record/job.sbatch"
 git clone --shared --no-checkout "$repo" "$record/source"
+# The solver build uses tracked sources and tests. Archived research outputs
+# do not enter the build and can dominate GPFS checkout time.
+git -C "$record/source" sparse-checkout set --no-cone '/*' '!/provenance/'
 git -C "$record/source" checkout --detach "$revision"
 git -C "$record/source" log -1 --format=fuller > "$record/revision.txt"
 
