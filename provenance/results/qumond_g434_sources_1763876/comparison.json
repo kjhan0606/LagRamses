@@ -1,0 +1,12 @@
+{
+  "reference_job": 1763643,
+  "mpi_fft_job": 1763876,
+  "same_namelist": true,
+  "same_rank_placement": true,
+  "reference_seconds": 1726.034,
+  "mpi_fft_seconds": 1400.181,
+  "fractional_time_reduction": 0.1887871270206729,
+  "wall_time_ratio": 1.2327220552200038,
+  "max_absolute_change_in_relative_residual": 2.624118861164913e-16,
+  "max_relative_change_in_reported_rms_force": 0
+}
