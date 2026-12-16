@@ -1,0 +1,1 @@
+Fixed NGC 7793 source fields, 256 and 512 grids, seven stellar masses. No full snapshots or backups. Reserve 256 MiB.

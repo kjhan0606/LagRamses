@@ -1,0 +1,25 @@
+{
+  "scope": "conditional fixed-source profile; no gravity calculation, no validation against SPARC gas",
+  "unit_length_cm": 1.974833652154475e+23,
+  "unit_density_g_cm3": 1e-24,
+  "surface_density_factor_per_msun_pc2": 0.001057517184997013,
+  "star_rows": 2501,
+  "gas_rows": 2501,
+  "stellar_ml": 0.5,
+  "gas_helium_rescale": 0.9779411764705882,
+  "star_exp_scaleheight_code": 0.003455248099616898,
+  "gas_exp_scaleheight_code": 0.003125,
+  "gas_taper_start_code": 0.359375,
+  "gas_taper_end_code": 0.390625,
+  "gas_table_internal_taper_kpc": [
+    9.5,
+    10.0
+  ],
+  "radial_contract": "piecewise-linear interpolation at 0.01 kpc, stellar constant inside first point and zero after last; gas constant inside first annulus, tapered 9.5-10 kpc",
+  "vertical_contract": "candidate finite-cell average exp(-abs(z)/h)/(2h); solver must audit geometry, units and resolution before use",
+  "limits": "mask cases share same map, neither calibrated; distances and inclination not marginalized; H2 unknown; initial tests are periodic static-source not cosmological",
+  "inputs_sha256": {
+    "/gpfs/kjhan/RAR_QUMOND/analysis/ngc7793_things_audit_1267643/results/annuli.csv": "9a8fa63b7b303c7e2cb4738870a428019a194c1d17b55d909e579bfe54e16158",
+    "/home/kjhan/BackUP/rar/data/sparc/MassModels_Lelli2016c.mrt": "9108994b12cc401b94a1768beca61c53ec354779385c9c9cc571049f3043244c"
+  }
+}

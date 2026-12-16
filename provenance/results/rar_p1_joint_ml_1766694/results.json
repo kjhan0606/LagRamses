@@ -1,0 +1,306 @@
+[
+  {
+    "mesh": 256,
+    "covariance": "diagonal",
+    "scenario": "fixed",
+    "shape": 1.3846531495283956,
+    "bend": 0.0846986577388529,
+    "residual": 0.1264478943421466,
+    "bend_fraction": 0.0037417180595606925,
+    "nonlinear_shared_ml": {
+      "-0.1": {
+        "rms_dex": 0.001871286665670264,
+        "max_abs_dex": 0.0019214297531753924
+      },
+      "0.1": {
+        "rms_dex": 0.0017180661148276748,
+        "max_abs_dex": 0.0017470266951891134
+      }
+    }
+  },
+  {
+    "mesh": 256,
+    "covariance": "diagonal",
+    "scenario": "halo_only",
+    "shape": 1.3788735928802716,
+    "bend": 0.08459241316450247,
+    "residual": 0.12616876144394482,
+    "bend_fraction": 0.0037636906458537052,
+    "nonlinear_shared_ml": {
+      "-0.1": {
+        "rms_dex": 0.001871286665670264,
+        "max_abs_dex": 0.0019214297531753924
+      },
+      "0.1": {
+        "rms_dex": 0.0017180661148276748,
+        "max_abs_dex": 0.0017470266951891134
+      }
+    }
+  },
+  {
+    "mesh": 256,
+    "covariance": "diagonal",
+    "scenario": "shared_ml_halo",
+    "shape": 1.3749471335090921,
+    "bend": 0.0845629656697403,
+    "residual": 0.12608485876741987,
+    "bend_fraction": 0.0037825825189642674,
+    "nonlinear_shared_ml": {
+      "-0.1": {
+        "rms_dex": 0.001871286665670264,
+        "max_abs_dex": 0.0019214297531753924
+      },
+      "0.1": {
+        "rms_dex": 0.0017180661148276748,
+        "max_abs_dex": 0.0017470266951891134
+      }
+    }
+  },
+  {
+    "mesh": 256,
+    "covariance": "diagonal",
+    "scenario": "separate_ml_halo",
+    "shape": 1.3598484358120553,
+    "bend": 0.08446965162720596,
+    "residual": 0.1259386289945006,
+    "bend_fraction": 0.003858516786681123,
+    "nonlinear_shared_ml": {
+      "-0.1": {
+        "rms_dex": 0.001871286665670264,
+        "max_abs_dex": 0.0019214297531753924
+      },
+      "0.1": {
+        "rms_dex": 0.0017180661148276748,
+        "max_abs_dex": 0.0017470266951891134
+      }
+    }
+  },
+  {
+    "mesh": 256,
+    "covariance": "exponential_1kpc",
+    "scenario": "fixed",
+    "shape": 0.9069969651461255,
+    "bend": 0.13463757231906986,
+    "residual": 0.1732756983939117,
+    "bend_fraction": 0.02203539685769496,
+    "nonlinear_shared_ml": {
+      "-0.1": {
+        "rms_dex": 0.001871286665670264,
+        "max_abs_dex": 0.0019214297531753924
+      },
+      "0.1": {
+        "rms_dex": 0.0017180661148276748,
+        "max_abs_dex": 0.0017470266951891134
+      }
+    }
+  },
+  {
+    "mesh": 256,
+    "covariance": "exponential_1kpc",
+    "scenario": "halo_only",
+    "shape": 0.9052764570684539,
+    "bend": 0.13428594758489665,
+    "residual": 0.17262662639238446,
+    "bend_fraction": 0.022003850419566224,
+    "nonlinear_shared_ml": {
+      "-0.1": {
+        "rms_dex": 0.001871286665670264,
+        "max_abs_dex": 0.0019214297531753924
+      },
+      "0.1": {
+        "rms_dex": 0.0017180661148276748,
+        "max_abs_dex": 0.0017470266951891134
+      }
+    }
+  },
+  {
+    "mesh": 256,
+    "covariance": "exponential_1kpc",
+    "scenario": "shared_ml_halo",
+    "shape": 0.9041101264966143,
+    "bend": 0.13418323610696548,
+    "residual": 0.17242745987934754,
+    "bend_fraction": 0.02202692413344797,
+    "nonlinear_shared_ml": {
+      "-0.1": {
+        "rms_dex": 0.001871286665670264,
+        "max_abs_dex": 0.0019214297531753924
+      },
+      "0.1": {
+        "rms_dex": 0.0017180661148276748,
+        "max_abs_dex": 0.0017470266951891134
+      }
+    }
+  },
+  {
+    "mesh": 256,
+    "covariance": "exponential_1kpc",
+    "scenario": "separate_ml_halo",
+    "shape": 0.9000103292720468,
+    "bend": 0.13392890553511458,
+    "residual": 0.17211535340622625,
+    "bend_fraction": 0.022143876569438968,
+    "nonlinear_shared_ml": {
+      "-0.1": {
+        "rms_dex": 0.001871286665670264,
+        "max_abs_dex": 0.0019214297531753924
+      },
+      "0.1": {
+        "rms_dex": 0.0017180661148276748,
+        "max_abs_dex": 0.0017470266951891134
+      }
+    }
+  },
+  {
+    "mesh": 512,
+    "covariance": "diagonal",
+    "scenario": "fixed",
+    "shape": 1.377604542194139,
+    "bend": 0.10031811531980458,
+    "residual": 0.15421918469539342,
+    "bend_fraction": 0.005302853104584662,
+    "nonlinear_shared_ml": {
+      "-0.1": {
+        "rms_dex": 0.0018666508166894,
+        "max_abs_dex": 0.001917818333221931
+      },
+      "0.1": {
+        "rms_dex": 0.0017093770450721025,
+        "max_abs_dex": 0.0017536363237335983
+      }
+    }
+  },
+  {
+    "mesh": 512,
+    "covariance": "diagonal",
+    "scenario": "halo_only",
+    "shape": 1.3724518134202934,
+    "bend": 0.10015386735193481,
+    "residual": 0.15379691594527486,
+    "bend_fraction": 0.005325265154403821,
+    "nonlinear_shared_ml": {
+      "-0.1": {
+        "rms_dex": 0.0018666508166894,
+        "max_abs_dex": 0.001917818333221931
+      },
+      "0.1": {
+        "rms_dex": 0.0017093770450721025,
+        "max_abs_dex": 0.0017536363237335983
+      }
+    }
+  },
+  {
+    "mesh": 512,
+    "covariance": "diagonal",
+    "scenario": "shared_ml_halo",
+    "shape": 1.3688834089710384,
+    "bend": 0.10010766590136211,
+    "residual": 0.15366220194732516,
+    "bend_fraction": 0.005348127488584974,
+    "nonlinear_shared_ml": {
+      "-0.1": {
+        "rms_dex": 0.0018666508166894,
+        "max_abs_dex": 0.001917818333221931
+      },
+      "0.1": {
+        "rms_dex": 0.0017093770450721025,
+        "max_abs_dex": 0.0017536363237335983
+      }
+    }
+  },
+  {
+    "mesh": 512,
+    "covariance": "diagonal",
+    "scenario": "separate_ml_halo",
+    "shape": 1.3534885088236488,
+    "bend": 0.09998285972093061,
+    "residual": 0.1534796933348336,
+    "bend_fraction": 0.005456849332655552,
+    "nonlinear_shared_ml": {
+      "-0.1": {
+        "rms_dex": 0.0018666508166894,
+        "max_abs_dex": 0.001917818333221931
+      },
+      "0.1": {
+        "rms_dex": 0.0017093770450721025,
+        "max_abs_dex": 0.0017536363237335983
+      }
+    }
+  },
+  {
+    "mesh": 512,
+    "covariance": "exponential_1kpc",
+    "scenario": "fixed",
+    "shape": 0.9048058370333735,
+    "bend": 0.1617082962573448,
+    "residual": 0.21161790726854096,
+    "bend_fraction": 0.031941390306544575,
+    "nonlinear_shared_ml": {
+      "-0.1": {
+        "rms_dex": 0.0018666508166894,
+        "max_abs_dex": 0.001917818333221931
+      },
+      "0.1": {
+        "rms_dex": 0.0017093770450721025,
+        "max_abs_dex": 0.0017536363237335983
+      }
+    }
+  },
+  {
+    "mesh": 512,
+    "covariance": "exponential_1kpc",
+    "scenario": "halo_only",
+    "shape": 0.9031452636865974,
+    "bend": 0.16112804106429876,
+    "residual": 0.2106266387432347,
+    "bend_fraction": 0.03182929627962265,
+    "nonlinear_shared_ml": {
+      "-0.1": {
+        "rms_dex": 0.0018666508166894,
+        "max_abs_dex": 0.001917818333221931
+      },
+      "0.1": {
+        "rms_dex": 0.0017093770450721025,
+        "max_abs_dex": 0.0017536363237335983
+      }
+    }
+  },
+  {
+    "mesh": 512,
+    "covariance": "exponential_1kpc",
+    "scenario": "shared_ml_halo",
+    "shape": 0.9020180598846735,
+    "bend": 0.16095370670703762,
+    "residual": 0.21030030517820134,
+    "bend_fraction": 0.031839885678852944,
+    "nonlinear_shared_ml": {
+      "-0.1": {
+        "rms_dex": 0.0018666508166894,
+        "max_abs_dex": 0.001917818333221931
+      },
+      "0.1": {
+        "rms_dex": 0.0017093770450721025,
+        "max_abs_dex": 0.0017536363237335983
+      }
+    }
+  },
+  {
+    "mesh": 512,
+    "covariance": "exponential_1kpc",
+    "scenario": "separate_ml_halo",
+    "shape": 0.8980890922146677,
+    "bend": 0.16063568064774805,
+    "residual": 0.20994596097445123,
+    "bend_fraction": 0.03199228001192951,
+    "nonlinear_shared_ml": {
+      "-0.1": {
+        "rms_dex": 0.0018666508166894,
+        "max_abs_dex": 0.001917818333221931
+      },
+      "0.1": {
+        "rms_dex": 0.0017093770450721025,
+        "max_abs_dex": 0.0017536363237335983
+      }
+    }
+  }
+]

@@ -1,0 +1,50 @@
+{
+  "stellar_masses": {
+    "things_kroupa_ml_with_sparc_luminosity": 1463207547.1698112,
+    "phangs_chabrier_stellar_mass": 2278228407.0720406,
+    "integral": 3502966212.2700167,
+    "catalogue": 3525000000.0
+  },
+  "photometry": {
+    "things_kroupa_ml_with_sparc_luminosity": {
+      "mass_msun": [
+        100944680361.01926,
+        117869806178.47855,
+        138108905314.78555
+      ],
+      "nominal_r_kpc": 100.75643203774094,
+      "nominal_c": 8.68841428995341
+    },
+    "phangs_chabrier_stellar_mass": {
+      "mass_msun": [
+        123206125923.67615,
+        144534207850.49844,
+        170452535242.00735
+      ],
+      "nominal_r_kpc": 107.84387202038626,
+      "nominal_c": 8.496481830507182
+    },
+    "integral": {
+      "mass_msun": [
+        150424957440.49713,
+        177683741413.62607,
+        211607326897.33698
+      ],
+      "nominal_r_kpc": 115.52815038360595,
+      "nominal_c": 8.306533655019406
+    },
+    "catalogue": {
+      "mass_msun": [
+        150871823451.8787,
+        178233659999.83218,
+        212300068110.94052
+      ],
+      "nominal_r_kpc": 115.64721145186054,
+      "nominal_c": 8.303724080960805
+    }
+  },
+  "gas_mass": 994467981.2230194,
+  "star_height": 0.22113587837548146,
+  "gas_height": 0.2,
+  "ddo154_star_height": 0.10445464626926053
+}
