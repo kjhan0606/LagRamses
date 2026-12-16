@@ -6,6 +6,7 @@ module poisson_commons
   ! Experimental fixed-hierarchy history path; the shared solver state remains
   ! authoritative unless explicitly enabled. This does not repair AMR source loss.
   logical :: qh_checked=.false.,qh_enabled=.false.,qh_publish=.false.,qh_evolve=.false.
+  logical :: qh_mpi=.false.
   logical :: qh_stellar_sources=.false.,qh_sink_sources=.false.,qh_regrid=.false.
   logical :: qh_fresh_sink=.false.,qh_seed_window=.false.
   logical :: qh_empty_pic=.false.,qh_stellar_pic=.false.
@@ -203,6 +204,7 @@ contains
     env=''
     call get_environment_variable('RAR_QUMOND_COMPOSITE_EVOLVE',env,status=status)
     qh_evolve=status==0.and.trim(env)=='1'
+    qh_mpi=ncpu>1.and.qh_evolve.and.qh_publish
     env=''
     call get_environment_variable('RAR_QUMOND_COMPOSITE_REGRID',env,status=status)
     qh_regrid=status==0.and.trim(env)=='1'
@@ -257,6 +259,15 @@ contains
 !$omp end critical(rar_gravity_kick_record)
   end subroutine qumond_record_kick
 
+  subroutine qumond_history_abort()
+#ifndef WITHOUTMPI
+    use mpi_mod
+    integer::status
+    if(ncpu>1)call MPI_Abort(MPI_COMM_WORLD,1,status)
+#endif
+    call clean_stop
+  end subroutine
+
   subroutine qumond_history_enter(stage,ilevel)
     use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
     use hydro_parameters, only: gamma,nener
@@ -274,11 +285,15 @@ contains
     call clean_stop
 #endif
     multilevel_publication=qh_publish.and.(static.or.(cosmo.and.qh_evolve))
-    if(ncpu/=1.or.nrestart/=0.or.nremap/=0.or.(.not.static.and..not.qh_evolve).or. &
+    if((ncpu/=1.and..not.qh_mpi).or.nrestart/=0.or.nremap/=0.or.(.not.static.and..not.qh_evolve).or. &
          (.not.use_mond.and..not.qh_publish).or.mond_type/=1.or.bimond_twin_matter.or. &
          nlevelmax<=levelmin.or.any(nsubcycle(levelmin:nlevelmax)/=1).or..not.use_fftw)then
-       write(*,*) 'QUMOND stage history requires serial AMR, CPU FFTW and no restart/remap/subcycling'
-       call clean_stop
+       write(*,*) 'QUMOND stage history requires CPU FFTW and no restart, load remap or subcycling'
+       call qumond_history_abort()
+    endif
+    if(qh_mpi.and.(pic.or.star.or.sink.or.simple_boundary))then
+       write(*,*) 'Distributed QUMOND currently requires a periodic gas hierarchy'
+       call qumond_history_abort()
     endif
     if(.not.multilevel_publication.and.(cosmo.or.nlevelmax/=levelmin+1))then
        write(*,*) 'QUMOND history needs composite publication for cosmology or additional AMR levels'
@@ -363,24 +378,24 @@ contains
     else
        if(size(phi)/=size(qh_current,1).or.size(xg,1)/=size(qh_grid_level).or.size(son)/=size(qh_son))then
           write(*,*) 'QUMOND stage history: allocation changed; reconstruction not implemented'
-          call clean_stop
+          call qumond_history_abort()
        endif
        if(any(levels/=qh_grid_level))then
           write(*,*) 'QUMOND stage history: hierarchy changed; reconstruction not implemented'
-          call clean_stop
+          call qumond_history_abort()
        endif
        do grid=1,size(levels)
           if(levels(grid)==0)cycle
           if(any(xg(grid,:)/=qh_xg(grid,:)))then
              write(*,*) 'QUMOND stage history: grid relocation unsupported'
-             call clean_stop
+             call qumond_history_abort()
           endif
        enddo
        do cell=1,size(phi)
           if(cell>ncoarse.and.qh_cell_level(cell)==0)cycle
           if(son(cell)/=qh_son(cell))then
              write(*,*) 'QUMOND stage history: refinement changed; reconstruction not implemented'
-             call clean_stop
+             call qumond_history_abort()
           endif
        enddo
     endif

@@ -45,6 +45,7 @@ module qumond_composite
      integer,allocatable :: send_index(:),recv_index(:)
   end type
   public :: composite_exchange_init, composite_partition_geometry, composite_global_sum
+  public :: composite_global_extreme
 contains
 
   subroutine composite_exchange_init(exchange,comm,nowned,owner,owner_index,ierr)
@@ -111,6 +112,22 @@ contains
     if(.not.exchange%active)return
     call MPI_Allreduce(local,valid,1,MPI_LOGICAL,MPI_LAND,exchange%comm,stat)
     if(stat/=MPI_SUCCESS)valid=.false.
+#endif
+  end function
+
+  real(dp) function composite_global_extreme(exchange,local,minimum) result(value)
+    type(composite_exchange_t),optional,intent(in)::exchange
+    real(dp),intent(in)::local
+    logical,intent(in)::minimum
+#ifndef WITHOUTMPI
+    integer::status
+#endif
+    value=local
+#ifndef WITHOUTMPI
+    if(.not.present(exchange))return
+    if(.not.exchange%active)return
+    call MPI_Allreduce(local,value,1,MPI_DOUBLE_PRECISION,merge(MPI_MIN,MPI_MAX,minimum),exchange%comm,status)
+    if(status/=MPI_SUCCESS)value=ieee_value(local,ieee_quiet_nan)
 #endif
   end function
 
@@ -496,32 +513,35 @@ contains
   end subroutine
 
 #ifdef QH_BASE_FFT
-  subroutine init_base_inverse(mesh,pc,ierr)
+  subroutine init_base_inverse(mesh,pc,ierr,exchange)
     type(composite_mesh_t),intent(in)::mesh
     type(base_inverse_t),intent(inout)::pc
     integer,intent(out)::ierr
+    type(composite_exchange_t),optional,intent(in)::exchange
     integer::i,j,k,n,lev,idx(3),stat
     real(dp)::dx
     real(dp),allocatable::wave(:)
     ierr=5
-    if(.not.allocated(mesh%center).or..not.allocated(mesh%level))return
+    if(.not.collective_valid(exchange,allocated(mesh%center).and.allocated(mesh%level)))return
     if(mesh%box<=0d0.or..not.ieee_is_finite(mesh%box))return
-    lev=minval(mesh%level)
+    lev=int(composite_global_extreme(exchange,real(minval(mesh%level),dp),minimum=.true.))
     ! The leaf count uses default integers and must cover the coarsest cube.
     if(lev<1.or.lev>(bit_size(mesh%n)-2)/3)return
     n=2**lev
-    if(n**3>mesh%n)return
     dx=mesh%box/n
     allocate(pc%cube(0:n-1,0:n-1,0:n-1),pc%green(0:n/2,0:n-1,0:n-1), &
          pc%spectrum(0:n/2,0:n-1,0:n-1),pc%parent(3,mesh%n),pc%lap(mesh%n),wave(0:n-1),stat=stat)
-    if(stat/=0)return
+    if(.not.collective_valid(exchange,stat==0))return
     pc%cube=0d0
     do i=1,mesh%n
        idx=floor(mesh%center(:,i)/dx)
-       if(any(idx<0).or.any(idx>=n))return
+       if(any(idx<0).or.any(idx>=n))exit
        pc%parent(:,i)=idx
        pc%cube(idx(1),idx(2),idx(3))=pc%cube(idx(1),idx(2),idx(3))+mesh%volume(i)/dx**3
     enddo
+    if(.not.collective_valid(exchange,i>mesh%n))return
+    call sum_base_grid(pc%cube,exchange,stat)
+    if(stat/=0)return
     if(maxval(abs(pc%cube-1d0))>1d-10)return
     do i=0,n-1
        wave(i)=4d0*(sin(acos(-1d0)*i/n)/dx)**2
@@ -536,18 +556,19 @@ contains
        enddo
     enddo
     pc%forward=fftw_plan_dft_r2c_3d(n,n,n,pc%cube,pc%spectrum,FFTW_ESTIMATE)
-    if(.not.c_associated(pc%forward))return
+    if(.not.collective_valid(exchange,c_associated(pc%forward)))return
     pc%backward=fftw_plan_dft_c2r_3d(n,n,n,pc%spectrum,pc%cube,FFTW_ESTIMATE)
-    if(.not.c_associated(pc%backward))return
+    if(.not.collective_valid(exchange,c_associated(pc%backward)))return
     ierr=0
   end subroutine
 
-  subroutine base_correction(mesh,pc,diagonal,v,z,ierr)
+  subroutine base_correction(mesh,pc,diagonal,v,z,ierr,exchange)
     type(composite_mesh_t),intent(in)::mesh
     type(base_inverse_t),intent(inout)::pc
     real(dp),intent(in)::diagonal(:),v(:)
     real(dp),intent(out)::z(:)
     integer,intent(out)::ierr
+    type(composite_exchange_t),optional,intent(in)::exchange
     integer::n,i,idx(3),nb(3)
     real(dp)::dx,t(3),a(3)
     n=size(pc%cube,1);dx=mesh%box/n
@@ -557,6 +578,8 @@ contains
        pc%cube(idx(1),idx(2),idx(3))=pc%cube(idx(1),idx(2),idx(3))+v(i)*mesh%volume(i)
     enddo
     pc%cube=pc%cube/dx**3
+    call sum_base_grid(pc%cube,exchange,ierr)
+    if(ierr/=0)return
     call fftw_execute_dft_r2c(pc%forward,pc%cube,pc%spectrum)
     pc%spectrum=pc%spectrum*pc%green
     call fftw_execute_dft_c2r(pc%backward,pc%spectrum,pc%cube)
@@ -576,9 +599,23 @@ contains
        endif
     enddo
     ! One fixed damped Jacobi correction for v-(-L)z on the actual leaf mesh.
-    call composite_apply(mesh,z,pc%lap,ierr)
+    call composite_apply(mesh,z,pc%lap,ierr,exchange)
     if(ierr/=0)return
     z=z+(2d0/3d0)*(v+pc%lap)/diagonal
+  end subroutine
+
+  ! The base correction is replicated. The Krylov vectors and the
+  ! leaf operator remain distributed across the AMR ownership partition.
+  subroutine sum_base_grid(cube,exchange,ierr)
+    real(dp),intent(inout)::cube(:,:,:)
+    type(composite_exchange_t),optional,intent(in)::exchange
+    integer,intent(out)::ierr
+    ierr=0
+#ifndef WITHOUTMPI
+    if(.not.present(exchange))return
+    if(.not.exchange%active)return
+    call MPI_Allreduce(MPI_IN_PLACE,cube,size(cube),MPI_DOUBLE_PRECISION,MPI_SUM,exchange%comm,ierr)
+#endif
   end subroutine
 #endif
 
@@ -622,10 +659,6 @@ contains
     if(.not.collective_valid(exchange,n>=0.and.size(rhs)==n.and.size(x)==n.and.m>=1.and. &
          rtol>0d0.and.rtol<1d0.and.ieee_is_finite(rtol).and. &
          all(ieee_is_finite(rhs)).and.all(ieee_is_finite(x))))return
-    ! The existing base FFT assumes complete local coverage of its cube.
-    if(present(exchange).and.pc%enabled)then
-       ierr=5;return
-    endif
     allocate(v(n,m+1),h(m+1,m),cs(m),sn(m),g(m+1),y(m),b(n),r(n),w(n),diagonal(n))
     volume_sum=composite_global_sum(exchange,sum(mesh%volume))
     if(volume_sum<=0d0.or..not.ieee_is_finite(volume_sum))return
@@ -650,7 +683,7 @@ contains
     if(.not.collective_valid(exchange,all(diagonal>0d0).and.all(ieee_is_finite(diagonal))))return
     if(pc%enabled)then
 #ifdef QH_BASE_FFT
-       call init_base_inverse(mesh,pc,status)
+       call init_base_inverse(mesh,pc,status,exchange)
        if(status/=0)then
           ierr=5;return
        endif
@@ -732,7 +765,7 @@ contains
       info=0
 #ifdef QH_BASE_FFT
       if(pc%enabled)then
-         call base_correction(mesh,pc,diagonal,input,output,info)
+         call base_correction(mesh,pc,diagonal,input,output,info,exchange)
          if(info/=0)return
       else
          output=input/diagonal

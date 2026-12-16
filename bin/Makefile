@@ -320,7 +320,7 @@ VPATH = $(PATCH):../patch/cuda:../patch/oct_tree:../patch/cuRamses:../$(SOLVER):
 #############################################################################
 # All objects
 MODOBJ	= amr_parameters.jaehyun.o amr_commons.kjhan.o timing.o radiation_commons.o amr_index.o mpi_mod.o random.o pm_parameters.o pm_commons.o poisson_parameters.o \
-	 qumond_composite.o qumond_composite_clouds.o qumond_composite_particles.o qumond_composite_sinks.o poisson_commons.o hydro_parameters.o hydro_commons.o qumond_composite_runtime.o cooling_module.o bisection.o mpi_large.o ksection.o dynamic_exchange.o sparse_mat.o \
+	 qumond_composite.o qumond_composite_clouds.o qumond_composite_particles.o qumond_composite_sinks.o poisson_commons.o hydro_parameters.o hydro_commons.o qumond_native_partition.o qumond_composite_runtime.o cooling_module.o bisection.o mpi_large.o ksection.o dynamic_exchange.o sparse_mat.o \
 	 morton_keys.o morton_hash.o neutrino_commons.o scalar_de_commons.o dark_energy_commons.o power_spectrum.o \
 	 clfind_commons.o gadgetreadfile.o write_makefile.o write_gitinfo.o \
 	 cosmic_ray_physics.o dust_mass_physics.o dust_phase_state.o dust_drag.o dust_multifluid.o \
@@ -745,6 +745,7 @@ dust_mass_smoke: dust_multifluid.o dust_iron_material.o dust_pah_atomization.o d
 cosmic_ray_smoke: cosmic_ray_physics.o ../patch/lagRamses/cosmic_ray_smoke.f90
 	$(F90) -fpp -I. ../patch/lagRamses/cosmic_ray_smoke.f90 cosmic_ray_physics.o -o $@
 qumond_composite.o: amr_commons.kjhan.o amr_index.o mpi_mod.o
+qumond_native_partition.o: qumond_composite.o morton_hash.o amr_index.o mpi_mod.o
 qumond_composite_clouds.o: qumond_composite.o amr_index.o
 qumond_composite_particles.o: qumond_composite.o qumond_composite_clouds.o poisson_commons.o pm_commons.o amr_index.o
 qumond_composite_sinks.o: qumond_composite.o qumond_composite_clouds.o pm_commons.o hydro_commons.o
@@ -846,7 +847,7 @@ slope_types.o: amr_parameters.jaehyun.o
 endif
 
 refine_utils.o: ../patch/lagRamses/qumond_child_limit.inc
-qumond_composite_runtime.o: poisson_commons.o hydro_commons.o qumond_composite_particles.o qumond_composite_sinks.o dark_energy_commons.o
+qumond_composite_runtime.o: poisson_commons.o hydro_commons.o qumond_composite_particles.o qumond_composite_sinks.o qumond_native_partition.o dark_energy_commons.o
 test_grafic_zoom_reader.o: ../tests/test_grafic_zoom_reader.f90 init_flow_fine.o flag_utils.kjhan.o
 	$(F90) $(FFLAGS) -c $< -o $@
 test_grafic_zoom_reader: $(MODOBJ) $(AMRLIB) $(CUDA_OBJS) test_grafic_zoom_reader.o

@@ -1,8 +1,9 @@
-! Native serial periodic gravity publication and common-time evolution.
+! Native periodic gravity publication and common-time evolution.
 ! Stellar and physical-sink endpoint transactions are separately enabled.
 module qumond_composite_runtime
   use amr_commons
   use poisson_commons
+  use qumond_native_partition, only: build_qumond_native_partition
   use qumond_composite_particles
   use qumond_composite_sinks
   use pm_commons, only: nsink,vsink
@@ -20,6 +21,8 @@ module qumond_composite_runtime
   public :: qumond_stellar_endpoint,qumond_regrid_endpoint
   real(dp),allocatable :: saved_phi(:),saved_force(:,:),saved_rho(:)
   real(dp),allocatable :: saved_gas(:)
+  type(composite_exchange_t),target :: distributed_exchange
+  type(composite_exchange_t),pointer :: partition=>null()
   real(dp) :: saved_time=-huge(1d0),physical_rho_max=0d0,evolution_start=0d0,evolution_dt=0d0
   real(dp) :: published_aexp=0d0,proper_start=0d0
   logical :: evolution_open=.false.
@@ -30,7 +33,7 @@ contains
   ! Solve the instantaneous periodic fields in private arrays. The caller owns
   ! the source epoch and mesh. No time histories or hierarchy fields are published here.
   subroutine qumond_fixed_epoch_fields(mesh,density,pn,pq,have_q_guess,phantom, &
-       fourpi,a0,external,iterations,residual,balance)
+       fourpi,a0,external,iterations,residual,balance,exchange)
     use dark_energy_commons, only: cosmo_poisson_fourpi
     type(composite_mesh_t),intent(in) :: mesh
     real(dp),intent(in) :: density(:)
@@ -38,6 +41,7 @@ contains
     logical,intent(in) :: have_q_guess
     real(dp),intent(out) :: phantom(:),fourpi,a0,external(3),residual(2),balance
     integer,intent(out) :: iterations(2)
+    type(composite_exchange_t),optional,intent(in) :: exchange
     real(dp),allocatable :: rhs(:)
     real(dp) :: volume,scale_l,scale_t,scale_d,scale_v,scale_nH,scale_T2
     integer :: ierr,env_status
@@ -51,19 +55,20 @@ contains
     fft_base=flag=='1'
     fourpi=cosmo_poisson_fourpi(aexp,1d0)
     if(.not.ieee_is_finite(fourpi).or.fourpi<=0d0)call fail('invalid Poisson coefficient')
-    volume=sum(mesh%volume)
+    volume=composite_global_sum(exchange,sum(mesh%volume))
     allocate(rhs(mesh%n))
-    rhs=fourpi*(density-sum(density*mesh%volume)/volume)
+    rhs=fourpi*(density-composite_global_sum(exchange,sum(density*mesh%volume))/volume)
     ! For a weak contrast the rounding error in the background mean
     ! can exceed the periodic compatibility tolerance relative to the
     ! contrast. Remove the remaining constant at the RHS scale, just
     ! as for the combined source below. Keep the solver checks intact.
-    rhs=rhs-sum(rhs*mesh%volume)/volume
-    call composite_solve(mesh,rhs,pn,1d-9,1200,40,iterations(1),residual(1),ierr,fft_base)
+    rhs=rhs-composite_global_sum(exchange,sum(rhs*mesh%volume))/volume
+    call composite_solve(mesh,rhs,pn,1d-9,1200,40,iterations(1),residual(1),ierr,fft_base,exchange)
     if(ierr==5)call fail('FFT preconditioner unavailable or invalid base geometry')
     if(ierr/=0)call fail('Newtonian solve did not converge')
 
-    if(fft_base.and.iterations(1)>0)write(*,*) 'RAR_QUMOND_FFT_PRECOND_V1',mesh%n,iterations(1)
+    if(fft_base.and.iterations(1)>0.and.(myid==1.or..not.present(exchange))) &
+         write(*,*) 'RAR_QUMOND_FFT_PRECOND_V1',mesh%n,iterations(1)
     if(.not.use_mond)then
        a0=0d0;external=0d0;phantom=0d0;balance=0d0
        pq=pn;iterations(2)=0;residual(2)=residual(1)
@@ -72,32 +77,43 @@ contains
     call units(scale_l,scale_t,scale_d,scale_v,scale_nH,scale_T2)
     a0=a0_mond*scale_t**2/scale_l
     external=g_ext_mond*scale_t**2/scale_l
-    call composite_phantom(mesh,pn,a0,fourpi,external,phantom,ierr)
+    call composite_phantom(mesh,pn,a0,fourpi,external,phantom,ierr,exchange)
     if(ierr/=0)call fail('phantom source')
-    balance=abs(sum(phantom*mesh%volume))/max(sum(abs(phantom)*mesh%volume),tiny(1d0))
+    balance=abs(composite_global_sum(exchange,sum(phantom*mesh%volume)))
+    balance=balance/max(composite_global_sum(exchange,sum(abs(phantom)*mesh%volume)),tiny(1d0))
     if(balance>1d-12)call fail('phantom flux is not conservative')
 
     rhs=rhs+fourpi*phantom
-    rhs=rhs-sum(rhs*mesh%volume)/volume
+    rhs=rhs-composite_global_sum(exchange,sum(rhs*mesh%volume))/volume
     if(.not.have_q_guess)pq=pn
-    call composite_solve(mesh,rhs,pq,1d-9,1200,40,iterations(2),residual(2),ierr,fft_base)
+    call composite_solve(mesh,rhs,pq,1d-9,1200,40,iterations(2),residual(2),ierr,fft_base,exchange)
     if(ierr==5)call fail('FFT preconditioner unavailable or invalid base geometry')
     if(ierr/=0)call fail('QUMOND solve did not converge')
   end subroutine qumond_fixed_epoch_fields
 
+  subroutine build_runtime_mesh()
+    integer::ierr
+    if(qh_mpi)then
+       call build_qumond_native_partition(qh_composite_mesh,distributed_exchange,ierr)
+       partition=>distributed_exchange
+    else
+       nullify(partition)
+       call composite_native_build(qh_composite_mesh,ierr)
+    endif
+    if(ierr/=0)call fail('native geometry')
+  end subroutine
+
   subroutine qumond_publish_fixed_source(regridded)
     logical,optional,intent(in)::regridded
     real(dp),allocatable :: density(:),pn(:),pq(:),phantom(:),gradient(:,:),draft_n(:)
-    real(dp)::xx(nvector,3),dd(nvector),fourpi,a0,external(3),residual(2),balance
+    real(dp)::xx(nvector,3),dd(nvector),fourpi,a0,external(3),residual(2),balance,mean_phi,force_square
     integer::i,j,k,lev,ids(nvector),ierr,iterations(2),cell,export_status,unit
+    integer(i8b)::leaves
     character(len=8)::export_env
     character(len=80)::leaf_file
     logical :: same_time_refresh,have_q_guess,export_new_faces
     if(.not.qh_publish)call clean_stop
-    if(qh_composite_mesh%n==0)then
-       call composite_native_build(qh_composite_mesh,ierr)
-       if(ierr/=0)call fail('native geometry')
-    endif
+    if(.not.allocated(qh_composite_mesh%cell))call build_runtime_mesh()
     if(nstep_coarse==0)call continuum_check()
     associate(mesh=>qh_composite_mesh)
     same_time_refresh=qh_evolve.and.saved_time==t.and.allocated(saved_gas).and. &
@@ -148,14 +164,14 @@ contains
     if(pic)call native_particles_source(mesh,density,use_mond)
     if(qh_sink_sources)call native_sinks_source(mesh,density)
     if(.not.all(ieee_is_finite(density)))call fail('source is nonfinite')
-    physical_rho_max=maxval(abs(density))
+    physical_rho_max=composite_global_extreme(partition,maxval(abs(density)),minimum=.false.)
     pn=0d0
     if(all(qh_valid(1,levelmin:nlevelmax)))pn=qh_current(mesh%cell,1)
     have_q_guess=all(qh_valid(2,levelmin:nlevelmax))
     if(have_q_guess)pq=qh_current(mesh%cell,2)
     call qumond_fixed_epoch_fields(mesh,density,pn,pq,have_q_guess,phantom, &
-         fourpi,a0,external,iterations,residual,balance)
-    call composite_slopes(mesh,pq,gradient,ierr)
+         fourpi,a0,external,iterations,residual,balance,partition)
+    call composite_slopes(mesh,pq,gradient,ierr,partition)
     if(ierr/=0)call fail('force reconstruction')
     if(.not.allocated(saved_phi))then
        allocate(saved_phi(size(phi)),saved_force(size(phi),3),saved_rho(size(phi)))
@@ -167,13 +183,25 @@ contains
        draft_n(cell)=pn(i);saved_phi(cell)=pq(i)
        saved_force(cell,:)=-gradient(:,i);saved_rho(cell)=density(i)+phantom(i)
     enddo
-    do lev=nlevelmax-1,1,-1
-       do j=1,active(lev)%ngrid
-          do k=1,twotondim
-             cell=ICELL_OF(active(lev)%igrid(j),k)
-             if(son(cell)>0)call restrict_cell(cell)
+    do lev=nlevelmax,1,-1
+       if(lev<nlevelmax)then
+          do j=1,active(lev)%ngrid
+             do k=1,twotondim
+                cell=ICELL_OF(active(lev)%igrid(j),k)
+                if(son(cell)>0)call restrict_cell(cell)
+             enddo
           enddo
-       enddo
+       endif
+       ! A refined parent can own a virtual child oct. Exchange the
+       ! completed child level before restricting onto the next parent level.
+       if(qh_mpi.and.numbtot(1,lev)>0)then
+          call make_virtual_fine_dp(draft_n(1),lev)
+          call make_virtual_fine_dp(saved_phi(1),lev)
+          call make_virtual_fine_dp(saved_rho(1),lev)
+          do k=1,3
+             call make_virtual_fine_dp(saved_force(1,k),lev)
+          enddo
+       endif
     enddo
     do cell=1,ncoarse
        if(son(cell)>0)call restrict_cell(cell)
@@ -206,7 +234,7 @@ contains
           else
              qh_old_time(k,lev)=t
           endif
-          write(*,*) 'RAR_QUMOND_HISTORY_V1',k,lev,t,qh_old_time(k,lev),.not.qh_valid(k,lev)
+          if(myid==1)write(*,*) 'RAR_QUMOND_HISTORY_V1',k,lev,t,qh_old_time(k,lev),.not.qh_valid(k,lev)
           qh_time(k,lev)=t;qh_valid(k,lev)=.true.;qh_epoch(k,lev)=nstep_coarse
        enddo
     enddo
@@ -219,16 +247,20 @@ contains
        saved_gas=uold(mesh%cell,1)
     endif
     call qumond_restore_published()
-    write(*,*) 'RAR_COMPOSITE_MODEL_V1',use_mond,gravity_type
+    leaves=global_leaves()
+    mean_phi=composite_global_sum(partition,sum(saved_phi(mesh%cell)*mesh%volume))
+    force_square=composite_global_sum(partition,sum(mesh%volume*sum(gradient**2,dim=1)))
+    if(myid==1)write(*,*) 'RAR_COMPOSITE_MODEL_V1',use_mond,gravity_type
     if(qh_stellar_sources)write(*,*) 'RAR_QUMOND_SOURCE_GENERATION_V1', &
          nstep_coarse,t,source_generation,same_time_refresh
-    write(*,*) 'RAR_QUMOND_PUBLICATION_V1',nstep_coarse,t,mesh%n,iterations,residual,balance, &
-         sum(saved_phi(mesh%cell)*mesh%volume),sqrt(sum(mesh%volume*sum(gradient**2,dim=1)))
+    if(myid==1)write(*,*) 'RAR_QUMOND_PUBLICATION_V1',nstep_coarse,t,leaves,iterations,residual,balance, &
+         mean_phi,sqrt(force_square)
     export_env=''
     call get_environment_variable('RAR_QUMOND_COMPOSITE_EXPORT',export_env,status=export_status)
     if(export_status==0.and.trim(export_env)=='1'.and.(nstep_coarse==0.or.qh_evolve))then
        leaf_file='composite_leaf_state.tsv'
        if(qh_evolve)write(leaf_file,'("composite_epoch_",I5.5,"_leaf.tsv")')export_count
+       if(qh_mpi)write(leaf_file,'("composite_epoch_",I5.5,"_rank",I5.5,"_leaf.tsv")')export_count,myid
        open(newunit=unit,file=trim(leaf_file),status='new',action='write',iostat=ierr)
        if(ierr/=0)call fail('leaf export exists or cannot be created')
        write(unit,'(A,5(1X,ES24.16))') '# constants',fourpi,a0,external
@@ -241,7 +273,7 @@ contains
        close(unit)
        export_new_faces=.false.
        if(present(regridded))export_new_faces=regridded
-       if(.not.qh_evolve.or.export_count==0.or.export_new_faces)then
+       if((.not.qh_evolve.or.export_count==0.or.export_new_faces).and..not.qh_mpi)then
        leaf_file='composite_faces.tsv'
        if(export_new_faces)write(leaf_file,'("composite_epoch_",I5.5,"_faces.tsv")')export_count
        open(newunit=unit,file=trim(leaf_file),status='new',action='write',iostat=ierr)
@@ -294,6 +326,7 @@ contains
     env=''
     call get_environment_variable('RAR_QUMOND_COMPOSITE_CONTINUUM',env,status=status)
     if(status/=0.or.trim(env)/='1')return
+    if(qh_mpi)call fail('serial continuum diagnostic requested on distributed hierarchy')
     associate(mesh=>qh_composite_mesh)
     allocate(exact(mesh%n),rhs(mesh%n),pn(mesh%n),pq(mesh%n),ph(mesh%n),grad(3,mesh%n),gx(mesh%n),fq(mesh%n))
     k=2d0*acos(-1d0)/mesh%box
@@ -329,8 +362,9 @@ contains
   end subroutine continuum_check
 
   subroutine qumond_evolution_begin()
-    real(dp)::dt,amax,old_dt
+    real(dp)::dt,amax,old_dt,width
     integer::lev,status,ios
+    integer(i8b)::leaves
     character(len=80)::env,filename
     if(.not.qh_evolve.or.evolution_open)call fail('invalid evolution begin phase')
 #ifdef PHASE0_STELLAR_ENRICHMENT
@@ -348,8 +382,10 @@ contains
        call newdt_fine(lev)
     enddo
     dt=minval(dtnew(levelmin:nlevelmax),mask=numbtot(1,levelmin:nlevelmax)>0)
-    amax=maxval(sqrt(sum(saved_force(qh_composite_mesh%cell,:)**2,dim=2)))
-    if(amax>0d0)dt=min(dt,courant_factor*sqrt(minval(qh_composite_mesh%width)/amax))
+    amax=composite_global_extreme(partition,maxval(sqrt(sum(saved_force(qh_composite_mesh%cell,:)**2,dim=2))), &
+         minimum=.false.)
+    width=composite_global_extreme(partition,minval(qh_composite_mesh%width(:qh_composite_mesh%n)),minimum=.true.)
+    if(amax>0d0)dt=min(dt,courant_factor*sqrt(width/amax))
     env=''
     call get_environment_variable('RAR_QUMOND_EVOLVE_DT',env,status=status)
     if(status==0.and.len_trim(env)>0)then
@@ -358,6 +394,7 @@ contains
        if(.not.ieee_is_finite(old_dt).or.old_dt<=0d0)call fail('invalid evolution timestep cap')
        dt=min(dt,old_dt)
     endif
+    dt=composite_global_extreme(partition,dt,minimum=.true.)
     if(pic)call native_particles_begin(dt)
     if(qh_sink_sources)call native_sinks_begin(dt)
     if(.not.ieee_is_finite(dt).or.dt<=0d0.or.t+dt<=t)call fail('invalid common evolution timestep')
@@ -367,12 +404,17 @@ contains
     env=''
     call get_environment_variable('RAR_QUMOND_GRAVITY_KICKS',env,status=status)
     if(status==0.and.trim(env)=='1')then
-       write(filename,'("gravity_kicks_",I5.5,".tsv")')nstep_coarse
+       if(qh_mpi)then
+          write(filename,'("gravity_kicks_",I5.5,"_rank",I5.5,".tsv")')nstep_coarse,myid
+       else
+          write(filename,'("gravity_kicks_",I5.5,".tsv")')nstep_coarse
+       endif
        open(newunit=qh_kick_unit,file=trim(filename),status='new',action='write',iostat=ios)
        if(ios/=0)call fail('gravity kick diagnostic exists or cannot be created')
        write(qh_kick_unit,'(A)') '# phase cell level rho_source rho_receiver halfdt force[3] oldp[3] oldE newp[3] newE'
     endif
-    write(*,*) 'RAR_QUMOND_EVOLVE_BEGIN_V1',nstep_coarse,t,dt,saved_time,qh_composite_mesh%n
+    leaves=global_leaves()
+    if(myid==1)write(*,*) 'RAR_QUMOND_EVOLVE_BEGIN_V1',nstep_coarse,t,dt,saved_time,leaves
   end subroutine qumond_evolution_begin
 
   subroutine qumond_evolution_end()
@@ -382,7 +424,7 @@ contains
     integer::clock_status
 #endif
     integer::i,j,n,ids(nvector),lev
-    real(dp)::oldp(nvector,3),olde(nvector),clock_error
+    real(dp)::oldp(nvector,3),olde(nvector),clock_error,gas_mass
     if(.not.evolution_open.or.evolution_epoch/=nstep_coarse)call fail('invalid evolution end phase')
     clock_error=abs(t-(evolution_start+evolution_dt))
     if(clock_error>16d0*spacing(max(abs(t),abs(evolution_start),evolution_dt))) &
@@ -403,7 +445,7 @@ contains
           call code_interval_to_age_gyr(texp-proper_start,clock_t,aexp,elapsed_gyr,clock_status)
           if(clock_status/=units_ok.or..not.ieee_is_finite(elapsed_gyr).or.elapsed_gyr<=0d0) &
                call fail('invalid stellar proper time interval')
-          if(qh_kick_unit/=0)then
+          if(qh_kick_unit/=0.and.myid==1)then
              write(*,'(A,I0,5(1X,ES25.16E3))') 'RAR_QUMOND_SSP_CLOCK_V1 ',nstep_coarse, &
                   proper_start,texp,aexp,clock_t,elapsed_gyr
           endif
@@ -434,8 +476,8 @@ contains
        close(qh_kick_unit);qh_kick_unit=0
     endif
     if(.not.all(ieee_is_finite(uold(mesh%cell,:))))call fail('nonfinite gas after endpoint kick')
-    write(*,*) 'RAR_QUMOND_EVOLVE_END_V1',nstep_coarse,evolution_start,t,evolution_dt, &
-         sum(uold(mesh%cell,1)*mesh%volume)
+    gas_mass=composite_global_sum(partition,sum(uold(mesh%cell,1)*mesh%volume))
+    if(myid==1)write(*,*) 'RAR_QUMOND_EVOLVE_END_V1',nstep_coarse,evolution_start,t,evolution_dt,gas_mass
     end associate
     call restrict_gas_and_ghosts()
     evolution_open=.false.
@@ -443,10 +485,11 @@ contains
 
   subroutine qumond_regrid_endpoint()
     real(dp) :: bh_velocity(3)
-    integer::lev,created,destroyed,previous_leaves,ierr,v,export_status
+    integer::lev,created,destroyed,v,export_status
+    integer(i8b)::previous_leaves,new_leaves
     real(dp),allocatable::before_cells(:,:)
     character(len=8)::export_env
-    logical::export_remap
+    logical::export_remap,topology_changed
     real(dp)::before(nvar),after(nvar),scale(nvar),mass_error
     if(.not.qh_regrid.or.evolution_open.or.saved_time/=t.or.published_epoch/=nstep_coarse) &
          call fail('regridding requires a synchronized completed endpoint')
@@ -460,8 +503,8 @@ contains
        call flag_fine(lev,1)
     enddo
     do v=1,nvar
-       before(v)=sum(uold(qh_composite_mesh%cell,v)*qh_composite_mesh%volume)
-       scale(v)=sum(abs(uold(qh_composite_mesh%cell,v))*qh_composite_mesh%volume)
+       before(v)=composite_global_sum(partition,sum(uold(qh_composite_mesh%cell,v)*qh_composite_mesh%volume))
+       scale(v)=composite_global_sum(partition,sum(abs(uold(qh_composite_mesh%cell,v))*qh_composite_mesh%volume))
     enddo
     if(qh_stellar_pic)call native_particle_remap(qh_composite_mesh,.false.)
     if(qh_sink_sources.and.nsink>0)bh_velocity=vsink(1,:)
@@ -473,6 +516,10 @@ contains
        created=created+ncreate
        destroyed=destroyed+nkill
        call build_comm(lev+1)
+       if(qh_mpi)then
+          call make_virtual_fine_int(cpu_map(1),lev+1)
+          call refresh_gas_level(lev+1)
+       endif
     enddo
     if(qh_sink_sources)then
        if(.not.native_sinks_cached())call fail('remap changed BH')
@@ -480,11 +527,12 @@ contains
           if(any(vsink(1,:)/=bh_velocity))call fail('remap changed BH velocity')
        endif
     endif
-    if(created==0.and.destroyed==0)then
+    topology_changed=composite_global_sum(partition,merge(1d0,0d0,created/=0.or.destroyed/=0))>0d0
+    if(.not.topology_changed)then
        if(qh_stellar_pic)call native_particle_remap(qh_composite_mesh,.true.)
        return
     endif
-    previous_leaves=qh_composite_mesh%n
+    previous_leaves=global_leaves()
     if(export_remap)call export_regrid_gas('before',qh_composite_mesh,before_cells)
     ! Cell addresses may be reused. Never use an old potential as a guess on
     ! the new topology and do not change the epoch or apply another kick.
@@ -493,10 +541,9 @@ contains
     published_epoch=-1
     call restrict_gas_and_ghosts()
     call qumond_history_enter(1,levelmin)
-    call composite_native_build(qh_composite_mesh,ierr)
-    if(ierr/=0)call fail('regridded native geometry')
+    call build_runtime_mesh()
     do v=1,nvar
-       after(v)=sum(uold(qh_composite_mesh%cell,v)*qh_composite_mesh%volume)
+       after(v)=composite_global_sum(partition,sum(uold(qh_composite_mesh%cell,v)*qh_composite_mesh%volume))
     enddo
     if(.not.all(ieee_is_finite(after)))call fail('nonfinite gas inventory after regrid')
     mass_error=abs(after(1)-before(1))/before(1)
@@ -508,9 +555,16 @@ contains
     if(export_remap)call export_regrid_gas('after',qh_composite_mesh,uold(qh_composite_mesh%cell,:))
     call qumond_publish_fixed_source(regridded=.true.)
     call refresh_gas_and_gravity_ghosts()
-    write(*,*) 'RAR_QUMOND_REGRID_V1',nstep_coarse,t,created,destroyed,previous_leaves,qh_composite_mesh%n
-    write(*,*) 'RAR_QUMOND_REGRID_INVENTORY_V1',nstep_coarse,t, &
+    new_leaves=global_leaves()
+    if(myid==1)then
+       if(qh_mpi)then
+          write(*,*) 'RAR_QUMOND_MPI_REGRID_V1',nstep_coarse,t,previous_leaves,new_leaves
+       else
+          write(*,*) 'RAR_QUMOND_REGRID_V1',nstep_coarse,t,created,destroyed,previous_leaves,new_leaves
+       endif
+       write(*,*) 'RAR_QUMOND_REGRID_INVENTORY_V1',nstep_coarse,t, &
          (after-before)/max(scale,tiny(1d0))
+    endif
   end subroutine qumond_regrid_endpoint
 
   subroutine export_regrid_gas(phase,mesh,gas)
@@ -519,7 +573,11 @@ contains
     real(dp),intent(in)::gas(:,:)
     character(len=80)::filename
     integer::unit,ios,i,ijk(3)
-    write(filename,'("gas_regrid_",I5.5,"_",A,".tsv")')nstep_coarse,phase
+    if(qh_mpi)then
+       write(filename,'("gas_regrid_",I5.5,"_",A,"_rank",I5.5,".tsv")')nstep_coarse,phase,myid
+    else
+       write(filename,'("gas_regrid_",I5.5,"_",A,".tsv")')nstep_coarse,phase
+    endif
     open(newunit=unit,file=trim(filename),status='new',action='write',iostat=ios)
     if(ios/=0)call fail('cannot create remap gas inventory')
     write(unit,'(A,1X,I0,3(1X,ES24.16),1X,I0)') '# remap',nstep_coarse,t,aexp,mesh%box,nvar
@@ -638,19 +696,27 @@ contains
 
   subroutine restrict_gas_and_ghosts()
     integer::lev
-    do lev=nlevelmax-1,1,-1
+    do lev=nlevelmax,1,-1
        call upload_fine(lev)
+       if(qh_mpi)call refresh_gas_level(lev)
     enddo
-    call refresh_gas_and_gravity_ghosts()
+    if(.not.qh_mpi)call refresh_gas_and_gravity_ghosts()
   end subroutine restrict_gas_and_ghosts
 
+  subroutine refresh_gas_level(lev)
+    integer,intent(in)::lev
+    integer::v
+    if(numbtot(1,lev)==0)return
+    do v=1,nvar
+       call make_virtual_fine_dp(uold(1,v),lev)
+    enddo
+  end subroutine refresh_gas_level
+
   subroutine refresh_gas_and_gravity_ghosts()
-    integer::lev,v,d
+    integer::lev,d
     do lev=1,nlevelmax
        if(numbtot(1,lev)==0)cycle
-       do v=1,nvar
-          call make_virtual_fine_dp(uold(1,v),lev)
-       enddo
+       call refresh_gas_level(lev)
        call make_virtual_fine_dp(phi(1),lev)
        do d=1,3
           call make_virtual_fine_dp(f(1,d),lev)
@@ -664,9 +730,13 @@ contains
     phi=saved_phi;f=saved_force;rho=saved_rho
   end subroutine
 
+  integer(i8b) function global_leaves() result(leaves)
+    leaves=nint(composite_global_sum(partition,real(qh_composite_mesh%n,dp)),kind=i8b)
+  end function
+
   subroutine fail(reason)
     character(len=*),intent(in)::reason
     write(*,*) 'QUMOND composite publication failed: ',trim(reason)
-    call clean_stop
+    call qumond_history_abort()
   end subroutine
 end module qumond_composite_runtime
