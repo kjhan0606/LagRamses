@@ -6,15 +6,19 @@ program composite_mpi_fixture
   implicit none
   type(composite_mesh_t)::mesh
   type(composite_exchange_t)::exchange
-  integer::rank,nrank,status,unit,slots,solve_case,i,nf,iterations
+  integer::rank,nrank,status,unit,slots,solve_case,i,nf,iterations,trial
   integer,allocatable::ids(:),owner(:),owner_index(:),face(:,:)
   real(dp),allocatable::gas(:,:),metrics(:,:),geom(:,:),gr(:,:),d(:),rhs(:),pn(:),pq(:),ph(:)
-  real(dp)::params(5),resn,resq,mean_source,mean_rhs,elapsed
+  real(dp)::params(5),resn,resq,mean_source,mean_rhs,elapsed,linear_seconds
+  logical::fft_base
   character(300)::tag,path
+  character(16)::mode
   call MPI_Init(status)
   call MPI_Comm_rank(MPI_COMM_WORLD,rank,status)
   call MPI_Comm_size(MPI_COMM_WORLD,nrank,status)
   call get_command_argument(1,tag)
+  call get_command_argument(2,mode)
+  fft_base=trim(mode)=='timed-fft'
   write(path,'(A,".",I0,".",I0)') trim(tag),nrank,rank
   open(newunit=unit,file=trim(path)//'.bin',form='unformatted',access='stream',status='old',action='read')
   read(unit)mesh%n,slots,nf,solve_case
@@ -25,6 +29,7 @@ program composite_mpi_fixture
   read(unit)params,ids,owner,owner_index,mesh%center,mesh%width,gas,face,geom
   close(unit)
   mesh%volume=mesh%width(:mesh%n)**3
+  mesh%level=1-exponent(mesh%width)
   mesh%left=face(1,:);mesh%right=face(2,:);mesh%axis=face(3,:)
   mesh%area=geom(1,:);mesh%distance=geom(2,:)
   deallocate(face,geom)
@@ -33,6 +38,17 @@ program composite_mpi_fixture
   call composite_exchange_init(exchange,MPI_COMM_WORLD,mesh%n,owner,owner_index,status)
   call check("exchange setup",status)
   allocate(metrics(7+6*solve_case,mesh%n))
+  linear_seconds=0d0
+  if(fft_base)then
+     call apply_linear()
+     call MPI_Barrier(MPI_COMM_WORLD,status)
+     call check("timing barrier",status)
+     linear_seconds=MPI_Wtime()
+     do trial=1,32
+        call apply_linear()
+     enddo
+     linear_seconds=(MPI_Wtime()-linear_seconds)/32
+  endif
   elapsed=MPI_Wtime()
   if(nrank==1)then
      call composite_apply(mesh,gas(2,:),d,status)
@@ -100,12 +116,21 @@ program composite_mpi_fixture
   write(unit)mesh%n,ids,metrics
   close(unit)
   open(newunit=unit,file=trim(path)//'.metrics',status='new',action='write')
-  write(unit,'(A,I0,A,I0,A,ES24.16E3,A,ES24.16E3,A,ES24.16E3,A)') &
+  write(unit,'(A,I0,A,I0,4(A,ES24.16E3),A)') &
        '{"leaves":',mesh%n,',"ghosts":',slots-mesh%n,',"residual_newton":',resn, &
-       ',"residual_qumond":',resq,',"seconds":',elapsed,'}'
+       ',"residual_qumond":',resq,',"seconds":',elapsed,',"linear_seconds":',linear_seconds,'}'
   close(unit)
   call MPI_Finalize(status)
 contains
+  subroutine apply_linear()
+    if(nrank==1)then
+       call composite_apply(mesh,gas(2,:),d,status)
+    else
+       call composite_apply(mesh,gas(2,:),d,status,exchange)
+    endif
+    call check("linear timing",status)
+  end subroutine
+
   subroutine check(context,code)
     character(*),intent(in)::context
     integer,intent(in)::code
@@ -125,9 +150,9 @@ contains
        maxiter=4000;restart=80
     endif
     if(nrank==1)then
-       call composite_solve(mesh,rhs,x,1d-10,maxiter,restart,iterations,residual,status)
+       call composite_solve(mesh,rhs,x,1d-10,maxiter,restart,iterations,residual,status,fft_base=fft_base)
     else
-       call composite_solve(mesh,rhs,x,1d-10,maxiter,restart,iterations,residual,status,exchange=exchange)
+       call composite_solve(mesh,rhs,x,1d-10,maxiter,restart,iterations,residual,status,fft_base=fft_base,exchange=exchange)
     endif
     call check("GMRES",status)
     if(rank==0)write(*,*)'True residual and iterations',residual,iterations

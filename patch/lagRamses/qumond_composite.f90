@@ -33,6 +33,7 @@ module qumond_composite
      integer :: n=0,nface=0
      real(dp) :: box=0d0
      integer,allocatable :: cell(:),level(:),left(:),right(:),axis(:)
+     integer,allocatable :: correction_slot(:),correction_leaf(:),correction_face(:)
      real(dp),allocatable :: center(:,:),width(:),volume(:),area(:),distance(:),inverse(:,:,:)
   end type
   ! Rank-local leaf identifiers on the sending rank are used only at setup.
@@ -146,31 +147,47 @@ contains
 #endif
   end function
 
-  subroutine exchange_field(exchange,field,ierr)
+  subroutine exchange_field(exchange,field,ierr,slot_map)
     type(composite_exchange_t),intent(in)::exchange
     real(dp),intent(inout)::field(:,:)
     integer,intent(out)::ierr
+    integer,optional,intent(in)::slot_map(:)
 #ifndef WITHOUTMPI
     real(dp),allocatable::send(:,:),receive(:,:)
-    integer::ncomponent,ns,nr,slot,stat
+    integer::ncomponent,ns,nr,slot,stat,index
     if(.not.exchange%active)then
        ierr=0;return
     endif
     ncomponent=size(field,1)
     ns=sum(exchange%send_count);nr=size(exchange%recv_index)
     allocate(send(ncomponent,max(1,ns)),receive(ncomponent,max(1,nr)))
-    do slot=1,ns
-       send(:,slot)=field(:,exchange%send_index(slot))
-    enddo
+    if(present(slot_map))then
+       send=0d0
+       do slot=1,ns
+          index=slot_map(exchange%send_index(slot))
+          if(index>0)send(:,slot)=field(:,index)
+       enddo
+    else
+       do slot=1,ns
+          send(:,slot)=field(:,exchange%send_index(slot))
+       enddo
+    endif
     call MPI_Alltoallv(send,ncomponent*exchange%send_count,ncomponent*exchange%send_start,MPI_DOUBLE_PRECISION, &
          receive,ncomponent*exchange%recv_count,ncomponent*exchange%recv_start,MPI_DOUBLE_PRECISION, &
          exchange%comm,stat)
     if(stat/=MPI_SUCCESS)then
        ierr=1;return
     endif
-    do slot=1,nr
-       field(:,exchange%recv_index(slot))=receive(:,slot)
-    enddo
+    if(present(slot_map))then
+       do slot=1,nr
+          index=slot_map(exchange%recv_index(slot))
+          if(index>0)field(:,index)=receive(:,slot)
+       enddo
+    else
+       do slot=1,nr
+          field(:,exchange%recv_index(slot))=receive(:,slot)
+       enddo
+    endif
     ierr=0
 #else
     ierr=1
@@ -350,6 +367,68 @@ contains
        mesh%inverse(3,2,i)=(mat(1,2)*mat(3,1)-mat(1,1)*mat(3,2))/det
        mesh%inverse(3,3,i)=(mat(1,1)*mat(2,2)-mat(1,2)*mat(2,1))/det
     enddo
+    call prepare_correction_stencil(mesh)
+    ierr=0
+  end subroutine
+
+  subroutine prepare_correction_stencil(mesh)
+    type(composite_mesh_t),intent(inout)::mesh
+    integer::f,l,r,i,nface,nleaf,pass
+    if(allocated(mesh%correction_slot))deallocate(mesh%correction_slot,mesh%correction_leaf,mesh%correction_face)
+    allocate(mesh%correction_slot(size(mesh%width)))
+    mesh%correction_slot=0
+    ! Only the coarse endpoint of an unequal face needs a transverse slope.
+    do f=1,mesh%nface
+       l=mesh%left(f);r=mesh%right(f)
+       if(mesh%width(l)>mesh%width(r))mesh%correction_slot(l)=1
+       if(mesh%width(r)>mesh%width(l))mesh%correction_slot(r)=1
+    enddo
+    allocate(mesh%correction_leaf(sum(mesh%correction_slot)))
+    nleaf=0
+    do i=1,size(mesh%width)
+       if(mesh%correction_slot(i)==0)cycle
+       nleaf=nleaf+1
+       mesh%correction_slot(i)=nleaf
+       mesh%correction_leaf(nleaf)=i
+    enddo
+    ! Every face incident to a selected owned leaf enters its least-squares
+    ! slope, including equal-width faces. Preserve the original face order.
+    do pass=1,2
+       nface=0
+       do f=1,mesh%nface
+          l=mesh%left(f);r=mesh%right(f)
+          if((l>mesh%n.or.mesh%correction_slot(l)==0).and.(r>mesh%n.or.mesh%correction_slot(r)==0))cycle
+          nface=nface+1
+          if(pass==2)mesh%correction_face(nface)=f
+       enddo
+       if(pass==1)allocate(mesh%correction_face(nface))
+    enddo
+  end subroutine
+
+  subroutine correction_slopes(mesh,p,gradient,ierr)
+    type(composite_mesh_t),intent(in)::mesh
+    real(dp),intent(in)::p(:)
+    real(dp),intent(out)::gradient(:,:)
+    integer,intent(out)::ierr
+    integer::f,l,r,i,j,ls,rs
+    real(dp)::delta(3),term(3)
+    ierr=1;gradient=0d0
+    if(.not.all(ieee_is_finite(p)))return
+    do j=1,size(mesh%correction_face)
+       f=mesh%correction_face(j);l=mesh%left(f);r=mesh%right(f)
+       ls=mesh%correction_slot(l);rs=mesh%correction_slot(r)
+       delta=mesh%center(:,r)-mesh%center(:,l)
+       delta=delta-mesh%box*anint(delta/mesh%box)
+       term=mesh%area(f)/mesh%distance(f)*delta*(p(r)-p(l))
+       if(l<=mesh%n.and.ls>0)gradient(:,ls)=gradient(:,ls)+term
+       if(r<=mesh%n.and.rs>0)gradient(:,rs)=gradient(:,rs)+term
+    enddo
+    do j=1,size(mesh%correction_leaf)
+       i=mesh%correction_leaf(j)
+       if(i>mesh%n)exit
+       gradient(:,j)=matmul(mesh%inverse(:,:,i),gradient(:,j))
+    enddo
+    if(.not.all(ieee_is_finite(gradient)))return
     ierr=0
   end subroutine
 
@@ -413,51 +492,70 @@ contains
     endif
   end subroutine
 
-  subroutine face_fields(mesh,p,potential,slope,ierr,exchange)
+  subroutine face_fields(mesh,p,potential,slope,ierr,exchange,correction_only)
     type(composite_mesh_t),intent(in)::mesh
     real(dp),intent(in)::p(:)
     real(dp),allocatable,intent(out)::potential(:,:),slope(:,:)
     integer,intent(out)::ierr
     type(composite_exchange_t),intent(in)::exchange
+    logical,optional,intent(in)::correction_only
+    logical::compact
     integer::slots
     slots=size(mesh%width)
     ierr=1
     if(.not.collective_valid(exchange,exchange%active.and.size(p)==mesh%n.and. &
          all(ieee_is_finite(p)).and.allocated(exchange%recv_index)))return
     if(.not.collective_valid(exchange,slots==mesh%n+size(exchange%recv_index)))return
-    allocate(potential(1,slots),slope(3,slots))
+    compact=.false.
+    if(present(correction_only))compact=correction_only
+    allocate(potential(1,slots))
+    if(compact)then
+       allocate(slope(3,size(mesh%correction_leaf)))
+    else
+       allocate(slope(3,slots))
+    endif
     potential(1,:mesh%n)=p
     call exchange_field(exchange,potential,ierr)
     if(.not.collective_valid(exchange,ierr==0))then
        ierr=1;return
     endif
-    call slopes_field(mesh,potential(1,:),slope(:,:mesh%n),ierr)
+    if(compact)then
+       call correction_slopes(mesh,potential(1,:),slope,ierr)
+    else
+       call slopes_field(mesh,potential(1,:),slope(:,:mesh%n),ierr)
+    endif
     if(.not.collective_valid(exchange,ierr==0))then
        ierr=1;return
     endif
-    call exchange_field(exchange,slope,ierr)
+    if(compact)then
+       call exchange_field(exchange,slope,ierr,mesh%correction_slot)
+    else
+       call exchange_field(exchange,slope,ierr)
+    endif
   end subroutine
 
-  subroutine face_divergence(mesh,p,gradient,result,phantom,a0,fourpi,external,ierr)
+  subroutine linear_divergence(mesh,p,gradient,result,ierr)
     type(composite_mesh_t),intent(in)::mesh
-    real(dp),intent(in)::p(:),gradient(:,:),a0,fourpi,external(3)
+    real(dp),intent(in)::p(:),gradient(:,:)
     real(dp),intent(out)::result(:)
-    logical,intent(in)::phantom
     integer,intent(out)::ierr
     integer::f,l,r
-    real(dp)::vector(3),term,mag,boost
+    real(dp)::pl,pr,delta(3),term
     result=0d0
     do f=1,mesh%nface
-       call composite_face_gradient(mesh,p,gradient,f,vector)
-       if(phantom)then
-          vector=-vector+external;mag=sqrt(sum(vector**2))
-          if(mag==0d0)cycle
-          boost=2d0*(a0/mag)/(sqrt(1d0+4d0*(a0/mag))+1d0)
-          term=-(mesh%area(f)*boost*vector(mesh%axis(f))/fourpi)
-       else
-          term=mesh%area(f)*vector(mesh%axis(f))
-       endif
        l=mesh%left(f);r=mesh%right(f)
+       pl=p(l);pr=p(r)
+       if(mesh%width(l)/=mesh%width(r))then
+          delta=mesh%center(:,r)-mesh%center(:,l)
+          delta=delta-mesh%box*anint(delta/mesh%box)
+          delta(mesh%axis(f))=0d0
+          if(mesh%width(l)>mesh%width(r))then
+             pl=pl+dot_product(gradient(:,mesh%correction_slot(l)),delta)
+          else
+             pr=pr-dot_product(gradient(:,mesh%correction_slot(r)),delta)
+          endif
+       endif
+       term=mesh%area(f)*((pr-pl)/mesh%distance(f))
        if(l<=mesh%n)result(l)=result(l)+term
        if(r<=mesh%n)result(r)=result(r)-term
     enddo
@@ -466,41 +564,51 @@ contains
     if(.not.all(ieee_is_finite(result)))ierr=2
   end subroutine
 
-  subroutine apply_face_operator(mesh,p,result,phantom,a0,fourpi,external,ierr,exchange)
-    type(composite_mesh_t),intent(in)::mesh
-    real(dp),intent(in)::p(:),a0,fourpi,external(3)
-    real(dp),intent(out)::result(:)
-    logical,intent(in)::phantom
-    integer,intent(out)::ierr
-    type(composite_exchange_t),optional,intent(in)::exchange
-    real(dp),allocatable::gradient(:,:),potential(:,:)
-    ierr=1
-    if(.not.collective_valid(exchange,size(result)==mesh%n))return
-    if(phantom)then
-       if(.not.collective_valid(exchange,a0>0d0.and.fourpi>0d0.and.all(ieee_is_finite([a0,fourpi,external]))))return
-    endif
-    if(present(exchange))then
-       call face_fields(mesh,p,potential,gradient,ierr,exchange)
-       if(.not.collective_valid(exchange,ierr==0))then
-          ierr=1;return
-       endif
-       call face_divergence(mesh,potential(1,:),gradient,result,phantom,a0,fourpi,external,ierr)
-       if(.not.collective_valid(exchange,ierr==0))ierr=2
-    else
-       allocate(gradient(3,mesh%n))
-       call slopes_field(mesh,p,gradient,ierr)
-       if(ierr/=0)return
-       call face_divergence(mesh,p,gradient,result,phantom,a0,fourpi,external,ierr)
-    endif
-  end subroutine
-
   subroutine composite_apply(mesh,p,laplacian,ierr,exchange)
     type(composite_mesh_t),intent(in)::mesh
     real(dp),intent(in)::p(:)
     real(dp),intent(out)::laplacian(:)
     integer,intent(out)::ierr
     type(composite_exchange_t),optional,intent(in)::exchange
-    call apply_face_operator(mesh,p,laplacian,.false.,0d0,0d0,[0d0,0d0,0d0],ierr,exchange)
+    real(dp),allocatable::gradient(:,:),potential(:,:)
+    ierr=1
+    if(.not.collective_valid(exchange,size(laplacian)==mesh%n.and.size(p)==mesh%n))return
+    if(present(exchange))then
+       call face_fields(mesh,p,potential,gradient,ierr,exchange,correction_only=.true.)
+       if(.not.collective_valid(exchange,ierr==0))then
+          ierr=1;return
+       endif
+       call linear_divergence(mesh,potential(1,:),gradient,laplacian,ierr)
+       if(.not.collective_valid(exchange,ierr==0))ierr=2
+    else
+       allocate(gradient(3,size(mesh%correction_leaf)))
+       call correction_slopes(mesh,p,gradient,ierr)
+       if(ierr/=0)return
+       call linear_divergence(mesh,p,gradient,laplacian,ierr)
+    endif
+  end subroutine
+
+  subroutine phantom_divergence(mesh,p,gradient,rho,a0,fourpi,external,ierr)
+    type(composite_mesh_t),intent(in)::mesh
+    real(dp),intent(in)::p(:),gradient(:,:),a0,fourpi,external(3)
+    real(dp),intent(out)::rho(:)
+    integer,intent(out)::ierr
+    integer::f,l,r
+    real(dp)::vector(3),term,mag,boost
+    rho=0d0
+    do f=1,mesh%nface
+       call composite_face_gradient(mesh,p,gradient,f,vector)
+       vector=-vector+external;mag=sqrt(sum(vector**2))
+       if(mag==0d0)cycle
+       boost=2d0*(a0/mag)/(sqrt(1d0+4d0*(a0/mag))+1d0)
+       term=-(mesh%area(f)*boost*vector(mesh%axis(f))/fourpi)
+       l=mesh%left(f);r=mesh%right(f)
+       if(l<=mesh%n)rho(l)=rho(l)+term
+       if(r<=mesh%n)rho(r)=rho(r)-term
+    enddo
+    rho=rho/mesh%volume
+    ierr=0
+    if(.not.all(ieee_is_finite(rho)))ierr=2
   end subroutine
 
   subroutine composite_phantom(mesh,p,a0,fourpi,external,rho,ierr,exchange)
@@ -509,7 +617,23 @@ contains
     real(dp),intent(out)::rho(:)
     integer,intent(out)::ierr
     type(composite_exchange_t),optional,intent(in)::exchange
-    call apply_face_operator(mesh,p,rho,.true.,a0,fourpi,external,ierr,exchange)
+    real(dp),allocatable::gradient(:,:),potential(:,:)
+    ierr=1
+    if(.not.collective_valid(exchange,size(rho)==mesh%n))return
+    if(.not.collective_valid(exchange,a0>0d0.and.fourpi>0d0.and.all(ieee_is_finite([a0,fourpi,external]))))return
+    if(present(exchange))then
+       call face_fields(mesh,p,potential,gradient,ierr,exchange)
+       if(.not.collective_valid(exchange,ierr==0))then
+          ierr=1;return
+       endif
+       call phantom_divergence(mesh,potential(1,:),gradient,rho,a0,fourpi,external,ierr)
+       if(.not.collective_valid(exchange,ierr==0))ierr=2
+    else
+       allocate(gradient(3,mesh%n))
+       call slopes_field(mesh,p,gradient,ierr)
+       if(ierr/=0)return
+       call phantom_divergence(mesh,p,gradient,rho,a0,fourpi,external,ierr)
+    endif
   end subroutine
 
 #ifdef QH_BASE_FFT
