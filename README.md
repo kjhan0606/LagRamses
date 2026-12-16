@@ -643,6 +643,12 @@ sbatch --partition=normal --gres=none --ntasks=2 --cpus-per-task=4 \
   --mem=40G --time=00:40:00 simulation/snrt/runs/m5_source_active_dust_chimes_reference.sbatch
 ```
 
+Submit from the LagRamses checkout containing the runner and its stellar
+group-layout contract. The AGN-off, sink-off profile uses the nine group
+edges with the checked stellar photon number and energy. The run directory
+records the original package SED, the layout-bound runtime SED, and the
+group contract in the input checksum inventory.
+
 This comparison writes zero raw dumps. Its result reports
 `AGN_state=disabled_zero_radiative_packets`. Optional `M5_VERIFY_RESTART=1`
 runs a separate fixed MPI2 restart comparison with three small checkpoints.

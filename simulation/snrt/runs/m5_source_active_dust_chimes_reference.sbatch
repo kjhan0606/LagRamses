@@ -424,12 +424,22 @@ case "$PROFILE" in
     ;;
   *) echo "Unknown M5_SOURCE_PROFILE: $PROFILE" >&2; exit 2 ;;
 esac
-readonly TEMPLATE WORK SOURCE_IC SED
+readonly TEMPLATE WORK SOURCE_IC
+readonly PACKAGE_SED=$SED
 readonly SNIA_CONTRACT=$ROOT/simulation/snrt/config/fp2_snia_effective_population_runtime_v1.nml
 readonly RANK_BIND=$ROOT/simulation/snrt/runs/slurm_rank_bind.sh
 readonly TABLE=$ASSETS/.dust-extension.AOz7mU/chimes-data/chimes_main_data.hdf5
 GROUP_DIR=$ASSETS/.dust-extension.AOz7mU/groups-v7
 GROUP_CONTRACT=$ROOT/simulation/snrt/config/snrt_group_contract_reference_control_v1.nml
+STELLAR_LAYOUT=''
+if [[ "$PROFILE" == effective_population && "$EFFECTIVE_AGN_ENABLED" == 0 && "$EFFECTIVE_SINK_ENABLED" == 0 ]]; then
+  layout_path=simulation/snrt/config/snrt_group_layout_stellar_reference_v2.nml
+  STELLAR_LAYOUT=$ROOT/$layout_path
+  if [[ -r "${SLURM_SUBMIT_DIR:-$ROOT}/$layout_path" ]]; then
+    STELLAR_LAYOUT=${SLURM_SUBMIT_DIR:-$ROOT}/$layout_path
+  fi
+  GROUP_CONTRACT=$STELLAR_LAYOUT
+fi
 readonly SECONDARY=$ROOT/simulation/snrt/config/snrt_secondary_table_contract_v1.nml
 DUST_CONTRACT=$ROOT/simulation/snrt/config/dust_dl01_bulk_030_scattering_exchange_reference_v4.nml
 CHIMES_ATOMIC_TABLE=$ASSETS/.chimes-spectral.TrQxAG/bank-final/atomic_shells.h5
@@ -559,7 +569,8 @@ if [[ "$PROFILE" == effective_population ]]; then
   test -f "$STELLAR_INPUT/manifest.json" -a -f "$STELLAR_HISTORY"
   test -f "$STELLAR_YIELDS" -a -f "$STELLAR_NODES" -a -f "$STELLAR_BASE_SOURCE"
   test -f "$SED" -a -f "$STELLAR_BINDING"
-  python3 -B - "$STELLAR_PACKAGE" "$SNIA_CONTRACT" "$CANDIDATE_25G_STELLAR_AGN" <<'PY'
+  python3 -B - "$STELLAR_PACKAGE" "$SNIA_CONTRACT" "$CANDIDATE_25G_STELLAR_AGN" \
+    "$STELLAR_LAYOUT" "$WORK/stellar-sed-layout.nml" <<'PY'
 import hashlib
 import json
 from pathlib import Path
@@ -633,9 +644,28 @@ if joint_25g:
             raise SystemExit(f"{label} stellar SED transport-ledger identity mismatch")
     if manifest.get("group_set_id") != expected_profile or manifest.get("group_edges_sha256") != expected_edges:
         raise SystemExit("stellar source package manifest is not bound to the 25-group candidate")
+if sys.argv[4]:
+    layout = Path(sys.argv[4]).read_text(encoding="ascii")
+    edge_hash = manifest.get("group_edges_sha256")
+    if (manifest.get("group_set_id") != "snrt_agn9_v1" or not isinstance(edge_hash, str)
+            or re.fullmatch(r"[0-9a-f]{64}", edge_hash) is None):
+        raise SystemExit("Stellar source package is not bound to the nine-group layout")
+    for key, value in (("group_set_id", "snrt_agn9_v1"), ("edges_sha256", edge_hash)):
+        if any(re.findall(rf"\b{key}='([^']*)'", text) != [value] for text in (layout, effective)):
+            raise SystemExit(f"Stellar group-layout binding mismatch: {key}")
+    if (re.findall(r"\bsource_sha256='([^']*)'", layout) != [edge_hash]
+            or re.findall(r"\bsource_id='([^']*)'", layout) != ["snrt_agn9_v1_group_layout"]):
+        raise SystemExit("Stellar layout source identity mismatch")
+    rebound, substitutions = re.subn(r"\btransport_sha256='[0-9a-f]{64}'",
+                                     f"transport_sha256='{edge_hash}'", effective)
+    if substitutions != 1:
+        raise SystemExit("Expected one stellar transport identity in the package SED")
+    Path(sys.argv[5]).write_text(rebound, encoding="ascii")
 print("M5_STELLAR_PACKAGE_BINDING_PASS model=PARSEC_mixed_lowmass imf=Kroupa population=effective_SSP status=reference_control")
 PY
+  if [[ -n "$STELLAR_LAYOUT" ]]; then SED=$WORK/stellar-sed-layout.nml; fi
 fi
+readonly SED
 GROUP_COUNT=9
 if [[ "$CANDIDATE_25G_DIAGNOSTIC" == 1 ]]; then GROUP_COUNT=25; fi
 for ((i=1; i<=GROUP_COUNT; i++)); do test -f "$GROUP_DIR/group_$(printf '%02d' "$i").hdf5"; done
@@ -1136,7 +1166,8 @@ sha256sum "$TEMPLATE" "$WORK/effective.nml" "$WORK/ic_sink" "$WORK/rank-bind.sh"
   "$GROUP_DIR"/group_*.hdf5 "$GROUP_CONTRACT" "$SECONDARY" "$DUST_CONTRACT" \
   "$CHIMES_ATOMIC_TABLE" "$CHIMES_MOLECULAR_TABLE" \
   > "$WORK/inputs.sha256"
-if [[ -n "$SED" ]]; then sha256sum "$SED" >> "$WORK/inputs.sha256"; fi
+if [[ -n "$PACKAGE_SED" ]]; then sha256sum "$PACKAGE_SED" >> "$WORK/inputs.sha256"; fi
+if [[ "$SED" != "$PACKAGE_SED" ]]; then sha256sum "$SED" >> "$WORK/inputs.sha256"; fi
 if [[ "$PROFILE" == effective_population ]]; then
   sha256sum "$SNIA_CONTRACT" "$STELLAR_INPUT/manifest.json" "$STELLAR_HISTORY" \
     "$STELLAR_YIELDS" "$STELLAR_NODES" "$STELLAR_BASE_SOURCE" "$STELLAR_BINDING" \
