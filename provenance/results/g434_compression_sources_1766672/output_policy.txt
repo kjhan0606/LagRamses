@@ -1,0 +1,1 @@
+Read-only existing HDF5 snapshots. No simulation outputs or backups.

@@ -1,0 +1,327 @@
+{
+  "aexp": 0.0104688456239153,
+  "grid": 256,
+  "models": {
+    "lcdm": {
+      "header": {
+        "aexp": 0.010468845623915788,
+        "omega_m": 0.3149999976158142,
+        "omega_b": 0.04930169880390167,
+        "h0": 67.36000061035156,
+        "box_mpc_h": 24.99999983590096,
+        "physical_box_kpc": 387.82597261346694,
+        "unit_source": "/gpfs/kjhan/RAR_QUMOND/runs/lcdm_g434_qumond_epoch_1765207/zoom/output_00001/info_00001.txt"
+      },
+      "cell_physical_kpc": 1.5149452055213553,
+      "settings": [
+        {
+          "gaussian_sigma_cells": 0,
+          "regions": {
+            "shared_zoom": {
+              "cells": 15116,
+              "gravity_mean_myr2_inverse": 1.7755106280550856e-05,
+              "pressure_mean_myr2_inverse": -1.2922956180694606e-09,
+              "combined_mean_myr2_inverse": 1.775381398493279e-05,
+              "gravity_rms_myr2_inverse": 0.00011857136016769489,
+              "pressure_rms_myr2_inverse": 2.9534070396871164e-08,
+              "combined_rms_myr2_inverse": 0.00011855411005277225,
+              "pressure_projection_onto_gravity": -0.000145503419305079,
+              "gravity_pressure_cosine": -0.5841571481417401,
+              "compression_mean_myr_inverse": 0.0003300404268326701,
+              "compression_mass_fraction_positive": 0.5692918245419434
+            },
+            "dense_1pct": {
+              "cells": 152,
+              "gravity_mean_myr2_inverse": 0.0003031459469507194,
+              "pressure_mean_myr2_inverse": -5.978194414328507e-08,
+              "combined_mean_myr2_inverse": 0.00030308616500657616,
+              "gravity_rms_myr2_inverse": 0.0003081729278083692,
+              "pressure_rms_myr2_inverse": 6.252933729592816e-08,
+              "combined_rms_myr2_inverse": 0.00030811483596631864,
+              "pressure_projection_onto_gravity": -0.00018850685846435642,
+              "gravity_pressure_cosine": -0.9290472760008206,
+              "compression_mean_myr_inverse": 0.005187739105704076,
+              "compression_mass_fraction_positive": 1.0
+            }
+          }
+        },
+        {
+          "gaussian_sigma_cells": 1,
+          "regions": {
+            "shared_zoom": {
+              "cells": 15116,
+              "gravity_mean_myr2_inverse": 1.4450076965399097e-05,
+              "pressure_mean_myr2_inverse": -3.0369325297524455e-10,
+              "combined_mean_myr2_inverse": 1.4449773272146124e-05,
+              "gravity_rms_myr2_inverse": 8.990406526182302e-05,
+              "pressure_rms_myr2_inverse": 8.043162378093172e-09,
+              "combined_rms_myr2_inverse": 8.989913607998571e-05,
+              "pressure_projection_onto_gravity": -5.482962847769536e-05,
+              "gravity_pressure_cosine": -0.6128692005977965,
+              "compression_mean_myr_inverse": 0.00027052879963861473,
+              "compression_mass_fraction_positive": 0.5719760770478652
+            },
+            "dense_1pct": {
+              "cells": 152,
+              "gravity_mean_myr2_inverse": 0.00023292451155601155,
+              "pressure_mean_myr2_inverse": -1.3040612845420299e-08,
+              "combined_mean_myr2_inverse": 0.00023291147094316612,
+              "gravity_rms_myr2_inverse": 0.00023431830385143304,
+              "pressure_rms_myr2_inverse": 1.408393287777249e-08,
+              "combined_rms_myr2_inverse": 0.00023430530768758974,
+              "pressure_projection_onto_gravity": -5.546398418846195e-05,
+              "gravity_pressure_cosine": -0.9227697130248312,
+              "compression_mean_myr_inverse": 0.004005762689622684,
+              "compression_mass_fraction_positive": 1.0
+            }
+          }
+        },
+        {
+          "gaussian_sigma_cells": 2,
+          "regions": {
+            "shared_zoom": {
+              "cells": 15116,
+              "gravity_mean_myr2_inverse": 1.1461814459309481e-05,
+              "pressure_mean_myr2_inverse": -1.5591598989482943e-10,
+              "combined_mean_myr2_inverse": 1.1461658543319588e-05,
+              "gravity_rms_myr2_inverse": 6.68617222105309e-05,
+              "pressure_rms_myr2_inverse": 2.352711466278502e-09,
+              "combined_rms_myr2_inverse": 6.686019565874992e-05,
+              "pressure_projection_onto_gravity": -2.2831834076006245e-05,
+              "gravity_pressure_cosine": -0.6488580386619134,
+              "compression_mean_myr_inverse": 0.00021895242671729067,
+              "compression_mass_fraction_positive": 0.5661348499423509
+            },
+            "dense_1pct": {
+              "cells": 152,
+              "gravity_mean_myr2_inverse": 0.0001723747839893802,
+              "pressure_mean_myr2_inverse": -3.5654949576349583e-09,
+              "combined_mean_myr2_inverse": 0.00017237121849442258,
+              "gravity_rms_myr2_inverse": 0.0001727052872300916,
+              "pressure_rms_myr2_inverse": 3.726549233594083e-09,
+              "combined_rms_myr2_inverse": 0.0001727016858563789,
+              "pressure_projection_onto_gravity": -2.0852727939286655e-05,
+              "gravity_pressure_cosine": -0.9664105161471589,
+              "compression_mean_myr_inverse": 0.0030431181923446936,
+              "compression_mass_fraction_positive": 1.0
+            }
+          }
+        }
+      ]
+    },
+    "qumond": {
+      "header": {
+        "aexp": 0.01046884562391525,
+        "omega_m": 0.04930169880390167,
+        "omega_b": 0.0493017,
+        "h0": 67.36000061035156,
+        "box_mpc_h": 24.99999983590096,
+        "physical_box_kpc": 387.8259726134475,
+        "unit_source": "/gpfs/kjhan/RAR_QUMOND/runs/qumond_g434_sources_1764616/output_00003/info_00003.txt"
+      },
+      "cell_physical_kpc": 1.5149452055212793,
+      "settings": [
+        {
+          "gaussian_sigma_cells": 0,
+          "regions": {
+            "shared_zoom": {
+              "cells": 15116,
+              "gravity_mean_myr2_inverse": -6.918078482855287e-06,
+              "pressure_mean_myr2_inverse": 1.6007822790229608e-13,
+              "combined_mean_myr2_inverse": -6.918078322777059e-06,
+              "gravity_rms_myr2_inverse": 7.196240506503666e-06,
+              "pressure_rms_myr2_inverse": 1.6039728287243063e-12,
+              "combined_rms_myr2_inverse": 7.196240167819141e-06,
+              "pressure_projection_onto_gravity": -4.706411561697285e-08,
+              "gravity_pressure_cosine": -0.21115363623397487,
+              "compression_mean_myr_inverse": -2.589503794140901e-05,
+              "compression_mass_fraction_positive": 0.0
+            },
+            "dense_1pct": {
+              "cells": 152,
+              "gravity_mean_myr2_inverse": -5.015613595491637e-06,
+              "pressure_mean_myr2_inverse": -7.321526707541166e-14,
+              "combined_mean_myr2_inverse": -5.015613668706902e-06,
+              "gravity_rms_myr2_inverse": 5.016727511191059e-06,
+              "pressure_rms_myr2_inverse": 6.949670722002082e-13,
+              "combined_rms_myr2_inverse": 5.016727584251443e-06,
+              "pressure_projection_onto_gravity": 1.4563345648105696e-08,
+              "gravity_pressure_cosine": 0.10512776747326093,
+              "compression_mean_myr_inverse": -2.0130494133386195e-05,
+              "compression_mass_fraction_positive": 0.0
+            }
+          }
+        },
+        {
+          "gaussian_sigma_cells": 1,
+          "regions": {
+            "shared_zoom": {
+              "cells": 15116,
+              "gravity_mean_myr2_inverse": -6.903291514368341e-06,
+              "pressure_mean_myr2_inverse": 1.949713535015684e-13,
+              "combined_mean_myr2_inverse": -6.903291319396987e-06,
+              "gravity_rms_myr2_inverse": 7.158902417085041e-06,
+              "pressure_rms_myr2_inverse": 8.117892014131536e-13,
+              "combined_rms_myr2_inverse": 7.158902111438017e-06,
+              "pressure_projection_onto_gravity": -4.269468235878286e-08,
+              "gravity_pressure_cosine": -0.37651038496558176,
+              "compression_mean_myr_inverse": -2.5851742009549575e-05,
+              "compression_mass_fraction_positive": 0.0
+            },
+            "dense_1pct": {
+              "cells": 152,
+              "gravity_mean_myr2_inverse": -5.014391276738796e-06,
+              "pressure_mean_myr2_inverse": 9.50763143169651e-14,
+              "combined_mean_myr2_inverse": -5.014391181662481e-06,
+              "gravity_rms_myr2_inverse": 5.015306544728004e-06,
+              "pressure_rms_myr2_inverse": 1.0385377627783604e-13,
+              "combined_rms_myr2_inverse": 5.015306449963589e-06,
+              "pressure_projection_onto_gravity": -1.8895039452924476e-08,
+              "gravity_pressure_cosine": -0.9124792417526192,
+              "compression_mean_myr_inverse": -2.012701190823147e-05,
+              "compression_mass_fraction_positive": 0.0
+            }
+          }
+        },
+        {
+          "gaussian_sigma_cells": 2,
+          "regions": {
+            "shared_zoom": {
+              "cells": 15116,
+              "gravity_mean_myr2_inverse": -6.861908402078433e-06,
+              "pressure_mean_myr2_inverse": 2.0744375833002423e-13,
+              "combined_mean_myr2_inverse": -6.861908194634674e-06,
+              "gravity_rms_myr2_inverse": 7.0790481779495655e-06,
+              "pressure_rms_myr2_inverse": 4.579907291766536e-13,
+              "combined_rms_myr2_inverse": 7.079047906956424e-06,
+              "pressure_projection_onto_gravity": -3.8281015312036335e-08,
+              "gravity_pressure_cosine": -0.5917000813136641,
+              "compression_mean_myr_inverse": -2.5728139806036897e-05,
+              "compression_mass_fraction_positive": 0.0
+            },
+            "dense_1pct": {
+              "cells": 152,
+              "gravity_mean_myr2_inverse": -5.015494963689492e-06,
+              "pressure_mean_myr2_inverse": 1.3122724816843753e-13,
+              "combined_mean_myr2_inverse": -5.015494832462244e-06,
+              "gravity_rms_myr2_inverse": 5.016391914180184e-06,
+              "pressure_rms_myr2_inverse": 1.3247030076065246e-13,
+              "combined_rms_myr2_inverse": 5.016391782973634e-06,
+              "pressure_projection_onto_gravity": -2.6155562099859714e-08,
+              "gravity_pressure_cosine": -0.9904601218173282,
+              "compression_mean_myr_inverse": -2.0129308739921578e-05,
+              "compression_mass_fraction_positive": 0.0
+            }
+          }
+        }
+      ]
+    },
+    "newton": {
+      "header": {
+        "aexp": 0.01046884562391525,
+        "omega_m": 0.04930169880390167,
+        "omega_b": 0.0493017,
+        "h0": 67.36000061035156,
+        "box_mpc_h": 24.99999983590096,
+        "physical_box_kpc": 387.8259726134475,
+        "unit_source": "/gpfs/kjhan/RAR_QUMOND/runs/qumond_g434_sources_1765503/output_00001/info_00001.txt"
+      },
+      "cell_physical_kpc": 1.5149452055212793,
+      "settings": [
+        {
+          "gaussian_sigma_cells": 0,
+          "regions": {
+            "shared_zoom": {
+              "cells": 15116,
+              "gravity_mean_myr2_inverse": -1.223817181761918e-07,
+              "pressure_mean_myr2_inverse": 9.061369254841971e-14,
+              "combined_mean_myr2_inverse": -1.2238162756249927e-07,
+              "gravity_rms_myr2_inverse": 1.2240122742418144e-07,
+              "pressure_rms_myr2_inverse": 1.7917149190563993e-13,
+              "combined_rms_myr2_inverse": 1.224011367244533e-07,
+              "pressure_projection_onto_gravity": -7.410042166972994e-07,
+              "gravity_pressure_cosine": -0.5062179517822529,
+              "compression_mean_myr_inverse": -5.6390923885221025e-06,
+              "compression_mass_fraction_positive": 0.0
+            },
+            "dense_1pct": {
+              "cells": 152,
+              "gravity_mean_myr2_inverse": -1.177638897498675e-07,
+              "pressure_mean_myr2_inverse": 5.953533254988086e-14,
+              "combined_mean_myr2_inverse": -1.1776383021453494e-07,
+              "gravity_rms_myr2_inverse": 1.1776419106730599e-07,
+              "pressure_rms_myr2_inverse": 2.76071376824318e-13,
+              "combined_rms_myr2_inverse": 1.1776413169802418e-07,
+              "pressure_projection_onto_gravity": -5.041395853628596e-07,
+              "gravity_pressure_cosine": -0.2150515969391673,
+              "compression_mean_myr_inverse": -5.416753921619899e-06,
+              "compression_mass_fraction_positive": 0.0
+            }
+          }
+        },
+        {
+          "gaussian_sigma_cells": 1,
+          "regions": {
+            "shared_zoom": {
+              "cells": 15116,
+              "gravity_mean_myr2_inverse": -1.2236860249229342e-07,
+              "pressure_mean_myr2_inverse": 1.0506689867988838e-13,
+              "combined_mean_myr2_inverse": -1.2236849742539475e-07,
+              "gravity_rms_myr2_inverse": 1.223879613549849e-07,
+              "pressure_rms_myr2_inverse": 1.0874150535166472e-13,
+              "combined_rms_myr2_inverse": 1.2238785621878634e-07,
+              "pressure_projection_onto_gravity": -8.590403873830818e-07,
+              "gravity_pressure_cosine": -0.9668451930420359,
+              "compression_mean_myr_inverse": -5.638548459553746e-06,
+              "compression_mass_fraction_positive": 0.0
+            },
+            "dense_1pct": {
+              "cells": 152,
+              "gravity_mean_myr2_inverse": -1.1770997547983461e-07,
+              "pressure_mean_myr2_inverse": 9.072016523443066e-14,
+              "combined_mean_myr2_inverse": -1.1770988475966938e-07,
+              "gravity_rms_myr2_inverse": 1.1771021119863102e-07,
+              "pressure_rms_myr2_inverse": 9.384993727898917e-14,
+              "combined_rms_myr2_inverse": 1.1771012047580787e-07,
+              "pressure_projection_onto_gravity": -7.707302933204986e-07,
+              "gravity_pressure_cosine": -0.9666796615350479,
+              "compression_mean_myr_inverse": -5.418503469305125e-06,
+              "compression_mass_fraction_positive": 0.0
+            }
+          }
+        },
+        {
+          "gaussian_sigma_cells": 2,
+          "regions": {
+            "shared_zoom": {
+              "cells": 15116,
+              "gravity_mean_myr2_inverse": -1.2228665268351255e-07,
+              "pressure_mean_myr2_inverse": 1.1345690401749897e-13,
+              "combined_mean_myr2_inverse": -1.2228653922660853e-07,
+              "gravity_rms_myr2_inverse": 1.2230595210704892e-07,
+              "pressure_rms_myr2_inverse": 1.1417439288996687e-13,
+              "combined_rms_myr2_inverse": 1.2230583862419838e-07,
+              "pressure_projection_onto_gravity": -9.278604125561431e-07,
+              "gravity_pressure_cosine": -0.993943110251394,
+              "compression_mean_myr_inverse": -5.635177773316752e-06,
+              "compression_mass_fraction_positive": 0.0
+            },
+            "dense_1pct": {
+              "cells": 152,
+              "gravity_mean_myr2_inverse": -1.1758813774176586e-07,
+              "pressure_mean_myr2_inverse": 1.1546841252881044e-13,
+              "combined_mean_myr2_inverse": -1.1758802227335333e-07,
+              "gravity_rms_myr2_inverse": 1.175883528040386e-07,
+              "pressure_rms_myr2_inverse": 1.1599611660311946e-13,
+              "combined_rms_myr2_inverse": 1.1758823733666432e-07,
+              "pressure_projection_onto_gravity": -9.819626864862954e-07,
+              "gravity_pressure_cosine": -0.9954417285711685,
+              "compression_mean_myr_inverse": -5.418422279725351e-06,
+              "compression_mass_fraction_positive": 0.0
+            }
+          }
+        }
+      ]
+    }
+  }
+}
