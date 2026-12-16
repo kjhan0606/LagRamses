@@ -68,6 +68,27 @@ The calculation advances the prescribed QUMOND history at the
 previously tested finer step while the independent local
 Newtonian comparison runs.
 
+Grammar job 1765633 is scheduled after the verified completion of
+1765622. The runner reads the measured scale factor from the QUMOND
+step-72 checkpoint and matches the first output of the standard
+HLLC gas and CDM comparison to that scale factor. The CDM arm starts
+from the existing z = 99 gas and particle initial conditions and
+uses at most four coarse steps. The scheduled output is the measured
+QUMOND scale factor, expected near 0.01151. The second scheduled
+scale factor of 1.1 and both time outputs at 1e100 lie outside the
+early run. Periodic dumps and backups use counters of 1e9.
+The previously measured LCDM dump was 24.85 GB. The runner expects
+one dump, caps the output at 48 GiB, and requires 100 GiB free before
+execution. The effective namelist will be audited in the run
+directory once the QUMOND endpoint is available.
+
+Grammar job 1765635 depends on 1765633. It reads both checkpoints
+and the registered gas initial conditions, then measures the
+matched-epoch density power and gas energetics in the common
+mask. The result verifies differences between the prescribed
+histories at common redshift. The same-input Newtonian-baryon
+comparison at z = 94.52 tests the gravity switch separately.
+
 ## Readiness for a self-consistent galaxy evolution run
 
 Astra 6.3 reviewed Paper II revision 795d22c and the tracked validation
