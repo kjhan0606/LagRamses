@@ -1,0 +1,4 @@
+product,url,sha256,beam_arcsec
+broad_mom0,https://www.canfar.net/storage/vault/file/phangs/RELEASES/PHANGS-ALMA/by_galaxy/ngc4826/ngc4826_12m+7m+tp_co21_broad_mom0.fits,a69a80f502e6fc8491a51244b519358ccdb58579532cbef9686ba7c391771ae9,1.26009728560872
+strict_mom0,https://www.canfar.net/storage/vault/file/phangs/RELEASES/PHANGS-ALMA/by_galaxy/ngc4826/ngc4826_12m+7m+tp_co21_strict_mom0.fits,8e407c177e9c4aad8066836d1c1c9a9e346864d71748367240abb27c07224a13,1.26009728560872
+broad_emom0,https://www.canfar.net/storage/vault/file/phangs/RELEASES/PHANGS-ALMA/by_galaxy/ngc4826/ngc4826_12m+7m+tp_co21_broad_emom0.fits,1477d238ec1abb8353456ca9174324ca16b18cbf0cc1889410a69934de45e196,1.26009728560872
