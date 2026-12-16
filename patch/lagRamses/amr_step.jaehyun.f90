@@ -1797,7 +1797,7 @@ end subroutine check_load_imbalance
 subroutine bimond_rational_fields(ilevel,icount)
   use amr_commons, only: dp,active,xg,son,epot_tot,ncoarse,a0_mond
   use poisson_commons, only: bimond_fields_ready,bimond_rho_ordinary,bimond_rho_twin, &
-       bimond_phi_difference,bimond_f_difference,bimond_source_mean,rho,phi,f
+       bimond_phi_difference,bimond_f_difference,poisson_source_mean,rho,phi,f
 #include "amr_index.h"
   implicit none
   integer,intent(in)::ilevel,icount
@@ -1839,7 +1839,7 @@ subroutine bimond_rational_fields(ilevel,icount)
         enddo
      enddo
   enddo
-  call bimond_source_mean(ilevel)
+  call poisson_source_mean(ilevel)
   call make_virtual_fine_dp(phi(1),ilevel)
   old_energy=epot_tot
   call force_fine(ilevel,icount)

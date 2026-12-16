@@ -37,7 +37,9 @@ subroutine rho_fine(ilevel,icount)
   real(kind=8),dimension(2)::totals_in,totals_out
   logical::multigrid=.false.
   logical,save::mapdiag_checked=.false.,mapdiag_enabled=.false.
-  character(len=8)::mapdiag_env
+  logical,save::fdm_mean_valid=.false.
+  character(len=8)::mapdiag_env,fdm_clock_env
+  integer::fdm_clock_status
   real(kind=8),dimension(1:ndim+1)::multipole_in,multipole_out
 
   if(.not. poisson)return
@@ -236,12 +238,29 @@ subroutine rho_fine(ilevel,icount)
      multipole=multipole_out
   endif
 #endif
-  if(nboundary==0)then
-     rho_tot=multipole(1)/scale**ndim
-     if(debug)write(*,*)'rho_average=',rho_tot
-  else
+  if(nboundary/=0)then
      rho_tot=0d0
-  endif
+  else if(use_fdm)then
+     ! FDM is deposited directly into rho and is absent from the multipole.
+     ! The complete periodic base mesh defines the background for every level.
+     if(ilevel==levelmin)then
+        call poisson_source_mean(ilevel)
+        fdm_mean_valid=.true.
+     else if(.not.fdm_mean_valid)then
+        write(*,*) 'ERROR: FDM fine Poisson source requires an assembled base mean'
+        call clean_stop
+     end if
+     if(myid==1)then
+        call get_environment_variable('RAR_FDM_CLOCK',fdm_clock_env,status=fdm_clock_status)
+        if(fdm_clock_status==0.and.trim(fdm_clock_env)=='1')then
+           write(*,'(A,1X,3(I0,1X),ES25.16E3)') 'RAR_FDM_POISSON_BACKGROUND_V1', &
+                nstep_coarse,ilevel,icount,rho_tot
+        end if
+     end if
+  else
+     rho_tot=multipole(1)/scale**ndim
+  end if
+  if(nboundary==0.and.debug)write(*,*)'rho_average=',rho_tot
 
   !----------------------------------------------------
   ! Reset rho and phi in physical boundaries

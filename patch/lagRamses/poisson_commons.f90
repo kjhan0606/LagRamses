@@ -642,7 +642,7 @@ contains
   end function qumond_history_value
 
 
-  subroutine bimond_source_mean(ilevel)
+  subroutine poisson_source_mean(ilevel)
 #include "amr_index.h"
 #ifndef WITHOUTMPI
     include 'mpif.h'
@@ -663,8 +663,12 @@ contains
 #else
     global_sum=local_sum
 #endif
+    if(global_sum(2)<=0.0d0)then
+       write(*,*) 'ERROR: Poisson source mean requires active cells'
+       call clean_stop
+    end if
     rho_tot=global_sum(1)/global_sum(2)
-  end subroutine bimond_source_mean
+  end subroutine poisson_source_mean
 
   subroutine bimond_prepare_difference(ilevel)
 #include "amr_index.h"
@@ -681,7 +685,7 @@ contains
        enddo
     enddo
     call make_virtual_fine_dp(rho(1),ilevel)
-    call bimond_source_mean(ilevel)
+    call poisson_source_mean(ilevel)
   end subroutine bimond_prepare_difference
 
   subroutine bimond_prepare_ordinary(ilevel)
@@ -715,7 +719,7 @@ contains
        call clean_stop
     endif
     call make_virtual_fine_dp(rho(1),ilevel)
-    call bimond_source_mean(ilevel)
+    call poisson_source_mean(ilevel)
   end subroutine bimond_prepare_ordinary
 
   subroutine bimond_finish_fields(ilevel)
