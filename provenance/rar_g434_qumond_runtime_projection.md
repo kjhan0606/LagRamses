@@ -115,6 +115,20 @@ to files and no backups. New refinement, changing cell
 fractions, Poisson work, and further timestep reductions
 can change the file size or runtime.
 
+Grammar accepted job 1765639 after success of 1765622 and
+job 1765640 after success of 1765639. Their pinned script
+revision is `adb3e0b9` and available space at submission
+was 188,640,449,789,952 bytes. The respective effective
+namelists are written at
+`/gpfs/kjhan/RAR_QUMOND/runs/qumond_g434_sources_1765639/effective.nml`
+and
+`/gpfs/kjhan/RAR_QUMOND/runs/qumond_g434_sources_1765640/effective.nml`
+when each job launches. The audit code accepts the verified
+eight-step wide-timestep log when the substituted target lies
+in the final step and rejects the same log when the target is
+beyond the saved endpoint. The new aout path awaits the
+dependent runs themselves.
+
 ## Readiness for a self-consistent galaxy evolution run
 
 Astra 6.3 reviewed Paper II revision 795d22c and the tracked validation
