@@ -767,6 +767,49 @@
         "format_version": 5064,
         "cell_width": 5548
       },
+      "active_agb_snia_restart": {
+        "status": "AGB_SNIA_COMPACT_RESTART_PASS",
+        "grammar_job": 1762845,
+        "accounting": {
+          "state": "COMPLETED",
+          "exit_code": "0:0",
+          "elapsed": "00:07:14",
+          "mpi": 2,
+          "omp_per_rank": 4
+        },
+        "scope": "Resume the compact source-active checkpoint from job 1762672 through coarse step 7 with the same runtime and rank count. Compare the cumulative SSP mass return between the two output ages for every retained particle.",
+        "coarse_steps": [
+          6,
+          7
+        ],
+        "persistent_stars": 384,
+        "total_stars_after_restart": 448,
+        "relative_particle_mass_debit_residual": 2.498001805406602e-16,
+        "incremental_return_code_mass": {
+          "AGB": 3.810087522128167e-09,
+          "SNIa": 2.810961020414666e-11,
+          "SNII": 6.528244570431052e-09
+        },
+        "relative_photon_residual": 1.9784790329347372e-15,
+        "relative_radiation_energy_residual": 3.654549422399765e-16,
+        "checkpoint_sha256": "714032e11a351cba23536964627af8cc7f8f0c543859636f3ce7dc687228b2db",
+        "result": {
+          "path": "/gpfs/kjhan/LRD_JWST/.m5-official-agb-restart.nm8sh_ta/result.json",
+          "sha256": "f376c8d0251960f0d1297bfaeba76daf9055e863c31c0576c08a7d6d59ab7911"
+        },
+        "saved_state": {
+          "path": "/gpfs/kjhan/LRD_JWST/.m5-official-agb-restart.nm8sh_ta/saved-state.json",
+          "sha256": "95af0302b756c8fcb48f7e7dd04ae4dae3db107dffff3cad70c697552a0f60c0"
+        },
+        "inputs": {
+          "path": "/gpfs/kjhan/LRD_JWST/.m5-official-agb-restart.nm8sh_ta/launch.sha256",
+          "sha256": "efb7772fbf341ce70e28541f8eec2a7316d15df8059d3f5d239b655e6834de7b"
+        },
+        "run_log": {
+          "path": "/gpfs/kjhan/LRD_JWST/.m5-official-agb-restart.nm8sh_ta/evolution/run.log",
+          "sha256": "8c486c223f6d07cd78bb77d31582064573e05d229f171978bbd31e1c0a280b3f"
+        }
+      },
       "diagnostics": {
         "stars": 384,
         "agn_packets": 0,
