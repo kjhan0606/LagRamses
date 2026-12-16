@@ -205,9 +205,13 @@ def run(compensated=False):
                     edge_ratio = edge_wave/nfw_density(join)
                     maximum_ratio = max(edge_ratio,float(ratio.max()))
                     density_test = dict(maximum_wave_over_nfw_outside=maximum_ratio,
-                                        wave_over_nfw_at_join=float(edge_ratio), nonnegative_envelope=maximum_ratio <= 1)
+                                        wave_over_nfw_at_join=float(edge_ratio), nonnegative_envelope=bool(maximum_ratio <= 1))
                     if not density_test["nonnegative_envelope"]:
                         raise ValueError(f"No nonnegative compensated envelope for {anchor} and height {height}: {maximum_ratio}")
+                    outer_rings = q_r > join
+                    initial_dark = enclosed(r,reference_mass*equilibrated**2,q_r)+fixed_envelope
+                    np.testing.assert_allclose(initial_dark[outer_rings],mass_nfw(q_r[outer_rings]),
+                                               rtol=1e-9,atol=0)
                     if box == 18:
                         for rr, rho, background, potential in zip(
                                 np.r_[0.,r,box], np.r_[centre_density,wave_density,0.],
