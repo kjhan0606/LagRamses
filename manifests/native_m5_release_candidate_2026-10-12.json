@@ -787,6 +787,33 @@
         "max_normalized_first_moment": 0.0005354498917969526,
         "integrated_direct_dust_heat_erg": 1.022002926358433e+60
       },
+      "stellar_feedback_scope": {
+        "mode": "channel_resolved",
+        "gas_coupling": "Host-cell deposition of the tabulated source energy and returned mass carrying stellar bulk momentum. The bridge carries the bulk kinetic energy in the same gas energy update and partitions the dust internal-energy share from the source budget.",
+        "generic_yield_rows": 170200,
+        "generic_yield_rows_with_nonzero_rest_frame_vector_momentum": 0,
+        "snia_thermal_fraction": 1.0,
+        "snia_radial_momentum_per_event": 0.0,
+        "shell_momentum_scope": "Effective thermal input plus ejecta bulk momentum is the active prescription. Unresolved terminal radial momentum of swept-up gas is outside this validation. The AMR driver restricts the legacy spherical kinetic deposition call to legacy feedback."
+      },
+      "cosmological_feedback_resolution_context": {
+        "box_comoving_mpc": 12.5,
+        "historical_first_star_scale_factors": [
+          0.07582,
+          0.07599
+        ],
+        "historical_birth_level": 9,
+        "historical_birth_cell_width_physical_pc": [
+          1851.07421875,
+          1855.224609375
+        ],
+        "current_configured_maximum_level": 13,
+        "current_finest_possible_cell_width_at_historical_epoch_physical_pc": [
+          115.692138671875,
+          115.9515380859375
+        ],
+        "scope": "Resolution estimate at a historical birth bracket. The active trajectory can form stars at other epochs and refinement levels. Whether thermal injection recovers the desired radial remnant momentum at the target resolution is open."
+      },
       "reported_pass_status": "AGN_OFF_PRIMARY_AGB_EFFECTIVE_SSP_M5_DUST_CHIMES_PASS"
     },
     "native_agb_snia_timing": {
