@@ -17,22 +17,22 @@ assert obs["circular"]["cov_dex2"] == obs["rotation_fixed_cov"]["cov_dex2"]
 r = [data["field_radii_kpc"][i] for i in data["scored_indices"]]
 v,u = (obs[k]["speed_kms"] for k in ("circular","rotation_fixed_cov"))
 blue,red,ink = "#176393","#b44b15","#222a34"
-plt.rcParams.update({"font.size":11,"font.family":"STIXGeneral","mathtext.fontset":"stix",
+plt.rcParams.update({"font.size":10,"font.family":"STIXGeneral","mathtext.fontset":"stix",
                      "axes.labelcolor":ink,"text.color":ink,"xtick.direction":"in","ytick.direction":"in",
                      "axes.linewidth":.7,"pdf.fonttype":42})
-fig = plt.figure(figsize=(160/25.4,5.35))
-a = fig.add_axes([.16,.665,.81,.315])
+fig = plt.figure(figsize=(84/25.4,6.02))
+a = fig.add_axes([.278,.735,.692,.245])
 a.plot(r,[100*(x/y-1) for x,y in zip(v,u,strict=True)],color=ink,marker="o",ms=4.8)
 a.set(xlim=(2.1,6.1),ylim=(2.05,5.65),xlabel=r"$R$ (kpc)",ylabel=r"$100(V_c/V_{\rm rot}-1)$ (%)")
-a.xaxis.set_major_locator(MultipleLocator(.5))
+a.xaxis.set_major_locator(MultipleLocator(1))
 a.set_yticks([2.5,3.5,4.5,5.5])
-a.text(.035,.83,"DDO 154     Pressure correction",transform=a.transAxes)
+a.text(.045,.84,"Pressure correction",transform=a.transAxes)
 a.tick_params(top=True,right=True)
 a.grid(axis="y",lw=.4,alpha=.35)
 for j,(cov,title) in enumerate([("diagonal","Independent errors"),("exponential_1kpc","Correlated errors")]):
-    ax = fig.add_axes([.205+j*.382,.111,.382,.398])
+    ax = fig.add_axes([.278,.085+(1-j)*.265,.692,.265])
     ax.axvline(0,color="#585858",lw=.85,ls="--")
-    ax.text(.055,.89,title,transform=ax.transAxes)
+    ax.text(.045,.87,title,transform=ax.transAxes)
     groups = [(.2,"sparc_m_l_0p5"),(.2,"zhang_photometry"),(.65,"sparc_m_l_0p5"),(.65,"zhang_photometry")]
     for i,(h,anchor) in enumerate(groups):
         rows = [s for s in data["settings"] if s["height_kpc"]==h]
@@ -48,13 +48,13 @@ for j,(cov,title) in enumerate([("diagonal","Independent errors"),("exponential_
                 ax.plot(z,y,marker,color=c,ms=3.3,mew=0)
     ax.set(xlim=(-1.65,.44),ylim=(-1.22,4.35),xticks=[-1.5,-1,-.5,0])
     ax.set_yticks([3,2,1,0],["SPARC   0.20","Zhang   0.20","SPARC   0.65","Zhang   0.65"])
-    ax.tick_params(axis="y",labelleft=j==0,right=True)
-    ax.tick_params(axis="x",top=True)
+    ax.tick_params(axis="y",right=True)
+    ax.tick_params(axis="x",top=True,labelbottom=j==1)
     if not j:
-        ax.plot(-1.48,-.8,"o",ms=5,color=blue)
-        ax.text(-1.33,-.8,"Rotation",va="center")
+        ax.plot(-1.49,-.74,"o",ms=4.5,color=blue)
+        ax.text(-1.36,-.74,"Rotation",va="center")
+        ax.plot(-.52,-.74,"s",ms=4.5,color=red)
+        ax.text(-.39,-.74,"Circular",va="center")
     else:
-        ax.plot(-1.48,-.8,"s",ms=5,color=red)
-        ax.text(-1.33,-.8,"Circular speed",va="center")
-fig.text(.587,.017,r"$D_{\rm shape,NFW}-D_{\rm shape,Q}$",ha="center")
+        ax.set_xlabel(r"$D_{\rm shape,NFW}-D_{\rm shape,Q}$")
 fig.savefig(sys.argv[1]+".pdf",metadata={"CreationDate":None})
