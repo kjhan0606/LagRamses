@@ -155,7 +155,8 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
        & fdm_dual_soliton_profile_c, &
        & fdm_cost_mode,fdm_use_hjm,fdm_first_wave_level,fdm_hjm_C1,fdm_hjm_C2,fdm_refine_rho_min, &
        & fdm_nla,fdm_match_aout,fdm_hjm_qp,fdm_qp_c1max,fdm_cn_tol,fdm_refine_matched, &
-       & fdm_ghost2,fdm_ghost2_rev,fdm_hjm_cn_reflect_probe,fdm_fft_uniform_transfer_probe
+       & fdm_ghost2,fdm_ghost2_rev,fdm_hjm_cn_reflect_probe,fdm_fft_uniform_transfer_probe, &
+       & fdm_fft_covered_kick_probe
   namelist/pbh_params/pbh_table_file,pbh_fraction,pbh_boost, &
        & pbh_energy_sink,pbh_bkg_warn,pbh_check_provenance, &
        & pbh_mf_model,pbh_spin_model,pbh_hawking_model, &
@@ -1816,6 +1817,17 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
         call clean_stop
      end if
      if(myid==1)write(*,*)'RAR_FDM_FFT_UNIFORM_PROBE'
+  end if
+
+  if(fdm_fft_covered_kick_probe)then
+     if(.not.(use_fdm.and..not.fdm_use_hjm.and.hydro.and.poisson.and.use_fftw.and.ic_refmap_fixed &
+          .and..not.pic.and..not.static.and..not.star.and..not.sink.and..not.rt.and.ncpu==1 &
+          .and..not.fdm_fft_uniform_transfer_probe.and.nlevelmax==levelmin+1.and.nsubcycle(levelmin)==1 &
+          .and.fdm_kinetic==1.and.fdm_split_order==2))then
+        if(myid==1)write(*,*)'ERROR: FDM covered kick probe requires single-rank synchronous all-wave fixed AMR'
+        call clean_stop
+     end if
+     if(myid==1)write(*,*)'RAR_FDM_FFT_COVERED_KICK_PROBE'
   end if
 
   ! Initialize m_refine_eff from m_refine (FPR adjusts at runtime)

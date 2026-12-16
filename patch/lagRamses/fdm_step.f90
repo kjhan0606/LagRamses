@@ -2453,19 +2453,26 @@ subroutine fdm_kick(ilevel, dt_loc)
   integer,intent(in)::ilevel
   real(dp),intent(in)::dt_loc
 
-  integer::igrid,ind,i,icell
-  real(dp)::phase,cos_p,sin_p,re_old,im_old
+  integer::igrid,ind,i,icell,covered_count
+  logical::kick_covered
+  real(dp)::phase,cos_p,sin_p,re_old,im_old,phase2,norm_error
 
   if(hbar_code <= 0.0d0) return
 
-  ! Loop over all leaf cells at this level
+  ! The probe rotates the covered base representation used by the FFT.
+  ! The fine level keeps its own ordinary potential kick.
+  kick_covered=fdm_fft_covered_kick_probe.and.ilevel==levelmin
+  covered_count=0
+  phase2=0.0d0
+  norm_error=0.0d0
 !$omp parallel do collapse(2) &
-!$omp& private(igrid,icell,phase,cos_p,sin_p,re_old,im_old) schedule(static)
+!$omp& private(igrid,icell,phase,cos_p,sin_p,re_old,im_old) &
+!$omp& reduction(+:covered_count,phase2) reduction(max:norm_error) schedule(static)
   do ind=1,twotondim
      do i=1,active(ilevel)%ngrid
         igrid = active(ilevel)%igrid(i)
         icell = ICELL_OF(igrid,ind)
-        if(son(icell) == 0) then
+        if(son(icell)==0.or.kick_covered) then
            ! Schrödinger: i*hbar*dpsi/dt = m*Phi*psi
            ! => dpsi/dt = -i*(Phi/hbar)*psi
            ! => psi(t+dt) = psi(t) * exp(-i*Phi*dt/hbar)
@@ -2482,10 +2489,21 @@ subroutine fdm_kick(ilevel, dt_loc)
            ! psi_new = psi * exp(-i*phase) = (re+i*im)*(cos-i*sin)
            psi_re(icell) =  re_old*cos_p + im_old*sin_p
            psi_im(icell) = -re_old*sin_p + im_old*cos_p
+           if(kick_covered.and.son(icell)/=0)then
+              covered_count=covered_count+1
+              phase2=phase2+phase**2
+              norm_error=max(norm_error,abs((psi_re(icell)-re_old)*(psi_re(icell)+re_old) &
+                   +(psi_im(icell)-im_old)*(psi_im(icell)+im_old)))
+           end if
         end if
      end do
   end do
 !$omp end parallel do
+
+  if(kick_covered.and.covered_count>0)then
+     write(*,'(A,1X,3(I0,1X),3(ES25.16E3,1X))') 'RAR_FDM_COVERED_KICK_V1', &
+          nstep_coarse,ilevel,covered_count,dt_loc,sqrt(phase2/dble(covered_count)),norm_error
+  end if
 
 end subroutine fdm_kick
 !################################################################
