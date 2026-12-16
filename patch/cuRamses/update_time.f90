@@ -182,6 +182,13 @@ subroutine reset_timer
 end subroutine
 !=======================================================================
 subroutine update_time(ilevel)
+  implicit none
+  integer,intent(in)::ilevel
+
+  call update_time_with_fdm(ilevel,.false.,.false.)
+end subroutine update_time
+
+subroutine update_time_with_fdm(ilevel,advance_fdm,fdm_clock_log)
 #ifdef DUST_LIVE
   use dust_mass_runtime, only: dust_expansion_level
   use snrt_dust_live, only: snrt_dust_live_expand
@@ -194,7 +201,8 @@ subroutine update_time(ilevel)
 #ifndef WITHOUTMPI
   include 'mpif.h'
 #endif  
-  integer::ilevel
+  integer,intent(in)::ilevel
+  logical,intent(in)::advance_fdm,fdm_clock_log
 
   real(dp)::dt,econs,mcons
   real(kind=8)::ttend
@@ -329,6 +337,18 @@ subroutine update_time(ilevel)
   !------------------------
   ! Update time variables
   !------------------------
+  if(advance_fdm)then
+     ! The finest occupied level has selected the common interval after
+     ! every parent cap and after the stop check. Advance the parent first
+     ! to fill the fine ghosts before the fine wave credits its flux.
+     dtnew(levelmin:ilevel)=dt
+     do i=levelmin,ilevel
+        if(fdm_clock_log)then
+           write(*,'(A,1X,2(I0,1X),ES25.16E3)') 'RAR_FDM_COMMITTED_DT_V1', nstep_coarse,i,dtnew(i)
+        end if
+        call fdm_step(i)
+     end do
+  end if
   t=t+dt
   nstep=nstep+1
   if(cosmo)then
@@ -383,7 +403,7 @@ subroutine update_time(ilevel)
          & ' a=',1pe10.3,' mem=',0pF4.1,'% ',0pF4.1,'%')
 999 format(' Level ',I2,' has ',I10,' grids (',3(I8,','),')')
  
-end subroutine update_time
+end subroutine update_time_with_fdm
   
 subroutine clean_stop
   use amr_commons
