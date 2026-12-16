@@ -1,0 +1,11 @@
+# Group 480 two-step L12 startup regression
+
+The first submission 1763493 stopped before simulation because the archived inputs lacked the [L11 comparison deck](../g480_thermal_1763124/zoom/effective.nml). Grammar 1763511 at 65fb8c1c includes that file. The [audit](../../tools/g480_evolve12.py) checks the [L12 namelist](zoom/effective.nml), pressure-enabled binary and stellar table hashes, then replays the [Group 434 two-step HLLC log](../g434_hllc_1762380/README.md). The [summary](zoom/summary.json) refers to Group 434. The [pressure records](zoom/steps.csv) in this regression use artificial zero changes to test the join with the thermal calls. They do not describe the physical pressure corrections in either galaxy.
+
+The Group 480 run requires successful [composition staging](../g480_hot12_1763470/README.md) after the fixed-map reader. It must match the staging hashes, initial per-level leaves and all 110,480,476 initial particles. The run measures actual pressure changes. Its thermal ledger and pressure records come from the same evolution. They test internal accounting and cannot establish independent agreement with a second solution.
+
+Grammar 1763515 requests eight ranks on one node with 384 GiB for three hours. The L11 twelve-step peak was 5,174,732 KiB per rank. Scaling all ranks by the initial particle ratio gives roughly 143 GiB before allowing for extra refinement, allocation and communication buffers. The new deck allocates 64 million grids and 256 million particle slots in total. Peak physical memory remains to be measured.
+
+The runner checks /gpfs/kjhan/RAR_QUMOND/runs/g480_evolve12_1763515/zoom/effective.nml against both preparation and regression before integration. It requests noutput=1 at a=1.1 beyond the two z=99 startup steps, tout=1e100 and foutput=fbackup=1e9. Expected dump and backup size is zero with 256 MiB reserved for supporting files. Available storage was 190,281,815,162,880 bytes before submission. The same HLLC, cooling, metal and stellar channel settings as the L11 check apply. This pre-collapse test rejects star births and leaves sinks, AGN, dust and radiative transfer off. It cannot establish galaxy-scale feedback or force convergence.
+
+Verify with `sha256sum -c artifacts.sha256`.
