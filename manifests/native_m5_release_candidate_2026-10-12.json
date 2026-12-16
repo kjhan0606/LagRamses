@@ -1083,6 +1083,66 @@
           },
           "limit": "Ledger closure and successful restore are verified. Stored radiation fields differ, so this calculation does not qualify Hilbert continuation equivalence."
         },
+        "opt_in_m5_morton_hilbert_regression": {
+          "status": "bounded_hilbert_restart_agreement_after_morton_fix",
+          "job": 1763897,
+          "state": "COMPLETED",
+          "exit_code": "0:0",
+          "elapsed": "00:24:36",
+          "source_fix_commit": "49eaf0c",
+          "binary": {
+            "path": "/gpfs/kjhan/LRD_JWST/.ccsn-m5-morton-regression-xxgprm_l/ramses-balanced",
+            "sha256": "5245f99f2f958ffc077670e0d81607290e1f776d3f67387297c147fe2b37a959"
+          },
+          "link_object_inventory": {
+            "path": "/gpfs/kjhan/LRD_JWST/.ccsn-m5-morton-regression-xxgprm_l/resolved-link-inputs.sha256",
+            "sha256": "d34eb29de12ab8425489c288a17a5d8b42933bed314c0b44eac43e4a24038f69"
+          },
+          "scope": "2 MPI ranks, 4 OpenMP threads per rank. One post-checkpoint coarse step in the AGN-off stellar M5, live IR dust, CPU CHIMES and opt-in CCSN shell fixture. The Morton fix is relinked into the pinned CPU control application. The test isolates topology from subsequent source or angular-loop changes.",
+          "end_clock": {
+            "time": [
+              0.036013262050815356,
+              0.036013262050815356
+            ],
+            "nstep_coarse": [
+              3,
+              3
+            ]
+          },
+          "stars_compared": 360,
+          "leaf_field_max_abs_delta_over_global_max": {
+            "level_2": {
+              "primary_m5": 5.3187170470753567e-11,
+              "live_ir": 5.404851385740762e-11,
+              "ion_fractions": 4.684681692012791e-10
+            },
+            "level_3": {
+              "primary_m5": 0.0,
+              "live_ir": 0.0,
+              "ion_fractions": 0.0
+            }
+          },
+          "coarse_hydro_energy_relative_difference": 3.473261605710519e-09,
+          "max_chemical_carrier_difference_over_gas_density": 3.1953729766646935e-10,
+          "maximum_relative_gas_plus_stars_mass_residual": 2.220446049250313e-16,
+          "ccsn": {
+            "source_erg": 6.66563328e+57,
+            "radiated_erg": 6.66539841e+57,
+            "maximum_energy_residual": 1.60044012e-16
+          },
+          "result": {
+            "path": "/gpfs/kjhan/LRD_JWST/.ccsn-m5-morton-regression-xxgprm_l/comparison.json",
+            "sha256": "27aa19288cc78a8a5e5bf0b2a2713e109fc63c9268e0cb6132f564a34ea3fa22"
+          },
+          "conserved_field_scales": {
+            "path": "/gpfs/kjhan/LRD_JWST/.ccsn-m5-morton-regression-xxgprm_l/conserved-field-scales.json",
+            "sha256": "7601d476c3cd64dbca6662b464e41f678e783ed4a6650937bb44d42f6c026aa3"
+          },
+          "initial_checkpoint_control": {
+            "path": "/gpfs/kjhan/LRD_JWST/.ccsn-m5-morton-regression-xxgprm_l/pre-defrag-checkpoint-comparison.json",
+            "sha256": "8b57855671d887ae6bf9f7167e6779bcd4c0dfc21125294112a75e42e0742a9a"
+          }
+        },
         "opt_in_m5_duplicate_output_restart": {
           "status": "passed_duplicate_output_restart_regression",
           "negative_control_job": 1763773,
