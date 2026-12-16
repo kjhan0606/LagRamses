@@ -13,6 +13,7 @@ umask 077
 base=/gpfs/kjhan/RAR_QUMOND
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 revision=${1:?Pinned source revision}
+amplitude=${2:-0.0001}
 tool=provenance/tools/qumond_directional_wave
 cmp "$0" <(git -C "$repo" show "$revision:$tool.sbatch")
 build=$base/builds/qumond_g434_fft_1764118
@@ -29,12 +30,12 @@ cp "$build/ramses_final3d" ramses_final3d
 cmp ramses_final3d "$build/ramses_final3d"
 printf '%s\n' "$revision" > revision.txt
 printf '%s\n' "available_bytes=$free" "diagnostic_budget_bytes=2147483648" \
-    "run=initial solve at z49, no evolution" "noutput=1 aout=1.1 tout=1e100" \
+    "run=initial z49 publication, runner can take the first internal step" "amplitude=$amplitude" "noutput=1 aout=1.1 tout=1e100" \
     "nstepmax=0 foutput=1000000000 fbackup=1000000000 snapshots=0" > output_policy.txt
 git -C "$repo" archive "$revision" provenance/tools | tar -xf -
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 py=/home/kjhan/miniconda3/bin/python
-env -u LD_LIBRARY_PATH "$py" -sB "$tool.py" prepare "$out" --template "$tool.nml.in"
+env -u LD_LIBRARY_PATH "$py" -sB "$tool.py" prepare "$out" --template "$tool.nml.in" --amplitude "$amplitude"
 printf '%s\n' "$out"/[56]_*/effective.nml > effective_paths.txt
 sha256sum revision.txt output_policy.txt effective_paths.txt ramses_final3d job.sbatch \
     "$tool.py" "$tool.nml.in" ic*/ic_* [56]_*/effective.nml > inputs.sha256

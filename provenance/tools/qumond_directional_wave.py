@@ -17,14 +17,14 @@ CASES = {
 LEVELS = (5, 6)
 
 
-def prepare(root, template):
+def prepare(root, template, amplitude):
     for level in LEVELS:
         n = 2**level
         ic = root / f"ic{level}"
         ic.mkdir()
         phi = 2 * np.pi * (np.arange(n) + .5) / n
         # GRAFIC stores successive z planes with x contiguous within a row.
-        store(ic / "ic_deltab", np.broadcast_to(1e-4 * np.cos(phi), (n, n, n)), OMEGA)
+        store(ic / "ic_deltab", np.broadcast_to(amplitude * np.cos(phi), (n, n, n)), OMEGA)
         zero = np.zeros((n, n, n))
         for axis in "xyz":
             store(ic / f"ic_velb{axis}", zero, OMEGA)
@@ -95,8 +95,9 @@ if __name__ == "__main__":
     parser.add_argument("action", choices=("prepare", "analyze"))
     parser.add_argument("root", type=Path)
     parser.add_argument("--template", type=Path)
+    parser.add_argument("--amplitude", type=float, default=1e-4, choices=(1e-4, 1e-3))
     args = parser.parse_args()
     if args.action == "prepare":
-        prepare(args.root, args.template)
+        prepare(args.root, args.template, args.amplitude)
     else:
         analyze(args.root)
