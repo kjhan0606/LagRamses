@@ -25,9 +25,10 @@ test -s "$parent/COMPLETE"
 ) > checkpoint-verification.txt
 cp "$parent"/{checkpoint.sha256,summary.json} .
 printf '%s\n' "$parent/output_00001/data_00001.h5" > checkpoint-path.txt
+levelmin=$(sed -nE 's/^[[:space:]]*levelmin[[:space:]]*=[[:space:]]*([0-9]+)[[:space:]]*[,!]?.*$/\1/p' "$parent/effective.nml")
 export OPENBLAS_NUM_THREADS=1
 srun --ntasks=1 /usr/bin/python3 -B qumond_g434_refmask.py \
-    "$parent/output_00001/data_00001.h5" density-mask.csv
+    "$parent/output_00001/data_00001.h5" density-mask.csv --levelmin "$levelmin"
 sha256sum qumond_g434_refmask.py qumond_g434_refmask.sbatch revision.txt \
     checkpoint-verification.txt checkpoint.sha256 checkpoint-path.txt summary.json density-mask.csv \
     > artifacts.sha256

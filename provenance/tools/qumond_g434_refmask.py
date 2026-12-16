@@ -47,11 +47,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkpoint")
     parser.add_argument("output")
+    parser.add_argument("--levelmin", required=True, type=int)
     args = parser.parse_args()
     with h5py.File(args.checkpoint, "r") as checkpoint:
         levels = sorted(int(key.removeprefix("level_")) for key in checkpoint["amr"]
                         if key.startswith("level_"))
-        if len(levels) < 2 or levels != list(range(levels[0], levels[-1] + 1)):
+        levels = [level for level in levels if level >= args.levelmin]
+        if len(levels) < 2 or levels != list(range(args.levelmin, levels[-1] + 1)):
             raise ValueError("checkpoint must contain consecutive AMR levels")
         rows = [audit_level(checkpoint, level) for level in levels[:-1]]
     with open(args.output, "x", newline="") as output:
