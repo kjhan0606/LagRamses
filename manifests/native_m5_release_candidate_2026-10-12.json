@@ -826,6 +826,38 @@
     "report": "/gpfs/kjhan/LRD_JWST/.camb128-dark-fast-matched.JN46Mzuh/measurement.json",
     "report_sha256": "5450ef4d6bd027c1819bc53d6a5350fcfc7da282c001308e5a8a2e78d3bf2cdc"
   },
+  "chimes_mode4_cosmological_restart_validation": {
+    "status": "MODE4_CHECKPOINT_CONTINUATION_PASS",
+    "job": 1762048,
+    "coarse_step_begin": 89,
+    "coarse_step_end": 90,
+    "mode_transition": [
+      1,
+      4
+    ],
+    "scope": "Restored the mode-1 CAMB 128-cubed HDF5 state at fixed rank count, MPI4/OpenMP8, and evolved one source-free step. This does not establish passage through the failed step-138 receiver or qualify cosmological first light.",
+    "source_compatibility_commit": "cccf57e",
+    "baseline_diagnostics_match_at_printed_precision": true,
+    "gas_heat_erg": 5.5390965264641e+52,
+    "run_log": "/gpfs/kjhan/LRD_JWST/.chimes-mode4-restart.Z0VrizBc/run.log",
+    "run_log_sha256": "a1624d09640d685c24832c8fddb8950d8c1ed7b310085856aa06fa3008249e5f",
+    "effective_namelist_sha256": "ef35a59f822888633562cb7119e39a4f5b0e14492f69b82b0b6304fb723275a2",
+    "output_dumps": 0
+  },
+  "snrt_compact_hdf5_exact_state_and_guard_validation": {
+    "status": "exact_state_and_rejection_checks_pass",
+    "job": 1762295,
+    "scope": "Source-active M5 primary and live IR checkpoints, compared against the padded writer on all checkpoint cells. Includes a bad-header version and a corrupted final-cell record. Continuation equivalence and changed MPI rank-count continuation are separate checks.",
+    "cells_compared": 136,
+    "checkpoint_fields_per_cell_padded_compact": [
+      12324,
+      5548
+    ],
+    "exact_state_report": "/gpfs/kjhan/LRD_JWST/.m5-compact-hdf5-guards.vtzaANXd/exact-state.json",
+    "exact_state_report_sha256": "55f94c3e76cd49b3f862a7076242453118db2139b86d6e10ab50876023dc3977",
+    "guard_log": "/gpfs/kjhan/LRD_JWST/.m5-compact-hdf5-guards.vtzaANXd/slurm-1762295.out",
+    "guard_log_sha256": "5c83fa2a50b85f1657aa44ba55d151c43b8b4afd0874add439fa988727bcead3"
+  },
   "not_new_requirements": [
     "unselected P4 snapshot ingestion payload",
     "unselected production thermal atlas",
