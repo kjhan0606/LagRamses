@@ -27,6 +27,7 @@ case "$continuation" in
     matched_full) timestep=0.085; steps=1 ;;
     matched_half) timestep=0.0425; steps=2 ;;
     adaptive_segment) timestep=0.085; steps=4 ;;
+    adaptive_probe) timestep=0.17; steps=1; paired_control=${10:?Pass the two-step control job} ;;
     adaptive_resume)
         timestep=0.085
         steps=${10:-4}
@@ -37,7 +38,7 @@ esac
 case "$continuation" in
     matched_*) test "$phase" = resume ;;
     profile) test "$phase" = resume; test -n "$fft_build" ;;
-    adaptive_segment|adaptive_resume) test "$phase" = adaptive; test -n "$fft_build" ;;
+    adaptive_segment|adaptive_resume|adaptive_probe) test "$phase" = adaptive; test -n "$fft_build" ;;
 esac
 if [[ -n "$fft_build" ]]; then
     [[ "$phase:$continuation" == resume:standard || "$phase:$continuation" == resume:profile || "$phase:$continuation" == adaptive:adaptive_* ]]
@@ -89,7 +90,7 @@ esac
 budget=268435456
 if [[ "$phase" == checkpoint ]]; then budget=25769803776; fi
 if [[ "$phase" == adaptive ]]; then budget=1073741824; fi
-if [[ "$continuation" == adaptive_* ]]; then budget=25769803776; fi
+if [[ "$continuation" == adaptive_segment || "$continuation" == adaptive_resume ]]; then budget=25769803776; fi
 test "$free" -gt "$budget"
 stage=$base/runs/qumond_g434_sources_$mode
 if [[ "$phase" == compare ]]; then
@@ -143,7 +144,7 @@ if [[ "$phase" == resume ]]; then
     sha256sum "$prior/artifacts.sha256" "$prior/checkpoint.sha256" >> parents.sha256
     max_step=$((1+steps))
 fi
-if [[ "$continuation" == adaptive_resume ]]; then
+if [[ "$continuation" == adaptive_resume || "$continuation" == adaptive_probe ]]; then
     [[ "$checkpoint_job" =~ ^[1-9][0-9]*$ ]]
     prior=$base/runs/qumond_g434_sources_$checkpoint_job
     (cd "$prior"
@@ -159,7 +160,7 @@ if [[ "$continuation" == adaptive_resume ]]; then
     completed=$("$python" -B -c 'import json,sys; r=json.load(open(sys.argv[1])); print(r.get("final_coarse_step",r["completed_steps"]))' "$prior/summary.json")
     [[ "$completed" =~ ^[1-9][0-9]*$ ]]
     max_step=$((completed+steps))
-    period=$max_step
+    if [[ "$continuation" == adaptive_resume ]]; then period=$max_step; fi
     sha256sum "$prior/artifacts.sha256" "$prior/checkpoint.sha256" >> parents.sha256
 fi
 sed -e "s/^ nstepmax=1$/ nstepmax=$max_step/" -e "s/^ foutput=1000000000$/ foutput=$period/" \
@@ -259,7 +260,7 @@ fi
 if [[ "$phase" == adaptive ]]; then
     printf 'Initial L8 through L12 level tracer plus gas mass cuts. L13 allowed.\n' >> output_policy.txt
 fi
-if [[ "$phase" == checkpoint || "$continuation" == adaptive_* ]]; then
+if [[ "$phase" == checkpoint || "$continuation" == adaptive_segment || "$continuation" == adaptive_resume ]]; then
     printf 'Write one HDF5 checkpoint after %s steps. Reference size 15.43 GB. Expected <=24 GiB.\n' "$steps" >> output_policy.txt
 else
     printf 'No new snapshots.\n' >> output_policy.txt
@@ -300,11 +301,15 @@ awk '{count[$2]++} END {for (host in count) if (count[host] != expected) exit 1}
     expected="$ranks_per_node" placement.txt
 test -z "$(find . -maxdepth 1 -type d -name 'backup_*' -print -quit)"
 if [[ -n "$prior_output" ]]; then
-    test "$(find . -maxdepth 1 -type d -name 'output_*' -printf '%f\n' | sort)" = \
-        "$(printf '%s\n' "output_$prior_output" "output_$new_output")"
     test -L "output_$prior_output/data_$prior_output.h5"
-    test -f "output_$new_output/COMPLETE"
-    test -s "output_$new_output/data_$new_output.h5"
+    if [[ "$continuation" == adaptive_probe ]]; then
+        test "$(find . -maxdepth 1 -type d -name 'output_*' -printf '%f\n')" = "output_$prior_output"
+    else
+        test "$(find . -maxdepth 1 -type d -name 'output_*' -printf '%f\n' | sort)" = \
+            "$(printf '%s\n' "output_$prior_output" "output_$new_output")"
+        test -f "output_$new_output/COMPLETE"
+        test -s "output_$new_output/data_$new_output.h5"
+    fi
 elif [[ "$phase" == compare || "$phase:$continuation" == adaptive:standard ]]; then
     test -z "$(find . -maxdepth 1 -type d -name 'output_*' -print -quit)"
 else
@@ -326,10 +331,23 @@ if [[ "$phase" == resume ]]; then
 elif [[ "$phase" == adaptive ]]; then
     reference=()
     if [[ -n "$prior_output" ]]; then reference=(--resume-from "$prior/summary.json"); fi
+    if [[ "$continuation" == adaptive_probe ]]; then reference+=(--timestep "$timestep"); fi
     "$python" -B provenance/tools/qumond_g434_sources.py audit rank_0.log --adaptive \
         --expected-steps "$steps" "${reference[@]}" > summary.json
 else
     "$python" -B provenance/tools/qumond_g434_sources.py audit rank_0.log > summary.json
+fi
+if [[ "$continuation" == adaptive_probe ]]; then
+    [[ "$paired_control" =~ ^[1-9][0-9]*$ ]]
+    control=$base/runs/qumond_g434_sources_$paired_control
+    (cd "$control"; grep -Fxq G434_QUMOND_ADAPTIVE_CHECKPOINT_VERIFIED COMPLETE
+     sha256sum --strict --status -c artifacts.sha256 inputs.sha256 parents.sha256
+     grep -Fq "  $prior/checkpoint.sha256" parents.sha256)
+    cmp ramses_final3d "$control/ramses_final3d"
+    diff -u <(sed -E '/^[[:space:]]*(nstepmax|foutput)=/d' "$control/effective.nml") \
+        <(sed -E '/^[[:space:]]*(nstepmax|foutput)=/d' effective.nml)
+    "$python" -B provenance/tools/qumond_g434_sources.py compare-adaptive-probe \
+        summary.json "$control/rank_0.log" "$prior/summary.json" > comparison.json
 fi
 if [[ "$continuation" == profile ]]; then
     mpi_control=$base/runs/qumond_g434_sources_1763876
@@ -339,6 +357,7 @@ fi
 sha256sum --status -c inputs.sha256 parents.sha256
 sha256sum inputs.sha256 summary.json launcher.log timing.txt placement.txt rank_*.log > artifacts.sha256
 if [[ "$continuation" == profile ]]; then sha256sum profile.json >> artifacts.sha256; fi
+if [[ "$continuation" == adaptive_probe ]]; then sha256sum comparison.json >> artifacts.sha256; fi
 case "$phase" in
     checkpoint)
         sha256sum output_00001/{COMPLETE,data_00001.h5} > checkpoint.sha256
@@ -347,10 +366,12 @@ case "$phase" in
     resume) echo G434_QUMOND_CHECKPOINT_RESUME_VERIFIED > COMPLETE ;;
     compare) echo G434_QUMOND_COUPLED_FIRST_STEP_VERIFIED > COMPLETE ;;
     adaptive)
-        if [[ "$continuation" == adaptive_* ]]; then
+        if [[ "$continuation" == adaptive_segment || "$continuation" == adaptive_resume ]]; then
             sha256sum "output_$new_output"/{COMPLETE,"data_$new_output.h5"} > checkpoint.sha256
             sha256sum checkpoint.sha256 >> artifacts.sha256
             echo G434_QUMOND_ADAPTIVE_CHECKPOINT_VERIFIED > COMPLETE
+        elif [[ "$continuation" == adaptive_probe ]]; then
+            echo G434_QUMOND_ADAPTIVE_TIMESTEP_VERIFIED > COMPLETE
         else
             echo G434_QUMOND_ADAPTIVE_FIRST_STEP_VERIFIED > COMPLETE
         fi ;;

@@ -190,6 +190,10 @@ def compare_timesteps(full_path, half_path):
     half = json.loads(half_path.read_text())
     np.testing.assert_allclose(full["timesteps"], [0.085], rtol=0., atol=1e-12)
     np.testing.assert_allclose(half["timesteps"], [0.0425, 0.0425], rtol=0., atol=1e-12)
+    compare_endpoints(full, half)
+
+
+def compare_endpoints(full, half):
     for key in ("initial_time", "final_time", "initial_scale_factor", "final_scale_factor"):
         np.testing.assert_allclose(full[key], half[key], rtol=0., atol=1e-11)
     for key in ("leaves", "stars", "sinks"):
@@ -211,6 +215,35 @@ def compare_timesteps(full_path, half_path):
             force_difference/force_evolution if force_evolution>0. else None),
     ),indent=2,allow_nan=False))
 
+
+
+def compare_adaptive_probe(full_path, control_path, parent_path):
+    full = json.loads(full_path.read_text())
+    parent = json.loads(parent_path.read_text())
+    log = control_path.read_text()
+    steps = records(log, "RAR_QUMOND_EVOLVE_END_V1", 5)
+    fields = records(log, "RAR_QUMOND_PUBLICATION_V1", 10)
+    start = full["final_coarse_step"] - 1
+    control_steps = steps[np.isin(steps[:, 0], (start, start + 1))]
+    np.testing.assert_array_equal(control_steps[:, 0], [start, start + 1])
+    np.testing.assert_allclose(control_steps[:, 3], [0.085, 0.085], rtol=0., atol=1e-12)
+    np.testing.assert_allclose(full["timesteps"], [0.17], rtol=0., atol=1e-12)
+    inventory = re.sub(r"RAR_GLOBAL_INVENTORY_V1\s*", "RAR_GLOBAL_INVENTORY_V1", log)
+    gas = records(inventory, "RAR_GLOBAL_INVENTORY_V1after_native_birth", 33)
+    final, = gas[gas[:, 0] == start + 1]
+    birth = re.sub(r"RAR_NATIVE_SINK_INVENTORY_V1\s*", "RAR_NATIVE_SINK_INVENTORY_V1", log)
+    sink = records(birth, "RAR_NATIVE_SINK_INVENTORY_V1after_creation", 13)
+    sink_final, = sink[sink[:, 0] == start + 1]
+    used = fields[np.isin(fields[:, 0], (start, start + 1))]
+    np.testing.assert_allclose(used[[0, -1], 1], control_steps[[0, -1], [1, 2]], rtol=0., atol=1e-11)
+    if full["final_leaves"] != int(used[-1, 2]) or full["regrids"] or np.any(used[:, 2] != used[0, 2]):
+        raise ValueError("Unmatched adaptive meshes across the timestep comparison")
+    half = dict(initial_time=control_steps[0, 1], final_time=control_steps[-1, 2],
+                initial_scale_factor=parent["final_scale_factor"], final_scale_factor=final[1],
+                leaves=int(used[0, 2]), stars=int(final[24]),
+                sinks=int(sink_final[2]), rms_force=used[:, -1], gas_mass=final[3],
+                final_gas_energy=final[7], final_gas_momentum=final[4:7])
+    compare_endpoints(full, half)
 
 
 def summarize_profile(directory, reference_path):
@@ -264,6 +297,10 @@ if __name__=="__main__":
     compare_parser=mode.add_parser("compare-timesteps")
     compare_parser.add_argument("full",type=Path)
     compare_parser.add_argument("half",type=Path)
+    probe_parser = mode.add_parser("compare-adaptive-probe")
+    probe_parser.add_argument("full", type=Path)
+    probe_parser.add_argument("control", type=Path)
+    probe_parser.add_argument("parent", type=Path)
     profile_parser = mode.add_parser("summarize-profile")
     profile_parser.add_argument("directory", type=Path)
     profile_parser.add_argument("reference", type=Path)
@@ -272,6 +309,8 @@ if __name__=="__main__":
         stage(args.qumond,args.lcdm,args.gas_deck,args.output)
     elif args.mode=="compare-timesteps":
         compare_timesteps(args.full,args.half)
+    elif args.mode=="compare-adaptive-probe":
+        compare_adaptive_probe(args.full,args.control,args.parent)
     elif args.mode=="summarize-profile":
         summarize_profile(args.directory, args.reference)
     else:
