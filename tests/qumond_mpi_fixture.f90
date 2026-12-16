@@ -72,7 +72,9 @@ program composite_mpi_fixture
   resn=0d0;resq=0d0
   if(solve_case==1)then
      mean_source=composite_global_sum(exchange,sum(mesh%volume*gas(1,:)))
-     rhs=params(1)*(gas(1,:)-mean_source);pn=0d0;pq=0d0
+     rhs=params(1)*(gas(1,:)-mean_source)
+     rhs=rhs-composite_global_sum(exchange,sum(mesh%volume*rhs))
+     pn=0d0;pq=0d0
      call solve(pn,resn)
      if(nrank==1)then
         call composite_phantom(mesh,pn,params(2),params(1),params(3:5),ph,status)
@@ -117,10 +119,15 @@ contains
   subroutine solve(x,residual)
     real(dp),intent(inout)::x(:)
     real(dp),intent(out)::residual
+    integer::maxiter,restart
+    maxiter=2000;restart=40
+    if(trim(tag)=="gas64")then
+       maxiter=4000;restart=80
+    endif
     if(nrank==1)then
-       call composite_solve(mesh,rhs,x,1d-10,2000,40,iterations,residual,status)
+       call composite_solve(mesh,rhs,x,1d-10,maxiter,restart,iterations,residual,status)
     else
-       call composite_solve(mesh,rhs,x,1d-10,2000,40,iterations,residual,status,exchange=exchange)
+       call composite_solve(mesh,rhs,x,1d-10,maxiter,restart,iterations,residual,status,exchange=exchange)
     endif
     call check("GMRES",status)
     if(rank==0)write(*,*)'True residual and iterations',residual,iterations
