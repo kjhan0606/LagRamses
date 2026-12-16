@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/gpfs/kjhan/RAR_QUMOND/analysis/qumond_mpi_solve_1762597/provenance/tools/qumond_mpi.py", line 177, in <module>
+    compare(full=True)
+    ~~~~~~~^^^^^^^^^^^
+  File "/gpfs/kjhan/RAR_QUMOND/analysis/qumond_mpi_solve_1762597/provenance/tools/qumond_mpi.py", line 142, in compare
+    assert discrepancy<2.e-7,(rms,expected,discrepancy)
+           ^^^^^^^^^^^^^^^^^
+AssertionError: (np.float64(4.4955850889133245e-07), 4.09188038832035e-06, np.float64(0.8901340053403005))
+srun: error: grammar010: task 0: Exited with exit code 1

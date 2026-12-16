@@ -1,0 +1,3 @@
+QUMOND acceleration RMS, replay and native 4.091880388230565e-06 4.09188038832035e-06 relative difference 2.1942114791784206e-11
+gas64 1 frozen max relative 0.0 solved 0.0 maximum integrated defect 9.858795772831574e-17
+gas64 4 frozen max relative 0.0 solved 6.035239684032025e-14 maximum integrated defect 9.858795772831574e-17

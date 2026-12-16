@@ -1,0 +1,1 @@
+Frozen initialized AMR gas hierarchy. One dummy output at a=1.1 beyond startup, tout=1e100 and both periodic intervals 1e9. No time integration, snapshots or backups. Temporary budget 512 MiB. Available bytes 188817734631424. Effective inputs /gpfs/kjhan/RAR_QUMOND/analysis/qumond_native_partition_1762668/ranks_{1,3,4}/run/effective.nml.
