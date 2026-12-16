@@ -1150,6 +1150,28 @@ A comparison of wave-only and HJM–wave evolution at common
 resolution would help separate solver representation from
 errors shared by both discretizations.
 
+Grammar 1766056 adds synchronous all-wave controls for the
+base 64 and 128 cases and a synchronous HJM–wave control for
+base 64. The latter holds the representation fixed while
+changing the fine-level schedule relative to the existing
+subcycled case. Synchronous HJM and all-wave then share the
+schedule. The coarse HJM configuration disables quantum
+pressure as in the original spatial test. A contrast between
+synchronous HJM and all-wave therefore includes the coarse
+quantum-pressure approximation and the way the coarse
+state is represented, in addition to changes at the interface.
+
+The job reuses the same IC files and short parent timestep cap.
+Each of the three new branches writes an initial and a final
+snapshot with scheduled scale factors 0.009899999778717757 and
+0.0101. The first threshold writes the state at approximately
+0.01. The expected payload is 1.35 GB with no backups.
+Available space at startup was 187581606133760 bytes.
+The effective inputs are under
+`/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_wave_1766056` in
+`wave64/effective.nml`, `wave128/effective.nml` and
+`hjm_sync64/effective.nml`.
+
 ### Matched baryonic accelerations for FDM and QUMOND
 
 [rar_zoom_fdm_bends.py](tools/rar_zoom_fdm_bends.py) uses one FDM
