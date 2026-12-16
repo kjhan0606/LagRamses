@@ -385,8 +385,14 @@ subroutine read_hydro_params(nml_ok)
   end if
   if(ccsn_remnant_feedback.and.(.not.hydro.or..not.metal.or..not.pic.or.ndim/=3.or. &
        nboundary/=0.or.delayed_cooling.or..not.user_source_model_requested()))then
-     if(myid==1)write(*,*)'ERROR: CCSN shell feedback needs periodic 3D metal hydro and a selected CCSN source without delayed cooling'
-     call clean_stop
+     if(myid==1)then
+        write(*,'(A)') 'ERROR: CCSN shell feedback needs periodic 3D metal hydro and a selected CCSN source without delayed cooling'
+        flush(6)
+     endif
+#ifndef WITHOUTMPI
+     call MPI_FINALIZE(dum)
+#endif
+     stop 2
   endif
 #endif
 #ifdef grackle

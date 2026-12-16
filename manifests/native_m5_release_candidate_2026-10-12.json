@@ -834,6 +834,26 @@
               "sha256": "860d4db8a9417319f8dbdcb438fe94be01bba9a46e0ec7d58c6720d1ba8fd70d"
             }
           },
+          "invalid_configuration_exit_status": {
+            "grammar_job": 1763622,
+            "invalid_delayed_cooling_exit_code": 2,
+            "valid_mixed_v5_shell_counts": [
+              120,
+              240
+            ],
+            "invalid_exit_status": {
+              "path": "/gpfs/kjhan/LRD_JWST/.ccsn-invalid-exit-code-tt1jvhpw/delayed/exit-status.txt",
+              "sha256": "3a047ffacb54635618a112caaec716fa6f907a74c752b6f977006b6d015c0329"
+            },
+            "valid_result": {
+              "path": "/gpfs/kjhan/LRD_JWST/.ccsn-invalid-exit-code-tt1jvhpw/evolution/result.json",
+              "sha256": "b4220d787167d080e12f7755e91c74e8d24a37e1e8d0dd4f87d26afee2100f8d"
+            },
+            "launch_inventory": {
+              "path": "/gpfs/kjhan/LRD_JWST/.ccsn-invalid-exit-code-tt1jvhpw/launch.sha256",
+              "sha256": "1817d503c0520977d82c9b1979b7520713ec39e5fb4a2caf282eca8b4832933a"
+            }
+          },
           "invalid_inputs_rejected_before_evolution": {
             "grammar_job": 1763604,
             "v4_preflight_status": 172,
