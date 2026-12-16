@@ -5,12 +5,15 @@ import csv
 import json
 
 import numpy as np
-from scipy.special import roots_legendre
+from scipy.special import ndtri, roots_legendre
 
 from rar_isoquad import Sphere, input_disc, points, write
 from rar_vwindow import limit
 
 WIDTH = 0.5
+CORRELATIONS = (-1., 0., .5, .9)
+POWER = .8
+ALPHA = .05
 SCALES = ((np.inf, np.inf), *product((1., 2., 4.), (.15, .30, .60, 1.20)))
 DISC_MODELS = list(product((.8, .9, 1., 1.1, 1.2), (.1, .2, .4, .8), (.5, .6, .7)))
 BARYON_MODELS = np.array([model[2] != .6 for model in DISC_MODELS])
@@ -30,7 +33,7 @@ def aperture(r_center, z_center, order):
     return radius, height, tracer
 
 
-def metric(total, bar, pairs, family):
+def metric(total, bar, pairs, family, noise_budget=None):
     qp, qq = pairs
     tp, tq = total[:, 0, qp], total[:, 1, qq]
     bp, bq = bar[BARYON_MODELS, 0, qp], bar[BARYON_MODELS, 1, qq]
@@ -38,6 +41,21 @@ def metric(total, bar, pairs, family):
     signed = yp-yq
     if min(yp.min(), yq.min(), total.min()) <= 0.:
         raise ValueError("Nonpositive vertical force or excess")
+    if noise_budget is not None:
+        # The halo null has a nonpositive mean contrast. For Gaussian
+        # errors, power Phi(d / sigma_d - z_(1-alpha)) is attained at the
+        # positive predicted contrast d under each disc combination.
+        requirement = ndtri(1.-ALPHA)+ndtri(POWER)
+        for rho in CORRELATIONS:
+            noise = np.sqrt((tp-tq)**2+2.*(1.-rho)*tp*tq)
+            tolerance = signed/(requirement*noise[:, None])
+            p, b = np.unravel_index(np.argmin(tolerance), tolerance.shape)
+            noise_budget.append(dict(family=family, outer_weight=qp, inner_weight=qq,
+                                     correlation=rho, fractional_sd=float(tolerance[p,b]),
+                                     total_outer=float(tp[p]), total_inner=float(tq[p]),
+                                     margin=float(signed[p,b]),
+                                     qumond_disc_index=int(p),
+                                     baryon_disc_index=int(np.flatnonzero(BARYON_MODELS)[b])))
     return dict(family=family, outer_weight=qp, inner_weight=qq, comparisons=len(yp)*len(yq[0]),
                 signed_min=float(signed.min()),
                 least_fraction=float(np.min(signed/yp)),
@@ -60,7 +78,7 @@ def main():
         prior = {int(row["setting"]): row for row in csv.DictReader(stream)
                  if row["tag"]=="0.6" and row["width"]=="0.5" and row["order"]=="32"
                  and row["stars"]=="True"}
-    rows = []
+    rows, power_rows = [], []
     for setting, lmax, nmu in ((3, 256, 384), (2, 512, 768)):
         solver = Sphere(lmax, nmu, 1024)
         orders = (16, 32)
@@ -81,7 +99,12 @@ def main():
             families += [(pair,"same_tracer") for pair in zip(range(1,len(SCALES)),range(1,len(SCALES)))]
             families += [(pair,"independent_tracers") for pair in product(range(1,len(SCALES)),repeat=2)]
             for pair,family in families:
-                row = metric(total[order],bar[order],pair,family)
+                noise_budget = []
+                row = metric(total[order],bar[order],pair,family,noise_budget)
+                np.testing.assert_allclose(
+                    noise_budget[0]["fractional_sd"]*(ndtri(1.-ALPHA)+ndtri(POWER)),
+                    row["fractional_force_shift"], rtol=1e-12, atol=0.)
+                power_rows.extend(dict(setting=setting,order=order,**item) for item in noise_budget)
                 if family=="uniform" and order==32:
                     ref = prior[setting]
                     np.testing.assert_allclose(row["least_fraction"],float(ref["fraction"]),
@@ -91,6 +114,14 @@ def main():
                 rows.append(dict(setting=setting,order=order,**row))
         print("Finished angular setting",setting,flush=True)
     write("bounds",rows)
+    budget = []
+    for setting, order, rho in product((2,3),(16,32),CORRELATIONS):
+        for family in ("uniform","same_tracer","independent_tracers"):
+            subset = [r for r in power_rows if (r["setting"],r["order"],r["correlation"],r["family"])
+                      == (setting,order,rho,family)]
+            assert subset
+            budget.append(min(subset,key=lambda r:r["fractional_sd"]))
+    write("power",budget)
     summary = {"annulus_centres_kpc": list(zip(r.tolist(),z.tolist())),
                "full_width_kpc":WIDTH, "uniform_q_floor":float(uniform_floor),
                "arbitrary_support_q_floor":float(support_floor),

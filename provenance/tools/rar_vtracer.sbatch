@@ -38,5 +38,5 @@ unset LD_LIBRARY_PATH PYTHONPATH PYTHONOPTIMIZE
 export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4
 /home/kjhan/miniconda3/bin/python -EsB rar_vtracer.py > report.txt
 sha256sum --status -c inputs.sha256
-sha256sum inputs.sha256 bounds.csv summary.json report.txt > artifacts.sha256
+sha256sum inputs.sha256 bounds.csv power.csv summary.json report.txt > artifacts.sha256
 echo RAR_VERTICAL_TRACER_WEIGHTING_CHECKED > COMPLETE
