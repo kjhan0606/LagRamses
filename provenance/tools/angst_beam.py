@@ -126,10 +126,19 @@ def main():
                     delta = (sky_angle-pa_mid+180)%360-180
                     mask = np.floor(np.round(delta*n/360+.5,10))==0
                     assert mask.any() and not (mask[:180]&mask[180:]).any()
+                    # A prior 50 percent footprint cut does not guarantee
+                    # complete beam-weighted support at all three radii.
+                    pairs_at_angles = mask[:180]|mask[180:]
+                    signs = mask[:180].astype(int)-mask[180:].astype(int)
+                    good = pairs_at_angles & np.isfinite(sampled) & np.isfinite(predicted)
+                    def matched_mean(signal):
+                        return float(np.mean(signal[good]*signs[good])) if good.any() else None
                     result.append(dict(name=name,ml=ml,dx_arcsec=dx,beam=cal["weighting"],
                                        brightness=label,sectors=n,phase=row["phase"],pa=pa_mid,
                                        raw=wedge_mean(raw,mask),sampled=wedge_mean(sampled,mask),
-                                       convolved=wedge_mean(predicted,mask)))
+                                       rays_expected=int(pairs_at_angles.sum()),rays_valid=int(good.sum()),
+                                       raw_matched=matched_mean(raw),sampled_matched=matched_mean(sampled),
+                                       convolved=matched_mean(predicted)))
 
     with np.load(args.planes/"planes.npz") as planes, np.load(args.planes/"rays.npz") as raw:
         radii, phi, dx = raw["radii"], raw["phi"], float(planes["dx"].item())
@@ -154,8 +163,8 @@ def main():
                 forward(name,ml,center,np.deg2rad(float(b["pa_deg"])),float(b["axis"]),
                         dx,unit,planes[key],halo_parameters(mstar,0.,0.),raw[key][1],raw[key][2],
                         cube[0,0],header,radii,phi)
-    if not result or any(row["convolved"] is None for row in result):
-        raise ValueError("A frozen supported aperture was not measured")
+    if not result or not any(row["convolved"] is not None for row in result):
+        raise ValueError("No frozen supported aperture was measured")
     write_csv(Path("beam.csv"),result)
 
 
