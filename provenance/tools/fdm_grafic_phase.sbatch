@@ -27,22 +27,24 @@ times='1.0d100'
 purpose='initial FDM phase'
 case "${2:-}" in
     "") ;;
-    --signed|--signed-force|--direct-count|--direct-synchronous|--direct-count-force|--direct-synchronous-force|--direct-synchronous-refresh)
+    --signed|--signed-force|--direct-count|--direct-synchronous|--direct-count-force|--direct-synchronous-force|--direct-synchronous-refresh|--direct-count-refresh)
         signed=1
         if [[ $2 == *-force || $2 == *-refresh ]]; then
             expected_args=7
-            if [[ $2 == --direct-count-force ]]; then expected_args=8; fi
+            if [[ $2 == --direct-count-* ]]; then expected_args=8; fi
             [[ $# == "$expected_args" && $6 =~ ^[1-9][0-9]*$ && $7 =~ ^[0-9a-f]{64}$ ]]
             steps=1
             if [[ $2 == *-refresh ]]; then steps=2; fi
             period=1
             times='1.0d100,1.0d100'
             force_args=(--signed)
-            if [[ $2 == --direct-count-force ]]; then
+            if [[ $2 == --direct-count-* ]]; then
                 [[ $8 =~ ^[1-9][0-9]*$ ]]
                 sync_run=$base/runs/fdm_grafic_phase_$8
+                marker=FDM_DIRECT_SYNCHRONOUS_FORCE_VERIFIED
+                if (( steps == 2 )); then marker=FDM_DIRECT_SYNCHRONOUS_TWO_INTERVAL_REPLAY_VERIFIED; fi
                 (cd "$sync_run" && test ! -e FAILED &&
-                    grep -Fxq FDM_DIRECT_SYNCHRONOUS_FORCE_VERIFIED COMPLETE &&
+                    grep -Fxq "$marker" COMPLETE &&
                     sha256sum -c --status inputs.sha256 results.sha256)
                 force_args+=(--sync-run "$sync_run")
             fi
@@ -76,7 +78,7 @@ case "${2:-}" in
             purpose='initial FDM phase and two force and wave updates with separate stale source controls'
         fi
         ;;
-    *) echo "Expected optional --direct-count-force, --direct-synchronous-force or --direct-synchronous-refresh with signed-force arguments (append SYNC_FORCE_JOB for count), --direct-count or --direct-synchronous TRANSFER_JOB REDSHIFT CAMB_REVISION, --signed-force TRANSFER_JOB REDSHIFT CAMB_REVISION BUILD_JOB SHA256, --signed TRANSFER_JOB REDSHIFT CAMB_REVISION, --coherent, --mixed, --force, --rebuild-force or --refresh BUILD_JOB SHA256" >&2; exit 2 ;;
+    *) echo "Expected optional --direct-count-force, --direct-synchronous-force or --direct-synchronous-refresh or --direct-count-refresh with signed-force arguments (append SYNC_JOB for count), --direct-count or --direct-synchronous TRANSFER_JOB REDSHIFT CAMB_REVISION, --signed-force TRANSFER_JOB REDSHIFT CAMB_REVISION BUILD_JOB SHA256, --signed TRANSFER_JOB REDSHIFT CAMB_REVISION, --coherent, --mixed, --force, --rebuild-force or --refresh BUILD_JOB SHA256" >&2; exit 2 ;;
 esac
 build=$base/runs/qumond_cosmo_step_1607453
 binary=$build/source/bin/ramses_final3d
@@ -107,7 +109,7 @@ printf '%s\n' "$binary_revision" > binary_revision.txt
 extra_inputs=()
 if [[ -n ${sync_run:-} ]]; then
     printf '%s\n' "$sync_run" > sync_path.txt
-    cmp analysis_revision.txt "$sync_run/analysis_revision.txt"
+    if (( steps == 1 )); then cmp analysis_revision.txt "$sync_run/analysis_revision.txt"; fi
 fi
 if (( signed )); then
     test ! -e "$transfer/FAILED"
@@ -234,6 +236,7 @@ if (( steps == 2 )); then
     grep -Eq "split_order= *2" run.log
     refresh_args=()
     if (( signed )); then refresh_args=(--signed); fi
+    if [[ -n $sync_run ]]; then refresh_args+=(--sync-run "$sync_run"); fi
     env -u LD_LIBRARY_PATH "$python" -B tests/check_fdm_refresh.py "$root" "${refresh_args[@]}" > refresh.json
     results+=(refresh.json executable_revision.txt executable_origin.txt)
 elif (( steps == 1 )); then
@@ -250,6 +253,12 @@ sha256sum "${results[@]}" > results.sha256
 if (( steps == 1 )); then grep -Fq '"clock": "elapsed_interval"' wave_step.json; fi
 if (( ${#fixture[@]} )); then
     grep -Fq '"initial_density"' summary.json
+fi
+if [[ ${2:-} == --direct-count-refresh ]]; then
+    (cd "$sync_run" && sha256sum -c --status inputs.sha256 results.sha256)
+    grep -Fq '"paired_intervals"' refresh.json
+    printf '%s\n' FDM_DIRECT_COUNT_TWO_INTERVAL_REPLAY_VERIFIED > COMPLETE
+    exit 0
 fi
 if [[ ${2:-} == --direct-synchronous-refresh ]]; then
     grep -Fq '"density_convention": "direct_synchronous"' refresh.json
