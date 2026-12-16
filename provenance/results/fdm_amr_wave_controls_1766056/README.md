@@ -39,7 +39,7 @@ and the schedule. The numbers quantify a synthetic
 periodic test at a fixed epoch. They do not calibrate
 galaxy rotation-curve errors.
 
-The six new HDF5 files total 1348025056 bytes. The job
+The six new HDF5 files total 1350025056 bytes. The job
 wrote no backups. [Diagnostics](controls.json)
 also include the interior, exterior, the spatial
 interaction and both Fourier cuts.
