@@ -8,8 +8,9 @@ The gas-mass criterion is eight mean gas cell masses at each level.
 
 The completed first step retains 72,006,460 leaves and records no
 topology changes. No level 13 grid is created in the step. Both
-Poisson residuals remain below 1e-9. The gas and final rms acceleration
-match the fixed-geometry comparison to near roundoff. The short
+Poisson residuals remain below 1e-9. The gas mass matches the fixed-geometry comparison at the recorded
+precision. The final rms accelerations differ by approximately 1.01e-10
+in relative terms. The short
 test shows the initial zoom survives the first adaptive call.
 It does not show how the tag follows a collapsing overdensity or
 that the existing mesh can resolve a galaxy.

@@ -21,15 +21,20 @@ continuation=${5:-standard}
 fft_build=${6:-}
 baseline_job=${7:-}
 tracer_build=${8:-}
+fft_regression=${9:-}
 case "$continuation" in
     standard) timestep=0.01; steps=1 ;;
     matched_full) timestep=0.085; steps=1 ;;
     matched_half) timestep=0.0425; steps=2 ;;
+    adaptive_segment) timestep=0.085; steps=4 ;;
     *) exit 2 ;;
 esac
-if [[ "$continuation" != standard ]]; then test "$phase" = resume; fi
+case "$continuation" in
+    matched_*) test "$phase" = resume ;;
+    adaptive_segment) test "$phase" = adaptive; test -n "$fft_build" ;;
+esac
 if [[ -n "$fft_build" ]]; then
-    test "$phase:$continuation" = resume:standard
+    [[ "$phase:$continuation" == resume:standard || "$phase:$continuation" == adaptive:adaptive_segment ]]
     [[ "$fft_build" =~ ^[1-9][0-9]*$ && "$baseline_job" =~ ^[1-9][0-9]*$ ]]
 fi
 cmp "$0" <(git -C "$repo" show "$revision:provenance/tools/qumond_g434_sources.sbatch")
@@ -78,6 +83,7 @@ esac
 budget=268435456
 if [[ "$phase" == checkpoint ]]; then budget=25769803776; fi
 if [[ "$phase" == adaptive ]]; then budget=1073741824; fi
+if [[ "$continuation" == adaptive_segment ]]; then budget=25769803776; fi
 test "$free" -gt "$budget"
 stage=$base/runs/qumond_g434_sources_$mode
 if [[ "$phase" == compare ]]; then
@@ -113,6 +119,10 @@ sha256sum "$stage/artifacts.sha256" "$verified/artifacts.sha256" "$verified/revi
 max_step=1
 period=1000000000
 if [[ "$phase" == checkpoint ]]; then period=1; fi
+if [[ "$continuation" == adaptive_segment ]]; then
+    max_step=$steps
+    period=$steps
+fi
 if [[ "$phase" == resume ]]; then
     [[ "$checkpoint_job" =~ ^[1-9][0-9]*$ ]]
     prior=$base/runs/qumond_g434_sources_$checkpoint_job
@@ -167,27 +177,51 @@ fi
 if [[ -n "$fft_build" ]]; then
     fft=$base/builds/qumond_g434_fft_$fft_build
     baseline=$base/runs/qumond_g434_sources_$baseline_job
+    if [[ "$continuation" == adaptive_segment ]]; then
+        regression=$base/runs/rar_hilbert_restore_$fft_regression
+        (cd "$regression"
+         grep -Fxq HILBERT_STREAMING_CHECKPOINT_VERIFIED COMPLETE
+         sha256sum --status -c artifacts.sha256 build.log
+         grep -Fxq "Use adaptive MPI FFT build $fft_build." storage.txt)
+        cmp "$regression/ramses_final3d" "$fft/ramses_final3d"
+        sha256sum "$regression/artifacts.sha256" >> parents.sha256
+        fft_marker=G434_ADAPTIVE_MPI_FFT_RELINK_VERIFIED
+        baseline_marker=G434_QUMOND_ADAPTIVE_FIRST_STEP_VERIFIED
+        diff -u <(sed -E '/^[[:space:]]*(nstepmax|foutput)=/d' "$baseline/effective.nml") \
+            <(sed -E '/^[[:space:]]*(nstepmax|foutput)=/d' effective.nml)
+        for level in 8 9 10 11 12; do
+            cmp "ic$level/ic_pvar_00013" "$baseline/ic$level/ic_pvar_00013"
+        done
+    else
+        fft_marker=G434_MPI_FFT_RELINK_VERIFIED
+        baseline_marker=G434_QUMOND_CHECKPOINT_RESUME_VERIFIED
+        cmp effective.nml "$baseline/effective.nml"
+    fi
     (cd "$fft"
-     grep -Fxq G434_MPI_FFT_RELINK_VERIFIED COMPLETE
+     grep -Fxq "$fft_marker" COMPLETE
      sha256sum --status -c artifacts.sha256 parents.sha256 reference_objects.sha256)
     (cd "$baseline"
-     grep -Fxq G434_QUMOND_CHECKPOINT_RESUME_VERIFIED COMPLETE
+     grep -Fxq "$baseline_marker" COMPLETE
      sha256sum --status -c artifacts.sha256 inputs.sha256 parents.sha256)
-    cmp effective.nml "$baseline/effective.nml"
     cmp ramses_final3d "$baseline/ramses_final3d"
     cmp ramses_final3d "$fft/reference-final3d"
     sha256sum "$baseline/artifacts.sha256" "$fft/artifacts.sha256" >> parents.sha256
     cp "$fft/ramses_final3d" .
 fi
 printf 'requested_nodes=%s ranks_per_node=%s\n' "$nodes" "$ranks_per_node" > layout.txt
-printf 'Group 434 QUMOND %s with 16 CPU ranks. Effective namelist %s/effective.nml. noutput=1, aout=1.1, tout=1e100 and fbackup=1e9. nstepmax=%s, foutput=%s. Checkpoint mode writes one HDF5 at step 1, a=0.010002228. Other modes write zero dumps. No backups. File budget %s bytes, available bytes %s.\n' \
+printf 'Group 434 QUMOND %s with 16 CPU ranks. Effective namelist %s/effective.nml. noutput=1, aout=1.1, tout=1e100 and fbackup=1e9. nstepmax=%s, foutput=%s. No backups. File budget %s bytes, available bytes %s.\n' \
     "$phase" "$run_dir" "$max_step" "$period" "$budget" "$free" > output_policy.txt
 printf 'Requested steps %s, synchronized timestep cap %s.\n' "$steps" "$timestep" >> output_policy.txt
 if [[ -n "$fft_build" ]]; then
     printf 'Distributed MPI FFT from build %s. Matched replicated reference job %s.\n'         "$fft_build" "$baseline_job" >> output_policy.txt
 fi
 if [[ "$phase" == adaptive ]]; then
-    printf 'Initial L8 through L12 level tracer plus gas mass cuts. L13 allowed. No new snapshots or backups.\n' >> output_policy.txt
+    printf 'Initial L8 through L12 level tracer plus gas mass cuts. L13 allowed.\n' >> output_policy.txt
+fi
+if [[ "$phase" == checkpoint || "$continuation" == adaptive_segment ]]; then
+    printf 'Write one HDF5 checkpoint after %s steps. Reference size 15.43 GB. Expected <=24 GiB.\n' "$steps" >> output_policy.txt
+else
+    printf 'No new snapshots.\n' >> output_policy.txt
 fi
 cat output_policy.txt
 sha256sum job.sbatch revision.txt effective.nml parents.sha256 output_policy.txt layout.txt ramses_final3d > inputs.sha256
@@ -223,7 +257,7 @@ test "$(awk '{print $2}' placement.txt | sort -u | wc -l)" -eq "$nodes"
 awk '{count[$2]++} END {for (host in count) if (count[host] != expected) exit 1}' \
     expected="$ranks_per_node" placement.txt
 test -z "$(find . -maxdepth 1 -type d -name 'backup_*' -print -quit)"
-if [[ "$phase" == compare || "$phase" == adaptive ]]; then
+if [[ "$phase" == compare || "$phase:$continuation" == adaptive:standard ]]; then
     test -z "$(find . -maxdepth 1 -type d -name 'output_*' -print -quit)"
 else
     test "$(find . -maxdepth 1 -type d -name 'output_*' -printf '%f\n')" = output_00001
@@ -242,7 +276,7 @@ if [[ "$phase" == resume ]]; then
     "$python" -B provenance/tools/qumond_g434_sources.py audit rank_0.log \
         --resume-from "$prior/summary.json" --expected-steps "$steps" --timestep "$timestep" > summary.json
 elif [[ "$phase" == adaptive ]]; then
-    "$python" -B provenance/tools/qumond_g434_sources.py audit rank_0.log --adaptive > summary.json
+    "$python" -B provenance/tools/qumond_g434_sources.py audit rank_0.log --adaptive --expected-steps "$steps" > summary.json
 else
     "$python" -B provenance/tools/qumond_g434_sources.py audit rank_0.log > summary.json
 fi
@@ -255,5 +289,12 @@ case "$phase" in
         echo G434_QUMOND_CHECKPOINT_VERIFIED > COMPLETE ;;
     resume) echo G434_QUMOND_CHECKPOINT_RESUME_VERIFIED > COMPLETE ;;
     compare) echo G434_QUMOND_COUPLED_FIRST_STEP_VERIFIED > COMPLETE ;;
-    adaptive) echo G434_QUMOND_ADAPTIVE_FIRST_STEP_VERIFIED > COMPLETE ;;
+    adaptive)
+        if [[ "$continuation" == adaptive_segment ]]; then
+            sha256sum output_00001/{COMPLETE,data_00001.h5} > checkpoint.sha256
+            sha256sum checkpoint.sha256 >> artifacts.sha256
+            echo G434_QUMOND_ADAPTIVE_CHECKPOINT_VERIFIED > COMPLETE
+        else
+            echo G434_QUMOND_ADAPTIVE_FIRST_STEP_VERIFIED > COMPLETE
+        fi ;;
 esac
