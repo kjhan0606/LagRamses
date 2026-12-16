@@ -596,16 +596,8 @@ contains
     associate(mesh=>qh_composite_mesh)
     ! The old roster has already completed both KDK kicks. Only migrate
     ! now, before level-local stellar sources use the containing leaves.
-    if(qh_mpi)then
-       call virtual_tree_fine(levelmin)
-    else
-       call native_stellar_begin(mesh,use_mond)
-    endif
-    do lev=levelmin,nlevelmax
-       call kill_tree_fine(lev)
-       if(.not.qh_mpi.or.lev==nlevelmax)cycle
-       if(numbtot(1,lev+1)>0)call virtual_tree_fine(lev+1)
-    enddo
+    if(.not.qh_mpi)call native_stellar_begin(mesh,use_mond)
+    call native_particles_partition_levels()
     if(qh_mpi)call native_stellar_begin(mesh,use_mond)
     call diag_rar_global_inventory('before_native_return')
     ! Initialize EVERY level before any deposit; a later set_unew must not
@@ -638,9 +630,7 @@ contains
        ! SSP used partitioned level-local lists. create_sink starts by
        ! repartitioning canonical base lists and clears child headers, so
        ! restore that precondition before entering it.
-       do lev=nlevelmax,levelmin,-1
-          call merge_tree_fine(lev)
-       enddo
+       call native_particles_merge_levels()
        call native_sinks_sync_clouds(.true.)
        call native_sinks_inventory(mesh,'before_creation')
        prior_sinks=nsink
@@ -653,9 +643,7 @@ contains
        call native_sinks_inventory(mesh,'after_creation')
        ! create_sink returns canonical base lists. Repartition before donor
        ! updates, using the already sampled common-time Bondi gas moments.
-       do lev=levelmin,nlevelmax
-          call kill_tree_fine(lev)
-       enddo
+       call native_particles_partition_levels()
        if(bondi.and.nsink>0)call kjhan_refresh_canonical_sink_map
        call native_sinks_inventory(mesh,'before_accretion')
        ! Newborns did not experience the just-completed interval.
@@ -686,11 +674,7 @@ contains
        call restrict_gas_and_ghosts()
     enddo
     call diag_rar_global_inventory('after_native_birth')
-    if(.not.qh_mpi)then
-       do lev=nlevelmax,levelmin,-1
-          call merge_tree_fine(lev)
-       enddo
-    endif
+    if(.not.qh_mpi)call native_particles_merge_levels()
     call native_stellar_reconcile(mesh,use_mond)
     if(qh_sink_sources)call native_sinks_reconcile(mesh)
     if(source_generation==huge(source_generation))call fail('physical source generation overflow')

@@ -8,12 +8,16 @@ module qumond_composite_particles
   use qumond_composite_clouds, only: native_cloud_map,distributed_cloud_map_t,native_cloud_source_mpi,native_cloud_force_mpi
   use poisson_commons, only: qh_sink_sources,qh_empty_pic,qh_stellar_pic,qh_fresh_sink,qh_mpi,qumond_history_abort
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+#ifndef WITHOUTMPI
+  use mpi_mod
+#endif
 #include "amr_index.h"
   implicit none
   private
   public :: native_particles_source,native_particles_force,native_particles_cached
   public :: native_particles_begin,native_particles_drift,native_particles_finish,native_particles_export
   public :: native_particle_remap
+  public :: native_particles_partition_levels,native_particles_merge_levels
   public :: native_stellar_begin,native_stellar_reconcile,native_stellar_identity
   type(distributed_cloud_map_t) :: distributed_clouds
   integer,allocatable :: slots(:),ptr(:),leaf(:),slot_index(:)
@@ -37,7 +41,7 @@ contains
     type(composite_mesh_t),intent(in) :: mesh
     logical,intent(in) :: is_mond
     logical,intent(in),optional :: canonical
-    integer :: lev,g,grid,p,j,count,status,ios,last_level,total_live
+    integer :: lev,g,grid,p,j,count,status,ios,last_level,total_live,global_live
     character(len=128) :: width_env
     real(dp) :: finest_width
     integer(i8b),allocatable :: sorted(:)
@@ -81,9 +85,16 @@ contains
     if(total_live/=live_count)call fail('live tree roster does not match npart')
     if(qh_stellar_pic.and..not.initialized)then
        if(count/=0)call fail('stellar PIC cannot start with ordinary particles')
+       global_live=total_live
+#ifndef WITHOUTMPI
+       if(qh_mpi.and.qh_sink_sources)then
+          call MPI_Allreduce(total_live,global_live,1,MPI_INTEGER,MPI_SUM,MPI_COMM_WORLD,status)
+          if(status/=MPI_SUCCESS)call fail('initial sampling cloud count reduction')
+       endif
+#endif
        if(qh_fresh_sink)then
-          if(nsink/=0.or.total_live/=0)call fail('unexpected initial sink cloud')
-       else if(qh_sink_sources.and.(nsink/=1.or.total_live==0))then
+          if(nsink/=0.or.global_live/=0)call fail('unexpected initial sink cloud')
+       else if(qh_sink_sources.and.(nsink/=1.or.global_live==0))then
           call fail('missing initial sink cloud')
        endif
     endif
@@ -266,20 +277,31 @@ contains
             call fail('newborn SSP mass, birth time, role or progress is inconsistent')
     enddo
     old_count=np;old_mass=sum(masses);new_mass=sum(mp(current_slots(:count_live)))
-    if(qh_mpi)then
-       ! Send children to the rank owning the merged parent before that
-       ! parent is merged. Higher level lists are aliases after a merge.
-       do lev=nlevelmax-1,levelmin,-1
-          if(numbtot(1,lev)==0)cycle
-          call merge_tree_fine(lev)
-          call virtual_tree_fine(lev)
-       enddo
-    endif
+    if(qh_mpi)call native_particles_merge_levels()
     ! Keep the originally selected source role, physical cloud width and domain.
     call initialize_roster(mesh,is_mond,canonical=.true.)
     call check_base_lists()
     stellar_open=.false.
     write(*,*) 'RAR_NATIVE_STELLAR_ROSTER_V1',nstep_coarse,t,old_count,np,old_mass,new_mass
+  end subroutine
+
+  subroutine native_particles_partition_levels()
+    integer :: lev
+    if(qh_mpi)call virtual_tree_fine(levelmin)
+    do lev=levelmin,nlevelmax
+       call kill_tree_fine(lev)
+       if(.not.qh_mpi.or.lev==nlevelmax)cycle
+       if(numbtot(1,lev+1)>0)call virtual_tree_fine(lev+1)
+    enddo
+  end subroutine
+
+  subroutine native_particles_merge_levels()
+    integer :: lev
+    do lev=nlevelmax-1,levelmin,-1
+       if(numbtot(1,lev)==0)cycle
+       call merge_tree_fine(lev)
+       if(qh_mpi)call virtual_tree_fine(lev)
+    enddo
   end subroutine
 
   subroutine check_stellar_age(now,birth,committed)

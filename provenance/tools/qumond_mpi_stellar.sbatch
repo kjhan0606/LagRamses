@@ -19,8 +19,8 @@ mode=${3:-stationary}
 case "$mode" in
     stationary) steps=4; budget=268435456 ;;
     drift) steps=8; budget=268435456 ;;
-    adaptive) steps=8; budget=2147483648 ;;
-    *) echo 'Expected stationary, drift or adaptive stellar fixture' >&2; exit 2 ;;
+    adaptive|sink) steps=8; budget=2147483648 ;;
+    *) echo 'Expected stationary, drift, adaptive or sink fixture' >&2; exit 2 ;;
 esac
 cmp "$0" <(git -C "$repo" show "$revision:provenance/tools/qumond_mpi_stellar.sbatch")
 free=$(df -B1 --output=avail "$base" | tail -1)
@@ -39,12 +39,20 @@ cloud=$base/analysis/qumond_native_partition_1763018
 (cd "$cloud"; grep -Fxq QUMOND_NATIVE_PARTITION_CHECKED COMPLETE; sha256sum --status -c artifacts.sha256)
 sha256sum "$donor/inputs.sha256" "$fixture/inputs.sha256" "$cloud/artifacts.sha256" > parents.sha256
 git -C "$repo" archive "$revision" -- amr/mpi_mod.f90 \
-    patch/lagRamses/{amr_index.h,bimond_rational.f90,qumond_composite.f90,qumond_composite_clouds.f90,qumond_composite_particles.f90,qumond_native_partition.f90,poisson_commons.f90,qumond_composite_runtime.f90,amr_step.jaehyun.f90,star_formation.kjhan.f90} \
+    patch/lagRamses/{amr_index.h,bimond_rational.f90,qumond_composite.f90,qumond_composite_clouds.f90,qumond_composite_particles.f90,qumond_native_partition.f90,poisson_commons.f90,qumond_composite_runtime.f90,amr_step.jaehyun.f90,star_formation.kjhan.f90,init_part.f90,sink_particle.kjhan.f90} \
     provenance/tools/rar_native_particles.py \
-    tests/{check_grafic_zoom_reader,check_qumond_cosmo_step,check_qumond_cosmo_stellar,check_qumond_mpi_stellar,stage_qumond_mpi_stellar_drift}.py | tar xf -
+    tests/{check_grafic_zoom_reader,check_qumond_cosmo_step,check_qumond_cosmo_stellar,check_qumond_mpi_stellar,stage_qumond_mpi_stellar_drift,stage_qumond_mpi_sink,check_qumond_mpi_sink}.py | tar xf -
 python=/home/kjhan/miniconda3/bin/python
 ic_source=$fixture
-if [[ "$mode" != stationary ]]; then
+deck="$fixture/qumond_zero/effective.nml"
+if [[ "$mode" == sink ]]; then
+    sink_fixture=$base/runs/qumond_seed_1753181
+    (cd "$sink_fixture"; grep -Fxq PAIR_EXECUTION_COMPLETE COMPLETE; sha256sum --status -c inputs.sha256)
+    sha256sum "$sink_fixture/inputs.sha256" >> parents.sha256
+    "$python" -Bs tests/stage_qumond_mpi_sink.py "$sink_fixture" "$fixture" "$out" > sink_fixture.json
+    ic_source=$out
+    deck="$sink_fixture/on/effective.nml"
+elif [[ "$mode" != stationary ]]; then
     "$python" -Bs tests/stage_qumond_mpi_stellar_drift.py "$fixture" "$out" > drift.json
     ic_source=$out
 fi
@@ -53,8 +61,18 @@ for n in 1 4; do
     ln -s "$fixture/ssp" "ranks_$n/ssp"
     for lev in 3 4 5; do ln -s "$ic_source/ic$lev" "ranks_$n/ic$lev"; done
     path="$out/ranks_$n/run/effective.nml"
-    sed "s/^ nstepmax=4$/ nstepmax=$steps/" "$fixture/qumond_zero/effective.nml" > "$path"
+    sed -E "s/^ nstepmax=[0-9]+$/ nstepmax=$steps/" "$deck" > "$path"
     ic_refmap=.true.
+    physical_sink=.false.
+    if [[ "$mode" == sink ]]; then
+        cp "$sink_fixture/on/ic_sink" "ranks_$n/run/ic_sink"
+        sed -i 's/^ agn_coarse_dump=.true.$/ agn_coarse_dump=.false./' "$path"
+        ic_refmap=.false.
+        physical_sink=.true.
+        for setting in 'sink_refine=.false.' 'sink_AGN=.true.' 'bondi=.true.' 'agn_coarse_dump=.false.' 'create_sinks=.false.'; do
+            grep -Fxq " $setting" "$path"
+        done
+    fi
     if [[ "$mode" == adaptive ]]; then
         ic_refmap=.false.
         sed -i -e 's/^ ic_refmap_fixed=.true.$/ ic_refmap_fixed=.false./'             -e '/^ ngridtot=/a\ ngridmax_auto=.false.'             -e 's/^ m_refine=.*$/ m_refine=60., 7.02, 3*-1.\n interpol_var=0\n interpol_type=0/' "$path"
@@ -64,7 +82,7 @@ for n in 1 4; do
     fi
     for setting in cosmo=.true. pic=.true. hydro=.true. poisson=.true. use_mond=.true. use_fftw=.true. \
         "nstepmax=$steps" noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 \
-        sink=.false. rt=.false. dust_mass_enabled=.false. metal=.true. cooling=.true. "cooling_method='original'" \
+        "sink=$physical_sink" rt=.false. dust_mass_enabled=.false. metal=.true. cooling=.true. "cooling_method='original'" \
         "ic_refmap_fixed=$ic_refmap" abort_on_mg_nonconvergence=.true.; do
         grep -Fxq " $setting" "$path"
     done
@@ -111,8 +129,9 @@ flags = template[:template.index("-c")]
 flags[flags.index("-I../patch/lagRamses")] = "-Ipatch/lagRamses"
 flags += [f"-I{bin_dir}"]
 units = ("qumond_composite", "qumond_composite_clouds", "qumond_native_partition",
-         "poisson_commons", "qumond_composite_particles", "qumond_composite_runtime",
-         "amr_step.jaehyun", "star_formation.kjhan")
+         "poisson_commons", "qumond_composite_particles", "qumond_composite_sinks",
+         "qumond_composite_runtime", "amr_step.jaehyun", "star_formation.kjhan",
+         "init_part", "sink_particle.kjhan")
 sources = {"mpi_mod.o": "amr/mpi_mod.f90"}
 sources.update((f"{unit}.o", f"patch/lagRamses/{unit}.f90") for unit in units)
 link = shlex.split(next(line for line in commands if line.startswith("mpiifx ") and " -o ramses_final3d " in line))
@@ -134,7 +153,11 @@ sha256sum --status -c inherited_objects.sha256
 export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
 export RAR_QUMOND_STELLAR_PIC=1 RAR_QUMOND_STELLAR_SOURCES=1 RAR_NATIVE_PARTICLE_ROLE=baryon
 export RAR_QUMOND_FFT_PRECOND=1 RAR_QUMOND_EVOLVE_DT=0.02 RAR_GLOBAL_INVENTORY=1
-if [[ "$mode" == adaptive ]]; then export RAR_QUMOND_COMPOSITE_REGRID=1; fi
+if [[ "$mode" == adaptive || "$mode" == sink ]]; then export RAR_QUMOND_COMPOSITE_REGRID=1; fi
+if [[ "$mode" == sink ]]; then
+    export RAR_QUMOND_SINK_SOURCES=1 RAR_SINK_ACCRETION_LEDGER=1 RAR_AGN_COMMIT_LEDGER=1
+    export RAR_QUMOND_EVOLVE_DT=0.00025 RAR_COOLING_FRW_INTEGRAL=1
+fi
 export RAR_QUMOND_COMPOSITE_EXPORT=1 RAR_QUMOND_GRAVITY_KICKS=1 RAR_COOLING_COMMIT_LEDGER=1
 export RAR_STELLAR_BIRTH_LEDGER=1 RAR_STELLAR_COMMIT_LEDGER=1 PHASE0_STELLAR_ENRICHMENT=1
 export PHASE0_YIELD_TABLE="$fixture/ssp/phase0_yields.dat"
@@ -146,11 +169,18 @@ for n in 1 4; do
      test -z "$(find . -maxdepth 1 -type d \( -name 'output_*' -o -name 'backup_*' \) -print -quit)")
 done
 test "$(du -sb "$out" | cut -f1)" -lt "$budget"
-"$python" -B tests/check_qumond_mpi_stellar.py . --steps "$steps" --mode "$mode" > summary.json
+if [[ "$mode" == sink ]]; then
+    "$python" -B tests/check_qumond_mpi_sink.py . "$steps" > summary.json
+else
+    "$python" -B tests/check_qumond_mpi_stellar.py . --steps "$steps" --mode "$mode" > summary.json
+fi
 sha256sum --status -c parents.sha256 inherited_objects.sha256
 sha256sum ramses_final3d job.sbatch revision.txt compiler.txt parents.sha256 inherited_objects.sha256 build.log \
     output_policy.txt summary.json tests/*.py ranks_*/run/{effective.nml,launcher.log,rank_*.log,particles*.tsv,particle_step*.tsv} > artifacts.sha256
-if [[ "$mode" != stationary ]]; then
-    sha256sum drift.json ic{3,4,5}/ic_velby >> artifacts.sha256
+if [[ "$mode" == sink ]]; then
+    sha256sum sink_fixture.json ic{3,4,5}/ic_pvar_* ranks_*/run/{ic_sink,sink_step*.tsv,sinks_epoch*.tsv} >> artifacts.sha256
+    echo RAR_QUMOND_MPI_SINK_VERIFIED > COMPLETE
+else
+    if [[ "$mode" != stationary ]]; then sha256sum drift.json ic{3,4,5}/ic_velby >> artifacts.sha256; fi
+    echo RAR_QUMOND_MPI_STELLAR_VERIFIED > COMPLETE
 fi
-echo RAR_QUMOND_MPI_STELLAR_VERIFIED > COMPLETE

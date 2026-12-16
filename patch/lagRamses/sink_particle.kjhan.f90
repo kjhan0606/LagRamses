@@ -4,7 +4,7 @@
 !################################################################
 subroutine create_sink
   use amr_commons
-  use poisson_commons, only: qh_sink_sources,qh_fresh_sink,qh_seed_window
+  use poisson_commons, only: qh_sink_sources,qh_fresh_sink,qh_seed_window,qh_mpi
   use pm_commons
   use hydro_commons
   use cooling_module, ONLY: XH=>X, rhoc, mH
@@ -43,8 +43,9 @@ subroutine create_sink
   ! Remove particles to finer levels
   t_stage=omp_get_wtime()
   do ilevel=levelmin,nlevelmax
+     if(qh_mpi.and.qh_sink_sources)call virtual_tree_fine(ilevel)
      call kill_tree_fine(ilevel)
-     call virtual_tree_fine(ilevel)
+     if(.not.(qh_mpi.and.qh_sink_sources))call virtual_tree_fine(ilevel)
   end do
   t_kill_tree=t_kill_tree+omp_get_wtime()-t_stage
 
@@ -144,6 +145,7 @@ subroutine create_sink
      if(bondi)call bondi_hoyle(ilevel)
      call merge_tree_fine(ilevel)
   end do
+  if(qh_mpi.and.qh_sink_sources)call virtual_tree_fine(levelmin)
   t_final_bondi=t_final_bondi+omp_get_wtime()-t_stage
 
   call diag_check_nan('sink_post_bondi')

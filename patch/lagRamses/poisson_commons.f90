@@ -291,8 +291,8 @@ contains
        write(*,*) 'QUMOND stage history requires CPU FFTW and no restart, load remap or subcycling'
        call qumond_history_abort()
     endif
-    if(qh_mpi.and.(sink.or.simple_boundary.or.((pic.or.star).and..not.qh_stellar_pic)))then
-       write(*,*) 'Distributed QUMOND requires periodic gas or stellar PIC with no sinks'
+    if(qh_mpi.and.(simple_boundary.or.((pic.or.star.or.sink).and..not.qh_stellar_pic)))then
+       write(*,*) 'Distributed QUMOND requires periodic gas or cosmological stellar PIC'
        call qumond_history_abort()
     endif
     if(qh_mpi.and.qh_stellar_pic.and.(ordering/='hilbert'.or.use_cpubox_decomp))then

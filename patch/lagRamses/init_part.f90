@@ -1,5 +1,5 @@
 subroutine init_part
-  use poisson_commons, only: qh_empty_pic,qh_stellar_pic,qh_fresh_sink
+  use poisson_commons, only: qh_empty_pic,qh_stellar_pic,qh_fresh_sink,qumond_history_abort
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use amr_parameters, ONLY: grafic_nreaders
   use amr_commons
@@ -24,7 +24,7 @@ subroutine init_part
   ! Allocate particle-based arrays.
   ! Read particles positions and velocities from grafic files
   !------------------------------------------------------------
-  integer::npart2,ndim2,ncpu2,ptype_layout_status
+  integer::npart2,ndim2,ncpu2,ptype_layout_status,initial_part_count
   integer::ipart,jpart,ipart_old,ilevel,idim
   integer::i,igrid,ncache,ngrid,isink
   integer::ind,ix,iy,iz,ilun,info,icpu,nx_loc
@@ -1421,14 +1421,19 @@ subroutine init_part
   endif
   if(sink .and. .not. allocated(idsink)) call init_sink
   if(qh_stellar_pic.and.sink)then
+     initial_part_count=npart
+#ifndef WITHOUTMPI
+     call MPI_ALLREDUCE(npart,initial_part_count,1,MPI_INTEGER,MPI_SUM,MPI_COMM_WORLD,info)
+     if(info/=MPI_SUCCESS)call qumond_history_abort()
+#endif
      if(qh_fresh_sink)then
-        if(nsink/=0.or.npart/=0.or.nDM/=0.or.ichem/=7.or.nvar/=18.or.nsinkmax<1.or. &
+        if(nsink/=0.or.initial_part_count/=0.or.nDM/=0.or.ichem/=7.or.nvar/=18.or.nsinkmax<1.or. &
              .not.ieee_is_finite(Mseed).or.Mseed<=0.d0)then
            write(*,*) 'Fresh composite sink needs empty ICs, 18 fields and a positive seed mass'
            call clean_stop
         endif
         write(*,*) 'RAR_QUMOND_FRESH_V1',aexp,Mseed,4d0*0.5d0**nlevelmax/aexp
-     else if(nsink/=1.or.npart/=1.or.nDM/=0)then
+     else if(nsink/=1.or.initial_part_count/=1.or.nDM/=0)then
         write(*,*) 'Composite stellar PIC requires exactly one initial sink and no other particles'
         call clean_stop
      else
