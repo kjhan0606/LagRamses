@@ -37,10 +37,15 @@ def initial_contract(new, old):
                 np.testing.assert_array_equal(actual[hydro][key][:], dataset[:])
             delta = np.stack([g[f"f_{i}"][:]-ref[f"f_{i}"][:] for i in (1, 2, 3)])
             scale = np.sqrt(sum(np.mean(ref[f"f_{i}"][:]**2) for i in (1, 2, 3)))
-            fraction = float(np.sqrt(np.mean(np.sum(delta**2, axis=0)))/scale)
-            if not 0 <= fraction < 1e-9:
-                raise ValueError("Phase interpolation changed the initial native gravity")
+            if scale == 0:
+                np.testing.assert_array_equal(delta, 0)
+                fraction = None
+            else:
+                fraction = float(np.sqrt(np.mean(np.sum(delta**2, axis=0)))/scale)
+                if not 0 <= fraction < 1e-9:
+                    raise ValueError("Phase interpolation changed the initial native gravity")
             details[level] = dict(density_error_max=float(np.max(abs(density_error))),
+                                  native_force_reference_rms=float(scale),
                                   native_force_relative_rms=fraction)
     return details
 
@@ -73,7 +78,13 @@ def measure(control, baseline, uniform):
     zone = regions(mask)
     force = {name: [poisson_force(density.sum(axis=0), header)
                     for header, density, _, _ in pair] for name, pair in raw.items()}
+    initial_delta = force["interpolated"][0]-force["repeated"][0]
+    initial_scale = np.linalg.norm(force["repeated"][0])
+    initial_relative = float(np.linalg.norm(initial_delta)/initial_scale)
+    if not 0 <= initial_relative < 1e-9:
+        raise ValueError("Phase interpolation changed the initial reconstructed gravity")
     result = dict(initial_contract=cell_checks, initial_phase={}, conservation={}, force={})
+    result["initial_reconstructed_force_relative_rms"] = initial_relative
     base_lines = (baseline / "run.log").read_text().splitlines()
     base_clock = parent_clock(base_lines, 6)
     for name, run in (("repeated", baseline), ("interpolated", control)):
