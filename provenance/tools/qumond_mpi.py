@@ -46,10 +46,14 @@ def write_model(label, nproc, full=False):
         src=json.loads(Path("native/audit.json").read_text())
         a=src["a_end"]
         h0=float(np.float32(67.36))
-        box=float(np.float32(25/.6736))
+        box_mpc=float(np.float32(25/.6736))
         mom=float(np.float32(.0493017))
-        # Use the header's binary32 values in the same code-unit convention.
-        coeff=np.array([1.5*mom*a,1.2e-8*3.08e24*a**3/(1.e12*h0**2*box),0.,0.,0.])
+        # The header length is in Mpc. Match the native cgs time and length
+        # conversions before converting the MOND acceleration to code units.
+        seconds_per_code_time=a**2/(h0*1.e5/3.08e24)
+        cm_per_code_length=a*box_mpc*3.08e24
+        a0_code=1.2e-8*seconds_per_code_time**2/cm_per_code_length
+        coeff=np.array([1.5*mom*a,a0_code,0.,0.,0.])
     l,r,axis,area,dist = faces
     axes = np.arange(len(l)),axis
     displacement = data[r,1:4]-data[l,1:4]
