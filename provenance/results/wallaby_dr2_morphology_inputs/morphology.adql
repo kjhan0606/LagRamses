@@ -1,0 +1,4 @@
+SELECT id, name, ra, dec, ell_maj, ell_min, ell_pa,
+       x_min, x_max, y_min, y_max
+FROM AS102.wallaby_pdr2_hr_catalogue_v01
+ORDER BY id
