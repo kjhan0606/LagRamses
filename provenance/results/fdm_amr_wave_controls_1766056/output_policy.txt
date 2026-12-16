@@ -1,0 +1,10 @@
+Synchronous all-wave controls at base 64 and 128 and a synchronous HJM control at base 64.
+The HJM controls keep coarse-level quantum pressure disabled, as in the existing subcycled baseline.
+Each fresh branch writes an initial and a final dump. noutput=2, aout=0.009899999778717757,0.0101.
+The first threshold writes the initial state at a~0.01. Periodic output and backup counters are 1e9.
+Estimated HDF5 payload is 4 x 67.6 MB plus 2 x 540 MB, about 1.35 GB total. No backups.
+The caps are 160 MiB per base-64 dump and 750 MiB per base-128 dump. Required free space is 3 GiB.
+Free bytes before launch: 187581606133760.
+effective=/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_wave_1766056/wave64/effective.nml
+effective=/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_wave_1766056/wave128/effective.nml
+effective=/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_wave_1766056/hjm_sync64/effective.nml

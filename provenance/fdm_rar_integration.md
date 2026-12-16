@@ -1172,6 +1172,21 @@ The effective inputs are under
 `wave64/effective.nml`, `wave128/effective.nml` and
 `hjm_sync64/effective.nml`.
 
+[Grammar 1766056 completed](results/fdm_amr_wave_controls_1766056/).
+All five histories used the same 13 parent intervals.
+Across base resolutions 64 and 128 the all-wave histories
+differ by 1.87 per cent on the fine side and 1.10 per cent
+on the coarse side in the final force relative to the
+finest all-wave reference. At base 64 the synchronous
+HJM–wave and all-wave histories differ by 2.57 per cent
+on the fine side. Changing only the HJM subcycle schedule
+gives 0.0179 per cent there with the same normalization.
+The result establishes a spatial sensitivity common to
+the wave and hybrid histories and a separate dependence on
+the full HJM approximation. Testing the coarse HJM quantum
+pressure and its interface with the wave level separately
+is necessary to attribute the representation difference.
+
 ### Matched baryonic accelerations for FDM and QUMOND
 
 [rar_zoom_fdm_bends.py](tools/rar_zoom_fdm_bends.py) uses one FDM
