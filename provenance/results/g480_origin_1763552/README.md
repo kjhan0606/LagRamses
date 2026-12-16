@@ -1,0 +1,9 @@
+# Locating the pressure correction in Group 480
+
+Grammar 1763552 uses [the isolated build](../../tools/g480_origin_build.sbatch) at 4a461710. Its parent is 56bc54a3, with the same initialization, physics source checks, compiler command, stellar tables and [pressure diagnostic](../g480_pfix_1763400/README.md). The [added routine](../../tools/g480_origin.inc) only reads solver arrays. Per active oct it retains eight local cell indices and two internal energies per cell for the duration of set_uold. The maximum auxiliary allocation for five million grids per rank is 800 MB per rank with four-byte indices and double precision.
+
+At entry after reverse ghost exchange, read the old state and the updated conservative state before the local gravity source. At exit read unew after gravity and pressure work, then uold after the pressure correction. For NENER=0, the pressure work routine updates the separate thermal variable enew. The gravity source updates momentum and reconstructs total energy from saved internal energy and the new kinetic energy. The sign transitions at this boundary therefore test numerical preservation of the conservative internal energy. A sign change already present on entry cannot be attributed solely to a particular Riemann flux. Earlier update stages, boundary exchange and coarse-fine fluxes all contribute.
+
+Region 2 uses updated tracer density above half the gas density in slot 18. Region 1 is the complement. The tracer selects gas from the initial zoom mask, without a birth-level requirement. It does not select a gravitationally bound galaxy. Counts refer to leaf updates. Use mass times proper interval for regional affected fractions and sum energy changes in physical units once per update.
+
+Verify the archived build records with `sha256sum -c artifacts.sha256`. A successful build establishes neither numerical replay nor a physical cause.
