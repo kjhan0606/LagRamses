@@ -8,6 +8,9 @@ from astropy.constants import G,M_sun,pc
 from lvhis_na import read,save,position,WCS
 
 root = Path(sys.argv[1])
+assert sys.argv[2:] in ([],['plummer'])
+plummer = sys.argv[2:]==['plummer']
+widths = (8,16) if plummer else (4,8)
 src = Path('provenance/results')
 unit = np.column_stack([f(np.arange(-5,6)*np.pi/32) for f in (np.cos,np.sin)])
 r = np.arange(40,137,16)
@@ -82,7 +85,10 @@ def field3(surface,step,h,t,half):
     d = np.hypot(x[:,None],x)
     assert d.max()<4096
     d[0,0] = 1
-    kernel = -scale*np.interp(d,*table(h,t))/d**3
+    if plummer:
+        kernel = -scale/(d*d+h*h)**1.5
+    else:
+        kernel = -scale*np.interp(d,*table(h,t))/d**3
     kernel[0,0] = 0
     spec = rfft2(surface,s=(n,n))
     sl = slice(k-half,k+half+1)
@@ -101,7 +107,10 @@ def measure(surface,tracer,step,h,t):
     mid = field3(surface,step,h,0,m)
     force = np.stack([map_coordinates(v,(points/step+m).T,order=1)
                       for v in mid.transpose(2,0,1)],axis=-1).reshape(len(r),2,11,2)
-    weighted = field3(surface,step,h,t,core)
+    if plummer:
+        weighted = mid[m-core:m+core+1,m-core:m+core+1]
+    else:
+        weighted = field3(surface,step,h,t,core)
     k = len(tracer)//2
     w = tracer[k-core:k+core+1,k-core:k+core+1]
     q = np.arange(-core,core+1)*step
@@ -176,9 +185,9 @@ for phot in read(src/'hgphot_inputs/phot.csv'):
                     return deposit(*rotate(x,y),m,step)
                 stars = surface(star_input)
                 gasmap = surface(gas_input)
-                for height in (4,8):
+                for height in widths:
                     gs = measure(stars,stars,step,height,height)
-                    gg = measure(gasmap,stars,step,height/2,height)
+                    gg = measure(gasmap,stars,step,height if plummer else height/2,height)
                     for ref in gs:
                         tag = f"{mode}_{case['key']}_{case['thick']}_{height}_{ref}"
                         g,s = gg[ref],gs[ref]
@@ -189,7 +198,7 @@ for phot in read(src/'hgphot_inputs/phot.csv'):
                                          lo=bounds[0] if bounds else '',hi=bounds[1] if bounds else '',
                                          d6=contrast(g+.6*s)))
 assert len(fields)==320 and len(rows)==320
-for height in (4,8):
+for height in widths:
     for ref in ('point','8','16','32','isolated'):
         group = [a for a in rows if a['height']==height and a['ref']==ref]
         coarse,fine = [{a['tag']:a for a in group if a['step']==v} for v in (1.,.5)]
