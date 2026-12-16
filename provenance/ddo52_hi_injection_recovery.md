@@ -592,6 +592,24 @@ and register a new plan before a new experiment. At roughly 1.5 GiB per
 job the full design could occupy about 83 GiB. Reassess measured pilot
 cost and retention before requesting a production allocation.
 
+### Frozen split execution
+
+Grammar array 1765014 runs the 55 fixed seeds in plan order with
+at most four simultaneous trials. Each trial uses four CPUs and retains
+the injected cubes, fit products, and compact diagnostics. The observed
+development storage was 1,122,937,182 bytes. The trial limit is
+1.5 GiB, giving a total budget of 82.5 GiB for the array. The free
+space check before submission exceeded the full budget. These are mock
+H I cubes and no RAMSES snapshots are written.
+
+The [array runner](tools/ddo52_natural_array.sbatch) records the plan,
+seed, split, and individual Slurm job ID for every trial. Grammar
+job 1765015 runs [the scorer](tools/ddo52_natural_score.sbatch) after
+the array finishes successfully. It verifies all 55 task receipts,
+constructs the manifest in the fixed plan order, and uses the existing
+independent-seed scorer for the full rings and sectors. No trial is
+dropped from the frozen split. The development run remains separate.
+
 ## Supplementary four-way decision on the fixed full-ring contrast
 
 The seed plan and the pairwise scores remain unchanged. The supplementary
