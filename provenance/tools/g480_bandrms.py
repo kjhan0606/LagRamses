@@ -7,7 +7,7 @@ from scipy.fft import rfftn,irfftn
 from lcdm_g434_trace_density import grid
 
 
-def run(root):
+def run(root,partition=None):
     n = 256
     def read(name):
         v,o = grid(root/'ics/level_008'/name,49,8)
@@ -29,6 +29,9 @@ def run(root):
         a = expand(a)
         if j in (2,8):
             zones[(zones==4)&a] = 2 if j==2 else 3
+    labels = ('inside_gt2','inside_1_2','outside_1_2','outside_3_8','outside_gt8')
+    if partition is not None:
+        zones,labels = partition(root,inside)
     key = zones.ravel()
     count = np.bincount(key)
     assert count.sum()==n**3 and min(count)>0
@@ -60,7 +63,7 @@ def run(root):
                 return np.bincount(key,weights=real.ravel()**2)
             e,p = energy(residual),energy(measured)
             np.testing.assert_allclose(np.sqrt(e.sum()/p.sum()),float(ref['error_over_measured']),rtol=1e-8)
-            for j,label in enumerate(('inside_gt2','inside_1_2','outside_1_2','outside_3_8','outside_gt8')):
+            for j,label in enumerate(labels):
                 out.writerow([lo,hi,label,count[j],count[j]/n**3,e[j]/e.sum(),
                               np.sqrt(e[j]/count[j]),np.sqrt(p[j]/count[j]),np.sqrt(e[j]/p[j])])
 
