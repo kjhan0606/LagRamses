@@ -2295,7 +2295,7 @@ subroutine fdm_init_psi()
 #endif
 
   !-------------------------------------------------------------
-  ! Scatter rho,theta onto AMR leaf cells -> psi = sqrt(rho) e^{i theta}
+  ! Seed all AMR cells. The base FFT needs covered cells before restriction.
   !-------------------------------------------------------------
   mass_loc = 0.0d0
   do ilevel=levelmin,nlevelmax
@@ -2312,32 +2312,30 @@ subroutine fdm_init_psi()
         igrid = headl(myid, ilevel)
         do while(igrid > 0)
            icell = ICELL_OF(igrid,ind)
-           if(son(icell) == 0)then
-              ! Map cell centre onto the levelmin grafic grid
-              p1 = xg(igrid,1)+xc(ind,1)-skip_loc(1)
-              p2 = xg(igrid,2)+xc(ind,2)-skip_loc(2)
-              p3 = xg(igrid,3)+xc(ind,3)-skip_loc(3)
-              xx1=(p1*(dxini(levelmin)/dxL)-xoff1(levelmin))/dxini(levelmin)
-              xx2=(p2*(dxini(levelmin)/dxL)-xoff2(levelmin))/dxini(levelmin)
-              xx3=(p3*(dxini(levelmin)/dxL)-xoff3(levelmin))/dxini(levelmin)
-              i1=max(1,min(ng1,int(xx1)+1))
-              i2=max(1,min(ng2,int(xx2)+1))
-              i3=max(1,min(ng3,int(xx3)+1))
-              idx = int(i1,i8b)+int(i2-1,i8b)*int(ng1,i8b) &
-                   +int(i3-1,i8b)*int(ng1,i8b)*int(ng2,i8b)
-              rho_cell = dm_share*max(rho_3d(idx),0.0d0)
-              theta_cell = theta_3d(idx)
-              if(fdm_use_hjm .and. ilevel < fdm_first_wave_level)then
-                 ! Fluid level: store (rho, S) with S unwrapped
-                 psi_re(icell) = rho_cell
-                 psi_im(icell) = hbar_code*theta_cell
-              else
-                 amp = sqrt(rho_cell)
-                 psi_re(icell) = amp*cos(theta_cell)
-                 psi_im(icell) = amp*sin(theta_cell)
-              end if
-              mass_loc = mass_loc + rho_cell * dx**3
+           ! Map cell centre onto the levelmin grafic grid
+           p1 = xg(igrid,1)+xc(ind,1)-skip_loc(1)
+           p2 = xg(igrid,2)+xc(ind,2)-skip_loc(2)
+           p3 = xg(igrid,3)+xc(ind,3)-skip_loc(3)
+           xx1=(p1*(dxini(levelmin)/dxL)-xoff1(levelmin))/dxini(levelmin)
+           xx2=(p2*(dxini(levelmin)/dxL)-xoff2(levelmin))/dxini(levelmin)
+           xx3=(p3*(dxini(levelmin)/dxL)-xoff3(levelmin))/dxini(levelmin)
+           i1=max(1,min(ng1,int(xx1)+1))
+           i2=max(1,min(ng2,int(xx2)+1))
+           i3=max(1,min(ng3,int(xx3)+1))
+           idx = int(i1,i8b)+int(i2-1,i8b)*int(ng1,i8b) &
+                +int(i3-1,i8b)*int(ng1,i8b)*int(ng2,i8b)
+           rho_cell = dm_share*max(rho_3d(idx),0.0d0)
+           theta_cell = theta_3d(idx)
+           if(fdm_use_hjm .and. ilevel < fdm_first_wave_level)then
+              ! Fluid level: store (rho, S) with S unwrapped
+              psi_re(icell) = rho_cell
+              psi_im(icell) = hbar_code*theta_cell
+           else
+              amp = sqrt(rho_cell)
+              psi_re(icell) = amp*cos(theta_cell)
+              psi_im(icell) = amp*sin(theta_cell)
            end if
+           if(son(icell) == 0) mass_loc = mass_loc + rho_cell * dx**3
            igrid = next(igrid)
         end do
      end do
@@ -2528,10 +2526,10 @@ subroutine fdm_init_psi_distributed()
   integer,allocatable::scount2(:),rcount2(:),sdispls2(:),rdispls2(:)
   integer(i8b),allocatable::send_gidx(:),recv_gidx(:)
   integer,allocatable::cellmap(:)
-  integer,allocatable::leaflvl(:)
-  real(dp),allocatable::celldx(:)
+  integer,allocatable::cell_level(:)
+  real(dp),allocatable::leaf_volume(:)
   real(dp),allocatable::reply(:),recvreply(:)
-  integer::n_leaf,n_recv,slot,s
+  integer::n_cells,n_recv,slot,s
 
   ! ---- Grid / unit setup (identical to serial fdm_init_psi) ----
   ! DM share: gas carries Omega_b under hydro (see serial routine)
@@ -2639,14 +2637,14 @@ subroutine fdm_init_psi_distributed()
   call MPI_ALLGATHER(loc_n0_i,1,MPI_INTEGER,locn0_all,1,MPI_INTEGER,MPI_COMM_WORLD,info)
 
   ! ================================================================
-  ! Gather slab psi -> local AMR leaf cells (request/reply Alltoallv)
+  ! Gather slab psi -> local AMR cells including covered parents (request/reply Alltoallv)
   ! ================================================================
   allocate(scount(0:ncpu-1),rcount(0:ncpu-1))
   allocate(sdispls(0:ncpu-1),rdispls(0:ncpu-1),pos(0:ncpu-1))
   scount = 0
 
   ! Pass 1: count requests per owning rank
-  n_leaf = 0
+  n_cells = 0
   do ilevel=levelmin,nlevelmax
      dx = 0.5d0**ilevel
      do ind=1,twotondim
@@ -2659,18 +2657,16 @@ subroutine fdm_init_psi_distributed()
         igrid = headl(myid, ilevel)
         do while(igrid > 0)
            icell = ICELL_OF(igrid,ind)
-           if(son(icell) == 0)then
-              p1 = xg(igrid,1)+xc(ind,1)-skip_loc(1)
-              p2 = xg(igrid,2)+xc(ind,2)-skip_loc(2)
-              p3 = xg(igrid,3)+xc(ind,3)-skip_loc(3)
-              xx1=(p1*(dxini(levelmin)/dxL)-xoff1(levelmin))/dxini(levelmin)
-              xx2=(p2*(dxini(levelmin)/dxL)-xoff2(levelmin))/dxini(levelmin)
-              xx3=(p3*(dxini(levelmin)/dxL)-xoff3(levelmin))/dxini(levelmin)
-              i3=max(1,min(ng3,int(xx3)+1))
-              owner = slab_owner(i3,start0_all,locn0_all,ncpu)
-              scount(owner) = scount(owner) + 1
-              n_leaf = n_leaf + 1
-           end if
+           p1 = xg(igrid,1)+xc(ind,1)-skip_loc(1)
+           p2 = xg(igrid,2)+xc(ind,2)-skip_loc(2)
+           p3 = xg(igrid,3)+xc(ind,3)-skip_loc(3)
+           xx1=(p1*(dxini(levelmin)/dxL)-xoff1(levelmin))/dxini(levelmin)
+           xx2=(p2*(dxini(levelmin)/dxL)-xoff2(levelmin))/dxini(levelmin)
+           xx3=(p3*(dxini(levelmin)/dxL)-xoff3(levelmin))/dxini(levelmin)
+           i3=max(1,min(ng3,int(xx3)+1))
+           owner = slab_owner(i3,start0_all,locn0_all,ncpu)
+           scount(owner) = scount(owner) + 1
+           n_cells = n_cells + 1
            igrid = next(igrid)
         end do
      end do
@@ -2681,10 +2677,10 @@ subroutine fdm_init_psi_distributed()
      sdispls(irank) = sdispls(irank-1) + scount(irank-1)
   end do
 
-  allocate(send_gidx(max(n_leaf,1)))
-  allocate(cellmap(max(n_leaf,1)))
-  allocate(celldx(max(n_leaf,1)))
-  allocate(leaflvl(max(n_leaf,1)))
+  allocate(send_gidx(max(n_cells,1)))
+  allocate(cellmap(max(n_cells,1)))
+  allocate(leaf_volume(max(n_cells,1)))
+  allocate(cell_level(max(n_cells,1)))
   pos = sdispls
 
   ! Pass 2: fill request buffers (bucketed by owner), record cell back-map
@@ -2701,26 +2697,24 @@ subroutine fdm_init_psi_distributed()
         igrid = headl(myid, ilevel)
         do while(igrid > 0)
            icell = ICELL_OF(igrid,ind)
-           if(son(icell) == 0)then
-              p1 = xg(igrid,1)+xc(ind,1)-skip_loc(1)
-              p2 = xg(igrid,2)+xc(ind,2)-skip_loc(2)
-              p3 = xg(igrid,3)+xc(ind,3)-skip_loc(3)
-              xx1=(p1*(dxini(levelmin)/dxL)-xoff1(levelmin))/dxini(levelmin)
-              xx2=(p2*(dxini(levelmin)/dxL)-xoff2(levelmin))/dxini(levelmin)
-              xx3=(p3*(dxini(levelmin)/dxL)-xoff3(levelmin))/dxini(levelmin)
-              i1=max(1,min(ng1,int(xx1)+1))
-              i2=max(1,min(ng2,int(xx2)+1))
-              i3=max(1,min(ng3,int(xx3)+1))
-              gidx = int(i1-1,i8b)+int(i2-1,i8b)*int(ng1,i8b) &
-                   +int(i3-1,i8b)*int(ng1,i8b)*int(ng2,i8b)
-              owner = slab_owner(i3,start0_all,locn0_all,ncpu)
-              slot = pos(owner) + 1            ! 1-based slot
-              pos(owner) = pos(owner) + 1
-              send_gidx(slot) = gidx
-              cellmap(slot)   = icell
-              celldx(slot)    = dvol
-              leaflvl(slot)   = ilevel
-           end if
+           p1 = xg(igrid,1)+xc(ind,1)-skip_loc(1)
+           p2 = xg(igrid,2)+xc(ind,2)-skip_loc(2)
+           p3 = xg(igrid,3)+xc(ind,3)-skip_loc(3)
+           xx1=(p1*(dxini(levelmin)/dxL)-xoff1(levelmin))/dxini(levelmin)
+           xx2=(p2*(dxini(levelmin)/dxL)-xoff2(levelmin))/dxini(levelmin)
+           xx3=(p3*(dxini(levelmin)/dxL)-xoff3(levelmin))/dxini(levelmin)
+           i1=max(1,min(ng1,int(xx1)+1))
+           i2=max(1,min(ng2,int(xx2)+1))
+           i3=max(1,min(ng3,int(xx3)+1))
+           gidx = int(i1-1,i8b)+int(i2-1,i8b)*int(ng1,i8b) &
+                +int(i3-1,i8b)*int(ng1,i8b)*int(ng2,i8b)
+           owner = slab_owner(i3,start0_all,locn0_all,ncpu)
+           slot = pos(owner) + 1            ! 1-based slot
+           pos(owner) = pos(owner) + 1
+           send_gidx(slot) = gidx
+           cellmap(slot)   = icell
+           leaf_volume(slot)    = merge(dvol, 0.0d0, son(icell) == 0)
+           cell_level(slot)   = ilevel
            igrid = next(igrid)
         end do
      end do
@@ -2761,7 +2755,7 @@ subroutine fdm_init_psi_distributed()
      sdispls2(irank) = 2*sdispls(irank)
      rdispls2(irank) = 2*rdispls(irank)
   end do
-  allocate(recvreply(0:max(2*n_leaf,1)-1))
+  allocate(recvreply(0:max(2*n_cells,1)-1))
   ! owner -> requester: send rcount2 (from rdispls2), recv scount2 (into sdispls2)
   call MPI_ALLTOALLV(reply,rcount2,rdispls2,MPI_DOUBLE_PRECISION, &
        recvreply,scount2,sdispls2,MPI_DOUBLE_PRECISION,MPI_COMM_WORLD,info)
@@ -2771,10 +2765,10 @@ subroutine fdm_init_psi_distributed()
   if(fdm_use_hjm)then
      ! reply carries (rho, S): fluid levels store as-is (S unwrapped);
      ! wave levels convert to psi.
-     do s=1,n_leaf
+     do s=1,n_cells
         icell = cellmap(s)
         rho_c = recvreply(2*(s-1))
-        if(leaflvl(s) < fdm_first_wave_level)then
+        if(cell_level(s) < fdm_first_wave_level)then
            psi_re(icell) = rho_c
            psi_im(icell) = recvreply(2*(s-1)+1)
         else
@@ -2782,16 +2776,16 @@ subroutine fdm_init_psi_distributed()
            psi_re(icell) = amp*cos(recvreply(2*(s-1)+1)/hbar_code)
            psi_im(icell) = amp*sin(recvreply(2*(s-1)+1)/hbar_code)
         end if
-        mass_loc = mass_loc + rho_c*celldx(s)
+        mass_loc = mass_loc + rho_c*leaf_volume(s)
      end do
   else
-     do s=1,n_leaf
+     do s=1,n_cells
         icell = cellmap(s)
         re = recvreply(2*(s-1))
         im = recvreply(2*(s-1)+1)
         psi_re(icell) = re
         psi_im(icell) = im
-        mass_loc = mass_loc + (re*re+im*im)*celldx(s)
+        mass_loc = mass_loc + (re*re+im*im)*leaf_volume(s)
      end do
   end if
 
@@ -2810,7 +2804,7 @@ subroutine fdm_init_psi_distributed()
   deallocate(start0_all,locn0_all)
   deallocate(scount,rcount,sdispls,rdispls,pos)
   deallocate(scount2,rcount2,sdispls2,rdispls2)
-  deallocate(send_gidx,recv_gidx,cellmap,leaflvl,celldx,reply,recvreply)
+  deallocate(send_gidx,recv_gidx,cellmap,cell_level,leaf_volume,reply,recvreply)
 
 contains
   integer function slab_owner(i3,s0,l0,np)

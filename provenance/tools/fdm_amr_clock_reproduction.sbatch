@@ -17,7 +17,15 @@ substeps=${2:-2}
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/fdm_amr_clock_reproduction.sbatch")
 source_run=$base/runs/fdm_spatial_convergence_1765652
 build=$base/runs/fdm_grafic_phase_1764758
-(cd "$build" && sha256sum --strict --status -c executable.sha256)
+manifest=executable.sha256
+if [[ -n "${3:-}" ]]; then
+    [[ "$3" =~ ^[1-9][0-9]*$ ]]
+    build=$base/builds/bimond_rational_$3
+    manifest=payload.sha256
+    grep -Fxq BUILD_COMPLETE "$build/COMPLETE"
+    grep -Fxq "commit $rev" "$build/revision.txt"
+fi
+(cd "$build" && sha256sum --strict --status -c "$manifest")
 (cd "$source_run" && grep -Fxq FDM_NONLINEAR_FORCE_VERIFIED COMPLETE
  sha256sum --strict --status -c inputs.sha256)
 free=$(df -B1 --output=avail "$base" | tail -1)
@@ -28,7 +36,8 @@ cd "$root"
 trap 'touch FAILED' ERR
 cp "$0" job.sbatch
 echo "$rev" > revision.txt
-cp "$build"/{executable_revision,binary_revision}.txt .
+printf 'binary=%s\n' "$build/ramses_final3d" > binary_origin.txt
+sha256sum "$build/ramses_final3d" > executable.sha256
 git -C "$repo" show "$rev:tests/check_fdm_clock.py" > check_fdm_clock.py
 cat > output_policy.txt <<POLICY
 Effective inputs: $root/all_wave/effective.nml and $root/hjm_wave/effective.nml.
@@ -103,8 +112,8 @@ for name in all_wave hjm_wave; do
         grep -Fxq " $setting" "$name/effective.nml"
     done
 done
-sha256sum job.sbatch revision.txt check_fdm_clock.py output_policy.txt ic/ic_* ic_fine/ic_* \
-    all_wave/effective.nml hjm_wave/effective.nml "$build/executable.sha256" > inputs.sha256
+sha256sum job.sbatch revision.txt check_fdm_clock.py output_policy.txt binary_origin.txt executable.sha256 ic/ic_* ic_fine/ic_* \
+    all_wave/effective.nml hjm_wave/effective.nml "$build/$manifest" > inputs.sha256
 for name in all_wave hjm_wave; do
     (
         cd "$name"
