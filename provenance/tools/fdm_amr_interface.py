@@ -213,12 +213,34 @@ def compare_temporal(root, endpoint):
     return dict(endpoint=endpoint, report_level=LEVEL, histories=histories, comparisons=comparisons)
 
 
-def compare_spatial(root, endpoint):
+def attribute_force_difference(gas, fdm, masks):
+    """Decompose the mean squared vector error including the interference term."""
+    attribution = {}
+    for name, mask in masks.items():
+        g, f = gas[:, mask], fdm[:, mask]
+        g2 = float(np.mean(np.sum(g*g, axis=0)))
+        f2 = float(np.mean(np.sum(f*f, axis=0)))
+        cross = float(2*np.mean(np.sum(g*f, axis=0)))
+        total = float(np.mean(np.sum((g+f)**2, axis=0)))
+        np.testing.assert_allclose(g2+f2+cross, total, rtol=1.e-12, atol=1.e-36)
+        attribution[name] = dict(
+            total_rms_code=float(np.sqrt(total)),
+            gas_rms_code=float(np.sqrt(g2)),
+            fdm_rms_code=float(np.sqrt(f2)),
+            gas_fraction_of_squared_difference=g2/total if total > 0 else None,
+            fdm_fraction_of_squared_difference=f2/total if total > 0 else None,
+            cross_fraction_of_squared_difference=cross/total if total > 0 else None,
+        )
+    return attribution
+
+
+def compare_spatial(root, endpoint, *, sources=False):
     """Compare a fixed physical patch on a common conservative deposition mesh."""
     cases = (("mesh32", 6), ("mesh64", 7), ("mesh128", 8))
     reference_epochs = None
     refined = None
     changes, histories = {}, {}
+    source_changes, final_forces = {}, {}
     for name, fine_level in cases:
         run = root / name
         initial_run = root / "mesh64_initial" if name == "mesh64" else run
@@ -255,8 +277,17 @@ def compare_spatial(root, endpoint):
         histories[name] = dict(parent_steps=steps, parent_dt_max=max(intervals),
                                parent_intervals=intervals, mass_drift_fraction=mass_drift.tolist(),
                                refined_mass_change=(np.sum((density1-density0)[:, refined], axis=1)/N**3).tolist())
-        changes[name] = (poisson_force(density1.sum(axis=0), final)
-                         - poisson_force(density0.sum(axis=0), initial))
+        final_force = poisson_force(density1.sum(axis=0), final)
+        changes[name] = final_force - poisson_force(density0.sum(axis=0), initial)
+        if sources:
+            final_forces[name] = final_force
+            source_changes[name] = np.stack([
+                poisson_force(after, final) - poisson_force(before, initial)
+                for after, before in zip(density1, density0, strict=True)
+            ])
+            closure = np.linalg.norm(source_changes[name].sum(axis=0) - changes[name])
+            if closure > 1.e-10*np.linalg.norm(changes[name]):
+                raise ValueError(f"{name} source forces do not reproduce the total change")
     # Separate any time-step differences from the nominal fixed-cap design.
     common_steps = len({len(h["parent_intervals"]) for h in histories.values()}) == 1
     if common_steps:
@@ -271,6 +302,26 @@ def compare_spatial(root, endpoint):
         coarse, middle, fine = vectors
         comparisons[label] = dict(mesh32_minus_mesh64=compare_regions(coarse, middle, masks, normalization=fine),
                                   mesh64_minus_mesh128=compare_regions(middle, fine, masks))
+        if sources:
+            source = [source_changes[name] for name, _ in cases]
+            final = [final_forces[name] for name, _ in cases]
+            if limit is not None:
+                source = [np.stack([lowpass_force(part, limit) for part in field]) for field in source]
+                final = [lowpass_force(field, limit) for field in final]
+            comparisons[label]["sources"] = {}
+            for i, pair in enumerate(("mesh32_minus_mesh64", "mesh64_minus_mesh128")):
+                gas, fdm = source[i] - source[i+1]
+                parts = attribute_force_difference(gas, fdm, masks)
+                for region, row in parts.items():
+                    rms = comparisons[label][pair][region]["delta_rms_code"]
+                    np.testing.assert_allclose(row["total_rms_code"], rms, rtol=1.e-9, atol=1.e-30)
+                comparisons[label]["sources"][pair] = dict(
+                    components=parts,
+                    force_change_relative_to_finest_final=compare_regions(
+                        vectors[i], vectors[i+1], masks, normalization=final[-1]),
+                    final_force_relative_to_finest_final=compare_regions(
+                        final[i], final[i+1], masks, normalization=final[-1]),
+                )
     return dict(endpoint=endpoint, report_level=LEVEL, common_parent_steps=bool(common_steps),
                 histories=histories, comparisons=comparisons)
 
@@ -284,11 +335,14 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--temporal", action="store_true")
     mode.add_argument("--spatial", action="store_true")
+    parser.add_argument("--sources", action="store_true", help="Decompose the spatial force comparison")
     args = parser.parse_args()
+    if args.sources and not args.spatial:
+        parser.error("--sources requires --spatial")
     if args.temporal:
         result = compare_temporal(args.root, args.endpoint)
     elif args.spatial:
-        result = compare_spatial(args.root, args.endpoint)
+        result = compare_spatial(args.root, args.endpoint, sources=args.sources)
     else:
         result = compare(args.root, args.endpoint, spectral_bands=args.spectral_bands, subcycle=args.subcycle)
     print(json.dumps(result, indent=2, allow_nan=False))
