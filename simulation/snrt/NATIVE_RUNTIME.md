@@ -2837,6 +2837,17 @@ particle-field difference 5.663e-11. New star IDs can still differ because
 they are allocated by rank. This run verifies Hilbert redistribution of
 CCSN receivers for the internal mixed-AMR fixture.
 
+The receiver lookup keeps each face probe for routing and overlap checks.
+It exchanges the gas state and center once for each distinct owned leaf
+after finding the receivers. Grammar replay 1763538 started from the same
+Hilbert checkpoint as 1763422. The two shell publications reached 120
+distinct receivers and reduced the material-state collective from 46,080
+and 69,120 values to 960 at each publication. Shell counts and energy
+receipts matched at log precision. Of 612 saved datasets compared, 604
+were identical and the largest field-normalized difference was 3.334e-16.
+Shell requests and probe identities still use global communication, so
+the payload savings apply to the material-state collective.
+
 A separate uniform single-explosion test (Grammar job 1763437) called the
 shell source and AMR publication kernels at time zero on the 128 pc grid.
 The six recipients conserve linear and angular momentum. Gas energy closes

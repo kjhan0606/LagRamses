@@ -843,6 +843,49 @@
             "sha256": "703ed461d9b548e67c5d0eb0b0184ee53bad021f18e689b50c34da2e38406fce"
           }
         },
+        "unique_receiver_mpi_exchange": {
+          "status": "passed_hilbert_restart_equivalence",
+          "scope": "Identical mixed-level CCSN Hilbert replay from step 2 to 4, with dust and CPU CHIMES. Receiver geometry and conservative state are exchanged once per owned leaf cell.",
+          "job": 1763538,
+          "baseline_job": 1763422,
+          "accounting": {
+            "state": "COMPLETED",
+            "exit_code": "0:0",
+            "elapsed": "00:00:16",
+            "mpi": 2,
+            "omp_per_rank": 4
+          },
+          "binary_sha256": "8c03efc7e61318b43cd490bcd67347d717cc075e4c07cfd2c63d424ba5e26933",
+          "source_sha256": "a97a3cc676ac8427dbfb7b51a944db5123e545ea2c5cb6e50e077e2118406a9f",
+          "compared_datasets": 612,
+          "exact_datasets": 604,
+          "maximum_normalized_field_difference": 3.3335881924186086e-16,
+          "material_values_per_mpi_collective": [
+            {
+              "shells": 240,
+              "unique_receivers": 120,
+              "old_material_values": 46080,
+              "new_material_values": 960,
+              "material_payload_reduction": 48.0,
+              "old_sample_lookup_bytes": 576000,
+              "new_sample_lookup_bytes": 92160
+            },
+            {
+              "shells": 360,
+              "unique_receivers": 120,
+              "old_material_values": 69120,
+              "new_material_values": 960,
+              "material_payload_reduction": 72.0,
+              "old_sample_lookup_bytes": 864000,
+              "new_sample_lookup_bytes": 138240
+            }
+          ],
+          "result": {
+            "path": "/gpfs/kjhan/LRD_JWST/.ccsn-unique-receivers-_g9y26us/result.json",
+            "sha256": "a46f869441d03c4e75c5347633df5234690eff15c277b0a319f1beffa7590f1c"
+          },
+          "limit": "The reduction measures the material-state collective only. Shell and probe identities remain replicated across ranks."
+        },
         "thermal_only_reference": {
           "grammar_job_array": 1763202,
           "cell_width_pc_fine_coarse": [
@@ -921,7 +964,7 @@
             "sha256": "767dab8172e4212fb222efd327b7e62ae353d0edab1c871320a52f704049c4bb"
           }
         },
-        "limits": "The AMR wiring fixture uses overlapping shell transactions. The single explosion comparison measures early evolution in uniform ambient gas, with terminal calibration unresolved. The validated Hilbert restart can assign different IDs to new stars because ID allocation uses rank-local order. Shell packets and the sampled material states are replicated across MPI ranks, so the small MPI pair gives no production scaling measurement."
+        "limits": "The AMR wiring fixture uses overlapping shell transactions. The single explosion comparison measures early evolution in uniform ambient gas, with terminal calibration unresolved. The validated Hilbert restart can assign different IDs to new stars because ID allocation uses rank-local order. Shell packets, probe identities and unique receiver states are replicated across MPI ranks. The small MPI replay verifies exchanged payload and numerical equivalence."
       }
     },
     "native_coupled_validation": {

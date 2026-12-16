@@ -50,13 +50,15 @@ contains
 #ifndef WITHOUTMPI
     include 'mpif.h'
 #endif
-    real(dp),allocatable :: packets(:,:),points(:,:),material(:,:),requests(:,:),updates(:,:)
+    real(dp),allocatable :: packets(:,:),material(:,:),requests(:,:),updates(:,:)
     integer(i8b),allocatable :: keys(:),ordered_keys(:)
+    integer(i8b) :: total_shells,previous_key
     integer,allocatable :: counts(:),displacements(:),hits(:),sample_order(:),sample_cell(:)
     integer,allocatable :: parent(:),first_shell(:),component(:),cell_order(:)
-    integer,allocatable :: indices(:),levels(:)
+    integer,allocatable :: sample_levels(:),cell_levels(:)
+    integer :: indices(nvector),levels(nvector)
     real(dp) :: x(nvector,3),sl,st,sd,sv,snh,st2,es,ps,dx,volume,axis_sign
-    real(dp) :: ds(3), mass, momentum(3), radiated, center(3), origin(3), mesh_scale
+    real(dp) :: probes(3,samples_per_shell), mass, momentum(3), radiated, center(3), origin(3), mesh_scale
     real(dp) :: rays(3,samples_per_shell), weighted_rays(3,samples_per_shell), angles(samples_per_shell)
     real(dp) :: torque(3), angular_residual, radius, requested_momentum
     real(dp) :: committed(4), momentum_residual, energy_residual, supplied
@@ -79,8 +81,11 @@ contains
 #else
     counts(1)=n_pending
 #endif
-    ns=sum(counts)
-    if(ns==0)return
+    total_shells=sum(int(counts,i8b))
+    if(total_shells==0)return
+    ierr=1
+    if(total_shells>(huge(np)-nvector)/samples_per_shell)return
+    ns=int(total_shells)
     displacements(1)=0
     do i=2,ncpu
        displacements(i)=displacements(i-1)+packet_width*counts(i-1)
@@ -96,30 +101,28 @@ contains
 #endif
 
     ! Sample four quadrants just across each face. A same-level or coarser
-    ! neighbor receives all coincident samples. Fine neighbors receive their
-    ! respective area shares. Each opposite face has exactly the same impulse.
+    ! neighbor receives all coincident samples; fine neighbors split the area.
+    ! Resolve identities before exchanging the state of each unique receiver.
     np=samples_per_shell*ns
-    allocate(points(3,np),keys(np),material(8,np),hits(np),indices(nvector),levels(nvector))
-    do s=1,ns
-       dx=packets(4,s)
-       do f=1,6
-          a=(f+1)/2;b=mod(a,3)+1;c=mod(b,3)+1
-          axis_sign=real(2*mod(f,2)-1,dp)
-          do q=1,samples_per_face
-             j=(s-1)*samples_per_shell+(f-1)*samples_per_face+q
-             ds(a)=axis_sign*0.50001_dp*dx
-             ds(b)=real(2*mod(q,2)-1,dp)*0.25_dp*dx
-             ds(c)=real(2*((q-1)/2)-1,dp)*0.25_dp*dx
-             points(:,j)=modulo(packets(1:3,s)+ds,boxlen)
-          enddo
+    allocate(keys(np),hits(np),sample_levels(np))
+    do f=1,6
+       a=(f+1)/2;b=mod(a,3)+1;c=mod(b,3)+1
+       axis_sign=real(2*mod(f,2)-1,dp)
+       do q=1,samples_per_face
+          j=(f-1)*samples_per_face+q
+          probes(a,j)=axis_sign*0.50001_dp
+          probes(b,j)=real(2*mod(q,2)-1,dp)*0.25_dp
+          probes(c,j)=real(2*((q-1)/2)-1,dp)*0.25_dp
        enddo
     enddo
-    keys=0; material=0; hits=0; status=0
-    mesh_scale=boxlen/dble(icoarse_max-icoarse_min+1)
-    origin=real([icoarse_min,jcoarse_min,kcoarse_min],dp)
+    keys=0;hits=0;sample_levels=0
     do first=1,np,nvector
-       last=min(np,first+nvector-1)
-       x(:last-first+1,:)=transpose(points(:,first:last))
+       last=first+min(nvector-1,np-first)
+       do j=first,last
+          s=1+(j-1)/samples_per_shell
+          q=1+mod(j-1,samples_per_shell)
+          x(j-first+1,:)=modulo(packets(1:3,s)+packets(4,s)*probes(:,q),boxlen)
+       enddo
        call get_cell_index(indices,levels,x,nlevelmax,last-first+1)
        do j=first,last
           k=j-first+1;cell=indices(k)
@@ -132,57 +135,38 @@ contains
           if(cpu_map(father(grid))/=myid)cycle
           lev=levels(k)
           if(lev<levelmin.or.lev>nlevelmax)cycle
-          dx=mesh_scale*0.5d0**lev
-          volume=dx**3
-          child=ICHILD_OF(cell)-1
-          do a=1,3
-             center(a)=(xg(grid,a)-origin(a))*mesh_scale+merge(0.5_dp,-0.5_dp,btest(child,a-1))*dx
-          enddo
-          mass=uold(cell,1);momentum=uold(cell,2:4)
-#ifdef DUST_DYNAMICS
-          if(dust_relative_motion)then
-             call dust_phase_read(uold(cell,:),phase_mass,phase_momentum,mass,momentum,kinetic,h)
-             if(h/=0)status=1
-          endif
-#endif
+          sample_levels(j)=lev
           keys(j)=ior(ishft(int(myid,i8b),32),int(cell,i8b))
-          material(:,j)=[mass*volume,momentum*volume,volume,center]
           hits(j)=1
        enddo
     enddo
-    deallocate(points)
 #ifndef WITHOUTMPI
-    call MPI_ALLREDUCE(status,ierr,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
-    if(info/=0)call MPI_ABORT(MPI_COMM_WORLD,info,status)
-    if(ierr/=0)return
     call MPI_ALLREDUCE(MPI_IN_PLACE,hits,np,MPI_INTEGER,MPI_SUM,MPI_COMM_WORLD,info)
     if(info/=0)call MPI_ABORT(MPI_COMM_WORLD,info,status)
 #endif
-    ierr=1
-    if(any(hits/=1).or.status/=0)return
+    if(any(hits/=1))return
     deallocate(hits)
 #ifndef WITHOUTMPI
     call MPI_ALLREDUCE(MPI_IN_PLACE,keys,np,MPI_INTEGER8,MPI_MAX,MPI_COMM_WORLD,info)
     if(info/=0)call MPI_ABORT(MPI_COMM_WORLD,info,status)
-    call MPI_ALLREDUCE(MPI_IN_PLACE,material,8*np,MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,info)
-    if(info/=0)call MPI_ABORT(MPI_COMM_WORLD,info,status)
 #endif
 
-    ! Canonicalize sample targets. Union shells that share a receiving cell
-    ! so energy capping sees the sum of all kicks there. Disconnected shells
-    ! are independent and do not throttle each other.
-    allocate(ordered_keys(np),sample_order(np),sample_cell(np),parent(ns),first_shell(np))
+    ! Union shells sharing a receiver so the energy cap sees all kicks.
+    ! Disconnected shells remain independent.
+    allocate(ordered_keys(np),sample_order(np),sample_cell(np),parent(ns),first_shell(np),cell_levels(np))
     call sort_targets(keys,sample_order)
     ordered_keys=keys(sample_order)
     parent=[(s,s=1,ns)]
-    n_unique=0
+    n_unique=0;previous_key=0
     do j=1,np
        k=sample_order(j)
        s=1+(k-1)/samples_per_shell
-       if(j==1)then
-          n_unique=1;first_shell(n_unique)=s
-       else if(ordered_keys(j)/=ordered_keys(j-1))then
-          n_unique=n_unique+1;first_shell(n_unique)=s
+       if(ordered_keys(j)/=previous_key)then
+          previous_key=ordered_keys(j)
+          n_unique=n_unique+1
+          keys(n_unique)=ordered_keys(j)
+          first_shell(n_unique)=s
+          cell_levels(n_unique)=sample_levels(k)
        else
           r=component_root(s)
           h=component_root(first_shell(n_unique))
@@ -190,6 +174,45 @@ contains
        endif
        sample_cell(k)=n_unique
     enddo
+    deallocate(ordered_keys,sample_order,sample_levels)
+
+    ! Each receiver's owner supplies the conservative state once. No ghost
+    ! data enter the shell calculation, even when neighboring probes coincide.
+    if(n_unique>huge(np)/8)return
+    allocate(material(8,n_unique))
+    material=0;status=0
+    mesh_scale=boxlen/dble(icoarse_max-icoarse_min+1)
+    origin=real([icoarse_min,jcoarse_min,kcoarse_min],dp)
+    do k=1,n_unique
+       owner=int(ishft(keys(k),-32))
+       if(owner/=myid)cycle
+       cell=int(iand(keys(k),int(z'FFFFFFFF',i8b)))
+       grid=IGRID_OF(cell)
+       child=ICHILD_OF(cell)-1
+       dx=mesh_scale*0.5d0**cell_levels(k)
+       volume=dx**3
+       do a=1,3
+          center(a)=(xg(grid,a)-origin(a))*mesh_scale+merge(0.5_dp,-0.5_dp,btest(child,a-1))*dx
+       enddo
+       mass=uold(cell,1);momentum=uold(cell,2:4)
+#ifdef DUST_DYNAMICS
+       if(dust_relative_motion)then
+          call dust_phase_read(uold(cell,:),phase_mass,phase_momentum,mass,momentum,kinetic,h)
+          if(h/=0)status=1
+       endif
+#endif
+       material(:,k)=[mass*volume,momentum*volume,volume,center]
+    enddo
+    deallocate(cell_levels)
+#ifndef WITHOUTMPI
+    call MPI_ALLREDUCE(MPI_IN_PLACE,status,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
+    if(info/=0)call MPI_ABORT(MPI_COMM_WORLD,info,h)
+#endif
+    if(status/=0)return
+#ifndef WITHOUTMPI
+    call MPI_ALLREDUCE(MPI_IN_PLACE,material,8*n_unique,MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,info)
+    if(info/=0)call MPI_ABORT(MPI_COMM_WORLD,info,status)
+#endif
 
     call units(sl,st,sd,sv,snh,st2)
     es=sd*sl**3*sv**2;ps=sd*sl**3*sv
@@ -201,15 +224,16 @@ contains
        first=(s-1)*samples_per_shell+1
        last=first+samples_per_shell-1
        do q=1,samples_per_shell
-          rays(:,q)=modulo(material(6:8,first+q-1)-packets(:3,s)+0.5_dp*boxlen,boxlen)-0.5_dp*boxlen
+          rays(:,q)=modulo(material(6:8,sample_cell(first+q-1))-packets(:3,s)+0.5_dp*boxlen,boxlen)-0.5_dp*boxlen
        enddo
        call balance_ccsn_radial_weights(samples_per_shell,rays,angles,weighted_rays,status)
        if(status/=ramses_bridge_ok)then
           if(myid==1)write(*,*)'CCSN shell does not bracket its source, packet=',s,' center=',packets(:3,s)
           return
        endif
-       if(any(material(5,first:last)/=material(5,first)))mixed_stencils=mixed_stencils+1
-       if(any(ishft(keys(first:last),-32)/=ishft(keys(first),-32)))interrank_stencils=interrank_stencils+1
+       if(any(material(5,sample_cell(first:last))/=material(5,sample_cell(first))))mixed_stencils=mixed_stencils+1
+       if(any(ishft(keys(sample_cell(first:last)),-32)/=ishft(keys(sample_cell(first)),-32))) &
+            interrank_stencils=interrank_stencils+1
        radius=maxval(norm2(rays,dim=1))
        torque=[sum(rays(2,:)*weighted_rays(3,:)-rays(3,:)*weighted_rays(2,:)), &
                sum(rays(3,:)*weighted_rays(1,:)-rays(1,:)*weighted_rays(3,:)), &
@@ -223,16 +247,7 @@ contains
           requests(5,k)=requests(5,k)+packets(7,s)/es/samples_per_shell
        enddo
     enddo
-    k=0
-    do j=1,np
-       if(j>1)then
-          if(ordered_keys(j)==ordered_keys(j-1))cycle
-       endif
-       k=k+1
-       keys(k)=ordered_keys(j)
-       ! The destination cannot replace material still needed by a later
-       ! sample, so keep the original sample index through the component sort.
-       sample_cell(k)=sample_order(j)
+    do k=1,n_unique
        component(k)=component_root(first_shell(k))
        cell_order(k)=k
     enddo
@@ -256,8 +271,8 @@ contains
             group_impulse(3,nh),group_energy(nh),group_retention(nh))
        do j=1,nh
           k=cell_order(first+j-1)
-          group_mass(j)=material(1,sample_cell(k))
-          group_momentum(:,j)=material(2:4,sample_cell(k))
+          group_mass(j)=material(1,k)
+          group_momentum(:,j)=material(2:4,k)
           group_impulse(:,j)=requests(:3,k)
           group_energy(j)=requests(4,k)
           group_retention(j)=min(requests(5,k)/requests(4,k),1.0_dp)
@@ -267,7 +282,7 @@ contains
        if(status/=ramses_bridge_ok)return
        do j=1,nh
           k=cell_order(first+j-1)
-          volume=material(5,sample_cell(k))
+          volume=material(5,k)
           updates(:,k)=[dm(:,j),de(j)]/volume
        enddo
        radiated=radiated+sum(loss)
@@ -278,7 +293,7 @@ contains
     ierr=1
     committed=0
     do k=1,n_unique
-       committed=committed+material(5,sample_cell(k))*updates(:,k)
+       committed=committed+material(5,k)*updates(:,k)
     enddo
     supplied=sum(packets(5,:))/es
     momentum_residual=maxval(abs(committed(:3)))/(sum(packets(6,:))/ps)
