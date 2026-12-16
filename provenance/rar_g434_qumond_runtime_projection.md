@@ -89,6 +89,32 @@ mask. The result verifies differences between the prescribed
 histories at common redshift. The same-input Newtonian-baryon
 comparison at z = 94.52 tests the gravity switch separately.
 
+## Continuation from the z-near-86 checkpoint to z = 49
+
+The next two jobs continue from the verified output of 1765622
+with the same 16-rank layout, baryon-only expansion, physics and
+0.085 synchronized timestep cap. The first uses aout = 0.015
+(z = 65.667) and the second uses aout = 0.020 (z = 49).
+Each records only the first completed step at or above its
+target scale factor, with noutput = 1, tout = 1e100 and
+foutput = fbackup = 1e9. The synchronized integrator can cross
+the target within a step. The audit records the actual endpoint,
+verifies that the preceding step was below the target, and
+requires the snapshot header to match the final synchronized
+state. The maximum of 160 additional coarse steps is an
+independent runtime limit. If it is reached without the target,
+the run does not pass the endpoint test.
+
+The estimates for these legs on the early mesh are about
+122 and 117 steps, respectively, or about 25 and 24 hours
+at the earlier median. Each reserves up to 42 hours on
+Grammar, whose partition limit is 48 hours. Both reserve
+320 GiB on one CPU node. Expect one 15.43 GB checkpoint per
+leg at the current mesh size, with 24 GiB per run allocated
+to files and no backups. New refinement, changing cell
+fractions, Poisson work, and further timestep reductions
+can change the file size or runtime.
+
 ## Readiness for a self-consistent galaxy evolution run
 
 Astra 6.3 reviewed Paper II revision 795d22c and the tracked validation

@@ -113,7 +113,7 @@ def stage(qumond, lcdm, gas_deck, output):
                       "fixed_refinement_mask":True,"steps":1},indent=2))
 
 
-def audit(path, resume_from, expected_steps=1, timestep=None, adaptive=False):
+def audit(path, resume_from, expected_steps=1, timestep=None, adaptive=False, target_scale=None, timestep_cap=None):
     log = path.read_text()
     if "Run completed" not in log or re.search(r"ERROR:|FATAL:|failed to converge|NaN/Inf detected|did not converge",log,re.I):
         raise ValueError("The coupled Group 434 startup did not complete cleanly")
@@ -125,6 +125,12 @@ def audit(path, resume_from, expected_steps=1, timestep=None, adaptive=False):
         raise ValueError("Missing synchronized QUMOND restart or distributed restore receipt")
     field = records(log,"RAR_QUMOND_PUBLICATION_V1",10)
     end = records(log,"RAR_QUMOND_EVOLVE_END_V1",5)
+    if target_scale is not None:
+        if not adaptive or reference is None or not 0 < len(end) <= expected_steps:
+            raise ValueError("Scale-factor stop requires a bounded adaptive continuation")
+        if not np.isfinite(target_scale) or not reference["final_scale_factor"] < target_scale <= 1.0:
+            raise ValueError("Invalid target scale factor")
+        expected_steps = len(end)
     if len(field)<2*expected_steps+1 or end.shape!=(expected_steps,5):
         raise ValueError("Missing synchronized steps or gravity fields")
     if field[:,2].min()<1_000_000 or np.max(abs(field[:,5:7]))>1e-9:
@@ -164,12 +170,16 @@ def audit(path, resume_from, expected_steps=1, timestep=None, adaptive=False):
     np.testing.assert_array_equal(np.unique(field[:,0]), epochs)
     if not np.all(np.diff(np.r_[initial_scale, gas[:,1]])>0.):
         raise ValueError("Non-increasing expansion epoch")
+    if target_scale is not None and not np.r_[initial_scale, gas[:,1]][-2] < target_scale <= gas[-1,1]:
+        raise ValueError("Final step did not contain the first crossing of the target scale factor")
     np.testing.assert_allclose(gas[:,1], endpoint[:,1], rtol=0., atol=1e-14)
     np.testing.assert_allclose(end[:,2]-end[:,1], end[:,3], rtol=0., atol=1e-11)
     np.testing.assert_allclose(end[1:,1], end[:-1,2], rtol=0., atol=1e-11)
     np.testing.assert_allclose(field[[0,-1],1], [end[0,1],end[-1,2]], rtol=0., atol=1e-11)
     if timestep is not None:
         np.testing.assert_allclose(end[:,3], timestep, rtol=0., atol=1e-12)
+    if timestep_cap is not None and (np.any(end[:,3] <= 0) or np.any(end[:,3] > timestep_cap + 1e-12)):
+        raise ValueError("Timestep outside the registered cap")
     if reference is not None:
         if adaptive or "final_time" in reference:
             np.testing.assert_allclose(end[0,1], reference["final_time"], rtol=0., atol=1e-11)
@@ -345,6 +355,8 @@ if __name__=="__main__":
     audit_parser.add_argument("--resume-from",type=Path)
     audit_parser.add_argument("--expected-steps",type=int,default=1)
     audit_parser.add_argument("--timestep",type=float)
+    audit_parser.add_argument("--target-scale-factor", type=float)
+    audit_parser.add_argument("--timestep-cap", type=float)
     audit_parser.add_argument("--adaptive", action="store_true")
     compare_parser=mode.add_parser("compare-timesteps")
     compare_parser.add_argument("full",type=Path)
@@ -376,4 +388,5 @@ if __name__=="__main__":
     elif args.mode=="summarize-profile":
         summarize_profile(args.directory, args.reference)
     else:
-        audit(args.log,args.resume_from,args.expected_steps,args.timestep,args.adaptive)
+        audit(args.log, args.resume_from, args.expected_steps, args.timestep, args.adaptive,
+              target_scale=args.target_scale_factor, timestep_cap=args.timestep_cap)
