@@ -779,8 +779,10 @@ The run disables periodic outputs and backups, and budgets 2.1 GiB
 for eight snapshots with a 3 GiB cap. The launch record shows
 188,638,000,316,416 bytes available before initialization.
 
-Grammar analysis job 1765712 depends on successful completion of
-1765652. It reads the same eight completed snapshots and adds no
+Grammar analysis job 1765717 depends on successful completion of
+1765652. The former job 1765712 was replaced while pending after an
+isolated import check identified a missing packaged module. The
+replacement reads the same eight completed snapshots and adds no
 simulation outputs. It measures the gas and FDM wave contributions
 using the same linear discrete Poisson operator and the same physical
 Fourier modes, each with its own initial even response subtracted.
