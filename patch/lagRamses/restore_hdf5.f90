@@ -55,6 +55,7 @@ subroutine restore_amr_hdf5()
   logical :: preserve_hilbert, qh_schema_exists, checkpoint_complete, qh_requested
   logical :: extend_qumond_level
   integer :: qh_schema, qh_gas_only, qh_mond_flag, qh_mond_type, qh_mu_type
+  integer :: saved_sinks
   real(dp) :: qh_acceleration_file(ndim+1), requested_cosmology(4)
   integer :: owned_grid_count, owned_grid_first
   real(dp), allocatable :: bound_high(:), bound_middle(:), bound_low(:)
@@ -246,6 +247,17 @@ subroutine restore_amr_hdf5()
      qh_checkpoint_restored=.true.
   endif
   call hdf5_close_group(grp_id)
+  if(extend_qumond_level.and.sink)then
+     call hdf5_open_group('/sinks', grp_id)
+     call hdf5_restore_header_int_checked(grp_id, 'nsink', saved_sinks)
+     call hdf5_close_group(grp_id)
+     ! The legacy Bondi sampler changes radius with the requested cap.
+     ! Coordinate a separate prescription transition for existing sinks.
+     if(saved_sinks/=0)then
+        if(myid==1)write(*,*) 'ERROR: QUMOND restart extension with existing Bondi sinks is unsupported'
+        call hdf5_restart_abort
+     endif
+  endif
 
   iout=restart_output_index(cosmo,noutput,aout,tout,aexp,t)
   nstep_coarse_old = nstep_coarse

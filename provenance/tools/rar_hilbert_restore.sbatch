@@ -76,12 +76,15 @@ done
 ln -s "$fixture/ssp" ssp
 if [[ -n "$extension" ]]; then
     grep -Fxq ' levelmax=10' continuous/effective.nml
-    sed -i 's/^ levelmax=10$/ levelmax=5/' continuous/effective.nml
+    # The preserved sink interface needs at least this cap for its
+    # Bondi sampling radius. Keep the source switches on before birth.
+    sed -i -e 's/^ n_star=0.01$/ n_star=1.d10/' \
+        -e '/^ create_sinks=.true.$/a\ n_sink=1.d10' continuous/effective.nml
 fi
 sed -e '/ outformat='\''hdf5'\''/a\ informat="hdf5"' -e 's/ nrestart=0/ nrestart=1/' \
     -e "s/^ foutput=$interval$/ foutput=$((2*interval))/" continuous/effective.nml > resume/effective.nml
 if [[ -n "$extension" ]]; then
-    sed -i 's/^ levelmax=5$/ levelmax=6/' resume/effective.nml
+    sed -i -e 's/^ levelmax=10$/ levelmax=11/' -e 's/^ nsubcycle=10\*1$/ nsubcycle=11*1/' resume/effective.nml
 fi
 printf '%s checkpoint verification with four CPU ranks. %s/{continuous,resume}/effective.nml. noutput=1 aout=1.1 tout=1e100 fbackup=1e9. Continuous snapshots at steps %s and %s. Resume writes only at step %s. Three dumps, <=64 MiB each, up to 256 MiB total with logs and build. Available bytes %s.\n' \
     "$model" "$out" "$interval" "$((2*interval))" "$((2*interval))" "$free" > storage.txt
@@ -220,7 +223,7 @@ for mode in continuous resume; do
 done
 grep -Fq 'HDF5: streaming restore with saved Hilbert ownership' resume/run.log
 if [[ -n "$extension" ]]; then
-    grep -Eq 'RAR_QUMOND_RESTART_LEVEL_EXTENSION_V1[[:space:]]+5[[:space:]]+6' resume/run.log
+    grep -Eq 'RAR_QUMOND_RESTART_LEVEL_EXTENSION_V1[[:space:]]+10[[:space:]]+11' resume/run.log
 fi
 if [[ "$model" != newton ]]; then
     grep -Fq RAR_QUMOND_RESTART_CLOCK_V1 resume/run.log
@@ -242,9 +245,13 @@ with h5py.File("continuous/output_00001/data_00001.h5") as checkpoint, \
      h5py.File("resume/output_00002/data_00002.h5") as resumed:
     old_cap, new_cap = [int(file["header"].attrs["nlevelmax"].item()) for file in (checkpoint, resumed)]
     if sys.argv[3]:
-        np.testing.assert_equal((old_cap, new_cap), (5, 6))
+        np.testing.assert_equal((old_cap, new_cap), (10, 11))
         assert not any(int(name.removeprefix("level_")) > old_cap and len(group["xg_1"])
                        for name, group in resumed["amr"].items())
+        for file in (checkpoint, uninterrupted, resumed):
+            assert file["sinks"].attrs["nsink"].item() == file["particles"].attrs["npart_total"].item() == 0
+        for field in ("qumond_proper_time", "qumond_source_generation"):
+            np.testing.assert_allclose(uninterrupted["header"].attrs[field], resumed["header"].attrs[field], rtol=1e-12)
     else:
         np.testing.assert_equal(new_cap, old_cap)
     key_scale = 8 ** (new_cap - old_cap)
@@ -252,13 +259,20 @@ with h5py.File("continuous/output_00001/data_00001.h5") as checkpoint, \
         np.testing.assert_array_equal(key_scale * checkpoint["domain"][field][:], resumed["domain"][field][:])
     for field in ("aexp", "time", "nstep_coarse"):
         np.testing.assert_allclose(uninterrupted["header"].attrs[field], resumed["header"].attrs[field], rtol=1e-12)
-    errors = {}
+    errors, gravity_errors = {}, {}
     for level in uninterrupted["hydro"]:
         mesh_ref, mesh_res = (file["amr"][level] for file in (uninterrupted, resumed))
         np.testing.assert_array_equal(mesh_ref["ngrid_per_cpu"][:], mesh_res["ngrid_per_cpu"][:])
         order = [np.lexsort([mesh[f"xg_{i}"][:] for i in (3, 2, 1)]) for mesh in (mesh_ref, mesh_res)]
         for field in ("xg_1", "xg_2", "xg_3"):
             np.testing.assert_array_equal(mesh_ref[field][:][order[0]], mesh_res[field][:][order[1]])
+        if sys.argv[3]:
+            np.testing.assert_array_equal(*(mesh["son_flag"][:].reshape(-1, 8)[idx]
+                                           for mesh, idx in zip((mesh_ref, mesh_res), order)))
+            for field in ("phi", "f_1", "f_2", "f_3"):
+                ref, res = [file["gravity"][level][field][:].reshape(-1, 8)[idx]
+                            for file, idx in zip((uninterrupted, resumed), order)]
+                gravity_errors[f"{level}/{field}"] = float(np.max(abs(ref-res)) / max(np.max(abs(ref)), 1e-30))
         for field in uninterrupted["hydro"][level]:
             ref, res = [file["hydro"][level][field][:].reshape(-1, 8)[idx]
                         for file, idx in zip((uninterrupted, resumed), order)]
@@ -267,7 +281,10 @@ with h5py.File("continuous/output_00001/data_00001.h5") as checkpoint, \
         raise ValueError(errors)
     output = dict(max_relative_hydro_difference=max(errors.values()), field_differences=errors)
     if sys.argv[3]:
-        output.update(initial_level_cap=old_cap, resumed_level_cap=new_cap, hilbert_key_scale=key_scale)
+        if max(gravity_errors.values()) > 1e-6:
+            raise ValueError(gravity_errors)
+        output.update(initial_level_cap=old_cap, resumed_level_cap=new_cap, hilbert_key_scale=key_scale,
+                      maximum_relative_gravity_difference=max(gravity_errors.values()))
     if sys.argv[1] == "zoom-tracer":
         checkpoints = (checkpoint, uninterrupted, resumed)
         for hdf in checkpoints:
@@ -291,7 +308,7 @@ with h5py.File("continuous/output_00001/data_00001.h5") as checkpoint, \
             raise ValueError("Missing initialization read receipt for the level tag")
         output.update(tracer_mass=tracer_mass, tracer_fraction_range=[low, high],
                       checkpoint_tracer_bit=16)
-    if sys.argv[1] in ("stellar", "adaptive", "zoom-tracer"):
+    if sys.argv[1] in ("stellar", "adaptive", "zoom-tracer") and not sys.argv[3]:
         stars = checkpoint["particles"]["identity"][:] > 0
         nsink = int(np.asarray(checkpoint["sinks"].attrs["nsink"]).item())
         if not stars.any() or nsink < 1:
