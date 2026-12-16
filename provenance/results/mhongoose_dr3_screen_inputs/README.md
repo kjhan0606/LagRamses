@@ -1,0 +1,45 @@
+# MHONGOOSE DR3 inputs for an independent-galaxy imaging screen
+
+The [public deep release](https://mhongoose.astron.nl/Public-Data-Release.html)
+links to [DR3 moment products](https://drive.google.com/drive/folders/1DeC_ZmvrWQWeve_C8cuUDW3z0dVk_ShA).
+We register all eleven targets listed there. The survey centre
+and distance columns are from [de Blok et al. (2024), Table 1](https://www.aanda.org/articles/aa/pdf/2024/08/aa48297-23.pdf#page=5).
+Use the directory ID J0310-39 for ESO 300-G016, whose label is
+printed differently in the survey table. Coordinates establish
+that identity. The register contains only r05_t00 corrected
+integrated intensity, projected source labels, and primary beams
+under data/mhongoose/dr3_r05. The first and second moments,
+velocity profiles, and line cubes do not enter.
+
+The geometrical screen carries over the WALLABY test of seven
+radial triplets with 32 arcsec spacing. From the label closest
+to the survey position, use the largest connected component of
+positive corrected intensity inside the valid primary beam.
+Estimate the projected axis ratio, position angle and intensity
+centroid from the component. Repeat the opposing-ray support test at
+the survey position, the intensity centroid and the unique S4G
+counterpart within 120 arcsec where available. Apply axis-ratio
+offsets of 0 and ±0.05 and position-angle offsets of 0 and ±5 degrees.
+A geometry pass requires two deprojected beam widths per ring
+gap and at least seven reflection-symmetric opposing pairs
+including the major axis. These common rays must survive every
+radius and trial geometry in that triplet. Beam and geometry
+are evaluated on the delivered r05_t00 map.
+
+An independent imaging candidate additionally needs a unique S4G
+counterpart assigned to the same H I label, a survey centre within one
+major beam of that label, and no match in the existing position
+inventory within 120 arcsec. Flag the four DR3 targets already
+used in the earlier MHONGOOSE W1/deep coverage or force studies.
+The screen preserves coverage counts for old and new targets.
+Passing selects a candidate for a stellar mass map and a velocity-blind
+force comparison. It does not establish an acceleration match.
+
+For the two candidates with the original 40, 72 and 104 arcsec
+triplet, the subsequent photometry audit uses the [IC 1954](https://irsa.ipac.caltech.edu/data/SPITZER/S4G/galaxies/IC1954.html)
+and [NGC 1672](https://irsa.ipac.caltech.edu/data/SPITZER/S4G/galaxies/NGC1672.html)
+3.6 micron files. The [checksum list](s4g.sha256) names the P1
+mosaics, P2 masks and P3 fixed-ellipse tables. The [catalogue rows](photometry.csv)
+contain the photometric centres, sky measurements, magnitudes and
+outer isophotal shapes from IRSA TAP. The audit repeats the beam
+and tracer check in the infrared as well as the H I geometry.
