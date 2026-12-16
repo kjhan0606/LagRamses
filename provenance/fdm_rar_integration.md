@@ -815,6 +815,28 @@ time-level of coarse boundary state and potential each fine
 substep reads before changing call order. Keep the exercised
 uniform wave path as a regression reference.
 
+The [native reproduction](results/fdm_amr_clock_baseline/) recorded
+zero FDM advance on the first nonzero gas step. A partial L7 mesh
+also exposed an earlier reflux failure because the GRAFIC
+initializer left covered parents empty. Revision `e7cf560e`
+initializes those parents from the same seed field and counts only
+leaf volumes in the mass inventory. Build 1765768 and run 1765770
+test that change separately.
+
+Revisions `8dbd045c` and `d74b66f4` add a shared-interval path for
+gas and FDM without particles or AMR subcycling. Once the finest
+occupied level has selected its interval subject to every parent
+cap, the time driver completes its stop check and advances FDM
+parent first, at the original simulation time, before advancing the
+global clock. The normal AMR restriction still runs on unwind.
+Build 1765785 and dependent run 1765787 exercise all-wave and
+HJM–wave patches with no snapshot or backup outputs. The verifier
+requires exactly one parent-first FDM dispatch per level for each
+completed step, agreement with the Godunov interval, and variation
+of the accepted interval over the short run. This checks the time
+accounting, while the existing discrete boundary representation and
+reflux still need transport and convergence measurements.
+
 After the scheduler correction, compare an all-wave run against an
 L6 HJM and L7 wave run on the same fixed two-level leaf geometry.
 Use the signed periodic fixture with a nonzero normal mass current
