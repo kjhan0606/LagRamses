@@ -76,6 +76,12 @@ matching geometry and epoch and evaluates the regional timestep
 difference divided by the QUMOND minus Newtonian difference for
 density contrast, velocity, specific internal energy, and force.
 Each ratio uses the same volume weighting on corresponding AMR leaves.
+Grammar 1765503 launched with an audited effective namelist at
+`/gpfs/kjhan/RAR_QUMOND/runs/qumond_g434_sources_1765503/effective.nml`
+and 188,930,141,978,624 bytes available. Job 1765504 depends on both
+1765503 and the QUMOND timestep field comparison 1765341. The
+independent conservative bound runs as job 1765494 after 1765311 and
+1765341 succeed.
 
 Before a long evolution beyond incipient collapse, branch from the
 same pre-collapse checkpoint and compare the gas at two resolutions.
