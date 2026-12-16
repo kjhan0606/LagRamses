@@ -53,9 +53,10 @@ subroutine restore_amr_hdf5()
   character(len=128) :: ordering_file
   character(len=8) :: preserve_env
   logical :: preserve_hilbert, qh_schema_exists, checkpoint_complete, qh_requested
+  logical :: extend_qumond_level
   integer :: qh_schema, qh_gas_only, qh_mond_flag, qh_mond_type, qh_mu_type
   real(dp) :: qh_acceleration_file(ndim+1), requested_cosmology(4)
-  integer :: owned_grid_count
+  integer :: owned_grid_count, owned_grid_first
   real(dp), allocatable :: bound_high(:), bound_middle(:), bound_low(:)
 
   ! Grid creation variables
@@ -188,6 +189,7 @@ subroutine restore_amr_hdf5()
   call hdf5_restore_header_dp_checked(grp_id, 'mass_sph', mass_sph)
   call hdf5_restore_header_string_checked(grp_id, 'ordering', ordering_file)
   qh_requested = qumond_pic_switch('RAR_QUMOND_COMPOSITE_EVOLVE')
+  extend_qumond_level = qh_requested.and.nlevelmax>nlevelmax_header
   call h5aexists_f(grp_id,'qumond_sync_schema',qh_schema_exists,hdf5_attr_status)
   if(hdf5_attr_status/=0)call hdf5_restart_abort
   if(qh_schema_exists.neqv.qh_requested)then
@@ -213,7 +215,7 @@ subroutine restore_amr_hdf5()
            ! Cooling holdback compares against the initial particle level,
            ! even after adaptive refinement changes the highest occupied level.
            call hdf5_restore_header_int_checked(grp_id,'qumond_initial_particle_level',nlevelmax_part)
-           if(nlevelmax_part<levelmin-1.or.nlevelmax_part>nlevelmax)then
+           if(nlevelmax_part<levelmin-1.or.nlevelmax_part>nlevelmax_header)then
               if(myid==1)write(*,*) 'ERROR: invalid QUMOND checkpoint particle refinement level'
               call hdf5_restart_abort
            endif
@@ -234,8 +236,9 @@ subroutine restore_amr_hdf5()
         if(myid==1)write(*,*) 'ERROR: unsupported or mismatched synchronized QUMOND checkpoint'
         call hdf5_restart_abort
      endif
-     if(nlevelmax>nlevelmax_header.and. &
-          (nlevelmax-1>MORTON_MAXBITS.or.ndim*(nlevelmax+1)>digits(1.0_qdp)))then
+     if(extend_qumond_level.and. &
+          (nx/=1.or.ny/=1.or.nz/=1.or.nlevelmax-1>MORTON_MAXBITS.or. &
+           nlevelmax+1>=bit_size(1)-1.or.ndim*(nlevelmax+1)>digits(1.0_qdp)))then
         if(myid==1)write(*,*) 'ERROR: QUMOND restart extension exceeds the Morton or Hilbert key precision'
         call hdf5_restart_abort
      end if
@@ -525,7 +528,7 @@ subroutine restore_amr_hdf5()
        MPI_MAX, MPI_COMM_WORLD, info)
   call hdf5_close_group(grp_id)
   if(hdf5_attr_status_all /= 0 .or. nlevelmax_file < 1 .or. &
-       nlevelmax_file > nlevelmax) then
+       nlevelmax_file > nlevelmax .or. (qh_checkpoint_restored.and.nlevelmax_file>nlevelmax_header)) then
      if(myid==1) write(*,*) 'ERROR: invalid HDF5 nlevelmax_file=', nlevelmax_file, &
           ' requested=', nlevelmax, ' status=', hdf5_attr_status_all
      call hdf5_restart_abort
@@ -572,7 +575,7 @@ subroutine restore_amr_hdf5()
         if(hdf5_attr_status /= 0)call hdf5_restart_abort
         call hdf5_close_group(grp_id)
         bound_key = real(bound_high,qdp) + (real(bound_middle,qdp) + real(bound_low,qdp))
-        if(qh_checkpoint_restored.and.nlevelmax>nlevelmax_header)then
+        if(extend_qumond_level)then
            ! The rank domains are unchanged in position space. The key
            ! extent grows by 2**ndim per additional allowed AMR level.
            bound_key = bound_key * 2.0_qdp**(ndim*(nlevelmax-nlevelmax_header))
@@ -772,6 +775,7 @@ subroutine restore_amr_hdf5()
            end if
            ngrid_total = ngrid_total + ngrid_per_cpu(i)
         end do
+        if(extend_qumond_level.and.ngrid_total>=huge(ngrid_all_int))call hdf5_restart_abort
         ngrid_all_int = int(ngrid_total)
         varcpu_ngrid_file(ilevel) = ngrid_all_int
 
@@ -779,6 +783,9 @@ subroutine restore_amr_hdf5()
              ' HDF5 level ', ilevel, ' total grids: ', ngrid_total
 
         if(preserve_hilbert) owned_grid_count = ngrid_per_cpu(myid)
+        if(extend_qumond_level)then
+           owned_grid_first = sum(ngrid_per_cpu(:myid-1))+1
+        endif
         deallocate(ngrid_per_cpu)
 
         if(ngrid_all_int == 0) then
@@ -920,6 +927,12 @@ subroutine restore_amr_hdf5()
            !--- Stage C: create received grids (already this rank's) ---
            do j = 1, nrecv
               i_file = nint(recvbuf(nprops_pack, j))
+              if(extend_qumond_level)then
+                 if(i_file<owned_grid_first.or.i_file-owned_grid_first>=owned_grid_count)then
+                    write(*,*) 'ERROR: QUMOND restart extension changes saved grid ownership',myid,ilevel,i_file
+                    call hdf5_restart_abort
+                 end if
+              end if
 
               if(ilevel == 1) then
                  twotol = 1.0d0

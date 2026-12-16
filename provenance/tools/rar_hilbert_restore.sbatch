@@ -111,18 +111,18 @@ if [[ -n "$fft_artifact" ]]; then
     export RAR_QUMOND_MPI_FFT=1
     if [[ -n "$extension" ]]; then
         mv ramses_final3d unchanged-final3d
-        "$python" -B - "$donor" "$verified" "$fft" <<'PY' >> build.log 2>&1
+        "$python" -B - "$donor" "$verified" "$fft" "$base/runs/rar_hilbert_restore_1763964" <<'PY' >> build.log 2>&1
 import shlex
 import subprocess
 import sys
 from pathlib import Path
 
-donor, verified, fft = map(Path, sys.argv[1:])
+donor, verified, fft, restart = map(Path, sys.argv[1:])
 compile_command = shlex.split(next(
     line for line in (donor / "make.log").read_text().splitlines()
     if line.startswith("mpiifx ") and line.endswith(" -o restore_hdf5.o")
 ))
-compile_command[1:1] = [f"-I{verified}", f"-I{donor / 'source/bin'}", "-Ipatch/lagRamses"]
+compile_command[1:1] = [f"-I{restart}", f"-I{verified}", f"-I{donor / 'source/bin'}", "-Ipatch/lagRamses"]
 source = compile_command.index("../patch/lagRamses/restore_hdf5.f90")
 compile_command[source] = "patch/lagRamses/restore_hdf5.f90"
 link = shlex.split(next(
