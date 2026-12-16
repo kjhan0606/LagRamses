@@ -211,7 +211,10 @@ def test_mesh(n, report_size, time, steps):
     u0, u1 = uniform_cn(report_size, time/steps, steps, mode, amplitude)
     uniform_force = force(abs(u1)**2, report_size)
     uniform_change = uniform_force-force(abs(u0)**2, report_size)
-    output = {"uniform_cn": dict(force=compare(exact_force,uniform_force,masks),
+    exact_patch_gain = float(np.sum((ref1-ref0)[mask])/report_size**3)
+    uniform_patch_gain = float(np.sum((abs(u1)**2-abs(u0)**2)[mask])/report_size**3)
+    output = {"exact_sampled_patch_gain": exact_patch_gain,
+              "uniform_cn": dict(patch_gain=uniform_patch_gain, force=compare(exact_force,uniform_force,masks),
                                   force_change_over_final=compare(exact_change,uniform_change,masks,
                                                                     normalizer=exact_force))}
     q0 = exact_state(mesh.centres, 0, mode, amplitude)
@@ -246,6 +249,7 @@ def test_mesh(n, report_size, time, steps):
                              force_change_over_final=compare(exact_change, f_half-f0, masks,
                                                              normalizer=exact_force),
                              temporal_difference_over_final=compare(f, f_half, masks, normalizer=exact_force),
+                             signed_patch_gain_error=half_audit["signed_patch_gain"]-exact_patch_gain,
                              plane_audit=plane_audit, packet_audit=packet_audit, half_step_packet_audit=half_audit)
     return output
 
