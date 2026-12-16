@@ -1,0 +1,15 @@
+{
+  "aexp": 0.010152746138404247,
+  "redshift": 97.49551898252963,
+  "file_bytes": 24844620624,
+  "coarse_step": 1,
+  "file_groups": [
+    "amr",
+    "coarse",
+    "domain",
+    "gravity",
+    "header",
+    "hydro",
+    "particles"
+  ]
+}
