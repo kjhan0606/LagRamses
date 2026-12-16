@@ -1138,6 +1138,18 @@ discretization as the larger measured sensitivity on the
 registered patch. The analysis does not yet establish the
 accuracy of native forces at galaxy radii.
 
+[Grammar 1766041](results/fdm_amr_spatial_sources_1766041/)
+partitioned the reconstructed force-change discrepancy without
+another simulation. For base 64 versus base 128, the FDM term
+accounts for 98.5 per cent of the squared discrepancy on the
+fine side and 79.8 per cent on the coarse side. The gas–FDM
+cross term accounts for 18.1 per cent on the coarse side.
+Direct final-force differences are 1.34 and 1.03 per cent
+relative to the finest final force RMS, respectively.
+A comparison of wave-only and HJM–wave evolution at common
+resolution would help separate solver representation from
+errors shared by both discretizations.
+
 ### Matched baryonic accelerations for FDM and QUMOND
 
 [rar_zoom_fdm_bends.py](tools/rar_zoom_fdm_bends.py) uses one FDM
