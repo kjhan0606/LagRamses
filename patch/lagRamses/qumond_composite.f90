@@ -32,7 +32,6 @@ module qumond_composite
 #ifndef WITHOUTMPI
      logical :: distributed=.false.
      integer :: slab_planes=0
-     logical :: trace_fft=.false.
      integer,allocatable :: slab_counts(:),slab_offsets(:)
      real(dp),allocatable :: slab(:),packed(:)
 #endif
@@ -682,16 +681,11 @@ contains
           selected_count=int(composite_global_sum(exchange,merge(1d0,0d0,pc%distributed)))
           if(selected_count/=0.and.selected_count/=nrank)return
           if(pc%distributed)then
-             call get_environment_variable('RAR_QUMOND_TRACE_FFT_STAGE',fft_mode,status=env_status)
-             pc%trace_fft=env_status==0.and.fft_mode=='1'
-             if(pc%trace_fft)then
-                write(*,*) 'FFT stage init'
-                flush(6)
-             endif
              call fftw_mpi_init()
              local_size=fftw_mpi_local_size_3d(int(n,c_intptr_t),int(n,c_intptr_t), &
                   int(n/2+1,c_intptr_t),exchange%comm,local_planes,first_plane)
              planes=int(local_planes)
+             pc%slab_planes=planes
              if(planes>0)start=int(first_plane)
              call MPI_Comm_rank(exchange%comm,rank,stat)
              if(stat/=MPI_SUCCESS)return
@@ -741,10 +735,6 @@ contains
        ! MPI real transforms pad the fastest axis on every local row.
        allocate(pc%spectrum(max(1,int(local_size)),1,1),stat=stat)
        if(.not.collective_valid(exchange,stat==0))return
-       if(pc%trace_fft)then
-          write(*,*) 'FFT stage plan',rank,planes,start,local_size
-          flush(6)
-       endif
        pc%forward=fftw_mpi_plan_dft_r2c_3d(int(n,c_intptr_t),int(n,c_intptr_t),int(n,c_intptr_t), &
             pc%slab,pc%spectrum,exchange%comm,FFTW_ESTIMATE)
        if(.not.collective_valid(exchange,c_associated(pc%forward)))return
@@ -822,10 +812,6 @@ contains
     type(composite_exchange_t),intent(in)::exchange
     integer,intent(out)::ierr
     integer::i,j,k,row,padded,offset,number
-    if(pc%trace_fft)then
-       write(*,*) 'FFT stage reduction'
-       flush(6)
-    endif
     call MPI_Reduce_scatter(pc%cube,pc%packed,pc%slab_counts,MPI_DOUBLE_PRECISION,MPI_SUM,exchange%comm,ierr)
     if(ierr/=MPI_SUCCESS)return
     pc%slab=0d0
@@ -833,10 +819,6 @@ contains
     do row=0,n*pc%slab_planes-1
        pc%slab(row*padded+1:row*padded+n)=pc%packed(row*n+1:(row+1)*n)
     enddo
-    if(pc%trace_fft)then
-       write(*,*) 'FFT stage transform'
-       flush(6)
-    endif
     call fftw_mpi_execute_dft_r2c(pc%forward,pc%slab,pc%spectrum)
     offset=0
     do k=0,pc%slab_planes-1
@@ -852,10 +834,6 @@ contains
        pc%packed(row*n+1:(row+1)*n)=pc%slab(row*padded+1:row*padded+n)
     enddo
     number=n*n*pc%slab_planes
-    if(pc%trace_fft)then
-       write(*,*) 'FFT stage gather',number
-       flush(6)
-    endif
     call MPI_Allgatherv(pc%packed,number,MPI_DOUBLE_PRECISION,pc%cube,pc%slab_counts,pc%slab_offsets, &
          MPI_DOUBLE_PRECISION,exchange%comm,ierr)
   end subroutine
