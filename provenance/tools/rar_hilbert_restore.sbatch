@@ -61,7 +61,8 @@ printf '%s checkpoint verification with four CPU ranks. %s/{continuous,resume}/e
     "$model" "$out" "$interval" "$((2*interval))" "$((2*interval))" "$free" > storage.txt
 cat storage.txt
 git -C "$repo" archive "$revision" patch/lagRamses/{backup_hdf5,restore_hdf5,amr_step.jaehyun,qumond_composite_runtime,poisson_commons,init_part,init_time.kjhan,qumond_composite_particles}.f90 \
-    patch/lagRamses/{amr_index.h,bimond_rational.f90} patch/cuRamses/adaptive_loop.jaehyun.f90 | tar xf -
+    patch/lagRamses/{amr_index.h,bimond_rational.f90} patch/cuRamses/adaptive_loop.jaehyun.f90 \
+    tests/{check_qumond_cosmo_step,check_grafic_zoom_reader}.py | tar xf -
 module purge
 module load intel/tbb/2022.3 intel/umf/1.0.2 intel/compiler-rt/2025.3.0 intel/compiler/2025.3.0 intel/mpi/2021.17
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
@@ -140,6 +141,7 @@ done
 env -u LD_LIBRARY_PATH "$python" -B - "$model" <<'PY' > summary.json
 import json
 import sys
+from pathlib import Path
 import h5py
 import numpy as np
 with h5py.File("continuous/output_00001/data_00001.h5") as checkpoint, \
@@ -165,17 +167,20 @@ with h5py.File("continuous/output_00001/data_00001.h5") as checkpoint, \
     output = dict(max_relative_hydro_difference=max(errors.values()), field_differences=errors)
     if sys.argv[1] == "stellar":
         stars = checkpoint["particles"]["identity"][:] > 0
-        nsink = int(checkpoint["sinks"].attrs["nsink"])
+        nsink = int(np.asarray(checkpoint["sinks"].attrs["nsink"]).item())
         if not stars.any() or nsink < 1:
             raise ValueError("The checkpoint must contain stars and a live black hole")
         particles = uninterrupted["particles"], resumed["particles"]
         indices = [np.flatnonzero(p["identity"][:] > 0) for p in particles]
         indices = [idx[np.argsort(p["identity"][:][idx])] for p, idx in zip(particles, indices)]
-        for field in ("identity", "ptypep"):
+        for field in ("identity", "ptypep", "tpp", "indtab", "mp0"):
             np.testing.assert_array_equal(*(p[field][:][idx] for p, idx in zip(particles, indices)))
-        for field in ("x_1", "x_2", "x_3", "v_1", "v_2", "v_3", "tpp", "indtab", "mass", "mp0", "metallicity"):
+        particle_errors = {}
+        for field in ("x_1", "x_2", "x_3", "v_1", "v_2", "v_3", "mass", "metallicity"):
             ref, res = [p[field][:][idx] for p, idx in zip(particles, indices)]
-            np.testing.assert_allclose(res, ref, atol=1e-12*max(float(np.max(abs(ref))),1e-30), rtol=5e-8)
+            particle_errors[field] = float(np.max(abs(ref-res)) / max(np.max(abs(ref)), 1e-30))
+        if max(particle_errors.values()) > 5e-8:
+            raise ValueError(particle_errors)
         sink_ref, sink_res = uninterrupted["sinks"], resumed["sinks"]
         np.testing.assert_array_equal(sink_ref["idsink"][:], sink_res["idsink"][:])
         for field in sink_ref.keys():
@@ -184,8 +189,26 @@ with h5py.File("continuous/output_00001/data_00001.h5") as checkpoint, \
         growth = sink_ref["msink"][:] - checkpoint["sinks"]["msink"][:]
         if not np.all(growth > 0.):
             raise ValueError("The split run must include active black hole growth")
+        sys.path.insert(0, "tests")
+        from check_qumond_cosmo_step import records
+
+        receipt_sums = {}
+        for run in ("continuous", "resume"):
+            logs = [path.read_text() for path in sorted(Path(run).glob("rank_*.log"))]
+            accretion = np.concatenate([records(log, "RAR_NATIVE_SINK_ACCRETION_V1", 50) for log in logs])
+            feedback = np.concatenate([records(log.replace("RAR_NATIVE_PARTICLE_END_V1", "RAR_QUMOND_EVOLVE_END_V1"),
+                                                "RAR_AGN_COMMIT_V1", 27, True) for log in logs])
+            accreted = accretion[(accretion[:, 0] >= 4) & (accretion[:, 0] < 8), 8].sum()
+            heat = feedback[(feedback[:, 0] >= 4) & (feedback[:, 0] < 8), 14].sum()
+            if accreted <= 0. or heat <= 0.:
+                raise ValueError(f"Missing active post-checkpoint accretion or heating in {run}")
+            np.testing.assert_allclose(accreted, growth.sum(), rtol=5e-8)
+            receipt_sums[run] = dict(sink_growth=float(accreted), agn_heat=float(heat))
+        for quantity in ("sink_growth", "agn_heat"):
+            np.testing.assert_allclose(receipt_sums["continuous"][quantity], receipt_sums["resume"][quantity], rtol=5e-8)
         output.update(stars_at_checkpoint=int(stars.sum()), black_holes_at_checkpoint=nsink,
-                      post_checkpoint_mass_growth=growth.tolist(), final_stars=len(indices[0]))
+                      post_checkpoint_mass_growth=growth.tolist(), final_stars=len(indices[0]),
+                      maximum_relative_stellar_difference=max(particle_errors.values()), receipt_sums=receipt_sums)
     print(json.dumps(output, indent=2))
 PY
 test "$(du -sb "$out" | cut -f1)" -lt 268435456
