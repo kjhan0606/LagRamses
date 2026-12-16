@@ -8,6 +8,8 @@ from astropy.constants import G,M_sun,pc
 from lvhis_na import read,save,position,WCS
 
 root = Path(sys.argv[1])
+factor = 2 if sys.argv[2:]==['fine'] else 1
+half = 32*factor
 src = Path('provenance/results')
 unit = np.column_stack([f(np.arange(-5,6)*np.pi/32) for f in (np.cos,np.sin)])
 r = np.arange(40,137,16)
@@ -18,12 +20,12 @@ light = 1e6/3631*10**(.4*6.02)/100
 
 def field(x,y,m,eps):
     # Nearest-grid mass deposition, then direct isolated forces at exact rays.
-    ij = np.rint(np.column_stack([x,y])).astype(int)
+    ij = np.rint(np.column_stack([x,y])*factor).astype(int)
     lo = ij.min(0)
     shape = ij.max(0)-lo+1
     weight = np.bincount(np.ravel_multi_index((ij-lo).T,shape),weights=m)
     use = np.flatnonzero(weight)
-    xy = np.array(np.unravel_index(use,shape)).T+lo
+    xy = (np.array(np.unravel_index(use,shape)).T+lo)/factor
     w = weight[use]
     np.testing.assert_allclose(w.sum(),m.sum())
     def acc(p):
@@ -56,32 +58,33 @@ test = field(np.zeros(1),np.zeros(1),np.ones(1),8)
 np.testing.assert_allclose(test[:,0,0],scale*r/(r*r+64)**1.5)
 def aperture(x,y,m,eps,tracer):
     from scipy.signal import fftconvolve
-    ij = np.rint(np.column_stack([x,y])).astype(int)
+    ij = np.rint(np.column_stack([x,y])*factor).astype(int)
     lo,hi = ij.min(0),ij.max(0)
     shape = hi-lo+1
     source = np.zeros(shape)
     np.add.at(source,tuple((ij-lo).T),m)
-    # Convolve the source with the force kernel, returning the central 65x65.
-    X,Y = np.ogrid[-32-hi[0]:33-lo[0],-32-hi[1]:33-lo[1]]
+    # Keep the central 32 arcsec on each side.
+    X,Y = np.ogrid[-half-hi[0]:half+1-lo[0],-half-hi[1]:half+1-lo[1]]
+    X,Y = X/factor,Y/factor
     common = -scale/(X*X+Y*Y+eps**2)**1.5
     arr = np.stack([fftconvolve(source,common*d,mode='valid') for d in (X,Y)],axis=-1)
-    assert arr.shape==(65,65,2)
+    assert arr.shape==(2*half+1,2*half+1,2)
     for p in ([0,0],[13,-7],[-32,32]):
-        d = ij-p
+        d = (ij-p)/factor
         direct = (m/(np.sum(d*d,axis=1)+eps**2)**1.5)@d*scale
-        np.testing.assert_allclose(arr[p[0]+32,p[1]+32],direct,atol=1e-11,rtol=1e-10)
-    ans = {'point':arr[32,32],'isolated':np.zeros(2)}
+        np.testing.assert_allclose(arr[p[0]+half,p[1]+half],direct,atol=1e-11,rtol=1e-10)
+    ans = {'point':arr[half,half],'isolated':np.zeros(2)}
     tx,ty,wt = tracer
     for radius in (8,16,32):
-        inside = tx**2+ty**2<=radius**2
-        ans[str(radius)] = np.average(arr[tx[inside]+32,ty[inside]+32],axis=0,weights=wt[inside])
+        inside = tx**2+ty**2<=(radius*factor)**2
+        ans[str(radius)] = np.average(arr[tx[inside]+half,ty[inside]+half],axis=0,weights=wt[inside])
     return ans
 
 testx = np.array([-3,1,4])
 testy = np.array([2,0,-4])
 testm = np.array([2.,3.,1.])
 example = (testx,testy,testm)
-np.testing.assert_allclose(aperture(*example,8,example)['8'],0,atol=1e-13)
+np.testing.assert_allclose(aperture(*example,8,(testx*factor,testy*factor,testm))['8'],0,atol=1e-13)
 previous = np.load(src/'hgmatch_1762246/forces.npz')
 np.testing.assert_array_equal(previous['r'],r)
 rows,summary,fields = [],[],{}
@@ -130,11 +133,12 @@ for phot in read(src/'hgphot_inputs/phot.csv'):
                 g = field(*rotate(X,Y),mass,eps)
                 s = field(a[cut],b[cut],flux,eps)
                 tag = f"{name}_{mode}_{case['key']}_{case['thick']}_{eps}"
-                tracer = (*np.rint([a[cut],b[cut]]).astype(int),flux)
+                tracer = (*np.rint(np.array([a[cut],b[cut]])*factor).astype(int),flux)
                 gas_ref = aperture(*rotate(X,Y),mass,eps,tracer)
                 star_ref = aperture(a[cut],b[cut],flux,eps,tracer)
                 count = 7 if name=='NGC4414' else 6
-                np.testing.assert_allclose(previous[tag],np.stack([g,s]),atol=1e-11,rtol=1e-10)
+                if factor==1:
+                    np.testing.assert_allclose(previous[tag],np.stack([g,s]),atol=1e-11,rtol=1e-10)
                 for label_ref in gas_ref:
                     def corrected(data,ref):
                         return data[:count]+rays@(ref[label_ref]-ref['point'])
@@ -161,3 +165,26 @@ assert len(rows)==320 and len(fields)==320
 save('summary.csv',summary)
 save('cases.csv',rows)
 np.savez('forces.npz',r=r,**fields)
+if factor==2:
+    baseline = src/'hgcore_1762281'
+    old = read(baseline/'cases.csv')
+    assert len(old)==len(rows)
+    changes = []
+    with np.load(baseline/'forces.npz') as coarse:
+        for oldrow,new in zip(old,rows):
+            tag,ref = new['tag'],new['ref']
+            assert (tag,ref)==(oldrow['tag'],oldrow['ref'])
+            key = tag+'_'+ref
+            a,b = coarse[key],fields[key]
+            delta = max(abs(a[0]-b[0]+k*(a[1]-b[1])).max() for k in (.5,.7))
+            changes.append(dict(name=new['name'],eps=new['eps'],ref=ref,
+                                flip=int(int(oldrow['passed'])!=new['passed']),
+                                max_abs=delta,d6=abs(new['d6']-float(oldrow['d6']))))
+    out = []
+    for row in summary:
+        group = [a for a in changes if all(a[k]==row[k] for k in ('name','eps','ref'))]
+        assert len(group)==16
+        out.append(dict(name=row['name'],eps=row['eps'],ref=row['ref'],
+                        flips=sum(a['flip'] for a in group),max_abs=max(a['max_abs'] for a in group),
+                        max_d6=max(a['d6'] for a in group)))
+    save('changes.csv',out)
