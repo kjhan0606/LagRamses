@@ -1,0 +1,7 @@
+Same-binary synchronous all-wave pair with and without the covered base phase kick.
+Each branch writes two snapshots with noutput=2 and aout=0.009899999778717757,0.0101.
+The first threshold writes the initial state at a~0.01. Periodic and backup counters are 1e9.
+Four HDF5 files at about 67571168 bytes each. Cap is 160 MiB per file. No backups.
+Free bytes before launch: 187114847207424.
+effective=/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_covered_kick_1766208/native_wave/effective.nml
+effective=/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_covered_kick_1766208/covered_wave/effective.nml

@@ -1319,6 +1319,20 @@ The run wrote two snapshots totaling 973282240 bytes and
 no backups. Free space before launch was 187135265079296
 bytes.
 
+[Grammar 1766208](results/fdm_amr_covered_kick_1766208/)
+tested the omission of the potential kick on covered base
+cells that participate in the coarse FFT. The two histories
+shared the initial state and first FFT half drift. The probe
+rotated 4096 covered cells per kick with a first-kick phase
+RMS of 0.00323 rad. Its next FFT changed the signed mass
+transfer into exposed octs from −5.09e-10 to −5.94e-10 code
+mass units. The final fine-interface acceleration discrepancy
+from the uniform reference changed from 7.5158 to 7.5145
+per cent. The missing rotation accounts for little of the
+measured force discrepancy in this fixture. The specific
+test did not vary the potential gauge or impose a stronger
+potential. Astra 6.3 reviewed the paired diagnostic.
+
 ### Matched baryonic accelerations for FDM and QUMOND
 
 [rar_zoom_fdm_bends.py](tools/rar_zoom_fdm_bends.py) uses one FDM

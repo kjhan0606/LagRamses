@@ -1,0 +1,184 @@
+{
+  "endpoint": 0.0101,
+  "parent_steps": 13,
+  "first_phase_rms_rad": 0.0032282936955214587,
+  "maximum_amplitude_squared_error": 3.3523531173251797e-16,
+  "first_drift_same_measured_transfer": true,
+  "second_drift_signed_child_transfer": {
+    "exposed_oct": {
+      "native": -5.08924396896889e-10,
+      "covered": -5.938129530252145e-10
+    },
+    "interior_oct": {
+      "native": -1.332272624213859e-09,
+      "covered": -1.3338116779890119e-09
+    }
+  },
+  "transfers": {
+    "native_wave": [
+      -6.291907595710893e-08,
+      3.25903371979417e-07
+    ],
+    "covered_wave": [
+      -6.382555360710443e-08,
+      3.2589031125106695e-07
+    ]
+  },
+  "mass_history": {
+    "native_wave": {
+      "total_mass_change": [
+        0.0,
+        -2.1094237467877974e-15
+      ],
+      "refined_mass_change": [
+        4.267742833548387e-08,
+        2.6298429602219894e-07
+      ]
+    },
+    "covered_wave": {
+      "total_mass_change": [
+        0.0,
+        -1.9984014443252818e-15
+      ],
+      "refined_mass_change": [
+        4.267742463157788e-08,
+        2.620647576440238e-07
+      ]
+    }
+  },
+  "final_forces": {
+    "native_wave_minus_uniform": {
+      "fine_interior": {
+        "delta_rms_code": 1.31233079517254e-08,
+        "reference_rms_code": 1.77263198351141e-07,
+        "delta_over_reference": 0.07403289613295488
+      },
+      "fine_interface": {
+        "delta_rms_code": 1.5190051938303218e-08,
+        "reference_rms_code": 2.0210811269601095e-07,
+        "delta_over_reference": 0.07515805147886588
+      },
+      "coarse_interface": {
+        "delta_rms_code": 2.6651645719471193e-09,
+        "reference_rms_code": 2.298685280720195e-07,
+        "delta_over_reference": 0.011594299551577168
+      },
+      "coarse_exterior": {
+        "delta_rms_code": 2.1682146218009345e-09,
+        "reference_rms_code": 2.6789947001541583e-07,
+        "delta_over_reference": 0.008093388992804533
+      }
+    },
+    "covered_wave_minus_uniform": {
+      "fine_interior": {
+        "delta_rms_code": 1.3123054310957386e-08,
+        "reference_rms_code": 1.77263198351141e-07,
+        "delta_over_reference": 0.07403146526196545
+      },
+      "fine_interface": {
+        "delta_rms_code": 1.5187383879519455e-08,
+        "reference_rms_code": 2.0210811269601095e-07,
+        "delta_over_reference": 0.07514485033246868
+      },
+      "coarse_interface": {
+        "delta_rms_code": 2.662669390070234e-09,
+        "reference_rms_code": 2.298685280720195e-07,
+        "delta_over_reference": 0.011583444729919706
+      },
+      "coarse_exterior": {
+        "delta_rms_code": 2.168214301485583e-09,
+        "reference_rms_code": 2.6789947001541583e-07,
+        "delta_over_reference": 0.008093387797149493
+      }
+    },
+    "covered_wave_minus_native_wave": {
+      "fine_interior": {
+        "delta_rms_code": 7.325749878532641e-13,
+        "reference_rms_code": 1.77263198351141e-07,
+        "delta_over_reference": 4.1326964348353064e-06
+      },
+      "fine_interface": {
+        "delta_rms_code": 5.843422067896117e-12,
+        "reference_rms_code": 2.0210811269601095e-07,
+        "delta_over_reference": 2.891235779676572e-05
+      },
+      "coarse_interface": {
+        "delta_rms_code": 4.812124172173189e-12,
+        "reference_rms_code": 2.298685280720195e-07,
+        "delta_over_reference": 2.0934245381627516e-05
+      },
+      "coarse_exterior": {
+        "delta_rms_code": 1.8847311811566535e-14,
+        "reference_rms_code": 2.6789947001541583e-07,
+        "delta_over_reference": 7.035218028046863e-08
+      }
+    }
+  },
+  "kick_records": [
+    [
+      0.013890574341768124,
+      0.0032282936955214587,
+      3.3523531173251797e-16
+    ],
+    [
+      0.01388513745584707,
+      0.0032321767297947496,
+      3.0704605524789486e-16
+    ],
+    [
+      0.013879706949890587,
+      0.003235546351432362,
+      2.8275992658421956e-16
+    ],
+    [
+      0.013874282811429736,
+      0.0032384059968554187,
+      2.740863092043355e-16
+    ],
+    [
+      0.013868865028029675,
+      0.003240765153798688,
+      3.0097452308197603e-16
+    ],
+    [
+      0.013863453587289534,
+      0.003242639064564424,
+      3.204901621867151e-16
+    ],
+    [
+      0.013858048476842291,
+      0.0032440483179336393,
+      3.0878077872387166e-16
+    ],
+    [
+      0.013852627174345293,
+      0.003245028904494029,
+      3.0010716134398763e-16
+    ],
+    [
+      0.013847209367595953,
+      0.0032456012867065356,
+      3.0466081046842675e-16
+    ],
+    [
+      0.013841797913470212,
+      0.0032457970537988247,
+      3.2742905609062234e-16
+    ],
+    [
+      0.013836392799562232,
+      0.003245651582613941,
+      2.8232624571522535e-16
+    ],
+    [
+      0.013830994013500072,
+      0.0032452020616363497,
+      3.0184188481996443e-16
+    ],
+    [
+      0.010117774594284328,
+      0.0023743620877212344,
+      3.135512682828079e-16
+    ]
+  ]
+}
