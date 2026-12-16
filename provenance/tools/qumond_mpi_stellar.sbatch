@@ -19,8 +19,8 @@ mode=${3:-stationary}
 case "$mode" in
     stationary) steps=4; budget=268435456 ;;
     drift) steps=8; budget=268435456 ;;
-    adaptive|sink) steps=8; budget=2147483648 ;;
-    *) echo 'Expected stationary, drift, adaptive or sink fixture' >&2; exit 2 ;;
+    adaptive|sink|fresh) steps=8; budget=2147483648 ;;
+    *) echo 'Expected stationary, drift, adaptive, sink or fresh fixture' >&2; exit 2 ;;
 esac
 cmp "$0" <(git -C "$repo" show "$revision:provenance/tools/qumond_mpi_stellar.sbatch")
 free=$(df -B1 --output=avail "$base" | tail -1)
@@ -52,6 +52,13 @@ if [[ "$mode" == sink ]]; then
     "$python" -Bs tests/stage_qumond_mpi_sink.py "$sink_fixture" "$fixture" "$out" > sink_fixture.json
     ic_source=$out
     deck="$sink_fixture/on/effective.nml"
+elif [[ "$mode" == fresh ]]; then
+    sink_fixture=$base/runs/qumond_fresh_1755163
+    (cd "$sink_fixture"; grep -Fxq QUMOND_FRESH_COMPLETE COMPLETE; sha256sum --status -c inputs.sha256)
+    sha256sum "$sink_fixture/inputs.sha256" >> parents.sha256
+    "$python" -Bs tests/stage_qumond_mpi_sink.py "$sink_fixture" "$fixture" "$out" > sink_fixture.json
+    ic_source=$out
+    deck="$sink_fixture/seed/effective.nml"
 elif [[ "$mode" != stationary ]]; then
     "$python" -Bs tests/stage_qumond_mpi_stellar_drift.py "$fixture" "$out" > drift.json
     ic_source=$out
@@ -64,12 +71,16 @@ for n in 1 4; do
     sed -E "s/^ nstepmax=[0-9]+$/ nstepmax=$steps/" "$deck" > "$path"
     ic_refmap=.true.
     physical_sink=.false.
-    if [[ "$mode" == sink ]]; then
-        cp "$sink_fixture/on/ic_sink" "ranks_$n/run/ic_sink"
-        sed -i 's/^ agn_coarse_dump=.true.$/ agn_coarse_dump=.false./' "$path"
-        ic_refmap=.false.
+    if [[ "$mode" == sink || "$mode" == fresh ]]; then
+        create_sinks=.true.
         physical_sink=.true.
-        for setting in 'sink_refine=.false.' 'sink_AGN=.true.' 'bondi=.true.' 'agn_coarse_dump=.false.' 'create_sinks=.false.'; do
+        if [[ "$mode" == sink ]]; then
+            cp "$sink_fixture/on/ic_sink" "ranks_$n/run/ic_sink"
+            ic_refmap=.false.
+            create_sinks=.false.
+        fi
+        sed -i 's/^ agn_coarse_dump=.true.$/ agn_coarse_dump=.false./' "$path"
+        for setting in sink_refine=.false. sink_AGN=.true. bondi=.true. agn_coarse_dump=.false. "create_sinks=$create_sinks"; do
             grep -Fxq " $setting" "$path"
         done
     fi
@@ -154,9 +165,14 @@ export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMP
 export RAR_QUMOND_STELLAR_PIC=1 RAR_QUMOND_STELLAR_SOURCES=1 RAR_NATIVE_PARTICLE_ROLE=baryon
 export RAR_QUMOND_FFT_PRECOND=1 RAR_QUMOND_EVOLVE_DT=0.02 RAR_GLOBAL_INVENTORY=1
 if [[ "$mode" == adaptive || "$mode" == sink ]]; then export RAR_QUMOND_COMPOSITE_REGRID=1; fi
-if [[ "$mode" == sink ]]; then
+if [[ "$mode" == sink || "$mode" == fresh ]]; then
     export RAR_QUMOND_SINK_SOURCES=1 RAR_SINK_ACCRETION_LEDGER=1 RAR_AGN_COMMIT_LEDGER=1
-    export RAR_QUMOND_EVOLVE_DT=0.00025 RAR_COOLING_FRW_INTEGRAL=1
+    export RAR_COOLING_FRW_INTEGRAL=1
+    if [[ "$mode" == fresh ]]; then
+        export RAR_QUMOND_FRESH_SINK=1 RAR_QUMOND_EVOLVE_DT=0.05 RAR_SINK_SITE_LEDGER=1
+    else
+        export RAR_QUMOND_EVOLVE_DT=0.00025
+    fi
 fi
 export RAR_QUMOND_COMPOSITE_EXPORT=1 RAR_QUMOND_GRAVITY_KICKS=1 RAR_COOLING_COMMIT_LEDGER=1
 export RAR_STELLAR_BIRTH_LEDGER=1 RAR_STELLAR_COMMIT_LEDGER=1 PHASE0_STELLAR_ENRICHMENT=1
@@ -169,16 +185,17 @@ for n in 1 4; do
      test -z "$(find . -maxdepth 1 -type d \( -name 'output_*' -o -name 'backup_*' \) -print -quit)")
 done
 test "$(du -sb "$out" | cut -f1)" -lt "$budget"
-if [[ "$mode" == sink ]]; then
-    "$python" -B tests/check_qumond_mpi_sink.py . "$steps" > summary.json
+if [[ "$mode" == sink || "$mode" == fresh ]]; then
+    "$python" -B tests/check_qumond_mpi_sink.py . "$steps" "$mode" > summary.json
 else
     "$python" -B tests/check_qumond_mpi_stellar.py . --steps "$steps" --mode "$mode" > summary.json
 fi
 sha256sum --status -c parents.sha256 inherited_objects.sha256
 sha256sum ramses_final3d job.sbatch revision.txt compiler.txt parents.sha256 inherited_objects.sha256 build.log \
     output_policy.txt summary.json tests/*.py ranks_*/run/{effective.nml,launcher.log,rank_*.log,particles*.tsv,particle_step*.tsv} > artifacts.sha256
-if [[ "$mode" == sink ]]; then
-    sha256sum sink_fixture.json ic{3,4,5}/ic_pvar_* ranks_*/run/{ic_sink,sink_step*.tsv,sinks_epoch*.tsv} >> artifacts.sha256
+if [[ "$mode" == sink || "$mode" == fresh ]]; then
+    sha256sum sink_fixture.json ic{3,4,5}/ic_pvar_* ranks_*/run/{sink_step*.tsv,sinks_epoch*.tsv} >> artifacts.sha256
+    if [[ "$mode" == sink ]]; then sha256sum ranks_*/run/ic_sink >> artifacts.sha256; fi
     echo RAR_QUMOND_MPI_SINK_VERIFIED > COMPLETE
 else
     if [[ "$mode" != stationary ]]; then sha256sum drift.json ic{3,4,5}/ic_velby >> artifacts.sha256; fi

@@ -13,11 +13,20 @@ def inventory(log, name, steps):
     joined = re.sub(r"RAR_NATIVE_SINK_INVENTORY_V1\s*", "RAR_NATIVE_SINK_INVENTORY_V1", log)
     rows = records(joined, "RAR_NATIVE_SINK_INVENTORY_V1" + name, 13)
     np.testing.assert_array_equal(rows[:, 0], np.arange(steps))
-    np.testing.assert_array_equal(rows[:, 2], 1)
+    if not np.isin(rows[:, 2], [0, 1]).all():
+        raise ValueError("More than one physical sink in the controlled fixture")
     return rows
 
 
-def audit(root, ranks, steps):
+def one_body(path, columns):
+    with path.open() as handle:
+        rows = [line for line in handle if line.strip() and not line.startswith("#")]
+    if not rows:
+        return None
+    return np.loadtxt(rows).reshape(columns)
+
+
+def audit(root, ranks, steps, fresh):
     logs = [(root / f"rank_{rank}.log").read_text() for rank in range(ranks)]
     log = logs[0]
     if "Run completed" not in log or re.search(r"failed to converge|NaN/Inf detected|FATAL:", "\n".join(logs), re.I):
@@ -26,21 +35,29 @@ def audit(root, ranks, steps):
     ends = records(log, "RAR_QUMOND_EVOLVE_END_V1", 5)
     changes = records(log, "RAR_QUMOND_REGRID_INVENTORY_V1", 20)
     regridded = set(changes[:, 0].astype(int))
-    if not regridded or len(fields) != 2 * steps + 1 + len(regridded) or ends.shape != (steps, 5):
-        raise ValueError("Missing evolution epochs or changes of refinement")
-    if np.max(fields[:, 5:7]) > 1e-9 or np.max(np.abs(changes[:, 2:])) > 1e-11:
+    if bool(regridded) == fresh or len(fields) != 2 * steps + 1 + len(regridded) or ends.shape != (steps, 5):
+        raise ValueError("Unexpected evolution epochs or changes of refinement")
+    if np.max(fields[:, 5:7]) > 1e-9 or np.max(np.abs(changes[:, 2:]), initial=0.) > 1e-11:
         raise ValueError("Inaccurate QUMOND field or gas remap")
 
     epochs = sorted(root.glob("sinks_epoch_*.tsv"))
     kicks = sorted(root.glob("sink_step_*.tsv"))
     if len(epochs) != len(fields) or len(kicks) != steps:
         raise ValueError("Incomplete or duplicated physical sink states")
-    states = np.vstack([np.loadtxt(path).reshape(1, 13) for path in epochs])
-    motions = np.vstack([np.loadtxt(path).reshape(1, 26) for path in kicks])
-    np.testing.assert_array_equal(states[:, 1], states[0, 1])
-    np.testing.assert_array_equal(motions[:, 1], states[0, 1])
+    states = [one_body(path, 13) for path in epochs]
+    motions = [one_body(path, 26) for path in kicks]
+    if states[-1] is None:
+        raise ValueError("Missing final physical sink")
+    identity = states[-1][1]
+    if any(row is not None and row[1] != identity for row in (*states, *motions)):
+        raise ValueError("Inconsistent physical sink ID")
     index = 0
     for step, motion in enumerate(motions):
+        if motion is None:
+            if not fresh or states[index] is not None or states[index+1] is not None:
+                raise ValueError("Missing kick for an existing sink")
+            index += 2
+            continue
         dt = ends[step, 3]
         np.testing.assert_allclose(motion[4], dt, atol=0., rtol=1e-15)
         old, before = states[index:index + 2]
@@ -57,16 +74,34 @@ def audit(root, ranks, steps):
             index += 1
         np.testing.assert_allclose(states[index, 4:7], x1, atol=1e-14, rtol=0.)
 
+    before_birth = inventory(log, "before_creation", steps)
+    after_birth = inventory(log, "after_creation", steps)
     before_acc = inventory(log, "before_accretion", steps)
     after_acc = inventory(log, "after_accretion", steps)
     before_heat = inventory(log, "before_feedback", steps)
     after_heat = inventory(log, "after_feedback", steps)
+    born = np.flatnonzero(after_birth[:, 2] - before_birth[:, 2] == 1)
+    if fresh:
+        if len(born) != 1 or after_birth[born[0], 8] <= 0. or before_birth[born[0], 3] <= after_birth[born[0], 3]:
+            raise ValueError("A fresh run must create exactly one sink by debiting gas")
+        created_step = int(born[0])
+        np.testing.assert_array_equal(before_birth[:, 2], np.arange(steps) > created_step)
+        np.testing.assert_array_equal(after_birth[:, 2], np.arange(steps) >= created_step)
+        np.testing.assert_allclose(np.diff(np.stack((before_birth[:, 3:7]+before_birth[:, 8:12],
+                                                   after_birth[:, 3:7]+after_birth[:, 8:12])), axis=0),
+                                   0., atol=2e-12, rtol=0.)
+        np.testing.assert_array_equal(after_acc[:created_step+1, 8], before_acc[:created_step+1, 8])
+        np.testing.assert_array_equal(after_heat[:created_step+1, 7], before_heat[:created_step+1, 7])
+    else:
+        created_step = None
+        np.testing.assert_array_equal(before_birth[:, 2], 1)
+        np.testing.assert_array_equal(after_birth[:, 2], 1)
     events = [entry.replace("RAR_NATIVE_PARTICLE_END_V1", "RAR_QUMOND_EVOLVE_END_V1") for entry in logs]
     acc = np.concatenate([records(entry, "RAR_NATIVE_SINK_ACCRETION_V1", 50) for entry in logs])
     agn = np.concatenate([records(entry, "RAR_AGN_COMMIT_V1", 27, True) for entry in events])
     if len(acc) == 0 or len(agn) == 0 or not np.any(agn[:, 14] > 0.):
         raise ValueError("Missing active Bondi accretion or committed AGN heating")
-    np.testing.assert_array_equal(acc[:, 3], states[0, 1])
+    np.testing.assert_array_equal(acc[:, 3], identity)
     np.testing.assert_array_equal(acc[:, 4], 18)
     gross, net, radiated = acc[:, 7], acc[:, 8], acc[:, 10]
     np.testing.assert_allclose((acc[:, 11] - acc[:, 29]) * acc[:, 6], gross, atol=4e-15, rtol=1e-8)
@@ -83,12 +118,13 @@ def audit(root, ranks, steps):
     np.testing.assert_allclose(after_heat[:, 7] - before_heat[:, 7],
                                np.bincount(agn[:, 0].astype(int), weights=heat, minlength=steps)[by_step],
                                atol=5e-13, rtol=2e-7)
-    return dict(ranks=ranks, steps=steps, mesh_changes=len(changes), accretion_receipts=len(acc),
+    return dict(ranks=ranks, steps=steps, mesh_changes=len(changes), created_step=created_step,
+                accretion_receipts=len(acc),
                 agn_receipts=len(agn), gas_removed=float(gross.sum()), sink_growth=float(net.sum()),
                 radiated_energy_erg=float(radiated.sum()), committed_agn_energy=float(heat.sum()),
-                final_sink_mass=float(states[-1, 3]), max_poisson_residual=float(np.max(fields[:, 5:7])))
+                final_sink_mass=float(states[-1][3]), max_poisson_residual=float(np.max(fields[:, 5:7])))
 
 
 if __name__ == "__main__":
-    base, steps = Path(sys.argv[1]), int(sys.argv[2])
-    print(json.dumps([audit(base / f"ranks_{n}/run", n, steps) for n in (1, 4)], indent=2))
+    base, steps, mode = Path(sys.argv[1]), int(sys.argv[2]), sys.argv[3]
+    print(json.dumps([audit(base / f"ranks_{n}/run", n, steps, mode == 'fresh') for n in (1, 4)], indent=2))
