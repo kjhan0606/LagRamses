@@ -1222,6 +1222,22 @@ localizes the error and leaves the causal interface or
 discretization operation unresolved. The job wrote no
 simulation snapshots.
 
+[Grammar 1766106](results/fdm_amr_patch_shift_1766106/)
+translated the base-64 refinement patch by 20 base cells
+along x without translating the density or velocity modes.
+The two new synchronous histories matched the parent
+clock of the original controls. The squared evolved FDM
+source difference concentrated at the active interface.
+Its share within two cells per side of the 128-cubed
+analysis grid changed from 68.55 per cent at the original
+interface to 74.92 per cent at the translated interface.
+The old interface band contained less than one part per
+million of the discrepancy after translation. This
+isolates the AMR geometry as the location-setting factor.
+The particular interface operation remains to be isolated.
+The job wrote the initial and final state of each branch
+and no backups. The measured HDF5 payload was 270284672 bytes.
+
 ### Matched baryonic accelerations for FDM and QUMOND
 
 [rar_zoom_fdm_bends.py](tools/rar_zoom_fdm_bends.py) uses one FDM

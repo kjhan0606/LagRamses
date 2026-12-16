@@ -1,0 +1,8 @@
+Base 64 synchronous HJM–wave and all-wave. Translate the fixed patch by 20 base cells in x.
+Density and velocity IC files are reused by symlink. Only the base refinement mask is regenerated.
+Each branch writes two snapshots with noutput=2 and aout=0.009899999778717757,0.0101.
+The first threshold writes the initial state at a~0.01. Periodic output and backup counters are 1e9.
+Expected HDF5 payload is 270284672 bytes across four dumps, capped at 160 MiB each. No backups.
+Free bytes before launch: 187500488294400.
+effective=/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_shift_1766106/wave_shift64/effective.nml
+effective=/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_shift_1766106/hjm_shift64/effective.nml

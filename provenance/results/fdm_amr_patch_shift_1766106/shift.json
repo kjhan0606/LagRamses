@@ -1,0 +1,34 @@
+{
+  "endpoint": 0.0101,
+  "parent_steps": 13,
+  "report_mesh": 128,
+  "shift_analysis_cells": 40,
+  "squared_evolved_fdm_density": {
+    "2": {
+      "volume_fraction": 0.011203765869140625,
+      "original": {
+        "original_band": 0.6855192439060483,
+        "shifted_band": 7.125732320236281e-07
+      },
+      "shifted": {
+        "original_band": 4.788457886396822e-07,
+        "shifted_band": 0.749209886124843
+      }
+    },
+    "4": {
+      "volume_fraction": 0.022281646728515625,
+      "original": {
+        "original_band": 0.7617267664223537,
+        "shifted_band": 1.3894694585910026e-06
+      },
+      "shifted": {
+        "original_band": 9.597966224865725e-07,
+        "shifted_band": 0.8088659109832158
+      }
+    }
+  },
+  "force_difference_rms_code": {
+    "original": 6.411104272234167e-10,
+    "shifted": 7.135264271378572e-10
+  }
+}
