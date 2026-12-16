@@ -174,6 +174,33 @@ def audit(path, resume_from, expected_steps=1, timestep=None):
                           relative_residuals=field[:,5:7].tolist(),rms_force=field[:,-1].tolist()),indent=2))
 
 
+def compare_timesteps(full_path, half_path):
+    full = json.loads(full_path.read_text())
+    half = json.loads(half_path.read_text())
+    np.testing.assert_allclose(full["timesteps"], [0.085], rtol=0., atol=1e-12)
+    np.testing.assert_allclose(half["timesteps"], [0.0425, 0.0425], rtol=0., atol=1e-12)
+    for key in ("initial_time", "final_time", "initial_scale_factor", "final_scale_factor"):
+        np.testing.assert_allclose(full[key], half[key], rtol=0., atol=1e-11)
+    for key in ("leaves", "stars", "sinks"):
+        if full[key] != half[key]:
+            raise ValueError(f"Unmatched endpoint {key}")
+    initial_force = half["rms_force"][0]
+    np.testing.assert_allclose(full["rms_force"][0], initial_force, rtol=5e-8, atol=0.)
+    force_difference = abs(full["rms_force"][-1]-half["rms_force"][-1])
+    force_evolution = abs(half["rms_force"][-1]-initial_force)
+    print(json.dumps(dict(
+        final_redshift=1./half["final_scale_factor"]-1.,
+        relative_gas_mass_difference=abs(full["gas_mass"]/half["gas_mass"]-1.),
+        relative_gas_energy_difference=abs(full["final_gas_energy"]/half["final_gas_energy"]-1.),
+        gas_momentum_difference_code_units=float(np.linalg.norm(
+            np.subtract(full["final_gas_momentum"], half["final_gas_momentum"]))),
+        rms_force_difference=force_difference,
+        rms_force_difference_relative_to_final_rms=force_difference/half["rms_force"][-1],
+        rms_force_difference_relative_to_evolution=(
+            force_difference/force_evolution if force_evolution>0. else None),
+    ),indent=2,allow_nan=False))
+
+
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     mode=parser.add_subparsers(dest="mode",required=True)
@@ -185,8 +212,13 @@ if __name__=="__main__":
     audit_parser.add_argument("--resume-from",type=Path)
     audit_parser.add_argument("--expected-steps",type=int,default=1)
     audit_parser.add_argument("--timestep",type=float)
+    compare_parser=mode.add_parser("compare-timesteps")
+    compare_parser.add_argument("full",type=Path)
+    compare_parser.add_argument("half",type=Path)
     args=parser.parse_args()
     if args.mode=="stage":
         stage(args.qumond,args.lcdm,args.gas_deck,args.output)
+    elif args.mode=="compare-timesteps":
+        compare_timesteps(args.full,args.half)
     else:
         audit(args.log,args.resume_from,args.expected_steps,args.timestep)
