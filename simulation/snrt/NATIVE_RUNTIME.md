@@ -2792,9 +2792,15 @@ scalar impulse and sets the vector sum to zero before overlapping shells
 are combined. Each individual kick is collinear with its lever arm.
 Grammar job `1763315` passed the Intel and GNU bridge regressions for the
 2:1 stencil above, including outward direction, scalar impulse and both
-moment sums. This is native kernel evidence. The integrated mixed-level,
-cross-rank job `1763339` is a separate validation of owner and timestep
-synchronization.
+moment sums. This is native kernel evidence. In the first integrated
+job (`1763339`), refinement filled the box, so its cross-rank result did
+not exercise a 2:1 boundary. With local refinement retained in job
+`1763353` (MPI2/OpenMP4), both mixed levels and cross-rank destinations
+were present in the same shell transactions. In the second transaction,
+160 of 240 shells used mixed levels and 176 crossed ranks, so at least
+96 did both. Maximum relative momentum and energy residuals were
+`8.601e-18` and `3.062e-16`, and the reported angular residual was zero.
+The run completed three coarse steps with no snapshots.
 
 The existing `gpu_*` RUN_PARAMS remain independent: `radiation_transport='none'`
 does not turn CUDA hydro/Poisson on or off. The current cosmological dust
