@@ -1,0 +1,11 @@
+# Group 480 four-step internal energy audit
+
+The [reader](../../tools/g480_origin.py) checks counts, sign transitions, thermal time stamps and summed pressure changes at each call. The [build](../g480_origin_1763552/README.md) records the post-flux state just before local gravity, the state before pressure correction, and the corrected state. Region 2 has tracer density above half the gas density. Region 1 is its complement. A positive old state followed by a nonpositive flux state identifies a change by the end of transport. The separate counts for gravity track both directions of sign change, so exact cancellation cannot hide a pair of opposite transitions.
+
+The test uses synthetic records with two regions, opposite sign transitions at the gravity boundary and known energy conversion. Six corrupted inputs must fail. The actual run requires the same initial counts, initial density audit, four synchronized inventories and thermal history as [the uninstrumented calculation](../g480_twelve_1763185/README.md). It checks each pressure record against 1763411, with relative tolerance 1e−12 for reduced values. The sum of the two regions must reproduce the absolute pressure change within 1e−10. Gas mass fractions use proper-time weighting. Sums of gas mass over updates count repeated visits and do not give a mass within an aperture.
+
+The setup keeps CPU FFTW and multigrid, L8–11 initial levels, adaptive L12 limit, HLLC, cooling and stellar channels. The pre-collapse test excludes sinks, AGN, dust and radiation transport and requires no stellar births. The single a=1.1 output lies outside this run. The other output controls are tout=1e100 and foutput=fbackup=1e9. No snapshot or backup is expected. The job reserves 192 GiB on eight ranks and 256 MiB of diagnostic storage.
+
+Grammar 1763567 at ec4f1982 passed [the synthetic test](zoom/test.json). The preflight reported 190,258,259,951,616 bytes free. Job 1763568 depends on 1763411 and compares /gpfs/kjhan/RAR_QUMOND/runs/g480_origin_run_1763568/zoom/effective.nml with this configuration before execution. The only namelist change from the twelve-step control is the four-step stopping point.
+
+Verify the archived records with `sha256sum -c artifacts.sha256`.

@@ -1,0 +1,1 @@
+Group 480 z99 four standard coarse steps. noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. Zero dump and backup bytes. Budget 256 MiB free_bytes=190258259951616 /gpfs/kjhan/RAR_QUMOND/runs/g480_origin_run_1763567/zoom/effective.nml
