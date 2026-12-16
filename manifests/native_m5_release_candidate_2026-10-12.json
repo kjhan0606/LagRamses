@@ -1212,6 +1212,18 @@
           "first_rejected_dust_temperature_k": 2.93116,
           "last_reported_timestep_kyr": 0.4305,
           "receiver_entry_minimum_temperature_k": 10.0,
+          "verified_chimes_temperature_axes": {
+            "chimes_main_data_sha256": "8bde78faacd59249fad5e810cae43311ed03ef09131c62b0a0a5c39e8407cb0a",
+            "gas_axis_minimum_k": {
+              "Temperatures": 10.0,
+              "cool_2d_Temperatures": 10.0,
+              "cool_4d_Temperatures": 10.0,
+              "mol_cool_Temperatures": 10.0,
+              "H2O_cool_lowT_Temperatures": 10.0
+            },
+            "dust_temperature_axis_minimum_k": 1.0,
+            "below_grid_interpolator_behavior": "Clamp to the first tabulated value. The dust-temperature axis does not extend the gas reaction or cooling axes."
+          },
           "completed_snapshots": [],
           "result": {
             "path": "/gpfs/kjhan/LRD_JWST/.ccsn-thermal-plateau-nx7qf59u/cold-rejection.json",
