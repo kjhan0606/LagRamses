@@ -1,0 +1,11 @@
+cap,image,fixed,flare,fixed_on_flare,lost,gained,flare_sparc,flare_kingfish,flare_zhang
+0.01,natural,24,23,17,1,0,0,11,12
+0.01,robust,23,22,7,1,0,0,10,12
+0.03,natural,15,13,0,2,0,0,3,10
+0.03,robust,12,4,0,8,0,0,0,4
+0.05,natural,7,3,0,4,0,0,0,3
+0.05,robust,4,0,0,4,0,0,0,0
+0.1,natural,2,0,0,2,0,0,0,0
+0.1,robust,0,0,0,0,0,0,0,0
+0.2,natural,0,0,0,0,0,0,0,0
+0.2,robust,0,0,0,0,0,0,0,0
