@@ -1,0 +1,45 @@
+{
+  "final_redshift": 46.887330393088526,
+  "thermals": {
+    "0.01": {
+      "newtonian": {
+        "minimum_T_over_mu": 31.12265589585995,
+        "heating_over_initial_U": 0.0008876479046239999
+      },
+      "qumond": {
+        "minimum_T_over_mu": 31.11873384074609,
+        "heating_over_initial_U": 0.0008876479046221531
+      }
+    },
+    "0.02": {
+      "newtonian": {
+        "minimum_T_over_mu": 31.1226734356168,
+        "heating_over_initial_U": 0.0008882118917788476
+      },
+      "qumond": {
+        "minimum_T_over_mu": 31.11875130297008,
+        "heating_over_initial_U": 0.0008882118917769644
+      }
+    },
+    "0.085": {
+      "newtonian": {
+        "minimum_T_over_mu": 31.12278771756404,
+        "heating_over_initial_U": 0.000891886548973403
+      },
+      "qumond": {
+        "minimum_T_over_mu": 31.118865611271616,
+        "heating_over_initial_U": 0.0008918865489709172
+      }
+    },
+    "0.17": {
+      "newtonian": {
+        "minimum_T_over_mu": 31.122937880639682,
+        "heating_over_initial_U": 0.000896714797427103
+      },
+      "qumond": {
+        "minimum_T_over_mu": 31.11901719867784,
+        "heating_over_initial_U": 0.0008967147974237691
+      }
+    }
+  }
+}
