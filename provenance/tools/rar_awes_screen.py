@@ -46,7 +46,8 @@ def catalogue_alias(name):
 def screen(awes, stellar):
     rows = catalogue(awes)
     radec = [source_position(row["AWES"]) for row in rows]
-    sky = SkyCoord(*zip(*radec, strict=True), unit=(u.hourangle, u.deg))
+    ra, dec = zip(*radec, strict=True)
+    sky = SkyCoord(list(ra), list(dec), unit=(u.hourangle, u.deg))
     prior, names = prior_catalogues()
     wallaby = read(RESULTS / "rar_wallaby_dr2_screen_1765059/screen.csv")
     if len(wallaby) != 80:
