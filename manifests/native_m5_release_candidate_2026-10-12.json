@@ -707,6 +707,23 @@
       "result": "The existing fail-closed production manifest test passed."
     }
   },
+  "source_publication_and_launch_admission_2026_12_16": {
+    "status": "named_external_payloads_excluded_reference_launch_rejected",
+    "source_commit": "8f02865c5c49d0e7725d2f6e96cb77406f9f8abb",
+    "existing_public_baseline": "887bd37a315a317543eed0d201e73cdd22ba4040",
+    "scope": "Inspect added Git objects and the tar source export on the current release branch. Exercise the existing fail-closed production audit on the internal M5 fixture.",
+    "git_and_archive_named_payload_matches": 0,
+    "registry_root_result": "native_candidate_launch_root_mismatch",
+    "root_aligned_reference_rejections": [
+      "native_candidate_launch_admission_disabled",
+      "production_launch_reference_opt_in:SNRT_ALLOW_REFERENCE_CONTROL"
+    ],
+    "production_manifest_regression": "PASS",
+    "result": {
+      "path": "/gpfs/kjhan/LRD_JWST/.native-release-check.4QK1FYHC/result.json",
+      "sha256": "cc9392effb40f009ea0480475e84e233e31970d1cd075d535789c3371442b937"
+    }
+  },
   "official_agb_kroupa_package_rebuild_2026_12_16": {
     "status": "verified_internal_reference_package",
     "scope": "Generated a Kroupa mixed SSP package with the current converter and the official pinned KL16 Table 7 and Fishlock Table 9 archives. Scope is private noncommercial validation. Historical mixture, primordial and production source approvals are independent.",
