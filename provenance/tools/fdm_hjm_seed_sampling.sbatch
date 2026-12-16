@@ -21,7 +21,18 @@ mode=${3:?Pass gate or measure}
 tool=provenance/tools/fdm_hjm_seed_sampling
 cmp "$0" <(git -C "$repo" show "$rev:$tool.sbatch")
 build=$base/builds/bimond_rational_$build_id
+level=${4:-7}
+[[ "$level" == 6 || "$level" == 7 ]]
+grids=480000
+approx_size=540
+max_size=750
 baseline=$base/runs/fdm_hjm_force_1766416_2
+if [[ "$level" == 6 ]]; then
+    grids=120000
+    approx_size=68
+    max_size=160
+    baseline=$base/runs/fdm_hjm_force_1766409_1
+fi
 uniform=$base/runs/fdm_uniform_projection_1766280
 (cd "$build"; grep -Fxq BUILD_COMPLETE COMPLETE; sha256sum --strict --status -c payload.sha256)
 binary=$build/ramses_final3d
@@ -43,7 +54,7 @@ git -C "$repo" archive "$rev" tests/{check_fdm_clock,check_fdm_interface_flux}.p
     provenance/tools/{fdm_hjm_seed_sampling,fdm_hjm_force_convergence,fdm_amr_interface,fdm_amr_seed_phase_control,fdm_amr_seed_phase,fdm_amr_composite_native,fdm_timestep_convergence,fdm_uniform_projection,rar_zoom_source,ramses_snapshot_units,lcdm_g205_spatial_refinement_z49,analyze_qumond_spherical_reference}.py | tar -xf -
 ln -s "$baseline/"{ic,ic_fine} .
 steps=32
-storage='Two HDF5 snapshots of roughly 540 MB each, with a cap of 750 MiB each. Zero backups.'
+storage="Two HDF5 snapshots of roughly $approx_size MB each, with a cap of $max_size MiB each. Zero backups."
 if [[ "$mode" == gate ]]; then
     steps=1
     storage='Unreachable scheduled output. Zero snapshots and backups.'
@@ -60,7 +71,7 @@ if [[ "$mode" == gate ]]; then
     sed -i -e "s/^ noutput=2$/ noutput=$outputs/" -e "s/^ aout=.*/ aout=$times/" \
         -e "s/^ tout=.*/ tout=$clock_limits/" effective.nml
 fi
-for setting in 'levelmin=7' 'levelmax=8' 'ngridtot=480000' 'ic_refmap_fixed=.true.' 'nrestart=0' \
+for setting in "levelmin=$level" "levelmax=$((level+1))" "ngridtot=$grids" 'ic_refmap_fixed=.true.' 'nrestart=0' \
     'nsubcycle=2,1' 'aexp_step_limit=0.00078125' "nstepmax=$steps" 'fdm_use_hjm=.true.' \
     "fdm_hjm_seed_prolongation=$seed_mode" 'fdm_hjm_qp=.true.' 'fdm_kinetic=1' \
     "noutput=$outputs" 'match_aout=.true.' "aout=$times" "tout=$clock_limits" 'foutput=1000000000' 'fbackup=1000000000' \
@@ -69,7 +80,7 @@ for setting in 'levelmin=7' 'levelmax=8' 'ngridtot=480000' 'ic_refmap_fixed=.tru
     't_star=0.0' 'eps_star=0.0' 'abort_on_mg_nonconvergence=.true.'; do
     grep -Fxq " $setting" effective.nml
 done
-printf '%s\n' "Two-rank fixed 128 cubed HJM-wave seed comparison. Stage $mode, seed mode $seed_mode." \
+printf '%s\n' "Two-rank fixed $((2**level)) cubed HJM-wave seed comparison. Stage $mode, seed mode $seed_mode." \
     "Output policy: noutput=$outputs at a=$times. $storage" \
     "effective=$root/effective.nml" "Free bytes before launch: $free." > output_policy.txt
 cat output_policy.txt
@@ -95,13 +106,13 @@ if [[ "$mode" == measure ]]; then
     test "${#dumps[@]}" -eq 2
     for id in 00001 00002; do
         test -f "output_$id/COMPLETE"
-        test "$(stat -c %s "output_$id/data_$id.h5")" -le "$((750*1024*1024))"
+        test "$(stat -c %s "output_$id/data_$id.h5")" -le "$((max_size*1024*1024))"
     done
     payload=(output_*/{data_*.h5,dm_run_provenance_*.txt})
 else
     test "${#dumps[@]}" -eq 0
 fi
-env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -sB "$tool.py" "$mode" "$seed_mode" "$baseline" "$root" "$uniform/mesh256" > seed_sampling.json
+env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -sB "$tool.py" "$mode" "$seed_mode" "$baseline" "$root" "$uniform/mesh256" --base-level "$level" > seed_sampling.json
 sha256sum --strict --status -c inputs.sha256
 sha256sum inputs.sha256 seed_sampling.json run.log "${payload[@]}" > artifacts.sha256
 printf '%s\n' FDM_HJM_SEED_SAMPLING_VERIFIED > COMPLETE
