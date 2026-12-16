@@ -15,7 +15,18 @@ rev=${1:?Pass the diagnostic source revision}
 [[ "${2:-2}" == 1 || "${2:-2}" == 2 ]]
 substeps=${2:-2}
 clock_mode=${4:-measure}
-[[ "$clock_mode" == measure || ( "$clock_mode" == verify && "$substeps" == 1 ) ]]
+case "$clock_mode" in
+    measure) ;;
+    verify|verify-fine) test "$substeps" -eq 1 ;;
+    *) exit 2 ;;
+esac
+kinetic=1
+courant=0.5
+if [[ "$clock_mode" == verify-fine ]]; then
+    # The explicit wave drift has a tighter Nyquist CFL on the fine level.
+    kinetic=0
+    courant=0.03
+fi
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/fdm_amr_clock_reproduction.sbatch")
 source_run=$base/runs/fdm_spatial_convergence_1765652
 build=$base/runs/fdm_grafic_phase_1764758
@@ -25,7 +36,9 @@ if [[ -n "${3:-}" ]]; then
     build=$base/builds/bimond_rational_$3
     manifest=payload.sha256
     grep -Fxq BUILD_COMPLETE "$build/COMPLETE"
-    grep -Fxq "commit $rev" "$build/revision.txt"
+    binary_rev=$(awk '$1=="commit" {print $2; exit}' "$build/revision.txt")
+    [[ "$binary_rev" =~ ^[a-f0-9]{40}$ ]]
+    git -C "$repo" diff --quiet "$binary_rev" "$rev" -- . ':(exclude)provenance' ':(exclude)tests'
 fi
 (cd "$build" && sha256sum --strict --status -c "$manifest")
 (cd "$source_run" && grep -Fxq FDM_NONLINEAR_FORCE_VERIFIED COMPLETE
@@ -43,7 +56,7 @@ sha256sum "$build/ramses_final3d" > executable.sha256
 git -C "$repo" show "$rev:tests/check_fdm_clock.py" > check_fdm_clock.py
 cat > output_policy.txt <<POLICY
 Effective inputs: $root/all_wave/effective.nml and $root/hjm_wave/effective.nml.
-Short fixed-patch L6 to L7 hydro and FDM clock reproduction, with $substeps child steps per coarse step. Clock mode: $clock_mode.
+Short fixed-patch L6 to L7 hydro and FDM clock reproduction, with $substeps child steps per coarse step. Clock mode: $clock_mode, fdm_kinetic=$kinetic, fdm_courant=$courant.
 noutput=1, unreachable aout=1.1 and tout=1.0d100. Periodic snapshot and backup intervals 1000000000.
 No simulation dumps or backups. Source and diagnostic data budget 2 GiB. Free bytes at launch $free.
 POLICY
@@ -103,12 +116,12 @@ for name in all_wave hjm_wave; do
         -e 's/^ levelmax=6$/ levelmax=7/' \
         -e 's/^ ngridtot=60000$/ ngridtot=120000\n nexpand=2*0/' \
         -e '/^&PHYSICS_PARAMS/i\&REFINE_PARAMS\n ic_refmap_fixed=.true.\n ivar_refine=0\n m_refine=2*0.0\n r_refine=2*0.25\n x_refine=2*0.5\n y_refine=2*0.4375\n z_refine=2*0.5\n exp_refine=2*16.0\n a_refine=2*1.0\n b_refine=2*1.0\n/' \
-        -e "s/^ fdm_use_hjm=.false.$/ fdm_use_hjm=$hjm\n fdm_first_wave_level=7\n fdm_kinetic=1\n fdm_refine_matched=.true./" \
+        -e "s/^ fdm_use_hjm=.false.$/ fdm_use_hjm=$hjm\n fdm_first_wave_level=7\n fdm_kinetic=$kinetic\n fdm_courant=$courant\n fdm_refine_matched=.true./" \
         "$source_run/positive_64/effective.nml" > "$name/effective.nml"
     for setting in 'cosmo=.true.' 'pic=.false.' 'hydro=.true.' 'poisson=.true.' 'sink=.false.' \
         'use_fdm=.true.' 'use_fftw=.true.' 'cooling=.false.' 'metal=.false.' 'rt=.false.' \
         'dust_mass_enabled=.false.' 'levelmin=6' 'levelmax=7' 'nstepmax=4' "nsubcycle=$substeps,1" \
-        "fdm_use_hjm=$hjm" 'fdm_first_wave_level=7' 'fdm_kinetic=1' 'fdm_refine_matched=.true.' \
+        "fdm_use_hjm=$hjm" 'fdm_first_wave_level=7' "fdm_kinetic=$kinetic" "fdm_courant=$courant" 'fdm_refine_matched=.true.' \
         'ic_refmap_fixed=.true.' 'ivar_refine=0' 'r_refine=2*0.25' 'exp_refine=2*16.0' 'noutput=1' 'aout=1.1' 'tout=1.0d100' \
         'foutput=1000000000' 'fbackup=1000000000' "initfile(1)='../ic'" "initfile(2)='../ic_fine'"; do
         grep -Fxq " $setting" "$name/effective.nml"
@@ -139,7 +152,8 @@ from check_fdm_clock import audit
 
 report = {}
 children = int(sys.argv[1])
-verify = sys.argv[2] == 'verify'
+verify = sys.argv[2] in ('verify', 'verify-fine')
+require_child_limit = sys.argv[2] == 'verify-fine'
 for name in ("all_wave", "hjm_wave"):
     lines = (Path(name) / "run.log").read_text().splitlines()
     counts = [int(match[1]) for line in lines if (match := re.search(r"Level\s+7 has\s+(\d+) grids", line))]
@@ -167,6 +181,10 @@ for name in ("all_wave", "hjm_wave"):
             raise ValueError(f"{name} used different FDM and gas intervals")
         if len(set(gas.values())) < 2:
             raise ValueError(f"{name} never changed the shared interval")
+        if require_child_limit and not any(
+            int(row[1]) == 6 and float(row[8]) > float(row[9]) for row in records
+        ):
+            raise ValueError(f"{name} did not exercise a stricter fine-level CFL")
     report[name] = dict(result, refined_oct_counts=sorted(set(counts)), committed_intervals_verified=verify)
 print(json.dumps(report, indent=2, allow_nan=False))
 PY
