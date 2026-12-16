@@ -1049,6 +1049,22 @@
             "sha256": "c58018fb4d21d27d0b6742fb94462a31597c80b2b66fee8cca7ff16c9737d216"
           },
           "input_source_commit": "208a71bd35c172db9942dc27b5ca3df41455ee47",
+          "physical_field_comparison": {
+            "path": "/gpfs/kjhan/LRD_JWST/.ccsn-m5-restart-giyg5ddo/physical-field-comparison.json",
+            "sha256": "180e10fce50ced726440e9ea7f7be6627430f94b65e3cdb0f66bafabd8d18c33"
+          },
+          "first_substep_localization": {
+            "job": 1763809,
+            "state": "COMPLETED",
+            "elapsed": "00:13:54",
+            "level": 3,
+            "leaves_compared": 64,
+            "result": {
+              "path": "/gpfs/kjhan/LRD_JWST/.ccsn-m5-stage-pair-cnt4tgi5/stage-comparison.json",
+              "sha256": "d7006e7f9b383d6d44460b9d3c838327a456f1d0caaab6a2686b1a561a91e73b"
+            },
+            "scope": "Continuous and Hilbert restart at the same step and time. The compared fine-cell stellar input and radiation match exactly before transport. First primary and IR transport produce differences before material coupling. This comparison does not yet examine the coarse donors or identify a particular face or halo operation."
+          },
           "limit": "Ledger closure and successful restore are verified. Stored radiation fields differ, so this calculation does not qualify Hilbert continuation equivalence."
         },
         "opt_in_m5_duplicate_output_restart": {
