@@ -20,6 +20,10 @@ case "$mode" in
     r05) manifest=files.csv ;;
     ngc1672-phangs|ngc1672-outer)
         manifest=files.csv
+        if [[ "$mode" == ngc1672-outer ]]; then
+            co_dir=$project/data/phangs_alma/ngc1672
+            co_files=("$co_dir"/ngc1672_12m+7m+tp_co21_broad_{mom0,emom0}.fits)
+        fi
         mode=r05
         geometry=(--external-geometry provenance/results/mhongoose_dr3_screen_inputs/ngc1672_phangs_geometry.csv)
         ;;

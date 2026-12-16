@@ -103,11 +103,9 @@ def measure(root, s4g, target, photo, maps, selection, config, external=None, ou
                    max_deprojected_half_length_arcsec=max_bar_radius,
                    max_ray_beam_arcsec=max_ray_beam, min_inner_radius_arcsec=minimum_radius)
     combined_cases = []
-    for name, pa, q, bounds in geometry_trials:
+    for name, pa, q, _ in geometry_trials:
         cases = []
-        ratios = [min(1., q+dq) for dq in (-0.05, 0., 0.05)] + list(bounds)
-        for origin, trial_q, dpa in product((survey, centre), ratios, (-5., 0., 5.)):
-            trial_pa = (pa + dpa) % 180
+        for origin, trial_q, trial_pa in trials[name]:
             widths, _ = beam_width(major, minor, angle, trial_pa, trial_q)
             sampled = ray_support(support, wcs, origin, trial_q, trial_pa, radii)
             cases.append(dict(max_beam=float(widths.max()),
@@ -133,8 +131,16 @@ def measure(root, s4g, target, photo, maps, selection, config, external=None, ou
             max_beam_arcsec=width, common_pairs=int(mask.sum()), major_axis=bool(mask[5]),
             ray_mask=mask.tolist(), coverage_pass=width <= 16 and bool(mask[5]) and int(mask.sum()) >= 7,
         )
+    if bar is not None:
+        for label, footprint in (("co_mom0_finite", co_footprint), ("co_mom0_and_uncertainty", co_uncertainty)):
+            covered = np.stack([ray_support(footprint, co_wcs, origin, q, pa, radii)
+                                for origin, q, pa in configurations])
+            bar[label] = dict(min_pairs_by_radius=covered.sum(axis=2).min(axis=0).tolist(),
+                              max_pairs_by_radius=covered.sum(axis=2).max(axis=0).tolist(),
+                              common_pairs=int(covered.all(axis=(0, 1)).sum()))
     return dict(
-        id=key, galaxy=photo["object"], radii_arcsec=RADII.tolist(),
+        id=key, galaxy=photo["object"], radii_arcsec=radii.tolist(),
+        **({"bar": bar} if bar is not None else {}),
         projected_axis_angle_difference_deg=abs((optical_pa - hi_pa + 90.) % 180 - 90.),
         centre_difference_arcsec=float(survey.separation(centre).arcsec),
         survey_and_stellar_source_offsets_arcsec=offsets,
@@ -176,8 +182,12 @@ def main():
         selection = candidates[row["object"]]
         target = targets[selection["id"]]
         maps = {r["fits_name"]: r for r in manifest if r["id"] == target["id"]}
-        results.append(measure(args.input_dir, args.s4g, target, row, maps, selection, args.config,
-                               external.get(row["object"])))
+        result = measure(args.input_dir, args.s4g, target, row, maps, selection, args.config,
+                         external.get(row["object"]), outer)
+        if outer and not any(r["id"] == target["id"] and int(r["middle"]) == result["radii_arcsec"][1]
+                             and int(r["independent_imaging_candidate"]) for r in read(args.selected)):
+            raise ValueError("Selected outer window did not pass the original imaging screen")
+        results.append(result)
     with args.output.open("x") as stream:
         json.dump(results, stream, indent=2, allow_nan=False)
         stream.write("\n")
