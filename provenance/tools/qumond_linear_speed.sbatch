@@ -57,8 +57,9 @@ for mode in reference optimized; do
     fi
     (
         cd "$mode"
-        if [[ "$mode" == optimized && "${3:-}" == mpi_fft ]]; then
+        if [[ "$mode" == optimized && "${3:-}" == mpi_fft* ]]; then
             export RAR_QUMOND_MPI_FFT=1
+            if [[ "$3" == mpi_fft_trace ]]; then export RAR_QUMOND_TRACE_FFT_STAGE=1; fi
         fi
         for file in ../gas64.*.bin ../gas64.*.json ../native; do ln -s "$file" .; done
         mpiifx -fpp -O3 -DUSE_FFTW -DNPRE=8 -I../patch/lagRamses -I/home/kjhan/local/include \
