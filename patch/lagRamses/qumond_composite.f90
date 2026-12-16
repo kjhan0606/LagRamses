@@ -26,7 +26,8 @@ module qumond_composite
      logical :: enabled=.false.
 #ifdef QH_BASE_FFT
      type(c_ptr) :: forward=c_null_ptr,backward=c_null_ptr
-     integer,allocatable :: parent(:,:)
+     integer,allocatable :: parent(:,:),neighbor(:,:)
+     real(dp),allocatable :: fraction(:,:)
      real(dp),allocatable :: cube(:,:,:),green(:,:,:),lap(:)
      complex(c_double_complex),allocatable :: spectrum(:,:,:)
 #ifndef WITHOUTMPI
@@ -658,7 +659,7 @@ contains
     integer(c_intptr_t)::local_planes,first_plane,local_size
     character(len=8)::fft_mode
 #endif
-    real(dp)::dx
+    real(dp)::dx,offset(3)
     real(dp),allocatable::wave(:)
     ierr=5
     if(.not.collective_valid(exchange,allocated(mesh%center).and.allocated(mesh%level)))return
@@ -705,13 +706,20 @@ contains
     endif
 #endif
     allocate(pc%cube(0:n-1,0:n-1,0:n-1),pc%green(0:n/2,0:n-1,0:planes-1), &
-         pc%parent(3,mesh%n),pc%lap(mesh%n),wave(0:n-1),stat=stat)
+         pc%parent(3,mesh%n),pc%neighbor(3,mesh%n),pc%fraction(3,mesh%n), &
+         pc%lap(mesh%n),wave(0:n-1),stat=stat)
     if(.not.collective_valid(exchange,stat==0))return
     pc%cube=0d0
     do i=1,mesh%n
        idx=floor(mesh%center(:,i)/dx)
        if(any(idx<0).or.any(idx>=n))exit
        pc%parent(:,i)=idx
+       ! The prolongation stencil depends only on the geometry of this solve.
+       if(mesh%width(i)/=dx)then
+          offset=mesh%center(:,i)/dx-real(idx,dp)-0.5d0
+          pc%neighbor(:,i)=modulo(idx+merge(1,-1,offset>=0d0),n)
+          pc%fraction(:,i)=abs(offset)
+       endif
        pc%cube(idx(1),idx(2),idx(3))=pc%cube(idx(1),idx(2),idx(3))+mesh%volume(i)/dx**3
     enddo
     if(.not.collective_valid(exchange,i>mesh%n))return
@@ -790,9 +798,8 @@ contains
        if(mesh%width(i)==dx)then
           z(i)=pc%cube(idx(1),idx(2),idx(3))
        else
-          t=mesh%center(:,i)/dx-real(idx,dp)-0.5d0
-          nb=modulo(idx+merge(1,-1,t>=0d0),n)
-          t=abs(t);a=1d0-t
+          nb=pc%neighbor(:,i)
+          t=pc%fraction(:,i);a=1d0-t
           associate(p=>pc%cube,x=>idx(1),y=>idx(2),k=>idx(3),xx=>nb(1),yy=>nb(2),kk=>nb(3))
             z(i)=a(3)*(a(2)*(a(1)*p(x,y,k)+t(1)*p(xx,y,k))+t(2)*(a(1)*p(x,yy,k)+t(1)*p(xx,yy,k))) &
                 +t(3)*(a(2)*(a(1)*p(x,y,kk)+t(1)*p(xx,y,kk))+t(2)*(a(1)*p(x,yy,kk)+t(1)*p(xx,yy,kk)))

@@ -57,7 +57,7 @@ for mode in reference optimized; do
     fi
     (
         cd "$mode"
-        if [[ "$mode" == optimized && "${3:-}" == mpi_fft ]]; then
+        if [[ "${3:-}" == mpi_pair || ( "$mode" == optimized && "${3:-}" == mpi_fft ) ]]; then
             export RAR_QUMOND_MPI_FFT=1
         fi
         for file in ../gas64.*.bin ../gas64.*.json ../native; do ln -s "$file" .; done
