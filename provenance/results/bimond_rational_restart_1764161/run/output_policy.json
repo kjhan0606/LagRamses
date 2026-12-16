@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "checkpoint_copies": 5,
+  "purpose": "four-step particle restart equivalence and model-identity rejection",
+  "noutput": 1,
+  "aout": [
+    1.1
+  ],
+  "tout": [
+    "1e100"
+  ],
+  "foutput": 1,
+  "fbackup": 1000000000,
+  "nstepmax": 4,
+  "restart_step": 2,
+  "expected_new_full_dumps": 4,
+  "maximum_new_resume_dumps": 2,
+  "invalid_restart_dumps": 0,
+  "estimated_maximum_bytes_per_dump": 3000000,
+  "reserved_total_bytes": 268435456,
+  "physics": "collisionless ordinary and twin gravity; hydro and subgrid physics inactive"
+}

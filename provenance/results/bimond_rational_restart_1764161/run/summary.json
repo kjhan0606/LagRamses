@@ -1,0 +1,468 @@
+{
+  "passed": true,
+  "final_step": 4,
+  "time": 0.059965714951325785,
+  "ordinary_count": 4096,
+  "twin_count": 4096,
+  "state_max_absolute_errors": {
+    "x_1": 0.0,
+    "x_2": 0.0,
+    "x_3": 0.0,
+    "v_1": 0.0,
+    "v_2": 0.0,
+    "v_3": 0.0
+  },
+  "field_normalized_rms_errors": {
+    "bimond_f_twin_1": 0.0,
+    "bimond_f_twin_2": 0.0,
+    "bimond_f_twin_3": 0.0,
+    "bimond_phi_difference": 0.0,
+    "bimond_phi_twin": 0.0,
+    "bimond_rho_ordinary": 0.0,
+    "bimond_rho_twin": 0.0,
+    "f_1": 0.0,
+    "f_2": 0.0,
+    "f_3": 0.0,
+    "phi": 0.0
+  },
+  "scope": "same-rank uniform periodic CPU restart; both recomputed sector forces and particle state",
+  "first_resumed": {
+    "passed": true,
+    "final_step": 3,
+    "time": 0.04499093651149015,
+    "ordinary_count": 4096,
+    "twin_count": 4096,
+    "state_max_absolute_errors": {
+      "x_1": 0.0,
+      "x_2": 0.0,
+      "x_3": 0.0,
+      "v_1": 0.0,
+      "v_2": 0.0,
+      "v_3": 0.0
+    },
+    "field_normalized_rms_errors": {
+      "bimond_f_twin_1": 0.0,
+      "bimond_f_twin_2": 0.0,
+      "bimond_f_twin_3": 0.0,
+      "bimond_phi_difference": 0.0,
+      "bimond_phi_twin": 0.0,
+      "bimond_rho_ordinary": 0.0,
+      "bimond_rho_twin": 0.0,
+      "f_1": 0.0,
+      "f_2": 0.0,
+      "f_3": 0.0,
+      "phi": 0.0
+    },
+    "scope": "same-rank uniform periodic CPU restart; both recomputed sector forces and particle state"
+  },
+  "trajectory": [
+    {
+      "time": 0.015002044127785,
+      "dt": 0.015002044127785,
+      "velocity_mass_weighted_rms": 0.0,
+      "position_max": 0.0,
+      "total_momentum_relative": 0.0010932068417320623,
+      "fields": {
+        "bimond_rho_ordinary": 1.0271174529777625e-16,
+        "bimond_rho_twin": 8.407015032983969e-17,
+        "bimond_phi_difference": 1.3577398491703332e-09,
+        "phi": 1.356511161772435e-09,
+        "bimond_phi_twin": 1.356456874526313e-09,
+        "f_1": 2.519782142130357e-09,
+        "f_2": 2.2331893832756277e-09,
+        "f_3": 2.2331893438681685e-09,
+        "bimond_f_twin_1": 2.5196560075675763e-09,
+        "bimond_f_twin_2": 2.2330775957342494e-09,
+        "bimond_f_twin_3": 2.2330775564270188e-09,
+        "newtonian_sum": {
+          "mesh": {
+            "signal_l2": 0.7490652820352331,
+            "sector_scale_l2": 17.944064165302436,
+            "residual_l2": 3.848447382668099e-15,
+            "stencil_l2": 0.0,
+            "roundoff_allowance": 5.100009777067509e-13,
+            "resolved": true,
+            "relative_error": 5.1376662020855514e-15
+          },
+          "ordinary_sites": {
+            "signal_l2": 0.723441534471419,
+            "sector_scale_l2": 17.294688613731395,
+            "residual_l2": 2.609504318403732e-15,
+            "stencil_l2": 18.148749266582257,
+            "roundoff_allowance": 5.158184781800588e-13,
+            "resolved": true,
+            "relative_error": 3.6070700866108836e-15
+          },
+          "twin_sites": {
+            "signal_l2": 0.723441534471419,
+            "sector_scale_l2": 17.294688613731395,
+            "residual_l2": 2.609504318403732e-15,
+            "stencil_l2": 18.148749266582257,
+            "roundoff_allowance": 5.158184781800588e-13,
+            "resolved": true,
+            "relative_error": 3.6070700866108836e-15
+          }
+        }
+      },
+      "transport": {
+        "ordinary": {
+          "change_max": 0.00011875215561270303,
+          "error_max": 9.825582188149884e-17,
+          "error_over_peak": 1.0978614704359675e-15
+        },
+        "twin": {
+          "change_max": 0.00011801783080515882,
+          "error_max": 6.368332510636732e-17,
+          "error_over_peak": 7.11565662010843e-16
+        },
+        "difference": {
+          "change_max": 0.0001271725927278521,
+          "error_max": 1.0024804337344095e-16,
+          "error_over_peak": 1.120121558181359e-15
+        }
+      },
+      "density_response": {
+        "streaming": {
+          "ordinary": {
+            "change_max": 0.0,
+            "error_max": 0.0,
+            "error_over_peak": 0.0
+          },
+          "twin": {
+            "change_max": 0.0,
+            "error_max": 0.0,
+            "error_over_peak": 0.0
+          },
+          "difference": {
+            "change_max": 0.0,
+            "error_max": 0.0,
+            "error_over_peak": 0.0
+          }
+        },
+        "kick_at_fixed_drift_time": {
+          "ordinary": {
+            "change_max": 0.00011875215561270303,
+            "error_max": 9.826937440865491e-17,
+            "error_over_peak": 1.0980128996043036e-15
+          },
+          "twin": {
+            "change_max": 0.00011801783080515882,
+            "error_max": 6.368332510636732e-17,
+            "error_over_peak": 7.11565662010843e-16
+          },
+          "difference": {
+            "change_max": 0.0001271725927278521,
+            "error_max": 1.0026159590059702e-16,
+            "error_over_peak": 1.1202729873496948e-15
+          }
+        }
+      }
+    },
+    {
+      "time": 0.030001045098175347,
+      "dt": 0.014999000970390345,
+      "velocity_mass_weighted_rms": 8.60860118001421e-17,
+      "position_max": 1.1102230246251565e-16,
+      "total_momentum_relative": 0.0010972384981532799,
+      "fields": {
+        "bimond_rho_ordinary": 1.0879209255789867e-16,
+        "bimond_rho_twin": 8.414892352358688e-17,
+        "bimond_phi_difference": 1.6253692095242974e-10,
+        "phi": 1.6238969418993146e-10,
+        "bimond_phi_twin": 1.6238355622082974e-10,
+        "f_1": 2.920277631165385e-10,
+        "f_2": 3.238523678177805e-10,
+        "f_3": 3.2385236204739645e-10,
+        "bimond_f_twin_1": 2.9201403012448445e-10,
+        "bimond_f_twin_2": 3.238371400816773e-10,
+        "bimond_f_twin_3": 3.2383713281550125e-10,
+        "newtonian_sum": {
+          "mesh": {
+            "signal_l2": 0.7490928310043493,
+            "sector_scale_l2": 17.94772156884981,
+            "residual_l2": 4.01486960097552e-15,
+            "stencil_l2": 0.0,
+            "roundoff_allowance": 5.101049273676441e-13,
+            "resolved": true,
+            "relative_error": 5.35964226969382e-15
+          },
+          "ordinary_sites": {
+            "signal_l2": 0.7234707754865202,
+            "sector_scale_l2": 17.298478273717066,
+            "residual_l2": 2.7212169708304885e-15,
+            "stencil_l2": 18.152570965183873,
+            "roundoff_allowance": 5.159270973872445e-13,
+            "resolved": true,
+            "relative_error": 3.76133641196567e-15
+          },
+          "twin_sites": {
+            "signal_l2": 0.7234633741397902,
+            "sector_scale_l2": 17.29781953518792,
+            "residual_l2": 2.6848340709910565e-15,
+            "stencil_l2": 18.15199592267178,
+            "roundoff_allowance": 5.159107536960556e-13,
+            "resolved": true,
+            "relative_error": 3.711084993325845e-15
+          }
+        }
+      },
+      "transport": {
+        "ordinary": {
+          "change_max": 0.0003568192561286543,
+          "error_max": 2.128830965675288e-16,
+          "error_over_peak": 2.3692035509151702e-15
+        },
+        "twin": {
+          "change_max": 0.0003545547522450232,
+          "error_max": 6.644465251441634e-17,
+          "error_over_peak": 7.394711426820316e-16
+        },
+        "difference": {
+          "change_max": 0.00038204920973096933,
+          "error_max": 2.124494156985346e-16,
+          "error_over_peak": 2.3643770603607214e-15
+        }
+      },
+      "density_response": {
+        "streaming": {
+          "ordinary": {
+            "change_max": 0.00011881314933627485,
+            "error_max": 7.022580759095953e-17,
+            "error_over_peak": 7.836277810855078e-16
+          },
+          "twin": {
+            "change_max": 0.00011808083703740424,
+            "error_max": 1.0808140406964872e-16,
+            "error_over_peak": 1.2060465198353692e-15
+          },
+          "difference": {
+            "change_max": 0.00012722593422562125,
+            "error_max": 1.0191500421363742e-16,
+            "error_over_peak": 1.1372375961331631e-15
+          }
+        },
+        "kick_at_fixed_drift_time": {
+          "ordinary": {
+            "change_max": 0.00023800610679237943,
+            "error_max": 1.465841337200402e-16,
+            "error_over_peak": 1.631353807403774e-15
+          },
+          "twin": {
+            "change_max": 0.00023647391520761896,
+            "error_max": 1.2792230382613345e-16,
+            "error_over_peak": 1.423663885732639e-15
+          },
+          "difference": {
+            "change_max": 0.0002548232755053481,
+            "error_max": 1.43982048506075e-16,
+            "error_over_peak": 1.6023948640770798e-15
+          }
+        }
+      }
+    },
+    {
+      "time": 0.04499093651149015,
+      "dt": 0.014989891413314808,
+      "velocity_mass_weighted_rms": 8.706317980843321e-17,
+      "position_max": 0.0,
+      "total_momentum_relative": 0.0011052918638729447,
+      "fields": {
+        "bimond_rho_ordinary": 1.0666531956938982e-16,
+        "bimond_rho_twin": 1.4516152321525796e-16,
+        "bimond_phi_difference": 8.594484345520544e-10,
+        "phi": 8.586677572143117e-10,
+        "bimond_phi_twin": 8.586409852632472e-10,
+        "f_1": 1.5796331025504272e-09,
+        "f_2": 1.5038885250123453e-09,
+        "f_3": 1.5038885245496785e-09,
+        "bimond_f_twin_1": 1.5795731732914573e-09,
+        "bimond_f_twin_2": 1.5038314696489407e-09,
+        "bimond_f_twin_3": 1.5038314679525972e-09,
+        "newtonian_sum": {
+          "mesh": {
+            "signal_l2": 0.7491758980229074,
+            "sector_scale_l2": 17.95868930189538,
+            "residual_l2": 3.981733926377445e-15,
+            "stencil_l2": 0.0,
+            "roundoff_allowance": 5.104166490893755e-13,
+            "resolved": true,
+            "relative_error": 5.314818505087168e-15
+          },
+          "ordinary_sites": {
+            "signal_l2": 0.7235589613224876,
+            "sector_scale_l2": 17.309847169329586,
+            "residual_l2": 2.589030490389041e-15,
+            "stencil_l2": 18.164035075929846,
+            "roundoff_allowance": 5.162529270117445e-13,
+            "resolved": true,
+            "relative_error": 3.578188687839524e-15
+          },
+          "twin_sites": {
+            "signal_l2": 0.7235293258521429,
+            "sector_scale_l2": 17.307210765627694,
+            "residual_l2": 2.5958301356099837e-15,
+            "stencil_l2": 18.161734771036105,
+            "roundoff_allowance": 5.161875484144532e-13,
+            "resolved": true,
+            "relative_error": 3.587733133764443e-15
+          }
+        }
+      },
+      "transport": {
+        "ordinary": {
+          "change_max": 0.0005964334182930325,
+          "error_max": 1.4268100589909238e-16,
+          "error_over_peak": 1.5774446543389275e-15
+        },
+        "twin": {
+          "change_max": 0.0005924529926930322,
+          "error_max": 8.435092901937224e-17,
+          "error_over_peak": 9.325622652550802e-16
+        },
+        "difference": {
+          "change_max": 0.0006383686571007794,
+          "error_max": 1.362842130814279e-16,
+          "error_over_peak": 1.5067233514468328e-15
+        }
+      },
+      "density_response": {
+        "streaming": {
+          "ordinary": {
+            "change_max": 0.0003573690632520943,
+            "error_max": 1.700029006457271e-16,
+            "error_over_peak": 1.8844892941128704e-15
+          },
+          "twin": {
+            "change_max": 0.0003551223333897041,
+            "error_max": 9.784924606681678e-17,
+            "error_over_peak": 1.084663002510756e-15
+          },
+          "difference": {
+            "change_max": 0.0003825302580795324,
+            "error_max": 1.7146657357858253e-16,
+            "error_over_peak": 1.900714170050704e-15
+          }
+        },
+        "kick_at_fixed_drift_time": {
+          "ordinary": {
+            "change_max": 0.00023906435504093826,
+            "error_max": 8.61940727125976e-17,
+            "error_over_peak": 9.529395898172092e-16
+          },
+          "twin": {
+            "change_max": 0.00023733065930332808,
+            "error_max": 1.3211003471735872e-16,
+            "error_over_peak": 1.460574704644364e-15
+          },
+          "difference": {
+            "change_max": 0.000255838399021247,
+            "error_max": 1.34332649170954e-16,
+            "error_over_peak": 1.4851473607339903e-15
+          }
+        }
+      }
+    },
+    {
+      "time": 0.059965714951325785,
+      "dt": 0.014974778439835634,
+      "velocity_mass_weighted_rms": 6.659975185049249e-17,
+      "position_max": 1.1102230246251565e-16,
+      "total_momentum_relative": 0.0011173434118831812,
+      "fields": {
+        "bimond_rho_ordinary": 1.0139921132292095e-16,
+        "bimond_rho_twin": 8.320277280353142e-17,
+        "bimond_phi_difference": 1.503312886518691e-09,
+        "phi": 1.5019409958948558e-09,
+        "bimond_phi_twin": 1.5019107069055565e-09,
+        "f_1": 2.7727820581891818e-09,
+        "f_2": 2.526376992617096e-09,
+        "f_3": 2.5263769943535584e-09,
+        "bimond_f_twin_1": 2.772718712348408e-09,
+        "bimond_f_twin_2": 2.526319274513323e-09,
+        "bimond_f_twin_3": 2.526319277283329e-09,
+        "newtonian_sum": {
+          "mesh": {
+            "signal_l2": 0.7493157109904237,
+            "sector_scale_l2": 17.97694952544339,
+            "residual_l2": 3.991185085306695e-15,
+            "stencil_l2": 0.0,
+            "roundoff_allowance": 5.109356358571913e-13,
+            "resolved": true,
+            "relative_error": 5.326439879435149e-15
+          },
+          "ordinary_sites": {
+            "signal_l2": 0.7237074475147867,
+            "sector_scale_l2": 17.328790548785776,
+            "residual_l2": 2.590573844999331e-15,
+            "stencil_l2": 18.183134116648436,
+            "roundoff_allowance": 5.167957543974477e-13,
+            "resolved": true,
+            "relative_error": 3.5795871023510516e-15
+          },
+          "twin_sites": {
+            "signal_l2": 0.723640657525872,
+            "sector_scale_l2": 17.32285399496152,
+            "residual_l2": 2.613593762515101e-15,
+            "stencil_l2": 18.177958598480867,
+            "roundoff_allowance": 5.166486573239373e-13,
+            "resolved": true,
+            "relative_error": 3.611728743173414e-15
+          }
+        }
+      },
+      "transport": {
+        "ordinary": {
+          "change_max": 0.000838539948447195,
+          "error_max": 8.09356921760429e-17,
+          "error_over_peak": 8.865850328194621e-16
+        },
+        "twin": {
+          "change_max": 0.0008325280347201286,
+          "error_max": 6.413055850251759e-17,
+          "error_over_peak": 7.024983883626415e-16
+        },
+        "difference": {
+          "change_max": 0.0008970003994644791,
+          "error_max": 8.332093695551102e-17,
+          "error_over_peak": 9.127134597746238e-16
+        }
+      },
+      "density_response": {
+        "streaming": {
+          "ordinary": {
+            "change_max": 0.0005979652356646881,
+            "error_max": 1.3162214373974024e-16,
+            "error_over_peak": 1.4456237598764501e-15
+          },
+          "twin": {
+            "change_max": 0.0005940322990802549,
+            "error_max": 1.4259969073615597e-16,
+            "error_over_peak": 1.5661916393554375e-15
+          },
+          "difference": {
+            "change_max": 0.0006397100424651693,
+            "error_max": 1.452830911130576e-16,
+            "error_over_peak": 1.5956637876725232e-15
+          }
+        },
+        "kick_at_fixed_drift_time": {
+          "ordinary": {
+            "change_max": 0.00024057471278250697,
+            "error_max": 1.2045486136313954e-16,
+            "error_over_peak": 1.319485561235663e-15
+          },
+          "twin": {
+            "change_max": 0.0002384957356398737,
+            "error_max": 1.9705374484924043e-16,
+            "error_over_peak": 2.1585643632275582e-15
+          },
+          "difference": {
+            "change_max": 0.00025729035699930975,
+            "error_max": 1.869435595908131e-16,
+            "error_over_peak": 2.0478154626107938e-15
+          }
+        }
+      }
+    }
+  ]
+}
