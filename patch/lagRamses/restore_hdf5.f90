@@ -383,9 +383,6 @@ subroutine restore_amr_hdf5()
            order_all_min =  huge(0.0_qdp)
            order_all_max = -huge(0.0_qdp)
            dx_loc = 0.5d0**1
-           ! The retained unit-box boundaries span the coarse cell,
-           ! not just the level-one cell sampled by the restart pre-pass.
-           if(extend_qumond_level)dx_loc=scale
            do iiz = kcoarse_min, kcoarse_max
            do iiy = jcoarse_min, jcoarse_max
            do iix = icoarse_min, icoarse_max
@@ -593,9 +590,14 @@ subroutine restore_amr_hdf5()
         if(extend_qumond_level)then
            ! The rank domains are unchanged in position space. The key
            ! extent grows by 2**ndim per additional allowed AMR level.
+           ! The unit cube spans all keys at nlevelmax+1 bits per axis.
+           ! The variable-CPU pre-pass extrema only sample grid centres.
+           order_all_min = 0.0_qdp
+           order_all_max = 2.0_qdp**(ndim*(nlevelmax+1))
            bound_key = bound_key * 2.0_qdp**(ndim*(nlevelmax-nlevelmax_header))
            if(bound_key(0)/=order_all_min.or.bound_key(ndomain)/=order_all_max)then
-              if(myid==1)write(*,*) 'ERROR: QUMOND restart extension changes the Hilbert domain extent'
+              if(myid==1)write(*,*) 'ERROR: QUMOND restart extension changes the Hilbert domain extent', &
+                   bound_key(0),bound_key(ndomain),order_all_min,order_all_max
               call hdf5_restart_abort
            end if
            if(myid==1)write(*,*) 'RAR_QUMOND_RESTART_LEVEL_EXTENSION_V1',nlevelmax_header,nlevelmax
