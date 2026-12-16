@@ -1,0 +1,81 @@
+{
+  "box_kpc": 20.0,
+  "full_mesh": 384,
+  "cell_kpc": 0.052083333333333336,
+  "time_step_myr": 0.5,
+  "seed_mass_msun": 267395357.59537876,
+  "seed_renormalization": 0.9999875757409797,
+  "join_kpc": 0.9243562422742357,
+  "baryon_masses_msun": [
+    26494505.045743786,
+    319370290.7986111
+  ],
+  "models": {
+    "flattened": {
+      "maximum_mass_fraction_error": 2.3314683517128287e-14,
+      "series": [
+        {
+          "time_myr": 0,
+          "axis_ratio_within_1kpc": 0.9999999999999999,
+          "wave_mass_inside_join_msun": 135799333.8525598,
+          "outer_mass_fraction": 6.783962996423875e-19,
+          "total_energy_msun_kms2": -1862217413582.365
+        },
+        {
+          "time_myr": 20,
+          "axis_ratio_within_1kpc": 0.9789460362257707,
+          "wave_mass_inside_join_msun": 135782559.5292658,
+          "outer_mass_fraction": 7.790404479659636e-11,
+          "total_energy_msun_kms2": -1862217473023.0989
+        },
+        {
+          "time_myr": 40,
+          "axis_ratio_within_1kpc": 0.9660319603215481,
+          "wave_mass_inside_join_msun": 135554029.5554802,
+          "outer_mass_fraction": 1.6917321484794505e-09,
+          "total_energy_msun_kms2": -1862217486842.7014
+        },
+        {
+          "time_myr": 80,
+          "axis_ratio_within_1kpc": 0.9655770546008493,
+          "wave_mass_inside_join_msun": 134489599.6963409,
+          "outer_mass_fraction": 3.1550128077503866e-07,
+          "total_energy_msun_kms2": -1862217436538.8806
+        }
+      ]
+    },
+    "spherical": {
+      "maximum_mass_fraction_error": 2.2870594307278225e-14,
+      "series": [
+        {
+          "time_myr": 0,
+          "axis_ratio_within_1kpc": 0.9999999999999999,
+          "wave_mass_inside_join_msun": 135799333.8525598,
+          "outer_mass_fraction": 6.783962996423875e-19,
+          "total_energy_msun_kms2": -1862132725248.8613
+        },
+        {
+          "time_myr": 20,
+          "axis_ratio_within_1kpc": 1.0,
+          "wave_mass_inside_join_msun": 135813848.72974262,
+          "outer_mass_fraction": 7.94904633661722e-11,
+          "total_energy_msun_kms2": -1862132727961.2683
+        },
+        {
+          "time_myr": 40,
+          "axis_ratio_within_1kpc": 1.0,
+          "wave_mass_inside_join_msun": 135771763.164301,
+          "outer_mass_fraction": 1.1678035431343858e-10,
+          "total_energy_msun_kms2": -1862132724604.2595
+        },
+        {
+          "time_myr": 80,
+          "axis_ratio_within_1kpc": 0.9999999999999999,
+          "wave_mass_inside_join_msun": 135615862.29278043,
+          "outer_mass_fraction": 2.128711012370982e-10,
+          "total_energy_msun_kms2": -1862132714496.708
+        }
+      ]
+    }
+  }
+}
