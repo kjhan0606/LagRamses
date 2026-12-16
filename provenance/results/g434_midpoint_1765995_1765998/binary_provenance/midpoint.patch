@@ -1,0 +1,70 @@
+--- a/patch/cuRamses/cooling_fine.kjhan.f90
++++ b/patch/cuRamses/cooling_fine.kjhan.f90
+@@ -29 +29,5 @@
+-  real(dp)::proper_seconds,clock_integral
++  real(dp)::proper_seconds,clock_integral,mid_a,mid_clock,rate_units_ratio
++  real(dp),save::last_table_epoch=-1d0
++  integer::k,epoch_status
++  character(len=8)::epoch_mode
++  logical::mid_table,mid_units
+@@ -73,0 +78,33 @@
++  ! Experimental: use a common midpoint for the background sampled by
++  ! the cooling operator. This does not time-center transport or feedback.
++  rate_units_ratio=1d0
++  epoch_mode=''
++  call get_environment_variable('RAR_COOLING_EPOCH',epoch_mode,status=epoch_status)
++  mid_table=trim(epoch_mode)=='table'.or.trim(epoch_mode)=='both'
++  mid_units=trim(epoch_mode)=='units'.or.trim(epoch_mode)=='both'
++  if(epoch_status==-1.or.(trim(epoch_mode)/=''.and..not.(mid_table.or.mid_units))) &
++       error stop 'Invalid RAR_COOLING_EPOCH'
++  if((mid_table.or.mid_units).and.cooling)then
++#if defined(grackle) || defined(RT) || defined(ATON)
++     error stop 'Midpoint test requires the native non-RT solver'
++#else
++     if(proper_seconds<=0d0.or.jeans_ncells>0.or.T2_star>0d0.or.aexp>=1d0/(1d0+z_reion)) &
++          error stop 'Midpoint test requires pre-reionization FRW cooling without a polytropic floor'
++     mid_clock=t-0.5d0*dtnew(ilevel)
++     do k=1,n_frw
++        if(mid_clock<tau_frw(k))cycle
++        exit
++     enddo
++     if(k>n_frw)error stop 'Cooling midpoint outside FRW table'
++     mid_a=aexp_frw(k)+(aexp_frw(k-1)-aexp_frw(k))* &
++          (mid_clock-tau_frw(k))/(tau_frw(k-1)-tau_frw(k))
++     if(.not.(mid_a>0d0.and.mid_a<=aexp))error stop 'Invalid cooling midpoint scale factor'
++     if(mid_table.and.mid_a/=last_table_epoch)then
++        call set_table(mid_a)
++        last_table_epoch=mid_a
++     endif
++     if(mid_units)rate_units_ratio=aexp/mid_a
++     if(myid==1.and.ilevel==levelmin)write(*,*)'RAR_COOLING_MIDPOINT_V1',nstep_coarse,aexp,mid_a
++#endif
++  endif
++
+@@ -80 +117 @@
+-     call sub_cooling_fine(ilevel,igrid,ngrid,measure_thermal,thermal_cells,thermal_energy,proper_seconds)
++     call sub_cooling_fine(ilevel,igrid,ngrid,measure_thermal,thermal_cells,thermal_energy,proper_seconds,rate_units_ratio)
+@@ -132 +169 @@
+-     call set_table(dble(aexp))
++     if(.not.mid_table)call set_table(dble(aexp))
+@@ -145 +182 @@
+-subroutine sub_cooling_fine(ilevel,igrid,ngrid,measure_thermal,thermal_cells,thermal_energy,proper_seconds)
++subroutine sub_cooling_fine(ilevel,igrid,ngrid,measure_thermal,thermal_cells,thermal_energy,proper_seconds,rate_units_ratio)
+@@ -152 +189 @@
+-  real(dp),intent(in)::proper_seconds
++  real(dp),intent(in)::proper_seconds,rate_units_ratio
+@@ -158 +195 @@
+-  call coolfine1(ind_grid,ngrid,ilevel,measure_thermal,thermal_cells,thermal_energy,proper_seconds)
++  call coolfine1(ind_grid,ngrid,ilevel,measure_thermal,thermal_cells,thermal_energy,proper_seconds,rate_units_ratio)
+@@ -163 +200 @@
+-subroutine coolfine1(ind_grid,ngrid,ilevel,measure_thermal,thermal_cells,thermal_energy,proper_seconds)
++subroutine coolfine1(ind_grid,ngrid,ilevel,measure_thermal,thermal_cells,thermal_energy,proper_seconds,rate_units_ratio)
+@@ -190 +227 @@
+-  real(dp),intent(in)::proper_seconds
++  real(dp),intent(in)::proper_seconds,rate_units_ratio
+@@ -244,0 +282,5 @@
++
++  if(rate_units_ratio/=1d0)then
++     scale_nH=scale_nH*rate_units_ratio**3
++     scale_T2=scale_T2*rate_units_ratio**2
++  endif

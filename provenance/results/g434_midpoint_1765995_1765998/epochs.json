@@ -1,0 +1,23 @@
+{
+  "production": {
+    "coarse_minus_fine_log_energy": 0.00019100576822047877,
+    "fine_minus_finer_log_energy": 9.482904274370821e-05,
+    "rms_scale_ratio": 2.014211708713592
+  },
+  "table": {
+    "coarse_minus_fine_log_energy": 7.873626816246428e-05,
+    "fine_minus_finer_log_energy": 3.926247488677634e-05,
+    "rms_scale_ratio": 2.005382197365831
+  },
+  "units": {
+    "coarse_minus_fine_log_energy": 0.00010533277558582603,
+    "fine_minus_finer_log_energy": 5.245017982942149e-05,
+    "rms_scale_ratio": 2.008244317338651
+  },
+  "both": {
+    "coarse_minus_fine_log_energy": -5.476472347563625e-06,
+    "fine_minus_finer_log_energy": -2.7529232981980795e-06,
+    "rms_scale_ratio": 1.9893297975821698
+  },
+  "coarse_offset_reduction": 34.87751897541371
+}

@@ -1,0 +1,140 @@
+{
+  "uniform": {
+    "radiative": {
+      "fine": {
+        "steps": 24,
+        "timestep": 0.085,
+        "final_time": -74.8064181093037,
+        "final_a": 0.01046884562391525,
+        "mass": 1.0000000242607934,
+        "initial_energy": 2.6583494252508186e-11,
+        "final_energy": 2.7012857623124927e-11,
+        "cooling_change": 4.2936325836599926e-13,
+        "total_energy_change": 4.681847716709204e-13,
+        "noncooling_total_change": 3.882151330492115e-14,
+        "kinetic_change": 3.882140105417799e-14
+      },
+      "coarse": {
+        "steps": 12,
+        "timestep": 0.17,
+        "final_time": -74.8064181093036,
+        "final_a": 0.01046884562391529,
+        "mass": 1.0000000242607934,
+        "initial_energy": 2.6583494252508186e-11,
+        "final_energy": 2.7012709688362205e-11,
+        "cooling_change": 4.292153276161047e-13,
+        "total_energy_change": 4.680443277635787e-13,
+        "noncooling_total_change": 3.8829000147474e-14,
+        "kinetic_change": 3.882889190956081e-14
+      },
+      "finer": {
+        "steps": 48,
+        "timestep": 0.0425,
+        "final_time": -74.8064181093034,
+        "final_a": 0.01046884562391533,
+        "mass": 1.0000000242607932,
+        "initial_energy": 2.658349425250818e-11,
+        "final_energy": 2.7012931987552387e-11,
+        "cooling_change": 4.2943762082818534e-13,
+        "total_energy_change": 4.682570984991113e-13,
+        "noncooling_total_change": 3.881947767092594e-14,
+        "kinetic_change": 3.88193634549016e-14
+      }
+    },
+    "adiabatic": {
+      "fine": {
+        "steps": 24,
+        "timestep": 0.085,
+        "final_time": -74.8064181093037,
+        "final_a": null,
+        "mass": 1.0000000242607932,
+        "initial_energy": 2.658349424235176e-11,
+        "final_energy": 2.6583494353940714e-11,
+        "cooling_change": 0.0,
+        "total_energy_change": 3.882151358081173e-14,
+        "noncooling_total_change": 3.882151358081173e-14,
+        "kinetic_change": 3.882140199186045e-14
+      },
+      "coarse": {
+        "steps": 12,
+        "timestep": 0.17,
+        "final_time": -74.8064181093036,
+        "final_a": null,
+        "mass": 1.0000000242607934,
+        "initial_energy": 2.6583494242351765e-11,
+        "final_energy": 2.658349434996672e-11,
+        "cooling_change": 0.0,
+        "total_energy_change": 3.882900042981724e-14,
+        "noncooling_total_change": 3.882900042981724e-14,
+        "kinetic_change": 3.8828892814862203e-14
+      },
+      "finer": {
+        "steps": 48,
+        "timestep": 0.0425,
+        "final_time": -74.8064181093034,
+        "final_a": null,
+        "mass": 1.0000000242607934,
+        "initial_energy": 2.658349424235177e-11,
+        "final_energy": 2.658349435588541e-11,
+        "cooling_change": 0.0,
+        "total_energy_change": 3.881941419577084e-14,
+        "noncooling_total_change": 3.881941419577084e-14,
+        "kinetic_change": 3.881930066213397e-14
+      }
+    }
+  },
+  "uniform_log_energy_relative_to_fine": [
+    [
+      "fine",
+      "radiative",
+      0.0
+    ],
+    [
+      "coarse",
+      "radiative",
+      -5.476472347563625e-06
+    ],
+    [
+      "finer",
+      "radiative",
+      2.752923298104782e-06
+    ],
+    [
+      "fine",
+      "adiabatic",
+      0.0
+    ],
+    [
+      "coarse",
+      "adiabatic",
+      -1.4949108618774127e-10
+    ],
+    [
+      "finer",
+      "adiabatic",
+      7.315414940211028e-11
+    ]
+  ],
+  "zoom": {
+    "fine": {
+      "rows": 96,
+      "cooling": 2.895144167161769e-13,
+      "final_energy": 2.893994725932702e-11,
+      "first_precooling_energy": 2.729391863698913e-11,
+      "first_a": 0.01017208657473009,
+      "final_a": 0.01046884562391525
+    },
+    "coarse": {
+      "rows": 48,
+      "cooling": 2.929630529120596e-13,
+      "final_energy": 2.89434502538144e-11,
+      "first_precooling_energy": 2.735650020076291e-11,
+      "first_a": 0.01019145312270468,
+      "final_a": 0.01046884562391528
+    },
+    "energy_difference": 3.5029944873802684e-15,
+    "cooling_difference": 3.4486361958826887e-15,
+    "remaining_difference": 5.435829149757973e-17,
+    "cooling_to_total": 0.9844823359861374
+  }
+}
