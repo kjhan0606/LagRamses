@@ -84,11 +84,31 @@ for case in newtonian qumond; do
         exit 1
     fi
 done
+env -u LD_LIBRARY_PATH "$python" -sB - "$middle/qumond/composite_epoch_00000_leaf.tsv" \
+    qumond/composite_epoch_00000_leaf.tsv > geometry.json <<'PYTHON'
+import json
+from pathlib import Path
+import sys
+import numpy as np
+from check_qumond_cosmo_step import read_epoch
+
+left = read_epoch(Path(sys.argv[1]))[3]
+right = read_epoch(Path(sys.argv[2]))[3]
+def keys(leaves, shift):
+    positions = np.rint(leaves[:, 2:5]*128).astype(int)
+    np.testing.assert_array_equal(positions, leaves[:, 2:5]*128)
+    positions[:, 0] = (positions[:, 0]+shift) % 128
+    rows = np.column_stack((leaves[:, 1].astype(int), positions))
+    return rows[np.lexsort((rows[:, 3], rows[:, 2], rows[:, 1], rows[:, 0]))]
+np.testing.assert_array_equal(keys(left, 32), keys(right, 0))
+print(json.dumps({"leaf_count":len(left), "x_shift_box_fraction":0.25,
+                  "matching_shifted_geometry":True}, indent=2))
+PYTHON
 env -u LD_LIBRARY_PATH "$python" -sB provenance/tools/qumond_interface_resolution.py measure "$archive" \
     --max-reference 256 --newton newtonian/composite_epoch_00000_leaf.tsv \
     --qumond qumond/composite_epoch_00000_leaf.tsv > shifted.json
 sha256sum --strict --status -c inputs.sha256
-sha256sum inputs.sha256 regression.log centered.json shifted.json newtonian/run.log qumond/run.log \
+sha256sum inputs.sha256 regression.log geometry.json centered.json shifted.json newtonian/run.log qumond/run.log \
     newtonian/composite_epoch_00000_leaf.tsv qumond/composite_epoch_00000_leaf.tsv > results.sha256
 sha256sum --strict --status -c results.sha256
 echo QUMOND_INTERFACE_SHIFT_VERIFIED > COMPLETE
