@@ -720,6 +720,37 @@
     "nodes": 979,
     "material_rows": 170200,
     "radiation_knots": 283185,
+    "native_agb_snia_timing": {
+      "status": "completed_native_source_timing_check",
+      "grammar_job": 1762708,
+      "job_exit_code": "0:0",
+      "runtime_source_commit": "f6935f899b23d7551c94b6afb10a91b8516d5baf",
+      "package_job": 1762643,
+      "tested_birth_metallicities": [
+        0.014,
+        0.02
+      ],
+      "tested_source_ages_myr": [
+        30.0,
+        39.999,
+        40.0,
+        40.001,
+        45.0,
+        50.0,
+        70.0,
+        100.0
+      ],
+      "snia_events_per_initial_msun_at_40p001_myr": 6.783270448378969e-09,
+      "agb_return_per_initial_mass_at_50_myr": [
+        0.029166121989687654,
+        0.02929741315340689
+      ],
+      "result": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-official-agb-time-replay.ef2o2hhp/result.json",
+        "sha256": "5ba090d81a5b0bbc389cf0f941ff999b8987eb1ce0952c2b6ab5c51d4359fc6e"
+      },
+      "scope": "Documented native stellar source endpoint and empirical DTD at fixed initial stellar mass and birth metallicity. Code times were converted to Julian Gyr using the effective namelist time unit. The cumulative SNIa expectation is zero through 40 Myr and positive immediately after it. The selected ordinary AGB contribution is zero at 45 Myr and positive by 50 Myr at both metallicities. The separately submitted coupled evolution verifies live deposition."
+    },
     "independent_publisher_mass_budget": {
       "status": "completed_publisher_mass_budget_crosscheck",
       "kl16_models": 48,
