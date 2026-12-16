@@ -22,10 +22,14 @@ case "$clock_mode" in
 esac
 kinetic=1
 courant=0.5
+cases=(all_wave hjm_wave)
 if [[ "$clock_mode" == verify-fine ]]; then
-    # The explicit wave drift has a tighter Nyquist CFL on the fine level.
+    # At hbar_code=2.059e-7, the Nyquist caps are about 0.138 and
+    # 0.035 at L6 and L7. The expansion cap is about 0.056.
+    # HJM forces CN on the wave levels, so use the all-wave control.
     kinetic=0
-    courant=0.03
+    courant=0.0007
+    cases=(all_wave)
 fi
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/fdm_amr_clock_reproduction.sbatch")
 source_run=$base/runs/fdm_spatial_convergence_1765652
@@ -55,7 +59,7 @@ printf 'binary=%s\n' "$build/ramses_final3d" > binary_origin.txt
 sha256sum "$build/ramses_final3d" > executable.sha256
 git -C "$repo" show "$rev:tests/check_fdm_clock.py" > check_fdm_clock.py
 cat > output_policy.txt <<POLICY
-Effective inputs: $root/all_wave/effective.nml and $root/hjm_wave/effective.nml.
+Effective inputs under $root for ${cases[*]}.
 Short fixed-patch L6 to L7 hydro and FDM clock reproduction, with $substeps child steps per coarse step. Clock mode: $clock_mode, fdm_kinetic=$kinetic, fdm_courant=$courant.
 noutput=1, unreachable aout=1.1 and tout=1.0d100. Periodic snapshot and backup intervals 1000000000.
 No simulation dumps or backups. Source and diagnostic data budget 2 GiB. Free bytes at launch $free.
@@ -104,7 +108,7 @@ with (fine / "ic_refmap").open("xb") as stream:
     for z in range(128):
         stream.write(plane)
 PY
-for name in all_wave hjm_wave; do
+for name in "${cases[@]}"; do
     mkdir "$name"
     hjm=.false.
     if [[ "$name" == hjm_wave ]]; then hjm=.true.; fi
@@ -127,9 +131,15 @@ for name in all_wave hjm_wave; do
         grep -Fxq " $setting" "$name/effective.nml"
     done
 done
+namelists=()
+runs=()
+for name in "${cases[@]}"; do
+    namelists+=("$name/effective.nml")
+    runs+=("$name/run.log")
+done
 sha256sum job.sbatch revision.txt check_fdm_clock.py output_policy.txt binary_origin.txt executable.sha256 ic/ic_* ic_fine/ic_* \
-    all_wave/effective.nml hjm_wave/effective.nml "$build/$manifest" > inputs.sha256
-for name in all_wave hjm_wave; do
+    "${namelists[@]}" "$build/$manifest" > inputs.sha256
+for name in "${cases[@]}"; do
     (
         cd "$name"
         srun --mpi=pmi2 --ntasks=1 --cpus-per-task=1 --cpu-bind=cores \
@@ -154,7 +164,7 @@ report = {}
 children = int(sys.argv[1])
 verify = sys.argv[2] in ('verify', 'verify-fine')
 require_child_limit = sys.argv[2] == 'verify-fine'
-for name in ("all_wave", "hjm_wave"):
+for name in (("all_wave",) if require_child_limit else ("all_wave", "hjm_wave")):
     lines = (Path(name) / "run.log").read_text().splitlines()
     counts = [int(match[1]) for line in lines if (match := re.search(r"Level\s+7 has\s+(\d+) grids", line))]
     if not any(0 < n < 64**3 for n in counts):
@@ -189,5 +199,5 @@ for name in ("all_wave", "hjm_wave"):
 print(json.dumps(report, indent=2, allow_nan=False))
 PY
 sha256sum --strict --status -c inputs.sha256
-sha256sum inputs.sha256 clock.json {all_wave,hjm_wave}/run.log > artifacts.sha256
+sha256sum inputs.sha256 clock.json "${runs[@]}" > artifacts.sha256
 echo FDM_AMR_CLOCK_REPRODUCTION_MEASURED > COMPLETE
