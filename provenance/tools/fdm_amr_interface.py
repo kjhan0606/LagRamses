@@ -71,12 +71,13 @@ def lowpass_force(fields, max_mode):
     return np.fft.irfftn(np.fft.rfftn(fields, axes=axes) * select, s=(n,)*3, axes=axes)
 
 
-def compare_regions(other, reference, masks):
+def compare_regions(other, reference, masks, *, normalization=None):
     delta = other - reference
+    norm_field = reference if normalization is None else normalization
     summaries = {}
     for name, mask in masks.items():
         rms = float(np.sqrt(np.mean(np.sum(delta[:, mask]**2, axis=0))))
-        ref = float(np.sqrt(np.mean(np.sum(reference[:, mask]**2, axis=0))))
+        ref = float(np.sqrt(np.mean(np.sum(norm_field[:, mask]**2, axis=0))))
         summaries[name] = dict(delta_rms_code=rms, reference_rms_code=ref,
                                delta_over_reference=rms/ref if ref > 0 else None)
     return summaries
@@ -145,12 +146,82 @@ def compare(root, endpoint, *, spectral_bands=False, subcycle=False):
     return report
 
 
+def compare_temporal(root, endpoint):
+    """Measure force differences between actual accepted timestep ladders."""
+    names = ("base_step", "half_step", "quarter_step")
+    base = root / names[0]
+    initial_header, initial_density, refined, initial_step = fields(
+        base / "output_00001/data_00001.h5", "hjm_subcycle")
+    if initial_step != 0:
+        raise ValueError("The baseline initial state already evolved")
+    masks = regions(refined)
+    initial_mass = initial_density.mean(axis=(1, 2, 3))
+    patch_mass = initial_density[:, refined].sum(axis=1) / N**3
+    initial_force = poisson_force(initial_density.sum(axis=0), initial_header)
+    histories = {}
+    force = {}
+    final_header = None
+    for name, number in zip(names, (2, 1, 1), strict=True):
+        run = root / name
+        header, density, mask, steps = fields(
+            run / f"output_{number:05d}/data_{number:05d}.h5", "hjm_subcycle")
+        np.testing.assert_allclose(header["aexp"], endpoint, rtol=1.e-11, atol=0)
+        if final_header is None:
+            final_header = header
+        np.testing.assert_allclose(list(header.values()), list(final_header.values()), rtol=1.e-11, atol=0)
+        np.testing.assert_array_equal(mask, refined)
+        lines = (run / "run.log").read_text().splitlines()
+        clocks = audit(lines, LEVEL-1, steps)
+        levels = clocks["levels"]
+        if (not clocks["matched"] or set(levels) != {LEVEL-1, LEVEL}
+                or levels[LEVEL-1]["representation"] != "hjm"
+                or levels[LEVEL]["representation"] != "wave" or levels[LEVEL]["calls"] != 2*steps):
+            raise ValueError(f"{name} did not retain the subcycled HJM–wave clock")
+        rows = [line.split("RAR_FDM_CLOCK_V1", 1)[1].split()
+                for line in lines if "RAR_FDM_CLOCK_V1" in line]
+        np.testing.assert_allclose([float(rows[0][5]), float(rows[-1][6])],
+                                   [initial_header["time"], header["time"]], rtol=1.e-13, atol=0)
+        mass_drift = density.mean(axis=(1, 2, 3)) / initial_mass - 1
+        np.testing.assert_allclose(mass_drift, 0, rtol=0, atol=1.e-10)
+        histories[name] = dict(parent_steps=steps, wave_steps=2*steps,
+                               parent_dt_max=max(float(row[9]) for row in rows if int(row[1]) == LEVEL-1),
+                               wave_dt_max=max(float(row[9]) for row in rows if int(row[1]) == LEVEL),
+                               mass_drift_fraction=mass_drift.tolist(),
+                               refined_mass_change=(density[:, refined].sum(axis=1)/N**3-patch_mass).tolist())
+        force[name] = poisson_force(density.sum(axis=0), header)
+    for left, right in zip(names[:-1], names[1:], strict=True):
+        fine, coarse = histories[right], histories[left]
+        if (fine["parent_steps"] <= coarse["parent_steps"]
+                or fine["parent_dt_max"] >= coarse["parent_dt_max"]
+                or fine["wave_dt_max"] >= coarse["wave_dt_max"]):
+            raise ValueError("The accepted time intervals did not refine")
+
+    comparisons = {}
+    for label, limit in (("full", None), ("modes_le_8", 8), ("modes_le_16", 16)):
+        vectors = [force[name] for name in names]
+        original = initial_force
+        if limit is not None:
+            vectors = [lowpass_force(vector, limit) for vector in vectors]
+            original = lowpass_force(original, limit)
+        coarse, medium, fine = vectors
+        fine_change = fine - original
+        difference_first = compare_regions(coarse, medium, masks, normalization=fine_change)
+        difference_second = compare_regions(medium, fine, masks, normalization=fine_change)
+        comparisons[label] = dict(base_minus_half=difference_first, half_minus_quarter=difference_second,
+                                  half_vs_quarter_final=compare_regions(medium, fine, masks))
+    return dict(endpoint=endpoint, report_level=LEVEL, histories=histories, comparisons=comparisons)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("endpoint", type=float)
     parser.add_argument("--spectral-bands", action="store_true")
     parser.add_argument("--subcycle", action="store_true")
+    parser.add_argument("--temporal", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(compare(args.root, args.endpoint, spectral_bands=args.spectral_bands, subcycle=args.subcycle),
-                     indent=2, allow_nan=False))
+    if args.temporal:
+        result = compare_temporal(args.root, args.endpoint)
+    else:
+        result = compare(args.root, args.endpoint, spectral_bands=args.spectral_bands, subcycle=args.subcycle)
+    print(json.dumps(result, indent=2, allow_nan=False))
