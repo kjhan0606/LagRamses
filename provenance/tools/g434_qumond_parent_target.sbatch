@@ -49,19 +49,19 @@ done
 # A parent target-selection run starts from the level-8 gas alone.
 # Keep the old refinement mask external, for comparison after evolution.
 sed -e "s/^ nstepmax=4$/ nstepmax=$steps/" \
-    -e 's/^ levelmax=13$/ levelmax=8/' \
+    -e 's/^ levelmax=13$/ levelmax=9/' \
     -e 's/^ ngridtot=40000000$/ ngridtot=8000000/' \
     -e 's/^ sink=.true.$/ sink=.false./' -e 's/^ sink_AGN=.true.$/ sink_AGN=.false./' \
     -e 's/^ agn=.true.$/ agn=.false./' -e 's/^ smbh=.true.$/ smbh=.false./' \
     -e 's/^ bondi=.true.$/ bondi=.false./' -e 's/^ create_sinks=.true.$/ create_sinks=.false./' \
-    -e 's/^ nsubcycle=6\*1$/ nsubcycle=1/' \
-    -e 's/^ nexpand=6\*0$/ nexpand=0/' \
+    -e 's/^ nsubcycle=6\*1$/ nsubcycle=2*1/' \
+    -e 's/^ nexpand=6\*0$/ nexpand=2*0/' \
     -e '/^ initfile([2-5])=/d' -e 's/^ m_refine=.*$/ m_refine=-1./' \
     -e 's/^ foutput=4$/ foutput=1000000000/' \
     -e "s/^ aout=1.1$/ aout=$target/" "$donor/effective.nml" > effective.nml
 for field in cosmo=.true. hydro=.true. pic=.true. poisson=.true. sink=.false. rt=.false. \
-    "radiation_transport='none'" levelmin=8 levelmax=8 ngridtot=8000000 ngridmax_auto=.false. \
-    nsubcycle=1 'm_refine=-1.' 'ic_refmap_fixed=.false.' "nstepmax=$steps" noutput=1 \
+    "radiation_transport='none'" levelmin=8 levelmax=9 ngridtot=8000000 ngridmax_auto=.false. \
+    'nsubcycle=2*1' 'm_refine=-1.' 'ic_refmap_fixed=.false.' "nstepmax=$steps" noutput=1 \
     "aout=$target" tout=1.0d100 foutput=1000000000 fbackup=1000000000 \
     use_mond=.true. use_fftw=.true. abort_on_mg_nonconvergence=.true. \
     "riemann='hllc'" pressure_fix=.false. cooling=.true. metal=.true. sink_AGN=.false. agn=.false. smbh=.false. bondi=.false. \
@@ -69,7 +69,7 @@ for field in cosmo=.true. hydro=.true. pic=.true. poisson=.true. sink=.false. rt
     grep -Fxq "$field" <(sed 's/^[[:space:]]*//' effective.nml)
 done
 test "$(grep -c '^ initfile(' effective.nml)" = 1
-printf '%s\n' "Independent density peak selection, $mode, fixed 256 cubed parent mesh." \
+printf '%s\n' "Independent density peak selection, $mode, fixed 256 cubed parent mesh with an unused L9 slot required by composite stage history." \
     "Stellar channels and cooling enabled; sinks and AGN disabled because the parent Bondi aperture is unresolved." \
     "effective_namelist=$out/effective.nml" "noutput=1 aout=$target tout=1e100 foutput=fbackup=1e9" \
     "gate: no full dumps; target: one HDF5 dump estimated 4-6 GiB, cap 8 GiB; no backups" \
