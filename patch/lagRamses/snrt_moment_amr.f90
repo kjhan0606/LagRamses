@@ -257,7 +257,7 @@ contains
       enddo
       ! The same theta applies to all quadrature nodes of a cell. Coarse
       ! donors use conservative injection, as in the existing AMR interface.
-      call sample_slopes_theta(b,mesh,extended,cache,theta)
+      call sample_slopes_theta(b,mesh,extended,cache,theta,donor)
       ! The first exchange uses moment tiles (field_tile columns), whereas
       ! the angular donor exchange needs four columns per angular node. Grow
       ! the same work array only after the moment exchange has finished; this
@@ -401,50 +401,35 @@ contains
     end subroutine
   end subroutine
 
-      subroutine sample_slopes_theta(b,mesh,extended,cache,theta)
+      subroutine sample_slopes_theta(b,mesh,extended,cache,theta,samples)
         type(mn_basis),intent(in) :: b
         type(mn_amr_mesh),intent(in) :: mesh
         real(dp),intent(in) :: extended(:,:),cache(:,:)
         real(dp),intent(out) :: theta(:)
-        real(dp),allocatable :: samples(:)
-        integer :: i,a,l,r,q
-        real(dp) :: low,high,s,slope
-        allocate(samples(mesh%nall));theta=1
-        ! Keep one OpenMP team alive across all angular nodes. The old helper
-        ! opened a new parallel region twice for every node, in both SSPRK
-        ! stages and every photon group.
-!$omp parallel private(i,a,l,r,q,low,high,s,slope)
-        do q=1,b%nq
-!$omp do schedule(static)
-           do i=1,mesh%nall
-              ! Closure encodes a numerically unresolved all-subnormal
-              ! moment vector as vacuum with a zero cached partition.
-              ! Apply the same interpretation here before dividing by it.
-              if(extended(1,i)>0.and.cache(b%nm+1,i)>0d0)then
-                 samples(i)=extended(1,i)* &
-                      exp(dot_product(cache(1:b%nm-1,i),b%harmonic(2:,q)- &
-                      extended(2:,i)/extended(1,i))-cache(b%nm,i))/cache(b%nm+1,i)
-              else
-                 samples(i)=0
-              endif
-           enddo
-!$omp end do
-!$omp do schedule(static)
+        real(dp),intent(inout) :: samples(:,:,:)
+        integer :: first,nq,i,a,l,r,k
+        real(dp) :: low,high,s
+        theta=1
+        ! Reuse the Euler angular tile as scratch. Each cell sees the same
+        ! quadrature order, with synchronization at tile boundaries.
+        do first=1,b%nq,size(samples,2)
+           nq=min(size(samples,2),b%nq-first+1)
+           call sample_angular_tile(b,mesh,extended,cache,first,nq,samples)
+!$omp parallel do schedule(static) private(i,k,a,l,r,low,high,s)
            do i=1,mesh%nleaf
-              slope=0
-              do a=1,3
-                 l=mesh%neighbor(2*a-1,i);r=mesh%neighbor(2*a,i)
-                 if(l==0.or.r==0)cycle
-                 low=(samples(i)-samples(l))/(.5d0*(mesh%width(i)+mesh%width(l)))
-                 high=(samples(r)-samples(i))/(.5d0*(mesh%width(i)+mesh%width(r)))
-                 slope=mn_limited_slope(low,high,b%spatial_limiter)
-                 s=abs(slope)*mesh%dx
-                 if(s>0)theta(i)=min(theta(i),samples(i)/s)
+              do k=1,nq
+                 do a=1,3
+                    l=mesh%neighbor(2*a-1,i);r=mesh%neighbor(2*a,i)
+                    if(l==0.or.r==0)cycle
+                    low=(samples(1,k,i)-samples(1,k,l))/(.5d0*(mesh%width(i)+mesh%width(l)))
+                    high=(samples(1,k,r)-samples(1,k,i))/(.5d0*(mesh%width(i)+mesh%width(r)))
+                    s=abs(mn_limited_slope(low,high,b%spatial_limiter))*mesh%dx
+                    if(s>0)theta(i)=min(theta(i),samples(1,k,i)/s)
+                 enddo
               enddo
            enddo
-!$omp end do
+!$omp end parallel do
         enddo
-!$omp end parallel
       end subroutine
 
       subroutine sample_slopes_tile(b,mesh,extended,cache,q_first,nq,theta,donor)
@@ -453,28 +438,13 @@ contains
         real(dp),intent(in) :: extended(:,:),cache(:,:),theta(:)
         integer,intent(in) :: q_first,nq
         real(dp),intent(out) :: donor(:,:,:)
-        integer :: i,a,l,r,q,k
+        integer :: i,a,l,r,k
         real(dp) :: low,high,slope(3)
         donor=0
-        ! Sample one angular tile per team. The donor array is the bounded
-        ! tile cache, so this removes repeated team creation without storing
-        ! all nq-by-cell samples.
-!$omp parallel private(i,a,l,r,q,k,low,high,slope)
-        do k=1,nq
-           q=q_first+k-1
-!$omp do schedule(static)
-           do i=1,mesh%nall
-              if(extended(1,i)>0.and.cache(b%nm+1,i)>0d0)then
-                 donor(1,k,i)=extended(1,i)* &
-                      exp(dot_product(cache(1:b%nm-1,i),b%harmonic(2:,q)- &
-                      extended(2:,i)/extended(1,i))-cache(b%nm,i))/cache(b%nm+1,i)
-              else
-                 donor(1,k,i)=0
-              endif
-           enddo
-!$omp end do
-!$omp do schedule(static)
-           do i=1,mesh%nleaf
+        call sample_angular_tile(b,mesh,extended,cache,q_first,nq,donor)
+!$omp parallel do collapse(2) schedule(static) private(i,k,a,l,r,low,high,slope)
+        do i=1,mesh%nleaf
+           do k=1,nq
               slope=0
               do a=1,3
                  l=mesh%neighbor(2*a-1,i);r=mesh%neighbor(2*a,i)
@@ -485,8 +455,32 @@ contains
               enddo
               donor(2:4,k,i)=theta(i)*slope
            enddo
-!$omp end do
         enddo
-!$omp end parallel
+!$omp end parallel do
+      end subroutine
+
+      subroutine sample_angular_tile(b,mesh,extended,cache,q_first,nq,samples)
+        type(mn_basis),intent(in) :: b
+        type(mn_amr_mesh),intent(in) :: mesh
+        real(dp),intent(in) :: extended(:,:),cache(:,:)
+        integer,intent(in) :: q_first,nq
+        real(dp),intent(inout) :: samples(:,:,:)
+        integer :: i,k,q
+!$omp parallel do collapse(2) schedule(static) private(i,k,q)
+        do i=1,mesh%nall
+           do k=1,nq
+              q=q_first+k-1
+              ! Closure leaves the cached partition zero for unresolved
+              ! all-subnormal vectors. Sample those vectors as vacuum.
+              if(extended(1,i)>0.and.cache(b%nm+1,i)>0d0)then
+                 samples(1,k,i)=extended(1,i)* &
+                      exp(dot_product(cache(1:b%nm-1,i),b%harmonic(2:,q)- &
+                      extended(2:,i)/extended(1,i))-cache(b%nm,i))/cache(b%nm+1,i)
+              else
+                 samples(1,k,i)=0
+              endif
+           enddo
+        enddo
+!$omp end parallel do
       end subroutine
 end module

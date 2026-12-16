@@ -2006,6 +2006,74 @@
       "sha256": "6dcb26275bc85de5e613413ecdb1c2da652065b29390a763447541e6aeb307a4"
     }
   },
+  "m5_angular_tile_openmp_optimization": {
+    "status": "M5_ANGULAR_BARRIER_COMPARISON_PASS",
+    "scope": "Same-node MPI2/OpenMP8 CPU comparisons with stellar M5, live dust and CHIMES; AGN off. Existing donor tile reused for slope data. Per-cell angular order and physics are preserved. No snapshots.",
+    "rank_balance_control": {
+      "job": 1763879,
+      "source_active_by_threads_per_rank": {
+        "4": {
+          "preparation_seconds_by_rank": [
+            31.656,
+            31.654
+          ],
+          "log": {
+            "path": "/gpfs/kjhan/LRD_JWST/.m5-lit-rank-balance-53w6w__u/omp4-a/run.log",
+            "sha256": "b910173fda8e01452e5d65028406ac2cd26dd6b2a76cb288a53432ba9227c18f"
+          }
+        },
+        "8": {
+          "preparation_seconds_by_rank": [
+            16.164,
+            15.992
+          ],
+          "log": {
+            "path": "/gpfs/kjhan/LRD_JWST/.m5-lit-rank-balance-53w6w__u/omp8-a/run.log",
+            "sha256": "0b3d3db107b60a0aacae53992783b48e789d3e4a90846a34082f9efe6a89a186"
+          }
+        }
+      }
+    },
+    "uniform": {
+      "job": 1763886,
+      "levels": [
+        2
+      ],
+      "source_active_intervals": 3,
+      "repetitions_per_variant": 2,
+      "evolution_seconds_baseline_optimized": [
+        48.8179219868034,
+        26.8253998123109
+      ],
+      "maximum_relative_photon_residual": 1.504391055727151e-16,
+      "maximum_relative_energy_residual": 1.2687448965679458e-16,
+      "printed_m5_state_extrema_match": true,
+      "result": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-angular-barriers-pair-q59wd2nk/comparison.json",
+        "sha256": "a15b4db901c4c3596021ca481a64bf4d74b00cb6136f7573b1326bed46bcb405"
+      }
+    },
+    "mixed_amr": {
+      "job": 1763894,
+      "levels": [
+        2,
+        3
+      ],
+      "source_active_intervals": 2,
+      "repetitions_per_variant": 1,
+      "evolution_seconds_baseline_optimized": [
+        32.1954098334536,
+        18.8127813404426
+      ],
+      "maximum_relative_photon_residual": 4.2376900357954127e-16,
+      "maximum_relative_energy_residual": 3.51201517655925e-16,
+      "printed_m5_state_extrema_match": true,
+      "result": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-angular-barriers-amr-d2uvl7mm/comparison.json",
+        "sha256": "e0b2bb96027a3ff9f309e88466570b2baec096ac7326a70f72a0ddf30e749ca5"
+      }
+    }
+  },
   "chimes_source_free_cvode_tolerance_comparison": {
     "status": "single_source_free_interval_comparison",
     "job": 1692115,
