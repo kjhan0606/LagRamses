@@ -856,6 +856,28 @@ the generated harmonic scale before extending the solver to a
 production zoom. The legacy refinement test enables PIC and
 disables hydro and HJM, so its mass check does not cover this case.
 
+Grammar job 1765791 depends on the verified synchronous clock
+test 1765787. It compares all-wave AMR, HJM–wave AMR and an
+all-wave 128-cubed periodic reference initialized from the same
+signed mode fixture. Each calculation saves its initial state and
+one matched endpoint at `a=0.0101`, with periodic outputs and
+backups disabled. The eight-clock-mismatch baseline is outside
+that run. The six dumps have an estimated total size of 1.25 GB.
+The launcher requires at least 4 GiB available and caps each AMR
+dump at 160 MiB and each uniform dump at 672 MiB. It records the
+effective inputs in the run directory
+`/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_interface_1765791`.
+
+The analysis reconstructs the force from synchronized saved gas
+and FDM densities on the same periodic mesh. Each arm subtracts
+its own initial force. Compare the changes on both sides of
+the interface within four fine cells and in the remaining
+interior and exterior. Measure gas and FDM mass drift and the
+change in their inventories inside the fixed refined region.
+A regional inventory change is an integrated diagnostic. It
+does not determine a face-resolved flux or its convergence
+with timestep. The experiment uses no AMR subcycling.
+
 ### Matched baryonic accelerations for FDM and QUMOND
 
 [rar_zoom_fdm_bends.py](tools/rar_zoom_fdm_bends.py) uses one FDM
