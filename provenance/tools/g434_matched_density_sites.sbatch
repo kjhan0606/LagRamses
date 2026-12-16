@@ -13,7 +13,8 @@ base=/gpfs/kjhan/RAR_QUMOND
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 rev=$1
 pair=$2
-[[ "$pair" =~ ^[0-9]+$ ]]
+mode=${3:-comparison}
+[[ "$pair" =~ ^[0-9]+$ && ( "$mode" == comparison || "$mode" == fixed-ic ) ]]
 prior=$base/analysis/g434_matched_late_pair_$pair
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/g434_matched_density_sites.sbatch")
 (
@@ -27,6 +28,16 @@ qsnap=$(dirname "$info")/data_$(basename "$info" .txt | cut -d_ -f2).h5
 lsnap=$lcdm/zoom/output_00001/data_00001.h5
 lcdm_ic=$base/initial_conditions/lcdm_g434_enclosing_z99_1746560/ics/level_008
 qumond_ic=$base/initial_conditions/qumond_g434_zoom_ic_1763070/zoom/ics/level_008
+extra=()
+extra_input=()
+if [[ "$mode" == fixed-ic ]]; then
+    test "$pair" = 1765213
+    control=$base/runs/qumond_g434_sources_1765503
+    (cd "$control" && grep -Fxq G434_NEWTON_GRAVITY_CONTROL_VERIFIED COMPLETE &&
+     sha256sum --strict --status -c artifacts.sha256 inputs.sha256 checkpoint.sha256)
+    extra=(--newton "$control/output_00001/data_00001.h5")
+    extra_input=("$control/checkpoint.sha256" "$control/effective.nml")
+fi
 out=$base/analysis/g434_matched_density_sites_$SLURM_JOB_ID
 mkdir "$out"
 cd "$out"
@@ -36,11 +47,11 @@ printf '%s\n' "$rev" > revision.txt
 printf '%s\n' 'Read existing matched density snapshots. No new simulation dumps or backups.' > output_policy.txt
 git -C "$repo" archive "$rev" -- provenance/tools/{g434_matched_density_sites,g434_matched_density,g434_matched_thermal,lcdm_g434_mode_pairs,rar_zoom_source,analyze_qumond_spherical_reference,lcdm_g205_spatial_refinement_z49,ramses_snapshot_units}.py | tar -xf -
 sha256sum job.sbatch revision.txt provenance/tools/*.py "$prior/artifacts.sha256" \
-    "$lcdm_ic"/ic_deltab "$qumond_ic"/ic_deltab "$lsnap" "$qsnap" > inputs.sha256
+    "$lcdm_ic"/ic_deltab "$qumond_ic"/ic_deltab "$lsnap" "$qsnap" "${extra_input[@]}" > inputs.sha256
 target=$(awk '$1=="aexp" && $2=="=" {print $3}' "$info")
 env -u LD_LIBRARY_PATH -u PYTHONPATH OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
     /home/kjhan/miniconda3/bin/python -sB provenance/tools/g434_matched_density_sites.py \
-    "$lcdm_ic" "$qumond_ic" "$lsnap" "$qsnap" "$target" > sites.json
+    "$lcdm_ic" "$qumond_ic" "$lsnap" "$qsnap" "$target" "${extra[@]}" > sites.json
 sha256sum --strict --status -c inputs.sha256
 sha256sum inputs.sha256 output_policy.txt sites.json > artifacts.sha256
 printf 'G434_MATCHED_DENSITY_SITES_VERIFIED\n' > COMPLETE
