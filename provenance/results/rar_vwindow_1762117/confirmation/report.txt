@@ -1,0 +1,16 @@
+surface reproduced
+vscan reproduced
+isoquad reproduced
+vscale reproduced
+vprecision reproduced
+vwindow reproduced
+vcheck reproduced
+Verified vscan/selected
+Verified isoquad/controls
+Verified isoquad/isolated
+Verified vscale/variation
+Verified vscale/margins
+Verified vprecision/precision
+Verified vwindow/windows
+Verified vwindow/bounds
+Verified vcheck/check
