@@ -1,53 +1,44 @@
-"""Sufficient local support at z=0 for an ideal spherical grid floor."""
+"""Screen raw Group 480 gas ICs for the initial density floor, before AMR."""
+import csv
+import json
 from pathlib import Path
+import sys
 import numpy as np
-from g480_cic import BOX, R, RAYS, BITS
-from lvhis_na import read
-from rar_dwarf_rank import write
+from lcdm_g434_trace_density import grid,traced
 
-def count(r,c):
-    # Count integer cell centres strictly within r parent spacings.
-    x = np.arange(-int(np.ceil(r))-2,int(np.ceil(r))+3)+.5
-    q = r*r-(x[:,None]-c[0])**2-(x[None,:]-c[1])**2
-    z = np.sqrt(np.maximum(q,0))
-    lo = np.floor(c[2]-z-.5)+1
-    hi = np.ceil(c[2]+z-.5)-1
-    return int(np.maximum(hi-lo+1,0).sum())
 
-def main():
-    src = Path('provenance/results/ngc1744_parent_1758264/products/counts.csv')
-    offsets = [float(r['offset_kpc']) for r in read(src) if r['group']=='480']
-    assert len(offsets)==5 and min(offsets)==0
-    rng = np.random.default_rng(480)
-    for r in (1.5,3.,6.5):
-        x = np.indices((21,21,21)).reshape(3,-1).T-10+.5
-        for c in [np.zeros(3),np.full(3,.5),rng.random(3)]:
-            assert count(r,c)==(np.linalg.norm(x-c,axis=1)<r).sum()
+def measure(level,scope,d):
+    x = 1.+d.astype(float)
+    assert np.isfinite(x).all() and x.size
+    added = np.maximum(.1-x,0)
+    low = x<.1
+    assert np.isclose(np.sum(x+added)-np.sum(x),added.sum(),rtol=1e-7,atol=1e-7)
+    return [level,scope,x.size,x.min(),(x<=0).sum(),low.sum(),added.sum()/8**level,
+            added.sum()/x.sum()]
+
+
+def run(root):
+    audit = json.loads((root/'audit.json').read_text())
+    cells = (np.floor(np.loadtxt(root/'points.txt')*256).astype(int)+audit['shift_xyz'])%256
     rows = []
-    for level in (17,18):
-        dx = BOX/2**level
-        for drift in (0,max(offsets)):
-            for halo in (0,1,2):
-                # CIC sites differ by at most dx along each axis, their parent
-                # centres differ by another dx/2. Include halo extra child layers.
-                bound = R[-1]+drift+np.sqrt(3)*(1.5+halo)*dx
-                radius = (np.floor(10*bound)+1)/10
-                size = radius/(2*dx)
-                samples = []
-                shifts = np.indices((2*halo+1,)*3).reshape(3,-1).T-halo
-                for c in rng.random((16,3)):
-                    offset = rng.normal(size=3)
-                    offset *= drift/np.linalg.norm(offset)
-                    rays = (RAYS.reshape(-1,3)+offset)/dx+2*c
-                    child = np.floor(rays[:,None,:]-.5).astype(int)+BITS
-                    parents = (child[:,:,None,:]+shifts)//2
-                    assert np.max(np.linalg.norm(parents+.5-c,axis=-1))<size
-                    samples.append(count(size,c))
-                rows.append(dict(level=level,cell_kpc=dx,offset_kpc=drift,layers=halo,
-                                 sufficient_kpc=bound,rounded_radius_kpc=radius,
-                                 diameter_box=2*radius/BOX,oct_min=min(samples),oct_max=max(samples)))
-                print(level,drift,halo,round(radius,1),min(samples),max(samples))
-    write(Path('geometry.csv'),rows)
+    for row in audit['levels']:
+        i = row['level']
+        base = root/f'ics/level_{i:03d}'
+        d,o = grid(base/'ic_deltab',49,i)
+        mask,p = grid(base/'ic_refmap',49,i)
+        np.testing.assert_array_equal(o,p)
+        for key,field in [('gas',d),('marked',d[mask==1]),
+                          ('trace',traced(mask,d,o,cells,width=2**(i-8)))]:
+            r = measure(i,key,field)
+            if key in row:
+                assert r[2]==row[key]['count'] and r[4]==row[key]['nonpositive']
+            rows.append(r)
+    assert len(rows)==12
+    with open('summary.csv','w') as f:
+        w = csv.writer(f,lineterminator='\n')
+        w.writerow('level scope cells min_relative nonpositive below_floor box_baryon_fraction local_fraction'.split())
+        w.writerows(rows)
+
 
 if __name__=='__main__':
-    main()
+    run(Path(sys.argv[1]))
