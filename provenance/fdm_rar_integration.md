@@ -946,6 +946,29 @@ descendants, so it needs independent flux accounting before using
 the same scheduling approach. The subcycling design is pending
 implementation.
 
+Grammar build 1765843 and synchronous comparison 1765845
+prepare the measured flux reference for that repair. With
+`RAR_FDM_FLUX_AUDIT=1`, each fine CN half-drift reports the
+signed and unsigned mass exchange along the six face normals.
+It also reports the change in the fine wave's norm and the
+requested and realized parent credits after the MPI reverse
+exchange. The audit records omitted credits and the accumulated
+difference between requested and applied parent changes. A
+separate CN residual recomputed from the solved correction
+supplies a mass-error bound. These records use code volume units.
+Verification requires nonzero transport and active faces in
+all six directions. The diagnostic neither modifies the flux
+formula nor commits a new integration interval.
+
+The effective namelist for 1765845 is
+`/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_clock_1765845/hjm_wave/effective.nml`.
+It uses the same 4096-oct patch and four synchronous intervals.
+The sole scheduled scale factor is the unreachable 1.1, with
+`tout=1e100` and both periodic clocks set to one billion.
+Expected output is logs and compact JSON, with zero HDF5 dumps
+or backups. Check the diagnostic closure before redirecting
+the parent credit into the proposed subcycle register.
+
 ### Matched baryonic accelerations for FDM and QUMOND
 
 [rar_zoom_fdm_bends.py](tools/rar_zoom_fdm_bends.py) uses one FDM
