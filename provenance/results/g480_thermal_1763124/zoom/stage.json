@@ -1,0 +1,11 @@
+{
+  "g434_regression": true,
+  "scalar_bytes": 704670816,
+  "input_levels": [
+    8,
+    9,
+    10,
+    11
+  ],
+  "mask_slot": 18
+}

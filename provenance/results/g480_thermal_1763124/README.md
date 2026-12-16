@@ -1,0 +1,9 @@
+# Group 480 pre-collapse evolution from redshift 99
+
+Grammar 1763124 uses the [staged settings](../g480_thermal_1763116/README.md) at f10506fd with eight CPU ranks. The effective path is /gpfs/kjhan/RAR_QUMOND/runs/g480_thermal_1763124/zoom/effective.nml. The file matches the preflight byte for byte. No snapshot or backup was requested. The run uses a flat matter plus Lambda background with separate gas and CDM fields, L8–11 inputs and an adaptive cap of L12. The [source checks](../../tools/g480_thermal.py) compare initial leaf counts against the [fixed reader](../g480_hread_1762979/README.md) and compare inventories at synchronized endpoints. The drift reference is the first post-cooling census. It does not measure drift through the first update.
+
+The gas starts with zero metals, hydrogen and helium fractions 0.76 and 0.24. Star formation and enrichment channels are enabled. A successful pre-collapse audit requires that no birth or stellar feedback event occurred. Sinks, AGN, dust and radiative transfer are off. The pilot cannot establish force convergence for a formed galaxy.
+
+Two coarse steps completed in 7 min 29 s. Initial particle and leaf counts matched the 30,465,513-site reference with zero mass added by the initial gas floor. The first and second synchronized redshifts were 89.24974 and 80.45031. Relative changes in gas, CDM and the refinement tracer were −1.92 × 10⁻¹⁴, +5.68 × 10⁻¹⁴ and −1.37 × 10⁻¹³. Of 142,713,632 thermal cell updates none was nonfinite. There were no births. The highest synchronized level was L11. See [inventory](zoom/audit.json), [clock](../g480_clock_1763137/README.md) and [energy comparison](../g480_heat_1763143/README.md).
+
+Verify small records with `sha256sum -c --ignore-missing inputs.sha256 artifacts.sha256`. The full run log remains on Grammar.

@@ -1,0 +1,1 @@
+Two coarse updates from z99, no scheduled output reached. noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. Zero dump and backup bytes. Budget 2 GiB free_bytes=190817461338112 /gpfs/kjhan/RAR_QUMOND/runs/g480_thermal_1763124/zoom/effective.nml
