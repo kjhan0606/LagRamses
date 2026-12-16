@@ -1,0 +1,6 @@
+native 1 frozen max relative 0.0 solved 0.0 maximum integrated defect 9.825932559891488e-17
+native 2 frozen max relative 0.0 solved 6.273929507743419e-12 maximum integrated defect 9.825932559891488e-17
+native 4 frozen max relative 0.0 solved 8.774415114478587e-12 maximum integrated defect 9.825932559891488e-17
+gas64 1 frozen max relative 0.0 solved 0.0 maximum integrated defect 2.6918541976340703e-16
+gas64 2 frozen max relative 0.0 solved 0.0 maximum integrated defect 2.6918541976340703e-16
+gas64 4 frozen max relative 0.0 solved 0.0 maximum integrated defect 2.6918541976340703e-16

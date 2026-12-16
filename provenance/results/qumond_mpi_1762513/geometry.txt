@@ -1,0 +1,6 @@
+native 1 {'leaves': 1016, 'faces': 3228, 'shared': 0, 'shared_refinement': 0, 'shared_periodic': 0}
+native 2 {'leaves': 1016, 'faces': 3228, 'shared': 220, 'shared_refinement': 48, 'shared_periodic': 64}
+native 4 {'leaves': 1016, 'faces': 3228, 'shared': 476, 'shared_refinement': 144, 'shared_periodic': 64}
+gas64 1 {'leaves': 290816, 'faces': 874752, 'shared': 0, 'shared_refinement': 0, 'shared_periodic': 0}
+gas64 2 {'leaves': 290816, 'faces': 874752, 'shared': 8960, 'shared_refinement': 1024, 'shared_periodic': 4096}
+gas64 4 {'leaves': 290816, 'faces': 874752, 'shared': 17152, 'shared_refinement': 1024, 'shared_periodic': 4096}
