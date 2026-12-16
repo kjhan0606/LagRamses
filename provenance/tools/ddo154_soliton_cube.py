@@ -100,10 +100,13 @@ def summarize(cube, model_cubes, pixels, velocity, widths):
     return centroids, errors, spectra
 
 
-def run(maps, order=12):
+def run(maps, order=12, *, profile_set=None, models=MODELS, contrast=("soliton", "nfw")):
     here = Path.cwd()
     obs = np.loadtxt(here / "iorio.txt")
-    kpc_arcsec, kinematics = registered_profiles(here, obs)
+    if profile_set is None:
+        profile_set = registered_profiles(here, obs)
+    kpc_arcsec, kinematics = profile_set
+    upper, lower = (models.index(name)+1 for name in contrast)
     metadata = inspect(maps)
     vel_all = np.asarray(metadata["velocity_kms"])
     edges_all = np.asarray(metadata["edges_kms"])
@@ -154,17 +157,17 @@ def run(maps, order=12):
                     c, errors, profile = summarize(observed, blurred, pixels, vel, widths)
                     if min(p.sum() for p in profile) <= 0:
                         raise ValueError("Nonpositive aperture line flux")
-                    shift0 = c0[4]-c0[3]
-                    shift = c[4]-c[3]
+                    shift0 = c0[upper]-c0[lower]
+                    shift = c[upper]-c[lower]
                     group = dict(beam=label, anchor=anchor, force_height_kpc=height, tracer_height_kpc=tracer,
                                  major_arcsec=angle)
                     rows.append(dict(**group, rotation_sense=sense, pixels=int(pixels.sum()),
                                      intrinsic_delta_kms=shift0, observed_delta_template_kms=shift,
-                                     observed_centroid_kms=c[0], **{f"{m}_centroid_kms": v for m, v in zip(MODELS,c[1:])},
-                                     **{f"{m}_normalized_profile_rms": e for m, e in zip(MODELS,errors)}))
+                                     observed_centroid_kms=c[0], **{f"{m}_centroid_kms": v for m, v in zip(models,c[1:],strict=True)},
+                                     **{f"{m}_normalized_profile_rms": e for m, e in zip(models,errors,strict=True)}))
                     for i, v in enumerate(vel):
                         spectra.append(dict(**group, velocity_kms=v,
-                            **{m: p[i]/p.sum() for m,p in zip(("data", *MODELS),profile,strict=True)}))
+                            **{m: p[i]/p.sum() for m,p in zip(("data", *models),profile,strict=True)}))
     for name, entries in (("apertures.csv",rows),("spectra.csv",spectra)):
         with (here / name).open("x", newline="") as stream:
             writer = csv.DictWriter(stream, fieldnames=list(entries[0]), lineterminator="\n")
