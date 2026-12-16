@@ -1254,6 +1254,47 @@
       "min_density_code": 0.0009999987293919906,
       "min_gas_internal_energy_density_code": 1.497248733250653e-08
     },
+    "current_cpu_default_route": {
+      "status": "CLEAN_AGN_OFF_DEFAULT_CCSN_OFF_PASS",
+      "source_commit": "e9d21e4f9ec2336f3a0873a4ea51c5ab546e06b5",
+      "scope": "Clean CPU build after CCSN AMR integration. Same PARSEC high-mass fixture, M5, live dust, CPU CHIMES, four steps and effective namelist as job 1762407. The CCSN remnant switch is omitted and no shell commit occurs.",
+      "grammar_job": 1763489,
+      "accounting": {
+        "state": "COMPLETED",
+        "exit_code": "0:0",
+        "elapsed": "00:10:06",
+        "mpi": 2,
+        "omp_per_rank": 4
+      },
+      "maximum_relative_photon_residual": 6.800402311929269e-16,
+      "maximum_relative_radiation_energy_residual": 2.818868036573658e-16,
+      "maximum_relative_gas_plus_star_mass_residual": 2.220446049250313e-16,
+      "checkpoint": {
+        "matching_datasets": 418,
+        "matching_attributes": 85,
+        "file_bytes_match": false
+      },
+      "build_inventory": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-agn-off-current-bj7mlxkw/build.sha256",
+        "sha256": "08ae6a51409963cfb7eef505cc6cea78870e5d295fa3823a31987391287d0c1c"
+      },
+      "effective_namelist": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-agn-off-current-bj7mlxkw/evolution/effective.nml",
+        "sha256": "f7ac46c7abb7289ee22fcda32b713418b28943694d9119a0e2f934b323fa2374"
+      },
+      "result": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-agn-off-current-bj7mlxkw/result.json",
+        "sha256": "5ca97f824c4d48ace663b94e153cf883d8852de0f1e66a54236db3bc63a852fd"
+      },
+      "prior_diagnostic_comparison": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-agn-off-current-bj7mlxkw/comparison.json",
+        "sha256": "db61fedd2ca390ee9255977ebf8401da2bff04f4800e9dbfedfa18ee324bc39b"
+      },
+      "prior_checkpoint_comparison": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-agn-off-current-bj7mlxkw/checkpoint-comparison.json",
+        "sha256": "f6a867c34f7fadde0ca992044c57d906d1779803f03a1441ca0246f73bfbe941"
+      }
+    },
     "forced_cuda_parity": {
       "status": "M5_FORCED_CUDA_AGN_OFF_PARITY_PASS",
       "scope": "Four live noncosmological coarse steps using the same 64-cell AGN-off fixture and internal input inventory as the CPU control. Forced CUDA M5 closures and face fluxes, CPU CHIMES and OpenMP dust. Snapshots suppressed; restart was outside this comparison.",
