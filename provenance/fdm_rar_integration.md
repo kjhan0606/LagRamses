@@ -1255,6 +1255,27 @@ its associated transfer down the fine subtree open as a
 separate numerical difference. Astra 6.3 reviewed the
 controlled design and diagnostic interpretation.
 
+[Grammar 1766145](results/fdm_amr_fft_transfer_1766145/)
+measured the mass redistribution through the all-wave base FFT
+and compared it with HJM boundary exchange over the first 12
+matched parent steps. FFT transfer depleted 6.67e-8 code mass
+units in the boundary octs and added 3.00e-7 in the interior.
+The accumulated parent prediction and child rescale mismatched
+by 3.25e-17 in absolute code mass units. HJM boundary transport
+increased the refined wave mass by 1.41e-7 in the same intervals.
+The total FFT increment of 2.33e-7 is therefore 1.65 times the
+HJM increment for this test. The measurement distinguishes
+the update budgets. An intervention that controls FFT transfer
+with a consistent global budget is still needed to determine
+its effect on the force mismatch.
+
+The effective namelists are under
+`/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_fft_transfer_1766145`
+in `all_wave/effective.nml` and `hjm_wave/effective.nml`.
+The run scheduled only the unreachable scale factor 1.1,
+with `tout=1.0d100` and both periodic counters at one billion.
+It wrote no snapshots or backups.
+
 ### Matched baryonic accelerations for FDM and QUMOND
 
 [rar_zoom_fdm_bends.py](tools/rar_zoom_fdm_bends.py) uses one FDM

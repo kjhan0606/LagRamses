@@ -1,0 +1,7 @@
+All-wave and HJM-wave diagnostics on the archived fixed L6-L7 patch.
+Replay the first 12 synchronous parent intervals of the archived controls.
+noutput=1, unreachable aout=1.1 and tout=1.0d100. Periodic output and backup counters are 1e9.
+No snapshots or backups. Reuse the verified IC directories and write only compact logs and diagnostics.
+Free bytes before launch: 187222892478464.
+effective=/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_fft_transfer_1766145/all_wave/effective.nml
+effective=/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_fft_transfer_1766145/hjm_wave/effective.nml
