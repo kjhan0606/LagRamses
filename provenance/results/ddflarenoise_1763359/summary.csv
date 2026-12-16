@@ -1,0 +1,11 @@
+parent_cap,image,fixed,flared,fixed_on_flared,lost,gained
+0.01,natural,48,45,33,3,0
+0.01,robust,46,38,14,8,0
+0.03,natural,31,16,0,15,0
+0.03,robust,22,8,0,14,0
+0.05,natural,15,5,0,10,0
+0.05,robust,7,0,0,7,0
+0.1,natural,3,0,0,3,0
+0.1,robust,0,0,0,0,0
+0.2,natural,0,0,0,0,0
+0.2,robust,0,0,0,0,0
