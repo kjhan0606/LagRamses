@@ -182,11 +182,24 @@ export RAR_QUMOND_COMPOSITE_EXPORT=1 RAR_QUMOND_GRAVITY_KICKS=1 RAR_COOLING_COMM
 export RAR_STELLAR_BIRTH_LEDGER=1 RAR_STELLAR_COMMIT_LEDGER=1 PHASE0_STELLAR_ENRICHMENT=1
 export PHASE0_YIELD_TABLE="$fixture/ssp/phase0_yields.dat"
 export PHASE0_SNIA_RUNTIME_CONTRACT="$fixture/ssp/snia_effective_ssp_runtime.nml"
+test "$SLURM_JOB_NUM_NODES" -le 2
 for n in 1 4; do
-    (cd "ranks_$n/run"
-     srun --mpi=pmi2 --ntasks="$n" --cpu-bind=cores --output='rank_%t.log' --error='rank_%t.log' \
-         ../../ramses_final3d effective.nml > launcher.log 2>&1
-     test -z "$(find . -maxdepth 1 -type d \( -name 'output_*' -o -name 'backup_*' \) -print -quit)")
+    (
+        cd "ranks_$n/run"
+        nodes=1
+        if [[ "$n" == 4 && "$SLURM_JOB_NUM_NODES" == 2 ]]; then
+            nodes=2
+            export I_MPI_FABRICS=shm:ofi
+        fi
+        srun --mpi=pmi2 --nodes="$nodes" --ntasks="$n" --ntasks-per-node="$((n/nodes))" \
+            --distribution=block:block --cpu-bind=cores --output='rank_%t.log' --error='rank_%t.log' \
+            bash -c 'printf "MPI rank %s on %s\n" "$SLURM_PROCID" "$HOSTNAME"; exec "$@"' _ \
+            ../../ramses_final3d effective.nml > launcher.log 2>&1
+        awk '/^MPI rank / {print $3, $5}' rank_*.log | sort -n > placement.txt
+        test "$(wc -l < placement.txt)" -eq "$n"
+        test "$(awk '{print $2}' placement.txt | sort -u | wc -l)" -eq "$nodes"
+        test -z "$(find . -maxdepth 1 -type d \\( -name 'output_*' -o -name 'backup_*' \\) -print -quit)"
+    )
 done
 test "$(du -sb "$out" | cut -f1)" -lt "$budget"
 if [[ "$mode" == sink || "$mode" == sink_pair || "$mode" == fresh ]]; then
@@ -196,7 +209,7 @@ else
 fi
 sha256sum --status -c parents.sha256 inherited_objects.sha256
 sha256sum ramses_final3d job.sbatch revision.txt compiler.txt parents.sha256 inherited_objects.sha256 build.log \
-    output_policy.txt summary.json tests/*.py ranks_*/run/{effective.nml,launcher.log,rank_*.log,particles*.tsv,particle_step*.tsv} > artifacts.sha256
+    output_policy.txt summary.json tests/*.py ranks_*/run/{effective.nml,launcher.log,placement.txt,rank_*.log,particles*.tsv,particle_step*.tsv} > artifacts.sha256
 if [[ "$mode" == sink || "$mode" == sink_pair || "$mode" == fresh ]]; then
     sha256sum sink_fixture.json ic{3,4,5}/ic_pvar_* ranks_*/run/{sink_step*.tsv,sinks_epoch*.tsv} >> artifacts.sha256
     if [[ "$mode" == sink || "$mode" == sink_pair ]]; then sha256sum ranks_*/run/ic_sink >> artifacts.sha256; fi
