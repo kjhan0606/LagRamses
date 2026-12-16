@@ -33,6 +33,34 @@ class MainMergeTest(unittest.TestCase):
             self.assertEqual(float(derived['boxlen']), 50.0)
             self.assertEqual(float(derived['courant_factor']), 0.6)
 
+    def test_ccsn_remnant_option_uses_one_stellar_group_and_is_opt_in(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            common = ('--mode', 'text', '--run-mode', 'hydro', '--physics', 'on',
+                      '--ic', 'none', '--outdir', str(tmp))
+            self.run_generator(*common, '--name', 'base')
+            self.run_generator(*common, '--name', 'ccsn',
+                               '--set', 'feedback_mode=channel_resolved',
+                               '--set', 'fate_policy=user_selected_model_v1',
+                               '--set', 'high_mass_history_path=mixed-v5.nml',
+                               '--set', 'yield_source_basis=per_star_cumulative',
+                               '--set', 'outformat=hdf5',
+                               '--set', 'use_ccsn_remnant=.true.')
+            base = (tmp / 'base.nml').read_text()
+            selected = (tmp / 'ccsn.nml').read_text()
+            self.assertNotIn('use_ccsn_remnant', base)
+            self.assertEqual(selected.count('&STELLAR_ENRICHMENT_PARAMS'), 1)
+            values, _ = rng.parse_namelist(selected)
+            self.assertEqual(values['use_ccsn_remnant'], '.true.')
+            self.assertEqual(values['feedback_mode'], "'channel_resolved'")
+
+    def test_ccsn_remnant_rejects_incompatible_feedback(self):
+        values = dict(hydro=True, metal=True, feedback_mode='legacy',
+                      delayed_cooling=True, use_ccsn_remnant=True)
+        messages = rng.validate_params(values)
+        self.assertTrue(any(msg.level == 'ERROR' and 'use_ccsn_remnant' in str(msg)
+                            for msg in messages))
+
     def test_text_help_is_reachable_without_interaction(self):
         result = self.run_generator('--mode', 'text', '--help')
         self.assertIn('--template', result.stdout)

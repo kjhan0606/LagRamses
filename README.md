@@ -609,6 +609,15 @@ checkout. A mismatched launch is refused before examining that worktree's
 Git or assets. Reference-control tests, or a successful Grackle RT/dust-off
 run, do not approve physical sources or grant a production release.
 
+For the optional unresolved core-collapse supernova (CCSN) remnant model,
+set `use_ccsn_remnant=.true.` in `&STELLAR_ENRICHMENT_PARAMS`. The advanced
+namelist editor exposes the switch. In text mode, start from a compatible
+hydro template and add `--set use_ccsn_remnant=.true.`. The switch defaults
+to off. It requires channel-resolved stellar enrichment with SNII enabled,
+a mixed-v5 history, periodic 3D metal hydrodynamics and delayed cooling off.
+See the [CCSN runtime record](simulation/snrt/NATIVE_RUNTIME.md#ccsn-thermal-reference-and-amr-momentum-accounting)
+for the mixed-AMR and fixed-layout restart comparisons.
+
 Bounded M5 coupled checks use
 `simulation/snrt/runs/m5_source_active_dust_chimes_reference.sbatch` with
 `M5_CHIMES_BINARY` naming the verified CHIMES-enabled executable.

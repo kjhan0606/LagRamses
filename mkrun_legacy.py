@@ -687,11 +687,9 @@ def main(argv=None):
         ])
         nml_text = merge_into_group(nml_text, 'PHYSICS_PARAMS',
                                      physics_extra['PHYSICS_PARAMS'], values)
-        nml_text = nml_text.rstrip('\n') + (
-            "\n\n&STELLAR_ENRICHMENT_PARAMS\n"
-            "feedback_mode='channel_resolved'\n"
-            "/\n"
-        )
+        values.setdefault('feedback_mode', 'channel_resolved')
+        nml_text = merge_into_group(nml_text, 'STELLAR_ENRICHMENT_PARAMS',
+                                    ['feedback_mode'], values)
 
     # a --set override the wizard never asked about (so p()/pb() never ran
     # for it, and CONSUMED doesn't have it) still lands, grouped correctly.

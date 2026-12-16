@@ -486,6 +486,8 @@ PARAMS = [
     ParamDef('use_wind', 'bool', True, 'STELLAR_ENRICHMENT_PARAMS', S_FEED, 'Enable stellar wind source'),
     ParamDef('use_agb', 'bool', True, 'STELLAR_ENRICHMENT_PARAMS', S_FEED, 'Enable AGB source (requires its own rows)'),
     ParamDef('use_snii', 'bool', True, 'STELLAR_ENRICHMENT_PARAMS', S_FEED, 'Enable core-collapse source/remnant accounting'),
+    ParamDef('use_ccsn_remnant', 'bool', None, 'STELLAR_ENRICHMENT_PARAMS', S_FEED,
+             'Enable unresolved CCSN remnant momentum with a mixed v5 source; periodic 3-D hydro, delayed cooling off'),
     ParamDef('use_snia', 'bool', False, 'STELLAR_ENRICHMENT_PARAMS', S_FEED, 'Enable SNIa; requires matching binary SSP and DTD/event input; strict WD or explicitly approved effective SSP accounting'),
     ParamDef('allow_legacy_prompt_snia', 'bool', False, 'STELLAR_ENRICHMENT_PARAMS', S_FEED,
              'Enable prompt-table SNIa for comparison in legacy feedback mode'),
@@ -1210,6 +1212,19 @@ def validate_params(values):
         msgs.append(ValidationMsg('ERROR', 'allow_legacy_prompt_snia requires feedback_mode=legacy'))
     fate = str(values.get('fate_policy') or '').strip("'\"").lower()
     history = str(values.get('high_mass_history_path') or '').strip("'\"")
+    if _fmt_fortran_value(values.get('use_ccsn_remnant'), 'bool') == '.true.':
+        hydro, metal, snii, delayed = (_fmt_fortran_value(values.get(key, default), 'bool') == '.true.'
+                                      for key, default in (('hydro', False), ('metal', False),
+                                                           ('use_snii', True), ('delayed_cooling', False)))
+        try:
+            periodic = float(str(values.get('nboundary', 0)).lower().replace('d', 'e')) == 0
+        except (TypeError, ValueError):
+            periodic = False
+        if (feedback_mode != 'channel_resolved' or not history or
+                not (hydro and metal and snii and periodic) or delayed):
+            msgs.append(ValidationMsg('ERROR',
+                'use_ccsn_remnant requires channel_resolved metal hydro with SNII, a mixed v5 '
+                'history and periodic boundaries, with delayed cooling off'))
     radioactive = str(values.get('radioactive_model') or 'none').strip("'\"").lower()
     radioactive_path = str(values.get('radioactive_companion_path') or '').strip("'\"")
     if radioactive not in ('none', 'lc18_al26_fe60_transparent_v1'):

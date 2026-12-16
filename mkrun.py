@@ -1733,6 +1733,8 @@ def generate_run(ui=None, write_text=save_text, simple_options=None):
         print('P(P)ISN is opt-in through use_pisn in the full editor: supply a v4 '
               'source_consistent history and matching wind/SNII/PISN windows inside the IMF. '
               'Existing <=120 Msun defaults are unchanged.')
+        print('The full editor exposes use_ccsn_remnant for unresolved CCSN momentum: '
+              'use a mixed v5 source, periodic 3-D hydro and no delayed cooling.')
         print('The full editor also exposes lc18_al26_fe60_transparent_v1: gas-only '
               'Al26/Fe60 subsets, a matched LC18 companion and RADIOACTIVE=1 build; '
               'no dust/CHIMES coupling or decay heating.')
