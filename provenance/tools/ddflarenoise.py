@@ -23,7 +23,7 @@ def read(name):
         return list(csv.DictReader(f))
 
 
-def forecasts(folder,info,mask,x,op,edges,grid,va):
+def forecasts(folder,info,mask,x,op,edges,grid,va,refits=()):
     gas = np.loadtxt('hi_profile_code.dat',skiprows=1)
     cfg = json.loads(Path('source_contract.json').read_text())
     maps = []
@@ -53,6 +53,14 @@ def forecasts(folder,info,mask,x,op,edges,grid,va):
             b = array(f,'B_'+geometry)**2
             curves = {(0,0):array(f,'Q_'+geometry)**2}
             curves.update({k:b+d for k,d in dark.items()})
+            if refits:
+                for cap in CAPS:
+                    subset = [row for row in refits if row['anchor']==tag and
+                              row['geometry']==geometry and float(row['cap'])==cap]
+                    np.testing.assert_allclose(array(subset,'qumond_kms')**2,curves[0,0],rtol=1e-12)
+                    model = array(subset,'model_kms')**2
+                    assert np.all(model>b) and np.all(np.diff(NODES*(model-b))>0)
+                    curves['refit',cap] = model
             for key,model in curves.items():
                 image,n,step = source(gas,cfg,model,va,edges,grid)
                 t = np.arange(-n,n+1)*step
@@ -80,7 +88,7 @@ def forecasts(folder,info,mask,x,op,edges,grid,va):
     return base
 
 
-def run(folder):
+def run(folder,refits=()):
     info = inspect(folder)
     grid,edges = [np.array(info[k])-375 for k in ('velocity_kms','edges_kms')]
     _,w,va = library(KPC,np.loadtxt('iorio.txt'))
@@ -88,8 +96,8 @@ def run(folder):
     mask,rings,axis = footprint(folder)
     x = np.column_stack([np.ones(len(axis)),axis[:,None]*(rings[:,None]==np.arange(7))])
     op = np.column_stack([x,x[:,1:]**2])
-    base = forecasts(folder,info,mask,x,op,edges,grid,va)
-    assert len(base)==66
+    base = forecasts(folder,info,mask,x,op,edges,grid,va,refits)
+    assert len(base)==(96 if refits else 66)
     rng = np.random.default_rng(1763342)
     rows = []
     for j,half in enumerate(HALVES):
@@ -118,7 +126,7 @@ def run(folder):
                     fit = solve(stats[j]+noises[int(key!=(0,0))])[...,1:]
                     assert fit.min()>0
                     data[tag,geometry,key,side] = np.log10(fit**2+va[2:9]**2)@slope.T
-            for h in HEIGHTS:
+            for h in ((*HEIGHTS,'refit') if refits else HEIGHTS):
                 for cap in CAPS:
                     for tag in TAGS:
                         for i,label in enumerate(('natural','robust')):
@@ -127,6 +135,9 @@ def run(folder):
                                     rates = classify(*(data[tag,geom,k,side][:,i]
                                         for geom,side in [(a,train),(b,test)] for k in [(0,0),(h,cap)]))
                                     rows.append([half,block,h,cap,tag,label,train,test,a,b,*rates])
+    if refits:
+        assert len(rows)==3240
+        return rows
     assert len(rows)==2160
     write('cases','window block parent_height parent_cap anchor image train test train_geometry test_geometry Q_correct Q_wrong H_correct H_wrong pass',rows)
     totals = []
