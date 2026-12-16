@@ -95,7 +95,7 @@ def compare_density_frames(sync, count, current):
     for key in ("z","H_km_s_Mpc","curvature_amplitude","vectors","offsets_rad","interpolated_reference"):
         if state[0][key] != state[1][key]:
             raise ValueError(f"Unmatched transfer settings in {key}")
-    if prior["clock"] != current["clock"]:
+    if prior["clock"] != json.loads(json.dumps(current["clock"])):
         raise ValueError("Density comparison requires identical evolution intervals")
     first = paired_shift(prior["force"][0]["signed_modes"], current["force"][0]["signed_modes"])
     intervals = []
