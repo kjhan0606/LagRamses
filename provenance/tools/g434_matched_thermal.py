@@ -111,15 +111,36 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("lcdm_mask","qumond_mask","lcdm_snapshot","qumond_snapshot","output"):
         parser.add_argument(name,type=Path)
+    parser.add_argument("--qumond-history", action="store_true")
     args = parser.parse_args()
     lcdm_mask, lcdm_registration = refmap(args.lcdm_mask)
     qumond_mask, qumond_registration = refmap(args.qumond_mask)
     np.testing.assert_array_equal(lcdm_registration,qumond_registration)
     np.testing.assert_array_equal(lcdm_mask,qumond_mask)
     lcdm, qumond = [measure(path,lcdm_mask) for path in (args.lcdm_snapshot,args.qumond_snapshot)]
-    for field in ("aexp","h0","physical_box_kpc"):
-        np.testing.assert_allclose(lcdm[field],qumond[field],rtol=1.e-9,atol=0)
+    if args.qumond_history:
+        early, late = lcdm, qumond
+        np.testing.assert_allclose(
+            [early[k] for k in ("omega_m","omega_b","h0")],
+            [late[k] for k in ("omega_m","omega_b","h0")],rtol=1.e-12,atol=0)
+        np.testing.assert_allclose(early["physical_box_kpc"]/early["aexp"],
+                                   late["physical_box_kpc"]/late["aexp"],rtol=1.e-12,atol=0)
+        if early["aexp"] >= late["aexp"]:
+            raise ValueError("Expected increasing scale factors in the QUMOND history")
+        expansion = late["aexp"]/early["aexp"]
+        change = {}
+        for name, first in early["regions"].items():
+            final = late["regions"][name]
+            values = {field: final[field]/first[field] for field in
+                      ("gas_mass_msun","internal_energy_km2_s2","kinetic_energy_km2_s2",
+                       "rms_peculiar_speed_kms","rms_sound_speed_kms")}
+            values["internal_energy_times_a2_ratio"] = values["internal_energy_km2_s2"]*expansion**2
+            change[name] = values
+        report = dict(mask_cells=int(lcdm_mask.sum()),earlier=early,later=late,ratios=change)
+    else:
+        for field in ("aexp","h0","physical_box_kpc"):
+            np.testing.assert_allclose(lcdm[field],qumond[field],rtol=1.e-9,atol=0)
+        report = dict(mask_cells=int(lcdm_mask.sum()),LCDM=lcdm,QUMOND=qumond)
     with args.output.open("x") as out:
-        json.dump(dict(mask_cells=int(lcdm_mask.sum()),LCDM=lcdm,QUMOND=qumond),
-                  out,indent=2,allow_nan=False)
+        json.dump(report,out,indent=2,allow_nan=False)
         out.write("\n")
