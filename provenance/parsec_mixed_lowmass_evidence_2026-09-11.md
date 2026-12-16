@@ -169,6 +169,19 @@ or arbitrary multilevel/cosmological production qualification.
 
 ### Converter/native reproduction
 
+For a source export, regenerate the omitted lifetime CSV from the saved
+[Karakas 2014 Table 1](https://arxiv.org/html/1408.5936v1#S3.T1) and
+[Karakas & Lugaro 2016 Table 1](https://arxiv.org/html/1604.02178v1#S2.T1)
+HTML files. The converter checks that the 71 rows reproduce the pinned
+SHA-256 before writing the CSV.
+
+```bash
+python simulation/snrt/tools/build_kl16_stellar_lifetimes.py \
+  --karakas2014-html "$K14_TABLE1_HTML" \
+  --karakas-lugaro2016-html "$KL16_TABLE1_HTML" \
+  --output simulation/snrt/data/kl16_stellar_lifetimes.csv
+```
+
 Current converter command from the repository root (use a new output directory and the official AAS table files under the recorded internal-use scope):
 
 ```bash

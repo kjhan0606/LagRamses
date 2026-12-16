@@ -612,7 +612,7 @@
             "sha256_retained_html": "68aebaa8f1b8a3f9fb53d9ef63f0290e45e9d0c62122f4de98379fb93499d7c9"
           }
         ],
-        "lifetime_conversion": "Transcribe canonical-helium Karakas 2014 Table 1 rows and additional/overshoot Karakas & Lugaro 2016 Table 1 rows. Preserve source, initial mass, metallicity, initial helium, overshoot, stellar duration in Myr and core kind. Write the 71 rows to simulation/snrt/data/kl16_stellar_lifetimes.csv using the schema in simulation/snrt/tools/read_karakas_lugaro2016.py. The source mapping is documented in provenance/real_source_integration_progress_2026-09-07.md.",
+        "lifetime_conversion": "Regenerate the excluded 71-row CSV using simulation/snrt/tools/build_kl16_stellar_lifetimes.py with the two saved Table 1 HTML files. The command and destination path are documented in provenance/parsec_mixed_lowmass_evidence_2026-09-11.md. The converter requires the existing lifetime CSV SHA-256.",
         "lifetime_csv_sha256": "62e7fd40ce1d63d9024c1755f8226bb501ce92db95831c945ef18eaa2f80ee13",
         "yield_conversion": "Obtain the electronic tables from the primary source or authors. Authenticate the files and update a local source-selection matrix to use those paths and hashes. Use simulation/snrt/tools/read_karakas_lugaro2016.py to parse by atomic number and apply the selected all-element gross-ejecta normalization. The recorded mirror hashes identify historical inputs and do not authenticate a different official delivery."
       }
