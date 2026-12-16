@@ -53,9 +53,33 @@ git -C "$repo" archive "$rev" -- provenance/tools/{paired_wave_cooling,lcdm_g434
 cp "$built/source/bin/ramses_final3d" .
 cmp ramses_final3d "$parent/mc/$gas/n68/execution/ramses_final3d"
 sha256sum "$parent"/stage.sha256 "$parent/mc/$gas"/n{2,68}/{artifacts,raw}.sha256 "$fixture"/{fields,stage}.sha256 "$built/inputs.sha256" > parents.sha256
-mkdir -p gate/run full/run
+mkdir -p gate/run full/run ic6 ic7
+for l in 6 7;do
+    parent_ic=$(realpath -e "$parent/mc/$gas/n2/ic$l")
+    for field in "$parent_ic"/ic_*;do ln -s "$field" "ic$l/";done
+done
+# GRAFIC ic_tempb stores the fractional offset from the initial cooling model.
+# The model at these cosmological parameters prints T/mu = 38.3489676217835 K.
+# Use one binary32 offset for both levels and verify the actual initial energy.
+/home/kjhan/miniconda3/bin/python -IB - <<'PY'
+from pathlib import Path
+from struct import pack, unpack
+for lev in (6,7):
+    root = Path(f"ic{lev}")
+    with (root/"ic_deltab").open("rb") as stream:
+        header = stream.read(56)
+    start,nx,ny,nz = unpack("<4i",header[:16])
+    assert start==48 and header[-4:]==header[:4] and (nx,ny,nz)==(2**lev,)*3
+    ratio = (1.356e-2/unpack("<f",pack("<f",.02))[0]**2)/38.3489676217835
+    marker = pack("<i",4*nx*ny)
+    plane = marker+pack("<f",ratio-1.)*(nx*ny)+marker
+    with (root/"ic_tempb").open("xb") as file:
+        file.write(header)
+        for z in range(nz):
+            file.write(plane)
+PY
 for path in gate full;do
-    for l in 6 7;do ln -s "$(realpath -e "$parent/mc/$gas/n2/ic$l")" "$path/ic$l";done
+    for l in 6 7;do ln -s "$root/ic$l" "$path/ic$l";done
     if [[ "$path" == gate ]]; then n=$((2*factor));else n=$((68*factor));fi
     sed -e "s/^ nstepmax=68$/ nstepmax=$n/" \
         -e "/^ cooling=.false.$/c\ cooling=.true.\n cooling_method='original'\n cooling_varmax=256.\n J21=0.\n z_reion=8.5\n delayed_cooling=.false." \
@@ -73,7 +97,7 @@ for path in gate full;do
 done
 printf 'Short gas evolution with native thermal physics. noutput=1 at unreachable a=1.1 (z=-0.09091), tout=1e100, foutput=fbackup=1e9. Zero snapshots and backups. Compact records below 256 MiB per task. Available bytes %s.\n' "$free" >> output_policy.txt
 cat output_policy.txt
-sha256sum parents.sha256 output_policy.txt case.txt job.sbatch revision.txt provenance/tools/*.py tests/*.py ramses_final3d */run/effective.nml > inputs.sha256
+sha256sum parents.sha256 output_policy.txt case.txt job.sbatch revision.txt provenance/tools/*.py tests/*.py ramses_final3d ic{6,7}/ic_tempb */run/effective.nml > inputs.sha256
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
 module load intel/compiler/2025.3.0 intel/mpi/2021.17

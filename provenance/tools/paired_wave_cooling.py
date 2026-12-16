@@ -23,7 +23,9 @@ def audit(path, parent, branch, steps, dt):
     history, entry = phases(log, steps, mesh)
     raw = np.fromfile(path/"run/gas_base.bin", "<f8").reshape(steps+1,4105)
     prior = np.fromfile(parent/"run/gas_base.bin", "<f8").reshape(-1,4105)
-    np.testing.assert_array_equal(raw[0], prior[0])
+    np.testing.assert_array_equal(raw[0,:6], prior[0,:6])
+    np.testing.assert_array_equal(raw[0,8:], prior[0,8:])
+    np.testing.assert_allclose(raw[0,6:8],prior[0,6:8],rtol=1.e-8,atol=0.)
     np.testing.assert_allclose(raw[:,9:].mean(1),entry[:,:,0].sum(1),rtol=2.e-12)
     ledger = thermal_budget(log, levels=tuple(counts))
     rows = ledger["calls"]
@@ -49,7 +51,10 @@ def audit(path, parent, branch, steps, dt):
     cells = np.fromfile(path/"run/entropy.bin","<f8").reshape(-1,5)
     state["entropy"] = entropy(cells,steps,entry,base=mesh,ordered=True)
     first,last = extract(path/"run/entropy.bin",2**mesh,steps)
-    np.testing.assert_array_equal(first,extract(parent/"run/entropy.bin",2**mesh,2)[0])
+    seed = extract(parent/"run/entropy.bin",2**mesh,2)[0]
+    np.testing.assert_array_equal(first[:,0],seed[:,0])
+    np.testing.assert_allclose(first[:,1],seed[:,1],rtol=1.e-8,atol=0.)
+    state["initial_pressure_max_relative_difference"] = float(np.max(abs(first[:,1]/seed[:,1]-1.)))
     w = volumes(2**mesh)
     state["endpoints"] = measure(np.column_stack((first,w)),np.column_stack((last,w)))
     assert state["max_abs_mass_drift"] <= 2.e-12 and state["min_T_over_mu"] > 0.
