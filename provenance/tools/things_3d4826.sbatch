@@ -22,6 +22,8 @@ cd "$out"
 trap 'touch FAILED' ERR
 cp "$0" job.sbatch
 echo "$rev" > revision.txt
+options=()
+if [[ $# -eq 2 && "$2" == --refine ]]; then options+=(--refine); fi
 p=provenance/results
 target=$p/things_meta_1764128
 git -C "$repo" archive "$rev" provenance/tools/{things_3d4826,things_phangs4826,things_co4826,things_grav,tctr3351,angst_field,analyze_qumond_spherical_reference,ngc2403_external_halo,ngc2403_cpu512_radial_holdout,vla_angst_light,vla_angst_metadata}.py "$target"/{screen.csv,geometry.csv,artifacts.sha256} "$p"/things_hi_1764139/{summary.csv,pairs.csv,maps.csv,artifacts.sha256} "$p"/things_sky/sky.csv | tar -xf -
@@ -38,7 +40,7 @@ export MPLCONFIGDIR="$out/mpl"
 sha256sum "$p"/*/*.csv provenance/tools/*.py > parents.sha256
 unset PYTHONOPTIMIZE PYTHONPATH LD_LIBRARY_PATH
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
-srun -n1 /home/kjhan/miniconda3/bin/python -EsB provenance/tools/things_3d4826.py /home/kjhan/BackUP/rar/data/things/s4g_20261216 /home/kjhan/BackUP/rar/data/things/independent_mom0_20261216 /home/kjhan/BackUP/rar/data/things/phangs4826_20261216
+srun -n1 /home/kjhan/miniconda3/bin/python -EsB provenance/tools/things_3d4826.py /home/kjhan/BackUP/rar/data/things/s4g_20261216 /home/kjhan/BackUP/rar/data/things/independent_mom0_20261216 /home/kjhan/BackUP/rar/data/things/phangs4826_20261216 "${options[@]}"
 sha256sum -c --status parents.sha256
 sha256sum revision.txt job.sbatch parents.sha256 sources.csv details.csv summary.csv > artifacts.sha256
 echo THINGS_3D4826_COMPLETE > COMPLETE

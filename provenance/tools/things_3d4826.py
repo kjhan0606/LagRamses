@@ -17,7 +17,7 @@ MASKS = ("broad", "strict")
 CASES = (("none", 0.), *product(MASKS, SCALES))
 
 
-def compare(images, gas, maps):
+def compare(images, gas, maps, *, refine=False):
     co_maps = {}
     for mask in MASKS:
         label = f"{mask}_mom0"
@@ -28,6 +28,9 @@ def compare(images, gas, maps):
     ledger = read_csv(ROOT / "things_phangs4826_1764394/sources.csv")
     source_rows = {(row["iso"], float(row["t"])): row for row in ledger}
     details, summary = [], []
+    grids = ("fine", "finer") if refine else ("base", "wide", "fine")
+    widths = (4, 8, 16) if refine else ()
+    frames = (*FRAMES, *(f"gaussian_{width}" for width in widths))
 
     def collect(iso, thickness, centre, kpc, rotate, sky, sources):
         atomic, stars = sources
@@ -48,8 +51,18 @@ def compare(images, gas, maps):
         delta = (sky - PA + 180) % 360 - 180
         wedge = np.floor(np.round(delta / 15 + 0.5, 10)) == 0
         assert wedge.any()
-        for grid, size, dx in (("base", n, 4), ("wide", 3 * n // 2, 4), ("fine", 2 * n, 2)):
+        layouts = {"base": (n, 4), "wide": (3 * n // 2, 4),
+                   "fine": (2 * n, 2), "finer": (4 * n, 1)}
+        for grid in grids:
+            size, dx = layouts[grid]
             sampled = {}
+            # Truncate the separable Gaussian at six standard deviations in each direction.
+            xy = (np.arange(size) + .5 - size / 2) * dx
+            gaussian_windows = []
+            for width in widths:
+                window = abs(xy) <= 6 * width
+                weight = np.exp(-.5 * (xy[window] / width)**2)
+                gaussian_windows.append((window, weight / weight.sum()))
             for name, source, height in components:
                 field = component(source, height, size, dx, kpc)
                 center_slice = slice(size//2-1, size//2+1)
@@ -57,12 +70,14 @@ def compare(images, gas, maps):
                 vector = np.stack([map_coordinates(a, points / dx + size/2 - .5, order=1)
                                    for a in field])
                 inward = -(vector * unit[:, None, :]).sum(axis=0)
-                sampled[name] = inward, inward + centre_force @ unit
+                smoothed = [inward + (field[:, window][:, :, window] @ weight @ weight) @ unit
+                            for window, weight in gaussian_windows]
+                sampled[name] = inward, inward + centre_force @ unit, *smoothed
 
             for mask, scale in CASES:
                 row = dict(grid=grid, n=size, dx=dx, iso=iso, thickness=thickness,
                            mask=mask, scale=scale)
-                for index, frame in enumerate(FRAMES):
+                for index, frame in enumerate(frames):
                     baryons = sampled["atomic"][index]
                     if mask != "none":
                         baryons = baryons + scale * sampled[mask][index]
@@ -75,17 +90,18 @@ def compare(images, gas, maps):
                 details.append(row)
 
     run(images, gas, ROOT / "things_light_1764163", 2, target=TARGET, collect=collect)
-    assert len(details) == 8 * 3 * len(CASES)
-    for grid, (mask, scale) in product(("base", "wide", "fine", "all"), CASES):
+    assert len(details) == 8 * len(grids) * len(CASES)
+    for grid, (mask, scale) in product((*grids, "all"), CASES):
         subset = [row for row in details if (row["mask"], row["scale"]) == (mask, scale)
                   and (grid == "all" or row["grid"] == grid)]
-        assert len(subset) == (24 if grid == "all" else 8)
-        lo = max(row[frame + "_lo"] or 1. for row in subset for frame in FRAMES)
-        hi = min(row[frame + "_hi"] or 0. for row in subset for frame in FRAMES)
-        summary.append(dict(grid=grid, mask=mask, scale=scale, lo=lo if lo <= hi else "",
-                            hi=hi if lo <= hi else "", passed=lo <= hi,
-                            raw_max_dex=max(row["raw_worst_dex"] for row in subset),
-                            point_max_dex=max(row["point_worst_dex"] for row in subset)))
+        assert len(subset) == (8 * len(grids) if grid == "all" else 8)
+        for frame in frames:
+            matching = ("raw", frame) if frame != "raw" else ("raw",)
+            lo = max(row[name + "_lo"] or 1. for row in subset for name in matching)
+            hi = min(row[name + "_hi"] or 0. for row in subset for name in matching)
+            summary.append(dict(grid=grid, frame=frame, mask=mask, scale=scale,
+                                lo=lo if lo <= hi else "", hi=hi if lo <= hi else "",
+                                passed=lo <= hi, max_dex=max(row[frame + "_worst_dex"] for row in subset)))
     write_csv(Path("details.csv"), details)
     write_csv(Path("summary.csv"), summary)
 
@@ -93,4 +109,6 @@ def compare(images, gas, maps):
 if __name__ == "__main__":
     assert __debug__
     selftest()
-    compare(*map(Path, sys.argv[1:]))
+    args = sys.argv[1:]
+    assert len(args) == 3 or (len(args) == 4 and args[3] == "--refine")
+    compare(*map(Path, args[:3]), refine=len(args) == 4)
