@@ -1075,6 +1075,9 @@ subroutine fdm_drift_fd_cn(ilevel, dt_half)
   use morton_hash, only: morton_nbor_cell
 #include "amr_index.h"
   implicit none
+#ifndef WITHOUTMPI
+  include 'mpif.h'
+#endif
   integer,intent(in)::ilevel
   real(dp),intent(in)::dt_half
 
@@ -1091,7 +1094,19 @@ subroutine fdm_drift_fd_cn(ilevel, dt_half)
   real(dp),dimension(:),allocatable::dmb
   integer::idim,inbor,icn,icpn
   real(dp)::cfac,vratio,psb_re,psb_im,drho_w,rho_old,sfac,gre,gim
-  logical::gfound
+  logical::gfound,flux_audit
+  integer::flux_status,flux_face,flux_info
+  character(len=8)::flux_env
+  real(dp)::audit_mass(7),audit_face(2*ndim,3),audit_local(7+6*ndim),audit_global(7+6*ndim)
+  real(dp)::audit_volume,audit_residual,audit_before,audit_after,audit_bound
+  complex(dp)::audit_dot
+
+  flux_audit = .false.
+  if(fdm_use_hjm) then
+     flux_env = ''
+     call get_environment_variable('RAR_FDM_FLUX_AUDIT',flux_env,status=flux_status)
+     flux_audit = flux_status == 0 .and. trim(flux_env) == '1'
+  end if
 
   dx = 0.5d0**ilevel
   nx_loc = icoarse_max - icoarse_min + 1
@@ -1253,6 +1268,34 @@ subroutine fdm_drift_fd_cn(ilevel, dt_half)
           int(min(iter,max_iter),kind=8)
   end if
 
+  if(flux_audit) then
+     audit_mass = 0.0d0
+     audit_face = 0.0d0
+     audit_volume = dx_loc**ndim
+     ! Recompute the linear residual independently of the Krylov recurrence.
+     call cn_matvec(ilevel, g, psi_re,psi_im, rr,ri, 0)
+     call cn_matvec(ilevel, g, xr,xi, vr,vi, 0)
+     do ind=1,twotondim
+        do i=1,active(ilevel)%ngrid
+           igrid = active(ilevel)%igrid(i)
+           icell = ICELL_OF(igrid,ind)
+           if(son(icell) /= 0) cycle
+           rr(icell) = br(icell) - rr(icell) - vr(icell)
+           ri(icell) = bi(icell) - ri(icell) - vi(icell)
+           ! Difference of squares for the actual rounded state after commit.
+           tr1 = psi_re(icell) + xr(icell)
+           ti1 = psi_im(icell) + xi(icell)
+           audit_mass(1) = audit_mass(1) + (tr1-psi_re(icell))*(tr1+psi_re(icell)) &
+                + (ti1-psi_im(icell))*(ti1+psi_im(icell))
+           audit_mass(7) = audit_mass(7) + (0.5d0*(tr1+psi_re(icell)))**2 &
+                + (0.5d0*(ti1+psi_im(icell)))**2
+        end do
+     end do
+     audit_mass(1) = audit_mass(1)*audit_volume
+     call cn_cdot(ilevel, rr,ri, rr,ri, audit_dot)
+     audit_residual = sqrt(max(0.0d0,dble(audit_dot)))/bnorm
+  end if
+
   ! Commit: psi^{n+1} = psi^n + x   (leaf cells)
   do ind=1,twotondim
 !$omp parallel do private(i,igrid,icell) schedule(static)
@@ -1299,6 +1342,13 @@ subroutine fdm_drift_fd_cn(ilevel, dt_half)
                           icpn = morton_nbor_cell(igrid, ilevel, &
                                2*(idim-1)+inbor)
                           if(icpn > 0) dmb(icpn) = dmb(icpn) - drho_w*vratio
+                          if(flux_audit) then
+                             flux_face = 2*(idim-1)+inbor
+                             audit_face(flux_face,1) = audit_face(flux_face,1) + drho_w*audit_volume
+                             audit_face(flux_face,2) = audit_face(flux_face,2) + abs(drho_w)*audit_volume
+                             audit_face(flux_face,3) = audit_face(flux_face,3) + 1.0d0
+                             if(icpn <= 0) audit_mass(5) = audit_mass(5) + 1.0d0
+                          end if
                        end if
                     end if
                  end do
@@ -1318,7 +1368,13 @@ subroutine fdm_drift_fd_cn(ilevel, dt_half)
         igrid = headl(myid, ilevel-1)
         do while(igrid > 0)
            icell = ICELL_OF(igrid,ind)
+           if(flux_audit .and. son(icell) /= 0) &
+                audit_mass(6) = audit_mass(6) + abs(dmb(icell))*audit_volume/vratio
            if(son(icell) == 0 .and. dmb(icell) /= 0.0d0) then
+              if(flux_audit) then
+                 audit_before = psi_re(icell)
+                 if(ilevel-1 >= fdm_first_wave_level) audit_before = psi_re(icell)**2 + psi_im(icell)**2
+              end if
               if(ilevel-1 < fdm_first_wave_level) then
                  ! Fluid parent: psi_re IS rho
                  psi_re(icell) = max(psi_re(icell) + dmb(icell), 1.0d-15)
@@ -1331,6 +1387,13 @@ subroutine fdm_drift_fd_cn(ilevel, dt_half)
                     psi_im(icell) = psi_im(icell)*sfac
                  end if
               end if
+              if(flux_audit) then
+                 audit_after = psi_re(icell)
+                 if(ilevel-1 >= fdm_first_wave_level) audit_after = psi_re(icell)**2 + psi_im(icell)**2
+                 audit_mass(2) = audit_mass(2) + dmb(icell)*audit_volume/vratio
+                 audit_mass(3) = audit_mass(3) + (audit_after-audit_before)*audit_volume/vratio
+                 audit_mass(4) = audit_mass(4) + abs(audit_after-audit_before-dmb(icell))*audit_volume/vratio
+              end if
            end if
            igrid = next(igrid)
         end do
@@ -1340,6 +1403,19 @@ subroutine fdm_drift_fd_cn(ilevel, dt_half)
      else
         call make_virtual_fine_dp(psi_re(1), ilevel-1)
         call make_virtual_fine_dp(psi_im(1), ilevel-1)
+     end if
+     if(flux_audit) then
+        audit_local(1:7) = audit_mass
+        audit_local(8:) = reshape(audit_face,[6*ndim])
+#ifndef WITHOUTMPI
+        call MPI_ALLREDUCE(audit_local,audit_global,size(audit_local),MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,flux_info)
+#else
+        audit_global = audit_local
+#endif
+        audit_bound = 2.0d0*sqrt(audit_global(7))*audit_residual*bnorm*audit_volume
+        if(myid == 1) write(*,'(A,1X,2(I0,1X),*(ES25.16E3,1X))') &
+             'RAR_FDM_FLUX_V1',nstep_coarse,ilevel,dt_half,audit_residual,audit_bound, &
+             audit_global(1:6),audit_global(8:)
      end if
      deallocate(dmb)
   end if

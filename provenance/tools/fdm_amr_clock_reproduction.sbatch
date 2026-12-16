@@ -17,7 +17,7 @@ substeps=${2:-2}
 clock_mode=${4:-measure}
 case "$clock_mode" in
     measure) ;;
-    verify|verify-fine) test "$substeps" -eq 1 ;;
+    verify|verify-fine|verify-flux) test "$substeps" -eq 1 ;;
     *) exit 2 ;;
 esac
 kinetic=1
@@ -30,6 +30,8 @@ if [[ "$clock_mode" == verify-fine ]]; then
     kinetic=0
     courant=0.0007
     cases=(all_wave)
+elif [[ "$clock_mode" == verify-flux ]]; then
+    cases=(hjm_wave)
 fi
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/fdm_amr_clock_reproduction.sbatch")
 source_run=$base/runs/fdm_spatial_convergence_1765652
@@ -58,6 +60,7 @@ echo "$rev" > revision.txt
 printf 'binary=%s\n' "$build/ramses_final3d" > binary_origin.txt
 sha256sum "$build/ramses_final3d" > executable.sha256
 git -C "$repo" show "$rev:tests/check_fdm_clock.py" > check_fdm_clock.py
+git -C "$repo" show "$rev:tests/check_fdm_interface_flux.py" > check_fdm_interface_flux.py
 cat > output_policy.txt <<POLICY
 Effective inputs under $root for ${cases[*]}.
 Short fixed-patch L6 to L7 hydro and FDM clock reproduction, with $substeps child steps per coarse step. Clock mode: $clock_mode, fdm_kinetic=$kinetic, fdm_courant=$courant.
@@ -74,6 +77,7 @@ export I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
 for name in ${!RAR_@}; do unset "$name"; done
 export OMP_NUM_THREADS=1 OMP_DYNAMIC=FALSE OPENBLAS_NUM_THREADS=1 RAR_FDM_CLOCK=1
+if [[ "$clock_mode" == verify-flux ]]; then export RAR_FDM_FLUX_AUDIT=1; fi
 py=(env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -sB)
 "${py[@]}" - <<'PY'
 from pathlib import Path
@@ -137,7 +141,7 @@ for name in "${cases[@]}"; do
     namelists+=("$name/effective.nml")
     runs+=("$name/run.log")
 done
-sha256sum job.sbatch revision.txt check_fdm_clock.py output_policy.txt binary_origin.txt executable.sha256 ic/ic_* ic_fine/ic_* \
+sha256sum job.sbatch revision.txt check_fdm_clock.py check_fdm_interface_flux.py output_policy.txt binary_origin.txt executable.sha256 ic/ic_* ic_fine/ic_* \
     "${namelists[@]}" "$build/$manifest" > inputs.sha256
 for name in "${cases[@]}"; do
     (
@@ -159,12 +163,15 @@ import re
 import sys
 
 from check_fdm_clock import audit
+from check_fdm_interface_flux import audit_flux
 
 report = {}
 children = int(sys.argv[1])
-verify = sys.argv[2] in ('verify', 'verify-fine')
+verify = sys.argv[2] in ('verify', 'verify-fine', 'verify-flux')
 require_child_limit = sys.argv[2] == 'verify-fine'
-for name in (("all_wave",) if require_child_limit else ("all_wave", "hjm_wave")):
+require_flux = sys.argv[2] == 'verify-flux'
+cases = ('all_wave',) if require_child_limit else ('hjm_wave',) if require_flux else ('all_wave', 'hjm_wave')
+for name in cases:
     lines = (Path(name) / "run.log").read_text().splitlines()
     counts = [int(match[1]) for line in lines if (match := re.search(r"Level\s+7 has\s+(\d+) grids", line))]
     if not any(0 < n < 64**3 for n in counts):
@@ -195,6 +202,8 @@ for name in (("all_wave",) if require_child_limit else ("all_wave", "hjm_wave"))
             int(row[1]) == 6 and float(row[8]) > float(row[9]) for row in records
         ):
             raise ValueError(f"{name} did not exercise a stricter fine-level CFL")
+    if require_flux:
+        result["interface_half_drifts"] = audit_flux(lines, steps, 7)
     report[name] = dict(result, refined_oct_counts=sorted(set(counts)), committed_intervals_verified=verify)
 print(json.dumps(report, indent=2, allow_nan=False))
 PY
