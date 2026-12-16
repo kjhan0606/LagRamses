@@ -1,0 +1,8 @@
+Fixed L6–L7 HJM–wave patch. Reuse the initial and final states from Grammar 1765919.
+The half and quarter cap branches each write one final snapshot. noutput=1, aout=0.0101, tout=1.0d100.
+Periodic output and backup intervals equal 1e9. Zero backups.
+Measured baseline HDF5 size is 67571168 bytes. Expected new snapshot payload is 135142336 bytes total.
+Each new HDF5 file is capped at 160 MiB. The launch requires 1 GiB of free space for snapshots, IC copies and diagnostics.
+Free bytes before launch: 187986306138112.
+effective=/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_temporal_1765993/half_step/effective.nml
+effective=/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_temporal_1765993/quarter_step/effective.nml

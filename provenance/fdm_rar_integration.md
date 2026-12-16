@@ -1091,7 +1091,16 @@ closure residual was 9.48e-12 of the unsigned face exchange.
 The run wrote no snapshots or backups. Its effective namelist is
 `/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_clock_1765986/hjm_wave/effective.nml`.
 The runner measured 188133928861696 free bytes before execution.
-The force comparison still needs time and spatial convergence.
+[Grammar 1765993](results/fdm_amr_temporal_1765993/) measured
+force differences at the same endpoint on the fixed L6–L7 mesh
+with maximum accepted parent intervals in a ratio of 4 to 2 to 1.
+From the first to the second interval halving, the discrepancy
+decreased from 0.599 to 0.303 per cent on the fine side of the
+interface and from 1.71 to 0.857 per cent on the coarse side.
+Both percentages use the force change of the shortest-interval
+history as the reference. This establishes temporal contraction
+on the fixed patch. A spatial refinement sequence and galaxy
+accelerations remain to be tested.
 
 ### Matched baryonic accelerations for FDM and QUMOND
 
