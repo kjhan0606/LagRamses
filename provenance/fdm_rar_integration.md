@@ -793,6 +793,35 @@ from cancellation. Its 64-to-128 grid differences use the respective
 128-cubed component norms. Both results describe the controlled
 periodic fixture, with gas and wave mutually coupled during evolution.
 
+### Native AMR bridge to the FDM zoom
+
+Astra 6.3 reviewed the native multilevel timestep at revision
+`ef2891bb`. In the [current AMR driver](../patch/lagRamses/amr_step.jaehyun.f90),
+multilevel FDM advances before selection of the new CFL step.
+Fine-level recursion can change the coarser interval after the CFL
+choice. Moving the advance just past the CFL selection would still
+leave the final parent interval unverified. Establish one interval
+contract per level for the gas, wave and HJM advances. Verify which
+time-level of coarse boundary state and potential each fine
+substep reads before changing call order. Keep the exercised
+uniform wave path as a regression reference.
+
+After the scheduler correction, compare an all-wave run against an
+L6 HJM and L7 wave run on the same fixed two-level leaf geometry.
+Use the signed periodic fixture with a nonzero normal mass current
+through a partially refined patch. Keep the fine wave integrator,
+gravity, gas parameters and output epochs common. Require two fine
+subcycles, a changed or clipped interval, both active
+representations, and nonzero transport across the shared faces.
+Check the [clock records](../tests/check_fdm_clock.py) from the first
+completed step, and check gas and FDM mass, normal current and
+the discrete continuity residual. Reconstruct same-epoch force
+errors near and away from the interface, using the uniform 128-cubed
+run as an additional spatial reference. Compare interface errors to
+the generated harmonic scale before extending the solver to a
+production zoom. The legacy refinement test enables PIC and
+disables hydro and HJM, so its mass check does not cover this case.
+
 ### Matched baryonic accelerations for FDM and QUMOND
 
 [rar_zoom_fdm_bends.py](tools/rar_zoom_fdm_bends.py) uses one FDM
