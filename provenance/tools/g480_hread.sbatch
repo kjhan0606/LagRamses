@@ -45,25 +45,24 @@ if [[ ${2:-} == test || ${2:-} == test99 ]]; then
     echo G480_HREAD_REGRESSION > COMPLETE
     exit 0
 fi
-[[ $# == 1 || ( $# == 2 && $2 == 99 ) ]]
+[[ $# == 1 || ( $# == 3 && $2 == 99 && $3 =~ ^[0-9]+$ ) ]]
 test "$SLURM_NTASKS" = 8
 test "$SLURM_MEM_PER_NODE" -ge 196608
-ic=$base/initial_conditions/lcdm_g480_fluid_1762772
-screen=$base/analysis/g480_rawfloor_1762785
+ic=$base/initial_conditions/g480_reaudit_1762966
+sha256sum "$build/PAYLOAD.sha256" > parents.sha256
 if [[ $z == 99 ]]; then
-    ic=$base/initial_conditions/lcdm_g480_fluid99_1762901
-    screen=$base/analysis/g480_epoch_1762927
+    ic=$base/initial_conditions/g480_reaudit_1762967
+    screen=$base/analysis/g480_epoch_$3
     grep -Fxq G480_EPOCH "$screen/COMPLETE"
     grep -Fq "  $ic/artifacts.sha256" "$screen/parents.sha256"
-    test -s "$ic/summary.csv"
-else
-    grep -Fxq G480_FLOOR_SCREEN "$screen/COMPLETE"
+    (cd "$screen"; sha256sum -c --status parents.sha256 artifacts.sha256)
+    sha256sum "$screen/artifacts.sha256" >> parents.sha256
 fi
+test -s "$ic/summary.csv"
 grep -Fxq G480_FLUID_IC_AUDITED "$ic/COMPLETE"
 grep -Fxq "zstart = $z" "$ic/work/music.conf"
 (cd "$ic"; sha256sum -c --status inputs.sha256 artifacts.sha256 noise.sha256)
-(cd "$screen"; sha256sum -c --status parents.sha256 artifacts.sha256)
-sha256sum "$screen/artifacts.sha256" "$ic/artifacts.sha256" "$build/PAYLOAD.sha256" > parents.sha256
+sha256sum "$ic/artifacts.sha256" >> parents.sha256
 for i in 8 9 10 11; do ln -s "$ic/ics/level_$(printf '%03d' "$i")" "ic$i"; done
 sha256sum job.sbatch revision.txt storage.txt effective.nml parents.sha256 ramses_final3d > inputs.sha256
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2 intel/compiler/2025.3.0 intel/mpi/2021.17

@@ -21,8 +21,8 @@ cd "$root"
 trap 'touch FAILED' ERR
 echo "$rev" > revision.txt
 cp "$0" job.sbatch
-src=/gpfs/kjhan/RAR_QUMOND/initial_conditions/lcdm_g480_fluid_1762772
-early=/gpfs/kjhan/RAR_QUMOND/initial_conditions/lcdm_g480_fluid99_1762901
+src=/gpfs/kjhan/RAR_QUMOND/initial_conditions/g480_reaudit_1762966
+early=/gpfs/kjhan/RAR_QUMOND/initial_conditions/g480_reaudit_1762967
 grep -Fxq G480_FLUID_IC_AUDITED "$src/COMPLETE"
 grep -Fxq G480_FLUID_IC_AUDITED "$early/COMPLETE"
 (cd "$early"; sha256sum -c --status inputs.sha256 artifacts.sha256 noise.sha256 parents.sha256)

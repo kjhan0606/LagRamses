@@ -21,7 +21,7 @@ cd "$root"
 trap 'touch FAILED' ERR
 echo "$rev" > revision.txt
 cp "$0" job.sbatch
-src=/gpfs/kjhan/RAR_QUMOND/initial_conditions/lcdm_g480_fluid_1762772
+src=/gpfs/kjhan/RAR_QUMOND/initial_conditions/g480_reaudit_1762966
 grep -Fxq G480_FLUID_IC_AUDITED "$src/COMPLETE"
 git -C "$repo" archive "$rev" provenance/tools/{g480_vratio,lcdm_g434_trace_density}.py | tar -xf -
 (cd "$src"; sha256sum -c --status inputs.sha256 artifacts.sha256)
