@@ -114,6 +114,7 @@ if __name__ == "__main__":
     for name in ("reference","coarser","mask","output"):
         parser.add_argument(name,type=Path)
     parser.add_argument("--comparison", choices=("timestep", "newtonian"), default="timestep")
+    parser.add_argument("--directional-jeans", action="store_true")
     args=parser.parse_args()
     marker,_=refmap(args.mask)
     with args.output.open("x") as out:
