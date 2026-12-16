@@ -16,9 +16,9 @@ from lcdm_g434_mode_pairs import BOX, EDGES, metrics, parent_modes
 from ramses_snapshot_units import M_PER_KPC, physical_units
 
 
-def snapshot_gas_moments(path):
-    """Project mass and momentum to the common parent grid."""
-    totals = np.zeros((4, N**3))
+def snapshot_gas_moments(path, *, include_forces=False):
+    """Project mass, momentum and optional thermal and gravity terms."""
+    totals = np.zeros((8 if include_forces else 4, N**3))
     coverage = np.zeros(N**3, dtype=np.int64)
     with h5py.File(path, "r") as snapshot:
         attrs = snapshot["header"].attrs
@@ -30,6 +30,11 @@ def snapshot_gas_moments(path):
                 or attrs["boxlen"].item() != 1 or not 0 < ob <= om*(1.+1.e-6)):
             raise ValueError("Expected a periodic Group 434 gas hierarchy")
         units = physical_units(path, a, box, h0, om)
+        if include_forces:
+            gamma = float(attrs["gamma"].item())
+            if (not np.isclose(gamma, 5/3, rtol=1.e-14)
+                    or {"mhd_ct_layout", "cosmic_ray_values", "dust_energy_field_index"}.intersection(attrs)):
+                raise ValueError("Expected single-fluid ideal-gas thermal variables")
         for lev in range(first, last+1):
             label = f"level_{lev}"
             if label not in snapshot["amr"]:
@@ -39,6 +44,9 @@ def snapshot_gas_moments(path):
             count = len(amr["xg_1"])
             state = [hydro[f"uold_{field}"] for field in range(1, 5)]
             flags = amr["son_flag"]
+            if include_forces:
+                gravity = snapshot["gravity"][label]
+                state.extend([hydro["uold_5"], *(gravity[f"f_{i}"] for i in range(1, 4))])
             if any(array.shape != (8*count,) for array in [flags, *state]):
                 raise ValueError(f"Invalid leaf arrays at level {lev}")
             for start in range(0, count, CHUNK):
@@ -55,6 +63,12 @@ def snapshot_gas_moments(path):
                 values = np.array([field[slab].reshape(-1, 8)[grid, child] for field in state])
                 if not np.isfinite(values).all() or np.any(values[0] <= 0):
                     raise ValueError("Invalid gas density or momentum")
+                if include_forces:
+                    rho = values[0]
+                    values[4] = (gamma-1)*(values[4]-.5*np.sum(values[1:4]**2, axis=0)/rho)
+                    if np.any(values[4] <= 0):
+                        raise ValueError("Nonpositive thermal pressure")
+                    values[5:] *= rho
                 np.add.at(coverage, index, 8**(last-lev))
                 for total, value in zip(totals, values, strict=True):
                     np.add.at(total, index, value*(8.**(-lev)))
@@ -62,8 +76,13 @@ def snapshot_gas_moments(path):
         raise ValueError("Incomplete leaf coverage on the parent mesh")
     np.testing.assert_allclose(totals[0].sum(), ob/om, rtol=3.e-6, atol=0)
     scale = units.box_kpc*M_PER_KPC/units.time_seconds/1000.
-    totals[1:] *= scale
-    return totals.reshape(4, N, N, N), dict(aexp=a, omega_m=om, omega_b=ob, h0=h0, box_mpc_h=box)
+    totals[1:4] *= scale
+    header = dict(aexp=a, omega_m=om, omega_b=ob, h0=h0, box_mpc_h=box)
+    if include_forces:
+        totals[4] *= scale**2
+        totals[5:] *= scale/units.time_seconds
+        header.update(physical_box_kpc=units.box_kpc, unit_source=units.source)
+    return totals.reshape(-1, N, N, N), header
 
 
 def snapshot_velocity(path):
