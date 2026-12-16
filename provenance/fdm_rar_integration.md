@@ -1276,6 +1276,24 @@ The run scheduled only the unreachable scale factor 1.1,
 with `tout=1.0d100` and both periodic counters at one billion.
 It wrote no snapshots or backups.
 
+[Grammar 1766164](results/fdm_amr_uniform_transfer_1766164/)
+tested the spatial distribution of the all-wave coarse FFT
+transfer. A patch-uniform amplitude factor preserves the
+instantaneous covered mass target and fine phases. Covered
+parent densities are then made consistent with their child
+densities without changing parent phase. The probe and the
+native history used the same binary and accepted intervals.
+The shared-state first drift gave the same net fine gain to
+3.12e-17 code mass units but a 4.37e-9 L1 difference in the
+assigned mass. The native-to-HJM final force discrepancy
+decreased from 2.57 to 1.54 per cent on the fine side and
+from 2.89 to 1.30 per cent in the fine interior. The
+differences are relative to the finest all-wave final force.
+This establishes sensitivity to the local transfer pattern
+and its feedback at fixed instantaneous mass budget. It does
+not establish the physical accuracy of a uniform transfer.
+Astra 6.3 reviewed the controlled design.
+
 ### Matched baryonic accelerations for FDM and QUMOND
 
 [rar_zoom_fdm_bends.py](tools/rar_zoom_fdm_bends.py) uses one FDM
