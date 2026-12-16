@@ -15,7 +15,7 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 revision=$1
 model=${2:-newton}
-[[ "$model" == newton || "$model" == qumond || "$model" == stellar || "$model" == adaptive ]]
+[[ "$model" == newton || "$model" == qumond || "$model" == stellar || "$model" == adaptive || "$model" == zoom-tracer ]]
 script=provenance/tools/rar_hilbert_restore.sbatch
 cmp "$0" <(git -C "$repo" show "$revision:$script")
 donor=$base/builds/paired_fft_1760792
@@ -36,13 +36,13 @@ mkdir continuous resume
 last_step=5
 interval=2
 ic_source=$fixture
-if [[ "$model" == stellar || "$model" == adaptive ]]; then
+if [[ "$model" == stellar || "$model" == adaptive || "$model" == zoom-tracer ]]; then
     last_step=9
     interval=4
     ic_source=$verified
     sed -e '/ nremap=0/a\ ordering="hilbert"' -e "s/^ nstepmax=8$/ nstepmax=$last_step/" \
         -e "s/^ foutput=1000000000$/ foutput=$interval/" "$verified/ranks_4/run/effective.nml" > continuous/effective.nml
-    if [[ "$model" == adaptive ]]; then
+    if [[ "$model" == adaptive || "$model" == zoom-tracer ]]; then
         sed -i -e 's/^ ic_refmap_fixed=.true.$/ ic_refmap_fixed=.false./' \
             -e '/^ ngridtot=15000$/a\ ngridmax_auto=.false.' \
             -e 's/^ m_refine=.*$/ m_refine=60.,7.02,8*1.d9\n interpol_var=0\n interpol_type=0/' continuous/effective.nml
@@ -58,16 +58,26 @@ else
     git -C "$repo" show "$revision:provenance/tools/qumond_g434_first_step.sbatch" \
         | sed -n '/^&STELLAR_ENRICHMENT_PARAMS$/,/^\/$/p' >> continuous/effective.nml
 fi
-for level in 3 4 5; do ln -s "$ic_source/ic$level" "ic$level"; done
+for level in 3 4 5; do
+    if [[ "$model" == zoom-tracer ]]; then
+        mkdir "ic$level"
+        for field in "$ic_source/ic$level"/ic_*; do
+            ln -s "$field" "ic$level/"
+        done
+    else
+        ln -s "$ic_source/ic$level" "ic$level"
+    fi
+done
 ln -s "$fixture/ssp" ssp
 sed -e '/ outformat='\''hdf5'\''/a\ informat="hdf5"' -e 's/ nrestart=0/ nrestart=1/' \
     -e "s/^ foutput=$interval$/ foutput=$((2*interval))/" continuous/effective.nml > resume/effective.nml
 printf '%s checkpoint verification with four CPU ranks. %s/{continuous,resume}/effective.nml. noutput=1 aout=1.1 tout=1e100 fbackup=1e9. Continuous snapshots at steps %s and %s. Resume writes only at step %s. Three dumps, <=64 MiB each, up to 256 MiB total with logs and build. Available bytes %s.\n' \
     "$model" "$out" "$interval" "$((2*interval))" "$((2*interval))" "$free" > storage.txt
 cat storage.txt
-git -C "$repo" archive "$revision" patch/lagRamses/{backup_hdf5,restore_hdf5,amr_step.jaehyun,qumond_composite_runtime,poisson_commons,init_part,init_time.kjhan,qumond_composite_particles}.f90 \
+git -C "$repo" archive "$revision" patch/lagRamses/{backup_hdf5,restore_hdf5,amr_step.jaehyun,qumond_composite_runtime,poisson_commons,flag_utils.kjhan,init_part,init_time.kjhan,qumond_composite_particles}.f90 \
     patch/lagRamses/{amr_index.h,bimond_rational.f90} patch/cuRamses/adaptive_loop.jaehyun.f90 \
-    tests/{check_qumond_cosmo_step,check_grafic_zoom_reader}.py | tar xf -
+    tests/{check_qumond_cosmo_step,check_grafic_zoom_reader}.py \
+    provenance/tools/{qumond_zoom_tracer,lcdm_g434_metal_layout}.py | tar xf -
 module purge
 module load intel/tbb/2022.3 intel/umf/1.0.2 intel/compiler-rt/2025.3.0 intel/compiler/2025.3.0 intel/mpi/2021.17
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
@@ -76,7 +86,10 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FA
 unset PYTHONPATH PYTHONOPTIMIZE
 while IFS= read -r flag; do unset "$flag"; done < <(compgen -e RAR_ || true)
 python=/home/kjhan/miniconda3/bin/python
-"$python" -B - "$donor" "$verified" <<'PY' > build.log 2>&1
+if [[ "$model" == zoom-tracer ]]; then
+    env -u LD_LIBRARY_PATH "$python" -B provenance/tools/qumond_zoom_tracer.py . 3 5
+fi
+"$python" -B - "$donor" "$verified" "$model" <<'PY' > build.log 2>&1
 import shlex
 import subprocess
 import sys
@@ -88,13 +101,17 @@ commands = [line for path in (donor / "make.log", verified / "build.log")
 replaced = ("poisson_commons.o", "qumond_composite_particles.o", "qumond_composite_runtime.o",
             "init_part.o", "init_time.kjhan.o", "amr_step.jaehyun.o",
             "adaptive_loop.jaehyun.o", "backup_hdf5.o", "restore_hdf5.o")
+if sys.argv[3] == "zoom-tracer":
+    replaced += ("flag_utils.kjhan.o",)
 for obj in replaced:
-    command = shlex.split(next(line for line in commands if line.endswith(f" -o {obj}")))
+    template = "poisson_commons.o" if obj == "flag_utils.kjhan.o" else obj
+    command = shlex.split(next(line for line in commands if line.endswith(f" -o {template}")))
+    command[-1] = obj
     if "-I../patch/lagRamses" in command:
         command[command.index("-I../patch/lagRamses")] = "-Ipatch/lagRamses"
     command[1:1] = [f"-I{verified}", f"-I{bin_dir}"]
     source = next(i for i, arg in enumerate(command) if arg.endswith(".f90"))
-    name = Path(command[source]).name
+    name = "flag_utils.kjhan.f90" if obj == "flag_utils.kjhan.o" else Path(command[source]).name
     source_patch = "cuRamses" if obj == "adaptive_loop.jaehyun.o" else "lagRamses"
     command[source] = f"patch/{source_patch}/{name}"
     subprocess.run(command, check=True)
@@ -109,7 +126,7 @@ if [[ "$model" != newton ]]; then
     export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
     export RAR_QUMOND_FFT_PRECOND=1 RAR_QUMOND_EVOLVE_DT=0.01
 fi
-if [[ "$model" == stellar || "$model" == adaptive ]]; then
+if [[ "$model" == stellar || "$model" == adaptive || "$model" == zoom-tracer ]]; then
     export RAR_QUMOND_STELLAR_PIC=1 RAR_QUMOND_STELLAR_SOURCES=1 RAR_NATIVE_PARTICLE_ROLE=baryon
     export RAR_QUMOND_SINK_SOURCES=1 RAR_QUMOND_FRESH_SINK=1 RAR_QUMOND_EVOLVE_DT=0.05
     export RAR_COOLING_FRW_INTEGRAL=1 PHASE0_STELLAR_ENRICHMENT=1 RAR_AGN_COMMIT_LEDGER=1
@@ -117,8 +134,11 @@ if [[ "$model" == stellar || "$model" == adaptive ]]; then
     export PHASE0_YIELD_TABLE="$out/ssp/phase0_yields.dat"
     export PHASE0_SNIA_RUNTIME_CONTRACT="$out/ssp/snia_effective_ssp_runtime.nml"
 fi
-if [[ "$model" == adaptive ]]; then
+if [[ "$model" == adaptive || "$model" == zoom-tracer ]]; then
     export RAR_QUMOND_COMPOSITE_REGRID=1
+fi
+if [[ "$model" == zoom-tracer ]]; then
+    export RAR_QUMOND_ZOOM_TRACER=1
 fi
 for mode in continuous resume; do
     (
@@ -173,7 +193,30 @@ with h5py.File("continuous/output_00001/data_00001.h5") as checkpoint, \
     if not errors or max(errors.values()) > 5e-8:
         raise ValueError(errors)
     output = dict(max_relative_hydro_difference=max(errors.values()), field_differences=errors)
-    if sys.argv[1] in ("stellar", "adaptive"):
+    if sys.argv[1] == "zoom-tracer":
+        checkpoints = (checkpoint, uninterrupted, resumed)
+        for hdf in checkpoints:
+            mode = int(np.asarray(hdf["header"].attrs["qumond_source_mode"]).item())
+            if not mode & 16:
+                raise ValueError("Missing checkpoint zoom-tracer source bit")
+        ratios = []
+        tracer_mass = 0.
+        for name, group in uninterrupted["hydro"].items():
+            level = int(name.removeprefix("level_"))
+            if level < 3:
+                continue
+            leaves = uninterrupted["amr"][name]["son_flag"][:] == 0
+            tracer = group["uold_18"][:][leaves]
+            ratios.extend(tracer / group["uold_1"][:][leaves])
+            tracer_mass += tracer.sum() * 8.**(-level)
+        low, high = min(ratios), max(ratios)
+        if not (0. < low < high < 1.) or tracer_mass <= 0.:
+            raise ValueError(f"Missing or invalid advected level tag: {low}, {high}")
+        if "ic_pvar_00013" not in Path("continuous/run.log").read_text():
+            raise ValueError("Missing initialization read receipt for the level tag")
+        output.update(tracer_mass=tracer_mass, tracer_fraction_range=[low, high],
+                      checkpoint_tracer_bit=16)
+    if sys.argv[1] in ("stellar", "adaptive", "zoom-tracer"):
         stars = checkpoint["particles"]["identity"][:] > 0
         nsink = int(np.asarray(checkpoint["sinks"].attrs["nsink"]).item())
         if not stars.any() or nsink < 1:

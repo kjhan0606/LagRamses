@@ -8,6 +8,9 @@ module poisson_commons
   logical :: qh_checked=.false.,qh_enabled=.false.,qh_publish=.false.,qh_evolve=.false.
   logical :: qh_mpi=.false.
   logical :: qh_stellar_sources=.false.,qh_sink_sources=.false.,qh_regrid=.false.
+  logical :: qh_zoom_tracer=.false.
+  integer, parameter :: qh_zoom_slot=18
+  real(dp), parameter :: qh_zoom_scale=128d0
   logical :: qh_fresh_sink=.false.,qh_seed_window=.false.
   logical :: qh_empty_pic=.false.,qh_stellar_pic=.false.
   logical :: qh_checkpoint_restored=.false.
@@ -136,7 +139,7 @@ contains
 
   integer function qumond_checkpoint_source_mode() result(mode)
     mode=merge(1,0,qh_stellar_sources)+merge(2,0,qh_sink_sources)+ &
-         merge(4,0,qh_fresh_sink)+merge(8,0,qh_regrid)
+         merge(4,0,qh_fresh_sink)+merge(8,0,qh_regrid)+merge(16,0,qh_zoom_tracer)
   end function qumond_checkpoint_source_mode
 
   subroutine qumond_prepare_empty_pic()
@@ -201,8 +204,10 @@ contains
 
   subroutine qumond_history_configure()
     use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+    use hydro_parameters, only: nvar,nhydro,nener,ichem
     character(len=8)::env
-    integer::status
+    integer::status,lev
+    logical::tracer_file
     if(qh_checked)return
     env=''
     call get_environment_variable('RAR_QUMOND_STAGE_HISTORY',env,status=status)
@@ -228,6 +233,25 @@ contains
     env=''
     call get_environment_variable('RAR_QUMOND_SINK_SOURCES',env,status=status)
     qh_sink_sources=status==0.and.trim(env)=='1'
+    qh_zoom_tracer=qumond_pic_switch('RAR_QUMOND_ZOOM_TRACER')
+    if(qh_zoom_tracer)then
+       if(.not.qh_regrid.or..not.qh_stellar_pic.or.filetype/='grafic'.or. &
+            nhydro/=5.or.nener/=0.or.nvar/=qh_zoom_slot.or.ichem+10>=qh_zoom_slot.or. &
+            use_sgs.or.aton.or.nlevelmax>=int(qh_zoom_scale))then
+          write(*,*) 'QUMOND zoom tracer requires native stellar regrid and reserved hydro slot 18'
+          call clean_stop
+       endif
+       if(nrestart==0)then
+          do lev=levelmin,nlevelmax
+             if(initfile(lev)==' ')exit
+             inquire(file=trim(initfile(lev))//'/ic_pvar_00013',exist=tracer_file)
+             if(.not.tracer_file)then
+                write(*,*) 'Missing QUMOND zoom tracer in ',trim(initfile(lev))
+                call clean_stop
+             endif
+          enddo
+       endif
+    endif
     if(qh_regrid.and.qh_stellar_pic)then
        if(.not.qh_stellar_sources.or.(sink.neqv.qh_sink_sources).or.ivar_refine/=0.or. &
             rar_adaptive_birth.or.rar_birth_level/=0.or.sink_refine.or. &

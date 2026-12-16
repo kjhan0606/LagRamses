@@ -972,8 +972,15 @@ subroutine poisson_refine(ind_cell,ok,ncell,ilevel)
               ok(i)=ok(i).or.(son(ind_cell(i))>0)
            end do
         else if((ivar_refine < 0.or.(qh_regrid.and.qh_stellar_pic)).and.m_refine_eff(ilevel)>0.0d0)then
-           ! Composite evolution skips rho_fine. Only initialization uses
-           ! the GRAFIC cpu_map2 flags. Subsequent decisions use gas mass.
+           ! Composite evolution skips rho_fine. The initial GRAFIC map
+           ! sets the starting mesh, and the advected level tag can retain
+           ! the high resolution material as the mesh moves with the gas.
+           if(qh_zoom_tracer)then
+              do i=1,ncell
+                 ok(i)=ok(i).or.(qh_zoom_scale*uold(ind_cell(i),qh_zoom_slot) > &
+                      (dble(ilevel)+0.5d0)*uold(ind_cell(i),1))
+              end do
+           endif
            ! Zoom-in: use density criterion (quasi-Lagrangian)
            d_scale=mass_sph/vol_loc
            if(use_fdm)then
