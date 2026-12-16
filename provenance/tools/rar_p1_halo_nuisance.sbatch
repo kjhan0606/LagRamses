@@ -29,7 +29,7 @@ SHA
 sha256sum job.sbatch revision.txt provenance/tools/*.py >> inputs.sha256
 sha256sum --strict --status -c inputs.sha256
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
-env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE /home/kjhan/miniconda3/bin/python -IB \
+env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE -u PYTHONPATH -u PYTHONHOME /home/kjhan/miniconda3/bin/python -sB \
     provenance/tools/rar_p1_halo_nuisance.py
 sha256sum --strict --status -c inputs.sha256
 sha256sum results.json inputs.sha256 > artifacts.sha256
