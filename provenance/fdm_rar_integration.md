@@ -900,13 +900,15 @@ with a different mapped field. The results motivate an explicit
 boundary flux and convergence check before production.
 
 The first tighter-CFL trial, 1765803, retained the same expansion
-cap at both levels and did not exercise a child-driven change.
-HJM forces CN in the wave branch, so 1765828 uses a single
-all-wave control with an explicit child drift. At the measured
-code value of hbar, the chosen wave CFL 0.0007 places the L7 cap
-below the expansion limit and leaves the L6 cap above it.
-This measures parent retiming, not the accuracy of the explicit
-drift or of a mixed interface.
+cap at both levels. HJM forces CN in the wave branch, so
+[1765828](results/fdm_amr_fine_cfl_1765828/) used an explicit
+all-wave control. The L7 cap shortened the first parent proposal
+from 0.0555623 to 0.0345840 in code time. All four parent proposals
+were shortened. FDM and gas used the accepted interval with zero
+mismatches at either level. The constant fine cap was expected,
+so the audit uses the changed parent proposal as the acceptance
+test in place of interval variation between steps. The result
+measures parent retiming with no AMR subcycling.
 
 ### Design for two fine steps per coarse step
 
