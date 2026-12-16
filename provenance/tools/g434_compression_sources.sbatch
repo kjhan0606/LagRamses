@@ -26,11 +26,11 @@ nroot=$base/runs/qumond_g434_sources_$control
 (
     cd "$prior"
     grep -Eq '^G434_LATE_COMMON_EPOCH_(PAIR|AND_JEANS)_VERIFIED$' COMPLETE
-    sha256sum --strict --status -c artifacts.sha256
+    sha256sum --strict --status -c artifacts.sha256 inputs.sha256
 )
 (
     cd "$nroot"
-    grep -Fxq G434_QUMOND_ADAPTIVE_CHECKPOINT_VERIFIED COMPLETE
+    grep -Fxq G434_NEWTON_GRAVITY_CONTROL_VERIFIED COMPLETE
     sha256sum --strict --status -c checkpoint.sha256 artifacts.sha256
 )
 lcdm=$(awk '$2~/lcdm_g434_qumond_epoch_.*\/artifacts.sha256$/ {sub(/\/artifacts.sha256$/,"",$2); print $2}' "$prior/inputs.sha256")
@@ -38,6 +38,8 @@ qinfo=$(awk '$2~/qumond_g434_sources_.*\/info_[0-9]+.txt$/ {print $2}' "$prior/i
 qid=$(basename "$qinfo" .txt | cut -d_ -f2)
 qsnap=$(dirname "$qinfo")/data_$qid.h5
 lsnap=$lcdm/zoom/output_00001/data_00001.h5
+(cd "$lcdm" && sha256sum --strict --status -c artifacts.sha256)
+(cd "$(dirname "$(dirname "$qinfo")")" && sha256sum --strict --status -c checkpoint.sha256)
 nsnap=$nroot/output_$output/data_$output.h5
 lmask=$base/initial_conditions/lcdm_g434_enclosing_z99_1746560/ics/level_008/ic_refmap
 qmask=$base/initial_conditions/qumond_g434_zoom_ic_1763070/zoom/ics/level_008/ic_refmap
