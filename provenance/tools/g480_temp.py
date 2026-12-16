@@ -56,6 +56,7 @@ def endpoints(src,n):
         raw,fix,heat,total = map(math.fsum,zip(*state))
         t2 = total*(2/3)*mh/(kb*step['gas']*unit_mass)
         main = float(report['main'][k][-1])
+        assert float(f'{total/unit_energy:.2e}')==main,(k,total/unit_energy,main)
         yield [k,a,1/a-1,len(cells),raw,fix,heat,total,total/unit_energy,main,
                total/unit_energy/main-1,t2,fix/total]
 
