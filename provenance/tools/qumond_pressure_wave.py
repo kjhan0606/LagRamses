@@ -21,13 +21,13 @@ MODELS = ("newton", "parallel", "transverse")
 GAIN = {"newton": 1., "parallel": 4/3, "transverse": 2.}
 
 
-def prepare(root, template):
+def prepare(root, template, levels, cadences):
     # Match k² c_s² / (4*pi*G*rho) at the initial epoch with the native
     # adiabatic GRAFIC temperature default and the supercomoving velocity unit.
     temperature_over_mu = 1.356e-2/A**2
     sound_speed = np.sqrt(GAMMA*1.380649e-23*temperature_over_mu/1.66053906660e-27)
     box = A*K*sound_speed/(1.e5*np.sqrt(STIFFNESS*1.5*OMEGA*A))
-    for level in LEVELS:
+    for level in levels:
         n = 2**level
         ic = root/f"ic{level}"
         ic.mkdir()
@@ -38,7 +38,8 @@ def prepare(root, template):
         for field, array in dict(deltab=contrast, velbx=zero, velby=zero, velbz=zero, tempb=temp).items():
             store(ic/f"ic_{field}", array, OMEGA, scale_factor=A, box_mpc_h=box)
         for model in MODELS:
-            for cadence, (steps, _) in STEPS.items():
+            for cadence in cadences:
+                steps, _ = STEPS[cadence]
                 case = root/f"{level}_{model}_{cadence}"
                 case.mkdir()
                 external = CASES.get(model, (0., 0., 0.))
@@ -101,7 +102,7 @@ def early_sound_speed_squared(case, n):
     return float(GAMMA*(GAMMA-1)*thermal.mean())
 
 
-def audit(case, level, model, cadence):
+def audit(case, level, model, cadence, reference):
     n = 2**level
     steps, timestep = STEPS[cadence]
     history = [leaf_mode(case, epoch, n) for epoch in range(steps+1)]
@@ -111,9 +112,11 @@ def audit(case, level, model, cadence):
     np.testing.assert_allclose([row["gain"] for row in history], GAIN[model], rtol=1.e-3, atol=0.)
     if any(abs(row["gain_imag"]) > 1.e-6 or (row["wave_over_external"] or 0.) > .01 for row in history):
         raise ValueError("Gravity leaves the linear external-field regime")
-    sound_sq = early_sound_speed_squared(case, n)
     gravity = np.array([row["gravity"] for row in history])
-    pressure = K*K*sound_sq
+    if reference is None:
+        pressure = K*K*early_sound_speed_squared(case, n)
+    else:
+        pressure = reference["pressure_to_newtonian"]*gravity[0]
     np.testing.assert_allclose(pressure/gravity[0], STIFFNESS, rtol=.005)
     expectation = solve_ivp(
         lambda t, y: [y[1], (GAIN[model]*np.interp(t,time,gravity)-pressure)*y[0]],
@@ -130,9 +133,15 @@ def audit(case, level, model, cadence):
                 history=history)
 
 
-def analyze(root, output):
-    rows = [audit(root/f"{level}_{model}_{cadence}", level, model, cadence)
-            for level in LEVELS for model in MODELS for cadence in STEPS]
+def analyze(root, output, levels, cadences, reference_path):
+    references = {} if reference_path is None else {
+        row["model"]: row for row in json.loads(reference_path.read_text())
+        if row["level"] == 5 and row["step"] == STEPS["fine"][1]
+    }
+    if reference_path and set(references) != set(MODELS):
+        raise ValueError("Expected the three matched finer-time pressure checks at level five")
+    rows = [audit(root/f"{level}_{model}_{cadence}", level, model, cadence, references.get(model))
+            for level in levels for model in MODELS for cadence in cadences]
     np.testing.assert_allclose([r["final_a"] for r in rows], rows[0]["final_a"], rtol=0., atol=1.e-12)
     with output.open("x") as stream:
         json.dump(rows, stream, indent=2, allow_nan=False)
@@ -145,8 +154,15 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path)
     parser.add_argument("--template", type=Path)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--high-resolution", action="store_true")
+    parser.add_argument("--pressure-reference", type=Path)
     args = parser.parse_args()
+    levels = (6,) if args.high_resolution else LEVELS
+    cadences = ("fine",) if args.high_resolution else tuple(STEPS)
     if args.action == "prepare":
-        prepare(args.root, args.template)
+        prepare(args.root, args.template, levels, cadences)
     else:
-        analyze(args.root, args.output or args.root/"pressure_wave.json")
+        if args.high_resolution != bool(args.pressure_reference):
+            parser.error("Use the measured lower-grid pressure reference only for the high-resolution replay")
+        analyze(args.root, args.output or args.root/"pressure_wave.json",
+                levels, cadences, args.pressure_reference)
