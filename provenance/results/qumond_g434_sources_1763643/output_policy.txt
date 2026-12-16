@@ -1,0 +1,1 @@
+Group 434 QUMOND resume with 16 CPU ranks. Effective namelist /gpfs/kjhan/RAR_QUMOND/runs/qumond_g434_sources_1763643/effective.nml. noutput=1, aout=1.1, tout=1e100 and fbackup=1e9. nstepmax=2, foutput=1000000000. Checkpoint mode writes one HDF5 at step 1, a=0.010002228. Other modes write zero dumps. No backups. File budget 268435456 bytes, available bytes 190134511206400.
