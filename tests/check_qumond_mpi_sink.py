@@ -70,9 +70,9 @@ def audit(root, ranks, steps, fresh):
         np.testing.assert_allclose(v1, half + 0.5 * dt * a1, atol=1e-14, rtol=0.)
         index += 2
         if step in regridded:
-            np.testing.assert_allclose(states[index, 3:10], np.r_[before[3], x1, v1], atol=1e-14, rtol=0.)
+            np.testing.assert_allclose(states[index][3:10], np.r_[before[3], x1, v1], atol=1e-14, rtol=0.)
             index += 1
-        np.testing.assert_allclose(states[index, 4:7], x1, atol=1e-14, rtol=0.)
+        np.testing.assert_allclose(states[index][4:7], x1, atol=1e-14, rtol=0.)
 
     before_birth = inventory(log, "before_creation", steps)
     after_birth = inventory(log, "after_creation", steps)
