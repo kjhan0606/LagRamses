@@ -1,0 +1,20 @@
+{
+  "image_shape": [
+    1457,
+    950
+  ],
+  "pixel_arcsec": 0.7499999999999931,
+  "p3_catalogue_offset_arcsec": 0.0004090454369423025,
+  "awes_p3_offset_arcsec": 3.171527756472429,
+  "p3_icrs_deg": [
+    233.36606391881878,
+    56.55961289555383
+  ],
+  "p3_axis_ratio": 0.7299853000000001,
+  "p3_angle_from_image_y_deg": 45.40145,
+  "image_edge_semimajor_arcsec": 254.15275825147714,
+  "p3_max_semimajor_arcsec": 210.0001,
+  "excluded_apertures_arcsec": [],
+  "sky_MJy_sr": -0.016816,
+  "large_scale_sky_MJy_sr": 0.002996
+}
