@@ -35,12 +35,12 @@ def average(coeff,wave,n,m,*,cutoff=7):
     return irfftn(out,s=(m,)*3,norm="forward",workers=1)
 
 
-def store(path,data,omega):
+def store(path,data,omega,*,scale_factor=.02):
     n = len(data)
     values = data.astype("<f4")
     if values.shape!=(n,n,n) or not np.isfinite(values).all():
         raise ValueError("Invalid output cube")
-    header = struct.pack("<3i9f",n,n,n,BOX/.6736/n,0,0,0,.02,omega,1-omega,67.36,.0493017)
+    header = struct.pack("<3i9f",n,n,n,BOX/.6736/n,0,0,0,scale_factor,omega,1-omega,67.36,.0493017)
     with path.open("xb") as dest:
         f = FortranFile(dest,"w",header_dtype="<u4")
         f.write_record(np.frombuffer(header,dtype="u1"))
