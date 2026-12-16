@@ -1870,6 +1870,93 @@
       "sha256": "2f3609be820ef30c5cb7d922a66419ab000a4714c7b1336572995522074bbf76"
     }
   },
+  "dust_chimes_openmp_strong_scaling": {
+    "status": "DUST_CHIMES_OMP_SCALING_PASS",
+    "grammar_job": 1763814,
+    "binary_source_commit": "16592aa2e6c38845507b555e98b8f390918b2176",
+    "binary_sha256": "22828eb8b2328891826b9a6e11ec1925a9eaae58d38ee3f85932c0b5ad0934b7",
+    "scope": "Six source-dark evolution steps on a fixed 16 cubed mesh with live dust and CPU CHIMES. Two runs per OpenMP count, forward and reverse order, at fixed MPI2, same node and rank CPU masks. Eight allocated cores per rank. No raw outputs.",
+    "efficiency_definition": "One-thread-per-rank wall time divided by measured wall time and by threads per rank. Stage timers sum the maximum rank wall time of each step.",
+    "scaling_by_threads_per_rank": {
+      "1": {
+        "mean_seconds": {
+          "evolution_s": 108.7060396187005,
+          "dust_stage_s": 46.2917,
+          "chimes_stage_s": 60.86579999999999
+        },
+        "speedup": {
+          "evolution_s": 1.0,
+          "dust_stage_s": 1.0,
+          "chimes_stage_s": 1.0
+        },
+        "efficiency": {
+          "evolution_s": 1.0,
+          "dust_stage_s": 1.0,
+          "chimes_stage_s": 1.0
+        }
+      },
+      "2": {
+        "mean_seconds": {
+          "evolution_s": 55.536966834683,
+          "dust_stage_s": 23.67375,
+          "chimes_stage_s": 30.66185
+        },
+        "speedup": {
+          "evolution_s": 1.9573636410912751,
+          "dust_stage_s": 1.9554020803632717,
+          "chimes_stage_s": 1.9850661326697505
+        },
+        "efficiency": {
+          "evolution_s": 0.9786818205456376,
+          "dust_stage_s": 0.9777010401816358,
+          "chimes_stage_s": 0.9925330663348753
+        }
+      },
+      "4": {
+        "mean_seconds": {
+          "evolution_s": 28.7717518643476,
+          "dust_stage_s": 11.881350000000001,
+          "chimes_stage_s": 15.804
+        },
+        "speedup": {
+          "evolution_s": 3.7782210875175504,
+          "dust_stage_s": 3.8961649980852338,
+          "chimes_stage_s": 3.851290812452543
+        },
+        "efficiency": {
+          "evolution_s": 0.9445552718793876,
+          "dust_stage_s": 0.9740412495213084,
+          "chimes_stage_s": 0.9628227031131358
+        }
+      },
+      "8": {
+        "mean_seconds": {
+          "evolution_s": 16.109978652093552,
+          "dust_stage_s": 6.1546,
+          "chimes_stage_s": 8.924800000000001
+        },
+        "speedup": {
+          "evolution_s": 6.747745727432962,
+          "dust_stage_s": 7.5214798687160815,
+          "chimes_stage_s": 6.819850304768733
+        },
+        "efficiency": {
+          "evolution_s": 0.8434682159291202,
+          "dust_stage_s": 0.9401849835895102,
+          "chimes_stage_s": 0.8524812880960916
+        }
+      }
+    },
+    "printed_material_energy_terms_match": true,
+    "result": {
+      "path": "/gpfs/kjhan/LRD_JWST/.dust-chimes-omp-scaling-47deqe0l/comparison.json",
+      "sha256": "855ccd97de12f448e6d9ff203cfda09a66dc864c52865420be844ee9b40bc161"
+    },
+    "batch": {
+      "path": "/gpfs/kjhan/LRD_JWST/.dust-chimes-omp-scaling-47deqe0l/verify.sbatch",
+      "sha256": "95bfbcb9180285ffb001c47610924a7427121890e1dc7186491c60aa74c52b81"
+    }
+  },
   "chimes_source_free_cvode_tolerance_comparison": {
     "status": "single_source_free_interval_comparison",
     "job": 1692115,
