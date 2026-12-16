@@ -22,6 +22,9 @@ subroutine create_sink
   !-------------------------------------------------------------------------------
   ! local constants
   integer::ilevel,ivar,info,icpu,igrid,npartbound,isink,nelvelmax_loc
+  integer::tree_mode,tree_min,tree_max,tree_status
+  logical::tree_append_experiment
+  character(len=32)::tree_env
   real(dp)::dx_min,vol_min,dx,dx_temp
   integer::nx_loc
   real(dp)::t_stage,t_kill_tree,t_rho_star,t_make_sink,t_kill_cloud
@@ -38,6 +41,37 @@ subroutine create_sink
   t_tree_rebuild=0d0
   t_hydro_sync=0d0
   t_final_bondi=0d0
+
+  ! Experimental native-GR ordering is opt-in and must agree on all ranks.
+  ! The QUMOND composite sink path never consults or changes this option.
+  tree_append_experiment=.false.
+  if(.not.use_mond.and..not.qh_sink_sources)then
+     tree_env=''
+     call get_environment_variable('RAR_SINK_TREE_APPEND_REBUILD',tree_env,status=tree_status)
+     tree_mode=0
+     if(tree_status==0.and.len_trim(tree_env)>0)then
+        if(trim(tree_env)=='1')then
+           tree_mode=1
+        else if(trim(tree_env)/='0')then
+           tree_mode=-1
+        endif
+     else if(tree_status<0)then
+        tree_mode=-1
+     endif
+#ifndef WITHOUTMPI
+     call MPI_ALLREDUCE(tree_mode,tree_min,1,MPI_INTEGER,MPI_MIN,MPI_COMM_WORLD,info)
+     call MPI_ALLREDUCE(tree_mode,tree_max,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
+#else
+     tree_min=tree_mode
+     tree_max=tree_mode
+#endif
+     if(tree_min<0.or.tree_min/=tree_max)then
+        if(myid==1)write(*,*) 'ERROR: inconsistent RAR_SINK_TREE_APPEND_REBUILD'
+        call clean_stop
+     endif
+     tree_append_experiment=tree_mode==1
+     if(tree_append_experiment.and.myid==1)write(*,*) 'RAR_SINK_TREE_APPEND_REBUILD_V1'
+  endif
 
   if(verbose)write(*,*)' Entering create_sink'
   ! Remove particles to finer levels
@@ -104,10 +138,17 @@ subroutine create_sink
   t_stage=omp_get_wtime()
   do ilevel=1,nlevelmax
      call make_tree_fine(ilevel)
-     ! Receive migrated parents before descending their particles. Receiving
-     ! after kill_tree_fine stranded incoming clouds on coarse MPI levels.
-     call virtual_tree_fine(ilevel)
-     call kill_tree_fine(ilevel)
+     if(tree_append_experiment.and.ilevel<levelmin)then
+        ! Descend locally owned particles before exchange, then descend any
+        ! received parent particles without clearing existing child lists.
+        call kill_tree_fine(ilevel)
+        call virtual_tree_fine(ilevel)
+        call kill_tree_fine_append(ilevel)
+     else
+        ! Preserve the established path, including QUMOND sink clouds.
+        call virtual_tree_fine(ilevel)
+        call kill_tree_fine(ilevel)
+     endif
   end do
   t_tree_rebuild=t_tree_rebuild+omp_get_wtime()-t_stage
   call rar_sink_cloud_census('after_rebuild')

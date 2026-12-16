@@ -460,11 +460,17 @@ end subroutine check_tree
 !################################################################
 !################################################################
 !################################################################
-subroutine kill_tree_fine(ilevel)
+module particle_tree_descend_mod
+  implicit none
+  private
+  public :: kill_tree_fine_impl
+contains
+subroutine kill_tree_fine_impl(ilevel,reset_children)
   use pm_commons
   use amr_commons
   implicit none
-  integer::ilevel
+  integer,intent(in)::ilevel
+  logical,intent(in)::reset_children
   !------------------------------------------------------------------------
   ! This routine sorts particle between ilevel grids and their
   ! ilevel+1 children grids. Particles are disconnected from their parent
@@ -494,7 +500,10 @@ subroutine kill_tree_fine(ilevel)
   if(numbtot(1,ilevel+1)==0)return
   if(verbose)write(*,111)ilevel
 
-  ! Reset all linked lists at level ilevel+1
+  ! Standard calls rebuild the next level from scratch. The optional second
+  ! descent after MPI migration must append to children already populated by
+  ! the first descent, so it must not clear those lists.
+  if(reset_children)then
 !$omp parallel do private(i)
   do i=1,active(ilevel+1)%ngrid
      headp(active(ilevel+1)%igrid(i))=0
@@ -509,6 +518,7 @@ subroutine kill_tree_fine(ilevel)
         numbp(reception(icpu,ilevel+1)%igrid(i))=0
      end do
   end do
+  endif
 
 #ifdef _OPENMP
   !$omp parallel
@@ -622,7 +632,22 @@ subroutine kill_tree_fine(ilevel)
 
 111 format('   Entering kill_tree_fine for level ',I2)
 
+end subroutine kill_tree_fine_impl
+end module particle_tree_descend_mod
+!################################################################
+subroutine kill_tree_fine(ilevel)
+  use particle_tree_descend_mod, only: kill_tree_fine_impl
+  implicit none
+  integer,intent(in)::ilevel
+  call kill_tree_fine_impl(ilevel,.true.)
 end subroutine kill_tree_fine
+!################################################################
+subroutine kill_tree_fine_append(ilevel)
+  use particle_tree_descend_mod, only: kill_tree_fine_impl
+  implicit none
+  integer,intent(in)::ilevel
+  call kill_tree_fine_impl(ilevel,.false.)
+end subroutine kill_tree_fine_append
 !################################################################
 !################################################################
 !################################################################
