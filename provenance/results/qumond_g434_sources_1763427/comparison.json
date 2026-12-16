@@ -1,0 +1,36 @@
+{
+  "matched": {
+    "leaves": 72006460,
+    "initial_scale_factor": 0.01,
+    "final_scale_factor": 0.01000222816632185,
+    "completed_steps": 1,
+    "stars": 0,
+    "sinks": 0,
+    "gas_mass": 1.00000002426077,
+    "iterations": [
+      [
+        150,
+        161
+      ],
+      [
+        73,
+        84
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "rms_force": [
+      6.425258321413809e-07,
+      6.428820707161981e-07,
+      6.428820707161981e-07
+    ]
+  },
+  "largest_absolute_difference_in_relative_residuals": 1.4914721248775792e-15,
+  "srun_elapsed_seconds": {
+    "1763310.0": 2152,
+    "1763427.0": 2407
+  },
+  "two_to_one_node_elapsed_ratio": 1.1184944237918215
+}
