@@ -1,0 +1,1 @@
+Observed cube read-only. Retain spectra and summary; no synthetic datacubes or snapshots.
