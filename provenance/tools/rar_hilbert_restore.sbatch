@@ -16,9 +16,11 @@ base=/gpfs/kjhan/RAR_QUMOND
 revision=$1
 script=provenance/tools/rar_hilbert_restore.sbatch
 cmp "$0" <(git -C "$repo" show "$revision:$script")
-donor=$base/builds/g480_mg_1761030
+donor=$base/builds/paired_fft_1760792
+verified=$base/runs/qumond_mpi_stellar_1763434
 fixture=$base/runs/qumond_cosmo_stellar_1751171
-(cd "$donor"; grep -Fxq G480_MG_BUILD_ONLY COMPLETE; sha256sum --status -c artifacts.sha256)
+(cd "$donor"; grep -Fxq FFT_BUILD_VERIFIED COMPLETE; sha256sum --status -c inputs.sha256)
+(cd "$verified"; grep -Fxq RAR_QUMOND_MPI_SINK_VERIFIED COMPLETE; sha256sum --status -c artifacts.sha256 parents.sha256 inherited_objects.sha256)
 (cd "$fixture"; grep -Fxq COSMO_STELLAR_TRANSACTIONS_VERIFIED COMPLETE; sha256sum --status -c inputs.sha256)
 free=$(df -B1 --output=avail "$base" | tail -1)
 test "$free" -gt 268435456
@@ -50,12 +52,12 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FA
 unset PYTHONPATH PYTHONOPTIMIZE
 while IFS= read -r flag; do unset "$flag"; done < <(compgen -e RAR_ || true)
 python=/home/kjhan/miniconda3/bin/python
-"$python" -B - "$donor" <<'PY' > build.log 2>&1
+"$python" -B - "$donor" "$verified" <<'PY' > build.log 2>&1
 import shlex
 import subprocess
 import sys
 from pathlib import Path
-donor = Path(sys.argv[1])
+donor, verified = map(Path, sys.argv[1:])
 bin_dir = donor / "source/bin"
 commands = [line for line in (donor / "make.log").read_text().splitlines() if line.startswith("mpiifx ")]
 replaced = ("backup_hdf5.o", "restore_hdf5.o")
@@ -66,8 +68,11 @@ for obj in replaced:
     source = next(i for i, arg in enumerate(command) if arg.endswith(".f90"))
     command[source] = command[source][3:]
     subprocess.run(command, check=True)
-link = shlex.split(next(line for line in commands if " -o ramses_final3d " in line))
-link = [str(bin_dir / arg) if arg.endswith(".o") and arg not in replaced else arg for arg in link]
+link = shlex.split(next(line for line in (verified / "build.log").read_text().splitlines()
+                        if line.startswith("mpiifx ") and " -o ramses_final3d " in line))
+for i, arg in enumerate(link):
+    if arg.endswith(".o"):
+        link[i] = Path(arg).name if Path(arg).name in replaced else str(verified / arg)
 subprocess.run(link, check=True)
 PY
 for mode in continuous resume; do
