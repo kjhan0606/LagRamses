@@ -1,0 +1,13 @@
+# NGC 4414 force prescription controls
+
+Grammar 1762346 at 23b8944b uses only the [HALOGAS and S4G inputs](../hgmatch_1762246/README.md) and archived force arrays. This research made use of data from WSRT HALOGAS-DR1. No velocity data used.
+
+The [control](../../tools/hgz.py) processes the same pixel footprints, deprojection, cloud-in-cell mass assignment, unwrapped FFT force grid and bilinear ray interpolation as the [finite-height model](../hgz_1762299/README.md). Substitute a Plummer force with a common softening ε of 8 or 16 arcsec for both components. In this control only, height in cases.csv, summary.csv and the force keys denotes ε. The [paired comparison](../../tools/hgswap.py) crosses both ε choices with both stellar heights H of 4 and 8 arcsec. Gas height is H/2. The two length conventions have different physical meanings. No equality of effective smoothing is assumed.
+
+Each row in [swap.csv](swap.csv) counts 32 correlated configurations (16 geometries and coordinate conventions at each of two grid spacings). Original uses the [1 arcsec](../hgcore_1762281/README.md) and [0.5 arcsec](../hgfine_1762282/README.md) nearest-site direct Plummer fields. Soft uses the new Plummer control. Gas and star switch just that contribution to its exponential-layer result. Layer switches both. The hybrid columns diagnose sensitivity to force contributions. For a stellar aperture they also mix tracer treatments and do not define a self-consistent galaxy. Only the isolated comparison has no subtraction of a reference vector.
+
+Each pass requires a common stellar M/L in [0.5,0.7] over 77 opposing pairs at 0.05 dex. Flips count changes between original and soft. At M/L 0.6, max_processing is the largest absolute change in maximum log mismatch between original and soft. Min_kernel and max_kernel bracket the signed layer minus soft difference of that statistic. See [paired values](pairs.csv).
+
+For the isolated field each of the four combinations of ε and H gives 32/32 passes with either Plummer processing, 32/32 after switching gas alone and 0/32 after switching stars alone or both. At M/L 0.6 the processing difference is at most 0.000616 dex while the full kernel change raises the maximum mismatch by 0.02237–0.06481 dex. In this test replacing the stellar contribution suffices to reverse the result. This does not determine the real stellar scale height. The 32 arcsec aperture at ε=8 also shows two classification changes from processing alone, and the point reference remains numerically sensitive. No gravity law has been compared to observed velocities.
+
+Verify with `sha256sum -c artifacts.sha256`.
