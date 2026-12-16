@@ -26,7 +26,12 @@ case "$continuation" in
     standard|profile) timestep=0.01; steps=1 ;;
     matched_full) timestep=0.085; steps=1 ;;
     matched_half) timestep=0.0425; steps=2 ;;
-    adaptive_segment|adaptive_resume) timestep=0.085; steps=4 ;;
+    adaptive_segment) timestep=0.085; steps=4 ;;
+    adaptive_resume)
+        timestep=0.085
+        steps=${10:-4}
+        [[ "$steps" =~ ^[1-9][0-9]{0,3}$ ]]
+        ;;
     *) exit 2 ;;
 esac
 case "$continuation" in
