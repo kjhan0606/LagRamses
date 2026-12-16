@@ -959,6 +959,27 @@
         "path": "/gpfs/kjhan/LRD_JWST/.m5-compact-hdf5-fixed-rank.tLMGP2xz/slurm-1762357.out",
         "sha256": "6601397e8d9791e4953663ea259c890103c08141b9baf892fde92f6a604915e7"
       }
+    },
+    "mpi2_to_mpi1_full_continuation": {
+      "job": 1762307,
+      "coarse_step_begin": 5,
+      "coarse_step_end": 8,
+      "material_ledger_intervals": 9,
+      "maximum_relative_difference_vs_mpi2": {
+        "source": 0.0,
+        "absorption": 3.062545556139013e-11,
+        "gas_heat": 1.3355694404044918e-10,
+        "dust_heat": 8.245971764640105e-12
+      },
+      "scope": "Completed the standalone changed-rank continuation from the same new-format checkpoint after the grouped job reached its time limit.",
+      "report": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-compact-hdf5.Wbqi6J1O/recovery.jFtpxHu9/result.json",
+        "sha256": "909f05600eca934b813f9bddc9c9fcd83dc1d7c9776b9d83214033b08da982c2"
+      },
+      "run_log": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-compact-hdf5.Wbqi6J1O/recovery.jFtpxHu9/variable_restart/run.log",
+        "sha256": "8febd14ffd195fdbcc401c987908f5a0c88b9107e97500e47581a896098b09a6"
+      }
     }
   },
   "not_new_requirements": [
