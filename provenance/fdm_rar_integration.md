@@ -779,6 +779,18 @@ The run disables periodic outputs and backups, and budgets 2.1 GiB
 for eight snapshots with a 3 GiB cap. The launch record shows
 188,638,000,316,416 bytes available before initialization.
 
+Grammar analysis job 1765712 depends on successful completion of
+1765652. It reads the same eight completed snapshots and adds no
+simulation outputs. It measures the gas and FDM wave contributions
+using the same linear discrete Poisson operator and the same physical
+Fourier modes, each with its own initial even response subtracted.
+Their complex vectors must sum to the total generated force.
+The report includes the gas and wave norms and their signed cross
+term, since the squared norms alone cannot distinguish reinforcement
+from cancellation. Its 64-to-128 grid differences use the respective
+128-cubed component norms. Both results describe the controlled
+periodic fixture, with gas and wave mutually coupled during evolution.
+
 ### Matched baryonic accelerations for FDM and QUMOND
 
 [rar_zoom_fdm_bends.py](tools/rar_zoom_fdm_bends.py) uses one FDM
