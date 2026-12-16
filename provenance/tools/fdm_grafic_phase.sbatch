@@ -27,13 +27,14 @@ times='1.0d100'
 purpose='initial FDM phase'
 case "${2:-}" in
     "") ;;
-    --signed|--signed-force|--direct-count|--direct-synchronous|--direct-count-force|--direct-synchronous-force)
+    --signed|--signed-force|--direct-count|--direct-synchronous|--direct-count-force|--direct-synchronous-force|--direct-synchronous-refresh)
         signed=1
-        if [[ $2 == *-force ]]; then
+        if [[ $2 == *-force || $2 == *-refresh ]]; then
             expected_args=7
             if [[ $2 == --direct-count-force ]]; then expected_args=8; fi
             [[ $# == "$expected_args" && $6 =~ ^[1-9][0-9]*$ && $7 =~ ^[0-9a-f]{64}$ ]]
             steps=1
+            if [[ $2 == *-refresh ]]; then steps=2; fi
             period=1
             times='1.0d100,1.0d100'
             force_args=(--signed)
@@ -55,7 +56,8 @@ case "${2:-}" in
         purpose="signed lagCAMB gas and FDM modes at initialization"
         if [[ $2 == --direct-* ]]; then
             density=${2#--direct-}
-            density_args=(--direct-density "${density%-force}")
+            density=${density%-force}
+            density_args=(--direct-density "${density%-refresh}")
             purpose="direct lagCAMB ${2#--direct-} density and Newtonian velocities at initialization"
         fi
         ;;
@@ -74,7 +76,7 @@ case "${2:-}" in
             purpose='initial FDM phase and two force and wave updates with separate stale source controls'
         fi
         ;;
-    *) echo "Expected optional --direct-count-force or --direct-synchronous-force with signed-force arguments (append SYNC_FORCE_JOB for count), --direct-count or --direct-synchronous TRANSFER_JOB REDSHIFT CAMB_REVISION, --signed-force TRANSFER_JOB REDSHIFT CAMB_REVISION BUILD_JOB SHA256, --signed TRANSFER_JOB REDSHIFT CAMB_REVISION, --coherent, --mixed, --force, --rebuild-force or --refresh BUILD_JOB SHA256" >&2; exit 2 ;;
+    *) echo "Expected optional --direct-count-force, --direct-synchronous-force or --direct-synchronous-refresh with signed-force arguments (append SYNC_FORCE_JOB for count), --direct-count or --direct-synchronous TRANSFER_JOB REDSHIFT CAMB_REVISION, --signed-force TRANSFER_JOB REDSHIFT CAMB_REVISION BUILD_JOB SHA256, --signed TRANSFER_JOB REDSHIFT CAMB_REVISION, --coherent, --mixed, --force, --rebuild-force or --refresh BUILD_JOB SHA256" >&2; exit 2 ;;
 esac
 build=$base/runs/qumond_cosmo_step_1607453
 binary=$build/source/bin/ramses_final3d
@@ -83,7 +85,7 @@ binary_digest=a549046e103e215b1c9da60318d4a3da1e49d3a34f6e74acf63feba967a3efbf
 test "$(git -C "$repo" rev-parse --verify "$revision^{commit}")" = "$revision"
 cmp "$0" <(git -C "$repo" show "$revision:provenance/tools/fdm_grafic_phase.sbatch")
 rebuild=0
-if [[ ( $signed == 1 && $steps == 1 ) || "${2:-}" == --rebuild-force || "${2:-}" == --refresh ]]; then
+if [[ ( $signed == 1 && $steps -gt 0 ) || "${2:-}" == --rebuild-force || "${2:-}" == --refresh ]]; then
     rebuild=1
     binary_revision=$revision
 else
@@ -125,7 +127,7 @@ if (( signed )); then
         tests/prepare_fdm_signed.py "$root" "signed_z$redshift.npz" --redshift "$redshift" --oblique --continuity reader_modes.json "${density_args[@]}")
     if (( steps )); then
         schedule="$schedule,1.1"
-        purpose="lagCAMB ${density_args[1]:-interpolated} first force and wave step"
+        purpose="lagCAMB ${density_args[1]:-interpolated} force and wave replay over $steps interval(s)"
     fi
     template=signed.nml
     printf '%s\n' "$transfer" > transfer_path.txt
@@ -230,7 +232,9 @@ fi
 env -u LD_LIBRARY_PATH "$python" -B tests/check_fdm_grafic_phase.py "$root" 1e-22 --mode 1 0 0 --mode 0 0 8 --velocity-bands "${fixture[@]}" > summary.json
 if (( steps == 2 )); then
     grep -Eq "split_order= *2" run.log
-    env -u LD_LIBRARY_PATH "$python" -B tests/check_fdm_refresh.py "$root" > refresh.json
+    refresh_args=()
+    if (( signed )); then refresh_args=(--signed); fi
+    env -u LD_LIBRARY_PATH "$python" -B tests/check_fdm_refresh.py "$root" "${refresh_args[@]}" > refresh.json
     results+=(refresh.json executable_revision.txt executable_origin.txt)
 elif (( steps == 1 )); then
     env -u LD_LIBRARY_PATH "$python" -B tests/check_fdm_wave_step.py "$root" > wave_step.json
@@ -246,6 +250,11 @@ sha256sum "${results[@]}" > results.sha256
 if (( steps == 1 )); then grep -Fq '"clock": "elapsed_interval"' wave_step.json; fi
 if (( ${#fixture[@]} )); then
     grep -Fq '"initial_density"' summary.json
+fi
+if [[ ${2:-} == --direct-synchronous-refresh ]]; then
+    grep -Fq '"density_convention": "direct_synchronous"' refresh.json
+    printf '%s\n' FDM_DIRECT_SYNCHRONOUS_TWO_INTERVAL_REPLAY_VERIFIED > COMPLETE
+    exit 0
 fi
 if (( ${#density_args[@]} )); then
     stage=PHASE

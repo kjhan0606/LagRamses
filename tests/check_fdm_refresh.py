@@ -1,7 +1,7 @@
 """Joint two-interval check for uniform FDM with no collisionless particles."""
+import argparse
 import json
 from pathlib import Path
-import sys
 
 import h5py
 import numpy as np
@@ -46,7 +46,7 @@ def split_response(initial, gas, measured, source_initial, source_next, dt, hbar
                 total_relative_l2=float(np.linalg.norm(observed)))
 
 
-def refresh(root):
+def refresh(root, *, signed=False):
     lines = (root/"run.log").read_text().splitlines()
     with h5py.File(root/"output_00001/data_00001.h5") as initial:
         level = int(np.asarray(initial["header"].attrs["levelmin"]).item())
@@ -65,7 +65,9 @@ def refresh(root):
                               wave[0]["elapsed"],hbar,norm)
 
     for start, row in enumerate(rows):
-        current = check_force(root,start,wave_response=response if start else None)
+        current = check_force(root, start, signed=signed and start == 0,
+                              fit_components=not signed,
+                              wave_response=response if start else None)
         if start:
             np.testing.assert_allclose(current["wave_response"]["total_relative_l2"],
                                        current["wave_update"]["force_shift_relative_l2"],
@@ -87,7 +89,11 @@ def refresh(root):
 
 
 if __name__=="__main__":
-    result = refresh(Path(sys.argv[1]))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", type=Path)
+    parser.add_argument("--signed", action="store_true")
+    args = parser.parse_args()
+    result = refresh(args.root, signed=args.signed)
     print(json.dumps(result, indent=2, allow_nan=False))
-    if not result["both_source_updates_resolved"]:
+    if not args.signed and not result["both_source_updates_resolved"]:
         raise SystemExit("Source refresh inconclusive at the force tolerance")

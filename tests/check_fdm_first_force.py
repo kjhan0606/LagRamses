@@ -169,7 +169,7 @@ def compare_runs(sync, count, current):
     return paired_shift(prior["signed_modes"],current["signed_modes"])
 
 
-def check_force(run, start=0, *, signed=False, wave_response=None):
+def check_force(run, start=0, *, signed=False, fit_components=True, wave_response=None):
     first, second = [run / f"output_{i:05d}/data_{i:05d}.h5" for i in (start+1, start+2)]
     epochs = []
     for step, path in enumerate((first, second), start):
@@ -202,7 +202,7 @@ def check_force(run, start=0, *, signed=False, wave_response=None):
         # Physical transfer modes can be nearly proportional. Check their sum without fitting two weights.
         report["signed_modes"] = signed_projection(saved[1:], json.loads((run/"signed_modes.json").read_text()), a,
                                                    components=forces)
-    else:
+    elif fit_components:
         if np.linalg.cond(design) > 10:
             raise ValueError("The two forces cannot be separated reliably")
         weights = np.linalg.lstsq(design, saved[1:].ravel(), rcond=None)[0]
@@ -214,7 +214,7 @@ def check_force(run, start=0, *, signed=False, wave_response=None):
         report[name + "_relative_l2"] = float(np.linalg.norm(measured - expected)
                                               / np.linalg.norm(expected))
     if (not np.isfinite([report["force_relative_l2"], report["potential_relative_l2"]]).all()
-            or (not signed and (not np.isfinite(weights).all() or max(abs(weights - 1)) > 1e-7))
+            or (not signed and fit_components and (not np.isfinite(weights).all() or max(abs(weights - 1)) > 1e-7))
             or max(report["force_relative_l2"], report["potential_relative_l2"]) > 1e-7):
         raise ValueError(f"Stored gravity solve disagrees with pre-drift mass: {report}")
     if start:
