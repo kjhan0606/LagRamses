@@ -1,0 +1,1099 @@
+{
+  "snapshot": {
+    "scale_factor": 0.01046884562391525,
+    "physical_box_kpc": 387.8259726134475,
+    "unit_source": "/gpfs/kjhan/RAR_QUMOND/runs/qumond_g434_sources_1764616/output_00003/info_00003.txt",
+    "total_leaves": [
+      17103910,
+      54902550
+    ],
+    "regions": {
+      "unmarked": {
+        "8": {
+          "cell_width_pc": 1514.9452055212791,
+          "leaves": 16751328,
+          "below_four_jeans_cells": 16751328,
+          "above_one_h_per_cm3": 0,
+          "minimum_jeans_cells": 0.317116293886244,
+          "densest_leaf": {
+            "level": 8,
+            "center_box_fraction": [
+              0.978515625,
+              0.998046875,
+              0.970703125
+            ],
+            "hydrogen_per_cm3": 0.1678555953484586,
+            "density_to_mean_baryons": 1.0005615016052292,
+            "newtonian_gas_jeans_cells": 0.317116293886244
+          }
+        },
+        "9": {
+          "cell_width_pc": 757.4726027606396,
+          "leaves": 62047,
+          "below_four_jeans_cells": 62047,
+          "above_one_h_per_cm3": 0,
+          "minimum_jeans_cells": 0.6344925503916826,
+          "densest_leaf": {
+            "level": 9,
+            "center_box_fraction": [
+              0.5458984375,
+              0.4326171875,
+              0.5126953125
+            ],
+            "hydrogen_per_cm3": 0.1676961190662696,
+            "density_to_mean_baryons": 0.9996108879063162,
+            "newtonian_gas_jeans_cells": 0.6344925940051724
+          }
+        },
+        "10": {
+          "cell_width_pc": 378.7363013803198,
+          "leaves": 179103,
+          "below_four_jeans_cells": 179103,
+          "above_one_h_per_cm3": 0,
+          "minimum_jeans_cells": 1.2689870439128985,
+          "densest_leaf": {
+            "level": 10,
+            "center_box_fraction": [
+              0.54345703125,
+              0.43212890625,
+              0.50537109375
+            ],
+            "hydrogen_per_cm3": 0.16769562027384294,
+            "density_to_mean_baryons": 0.9996079146810367,
+            "newtonian_gas_jeans_cells": 1.2689870576009963
+          }
+        },
+        "11": {
+          "cell_width_pc": 189.3681506901599,
+          "leaves": 111432,
+          "below_four_jeans_cells": 111432,
+          "above_one_h_per_cm3": 0,
+          "minimum_jeans_cells": 2.537976585957956,
+          "densest_leaf": {
+            "level": 11,
+            "center_box_fraction": [
+              0.547119140625,
+              0.456787109375,
+              0.515869140625
+            ],
+            "hydrogen_per_cm3": 0.1676951761107012,
+            "density_to_mean_baryons": 0.9996052670925595,
+            "newtonian_gas_jeans_cells": 2.537977037956215
+          }
+        }
+      },
+      "initial_zoom_mask": {
+        "10": {
+          "cell_width_pc": 378.7363013803198,
+          "leaves": 35709,
+          "below_four_jeans_cells": 35709,
+          "above_one_h_per_cm3": 0,
+          "minimum_jeans_cells": 1.268987052533528,
+          "densest_leaf": {
+            "level": 10,
+            "center_box_fraction": [
+              0.54541015625,
+              0.43115234375,
+              0.50146484375
+            ],
+            "hydrogen_per_cm3": 0.16769563371413973,
+            "density_to_mean_baryons": 0.9996079947965878,
+            "newtonian_gas_jeans_cells": 1.268987052533528
+          }
+        },
+        "11": {
+          "cell_width_pc": 189.3681506901599,
+          "leaves": 680417,
+          "below_four_jeans_cells": 680417,
+          "above_one_h_per_cm3": 0,
+          "minimum_jeans_cells": 2.537975711351435,
+          "densest_leaf": {
+            "level": 11,
+            "center_box_fraction": [
+              0.542724609375,
+              0.435302734375,
+              0.505615234375
+            ],
+            "hydrogen_per_cm3": 0.16769539027663502,
+            "density_to_mean_baryons": 0.9996065437028977,
+            "newtonian_gas_jeans_cells": 2.537975711351435
+          }
+        },
+        "12": {
+          "cell_width_pc": 94.68407534507995,
+          "leaves": 54186424,
+          "below_four_jeans_cells": 0,
+          "above_one_h_per_cm3": 0,
+          "minimum_jeans_cells": 5.0759614683028005,
+          "densest_leaf": {
+            "level": 12,
+            "center_box_fraction": [
+              0.5413818359375,
+              0.4381103515625,
+              0.5089111328125
+            ],
+            "hydrogen_per_cm3": 0.1676935705430699,
+            "density_to_mean_baryons": 0.999595696549756,
+            "newtonian_gas_jeans_cells": 5.075961604591928
+          }
+        }
+      }
+    }
+  },
+  "region_fractions": {
+    "unmarked": {
+      "baryon_mass_in_code_units": 0.9990994280919472,
+      "box_volume_fraction": 0.9990990161895752,
+      "jeans": {
+        "4": {
+          "mass_fraction": 1.0,
+          "volume_fraction": 1.0
+        },
+        "8": {
+          "mass_fraction": 1.0,
+          "volume_fraction": 1.0
+        },
+        "16": {
+          "mass_fraction": 1.0,
+          "volume_fraction": 1.0
+        }
+      },
+      "hydrogen_above_cm3": {
+        "0.1": {
+          "mass_fraction": 1.0,
+          "volume_fraction": 1.0
+        },
+        "1.0": {
+          "mass_fraction": 0.0,
+          "volume_fraction": 0.0
+        }
+      }
+    },
+    "initial_zoom_mask": {
+      "baryon_mass_in_code_units": 0.0009005961688449692,
+      "box_volume_fraction": 0.0009009838104248047,
+      "jeans": {
+        "4": {
+          "mass_fraction": 0.1248282132301578,
+          "volume_fraction": 0.12482750582991532
+        },
+        "8": {
+          "mass_fraction": 1.0,
+          "volume_fraction": 1.0
+        },
+        "16": {
+          "mass_fraction": 1.0,
+          "volume_fraction": 1.0
+        }
+      },
+      "hydrogen_above_cm3": {
+        "0.1": {
+          "mass_fraction": 1.0,
+          "volume_fraction": 1.0
+        },
+        "1.0": {
+          "mass_fraction": 0.0,
+          "volume_fraction": 0.0
+        }
+      }
+    }
+  },
+  "rank_projection": {
+    "unmarked_4": [
+      {
+        "rank_one_based": 1,
+        "checkpoint_owned_octs": 149796,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149796,
+        "owned_octs_after_two": 149796
+      },
+      {
+        "rank_one_based": 2,
+        "checkpoint_owned_octs": 1042163,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 1042163,
+        "owned_octs_after_two": 1042163
+      },
+      {
+        "rank_one_based": 3,
+        "checkpoint_owned_octs": 149796,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149796,
+        "owned_octs_after_two": 149796
+      },
+      {
+        "rank_one_based": 4,
+        "checkpoint_owned_octs": 860005,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 860005,
+        "owned_octs_after_two": 860005
+      },
+      {
+        "rank_one_based": 5,
+        "checkpoint_owned_octs": 1442170,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 1442170,
+        "owned_octs_after_two": 1442170
+      },
+      {
+        "rank_one_based": 6,
+        "checkpoint_owned_octs": 149797,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149797,
+        "owned_octs_after_two": 149797
+      },
+      {
+        "rank_one_based": 7,
+        "checkpoint_owned_octs": 149796,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149796,
+        "owned_octs_after_two": 149796
+      },
+      {
+        "rank_one_based": 8,
+        "checkpoint_owned_octs": 1022769,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 1022769,
+        "owned_octs_after_two": 1022769
+      },
+      {
+        "rank_one_based": 9,
+        "checkpoint_owned_octs": 849265,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 849265,
+        "owned_octs_after_two": 849265
+      },
+      {
+        "rank_one_based": 10,
+        "checkpoint_owned_octs": 149797,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149797,
+        "owned_octs_after_two": 149797
+      },
+      {
+        "rank_one_based": 11,
+        "checkpoint_owned_octs": 149797,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149797,
+        "owned_octs_after_two": 149797
+      },
+      {
+        "rank_one_based": 12,
+        "checkpoint_owned_octs": 1030374,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 1030374,
+        "owned_octs_after_two": 1030374
+      },
+      {
+        "rank_one_based": 13,
+        "checkpoint_owned_octs": 1172591,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 1172591,
+        "owned_octs_after_two": 1172591
+      },
+      {
+        "rank_one_based": 14,
+        "checkpoint_owned_octs": 149796,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149796,
+        "owned_octs_after_two": 149796
+      },
+      {
+        "rank_one_based": 15,
+        "checkpoint_owned_octs": 1668929,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 1668929,
+        "owned_octs_after_two": 1668929
+      },
+      {
+        "rank_one_based": 16,
+        "checkpoint_owned_octs": 149796,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149796,
+        "owned_octs_after_two": 149796
+      }
+    ],
+    "unmarked_8": [
+      {
+        "rank_one_based": 1,
+        "checkpoint_owned_octs": 149796,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149796,
+        "owned_octs_after_two": 149796
+      },
+      {
+        "rank_one_based": 2,
+        "checkpoint_owned_octs": 1042163,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 1042163,
+        "owned_octs_after_two": 1042163
+      },
+      {
+        "rank_one_based": 3,
+        "checkpoint_owned_octs": 149796,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149796,
+        "owned_octs_after_two": 149796
+      },
+      {
+        "rank_one_based": 4,
+        "checkpoint_owned_octs": 860005,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 860005,
+        "owned_octs_after_two": 860005
+      },
+      {
+        "rank_one_based": 5,
+        "checkpoint_owned_octs": 1442170,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 1442170,
+        "owned_octs_after_two": 1442170
+      },
+      {
+        "rank_one_based": 6,
+        "checkpoint_owned_octs": 149797,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149797,
+        "owned_octs_after_two": 149797
+      },
+      {
+        "rank_one_based": 7,
+        "checkpoint_owned_octs": 149796,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149796,
+        "owned_octs_after_two": 149796
+      },
+      {
+        "rank_one_based": 8,
+        "checkpoint_owned_octs": 1022769,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 1022769,
+        "owned_octs_after_two": 1022769
+      },
+      {
+        "rank_one_based": 9,
+        "checkpoint_owned_octs": 849265,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 849265,
+        "owned_octs_after_two": 849265
+      },
+      {
+        "rank_one_based": 10,
+        "checkpoint_owned_octs": 149797,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149797,
+        "owned_octs_after_two": 149797
+      },
+      {
+        "rank_one_based": 11,
+        "checkpoint_owned_octs": 149797,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149797,
+        "owned_octs_after_two": 149797
+      },
+      {
+        "rank_one_based": 12,
+        "checkpoint_owned_octs": 1030374,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 1030374,
+        "owned_octs_after_two": 1030374
+      },
+      {
+        "rank_one_based": 13,
+        "checkpoint_owned_octs": 1172591,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 1172591,
+        "owned_octs_after_two": 1172591
+      },
+      {
+        "rank_one_based": 14,
+        "checkpoint_owned_octs": 149796,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149796,
+        "owned_octs_after_two": 149796
+      },
+      {
+        "rank_one_based": 15,
+        "checkpoint_owned_octs": 1668929,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 1668929,
+        "owned_octs_after_two": 1668929
+      },
+      {
+        "rank_one_based": 16,
+        "checkpoint_owned_octs": 149796,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149796,
+        "owned_octs_after_two": 149796
+      }
+    ],
+    "unmarked_16": [
+      {
+        "rank_one_based": 1,
+        "checkpoint_owned_octs": 149796,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149796,
+        "owned_octs_after_two": 149796
+      },
+      {
+        "rank_one_based": 2,
+        "checkpoint_owned_octs": 1042163,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 1042163,
+        "owned_octs_after_two": 1042163
+      },
+      {
+        "rank_one_based": 3,
+        "checkpoint_owned_octs": 149796,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149796,
+        "owned_octs_after_two": 149796
+      },
+      {
+        "rank_one_based": 4,
+        "checkpoint_owned_octs": 860005,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 860005,
+        "owned_octs_after_two": 860005
+      },
+      {
+        "rank_one_based": 5,
+        "checkpoint_owned_octs": 1442170,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 1442170,
+        "owned_octs_after_two": 1442170
+      },
+      {
+        "rank_one_based": 6,
+        "checkpoint_owned_octs": 149797,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149797,
+        "owned_octs_after_two": 149797
+      },
+      {
+        "rank_one_based": 7,
+        "checkpoint_owned_octs": 149796,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149796,
+        "owned_octs_after_two": 149796
+      },
+      {
+        "rank_one_based": 8,
+        "checkpoint_owned_octs": 1022769,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 1022769,
+        "owned_octs_after_two": 1022769
+      },
+      {
+        "rank_one_based": 9,
+        "checkpoint_owned_octs": 849265,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 849265,
+        "owned_octs_after_two": 849265
+      },
+      {
+        "rank_one_based": 10,
+        "checkpoint_owned_octs": 149797,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149797,
+        "owned_octs_after_two": 149797
+      },
+      {
+        "rank_one_based": 11,
+        "checkpoint_owned_octs": 149797,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149797,
+        "owned_octs_after_two": 149797
+      },
+      {
+        "rank_one_based": 12,
+        "checkpoint_owned_octs": 1030374,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 1030374,
+        "owned_octs_after_two": 1030374
+      },
+      {
+        "rank_one_based": 13,
+        "checkpoint_owned_octs": 1172591,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 1172591,
+        "owned_octs_after_two": 1172591
+      },
+      {
+        "rank_one_based": 14,
+        "checkpoint_owned_octs": 149796,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149796,
+        "owned_octs_after_two": 149796
+      },
+      {
+        "rank_one_based": 15,
+        "checkpoint_owned_octs": 1668929,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 1668929,
+        "owned_octs_after_two": 1668929
+      },
+      {
+        "rank_one_based": 16,
+        "checkpoint_owned_octs": 149796,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149796,
+        "owned_octs_after_two": 149796
+      }
+    ],
+    "initial_zoom_mask_4": [
+      {
+        "rank_one_based": 1,
+        "checkpoint_owned_octs": 149796,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149796,
+        "owned_octs_after_two": 149796
+      },
+      {
+        "rank_one_based": 2,
+        "checkpoint_owned_octs": 1042163,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 1042163,
+        "owned_octs_after_two": 1042163
+      },
+      {
+        "rank_one_based": 3,
+        "checkpoint_owned_octs": 149796,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149796,
+        "owned_octs_after_two": 149796
+      },
+      {
+        "rank_one_based": 4,
+        "checkpoint_owned_octs": 860005,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 860005,
+        "owned_octs_after_two": 860005
+      },
+      {
+        "rank_one_based": 5,
+        "checkpoint_owned_octs": 1442170,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 1442170,
+        "owned_octs_after_two": 1442170
+      },
+      {
+        "rank_one_based": 6,
+        "checkpoint_owned_octs": 149797,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149797,
+        "owned_octs_after_two": 149797
+      },
+      {
+        "rank_one_based": 7,
+        "checkpoint_owned_octs": 149796,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149796,
+        "owned_octs_after_two": 149796
+      },
+      {
+        "rank_one_based": 8,
+        "checkpoint_owned_octs": 1022769,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 1022769,
+        "owned_octs_after_two": 1022769
+      },
+      {
+        "rank_one_based": 9,
+        "checkpoint_owned_octs": 849265,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 849265,
+        "owned_octs_after_two": 849265
+      },
+      {
+        "rank_one_based": 10,
+        "checkpoint_owned_octs": 149797,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149797,
+        "owned_octs_after_two": 149797
+      },
+      {
+        "rank_one_based": 11,
+        "checkpoint_owned_octs": 149797,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149797,
+        "owned_octs_after_two": 149797
+      },
+      {
+        "rank_one_based": 12,
+        "checkpoint_owned_octs": 1030374,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 1030374,
+        "owned_octs_after_two": 1030374
+      },
+      {
+        "rank_one_based": 13,
+        "checkpoint_owned_octs": 1172591,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 1172591,
+        "owned_octs_after_two": 1172591
+      },
+      {
+        "rank_one_based": 14,
+        "checkpoint_owned_octs": 149796,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149796,
+        "owned_octs_after_two": 149796
+      },
+      {
+        "rank_one_based": 15,
+        "checkpoint_owned_octs": 1668929,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 1668929,
+        "owned_octs_after_two": 1668929
+      },
+      {
+        "rank_one_based": 16,
+        "checkpoint_owned_octs": 149796,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149796,
+        "owned_octs_after_two": 149796
+      }
+    ],
+    "initial_zoom_mask_8": [
+      {
+        "rank_one_based": 1,
+        "checkpoint_owned_octs": 149796,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149796,
+        "owned_octs_after_two": 149796
+      },
+      {
+        "rank_one_based": 2,
+        "checkpoint_owned_octs": 1042163,
+        "needs_one_or_more": 6120976,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 7163139,
+        "owned_octs_after_two": 7163139
+      },
+      {
+        "rank_one_based": 3,
+        "checkpoint_owned_octs": 149796,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149796,
+        "owned_octs_after_two": 149796
+      },
+      {
+        "rank_one_based": 4,
+        "checkpoint_owned_octs": 860005,
+        "needs_one_or_more": 4864792,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 5724797,
+        "owned_octs_after_two": 5724797
+      },
+      {
+        "rank_one_based": 5,
+        "checkpoint_owned_octs": 1442170,
+        "needs_one_or_more": 8897496,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 10339666,
+        "owned_octs_after_two": 10339666
+      },
+      {
+        "rank_one_based": 6,
+        "checkpoint_owned_octs": 149797,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149797,
+        "owned_octs_after_two": 149797
+      },
+      {
+        "rank_one_based": 7,
+        "checkpoint_owned_octs": 149796,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149796,
+        "owned_octs_after_two": 149796
+      },
+      {
+        "rank_one_based": 8,
+        "checkpoint_owned_octs": 1022769,
+        "needs_one_or_more": 5985352,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 7008121,
+        "owned_octs_after_two": 7008121
+      },
+      {
+        "rank_one_based": 9,
+        "checkpoint_owned_octs": 849265,
+        "needs_one_or_more": 4790560,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 5639825,
+        "owned_octs_after_two": 5639825
+      },
+      {
+        "rank_one_based": 10,
+        "checkpoint_owned_octs": 149797,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149797,
+        "owned_octs_after_two": 149797
+      },
+      {
+        "rank_one_based": 11,
+        "checkpoint_owned_octs": 149797,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149797,
+        "owned_octs_after_two": 149797
+      },
+      {
+        "rank_one_based": 12,
+        "checkpoint_owned_octs": 1030374,
+        "needs_one_or_more": 6041568,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 7071942,
+        "owned_octs_after_two": 7071942
+      },
+      {
+        "rank_one_based": 13,
+        "checkpoint_owned_octs": 1172591,
+        "needs_one_or_more": 7019208,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 8191799,
+        "owned_octs_after_two": 8191799
+      },
+      {
+        "rank_one_based": 14,
+        "checkpoint_owned_octs": 149796,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149796,
+        "owned_octs_after_two": 149796
+      },
+      {
+        "rank_one_based": 15,
+        "checkpoint_owned_octs": 1668929,
+        "needs_one_or_more": 10466472,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 12135401,
+        "owned_octs_after_two": 12135401
+      },
+      {
+        "rank_one_based": 16,
+        "checkpoint_owned_octs": 149796,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149796,
+        "owned_octs_after_two": 149796
+      }
+    ],
+    "initial_zoom_mask_16": [
+      {
+        "rank_one_based": 1,
+        "checkpoint_owned_octs": 149796,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149796,
+        "owned_octs_after_two": 149796
+      },
+      {
+        "rank_one_based": 2,
+        "checkpoint_owned_octs": 1042163,
+        "needs_one_or_more": 6120976,
+        "needs_two_or_more": 6120976,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 7163139,
+        "owned_octs_after_two": 56130947
+      },
+      {
+        "rank_one_based": 3,
+        "checkpoint_owned_octs": 149796,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149796,
+        "owned_octs_after_two": 149796
+      },
+      {
+        "rank_one_based": 4,
+        "checkpoint_owned_octs": 860005,
+        "needs_one_or_more": 4864792,
+        "needs_two_or_more": 4864792,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 5724797,
+        "owned_octs_after_two": 44643133
+      },
+      {
+        "rank_one_based": 5,
+        "checkpoint_owned_octs": 1442170,
+        "needs_one_or_more": 8897496,
+        "needs_two_or_more": 8897496,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 10339666,
+        "owned_octs_after_two": 81519634
+      },
+      {
+        "rank_one_based": 6,
+        "checkpoint_owned_octs": 149797,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149797,
+        "owned_octs_after_two": 149797
+      },
+      {
+        "rank_one_based": 7,
+        "checkpoint_owned_octs": 149796,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149796,
+        "owned_octs_after_two": 149796
+      },
+      {
+        "rank_one_based": 8,
+        "checkpoint_owned_octs": 1022769,
+        "needs_one_or_more": 5985352,
+        "needs_two_or_more": 5985352,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 7008121,
+        "owned_octs_after_two": 54890937
+      },
+      {
+        "rank_one_based": 9,
+        "checkpoint_owned_octs": 849265,
+        "needs_one_or_more": 4790560,
+        "needs_two_or_more": 4790560,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 5639825,
+        "owned_octs_after_two": 43964305
+      },
+      {
+        "rank_one_based": 10,
+        "checkpoint_owned_octs": 149797,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149797,
+        "owned_octs_after_two": 149797
+      },
+      {
+        "rank_one_based": 11,
+        "checkpoint_owned_octs": 149797,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149797,
+        "owned_octs_after_two": 149797
+      },
+      {
+        "rank_one_based": 12,
+        "checkpoint_owned_octs": 1030374,
+        "needs_one_or_more": 6041568,
+        "needs_two_or_more": 6041568,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 7071942,
+        "owned_octs_after_two": 55404486
+      },
+      {
+        "rank_one_based": 13,
+        "checkpoint_owned_octs": 1172591,
+        "needs_one_or_more": 7019208,
+        "needs_two_or_more": 7019208,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 8191799,
+        "owned_octs_after_two": 64345463
+      },
+      {
+        "rank_one_based": 14,
+        "checkpoint_owned_octs": 149796,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149796,
+        "owned_octs_after_two": 149796
+      },
+      {
+        "rank_one_based": 15,
+        "checkpoint_owned_octs": 1668929,
+        "needs_one_or_more": 10466472,
+        "needs_two_or_more": 10466472,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 12135401,
+        "owned_octs_after_two": 95867177
+      },
+      {
+        "rank_one_based": 16,
+        "checkpoint_owned_octs": 149796,
+        "needs_one_or_more": 0,
+        "needs_two_or_more": 0,
+        "unresolved_after_two": 0,
+        "owned_octs_after_one": 149796,
+        "owned_octs_after_two": 149796
+      }
+    ]
+  },
+  "finest_occupied_level": 12,
+  "checkpoint_oct_capacity_per_rank": 2500032,
+  "occupied_octs_per_rank": [
+    149796,
+    1042163,
+    149796,
+    860005,
+    1442170,
+    149797,
+    149796,
+    1022769,
+    849265,
+    149797,
+    149797,
+    1030374,
+    1172591,
+    149796,
+    1668929,
+    149796
+  ]
+}
