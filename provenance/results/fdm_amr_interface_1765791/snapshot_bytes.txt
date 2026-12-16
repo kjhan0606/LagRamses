@@ -1,0 +1,6 @@
+67571168 all_wave/output_00001/data_00001.h5
+67571168 all_wave/output_00002/data_00002.h5
+67571168 hjm_wave/output_00001/data_00001.h5
+67571168 hjm_wave/output_00002/data_00002.h5
+486641120 uniform/output_00001/data_00001.h5
+486641120 uniform/output_00002/data_00002.h5

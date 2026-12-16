@@ -1,0 +1,8 @@
+Fixed two-level interface and uniform 128-cubed reference. CPU hydro and pure FDM.
+Initial and final dump in each arm. noutput=2, aout=0.009899999778717757,0.0101, tout=1e100,1e100.
+Six dumps, expected about 1.25 GB. Limit 160 MiB per AMR dump and 672 MiB per uniform dump.
+Periodic and backup counters equal 1e9. No backups. Effective inputs listed below.
+Free bytes before launch: 188507104477184.
+effective=/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_interface_1765791/all_wave/effective.nml
+effective=/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_interface_1765791/hjm_wave/effective.nml
+effective=/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_interface_1765791/uniform/effective.nml
