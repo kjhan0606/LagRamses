@@ -1,0 +1,397 @@
+{
+  "time": 0.003,
+  "steps": 12,
+  "report_size": 64,
+  "tests": {
+    "8": {
+      "exact_sampled_patch_gain": 0.00201339276880526,
+      "uniform_cn": {
+        "patch_gain": 0.0020132653057099693,
+        "force": {
+          "box": 1.8647939126916643e-05,
+          "fine_interface": 1.9846051078835683e-05,
+          "fine_interior": 1.778886706462091e-05,
+          "coarse_interface": 1.9224745118372162e-05,
+          "coarse_exterior": 1.8633450788339073e-05
+        },
+        "force_change_over_final": {
+          "box": 1.8647939126916657e-05,
+          "fine_interface": 1.9846051078835473e-05,
+          "fine_interior": 1.77888670646207e-05,
+          "coarse_interface": 1.9224745118372318e-05,
+          "coarse_exterior": 1.863345078833909e-05
+        }
+      },
+      "two_point": {
+        "affine_residual_max": 5.333333333333371,
+        "exposed_small_faces": 96,
+        "plane_complex_error": 0.05402316632367424,
+        "plane_density_error": {
+          "box": 0.027640225963882267,
+          "fine_interface": 0.24707652153883267,
+          "fine_interior": 0.16847066725001605,
+          "coarse_interface": 0.02062809003816508,
+          "coarse_exterior": 0.00443930755593524
+        },
+        "force": {
+          "box": 0.19648052436269822,
+          "fine_interface": 0.13767405253860177,
+          "fine_interior": 0.11501820017244073,
+          "coarse_interface": 0.1617896530780719,
+          "coarse_exterior": 0.19780479589137306
+        },
+        "force_change_over_final": {
+          "box": 0.08906380003247949,
+          "fine_interface": 0.06438576747135216,
+          "fine_interior": 0.04245649733136551,
+          "coarse_interface": 0.07381895044614786,
+          "coarse_exterior": 0.08967804757644457
+        },
+        "temporal_difference_over_final": {
+          "box": 1.3268179810424495e-05,
+          "fine_interface": 7.629195461504376e-05,
+          "fine_interior": 8.282337049272637e-05,
+          "coarse_interface": 4.055329472934875e-05,
+          "coarse_exterior": 7.853435542571477e-06
+        },
+        "signed_patch_gain_error": -0.00016559076810144157,
+        "plane_audit": {
+          "relative_solve_residual": 9.005470934777776e-14,
+          "relative_mass_drift": 3.863576125695544e-14,
+          "interface_balance_error": 1.0035226230727112e-14,
+          "signed_patch_gain": -0.0004282467856116209,
+          "unsigned_interface_exchange": 0.007594731506540351
+        },
+        "packet_audit": {
+          "relative_solve_residual": 2.1340427249780855e-14,
+          "relative_mass_drift": 1.1105477549232062e-14,
+          "interface_balance_error": 3.5575383784680614e-16,
+          "signed_patch_gain": 0.001847780983163838,
+          "unsigned_interface_exchange": 0.002111254689456588
+        },
+        "half_step_packet_audit": {
+          "relative_solve_residual": 6.008430469342906e-14,
+          "relative_mass_drift": 2.6047392797289745e-14,
+          "interface_balance_error": 1.046106018649795e-15,
+          "signed_patch_gain": 0.0018478020007038185,
+          "unsigned_interface_exchange": 0.002111344363955995
+        }
+      },
+      "transverse": {
+        "affine_residual_max": 5.684341886080802e-14,
+        "exposed_small_faces": 96,
+        "plane_complex_error": 0.051263315569450046,
+        "plane_density_error": {
+          "box": 0.01315847838576398,
+          "fine_interface": 0.10782864646595774,
+          "fine_interior": 0.07196420630970805,
+          "coarse_interface": 0.022869209138221287,
+          "coarse_exterior": 0.005197500630506887
+        },
+        "force": {
+          "box": 0.1962547773651867,
+          "fine_interface": 0.1276971753927089,
+          "fine_interior": 0.10420381799134103,
+          "coarse_interface": 0.1578785628098507,
+          "coarse_exterior": 0.19771873294550796
+        },
+        "force_change_over_final": {
+          "box": 0.08909582645712835,
+          "fine_interface": 0.05959651286492399,
+          "fine_interior": 0.03914770207485902,
+          "coarse_interface": 0.07304269683855237,
+          "coarse_exterior": 0.08975918440853749
+        },
+        "temporal_difference_over_final": {
+          "box": 9.110669746724464e-06,
+          "fine_interface": 3.649722167313106e-05,
+          "fine_interior": 3.972806082324187e-05,
+          "coarse_interface": 2.0722866107653698e-05,
+          "coarse_exterior": 7.567579366947615e-06
+        },
+        "signed_patch_gain_error": -0.00016592985702740086,
+        "plane_audit": {
+          "relative_solve_residual": 8.189575221289603e-14,
+          "relative_mass_drift": 2.9087843245179095e-14,
+          "interface_balance_error": 8.096516892260736e-15,
+          "signed_patch_gain": -0.00039915865576185816,
+          "unsigned_interface_exchange": 0.008362255879287846
+        },
+        "packet_audit": {
+          "relative_solve_residual": 2.7067132649949004e-14,
+          "relative_mass_drift": 9.893970907497655e-15,
+          "interface_balance_error": 4.440078946871262e-16,
+          "signed_patch_gain": 0.001847441953802337,
+          "unsigned_interface_exchange": 0.0019786830668102324
+        },
+        "half_step_packet_audit": {
+          "relative_solve_residual": 8.655656712925936e-14,
+          "relative_mass_drift": 3.493177483667539e-14,
+          "interface_balance_error": 1.475287448628182e-15,
+          "signed_patch_gain": 0.0018474629117778592,
+          "unsigned_interface_exchange": 0.0019787820970120296
+        }
+      }
+    },
+    "16": {
+      "exact_sampled_patch_gain": 0.00201339276880526,
+      "uniform_cn": {
+        "patch_gain": 0.0020132653057099693,
+        "force": {
+          "box": 1.8647939126916643e-05,
+          "fine_interface": 1.9846051078835683e-05,
+          "fine_interior": 1.778886706462091e-05,
+          "coarse_interface": 1.9224745118372162e-05,
+          "coarse_exterior": 1.8633450788339073e-05
+        },
+        "force_change_over_final": {
+          "box": 1.8647939126916657e-05,
+          "fine_interface": 1.9846051078835473e-05,
+          "fine_interior": 1.77888670646207e-05,
+          "coarse_interface": 1.9224745118372318e-05,
+          "coarse_exterior": 1.863345078833909e-05
+        }
+      },
+      "two_point": {
+        "affine_residual_max": 10.666666666666742,
+        "exposed_small_faces": 384,
+        "plane_complex_error": 0.014727636102416345,
+        "plane_density_error": {
+          "box": 0.008953274161410242,
+          "fine_interface": 0.06315261998315255,
+          "fine_interior": 0.061343205018161436,
+          "coarse_interface": 0.024844156507795256,
+          "coarse_exterior": 0.0032336490832670446
+        },
+        "force": {
+          "box": 0.04919061627040664,
+          "fine_interface": 0.02822061017358073,
+          "fine_interior": 0.02855553564673335,
+          "coarse_interface": 0.04818603909697226,
+          "coarse_exterior": 0.049453918130018766
+        },
+        "force_change_over_final": {
+          "box": 0.02434162853667872,
+          "fine_interface": 0.017092401408501823,
+          "fine_interior": 0.011987980435799881,
+          "coarse_interface": 0.02451639669968852,
+          "coarse_exterior": 0.024451559019850647
+        },
+        "temporal_difference_over_final": {
+          "box": 0.00010258976116141294,
+          "fine_interface": 0.0005399893562669268,
+          "fine_interior": 0.0011191391384884023,
+          "coarse_interface": 0.00011193886245851349,
+          "coarse_exterior": 1.251124122966971e-05
+        },
+        "signed_patch_gain_error": -4.420218886873285e-05,
+        "plane_audit": {
+          "relative_solve_residual": 4.689863336042185e-14,
+          "relative_mass_drift": 4.218847493575595e-15,
+          "interface_balance_error": 4.608509754366885e-15,
+          "signed_patch_gain": -0.0004645417776400796,
+          "unsigned_interface_exchange": 0.009159724772857291
+        },
+        "packet_audit": {
+          "relative_solve_residual": 4.1232124051763646e-14,
+          "relative_mass_drift": 1.0501027797498415e-14,
+          "interface_balance_error": 9.98252045261716e-16,
+          "signed_patch_gain": 0.001969178354650372,
+          "unsigned_interface_exchange": 0.0021843561891277618
+        },
+        "half_step_packet_audit": {
+          "relative_solve_residual": 9.693082172808846e-15,
+          "relative_mass_drift": 5.048571056489623e-15,
+          "interface_balance_error": 1.1137466816857344e-16,
+          "signed_patch_gain": 0.001969190579936527,
+          "unsigned_interface_exchange": 0.002184639188042624
+        }
+      },
+      "transverse": {
+        "affine_residual_max": 4.405364961712621e-13,
+        "exposed_small_faces": 384,
+        "plane_complex_error": 0.01369567749779487,
+        "plane_density_error": {
+          "box": 0.004845382926246893,
+          "fine_interface": 0.03433662617015342,
+          "fine_interior": 0.022070799948345377,
+          "coarse_interface": 0.017056688349093085,
+          "coarse_exterior": 0.002334561147673941
+        },
+        "force": {
+          "box": 0.049153993826894685,
+          "fine_interface": 0.025061117241298204,
+          "fine_interior": 0.023659389480088874,
+          "coarse_interface": 0.04819989573196779,
+          "coarse_exterior": 0.04944758595434055
+        },
+        "force_change_over_final": {
+          "box": 0.024413153443680856,
+          "fine_interface": 0.016890689983448757,
+          "fine_interior": 0.011190558122752804,
+          "coarse_interface": 0.025437560934055508,
+          "coarse_exterior": 0.024514343141709628
+        },
+        "temporal_difference_over_final": {
+          "box": 2.0067794999589827e-05,
+          "fine_interface": 8.681897808478372e-05,
+          "fine_interior": 0.0001762856369761418,
+          "coarse_interface": 2.2557634352513468e-05,
+          "coarse_exterior": 1.2003318991305303e-05
+        },
+        "signed_patch_gain_error": -5.8100586377218214e-05,
+        "plane_audit": {
+          "relative_solve_residual": 5.810470889224027e-14,
+          "relative_mass_drift": 3.9968028886505635e-15,
+          "interface_balance_error": 6.3196632680369205e-15,
+          "signed_patch_gain": -0.00022361993232799103,
+          "unsigned_interface_exchange": 0.009171824697998179
+        },
+        "packet_audit": {
+          "relative_solve_residual": 1.9444758008297083e-14,
+          "relative_mass_drift": 2.8271997916341888e-15,
+          "interface_balance_error": 3.948664312192207e-16,
+          "signed_patch_gain": 0.0019551935447962476,
+          "unsigned_interface_exchange": 0.0020393814006088207
+        },
+        "half_step_packet_audit": {
+          "relative_solve_residual": 5.650781218344351e-14,
+          "relative_mass_drift": 4.079245413643615e-14,
+          "interface_balance_error": 1.7417707900979629e-16,
+          "signed_patch_gain": 0.001955292182428042,
+          "unsigned_interface_exchange": 0.002039517497832315
+        }
+      }
+    },
+    "32": {
+      "exact_sampled_patch_gain": 0.00201339276880526,
+      "uniform_cn": {
+        "patch_gain": 0.0020132653057099693,
+        "force": {
+          "box": 1.8647939126916643e-05,
+          "fine_interface": 1.9846051078835683e-05,
+          "fine_interior": 1.778886706462091e-05,
+          "coarse_interface": 1.9224745118372162e-05,
+          "coarse_exterior": 1.8633450788339073e-05
+        },
+        "force_change_over_final": {
+          "box": 1.8647939126916657e-05,
+          "fine_interface": 1.9846051078835473e-05,
+          "fine_interior": 1.77888670646207e-05,
+          "coarse_interface": 1.9224745118372318e-05,
+          "coarse_exterior": 1.863345078833909e-05
+        }
+      },
+      "two_point": {
+        "affine_residual_max": 21.33333333333394,
+        "exposed_small_faces": 1536,
+        "plane_complex_error": 0.004094450087342761,
+        "plane_density_error": {
+          "box": 0.0030370504589938415,
+          "fine_interface": 0.02055640702005466,
+          "fine_interior": 0.018524176721503326,
+          "coarse_interface": 0.009329859535764986,
+          "coarse_exterior": 0.0013807410347388685
+        },
+        "force": {
+          "box": 0.007554831914034613,
+          "fine_interface": 0.00643846560953695,
+          "fine_interior": 0.006502972571883084,
+          "coarse_interface": 0.008344853750958475,
+          "coarse_exterior": 0.007557584799534925
+        },
+        "force_change_over_final": {
+          "box": 0.0052010020635807255,
+          "fine_interface": 0.004170337480963858,
+          "fine_interior": 0.0036390109555724122,
+          "coarse_interface": 0.005725506009272463,
+          "coarse_exterior": 0.005209264077558479
+        },
+        "temporal_difference_over_final": {
+          "box": 9.069667833450199e-05,
+          "fine_interface": 0.0004397825441114905,
+          "fine_interior": 0.0010033446925491111,
+          "coarse_interface": 9.212106500070544e-05,
+          "coarse_exterior": 1.6470224041826493e-05
+        },
+        "signed_patch_gain_error": -1.0624016826935988e-05,
+        "plane_audit": {
+          "relative_solve_residual": 4.697760022977119e-14,
+          "relative_mass_drift": 5.773159728050814e-15,
+          "interface_balance_error": 1.5666873858346045e-15,
+          "signed_patch_gain": -0.0001353199596831279,
+          "unsigned_interface_exchange": 0.009424247947470269
+        },
+        "packet_audit": {
+          "relative_solve_residual": 9.849515092022943e-14,
+          "relative_mass_drift": 6.6643050472313385e-15,
+          "interface_balance_error": 2.409910378892155e-15,
+          "signed_patch_gain": 0.002002750953044307,
+          "unsigned_interface_exchange": 0.002197736670654812
+        },
+        "half_step_packet_audit": {
+          "relative_solve_residual": 3.3776526549046966e-14,
+          "relative_mass_drift": 1.1309123716513787e-14,
+          "interface_balance_error": 2.337404358607187e-16,
+          "signed_patch_gain": 0.002002768751978324,
+          "unsigned_interface_exchange": 0.0021975036075191595
+        }
+      },
+      "transverse": {
+        "affine_residual_max": 1.5916157281026244e-12,
+        "exposed_small_faces": 1536,
+        "plane_complex_error": 0.003496692697601148,
+        "plane_density_error": {
+          "box": 0.0013040901837273256,
+          "fine_interface": 0.0069618964850703255,
+          "fine_interior": 0.007356123637094673,
+          "coarse_interface": 0.005617114261590891,
+          "coarse_exterior": 0.0006708001085991761
+        },
+        "force": {
+          "box": 0.007530703737343403,
+          "fine_interface": 0.005070221683704986,
+          "fine_interior": 0.004536480705650768,
+          "coarse_interface": 0.008256836493839702,
+          "coarse_exterior": 0.007552525694313193
+        },
+        "force_change_over_final": {
+          "box": 0.005222479341750836,
+          "fine_interface": 0.0038486012242272024,
+          "fine_interior": 0.0027804964604844318,
+          "coarse_interface": 0.005774703896964048,
+          "coarse_exterior": 0.005236046079928077
+        },
+        "temporal_difference_over_final": {
+          "box": 2.5789772140141403e-05,
+          "fine_interface": 7.959231727925856e-05,
+          "fine_interior": 0.00025689903543056755,
+          "coarse_interface": 2.998598427678788e-05,
+          "coarse_exterior": 1.4083060190846201e-05
+        },
+        "signed_patch_gain_error": -1.8473708749104298e-05,
+        "plane_audit": {
+          "relative_solve_residual": 6.208653691053068e-14,
+          "relative_mass_drift": 7.771561172376096e-15,
+          "interface_balance_error": 3.742427883161783e-15,
+          "signed_patch_gain": -5.1086709459014355e-05,
+          "unsigned_interface_exchange": 0.00934498355127357
+        },
+        "packet_audit": {
+          "relative_solve_residual": 8.806438734148473e-14,
+          "relative_mass_drift": 3.0292295669233354e-15,
+          "interface_balance_error": 1.5247677252749892e-15,
+          "signed_patch_gain": 0.001994846102294137,
+          "unsigned_interface_exchange": 0.002067693129852677
+        },
+        "half_step_packet_audit": {
+          "relative_solve_residual": 8.132325833809759e-14,
+          "relative_mass_drift": 2.908060384246402e-14,
+          "interface_balance_error": 3.532059627414652e-16,
+          "signed_patch_gain": 0.0019949190600561557,
+          "unsigned_interface_exchange": 0.002067790839240138
+        }
+      }
+    }
+  }
+}

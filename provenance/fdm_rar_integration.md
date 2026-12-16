@@ -1333,6 +1333,22 @@ measured force discrepancy in this fixture. The specific
 test did not vary the potential gauge or impose a stronger
 potential. Astra 6.3 reviewed the paired diagnostic.
 
+[Grammar 1766232](results/fdm_composite_kinetic_1766232/)
+tested a shared Hermitian coarse–fine kinetic operator
+in a standalone periodic free-wave problem. Crank–Nicolson
+advances all leaves together. The transverse interpolation
+variant satisfies the interface affine test and closes
+the midpoint mass exchange to 3.53e-16 code mass units
+at base 32. The fine-interface force-change discrepancy
+decreases from 5.96 to 1.69 to 0.385 per cent of the
+analytic final acceleration RMS across three resolutions.
+At the finest mesh the two-point control gives 0.417
+per cent and a smaller signed packet-transfer error.
+Astra 6.3 reviewed the flux design and interpretation.
+These results support a shared kinetic operator for
+another native implementation step. They do not verify an
+integrated gravity solver or adaptive cosmological evolution.
+
 ### Matched baryonic accelerations for FDM and QUMOND
 
 [rar_zoom_fdm_bends.py](tools/rar_zoom_fdm_bends.py) uses one FDM
