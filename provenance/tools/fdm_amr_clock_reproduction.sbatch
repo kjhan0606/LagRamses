@@ -18,6 +18,7 @@ clock_mode=${4:-measure}
 case "$clock_mode" in
     measure) ;;
     verify|verify-fine|verify-flux) test "$substeps" -eq 1 ;;
+    verify-subcycle) test "$substeps" -eq 2 ;;
     *) exit 2 ;;
 esac
 kinetic=1
@@ -30,7 +31,7 @@ if [[ "$clock_mode" == verify-fine ]]; then
     kinetic=0
     courant=0.0007
     cases=(all_wave)
-elif [[ "$clock_mode" == verify-flux ]]; then
+elif [[ "$clock_mode" == verify-flux || "$clock_mode" == verify-subcycle ]]; then
     cases=(hjm_wave)
 fi
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/fdm_amr_clock_reproduction.sbatch")
@@ -77,7 +78,8 @@ export I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
 for name in ${!RAR_@}; do unset "$name"; done
 export OMP_NUM_THREADS=1 OMP_DYNAMIC=FALSE OPENBLAS_NUM_THREADS=1 RAR_FDM_CLOCK=1
-if [[ "$clock_mode" == verify-flux ]]; then export RAR_FDM_FLUX_AUDIT=1; fi
+if [[ "$clock_mode" == verify-flux || "$clock_mode" == verify-subcycle ]]; then export RAR_FDM_FLUX_AUDIT=1; fi
+if [[ "$clock_mode" == verify-subcycle ]]; then export RAR_FDM_HJM_SUBCYCLE=1; fi
 py=(env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -sB)
 "${py[@]}" - <<'PY'
 from pathlib import Path
@@ -163,13 +165,14 @@ import re
 import sys
 
 from check_fdm_clock import audit
-from check_fdm_interface_flux import audit_flux
+from check_fdm_interface_flux import audit_flux, audit_subcycles
 
 report = {}
 children = int(sys.argv[1])
 verify = sys.argv[2] in ('verify', 'verify-fine', 'verify-flux')
 require_child_limit = sys.argv[2] == 'verify-fine'
-require_flux = sys.argv[2] == 'verify-flux'
+verify_subcycle = sys.argv[2] == 'verify-subcycle'
+require_flux = sys.argv[2] == 'verify-flux' or verify_subcycle
 cases = ('all_wave',) if require_child_limit else ('hjm_wave',) if require_flux else ('all_wave', 'hjm_wave')
 for name in cases:
     lines = (Path(name) / "run.log").read_text().splitlines()
@@ -203,8 +206,12 @@ for name in cases:
         ):
             raise ValueError(f"{name} did not exercise a stricter fine-level CFL")
     if require_flux:
-        result["interface_half_drifts"] = audit_flux(lines, steps, 7)
-    report[name] = dict(result, refined_oct_counts=sorted(set(counts)), committed_intervals_verified=verify)
+        result["interface_half_drifts"] = audit_flux(lines, steps, 7, half_drifts_per_step=2*children)
+    if verify_subcycle:
+        if not result["matched"]:
+            raise ValueError("The subcycled FDM and gas clocks did not agree")
+        result["subcycle_parent_commits"] = audit_subcycles(lines, records, steps, 6, result["interface_half_drifts"])
+    report[name] = dict(result, refined_oct_counts=sorted(set(counts)), committed_intervals_verified=verify or verify_subcycle)
 print(json.dumps(report, indent=2, allow_nan=False))
 PY
 sha256sum --strict --status -c inputs.sha256

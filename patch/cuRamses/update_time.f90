@@ -185,10 +185,10 @@ subroutine update_time(ilevel)
   implicit none
   integer,intent(in)::ilevel
 
-  call update_time_with_fdm(ilevel,.false.,.false.)
+  call update_time_with_fdm(ilevel,.false.,.false.,0)
 end subroutine update_time
 
-subroutine update_time_with_fdm(ilevel,advance_fdm,fdm_clock_log)
+subroutine update_time_with_fdm(ilevel,advance_fdm,fdm_clock_log,fdm_child_cycle)
 #ifdef DUST_LIVE
   use dust_mass_runtime, only: dust_expansion_level
   use snrt_dust_live, only: snrt_dust_live_expand
@@ -201,7 +201,7 @@ subroutine update_time_with_fdm(ilevel,advance_fdm,fdm_clock_log)
 #ifndef WITHOUTMPI
   include 'mpif.h'
 #endif  
-  integer,intent(in)::ilevel
+  integer,intent(in)::ilevel,fdm_child_cycle
   logical,intent(in)::advance_fdm,fdm_clock_log
 
   real(dp)::dt,econs,mcons
@@ -349,6 +349,7 @@ subroutine update_time_with_fdm(ilevel,advance_fdm,fdm_clock_log)
         call fdm_step(i)
      end do
   end if
+  if(fdm_child_cycle>0) call fdm_advance_wave_child(ilevel,fdm_child_cycle,fdm_clock_log)
   t=t+dt
   nstep=nstep+1
   if(cosmo)then

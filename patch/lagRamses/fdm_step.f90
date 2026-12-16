@@ -95,6 +95,7 @@ subroutine fdm_step(ilevel)
      call fdm_kick (ilevel,        yw1*dt_loc)
      call fdm_drift(ilevel, 0.5d0*yw1*dt_loc)
   else
+     if(allocated(fdm_parent_credit))fdm_predictor_fraction=(fdm_child_elapsed+0.25d0*dt_loc)/fdm_parent_cap
      call fdm_drift(ilevel, 0.5d0*dt_loc)
 #ifdef FDMDEBUG
      call fdm_mass_check('after-drift-1',ilevel)
@@ -104,6 +105,7 @@ subroutine fdm_step(ilevel)
 #ifdef FDMDEBUG
      call fdm_mass_check('after-kick',ilevel)
 #endif
+     if(allocated(fdm_parent_credit))fdm_predictor_fraction=(fdm_child_elapsed+0.75d0*dt_loc)/fdm_parent_cap
      call fdm_drift(ilevel, 0.5d0*dt_loc)
 #ifdef FDMDEBUG
      call fdm_mass_check('after-drift-2',ilevel)
@@ -117,6 +119,125 @@ subroutine fdm_step(ilevel)
   call timer('particles','start')
 
 end subroutine fdm_step
+
+! Predict the HJM boundary without committing any coarse mass or action.
+! The accepted child intervals, including the second child's new CFL,
+! determine the duration of the final parent step.
+subroutine fdm_advance_wave_child(ilevel,icycle,clock_log)
+  use amr_commons
+  use poisson_commons
+  use fdm_commons
+#include "amr_index.h"
+  implicit none
+  integer,intent(in)::ilevel,icycle
+  logical,intent(in)::clock_log
+  integer::parent,ntot,i,j,ind,icell
+  real(dp),allocatable::start_rho(:),start_action(:)
+
+  parent=ilevel-1
+  if(icycle==1)then
+     if(allocated(fdm_parent_credit))call clean_stop
+     fdm_parent_cap=dtnew(parent)
+     fdm_child_elapsed=0.0d0
+     fdm_child_calls=0
+     ntot=ncoarse+twotondim*ngridmax
+     allocate(fdm_parent_rho_pred(ntot),fdm_parent_action_pred(ntot),fdm_parent_credit(ntot))
+     allocate(fdm_parent_cells(twotondim*active(parent)%ngrid))
+     allocate(fdm_parent_start_phi(size(fdm_parent_cells)),start_rho(size(fdm_parent_cells)), &
+          start_action(size(fdm_parent_cells)))
+     j=0
+     do ind=1,twotondim
+        do i=1,active(parent)%ngrid
+           j=j+1
+           fdm_parent_cells(j)=ICELL_OF(active(parent)%igrid(i),ind)
+        end do
+     end do
+     start_rho=psi_re(fdm_parent_cells)
+     start_action=psi_im(fdm_parent_cells)
+     fdm_parent_start_phi=phi(fdm_parent_cells)
+     call fdm_step(parent)
+     fdm_parent_rho_pred=psi_re(1:ntot)
+     fdm_parent_action_pred=psi_im(1:ntot)
+     psi_re(fdm_parent_cells)=start_rho
+     psi_im(fdm_parent_cells)=start_action
+     fdm_parent_credit=0.0d0
+  end if
+  if(.not.allocated(fdm_parent_credit))call clean_stop
+  if(icycle/=fdm_child_calls+1.or.dtnew(ilevel)<=0.0d0.or.dtnew(ilevel)>0.5d0*fdm_parent_cap)then
+     if(myid==1)write(*,*)'ERROR: invalid accepted FDM child interval'
+     call clean_stop
+  end if
+  call fdm_restrict(parent)
+  call make_virtual_fine_dp(psi_re(1),parent)
+  call make_virtual_fine_dp(psi_im(1),parent)
+  if(clock_log)write(*,'(A,1X,3(I0,1X),ES25.16E3)') &
+       'RAR_FDM_CHILD_DT_V1',nstep_coarse,ilevel,icycle,dtnew(ilevel)
+  call fdm_step(ilevel)
+  fdm_child_elapsed=fdm_child_elapsed+dtnew(ilevel)
+  fdm_child_calls=fdm_child_calls+1
+end subroutine fdm_advance_wave_child
+
+subroutine fdm_finish_hjm_subcycle(ilevel,clock_log)
+  use amr_commons
+  use poisson_commons
+  use fdm_commons
+#include "amr_index.h"
+  implicit none
+#ifndef WITHOUTMPI
+  include 'mpif.h'
+#endif
+  integer,intent(in)::ilevel
+  logical,intent(in)::clock_log
+  integer::j,icell,info
+  real(dp)::before,after,volume,density_diff,local(4),global(4)
+  real(dp),allocatable::saved_phi(:)
+
+  if(.not.allocated(fdm_parent_credit))call clean_stop
+  if(fdm_child_calls/=2.or.dtnew(ilevel)/=fdm_child_elapsed)then
+     if(myid==1)write(*,*)'ERROR: FDM parent interval differs from its two accepted children'
+     call clean_stop
+  end if
+  ! Run the accepted step from the unadvanced coarse state. The start
+  ! potential is the one used by the predictor even if fine gravity
+  ! work has used the parent storage in the meantime.
+  saved_phi=phi(fdm_parent_cells)
+  phi(fdm_parent_cells)=fdm_parent_start_phi
+  call fdm_step(ilevel)
+  phi(fdm_parent_cells)=saved_phi
+  local=0.0d0
+  volume=(0.5d0**ilevel * boxlen / dble(icoarse_max-icoarse_min+1))**ndim
+  do j=1,size(fdm_parent_cells)
+     icell=fdm_parent_cells(j)
+     if(fdm_parent_credit(icell)==0.0d0)cycle
+     if(son(icell)/=0)then
+        local(4)=local(4)+1.0d0
+        cycle
+     end if
+     before=psi_re(icell)
+     density_diff=fdm_parent_credit(icell)
+     after=before+density_diff
+     if(after<1.0d-15)then
+        local(4)=local(4)+1.0d0
+        cycle
+     end if
+     psi_re(icell)=after
+     local(1)=local(1)+density_diff*volume
+     local(2)=local(2)+(after-before)*volume
+     local(3)=local(3)+abs(after-before-density_diff)*volume
+  end do
+#ifndef WITHOUTMPI
+  call MPI_ALLREDUCE(local,global,size(local),MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,info)
+#else
+  global=local
+#endif
+  if(global(4)/=0.0d0)then
+     if(myid==1)write(*,*)'ERROR: FDM subcycle parent credit would be clipped or discarded'
+     call clean_stop
+  end if
+  if(clock_log)write(*,'(A,1X,2(I0,1X),5(ES25.16E3,1X))') &
+       'RAR_FDM_PARENT_DT_V1', nstep_coarse,ilevel,dtnew(ilevel),fdm_child_elapsed,global(1:3)
+  deallocate(fdm_parent_credit,fdm_parent_rho_pred,fdm_parent_action_pred,fdm_parent_cells,fdm_parent_start_phi)
+end subroutine fdm_finish_hjm_subcycle
 !################################################################
 !################################################################
 ! Kinetic operator (Drift): exp(-i hbar/(2a^2) nabla^2 dt)
@@ -1373,11 +1494,16 @@ subroutine fdm_drift_fd_cn(ilevel, dt_half)
            if(son(icell) == 0 .and. dmb(icell) /= 0.0d0) then
               if(flux_audit) then
                  audit_before = psi_re(icell)
+                 if(allocated(fdm_parent_credit)) audit_before=fdm_parent_credit(icell)
                  if(ilevel-1 >= fdm_first_wave_level) audit_before = psi_re(icell)**2 + psi_im(icell)**2
               end if
               if(ilevel-1 < fdm_first_wave_level) then
                  ! Fluid parent: psi_re IS rho
-                 psi_re(icell) = max(psi_re(icell) + dmb(icell), 1.0d-15)
+                 if(allocated(fdm_parent_credit))then
+                    fdm_parent_credit(icell)=fdm_parent_credit(icell)+dmb(icell)
+                 else
+                    psi_re(icell) = max(psi_re(icell) + dmb(icell), 1.0d-15)
+                 end if
               else
                  ! Wave parent: rescale amplitude, keep phase
                  rho_old = psi_re(icell)**2 + psi_im(icell)**2
@@ -1389,6 +1515,7 @@ subroutine fdm_drift_fd_cn(ilevel, dt_half)
               end if
               if(flux_audit) then
                  audit_after = psi_re(icell)
+                 if(allocated(fdm_parent_credit)) audit_after=fdm_parent_credit(icell)
                  if(ilevel-1 >= fdm_first_wave_level) audit_after = psi_re(icell)**2 + psi_im(icell)**2
                  audit_mass(2) = audit_mass(2) + dmb(icell)*audit_volume/vratio
                  audit_mass(3) = audit_mass(3) + (audit_after-audit_before)*audit_volume/vratio
@@ -2125,7 +2252,7 @@ subroutine fdm_wave_ghost(igrid, ilevel, idim, inbor, gre, gim, found)
   logical,intent(out)::found
 
   integer::icell_pf, icell_pn
-  real(dp)::rho_g, S_g, amp, theta
+  real(dp)::rho_g, S_g, amp, theta, rho_neighbor, action_neighbor
   real(dp),parameter::w = 0.25d0
 
   found = .false.
@@ -2139,8 +2266,14 @@ subroutine fdm_wave_ghost(igrid, ilevel, idim, inbor, gre, gim, found)
 
   if(fdm_use_hjm .and. ilevel-1 < fdm_first_wave_level) then
      ! Parent holds (rho, S): interpolate, then convert to psi
-     rho_g = (1.0d0-w)*psi_re(icell_pn) + w*psi_re(icell_pf)
-     S_g   = (1.0d0-w)*psi_im(icell_pn) + w*psi_im(icell_pf)
+     rho_neighbor=psi_re(icell_pn)
+     action_neighbor=psi_im(icell_pn)
+     if(allocated(fdm_parent_credit).and.son(icell_pn)==0)then
+        rho_neighbor=rho_neighbor+fdm_predictor_fraction*(fdm_parent_rho_pred(icell_pn)-rho_neighbor)
+        action_neighbor=action_neighbor+fdm_predictor_fraction*(fdm_parent_action_pred(icell_pn)-action_neighbor)
+     end if
+     rho_g = (1.0d0-w)*rho_neighbor + w*psi_re(icell_pf)
+     S_g   = (1.0d0-w)*action_neighbor + w*psi_im(icell_pf)
      amp = sqrt(max(rho_g, 0.0d0))
      theta = S_g / hbar_code
      gre = amp*cos(theta)

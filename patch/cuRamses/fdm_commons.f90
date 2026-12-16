@@ -13,6 +13,13 @@ module fdm_commons
   logical::fdm_ghost2 = .false.
   logical::fdm_ghost2_rev = .false.
 
+  ! Temporary state for the two-level HJM-parent subcycle.
+  real(dp),allocatable :: fdm_parent_rho_pred(:),fdm_parent_action_pred(:),fdm_parent_credit(:)
+  real(dp),allocatable :: fdm_parent_start_phi(:)
+  integer,allocatable :: fdm_parent_cells(:)
+  real(dp) :: fdm_parent_cap,fdm_predictor_fraction,fdm_child_elapsed
+  integer :: fdm_child_calls
+
   ! Physical constants (CGS)
   real(dp),parameter::hbar_cgs = 1.0545718d-27   ! erg s
   real(dp),parameter::eV_to_erg = 1.602176634d-12 ! erg/eV

@@ -58,7 +58,7 @@ recursive subroutine amr_step(ilevel,icount)
   integer(kind=8)::nleaf_lb
   logical::ok_defrag,output_now_all,lb_timing_sample
   logical::phi_topology_changed,phi_topology_changed_all,advance_uniform_wave
-  logical::advance_synchronized_fdm
+  logical::advance_synchronized_fdm,advance_hjm_subcycle
 !!$  integer::i,idim,ivar
 !!$  logical::ok_defrag
   logical,save::first_step=.true.
@@ -67,7 +67,7 @@ recursive subroutine amr_step(ilevel,icount)
   ! Local to each recursive invocation. Timesteps are read only.
   real(dp) :: fdm_clock_start,fdm_clock_used,fdm_clock_cfl,fdm_clock_gas
   integer :: fdm_clock_status,fdm_clock_children
-  character(len=8) :: fdm_clock_env
+  character(len=8) :: fdm_clock_env,fdm_subcycle_env
   logical :: fdm_clock_log
 #ifdef SNRT
   real(dp) :: snrt_step_start_proper
@@ -499,6 +499,24 @@ recursive subroutine amr_step(ilevel,icount)
   !---------------
   advance_uniform_wave=.false.
   advance_synchronized_fdm=.false.
+  advance_hjm_subcycle=.false.
+  if(use_fdm)then
+     fdm_subcycle_env=''
+     call get_environment_variable('RAR_FDM_HJM_SUBCYCLE',fdm_subcycle_env)
+     advance_hjm_subcycle=trim(fdm_subcycle_env)=='1'
+     if(advance_hjm_subcycle)then
+        if(.not.(hydro.and.poisson.and..not.pic.and..not.static.and..not.star.and..not.sink.and..not.rt &
+             .and.nlevelmax==levelmin+1.and.nsubcycle(levelmin)==2.and.fdm_use_hjm &
+             .and.fdm_first_wave_level==levelmin+1.and.fdm_split_order==2.and.fdm_kinetic==1))then
+           if(myid==1) write(*,*)'ERROR: FDM HJM subcycle requires the two-level wave and hydro configuration'
+           call clean_stop
+        end if
+        if(numbtot(1,levelmin+1)==0)then
+           if(myid==1) write(*,*)'ERROR: FDM HJM subcycle requires an occupied wave level'
+           call clean_stop
+        end if
+     end if
+  end if
   fdm_clock_log=.false.
   if(use_fdm.and.hydro.and..not.static.and.myid==1)then
      fdm_clock_env=''
@@ -779,7 +797,7 @@ recursive subroutine amr_step(ilevel,icount)
      if(use_fdm.and.hydro.and..not.pic.and..not.static.and.levelmin<nlevelmax)then
         advance_synchronized_fdm=all(nsubcycle(levelmin:nlevelmax-1)==1)
      endif
-     if(use_fdm.and..not.advance_uniform_wave.and..not.advance_synchronized_fdm)then
+     if(use_fdm.and..not.advance_uniform_wave.and..not.advance_synchronized_fdm.and..not.advance_hjm_subcycle)then
         if(fdm_clock_log)fdm_clock_used=dtnew(ilevel)
         call fdm_step(ilevel)
      endif
@@ -927,6 +945,7 @@ recursive subroutine amr_step(ilevel,icount)
         else
            call amr_step(ilevel+1,1)
         endif
+        if(advance_hjm_subcycle) call fdm_finish_hjm_subcycle(ilevel,fdm_clock_log)
         ! Restrict FDM psi/(rho,S) from the completed finer level so
         ! non-leaf cells stay fresh (derefinement resumes from restricted
         ! values; wave->fluid parents get rho=<|psi|^2>, unwrapped S).
@@ -943,10 +962,10 @@ recursive subroutine amr_step(ilevel,icount)
         ! Otherwise, update time and finer level time-step
         dtold(ilevel+1)=dtnew(ilevel)/dble(nsubcycle(ilevel))
         dtnew(ilevel+1)=dtnew(ilevel)/dble(nsubcycle(ilevel))
-        call update_time_with_fdm(ilevel,advance_synchronized_fdm,fdm_clock_log)
+        call update_time_with_fdm(ilevel,advance_synchronized_fdm,fdm_clock_log,merge(icount,0,advance_hjm_subcycle))
      end if
   else
-     call update_time_with_fdm(ilevel,advance_synchronized_fdm,fdm_clock_log)
+     call update_time_with_fdm(ilevel,advance_synchronized_fdm,fdm_clock_log,merge(icount,0,advance_hjm_subcycle))
   end if
   if(lb_timing_sample)then
      call cpu_time(t_lb_cpu_level_end)
@@ -992,7 +1011,7 @@ recursive subroutine amr_step(ilevel,icount)
      call chimes_prepare_level(ilevel,.true.)
 #endif
      if(fdm_clock_log)then
-        if(advance_synchronized_fdm)fdm_clock_used=dtnew(ilevel)
+        if(advance_synchronized_fdm.or.advance_hjm_subcycle)fdm_clock_used=dtnew(ilevel)
         fdm_clock_gas=dtnew(ilevel)
      end if
      call godunov_fine(ilevel)
