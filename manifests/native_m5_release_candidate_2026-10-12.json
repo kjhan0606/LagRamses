@@ -760,6 +760,33 @@
       "/gpfs/kjhan/LRD_JWST/.agn128-complete-sed-domain.2ZQZwEkQ/agn-domain-time-crosscheck.json": "338877b1ee676e6518a6b76ff812900db0677fb72d16a447ca01dd922a3aa4ac"
     }
   },
+  "thermal_mechanical_agn_offline_band_coverage_2026_12_16": {
+    "status": "offline_reference_only",
+    "job": 1762152,
+    "source_version": "200dbbf4e606bbf4a7d6d72c7883951940c8f57a",
+    "primary_reference": "https://doi.org/10.3847/1538-4357/ae41bd",
+    "coarse_ledger_sha256": "082961a5ba213a69f349ed6ebd35c07fc7c229193dc073918e87512c085855c2",
+    "profile": "snrt_agn25_joint_diag_20261102_v1",
+    "profile_edges_sha256": "439a3f1317ebdec5aa0054026b82d9ee0d059104a2ba461ca1aeb44d790ed58e",
+    "energy_bounds_ev": [
+      0.01,
+      10000.0
+    ],
+    "positively_weighted_samples": 16567,
+    "weighted_fraction_above_10kev": 0.06798010320315777,
+    "weighted_fraction_below_0p01ev": 2.1064138566969134e-05,
+    "weighted_fraction_above_10kev_in_adaf_states": 0.5837829916458458,
+    "weighted_fraction_above_10kev_in_disk_corona_states_at_or_below_reference_mdot_one": 0.07857938193830805,
+    "weighted_fraction_above_10kev_in_disk_corona_states_above_reference_mdot_one": 0.03495359207254256,
+    "per_state_fraction_above_10kev_range": [
+      0.0008692127911554074,
+      0.8475078557139829
+    ],
+    "max_abs_difference_vs_scalar_moment_builder_six_states": 3.078726162897283e-10,
+    "scope": "Pinned intrinsic SED shapes weighted by the thermal-run luminosity-time proxy. Numerical grid coverage across the sampled states does not determine accepted radiative receipts, energy escape or deposition, or the accuracy of any material interaction channel.",
+    "report": "/gpfs/kjhan/LRD_JWST/.agn-domain-band-coverage.RHYAVzpg/result.json",
+    "report_sha256": "034cb4444446a8dea3df73e34b43de7ee4377189a287e9c38d8fc28bab7244dd"
+  },
   "not_new_requirements": [
     "unselected P4 snapshot ingestion payload",
     "unselected production thermal atlas",
