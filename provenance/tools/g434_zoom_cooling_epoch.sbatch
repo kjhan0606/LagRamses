@@ -20,11 +20,28 @@ cmp "$0" <(git -C "$repo" show "$rev:$tool")
 prior=$base/runs/qumond_g434_sources_1764616
 config=$base/runs/qumond_g434_sources_1765622
 build=$base/builds/g434_midpoint_1765995
-case "$SLURM_ARRAY_TASK_ID" in
-    0) mode=endpoint; timestep=.170; steps=1 ;;
-    1) mode=endpoint; timestep=.085; steps=2 ;;
-    2) mode=both; timestep=.170; steps=1 ;;
-    3) mode=both; timestep=.085; steps=2 ;;
+placement=\${2:-default}
+binding=()
+executable=$build/ramses_final3d
+case "$placement" in
+    default)
+        case "$SLURM_ARRAY_TASK_ID" in
+            0) mode=endpoint; timestep=.170; steps=1 ;;
+            1) mode=endpoint; timestep=.085; steps=2 ;;
+            2) mode=both; timestep=.170; steps=1 ;;
+            3) mode=both; timestep=.085; steps=2 ;;
+            *) exit 2 ;;
+        esac
+        name=g434_zoom_heat_$SLURM_JOB_ID
+        ;;
+    packed|split)
+        mode=endpoint; timestep=.085; steps=1
+        executable=$config/ramses_final3d
+        name=g434_socket_pair_$SLURM_JOB_ID/$placement
+        if [[ "$placement" == packed ]]; then distribution=block:block; else distribution=block:cyclic; fi
+        binding=(--distribution="$distribution")
+        export I_MPI_PIN=0
+        ;;
     *) exit 2 ;;
 esac
 (cd "$prior"; grep -Fxq G434_QUMOND_ADAPTIVE_CHECKPOINT_VERIFIED COMPLETE
@@ -37,13 +54,13 @@ esac
 free=$(df -B1 --output=avail "$base/analysis" | tail -1)
 budget=1073741824
 test "$free" -gt "$budget"
-out=$base/analysis/g434_zoom_heat_$SLURM_JOB_ID
+out=$base/analysis/$name
 mkdir "$out"
 cd "$out"
 trap 'touch FAILED' ERR
 cp "$0" job.sbatch
 printf '%s\n' "$rev" > revision.txt
-cp "$build/ramses_final3d" ramses_final3d
+cp "$executable" ramses_final3d
 for path in "$config"/ic{8,9,10,11,12} "$config/ssp"; do ln -s "$path" .; done
 mkdir output_00003
 for name in COMPLETE data_00003.h5; do ln -s "$prior/output_00003/$name" "output_00003/$name"; done
@@ -61,7 +78,7 @@ for setting in "nstepmax=$max_step" nrestart=3 noutput=1 aout=1.1 tout=1.0d100 \
     dust_mass_enabled=.false. abort_on_mg_nonconvergence=.true.; do
     grep -Fxq "$setting" <(sed -E 's/^[[:blank:]]*//;s/[[:blank:]]*$//' effective.nml)
 done
-printf '%s\n' "Effective namelist: $out/effective.nml" "Build: 1765995, method: $mode, step: $timestep, intervals: $steps" \
+printf '%s\n' "Effective namelist: $out/effective.nml" "Executable: $executable, method: $mode, step: $timestep, intervals: $steps, placement: $placement" \
     "Checkpoint: $prior/output_00003 (read-only input links)." \
     "noutput=1 aout=1.1 tout=1e100 foutput=1e9 fbackup=1e9." \
     "No new snapshots or backups. Diagnostics budget $budget bytes. Available bytes $free." | tee output_policy.txt
@@ -83,8 +100,14 @@ export RAR_NATIVE_PARTICLE_CLOUD_WIDTH=0.000244140625 RAR_NATIVE_SINK_CLOUD_WIDT
 export PHASE0_STELLAR_ENRICHMENT=1 PHASE0_YIELD_TABLE="$out/ssp/phase0_yields.dat"
 export PHASE0_SNIA_RUNTIME_CONTRACT="$out/ssp/snia_effective_ssp_runtime.nml"
 if [[ "$mode" == both ]]; then export RAR_COOLING_EPOCH="$mode"; fi
-srun --mpi=pmi2 --nodes=1 --ntasks=16 --cpu-bind=cores --output='rank_%t.log' --error='rank_%t.log' \
-    ./ramses_final3d effective.nml > launcher.log 2>&1
+TIMEFORMAT='elapsed_seconds=%R'
+{ time srun --mpi=pmi2 --nodes=1 --ntasks=16 --cpu-bind=cores "\${binding[@]}" \
+    --output='rank_%t.log' --error='rank_%t.log' \
+    bash -c 'cpu=$(sed -n "s/^Cpus_allowed_list:[[:blank:]]*//p" /proc/self/status)
+             [[ "$cpu" =~ ^[0-9]+$ ]] || exit 33
+             socket=$(cat "/sys/devices/system/cpu/cpu$cpu/topology/physical_package_id")
+             printf "RAR_CPU_PLACEMENT %s %s %s\\n" "$SLURM_PROCID" "$cpu" "$socket"
+             exec ./ramses_final3d effective.nml' > launcher.log 2>&1; } 2> timing.txt
 grep -Fq 'Run completed' rank_0.log
 if grep -Eqi 'FATAL:|failed to converge|ERROR:|NaN/Inf detected|Native composite .*failed' rank_*.log; then exit 1; fi
 markers=$(grep -c RAR_COOLING_MIDPOINT_V1 rank_0.log || true)
@@ -102,5 +125,5 @@ from g434_uniform_heat import zoom
 print(json.dumps(zoom(Path("rank_0.log")), indent=2, allow_nan=False))
 PY
 sha256sum --strict --status -c inputs.sha256
-sha256sum inputs.sha256 rank_*.log launcher.log summary.json thermal.json > artifacts.sha256
+sha256sum inputs.sha256 rank_*.log launcher.log timing.txt summary.json thermal.json > artifacts.sha256
 printf 'G434_ZOOM_COOLING_EPOCH_VERIFIED\n' > COMPLETE
