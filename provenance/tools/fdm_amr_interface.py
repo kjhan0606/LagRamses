@@ -61,7 +61,28 @@ def regions(refined):
     return masks
 
 
-def compare(root, endpoint):
+def lowpass_force(fields, max_mode):
+    """Keep spherical integer modes on the common periodic box."""
+    n = fields.shape[-1]
+    mode = np.fft.fftfreq(n, d=1/n)
+    last = np.fft.rfftfreq(n, d=1/n)
+    select = mode[:, None, None]**2 + mode[None, :, None]**2 + last[None, None, :]**2 <= max_mode**2
+    axes = (-3, -2, -1)
+    return np.fft.irfftn(np.fft.rfftn(fields, axes=axes) * select, s=(n,)*3, axes=axes)
+
+
+def compare_regions(other, reference, masks):
+    delta = other - reference
+    summaries = {}
+    for name, mask in masks.items():
+        rms = float(np.sqrt(np.mean(np.sum(delta[:, mask]**2, axis=0))))
+        ref = float(np.sqrt(np.mean(np.sum(reference[:, mask]**2, axis=0))))
+        summaries[name] = dict(delta_rms_code=rms, reference_rms_code=ref,
+                               delta_over_reference=rms/ref if ref > 0 else None)
+    return summaries
+
+
+def compare(root, endpoint, *, spectral_bands=False):
     raw = {case: [fields(root / case / f"output_{i:05d}/data_{i:05d}.h5", case)
                   for i in (1, 2)] for case in CASES}
     initial_a = float(np.float32(.01))
@@ -70,6 +91,7 @@ def compare(root, endpoint):
     report = dict(endpoint=endpoint, report_level=LEVEL, regions={key: int(mask.sum()) for key, mask in masks.items()},
                   histories={}, force_change_comparison={})
     force_change = {}
+    force_initial = {}
     for case, (initial, final) in raw.items():
         for index, (header, _, mask, step) in enumerate((initial, final)):
             reference = raw["uniform"][index][0]
@@ -96,18 +118,24 @@ def compare(root, endpoint):
         )
         # Both models use the same periodic Poisson operator at each saved epoch.
         # Subtract the initial force separately to remove a static deposition offset.
-        force_change[case] = poisson_force(density.sum(axis=0), header) - poisson_force(
-            initial[1].sum(axis=0), initial[0])
+        force_initial[case] = poisson_force(initial[1].sum(axis=0), initial[0])
+        force_change[case] = poisson_force(density.sum(axis=0), header) - force_initial[case]
 
-    for other, reference in (("hjm_wave", "all_wave"), ("all_wave", "uniform"), ("hjm_wave", "uniform")):
-        delta = force_change[other] - force_change[reference]
-        summaries = {}
-        for name, mask in masks.items():
-            rms = float(np.sqrt(np.mean(np.sum(delta[:, mask]**2, axis=0))))
-            ref = float(np.sqrt(np.mean(np.sum(force_change[reference][:, mask]**2, axis=0))))
-            summaries[name] = dict(delta_rms_code=rms, reference_rms_code=ref,
-                                   delta_over_reference=rms/ref if ref > 0 else None)
-        report["force_change_comparison"][f"{other}_versus_{reference}"] = summaries
+    pairs = (("hjm_wave", "all_wave"), ("all_wave", "uniform"), ("hjm_wave", "uniform"))
+    for other, reference in pairs:
+        report["force_change_comparison"][f"{other}_versus_{reference}"] = compare_regions(
+            force_change[other], force_change[reference], masks)
+    if spectral_bands:
+        report["spectral_bands"] = {}
+        for limit in (8, 16):
+            initial = {case: lowpass_force(force_initial[case], limit) for case in CASES}
+            change = {case: lowpass_force(force_change[case], limit) for case in CASES}
+            report["spectral_bands"][limit] = {
+                f"{other}_versus_{ref}": {
+                    "initial_force": compare_regions(initial[other], initial[ref], masks),
+                    "force_change": compare_regions(change[other], change[ref], masks),
+                } for other, ref in pairs
+            }
     return report
 
 
@@ -115,5 +143,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("endpoint", type=float)
+    parser.add_argument("--spectral-bands", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(compare(args.root, args.endpoint), indent=2, allow_nan=False))
+    print(json.dumps(compare(args.root, args.endpoint, spectral_bands=args.spectral_bands),
+                     indent=2, allow_nan=False))
