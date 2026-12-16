@@ -15,6 +15,7 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 revision=$1
 model=${2:-newton}
+fft_artifact=${3:-}
 [[ "$model" == newton || "$model" == qumond || "$model" == stellar || "$model" == adaptive || "$model" == zoom-tracer ]]
 script=provenance/tools/rar_hilbert_restore.sbatch
 cmp "$0" <(git -C "$repo" show "$revision:$script")
@@ -86,9 +87,22 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FA
 unset PYTHONPATH PYTHONOPTIMIZE
 while IFS= read -r flag; do unset "$flag"; done < <(compgen -e RAR_ || true)
 python=/home/kjhan/miniconda3/bin/python
+if [[ -n "$fft_artifact" ]]; then
+    test "$model" = zoom-tracer
+    [[ "$fft_artifact" =~ ^[0-9]+$ ]]
+    fft=$base/builds/qumond_g434_fft_$fft_artifact
+    (cd "$fft"
+     grep -Fxq G434_ADAPTIVE_MPI_FFT_RELINK_VERIFIED COMPLETE
+     sha256sum --strict --status -c artifacts.sha256 parents.sha256 reference_objects.sha256)
+    cmp "$fft/reference-final3d" "$base/runs/rar_hilbert_restore_1763964/ramses_final3d"
+    cp "$fft/ramses_final3d" .
+    sha256sum "$fft/artifacts.sha256" ramses_final3d > build.log
+    export RAR_QUMOND_MPI_FFT=1
+fi
 if [[ "$model" == zoom-tracer ]]; then
     env -u LD_LIBRARY_PATH "$python" -B provenance/tools/qumond_zoom_tracer.py . 3 5
 fi
+if [[ -z "$fft_artifact" ]]; then
 "$python" -B - "$donor" "$verified" "$model" <<'PY' > build.log 2>&1
 import shlex
 import subprocess
@@ -122,6 +136,7 @@ for i, arg in enumerate(link):
         link[i] = Path(arg).name if Path(arg).name in replaced else str(verified / arg)
 subprocess.run(link, check=True)
 PY
+fi
 if [[ "$model" != newton ]]; then
     export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
     export RAR_QUMOND_FFT_PRECOND=1 RAR_QUMOND_EVOLVE_DT=0.01
@@ -139,6 +154,9 @@ if [[ "$model" == adaptive || "$model" == zoom-tracer ]]; then
 fi
 if [[ "$model" == zoom-tracer ]]; then
     export RAR_QUMOND_ZOOM_TRACER=1
+fi
+if [[ -n "$fft_artifact" ]]; then
+    printf 'Use adaptive MPI FFT build %s.\n' "$fft_artifact" >> storage.txt
 fi
 for mode in continuous resume; do
     (
