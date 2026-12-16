@@ -278,6 +278,7 @@ subroutine fdm_drift_fft_reflux(ilevel, dt_half)
   use amr_commons
   use poisson_commons
   use fdm_commons
+  use morton_hash, only: morton_nbor_grid
 #include "amr_index.h"
   implicit none
 #ifndef WITHOUTMPI
@@ -290,9 +291,27 @@ subroutine fdm_drift_fft_reflux(ilevel, dt_half)
   integer::ind_child,i,nchild,nchild_global,info
   real(dp),dimension(:),allocatable::rho_parent_old,rho_parent_next
   real(dp)::rho_old,rho_new,scale_amp,reflux_tol
+  logical::transfer_audit
+  character(len=8)::audit_env
+  integer::audit_status,audit_region,face
+  real(dp)::parent_volume,child_volume,old_re,old_im,delta_child,initial_child
+  real(dp)::expected,applied,input_offset,predicted_offset
+  real(dp)::audit_local(8,2),audit_global(8,2)
 #ifdef FDMDEBUG
   real(dp)::max_scale_loc,max_scale_glob
 #endif
+
+  call get_environment_variable('RAR_FDM_FFT_REFLUX_AUDIT',audit_env,status=audit_status)
+  transfer_audit = audit_status == 0 .and. trim(audit_env) == '1'
+  if(transfer_audit)then
+     if(fdm_use_hjm.or.ilevel/=levelmin.or.nlevelmax/=levelmin+1.or..not.ic_refmap_fixed)then
+        if(myid==1)write(*,*)'ERROR: FFT transfer audit requires an all-wave fixed two-level mesh'
+        call clean_stop
+     end if
+     parent_volume=(0.5d0**ilevel*boxlen/dble(icoarse_max-icoarse_min+1))**ndim
+     child_volume=parent_volume/dble(twotondim)
+     audit_local=0.0d0
+  end if
 
   if(ilevel >= nlevelmax) then
      call fdm_drift_fft(ilevel,dt_half)
@@ -380,11 +399,36 @@ subroutine fdm_drift_fft_reflux(ilevel, dt_half)
 #ifdef FDMDEBUG
         max_scale_loc = max(max_scale_loc,abs(scale_amp-1.0d0))
 #endif
+        delta_child=0.0d0
+        initial_child=0.0d0
         do ind_child=1,twotondim
            icell_child = ICELL_OF(igrid_child,ind_child)
+           if(transfer_audit)then
+              old_re=psi_re(icell_child)
+              old_im=psi_im(icell_child)
+              initial_child=initial_child+old_re**2+old_im**2
+           end if
            psi_re(icell_child) = psi_re(icell_child)*scale_amp
            psi_im(icell_child) = psi_im(icell_child)*scale_amp
+           if(transfer_audit)then
+              delta_child=delta_child+(psi_re(icell_child)-old_re)*(psi_re(icell_child)+old_re) &
+                   +(psi_im(icell_child)-old_im)*(psi_im(icell_child)+old_im)
+           end if
         end do
+        if(transfer_audit)then
+           ! Regions 1 and 2 are octs at the exposed patch face and in its interior.
+           audit_region=2
+           do face=1,2*ndim
+              if(morton_nbor_grid(igrid_child,child_level,face)==0) audit_region=1
+           end do
+           expected=(rho_new-rho_old)*parent_volume
+           applied=delta_child*child_volume
+           input_offset=initial_child*child_volume-rho_old*parent_volume
+           predicted_offset=0.0d0
+           if(rho_old>reflux_tol) predicted_offset=input_offset*(rho_new-rho_old)/rho_old
+           audit_local(:,audit_region)=audit_local(:,audit_region)+[1.0d0,expected,abs(expected), &
+                applied,abs(applied),abs(applied-expected),abs(input_offset),abs(applied-expected-predicted_offset)]
+        end if
      end do
 
      if(fdm_ghost2) then
@@ -399,6 +443,20 @@ subroutine fdm_drift_fft_reflux(ilevel, dt_half)
         call move_alloc(rho_parent_next,rho_parent_old)
      end if
   end do
+
+  if(transfer_audit)then
+#ifndef WITHOUTMPI
+     call MPI_ALLREDUCE(audit_local,audit_global,size(audit_local),MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,info)
+#else
+     audit_global=audit_local
+#endif
+     if(myid==1)then
+        do audit_region=1,2
+           write(*,'(A,1X,3(I0,1X),*(ES25.16E3,1X))') 'RAR_FDM_FFT_TRANSFER_V1', &
+                nstep_coarse,ilevel,audit_region,dt_half,audit_global(:,audit_region)
+        end do
+     end if
+  end if
 
 #ifdef FDMDEBUG
   max_scale_glob = max_scale_loc
