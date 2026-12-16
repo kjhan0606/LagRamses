@@ -31,7 +31,7 @@ def prepare(root, template):
         for name, external in CASES.items():
             case = root / f"{level}_{name}"
             case.mkdir()
-            nml = template.read_text().format(level=level, ngrid=n**3, vector=",".join(map(str, external)))
+            nml = template.read_text().format(level=level, cap=level + 1, ngrid=n**3, vector=",".join(map(str, external)))
             (case / "effective.nml").write_text(nml)
 
 

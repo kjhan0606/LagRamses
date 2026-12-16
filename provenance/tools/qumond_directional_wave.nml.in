@@ -38,7 +38,7 @@
 /
 &AMR_PARAMS
  levelmin={level}
- levelmax={level}
+ levelmax={cap}
  boxlen=1.
  nexpand=6*0
  ngridtot={ngrid}
