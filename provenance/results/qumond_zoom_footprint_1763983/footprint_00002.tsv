@@ -1,0 +1,4 @@
+level	initial	mass_cut	tracer	initial_held_mass_cut	initial_held_tracer	shared
+3	64	64	64	64	64	64
+4	64	57	64	57	64	57
+5	8	9	13	4	8	9
