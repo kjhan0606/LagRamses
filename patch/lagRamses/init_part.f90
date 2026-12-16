@@ -1433,8 +1433,8 @@ subroutine init_part
            call clean_stop
         endif
         write(*,*) 'RAR_QUMOND_FRESH_V1',aexp,Mseed,4d0*0.5d0**nlevelmax/aexp
-     else if(nsink/=1.or.initial_part_count/=1.or.nDM/=0)then
-        write(*,*) 'Composite stellar PIC requires exactly one initial sink and no other particles'
+     else if(nsink<1.or.initial_part_count/=nsink.or.nDM/=0)then
+        write(*,*) 'Composite stellar PIC requires one initial particle per physical sink and no other particles'
         call clean_stop
      else
         write(*,*) 'RAR_QUMOND_SEED_V1',aexp,msink(1),4d0*0.5d0**nlevelmax/aexp

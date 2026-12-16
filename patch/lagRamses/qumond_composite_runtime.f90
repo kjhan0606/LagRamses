@@ -6,7 +6,7 @@ module qumond_composite_runtime
   use qumond_native_partition, only: build_qumond_native_partition
   use qumond_composite_particles
   use qumond_composite_sinks
-  use pm_commons, only: nsink,vsink
+  use pm_commons, only: nsink,vsink,idsink
   use hydro_commons, only: uold,unew,smallr,nvar,courant_factor
 #ifdef PHASE0_STELLAR_ENRICHMENT
   use stellar_enrichment_config, only: use_channel_resolved_feedback
@@ -485,7 +485,7 @@ contains
   end subroutine qumond_evolution_end
 
   subroutine qumond_regrid_endpoint()
-    real(dp) :: bh_velocity(3)
+    real(dp),allocatable :: bh_velocity(:,:)
     integer::lev,created,destroyed,v,export_status
     integer(i8b)::previous_leaves,new_leaves
     real(dp),allocatable::before_cells(:,:)
@@ -508,7 +508,7 @@ contains
        scale(v)=composite_global_sum(partition,sum(abs(uold(qh_composite_mesh%cell,v))*qh_composite_mesh%volume))
     enddo
     if(qh_stellar_pic)call native_particle_remap(qh_composite_mesh,.false.)
-    if(qh_sink_sources.and.nsink>0)bh_velocity=vsink(1,:)
+    if(qh_sink_sources)bh_velocity=vsink(:nsink,:)
     created=0;destroyed=0
     do lev=levelmin,nlevelmax-1
        if(numbtot(1,lev)==0)exit
@@ -524,9 +524,7 @@ contains
     enddo
     if(qh_sink_sources)then
        if(.not.native_sinks_cached())call fail('remap changed BH')
-       if(nsink>0)then
-          if(any(vsink(1,:)/=bh_velocity))call fail('remap changed BH velocity')
-       endif
+       if(any(vsink(:nsink,:)/=bh_velocity))call fail('remap changed BH velocity')
     endif
     topology_changed=composite_global_sum(partition,merge(1d0,0d0,created/=0.or.destroyed/=0))>0d0
     if(.not.topology_changed)then
@@ -591,6 +589,7 @@ contains
 
   subroutine qumond_stellar_endpoint()
     integer :: lev,ivar,i,prior_sinks
+    integer,allocatable :: prior_ids(:)
     if(.not.qh_stellar_sources.or.evolution_open.or.saved_time/=t.or.published_generation/=source_generation) &
          call fail('stellar source transaction requires a synchronized completed endpoint')
     associate(mesh=>qh_composite_mesh)
@@ -634,12 +633,18 @@ contains
        call native_sinks_sync_clouds(.true.)
        call native_sinks_inventory(mesh,'before_creation')
        prior_sinks=nsink
+       if(.not.qh_fresh_sink)prior_ids=idsink(:nsink)
        qh_seed_window=qh_fresh_sink.and.prior_sinks==0
        if(qh_seed_window)call diag_rar_global_inventory('before_native_seed')
        call create_sink
        if(qh_seed_window)call diag_rar_global_inventory('after_native_seed')
        qh_seed_window=.false.
-       if(nsink<prior_sinks.or.nsink>1)call fail('unexpected composite sink transition')
+       if(qh_fresh_sink)then
+          if(nsink<prior_sinks.or.nsink>1)call fail('unexpected composite seed transition')
+       else
+          if(nsink/=prior_sinks)call fail('preloaded composite sink count changed')
+          if(any(idsink(:nsink)/=prior_ids))call fail('preloaded composite sink identities changed')
+       endif
        call native_sinks_inventory(mesh,'after_creation')
        ! create_sink returns canonical base lists. Repartition before donor
        ! updates, using the already sampled common-time Bondi gas moments.

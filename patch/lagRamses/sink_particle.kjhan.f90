@@ -1186,6 +1186,7 @@ end subroutine kjhan_make_sink
 !################################################################
 !################################################################
 subroutine merge_sink(ilevel)
+  use poisson_commons, only: qh_sink_sources,qumond_history_abort
   use agn_feedback_deposition, only: agn_merge_pending
   use pm_commons
   use amr_commons
@@ -1464,6 +1465,10 @@ subroutine merge_sink(ilevel)
 ! call MPI_Bcast(gsink, nsink, MPI_INTEGER, 0, MPI_COMM_WORLD, info)
 #endif
   new_sink=igrp
+  if(qh_sink_sources.and.new_sink/=nsink)then
+     if(myid==1)write(*,*) 'Composite sink evolution requires an unchanged catalogue at merger search'
+     call qumond_history_abort()
+  endif
 ! call mpi_barrier(MPI_COMM_WORLD, info)
   if(myid==1)then
      write(*,*)'Found ',new_sink,' groups from', nsink

@@ -94,7 +94,7 @@ contains
 #endif
        if(qh_fresh_sink)then
           if(nsink/=0.or.global_live/=0)call fail('unexpected initial sink cloud')
-       else if(qh_sink_sources.and.(nsink/=1.or.global_live==0))then
+       else if(qh_sink_sources.and.(nsink<1.or.global_live<nsink))then
           call fail('missing initial sink cloud')
        endif
     endif
