@@ -55,7 +55,7 @@
  ivar_refine=-1
  ic_refmap_fixed=.false.
  mass_sph=0.001953125
- m_refine=2*-1., 1., -1.
+ m_refine=1., -1.
 /
 &HYDRO_PARAMS
  gamma=1.6666666666666667

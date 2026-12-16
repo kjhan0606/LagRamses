@@ -45,6 +45,10 @@ def verify(run, ranks, steps, adaptive):
     begin = records(log, "RAR_QUMOND_EVOLVE_BEGIN_V1", 5)
     end = records(log, "RAR_QUMOND_EVOLVE_END_V1", 5)
     publication = records(log, "RAR_QUMOND_PUBLICATION_V1", 10)
+    if len(begin) == steps + 1:
+        # update_time can observe nstepmax after the next CFL calculation.
+        np.testing.assert_allclose(begin[-1, :2], [steps, end[-1, 2]], atol=1e-14, rtol=0.)
+        begin = begin[:-1]
     if len(begin) != steps or len(end) != steps or np.max(abs(publication[:, 5:7])) > 1e-9:
         raise ValueError(f"bad evolution count or Poisson residual in {run}")
     np.testing.assert_array_equal(begin[:, 0], np.arange(steps))
