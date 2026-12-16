@@ -1,0 +1,5 @@
+Fixed two-level gas gravity, base 32, fine 64, at z49. One step per gravity law.
+Refinement mask shifted by one quarter of the periodic box in x; gas fields remain fixed.
+noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1000000000. Full snapshots and backups=0.
+Reserve 5 GiB for restricted initial fields, leaf tables and logs. Available bytes 185954736275456.
+Binary is copied from verified Group 434 parent interface job 1766497.
