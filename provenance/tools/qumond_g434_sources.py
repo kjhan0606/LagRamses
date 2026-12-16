@@ -113,7 +113,7 @@ def stage(qumond, lcdm, gas_deck, output):
                       "fixed_refinement_mask":True,"steps":1},indent=2))
 
 
-def audit(path, resume_from, expected_steps=1, timestep=None):
+def audit(path, resume_from, expected_steps=1, timestep=None, adaptive=False):
     log = path.read_text()
     if "Run completed" not in log or re.search(r"ERROR:|FATAL:|failed to converge|NaN/Inf detected|did not converge",log,re.I):
         raise ValueError("The coupled Group 434 startup did not complete cleanly")
@@ -129,13 +129,22 @@ def audit(path, resume_from, expected_steps=1, timestep=None):
         raise ValueError("Missing synchronized steps or gravity fields")
     if field[:,2].min()<1_000_000 or np.max(abs(field[:,5:7]))>1e-9:
         raise ValueError("Inaccurate gravity fields")
-    if np.max(abs(field[:,7]))>1e-12 or not np.all(field[:,2]==field[0,2]):
+    regrids = records(log, "RAR_QUMOND_MPI_REGRID_V1", 4) if adaptive else np.empty((0, 4))
+    if np.max(abs(field[:,7]))>1e-12 or (not adaptive and not np.all(field[:,2]==field[0,2])):
         raise ValueError("Unexpected source integral or change to the fixed initial topology")
+    if adaptive:
+        if field[0,2] != 72_006_460 or log.count("ic_pvar_00013") < 5:
+            raise ValueError("Initial zoom does not match the verified mesh or tracer inputs were not read")
+        if len(regrids):
+            np.testing.assert_array_equal(regrids[:, 2], np.r_[field[0,2], regrids[:-1,3]])
+            np.testing.assert_equal(regrids[-1,3], field[-1,2])
+        else:
+            np.testing.assert_equal(field[-1,2], field[0,2])
     inventory = re.sub(r"RAR_GLOBAL_INVENTORY_V1\s*","RAR_GLOBAL_INVENTORY_V1",log)
     gas = records(inventory,"RAR_GLOBAL_INVENTORY_V1before_native_return",33)
     endpoint = records(inventory,"RAR_GLOBAL_INVENTORY_V1after_native_birth",33)
     for row in (gas,endpoint):
-        if (row.shape!=(expected_steps,33) or np.any(row[:,21]!=field[0,2])
+        if (row.shape!=(expected_steps,33) or (not adaptive and np.any(row[:,21]!=field[0,2]))
                 or np.any(row[:,22]!=0) or np.any(row[:,[23,29,30,31]])):
             raise ValueError("Invalid particle census or coverage")
         if np.any(row[:,3]<=0.) or not np.isfinite(row).all():
@@ -167,7 +176,7 @@ def audit(path, resume_from, expected_steps=1, timestep=None):
         if not np.allclose(endpoint[:,3],reference["gas_mass"],rtol=1e-11,atol=0.):
             raise ValueError("Gas mass changed across the fixed-mesh continuation")
     print(json.dumps(dict(leaves=int(field[0,2]),initial_scale_factor=initial_scale,final_scale_factor=gas[-1,1],
-                          completed_steps=len(end),stars=int(endpoint[-1,24]),sinks=int(sink[-1,2]),
+                          completed_steps=len(end),final_leaves=int(field[-1,2]),regrids=regrids.tolist(),stars=int(endpoint[-1,24]),sinks=int(sink[-1,2]),
                           gas_mass=float(endpoint[-1,3]),iterations=field[:,3:5].astype(int).tolist(),
                           initial_time=float(end[0,1]),final_time=float(end[-1,2]),timesteps=end[:,3].tolist(),
                           final_gas_momentum=endpoint[-1,4:7].tolist(),final_gas_energy=float(endpoint[-1,7]),
@@ -212,6 +221,7 @@ if __name__=="__main__":
     audit_parser.add_argument("--resume-from",type=Path)
     audit_parser.add_argument("--expected-steps",type=int,default=1)
     audit_parser.add_argument("--timestep",type=float)
+    audit_parser.add_argument("--adaptive", action="store_true")
     compare_parser=mode.add_parser("compare-timesteps")
     compare_parser.add_argument("full",type=Path)
     compare_parser.add_argument("half",type=Path)
@@ -221,4 +231,4 @@ if __name__=="__main__":
     elif args.mode=="compare-timesteps":
         compare_timesteps(args.full,args.half)
     else:
-        audit(args.log,args.resume_from,args.expected_steps,args.timestep)
+        audit(args.log,args.resume_from,args.expected_steps,args.timestep,args.adaptive)

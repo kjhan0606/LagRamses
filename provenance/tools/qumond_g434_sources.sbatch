@@ -20,6 +20,7 @@ checkpoint_job=${4:-}
 continuation=${5:-standard}
 fft_build=${6:-}
 baseline_job=${7:-}
+tracer_build=${8:-}
 case "$continuation" in
     standard) timestep=0.01; steps=1 ;;
     matched_full) timestep=0.085; steps=1 ;;
@@ -41,7 +42,8 @@ trap 'touch FAILED' ERR
 cp "$0" job.sbatch
 printf '%s\n' "$revision" > revision.txt
 git -C "$repo" archive "$revision" -- provenance/tools/qumond_g434_sources.py \
-    tests/{check_qumond_cosmo_step,check_grafic_zoom_reader}.py | tar xf -
+    tests/{check_qumond_cosmo_step,check_grafic_zoom_reader}.py \
+    provenance/tools/{qumond_zoom_tracer,lcdm_g434_metal_layout}.py | tar xf -
 export PYTHONPATH="$PWD/tests"
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FALSE
 if [[ "$mode" == stage ]]; then
@@ -70,16 +72,24 @@ fi
 
 [[ "$mode" =~ ^[1-9][0-9]*$ ]]
 case "$phase" in
-    compare|checkpoint|resume) ;;
+    compare|checkpoint|resume|adaptive) ;;
     *) exit 2 ;;
 esac
 budget=268435456
 if [[ "$phase" == checkpoint ]]; then budget=25769803776; fi
+if [[ "$phase" == adaptive ]]; then budget=1073741824; fi
 test "$free" -gt "$budget"
 stage=$base/runs/qumond_g434_sources_$mode
 if [[ "$phase" == compare ]]; then
     verified=$base/runs/qumond_mpi_stellar_1763265
     (cd "$verified"; grep -Fxq RAR_QUMOND_MPI_SINK_VERIFIED COMPLETE; sha256sum --status -c artifacts.sha256 inherited_objects.sha256)
+elif [[ "$phase" == adaptive ]]; then
+    test "$tracer_build" = 1763964
+    verified=$base/runs/rar_hilbert_restore_$tracer_build
+    (cd "$verified"
+     grep -Fxq HILBERT_STREAMING_CHECKPOINT_VERIFIED COMPLETE
+     sha256sum --status -c artifacts.sha256
+     printf '%s  ramses_final3d\n' 3a847b47b53dcb4c667b7c365b48dd83bfee9c24adf7082ee22e88b8d21cdc27 | sha256sum --status -c)
 else
     verified=$base/runs/rar_hilbert_restore_1763618
     (cd "$verified"
@@ -88,7 +98,14 @@ else
      printf '%s  ramses_final3d\n' b04d2f24d6640fe47a4517b4f8e1fe53ef428ac505ea2e601c8d5dd6de60c440 | sha256sum --status -c)
 fi
 (cd "$stage"; grep -Fxq G434_QUMOND_COUPLED_INPUTS_VERIFIED COMPLETE; sha256sum --status -c artifacts.sha256 parents.sha256)
-for level in 8 9 10 11 12; do ln -s "$stage/ic$level" "ic$level"; done
+for level in 8 9 10 11 12; do
+    if [[ "$phase" == adaptive ]]; then
+        mkdir "ic$level"
+        for field in "$stage/ic$level"/ic_*; do ln -s "$field" "ic$level/"; done
+    else
+        ln -s "$stage/ic$level" "ic$level"
+    fi
+done
 ln -s "$stage/ssp" ssp
 cp "$verified/ramses_final3d" .
 cmp ramses_final3d "$verified/ramses_final3d"
@@ -113,10 +130,24 @@ sed -e "s/^ nstepmax=1$/ nstepmax=$max_step/" -e "s/^ foutput=1000000000$/ foutp
 if [[ "$phase" == resume ]]; then
     sed -i -e 's/^ nrestart=0$/ nrestart=1/' -e '/^ outformat=/a\ informat="hdf5"' effective.nml
 fi
+max_level=12
+fixed_map=.true.
+if [[ "$phase" == adaptive ]]; then
+    max_level=13
+    fixed_map=.false.
+    # mass_sph is one mean L12 cell mass. Use eight mean cell masses at
+    # each parent level as the first mass-only refinement threshold.
+    sed -i -e 's/^ levelmax=12$/ levelmax=13/' -e 's/^ nsubcycle=5\*1$/ nsubcycle=6*1/' \
+        -e 's/^ nexpand=5\*0$/ nexpand=6*0/' -e 's/^ ic_refmap_fixed=.true.$/ ic_refmap_fixed=.false./' \
+        -e 's/^ m_refine=.*$/ m_refine=32768.,4096.,512.,64.,8.\n interpol_var=0\n interpol_type=0/' effective.nml
+    grep -Fxq ' m_refine=32768.,4096.,512.,64.,8.' effective.nml
+    grep -Fxq ' nsubcycle=6*1' effective.nml
+    "$python" -B provenance/tools/qumond_zoom_tracer.py . 8 12
+fi
 for field in cosmo=.true. hydro=.true. pic=.true. poisson=.true. sink=.true. rt=.false. \
-    "radiation_transport='none'" levelmin=8 levelmax=12 ngridmax_auto=.false. npartmax_auto=.false. \
+    "radiation_transport='none'" levelmin=8 "levelmax=$max_level" ngridmax_auto=.false. npartmax_auto=.false. \
     "nstepmax=$max_step" noutput=1 aout=1.1 tout=1.0d100 "foutput=$period" fbackup=1000000000 \
-    use_mond=.true. use_fftw=.true. abort_on_mg_nonconvergence=.true. ic_refmap_fixed=.true. \
+    use_mond=.true. use_fftw=.true. abort_on_mg_nonconvergence=.true. "ic_refmap_fixed=$fixed_map" \
     "riemann='hllc'" 'pressure_fix=.false.' cooling=.true. metal=.true. \
     "cooling_method='original'" dust_mass_enabled=.false. sink_AGN=.true. create_sinks=.true. "accretion_scheme='bondi'"; do
     grep -Fxq "$field" <(sed -e "s/^[[:blank:]]*//" -e "s/[[:blank:]]*$//" effective.nml)
@@ -155,8 +186,14 @@ printf 'Requested steps %s, synchronized timestep cap %s.\n' "$steps" "$timestep
 if [[ -n "$fft_build" ]]; then
     printf 'Distributed MPI FFT from build %s. Matched replicated reference job %s.\n'         "$fft_build" "$baseline_job" >> output_policy.txt
 fi
+if [[ "$phase" == adaptive ]]; then
+    printf 'Initial L8 through L12 level tracer plus gas mass cuts. L13 allowed. No new snapshots or backups.\n' >> output_policy.txt
+fi
 cat output_policy.txt
 sha256sum job.sbatch revision.txt effective.nml parents.sha256 output_policy.txt layout.txt ramses_final3d > inputs.sha256
+if [[ "$phase" == adaptive ]]; then
+    sha256sum ic*/ic_pvar_00013 provenance/tools/{qumond_zoom_tracer,lcdm_g434_metal_layout}.py >> inputs.sha256
+fi
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
 module load intel/compiler/2025.3.0 intel/mpi/2021.17
@@ -169,6 +206,9 @@ export RAR_QUMOND_STELLAR_PIC=1 RAR_QUMOND_STELLAR_SOURCES=1 RAR_NATIVE_PARTICLE
 export RAR_QUMOND_SINK_SOURCES=1 RAR_QUMOND_FRESH_SINK=1 RAR_GLOBAL_INVENTORY=1
 export RAR_QUMOND_FFT_PRECOND=1 RAR_QUMOND_EVOLVE_DT="$timestep" RAR_COOLING_FRW_INTEGRAL=1
 if [[ -n "$fft_build" ]]; then export RAR_QUMOND_MPI_FFT=1; fi
+if [[ "$phase" == adaptive ]]; then
+    export RAR_QUMOND_COMPOSITE_REGRID=1 RAR_QUMOND_ZOOM_TRACER=1
+fi
 export RAR_NATIVE_PARTICLE_CLOUD_WIDTH=0.000244140625 RAR_NATIVE_SINK_CLOUD_WIDTH=0.000244140625
 export PHASE0_STELLAR_ENRICHMENT=1 PHASE0_YIELD_TABLE="$run_dir/ssp/phase0_yields.dat"
 export PHASE0_SNIA_RUNTIME_CONTRACT="$run_dir/ssp/snia_effective_ssp_runtime.nml"
@@ -183,7 +223,7 @@ test "$(awk '{print $2}' placement.txt | sort -u | wc -l)" -eq "$nodes"
 awk '{count[$2]++} END {for (host in count) if (count[host] != expected) exit 1}' \
     expected="$ranks_per_node" placement.txt
 test -z "$(find . -maxdepth 1 -type d -name 'backup_*' -print -quit)"
-if [[ "$phase" == compare ]]; then
+if [[ "$phase" == compare || "$phase" == adaptive ]]; then
     test -z "$(find . -maxdepth 1 -type d -name 'output_*' -print -quit)"
 else
     test "$(find . -maxdepth 1 -type d -name 'output_*' -printf '%f\n')" = output_00001
@@ -201,6 +241,8 @@ done
 if [[ "$phase" == resume ]]; then
     "$python" -B provenance/tools/qumond_g434_sources.py audit rank_0.log \
         --resume-from "$prior/summary.json" --expected-steps "$steps" --timestep "$timestep" > summary.json
+elif [[ "$phase" == adaptive ]]; then
+    "$python" -B provenance/tools/qumond_g434_sources.py audit rank_0.log --adaptive > summary.json
 else
     "$python" -B provenance/tools/qumond_g434_sources.py audit rank_0.log > summary.json
 fi
@@ -213,4 +255,5 @@ case "$phase" in
         echo G434_QUMOND_CHECKPOINT_VERIFIED > COMPLETE ;;
     resume) echo G434_QUMOND_CHECKPOINT_RESUME_VERIFIED > COMPLETE ;;
     compare) echo G434_QUMOND_COUPLED_FIRST_STEP_VERIFIED > COMPLETE ;;
+    adaptive) echo G434_QUMOND_ADAPTIVE_FIRST_STEP_VERIFIED > COMPLETE ;;
 esac
