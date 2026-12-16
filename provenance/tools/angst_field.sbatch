@@ -14,6 +14,8 @@ root=/home/kjhan/BackUP/rar
 repo=$root/build/rar_qumond_amr_history_20261107
 rev=${1:?}
 mode=${2:?}
+product=${3:-fields}
+[[ "$product" == fields || "$product" == beam ]]
 case "$mode" in base|fine|wide) ;; *) exit 2 ;; esac
 test "$(df -B1 --output=avail /gpfs/kjhan/RAR_QUMOND | tail -1)" -gt 1073741824
 test "$(git -C "$repo" rev-parse "$rev^{commit}")" = "$rev"
@@ -43,7 +45,22 @@ unset PYTHONOPTIMIZE PYTHONPATH LD_LIBRARY_PATH
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 export MPLCONFIGDIR="$out/mpl"
 echo "$mode" > mode.txt
-srun -n1 /home/kjhan/miniconda3/bin/python -EsB provenance/tools/angst_field.py "$meta" "$root/data/vla_angst/s4g" "$root/data/vla_angst/hi_moment0_20261216" "$mode"
+if [[ "$product" == beam ]]; then
+    support=provenance/results/angst_support_1763907
+    git -C "$repo" archive "$rev" provenance/tools/angst_beam.py "$support"/{pairs.csv,artifacts.sha256} | tar -xf -
+    (cd "$support"; sha256sum -c --ignore-missing artifacts.sha256)
+    sha256sum "$support/pairs.csv" provenance/tools/angst_beam.py >> parents.sha256
+    srun -n1 /home/kjhan/miniconda3/bin/python -EsB provenance/tools/angst_beam.py \
+        "$meta" "$root/data/vla_angst/s4g" "$root/data/vla_angst/hi_moment0_20261216" \
+        "$hi/calibration.csv" "$support/pairs.csv" --mode "$mode"
+    outputs=(beam.csv)
+    marker=ANGST_BEAM_COMPLETE
+else
+    srun -n1 /home/kjhan/miniconda3/bin/python -EsB provenance/tools/angst_field.py \
+        "$meta" "$root/data/vla_angst/s4g" "$root/data/vla_angst/hi_moment0_20261216" "$mode"
+    outputs=(fields.csv rays.npz)
+    marker=ANGST_FIELD_COMPLETE
+fi
 sha256sum -c --status parents.sha256
-sha256sum revision.txt job.sbatch parents.sha256 fields.csv rays.npz mode.txt > artifacts.sha256
-echo ANGST_FIELD_COMPLETE > COMPLETE
+sha256sum revision.txt job.sbatch parents.sha256 "${outputs[@]}" mode.txt > artifacts.sha256
+printf '%s\n' "$marker" > COMPLETE

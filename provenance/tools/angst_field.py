@@ -49,6 +49,8 @@ def solve(sources,n,dx,unit,planes=None):
             half = 320//dx
             section = slice(n//2-half,n//2+half)
             planes.append(mid[:,section,section].copy())
+        if midplanes is not None:
+            midplanes.append(mid)
         xy = np.stack([map_coordinates(a,points/dx+n/2-.5,order=1) for a in mid])
         samples.append(-np.sum(xy*rays[:,None,:],axis=0))
     return samples
@@ -152,6 +154,9 @@ def measure(meta, images, maps, mode, iso='1_25p5', thickness='0.2', *, export=T
             halo = dm_v2(kpc,mass,r200,c)*1e16/(kpc*M_PER_KPC)
             nfw = bar+halo[:,None]
             bank[f'{name}_{ml}_{shift}'] = np.stack([bar,q,nfw])
+            if receive_fields is not None:
+                receive_fields(name,ml,center,pa,float(b['axis']),dx,unit,midplanes,
+                               (mass,r200,c),q,nfw,gasmap,gh)
             speeds = []
             for field in (bar,q,nfw):
                 assert np.all(field.mean(axis=1)>0)
