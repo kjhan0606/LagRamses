@@ -11,7 +11,7 @@ from check_qumond_parent_step import BOX, FIELDS, H0, OMEGA, lowpass, namelist, 
 from qumond_parent_force import blocks, interface_residual, spectral_gap, spectral_newtonian
 
 
-def prepare(archive, coarse=5):
+def prepare(archive, coarse=5, shift_x_quarter=False):
     norm = json.loads(Path("normalization.json").read_text())
     branch = norm["qumond_baryon_only_gr"]
     amplitude = np.sqrt(norm["reference"]["force_pnorm"] / branch["music_pnorm"])
@@ -27,6 +27,8 @@ def prepare(archive, coarse=5):
                 values = np.zeros((n, n, n))
                 if level == coarse:
                     values[3*n//8:5*n//8, 3*n//8:5*n//8, 3*n//8:5*n//8] = 1
+                    if shift_x_quarter:
+                        values = np.roll(values, n//4, axis=2)
             else:
                 values = blocks(filtered, n) * scale
             path = Path(f"ic{level}/ic_{field}")
@@ -134,11 +136,12 @@ if __name__ == "__main__":
     parser.add_argument("action", choices=("prepare", "measure"))
     parser.add_argument("archive", type=Path)
     parser.add_argument("--coarse", type=int, choices=(5, 6), default=5)
+    parser.add_argument("--shift-x-quarter", action="store_true")
     parser.add_argument("--max-reference", type=int, choices=(128, 256), default=128)
     parser.add_argument("--newton", type=Path)
     parser.add_argument("--qumond", type=Path)
     args = parser.parse_args()
     if args.action == "prepare":
-        prepare(args.archive, args.coarse)
+        prepare(args.archive, args.coarse, args.shift_x_quarter)
     else:
         print(json.dumps(measure(args.newton, args.qumond, args.archive, args.max_reference), indent=2, allow_nan=False))
