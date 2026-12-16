@@ -720,6 +720,32 @@
     "nodes": 979,
     "material_rows": 170200,
     "radiation_knots": 283185,
+    "mechanical_ccsn_source_events": {
+      "status": "validated_native_event_source",
+      "scope": "Mixed v5 CCSN events in the existing channel-resolved SSP evaluator. Each successful channel-3 fate carries its own positive energy and the existing IMF and birth-Z weight. The optional result uses the half-open age interval (previous,current] and excludes failed, direct-collapse, pair-instability and AGB nodes.",
+      "package_positive_ccsn_nodes": 201,
+      "package_ccsn_event_energy_erg_range": [
+        1.1e+50,
+        1.18e+51
+      ],
+      "tested_interior_z_interval": {
+        "knots": 30,
+        "expected_events_per_initial_solar_mass": 0.00679786148,
+        "weighted_energy_erg_per_initial_solar_mass": 4.89559128e+48
+      },
+      "native_comparison": "Weighted sum agrees with channel-3 energy from the full native SSP driver. A split at an actual event age preserves event count and total energy. The empty interval and pair-channel rejection were exercised.",
+      "logs": {
+        "gfortran": {
+          "path": "/gpfs/kjhan/LRD_JWST/.ccsn-source-events.FikfPlt3/gfortran.log",
+          "sha256": "d86e083d31d2077f7d9367480b8ffb482d2152267fa82781febcbec0f6e3f1cd"
+        },
+        "ifx": {
+          "path": "/gpfs/kjhan/LRD_JWST/.ccsn-source-events.FikfPlt3/ifx.log",
+          "sha256": "d86e083d31d2077f7d9367480b8ffb482d2152267fa82781febcbec0f6e3f1cd"
+        }
+      },
+      "remaining": "Select and implement the conserved AMR receiver, including allocated source energy, radiative losses, and overlapping impulses. This source result does not exercise a gas momentum update."
+    },
     "native_coupled_validation": {
       "status": "passed_internal_mixed_stellar_feedback_radiation_and_dust",
       "scope": "Noncosmological six-step AGN-off and sink-off reference, M5, CPU CHIMES and D03/DL01 two-size co-moving dust. Kroupa effective SSP with publisher KL16/Fishlock and empirical N100/Maoz SNIa. Measured saved-state and deposition checks apply to this internal fixture.",

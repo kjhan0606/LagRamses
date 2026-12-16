@@ -13,7 +13,7 @@ module stellar_source_increment
        stellar_cumulative_t, stellar_source_t, clear_cumulative, clear_source, &
        cumulative_difference
   use stellar_yield_tables, only: stellar_yield_table_t
-  use stellar_ssp_sources, only: integrate_ssp_channel, ssp_source_ok
+  use stellar_ssp_sources, only: integrate_ssp_channel, ssp_source_ok, ccsn_event_t
 #ifdef STELLAR_RADIOACTIVE
   use stellar_radioactive_sources, only: active_radioactive_companion,integrate_radioactive_channel
   use stellar_radioactive_decay, only: radioactive_element_shift
@@ -72,7 +72,7 @@ contains
 
   subroutine integrate_ssp_channel_increment(table, population, channel_id, &
        previous_age_gyr, current_age_gyr, mass_min, mass_max, n_mass_bins, &
-       source, ierr, current_cumulative)
+       source, ierr, current_cumulative, ccsn_events)
     type(stellar_yield_table_t), intent(in) :: table
     type(stellar_population_t), intent(in) :: population
     integer, intent(in) :: channel_id, n_mass_bins
@@ -81,8 +81,10 @@ contains
     type(stellar_source_t), intent(out) :: source
     integer, intent(out) :: ierr
     type(stellar_cumulative_t), intent(out), optional :: current_cumulative
+    type(ccsn_event_t), allocatable, intent(out), optional :: ccsn_events(:)
 
     type(stellar_cumulative_t) :: previous, current
+    type(ccsn_event_t), allocatable :: events(:)
     integer :: ssp_ierr
 
     call clear_source(source)
@@ -109,8 +111,13 @@ contains
        return
     end if
 
-    call integrate_ssp_channel(table, population, channel_id, &
-         current_age_gyr, mass_min, mass_max, n_mass_bins, current, ssp_ierr)
+    if(present(ccsn_events))then
+       call integrate_ssp_channel(table,population,channel_id,current_age_gyr, &
+            mass_min,mass_max,n_mass_bins,current,ssp_ierr,previous_age_gyr,events)
+    else
+       call integrate_ssp_channel(table,population,channel_id,current_age_gyr, &
+            mass_min,mass_max,n_mass_bins,current,ssp_ierr)
+    endif
     if (ssp_ierr /= ssp_source_ok) then
        if(table%high_mass_ready)write(*,*) 'High-mass current cumulative failed: ',channel_id,ssp_ierr
        ierr = source_increment_err_ssp
@@ -132,6 +139,7 @@ contains
     ! integration. Retain that result here, before channels are summed.
     source%channel_condensed_mass(channel_id,1:2)=source%dust_species
     if (present(current_cumulative)) current_cumulative = current
+    if (present(ccsn_events)) call move_alloc(events,ccsn_events)
   end subroutine integrate_ssp_channel_increment
 
   subroutine source_condensed_donors(source,iron_mass,pah_mass,ierr)

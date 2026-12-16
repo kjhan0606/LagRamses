@@ -136,6 +136,7 @@ program parsec_mixed_lowmass_test
   call require(status==0,'32-bin shared weights')
   call mixed_source_weights(table,population,64,wb,status)
   call require(status==0.and.maxval(abs(wa-wb))<1d-13,'nearest source cells independent of base bins')
+  call check_ccsn_event_intervals()
   call calculate_imf_mass_fraction(default_imf_id,.08d0,600d0,2d0,600d0,fraction,status)
   call require(status==0,'full IMF denominator')
   call require(abs(sum(wb*table%hm_mass,mask=table%hm_z==.02d0)-fraction)<1d-12, &
@@ -269,6 +270,57 @@ program parsec_mixed_lowmass_test
   print '(A,2ES23.14)','Z001_YOUNG_Q_EEV_PER_INITIAL_MSUN ',sum(q),sum(e)
   print '(A,I0,A,I0)','PARSEC_MIXED_ACTUAL_NATIVE_PASS checks=',checks,' groups=',snrt_ngroups
 contains
+
+  subroutine check_ccsn_event_intervals()
+    type(stellar_population_t) :: mixed
+    type(stellar_cumulative_t) :: endpoint
+    type(stellar_source_t) :: combined
+    type(ccsn_event_t), allocatable :: events(:), first(:), second(:), empty(:)
+    logical :: selected(size(table%hm_age))
+    real(stellar_dp) :: zl, zh, cut, finish, expected_count, energy
+    integer :: ierr
+
+    mixed=population
+    zl=minval(table%hm_z)
+    zh=minval(table%hm_z,mask=table%hm_z>zl)
+    mixed%birth_metallicity=zl+0.5d0*(zh-zl)
+    selected=(table%hm_z==zl.or.table%hm_z==zh).and. &
+         table%hm_terminal_channel==channel_snii.and.table%hm_fate==1
+    expected_count=0.5d0*sum(wb,mask=selected)*mixed%initial_mass
+    finish=maxval(table%hm_age,mask=selected)
+    cut=maxval(table%hm_age,mask=selected.and.table%hm_age<0.01d0)
+    call require(expected_count>0d0.and.cut>0d0.and.finish>cut,'mixed-Z event bracket spans actual deaths')
+
+    call compute_stellar_source_increment(table,mixed,0d0,finish,configured_channel_mass_min, &
+         configured_channel_mass_max,64,combined,ierr,ccsn_events=events)
+    call require(ierr==0.and.allocated(events),'CCSN interval from the native SSP source')
+    call require(abs(sum(events%expected_count)-expected_count)<1d-12*expected_count, &
+         'CCSN event weights include only exploding nodes at both birth metallicities')
+    energy=sum(events%expected_count*events%energy_erg)
+    call require(abs(energy-combined%channel_energy(channel_snii))<1d-12*energy, &
+         'weighted CCSN event energies reproduce native channel energy')
+    call require(minval(events%energy_erg)>0d0.and.maxval(events%energy_erg)>minval(events%energy_erg), &
+         'CCSN knots retain their own positive energy instead of the interval average')
+
+    call integrate_ssp_channel(table,mixed,channel_snii,cut,2d0,600d0,64,endpoint,ierr,0d0,first)
+    call require(ierr==0.and.allocated(first),'first interval')
+    call integrate_ssp_channel(table,mixed,channel_snii,finish,2d0,600d0,64,endpoint,ierr,cut,second)
+    call require(ierr==0.and.allocated(second),'second interval')
+    call require(any(first%age_gyr==cut).and.all(second%age_gyr>cut).and.size(second)>0, &
+         'events exactly at the split are committed once')
+    call require(size(first)+size(second)==size(events).and. &
+         abs(sum(first%expected_count*first%energy_erg)+sum(second%expected_count*second%energy_erg)-energy) &
+         <1d-12*energy,'split intervals reproduce the full source')
+
+    call integrate_ssp_channel(table,mixed,channel_snii,cut,2d0,600d0,64,endpoint,ierr,cut,empty)
+    call require(ierr==0.and.allocated(empty),'zero-width interval')
+    call require(size(empty)==0,'zero-width interval contributes no events')
+    call integrate_ssp_channel(table,mixed,channel_pisn,finish,2d0,600d0,64,endpoint,ierr,0d0,empty)
+    call require(ierr==ssp_source_err_argument.and..not.allocated(empty), &
+         'pair-instability channel cannot enter the CCSN event output')
+    write(*,'(A,I0,2(A,ES16.8))') 'CCSN_EVENT_INTERVAL_PASS knots=',size(events), &
+         ' expected=',expected_count,' energy_erg=',energy
+  end subroutine check_ccsn_event_intervals
   subroutine require(ok,label)
     logical,intent(in)::ok
     character(len=*),intent(in)::label

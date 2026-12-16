@@ -9,7 +9,7 @@
 module stellar_ssp_sources
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use stellar_enrichment_config, only: stellar_dp, n_stellar_elements, &
-       n_stellar_channels, yield_basis_per_star_cumulative, stellar_imf_miller_scalo
+       n_stellar_channels, channel_snii, yield_basis_per_star_cumulative, stellar_imf_miller_scalo
   use stellar_enrichment_contract, only: stellar_population_t, &
        stellar_cumulative_t, clear_cumulative
   use stellar_yield_tables, only: stellar_yield_table_t,mixed_source_node
@@ -33,6 +33,15 @@ module stellar_ssp_sources
   integer, parameter, public :: ssp_source_err_nonfinite = 4
   integer, parameter, public :: ssp_source_err_basis = 5
 
+  ! A terminal knot can represent a fractional expected event in an SSP.
+  ! Keep explosion energy per progenitor separate from the IMF/Z weight so
+  ! the caller can apply a nonlinear remnant law to each event before summing.
+  type, public :: ccsn_event_t
+     real(stellar_dp) :: age_gyr
+     real(stellar_dp) :: energy_erg
+     real(stellar_dp) :: expected_count
+  end type ccsn_event_t
+
   real(stellar_dp), parameter :: chabrier_high_amplitude = &
        exp(-(log10(1.0_stellar_dp)-log10(0.079_stellar_dp))**2 / &
        (2.0_stellar_dp*0.69_stellar_dp**2))
@@ -47,13 +56,17 @@ module stellar_ssp_sources
 contains
 
   subroutine integrate_ssp_channel(table, population, channel_id, age_gyr, &
-       mass_min, mass_max, n_mass_bins, state, ierr)
+       mass_min, mass_max, n_mass_bins, state, ierr, previous_age_gyr, ccsn_events)
     type(stellar_yield_table_t), intent(in) :: table
     type(stellar_population_t), intent(in) :: population
     integer, intent(in) :: channel_id, n_mass_bins
     real(stellar_dp), intent(in) :: age_gyr, mass_min, mass_max
     type(stellar_cumulative_t), intent(out) :: state
     integer, intent(out) :: ierr
+    ! The optional pair requests source-resolved CCSN events in
+    ! (previous_age_gyr, age_gyr] from a validated mixed-v5 fate history.
+    real(stellar_dp), intent(in), optional :: previous_age_gyr
+    type(ccsn_event_t), allocatable, intent(out), optional :: ccsn_events(:)
 
     real(stellar_dp) :: imf_norm, log_min, log_max, dlog_mass
     real(stellar_dp) :: log_mass, mass, dm, n_stars
@@ -62,7 +75,8 @@ contains
     real(stellar_dp)::zl,zh,wz,zw
     real(stellar_dp) :: left, right, fraction
     type(stellar_cumulative_t) :: star_state
-    integer :: bin, provider_ierr, count_bins
+    type(ccsn_event_t), allocatable :: events(:)
+    integer :: bin, provider_ierr, count_bins, n_events
 
     call clear_cumulative(state)
     ierr = ssp_source_ok
@@ -87,6 +101,18 @@ contains
        ierr = ssp_source_err_basis
        return
     end if
+
+    if(present(previous_age_gyr).neqv.present(ccsn_events))then
+       ierr=ssp_source_err_argument;return
+    endif
+    if(present(ccsn_events))then
+       if(.not.table%high_mass_ready.or.table%high_mass_version/=5.or.channel_id/=channel_snii.or. &
+            .not.ieee_is_finite(previous_age_gyr).or.previous_age_gyr<0d0.or.previous_age_gyr>age_gyr)then
+          ierr=ssp_source_err_argument;return
+       endif
+       allocate(events(count(table%hm_fate==1.and.table%hm_terminal_channel==channel_snii)))
+       n_events=0
+    endif
 
     if(table%high_mass_ready.and.table%high_mass_version==5)then
        if(mass_min/=2d0.or.mass_max/=600d0)then
@@ -121,13 +147,25 @@ contains
           state%remnant_mass=state%remnant_mass+star_weight*star_state%remnant_mass
           state%energy=state%energy+star_weight*star_state%energy
           state%momentum=state%momentum+star_weight*star_state%momentum
+          if(present(ccsn_events))then
+             if(table%hm_fate(bin)/=1.or.table%hm_terminal_channel(bin)/=channel_snii)cycle
+             if(table%hm_age(bin)<=previous_age_gyr.or.table%hm_age(bin)>age_gyr)cycle
+             if(.not.ieee_is_finite(star_state%energy).or.star_state%energy<=0d0)then
+                ierr=ssp_source_err_provider;return
+             endif
+             n_events=n_events+1
+             events(n_events)=ccsn_event_t(table%hm_age(bin),star_state%energy,star_weight)
+          endif
        enddo
        state%channel_returned_mass(channel_id)=state%returned_mass
        state%channel_energy(channel_id)=state%energy
        state%channel_momentum(channel_id,:)=state%momentum
        state%channel_ejected_mass(channel_id,:)=state%ejected_mass
        state%channel_net_yield(channel_id,:)=state%net_yield
-       if(.not.cumulative_values_finite(state))ierr=ssp_source_err_nonfinite
+       if(.not.cumulative_values_finite(state))then
+          ierr=ssp_source_err_nonfinite;return
+       endif
+       if(present(ccsn_events))ccsn_events=events(:n_events)
        return
     endif
 

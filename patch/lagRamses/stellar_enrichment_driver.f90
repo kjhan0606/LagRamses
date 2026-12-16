@@ -16,7 +16,7 @@ module stellar_enrichment_driver
   use stellar_yield_tables, only: stellar_yield_table_t
   use stellar_source_increment, only: integrate_ssp_channel_increment, &
        source_increment_ok
-  use stellar_ssp_sources, only: integrate_ssp_channel, ssp_source_ok
+  use stellar_ssp_sources, only: integrate_ssp_channel, ssp_source_ok, ccsn_event_t
   use stellar_snia_population_contract, only: snia_population_realization_t, evaluate_snia_interval_events
   use stellar_population_ledger, only: stellar_population_ledger_t, &
        clear_population_ledger, finalize_population_ledger, population_ledger_ok, compute_unresolved_mass_bucket
@@ -94,7 +94,7 @@ contains
 
   subroutine compute_stellar_source_increment(table, population, &
        previous_age_gyr, current_age_gyr, &
-       channel_mass_min, channel_mass_max, n_mass_bins, source, ierr, ledger)
+       channel_mass_min, channel_mass_max, n_mass_bins, source, ierr, ledger, ccsn_events)
     type(stellar_yield_table_t), intent(in) :: table
     type(stellar_population_t), intent(in) :: population
     real(stellar_dp), intent(in) :: previous_age_gyr, current_age_gyr
@@ -104,8 +104,10 @@ contains
     type(stellar_source_t), intent(out) :: source
     integer, intent(out) :: ierr
     type(stellar_population_ledger_t), intent(out), optional :: ledger
+    type(ccsn_event_t), allocatable, intent(out), optional :: ccsn_events(:)
 
     type(stellar_source_t) :: channel_source
+    type(ccsn_event_t), allocatable :: events(:)
     type(stellar_cumulative_t) :: current_states(n_stellar_channels)
     type(stellar_population_ledger_t) :: evaluated_ledger
     logical :: channel_enabled(n_stellar_channels)
@@ -156,10 +158,15 @@ contains
           return
        end if
 
-       call integrate_ssp_channel_increment(table, population, channel, &
-            previous_age_gyr, current_age_gyr, channel_mass_min(channel), &
-            channel_mass_max(channel), &
-            n_mass_bins, channel_source, source_ierr, current_states(channel))
+       if(channel==channel_snii.and.present(ccsn_events))then
+          call integrate_ssp_channel_increment(table,population,channel, &
+               previous_age_gyr,current_age_gyr,channel_mass_min(channel),channel_mass_max(channel), &
+               n_mass_bins,channel_source,source_ierr,current_states(channel),ccsn_events=events)
+       else
+          call integrate_ssp_channel_increment(table,population,channel, &
+               previous_age_gyr,current_age_gyr,channel_mass_min(channel),channel_mass_max(channel), &
+               n_mass_bins,channel_source,source_ierr,current_states(channel))
+       endif
        if (source_ierr /= source_increment_ok) then
           ierr = enrichment_driver_err_source
           return
@@ -178,6 +185,10 @@ contains
     end if
     if (present(ledger)) ledger = evaluated_ledger
     if(present(ledger))call update_resolved_bucket(table,population,channel_mass_min,channel_mass_max,ledger)
+    if(present(ccsn_events))then
+       if(.not.allocated(events))allocate(events(0))
+       call move_alloc(events,ccsn_events)
+    endif
   end subroutine compute_stellar_source_increment
 
   subroutine compute_stellar_cumulative(table, population, age_gyr, &
