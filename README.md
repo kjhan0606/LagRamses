@@ -391,6 +391,19 @@ depth at the He I edge at least 100 across one cell, He II per H at most
 `1e-5`, and He III per H at most `1e-8`. It uses the He I rate fit at
 3.162--10 K and has a separate restart identity. The tighter original
 limits apply outside these conditions.
+
+Option `SNRT_CHIMES_PRIMORDIAL_IGM=4` is an experimental extension of mode
+1 for dark gas in 0.5--1 K. It retains the mode-1 low-density and
+primordial-composition limits, requires zero incident and emitted photons
+and zero dust, and requires H I optical depth of at least 100 at 13.6 eV
+across the cell. The hydrogen case-B rate and kinetic cooling use the
+low-temperature shapes of [Seaton (1959), equations 36 and 52](https://doi.org/10.1093/mnras/119.2.81),
+with the ground-state contribution removed and both coefficients matched
+to the Hui--Gnedin values at 1 K. Compton exchange uses the actual gas
+temperature. Mode 4 has a distinct checkpoint identity and requires an
+explicitly compatible checkpoint. The default and modes 1 and 2 retain
+their original temperature coverage.
+
 Set `SNRT_CHIMES_DARK_FAST=1` to try a CVODE relative tolerance of
 `1e-8` for source-free CPU chemistry in the primordial modes.
 It requires zero incident photons and energy, zero additional CR ionization

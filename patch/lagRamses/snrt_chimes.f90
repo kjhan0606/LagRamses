@@ -12,7 +12,7 @@ module snrt_chimes
   integer,parameter,public::chimes_ns=157
   integer,parameter::electron=1,neutral_h=2,ionized_h=3,neutral_he=5,ionized_he=6,doubly_ionized_he=7
   real(c_double),parameter,public::primordial_min_temperature=1d0
-  real(c_double),parameter::chimes_min_temperature=10d0
+  real(c_double),parameter::chimes_min_temperature=10d0,subkelvin_min_temperature=.5d0
   real(c_double),parameter::helium_rate_min_temperature=3.162277660168379d0
   real(c_double),parameter::hi_cross_section_he_edge=1.239522243134448d-18
   ! Last local split timings; thread-private, never part of the physical state.
@@ -353,7 +353,8 @@ contains
   integer function chimes_cell_band_cold_molecular(handle,mol,nd,controls,elements,old,alpha,number,energy, &
        temperature,new,next_number,next_energy,ledger,grain_number,grain_energy,transition,event_info, &
        phase_alpha,directions,phase_energy,phase_moment,debug_cell,debug_rank,solid_charge, &
-       emitted_number,emitted_energy,emission_weights,dark_interval_trial,primordial_igm,primordial_helium) result(status)
+       emitted_number,emitted_energy,emission_weights,dark_interval_trial,primordial_igm,primordial_helium, &
+       primordial_subkelvin) result(status)
     ! Cold split, optionally extended by the explicit energy-aware transition.
     ! Molecular carriers convert only through the budgeted atomization helper;
     ! this is NOT permission to extrapolate molecular rates or raise Tmol_K.
@@ -363,7 +364,7 @@ contains
     real(c_double),intent(in)::controls(9),elements(11),old(chimes_ns),alpha(128,chimes_ng),number(nd,chimes_ng),energy(nd,chimes_ng)
     real(c_double),intent(inout)::temperature,new(chimes_ns),next_number(nd,chimes_ng),next_energy(nd,chimes_ng),ledger(11)
     real(c_double),optional,intent(inout)::grain_number(chimes_ng),grain_energy(chimes_ng)
-    logical,optional,intent(in)::transition,dark_interval_trial,primordial_igm,primordial_helium
+    logical,optional,intent(in)::transition,dark_interval_trial,primordial_igm,primordial_helium,primordial_subkelvin
     real(c_double),optional,intent(inout)::event_info(2) ! event count, cost eV/cm3
     real(c_double),optional,intent(in)::phase_alpha(128,chimes_ng,4),directions(3,nd)
     real(c_double),optional,intent(inout)::phase_energy(chimes_ng,4),phase_moment(3,4)
@@ -373,7 +374,7 @@ contains
     real(c_double),optional,intent(in)::emitted_number(chimes_ng),emitted_energy(chimes_ng),emission_weights(nd)
     real(c_double)::phase_e(chimes_ng,4),phase_p(3,4)
     real(c_double)::photo(chimes_ns),chem(chimes_ns),pn(nd,chimes_ng),pe(nd,chimes_ng),budget(11),ctl(9),factors(3)
-    real(c_double)::measured(11),charge,temp,solid_q,gn(chimes_ng),ge(chimes_ng),post_photo,tmax
+    real(c_double)::measured(11),charge,temp,solid_q,gn(chimes_ng),ge(chimes_ng),post_photo,tmin,tmax
     real(c_double)::incoming(chimes_ns),projected(chimes_ns),tin,elapsed,root_time,cost,entry_cost,events(2)
     logical::local_helium
     logical::general,atomic_remainder,zero_incident,local_emission,long_dark,allow_primordial
@@ -394,7 +395,7 @@ contains
     if(general.and.chimes_transition_supported()/=1)return
     if(nd<1.or.nd>720.or..not.c_associated(handle).or..not.c_associated(mol))return
     if(any(.not.ieee_is_finite(controls)).or.any(controls<0).or.controls(1)<=0)return
-    if(controls(2)<primordial_min_temperature.or.controls(2)>merge(1d9,tmax,general).or. &
+    if(controls(2)<subkelvin_min_temperature.or.controls(2)>merge(1d9,tmax,general).or. &
          controls(3)<1.or.controls(3)>1d4)return
     if(controls(9)<=0.or.controls(9)>1.or.any(.not.ieee_is_finite(elements)).or.any(elements<0))return
     zero_incident=all(ieee_is_finite(number)).and.all(ieee_is_finite(energy))
@@ -430,6 +431,15 @@ contains
             max(controls(6),controls(6)*controls(7))<=1d-8.and.controls(8)==0d0.and. &
             controls(1)<=.03d0.and.sum(elements(3:))<=1d-8
     endif
+    tmin=primordial_min_temperature
+    if(present(primordial_subkelvin))then
+       ! Below 1 K use only the dark, dust-free H case-B path. The ground
+       ! recombination continuum must be locally trapped.
+       if(primordial_subkelvin.and.allow_primordial.and..not.local_helium.and.zero_incident.and.controls(6)==0d0)then
+          if(controls(1)*controls(5)*old(neutral_h)*6.30d-18>=100d0)tmin=subkelvin_min_temperature
+       endif
+    endif
+    if(controls(2)<tmin)return
     if(controls(2)<chimes_min_temperature)then
        status=52
        if(.not.allow_primordial.or. &
@@ -495,13 +505,14 @@ contains
     if(sum(photo)<=0)return
     ctl=controls
     ctl(2)=(tin*sum(incoming)+budget(1)*ev_erg/(1.5d0*chimes_boltzmann()*controls(1)))/sum(photo)
-    if(.not.ieee_is_finite(ctl(2)).or.ctl(2)<primordial_min_temperature.or.ctl(2)>merge(1d9,tmax,general))return
+    if(tin<primordial_min_temperature.and.zero_incident)ctl(2)=tin
+    if(.not.ieee_is_finite(ctl(2)).or.ctl(2)<tmin.or.ctl(2)>merge(1d9,tmax,general))return
     post_photo=1.5d0*chimes_boltzmann()*controls(1)*sum(photo)*ctl(2)
     split_start=omp_get_wtime()
     if(ctl(2)<chimes_min_temperature)then
        status=52
        if(.not.allow_primordial.or..not.primordial_composition(photo,ctl(2),ctl(1),ctl(5),local_helium))return
-       call primordial_dark_advance(ctl(1),ctl(5),ctl(2),ctl(4),photo,local_helium,projected,temp,elapsed,status)
+       call primordial_dark_advance(ctl(1),ctl(5),ctl(2),ctl(4),photo,local_helium,tmin,projected,temp,elapsed,status)
        if(status/=0)return
        ! A dark crossing restarts the existing solver only for the remaining
        ! time. The entry photo transaction has already been applied once.
@@ -540,7 +551,7 @@ contains
              ! create artificial heat by pinning the gas at the boundary.
              ctl(4)=ctl(4)-elapsed
              tin=temp
-             call primordial_dark_advance(ctl(1),ctl(5),tin,ctl(4),chem,local_helium,projected,temp,elapsed,status)
+             call primordial_dark_advance(ctl(1),ctl(5),tin,ctl(4),chem,local_helium,tmin,projected,temp,elapsed,status)
              if(status/=0)return
              if(elapsed/=ctl(4))then
                 status=52
@@ -571,7 +582,7 @@ contains
     endif
     status=8
     chimes_last_split_wall(2)=omp_get_wtime()-split_start
-    if(temp<merge(primordial_min_temperature,chimes_min_temperature,allow_primordial).or. &
+    if(temp<merge(tmin,chimes_min_temperature,allow_primordial).or. &
          temp>merge(1d9,tmax,general))return
     budget(11)=(1.5d0*chimes_boltzmann()*controls(1)*sum(chem)*temp-post_photo)/ev_erg-entry_cost
     if(.not.ieee_is_finite(budget(11)))return
@@ -630,13 +641,41 @@ contains
     energy_per_recombination=ev*(ground_heat+excited_heat-total*k_total)/rate
   end subroutine
 
-  subroutine primordial_dark_advance(nh,dx,tin,dt,old,local_helium,next,temp,elapsed,status)
-    real(c_double),intent(in)::nh,dx,tin,dt,old(chimes_ns)
+  subroutine primordial_hydrogen_recombination(temp,alpha,cooling)
+    real(c_double),intent(in)::temp
+    real(c_double),intent(out)::alpha,cooling
+    real(c_double),parameter::rydberg_kelvin=157807d0,ground_limit=.7973d0
+    real(c_double)::reference_t,lambda,lambda_seaton,rate_ratio,kinetic_ratio
+
+    ! Hui & Gnedin (1997), Appendix A, case B coefficients on [1, 1e9] K.
+    reference_t=max(temp,primordial_min_temperature)
+    lambda=315614d0/reference_t
+    alpha=snrt_alpha_hydrogen_case_b(reference_t)
+    cooling=(3.435d-30*reference_t*lambda**1.970d0/(1d0+(lambda/2.250d0)**.376d0)**3.720d0)/alpha
+    if(temp>=primordial_min_temperature)return
+
+    ! Seaton (1959), eqs. 36 and 52. Subtract the ground-state terms
+    ! in their common threshold limit (table VI and Maxwellian moment).
+    ! Anchor both case-B coefficients to the existing 1 K model.
+    lambda_seaton=rydberg_kelvin/temp
+    rate_ratio=seaton_shape(lambda_seaton,.4288d0,.469d0)/seaton_shape(rydberg_kelvin,.4288d0,.469d0)
+    kinetic_ratio=seaton_shape(lambda_seaton,-.0713d0,.640d0)/seaton_shape(rydberg_kelvin,-.0713d0,.640d0)
+    alpha=alpha*rate_ratio/sqrt(temp)
+    cooling=cooling*temp*kinetic_ratio/rate_ratio
+  contains
+    pure real(c_double) function seaton_shape(lambda,offset,correction) result(shape)
+      real(c_double),intent(in)::lambda,offset,correction
+      shape=offset+.5d0*log(lambda)+correction*lambda**(-1d0/3d0)-ground_limit
+    end function
+  end subroutine
+
+  subroutine primordial_dark_advance(nh,dx,tin,dt,old,local_helium,tmin,next,temp,elapsed,status)
+    real(c_double),intent(in)::nh,dx,tin,dt,old(chimes_ns),tmin
     logical,intent(in)::local_helium
     real(c_double),intent(out)::next(chimes_ns),temp,elapsed
     integer,intent(out)::status
     real(c_double)::cmb,heat_capacity,particles,xh,xe,rate,cooling,compton,remaining,step
-    real(c_double)::tt,loss,tr_lo,tr_hi,tr_mid,alpha,lambda,energy_rate
+    real(c_double)::tt,loss,tr_lo,tr_hi,tr_mid,alpha,energy_rate
     real(c_double)::he_rate,he_yield,he_heat,he_loss,net_electron_loss
     real(c_double),parameter::relative_substep=.02d0
     integer::it
@@ -652,12 +691,7 @@ contains
     do while(remaining>0d0)
        xh=next(ionized_h);xe=next(electron)
        if(xe==0d0)exit
-       ! Hui & Gnedin (1997), Appendix A, case B coefficients [1, 1e9] K.
-       ! Divide the thermal cooling coefficient by the number coefficient
-       ! to get the energy per recombination.
-       lambda=315614d0/temp
-       alpha=snrt_alpha_hydrogen_case_b(temp)
-       cooling=(3.435d-30*temp*lambda**1.970d0/(1d0+(lambda/2.250d0)**.376d0)**3.720d0)/alpha
+       call primordial_hydrogen_recombination(temp,alpha,cooling)
        rate=nh*alpha
        ! Same Compton coefficient as the CHIMES cooling operator, in
        ! erg/s/K per electron. Hydro supplies expansion/compression work.
@@ -675,7 +709,7 @@ contains
        if(rate*max(xe,xh)>0)step=min(step,relative_substep/(rate*max(xe,xh)))
        if(step<=0d0.or.remaining-step>=remaining)return
        call dark_trial(step,tt,loss,he_loss)
-       if(.not.ieee_is_finite(tt).or.tt<primordial_min_temperature)return
+       if(.not.ieee_is_finite(tt).or.tt<tmin)return
        crossed=tt>=chimes_min_temperature.and.tt>temp
        if(crossed)then
           if(temp>=chimes_min_temperature)exit

@@ -128,6 +128,8 @@ contains
           primordial_igm_mode=1
        case('2')
           primordial_igm_mode=2
+       case('4')
+          primordial_igm_mode=4
        case default
           return
        end select
@@ -145,7 +147,7 @@ contains
        dark_fast_enabled=trim(dark_env)=='1'
     endif
     if(dark_fast_enabled.and.primordial_igm_mode==0)then
-       if(myid==1)write(*,*)'SNRT_CHIMES_DARK_FAST requires SNRT_CHIMES_PRIMORDIAL_IGM=1 or 2'
+       if(myid==1)write(*,*)'SNRT_CHIMES_DARK_FAST requires SNRT_CHIMES_PRIMORDIAL_IGM=1, 2 or 4'
        return
     endif
     call get_environment_variable('SNRT_CHIMES_MAIN_DATA',main,length=n,status=status)
@@ -772,7 +774,8 @@ contains
          transition=snrt_chimes_transition_enabled(),event_info=events,debug_rank=myid,debug_cell=cell, &
          solid_charge=normalized_solid_charge,emitted_number=emitted_number,emitted_energy=emitted_energy, &
          emission_weights=emission_weights,dark_interval_trial=dark_interval_trial, &
-         primordial_igm=primordial_igm_mode>0,primordial_helium=primordial_igm_mode==2)
+         primordial_igm=primordial_igm_mode>0,primordial_helium=primordial_igm_mode==2, &
+         primordial_subkelvin=primordial_igm_mode==4)
     endif
     if(present(dark_interval_trial))then
        if(dark_interval_trial.and.ierr/=0)return

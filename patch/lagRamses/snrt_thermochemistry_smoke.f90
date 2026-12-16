@@ -489,6 +489,7 @@ contains
     if(chimes_transition_supported()==1)then
        call check_chimes_transition(handle,mol,failures)
        call check_chimes_primordial_igm(handle,mol,failures)
+       call check_chimes_subkelvin(handle,mol,failures)
     endif
     call chimes_molecular_free(mol);call chimes_band_free(handle)
     elem=0;elem(1)=1;status=chimes_neutral(elem,a)
@@ -580,6 +581,87 @@ contains
          transition=.true.,event_info=events)
     call expect(status/=0.and.all(b==-7).and.t==-7.and.all(events==-7).and.all(nn==-7), &
          'finite upper physical domain still rejects instead of claiming unbounded temperature',failures)
+  end subroutine
+
+  subroutine check_chimes_subkelvin(handle,mol,failures)
+    type(c_ptr),intent(in)::handle,mol
+    integer,intent(inout)::failures
+    real(dp),parameter::ev=1.602176634d-12,dt=1.65425d12
+    real(dp)::old(chimes_ns),new(chimes_ns),intermediate(chimes_ns),elements(11),measured(11),charge
+    real(dp)::ctl(9),n(2,chimes_ng),e(2,chimes_ng),nn(2,chimes_ng),ee(2,chimes_ng),alpha(128,chimes_ng)
+    real(dp)::ledger(11),temperature,full_temperature,full_hii,delta_thermal,cmb
+    integer::status,reject
+    logical::enable_subkelvin
+
+    cmb=chimes_cmb_temperature()
+    status=chimes_set_expansion(.03989d0)
+    call expect(status==0,'sub-kelvin fixture sets physical CMB',failures)
+    elements=0d0;elements(1:2)=[1d0,.08d0]
+    status=chimes_neutral(elements,old)
+    call expect(status==0,'sub-kelvin fixture initializes neutral H and He',failures)
+    old(1)=2.1d-4;old(2)=1d0-old(1);old(3)=old(1)
+    ctl=[.00458293d0,.997676d0,1d0,dt,6.05907d21,0d0,1d0,0d0,.01d0]
+    n=0;e=0;alpha=0
+    status=chimes_cell_band_cold_molecular(handle,mol,2,ctl,elements,old,alpha,n,e,temperature,new,nn,ee,ledger, &
+         transition=.true.,primordial_igm=.true.,primordial_subkelvin=.true.)
+    call expect(status==0,'dark opt-in sub-kelvin cell advances',failures)
+    if(status==0)then
+       full_temperature=temperature;full_hii=new(3)
+       delta_thermal=1.5d0*chimes_boltzmann()*ctl(1)*(sum(new)*temperature-sum(old)*ctl(2))
+       status=chimes_budget(new,measured,charge)
+       call expect(status==0.and.maxval(abs(measured-elements))<1d-13.and.abs(charge)<1d-13.and. &
+            minval(new)>=0d0.and.full_hii<old(3).and.temperature>ctl(2).and.temperature<1d0.and. &
+            all(nn==0d0).and.all(ee==0d0).and.abs(delta_thermal-ledger(11)*ev)<1d-32, &
+            'sub-kelvin nuclei, charge, zero photons and thermal ledger close',failures)
+       ctl(4)=.5d0*dt
+       status=chimes_cell_band_cold_molecular(handle,mol,2,ctl,elements,old,alpha,n,e, &
+            temperature,intermediate,nn,ee,ledger,transition=.true.,primordial_igm=.true.,primordial_subkelvin=.true.)
+       call expect(status==0,'first half interval advances',failures)
+       if(status==0)then
+          ctl(2)=temperature
+          status=chimes_cell_band_cold_molecular(handle,mol,2,ctl,elements,intermediate,alpha,n,e, &
+               temperature,new,nn,ee,ledger,transition=.true.,primordial_igm=.true.,primordial_subkelvin=.true.)
+          call expect(status==0.and.abs(temperature-full_temperature)<2d-7.and.abs(new(3)-full_hii)<2d-10, &
+               'sub-kelvin interval refinement agrees',failures)
+          write(*,'(A,4(1X,ES16.8))')'CHIMES_SUBK_COMPARE full_T half_T full_HII half_HII', &
+               full_temperature,temperature,full_hii,new(3)
+       endif
+    endif
+    ctl=[.00458293d0,.5d0,1d0,dt,6.05907d21,0d0,1d0,0d0,.01d0]
+    status=chimes_cell_band_cold_molecular(handle,mol,2,ctl,elements,old,alpha,n,e,temperature,new,nn,ee,ledger, &
+         transition=.true.,primordial_igm=.true.,primordial_subkelvin=.true.)
+    call expect(status==0.and.temperature>.5d0,'sub-kelvin lower boundary advances without a floor',failures)
+    ctl(2)=1d0-1d-8
+    status=chimes_cell_band_cold_molecular(handle,mol,2,ctl,elements,old,alpha,n,e,temperature,new,nn,ee,ledger, &
+         transition=.true.,primordial_igm=.true.,primordial_subkelvin=.true.)
+    call expect(status==0.and.temperature>1d0,'sub-kelvin gas can cross 1 K',failures)
+    full_temperature=temperature;full_hii=new(3)
+    ctl(2)=1d0+1d-8
+    status=chimes_cell_band_cold_molecular(handle,mol,2,ctl,elements,old,alpha,n,e,temperature,new,nn,ee,ledger, &
+         transition=.true.,primordial_igm=.true.)
+    call expect(status==0.and.abs(temperature-full_temperature)<3d-8.and.abs(new(3)-full_hii)<1d-14, &
+         'the dark receiver is continuous across 1 K',failures)
+    do reject=1,5
+       ctl=[.00458293d0,.997676d0,1d0,dt,6.05907d21,0d0,1d0,0d0,.01d0]
+       n=0;e=0
+       enable_subkelvin=reject/=1
+       select case(reject)
+       case(2)
+          n(:,5)=1d-9;e=20d0*n
+       case(3)
+          ctl(6)=1d-9
+       case(4)
+          ctl(5)=ctl(5)/2d0
+       case(5)
+          ctl(2)=.49d0
+       end select
+       temperature=-7d0;new=-7d0
+       status=chimes_cell_band_cold_molecular(handle,mol,2,ctl,elements,old,alpha,n,e,temperature,new,nn,ee,ledger, &
+            transition=.true.,primordial_igm=.true.,primordial_subkelvin=enable_subkelvin)
+       call expect(status/=0.and.temperature==-7d0.and.all(new==-7d0),'sub-kelvin domain rejection is atomic',failures)
+    enddo
+    status=chimes_set_expansion(2.727d0/cmb)
+    call expect(status==0,'restore CMB after sub-kelvin fixture',failures)
   end subroutine
 
   subroutine check_chimes_primordial_igm(handle,mol,failures)
