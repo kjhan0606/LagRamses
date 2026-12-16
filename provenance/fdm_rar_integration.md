@@ -1206,6 +1206,22 @@ The effective input is
 The run wrote its initial and final states and no backups.
 Available space at startup was 187516309209088 bytes.
 
+[Grammar 1766087](results/fdm_amr_boundary_sources_1766087/)
+used the existing wave and HJM snapshots to localize their
+discrepancy. The initial acceleration RMS difference never
+exceeded 1.35e-14 of the all-wave final reference. The
+evolved FDM source within two common-grid cells of the
+boundary occupies 1.12 per cent of the box and contains
+68.6 and 80.8 per cent of the squared density difference
+at base 64 and 128, respectively. Region-wise Poisson
+reconstruction shows that the finer interior supplies most
+of the signed force projection on the fine side of the
+boundary, even though the largest local density differences
+are concentrated closer to the interface. The diagnostic
+localizes the error and leaves the causal interface or
+discretization operation unresolved. The job wrote no
+simulation snapshots.
+
 ### Matched baryonic accelerations for FDM and QUMOND
 
 [rar_zoom_fdm_bends.py](tools/rar_zoom_fdm_bends.py) uses one FDM
