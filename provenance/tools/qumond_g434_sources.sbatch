@@ -73,15 +73,28 @@ for field in cosmo=.true. hydro=.true. pic=.true. poisson=.true. sink=.true. rt=
     grep -Fxq "$field" <(sed -e "s/^[[:blank:]]*//" -e "s/[[:blank:]]*$//" effective.nml)
 done
 test ! -e ic_sink
+nodes=$SLURM_JOB_NUM_NODES
+test "$SLURM_NTASKS" -eq 16
+test "$nodes" -eq 1 || test "$nodes" -eq 2
+ranks_per_node=$((SLURM_NTASKS / nodes))
+if [[ "$nodes" == 2 ]]; then
+    reference=$base/runs/qumond_g434_sources_1763310
+    (cd "$reference"; sha256sum --status -c inputs.sha256 parents.sha256)
+    cmp effective.nml "$reference/effective.nml"
+    cmp ramses_final3d "$reference/ramses_final3d"
+    sha256sum "$reference/inputs.sha256" >> parents.sha256
+fi
+printf 'requested_nodes=%s ranks_per_node=%s\n' "$nodes" "$ranks_per_node" > layout.txt
 printf 'Group 434 coupled startup at z=99. One synchronized HLLC step with primordial gas, stellar enrichment, Bondi accretion and AGN feedback enabled. No seed present initially. Effective namelist %s/effective.nml. One unreachable a=1.1 output, tout=1e100, periodic intervals 1e9. Zero dumps and backups. New logs and binary below 256 MiB. Available bytes %s.\n' \
     "$run_dir" "$free" > output_policy.txt
 cat output_policy.txt
-sha256sum job.sbatch revision.txt effective.nml parents.sha256 output_policy.txt ramses_final3d > inputs.sha256
+sha256sum job.sbatch revision.txt effective.nml parents.sha256 output_policy.txt layout.txt ramses_final3d > inputs.sha256
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
 module load intel/compiler/2025.3.0 intel/mpi/2021.17
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
 export I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
+if [[ "$nodes" == 2 ]]; then export I_MPI_FABRICS=shm:ofi; fi
 while IFS= read -r key; do unset "$key"; done < <(compgen -e RAR_ || true)
 export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
 export RAR_QUMOND_STELLAR_PIC=1 RAR_QUMOND_STELLAR_SOURCES=1 RAR_NATIVE_PARTICLE_ROLE=baryon
@@ -90,7 +103,16 @@ export RAR_QUMOND_FFT_PRECOND=1 RAR_QUMOND_EVOLVE_DT=0.01 RAR_COOLING_FRW_INTEGR
 export RAR_NATIVE_PARTICLE_CLOUD_WIDTH=0.000244140625 RAR_NATIVE_SINK_CLOUD_WIDTH=0.000244140625
 export PHASE0_STELLAR_ENRICHMENT=1 PHASE0_YIELD_TABLE="$run_dir/ssp/phase0_yields.dat"
 export PHASE0_SNIA_RUNTIME_CONTRACT="$run_dir/ssp/snia_effective_ssp_runtime.nml"
-srun --mpi=pmi2 --cpu-bind=cores --output='rank_%t.log' --error='rank_%t.log' ./ramses_final3d effective.nml > launcher.log 2>&1
+TIMEFORMAT='elapsed_seconds=%R'
+{ time srun --mpi=pmi2 --nodes="$nodes" --ntasks="$SLURM_NTASKS" --ntasks-per-node="$ranks_per_node" \
+    --distribution=block:block --cpu-bind=cores --output='rank_%t.log' --error='rank_%t.log' \
+    bash -c 'printf "MPI rank %s on %s\n" "$SLURM_PROCID" "$(hostname -s)"; exec "$@"' _ \
+    ./ramses_final3d effective.nml > launcher.log 2>&1; } 2> timing.txt
+awk '/^MPI rank / {print $3, $5}' rank_*.log | sort -n > placement.txt
+diff -u <(seq 0 "$((SLURM_NTASKS - 1))") <(cut -d ' ' -f 1 placement.txt)
+test "$(awk '{print $2}' placement.txt | sort -u | wc -l)" -eq "$nodes"
+awk '{count[$2]++} END {for (host in count) if (count[host] != expected) exit 1}' \
+    expected="$ranks_per_node" placement.txt
 test -z "$(find . -maxdepth 1 -type d \( -name 'output_*' -o -name 'backup_*' \) -print -quit)"
 test "$(du -sb "$run_dir" | cut -f1)" -lt 268435456
 for f in rank_*.log; do
@@ -98,5 +120,5 @@ for f in rank_*.log; do
 done
 "$python" -B provenance/tools/qumond_g434_sources.py audit rank_0.log > summary.json
 sha256sum --status -c inputs.sha256 parents.sha256
-sha256sum inputs.sha256 summary.json launcher.log rank_*.log > artifacts.sha256
+sha256sum inputs.sha256 summary.json launcher.log timing.txt placement.txt rank_*.log > artifacts.sha256
 echo G434_QUMOND_COUPLED_FIRST_STEP_VERIFIED > COMPLETE
