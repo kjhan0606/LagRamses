@@ -1,0 +1,38 @@
+{
+  "unmarked": {
+    "density_contrast": {
+      "timestep_to_signal_ratio": 0.00017443921160217678,
+      "below_0_1": true
+    },
+    "velocity": {
+      "timestep_to_signal_ratio": 2.0495159274000018e-05,
+      "below_0_1": true
+    },
+    "specific_internal_energy": {
+      "timestep_to_signal_ratio": 22.422300326021855,
+      "below_0_1": false
+    },
+    "force": {
+      "timestep_to_signal_ratio": 4.403227782851684e-06,
+      "below_0_1": true
+    }
+  },
+  "initial_zoom_mask": {
+    "density_contrast": {
+      "timestep_to_signal_ratio": 0.0002203549695543359,
+      "below_0_1": true
+    },
+    "velocity": {
+      "timestep_to_signal_ratio": 3.1266200579093884e-05,
+      "below_0_1": true
+    },
+    "specific_internal_energy": {
+      "timestep_to_signal_ratio": 5.833312207774668,
+      "below_0_1": false
+    },
+    "force": {
+      "timestep_to_signal_ratio": 8.48636552655907e-06,
+      "below_0_1": true
+    }
+  }
+}
