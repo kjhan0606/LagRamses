@@ -16,10 +16,12 @@ import json
 import math
 from pathlib import Path
 import re
+import tarfile
 
 from adapt_g2_candidate_sources import SourceAdapterError
 
 DEFAULT_MATRIX = Path(__file__).resolve().parents[1] / "config/g2_source_selection_matrix_v1.json"
+PRIMARY_MIXED_AGB = DEFAULT_MATRIX.with_name("agb_primary_mixed_population_v1.json")
 _NUMBER = r"[-+]?\d*\.?\d+(?:[Ee][-+]?\d+)?"
 _HEADER = re.compile(rf"Initial mass\s*=\s*({_NUMBER}),\s*Z\s*=\s*({_NUMBER}),\s*Y\s*=\s*({_NUMBER}),\s*M_mix\s*=\s*({_NUMBER})")
 GROSS_NORMALIZATION_POLICY = "all_listed_elements_to_selected_expelled_mass_v1"
@@ -29,8 +31,32 @@ LIFETIME_SHA256 = '62e7fd40ce1d63d9024c1755f8226bb501ce92db95831c945ef18eaa2f80e
 FISHLOCK_SHA256 = 'b7379ba6eda1018bfeab527ff9bd17fa57fc4da45b2aa5ff845014c31f7eee00'
 
 
+def _fishlock_publisher_blocks(path: Path) -> list[dict]:
+    provenance = json.loads(PRIMARY_MIXED_AGB.read_text())["fishlock2014"]
+    data = path.read_bytes()
+    if hashlib.sha256(data).hexdigest() != provenance["sha256"]:
+        raise SourceAdapterError("Fishlock publisher Table 9 fingerprint mismatch")
+    blocks = {}
+    # The MRT header documents fixed-width fields. Mlost and X0 are the same
+    # physical columns used for the earlier tabulation.
+    body = data.decode("ascii").rsplit(80 * "-" + "\n", 1)[-1]
+    for line in body.splitlines():
+        if not line.strip():
+            continue
+        mass = float(line[:4])
+        element = int(line[8:10])
+        gross, initial = float(line[26:39]), float(line[68:81])
+        block = blocks.setdefault(mass, dict(mass=mass, z=.001, elements={}, initial={}))
+        if (element in block["elements"] or
+                not all(math.isfinite(v) and v >= 0 for v in (gross, initial))):
+            raise SourceAdapterError("invalid Fishlock publisher element row")
+        block["elements"][element] = gross
+        block["initial"][element] = initial
+    return list(blocks.values())
+
+
 def read_fishlock2014(*, lifetime_model: str, include_one: bool = False,
-                     net_yields: bool = False) -> list[dict]:
+                     net_yields: bool = False, published_table: Path | None = None) -> list[dict]:
     """Explicit low-Z comparison: Fishlock yields plus a Padova lifetime fit.
 
     Fishlock 2014 Table 1 does NOT give total stellar lifetimes. Raiteri96
@@ -43,29 +69,32 @@ def read_fishlock2014(*, lifetime_model: str, include_one: bool = False,
     """
     if lifetime_model != 'raiteri96_padova':
         raise SourceAdapterError('Fishlock requires explicit raiteri96_padova lifetime approximation')
-    matrix = json.loads(DEFAULT_MATRIX.read_text())
-    candidate = next(c for c in matrix['candidates'] if c['candidate_id'] == 'karakas_lugaro2016_agb')
-    path = Path(candidate['source_asset_path']) / 'yield_z001.txt'
-    data = path.read_bytes()
-    if hashlib.sha256(data).hexdigest() != FISHLOCK_SHA256:
-        raise SourceAdapterError('Fishlock source fingerprint mismatch')
-    blocks = []; current = None
-    for line in data.decode().splitlines():
-        match = re.fullmatch(r'\s*#\s*([\d.]+) Msun, Z = ([\d.]+)\s*', line)
-        if match:
-            current = dict(mass=float(match[1]), z=float(match[2]), elements={}, initial={})
-            blocks.append(current)
-        elif line.strip() and not line.lstrip().startswith('#'):
-            fields = line.split()
-            if current is None or len(fields) != 8:
-                raise SourceAdapterError('malformed Fishlock row')
-            atomic_number = int(fields[1]); values = list(map(float, fields[2:]))
-            if atomic_number in current['elements'] or not all(map(math.isfinite, values)) or values[1] < 0:
-                raise SourceAdapterError('invalid Fishlock element row')
-            current['elements'][atomic_number] = values[1]
-            if values[4] < 0:
-                raise SourceAdapterError('negative Fishlock initial abundance')
-            current['initial'][atomic_number] = values[4]
+    if published_table is not None:
+        blocks = _fishlock_publisher_blocks(published_table)
+    else:
+        matrix = json.loads(DEFAULT_MATRIX.read_text())
+        candidate = next(c for c in matrix['candidates'] if c['candidate_id'] == 'karakas_lugaro2016_agb')
+        path = Path(candidate['source_asset_path']) / 'yield_z001.txt'
+        data = path.read_bytes()
+        if hashlib.sha256(data).hexdigest() != FISHLOCK_SHA256:
+            raise SourceAdapterError('Fishlock source fingerprint mismatch')
+        blocks = []; current = None
+        for line in data.decode().splitlines():
+            match = re.fullmatch(r'\s*#\s*([\d.]+) Msun, Z = ([\d.]+)\s*', line)
+            if match:
+                current = dict(mass=float(match[1]), z=float(match[2]), elements={}, initial={})
+                blocks.append(current)
+            elif line.strip() and not line.lstrip().startswith('#'):
+                fields = line.split()
+                if current is None or len(fields) != 8:
+                    raise SourceAdapterError('malformed Fishlock row')
+                atomic_number = int(fields[1]); values = list(map(float, fields[2:]))
+                if atomic_number in current['elements'] or not all(map(math.isfinite, values)) or values[1] < 0:
+                    raise SourceAdapterError('invalid Fishlock element row')
+                current['elements'][atomic_number] = values[1]
+                if values[4] < 0:
+                    raise SourceAdapterError('negative Fishlock initial abundance')
+                current['initial'][atomic_number] = values[4]
     expected = [1.,1.25,1.5,2.,2.25,2.5,2.75,3.,3.25,3.5,4.,4.5,5.,5.5,6.,7.]
     if [b['mass'] for b in blocks] != expected or any(b['z'] != .001 for b in blocks):
         raise SourceAdapterError('unexpected Fishlock source coordinates')
@@ -307,6 +336,48 @@ def _blocks(text: str, *, initial: bool) -> list[dict]:
     if not blocks:
         raise SourceAdapterError("no KL16 source blocks")
     return blocks
+
+
+def read_kl16_publisher_table7(path: Path) -> list[dict]:
+    """Load selected mixed-v5 endpoint models directly from the publisher."""
+    selection = json.loads(PRIMARY_MIXED_AGB.read_text())
+    data = path.read_bytes()
+    if hashlib.sha256(data).hexdigest() != selection["kl16"]["sha256"]:
+        raise SourceAdapterError("KL16 publisher Table 7 archive fingerprint mismatch")
+    records = []
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as archive:
+        for group in selection["kl16_selected_groups"]:
+            name = group["archive_member"]
+            with archive.extractfile(name) as member:
+                blocks = _blocks(member.read().decode("ascii"), initial=False)
+            if len(blocks) != group["source_count"]:
+                raise SourceAdapterError(f"unexpected KL16 publisher model count in {name}")
+            by_coordinate = {}
+            for model in blocks:
+                coord = model["coordinate"]
+                if (coord["metallicity_mass_fraction"] != group["metallicity"] or
+                        coord["initial_helium_label"] != group["initial_helium"]):
+                    raise SourceAdapterError(f"unexpected KL16 publisher Z or Y in {name}")
+                key = (coord["initial_mass_msun"], coord["mixing_mass_msun"], model["overshoot_label"])
+                if key in by_coordinate:
+                    raise SourceAdapterError(f"duplicate KL16 publisher coordinate {key}")
+                by_coordinate[key] = model
+            masses = set()
+            for entry in group["selected_mass_mixing_overshoot"]:
+                mass = entry[0]
+                row = by_coordinate.get(tuple(entry))
+                if row is None or row["commented_out"] or mass in masses:
+                    raise SourceAdapterError(f"invalid selected KL16 publisher model {name}: {entry}")
+                masses.add(mass)
+                row["source_file"] = name
+                row["selected_final_mass_msun"] = row["final_mass_msun"]
+                row["selected_mass_expelled_msun"] = row["mass_expelled_msun"]
+                row["selected_mass_source"] = "KL16_publisher_table_7"
+                row["source_selection_policy"] = "explicit_M_Z_Y_Mmix_Nov"
+                row["selected_ejecta"] = normalize_selected_ejecta(row)
+                records.append(row)
+    attach_kl16_lifetimes(records)
+    return records
 
 
 def read_karakas_lugaro2016(matrix_path: Path = DEFAULT_MATRIX, *, include_lifetimes: bool = False) -> dict:

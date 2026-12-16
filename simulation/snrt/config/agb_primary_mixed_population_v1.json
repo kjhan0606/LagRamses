@@ -1,0 +1,92 @@
+{
+  "schema": "agb_primary_mixed_population_v1",
+  "scope": "Previously selected mixed-v5 endpoint coordinates; internal noncommercial research using primary ApJ electronic tables under AAS access conditions. No redistribution of tables or generated data-bearing packages.",
+  "selection": "Preserve the existing selected M, Z, Y, M_mix, and N_ov coordinates; a null N_ov means absent in the source header. All other source variants are outside this selected mixed profile.",
+  "publisher_terms_url": "https://journals.aas.org/terms/",
+  "kl16": {
+    "article_url": "https://doi.org/10.3847/0004-637X/825/1/26",
+    "archive_url": "https://content.cld.iop.org/journals/0004-637X/825/1/26/revision1/apjaa23d9_table7.tar.gz",
+    "sha256": "df5ba2f6504bad6bebe6a25a8931d915cc9d1352749b5340ab56e050b8686387",
+    "mass_policy": "Retain Table 7 remnant and expelled masses; normalize all 78 listed gross elements to the expelled mass."
+  },
+  "fishlock2014": {
+    "article_url": "https://doi.org/10.1088/0004-637X/797/1/44",
+    "table_url": "https://content.cld.iop.org/journals/0004-637X/797/1/44/revision1/apj504367t9_mrt.txt",
+    "sha256": "5775f52ea10cc916fd711d71ced78ac44db0ec271ed5ffafe559c2d7018e3552",
+    "mass_policy": "Use elemental Table 9 Mlost. Retain the existing Padova timing proxy and ONe classification at 7 Msun."
+  },
+  "kl16_selected_groups": [
+    {
+      "metallicity": 0.007,
+      "initial_helium": 0.26,
+      "archive_member": "yield_z007.dat",
+      "source_count": 27,
+      "selected_mass_mixing_overshoot": [
+        [1.9, 0.002, null],
+        [2.25, 0.002, null],
+        [2.5, 0.002, null],
+        [2.75, 0.002, null],
+        [3.0, 0.002, null],
+        [3.25, 0.001, null],
+        [3.5, 0.001, null],
+        [3.75, 0.001, null],
+        [4.0, 0.001, null],
+        [4.25, 0.0001, null],
+        [4.5, 0.0001, null],
+        [4.75, 0.0, null],
+        [5.0, 0.0, null],
+        [5.5, 0.0, null],
+        [6.0, 0.0, null],
+        [7.0, 0.0, null]
+      ]
+    },
+    {
+      "metallicity": 0.014,
+      "initial_helium": 0.28,
+      "archive_member": "yield_z014.dat",
+      "source_count": 35,
+      "selected_mass_mixing_overshoot": [
+        [2.0, 0.002, null],
+        [2.25, 0.002, null],
+        [2.5, 0.002, null],
+        [2.75, 0.002, null],
+        [3.0, 0.002, null],
+        [3.25, 0.001, null],
+        [3.5, 0.001, null],
+        [3.75, 0.001, null],
+        [4.0, 0.001, null],
+        [4.25, 0.0001, null],
+        [4.5, 0.0001, null],
+        [4.75, 0.0001, null],
+        [5.0, 0.0, null],
+        [5.5, 0.0, null],
+        [6.0, 0.0, null],
+        [7.0, 0.0, null]
+      ]
+    },
+    {
+      "metallicity": 0.03,
+      "initial_helium": 0.3,
+      "archive_member": "yield_z03.dat",
+      "source_count": 28,
+      "selected_mass_mixing_overshoot": [
+        [2.0, 0.0, null],
+        [2.25, 0.0, null],
+        [2.5, 0.002, 2.5],
+        [2.75, 0.002, 2.0],
+        [3.0, 0.002, 1.0],
+        [3.25, 0.001, null],
+        [3.5, 0.001, null],
+        [3.75, 0.001, null],
+        [4.0, 0.001, null],
+        [4.25, 0.0001, null],
+        [4.5, 0.0001, null],
+        [4.75, 0.0001, null],
+        [5.0, 0.0, null],
+        [5.5, 0.0, null],
+        [6.0, 0.0, null],
+        [7.0, 0.0, null]
+      ]
+    }
+  ]
+}

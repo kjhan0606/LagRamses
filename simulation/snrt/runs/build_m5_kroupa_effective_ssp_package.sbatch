@@ -9,14 +9,17 @@
 #SBATCH --gres=none
 #SBATCH --mem=24G
 #SBATCH --time=02:00:00
-#SBATCH --output=/gpfs/kjhan/chimes-cvode-gpu-20261001/.m5-kroupa-source-package-%j.log
+#SBATCH --output=/gpfs/kjhan/LRD_JWST/.m5-kroupa-source-package-%j.log
 
 set -euo pipefail
+umask 077
+
+readonly ROOT=${SLURM_SUBMIT_DIR:?Submit from the LagRamses repository root}
+readonly KL16_PRIMARY=${M5_KL16_PRIMARY_ARCHIVE:?Set the path to the official KL16 Table 7 archive}
+readonly FISHLOCK_PRIMARY=${M5_FISHLOCK_PRIMARY_TABLE:?Set the path to the official Fishlock Table 9 table}
 
 module purge
 module load python/3.13.9
-
-readonly ROOT=/gpfs/kjhan/chimes-cvode-gpu-20261001
 readonly ASSETS=/gpfs/kjhan/LRD_JWST
 readonly SOURCE_DIR=$ASSETS/.parsec-sources.9ZIUlJ
 readonly SUKHBOLD_ROOT=$ASSETS/external/g2_candidates
@@ -24,13 +27,14 @@ readonly PYTHON=/home/kjhan/miniconda3/bin/python3
 readonly GROUP_PROFILE=${M5_GROUP_PROFILE:-snrt_agn9_v1}
 readonly GROUP_EDGES=${M5_GROUP_EDGES:-$ROOT/simulation/snrt/config/p0_photon_group_edges_ev.txt}
 readonly TRANSPORT_LEDGER=${M5_TRANSPORT_LEDGER:-$ROOT/simulation/snrt/data/p4_pilot_agn_photon_ledger.json}
-readonly WORK=$ROOT/.m5-kroupa-source-package-${SLURM_JOB_ID:?}
-readonly EXISTING=$ASSETS/.mixed-lowmass.Rbb2fZ/input-v5
+readonly WORK=$ASSETS/.m5-kroupa-source-package-${SLURM_JOB_ID:?}
 
 test -d "$SOURCE_DIR"
 test -d "$SUKHBOLD_ROOT/sukhbold2016_ccsn"
 test -x "$PYTHON"
-test -d "$EXISTING"
+test -r "$ROOT/simulation/snrt/tools/build_parsec_mixed_lowmass.py"
+test -s "$KL16_PRIMARY"
+test -s "$FISHLOCK_PRIMARY"
 test -s "$GROUP_EDGES"
 test -s "$TRANSPORT_LEDGER"
 test ! -e "$WORK"
@@ -68,9 +72,11 @@ printf 'KROUPA_MIXED_SOURCE_BUILD job=%s python=%s group_profile=%s\n' \
   --output "$WORK/input-v5" \
   --agb-wind-km-s 10 \
   --sn-wind-km-s 1000 \
-  --sukhbold-root "$SUKHBOLD_ROOT"
+  --sukhbold-root "$SUKHBOLD_ROOT" \
+  --kl16-primary-archive "$KL16_PRIMARY" \
+  --fishlock-primary-table "$FISHLOCK_PRIMARY"
 
-"$PYTHON" -B - "$WORK" "$EXISTING" \
+"$PYTHON" -B - "$WORK" \
   "$ROOT/simulation/snrt/config/fp2_snia_effective_population_runtime_v1.nml" \
   "$GROUP_PROFILE" "$GROUP_EDGES" "$TRANSPORT_LEDGER" <<'PY'
 import hashlib
@@ -79,8 +85,8 @@ from pathlib import Path
 import re
 import sys
 
-work, previous, snia_contract = map(Path, sys.argv[1:4])
-group_profile, group_edges, transport_ledger = sys.argv[4:7]
+work, snia_contract = map(Path, sys.argv[1:3])
+group_profile, group_edges, transport_ledger = sys.argv[3:6]
 group_edges, transport_ledger = Path(group_edges), Path(transport_ledger)
 package = work / "input-v5"
 manifest_path = package / "manifest.json"
@@ -91,10 +97,15 @@ if manifest.get("imf_id") != 1 or manifest.get("imf_denominator") != [0.08, 600]
     raise SystemExit("generated package is not normalized for the selected Kroupa IMF")
 edge_sha = hashlib.sha256(group_edges.read_bytes()).hexdigest()
 transport = json.loads(transport_ledger.read_text(encoding="utf-8"))
+transport_profiles = {transport[key] for key in ("profile_id", "group_set_id") if key in transport}
+if (not transport_profiles and transport.get("schema") == "snrt_agn_photon_ledger_v2" and
+        transport.get("group_table_mode") == "p0_default"):
+    transport_profiles = {"snrt_agn9_v1"}
 if (manifest.get("group_set_id") != group_profile or
         manifest.get("group_edges_sha256") != edge_sha or
-        transport.get("group_set_id") != group_profile or
-        transport.get("group_edges_sha256") != edge_sha):
+        transport_profiles != {group_profile} or
+        transport.get("group_edges_sha256") != edge_sha or
+        transport.get("group_edges_ev") != manifest.get("group_edges_ev")):
     raise SystemExit("generated stellar package is not bound to the selected group profile")
 
 def sha(path):
@@ -155,9 +166,6 @@ binding = {
 (work / "effective-ssp-binding.json").write_text(
     json.dumps(binding, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
-for name in ("yields.dat", "nodes.dat"):
-    old_hash, new_hash = sha(previous / name), sha(package / name)
-    print(f"SOURCE_REWEIGHT_CHECK {name} previous={old_hash} kroupa={new_hash} identical={old_hash == new_hash}")
 print("KROUPA_EFFECTIVE_SSP_PACKAGE_PASS", json.dumps(
     {**binding, "group_profile": group_profile, "group_edges_sha256": edge_sha,
      "transport_ledger_sha256": transport_sha}, sort_keys=True))

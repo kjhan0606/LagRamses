@@ -17,8 +17,13 @@ import numpy as np
 from build_parsec_pair_feedback import Z_GRIDS, source_name, read_ejecta, compress
 from build_parsec_native_sed import Spectrum, check_rates, intervals, MYR
 from generate_snrt_group_profile import read_profile
-from read_karakas_lugaro2016 import (read_karakas_lugaro2016, read_fishlock2014,
-    DEFAULT_MATRIX, LIFETIME_PATH, LIFETIME_SHA256, FISHLOCK_SHA256)
+from read_karakas_lugaro2016 import (
+    LIFETIME_PATH,
+    LIFETIME_SHA256,
+    PRIMARY_MIXED_AGB,
+    read_fishlock2014,
+    read_kl16_publisher_table7,
+)
 from build_sukhbold_native_lowmass import build_lowmass
 from audit_g2_sukhbold2016_candidate import DEFAULT_ROOT as DEFAULT_SUKHBOLD_ROOT
 
@@ -36,16 +41,20 @@ def nearest(items, value, key):
     return min(items, key=lambda r: (abs(key(r)-value), key(r)))
 
 
-def terminal_sources(imf, sukhbold_root=DEFAULT_SUKHBOLD_ROOT):
-    agb = read_karakas_lugaro2016(include_lifetimes=True)['records']
-    agb = [r for r in agb if r['coordinate']['initial_mass_msun'] <= 7]
-    agb += read_fishlock2014(lifetime_model='raiteri96_padova', include_one=True)
+def terminal_sources(imf, sukhbold_root, kl16_primary, fishlock_primary):
+    agb = read_kl16_publisher_table7(kl16_primary)
+    agb.extend(read_fishlock2014(lifetime_model='raiteri96_padova', include_one=True,
+                                 published_table=fishlock_primary))
+    primary = json.loads(PRIMARY_MIXED_AGB.read_text())
+    agb_provenance = dict(selection_sha256=sha(PRIMARY_MIXED_AGB),
+                          kl16=primary['kl16'], fishlock2014=primary['fishlock2014'],
+                          lifetime_path=str(LIFETIME_PATH), lifetime_sha256=LIFETIME_SHA256)
     # Existing explicitly selected stable-segment residual-remnant comparison.
     table, _ = build_lowmass(solar_coordinate=.02, wind_speed_km_s=1000.,
         lifetime_model='raiteri96_padova', remnant_policy='stable_segment_residual',
         max_remnant_difference_msun=.1, imf_id=imf, source_root=sukhbold_root)
     selection = json.loads(table.splitlines()[1][2:])
-    return agb, selection
+    return agb, selection, agb_provenance
 
 
 def endpoint(m, z, agb, sn):
@@ -62,7 +71,7 @@ def endpoint(m, z, agb, sn):
         if m > 7: kind = 3
         meta = dict(source='Fishlock2014' if sz == .001 else 'KL16', source_mass=sm, source_z=sz,
                     source_coordinate=r['coordinate'], overshoot_label=r.get('overshoot_label'),
-                    same_mass_tie_policy='first_in_pinned_reader_order',
+                    same_mass_tie_policy=r.get('source_selection_policy', 'first_in_pinned_reader_order'),
                     lifetime_source=r['evolution']['lifetime_source'], envelope_proxy=m > 7,
                     mass_policy='nearest_source_fractional_budget', z_policy='nearest_source_Z_proxy')
         return g, ret, rem, r['evolution']['stellar_lifetime_yr'], 2, kind, 0, 0., meta
@@ -307,7 +316,9 @@ def build(args):
         raise ValueError('unexpected upper Z grid')
     if not all(np.isfinite(v) and 0 < v < 29979.2458 for v in (args.agb_wind_km_s,args.sn_wind_km_s)):
         raise ValueError('explicit positive nonrelativistic lower wind speeds required')
-    imf = feedback['imf_id']; agb, sn = terminal_sources(imf,args.sukhbold_root)
+    imf = feedback['imf_id']
+    agb, sn, agb_provenance = terminal_sources(imf, args.sukhbold_root,
+                                               args.kl16_primary_archive, args.fishlock_primary_table)
     edges = np.array(sed['group_edges_ev']); ng=len(edges)-1
     group_set_id=sed.get('group_set_id','snrt_agn9_v1')
     profile_ng,profile_edges,registered_sha=read_profile(
@@ -431,11 +442,7 @@ def build(args):
         source_domain=dict(mass=[2,600],z=[float(z) for z,_ in coordinates]),
         imf_id=imf,imf_denominator=[.08,600],input_upper=feedback['model'],upper_output_sha256=feedback['output_sha256'],
         parsec_inputs_sha256=inputs,upper_sed_manifest_sha256=sha(args.upper_sed/'manifest.json'),
-        agb_sources=dict(selection_matrix_sha256=sha(DEFAULT_MATRIX),
-            kl16=next(c for c in json.loads(DEFAULT_MATRIX.read_text())['candidates']
-                      if c['candidate_id']=='karakas_lugaro2016_agb'),
-            lifetime_path=str(LIFETIME_PATH),lifetime_sha256=LIFETIME_SHA256,
-            fishlock_sha256=FISHLOCK_SHA256),sukhbold_selection=sn,nodes=nodes,
+        agb_sources=agb_provenance,sukhbold_selection=sn,nodes=nodes,
         radiation_knots=nr,material_rows=len(material),generator_sha256=sha(Path(__file__)),
         numerical_policy='positive_interval_QE;budgeted_wind;terminal_residual;untracked_reservoir_included',
         wind_mass_policy='PARSEC_RATE_integral_scaled_only_down_to_available_terminal_budget',
@@ -456,4 +463,7 @@ if __name__=='__main__':
         help='parent of the pinned external/g2_candidates/sukhbold2016_ccsn archive')
     p.add_argument('--agb-wind-km-s',type=float,required=True)
     p.add_argument('--sn-wind-km-s',type=float,required=True)
+    p.add_argument('--kl16-primary-archive', type=Path, required=True, help='publisher Table 7 archive')
+    p.add_argument('--fishlock-primary-table', type=Path, required=True,
+                   help='publisher Table 9 machine-readable table')
     build(p.parse_args())

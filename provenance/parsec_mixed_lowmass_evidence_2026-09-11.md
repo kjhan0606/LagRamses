@@ -169,12 +169,14 @@ or arbitrary multilevel/cosmological production qualification.
 
 ### Converter/native reproduction
 
-Converter command from the repository root (use a new output directory):
+Current converter command from the repository root (use a new output directory and the official AAS table files under the recorded internal-use scope):
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python simulation/snrt/tools/build_parsec_mixed_lowmass.py \
   --source-dir .parsec-sources.9ZIUlJ --feedback .parsec-lowz.zbQdfU/input \
   --upper-sed .parsec-lowz.zbQdfU/sed --output NEW_PACKAGE \
+  --kl16-primary-archive "$M5_KL16_PRIMARY_ARCHIVE" \
+  --fishlock-primary-table "$M5_FISHLOCK_PRIMARY_TABLE" \
   --agb-wind-km-s 10 --sn-wind-km-s 1000
 ```
 

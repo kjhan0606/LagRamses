@@ -707,6 +707,37 @@
       "result": "The existing fail-closed production manifest test passed."
     }
   },
+  "official_agb_kroupa_package_rebuild_2026_12_16": {
+    "status": "verified_internal_reference_package",
+    "scope": "Generated a Kroupa mixed SSP package with the current converter and the official pinned KL16 Table 7 and Fishlock Table 9 archives. Scope is private noncommercial validation. Historical mixture, primordial and production source approvals are independent.",
+    "grammar_job": 1762643,
+    "matched_package_job": 1687861,
+    "publisher_parser_checks": {
+      "kl16_selected_models": 48,
+      "fishlock_selected_models": 16,
+      "unpinned_files_rejected": 2
+    },
+    "nodes": 979,
+    "material_rows": 170200,
+    "radiation_knots": 283185,
+    "bitwise_matched_runtime_payload_sha256": {
+      "yields.dat": "5c98a40a9ab97cc609b775ca07610209c183c095ff8e531f450b97204a3ed17c",
+      "history.nml": "ac72b8022dcd7258926b2cd891d09983dc61c91c978747ca4122c619cf880874",
+      "nodes.dat": "f319b2e55d64e61354fe9f8943a5ab17f5375e292bbf5a7b825203c15713d7c3"
+    },
+    "output_inventory": {
+      "path": "/gpfs/kjhan/LRD_JWST/.m5-kroupa-source-package-1762643/package.sha256",
+      "sha256": "4df6e7d46c79580ad365b67d7aa9365d15d64136009334ce050e6e6070462206"
+    },
+    "runtime_binding": {
+      "path": "/gpfs/kjhan/LRD_JWST/.m5-kroupa-source-package-1762643/effective-ssp-binding.json",
+      "sha256": "4499c8dabee070b9df49cede7b36ef216f21f918ade95270cf6a8e85ae66b38d"
+    },
+    "reference_verification": {
+      "path": "/gpfs/kjhan/LRD_JWST/.kl16-primary-20261209.igUCES/official-kroupa-package-verification.json",
+      "sha256": "24be2e20068c8f8a7771de6bd8774a1def919f821074fe20265b17b6764e4ec9"
+    }
+  },
   "internal_agn_off_integration_2026_12_09": {
     "status": "AGN_OFF_PARSEC_M5_D03_CHIMES_INTEGRATION_PASS",
     "scope": "Noncosmological Grammar normal CPU reference, M5 order 5, 64 level-2 leaves, four coarse steps, MPI2/OMP4. AGN, sinks, AGB and SNIa are off.",
