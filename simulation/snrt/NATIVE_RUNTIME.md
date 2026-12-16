@@ -2764,6 +2764,28 @@ thermal energy agreed with the analytic input at the precision of the
 native log. These one-step runs used different elapsed times and establish
 material integration and accounting only.
 
+### CCSN thermal reference and AMR momentum accounting
+
+The 128 pc thermal-only reference in Grammar array job `1763202` reached
+51.048 kyr after a 10^51 erg thermal pulse. Its signed outward radial momentum
+was 31,932 solar masses km/s. Total gas energy was 1.6394e50 erg, including
+the ambient gas. Subtracting the evolved, stationary corner gas gives an
+excess of 8.2638e49 erg. The gas energy change agrees with the logged CHIMES
+and gas-to-dust receipts to 3.681e-6 of the pulse energy. This is a coarse
+reference point; the matched-age fine calculation is needed to measure the
+resolution effect.
+
+CCSN shell publication uses the leaf owner's state after the fine-step
+updates and combines impulses sharing a destination before computing
+kinetic work. Equal and opposite face impulses cancel linear momentum, but
+cell-center angular momentum also depends on the recipient geometry. In an
+algebraic 2:1 stencil with one coarse +x recipient at offsets
+(1.5, 0.5, 0.5) in fine-cell widths and five same-level neighbors, equal
+opposing face kicks give zero net linear impulse and a torque of
+(0, 1/12, -1/12) in units of scalar shell impulse times fine-cell width.
+This example checks the face weights and leaf centers, independently of
+the energy cap.
+
 The existing `gpu_*` RUN_PARAMS remain independent: `radiation_transport='none'`
 does not turn CUDA hydro/Poisson on or off. The current cosmological dust
 composition admission explicitly rejects `gpu_hydro`; the H200 comparison
