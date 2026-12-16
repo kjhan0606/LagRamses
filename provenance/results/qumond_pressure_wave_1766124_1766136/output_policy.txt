@@ -1,0 +1,3 @@
+diagnostics_budget_bytes=2147483648 available_bytes=187382091481088
+Periodic z99 gas with an adiabatic perturbation, no particles, sinks, cooling, star formation, metals, RT or dust.
+noutput=1 aout=1.1 tout=1e100 foutput=1000000000 fbackup=1000000000 snapshots=0

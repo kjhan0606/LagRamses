@@ -1,0 +1,12 @@
+/gpfs/kjhan/RAR_QUMOND/analysis/qumond_pressure_wave_1766124/4_newton_coarse/effective.nml
+/gpfs/kjhan/RAR_QUMOND/analysis/qumond_pressure_wave_1766124/4_newton_fine/effective.nml
+/gpfs/kjhan/RAR_QUMOND/analysis/qumond_pressure_wave_1766124/4_parallel_coarse/effective.nml
+/gpfs/kjhan/RAR_QUMOND/analysis/qumond_pressure_wave_1766124/4_parallel_fine/effective.nml
+/gpfs/kjhan/RAR_QUMOND/analysis/qumond_pressure_wave_1766124/4_transverse_coarse/effective.nml
+/gpfs/kjhan/RAR_QUMOND/analysis/qumond_pressure_wave_1766124/4_transverse_fine/effective.nml
+/gpfs/kjhan/RAR_QUMOND/analysis/qumond_pressure_wave_1766124/5_newton_coarse/effective.nml
+/gpfs/kjhan/RAR_QUMOND/analysis/qumond_pressure_wave_1766124/5_newton_fine/effective.nml
+/gpfs/kjhan/RAR_QUMOND/analysis/qumond_pressure_wave_1766124/5_parallel_coarse/effective.nml
+/gpfs/kjhan/RAR_QUMOND/analysis/qumond_pressure_wave_1766124/5_parallel_fine/effective.nml
+/gpfs/kjhan/RAR_QUMOND/analysis/qumond_pressure_wave_1766124/5_transverse_coarse/effective.nml
+/gpfs/kjhan/RAR_QUMOND/analysis/qumond_pressure_wave_1766124/5_transverse_fine/effective.nml
