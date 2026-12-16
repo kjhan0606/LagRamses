@@ -801,6 +801,31 @@
       "report_sha256": "bca4c899654da648cb21d340c39739a8ebce08d650db24898a825bc673b6311b"
     }
   },
+  "chimes_source_free_cvode_tolerance_comparison": {
+    "status": "single_source_free_interval_comparison",
+    "job": 1692115,
+    "scope": "CAMB 128 cubed, one level-7 M5 material interval before stellar first light, MPI4 and OpenMP8, CPU CVODE and identical rank pinning.",
+    "cvode_relative_tolerance_standard_fast": [
+      1e-10,
+      1e-08
+    ],
+    "cvode_registrations_each_arm": 2097152,
+    "coarse_wall_seconds_standard_fast": [
+      1967.23,
+      1314.44
+    ],
+    "coarse_wall_speedup": 1.4966297434648976,
+    "m5_coupling_seconds_standard_fast": [
+      1892.2,
+      1239.245
+    ],
+    "relative_difference_signed_gas_heat": 6.958236064536476e-14,
+    "relative_difference_endpoint_max_xhii": 7.362875504601425e-14,
+    "limitations": "Aggregate heat and logged endpoint extrema only. No full-grid chemistry, long trajectory, or source-active speedup is established. The option changes the HDF5 chemistry identity; this result does not admit changing that identity on restart.",
+    "input_inventory_sha256": "a36f4dbaa12345ae856a888fdc25804f647a5a1bc20aeb7bb23c7901c82b4c95",
+    "report": "/gpfs/kjhan/LRD_JWST/.camb128-dark-fast-matched.JN46Mzuh/measurement.json",
+    "report_sha256": "5450ef4d6bd027c1819bc53d6a5350fcfc7da282c001308e5a8a2e78d3bf2cdc"
+  },
   "not_new_requirements": [
     "unselected P4 snapshot ingestion payload",
     "unselected production thermal atlas",
