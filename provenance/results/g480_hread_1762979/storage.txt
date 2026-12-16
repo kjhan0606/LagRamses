@@ -1,0 +1,1 @@
+Reader only, z99 L8-L11. noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1000000000. No requested dumps or backups, 0 bytes. free_bytes=190837090680832 /gpfs/kjhan/RAR_QUMOND/runs/g480_hread_1762979/effective.nml
