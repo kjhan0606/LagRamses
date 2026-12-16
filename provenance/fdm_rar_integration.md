@@ -844,9 +844,10 @@ After the scheduler correction, compare an all-wave run against an
 L6 HJM and L7 wave run on the same fixed two-level leaf geometry.
 Use the signed periodic fixture with a nonzero normal mass current
 through a partially refined patch. Keep the fine wave integrator,
-gravity, gas parameters and output epochs common. Require two fine
-subcycles, a changed or clipped interval, both active
-representations, and nonzero transport across the shared faces.
+gravity, gas parameters and output epochs common. A subcycling
+validation must include two fine steps per coarse step, a changed
+or clipped interval, both active representations, and nonzero
+transport across the shared faces.
 Check the [clock records](../tests/check_fdm_clock.py) from the first
 completed step, and check gas and FDM mass, normal current and
 the discrete continuity residual. Reconstruct same-epoch force
@@ -855,6 +856,14 @@ run as an additional spatial reference. Compare interface errors to
 the generated harmonic scale before extending the solver to a
 production zoom. The legacy refinement test enables PIC and
 disables hydro and HJM, so its mass check does not cover this case.
+
+[Grammar 1765787](results/fdm_amr_sync_1765787/) verified the
+synchronous repair on the fixed L6–L7 patch. Both representations
+completed four varying common intervals with no FDM–gas mismatch
+and no terminal dispatch. The [initialization-only test](results/fdm_amr_init_1765770/)
+had eight mismatches in each representation. The shared parent and
+fine limits did not separate in the synchronized fixture, so a
+fine-driven interval contraction still needs a direct test.
 
 Grammar job 1765791 depends on the verified synchronous clock
 test 1765787. It compares all-wave AMR, HJM–wave AMR and an
@@ -877,6 +886,42 @@ change in their inventories inside the fixed refined region.
 A regional inventory change is an integrated diagnostic. It
 does not determine a face-resolved flux or its convergence
 with timestep. The experiment uses no AMR subcycling.
+
+### Design for two fine steps per coarse step
+
+Astra 6.3 reviewed the native scheduling and flux updates. After
+computing the first child bound, the second bound is still unknown.
+The first fine state has to evolve before the driver recomputes
+the second CFL limit. Reuse the current gas rule that adds the
+two accepted child intervals for the parent. Preserve the
+synchronized control, then target a fixed two-level HJM parent
+and CN wave child, second-order splitting, and no particles or
+additional sources.
+
+Keep the parent start density, unwrapped action and potential.
+Construct a temporary HJM predictor for the coarse boundary
+state over the parent's proposed interval. After the terminal
+check, advance each fine step using temporally interpolated
+boundary values at the drift midpoints. Restrict the covered
+father from the current fine state at each child start. Use the
+same face value in the CN update and in the fine flux credit.
+Keep the MPI-reduced fine credits in a separate register
+while the parent state remains at the beginning of the interval.
+After both children accept their steps, advance the parent over
+their sum with the saved start potential, apply the credits
+once, restrict and refresh the ghosts, and complete the gas
+advance. This avoids a rollback of the whole hierarchy.
+
+Require a nonzero current across the selected faces. The signed
+mass gained by the fine wave must cancel the independently
+measured parent credit after accounting for the two cell volumes.
+Record clipping, the CN residual, the continuity residual and
+the sensitivity to the timestep. A matched clock with a vanishing
+interface current or nonclosing flux does not verify coupling.
+The all-wave coarse FFT already transfers amplitudes to its
+descendants, so it needs independent flux accounting before using
+the same scheduling approach. The subcycling design is pending
+implementation.
 
 ### Matched baryonic accelerations for FDM and QUMOND
 
