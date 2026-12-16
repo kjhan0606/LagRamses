@@ -15,8 +15,8 @@ base=/gpfs/kjhan/RAR_QUMOND
 parent=$base/runs/qumond_g434_sources_1765622
 root=$base/runs/qumond_parent_interface_${SLURM_JOB_ID:?}
 revision=${1:?full source commit}
-[[ $# == 1 || ( $# == 2 && $2 == --velocity ) ]]
-mode=${2:-reuse}
+[[ $# == 1 ]]
+mode=reuse
 test "$(git -C "$repo" rev-parse --verify "$revision^{commit}")" = "$revision"
 cmp "$0" <(git -C "$repo" show "$revision:provenance/tools/qumond_parent_interface.sbatch")
 binary_hash=e2aaca51c3b2d275f1e99617ce53e96099bf045060550e9f5946583a504b8286
@@ -34,20 +34,8 @@ git -C "$repo" archive "$revision" tests/check_grafic_zoom_reader.py tests/check
 extra_inputs=()
 extra_outputs=()
 verify=--verify
-if [[ $mode == --velocity ]]; then
-    verify=--verify-velocity
-    solver=1c16c4d163b3035598ddd4fbbd2a9316728fde04
-    git clone --quiet --shared --no-checkout "$repo" source
-    git -C source checkout --quiet --detach "$solver"
-    git -C "$repo" show "$revision:provenance/tools/qumond_initial_gas.patch" > initial.patch
-    git -C "$repo" show "$revision:provenance/tools/rar_uniform_cpu_build.sh" > build.sh
-    git -C source apply "$root/initial.patch"
-    echo "$solver" > solver_revision.txt
-    extra_inputs=(initial.patch build.sh solver_revision.txt source/patch/lagRamses/qumond_composite_runtime.f90)
-else
-    cp "$parent/ramses_final3d" .
-    echo "$binary_hash  ramses_final3d" | sha256sum -c --status
-fi
+cp "$parent/ramses_final3d" .
+echo "$binary_hash  ramses_final3d" | sha256sum -c --status
 cp "$0" job.sbatch
 echo "$revision" > revision.txt
 cp provenance/results/qumond_parent_spectra_1749701/normalization.json .
@@ -78,13 +66,6 @@ module list > modules.txt 2>&1
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
 export OMP_NUM_THREADS=1 OMP_DYNAMIC=FALSE I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
 export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
-if [[ $mode == --velocity ]]; then
-    mpiifx --version > compiler.txt
-    source "$root/build.sh"
-    build_solver
-    cp "$exe" ramses_final3d
-    extra_inputs+=(compiler.txt modules.txt build_options.txt hydro_object.sha256)
-fi
 sha256sum ic*/ic_* */effective.nml tests/* ramses_final3d job.sbatch revision.txt normalization.json gas.sha256 output_policy.txt effective_namelist_paths.txt "${extra_inputs[@]}" > inputs.sha256
 export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
 export RAR_QUMOND_COMPOSITE_EXPORT=1 RAR_QUMOND_GRAVITY_KICKS=1
@@ -104,7 +85,6 @@ done
 env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE "$python" -B tests/check_qumond_parent_step.py "$verify" "$ic/ics_qumond/level_008" > summary.json
 sha256sum -c --status gas.sha256
 sha256sum -c --status inputs.sha256
-if [[ $mode == --velocity ]]; then extra_outputs=(*/initial_gas.tsv); fi
 sha256sum summary.json "${extra_outputs[@]}" */run.log */composite_*.tsv */gravity_kicks_*.tsv > results.sha256
 sha256sum -c --status results.sha256
 echo PARENT_STEP_VERIFIED > COMPLETE
