@@ -57,8 +57,10 @@ for n in 1 4; do
     ic_refmap=.true.
     if [[ "$mode" == adaptive ]]; then
         ic_refmap=.false.
-        sed -i -e 's/^ ic_refmap_fixed=.true.$/ ic_refmap_fixed=.false./'             -e 's/^ m_refine=.*$/ m_refine=64., 8., -1./' "$path"
-        grep -Fxq ' m_refine=64., 8., -1.' "$path"
+        sed -i -e 's/^ ic_refmap_fixed=.true.$/ ic_refmap_fixed=.false./'             -e '/^ ngridtot=/a\ ngridmax_auto=.false.'             -e 's/^ m_refine=.*$/ m_refine=60., 7.02, 3*-1.\n interpol_var=0\n interpol_type=0/' "$path"
+        for setting in 'm_refine=60., 7.02, 3*-1.' interpol_var=0 interpol_type=0 ngridmax_auto=.false.; do
+            grep -Fxq " $setting" "$path"
+        done
     fi
     for setting in cosmo=.true. pic=.true. hydro=.true. poisson=.true. use_mond=.true. use_fftw=.true. \
         "nstepmax=$steps" noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 \
