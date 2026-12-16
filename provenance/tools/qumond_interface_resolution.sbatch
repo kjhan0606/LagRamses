@@ -1,0 +1,79 @@
+#!/bin/bash
+#SBATCH --job-name=rar-amr-resolution
+#SBATCH --partition=normal
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=8G
+#SBATCH --time=00:20:00
+#SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/qumond_interface_resolution_%j.out
+#SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/qumond_interface_resolution_%j.err
+set -Eeuo pipefail
+umask 077
+ulimit -c 0
+base=/gpfs/kjhan/RAR_QUMOND
+repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
+revision=$1
+parent=$base/runs/qumond_parent_interface_1766497
+archive=$base/initial_conditions/qumond_lcdm_grafic_z49_n256_1260246/ics_qumond/level_008
+root=$base/runs/qumond_interface_resolution_$SLURM_JOB_ID
+[[ $# == 1 ]]
+cmp "$0" <(git -C "$repo" show "$revision:provenance/tools/qumond_interface_resolution.sbatch")
+(cd "$parent" && grep -Fxq PARENT_STEP_VERIFIED COMPLETE && sha256sum --strict --status -c inputs.sha256 results.sha256)
+available=$(df -B1 --output=avail "$base" | tail -1)
+test "$available" -gt 2147483648
+mkdir "$root"
+cd "$root"
+trap 'touch FAILED' ERR
+cp "$0" job.sbatch
+printf '%s\n' "$revision" > revision.txt
+git -C "$repo" archive "$revision" provenance/tools/qumond_interface_resolution.py \
+    tests/check_grafic_zoom_reader.py tests/check_qumond_cosmo_step.py tests/check_qumond_parent_step.py \
+    tests/qumond_parent_force.py tests/qumond_cosmo_step.nml.in \
+    provenance/results/qumond_parent_spectra_1749701/normalization.json | tar -xf -
+cp provenance/results/qumond_parent_spectra_1749701/normalization.json .
+cp "$parent/ramses_final3d" .
+cmp ramses_final3d "$parent/ramses_final3d"
+printf '%s\n' "Fixed two-level gas gravity, base 32, fine 64, at z49. One step per gravity law." \
+    "noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1000000000. Full snapshots and backups=0." \
+    "Reserve 2 GiB for restricted initial fields, leaf tables and logs. Available bytes $available." \
+    "Binary is copied from verified Group 434 parent interface job 1766497." > output_policy.txt
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+export PYTHONPATH="$root/tests"
+python=/home/kjhan/miniconda3/bin/python
+env -u LD_LIBRARY_PATH "$python" -sB provenance/tools/qumond_interface_resolution.py prepare "$archive" > effective_namelist_paths.txt
+for case in newtonian qumond; do
+    for setting in cosmo=.true. hydro=.true. poisson=.true. pic=.false. use_fftw=.true. \
+        abort_on_mg_nonconvergence=.true. nstepmax=1 noutput=1 aout=1.1 tout=1.0d100 \
+        foutput=1000000000 fbackup=1000000000 levelmin=5 levelmax=6 cooling=.false. \
+        metal=.false. rt=.false. sink=.false. eps_star=0. t_star=0. dust_mass_enabled=.false.; do
+        grep -Fxq " $setting" "$case/effective.nml"
+    done
+done
+sha256sum job.sbatch revision.txt output_policy.txt normalization.json ramses_final3d \
+    tests/*.py tests/*.in provenance/tools/*.py ic5/* ic6/* */effective.nml \
+    "$archive"/ic_deltab "$archive"/ic_velbx "$archive"/ic_velby "$archive"/ic_velbz > inputs.sha256
+module purge
+module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
+module load intel/compiler/2025.3.0 intel/mpi/2021.17
+export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib
+export OMP_DYNAMIC=FALSE I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
+export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
+export RAR_QUMOND_COMPOSITE_EXPORT=1 RAR_QUMOND_GRAVITY_KICKS=1 RAR_QUMOND_EVOLVE_DT=0.02
+unset RAR_QUMOND_EMPTY_PIC RAR_QUMOND_STELLAR_PIC RAR_NATIVE_PARTICLE_ROLE RAR_NATIVE_PARTICLE_CLOUD_WIDTH
+unset RAR_GLOBAL_INVENTORY RAR_COOLING_COMMIT_LEDGER
+unset RAR_QUMOND_STELLAR_SOURCES RAR_QUMOND_SINK_SOURCES RAR_QUMOND_COMPOSITE_CONTINUUM RAR_QUMOND_COMPOSITE_REGRID
+for case in newtonian qumond; do
+    (cd "$case" && srun --mpi=pmi2 --ntasks=1 --cpu-bind=cores "$root/ramses_final3d" effective.nml > run.log 2>&1)
+    grep -Fq 'Run completed' "$case/run.log"
+    if grep -Eiq 'failed to converge|NaN/Inf detected|QUMOND composite publication failed|FATAL:|ERROR:' "$case/run.log" ||
+       compgen -G "$case/output_*" >/dev/null || compgen -G "$case/backup_*" >/dev/null; then
+        exit 1
+    fi
+done
+env -u LD_LIBRARY_PATH "$python" -sB provenance/tools/qumond_interface_resolution.py measure "$archive" \
+    --newton newtonian/composite_epoch_00000_leaf.tsv --qumond qumond/composite_epoch_00000_leaf.tsv > summary.json
+sha256sum --strict --status -c inputs.sha256
+sha256sum inputs.sha256 summary.json newtonian/run.log qumond/run.log \
+    newtonian/composite_epoch_00000_leaf.tsv qumond/composite_epoch_00000_leaf.tsv > results.sha256
+sha256sum --strict --status -c results.sha256
+echo QUMOND_INTERFACE_RESOLUTION_VERIFIED > COMPLETE
