@@ -28,10 +28,10 @@ for file in rar_isoquad.py rar_vwindow.py rar_vscale.py selected.csv; do
     git -C "$repo" show "$parent:$arch/vwindow/$file" > "$file"
 done
 git -C "$repo" show "$parent:$arch/vwindow/bounds.csv" > reference_bounds.csv
+mkdir provenance
 git -C "$repo" archive "$parent" -- \
     "$arch/surface/provenance/results/rar_ngc2403_fr02_recovery_20261108/gate512" \
-    "$arch/surface/provenance/results/rar_direction_1760527/rays/snapshots.json" | tar xf -
-mv "$arch/surface/provenance/results" provenance/
+    "$arch/surface/provenance/results/rar_direction_1760527/rays/snapshots.json" | tar -xf - -C provenance --strip-components=5
 find provenance -type f -print0 | sort -z | xargs -0 sha256sum > inputs.sha256
 sha256sum *.py *.csv job.sbatch revisions.txt >> inputs.sha256
 unset LD_LIBRARY_PATH PYTHONPATH PYTHONOPTIMIZE
