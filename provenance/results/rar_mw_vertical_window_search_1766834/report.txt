@@ -1,0 +1,31 @@
+Mixed solenoidal and gradient errors [np.float64(0.00025121480987166933), np.float64(6.280465325048112e-05), np.float64(1.5701260332345868e-05)]
+Analytic vector tests at all selected points 29 256 {'sphere': np.float64(3.0368712595278927e-06), 'sphere_extra': np.float64(1.0357798325816647e-06), 'flat': np.float64(5.975355173393871e-06), 'sheet_extra': np.float64(0.004535905038489897)}
+fiducial sampled 29 apertures
+star-1_gas-1_length-1 sampled 29 apertures
+star-1_gas-1_length+1 sampled 29 apertures
+star-1_gas+1_length-1 sampled 29 apertures
+star-1_gas+1_length+1 sampled 29 apertures
+star+1_gas-1_length-1 sampled 29 apertures
+star+1_gas-1_length+1 sampled 29 apertures
+star+1_gas+1_length-1 sampled 29 apertures
+star+1_gas+1_length+1 sampled 29 apertures
+low_bulge sampled 29 apertures
+high_bulge sampled 29 apertures
+lower_scaleheights sampled 29 apertures
+higher_scaleheights sampled 29 apertures
+local_mckee_plus_bulge sampled 29 apertures
+Analytic vector tests at all selected points 29 512 {'sphere': np.float64(7.723550130372427e-07), 'sphere_extra': np.float64(2.639042207831879e-07), 'flat': np.float64(7.67225838753999e-07), 'sheet_extra': np.float64(0.002432317053166698)}
+fiducial sampled 29 apertures
+star-1_gas-1_length-1 sampled 29 apertures
+star-1_gas-1_length+1 sampled 29 apertures
+star-1_gas+1_length-1 sampled 29 apertures
+star-1_gas+1_length+1 sampled 29 apertures
+star+1_gas-1_length-1 sampled 29 apertures
+star+1_gas-1_length+1 sampled 29 apertures
+star+1_gas+1_length-1 sampled 29 apertures
+star+1_gas+1_length+1 sampled 29 apertures
+low_bulge sampled 29 apertures
+high_bulge sampled 29 apertures
+lower_scaleheights sampled 29 apertures
+higher_scaleheights sampled 29 apertures
+local_mckee_plus_bulge sampled 29 apertures

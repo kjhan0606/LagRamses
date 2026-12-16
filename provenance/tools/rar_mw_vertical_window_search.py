@@ -30,9 +30,10 @@ MCKEE = (
 )
 
 
-def alternate_baryons(radius,height):
+def alternate_baryons(radius,height,*,gas_factor=1.,stellar_factor=1.):
     rho = np.zeros(np.broadcast_shapes(radius.shape,height.shape))
-    for density,h,length,gaussian in MCKEE:
+    for i,(density,h,length,gaussian) in enumerate(MCKEE):
+        density *= gas_factor if i<5 else stellar_factor
         z = height/h
         vertical = np.exp(-z*z if gaussian else -z)
         rho += density*1.e7 * np.exp(-(radius-LOCAL_SOLAR_R)/length)*vertical

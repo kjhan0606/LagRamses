@@ -1,0 +1,2472 @@
+{
+  "footprint_windows": {
+    "outer_profiles": [
+      [
+        9.0,
+        0.5
+      ],
+      [
+        9.0,
+        0.75
+      ],
+      [
+        9.0,
+        1.0
+      ],
+      [
+        9.0,
+        1.25
+      ],
+      [
+        9.0,
+        1.5
+      ],
+      [
+        11.0,
+        0.5
+      ],
+      [
+        11.0,
+        0.75
+      ],
+      [
+        11.0,
+        1.0
+      ],
+      [
+        11.0,
+        1.25
+      ],
+      [
+        11.0,
+        1.5
+      ],
+      [
+        13.0,
+        0.5
+      ],
+      [
+        13.0,
+        0.75
+      ],
+      [
+        13.0,
+        1.0
+      ],
+      [
+        13.0,
+        1.25
+      ],
+      [
+        13.0,
+        1.5
+      ]
+    ],
+    "local_sphere": [
+      [
+        6.5,
+        1.5
+      ],
+      [
+        7.0,
+        1.5
+      ],
+      [
+        7.0,
+        2.0
+      ],
+      [
+        7.5,
+        1.5
+      ],
+      [
+        7.5,
+        2.0
+      ],
+      [
+        8.0,
+        1.5
+      ],
+      [
+        8.0,
+        2.0
+      ],
+      [
+        8.0,
+        2.5
+      ],
+      [
+        8.5,
+        1.5
+      ],
+      [
+        8.5,
+        2.0
+      ],
+      [
+        9.0,
+        1.5
+      ],
+      [
+        9.0,
+        2.0
+      ],
+      [
+        9.5,
+        1.5
+      ],
+      [
+        9.5,
+        2.0
+      ],
+      [
+        10.0,
+        1.5
+      ]
+    ]
+  },
+  "width_kpc": 0.5,
+  "padding_kpc": 0.05,
+  "max_aperture_change_medium_to_fine": {
+    "fiducial": 0.0008729137240033324,
+    "star-1_gas-1_length-1": 0.00058025657303995,
+    "star-1_gas-1_length+1": 0.000895306935209339,
+    "star-1_gas+1_length-1": 0.0008089120138465855,
+    "star-1_gas+1_length+1": 0.0011424882743540365,
+    "star+1_gas-1_length-1": 0.000587098580397738,
+    "star+1_gas-1_length+1": 0.0009359901064254217,
+    "star+1_gas+1_length-1": 0.0007983360149219632,
+    "star+1_gas+1_length+1": 0.0011658272595744812,
+    "low_bulge": 0.0009155474467892333,
+    "high_bulge": 0.0008347264957735412,
+    "lower_scaleheights": 0.0011161362718181689,
+    "higher_scaleheights": 0.0007390014565120673,
+    "local_mckee_plus_bulge": 0.003276588312872253
+  },
+  "results": {
+    "medium": [
+      {
+        "footprint": "outer_profiles",
+        "family": "original_13",
+        "subtraction": "paired",
+        "p": [
+          13.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.25
+        ],
+        "q_required": 0.17771951102490263,
+        "min_contrast": -0.4635676636165069,
+        "max_contrast": -0.0594604872497011,
+        "worst_fractional_precision": -0.03612956462789012,
+        "limiting_total_model": "star-1_gas-1_length-1",
+        "limiting_contrast": -0.4277217233369097,
+        "q_floor": 0.2,
+        "pairs": 4,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.4635676636165069
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "original_13",
+        "subtraction": "independent",
+        "p": [
+          13.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.25
+        ],
+        "q_required": 0.17771951102490263,
+        "min_contrast": -1.0803846388942588,
+        "max_contrast": -0.0594604872497011,
+        "worst_fractional_precision": -0.08246394685691048,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": -1.0803846388942588,
+        "q_floor": 0.2,
+        "pairs": 4,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -1.0775242603905015
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "incl_local_baryons",
+        "subtraction": "paired",
+        "p": [
+          13.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.25
+        ],
+        "q_required": 0.17771951102490263,
+        "min_contrast": -0.4635676636165069,
+        "max_contrast": 0.42430777264863373,
+        "worst_fractional_precision": -0.03612956462789012,
+        "limiting_total_model": "star-1_gas-1_length-1",
+        "limiting_contrast": -0.4277217233369097,
+        "q_floor": 0.2,
+        "pairs": 4,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.4635676636165069
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "incl_local_baryons",
+        "subtraction": "independent",
+        "p": [
+          13.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.25
+        ],
+        "q_required": 0.17771951102490263,
+        "min_contrast": -1.1937386862557662,
+        "max_contrast": 0.4243077726486333,
+        "worst_fractional_precision": -0.0911160711107337,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": -1.1937386862557662,
+        "q_floor": 0.2,
+        "pairs": 4,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -1.0775242603905015
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "original_13",
+        "subtraction": "paired",
+        "p": [
+          11.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.25
+        ],
+        "q_required": 0.29047375096555644,
+        "min_contrast": 0.15857092779239101,
+        "max_contrast": 0.6260746046190024,
+        "worst_fractional_precision": 0.010664459925420254,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": 0.16678987825864455,
+        "q_floor": 0.3,
+        "pairs": 13,
+        "positive_pairs": 2,
+        "largest_worst_contrast": 0.15857092779239101
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "original_13",
+        "subtraction": "independent",
+        "p": [
+          11.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.25
+        ],
+        "q_required": 0.29047375096555644,
+        "min_contrast": -0.360311265506684,
+        "max_contrast": 0.6260746046190024,
+        "worst_fractional_precision": -0.02303811893018355,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": -0.360311265506684,
+        "q_floor": 0.3,
+        "pairs": 13,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.22286974684353877
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "incl_local_baryons",
+        "subtraction": "paired",
+        "p": [
+          11.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.25
+        ],
+        "q_required": 0.29047375096555644,
+        "min_contrast": 0.15857092779239101,
+        "max_contrast": 0.8965653233382485,
+        "worst_fractional_precision": 0.010664459925420254,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": 0.16678987825864455,
+        "q_floor": 0.3,
+        "pairs": 13,
+        "positive_pairs": 2,
+        "largest_worst_contrast": 0.15857092779239101
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "incl_local_baryons",
+        "subtraction": "independent",
+        "p": [
+          11.0,
+          0.75
+        ],
+        "q": [
+          9.0,
+          1.25
+        ],
+        "q_required": 0.2803059552906942,
+        "min_contrast": -0.5768536097391124,
+        "max_contrast": 0.10873521884177784,
+        "worst_fractional_precision": -0.039874629552214935,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": -0.5768536097391124,
+        "q_floor": 0.3,
+        "pairs": 13,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.3198580812431613
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "original_13",
+        "subtraction": "paired",
+        "p": [
+          11.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.5
+        ],
+        "q_required": 0.33806170189140683,
+        "min_contrast": 0.33609563593563596,
+        "max_contrast": 0.8775025421356983,
+        "worst_fractional_precision": 0.02414187641634003,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": 0.35637678443122267,
+        "q_floor": 0.4,
+        "pairs": 18,
+        "positive_pairs": 5,
+        "largest_worst_contrast": 0.33609563593563596
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "original_13",
+        "subtraction": "independent",
+        "p": [
+          11.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.5
+        ],
+        "q_required": 0.33806170189140683,
+        "min_contrast": -0.21393188199608737,
+        "max_contrast": 0.8775025421356988,
+        "worst_fractional_precision": -0.016054389093195464,
+        "limiting_total_model": "star-1_gas-1_length-1",
+        "limiting_contrast": -0.21393188199608737,
+        "q_floor": 0.4,
+        "pairs": 18,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.1549962570451906
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "incl_local_baryons",
+        "subtraction": "paired",
+        "p": [
+          11.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.5
+        ],
+        "q_required": 0.33806170189140683,
+        "min_contrast": 0.33609563593563596,
+        "max_contrast": 1.1400173997708771,
+        "worst_fractional_precision": 0.02414187641634003,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": 0.35637678443122267,
+        "q_floor": 0.4,
+        "pairs": 18,
+        "positive_pairs": 5,
+        "largest_worst_contrast": 0.33609563593563596
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "incl_local_baryons",
+        "subtraction": "independent",
+        "p": [
+          11.0,
+          0.75
+        ],
+        "q": [
+          9.0,
+          1.5
+        ],
+        "q_required": 0.32936627462013013,
+        "min_contrast": -0.39336229406305057,
+        "max_contrast": 0.42858984740136163,
+        "worst_fractional_precision": -0.029110664374431695,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": -0.39336229406305057,
+        "q_floor": 0.4,
+        "pairs": 18,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.3198580812431613
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "original_13",
+        "subtraction": "paired",
+        "p": [
+          11.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.5
+        ],
+        "q_required": 0.33806170189140683,
+        "min_contrast": 0.33609563593563596,
+        "max_contrast": 0.8775025421356983,
+        "worst_fractional_precision": 0.02414187641634003,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": 0.35637678443122267,
+        "q_floor": 0.5,
+        "pairs": 18,
+        "positive_pairs": 5,
+        "largest_worst_contrast": 0.33609563593563596
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "original_13",
+        "subtraction": "independent",
+        "p": [
+          11.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.5
+        ],
+        "q_required": 0.33806170189140683,
+        "min_contrast": -0.21393188199608737,
+        "max_contrast": 0.8775025421356988,
+        "worst_fractional_precision": -0.016054389093195464,
+        "limiting_total_model": "star-1_gas-1_length-1",
+        "limiting_contrast": -0.21393188199608737,
+        "q_floor": 0.5,
+        "pairs": 18,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.1549962570451906
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "incl_local_baryons",
+        "subtraction": "paired",
+        "p": [
+          11.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.5
+        ],
+        "q_required": 0.33806170189140683,
+        "min_contrast": 0.33609563593563596,
+        "max_contrast": 1.1400173997708771,
+        "worst_fractional_precision": 0.02414187641634003,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": 0.35637678443122267,
+        "q_floor": 0.5,
+        "pairs": 18,
+        "positive_pairs": 5,
+        "largest_worst_contrast": 0.33609563593563596
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "incl_local_baryons",
+        "subtraction": "independent",
+        "p": [
+          11.0,
+          0.75
+        ],
+        "q": [
+          9.0,
+          1.5
+        ],
+        "q_required": 0.32936627462013013,
+        "min_contrast": -0.39336229406305057,
+        "max_contrast": 0.42858984740136163,
+        "worst_fractional_precision": -0.029110664374431695,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": -0.39336229406305057,
+        "q_floor": 0.5,
+        "pairs": 18,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.3198580812431613
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "original_13",
+        "subtraction": "paired",
+        "p": [
+          11.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.5
+        ],
+        "q_required": 0.33806170189140683,
+        "min_contrast": 0.33609563593563596,
+        "max_contrast": 0.8775025421356983,
+        "worst_fractional_precision": 0.02414187641634003,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": 0.35637678443122267,
+        "q_floor": 0.6,
+        "pairs": 18,
+        "positive_pairs": 5,
+        "largest_worst_contrast": 0.33609563593563596
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "original_13",
+        "subtraction": "independent",
+        "p": [
+          11.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.5
+        ],
+        "q_required": 0.33806170189140683,
+        "min_contrast": -0.21393188199608737,
+        "max_contrast": 0.8775025421356988,
+        "worst_fractional_precision": -0.016054389093195464,
+        "limiting_total_model": "star-1_gas-1_length-1",
+        "limiting_contrast": -0.21393188199608737,
+        "q_floor": 0.6,
+        "pairs": 18,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.1549962570451906
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "incl_local_baryons",
+        "subtraction": "paired",
+        "p": [
+          11.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.5
+        ],
+        "q_required": 0.33806170189140683,
+        "min_contrast": 0.33609563593563596,
+        "max_contrast": 1.1400173997708771,
+        "worst_fractional_precision": 0.02414187641634003,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": 0.35637678443122267,
+        "q_floor": 0.6,
+        "pairs": 18,
+        "positive_pairs": 5,
+        "largest_worst_contrast": 0.33609563593563596
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "incl_local_baryons",
+        "subtraction": "independent",
+        "p": [
+          11.0,
+          0.75
+        ],
+        "q": [
+          9.0,
+          1.5
+        ],
+        "q_required": 0.32936627462013013,
+        "min_contrast": -0.39336229406305057,
+        "max_contrast": 0.42858984740136163,
+        "worst_fractional_precision": -0.029110664374431695,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": -0.39336229406305057,
+        "q_floor": 0.6,
+        "pairs": 18,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.3198580812431613
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "original_13",
+        "subtraction": "paired",
+        "p": [
+          11.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.5
+        ],
+        "q_required": 0.33806170189140683,
+        "min_contrast": 0.33609563593563596,
+        "max_contrast": 0.8775025421356983,
+        "worst_fractional_precision": 0.02414187641634003,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": 0.35637678443122267,
+        "q_floor": 0.8,
+        "pairs": 18,
+        "positive_pairs": 5,
+        "largest_worst_contrast": 0.33609563593563596
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "original_13",
+        "subtraction": "independent",
+        "p": [
+          11.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.5
+        ],
+        "q_required": 0.33806170189140683,
+        "min_contrast": -0.21393188199608737,
+        "max_contrast": 0.8775025421356988,
+        "worst_fractional_precision": -0.016054389093195464,
+        "limiting_total_model": "star-1_gas-1_length-1",
+        "limiting_contrast": -0.21393188199608737,
+        "q_floor": 0.8,
+        "pairs": 18,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.1549962570451906
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "incl_local_baryons",
+        "subtraction": "paired",
+        "p": [
+          11.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.5
+        ],
+        "q_required": 0.33806170189140683,
+        "min_contrast": 0.33609563593563596,
+        "max_contrast": 1.1400173997708771,
+        "worst_fractional_precision": 0.02414187641634003,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": 0.35637678443122267,
+        "q_floor": 0.8,
+        "pairs": 18,
+        "positive_pairs": 5,
+        "largest_worst_contrast": 0.33609563593563596
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "incl_local_baryons",
+        "subtraction": "independent",
+        "p": [
+          11.0,
+          0.75
+        ],
+        "q": [
+          9.0,
+          1.5
+        ],
+        "q_required": 0.32936627462013013,
+        "min_contrast": -0.39336229406305057,
+        "max_contrast": 0.42858984740136163,
+        "worst_fractional_precision": -0.029110664374431695,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": -0.39336229406305057,
+        "q_floor": 0.8,
+        "pairs": 18,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.3198580812431613
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "original_13",
+        "subtraction": "paired",
+        "p": [
+          11.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.5
+        ],
+        "q_required": 0.33806170189140683,
+        "min_contrast": 0.33609563593563596,
+        "max_contrast": 0.8775025421356983,
+        "worst_fractional_precision": 0.02414187641634003,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": 0.35637678443122267,
+        "q_floor": 1.0,
+        "pairs": 18,
+        "positive_pairs": 5,
+        "largest_worst_contrast": 0.33609563593563596
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "original_13",
+        "subtraction": "independent",
+        "p": [
+          11.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.5
+        ],
+        "q_required": 0.33806170189140683,
+        "min_contrast": -0.21393188199608737,
+        "max_contrast": 0.8775025421356988,
+        "worst_fractional_precision": -0.016054389093195464,
+        "limiting_total_model": "star-1_gas-1_length-1",
+        "limiting_contrast": -0.21393188199608737,
+        "q_floor": 1.0,
+        "pairs": 18,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.1549962570451906
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "incl_local_baryons",
+        "subtraction": "paired",
+        "p": [
+          11.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.5
+        ],
+        "q_required": 0.33806170189140683,
+        "min_contrast": 0.33609563593563596,
+        "max_contrast": 1.1400173997708771,
+        "worst_fractional_precision": 0.02414187641634003,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": 0.35637678443122267,
+        "q_floor": 1.0,
+        "pairs": 18,
+        "positive_pairs": 5,
+        "largest_worst_contrast": 0.33609563593563596
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "incl_local_baryons",
+        "subtraction": "independent",
+        "p": [
+          11.0,
+          0.75
+        ],
+        "q": [
+          9.0,
+          1.5
+        ],
+        "q_required": 0.32936627462013013,
+        "min_contrast": -0.39336229406305057,
+        "max_contrast": 0.42858984740136163,
+        "worst_fractional_precision": -0.029110664374431695,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": -0.39336229406305057,
+        "q_floor": 1.0,
+        "pairs": 18,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.3198580812431613
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "original_13",
+        "subtraction": "paired",
+        "q_floor": 0.2,
+        "pairs": 0
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "original_13",
+        "subtraction": "independent",
+        "q_floor": 0.2,
+        "pairs": 0
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "incl_local_baryons",
+        "subtraction": "paired",
+        "q_floor": 0.2,
+        "pairs": 0
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "incl_local_baryons",
+        "subtraction": "independent",
+        "q_floor": 0.2,
+        "pairs": 0
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "original_13",
+        "subtraction": "paired",
+        "q_floor": 0.3,
+        "pairs": 0
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "original_13",
+        "subtraction": "independent",
+        "q_floor": 0.3,
+        "pairs": 0
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "incl_local_baryons",
+        "subtraction": "paired",
+        "q_floor": 0.3,
+        "pairs": 0
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "incl_local_baryons",
+        "subtraction": "independent",
+        "q_floor": 0.3,
+        "pairs": 0
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "original_13",
+        "subtraction": "paired",
+        "p": [
+          10.0,
+          1.5
+        ],
+        "q": [
+          8.0,
+          2.0
+        ],
+        "q_required": 0.39086797998528594,
+        "min_contrast": -0.2284283824919231,
+        "max_contrast": -0.09387874524440054,
+        "worst_fractional_precision": -0.018422891812107826,
+        "limiting_total_model": "star-1_gas-1_length-1",
+        "limiting_contrast": -0.2195808391428462,
+        "q_floor": 0.4,
+        "pairs": 4,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.2284283824919231
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "original_13",
+        "subtraction": "independent",
+        "p": [
+          10.0,
+          1.5
+        ],
+        "q": [
+          8.0,
+          2.0
+        ],
+        "q_required": 0.39086797998528594,
+        "min_contrast": -0.5992156036554483,
+        "max_contrast": -0.09387874524440054,
+        "worst_fractional_precision": -0.045335716244024854,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": -0.5992156036554483,
+        "q_floor": 0.4,
+        "pairs": 4,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.5992156036554483
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "incl_local_baryons",
+        "subtraction": "paired",
+        "p": [
+          10.0,
+          1.5
+        ],
+        "q": [
+          8.0,
+          2.0
+        ],
+        "q_required": 0.39086797998528594,
+        "min_contrast": -0.2284283824919231,
+        "max_contrast": -0.09387874524440054,
+        "worst_fractional_precision": -0.018422891812107826,
+        "limiting_total_model": "star-1_gas-1_length-1",
+        "limiting_contrast": -0.2195808391428462,
+        "q_floor": 0.4,
+        "pairs": 4,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.2284283824919231
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "incl_local_baryons",
+        "subtraction": "independent",
+        "p": [
+          10.0,
+          1.5
+        ],
+        "q": [
+          8.0,
+          2.0
+        ],
+        "q_required": 0.39086797998528594,
+        "min_contrast": -0.5992156036554483,
+        "max_contrast": -0.09387874524440054,
+        "worst_fractional_precision": -0.045335716244024854,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": -0.5992156036554483,
+        "q_floor": 0.4,
+        "pairs": 4,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.5992156036554483
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "original_13",
+        "subtraction": "paired",
+        "p": [
+          9.5,
+          1.5
+        ],
+        "q": [
+          8.0,
+          2.0
+        ],
+        "q_required": 0.4944132324730446,
+        "min_contrast": -0.1075673143463256,
+        "max_contrast": 0.01459915981044424,
+        "worst_fractional_precision": -0.00846217572183574,
+        "limiting_total_model": "star-1_gas-1_length-1",
+        "limiting_contrast": -0.1055633910803222,
+        "q_floor": 0.5,
+        "pairs": 8,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.1052931800913004
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "original_13",
+        "subtraction": "independent",
+        "p": [
+          9.5,
+          1.5
+        ],
+        "q": [
+          8.0,
+          2.0
+        ],
+        "q_required": 0.4944132324730446,
+        "min_contrast": -0.4000157010667793,
+        "max_contrast": 0.010189943817230374,
+        "worst_fractional_precision": -0.028895339753664016,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": -0.4000157010667793,
+        "q_floor": 0.5,
+        "pairs": 8,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.3552013814744692
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "incl_local_baryons",
+        "subtraction": "paired",
+        "p": [
+          9.5,
+          1.5
+        ],
+        "q": [
+          8.0,
+          2.0
+        ],
+        "q_required": 0.4944132324730446,
+        "min_contrast": -0.1075673143463256,
+        "max_contrast": 0.01459915981044424,
+        "worst_fractional_precision": -0.00846217572183574,
+        "limiting_total_model": "star-1_gas-1_length-1",
+        "limiting_contrast": -0.1055633910803222,
+        "q_floor": 0.5,
+        "pairs": 8,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.1052931800913004
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "incl_local_baryons",
+        "subtraction": "independent",
+        "p": [
+          9.5,
+          1.5
+        ],
+        "q": [
+          8.0,
+          2.0
+        ],
+        "q_required": 0.4944132324730446,
+        "min_contrast": -0.4000157010667793,
+        "max_contrast": 0.010189943817230374,
+        "worst_fractional_precision": -0.028895339753664016,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": -0.4000157010667793,
+        "q_floor": 0.5,
+        "pairs": 8,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.3552013814744692
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "original_13",
+        "subtraction": "paired",
+        "p": [
+          10.0,
+          1.5
+        ],
+        "q": [
+          8.0,
+          2.5
+        ],
+        "q_required": 0.5039526306789699,
+        "min_contrast": -0.01535600338379739,
+        "max_contrast": 0.16071194275984335,
+        "worst_fractional_precision": -0.0014220869304145008,
+        "limiting_total_model": "star-1_gas-1_length-1",
+        "limiting_contrast": -0.01535600338379739,
+        "q_floor": 0.6,
+        "pairs": 12,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.01535600338379739
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "original_13",
+        "subtraction": "independent",
+        "p": [
+          10.0,
+          1.5
+        ],
+        "q": [
+          8.0,
+          2.5
+        ],
+        "q_required": 0.5039526306789699,
+        "min_contrast": -0.3081419461521264,
+        "max_contrast": 0.15647985643774032,
+        "worst_fractional_precision": -0.02579590672906287,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": -0.3081419461521264,
+        "q_floor": 0.6,
+        "pairs": 12,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.3081419461521264
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "incl_local_baryons",
+        "subtraction": "paired",
+        "p": [
+          10.0,
+          1.5
+        ],
+        "q": [
+          8.0,
+          2.5
+        ],
+        "q_required": 0.5039526306789699,
+        "min_contrast": -0.01535600338379739,
+        "max_contrast": 0.16071194275984335,
+        "worst_fractional_precision": -0.0014220869304145008,
+        "limiting_total_model": "star-1_gas-1_length-1",
+        "limiting_contrast": -0.01535600338379739,
+        "q_floor": 0.6,
+        "pairs": 12,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.01535600338379739
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "incl_local_baryons",
+        "subtraction": "independent",
+        "p": [
+          10.0,
+          1.5
+        ],
+        "q": [
+          8.0,
+          2.5
+        ],
+        "q_required": 0.5039526306789699,
+        "min_contrast": -0.3081419461521264,
+        "max_contrast": 0.15647985643774032,
+        "worst_fractional_precision": -0.02579590672906287,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": -0.3081419461521264,
+        "q_floor": 0.6,
+        "pairs": 12,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.3081419461521264
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "original_13",
+        "subtraction": "paired",
+        "p": [
+          9.5,
+          1.5
+        ],
+        "q": [
+          8.0,
+          2.5
+        ],
+        "q_required": 0.6374552583116772,
+        "min_contrast": 0.09866144467872662,
+        "max_contrast": 0.2717579249856936,
+        "worst_fractional_precision": 0.008647860991052685,
+        "limiting_total_model": "star-1_gas-1_length-1",
+        "limiting_contrast": 0.09866144467872662,
+        "q_floor": 0.8,
+        "pairs": 17,
+        "positive_pairs": 5,
+        "largest_worst_contrast": 0.09866144467872662
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "original_13",
+        "subtraction": "independent",
+        "p": [
+          8.5,
+          1.5
+        ],
+        "q": [
+          7.5,
+          2.0
+        ],
+        "q_required": 0.7756046028744286,
+        "min_contrast": -0.18409490295701403,
+        "max_contrast": 0.14793875568031112,
+        "worst_fractional_precision": -0.011101278037660638,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": -0.18409490295701403,
+        "q_floor": 0.8,
+        "pairs": 17,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.1381368830009313
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "incl_local_baryons",
+        "subtraction": "paired",
+        "p": [
+          9.5,
+          1.5
+        ],
+        "q": [
+          8.0,
+          2.5
+        ],
+        "q_required": 0.6374552583116772,
+        "min_contrast": 0.09866144467872662,
+        "max_contrast": 0.2717579249856936,
+        "worst_fractional_precision": 0.008647860991052685,
+        "limiting_total_model": "star-1_gas-1_length-1",
+        "limiting_contrast": 0.09866144467872662,
+        "q_floor": 0.8,
+        "pairs": 17,
+        "positive_pairs": 5,
+        "largest_worst_contrast": 0.09866144467872662
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "incl_local_baryons",
+        "subtraction": "independent",
+        "p": [
+          8.5,
+          1.5
+        ],
+        "q": [
+          7.5,
+          2.0
+        ],
+        "q_required": 0.7756046028744286,
+        "min_contrast": -0.18409490295701403,
+        "max_contrast": 0.14793875568031112,
+        "worst_fractional_precision": -0.011101278037660638,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": -0.18409490295701403,
+        "q_floor": 0.8,
+        "pairs": 17,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.1381368830009313
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "original_13",
+        "subtraction": "paired",
+        "p": [
+          9.0,
+          1.5
+        ],
+        "q": [
+          8.0,
+          2.5
+        ],
+        "q_required": 0.970142500145334,
+        "min_contrast": 0.22407786333113,
+        "max_contrast": 0.3910370810572086,
+        "worst_fractional_precision": 0.018020098128605288,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": 0.2430218509263331,
+        "q_floor": 1.0,
+        "pairs": 20,
+        "positive_pairs": 7,
+        "largest_worst_contrast": 0.22407786333113
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "original_13",
+        "subtraction": "independent",
+        "p": [
+          9.0,
+          1.5
+        ],
+        "q": [
+          8.0,
+          2.5
+        ],
+        "q_required": 0.970142500145334,
+        "min_contrast": 0.006077148778882879,
+        "max_contrast": 0.39103708105720836,
+        "worst_fractional_precision": 0.0004997155141657738,
+        "limiting_total_model": "star-1_gas-1_length-1",
+        "limiting_contrast": 0.006077148778882879,
+        "q_floor": 1.0,
+        "pairs": 20,
+        "positive_pairs": 1,
+        "largest_worst_contrast": 0.006077148778882879
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "incl_local_baryons",
+        "subtraction": "paired",
+        "p": [
+          9.0,
+          1.5
+        ],
+        "q": [
+          8.0,
+          2.5
+        ],
+        "q_required": 0.970142500145334,
+        "min_contrast": 0.22407786333113,
+        "max_contrast": 0.3910370810572086,
+        "worst_fractional_precision": 0.018020098128605288,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": 0.2430218509263331,
+        "q_floor": 1.0,
+        "pairs": 20,
+        "positive_pairs": 7,
+        "largest_worst_contrast": 0.22407786333113
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "incl_local_baryons",
+        "subtraction": "independent",
+        "p": [
+          9.0,
+          1.5
+        ],
+        "q": [
+          8.0,
+          2.5
+        ],
+        "q_required": 0.970142500145334,
+        "min_contrast": 0.006077148778882879,
+        "max_contrast": 0.39103708105720836,
+        "worst_fractional_precision": 0.0004997155141657738,
+        "limiting_total_model": "star-1_gas-1_length-1",
+        "limiting_contrast": 0.006077148778882879,
+        "q_floor": 1.0,
+        "pairs": 20,
+        "positive_pairs": 1,
+        "largest_worst_contrast": 0.006077148778882879
+      }
+    ],
+    "fine": [
+      {
+        "footprint": "outer_profiles",
+        "family": "original_13",
+        "subtraction": "paired",
+        "p": [
+          13.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.25
+        ],
+        "q_required": 0.17771951102490263,
+        "min_contrast": -0.46296738433550866,
+        "max_contrast": -0.058298922388261065,
+        "worst_fractional_precision": -0.036075507977834424,
+        "limiting_total_model": "star-1_gas-1_length-1",
+        "limiting_contrast": -0.4271286104841001,
+        "q_floor": 0.2,
+        "pairs": 4,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.46296738433550866
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "original_13",
+        "subtraction": "independent",
+        "p": [
+          13.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.25
+        ],
+        "q_required": 0.17771951102490263,
+        "min_contrast": -1.0801343732109026,
+        "max_contrast": -0.05829892238826084,
+        "worst_fractional_precision": -0.08243641725739821,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": -1.0801343732109026,
+        "q_floor": 0.2,
+        "pairs": 4,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -1.0776074735753522
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "incl_local_baryons",
+        "subtraction": "paired",
+        "p": [
+          13.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.25
+        ],
+        "q_required": 0.17771951102490263,
+        "min_contrast": -0.46296738433550866,
+        "max_contrast": 0.4276071634797227,
+        "worst_fractional_precision": -0.036075507977834424,
+        "limiting_total_model": "star-1_gas-1_length-1",
+        "limiting_contrast": -0.4271286104841001,
+        "q_floor": 0.2,
+        "pairs": 4,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.46296738433550866
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "incl_local_baryons",
+        "subtraction": "independent",
+        "p": [
+          13.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.25
+        ],
+        "q_required": 0.17771951102490263,
+        "min_contrast": -1.1956479716413622,
+        "max_contrast": 0.4276071634797223,
+        "worst_fractional_precision": -0.09125247518064475,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": -1.1956479716413622,
+        "q_floor": 0.2,
+        "pairs": 4,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -1.0776074735753522
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "original_13",
+        "subtraction": "paired",
+        "p": [
+          11.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.25
+        ],
+        "q_required": 0.29047375096555644,
+        "min_contrast": 0.1589660874190173,
+        "max_contrast": 0.6268020930153799,
+        "worst_fractional_precision": 0.010689246285100281,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": 0.16719219753155223,
+        "q_floor": 0.3,
+        "pairs": 13,
+        "positive_pairs": 2,
+        "largest_worst_contrast": 0.1589660874190173
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "original_13",
+        "subtraction": "independent",
+        "p": [
+          11.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.25
+        ],
+        "q_required": 0.29047375096555644,
+        "min_contrast": -0.36017699191207875,
+        "max_contrast": 0.6268020930153799,
+        "worst_fractional_precision": -0.02302751342237853,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": -0.36017699191207875,
+        "q_floor": 0.3,
+        "pairs": 13,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.2227248917334177
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "incl_local_baryons",
+        "subtraction": "paired",
+        "p": [
+          11.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.25
+        ],
+        "q_required": 0.29047375096555644,
+        "min_contrast": 0.1589660874190173,
+        "max_contrast": 0.8978244562750639,
+        "worst_fractional_precision": 0.010689246285100281,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": 0.16719219753155223,
+        "q_floor": 0.3,
+        "pairs": 13,
+        "positive_pairs": 2,
+        "largest_worst_contrast": 0.1589660874190173
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "incl_local_baryons",
+        "subtraction": "independent",
+        "p": [
+          13.0,
+          1.0
+        ],
+        "q": [
+          11.0,
+          1.5
+        ],
+        "q_required": 0.28608606763566474,
+        "min_contrast": -0.319384736099265,
+        "max_contrast": 0.09660793335507467,
+        "worst_fractional_precision": -0.03984531754248039,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": -0.319384736099265,
+        "q_floor": 0.3,
+        "pairs": 13,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.319384736099265
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "original_13",
+        "subtraction": "paired",
+        "p": [
+          11.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.5
+        ],
+        "q_required": 0.33806170189140683,
+        "min_contrast": 0.3364705760723621,
+        "max_contrast": 0.8781967069557344,
+        "worst_fractional_precision": 0.02416519684084495,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": 0.356758478440683,
+        "q_floor": 0.4,
+        "pairs": 18,
+        "positive_pairs": 5,
+        "largest_worst_contrast": 0.3364705760723621
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "original_13",
+        "subtraction": "independent",
+        "p": [
+          11.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.5
+        ],
+        "q_required": 0.33806170189140683,
+        "min_contrast": -0.21385728692135908,
+        "max_contrast": 0.8781967069557353,
+        "worst_fractional_precision": -0.01604703407172153,
+        "limiting_total_model": "star-1_gas-1_length-1",
+        "limiting_contrast": -0.21385728692135908,
+        "q_floor": 0.4,
+        "pairs": 18,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.15484788965284668
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "incl_local_baryons",
+        "subtraction": "paired",
+        "p": [
+          11.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.5
+        ],
+        "q_required": 0.33806170189140683,
+        "min_contrast": 0.3364705760723621,
+        "max_contrast": 1.141248629723682,
+        "worst_fractional_precision": 0.02416519684084495,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": 0.356758478440683,
+        "q_floor": 0.4,
+        "pairs": 18,
+        "positive_pairs": 5,
+        "largest_worst_contrast": 0.3364705760723621
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "incl_local_baryons",
+        "subtraction": "independent",
+        "p": [
+          11.0,
+          0.75
+        ],
+        "q": [
+          9.0,
+          1.5
+        ],
+        "q_required": 0.32936627462013013,
+        "min_contrast": -0.3935644692913409,
+        "max_contrast": 0.4289469562037955,
+        "worst_fractional_precision": -0.029124773082553942,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": -0.3935644692913409,
+        "q_floor": 0.4,
+        "pairs": 18,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.319384736099265
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "original_13",
+        "subtraction": "paired",
+        "p": [
+          11.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.5
+        ],
+        "q_required": 0.33806170189140683,
+        "min_contrast": 0.3364705760723621,
+        "max_contrast": 0.8781967069557344,
+        "worst_fractional_precision": 0.02416519684084495,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": 0.356758478440683,
+        "q_floor": 0.5,
+        "pairs": 18,
+        "positive_pairs": 5,
+        "largest_worst_contrast": 0.3364705760723621
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "original_13",
+        "subtraction": "independent",
+        "p": [
+          11.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.5
+        ],
+        "q_required": 0.33806170189140683,
+        "min_contrast": -0.21385728692135908,
+        "max_contrast": 0.8781967069557353,
+        "worst_fractional_precision": -0.01604703407172153,
+        "limiting_total_model": "star-1_gas-1_length-1",
+        "limiting_contrast": -0.21385728692135908,
+        "q_floor": 0.5,
+        "pairs": 18,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.15484788965284668
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "incl_local_baryons",
+        "subtraction": "paired",
+        "p": [
+          11.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.5
+        ],
+        "q_required": 0.33806170189140683,
+        "min_contrast": 0.3364705760723621,
+        "max_contrast": 1.141248629723682,
+        "worst_fractional_precision": 0.02416519684084495,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": 0.356758478440683,
+        "q_floor": 0.5,
+        "pairs": 18,
+        "positive_pairs": 5,
+        "largest_worst_contrast": 0.3364705760723621
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "incl_local_baryons",
+        "subtraction": "independent",
+        "p": [
+          11.0,
+          0.75
+        ],
+        "q": [
+          9.0,
+          1.5
+        ],
+        "q_required": 0.32936627462013013,
+        "min_contrast": -0.3935644692913409,
+        "max_contrast": 0.4289469562037955,
+        "worst_fractional_precision": -0.029124773082553942,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": -0.3935644692913409,
+        "q_floor": 0.5,
+        "pairs": 18,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.319384736099265
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "original_13",
+        "subtraction": "paired",
+        "p": [
+          11.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.5
+        ],
+        "q_required": 0.33806170189140683,
+        "min_contrast": 0.3364705760723621,
+        "max_contrast": 0.8781967069557344,
+        "worst_fractional_precision": 0.02416519684084495,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": 0.356758478440683,
+        "q_floor": 0.6,
+        "pairs": 18,
+        "positive_pairs": 5,
+        "largest_worst_contrast": 0.3364705760723621
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "original_13",
+        "subtraction": "independent",
+        "p": [
+          11.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.5
+        ],
+        "q_required": 0.33806170189140683,
+        "min_contrast": -0.21385728692135908,
+        "max_contrast": 0.8781967069557353,
+        "worst_fractional_precision": -0.01604703407172153,
+        "limiting_total_model": "star-1_gas-1_length-1",
+        "limiting_contrast": -0.21385728692135908,
+        "q_floor": 0.6,
+        "pairs": 18,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.15484788965284668
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "incl_local_baryons",
+        "subtraction": "paired",
+        "p": [
+          11.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.5
+        ],
+        "q_required": 0.33806170189140683,
+        "min_contrast": 0.3364705760723621,
+        "max_contrast": 1.141248629723682,
+        "worst_fractional_precision": 0.02416519684084495,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": 0.356758478440683,
+        "q_floor": 0.6,
+        "pairs": 18,
+        "positive_pairs": 5,
+        "largest_worst_contrast": 0.3364705760723621
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "incl_local_baryons",
+        "subtraction": "independent",
+        "p": [
+          11.0,
+          0.75
+        ],
+        "q": [
+          9.0,
+          1.5
+        ],
+        "q_required": 0.32936627462013013,
+        "min_contrast": -0.3935644692913409,
+        "max_contrast": 0.4289469562037955,
+        "worst_fractional_precision": -0.029124773082553942,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": -0.3935644692913409,
+        "q_floor": 0.6,
+        "pairs": 18,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.319384736099265
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "original_13",
+        "subtraction": "paired",
+        "p": [
+          11.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.5
+        ],
+        "q_required": 0.33806170189140683,
+        "min_contrast": 0.3364705760723621,
+        "max_contrast": 0.8781967069557344,
+        "worst_fractional_precision": 0.02416519684084495,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": 0.356758478440683,
+        "q_floor": 0.8,
+        "pairs": 18,
+        "positive_pairs": 5,
+        "largest_worst_contrast": 0.3364705760723621
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "original_13",
+        "subtraction": "independent",
+        "p": [
+          11.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.5
+        ],
+        "q_required": 0.33806170189140683,
+        "min_contrast": -0.21385728692135908,
+        "max_contrast": 0.8781967069557353,
+        "worst_fractional_precision": -0.01604703407172153,
+        "limiting_total_model": "star-1_gas-1_length-1",
+        "limiting_contrast": -0.21385728692135908,
+        "q_floor": 0.8,
+        "pairs": 18,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.15484788965284668
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "incl_local_baryons",
+        "subtraction": "paired",
+        "p": [
+          11.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.5
+        ],
+        "q_required": 0.33806170189140683,
+        "min_contrast": 0.3364705760723621,
+        "max_contrast": 1.141248629723682,
+        "worst_fractional_precision": 0.02416519684084495,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": 0.356758478440683,
+        "q_floor": 0.8,
+        "pairs": 18,
+        "positive_pairs": 5,
+        "largest_worst_contrast": 0.3364705760723621
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "incl_local_baryons",
+        "subtraction": "independent",
+        "p": [
+          11.0,
+          0.75
+        ],
+        "q": [
+          9.0,
+          1.5
+        ],
+        "q_required": 0.32936627462013013,
+        "min_contrast": -0.3935644692913409,
+        "max_contrast": 0.4289469562037955,
+        "worst_fractional_precision": -0.029124773082553942,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": -0.3935644692913409,
+        "q_floor": 0.8,
+        "pairs": 18,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.319384736099265
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "original_13",
+        "subtraction": "paired",
+        "p": [
+          11.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.5
+        ],
+        "q_required": 0.33806170189140683,
+        "min_contrast": 0.3364705760723621,
+        "max_contrast": 0.8781967069557344,
+        "worst_fractional_precision": 0.02416519684084495,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": 0.356758478440683,
+        "q_floor": 1.0,
+        "pairs": 18,
+        "positive_pairs": 5,
+        "largest_worst_contrast": 0.3364705760723621
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "original_13",
+        "subtraction": "independent",
+        "p": [
+          11.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.5
+        ],
+        "q_required": 0.33806170189140683,
+        "min_contrast": -0.21385728692135908,
+        "max_contrast": 0.8781967069557353,
+        "worst_fractional_precision": -0.01604703407172153,
+        "limiting_total_model": "star-1_gas-1_length-1",
+        "limiting_contrast": -0.21385728692135908,
+        "q_floor": 1.0,
+        "pairs": 18,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.15484788965284668
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "incl_local_baryons",
+        "subtraction": "paired",
+        "p": [
+          11.0,
+          0.5
+        ],
+        "q": [
+          9.0,
+          1.5
+        ],
+        "q_required": 0.33806170189140683,
+        "min_contrast": 0.3364705760723621,
+        "max_contrast": 1.141248629723682,
+        "worst_fractional_precision": 0.02416519684084495,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": 0.356758478440683,
+        "q_floor": 1.0,
+        "pairs": 18,
+        "positive_pairs": 5,
+        "largest_worst_contrast": 0.3364705760723621
+      },
+      {
+        "footprint": "outer_profiles",
+        "family": "incl_local_baryons",
+        "subtraction": "independent",
+        "p": [
+          11.0,
+          0.75
+        ],
+        "q": [
+          9.0,
+          1.5
+        ],
+        "q_required": 0.32936627462013013,
+        "min_contrast": -0.3935644692913409,
+        "max_contrast": 0.4289469562037955,
+        "worst_fractional_precision": -0.029124773082553942,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": -0.3935644692913409,
+        "q_floor": 1.0,
+        "pairs": 18,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.319384736099265
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "original_13",
+        "subtraction": "paired",
+        "q_floor": 0.2,
+        "pairs": 0
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "original_13",
+        "subtraction": "independent",
+        "q_floor": 0.2,
+        "pairs": 0
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "incl_local_baryons",
+        "subtraction": "paired",
+        "q_floor": 0.2,
+        "pairs": 0
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "incl_local_baryons",
+        "subtraction": "independent",
+        "q_floor": 0.2,
+        "pairs": 0
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "original_13",
+        "subtraction": "paired",
+        "q_floor": 0.3,
+        "pairs": 0
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "original_13",
+        "subtraction": "independent",
+        "q_floor": 0.3,
+        "pairs": 0
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "incl_local_baryons",
+        "subtraction": "paired",
+        "q_floor": 0.3,
+        "pairs": 0
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "incl_local_baryons",
+        "subtraction": "independent",
+        "q_floor": 0.3,
+        "pairs": 0
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "original_13",
+        "subtraction": "paired",
+        "p": [
+          10.0,
+          1.5
+        ],
+        "q": [
+          8.0,
+          2.0
+        ],
+        "q_required": 0.39086797998528594,
+        "min_contrast": -0.2284424442196571,
+        "max_contrast": -0.09390031097426621,
+        "worst_fractional_precision": -0.018424030902676695,
+        "limiting_total_model": "star-1_gas-1_length-1",
+        "limiting_contrast": -0.21959457483954226,
+        "q_floor": 0.4,
+        "pairs": 4,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.2284424442196571
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "original_13",
+        "subtraction": "independent",
+        "p": [
+          10.0,
+          1.5
+        ],
+        "q": [
+          8.0,
+          2.0
+        ],
+        "q_required": 0.39086797998528594,
+        "min_contrast": -0.5992243893558045,
+        "max_contrast": -0.09390031097426643,
+        "worst_fractional_precision": -0.045336352448364,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": -0.5992243893558045,
+        "q_floor": 0.4,
+        "pairs": 4,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.5992243893558045
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "incl_local_baryons",
+        "subtraction": "paired",
+        "p": [
+          10.0,
+          1.5
+        ],
+        "q": [
+          8.0,
+          2.0
+        ],
+        "q_required": 0.39086797998528594,
+        "min_contrast": -0.2284424442196571,
+        "max_contrast": -0.09390031097426621,
+        "worst_fractional_precision": -0.018424030902676695,
+        "limiting_total_model": "star-1_gas-1_length-1",
+        "limiting_contrast": -0.21959457483954226,
+        "q_floor": 0.4,
+        "pairs": 4,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.2284424442196571
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "incl_local_baryons",
+        "subtraction": "independent",
+        "p": [
+          10.0,
+          1.5
+        ],
+        "q": [
+          8.0,
+          2.0
+        ],
+        "q_required": 0.39086797998528594,
+        "min_contrast": -0.5992243893558045,
+        "max_contrast": -0.09390031097426643,
+        "worst_fractional_precision": -0.045336352448364,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": -0.5992243893558045,
+        "q_floor": 0.4,
+        "pairs": 4,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.5992243893558045
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "original_13",
+        "subtraction": "paired",
+        "p": [
+          9.5,
+          1.5
+        ],
+        "q": [
+          8.0,
+          2.0
+        ],
+        "q_required": 0.4944132324730446,
+        "min_contrast": -0.10759338128010221,
+        "max_contrast": 0.01455737028896631,
+        "worst_fractional_precision": -0.008464248277642852,
+        "limiting_total_model": "star-1_gas-1_length-1",
+        "limiting_contrast": -0.10558891585361407,
+        "q_floor": 0.5,
+        "pairs": 8,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.10528906413202299
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "original_13",
+        "subtraction": "independent",
+        "p": [
+          9.5,
+          1.5
+        ],
+        "q": [
+          8.0,
+          2.0
+        ],
+        "q_required": 0.4944132324730446,
+        "min_contrast": -0.40003157868981276,
+        "max_contrast": 0.010148699313993426,
+        "worst_fractional_precision": -0.028896576095796683,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": -0.40003157868981276,
+        "q_floor": 0.5,
+        "pairs": 8,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.35519878838285956
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "incl_local_baryons",
+        "subtraction": "paired",
+        "p": [
+          9.5,
+          1.5
+        ],
+        "q": [
+          8.0,
+          2.0
+        ],
+        "q_required": 0.4944132324730446,
+        "min_contrast": -0.10759338128010221,
+        "max_contrast": 0.01455737028896631,
+        "worst_fractional_precision": -0.008464248277642852,
+        "limiting_total_model": "star-1_gas-1_length-1",
+        "limiting_contrast": -0.10558891585361407,
+        "q_floor": 0.5,
+        "pairs": 8,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.10528906413202299
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "incl_local_baryons",
+        "subtraction": "independent",
+        "p": [
+          9.5,
+          1.5
+        ],
+        "q": [
+          8.0,
+          2.0
+        ],
+        "q_required": 0.4944132324730446,
+        "min_contrast": -0.40003157868981276,
+        "max_contrast": 0.010148699313993426,
+        "worst_fractional_precision": -0.028896576095796683,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": -0.40003157868981276,
+        "q_floor": 0.5,
+        "pairs": 8,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.35519878838285956
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "original_13",
+        "subtraction": "paired",
+        "p": [
+          10.0,
+          1.5
+        ],
+        "q": [
+          8.0,
+          2.5
+        ],
+        "q_required": 0.5039526306789699,
+        "min_contrast": -0.01535834052909868,
+        "max_contrast": 0.160708680910558,
+        "worst_fractional_precision": -0.0014223097087050327,
+        "limiting_total_model": "star-1_gas-1_length-1",
+        "limiting_contrast": -0.01535834052909868,
+        "q_floor": 0.6,
+        "pairs": 12,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.01535834052909868
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "original_13",
+        "subtraction": "independent",
+        "p": [
+          10.0,
+          1.5
+        ],
+        "q": [
+          8.0,
+          2.5
+        ],
+        "q_required": 0.5039526306789699,
+        "min_contrast": -0.30814389807700326,
+        "max_contrast": 0.15647623702526392,
+        "worst_fractional_precision": -0.02579618429665573,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": -0.30814389807700326,
+        "q_floor": 0.6,
+        "pairs": 12,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.30814389807700326
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "incl_local_baryons",
+        "subtraction": "paired",
+        "p": [
+          10.0,
+          1.5
+        ],
+        "q": [
+          8.0,
+          2.5
+        ],
+        "q_required": 0.5039526306789699,
+        "min_contrast": -0.01535834052909868,
+        "max_contrast": 0.160708680910558,
+        "worst_fractional_precision": -0.0014223097087050327,
+        "limiting_total_model": "star-1_gas-1_length-1",
+        "limiting_contrast": -0.01535834052909868,
+        "q_floor": 0.6,
+        "pairs": 12,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.01535834052909868
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "incl_local_baryons",
+        "subtraction": "independent",
+        "p": [
+          10.0,
+          1.5
+        ],
+        "q": [
+          8.0,
+          2.5
+        ],
+        "q_required": 0.5039526306789699,
+        "min_contrast": -0.30814389807700326,
+        "max_contrast": 0.15647623702526392,
+        "worst_fractional_precision": -0.02579618429665573,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": -0.30814389807700326,
+        "q_floor": 0.6,
+        "pairs": 12,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.30814389807700326
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "original_13",
+        "subtraction": "paired",
+        "p": [
+          9.5,
+          1.5
+        ],
+        "q": [
+          8.0,
+          2.5
+        ],
+        "q_required": 0.6374552583116772,
+        "min_contrast": 0.0986473184568295,
+        "max_contrast": 0.27173474448406676,
+        "worst_fractional_precision": 0.008646696453439061,
+        "limiting_total_model": "star-1_gas-1_length-1",
+        "limiting_contrast": 0.0986473184568295,
+        "q_floor": 0.8,
+        "pairs": 17,
+        "positive_pairs": 5,
+        "largest_worst_contrast": 0.0986473184568295
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "original_13",
+        "subtraction": "independent",
+        "p": [
+          8.5,
+          1.5
+        ],
+        "q": [
+          7.5,
+          2.0
+        ],
+        "q_required": 0.7756046028744286,
+        "min_contrast": -0.1840894925515646,
+        "max_contrast": 0.14796285114916286,
+        "worst_fractional_precision": -0.011100950059839769,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": -0.1840894925515646,
+        "q_floor": 0.8,
+        "pairs": 17,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.13814107734739567
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "incl_local_baryons",
+        "subtraction": "paired",
+        "p": [
+          9.5,
+          1.5
+        ],
+        "q": [
+          8.0,
+          2.5
+        ],
+        "q_required": 0.6374552583116772,
+        "min_contrast": 0.0986473184568295,
+        "max_contrast": 0.27173474448406676,
+        "worst_fractional_precision": 0.008646696453439061,
+        "limiting_total_model": "star-1_gas-1_length-1",
+        "limiting_contrast": 0.0986473184568295,
+        "q_floor": 0.8,
+        "pairs": 17,
+        "positive_pairs": 5,
+        "largest_worst_contrast": 0.0986473184568295
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "incl_local_baryons",
+        "subtraction": "independent",
+        "p": [
+          8.5,
+          1.5
+        ],
+        "q": [
+          7.5,
+          2.0
+        ],
+        "q_required": 0.7756046028744286,
+        "min_contrast": -0.1840894925515646,
+        "max_contrast": 0.14796285114916286,
+        "worst_fractional_precision": -0.011100950059839769,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": -0.1840894925515646,
+        "q_floor": 0.8,
+        "pairs": 17,
+        "positive_pairs": 0,
+        "largest_worst_contrast": -0.13814107734739567
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "original_13",
+        "subtraction": "paired",
+        "p": [
+          9.0,
+          1.5
+        ],
+        "q": [
+          8.0,
+          2.5
+        ],
+        "q_required": 0.970142500145334,
+        "min_contrast": 0.2240890857675002,
+        "max_contrast": 0.39105636670502486,
+        "worst_fractional_precision": 0.018020937104640592,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": 0.2430332756745821,
+        "q_floor": 1.0,
+        "pairs": 20,
+        "positive_pairs": 7,
+        "largest_worst_contrast": 0.2240890857675002
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "original_13",
+        "subtraction": "independent",
+        "p": [
+          9.0,
+          1.5
+        ],
+        "q": [
+          8.0,
+          2.5
+        ],
+        "q_required": 0.970142500145334,
+        "min_contrast": 0.006079399658342144,
+        "max_contrast": 0.3910563667050244,
+        "worst_fractional_precision": 0.0004999003204660622,
+        "limiting_total_model": "star-1_gas-1_length-1",
+        "limiting_contrast": 0.006079399658342144,
+        "q_floor": 1.0,
+        "pairs": 20,
+        "positive_pairs": 1,
+        "largest_worst_contrast": 0.006079399658342144
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "incl_local_baryons",
+        "subtraction": "paired",
+        "p": [
+          9.0,
+          1.5
+        ],
+        "q": [
+          8.0,
+          2.5
+        ],
+        "q_required": 0.970142500145334,
+        "min_contrast": 0.2240890857675002,
+        "max_contrast": 0.39105636670502486,
+        "worst_fractional_precision": 0.018020937104640592,
+        "limiting_total_model": "star+1_gas-1_length-1",
+        "limiting_contrast": 0.2430332756745821,
+        "q_floor": 1.0,
+        "pairs": 20,
+        "positive_pairs": 7,
+        "largest_worst_contrast": 0.2240890857675002
+      },
+      {
+        "footprint": "local_sphere",
+        "family": "incl_local_baryons",
+        "subtraction": "independent",
+        "p": [
+          9.0,
+          1.5
+        ],
+        "q": [
+          8.0,
+          2.5
+        ],
+        "q_required": 0.970142500145334,
+        "min_contrast": 0.006079399658342144,
+        "max_contrast": 0.3910563667050244,
+        "worst_fractional_precision": 0.0004999003204660622,
+        "limiting_total_model": "star-1_gas-1_length-1",
+        "limiting_contrast": 0.006079399658342144,
+        "q_floor": 1.0,
+        "pairs": 20,
+        "positive_pairs": 1,
+        "largest_worst_contrast": 0.006079399658342144
+      }
+    ]
+  }
+}
