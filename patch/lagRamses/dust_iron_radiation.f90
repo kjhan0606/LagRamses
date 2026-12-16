@@ -100,6 +100,7 @@ contains
     real(real64),optional,intent(out)::cmb_exchange
     logical::absolute,cmb
     real(real64)::bath_spectrum(size(rate)),sample_spectrum(size(rate)),spectrum_sum
+    real(real64)::cold_min_t(size(rate)),cold_x0(size(rate)),cold_one0(size(rate))
     real(real64)::bath_power,lower,upper,mid,lo_u,hi_u,t,q,target,tol,residual,trial_energy
     real(real64)::trans_t(3),trans_power,fraction,start,finish,width,p(4)
     integer::n,k,j,it,status
@@ -142,6 +143,17 @@ contains
     if(any(.not.ieee_is_finite(bands)).or.any(bands(:,2:)<bands(:,:n-1)))return
     power=sum(bands,dim=1)
     if(any(.not.ieee_is_finite(power)).or.any(power(2:)<=power(:n-1)))return
+    if(cmb)then
+       ! The cold Planck inversion samples many temperatures per cell.
+       ! Its first-knot factors and underflow temperatures are fixed.
+       do j=1,size(rate)
+          if(bands(j,1)==0)cycle
+          cold_min_t(j)=photon_ev(j)/(8.617333262145d-5*745d0)
+          if(cold_min_t(j)>=nodes(1))cycle
+          cold_x0(j)=photon_ev(j)/(8.617333262145d-5*nodes(1))
+          cold_one0(j)=one_minus_exp(cold_x0(j))
+       enddo
+    endif
     bath_power=power_at(bath)
     lower=0;upper=power(n)-bath_power
     if(cmb)then
@@ -271,17 +283,16 @@ contains
     subroutine spectrum_at(td,spectrum)
       real(real64),intent(in)::td
       real(real64),intent(out)::spectrum(:)
-      real(real64)::x0,x,f
+      real(real64)::x,f
       integer::i,g
       spectrum=0
       if(td<=0)return
       if(td<nodes(1))then
          do g=1,size(rate)
             if(bands(g,1)==0)cycle
-            if(td<photon_ev(g)/(8.617333262145d-5*745d0))cycle
-            x0=photon_ev(g)/(8.617333262145d-5*nodes(1))
+            if(td<cold_min_t(g))cycle
             x=photon_ev(g)/(8.617333262145d-5*td)
-            spectrum(g)=bands(g,1)*exp(x0-x)*one_minus_exp(x0)/one_minus_exp(x)
+            spectrum(g)=bands(g,1)*exp(cold_x0(g)-x)*cold_one0(g)/one_minus_exp(x)
          enddo
       else
          i=1
