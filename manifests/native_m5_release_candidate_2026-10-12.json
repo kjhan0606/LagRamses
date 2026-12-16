@@ -1186,6 +1186,35 @@
             "sha256": "4214a8a059495f13044df3dc3eea9f874d9aeb7862ec1bd4136de8917759afa1"
           }
         },
+        "late_thermal_reference_attempt": {
+          "status": "aborted_at_metal_enriched_cold_receiver_before_first_measurement",
+          "job": 1763530,
+          "accounting": {
+            "state": "FAILED",
+            "exit_code": "9:0",
+            "elapsed": "02:24:25",
+            "mpi": 4,
+            "omp_per_rank": 4
+          },
+          "scope": "4 pc thermal-only single-explosion reference in a 128 pc periodic box at initially 1 hydrogen nucleus per cubic centimeter and solar gas composition. Dark dust/CHIMES was active, and no radiative transport was selected.",
+          "requested_ages_kyr": [
+            100,
+            180
+          ],
+          "last_reported_age_kyr": 98.6191,
+          "receiver_status": 52,
+          "gas_temperature_range_k": [
+            5.50381,
+            5.50547
+          ],
+          "receiver_density_cm3": 1.46875,
+          "completed_snapshots": [],
+          "result": {
+            "path": "/gpfs/kjhan/LRD_JWST/.ccsn-thermal-plateau-nx7qf59u/cold-rejection.json",
+            "sha256": "05cb05c4165d19fabc8158fe5660913d9c6e3ccebc05b7a0f60a1f974aa9806f"
+          },
+          "limit": "The late thermal reference has not measured a momentum plateau. The standard 10 K CHIMES boundary rejects metal-enriched dark inputs at the observed temperatures. The existing dilute primordial extension is outside its declared domain for these receivers."
+        },
         "mechanical_single_explosion": {
           "status": "measured_matched_age_disagreement",
           "scope": "Uniform periodic gas at nH=1 cm^-3, solar metallicity and a single 1e51 erg explosion. The private fixture calls the same shell source and AMR publication kernels at time zero, without a stellar population or other source channels.",
