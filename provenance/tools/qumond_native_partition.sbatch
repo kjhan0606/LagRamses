@@ -37,7 +37,7 @@ cp "$old/source/patch/cuRamses/adaptive_loop.jaehyun.f90" adaptive_loop.original
 cmp adaptive_loop.original.f90 <(git -C "$repo" show "$rev:patch/cuRamses/adaptive_loop.jaehyun.f90")
 for n in 1 3 4; do
     mkdir -p "ranks_$n/run"
-    for lev in 6 7; do ln -s "$parent/ic$lev" "ranks_$n/ic$lev"; done
+    for lev in 6 7; do ln -s "../ic$lev" "ranks_$n/ic$lev"; done
     sed -e 's/nstepmax=2/nstepmax=0/' -e 's/use_mond=.true./use_mond=.false./' \
         "$parent/gate/run/effective.nml" > "ranks_$n/run/effective.nml"
 done
@@ -54,6 +54,42 @@ while IFS= read -r key; do unset "$key"; done < <(compgen -e RAR_)
 mpiifx --version > compiler.txt
 cmp compiler.txt "$old/compiler.txt"
 python=/home/kjhan/miniconda3/bin/python
+"$python" - "$parent" <<'PY'
+from pathlib import Path
+import struct
+import sys
+
+import numpy as np
+
+# Translate every input field and the refinement mask together in the
+# periodic box. The upper faces of the refined block then lie at 0.5,
+# where the native Hilbert decomposition can put coarse and fine leaves
+# on opposite ranks. The shift preserves all initial cell values.
+parent = Path(sys.argv[1])
+for level in (6, 7):
+    name = f"ic{level}"
+    Path(name).mkdir()
+    for source in sorted((parent / name).glob("ic_*")):
+        with source.open("rb") as handle:
+            header_size, = struct.unpack("<i", handle.read(4))
+            header = handle.read(header_size)
+            nx, ny, nz = struct.unpack_from("<3i", header)
+            if (nx, ny, nz) != (2**level,) * 3 or handle.read(4) != struct.pack("<i", header_size):
+                raise ValueError(f"unexpected GRAFIC header in {source}")
+            values = np.fromfile(handle, dtype="<u4").reshape(nz, ny * nx + 2)
+        record_size = nx * ny * 4
+        if not np.all(values[:, [0, -1]] == record_size):
+            raise ValueError(f"unexpected GRAFIC plane records in {source}")
+        shift = -nx // 8
+        fields = values[:, 1:-1].reshape(nz, ny, nx)
+        values[:, 1:-1] = np.roll(fields, (shift,) * 3, axis=(0, 1, 2)).reshape(nz, nx * ny)
+        with (Path(name) / source.name).open("xb") as handle:
+            handle.write(struct.pack("<i", header_size))
+            handle.write(header)
+            handle.write(struct.pack("<i", header_size))
+            values.tofile(handle)
+PY
+sha256sum ic{6,7}/ic_* > translated_ic.sha256
 "$python" - "$old" > build.log 2>&1 <<'PY'
 from hashlib import sha256
 from pathlib import Path
@@ -133,7 +169,8 @@ if not any(int(row[5]) > 0 for row in (three, four)):
     raise ValueError("the partitions did not exercise shared periodic faces")
 PY
 sha256sum --status -c parents.sha256
+sha256sum --status -c translated_ic.sha256
 sha256sum ramses_final3d job.sbatch revision.txt storage.txt compiler.txt parents.sha256 build.log \
-    adaptive_loop.*.f90 inherited_objects.sha256 comparison.txt {amr,patch/lagRamses,tests}/* \
+    adaptive_loop.*.f90 inherited_objects.sha256 translated_ic.sha256 comparison.txt {amr,patch/lagRamses,tests}/* \
     ranks_{1,3,4}/run/{effective.nml,run.log} > artifacts.sha256
 echo QUMOND_NATIVE_PARTITION_CHECKED > COMPLETE
