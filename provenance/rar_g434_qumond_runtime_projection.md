@@ -126,7 +126,10 @@ and
 when each job launches. The audit code accepts the verified
 eight-step wide-timestep log when the substituted target lies
 in the final step and rejects the same log when the target is
-beyond the saved endpoint. The new aout path awaits the
+beyond the saved endpoint. A [small four-rank execution](results/g434_aout_smoke_1765654)
+also verified that a resumed QUMOND run crosses its aout threshold
+once, writes one HDF5 snapshot, and terminates without backups.
+These checks leave the long-run epoch and memory budget to the
 dependent runs themselves.
 
 ## Readiness for a self-consistent galaxy evolution run
