@@ -1218,6 +1218,49 @@
           },
           "limit": "The late thermal reference has not measured a momentum plateau. The standard 10 K CHIMES boundary rejects metal-enriched dark inputs at the observed temperatures. The existing dilute primordial extension is outside its declared domain for these receivers."
         },
+        "coarse_late_explosion_controls": {
+          "status": "completed_coarse_only",
+          "grammar_jobs": [
+            1764127,
+            1764151
+          ],
+          "cell_width_pc": 128,
+          "scope": "Matched isolated 1e51 erg explosion controls at 100 and 180 kyr, using the same mechanical and thermal fixture binary. The 4 pc comparison has no completed late endpoint and the coarse result does not calibrate terminal momentum.",
+          "measurements": {
+            "mechanical_100_kyr": {
+              "outward_radial_momentum_msun_km_s": 479646.2536519555,
+              "gas_unassigned_energy_over_pulse": 1.628470436912942e-08,
+              "result": {
+                "path": "/gpfs/kjhan/LRD_JWST/.ccsn-coarse-late-resume-hhrbmof9/mechanical-128pc-100-budget.json",
+                "sha256": "19068d2dc765c53c13ced9ba555ac0788b14f1037342e7db56d5c0af208200cc"
+              }
+            },
+            "thermal_100_kyr": {
+              "outward_radial_momentum_msun_km_s": 9126.858260785852,
+              "gas_unassigned_energy_over_pulse": -1.3587583090996586e-06,
+              "result": {
+                "path": "/gpfs/kjhan/LRD_JWST/.ccsn-coarse-late-resume-hhrbmof9/thermal-128pc-100-budget.json",
+                "sha256": "a26145947c6fc6a38d6c06eeef210e24b5bac3f3628ab1487a0803fe1a5652c1"
+              }
+            },
+            "mechanical_180_kyr": {
+              "outward_radial_momentum_msun_km_s": 479368.340889071,
+              "gas_unassigned_energy_over_pulse": 1.3138643009183228e-08,
+              "result": {
+                "path": "/gpfs/kjhan/LRD_JWST/.ccsn-coarse-late-resume-hhrbmof9/mechanical-128pc-180-budget.json",
+                "sha256": "350f0a3d46ee4f00afa27128c6d892bac11e2b3c0ac68c37ab263ef2407c1f4a"
+              }
+            },
+            "thermal_180_kyr": {
+              "outward_radial_momentum_msun_km_s": 9881.122508107961,
+              "gas_unassigned_energy_over_pulse": -1.4553107264510404e-06,
+              "result": {
+                "path": "/gpfs/kjhan/LRD_JWST/.ccsn-coarse-late-resume-hhrbmof9/thermal-128pc-180-budget.json",
+                "sha256": "9f319dd0cecbebaf25773d4ee41f949e88a66e3eb48981334244d1e794ca8b48"
+              }
+            }
+          }
+        },
         "mechanical_single_explosion": {
           "status": "measured_matched_age_disagreement",
           "scope": "Uniform periodic gas at nH=1 cm^-3, solar metallicity and a single 1e51 erg explosion. The private fixture calls the same shell source and AMR publication kernels at time zero, without a stellar population or other source channels.",
