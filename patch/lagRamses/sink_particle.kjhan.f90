@@ -42,35 +42,39 @@ subroutine create_sink
   t_hydro_sync=0d0
   t_final_bondi=0d0
 
-  ! Experimental native-GR ordering is opt-in and must agree on all ranks.
-  ! The QUMOND composite sink path never consults or changes this option.
-  tree_append_experiment=.false.
-  if(.not.use_mond.and..not.qh_sink_sources)then
-     tree_env=''
-     call get_environment_variable('RAR_SINK_TREE_APPEND_REBUILD',tree_env,status=tree_status)
-     tree_mode=0
-     if(tree_status==0.and.len_trim(tree_env)>0)then
-        if(trim(tree_env)=='1')then
-           tree_mode=1
-        else if(trim(tree_env)/='0')then
-           tree_mode=-1
-        endif
-     else if(tree_status<0)then
+  ! Opt-in setting and physics eligibility must both be rank uniform. Do not
+  ! guard the collectives on local flags: mismatched flags would deadlock.
+  tree_env=''
+  call get_environment_variable('RAR_SINK_TREE_APPEND_REBUILD',tree_env,status=tree_status)
+  tree_mode=0
+  if(tree_status==0.and.len_trim(tree_env)>0)then
+     if(trim(tree_env)=='1')then
+        tree_mode=1
+     else if(trim(tree_env)/='0')then
         tree_mode=-1
      endif
+  else if(tree_status<0)then
+     tree_mode=-1
+  endif
+  ! Encode eligibility alongside the requested value, retaining -1 as error.
+  if(tree_mode>=0.and..not.use_mond.and..not.qh_sink_sources)tree_mode=tree_mode+2
 #ifndef WITHOUTMPI
-     call MPI_ALLREDUCE(tree_mode,tree_min,1,MPI_INTEGER,MPI_MIN,MPI_COMM_WORLD,info)
-     call MPI_ALLREDUCE(tree_mode,tree_max,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
+  call MPI_ALLREDUCE(tree_mode,tree_min,1,MPI_INTEGER,MPI_MIN,MPI_COMM_WORLD,info)
+  call MPI_ALLREDUCE(tree_mode,tree_max,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
 #else
-     tree_min=tree_mode
-     tree_max=tree_mode
+  tree_min=tree_mode
+  tree_max=tree_mode
 #endif
-     if(tree_min<0.or.tree_min/=tree_max)then
-        if(myid==1)write(*,*) 'ERROR: inconsistent RAR_SINK_TREE_APPEND_REBUILD'
-        call clean_stop
-     endif
-     tree_append_experiment=tree_mode==1
-     if(tree_append_experiment.and.myid==1)write(*,*) 'RAR_SINK_TREE_APPEND_REBUILD_V1'
+  if(tree_min<0.or.tree_min/=tree_max)then
+     if(myid==1)write(*,*) 'ERROR: inconsistent RAR_SINK_TREE_APPEND_REBUILD or physics eligibility'
+     call clean_stop
+  endif
+  tree_append_experiment=tree_mode==3
+  if(myid==1)then
+     write(*,*) 'RAR_SINK_TREE_APPEND_MODE_V1 requested=',mod(tree_mode,2), &
+          ' eligible=',tree_mode/2,' enabled=',tree_append_experiment
+     if(tree_append_experiment)write(*,*) 'RAR_SINK_TREE_APPEND_REBUILD_V1'
+     if(tree_mode==1)write(*,*) 'RAR_SINK_TREE_APPEND_REBUILD ignored for QUMOND sink path'
   endif
 
   if(verbose)write(*,*)' Entering create_sink'
@@ -145,7 +149,8 @@ subroutine create_sink
         call virtual_tree_fine(ilevel)
         call kill_tree_fine_append(ilevel)
      else
-        ! Preserve the established path, including QUMOND sink clouds.
+        ! Receiving after an unmodified descent can strand incoming clouds
+        ! on coarse levels, so receive first on the established path.
         call virtual_tree_fine(ilevel)
         call kill_tree_fine(ilevel)
      endif
