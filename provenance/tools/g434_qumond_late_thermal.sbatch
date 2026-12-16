@@ -30,7 +30,8 @@ git -C "$repo" archive "$rev" -- provenance/tools/{g434_matched_thermal,lcdm_g20
 early_snapshot=$early/output_00002/data_00002.h5
 late_snapshot=$late/output_00003/data_00003.h5
 test -f "$late_snapshot" && test ! -L "$late_snapshot"
-grep -Fqx "  $early/checkpoint.sha256" <(cut -c65- "$late/parents.sha256")
+awk -v checkpoint="$early/checkpoint.sha256" '$2 == checkpoint {print}' "$late/parents.sha256" |
+    sha256sum --strict --status -c -
 late_sha=$(awk '$2=="output_00003/data_00003.h5" {print $1}' "$late/checkpoint.sha256")
 [[ "$late_sha" =~ ^[a-f0-9]{64}$ ]]
 printf '%s  %s\n' \
@@ -49,7 +50,7 @@ import sys
 
 import h5py
 
-print("coarse_step\\taexp\\tredshift")
+print("coarse_step\taexp\tredshift")
 for path, expected in zip(sys.argv[1:], (8, 24), strict=True):
     with h5py.File(path, 'r') as snapshot:
         header = snapshot["header"].attrs
@@ -57,7 +58,7 @@ for path, expected in zip(sys.argv[1:], (8, 24), strict=True):
         if step != expected:
             raise ValueError(f"{path}: expected coarse step {expected}, found {step}")
         aexp = float(header["aexp"].item())
-        print(f"{step}\\t{aexp:.15g}\\t{1/aexp-1:.12g}")
+        print(f"{step}\t{aexp:.15g}\t{1/aexp-1:.12g}")
 PYTHON
 "${python[@]}" provenance/tools/g434_matched_thermal.py \
     "$lcdm_mask" "$qumond_mask" "$early_snapshot" "$late_snapshot" thermal_history.json --qumond-history
