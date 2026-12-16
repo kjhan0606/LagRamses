@@ -69,6 +69,11 @@ def verify(run, ranks, steps, adaptive):
         updates = records(log, "RAR_QUMOND_MPI_REGRID_V1", 4)
     if adaptive != bool(len(updates)):
         raise ValueError(f"unexpected regrid count in {run}")
+    inventory = records(log, "RAR_QUMOND_REGRID_INVENTORY_V1", 20)
+    np.testing.assert_allclose(inventory[:, :2], updates[:, :2], atol=1e-14, rtol=0.)
+    inventory_error = float(np.max(abs(inventory[:, 2:]), initial=0.))
+    if inventory_error > 1e-12:
+        raise ValueError(f"nonconservative gas regrid in {run}")
     update_by_step = {int(row[0]): row for row in updates}
     if len(update_by_step) != len(updates) or len(publication) != 1 + steps + len(updates):
         raise ValueError(f"extra or absent gravity epochs in {run}")
@@ -92,7 +97,9 @@ def verify(run, ranks, steps, adaptive):
                 kicks = a[a[:, 0] == phase]
                 kicks = kicks[kicks[:, 1].argsort()]
                 np.testing.assert_array_equal(kicks[:, 1:3], state[:, :2])
-                np.testing.assert_array_equal(kicks[:, 5], .5*end[step, 3])
+                # The run log uses list-directed formatting and the kick
+                # table uses an explicit scientific format.
+                np.testing.assert_allclose(kicks[:, 5], .5*end[step, 3], rtol=2e-15)
                 np.testing.assert_array_equal(kicks[:, 6:9], state[:, 10:13])
                 np.testing.assert_allclose(kicks[:, 3], state[:, 6], rtol=2e-14)
                 impulse = kicks[:, 3, None] * kicks[:, 5, None] * kicks[:, 6:9]
@@ -109,6 +116,7 @@ def verify(run, ranks, steps, adaptive):
             np.testing.assert_array_equal(publication[index:index+2, 2], [before, after])
             index += 1
     return dict(steps=steps, regrids=len(updates), kicks=kick_count, final_leaves=int(publication[-1, 2]),
+                largest_regrid_inventory_error=inventory_error,
                 max_residual=float(abs(publication[:, 5:7]).max())), updates, end, epochs
 
 
