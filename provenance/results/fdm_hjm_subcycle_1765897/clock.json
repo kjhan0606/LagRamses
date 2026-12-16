@@ -1,0 +1,716 @@
+{
+  "hjm_wave": {
+    "completed_coarse_steps": 4,
+    "levels": {
+      "6": {
+        "representation": "hjm",
+        "calls": 4,
+        "fdm_elapsed": 0.22172869671305032,
+        "gas_elapsed": 0.22172869671305032,
+        "zero_fdm_calls": 0,
+        "changed_after_selection": 0,
+        "maximum_fractional_difference": 0.0
+      },
+      "7": {
+        "representation": "wave",
+        "calls": 8,
+        "fdm_elapsed": 0.22172869671305032,
+        "gas_elapsed": 0.22172869671305032,
+        "zero_fdm_calls": 0,
+        "changed_after_selection": 0,
+        "maximum_fractional_difference": 0.0
+      }
+    },
+    "matched": true,
+    "mismatch_count": 0,
+    "first_mismatch": null,
+    "interface_half_drifts": [
+      {
+        "step": 0,
+        "level": 7,
+        "half_drift": 0.013890574341768124,
+        "cn_relative_residual": 1.1500412202083368e-15,
+        "cn_mass_error_bound": 3.0358845734194644e-17,
+        "face_counts": [
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0
+        ],
+        "signed_face_mass": [
+          -2.3833542724767064e-09,
+          -3.6214341365112953e-09,
+          -4.941431411663953e-12,
+          1.0059799932799927e-10,
+          1.3245922667666784e-09,
+          -1.0864004523300076e-09
+        ],
+        "unsigned_face_mass": [
+          2.3833542724767064e-09,
+          3.6214341365112953e-09,
+          3.8117953535850165e-10,
+          3.864095690150115e-10,
+          1.3245922667666784e-09,
+          1.0866399682039692e-09
+        ],
+        "fine_mass_change": -5.670940033267471e-09,
+        "parent_requested": 5.670940026634995e-09,
+        "parent_applied": 5.670940026634995e-09,
+        "unapplied_mass_l1": 0.0,
+        "fine_minus_modeled_flux_over_unsigned": -7.222079096446197e-10,
+        "modeled_plus_requested_over_unsigned": -9.007140277310369e-17,
+        "requested_minus_applied_over_unsigned": 0.0,
+        "closure_over_unsigned": -7.222079997160224e-10
+      },
+      {
+        "step": 0,
+        "level": 7,
+        "half_drift": 0.013890574341768124,
+        "cn_relative_residual": 1.4543296544605915e-15,
+        "cn_mass_error_bound": 3.83914717887518e-17,
+        "face_counts": [
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0
+        ],
+        "signed_face_mass": [
+          -7.62741352366177e-10,
+          -1.989258025762035e-09,
+          1.6155713120247538e-09,
+          1.7220838270723245e-09,
+          2.937960264551421e-09,
+          5.330929491596336e-10
+        ],
+        "unsigned_face_mass": [
+          8.661687072139295e-10,
+          1.989258025762035e-09,
+          1.628555526686388e-09,
+          1.7336453604230147e-09,
+          2.937960264551421e-09,
+          1.1395594520372894e-09
+        ],
+        "fine_mass_change": 4.05670898486544e-09,
+        "parent_requested": -4.056708974679917e-09,
+        "parent_applied": -4.056708974679917e-09,
+        "unapplied_mass_l1": 5.254539380804742e-25,
+        "fine_minus_modeled_flux_over_unsigned": 9.893514629043548e-10,
+        "modeled_plus_requested_over_unsigned": 3.2138660497121333e-16,
+        "requested_minus_applied_over_unsigned": 0.0,
+        "closure_over_unsigned": 9.893517842909597e-10
+      },
+      {
+        "step": 0,
+        "level": 7,
+        "half_drift": 0.013890574341768124,
+        "cn_relative_residual": 1.4892204719766281e-15,
+        "cn_mass_error_bound": 3.931252404789909e-17,
+        "face_counts": [
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0
+        ],
+        "signed_face_mass": [
+          -1.4723579649932655e-09,
+          -2.719833377049542e-09,
+          9.134142261295548e-10,
+          1.0191720003406532e-09,
+          2.2408481011985938e-09,
+          -1.707341727812242e-10
+        ],
+        "unsigned_face_mass": [
+          1.4723579649932655e-09,
+          2.719833377049542e-09,
+          9.451412095710923e-10,
+          1.0439545732632418e-09,
+          2.2408481011985938e-09,
+          8.750724430992084e-10
+        ],
+        "fine_mass_change": -1.8949117925670234e-10,
+        "parent_requested": 1.8949118715523337e-10,
+        "parent_applied": 1.8949118715523309e-10,
+        "unapplied_mass_l1": 1.1233189963729955e-24,
+        "fine_minus_modeled_flux_over_unsigned": 8.495591445709011e-10,
+        "modeled_plus_requested_over_unsigned": 3.4754244314648145e-16,
+        "requested_minus_applied_over_unsigned": 3.058373499689037e-17,
+        "closure_over_unsigned": 8.495594615296092e-10
+      },
+      {
+        "step": 0,
+        "level": 7,
+        "half_drift": 0.013890574341768124,
+        "cn_relative_residual": 2.3360985906010936e-15,
+        "cn_mass_error_bound": 6.166849245010447e-17,
+        "face_counts": [
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0
+        ],
+        "signed_face_mass": [
+          1.543396198285212e-10,
+          -1.0754968406998488e-09,
+          2.528308888626579e-09,
+          2.634991656123185e-09,
+          3.841653358606862e-09,
+          1.4479295973707029e-09
+        ],
+        "unsigned_face_mass": [
+          1.0520920851945348e-09,
+          1.241104203421267e-09,
+          2.5325327382410206e-09,
+          2.6399566255530573e-09,
+          3.841653358606862e-09,
+          1.7716492044517685e-09
+        ],
+        "fine_mass_change": 9.531726294695196e-09,
+        "parent_requested": -9.531726279855999e-09,
+        "parent_applied": -9.531726279855999e-09,
+        "unapplied_mass_l1": 1.4928277552657592e-24,
+        "fine_minus_modeled_flux_over_unsigned": 1.1345827960006997e-09,
+        "modeled_plus_requested_over_unsigned": 1.2649000043821764e-16,
+        "requested_minus_applied_over_unsigned": 0.0,
+        "closure_over_unsigned": 1.1345829224907e-09
+      },
+      {
+        "step": 1,
+        "level": 7,
+        "half_drift": 0.013868852304639995,
+        "cn_relative_residual": 2.340146846831258e-15,
+        "cn_mass_error_bound": 6.177538831536658e-17,
+        "face_counts": [
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0
+        ],
+        "signed_face_mass": [
+          -5.556476072704236e-10,
+          -1.80726358599405e-09,
+          1.8271991112098598e-09,
+          1.9329640326767204e-09,
+          3.146554709482598e-09,
+          7.447546307976165e-10
+        ],
+        "unsigned_face_mass": [
+          7.799766808972352e-10,
+          1.80726358599405e-09,
+          1.8452079246057724e-09,
+          1.9469042720493484e-09,
+          3.146554709482598e-09,
+          1.2360758589460328e-09
+        ],
+        "fine_mass_change": 5.288561304665962e-09,
+        "parent_requested": -5.288561290902329e-09,
+        "parent_applied": -5.288561290902329e-09,
+        "unapplied_mass_l1": 0.0,
+        "fine_minus_modeled_flux_over_unsigned": 1.2789130942031694e-09,
+        "modeled_plus_requested_over_unsigned": -6.917522068989002e-16,
+        "requested_minus_applied_over_unsigned": 0.0,
+        "closure_over_unsigned": 1.2789124024509624e-09
+      },
+      {
+        "step": 1,
+        "level": 7,
+        "half_drift": 0.013868852304639995,
+        "cn_relative_residual": 3.289161152296082e-15,
+        "cn_mass_error_bound": 8.682762813948697e-17,
+        "face_counts": [
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0
+        ],
+        "signed_face_mass": [
+          1.0657624170617933e-09,
+          -1.6206364404613165e-10,
+          3.425142485381965e-09,
+          3.5317824078358277e-09,
+          4.723563329691148e-09,
+          2.3512399619089406e-09
+        ],
+        "unsigned_face_mass": [
+          1.6590661610642504e-09,
+          1.357988676706554e-09,
+          3.4254287615784232e-09,
+          3.5334194057295486e-09,
+          4.723563329691148e-09,
+          2.5638942593072357e-09
+        ],
+        "fine_mass_change": 1.4935426976194038e-08,
+        "parent_requested": -1.493542695783356e-08,
+        "parent_applied": -1.493542695783356e-08,
+        "unapplied_mass_l1": 9.042491675494996e-25,
+        "fine_minus_modeled_flux_over_unsigned": 1.063552748848786e-09,
+        "modeled_plus_requested_over_unsigned": -9.583077501570845e-16,
+        "requested_minus_applied_over_unsigned": 0.0,
+        "closure_over_unsigned": 1.063551790541036e-09
+      },
+      {
+        "step": 1,
+        "level": 7,
+        "half_drift": 0.013868852304639995,
+        "cn_relative_residual": 3.2884453911893124e-15,
+        "cn_mass_error_bound": 8.680881094780917e-17,
+        "face_counts": [
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0
+        ],
+        "signed_face_mass": [
+          3.588133378071058e-10,
+          -8.954744281569373e-10,
+          2.7358933551857487e-09,
+          2.841786395882454e-09,
+          4.045389234620268e-09,
+          1.6561526724373475e-09
+        ],
+        "unsigned_face_mass": [
+          1.1278002510159038e-09,
+          1.171747645781341e-09,
+          2.7438419513368605e-09,
+          2.8480105442210116e-09,
+          4.045389234620268e-09,
+          1.9380180454565327e-09
+        ],
+        "fine_mass_change": 1.0742560585189182e-08,
+        "parent_requested": -1.0742560567775993e-08,
+        "parent_applied": -1.0742560567775993e-08,
+        "unapplied_mass_l1": 1.5084661338508605e-24,
+        "fine_minus_modeled_flux_over_unsigned": 1.2550223796191143e-09,
+        "modeled_plus_requested_over_unsigned": -3.577046826515223e-16,
+        "requested_minus_applied_over_unsigned": 0.0,
+        "closure_over_unsigned": 1.2550220219144315e-09
+      },
+      {
+        "step": 1,
+        "level": 7,
+        "half_drift": 0.013868852304639995,
+        "cn_relative_residual": 3.953894556132587e-15,
+        "cn_mass_error_bound": 1.0437556661909244e-16,
+        "face_counts": [
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0
+        ],
+        "signed_face_mass": [
+          1.974272540189806e-09,
+          7.499186918349161e-10,
+          4.3162057486965435e-09,
+          4.422920681605299e-09,
+          5.5979094158715586e-09,
+          3.249798285947248e-09
+        ],
+        "unsigned_face_mass": [
+          2.427552350930188e-09,
+          1.8628310859724654e-09,
+          4.316282705443406e-09,
+          4.4239122737197115e-09,
+          5.5979094158715586e-09,
+          3.4274739673541806e-09
+        ],
+        "fine_mass_change": 2.031102538307047e-08,
+        "parent_requested": -2.0311025364145344e-08,
+        "parent_applied": -2.0311025364145344e-08,
+        "unapplied_mass_l1": 2.4161610458343656e-24,
+        "fine_minus_modeled_flux_over_unsigned": 8.580491068148813e-10,
+        "modeled_plus_requested_over_unsigned": 1.2001190355048201e-15,
+        "requested_minus_applied_over_unsigned": 0.0,
+        "closure_over_unsigned": 8.580503069339168e-10
+      },
+      {
+        "step": 2,
+        "level": 7,
+        "half_drift": 0.01384718395167073,
+        "cn_relative_residual": 3.967519150894936e-15,
+        "cn_mass_error_bound": 1.0473536726542383e-16,
+        "face_counts": [
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0
+        ],
+        "signed_face_mass": [
+          1.2695558013745078e-09,
+          1.8013770889926585e-11,
+          3.630552318424997e-09,
+          3.736360487686295e-09,
+          4.92427697182488e-09,
+          2.557911919792552e-09
+        ],
+        "unsigned_face_mass": [
+          1.8019287092252401e-09,
+          1.4018686182168047e-09,
+          3.6319723051047174e-09,
+          3.7382405649636e-09,
+          4.92427697182488e-09,
+          2.7665515785644604e-09
+        ],
+        "fine_mass_change": 1.6136671288280707e-08,
+        "parent_requested": -1.6136671269993134e-08,
+        "parent_applied": -1.6136671269993134e-08,
+        "unapplied_mass_l1": 0.0,
+        "fine_minus_modeled_flux_over_unsigned": 1.0012434695687698e-09,
+        "modeled_plus_requested_over_unsigned": 1.2680679786536904e-15,
+        "requested_minus_applied_over_unsigned": 0.0,
+        "closure_over_unsigned": 1.0012447376367485e-09
+      },
+      {
+        "step": 2,
+        "level": 7,
+        "half_drift": 0.01384718395167073,
+        "cn_relative_residual": 4.552161370952281e-15,
+        "cn_mass_error_bound": 1.201690812806836e-16,
+        "face_counts": [
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0
+        ],
+        "signed_face_mass": [
+          2.868515903044909e-09,
+          1.652775452052224e-09,
+          5.1829384294236434e-09,
+          5.2895027702606724e-09,
+          6.442184116303939e-09,
+          4.12834642798342e-09
+        ],
+        "unsigned_face_mass": [
+          3.263530999218395e-09,
+          2.503324171904238e-09,
+          5.1829384294236434e-09,
+          5.2902953571919305e-09,
+          6.442184116303939e-09,
+          4.283352303561586e-09
+        ],
+        "fine_mass_change": 2.556426311661058e-08,
+        "parent_requested": -2.556426309906884e-08,
+        "parent_applied": -2.556426309906884e-08,
+        "unapplied_mass_l1": 1.4368123201078256e-24,
+        "fine_minus_modeled_flux_over_unsigned": 6.505234293879047e-10,
+        "modeled_plus_requested_over_unsigned": -1.1043134225487496e-15,
+        "requested_minus_applied_over_unsigned": 0.0,
+        "closure_over_unsigned": 6.505223250744821e-10
+      },
+      {
+        "step": 2,
+        "level": 7,
+        "half_drift": 0.01384718395167073,
+        "cn_relative_residual": 4.5993737489371596e-15,
+        "cn_mass_error_bound": 1.2141561234475877e-16,
+        "face_counts": [
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0
+        ],
+        "signed_face_mass": [
+          2.174932755112878e-09,
+          9.275077039225635e-10,
+          4.517058470949594e-09,
+          4.622893958545716e-09,
+          5.793263803545853e-09,
+          3.4525096318364943e-09
+        ],
+        "unsigned_face_mass": [
+          2.618853968992005e-09,
+          1.9501013942491684e-09,
+          4.517144803967426e-09,
+          4.62385966595575e-09,
+          5.793263803545853e-09,
+          3.6367569603567447e-09
+        ],
+        "fine_mass_change": 2.148816634129447e-08,
+        "parent_requested": -2.1488166323913072e-08,
+        "parent_applied": -2.1488166323913072e-08,
+        "unapplied_mass_l1": 2.4934820363205083e-24,
+        "fine_minus_modeled_flux_over_unsigned": 7.511402516685794e-10,
+        "modeled_plus_requested_over_unsigned": 1.1438980897439472e-15,
+        "requested_minus_applied_over_unsigned": 0.0,
+        "closure_over_unsigned": 7.51141395566669e-10
+      },
+      {
+        "step": 2,
+        "level": 7,
+        "half_drift": 0.01384718395167073,
+        "cn_relative_residual": 5.264747864060346e-15,
+        "cn_mass_error_bound": 1.3898065223556921e-16,
+        "face_counts": [
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0
+        ],
+        "signed_face_mass": [
+          3.756379029209807e-09,
+          2.550736206470585e-09,
+          6.040488544371166e-09,
+          6.1470114243914055e-09,
+          7.275544796346257e-09,
+          4.99871092544892e-09
+        ],
+        "unsigned_face_mass": [
+          4.113192234858675e-09,
+          3.2629065813823895e-09,
+          6.040488544371166e-09,
+          6.147606048518556e-09,
+          7.275544796346257e-09,
+          5.133260506350337e-09
+        ],
+        "fine_mass_change": 3.0768870942073956e-08,
+        "parent_requested": -3.076887092623817e-08,
+        "parent_applied": -3.076887092623817e-08,
+        "unapplied_mass_l1": 3.646014129735648e-24,
+        "fine_minus_modeled_flux_over_unsigned": 4.952871985729049e-10,
+        "modeled_plus_requested_over_unsigned": -1.0348489611605168e-15,
+        "requested_minus_applied_over_unsigned": 0.0,
+        "closure_over_unsigned": 4.952861637239437e-10
+      },
+      {
+        "step": 3,
+        "level": 7,
+        "half_drift": 0.013825563580183732,
+        "cn_relative_residual": 5.28513034160247e-15,
+        "cn_mass_error_bound": 1.3951900917969525e-16,
+        "face_counts": [
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0
+        ],
+        "signed_face_mass": [
+          3.0675594625787994e-09,
+          1.8296582917432082e-09,
+          5.380627977455216e-09,
+          5.486269124950735e-09,
+          6.63354399027285e-09,
+          4.3285163707576085e-09
+        ],
+        "unsigned_face_mass": [
+          3.4678225129390984e-09,
+          2.632545402554821e-09,
+          5.380627977455216e-09,
+          5.487035333736621e-09,
+          6.63354399027285e-09,
+          4.490408992802025e-09
+        ],
+        "fine_mass_change": 2.6726175233514053e-08,
+        "parent_requested": -2.6726175217758453e-08,
+        "parent_applied": -2.6726175217758453e-08,
+        "unapplied_mass_l1": 0.0,
+        "fine_minus_modeled_flux_over_unsigned": 5.608588048880418e-10,
+        "modeled_plus_requested_over_unsigned": -1.2955990107557926e-15,
+        "requested_minus_applied_over_unsigned": 0.0,
+        "closure_over_unsigned": 5.608575092890311e-10
+      },
+      {
+        "step": 3,
+        "level": 7,
+        "half_drift": 0.013825563580183732,
+        "cn_relative_residual": 6.041875992167918e-15,
+        "cn_mass_error_bound": 1.5949629223360878e-16,
+        "face_counts": [
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0
+        ],
+        "signed_face_mass": [
+          4.621169952103558e-09,
+          3.430672186249319e-09,
+          6.8651949578786495e-09,
+          6.971439198558355e-09,
+          8.07055869732796e-09,
+          5.840436144698243e-09
+        ],
+        "unsigned_face_mass": [
+          4.945361534892876e-09,
+          4.075064607759864e-09,
+          6.8651949578786495e-09,
+          6.971834828870715e-09,
+          8.07055869732796e-09,
+          5.9557379756936275e-09
+        ],
+        "fine_mass_change": 3.579947115121488e-08,
+        "parent_requested": -3.579947113681608e-08,
+        "parent_applied": -3.5799471136816073e-08,
+        "unapplied_mass_l1": 2.2821178008192112e-24,
+        "fine_minus_modeled_flux_over_unsigned": 3.9038306744223443e-10,
+        "modeled_plus_requested_over_unsigned": 1.7941354752470004e-16,
+        "requested_minus_applied_over_unsigned": -1.7941354752470004e-16,
+        "closure_over_unsigned": 3.9038342626932944e-10
+      },
+      {
+        "step": 3,
+        "level": 7,
+        "half_drift": 0.013825563580183732,
+        "cn_relative_residual": 6.0788560067641425e-15,
+        "cn_mass_error_bound": 1.6047290780778315e-16,
+        "face_counts": [
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0
+        ],
+        "signed_face_mass": [
+          3.951589663470745e-09,
+          2.724558811257466e-09,
+          6.232901745371446e-09,
+          6.33845035823936e-09,
+          7.460856036849624e-09,
+          5.19418845666126e-09
+        ],
+        "unsigned_face_mass": [
+          4.317670094560288e-09,
+          3.430541098330363e-09,
+          6.232901745371446e-09,
+          6.339017582253894e-09,
+          7.460856036849624e-09,
+          5.3351779361167685e-09
+        ],
+        "fine_mass_change": 3.190254508632952e-08,
+        "parent_requested": -3.1902545071849955e-08,
+        "parent_applied": -3.1902545071849955e-08,
+        "unapplied_mass_l1": 3.472704544302213e-24,
+        "fine_minus_modeled_flux_over_unsigned": 4.372371672020829e-10,
+        "modeled_plus_requested_over_unsigned": -1.5986017708606576e-15,
+        "requested_minus_applied_over_unsigned": 0.0,
+        "closure_over_unsigned": 4.37235568600312e-10
+      },
+      {
+        "step": 3,
+        "level": 7,
+        "half_drift": 0.013825563580183732,
+        "cn_relative_residual": 6.901607944843971e-15,
+        "cn_mass_error_bound": 1.8219288772204672e-16,
+        "face_counts": [
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0,
+          1024.0
+        ],
+        "signed_face_mass": [
+          5.4764056602117084e-09,
+          4.302499486028378e-09,
+          7.677657218044058e-09,
+          7.783718036998521e-09,
+          8.85168701773928e-09,
+          6.670878139254031e-09
+        ],
+        "unsigned_face_mass": [
+          5.769702657586038e-09,
+          4.9029754889216335e-09,
+          7.677657218044058e-09,
+          7.783949645670214e-09,
+          8.85168701773928e-09,
+          6.768048461656947e-09
+        ],
+        "fine_mass_change": 4.076284557203496e-08,
+        "parent_requested": -4.076284555827596e-08,
+        "parent_applied": -4.0762845558275974e-08,
+        "unapplied_mass_l1": 5.365263897461563e-24,
+        "fine_minus_modeled_flux_over_unsigned": 3.2952478966518236e-10,
+        "modeled_plus_requested_over_unsigned": 3.169728243089597e-16,
+        "requested_minus_applied_over_unsigned": 3.169728243089597e-16,
+        "closure_over_unsigned": 3.2952478966518236e-10
+      }
+    ],
+    "subcycle_parent_commits": [
+      {
+        "step": 0,
+        "parent_dt": 0.055562297367072494,
+        "child_dt": [
+          0.027781148683536247,
+          0.027781148683536247
+        ],
+        "fine_mass_change": 7.728004067036462e-09,
+        "registered_credit": -7.728004040745689e-09,
+        "requested": -7.728004040745697e-09,
+        "applied": -7.728004040745697e-09,
+        "parent_rounding_l1": 0.0,
+        "closure_over_unsigned": 6.281398643862972e-10
+      },
+      {
+        "step": 1,
+        "parent_dt": 0.05547540921855998,
+        "child_dt": [
+          0.02773770460927999,
+          0.02773770460927999
+        ],
+        "fine_mass_change": 5.127757424911965e-08,
+        "registered_credit": -5.1277574180657226e-08,
+        "requested": -5.127757418065725e-08,
+        "applied": -5.127757418065725e-08,
+        "parent_rounding_l1": 0.0,
+        "closure_over_unsigned": 1.0704590097067748e-09
+      },
+      {
+        "step": 2,
+        "parent_dt": 0.05538873580668292,
+        "child_dt": [
+          0.02769436790334146,
+          0.02769436790334146
+        ],
+        "fine_mass_change": 9.395797168825972e-08,
+        "registered_credit": -9.395797161921322e-08,
+        "requested": -9.395797161921329e-08,
+        "applied": -9.395797161921329e-08,
+        "parent_rounding_l1": 0.0,
+        "closure_over_unsigned": 6.881010952255899e-10
+      },
+      {
+        "step": 3,
+        "parent_dt": 0.05530225432073493,
+        "child_dt": [
+          0.027651127160367463,
+          0.027651127160367463
+        ],
+        "fine_mass_change": 1.3519103704309342e-07,
+        "registered_credit": -1.3519103698470045e-07,
+        "requested": -1.3519103698470064e-07,
+        "applied": -1.3519103698470064e-07,
+        "parent_rounding_l1": 0.0,
+        "closure_over_unsigned": 4.1755085195173253e-10
+      }
+    ],
+    "refined_oct_counts": [
+      4096
+    ],
+    "committed_intervals_verified": true
+  }
+}

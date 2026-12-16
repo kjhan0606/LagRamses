@@ -969,8 +969,16 @@ half-drifts per coarse step, each accepted fine interval, their
 sum at the parent, and one application of the deferred mass
 credits. A synthetic verifier check already covers unequal
 child intervals and rejects an inconsistent parent interval
-or credit. The native experiment, especially boundary
-convergence, remains to be measured.
+or credit. In [job 1765872](results/fdm_hjm_subcycle_1765872/)
+the clock and deferred register matched, while a weak early
+transfer made the mass residual exceed the 1e-6 relative
+criterion at CN tolerance 1e-10. At tolerance 1e-13,
+[job 1765897](results/fdm_hjm_subcycle_1765897/) passed with
+four parent steps, eight fine steps, zero clock mismatches
+and a maximum normalized signed mass residual of 1.07e-9.
+The fine intervals were equal within each native parent step.
+MPI boundary crossing, unequal child steps and convergence
+of the regional force changes remain to be tested.
 
 Grammar build 1765843 and synchronous comparison 1765845
 prepare the measured flux reference for that repair. With
