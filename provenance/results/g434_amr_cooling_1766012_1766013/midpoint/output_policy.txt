@@ -1,0 +1,7 @@
+free_bytes=187923542573056
+cooling_epoch=both
+mesh=amr
+binary=/gpfs/kjhan/RAR_QUMOND/builds/g434_midpoint_1765995/ramses_final3d
+Nearly uniform z99 gas with a 1e-5 density wave, no PIC, sinks, star formation, metals, RT or dust.
+noutput=1 aout=1.1 tout=1e100 foutput=1000000000 fbackup=1000000000
+One common endpoint after code time 2.04. Zero snapshots or backups.

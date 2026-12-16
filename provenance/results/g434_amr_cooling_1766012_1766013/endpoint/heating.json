@@ -1,0 +1,62 @@
+{
+  "amr": {
+    "radiative": {
+      "fine": {
+        "steps": 24,
+        "timestep": 0.085,
+        "final_time": -74.8064181093037,
+        "final_a": 0.01046884562391525,
+        "mass": 1.000000024260769,
+        "initial_energy": 2.658349425250748e-11,
+        "final_energy": 2.701811827367665e-11,
+        "cooling_change": 4.346239164395675e-13,
+        "total_energy_change": 4.734155383720589e-13,
+        "noncooling_total_change": 3.879162193249138e-14,
+        "kinetic_change": 3.8791517202888836e-14
+      },
+      "coarse": {
+        "steps": 12,
+        "timestep": 0.17,
+        "final_time": -74.8064181093036,
+        "final_a": 0.01046884562391529,
+        "mass": 1.0000000242607685,
+        "initial_energy": 2.658349425250752e-11,
+        "final_energy": 2.7023279383268285e-11,
+        "cooling_change": 4.3978502977156394e-13,
+        "total_energy_change": 4.785842477793042e-13,
+        "noncooling_total_change": 3.879921800774025e-14,
+        "kinetic_change": 3.879911701853851e-14
+      },
+      "finer": {
+        "steps": 48,
+        "timestep": 0.0425,
+        "final_time": -74.8064181093034,
+        "final_a": 0.01046884562391533,
+        "mass": 1.0000000242607672,
+        "initial_energy": 2.65834942525075e-11,
+        "final_energy": 2.7015556292730305e-11,
+        "cooling_change": 4.3206193366114564e-13,
+        "total_energy_change": 4.708516626427883e-13,
+        "noncooling_total_change": 3.8789728981642686e-14,
+        "kinetic_change": 3.8789622419984986e-14
+      }
+    }
+  },
+  "amr_log_energy_relative_to_fine": [
+    [
+      "fine",
+      "radiative",
+      0.0
+    ],
+    [
+      "coarse",
+      "radiative",
+      0.00019100577820325157
+    ],
+    [
+      "finer",
+      "radiative",
+      -9.482904758283311e-05
+    ]
+  ]
+}
