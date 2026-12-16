@@ -88,7 +88,7 @@ def forecasts(folder,info,mask,x,op,edges,grid,va,refits=()):
     return base
 
 
-def run(folder,refits=()):
+def run(folder,refits=(),audit_block=None):
     info = inspect(folder)
     grid,edges = [np.array(info[k])-375 for k in ('velocity_kms','edges_kms')]
     _,w,va = library(KPC,np.loadtxt('iorio.txt'))
@@ -126,6 +126,8 @@ def run(folder,refits=()):
                     fit = solve(stats[j]+noises[int(key!=(0,0))])[...,1:]
                     assert fit.min()>0
                     data[tag,geometry,key,side] = np.log10(fit**2+va[2:9]**2)@slope.T
+            if audit_block is not None:
+                audit_block(half,block,data)
             for h in ((*HEIGHTS,'refit') if refits else HEIGHTS):
                 for cap in CAPS:
                     for tag in TAGS:
