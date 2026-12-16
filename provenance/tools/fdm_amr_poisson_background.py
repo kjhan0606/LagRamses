@@ -91,10 +91,36 @@ def measure(paths):
     return results
 
 
+def verify_corrected(run, measured):
+    means = {}
+    scopes = set()
+    for line in (run/"run.log").read_text().splitlines():
+        if "RAR_FDM_POISSON_BACKGROUND_V1" not in line:
+            continue
+        step, level, cycle, value = line.split("RAR_FDM_POISSON_BACKGROUND_V1", 1)[1].split()
+        step, level, cycle, value = int(step), int(level), int(cycle), float(value)
+        if level == 6:
+            means[step] = value
+        if level not in (6, 7) or not 0.999999 < value < 1.000001 or means.get(step) != value:
+            raise ValueError(f"Inconsistent periodic FDM background in {line}")
+        if cycle != 1:
+            raise ValueError("Expected synchronous AMR")
+        scopes.add((step, level))
+    if not {(step, level) for step in range(13) for level in (6, 7)}.issubset(scopes):
+        raise ValueError("Missing base or fine Poisson background records")
+    inferred = measured["interpolated"]["inferred_removed_background"]
+    np.testing.assert_allclose(inferred["mean"], 1, atol=2e-5, rtol=0)
+    return {str(step): value for step, value in sorted(means.items())}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     names = ("repeated", "interpolated", "uniform")
     for name in names:
         parser.add_argument(name, type=Path)
+    parser.add_argument("--verify-corrected", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(measure({name: getattr(args, name) for name in names}), indent=2, allow_nan=False))
+    measured = measure({name: getattr(args, name) for name in names})
+    if args.verify_corrected:
+        measured["corrected_base_means"] = verify_corrected(args.interpolated, measured)
+    print(json.dumps(measured, indent=2, allow_nan=False))
