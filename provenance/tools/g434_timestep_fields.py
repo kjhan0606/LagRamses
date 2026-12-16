@@ -32,7 +32,9 @@ def read_fields(gas, gravity, slab, parents, children):
     return (*thermal, force)
 
 
-def compare(reference, coarser, marker, comparison="timestep"):
+def compare(reference, coarser, marker, comparison="timestep", *, directional_jeans=False):
+    if directional_jeans and comparison != "newtonian":
+        raise ValueError("Directional response requires the matched Newtonian baryon control")
     keys = ("aexp", "time", "omega_m", "omega_b", "h0", "boxlen", "boxlen_ini", "gamma")
     totals = np.zeros((2, 4, 3))
     volume = np.zeros(2, dtype=np.int64)
@@ -41,6 +43,9 @@ def compare(reference, coarser, marker, comparison="timestep"):
         headers = [data["header"].attrs for data in (left,right)]
         np.testing.assert_allclose([headers[0][key].item() for key in keys],
                                    [headers[1][key].item() for key in keys], rtol=1.e-11, atol=0)
+        if directional_jeans:
+            from g434_jeans_response import JeansResponse
+            jeans = JeansResponse(reference, headers[0])
         grids = [[int(h[key].item()) for key in ("levelmin","nlevelmax","nboundary")] for h in headers]
         if grids[0] != grids[1] or grids[0][0] != LEVEL or grids[0][2] != 0:
             raise ValueError("Expected matching periodic Group 434 mesh levels")
@@ -81,6 +86,8 @@ def compare(reference, coarser, marker, comparison="timestep"):
                 leaves += count
                 volume += count*8**(last-level)
                 fields = [read_fields(h,g,slab,parents,children) for h,g in zip(hydro,gravity,strict=True)]
+                if directional_jeans:
+                    jeans.add(level, region, 1.+fields[0][0], fields[0][2], fields[1][3])
                 for i,(ref,actual) in enumerate(zip(*fields,strict=True)):
                     for j,value in enumerate((ref,actual,actual-ref)):
                         magnitude_sq = np.sum(np.atleast_2d(value)**2,axis=0)
@@ -96,7 +103,10 @@ def compare(reference, coarser, marker, comparison="timestep"):
             values[label] = dict(relative_rms_error=float(np.sqrt(error/ref)),
                                  rms_ratio=float(np.sqrt(actual/ref)))
         result[region] = dict(leaves=int(leaves[i]), fields=values)
-    return dict(scale_factor=aexp, reference_step=reference_step, candidate_step=candidate_step, regions=result)
+    report = dict(scale_factor=aexp, reference_step=reference_step, candidate_step=candidate_step, regions=result)
+    if directional_jeans:
+        report["directional_jeans"] = jeans.report()
+    return report
 
 
 if __name__ == "__main__":
@@ -107,5 +117,6 @@ if __name__ == "__main__":
     args=parser.parse_args()
     marker,_=refmap(args.mask)
     with args.output.open("x") as out:
-        json.dump(compare(args.reference,args.coarser,marker,args.comparison),out,indent=2,allow_nan=False)
+        json.dump(compare(args.reference, args.coarser, marker, args.comparison,
+                          directional_jeans=args.directional_jeans), out, indent=2, allow_nan=False)
         out.write("\n")

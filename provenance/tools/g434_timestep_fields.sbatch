@@ -14,6 +14,11 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 rev=$1
 job=$2
 comparison=${3:-timestep}
+options=()
+if [[ "$comparison" == directional-jeans ]]; then
+    comparison=newtonian
+    options=(--directional-jeans)
+fi
 [[ "$job" =~ ^[1-9][0-9]*$ ]]
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/g434_timestep_fields.sbatch")
 early=$base/runs/qumond_g434_sources_1764616
@@ -41,7 +46,7 @@ cd "$out"
 trap 'touch FAILED' ERR
 cp "$0" job.sbatch
 printf '%s\n' "$rev" > revision.txt
-git -C "$repo" archive "$rev" -- provenance/tools/{g434_timestep_fields,g434_matched_thermal,lcdm_g205_spatial_refinement_z49,ramses_snapshot_units}.py | tar xf -
+git -C "$repo" archive "$rev" -- provenance/tools/{g434_timestep_fields,g434_jeans_response,g434_jeans_snapshot,g434_matched_thermal,lcdm_g205_spatial_refinement_z49,ramses_snapshot_units}.py | tar xf -
 printf '%s  %s\n' f4a4dc07ba59c3734c70802fad086d812de7c5ab3498d592f1123a2698434a37 "$mask" > inputs.sha256
 sha256sum job.sbatch revision.txt provenance/tools/*.py "$early/checkpoint.sha256" \
     "$late/checkpoint.sha256" "$late/comparison.json" >> inputs.sha256
@@ -49,7 +54,7 @@ sha256sum --strict --status -c inputs.sha256
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python=/home/kjhan/miniconda3/bin/python
 env -u LD_LIBRARY_PATH "$python" -sB provenance/tools/g434_timestep_fields.py \
-    "$early/output_00003/data_00003.h5" "$late/$candidate" "$mask" fields.json --comparison "$comparison"
+    "$early/output_00003/data_00003.h5" "$late/$candidate" "$mask" fields.json --comparison "$comparison" "${options[@]}"
 products=(fields.json)
 if [[ "$comparison" == newtonian ]]; then
     timestep=$base/analysis/g434_timestep_fields_1765341
