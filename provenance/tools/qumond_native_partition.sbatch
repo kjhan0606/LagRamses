@@ -35,15 +35,13 @@ git -C "$repo" archive "$rev" -- patch/lagRamses/{amr_index.h,qumond_composite.f
     tests/qumond_native_partition_check.f90 amr/mpi_mod.f90 | tar xf -
 cp "$old/source/patch/cuRamses/adaptive_loop.jaehyun.f90" adaptive_loop.original.f90
 cmp adaptive_loop.original.f90 <(git -C "$repo" show "$rev:patch/cuRamses/adaptive_loop.jaehyun.f90")
-mkdir serial mpi
-for ranks in serial mpi; do
-    mkdir "$ranks/run"
-    for lev in 6 7; do ln -s "$parent/ic$lev" "$ranks/ic$lev"; done
+for n in 1 3 4; do
+    mkdir -p "ranks_$n/run"
+    for lev in 6 7; do ln -s "$parent/ic$lev" "ranks_$n/ic$lev"; done
     sed -e 's/nstepmax=2/nstepmax=0/' -e 's/use_mond=.true./use_mond=.false./' \
-        "$parent/gate/run/effective.nml" > "$ranks/run/effective.nml"
+        "$parent/gate/run/effective.nml" > "ranks_$n/run/effective.nml"
 done
-cmp serial/run/effective.nml mpi/run/effective.nml
-printf 'Frozen initialized AMR gas hierarchy. One dummy output at a=1.1 beyond startup, tout=1e100 and both periodic intervals 1e9. No time integration, snapshots or backups. Temporary budget 512 MiB. Available bytes %s. Effective inputs %s/{serial,mpi}/run/effective.nml.\n' \
+printf 'Frozen initialized AMR gas hierarchy. One dummy output at a=1.1 beyond startup, tout=1e100 and both periodic intervals 1e9. No time integration, snapshots or backups. Temporary budget 512 MiB. Available bytes %s. Effective inputs %s/ranks_{1,3,4}/run/effective.nml.\n' \
     "$available" "$out" > storage.txt
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
@@ -108,33 +106,34 @@ execute(args)
 if any(digest(path) != value for path, value in manifest.items()):
     raise ValueError("an inherited object changed during linking")
 PY
-for ranks in serial mpi; do
-    n=1
-    if [[ $ranks == mpi ]]; then n=4; fi
-    (cd "$ranks/run"
+for n in 1 3 4; do
+    cmp ranks_1/run/effective.nml "ranks_$n/run/effective.nml"
+    (cd "ranks_$n/run"
      srun --ntasks="$n" --mpi=pmi2 --cpu-bind=cores ../../ramses_final3d effective.nml > run.log
      test "$(grep -c '^RAR_QUMOND_NATIVE_PARTITION_V1' run.log)" = 1
      test -z "$(find . -maxdepth 1 -name 'output_*' -print -quit)")
 done
-grep -h '^RAR_QUMOND_NATIVE_PARTITION_V1' {serial,mpi}/run/run.log > comparison.txt
+grep -h '^RAR_QUMOND_NATIVE_PARTITION_V1' ranks_{1,3,4}/run/run.log > comparison.txt
 "$python" - <<'PY'
 from pathlib import Path
 from math import isclose
 
-one, four = [line.split()[1:] for line in Path("comparison.txt").read_text().splitlines()]
-if one[0] != "1" or four[0] != "4" or one[1:3] != four[1:3]:
-    raise ValueError("different native leaf or face counts")
-if int(four[3]) <= 0 or int(four[4]) <= 0 or four[5] != "0":
-    raise ValueError("the partition did not exercise shared coarse-fine faces")
-for a, b in zip(one[6:11], four[6:11]):
-    if not isclose(float(a), float(b), rel_tol=2e-11, abs_tol=1e-13):
-        raise ValueError(f"native norm differs between one and four ranks: {a}, {b}")
-for residual in [*one[11:], *four[11:]]:
-    if abs(float(residual)) > 1e-10:
-        raise ValueError(f"native flux does not integrate to zero: {residual}")
+one, three, four = [line.split()[1:] for line in Path("comparison.txt").read_text().splitlines()]
+for expected_rank_count, row in zip((1, 3, 4), (one, three, four)):
+    if int(row[0]) != expected_rank_count or one[1:3] != row[1:3] or row[6] != "0":
+        raise ValueError("different native leaf or face counts or an unpaired face")
+    for a, b in zip(one[7:12], row[7:12]):
+        if not isclose(float(a), float(b), rel_tol=2e-11, abs_tol=1e-13):
+            raise ValueError(f"native norm differs for {row[0]} ranks: {a}, {b}")
+    if any(abs(float(residual)) > 1e-10 for residual in row[12:]):
+        raise ValueError(f"native flux does not integrate to zero for {row[0]} ranks")
+if not any(int(row[4]) > 0 for row in (three, four)):
+    raise ValueError("the partitions did not exercise shared coarse-fine faces")
+if not any(int(row[5]) > 0 for row in (three, four)):
+    raise ValueError("the partitions did not exercise shared periodic faces")
 PY
 sha256sum --status -c parents.sha256
 sha256sum ramses_final3d job.sbatch revision.txt storage.txt compiler.txt parents.sha256 build.log \
     adaptive_loop.*.f90 inherited_objects.sha256 comparison.txt {amr,patch/lagRamses,tests}/* \
-    {serial,mpi}/run/{effective.nml,run.log} > artifacts.sha256
+    ranks_{1,3,4}/run/{effective.nml,run.log} > artifacts.sha256
 echo QUMOND_NATIVE_PARTITION_CHECKED > COMPLETE

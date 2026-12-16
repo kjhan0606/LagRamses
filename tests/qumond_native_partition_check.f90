@@ -10,7 +10,7 @@ subroutine check_qumond_native_partition()
   type(composite_exchange_t)::exchange
   real(dp),allocatable::potential(:),laplacian(:),phantom(:),gradient(:,:)
   real(dp)::cell_sum(7),global_sum(7),box,x,y,z
-  integer::i,f,l,r,counts(4),total(4),ierr
+  integer::i,f,l,r,counts(5),total(5),ierr
   call build_qumond_native_partition(mesh,exchange,ierr)
   call check(ierr,"native topology")
   allocate(potential(mesh%n),laplacian(mesh%n),phantom(mesh%n),gradient(3,mesh%n))
@@ -27,12 +27,14 @@ subroutine check_qumond_native_partition()
   call check(ierr,"gradient")
   call composite_phantom(mesh,potential,1d0,1d0,[0d0,0.5d0,0d0],phantom,ierr,exchange)
   call check(ierr,"phantom density")
-  counts=[mesh%n,mesh%nface,0,0]
+  counts=[mesh%n,mesh%nface,0,0,0]
   do f=1,mesh%nface
      l=mesh%left(f);r=mesh%right(f)
      if(l<=mesh%n.and.r<=mesh%n)cycle
      counts(3)=counts(3)+1
      if(mesh%level(l)/=mesh%level(r))counts(4)=counts(4)+1
+     i=mesh%axis(f)
+     if(abs(mesh%center(i,r)-mesh%center(i,l))>0.5d0*box)counts(5)=counts(5)+1
   enddo
   cell_sum=[sum(mesh%volume),sum(mesh%volume*uold(mesh%cell,1)), &
        sum(mesh%volume*laplacian**2),sum(mesh%volume*sum(gradient**2,dim=1)), &
@@ -42,8 +44,9 @@ subroutine check_qumond_native_partition()
   call MPI_Allreduce(cell_sum,global_sum,size(cell_sum),MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,ierr)
   call check(ierr,"integrals")
   if(myid==1)then
-     write(*,'(A,6(1X,I0),7(1X,ES25.17E3))') 'RAR_QUMOND_NATIVE_PARTITION_V1', &
-          ncpu,total(1),total(2)-total(3)/2,total(3)/2,total(4)/2,mod(total(3),2),global_sum
+     write(*,'(A,7(1X,I0),7(1X,ES25.17E3))') 'RAR_QUMOND_NATIVE_PARTITION_V1', &
+          ncpu,total(1),total(2)-total(3)/2,total(3)/2,total(4)/2,total(5)/2, &
+          sum(mod(total(3:5),2)),global_sum
   endif
 contains
   subroutine check(status,operation)
