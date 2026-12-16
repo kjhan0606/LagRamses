@@ -1,0 +1,3 @@
+/gpfs/kjhan/RAR_QUMOND/runs/paired_wave_cooling_1762360_1/gate/run/effective.nml steps=2 dt=0.02
+/gpfs/kjhan/RAR_QUMOND/runs/paired_wave_cooling_1762360_1/full/run/effective.nml steps=68 dt=0.02
+Short gas evolution with native thermal physics. noutput=1 at unreachable a=1.1 (z=-0.09091), tout=1e100, foutput=fbackup=1e9. Zero snapshots and backups. Compact records below 256 MiB per task. Available bytes 188976983965696.

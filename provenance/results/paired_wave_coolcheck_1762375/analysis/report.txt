@@ -1,0 +1,11 @@
+0_7 cooling fraction of adiabatic contrast 1.4244227097672102e-07
+0_7 halving_dt fraction of adiabatic contrast 1.647504717338218e-05
+7_15 cooling fraction of adiabatic contrast 8.615672301520593e-06
+7_15 halving_dt fraction of adiabatic contrast 0.0008759406198432043
+10_15 cooling fraction of adiabatic contrast 1.4497690406735358e-05
+10_15 halving_dt fraction of adiabatic contrast 0.0014765214484891984
+Matched final redshift 46.887330393087794
+cool.02_newtonian minimum T/mu 31.1226734356168 U/U0 1.0008882153665766 thermal exchange in code units / U0 0.0008882118917788476
+cool.02_qumond minimum T/mu 31.11875130297008 U/U0 1.000888225716726 thermal exchange in code units / U0 0.0008882118917769644
+cool.01_newtonian minimum T/mu 31.12265589585995 U/U0 1.00088765137889 thermal exchange in code units / U0 0.0008876479046239999
+cool.01_qumond minimum T/mu 31.11873384074609 U/U0 1.0008876613926883 thermal exchange in code units / U0 0.0008876479046221531

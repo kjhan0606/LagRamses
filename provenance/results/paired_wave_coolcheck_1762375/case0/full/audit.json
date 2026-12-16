@@ -1,0 +1,143 @@
+{
+  "worst_residual": 6.65008749742438e-10,
+  "initial_final_accel_ms2": [
+    5.00583951329989e-14,
+    4.792151616160855e-14
+  ],
+  "initial_ordered_mass": 0.9999999999995544,
+  "initial_compensated_mass": 1.0000000000000022,
+  "initial_logged_mass": 0.999999999999554,
+  "initial_restricted_mass": 1.0000000000000022,
+  "steps": 68,
+  "a_end": 0.020882350128758546,
+  "min_density": 0.9992050091767091,
+  "max_density": 1.0007727266202884,
+  "initial_min_T_over_mu": 33.90000149241208,
+  "min_T_over_mu": 31.1226734356168,
+  "max_T_over_mu": 33.90000149241211,
+  "max_abs_mass_drift": 2.220446049250313e-16,
+  "max_abs_global_gas_momentum": 7.097235703660632e-13,
+  "max_ancestor_visits": 0,
+  "max_retired_null_tails": 0,
+  "steps_with_retired_null_tails": 0,
+  "epochs": {},
+  "entropy": {
+    "K_ratio_min_p01_median_p99_max": [
+      1.0008881820222821,
+      1.0008882071243834,
+      1.0008882154847143,
+      1.0008882210534822,
+      1.0008882317352352
+    ],
+    "K_ratio_failed_cell": 1.0008882154484087,
+    "volume_fraction_K_outside_10pct": 0.0,
+    "ordered_sums": [
+      {
+        "step": 0,
+        "level": 6,
+        "field": "mass",
+        "count": 258048,
+        "logged": 0.9843769919796436,
+        "ordered": 0.9843769919796436,
+        "compensated": 0.9843769919800491,
+        "relative": 4.120037644383956e-13
+      },
+      {
+        "step": 0,
+        "level": 6,
+        "field": "thermal",
+        "count": 258048,
+        "logged": 2.664394100122301e-11,
+        "ordered": 2.664394100122301e-11,
+        "compensated": 2.6643941001223043e-11,
+        "relative": 1.2212453270876722e-15
+      },
+      {
+        "step": 68,
+        "level": 6,
+        "field": "mass",
+        "count": 258048,
+        "logged": 0.9843770789010658,
+        "ordered": 0.9843770789010658,
+        "compensated": 0.9843770789010688,
+        "relative": 2.9976021664879227e-15
+      },
+      {
+        "step": 68,
+        "level": 6,
+        "field": "thermal",
+        "count": 258048,
+        "logged": 2.6667610483817465e-11,
+        "ordered": 2.6667610483817465e-11,
+        "compensated": 2.6667610483817924e-11,
+        "relative": 1.7208456881689926e-14
+      },
+      {
+        "step": 0,
+        "level": 7,
+        "field": "mass",
+        "count": 32768,
+        "logged": 0.015623008019952919,
+        "ordered": 0.015623008019952919,
+        "compensated": 0.015623008019953052,
+        "relative": 8.548717289613705e-15
+      },
+      {
+        "step": 0,
+        "level": 7,
+        "field": "thermal",
+        "count": 32768,
+        "logged": 4.228649260767153e-13,
+        "ordered": 4.228649260767153e-13,
+        "compensated": 4.2286492607671607e-13,
+        "relative": 1.7763568394002505e-15
+      },
+      {
+        "step": 68,
+        "level": 7,
+        "field": "mass",
+        "count": 32768,
+        "logged": 0.01562292109893337,
+        "ordered": 0.01562292109893337,
+        "compensated": 0.015622921098933332,
+        "relative": 2.4424906541753444e-15
+      },
+      {
+        "step": 68,
+        "level": 7,
+        "field": "thermal",
+        "count": 32768,
+        "logged": 4.232365964306069e-13,
+        "ordered": 4.232365964306069e-13,
+        "compensated": 4.2323659643060623e-13,
+        "relative": 1.5543122344752192e-15
+      }
+    ]
+  },
+  "initial_pressure_max_relative_difference": 6.795295437456161e-10,
+  "endpoints": {
+    "deficit": 0.0,
+    "cap": 0.0,
+    "mass_coordinate": 0.0,
+    "tail_deficit": 0.0,
+    "direct": 0.0,
+    "dlogK": 0.0008878182102901136,
+    "dmean": 0.0005328328314138098,
+    "mass_below": 0.0,
+    "n_below": 0,
+    "minimum_K_ratio": 1.000888205731811,
+    "floor_U_over_U0": 0.0,
+    "U_over_U0": 1.0008882153665766,
+    "mass": 1.0000000000000022,
+    "mass_drift": 0.0
+  },
+  "cooling": {
+    "calls": 136,
+    "updates": 19775488,
+    "heating_cells": 19775488,
+    "cooling_cells": 0,
+    "committed_erg": 2.2582350459764516e+54,
+    "sum_code_over_initial_U": 0.0008882118917788476,
+    "max_boundary_error_over_initial_U": 4.9260850684679575e-14
+  }
+}
