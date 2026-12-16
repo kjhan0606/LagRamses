@@ -1,0 +1,542 @@
+{
+  "radii_arcsec": [
+    40.0,
+    72.0,
+    104.0
+  ],
+  "family_rows": 532,
+  "uncertainty": "Finite archived force-equivalent speed families. No observed velocities or noise model.",
+  "results": [
+    {
+      "geometry": null,
+      "model": "nfw",
+      "n_qumond": 28,
+      "n_halo": 252,
+      "absolute": {
+        "gap_kms": 2.7913773649328704,
+        "weights": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "ring_error_budget_kms": 1.3956886824664352
+      },
+      "remove_offset": {
+        "gap_kms": 0.2130152334620673,
+        "weights": [
+          -0.2985460826876607,
+          0.4999999999999999,
+          -0.20145391731233933
+        ],
+        "ring_error_budget_kms": 0.10650761673103365
+      },
+      "remove_offset_and_slope": {
+        "gap_kms": 0.1602853868028998,
+        "weights": [
+          -0.2499999999999998,
+          0.5000000000000001,
+          -0.25000000000000033
+        ],
+        "ring_error_budget_kms": 0.0801426934014499
+      }
+    },
+    {
+      "geometry": null,
+      "model": "dc14",
+      "n_qumond": 28,
+      "n_halo": 252,
+      "absolute": {
+        "gap_kms": 0.0,
+        "weights": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ring_error_budget_kms": 0.0
+      },
+      "remove_offset": {
+        "gap_kms": 0.0,
+        "weights": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ring_error_budget_kms": 0.0
+      },
+      "remove_offset_and_slope": {
+        "gap_kms": 0.0,
+        "weights": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ring_error_budget_kms": 0.0
+      }
+    },
+    {
+      "geometry": null,
+      "model": "combined",
+      "n_qumond": 28,
+      "n_halo": 504,
+      "absolute": {
+        "gap_kms": 0.0,
+        "weights": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ring_error_budget_kms": 0.0
+      },
+      "remove_offset": {
+        "gap_kms": 0.0,
+        "weights": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ring_error_budget_kms": 0.0
+      },
+      "remove_offset_and_slope": {
+        "gap_kms": 0.0,
+        "weights": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ring_error_budget_kms": 0.0
+      }
+    },
+    {
+      "geometry": [
+        "s4g",
+        "hi_geometry"
+      ],
+      "model": "nfw",
+      "n_qumond": 7,
+      "n_halo": 63,
+      "absolute": {
+        "gap_kms": 5.286619124949752,
+        "weights": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "ring_error_budget_kms": 2.643309562474876
+      },
+      "remove_offset": {
+        "gap_kms": 1.2089036104296231,
+        "weights": [
+          -0.4999999999999998,
+          0.4999999999999999,
+          0.0
+        ],
+        "ring_error_budget_kms": 0.6044518052148116
+      },
+      "remove_offset_and_slope": {
+        "gap_kms": 0.9168318797051231,
+        "weights": [
+          -0.2500000000000003,
+          0.5000000000000001,
+          -0.25
+        ],
+        "ring_error_budget_kms": 0.45841593985256157
+      }
+    },
+    {
+      "geometry": [
+        "s4g",
+        "hi_geometry"
+      ],
+      "model": "dc14",
+      "n_qumond": 7,
+      "n_halo": 63,
+      "absolute": {
+        "gap_kms": 0.6059464143749587,
+        "weights": [
+          -0.22963619282628778,
+          0.493254493743301,
+          -0.2771093134304114
+        ],
+        "ring_error_budget_kms": 0.30297320718747933
+      },
+      "remove_offset": {
+        "gap_kms": 0.5972117833681333,
+        "weights": [
+          -0.2487078030406275,
+          0.5,
+          -0.2512921969593725
+        ],
+        "ring_error_budget_kms": 0.29860589168406665
+      },
+      "remove_offset_and_slope": {
+        "gap_kms": 0.5957411461085194,
+        "weights": [
+          -0.25,
+          0.5,
+          -0.25000000000000006
+        ],
+        "ring_error_budget_kms": 0.2978705730542597
+      }
+    },
+    {
+      "geometry": [
+        "s4g",
+        "hi_geometry"
+      ],
+      "model": "combined",
+      "n_qumond": 7,
+      "n_halo": 126,
+      "absolute": {
+        "gap_kms": 0.6048216052406544,
+        "weights": [
+          -0.23209215477341555,
+          0.49412315173779514,
+          -0.27378469348878914
+        ],
+        "ring_error_budget_kms": 0.3024108026203272
+      },
+      "remove_offset": {
+        "gap_kms": 0.5972117833681334,
+        "weights": [
+          -0.24870780304062745,
+          0.5000000000000001,
+          -0.2512921969593726
+        ],
+        "ring_error_budget_kms": 0.2986058916840667
+      },
+      "remove_offset_and_slope": {
+        "gap_kms": 0.5957411461085192,
+        "weights": [
+          -0.25000000000000006,
+          0.5,
+          -0.25000000000000006
+        ],
+        "ring_error_budget_kms": 0.2978705730542596
+      }
+    },
+    {
+      "geometry": [
+        "s4g",
+        "infrared_geometry"
+      ],
+      "model": "nfw",
+      "n_qumond": 7,
+      "n_halo": 63,
+      "absolute": {
+        "gap_kms": 6.973219484514786,
+        "weights": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "ring_error_budget_kms": 3.486609742257393
+      },
+      "remove_offset": {
+        "gap_kms": 2.0873173948556456,
+        "weights": [
+          -0.5,
+          0.5,
+          0.0
+        ],
+        "ring_error_budget_kms": 1.0436586974278228
+      },
+      "remove_offset_and_slope": {
+        "gap_kms": 0.7151571257272282,
+        "weights": [
+          -0.2500000000000001,
+          0.5000000000000001,
+          -0.25
+        ],
+        "ring_error_budget_kms": 0.3575785628636141
+      }
+    },
+    {
+      "geometry": [
+        "s4g",
+        "infrared_geometry"
+      ],
+      "model": "dc14",
+      "n_qumond": 7,
+      "n_halo": 63,
+      "absolute": {
+        "gap_kms": 0.8752297814109351,
+        "weights": [
+          -0.4605171198391591,
+          0.5394828801608409,
+          0.0
+        ],
+        "ring_error_budget_kms": 0.43761489070546755
+      },
+      "remove_offset": {
+        "gap_kms": 0.7100157032316959,
+        "weights": [
+          -0.367574139314806,
+          0.5000000000000001,
+          -0.13242586068519413
+        ],
+        "ring_error_budget_kms": 0.35500785161584797
+      },
+      "remove_offset_and_slope": {
+        "gap_kms": 0.47215173862912674,
+        "weights": [
+          -0.25000000000000006,
+          0.5,
+          -0.25
+        ],
+        "ring_error_budget_kms": 0.23607586931456337
+      }
+    },
+    {
+      "geometry": [
+        "s4g",
+        "infrared_geometry"
+      ],
+      "model": "combined",
+      "n_qumond": 7,
+      "n_halo": 126,
+      "absolute": {
+        "gap_kms": 0.8752297814109351,
+        "weights": [
+          -0.4605171198391591,
+          0.5394828801608409,
+          0.0
+        ],
+        "ring_error_budget_kms": 0.43761489070546755
+      },
+      "remove_offset": {
+        "gap_kms": 0.7100157032316958,
+        "weights": [
+          -0.36757413931480615,
+          0.5,
+          -0.13242586068519385
+        ],
+        "ring_error_budget_kms": 0.3550078516158479
+      },
+      "remove_offset_and_slope": {
+        "gap_kms": 0.47215173862912563,
+        "weights": [
+          -0.24999999999999994,
+          0.5,
+          -0.25000000000000006
+        ],
+        "ring_error_budget_kms": 0.23607586931456281
+      }
+    },
+    {
+      "geometry": [
+        "survey",
+        "hi_geometry"
+      ],
+      "model": "nfw",
+      "n_qumond": 7,
+      "n_halo": 63,
+      "absolute": {
+        "gap_kms": 5.228152507030757,
+        "weights": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "ring_error_budget_kms": 2.6140762535153783
+      },
+      "remove_offset": {
+        "gap_kms": 1.1735754894025736,
+        "weights": [
+          -0.4999999999999998,
+          0.49999999999999983,
+          0.0
+        ],
+        "ring_error_budget_kms": 0.5867877447012868
+      },
+      "remove_offset_and_slope": {
+        "gap_kms": 0.9019797953869927,
+        "weights": [
+          -0.24999999999999972,
+          0.4999999999999999,
+          -0.25000000000000006
+        ],
+        "ring_error_budget_kms": 0.45098989769349634
+      }
+    },
+    {
+      "geometry": [
+        "survey",
+        "hi_geometry"
+      ],
+      "model": "dc14",
+      "n_qumond": 7,
+      "n_halo": 63,
+      "absolute": {
+        "gap_kms": 0.6099400024468125,
+        "weights": [
+          -0.23995965262517807,
+          0.49180203738358413,
+          -0.26823830999123777
+        ],
+        "ring_error_budget_kms": 0.30497000122340623
+      },
+      "remove_offset": {
+        "gap_kms": 0.5962753222275758,
+        "weights": [
+          -0.26087680632002,
+          0.5,
+          -0.23912319367998006
+        ],
+        "ring_error_budget_kms": 0.2981376611137879
+      },
+      "remove_offset_and_slope": {
+        "gap_kms": 0.59116864736605,
+        "weights": [
+          -0.24999999999999994,
+          0.4999999999999999,
+          -0.2499999999999999
+        ],
+        "ring_error_budget_kms": 0.295584323683025
+      }
+    },
+    {
+      "geometry": [
+        "survey",
+        "hi_geometry"
+      ],
+      "model": "combined",
+      "n_qumond": 7,
+      "n_halo": 126,
+      "absolute": {
+        "gap_kms": 0.6084440214425331,
+        "weights": [
+          -0.24246885183492461,
+          0.4927354629148367,
+          -0.2647956852502387
+        ],
+        "ring_error_budget_kms": 0.30422201072126653
+      },
+      "remove_offset": {
+        "gap_kms": 0.5962753222275755,
+        "weights": [
+          -0.26087680632002,
+          0.5,
+          -0.23912319367997992
+        ],
+        "ring_error_budget_kms": 0.29813766111378776
+      },
+      "remove_offset_and_slope": {
+        "gap_kms": 0.5911686473660501,
+        "weights": [
+          -0.25,
+          0.5000000000000001,
+          -0.25
+        ],
+        "ring_error_budget_kms": 0.29558432368302506
+      }
+    },
+    {
+      "geometry": [
+        "survey",
+        "infrared_geometry"
+      ],
+      "model": "nfw",
+      "n_qumond": 7,
+      "n_halo": 63,
+      "absolute": {
+        "gap_kms": 7.047358869923684,
+        "weights": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "ring_error_budget_kms": 3.523679434961842
+      },
+      "remove_offset": {
+        "gap_kms": 1.993993741306674,
+        "weights": [
+          -0.5000000000000002,
+          0.5000000000000001,
+          0.0
+        ],
+        "ring_error_budget_kms": 0.996996870653337
+      },
+      "remove_offset_and_slope": {
+        "gap_kms": 0.7182911679031514,
+        "weights": [
+          -0.25000000000000017,
+          0.5000000000000001,
+          -0.24999999999999994
+        ],
+        "ring_error_budget_kms": 0.3591455839515757
+      }
+    },
+    {
+      "geometry": [
+        "survey",
+        "infrared_geometry"
+      ],
+      "model": "dc14",
+      "n_qumond": 7,
+      "n_halo": 63,
+      "absolute": {
+        "gap_kms": 0.8577559005169785,
+        "weights": [
+          -0.45468744152851387,
+          0.545312558471486,
+          0.0
+        ],
+        "ring_error_budget_kms": 0.42887795025848924
+      },
+      "remove_offset": {
+        "gap_kms": 0.6793087883879418,
+        "weights": [
+          -0.34701794650821355,
+          0.5,
+          -0.15298205349178648
+        ],
+        "ring_error_budget_kms": 0.3396543941939709
+      },
+      "remove_offset_and_slope": {
+        "gap_kms": 0.47597302094944344,
+        "weights": [
+          -0.25000000000000006,
+          0.5,
+          -0.25
+        ],
+        "ring_error_budget_kms": 0.23798651047472172
+      }
+    },
+    {
+      "geometry": [
+        "survey",
+        "infrared_geometry"
+      ],
+      "model": "combined",
+      "n_qumond": 7,
+      "n_halo": 126,
+      "absolute": {
+        "gap_kms": 0.8577559005169785,
+        "weights": [
+          -0.45468744152851387,
+          0.545312558471486,
+          0.0
+        ],
+        "ring_error_budget_kms": 0.42887795025848924
+      },
+      "remove_offset": {
+        "gap_kms": 0.6793087883879418,
+        "weights": [
+          -0.34701794650821355,
+          0.5,
+          -0.15298205349178648
+        ],
+        "ring_error_budget_kms": 0.3396543941939709
+      },
+      "remove_offset_and_slope": {
+        "gap_kms": 0.47597302094944394,
+        "weights": [
+          -0.25,
+          0.4999999999999999,
+          -0.25000000000000006
+        ],
+        "ring_error_budget_kms": 0.23798651047472197
+      }
+    }
+  ]
+}
