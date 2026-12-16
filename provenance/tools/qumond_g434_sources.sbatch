@@ -24,6 +24,7 @@ baseline_job=${7:-}
 tracer_build=${8:-}
 fft_regression=${9:-}
 newton_output=false
+write_restart_snapshot=true
 newton_segments=()
 target_scale=1.1
 case "$continuation" in
@@ -58,6 +59,16 @@ case "$continuation" in
         steps=${10:-4}
         [[ "$steps" =~ ^[1-9][0-9]{0,3}$ ]]
         paired_epoch=${12:-}
+        case "${11:-}" in
+            --newton|--newton-pilot)
+                test -z "$paired_epoch"
+                use_mond=.false.
+                if [[ "${11}" == --newton-pilot ]]; then
+                    test "$steps" -eq 1
+                    write_restart_snapshot=false
+                fi
+                ;;
+        esac
         if [[ -n "$paired_epoch" ]]; then
             test "${11:-}" = 0.17
             test "$steps" -eq 8
@@ -123,7 +134,8 @@ esac
 budget=268435456
 if [[ "$phase" == checkpoint ]]; then budget=25769803776; fi
 if [[ "$phase" == adaptive ]]; then budget=1073741824; fi
-if [[ "$continuation" == adaptive_segment || "$continuation" == adaptive_resume ||
+if [[ "$continuation" == adaptive_segment ||
+      ( "$continuation" == adaptive_resume && "$write_restart_snapshot" == true ) ||
       "$continuation" == adaptive_target || "$newton_output" == true ]]; then
     budget=25769803776
 fi
@@ -187,8 +199,10 @@ fi
 if [[ "$continuation" == adaptive_resume || "$continuation" == adaptive_target || "$continuation" == adaptive_probe ]]; then
     [[ "$checkpoint_job" =~ ^[1-9][0-9]*$ ]]
     prior=$base/runs/qumond_g434_sources_$checkpoint_job
+    prior_marker=G434_QUMOND_ADAPTIVE_CHECKPOINT_VERIFIED
+    if [[ "$use_mond" == .false. ]]; then prior_marker=G434_NEWTON_GRAVITY_CONTROL_VERIFIED; fi
     (cd "$prior"
-     grep -Fxq G434_QUMOND_ADAPTIVE_CHECKPOINT_VERIFIED COMPLETE
+     grep -Fxq "$prior_marker" COMPLETE
      sha256sum --strict --status -c artifacts.sha256 inputs.sha256 parents.sha256 checkpoint.sha256)
     prior_output=$(awk '$2 ~ /^output_[0-9]+\/data_[0-9]+[.]h5$/ {print substr($2,8,5)}' "$prior/checkpoint.sha256")
     [[ "$prior_output" =~ ^[0-9]{5}$ ]]
@@ -200,7 +214,7 @@ if [[ "$continuation" == adaptive_resume || "$continuation" == adaptive_target |
     completed=$("$python" -B -c 'import json,sys; r=json.load(open(sys.argv[1])); print(r.get("final_coarse_step",r["completed_steps"]))' "$prior/summary.json")
     [[ "$completed" =~ ^[1-9][0-9]*$ ]]
     max_step=$((completed+steps))
-    if [[ "$continuation" == adaptive_resume ]]; then period=$max_step; fi
+    if [[ "$continuation" == adaptive_resume && "$write_restart_snapshot" == true ]]; then period=$max_step; fi
     if [[ "$continuation" == adaptive_target ]]; then
         "$python" -B -c 'import json,sys; a=json.load(open(sys.argv[1]))["final_scale_factor"]; assert a < float(sys.argv[2])' \
             "$prior/summary.json" "$target_scale"
@@ -210,7 +224,7 @@ fi
 sed -e "s/^ nstepmax=1$/ nstepmax=$max_step/" -e "s/^ foutput=1000000000$/ foutput=$period/" \
     -e "s/^ aout=1.1$/ aout=$target_scale/" \
     "$stage/effective.nml" > effective.nml
-if [[ "$continuation" == adaptive_newton ]]; then
+if [[ "$use_mond" == .false. ]]; then
     sed -i 's/^ use_mond=.true.$/ use_mond=.false./' effective.nml
 fi
 if [[ "$phase" == resume ]]; then
@@ -351,6 +365,9 @@ printf 'Step limit %s, synchronized timestep cap %s.\n' "$steps" "$timestep" >> 
 if [[ "$continuation" == adaptive_newton ]]; then
     printf 'Newtonian baryon-only gravity control of QUMOND job %s.\n' "$paired_control" >> output_policy.txt
 fi
+if [[ "$continuation" == adaptive_resume && "$use_mond" == .false. ]]; then
+    printf 'Newtonian baryon-only continuation from checkpoint job %s.\n' "$checkpoint_job" >> output_policy.txt
+fi
 if [[ -n "$fft_build" ]]; then
     printf 'Distributed MPI FFT from build %s. Matched replicated reference job %s.\n'         "$fft_build" "$baseline_job" >> output_policy.txt
 fi
@@ -361,7 +378,8 @@ if [[ "$continuation" == adaptive_target ]]; then
     printf 'Write one HDF5 snapshot at the first completed step with aexp >= %s. Reference size 15.43 GB. Expected <=24 GiB.\n' \
         "$target_scale" >> output_policy.txt
 elif [[ "$phase" == checkpoint || "$continuation" == adaptive_segment ||
-      "$continuation" == adaptive_resume || "$newton_output" == true ]]; then
+      ( "$continuation" == adaptive_resume && "$write_restart_snapshot" == true ) ||
+      "$newton_output" == true ]]; then
     printf 'Write one HDF5 checkpoint after %s steps. Reference size 15.43 GB. Expected <=24 GiB.\n' "$steps" >> output_policy.txt
     if [[ "$continuation" == adaptive_resume && -n "$paired_epoch" ]]; then
         printf 'Target reference aexp %s, z=94.521515545. Output only at the matched endpoint.\n' \
@@ -413,7 +431,7 @@ awk '{count[$2]++} END {for (host in count) if (count[host] != expected) exit 1}
 test -z "$(find . -maxdepth 1 -type d -name 'backup_*' -print -quit)"
 if [[ -n "$prior_output" ]]; then
     test -L "output_$prior_output/data_$prior_output.h5"
-    if [[ "$continuation" == adaptive_probe ]]; then
+    if [[ "$continuation" == adaptive_probe || "$write_restart_snapshot" == false ]]; then
         test "$(find . -maxdepth 1 -type d -name 'output_*' -printf '%f\n')" = "output_$prior_output"
     else
         test "$(find . -maxdepth 1 -type d -name 'output_*' -printf '%f\n' | sort)" = \
@@ -444,7 +462,7 @@ elif [[ "$phase" == adaptive ]]; then
     reference=()
     if [[ -n "$prior_output" ]]; then reference=(--resume-from "$prior/summary.json"); fi
     if [[ "$continuation" == adaptive_probe || "$continuation" == adaptive_newton ||
-          ( "$continuation" == adaptive_resume && -n "$paired_epoch" ) ]]; then
+          ( "$continuation" == adaptive_resume && ( -n "$paired_epoch" || "$use_mond" == .false. ) ) ]]; then
         reference+=(--timestep "$timestep")
     fi
     if [[ "$continuation" == adaptive_target ]]; then
@@ -467,11 +485,13 @@ if [[ "$continuation" == adaptive_probe ]]; then
     "$python" -B provenance/tools/qumond_g434_sources.py compare-adaptive-probe \
         summary.json "$control/rank_0.log" "$prior/summary.json" > comparison.json
 fi
-if [[ "$continuation" == adaptive_newton ]]; then
+if [[ "$use_mond" == .false. ]]; then
     grep -Eq 'RAR_COMPOSITE_MODEL_V1[[:space:]]+F[[:space:]]+0' rank_0.log
     if grep -Eq 'RAR_COMPOSITE_MODEL_V1[[:space:]]+T' rank_0.log; then exit 1; fi
-    "$python" -B provenance/tools/qumond_g434_sources.py compare-gravity \
-        summary.json "${gravity_refs[@]}" > comparison.json
+    if [[ "$continuation" == adaptive_newton ]]; then
+        "$python" -B provenance/tools/qumond_g434_sources.py compare-gravity \
+            summary.json "${gravity_refs[@]}" > comparison.json
+    fi
 fi
 if [[ "$continuation" == adaptive_resume && -n "$paired_epoch" ]]; then
     "$python" -B provenance/tools/qumond_g434_sources.py compare-adaptive-epoch \
@@ -513,11 +533,17 @@ case "$phase" in
     resume) echo G434_QUMOND_CHECKPOINT_RESUME_VERIFIED > COMPLETE ;;
     compare) echo G434_QUMOND_COUPLED_FIRST_STEP_VERIFIED > COMPLETE ;;
     adaptive)
-        if [[ "$continuation" == adaptive_segment || "$continuation" == adaptive_resume ||
-              "$continuation" == adaptive_target ]]; then
+        if [[ "$write_restart_snapshot" == false ]]; then
+            echo G434_NEWTON_RESTART_PREFLIGHT_VERIFIED > COMPLETE
+        elif [[ "$continuation" == adaptive_segment || "$continuation" == adaptive_resume ||
+                "$continuation" == adaptive_target ]]; then
             sha256sum "output_$new_output"/{COMPLETE,"data_$new_output.h5"} > checkpoint.sha256
             sha256sum checkpoint.sha256 >> artifacts.sha256
-            echo G434_QUMOND_ADAPTIVE_CHECKPOINT_VERIFIED > COMPLETE
+            if [[ "$use_mond" == .false. ]]; then
+                echo G434_NEWTON_GRAVITY_CONTROL_VERIFIED > COMPLETE
+            else
+                echo G434_QUMOND_ADAPTIVE_CHECKPOINT_VERIFIED > COMPLETE
+            fi
         elif [[ "$continuation" == adaptive_probe ]]; then
             echo G434_QUMOND_ADAPTIVE_TIMESTEP_VERIFIED > COMPLETE
         elif [[ "$continuation" == adaptive_newton ]]; then
