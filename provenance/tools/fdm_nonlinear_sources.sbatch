@@ -25,7 +25,7 @@ trap 'touch FAILED' ERR
 cp "$0" job.sbatch
 echo "$rev" > revision.txt
 git -C "$repo" archive "$rev" tests/{check_fdm_clock,check_fdm_grafic_phase,check_grafic_zoom_reader}.py \
-    provenance/tools/{fdm_nonlinear_force,fdm_spatial_convergence,fdm_timestep_convergence,analyze_qumond_spherical_reference}.py | tar -xf -
+    provenance/tools/{fdm_nonlinear_force,fdm_spatial_convergence,fdm_timestep_convergence,fdm_phase_velocity_response,analyze_qumond_spherical_reference}.py | tar -xf -
 sha256sum "$source_run/artifacts.sha256" "$parent/signed_modes.json" job.sbatch revision.txt tests/*.py provenance/tools/*.py > inputs.sha256
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=$out/tests
 srun --ntasks=1 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -sB provenance/tools/fdm_nonlinear_force.py \
