@@ -1,0 +1,2 @@
+Group 480 L11 z49 DMO short evolution. IC L11 AMR cap L17 nstepmax=80 noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1000000000. No scheduled dumps or backups, expected 0 dump bytes. Terminal position tables 1218620520 bytes. free_bytes=189259998822400
+/gpfs/kjhan/RAR_QUMOND/runs/g480_reach_1761839/effective.nml
