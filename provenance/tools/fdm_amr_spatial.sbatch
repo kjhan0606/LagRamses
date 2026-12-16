@@ -14,6 +14,8 @@ umask 077
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=${1:?Pass the analysis revision}
+seed_job=${2:-}
+if [[ -n "$seed_job" ]]; then [[ "$seed_job" =~ ^[1-9][0-9]*$ ]]; fi
 reference=$base/runs/fdm_amr_interface_1765919
 temporal=$base/runs/fdm_amr_temporal_1765993
 modes=$base/runs/fdm_grafic_phase_1764758
@@ -50,14 +52,22 @@ export OMP_NUM_THREADS=1 OMP_DYNAMIC=FALSE OPENBLAS_NUM_THREADS=1
 export RAR_FDM_CLOCK=1 RAR_FDM_HJM_SUBCYCLE=1 PYTHONPATH=$root/tests
 py=(env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -sB)
 
-mkdir -p mesh32/{ic,ic_fine} mesh128/{ic,ic_fine} generated256/ic
-"${py[@]}" provenance/tools/fdm_spatial_convergence.py init "$modes" mesh32 32 --amplitude-scale 1000
-"${py[@]}" provenance/tools/fdm_spatial_convergence.py init "$modes" generated256 256 --amplitude-scale 1000
-cp "$existing"/positive_64/ic/ic_* mesh32/ic_fine/
-cp "$existing"/positive_128/ic/ic_* mesh128/ic/
-mv generated256/ic/ic_* mesh128/ic_fine/
-rmdir generated256/ic generated256
-"${py[@]}" - <<'PY'
+if [[ -n "$seed_job" ]]; then
+    seed=$base/runs/fdm_amr_spatial_$seed_job
+    (cd "$seed" && sha256sum --strict --status -c inputs.sha256)
+    for n in 32 128; do
+        mkdir "mesh$n"
+        ln -s "$seed/mesh$n"/{ic,ic_fine} "mesh$n/"
+    done
+else
+    mkdir -p mesh32/{ic,ic_fine} mesh128/{ic,ic_fine} generated256/ic
+    "${py[@]}" provenance/tools/fdm_spatial_convergence.py init "$modes" mesh32 32 --amplitude-scale 1000
+    "${py[@]}" provenance/tools/fdm_spatial_convergence.py init "$modes" generated256 256 --amplitude-scale 1000
+    cp "$existing"/positive_64/ic/ic_* mesh32/ic_fine/
+    cp "$existing"/positive_128/ic/ic_* mesh128/ic/
+    mv generated256/ic/ic_* mesh128/ic_fine/
+    rmdir generated256/ic generated256
+    "${py[@]}" - <<'PY'
 from pathlib import Path
 import struct
 for n in (32, 128):
@@ -80,6 +90,7 @@ for n in (32, 128):
             for z in range(size):
                 output.write(filled if active and 3*n//8 <= z < 5*n//8 else blank)
 PY
+fi
 
 printf '%s\n' 'Fixed patch at base dimensions 32, 64 and 128. The base-64 run is reused from Grammar 1765993.' \
     'The two new arms each write an initial and a final dump. noutput=2, aout=0.009899999778717757,0.0101.' \
@@ -97,6 +108,8 @@ for n in 32 128; do
         -e "s/^ levelmax=7$/ levelmax=$last/" \
         -e "s/^ fdm_first_wave_level=7$/ fdm_first_wave_level=$last/" \
         -e "s/^ ngridtot=120000$/ ngridtot=$grids/" \
+        -e "s|^ initfile(1)='../ic'$| initfile(1)='ic'|" \
+        -e "s|^ initfile(2)='../ic_fine'$| initfile(2)='ic_fine'|" \
         -e 's/^ noutput=1$/ noutput=2/' \
         -e 's/^ aout=0.0101$/ aout=0.009899999778717757,0.0101/' \
         -e 's/^ tout=1.0d100$/ tout=1.0d100,1.0d100/' mesh64/effective.nml > "$target"
@@ -106,7 +119,8 @@ for n in 32 128; do
         'cosmo=.true.' 'hydro=.true.' 'poisson=.true.' 'pic=.false.' 'sink=.false.' 'rt=.false.' \
         'cooling=.false.' 'metal=.false.' 't_star=0.0' 'eps_star=0.0' 'dust_mass_enabled=.false.' \
         'nsubcycle=2,1' 'use_fftw=.true.' 'abort_on_mg_nonconvergence=.true.' \
-        'fdm_use_hjm=.true.' 'fdm_cn_tol=1.0d-13' 'ic_refmap_fixed=.true.'; do
+        'fdm_use_hjm=.true.' 'fdm_cn_tol=1.0d-13' 'ic_refmap_fixed=.true.' \
+        "initfile(1)='ic'" "initfile(2)='ic_fine'"; do
         grep -Fxq " $value" "$target"
     done
     printf 'effective=%s/%s\n' "$root" "$target" >> output_policy.txt
@@ -118,6 +132,7 @@ cat output_policy.txt
 for n in 32 128; do
     (
         cd "mesh$n"
+        test -s ic/ic_deltab && test -s ic_fine/ic_deltab
         srun --mpi=pmi2 --ntasks=1 --cpus-per-task=1 --cpu-bind=cores "$binary" effective.nml > run.log 2>&1
         grep -Fq 'Run completed' run.log
         grep -Fq 'FFT direct solve DONE' run.log
