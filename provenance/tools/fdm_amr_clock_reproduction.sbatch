@@ -23,6 +23,7 @@ case "$clock_mode" in
 esac
 kinetic=1
 courant=0.5
+cn_tol=1.0d-10
 cases=(all_wave hjm_wave)
 if [[ "$clock_mode" == verify-fine ]]; then
     # At hbar_code=2.059e-7, the Nyquist caps are about 0.138 and
@@ -33,6 +34,7 @@ if [[ "$clock_mode" == verify-fine ]]; then
     cases=(all_wave)
 elif [[ "$clock_mode" == verify-flux || "$clock_mode" == verify-subcycle ]]; then
     cases=(hjm_wave)
+    if [[ "$clock_mode" == verify-subcycle ]]; then cn_tol=1.0d-13; fi
 fi
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/fdm_amr_clock_reproduction.sbatch")
 source_run=$base/runs/fdm_spatial_convergence_1765652
@@ -64,7 +66,7 @@ git -C "$repo" show "$rev:tests/check_fdm_clock.py" > check_fdm_clock.py
 git -C "$repo" show "$rev:tests/check_fdm_interface_flux.py" > check_fdm_interface_flux.py
 cat > output_policy.txt <<POLICY
 Effective inputs under $root for ${cases[*]}.
-Short fixed-patch L6 to L7 hydro and FDM clock reproduction, with $substeps child steps per coarse step. Clock mode: $clock_mode, fdm_kinetic=$kinetic, fdm_courant=$courant.
+Short fixed-patch L6 to L7 hydro and FDM clock reproduction, with $substeps child steps per coarse step. Clock mode: $clock_mode, fdm_kinetic=$kinetic, fdm_courant=$courant, fdm_cn_tol=$cn_tol.
 noutput=1, unreachable aout=1.1 and tout=1.0d100. Periodic snapshot and backup intervals 1000000000.
 No simulation dumps or backups. Source and diagnostic data budget 2 GiB. Free bytes at launch $free.
 POLICY
@@ -126,12 +128,12 @@ for name in "${cases[@]}"; do
         -e 's/^ levelmax=6$/ levelmax=7/' \
         -e 's/^ ngridtot=60000$/ ngridtot=120000\n nexpand=2*0/' \
         -e '/^&PHYSICS_PARAMS/i\&REFINE_PARAMS\n ic_refmap_fixed=.true.\n ivar_refine=0\n m_refine=2*0.0\n r_refine=2*0.25\n x_refine=2*0.5\n y_refine=2*0.4375\n z_refine=2*0.5\n exp_refine=2*16.0\n a_refine=2*1.0\n b_refine=2*1.0\n/' \
-        -e "s/^ fdm_use_hjm=.false.$/ fdm_use_hjm=$hjm\n fdm_first_wave_level=7\n fdm_kinetic=$kinetic\n fdm_courant=$courant\n fdm_refine_matched=.true./" \
+        -e "s/^ fdm_use_hjm=.false.$/ fdm_use_hjm=$hjm\n fdm_first_wave_level=7\n fdm_kinetic=$kinetic\n fdm_courant=$courant\n fdm_cn_tol=$cn_tol\n fdm_refine_matched=.true./" \
         "$source_run/positive_64/effective.nml" > "$name/effective.nml"
     for setting in 'cosmo=.true.' 'pic=.false.' 'hydro=.true.' 'poisson=.true.' 'sink=.false.' \
         'use_fdm=.true.' 'use_fftw=.true.' 'cooling=.false.' 'metal=.false.' 'rt=.false.' \
         'dust_mass_enabled=.false.' 'levelmin=6' 'levelmax=7' 'nstepmax=4' "nsubcycle=$substeps,1" \
-        "fdm_use_hjm=$hjm" 'fdm_first_wave_level=7' "fdm_kinetic=$kinetic" "fdm_courant=$courant" 'fdm_refine_matched=.true.' \
+        "fdm_use_hjm=$hjm" 'fdm_first_wave_level=7' "fdm_kinetic=$kinetic" "fdm_courant=$courant" "fdm_cn_tol=$cn_tol" 'fdm_refine_matched=.true.' \
         'ic_refmap_fixed=.true.' 'ivar_refine=0' 'r_refine=2*0.25' 'exp_refine=2*16.0' 'noutput=1' 'aout=1.1' 'tout=1.0d100' \
         'foutput=1000000000' 'fbackup=1000000000' "initfile(1)='../ic'" "initfile(2)='../ic_fine'"; do
         grep -Fxq " $setting" "$name/effective.nml"
