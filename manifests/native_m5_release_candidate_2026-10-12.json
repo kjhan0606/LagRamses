@@ -1215,6 +1215,28 @@
           },
           "limit": "The late thermal reference has not measured a momentum plateau. The standard 10 K CHIMES boundary rejects metal-enriched dark inputs at the observed temperatures. The existing dilute primordial extension is outside its declared domain for these receivers."
         },
+        "thermal_4pc_late_reference_rejection": {
+          "status": "REJECTED_BELOW_METAL_DUST_CHIMES_DOMAIN",
+          "grammar_job": 1763530,
+          "failed_coarse_step": 405,
+          "time_myr": 0.0986191,
+          "dt_myr": 0.0004305,
+          "gas_temperature_reported_min_max_K": [
+            5.50381,
+            5.50547
+          ],
+          "first_rejected_nH_cm3": 1.46875,
+          "first_rejected_dust_temperature_K": 2.93116,
+          "scope": "Direct thermal injection on the 4 pc uniform grid, 128 pc periodic box, with dark CHIMES and live dust. The nonprimordial cells entered below the existing 10 K receiver domain. No scheduled 100 or 180 kyr checkpoint was written. This run cannot determine the terminal momentum.",
+          "effective_namelist": {
+            "path": "/gpfs/kjhan/LRD_JWST/.ccsn-thermal-plateau-nx7qf59u/thermal-4pc.nml",
+            "sha256": "cd33004cff08ec34d7ea493b7d47cd3551775ed9d2ac85f0b0332917c07746d2"
+          },
+          "failure_log": {
+            "path": "/gpfs/kjhan/LRD_JWST/.ccsn-thermal-plateau-nx7qf59u/thermal-4pc.log",
+            "sha256": "39e8e132119164e16b95a6126e8a8409a893b80f1633f128d172669130986cbb"
+          }
+        },
         "mechanical_single_explosion": {
           "status": "measured_matched_age_disagreement",
           "scope": "Uniform periodic gas at nH=1 cm^-3, solar metallicity and a single 1e51 erg explosion. The private fixture calls the same shell source and AMR publication kernels at time zero, without a stellar population or other source channels.",
@@ -2310,6 +2332,59 @@
     "result": {
       "path": "/gpfs/kjhan/chimes-cvode-gpu-20261001/.m5-effective-dust-chimes-clean-layout-1764019/result.txt",
       "sha256": "28b8e3d932fabce62cd7bda9c15efc4bdff7909d8e21c5031a0d18116be08a09"
+    }
+  },
+  "a40_agn_off_forced_cuda_followup": {
+    "syntax_job": 497694,
+    "source_commit": "05364ac2a3d556bf8219ef4ac1664a7bf9dd6674",
+    "scope": "Four-step, 64-leaf AGN-off PARSEC high-mass reference with forced CUDA M5, OpenMP dust and CPU CHIMES. MPI2/OpenMP4, one A40, no snapshots. Compiled independently from the CPU reference, using verified matched inputs.",
+    "status": "M5_FORCED_CUDA_AGN_OFF_PARITY_PASS",
+    "relative_photon_residual": 7.440049003209054e-16,
+    "relative_radiation_energy_residual": 2.891534252110979e-16,
+    "max_relative_source_difference": 0.0,
+    "max_relative_cpu_cuda_differences": {
+      "absorption": 2.63952301119311e-11,
+      "gas_heat": 5.7812288434604395e-12,
+      "dust_heat": 9.452599382776468e-12,
+      "photon_inventory": 1.7958948538601853e-12,
+      "peak_xHII": 9.520823989266918e-14,
+      "gas_energy": 0.0,
+      "dust_energy": 0.0,
+      "infrared_energy": 2.2366493945490627e-14
+    },
+    "rank1_dispatch": [
+      [
+        0,
+        4352,
+        0,
+        0
+      ],
+      [
+        0,
+        17152,
+        0,
+        215040
+      ],
+      [
+        0,
+        20032,
+        0,
+        263424
+      ],
+      [
+        0,
+        20032,
+        0,
+        263424
+      ]
+    ],
+    "binary_inventory": {
+      "path": "/gpfs/kjhan/LRD_JWST/.m5-agn-off-cuda-current-0nyjbhx1/build.sha256",
+      "sha256": "055829a9d21bbd109eab53dcebb008a279eace51d4f58ba657334344425d2ea9"
+    },
+    "result": {
+      "path": "/gpfs/kjhan/LRD_JWST/.m5-agn-off-cuda-current-0nyjbhx1/result.json",
+      "sha256": "6c17b6e7fee3f112a3f6eb38e1b26a95d6fe4d37d7289fb42220469a2e450c6f"
     }
   },
   "chimes_source_free_cvode_tolerance_comparison": {
