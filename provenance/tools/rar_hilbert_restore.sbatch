@@ -94,7 +94,7 @@ import shlex
 import subprocess
 import sys
 from pathlib import Path
-donor, verified = map(Path, sys.argv[1:])
+donor, verified = map(Path, sys.argv[1:3])
 bin_dir = donor / "source/bin"
 commands = [line for path in (donor / "make.log", verified / "build.log")
             for line in path.read_text().splitlines() if line.startswith("mpiifx ")]
