@@ -118,7 +118,7 @@ def selftest():
             np.testing.assert_allclose(field[0,:,::90],expected,rtol=1e-10,atol=1e-12)
 
 
-def run(images,gas,light,dx):
+def run(images,gas,light,dx,*,target=None,collect=None):
     hi = ROOT/'things_hi_1764139'
     meta = ROOT/'things_meta_1764128'
     cat = {a['object']:a for a in read_csv(meta/'geometry.csv')}
@@ -129,6 +129,8 @@ def run(images,gas,light,dx):
     results,counts,sources = [],[],[]
     for obj in read_csv(light/'summary.csv'):
         name,label = obj['name'],obj['stellar']
+        if target is not None and name!=target:
+            continue
         eligible = [a for a in pairs if a['name']==name and a['lit']=='1' and float(a['joint'])>=.5]
         assert len(eligible)==int(obj['n50'])
         if not eligible:
@@ -184,6 +186,9 @@ def run(images,gas,light,dx):
             sources.append(dict(name=name,iso=iso,t=t,gas=gm.sum(),unit_stars=sm.sum(),outer=outer,
                                 coverage=valid.mean(),missing=len(profile)-len(known),nonpositive=(signed<=0).sum()))
             sky = np.rad2deg(pa+np.arctan2(q*np.sin(phi),np.cos(phi)))
+            if collect is not None:
+                collect(iso,t,center,kpc,rotate,sky,[(gx,gy,gm),(x,y,sm)])
+                continue
             for eps in (8.,16.):
                 fields = forces([(gx,gy,gm/kpc**2),(x,y,sm/kpc**2)],dx,eps)
                 for p in eligible:
@@ -198,16 +203,21 @@ def run(images,gas,light,dx):
                         case[tag] = int(interval is not None)
                         case[tag+'_lo'],case[tag+'_hi'] = interval if interval else ('','')
                     results.append(case)
+        if collect is not None:
+            continue
         subset = [v for v in results if v['name']==name]
         assert len(subset)==len(eligible)*16
         counts.append(dict(name=name,pairs=len(eligible),trials=len(subset),raw=sum(v['raw'] for v in subset),
                            central=sum(v['central'] for v in subset),
                            both=sum(v['raw'] and v['central'] and max(v['raw_lo'],v['central_lo'])<=min(v['raw_hi'],v['central_hi']) for v in subset)))
     write_csv(Path('sources.csv'),sources)
+    if collect is not None:
+        return
     write_csv(Path('details.csv'),results)
     write_csv(Path('summary.csv'),counts)
 
 
-assert __debug__
-selftest()
-run(*map(Path,sys.argv[1:4]),float(sys.argv[4]))
+if __name__=='__main__':
+    assert __debug__
+    selftest()
+    run(*map(Path,sys.argv[1:4]),float(sys.argv[4]))
