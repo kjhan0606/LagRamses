@@ -1,0 +1,13 @@
+# Stellar aperture accelerations without fitting an offset
+
+Grammar 1762281 at 4f97ff14 retains [all selected radii](../hgdiff_1762273/README.md) and the [mass maps and their limitations](../hgmatch_1762246/README.md). This research made use of data from WSRT HALOGAS-DR1. No kinematics used.
+
+For each galaxy the [calculation](../../tools/hgcore.py) fixes the ray origin at the catalogue position, with no shift of the density profile. It measures the instantaneous gravitational acceleration of stars currently inside a disc-plane aperture by weighting the total Newtonian field with the 3.6 micron light at the deposited 1 arcsec sites. Constant stellar M/L cancels in the normalized tracer weights. The result is affine in the M/L of the gravitating stars. Each aperture is a proxy for a group of stars at one time. It does not track a moving photometric peak or include flux through an aperture boundary. No halo, molecular gas, or QUMOND force enters this baryonic selection calculation.
+
+Use circular radii 8, 16 and 32 arcsec, the acceleration at the origin (point) and zero acceleration for the isolated system as a whole (isolated). Subtract each vector from the force at every ray before projecting inwards. A linear FFT convolution calculates the core field with no periodic images. Three direct vector sums per map and softening check indexing and sign. A synthetic self-force test checks internal cancellation. All 64 point-reference field pairs must reproduce the earlier direct sums.
+
+Each [case](cases.csv) uses one common stellar M/L in [0.5,0.7] for all 77 or 66 opposing pairs at tolerance 0.05 dex. The ax and ay columns give the adopted vector at M/L 0.6 in units of 10⁻¹⁰ m/s². The d5, d6 and d7 columns give the worst absolute log difference at M/L 0.5, 0.6 and 0.7. Each [summary](summary.csv) row combines 16 correlated geometries and coordinate conventions. Nonempty lo and hi give the intersection of all feasible intervals. The force archive keeps the original axis order with a reference suffix on each key. Use the first six r values for NGC 2541 and all seven for NGC 4414.
+
+NGC 4414 passes 0/32 point, 0/32 at 8 arcsec, 0/32 at 16 arcsec, 28/32 at 32 arcsec and 32/32 in the isolated frame. At aperture 32 arcsec, all four failures have 8 arcsec softening. The isolated cases all pass across the entire stellar normalization range. NGC 2541 passes none. The joint point results cover more rings than the previous individual triples and should not be compared as identical observables. A good frame cannot be chosen by the pass count. Test the marginal 32 arcsec cases at finer deposition before interpretation.
+
+Verify with `sha256sum -c artifacts.sha256`.
