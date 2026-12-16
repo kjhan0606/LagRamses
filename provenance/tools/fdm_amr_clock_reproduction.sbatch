@@ -33,11 +33,12 @@ git -C "$repo" show "$rev:tests/check_fdm_clock.py" > check_fdm_clock.py
 cat > output_policy.txt <<POLICY
 Effective inputs: $root/all_wave/effective.nml and $root/hjm_wave/effective.nml.
 Short fixed-patch L6 to L7 hydro and FDM clock reproduction, with $substeps child steps per coarse step.
-noutput=0, unused aout=1.1 and tout=1.0d100. Periodic snapshot and backup intervals 1000000000.
+noutput=1, unreachable aout=1.1 and tout=1.0d100. Periodic snapshot and backup intervals 1000000000.
 No simulation dumps or backups. Source and diagnostic data budget 2 GiB. Free bytes at launch $free.
 POLICY
-mkdir ic
+mkdir ic ic_fine
 cp "$source_run"/positive_64/ic/ic_* ic/
+cp "$source_run"/positive_128/ic/ic_* ic_fine/
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
 module load intel/compiler/2025.3.0 intel/mpi/2021.17
@@ -65,6 +66,19 @@ with (ic / "ic_refmap").open("xb") as stream:
     stream.write(header)
     for z in range(64):
         stream.write(length + (bytes(slab) if 24 <= z < 40 else empty) + length)
+
+# The fine directory declares the additional initial level and terminates
+# the registered mask. Both IC grids use the same physical modes.
+fine = Path("ic_fine")
+with (fine / "ic_deltab").open("rb") as stream:
+    header = stream.read(56)
+assert len(header) == 56 and struct.unpack_from("<4i", header) == (48, 128, 128, 128)
+length = struct.pack("<i", 128**2 * 4)
+plane = length + bytes(128**2 * 4) + length
+with (fine / "ic_refmap").open("xb") as stream:
+    stream.write(header)
+    for z in range(128):
+        stream.write(plane)
 PY
 for name in all_wave hjm_wave; do
     mkdir "$name"
@@ -72,9 +86,9 @@ for name in all_wave hjm_wave; do
     if [[ "$name" == hjm_wave ]]; then hjm=.true.; fi
     sed -e 's/^ nstepmax=256$/ nstepmax=4/' \
         -e "s/^ nsubcycle=1$/ nsubcycle=$substeps,1/" \
-        -e 's/^ noutput=2$/ noutput=0/' \
+        -e 's/^ noutput=2$/ noutput=1/' \
         -e 's/^ aout=.*$/ aout=1.1/' -e 's/^ tout=.*$/ tout=1.0d100/' \
-        -e "s|^ initfile(1)='ic'$| initfile(1)='../ic'|" \
+        -e "s|^ initfile(1)='ic'$| initfile(1)='../ic'\n initfile(2)='../ic_fine'|" \
         -e 's/^ levelmax=6$/ levelmax=7/' \
         -e 's/^ ngridtot=60000$/ ngridtot=120000\n nexpand=2*0/' \
         -e '/^&PHYSICS_PARAMS/i\&REFINE_PARAMS\n ic_refmap_fixed=.true.\n ivar_refine=0\n/' \
@@ -84,12 +98,12 @@ for name in all_wave hjm_wave; do
         'use_fdm=.true.' 'use_fftw=.true.' 'cooling=.false.' 'metal=.false.' 'rt=.false.' \
         'dust_mass_enabled=.false.' 'levelmin=6' 'levelmax=7' 'nstepmax=4' "nsubcycle=$substeps,1" \
         "fdm_use_hjm=$hjm" 'fdm_first_wave_level=7' 'fdm_kinetic=1' 'fdm_refine_matched=.true.' \
-        'ic_refmap_fixed=.true.' 'ivar_refine=0' 'noutput=0' 'aout=1.1' 'tout=1.0d100' \
-        'foutput=1000000000' 'fbackup=1000000000' "initfile(1)='../ic'"; do
+        'ic_refmap_fixed=.true.' 'ivar_refine=0' 'noutput=1' 'aout=1.1' 'tout=1.0d100' \
+        'foutput=1000000000' 'fbackup=1000000000' "initfile(1)='../ic'" "initfile(2)='../ic_fine'"; do
         grep -Fxq " $setting" "$name/effective.nml"
     done
 done
-sha256sum job.sbatch revision.txt check_fdm_clock.py output_policy.txt ic/ic_* \
+sha256sum job.sbatch revision.txt check_fdm_clock.py output_policy.txt ic/ic_* ic_fine/ic_* \
     all_wave/effective.nml hjm_wave/effective.nml "$build/executable.sha256" > inputs.sha256
 for name in all_wave hjm_wave; do
     (
