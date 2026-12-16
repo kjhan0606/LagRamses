@@ -1018,6 +1018,39 @@
             "sha256": "de15c42782f238ddac5c3714e36ed8e9daaea0ee8707446e75a4c6a41881e192"
           }
         },
+        "opt_in_m5_hilbert_restart": {
+          "status": "completed_with_restart_trajectory_discrepancy",
+          "job": 1763665,
+          "accounting": {
+            "state": "COMPLETED",
+            "exit_code": "0:0",
+            "elapsed": "00:24:28",
+            "mpi": 2,
+            "omp_per_rank": 4
+          },
+          "scope": "AGN-off, stellar M5 plus live dust and CHIMES with opt-in CCSN shell. Exact restart clock and coordinate-sorted mixed-AMR leaf comparison after variable-domain Hilbert restore.",
+          "steps": [
+            2,
+            3
+          ],
+          "stars_compared": 360,
+          "primary_m5_field_global_relative_difference_by_level": {
+            "level_2": 0.03690094408606572,
+            "level_3": 0.00445951990167245
+          },
+          "live_ir_field_global_relative_difference_by_level": {
+            "level_2": 0.024162977363640332,
+            "level_3": 0.0042735822242354025
+          },
+          "maximum_relative_gas_plus_star_mass_residual": 2.220446049250313e-16,
+          "maximum_relative_total_hydro_energy_field_difference": 0.0018307019244766815,
+          "result": {
+            "path": "/gpfs/kjhan/LRD_JWST/.ccsn-m5-restart-giyg5ddo/comparison.json",
+            "sha256": "c58018fb4d21d27d0b6742fb94462a31597c80b2b66fee8cca7ff16c9737d216"
+          },
+          "input_source_commit": "208a71bd35c172db9942dc27b5ca3df41455ee47",
+          "limit": "Ledger closure and successful restore are verified. Stored radiation fields differ, so this calculation does not qualify Hilbert continuation equivalence."
+        },
         "thermal_only_reference": {
           "grammar_job_array": 1763202,
           "cell_width_pc_fine_coarse": [
