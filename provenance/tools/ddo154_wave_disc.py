@@ -13,9 +13,9 @@ from ddo154_wave_equilibrium import HBAR_OVER_M, MYR_TO_INTERNAL, disk_mass, ext
 from ngc2403_fr02_periodic_boxes import KPC_CM, disc_source, poisson, ring_speeds
 from rar_ring_projection import G, KPC
 
-GRIDS = ((20., 128), (20., 256), (25., 320))
+GRIDS = ((20., 128, .5), (20., 256, .5), (25., 320, .5),
+         (20., 384, .5), (20., 256, .25))
 TIMES_MYR = (0, 20, 40, 80)
-DT_MYR = .5
 ANCHOR = "sparc_m_l_0p5"
 HEIGHT = .2
 
@@ -65,17 +65,17 @@ def baryon_potentials(n, ds, r, stars, gas, contract, workers):
     return dict(flattened=phi_disc,spherical=phi_sphere), masses
 
 
-def evolve(psi, ds, r, coordinates, source, ring_r, join, mass, workers):
+def evolve(psi, ds, r, coordinates, source, ring_r, join, mass, workers, dt_myr):
     shape = psi.shape
     mode = np.arange(shape[0])
     axis = 4*np.sin(np.pi*mode/(2*shape[0]))**2/ds**2
     laplacian = axis[:,None,None]+axis[None,:,None]+axis[None,None,:]
-    kernel = np.exp(-.5j*HBAR_OVER_M*DT_MYR*MYR_TO_INTERNAL*laplacian)
-    kick = -.5j*DT_MYR*MYR_TO_INTERNAL/HBAR_OVER_M
+    kernel = np.exp(-.5j*HBAR_OVER_M*dt_myr*MYR_TO_INTERNAL*laplacian)
+    kick = -.5j*dt_myr*MYR_TO_INTERNAL/HBAR_OVER_M
     dv = 8*ds**3
     wave = psi.astype(complex)
-    step_count = round(TIMES_MYR[-1]/DT_MYR)
-    sampled = {round(t/DT_MYR):t for t in TIMES_MYR}
+    step_count = round(TIMES_MYR[-1]/dt_myr)
+    sampled = {round(t/dt_myr):t for t in TIMES_MYR}
     core = r<=1
     inside = r<=join
     in_plane_weights = np.broadcast_to(coordinates[:,None,None]**2,shape)[core]
@@ -113,7 +113,7 @@ def evolve(psi, ds, r, coordinates, source, ring_r, join, mass, workers):
 
 
 def run(index,workers):
-    box,n_full=GRIDS[index]
+    box,n_full,dt_myr=GRIDS[index]
     ds=box/n_full
     n=n_full//2
     r, coordinate=reflected_radius(n,ds)
@@ -146,7 +146,7 @@ def run(index,workers):
     psi *= renormalization
     summaries, velocities = {}, {}
     for name,phi in baryons.items():
-        series,speed,error=evolve(psi,ds,r,coordinate,phi+envelope,ring_r,join,mass,workers)
+        series,speed,error=evolve(psi,ds,r,coordinate,phi+envelope,ring_r,join,mass,workers,dt_myr)
         summaries[name]=dict(maximum_mass_fraction_error=error,series=series)
         velocities[name]=speed
         print(f"Finished {name} L={box:g} N={n_full}",flush=True)
@@ -161,7 +161,7 @@ def run(index,workers):
         writer.writeheader()
         writer.writerows(rows)
     with Path("comparison_3d.json").open("x") as stream:
-        json.dump(dict(box_kpc=box,full_mesh=n_full,cell_kpc=ds,time_step_myr=DT_MYR,
+        json.dump(dict(box_kpc=box,full_mesh=n_full,cell_kpc=ds,time_step_myr=dt_myr,
                        seed_mass_msun=mass,seed_renormalization=renormalization,join_kpc=join,baryon_masses_msun=masses,
                        models=summaries),stream,indent=2,allow_nan=False)
         stream.write("\n")
