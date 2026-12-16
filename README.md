@@ -366,6 +366,13 @@ Apply [the lower-root patch](simulation/snrt/data/chimes_low_temperature_root.pa
 after `chimes_native_receiver.patch` and rebuild the CHIMES library before
 enabling this extension. The bidirectional model has a distinct CHIMES
 restart identity and must be enabled consistently across restarts.
+
+The 128-cubed CAMB continuation from the step-89 checkpoint reached coarse
+step 138 (a=0.03989) before CHIMES rejected a receiver at 0.997676 K.
+The low-order hydro correction no longer triggered the stop. The CHIMES
+1 K lower admission limit remains in force. The continuation has not
+qualified cosmological stellar first light or dust heating. The step-89
+checkpoint remains the latest verified restart point for this run.
 Option `SNRT_CHIMES_PRIMORDIAL_IGM=2` adds experimental local He II
 recombination and reionization of H by helium recombination photons. It
 uses the physical local-absorption limit in cells with hydrogen optical
