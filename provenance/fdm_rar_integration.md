@@ -1081,8 +1081,17 @@ Run 1765969 exchanged parent credits across MPI ranks on 1536
 faces in each of 16 fine half-drifts. Run 1765970 used unequal
 child intervals on all four accepted parent steps. Both kept
 identical gas and FDM clocks and closed the parent mass balance
-within 1.16e-9 of the unsigned face transfers. Force convergence
-and the combined MPI and unequal-step case remain open.
+within 1.16e-9 of the unsigned face transfers.
+
+[Grammar 1765986](results/fdm_subcycle_joint_1765986/) combined
+the two tests in the same execution on two MPI ranks. All four
+parent steps used unequal children. The 16 wave half-drifts each
+transferred mass across 1536 remote faces. The largest parent-step
+closure residual was 9.48e-12 of the unsigned face exchange.
+The run wrote no snapshots or backups. Its effective namelist is
+`/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_clock_1765986/hjm_wave/effective.nml`.
+The runner measured 188133928861696 free bytes before execution.
+The force comparison still needs time and spatial convergence.
 
 ### Matched baryonic accelerations for FDM and QUMOND
 
