@@ -1,0 +1,68 @@
+{
+  "job": 1766837,
+  "build_job": 1766835,
+  "build_revision": "9948f831d7b808f5e1bf9468a0c31c6f6f0a3578",
+  "smoke_revision": "smoke_revision=db7e14cc926352dfad5da1fddb762e78a37a3420\nbuild_revision=9948f831d7b808f5e1bf9468a0c31c6f6f0a3578",
+  "comparisons": {
+    "1": {
+      "labels_match": true,
+      "max_absolute_value_difference": 0.0,
+      "warning": "Columns have different physical units; absolute value is a smoke comparison only. Parseable records can be incomplete due to MPI interleaving."
+    },
+    "8": {
+      "labels_match": true,
+      "max_absolute_value_difference": 7.411538288475128e-22,
+      "warning": "Columns have different physical units; absolute value is a smoke comparison only. Parseable records can be incomplete due to MPI interleaving."
+    }
+  },
+  "runs": {
+    "r1_old": {
+      "exit_status": 0,
+      "inventory_markers": 8,
+      "parseable_inventories": 8,
+      "dm_particle_counts": [
+        960.0
+      ],
+      "mode_lines": [
+        "RAR_SINK_TREE_APPEND_MODE_V1 requested=           0  eligible=           1"
+      ],
+      "sink_census_records": 20
+    },
+    "r1_new": {
+      "exit_status": 0,
+      "inventory_markers": 8,
+      "parseable_inventories": 8,
+      "dm_particle_counts": [
+        960.0
+      ],
+      "mode_lines": [
+        "RAR_SINK_TREE_APPEND_MODE_V1 requested=           1  eligible=           1"
+      ],
+      "sink_census_records": 20
+    },
+    "r8_old": {
+      "exit_status": 0,
+      "inventory_markers": 8,
+      "parseable_inventories": 7,
+      "dm_particle_counts": [
+        960.0
+      ],
+      "mode_lines": [
+        "RAR_SINK_TREE_APPEND_MODE_V1 requested=           0  eligible=           1"
+      ],
+      "sink_census_records": 1280
+    },
+    "r8_new": {
+      "exit_status": 0,
+      "inventory_markers": 8,
+      "parseable_inventories": 7,
+      "dm_particle_counts": [
+        960.0
+      ],
+      "mode_lines": [
+        "RAR_SINK_TREE_APPEND_MODE_V1 requested=           1  eligible=           1"
+      ],
+      "sink_census_records": 1280
+    }
+  }
+}
