@@ -36,7 +36,11 @@ cp "$binary/tests/"{check_qumond_cosmo_step.py,check_grafic_zoom_reader.py} .
 sha256sum "$seed/artifacts.sha256" "$benchmark/inputs.sha256" "$benchmark/artifacts.sha256" > parents.sha256
 for lev in {8..12}; do
     printf -v dirname 'level_%03d' "$lev"
-    ln -s "$seed/zoom/ics/$dirname" "ic$lev"
+    mkdir "ic$lev"
+    for field in ic_deltab ic_velbx ic_velby ic_velbz ic_refmap; do
+        test -f "$seed/zoom/ics/$dirname/$field"
+        ln -s "$seed/zoom/ics/$dirname/$field" "ic$lev/$field"
+    done
 done
 cat > effective.nml <<'NML'
 &RUN_PARAMS

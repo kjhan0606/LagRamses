@@ -76,7 +76,7 @@ template = shlex.split(next(line for line in commands
 flags = template[:template.index("-c")]
 flags[flags.index("-I../patch/lagRamses")] = "-Ipatch/lagRamses"
 flags += [f"-I{bin_dir}"]
-units = ("bimond_rational", "qumond_composite", "qumond_composite_clouds", "qumond_native_partition",
+units = ("qumond_composite", "qumond_composite_clouds", "qumond_native_partition",
          "poisson_commons", "qumond_composite_particles", "qumond_composite_runtime",
          "amr_step.jaehyun", "star_formation.kjhan")
 sources = {"mpi_mod.o": "amr/mpi_mod.f90"}

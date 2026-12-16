@@ -167,6 +167,17 @@ def zoom(root, lcdm):
     location = root/"zoom"
     reference = lcdm/"ics"
     target = location/"ics"
+    config = ConfigParser(interpolation=None)
+    with (location/"g434/music.conf").open() as stream:
+        config.read_file(stream)
+    scale = np.float32(config["output"].getfloat("ramses_pvar_val", fallback=1.))
+    pvar = None
+    if scale > 0.:
+        slot = config["output"].getint("ramses_pvar_idx", fallback=1)
+        pvar = f"ic_pvar_{slot:05d}"
+    expected_files = {*FIELDS,"ic_refmap"}
+    if pvar is not None:
+        expected_files.add(pvar)
     def shift(path):
         return re.findall(r"Domain will be shifted by \([^)]+\)",path.read_text())
     if len(shift(location/"music.log")) != 1 or shift(location/"music.log") != shift(lcdm/"music.log"):
@@ -175,7 +186,7 @@ def zoom(root, lcdm):
     for lev in range(LEVELMIN,LEVELMAX+1):
         relative = f"level_{lev:03d}"
         folder = target/relative
-        if set(p.name for p in folder.iterdir()) != {*FIELDS,"ic_refmap"}:
+        if set(p.name for p in folder.iterdir()) != expected_files:
             raise ValueError(f"unexpected zoom field list at level {lev}")
         with ExitStack() as stack:
             old, registered, dims = open_field(stack, reference/relative/"ic_refmap")
@@ -183,6 +194,11 @@ def zoom(root, lcdm):
             check_header(folder/"ic_refmap", header, lev)
             if registered[:32] != header[:32] or shape != dims:
                 raise ValueError(f"geometry changed at level {lev}")
+            passive = None
+            if pvar is not None:
+                passive, passive_header, _ = open_field(stack, folder/pvar)
+                if passive_header != header:
+                    raise ValueError(f"passive scalar header changed at level {lev}")
             fields = []
             for name in FIELDS:
                 data, test_header, _ = open_field(stack, folder/name)
@@ -197,6 +213,9 @@ def zoom(root, lcdm):
                 region = read_plane(mask,nx*ny,folder/"ic_refmap")
                 if not np.array_equal(region,read_plane(old,nx*ny,reference/relative/"ic_refmap")):
                     raise ValueError(f"refinement mask changed at level {lev}")
+                if passive is not None and not np.array_equal(
+                        read_plane(passive,nx*ny,folder/pvar),region*scale):
+                    raise ValueError(f"passive scalar differs from the refinement mask at level {lev}")
                 marked += int(np.count_nonzero(region))
                 for i, (data, name) in enumerate(zip(fields,FIELDS,strict=True)):
                     plane = read_plane(data,nx*ny,folder/name)
@@ -207,7 +226,10 @@ def zoom(root, lcdm):
             report[relative] = dict(shape=dims, marked_cells=marked,
                                     minimum=dict(zip(FIELDS,low.tolist())),
                                     maximum=dict(zip(FIELDS,high.tolist())))
-    print(json.dumps(dict(domain_shift=shift(location/"music.log")[0],levels=report),indent=2,allow_nan=False))
+    print(json.dumps(dict(domain_shift=shift(location/"music.log")[0],levels=report,
+                          generated_passive_scalar=pvar,
+                          passive_scalar_mask_factor=float(scale) if pvar is not None else None),
+                     indent=2,allow_nan=False))
 
 
 if __name__ == "__main__":
