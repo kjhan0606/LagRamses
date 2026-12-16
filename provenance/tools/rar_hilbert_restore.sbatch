@@ -39,10 +39,6 @@ ic_source=$fixture
 if [[ "$model" == stellar || "$model" == adaptive ]]; then
     last_step=9
     interval=4
-    if [[ "$model" == adaptive ]]; then
-        last_step=7
-        interval=3
-    fi
     ic_source=$verified
     sed -e '/ nremap=0/a\ ordering="hilbert"' -e "s/^ nstepmax=8$/ nstepmax=$last_step/" \
         -e "s/^ foutput=1000000000$/ foutput=$interval/" "$verified/ranks_4/run/effective.nml" > continuous/effective.nml
