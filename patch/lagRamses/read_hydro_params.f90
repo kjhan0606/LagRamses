@@ -28,7 +28,7 @@ subroutine read_hydro_params(nml_ok)
        configured_imf_mass_max, configured_binary_fraction, stellar_fate_policy, &
        stellar_fate_map_sha256, stellar_fate_approval_id, production_fate_policy_supported, &
        high_mass_model, high_mass_max_remnant_adjust_fraction, user_source_model_requested, high_mass_history_file, &
-       configured_radioactive_model, configured_radioactive_path
+       configured_radioactive_model, configured_radioactive_path, ccsn_remnant_feedback
 #endif
   implicit none
 #ifndef WITHOUTMPI
@@ -383,6 +383,11 @@ subroutine read_hydro_params(nml_ok)
         endif
      end if
   end if
+  if(ccsn_remnant_feedback.and.(.not.hydro.or..not.metal.or..not.pic.or.ndim/=3.or. &
+       nboundary/=0.or.delayed_cooling.or..not.user_source_model_requested()))then
+     if(myid==1)write(*,*)'ERROR: CCSN shell feedback needs periodic 3D metal hydro and a selected CCSN source without delayed cooling'
+     call clean_stop
+  endif
 #endif
 #ifdef grackle
   rewind(1)

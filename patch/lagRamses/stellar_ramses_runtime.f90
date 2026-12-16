@@ -148,13 +148,10 @@ contains
        return
     end if
 
-    if(ccsn_remnant_feedback)then
-       if(yield_table%high_mass_version/=5.or..not.enable_snii.or.delayed_cooling.or. &
-            nx/=1.or.ny/=1.or.nz/=1.or.nboundary/=0)then
-          ierr=172; initialization_ierr=ierr
-          if(myid==1)write(*,*)'CCSN shell feedback needs a mixed-v5 CCSN source and periodic 3D mesh without delayed cooling'
-          return
-       endif
+    if(ccsn_remnant_feedback.and.(nx/=1.or.ny/=1.or.nz/=1))then
+       ierr=172; initialization_ierr=ierr
+       if(myid==1)write(*,*)'ERROR: CCSN shell feedback needs one periodic coarse cell before AMR subdivision'
+       return
     endif
     call clear_field_map(runtime_field_map)
     runtime_field_map%density_index = 1
@@ -268,6 +265,11 @@ contains
           if(myid==1)write(*,*) 'High-mass history rejected: ',table_ierr
           return
        endif
+    endif
+    if(ccsn_remnant_feedback.and.yield_table%high_mass_version/=5)then
+       ierr=172; initialization_ierr=ierr
+       if(myid==1)write(*,*)'ERROR: CCSN shell feedback requires a mixed-v5 CCSN history'
+       return
     endif
 #if defined(SNRT) && defined(DUST_LIVE)
     if(dust_composition_enabled())then
