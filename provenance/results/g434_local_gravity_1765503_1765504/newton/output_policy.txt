@@ -1,0 +1,7 @@
+Group 434 QUMOND adaptive with 16 CPU ranks. Effective namelist /gpfs/kjhan/RAR_QUMOND/runs/qumond_g434_sources_1765503/effective.nml. noutput=1, aout=1.1, tout=1e100 and fbackup=1e9. nstepmax=24, foutput=24. No backups. File budget 25769803776 bytes, available bytes 188930141978624.
+Requested steps 24, synchronized timestep cap 0.085.
+Newtonian baryon-only gravity control of QUMOND job 1764143.
+Distributed MPI FFT from build 1764118. Matched replicated reference job 1763967.
+Initial L8 through L12 level tracer plus gas mass cuts. L13 allowed.
+Write one HDF5 checkpoint after 24 steps. Reference size 15.43 GB. Expected <=24 GiB.
+Newtonian matched endpoint aexp=0.01046884562391525 only.
