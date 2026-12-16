@@ -61,11 +61,27 @@ def endpoints(src,n):
                total/unit_energy/main-1,t2,fix/total]
 
 
+def interval_work(src,width):
+    with (src/'pressure.csv').open() as f:
+        rows = list(csv.DictReader(f))
+    for k in range(4):
+        group = [r for r in rows if int(r['step'])//width==k]
+        assert sum(int(r['level'])==8 for r in group)==width
+        yield math.fsum(float(r['added_erg'])+float(r['removed_erg']) for r in group)
+
+
+def change(b,h,q):
+    # Signed successive differences expose nonmonotonic trends.
+    d1,d2 = h-b,q-h
+    return [b,h,q,d1,d2,abs(d2/d1) if d1 else None]
+
+
 def main():
+    assert change(4,2,3)==[4,2,3,-2,1,.5] and change(1,1,2)[-1] is None
     data = list(endpoints(ref,12))
     columns = 'step aexp redshift levels raw_erg pressure_erg thermal_erg internal_erg internal_code printed_eint relative_to_printed T_over_mu_K pressure_over_internal'
     table('base.csv',columns,data)
-    if len(sys.argv)==2:
+    if len(sys.argv)>=2:
         other = list(endpoints(Path(sys.argv[1]),8))
         table('half.csv',columns,other)
         paired = []
@@ -73,6 +89,18 @@ def main():
             assert abs(b[1]/h[1]-1)<2e-5
             paired.append([b[0],b[1],h[1],b[11],h[11],h[11]/b[11]-1,b[12],h[12]])
         table('pairs.csv','interval a_base a_half T2_base T2_half relative_T2 final_pressure_fraction_base final_pressure_fraction_half',paired)
+    if len(sys.argv)==3:
+        fine = list(endpoints(Path(sys.argv[2]),16))
+        table('quarter.csv',columns,fine)
+        work = [list(interval_work(path,width)) for path,width in
+                zip((ref,Path(sys.argv[1]),Path(sys.argv[2])),(1,2,4),strict=True)]
+        series = []
+        for i,(b,h,q) in enumerate(zip(data[:4],other[1::2],fine[3::4],strict=True)):
+            assert abs(q[1]/b[1]-1)<2e-5 and abs(h[1]/q[1]-1)<2e-5
+            for name,values in [('T_over_mu_K',(b[11],h[11],q[11])),
+                                ('gross_pressure_erg',[r[i] for r in work])]:
+                series.append([i,b[1],h[1],q[1],name,*change(*values)])
+        table('comparison.csv','interval a_base a_half a_quarter quantity base half quarter half_minus_base quarter_minus_half absolute_change_ratio',series)
 
 
 if __name__=='__main__':

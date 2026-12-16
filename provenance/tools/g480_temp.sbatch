@@ -33,7 +33,7 @@ head -c 56 "$initial/ics/level_008/ic_deltab" > header.bin
 sha256sum "$ref"/{inputs.sha256,artifacts.sha256} > parents.sha256
 args=()
 extra=()
-if [[ $2 == pair ]];then
+if [[ $2 == pair || $2 == triple ]];then
     half=$base/runs/g480_half_1763541
     grep -Fxq G480_HALF_COMPLETE "$half/COMPLETE"
     grep -Fxq a755e7e2222897953f953207ff2bb863d4977309 "$half/revision.txt"
@@ -42,6 +42,18 @@ if [[ $2 == pair ]];then
     sha256sum "$half"/{inputs.sha256,artifacts.sha256} >> parents.sha256
     args=("$half/zoom")
     extra=(half.csv pairs.csv)
+    if [[ $2 == triple ]]; then
+        quarter=$base/runs/g480_quarter_1763624
+        grep -Fxq G480_QUARTER_COMPLETE "$quarter/COMPLETE"
+        grep -Fxq 418ca3ca655e7ab091ca8a89de7faf15c78300f1 "$quarter/revision.txt"
+        (cd "$quarter"; sha256sum -c --status artifacts.sha256 inputs.sha256)
+        for name in selected_inputs.sha256 scalars.sha256 ssp.sha256; do
+            cmp "$half/zoom/$name" "$quarter/zoom/$name"
+        done
+        sha256sum "$quarter"/{inputs.sha256,artifacts.sha256} >> parents.sha256
+        args+=("$quarter/zoom")
+        extra+=(quarter.csv comparison.csv)
+    fi
 else
     test "$2" = base
 fi
