@@ -52,6 +52,7 @@ verified, restart = map(Path,sys.argv[1:])
 lines = (verified/"build.log").read_text().splitlines()
 compile_args = shlex.split(next(line for line in lines
                                 if line.startswith("mpiifx ") and line.endswith(" -o qumond_composite.o")))
+compile_args.insert(1, f"-I{verified}")
 link = shlex.split(next(line for line in lines
                         if line.startswith("mpiifx ") and " -o ramses_final3d " in line))
 def run(args):
