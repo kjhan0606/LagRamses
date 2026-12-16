@@ -13,6 +13,14 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=${1:?Pass full source revision}
 tool=provenance/tools/ddo154_wave_equilibrium
+options=()
+products=(wave_report.json wave_rings.csv)
+if [[ ${2:-} == compensated ]]; then
+    options+=(--compensated)
+    products+=(wave_seed.csv)
+else
+    test "$#" -eq 1
+fi
 test "$(git -C "$repo" rev-parse --verify "$rev^{commit}")" = "$rev"
 cmp "$0" <(git -C "$repo" show "$rev:$tool.sbatch")
 test "$(df -B1 --output=avail "$base" | tail -1)" -gt 268435456
@@ -22,6 +30,7 @@ trap 'touch "$run/FAILED"' ERR
 cd "$run"
 cp "$0" job.sbatch
 printf '%s\n' "$rev" > revision.txt
+printf '%s\n' "${options[@]}" > options.txt
 printf '%s\n' 'Spherical reference only. Store scalar diagnostics and sampled speeds, no snapshots or backups.' > output_policy.txt
 archive=provenance/results/ddo154_matched_soliton_1766631
 for name in comparison.json rings.csv; do git -C "$repo" show "$rev:$archive/$name" > "$name"; done
@@ -33,8 +42,8 @@ for name in source_contract.json star_profile_code.dat hi_profile_code.dat; do
     git -C "$repo" show "$rev:$sources/$name" > "$name"
 done
 git -C "$repo" archive "$rev" provenance/tools/{ddo154_wave_equilibrium,ngc2403_matched_soliton,ngc2403_radial_contrast,rar_ring_projection}.py | tar -xf -
-sha256sum job.sbatch revision.txt output_policy.txt forcing.sha256 *.dat *.json rings.csv provenance/tools/*.py > inputs.sha256
-env -u LD_LIBRARY_PATH OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 /home/kjhan/miniconda3/bin/python -sB "$tool.py"
+sha256sum job.sbatch revision.txt options.txt output_policy.txt forcing.sha256 *.dat *.json rings.csv provenance/tools/*.py > inputs.sha256
+env -u LD_LIBRARY_PATH OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 /home/kjhan/miniconda3/bin/python -sB "$tool.py" "${options[@]}"
 sha256sum --strict --status -c inputs.sha256
-sha256sum inputs.sha256 wave_report.json wave_rings.csv > artifacts.sha256
+sha256sum inputs.sha256 "${products[@]}" > artifacts.sha256
 printf '%s\n' DDO154_WAVE_EQUILIBRIUM_VERIFIED > COMPLETE

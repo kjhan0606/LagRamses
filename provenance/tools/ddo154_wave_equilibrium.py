@@ -1,5 +1,6 @@
 """DDO 154 spherical wave-core reference with fixed stellar, gas and halo sources."""
 
+import argparse
 import csv
 import json
 from pathlib import Path
@@ -64,12 +65,12 @@ def wave_potential(r, distribution):
     return -G*(interior/r + outer)
 
 
-def stationary(r, dr, source, mass, initial):
+def stationary(r, dr, source, mass, initial, *, self_weight=1.):
     kinetic = .5*(HBAR_OVER_M/dr)**2
     off = np.full(len(r)-1, -kinetic)
     shape = initial / np.linalg.norm(initial)
     for iteration in range(1, 501):
-        potential = wave_potential(r, mass*shape**2) + source
+        potential = wave_potential(r, self_weight*mass*shape**2) + source
         eig, vectors = eigh_tridiagonal(2*kinetic+potential, off, select="i", select_range=(0, 0))
         candidate = vectors[:, 0]
         candidate *= np.sign(candidate @ shape)
@@ -81,7 +82,7 @@ def stationary(r, dr, source, mass, initial):
         shape /= np.linalg.norm(shape)
     else:
         raise RuntimeError("Stationary wave iteration failed to converge")
-    potential = wave_potential(r, mass*profile**2) + source
+    potential = wave_potential(r, self_weight*mass*profile**2) + source
     action = (2*kinetic+potential)*profile
     action[:-1] -= kinetic*profile[1:]
     action[1:] -= kinetic*profile[:-1]
@@ -133,7 +134,7 @@ def shape_diagnostics(r, probability, mass, join):
                 outer_quarter_mass_fraction=float(probability[r>.75*r[-1]].sum()))
 
 
-def run():
+def run(compensated=False):
     registered = json.loads(Path("comparison.json").read_text())
     contract = json.loads(Path("source_contract.json").read_text())
     selected_fields = {}
@@ -148,7 +149,7 @@ def run():
     star, gas = [np.loadtxt(f"{name}_profile_code.dat", skiprows=1)*[length, conversion]
                  for name in ("star", "hi")]
     gas_taper = tuple(length*contract[f"gas_taper_{end}_code"] for end in ("start", "end"))
-    info, ring_rows = [], []
+    info, ring_rows, seeds = [], [], []
     for box, dr, dt in GRIDS:
         r = np.arange(1, round(box/dr))*dr
         star_phi, star_mass = disk_potential(r,star,length*contract["star_exp_scaleheight_code"])
@@ -174,30 +175,76 @@ def run():
                     check = disk_mass(r[::47],gas,height,gas_taper,order=24)
                     np.testing.assert_allclose(check,gas_mass[::47],rtol=2e-6,atol=1)
                 source = halo_phi+star_phi+gas_phi
-                equilibrated, equilibrium_audit = stationary(r,dr,source,mass,reference)
                 field = np.array(selected_fields[anchor,height])
                 q_r,vbar,vn,vstatic,vq = field.T
-                mass_nfw,_,_ = nfw_halo(halo)
+                mass_nfw, nfw_density, _ = nfw_halo(halo)
                 fixed_envelope = np.maximum(0,mass_nfw(q_r)-required)
-                for label,wave in (("stationary_with_baryons",equilibrated),("sudden_baryon_potential",reference)):
-                    snapshots, norm_error = evolve(r,dr,source,mass,wave,dt)
+                reference_mass = mass
+                density_test = None
+                if compensated:
+                    # The shell weight is the fraction inside the join. During
+                    # the eigenproblem the tail potential cancels against the
+                    # matching contribution to the spherical halo envelope.
+                    inside = np.clip((join-r+.5*dr)/dr,0,1)
+
+                    def overlap(total):
+                        wave, _ = stationary(r,dr,source,total,reference,self_weight=inside)
+                        return np.sum(inside*total*wave**2)/required-1
+
+                    reference_mass = brentq(overlap,required,3*required,xtol=1e-5)
+                    equilibrated, equilibrium_audit = stationary(r,dr,source,reference_mass,reference,
+                                                                   self_weight=inside)
+                    tail = (1-inside)*reference_mass*equilibrated**2
+                    source = source-wave_potential(r,tail)
+                    fixed_envelope -= enclosed(r,tail,q_r)
+                    wave_density = reference_mass*equilibrated**2/(4*np.pi*r**2*dr)
+                    centre_density = shape_diagnostics(r,equilibrated**2,reference_mass,join)["rho_c_msun_kpc3"]
+                    exterior = r > join
+                    ratio = wave_density[exterior]/nfw_density(r[exterior])
+                    edge_wave = np.interp(join,r,wave_density)
+                    edge_ratio = edge_wave/nfw_density(join)
+                    maximum_ratio = max(edge_ratio,float(ratio.max()))
+                    density_test = dict(maximum_wave_over_nfw_outside=maximum_ratio,
+                                        wave_over_nfw_at_join=float(edge_ratio), nonnegative_envelope=maximum_ratio <= 1)
+                    if not density_test["nonnegative_envelope"]:
+                        raise ValueError(f"No nonnegative compensated envelope for {anchor} and height {height}: {maximum_ratio}")
+                    if box == 18:
+                        for rr, rho, background, potential in zip(
+                                np.r_[0.,r,box], np.r_[centre_density,wave_density,0.],
+                                np.r_[0.,exterior*(nfw_density(r)-wave_density),nfw_density(box)],
+                                np.r_[source[0],source,source[-1]],strict=True):
+                            seeds.append(dict(anchor=anchor,gas_height_kpc=height,radius_kpc=rr,
+                                real_wave_sqrt_msun_kpc3=np.sqrt(rho),imaginary_wave_sqrt_msun_kpc3=0.,
+                                fixed_envelope_density_msun_kpc3=background,external_potential_kms2=potential))
+                    checks = (("stationary_compensated",equilibrated),)
+                else:
+                    equilibrated, equilibrium_audit = stationary(r,dr,source,mass,reference)
+                    checks = (("stationary_with_baryons",equilibrated),("sudden_baryon_potential",reference))
+                for label,wave in checks:
+                    snapshots, norm_error = evolve(r,dr,source,reference_mass,wave,dt)
                     setting = dict(outer_radius_kpc=box,dr_kpc=dr,dt_myr=dt,anchor=anchor,
                                    gas_height_kpc=height,initialization=label)
                     states = []
                     for time, p in snapshots.items():
-                        diag = shape_diagnostics(r,p,mass,join)
-                        dark_enclosed = enclosed(r,mass*p,q_r)+fixed_envelope
+                        diag = shape_diagnostics(r,p,reference_mass,join)
+                        dark_enclosed = enclosed(r,reference_mass*p,q_r)+fixed_envelope
                         v = np.sqrt(vbar**2+G*dark_enclosed/q_r)
                         states.append(dict(time_myr=time,**diag,innermost_speed_kms=float(v[0]),
                                            peak_speed_difference_from_prescribed=float(np.max(abs(v-vstatic)))))
                         for i,radius in enumerate(q_r):
                             ring_rows.append(dict(**setting,time_myr=time,radius_kpc=radius,
                                 vwave=v[i],vbar=vbar[i],vnfw=vn[i],vprescribed=vstatic[i],vqumond=vq[i]))
-                    info.append(dict(**setting,core_mass_msun=mass,join_kpc=join,initial_reference=initial_summary,
+                    info.append(dict(**setting,core_mass_msun=reference_mass,join_kpc=join,initial_reference=initial_summary,
+                                     envelope_test=density_test,
                                      isolated_from_baryons=reference_audit,with_baryons=equilibrium_audit,
                                      norm_error=float(norm_error),states=states))
+    if seeds:
+        with Path("wave_seed.csv").open("x",newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=list(seeds[0]), lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(seeds)
     with Path("wave_report.json").open("x") as stream:
-        json.dump(dict(m22=M22,hbar_over_m_kpc_kms=HBAR_OVER_M,cases=info),stream,indent=2,allow_nan=False)
+        json.dump(dict(m22=M22,hbar_over_m_kpc_kms=HBAR_OVER_M,compensated=compensated,cases=info),stream,indent=2,allow_nan=False)
         stream.write("\n")
     with Path("wave_rings.csv").open("x",newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(ring_rows[0]), lineterminator="\n")
@@ -206,4 +253,6 @@ def run():
 
 
 if __name__ == "__main__":
-    run()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--compensated", action="store_true")
+    run(parser.parse_args().compensated)
