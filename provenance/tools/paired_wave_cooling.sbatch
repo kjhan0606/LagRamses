@@ -20,11 +20,16 @@ cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/paired_wave_cooling.sbatch
 parent=$base/runs/paired_stream_pair_1760792_7c7c4124
 built=$base/builds/paired_fft_1760792
 fixture=$base/runs/paired_dense_1760211
-case "$SLURM_ARRAY_TASK_ID" in
-  0) gas=newtonian; dt=0.02; factor=1;;
-  1) gas=qumond; dt=0.02; factor=1;;
-  2) gas=newtonian; dt=0.01; factor=2;;
-  3) gas=qumond; dt=0.01; factor=2;;
+mode=${2:-reference}
+case "$mode:$SLURM_ARRAY_TASK_ID" in
+  reference:0) gas=newtonian; dt=0.02; gate_steps=2; full_steps=68;;
+  reference:1) gas=qumond; dt=0.02; gate_steps=2; full_steps=68;;
+  reference:2) gas=newtonian; dt=0.01; gate_steps=4; full_steps=136;;
+  reference:3) gas=qumond; dt=0.01; gate_steps=4; full_steps=136;;
+  step_scan:0) gas=newtonian; dt=0.17; gate_steps=2; full_steps=8;;
+  step_scan:1) gas=qumond; dt=0.17; gate_steps=2; full_steps=8;;
+  step_scan:2) gas=newtonian; dt=0.085; gate_steps=2; full_steps=16;;
+  step_scan:3) gas=qumond; dt=0.085; gate_steps=2; full_steps=16;;
   *) exit 3;;
 esac
 (cd "$parent"
@@ -80,7 +85,7 @@ for lev in (6,7):
 PY
 for path in gate full;do
     for l in 6 7;do ln -s "$root/ic$l" "$path/ic$l";done
-    if [[ "$path" == gate ]]; then n=$((2*factor));else n=$((68*factor));fi
+    if [[ "$path" == gate ]]; then n=$gate_steps;else n=$full_steps;fi
     sed -e "s/^ nstepmax=68$/ nstepmax=$n/" \
         -e "/^ cooling=.false.$/c\ cooling=.true.\n cooling_method='original'\n cooling_varmax=256.\n J21=0.\n z_reion=8.5\n delayed_cooling=.false." \
         "$parent/mc/$gas/n68/run/effective.nml" > "$path/run/effective.nml"
@@ -111,7 +116,7 @@ export RAR_SLOPE_COUNTS=1 RAR_GLOBAL_INVENTORY=1 RAR_AMR_MAP_DIAGNOSTICS=1 RAR_I
 export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
 export RAR_QUMOND_EVOLVE_DT="$dt" RAR_QUMOND_FFT_PRECOND=1 RAR_COOLING_LEVEL_SUMMARY=1 RAR_COOLING_FRW_INTEGRAL=1
 for path in gate full;do
-    if [[ "$path" == gate ]]; then n=$((2*factor));else n=$((68*factor));grep -Fxq COOLING_CHECKED gate/COMPLETE;fi
+    if [[ "$path" == gate ]]; then n=$gate_steps;else n=$full_steps;grep -Fxq COOLING_CHECKED gate/COMPLETE;fi
     (cd "$path/run";srun --mpi=pmi2 --ntasks=1 --cpu-bind=cores "$root/ramses_final3d" effective.nml </dev/null > run.log 2>&1)
     test -z "$(find "$path/run" \( -name '*.h5' -o -name 'output_*' -o -name 'backup_*' \) -print -quit)"
     test "$(stat -c%s "$path/run/entropy.bin")" = "$((2*290816*5*8))"
