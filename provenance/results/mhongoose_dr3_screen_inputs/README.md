@@ -82,3 +82,27 @@ ring and over the full geometry set without reselecting radii. Missing
 moment pixels carry no CO mass constraint. The archived map checksums
 identify the files in the [CADC PHANGS–ALMA data release](https://www.phangs.org/data).
 No H I or CO rotation data enter the screen.
+
+### Independent CO coverage check
+
+The [SEST CO(1–0) survey of Bajaja et al. (1995)](https://simbad.idia.ac.za/simbad/sim-ref?bibcode=1995A%26AS..114..147B&simbo=on)
+includes NGC 1672 at 43 arcsec FWHM. The registered outer triplet
+has 32 arcsec spacing and permits a ray FWHM of at most 16 arcsec
+before the requirement of two beams per interval fails. The
+43 arcsec angular beam fails even before deprojection. The SEST
+survey could inform a model of broad molecular structure with its
+beam included. Its beam cannot supply the registered resolved
+molecular map. The listed CO data for NGC 1672 in
+[ALMOND Table 2](https://academic.oup.com/view-large/399666385)
+come from PHANGS–ALMA. ALMOND contributes HCN rather than another
+CO map. The published
+[nuclear ALMA CO(3–2) observation](https://www.aanda.org/articles/aa/pdf/2020/06/aa37092-19.pdf#page=6)
+quantifies emission in a 10 by 10 arcsec aperture and supplies
+no measurement at the outer rings.
+
+The checked sources therefore do not replace the missing resolved
+CO constraints at 152 and 184 arcsec. Keep the fixed apertures and
+the kinematic holdout intact. An alternative would be to propagate
+a physically justified bound on molecular mass outside the map
+through both force solvers. An unobserved CO pixel is not a
+non-detection and supplies no local intensity upper limit.
