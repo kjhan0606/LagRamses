@@ -16,7 +16,12 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 rev=${1:?Pass the full runner revision}
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/lcdm_g434_qumond_epoch.sbatch")
 standard=$base/runs/lcdm_g434_hllc_1762380
-qumond=$base/runs/qumond_g434_sources_1764313
+case "${2:-step8}" in
+    step8) qumond=$base/runs/qumond_g434_sources_1764313; output=00002 ;;
+    step24) qumond=$base/runs/qumond_g434_sources_1764616; output=00003 ;;
+    *) echo "Expected step8 or step24" >&2; exit 2 ;;
+esac
+qumond_info=$qumond/output_$output/info_$output.txt
 parent=$base/runs/lcdm_g434_twelve_from_1752802/zoom
 ic=$base/initial_conditions/lcdm_g434_enclosing_z99_1746560
 (
@@ -31,14 +36,40 @@ ic=$base/initial_conditions/lcdm_g434_enclosing_z99_1746560
 (
     cd "$qumond"
     grep -Fxq G434_QUMOND_ADAPTIVE_CHECKPOINT_VERIFIED COMPLETE
-    printf '%s\n' \
-        'f51004895a630fe66ed9943a897f86f43a87f2560f674a07aa4d48818a54b05a  artifacts.sha256' \
-        '84f223af5c22527207ed7208208e70ce0dfa113bfeec56d54f6d30df6ded65ac  checkpoint.sha256' \
-        '73d19cd54d9d9b0d8f4afdac9730f3eba213a735b6d558a4f55e7bbd15c7c373  output_00002/info_00002.txt' |
-        sha256sum --strict --status -c
+    if [[ "$output" == 00002 ]]; then
+        printf '%s\n' \
+            'f51004895a630fe66ed9943a897f86f43a87f2560f674a07aa4d48818a54b05a  artifacts.sha256' \
+            '84f223af5c22527207ed7208208e70ce0dfa113bfeec56d54f6d30df6ded65ac  checkpoint.sha256' \
+            '73d19cd54d9d9b0d8f4afdac9730f3eba213a735b6d558a4f55e7bbd15c7c373  output_00002/info_00002.txt' |
+            sha256sum --strict --status -c
+    else
+        sha256sum --strict --status -c artifacts.sha256 checkpoint.sha256
+        test -f "output_$output/data_$output.h5" && test ! -L "output_$output/data_$output.h5"
+    fi
 )
-target=$(awk '$1=="aexp" && $2=="=" {printf "%.17g\n",$3}' "$qumond/output_00002/info_00002.txt")
-test "$target" = 0.0101527461384041
+target=$(awk '$1=="aexp" && $2=="=" {printf "%.17g\n",$3}' "$qumond_info")
+if [[ "$output" == 00002 ]]; then
+    test "$target" = 0.0101527461384041
+else
+    env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -sB - \
+        "$qumond/output_$output/data_$output.h5" "$target" <<'PYTHON'
+import math
+import sys
+
+import h5py
+
+with h5py.File(sys.argv[1], "r") as checkpoint:
+    header = checkpoint["header"].attrs
+    epoch = float(header["aexp"].item())
+    if int(header["nstep_coarse"].item()) != 24:
+        raise ValueError("Expected the independent QUMOND step-24 checkpoint")
+    if not 0.0101527461384041 < epoch < 0.01108:
+        raise ValueError("Epoch is outside the verified LCDM early-time bracket")
+    if not math.isclose(epoch, float(sys.argv[2]), rel_tol=1e-12):
+        raise ValueError("Checkpoint header and info disagree")
+PYTHON
+fi
+redshift=$(awk -v a="$target" 'BEGIN {printf "%.9f",1/a-1}')
 free=$(df -B1 --output=avail "$base" | tail -1)
 test "$free" -ge 107374182400
 root=$base/runs/lcdm_g434_qumond_epoch_${SLURM_JOB_ID:?}
@@ -73,12 +104,13 @@ mkdir zoom
     done
 )
 printf '%s\n' 'Group 434 LCDM shared-scale-factor short evolution with HLLC hydro and CDM.' \
-    "effective_namelist=$root/zoom/effective.nml" "first_output_a=$target z=97.495519" \
+    "effective_namelist=$root/zoom/effective.nml" "first_output_a=$target z=$redshift" "matched_qumond_checkpoint=$qumond/output_$output" \
     'noutput=2. The second aout=1.1 lies beyond nstepmax=2. Both tout values are 1e100.' \
     'foutput=fbackup=1000000000. Expect one HDF5 snapshot and no backups.' \
     "Estimated snapshot 20.9 to 28.1 GB. Allowed snapshot bytes 51539607552. Free bytes $free." > output_policy.txt
 cat output_policy.txt
-sha256sum job.sbatch revision.txt ramses_final3d zoom/{effective.nml,donor.sha256} output_policy.txt > inputs.sha256
+sha256sum job.sbatch revision.txt ramses_final3d zoom/{effective.nml,donor.sha256} output_policy.txt \
+    "$qumond_info" "$qumond/checkpoint.sha256" "$qumond/artifacts.sha256" > inputs.sha256
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
 module load intel/compiler/2025.3.0 intel/mpi/2021.17
