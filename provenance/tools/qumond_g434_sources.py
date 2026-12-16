@@ -217,6 +217,16 @@ def compare_endpoints(full, half):
 
 
 
+def compare_adaptive_epoch(full_path, control_path):
+    full, control = [json.loads(path.read_text()) for path in (full_path, control_path)]
+    np.testing.assert_allclose(full["timesteps"], np.full(8, .17), rtol=0., atol=1.e-12)
+    np.testing.assert_allclose(control["timesteps"], np.full(16, .085), rtol=0., atol=1.e-12)
+    np.testing.assert_equal(full["final_leaves"], control["final_leaves"])
+    if full["regrids"] or control["regrids"]:
+        raise ValueError("Fixed-mesh timestep comparison encountered a regrid")
+    compare_endpoints(full, control)
+
+
 def compare_adaptive_probe(full_path, control_path, parent_path):
     full = json.loads(full_path.read_text())
     parent = json.loads(parent_path.read_text())
@@ -343,6 +353,9 @@ if __name__=="__main__":
     probe_parser.add_argument("full", type=Path)
     probe_parser.add_argument("control", type=Path)
     probe_parser.add_argument("parent", type=Path)
+    epoch_parser = mode.add_parser("compare-adaptive-epoch")
+    epoch_parser.add_argument("full", type=Path)
+    epoch_parser.add_argument("control", type=Path)
     gravity_parser = mode.add_parser("compare-gravity")
     gravity_parser.add_argument("newton", type=Path)
     gravity_parser.add_argument("qumond", type=Path, nargs="+")
@@ -356,6 +369,8 @@ if __name__=="__main__":
         compare_timesteps(args.full,args.half)
     elif args.mode=="compare-adaptive-probe":
         compare_adaptive_probe(args.full,args.control,args.parent)
+    elif args.mode=="compare-adaptive-epoch":
+        compare_adaptive_epoch(args.full,args.control)
     elif args.mode=="compare-gravity":
         compare_gravity(args.newton,*args.qumond)
     elif args.mode=="summarize-profile":

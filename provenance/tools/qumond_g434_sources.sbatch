@@ -41,6 +41,13 @@ case "$continuation" in
         timestep=0.085
         steps=${10:-4}
         [[ "$steps" =~ ^[1-9][0-9]{0,3}$ ]]
+        paired_epoch=${12:-}
+        if [[ -n "$paired_epoch" ]]; then
+            test "${11:-}" = 0.17
+            test "$steps" -eq 8
+            [[ "$paired_epoch" =~ ^[1-9][0-9]*$ ]]
+            timestep=0.17
+        fi
         ;;
     *) exit 2 ;;
 esac
@@ -266,6 +273,18 @@ if [[ -n "$fft_build" ]]; then
             <(sed -E '/^[[:space:]]*(nstepmax|foutput|nrestart|informat)=/d' effective.nml)
     fi
 fi
+if [[ "$continuation" == adaptive_resume && -n "$paired_epoch" ]]; then
+    epoch_control=$base/runs/qumond_g434_sources_$paired_epoch
+    (cd "$epoch_control"
+     grep -Fxq G434_QUMOND_ADAPTIVE_CHECKPOINT_VERIFIED COMPLETE
+     sha256sum --strict --status -c artifacts.sha256 inputs.sha256 parents.sha256
+     awk -v manifest="$prior/checkpoint.sha256" '$2==manifest {print}' parents.sha256 |
+         sha256sum --strict --status -c -)
+    cmp ramses_final3d "$epoch_control/ramses_final3d"
+    diff -u <(sed -E '/^[[:space:]]*(nstepmax|foutput)=/d' "$epoch_control/effective.nml") \
+        <(sed -E '/^[[:space:]]*(nstepmax|foutput)=/d' effective.nml)
+    sha256sum "$epoch_control/artifacts.sha256" >> parents.sha256
+fi
 if [[ "$continuation" == adaptive_newton ]]; then
     paired_control=${10:?Pass the matching four-step QUMOND reference}
     [[ "$paired_control" =~ ^[1-9][0-9]*$ ]]
@@ -314,6 +333,11 @@ if [[ "$phase" == adaptive ]]; then
 fi
 if [[ "$phase" == checkpoint || "$continuation" == adaptive_segment || "$continuation" == adaptive_resume ]]; then
     printf 'Write one HDF5 checkpoint after %s steps. Reference size 15.43 GB. Expected <=24 GiB.\n' "$steps" >> output_policy.txt
+    if [[ "$continuation" == adaptive_resume && -n "$paired_epoch" ]]; then
+        printf 'Target reference aexp %s, z=94.521515545. Output only at the matched endpoint.\n' \
+            "$("$python" -B -c 'import json,sys; print(json.load(open(sys.argv[1]))["final_scale_factor"])' \
+                 "$epoch_control/summary.json")" >> output_policy.txt
+    fi
 else
     printf 'No new snapshots.\n' >> output_policy.txt
 fi
@@ -383,7 +407,8 @@ if [[ "$phase" == resume ]]; then
 elif [[ "$phase" == adaptive ]]; then
     reference=()
     if [[ -n "$prior_output" ]]; then reference=(--resume-from "$prior/summary.json"); fi
-    if [[ "$continuation" == adaptive_probe || "$continuation" == adaptive_newton ]]; then
+    if [[ "$continuation" == adaptive_probe || "$continuation" == adaptive_newton ||
+          ( "$continuation" == adaptive_resume && -n "$paired_epoch" ) ]]; then
         reference+=(--timestep "$timestep")
     fi
     "$python" -B provenance/tools/qumond_g434_sources.py audit rank_0.log --adaptive \
@@ -409,6 +434,10 @@ if [[ "$continuation" == adaptive_newton ]]; then
     "$python" -B provenance/tools/qumond_g434_sources.py compare-gravity \
         summary.json "${gravity_refs[@]}" > comparison.json
 fi
+if [[ "$continuation" == adaptive_resume && -n "$paired_epoch" ]]; then
+    "$python" -B provenance/tools/qumond_g434_sources.py compare-adaptive-epoch \
+        summary.json "$epoch_control/summary.json" > comparison.json
+fi
 if [[ "$continuation" == profile ]]; then
     mpi_control=$base/runs/qumond_g434_sources_1763876
     (cd "$mpi_control"; sha256sum --strict --status -c artifacts.sha256)
@@ -417,7 +446,7 @@ fi
 sha256sum --status -c inputs.sha256 parents.sha256
 sha256sum inputs.sha256 summary.json launcher.log timing.txt placement.txt rank_*.log > artifacts.sha256
 if [[ "$continuation" == profile ]]; then sha256sum profile.json >> artifacts.sha256; fi
-if [[ "$continuation" == adaptive_probe || "$continuation" == adaptive_newton ]]; then sha256sum comparison.json >> artifacts.sha256; fi
+if [[ -f comparison.json ]]; then sha256sum comparison.json >> artifacts.sha256; fi
 case "$phase" in
     checkpoint)
         sha256sum output_00001/{COMPLETE,data_00001.h5} > checkpoint.sha256
