@@ -24,7 +24,7 @@ audit=$base/analysis/fdm_density_frame_reaudit_1764827
 cmp "$sync/ramses_final3d" "$count/ramses_final3d"
 cmp "$sync/effective.nml" "$count/effective.nml"
 end=$(awk '$1=="aexp" {printf "%.17g\n",$3}' "$sync/output_00003/info_00003.txt")
-test "$end" = 0.0122774244052339
+awk -v actual="$end" 'BEGIN {d=actual-0.0122774244052339; exit !(d*d < 1.e-30)}'
 free=$(df -B1 --output=avail "$base" | tail -1)
 test "$free" -gt 1073741824
 root=$base/runs/fdm_timestep_convergence_$SLURM_JOB_ID
