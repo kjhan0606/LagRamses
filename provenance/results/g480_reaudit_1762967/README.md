@@ -1,0 +1,7 @@
+# Earlier two-fluid Group 480 start
+
+MUSIC job 1762901 uses revision 3bcab070, the z = 99 CAMB table previously computed for the same background and the same MUSIC normalization, geometry and seeds as the [z = 49 control](../g480_reaudit_1762966/README.md). The CAMB transfer table depends on the cosmological parameters and epoch. No Group 434 white noise or spatial selection enters Group 480. The effective file is /gpfs/kjhan/RAR_QUMOND/initial_conditions/lcdm_g480_fluid99_1762901/work/music.conf. The original generation script still tested for the single-fluid velocity message. Independent job 1762967 at 41219e41 checks the completed fields, all three velocity writes for each species, all 48 files and byte agreement of the four noise grids with the one-fluid realization. The [configuration](work/music.conf) and hashes preserve both jobs' identities.
+
+Generator job 1762901 exited 1 after writing the data. The separate audit succeeded. The [full L11 rectangle](summary.csv) has minimum gas density 0.51124 times the mean and the traced subset 0.57928. No raw site on L8–11 would hit the 0.1 floor. The maximum [CDM axis displacement](displaced.json) on the trace falls from 14.355 to 7.328 fine cells. All traced sites retain complete CIC support. The minimum margin rises from two to three additional layers and the count below four falls from 40 to two. Check the actual reader and local deformation before selecting the start.
+
+Verify small files with `sha256sum -c --ignore-missing inputs.sha256 artifacts.sha256`.
