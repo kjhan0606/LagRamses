@@ -49,7 +49,7 @@ sed -e '/ outformat='\''hdf5'\''/a\ informat="hdf5"' -e 's/ nrestart=0/ nrestart
 printf '%s gas checkpoint verification with four CPU ranks. %s/{continuous,resume}/effective.nml. noutput=1 aout=1.1 tout=1e100 fbackup=1e9. foutput=2 writes at coarse steps 2 and 4. The resume run starts at step 2 and writes only at step 4. Three dumps, <=64 MiB each, up to 256 MiB total with logs and build. Available bytes %s.\n' "$model" "$out" "$free" > storage.txt
 cat storage.txt
 git -C "$repo" archive "$revision" patch/lagRamses/{backup_hdf5,restore_hdf5,amr_step.jaehyun,qumond_composite_runtime,poisson_commons}.f90 \
-    patch/lagRamses/amr_index.h patch/cuRamses/adaptive_loop.jaehyun.f90 | tar xf -
+    patch/lagRamses/{amr_index.h,bimond_rational.f90} patch/cuRamses/adaptive_loop.jaehyun.f90 | tar xf -
 module purge
 module load intel/tbb/2022.3 intel/umf/1.0.2 intel/compiler-rt/2025.3.0 intel/compiler/2025.3.0 intel/mpi/2021.17
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
