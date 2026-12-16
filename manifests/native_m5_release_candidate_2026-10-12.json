@@ -1007,6 +1007,52 @@
       "min_density_code": 0.0009999987293919906,
       "min_gas_internal_energy_density_code": 1.497248733250653e-08
     },
+    "forced_cuda_parity": {
+      "status": "M5_FORCED_CUDA_AGN_OFF_PARITY_PASS",
+      "scope": "Four live noncosmological coarse steps using the same 64-cell AGN-off fixture and internal input inventory as the CPU control. Forced CUDA M5 closures and face fluxes, CPU CHIMES and OpenMP dust. Snapshots suppressed; restart was outside this comparison.",
+      "source_commit": "f6935f899b23d7551c94b6afb10a91b8516d5baf",
+      "syntax_job": 497647,
+      "gpu": "NVIDIA A40, one device shared by two MPI ranks",
+      "accounting": {
+        "state": "COMPLETED",
+        "exit_code": "0:0",
+        "elapsed": "00:27:51"
+      },
+      "clean_build_options": {
+        "USE_CUDA": 1,
+        "CHIMES_CUDA": 0,
+        "NVAR": 187
+      },
+      "effective_namelist": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-agn-off-cuda.zbj0dhx3/evolution/effective.nml",
+        "sha256": "fbf929b6470f900d5a524e5aace3250acbcd11bbcfada6894493074915666b09"
+      },
+      "binary_inventory": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-agn-off-cuda.zbj0dhx3/build.sha256",
+        "sha256": "e75420360e574585b2944e69fa55d4b5b79b30427df66af703e21e5cf5ddca9c"
+      },
+      "run_log": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-agn-off-cuda.zbj0dhx3/evolution/run.log",
+        "sha256": "1e0d5c9100f24a0989d20e08c634ee20cada18c5f4f3ff99b180baac2f973546"
+      },
+      "result": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-agn-off-cuda.zbj0dhx3/result.json",
+        "sha256": "6c17b6e7fee3f112a3f6eb38e1b26a95d6fe4d37d7289fb42220469a2e450c6f"
+      },
+      "maximum_relative_source_difference": 0.0,
+      "maximum_relative_cpu_cuda_difference": {
+        "quantity": "absorbed photon number",
+        "value": 2.63952301119311e-11
+      },
+      "maximum_relative_peak_xHII_difference": 9.520823989266918e-14,
+      "maximum_relative_photon_residual": 7.440049003209054e-16,
+      "maximum_relative_radiation_energy_residual": 2.891534252110979e-16,
+      "final_rank1_gpu_dispatch": {
+        "closures": 20032,
+        "faces": 263424
+      },
+      "performance_interpretation": "This is numerical parity evidence. The forced-CUDA fixture used two ranks on one A40 on Syntax. The OpenMP control used Grammar CPUs. These wall times do not measure same-node hybrid speedup."
+    },
     "historical_comparison": {
       "job": 1684754,
       "stellar_emitted_photons_relative_change": 1.9395254550208066e-11,
