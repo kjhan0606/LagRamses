@@ -37,7 +37,7 @@ printf '%s\n' "$rev" > revision.txt
 printf '%s\n' "free_bytes=$free" "Uniform z99 gas, no PIC, sinks, star formation, metals, RT or dust." \
     "noutput=1 aout=1.1 tout=1e100 foutput=1000000000 fbackup=1000000000" \
     "One common endpoint after code time 2.04. Zero snapshots or backups." > output_policy.txt
-git -C "$repo" archive "$rev" provenance/tools tests/check_qumond_cosmo_step.py | tar -xf -
+git -C "$repo" archive "$rev" provenance/tools tests/{check_qumond_cosmo_step,check_grafic_zoom_reader}.py | tar -xf -
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 py=/home/kjhan/miniconda3/bin/python
 env -u LD_LIBRARY_PATH "$py" -sB "$tool.py" prepare "$out" --template provenance/tools/qumond_directional_wave.nml.in
