@@ -48,7 +48,8 @@ def snapshot_density(path):
                                          boxlen_ini=box, h0=h0, gas_mass_code=gas_mass)
 
 
-def report(standard_ic, qumond_ic, standard_snap, qumond_snap):
+def report(standard_ic, qumond_ic, standard_snap, qumond_snap,
+           *, expected_aexp=.0101527461384041):
     initial = [grafic_density(path) for path in (standard_ic, qumond_ic)]
     evolved = [snapshot_density(path) for path in (standard_snap, qumond_snap)]
     for (_, raw), (_, saved) in zip(initial, evolved, strict=True):
@@ -58,7 +59,7 @@ def report(standard_ic, qumond_ic, standard_snap, qumond_snap):
         np.testing.assert_allclose(initial[0][1][key], initial[1][1][key], rtol=2.e-6, atol=0)
     for key in ("aexp","boxlen_ini","h0"):
         np.testing.assert_allclose(evolved[0][1][key], evolved[1][1][key], rtol=1.e-9, atol=0)
-    if not np.isclose(evolved[0][1]["aexp"], .0101527461384041, rtol=1.e-10, atol=0):
+    if not np.isclose(evolved[0][1]["aexp"], expected_aexp, rtol=1.e-10, atol=0):
         raise ValueError("Unexpected endpoint for the matched Group 434 comparison")
     mask, weights, radius, _, _ = parent_modes()
 
@@ -82,8 +83,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("lcdm_ic","qumond_ic","lcdm_snapshot","qumond_snapshot","output"):
         parser.add_argument(name,type=Path)
+    parser.add_argument("--expected-aexp", type=float, default=.0101527461384041)
     args = parser.parse_args()
-    data = report(args.lcdm_ic,args.qumond_ic,args.lcdm_snapshot,args.qumond_snapshot)
+    data = report(args.lcdm_ic,args.qumond_ic,args.lcdm_snapshot,args.qumond_snapshot,
+                  expected_aexp=args.expected_aexp)
     with args.output.open("x") as target:
         json.dump(data,target,indent=2,allow_nan=False)
         target.write("\n")
