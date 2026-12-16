@@ -65,7 +65,7 @@ def prepare(root, lcdm, transfer):
     table[:, [2, 6, 7, 8]] = baryon[:, 0, None]
     table[:, [11, 12]] = baryon[:, 1, None]
     np.savetxt(root/"transfer_z99.dat", table, fmt="%.17e",
-               header="k_h_Mpc; signed CAMB columns for one-fluid baryon-only GR seed")
+               header="k_h_Mpc, signed CAMB columns for one-fluid baryon-only GR seed")
     log = lcdm/"g434/music.conf_log.txt"
     pnorm = logged_value(log, "pnorm")
     a = 1./(1.+ZSTART)
@@ -110,10 +110,13 @@ def check_run(root, name, last, metadata):
     location = root/name/"g434"
     path = location/"music.conf_log.txt"
     log = path.read_text()
-    for quantity, expected in (("pnorm", metadata["force_pnorm"]),
-                               ("vfact", metadata["velocity_factor_km_s_per_Mpc_h"])):
-        if not math.isclose(logged_value(path,quantity), expected, rel_tol=6e-12):
-            raise ValueError(f"incorrect {quantity} in {name}")
+    for quantity, expected, tolerance in (("pnorm",metadata["force_pnorm"],6e-12),
+            ("vfact",metadata["velocity_factor_km_s_per_Mpc_h"],1e-9)):
+        # MUSIC uses GSL for the growth quadrature. The independent SciPy
+        # estimate of its velocity factor need not round to the same digits.
+        actual = logged_value(path,quantity)
+        if not math.isclose(actual,expected,rel_tol=tolerance):
+            raise ValueError(f"incorrect {quantity} in {name}: {actual} vs {expected}")
     if ("Input transfer table covers the nonzero Fourier modes" not in log
             or re.search(r"Storing white noise field|Generating random numbers", log)):
         raise ValueError(f"missing coverage check or regenerated white noise in {name}")

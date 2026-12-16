@@ -18,6 +18,7 @@ base=/gpfs/kjhan/RAR_QUMOND
 lcdm=$base/initial_conditions/lcdm_g434_enclosing_z99_1746560
 revision=$1
 music_revision=$2
+build_parent_id=${3:-}
 test "$(git -C "$repo" rev-parse --verify "$revision^{commit}")" = "$revision"
 test "$(git -C "$music_repo" rev-parse --verify "$music_revision^{commit}")" = "$music_revision"
 cmp "$0" <(git -C "$repo" show "$revision:provenance/tools/qumond_g434_zoom_ic.sbatch")
@@ -56,9 +57,19 @@ export I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
 export OMP_NUM_THREADS=1 OMP_THREAD_LIMIT=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FALSE
 unset PYTHONPATH PYTHONOPTIMIZE
 python=$gsl/bin/python
-git clone -q --no-hardlinks --no-checkout "$music_repo" source
-git -C source checkout -q --detach "$music_revision"
-cmake -S source -B build \
+if [[ -n "$build_parent_id" ]]; then
+    [[ "$build_parent_id" =~ ^[1-9][0-9]*$ ]]
+    build_parent="$base/initial_conditions/qumond_g434_zoom_ic_$build_parent_id"
+    grep -Fxq "$music_revision" "$build_parent/music_revision.txt"
+    (cd "$build_parent"; sha256sum --status -c inputs.sha256)
+    sha256sum "$build_parent/inputs.sha256" > reused_build.sha256
+    mkdir build
+    cp "$build_parent/build/MUSIC" build/
+    cmp build/MUSIC "$build_parent/build/MUSIC"
+else
+    git clone -q --no-hardlinks --no-checkout "$music_repo" source
+    git -C source checkout -q --detach "$music_revision"
+    cmake -S source -B build \
     -DCMAKE_CXX_COMPILER="$mpi/mpiicpx" -DCMAKE_C_COMPILER="$mpi/mpiicx" \
     -DMUSIC_ENABLE_MPI=ON -DMUSIC_ENABLE_SINGLE_PRECISION=OFF -DCMAKE_DISABLE_FIND_PACKAGE_HDF5=TRUE \
     -DFFTW3_INCLUDE_DIR="$fftw/include" -DFFTW3_MPI_INCLUDE_DIR="$fftw/include" \
@@ -69,8 +80,9 @@ cmake -S source -B build \
     -DFFTW3_SINGLE_OPENMP_LIBRARY="$fftw/lib/libfftw3f_omp.a" \
     -DFFTW3_SINGLE_SERIAL_LIBRARY="$fftw/lib/libfftw3f.a" \
     -DGSL_INCLUDE_DIR="$gsl/include" -DGSL_LIBRARY="$gsl/lib/libgsl.so" \
-    -DGSL_CBLAS_LIBRARY="$gsl/lib/libgslcblas.so" > configure.log 2>&1
-cmake --build build --parallel "$SLURM_CPUS_PER_TASK" > build.log 2>&1
+        -DGSL_CBLAS_LIBRARY="$gsl/lib/libgslcblas.so" > configure.log 2>&1
+    cmake --build build --parallel "$SLURM_CPUS_PER_TASK" > build.log 2>&1
+fi
 test -x build/MUSIC
 env -u LD_LIBRARY_PATH "$python" -Bs qumond_g434_zoom_ic.py prepare "$out" --lcdm "$lcdm" \
     --transfer "$out/transfer/fine_tighter"
@@ -95,6 +107,7 @@ done
 (cd "$lcdm"; sha256sum --status -c "$out/lcdm_reference.sha256" "$out/lcdm_noise.sha256")
 (cd transfer; sha256sum --status -c local.sha256)
 sha256sum --status -c inputs.sha256 unigrid.sha256
+if [[ -n "$build_parent_id" ]]; then sha256sum --status -c reused_build.sha256; fi
 sha256sum inputs.sha256 UNIGRID_COMPLETE unigrid.sha256 zoom.json zoom/music.log zoom/g434/music.conf_log.txt \
     zoom/ics/level_*/ic_* > artifacts.sha256
 echo GROUP434_Z99_BARYON_DIAGNOSTIC_IC_VERIFIED > COMPLETE
