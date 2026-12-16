@@ -1,0 +1,125 @@
+{
+  "scale_factor": 0.01046884562391525,
+  "capacity_per_rank": 2500032,
+  "total_leaves": 72006460,
+  "owned_octs": 10286637,
+  "finest_leaves": 54186424,
+  "full_refinement_octs": 64473061,
+  "max_full_refinement_octs": 12135401,
+  "full_refinement_leaves": 451311428,
+  "maximum_extra_fine_octs_upper_with_fixed_owners": 10911990,
+  "rows": [
+    {
+      "rank": 0,
+      "active_octs": 149796,
+      "finest_leaves": 0,
+      "free_owned_octs_upper": 2350236,
+      "full_refinement_octs": 149796
+    },
+    {
+      "rank": 1,
+      "active_octs": 1042163,
+      "finest_leaves": 6120976,
+      "free_owned_octs_upper": 1457869,
+      "full_refinement_octs": 7163139
+    },
+    {
+      "rank": 2,
+      "active_octs": 149796,
+      "finest_leaves": 0,
+      "free_owned_octs_upper": 2350236,
+      "full_refinement_octs": 149796
+    },
+    {
+      "rank": 3,
+      "active_octs": 860005,
+      "finest_leaves": 4864792,
+      "free_owned_octs_upper": 1640027,
+      "full_refinement_octs": 5724797
+    },
+    {
+      "rank": 4,
+      "active_octs": 1442170,
+      "finest_leaves": 8897496,
+      "free_owned_octs_upper": 1057862,
+      "full_refinement_octs": 10339666
+    },
+    {
+      "rank": 5,
+      "active_octs": 149797,
+      "finest_leaves": 0,
+      "free_owned_octs_upper": 2350235,
+      "full_refinement_octs": 149797
+    },
+    {
+      "rank": 6,
+      "active_octs": 149796,
+      "finest_leaves": 0,
+      "free_owned_octs_upper": 2350236,
+      "full_refinement_octs": 149796
+    },
+    {
+      "rank": 7,
+      "active_octs": 1022769,
+      "finest_leaves": 5985352,
+      "free_owned_octs_upper": 1477263,
+      "full_refinement_octs": 7008121
+    },
+    {
+      "rank": 8,
+      "active_octs": 849265,
+      "finest_leaves": 4790560,
+      "free_owned_octs_upper": 1650767,
+      "full_refinement_octs": 5639825
+    },
+    {
+      "rank": 9,
+      "active_octs": 149797,
+      "finest_leaves": 0,
+      "free_owned_octs_upper": 2350235,
+      "full_refinement_octs": 149797
+    },
+    {
+      "rank": 10,
+      "active_octs": 149797,
+      "finest_leaves": 0,
+      "free_owned_octs_upper": 2350235,
+      "full_refinement_octs": 149797
+    },
+    {
+      "rank": 11,
+      "active_octs": 1030374,
+      "finest_leaves": 6041568,
+      "free_owned_octs_upper": 1469658,
+      "full_refinement_octs": 7071942
+    },
+    {
+      "rank": 12,
+      "active_octs": 1172591,
+      "finest_leaves": 7019208,
+      "free_owned_octs_upper": 1327441,
+      "full_refinement_octs": 8191799
+    },
+    {
+      "rank": 13,
+      "active_octs": 149796,
+      "finest_leaves": 0,
+      "free_owned_octs_upper": 2350236,
+      "full_refinement_octs": 149796
+    },
+    {
+      "rank": 14,
+      "active_octs": 1668929,
+      "finest_leaves": 10466472,
+      "free_owned_octs_upper": 831103,
+      "full_refinement_octs": 12135401
+    },
+    {
+      "rank": 15,
+      "active_octs": 149796,
+      "finest_leaves": 0,
+      "free_owned_octs_upper": 2350236,
+      "full_refinement_octs": 149796
+    }
+  ]
+}

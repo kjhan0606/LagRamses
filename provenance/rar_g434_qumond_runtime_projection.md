@@ -93,6 +93,17 @@ or absent on refinement does not pass. Validate the mass, energy, and
 metal inventories on the first actual stellar, supernova, sink, and
 AGN events before using the simulated galaxy for an RAR inference.
 
+The [rank-local capacity audit](results/g434_oct_capacity_1765548)
+shows that refining all currently finest cells once would increase
+the owned oct count from 10.29 million to 64.47 million, above the
+40.00 million allocation. With the present ownership the most
+loaded rank has room for at most 7.94 per cent of its finest leaves
+before allowing for ghost octs. The later spatial test is therefore
+budgeted around the first collapsing material. The current
+level-13 cap corresponds to 4.52 kpc at z = 0. Resolving nominal
+100 pc cells at that epoch requires localized refinement to level
+19 and a new runtime measurement on the resulting AMR hierarchy.
+
 At fixed epoch the Lambda-CDM comparison measures differences between
 complete prescribed cosmologies. The same-input Newtonian baryon-only
 arm isolates the gravity switch. Keep the Paper III comparison focused
