@@ -628,13 +628,26 @@ The AGN diagnostic profile requires a package built with Chabrier; the
 effective-population and cosmological preflight profiles require Kroupa.
 The runners check the package history and yield digests before startup.
 These truncated source and dust contracts are internal reference controls.
-The normal check writes no raw dump. Optional `M5_VERIFY_RESTART=1` performs
-the same MPI2/static-layout continuous-versus-restarted comparison using
-three small checkpoints, retained until evaluation. Submit on Slurm with
-two ranks/two CPUs per rank and explicit memory/GPU allocation; the runner
-uses the existing explicit local-rank CPU-slice recipe via
-`slurm_rank_bind.sh`, including per-rank `OMP_PLACES`. Generic `cores` places
-alone can be rebuilt over the shared allocation during MPI/OMP initialization.
+On Grammar, set `M5_CHIMES_BINARY` to the absolute path of the verified
+CPU executable and `M5_STELLAR_PACKAGE` to the publisher-derived Kroupa
+package directory. The executable uses the sibling `chimes-install`
+library and its parent `build-result.txt` record. With those paths set,
+submit the four-step AGN-off comparison with the following command.
+
+```bash
+M5_CHIMES_BINARY="$M5_CHIMES_BINARY" M5_STELLAR_PACKAGE="$M5_STELLAR_PACKAGE" \
+M5_SOURCE_PROFILE=effective_population M5_CHIMES_BACKEND=cpu \
+M5_EFFECTIVE_AGN_ENABLED=0 M5_EFFECTIVE_SINK_ENABLED=0 \
+M5_EFFECTIVE_NSTEP=4 M5_CAPTURE_FINAL_DUMP=0 M5_VERIFY_RESTART=0 \
+sbatch --partition=normal --gres=none --ntasks=2 --cpus-per-task=4 \
+  --mem=40G --time=00:40:00 simulation/snrt/runs/m5_source_active_dust_chimes_reference.sbatch
+```
+
+This comparison writes zero raw dumps. Its result reports
+`AGN_state=disabled_zero_radiative_packets`. Optional `M5_VERIFY_RESTART=1`
+runs a separate fixed MPI2 restart comparison with three small checkpoints.
+The runner binds each rank's CPU slice and OpenMP threads through
+`slurm_rank_bind.sh`.
 Use the existing execution record
 [`provenance/snrt_m5_radiation_momentum_2026-10-11.md`](provenance/snrt_m5_radiation_momentum_2026-10-11.md)
 for actual executable/input hashes, external dependency locations, output
