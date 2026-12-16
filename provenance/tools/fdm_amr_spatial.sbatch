@@ -36,7 +36,7 @@ trap 'touch FAILED' ERR
 cp "$0" job.sbatch
 echo "$rev" > revision.txt
 git -C "$repo" archive "$rev" tests/{check_fdm_clock,check_fdm_grafic_phase,check_grafic_zoom_reader}.py \
-    provenance/tools/{fdm_amr_interface,fdm_spatial_convergence,fdm_timestep_convergence,rar_zoom_source,ramses_snapshot_units,lcdm_g205_spatial_refinement_z49,analyze_qumond_spherical_reference}.py | tar -xf -
+    provenance/tools/{fdm_amr_interface,fdm_spatial_convergence,fdm_phase_velocity_response,fdm_timestep_convergence,rar_zoom_source,ramses_snapshot_units,lcdm_g205_spatial_refinement_z49,analyze_qumond_spherical_reference}.py | tar -xf -
 ln -s "$temporal/quarter_step" mesh64
 ln -s "$reference/hjm_subcycle" mesh64_initial
 
