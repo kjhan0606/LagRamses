@@ -1,0 +1,5 @@
+Short fixed two-rank HJM-wave time refinement with the same binary and ICs.
+One full HDF5 snapshot at a=0.0101, expected about 540 MB, cap 750 MiB, no backups.
+Initial density read from the existing baseline snapshot.
+effective=/gpfs/kjhan/RAR_QUMOND/runs/fdm_hjm_timestep_1766447/effective.nml
+Free bytes before launch: 186176514293760.
