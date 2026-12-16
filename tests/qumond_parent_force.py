@@ -73,7 +73,7 @@ def spectral_newtonian(source,p,cutoff=7,*,extra_sizes=()):
     np.testing.assert_allclose(reconstruct(n,coeff*window(n)),source-source.mean(),atol=2.e-14,rtol=1.e-11)
     result = {}
     for m in (16,32,*extra_sizes):
-        if m not in (16,32,64,128):
+        if m not in (16,32,64,128,256):
             raise ValueError("Unsupported spectral sampling")
         phase = np.exp(1j*np.pi*vectors.sum(axis=0)/m)
         def vector(factor):

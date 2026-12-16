@@ -11,21 +11,21 @@ from check_qumond_parent_step import BOX, FIELDS, H0, OMEGA, lowpass, namelist, 
 from qumond_parent_force import blocks, interface_residual, spectral_gap, spectral_newtonian
 
 
-def prepare(archive):
+def prepare(archive, coarse=5):
     norm = json.loads(Path("normalization.json").read_text())
     branch = norm["qumond_baryon_only_gr"]
     amplitude = np.sqrt(norm["reference"]["force_pnorm"] / branch["music_pnorm"])
-    for level in (5, 6):
+    for level in (coarse, coarse + 1):
         Path(f"ic{level}").mkdir()
     for field in (*FIELDS, "refmap"):
         if field != "refmap":
             scale = amplitude if field == "deltab" else amplitude * branch["vfact_scale"]
             filtered = lowpass(read(archive / f"ic_{field}", 256))
-        for level in (5, 6):
+        for level in (coarse, coarse + 1):
             n = 2**level
             if field == "refmap":
                 values = np.zeros((n, n, n))
-                if level == 5:
+                if level == coarse:
                     values[3*n//8:5*n//8, 3*n//8:5*n//8, 3*n//8:5*n//8] = 1
             else:
                 values = blocks(filtered, n) * scale
@@ -37,10 +37,12 @@ def prepare(archive):
             np.testing.assert_array_equal(read(path, n), values.astype("<f4"))
     for case in ("newtonian", "qumond"):
         Path(case).mkdir()
-        text = namelist(case).replace("initfile(1)='../ic4'", "initfile(1)='../ic5'")
-        text = text.replace("initfile(2)='../ic5'", "initfile(2)='../ic6'")
-        text = text.replace("levelmin=4", "levelmin=5").replace("levelmax=5", "levelmax=6")
+        text = namelist(case).replace("initfile(1)='../ic4'", f"initfile(1)='../ic{coarse}'")
+        text = text.replace("initfile(2)='../ic5'", f"initfile(2)='../ic{coarse + 1}'")
+        text = text.replace("levelmin=4", f"levelmin={coarse}").replace("levelmax=5", f"levelmax={coarse + 1}")
         text = text.replace("nstepmax=2", "nstepmax=1")
+        if coarse >= 6:
+            text = text.replace("ngridtot=15000", "ngridtot=100000")
         Path(case, "effective.nml").write_text(text)
         print(Path(case, "effective.nml").resolve())
 
@@ -84,7 +86,7 @@ def sample(cube, leaves):
     return result
 
 
-def measure(newton_path, qumond_path, archive):
+def measure(newton_path, qumond_path, archive, max_reference=128):
     n_epoch, _, n_coeff, newton = read_epoch(newton_path)
     q_epoch, _, q_coeff, qumond = read_epoch(qumond_path)
     np.testing.assert_array_equal(newton[:, :8], qumond[:, :8])
@@ -98,13 +100,13 @@ def measure(newton_path, qumond_path, archive):
         np.testing.assert_allclose(blocks(delta, n)*amplitude, read(Path(f"ic{level}/ic_deltab"), n),
                                    rtol=1.e-7, atol=1.e-14)
     density = (1 + delta*amplitude) * OMEGA / float(np.float32(OMEGA))
-    fields = spectral_newtonian(density, q_coeff[0], extra_sizes=(64, 128))
+    fields = spectral_newtonian(density, q_coeff[0], extra_sizes=tuple(m for m in (64, 128, 256) if m <= max_reference))
     indices = faces(newton)
     native = {"newtonian": newton[:, 10:13], "qumond": qumond[:, 10:13]}
     native["gap"] = native["qumond"] - native["newtonian"]
     result = {}
     previous = None
-    for size in (64, 128):
+    for size in (max_reference//2, max_reference):
         for level in np.unique(newton[:, 1]).astype(int):
             if 2**level > size:
                 raise ValueError("Reference smaller than AMR leaves")
@@ -131,10 +133,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("action", choices=("prepare", "measure"))
     parser.add_argument("archive", type=Path)
+    parser.add_argument("--coarse", type=int, choices=(5, 6), default=5)
+    parser.add_argument("--max-reference", type=int, choices=(128, 256), default=128)
     parser.add_argument("--newton", type=Path)
     parser.add_argument("--qumond", type=Path)
     args = parser.parse_args()
     if args.action == "prepare":
-        prepare(args.archive)
+        prepare(args.archive, args.coarse)
     else:
-        print(json.dumps(measure(args.newton, args.qumond, args.archive), indent=2, allow_nan=False))
+        print(json.dumps(measure(args.newton, args.qumond, args.archive, args.max_reference), indent=2, allow_nan=False))

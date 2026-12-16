@@ -9,7 +9,7 @@ from qumond_parent_force import interface_faces, interface_residual
 
 class InterfaceResolution(unittest.TestCase):
     def test_wrapped_slab(self):
-        for coarse in (4, 5):
+        for coarse in (4, 5, 6):
             fine = coarse + 1
             size = 2**fine
             for axis in range(3):
