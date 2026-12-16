@@ -1,0 +1,5 @@
+Short evolution test for corrected FDM Poisson gravity on fixed 128/256 composite mesh.
+One full HDF5 snapshot at a=0.0101, expected 539870192 bytes and capped at 750 MiB. No backups.
+Reuse the initial density output of job 1766266. Fine-phase interpolation rotates psi at fixed initial density.
+effective=/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_poisson_hires_1766373/effective.nml
+Free bytes before launch: 186367120244736.
