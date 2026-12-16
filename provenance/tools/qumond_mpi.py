@@ -40,8 +40,16 @@ def large():
     return data,np.array([.0015,.0004,0.,.0002,0.]),(l,r,axis,area,dist)
 
 
-def write_model(label, nproc):
+def write_model(label, nproc, full=False):
     data,coeff,faces = (small if label=="native" else large)()
+    if full and label=="gas64":
+        src=json.loads(Path("native/audit.json").read_text())
+        a=src["a_end"]
+        h0=float(np.float32(67.36))
+        box=float(np.float32(25/.6736))
+        mom=float(np.float32(.0493017))
+        # Use the header's binary32 values in the same code-unit convention.
+        coeff=np.array([1.5*mom*a,1.2e-8*3.08e24*a**3/(1.e12*h0**2*box),0.,0.,0.])
     l,r,axis,area,dist = faces
     axes = np.arange(len(l)),axis
     displacement = data[r,1:4]-data[l,1:4]
@@ -82,7 +90,7 @@ def write_model(label, nproc):
         integer = lambda x: np.asarray(x,dtype="<i4")
         real = lambda x: np.asarray(x,dtype="<f8")
         with Path(f"{label}.{nproc}.{rank}.bin").open("xb") as output:
-            integer([len(local),len(slots),len(ll),label=="native"]).tofile(output)
+            integer([len(local),len(slots),len(ll),label=="native" or full]).tofile(output)
             real(coeff).tofile(output)
             integer(local+1).tofile(output)
             integer(owner[ghosts]).tofile(output)
@@ -94,12 +102,12 @@ def write_model(label, nproc):
             real(np.column_stack((area[faces_at_rank],dist[faces_at_rank]))).tofile(output)
 
 
-def compare():
+def compare(full=False):
     rows=[]
-    for label in ("native","gas64"):
+    for label in (("gas64",) if full else ("native","gas64")):
         data,_,faces = (small if label=="native" else large)()
         weights=data[:,4]**3
-        nvalue = 13 if label=="native" else 7
+        nvalue = 13 if (label=="native" or full) else 7
         def read(count):
             ref = np.empty((len(data),nvalue))
             seen = np.zeros(len(data),dtype=int)
@@ -113,7 +121,7 @@ def compare():
                     ref[ids]=np.fromfile(f,dtype="<f8").reshape(n,nvalue)
                 meta = json.loads(Path(f"{label}.{count}.{rank}.metrics").read_text())
                 assert meta["leaves"]==n
-                if label=="native":
+                if label=="native" or full:
                     assert max(meta["residual_newton"],meta["residual_qumond"])<=1.e-9
             np.testing.assert_array_equal(seen,1)
             assert np.isfinite(ref).all()
@@ -125,14 +133,22 @@ def compare():
             np.testing.assert_allclose(ref[:,2],data[:,8],atol=1.e-11*np.max(abs(data[:,8])),rtol=0.)
             source=np.loadtxt("native/leaf.tsv")
             np.testing.assert_allclose(ref[:,4:7],-source[:,10:13],atol=1.e-11*np.max(abs(source[:,10:13])),rtol=0.)
-        for ranks in (1,2,4):
+        if full:
+            rms=np.sqrt(weights@np.sum(ref[:,10:13]**2,axis=1))
+            txt=Path("native/publication.txt").read_text().split()
+            expected=float(txt[-1])
+            assert int(txt[3])==len(data)
+            discrepancy=abs(rms/expected-1.)
+            assert discrepancy<2.e-7,(rms,expected,discrepancy)
+            print("QUMOND acceleration RMS, replay and native",rms,expected,"relative difference",discrepancy)
+        for ranks in ((1,4) if full else (1,2,4)):
             got=read(ranks)
             absolute=abs(got-ref)
             peak=abs(ref).max(axis=0)
             scale=np.maximum(peak,np.finfo(float).tiny)
             relative=absolute.max(axis=0)/scale
             frozen_error=max(relative[:7])
-            solved_error=max(relative[7:]) if label=="native" else 0.
+            solved_error=max(relative[7:]) if (label=="native" or full) else 0.
             assert frozen_error<2.e-12 and solved_error<5.e-8, (label,ranks,relative)
             defects = abs(weights@got[:,:3])/(weights@abs(got[:,:3]))
             assert np.max(defects)<2.e-13
@@ -154,5 +170,10 @@ if __name__ == "__main__":
                 write_model(name,ranks)
     elif sys.argv[1]=="compare":
         compare()
+    elif sys.argv[1]=="solve-prepare":
+        for ranks in (1,4):
+            write_model("gas64",ranks,full=True)
+    elif sys.argv[1]=="solve-compare":
+        compare(full=True)
     else:
         raise ValueError("Choose prepare or compare")
