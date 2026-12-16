@@ -1,0 +1,17 @@
+{
+  "completed_coarse_steps": 1,
+  "levels": {
+    "5": {
+      "representation": "wave",
+      "calls": 1,
+      "fdm_elapsed": 1.7779935157463198,
+      "gas_elapsed": 1.7779935157463198,
+      "zero_fdm_calls": 0,
+      "changed_after_selection": 0,
+      "maximum_fractional_difference": 0.0
+    }
+  },
+  "matched": true,
+  "mismatch_count": 0,
+  "first_mismatch": null
+}

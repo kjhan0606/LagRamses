@@ -1,0 +1,9 @@
+{
+  "elapsed": 1.7779935157463198,
+  "previous_dt": 0.0,
+  "expected_change_l2": 0.00032955984521425025,
+  "elapsed_error_l2": 3.5392227896679167e-16,
+  "previous_dt_error_l2": 0.0003295598452142513,
+  "mass_relative_error": 5.10702591327572e-15,
+  "clock": "elapsed_interval"
+}

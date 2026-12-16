@@ -1,0 +1,6 @@
+effective_namelist=/gpfs/kjhan/RAR_QUMOND/runs/fdm_grafic_phase_1764279/effective.nml
+purpose=lagCAMB interpolated first force and wave step
+nstepmax=1; noutput=2; aout=0.009899999778717757,1.1; tout=1.0d100,1.0d100; foutput=1; fbackup=1000000000
+initial z=99; dumps=2; estimate=8 MiB each, 16 MiB total; cap=32 MiB each; minimum free space=2 GiB
+free_bytes=189968366436352
+Reuse the verified full CPU executable without a source checkout.
