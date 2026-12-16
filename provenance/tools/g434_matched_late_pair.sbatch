@@ -14,11 +14,18 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 rev=${1:?Pass the analysis revision}
 job=${2:?Pass the matched-epoch LCDM job}
 mode=${3:-pair}
+epoch=${4:-step24}
 [[ $job =~ ^[1-9][0-9]*$ ]]
 [[ "$mode" == pair || "$mode" == jeans ]]
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/g434_matched_late_pair.sbatch")
 lcdm=$base/runs/lcdm_g434_qumond_epoch_$job
-qumond=$base/runs/qumond_g434_sources_1764616
+case "$epoch" in
+    step24) qumond=$base/runs/qumond_g434_sources_1764616; snapshot_number=00003 ;;
+    step72) qumond=$base/runs/qumond_g434_sources_1765622; snapshot_number=00004 ;;
+    *) echo "Expected step24 or step72" >&2; exit 2 ;;
+esac
+qumond_output=$qumond/output_$snapshot_number
+qumond_info=$qumond_output/info_$snapshot_number.txt
 lcdm_ic=$base/initial_conditions/lcdm_g434_enclosing_z99_1746560/ics/level_008
 qumond_ic=$base/initial_conditions/qumond_g434_zoom_ic_1763070/zoom/ics/level_008
 (
@@ -31,10 +38,10 @@ qumond_ic=$base/initial_conditions/qumond_g434_zoom_ic_1763070/zoom/ics/level_00
     grep -Fxq G434_QUMOND_ADAPTIVE_CHECKPOINT_VERIFIED COMPLETE
     sha256sum --strict --status -c artifacts.sha256 checkpoint.sha256
 )
-grep -Fxq "matched_qumond_checkpoint=$qumond/output_00003" "$lcdm/output_policy.txt"
-target=$(awk '$1=="aexp" && $2=="=" {printf "%.17g\n",$3}' "$qumond/output_00003/info_00003.txt")
+grep -Fxq "matched_qumond_checkpoint=$qumond_output" "$lcdm/output_policy.txt"
+target=$(awk '$1=="aexp" && $2=="=" {printf "%.17g\n",$3}' "$qumond_info")
 lcdm_snapshot=$lcdm/zoom/output_00001/data_00001.h5
-qumond_snapshot=$qumond/output_00003/data_00003.h5
+qumond_snapshot=$qumond_output/data_$snapshot_number.h5
 out=$base/analysis/g434_matched_late_pair_${SLURM_JOB_ID:?}
 mkdir "$out"
 cd "$out"
@@ -49,7 +56,7 @@ printf '%s  %s\n' \
     f4a4dc07ba59c3734c70802fad086d812de7c5ab3498d592f1123a2698434a37 "$qumond_ic/ic_refmap" > inputs.sha256
 sha256sum job.sbatch revision.txt provenance/tools/*.py \
     "$lcdm/artifacts.sha256" "$lcdm/zoom/verification.json" "$lcdm/output_policy.txt" \
-    "$qumond/checkpoint.sha256" "$qumond/output_00003/info_00003.txt" >> inputs.sha256
+    "$qumond/checkpoint.sha256" "$qumond_info" >> inputs.sha256
 sha256sum --strict --status -c inputs.sha256
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 python=(env -u LD_LIBRARY_PATH -u PYTHONPATH -u PYTHONHOME -u PYTHONOPTIMIZE

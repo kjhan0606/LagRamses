@@ -16,10 +16,20 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 rev=${1:?Pass the full runner revision}
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/lcdm_g434_qumond_epoch.sbatch")
 standard=$base/runs/lcdm_g434_hllc_1762380
+steps=2
+expected_step=24
+max_scale=0.01108
 case "${2:-step8}" in
     step8) qumond=$base/runs/qumond_g434_sources_1764313; output=00002 ;;
     step24) qumond=$base/runs/qumond_g434_sources_1764616; output=00003 ;;
-    *) echo "Expected step8 or step24" >&2; exit 2 ;;
+    step72)
+        qumond=$base/runs/qumond_g434_sources_1765622
+        output=00004
+        expected_step=72
+        max_scale=0.01165
+        steps=4
+        ;;
+    *) echo "Expected step8, step24, or step72" >&2; exit 2 ;;
 esac
 qumond_info=$qumond/output_$output/info_$output.txt
 parent=$base/runs/lcdm_g434_twelve_from_1752802/zoom
@@ -52,7 +62,7 @@ if [[ "$output" == 00002 ]]; then
     test "$target" = 0.0101527461384041
 else
     env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -sB - \
-        "$qumond/output_$output/data_$output.h5" "$target" <<'PYTHON'
+        "$qumond/output_$output/data_$output.h5" "$target" "$expected_step" "$max_scale" <<'PYTHON'
 import math
 import sys
 
@@ -61,10 +71,10 @@ import h5py
 with h5py.File(sys.argv[1], "r") as checkpoint:
     header = checkpoint["header"].attrs
     epoch = float(header["aexp"].item())
-    if int(header["nstep_coarse"].item()) != 24:
-        raise ValueError("Expected the independent QUMOND step-24 checkpoint")
-    if not 0.0101527461384041 < epoch < 0.01108:
-        raise ValueError("Epoch is outside the verified LCDM early-time bracket")
+    if int(header["nstep_coarse"].item()) != int(sys.argv[3]):
+        raise ValueError("Unexpected coarse step in the QUMOND checkpoint")
+    if not 0.0101527461384041 < epoch < float(sys.argv[4]):
+        raise ValueError("Epoch is outside the registered LCDM early-time bracket")
     if not math.isclose(epoch, float(sys.argv[2]), rel_tol=1e-12):
         raise ValueError("Checkpoint header and info disagree")
 PYTHON
@@ -90,12 +100,12 @@ mkdir zoom
     for level in 8 9 10 11 12; do ln -s "$parent/ic$level"; done
     grep -E '  (ic[0-9]+/|../ssp/|../ramses_final3d)' "$parent/matched.sha256" > donor.sha256
     sha256sum --strict --status -c donor.sha256
-    sed -e 's/^  nstepmax=12$/  nstepmax=2/' \
+    sed -e "s/^  nstepmax=12$/  nstepmax=$steps/" \
         -e 's/^  noutput=1$/  noutput=2\n  match_aout=.true./' \
         -e "s/^  aout=1.1$/  aout=$target,1.1/" \
         -e 's/^  tout=1.0d100$/  tout=1.0d100,1.0d100/' \
         "$standard/full/effective.nml" > effective.nml
-    for token in 'nstepmax=2' 'noutput=2' 'match_aout=.true.' "aout=$target,1.1" 'tout=1.0d100,1.0d100' \
+    for token in "nstepmax=$steps" 'noutput=2' 'match_aout=.true.' "aout=$target,1.1" 'tout=1.0d100,1.0d100' \
         'foutput=1000000000' 'fbackup=1000000000' "riemann='hllc'" 'levelmin=8' 'levelmax=13' \
         'cosmo=.true.' 'pic=.true.' 'hydro=.true.' 'poisson=.true.' 'use_fftw=.true.' 'use_mond=.false.' \
         'abort_on_mg_nonconvergence=.true.' 'cooling=.true.' 'metal=.true.' 'sink=.false.' \
@@ -105,7 +115,7 @@ mkdir zoom
 )
 printf '%s\n' 'Group 434 LCDM shared-scale-factor short evolution with HLLC hydro and CDM.' \
     "effective_namelist=$root/zoom/effective.nml" "first_output_a=$target z=$redshift" "matched_qumond_checkpoint=$qumond/output_$output" \
-    'noutput=2. The second aout=1.1 lies beyond nstepmax=2. Both tout values are 1e100.' \
+    "noutput=2. The second aout=1.1 lies beyond nstepmax=$steps. Both tout values are 1e100." \
     'foutput=fbackup=1000000000. Expect one HDF5 snapshot and no backups.' \
     "Estimated snapshot 20.9 to 28.1 GB. Allowed snapshot bytes 51539607552. Free bytes $free." > output_policy.txt
 cat output_policy.txt
