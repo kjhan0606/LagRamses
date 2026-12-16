@@ -1,0 +1,1 @@
+Matched baryon-only GRAFIC seed for Group 434 at redshift 99. L8 phase and normalization check before L8-L12 zoom. Existing white-noise files are read by link. Approximately 4 GiB of GRAFIC files and build files under an 8 GiB total budget. Available bytes 190869168717824. RAMSES steps, snapshots and backups all zero.

@@ -1,0 +1,22 @@
+{
+  "ic_deltab": {
+    "correlation": 1.0,
+    "rms_ratio": 0.9999999999916199,
+    "residual_over_second_rms": 2.5623672254619765e-08
+  },
+  "ic_velbx": {
+    "correlation": 0.9999999999999998,
+    "rms_ratio": 1.0000000000927456,
+    "residual_over_second_rms": 2.5383520260074684e-08
+  },
+  "ic_velby": {
+    "correlation": 0.9999999999999996,
+    "rms_ratio": 1.0000000000868088,
+    "residual_over_second_rms": 2.3070006525614357e-08
+  },
+  "ic_velbz": {
+    "correlation": 0.9999999999999997,
+    "rms_ratio": 1.000000000096047,
+    "residual_over_second_rms": 2.7660949645200268e-08
+  }
+}
