@@ -1349,6 +1349,30 @@ These results support a shared kinetic operator for
 another native implementation step. They do not verify an
 integrated gravity solver or adaptive cosmological evolution.
 
+[Grammar 1766242](results/fdm_amr_composite_native_1766242/)
+integrated the shared kinetic operator in lagRamses with gas
+and self-gravity. The native prototype uses the accepted
+synchronous gas interval and the existing leaf potentials,
+and is guarded to one rank and a fixed periodic two-level
+mesh. On the registered patch the maximum composite relative
+CN residual was 1.20e-16. The midpoint interface current
+balanced the fine wave mass change to 2.28e-16 code mass
+units at each half drift. Relative to the matched uniform
+wave reference, the reconstructed final acceleration
+discrepancy decreased from 7.40 to 4.72 per cent in the fine
+interior and from 7.52 to 5.12 per cent in the fine-interface
+band. Exterior agreement stayed at about 0.81 per cent.
+The remaining force error requires a spatial-refinement
+test before adapting this path for galaxy simulations.
+Astra 6.3 reviewed the integration conditions.
+
+The effective namelists are under
+`/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_composite_native_1766242`
+in `native_wave/effective.nml` and `composite_wave/effective.nml`.
+The experiment wrote two initial and two final snapshots and
+no backups. Available space at launch was 186840103518208
+bytes.
+
 ### Matched baryonic accelerations for FDM and QUMOND
 
 [rar_zoom_fdm_bends.py](tools/rar_zoom_fdm_bends.py) uses one FDM
