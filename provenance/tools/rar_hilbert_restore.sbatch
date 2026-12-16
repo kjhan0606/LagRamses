@@ -19,7 +19,8 @@ fft_artifact=${3:-}
 extension=${4:-}
 [[ "$model" == newton || "$model" == qumond || "$model" == stellar || "$model" == adaptive || "$model" == zoom-tracer ]]
 if [[ -n "$extension" ]]; then
-    [[ "$extension" == --extend-level && "$model" == zoom-tracer && -n "$fft_artifact" ]]
+    [[ "$model" == zoom-tracer && -n "$fft_artifact" ]]
+    [[ "$extension" == --extend-level || "$extension" == --extend-refine ]]
 fi
 script=provenance/tools/rar_hilbert_restore.sbatch
 cmp "$0" <(git -C "$repo" show "$revision:$script")
@@ -81,10 +82,22 @@ if [[ -n "$extension" ]]; then
     sed -i -e 's/^ n_star=0.01$/ n_star=1.d10/' \
         -e '/^ create_sinks=.true.$/a\ n_sink=1.d10' continuous/effective.nml
 fi
+if [[ "$extension" == --extend-refine ]]; then
+    # This fixture exercises newly occupied cells without changing
+    # an active Bondi sampler's effective radius.
+    sed -i -e 's/^ levelmax=10$/ levelmax=5/' \
+        -e 's/^ sink=.true.$/ sink=.false./' \
+        -e 's/^ create_sinks=.true.$/ create_sinks=.false./' \
+        -e 's/^ m_refine=60\.,7\.02,8\*1\.d9$/ m_refine=60.,7.02,0.9,7*1.d9/' continuous/effective.nml
+fi
 sed -e '/ outformat='\''hdf5'\''/a\ informat="hdf5"' -e 's/ nrestart=0/ nrestart=1/' \
     -e "s/^ foutput=$interval$/ foutput=$((2*interval))/" continuous/effective.nml > resume/effective.nml
-if [[ -n "$extension" ]]; then
+if [[ "$extension" == --extend-level ]]; then
     sed -i -e 's/^ levelmax=10$/ levelmax=11/' -e 's/^ nsubcycle=10\*1$/ nsubcycle=11*1/' resume/effective.nml
+elif [[ "$extension" == --extend-refine ]]; then
+    sed -i 's/^ levelmax=5$/ levelmax=6/' resume/effective.nml
+    grep -Fxq ' m_refine=60.,7.02,0.9,7*1.d9' resume/effective.nml
+    grep -Fxq ' sink=.false.' resume/effective.nml
 fi
 printf '%s checkpoint verification with four CPU ranks. %s/{continuous,resume}/effective.nml. noutput=1 aout=1.1 tout=1e100 fbackup=1e9. Continuous snapshots at steps %s and %s. Resume writes only at step %s. Three dumps, <=64 MiB each, up to 256 MiB total with logs and build. Available bytes %s.\n' \
     "$model" "$out" "$interval" "$((2*interval))" "$((2*interval))" "$free" > storage.txt
@@ -92,7 +105,7 @@ cat storage.txt
 git -C "$repo" archive "$revision" patch/lagRamses/{backup_hdf5,restore_hdf5,amr_step.jaehyun,qumond_composite_runtime,poisson_commons,flag_utils.kjhan,init_part,init_time.kjhan,qumond_composite_particles}.f90 \
     patch/lagRamses/{amr_index.h,bimond_rational.f90} patch/cuRamses/adaptive_loop.jaehyun.f90 \
     tests/{check_qumond_cosmo_step,check_grafic_zoom_reader}.py \
-    provenance/tools/{qumond_zoom_tracer,lcdm_g434_metal_layout}.py | tar xf -
+    provenance/tools/{qumond_zoom_tracer,lcdm_g434_metal_layout,g434_active_cap_restart}.py | tar xf -
 module purge
 module load intel/tbb/2022.3 intel/umf/1.0.2 intel/compiler-rt/2025.3.0 intel/compiler/2025.3.0 intel/mpi/2021.17
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
@@ -188,7 +201,10 @@ if [[ "$model" != newton ]]; then
 fi
 if [[ "$model" == stellar || "$model" == adaptive || "$model" == zoom-tracer ]]; then
     export RAR_QUMOND_STELLAR_PIC=1 RAR_QUMOND_STELLAR_SOURCES=1 RAR_NATIVE_PARTICLE_ROLE=baryon
-    export RAR_QUMOND_SINK_SOURCES=1 RAR_QUMOND_FRESH_SINK=1 RAR_QUMOND_EVOLVE_DT=0.05
+    export RAR_QUMOND_EVOLVE_DT=0.05
+    if [[ "$extension" != --extend-refine ]]; then
+        export RAR_QUMOND_SINK_SOURCES=1 RAR_QUMOND_FRESH_SINK=1
+    fi
     export RAR_COOLING_FRW_INTEGRAL=1 PHASE0_STELLAR_ENRICHMENT=1 RAR_AGN_COMMIT_LEDGER=1
     export RAR_SINK_ACCRETION_LEDGER=1
     export PHASE0_YIELD_TABLE="$out/ssp/phase0_yields.dat"
@@ -222,8 +238,10 @@ for mode in continuous resume; do
     )
 done
 grep -Fq 'HDF5: streaming restore with saved Hilbert ownership' resume/run.log
-if [[ -n "$extension" ]]; then
+if [[ "$extension" == --extend-level ]]; then
     grep -Eq 'RAR_QUMOND_RESTART_LEVEL_EXTENSION_V1[[:space:]]+10[[:space:]]+11' resume/run.log
+elif [[ "$extension" == --extend-refine ]]; then
+    grep -Eq 'RAR_QUMOND_RESTART_LEVEL_EXTENSION_V1[[:space:]]+5[[:space:]]+6' resume/run.log
 fi
 if [[ "$model" != newton ]]; then
     grep -Fq RAR_QUMOND_RESTART_CLOCK_V1 resume/run.log
@@ -234,6 +252,9 @@ for path in continuous/output_0000{1,2} resume/output_00002; do
     test -f "$path/COMPLETE"
     test "$(stat -c %s "$path"/data_*.h5)" -le 67108864
 done
+if [[ "$extension" == --extend-refine ]]; then
+    env -u LD_LIBRARY_PATH "$python" -B provenance/tools/g434_active_cap_restart.py > summary.json
+else
 env -u LD_LIBRARY_PATH "$python" -B - "$model" "$interval" "$extension" <<'PY' > summary.json
 import json
 import sys
@@ -366,7 +387,11 @@ with h5py.File("continuous/output_00001/data_00001.h5") as checkpoint, \
                       maximum_relative_stellar_difference=max(particle_errors.values()), receipt_sums=receipt_sums)
     print(json.dumps(output, indent=2))
 PY
+fi
 test "$(du -sb "$out" | cut -f1)" -lt 268435456
 sha256sum job.sbatch revision.txt summary.json storage.txt build.log */effective.nml */run.log \
     continuous/output_*/data_*.h5 resume/output_00002/data_00002.h5 > artifacts.sha256
+if [[ "$extension" == --extend-refine ]]; then
+    sha256sum provenance/tools/g434_active_cap_restart.py >> artifacts.sha256
+fi
 echo HILBERT_STREAMING_CHECKPOINT_VERIFIED > COMPLETE
