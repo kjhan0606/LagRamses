@@ -15,6 +15,32 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 revision=$1
 tool=provenance/tools/qumond_pressure_wave
 cmp "$0" <(git -C "$repo" show "$revision:$tool.sbatch")
+if [[ -n "${2:-}" ]]; then
+    [[ "$2" =~ ^[1-9][0-9]*$ ]]
+    parent=$base/analysis/qumond_pressure_wave_$2
+    (cd "$parent"; sha256sum --strict --status -c inputs.sha256
+     test -z "$(find . -type d \( -name 'output_*' -o -name 'backup_*' \) -print -quit)"
+     for f in [45]_*/run.log; do
+         grep -Fq 'Run completed' "$f"
+         ! grep -Ei 'failed to converge|FATAL:|ERROR:|NaN/Inf detected' "$f"
+     done)
+    out=$base/analysis/qumond_pressure_wave_replay_$SLURM_JOB_ID
+    mkdir "$out"
+    cd "$out"
+    trap 'touch FAILED' ERR
+    cp "$0" job.sbatch
+    printf '%s\n' "$revision" > revision.txt
+    git -C "$repo" archive "$revision" provenance/tools tests/{check_qumond_cosmo_step,check_grafic_zoom_reader}.py | tar -xf -
+    sha256sum job.sbatch revision.txt "$tool.py" "$parent/inputs.sha256" \
+        "$parent"/[45]_*/{run.log,composite_epoch_*_leaf.tsv,gravity_kicks_*.tsv} > inputs.sha256
+    export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+    env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -sB "$tool.py" \
+        analyze "$parent" --output pressure_wave.json
+    sha256sum --strict --status -c inputs.sha256
+    sha256sum inputs.sha256 pressure_wave.json > artifacts.sha256
+    printf 'QUMOND_PRESSURE_WAVE_VERIFIED\n' > COMPLETE
+    exit
+fi
 build=$base/builds/qumond_g434_fft_1765857
 (cd "$build"; grep -Fxq G434_MPI_FFT_EXTERNAL_RECENTER_RELINK_VERIFIED COMPLETE
  sha256sum --strict --status -c artifacts.sha256)

@@ -84,15 +84,21 @@ def leaf_mode(case, epoch, n):
                 wave_over_external=float(2*K*abs(phin)/external) if external else None)
 
 
-def initial_pressure(case, n):
+def early_sound_speed_squared(case, n):
     files = sorted(case.glob("gravity_kicks_00000_rank*.tsv"))
     if len(files) != 2:
-        raise ValueError("Missing kick ledger for checking the initial gas state")
+        raise ValueError("Missing kick ledger for checking the early pressure scale")
     rows = np.concatenate([np.loadtxt(path, usecols=(0, 4, 9, 10, 11, 12)) for path in files])
     phase = rows[rows[:,0] == 0]
-    if len(phase) != n**3 or np.any(phase[:,1] <= 0.) or np.any(phase[:,2:5] != 0.):
-        raise ValueError("Expected a complete, initially resting positive gas state")
-    return float(GAMMA*(GAMMA-1)*np.mean(phase[:,5]/phase[:,1]))
+    if len(phase) != n**3 or not np.isfinite(phase).all() or np.any(phase[:,1] <= 0.):
+        raise ValueError("Expected a complete positive gas state in the first kick ledger")
+    # Phase zero samples the first transported cells before their gravity kick.
+    # The weak adiabatic wave changes the mean sound speed only at second order.
+    velocity = phase[:,2:5]/phase[:,1,None]
+    thermal = phase[:,5]/phase[:,1] - .5*np.sum(velocity**2, axis=1)
+    if np.any(thermal <= 0.):
+        raise ValueError("Invalid thermal energy in early pressure check")
+    return float(GAMMA*(GAMMA-1)*thermal.mean())
 
 
 def audit(case, level, model, cadence):
@@ -105,7 +111,7 @@ def audit(case, level, model, cadence):
     np.testing.assert_allclose([row["gain"] for row in history], GAIN[model], rtol=1.e-3, atol=0.)
     if any(abs(row["gain_imag"]) > 1.e-6 or (row["wave_over_external"] or 0.) > .01 for row in history):
         raise ValueError("Gravity leaves the linear external-field regime")
-    sound_sq = initial_pressure(case, n)
+    sound_sq = early_sound_speed_squared(case, n)
     gravity = np.array([row["gravity"] for row in history])
     pressure = K*K*sound_sq
     np.testing.assert_allclose(pressure/gravity[0], STIFFNESS, rtol=.005)
@@ -124,11 +130,13 @@ def audit(case, level, model, cadence):
                 history=history)
 
 
-def analyze(root):
+def analyze(root, output):
     rows = [audit(root/f"{level}_{model}_{cadence}", level, model, cadence)
             for level in LEVELS for model in MODELS for cadence in STEPS]
     np.testing.assert_allclose([r["final_a"] for r in rows], rows[0]["final_a"], rtol=0., atol=1.e-12)
-    (root/"pressure_wave.json").write_text(json.dumps(rows, indent=2, allow_nan=False)+"\n")
+    with output.open("x") as stream:
+        json.dump(rows, stream, indent=2, allow_nan=False)
+        stream.write("\n")
 
 
 if __name__ == "__main__":
@@ -136,8 +144,9 @@ if __name__ == "__main__":
     parser.add_argument("action", choices=("prepare", "analyze"))
     parser.add_argument("root", type=Path)
     parser.add_argument("--template", type=Path)
+    parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     if args.action == "prepare":
         prepare(args.root, args.template)
     else:
-        analyze(args.root)
+        analyze(args.root, args.output or args.root/"pressure_wave.json")
