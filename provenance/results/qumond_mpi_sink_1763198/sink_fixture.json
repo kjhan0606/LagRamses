@@ -1,0 +1,10 @@
+{
+  "gas_and_sink_fixture": "/gpfs/kjhan/RAR_QUMOND/runs/qumond_seed_1753181",
+  "stellar_abundances": "/gpfs/kjhan/RAR_QUMOND/runs/qumond_cosmo_stellar_1751171",
+  "fields_replaced": [
+    "ic_pvar_00001",
+    "ic_pvar_00002",
+    "ic_pvar_00003",
+    "ic_pvar_00006"
+  ]
+}
