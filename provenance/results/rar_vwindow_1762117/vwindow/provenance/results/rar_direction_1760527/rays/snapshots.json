@@ -1,0 +1,46 @@
+{
+  "newtonian05": {
+    "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_fr02_uniform512_456162/newtonian/output_00001/data_00001.h5",
+    "snapshot_sha256": "0d47f5c5cba2d07f4c3a3cf563b48efe0bf0f58116ad00b90f4dcb8b69c034eb",
+    "level": 9,
+    "nmesh": 512,
+    "boxlen_code": 1.0,
+    "dx_code": 0.001953125,
+    "dx_kpc": 0.1250000000000003,
+    "unit_length_cm": 1.97483365215448e+23,
+    "unit_time_s": 3870767965518460.0
+  },
+  "qumond05": {
+    "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_fr02_uniform512_456162/qumond/output_00001/data_00001.h5",
+    "snapshot_sha256": "2f87ac0df205e5efb16751270736d1e5fdacc41cd292cda8d032920dcd0fd013",
+    "level": 9,
+    "nmesh": 512,
+    "boxlen_code": 1.0,
+    "dx_code": 0.001953125,
+    "dx_kpc": 0.1250000000000003,
+    "unit_length_cm": 1.97483365215448e+23,
+    "unit_time_s": 3870767965518460.0
+  },
+  "newtonian07": {
+    "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_fr02_ml07_uniform512_457508/newtonian/output_00001/data_00001.h5",
+    "snapshot_sha256": "d04620736dbc053c779cb38cf8e8a306b5e24c969c4041ef9c18eaf2c2251a2b",
+    "level": 9,
+    "nmesh": 512,
+    "boxlen_code": 1.0,
+    "dx_code": 0.001953125,
+    "dx_kpc": 0.1250000000000003,
+    "unit_length_cm": 1.97483365215448e+23,
+    "unit_time_s": 3870767965518460.0
+  },
+  "qumond07": {
+    "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_fr02_ml07_uniform512_457508/qumond/output_00001/data_00001.h5",
+    "snapshot_sha256": "36ab7a594437ecaa41e2da40babaa5fe2b555c8a6a1fd1217a4c50690e2f0ca5",
+    "level": 9,
+    "nmesh": 512,
+    "boxlen_code": 1.0,
+    "dx_code": 0.001953125,
+    "dx_kpc": 0.1250000000000003,
+    "unit_length_cm": 1.97483365215448e+23,
+    "unit_time_s": 3870767965518460.0
+  }
+}

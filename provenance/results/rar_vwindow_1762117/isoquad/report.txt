@@ -1,0 +1,52 @@
+Mixed solenoidal and gradient errors [np.float64(0.00025121480987166933), np.float64(6.280465325048112e-05), np.float64(1.5701260332345868e-05)]
+Setting 0 128 192 512 (-8, 6)
+Analytic vector tests at all selected points 18 128 {'sphere': np.float64(3.062039740208898e-06), 'sphere_extra': np.float64(1.0474104032808158e-06), 'flat': np.float64(0.0009441084416303466), 'sheet_extra': np.float64(0.009515733445266704)}
+disc 0 0.1 0.5 q0=0.4 vertical forces [ 9.66879137 16.06226721]
+disc 0 0.1 0.7 q0=0.4 vertical forces [11.67126243 20.01600557]
+disc 0 0.2 0.5 q0=0.4 vertical forces [ 9.5530416 16.0637846]
+disc 0 0.2 0.7 q0=0.4 vertical forces [11.56197578 20.01577411]
+disc 0 0.4 0.5 q0=0.4 vertical forces [ 9.21535137 15.97930379]
+disc 0 0.4 0.7 q0=0.4 vertical forces [11.24736703 19.933639  ]
+disc 0 0.8 0.5 q0=0.4 vertical forces [ 8.78582142 15.71113845]
+disc 0 0.8 0.7 q0=0.4 vertical forces [10.8505298  19.67943488]
+Setting 1 256 384 512 (-8, 6)
+Analytic vector tests at all selected points 18 256 {'sphere': np.float64(3.062039740301644e-06), 'sphere_extra': np.float64(1.0474104032055769e-06), 'flat': np.float64(5.527032353163282e-05), 'sheet_extra': np.float64(0.0047672101928694895)}
+disc 1 0.1 0.5 q0=0.4 vertical forces [ 9.67176559 16.06278812]
+disc 1 0.1 0.7 q0=0.4 vertical forces [11.67440496 20.01660958]
+disc 1 0.2 0.5 q0=0.4 vertical forces [ 9.55475132 16.06418183]
+disc 1 0.2 0.7 q0=0.4 vertical forces [11.56398398 20.01626479]
+disc 1 0.4 0.5 q0=0.4 vertical forces [ 9.21673363 15.97966846]
+disc 1 0.4 0.7 q0=0.4 vertical forces [11.24908057 19.93410006]
+disc 1 0.8 0.5 q0=0.4 vertical forces [ 8.78712427 15.71149531]
+disc 1 0.8 0.7 q0=0.4 vertical forces [10.85217155 19.67988882]
+Setting 2 512 768 1024 (-8, 6)
+Analytic vector tests at all selected points 18 512 {'sphere': np.float64(7.85257157671219e-07), 'sphere_extra': np.float64(2.710319550110742e-07), 'flat': np.float64(8.472727532229031e-07), 'sheet_extra': np.float64(0.0024560204045284634)}
+disc 2 0.1 0.5 q0=0.4 vertical forces [ 9.67207119 16.06286548]
+disc 2 0.1 0.7 q0=0.4 vertical forces [11.67472882 20.01669938]
+disc 2 0.2 0.5 q0=0.4 vertical forces [ 9.55492325 16.06424061]
+disc 2 0.2 0.7 q0=0.4 vertical forces [11.56418665 20.01633758]
+disc 2 0.4 0.5 q0=0.4 vertical forces [ 9.21687197 15.97972259]
+disc 2 0.4 0.7 q0=0.4 vertical forces [11.24925272 19.9341686 ]
+disc 2 0.8 0.5 q0=0.4 vertical forces [ 8.78725479 15.71154825]
+disc 2 0.8 0.7 q0=0.4 vertical forces [10.85233655 19.67995626]
+Setting 3 256 384 1024 (-8, 6)
+Analytic vector tests at all selected points 18 256 {'sphere': np.float64(7.852571580458719e-07), 'sphere_extra': np.float64(2.7103195464870474e-07), 'flat': np.float64(5.531288815694074e-05), 'sheet_extra': np.float64(0.004767310217928034)}
+disc 3 0.1 0.5 q0=0.4 vertical forces [ 9.67176016 16.0627882 ]
+disc 3 0.1 0.7 q0=0.4 vertical forces [11.67439785 20.01660965]
+disc 3 0.2 0.5 q0=0.4 vertical forces [ 9.55474593 16.064182  ]
+disc 3 0.2 0.7 q0=0.4 vertical forces [11.56397689 20.01626494]
+disc 3 0.4 0.5 q0=0.4 vertical forces [ 9.21672798 15.9796687 ]
+disc 3 0.4 0.7 q0=0.4 vertical forces [11.24907325 19.93410028]
+disc 3 0.8 0.5 q0=0.4 vertical forces [ 8.78711847 15.71149543]
+disc 3 0.8 0.7 q0=0.4 vertical forces [10.8521641  19.67988893]
+Setting 4 256 384 512 (-10, 8)
+Analytic vector tests at all selected points 18 256 {'sphere': np.float64(3.0620777535670817e-06), 'sphere_extra': np.float64(1.0474291926666646e-06), 'flat': np.float64(5.526487033546802e-05), 'sheet_extra': np.float64(0.004767035990714641)}
+disc 4 0.1 0.5 q0=0.4 vertical forces [ 9.67176561 16.06278816]
+disc 4 0.1 0.7 q0=0.4 vertical forces [11.67440498 20.01660961]
+disc 4 0.2 0.5 q0=0.4 vertical forces [ 9.55475134 16.06418187]
+disc 4 0.2 0.7 q0=0.4 vertical forces [11.56398399 20.01626483]
+disc 4 0.4 0.5 q0=0.4 vertical forces [ 9.21673365 15.9796685 ]
+disc 4 0.4 0.7 q0=0.4 vertical forces [11.24908059 19.9341001 ]
+disc 4 0.8 0.5 q0=0.4 vertical forces [ 8.78712429 15.71149535]
+disc 4 0.8 0.7 q0=0.4 vertical forces [10.85217157 19.67988885]
+Checked 5 settings and 720 force entries
