@@ -1,0 +1,1 @@
+Fixed-source radial force analysis. Reads archived rings and halo parameters. No snapshots or backups.
