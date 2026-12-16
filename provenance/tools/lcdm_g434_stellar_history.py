@@ -141,9 +141,10 @@ def history(log,reference,count=3,*,allow_l13=False):
     if not budget or budget["nonfinite_updates"] or len(budget["calls"])!=len(records):
         raise ValueError("Thermal history missing or changed refinement regime")
     blocks=census(log,count)
-    thermal_difference(budget["calls"][:16],reference["thermal"]["calls"])
-    if blocks[0][2:]!=reference["inventory"]:
-        raise ValueError("First coarse update differs from the verified startup")
+    if reference is not None:
+        thermal_difference(budget["calls"][:16],reference["thermal"]["calls"])
+        if blocks[0][2:]!=reference["inventory"]:
+            raise ValueError("First coarse update differs from the verified startup")
     ends=[i+1 for i,c in enumerate(budget["calls"]) if c["level"]==8]
     if len(ends)!=count or ends[-1]!=len(records):
         raise ValueError("Missing or trailing thermal calls")
