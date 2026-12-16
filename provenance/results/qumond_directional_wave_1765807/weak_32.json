@@ -1,0 +1,35 @@
+[
+  {
+    "level": 5,
+    "geometry": "parallel",
+    "external_over_a0": 0.5,
+    "max_newtonian_wave_over_external": 0.0002689980779159249,
+    "cosine_squared": 1.0,
+    "expected_gain": 1.3333333333333335,
+    "measured_gain": 1.3333333377857373,
+    "phase_quadrature": 4.4076634046103016e-17,
+    "relative_gain_error": 3.3393028342487696e-09
+  },
+  {
+    "level": 5,
+    "geometry": "oblique",
+    "external_over_a0": 0.49999999999999994,
+    "max_newtonian_wave_over_external": 0.00026899807791592496,
+    "cosine_squared": 0.4999999999999999,
+    "expected_gain": 1.6666666666666667,
+    "measured_gain": 1.6666666772968932,
+    "phase_quadrature": -4.2385959737030937e-13,
+    "relative_gain_error": 6.3781357972914066e-09
+  },
+  {
+    "level": 5,
+    "geometry": "transverse",
+    "external_over_a0": 0.5,
+    "max_newtonian_wave_over_external": 0.0002689980779159249,
+    "cosine_squared": 0.0,
+    "expected_gain": 2.0,
+    "measured_gain": 1.9999999819680634,
+    "phase_quadrature": 5.92168863733676e-15,
+    "relative_gain_error": 9.015968305270405e-09
+  }
+]

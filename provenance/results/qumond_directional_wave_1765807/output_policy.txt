@@ -1,0 +1,6 @@
+available_bytes=188502155198464
+diagnostic_budget_bytes=2147483648
+run=initial z49 publication, runner can take the first internal step
+amplitude=0.001
+noutput=1 aout=1.1 tout=1e100
+nstepmax=0 foutput=1000000000 fbackup=1000000000 snapshots=0

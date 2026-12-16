@@ -276,3 +276,12 @@ on the vertical-force prediction and the admissible halo family,
 including tracer weighting, tilts, and displacements. The early power
 increase within QUMOND alone establishes neither an observational
 model exclusion nor an evolved galaxy.
+
+The [directional MPI wave calculation](results/qumond_directional_wave_1765807/)
+now verifies the linear gain on uniform 32³ and 64³ meshes for
+parallel, 45-degree, and transverse waves with an imposed Newtonian
+field of 0.5 a0. The 64³ oblique wave with ten times smaller density
+contrast trips the phantom balance check before publication. The
+successful run constrains the harmonic force ratio for a coherent
+nonzero background. It does not validate Jeans lengths in
+self-dominated gas or near AMR interfaces.
