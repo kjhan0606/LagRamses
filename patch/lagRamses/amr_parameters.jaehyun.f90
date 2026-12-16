@@ -463,6 +463,7 @@ module amr_parameters
   real(dp)::fdm_cn_tol=1.0d-10        ! CN BiCGSTAB relative-residual tolerance (fine-level kinetic drift)
   logical ::fdm_hjm_cn_reflect_probe=.false. ! Diagnostic only: close HJM–wave transport at the interface
   logical ::fdm_fft_uniform_transfer_probe=.false. ! Diagnostic only: preserve patch total with uniform amplitude factor
+  logical ::fdm_composite_kinetic=.false. ! Joint two-level wave kinetic update on synchronous leaves
   logical ::fdm_fft_covered_kick_probe=.false. ! Diagnostic only: rotate covered base FFT phases
   integer ::fdm_cost_mode=0           ! Deprecated FDM alias: 0=unchanged, 1=timed work balance
   ! Compute-only counters sampled with the load-balance CPU timer.  They are

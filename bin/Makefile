@@ -341,7 +341,7 @@ ADM_OBJ = dark_cooling_fine.o adm_hpm_mod.o adm_hpm_fine.o
 # Evaporating primordial black hole objects
 PBH_OBJ = pbh_evap_fine.o
 # Fuzzy Dark Matter objects
-FDM_OBJ = fdm_step.o fdm_hjm.o output_fdm.o light_cone.fdm.o
+FDM_OBJ = fdm_step.o fdm_composite.o fdm_hjm.o output_fdm.o light_cone.fdm.o
 
 AMROBJ = read_params.jaehyun.o init_amr.o init_time.kjhan.o init_refine.o adaptive_loop.jaehyun.o amr_step.jaehyun.o update_time.o \
          output_amr.kjhan.o flag_utils.kjhan.o physical_boundaries.kjhan.o virtual_boundaries.kjhan.o refine_utils.o nbors_utils.kjhan.o \
@@ -799,6 +799,7 @@ dark_energy_commons.o: scalar_de_commons.o
 init_time.o: scalar_de_commons.o
 multigrid_fine_commons.o: scalar_de_commons.o dark_energy_commons.o
 synchro_fine.kjhan.o: scalar_de_commons.o
+fdm_composite.o: amr_commons.kjhan.o poisson_commons.o fdm_commons.o
 output_fdm.o: amr_commons.kjhan.o poisson_commons.o ksection.o morton_keys.o morton_hash.o fdm_commons.o
 output_amr.kjhan.o: amr_parameters.jaehyun.o amr_commons.kjhan.o
 dynamic_exchange.o: amr_parameters.jaehyun.o amr_commons.kjhan.o mpi_large.o

@@ -346,8 +346,9 @@ subroutine update_time_with_fdm(ilevel,advance_fdm,fdm_clock_log,fdm_child_cycle
         if(fdm_clock_log)then
            write(*,'(A,1X,2(I0,1X),ES25.16E3)') 'RAR_FDM_COMMITTED_DT_V1', nstep_coarse,i,dtnew(i)
         end if
-        call fdm_step(i)
+        if(.not.fdm_composite_kinetic)call fdm_step(i)
      end do
+     if(fdm_composite_kinetic)call fdm_composite_step(dt)
   end if
   if(fdm_child_cycle>0) call fdm_advance_wave_child(ilevel,fdm_child_cycle,fdm_clock_log)
   t=t+dt
