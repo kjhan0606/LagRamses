@@ -50,7 +50,7 @@ def solve(sources,n,dx,unit):
     return samples
 
 
-def measure(meta, images, maps, mode):
+def measure(meta, images, maps, mode, iso='1_25p5', thickness='0.2', *, export=True):
     hashes = {r['file']:r['sha256'] for r in read_csv(meta/'s4g_inputs.csv')}
     stars = {r['object']:r for r in read_csv(meta/'s4g_geometry.csv')}
     profiles = read_csv(Path('profiles.csv'))
@@ -83,7 +83,7 @@ def measure(meta, images, maps, mode):
         (level,mad), = {(float(p['sky_mjy_sr']),float(p['sky_mad_mjy_sr']))
                         for p in profiles if p['name']==label and p['wcs']=='sip'}
         b, = [b for b in read_csv(Path('beams.csv')) if b['name']==label
-              and (b['weighting'],b['isophote'],b['thickness'])==('natural','1_25p5','0.2')]
+              and (b['weighting'],b['isophote'],b['thickness'])==('natural',iso,thickness)]
         pa = np.radians(float(b['pa_deg']))
         def rotate(x,y):
             return x*np.sin(pa)+y*np.cos(pa),(x*np.cos(pa)-y*np.sin(pa))/float(b['axis'])
@@ -110,7 +110,7 @@ def measure(meta, images, maps, mode):
         configs = {'base':(192,8),'wide':(288,8),'fine':(384,4)}
         ncell,dx = configs[mode]
         cases = [(.5,0),(.7,0)]
-        if mode=='base':
+        if mode=='base' and export:
             cases += [(.5,-1),(.5,1)]
         for ml,shift in cases:
             flux = image.astype(float)-level-shift*mad
@@ -135,7 +135,7 @@ def measure(meta, images, maps, mode):
                     m[r>=104] *= outer_sum/m[r>=104].sum()
                 if outer in (40,72,104,136):
                     ref, = [a for a in read_csv(star/'stars.csv') if a['name']==name and
-                            (a['iso'],a['thickness'],int(a['arcsec']))==('1_25p5','0.2',outer)]
+                            (a['iso'],a['thickness'],int(a['arcsec']))==(iso,thickness,outer)]
                     np.testing.assert_allclose(m.sum(),float(ref['median_fill'])-shift*float(ref['sky_shift']),rtol=1e-9)
             m *= ml/.5
             print(name,mode,ml,shift,m.sum(),gm.sum(),max(abs(gx)),max(abs(gy)),flush=True)
@@ -155,8 +155,10 @@ def measure(meta, images, maps, mode):
                     nfw=nfw[j].mean(),vbar=speeds[0][j],vq=speeds[1][j],vnfw=speeds[2][j],
                     dv=speeds[1][j]-speeds[2][j],q_std=q[j].std(),bar_std=bar[j].std()))
     assert len(rows)==6*len(cases)
-    write_csv(Path('fields.csv'),rows)
-    np.savez('rays.npz',phi=phi,radii=radii,**bank)
+    if export:
+        write_csv(Path('fields.csv'),rows)
+        np.savez('rays.npz',phi=phi,radii=radii,**bank)
+    return rows,bank
 
 
 if __name__=='__main__':
