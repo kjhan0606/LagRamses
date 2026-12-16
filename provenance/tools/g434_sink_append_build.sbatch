@@ -71,6 +71,8 @@ for i,arg in enumerate(link):
     if Path(arg).name in replaced:
         link[i]=Path(arg).name
         replaced.remove(Path(arg).name)
+    elif arg.endswith('.o') and not Path(arg).is_absolute():
+        link[i]=str(donor/arg)
 if replaced: raise ValueError('Missing replacement objects: '+repr(replaced))
 print(shlex.join(link),flush=True)
 subprocess.run(link,check=True)
