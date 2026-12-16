@@ -14,3 +14,7 @@ proper-time interval, refinement, and hydrodynamic controls.
 The linked [QUMOND checkpoint](../qumond_g434_adaptive_1764143_1764313/1764313)
 was produced by job 1764313. The paired density and thermal
 analysis jobs read these same two outputs.
+
+The original snapshot info text is stored as
+`zoom/output_00001/info_00001.txt.gz`. The snapshot manifest hashes
+the uncompressed bytes.
