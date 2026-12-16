@@ -853,6 +853,32 @@
             "sha256": "33b549c22fb0729ce4ea2cc3d3fc7cfb2b5bcbba922f323ffbdd799122cdede3"
           }
         },
+        "historical_order_clean_rebuild": {
+          "grammar_job": 1762502,
+          "scope": "Separate clean CPU build of the pinned source plus the recorded full-dose staging diagnostic patch. Four coarse steps and compact HDF5 output, using the same exact input inventory as the continuous control.",
+          "result": {
+            "path": "/gpfs/kjhan/LRD_JWST/.m5-source-staging-control.295jqpl8/result.json",
+            "sha256": "0ac06a72cea306200fd3bf888817dd7045402415c28ec30758c457d47e0d916f"
+          },
+          "source_patch": {
+            "path": "/gpfs/kjhan/LRD_JWST/.m5-source-staging-control.295jqpl8/historical-staging.patch",
+            "sha256": "677f9c4ba7944257224db635afbb8730352dc3718ae85bc282f4cc7c5b361721"
+          },
+          "launch_inventory": {
+            "path": "/gpfs/kjhan/LRD_JWST/.m5-source-staging-control.295jqpl8/launch.sha256",
+            "sha256": "83c3c71a6f58e7beef94f5c7d241668e19f6891d7f8efea128e40a2968ca24e2"
+          },
+          "binary_inventory": {
+            "path": "/gpfs/kjhan/LRD_JWST/.m5-source-staging-control.295jqpl8/build.sha256",
+            "sha256": "3f43e52e87bea9c08c87ba461eca52663677fed8e7302a82645c96451632d61c"
+          },
+          "relative_to_historical_build": {
+            "max_xHII_final": 1.2784573399926558e-09,
+            "absorbed_photons_integrated": -2.220446049250313e-16,
+            "direct_dust_heat_integrated": -2.97912805535816e-11
+          },
+          "raw_cleanup": "/gpfs/kjhan/LRD_JWST/.m5-source-staging-control.295jqpl8/raw-output-cleanup.json"
+        },
         "continuous_half_dt": {
           "grammar_job": 1762542,
           "accounting": {
