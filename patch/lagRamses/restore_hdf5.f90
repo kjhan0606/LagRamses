@@ -230,10 +230,15 @@ subroutine restore_amr_hdf5()
           qh_mond_flag/=merge(1,0,use_mond).or.qh_mond_type/=mond_type.or.qh_mu_type/=mond_mu_type.or. &
           any(qh_acceleration_file/=[a0_mond,g_ext_mond]).or. &
           any(abs(requested_cosmology-[omega_m,omega_b,omega_l,h0])>1d-7*max(1d0,abs(requested_cosmology))).or. &
-          nlevelmax_header/=nlevelmax.or.nstepmax<=nstep_coarse.or.qh_checkpoint_previous/=nstep_coarse-1)then
+          nstepmax<=nstep_coarse.or.qh_checkpoint_previous/=nstep_coarse-1)then
         if(myid==1)write(*,*) 'ERROR: unsupported or mismatched synchronized QUMOND checkpoint'
         call hdf5_restart_abort
      endif
+     if(nlevelmax>nlevelmax_header.and. &
+          (nlevelmax-1>MORTON_MAXBITS.or.ndim*(nlevelmax+1)>digits(1.0_qdp)))then
+        if(myid==1)write(*,*) 'ERROR: QUMOND restart extension exceeds the Morton or Hilbert key precision'
+        call hdf5_restart_abort
+     end if
      qh_checkpoint_step=nstep_coarse
      qh_checkpoint_restored=.true.
   endif
@@ -567,6 +572,16 @@ subroutine restore_amr_hdf5()
         if(hdf5_attr_status /= 0)call hdf5_restart_abort
         call hdf5_close_group(grp_id)
         bound_key = real(bound_high,qdp) + (real(bound_middle,qdp) + real(bound_low,qdp))
+        if(qh_checkpoint_restored.and.nlevelmax>nlevelmax_header)then
+           ! The rank domains are unchanged in position space. The key
+           ! extent grows by 2**ndim per additional allowed AMR level.
+           bound_key = bound_key * 2.0_qdp**(ndim*(nlevelmax-nlevelmax_header))
+           if(bound_key(0)/=order_all_min.or.bound_key(ndomain)/=order_all_max)then
+              if(myid==1)write(*,*) 'ERROR: QUMOND restart extension changes the Hilbert domain extent'
+              call hdf5_restart_abort
+           end if
+           if(myid==1)write(*,*) 'RAR_QUMOND_RESTART_LEVEL_EXTENSION_V1',nlevelmax_header,nlevelmax
+        end if
         if(.not. all(ieee_is_finite(bound_key)) .or. &
              any(bound_key(1:ndomain) < bound_key(0:ndomain-1)) .or. &
              bound_key(ndomain) <= bound_key(0))call hdf5_restart_abort

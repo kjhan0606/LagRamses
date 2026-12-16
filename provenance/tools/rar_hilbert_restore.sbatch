@@ -16,7 +16,11 @@ base=/gpfs/kjhan/RAR_QUMOND
 revision=$1
 model=${2:-newton}
 fft_artifact=${3:-}
+extension=${4:-}
 [[ "$model" == newton || "$model" == qumond || "$model" == stellar || "$model" == adaptive || "$model" == zoom-tracer ]]
+if [[ -n "$extension" ]]; then
+    [[ "$extension" == --extend-level && "$model" == zoom-tracer && -n "$fft_artifact" ]]
+fi
 script=provenance/tools/rar_hilbert_restore.sbatch
 cmp "$0" <(git -C "$repo" show "$revision:$script")
 donor=$base/builds/paired_fft_1760792
@@ -70,8 +74,15 @@ for level in 3 4 5; do
     fi
 done
 ln -s "$fixture/ssp" ssp
+if [[ -n "$extension" ]]; then
+    grep -Fxq ' levelmax=10' continuous/effective.nml
+    sed -i 's/^ levelmax=10$/ levelmax=5/' continuous/effective.nml
+fi
 sed -e '/ outformat='\''hdf5'\''/a\ informat="hdf5"' -e 's/ nrestart=0/ nrestart=1/' \
     -e "s/^ foutput=$interval$/ foutput=$((2*interval))/" continuous/effective.nml > resume/effective.nml
+if [[ -n "$extension" ]]; then
+    sed -i 's/^ levelmax=5$/ levelmax=6/' resume/effective.nml
+fi
 printf '%s checkpoint verification with four CPU ranks. %s/{continuous,resume}/effective.nml. noutput=1 aout=1.1 tout=1e100 fbackup=1e9. Continuous snapshots at steps %s and %s. Resume writes only at step %s. Three dumps, <=64 MiB each, up to 256 MiB total with logs and build. Available bytes %s.\n' \
     "$model" "$out" "$interval" "$((2*interval))" "$((2*interval))" "$free" > storage.txt
 cat storage.txt
@@ -98,6 +109,37 @@ if [[ -n "$fft_artifact" ]]; then
     cp "$fft/ramses_final3d" .
     sha256sum "$fft/artifacts.sha256" ramses_final3d > build.log
     export RAR_QUMOND_MPI_FFT=1
+    if [[ -n "$extension" ]]; then
+        mv ramses_final3d unchanged-final3d
+        "$python" -B - "$donor" "$verified" "$fft" <<'PY' >> build.log 2>&1
+import shlex
+import subprocess
+import sys
+from pathlib import Path
+
+donor, verified, fft = map(Path, sys.argv[1:])
+compile_command = shlex.split(next(
+    line for line in (donor / "make.log").read_text().splitlines()
+    if line.startswith("mpiifx ") and line.endswith(" -o restore_hdf5.o")
+))
+compile_command[1:1] = [f"-I{verified}", f"-I{donor / 'source/bin'}", "-Ipatch/lagRamses"]
+source = compile_command.index("../patch/lagRamses/restore_hdf5.f90")
+compile_command[source] = "patch/lagRamses/restore_hdf5.f90"
+link = shlex.split(next(
+    line for line in (fft / "build.log").read_text().splitlines()
+    if line.startswith("mpiifx ") and " -o ramses_final3d " in line
+))
+for i, arg in enumerate(link):
+    if Path(arg).name == "restore_hdf5.o":
+        link[i] = "restore_hdf5.o"
+    elif arg == "qumond_composite.o":
+        link[i] = str(fft / arg)
+for command in (compile_command, link):
+    print(shlex.join(command), flush=True)
+    subprocess.run(command, check=True)
+PY
+        sha256sum patch/lagRamses/restore_hdf5.f90 unchanged-final3d ramses_final3d >> build.log
+    fi
 fi
 if [[ "$model" == zoom-tracer ]]; then
     env -u LD_LIBRARY_PATH "$python" -B provenance/tools/qumond_zoom_tracer.py . 3 5
@@ -165,8 +207,10 @@ for mode in continuous resume; do
             ln -s ../continuous/output_00001 output_00001
             export RAR_HDF5_PRESERVE_HILBERT=1
         fi
+        executable=../ramses_final3d
+        if [[ -n "$extension" && "$mode" == continuous ]]; then executable=../unchanged-final3d; fi
         srun --mpi=pmi2 --cpu-bind=cores --output='rank_%t.log' --error='rank_%t.log' \
-            ../ramses_final3d effective.nml > launcher.log 2>&1
+            "$executable" effective.nml > launcher.log 2>&1
         cp rank_0.log run.log
         grep -Fq 'Run completed' run.log
         if grep -Eiq 'failed to converge|NaN/Inf detected|ERROR:|FATAL:' run.log; then exit 1; fi
@@ -175,6 +219,9 @@ for mode in continuous resume; do
     )
 done
 grep -Fq 'HDF5: streaming restore with saved Hilbert ownership' resume/run.log
+if [[ -n "$extension" ]]; then
+    grep -Eq 'RAR_QUMOND_RESTART_LEVEL_EXTENSION_V1[[:space:]]+5[[:space:]]+6' resume/run.log
+fi
 if [[ "$model" != newton ]]; then
     grep -Fq RAR_QUMOND_RESTART_CLOCK_V1 resume/run.log
     test "$(grep -c RAR_QUMOND_EVOLVE_END_V1 continuous/run.log)" -eq "$last_step"
@@ -184,7 +231,7 @@ for path in continuous/output_0000{1,2} resume/output_00002; do
     test -f "$path/COMPLETE"
     test "$(stat -c %s "$path"/data_*.h5)" -le 67108864
 done
-env -u LD_LIBRARY_PATH "$python" -B - "$model" "$interval" <<'PY' > summary.json
+env -u LD_LIBRARY_PATH "$python" -B - "$model" "$interval" "$extension" <<'PY' > summary.json
 import json
 import sys
 from pathlib import Path
@@ -193,8 +240,16 @@ import numpy as np
 with h5py.File("continuous/output_00001/data_00001.h5") as checkpoint, \
      h5py.File("continuous/output_00002/data_00002.h5") as uninterrupted, \
      h5py.File("resume/output_00002/data_00002.h5") as resumed:
+    old_cap, new_cap = [int(file["header"].attrs["nlevelmax"].item()) for file in (checkpoint, resumed)]
+    if sys.argv[3]:
+        np.testing.assert_equal((old_cap, new_cap), (5, 6))
+        assert not any(int(name.removeprefix("level_")) > old_cap and len(group["xg_1"])
+                       for name, group in resumed["amr"].items())
+    else:
+        np.testing.assert_equal(new_cap, old_cap)
+    key_scale = 8 ** (new_cap - old_cap)
     for field in ("bound_key", "bound_key_middle", "bound_key_low"):
-        np.testing.assert_array_equal(checkpoint["domain"][field][:], resumed["domain"][field][:])
+        np.testing.assert_array_equal(key_scale * checkpoint["domain"][field][:], resumed["domain"][field][:])
     for field in ("aexp", "time", "nstep_coarse"):
         np.testing.assert_allclose(uninterrupted["header"].attrs[field], resumed["header"].attrs[field], rtol=1e-12)
     errors = {}
@@ -211,6 +266,8 @@ with h5py.File("continuous/output_00001/data_00001.h5") as checkpoint, \
     if not errors or max(errors.values()) > 5e-8:
         raise ValueError(errors)
     output = dict(max_relative_hydro_difference=max(errors.values()), field_differences=errors)
+    if sys.argv[3]:
+        output.update(initial_level_cap=old_cap, resumed_level_cap=new_cap, hilbert_key_scale=key_scale)
     if sys.argv[1] == "zoom-tracer":
         checkpoints = (checkpoint, uninterrupted, resumed)
         for hdf in checkpoints:
