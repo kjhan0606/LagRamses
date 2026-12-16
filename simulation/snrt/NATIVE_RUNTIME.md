@@ -2848,6 +2848,17 @@ were identical and the largest field-normalized difference was 3.334e-16.
 Shell requests and probe identities still use global communication, so
 the payload savings apply to the material-state collective.
 
+Grammar job 1763565 enabled stellar M5, CPU CHIMES and live dust alongside
+the opt-in CCSN shell on the same internal mixed-AMR profile, with AGN and
+sinks disabled. It completed three coarse steps and wrote no snapshots.
+M5 and CCSN deposited in both illuminated coarse steps. Six M5 level
+updates used 19 transport substeps. The maximum relative photon-number,
+radiative-energy and CCSN energy closure residuals were 2.572e-15,
+3.384e-16 and 1.601e-16 respectively. Dust absorbed stellar radiation,
+the IR field remained active and peak xHII reached 0.958. This establishes
+coupled runtime accounting for the internal fixture. Terminal-remnant
+normalization is pending the later-time 4 pc comparison.
+
 A separate uniform single-explosion test (Grammar job 1763437) called the
 shell source and AMR publication kernels at time zero on the 128 pc grid.
 The six recipients conserve linear and angular momentum. Gas energy closes

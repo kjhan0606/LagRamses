@@ -928,6 +928,37 @@
           },
           "limit": "The reduction measures the material-state collective only. Shell and probe identities remain replicated across ranks."
         },
+        "opt_in_m5_dust_chimes": {
+          "status": "CCSN_M5_DUST_CHIMES_SAME_STEP_PASS",
+          "job": 1763565,
+          "coarse_steps_with_both_sources": [
+            1,
+            2
+          ],
+          "radiative_level_commits": 6,
+          "radiative_substeps": 19,
+          "max_xHII": 0.95815642509757,
+          "max_accepted_stars_per_stellar_source_call": 128,
+          "maximum_relative_m5_photon_residual": 2.5718937933559427e-15,
+          "maximum_relative_m5_energy_residual": 3.383277827445163e-16,
+          "peak_ir_energy_density_erg_cm3": 3.0538613028953e-15,
+          "effective_namelist_sha256": "207fb99adea3d5db9b8c0d4a47b87ccb16e781ce7f2482fb30626c327ae33359",
+          "log_sha256": "7e43b897bf7fb58adb413a7a72a8a30b0ff9a9129b0538b576b3f6ac13491498",
+          "binary_sha256": "8c03efc7e61318b43cd490bcd67347d717cc075e4c07cfd2c63d424ba5e26933",
+          "accounting": {
+            "state": "COMPLETED",
+            "exit_code": "0:0",
+            "elapsed": "00:17:03",
+            "mpi": 2,
+            "omp_per_rank": 4
+          },
+          "scope": "Three-step internal periodic mixed-AMR test with stellar M5, native CPU CHIMES, live dust and unresolved CCSN shells. AGN and sink particles were disabled. No snapshots were written.",
+          "maximum_shell_energy_residual": 1.60044012e-16,
+          "result": {
+            "path": "/gpfs/kjhan/LRD_JWST/.ccsn-m5-coupled-lag80j67/result.json",
+            "sha256": "de15c42782f238ddac5c3714e36ed8e9daaea0ee8707446e75a4c6a41881e192"
+          }
+        },
         "thermal_only_reference": {
           "grammar_job_array": 1763202,
           "cell_width_pc_fine_coarse": [
