@@ -282,7 +282,7 @@ if [[ "$continuation" == adaptive_newton ]]; then
     sha256sum "$control/artifacts.sha256" >> parents.sha256
     gravity_refs=("$control/summary.json")
     previous=$control
-    for job in "${:11}"; do
+    for job in "${@:11}"; do
         [[ "$job" =~ ^[1-9][0-9]*$ ]]
         segment=$base/runs/qumond_g434_sources_$job
         (cd "$segment"
