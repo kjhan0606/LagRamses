@@ -16,6 +16,9 @@ for obj in read('provenance/results/hgphot_inputs/phot.csv'):
     assert im.shape==mask.shape and h['BUNIT']=='MJy/sr'
     w = WCS(h).celestial
     mw = WCS(m).celestial
+    if sys.argv[2:]==['tan']:
+        assert w.sip is not None and mw.sip is not None
+        w.sip = mw.sip = None
     np.testing.assert_allclose(w.proj_plane_pixel_area().value*3600**2,.75**2,rtol=.005)
     cx,cy = w.world_to_pixel(c)
     grid = np.linspace(-195,195,9)
