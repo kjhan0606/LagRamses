@@ -1,0 +1,63 @@
+{
+  "mode": 1,
+  "octs": 32768,
+  "remote_samples": 1024,
+  "max_oct_density_defect": 5.551115123125783e-16,
+  "max_seed_phase_offset_rad": 0.06698133051289203,
+  "max_initial_restricted_phase_shift_rad": 1.9536307347970046e-16,
+  "evolution": {
+    "clocks": {
+      "completed_coarse_steps": 1,
+      "levels": {
+        "7": {
+          "representation": "hjm",
+          "calls": 1,
+          "fdm_elapsed": 0.013890574341768124,
+          "gas_elapsed": 0.013890574341768124,
+          "zero_fdm_calls": 0,
+          "changed_after_selection": 0,
+          "maximum_fractional_difference": 0.0
+        },
+        "8": {
+          "representation": "wave",
+          "calls": 2,
+          "fdm_elapsed": 0.013890574341768124,
+          "gas_elapsed": 0.013890574341768124,
+          "zero_fdm_calls": 0,
+          "changed_after_selection": 0,
+          "maximum_fractional_difference": 0.0
+        }
+      },
+      "matched": true,
+      "mismatch_count": 0,
+      "first_mismatch": null
+    },
+    "subcycles": [
+      {
+        "step": 0,
+        "parent_dt": 0.013890574341768124,
+        "child_dt": [
+          0.006945287170884062,
+          0.006945287170884062
+        ],
+        "fine_mass_change": -3.8150979466344225e-09,
+        "registered_credit": 3.8150979402768595e-09,
+        "requested": 3.815097940276876e-09,
+        "applied": 3.815097940276876e-09,
+        "parent_rounding_l1": 0.0,
+        "closure_over_unsigned": -8.348385295627232e-10
+      }
+    ],
+    "poisson_means": {
+      "0": 1.0000000002339149,
+      "1": 1.000000000233921
+    },
+    "peak_half_drift_mass_closure": 8.449200443637085e-10,
+    "remote_faces": [
+      6144,
+      6144,
+      6144,
+      6144
+    ]
+  }
+}

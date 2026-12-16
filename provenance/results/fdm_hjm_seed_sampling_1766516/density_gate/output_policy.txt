@@ -1,0 +1,4 @@
+Two-rank fixed 128 cubed HJM-wave seed comparison. Stage gate, seed mode 2.
+Output policy: noutput=1 at a=1.1. Unreachable scheduled output. Zero snapshots and backups.
+effective=/gpfs/kjhan/RAR_QUMOND/runs/fdm_hjm_seed_sampling_1766515_2/effective.nml
+Free bytes before launch: 186160257171456.
