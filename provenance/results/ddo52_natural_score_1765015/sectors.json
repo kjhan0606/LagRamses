@@ -1,0 +1,734 @@
+{
+  "revision": "3d0f853d39ba110a100700791644162a1cc566f8",
+  "inputs": [
+    [
+      "calibration",
+      522001,
+      "11bc3dd22ce593eef70c8d47147cf8e3f62e356fe8c505e67df82262c59fc18f"
+    ],
+    [
+      "calibration",
+      522002,
+      "c65bf63a6a9709b9ebb34a5e7ccffa6c0e3e44365dccc32f4a0e31001613e036"
+    ],
+    [
+      "calibration",
+      522003,
+      "63e6fef6fcfdd6388a346e2c56064c76d087fbc68284344f472d9457490c3b8a"
+    ],
+    [
+      "calibration",
+      522004,
+      "331292586fc6e3cf9df155c2a405048a5623744ff752e55dd5af022e56fad1ab"
+    ],
+    [
+      "calibration",
+      522005,
+      "a114e55ad2368ff0bcd15157498a541f968239ec8a74e68be8a961f011883a8b"
+    ],
+    [
+      "calibration",
+      522006,
+      "915689d33c6e98bf679a85393946453bd1474ed883b1c9313d429cd59a334726"
+    ],
+    [
+      "calibration",
+      522007,
+      "c5eb3f255afb22f65974d93f7cd4fadf6ca8b4750b51bbe37e8c67552face274"
+    ],
+    [
+      "calibration",
+      522008,
+      "9c7d4893b40e34ad467d9d50813a98b06df2abef2926b85817638d0810b91806"
+    ],
+    [
+      "calibration",
+      522009,
+      "f9e993f05fb80dbdfb6cd05018d536834c99f4f9ac9fb452514ee96106920cd0"
+    ],
+    [
+      "calibration",
+      522010,
+      "a4cc355331b112bce0ad1f87ae5f91d8ac6ca712049d3a99baee226bfbcfc28a"
+    ],
+    [
+      "calibration",
+      522011,
+      "99df735a2e12c9c52da3bc5cc0e669b21d3dcdc5ee289fd8ea20ddd818fa3ec2"
+    ],
+    [
+      "calibration",
+      522012,
+      "6edd7fe3d455e0eaf7e03e85fd2af78e85f37e12548bc9096f7d57775f20eef1"
+    ],
+    [
+      "calibration",
+      522013,
+      "9da5f55b351231380f160791318c2dd8cc4702dc23a01a0c6871b52f12ef9b97"
+    ],
+    [
+      "calibration",
+      522014,
+      "eb36ceb825c001bcafc7314643a52d61b36ebb1fbe3035e69e05009f4003589f"
+    ],
+    [
+      "calibration",
+      522015,
+      "174c93c4cc3d8bfcbb03fb0f6e584f1ed7700f3130df30c112a06eb2d5085dbd"
+    ],
+    [
+      "calibration",
+      522016,
+      "6caf087363239c0b0efe92ef0a10885ebed79f3b7e3906aaf8fd3c83d2ddae15"
+    ],
+    [
+      "calibration",
+      522017,
+      "c091f87becce13f9fe7317460f2f2a6d47dbcba077ac0f4640f036c5bc572a26"
+    ],
+    [
+      "calibration",
+      522018,
+      "20a366f991428d02b11abc94da0591bb7b5f970b480dbc723d6cba63bea887ba"
+    ],
+    [
+      "calibration",
+      522019,
+      "5d07d98241d9f96076d9fc28d3a2f7607f19041ac7571914737cf791723e4c8d"
+    ],
+    [
+      "test",
+      523001,
+      "9c6e68a0f66b6a6370144990d09d9925d3a86adcad9ac3e438bf9588c1d6634e"
+    ],
+    [
+      "test",
+      523002,
+      "229e835cc7c19210cf793d993fc2d4a55d1b301ce02dc30a2a44ce808cab14ba"
+    ],
+    [
+      "test",
+      523003,
+      "1713ce392353c0508640d5e207f62f30c1dde14b2f37e44a25ba39b6a6f87959"
+    ],
+    [
+      "test",
+      523004,
+      "c6ab83c94d1c93495b3d7f901327c9708d465a62ea80054f020c299bf0d22156"
+    ],
+    [
+      "test",
+      523005,
+      "d724aa675b387a4b7a2b9873719da72bf4efdb40bdcf59ae940119ec39e0d699"
+    ],
+    [
+      "test",
+      523006,
+      "54b496f2ef2526c13401f88b80a851f5464adef2c03e6171ed3d527ac8f57d15"
+    ],
+    [
+      "test",
+      523007,
+      "aff6d92531a1dd3e072f656def0af34506c4ddee5b4d2e8edebd9732c2c2a23a"
+    ],
+    [
+      "test",
+      523008,
+      "89660ad30878c697b0fc58220b47e49aa99698dc6a8a9376ee644bb87dc2d4a0"
+    ],
+    [
+      "test",
+      523009,
+      "0e76d253e302127057c5afcfbff1d10fe8b43d58822b4baf26faaa563e721ee8"
+    ],
+    [
+      "test",
+      523010,
+      "409bb7f9b286abeee3bc2ae6bf5915746e26911069604ec91bdcfcf94e875b78"
+    ],
+    [
+      "test",
+      523011,
+      "4ef5081560e4684d5dd38d8d79ce57ed9ef13089b0f45e71cfa15a94eb7ab01d"
+    ],
+    [
+      "test",
+      523012,
+      "ea0829c3bff1e1ee7a1f2f1b7498842b8dc7e6e9c6c8268c3256caf210f1b5a4"
+    ],
+    [
+      "test",
+      523013,
+      "020a4134ac99f05de221f5af55a3e7203c16298ef08f17399eabe99793991cc5"
+    ],
+    [
+      "test",
+      523014,
+      "bf946f1a41e8adef6bb1195786c87ee35f4c490c52f9f1609d0d2aa7e176bc9d"
+    ],
+    [
+      "test",
+      523015,
+      "4880c0026947a27089fbf955c33e24e54fc3566f189bb974455af237c2bd4052"
+    ],
+    [
+      "test",
+      523016,
+      "e24ff9f111db6978ebdc0b433b21e1d6782a88a006b541ea642b92cc7520295d"
+    ],
+    [
+      "test",
+      523017,
+      "f729b7e520e99639c7db73cfaecc922871525beb81423778da60f28dee2d6b0f"
+    ],
+    [
+      "test",
+      523018,
+      "3274e7ab608d36ec28cf59d4ce796223471f0f53ffc7f61082eaa23a8300e15a"
+    ],
+    [
+      "test",
+      523019,
+      "5bdfdf4f0a2ae432e86088566bf2ea825e3b94bb2c283f3aaf032b859a4658de"
+    ],
+    [
+      "test",
+      523020,
+      "b704fc56d05dcd74aa85f6934b57d60567cad00861acb5fd9d29db3b1ccac74d"
+    ],
+    [
+      "test",
+      523021,
+      "0f5cb017b830dddcfed88e2ed4cbdacc2b4cef8aba3d5af6b6296f4cb9fd7701"
+    ],
+    [
+      "test",
+      523022,
+      "dc5b51e22cee496372e3b1b5f38e5c8a21522ace8f9b232abc0f12d896ca6b14"
+    ],
+    [
+      "test",
+      523023,
+      "bfeedbfcd93e3a74e9fc1bb10fe2993da218c7eabf672771b4bc61d7966588a5"
+    ],
+    [
+      "test",
+      523024,
+      "5d8d8cdcab4cc151b9e95e197583e40439d5aa33f965fe821e3151ef62d08c22"
+    ],
+    [
+      "test",
+      523025,
+      "21c2c7fb38d328d5af4392f5292923d66f71dc031cbda6378a0d5266e0781b0e"
+    ],
+    [
+      "test",
+      523026,
+      "111c8b9c2b39036d59bc8dd7c1137df6ff26ead8e9e9a1d8a84ff5aa128900bb"
+    ],
+    [
+      "test",
+      523027,
+      "c7d6c94efbfab22b929ebc4c76cbbfb35f54a8aa7a27652f6c77396fa7776534"
+    ],
+    [
+      "test",
+      523028,
+      "a00d60be21df82187da2a90940973973defb5edaf5cf2d45e05f8ada85abe0b9"
+    ],
+    [
+      "test",
+      523029,
+      "4d000c9cb0cf8a39f5e883357209b4fbc25f849702b8e6fcecb036f7819e708c"
+    ],
+    [
+      "test",
+      523030,
+      "2cbde0bf1320ea6347347ce129ba3b6b2ef85de378fb8ee69c6183797e7f0a43"
+    ],
+    [
+      "test",
+      523031,
+      "b2d882b749332041fdd8b546fb28478c9006830bbd2547ee804cd01f690a33ff"
+    ],
+    [
+      "test",
+      523032,
+      "74cf35f5825b90aa191b3c2568f5cc9e33af8ab13315216eea8bff59b437bebf"
+    ],
+    [
+      "test",
+      523033,
+      "f3fdce72990a99a55a2d1cadd05939ce593b0fd148b7844d6be361768815512e"
+    ],
+    [
+      "test",
+      523034,
+      "0f0495e026167df50eefdc68c0d905a359196508c8b276162dd0bbd922582837"
+    ],
+    [
+      "test",
+      523035,
+      "119ea85c3b96c3cde1b8d7a2f00d01008f9f893310b37005d7ac97b107a24cff"
+    ],
+    [
+      "test",
+      523036,
+      "15151a9d84fdee01661f259ecfa75c121871663710986d2505ad1fdd9588f6cf"
+    ]
+  ],
+  "plan_sha256": "7eaa14e3991794f01679c3b634c653378674a5947a06f7593780d24e950840a9",
+  "manifest_sha256": "1d04952db21a376fa3ada2d636cf2f2314160b381397203129f23c89723903a6",
+  "masked_dex": {
+    "settings": {
+      "weighting": "natural",
+      "response": 1.0,
+      "radial_kms": 0.0,
+      "cutoff_arcsec": 234.0,
+      "sigma_kms": 8.0,
+      "scale_arcsec": 77.0,
+      "core": 1.2,
+      "angles_deg": [
+        55.1,
+        6.5
+      ]
+    },
+    "streaming_difference_dex": {
+      "qumond": -0.19122075538687566,
+      "nfw_plus_baryons": -0.032186397752375306,
+      "local_vector": -0.1425797941609308
+    },
+    "nominal_coverage": 0.9,
+    "held_settings": {
+      "weighting": "natural",
+      "response": 1.0,
+      "radial_kms": 0.0,
+      "cutoff_arcsec": 234.0,
+      "sigma_kms": 8.0,
+      "scale_arcsec": 77.0,
+      "core": 1.2,
+      "angles_deg": [
+        55.1,
+        6.5
+      ]
+    },
+    "held_predictions": {
+      "qumond": -0.19122075538687566,
+      "nfw_plus_baryons": -0.032186397752375306,
+      "local_vector": -0.1425797941609308
+    },
+    "exchangeable_design": true,
+    "intervals": {
+      "qumond": {
+        "usable": 19,
+        "failed": 0,
+        "rank": 18,
+        "bounds_dex": [
+          -0.3514309128730797,
+          -0.03101059790067162
+        ]
+      },
+      "nfw_plus_baryons": {
+        "usable": 19,
+        "failed": 0,
+        "rank": 18,
+        "bounds_dex": [
+          -0.15363260399261813,
+          0.08925980848786752
+        ]
+      },
+      "local_vector": {
+        "usable": 19,
+        "failed": 0,
+        "rank": 18,
+        "bounds_dex": [
+          -0.29317161133185077,
+          0.008012023009989155
+        ]
+      }
+    },
+    "qumond_vs": {
+      "nfw_plus_baryons": {
+        "qumond": {
+          "pointwise_95": {
+            "wrong_fraction": [
+              0.031116139945015248,
+              0.26061092051082924
+            ],
+            "abstention_fraction": [
+              0.32922179945771035,
+              0.6707782005422896
+            ],
+            "wrong_given_called": [
+              0.0640920477176665,
+              0.47637276573647996
+            ],
+            "coverage_given_usable": [
+              0.7393890794891708,
+              0.9688838600549847
+            ]
+          },
+          "total": 36,
+          "counts": {
+            "correct": 14,
+            "wrong": 4,
+            "both": 18,
+            "neither": 0,
+            "failed": 0
+          },
+          "wrong_fraction": 0.1111111111111111,
+          "abstention_fraction": 0.5,
+          "wrong_given_called": 0.2222222222222222,
+          "coverage_given_usable": 0.8888888888888888
+        },
+        "nfw_plus_baryons": {
+          "pointwise_95": {
+            "wrong_fraction": [
+              0.0007030252059047804,
+              0.1452892647468533
+            ],
+            "abstention_fraction": [
+              0.3040505887162649,
+              0.64513620146269
+            ],
+            "wrong_given_called": [
+              0.001331628804179424,
+              0.2602806541952142
+            ],
+            "coverage_given_usable": [
+              0.8547107352531467,
+              0.9992969747940951
+            ]
+          },
+          "total": 36,
+          "counts": {
+            "correct": 18,
+            "wrong": 1,
+            "both": 17,
+            "neither": 0,
+            "failed": 0
+          },
+          "wrong_fraction": 0.027777777777777776,
+          "abstention_fraction": 0.4722222222222222,
+          "wrong_given_called": 0.05263157894736842,
+          "coverage_given_usable": 0.9722222222222222
+        }
+      },
+      "local_vector": {
+        "qumond": {
+          "pointwise_95": {
+            "wrong_fraction": [
+              0.031116139945015248,
+              0.26061092051082924
+            ],
+            "abstention_fraction": [
+              0.7050250518893684,
+              0.9533223393969097
+            ],
+            "wrong_given_called": [
+              0.2835820638819106,
+              0.9949492366205319
+            ],
+            "coverage_given_usable": [
+              0.7393890794891708,
+              0.9688838600549847
+            ]
+          },
+          "total": 36,
+          "counts": {
+            "correct": 1,
+            "wrong": 4,
+            "both": 31,
+            "neither": 0,
+            "failed": 0
+          },
+          "wrong_fraction": 0.1111111111111111,
+          "abstention_fraction": 0.8611111111111112,
+          "wrong_given_called": 0.8,
+          "coverage_given_usable": 0.8888888888888888
+        },
+        "local_vector": {
+          "pointwise_95": {
+            "wrong_fraction": [
+              0.0,
+              0.09739375591449193
+            ],
+            "abstention_fraction": [
+              0.7050250518893684,
+              0.9533223393969097
+            ],
+            "wrong_given_called": [
+              0.0,
+              0.5218237501049814
+            ],
+            "coverage_given_usable": [
+              0.813363293542446,
+              0.9931996993459772
+            ]
+          },
+          "total": 36,
+          "counts": {
+            "correct": 5,
+            "wrong": 0,
+            "both": 29,
+            "neither": 2,
+            "failed": 0
+          },
+          "wrong_fraction": 0.0,
+          "abstention_fraction": 0.8611111111111112,
+          "wrong_given_called": 0.0,
+          "coverage_given_usable": 0.9444444444444444
+        }
+      }
+    },
+    "calibration_scatter": {
+      "qumond": {
+        "usable": 19,
+        "failed": 0,
+        "covariance_dex2": -0.00025388134761555284,
+        "independent_variance_dex2": 0.00520344074098464,
+        "difference_variance_dex2": 0.005711203436215746
+      },
+      "nfw_plus_baryons": {
+        "usable": 19,
+        "failed": 0,
+        "covariance_dex2": -0.00014686425779888052,
+        "independent_variance_dex2": 0.005497850127042644,
+        "difference_variance_dex2": 0.005791578642640405
+      },
+      "local_vector": {
+        "usable": 19,
+        "failed": 0,
+        "covariance_dex2": -3.654593182401434e-05,
+        "independent_variance_dex2": 0.005101810535172014,
+        "difference_variance_dex2": 0.005174902398820043
+      }
+    }
+  },
+  "window_dex": {
+    "settings": {
+      "weighting": "natural",
+      "response": 1.0,
+      "radial_kms": 0.0,
+      "cutoff_arcsec": 234.0,
+      "sigma_kms": 8.0,
+      "scale_arcsec": 77.0,
+      "core": 1.2,
+      "angles_deg": [
+        55.1,
+        6.5
+      ]
+    },
+    "streaming_difference_dex": {
+      "qumond": -0.19122075538687566,
+      "nfw_plus_baryons": -0.032186397752375306,
+      "local_vector": -0.1425797941609308
+    },
+    "nominal_coverage": 0.9,
+    "held_settings": {
+      "weighting": "natural",
+      "response": 1.0,
+      "radial_kms": 0.0,
+      "cutoff_arcsec": 234.0,
+      "sigma_kms": 8.0,
+      "scale_arcsec": 77.0,
+      "core": 1.2,
+      "angles_deg": [
+        55.1,
+        6.5
+      ]
+    },
+    "held_predictions": {
+      "qumond": -0.19122075538687566,
+      "nfw_plus_baryons": -0.032186397752375306,
+      "local_vector": -0.1425797941609308
+    },
+    "exchangeable_design": true,
+    "intervals": {
+      "qumond": {
+        "usable": 19,
+        "failed": 0,
+        "rank": 18,
+        "bounds_dex": [
+          -0.9014936439863249,
+          0.5190521332125736
+        ]
+      },
+      "nfw_plus_baryons": {
+        "usable": 19,
+        "failed": 0,
+        "rank": 18,
+        "bounds_dex": [
+          -0.6857780986329964,
+          0.6214053031282458
+        ]
+      },
+      "local_vector": {
+        "usable": 19,
+        "failed": 0,
+        "rank": 18,
+        "bounds_dex": [
+          -0.8221355495344861,
+          0.5369759612126245
+        ]
+      }
+    },
+    "qumond_vs": {
+      "nfw_plus_baryons": {
+        "qumond": {
+          "pointwise_95": {
+            "wrong_fraction": [
+              0.0007030252059047804,
+              0.1452892647468533
+            ],
+            "abstention_fraction": [
+              0.7393890794891708,
+              0.9688838600549847
+            ],
+            "wrong_given_called": [
+              0.006309463209709872,
+              0.8058795503167566
+            ],
+            "coverage_given_usable": [
+              0.7753102394430269,
+              0.9824735040760655
+            ]
+          },
+          "total": 36,
+          "counts": {
+            "correct": 3,
+            "wrong": 1,
+            "both": 30,
+            "neither": 2,
+            "failed": 0
+          },
+          "wrong_fraction": 0.027777777777777776,
+          "abstention_fraction": 0.8888888888888888,
+          "wrong_given_called": 0.25,
+          "coverage_given_usable": 0.9166666666666666
+        },
+        "nfw_plus_baryons": {
+          "pointwise_95": {
+            "wrong_fraction": [
+              0.0007030252059047804,
+              0.1452892647468533
+            ],
+            "abstention_fraction": [
+              0.813363293542446,
+              0.9931996993459772
+            ],
+            "wrong_given_called": [
+              0.01257911709342506,
+              0.9874208829065749
+            ],
+            "coverage_given_usable": [
+              0.813363293542446,
+              0.9931996993459772
+            ]
+          },
+          "total": 36,
+          "counts": {
+            "correct": 1,
+            "wrong": 1,
+            "both": 33,
+            "neither": 1,
+            "failed": 0
+          },
+          "wrong_fraction": 0.027777777777777776,
+          "abstention_fraction": 0.9444444444444444,
+          "wrong_given_called": 0.5,
+          "coverage_given_usable": 0.9444444444444444
+        }
+      },
+      "local_vector": {
+        "qumond": {
+          "pointwise_95": {
+            "wrong_fraction": [
+              0.0,
+              0.09739375591449193
+            ],
+            "abstention_fraction": [
+              0.813363293542446,
+              0.9931996993459772
+            ],
+            "wrong_given_called": [
+              0.0,
+              0.841886116991581
+            ],
+            "coverage_given_usable": [
+              0.7753102394430269,
+              0.9824735040760655
+            ]
+          },
+          "total": 36,
+          "counts": {
+            "correct": 2,
+            "wrong": 0,
+            "both": 31,
+            "neither": 3,
+            "failed": 0
+          },
+          "wrong_fraction": 0.0,
+          "abstention_fraction": 0.9444444444444444,
+          "wrong_given_called": 0.0,
+          "coverage_given_usable": 0.9166666666666666
+        },
+        "local_vector": {
+          "pointwise_95": {
+            "wrong_fraction": [
+              0.0007030252059047804,
+              0.1452892647468533
+            ],
+            "abstention_fraction": [
+              0.8547107352531467,
+              0.9992969747940951
+            ],
+            "wrong_given_called": [
+              0.025000000000000022,
+              1.0
+            ],
+            "coverage_given_usable": [
+              0.813363293542446,
+              0.9931996993459772
+            ]
+          },
+          "total": 36,
+          "counts": {
+            "correct": 0,
+            "wrong": 1,
+            "both": 34,
+            "neither": 1,
+            "failed": 0
+          },
+          "wrong_fraction": 0.027777777777777776,
+          "abstention_fraction": 0.9722222222222222,
+          "wrong_given_called": 1.0,
+          "coverage_given_usable": 0.9444444444444444
+        }
+      }
+    },
+    "calibration_scatter": {
+      "qumond": {
+        "usable": 19,
+        "failed": 0,
+        "covariance_dex2": 0.009162139105913993,
+        "independent_variance_dex2": 0.17644082220713372,
+        "difference_variance_dex2": 0.15811654399530575
+      },
+      "nfw_plus_baryons": {
+        "usable": 19,
+        "failed": 0,
+        "covariance_dex2": 0.006766405889320866,
+        "independent_variance_dex2": 0.15250674061030622,
+        "difference_variance_dex2": 0.13897392883166448
+      },
+      "local_vector": {
+        "usable": 19,
+        "failed": 0,
+        "covariance_dex2": 0.00812685152608361,
+        "independent_variance_dex2": 0.15885111121526274,
+        "difference_variance_dex2": 0.14259740816309552
+      }
+    }
+  }
+}
