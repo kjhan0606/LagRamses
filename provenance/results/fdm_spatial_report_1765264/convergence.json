@@ -1,0 +1,65 @@
+{
+  "endpoint": 0.0122774244052339,
+  "vectors": [
+    [
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      8
+    ],
+    [
+      2,
+      -3,
+      6
+    ]
+  ],
+  "records": {
+    "synchronous_32": {
+      "steps": 66,
+      "seed_mode_force_power_fraction": 0.9999992436931145
+    },
+    "synchronous_64": {
+      "steps": 66,
+      "seed_mode_force_power_fraction": 0.9999998010895153
+    },
+    "synchronous_128": {
+      "steps": 66,
+      "seed_mode_force_power_fraction": 0.9999999868075969
+    },
+    "count_32": {
+      "steps": 66,
+      "seed_mode_force_power_fraction": 0.9999992441385557
+    },
+    "count_64": {
+      "steps": 66,
+      "seed_mode_force_power_fraction": 0.999999801206288
+    },
+    "count_128": {
+      "steps": 66,
+      "seed_mode_force_power_fraction": 0.9999999868153819
+    }
+  },
+  "refinement": {
+    "32_to_64": {
+      "synchronous_change": 0.012706976299446369,
+      "count_change": 0.012703367465558286,
+      "convention_vector_change": 7.754030880881707e-07,
+      "convention_vector_fractional_change": 0.002407218335345296
+    },
+    "64_to_128": {
+      "synchronous_change": 0.005742294697643763,
+      "count_change": 0.005740663298451632,
+      "convention_vector_change": 2.0140743563927876e-07,
+      "convention_vector_fractional_change": 0.0006240036028520367
+    }
+  },
+  "convention_difference": {
+    "32": 0.0003229826118355991,
+    "64": 0.00032211581172463346,
+    "128": 0.0003227664627555626
+  }
+}
