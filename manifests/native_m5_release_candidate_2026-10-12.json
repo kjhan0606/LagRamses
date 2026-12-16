@@ -720,6 +720,35 @@
     "nodes": 979,
     "material_rows": 170200,
     "radiation_knots": 283185,
+    "independent_publisher_mass_budget": {
+      "status": "completed_publisher_mass_budget_crosscheck",
+      "kl16_models": 48,
+      "element_rows_consistent_with_tabulated_fraction_times_ejected_mass": 3744,
+      "raw_gross_mass_excess_relative_range": [
+        0.004965840682864005,
+        0.005810845717401448
+      ],
+      "raw_gross_mass_excess_to_print_rounding_bound_range": [
+        141.5632303847247,
+        523.5616140948121
+      ],
+      "published_mass_fraction_sum_excess_range": [
+        0.004966382452744,
+        0.005810909060861
+      ],
+      "max_normalized_relative_mass_residual": 1.8362896378450224e-16,
+      "fishlock_models": 16,
+      "fishlock_max_relative_mlost_residual": 1.188236233899075e-16,
+      "decimal_mass_check": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-publisher-agb-decimal-audit.cccittnq/result.json",
+        "sha256": "900b8e313350c53fa5bb3c6271be4df0a853a3a93bd2519761883ceb8f68d1fb"
+      },
+      "printed_fraction_check": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-publisher-agb-decimal-audit.cccittnq/fractions.json",
+        "sha256": "04d1ba16d0bd8d18c792af1816a8a636a847ce58d405ae056d2ff904badbbf4a"
+      },
+      "interpretation": "The sum of the published mass fractions exceeds unity across all 48 selected KL16 models. Every elemental mass agrees with the fraction-times-ejecta product within the print intervals. The gross sum excess exceeds the combined rounding envelope. Renormalization retains the published remnant and expelled masses and all nonzero elemental ratios."
+    },
     "bitwise_matched_runtime_payload_sha256": {
       "yields.dat": "5c98a40a9ab97cc609b775ca07610209c183c095ff8e531f450b97204a3ed17c",
       "history.nml": "ac72b8022dcd7258926b2cd891d09983dc61c91c978747ca4122c619cf880874",
