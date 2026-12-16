@@ -101,6 +101,32 @@ The same diagnostic at [z = 94.52](results/g434_jeans_snapshot_1765520)
 provides the earlier comparison. These measurements track when the
 runs approach collapse and where additional resolution will matter.
 
+### Runtime measured on the live continuation
+
+At 05:07 KST on 17 December, Slurm reported job 1765622 running
+after 4 hours 20 minutes. The live record had reached coarse
+step 43 at z = 91.04895 on 72,006,460 leaves. The preceding
+published Newtonian and QUMOND solves took 111 and 123 iterations
+and reached relative residuals of 9.98e-10 and 9.48e-10.
+The mass record remained at 1.0000000242608 in code units.
+No stars or sinks were present at the recorded endpoint.
+
+The first restart step took 1569.34 seconds. Steps 36 to 43
+took 753.61 to 760.83 seconds per step with a median of 757.05
+seconds. Extrapolating the recent timing to the 29 remaining
+steps gives 6.10 hours of work from step 43 to step 72. The
+result excludes the snapshot and scheduler delays. The
+provisional execution costs of the following two legs are
+25.7 and 24.6 hours at the same median. The workflow still
+releases each standard-model counterpart only after the measured
+QUMOND scale factor and checkpoint integrity checks pass.
+
+The new [longitudinal velocity comparison](results/g434_matched_velocity_1766262)
+uses the same first matched checkpoints as the density and
+temperature analyses. Grammar will repeat it after the z-near-86,
+z-near-66, and z-49 pairs. The table and the three Slurm
+dependencies are recorded in the result directory.
+
 ## Continuation from the z-near-86 checkpoint to z = 49
 
 The next two jobs continue from the verified output of 1765622
