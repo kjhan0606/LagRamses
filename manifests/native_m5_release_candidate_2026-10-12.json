@@ -1973,6 +1973,39 @@
       "sha256": "95bfbcb9180285ffb001c47610924a7427121890e1dc7186491c60aa74c52b81"
     }
   },
+  "stellar_m5_openmp_strong_scaling": {
+    "status": "M5_ILLUMINATED_OMP_SCALING_PASS",
+    "grammar_job": 1763835,
+    "scope": "64-leaf stellar reference with M5, live dust and CPU CHIMES. AGN off. Four steps, three with stellar emission, two repetitions per OpenMP count in mirrored order. MPI2 and rank CPU masks fixed on one node. No raw outputs.",
+    "binary_sha256": "22828eb8b2328891826b9a6e11ec1925a9eaae58d38ee3f85932c0b5ad0934b7",
+    "threads_per_rank": [
+      1,
+      4,
+      8
+    ],
+    "mean_evolution_seconds": [
+      151.462495429907,
+      51.914300377014996,
+      48.9358055056073
+    ],
+    "mean_source_active_m5_coupled_seconds": [
+      144.48950000000002,
+      49.357,
+      46.445
+    ],
+    "mean_rank1_source_active_material_preparation_seconds": [
+      126.4185,
+      31.8065,
+      16.259
+    ],
+    "maximum_relative_photon_residual": 1.504391055727151e-16,
+    "maximum_relative_energy_residual": 1.2687448965679458e-16,
+    "limits": "M5 wall time includes transport and material coupling. The material preparation timer is from rank 1. Unattributed time is not a transport or MPI-only measurement.",
+    "result": {
+      "path": "/gpfs/kjhan/LRD_JWST/.m5-illuminated-omp-scaling-_61tvv82/comparison.json",
+      "sha256": "6dcb26275bc85de5e613413ecdb1c2da652065b29390a763447541e6aeb307a4"
+    }
+  },
   "chimes_source_free_cvode_tolerance_comparison": {
     "status": "single_source_free_interval_comparison",
     "job": 1692115,
