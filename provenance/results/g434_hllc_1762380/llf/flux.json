@@ -1,0 +1,18 @@
+{
+  "first_e": {
+    "local": 6
+  },
+  "first_dual": {
+    "local": 6
+  },
+  "refined_faces": {
+    "0": 6
+  },
+  "max_abs_residuals": {
+    "dual_exchange_residual": 2.0194839173657902e-28,
+    "e_exchange_residual": 5.293955920339377e-23,
+    "density_exchange_residual": 2.7755575615628914e-17,
+    "total_exchange_residual": 1.3234889800848443e-23
+  },
+  "physics_approved": false
+}

@@ -1,0 +1,4 @@
+ *** DIAG rank=   6 godunov+sync lev= 8 eint_min= -4.683E-13 neg=     1 d=  1.468E-01 v=  1.29E-03 -5.11E-04  6.29E-04
+ *** DIAG rank=   4 godunov+sync lev= 8 eint_min= -7.619E-13 neg=     2 d=  1.325E-01 v= -8.59E-04  1.40E-03 -5.30E-04
+ *** DIAG rank=   1 godunov+sync lev= 8 eint_min= -2.261E-13 neg=     2 d=  1.420E-01 v= -3.64E-04 -8.09E-04 -1.47E-03
+ *** DIAG rank=   5 godunov+sync lev= 8 eint_min= -3.082E-13 neg=     1 d=  1.352E-01 v= -6.26E-05  2.94E-04  9.14E-04

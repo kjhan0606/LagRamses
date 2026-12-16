@@ -1,0 +1,3 @@
+/gpfs/kjhan/RAR_QUMOND/runs/lcdm_g434_hllc_1762380/gate/effective.nml steps=2
+/gpfs/kjhan/RAR_QUMOND/runs/lcdm_g434_hllc_1762380/full/effective.nml steps=12
+Short LCDM hydro from z=99. L8-L12 IC and adaptive L13. One scheduled output at a=1.1 (z=-0.09091) beyond the run, tout=1e100 and periodic intervals 1e9. Zero dumps and backups. Text diagnostics and binary below 256 MiB. Available bytes 188944922705920.
