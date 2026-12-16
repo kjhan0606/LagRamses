@@ -54,10 +54,13 @@ def sky_velocity(midplanes, dx, unit, pa, qaxis, halo):
 
 
 def first_moment(velocity, brightness, kernel):
+    # The input FITS image can be float32. Both FFTs must use the same
+    # precision before dividing by small beam-weighted brightness.
+    brightness = np.asarray(brightness,dtype=np.float64)
     denominator = fftconvolve(brightness,kernel,mode="same")
     numerator = fftconvolve(brightness*velocity,kernel,mode="same")
     return np.divide(numerator, denominator, out=np.full_like(numerator,np.nan),
-                     where=denominator>1e-10*denominator.max())
+                     where=denominator>1e-6*denominator.max())
 
 
 def odd_bend(a):
