@@ -830,6 +830,51 @@
         "absorbed_photons_code": 0.06672441776384863,
         "dust_heat_erg": 0.02278967137785126
       },
+      "followup": {
+        "status": "completed_historical_reproduction_and_timestep_halving",
+        "scope": "Two diagnostics independently relinked from the same clean object set. Source emission per interval agreed within 1e-9, and printed hydro step clocks matched the original in both arms.",
+        "historical_order": {
+          "grammar_job": 1762541,
+          "accounting": {
+            "state": "COMPLETED",
+            "exit_code": "0:0",
+            "elapsed": "00:05:54"
+          },
+          "rt_substeps_per_coarse_step": 1,
+          "compared_to": "historical_build",
+          "relative_change": {
+            "absorbed": 0.0,
+            "first_absorbed": -2.7644553313166398e-14,
+            "dust_heat_erg": -2.97912805535816e-11,
+            "xHII_max_final": 1.2784573399926558e-09
+          },
+          "result": {
+            "path": "/gpfs/kjhan/LRD_JWST/.m5-stellar-emission-followup.n6lavaak/historical_order/result.json",
+            "sha256": "33b549c22fb0729ce4ea2cc3d3fc7cfb2b5bcbba922f323ffbdd799122cdede3"
+          }
+        },
+        "continuous_half_dt": {
+          "grammar_job": 1762542,
+          "accounting": {
+            "state": "COMPLETED",
+            "exit_code": "0:0",
+            "elapsed": "00:06:37"
+          },
+          "rt_substeps_per_coarse_step": 2,
+          "compared_to": "continuous_original",
+          "relative_change": {
+            "absorbed": 0.00011045536490206231,
+            "first_absorbed": 0.00015681884149421066,
+            "dust_heat_erg": -0.00011759575964542801,
+            "xHII_max_final": -0.007663122805522282
+          },
+          "result": {
+            "path": "/gpfs/kjhan/LRD_JWST/.m5-stellar-emission-followup.n6lavaak/continuous_half_dt/result.json",
+            "sha256": "1cf012cdfb566fdbe05ed3339595297b792c7617ddbc19f61a190164a7d9b1e7"
+          }
+        },
+        "interpretation": "Restoring the historical full dose before transport reproduces its photon absorption at displayed precision. Continuous local emission with symmetric transport changes integrated absorption by about 0.01 percent and final peak xHII by about 0.77 percent under a single RT timestep halving in this fixture. This establishes timestep sensitivity for this controlled four-step fixture only."
+      },
       "interpretation": "Continuous local emission coupled to symmetric primary transport increases absorption relative to the current split-dose route. The historical executable placed the full source dose before transport at each RT substep, so the current split-dose experiment does not reproduce that source order. This test does not establish the timestep-converged answer."
     },
     "release_admission_check": {
