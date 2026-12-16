@@ -1,0 +1,13 @@
+# DDO 154 rotation slopes after redistributing the inner halo mass
+
+Grammar 1762706 at 81dc5747. The [analysis](../../tools/ddcores.py) uses the [archived core prescription and photometry](../rar_core_time_1759945/README.md) with the [same channel and noise calculation](../ddslope_1762673/README.md). Multiply enclosed NFW dark mass by [tanh(R / rc) / tanh(R200 / rc)]^n to keep the mass at R200 fixed. Check increasing enclosed dark mass at all twelve input nodes. The scale is rc = 1.75 × 0.65 kpc = 1.1375 kpc. At that scale test n = 0, 0.5 and 1. Multiply rc by two, three and four for additional n = 1 stress tests. These larger radii have no assigned abundance or feedback calibration. The scored rings span 2.35–5.88 kpc before spatial convolution.
+
+The [cases](cases.csv) compare two training rules on identical test realizations. Cusp always uses nominal NFW in training. Matched trains on the specific halo profile used to generate the test data. In both rules the opposite spectral wing supplies the test covariance. Both use known scale height and halo anchor, natural imaging, 8192 draws per class per setting and fixed baryonic sources. The 48 cusp baseline slope rows must match the preceding archive exactly.
+
+In the [summary](summary.csv), H means the halo hypothesis, Q means QUMOND. The signed slope gap subtracts the mean halo slope from the mean QUMOND slope. Median recovery uses the smaller of the two correct fractions per setting, counting abstentions in the denominator. Each pass requires at least 80 percent correct and at most 5 percent wrong in both classes. Remaining spans four contrasts including slope, no_slope drops that direction and full also retains the overall speed scale and both local bends. The 48 settings are correlated variations of one pilot.
+
+For n = 1 the matched slope rule passes 48, 27, 0 and 0 out of 48 as the radius multiplier increases from one to four. At the reference radius the cusp rule still passes 46. At twice that radius the cusp rule passes none and its largest halo-to-QUMOND misclassification fraction is 54.39 percent. At four times the reference radius the mean slope difference ranges from −0.0314 to +0.0490 across settings. The two models can give essentially the same slope within this artificial family.
+
+The matched full-speed rule passes all 48 settings at three and four times the reference radius. Thus the slope degeneracy need not imply matching the absolute speeds and other contrasts together. The test supplies neither the probability of such cores nor a feedback prediction. A cosmological comparison needs the joint distribution of mass, profile and baryonic response.
+
+Verify with `sha256sum -c artifacts.sha256`.
