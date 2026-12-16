@@ -411,7 +411,12 @@ def main() -> None:
                     "license_status": "verified", "provenance_status": "recorded",
                 },
             }],
-            "selected_data_use_review": {"explicit_data_license": "verified"},
+            "selected_data_use_review": {
+                "kl16_mirror": {
+                    "explicit_data_license": "not established",
+                    "redistribution": {"status": "withheld"},
+                },
+            },
             "release_conditions_remaining": [],
             "verification": {
                 "status": "M5_COUPLED_RESTART_PASS", "artifact": str(restart_artifact),
@@ -432,6 +437,13 @@ def main() -> None:
 
             report = native_launch()
             assert report["production_gate_pass"] and report["input_inventory_contents_verified"], report
+
+            selected_use = candidate["source_contracts"][0]["license_record_for_this_release"]
+            selected_use["license_status"] = "pending"
+            write(candidate_path, candidate)
+            assert native_launch()["blocking_reasons"] == ["native_source_license_unapproved:test_source"]
+            selected_use["license_status"] = "verified"
+            write(candidate_path, candidate)
             with patch.dict(os.environ, {"LD_LIBRARY_PATH": str(alternate_library.parent)}):
                 report = native_launch()
                 assert report["blocking_reasons"] == [

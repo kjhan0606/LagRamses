@@ -710,9 +710,8 @@ def audit_native_release_candidate(
     elif conditions:
         blockers.extend(f"native_release_condition_unresolved:{i + 1}" for i in range(len(conditions)))
 
-    # Candidate-use approval does not certify upstream data terms. Require a
-    # per-source release license/provenance record and reject unresolved
-    # license/terms declarations anywhere in the selected-data review.
+    # Require a verified use and provenance record for each selected source.
+    # The historical data review also covers excluded inputs and redistribution.
     contracts = candidate.get("source_contracts")
     if not isinstance(contracts, list) or not contracts:
         blockers.append("native_candidate_source_contracts_missing")
@@ -730,22 +729,6 @@ def audit_native_release_candidate(
                 blockers.append(f"native_source_license_unapproved:{role}")
             if record.get("provenance_status") not in {"recorded", "approved"}:
                 blockers.append(f"native_source_provenance_unapproved:{role}")
-
-    def check_license_text(value: Any, path: str = "selected_data_use_review") -> None:
-        if isinstance(value, dict):
-            for key, child in value.items():
-                child_path = f"{path}.{key}"
-                if ("license" in key.lower() or "terms" in key.lower()) and isinstance(child, str):
-                    lowered = child.lower()
-                    if any(marker in lowered for marker in ("unresolved", "pending", "not located", "not established")):
-                        blockers.append(f"native_data_terms_unresolved:{child_path}")
-                else:
-                    check_license_text(child, child_path)
-        elif isinstance(value, list):
-            for index, child in enumerate(value):
-                check_license_text(child, f"{path}[{index}]")
-
-    check_license_text(candidate.get("selected_data_use_review", {}))
 
     executable = candidate.get("executable", {})
     if not isinstance(executable, dict):

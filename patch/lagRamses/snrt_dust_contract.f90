@@ -81,6 +81,7 @@ contains
     character(len=16) :: opt_in
     integer :: contract_version, ngroups_input, ntemperature_input
     integer :: nir_input
+    logical :: v4_live_opacity_status
     character(len=64) :: ir_status
     real(real64) :: ir_energy_input(snrt_dust_contract_max_ir), ir_weight_input(snrt_dust_contract_max_ir)
     real(real64) :: ir_absorption_input(snrt_dust_contract_max_ir), ir_background_input
@@ -199,8 +200,11 @@ contains
        snrt_dust_contract_error_message = 'reference dust mass per H is invalid'
        return
     end if
-    ! Optional v4 reference comparison: isotropic ELASTIC primary scattering.
-    ! No gas force, frequency redistribution, HG phase function or IR scattering.
+    ! Parse the v4 operators for reference or explicitly approved opacity.
+    ! Runtime admission below still requires the matching thermal and IR status.
+    v4_live_opacity_status = contract_version == 4 .and. &
+         (trim(opacity_status) == 'reference_control' .or. trim(opacity_status) == 'approved_production')
+    ! Isotropic elastic primary scattering has no frequency redistribution or IR scattering.
     ierr = snrt_dust_contract_err_values
     snrt_dust_contract_error_message = 'invalid primary scattering model or opacity'
     if (any(.not.ieee_is_finite(scattering_input)).or.any(scattering_input<0)) return
@@ -209,7 +213,7 @@ contains
     case('none')
        if (any(scattering_input/=0)) return
     case('isotropic_elastic')
-       if (contract_version/=4.or.trim(opacity_status)/='reference_control') return
+       if (.not. v4_live_opacity_status) return
        if (.not.any(scattering_input(1:ngroups_input)>0)) return
     case default
        return
@@ -291,7 +295,7 @@ contains
     case('none')
        if(collision_area_per_h_input/=0.or.accommodation_input/=0)return
     case('hydrogen_accommodation')
-       if(contract_version/=4.or.trim(opacity_status)/='reference_control')return
+       if (.not. v4_live_opacity_status) return
        if(collision_area_per_h_input<=0.or.accommodation_input<=0.or.accommodation_input>1)return
     case default
        return

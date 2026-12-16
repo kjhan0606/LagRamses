@@ -11,7 +11,7 @@ program snrt_dust_contract_smoke
   real(dust_dp) :: before_field(2,2,1), before_energy(1), before_photons(2,1), before_temperature(1), recovered
   integer :: links(6,1)
   character(len=2048) :: valid_path, invalid_path, reference_path
-  character(len=2048) :: scattering_path, exchange_path
+  character(len=2048) :: scattering_path, exchange_path, approved_path, unapproved_path
   character(len=16) :: expected_reference
   character(len=32) :: error_name
 
@@ -141,5 +141,15 @@ program snrt_dust_contract_smoke
           snrt_dust_contract_collision_area_per_h/=0.or.snrt_dust_contract_accommodation/=0)error stop 27
      write(*,'(a)')'SNRT_GAS_DUST_EXCHANGE_CONTRACT_OPT_IN_AND_RESET_PASS'
   endif
+  call get_command_argument(7, approved_path)
+  call get_command_argument(8, unapproved_path)
+  if (len_trim(approved_path) > 0) then
+     call snrt_dust_contract_load(trim(approved_path), ierr)
+     if (ierr /= 0 .or. .not. snrt_dust_contract_runtime_allowed .or. snrt_dust_contract_reference_control .or. &
+          .not. snrt_dust_contract_scattering_enabled .or. .not. snrt_dust_contract_exchange_enabled) error stop 28
+     call snrt_dust_contract_load(trim(unapproved_path), ierr)
+     if (ierr /= 0 .or. .not. snrt_dust_contract_loaded .or. snrt_dust_contract_runtime_allowed) error stop 29
+     write(*,'(a)') 'SNRT_DUST_V4_PRODUCTION_CONTRACT_ADMISSION_PASS'
+  end if
   write(*,'(a)') 'SNRT_NATIVE_DUST_CONTRACT_ADMISSION_OK candidate=1 environment=1 reset=1 runtime_gate=1'
 end program snrt_dust_contract_smoke

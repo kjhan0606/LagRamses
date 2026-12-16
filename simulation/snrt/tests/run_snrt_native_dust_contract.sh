@@ -11,6 +11,18 @@ mkdir -p "$module_dir"
 valid="$repo_root/simulation/snrt/config/dust_native_contract_test.nml"
 invalid="$repo_root/simulation/snrt/config/dust_native_contract_invalid_status.nml"
 
+# Use the existing analytic v4 fixture to exercise the production-status
+# branch. These tokens are synthetic and never select a simulation input.
+approved="$build_dir/approved-v4.nml"
+unapproved="$build_dir/unapproved-v4.nml"
+sed -e "s/'reference_control'/'approved_production'/" \
+    -e "s/'reference_thermal_control'/'approved_thermal_production'/" \
+    -e "s/'reference_ir_control'/'approved_ir_production'/" \
+    -e "s/approval_id=''/approval_id='synthetic_test_only'/" \
+    -e "/^\//i\ scattering_model='isotropic_elastic', scattering_input=9*1.0d-22,\n gas_exchange_model='hydrogen_accommodation', collision_area_per_h_input=1d-22, accommodation_input=0.5d0" \
+    "$repo_root/simulation/snrt/config/dust_native_reference_control_v4.nml" > "$approved"
+sed "s/approval_id='synthetic_test_only'/approval_id=''/" "$approved" > "$unapproved"
+
 check_reference_modes() {
   local binary="$1" setting expected reference version
   for version in 2 3 4; do
@@ -29,6 +41,8 @@ check_reference_modes() {
       "$binary" "$valid" "$invalid" '' "$setting" \
       "$repo_root/simulation/snrt/config/dust_dl01_bulk_030_scattering_reference_v4.nml" \
       "$repo_root/simulation/snrt/config/dust_dl01_bulk_030_scattering_exchange_reference_v4.nml"
+    SNRT_ALLOW_REFERENCE_CONTROL="$setting" SNRT_DUST_CONTRACT="$valid" \
+      "$binary" "$valid" "$invalid" '' '' '' '' "$approved" "$unapproved"
   done
 }
 
