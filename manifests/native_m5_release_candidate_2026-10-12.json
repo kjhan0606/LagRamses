@@ -838,6 +838,15 @@
     "scope": "Restored the mode-1 CAMB 128-cubed HDF5 state at fixed rank count, MPI4/OpenMP8, and evolved one source-free step. This does not establish passage through the failed step-138 receiver or qualify cosmological first light.",
     "source_compatibility_commit": "cccf57e",
     "baseline_diagnostics_match_at_printed_precision": true,
+    "baseline_comparison_log": {
+      "path": "/gpfs/kjhan/LRD_JWST/.m5-camb-step89-euler-llf.bNHnGRxE/run.log",
+      "sha256": "f6ff922b9e06f5edc0cbf7eddb0113f5f4f3d35829e2c5a4471bbda7ec2e882d"
+    },
+    "baseline_matched_output_fields": [
+      "coarse step and hydro summary",
+      "fine clock and scale factor",
+      "single dark material ledger"
+    ],
     "gas_heat_erg": 5.5390965264641e+52,
     "run_log": "/gpfs/kjhan/LRD_JWST/.chimes-mode4-restart.Z0VrizBc/run.log",
     "run_log_sha256": "a1624d09640d685c24832c8fddb8950d8c1ed7b310085856aa06fa3008249e5f",
@@ -856,7 +865,30 @@
     "exact_state_report": "/gpfs/kjhan/LRD_JWST/.m5-compact-hdf5-guards.vtzaANXd/exact-state.json",
     "exact_state_report_sha256": "55f94c3e76cd49b3f862a7076242453118db2139b86d6e10ab50876023dc3977",
     "guard_log": "/gpfs/kjhan/LRD_JWST/.m5-compact-hdf5-guards.vtzaANXd/slurm-1762295.out",
-    "guard_log_sha256": "5c83fa2a50b85f1657aa44ba55d151c43b8b4afd0874add439fa988727bcead3"
+    "guard_log_sha256": "5c83fa2a50b85f1657aa44ba55d151c43b8b4afd0874add439fa988727bcead3",
+    "paired_full_checkpoint_and_ledger_input_comparison": {
+      "report": "/gpfs/kjhan/LRD_JWST/.m5-compact-hdf5.Wbqi6J1O/paired_input_verification.json",
+      "report_sha256": "e955b458a8cad11bd2180d93cd8f7c5ae4c843a91d43701931463235039af0fd",
+      "exact_nonradiation_datasets": 600,
+      "exact_nonradiation_attributes": 62,
+      "matching_input_evolution_ledger_intervals": 6
+    },
+    "fixed_mpi2_restart_ledger_comparison": {
+      "job": 1762251,
+      "coarse_step_end": 8,
+      "matching_material_ledger_intervals": 9,
+      "precision": "Printed ledger lines are identical; full restart snapshots were suppressed.",
+      "run_logs": {
+        "compact_restart": {
+          "path": "/gpfs/kjhan/LRD_JWST/.m5-compact-hdf5.Wbqi6J1O/compact_restart/run.log",
+          "sha256": "bc1f5fcba82eb65f26c1a1b7a723e06885c1805000ce1ea4a6b342f95bfdce15"
+        },
+        "padded_restart": {
+          "path": "/gpfs/kjhan/LRD_JWST/.m5-compact-hdf5.Wbqi6J1O/padded_restart/run.log",
+          "sha256": "f311fc68d12061f3306551b483fb5e59019d7ae25d5acfed7da72ccbcfe81e2e"
+        }
+      }
+    }
   },
   "not_new_requirements": [
     "unselected P4 snapshot ingestion payload",
