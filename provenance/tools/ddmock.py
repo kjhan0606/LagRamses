@@ -85,7 +85,7 @@ def mocks(folder,info,mask,x,op,grid,edges,cases,va):
 
 def classify(q,n,qtest,ntest):
     # Larger score favours Q. Train both direction and cuts on one wing only.
-    pooled = np.cov(q.T)+np.cov(n.T)
+    pooled = np.atleast_2d(np.cov(q.T)+np.cov(n.T))
     direction = np.linalg.solve(pooled,q.mean(0)-n.mean(0))
     midpoint = .5*(n.mean(0)+q.mean(0))@direction
     upper = max(midpoint,np.quantile(n@direction,.96))
@@ -95,7 +95,7 @@ def classify(q,n,qtest,ntest):
     assert qc+qw<=1 and nc+nw<=1
     return [qc,qw,nc,nw,int(min(qc,nc)>=.8 and max(qw,nw)<=.05)]
 
-def main(folder):
+def simulations(folder):
     info = inspect(folder)
     grid = np.array(info['velocity_kms'])-375
     edges = np.array(info['edges_kms'])-375
@@ -105,7 +105,6 @@ def main(folder):
     op = np.column_stack([x,x[:,1:]**2])
     base = mocks(folder,info,mask,x,op,grid,edges,cases,va)
     rng = np.random.default_rng(1762627)
-    rows = []
     for j,half in enumerate(HALVES):
         use = abs(grid)<=half
         v,dv = grid[use],-np.diff(edges)[use]
@@ -129,14 +128,21 @@ def main(folder):
                     noise = ((rng.normal(size=(N,len(d)))*np.sqrt(d.clip(0)))@u.T).reshape(N,2,23)
                     fitted = solve(t[j]+noise)[...,1:]
                     assert fitted.min()>0
-                    data[h,name,side] = np.log10(fitted**2+va[2:9]**2)@w.T
-            for train,test in [('low','high'),('high','low')]:
-                for h in (.2,.65):
-                    for anchor in ('sparc_m_l_0p5','zhang_photometry'):
-                        for label,s in [('NA',slice(0,1)),('R',slice(1,2)),('paired',slice(2))]:
-                            samples = [data[h,name,side][:,s].reshape(N,-1)
-                                       for side in (train,test) for name in ('qumond',anchor)]
-                            rows.append([half,block,train,test,h,anchor,label,*classify(*samples)])
+                    data[h,name,side] = np.log10(fitted**2+va[2:9]**2)
+            yield half,block,w,data
+
+
+def main(folder):
+    rows = []
+    for half,block,w,raw in simulations(folder):
+        data = {k:v@w.T for k,v in raw.items()}
+        for train,test in [('low','high'),('high','low')]:
+            for h in (.2,.65):
+                for anchor in ('sparc_m_l_0p5','zhang_photometry'):
+                    for label,s in [('NA',slice(0,1)),('R',slice(1,2)),('paired',slice(2))]:
+                        samples = [data[h,name,side][:,s].reshape(N,-1)
+                                   for side in (train,test) for name in ('qumond',anchor)]
+                        rows.append([half,block,train,test,h,anchor,label,*classify(*samples)])
     assert len(rows)==144
     with open('summary.csv','w') as f:
         out = csv.writer(f,lineterminator='\n')
