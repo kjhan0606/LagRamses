@@ -87,7 +87,8 @@ def compare(reference, coarser, marker, comparison="timestep", *, directional_je
                 volume += count*8**(last-level)
                 fields = [read_fields(h,g,slab,parents,children) for h,g in zip(hydro,gravity,strict=True)]
                 if directional_jeans:
-                    jeans.add(level, region, 1.+fields[0][0], fields[0][2], fields[1][3])
+                    jeans.add(level, region, 1.+fields[0][0], fields[0][2], fields[1][3],
+                              parents, children, stop-start)
                 for i,(ref,actual) in enumerate(zip(*fields,strict=True)):
                     for j,value in enumerate((ref,actual,actual-ref)):
                         magnitude_sq = np.sum(np.atleast_2d(value)**2,axis=0)
