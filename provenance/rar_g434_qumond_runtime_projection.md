@@ -285,3 +285,42 @@ contrast trips the phantom balance check before publication. The
 successful run constrains the harmonic force ratio for a coherent
 nonzero background. It does not validate Jeans lengths in
 self-dominated gas or near AMR interfaces.
+
+## Standard-model comparisons at the two later QUMOND epochs
+
+Both standard-model jobs repeat the verified HLLC gas and live CDM
+trajectory from the original z = 99 GRAFIC fields. They pin the
+same executable and subgrid settings as the earlier comparison.
+Each starts after its QUMOND counterpart passes the endpoint and
+checksum checks. The measured QUMOND scale factor, rather than
+the nominal target, fixes the first standard-model output using
+the existing exact-output-time option.
+
+| Nominal redshift | QUMOND checkpoint job | LCDM job | Analysis job |
+|---:|---:|---:|---:|
+| 65.67 | 1765639 | 1766148 | 1766149 |
+| 49 | 1765640 | 1766150 | 1766151 |
+
+For each LCDM job the limit is 12 coarse steps and six hours on
+one Grammar node with eight CPU ranks and 256 GiB. An earlier
+HLLC run reached scale factors 0.01507 and 0.02051 after four
+and seven coarse steps, respectively. Both jobs reserve one new
+snapshot with an estimated 20.9–28.1 GB and a 48 GiB upper
+limit. The effective namelists will be written at
+/gpfs/kjhan/RAR_QUMOND/runs/lcdm_g434_qumond_epoch_1766148/zoom/effective.nml
+and
+/gpfs/kjhan/RAR_QUMOND/runs/lcdm_g434_qumond_epoch_1766150/zoom/effective.nml.
+The audited two output entries include the measured target and
+a dummy future value of 1.1. Both time entries are 1e100 and
+periodic output and backup counters are 1e9. Expect zero backups.
+The runner checks free space and compares the saved scale
+factor before releasing the analysis.
+
+Each dependent analysis uses two CPU cores, 12 GiB and a
+50-minute limit. It reads the two verified checkpoints and the
+original matched masks. It measures the gas density correlations
+and spectra on a common grid, the mass and thermal inventories,
+and the same Newtonian gas-only Jeans proxy in both histories.
+It writes only diagnostic tables. The numerical settings and
+selection stay fixed without using a measured later outcome as a
+parameter choice.
