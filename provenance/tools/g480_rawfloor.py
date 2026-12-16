@@ -35,7 +35,9 @@ def run(root):
             if key in row:
                 assert r[2]==row[key]['count'] and r[4]==row[key]['nonpositive']
             rows.append(r)
-    assert len(rows)==12
+    last = audit['levels'][-1]['level']
+    assert last in (11,12) and [r['level'] for r in audit['levels']]==list(range(8,last+1))
+    assert len(rows)==3*(last-7)
     with open('summary.csv','w') as f:
         w = csv.writer(f,lineterminator='\n')
         w.writerow('level scope cells min_relative nonpositive below_floor box_baryon_fraction local_fraction'.split())
