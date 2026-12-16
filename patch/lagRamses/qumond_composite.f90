@@ -9,8 +9,7 @@ module qumond_composite
   use, intrinsic :: iso_fortran_env, only: int64
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite,ieee_value,ieee_quiet_nan
 #ifndef WITHOUTMPI
-  use mpi_mod, only: MPI_Comm_size,MPI_Comm_rank,MPI_Alltoall,MPI_Alltoallv,MPI_Allreduce, &
-       MPI_SUCCESS,MPI_INTEGER,MPI_DOUBLE_PRECISION,MPI_LOGICAL,MPI_LAND,MPI_SUM
+  use mpi_mod
 #endif
 #include "amr_index.h"
   implicit none
@@ -387,6 +386,8 @@ contains
     type(composite_exchange_t),optional,intent(in)::exchange
     real(dp),allocatable::potential(:,:),slope(:,:)
     if(present(exchange))then
+       ierr=1
+       if(.not.collective_valid(exchange,size(gradient,1)==3.and.size(gradient,2)==mesh%n))return
        call face_fields(mesh,p,potential,slope,ierr,exchange)
        if(ierr/=0)return
        gradient=slope(:,:mesh%n)

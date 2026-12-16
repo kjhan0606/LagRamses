@@ -222,7 +222,7 @@ ifeq ($(SNRT),1)
   # The driver is not self-contained: keep the complete Fortran module graph
   # in the production link. CUDA entry points are supplied by
   # snrt_cuda_kernels.o; these interface modules only publish the C ABI.
-  SNRT_MODOBJ = mpi_mod.o snrt_moment_transport.o snrt_moment_storage.o snrt_moment_spectrum.o snrt_moment_band.o snrt_moment_live.o snrt_moment_material.o snrt_spectral_contract.o snrt_agn_source.o \
+  SNRT_MODOBJ = snrt_moment_transport.o snrt_moment_storage.o snrt_moment_spectrum.o snrt_moment_band.o snrt_moment_live.o snrt_moment_material.o snrt_spectral_contract.o snrt_agn_source.o \
                 snrt_thermochemistry.o snrt_atomic_cooling.o snrt_state.o snrt_agn_locator.o \
                 snrt_nlte_coupling.o snrt_angular_quadrature.o \
                 snrt_amr_topology.o snrt_moment_dispatch.o snrt_moment_amr.o snrt_transport_step.o \
@@ -319,7 +319,7 @@ LIBS = $(LIBMPI) $(LIBS_HDF5) $(LIBS_CUDA) $(LIBS_SNRT) $(LIBS_FFTW) $(LIBS_CHIM
 VPATH = $(PATCH):../patch/cuda:../patch/oct_tree:../patch/cuRamses:../$(SOLVER):../aton:../hydro:../pm:../poisson:../amr
 #############################################################################
 # All objects
-MODOBJ	= amr_parameters.jaehyun.o amr_commons.kjhan.o timing.o radiation_commons.o amr_index.o random.o pm_parameters.o pm_commons.o poisson_parameters.o \
+MODOBJ	= amr_parameters.jaehyun.o amr_commons.kjhan.o timing.o radiation_commons.o amr_index.o mpi_mod.o random.o pm_parameters.o pm_commons.o poisson_parameters.o \
 	 qumond_composite.o qumond_composite_clouds.o qumond_composite_particles.o qumond_composite_sinks.o poisson_commons.o hydro_parameters.o hydro_commons.o qumond_composite_runtime.o cooling_module.o bisection.o mpi_large.o ksection.o dynamic_exchange.o sparse_mat.o \
 	 morton_keys.o morton_hash.o neutrino_commons.o scalar_de_commons.o dark_energy_commons.o power_spectrum.o \
 	 clfind_commons.o gadgetreadfile.o write_makefile.o write_gitinfo.o \
@@ -331,9 +331,6 @@ ifeq ($(SOLVER),mhd)
   MODOBJ += mhd_dispatch.o
   ifeq ($(USE_CUDA),1)
     CUDA_OBJS += mhd_hlld_cuda.o
-  endif
-  ifneq ($(SNRT),1)
-    MODOBJ += mpi_mod.o
   endif
 endif
 
