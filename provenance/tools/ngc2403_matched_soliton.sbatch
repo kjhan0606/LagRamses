@@ -23,7 +23,7 @@ printf '%s\n' "$rev" > revision.txt
 printf '%s\n' 'Fixed-source radial force analysis. Reads archived rings and halo parameters. No snapshots or backups.' > output_policy.txt
 src=provenance/results/ngc2403_external_halo_1324385
 git -C "$repo" archive "$rev" "$src/"{halo.csv,rings.csv,results.sha256} \
-    provenance/tools/{ngc2403_matched_soliton,ngc2403_external_halo,ngc2403_radial_contrast}.py | tar -xf -
+    provenance/tools/{ngc2403_matched_soliton,rar_ring_projection,ngc2403_radial_contrast}.py | tar -xf -
 sha256sum job.sbatch revision.txt output_policy.txt provenance/tools/*.py "$src/"*.csv "$src/results.sha256" > inputs.sha256
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -sB "$tool.py" "$src" "$run"

@@ -10,7 +10,7 @@ import numpy as np
 from scipy.integrate import quad
 from scipy.optimize import brentq
 
-from ngc2403_external_halo import G
+from rar_ring_projection import G
 from ngc2403_radial_contrast import contrast_weights, rms
 
 CORES = (0.25, 0.5, 1.0, 2.0)
