@@ -326,6 +326,90 @@ def compare_spatial(root, endpoint, *, sources=False):
                 histories=histories, comparisons=comparisons)
 
 
+def compare_wave_controls(root, endpoint):
+    """Compare spatial and solver effects with matched parent clocks."""
+    cases = {
+        "wave64": (7, 1, "wave64", 2),
+        "wave128": (8, 1, "wave128", 2),
+        "hjm_sync64": (7, 1, "hjm_sync64", 2),
+        "hjm_sub64": (7, 2, "hjm_initial64", 1),
+        "hjm_sub128": (8, 2, "hjm_sub128", 2),
+    }
+    reference_epochs = None
+    histories, final_forces, changes = {}, {}, {}
+    for name, (fine_level, children, initial_run, final_id) in cases.items():
+        run = root / name
+        initial, d0, m0, start = fields(
+            root / initial_run / "output_00001/data_00001.h5", name, fine_level=fine_level)
+        final, d1, m1, steps = fields(
+            run / f"output_{final_id:05d}/data_{final_id:05d}.h5", name, fine_level=fine_level)
+        np.testing.assert_allclose([initial["aexp"], final["aexp"]],
+                                   [float(np.float32(.01)), endpoint], rtol=1.e-11, atol=0)
+        if start != 0:
+            raise ValueError(f"{name} initial state has evolved")
+        epochs = list(initial.values()) + list(final.values())
+        if reference_epochs is None:
+            reference_epochs, refined = epochs, m0
+        np.testing.assert_allclose(epochs, reference_epochs, rtol=1.e-11, atol=0)
+        np.testing.assert_array_equal(m0, refined)
+        np.testing.assert_array_equal(m1, refined)
+        lines = (run / "run.log").read_text().splitlines()
+        clocks = audit(lines, fine_level-1, steps)
+        levels = clocks["levels"]
+        expected = "hjm" if name.startswith("hjm_") else "wave"
+        if (not clocks["matched"] or set(levels) != {fine_level-1, fine_level}
+                or levels[fine_level-1]["representation"] != expected
+                or levels[fine_level]["representation"] != "wave"
+                or levels[fine_level]["calls"] != children*steps):
+            raise ValueError(f"{name} did not retain the expected integration path")
+        rows = [line.split("RAR_FDM_CLOCK_V1", 1)[1].split()
+                for line in lines if "RAR_FDM_CLOCK_V1" in line]
+        np.testing.assert_allclose([float(rows[0][5]), float(rows[-1][6])],
+                                   [initial["time"], final["time"]], rtol=1.e-13, atol=0)
+        dt = [float(row[9]) for row in rows if int(row[1]) == fine_level-1]
+        drift = d1.mean(axis=(1, 2, 3)) / d0.mean(axis=(1, 2, 3)) - 1
+        np.testing.assert_allclose(drift, 0, rtol=0, atol=1.e-10)
+        histories[name] = dict(parent_intervals=dt, parent_steps=steps, wave_steps=children*steps,
+                               mass_drift_fraction=drift.tolist())
+        final_forces[name] = poisson_force(d1.sum(axis=0), final)
+        changes[name] = final_forces[name] - poisson_force(d0.sum(axis=0), initial)
+    for h in histories.values():
+        np.testing.assert_allclose(h["parent_intervals"], histories["wave64"]["parent_intervals"],
+                                   rtol=1.e-10, atol=1.e-13)
+
+    masks = regions(refined)
+    pairs = {
+        "wave_spatial": ("wave64", "wave128"),
+        "hybrid_spatial": ("hjm_sub64", "hjm_sub128"),
+        "synchronous_solver64": ("hjm_sync64", "wave64"),
+        "hybrid_schedule64": ("hjm_sub64", "hjm_sync64"),
+        "combined_solver128": ("hjm_sub128", "wave128"),
+    }
+    comparisons = {}
+    for label, limit in (("full", None), ("modes_le_8", 8), ("modes_le_16", 16)):
+        response, final = changes, final_forces
+        if limit is not None:
+            response = {name: lowpass_force(force, limit) for name, force in changes.items()}
+            final = {name: lowpass_force(force, limit) for name, force in final_forces.items()}
+        comparisons[label] = {
+            key: dict(force_change=compare_regions(response[left], response[right], masks,
+                                                   normalization=response["wave128"]),
+                      final_force=compare_regions(final[left], final[right], masks,
+                                                  normalization=final["wave128"]))
+            for key, (left, right) in pairs.items()
+        }
+        comparisons[label]["spatial_interaction"] = dict(
+            force_change=compare_regions(response["hjm_sub64"]-response["wave64"],
+                                         response["hjm_sub128"]-response["wave128"], masks,
+                                         normalization=response["wave128"]),
+            final_force=compare_regions(final["hjm_sub64"]-final["wave64"],
+                                        final["hjm_sub128"]-final["wave128"], masks,
+                                        normalization=final["wave128"]),
+        )
+    return dict(endpoint=endpoint, report_level=LEVEL, common_parent_steps=True,
+                histories=histories, comparisons=comparisons)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
@@ -335,6 +419,7 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--temporal", action="store_true")
     mode.add_argument("--spatial", action="store_true")
+    mode.add_argument("--wave-controls", action="store_true")
     parser.add_argument("--sources", action="store_true", help="Decompose the spatial force comparison")
     args = parser.parse_args()
     if args.sources and not args.spatial:
@@ -343,6 +428,8 @@ if __name__ == "__main__":
         result = compare_temporal(args.root, args.endpoint)
     elif args.spatial:
         result = compare_spatial(args.root, args.endpoint, sources=args.sources)
+    elif args.wave_controls:
+        result = compare_wave_controls(args.root, args.endpoint)
     else:
         result = compare(args.root, args.endpoint, spectral_bands=args.spectral_bands, subcycle=args.subcycle)
     print(json.dumps(result, indent=2, allow_nan=False))
