@@ -1,0 +1,84 @@
+{
+  "aexp": 0.019999999552965164,
+  "level_counts": {
+    "6": 258048,
+    "7": 32768
+  },
+  "interface": {
+    "128": {
+      "newtonian": {
+        "subfaces": 6144,
+        "reference_rms": 6.25882439559588e-08,
+        "normal_mean": -1.0238972853736856e-10,
+        "normal_rms": 3.50469725232557e-10,
+        "tangent_rms": 3.08768663166322e-10,
+        "jump_rms": 4.670836281203845e-10,
+        "relative_jump_rms": 0.0074628012961835966,
+        "maximum_jump": 1.0571344074481803e-09
+      },
+      "gap": {
+        "subfaces": 6144,
+        "reference_rms": 3.007064914774502e-06,
+        "normal_mean": -5.737878431193202e-09,
+        "normal_rms": 1.773541436430628e-08,
+        "tangent_rms": 1.5582351254207193e-08,
+        "jump_rms": 2.360835854698784e-08,
+        "relative_jump_rms": 0.00785096405168833,
+        "maximum_jump": 7.104201538420612e-08
+      },
+      "qumond": {
+        "subfaces": 6144,
+        "reference_rms": 3.0694128251756675e-06,
+        "normal_mean": -5.840268159730568e-09,
+        "normal_rms": 1.8070416043358557e-08,
+        "tangent_rms": 1.588055220598714e-08,
+        "jump_rms": 2.405684672493786e-08,
+        "relative_jump_rms": 0.007837605462393624,
+        "maximum_jump": 7.201718200059321e-08
+      }
+    },
+    "256": {
+      "newtonian": {
+        "subfaces": 6144,
+        "reference_rms": 6.25882439559588e-08,
+        "normal_mean": -1.0238972853736856e-10,
+        "normal_rms": 3.50469725232557e-10,
+        "tangent_rms": 3.08768663166322e-10,
+        "jump_rms": 4.670836281203845e-10,
+        "relative_jump_rms": 0.0074628012961835966,
+        "maximum_jump": 1.0571344074481803e-09
+      },
+      "gap": {
+        "subfaces": 6144,
+        "reference_rms": 3.0067707956433243e-06,
+        "normal_mean": -5.746658902895555e-09,
+        "normal_rms": 1.7726244701948758e-08,
+        "tangent_rms": 1.558735886226506e-08,
+        "jump_rms": 2.3604777218486928e-08,
+        "relative_jump_rms": 0.007850540936704982,
+        "maximum_jump": 7.105722917021751e-08
+      },
+      "qumond": {
+        "subfaces": 6144,
+        "reference_rms": 3.0691191266302337e-06,
+        "normal_mean": -5.849048631432921e-09,
+        "normal_rms": 1.8061179716203596e-08,
+        "tangent_rms": 1.5885524736789384e-08,
+        "jump_rms": 2.4053193320308876e-08,
+        "relative_jump_rms": 0.0078371651043465,
+        "maximum_jump": 7.203264075018025e-08
+      },
+      "reference_change": {
+        "subfaces": 6144,
+        "reference_rms": 3.0691191266302337e-06,
+        "normal_mean": -8.780471702353403e-12,
+        "normal_rms": 6.092923832074527e-11,
+        "tangent_rms": 9.540815329011792e-11,
+        "jump_rms": 1.1320374462259106e-10,
+        "relative_jump_rms": 3.6884767241630046e-05,
+        "maximum_jump": 1.882248329000871e-09
+      }
+    }
+  },
+  "scope": "Fixed AMR and same filtered gas seed. Spectral sampling is an approximate reference."
+}
