@@ -90,7 +90,7 @@ report = history((run/"run.log").read_text(), None, n, allow_l13=True)
 if n == 12:
     ref = json.loads(Path("gate/audit.json").read_text())
     assert [list(s) for s in report["main"][:2]] == ref["main"]
-    assert report["steps"][:2] == ref["steps"]
+    assert json.loads(json.dumps(report["steps"][:2])) == ref["steps"]
     calls = ref["thermal"]["calls"]
     report["gate_thermal_difference"] = thermal_difference(report["thermal"]["calls"][:len(calls)],calls)
 with (run/"audit.json").open("x") as f:
