@@ -18,6 +18,8 @@ mode=$2
 phase=${3:-compare}
 checkpoint_job=${4:-}
 continuation=${5:-standard}
+fft_build=${6:-}
+baseline_job=${7:-}
 case "$continuation" in
     standard) timestep=0.01; steps=1 ;;
     matched_full) timestep=0.085; steps=1 ;;
@@ -25,6 +27,10 @@ case "$continuation" in
     *) exit 2 ;;
 esac
 if [[ "$continuation" != standard ]]; then test "$phase" = resume; fi
+if [[ -n "$fft_build" ]]; then
+    test "$phase:$continuation" = resume:standard
+    [[ "$fft_build" =~ ^[1-9][0-9]*$ && "$baseline_job" =~ ^[1-9][0-9]*$ ]]
+fi
 cmp "$0" <(git -C "$repo" show "$revision:provenance/tools/qumond_g434_sources.sbatch")
 free=$(df -B1 --output=avail "$base" | tail -1)
 python=/home/kjhan/miniconda3/bin/python
@@ -127,10 +133,28 @@ if [[ "$nodes" == 2 && "$phase" == compare ]]; then
     cmp ramses_final3d "$reference/ramses_final3d"
     sha256sum "$reference/inputs.sha256" >> parents.sha256
 fi
+if [[ -n "$fft_build" ]]; then
+    fft=$base/builds/qumond_g434_fft_$fft_build
+    baseline=$base/runs/qumond_g434_sources_$baseline_job
+    (cd "$fft"
+     grep -Fxq G434_MPI_FFT_RELINK_VERIFIED COMPLETE
+     sha256sum --status -c artifacts.sha256 parents.sha256 reference_objects.sha256)
+    (cd "$baseline"
+     grep -Fxq G434_QUMOND_CHECKPOINT_RESUME_VERIFIED COMPLETE
+     sha256sum --status -c artifacts.sha256 inputs.sha256 parents.sha256)
+    cmp effective.nml "$baseline/effective.nml"
+    cmp ramses_final3d "$baseline/ramses_final3d"
+    cmp ramses_final3d "$fft/reference-final3d"
+    sha256sum "$baseline/artifacts.sha256" "$fft/artifacts.sha256" >> parents.sha256
+    cp "$fft/ramses_final3d" .
+fi
 printf 'requested_nodes=%s ranks_per_node=%s\n' "$nodes" "$ranks_per_node" > layout.txt
 printf 'Group 434 QUMOND %s with 16 CPU ranks. Effective namelist %s/effective.nml. noutput=1, aout=1.1, tout=1e100 and fbackup=1e9. nstepmax=%s, foutput=%s. Checkpoint mode writes one HDF5 at step 1, a=0.010002228. Other modes write zero dumps. No backups. File budget %s bytes, available bytes %s.\n' \
     "$phase" "$run_dir" "$max_step" "$period" "$budget" "$free" > output_policy.txt
 printf 'Requested steps %s, synchronized timestep cap %s.\n' "$steps" "$timestep" >> output_policy.txt
+if [[ -n "$fft_build" ]]; then
+    printf 'Distributed MPI FFT from build %s. Matched replicated reference job %s.\n'         "$fft_build" "$baseline_job" >> output_policy.txt
+fi
 cat output_policy.txt
 sha256sum job.sbatch revision.txt effective.nml parents.sha256 output_policy.txt layout.txt ramses_final3d > inputs.sha256
 module purge
@@ -144,6 +168,7 @@ export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMP
 export RAR_QUMOND_STELLAR_PIC=1 RAR_QUMOND_STELLAR_SOURCES=1 RAR_NATIVE_PARTICLE_ROLE=baryon
 export RAR_QUMOND_SINK_SOURCES=1 RAR_QUMOND_FRESH_SINK=1 RAR_GLOBAL_INVENTORY=1
 export RAR_QUMOND_FFT_PRECOND=1 RAR_QUMOND_EVOLVE_DT="$timestep" RAR_COOLING_FRW_INTEGRAL=1
+if [[ -n "$fft_build" ]]; then export RAR_QUMOND_MPI_FFT=1; fi
 export RAR_NATIVE_PARTICLE_CLOUD_WIDTH=0.000244140625 RAR_NATIVE_SINK_CLOUD_WIDTH=0.000244140625
 export PHASE0_STELLAR_ENRICHMENT=1 PHASE0_YIELD_TABLE="$run_dir/ssp/phase0_yields.dat"
 export PHASE0_SNIA_RUNTIME_CONTRACT="$run_dir/ssp/snia_effective_ssp_runtime.nml"
