@@ -1,0 +1,7 @@
+commit 55896e8b297b759811f7ae14f53b4085b6b26640
+Author:     Juhan Kim <kjhan0606@gmail.com>
+AuthorDate: Wed Dec 16 16:26:44 2026 +0900
+Commit:     Juhan Kim <kjhan0606@gmail.com>
+CommitDate: Wed Dec 16 16:26:44 2026 +0900
+
+    Use S4G backgrounds to measure common stellar and gas support in THINGS
