@@ -48,7 +48,8 @@ if [[ "$mode" == gate ]]; then
     steps=1
     storage='Unreachable scheduled output. Zero snapshots and backups.'
 fi
-sed -e "/^ fdm_use_hjm=.true.$/a\ fdm_hjm_seed_prolongation=$seed_mode"     -e "s/^ nstepmax=32$/ nstepmax=$steps/" "$baseline/effective.nml" > effective.nml
+sed -e "/^ fdm_use_hjm=.true.$/a\ fdm_hjm_seed_prolongation=$seed_mode" \
+    -e "s/^ nstepmax=32$/ nstepmax=$steps/" "$baseline/effective.nml" > effective.nml
 outputs=2
 times='0.009899999778717757,0.0101'
 clock_limits='1.0d100,1.0d100'
@@ -56,7 +57,8 @@ if [[ "$mode" == gate ]]; then
     outputs=1
     times=1.1
     clock_limits=1.0d100
-    sed -i -e "s/^ noutput=2$/ noutput=$outputs/" -e "s/^ aout=.*/ aout=$times/"         -e "s/^ tout=.*/ tout=$clock_limits/" effective.nml
+    sed -i -e "s/^ noutput=2$/ noutput=$outputs/" -e "s/^ aout=.*/ aout=$times/" \
+        -e "s/^ tout=.*/ tout=$clock_limits/" effective.nml
 fi
 for setting in 'levelmin=7' 'levelmax=8' 'ngridtot=480000' 'ic_refmap_fixed=.true.' 'nrestart=0' \
     'nsubcycle=2,1' 'aexp_step_limit=0.00078125' "nstepmax=$steps" 'fdm_use_hjm=.true.' \
