@@ -3,6 +3,7 @@
 subroutine init_sink
   use amr_commons
   use pm_commons
+  use agn_feedback_deposition, only: agn_kerr_radiative_efficiency
   use clfind_commons
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_value, ieee_quiet_nan
   implicit none
@@ -84,6 +85,7 @@ subroutine init_sink
   allocate(jsink_all(1:nsinkmax,1:ndim))
   allocate(dMBH_coarse    (1:nsinkmax))
   allocate(dMEd_coarse    (1:nsinkmax))
+  dMBH_coarse=0d0; dMEd_coarse=0d0
   allocate(dMsmbh         (1:nsinkmax))
   allocate(Esave          (1:nsinkmax))
   allocate(agn_pending_erg(1:nsinkmax))
@@ -107,7 +109,7 @@ subroutine init_sink
   allocate(spinmag_new(1:nsinkmax),bhspin_new(1:nsinkmax,1:ndim))
   allocate(spinmag_all(1:nsinkmax),bhspin_all(1:nsinkmax,1:ndim))
   allocate(eps_sink(1:nsinkmax))
-  eps_sink=0.057190958d0
+  eps_sink=agn_kerr_radiative_efficiency(0d0)
 
   call units(scale_l,scale_t,scale_d,scale_v,scale_nH,scale_T2)
 
@@ -353,6 +355,7 @@ end subroutine init_sink
 subroutine init_sink_alloc
   use amr_commons
   use pm_commons
+  use agn_feedback_deposition, only: agn_kerr_radiative_efficiency
   implicit none
 
   allocate(total_volume(1:nsinkmax))
@@ -405,6 +408,7 @@ subroutine init_sink_alloc
   allocate(jsink_all(1:nsinkmax,1:ndim))
   allocate(dMBH_coarse    (1:nsinkmax))
   allocate(dMEd_coarse    (1:nsinkmax))
+  dMBH_coarse=0d0; dMEd_coarse=0d0
   allocate(dMsmbh         (1:nsinkmax))
   allocate(Esave          (1:nsinkmax))
   allocate(agn_pending_erg(1:nsinkmax))
@@ -428,6 +432,6 @@ subroutine init_sink_alloc
   allocate(spinmag_new(1:nsinkmax),bhspin_new(1:nsinkmax,1:ndim))
   allocate(spinmag_all(1:nsinkmax),bhspin_all(1:nsinkmax,1:ndim))
   allocate(eps_sink(1:nsinkmax))
-  eps_sink=0.057190958d0
+  eps_sink=agn_kerr_radiative_efficiency(0d0)
 
 end subroutine init_sink_alloc

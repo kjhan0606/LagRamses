@@ -243,6 +243,7 @@ end subroutine kjhan_refresh_canonical_sink_map
 !################################################################
 !################################################################
 subroutine kjhan_make_sink(ilevel)
+  use agn_feedback_deposition, only: agn_kerr_radiative_efficiency
   use amr_commons
   use pm_commons
   use hydro_commons
@@ -1140,6 +1141,8 @@ subroutine kjhan_make_sink(ilevel)
         idsink(isink)=idsink_all(isink)
         msink(isink) =msink_all(isink)
         dMsmbh(isink)=dMsmbh_all(isink)
+        ! This slot starts a new feedback interval, including after reuse.
+        dMBH_coarse(isink)=0d0; dMEd_coarse(isink)=0d0
         Esave (isink)=Esave_all (isink)
         agn_pending_erg(isink)=0d0 ! Newly created sinks have no accepted radiative fuel.
         agn_mechanical_pending(:,isink)=0d0
@@ -1147,6 +1150,7 @@ subroutine kjhan_make_sink(ilevel)
         vsink(isink,1:ndim)=vsink_all(isink,1:ndim)
         bhspin(isink,1:ndim)=bhspin_all(isink,1:ndim)
         spinmag(isink)=spinmag_all(isink)
+        eps_sink(isink)=agn_kerr_radiative_efficiency(spinmag(isink))
      endif
   end do
 
@@ -1165,7 +1169,7 @@ end subroutine kjhan_make_sink
 !################################################################
 !################################################################
 subroutine merge_sink(ilevel)
-  use agn_feedback_deposition, only: agn_merge_pending
+  use agn_feedback_deposition, only: agn_merge_pending, agn_kerr_radiative_efficiency
   use pm_commons
   use amr_commons
   use cooling_module, ONLY: XH=>X, rhoc, mH, twopi
@@ -1775,9 +1779,10 @@ subroutine merge_sink(ilevel)
   vsink(1:nsink,1:ndim)=vsink_new(1:nsink,1:ndim)
   bhspin(1:nsink,1:ndim)=bhspin_new(1:nsink,1:ndim)
   spinmag(1:nsink)=spinmag_new(1:nsink)
-  ! Periodic boundary conditions
+  ! Periodic boundary conditions and the remnant's radiative efficiency.
 !$omp parallel do private(isink,xx,yy,zz)
   do isink=1,nsink
+     if(spin_bh)eps_sink(isink)=agn_kerr_radiative_efficiency(spinmag(isink))
      xx=xsink(isink,1)
      if(xx<-scale*skip_loc(1))then
        xx=xx+scale*(xbound(1)-skip_loc(1))
@@ -4437,6 +4442,7 @@ end subroutine snrt_agn_restart_donor_snapshot
 !################################################################
 !################################################################
 subroutine grow_bondi(ilevel)
+  use agn_feedback_deposition, only: agn_kerr_radiative_efficiency
   use snrt_agn_efficiency, only: snrt_transport_selected
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use pm_commons
@@ -4465,7 +4471,7 @@ subroutine grow_bondi(ilevel)
   real(dp)::scale_nH,scale_T2,scale_l,scale_d,scale_t,scale_v,scale_m
   integer::ind,ivar,channel
   real(dp)::alpha,d_star,pi,factG,c2mean,nfloor,sigmav2,v2mean
-  real(dp)::ZZ1,ZZ2,r_lso,epsilon_r,onethird
+  real(dp)::epsilon_r
   real(dp),dimension(1:3)::xdum,vdum,jdum
   real(dp)::dmaccdum,cdum,vvdum,dmEdddum,mbhdum,ddum,fourpi,prefact
   integer:: mythread, nthreads,npart3
@@ -4529,7 +4535,6 @@ subroutine grow_bondi(ilevel)
   scale_m=scale_d*scale_l**3d0
   nfloor = omega_b*rhoc/aexp**3*XH/mH/scale_nH
 
-  onethird=1d0/3d0
   fourpi=2d0*twopi
   pi=twopi/2d0
   factG=1
@@ -4559,7 +4564,7 @@ subroutine grow_bondi(ilevel)
 
   ! Compute Bondi-Hoyle accretion rate
   !$omp parallel do schedule(static) private(isink,density,c2mean,velocity, &
-  !$omp & volume,i,v2mean,alpha,ZZ1,ZZ2,r_lso,epsilon_r)
+  !$omp & volume,i,v2mean,alpha,epsilon_r)
   do isink=1,nsink
      density=0d0
      c2mean=0d0
@@ -4611,18 +4616,11 @@ subroutine grow_bondi(ilevel)
      endif
 !!$     dMEdoverdt(isink)=fourpi*6.67d-8*msink(isink)*scale_m*1.66d-24/(0.1*6.652d-25*3d10) &
 !!$     & /(scale_m/scale_t)
+     ! The Eddington cap and the donor receipt use the same efficiency.
+     epsilon_r=0.1d0
      if(spin_bh)then
-        ZZ1=1d0+(1d0-spinmag(isink)**2)**onethird*((1d0+spinmag(isink))**onethird &
-             & +(1d0-spinmag(isink))**onethird)
-        ZZ2=SQRT(3d0*spinmag(isink)**2+ZZ1**2)
-        if(spinmag(isink).ge.0d0)then
-           r_lso=3d0+ZZ2-SQRT((3d0-ZZ1)*(3d0+ZZ1+2d0*ZZ2))
-        else
-           r_lso=3d0+ZZ2+SQRT((3d0-ZZ1)*(3d0+ZZ1+2d0*ZZ2))
-        endif
-        epsilon_r=1d0-sqrt(1d0-2d0/(3d0*r_lso))
-     else
-        epsilon_r=0.1d0
+        eps_sink(isink)=agn_kerr_radiative_efficiency(spinmag(isink))
+        epsilon_r=eps_sink(isink)
      endif
      dMEdoverdt(isink)=prefact*msink(isink)/epsilon_r
      if(dMBHoverdt(isink)/dMEdoverdt(isink) .lt. X_floor)dMBHoverdt(isink)=f_bondi*dMBHoverdt(isink)
@@ -6625,6 +6623,7 @@ end subroutine kjhan_quenching
 !###########################################################
 !###########################################################
 subroutine kjhan_growspin
+  use agn_feedback_deposition, only: agn_kerr_isco_radius, agn_kerr_radiative_efficiency
   use amr_commons
   use pm_commons
   use hydro_commons
@@ -6642,7 +6641,7 @@ subroutine kjhan_growspin
   real(dp)::onethird,epsilon_r,alph=0.1d0,nu_ratio,fourpi,prefact
   real(dp)::mbh,dmcoarse,mdisc,dm,chi,ax2,ay2,az2,jsinknorm,amod,amod2,mass_8,t_nu1
   real(dp)::rwarp,rsg,msg,dmacc,ax1,ay1,az1,bhspinnorm,theta,reduction_factor
-  real(dp)::ZZ1,ZZ2,r_lso,aac,jbh,jd,alpha,a01,chieps,yeartosec,dmini
+  real(dp)::r_lso,aac,jbh,jd,alpha,a01,chieps,yeartosec,dmini
   real(dp)::mbh2,dm2,dmdeplete,spinup
 
   if(.not. hydro)return
@@ -6665,7 +6664,7 @@ subroutine kjhan_growspin
 
 
 !$omp parallel do private(isink,mdisc,dm,chi,dmcoarse, dmini,mbh,ax2,ay2,az2,&
-!$omp                 jsinknorm, amod,ZZ1,ZZ2,r_lso,epsilon_r, chieps,mass_8,&
+!$omp                 jsinknorm, amod,r_lso,epsilon_r, chieps,mass_8,&
 !$omp                 t_nu1,rwarp,rsg,msg,dmacc,ax1,ay1,az1,bhspinnorm,theta,&
 !$omp                 aac,jbh, jd,amod2,dmdeplete,mbh2,spinup,dm2) schedule(dynamic)
   do isink=1,nsink
@@ -6695,15 +6694,7 @@ subroutine kjhan_growspin
         amod=ABS(spinmag(isink))
         if(amod.ne.0d0)then
 
-           ZZ1=1d0+(1d0-spinmag(isink)**2)**onethird*((1d0+spinmag(isink))**onethird &
-                & +(1d0-spinmag(isink))**onethird)
-           ZZ2=SQRT(3d0*spinmag(isink)**2+ZZ1**2)
-           if(spinmag(isink).ge.0d0)then
-              r_lso=3d0+ZZ2-SQRT((3d0-ZZ1)*(3d0+ZZ1+2d0*ZZ2))
-           else
-              r_lso=3d0+ZZ2+SQRT((3d0-ZZ1)*(3d0+ZZ1+2d0*ZZ2))
-           endif
-           epsilon_r=1d0-sqrt(1d0-2d0/(3d0*r_lso))
+           epsilon_r=agn_kerr_radiative_efficiency(spinmag(isink))
            !if(mad_jet)epsilon_r=epsilon_r*reduction_factor
            chieps=chi/(epsilon_r/0.1d0)
 
@@ -6807,16 +6798,7 @@ subroutine kjhan_growspin
            enddo
         else
            !------------ Compute the radius of last stable orbit --------
-           ZZ1=1d0+(1d0-spinmag(isink)**2)**onethird*((1d0+spinmag(isink))**onethird &
-                & +(1d0-spinmag(isink))**onethird)
-           ZZ2=SQRT(3d0*spinmag(isink)**2+ZZ1**2)
-           ! spinmag is a signed amplitude
-           ! depending on co(counter)-rotation with the surrounding gas
-           if(spinmag(isink).ge.0d0)then
-              r_lso=3d0+ZZ2-SQRT((3d0-ZZ1)*(3d0+ZZ1+2d0*ZZ2))
-           else
-              r_lso=3d0+ZZ2+SQRT((3d0-ZZ1)*(3d0+ZZ1+2d0*ZZ2))
-           endif
+           r_lso=agn_kerr_isco_radius(spinmag(isink))
            !------------ Compute the radius of last stable orbit --------
 
            !------------ Update spin value ------------------------------
@@ -6834,15 +6816,7 @@ subroutine kjhan_growspin
      enddo
      ! End of loop over dm
 
-     ZZ1=1d0+(1d0-spinmag(isink)**2)**onethird*((1d0+spinmag(isink))**onethird &
-          & +(1d0-spinmag(isink))**onethird)
-     ZZ2=SQRT(3d0*spinmag(isink)**2+ZZ1**2)
-     if(spinmag(isink).ge.0d0)then
-        r_lso=3d0+ZZ2-SQRT((3d0-ZZ1)*(3d0+ZZ1+2d0*ZZ2))
-     else
-        r_lso=3d0+ZZ2+SQRT((3d0-ZZ1)*(3d0+ZZ1+2d0*ZZ2))
-     endif
-     eps_sink(isink)=1d0-sqrt(1d0-2d0/(3d0*r_lso))
+     eps_sink(isink)=agn_kerr_radiative_efficiency(spinmag(isink))
   enddo
 
 end subroutine kjhan_growspin
@@ -7294,7 +7268,8 @@ subroutine average_AGN(xAGN,dMBH_AGN,dMEd_AGN,mAGN,jAGN,vol_gas,mass_gas,psy_nor
      & ,mass_blast,ind_blast,nAGN,iAGN_myid,ok_blast_agn,EsaveAGN,vloadAGN,nscalar,scalar_fields,metal_slot,cloadAGN, &
      & is_replay_ref,is_jet_ref,mload_ref)
   use agn_feedback_deposition, only: agn_eddington_ratio, agn_jet_geometry, agn_contains_donor, &
-       agn_withdraw_cell, agn_pack_load, agn_unpack_load
+       agn_withdraw_cell, agn_pack_load, agn_unpack_load, agn_build_receiver_bins, agn_bin_window, agn_bin_index
+  use sink_periodic_geometry, only: sink_periodic_minimum_image
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use pm_commons
   use amr_commons
@@ -7351,12 +7326,10 @@ subroutine average_AGN(xAGN,dMBH_AGN,dMEd_AGN,mAGN,jAGN,vol_gas,mass_gas,psy_nor
   logical ,dimension(1:nAGN)::ok_blast_agn
   real(dp)::jtot,j_x,j_y,j_z,drjet,dzjet,psy
   real(dp)::eint,ekk
-  integer :: nbin, nbx, nby, nbz, ibx, iby, ibz, jbx, jby, jbz
-  integer :: donor_bin_reach
-  real(dp) :: inv_bin_size, bin_xmin, bin_ymin, bin_zmin
+  integer :: jbx, jby, jbz, donor_bin_reach, bin(3), bin_counts(3), first(3), last(3)
+  real(dp) :: inv_bin_size, bin_origin(3), local_min(3), local_max(3)
+  logical :: wrap_bins
   integer, allocatable :: bin_head(:,:,:), agn_next(:)
-  integer :: nAGN_local
-  integer, allocatable :: agn_local(:)
   logical, optional, intent(in) :: is_replay_ref(:),is_jet_ref(:)
   real(dp), optional, intent(in) :: mload_ref(:)
   logical :: reference_call,replay_i,jet_i
@@ -7418,51 +7391,13 @@ subroutine average_AGN(xAGN,dMBH_AGN,dMEd_AGN,mAGN,jAGN,vol_gas,mass_gas,psy_nor
   rmax=rmax/scale_l
   rmax2=rmax*rmax
 
-  ! Build spatial bins for AGN
-  if(ordering=='ksection') then
-     ! Local domain binning: cover domain + rmax halo
-     bin_xmin = bisec_cpubox_min(myid,1) - rmax
-     bin_ymin = bisec_cpubox_min(myid,2) - rmax
-     bin_zmin = bisec_cpubox_min(myid,3) - rmax
-     inv_bin_size = 1.0d0 / (3.0d0 * rmax)  ! bin_size ~ 3*rmax
-     nbx = max(1, int((bisec_cpubox_max(myid,1) - bisec_cpubox_min(myid,1) + 2*rmax) * inv_bin_size) + 1)
-     nby = max(1, int((bisec_cpubox_max(myid,2) - bisec_cpubox_min(myid,2) + 2*rmax) * inv_bin_size) + 1)
-     nbz = max(1, int((bisec_cpubox_max(myid,3) - bisec_cpubox_min(myid,3) + 2*rmax) * inv_bin_size) + 1)
-     allocate(bin_head(nbx,nby,nbz), agn_next(max(1,nAGN)))
-     bin_head=0; agn_next=0
-     ! Only bin AGN within local domain + rmax halo
-     nAGN_local = 0
-     allocate(agn_local(max(1,nAGN)))
-     do iAGN=1,nAGN
-        if(xAGN(iAGN,1) >= bin_xmin .and. xAGN(iAGN,1) < bisec_cpubox_max(myid,1)+rmax .and. &
-           xAGN(iAGN,2) >= bin_ymin .and. xAGN(iAGN,2) < bisec_cpubox_max(myid,2)+rmax .and. &
-           xAGN(iAGN,3) >= bin_zmin .and. xAGN(iAGN,3) < bisec_cpubox_max(myid,3)+rmax) then
-           ibx = max(1, min(nbx, int((xAGN(iAGN,1)-bin_xmin)*inv_bin_size)+1))
-           iby = max(1, min(nby, int((xAGN(iAGN,2)-bin_ymin)*inv_bin_size)+1))
-           ibz = max(1, min(nbz, int((xAGN(iAGN,3)-bin_zmin)*inv_bin_size)+1))
-           agn_next(iAGN) = bin_head(ibx,iby,ibz)
-           bin_head(ibx,iby,ibz) = iAGN
-           nAGN_local = nAGN_local + 1
-        end if
-     end do
-     deallocate(agn_local)
-     nbin = max(nbx, nby, nbz)  ! for neighbor loop limits
-  else
-     ! Global binning (hilbert or other orderings)
-     bin_xmin = 0.0d0; bin_ymin = 0.0d0; bin_zmin = 0.0d0
-     nbin = max(1, min(128, int(boxlen/rmax)))
-     nbx = nbin; nby = nbin; nbz = nbin
-     inv_bin_size = dble(nbin) / boxlen
-     allocate(bin_head(nbin,nbin,nbin), agn_next(max(1,nAGN)))
-     bin_head=0; agn_next=0
-     do iAGN=1,nAGN
-        ibx=max(1,min(nbin,int(xAGN(iAGN,1)*inv_bin_size)+1))
-        iby=max(1,min(nbin,int(xAGN(iAGN,2)*inv_bin_size)+1))
-        ibz=max(1,min(nbin,int(xAGN(iAGN,3)*inv_bin_size)+1))
-        agn_next(iAGN)=bin_head(ibx,iby,ibz)
-        bin_head(ibx,iby,ibz)=iAGN
-     end do
-  end if
+  local_min=0d0; local_max=boxlen
+  if(ordering=='ksection')then
+     local_min=bisec_cpubox_min(myid,1:3)
+     local_max=bisec_cpubox_max(myid,1:3)
+  endif
+  call agn_build_receiver_bins(xAGN,boxlen,rmax,.not.simple_boundary,ordering=='ksection', &
+       local_min,local_max,bin_origin,inv_bin_size,bin_counts,wrap_bins,bin_head,agn_next)
 
   ! Initialize the averaged variables
   vol_gas=0d0;mass_gas=0d0;vol_blast=0d0;mass_blast=0d0;ind_blast=-1;psy_norm=0d0
@@ -7502,7 +7437,7 @@ subroutine average_AGN(xAGN,dMBH_AGN,dMEd_AGN,mAGN,jAGN,vol_gas,mass_gas,psy_nor
      ncache=active(ilevel)%ngrid
 !$omp parallel do private(iAGN,igrid,ngrid,i,ind,x,y,z,dxx,dyy,dzz,replay_i,jet_i,&
 !$omp                  dr_AGN,dr_cell,jtot,j_x,j_y,j_z,dzjet,drjet,psy,d,u,v,w,&
-!$omp                  ekk,eint,ibx,iby,ibz,jbx,jby,jbz,weights,axis) schedule(dynamic)
+!$omp                  ekk,eint,bin,first,last,jbx,jby,jbz,weights,axis) schedule(dynamic)
      do igrid=1,ncache,nvector
        ngrid=MIN(nvector,ncache-igrid+1)
        do i=1,ngrid
@@ -7523,19 +7458,23 @@ subroutine average_AGN(xAGN,dMBH_AGN,dMEd_AGN,mAGN,jAGN,vol_gas,mass_gas,psy_nor
                x=(xg(ind_grid(i),1)+xc(ind,1)-skip_loc(1))*scale
                y=(xg(ind_grid(i),2)+xc(ind,2)-skip_loc(2))*scale
                z=(xg(ind_grid(i),3)+xc(ind,3)-skip_loc(3))*scale
-               ! Find cell's spatial bin
-               ibx=max(1,min(nbx,int((x-bin_xmin)*inv_bin_size)+1))
-               iby=max(1,min(nby,int((y-bin_ymin)*inv_bin_size)+1))
-               ibz=max(1,min(nbz,int((z-bin_zmin)*inv_bin_size)+1))
+               bin=max(1,min(bin_counts,1+int(([x,y,z]-bin_origin)*inv_bin_size)))
                ! Include the containing donor even when its cell is coarse.
-               do jbz=max(1,ibz-donor_bin_reach),min(nbz,ibz+donor_bin_reach)
-               do jby=max(1,iby-donor_bin_reach),min(nby,iby+donor_bin_reach)
-               do jbx=max(1,ibx-donor_bin_reach),min(nbx,ibx+donor_bin_reach)
-                  iAGN=bin_head(jbx,jby,jbz)
+               call agn_bin_window(bin,bin_counts,donor_bin_reach,wrap_bins,first,last)
+               do jbz=first(3),last(3)
+               do jby=first(2),last(2)
+               do jbx=first(1),last(1)
+                  iAGN=bin_head(agn_bin_index(jbx,bin_counts(1)),agn_bin_index(jby,bin_counts(2)), &
+                       agn_bin_index(jbz,bin_counts(3)))
                   do while(iAGN > 0)
                   dxx=x-xAGN(iAGN,1)
                   dyy=y-xAGN(iAGN,2)
                   dzz=z-xAGN(iAGN,3)
+                  if(.not.simple_boundary)then
+                     dxx=sink_periodic_minimum_image(dxx,x_box)
+                     dyy=sink_periodic_minimum_image(dyy,y_box)
+                     dzz=sink_periodic_minimum_image(dzz,z_box)
+                  endif
                   dr_AGN=dxx*dxx+dyy*dyy+dzz*dzz
                   ! Fortran logical operators need not short-circuit. Read
                   ! optional event arrays only after the presence branch.
@@ -7721,7 +7660,8 @@ subroutine AGN_blast(xAGN,vAGN,dMsmbh_AGN,dMBH_AGN,dMEd_AGN,mAGN,jAGN,ind_blast,
   use hydro_commons
   use cooling_module, ONLY: XH=>X, rhoc, mH
   use agn_feedback_deposition, only: agn_deposit_material, agn_jet_delta, agn_eddington_ratio, agn_jet_geometry, agn_legacy_energy, &
-       agn_reference_jet_speed_ok
+       agn_reference_jet_speed_ok, agn_build_receiver_bins, agn_bin_window, agn_bin_index
+  use sink_periodic_geometry, only: sink_periodic_minimum_image
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
 #include "amr_index.h"
   implicit none
@@ -7778,8 +7718,9 @@ subroutine AGN_blast(xAGN,vAGN,dMsmbh_AGN,dMBH_AGN,dMEd_AGN,mAGN,jAGN,ind_blast,
   real(dp)::eint1,ekkold,T2maxAGNz,epsilon_r,ZZ1,ZZ2,onethird,r_lso
   integer::idim,isink,cell_ierr,deposition_error,deposition_error_all
   real(dp)::dm_cell,dp_cell(3),de_cell,deferred_cell,rho_ref
-  integer :: nbin, nbx, nby, nbz, ibx, iby, ibz, jbx, jby, jbz
-  real(dp) :: inv_bin_size, bin_xmin, bin_ymin, bin_zmin
+  integer :: jbx, jby, jbz, donor_bin_reach, bin(3), bin_counts(3), first(3), last(3)
+  real(dp) :: inv_bin_size, bin_origin(3), local_min(3), local_max(3)
+  logical :: wrap_bins
   integer, allocatable :: bin_head(:,:,:), agn_next(:)
 #ifndef WITHOUTMPI
   real(dp),dimension(1:nsink)::EsaveAGN_mpi,EsaveAGN_all
@@ -7840,45 +7781,13 @@ subroutine AGN_blast(xAGN,vAGN,dMsmbh_AGN,dMBH_AGN,dMEd_AGN,mAGN,jAGN,ind_blast,
   rmax=rmax/scale_l
   rmax2=rmax*rmax
 
-  ! Build spatial bins for AGN
-  if(ordering=='ksection') then
-     ! Local domain binning: cover domain + rmax halo
-     bin_xmin = bisec_cpubox_min(myid,1) - rmax
-     bin_ymin = bisec_cpubox_min(myid,2) - rmax
-     bin_zmin = bisec_cpubox_min(myid,3) - rmax
-     inv_bin_size = 1.0d0 / (3.0d0 * rmax)  ! bin_size ~ 3*rmax
-     nbx = max(1, int((bisec_cpubox_max(myid,1) - bisec_cpubox_min(myid,1) + 2*rmax) * inv_bin_size) + 1)
-     nby = max(1, int((bisec_cpubox_max(myid,2) - bisec_cpubox_min(myid,2) + 2*rmax) * inv_bin_size) + 1)
-     nbz = max(1, int((bisec_cpubox_max(myid,3) - bisec_cpubox_min(myid,3) + 2*rmax) * inv_bin_size) + 1)
-     allocate(bin_head(nbx,nby,nbz), agn_next(max(1,nAGN)))
-     bin_head=0; agn_next=0
-     do iAGN=1,nAGN
-        if(xAGN(iAGN,1) >= bin_xmin .and. xAGN(iAGN,1) < bisec_cpubox_max(myid,1)+rmax .and. &
-           xAGN(iAGN,2) >= bin_ymin .and. xAGN(iAGN,2) < bisec_cpubox_max(myid,2)+rmax .and. &
-           xAGN(iAGN,3) >= bin_zmin .and. xAGN(iAGN,3) < bisec_cpubox_max(myid,3)+rmax) then
-           ibx = max(1, min(nbx, int((xAGN(iAGN,1)-bin_xmin)*inv_bin_size)+1))
-           iby = max(1, min(nby, int((xAGN(iAGN,2)-bin_ymin)*inv_bin_size)+1))
-           ibz = max(1, min(nbz, int((xAGN(iAGN,3)-bin_zmin)*inv_bin_size)+1))
-           agn_next(iAGN) = bin_head(ibx,iby,ibz)
-           bin_head(ibx,iby,ibz) = iAGN
-        end if
-     end do
-     nbin = max(nbx, nby, nbz)
-  else
-     bin_xmin = 0.0d0; bin_ymin = 0.0d0; bin_zmin = 0.0d0
-     nbin = max(1, min(128, int(boxlen/rmax)))
-     nbx = nbin; nby = nbin; nbz = nbin
-     inv_bin_size = dble(nbin) / boxlen
-     allocate(bin_head(nbin,nbin,nbin), agn_next(max(1,nAGN)))
-     bin_head=0; agn_next=0
-     do iAGN=1,nAGN
-        ibx=max(1,min(nbin,int(xAGN(iAGN,1)*inv_bin_size)+1))
-        iby=max(1,min(nbin,int(xAGN(iAGN,2)*inv_bin_size)+1))
-        ibz=max(1,min(nbin,int(xAGN(iAGN,3)*inv_bin_size)+1))
-        agn_next(iAGN)=bin_head(ibx,iby,ibz)
-        bin_head(ibx,iby,ibz)=iAGN
-     end do
-  end if
+  local_min=0d0; local_max=boxlen
+  if(ordering=='ksection')then
+     local_min=bisec_cpubox_min(myid,1:3)
+     local_max=bisec_cpubox_max(myid,1:3)
+  endif
+  call agn_build_receiver_bins(xAGN,boxlen,rmax,.not.simple_boundary,ordering=='ksection', &
+       local_min,local_max,bin_origin,inv_bin_size,bin_counts,wrap_bins,bin_head,agn_next)
 
 !!$omp parallel do private(iAGN)
   do iAGN=1,nAGN
@@ -7948,6 +7857,7 @@ subroutine AGN_blast(xAGN,vAGN,dMsmbh_AGN,dMBH_AGN,dMEd_AGN,mAGN,jAGN,ind_blast,
      dx=0.5D0**ilevel
      dx_loc=dx*scale
      vol_loc=dx_loc**ndim
+     donor_bin_reach=max(1,ceiling(0.5d0*dx_loc*inv_bin_size))
      ! Cells center position relative to grid center position
      do ind=1,twotondim
         iz=(ind-1)/4
@@ -7965,7 +7875,7 @@ subroutine AGN_blast(xAGN,vAGN,dMsmbh_AGN,dMBH_AGN,dMEd_AGN,mAGN,jAGN,ind_blast,
      ncache=active(ilevel)%ngrid
 !$omp parallel do private(igrid,ngrid,i,ind,x,y,z,iAGN,dxx,dyy,dzz,&
 !$omp               dr_AGN,jtot,weights,axis,&
-!$omp               ibx,iby,ibz,jbx,jby,jbz,dm_cell,dp_cell,de_cell,deferred_cell,cell_ierr,rho_ref) &
+!$omp               bin,first,last,jbx,jby,jbz,dm_cell,dp_cell,de_cell,deferred_cell,cell_ierr,rho_ref) &
 !$omp               reduction(max:deposition_error) schedule(dynamic)
      do igrid=1,ncache,nvector
         ngrid=MIN(nvector,ncache-igrid+1)
@@ -7991,18 +7901,17 @@ subroutine AGN_blast(xAGN,vAGN,dMsmbh_AGN,dMBH_AGN,dMEd_AGN,mAGN,jAGN,ind_blast,
                  y=(xg(ind_grid(i),2)+xc(ind,2)-skip_loc(2))*scale
                  z=(xg(ind_grid(i),3)+xc(ind,3)-skip_loc(3))*scale
 
-                 ! Find cell's spatial bin
-                 ibx=max(1,min(nbx,int((x-bin_xmin)*inv_bin_size)+1))
-                 iby=max(1,min(nby,int((y-bin_ymin)*inv_bin_size)+1))
-                 ibz=max(1,min(nbz,int((z-bin_zmin)*inv_bin_size)+1))
+                 bin=max(1,min(bin_counts,1+int(([x,y,z]-bin_origin)*inv_bin_size)))
                  ! Restore the density measure used by average_AGN. All
                  ! donor withdrawals are complete; no receiver in this cell
                  ! has been deposited yet. Include shared/fallback donors.
                  rho_ref=uold(ind_cell(i),1)
-                 do jbz=max(1,ibz-1),min(nbz,ibz+1)
-                 do jby=max(1,iby-1),min(nby,iby+1)
-                 do jbx=max(1,ibx-1),min(nbx,ibx+1)
-                    iAGN=bin_head(jbx,jby,jbz)
+                 call agn_bin_window(bin,bin_counts,donor_bin_reach,wrap_bins,first,last)
+                 do jbz=first(3),last(3)
+                 do jby=first(2),last(2)
+                 do jbx=first(1),last(1)
+                    iAGN=bin_head(agn_bin_index(jbx,bin_counts(1)),agn_bin_index(jby,bin_counts(2)), &
+                         agn_bin_index(jbz,bin_counts(3)))
                     do while(iAGN>0)
                        if(ind_blast(iAGN)==ind_cell(i))rho_ref=rho_ref+mAGN(iAGN)/vol_loc
                        iAGN=agn_next(iAGN)
@@ -8011,15 +7920,22 @@ subroutine AGN_blast(xAGN,vAGN,dMsmbh_AGN,dMBH_AGN,dMEd_AGN,mAGN,jAGN,ind_blast,
                  enddo
                  enddo
                  ! Loop over 27 neighbor bins
-                 do jbz=max(1,ibz-1),min(nbz,ibz+1)
-                 do jby=max(1,iby-1),min(nby,iby+1)
-                 do jbx=max(1,ibx-1),min(nbx,ibx+1)
-                    iAGN=bin_head(jbx,jby,jbz)
+                 call agn_bin_window(bin,bin_counts,1,wrap_bins,first,last)
+                 do jbz=first(3),last(3)
+                 do jby=first(2),last(2)
+                 do jbx=first(1),last(1)
+                    iAGN=bin_head(agn_bin_index(jbx,bin_counts(1)),agn_bin_index(jby,bin_counts(2)), &
+                         agn_bin_index(jbz,bin_counts(3)))
                     do while(iAGN > 0)
 
                     dxx=x-xAGN(iAGN,1)
                     dyy=y-xAGN(iAGN,2)
                     dzz=z-xAGN(iAGN,3)
+                    if(.not.simple_boundary)then
+                       dxx=sink_periodic_minimum_image(dxx,x_box)
+                       dyy=sink_periodic_minimum_image(dyy,y_box)
+                       dzz=sink_periodic_minimum_image(dzz,z_box)
+                    endif
                     dr_AGN=dxx*dxx+dyy*dyy+dzz*dzz
 
                     dm_cell=0d0; dp_cell=0d0; de_cell=0d0
@@ -8304,6 +8220,7 @@ subroutine kjhan_getAGNonmyid(isink_myid,nsink_myid)
   real(dp)::scale_nH,scale_T2,scale_l,scale_d,scale_t,scale_v
   real(dp),dimension(1:3)::skip_loc
   real(dp)::xxmin,yymin,zzmin,xxmax,yymax,zzmax,dmax
+  logical :: crosses_periodic_edge
   real(qdp),dimension(1:8)::bounding_min,bounding_max
   real(qdp)::dkey,order_min,oneqdp=1.0
 
@@ -8330,7 +8247,7 @@ subroutine kjhan_getAGNonmyid(isink_myid,nsink_myid)
   ii=0
 !$omp parallel do private(isink,cpu_read,xxmin,xxmax,yymin,yymax,zzmin,zzmax,dmax,dx,lmin,bit_length,maxdom, &
 !$omp   imin,imax,jmin,jmax,kmin,kmax,dkey,ndom,idom,jdom,kdom,i,order_min,bounding_min,bounding_max,cpu_min,cpu_max, &
-!$omp   impi,ncpu_read,j, cpu_list, icpu)
+!$omp   impi,ncpu_read,j,cpu_list,icpu,crosses_periodic_edge)
   do isink=1,nsink
      cpu_read=.false.
      ! Compute boundaries for the sink cube of influence
@@ -8338,7 +8255,12 @@ subroutine kjhan_getAGNonmyid(isink_myid,nsink_myid)
      yymin=(xsink(isink,2)-drsink)/scale ; yymax=(xsink(isink,2)+drsink)/scale
      zzmin=(xsink(isink,3)-drsink)/scale ; zzmax=(xsink(isink,3)+drsink)/scale
 
-     if(TRIM(ordering).eq.'hilbert')then
+     ! Across a periodic face, ranks on both sides may own receivers.
+     ! This rare case uses the global rank list; the spatial bins still
+     ! bound the local work to the cells within the physical stencil.
+     crosses_periodic_edge=.not.simple_boundary.and. &
+          (min(xxmin,yymin,zzmin)<=0d0.or.xxmax>=dble(nx).or.yymax>=dble(ny).or.zzmax>=dble(nz))
+     if(TRIM(ordering).eq.'hilbert'.and..not.crosses_periodic_edge)then
 
            dmax=max(xxmax-xxmin,yymax-yymin,zzmax-zzmin)
            do ilevel=1,lmax

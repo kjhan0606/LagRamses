@@ -8,9 +8,10 @@ module agn_feedback_deposition
   private
   public :: agn_deposit_cell, agn_jet_delta, agn_eddington_ratio
   public :: agn_jet_geometry, agn_contains_donor, agn_scalar_map
+  public :: agn_build_receiver_bins, agn_bin_window, agn_bin_index
   public :: agn_withdraw_cell, agn_deposit_material, agn_pack_load, agn_unpack_load
   public :: agn_accretion_receipt, agn_accrete_scalars
-  public :: agn_merge_pending
+  public :: agn_merge_pending, agn_kerr_isco_radius, agn_kerr_radiative_efficiency
   public :: agn_partition_release, agn_reference_event, agn_reference_commit
   public :: agn_heat_ready, agn_legacy_energy, agn_reference_receiver_ready
   public :: agn_reference_jet_speed_ok, agn_reference_max_jet_speed_fraction
@@ -22,6 +23,25 @@ module agn_feedback_deposition
   real(dp), parameter :: agn_reference_max_jet_speed_fraction=0.9d0
 
 contains
+
+  pure elemental real(dp) function agn_kerr_isco_radius(spin) result(radius)
+    real(dp),intent(in)::spin
+    real(dp),parameter::onethird=1d0/3d0
+    real(dp)::z1,z2,offset
+    z1=1d0+(1d0-spin**2)**onethird*((1d0+spin)**onethird+(1d0-spin)**onethird)
+    z2=sqrt(3d0*spin**2+z1**2)
+    offset=sqrt((3d0-z1)*(3d0+z1+2d0*z2))
+    if(spin>=0d0)then
+       radius=3d0+z2-offset
+    else
+       radius=3d0+z2+offset
+    endif
+  end function agn_kerr_isco_radius
+
+  pure elemental real(dp) function agn_kerr_radiative_efficiency(spin) result(efficiency)
+    real(dp),intent(in)::spin
+    efficiency=1d0-sqrt(1d0-2d0/(3d0*agn_kerr_isco_radius(spin)))
+  end function agn_kerr_radiative_efficiency
 
   pure subroutine agn_partition_release(released,retained,chi,xfloor,receipt,ierr)
     ! receipt = EM erg, mechanical heat erg, jet erg, jet loading entitlement
@@ -318,6 +338,68 @@ contains
        weights=0.5d0*weight
     endif
   end subroutine agn_jet_geometry
+
+  subroutine agn_build_receiver_bins(positions, box_length, radius, periodic, local, &
+       local_min, local_max, origin, inv_width, counts, wrap_bins, head, next)
+    real(dp), intent(in) :: positions(:,:), box_length, radius, local_min(3), local_max(3)
+    logical, intent(in) :: periodic, local
+    real(dp), intent(out) :: origin(3), inv_width
+    integer, intent(out) :: counts(3)
+    logical, intent(out) :: wrap_bins
+    integer, allocatable, intent(out) :: head(:,:,:), next(:)
+    real(dp) :: upper(3), halo
+    integer :: i, bin(3)
+    logical :: use_local
+
+    ! A tilted cylinder extends farther than its radius along a grid axis.
+    ! A bin at least this wide admits both jet lobes in the same stencil.
+    halo=2d0*radius
+    use_local=local
+    if(periodic.and.local)use_local=all(local_min>=halo.and.local_max<=box_length-halo)
+    wrap_bins=periodic.and..not.use_local
+    if(use_local)then
+       origin=local_min-halo
+       upper=local_max+halo
+       inv_width=1d0/halo
+       counts=max(1,int((upper-origin)*inv_width)+1)
+    else
+       origin=0d0
+       upper=box_length
+       counts=max(1,min(128,int(box_length/halo)))
+       inv_width=real(counts(1),dp)/box_length
+    endif
+    allocate(head(counts(1),counts(2),counts(3)),next(size(positions,1)))
+    head=0; next=0
+    do i=1,size(positions,1)
+       if(use_local)then
+          if(any(positions(i,:)<origin.or.positions(i,:)>upper))cycle
+       endif
+       bin=max(1,min(counts,1+int((positions(i,:)-origin)*inv_width)))
+       next(i)=head(bin(1),bin(2),bin(3))
+       head(bin(1),bin(2),bin(3))=i
+    enddo
+  end subroutine agn_build_receiver_bins
+
+  pure subroutine agn_bin_window(center, counts, reach, wrap_bins, first, last)
+    integer, intent(in) :: center(3), counts(3), reach
+    logical, intent(in) :: wrap_bins
+    integer, intent(out) :: first(3), last(3)
+    if(wrap_bins)then
+       ! Visit each physical bin once even with one or two bins per axis.
+       first=center-min(reach,counts-1)
+       last=min(center+reach,first+counts-1)
+    else
+       first=max(1,center-reach)
+       last=min(counts,center+reach)
+    endif
+  end subroutine agn_bin_window
+
+  pure integer function agn_bin_index(index, count) result(bin)
+    integer, intent(in) :: index,count
+    bin=index
+    if(bin<1)bin=bin+count
+    if(bin>count)bin=bin-count
+  end function agn_bin_index
 
   pure logical function agn_contains_donor(offset, width) result(inside)
     real(dp), intent(in) :: offset(3), width

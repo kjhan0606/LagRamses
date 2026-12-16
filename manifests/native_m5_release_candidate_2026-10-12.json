@@ -1809,6 +1809,37 @@
       "condition": "Only project_root was adjusted in the diagnostic copy. Admission disabled, physical release unapproved, release commit missing and reference-control opt-in required."
     }
   },
+  "native_agn_spin_and_periodic_deposition": {
+    "status": "AGN_SPIN_AND_PERIODIC_NATIVE_PASS",
+    "grammar_job": 1764113,
+    "ported_commits": [
+      "1915d95",
+      "0ae720c",
+      "ea5d622"
+    ],
+    "scope": "Native noncosmological CPU fixtures with the production sink creation, merger, Bondi and AGN deposition routines relinked against the current clean build. Radiation transport is off. This verifies the thermal and mechanical channels without admitting an AGN SED.",
+    "spin_efficiency_before_after": [
+      0.1221387343282528,
+      0.07505529321397197
+    ],
+    "spin_efficiency_absolute_error": 2.275957200481571e-13,
+    "newborn_counter_reset_and_existing_sink_preserved": true,
+    "periodic_far_side_energy_fraction": {
+      "thermal": 0.3703703703703699,
+      "oblique_jet": 0.33701027744672085
+    },
+    "maximum_periodic_cellwise_l1_fraction": 1.8611007917071487e-14,
+    "maximum_periodic_energy_fraction_error": 6.661338147750939e-16,
+    "maximum_periodic_mass_or_momentum_residual": 4.336808689942018e-15,
+    "spin_log": {
+      "path": "/gpfs/kjhan/LRD_JWST/.agn-feedback-sibling-final-n6riazul/spin.log",
+      "sha256": "63ae5311b23ba4154d512034bb0a13c8490cd57ec1325ef8da23f1dc0e584c5b"
+    },
+    "periodic_log": {
+      "path": "/gpfs/kjhan/LRD_JWST/.agn-feedback-sibling-final-n6riazul/periodic.log",
+      "sha256": "41153e280c9de04b94a36c3d31694208b59576d40cf0752fca7044fcc4c3127c"
+    }
+  },
   "thermal_mechanical_agn_sed_domain_diagnostic_2026_12_14": {
     "scope": "Completed thermal/mechanical-only AGN run. Time-integrated instantaneous luminosity weights describe sampling coverage. They do not measure accepted radiative source packets or validate a production SED.",
     "job": 1687287,

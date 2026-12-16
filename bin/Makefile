@@ -777,8 +777,8 @@ read_hydro_params.o: snrt_spectral_contract.o
 endif
 backup_hdf5.o restore_hdf5.o: snrt_agn_efficiency.o
 agn_feedback_deposition.o: amr_parameters.jaehyun.o
-init_sink.o: pm_commons.o
-sink_particle.kjhan.o: snrt_agn_efficiency.o agn_feedback_deposition.o amr_parameters.jaehyun.o pm_commons.o
+init_sink.o: pm_commons.o agn_feedback_deposition.o
+sink_particle.kjhan.o: snrt_agn_efficiency.o agn_feedback_deposition.o amr_parameters.jaehyun.o pm_commons.o sink_periodic_geometry.o
 ifeq ($(PHASE0_STELLAR_ENRICHMENT),1)
 sink_particle.kjhan.o: stellar_enrichment_config.o
 init_flow_fine.o: stellar_enrichment_config.o
