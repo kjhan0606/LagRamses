@@ -903,6 +903,25 @@
       },
       "interpretation": "Continuous local emission coupled to symmetric primary transport increases absorption relative to the current split-dose route. The historical executable placed the full source dose before transport at each RT substep, so the current split-dose experiment does not reproduce that source order. This test does not establish the timestep-converged answer."
     },
+    "exact_internal_launch_input_verification": {
+      "status": "VERIFIED_INTERNAL_AGN_OFF_INPUT_IDENTITY",
+      "artifact": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-agn-off-input-identity.aa34gvu5/result.json",
+        "sha256": "c86e90c253cc7233e4e839893c61210e27e277929be0ab378d0e9cdada42751c"
+      },
+      "inventory": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-agn-off-input-identity.aa34gvu5/inputs.sha256",
+        "sha256": "6b0858199672a9cba8248ab8148628c11aafa9e729ba81e0d0c3e05490a51cd2"
+      },
+      "verified_inventory_entries": 85,
+      "nested_secondary_tables": 14,
+      "chimes_grey_groups": 9,
+      "linked_chimes_library": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-agn-off-clean-release-check.pGeRi0bW/build/chimes-install/libchimes.so",
+        "sha256": "64ad78dbd531621904a9fc00dea2c81d8068198fa245fff659bede9ca4d24ab2"
+      },
+      "scope": "Rechecked the completed CPU reference run with the existing native input-content verifier. Included the exact paths of the built executable, loaded-library dependency, effective namelist and the three copied contracts matched against their original hashes. Added the CHIMES group manifest to the verification inventory after reconciling its nine group hashes and parent data hash with the original launch inventory. The original run inventory and production admission remain as recorded."
+    },
     "release_admission_check": {
       "status": "expected_rejection",
       "root_only_diagnostic_report": {
