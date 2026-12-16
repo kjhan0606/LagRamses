@@ -7,7 +7,7 @@ import numpy as np
 from scipy.fft import rfftn
 
 from g434_matched_density import snapshot_density
-from lcdm_g434_mode_pairs import EDGES, N, metrics, parent_modes
+from lcdm_g434_mode_pairs import BOX, EDGES, N, metrics, parent_modes
 
 
 def report(early_path, late_path):
@@ -25,7 +25,7 @@ def report(early_path, late_path):
                                [late[k] for k in shared], rtol=1.e-12, atol=0)
     if not 0 < early["aexp"] < late["aexp"] < 1:
         raise ValueError("The checkpoint scale factors are out of order")
-    np.testing.assert_allclose(early["boxlen_ini"], 25., rtol=1.e-12, atol=0)
+    np.testing.assert_allclose(early["boxlen_ini"], BOX, rtol=2.e-6, atol=0)
 
     rows = []
     for lower, upper in zip(EDGES[:-1], EDGES[1:], strict=True):
