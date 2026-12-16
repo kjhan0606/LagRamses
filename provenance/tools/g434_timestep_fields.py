@@ -32,7 +32,7 @@ def read_fields(gas, gravity, slab, parents, children):
     return (*thermal, force)
 
 
-def compare(reference, coarser, marker, comparison="timestep", *, directional_jeans=False):
+def compare(reference, coarser, marker, comparison="timestep", *, directional_jeans=False, step=24):
     if directional_jeans and comparison != "newtonian":
         raise ValueError("Directional response requires the matched Newtonian baryon control")
     keys = ("aexp", "time", "omega_m", "omega_b", "h0", "boxlen", "boxlen_ini", "gamma")
@@ -51,8 +51,8 @@ def compare(reference, coarser, marker, comparison="timestep", *, directional_je
             raise ValueError("Expected matching periodic Group 434 mesh levels")
         aexp = float(headers[0]["aexp"].item())
         reference_step, candidate_step = [int(h["nstep_coarse"].item()) for h in headers]
-        expected_step = {"timestep": 16, "newtonian": 24}[comparison]
-        if (reference_step,candidate_step) != (24,expected_step):
+        expected_step = 16 if comparison == "timestep" else step
+        if (reference_step,candidate_step) != (step,expected_step):
             raise ValueError("Unexpected common-epoch checkpoints")
         enabled = [bool(h["qumond_force_enabled"].item()) for h in headers]
         if enabled != [True, comparison == "timestep"]:
@@ -116,9 +116,11 @@ if __name__ == "__main__":
         parser.add_argument(name,type=Path)
     parser.add_argument("--comparison", choices=("timestep", "newtonian"), default="timestep")
     parser.add_argument("--directional-jeans", action="store_true")
+    parser.add_argument("--reference-step", type=int, default=24)
     args=parser.parse_args()
     marker,_=refmap(args.mask)
     with args.output.open("x") as out:
         json.dump(compare(args.reference, args.coarser, marker, args.comparison,
-                          directional_jeans=args.directional_jeans), out, indent=2, allow_nan=False)
+                          directional_jeans=args.directional_jeans, step=args.reference_step),
+                  out, indent=2, allow_nan=False)
         out.write("\n")

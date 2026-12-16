@@ -15,13 +15,22 @@ rev=$1
 job=$2
 comparison=${3:-timestep}
 options=()
+reference_job=1764616
+reference_file=output_00003/data_00003.h5
+later=false
 if [[ "$comparison" == directional-jeans ]]; then
     comparison=newtonian
     options=(--directional-jeans)
+elif [[ "$comparison" == newtonian-step72 ]]; then
+    comparison=newtonian
+    reference_job=1765622
+    reference_file=output_00004/data_00004.h5
+    options=(--reference-step 72)
+    later=true
 fi
 [[ "$job" =~ ^[1-9][0-9]*$ ]]
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/g434_timestep_fields.sbatch")
-early=$base/runs/qumond_g434_sources_1764616
+early=$base/runs/qumond_g434_sources_$reference_job
 late=$base/runs/qumond_g434_sources_$job
 mask=$base/initial_conditions/qumond_g434_zoom_ic_1763070/zoom/ics/level_008/ic_refmap
 (cd "$early"; grep -Fxq G434_QUMOND_ADAPTIVE_CHECKPOINT_VERIFIED COMPLETE
@@ -34,12 +43,18 @@ case "$comparison" in
     newtonian)
         marker=G434_NEWTON_GRAVITY_CONTROL_VERIFIED
         candidate=output_00001/data_00001.h5
+        if [[ "$later" == true ]]; then candidate=output_00002/data_00002.h5; fi
         ;;
     *) exit 2 ;;
 esac
 (cd "$late"; grep -Fxq "$marker" COMPLETE
  sha256sum --strict --status -c artifacts.sha256 checkpoint.sha256)
-grep -Fq " $early/artifacts.sha256" "$late/parents.sha256"
+if [[ "$later" == true ]]; then
+    grep -Fq " $base/runs/qumond_g434_sources_1764616/checkpoint.sha256" "$early/parents.sha256"
+    grep -Fq " $base/runs/qumond_g434_sources_1765503/checkpoint.sha256" "$late/parents.sha256"
+else
+    grep -Fq " $early/artifacts.sha256" "$late/parents.sha256"
+fi
 out=$base/analysis/g434_timestep_fields_$SLURM_JOB_ID
 mkdir "$out"
 cd "$out"
@@ -49,14 +64,15 @@ printf '%s\n' "$rev" > revision.txt
 git -C "$repo" archive "$rev" -- provenance/tools/{g434_timestep_fields,g434_jeans_response,g434_jeans_snapshot,g434_matched_thermal,lcdm_g205_spatial_refinement_z49,ramses_snapshot_units}.py | tar xf -
 printf '%s  %s\n' f4a4dc07ba59c3734c70802fad086d812de7c5ab3498d592f1123a2698434a37 "$mask" > inputs.sha256
 sha256sum job.sbatch revision.txt provenance/tools/*.py "$early/checkpoint.sha256" \
-    "$late/checkpoint.sha256" "$late/comparison.json" >> inputs.sha256
+    "$late/checkpoint.sha256" >> inputs.sha256
+if [[ "$later" == false ]]; then sha256sum "$late/comparison.json" >> inputs.sha256; fi
 sha256sum --strict --status -c inputs.sha256
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python=/home/kjhan/miniconda3/bin/python
 env -u LD_LIBRARY_PATH "$python" -sB provenance/tools/g434_timestep_fields.py \
-    "$early/output_00003/data_00003.h5" "$late/$candidate" "$mask" fields.json --comparison "$comparison" "${options[@]}"
+    "$early/$reference_file" "$late/$candidate" "$mask" fields.json --comparison "$comparison" "${options[@]}"
 products=(fields.json)
-if [[ "$comparison" == newtonian ]]; then
+if [[ "$comparison" == newtonian && "$later" == false ]]; then
     timestep=$base/analysis/g434_timestep_fields_1765341
     (cd "$timestep"
      grep -Fxq G434_QUMOND_TIMESTEP_FIELDS_VERIFIED COMPLETE
