@@ -1,0 +1,659 @@
+{
+  "endpoint": 0.0101,
+  "against": "uniform256 on common 128 cubed mesh",
+  "projection": "Signed inner product with total force discrepancy, divided by its squared norm",
+  "comparisons": {
+    "composite128": {
+      "final": {
+        "force": {
+          "fine_interior": {
+            "force_rms_code": 7.777222781057381e-09,
+            "source_projection_fraction": {
+              "fine_interior": 1.0198091291453188,
+              "fine_interface": -0.00808798256911468,
+              "coarse_interface": -0.011378119555782247,
+              "coarse_exterior": -0.00034302702042172587
+            },
+            "species_projection_fraction": {
+              "gas": 0.16159538961828954,
+              "fdm": 0.8384046103817101
+            },
+            "force_rms_over_uniform_final": 0.04396193061953237
+          },
+          "fine_interface": {
+            "force_rms_code": 1.036415726601146e-08,
+            "source_projection_fraction": {
+              "fine_interior": 0.6712908185681885,
+              "fine_interface": 0.3058498589033832,
+              "coarse_interface": 0.022493815249031126,
+              "coarse_exterior": 0.00036550727939726227
+            },
+            "species_projection_fraction": {
+              "gas": 0.1670314418445527,
+              "fdm": 0.8329685581554475
+            },
+            "force_rms_over_uniform_final": 0.051337296037647535
+          },
+          "coarse_interface": {
+            "force_rms_code": 1.0462754919957136e-09,
+            "source_projection_fraction": {
+              "fine_interior": 1.1060647988524535,
+              "fine_interface": -0.16945283947238207,
+              "coarse_interface": 0.0077491949275531186,
+              "coarse_exterior": 0.055638845692376336
+            },
+            "species_projection_fraction": {
+              "gas": 0.10762642431249408,
+              "fdm": 0.8923735756875071
+            },
+            "force_rms_over_uniform_final": 0.004555878707745398
+          },
+          "coarse_exterior": {
+            "force_rms_code": 4.5054086507476307e-10,
+            "source_projection_fraction": {
+              "fine_interior": -0.03035582405196725,
+              "fine_interface": 0.012743631296270192,
+              "coarse_interface": 0.03258567349547194,
+              "coarse_exterior": 0.9850265192602261
+            },
+            "species_projection_fraction": {
+              "gas": 0.11934496189098816,
+              "fdm": 0.880655038109013
+            },
+            "force_rms_over_uniform_final": 0.001682957324939457
+          }
+        },
+        "density_profiles": {
+          "gas": {
+            "fine_0_to_2": {
+              "cells": 10816,
+              "volume_fraction": 0.005157470703125,
+              "squared_density_fraction": 0.5762445695732593,
+              "density_rms_code": 2.487363440453073e-05
+            },
+            "fine_2_to_4": {
+              "cells": 8128,
+              "volume_fraction": 0.003875732421875,
+              "squared_density_fraction": 0.06569255189131461,
+              "density_rms_code": 9.688027928221248e-06
+            },
+            "fine_4_to_8": {
+              "cells": 9728,
+              "volume_fraction": 0.004638671875,
+              "squared_density_fraction": 0.07869996845824512,
+              "density_rms_code": 9.692697552182342e-06
+            },
+            "fine_8_to_inf": {
+              "cells": 4096,
+              "volume_fraction": 0.001953125,
+              "squared_density_fraction": 0.03313984038207295,
+              "density_rms_code": 9.69313799042475e-06
+            },
+            "coarse_0_to_2": {
+              "cells": 12680,
+              "volume_fraction": 0.006046295166015625,
+              "squared_density_fraction": 0.19553217009640098,
+              "density_rms_code": 1.3381926695635074e-05
+            },
+            "coarse_2_to_4": {
+              "cells": 15104,
+              "volume_fraction": 0.0072021484375,
+              "squared_density_fraction": 0.00035800947133204426,
+              "density_rms_code": 5.24650912860205e-07
+            },
+            "coarse_4_to_8": {
+              "cells": 38680,
+              "volume_fraction": 0.018444061279296875,
+              "squared_density_fraction": 0.0009561801213592418,
+              "density_rms_code": 5.357914583891671e-07
+            },
+            "coarse_8_to_inf": {
+              "cells": 1997920,
+              "volume_fraction": 0.9526824951171875,
+              "squared_density_fraction": 0.049376710006012126,
+              "density_rms_code": 5.357241083016963e-07
+            }
+          },
+          "fdm": {
+            "fine_0_to_2": {
+              "cells": 10816,
+              "volume_fraction": 0.005157470703125,
+              "squared_density_fraction": 0.497326678123944,
+              "density_rms_code": 0.00011545959541774799
+            },
+            "fine_2_to_4": {
+              "cells": 8128,
+              "volume_fraction": 0.003875732421875,
+              "squared_density_fraction": 0.06997293507058407,
+              "density_rms_code": 4.9959224732736774e-05
+            },
+            "fine_4_to_8": {
+              "cells": 9728,
+              "volume_fraction": 0.004638671875,
+              "squared_density_fraction": 0.08589965415800936,
+              "density_rms_code": 5.059719241614291e-05
+            },
+            "fine_8_to_inf": {
+              "cells": 4096,
+              "volume_fraction": 0.001953125,
+              "squared_density_fraction": 0.03600213426124256,
+              "density_rms_code": 5.048084801271793e-05
+            },
+            "coarse_0_to_2": {
+              "cells": 12680,
+              "volume_fraction": 0.006046295166015625,
+              "squared_density_fraction": 0.2040725699812822,
+              "density_rms_code": 6.83085682185184e-05
+            },
+            "coarse_2_to_4": {
+              "cells": 15104,
+              "volume_fraction": 0.0072021484375,
+              "squared_density_fraction": 0.0007484099402006319,
+              "density_rms_code": 3.790236218787456e-06
+            },
+            "coarse_4_to_8": {
+              "cells": 38680,
+              "volume_fraction": 0.018444061279296875,
+              "squared_density_fraction": 0.001996948442075171,
+              "density_rms_code": 3.868857071228195e-06
+            },
+            "coarse_8_to_inf": {
+              "cells": 1997920,
+              "volume_fraction": 0.9526824951171875,
+              "squared_density_fraction": 0.10398067002266559,
+              "density_rms_code": 3.884451925088274e-06
+            }
+          }
+        }
+      },
+      "force_change": {
+        "force": {
+          "fine_interior": {
+            "force_rms_code": 7.730769586674604e-09,
+            "source_projection_fraction": {
+              "fine_interior": 1.0234353722002993,
+              "fine_interface": -0.012377572685015534,
+              "coarse_interface": -0.01104977521959015,
+              "coarse_exterior": -8.024295693297087e-06
+            },
+            "species_projection_fraction": {
+              "gas": 0.16404021080196052,
+              "fdm": 0.8359597891980388
+            },
+            "force_rms_over_uniform_final": 0.043699346897038874
+          },
+          "fine_interface": {
+            "force_rms_code": 1.0330819715450659e-08,
+            "source_projection_fraction": {
+              "fine_interior": 0.6747999124913747,
+              "fine_interface": 0.30366843285727213,
+              "coarse_interface": 0.021541116497017346,
+              "coarse_exterior": -9.461845664762338e-06
+            },
+            "species_projection_fraction": {
+              "gas": 0.16792070287851113,
+              "fdm": 0.8320792971214883
+            },
+            "force_rms_over_uniform_final": 0.05117216348915539
+          },
+          "coarse_interface": {
+            "force_rms_code": 8.977137527753474e-10,
+            "source_projection_fraction": {
+              "fine_interior": 1.4796227456484774,
+              "fine_interface": -0.3690962384346806,
+              "coarse_interface": -0.11053946403677661,
+              "coarse_exterior": 1.2956822979212276e-05
+            },
+            "species_projection_fraction": {
+              "gas": 0.1212084562144645,
+              "fdm": 0.878791543785535
+            },
+            "force_rms_over_uniform_final": 0.003908984778108687
+          },
+          "coarse_exterior": {
+            "force_rms_code": 4.3377404217852713e-11,
+            "source_projection_fraction": {
+              "fine_interior": 0.10217102123563485,
+              "fine_interface": 0.6993113509427019,
+              "coarse_interface": 0.18376408013859283,
+              "coarse_exterior": 0.014753547683082863
+            },
+            "species_projection_fraction": {
+              "gas": -0.0031780507702500386,
+              "fdm": 1.0031780507702601
+            },
+            "force_rms_over_uniform_final": 0.00016203262750245944
+          }
+        },
+        "density_profiles": {
+          "gas": {
+            "fine_0_to_2": {
+              "cells": 10816,
+              "volume_fraction": 0.005157470703125,
+              "squared_density_fraction": 0.6067291230355243,
+              "density_rms_code": 2.487363440453073e-05
+            },
+            "fine_2_to_4": {
+              "cells": 8128,
+              "volume_fraction": 0.003875732421875,
+              "squared_density_fraction": 0.06916782648121042,
+              "density_rms_code": 9.688027928221248e-06
+            },
+            "fine_4_to_8": {
+              "cells": 9728,
+              "volume_fraction": 0.004638671875,
+              "squared_density_fraction": 0.08286336282692548,
+              "density_rms_code": 9.692697552182342e-06
+            },
+            "fine_8_to_inf": {
+              "cells": 4096,
+              "volume_fraction": 0.001953125,
+              "squared_density_fraction": 0.034893007855054746,
+              "density_rms_code": 9.69313799042475e-06
+            },
+            "coarse_0_to_2": {
+              "cells": 12680,
+              "volume_fraction": 0.006046295166015625,
+              "squared_density_fraction": 0.20574157404202575,
+              "density_rms_code": 1.3377549526859393e-05
+            },
+            "coarse_2_to_4": {
+              "cells": 15104,
+              "volume_fraction": 0.0072021484375,
+              "squared_density_fraction": 3.836223502425323e-06,
+              "density_rms_code": 5.292746913858545e-08
+            },
+            "coarse_4_to_8": {
+              "cells": 38680,
+              "volume_fraction": 0.018444061279296875,
+              "squared_density_fraction": 1.0305025085937199e-05,
+              "density_rms_code": 5.420713562283408e-08
+            },
+            "coarse_8_to_inf": {
+              "cells": 1997920,
+              "volume_fraction": 0.9526824951171875,
+              "squared_density_fraction": 0.0005909645106704161,
+              "density_rms_code": 5.711718805509206e-08
+            }
+          },
+          "fdm": {
+            "fine_0_to_2": {
+              "cells": 10816,
+              "volume_fraction": 0.005157470703125,
+              "squared_density_fraction": 0.5609505081190389,
+              "density_rms_code": 0.00011525443740390809
+            },
+            "fine_2_to_4": {
+              "cells": 8128,
+              "volume_fraction": 0.003875732421875,
+              "squared_density_fraction": 0.0757781879157512,
+              "density_rms_code": 4.886624656340016e-05
+            },
+            "fine_4_to_8": {
+              "cells": 9728,
+              "volume_fraction": 0.004638671875,
+              "squared_density_fraction": 0.0936170920569807,
+              "density_rms_code": 4.964717185904807e-05
+            },
+            "fine_8_to_inf": {
+              "cells": 4096,
+              "volume_fraction": 0.001953125,
+              "squared_density_fraction": 0.03910823025788794,
+              "density_rms_code": 4.945188257502669e-05
+            },
+            "coarse_0_to_2": {
+              "cells": 12680,
+              "volume_fraction": 0.006046295166015625,
+              "squared_density_fraction": 0.23051383390442126,
+              "density_rms_code": 6.823663338762535e-05
+            },
+            "coarse_2_to_4": {
+              "cells": 15104,
+              "volume_fraction": 0.0072021484375,
+              "squared_density_fraction": 2.5355510700300717e-07,
+              "density_rms_code": 6.557207308346914e-08
+            },
+            "coarse_4_to_8": {
+              "cells": 38680,
+              "volume_fraction": 0.018444061279296875,
+              "squared_density_fraction": 6.251168473604325e-07,
+              "density_rms_code": 6.433778286361392e-08
+            },
+            "coarse_8_to_inf": {
+              "cells": 1997920,
+              "volume_fraction": 0.9526824951171875,
+              "squared_density_fraction": 3.126907396487476e-05,
+              "density_rms_code": 6.331362567650793e-08
+            }
+          }
+        }
+      }
+    },
+    "native128": {
+      "final": {
+        "force": {
+          "fine_interior": {
+            "force_rms_code": 1.3518697306828864e-08,
+            "source_projection_fraction": {
+              "fine_interior": 1.0194818193709219,
+              "fine_interface": -0.011213247573911024,
+              "coarse_interface": -0.008100678963008229,
+              "coarse_exterior": -0.00016789283400225666
+            },
+            "species_projection_fraction": {
+              "gas": 0.09301650501139166,
+              "fdm": 0.906983494988609
+            },
+            "force_rms_over_uniform_final": 0.07641648565305317
+          },
+          "fine_interface": {
+            "force_rms_code": 1.7479467879850015e-08,
+            "source_projection_fraction": {
+              "fine_interior": 0.6883133212342541,
+              "fine_interface": 0.29619828550862715,
+              "coarse_interface": 0.015291383784982073,
+              "coarse_exterior": 0.0001970094721373527
+            },
+            "species_projection_fraction": {
+              "gas": 0.09891910044431923,
+              "fdm": 0.9010808995556805
+            },
+            "force_rms_over_uniform_final": 0.08658191824927286
+          },
+          "coarse_interface": {
+            "force_rms_code": 1.3875811995925205e-09,
+            "source_projection_fraction": {
+              "fine_interior": 1.2782492375743448,
+              "fine_interface": -0.24246428584998478,
+              "coarse_interface": -0.06599395496569918,
+              "coarse_exterior": 0.030209003241339703
+            },
+            "species_projection_fraction": {
+              "gas": 0.06838027107884762,
+              "fdm": 0.9316197289211519
+            },
+            "force_rms_over_uniform_final": 0.006042052681969235
+          },
+          "coarse_exterior": {
+            "force_rms_code": 4.5608650881087435e-10,
+            "source_projection_fraction": {
+              "fine_interior": -0.04529350794021838,
+              "fine_interface": 0.05195498947098342,
+              "coarse_interface": 0.03178272665107591,
+              "coarse_exterior": 0.9615557918181555
+            },
+            "species_projection_fraction": {
+              "gas": 0.11657543222668514,
+              "fdm": 0.8834245677733159
+            },
+            "force_rms_over_uniform_final": 0.0017036726084368693
+          }
+        },
+        "density_profiles": {
+          "gas": {
+            "fine_0_to_2": {
+              "cells": 10816,
+              "volume_fraction": 0.005157470703125,
+              "squared_density_fraction": 0.5762471262421347,
+              "density_rms_code": 2.4873866843167607e-05
+            },
+            "fine_2_to_4": {
+              "cells": 8128,
+              "volume_fraction": 0.003875732421875,
+              "squared_density_fraction": 0.06569255398096771,
+              "density_rms_code": 9.6880971228554e-06
+            },
+            "fine_4_to_8": {
+              "cells": 9728,
+              "volume_fraction": 0.004638671875,
+              "squared_density_fraction": 0.07869999885389209,
+              "density_rms_code": 9.692768497785726e-06
+            },
+            "fine_8_to_inf": {
+              "cells": 4096,
+              "volume_fraction": 0.001953125,
+              "squared_density_fraction": 0.0331398310190279,
+              "density_rms_code": 9.69320569807023e-06
+            },
+            "coarse_0_to_2": {
+              "cells": 12680,
+              "volume_fraction": 0.006046295166015625,
+              "squared_density_fraction": 0.195530311074252,
+              "density_rms_code": 1.3381958445360127e-05
+            },
+            "coarse_2_to_4": {
+              "cells": 15104,
+              "volume_fraction": 0.0072021484375,
+              "squared_density_fraction": 0.0003580060009961617,
+              "density_rms_code": 5.246521088659137e-07
+            },
+            "coarse_4_to_8": {
+              "cells": 38680,
+              "volume_fraction": 0.018444061279296875,
+              "squared_density_fraction": 0.000956166542948855,
+              "density_rms_code": 5.357914722986808e-07
+            },
+            "coarse_8_to_inf": {
+              "cells": 1997920,
+              "volume_fraction": 0.9526824951171875,
+              "squared_density_fraction": 0.04937600628578424,
+              "density_rms_code": 5.357241084450636e-07
+            }
+          },
+          "fdm": {
+            "fine_0_to_2": {
+              "cells": 10816,
+              "volume_fraction": 0.005157470703125,
+              "squared_density_fraction": 0.663387196080835,
+              "density_rms_code": 0.0002449069304714058
+            },
+            "fine_2_to_4": {
+              "cells": 8128,
+              "volume_fraction": 0.003875732421875,
+              "squared_density_fraction": 0.06774448182157738,
+              "density_rms_code": 9.028092228254371e-05
+            },
+            "fine_4_to_8": {
+              "cells": 9728,
+              "volume_fraction": 0.004638671875,
+              "squared_density_fraction": 0.08754666260158397,
+              "density_rms_code": 9.381210659806745e-05
+            },
+            "fine_8_to_inf": {
+              "cells": 4096,
+              "volume_fraction": 0.001953125,
+              "squared_density_fraction": 0.0379356001347329,
+              "density_rms_code": 9.516875269861841e-05
+            },
+            "coarse_0_to_2": {
+              "cells": 12680,
+              "volume_fraction": 0.006046295166015625,
+              "squared_density_fraction": 0.11174481289717014,
+              "density_rms_code": 9.283354424625169e-05
+            },
+            "coarse_2_to_4": {
+              "cells": 15104,
+              "volume_fraction": 0.0072021484375,
+              "squared_density_fraction": 0.00022188225309029497,
+              "density_rms_code": 3.7902352564372678e-06
+            },
+            "coarse_4_to_8": {
+              "cells": 38680,
+              "volume_fraction": 0.018444061279296875,
+              "squared_density_fraction": 0.0005920386909732363,
+              "density_rms_code": 3.868857056702836e-06
+            },
+            "coarse_8_to_inf": {
+              "cells": 1997920,
+              "volume_fraction": 0.9526824951171875,
+              "squared_density_fraction": 0.030827325520042765,
+              "density_rms_code": 3.8844519074709935e-06
+            }
+          }
+        }
+      },
+      "force_change": {
+        "force": {
+          "fine_interior": {
+            "force_rms_code": 1.3470231248191003e-08,
+            "source_projection_fraction": {
+              "fine_interior": 1.021564019283098,
+              "fine_interface": -0.0135036493471714,
+              "coarse_interface": -0.008054470653775665,
+              "coarse_exterior": -5.899282150526368e-06
+            },
+            "species_projection_fraction": {
+              "gas": 0.09385961820360303,
+              "fdm": 0.9061403817963976
+            },
+            "force_rms_over_uniform_final": 0.0761425239102535
+          },
+          "fine_interface": {
+            "force_rms_code": 1.7446473672932493e-08,
+            "source_projection_fraction": {
+              "fine_interior": 0.6903793343318287,
+              "fine_interface": 0.294734632169034,
+              "coarse_interface": 0.01489244284009201,
+              "coarse_exterior": -6.409340955135891e-06
+            },
+            "species_projection_fraction": {
+              "gas": 0.09920425033361525,
+              "fdm": 0.9007957496663852
+            },
+            "force_rms_over_uniform_final": 0.08641848640193811
+          },
+          "coarse_interface": {
+            "force_rms_code": 1.2513679351721921e-09,
+            "source_projection_fraction": {
+              "fine_interior": 1.5509672651448179,
+              "fine_interface": -0.3908814306108863,
+              "coarse_interface": -0.16016839444224654,
+              "coarse_exterior": 8.25599083141761e-05
+            },
+            "species_projection_fraction": {
+              "gas": 0.0702823466443384,
+              "fdm": 0.9297176533556605
+            },
+            "force_rms_over_uniform_final": 0.00544892867607155
+          },
+          "coarse_exterior": {
+            "force_rms_code": 8.010514773887119e-11,
+            "source_projection_fraction": {
+              "fine_interior": 0.24543876074897863,
+              "fine_interface": 0.9218604019101763,
+              "coarse_interface": -0.16909849711082975,
+              "coarse_exterior": 0.0017993344516649488
+            },
+            "species_projection_fraction": {
+              "gas": -0.0004998008386607147,
+              "fdm": 1.0004998008386563
+            },
+            "force_rms_over_uniform_final": 0.00029922600945448
+          }
+        },
+        "density_profiles": {
+          "gas": {
+            "fine_0_to_2": {
+              "cells": 10816,
+              "volume_fraction": 0.005157470703125,
+              "squared_density_fraction": 0.606731356174224,
+              "density_rms_code": 2.4873866843167607e-05
+            },
+            "fine_2_to_4": {
+              "cells": 8128,
+              "volume_fraction": 0.003875732421875,
+              "squared_density_fraction": 0.06916777637980451,
+              "density_rms_code": 9.6880971228554e-06
+            },
+            "fine_4_to_8": {
+              "cells": 9728,
+              "volume_fraction": 0.004638671875,
+              "squared_density_fraction": 0.0828633321729881,
+              "density_rms_code": 9.692768497785726e-06
+            },
+            "fine_8_to_inf": {
+              "cells": 4096,
+              "volume_fraction": 0.001953125,
+              "squared_density_fraction": 0.03489297161216664,
+              "density_rms_code": 9.69320569807023e-06
+            },
+            "coarse_0_to_2": {
+              "cells": 12680,
+              "volume_fraction": 0.006046295166015625,
+              "squared_density_fraction": 0.20573946691215778,
+              "density_rms_code": 1.337758141344964e-05
+            },
+            "coarse_2_to_4": {
+              "cells": 15104,
+              "volume_fraction": 0.0072021484375,
+              "squared_density_fraction": 3.836224634920513e-06,
+              "density_rms_code": 5.2927874143009465e-08
+            },
+            "coarse_4_to_8": {
+              "cells": 38680,
+              "volume_fraction": 0.018444061279296875,
+              "squared_density_fraction": 1.0304881169430549e-05,
+              "density_rms_code": 5.4207163894565544e-08
+            },
+            "coarse_8_to_inf": {
+              "cells": 1997920,
+              "volume_fraction": 0.9526824951171875,
+              "squared_density_fraction": 0.0005909556428546473,
+              "density_rms_code": 5.711718814311168e-08
+            }
+          },
+          "fdm": {
+            "fine_0_to_2": {
+              "cells": 10816,
+              "volume_fraction": 0.005157470703125,
+              "squared_density_fraction": 0.6877955816836783,
+              "density_rms_code": 0.00024477301405564586
+            },
+            "fine_2_to_4": {
+              "cells": 8128,
+              "volume_fraction": 0.003875732421875,
+              "squared_density_fraction": 0.06865648705671143,
+              "density_rms_code": 8.921053127304771e-05
+            },
+            "fine_4_to_8": {
+              "cells": 9728,
+              "volume_fraction": 0.004638671875,
+              "squared_density_fraction": 0.08908609508736773,
+              "density_rms_code": 9.288816096032399e-05
+            },
+            "fine_8_to_inf": {
+              "cells": 4096,
+              "volume_fraction": 0.001953125,
+              "squared_density_fraction": 0.03857490693577315,
+              "density_rms_code": 9.41975600479024e-05
+            },
+            "coarse_0_to_2": {
+              "cells": 12680,
+              "volume_fraction": 0.006046295166015625,
+              "squared_density_fraction": 0.11587818999301888,
+              "density_rms_code": 9.27915456278158e-05
+            },
+            "coarse_2_to_4": {
+              "cells": 15104,
+              "volume_fraction": 0.0072021484375,
+              "squared_density_fraction": 6.892863316852534e-08,
+              "density_rms_code": 6.557239237695784e-08
+            },
+            "coarse_4_to_8": {
+              "cells": 38680,
+              "volume_fraction": 0.018444061279296875,
+              "squared_density_fraction": 1.699356269963293e-07,
+              "density_rms_code": 6.43377946970482e-08
+            },
+            "coarse_8_to_inf": {
+              "cells": 1997920,
+              "volume_fraction": 0.9526824951171875,
+              "squared_density_fraction": 8.500379196305925e-06,
+              "density_rms_code": 6.331364062650841e-08
+            }
+          }
+        }
+      }
+    }
+  }
+}
