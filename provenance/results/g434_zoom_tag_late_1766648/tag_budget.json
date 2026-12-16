@@ -1,0 +1,260 @@
+[
+  {
+    "scale_factor": 0.01015274613840406,
+    "coarse_step": 8,
+    "by_level": {
+      "8": {
+        "outside_initial_mask": {
+          "gas_mass": 0.998457577040143,
+          "level_tag_moment": 7.987660630876854,
+          "invalid_tag_gas_mass": 0.0,
+          "refined_origin_min": 3.638927211144516e-09,
+          "refined_origin_max": 1.4555708844578065e-08,
+          "level12_origin_min": 0.0,
+          "level12_origin_max": 3.638927211144516e-09
+        },
+        "inside_initial_mask": {
+          "gas_mass": 0.0,
+          "level_tag_moment": 0.0,
+          "invalid_tag_gas_mass": 0.0,
+          "refined_origin_min": 0.0,
+          "refined_origin_max": 0.0,
+          "level12_origin_min": 0.0,
+          "level12_origin_max": 0.0
+        }
+      },
+      "9": {
+        "outside_initial_mask": {
+          "gas_mass": 0.00046210891228568854,
+          "level_tag_moment": 0.004158990335016424,
+          "invalid_tag_gas_mass": 0.0,
+          "refined_origin_min": 0.00011552975918273279,
+          "refined_origin_max": 0.00046210860481682604,
+          "level12_origin_min": 0.0,
+          "level12_origin_max": 0.00011552975918273279
+        },
+        "inside_initial_mask": {
+          "gas_mass": 0.0,
+          "level_tag_moment": 0.0,
+          "invalid_tag_gas_mass": 0.0,
+          "refined_origin_min": 0.0,
+          "refined_origin_max": 0.0,
+          "level12_origin_min": 0.0,
+          "level12_origin_max": 0.0
+        }
+      },
+      "10": {
+        "outside_initial_mask": {
+          "gas_mass": 0.00016673831560903968,
+          "level_tag_moment": 0.0016673869245672566,
+          "invalid_tag_gas_mass": 0.0,
+          "refined_origin_min": 8.337009992373472e-05,
+          "refined_origin_max": 0.00016673831560903968,
+          "level12_origin_min": 0.0,
+          "level12_origin_max": 8.337009992373472e-05
+        },
+        "inside_initial_mask": {
+          "gas_mass": 3.324379396635577e-05,
+          "level_tag_moment": 0.0003324423938640107,
+          "invalid_tag_gas_mass": 0.0,
+          "refined_origin_min": 1.6623010533291172e-05,
+          "refined_origin_max": 3.324379396635577e-05,
+          "level12_origin_min": 0.0,
+          "level12_origin_max": 1.6623010533291172e-05
+        }
+      },
+      "11": {
+        "outside_initial_mask": {
+          "gas_mass": 1.2967365798700805e-05,
+          "level_tag_moment": 0.00014264100467996076,
+          "invalid_tag_gas_mass": 0.0,
+          "refined_origin_min": 9.72551957258854e-06,
+          "refined_origin_max": 1.2967365798700805e-05,
+          "level12_origin_min": 1.2705882622660924e-10,
+          "level12_origin_max": 9.72551957258854e-06
+        },
+        "inside_initial_mask": {
+          "gas_mass": 7.918034207272622e-05,
+          "level_tag_moment": 0.0008709911094081161,
+          "invalid_tag_gas_mass": 0.0,
+          "refined_origin_min": 5.9387093206576435e-05,
+          "refined_origin_max": 7.918034207272622e-05,
+          "level12_origin_min": 7.690996737351756e-09,
+          "level12_origin_max": 5.9387093206576435e-05
+        }
+      },
+      "12": {
+        "outside_initial_mask": {
+          "gas_mass": 0.0,
+          "level_tag_moment": 0.0,
+          "invalid_tag_gas_mass": 0.0,
+          "refined_origin_min": 0.0,
+          "refined_origin_max": 0.0,
+          "level12_origin_min": 0.0,
+          "level12_origin_max": 0.0
+        },
+        "inside_initial_mask": {
+          "gas_mass": 0.000788208490913732,
+          "level_tag_moment": 0.009458501362128172,
+          "invalid_tag_gas_mass": 0.0,
+          "refined_origin_min": 0.0007882083587045716,
+          "refined_origin_max": 0.000788208490913732,
+          "level12_origin_min": 0.0007882079620770916,
+          "level12_origin_max": 0.0007882083587045716
+        }
+      }
+    },
+    "global_level_tag_moment": 8.004291584006518,
+    "total_gas_mass": 1.0000000242607894,
+    "invalid_tag_gas_fraction": 0.0,
+    "fraction_outside_initial_mask": {
+      "refined_origin": [
+        0.18807917737856594,
+        0.42616778375268316
+      ],
+      "level12_origin": [
+        1.4702163060347957e-07,
+        0.20928939456929663
+      ]
+    },
+    "fraction_at_current_level12_or_finer": {
+      "refined_origin": [
+        0.5110068822876394,
+        0.7346882091236
+      ],
+      "level12_origin": [
+        0.7346880783439221,
+        0.9999900813307387
+      ]
+    }
+  },
+  {
+    "scale_factor": 0.01046884562391525,
+    "coarse_step": 24,
+    "by_level": {
+      "8": {
+        "outside_initial_mask": {
+          "gas_mass": 0.9984576390870259,
+          "level_tag_moment": 7.987661190671721,
+          "invalid_tag_gas_mass": 0.0,
+          "refined_origin_min": 1.949387852082775e-08,
+          "refined_origin_max": 7.7975514083311e-08,
+          "level12_origin_min": 0.0,
+          "level12_origin_max": 1.949387852082775e-08
+        },
+        "inside_initial_mask": {
+          "gas_mass": 0.0,
+          "level_tag_moment": 0.0,
+          "invalid_tag_gas_mass": 0.0,
+          "refined_origin_min": 0.0,
+          "refined_origin_max": 0.0,
+          "level12_origin_min": 0.0,
+          "level12_origin_max": 0.0
+        }
+      },
+      "9": {
+        "outside_initial_mask": {
+          "gas_mass": 0.000462090829409955,
+          "level_tag_moment": 0.004158872107075656,
+          "invalid_tag_gas_mass": 0.0,
+          "refined_origin_min": 0.000115536367949009,
+          "refined_origin_max": 0.00046208914823561497,
+          "level12_origin_min": 0.0,
+          "level12_origin_max": 0.000115536367949009
+        },
+        "inside_initial_mask": {
+          "gas_mass": 0.0,
+          "level_tag_moment": 0.0,
+          "invalid_tag_gas_mass": 0.0,
+          "refined_origin_min": 0.0,
+          "refined_origin_max": 0.0,
+          "level12_origin_min": 0.0,
+          "level12_origin_max": 0.0
+        }
+      },
+      "10": {
+        "outside_initial_mask": {
+          "gas_mass": 0.00016673139796265495,
+          "level_tag_moment": 0.0016673343094037254,
+          "invalid_tag_gas_mass": 0.0,
+          "refined_origin_min": 8.337078142562219e-05,
+          "refined_origin_max": 0.00016673139796265495,
+          "level12_origin_min": 0.0,
+          "level12_origin_max": 8.337078142562219e-05
+        },
+        "inside_initial_mask": {
+          "gas_mass": 3.324264761276378e-05,
+          "level_tag_moment": 0.00033245063316095046,
+          "invalid_tag_gas_mass": 0.0,
+          "refined_origin_min": 1.6627363064709934e-05,
+          "refined_origin_max": 3.324264761276378e-05,
+          "level12_origin_min": 0.0,
+          "level12_origin_max": 1.6627363064709934e-05
+        }
+      },
+      "11": {
+        "outside_initial_mask": {
+          "gas_mass": 1.2966777552618421e-05,
+          "level_tag_moment": 0.0001426344105079009,
+          "invalid_tag_gas_mass": 0.0,
+          "refined_origin_min": 9.725047521738405e-06,
+          "refined_origin_max": 1.2966777552618421e-05,
+          "level12_origin_min": 6.874093934078308e-10,
+          "level12_origin_max": 9.725047521738405e-06
+        },
+        "inside_initial_mask": {
+          "gas_mass": 7.917716298607893e-05,
+          "level_tag_moment": 0.0008709885941547567,
+          "invalid_tag_gas_mass": 0.0,
+          "refined_origin_min": 5.939282256653143e-05,
+          "refined_origin_max": 7.917716298607893e-05,
+          "level12_origin_min": 4.17538964326561e-08,
+          "level12_origin_max": 5.939282256653143e-05
+        }
+      },
+      "12": {
+        "outside_initial_mask": {
+          "gas_mass": 0.0,
+          "level_tag_moment": 0.0,
+          "invalid_tag_gas_mass": 0.0,
+          "refined_origin_min": 0.0,
+          "refined_origin_max": 0.0,
+          "level12_origin_min": 0.0,
+          "level12_origin_max": 0.0
+        },
+        "inside_initial_mask": {
+          "gas_mass": 0.0007881763582461278,
+          "level_tag_moment": 0.009458113280547329,
+          "invalid_tag_gas_mass": 0.0,
+          "refined_origin_min": 0.000788175603644578,
+          "refined_origin_max": 0.0007881763582461278,
+          "level12_origin_min": 0.0007881733398399305,
+          "level12_origin_max": 0.000788175603644578
+        }
+      }
+    },
+    "global_level_tag_moment": 8.004291584006571,
+    "total_gas_mass": 1.000000024260796,
+    "invalid_tag_gas_fraction": 0.0,
+    "fraction_outside_initial_mask": {
+      "refined_origin": [
+        0.18810195482044503,
+        0.4261880903429151
+      ],
+      "level12_origin": [
+        7.954318398109167e-07,
+        0.2093074962640958
+      ]
+    },
+    "fraction_at_current_level12_or_finer": {
+      "refined_origin": [
+        0.5109858531513838,
+        0.7346578321039023
+      ],
+      "level12_origin": [
+        0.7346570855745505,
+        0.9999461553740135
+      ]
+    }
+  }
+]
