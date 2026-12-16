@@ -72,11 +72,12 @@ def report(root, time_reference, parent, end):
     vectors = np.asarray(json.loads((parent/"signed_modes.json").read_text())["vectors"], dtype=int)
     frames = ("synchronous", "count")
     records, force = {}, {}
+    initial_a = float(np.float32(.01))
     for frame in frames:
         for n in (32, 64, 128):
             run = time_reference/f"{frame}_0.003125" if n == 32 else root/f"{frame}_{n}"
             actual, step, amplitudes, covered, masses = coefficients(run/"output_00002/data_00002.h5",vectors,end)
-            _, initial_step, _, _, initial_mass = coefficients(run/"output_00001/data_00001.h5",vectors,.01)
+            _, initial_step, _, _, initial_mass = coefficients(run/"output_00001/data_00001.h5",vectors,initial_a)
             if initial_step != 0:
                 raise ValueError("Expected the unevolved initial density")
             np.testing.assert_allclose(masses, initial_mass, rtol=1.e-9, atol=0)
