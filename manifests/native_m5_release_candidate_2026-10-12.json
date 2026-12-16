@@ -1099,6 +1099,36 @@
         "limits": "The AMR wiring fixture uses overlapping shell transactions. The single explosion comparison measures early evolution in uniform ambient gas, with terminal calibration unresolved. The validated Hilbert restart can assign different IDs to new stars because ID allocation uses rank-local order. Shell packets, probe identities and unique receiver states are replicated across MPI ranks. The small MPI replay verifies exchanged payload and numerical equivalence."
       }
     },
+    "standard_reference_runner": {
+      "status": "M5_SOURCE_ACTIVE_DUST_CHIMES_REFERENCE_PASS",
+      "grammar_job": 1763712,
+      "accounting": {
+        "state": "COMPLETED",
+        "exit_code": "0:0",
+        "elapsed": "00:01:04",
+        "mpi": 2,
+        "omp_per_rank": 4
+      },
+      "scope": "The tracked reference runner validated the publisher-derived Kroupa/effective-SSP package, rendered its own AGN-off input, evolved four steps on CPU and evaluated the receipts. AGN and sinks were off; four M5 updates had zero AGN packets, and no snapshots were written.",
+      "agn_packets": 0,
+      "raw_outputs": 0,
+      "launch_inventory": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-publisher-launch-9l8b7ctr/launch.sha256",
+        "sha256": "43825d706b3c27a7505a4b30f960ca6125b7bb04c60b13ccbe0a2c52123bd297"
+      },
+      "input_inventory": {
+        "path": "/gpfs/kjhan/chimes-cvode-gpu-20261001/.m5-effective-dust-chimes-publisher-9l8b7ctr/inputs.sha256",
+        "sha256": "08d477a9f20436014c956fe07458c30249c99fb421c3b9bd093a8c3ed7985f5c"
+      },
+      "effective_namelist": {
+        "path": "/gpfs/kjhan/chimes-cvode-gpu-20261001/.m5-effective-dust-chimes-publisher-9l8b7ctr/effective.nml",
+        "sha256": "f98f085e74d1a490274cc0a3415295475b4a9774265a5583be203d30178d8de5"
+      },
+      "result": {
+        "path": "/gpfs/kjhan/chimes-cvode-gpu-20261001/.m5-effective-dust-chimes-publisher-9l8b7ctr/result.txt",
+        "sha256": "28b8e3d932fabce62cd7bda9c15efc4bdff7909d8e21c5031a0d18116be08a09"
+      }
+    },
     "native_coupled_validation": {
       "status": "passed_internal_mixed_stellar_feedback_radiation_and_dust",
       "scope": "Noncosmological six-step AGN-off and sink-off reference, M5, CPU CHIMES and D03/DL01 two-size co-moving dust. Kroupa effective SSP with publisher KL16/Fishlock and empirical N100/Maoz SNIa. Measured saved-state and deposition checks apply to this internal fixture.",

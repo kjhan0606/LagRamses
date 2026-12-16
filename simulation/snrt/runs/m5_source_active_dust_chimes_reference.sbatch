@@ -1780,19 +1780,22 @@ agn_energy_erg=0
 # sidecar that full AGN reference runs must produce. Its dedicated capture
 # gate below still requires a positive packet receipt and closes M5 ledgers.
 if [[ "$CANDIDATE_25G_DIAGNOSTIC" != 1 && ( "$PROFILE" == effective_population || "$PROFILE" == agn_reference ) ]]; then
-  agn_summary=$(python3 -B - "$PROFILE" "$WORK/agn_coarse_state_v1.jsonl" run.log <<'PY'
+  agn_summary=$(python3 -B - "$PROFILE" "$EFFECTIVE_AGN_ENABLED" "$WORK/agn_coarse_state_v1.jsonl" run.log <<'PY'
 import json
 import math
 import re
 import sys
 from pathlib import Path
 
-profile, state_path, log_path = sys.argv[1:]
-states = [
-    json.loads(line)
-    for line in Path(state_path).read_text(encoding="utf-8").splitlines()
-    if line.strip()
-]
+profile, agn_enabled, state_path, log_path = sys.argv[1:]
+state_file = Path(state_path)
+states = []
+if agn_enabled == "1" or state_file.exists():
+    states = [
+        json.loads(line)
+        for line in state_file.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
 active = []
 for row in states:
     if row.get("record_type") != "agn_coarse_state":
@@ -1838,7 +1841,11 @@ if packet_count == 0 and (photon_count != 0.0 or energy_erg != 0.0):
 modes = {str(row.get("feedback_mode", "")).strip().upper() for row in active}
 if any(mode not in {"JET", "THERMAL"} for mode in modes):
     raise SystemExit("FAIL: active AGN sidecar has an unknown feedback mode")
-if profile == "agn_reference":
+if agn_enabled == "0":
+    if active or packet_count != 0:
+        raise SystemExit("FAIL: disabled AGN has active accretion or radiative packets")
+    state = "disabled_zero_radiative_packets"
+elif profile == "agn_reference":
     if "THERMAL" not in modes:
         raise SystemExit("FAIL: AGN reference has no luminous thermal feedback state")
     if packet_count <= 0:
