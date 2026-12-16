@@ -11,7 +11,7 @@ from vla_angst_light import FIRST_TRIPLE
 from vla_angst_metadata import read_csv,write_csv
 
 
-def check(obj, geom, images, profiles, beams):
+def check(obj, geom, images, profiles, beams, *, sky_angles=False):
     name = obj['name']
     key = obj['s4g_name']
     image,h = fits.getdata(images/(key+'.phot.1.fits'),header=True)
@@ -30,7 +30,7 @@ def check(obj, geom, images, profiles, beams):
         u = east*np.sin(pa)+north*np.cos(pa)
         v = (east*np.cos(pa)-north*np.sin(pa))/float(row['axis'])
         r = np.hypot(u,v)
-        angle = np.arctan2(v,u)/(2*np.pi)
+        angle = np.arctan2(east,north)/(2*np.pi) if sky_angles else np.arctan2(v,u)/(2*np.pi)
         # Reject a clipped aperture rather than counting only its visible pixels.
         assert min(r[0].min(),r[-1].min(),r[:,0].min(),r[:,-1].min())>108
         selected = [p for p in profiles if p['wcs']=='sip' and
