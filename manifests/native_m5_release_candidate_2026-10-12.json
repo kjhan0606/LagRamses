@@ -732,6 +732,78 @@
       "radiation_energy_max": 8.267520430962142e-17
     }
   },
+  "clean_agn_off_internal_integration_2026_12_16": {
+    "status": "passed_internal_integration_and_compact_output",
+    "scope": "Four noncosmological coarse steps, 64 level-2 leaves, MPI2/OMP4 CPU only. M5 with D03/DL01 dust, CHIMES, PARSEC high-mass-only Chabrier SSP and HW02. AGN, sinks, AGB and SNIa disabled. Internal reference-control input scope.",
+    "source_commit": "f6935f899b23d7551c94b6afb10a91b8516d5baf",
+    "clean_build_options": {
+      "USE_CUDA": 0,
+      "CHIMES_CUDA": 0,
+      "NVAR": 187
+    },
+    "grammar_job": 1762407,
+    "accounting": {
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:11:17"
+    },
+    "effective_namelist": {
+      "path": "/gpfs/kjhan/LRD_JWST/.m5-agn-off-clean-release-check.pGeRi0bW/evolution/effective.nml",
+      "sha256": "f7ac46c7abb7289ee22fcda32b713418b28943694d9119a0e2f934b323fa2374"
+    },
+    "input_inventory": {
+      "path": "/gpfs/kjhan/LRD_JWST/.m5-agn-off-clean-release-check.pGeRi0bW/approved-inputs.sha256",
+      "sha256": "7d0ba00fb7c2e6fd5f3d0bc3c12016b0160aa58872412b76464c31bbc51f8034"
+    },
+    "binary_inventory": {
+      "path": "/gpfs/kjhan/LRD_JWST/.m5-agn-off-clean-release-check.pGeRi0bW/build.sha256",
+      "sha256": "de7b0a45c8852b4a37310c13217602da8d9a3ccfbc37a68377e66a1dd5155774"
+    },
+    "result": {
+      "path": "/gpfs/kjhan/LRD_JWST/.m5-agn-off-clean-release-check.pGeRi0bW/result.json",
+      "sha256": "f890b96cd71f1840eb32f7b59bbcf4b3d082c5992d1d290a212ee8af373d3859"
+    },
+    "checkpoint": {
+      "format_version": 5064,
+      "cell_width": 5548,
+      "sha256": "a006863f3cfa71ccc58ef4083aacc005eb6776da0767d827b954d8f64daa7c03"
+    },
+    "measured": {
+      "stars": 256,
+      "agn_packets": 0,
+      "gas_plus_stars_relative_mass_residual": 2.220446049250313e-16,
+      "max_relative_photon_residual": 6.800402311929269e-16,
+      "max_relative_radiation_energy_residual": 2.818868036573658e-16,
+      "min_density_code": 0.0009999987293919906,
+      "min_gas_internal_energy_density_code": 1.497248733250653e-08
+    },
+    "historical_comparison": {
+      "job": 1684754,
+      "stellar_emitted_photons_relative_change": 1.9395254550208066e-11,
+      "first_commit_max_xHII": 9.9883416966479e-05,
+      "final_max_xHII_old_new": [
+        0.00037281646253693,
+        0.00031486970143571
+      ],
+      "final_commit_absorbed_photon_number_code_old_new": [
+        1.4540499709777e-07,
+        1.2199257991357e-07
+      ],
+      "final_commit_dust_heat_erg_old_new": [
+        8.682137375264e+52,
+        6.7494401346084e+52
+      ],
+      "interpretation": "The first, source-free M5 state agrees at printed precision. The old build used step-boundary doses; the newer static D03/CHIMES transition receiver integrates local isotropic emission during material coupling. The source-active end states differ across these builds. This comparison neither isolates the source quadrature change nor measures timestep convergence."
+    },
+    "release_admission_check": {
+      "status": "expected_rejection",
+      "root_only_diagnostic_report": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-agn-off-clean-release-check.pGeRi0bW/actual-root-admission-check.json",
+        "sha256": "1c3379d84d3b825f8be270c00472b0a38030bd1d696d20ca58cf9ba5db7b5ddb"
+      },
+      "condition": "Only project_root was adjusted in the diagnostic copy. Admission disabled, physical release unapproved, release commit missing and reference-control opt-in required."
+    }
+  },
   "thermal_mechanical_agn_sed_domain_diagnostic_2026_12_14": {
     "scope": "Completed thermal/mechanical-only AGN run. Time-integrated instantaneous luminosity weights describe sampling coverage. They do not measure accepted radiative source packets or validate a production SED.",
     "job": 1687287,
@@ -966,27 +1038,6 @@
       "job_log": {
         "path": "/gpfs/kjhan/LRD_JWST/.m5-compact-hdf5-fixed-rank.tLMGP2xz/slurm-1762357.out",
         "sha256": "6601397e8d9791e4953663ea259c890103c08141b9baf892fde92f6a604915e7"
-      }
-    },
-    "mpi2_to_mpi1_full_continuation": {
-      "job": 1762307,
-      "coarse_step_begin": 5,
-      "coarse_step_end": 8,
-      "material_ledger_intervals": 9,
-      "maximum_relative_difference_vs_mpi2": {
-        "source": 0.0,
-        "absorption": 3.062545556139013e-11,
-        "gas_heat": 1.3355694404044918e-10,
-        "dust_heat": 8.245971764640105e-12
-      },
-      "scope": "Completed the standalone changed-rank continuation from the same new-format checkpoint after the grouped job reached its time limit.",
-      "report": {
-        "path": "/gpfs/kjhan/LRD_JWST/.m5-compact-hdf5.Wbqi6J1O/recovery.jFtpxHu9/result.json",
-        "sha256": "909f05600eca934b813f9bddc9c9fcd83dc1d7c9776b9d83214033b08da982c2"
-      },
-      "run_log": {
-        "path": "/gpfs/kjhan/LRD_JWST/.m5-compact-hdf5.Wbqi6J1O/recovery.jFtpxHu9/variable_restart/run.log",
-        "sha256": "8febd14ffd195fdbcc401c987908f5a0c88b9107e97500e47581a896098b09a6"
       }
     }
   },
