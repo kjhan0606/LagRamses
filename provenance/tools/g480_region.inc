@@ -7,7 +7,7 @@ subroutine rar_region_state()
   include 'mpif.h'
   character(len=8)::flag
   integer::ier,lev,j,k,i,gid,zone
-  real(dp)::vol,rho,thermal,tracer,kinetic,part(10,2),both(10,2)
+  real(dp)::vol,rho,thermal,region_tag,kinetic,part(10,2),both(10,2)
   call get_environment_variable('RAR_REGION_STATE',flag,status=ier)
   if(ier/=0.or.trim(flag)/='1')return
   if(nvar/=18.or.nener/=0.or.ndim/=3.or.ivar_refine/=18.or..not.cosmo) &
@@ -21,16 +21,16 @@ subroutine rar_region_state()
            k=ICELL_OF(gid,j)
            if(son(k)/=0)cycle
            rho=uold(k,1)
-           tracer=uold(k,18)
+           region_tag=uold(k,18)
            kinetic=0.5d0*sum(uold(k,2:4)**2)/max(rho,smallr)
            thermal=uold(k,5)-kinetic
-           zone=merge(2,1,tracer>0.5d0*rho)
-           if(.not.all(ieee_is_finite([rho,tracer,kinetic,thermal])).or.rho<=0d0.or.thermal<=0d0)then
+           zone=merge(2,1,region_tag>0.5d0*rho)
+           if(.not.all(ieee_is_finite([rho,region_tag,kinetic,thermal])).or.rho<=0d0.or.thermal<=0d0)then
               part(10,zone)=part(10,zone)+1d0
               cycle
            endif
            part(1:9,zone)=part(1:9,zone)+[1d0,vol,vol*rho,vol*thermal,vol*kinetic, &
-                vol*tracer,vol*thermal**2/rho,vol*rho**2,vol*thermal*tracer/rho]
+                vol*region_tag,vol*thermal**2/rho,vol*rho**2,vol*thermal*region_tag/rho]
         enddo
      enddo
   enddo
