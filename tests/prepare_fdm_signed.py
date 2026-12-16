@@ -211,19 +211,22 @@ def prepare(run, source, *, oblique=False, continuity=None, gravity=None, direct
 
 
 def configure(run, template, z):
-    """Request exactly the unevolved state using the stored single-precision epoch."""
+    """Request the unevolved state before any integration step."""
     with (run/"ic/ic_deltac").open("rb") as stream:
         header = read_header(stream)
     a, om, ol, h0, ob = header[7:]
     if z not in (19,49,99) or a != float(np.float32(1/(1+z))) or h0 != 67.:
         raise ValueError("Wrong transfer epoch or H0")
+    # The GRAFIC epoch is rounded independently of the initial FRW state.
+    # An already-passed threshold requests step-zero output without adjusting dt.
+    initial_output = 0.99 * a
     lines = template.read_text().splitlines()
-    for key,value in dict(omega_b=ob,omega_m=om,omega_l=ol,h0=h0,aout=a).items():
+    for key,value in dict(omega_b=ob,omega_m=om,omega_l=ol,h0=h0,aout=initial_output).items():
         index, = [i for i,line in enumerate(lines) if line.startswith(" "+key+"=")]
         lines[index] = f" {key}={value}"
     with (run/"signed.nml").open("x") as stream:
         stream.write("\n".join(lines)+"\n")
-    return a
+    return initial_output
 
 
 if __name__ == "__main__":
