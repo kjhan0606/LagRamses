@@ -50,13 +50,20 @@ contains
     if(size(positions,2)/=3.or..not.all(ieee_is_finite(positions)))call fail('invalid positions')
     if(.not.ieee_is_finite(width).or.width<=0d0.or.width>mesh%box)call fail('invalid physical width')
     if(size(positions,1)>huge(nweight)/8)call fail('cloud count exceeds integer range')
+    if(size(positions,1)==0)then
+       ! A rank with no received clouds still participates in the exchanges.
+       ! Its empty local map needs no traversal of the AMR hierarchy.
+       allocate(ptr(1),leaf(0),weights(0))
+       ptr(1)=1;max_error=0d0
+       return
+    endif
     allocate(ptr(size(positions,1)+1),leaf(max(1,8*size(positions,1))))
     allocate(weights(size(leaf)),lookup(size(son)))
     lookup=0;nweight=0;max_error=0d0
     do k=1,mesh%n
        lookup(mesh%cell(k))=k
     enddo
-    if(partial.and.size(positions,1)>0)then
+    if(partial)then
        ! Keep only subtrees leading to an owned leaf. An active oct can
        ! have virtual ancestors, but every such parent must link to the oct.
        do k=1,mesh%n
