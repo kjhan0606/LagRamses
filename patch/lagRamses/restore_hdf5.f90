@@ -24,7 +24,7 @@
 subroutine restore_amr_hdf5()
   use amr_commons
   use poisson_commons, only: qh_checkpoint_restored,qh_checkpoint_step,qh_checkpoint_previous, &
-       qh_checkpoint_proper_time,qumond_pic_switch
+       qh_checkpoint_proper_time,qh_checkpoint_sources,qh_checkpoint_generation,qumond_pic_switch
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use amr_parameters, only: restart_output_index
   use hydro_commons
@@ -204,12 +204,25 @@ subroutine restore_amr_hdf5()
      call hdf5_restore_header_dp_array_checked(grp_id,'qumond_accelerations',qh_acceleration_file,ndim+1)
      call hdf5_restore_header_int_checked(grp_id,'qumond_previous_step',qh_checkpoint_previous)
      call hdf5_restore_header_dp_checked(grp_id,'qumond_proper_time',qh_checkpoint_proper_time)
-     if(.not.checkpoint_complete.or.qh_schema/=1.or.qh_gas_only/=1.or..not.cosmo.or.pic.or.sink.or.star.or. &
+     qh_checkpoint_sources=0
+     qh_checkpoint_generation=0
+     if(qh_schema==2)then
+        call hdf5_restore_header_int_checked(grp_id,'qumond_source_mode',qh_checkpoint_sources)
+        call hdf5_restore_header_int_checked(grp_id,'qumond_source_generation',qh_checkpoint_generation)
+     endif
+     if(.not.checkpoint_complete.or.(qh_schema/=1.and.qh_schema/=2).or..not.cosmo.or. &
+          qh_gas_only/=merge(1,0,.not.(pic.or.sink.or.star)).or. &
+          (btest(qh_checkpoint_sources,0).neqv.pic))then
+        if(myid==1)write(*,*) 'ERROR: synchronized QUMOND checkpoint source catalogue mismatch'
+        call hdf5_restart_abort
+     endif
+     if((btest(qh_checkpoint_sources,1).neqv.sink).or.(star.neqv.pic).or. &
+          qh_checkpoint_generation/=merge(nstep_coarse,0,pic).or. &
           qh_mond_flag/=merge(1,0,use_mond).or.qh_mond_type/=mond_type.or.qh_mu_type/=mond_mu_type.or. &
           any(qh_acceleration_file/=[a0_mond,g_ext_mond]).or. &
           any(abs(requested_cosmology-[omega_m,omega_b,omega_l,h0])>1d-7*max(1d0,abs(requested_cosmology))).or. &
           nlevelmax_header/=nlevelmax.or.nstepmax<=nstep_coarse.or.qh_checkpoint_previous/=nstep_coarse-1)then
-        if(myid==1)write(*,*) 'ERROR: unsupported or mismatched synchronized QUMOND gas checkpoint'
+        if(myid==1)write(*,*) 'ERROR: unsupported or mismatched synchronized QUMOND checkpoint'
         call hdf5_restart_abort
      endif
      qh_checkpoint_step=nstep_coarse
@@ -1958,6 +1971,7 @@ end subroutine restore_poisson_hdf5
 !###########################################################################
 subroutine restore_part_hdf5()
   use amr_commons
+  use poisson_commons, only: qh_checkpoint_restored
   use amr_parameters, only: radiation_transport
   use pm_commons
   use snrt_agn_efficiency, only: snrt_agn_model, snrt_agn_model_legacy, snrt_transport_selected
@@ -2384,7 +2398,7 @@ subroutine restore_part_hdf5()
            if(myid==1)write(*,*)'ERROR: AGN checkpoint model/transport ownership mismatch'
            call hdf5_restart_abort
         endif
-     else if(snrt_agn_model()/=snrt_agn_model_legacy.or.snrt_transport_selected())then
+     else if(qh_checkpoint_restored.or.snrt_agn_model()/=snrt_agn_model_legacy.or.snrt_transport_selected())then
         if(myid==1)write(*,*)'ERROR: AGN checkpoint is missing the accepted-event ledger'
         call hdf5_restart_abort
      endif

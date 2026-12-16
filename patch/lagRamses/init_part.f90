@@ -1,5 +1,5 @@
 subroutine init_part
-  use poisson_commons, only: qh_empty_pic,qh_stellar_pic,qh_fresh_sink,qumond_history_abort
+  use poisson_commons, only: qh_empty_pic,qh_stellar_pic,qh_fresh_sink,qh_checkpoint_restored,qumond_history_abort
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use amr_parameters, ONLY: grafic_nreaders
   use amr_commons
@@ -1420,7 +1420,7 @@ subroutine init_part
      endif
   endif
   if(sink .and. .not. allocated(idsink)) call init_sink
-  if(qh_stellar_pic.and.sink)then
+  if(qh_stellar_pic.and.sink.and..not.qh_checkpoint_restored)then
      initial_part_count=npart
 #ifndef WITHOUTMPI
      call MPI_ALLREDUCE(npart,initial_part_count,1,MPI_INTEGER,MPI_SUM,MPI_COMM_WORLD,info)

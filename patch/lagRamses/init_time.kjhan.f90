@@ -1,5 +1,7 @@
 subroutine init_time
-  use poisson_commons, only: qumond_prepare_empty_pic
+  use poisson_commons, only: qumond_prepare_empty_pic,qh_checkpoint_restored, &
+       qh_checkpoint_proper_time,qumond_history_abort
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use amr_commons
   use hydro_commons
   use pm_commons
@@ -69,6 +71,15 @@ subroutine init_time
   else                                                                     
      texp=t                                                                
   end if                                                                   
+
+  if(qh_checkpoint_restored)then
+     if(.not.ieee_is_finite(qh_checkpoint_proper_time).or. &
+          abs(texp-qh_checkpoint_proper_time)>32d0*spacing(max(1d0,abs(texp))))then
+        if(myid==1)write(*,*) 'ERROR: reconstructed proper time differs from the QUMOND checkpoint'
+        call qumond_history_abort()
+     endif
+     texp=qh_checkpoint_proper_time
+  endif
 
   ! Initialize cooling model
 

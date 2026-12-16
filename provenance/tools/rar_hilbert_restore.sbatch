@@ -15,7 +15,7 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 revision=$1
 model=${2:-newton}
-[[ "$model" == newton || "$model" == qumond ]]
+[[ "$model" == newton || "$model" == qumond || "$model" == stellar ]]
 script=provenance/tools/rar_hilbert_restore.sbatch
 cmp "$0" <(git -C "$repo" show "$revision:$script")
 donor=$base/builds/paired_fft_1760792
@@ -32,23 +32,35 @@ cd "$out"
 trap 'touch FAILED' ERR
 cp "$0" job.sbatch
 printf '%s\n' "$revision" > revision.txt
-for level in 3 4 5; do ln -s "$fixture/ic$level" "ic$level"; done
-ln -s "$fixture/ssp" ssp
 mkdir continuous resume
-sed -e '/^&stellar_enrichment_params$/,/^\/$/d' -e '/ nremap=0/a\ ordering="hilbert"' -e 's/ pic=.true./ pic=.false./' \
-    -e 's/ use_mond=.true./ use_mond=.false./' -e 's/ cooling=.true./ cooling=.false./' \
-    -e 's/ metal=.true./ metal=.false./' -e 's/ eps_star=0.3/ eps_star=0./' -e 's/ nstepmax=4/ nstepmax=5/' -e 's/ foutput=1000000000/ foutput=2/' \
-    "$fixture/qumond_zero/effective.nml" > continuous/effective.nml
-if [[ "$model" == qumond ]]; then
-    sed -i 's/ use_mond=.false./ use_mond=.true./' continuous/effective.nml
+last_step=5
+interval=2
+ic_source=$fixture
+if [[ "$model" == stellar ]]; then
+    last_step=9
+    interval=4
+    ic_source=$verified
+    sed -e '/ nremap=0/a\ ordering="hilbert"' -e 's/^ nstepmax=8$/ nstepmax=9/' \
+        -e 's/^ foutput=1000000000$/ foutput=4/' "$verified/ranks_4/run/effective.nml" > continuous/effective.nml
+else
+    sed -e '/^&stellar_enrichment_params$/,/^\/$/d' -e '/ nremap=0/a\ ordering="hilbert"' -e 's/ pic=.true./ pic=.false./' \
+        -e 's/ use_mond=.true./ use_mond=.false./' -e 's/ cooling=.true./ cooling=.false./' \
+        -e 's/ metal=.true./ metal=.false./' -e 's/ eps_star=0.3/ eps_star=0./' -e 's/ nstepmax=4/ nstepmax=5/' -e 's/ foutput=1000000000/ foutput=2/' \
+        "$fixture/qumond_zero/effective.nml" > continuous/effective.nml
+    if [[ "$model" == qumond ]]; then
+        sed -i 's/ use_mond=.false./ use_mond=.true./' continuous/effective.nml
+    fi
+    git -C "$repo" show "$revision:provenance/tools/qumond_g434_first_step.sbatch" \
+        | sed -n '/^&STELLAR_ENRICHMENT_PARAMS$/,/^\/$/p' >> continuous/effective.nml
 fi
-git -C "$repo" show "$revision:provenance/tools/qumond_g434_first_step.sbatch" \
-    | sed -n '/^&STELLAR_ENRICHMENT_PARAMS$/,/^\/$/p' >> continuous/effective.nml
-sed -e '/ outformat='\''hdf5'\''/a\ informat="hdf5"' -e 's/ nrestart=0/ nrestart=1/' -e 's/ foutput=2/ foutput=4/' \
-    continuous/effective.nml > resume/effective.nml
-printf '%s gas checkpoint verification with four CPU ranks. %s/{continuous,resume}/effective.nml. noutput=1 aout=1.1 tout=1e100 fbackup=1e9. foutput=2 writes at coarse steps 2 and 4. The resume run starts at step 2 and writes only at step 4. Three dumps, <=64 MiB each, up to 256 MiB total with logs and build. Available bytes %s.\n' "$model" "$out" "$free" > storage.txt
+for level in 3 4 5; do ln -s "$ic_source/ic$level" "ic$level"; done
+ln -s "$fixture/ssp" ssp
+sed -e '/ outformat='\''hdf5'\''/a\ informat="hdf5"' -e 's/ nrestart=0/ nrestart=1/' \
+    -e "s/^ foutput=$interval$/ foutput=$((2*interval))/" continuous/effective.nml > resume/effective.nml
+printf '%s checkpoint verification with four CPU ranks. %s/{continuous,resume}/effective.nml. noutput=1 aout=1.1 tout=1e100 fbackup=1e9. Continuous snapshots at steps %s and %s. Resume writes only at step %s. Three dumps, <=64 MiB each, up to 256 MiB total with logs and build. Available bytes %s.\n' \
+    "$model" "$out" "$interval" "$((2*interval))" "$((2*interval))" "$free" > storage.txt
 cat storage.txt
-git -C "$repo" archive "$revision" patch/lagRamses/{backup_hdf5,restore_hdf5,amr_step.jaehyun,qumond_composite_runtime,poisson_commons}.f90 \
+git -C "$repo" archive "$revision" patch/lagRamses/{backup_hdf5,restore_hdf5,amr_step.jaehyun,qumond_composite_runtime,poisson_commons,init_part,init_time.kjhan,qumond_composite_particles}.f90 \
     patch/lagRamses/{amr_index.h,bimond_rational.f90} patch/cuRamses/adaptive_loop.jaehyun.f90 | tar xf -
 module purge
 module load intel/tbb/2022.3 intel/umf/1.0.2 intel/compiler-rt/2025.3.0 intel/compiler/2025.3.0 intel/mpi/2021.17
@@ -65,12 +77,15 @@ import sys
 from pathlib import Path
 donor, verified = map(Path, sys.argv[1:])
 bin_dir = donor / "source/bin"
-commands = [line for line in (donor / "make.log").read_text().splitlines() if line.startswith("mpiifx ")]
-replaced = ("poisson_commons.o", "qumond_composite_runtime.o", "amr_step.jaehyun.o",
+commands = [line for path in (donor / "make.log", verified / "build.log")
+            for line in path.read_text().splitlines() if line.startswith("mpiifx ")]
+replaced = ("poisson_commons.o", "qumond_composite_particles.o", "qumond_composite_runtime.o",
+            "init_part.o", "init_time.kjhan.o", "amr_step.jaehyun.o",
             "adaptive_loop.jaehyun.o", "backup_hdf5.o", "restore_hdf5.o")
 for obj in replaced:
     command = shlex.split(next(line for line in commands if line.endswith(f" -o {obj}")))
-    command[command.index("-I../patch/lagRamses")] = "-Ipatch/lagRamses"
+    if "-I../patch/lagRamses" in command:
+        command[command.index("-I../patch/lagRamses")] = "-Ipatch/lagRamses"
     command[1:1] = [f"-I{verified}", f"-I{bin_dir}"]
     source = next(i for i, arg in enumerate(command) if arg.endswith(".f90"))
     name = Path(command[source]).name
@@ -84,9 +99,17 @@ for i, arg in enumerate(link):
         link[i] = Path(arg).name if Path(arg).name in replaced else str(verified / arg)
 subprocess.run(link, check=True)
 PY
-if [[ "$model" == qumond ]]; then
+if [[ "$model" != newton ]]; then
     export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
     export RAR_QUMOND_FFT_PRECOND=1 RAR_QUMOND_EVOLVE_DT=0.01
+fi
+if [[ "$model" == stellar ]]; then
+    export RAR_QUMOND_STELLAR_PIC=1 RAR_QUMOND_STELLAR_SOURCES=1 RAR_NATIVE_PARTICLE_ROLE=baryon
+    export RAR_QUMOND_SINK_SOURCES=1 RAR_QUMOND_FRESH_SINK=1 RAR_QUMOND_EVOLVE_DT=0.05
+    export RAR_COOLING_FRW_INTEGRAL=1 PHASE0_STELLAR_ENRICHMENT=1 RAR_AGN_COMMIT_LEDGER=1
+    export RAR_SINK_ACCRETION_LEDGER=1
+    export PHASE0_YIELD_TABLE="$out/ssp/phase0_yields.dat"
+    export PHASE0_SNIA_RUNTIME_CONTRACT="$out/ssp/snia_effective_ssp_runtime.nml"
 fi
 for mode in continuous resume; do
     (
@@ -95,7 +118,9 @@ for mode in continuous resume; do
             ln -s ../continuous/output_00001 output_00001
             export RAR_HDF5_PRESERVE_HILBERT=1
         fi
-        srun --mpi=pmi2 --cpu-bind=cores ../ramses_final3d effective.nml > run.log 2>&1
+        srun --mpi=pmi2 --cpu-bind=cores --output='rank_%t.log' --error='rank_%t.log' \
+            ../ramses_final3d effective.nml > launcher.log 2>&1
+        cp rank_0.log run.log
         grep -Fq 'Run completed' run.log
         if grep -Eiq 'failed to converge|NaN/Inf detected|ERROR:|FATAL:' run.log; then exit 1; fi
         test -z "$(find . -maxdepth 1 -type d -name 'backup_*' -print -quit)"
@@ -103,17 +128,18 @@ for mode in continuous resume; do
     )
 done
 grep -Fq 'HDF5: streaming restore with saved Hilbert ownership' resume/run.log
-if [[ "$model" == qumond ]]; then
+if [[ "$model" != newton ]]; then
     grep -Fq RAR_QUMOND_RESTART_CLOCK_V1 resume/run.log
-    test "$(grep -c RAR_QUMOND_EVOLVE_END_V1 continuous/run.log)" -eq 5
-    test "$(grep -c RAR_QUMOND_EVOLVE_END_V1 resume/run.log)" -eq 3
+    test "$(grep -c RAR_QUMOND_EVOLVE_END_V1 continuous/run.log)" -eq "$last_step"
+    test "$(grep -c RAR_QUMOND_EVOLVE_END_V1 resume/run.log)" -eq "$((last_step-interval))"
 fi
 for path in continuous/output_0000{1,2} resume/output_00002; do
     test -f "$path/COMPLETE"
     test "$(stat -c %s "$path"/data_*.h5)" -le 67108864
 done
-env -u LD_LIBRARY_PATH "$python" -B - <<'PY' > summary.json
+env -u LD_LIBRARY_PATH "$python" -B - "$model" <<'PY' > summary.json
 import json
+import sys
 import h5py
 import numpy as np
 with h5py.File("continuous/output_00001/data_00001.h5") as checkpoint, \
@@ -136,7 +162,31 @@ with h5py.File("continuous/output_00001/data_00001.h5") as checkpoint, \
             errors[f"{level}/{field}"] = float(np.max(abs(ref-res)) / max(np.max(abs(ref)), 1e-30))
     if not errors or max(errors.values()) > 5e-8:
         raise ValueError(errors)
-    print(json.dumps(dict(max_relative_hydro_difference=max(errors.values()), field_differences=errors), indent=2))
+    output = dict(max_relative_hydro_difference=max(errors.values()), field_differences=errors)
+    if sys.argv[1] == "stellar":
+        stars = checkpoint["particles"]["identity"][:] > 0
+        nsink = int(checkpoint["sinks"].attrs["nsink"])
+        if not stars.any() or nsink < 1:
+            raise ValueError("The checkpoint must contain stars and a live black hole")
+        particles = uninterrupted["particles"], resumed["particles"]
+        indices = [np.flatnonzero(p["identity"][:] > 0) for p in particles]
+        indices = [idx[np.argsort(p["identity"][:][idx])] for p, idx in zip(particles, indices)]
+        for field in ("identity", "ptypep"):
+            np.testing.assert_array_equal(*(p[field][:][idx] for p, idx in zip(particles, indices)))
+        for field in ("x_1", "x_2", "x_3", "v_1", "v_2", "v_3", "tpp", "indtab", "mass", "mp0", "metallicity"):
+            ref, res = [p[field][:][idx] for p, idx in zip(particles, indices)]
+            np.testing.assert_allclose(res, ref, atol=1e-12*max(float(np.max(abs(ref))),1e-30), rtol=5e-8)
+        sink_ref, sink_res = uninterrupted["sinks"], resumed["sinks"]
+        np.testing.assert_array_equal(sink_ref["idsink"][:], sink_res["idsink"][:])
+        for field in sink_ref.keys():
+            ref, res = sink_ref[field][:], sink_res[field][:]
+            np.testing.assert_allclose(res, ref, atol=1e-12*max(float(np.max(abs(ref))),1e-30), rtol=5e-8)
+        growth = sink_ref["msink"][:] - checkpoint["sinks"]["msink"][:]
+        if not np.all(growth > 0.):
+            raise ValueError("The split run must include active black hole growth")
+        output.update(stars_at_checkpoint=int(stars.sum()), black_holes_at_checkpoint=nsink,
+                      post_checkpoint_mass_growth=growth.tolist(), final_stars=len(indices[0]))
+    print(json.dumps(output, indent=2))
 PY
 test "$(du -sb "$out" | cut -f1)" -lt 268435456
 sha256sum job.sbatch revision.txt summary.json storage.txt build.log */effective.nml */run.log \

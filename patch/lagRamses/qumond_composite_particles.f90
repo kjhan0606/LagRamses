@@ -6,7 +6,8 @@ module qumond_composite_particles
   use pm_commons
   use qumond_composite, only: composite_mesh_t
   use qumond_composite_clouds, only: native_cloud_map,distributed_cloud_map_t,native_cloud_source_mpi,native_cloud_force_mpi
-  use poisson_commons, only: qh_sink_sources,qh_empty_pic,qh_stellar_pic,qh_fresh_sink,qh_mpi,qumond_history_abort
+  use poisson_commons, only: qh_sink_sources,qh_empty_pic,qh_stellar_pic,qh_fresh_sink,qh_mpi, &
+       qh_checkpoint_restored,qumond_history_abort
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
 #ifndef WITHOUTMPI
   use mpi_mod
@@ -83,7 +84,7 @@ contains
        enddo
     enddo
     if(total_live/=live_count)call fail('live tree roster does not match npart')
-    if(qh_stellar_pic.and..not.initialized)then
+    if(qh_stellar_pic.and..not.initialized.and..not.qh_checkpoint_restored)then
        if(count/=0)call fail('stellar PIC cannot start with ordinary particles')
        global_live=total_live
 #ifndef WITHOUTMPI
@@ -102,6 +103,16 @@ contains
     allocate(source_x(np,3),accel(np,3),start_x(np,3),start_v(np,3),start_a(np,3),half_v(np,3))
     if(any(identities<=0))call fail('nonpositive live particle identity')
     if(any(species/=PTYPE_DM.and.species/=PTYPE_STAR))call fail('unsupported particle species')
+    if(qh_stellar_pic.and.qh_checkpoint_restored.and..not.initialized)then
+       if(nDM/=0.or.any(species/=PTYPE_STAR))call fail('restored QUMOND roster contains nonstellar sources')
+       do p=1,np
+          j=slots(p)
+          if(.not.ieee_is_finite(mp0(j)).or.mp0(j)<=0d0.or.masses(p)>mp0(j)) &
+               call fail('invalid restored initial stellar mass')
+          if(tpp(j)==texp.and.indtab(j)==0d0)cycle
+          call check_stellar_age(texp,tpp(j),indtab(j))
+       enddo
+    endif
     allocate(sorted(np));sorted=identities
     if(np>1)call sort_ids(sorted,1,np)
     do j=2,np

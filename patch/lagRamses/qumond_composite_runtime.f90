@@ -361,10 +361,12 @@ contains
     end associate
   end subroutine continuum_check
 
-  subroutine qumond_check_checkpoint()
+  subroutine qumond_check_checkpoint(generation)
+    integer,intent(out)::generation
     if(.not.qh_evolve.or.evolution_open.or.published_epoch/=nstep_coarse-1.or. &
          published_generation/=source_generation.or.saved_time/=t.or.published_aexp/=aexp) &
          call fail('HDF5 checkpoint requires a completed synchronized QUMOND step')
+    generation=source_generation
   end subroutine qumond_check_checkpoint
 
   subroutine qumond_evolution_begin()
@@ -377,6 +379,11 @@ contains
        if(nstep_coarse/=qh_checkpoint_step.or. &
             abs(texp-qh_checkpoint_proper_time)>32d0*spacing(max(1d0,abs(texp)))) &
             call fail('restored QUMOND clock does not match the checkpoint')
+       if(qumond_checkpoint_source_mode()/=qh_checkpoint_sources) &
+            call fail('restored QUMOND source switches differ from the checkpoint')
+       source_generation=qh_checkpoint_generation
+       if(qh_mpi.and.qh_stellar_pic)call virtual_tree_fine(levelmin)
+       if(qh_sink_sources)call native_sinks_sync_clouds(.true.)
        if(myid==1)write(*,*) 'RAR_QUMOND_RESTART_CLOCK_V1',nstep_coarse,t,texp
     endif
 #ifdef PHASE0_STELLAR_ENRICHMENT

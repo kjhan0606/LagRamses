@@ -12,6 +12,7 @@ module poisson_commons
   logical :: qh_empty_pic=.false.,qh_stellar_pic=.false.
   logical :: qh_checkpoint_restored=.false.
   integer :: qh_checkpoint_step=-1,qh_checkpoint_previous=-1
+  integer :: qh_checkpoint_sources=0,qh_checkpoint_generation=0
   real(dp) :: qh_checkpoint_proper_time=0d0
   integer :: qh_kick_unit=0
   integer :: qh_stage=0
@@ -133,6 +134,11 @@ contains
     qumond_pic_switch=.true.
   end function qumond_pic_switch
 
+  integer function qumond_checkpoint_source_mode() result(mode)
+    mode=merge(1,0,qh_stellar_sources)+merge(2,0,qh_sink_sources)+ &
+         merge(4,0,qh_fresh_sink)+merge(8,0,qh_regrid)
+  end function qumond_checkpoint_source_mode
+
   subroutine qumond_prepare_empty_pic()
     use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
     use dust_mass_physics, only: dust_mass_enabled,dust_cooling
@@ -155,10 +161,10 @@ contains
     endif
     call qumond_history_configure()
     if(.not.qh_evolve.or.(qh_regrid.and..not.qh_stellar_pic).or..not.cosmo.or.filetype/='grafic'.or. &
-         .not.hydro.or..not.pic.or..not.poisson.or.static.or.(ncpu>1.and..not.qh_stellar_pic).or.nrestart/=0.or. &
+         .not.hydro.or..not.pic.or..not.poisson.or.static.or.(ncpu>1.and..not.qh_stellar_pic).or.(nrestart/=0.and..not.qh_checkpoint_restored).or. &
          (star.neqv.qh_stellar_pic).or.(qh_stellar_sources.neqv.qh_stellar_pic).or. &
          (sink.neqv.qh_sink_sources).or.use_fdm.or.tracer.or.sidm.or.use_bimond.or.use_neutrino)then
-       write(*,*) 'Composite cosmological PIC requires fresh GRAFIC gas and the selected stellar mode'
+       write(*,*) 'Composite cosmological PIC requires GRAFIC gas or a matching HDF5 checkpoint'
        call clean_stop
     endif
     call get_environment_variable('RAR_NATIVE_PARTICLE_ROLE',role,status=status)
