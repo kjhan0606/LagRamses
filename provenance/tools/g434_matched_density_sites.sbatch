@@ -26,6 +26,11 @@ case "$mode" in
         product=inflow.json
         marker=G434_MATCHED_INFLOW_VERIFIED
         ;;
+    jeans-sampling)
+        analysis=g434_jeans_snapshot
+        product=jeans.json
+        marker=G434_JEANS_SAMPLING_VERIFIED
+        ;;
     *) exit 2 ;;
 esac
 prior=$base/analysis/g434_matched_late_pair_$pair
@@ -61,8 +66,8 @@ trap 'touch FAILED' ERR
 cp "$0" job.sbatch
 printf '%s\n' "$rev" > revision.txt
 printf '%s\n' 'Read existing matched density snapshots. No new simulation dumps or backups.' > output_policy.txt
-git -C "$repo" archive "$rev" -- provenance/tools/{g434_matched_density_sites,g434_matched_inflow,g434_matched_velocity,g434_initial_velocity,g434_matched_density,g434_matched_thermal,lcdm_g434_mode_pairs,rar_zoom_source,analyze_qumond_spherical_reference,lcdm_g205_spatial_refinement_z49,ramses_snapshot_units}.py | tar -xf -
-if [[ "$analysis" == g434_matched_inflow ]]; then
+git -C "$repo" archive "$rev" -- provenance/tools/{g434_matched_density_sites,g434_jeans_snapshot,g434_matched_inflow,g434_matched_velocity,g434_initial_velocity,g434_matched_density,g434_matched_thermal,lcdm_g434_mode_pairs,rar_zoom_source,analyze_qumond_spherical_reference,lcdm_g205_spatial_refinement_z49,ramses_snapshot_units}.py | tar -xf -
+if [[ "$analysis" == g434_matched_inflow || "$analysis" == g434_jeans_snapshot ]]; then
     standard=$lcdm_ic/ic_refmap
     modified=$qumond_ic/ic_refmap
     extra_input+=("$standard" "$modified")
@@ -72,10 +77,16 @@ else
 fi
 sha256sum job.sbatch revision.txt provenance/tools/*.py "$prior/artifacts.sha256" \
     "$lcdm_ic"/ic_deltab "$qumond_ic"/ic_deltab "$lsnap" "$qsnap" "${extra_input[@]}" > inputs.sha256
-target=$(awk '$1=="aexp" && $2=="=" {print $3}' "$info")
+if [[ "$analysis" == g434_jeans_snapshot ]]; then
+    target=$product
+    stdout=/dev/null
+else
+    stdout=$product
+    target=$(awk '$1=="aexp" && $2=="=" {print $3}' "$info")
+fi
 env -u LD_LIBRARY_PATH -u PYTHONPATH OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
     /home/kjhan/miniconda3/bin/python -sB provenance/tools/"$analysis".py \
-    "$standard" "$modified" "$lsnap" "$qsnap" "$target" "${extra[@]}" > "$product"
+    "$standard" "$modified" "$lsnap" "$qsnap" "$target" "${extra[@]}" > "$stdout"
 sha256sum --strict --status -c inputs.sha256
 sha256sum inputs.sha256 output_policy.txt "$product" > artifacts.sha256
 printf '%s\n' "$marker" > COMPLETE

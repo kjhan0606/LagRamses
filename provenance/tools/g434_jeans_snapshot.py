@@ -15,12 +15,14 @@ G_SI = 6.6740800e-11
 X_H = 0.76
 M_H_KG = 1.6605390e-27
 REGIONS = ("unmarked", "initial_zoom_mask")
+JEANS_CUTS = (4, 8, 16)
 
 
 def measure(snapshot, mask, *, ledger=None):
     counts = np.zeros(2, dtype=np.int64)
     volume = np.zeros(2, dtype=np.int64)
     profiles = {region: {} for region in REGIONS}
+    gas_mass = {region: {} for region in REGIONS}
     with h5py.File(snapshot, "r") as f:
         header = f["header"].attrs
         a, box, h0, om, ob, gamma = (
@@ -84,6 +86,17 @@ def measure(snapshot, mask, *, ledger=None):
                         above_one_h_per_cm3=0, minimum_jeans_cells=None, densest_leaf=None,
                     ))
                     profile["leaves"] += int(count[i])
+                    selected_density = rho[indices]
+                    selected_jeans = jeans_cells[indices]
+                    cell_mass = units.mass_msun * 8.0**(-level)
+                    mass = gas_mass[region].setdefault(level, np.zeros(2 + len(JEANS_CUTS)))
+                    mass[0] += selected_density.sum() * cell_mass
+                    mass[1] += selected_density[n_h[indices] >= 1].sum() * cell_mass
+                    profile.setdefault("leaves_below_jeans_samples", dict.fromkeys(JEANS_CUTS, 0))
+                    for j, cut in enumerate(JEANS_CUTS):
+                        under = selected_jeans < cut
+                        profile["leaves_below_jeans_samples"][cut] += int(under.sum())
+                        mass[2 + j] += selected_density[under].sum() * cell_mass
                     profile["below_four_jeans_cells"] += int(np.count_nonzero(jeans_cells[indices] < 4))
                     profile["above_one_h_per_cm3"] += int(np.count_nonzero(n_h[indices] >= 1))
                     minimum = float(np.min(jeans_cells[indices]))
@@ -98,7 +111,29 @@ def measure(snapshot, mask, *, ledger=None):
                             newtonian_gas_jeans_cells=float(jeans_cells[dense]),
                         )
     np.testing.assert_array_equal(volume, np.bincount(mask.ravel(), minlength=2) * 8 ** (last - LEVEL))
+    sampling = {}
+    for region, levels in profiles.items():
+        if not levels:
+            continue
+        mass = sum(gas_mass[region].values())
+        level_volumes = {level: 8.0**(-level) for level in levels}
+        total_volume = sum(profile["leaves"] * level_volumes[level] for level, profile in levels.items())
+        sampling[region] = dict(
+            total_gas_mass_msun=float(mass[0]),
+            gas_mass_at_n_h_ge_one_msun=float(mass[1]),
+            below_jeans_samples={
+                cut: dict(
+                    volume_fraction=sum(
+                        profile["leaves_below_jeans_samples"][cut] * level_volumes[level]
+                        for level, profile in levels.items()
+                    ) / total_volume,
+                    gas_mass_fraction=float(mass[2 + j] / mass[0]),
+                )
+                for j, cut in enumerate(JEANS_CUTS)
+            },
+        )
     return dict(
+        resolution_sampling=sampling,
         scale_factor=a, physical_box_kpc=units.box_kpc, unit_source=units.source,
         total_leaves=counts.tolist(), regions=profiles,
     )
