@@ -820,8 +820,11 @@ zero FDM advance on the first nonzero gas step. A partial L7 mesh
 also exposed an earlier reflux failure because the GRAFIC
 initializer left covered parents empty. Revision `e7cf560e`
 initializes those parents from the same seed field and counts only
-leaf volumes in the mass inventory. Build 1765768 and run 1765770
-test that change separately.
+leaf volumes in the mass inventory. Build 1765768 and
+[run 1765770](results/fdm_amr_init_1765770/) verified that both
+representations completed four steps with 4096 refined octs and no
+early reflux failure. The same run measured eight clock mismatches
+per case, so the initialization repair does not fix time ordering.
 
 Revisions `8dbd045c` and `d74b66f4` add a shared-interval path for
 gas and FDM without particles or AMR subcycling. Once the finest
