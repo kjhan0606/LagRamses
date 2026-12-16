@@ -746,6 +746,39 @@ the local distribution of wavelength relative to cell width.
 The CDM particle-count target does not determine the FDM wave
 resolution.
 
+### Generated force harmonics in the periodic gas and wave test
+
+Grammar job 1765652 uses the stored signed synchronous density and
+Newtonian velocity perturbations as a controlled fixture. It scales
+the same three input modes by +1000 and -1000 and integrates both
+signs on 64³ and 128³ periodic cells with identical expansion,
+gravity and wave settings. The triangle inequality gives an initial
+wave speed ceiling of 1.626 km/s. For the recorded initial physical
+box length of 372.45 kpc, the ceiling corresponds to about 12.7
+cells per de Broglie wavelength even on the coarser mesh. This is
+an initial phase-resolution check.
+
+The analysis reconstructs acceleration from gas and wave densities
+at each saved epoch. Half the sum of the opposite-sign force fields
+cancels their linear response. At the pair sums, pair differences,
+and doubled seed wavevectors, subtract the initial even force from
+the final even force before comparing resolutions. Normalize the
+generated force by the final odd seed-mode force. Also compare the
+complex change vector directly across grids to distinguish
+convergence of the generated signal from convergence of the
+much larger seed-mode response. The experiment tests nonlinear
+mode coupling in a prescribed periodic fixture. It does not select
+the physical density convention or supply a galaxy prediction.
+
+The four effective namelists lie under
+`/gpfs/kjhan/RAR_QUMOND/runs/fdm_spatial_convergence_1765652`.
+Each schedules one initialization dump and one final dump at
+`a=0.012277424405233901` with `noutput=2` and
+`aout=0.009899999778717757,0.012277424405233901`.
+The run disables periodic outputs and backups, and budgets 2.1 GiB
+for eight snapshots with a 3 GiB cap. The launch record shows
+188,638,000,316,416 bytes available before initialization.
+
 ### Matched baryonic accelerations for FDM and QUMOND
 
 [rar_zoom_fdm_bends.py](tools/rar_zoom_fdm_bends.py) uses one FDM
