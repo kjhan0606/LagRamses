@@ -156,7 +156,7 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
        & fdm_cost_mode,fdm_use_hjm,fdm_first_wave_level,fdm_hjm_C1,fdm_hjm_C2,fdm_refine_rho_min, &
        & fdm_nla,fdm_match_aout,fdm_hjm_qp,fdm_qp_c1max,fdm_cn_tol,fdm_refine_matched, &
        & fdm_ghost2,fdm_ghost2_rev,fdm_hjm_cn_reflect_probe,fdm_fft_uniform_transfer_probe, &
-       & fdm_hjm_transverse_ghost, &
+       & fdm_hjm_transverse_ghost,fdm_hjm_seed_prolongation, &
        & fdm_fft_covered_kick_probe,fdm_composite_kinetic
   namelist/pbh_params/pbh_table_file,pbh_fraction,pbh_boost, &
        & pbh_energy_sink,pbh_bkg_warn,pbh_check_provenance, &
@@ -1799,6 +1799,17 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
      exp_refine(i)= 2.0
      initfile  (i)= ' '
   end do
+  if(fdm_hjm_seed_prolongation/=0)then
+     if(.not.(fdm_hjm_seed_prolongation>=1.and.fdm_hjm_seed_prolongation<=2 &
+          .and.use_fdm.and.fdm_use_hjm.and.use_fftw.and.ic_refmap_fixed.and.ncpu>1 &
+          .and.levelmin>1.and.nlevelmax==levelmin+1.and.fdm_first_wave_level==nlevelmax &
+          .and.ndim==3.and.nboundary==0.and..not.simple_boundary.and.nrestart==0 &
+          .and..not.fdm_dual_soliton_ic))then
+        if(myid==1)write(*,*)'ERROR: HJM seed prolongation requires a fresh distributed periodic fixed two-level mesh'
+        call clean_stop
+     end if
+  end if
+
   if(fdm_hjm_transverse_ghost)then
      if(.not.(use_fdm.and.fdm_use_hjm.and.hydro.and.poisson.and.ic_refmap_fixed &
           .and..not.pic.and..not.static.and..not.star.and..not.sink.and..not.rt &

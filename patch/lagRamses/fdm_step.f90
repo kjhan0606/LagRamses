@@ -3050,6 +3050,7 @@ subroutine fdm_init_psi_distributed()
   use poisson_commons
   use fdm_commons
   use iso_c_binding
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
 #include "amr_index.h"
   implicit none
   include 'mpif.h'
@@ -3344,6 +3345,8 @@ subroutine fdm_init_psi_distributed()
      end do
   end if
 
+  if(fdm_hjm_seed_prolongation/=0)call prolong_hjm_seed()
+
   call MPI_ALLREDUCE(mass_loc,mass_glob,1,MPI_DOUBLE_PRECISION, &
        MPI_SUM,MPI_COMM_WORLD,info)
 
@@ -3362,6 +3365,112 @@ subroutine fdm_init_psi_distributed()
   deallocate(send_gidx,recv_gidx,cellmap,cell_level,leaf_volume,reply,recvreply)
 
 contains
+
+  subroutine prolong_hjm_seed()
+    integer::ig,parent_cell,parent_grid,parent_ind,left,right,axis,child,cell,k
+    integer::invalid,global_invalid,octs,global_octs,remote,global_remote
+    real(dp)::rho_parent,action_parent,dv,direction,rho_new,action_new
+    real(dp)::slope_rho(3),slope_action(3),child_rho(twotondim),child_action(twotondim)
+    real(dp)::error(3),global_error(3),old_rho,actual_rho,angle
+    complex(dp)::average_relative_wave
+    logical::valid
+
+    ! The owned parent samples and their MPI halos come from the same original
+    ! base-level GRAFIC lattice. Covered parents are valid seed samples.
+    call make_virtual_fine_dp(psi_re(1),levelmin)
+    call make_virtual_fine_dp(psi_im(1),levelmin)
+    dv=(0.5d0**nlevelmax)**3
+    invalid=0
+    octs=0
+    remote=0
+    error=0.0d0
+    do k=1,active(nlevelmax)%ngrid
+       ig=active(nlevelmax)%igrid(k)
+       parent_cell=father(ig)
+       if(parent_cell<=ncoarse)then
+          invalid=invalid+1
+          cycle
+       end if
+       parent_grid=IGRID_OF(parent_cell)
+       parent_ind=ICHILD_OF(parent_cell)
+       rho_parent=psi_re(parent_cell)
+       action_parent=psi_im(parent_cell)
+       valid=ieee_is_finite(rho_parent).and.ieee_is_finite(action_parent).and.rho_parent>0.0d0.and.hbar_code>0.0d0
+       do axis=1,ndim
+          call fdm_neighbor_cell(parent_grid,levelmin,parent_ind,axis,1,left)
+          call fdm_neighbor_cell(parent_grid,levelmin,parent_ind,axis,2,right)
+          if(min(left,right)<=0)then
+             valid=.false.
+             exit
+          end if
+          if(.not.all(ieee_is_finite([psi_re(left),psi_re(right),psi_im(left),psi_im(right)])) &
+               .or.min(psi_re(left),psi_re(right))<=0.0d0)then
+             valid=.false.
+             exit
+          end if
+          if(max(abs(psi_im(left)-action_parent),abs(psi_im(right)-action_parent))>acos(-1.0d0)*hbar_code)then
+             valid=.false.
+             exit
+          end if
+          remote=remote+merge(1,0,cpu_map(left)/=myid)+merge(1,0,cpu_map(right)/=myid)
+          slope_rho(axis)=0.0d0
+          if(fdm_hjm_seed_prolongation==2)slope_rho(axis)=0.125d0*(psi_re(right)-psi_re(left))
+          slope_action(axis)=0.125d0*(psi_im(right)-psi_im(left))
+       end do
+       if(.not.valid)then
+          invalid=invalid+1
+          cycle
+       end if
+       do child=1,twotondim
+          cell=ICELL_OF(ig,child)
+          old_rho=psi_re(cell)**2+psi_im(cell)**2
+          if(son(cell)/=0.or.abs(old_rho-rho_parent)>5.0d-14*rho_parent &
+               .or.abs(cmplx(psi_re(cell),psi_im(cell),dp)/sqrt(rho_parent) &
+               -cmplx(cos(action_parent/hbar_code),sin(action_parent/hbar_code),dp))>5.0d-14)valid=.false.
+          rho_new=rho_parent
+          action_new=action_parent
+          do axis=1,ndim
+             direction=2.0d0*dble(ibits(child-1,axis-1,1))-1.0d0
+             rho_new=rho_new+direction*slope_rho(axis)
+             action_new=action_new+direction*slope_action(axis)
+          end do
+          if(.not.all(ieee_is_finite([rho_new,action_new])).or.rho_new<=0.0d0)valid=.false.
+          child_rho(child)=rho_new
+          child_action(child)=action_new
+       end do
+       if(.not.valid)then
+          invalid=invalid+1
+          cycle
+       end if
+       octs=octs+1
+       average_relative_wave=cmplx(0.0d0,0.0d0,dp)
+       actual_rho=0.0d0
+       do child=1,twotondim
+          cell=ICELL_OF(ig,child)
+          angle=child_action(child)/hbar_code
+          psi_re(cell)=sqrt(child_rho(child))*cos(angle)
+          psi_im(cell)=sqrt(child_rho(child))*sin(angle)
+          actual_rho=actual_rho+psi_re(cell)**2+psi_im(cell)**2
+          angle=(child_action(child)-action_parent)/hbar_code
+          average_relative_wave=average_relative_wave+sqrt(child_rho(child))*cmplx(cos(angle),sin(angle),dp)
+       end do
+       mass_loc=mass_loc+(actual_rho-twotondim*rho_parent)*dv
+       error(1)=max(error(1),abs(actual_rho/twotondim-rho_parent))
+       error(2)=max(error(2),maxval(abs(child_action-action_parent))/hbar_code)
+       error(3)=max(error(3),abs(atan2(aimag(average_relative_wave),real(average_relative_wave,dp))))
+    end do
+    call MPI_ALLREDUCE(invalid,global_invalid,1,MPI_INTEGER,MPI_SUM,MPI_COMM_WORLD,info)
+    call MPI_ALLREDUCE(octs,global_octs,1,MPI_INTEGER,MPI_SUM,MPI_COMM_WORLD,info)
+    call MPI_ALLREDUCE(remote,global_remote,1,MPI_INTEGER,MPI_SUM,MPI_COMM_WORLD,info)
+    call MPI_ALLREDUCE(error,global_error,3,MPI_DOUBLE_PRECISION,MPI_MAX,MPI_COMM_WORLD,info)
+    if(global_invalid/=0.or.global_octs==0.or.global_error(1)>5.0d-14)then
+       if(myid==1)write(*,*)'ERROR: distributed HJM fine seed reconstruction failed',global_invalid,global_octs,global_error
+       call clean_stop
+    end if
+    if(myid==1)write(*,'(A,1X,3(I0,1X),3(ES25.16E3,1X))') 'RAR_FDM_HJM_SEED_PROLONGATION_V1', &
+         fdm_hjm_seed_prolongation,global_octs,global_remote,global_error
+  end subroutine prolong_hjm_seed
+
   integer function slab_owner(i3,s0,l0,np)
     integer,intent(in)::i3,np
     integer,intent(in)::s0(np),l0(np)
