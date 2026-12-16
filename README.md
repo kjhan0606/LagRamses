@@ -414,9 +414,11 @@ across the cell. The hydrogen case-B rate and kinetic cooling use the
 low-temperature shapes of [Seaton (1959), equations 36 and 52](https://doi.org/10.1093/mnras/119.2.81),
 with the ground-state contribution removed and both coefficients matched
 to the Hui--Gnedin values at 1 K. Compton exchange uses the actual gas
-temperature. Mode 4 has a distinct checkpoint identity and requires an
-explicitly compatible checkpoint. The default and modes 1 and 2 retain
-their original temperature coverage.
+temperature. Mode 4 writes a distinct checkpoint identity. Selecting it
+can resume a mode-1 checkpoint when the tables, field layout, constants,
+and dark-fast setting match exactly. The reader logs this forward
+transition. A mode-4 checkpoint cannot be used to resume with mode 1.
+The default and modes 1 and 2 retain their original temperature coverage.
 
 Set `SNRT_CHIMES_DARK_FAST=1` to try a CVODE relative tolerance of
 `1e-8` for source-free CPU chemistry in the primordial modes.
