@@ -930,20 +930,28 @@
       "reader_route": "distributed Hilbert reader at unchanged MPI rank count"
     },
     "mpi2_to_mpi1_continuation": {
-      "job": 1762251,
+      "job": 1762307,
+      "previous_attempt_job": 1762251,
       "coarse_step_begin": 5,
-      "last_completed_coarse_step": 6,
-      "material_ledger_intervals": 3,
-      "scope": "The enclosing job timed out after the tested coarse step. This evidence covers restoration and one evolved changed-rank coarse step.",
+      "last_completed_coarse_step": 8,
+      "material_ledger_intervals": 9,
+      "clock_records_equal_at_printed_precision": true,
+      "scope": "Compact inputs restored under a different MPI rank count and evolved three source-active coarse steps. A timed-out prefix from job 1762251 matched the corresponding one-rank ledger lines exactly.",
       "maximum_relative_difference_vs_mpi2": {
         "source": 0.0,
-        "absorption": 5.416736477458011e-13,
-        "gas_heat": 9.736068306955609e-12,
-        "dust_heat": 1.4276257515298858e-14
+        "absorption": 3.062545556139013e-11,
+        "gas_heat": 1.3355694404044918e-10,
+        "dust_heat": 8.245971764640105e-12,
+        "photon_state": 5.961745341970474e-14
       },
+      "maximum_relative_photon_ledger_residual_mpi1": 3.917772112358133e-14,
       "run_log": {
-        "path": "/gpfs/kjhan/LRD_JWST/.m5-compact-hdf5.Wbqi6J1O/variable_restart/run.log",
-        "sha256": "c2807d54384892398780c4fb298c315ba952671ad99d5e16215cf6c604e0a108"
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-compact-hdf5.Wbqi6J1O/recovery.jFtpxHu9/variable_restart/run.log",
+        "sha256": "8febd14ffd195fdbcc401c987908f5a0c88b9107e97500e47581a896098b09a6"
+      },
+      "full_round_trip_report": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-compact-hdf5.Wbqi6J1O/recovery.jFtpxHu9/result.json",
+        "sha256": "909f05600eca934b813f9bddc9c9fcd83dc1d7c9776b9d83214033b08da982c2"
       }
     },
     "fixed_mpi1_checkpoint_and_continuation": {
