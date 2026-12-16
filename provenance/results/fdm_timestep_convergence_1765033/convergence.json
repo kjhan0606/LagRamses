@@ -1,0 +1,219 @@
+{
+  "endpoint": 0.012277424405233894,
+  "clocks": {
+    "synchronous": {
+      "base": {
+        "steps": 2,
+        "max_supercomoving_step": 1.7779935157463198,
+        "gas_and_wave_fractional_mass_change": [
+          -1.7914962538714143e-16,
+          2.627527822367583e-16
+        ]
+      },
+      "0.025": {
+        "steps": 9,
+        "max_supercomoving_step": 0.44449837893657995,
+        "gas_and_wave_fractional_mass_change": [
+          -1.7914962538714143e-16,
+          3.9412917335513746e-16
+        ]
+      },
+      "0.0125": {
+        "steps": 17,
+        "max_supercomoving_step": 0.22224918946828998,
+        "gas_and_wave_fractional_mass_change": [
+          -1.7914962538714143e-16,
+          -2.627527822367583e-16
+        ]
+      },
+      "0.00625": {
+        "steps": 33,
+        "max_supercomoving_step": 0.11112459473414499,
+        "gas_and_wave_fractional_mass_change": [
+          -1.7914962538714143e-16,
+          5.255055644735166e-16
+        ]
+      },
+      "0.003125": {
+        "steps": 66,
+        "max_supercomoving_step": 0.055562297367072494,
+        "gas_and_wave_fractional_mass_change": [
+          -1.7914962538714143e-16,
+          2.627527822367583e-16
+        ]
+      }
+    },
+    "count": {
+      "base": {
+        "steps": 2,
+        "max_supercomoving_step": 1.7779935157463198,
+        "gas_and_wave_fractional_mass_change": [
+          0.0,
+          -1.3137639111837916e-16
+        ]
+      },
+      "0.025": {
+        "steps": 9,
+        "max_supercomoving_step": 0.44449837893657995,
+        "gas_and_wave_fractional_mass_change": [
+          0.0,
+          -3.9412917335513746e-16
+        ]
+      },
+      "0.0125": {
+        "steps": 17,
+        "max_supercomoving_step": 0.22224918946828998,
+        "gas_and_wave_fractional_mass_change": [
+          1.7914962538714148e-16,
+          -2.627527822367583e-16
+        ]
+      },
+      "0.00625": {
+        "steps": 33,
+        "max_supercomoving_step": 0.11112459473414499,
+        "gas_and_wave_fractional_mass_change": [
+          1.7914962538714148e-16,
+          6.568819555918958e-16
+        ]
+      },
+      "0.003125": {
+        "steps": 66,
+        "max_supercomoving_step": 0.055562297367072494,
+        "gas_and_wave_fractional_mass_change": [
+          0.0,
+          -5.255055644735166e-16
+        ]
+      }
+    }
+  },
+  "temporal": {
+    "synchronous": {
+      "base_vs_0.025": {
+        "gas_contrast_error": 0.0008740554906733507,
+        "wave_contrast_error": 0.0013736481021323847,
+        "wave_phase_aligned_error": 5.82208887307154e-05,
+        "gas_force_error": 0.0001232479688315383,
+        "wave_force_error": 0.0012866081157070204,
+        "total_force_error": 0.0014096952732661188
+      },
+      "0.025_vs_0.0125": {
+        "gas_contrast_error": 4.098818656098233e-05,
+        "wave_contrast_error": 0.0002763284439566716,
+        "wave_phase_aligned_error": 9.633652788068054e-06,
+        "gas_force_error": 5.92586066086517e-06,
+        "wave_force_error": 0.00025869460342385365,
+        "total_force_error": 0.0002646074815257586
+      },
+      "0.0125_vs_0.00625": {
+        "gas_contrast_error": 1.0117342684744769e-05,
+        "wave_contrast_error": 0.00014336482860178524,
+        "wave_phase_aligned_error": 4.811103191809813e-06,
+        "gas_force_error": 1.5118905947871529e-06,
+        "wave_force_error": 0.00013419944358200389,
+        "total_force_error": 0.00013570589513412884
+      },
+      "0.00625_vs_0.003125": {
+        "gas_contrast_error": 2.5679057385106684e-06,
+        "wave_contrast_error": 7.300766298209648e-05,
+        "wave_phase_aligned_error": 2.4565658093580593e-06,
+        "gas_force_error": 4.0652670716810194e-07,
+        "wave_force_error": 6.833483736281568e-05,
+        "total_force_error": 6.873848377417951e-05
+      }
+    },
+    "count": {
+      "base_vs_0.025": {
+        "gas_contrast_error": 0.0008740409114914142,
+        "wave_contrast_error": 0.001373634855319992,
+        "wave_phase_aligned_error": 5.823360384272822e-05,
+        "gas_force_error": 0.00012323490686274948,
+        "wave_force_error": 0.0012864660347024002,
+        "total_force_error": 0.0014095402031027464
+      },
+      "0.025_vs_0.0125": {
+        "gas_contrast_error": 4.0987573567129866e-05,
+        "wave_contrast_error": 0.00027632523143553616,
+        "wave_phase_aligned_error": 9.635766498363102e-06,
+        "gas_force_error": 5.925238322415582e-06,
+        "wave_force_error": 0.0002586661463044017,
+        "total_force_error": 0.00026457840838193755
+      },
+      "0.0125_vs_0.00625": {
+        "gas_contrast_error": 1.011721340741003e-05,
+        "wave_contrast_error": 0.00014336371452471604,
+        "wave_phase_aligned_error": 4.812160002875083e-06,
+        "gas_force_error": 1.5117359303985664e-06,
+        "wave_force_error": 0.0001341850091485114,
+        "total_force_error": 0.00013569130853662364
+      },
+      "0.00625_vs_0.003125": {
+        "gas_contrast_error": 2.5678753019568432e-06,
+        "wave_contrast_error": 7.300638065418601e-05,
+        "wave_phase_aligned_error": 2.4571055097678452e-06,
+        "gas_force_error": 4.06484798393752e-07,
+        "wave_force_error": 6.832638438645589e-05,
+        "total_force_error": 6.872999023312178e-05
+      }
+    }
+  },
+  "coordinate_count_minus_synchronous": {
+    "base": {
+      "gas_contrast_error": 0.0001338648573544758,
+      "wave_contrast_error": 0.00010264220031802107,
+      "wave_phase_aligned_error": 2.848636926937838e-07,
+      "gas_force_error": 5.011615966968993e-05,
+      "wave_force_error": 0.0002730972378861223,
+      "total_force_error": 0.0003232133973622975
+    },
+    "0.025": {
+      "gas_contrast_error": 0.00013381644688067215,
+      "wave_contrast_error": 0.00010259809037321357,
+      "wave_phase_aligned_error": 2.976013910636091e-07,
+      "gas_force_error": 5.007052123247358e-05,
+      "wave_force_error": 0.00027296988579754276,
+      "total_force_error": 0.0003230404068308747
+    },
+    "0.0125": {
+      "gas_contrast_error": 0.00013381429692224407,
+      "wave_contrast_error": 0.00010258925993934035,
+      "wave_phase_aligned_error": 2.9971886030048804e-07,
+      "gas_force_error": 5.0058481122870365e-05,
+      "wave_force_error": 0.0002729496399417527,
+      "total_force_error": 0.0003230081208648816
+    },
+    "0.00625": {
+      "gas_contrast_error": 0.00013381381559879194,
+      "wave_contrast_error": 0.00010258481315089125,
+      "wave_phase_aligned_error": 3.00777550757058e-07,
+      "gas_force_error": 5.005200110417185e-05,
+      "wave_force_error": 0.00027293984680168176,
+      "total_force_error": 0.000322991847706433
+    },
+    "0.003125": {
+      "gas_contrast_error": 0.00013381371320105332,
+      "wave_contrast_error": 0.00010258209885902977,
+      "wave_phase_aligned_error": 3.013182121112874e-07,
+      "gas_force_error": 5.004864469974608e-05,
+      "wave_force_error": 0.00027293384648700175,
+      "total_force_error": 0.0003229824909931332
+    }
+  },
+  "paired_force_vector_change": {
+    "base_vs_0.025": {
+      "relative_to_synchronous_force": 2.8233274268654663e-07,
+      "relative_to_fine_density_convention_difference": 0.000873985844236383
+    },
+    "0.025_vs_0.0125": {
+      "relative_to_synchronous_force": 5.315910289993513e-08,
+      "relative_to_fine_density_convention_difference": 0.0001645751281967683
+    },
+    "0.0125_vs_0.00625": {
+      "relative_to_synchronous_force": 2.7591324503329347e-08,
+      "relative_to_fine_density_convention_difference": 8.542421333310887e-05
+    },
+    "0.00625_vs_0.003125": {
+      "relative_to_synchronous_force": 1.303516567826912e-08,
+      "relative_to_fine_density_convention_difference": 4.0358737831848145e-05
+    }
+  }
+}

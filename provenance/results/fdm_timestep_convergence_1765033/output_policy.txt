@@ -1,0 +1,7 @@
+Initial z=99, final a=0.012277424405233901; four cases and two snapshots per case.
+No periodic outputs or backups. Approximately 59 MiB total, hard cap 32 MiB each.
+New timestep caps: 0.00625 0.003125; available bytes=189579252465664.
+effective_namelist=/gpfs/kjhan/RAR_QUMOND/runs/fdm_timestep_convergence_1765033/synchronous_0.00625/effective.nml
+effective_namelist=/gpfs/kjhan/RAR_QUMOND/runs/fdm_timestep_convergence_1765033/synchronous_0.003125/effective.nml
+effective_namelist=/gpfs/kjhan/RAR_QUMOND/runs/fdm_timestep_convergence_1765033/count_0.00625/effective.nml
+effective_namelist=/gpfs/kjhan/RAR_QUMOND/runs/fdm_timestep_convergence_1765033/count_0.003125/effective.nml
