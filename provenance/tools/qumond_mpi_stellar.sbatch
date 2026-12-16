@@ -198,7 +198,7 @@ for n in 1 4; do
         awk '/^MPI rank / {print $3, $5}' rank_*.log | sort -n > placement.txt
         test "$(wc -l < placement.txt)" -eq "$n"
         test "$(awk '{print $2}' placement.txt | sort -u | wc -l)" -eq "$nodes"
-        test -z "$(find . -maxdepth 1 -type d \\( -name 'output_*' -o -name 'backup_*' \\) -print -quit)"
+        test -z "$(find . -maxdepth 1 -type d \( -name 'output_*' -o -name 'backup_*' \) -print -quit)"
     )
 done
 test "$(du -sb "$out" | cut -f1)" -lt "$budget"
