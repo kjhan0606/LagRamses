@@ -352,12 +352,30 @@ if [[ "$CAPTURE_FINAL_DUMP" == 1 && "$NSTEP_MAX" -le 4 ]]; then
   echo 'Final-dump capture is reserved for an extended effective_population run' >&2
   exit 2
 fi
+# Both profiles read stellar yields even when stellar radiation is disabled.
+: "${REQUESTED_STELLAR_PACKAGE:?set M5_STELLAR_PACKAGE to the generated publisher-source package}"
+STELLAR_PACKAGE=$(realpath -- "$REQUESTED_STELLAR_PACKAGE")
+STELLAR_INPUT=$STELLAR_PACKAGE/input-v5
+STELLAR_HISTORY=$STELLAR_INPUT/history.nml
+STELLAR_YIELDS=$STELLAR_INPUT/yields.dat
+python3 -B - "$STELLAR_INPUT" <<'PYINPUT'
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+inputs = Path(sys.argv[1])
+manifest = json.loads((inputs / "manifest.json").read_text())
+kl16 = manifest.get("agb_sources", {}).get("kl16", {})
+if kl16.get("sha256") != "df5ba2f6504bad6bebe6a25a8931d915cc9d1352749b5340ab56e050b8686387":
+    raise SystemExit("Select a package generated from publisher KL16 Table 7, excluding the historical mirror.")
+expected = manifest.get("output_sha256", {})
+for name in ("history.nml", "yields.dat"):
+    if hashlib.sha256((inputs / name).read_bytes()).hexdigest() != expected.get(name):
+        raise SystemExit(f"Stellar source package digest mismatch: {name}")
+PYINPUT
 case "$PROFILE" in
   agn_reference)
-    STELLAR_PACKAGE=''
-    STELLAR_INPUT=$ASSETS/.mixed-lowmass.Rbb2fZ/input-v5
-    STELLAR_HISTORY=$STELLAR_INPUT/history.nml
-    STELLAR_YIELDS=$STELLAR_INPUT/yields.dat
     STELLAR_NODES=''
     STELLAR_BASE_SOURCE=''
     STELLAR_BINDING=''
@@ -394,11 +412,6 @@ case "$PROFILE" in
       SOURCE_IC=$ROOT/simulation/snrt/config/snrt_agn_accretion_smoke.ic_sink
       expected_source_ic_sha=971d2f0f2b0c4731fd2b9801ebc5c363dd9cd51268660eb3cf801e7a34d88a54
     fi
-    : "${REQUESTED_STELLAR_PACKAGE:?set M5_STELLAR_PACKAGE to the generated source-package directory}"
-    STELLAR_PACKAGE=$(realpath "$REQUESTED_STELLAR_PACKAGE")
-    STELLAR_INPUT=$STELLAR_PACKAGE/input-v5
-    STELLAR_HISTORY=$STELLAR_INPUT/history.nml
-    STELLAR_YIELDS=$STELLAR_INPUT/yields.dat
     STELLAR_NODES=$STELLAR_INPUT/nodes.dat
     STELLAR_BASE_SOURCE=$STELLAR_INPUT/source.nml
     STELLAR_BINDING=$STELLAR_PACKAGE/effective-ssp-binding.json
@@ -1129,7 +1142,7 @@ if [[ "$PROFILE" == effective_population ]]; then
     "$STELLAR_YIELDS" "$STELLAR_NODES" "$STELLAR_BASE_SOURCE" "$STELLAR_BINDING" \
     >> "$WORK/inputs.sha256"
 elif [[ "$PROFILE" == agn_reference ]]; then
-  sha256sum "$STELLAR_HISTORY" "$STELLAR_YIELDS" >> "$WORK/inputs.sha256"
+  sha256sum "$STELLAR_INPUT/manifest.json" "$STELLAR_HISTORY" "$STELLAR_YIELDS" >> "$WORK/inputs.sha256"
 fi
 
 runtime_libs="$CHIMES_INSTALL:$SUN/lib64:$SUN/lib:$HDF5_ROOT/lib"

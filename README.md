@@ -621,10 +621,13 @@ for the mixed-AMR and fixed-layout restart comparisons.
 Bounded M5 coupled checks use
 `simulation/snrt/runs/m5_source_active_dust_chimes_reference.sbatch` with
 `M5_CHIMES_BINARY` naming the verified CHIMES-enabled executable.
-`M5_SOURCE_PROFILE=effective_population` selects the already evaluated
-Kroupa/effective-SSP mixed-v5 source and empirical Ia contract, not the global
-default IMF. Its declared truncated source/dust contracts remain reference
-controls; this is not an unrestricted scientific production approval.
+`M5_SOURCE_PROFILE=effective_population` uses the Kroupa/effective-SSP
+mixed-v5 source and empirical Ia contract for this reference test.
+Pass `M5_STELLAR_PACKAGE` with a package generated from publisher KL16 Table 7.
+The AGN diagnostic profile requires a package built with Chabrier; the
+effective-population and cosmological preflight profiles require Kroupa.
+The runners check the package history and yield digests before startup.
+These truncated source and dust contracts are internal reference controls.
 The normal check writes no raw dump. Optional `M5_VERIFY_RESTART=1` performs
 the same MPI2/static-layout continuous-versus-restarted comparison using
 three small checkpoints, retained until evaluation. Submit on Slurm with

@@ -36,6 +36,10 @@ readonly BINARY=$BUILD/bin/ramses_m5_chimes3d
 readonly CHIMES_STAGE=$BUILD/chimes-library-stage
 readonly CHIMES_INSTALL=$BUILD/chimes-install
 
+: "${M5_STELLAR_PACKAGE:?set M5_STELLAR_PACKAGE to the generated Kroupa publisher-source package}"
+STELLAR_INPUT=$(realpath -- "$M5_STELLAR_PACKAGE/input-v5")
+readonly STELLAR_INPUT
+
 test ! -e "$WORK"
 test ! -e "$BUILD"
 mkdir "$WORK" "$BUILD" "$BUILD/bin"
@@ -53,19 +57,40 @@ printf 'GPU=%s\nJOB_ID=%s\nSOURCE_HEAD=%s\n' \
   "$gpu_name" "$SLURM_JOB_ID" "$(git -C "$ROOT" rev-parse HEAD)" | tee "$WORK/launch.txt"
 
 test -d "$ASSETS/.galaxy-preenriched.IJ8aeX/ics/level_007"
-test -f "$ASSETS/.effective-population.gQodLz/inputs/history.nml"
-test -f "$ASSETS/.mixed-lowmass.Rbb2fZ/input-v5/yields.dat"
 test -f "$TABLE" -a -f "$GROUP_DIR/manifest.json"
 test -f "$SUN/include/cvode/cvode.h" -a -f "$HDF5_ROOT/include/hdf5.h"
 for i in {1..9}; do test -f "$GROUP_DIR/group_$(printf '%02d' "$i").hdf5"; done
-cp -- "$CONFIG" "$WORK/effective.nml"
+python3 -B - "$STELLAR_INPUT" "$CONFIG" "$WORK/effective.nml" <<'PYINPUT'
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+
+inputs, template, output = map(Path, sys.argv[1:])
+manifest = json.loads((inputs / "manifest.json").read_text())
+kl16 = manifest.get("agb_sources", {}).get("kl16", {})
+if kl16.get("sha256") != "df5ba2f6504bad6bebe6a25a8931d915cc9d1352749b5340ab56e050b8686387":
+    raise SystemExit("Select a package generated from publisher KL16 Table 7, excluding the historical mirror.")
+if manifest.get("imf_id") != 1 or manifest.get("imf_denominator") != [0.08, 600]:
+    raise SystemExit("Cosmological reference requires the Kroupa IMF (0.08–600 solar masses).")
+expected = manifest.get("output_sha256", {})
+for name in ("history.nml", "yields.dat"):
+    if hashlib.sha256((inputs / name).read_bytes()).hexdigest() != expected.get(name):
+        raise SystemExit(f"Stellar source package digest mismatch: {name}")
+history_path = str(inputs / "history.nml").replace("'", "''")
+nml, count = re.subn(r"(?m)^(\s*high_mass_history_path=).*?$",
+                     lambda match: f"{match[1]}'{history_path}'", template.read_text())
+if count != 1:
+    raise SystemExit("Expected exactly one stellar history input in the template.")
+output.write_text(nml)
+PYINPUT
 cp -- "$ROOT/simulation/snrt/config/snrt_group_contract_reference_control_v1.nml" "$WORK/"
 cp -- "$ROOT/simulation/snrt/config/snrt_secondary_table_contract_v1.nml" "$WORK/"
 cp -- "$ROOT/simulation/snrt/config/dust_dl01_bulk_030_scattering_exchange_reference_v4.nml" "$WORK/"
 sha256sum "$CONFIG" "$WORK/effective.nml" "$WORK"/*.nml \
   "$TABLE" "$GROUP_DIR/manifest.json" "$GROUP_DIR"/group_*.hdf5 \
-  "$ASSETS/.effective-population.gQodLz/inputs/history.nml" \
-  "$ASSETS/.mixed-lowmass.Rbb2fZ/input-v5/yields.dat" > "$WORK/inputs.sha256"
+  "$STELLAR_INPUT/manifest.json" "$STELLAR_INPUT/history.nml" "$STELLAR_INPUT/yields.dat" > "$WORK/inputs.sha256"
 
 for source_dir in patch hydro aton pm poisson amr utils simulation tests mhd; do
   ln -s "$ROOT/$source_dir" "$BUILD/$source_dir"
@@ -109,7 +134,7 @@ export SNRT_CHIMES_BAND_TABLE="$ASSETS/.chimes-spectral.TrQxAG/bank-final/atomic
 export SNRT_CHIMES_MOLECULAR_TABLE="$ASSETS/.chimes-molecular.U6ZQCr/bank/molecular_nodes.h5"
 export SNRT_CHIMES_COMPUTE_BACKEND=cpu
 export SNRT_PERF_DIAGNOSTIC=1
-export PHASE0_YIELD_TABLE="$ASSETS/.mixed-lowmass.Rbb2fZ/input-v5/yields.dat"
+export PHASE0_YIELD_TABLE="$STELLAR_INPUT/yields.dat"
 export PHASE0_SNIA_RUNTIME_CONTRACT="$ROOT/simulation/snrt/config/fp2_snia_effective_population_runtime_v1.nml"
 unset SNRT_RT_ENABLE SNRT_RT_LEVEL SNRT_AGN_MODEL SNRT_STELLAR_SED \
   SNRT_DRIVER_TEST_SEED_SOURCE SNRT_RT_TX_TEST_FAIL_STAGE SNRT_RT_TX_TEST_FAIL_LEAF \
