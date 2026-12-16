@@ -1,0 +1,1 @@
+adaptive checkpoint verification with four CPU ranks. /gpfs/kjhan/RAR_QUMOND/runs/rar_hilbert_restore_1763618/{continuous,resume}/effective.nml. noutput=1 aout=1.1 tout=1e100 fbackup=1e9. Continuous snapshots at steps 4 and 8. Resume writes only at step 8. Three dumps, <=64 MiB each, up to 256 MiB total with logs and build. Available bytes 190243999318016.

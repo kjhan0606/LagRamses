@@ -1,0 +1,36 @@
+continuous
+ RAR_QUMOND_MPI_REGRID_V1           0  -50.4151866920764
+                  1016                  1009
+--
+ RAR_QUMOND_MPI_REGRID_V1           1  -50.3651866920764
+                  1009                   960
+--
+ RAR_QUMOND_MPI_REGRID_V1           6  -50.1151866920764
+                   960                   967
+--
+ RAR_QUMOND_MPI_REGRID_V1           7  -50.0651866920765
+                   967                   974
+--
+ RAR_QUMOND_MPI_REGRID_V1           8  -50.0151866920765
+                   974                   981
+--
+ Run completed
+ Total elapsed time:   30.1973697980866
+resume
+ AGN checkpoint ledger restored: sinks=1
+ HDF5 particle restore done.
+--
+ RAR_QUMOND_RESTART_CLOCK_V1           4  -50.2651866920764
+  -1.48571914446907
+--
+ RAR_QUMOND_MPI_REGRID_V1           6  -50.1151866920764
+                   960                   967
+--
+ RAR_QUMOND_MPI_REGRID_V1           7  -50.0651866920765
+                   967                   974
+--
+ RAR_QUMOND_MPI_REGRID_V1           8  -50.0151866920765
+                   974                   981
+--
+ Run completed
+ Total elapsed time:   27.4983934033662
