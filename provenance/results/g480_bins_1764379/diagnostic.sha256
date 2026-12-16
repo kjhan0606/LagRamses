@@ -1,0 +1,4 @@
+aa932eceacf89ab230370be3aafb680e819ebec02724cf923b9cc619d145949e  source/patch/cuRamses/godunov_fine.kjhan.f90
+0a39b8f2ae1b416492802e5e2b43e641e3fbbd8cf0c91a39224067dc0641b673  receipt.inc
+ad9fbbea94c3f1e18d4e0901a8d87cec4794d6be3049b5e6e6d1d0a80683b288  source/patch/cuRamses/diag_eint.f90
+56108b5317707c2e0c793a4f71380e4d606d8961298578cf5f950f90afcb8e29  region.inc
