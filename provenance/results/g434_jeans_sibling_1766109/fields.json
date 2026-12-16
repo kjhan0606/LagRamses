@@ -1,0 +1,559 @@
+{
+  "scale_factor": 0.01046884562391525,
+  "reference_step": 24,
+  "candidate_step": 24,
+  "regions": {
+    "unmarked": {
+      "leaves": 17103910,
+      "fields": {
+        "density_contrast": {
+          "relative_rms_error": 0.04914059681555486,
+          "rms_ratio": 0.9520509586844869
+        },
+        "velocity": {
+          "relative_rms_error": 0.6936842252656165,
+          "rms_ratio": 0.30693579971545015
+        },
+        "specific_internal_energy": {
+          "relative_rms_error": 5.69261902458306e-06,
+          "rms_ratio": 0.9999999809662932
+        },
+        "force": {
+          "relative_rms_error": 0.9720197544340287,
+          "rms_ratio": 0.02806320899469258
+        }
+      }
+    },
+    "initial_zoom_mask": {
+      "leaves": 54902550,
+      "fields": {
+        "density_contrast": {
+          "relative_rms_error": 0.0774142362629712,
+          "rms_ratio": 0.9251781921375285
+        },
+        "velocity": {
+          "relative_rms_error": 0.7975156278290574,
+          "rms_ratio": 0.20408354261740758
+        },
+        "specific_internal_energy": {
+          "relative_rms_error": 2.1890380996612347e-05,
+          "rms_ratio": 1.000021013692443
+        },
+        "force": {
+          "relative_rms_error": 0.9839101283950984,
+          "rms_ratio": 0.01625757116743601
+        }
+      }
+    }
+  },
+  "directional_jeans": {
+    "a0_code": 2.518177048020339e-05,
+    "unit_source": "/gpfs/kjhan/RAR_QUMOND/runs/qumond_g434_sources_1764616/output_00003/info_00003.txt",
+    "by_region_level": {
+      "unmarked": {
+        "8": {
+          "all": {
+            "leaves": 16751328,
+            "gas_mass": 0.9984576390870219
+          },
+          "zero_newtonian_field": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "gas_newtonian_below_four": {
+            "leaves": 16751328,
+            "gas_mass": 0.9984576390870219
+          },
+          "qumond_parallel_below_four": {
+            "leaves": 16751328,
+            "gas_mass": 0.9984576390870219
+          },
+          "qumond_transverse_below_four": {
+            "leaves": 16751328,
+            "gas_mass": 0.9984576390870219
+          },
+          "qumond_parallel_below_two": {
+            "leaves": 16751328,
+            "gas_mass": 0.9984576390870219
+          },
+          "qumond_transverse_below_two": {
+            "leaves": 16751328,
+            "gas_mass": 0.9984576390870219
+          },
+          "qumond_parallel_below_one": {
+            "leaves": 16751328,
+            "gas_mass": 0.9984576390870219
+          },
+          "qumond_transverse_below_one": {
+            "leaves": 16751328,
+            "gas_mass": 0.9984576390870219
+          },
+          "three_same_level_siblings": {
+            "leaves": 16748863,
+            "gas_mass": 0.9983107736180347
+          },
+          "sibling_force_change_above_tenth": {
+            "leaves": 62073,
+            "gas_mass": 0.0037000073841481056
+          },
+          "sibling_force_change_above_local_force": {
+            "leaves": 54,
+            "gas_mass": 3.2188867789201216e-06
+          }
+        },
+        "9": {
+          "all": {
+            "leaves": 62047,
+            "gas_mass": 0.00046209082940995474
+          },
+          "zero_newtonian_field": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "gas_newtonian_below_four": {
+            "leaves": 62047,
+            "gas_mass": 0.00046209082940995474
+          },
+          "qumond_parallel_below_four": {
+            "leaves": 62047,
+            "gas_mass": 0.00046209082940995474
+          },
+          "qumond_transverse_below_four": {
+            "leaves": 62047,
+            "gas_mass": 0.00046209082940995474
+          },
+          "qumond_parallel_below_two": {
+            "leaves": 62047,
+            "gas_mass": 0.00046209082940995474
+          },
+          "qumond_transverse_below_two": {
+            "leaves": 62047,
+            "gas_mass": 0.00046209082940995474
+          },
+          "qumond_parallel_below_one": {
+            "leaves": 62047,
+            "gas_mass": 0.00046209082940995474
+          },
+          "qumond_transverse_below_one": {
+            "leaves": 62047,
+            "gas_mass": 0.00046209082940995474
+          },
+          "three_same_level_siblings": {
+            "leaves": 54160,
+            "gas_mass": 0.0004033524131980304
+          },
+          "sibling_force_change_above_tenth": {
+            "leaves": 1929,
+            "gas_mass": 1.4365388224606736e-05
+          },
+          "sibling_force_change_above_local_force": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          }
+        },
+        "10": {
+          "all": {
+            "leaves": 179103,
+            "gas_mass": 0.00016673139796265414
+          },
+          "zero_newtonian_field": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "gas_newtonian_below_four": {
+            "leaves": 179103,
+            "gas_mass": 0.00016673139796265414
+          },
+          "qumond_parallel_below_four": {
+            "leaves": 179103,
+            "gas_mass": 0.00016673139796265414
+          },
+          "qumond_transverse_below_four": {
+            "leaves": 179103,
+            "gas_mass": 0.00016673139796265414
+          },
+          "qumond_parallel_below_two": {
+            "leaves": 179103,
+            "gas_mass": 0.00016673139796265414
+          },
+          "qumond_transverse_below_two": {
+            "leaves": 179103,
+            "gas_mass": 0.00016673139796265414
+          },
+          "qumond_parallel_below_one": {
+            "leaves": 179103,
+            "gas_mass": 0.00016673139796265414
+          },
+          "qumond_transverse_below_one": {
+            "leaves": 179103,
+            "gas_mass": 0.00016673139796265414
+          },
+          "three_same_level_siblings": {
+            "leaves": 167273,
+            "gas_mass": 0.00015571843660696028
+          },
+          "sibling_force_change_above_tenth": {
+            "leaves": 1820,
+            "gas_mass": 1.694160088030645e-06
+          },
+          "sibling_force_change_above_local_force": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          }
+        },
+        "11": {
+          "all": {
+            "leaves": 111432,
+            "gas_mass": 1.2966777552618413e-05
+          },
+          "zero_newtonian_field": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "gas_newtonian_below_four": {
+            "leaves": 111432,
+            "gas_mass": 1.2966777552618413e-05
+          },
+          "qumond_parallel_below_four": {
+            "leaves": 111432,
+            "gas_mass": 1.2966777552618413e-05
+          },
+          "qumond_transverse_below_four": {
+            "leaves": 111432,
+            "gas_mass": 1.2966777552618413e-05
+          },
+          "qumond_parallel_below_two": {
+            "leaves": 111432,
+            "gas_mass": 1.2966777552618413e-05
+          },
+          "qumond_transverse_below_two": {
+            "leaves": 111432,
+            "gas_mass": 1.2966777552618413e-05
+          },
+          "qumond_parallel_below_one": {
+            "leaves": 111432,
+            "gas_mass": 1.2966777552618413e-05
+          },
+          "qumond_transverse_below_one": {
+            "leaves": 111432,
+            "gas_mass": 1.2966777552618413e-05
+          },
+          "three_same_level_siblings": {
+            "leaves": 111432,
+            "gas_mass": 1.2966777552618413e-05
+          },
+          "sibling_force_change_above_tenth": {
+            "leaves": 538,
+            "gas_mass": 6.259726058674885e-08
+          },
+          "sibling_force_change_above_local_force": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          }
+        },
+        "12": {
+          "all": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "zero_newtonian_field": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "gas_newtonian_below_four": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "qumond_parallel_below_four": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "qumond_transverse_below_four": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "qumond_parallel_below_two": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "qumond_transverse_below_two": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "qumond_parallel_below_one": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "qumond_transverse_below_one": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "three_same_level_siblings": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "sibling_force_change_above_tenth": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "sibling_force_change_above_local_force": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          }
+        }
+      },
+      "initial_zoom_mask": {
+        "8": {
+          "all": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "zero_newtonian_field": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "gas_newtonian_below_four": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "qumond_parallel_below_four": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "qumond_transverse_below_four": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "qumond_parallel_below_two": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "qumond_transverse_below_two": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "qumond_parallel_below_one": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "qumond_transverse_below_one": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "three_same_level_siblings": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "sibling_force_change_above_tenth": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "sibling_force_change_above_local_force": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          }
+        },
+        "9": {
+          "all": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "zero_newtonian_field": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "gas_newtonian_below_four": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "qumond_parallel_below_four": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "qumond_transverse_below_four": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "qumond_parallel_below_two": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "qumond_transverse_below_two": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "qumond_parallel_below_one": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "qumond_transverse_below_one": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "three_same_level_siblings": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "sibling_force_change_above_tenth": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "sibling_force_change_above_local_force": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          }
+        },
+        "10": {
+          "all": {
+            "leaves": 35709,
+            "gas_mass": 3.3242647612763795e-05
+          },
+          "zero_newtonian_field": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "gas_newtonian_below_four": {
+            "leaves": 35709,
+            "gas_mass": 3.3242647612763795e-05
+          },
+          "qumond_parallel_below_four": {
+            "leaves": 35709,
+            "gas_mass": 3.3242647612763795e-05
+          },
+          "qumond_transverse_below_four": {
+            "leaves": 35709,
+            "gas_mass": 3.3242647612763795e-05
+          },
+          "qumond_parallel_below_two": {
+            "leaves": 35709,
+            "gas_mass": 3.3242647612763795e-05
+          },
+          "qumond_transverse_below_two": {
+            "leaves": 35709,
+            "gas_mass": 3.3242647612763795e-05
+          },
+          "qumond_parallel_below_one": {
+            "leaves": 35709,
+            "gas_mass": 3.3242647612763795e-05
+          },
+          "qumond_transverse_below_one": {
+            "leaves": 35709,
+            "gas_mass": 3.3242647612763795e-05
+          },
+          "three_same_level_siblings": {
+            "leaves": 19760,
+            "gas_mass": 1.8395151787741097e-05
+          },
+          "sibling_force_change_above_tenth": {
+            "leaves": 122,
+            "gas_mass": 1.1356593094946054e-07
+          },
+          "sibling_force_change_above_local_force": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          }
+        },
+        "11": {
+          "all": {
+            "leaves": 680417,
+            "gas_mass": 7.917716298607919e-05
+          },
+          "zero_newtonian_field": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "gas_newtonian_below_four": {
+            "leaves": 680417,
+            "gas_mass": 7.917716298607919e-05
+          },
+          "qumond_parallel_below_four": {
+            "leaves": 680417,
+            "gas_mass": 7.917716298607919e-05
+          },
+          "qumond_transverse_below_four": {
+            "leaves": 680417,
+            "gas_mass": 7.917716298607919e-05
+          },
+          "qumond_parallel_below_two": {
+            "leaves": 680417,
+            "gas_mass": 7.917716298607919e-05
+          },
+          "qumond_transverse_below_two": {
+            "leaves": 680417,
+            "gas_mass": 7.917716298607919e-05
+          },
+          "qumond_parallel_below_one": {
+            "leaves": 680417,
+            "gas_mass": 7.917716298607919e-05
+          },
+          "qumond_transverse_below_one": {
+            "leaves": 680417,
+            "gas_mass": 7.917716298607919e-05
+          },
+          "three_same_level_siblings": {
+            "leaves": 578042,
+            "gas_mass": 6.726410874564323e-05
+          },
+          "sibling_force_change_above_tenth": {
+            "leaves": 1494,
+            "gas_mass": 1.7383105566225293e-07
+          },
+          "sibling_force_change_above_local_force": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          }
+        },
+        "12": {
+          "all": {
+            "leaves": 54186424,
+            "gas_mass": 0.0007881763582461264
+          },
+          "zero_newtonian_field": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "gas_newtonian_below_four": {
+            "leaves": 0,
+            "gas_mass": 0.0
+          },
+          "qumond_parallel_below_four": {
+            "leaves": 54186424,
+            "gas_mass": 0.0007881763582461264
+          },
+          "qumond_transverse_below_four": {
+            "leaves": 54186424,
+            "gas_mass": 0.0007881763582461264
+          },
+          "qumond_parallel_below_two": {
+            "leaves": 54186424,
+            "gas_mass": 0.0007881763582461264
+          },
+          "qumond_transverse_below_two": {
+            "leaves": 54186424,
+            "gas_mass": 0.0007881763582461264
+          },
+          "qumond_parallel_below_one": {
+            "leaves": 52413028,
+            "gas_mass": 0.0007623806473248935
+          },
+          "qumond_transverse_below_one": {
+            "leaves": 54186424,
+            "gas_mass": 0.0007881763582461264
+          },
+          "three_same_level_siblings": {
+            "leaves": 54186424,
+            "gas_mass": 0.0007881763582461264
+          },
+          "sibling_force_change_above_tenth": {
+            "leaves": 6862,
+            "gas_mass": 9.979557144658385e-08
+          },
+          "sibling_force_change_above_local_force": {
+            "leaves": 9,
+            "gas_mass": 1.308415527714668e-10
+          }
+        }
+      }
+    }
+  }
+}
