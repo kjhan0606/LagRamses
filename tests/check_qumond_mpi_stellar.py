@@ -33,17 +33,20 @@ def particles(root, pattern, columns, ranks):
 
 
 def audit(root, ranks):
-    log = (root / "run.log").read_text()
-    if "Run completed" not in log or re.search(r"failed to converge|NaN/Inf detected|FATAL:", log, re.I):
+    logs = [(root / f"rank_{rank}.log").read_text() for rank in range(ranks)]
+    log = logs[0]
+    if "Run completed" not in log or re.search(r"failed to converge|NaN/Inf detected|FATAL:", "\n".join(logs), re.I):
         raise ValueError(f"Invalid or incomplete run on {ranks} ranks")
     fields = records(log, "RAR_QUMOND_PUBLICATION_V1", 10)
     ends = records(log, "RAR_QUMOND_EVOLVE_END_V1", 5)
     if fields.shape != (9, 10) or ends.shape != (4, 5) or np.max(fields[:, 5:7]) > 1e-9:
         raise ValueError("Invalid QUMOND epoch sequence or solve residual")
 
-    commits = records(log, "RAR_STELLAR_COMMIT_V1", 28, True)
-    elements = records(log, "RAR_STELLAR_ELEMENT_V1", 9, True)
-    births = records(log, "RAR_STELLAR_BIRTH_V1", 13)
+    # Every rank records the particle kick before its stellar source events.
+    events = [entry.replace("RAR_NATIVE_PARTICLE_END_V1", "RAR_QUMOND_EVOLVE_END_V1") for entry in logs]
+    commits = np.concatenate([records(entry, "RAR_STELLAR_COMMIT_V1", 28, True) for entry in events])
+    elements = np.concatenate([records(entry, "RAR_STELLAR_ELEMENT_V1", 9, True) for entry in events])
+    births = np.concatenate([records(entry, "RAR_STELLAR_BIRTH_V1", 13) for entry in logs])
     totals = exchanges(commits, elements)
     log = re.sub(r"RAR_GLOBAL_INVENTORY_V1\s*", "RAR_GLOBAL_INVENTORY_V1", log)
     inventories = {}
@@ -53,7 +56,7 @@ def audit(root, ranks):
         if np.any(batch[:, 22:24]) or np.any(batch[:, 26:]):
             raise ValueError("Nonstellar particles or particles listed more than once")
         inventories[label] = batch[:, 3:]
-    _, chemistry = birth_chemistry(log, births, inventories)
+    _, chemistry = birth_chemistry("\n".join(logs), births, inventories)
     material_balance(inventories, commits, chemistry)
 
     suffix = "_rank*" if ranks > 1 else ""

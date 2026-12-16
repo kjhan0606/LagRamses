@@ -14,7 +14,7 @@ ulimit -c 0
 base=/gpfs/kjhan/RAR_QUMOND
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 revision=$1
-analysis_parent=${2:-}
+build_parent=${2:-}
 cmp "$0" <(git -C "$repo" show "$revision:provenance/tools/qumond_mpi_stellar.sbatch")
 free=$(df -B1 --output=avail "$base" | tail -1)
 test "$free" -gt 268435456
@@ -36,28 +36,6 @@ git -C "$repo" archive "$revision" -- amr/mpi_mod.f90 \
     provenance/tools/rar_native_particles.py \
     tests/{check_grafic_zoom_reader,check_qumond_cosmo_step,check_qumond_cosmo_stellar,check_qumond_mpi_stellar}.py | tar xf -
 python=/home/kjhan/miniconda3/bin/python
-if [[ -n "$analysis_parent" ]]; then
-    [[ "$analysis_parent" =~ ^[1-9][0-9]*$ ]]
-    prior=$base/runs/qumond_mpi_stellar_$analysis_parent
-    prior_revision=$(cat "$prior/revision.txt")
-    git -C "$repo" diff --quiet "$prior_revision" "$revision" -- amr bin patch
-    (cd "$prior"; sha256sum --status -c parents.sha256 inherited_objects.sha256)
-    for n in 1 4; do
-        grep -Fq 'Run completed' "$prior/ranks_$n/run/run.log"
-        test -z "$(find "$prior/ranks_$n/run" -maxdepth 1 -type d \( -name 'output_*' -o -name 'backup_*' \) -print -quit)"
-        ln -s "$prior/ranks_$n" "ranks_$n"
-    done
-    printf 'Read-only replay of the completed one- and four-rank solver runs from job %s. Zero simulation steps, snapshots and backups. New diagnostics and manifest below 1 MiB. Available bytes %s.\n' \
-        "$analysis_parent" "$free" > output_policy.txt
-    sha256sum "$prior/ramses_final3d" "$prior/revision.txt" \
-        ranks_*/run/{effective.nml,run.log,particles*.tsv,particle_step*.tsv} > completed_runs.sha256
-    env -u LD_LIBRARY_PATH "$python" -Bs tests/check_qumond_mpi_stellar.py . > summary.json
-    sha256sum --status -c completed_runs.sha256
-    sha256sum job.sbatch revision.txt completed_runs.sha256 output_policy.txt summary.json tests/*.py \
-        provenance/tools/rar_native_particles.py > artifacts.sha256
-    echo RAR_QUMOND_MPI_STELLAR_VERIFIED > COMPLETE
-    exit 0
-fi
 for n in 1 4; do
     mkdir -p "ranks_$n/run"
     ln -s "$fixture/ssp" "ranks_$n/ssp"
@@ -83,6 +61,18 @@ export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIB
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FALSE
 unset PYTHONPATH PYTHONOPTIMIZE
 while IFS= read -r key; do unset "$key"; done < <(compgen -e RAR_)
+if [[ -n "$build_parent" ]]; then
+    [[ "$build_parent" =~ ^[1-9][0-9]*$ ]]
+    prior=$base/runs/qumond_mpi_stellar_$build_parent
+    prior_revision=$(cat "$prior/revision.txt")
+    git -C "$repo" diff --quiet "$prior_revision" "$revision" -- amr bin patch
+    grep -Fq 'Run completed' "$prior/ranks_1/run/run.log"
+    grep -Fq 'Run completed' "$prior/ranks_4/run/run.log"
+    (cd "$prior"; sha256sum --status -c parents.sha256 inherited_objects.sha256)
+    sha256sum "$prior/ramses_final3d" >> parents.sha256
+    cp "$prior/"{ramses_final3d,compiler.txt,build.log,inherited_objects.sha256} .
+    cmp ramses_final3d "$prior/ramses_final3d"
+else
 mpiifx --version > compiler.txt
 cmp compiler.txt "$donor/compiler.txt"
 "$python" - "$donor" > build.log 2>&1 <<'PY'
@@ -119,6 +109,7 @@ args[args.index("-o"):args.index("-o")] = [obj for obj in sources if obj not in 
 print(shlex.join(args), flush=True)
 subprocess.run(args, check=True)
 PY
+fi
 sha256sum --status -c inherited_objects.sha256
 export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
 export RAR_QUMOND_STELLAR_PIC=1 RAR_QUMOND_STELLAR_SOURCES=1 RAR_NATIVE_PARTICLE_ROLE=baryon
@@ -129,11 +120,12 @@ export PHASE0_YIELD_TABLE="$fixture/ssp/phase0_yields.dat"
 export PHASE0_SNIA_RUNTIME_CONTRACT="$fixture/ssp/snia_effective_ssp_runtime.nml"
 for n in 1 4; do
     (cd "ranks_$n/run"
-     srun --mpi=pmi2 --ntasks="$n" --cpu-bind=cores ../../ramses_final3d effective.nml > run.log 2>&1
+     srun --mpi=pmi2 --ntasks="$n" --cpu-bind=cores --output='rank_%t.log' --error='rank_%t.log' \
+         ../../ramses_final3d effective.nml > launcher.log 2>&1
      test -z "$(find . -maxdepth 1 -type d \( -name 'output_*' -o -name 'backup_*' \) -print -quit)")
 done
 "$python" -B tests/check_qumond_mpi_stellar.py . > summary.json
 sha256sum --status -c parents.sha256 inherited_objects.sha256
 sha256sum ramses_final3d job.sbatch revision.txt compiler.txt parents.sha256 inherited_objects.sha256 build.log \
-    output_policy.txt summary.json tests/*.py ranks_*/run/{effective.nml,run.log,particles*.tsv,particle_step*.tsv} > artifacts.sha256
+    output_policy.txt summary.json tests/*.py ranks_*/run/{effective.nml,launcher.log,rank_*.log,particles*.tsv,particle_step*.tsv} > artifacts.sha256
 echo RAR_QUMOND_MPI_STELLAR_VERIFIED > COMPLETE
