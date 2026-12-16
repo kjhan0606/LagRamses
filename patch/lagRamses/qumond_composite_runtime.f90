@@ -397,6 +397,7 @@ contains
     dt=composite_global_extreme(partition,dt,minimum=.true.)
     if(pic)call native_particles_begin(dt)
     if(qh_sink_sources)call native_sinks_begin(dt)
+    if(qh_mpi.and.pic)dt=composite_global_extreme(partition,dt,minimum=.true.)
     if(.not.ieee_is_finite(dt).or.dt<=0d0.or.t+dt<=t)call fail('invalid common evolution timestep')
     dtnew(levelmin:nlevelmax)=dt
     if(cosmo)proper_start=texp
@@ -592,12 +593,20 @@ contains
     integer :: lev,ivar,i,prior_sinks
     if(.not.qh_stellar_sources.or.evolution_open.or.saved_time/=t.or.published_generation/=source_generation) &
          call fail('stellar source transaction requires a synchronized completed endpoint')
-    call native_stellar_begin()
-    ! The old roster has already completed KDK. Repartition for the existing
-    ! level-local source routines; no newborn belongs to the completed drift.
+    associate(mesh=>qh_composite_mesh)
+    ! The old roster has already completed both KDK kicks. Only migrate
+    ! now, before level-local stellar sources use the containing leaves.
+    if(qh_mpi)then
+       call virtual_tree_fine(levelmin)
+    else
+       call native_stellar_begin(mesh,use_mond)
+    endif
     do lev=levelmin,nlevelmax
        call kill_tree_fine(lev)
+       if(.not.qh_mpi.or.lev==nlevelmax)cycle
+       if(numbtot(1,lev+1)>0)call virtual_tree_fine(lev+1)
     enddo
+    if(qh_mpi)call native_stellar_begin(mesh,use_mond)
     call diag_rar_global_inventory('before_native_return')
     ! Initialize EVERY level before any deposit; a later set_unew must not
     ! overwrite a deposit made near a refinement boundary.
@@ -612,7 +621,6 @@ contains
           call make_virtual_reverse_dp(unew(1,ivar),lev)
        enddo
     enddo
-    associate(mesh=>qh_composite_mesh)
     do lev=levelmin,nlevelmax
        do i=1,size(qh_cell_level)
           if(qh_cell_level(i)/=lev)cycle
@@ -678,9 +686,11 @@ contains
        call restrict_gas_and_ghosts()
     enddo
     call diag_rar_global_inventory('after_native_birth')
-    do lev=nlevelmax,levelmin,-1
-       call merge_tree_fine(lev)
-    enddo
+    if(.not.qh_mpi)then
+       do lev=nlevelmax,levelmin,-1
+          call merge_tree_fine(lev)
+       enddo
+    endif
     call native_stellar_reconcile(mesh,use_mond)
     if(qh_sink_sources)call native_sinks_reconcile(mesh)
     if(source_generation==huge(source_generation))call fail('physical source generation overflow')

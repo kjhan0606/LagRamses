@@ -320,7 +320,7 @@ recursive subroutine amr_step(ilevel,icount)
   !-----------------
                                call timer('particles','start')
   call system_clock(pt_t1, pt_rate)
-  if(pic)call make_tree_fine(ilevel)
+  if(pic.and..not.(qh_mpi.and.qh_stellar_pic))call make_tree_fine(ilevel)
   call system_clock(pt_t2)
   pt_mktree = pt_mktree + dble(pt_t2-pt_t1)/dble(pt_rate)
   if(ilevel==levelmin) call diag_check_nan('post_maketree')
@@ -472,7 +472,7 @@ recursive subroutine amr_step(ilevel,icount)
   !-------------------------------------------
   ! Sort particles between ilevel and ilevel+1
   !-------------------------------------------
-  if(pic)then
+  if(pic.and..not.(qh_mpi.and.qh_stellar_pic))then
      ! Remove particles to finer levels
                                call timer('particles','start')
      call system_clock(pt_t1)
@@ -1237,7 +1237,7 @@ recursive subroutine amr_step(ilevel,icount)
   !----------------------------
                                call timer('particles','start')
   call system_clock(pt_t1)
-  if(pic)call merge_tree_fine(ilevel)
+  if(pic.and..not.(qh_mpi.and.qh_stellar_pic))call merge_tree_fine(ilevel)
   call system_clock(pt_t2)
   pt_merge = pt_merge + dble(pt_t2-pt_t1)/dble(pt_rate)
 

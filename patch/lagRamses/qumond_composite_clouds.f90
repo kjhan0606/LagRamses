@@ -156,7 +156,7 @@ contains
     if(ndim/=3.or.ncoarse/=1.or.levelmin<2.or.mesh%box/=boxlen)call fail('invalid distributed cloud domain')
     if(size(density)/=mesh%n.or.size(positions,2)/=3.or.size(masses)/=size(positions,1)) &
          call fail('invalid distributed cloud source shape')
-    if(.not.all(ieee_is_finite(positions)).or..not.all(ieee_is_finite(masses)).or.any(masses<=0d0)) &
+    if(.not.all(ieee_is_finite(positions)).or..not.all(ieee_is_finite(masses)).or.any(masses<0d0)) &
          call fail('invalid distributed cloud bodies')
     if(.not.ieee_is_finite(width).or.width<=0d0.or.width>mesh%box)call fail('invalid distributed cloud width')
 

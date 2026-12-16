@@ -359,7 +359,7 @@ subroutine star_formation(ilevel)
         do i=1,nnew
            index_star=index_star+1
            particle_identity=index_star
-           if(qh_stellar_sources)particle_identity=native_stellar_identity()
+           if(qh_stellar_sources.and..not.qh_mpi)particle_identity=native_stellar_identity()
 
            ! Get gas variables
            n=flag2(ind_cell_new(i))

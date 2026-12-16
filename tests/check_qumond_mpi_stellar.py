@@ -1,0 +1,102 @@
+"""Check MPI stellar identity, motion, and gas and stellar mass exchange."""
+import json
+from pathlib import Path
+import re
+import sys
+
+import numpy as np
+
+from check_qumond_cosmo_step import records
+from check_qumond_cosmo_stellar import birth_chemistry, exchanges, material_balance
+
+
+def particles(root, pattern, columns, ranks):
+    files = sorted(root.glob(pattern))
+    if len(files) != ranks:
+        raise ValueError(f"Missing rank exports for {pattern}")
+    rows = {}
+    for path in files:
+        rank = int(path.stem.rsplit("_rank", 1)[1]) if ranks > 1 else 1
+        with path.open() as handle:
+            lines = [line for line in handle if line.strip() and not line.startswith("#")]
+        if not lines:
+            continue
+        data = np.loadtxt(lines, ndmin=2)
+        if data.shape[1] != columns or not np.isfinite(data).all():
+            raise ValueError(f"Invalid particle state in {path}")
+        for row in data:
+            identity = int(row[1])
+            if identity <= 0 or row[1] != identity or identity in rows:
+                raise ValueError("Duplicate or invalid physical stellar ID")
+            rows[identity] = rank, row
+    return rows
+
+
+def audit(root, ranks):
+    log = (root / "run.log").read_text()
+    if "Run completed" not in log or re.search(r"failed to converge|NaN/Inf detected|FATAL:", log, re.I):
+        raise ValueError(f"Invalid or incomplete run on {ranks} ranks")
+    fields = records(log, "RAR_QUMOND_PUBLICATION_V1", 10)
+    ends = records(log, "RAR_QUMOND_EVOLVE_END_V1", 5)
+    if fields.shape != (9, 10) or ends.shape != (4, 5) or np.max(fields[:, 5:7]) > 1e-9:
+        raise ValueError("Invalid QUMOND epoch sequence or solve residual")
+
+    commits = records(log, "RAR_STELLAR_COMMIT_V1", 28, True)
+    elements = records(log, "RAR_STELLAR_ELEMENT_V1", 9, True)
+    births = records(log, "RAR_STELLAR_BIRTH_V1", 13)
+    totals = exchanges(commits, elements)
+    log = re.sub(r"RAR_GLOBAL_INVENTORY_V1\s*", "RAR_GLOBAL_INVENTORY_V1", log)
+    inventories = {}
+    for label in ("before_native_return", "after_native_return", "before_native_birth", "after_native_birth"):
+        batch = records(log, "RAR_GLOBAL_INVENTORY_V1" + label, 33)
+        np.testing.assert_array_equal(batch[:, 0], np.arange(4))
+        if np.any(batch[:, 22:24]) or np.any(batch[:, 26:]):
+            raise ValueError("Nonstellar particles or particles listed more than once")
+        inventories[label] = batch[:, 3:]
+    _, chemistry = birth_chemistry(log, births, inventories)
+    material_balance(inventories, commits, chemistry)
+
+    suffix = "_rank*" if ranks > 1 else ""
+    epochs = [particles(root, f"particles_epoch_{epoch:05d}{suffix}.tsv", 13, ranks) for epoch in range(9)]
+    migrated = 0
+    for step in range(4):
+        old, before, after = epochs[2 * step:2 * step + 3]
+        motion = particles(root, f"particle_step_{step:05d}{suffix}.tsv", 26, ranks)
+        born = {int(row[3]): row for row in births if row[0] == step}
+        if set(old) != set(before) or set(old) != set(motion) or set(born) & set(old):
+            raise ValueError("Stellar identities changed within the common-time kick")
+        if set(after) != set(old) | set(born):
+            raise ValueError("Stars vanished or were duplicated while moving between ranks")
+        for identity, (rank, row) in motion.items():
+            if rank != old[identity][0] or rank != before[identity][0]:
+                raise ValueError("Stellar owner changed before the second kick")
+            dt = ends[step, 3]
+            x0, v0, a0 = row[5:8], row[8:11], row[11:14]
+            half, x1, a1, v1 = row[14:17], row[17:20], row[20:23], row[23:26]
+            np.testing.assert_allclose(row[4], dt, atol=0., rtol=1e-15)
+            np.testing.assert_allclose(old[identity][1][4:], row[5:14], atol=1e-14, rtol=0.)
+            np.testing.assert_allclose(half, v0 + 0.5 * dt * a0, atol=1e-14, rtol=0.)
+            np.testing.assert_allclose(x1, (x0 + dt * half) % 1., atol=1e-14, rtol=0.)
+            np.testing.assert_allclose(before[identity][1][4:], np.r_[x1, half, a1], atol=1e-14, rtol=0.)
+            np.testing.assert_allclose(v1, half + 0.5 * dt * a1, atol=1e-14, rtol=0.)
+            np.testing.assert_allclose(after[identity][1][4:10], np.r_[x1, v1], atol=1e-14, rtol=0.)
+            migrated += rank != after[identity][0]
+        for identity, birth in born.items():
+            np.testing.assert_allclose(after[identity][1][[3, 7, 8, 9]], birth[[6, 9, 10, 11]], atol=1e-14, rtol=0.)
+        for label, states in (("before_native_return", before), ("after_native_birth", after)):
+            np.testing.assert_allclose(inventories[label][step, 21:23],
+                                       [len(states), sum(row[3] for _, row in states.values())],
+                                       atol=1e-14, rtol=1e-12)
+
+    pre, post = inventories["before_native_return"], inventories["after_native_birth"]
+    combined = np.r_[pre[0, 0] + pre[0, 22], post[:, 0] + post[:, 22]]
+    np.testing.assert_allclose(combined, combined[0], atol=0., rtol=1e-12)
+    return dict(ranks=ranks, stars=len(epochs[-1]), migrated_base_owners=migrated,
+                max_poisson_residual=float(np.max(fields[:, 5:7])),
+                relative_combined_mass_error=float(np.max(abs(combined / combined[0] - 1))),
+                **totals)
+
+
+if __name__ == "__main__":
+    base = Path(sys.argv[1])
+    print(json.dumps([audit(base / f"ranks_{n}/run", n) for n in (1, 4)], indent=2))

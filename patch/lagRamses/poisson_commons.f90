@@ -152,10 +152,10 @@ contains
     endif
     call qumond_history_configure()
     if(.not.qh_evolve.or.(qh_regrid.and..not.qh_stellar_pic).or..not.cosmo.or.filetype/='grafic'.or. &
-         .not.hydro.or..not.pic.or..not.poisson.or.static.or.ncpu/=1.or.nrestart/=0.or. &
+         .not.hydro.or..not.pic.or..not.poisson.or.static.or.(ncpu>1.and..not.qh_stellar_pic).or.nrestart/=0.or. &
          (star.neqv.qh_stellar_pic).or.(qh_stellar_sources.neqv.qh_stellar_pic).or. &
          (sink.neqv.qh_sink_sources).or.use_fdm.or.tracer.or.sidm.or.use_bimond.or.use_neutrino)then
-       write(*,*) 'Empty PIC requires fresh serial cosmological composite gas evolution with GRAFIC'
+       write(*,*) 'Composite cosmological PIC requires fresh GRAFIC gas and the selected stellar mode'
        call clean_stop
     endif
     call get_environment_variable('RAR_NATIVE_PARTICLE_ROLE',role,status=status)
@@ -291,8 +291,12 @@ contains
        write(*,*) 'QUMOND stage history requires CPU FFTW and no restart, load remap or subcycling'
        call qumond_history_abort()
     endif
-    if(qh_mpi.and.(pic.or.star.or.sink.or.simple_boundary))then
-       write(*,*) 'Distributed QUMOND currently requires a periodic gas hierarchy'
+    if(qh_mpi.and.(sink.or.simple_boundary.or.((pic.or.star).and..not.qh_stellar_pic)))then
+       write(*,*) 'Distributed QUMOND requires periodic gas or stellar PIC with no sinks'
+       call qumond_history_abort()
+    endif
+    if(qh_mpi.and.qh_stellar_pic.and.(qh_regrid.or.ordering/='hilbert'.or.use_cpubox_decomp))then
+       write(*,*) 'Distributed QUMOND stellar PIC requires a fixed Hilbert hierarchy'
        call qumond_history_abort()
     endif
     if(.not.multilevel_publication.and.(cosmo.or.nlevelmax/=levelmin+1))then

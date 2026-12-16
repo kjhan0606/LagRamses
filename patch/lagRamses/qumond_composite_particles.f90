@@ -1,12 +1,12 @@
-! Controlled serial, fixed-mesh particle coupling to the native leaf solver.
+! Physical particle coupling to the native leaf solver.
 ! A fixed physical cloud is integrated over leaves. The identical weights
 ! deposit particle mass and gather cell acceleration; no uniform field bridge.
 module qumond_composite_particles
   use amr_commons
   use pm_commons
   use qumond_composite, only: composite_mesh_t
-  use qumond_composite_clouds, only: native_cloud_map
-  use poisson_commons, only: qh_sink_sources,qh_empty_pic,qh_stellar_pic,qh_fresh_sink
+  use qumond_composite_clouds, only: native_cloud_map,distributed_cloud_map_t,native_cloud_source_mpi,native_cloud_force_mpi
+  use poisson_commons, only: qh_sink_sources,qh_empty_pic,qh_stellar_pic,qh_fresh_sink,qh_mpi,qumond_history_abort
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
 #include "amr_index.h"
   implicit none
@@ -15,6 +15,7 @@ module qumond_composite_particles
   public :: native_particles_begin,native_particles_drift,native_particles_finish,native_particles_export
   public :: native_particle_remap
   public :: native_stellar_begin,native_stellar_reconcile,native_stellar_identity
+  type(distributed_cloud_map_t) :: distributed_clouds
   integer,allocatable :: slots(:),ptr(:),leaf(:),slot_index(:)
   integer(i8b),allocatable :: identities(:)
   integer(kind=1),allocatable :: species(:)
@@ -29,7 +30,7 @@ contains
   subroutine fail(reason)
     character(len=*),intent(in) :: reason
     write(*,*) 'Native composite particles failed: ',trim(reason)
-    call clean_stop
+    call qumond_history_abort()
   end subroutine
 
   subroutine initialize_roster(mesh,is_mond,canonical)
@@ -43,6 +44,7 @@ contains
          call fail('particle arrays are not allocated')
     np=npart;live_count=npart
     if(np<0.or.np>size(idp))call fail('invalid live particle count')
+    if(allocated(slots))deallocate(slots,identities,species,masses,slot_index,source_x,accel,start_x,start_v,start_a,half_v)
     allocate(slots(np),identities(np),species(np),masses(np),slot_index(size(idp)))
     slot_index=0;count=0;total_live=0
     ! Called after the root kill_tree, before recursion: the level lists
@@ -51,6 +53,7 @@ contains
     ! create_sink merged all descendants. The first kill_tree_fine(levelmin)
     ! resets only levelmin+1, leaving deeper headers as stale aliases.
     last_level=min(levelmin+1,nlevelmax)
+    if(qh_mpi)last_level=nlevelmax
     if(present(canonical))then
        if(canonical)last_level=levelmin
     endif
@@ -67,6 +70,7 @@ contains
              else
                 count=count+1;slots(count)=p;slot_index(p)=count
                 identities(count)=idp(p);species(count)=ptypep(p);masses(count)=mp(p)
+                if(qh_mpi.and.last_level>levelmin)levelp(p)=lev
              endif
              p=nextp(p)
           enddo
@@ -162,7 +166,15 @@ contains
     if(i<hi)call sort_ids(a,i,hi,order)
   end subroutine
 
-  subroutine native_stellar_begin()
+  subroutine native_stellar_begin(mesh,is_mond)
+    type(composite_mesh_t),intent(in) :: mesh
+    logical,intent(in) :: is_mond
+    if(qh_mpi)then
+       ! The previous kick ended on the old rank. Rank ownership now
+       ! follows the active leaf lists used by the SSP deposition.
+       call initialize_roster(mesh,is_mond)
+       source_x=xp(slots,:)
+    endif
     call validate_roster()
     if(step_open.or.stellar_open)call fail('stellar transaction overlaps a particle step')
     if(.not.star.or..not.allocated(tpp).or..not.allocated(mp0).or..not.allocated(indtab)) &
@@ -187,29 +199,34 @@ contains
     integer,allocatable :: current_slots(:),order(:)
     integer(i8b),allocatable :: keys(:)
     logical,allocatable :: retained(:),seen_slots(:)
-    integer :: g,grid,j,p,i,k,count_live,total_live,lo,hi,mid,found,old_count
+    integer :: lev,last_level,g,grid,j,p,i,k,count_live,total_live,lo,hi,mid,found,old_count
     real(dp) :: old_mass,new_mass
     if(.not.stellar_open.or.step_open)call fail('invalid stellar roster reconciliation phase')
     if(npart<np)call fail('stellar transaction deleted a live particle')
     allocate(current_slots(npart),keys(npart),order(npart),retained(npart))
     allocate(seen_slots(size(idp)));seen_slots=.false.
     count_live=0;total_live=0;retained=.false.
-    ! Only the canonical base lists are authoritative after the final merge.
-    do g=1,active(levelmin)%ngrid
-       grid=active(levelmin)%igrid(g);p=headp(grid)
-       do j=1,numbp(grid)
-          if(p<1.or.p>size(idp).or.count_live>=npart)call fail('invalid post-source canonical list')
-          if(seen_slots(p))call fail('duplicate post-source live slot')
-          seen_slots(p)=.true.;total_live=total_live+1
-          if(ptypep(p)==PTYPE_SINK)then
-             if(.not.qh_sink_sources.or.idp(p)>=0.or.idp(p)<-nsink)call fail('foreign post-source cloud')
-          else
-             count_live=count_live+1;current_slots(count_live)=p
-             keys(count_live)=idp(p);order(count_live)=count_live
-          endif
-          p=nextp(p)
+    ! The SSP transaction uses the owned level lists on MPI ranks.
+    ! The serial path reconciles after merging to the base lists.
+    last_level=levelmin
+    if(qh_mpi)last_level=nlevelmax
+    do lev=levelmin,last_level
+       do g=1,active(lev)%ngrid
+          grid=active(lev)%igrid(g);p=headp(grid)
+          do j=1,numbp(grid)
+             if(p<1.or.p>size(idp).or.count_live>=npart)call fail('invalid post-source canonical list')
+             if(seen_slots(p))call fail('duplicate post-source live slot')
+             seen_slots(p)=.true.;total_live=total_live+1
+             if(ptypep(p)==PTYPE_SINK)then
+                if(.not.qh_sink_sources.or.idp(p)>=0.or.idp(p)<-nsink)call fail('foreign post-source cloud')
+             else
+                count_live=count_live+1;current_slots(count_live)=p
+                keys(count_live)=idp(p);order(count_live)=count_live
+             endif
+             p=nextp(p)
+          enddo
+          if(p/=0)call fail('post-source list exceeds declared length')
        enddo
-       if(p/=0)call fail('post-source list exceeds declared length')
     enddo
     if(total_live/=npart.or.count_live<np.or.any(keys(:count_live)<=0)) &
          call fail('invalid post-source live particle coverage')
@@ -246,8 +263,15 @@ contains
             call fail('newborn SSP mass, birth time, role or progress is inconsistent')
     enddo
     old_count=np;old_mass=sum(masses);new_mass=sum(mp(current_slots(:count_live)))
-    deallocate(slots,ptr,leaf,slot_index,identities,species,masses,weights,source_x, &
-         accel,start_x,start_v,start_a,half_v)
+    if(qh_mpi)then
+       ! Send children to the rank owning the merged parent before that
+       ! parent is merged. Higher level lists are aliases after a merge.
+       do lev=nlevelmax-1,levelmin,-1
+          if(numbtot(1,lev)==0)cycle
+          call merge_tree_fine(lev)
+          call virtual_tree_fine(lev)
+       enddo
+    endif
     ! Keep the originally selected source role, physical cloud width and domain.
     call initialize_roster(mesh,is_mond,canonical=.true.)
     call check_base_lists()
@@ -298,11 +322,15 @@ contains
     real(dp),allocatable :: particle_rho(:)
     real(dp) :: max_error,integral,expected
     integer :: p,k,i
-    if(.not.initialized)call initialize_roster(mesh,is_mond)
+    if(.not.initialized)call initialize_roster(mesh,is_mond,canonical=qh_mpi)
     call validate_roster()
     if(mesh%box/=domain_width)call fail('particle assignment domain changed')
-    allocate(particle_rho(mesh%n));particle_rho=0d0
     source_x=xp(slots,:)
+    if(qh_mpi)then
+       call native_cloud_source_mpi(mesh,source_x,cloud_width,masses,density,distributed_clouds)
+       return
+    endif
+    allocate(particle_rho(mesh%n));particle_rho=0d0
     call native_cloud_map(mesh,source_x,cloud_width,ptr,leaf,weights,max_error)
     nweight=size(weights)
     do p=1,np
@@ -323,6 +351,10 @@ contains
     integer :: p,k
     call validate_roster()
     if(.not.native_particles_cached())call fail('force gather has stale source weights')
+    if(qh_mpi)then
+       call native_cloud_force_mpi(mesh,distributed_clouds,force,accel)
+       return
+    endif
     accel=0d0
     do p=1,np
        do k=ptr(p),ptr(p+1)-1
@@ -353,24 +385,38 @@ contains
 
   subroutine check_base_lists()
     logical,allocatable :: seen(:)
-    integer :: g,grid,p,j,i,previous,count_live,count_body
+    integer :: g,grid,p,j,i,previous,count_live,count_body,rank,grids
     allocate(seen(size(idp)));seen=.false.;count_live=0;count_body=0
-    do g=1,active(levelmin)%ngrid
-       grid=active(levelmin)%igrid(g);p=headp(grid);previous=0
-       do j=1,numbp(grid)
-          if(p<1.or.p>size(slot_index))call fail('invalid canonical particle slot')
-          i=slot_index(p)
-          if(i==0)call fail('canonical list contains a particle outside roster')
-          if(i<0)then
-             if(.not.qh_sink_sources.or.ptypep(p)/=PTYPE_SINK.or.idp(p)>=0.or.idp(p)<-nsink) &
-                  call fail('invalid canonical cloud')
+    do rank=1,ncpu
+       if(rank==myid)then
+          grids=active(levelmin)%ngrid
+       else if(qh_mpi)then
+          grids=reception(rank,levelmin)%ngrid
+       else
+          cycle
+       endif
+       do g=1,grids
+          if(rank==myid)then
+             grid=active(levelmin)%igrid(g)
           else
-             count_body=count_body+1
+             grid=reception(rank,levelmin)%igrid(g)
           endif
-          if(seen(p).or.prevp(p)/=previous)call fail('canonical particle list is duplicated or broken')
-          seen(p)=.true.;count_live=count_live+1;previous=p;p=nextp(p)
+          p=headp(grid);previous=0
+          do j=1,numbp(grid)
+             if(p<1.or.p>size(slot_index))call fail('invalid canonical particle slot')
+             i=slot_index(p)
+             if(i==0)call fail('canonical list contains a particle outside roster')
+             if(i<0)then
+                if(.not.qh_sink_sources.or.ptypep(p)/=PTYPE_SINK.or.idp(p)>=0.or.idp(p)<-nsink) &
+                     call fail('invalid canonical cloud')
+             else
+                count_body=count_body+1
+             endif
+             if(seen(p).or.prevp(p)/=previous)call fail('canonical particle list is duplicated or broken')
+             seen(p)=.true.;count_live=count_live+1;previous=p;p=nextp(p)
+          enddo
+          if(p/=0.or.tailp(grid)/=previous)call fail('canonical list tail/count mismatch')
        enddo
-       if(p/=0.or.tailp(grid)/=previous)call fail('canonical list tail/count mismatch')
     enddo
     if(count_live/=live_count.or.count_body/=np.or..not.all(seen(slots))) &
          call fail('canonical lists do not cover roster')
@@ -444,11 +490,15 @@ contains
     if(.not.step_open.or..not.drifted)call fail('invalid endpoint particle kick')
     call validate_roster()
     vp(slots,:)=half_v+0.5d0*dt*accel
-    call refresh_particle_levels()
+    if(.not.qh_mpi)call refresh_particle_levels()
     call validate_roster()
     env='';call get_environment_variable('RAR_QUMOND_GRAVITY_KICKS',env,status=status)
     if(status==0.and.trim(env)=='1')then
-       write(filename,'("particle_step_",I5.5,".tsv")')nstep_coarse
+       if(qh_mpi)then
+          write(filename,'("particle_step_",I5.5,"_rank",I5.5,".tsv")')nstep_coarse,myid
+       else
+          write(filename,'("particle_step_",I5.5,".tsv")')nstep_coarse
+       endif
        open(newunit=unit,file=trim(filename),status='new',action='write',iostat=ios)
        if(ios/=0)call fail('particle transaction export already exists or cannot be created')
        write(unit,'(A)') '# slot id species mass dt x0[3] v0[3] a0[3] vhalf[3] x1[3] a1[3] v1[3]'
@@ -466,7 +516,11 @@ contains
     integer,intent(in) :: epoch
     integer :: unit,ios,p
     character(len=80) :: filename
-    write(filename,'("particles_epoch_",I5.5,".tsv")')epoch
+    if(qh_mpi)then
+       write(filename,'("particles_epoch_",I5.5,"_rank",I5.5,".tsv")')epoch,myid
+    else
+       write(filename,'("particles_epoch_",I5.5,".tsv")')epoch
+    endif
     open(newunit=unit,file=trim(filename),status='new',action='write',iostat=ios)
     if(ios/=0)call fail('particle source export already exists or cannot be created')
     write(unit,'(A,1X,ES24.16,1X,A)') '# cloud_width',cloud_width,trim(source_role)
