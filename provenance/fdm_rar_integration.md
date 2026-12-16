@@ -960,6 +960,16 @@ Verification requires nonzero transport and active faces in
 all six directions. The diagnostic neither modifies the flux
 formula nor commits a new integration interval.
 
+[Grammar 1765845](results/fdm_amr_flux_1765845/) measured eight
+fine CN half-drifts with nonzero transport in all six directions.
+The realized fine-wave change plus parent credit closes to
+5.01e-9 of the unsigned face exchanges. The reconstruction of
+the signed wave transfer agrees with the sum of the applied
+parent transfers within the independently recomputed CN residual
+mass bound. This establishes the synchronous conservation
+reference before implementing the subcycle predictor and credit
+register.
+
 The effective namelist for 1765845 is
 `/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_clock_1765845/hjm_wave/effective.nml`.
 It uses the same 4096-oct patch and four synchronous intervals.
