@@ -197,18 +197,20 @@ contains
     integer,intent(in) :: slot,stride
     real(mn_dp),intent(out) :: number(:),energy(:)
     integer,intent(out) :: ierr
-    real(mn_dp) :: n(mn_live_basis%nm,primary_groups),e(mn_live_basis%nm,primary_groups)
-    real(mn_dp) :: padded(stride,primary_groups)
+    integer :: block,offset,g,first,last
     ierr=mn_bad_input;number=0;energy=0
     if(stride<mn_live_basis%nm.or.size(number)/=stride*primary_groups.or.size(energy)/=size(number))return
-    call mn_live_read(slot,n,e,ierr)
+    call location(slot,block,offset,ierr)
     if(ierr/=mn_ok)return
-    ! Private payloads enter ONLY through a validated write (or exact zero
-    ! initialization). Packing is an exact FP64 copy, not a new closure.
+    ! Empty slabs and unused moments pack as exact zeros.
+    if(.not.allocated(slabs(block)%primary))return
     ierr=mn_bad_input
-    if(any(.not.ieee_is_finite(n)).or.any(.not.ieee_is_finite(e)))return
-    padded=0;padded(1:mn_live_basis%nm,:)=n;number=reshape(padded,[size(number)])
-    padded=0;padded(1:mn_live_basis%nm,:)=e;energy=reshape(padded,[size(energy)])
+    if(any(.not.ieee_is_finite(slabs(block)%primary(:,:,offset))))return
+    do g=1,primary_groups
+       first=(g-1)*stride+1;last=first+mn_live_basis%nm-1
+       number(first:last)=slabs(block)%primary(:,g,offset)
+       energy(first:last)=slabs(block)%primary(:,primary_groups+g,offset)
+    enddo
     ierr=mn_ok
   end subroutine
 

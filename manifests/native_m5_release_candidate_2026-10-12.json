@@ -2368,6 +2368,49 @@
       "sha256": "6c17b6e7fee3f112a3f6eb38e1b26a95d6fe4d37d7289fb42220469a2e450c6f"
     }
   },
+  "m5_primary_checkpoint_pack": {
+    "status": "M5_PRIMARY_PACK_BITWISE_RESTART_PASS",
+    "grammar_job": 1764179,
+    "scope": "Source-active AGN-off M5 with live IR dust and CPU CHIMES. MPI2/OpenMP4. Baseline and candidate differ only in snrt_moment_live; two fresh steps and one resumed step on each. Both saved physical arrays and printed receipts match. This fixture establishes checkpoint identity, not a speedup.",
+    "write": {
+      "bitwise_datasets": 418,
+      "same_printed_receipts": true,
+      "checkpoint_step": 2,
+      "radiation_shape": {
+        "cell_width": 5548,
+        "format_version": 7064,
+        "moment_order": 5
+      },
+      "nonzero_primary_and_ir": true
+    },
+    "resume": {
+      "bitwise_datasets": 418,
+      "same_printed_receipts": true,
+      "checkpoint_step": 3,
+      "radiation_shape": {
+        "cell_width": 5548,
+        "format_version": 7064,
+        "moment_order": 5
+      },
+      "nonzero_primary_and_ir": true
+    },
+    "result": {
+      "path": "/gpfs/kjhan/LRD_JWST/.m5-primary-pack-restart-9duli9lv/comparison.json",
+      "sha256": "b53d1bab96155b00b8a5a5ee5cad6c94444069ce300aa7e0c6a95b5aa385c714"
+    },
+    "link_inventory": {
+      "path": "/gpfs/kjhan/LRD_JWST/.m5-primary-pack-restart-9duli9lv/resolved-link-inputs.sha256",
+      "sha256": "92a2db39d909d5ca8dc21182f8d317ba304980cf1b8b8471202be4d5cfc553a0"
+    },
+    "snapshot_checksums": {
+      "path": "/gpfs/kjhan/LRD_JWST/.m5-primary-pack-restart-9duli9lv/raw.sha256",
+      "sha256": "6a4bd36ea193171cd60ffd17eb3d6e74fbde1c40df38fdb7f7ba09461ce1bf34"
+    },
+    "snapshot_cleanup": {
+      "path": "/gpfs/kjhan/LRD_JWST/.m5-primary-pack-restart-9duli9lv/cleanup.json",
+      "sha256": "cb11f32da55041116d19818822a1f273c8258d3f94477a1ef2f4a9c2f8961d4e"
+    }
+  },
   "chimes_source_free_cvode_tolerance_comparison": {
     "status": "single_source_free_interval_comparison",
     "job": 1692115,
