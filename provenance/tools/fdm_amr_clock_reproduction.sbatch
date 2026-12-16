@@ -91,14 +91,14 @@ for name in all_wave hjm_wave; do
         -e "s|^ initfile(1)='ic'$| initfile(1)='../ic'\n initfile(2)='../ic_fine'|" \
         -e 's/^ levelmax=6$/ levelmax=7/' \
         -e 's/^ ngridtot=60000$/ ngridtot=120000\n nexpand=2*0/' \
-        -e '/^&PHYSICS_PARAMS/i\&REFINE_PARAMS\n ic_refmap_fixed=.true.\n ivar_refine=0\n/' \
+        -e '/^&PHYSICS_PARAMS/i\&REFINE_PARAMS\n ic_refmap_fixed=.true.\n ivar_refine=0\n m_refine=2*0.0\n r_refine=2*0.25\n x_refine=2*0.5\n y_refine=2*0.4375\n z_refine=2*0.5\n exp_refine=2*16.0\n a_refine=2*1.0\n b_refine=2*1.0\n/' \
         -e "s/^ fdm_use_hjm=.false.$/ fdm_use_hjm=$hjm\n fdm_first_wave_level=7\n fdm_kinetic=1\n fdm_refine_matched=.true./" \
         "$source_run/positive_64/effective.nml" > "$name/effective.nml"
     for setting in 'cosmo=.true.' 'pic=.false.' 'hydro=.true.' 'poisson=.true.' 'sink=.false.' \
         'use_fdm=.true.' 'use_fftw=.true.' 'cooling=.false.' 'metal=.false.' 'rt=.false.' \
         'dust_mass_enabled=.false.' 'levelmin=6' 'levelmax=7' 'nstepmax=4' "nsubcycle=$substeps,1" \
         "fdm_use_hjm=$hjm" 'fdm_first_wave_level=7' 'fdm_kinetic=1' 'fdm_refine_matched=.true.' \
-        'ic_refmap_fixed=.true.' 'ivar_refine=0' 'noutput=1' 'aout=1.1' 'tout=1.0d100' \
+        'ic_refmap_fixed=.true.' 'ivar_refine=0' 'r_refine=2*0.25' 'exp_refine=2*16.0' 'noutput=1' 'aout=1.1' 'tout=1.0d100' \
         'foutput=1000000000' 'fbackup=1000000000' "initfile(1)='../ic'" "initfile(2)='../ic_fine'"; do
         grep -Fxq " $setting" "$name/effective.nml"
     done
