@@ -32,8 +32,8 @@ def census(log,count,*,expected_particles=75559226):
     return [rows[i:i+4] for i in range(0,len(rows),4)]
 
 
-def interval(calls,records,ticks,start_a):
-    """Consume postorder cooling calls. L12 may gain or lose an L13 pair."""
+def interval(calls,records,ticks,start_a,*,finest=12):
+    """Consume postorder calls with an optional child pair at the finest IC level."""
     pos=nt=0
     previous=None
     live={}
@@ -45,7 +45,7 @@ def interval(calls,records,ticks,start_a):
         if pos>=len(calls) or calls[pos]["level"]<level:
             raise ValueError("Missing subcycle")
         children=[]
-        if level<12 or (level==12 and calls[pos]["level"]==13):
+        if level<finest or (level==finest and calls[pos]["level"]==finest+1):
             children=[visit(level+1) for _ in range(1 if level==8 else 2)]
         if pos>=len(calls):
             raise ValueError("Missing parent")
@@ -110,7 +110,9 @@ def balance(block,calls,live,initial):
                 energy=base_energy_check(state,calls,live[8]))
 
 
-def history(log,reference,count=3,*,allow_l13=False):
+def history(log,reference,count=3,*,allow_l13=False,finest=12,expected_particles=75559226):
+    if finest not in (11,12) or (finest!=12 and reference is not None):
+        raise ValueError("Unsupported IC depth or startup reference")
     if (re.search(r"ERROR:|FATAL:|Aborting|GRID_CAPACITY_FIXED|GRID_GROW|failed to converge|"
                   r"Too many iterations in solve_cooling|\*\*\* DIAG|\b(?:nan|inf(?:inity)?)\b|"
                   r"RAR_STELLAR_(?:BIRTH|COMMIT)_V1|Some grid are outside",log,re.I)
@@ -121,12 +123,12 @@ def history(log,reference,count=3,*,allow_l13=False):
         if token not in log:
             raise ValueError(token)
     mask,=re.findall(r"RAR_BIRTH_MASK slot=18 min_level=\s*(\d+)\s+cut=\s*(\S+)",log)
-    if mask[0]!="12" or float(mask[1])!=.5:
+    if mask[0]!=str(finest) or float(mask[1])!=.5:
         raise ValueError("Changed mask")
     import contextlib
     import sys
     with contextlib.redirect_stdout(sys.stderr):
-        verify(log,primordial=True,zero_metal=True)
+        verify(log,primordial=True,zero_metal=True,levels=range(8,finest+1))
     checks=[line for line in log.splitlines() if "NaN_CHK" in line]
     if len(checks)<9*(count+1) or any(re.findall(r"=\s*(\S+)",x)!=["0"]*3 for x in checks):
         raise ValueError("NaN checks incomplete or failed")
@@ -135,12 +137,12 @@ def history(log,reference,count=3,*,allow_l13=False):
     if ([int(x[0]) for x in main]!=list(range(1,count+1))
             or any(not all(map(math.isfinite,map(float,x))) or float(x[-1])<=0 for x in main)):
         raise ValueError("Unexpected time evolution")
-    budget=thermal_budget(log,levels=range(8,14 if allow_l13 else 13))
+    budget=thermal_budget(log,levels=range(8,finest+1+int(allow_l13)))
     records=[parse_record(line,("level",),("end","dt","seconds","endpoint_seconds"))
              for line in log.splitlines() if line.lstrip().startswith("[RAR_FRW_CLOCK]")]
     if not budget or budget["nonfinite_updates"] or len(budget["calls"])!=len(records):
         raise ValueError("Thermal history missing or changed refinement regime")
-    blocks=census(log,count)
+    blocks=census(log,count,expected_particles=expected_particles)
     if reference is not None:
         thermal_difference(budget["calls"][:16],reference["thermal"]["calls"])
         if blocks[0][2:]!=reference["inventory"]:
@@ -155,8 +157,8 @@ def history(log,reference,count=3,*,allow_l13=False):
         calls=budget["calls"][group]
         if any(c["step"]!=k for c in calls):
             raise ValueError("Wrong thermal epoch")
-        stop=tick+8+sum(c["level"]==13 for c in calls)//2
-        live=interval(calls,records[group],ticks[tick:stop+1],steps[-1]["aexp"] if k else .01*(1-1.e-7))
+        stop=tick+2**(finest-9)+sum(c["level"]==finest+1 for c in calls)//2
+        live=interval(calls,records[group],ticks[tick:stop+1],steps[-1]["aexp"] if k else .01*(1-1.e-7),finest=finest)
         tick=stop
         steps.append(balance(block,calls,live,blocks[0][-1]))
     if tick+1!=len(ticks):

@@ -40,18 +40,18 @@ def uniform_files(folder, fractions, *, check=False):
                 out.write(plane)
 
 
-def stage(root, source, primordial=False):
-    # selected_inputs.sha256 has already been checked against all 60 files.
+def stage(root, source, primordial=False, *, levels=LEVELS):
+    # selected_inputs.sha256 has already been checked against the initial fields.
     rows = [line.split() for line in (root/"selected_inputs.sha256").read_text().splitlines()]
     manifest = {path:digest for digest,path in rows}
-    expected = {f"ics/level_{level:03d}/ic_{field}" for level in LEVELS for field in FIELDS}
+    expected = {f"ics/level_{level:03d}/ic_{field}" for level in levels for field in FIELDS}
     if set(manifest) != expected or len(rows) != len(expected):
         raise ValueError("Unexpected initial field list")
-    for level in LEVELS:
+    for level in levels:
         prefix = f"ics/level_{level:03d}/ic_"
         if manifest[prefix+"pvar_00001"] != manifest[prefix+"refmap"]:
             raise ValueError("First passive field is not a copy of the mask")
-    for level in LEVELS:
+    for level in levels:
         dest = root/f"ic{level}"
         dest.mkdir()
         for field in FIELDS:
@@ -121,7 +121,7 @@ def preflight(root, primordial=False):
     return layout
 
 
-def verify(log, primordial=False, *, metal=True, enriched=False, zero_metal=False):
+def verify(log, primordial=False, *, metal=True, enriched=False, zero_metal=False, levels=LEVELS):
     """Match all passive reads and defaults to the fixed z99 mesh of job 1746923."""
     if primordial and not metal:
         raise ValueError("Primordial fields require the metal layout")
@@ -140,7 +140,7 @@ def verify(log, primordial=False, *, metal=True, enriched=False, zero_metal=Fals
             raise ValueError("Inconsistent pre-enriched layout")
         reads = {1,2,3,6,13}
     events = iter(line.strip() for line in log.splitlines() if "ic_pvar_" in line)
-    for finest in LEVELS:
+    for finest in levels:
         for level in range(finest,7,-1):
             for slot in range(1,14):
                 path = f"ic{level}/ic_pvar_{slot:05d}"
@@ -150,7 +150,8 @@ def verify(log, primordial=False, *, metal=True, enriched=False, zero_metal=Fals
                     raise ValueError(f"During refinement to L{finest} expected {expected}, got {actual}")
     if next(events,None) is not None:
         raise ValueError("Unexpected extra passive field event")
-    print("Verified 15 passes and 195 passive field events. Mask slot",18 if metal else 6,
+    passes = sum(l-7 for l in levels)
+    print(f"Verified {passes} passes and {13*passes} passive field events. Mask slot",18 if metal else 6,
           "primordial H and He",primordial,"pre-enriched",enriched)
 
 
