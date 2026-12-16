@@ -1,0 +1,4 @@
+Two-rank fixed 128 cubed HJM-wave transverse ghost comparison. Mode measure.
+Output policy: noutput=1 at a=0.0101. One HDF5 output expected at 540 MB with a cap of 750 MiB. Zero backups.
+effective=/gpfs/kjhan/RAR_QUMOND/runs/fdm_hjm_transverse_1766481/effective.nml
+Free bytes before launch: 186223238840320.

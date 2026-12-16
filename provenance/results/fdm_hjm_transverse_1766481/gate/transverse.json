@@ -1,0 +1,66 @@
+{
+  "steps": 1,
+  "affine_faces_per_half_drift": [
+    4096,
+    4096,
+    4096,
+    4096,
+    4096,
+    4096
+  ],
+  "flux": {
+    "clocks": {
+      "completed_coarse_steps": 1,
+      "levels": {
+        "7": {
+          "representation": "hjm",
+          "calls": 1,
+          "fdm_elapsed": 0.013890574341768124,
+          "gas_elapsed": 0.013890574341768124,
+          "zero_fdm_calls": 0,
+          "changed_after_selection": 0,
+          "maximum_fractional_difference": 0.0
+        },
+        "8": {
+          "representation": "wave",
+          "calls": 2,
+          "fdm_elapsed": 0.013890574341768124,
+          "gas_elapsed": 0.013890574341768124,
+          "zero_fdm_calls": 0,
+          "changed_after_selection": 0,
+          "maximum_fractional_difference": 0.0
+        }
+      },
+      "matched": true,
+      "mismatch_count": 0,
+      "first_mismatch": null
+    },
+    "subcycles": [
+      {
+        "step": 0,
+        "parent_dt": 0.013890574341768124,
+        "child_dt": [
+          0.006945287170884062,
+          0.006945287170884062
+        ],
+        "fine_mass_change": -5.653124523053447e-09,
+        "registered_credit": 5.653124512606872e-09,
+        "requested": 5.653124512606864e-09,
+        "applied": 5.653124512606864e-09,
+        "parent_rounding_l1": 0.0,
+        "closure_over_unsigned": -1.0382982786851236e-09
+      }
+    ],
+    "poisson_means": {
+      "0": 1.0000000002339149,
+      "1": 1.0000000002339218
+    },
+    "peak_half_drift_mass_closure": 1.051121734516475e-09,
+    "remote_faces": [
+      6144,
+      6144,
+      6144,
+      6144
+    ]
+  }
+}

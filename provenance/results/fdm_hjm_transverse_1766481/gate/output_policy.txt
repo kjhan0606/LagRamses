@@ -1,0 +1,4 @@
+Two-rank fixed 128 cubed HJM-wave transverse ghost comparison. Mode gate.
+Output policy: noutput=1 at a=1.1. Unreachable scheduled output. Zero snapshots and backups.
+effective=/gpfs/kjhan/RAR_QUMOND/runs/fdm_hjm_transverse_1766480/effective.nml
+Free bytes before launch: 186215571652608.
