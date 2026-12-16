@@ -149,7 +149,7 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
        & adm_hpm,adm_hpm_gamma,adm_hpm_courant,adm_mol,adm_fH2
   namelist/fdm_params/m_axion,fdm_courant,fdm_nrefine_dB,fdm_hybrid,fdm_split_order,fdm_kinetic, &
        & fdm_wave_courant, &
-       & fdm_outer_ledger, &
+       & fdm_outer_ledger,fdm_density_projection_level, &
        & fdm_dual_soliton_ic,fdm_dual_soliton_rho0,fdm_dual_soliton_rc_box, &
        & fdm_dual_soliton_center_box,fdm_dual_soliton_velocity,fdm_dual_soliton_phase, &
        & fdm_dual_soliton_profile_c, &
@@ -1837,6 +1837,15 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
           .and.nlevelmax==levelmin+1.and.nsubcycle(levelmin)==1.and.fdm_split_order==2 &
           .and..not.fdm_fft_covered_kick_probe.and..not.fdm_fft_uniform_transfer_probe))then
         if(myid==1)write(*,*)'ERROR: composite kinetic requires synchronous fixed periodic two-level pure wave plus gas'
+        call clean_stop
+     end if
+  end if
+
+  if(fdm_density_projection_level/=0)then
+     if(.not.(fdm_density_projection_level>=1.and.fdm_density_projection_level<=levelmin &
+          .and.use_fdm.and..not.fdm_use_hjm.and.hydro.and..not.pic.and..not.star.and..not.sink &
+          .and.ndim==3.and.ncpu==1.and.nboundary==0.and.levelmin==nlevelmax.and.nrestart==0))then
+        if(myid==1)write(*,*)'ERROR: FDM density projection requires single-rank uniform periodic wave hydrodynamics'
         call clean_stop
      end if
   end if

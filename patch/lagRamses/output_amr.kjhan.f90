@@ -29,6 +29,10 @@ subroutine dump_all
   ifout=ifout+1
   if(t>=tout(iout).or.aexp>=aout(iout))iout=iout+1
   output_done=.true.
+  if(fdm_density_projection_level>0)then
+     call output_fdm_density_projection(nchar)
+     return
+  end if
   
   if(IOGROUPSIZEREP>0)call title(((myid-1)/IOGROUPSIZEREP)+1,ncharcpu)
 

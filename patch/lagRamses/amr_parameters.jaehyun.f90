@@ -447,6 +447,7 @@ module amr_parameters
   ! Write raw wave/provenance diagnostics at selected outputs. Disabled by
   ! default; this changes no force or dynamical subgrid calculation.
   logical ::fdm_outer_ledger=.false.
+  integer ::fdm_density_projection_level=0 ! Scheduled uniform-wave mass projection instead of a restart dump
   ! Opt-in, all-wave dual-soliton seed for controlled pure-FDM merger zooms.
   ! Centres and core radii are fractions of the periodic box length; velocities
   ! are code-coordinate velocities.  Sink initial conditions remain the

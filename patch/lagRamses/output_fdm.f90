@@ -1141,3 +1141,94 @@ contains
   end subroutine
 
 end subroutine restore_psi_postlb
+
+! A non-restart output for uniform-wave force comparison. The same
+! scheduled event is consumed as a full dump, but only two mass-weighted
+! density grids and their epoch are written.
+subroutine output_fdm_density_projection(nchar)
+  use amr_commons
+  use hydro_commons, only: uold
+  use poisson_commons, only: psi_re,psi_im
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+#include "amr_index.h"
+  implicit none
+  character(len=5),intent(in)::nchar
+  integer::n,ratio,i,ind,igrid,icell,idx(3),bits(3),unit,status,ierr
+  integer,allocatable::hits(:,:,:)
+  real(dp),allocatable::rho(:,:,:,:)
+  real(dp)::dx,origin(3),rho_gas,rho_wave,weight,source_sum(2),mean_rho(2)
+  character(len=64)::filename
+
+  dx=0.5d0**levelmin
+  ratio=2**(levelmin-fdm_density_projection_level)
+  origin=[dble(icoarse_min),dble(jcoarse_min),dble(kcoarse_min)]
+  n=(icoarse_max-icoarse_min+1)*2**fdm_density_projection_level
+  if(n/=(jcoarse_max-jcoarse_min+1)*2**fdm_density_projection_level.or. &
+     n/=(kcoarse_max-kcoarse_min+1)*2**fdm_density_projection_level)then
+     write(*,*)'ERROR: FDM density projection requires a cubic periodic domain'
+     call clean_stop
+  end if
+  allocate(rho(n,n,n,2),hits(n,n,n))
+  rho=0.0d0
+  hits=0
+  source_sum=0.0d0
+  weight=1.0d0/dble(ratio)**3
+  do i=1,active(levelmin)%ngrid
+     igrid=active(levelmin)%igrid(i)
+     do ind=1,twotondim
+        icell=ICELL_OF(igrid,ind)
+        bits=[iand(ind-1,1),iand(ishft(ind-1,-1),1),iand(ishft(ind-1,-2),1)]
+        idx=floor((xg(igrid,1:3)-origin+(dble(bits)-0.5d0)*dx)/(ratio*dx))+1
+        if(any(idx<1).or.any(idx>n).or.son(icell)/=0)then
+           write(*,*)'ERROR: bad leaf index in uniform FDM density output'
+           call clean_stop
+        end if
+        rho_gas=uold(icell,1)
+        rho_wave=psi_re(icell)**2+psi_im(icell)**2
+        if(.not.(ieee_is_finite(rho_gas).and.ieee_is_finite(rho_wave).and.rho_gas>0.0d0))then
+           write(*,*)'ERROR: invalid density in uniform FDM projection'
+           call clean_stop
+        end if
+        hits(idx(1),idx(2),idx(3))=hits(idx(1),idx(2),idx(3))+1
+        rho(idx(1),idx(2),idx(3),1)=rho(idx(1),idx(2),idx(3),1)+weight*rho_gas
+        rho(idx(1),idx(2),idx(3),2)=rho(idx(1),idx(2),idx(3),2)+weight*rho_wave
+        source_sum=source_sum+[rho_gas,rho_wave]
+     end do
+  end do
+  if(any(hits/=ratio**3))then
+     write(*,*)'ERROR: incomplete uniform FDM density projection'
+     call clean_stop
+  end if
+  mean_rho=[sum(rho(:,:,:,1)),sum(rho(:,:,:,2))]/dble(n)**3
+  if(any(abs(mean_rho-source_sum*weight/dble(n)**3)>1.0d-11*abs(mean_rho)))then
+     write(*,*)'ERROR: FDM density projection did not preserve the component masses'
+     call clean_stop
+  end if
+
+  filename='fdm_density_'//nchar//'.bin'
+  open(newunit=unit,file=trim(filename),status='new',access='stream',form='unformatted',action='write',iostat=status)
+  if(status/=0)then
+     write(*,*)'ERROR: cannot create FDM projected density output',trim(filename)
+     call clean_stop
+  end if
+  write(unit,iostat=status)rho
+  close(unit,iostat=ierr)
+  if(status/=0.or.ierr/=0)then
+     write(*,*)'ERROR: cannot commit FDM projected density data',trim(filename)
+     call clean_stop
+  end if
+
+  filename='fdm_density_'//nchar//'.txt'
+  open(newunit=unit,file=trim(filename),status='new',action='write',iostat=status)
+  if(status/=0)then
+     write(*,*)'ERROR: cannot create FDM projected density metadata',trim(filename)
+     call clean_stop
+  end if
+  write(unit,'(3(I0,1X),7(ES25.16E3,1X))',iostat=status) n,nstep_coarse,levelmin,aexp,t,omega_m,omega_b,boxlen,mean_rho
+  close(unit,iostat=ierr)
+  if(status/=0.or.ierr/=0)then
+     write(*,*)'ERROR: cannot commit FDM projected density metadata',trim(filename)
+     call clean_stop
+  end if
+  write(*,'(A,1X,A,1X,I0,1X,ES25.16E3)') 'RAR_FDM_DENSITY_PROJECTION_V1',nchar,nstep_coarse,aexp
+end subroutine output_fdm_density_projection
