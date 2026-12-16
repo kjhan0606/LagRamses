@@ -1,0 +1,31 @@
+{
+  "initial": {
+    "scale_factor": 0.009999999776482582,
+    "code_mass": 0.0007882157800994153,
+    "leaves": 54186424
+  },
+  "epochs": [
+    {
+      "coarse_step": 8,
+      "scale_factor": 0.01015274613840406,
+      "tag_allowed_global_mass": [
+        0.0007882157801326552,
+        0.0010728474800507063
+      ],
+      "incompatibility_mass": 3.323990388492959e-14,
+      "incompatibility_over_initial_mass": 4.217107132863686e-11,
+      "fractions": null
+    },
+    {
+      "coarse_step": 24,
+      "scale_factor": 0.01046884562391525,
+      "tag_allowed_global_mass": [
+        0.0007882157811457566,
+        0.0010728474800507097
+      ],
+      "incompatibility_mass": 1.0463412905212244e-12,
+      "incompatibility_over_initial_mass": 1.327480769782676e-09,
+      "fractions": null
+    }
+  ]
+}
