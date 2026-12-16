@@ -45,6 +45,29 @@ internal energy, and gravity. These are normalized to the fine-run
 fields. The matched local gravity-switch signal still requires the
 Newtonian endpoint in job 1765503.
 
+## Continuation to z near 86
+
+Grammar job 1765622 resumes the fine QUMOND trajectory from
+job 1764616 at coarse step 24 and integrates through step 72.
+The run keeps the synchronized 0.085 timestep cap, level tracer,
+mass-based refinement with level cap 13, and the 16-rank Hilbert
+layout. The flat-background projection gives z = 85.87 after
+48 steps at the cap and 9.70 hours of steady solve time on the
+reference mesh. The measured endpoint, restart time, and any
+changes to the timestep or leaf geometry require the run logs.
+The job reserves 14 hours and 320 GiB.
+
+The effective input is
+`/gpfs/kjhan/RAR_QUMOND/runs/qumond_g434_sources_1765622/effective.nml`.
+The audited settings retain `noutput=1`, `aout=1.1`,
+`tout=1.0d100`, `foutput=72`, and `fbackup=1000000000`.
+One new HDF5 checkpoint is due at the final coarse step. The
+reference size is 15.43 GB and the run budget is 24 GiB. The
+runner measured 188,644,308,549,632 available bytes before launch.
+The calculation advances the prescribed QUMOND history at the
+previously tested finer step while the independent local
+Newtonian comparison runs.
+
 ## Readiness for a self-consistent galaxy evolution run
 
 Astra 6.3 reviewed Paper II revision 795d22c and the tracked validation
