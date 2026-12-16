@@ -490,5 +490,7 @@ if __name__ == '__main__':
     parser.add_argument('manifest', type=Path)
     parser.add_argument('--sectors', action='store_true', help='Score signed streaming asymmetry')
     parser.add_argument("--plan", type=Path, help="Frozen assignments and job settings before fitting")
+    parser.add_argument("--calibration-only", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(from_manifest(args.manifest, sectors=args.sectors, plan=args.plan), indent=2, allow_nan=False))
+    print(json.dumps(from_manifest(args.manifest, sectors=args.sectors, plan=args.plan,
+                                  calibration_only=args.calibration_only), indent=2, allow_nan=False))
