@@ -19,7 +19,7 @@ build_job=${2:?Pass the completed build job}
 build=$base/builds/bimond_rational_$build_job
 reference=$base/runs/fdm_amr_wave_1766056
 ic_root=$base/runs/fdm_amr_temporal_1765993
-cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/fdm_amr_uniform_transfer_probe.sbatch")
+cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/fdm_amr_uniform_transfer.sbatch")
 (cd "$build" && grep -Fxq BUILD_COMPLETE COMPLETE && sha256sum --strict --status -c payload.sha256)
 binary_revision=$(awk '$1=="commit" {print $2; exit}' "$build/revision.txt")
 git -C "$repo" diff --quiet "$binary_revision" "$rev" -- . ':(exclude)provenance' ':(exclude)tests'
@@ -36,7 +36,7 @@ trap 'touch FAILED' ERR
 cp "$0" job.sbatch
 echo "$rev" > revision.txt
 git -C "$repo" archive "$rev" tests/check_fdm_clock.py \
-    provenance/tools/{fdm_amr_uniform_transfer_probe,fdm_amr_interface,fdm_timestep_convergence,rar_zoom_source,ramses_snapshot_units,lcdm_g205_spatial_refinement_z49,analyze_qumond_spherical_reference}.py | tar -xf -
+    provenance/tools/{fdm_amr_uniform_transfer,fdm_amr_interface,fdm_timestep_convergence,rar_zoom_source,ramses_snapshot_units,lcdm_g205_spatial_refinement_z49,analyze_qumond_spherical_reference}.py | tar -xf -
 
 printf '%s\n' 'Same-binary synchronous all-wave pair with local or patch-uniform FFT transfer.' \
     'Each branch writes two snapshots with noutput=2 and aout=0.009899999778717757,0.0101.' \
@@ -89,7 +89,7 @@ for name in native_wave uniform_wave; do
         done
     )
 done
-"${py[@]}" provenance/tools/fdm_amr_uniform_transfer_probe.py "$root" "$reference" 0.0101 > uniform.json
+"${py[@]}" provenance/tools/fdm_amr_uniform_transfer.py "$root" "$reference" 0.0101 > uniform.json
 sha256sum --strict --status -c inputs.sha256
 sha256sum inputs.sha256 uniform.json {native_wave,uniform_wave}/{run.log,output_*/data_*.h5,output_*/dm_run_provenance_*.txt} > artifacts.sha256
 echo FDM_AMR_UNIFORM_TRANSFER_MEASURED > COMPLETE
