@@ -39,7 +39,7 @@ cloud=$base/analysis/qumond_native_partition_1763018
 (cd "$cloud"; grep -Fxq QUMOND_NATIVE_PARTITION_CHECKED COMPLETE; sha256sum --status -c artifacts.sha256)
 sha256sum "$donor/inputs.sha256" "$fixture/inputs.sha256" "$cloud/artifacts.sha256" > parents.sha256
 git -C "$repo" archive "$revision" -- amr/mpi_mod.f90 \
-    patch/lagRamses/{amr_index.h,bimond_rational.f90,qumond_composite.f90,qumond_composite_clouds.f90,qumond_composite_particles.f90,qumond_native_partition.f90,poisson_commons.f90,qumond_composite_runtime.f90,amr_step.jaehyun.f90,star_formation.kjhan.f90,init_part.f90,sink_particle.kjhan.f90} \
+    patch/lagRamses/{amr_index.h,bimond_rational.f90,qumond_composite.f90,qumond_composite_clouds.f90,qumond_composite_particles.f90,qumond_composite_sinks.f90,qumond_native_partition.f90,poisson_commons.f90,qumond_composite_runtime.f90,amr_step.jaehyun.f90,star_formation.kjhan.f90,init_part.f90,sink_particle.kjhan.f90} \
     provenance/tools/rar_native_particles.py \
     tests/{check_grafic_zoom_reader,check_qumond_cosmo_step,check_qumond_cosmo_stellar,check_qumond_mpi_stellar,stage_qumond_mpi_stellar_drift,stage_qumond_mpi_sink,check_qumond_mpi_sink}.py | tar xf -
 python=/home/kjhan/miniconda3/bin/python
