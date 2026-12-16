@@ -193,7 +193,7 @@ for n in 1 4; do
         fi
         srun --mpi=pmi2 --nodes="$nodes" --ntasks="$n" --ntasks-per-node="$((n/nodes))" \
             --distribution=block:block --cpu-bind=cores --output='rank_%t.log' --error='rank_%t.log' \
-            bash -c 'printf "MPI rank %s on %s\n" "$SLURM_PROCID" "$HOSTNAME"; exec "$@"' _ \
+            bash -c 'printf "MPI rank %s on %s\n" "$SLURM_PROCID" "$(hostname -s)"; exec "$@"' _ \
             ../../ramses_final3d effective.nml > launcher.log 2>&1
         awk '/^MPI rank / {print $3, $5}' rank_*.log | sort -n > placement.txt
         test "$(wc -l < placement.txt)" -eq "$n"
