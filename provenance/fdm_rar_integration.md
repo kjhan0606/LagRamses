@@ -1023,7 +1023,10 @@ accumulated parent credit. It writes no simulation snapshots.
 Its effective namelist is
 `/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_clock_1765916/hjm_wave/effective.nml`.
 The only scheduled scale factor is the unreachable 1.1 and
-both periodic output counters are one billion.
+both periodic output counters are one billion. Run 1765916
+completed the RAMSES evolution, but every fine half-drift
+reported zero remote faces and zero remote transferred mass.
+The original patch did not exercise inter-rank parent credits.
 
 Grammar 1765919 uses the verified one-rank executable to
 compare HJM–wave runs with and without subcycling at the
@@ -1049,9 +1052,29 @@ synchronous force-change RMS. The difference is 0.774 per cent
 when keeping Fourier radii up to eight. Both conserve the
 global mass at the stored precision. The accumulated wave mass
 inside the refined patch differs by 15.5 per cent, which still
-requires time and spatial convergence tests. A separate
-no-output run, 1765924, uses a stronger synthetic phase gradient
-and an adaptive wave CFL to exercise unequal native child intervals.
+requires time and spatial convergence tests. Run 1765924 uses
+a stronger synthetic phase gradient and an adaptive wave CFL.
+Both accepted child intervals remained equal with the reduced
+Courant factor shared by the HJM and wave levels. The run
+failed the unequal-interval test.
+
+Grammar build 1765968 compiles revision `f848812e` for two
+four-step tests. Run 1765969 moves a corner of the fine patch
+to the Hilbert midplanes to test remote parent credits with
+two MPI ranks. Run 1765970 applies a wave Courant factor of
+`2e-6` while keeping the HJM Courant factor at 0.5. The
+phase-limited wave then has an independent timestep constraint.
+Both jobs depend on the same isolated build.
+The effective namelists are at
+`/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_clock_1765969/hjm_wave/effective.nml`
+and
+`/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_clock_1765970/hjm_wave/effective.nml`.
+Both retain the unreachable scale factor 1.1 and proper-time
+output sentinel `1e100` with periodic output and backup
+counters of one billion. The jobs expect zero dumps and zero
+backups. The runner budgets 2 GiB in available space for
+inputs and diagnostics. The filesystem showed 172 TiB available
+before submission and the runner rechecks at startup.
 
 ### Matched baryonic accelerations for FDM and QUMOND
 
