@@ -21,39 +21,6 @@ def common(g,s):
     return lo,hi
 
 base = src/'hgz_1762299'
-rows,summary = [],[]
-with np.load(base/'forces.npz') as f:
-    for case in read(base/'cases.csv'):
-        tag,step,ref = case['tag'],case['step'],case['ref']
-        g,s = f[step+'_'+tag]
-        for mid in (72,88,104,0):
-            idx = np.searchsorted(f['r'],mid+np.array([-32,0,32])) if mid else np.arange(7)
-            a,b = g[idx],s[idx]
-            pair = common(a,b)
-            if not mid:
-                assert int(pair is not None)==int(case['passed'])
-            row = dict(tag=tag,ref=ref,step=step,height=case['height'],mid=mid,
-                       passed=int(pair is not None),lo=pair[0] if pair else '',hi=pair[1] if pair else '')
-            if ref=='isolated':
-                loss,ml,x,y = solve(a,b)
-                assert abs(loss)>1e-8 and (not pair or loss<0)
-                row.update(free=int(loss<0),loss=loss,ml=ml,x=x,y=y)
-            else:
-                row.update(free='',loss='',ml='',x='',y='')
-            rows.append(row)
-assert len(rows)==1280
-for ref,mid in product(('isolated','32','16','8','point'),(72,88,104,0)):
-    group = [a for a in rows if a['ref']==ref and a['mid']==mid]
-    assert len(group)==64
-    passed = [a for a in group if a['passed']]
-    lo = max(a['lo'] for a in passed) if len(passed)==64 else 1
-    hi = min(a['hi'] for a in passed) if len(passed)==64 else 0
-    summary.append(dict(ref=ref,mid=mid,total=len(group),passed=len(passed),
-                        lo=lo if lo<=hi else '',hi=hi if lo<=hi else '',
-                        free=sum(a['free'] for a in group) if ref=='isolated' else ''))
-save('cases.csv',rows)
-save('summary.csv',summary)
-base = src/'hgz_1762299'
 coverage = {}
 for mode,folder in [('sip','hgmask_1762207'),('tan','hgtan_1762213')]:
     for a in read(src/folder/'sectors.csv'):
