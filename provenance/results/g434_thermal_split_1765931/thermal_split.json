@@ -1,0 +1,527 @@
+{
+  "scale_factor": 0.01046884562391525,
+  "steps": [
+    24,
+    16,
+    24
+  ],
+  "gamma": 1.6666666666666667,
+  "regions": {
+    "unmarked": {
+      "volume": 0.9990990161895752,
+      "fields": {
+        "log_internal_energy": {
+          "qumond_timestep": {
+            "mean": 0.00012763346714525414,
+            "rms": 0.00012763346821336797,
+            "rms_about_mean": 1.651224228369283e-08,
+            "squared_rms_fraction_in_mean": 0.9999999832627939
+          },
+          "gravity_model": {
+            "mean": -1.8961433583239365e-08,
+            "rms": 5.692618303527228e-06,
+            "rms_about_mean": 5.692586724301149e-06,
+            "squared_rms_fraction_in_mean": 1.1094767575871283e-05
+          },
+          "raw_timestep_to_gravity": 22.42087233115286,
+          "spatial_timestep_to_gravity": 0.00290065713240758,
+          "spatial_correlation": 0.9897099142094798
+        },
+        "adiabatic_compression": {
+          "qumond_timestep": {
+            "mean": -3.4780662510203138e-12,
+            "rms": 1.0079215115103978e-09,
+            "rms_about_mean": 1.0079155105565935e-09,
+            "squared_rms_fraction_in_mean": 1.1907546116617475e-05
+          },
+          "gravity_model": {
+            "mean": -1.8263596977238982e-08,
+            "rms": 5.778071328252418e-06,
+            "rms_about_mean": 5.778042463966332e-06,
+            "squared_rms_fraction_in_mean": 9.99095108078393e-06
+          },
+          "raw_timestep_to_gravity": 0.0001744390912209878,
+          "spatial_timestep_to_gravity": 0.00017443892405468944,
+          "spatial_correlation": 0.9947835317478562
+        },
+        "log_entropy_proxy": {
+          "qumond_timestep": {
+            "mean": 0.00012763347062331982,
+            "rms": 0.00012763347156699622,
+            "rms_about_mean": 1.5520611799372553e-08,
+            "squared_rms_fraction_in_mean": 0.9999999852127127
+          },
+          "gravity_model": {
+            "mean": -6.978366059866393e-10,
+            "rms": 8.55727757179933e-08,
+            "rms_about_mean": 8.556993028017103e-08,
+            "squared_rms_fraction_in_mean": 6.650223720398557e-05
+          },
+          "raw_timestep_to_gravity": 1491.519592488325,
+          "spatial_timestep_to_gravity": 0.18137927363684106,
+          "spatial_correlation": -0.992066226943902
+        }
+      }
+    },
+    "initial_zoom_mask": {
+      "volume": 0.0009009838104248047,
+      "fields": {
+        "log_internal_energy": {
+          "qumond_timestep": {
+            "mean": 0.00012768527423389318,
+            "rms": 0.00012768527472598797,
+            "rms_about_mean": 1.121010776581797e-08,
+            "squared_rms_fraction_in_mean": 0.9999999922920667
+          },
+          "gravity_model": {
+            "mean": 2.1013512595209097e-05,
+            "rms": 2.189020852837155e-05,
+            "rms_about_mean": 6.132986044870738e-06,
+            "squared_rms_fraction_in_mean": 0.9215046092843564
+          },
+          "raw_timestep_to_gravity": 5.832985764411386,
+          "spatial_timestep_to_gravity": 0.0018278384597325851,
+          "spatial_correlation": 0.9243473915466852
+        },
+        "adiabatic_compression": {
+          "qumond_timestep": {
+            "mean": 4.047344903780566e-09,
+            "rms": 4.898368063314714e-09,
+            "rms_about_mean": 2.7591681560831015e-09,
+            "squared_rms_fraction_in_mean": 0.6827121013160912
+          },
+          "gravity_model": {
+            "mean": 2.1337611866246294e-05,
+            "rms": 2.2228788621674448e-05,
+            "rms_about_mean": 6.2310001951940875e-06,
+            "squared_rms_fraction_in_mean": 0.9214250817967793
+          },
+          "raw_timestep_to_gravity": 0.00022036144869084324,
+          "spatial_timestep_to_gravity": 0.00044281304279387155,
+          "spatial_correlation": 0.743006823499233
+        },
+        "log_entropy_proxy": {
+          "qumond_timestep": {
+            "mean": 0.00012768122688898962,
+            "rms": 0.0001276812272017597,
+            "rms_about_mean": 8.93698686913816e-09,
+            "squared_rms_fraction_in_mean": 0.9999999951007664
+          },
+          "gravity_model": {
+            "mean": -3.2409927103725177e-07,
+            "rms": 3.386271963629315e-07,
+            "rms_about_mean": 9.812257961214313e-08,
+            "squared_rms_fraction_in_mean": 0.9160357825943128
+          },
+          "raw_timestep_to_gravity": 377.0554420115578,
+          "spatial_timestep_to_gravity": 0.09107981979748284,
+          "spatial_correlation": -0.9447800086676258
+        }
+      }
+    }
+  },
+  "by_level": {
+    "8": {
+      "unmarked": {
+        "volume": 0.9984569549560547,
+        "fields": {
+          "log_internal_energy": {
+            "qumond_timestep": {
+              "mean": 0.00012763343350599547,
+              "rms": 0.00012763343456720396,
+              "rms_about_mean": 1.6458777712607304e-08,
+              "squared_rms_fraction_in_mean": 0.9999999833709956
+            },
+            "gravity_model": {
+              "mean": -3.198142353843443e-08,
+              "rms": 5.668565633478983e-06,
+              "rms_about_mean": 5.66847541492485e-06,
+              "squared_rms_fraction_in_mean": 3.18309223273343e-05
+            },
+            "raw_timestep_to_gravity": 22.51600189885623,
+            "spatial_timestep_to_gravity": 0.0029035633936546775,
+            "spatial_correlation": 0.98982399010202
+          },
+          "adiabatic_compression": {
+            "qumond_timestep": {
+              "mean": -6.111423610041893e-12,
+              "rms": 1.0006561622461018e-09,
+              "rms_about_mean": 1.0006374995684278e-09,
+              "squared_rms_fraction_in_mean": 3.7300532079854066e-05
+            },
+            "gravity_model": {
+              "mean": -3.1489412053921585e-08,
+              "rms": 5.753604519319912e-06,
+              "rms_about_mean": 5.753518348077723e-06,
+              "squared_rms_fraction_in_mean": 2.9953604426474917e-05
+            },
+            "raw_timestep_to_gravity": 0.0001739181340820383,
+            "spatial_timestep_to_gravity": 0.000173917495179753,
+            "spatial_correlation": 0.9957287253733059
+          },
+          "log_entropy_proxy": {
+            "qumond_timestep": {
+              "mean": 0.00012763343961741844,
+              "rms": 0.000127633440555311,
+              "rms_about_mean": 1.5472973522544472e-08,
+              "squared_rms_fraction_in_mean": 0.9999999853033412
+            },
+            "gravity_model": {
+              "mean": -4.920114844990009e-10,
+              "rms": 8.515551016818602e-08,
+              "rms_about_mean": 8.515408878440984e-08,
+              "squared_rms_fraction_in_mean": 3.338296983414478e-05
+            },
+            "raw_timestep_to_gravity": 1498.8277364932594,
+            "spatial_timestep_to_gravity": 0.18170558505673648,
+            "spatial_correlation": -0.9923351222808848
+          }
+        }
+      }
+    },
+    "9": {
+      "unmarked": {
+        "volume": 0.00046228617429733276,
+        "fields": {
+          "log_internal_energy": {
+            "qumond_timestep": {
+              "mean": 0.00012768466083445948,
+              "rms": 0.00012768466184496285,
+              "rms_about_mean": 1.60639833765634e-08,
+              "squared_rms_fraction_in_mean": 0.9999999841718911
+            },
+            "gravity_model": {
+              "mean": 1.9756766996229782e-05,
+              "rms": 2.0778671723686243e-05,
+              "rms_about_mean": 6.436097921676137e-06,
+              "squared_rms_fraction_in_mean": 0.9040577890525094
+            },
+            "raw_timestep_to_gravity": 6.1449867221017405,
+            "spatial_timestep_to_gravity": 0.0024959196662408607,
+            "spatial_correlation": 0.8298477145318919
+          },
+          "adiabatic_compression": {
+            "qumond_timestep": {
+              "mean": 3.801737527984054e-09,
+              "rms": 4.362687540269497e-09,
+              "rms_about_mean": 2.1400547521828504e-09,
+              "squared_rms_fraction_in_mean": 0.7593745548286012
+            },
+            "gravity_model": {
+              "mean": 2.0070678878529045e-05,
+              "rms": 2.1112939445719083e-05,
+              "rms_about_mean": 6.551645701163098e-06,
+              "squared_rms_fraction_in_mean": 0.9037050741317503
+            },
+            "raw_timestep_to_gravity": 0.00020663572457477433,
+            "spatial_timestep_to_gravity": 0.00032664384641601296,
+            "spatial_correlation": 0.9001270752106599
+          },
+          "log_entropy_proxy": {
+            "qumond_timestep": {
+              "mean": 0.00012768085909693205,
+              "rms": 0.000127680859900255,
+              "rms_about_mean": 1.4322637088782005e-08,
+              "squared_rms_fraction_in_mean": 0.999999987416705
+            },
+            "gravity_model": {
+              "mean": -3.139118822994073e-07,
+              "rms": 3.3516500000277384e-07,
+              "rms_about_mean": 1.1745172360635007e-07,
+              "squared_rms_fraction_in_mean": 0.8771991232105932
+            },
+            "raw_timestep_to_gravity": 380.9492634946916,
+            "spatial_timestep_to_gravity": 0.12194488636697748,
+            "spatial_correlation": -0.865106282676377
+          }
+        }
+      }
+    },
+    "10": {
+      "unmarked": {
+        "volume": 0.00016680266708135605,
+        "fields": {
+          "log_internal_energy": {
+            "qumond_timestep": {
+              "mean": 0.0001276881000279894,
+              "rms": 0.00012768810119671213,
+              "rms_about_mean": 1.7276109815750578e-08,
+              "squared_rms_fraction_in_mean": 0.9999999816941013
+            },
+            "gravity_model": {
+              "mean": 2.127666156662058e-05,
+              "rms": 2.2657614597182317e-05,
+              "rms_about_mean": 7.789170162086583e-06,
+              "squared_rms_fraction_in_mean": 0.8818172714392423
+            },
+            "raw_timestep_to_gravity": 5.6355491726208164,
+            "spatial_timestep_to_gravity": 0.002217965387358107,
+            "spatial_correlation": 0.8334970528756923
+          },
+          "adiabatic_compression": {
+            "qumond_timestep": {
+              "mean": 4.6144851948800175e-09,
+              "rms": 5.642352400088445e-09,
+              "rms_about_mean": 3.246947334500047e-09,
+              "squared_rms_fraction_in_mean": 0.6688459470250465
+            },
+            "gravity_model": {
+              "mean": 2.161240757085273e-05,
+              "rms": 2.301834917720935e-05,
+              "rms_about_mean": 7.921378531245796e-06,
+              "squared_rms_fraction_in_mean": 0.8815723295892304
+            },
+            "raw_timestep_to_gravity": 0.00024512411192697446,
+            "spatial_timestep_to_gravity": 0.0004098967524014282,
+            "spatial_correlation": 0.8436079386291987
+          },
+          "log_entropy_proxy": {
+            "qumond_timestep": {
+              "mean": 0.00012768348554279457,
+              "rms": 0.00012768348638266693,
+              "rms_about_mean": 1.4644987565151164e-08,
+              "squared_rms_fraction_in_mean": 0.9999999868444639
+            },
+            "gravity_model": {
+              "mean": -3.357460042323185e-07,
+              "rms": 3.611986029379835e-07,
+              "rms_about_mean": 1.3318803026692382e-07,
+              "squared_rms_fraction_in_mean": 0.8640315118653004
+            },
+            "raw_timestep_to_gravity": 353.4993915925797,
+            "spatial_timestep_to_gravity": 0.10995723516445854,
+            "spatial_correlation": -0.851360494205155
+          }
+        }
+      },
+      "initial_zoom_mask": {
+        "volume": 3.325659781694412e-05,
+        "fields": {
+          "log_internal_energy": {
+            "qumond_timestep": {
+              "mean": 0.00012767457111522603,
+              "rms": 0.0001276745717649105,
+              "rms_about_mean": 1.2880076568905751e-08,
+              "squared_rms_fraction_in_mean": 0.9999999898228056
+            },
+            "gravity_model": {
+              "mean": 1.7455959695264672e-05,
+              "rms": 1.8375607876985553e-05,
+              "rms_about_mean": 5.740421235939819e-06,
+              "squared_rms_fraction_in_mean": 0.902410274751953
+            },
+            "raw_timestep_to_gravity": 6.948046160955357,
+            "spatial_timestep_to_gravity": 0.002243751118518227,
+            "spatial_correlation": 0.8655918223584982
+          },
+          "adiabatic_compression": {
+            "qumond_timestep": {
+              "mean": 1.2059725208768952e-09,
+              "rms": 2.542728350902588e-09,
+              "rms_about_mean": 2.2385481333609114e-09,
+              "squared_rms_fraction_in_mean": 0.22494424860220105
+            },
+            "gravity_model": {
+              "mean": 1.7721065891093077e-05,
+              "rms": 1.865681877224163e-05,
+              "rms_about_mean": 5.834441737116342e-06,
+              "squared_rms_fraction_in_mean": 0.902203473759756
+            },
+            "raw_timestep_to_gravity": 0.00013628949189803795,
+            "spatial_timestep_to_gravity": 0.00038367820508347525,
+            "spatial_correlation": 0.6627095070334638
+          },
+          "log_entropy_proxy": {
+            "qumond_timestep": {
+              "mean": 0.00012767336514270483,
+              "rms": 0.0001276733656352446,
+              "rms_about_mean": 1.121465194088849e-08,
+              "squared_rms_fraction_in_mean": 0.9999999922843773
+            },
+            "gravity_model": {
+              "mean": -2.651061958284195e-07,
+              "rms": 2.8137271570921384e-07,
+              "rms_about_mean": 9.428313782942191e-08,
+              "squared_rms_fraction_in_mean": 0.8877195638126525
+            },
+            "raw_timestep_to_gravity": 453.7517623677106,
+            "spatial_timestep_to_gravity": 0.11894652849991227,
+            "spatial_correlation": -0.8946411466263049
+          }
+        }
+      }
+    },
+    "11": {
+      "unmarked": {
+        "volume": 1.2972392141819e-05,
+        "fields": {
+          "log_internal_energy": {
+            "qumond_timestep": {
+              "mean": 0.00012769577689649287,
+              "rms": 0.0001276957784427489,
+              "rms_about_mean": 1.9872109252100473e-08,
+              "squared_rms_fraction_in_mean": 0.9999999757821908
+            },
+            "gravity_model": {
+              "mean": 2.3545464273431825e-05,
+              "rms": 2.5487631784493592e-05,
+              "rms_about_mean": 9.758610870942313e-06,
+              "squared_rms_fraction_in_mean": 0.8534057173406858
+            },
+            "raw_timestep_to_gravity": 5.010107628769091,
+            "spatial_timestep_to_gravity": 0.0020363666012416354,
+            "spatial_correlation": 0.8253800606899289
+          },
+          "adiabatic_compression": {
+            "qumond_timestep": {
+              "mean": 7.698017620259853e-09,
+              "rms": 9.26564768058071e-09,
+              "rms_about_mean": 5.156816038877042e-09,
+              "squared_rms_fraction_in_mean": 0.6902497162105885
+            },
+            "gravity_model": {
+              "mean": 2.3918188573673224e-05,
+              "rms": 2.5893261454325655e-05,
+              "rms_about_mean": 9.918731980262108e-06,
+              "squared_rms_fraction_in_mean": 0.8532632834001882
+            },
+            "raw_timestep_to_gravity": 0.0003578401159284172,
+            "spatial_timestep_to_gravity": 0.000519906783360908,
+            "spatial_correlation": 0.8277205262244348
+          },
+          "log_entropy_proxy": {
+            "qumond_timestep": {
+              "mean": 0.00012768807887887258,
+              "rms": 0.00012768807985271603,
+              "rms_about_mean": 1.5770110990650537e-08,
+              "squared_rms_fraction_in_mean": 0.9999999847465253
+            },
+            "gravity_model": {
+              "mean": -3.727243002413723e-07,
+              "rms": 4.059442056353086e-07,
+              "rms_about_mean": 1.6083312500371633e-07,
+              "squared_rms_fraction_in_mean": 0.8430294039745543
+            },
+            "raw_timestep_to_gravity": 314.545886060579,
+            "spatial_timestep_to_gravity": 0.09805263057772547,
+            "spatial_correlation": -0.8203692429208337
+          }
+        }
+      },
+      "initial_zoom_mask": {
+        "volume": 7.92109640315175e-05,
+        "fields": {
+          "log_internal_energy": {
+            "qumond_timestep": {
+              "mean": 0.00012768481053508152,
+              "rms": 0.00012768481187916338,
+              "rms_about_mean": 1.8526674608394116e-08,
+              "squared_rms_fraction_in_mean": 0.99999997894688
+            },
+            "gravity_model": {
+              "mean": 2.0675996409332472e-05,
+              "rms": 2.2215844857012146e-05,
+              "rms_about_mean": 8.12692655264607e-06,
+              "squared_rms_fraction_in_mean": 0.8661781584892593
+            },
+            "raw_timestep_to_gravity": 5.747465950585323,
+            "spatial_timestep_to_gravity": 0.0022796655646361123,
+            "spatial_correlation": 0.8434173552203583
+          },
+          "adiabatic_compression": {
+            "qumond_timestep": {
+              "mean": 3.6145439030305054e-09,
+              "rms": 6.4503107658154944e-09,
+              "rms_about_mean": 5.3424321566736125e-09,
+              "squared_rms_fraction_in_mean": 0.3140116281949627
+            },
+            "gravity_model": {
+              "mean": 2.0997192443318018e-05,
+              "rms": 2.2563608431992025e-05,
+              "rms_about_mean": 8.260407675806949e-06,
+              "squared_rms_fraction_in_mean": 0.8659749881233246
+            },
+            "raw_timestep_to_gravity": 0.0002858723056313041,
+            "spatial_timestep_to_gravity": 0.000646751633375252,
+            "spatial_correlation": 0.6862254529676283
+          },
+          "log_entropy_proxy": {
+            "qumond_timestep": {
+              "mean": 0.0001276811959911787,
+              "rms": 0.00012768119678714941,
+              "rms_about_mean": 1.4256962775260976e-08,
+              "squared_rms_fraction_in_mean": 0.9999999875319039
+            },
+            "gravity_model": {
+              "mean": -3.211960339856466e-07,
+              "rms": 3.480056704883423e-07,
+              "rms_about_mean": 1.3394422139059234e-07,
+              "squared_rms_fraction_in_mean": 0.851858982552537
+            },
+            "raw_timestep_to_gravity": 366.894012410716,
+            "spatial_timestep_to_gravity": 0.1064395509358071,
+            "spatial_correlation": -0.877651383785972
+          }
+        }
+      }
+    },
+    "12": {
+      "initial_zoom_mask": {
+        "volume": 0.0007885162485763431,
+        "fields": {
+          "log_internal_energy": {
+            "qumond_timestep": {
+              "mean": 0.0001276857722316751,
+              "rms": 0.00012768577261156215,
+              "rms_about_mean": 9.849484307261096e-09,
+              "squared_rms_fraction_in_mean": 0.9999999940496574
+            },
+            "gravity_model": {
+              "mean": 2.1197461992228325e-05,
+              "rms": 2.199334284920983e-05,
+              "rms_about_mean": 5.862997080924119e-06,
+              "squared_rms_fraction_in_mean": 0.9289348188986581
+            },
+            "raw_timestep_to_gravity": 5.805655533449278,
+            "spatial_timestep_to_gravity": 0.0016799401690489383,
+            "spatial_correlation": 0.9601317241435342
+          },
+          "adiabatic_compression": {
+            "qumond_timestep": {
+              "mean": 4.210660451585856e-09,
+              "rms": 4.7920789115697325e-09,
+              "rms_about_mean": 2.2878721240843306e-09,
+              "squared_rms_fraction_in_mean": 0.7720626097265892
+            },
+            "gravity_model": {
+              "mean": 2.152434101217473e-05,
+              "rms": 2.233320331145271e-05,
+              "rms_about_mean": 5.956065323877445e-06,
+              "squared_rms_fraction_in_mean": 0.9288758866470018
+            },
+            "raw_timestep_to_gravity": 0.00021457194674407958,
+            "spatial_timestep_to_gravity": 0.0003841247534529907,
+            "spatial_correlation": 0.7859657370979956
+          },
+          "log_entropy_proxy": {
+            "qumond_timestep": {
+              "mean": 0.00012768156157122375,
+              "rms": 0.00012768156181722503,
+              "rms_about_mean": 7.925884972286117e-09,
+              "squared_rms_fraction_in_mean": 0.9999999961466438
+            },
+            "gravity_model": {
+              "mean": -3.2687901994646177e-07,
+              "rms": 3.398803419818177e-07,
+              "rms_about_mean": 9.310613934922876e-08,
+              "squared_rms_fraction_in_mean": 0.9249579750133513
+            },
+            "raw_timestep_to_gravity": 375.666215564934,
+            "spatial_timestep_to_gravity": 0.08512741509512252,
+            "spatial_correlation": -0.9728409297981793
+          }
+        }
+      }
+    }
+  }
+}
