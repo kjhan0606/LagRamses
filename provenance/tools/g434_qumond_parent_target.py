@@ -19,20 +19,18 @@ def audit(log, mode):
         r"ERROR:|FATAL:|failed to converge|did not converge|NaN/Inf detected|MPI_ABORT",text,re.I
     ):
         raise ValueError("Unsuccessful parent evolution")
-    for marker in ("IC/namelist omega_b consistent:", "RAR_QUMOND_FRESH_V1", "RAR_COMPOSITE_MODEL_V1"):
+    for marker in ("IC/namelist omega_b consistent:", "RAR_EMPTY_PIC_GRAFIC_V1", "RAR_COMPOSITE_MODEL_V1"):
         if marker not in text:
             raise ValueError(f"No validated startup marker {marker}")
     fields = records(text,"RAR_QUMOND_PUBLICATION_V1",10)
     ends = records(text,"RAR_QUMOND_EVOLVE_END_V1",5)
     inventory = re.sub(r"RAR_GLOBAL_INVENTORY_V1\s*","RAR_GLOBAL_INVENTORY_V1",text)
     endpoint = records(inventory,"RAR_GLOBAL_INVENTORY_V1after_native_birth",33)
-    sink = records(re.sub(r"RAR_NATIVE_SINK_INVENTORY_V1\s*","RAR_NATIVE_SINK_INVENTORY_V1",text),
-                   "RAR_NATIVE_SINK_INVENTORY_V1after_creation",13)
     epochs=np.arange(len(ends))
-    if (len(ends)==0 or len(fields)<2*len(ends)+1 or len(endpoint)!=len(ends) or len(sink)!=len(ends)
-            or not all(np.isfinite(a).all() for a in (fields,ends,endpoint,sink))):
+    if (len(ends)==0 or len(fields)<2*len(ends)+1 or len(endpoint)!=len(ends)
+            or not all(np.isfinite(a).all() for a in (fields,ends,endpoint))):
         raise ValueError("Incomplete or invalid evolution audits")
-    for record in (ends,endpoint,sink):
+    for record in (ends,endpoint):
         np.testing.assert_array_equal(record[:,0],epochs)
     np.testing.assert_array_equal(np.unique(fields[:,0]),epochs)
     np.testing.assert_array_equal(fields[:,2],np.full(len(fields),N**3))
@@ -45,7 +43,7 @@ def audit(log, mode):
     if np.any(endpoint[:,3]<=0) or np.any(endpoint[:,7]<=0) or np.any(np.diff(endpoint[:,1])<=0):
         raise ValueError("Invalid gas mass, energy or epoch")
     if mode=="gate":
-        if len(ends)!=2 or np.any(endpoint[:,24]) or np.any(sink[:,2]):
+        if len(ends)!=2 or np.any(endpoint[:,24]):
             raise ValueError("Unexpected reader gate step or source inventory")
         np.testing.assert_allclose(endpoint[:,3],1.,rtol=3e-6,atol=0)
     elif not np.r_[.01,endpoint[:,1]][-2] < .020 <= endpoint[-1,1]:
@@ -54,7 +52,7 @@ def audit(log, mode):
                 time_start=float(ends[0,1]),time_final=float(ends[-1,2]),
                 min_dt=float(ends[:,3].min()),maximum_relative_residual=float(np.max(abs(fields[:,5:7]))),
                 final_rms_force=float(fields[-1,-1]),gas_mass_code=float(endpoint[-1,3]),
-                energy_code=float(endpoint[-1,7]),stars=int(endpoint[-1,24]),sinks=int(sink[-1,2]))
+                energy_code=float(endpoint[-1,7]),stars=int(endpoint[-1,24]),sinks=0)
 
 
 def peaks(initial, final, marker):

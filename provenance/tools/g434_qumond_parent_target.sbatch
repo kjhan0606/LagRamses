@@ -51,22 +51,26 @@ done
 sed -e "s/^ nstepmax=4$/ nstepmax=$steps/" \
     -e 's/^ levelmax=13$/ levelmax=8/' \
     -e 's/^ ngridtot=40000000$/ ngridtot=8000000/' \
+    -e 's/^ sink=.true.$/ sink=.false./' -e 's/^ sink_AGN=.true.$/ sink_AGN=.false./' \
+    -e 's/^ agn=.true.$/ agn=.false./' -e 's/^ smbh=.true.$/ smbh=.false./' \
+    -e 's/^ bondi=.true.$/ bondi=.false./' -e 's/^ create_sinks=.true.$/ create_sinks=.false./' \
     -e 's/^ nsubcycle=6\*1$/ nsubcycle=1/' \
     -e 's/^ nexpand=6\*0$/ nexpand=0/' \
     -e '/^ initfile([2-5])=/d' -e 's/^ m_refine=.*$/ m_refine=-1./' \
     -e 's/^ foutput=4$/ foutput=1000000000/' \
     -e "s/^ aout=1.1$/ aout=$target/" "$donor/effective.nml" > effective.nml
-for field in cosmo=.true. hydro=.true. pic=.true. poisson=.true. sink=.true. rt=.false. \
+for field in cosmo=.true. hydro=.true. pic=.true. poisson=.true. sink=.false. rt=.false. \
     "radiation_transport='none'" levelmin=8 levelmax=8 ngridtot=8000000 ngridmax_auto=.false. \
     nsubcycle=1 'm_refine=-1.' 'ic_refmap_fixed=.false.' "nstepmax=$steps" noutput=1 \
     "aout=$target" tout=1.0d100 foutput=1000000000 fbackup=1000000000 \
     use_mond=.true. use_fftw=.true. abort_on_mg_nonconvergence=.true. \
-    "riemann='hllc'" pressure_fix=.false. cooling=.true. metal=.true. sink_AGN=.true. \
-    create_sinks=.true. dust_mass_enabled=.false.; do
+    "riemann='hllc'" pressure_fix=.false. cooling=.true. metal=.true. sink_AGN=.false. agn=.false. smbh=.false. bondi=.false. \
+    create_sinks=.false. dust_mass_enabled=.false.; do
     grep -Fxq "$field" <(sed 's/^[[:space:]]*//' effective.nml)
 done
 test "$(grep -c '^ initfile(' effective.nml)" = 1
 printf '%s\n' "Independent density peak selection, $mode, fixed 256 cubed parent mesh." \
+    "Stellar channels and cooling enabled; sinks and AGN disabled because the parent Bondi aperture is unresolved." \
     "effective_namelist=$out/effective.nml" "noutput=1 aout=$target tout=1e100 foutput=fbackup=1e9" \
     "gate: no full dumps; target: one HDF5 dump estimated 4-6 GiB, cap 8 GiB; no backups" \
     "budget_bytes=$budget free_bytes=$free nstepmax=$steps" > output_policy.txt
@@ -82,9 +86,9 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FA
 while IFS= read -r key; do unset "$key"; done < <(compgen -e RAR_ || true)
 export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
 export RAR_QUMOND_STELLAR_PIC=1 RAR_QUMOND_STELLAR_SOURCES=1 RAR_NATIVE_PARTICLE_ROLE=baryon
-export RAR_QUMOND_SINK_SOURCES=1 RAR_QUMOND_FRESH_SINK=1 RAR_GLOBAL_INVENTORY=1
+export RAR_GLOBAL_INVENTORY=1
 export RAR_QUMOND_FFT_PRECOND=1 RAR_QUMOND_MPI_FFT=1 RAR_QUMOND_EVOLVE_DT=0.085 RAR_COOLING_FRW_INTEGRAL=1
-export RAR_NATIVE_PARTICLE_CLOUD_WIDTH=0.00390625 RAR_NATIVE_SINK_CLOUD_WIDTH=0.00390625
+export RAR_NATIVE_PARTICLE_CLOUD_WIDTH=0.00390625
 export PHASE0_STELLAR_ENRICHMENT=1 PHASE0_YIELD_TABLE="$out/ssp/phase0_yields.dat"
 export PHASE0_SNIA_RUNTIME_CONTRACT="$out/ssp/snia_effective_ssp_runtime.nml"
 TIMEFORMAT='elapsed_seconds=%R'
