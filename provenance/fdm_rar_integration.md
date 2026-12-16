@@ -943,8 +943,34 @@ the sensitivity to the timestep. A matched clock with a vanishing
 interface current or nonclosing flux does not verify coupling.
 The all-wave coarse FFT already transfers amplitudes to its
 descendants, so it needs independent flux accounting before using
-the same scheduling approach. The subcycling design is pending
-implementation.
+the same scheduling approach. Revision `bc9f2aa1` implements the first HJM–wave path behind
+`RAR_FDM_HJM_SUBCYCLE=1`. It uses two active levels without
+particles, stellar sources, sinks, or radiative transfer. The
+temporary parent fields retain the HJM end-state predictor and
+the coarse start potential. The fine CN half-drifts interpolate
+the neighboring coarse density and unwrapped action at one
+quarter and three quarters of each accepted child interval.
+They refresh covered parents at each child start. Coarse leaf
+credits remain in a register until the coarse HJM update over
+the two accepted intervals has completed. A nonleaf credit or
+a proposed density below the floor stops the experiment.
+The case deliberately leaves the native all-wave path separate.
+The predictor arrays scale with allocated cell indices and would
+need a separate memory assessment for a large live AMR zoom.
+
+Grammar build 1765870 and job 1765872 exercise four coarse
+steps of this new path on the fixed L6–L7 patch. The effective
+namelist is
+`/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_clock_1765872/hjm_wave/effective.nml`.
+It uses the usual unreachable scheduled output at 1.1 with a
+dummy time of 1e100 and disabled periodic and backup clocks.
+The job expects no snapshots or backups. It verifies four
+half-drifts per coarse step, each accepted fine interval, their
+sum at the parent, and one application of the deferred mass
+credits. A synthetic verifier check already covers unequal
+child intervals and rejects an inconsistent parent interval
+or credit. The native experiment, especially boundary
+convergence, remains to be measured.
 
 Grammar build 1765843 and synchronous comparison 1765845
 prepare the measured flux reference for that repair. With
