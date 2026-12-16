@@ -1,0 +1,11 @@
+# Initial gas mass check for Group 480
+
+Grammar 1763096 at 9d5594c3 rechecks the [L11 log](../g480_hread_1762979/README.md) and [raw gas fields](../g480_reaudit_1762967/README.md) at z = 99. The regression writes the [L12 configuration](effective.nml) without executing lagRamses. The solver remains cf884fa6. The fifth input sets L12 as the highest IC and solver level, with 8 million grids per rank and 32 million particle slots per rank. Compare initial leaves at each level against the [same-geometry DMO initialization](../g480_read12_1758889/reader.json) before any adaptive evolution. The two realizations have different epochs and mass assignments.
+
+For nested initial cells, replacing one parent by its children changes the raw integrated gas contrast by the parent volume times the difference between the eight-child mean and parent value. Sum absolute differences over every overlapping parent, counting each transition once. Add the absolute mean contrast at L8. This bounds the fractional deviation from the nominal box gas mass for any such subset of replacements. Add the measured leaf floor contribution in the same units. This bound assumes direct sampling of the stored density contrasts and excludes arithmetic in the solver. Printed Mtot has only three significant digits and supplies a separate coarse check.
+
+The [regression](regression.json) recovered 30,465,513 L11 particles and a relative raw gas mass bound of 2.319 × 10⁻¹¹ with zero floor contribution. Mtot printed 0.157 four times. The maximum multigrid residual was 7.998 × 10⁻⁵ in at most four iterations. These measurements apply to L11 only.
+
+Reader 1763105 depends on successful completion of MUSIC job 1763079. The [runner](job.sbatch) checks the actual configuration at /gpfs/kjhan/RAR_QUMOND/runs/g480_h12_1763105/effective.nml against this staged file before starting. It requests eight MPI ranks and 256 GiB for up to two hours. The fixed-map diagnostic uses gamma 5/3, MUSCL and LLF, FFTW at L8 and multigrid above. Cooling, heating, star formation, enrichment, sinks, AGN, dust and radiation transport remain off. The single output at a = 1.1 is beyond this initialization, tout = 10¹⁰⁰ and periodic frequencies are 10⁹. Expected snapshot and backup size is zero. The filesystem had 174 TiB available at submission.
+
+Verify with `sha256sum -c artifacts.sha256`.

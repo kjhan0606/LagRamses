@@ -1,0 +1,1 @@
+L12 z99 Group 480 fixed map reader. noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1000000000. Zero dumps or backups, 0 bytes. free_bytes=190831956852736 /gpfs/kjhan/RAR_QUMOND/runs/g480_h12_1763096/effective.nml
