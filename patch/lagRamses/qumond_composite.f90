@@ -605,14 +605,33 @@ contains
     real(dp),intent(out)::rho(:)
     integer,intent(out)::ierr
     integer::f,l,r
-    real(dp)::vector(3),term,mag,boost
+    real(dp)::vector(3),term,mag,boost,external_flux(3),normal_flux
+    logical::recenter
+    ! A constant flux has zero finite-volume divergence on a closed cell.
+    ! Remove it before accumulating the much smaller perturbation fluxes.
+    external_flux=0d0
+    mag=sqrt(sum(external**2))
+    recenter=mag>0d0
+    if(recenter)then
+       boost=2d0*(a0/mag)/(sqrt(1d0+4d0*(a0/mag))+1d0)
+       external_flux=boost*external
+    endif
     rho=0d0
     do f=1,mesh%nface
        call composite_face_gradient(mesh,p,gradient,f,vector)
        vector=-vector+external;mag=sqrt(sum(vector**2))
-       if(mag==0d0)cycle
-       boost=2d0*(a0/mag)/(sqrt(1d0+4d0*(a0/mag))+1d0)
-       term=-(mesh%area(f)*boost*vector(mesh%axis(f))/fourpi)
+       if(recenter)then
+          normal_flux=-external_flux(mesh%axis(f))
+          if(mag>0d0)then
+             boost=2d0*(a0/mag)/(sqrt(1d0+4d0*(a0/mag))+1d0)
+             normal_flux=boost*vector(mesh%axis(f))+normal_flux
+          endif
+          term=-(mesh%area(f)*normal_flux/fourpi)
+       else
+          if(mag==0d0)cycle
+          boost=2d0*(a0/mag)/(sqrt(1d0+4d0*(a0/mag))+1d0)
+          term=-(mesh%area(f)*boost*vector(mesh%axis(f))/fourpi)
+       endif
        l=mesh%left(f);r=mesh%right(f)
        if(l<=mesh%n)rho(l)=rho(l)+term
        if(r<=mesh%n)rho(r)=rho(r)-term
