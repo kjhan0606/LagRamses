@@ -1,0 +1,11 @@
+# Mass-weighted gas temperature scale at synchronized endpoints
+
+Grammar 1763613 at 555f52fe reconstructs the [twelve endpoints](base.csv) from [the pressure run](../g480_pfix_run_1763411/README.md). The [analysis](../../tools/g480_temp.py) selects the final visit at each occupied level by scale factor. It checks the leaf counts against the synchronized mesh and requires the volumes to sum to one. Earlier visits contribute to cumulative work but are excluded from this state estimate.
+
+At the end of each selected visit, use the internal energy immediately after pressure replacement and add the signed energy committed by the thermal update. The intervening CPU gravity synchronization subtracts kinetic energy, updates the momentum and restores the new kinetic energy. Restriction changes parent values. No stars form, no polytropic floor is enabled and no extra energy variables are present. These assumptions refer to 56bc54a3, patch/cuRamses/synchro_hydro_fine.kjhan.f90 lines 202–239 and cooling_fine.kjhan.f90 lines 562–591. The total reconstructed internal energy agrees with the reported main-step value to its three significant digits at all twelve outputs in the log. The printed quantity uses the same simulation and provides an accounting check.
+
+Multiply physical internal energy per gas mass by (γ−1)mH/kB to obtain the gas mass weighted mean of T/μ. Gas mass uses the synchronized code inventory, the [extended header](header.bin) and the code conventions in units.f90 and cooling_module.f90. The ratio of pressure energy to final internal energy includes only the last visit to each level. It is neither a cumulative measure nor an estimate of how much lower the temperature would be without correction.
+
+The [input](../g480_mach_1763595/README.md) starts at 132.70 K in T/μ. The mean drops to 96.48 K after four steps, then rises to 197.75 K by redshift 30.41. At the fourth endpoint the selected pressure changes amount to 7.60 percent of final internal energy. This fraction peaks at 19.16 percent at the eighth endpoint. The mean does not measure the temperature distribution inside the zoom region.
+
+The paired job 1763614 depends on 1763541. The updated checker at 5aed195e explicitly requires both reconstructed series to reproduce the printed energy at log precision. Verify the archived records with `sha256sum -c artifacts.sha256`.
