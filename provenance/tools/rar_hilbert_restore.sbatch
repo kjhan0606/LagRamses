@@ -49,7 +49,7 @@ if [[ "$model" == stellar || "$model" == adaptive ]]; then
     if [[ "$model" == adaptive ]]; then
         sed -i -e 's/^ ic_refmap_fixed=.true.$/ ic_refmap_fixed=.false./' \
             -e '/^ ngridtot=15000$/a\ ngridmax_auto=.false.' \
-            -e 's/^ m_refine=.*$/ m_refine=60.,7.02,3*-1.\n interpol_var=0\n interpol_type=0/' continuous/effective.nml
+            -e 's/^ m_refine=.*$/ m_refine=60.,7.02,8*1.d9\n interpol_var=0\n interpol_type=0/' continuous/effective.nml
     fi
 else
     sed -e '/^&stellar_enrichment_params$/,/^\/$/d' -e '/ nremap=0/a\ ordering="hilbert"' -e 's/ pic=.true./ pic=.false./' \
