@@ -1,0 +1,3 @@
+ FDM: initial |psi|^2 total mass =  8.45070E-01
+ Level  7 has       4096 grids (    4096,    4096,    4096,)
+ FATAL FDM FFT reflux: rank=       1 level=   7 parent=      236366 rho_old=  5.785975035425E-31 rho_new=  1.220654398753E-30

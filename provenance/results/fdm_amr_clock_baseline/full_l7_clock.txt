@@ -1,0 +1,72 @@
+all_wave
+ Level  7 has     262144 grids (  262144,  262144,  262144,)
+{
+  "completed_coarse_steps": 4,
+  "levels": {
+    "6": {
+      "representation": "wave",
+      "calls": 4,
+      "fdm_elapsed": 0.1664264423923154,
+      "gas_elapsed": 0.22172869671305034,
+      "zero_fdm_calls": 1,
+      "changed_after_selection": 0,
+      "maximum_fractional_difference": 1.0
+    },
+    "7": {
+      "representation": "wave",
+      "calls": 4,
+      "fdm_elapsed": 0.1664264423923154,
+      "gas_elapsed": 0.22172869671305034,
+      "zero_fdm_calls": 1,
+      "changed_after_selection": 0,
+      "maximum_fractional_difference": 1.0
+    }
+  },
+  "matched": false,
+  "mismatch_count": 8,
+  "first_mismatch": {
+    "step": 0,
+    "level": 7,
+    "cycle": 1,
+    "begin": -31.514728132537687,
+    "fdm_dt": 0.0,
+    "selected_dt": 0.055562297367072494,
+    "gas_dt": 0.055562297367072494
+  }
+}
+hjm_wave
+ Level  7 has     262144 grids (  262144,  262144,  262144,)
+{
+  "completed_coarse_steps": 4,
+  "levels": {
+    "6": {
+      "representation": "hjm",
+      "calls": 4,
+      "fdm_elapsed": 0.1664264423923154,
+      "gas_elapsed": 0.22172869671305034,
+      "zero_fdm_calls": 1,
+      "changed_after_selection": 0,
+      "maximum_fractional_difference": 1.0
+    },
+    "7": {
+      "representation": "wave",
+      "calls": 4,
+      "fdm_elapsed": 0.1664264423923154,
+      "gas_elapsed": 0.22172869671305034,
+      "zero_fdm_calls": 1,
+      "changed_after_selection": 0,
+      "maximum_fractional_difference": 1.0
+    }
+  },
+  "matched": false,
+  "mismatch_count": 8,
+  "first_mismatch": {
+    "step": 0,
+    "level": 7,
+    "cycle": 1,
+    "begin": -31.514728132537687,
+    "fdm_dt": 0.0,
+    "selected_dt": 0.055562297367072494,
+    "gas_dt": 0.055562297367072494
+  }
+}
