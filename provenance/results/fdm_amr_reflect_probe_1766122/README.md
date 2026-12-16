@@ -24,7 +24,7 @@ and its paired transport together.
 | Maximum relative CN residual | 6.60e-16 | 5.72e-16 |
 
 The connected run transferred 1.6204e-7 signed and about
-2.1792e-7 unsigned mass in code units across all faces.
+2.1752e-07 unsigned mass in code units across all faces.
 The reflecting run had no boundary credit or physical flux
 through those faces. Its maximum measured fine mass change
 over one half-drift was 2.01e-20 code units. In both runs the
