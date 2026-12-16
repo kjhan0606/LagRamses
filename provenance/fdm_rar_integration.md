@@ -681,8 +681,10 @@ gas on an evolved galactic rotation curve.
 
 ### Common-epoch timestep refinement
 
-Grammar job 1765029 reuses the signed synchronous and
-coordinate-count initial fields validated by jobs 1764758 and
+The first Grammar attempt, 1765029, stopped before initialization
+because the reference epoch differed in string formatting. Grammar
+job 1765032 validates the epoch numerically and reuses the signed
+synchronous and coordinate-count initial fields validated by jobs 1764758 and
 1764827. The executable, gas settings, wave mass, initial velocities
 and periodic \(32^3\) mesh stay fixed. For each density convention
 we limit the fractional expansion step to 0.025 and 0.0125 and
