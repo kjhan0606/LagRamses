@@ -1,0 +1,9 @@
+# Continuous stellar normalization and acceleration frame
+
+Grammar 1764271 at fc7dce50 checked all 18 Newtonian inputs to the [angular comparison](../tgrid3351_1764262/README.md). The code sums the vertical Fourier modes for each exponential component analytically in the sense of a finite discrete sum. It applies the parent fourth-order horizontal derivative to the resulting midplane potential. The reconstructed radial forces agree with the 3D FFT on all 360 rays and three radii at both stellar normalizations within absolute and relative tolerances of 1e-10. The parent raw and central mismatch maxima also reproduce. This is a Newtonian check only.
+
+For fixed source maps the baryonic field and each specified centre subtraction are affine in M/L. Positive forces at both endpoints ensure positivity throughout. Cross multiplication of the two ratio bounds at 0.05 dex gives linear inequalities whose intersection is the exact feasible interval up to floating point precision. In [intervals.csv](intervals.csv), blank limits indicate an empty interval. The Gaussian widths are standard deviations in disc-plane arcsec, with uniform area weighting before the Gaussian and no stellar weighting. The point value averages the central eight cells. The x and y columns give the central acceleration in units of 1e-10 m/s².
+
+For PA 15°, all nine combinations of three grids and three molecular treatments admit M/L 0.5–0.7 in the raw frame and for Gaussian widths 8 and 16 arcsec. None admits any value for a point or 4 arcsec width. The overlapping PA 22.5° also fails for both narrow definitions, with some partial intervals at 8 arcsec. These alternative frames are sensitivity checks. No choice was calibrated to a physical centre of mass. Do not adopt a passing width after inspection. Retain NGC 3351 as a methods case in the selection denominator and keep the velocities sealed. No kinematic data were accessed.
+
+Verify with `sha256sum -c artifacts.sha256`.
