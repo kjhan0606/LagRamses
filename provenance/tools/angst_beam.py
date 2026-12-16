@@ -1,16 +1,17 @@
 """Forward-model the beam on circular-flow proxies without observed velocities."""
 
 import argparse
+from hashlib import sha256
 from pathlib import Path
 
 from astropy.coordinates import SkyCoord
+from astropy.io import fits
 from astropy.wcs import WCS
 import numpy as np
 from scipy.ndimage import map_coordinates
 from scipy.signal import fftconvolve
 
-from angst_field import measure, radii, phi, rays
-from ngc2403_external_halo import dm_v2, M_PER_KPC
+from ngc2403_external_halo import dm_v2, halo_parameters, M_PER_KPC
 from vla_angst_metadata import read_csv, write_csv
 
 
@@ -72,15 +73,21 @@ def wedge_mean(value, mask):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for arg in ("metadata", "images", "maps", "calibration", "pairs"):
+    for arg in ("metadata", "maps", "calibration", "pairs", "beams", "registry", "planes"):
         parser.add_argument(arg, type=Path)
-    parser.add_argument("--mode", choices=("base","fine"), default="fine")
     args = parser.parse_args()
     pairs = read_csv(args.pairs)
     calibration = read_csv(args.calibration)
+    products = {row["file"]: row["sha256"] for row in read_csv(args.registry)}
+    screen = {row["name"].replace(" ", ""): row for row in read_csv(args.metadata/"screen.csv")}
+    geometry = {row["object"]: row for row in read_csv(args.metadata/"s4g_geometry.csv")}
+    beams = read_csv(args.beams)
+    table = read_csv(args.planes/"fields.csv")
     result = []
 
-    def forward(name, ml, center, pa, qaxis, dx, unit, midplanes, halo, qforce, nforce, image, header):
+    def forward(name, ml, center, pa, qaxis, dx, unit, midplanes, halo,
+                qforce, nforce, image, header, radii, phi):
+        rays = np.stack((np.cos(phi),np.sin(phi)))
         speeds, valid = sky_velocity(midplanes, dx, unit, pa, qaxis, halo)
         east, north = np.meshgrid(SKY, SKY)
         sky = SkyCoord(east, north, unit="arcsec", frame=center.skyoffset_frame()).icrs
@@ -116,12 +123,34 @@ def main():
                     delta = (sky_angle-pa_mid+180)%360-180
                     mask = np.floor(np.round(delta*n/360+.5,10))==0
                     assert mask.any() and not (mask[:180]&mask[180:]).any()
-                    result.append(dict(name=name,ml=ml,mesh=args.mode,beam=cal["weighting"],
+                    result.append(dict(name=name,ml=ml,dx_arcsec=dx,beam=cal["weighting"],
                                        brightness=label,sectors=n,phase=row["phase"],pa=pa_mid,
                                        raw=wedge_mean(raw,mask),sampled=wedge_mean(sampled,mask),
                                        convolved=wedge_mean(predicted,mask)))
 
-    measure(args.metadata,args.images,args.maps,args.mode,export=False,receive_fields=forward)
+    with np.load(args.planes/"planes.npz") as planes, np.load(args.planes/"rays.npz") as raw:
+        radii, phi, dx = raw["radii"], raw["phi"], float(planes["dx"].item())
+        for name in ("DDO99","DDO190"):
+            galaxy = screen[name]
+            geo = geometry[galaxy["s4g_name"]]
+            center = SkyCoord(float(geo["ra"]),float(geo["dec"]),unit="deg")
+            b, = [row for row in beams if row["name"] == galaxy["name"] and
+                  (row["weighting"],row["isophote"],row["thickness"]) == ("natural","1_25p5","0.2")]
+            filename = f"VLA-ANGST_HI_{name}-nat-Mom0.fits.gz"
+            source = args.maps/filename
+            if sha256(source.read_bytes()).hexdigest() != products[filename]:
+                raise ValueError(f"Unexpected moment-zero input {source}")
+            cube, header = fits.getdata(source,header=True)
+            for ml in ("0.5","0.7"):
+                key = f"1_25p5_0.2_{name}_{ml}_0"
+                selected = [row for row in table if row["name"] == name and row["ml"] == ml
+                            and row["iso"] == "1_25p5" and row["thickness"] == "0.2"
+                            and row["sky"] == "0"]
+                mstar, = {float(row["stars"]) for row in selected}
+                unit = float(galaxy["distance_mpc"])*1000*np.deg2rad(1/3600)
+                forward(name,ml,center,np.deg2rad(float(b["pa_deg"])),float(b["axis"]),
+                        dx,unit,planes[key],halo_parameters(mstar,0.,0.),raw[key][1],raw[key][2],
+                        cube[0,0],header,radii,phi)
     if not result or any(row["convolved"] is None for row in result):
         raise ValueError("A frozen supported aperture was not measured")
     write_csv(Path("beam.csv"),result)
