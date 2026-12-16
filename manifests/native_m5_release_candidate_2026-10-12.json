@@ -2416,6 +2416,67 @@
       "sha256": "96630e1480f7afd20ef3c97caa83df1031629eca9958823405d080981062f7d6"
     }
   },
+  "clean_cpu_mixed_amr_restart": {
+    "status": "CLEAN_MIXED_AMR_RESTART_AGREEMENT",
+    "grammar_job": 1764377,
+    "source_commit": "460f96a79afd6185b095b0534f080caf5990bee5",
+    "scope": "Clean CPU executable from 1764229, MPI2/OpenMP4, AGN-off stellar-only group layout, M5, live IR dust, CPU CHIMES and opt-in CCSN shell. HDF5 step-2 checkpoint, forced post-restore load balance and comparison with the uninterrupted evolution at step 3. Internal reference controls.",
+    "matched_final_coarse_step": 3,
+    "radiation_checkpoint_format_version": 7064,
+    "levels": {
+      "level_2": {
+        "leaves": 56,
+        "ion_fractions": {
+          "global_relative": 4.684681692012791e-10,
+          "maximum_component_relative": 4.684681692012791e-10
+        },
+        "primary_m5": {
+          "global_relative": 5.3187170470753567e-11,
+          "maximum_component_relative": 2.7345960890720996e-06
+        },
+        "live_ir": {
+          "global_relative": 5.404851385740762e-11,
+          "maximum_component_relative": 1.349747590373408e-08
+        },
+        "gas_total_energy_relative": 3.473261605710519e-09
+      },
+      "level_3": {
+        "leaves": 64,
+        "ion_fractions": {
+          "global_relative": 0.0,
+          "maximum_component_relative": 0.0
+        },
+        "primary_m5": {
+          "global_relative": 0.0,
+          "maximum_component_relative": 0.0
+        },
+        "live_ir": {
+          "global_relative": 0.0,
+          "maximum_component_relative": 0.0
+        },
+        "gas_total_energy_relative": 0.0
+      }
+    },
+    "max_gas_plus_stars_mass_residual": 2.220446049250313e-16,
+    "final_dust_mass_equal": true,
+    "final_ccsn_shell_count": 240,
+    "result": {
+      "path": "/gpfs/kjhan/LRD_JWST/.m5-clean-mixed-restart-k6QARiK2/comparison.json",
+      "sha256": "2281e4bf933f9f2c12c8fdb756c6eadb19eccaeff953a3ca5e9733b2a6fbacb5"
+    },
+    "launch_inventory": {
+      "path": "/gpfs/kjhan/LRD_JWST/.m5-clean-mixed-restart-k6QARiK2/launch.sha256",
+      "sha256": "e423612df880fe4f8f33ac344429e04b6d2c9ef76372ce3cd0285ce3ae0fd19d"
+    },
+    "continuous_log": {
+      "path": "/gpfs/kjhan/LRD_JWST/.m5-clean-mixed-restart-k6QARiK2/continuous/run.log",
+      "sha256": "235ec408103d6d267b2c2d9b6e76546b99df0deeaeea03509d4b235aaf10b3c6"
+    },
+    "resumed_log": {
+      "path": "/gpfs/kjhan/LRD_JWST/.m5-clean-mixed-restart-k6QARiK2/resumed/run.log",
+      "sha256": "3b6d47a3d3cf7d00cc2ac752dc19169892e2d85ceaa1175a571ee766c2c32db6"
+    }
+  },
   "h100_openmp_auto_timing": {
     "status": "M5_H100_OPENMP_AUTO_TIMING_PASS",
     "syntax_job": 497743,
