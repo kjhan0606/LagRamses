@@ -2816,10 +2816,26 @@ The fixed-bisection MPI2 restart comparison (`1763373`) checkpointed at
 coarse step 2 and reached step 4. The independently recovered HDF5 comparison
 matched the shell receipts and measured maximum relative differences of
 `2.032e-16` in leaf fields and `2.362e-16` in the fields of 480 stars.
-The Hilbert restart that entered the variable-domain path differed for newly
-formed stars and for later shell radiation. Existing checkpoint stars kept
-positions, birth masses and source progress. This leaves the changed-domain
-trajectory outside the fixed-layout restart validation.
+The initial Hilbert variable-domain restart selected a ghost on coarse cells
+whose leaf map differed from the grid owner. After star formation that ghost
+still held primitive velocities. Grammar diagnostic 1763414 located the
+selection error. The checkpoint and forced remap preserved the conservative
+state, and the linked-list owner had the expected momentum before publication.
+The receiver now uses the ownership of the grid's parent cell, matching AMR
+migration.
+
+Grammar job 1763422 (MPI2/OpenMP4) ran the corrected Hilbert restart from
+step 2 to step 4. The source and shell radiation receipts matched the
+continuous run at log precision. Both runs contained mixed-level and
+cross-rank recipients. The maximum relative difference in the three momentum
+fields was 3.364e-11. The maximum absolute total-energy difference was
+6.249e-17 in code units, below the measured thermal-only control
+(2.272e-16). The maximum relative difference across all leaf fields was
+9.558e-8 in a trace field with peak magnitude 1.014e-26. All 480 stars
+matched one-to-one by birth epoch and position, with maximum relative
+particle-field difference 5.663e-11. New star IDs can still differ because
+they are allocated by rank. This run verifies Hilbert redistribution of
+CCSN receivers for the internal mixed-AMR fixture.
 
 The existing `gpu_*` RUN_PARAMS remain independent: `radiation_transport='none'`
 does not turn CUDA hydro/Poisson on or off. The current cosmological dust

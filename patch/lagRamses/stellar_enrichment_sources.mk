@@ -38,6 +38,7 @@ PHASE0_STELLAR_ENRICHMENT_SOURCES = \
   patch/lagRamses/stellar_cell_deposition.f90 \
   patch/lagRamses/stellar_ramses_field_map.f90 \
   patch/lagRamses/stellar_ramses_bridge.f90 \
+  patch/lagRamses/stellar_ccsn_amr.f90 \
   patch/lagRamses/stellar_ramses_mapped_bridge.f90 \
   patch/lagRamses/stellar_yield_audit.f90 \
   $(STELLAR_RADIOACTIVE_RUNTIME_MODULES) \

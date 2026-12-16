@@ -35,7 +35,7 @@ module stellar_ramses_bridge
   public :: deposit_snia_budget_to_uold
   public :: build_snia_budget_unew_delta
   public :: deposit_snia_budget_to_unew
-  public :: build_ccsn_shell_source, stage_ccsn_shell_update
+  public :: build_ccsn_shell_source, balance_ccsn_radial_weights, stage_ccsn_shell_update
 
 contains
 
@@ -56,9 +56,9 @@ contains
     real(stellar_dp), parameter :: terminal_momentum_cgs = 4.8e5_stellar_dp*solar_mass_cgs*1.0e5_stellar_dp
     real(stellar_dp) :: z_factor, energy51, radius_pc, cooling_pc, retained
     real(stellar_dp) :: total_energy, weighted_thermal, total_impulse, weighted_energy
-    real(stellar_dp) :: omega, distance, normalizer, positive(3), negative(3)
+    real(stellar_dp) :: omega
     real(stellar_dp) :: direction(3,n_cells)
-    integer :: i, axis
+    integer :: i
 
     impulse_cgs=0; shell_energy_erg=0; thermal_weighted_erg=0
     ierr=ramses_bridge_err_argument
@@ -97,34 +97,108 @@ contains
        ierr=ramses_bridge_ok;return
     endif
 
-    ierr=ramses_bridge_err_target
-    if(.not.all(ieee_is_finite(solid_angle)).or..not.all(ieee_is_finite(offset)))return
-    if(any(solid_angle<0))return
+    call balance_ccsn_radial_weights(n_cells,offset,solid_angle,direction,ierr)
+    if(ierr/=ramses_bridge_ok)return
     omega=sum(solid_angle)
-    if(.not.ieee_is_finite(omega).or.omega<=0)return
-    direction=0
-    do i=1,n_cells
-       if(solid_angle(i)==0)cycle
-       distance=norm2(offset(:,i))
-       if(.not.ieee_is_finite(distance).or.distance<=0)return
-       direction(:,i)=(solid_angle(i)/omega)*(offset(:,i)/distance)
-    enddo
-    positive=sum(max(direction,0.0_stellar_dp),dim=2)
-    negative=sum(max(-direction,0.0_stellar_dp),dim=2)
-    if(any(positive<=0).or.any(negative<=0))return
-    ! Balance each Cartesian component between its two hemispheres and then
-    ! set the total scalar impulse. Individual vectors still point outward.
-    do axis=1,3
-       direction(axis,:)=direction(axis,:)*merge(negative(axis),positive(axis),direction(axis,:)>0) &
-            /(positive(axis)+negative(axis))
-    enddo
-    normalizer=sum(norm2(direction,dim=1))
-    if(normalizer<=0)return
-    impulse_cgs=total_impulse*(direction/normalizer)
+    impulse_cgs=total_impulse*direction
     shell_energy_erg=total_energy*(solid_angle/omega)
     thermal_weighted_erg=weighted_thermal*(solid_angle/omega)
     ierr=ramses_bridge_ok
   end subroutine build_ccsn_shell_source
+
+  pure subroutine balance_ccsn_radial_weights(n_cells,offset,solid_angle,direction,ierr)
+    ! Make an outward, zero-net-momentum stencil without rotating kicks away
+    ! from cell centers. A positive exponential tilt of the solid-angle
+    ! weights enforces the zero first moment. Since every kick is collinear
+    ! with its own lever arm, each cell's torque about the source is zero.
+    integer,intent(in) :: n_cells
+    real(stellar_dp),intent(in) :: offset(3,n_cells),solid_angle(n_cells)
+    real(stellar_dp),intent(out) :: direction(3,n_cells)
+    integer,intent(out) :: ierr
+    real(stellar_dp),parameter :: tolerance=32*epsilon(1.0_stellar_dp)
+    real(stellar_dp) :: rays(3,n_cells),baseline(n_cells),weight(n_cells)
+    real(stellar_dp) :: lambda(3),trial(3),gradient(3),new_gradient(3),step(3)
+    real(stellar_dp) :: cov(3,3),adj(3,3),det,scale,h,a,value,new_value,distance
+    logical :: accepted
+    integer :: i,j,iteration,backtrack
+
+    ierr=ramses_bridge_err_target; direction=0
+    if(n_cells<4)return
+    if(.not.all(ieee_is_finite(solid_angle)).or..not.all(ieee_is_finite(offset)))return
+    if(any(solid_angle<0).or.count(solid_angle>0)<4)return
+    scale=maxval(solid_angle); rays=0; baseline=-huge(1.0_stellar_dp)
+    do i=1,n_cells
+       if(solid_angle(i)==0)cycle
+       distance=norm2(offset(:,i))
+       if(.not.ieee_is_finite(distance).or.distance<=0)return
+       rays(:,i)=offset(:,i)/distance
+       baseline(i)=log(solid_angle(i))-log(scale)
+    enddo
+    ! A closed three-dimensional stencil cannot sit entirely in one
+    ! coordinate hemisphere. The solver below also rejects rank deficiency.
+    do j=1,3
+       if(minval(rays(j,:))>=0.or.maxval(rays(j,:))<=0)return
+    enddo
+
+    lambda=0
+    call distribution(lambda,weight,gradient,value)
+    do iteration=1,32
+       if(maxval(abs(gradient))<=tolerance)then
+          do i=1,n_cells
+             direction(:,i)=weight(i)*rays(:,i)
+          enddo
+          ierr=ramses_bridge_ok
+          return
+       endif
+       cov=0
+       do j=1,3
+          do i=1,3
+             cov(i,j)=sum(weight*(rays(i,:)-gradient(i))*(rays(j,:)-gradient(j)))
+          enddo
+       enddo
+       adj(:,1)=cross(cov(:,2),cov(:,3))
+       adj(:,2)=cross(cov(:,3),cov(:,1))
+       adj(:,3)=cross(cov(:,1),cov(:,2))
+       det=dot_product(cov(:,1),adj(:,1))
+       scale=maxval(abs(cov))
+       if(det<=tolerance*scale**3)return
+       step=-matmul(transpose(adj),gradient)/det
+       h=1;accepted=.false.
+       a=dot_product(gradient,step)
+       do backtrack=1,24
+          trial=lambda+h*step
+          call distribution(trial,weight,new_gradient,new_value)
+          if(new_value<=value+1e-4_stellar_dp*h*a.or.maxval(abs(new_gradient))<=tolerance)then
+             accepted=.true.;exit
+          endif
+          h=0.5_stellar_dp*h
+       enddo
+       if(.not.accepted)return
+       lambda=trial;gradient=new_gradient;value=new_value
+    enddo
+
+  contains
+
+    pure subroutine distribution(tilt,weights,first_moment,potential)
+      real(stellar_dp),intent(in)::tilt(3)
+      real(stellar_dp),intent(out)::weights(n_cells),first_moment(3),potential
+      real(stellar_dp)::largest,total
+      weights=baseline+matmul(tilt,rays)
+      largest=maxval(weights)
+      weights=exp(weights-largest)
+      total=sum(weights)
+      weights=weights/total
+      first_moment=matmul(rays,weights)
+      potential=largest+log(total)
+    end subroutine distribution
+
+    pure function cross(u,v) result(w)
+      real(stellar_dp),intent(in)::u(3),v(3)
+      real(stellar_dp)::w(3)
+      w=[u(2)*v(3)-u(3)*v(2),u(3)*v(1)-u(1)*v(3),u(1)*v(2)-u(2)*v(1)]
+    end function cross
+
+  end subroutine balance_ccsn_radial_weights
 
   pure subroutine stage_ccsn_shell_update(n_cells, mass, momentum, shell_impulse, &
        available_energy, thermal_retention, delta_momentum, delta_energy, radiated_energy, ierr)

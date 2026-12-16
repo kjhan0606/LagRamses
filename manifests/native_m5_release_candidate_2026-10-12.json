@@ -806,6 +806,43 @@
             "sha256": "9f2270259b8244cc93cda1839bf5e74e98dc46621e45eed476e829f6ca64517d"
           }
         },
+        "hilbert_restart": {
+          "status": "validated_mixed_amr_hilbert_restart",
+          "grammar_job": 1763422,
+          "ownership_diagnostic_job": 1763414,
+          "accounting": {
+            "state": "COMPLETED",
+            "exit_code": "0:0",
+            "elapsed": "00:00:28",
+            "mpi": 2,
+            "omp_per_rank": 4
+          },
+          "scope": "Step 2 to step 4 in the same trusted periodic three-dimensional CHIMES and dust fixture. The grid owner identifies the conservative receiver after Hilbert redistribution.",
+          "binary_sha256": "65903c85023f672004446b2481059e73ff883da9f05baecf96f49f5a58f6f06a",
+          "maximum_relative_density_difference": 1.3441024754905927e-12,
+          "maximum_relative_momentum_difference": 3.363674040864698e-11,
+          "maximum_absolute_total_energy_difference_code_units": 6.248762395039334e-17,
+          "maximum_relative_all_leaf_fields_difference": 9.557473022361951e-08,
+          "maximum_relative_stellar_difference": 5.6621327740429436e-11,
+          "stars_compared_by_position_and_birth_epoch": 480,
+          "maximum_shell_energy_residual": 3.68140725e-16,
+          "result": {
+            "path": "/gpfs/kjhan/LRD_JWST/.ccsn-hilbert-owner-auso_q5f/result.json",
+            "sha256": "4cf76e810b65c2578c5558b8c22f465e2a50eb58adc4f8a9027f1c4ab2894e8d"
+          },
+          "thermal_only_restart_baseline": {
+            "path": "/gpfs/kjhan/LRD_JWST/.ccsn-amr-thermal-control.iXre204F/result.json",
+            "sha256": "1630ea2d3b1fc7d6a0264e908ff5834e61127ff2be9b98ac86b83629f77caf2c"
+          },
+          "verified_launch": {
+            "path": "/gpfs/kjhan/LRD_JWST/.ccsn-hilbert-owner-auso_q5f/launch.sha256",
+            "sha256": "861b55c948d5be379d7892e64177b526419e4d8712c2f9713baa294fadae3b8a"
+          },
+          "final_field_comparison": {
+            "path": "/gpfs/kjhan/LRD_JWST/.ccsn-hilbert-owner-auso_q5f/compare-final.py",
+            "sha256": "703ed461d9b548e67c5d0eb0b0184ee53bad021f18e689b50c34da2e38406fce"
+          }
+        },
         "thermal_only_reference": {
           "grammar_job_array": 1763202,
           "cell_width_pc_fine_coarse": [
@@ -822,7 +859,7 @@
             "sha256": "4214a8a059495f13044df3dc3eea9f874d9aeb7862ec1bd4136de8917759afa1"
           }
         },
-        "limits": "The AMR wiring fixture uses overlapping shell transactions and gives no physical shell calibration. Compare coarse mechanical feedback to the matched-age 4 pc thermal reference before drawing a physical conclusion. Hilbert variable-domain restart differs for newly formed stars. Shell packets and the sampled material states are replicated across MPI ranks, so the small MPI pair gives no production scaling measurement."
+        "limits": "The AMR wiring fixture uses overlapping shell transactions and gives no physical shell calibration. Compare coarse mechanical feedback to the matched-age 4 pc thermal reference before drawing a physical conclusion. The validated Hilbert restart can assign different IDs to new stars because ID allocation uses rank-local order. Shell packets and the sampled material states are replicated across MPI ranks, so the small MPI pair gives no production scaling measurement."
       }
     },
     "native_coupled_validation": {

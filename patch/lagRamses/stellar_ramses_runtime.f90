@@ -19,7 +19,9 @@ module stellar_ramses_runtime
   use dust_phase_state, only: dust_phase_masses
   use stellar_source_increment, only: source_condensed_donors,source_condensed_momentum
 #endif
-  use cosmic_ray_physics, only: cr_enabled,cr_source_partition
+  use cosmic_ray_physics, only: cr_enabled,cr_source_partition,cr_sn_fraction
+  use stellar_ssp_sources, only: ccsn_event_t
+  use stellar_ccsn_amr, only: queue_ccsn_shell
 #if defined(SNRT) && defined(DUST_LIVE)
   use dust_mass_physics, only: dust_mass_enabled,dust_condense,dust_composition_enabled, &
        dust_two_size_enabled,dust_injection_bins,dust_sn_shocks,dust_iron_enabled,dust_fe_condensation,olivine_fraction
@@ -42,7 +44,7 @@ module stellar_ramses_runtime
        configured_channel_mass_min, configured_channel_mass_max, &
        channel_owns_terminal_remnant, &
        production_source_model_supported, high_mass_model, high_mass_history_file, user_source_model_requested, &
-       high_mass_max_remnant_adjust_fraction, stellar_fate_policy
+       high_mass_max_remnant_adjust_fraction, stellar_fate_policy, ccsn_remnant_feedback
   use stellar_enrichment_contract, only: stellar_population_t, &
        stellar_source_t, delayed_cooling_source_mass, untracked_ejecta_mass, &
        generic_metal_ejecta_mass
@@ -71,7 +73,7 @@ module stellar_ramses_runtime
   use stellar_ramses_field_map, only: stellar_field_map_t, clear_field_map, &
        validate_field_map
   use stellar_ramses_bridge, only: build_stellar_source_unew_delta, &
-       build_snia_budget_unew_delta, &
+       build_snia_budget_unew_delta, build_ccsn_shell_source, &
        ramses_bridge_ok
   use stellar_native_units, only: code_time_to_age_gyr, &
        code_interval_to_age_gyr, units_ok, solar_mass_cgs
@@ -146,6 +148,14 @@ contains
        return
     end if
 
+    if(ccsn_remnant_feedback)then
+       if(yield_table%high_mass_version/=5.or..not.enable_snii.or.delayed_cooling.or. &
+            nx/=1.or.ny/=1.or.nz/=1.or.nboundary/=0)then
+          ierr=172; initialization_ierr=ierr
+          if(myid==1)write(*,*)'CCSN shell feedback needs a mixed-v5 CCSN source and periodic 3D mesh without delayed cooling'
+          return
+       endif
+    endif
     call clear_field_map(runtime_field_map)
     runtime_field_map%density_index = 1
     runtime_field_map%energy_index = ndim + 2
@@ -185,6 +195,7 @@ contains
        write(*,*) '  first element field = ', ichem
        write(*,*) '  total-energy field = ', runtime_field_map%energy_index
        if (delayed_cooling) write(*,*) '  delayed-cooling field = ', idelay
+       if(ccsn_remnant_feedback)write(*,*)'  CCSN unresolved shell feedback: coarse synchronization'
        write(*,*) '  mass assignment = piecewise source-cell'
     end if
   end subroutine phase0_initialize
@@ -406,6 +417,7 @@ contains
        values=[values,12d0,real(iradioactive,stellar_dp),real(iradioactive+1,stellar_dp),radioactive_values]
     endif
 #endif
+    if(ccsn_remnant_feedback)values=[values,13d0,1d0]
   end subroutine phase0_source_identity
 
   subroutine phase0_snia_identity(values)
@@ -690,7 +702,8 @@ contains
     real(stellar_dp) :: particle_mass_scale
     real(stellar_dp) :: generic_delta(nvar), snia_delta(nvar)
     real(stellar_dp) :: staged_delta(nvar), current_row(nvar), proposed_row(nvar)
-    real(stellar_dp) :: mp_after, next_indtab
+    real(stellar_dp) :: mp_after, next_indtab, shell(7), shell_material_erg, available_thermal
+    type(ccsn_event_t), allocatable :: events(:)
     integer :: snia_element_var(n_stellar_elements)
     integer :: snia_ledger_ierr, snia_bridge_ierr
     integer :: snia_accounting_ierr
@@ -775,10 +788,15 @@ contains
        return
     end if
 
-    call compute_stellar_source_increment(yield_table, population, &
-         previous_age_gyr, age_gyr, configured_channel_mass_min, &
-         configured_channel_mass_max, &
-         phase0_mass_bins, source, source_ierr, population_ledger)
+    if(ccsn_remnant_feedback)then
+       call compute_stellar_source_increment(yield_table,population,previous_age_gyr,age_gyr, &
+            configured_channel_mass_min,configured_channel_mass_max,phase0_mass_bins, &
+            source,source_ierr,population_ledger,ccsn_events=events)
+    else
+       call compute_stellar_source_increment(yield_table,population,previous_age_gyr,age_gyr, &
+            configured_channel_mass_min,configured_channel_mass_max,phase0_mass_bins, &
+            source,source_ierr,population_ledger)
+    endif
     if (source_ierr /= 0) then
        ierr = 50 + source_ierr
        if (myid == 1) write(*,*) 'Phase 0 source evaluation failed: ', source_ierr
@@ -1074,6 +1092,7 @@ contains
     end if
 
     staged_delta = generic_delta + snia_delta
+    shell=0; shell_material_erg=0
     cr_energy=0;cr_snia_energy=0
     if(enable_snia)cr_snia_energy=snia_budget%energy*snia_coupling%thermal_fraction
     if(cr_enabled)then
@@ -1139,6 +1158,7 @@ contains
        ! Its thermal energy is outside gas total energy: partition, never add twice.
        staged_delta(idust)=dust_source/scale_mass/volume
        staged_delta(idust_energy)=dust_source_u/scale_energy/volume
+       shell_material_erg=dust_source_u
        staged_delta(ndim+2)=staged_delta(ndim+2)-staged_delta(idust_energy)
        if(dust_pah_enabled())then
           call pah_live_prepare(snia_bridge_ierr)
@@ -1161,6 +1181,7 @@ contains
           endif
           staged_delta(idust_pah:idust_pah+dust_pah_nstate()-1)=pah_source/scale_mass/volume*pah_injection
           staged_delta(ndim+2)=staged_delta(ndim+2)-pah_source_u/scale_energy/volume
+          shell_material_erg=shell_material_erg+pah_source_u-pah_source_binding
           ! Named atomization comparison: actual condensation from atomic
           ! gross ejecta releases -Ebinding locally. The resulting negative
           ! PAH binding is derived from the injected number, not extra energy
@@ -1196,6 +1217,17 @@ contains
        endif
     endif
 #endif
+    if(allocated(events))then
+       if(size(events)>0)then
+          available_thermal=source%energy+cr_snia_energy-cr_energy
+          call prepare_ccsn_host_shell(target_cell,volume,scale_l,scale_nH,events, &
+               source%channel_energy(channel_snii),available_thermal,shell_material_erg,shell,source_ierr)
+          if(source_ierr/=ramses_bridge_ok)then
+             ierr=173;call progress_abort(progress,progress_ierr);return
+          endif
+          staged_delta(ndim+2)=staged_delta(ndim+2)-shell(5)/scale_energy/volume
+       endif
+    endif
     if (.not. all(ieee_is_finite(staged_delta))) then
        ierr = 88
        call progress_abort(progress, progress_ierr)
@@ -1254,6 +1286,14 @@ contains
        return
     end if
 
+    if(shell(5)>0)then
+       call queue_ccsn_shell(shell(:3),shell(4),shell(5),shell(6),shell(7),source_ierr)
+       if(source_ierr/=0)then
+          call omp_unset_lock(stellar_feedback_locks(lock_index))
+          ierr=174
+          return
+       endif
+    endif
     ! One complete in-process commit.  Do not insert calls or error branches
     ! after the first assignment: process-crash and cross-rank atomicity are
     ! explicit deferred limitations of this bundle.
@@ -1262,6 +1302,55 @@ contains
     indtab(ipart) = next_indtab
     call omp_unset_lock(stellar_feedback_locks(lock_index))
   end subroutine deposit_one_star
+
+  subroutine prepare_ccsn_host_shell(cell,volume,scale_l,scale_nh,events,ccsn_energy, &
+       available_thermal,material_energy,packet,ierr)
+    integer,intent(in) :: cell
+    real(dp),intent(in) :: volume,scale_l,scale_nh,ccsn_energy,available_thermal,material_energy
+    type(ccsn_event_t),intent(in) :: events(:)
+    real(dp),intent(out) :: packet(7)
+    integer,intent(out) :: ierr
+    real(dp),parameter :: pc_cm=3.0856775814913673d18, solar_z=0.02d0
+    real(dp) :: directions(3,6),omega(6),impulse(3,6),energy(6),heat(6)
+    real(dp) :: width,rho,zratio,fraction,scale,origin(3)
+    integer :: axis,grid,child
+
+    packet=0;ierr=ramses_bridge_ok
+    if(available_thermal<=0)return
+    ! Dust thermal energy is shared proportionally by the available source
+    ! thermal budgets. CRs take their channel fraction before shell funding.
+    fraction=1d0-max(0d0,material_energy)/available_thermal
+    if(cr_enabled)fraction=fraction*(1d0-cr_sn_fraction)
+    if(fraction<=0)return
+
+    directions=0;omega=1
+    do axis=1,3
+       directions(axis,2*axis-1)=-1
+       directions(axis,2*axis)=1
+    enddo
+    width=volume**(1d0/3d0)
+    rho=uold(cell,1)
+    zratio=uold(cell,imetal)/max(rho,tiny(1d0))/solar_z
+    call build_ccsn_shell_source(6,size(events),events%energy_erg,events%expected_count, &
+         directions,omega,width*scale_l/pc_cm,width*scale_l/pc_cm,scale_nh*rho,zratio,impulse,energy,heat,ierr)
+    if(ierr/=ramses_bridge_ok.or.sum(energy)==0)return
+    if(sum(energy)>ccsn_energy+source_tolerance*max(ccsn_energy,sum(energy)))then
+       ierr=1;return
+    endif
+
+    scale=boxlen/dble(icoarse_max-icoarse_min+1)
+    origin=real([icoarse_min,jcoarse_min,kcoarse_min],dp)
+    grid=IGRID_OF(cell)
+    child=ICHILD_OF(cell)-1
+    do axis=1,3
+       packet(axis)=modulo((xg(grid,axis)-origin(axis))*scale+ &
+            merge(0.5d0,-0.5d0,btest(child,axis-1))*width,boxlen)
+    enddo
+    packet(4)=width
+    packet(5)=min(ccsn_energy,sum(energy))*fraction
+    packet(6)=sum(norm2(impulse,dim=1))*fraction**(13d0/14d0)
+    packet(7)=min(packet(5),sum(heat)*fraction)
+  end subroutine prepare_ccsn_host_shell
 
   subroutine locate_star_cell(ilevel, parent_grid, ipart, target_cell, volume, located)
     integer, intent(in) :: ilevel, parent_grid, ipart

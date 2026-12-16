@@ -14,7 +14,7 @@ program fp12_stellar_feedback_transaction_test
        validate_field_map
   use stellar_ramses_bridge, only: ramses_bridge_ok, ramses_bridge_err_source, &
        build_stellar_source_unew_delta, build_snia_budget_unew_delta, &
-       deposit_snia_budget_to_unew, build_ccsn_shell_source, stage_ccsn_shell_update
+       deposit_snia_budget_to_unew, build_ccsn_shell_source, balance_ccsn_radial_weights, stage_ccsn_shell_update
   implicit none
 
   integer, parameter :: nvar_test = 18
@@ -51,6 +51,7 @@ program fp12_stellar_feedback_transaction_test
 
   failures = 0
   call check_ccsn_shell_source(failures)
+  call check_ccsn_shell_mixed_geometry(failures)
   call check_ccsn_shell_budget(failures)
   call expect(omp_get_max_threads() > 1, &
        'native transaction test is configured for multiple OpenMP threads', failures)
@@ -414,7 +415,7 @@ contains
     real(stellar_dp), parameter :: tol = 2.0e-14_stellar_dp
     real(stellar_dp) :: position(3,6), omega(6), energies(2), expected_events(2), total_energy, total_impulse
     real(stellar_dp) :: impulse(3,6), budget(6), heat(6), masses(6), momentum(3,6)
-    real(stellar_dp) :: dp_cell(3,6), de_cell(6), light(6)
+    real(stellar_dp) :: dp_cell(3,6), de_cell(6), light(6), torque(3)
     integer :: axis, status
 
     position=0
@@ -449,12 +450,46 @@ contains
     call expect(status==ramses_bridge_ok.and.abs(sum(de_cell+light)/total_energy-1)<tol, &
          'the physical source and the conservative receiver close the explosion energy together',failure_count)
 
+    ! A coarse +x face recipient is displaced in both transverse axes.
+    ! Purely face-normal kicks would give nonzero torque in this layout.
+    position(:,1)=[1.5_stellar_dp,0.5_stellar_dp,0.5_stellar_dp]
+    call build_ccsn_shell_source(6,2,energies,expected_events,position,omega, &
+         100.0_stellar_dp,100.0_stellar_dp,1.0_stellar_dp,1.0_stellar_dp,impulse,budget,heat,status)
+    torque=[sum(position(2,:)*impulse(3,:)-position(3,:)*impulse(2,:)), &
+            sum(position(3,:)*impulse(1,:)-position(1,:)*impulse(3,:)), &
+            sum(position(1,:)*impulse(2,:)-position(2,:)*impulse(1,:))]
+    call expect(status==ramses_bridge_ok.and.maxval(abs(sum(impulse,dim=2)))/total_impulse<tol.and. &
+         maxval(abs(torque))/total_impulse<tol, &
+         'offset coarse recipient conserves both linear and angular momentum',failure_count)
+
     position(:,2)=position(:,1)
     call build_ccsn_shell_source(6,2,energies,expected_events,position,omega, &
          100.0_stellar_dp,100.0_stellar_dp,1.0_stellar_dp,1.0_stellar_dp,impulse,budget,heat,status)
     call expect(status/=ramses_bridge_ok.and.all(impulse==0).and.all(budget==0), &
          'an open source stencil cannot apply an asymmetric radial kick',failure_count)
   end subroutine check_ccsn_shell_source
+
+  subroutine check_ccsn_shell_mixed_geometry(failure_count)
+    integer,intent(inout)::failure_count
+    real(stellar_dp),parameter::tol=5.0e-14_stellar_dp
+    real(stellar_dp)::offset(3,6),impulse(3,6),torque(3)
+    integer::axis,status
+
+    offset=0
+    do axis=1,3
+       offset(axis,2*axis-1)=1
+       offset(axis,2*axis)=-1
+    enddo
+    offset(:,1)=[1.5_stellar_dp,.5_stellar_dp,.5_stellar_dp]
+    call balance_ccsn_radial_weights(6,offset,spread(1.0_stellar_dp,1,6),impulse,status)
+    torque(1)=sum(offset(2,:)*impulse(3,:)-offset(3,:)*impulse(2,:))
+    torque(2)=sum(offset(3,:)*impulse(1,:)-offset(1,:)*impulse(3,:))
+    torque(3)=sum(offset(1,:)*impulse(2,:)-offset(2,:)*impulse(1,:))
+    call expect(status==ramses_bridge_ok.and.maxval(abs(torque))<tol.and. &
+         maxval(abs(sum(impulse,dim=2)))<tol,'mixed CCSN leaf geometry cancels torque and linear impulse',failure_count)
+    call expect(abs(sum(norm2(impulse,dim=1))-1)<tol.and.all(sum(offset*impulse,dim=1)>0), &
+         'balanced CCSN impulses keep their scalar budget and remain outward',failure_count)
+  end subroutine check_ccsn_shell_mixed_geometry
 
   subroutine check_ccsn_shell_budget(failure_count)
     integer, intent(inout) :: failure_count

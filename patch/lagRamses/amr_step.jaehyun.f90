@@ -11,7 +11,8 @@ recursive subroutine amr_step(ilevel,icount)
   use poisson_commons
   use pbh_commons, only: use_pbh, pbh_mark_level
 #ifdef PHASE0_STELLAR_ENRICHMENT
-  use stellar_enrichment_config, only: use_channel_resolved_feedback
+  use stellar_enrichment_config, only: use_channel_resolved_feedback, ccsn_remnant_feedback
+  use stellar_ccsn_amr, only: publish_ccsn_shells
 #endif
   use omp_lib, only: omp_get_wtime,omp_get_max_threads
 #ifdef SNRT_CHIMES
@@ -1200,6 +1201,23 @@ recursive subroutine amr_step(ilevel,icount)
   if(sink.and.bondi)call bondi_hoyle(ilevel)
   call system_clock(sk_t2)
   sk_bondi_hoyle = sk_bondi_hoyle + dble(sk_t2-sk_t1)/dble(pt_rate)
+
+#ifdef PHASE0_STELLAR_ENRICHMENT
+  if(ilevel==levelmin.and.ccsn_remnant_feedback)then
+     block
+       integer :: shell_status
+       call publish_ccsn_shells(shell_status)
+       if(shell_status/=0)then
+          if(myid==1)write(*,*)'ERROR: conservative CCSN shell publication failed, status=',shell_status
+#ifndef WITHOUTMPI
+          call MPI_ABORT(MPI_COMM_WORLD,shell_status,info)
+#else
+          error stop 'conservative CCSN shell publication failed'
+#endif
+       endif
+     end block
+  endif
+#endif
 
   !---------------------------------------
   ! Update physical and virtual boundaries

@@ -119,6 +119,7 @@ module stellar_enrichment_config
   logical :: enable_pisn = .false.
   ! Historical prompt-table SNIa is an explicit comparison-only opt-in.
   logical :: legacy_prompt_snia_opt_in = .false.
+  logical :: ccsn_remnant_feedback = .false.
 
 contains
 
@@ -130,6 +131,7 @@ contains
     enable_snia = .false.
     enable_pisn = .false.
     legacy_prompt_snia_opt_in = .false.
+    ccsn_remnant_feedback = .false.
     stellar_feedback_mode = 'channel_resolved'
     default_imf_id = stellar_imf_chabrier
     population_model_id = population_single_star_ssp
@@ -164,7 +166,7 @@ contains
     logical :: use_h, use_he, use_c, use_n, use_o, use_ne
     logical :: use_mg, use_si, use_s, use_ca, use_fe
     logical :: use_wind, use_agb, use_snii, use_snia, use_pisn
-    logical :: allow_legacy_prompt_snia
+    logical :: allow_legacy_prompt_snia, use_ccsn_remnant
     character(len=32) :: feedback_mode
     character(len=32) :: population_model
     character(len=32) :: yield_source_basis
@@ -189,7 +191,7 @@ contains
          imf_mass_max_msun, binary_fraction, channel_mass_min_msun, &
          channel_mass_max_msun, fate_policy, fate_map_sha256, fate_approval_id, &
          high_mass_preset, high_mass_remnant_adjust_max_fraction, high_mass_history_path, &
-         radioactive_model, radioactive_companion_path
+         radioactive_model, radioactive_companion_path, use_ccsn_remnant
 
     use_h  = active_element(elem_h)
     use_he = active_element(elem_he)
@@ -232,6 +234,7 @@ contains
     parsed_population_model_id = population_model_id
     parsed_yield_source_basis_id = yield_source_basis_id
 
+    use_ccsn_remnant = ccsn_remnant_feedback
     read(iunit, nml=stellar_enrichment_params, iostat=iostat_out)
     if (iostat_out < 0) then
        iostat_out = enrichment_namelist_err_missing
@@ -267,7 +270,7 @@ contains
     case ('channel_resolved')
        parsed_feedback_mode = 'channel_resolved'
     case ('legacy')
-       if(trim(radioactive_model)/='none')then
+       if(trim(radioactive_model)/='none'.or.use_ccsn_remnant)then
           iostat_out=1013
           return
        endif
@@ -285,6 +288,7 @@ contains
             use_snii, use_snia, use_pisn)
        legacy_prompt_snia_opt_in = allow_legacy_prompt_snia
        stellar_feedback_mode = 'legacy'
+       ccsn_remnant_feedback = .false.
        high_mass_model = high_mass_preset
        high_mass_history_file = ''
        configured_radioactive_model = 'none'
@@ -409,6 +413,7 @@ contains
          use_snia, use_pisn)
     legacy_prompt_snia_opt_in = .false.
     stellar_feedback_mode = parsed_feedback_mode
+    ccsn_remnant_feedback = use_ccsn_remnant
     default_imf_id = imf_id
     population_model_id = parsed_population_model_id
     yield_source_basis_id = parsed_yield_source_basis_id
