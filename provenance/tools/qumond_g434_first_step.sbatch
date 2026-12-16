@@ -152,7 +152,7 @@ export I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FALSE
 unset PYTHONPATH PYTHONOPTIMIZE
-while IFS= read -r key; do unset "$key"; done < <(compgen -e RAR_)
+while IFS= read -r key; do unset "$key"; done < <(compgen -e RAR_ || true)
 export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
 export RAR_QUMOND_FFT_PRECOND=1 RAR_QUMOND_EVOLVE_DT=0.01 RAR_GLOBAL_INVENTORY=1
 srun --mpi=pmi2 --cpu-bind=cores ./ramses_final3d effective.nml > run.log

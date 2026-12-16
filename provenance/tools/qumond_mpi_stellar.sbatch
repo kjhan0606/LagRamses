@@ -15,6 +15,12 @@ base=/gpfs/kjhan/RAR_QUMOND
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 revision=$1
 build_parent=${2:-}
+mode=${3:-stationary}
+case "$mode" in
+    stationary) steps=4 ;;
+    drift) steps=8 ;;
+    *) echo 'Expected stationary or drift stellar fixture' >&2; exit 2 ;;
+esac
 cmp "$0" <(git -C "$repo" show "$revision:provenance/tools/qumond_mpi_stellar.sbatch")
 free=$(df -B1 --output=avail "$base" | tail -1)
 test "$free" -gt 268435456
@@ -34,16 +40,21 @@ sha256sum "$donor/inputs.sha256" "$fixture/inputs.sha256" "$cloud/artifacts.sha2
 git -C "$repo" archive "$revision" -- amr/mpi_mod.f90 \
     patch/lagRamses/{amr_index.h,bimond_rational.f90,qumond_composite.f90,qumond_composite_clouds.f90,qumond_composite_particles.f90,qumond_native_partition.f90,poisson_commons.f90,qumond_composite_runtime.f90,amr_step.jaehyun.f90,star_formation.kjhan.f90} \
     provenance/tools/rar_native_particles.py \
-    tests/{check_grafic_zoom_reader,check_qumond_cosmo_step,check_qumond_cosmo_stellar,check_qumond_mpi_stellar}.py | tar xf -
+    tests/{check_grafic_zoom_reader,check_qumond_cosmo_step,check_qumond_cosmo_stellar,check_qumond_mpi_stellar,stage_qumond_mpi_stellar_drift}.py | tar xf -
 python=/home/kjhan/miniconda3/bin/python
+ic_source=$fixture
+if [[ "$mode" == drift ]]; then
+    "$python" -Bs tests/stage_qumond_mpi_stellar_drift.py "$fixture" "$out" > drift.json
+    ic_source=$out
+fi
 for n in 1 4; do
     mkdir -p "ranks_$n/run"
     ln -s "$fixture/ssp" "ranks_$n/ssp"
-    for lev in 3 4 5; do ln -s "$fixture/ic$lev" "ranks_$n/ic$lev"; done
+    for lev in 3 4 5; do ln -s "$ic_source/ic$lev" "ranks_$n/ic$lev"; done
     path="$out/ranks_$n/run/effective.nml"
-    cp "$fixture/qumond_zero/effective.nml" "$path"
+    sed "s/^ nstepmax=4$/ nstepmax=$steps/" "$fixture/qumond_zero/effective.nml" > "$path"
     for setting in cosmo=.true. pic=.true. hydro=.true. poisson=.true. use_mond=.true. use_fftw=.true. \
-        nstepmax=4 noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 \
+        "nstepmax=$steps" noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 \
         sink=.false. rt=.false. dust_mass_enabled=.false. metal=.true. cooling=.true. "cooling_method='original'" \
         ic_refmap_fixed=.true. abort_on_mg_nonconvergence=.true.; do
         grep -Fxq " $setting" "$path"
@@ -51,7 +62,7 @@ for n in 1 4; do
     grep -Eq "^ +feedback_mode='channel_resolved'," "$path"
     printf '%s ranks=%s\n' "$path" "$n" >> output_policy.txt
 done
-printf 'Four stellar gravity, cooling and feedback steps on a fixed periodic three-level GRAFIC hierarchy. One unreachable a=1.1 output, tout=1e100 and foutput/fbackup=1e9. No snapshots or backups. Build and diagnostic budget 256 MiB. Available bytes %s.\n' "$free" >> output_policy.txt
+printf '%s stellar gravity, cooling and feedback steps on a fixed periodic three-level GRAFIC hierarchy. One unreachable a=1.1 output, tout=1e100 and foutput/fbackup=1e9. No snapshots or backups. Build and diagnostic budget 256 MiB. Available bytes %s.\n' "$steps" "$free" >> output_policy.txt
 cat output_policy.txt
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
@@ -60,14 +71,14 @@ export I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FALSE
 unset PYTHONPATH PYTHONOPTIMIZE
-while IFS= read -r key; do unset "$key"; done < <(compgen -e RAR_)
+while IFS= read -r key; do unset "$key"; done < <(compgen -e RAR_ || true)
 if [[ -n "$build_parent" ]]; then
     [[ "$build_parent" =~ ^[1-9][0-9]*$ ]]
     prior=$base/runs/qumond_mpi_stellar_$build_parent
     prior_revision=$(cat "$prior/revision.txt")
     git -C "$repo" diff --quiet "$prior_revision" "$revision" -- amr bin patch
-    grep -Fq 'Run completed' "$prior/ranks_1/run/run.log"
-    grep -Fq 'Run completed' "$prior/ranks_4/run/run.log"
+    grep -Fq 'Run completed' "$prior/ranks_1/run/rank_0.log"
+    grep -Fq 'Run completed' "$prior/ranks_4/run/rank_0.log"
     (cd "$prior"; sha256sum --status -c parents.sha256 inherited_objects.sha256)
     sha256sum "$prior/ramses_final3d" >> parents.sha256
     cp "$prior/"{ramses_final3d,compiler.txt,build.log,inherited_objects.sha256} .
@@ -124,8 +135,11 @@ for n in 1 4; do
          ../../ramses_final3d effective.nml > launcher.log 2>&1
      test -z "$(find . -maxdepth 1 -type d \( -name 'output_*' -o -name 'backup_*' \) -print -quit)")
 done
-"$python" -B tests/check_qumond_mpi_stellar.py . > summary.json
+"$python" -B tests/check_qumond_mpi_stellar.py . --steps "$steps" --mode "$mode" > summary.json
 sha256sum --status -c parents.sha256 inherited_objects.sha256
 sha256sum ramses_final3d job.sbatch revision.txt compiler.txt parents.sha256 inherited_objects.sha256 build.log \
     output_policy.txt summary.json tests/*.py ranks_*/run/{effective.nml,launcher.log,rank_*.log,particles*.tsv,particle_step*.tsv} > artifacts.sha256
+if [[ "$mode" == drift ]]; then
+    sha256sum drift.json ic{3,4,5}/ic_velby >> artifacts.sha256
+fi
 echo RAR_QUMOND_MPI_STELLAR_VERIFIED > COMPLETE

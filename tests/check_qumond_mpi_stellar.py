@@ -1,8 +1,8 @@
 """Check MPI stellar identity, motion, and gas and stellar mass exchange."""
+import argparse
 import json
 from pathlib import Path
 import re
-import sys
 
 import numpy as np
 
@@ -32,14 +32,14 @@ def particles(root, pattern, columns, ranks):
     return rows
 
 
-def audit(root, ranks):
+def audit(root, ranks, steps):
     logs = [(root / f"rank_{rank}.log").read_text() for rank in range(ranks)]
     log = logs[0]
     if "Run completed" not in log or re.search(r"failed to converge|NaN/Inf detected|FATAL:", "\n".join(logs), re.I):
         raise ValueError(f"Invalid or incomplete run on {ranks} ranks")
     fields = records(log, "RAR_QUMOND_PUBLICATION_V1", 10)
     ends = records(log, "RAR_QUMOND_EVOLVE_END_V1", 5)
-    if fields.shape != (9, 10) or ends.shape != (4, 5) or np.max(fields[:, 5:7]) > 1e-9:
+    if fields.shape != (2 * steps + 1, 10) or ends.shape != (steps, 5) or np.max(fields[:, 5:7]) > 1e-9:
         raise ValueError("Invalid QUMOND epoch sequence or solve residual")
 
     # Every rank records the particle kick before its stellar source events.
@@ -52,7 +52,7 @@ def audit(root, ranks):
     inventories = {}
     for label in ("before_native_return", "after_native_return", "before_native_birth", "after_native_birth"):
         batch = records(log, "RAR_GLOBAL_INVENTORY_V1" + label, 33)
-        np.testing.assert_array_equal(batch[:, 0], np.arange(4))
+        np.testing.assert_array_equal(batch[:, 0], np.arange(steps))
         if np.any(batch[:, 22:24]) or np.any(batch[:, 26:]):
             raise ValueError("Nonstellar particles or particles listed more than once")
         inventories[label] = batch[:, 3:]
@@ -60,9 +60,9 @@ def audit(root, ranks):
     material_balance(inventories, commits, chemistry)
 
     suffix = "_rank*" if ranks > 1 else ""
-    epochs = [particles(root, f"particles_epoch_{epoch:05d}{suffix}.tsv", 13, ranks) for epoch in range(9)]
-    migrated = 0
-    for step in range(4):
+    epochs = [particles(root, f"particles_epoch_{epoch:05d}{suffix}.tsv", 13, ranks) for epoch in range(2 * steps + 1)]
+    migrated = wrapped = 0
+    for step in range(steps):
         old, before, after = epochs[2 * step:2 * step + 3]
         motion = particles(root, f"particle_step_{step:05d}{suffix}.tsv", 26, ranks)
         born = {int(row[3]): row for row in births if row[0] == step}
@@ -84,6 +84,9 @@ def audit(root, ranks):
             np.testing.assert_allclose(v1, half + 0.5 * dt * a1, atol=1e-14, rtol=0.)
             np.testing.assert_allclose(after[identity][1][4:10], np.r_[x1, v1], atol=1e-14, rtol=0.)
             migrated += rank != after[identity][0]
+            wrapped += bool(np.any(abs(x1 - x0) > 0.5))
+            if not 0 <= after[identity][1][3] <= row[3] == old[identity][1][3] == before[identity][1][3]:
+                raise ValueError("Stellar mass changed during a kick or increased in stellar return")
         for identity, birth in born.items():
             np.testing.assert_allclose(after[identity][1][[3, 7, 8, 9]], birth[[6, 9, 10, 11]], atol=1e-14, rtol=0.)
         for label, states in (("before_native_return", before), ("after_native_birth", after)):
@@ -94,12 +97,19 @@ def audit(root, ranks):
     pre, post = inventories["before_native_return"], inventories["after_native_birth"]
     combined = np.r_[pre[0, 0] + pre[0, 22], post[:, 0] + post[:, 22]]
     np.testing.assert_allclose(combined, combined[0], atol=0., rtol=1e-12)
-    return dict(ranks=ranks, stars=len(epochs[-1]), migrated_base_owners=migrated,
+    return dict(ranks=ranks, stars=len(epochs[-1]), migrated_base_owners=migrated, periodic_wraps=wrapped,
                 max_poisson_residual=float(np.max(fields[:, 5:7])),
                 relative_combined_mass_error=float(np.max(abs(combined / combined[0] - 1))),
                 **totals)
 
 
 if __name__ == "__main__":
-    base = Path(sys.argv[1])
-    print(json.dumps([audit(base / f"ranks_{n}/run", n) for n in (1, 4)], indent=2))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("base", type=Path)
+    parser.add_argument("--steps", type=int, default=4)
+    parser.add_argument("--mode", choices=("stationary", "drift"), default="stationary")
+    args = parser.parse_args()
+    result = [audit(args.base / f"ranks_{n}/run", n, args.steps) for n in (1, 4)]
+    if args.mode == "drift" and (not result[1]["migrated_base_owners"] or not result[1]["periodic_wraps"]):
+        raise ValueError("The four-rank drift must cross a rank interface and the periodic boundary")
+    print(json.dumps(result, indent=2))
