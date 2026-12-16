@@ -1,0 +1,6 @@
+Independent density peak selection, gate, fixed 256 cubed parent mesh with an unused L9 slot required by composite stage history.
+Stellar channels and cooling enabled; sinks and AGN disabled because the parent Bondi aperture is unresolved.
+effective_namelist=/gpfs/kjhan/RAR_QUMOND/runs/g434_qumond_parent_target_1766826/effective.nml
+noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9
+gate: no full dumps; target: one HDF5 dump estimated 4-6 GiB, cap 8 GiB; no backups
+budget_bytes=1073741824 free_bytes=185292438896640 nstepmax=2
