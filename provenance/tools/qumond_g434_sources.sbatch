@@ -15,6 +15,7 @@ base=/gpfs/kjhan/RAR_QUMOND
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 revision=$1
 mode=$2
+use_mond=.true.
 phase=${3:-compare}
 checkpoint_job=${4:-}
 continuation=${5:-standard}
@@ -26,7 +27,7 @@ case "$continuation" in
     standard|profile) timestep=0.01; steps=1 ;;
     matched_full) timestep=0.085; steps=1 ;;
     matched_half) timestep=0.0425; steps=2 ;;
-    adaptive_segment) timestep=0.085; steps=4 ;;
+    adaptive_segment|adaptive_newton) timestep=0.085; steps=4 ;;
     adaptive_probe) timestep=0.17; steps=1; paired_control=${10:?Pass the two-step control job} ;;
     adaptive_resume)
         timestep=0.085
@@ -38,7 +39,7 @@ esac
 case "$continuation" in
     matched_*) test "$phase" = resume ;;
     profile) test "$phase" = resume; test -n "$fft_build" ;;
-    adaptive_segment|adaptive_resume|adaptive_probe) test "$phase" = adaptive; test -n "$fft_build" ;;
+    adaptive_segment|adaptive_resume|adaptive_probe|adaptive_newton) test "$phase" = adaptive; test -n "$fft_build" ;;
 esac
 if [[ -n "$fft_build" ]]; then
     [[ "$phase:$continuation" == resume:standard || "$phase:$continuation" == resume:profile || "$phase:$continuation" == adaptive:adaptive_* ]]
@@ -131,6 +132,9 @@ if [[ "$phase" == checkpoint ]]; then period=1; fi
 if [[ "$continuation" == adaptive_segment ]]; then
     max_step=$steps
     period=$steps
+elif [[ "$continuation" == adaptive_newton ]]; then
+    max_step=$steps
+    use_mond=.false.
 fi
 if [[ "$phase" == resume ]]; then
     [[ "$checkpoint_job" =~ ^[1-9][0-9]*$ ]]
@@ -165,6 +169,9 @@ if [[ "$continuation" == adaptive_resume || "$continuation" == adaptive_probe ]]
 fi
 sed -e "s/^ nstepmax=1$/ nstepmax=$max_step/" -e "s/^ foutput=1000000000$/ foutput=$period/" \
     "$stage/effective.nml" > effective.nml
+if [[ "$continuation" == adaptive_newton ]]; then
+    sed -i 's/^ use_mond=.true.$/ use_mond=.false./' effective.nml
+fi
 if [[ "$phase" == resume ]]; then
     sed -i -e 's/^ nrestart=0$/ nrestart=1/' -e '/^ outformat=/a\ informat="hdf5"' effective.nml
 fi
@@ -191,7 +198,7 @@ fi
 for field in cosmo=.true. hydro=.true. pic=.true. poisson=.true. sink=.true. rt=.false. \
     "radiation_transport='none'" levelmin=8 "levelmax=$max_level" ngridmax_auto=.false. npartmax_auto=.false. \
     "nstepmax=$max_step" noutput=1 aout=1.1 tout=1.0d100 "foutput=$period" fbackup=1000000000 \
-    use_mond=.true. use_fftw=.true. abort_on_mg_nonconvergence=.true. "ic_refmap_fixed=$fixed_map" \
+    "use_mond=$use_mond" use_fftw=.true. abort_on_mg_nonconvergence=.true. "ic_refmap_fixed=$fixed_map" \
     "riemann='hllc'" 'pressure_fix=.false.' cooling=.true. metal=.true. \
     "cooling_method='original'" dust_mass_enabled=.false. sink_AGN=.true. create_sinks=.true. "accretion_scheme='bondi'"; do
     grep -Fxq "$field" <(sed -e "s/^[[:blank:]]*//" -e "s/[[:blank:]]*$//" effective.nml)
@@ -222,7 +229,8 @@ if [[ -n "$fft_build" ]]; then
         fft_marker=G434_ADAPTIVE_MPI_FFT_RELINK_VERIFIED
         baseline_marker=G434_QUMOND_ADAPTIVE_FIRST_STEP_VERIFIED
         diff -u <(sed -E '/^[[:space:]]*(nstepmax|foutput|nrestart|informat)=/d' "$baseline/effective.nml") \
-            <(sed -E '/^[[:space:]]*(nstepmax|foutput|nrestart|informat)=/d' effective.nml)
+            <(sed -E -e '/^[[:space:]]*(nstepmax|foutput|nrestart|informat)=/d' \
+                -e "s/^ use_mond=$use_mond$/ use_mond=.true./" effective.nml)
         for level in 8 9 10 11 12; do
             cmp "ic$level/ic_pvar_00013" "$baseline/ic$level/ic_pvar_00013"
         done
@@ -250,10 +258,27 @@ if [[ -n "$fft_build" ]]; then
             <(sed -E '/^[[:space:]]*(nstepmax|foutput|nrestart|informat)=/d' effective.nml)
     fi
 fi
+if [[ "$continuation" == adaptive_newton ]]; then
+    paired_control=${10:?Pass the matching four-step QUMOND reference}
+    [[ "$paired_control" =~ ^[1-9][0-9]*$ ]]
+    control=$base/runs/qumond_g434_sources_$paired_control
+    (cd "$control"
+     grep -Fxq G434_QUMOND_ADAPTIVE_CHECKPOINT_VERIFIED COMPLETE
+     sha256sum --strict --status -c artifacts.sha256 inputs.sha256 parents.sha256)
+    cmp ramses_final3d "$control/ramses_final3d"
+    printf 'requested_nodes=%s ranks_per_node=%s\n' "$nodes" "$ranks_per_node" | cmp - "$control/layout.txt"
+    diff -u <(sed -E 's/^ foutput=4$/ foutput=1000000000/' "$control/effective.nml") \
+        <(sed 's/^ use_mond=.false.$/ use_mond=.true./' effective.nml)
+    cmp parents.sha256 "$control/parents.sha256"
+    sha256sum "$control/artifacts.sha256" >> parents.sha256
+fi
 printf 'requested_nodes=%s ranks_per_node=%s\n' "$nodes" "$ranks_per_node" > layout.txt
 printf 'Group 434 QUMOND %s with 16 CPU ranks. Effective namelist %s/effective.nml. noutput=1, aout=1.1, tout=1e100 and fbackup=1e9. nstepmax=%s, foutput=%s. No backups. File budget %s bytes, available bytes %s.\n' \
     "$phase" "$run_dir" "$max_step" "$period" "$budget" "$free" > output_policy.txt
 printf 'Requested steps %s, synchronized timestep cap %s.\n' "$steps" "$timestep" >> output_policy.txt
+if [[ "$continuation" == adaptive_newton ]]; then
+    printf 'Newtonian baryon-only gravity control of QUMOND job %s.\n' "$paired_control" >> output_policy.txt
+fi
 if [[ -n "$fft_build" ]]; then
     printf 'Distributed MPI FFT from build %s. Matched replicated reference job %s.\n'         "$fft_build" "$baseline_job" >> output_policy.txt
 fi
@@ -310,7 +335,7 @@ if [[ -n "$prior_output" ]]; then
         test -f "output_$new_output/COMPLETE"
         test -s "output_$new_output/data_$new_output.h5"
     fi
-elif [[ "$phase" == compare || "$phase:$continuation" == adaptive:standard ]]; then
+elif [[ "$phase" == compare || "$phase:$continuation" == adaptive:standard || "$continuation" == adaptive_newton ]]; then
     test -z "$(find . -maxdepth 1 -type d -name 'output_*' -print -quit)"
 else
     test "$(find . -maxdepth 1 -type d -name 'output_*' -printf '%f\n')" = output_00001
@@ -331,7 +356,9 @@ if [[ "$phase" == resume ]]; then
 elif [[ "$phase" == adaptive ]]; then
     reference=()
     if [[ -n "$prior_output" ]]; then reference=(--resume-from "$prior/summary.json"); fi
-    if [[ "$continuation" == adaptive_probe ]]; then reference+=(--timestep "$timestep"); fi
+    if [[ "$continuation" == adaptive_probe || "$continuation" == adaptive_newton ]]; then
+        reference+=(--timestep "$timestep")
+    fi
     "$python" -B provenance/tools/qumond_g434_sources.py audit rank_0.log --adaptive \
         --expected-steps "$steps" "${reference[@]}" > summary.json
 else
@@ -349,6 +376,12 @@ if [[ "$continuation" == adaptive_probe ]]; then
     "$python" -B provenance/tools/qumond_g434_sources.py compare-adaptive-probe \
         summary.json "$control/rank_0.log" "$prior/summary.json" > comparison.json
 fi
+if [[ "$continuation" == adaptive_newton ]]; then
+    grep -Eq 'RAR_COMPOSITE_MODEL_V1[[:space:]]+F[[:space:]]+0' rank_0.log
+    if grep -Eq 'RAR_COMPOSITE_MODEL_V1[[:space:]]+T' rank_0.log; then exit 1; fi
+    "$python" -B provenance/tools/qumond_g434_sources.py compare-gravity \
+        summary.json "$control/summary.json" > comparison.json
+fi
 if [[ "$continuation" == profile ]]; then
     mpi_control=$base/runs/qumond_g434_sources_1763876
     (cd "$mpi_control"; sha256sum --strict --status -c artifacts.sha256)
@@ -357,7 +390,7 @@ fi
 sha256sum --status -c inputs.sha256 parents.sha256
 sha256sum inputs.sha256 summary.json launcher.log timing.txt placement.txt rank_*.log > artifacts.sha256
 if [[ "$continuation" == profile ]]; then sha256sum profile.json >> artifacts.sha256; fi
-if [[ "$continuation" == adaptive_probe ]]; then sha256sum comparison.json >> artifacts.sha256; fi
+if [[ "$continuation" == adaptive_probe || "$continuation" == adaptive_newton ]]; then sha256sum comparison.json >> artifacts.sha256; fi
 case "$phase" in
     checkpoint)
         sha256sum output_00001/{COMPLETE,data_00001.h5} > checkpoint.sha256
@@ -372,6 +405,8 @@ case "$phase" in
             echo G434_QUMOND_ADAPTIVE_CHECKPOINT_VERIFIED > COMPLETE
         elif [[ "$continuation" == adaptive_probe ]]; then
             echo G434_QUMOND_ADAPTIVE_TIMESTEP_VERIFIED > COMPLETE
+        elif [[ "$continuation" == adaptive_newton ]]; then
+            echo G434_NEWTON_GRAVITY_CONTROL_VERIFIED > COMPLETE
         else
             echo G434_QUMOND_ADAPTIVE_FIRST_STEP_VERIFIED > COMPLETE
         fi ;;

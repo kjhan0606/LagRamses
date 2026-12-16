@@ -246,6 +246,29 @@ def compare_adaptive_probe(full_path, control_path, parent_path):
     compare_endpoints(full, half)
 
 
+def compare_gravity(newton_path, qumond_path):
+    newton, qumond = [json.loads(path.read_text()) for path in (newton_path, qumond_path)]
+    for key in ("leaves", "completed_steps"):
+        np.testing.assert_equal(newton[key], qumond[key])
+    np.testing.assert_equal(newton["final_coarse_step"], qumond.get("final_coarse_step", qumond["completed_steps"]))
+    for key in ("initial_time", "final_time", "timesteps", "initial_scale_factor", "final_scale_factor"):
+        np.testing.assert_allclose(newton[key], qumond[key], rtol=0., atol=1e-11)
+    if np.any(np.asarray(newton["iterations"])[:, 1] != 0):
+        raise ValueError("Newtonian control ran a phantom-density solve")
+    if not np.any(np.asarray(qumond["iterations"])[:, 1] > 0):
+        raise ValueError("QUMOND reference lacks a phantom-density solve")
+    np.testing.assert_allclose(newton["gas_mass"], qumond["gas_mass"], rtol=1e-11, atol=0.)
+    rows = {
+        tag: {key: model[key] for key in ("final_leaves", "regrids", "stars", "sinks", "gas_mass",
+                                         "final_gas_energy", "final_gas_momentum", "rms_force")}
+        for tag, model in (("Newton_baryons", newton), ("QUMOND", qumond))
+    }
+    print(json.dumps(dict(final_scale_factor=newton["final_scale_factor"],
+                          initial_force_ratio=qumond["rms_force"][0]/newton["rms_force"][0],
+                          final_force_ratio=qumond["rms_force"][-1]/newton["rms_force"][-1],
+                          models=rows), indent=2, allow_nan=False))
+
+
 def summarize_profile(directory, reference_path):
     """Report the per-solve wall-clock split on the rank with the longest solve."""
     summary = json.loads((directory / "summary.json").read_text())
@@ -301,6 +324,9 @@ if __name__=="__main__":
     probe_parser.add_argument("full", type=Path)
     probe_parser.add_argument("control", type=Path)
     probe_parser.add_argument("parent", type=Path)
+    gravity_parser = mode.add_parser("compare-gravity")
+    gravity_parser.add_argument("newton", type=Path)
+    gravity_parser.add_argument("qumond", type=Path)
     profile_parser = mode.add_parser("summarize-profile")
     profile_parser.add_argument("directory", type=Path)
     profile_parser.add_argument("reference", type=Path)
@@ -311,6 +337,8 @@ if __name__=="__main__":
         compare_timesteps(args.full,args.half)
     elif args.mode=="compare-adaptive-probe":
         compare_adaptive_probe(args.full,args.control,args.parent)
+    elif args.mode=="compare-gravity":
+        compare_gravity(args.newton,args.qumond)
     elif args.mode=="summarize-profile":
         summarize_profile(args.directory, args.reference)
     else:
