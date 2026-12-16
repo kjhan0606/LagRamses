@@ -257,10 +257,11 @@ def compare_gravity(newton_path, *qumond_paths):
                                ("initial_scale_factor", "final_scale_factor"),
                                ("leaves", "final_leaves")):
                 np.testing.assert_allclose(next_segment[start], previous[end], rtol=0., atol=1.e-11)
+            prior_step = previous.get("final_coarse_step", previous["completed_steps"])
             np.testing.assert_equal(next_segment["final_coarse_step"],
-                                    previous["final_coarse_step"] + next_segment["completed_steps"])
+                                    prior_step + next_segment["completed_steps"])
             for key in ("timesteps", "iterations", "rms_force", "regrids"):
-                qumond[key] += next_segment[key]
+                qumond[key] = qumond[key] + next_segment[key]
             qumond["completed_steps"] += next_segment["completed_steps"]
             previous = next_segment
         for key in ("final_time", "final_scale_factor", "final_coarse_step", "final_leaves",
