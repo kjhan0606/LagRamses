@@ -679,6 +679,32 @@ includes discretization and storage differences. No new dump enters
 the check. The short periodic response does not measure the effect of
 gas on an evolved galactic rotation curve.
 
+### Common-epoch timestep refinement
+
+Grammar job 1765029 reuses the signed synchronous and
+coordinate-count initial fields validated by jobs 1764758 and
+1764827. The executable, gas settings, wave mass, initial velocities
+and periodic \(32^3\) mesh stay fixed. For each density convention
+we limit the fractional expansion step to 0.025 and 0.0125 and
+land on the final scale factor of the original two-step record,
+\(a=0.0122774244052339\). Each of the four cases writes the initial
+and final HDF5 states. The expected total is about 59 MiB, and the
+eight snapshots have an aggregate cap of 256 MiB. No backups or
+periodic dumps are scheduled.
+
+The [comparison](tools/fdm_timestep_convergence.py) checks
+matching gas and wave clocks and endpoint times, identical initial
+mass fields within each convention, and gas and wave mass conservation.
+It compares the gas and wave density contrasts and the wave after
+removing a spatially constant phase offset. Applying the discrete
+Poisson and force operators to the density differences at the common
+endpoint gives a same-epoch force comparison. The saved native force
+can correspond to the input of the most recent substep, so it is
+not used in this particular comparison. We compare the size of the
+density-convention difference with the coarse-to-fine changes.
+Time refinement alone cannot establish a physical gauge convention
+or spatial convergence in a halo.
+
 ### Matched baryonic accelerations for FDM and QUMOND
 
 [rar_zoom_fdm_bends.py](tools/rar_zoom_fdm_bends.py) uses one FDM
