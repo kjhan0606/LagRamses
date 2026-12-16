@@ -31,7 +31,7 @@ parent=$base/runs/paired_wave_cooling_1762360_1
  grep -Fxq RAR_COOLING_PAIR_VERIFIED COMPLETE
  sha256sum --status -c inputs.sha256 gate/artifacts.sha256)
 sha256sum "$old/inputs.sha256" "$parent/inputs.sha256" "$parent/gate/artifacts.sha256" > parents.sha256
-git -C "$repo" archive "$rev" -- patch/lagRamses/{amr_index.h,qumond_composite.f90,qumond_native_partition.f90} \
+git -C "$repo" archive "$rev" -- patch/lagRamses/{amr_index.h,qumond_composite.f90,qumond_native_partition.f90,qumond_composite_clouds.f90} \
     tests/qumond_native_partition_check.f90 amr/mpi_mod.f90 | tar xf -
 cp "$old/source/patch/cuRamses/adaptive_loop.jaehyun.f90" adaptive_loop.original.f90
 cmp adaptive_loop.original.f90 <(git -C "$repo" show "$rev:patch/cuRamses/adaptive_loop.jaehyun.f90")
@@ -126,6 +126,7 @@ sources = {
     "mpi_mod.o": "amr/mpi_mod.f90",
     "qumond_composite.o": "patch/lagRamses/qumond_composite.f90",
     "qumond_native_partition.o": "patch/lagRamses/qumond_native_partition.f90",
+    "qumond_composite_clouds.o": "patch/lagRamses/qumond_composite_clouds.f90",
     "qumond_native_partition_check.o": "tests/qumond_native_partition_check.f90",
     "adaptive_loop.jaehyun.o": "adaptive_loop.audit.f90",
 }
@@ -147,12 +148,22 @@ for n in 1 3 4; do
     (cd "ranks_$n/run"
      srun --ntasks="$n" --mpi=pmi2 --cpu-bind=cores ../../ramses_final3d effective.nml > run.log
      test "$(grep -c '^RAR_QUMOND_NATIVE_PARTITION_V1' run.log)" = 1
+     test "$(grep -c '^RAR_QUMOND_NATIVE_CLOUD_MPI_V1' run.log)" = 1
      test -z "$(find . -maxdepth 1 -name 'output_*' -print -quit)")
 done
 grep -h '^RAR_QUMOND_NATIVE_PARTITION_V1' ranks_{1,3,4}/run/run.log > comparison.txt
+grep -h '^RAR_QUMOND_NATIVE_CLOUD_MPI_V1' ranks_{1,3,4}/run/run.log > cloud_comparison.txt
 "$python" - <<'PY'
 from pathlib import Path
 from math import isclose
+
+cloud_rows = Path("cloud_comparison.txt").read_text().splitlines()
+for row, ranks in zip(cloud_rows, (1, 3, 4), strict=True):
+    _, n, crossed, total, rho, force = row.split()
+    if int(n) != ranks or (ranks > 1 and int(crossed) == 0):
+        raise ValueError(f"cloud did not exercise the expected partition at {ranks} ranks")
+    if not isclose(float(total), 2.4, rel_tol=1e-12) or max(float(rho), float(force)) > 1e-12:
+        raise ValueError(f"cloud comparison disagrees with direct integration at {ranks} ranks")
 
 one, three, four = [line.split()[1:] for line in Path("comparison.txt").read_text().splitlines()]
 for expected_rank_count, row in zip((1, 3, 4), (one, three, four)):
@@ -171,6 +182,6 @@ PY
 sha256sum --status -c parents.sha256
 sha256sum --status -c translated_ic.sha256
 sha256sum ramses_final3d job.sbatch revision.txt storage.txt compiler.txt parents.sha256 build.log \
-    adaptive_loop.*.f90 inherited_objects.sha256 translated_ic.sha256 comparison.txt {amr,patch/lagRamses,tests}/* \
+    adaptive_loop.*.f90 inherited_objects.sha256 translated_ic.sha256 comparison.txt cloud_comparison.txt {amr,patch/lagRamses,tests}/* \
     ranks_{1,3,4}/run/{effective.nml,run.log} > artifacts.sha256
 echo QUMOND_NATIVE_PARTITION_CHECKED > COMPLETE
