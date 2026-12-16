@@ -1,5 +1,6 @@
 program ramses
 #ifdef PHASE0_STELLAR_ENRICHMENT
+  use, intrinsic :: iso_fortran_env, only: output_unit
   use stellar_enrichment_config, only: use_channel_resolved_feedback
   use stellar_ramses_runtime, only: phase0_initialize
 #endif
@@ -8,7 +9,10 @@ program ramses
   include 'mpif.h'
 #endif
 #ifdef PHASE0_STELLAR_ENRICHMENT
-  integer :: phase0_ierr, phase0_mpi_ierr
+  integer :: phase0_ierr
+#ifndef WITHOUTMPI
+  integer :: phase0_local_ierr, phase0_mpi_ierr
+#endif
 #endif
 
   ! Read run parameters
@@ -19,8 +23,16 @@ program ramses
   ! the hydro state.  The cached initialization is reused by feedback calls.
   if(use_channel_resolved_feedback())then
      call phase0_initialize(phase0_ierr)
+#ifndef WITHOUTMPI
+     ! Keep the reported input error before any rank aborts the MPI job.
+     phase0_local_ierr=abs(phase0_ierr)
+     if(phase0_local_ierr/=0)flush(output_unit)
+     call MPI_ALLREDUCE(phase0_local_ierr,phase0_ierr,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,phase0_mpi_ierr)
+     if(phase0_mpi_ierr/=MPI_SUCCESS)call MPI_ABORT(MPI_COMM_WORLD,phase0_mpi_ierr,phase0_local_ierr)
+#endif
      if(phase0_ierr/=0)then
         write(*,*)'Phase 0 startup preflight failed: ',phase0_ierr
+        flush(output_unit)
 #ifndef WITHOUTMPI
         call MPI_ABORT(MPI_COMM_WORLD,phase0_ierr,phase0_mpi_ierr)
 #else

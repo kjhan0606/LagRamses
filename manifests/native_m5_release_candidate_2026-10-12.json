@@ -854,6 +854,28 @@
               "sha256": "1817d503c0520977d82c9b1979b7520713ec39e5fb4a2caf282eca8b4832933a"
             }
           },
+          "mpi_startup_diagnostic_replay": {
+            "grammar_job": 1763619,
+            "state": "COMPLETED",
+            "elapsed": "00:02:44",
+            "mpi": 2,
+            "omp_per_rank": 4,
+            "incompatible_history_rejection": "mixed-v5 diagnostic recorded before MPI termination",
+            "valid_control": "completed without outputs",
+            "binary_sha256": "91a9cdfdbd2b1edcd69d65bbf16fe0bf4021491246925698c19fd71dff97cbc1",
+            "invalid_log": {
+              "path": "/gpfs/kjhan/LRD_JWST/.ccsn-admission-diagnostics-8cydu5pj/v4/run.log",
+              "sha256": "9288647fee172ad2276ffd867f668b065e2bfa3fdac796c711446835c2b9ac74"
+            },
+            "valid_log": {
+              "path": "/gpfs/kjhan/LRD_JWST/.ccsn-admission-diagnostics-8cydu5pj/valid/run.log",
+              "sha256": "b299cd7926ea7a7843db75a3b122eda3cbbba5489a75069bf60ba2ecd8b579e6"
+            },
+            "launch": {
+              "path": "/gpfs/kjhan/LRD_JWST/.ccsn-admission-diagnostics-8cydu5pj/launch.sha256",
+              "sha256": "2c9f8b74bcaba802bcb97f00ab483bac099b288a2fb53b0a66ebea528c050bfc"
+            }
+          },
           "invalid_inputs_rejected_before_evolution": {
             "grammar_job": 1763604,
             "v4_preflight_status": 172,
