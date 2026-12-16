@@ -71,9 +71,7 @@ def evaluate(sphere, baryons, order):
     return fields
 
 
-def main():
-    if not __debug__ or "SLURM_JOB_ID" not in os.environ:
-        raise RuntimeError("Use a Slurm job with assertions")
+def baryon_models():
     fiducial = Baryons()
     # This finite sensitivity set represents scenarios, not a posterior.
     models = {"fiducial": fiducial}
@@ -86,6 +84,14 @@ def main():
     models["high_bulge"] = replace(fiducial, bulge_mass=2.e10)
     models["lower_scaleheights"] = replace(fiducial, thin_height=.24, thick_height=.72)
     models["higher_scaleheights"] = replace(fiducial, thin_height=.36, thick_height=1.08)
+    return models
+
+
+def main():
+    if not __debug__ or "SLURM_JOB_ID" not in os.environ:
+        raise RuntimeError("Use a Slurm job with assertions")
+    models = baryon_models()
+    fiducial = models["fiducial"]
     check_projection()
     grids = {
         "medium": (256, 384, 512, (-8, 6), 16),
