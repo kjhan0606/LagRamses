@@ -1,0 +1,8 @@
+Matched fixed-patch composite runs with base dimensions 32, 64 and 128. Reuse base 64.
+Each fresh branch writes one initial and one final dump. noutput=2, aout=0.009899999778717757,0.0101.
+The first threshold writes the initial state at a~0.01. Periodic and backup counters are 1e9.
+Expected payload is two 8.5 MB and two 540 MB HDF5 files, about 1.10 GB total. No backups.
+Caps are 32 MiB per base-32 file and 750 MiB per base-128 file.
+Free bytes before launch: 186741503819776.
+effective=/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_composite_spatial_1766266/mesh32/effective.nml
+effective=/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_composite_spatial_1766266/mesh128/effective.nml

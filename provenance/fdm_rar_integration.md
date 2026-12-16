@@ -1373,6 +1373,28 @@ The experiment wrote two initial and two final snapshots and
 no backups. Available space at launch was 186840103518208
 bytes.
 
+[Grammar 1766266](results/fdm_amr_composite_spatial_1766266/)
+compared the live composite wave step at base 32, 64 and
+128 with the same fixed physical patch and the same 13
+actual time intervals. On the fine side of the interface,
+adjacent differences in the final acceleration decreased
+from 5.94 to 1.33 per cent of the uniform reference final
+RMS. The corresponding discrepancies of the composite
+solutions from the uniform 128-cubed control were 7.21,
+5.12 and 5.11 per cent. Thus the composite sequence
+contracts while a comparison discrepancy persists. The
+finest run includes 2326528 leaves and 24576 shared faces
+and has maximum fine interface mass balance residual
+5.71e-16 code mass units. Further comparisons must separate
+the finite reference resolution from evolution differences
+in the two methods.
+
+The two new branches wrote two initial and two final
+snapshots and no backups. Their effective inputs are
+`/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_composite_spatial_1766266/mesh32/effective.nml`
+and
+`/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_composite_spatial_1766266/mesh128/effective.nml`.
+
 ### Matched baryonic accelerations for FDM and QUMOND
 
 [rar_zoom_fdm_bends.py](tools/rar_zoom_fdm_bends.py) uses one FDM
