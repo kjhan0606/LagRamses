@@ -1,0 +1,42 @@
+{
+  "source": "/gpfs/kjhan/RAR_QUMOND/runs/qumond_g434_sources_1763876/summary.json",
+  "ranks": 16,
+  "solves": [
+    {
+      "iterations": 150,
+      "slowest_rank": 9,
+      "total_seconds": 389.31214,
+      "fft_precondition_seconds": 187.086184,
+      "arnoldi_operator_seconds": 71.236797,
+      "orthogonalization_seconds": 93.93975999999999,
+      "other_seconds": 37.04939900000001
+    },
+    {
+      "iterations": 161,
+      "slowest_rank": 2,
+      "total_seconds": 427.81683899999996,
+      "fft_precondition_seconds": 205.346778,
+      "arnoldi_operator_seconds": 75.527652,
+      "orthogonalization_seconds": 105.402006,
+      "other_seconds": 41.54040299999994
+    },
+    {
+      "iterations": 73,
+      "slowest_rank": 10,
+      "total_seconds": 214.764672,
+      "fft_precondition_seconds": 104.396109,
+      "arnoldi_operator_seconds": 36.94448,
+      "orthogonalization_seconds": 52.137437999999996,
+      "other_seconds": 21.286645
+    },
+    {
+      "iterations": 84,
+      "slowest_rank": 5,
+      "total_seconds": 234.726104,
+      "fft_precondition_seconds": 113.88895099999999,
+      "arnoldi_operator_seconds": 42.765636,
+      "orthogonalization_seconds": 54.839223,
+      "other_seconds": 23.232294000000003
+    }
+  ]
+}
