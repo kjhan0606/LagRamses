@@ -2753,6 +2753,17 @@ recorded positive CMB receipts on two successive steps, and closed the
 material energy ledger with a maximum relative residual of `3.333e-14`.
 CHIMES retains its 1 K lower grain-temperature input bound.
 
+The CHIMES receiver applies its reduced-light crossing constraint when
+incident or locally emitted photons are present. Exactly empty radiation
+fields advance chemistry over the supplied material step. Grammar CPU job
+`1763140` confirmed this with a uniform hydrogen density near
+1 cm^-3 and a 10^51 erg thermal pulse on 8 and 128 pc cells. The coarse
+step was 5.011 reduced-light crossing times. The maximum dust ledger
+residual was `3.284e-13` across the two runs. The initial total gas
+thermal energy agreed with the analytic input at the precision of the
+native log. These one-step runs used different elapsed times and establish
+material integration and accounting only.
+
 The existing `gpu_*` RUN_PARAMS remain independent: `radiation_transport='none'`
 does not turn CUDA hydro/Poisson on or off. The current cosmological dust
 composition admission explicitly rejects `gpu_hydro`; the H200 comparison

@@ -411,7 +411,9 @@ contains
           status=51
           return
        endif
-    else
+    else if(.not.zero_incident)then
+       ! Only the photon update has a light-crossing bound. A dark cell
+       ! still integrates the material network over the requested interval.
        if(2.99792458d10*controls(9)*controls(4)>controls(5)*(1+1d-12))return
     endif
     solid_q=0d0
