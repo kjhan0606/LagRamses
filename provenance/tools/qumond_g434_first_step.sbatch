@@ -157,7 +157,7 @@ export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMP
 export RAR_QUMOND_FFT_PRECOND=1 RAR_QUMOND_EVOLVE_DT=0.01 RAR_GLOBAL_INVENTORY=1
 srun --mpi=pmi2 --cpu-bind=cores ./ramses_final3d effective.nml > run.log
 grep -Fq 'Run completed' run.log
-test -z "$(find . -maxdepth 1 -name 'output_*' -o -name 'backup_*')"
+test -z "$(find . -maxdepth 1 -type d \( -name 'output_*' -o -name 'backup_*' \) -print -quit)"
 if grep -Eiq 'failed to converge|NaN/Inf detected|QUMOND .*failed|FATAL:' run.log; then exit 1; fi
 /home/kjhan/miniconda3/bin/python -Bs - <<'PY' > summary.json
 import json
