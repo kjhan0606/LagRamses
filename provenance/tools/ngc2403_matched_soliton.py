@@ -96,6 +96,18 @@ def compare(root, output):
     halo, rings = read_inputs(root)
     nfw, _, _ = nfw_halo(halo)
     choices = [matched_core(halo, rc) for rc in CORES]
+    # Match the axion mass already used by the wave benchmarks without reading
+    # the measured speeds or treating both particle mass and core size as free.
+    def fiducial_mass_residual(rc):
+        core, _ = matched_core(halo, rc)
+        if not core["valid"]:
+            raise ValueError("Could not bracket the benchmark axion mass with admissible solitons")
+        return core["m22_inferred_profile"]-1.0
+    rc_fiducial = brentq(fiducial_mass_residual, min(CORES), max(CORES), xtol=1e-12)
+    fiducial = matched_core(halo, rc_fiducial)
+    np.testing.assert_allclose(fiducial[0]["m22_inferred_profile"], 1, rtol=1e-10, atol=0)
+    fiducial[0]["fiducial_m22"] = 1.0
+    choices.append(fiducial)
     info = dict(scope="fixed-source NGC 2403 sensitivity at nominal geometry",
                 profile_source="https://arxiv.org/abs/1407.7762",
                 halo={key: float(halo[key]) for key in halo.dtype.names},
