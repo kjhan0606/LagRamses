@@ -15,6 +15,8 @@ base=/gpfs/kjhan/RAR_QUMOND
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 revision=$1
 mode=$2
+phase=${3:-compare}
+checkpoint_job=${4:-}
 cmp "$0" <(git -C "$repo" show "$revision:provenance/tools/qumond_g434_sources.sbatch")
 free=$(df -B1 --output=avail "$base" | tail -1)
 python=/home/kjhan/miniconda3/bin/python
@@ -53,20 +55,53 @@ if [[ "$mode" == stage ]]; then
 fi
 
 [[ "$mode" =~ ^[1-9][0-9]*$ ]]
-test "$free" -gt 268435456
+case "$phase" in
+    compare|checkpoint|resume) ;;
+    *) exit 2 ;;
+esac
+budget=268435456
+if [[ "$phase" == checkpoint ]]; then budget=25769803776; fi
+test "$free" -gt "$budget"
 stage=$base/runs/qumond_g434_sources_$mode
-verified=$base/runs/qumond_mpi_stellar_1763265
+if [[ "$phase" == compare ]]; then
+    verified=$base/runs/qumond_mpi_stellar_1763265
+    (cd "$verified"; grep -Fxq RAR_QUMOND_MPI_SINK_VERIFIED COMPLETE; sha256sum --status -c artifacts.sha256 inherited_objects.sha256)
+else
+    verified=$base/runs/rar_hilbert_restore_1763618
+    (cd "$verified"
+     grep -Fxq HILBERT_STREAMING_CHECKPOINT_VERIFIED COMPLETE
+     sha256sum --status -c artifacts.sha256
+     printf '%s  ramses_final3d\n' b04d2f24d6640fe47a4517b4f8e1fe53ef428ac505ea2e601c8d5dd6de60c440 | sha256sum --status -c)
+fi
 (cd "$stage"; grep -Fxq G434_QUMOND_COUPLED_INPUTS_VERIFIED COMPLETE; sha256sum --status -c artifacts.sha256 parents.sha256)
-(cd "$verified"; grep -Fxq RAR_QUMOND_MPI_SINK_VERIFIED COMPLETE; sha256sum --status -c artifacts.sha256 inherited_objects.sha256)
 for level in 8 9 10 11 12; do ln -s "$stage/ic$level" "ic$level"; done
 ln -s "$stage/ssp" ssp
-cp "$stage/effective.nml" .
 cp "$verified/ramses_final3d" .
 cmp ramses_final3d "$verified/ramses_final3d"
 sha256sum "$stage/artifacts.sha256" "$verified/artifacts.sha256" "$verified/revision.txt" > parents.sha256
+max_step=1
+period=1000000000
+if [[ "$phase" == checkpoint ]]; then period=1; fi
+if [[ "$phase" == resume ]]; then
+    [[ "$checkpoint_job" =~ ^[1-9][0-9]*$ ]]
+    prior=$base/runs/qumond_g434_sources_$checkpoint_job
+    (cd "$prior"
+     grep -Fxq G434_QUMOND_CHECKPOINT_VERIFIED COMPLETE
+     sha256sum --status -c artifacts.sha256 inputs.sha256 parents.sha256 checkpoint.sha256)
+    cmp ramses_final3d "$prior/ramses_final3d"
+    mkdir output_00001
+    for file in COMPLETE data_00001.h5; do ln -s "$prior/output_00001/$file" "output_00001/$file"; done
+    sha256sum "$prior/artifacts.sha256" "$prior/checkpoint.sha256" >> parents.sha256
+    max_step=2
+fi
+sed -e "s/^ nstepmax=1$/ nstepmax=$max_step/" -e "s/^ foutput=1000000000$/ foutput=$period/" \
+    "$stage/effective.nml" > effective.nml
+if [[ "$phase" == resume ]]; then
+    sed -i -e 's/^ nrestart=0$/ nrestart=1/' -e '/^ outformat=/a\ informat="hdf5"' effective.nml
+fi
 for field in cosmo=.true. hydro=.true. pic=.true. poisson=.true. sink=.true. rt=.false. \
     "radiation_transport='none'" levelmin=8 levelmax=12 ngridmax_auto=.false. npartmax_auto=.false. \
-    nstepmax=1 noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 \
+    "nstepmax=$max_step" noutput=1 aout=1.1 tout=1.0d100 "foutput=$period" fbackup=1000000000 \
     use_mond=.true. use_fftw=.true. abort_on_mg_nonconvergence=.true. ic_refmap_fixed=.true. \
     "riemann='hllc'" 'pressure_fix=.false.' cooling=.true. metal=.true. \
     "cooling_method='original'" dust_mass_enabled=.false. sink_AGN=.true. create_sinks=.true. "accretion_scheme='bondi'"; do
@@ -77,7 +112,7 @@ nodes=$SLURM_JOB_NUM_NODES
 test "$SLURM_NTASKS" -eq 16
 test "$nodes" -eq 1 || test "$nodes" -eq 2
 ranks_per_node=$((SLURM_NTASKS / nodes))
-if [[ "$nodes" == 2 ]]; then
+if [[ "$nodes" == 2 && "$phase" == compare ]]; then
     reference=$base/runs/qumond_g434_sources_1763310
     (cd "$reference"; sha256sum --status -c inputs.sha256 parents.sha256)
     cmp effective.nml "$reference/effective.nml"
@@ -85,8 +120,8 @@ if [[ "$nodes" == 2 ]]; then
     sha256sum "$reference/inputs.sha256" >> parents.sha256
 fi
 printf 'requested_nodes=%s ranks_per_node=%s\n' "$nodes" "$ranks_per_node" > layout.txt
-printf 'Group 434 coupled startup at z=99. One synchronized HLLC step with primordial gas, stellar enrichment, Bondi accretion and AGN feedback enabled. No seed present initially. Effective namelist %s/effective.nml. One unreachable a=1.1 output, tout=1e100, periodic intervals 1e9. Zero dumps and backups. New logs and binary below 256 MiB. Available bytes %s.\n' \
-    "$run_dir" "$free" > output_policy.txt
+printf 'Group 434 QUMOND %s with 16 CPU ranks. Effective namelist %s/effective.nml. noutput=1, aout=1.1, tout=1e100 and fbackup=1e9. nstepmax=%s, foutput=%s. Checkpoint mode writes one HDF5 at step 1, a=0.010002228. Other modes write zero dumps. No backups. File budget %s bytes, available bytes %s.\n' \
+    "$phase" "$run_dir" "$max_step" "$period" "$budget" "$free" > output_policy.txt
 cat output_policy.txt
 sha256sum job.sbatch revision.txt effective.nml parents.sha256 output_policy.txt layout.txt ramses_final3d > inputs.sha256
 module purge
@@ -113,12 +148,31 @@ diff -u <(seq 0 "$((SLURM_NTASKS - 1))") <(cut -d ' ' -f 1 placement.txt)
 test "$(awk '{print $2}' placement.txt | sort -u | wc -l)" -eq "$nodes"
 awk '{count[$2]++} END {for (host in count) if (count[host] != expected) exit 1}' \
     expected="$ranks_per_node" placement.txt
-test -z "$(find . -maxdepth 1 -type d \( -name 'output_*' -o -name 'backup_*' \) -print -quit)"
-test "$(du -sb "$run_dir" | cut -f1)" -lt 268435456
+test -z "$(find . -maxdepth 1 -type d -name 'backup_*' -print -quit)"
+if [[ "$phase" == compare ]]; then
+    test -z "$(find . -maxdepth 1 -type d -name 'output_*' -print -quit)"
+else
+    test "$(find . -maxdepth 1 -type d -name 'output_*' -printf '%f\n')" = output_00001
+    test -f output_00001/COMPLETE
+    test -s output_00001/data_00001.h5
+fi
+test "$(du -sb "$run_dir" | cut -f1)" -lt "$budget"
 for f in rank_*.log; do
     if grep -Eqi 'FATAL:|failed to converge|ERROR:|NaN/Inf detected|Native composite .*failed' "$f"; then exit 1; fi
 done
-"$python" -B provenance/tools/qumond_g434_sources.py audit rank_0.log > summary.json
+if [[ "$phase" == resume ]]; then
+    "$python" -B provenance/tools/qumond_g434_sources.py audit rank_0.log \
+        --resume-from "$prior/summary.json" > summary.json
+else
+    "$python" -B provenance/tools/qumond_g434_sources.py audit rank_0.log > summary.json
+fi
 sha256sum --status -c inputs.sha256 parents.sha256
 sha256sum inputs.sha256 summary.json launcher.log timing.txt placement.txt rank_*.log > artifacts.sha256
-echo G434_QUMOND_COUPLED_FIRST_STEP_VERIFIED > COMPLETE
+case "$phase" in
+    checkpoint)
+        sha256sum output_00001/{COMPLETE,data_00001.h5} > checkpoint.sha256
+        sha256sum checkpoint.sha256 >> artifacts.sha256
+        echo G434_QUMOND_CHECKPOINT_VERIFIED > COMPLETE ;;
+    resume) echo G434_QUMOND_CHECKPOINT_RESUME_VERIFIED > COMPLETE ;;
+    compare) echo G434_QUMOND_COUPLED_FIRST_STEP_VERIFIED > COMPLETE ;;
+esac

@@ -113,12 +113,16 @@ def stage(qumond, lcdm, gas_deck, output):
                       "fixed_refinement_mask":True,"steps":1},indent=2))
 
 
-def audit(path):
+def audit(path, resume_from):
     log = path.read_text()
     if "Run completed" not in log or re.search(r"ERROR:|FATAL:|failed to converge|NaN/Inf detected|did not converge",log,re.I):
         raise ValueError("The coupled Group 434 startup did not complete cleanly")
-    if log.count("IC/namelist omega_b consistent:") < 5 or "RAR_QUMOND_FRESH_V1" not in log:
-        raise ValueError("Missing GRAFIC or physical sink initialization receipt")
+    reference = json.loads(resume_from.read_text()) if resume_from is not None else None
+    if reference is None:
+        if log.count("IC/namelist omega_b consistent:") < 5 or "RAR_QUMOND_FRESH_V1" not in log:
+            raise ValueError("Missing GRAFIC or physical sink initialization receipt")
+    elif "RAR_QUMOND_RESTART_CLOCK_V1" not in log or "HDF5: streaming restore with saved Hilbert ownership" not in log:
+        raise ValueError("Missing synchronized QUMOND restart or distributed restore receipt")
     field = records(log,"RAR_QUMOND_PUBLICATION_V1",10)
     end = records(log,"RAR_QUMOND_EVOLVE_END_V1",5)
     if len(field)!=3 or field[:,2].min()<1_000_000 or end.shape!=(1,5) or field[:,5:7].max()>1e-9:
@@ -141,7 +145,16 @@ def audit(path):
     sink = records(birth,"RAR_NATIVE_SINK_INVENTORY_V1after_creation",13)
     if sink.shape!=(1,13):
         raise ValueError("Missing sink source census")
-    print(json.dumps(dict(leaves=int(field[0,2]),initial_scale_factor=.01,final_scale_factor=gas[0,1],
+    initial_scale = .01 if reference is None else reference["final_scale_factor"]
+    expected_step = 0 if reference is None else 1
+    if end[0,0] != expected_step or not np.all(field[:,0]==expected_step) or gas[0,1]<=initial_scale:
+        raise ValueError("Incorrect synchronized step or expansion epoch")
+    if reference is not None:
+        if field[0,2] != reference["leaves"] or not np.isclose(field[0,-1],reference["rms_force"][-1],rtol=5e-8,atol=0.):
+            raise ValueError("Restored mesh or initial force differs from the checkpoint")
+        if not np.isclose(endpoint[0,3],reference["gas_mass"],rtol=1e-11,atol=0.):
+            raise ValueError("Gas mass changed across the fixed-mesh continuation")
+    print(json.dumps(dict(leaves=int(field[0,2]),initial_scale_factor=initial_scale,final_scale_factor=gas[0,1],
                           completed_steps=len(end),stars=int(endpoint[0,24]),sinks=int(sink[0,2]),
                           gas_mass=float(endpoint[0,3]),iterations=field[:,3:5].astype(int).tolist(),
                           relative_residuals=field[:,5:7].tolist(),rms_force=field[:,-1].tolist()),indent=2))
@@ -153,9 +166,11 @@ if __name__=="__main__":
     stage_parser=mode.add_parser("stage")
     for name in ("qumond","lcdm","gas_deck","output"):
         stage_parser.add_argument(name,type=Path)
-    mode.add_parser("audit").add_argument("log",type=Path)
+    audit_parser = mode.add_parser("audit")
+    audit_parser.add_argument("log",type=Path)
+    audit_parser.add_argument("--resume-from",type=Path)
     args=parser.parse_args()
     if args.mode=="stage":
         stage(args.qumond,args.lcdm,args.gas_deck,args.output)
     else:
-        audit(args.log)
+        audit(args.log,args.resume_from)
