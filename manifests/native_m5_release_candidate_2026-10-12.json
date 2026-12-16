@@ -2090,6 +2090,39 @@
       }
     }
   },
+  "post_angular_tile_openmp_scaling": {
+    "status": "M5_ILLUMINATED_OMP_SCALING_PASS",
+    "grammar_job": 1763909,
+    "scope": "64-leaf stellar M5, live dust and CPU CHIMES, AGN off. Four steps with three emitting intervals. One run per thread count, same node and rank affinity, fixed MPI2. Linked against the prior clean CPU object set with the tested cold-dust, angular-tile and live Morton topology units.",
+    "topology_commit": "49eaf0c17c03eb0fbd60122770888434f952667f",
+    "binary_sha256": "02d51e264ce2bc6709af317eb360403b015e6a8f367b0800fb9ea58225135416",
+    "threads_per_rank": [
+      1,
+      4,
+      8
+    ],
+    "evolution_seconds": [
+      149.116400111467,
+      41.7112950915471,
+      26.5475822221488
+    ],
+    "evolution_efficiency": [
+      1.0,
+      0.8937411304551283,
+      0.7021185529423576
+    ],
+    "active_m5_efficiency": [
+      1.0,
+      0.9063065358644413,
+      0.7378640776699028
+    ],
+    "maximum_relative_photon_residual": 1.504391055727151e-16,
+    "maximum_relative_energy_residual": 1.2687448965679458e-16,
+    "result": {
+      "path": "/gpfs/kjhan/LRD_JWST/.m5-post-angular-omp-g01qcwax/comparison.json",
+      "sha256": "ebbfbd8f51aaed151156efadae865c8f11cb4f8a9b2520b59ffaa3045a37468f"
+    }
+  },
   "chimes_source_free_cvode_tolerance_comparison": {
     "status": "single_source_free_interval_comparison",
     "job": 1692115,
