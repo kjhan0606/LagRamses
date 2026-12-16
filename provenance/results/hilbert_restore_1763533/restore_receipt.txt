@@ -1,0 +1,8 @@
+ Restarting at t=  -44.2557955488497       nstep_coarse=           2
+ HDF5: streaming restore with saved Hilbert ownership
+ HDF5 level   1 active:          0 total:          1
+ HDF5 level   2 active:          2 total:          8
+ HDF5 level   3 active:         16 total:         64
+ HDF5 level   4 active:         16 total:         64
+ HDF5 level   5 active:          2 total:          8
+ Run completed
