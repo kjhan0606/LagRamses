@@ -1,0 +1,20 @@
+{
+  "steps": 12,
+  "redshift": 30.4124914633578,
+  "replay_max_relative_energy": 0.0,
+  "clock_relative": 5.296886677719215e-06,
+  "max_clock_interval": 5.567045852306052e-06,
+  "proper_Myr": 80.54429374920863,
+  "updates": 863524766,
+  "max_relative_drift": {
+    "gas": 7.038813976123492e-14,
+    "H": 5.040412531798211e-14,
+    "He": 6.59472476627343e-14,
+    "mask": 1.3733458814613186e-13,
+    "DM": 2.680522470654978e-12
+  },
+  "max_difference_over_gross": {
+    "all": 2.2949043915724923e-07,
+    "refined": 4.8089754688707155e-06
+  }
+}

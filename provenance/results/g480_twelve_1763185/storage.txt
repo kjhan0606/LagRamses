@@ -1,0 +1,1 @@
+Twelve coarse updates from z99. noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. Zero dump and backup bytes. Budget 256 MiB free_bytes=190705221763072 /gpfs/kjhan/RAR_QUMOND/runs/g480_twelve_1763185/zoom/effective.nml
