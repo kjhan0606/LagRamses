@@ -29,7 +29,7 @@ parent=$base/runs/qumond_cosmo_step_1747147
 (cd "$old"; grep -Fxq QUMOND_MPI_CPU_LINK_VERIFIED COMPLETE; sha256sum --status -c inputs.sha256 artifacts.sha256)
 (cd "$parent"; grep -Fxq COSMO_STEP_VERIFIED COMPLETE; sha256sum --status -c inputs.sha256 results.sha256)
 sha256sum "$old/inputs.sha256" "$old/artifacts.sha256" "$parent/inputs.sha256" "$parent/results.sha256" > parents.sha256
-git -C "$repo" archive "$revision" -- patch/lagRamses/{amr_index.h,qumond_composite.f90,qumond_native_partition.f90,poisson_commons.f90,qumond_composite_runtime.f90} \
+git -C "$repo" archive "$revision" -- patch/lagRamses/{amr_index.h,bimond_rational.f90,amr_step.jaehyun.f90,qumond_composite.f90,qumond_native_partition.f90,poisson_commons.f90,qumond_composite_runtime.f90} \
     tests/{check_qumond_mpi_evolution.py,check_qumond_cosmo_step.py,check_grafic_zoom_reader.py,qumond_regrid_step.nml} | tar xf -
 for lev in 3 4 5; do ln -s "$parent/ic$lev" "ic$lev"; done
 for n in 1 4; do
@@ -81,7 +81,10 @@ def execute(argv):
     subprocess.run(argv, check=True)
 
 
-changes = ("qumond_composite", "poisson_commons", "qumond_native_partition", "qumond_composite_runtime")
+# Use the native time step. The donor includes a fixed-size, serial gas
+# diagnostic in its time-step object, which cannot evolve this hierarchy.
+changes = ("qumond_composite", "poisson_commons", "qumond_native_partition",
+           "qumond_composite_runtime", "amr_step.jaehyun")
 for source in changes:
     execute(flags + ["-c", f"patch/lagRamses/{source}.f90", "-o", f"{source}.o"])
 link = shlex.split(next(line for line in commands
