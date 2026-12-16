@@ -1,0 +1,8 @@
+Fixed two-level interface and uniform 128-cubed reference. Profile subcycle.
+Initial and final dump in each arm. noutput=2, aout=0.009899999778717757,0.0101, tout=1e100,1e100.
+Synchronous profile writes six dumps (about 1.25 GB). Subcycle profile writes four AMR dumps (about 0.32 GB) and uses existing controls.
+Limits are 160 MiB per AMR dump and 672 MiB per uniform dump.
+Periodic and backup counters equal 1e9. No backups. Effective inputs listed below.
+Free bytes before launch: 188185585909760.
+effective=/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_interface_1765919/hjm_wave/effective.nml
+effective=/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_interface_1765919/hjm_subcycle/effective.nml

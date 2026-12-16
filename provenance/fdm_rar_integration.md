@@ -1041,6 +1041,18 @@ The result measures the effect of the subcycled integration
 on this early force history. It does not establish spatial or
 temporal convergence of a galaxy.
 
+[Grammar 1765919](results/fdm_subcycle_interface_1765919/)
+completed both HJM histories with the same CN tolerance and
+endpoint. The subcycle schedule changes the force-change RMS
+by 1.455 per cent at the fine interface relative to the
+synchronous force-change RMS. The difference is 0.774 per cent
+when keeping Fourier radii up to eight. Both conserve the
+global mass at the stored precision. The accumulated wave mass
+inside the refined patch differs by 15.5 per cent, which still
+requires time and spatial convergence tests. A separate
+no-output run, 1765924, uses a stronger synthetic phase gradient
+and an adaptive wave CFL to exercise unequal native child intervals.
+
 ### Matched baryonic accelerations for FDM and QUMOND
 
 [rar_zoom_fdm_bends.py](tools/rar_zoom_fdm_bends.py) uses one FDM
