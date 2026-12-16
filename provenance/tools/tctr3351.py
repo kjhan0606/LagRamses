@@ -6,15 +6,6 @@ from astropy.wcs import WCS
 from things_grav import run,ROOT,read_image,read_csv,write_csv,project,selftest
 from angst_field import G,M_PER_KPC,rays,points,map_coordinates
 
-assert __debug__
-selftest()
-images,gas,co = map(Path,sys.argv[1:4])
-source = ROOT/'tco3351_1764207'
-products = read_csv(source/'maps.csv')
-rows = []
-
-
-
 def interval(a,b):
     # Each opposing ratio bound is affine after cross multiplication.
     f = 10**.05
@@ -125,6 +116,13 @@ def collect(iso,t,center,kpc,rotate,sky,src):
                                      x07=ctr[1,0],y07=ctr[1,1]))
 
 
-run(images,gas,ROOT/'things_light_1764163',2,target='NGC 3351',collect=collect)
-assert len(rows)==90
-write_csv(Path('intervals.csv'),rows)
+if __name__ == '__main__':
+    assert __debug__
+    selftest()
+    images,gas,co = map(Path,sys.argv[1:4])
+    source = ROOT/'tco3351_1764207'
+    products = read_csv(source/'maps.csv')
+    rows = []
+    run(images,gas,ROOT/'things_light_1764163',2,target='NGC 3351',collect=collect)
+    assert len(rows)==90
+    write_csv(Path('intervals.csv'),rows)
