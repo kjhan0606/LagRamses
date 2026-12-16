@@ -2358,6 +2358,45 @@
       "sha256": "28b8e3d932fabce62cd7bda9c15efc4bdff7909d8e21c5031a0d18116be08a09"
     }
   },
+  "clean_integrated_stellar_and_nonradiative_agn": {
+    "status": "CLEAN_INTEGRATED_M5_AGN_PASS",
+    "grammar_job": 1764229,
+    "source_commit": "460f96a79afd6185b095b0534f080caf5990bee5",
+    "scope": "Clean Intel oneAPI CPU build with SNRT, live dust, CPU CHIMES and HDF5. Separate MPI2/OpenMP4 runs cover the four-step stellar-only M5 coupling and the ksection periodic native AGN thermal and mechanical source in the same clean production object set. The AGN fixture replaces the program entry point alone and leaves radiation disabled. Both runs use bounded reference inputs and write no snapshots.",
+    "max_stellar_photon_residual": 1.504391055727151e-16,
+    "max_stellar_radiation_energy_residual": 1.2687448965679458e-16,
+    "max_agn_cell_deposition_error": 1.8611007917071487e-14,
+    "max_agn_energy_residual": 1.1102230246251565e-16,
+    "max_agn_mass_momentum_residual": 4.336808689942018e-15,
+    "build_inventory": {
+      "path": "/gpfs/kjhan/LRD_JWST/.m5-clean-integrated-HUq7DWKw/build.sha256",
+      "sha256": "c9184eeabc54c980fac41015d17db81fc0710e0fd89b1b1094efb1b6094f3188"
+    },
+    "stellar_runtime_inventory": {
+      "path": "/gpfs/kjhan/chimes-cvode-gpu-20261001/.m5-effective-dust-chimes-clean-integrated-1764229/inputs.sha256",
+      "sha256": "7baebf2e82b2a796bd22945edf0aeb9257c8113fe6d9c33bf047bcb1487cdf0c"
+    },
+    "stellar_result": {
+      "path": "/gpfs/kjhan/chimes-cvode-gpu-20261001/.m5-effective-dust-chimes-clean-integrated-1764229/result.txt",
+      "sha256": "28b8e3d932fabce62cd7bda9c15efc4bdff7909d8e21c5031a0d18116be08a09"
+    },
+    "stellar_log": {
+      "path": "/gpfs/kjhan/chimes-cvode-gpu-20261001/.m5-effective-dust-chimes-clean-integrated-1764229/run.log",
+      "sha256": "c5517c5e5b0257ab149c7f04aac4e335faa1e053e60e9235e71c1266cf132702"
+    },
+    "agn_namelist": {
+      "path": "/gpfs/kjhan/LRD_JWST/.m5-clean-integrated-HUq7DWKw/agn-effective.nml",
+      "sha256": "de74e58d27a39f100f0a6d8f31a83659d519308cdb83ca0447960414a96e3413"
+    },
+    "agn_log": {
+      "path": "/gpfs/kjhan/LRD_JWST/.m5-clean-integrated-HUq7DWKw/agn/run.log",
+      "sha256": "e44078639666ceb24b50298aaf8e18ba585ed501042b7d0ddfddafea701b9c27"
+    },
+    "slurm_log": {
+      "path": "/gpfs/kjhan/LRD_JWST/.m5-clean-integrated-HUq7DWKw/slurm-1764229.out",
+      "sha256": "96630e1480f7afd20ef3c97caa83df1031629eca9958823405d080981062f7d6"
+    }
+  },
   "a40_agn_off_forced_cuda_followup": {
     "syntax_job": 497694,
     "source_commit": "05364ac2a3d556bf8219ef4ac1664a7bf9dd6674",
