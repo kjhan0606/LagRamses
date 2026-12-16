@@ -1,0 +1,17 @@
+# Correlated force errors in the synthetic NGC 4414 comparison
+
+Grammar 1762568 at db181cec. This research made use of data from WSRT HALOGAS-DR1. No measured velocity products enter. The [model comparison](../hgjoint_1762522/README.md) and its failed baryonic-acceleration selection are unchanged.
+
+The [calculation](../../tools/hgcov.py) constructs the 40 by 154 linear map D from target accelerations to the 26 training summaries (four means and 22 opposing bends) and 14 omitted summaries (three means and eleven bends). Training and omitted rows use disjoint target locations. Let C be the assumed target error covariance. The propagated covariance D C Dᵀ retains correlations between summary statistics and across the split.
+
+The independent control uses equal variance at all targets. Sky assumes Gaussian beam autocorrelation exp(−d²/4) with displacement measured along the beam axes in beam standard deviations. Flux uses the normalized dot product of the two H I pixel weight vectors. In each correlated model mix a fraction 0.5, 0.9 or 0.99 of the diagonal variance into the correlated component. These are assumed errors on radial forces, not measured errors on velocity centroids.
+
+The [cases](cases.csv) fit only the first 26 summaries, after whitening the training block. The score is the norm of the whitened training residual. Cond gives the remaining 14 components' norm after lower triangular whitening of the full residual with training ordered first. This accounts for linear prediction of the omitted errors from the training residual under the assumed covariance. It does not include uncertainty in fitted parameters. The unit marginal standard deviation is 10⁻¹⁰ m/s². Scores are for comparison within a given covariance, without an inference of significance. The [summary](summary.csv) also keeps raw RMS values on the fine mesh. The [ties](ties.csv) compare the two previously [tied core solutions](../hgbranch_1762539/README.md) at their original parameters. Neither is refitted in that table.
+
+On the fine mesh the larger of the two fixed cores has the lower training norm for both thicknesses under all seven assumptions. With refitting, the core also has the smaller raw omitted bend RMS throughout, while NFW has the smaller omitted mean RMS. For independent errors the conditional norm favours the core (0.07060 against 0.07500 at 4 arcsec and 0.05863 against 0.06353 at 8 arcsec). All six correlated assumptions at each thickness reverse this ranking. For example at 50 percent sky correlation the respective core and NFW norms are 0.04717 and 0.04389 at 4 arcsec. These comparisons measure how closely spherical models imitate a synthetic QUMOND field.
+
+## Direction review with Astra
+
+Keep the velocity holdout and close the exploratory radius and spherical halo search here. The [joint selection](../hgzjoint_1762312/README.md) failed across all seven rings taken together. This does not imply that every individual pair failed. Estimate beam and noise covariance independently before ranking models. On new galaxies, test recovery with both gravity models generating the mock observations, including realistic halo asymmetry and gas motions. Continue the Group 480 resolution comparison through late halo evolution, tracking shear separately from bulk acceleration. No preference for a physical gravity model follows from this experiment.
+
+Verify with `sha256sum -c artifacts.sha256`.
