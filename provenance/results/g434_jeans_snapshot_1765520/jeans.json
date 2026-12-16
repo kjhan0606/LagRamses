@@ -1,0 +1,302 @@
+{
+  "lcdm": {
+    "scale_factor": 0.010468845623915788,
+    "physical_box_kpc": 387.82597261346694,
+    "unit_source": "/gpfs/kjhan/RAR_QUMOND/runs/lcdm_g434_qumond_epoch_1765207/zoom/output_00001/info_00001.txt",
+    "total_leaves": [
+      18506570,
+      57948887
+    ],
+    "regions": {
+      "unmarked": {
+        "8": {
+          "cell_width_pc": 1514.9452055213553,
+          "leaves": 16736183,
+          "below_four_jeans_cells": 16736183,
+          "above_one_h_per_cm3": 0,
+          "minimum_jeans_cells": 0.24428569897592756,
+          "densest_leaf": {
+            "level": 8,
+            "center_box_fraction": [
+              0.490234375,
+              0.423828125,
+              0.326171875
+            ],
+            "hydrogen_per_cm3": 0.22356097512306047,
+            "density_to_mean_baryons": 1.3326127730919224,
+            "newtonian_gas_jeans_cells": 0.31687178934015026
+          }
+        },
+        "9": {
+          "cell_width_pc": 757.4726027606777,
+          "leaves": 137412,
+          "below_four_jeans_cells": 137412,
+          "above_one_h_per_cm3": 0,
+          "minimum_jeans_cells": 0.571952663890217,
+          "densest_leaf": {
+            "level": 9,
+            "center_box_fraction": [
+              0.5185546875,
+              0.5126953125,
+              0.4443359375
+            ],
+            "hydrogen_per_cm3": 0.2142748896196893,
+            "density_to_mean_baryons": 1.2772598379608942,
+            "newtonian_gas_jeans_cells": 0.571952663890217
+          }
+        },
+        "10": {
+          "cell_width_pc": 378.73630138033883,
+          "leaves": 435244,
+          "below_four_jeans_cells": 435244,
+          "above_one_h_per_cm3": 0,
+          "minimum_jeans_cells": 1.1118557234597535,
+          "densest_leaf": {
+            "level": 10,
+            "center_box_fraction": [
+              0.52490234375,
+              0.50341796875,
+              0.45068359375
+            ],
+            "hydrogen_per_cm3": 0.22633611075575633,
+            "density_to_mean_baryons": 1.3491549320673755,
+            "newtonian_gas_jeans_cells": 1.1118557234597535
+          }
+        },
+        "11": {
+          "cell_width_pc": 189.36815069016941,
+          "leaves": 963963,
+          "below_four_jeans_cells": 963963,
+          "above_one_h_per_cm3": 0,
+          "minimum_jeans_cells": 2.191103405809687,
+          "densest_leaf": {
+            "level": 11,
+            "center_box_fraction": [
+              0.482666015625,
+              0.537353515625,
+              0.545654296875
+            ],
+            "hydrogen_per_cm3": 0.2307199333745056,
+            "density_to_mean_baryons": 1.375286228075093,
+            "newtonian_gas_jeans_cells": 2.208965277938092
+          }
+        },
+        "12": {
+          "cell_width_pc": 94.68407534508471,
+          "leaves": 233768,
+          "below_four_jeans_cells": 0,
+          "above_one_h_per_cm3": 0,
+          "minimum_jeans_cells": 4.3585152703888825,
+          "densest_leaf": {
+            "level": 12,
+            "center_box_fraction": [
+              0.4715576171875,
+              0.4796142578125,
+              0.4632568359375
+            ],
+            "hydrogen_per_cm3": 0.23199121796455033,
+            "density_to_mean_baryons": 1.3828641610394483,
+            "newtonian_gas_jeans_cells": 4.451644547457527
+          }
+        }
+      },
+      "initial_zoom_mask": {
+        "10": {
+          "cell_width_pc": 378.73630138033883,
+          "leaves": 362,
+          "below_four_jeans_cells": 362,
+          "above_one_h_per_cm3": 0,
+          "minimum_jeans_cells": 1.145083952600475,
+          "densest_leaf": {
+            "level": 10,
+            "center_box_fraction": [
+              0.48486328125,
+              0.53857421875,
+              0.54638671875
+            ],
+            "hydrogen_per_cm3": 0.2098944361649764,
+            "density_to_mean_baryons": 1.2511486250245947,
+            "newtonian_gas_jeans_cells": 1.145083952600475
+          }
+        },
+        "11": {
+          "cell_width_pc": 189.36815069016941,
+          "leaves": 563349,
+          "below_four_jeans_cells": 563349,
+          "above_one_h_per_cm3": 0,
+          "minimum_jeans_cells": 2.17383414143945,
+          "densest_leaf": {
+            "level": 11,
+            "center_box_fraction": [
+              0.452392578125,
+              0.477294921875,
+              0.503662109375
+            ],
+            "hydrogen_per_cm3": 0.2327170916251275,
+            "density_to_mean_baryons": 1.3871909828884033,
+            "newtonian_gas_jeans_cells": 2.181997685410432
+          }
+        },
+        "12": {
+          "cell_width_pc": 94.68407534508471,
+          "leaves": 57385176,
+          "below_four_jeans_cells": 0,
+          "above_one_h_per_cm3": 0,
+          "minimum_jeans_cells": 4.1435512932297245,
+          "densest_leaf": {
+            "level": 12,
+            "center_box_fraction": [
+              0.5120849609375,
+              0.5159912109375,
+              0.4964599609375
+            ],
+            "hydrogen_per_cm3": 0.2566550113995839,
+            "density_to_mean_baryons": 1.5298812607203494,
+            "newtonian_gas_jeans_cells": 4.1435512932297245
+          }
+        }
+      }
+    }
+  },
+  "qumond": {
+    "scale_factor": 0.01046884562391525,
+    "physical_box_kpc": 387.8259726134475,
+    "unit_source": "/gpfs/kjhan/RAR_QUMOND/runs/qumond_g434_sources_1764616/output_00003/info_00003.txt",
+    "total_leaves": [
+      17103910,
+      54902550
+    ],
+    "regions": {
+      "unmarked": {
+        "8": {
+          "cell_width_pc": 1514.9452055212791,
+          "leaves": 16751328,
+          "below_four_jeans_cells": 16751328,
+          "above_one_h_per_cm3": 0,
+          "minimum_jeans_cells": 0.317116293886244,
+          "densest_leaf": {
+            "level": 8,
+            "center_box_fraction": [
+              0.978515625,
+              0.998046875,
+              0.970703125
+            ],
+            "hydrogen_per_cm3": 0.1678555953484586,
+            "density_to_mean_baryons": 1.0005615016052292,
+            "newtonian_gas_jeans_cells": 0.317116293886244
+          }
+        },
+        "9": {
+          "cell_width_pc": 757.4726027606396,
+          "leaves": 62047,
+          "below_four_jeans_cells": 62047,
+          "above_one_h_per_cm3": 0,
+          "minimum_jeans_cells": 0.6344925503916826,
+          "densest_leaf": {
+            "level": 9,
+            "center_box_fraction": [
+              0.5458984375,
+              0.4326171875,
+              0.5126953125
+            ],
+            "hydrogen_per_cm3": 0.1676961190662696,
+            "density_to_mean_baryons": 0.9996108879063162,
+            "newtonian_gas_jeans_cells": 0.6344925940051724
+          }
+        },
+        "10": {
+          "cell_width_pc": 378.7363013803198,
+          "leaves": 179103,
+          "below_four_jeans_cells": 179103,
+          "above_one_h_per_cm3": 0,
+          "minimum_jeans_cells": 1.2689870439128985,
+          "densest_leaf": {
+            "level": 10,
+            "center_box_fraction": [
+              0.54345703125,
+              0.43212890625,
+              0.50537109375
+            ],
+            "hydrogen_per_cm3": 0.16769562027384294,
+            "density_to_mean_baryons": 0.9996079146810367,
+            "newtonian_gas_jeans_cells": 1.2689870576009963
+          }
+        },
+        "11": {
+          "cell_width_pc": 189.3681506901599,
+          "leaves": 111432,
+          "below_four_jeans_cells": 111432,
+          "above_one_h_per_cm3": 0,
+          "minimum_jeans_cells": 2.537976585957956,
+          "densest_leaf": {
+            "level": 11,
+            "center_box_fraction": [
+              0.547119140625,
+              0.456787109375,
+              0.515869140625
+            ],
+            "hydrogen_per_cm3": 0.1676951761107012,
+            "density_to_mean_baryons": 0.9996052670925595,
+            "newtonian_gas_jeans_cells": 2.537977037956215
+          }
+        }
+      },
+      "initial_zoom_mask": {
+        "10": {
+          "cell_width_pc": 378.7363013803198,
+          "leaves": 35709,
+          "below_four_jeans_cells": 35709,
+          "above_one_h_per_cm3": 0,
+          "minimum_jeans_cells": 1.268987052533528,
+          "densest_leaf": {
+            "level": 10,
+            "center_box_fraction": [
+              0.54541015625,
+              0.43115234375,
+              0.50146484375
+            ],
+            "hydrogen_per_cm3": 0.16769563371413973,
+            "density_to_mean_baryons": 0.9996079947965878,
+            "newtonian_gas_jeans_cells": 1.268987052533528
+          }
+        },
+        "11": {
+          "cell_width_pc": 189.3681506901599,
+          "leaves": 680417,
+          "below_four_jeans_cells": 680417,
+          "above_one_h_per_cm3": 0,
+          "minimum_jeans_cells": 2.537975711351435,
+          "densest_leaf": {
+            "level": 11,
+            "center_box_fraction": [
+              0.542724609375,
+              0.435302734375,
+              0.505615234375
+            ],
+            "hydrogen_per_cm3": 0.16769539027663502,
+            "density_to_mean_baryons": 0.9996065437028977,
+            "newtonian_gas_jeans_cells": 2.537975711351435
+          }
+        },
+        "12": {
+          "cell_width_pc": 94.68407534507995,
+          "leaves": 54186424,
+          "below_four_jeans_cells": 0,
+          "above_one_h_per_cm3": 0,
+          "minimum_jeans_cells": 5.0759614683028005,
+          "densest_leaf": {
+            "level": 12,
+            "center_box_fraction": [
+              0.5413818359375,
+              0.4381103515625,
+              0.5089111328125
+            ],
+            "hydrogen_per_cm3": 0.1676935705430699,
+            "density_to_mean_baryons": 0.999595696549756,
+            "newtonian_gas_jeans_cells": 5.075961604591928
+          }
+        }
+      }
+    }
+  }
+}
