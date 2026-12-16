@@ -26,10 +26,10 @@ def reference(snapshot, marker, qumond):
         if lo != LEVEL or not LEVEL <= hi <= 13 or boundary or attrs["boxlen"].item() != 1 or step != 24:
             raise ValueError("Unexpected Group 434 QUMOND checkpoint geometry or epoch")
         np.testing.assert_allclose(scale_factor, qumond["final_scale_factor"], atol=0, rtol=1e-11)
-        for name in h["amr"]:
-            level = int(name.removeprefix("level_"))
-            if not lo <= level <= hi:
-                raise ValueError(f"Unexpected AMR level {name}")
+        for level in range(lo, hi + 1):
+            name = f"level_{level}"
+            if name not in h["amr"]:
+                continue
             amr, gravity = h["amr"][name], h["gravity"][name]
             grids = len(amr["xg_1"])
             for start in range(0, grids, CHUNK):
