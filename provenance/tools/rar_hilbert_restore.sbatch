@@ -35,6 +35,8 @@ sed -e '/^&stellar_enrichment_params$/,/^\/$/d' -e '/ nremap=0/a\ ordering="hilb
     -e 's/ use_mond=.true./ use_mond=.false./' -e 's/ cooling=.true./ cooling=.false./' \
     -e 's/ metal=.true./ metal=.false./' -e 's/ eps_star=0.3/ eps_star=0./' -e 's/ nstepmax=4/ nstepmax=5/' -e 's/ foutput=1000000000/ foutput=2/' \
     "$fixture/qumond_zero/effective.nml" > continuous/effective.nml
+git -C "$repo" show "$revision:provenance/tools/qumond_g434_first_step.sbatch" \
+    | sed -n '/^&STELLAR_ENRICHMENT_PARAMS$/,/^\/$/p' >> continuous/effective.nml
 sed -e 's/ nrestart=0/ nrestart=1/' -e 's/ foutput=2/ foutput=4/' \
     continuous/effective.nml > resume/effective.nml
 printf 'Newtonian gas checkpoint verification with four CPU ranks. %s/{continuous,resume}/effective.nml. noutput=1 aout=1.1 tout=1e100 fbackup=1e9. foutput=2 writes at coarse steps 2 and 4. The resume run starts at step 2 and writes only at step 4. Three dumps, <=64 MiB each, up to 256 MiB total with logs and build. Available bytes %s.\n' "$out" "$free" > storage.txt
