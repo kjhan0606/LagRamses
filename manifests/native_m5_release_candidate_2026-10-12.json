@@ -720,6 +720,72 @@
     "nodes": 979,
     "material_rows": 170200,
     "radiation_knots": 283185,
+    "native_coupled_validation": {
+      "status": "passed_internal_mixed_stellar_feedback_radiation_and_dust",
+      "scope": "Noncosmological six-step AGN-off and sink-off reference, M5, CPU CHIMES and D03/DL01 two-size co-moving dust. Kroupa effective SSP with publisher KL16/Fishlock and empirical N100/Maoz SNIa. Measured saved-state and deposition checks apply to this internal fixture.",
+      "runtime_source_commit": "f6935f899b23d7551c94b6afb10a91b8516d5baf",
+      "grammar_job": 1762672,
+      "package_job": 1762643,
+      "accounting": {
+        "state": "COMPLETED",
+        "exit_code": "0:0",
+        "elapsed": "00:22:58",
+        "mpi": 2,
+        "omp_per_rank": 4
+      },
+      "effective_namelist": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-official-agb-live.hbjdyb33/continuous/effective.nml",
+        "sha256": "c00c9833d0e15d132dc7e0ca52091de14eb1c75be9614e52bee38cdd60c47c03"
+      },
+      "launch_inventory": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-official-agb-live.hbjdyb33/launch.sha256",
+        "sha256": "be3524943ef2aebf67ffd020caf8bc4e024242cb900daa609a69a6dfc9fae5ec"
+      },
+      "runtime_bindings": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-official-agb-live.hbjdyb33/runtime-bindings.txt",
+        "sha256": "80db416d541b354030d18b8e9284cb5f0ea05ab55d5c709a81f981e7b4569bd5"
+      },
+      "runtime_binary_inventory": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-agn-off-clean-release-check.pGeRi0bW/build.sha256",
+        "sha256": "de7b0a45c8852b4a37310c13217602da8d9a3ccfbc37a68377e66a1dd5155774"
+      },
+      "material_and_radiation": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-official-agb-live.hbjdyb33/material-radiation.json",
+        "sha256": "74bb15b7befa0a7e7ac53af6fe6c73beffaa948ee036c69689b257cac3cb30eb"
+      },
+      "stellar_events": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-official-agb-live.hbjdyb33/stellar-events.json",
+        "sha256": "373eaa262cd3fce1a02b12c83a2baa024d6407462e15b8f66b81639b684c975f"
+      },
+      "independent_first_moment_and_dust_budget": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-agb-saved-state-audit.4bLPCEXY/mixed-final.json",
+        "sha256": "fab73ae52f927a31c65ef6cec925f64bc1a164b3b5071ac15a4e61b47cf968d8"
+      },
+      "saved_checkpoint": {
+        "format_version": 5064,
+        "cell_width": 5548,
+        "sha256": "aca5da4d46affd445bb127a700bc75d3bb27b0d90b22d8f33645d0e1771c6019"
+      },
+      "diagnostics": {
+        "stars": 384,
+        "agn_packets": 0,
+        "leaf_cells_by_level": {
+          "2": 64
+        },
+        "gas_plus_stars_relative_mass_residual": 0.0,
+        "max_relative_photon_residual": 1.876565153544025e-15,
+        "max_relative_radiation_energy_residual": 6.203495034156972e-16,
+        "max_relative_stellar_particle_mass_residual": 3.4919719654750883e-16,
+        "oldest_population_age_myr": 69.23818552594533,
+        "AGB_return_code": 7.030935996844665e-09,
+        "SNII_return_code": 2.965024624625091e-08,
+        "SNIa_return_code": 3.340700746286751e-11,
+        "max_dust_composition_or_size_relative_residual": 4.2365920398322703e-16,
+        "dust_mass_over_metals_max_excess": 0.0,
+        "locked_dust_element_max_excess": 0.0,
+        "max_normalized_first_moment": 0.0005354498917969526
+      }
+    },
     "native_agb_snia_timing": {
       "status": "completed_native_source_timing_check",
       "grammar_job": 1762708,
