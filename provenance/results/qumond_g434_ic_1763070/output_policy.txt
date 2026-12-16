@@ -1,0 +1,1 @@
+Read-only GRAFIC validation for job 1762920. Input /gpfs/kjhan/RAR_QUMOND/initial_conditions/qumond_g434_zoom_ic_1762920/zoom/g434/music.conf. Outputs are manifests and a JSON report under 1 MiB, with 190833064148992 free bytes. Zero simulation steps, snapshots, backups or new GRAFIC fields.

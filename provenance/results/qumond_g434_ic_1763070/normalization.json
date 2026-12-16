@@ -1,0 +1,15 @@
+{
+  "redshift": 99,
+  "omega_m": 0.0493017,
+  "omega_b": 0.0493017,
+  "h": 0.6736,
+  "force_pnorm": 3.02318319258e-11,
+  "nspec": 0.965,
+  "lcdm_velocity_factor": 561.248552588,
+  "velocity_factor_km_s_per_Mpc_h": 241.91568174694893,
+  "native_velocity_factor": 222.03966666684477,
+  "velocity_factor_scale": 1.089515604929847,
+  "min_k_h_Mpc": 1.0555873238876625e-06,
+  "max_k_h_Mpc": 951.2028905025549,
+  "level_12_corner_h_Mpc": 891.5186635084027
+}
