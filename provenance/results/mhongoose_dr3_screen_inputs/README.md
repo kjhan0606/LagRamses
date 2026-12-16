@@ -59,3 +59,26 @@ opposing pairs, including the major axis. Intersect the ray masks
 across all three families. This check uses published CO geometry
 and the registered H I intensity products. The H I velocity statistic
 and CO rotation speeds are withheld.
+
+### Outer window beyond the measured NGC 1672 bar
+
+Use the projected bar diameter of 144 arcsec from
+[Eibensteiner et al. (2024)](https://www.aanda.org/articles/aa/pdf/2024/11/aa49944-24.pdf)
+and projected bar PA 96 degrees from [Emsellem et al., Table C.1](https://www.aanda.org/10.1051/0004-6361/202660633/pdf#page=16).
+With projected half-length 72 arcsec, transform the bar to the
+plane of each registered geometry trial. Require the inner radius to
+exceed the maximum deprojected bar half-length plus the maximum
+deprojected H I ray FWHM. Use the innermost of the six previously
+registered alternate triplets satisfying this geometric criterion.
+Check the selected triplet against the original imaging screen and
+evaluate the same common-ray coverage with the three geometry families.
+The spacing remains 32 arcsec. This rule reduces direct bar overlap.
+It does not constrain gas streaming outside the bar.
+
+Check finite CO intensity and positive finite uncertainty on the matched
+pairs using the native combined 12 m, 7 m and total-power PHANGS–ALMA
+broad moment-zero and uncertainty maps. Record paired coverage on each
+ring and over the full geometry set without reselecting radii. Missing
+moment pixels carry no CO mass constraint. The archived map checksums
+identify the files in the [CADC PHANGS–ALMA data release](https://www.phangs.org/data).
+No H I or CO rotation data enter the screen.

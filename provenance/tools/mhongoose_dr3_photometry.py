@@ -8,11 +8,12 @@ from pathlib import Path
 import numpy as np
 from astropy import units as u
 from astropy.coordinates import SkyCoord
+from astropy.wcs import WCS
 
 from eso_pair_sources import positions, axes, stars
-from eso444_mhongoose_hi import load_maps, HI_MASS_PER_FLUX
+from eso444_mhongoose_hi import load_maps, read_image, HI_MASS_PER_FLUX
 from mhongoose_dr3_screen import open_registered_images
-from rar_wallaby_mom0_geometry import RADII, beam_width, common_symmetric_rays, ray_support, read
+from rar_wallaby_mom0_geometry import ALTERNATE, RADII, beam_width, common_symmetric_rays, ray_support, read
 
 
 def source_at_centres(labels, positive, wcs, centres, major):
@@ -28,7 +29,26 @@ def source_at_centres(labels, positive, wcs, centres, major):
     return matches[0][0], [distance for _, distance in matches]
 
 
-def measure(root, s4g, target, photo, maps, selection, config, external=None):
+def co_map(path):
+    data, header = read_image(path)
+    if header["OBJECT"].strip() != "NGC1672" or header["BUNIT"].strip() != "K km s-1":
+        raise ValueError(f"Unexpected molecular map identity or units: {path}")
+    return data, WCS(header).celestial
+
+
+def co_support(files):
+    moment, moment_wcs = co_map(files[0])
+    uncertainty, uncertainty_wcs = co_map(files[1])
+    if moment.shape != uncertainty.shape or moment_wcs.to_header() != uncertainty_wcs.to_header():
+        raise ValueError("Molecular intensity and uncertainty grids differ")
+    return (
+        np.isfinite(moment),
+        np.isfinite(moment) & np.isfinite(uncertainty) & (uncertainty > 0),
+        moment_wcs,
+    )
+
+
+def measure(root, s4g, target, photo, maps, selection, config, external=None, outer=None):
     key = target["id"]
     distance = float(target["distance_mpc"])
     survey = SkyCoord(target["ra"], target["dec"], unit=(u.hourangle, u.deg), frame="icrs")
@@ -56,6 +76,32 @@ def measure(root, s4g, target, photo, maps, selection, config, external=None):
         q = np.cos(np.deg2rad(inclination))
         bounds = tuple(np.cos(np.deg2rad([inclination-error, inclination+error])))
         geometry_trials.append(("phangs_geometry", pa, q, bounds))
+    trials = {}
+    for name, pa, q, bounds in geometry_trials:
+        ratios = [min(1., q+dq) for dq in (-0.05, 0., 0.05)] + list(bounds)
+        trials[name] = [(origin, ratio, (pa+dpa) % 180)
+                        for origin, ratio, dpa in product((survey, centre), ratios, (-5., 0., 5.))]
+    radii = RADII
+    bar = None
+    if outer is not None:
+        projected_half_length, bar_pa, co_files = outer
+        configurations = [trial for group in trials.values() for trial in group]
+        max_bar_radius = 0.
+        max_ray_beam = 0.
+        for _, q, pa in configurations:
+            offset = np.deg2rad(bar_pa-pa)
+            max_bar_radius = max(max_bar_radius, projected_half_length
+                                 * np.hypot(np.cos(offset), np.sin(offset)/q))
+            widths, _ = beam_width(major, minor, angle, pa, q)
+            max_ray_beam = max(max_ray_beam, float(widths.max()))
+        minimum_radius = max_bar_radius + max_ray_beam
+        radii = next((candidate for candidate in ALTERNATE if candidate[0] > minimum_radius), None)
+        if radii is None:
+            raise ValueError("No registered alternate window is a beam outside the bar")
+        co_footprint, co_uncertainty, co_wcs = co_support(co_files)
+        bar = dict(projected_half_length_arcsec=projected_half_length, projected_pa_deg=bar_pa,
+                   max_deprojected_half_length_arcsec=max_bar_radius,
+                   max_ray_beam_arcsec=max_ray_beam, min_inner_radius_arcsec=minimum_radius)
     combined_cases = []
     for name, pa, q, bounds in geometry_trials:
         cases = []
@@ -63,7 +109,7 @@ def measure(root, s4g, target, photo, maps, selection, config, external=None):
         for origin, trial_q, dpa in product((survey, centre), ratios, (-5., 0., 5.)):
             trial_pa = (pa + dpa) % 180
             widths, _ = beam_width(major, minor, angle, trial_pa, trial_q)
-            sampled = ray_support(support, wcs, origin, trial_q, trial_pa, RADII)
+            sampled = ray_support(support, wcs, origin, trial_q, trial_pa, radii)
             cases.append(dict(max_beam=float(widths.max()),
                               support_all_rings="".join(str(int(val)) for val in sampled.all(axis=0))))
         combined_cases.extend(cases)
@@ -76,9 +122,9 @@ def measure(root, s4g, target, photo, maps, selection, config, external=None):
             common_pairs=int(supported.sum()), major_axis=bool(supported[5]),
             coverage_pass=(max(row["max_beam"] for row in cases) <= 16
                            and bool(supported[5]) and int(supported.sum()) >= 7),
-            stars_within_radii_msun=[float(stellar_mass[stellar_r <= radius].sum()) for radius in RADII],
+            stars_within_radii_msun=[float(stellar_mass[stellar_r <= radius].sum()) for radius in radii],
             atomic_gas_within_radii_msun=[float(gas_flux[gas_r <= radius].sum()*HI_MASS_PER_FLUX*distance**2)
-                                          for radius in RADII],
+                                          for radius in radii],
         )
     if external is not None:
         mask = common_symmetric_rays(combined_cases)
@@ -102,6 +148,7 @@ def main():
         cli.add_argument(name, type=Path)
     cli.add_argument("--config", choices=("r05_t00", "r00_t00"), default="r05_t00")
     cli.add_argument("--external-geometry", type=Path)
+    cli.add_argument("--ngc1672-outer-co", type=Path, nargs=2, metavar=("MOM0", "EMOM0"))
     args = cli.parse_args()
     manifest = read(args.manifest)
     registered_ids = {r["id"] for r in manifest}
@@ -118,6 +165,11 @@ def main():
         raise ValueError("S4G counterparts differ from the fixed-window sample")
     if args.config == "r00_t00" and {r["id"] for r in candidates.values()} != registered_ids:
         raise ValueError("High-resolution input has no registered candidate window")
+    outer = None
+    if args.ngc1672_outer_co:
+        if set(candidates) != {"NGC1672"} or not external:
+            raise ValueError("The bar aperture rule applies to the registered NGC 1672 geometries")
+        outer = (72., 96., args.ngc1672_outer_co)
     targets = {r["id"]: r for r in read(args.targets)}
     results = []
     for row in photo:

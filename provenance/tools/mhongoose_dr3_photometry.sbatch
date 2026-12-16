@@ -15,9 +15,10 @@ repo=$project/build/rar_qumond_amr_history_20261107
 rev=$1
 mode=${2:-r05}
 geometry=()
+co_files=()
 case "$mode" in
     r05) manifest=files.csv ;;
-    ngc1672-phangs)
+    ngc1672-phangs|ngc1672-outer)
         manifest=files.csv
         mode=r05
         geometry=(--external-geometry provenance/results/mhongoose_dr3_screen_inputs/ngc1672_phangs_geometry.csv)
@@ -41,6 +42,11 @@ git -C "$repo" archive "$rev" provenance/tools "$inputs" | tar xf -
 cmp "$inputs/photometry.csv" "$s4g/photometry.csv"
 (cd "$s4g"; sha256sum --strict --status -c "$out/$inputs/s4g.sha256")
 sha256sum job.sbatch revision.txt "$inputs/"*.csv "$inputs/s4g.sha256" "$screen/artifacts.sha256" > inputs.sha256
+if (( ${#co_files[@]} )); then
+    (cd "$co_dir"; sha256sum --strict --status -c "$out/$inputs/ngc1672_co.sha256")
+    sha256sum "${co_files[@]}" "$inputs/ngc1672_co.sha256" >> inputs.sha256
+    geometry+=(--ngc1672-outer-co "${co_files[@]}")
+fi
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -sB provenance/tools/mhongoose_dr3_photometry.py \
     "$project/data/mhongoose/dr3_$mode" "$s4g" "$inputs/$manifest" "$inputs/targets.csv" \
