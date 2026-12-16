@@ -884,6 +884,8 @@ qumond_composite_runtime.o: stellar_enrichment_config.o stellar_native_units.o
 endif
 star_formation.kjhan.o: qumond_composite_particles.o
 amr_step.jaehyun.o: qumond_composite_runtime.o ../patch/lagRamses/bimond_rational.f90
+backup_hdf5.o: qumond_composite_runtime.o
+restore_hdf5.o: poisson_commons.o
 sink_particle.kjhan.o: poisson_commons.o
 adaptive_loop.jaehyun.o: poisson_commons.o
 cooling_fine.kjhan.o: poisson_commons.o

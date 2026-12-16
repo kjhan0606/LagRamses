@@ -537,6 +537,8 @@ end subroutine bimond_hdf5_identity
 
 subroutine backup_header_hdf5()
   use amr_commons
+  use poisson_commons, only: qh_evolve
+  use qumond_composite_runtime, only: qumond_check_checkpoint
   use hydro_commons
 #ifdef DUST_LIVE
   use hydro_parameters, only: idust, idust_energy
@@ -551,6 +553,17 @@ subroutine backup_header_hdf5()
   integer(HID_T) :: grp_id
 
   call hdf5_create_group('/header', grp_id)
+  if(qh_evolve)then
+     call qumond_check_checkpoint()
+     call hdf5_write_attr_int(grp_id, 'qumond_sync_schema', 1)
+     call hdf5_write_attr_int(grp_id, 'qumond_previous_step', nstep_coarse_old)
+     call hdf5_write_attr_int(grp_id, 'qumond_gas_only', merge(1,0,.not.(pic.or.sink.or.star)))
+     call hdf5_write_attr_int(grp_id, 'qumond_force_enabled', merge(1,0,use_mond))
+     call hdf5_write_attr_int(grp_id, 'qumond_mond_type', mond_type)
+     call hdf5_write_attr_int(grp_id, 'qumond_mu_type', mond_mu_type)
+     call hdf5_write_attr_1d_dp(grp_id, 'qumond_accelerations', [a0_mond,g_ext_mond], ndim+1)
+     call hdf5_write_attr_dp(grp_id, 'qumond_proper_time', texp)
+  endif
   call cosmic_ray_hdf5_identity(grp_id,.true.)
   call dust_mass_hdf5_identity(grp_id,.true.)
   call bimond_hdf5_identity(grp_id,.true.)

@@ -23,6 +23,8 @@
 !###########################################################################
 subroutine restore_amr_hdf5()
   use amr_commons
+  use poisson_commons, only: qh_checkpoint_restored,qh_checkpoint_step,qh_checkpoint_previous, &
+       qh_checkpoint_proper_time,qumond_pic_switch
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use amr_parameters, only: restart_output_index
   use hydro_commons
@@ -50,7 +52,9 @@ subroutine restore_amr_hdf5()
   character(len=5) :: nchar
   character(len=128) :: ordering_file
   character(len=8) :: preserve_env
-  logical :: preserve_hilbert
+  logical :: preserve_hilbert, qh_schema_exists, checkpoint_complete, qh_requested
+  integer :: qh_schema, qh_gas_only, qh_mond_flag, qh_mond_type, qh_mu_type
+  real(dp) :: qh_acceleration_file(ndim+1), requested_cosmology(4)
   integer :: owned_grid_count
   real(dp), allocatable :: bound_high(:), bound_middle(:), bound_low(:)
 
@@ -168,6 +172,7 @@ subroutine restore_amr_hdf5()
   call hdf5_restore_header_dp_checked(grp_id, 'const', const)
   call hdf5_restore_header_dp_checked(grp_id, 'mass_tot_0', mass_tot_0)
   call hdf5_restore_header_dp_checked(grp_id, 'rho_tot', rho_tot)
+  requested_cosmology = [omega_m,omega_b,omega_l,h0]
   call hdf5_restore_header_dp_checked(grp_id, 'omega_m', omega_m)
   call hdf5_restore_header_dp_checked(grp_id, 'omega_l', omega_l)
   call hdf5_restore_header_dp_checked(grp_id, 'omega_k', omega_k)
@@ -182,6 +187,34 @@ subroutine restore_amr_hdf5()
   call hdf5_restore_header_dp_checked(grp_id, 'epot_tot_old', epot_tot_old)
   call hdf5_restore_header_dp_checked(grp_id, 'mass_sph', mass_sph)
   call hdf5_restore_header_string_checked(grp_id, 'ordering', ordering_file)
+  qh_requested = qumond_pic_switch('RAR_QUMOND_COMPOSITE_EVOLVE')
+  call h5aexists_f(grp_id,'qumond_sync_schema',qh_schema_exists,hdf5_attr_status)
+  if(hdf5_attr_status/=0)call hdf5_restart_abort
+  if(qh_schema_exists.neqv.qh_requested)then
+     if(myid==1)write(*,*) 'ERROR: QUMOND restart mode does not match the HDF5 checkpoint'
+     call hdf5_restart_abort
+  endif
+  if(qh_requested)then
+     inquire(file='output_'//trim(nchar)//'/COMPLETE',exist=checkpoint_complete)
+     call hdf5_restore_header_int_checked(grp_id,'qumond_sync_schema',qh_schema)
+     call hdf5_restore_header_int_checked(grp_id,'qumond_gas_only',qh_gas_only)
+     call hdf5_restore_header_int_checked(grp_id,'qumond_force_enabled',qh_mond_flag)
+     call hdf5_restore_header_int_checked(grp_id,'qumond_mond_type',qh_mond_type)
+     call hdf5_restore_header_int_checked(grp_id,'qumond_mu_type',qh_mu_type)
+     call hdf5_restore_header_dp_array_checked(grp_id,'qumond_accelerations',qh_acceleration_file,ndim+1)
+     call hdf5_restore_header_int_checked(grp_id,'qumond_previous_step',qh_checkpoint_previous)
+     call hdf5_restore_header_dp_checked(grp_id,'qumond_proper_time',qh_checkpoint_proper_time)
+     if(.not.checkpoint_complete.or.qh_schema/=1.or.qh_gas_only/=1.or..not.cosmo.or.pic.or.sink.or.star.or. &
+          qh_mond_flag/=merge(1,0,use_mond).or.qh_mond_type/=mond_type.or.qh_mu_type/=mond_mu_type.or. &
+          any(qh_acceleration_file/=[a0_mond,g_ext_mond]).or. &
+          any(abs(requested_cosmology-[omega_m,omega_b,omega_l,h0])>1d-7*max(1d0,abs(requested_cosmology))).or. &
+          nlevelmax_header/=nlevelmax.or.nstepmax<=nstep_coarse.or.qh_checkpoint_previous/=nstep_coarse-1)then
+        if(myid==1)write(*,*) 'ERROR: unsupported or mismatched synchronized QUMOND gas checkpoint'
+        call hdf5_restart_abort
+     endif
+     qh_checkpoint_step=nstep_coarse
+     qh_checkpoint_restored=.true.
+  endif
   call hdf5_close_group(grp_id)
 
   iout=restart_output_index(cosmo,noutput,aout,tout,aexp,t)
@@ -193,7 +226,7 @@ subroutine restore_amr_hdf5()
   ! Step 2: Check ncpu_file vs ncpu
   !=====================================================
   call get_environment_variable('RAR_HDF5_PRESERVE_HILBERT', preserve_env, status=hdf5_attr_status)
-  preserve_hilbert = hdf5_attr_status == 0 .and. trim(preserve_env) == '1'
+  preserve_hilbert = qh_checkpoint_restored.or.(hdf5_attr_status == 0 .and. trim(preserve_env) == '1')
   if(preserve_hilbert) then
      if(ncpu_file /= ncpu .or. trim(ordering_file) /= 'hilbert' .or. &
           trim(ordering) /= 'hilbert' .or. bimond_twin_matter) then

@@ -14,6 +14,8 @@ ulimit -c 0
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 revision=$1
+model=${2:-newton}
+[[ "$model" == newton || "$model" == qumond ]]
 script=provenance/tools/rar_hilbert_restore.sbatch
 cmp "$0" <(git -C "$repo" show "$revision:$script")
 donor=$base/builds/paired_fft_1760792
@@ -37,13 +39,17 @@ sed -e '/^&stellar_enrichment_params$/,/^\/$/d' -e '/ nremap=0/a\ ordering="hilb
     -e 's/ use_mond=.true./ use_mond=.false./' -e 's/ cooling=.true./ cooling=.false./' \
     -e 's/ metal=.true./ metal=.false./' -e 's/ eps_star=0.3/ eps_star=0./' -e 's/ nstepmax=4/ nstepmax=5/' -e 's/ foutput=1000000000/ foutput=2/' \
     "$fixture/qumond_zero/effective.nml" > continuous/effective.nml
+if [[ "$model" == qumond ]]; then
+    sed -i 's/ use_mond=.false./ use_mond=.true./' continuous/effective.nml
+fi
 git -C "$repo" show "$revision:provenance/tools/qumond_g434_first_step.sbatch" \
     | sed -n '/^&STELLAR_ENRICHMENT_PARAMS$/,/^\/$/p' >> continuous/effective.nml
 sed -e '/ outformat='\''hdf5'\''/a\ informat="hdf5"' -e 's/ nrestart=0/ nrestart=1/' -e 's/ foutput=2/ foutput=4/' \
     continuous/effective.nml > resume/effective.nml
-printf 'Newtonian gas checkpoint verification with four CPU ranks. %s/{continuous,resume}/effective.nml. noutput=1 aout=1.1 tout=1e100 fbackup=1e9. foutput=2 writes at coarse steps 2 and 4. The resume run starts at step 2 and writes only at step 4. Three dumps, <=64 MiB each, up to 256 MiB total with logs and build. Available bytes %s.\n' "$out" "$free" > storage.txt
+printf '%s gas checkpoint verification with four CPU ranks. %s/{continuous,resume}/effective.nml. noutput=1 aout=1.1 tout=1e100 fbackup=1e9. foutput=2 writes at coarse steps 2 and 4. The resume run starts at step 2 and writes only at step 4. Three dumps, <=64 MiB each, up to 256 MiB total with logs and build. Available bytes %s.\n' "$model" "$out" "$free" > storage.txt
 cat storage.txt
-git -C "$repo" archive "$revision" patch/lagRamses/{backup_hdf5.f90,restore_hdf5.f90,amr_index.h} | tar xf -
+git -C "$repo" archive "$revision" patch/lagRamses/{backup_hdf5,restore_hdf5,amr_step.jaehyun,qumond_composite_runtime,poisson_commons}.f90 \
+    patch/lagRamses/amr_index.h patch/cuRamses/adaptive_loop.jaehyun.f90 | tar xf -
 module purge
 module load intel/tbb/2022.3 intel/umf/1.0.2 intel/compiler-rt/2025.3.0 intel/compiler/2025.3.0 intel/mpi/2021.17
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
@@ -60,13 +66,16 @@ from pathlib import Path
 donor, verified = map(Path, sys.argv[1:])
 bin_dir = donor / "source/bin"
 commands = [line for line in (donor / "make.log").read_text().splitlines() if line.startswith("mpiifx ")]
-replaced = ("backup_hdf5.o", "restore_hdf5.o")
+replaced = ("poisson_commons.o", "qumond_composite_runtime.o", "amr_step.jaehyun.o",
+            "adaptive_loop.jaehyun.o", "backup_hdf5.o", "restore_hdf5.o")
 for obj in replaced:
     command = shlex.split(next(line for line in commands if line.endswith(f" -o {obj}")))
     command[command.index("-I../patch/lagRamses")] = "-Ipatch/lagRamses"
-    command.insert(1, f"-I{bin_dir}")
+    command[1:1] = [f"-I{verified}", f"-I{bin_dir}"]
     source = next(i for i, arg in enumerate(command) if arg.endswith(".f90"))
-    command[source] = command[source][3:]
+    name = Path(command[source]).name
+    source_patch = "cuRamses" if obj == "adaptive_loop.jaehyun.o" else "lagRamses"
+    command[source] = f"patch/{source_patch}/{name}"
     subprocess.run(command, check=True)
 link = shlex.split(next(line for line in (verified / "build.log").read_text().splitlines()
                         if line.startswith("mpiifx ") and " -o ramses_final3d " in line))
@@ -75,6 +84,10 @@ for i, arg in enumerate(link):
         link[i] = Path(arg).name if Path(arg).name in replaced else str(verified / arg)
 subprocess.run(link, check=True)
 PY
+if [[ "$model" == qumond ]]; then
+    export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
+    export RAR_QUMOND_FFT_PRECOND=1 RAR_QUMOND_EVOLVE_DT=0.01
+fi
 for mode in continuous resume; do
     (
         cd "$mode"
@@ -90,6 +103,11 @@ for mode in continuous resume; do
     )
 done
 grep -Fq 'HDF5: streaming restore with saved Hilbert ownership' resume/run.log
+if [[ "$model" == qumond ]]; then
+    grep -Fq RAR_QUMOND_RESTART_CLOCK_V1 resume/run.log
+    test "$(grep -c RAR_QUMOND_EVOLVE_END_V1 continuous/run.log)" -eq 5
+    test "$(grep -c RAR_QUMOND_EVOLVE_END_V1 resume/run.log)" -eq 3
+fi
 for path in continuous/output_0000{1,2} resume/output_00002; do
     test -f "$path/COMPLETE"
     test "$(stat -c %s "$path"/data_*.h5)" -le 67108864

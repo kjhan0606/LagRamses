@@ -10,6 +10,9 @@ module poisson_commons
   logical :: qh_stellar_sources=.false.,qh_sink_sources=.false.,qh_regrid=.false.
   logical :: qh_fresh_sink=.false.,qh_seed_window=.false.
   logical :: qh_empty_pic=.false.,qh_stellar_pic=.false.
+  logical :: qh_checkpoint_restored=.false.
+  integer :: qh_checkpoint_step=-1,qh_checkpoint_previous=-1
+  real(dp) :: qh_checkpoint_proper_time=0d0
   integer :: qh_kick_unit=0
   integer :: qh_stage=0
   type(composite_mesh_t) :: qh_composite_mesh
@@ -285,10 +288,10 @@ contains
     call clean_stop
 #endif
     multilevel_publication=qh_publish.and.(static.or.(cosmo.and.qh_evolve))
-    if((ncpu/=1.and..not.qh_mpi).or.nrestart/=0.or.nremap/=0.or.(.not.static.and..not.qh_evolve).or. &
+    if((ncpu/=1.and..not.qh_mpi).or.(nrestart/=0.and..not.qh_checkpoint_restored).or.nremap/=0.or.(.not.static.and..not.qh_evolve).or. &
          (.not.use_mond.and..not.qh_publish).or.mond_type/=1.or.bimond_twin_matter.or. &
          nlevelmax<=levelmin.or.any(nsubcycle(levelmin:nlevelmax)/=1).or..not.use_fftw)then
-       write(*,*) 'QUMOND stage history requires CPU FFTW and no restart, load remap or subcycling'
+       write(*,*) 'QUMOND stage history requires CPU FFTW and synchronized steps without load remap or subcycling'
        call qumond_history_abort()
     endif
     if(qh_mpi.and.(simple_boundary.or.((pic.or.star.or.sink).and..not.qh_stellar_pic)))then

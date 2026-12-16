@@ -344,8 +344,9 @@ recursive subroutine amr_step(ilevel,icount)
      ! Periodic output is a step-frequency control, so step zero must not
      ! trigger it merely because MOD(0,foutput)=0.  An initial snapshot remains
      ! available explicitly through aout/tout or the runtime output request.
-     if((nstep_coarse>0.and.mod(nstep_coarse,foutput)==0).or. &
-          & aexp>=aout(iout).or.t>=tout(iout).or.output_now_all.EQV..true.)then
+     if(.not.(qh_checkpoint_restored.and.nstep_coarse==qh_checkpoint_step).and. &
+          ((nstep_coarse>0.and.mod(nstep_coarse,foutput)==0).or. &
+           aexp>=aout(iout).or.t>=tout(iout).or.output_now_all))then
                                call timer('io','start')
         if(.not.ok_defrag.and..not.qh_evolve)then
            call defrag

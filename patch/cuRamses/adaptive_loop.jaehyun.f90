@@ -118,6 +118,7 @@ subroutine adaptive_loop
   end if
 
   nstep_coarse_old=nstep_coarse
+  if(qh_checkpoint_restored)nstep_coarse_old=qh_checkpoint_previous
 
   ! Initialize polytropic floor coefficients for eEOS in hydro solver
   call init_eeos_poly_coeff

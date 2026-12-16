@@ -16,7 +16,7 @@ module qumond_composite_runtime
   implicit none
   private
   public :: qumond_publish_fixed_source,qumond_restore_published
-  public :: qumond_fixed_epoch_fields
+  public :: qumond_fixed_epoch_fields,qumond_check_checkpoint
   public :: qumond_evolution_begin,qumond_evolution_end
   public :: qumond_stellar_endpoint,qumond_regrid_endpoint
   real(dp),allocatable :: saved_phi(:),saved_force(:,:),saved_rho(:)
@@ -361,12 +361,24 @@ contains
     end associate
   end subroutine continuum_check
 
+  subroutine qumond_check_checkpoint()
+    if(.not.qh_evolve.or.evolution_open.or.published_epoch/=nstep_coarse-1.or. &
+         published_generation/=source_generation.or.saved_time/=t.or.published_aexp/=aexp) &
+         call fail('HDF5 checkpoint requires a completed synchronized QUMOND step')
+  end subroutine qumond_check_checkpoint
+
   subroutine qumond_evolution_begin()
     real(dp)::dt,amax,old_dt,width
     integer::lev,status,ios
     integer(i8b)::leaves
     character(len=80)::env,filename
     if(.not.qh_evolve.or.evolution_open)call fail('invalid evolution begin phase')
+    if(qh_checkpoint_restored.and.published_epoch<0)then
+       if(nstep_coarse/=qh_checkpoint_step.or. &
+            abs(texp-qh_checkpoint_proper_time)>32d0*spacing(max(1d0,abs(texp)))) &
+            call fail('restored QUMOND clock does not match the checkpoint')
+       if(myid==1)write(*,*) 'RAR_QUMOND_RESTART_CLOCK_V1',nstep_coarse,t,texp
+    endif
 #ifdef PHASE0_STELLAR_ENRICHMENT
     if(qh_stellar_sources.and..not.use_channel_resolved_feedback()) &
          call fail('native stellar transaction requires channel-resolved feedback')
