@@ -1,0 +1,1 @@
+Three-dimensional reference evolution. Save sparse diagnostics and ring speeds, no snapshots or backups.
