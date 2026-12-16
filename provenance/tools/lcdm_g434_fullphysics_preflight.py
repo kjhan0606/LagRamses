@@ -52,6 +52,17 @@ def make_deck(lcdm, qumond):
 
 
 if __name__=='__main__':
-    base,q,out=map(Path,sys.argv[1:])
+    if len(sys.argv) not in (4, 5) or (len(sys.argv) == 5 and sys.argv[4] != '--serial'):
+        raise SystemExit('Expected LCDM.nml QUMOND.nml OUTPUT.nml [--serial]')
+    base,q,out=map(Path,sys.argv[1:4])
+    deck=make_deck(base.read_text(),q.read_text())
+    if len(sys.argv)==5:
+        # One rank owns the 75,559,226-particle population. Keep capacity
+        # for stars and sinks while avoiding the eight-rank aggregate values.
+        for old,new in [('  ngridmax=5000000','  ngridmax=18000000'),
+                        ('  ngridtot=40000000','  ngridtot=18000000'),
+                        ('  npartmax=32000000','  npartmax=100000000'),
+                        ('  nparttot=256000000','  nparttot=100000000')]:
+            deck=replace_once(deck,old,new)
     with out.open('x') as f:
-        f.write(make_deck(base.read_text(),q.read_text()))
+        f.write(deck)

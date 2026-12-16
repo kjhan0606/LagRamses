@@ -44,6 +44,7 @@ sed -i 's@../ssp/@ssp/@g' lcdm_input.nml
 git -C "$repo" show "$revision:provenance/tools/lcdm_g434_fullphysics_preflight.py" > make_deck.py
 /home/kjhan/miniconda3/bin/python -sB make_deck.py lcdm_input.nml qumond_input.nml effective.nml
 test ! -e ic_sink
+for l in 8 9 10 11 12; do test ! -e "ic$l/ic_sink"; done
 printf '%s\n' 'Purpose=Lambda CDM hydro reader and first-step test with QUMOND-matched stellar and AGN switches.' \
  "effective_namelist=$out/effective.nml" \
  'noutput=1 aout=1.1 (z=-0.0909091, unreachable), tout=1e100, foutput=1000000000, fbackup=1000000000.' \
