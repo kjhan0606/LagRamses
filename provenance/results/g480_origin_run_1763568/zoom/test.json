@@ -1,0 +1,24 @@
+{
+  "synthetic": true,
+  "rejected": 6,
+  "totals": {
+    "leaves": 8.0,
+    "old_bad": 1.0,
+    "flux_bad": 3.0,
+    "kick_bad": 3.0,
+    "final_bad": 0.0,
+    "flux_new": 3.0,
+    "kick_new": 1.0,
+    "kick_recovered": 1.0,
+    "changed": 3.0,
+    "invalid": 0.0,
+    "abs_old_erg": 12.0,
+    "abs_flux_erg": 18.0,
+    "kick_abs_delta_erg": 6.0,
+    "correction_erg": 12.0,
+    "gas_code": 14.0,
+    "changed_gas_code": 5.0,
+    "flux_deficit_erg": 6.0,
+    "kick_deficit_erg": 6.0
+  }
+}
