@@ -1051,6 +1051,33 @@
           "input_source_commit": "208a71bd35c172db9942dc27b5ca3df41455ee47",
           "limit": "Ledger closure and successful restore are verified. Stored radiation fields differ, so this calculation does not qualify Hilbert continuation equivalence."
         },
+        "opt_in_m5_duplicate_output_restart": {
+          "status": "passed_duplicate_output_restart_regression",
+          "negative_control_job": 1763773,
+          "negative_control_log": {
+            "path": "/gpfs/kjhan/LRD_JWST/.ccsn-m5-hilbert-restore-yd6_cyce/slurm-1763773.out",
+            "sha256": "2c29520ba65e34bbd607043c6a24148f940f3b84be4da76f48857d1b4502780c"
+          },
+          "job": 1763785,
+          "accounting": {
+            "state": "COMPLETED",
+            "exit_code": "0:0",
+            "elapsed": "00:08:06",
+            "mpi": 2,
+            "omp_per_rank": 4
+          },
+          "configuration": "Restart at coarse step 2 with foutput=2, nstepmax=3 and a future output time. The existing checkpoint step suppresses the duplicate dump and now also skips pre-output defragmentation.",
+          "outcome": "Level 3 and 2 M5 and the CCSN shell transactions committed. The run completed at coarse step 3 without a new dump or a defrag.",
+          "regression_log": {
+            "path": "/gpfs/kjhan/LRD_JWST/.ccsn-m5-restore-split-syefl2_7/regression/run.log",
+            "sha256": "1e868d424e05436fcbd980b1446ef383a611d040ea266dccf24ee650236a2ab7"
+          },
+          "post_hilbert_pre_evolution": {
+            "path": "/gpfs/kjhan/LRD_JWST/.ccsn-m5-restore-split-syefl2_7/comparison.json",
+            "sha256": "f20508d878c3f8a78cf412a68594fe64aa6d6f71e177bb7e85b16f71c5bf7783"
+          },
+          "scope": "The diagnostic capture matched the coordinate-ordered saved hydro, stars, radiation, gravity and time history before evolution. The regression rerun matches the earlier resumed level-3 ledger at logged precision. Continuous-versus-resumed radiation differences still require investigation."
+        },
         "thermal_only_reference": {
           "grammar_job_array": 1763202,
           "cell_width_pc_fine_coarse": [

@@ -385,9 +385,11 @@ recursive subroutine amr_step(ilevel,icount)
      if((nstep_coarse>0.and.mod(nstep_coarse,foutput)==0).or. &
           & aexp>=aout(iout).or.t>=tout(iout).or.output_now_all.EQV..true.)then
                                call timer('io','start')
-        if(.not.ok_defrag)then
-           call defrag
-        endif
+        ! A dump at the checkpoint step is suppressed by dump_all. Avoid
+        ! compacting the freshly repartitioned hierarchy for that no-op.
+        if(.not.ok_defrag.and. &
+             (nstep_coarse/=nstep_coarse_old.or.nstep_coarse==0).and. &
+             (nstep_coarse/=0.or.nrestart==0))call defrag
 
         call dump_all
 
