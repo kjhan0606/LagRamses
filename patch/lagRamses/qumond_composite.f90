@@ -685,7 +685,7 @@ contains
              call get_environment_variable('RAR_QUMOND_TRACE_FFT_STAGE',fft_mode,status=env_status)
              pc%trace_fft=env_status==0.and.fft_mode=='1'
              if(pc%trace_fft)then
-                write(*,*) 'FFT stage init',myid
+                write(*,*) 'FFT stage init'
                 flush(6)
              endif
              call fftw_mpi_init()
@@ -742,7 +742,7 @@ contains
        allocate(pc%spectrum(max(1,int(local_size)),1,1),stat=stat)
        if(.not.collective_valid(exchange,stat==0))return
        if(pc%trace_fft)then
-          write(*,*) 'FFT stage plan',myid,planes,start,local_size
+          write(*,*) 'FFT stage plan',rank,planes,start,local_size
           flush(6)
        endif
        pc%forward=fftw_mpi_plan_dft_r2c_3d(int(n,c_intptr_t),int(n,c_intptr_t),int(n,c_intptr_t), &
@@ -823,7 +823,7 @@ contains
     integer,intent(out)::ierr
     integer::i,j,k,row,padded,offset,number
     if(pc%trace_fft)then
-       write(*,*) 'FFT stage reduction',myid
+       write(*,*) 'FFT stage reduction'
        flush(6)
     endif
     call MPI_Reduce_scatter(pc%cube,pc%packed,pc%slab_counts,MPI_DOUBLE_PRECISION,MPI_SUM,exchange%comm,ierr)
@@ -834,7 +834,7 @@ contains
        pc%slab(row*padded+1:row*padded+n)=pc%packed(row*n+1:(row+1)*n)
     enddo
     if(pc%trace_fft)then
-       write(*,*) 'FFT stage transform',myid
+       write(*,*) 'FFT stage transform'
        flush(6)
     endif
     call fftw_mpi_execute_dft_r2c(pc%forward,pc%slab,pc%spectrum)
@@ -853,7 +853,7 @@ contains
     enddo
     number=n*n*pc%slab_planes
     if(pc%trace_fft)then
-       write(*,*) 'FFT stage gather',myid,number
+       write(*,*) 'FFT stage gather',number
        flush(6)
     endif
     call MPI_Allgatherv(pc%packed,number,MPI_DOUBLE_PRECISION,pc%cube,pc%slab_counts,pc%slab_offsets, &
