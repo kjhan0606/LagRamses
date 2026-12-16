@@ -1405,6 +1405,7 @@ subroutine fdm_drift_fd_cn(ilevel, dt_half)
 
   ! b = (1-6ig)psi + ig N[psi] = A_{-g}[psi]   (boundary psi included;
   ! hybrid: coarse-fine ghosts enter b with weight 2, see cn_matvec)
+  if(fdm_hjm_transverse_ghost)call fdm_validate_transverse_ghosts(ilevel)
   call cn_matvec(ilevel, -g, psi_re, psi_im, br, bi, 1)
   ! r0 = b - A_{g}[psi]  (x0 = 0 correction). Store A psi in r then subtract.
   call cn_matvec(ilevel,  g, psi_re, psi_im, rr, ri, 0)
@@ -1589,7 +1590,7 @@ subroutine fdm_drift_fd_cn(ilevel, dt_half)
                  do inbor=1,2
                     call fdm_neighbor_cell(igrid, ilevel, ind, idim, inbor, icn)
                     if(icn == 0) then
-                       call fdm_wave_ghost(igrid, ilevel, idim, inbor, gre, gim, gfound)
+                       call fdm_wave_ghost(igrid, ilevel, ind, idim, inbor, gre, gim, gfound)
                        if(gfound) then
                           psb_re = psi_re(icell) - 0.5d0*xr(icell)
                           psb_im = psi_im(icell) - 0.5d0*xi(icell)
@@ -1763,7 +1764,7 @@ subroutine cn_matvec(ilevel, gg, inr, ini, outr, outi, bmode)
                     nr = nr + inr(icn); ni = ni + ini(icn)
                  else if(fdm_use_hjm.and..not.fdm_hjm_cn_reflect_probe) then
                     if(bmode == 1) then
-                       call fdm_wave_ghost(igrid, ilevel, idim, inbor, gre, gim, gfound)
+                       call fdm_wave_ghost(igrid, ilevel, ind, idim, inbor, gre, gim, gfound)
                        if(gfound) then
                           nr = nr + 2.0d0*gre; ni = ni + 2.0d0*gim
                        else
@@ -2309,7 +2310,7 @@ subroutine fdm_drift_fd_explicit(ilevel, dt_half)
                        ! Dirichlet ghost from the (fluid) parent level.
                        ! NOTE: no conservative bookkeeping here (only the CN
                        ! path has it) — use fdm_kinetic=1 for hybrid runs.
-                       call fdm_wave_ghost(igrid, ilevel, idim, inbor, gre, gim, gfound)
+                       call fdm_wave_ghost(igrid, ilevel, ind, idim, inbor, gre, gim, gfound)
                        if(gfound) then
                           lap_re = lap_re + gre
                           lap_im = lap_im + gim
@@ -2394,18 +2395,21 @@ end subroutine fdm_neighbor_cell
 ! coherent with the wave patch interior.
 ! found=.false. -> caller falls back to the legacy closure.
 !################################################################
-subroutine fdm_wave_ghost(igrid, ilevel, idim, inbor, gre, gim, found)
+subroutine fdm_wave_ghost(igrid, ilevel, ind, idim, inbor, gre, gim, found)
   use amr_commons
   use poisson_commons
   use fdm_commons
   use morton_hash, only: morton_nbor_cell
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+#include "amr_index.h"
   implicit none
-  integer,intent(in)::igrid, ilevel, idim, inbor
+  integer,intent(in)::igrid, ilevel, ind, idim, inbor
   real(dp),intent(out)::gre, gim
   logical,intent(out)::found
 
-  integer::icell_pf, icell_pn
+  integer::icell_pf, icell_pn, axis, pgrid, pchild, left, right
   real(dp)::rho_g, S_g, amp, theta, rho_neighbor, action_neighbor
+  real(dp)::side, minus(2), plus(2), centre(2)
   real(dp),parameter::w = 0.25d0
 
   found = .false.
@@ -2427,6 +2431,28 @@ subroutine fdm_wave_ghost(igrid, ilevel, idim, inbor, gre, gim, found)
      end if
      rho_g = (1.0d0-w)*rho_neighbor + w*psi_re(icell_pf)
      S_g   = (1.0d0-w)*action_neighbor + w*psi_im(icell_pf)
+     if(fdm_hjm_transverse_ghost)then
+        if(.not.allocated(fdm_parent_credit).or.son(icell_pn)/=0)return
+        pgrid=IGRID_OF(icell_pn)
+        pchild=ICHILD_OF(icell_pn)
+        centre=[rho_neighbor,action_neighbor]
+        do axis=1,ndim
+           if(axis==idim)cycle
+           call fdm_neighbor_cell(pgrid,ilevel-1,pchild,axis,1,left)
+           call fdm_neighbor_cell(pgrid,ilevel-1,pchild,axis,2,right)
+           if(min(left,right)<=0)return
+           if(son(left)/=0.or.son(right)/=0)return
+           minus=midpoint_state(left)
+           plus=midpoint_state(right)
+           if(.not.all(ieee_is_finite([minus,centre,plus])).or.min(minus(1),centre(1),plus(1))<=0.0d0)return
+           ! The fluid action is unwrapped. Reject under-resolved jumps in this smooth-field test.
+           if(max(abs(minus(2)-centre(2)),abs(plus(2)-centre(2)))>acos(-1.0d0)*hbar_code)return
+           side=2.0d0*dble(ibits(ind-1,axis-1,1))-1.0d0
+           rho_g=rho_g+0.125d0*side*(plus(1)-minus(1))
+           S_g=S_g+0.125d0*side*(plus(2)-minus(2))
+        end do
+        if(.not.all(ieee_is_finite([rho_g,S_g])).or.rho_g<=0.0d0)return
+     end if
      amp = sqrt(max(rho_g, 0.0d0))
      theta = S_g / hbar_code
      gre = amp*cos(theta)
@@ -2438,7 +2464,63 @@ subroutine fdm_wave_ghost(igrid, ilevel, idim, inbor, gre, gim, found)
   end if
   found = .true.
 
+contains
+
+  function midpoint_state(cell) result(state)
+    integer,intent(in)::cell
+    real(dp)::state(2)
+
+    state=[psi_re(cell),psi_im(cell)]
+    state=state+fdm_predictor_fraction*([fdm_parent_rho_pred(cell),fdm_parent_action_pred(cell)]-state)
+  end function midpoint_state
+
 end subroutine fdm_wave_ghost
+! Check all stencils collectively before the threaded CN operator reads them.
+subroutine fdm_validate_transverse_ghosts(ilevel)
+  use amr_commons
+#include "amr_index.h"
+  implicit none
+#ifndef WITHOUTMPI
+  include 'mpif.h'
+#endif
+  integer,intent(in)::ilevel
+  integer::i,igrid,ind,cell,axis,side,neighbor,face,info
+  integer::local(2*ndim+1),global(2*ndim+1)
+  real(dp)::re,im
+  logical::valid
+
+  local=0
+  do i=1,active(ilevel)%ngrid
+     igrid=active(ilevel)%igrid(i)
+     do ind=1,twotondim
+        cell=ICELL_OF(igrid,ind)
+        if(son(cell)/=0)cycle
+        do axis=1,ndim
+           do side=1,2
+              call fdm_neighbor_cell(igrid,ilevel,ind,axis,side,neighbor)
+              if(neighbor/=0)cycle
+              face=2*(axis-1)+side
+              call fdm_wave_ghost(igrid,ilevel,ind,axis,side,re,im,valid)
+              if(valid)then
+                 local(face)=local(face)+1
+              else
+                 local(2*ndim+1)=local(2*ndim+1)+1
+              end if
+           end do
+        end do
+     end do
+  end do
+#ifndef WITHOUTMPI
+  call MPI_ALLREDUCE(local,global,size(local),MPI_INTEGER,MPI_SUM,MPI_COMM_WORLD,info)
+#else
+  global=local
+#endif
+  if(global(2*ndim+1)/=0.or.sum(global(1:2*ndim))==0)then
+     if(myid==1)write(*,*)'ERROR: unsupported HJM transverse ghost samples',global
+     call clean_stop
+  end if
+  if(myid==1)write(*,'(A,1X,8(I0,1X))') 'RAR_FDM_TRANSVERSE_GHOST_V1',nstep_coarse,ilevel,global(1:2*ndim)
+end subroutine fdm_validate_transverse_ghosts
 !################################################################
 !################################################################
 ! Potential operator (Kick): exp(-i Phi dt / hbar)

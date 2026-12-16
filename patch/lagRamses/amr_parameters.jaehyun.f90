@@ -462,6 +462,7 @@ module amr_parameters
   integer ::fdm_split_order=2         ! Operator-split order: 2=Strang(DKD), 4=Yoshida
   integer ::fdm_kinetic=0             ! Fine-level drift: 0=explicit subcycled, 1=Crank-Nicolson implicit
   real(dp)::fdm_cn_tol=1.0d-10        ! CN BiCGSTAB relative-residual tolerance (fine-level kinetic drift)
+  logical ::fdm_hjm_transverse_ghost=.false. ! Reconstruct HJM ghost data at the fine transverse offsets
   logical ::fdm_hjm_cn_reflect_probe=.false. ! Diagnostic only: close HJM–wave transport at the interface
   logical ::fdm_fft_uniform_transfer_probe=.false. ! Diagnostic only: preserve patch total with uniform amplitude factor
   logical ::fdm_composite_kinetic=.false. ! Joint two-level wave kinetic update on synchronous leaves
