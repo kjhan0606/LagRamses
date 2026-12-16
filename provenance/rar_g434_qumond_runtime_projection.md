@@ -198,6 +198,56 @@ or absent on refinement does not pass. Validate the mass, energy, and
 metal inventories on the first actual stellar, supernova, sink, and
 AGN events before using the simulated galaxy for an RAR inference.
 
+### Collapse resolution in QUMOND
+
+Astra 6.3 reviewed the step-72 gas diagnostic. Use convergence of
+the collapse history to assess resolution. The four-cell criterion
+comes from isothermal Newtonian gas tests and does not establish
+resolved fragmentation in a QUMOND gas or in coupled gas and CDM.
+Compare matched runs at three actual cell widths around the same
+first collapsing material. At common scale factors measure the
+first sustained contraction, dense gas mass, inflow and gas
+profiles. Check convergence in timestep and distance from AMR
+boundaries separately. For the resolution ledger retain mass and
+volume fractions below four, eight and sixteen cells per Jeans
+length, the positions of the densest gas, cooling time, pressure
+and velocity divergence. The initial zoom mask remains a shared
+control volume. Follow the gas that collapses as a separate check.
+[Truelove et al. (1997)](https://doi.org/10.1086/310975).
+
+In a patch dominated by a coherent nonzero Newtonian peculiar
+field, write `y_b = |g_N,b| / a_0` and
+`K_b = d ln(nu) / d ln(y)` at that field. The linearized
+QUMOND Poisson operator multiplies the Newtonian Fourier response
+by `nu_b (1 + K_b cos(theta)^2)`, with theta between the
+wavevector and the background field. At a fixed epoch the
+directional pressure-balance length equals the gas-only Newtonian
+Jeans length divided by the square root of this factor.
+The implemented simple interpolation function has
+`K_b = -(nu_b - 1) / (2 nu_b - 1)`. The shortest local length
+lies transverse to the field. Expansion still changes actual
+growth through Hubble damping and the time dependence of the
+background and the response.
+[Milgrom (2010), section 5.2](https://doi.org/10.1111/j.1365-2966.2009.16184.x).
+
+Use this length only where perturbations are small relative to the
+background field and the field changes by little over a Jeans
+length. Estimate the smooth field from synchronized first-solve
+Newtonian accelerations. Test its stability in direction and
+magnitude across smoothing scales and times. Mark nulls, saddles,
+rapid cooling, self-dominated collapse, strong shear, and
+unresolved coarse-to-fine interfaces as outside the diagnostic.
+A homogeneous periodic background has zero Newtonian peculiar
+field and supplies no direction for the linearization. The solved
+QUMOND force and the Newtonian auxiliary field are distinct.
+The existing serial composite continuum fixture tests a transverse
+external field. Before using a directional proxy, verify weak
+parallel and transverse waves with the same numerical operator and
+integration path as the production runs. For zero-background
+perturbations use finite-amplitude force and evolution convergence.
+Report the numerical resolution as provisional until the collapse
+history converges.
+
 The [rank-local capacity audit](results/g434_oct_capacity_1765548)
 shows that refining all currently finest cells once would increase
 the owned oct count from 10.29 million to 64.47 million, above the
