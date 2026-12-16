@@ -11,3 +11,21 @@ Grammar job 1766394 used the existing snapshot pair validated by job 1765213 and
 The compression is the negative divergence of the peculiar velocity evaluated with physical grid spacing. The diagnostic uses the instantaneous mass and momentum projected onto the parent grid. The densest 152 cells are selected independently in each arm. Their mean density in units of the box mean is 1.1472 for ΛCDM, 0.99959 for QUMOND and 0.99962 for the Newtonian control. The negative compression of the two baryon-only arms therefore describes weakly underdense gas. Tracking the onset of sustained contraction or inferring binding requires later epochs and native-resolution measurements.
 
 Job 1766403 repeats the diagnostic at z ≈ 86 once the ΛCDM–QUMOND snapshot pair (1765635) and Newtonian continuation (1766352) have passed their checks. These analyses read existing snapshots and save small JSON tables.
+
+The same reduction runs on the two later ΛCDM–QUMOND pairs.
+The comparison selects the density ranks separately at every endpoint.
+The positive compression fractions therefore describe the gas in the
+selected cells at each epoch. Following the same material requires the
+separate gas-origin diagnostics.
+
+| Nominal redshift | Verified pair dependency | Grammar compression job | Histories |
+| ---: | ---: | ---: | --- |
+| 85.87 | 1765635 and Newtonian checkpoint 1766352 | 1766403 | ΛCDM, QUMOND, Newtonian baryon-only |
+| 65.67 | 1766149 | 1766407 | ΛCDM, QUMOND |
+| 49 | 1766151 | 1766408 | ΛCDM, QUMOND |
+
+Both later jobs use the analysis revision from the first measurement.
+Each requests one CPU, 6 GiB, and 15 minutes. The input snapshot header
+supplies the measured scale factor and physical cell width. The later
+two-history comparisons include differences in the initial density and
+velocity fields and in the background expansion.
