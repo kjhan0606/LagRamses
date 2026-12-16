@@ -20,7 +20,7 @@ def init(parent, target, n, amplitude_scale=1.0):
     offsets = np.asarray(modes["offsets_rad"])
     directions = vectors / np.linalg.norm(vectors, axis=1)[:, None]
     header, _ = read_grafic(parent / "ic/ic_deltac")
-    if header[:3] != (32, 32, 32) or n not in (32, 64, 128) or tuple(header[4:7]) != (0., 0., 0.):
+    if header[:3] != (32, 32, 32) or n not in (32, 64, 128, 256) or tuple(header[4:7]) != (0., 0., 0.):
         raise ValueError("Expected the periodic z=99 few-mode parent")
     # Reproduce the parent phase at its physical cell centres before refining.
     x = (np.arange(n) + .5) / n - .5 / 32

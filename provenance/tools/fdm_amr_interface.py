@@ -19,16 +19,16 @@ N = 2**LEVEL
 CASES = ("all_wave", "hjm_wave", "uniform")
 
 
-def fields(path, case):
+def fields(path, case, *, fine_level=LEVEL):
     with h5py.File(path, "r") as snapshot:
         attrs = snapshot["header"].attrs
         header = {key: float(attrs[key].item()) for key in ("aexp", "time", "omega_m", "omega_b", "boxlen")}
         step = int(attrs["nstep_coarse"].item())
         first, last, boundary = (int(attrs[key].item()) for key in ("levelmin", "nlevelmax", "nboundary"))
-        if (first, last, boundary, header["boxlen"]) != (7 if case == "uniform" else 6, 7, 0, 1.0):
-            raise ValueError(f"{case} does not use the registered periodic 64–128 mesh")
+        if (first, last, boundary, header["boxlen"]) != (fine_level if case == "uniform" else fine_level-1, fine_level, 0, 1.0):
+            raise ValueError(f"{case} does not use the registered periodic mesh")
         wave = fdm_layout(path, snapshot)
-        if wave["first_wave_level"] != (7 if case.startswith("hjm_") else 0) or "particles" in snapshot:
+        if wave["first_wave_level"] != (fine_level if case.startswith("hjm_") else 0) or "particles" in snapshot:
             raise ValueError(f"{case} does not use the registered pure FDM representation")
         grid = np.stack([leaf_grid(snapshot, np.zeros(3, dtype=int), LEVEL, N, wave=layout) * N**3
                          for layout in (None, wave)])
@@ -37,16 +37,17 @@ def fields(path, case):
 
         refined = None
         if case != "uniform":
-            finest = snapshot["amr/level_7"]
+            finest = snapshot[f"amr/level_{fine_level}"]
             coordinates = np.column_stack([finest[f"xg_{axis}"][:] for axis in (1, 2, 3)])
-            coarse_cells = grid_parent_coordinates(coordinates, LEVEL)
-            selected = np.zeros((N//2,)*3, dtype=bool)
+            coarse_cells = grid_parent_coordinates(coordinates, fine_level)
+            selected = np.zeros((2**(fine_level-1),)*3, dtype=bool)
             selected[tuple(coarse_cells.T)] = True
             if selected.sum() != len(coordinates) or not 0 < selected.mean() < 1:
                 raise ValueError(f"{case} does not contain a distinct partial refined mask")
             if any(np.take(selected, (0, -1), axis=axis).any() for axis in range(3)):
                 raise ValueError(f"{case} patch touches the periodic seam")
-            refined = selected.repeat(2, 0).repeat(2, 1).repeat(2, 2)
+            repeat = 2**(LEVEL-fine_level+1)
+            refined = selected.repeat(repeat, 0).repeat(repeat, 1).repeat(repeat, 2)
     return header, grid, refined, step
 
 
@@ -212,16 +213,82 @@ def compare_temporal(root, endpoint):
     return dict(endpoint=endpoint, report_level=LEVEL, histories=histories, comparisons=comparisons)
 
 
+def compare_spatial(root, endpoint):
+    """Compare a fixed physical patch on a common conservative deposition mesh."""
+    cases = (("mesh32", 6), ("mesh64", 7), ("mesh128", 8))
+    reference_epochs = None
+    refined = None
+    changes, histories = {}, {}
+    for name, fine_level in cases:
+        run = root / name
+        initial_run = root / "mesh64_initial" if name == "mesh64" else run
+        initial_id, final_id = (1, 1) if name == "mesh64" else (1, 2)
+        initial, density0, mask0, start = fields(
+            initial_run / f"output_{initial_id:05d}/data_{initial_id:05d}.h5",
+            "hjm_subcycle", fine_level=fine_level)
+        final, density1, mask1, steps = fields(
+            run / f"output_{final_id:05d}/data_{final_id:05d}.h5",
+            "hjm_subcycle", fine_level=fine_level)
+        np.testing.assert_allclose([initial["aexp"], final["aexp"]],
+                                   [float(np.float32(.01)), endpoint], rtol=1.e-11, atol=0)
+        if start != 0:
+            raise ValueError(f"{name} initial density already evolved")
+        epochs = list(initial.values()) + list(final.values())
+        if reference_epochs is None:
+            reference_epochs, refined = epochs, mask0
+        np.testing.assert_allclose(epochs, reference_epochs, rtol=1.e-11, atol=0)
+        np.testing.assert_array_equal(mask0, refined)
+        np.testing.assert_array_equal(mask1, refined)
+        lines = (run / "run.log").read_text().splitlines()
+        clock = audit(lines, fine_level-1, steps)
+        levels = clock["levels"]
+        if (not clock["matched"] or set(levels) != {fine_level-1, fine_level}
+                or levels[fine_level-1]["representation"] != "hjm"
+                or levels[fine_level]["representation"] != "wave"
+                or levels[fine_level]["calls"] != 2*steps):
+            raise ValueError(f"{name} did not retain the subcycled HJM–wave clock")
+        mass_drift = density1.mean(axis=(1, 2, 3))/density0.mean(axis=(1, 2, 3)) - 1
+        np.testing.assert_allclose(mass_drift, 0, atol=1.e-10, rtol=0)
+        rows = [line.split("RAR_FDM_CLOCK_V1", 1)[1].split()
+                for line in lines if "RAR_FDM_CLOCK_V1" in line]
+        intervals = [float(row[9]) for row in rows if int(row[1]) == fine_level-1]
+        histories[name] = dict(parent_steps=steps, parent_dt_max=max(intervals),
+                               parent_intervals=intervals, mass_drift_fraction=mass_drift.tolist(),
+                               refined_mass_change=(np.sum((density1-density0)[:, refined], axis=1)/N**3).tolist())
+        changes[name] = (poisson_force(density1.sum(axis=0), final)
+                         - poisson_force(density0.sum(axis=0), initial))
+    # Separate any time-step differences from the nominal fixed-cap design.
+    common_steps = len({len(h["parent_intervals"]) for h in histories.values()}) == 1
+    if common_steps:
+        common_steps = all(np.allclose(h["parent_intervals"], histories["mesh64"]["parent_intervals"],
+                                       atol=1.e-13, rtol=1.e-10) for h in histories.values())
+    masks = regions(refined)
+    comparisons = {}
+    for label, limit in (("full", None), ("modes_le_8", 8), ("modes_le_16", 16)):
+        vectors = [changes[name] for name, _ in cases]
+        if limit is not None:
+            vectors = [lowpass_force(vector, limit) for vector in vectors]
+        coarse, middle, fine = vectors
+        comparisons[label] = dict(mesh32_minus_mesh64=compare_regions(coarse, middle, masks, normalization=fine),
+                                  mesh64_minus_mesh128=compare_regions(middle, fine, masks))
+    return dict(endpoint=endpoint, report_level=LEVEL, common_parent_steps=bool(common_steps),
+                histories=histories, comparisons=comparisons)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("endpoint", type=float)
     parser.add_argument("--spectral-bands", action="store_true")
     parser.add_argument("--subcycle", action="store_true")
-    parser.add_argument("--temporal", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--temporal", action="store_true")
+    mode.add_argument("--spatial", action="store_true")
     args = parser.parse_args()
     if args.temporal:
         result = compare_temporal(args.root, args.endpoint)
+    elif args.spatial:
+        result = compare_spatial(args.root, args.endpoint)
     else:
         result = compare(args.root, args.endpoint, spectral_bands=args.spectral_bands, subcycle=args.subcycle)
     print(json.dumps(result, indent=2, allow_nan=False))
