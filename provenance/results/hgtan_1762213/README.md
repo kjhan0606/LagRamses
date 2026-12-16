@@ -1,0 +1,5 @@
+# S4G coverage sensitivity to the projection
+
+Grammar 1762213 at 248bb975 repeats the [SIP analysis](../hgmask_1762207/README.md) on identical hashed inputs after disabling SIP in both WCS objects. [Coverage](cases.csv) gives the same qualitative result. The least covered NGC 2541 sector retains 50.75 percent of pixels (rounded). For NGC 4414 the 88 arcsec triple has a missing sector in five of eight geometries, while every 72 and 104 arcsec case has a sector below half coverage. [Centroids](summary.csv) remain within 0.49 arcsec in both galaxies. The number of sky pairs for NGC 4414 changes from four to five and their median range from 0.0123 to 0.0320 MJy/sr. Neither choice establishes the absolute sky or external astrometry.
+
+Prioritize NGC 2541 for a gas calibration and mass-map sensitivity check while retaining NGC 4414 as a missing-light test. The weakest sector barely exceeds half coverage. Both objects remain exploratory under the [original resolution limits](../hgphot_1762155/README.md). No rotation velocities enter. Verify with `sha256sum -c artifacts.sha256`.
