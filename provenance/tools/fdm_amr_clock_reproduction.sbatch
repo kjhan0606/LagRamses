@@ -18,7 +18,7 @@ clock_mode=${4:-measure}
 case "$clock_mode" in
     measure) ;;
     verify|verify-fine|verify-flux) test "$substeps" -eq 1 ;;
-    verify-subcycle|verify-subcycle-mpi) test "$substeps" -eq 2 ;;
+    verify-subcycle|verify-subcycle-mpi|verify-subcycle-unequal) test "$substeps" -eq 2 ;;
     *) exit 2 ;;
 esac
 ranks=${SLURM_NTASKS:-1}
@@ -26,6 +26,7 @@ if [[ "$clock_mode" == verify-subcycle-mpi ]]; then test "$ranks" -gt 1; fi
 kinetic=1
 courant=0.5
 cn_tol=1.0d-10
+hybrid=.false.
 cases=(all_wave hjm_wave)
 if [[ "$clock_mode" == verify-fine ]]; then
     # At hbar_code=2.059e-7, the Nyquist caps are about 0.138 and
@@ -37,6 +38,12 @@ if [[ "$clock_mode" == verify-fine ]]; then
 elif [[ "$clock_mode" == verify-flux || "$clock_mode" == verify-subcycle* ]]; then
     cases=(hjm_wave)
     if [[ "$clock_mode" == verify-subcycle* ]]; then cn_tol=1.0d-13; fi
+fi
+if [[ "$clock_mode" == verify-subcycle-unequal ]]; then
+    # Let the wave's measured phase gradient constrain the fine CFL.
+    # Tripling the synthetic FDM seed velocities strengthens that constraint.
+    hybrid=.true.
+    courant=0.00002
 fi
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/fdm_amr_clock_reproduction.sbatch")
 source_run=$base/runs/fdm_spatial_convergence_1765652
@@ -68,7 +75,7 @@ git -C "$repo" show "$rev:tests/check_fdm_clock.py" > check_fdm_clock.py
 git -C "$repo" show "$rev:tests/check_fdm_interface_flux.py" > check_fdm_interface_flux.py
 cat > output_policy.txt <<POLICY
 Effective inputs under $root for ${cases[*]}.
-Short fixed-patch L6 to L7 hydro and FDM clock reproduction, with $substeps child steps per coarse step. Clock mode: $clock_mode, fdm_kinetic=$kinetic, fdm_courant=$courant, fdm_cn_tol=$cn_tol.
+Short fixed-patch L6 to L7 hydro and FDM clock reproduction, with $substeps child steps per coarse step. Clock mode: $clock_mode, fdm_kinetic=$kinetic, fdm_courant=$courant, fdm_cn_tol=$cn_tol, fdm_hybrid=$hybrid.
 noutput=1, unreachable aout=1.1 and tout=1.0d100. Periodic snapshot and backup intervals 1000000000.
 No simulation dumps or backups. Source and diagnostic data budget 2 GiB. Free bytes at launch $free.
 POLICY
@@ -85,9 +92,10 @@ export OMP_NUM_THREADS=1 OMP_DYNAMIC=FALSE OPENBLAS_NUM_THREADS=1 RAR_FDM_CLOCK=
 if [[ "$clock_mode" == verify-flux || "$clock_mode" == verify-subcycle* ]]; then export RAR_FDM_FLUX_AUDIT=1; fi
 if [[ "$clock_mode" == verify-subcycle* ]]; then export RAR_FDM_HJM_SUBCYCLE=1; fi
 py=(env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -sB)
-"${py[@]}" - <<'PY'
+"${py[@]}" - "$clock_mode" <<'PY'
 from pathlib import Path
 import struct
+import sys
 
 # Retain the base IC header and write a central binary patch in native GRAFIC order.
 ic = Path("ic")
@@ -117,6 +125,23 @@ with (fine / "ic_refmap").open("xb") as stream:
     stream.write(header)
     for z in range(128):
         stream.write(plane)
+
+if sys.argv[1] == "verify-subcycle-unequal":
+    import numpy as np
+    from scipy.io import FortranFile
+
+    for folder, n in ((ic, 64), (fine, 128)):
+        for axis in "xyz":
+            path = folder / f"ic_velc{axis}"
+            temporary = path.with_suffix(".scaled")
+            with FortranFile(path, "r") as source, FortranFile(temporary, "w") as output:
+                output.write_record(source.read_record(np.uint8))
+                for z in range(n):
+                    values = source.read_reals("<f4")
+                    if len(values) != n*n or not np.isfinite(values).all():
+                        raise ValueError("Invalid GRAFIC FDM velocity plane")
+                    output.write_record((3.0*values).astype("<f4"))
+            temporary.replace(path)
 PY
 for name in "${cases[@]}"; do
     mkdir "$name"
@@ -130,12 +155,12 @@ for name in "${cases[@]}"; do
         -e 's/^ levelmax=6$/ levelmax=7/' \
         -e 's/^ ngridtot=60000$/ ngridtot=120000\n nexpand=2*0/' \
         -e '/^&PHYSICS_PARAMS/i\&REFINE_PARAMS\n ic_refmap_fixed=.true.\n ivar_refine=0\n m_refine=2*0.0\n r_refine=2*0.25\n x_refine=2*0.5\n y_refine=2*0.4375\n z_refine=2*0.5\n exp_refine=2*16.0\n a_refine=2*1.0\n b_refine=2*1.0\n/' \
-        -e "s/^ fdm_use_hjm=.false.$/ fdm_use_hjm=$hjm\n fdm_first_wave_level=7\n fdm_kinetic=$kinetic\n fdm_courant=$courant\n fdm_cn_tol=$cn_tol\n fdm_refine_matched=.true./" \
+        -e "s/^ fdm_use_hjm=.false.$/ fdm_use_hjm=$hjm\n fdm_first_wave_level=7\n fdm_kinetic=$kinetic\n fdm_courant=$courant\n fdm_cn_tol=$cn_tol\n fdm_hybrid=$hybrid\n fdm_refine_matched=.true./" \
         "$source_run/positive_64/effective.nml" > "$name/effective.nml"
     for setting in 'cosmo=.true.' 'pic=.false.' 'hydro=.true.' 'poisson=.true.' 'sink=.false.' \
         'use_fdm=.true.' 'use_fftw=.true.' 'cooling=.false.' 'metal=.false.' 'rt=.false.' \
         'dust_mass_enabled=.false.' 'levelmin=6' 'levelmax=7' 'nstepmax=4' "nsubcycle=$substeps,1" \
-        "fdm_use_hjm=$hjm" 'fdm_first_wave_level=7' "fdm_kinetic=$kinetic" "fdm_courant=$courant" "fdm_cn_tol=$cn_tol" 'fdm_refine_matched=.true.' \
+        "fdm_use_hjm=$hjm" 'fdm_first_wave_level=7' "fdm_kinetic=$kinetic" "fdm_courant=$courant" "fdm_cn_tol=$cn_tol" "fdm_hybrid=$hybrid" 'fdm_refine_matched=.true.' \
         'ic_refmap_fixed=.true.' 'ivar_refine=0' 'r_refine=2*0.25' 'exp_refine=2*16.0' 'noutput=1' 'aout=1.1' 'tout=1.0d100' \
         'foutput=1000000000' 'fbackup=1000000000' "initfile(1)='../ic'" "initfile(2)='../ic_fine'"; do
         grep -Fxq " $setting" "$name/effective.nml"
@@ -175,7 +200,7 @@ report = {}
 children = int(sys.argv[1])
 verify = sys.argv[2] in ('verify', 'verify-fine', 'verify-flux')
 require_child_limit = sys.argv[2] == 'verify-fine'
-verify_subcycle = sys.argv[2] in ('verify-subcycle', 'verify-subcycle-mpi')
+verify_subcycle = sys.argv[2] in ('verify-subcycle', 'verify-subcycle-mpi', 'verify-subcycle-unequal')
 require_flux = sys.argv[2] == 'verify-flux' or verify_subcycle
 cases = ('all_wave',) if require_child_limit else ('hjm_wave',) if require_flux else ('all_wave', 'hjm_wave')
 for name in cases:
@@ -215,6 +240,11 @@ for name in cases:
         if not result["matched"]:
             raise ValueError("The subcycled FDM and gas clocks did not agree")
         result["subcycle_parent_commits"] = audit_subcycles(lines, records, steps, 6, result["interface_half_drifts"])
+        if sys.argv[2] == "verify-subcycle-unequal" and not any(
+            abs(commit["child_dt"][0] - commit["child_dt"][1]) > 1.e-10*commit["parent_dt"]
+            for commit in result["subcycle_parent_commits"]
+        ):
+            raise ValueError("The phase-limited fixture did not exercise unequal child intervals")
     if sys.argv[2] == "verify-subcycle-mpi":
         remote = [line.split("RAR_FDM_REMOTE_CREDIT_V1", 1)[1].split()
                   for line in lines if "RAR_FDM_REMOTE_CREDIT_V1" in line]
