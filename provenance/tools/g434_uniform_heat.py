@@ -17,28 +17,40 @@ STEPS = {"fine": (24, .085), "coarse": (12, .170), "finer": (48, .0425)}
 PHYSICS = ("radiative", "adiabatic")
 
 
-def prepare(root, template, radiative_only):
+def prepare(root, template, radiative_only, amr=False):
     base = template.read_text()
     for physics in (("radiative",) if radiative_only else PHYSICS):
         radiative = physics == "radiative"
         folder = root / physics
-        ic = folder / "ic4"
-        ic.mkdir(parents=True)
-        zero = np.zeros((16,16,16))
-        phase = 2*np.pi*(np.arange(16)+.5)/16
-        density = np.broadcast_to(1e-5*np.cos(phase), zero.shape)
-        # GRAFIC temperature inputs are fractional corrections to the
-        # initialization temperature, which differs when cooling is disabled.
+        # GRAFIC uses a fractional correction to the default gas temperature.
         fallback = 1.356e-2 / float(np.float32(INITIAL_A))**2
         correction = 0. if radiative else TEMPERATURE_OVER_MU_K / fallback - 1
-        for field, data in (("deltab",density),("velbx",zero),("velby",zero),("velbz",zero),
-                            ("tempb",zero+correction)):
-            store(ic / f"ic_{field}", data, .0493017, scale_factor=INITIAL_A)
+        for level in ((4, 5) if amr else (4,)):
+            n = 2**level
+            ic = folder / f"ic{level}"
+            ic.mkdir(parents=True)
+            zero = np.zeros((n, n, n))
+            phase = 2*np.pi*(np.arange(n)+.5)/n
+            amplitude = 1e-5 * (np.sinc(1/n) if amr else 1.)
+            density = np.broadcast_to(amplitude*np.cos(phase), zero.shape)
+            fields = dict(deltab=density, velbx=zero, velby=zero, velbz=zero,
+                          tempb=zero+correction)
+            if amr:
+                refmap = zero.copy()
+                if level == 4:
+                    refmap[4:12, 4:12, 4:12] = 1.
+                fields["refmap"] = refmap
+            for name, data in fields.items():
+                store(ic / f"ic_{name}", data, .0493017, scale_factor=INITIAL_A)
         for key, (steps, _) in STEPS.items():
             case = folder / key
             case.mkdir()
             text = base.format(level=4, cap=5, ngrid=8192, vector="0.,0.,0.")
             text = text.replace(" nstepmax=0", f" nstepmax={steps}")
+            if amr:
+                text = text.replace(" grafic_nreaders=1", " initfile(2)='../ic5'\n grafic_nreaders=1")
+                text = text.replace(" ivar_refine=0",
+                                    " ivar_refine=0\n ic_refmap_fixed=.true.\n m_refine=2*1.0d6")
             if radiative:
                 text = text.replace(" cooling=.false.",
                                     " cooling=.true.\n cooling_method='original'\n haardt_madau=.true.\n"
@@ -61,39 +73,47 @@ def cooling_ledger(log):
     return before, after, float(np.sum(after[:,9]-before[:,9]))
 
 
-def kick_state(case, step, phase):
+def kick_state(case, step, phase, amr):
     paths = sorted(case.glob(f"gravity_kicks_{step:05d}_rank*.tsv"))
     if len(paths) != 2:
         raise ValueError(f"Missing gas kick ledger in {case}, step {step}")
     rows = np.concatenate([np.loadtxt(path) for path in paths])
     rows = rows[rows[:,0] == phase]
-    if len(rows) != 16**3 or not np.isfinite(rows).all() or np.any(rows[:,4] <= 0):
+    if not np.isfinite(rows).all() or np.any(rows[:,4] <= 0):
         raise ValueError(f"Unexpected leaf kick ledger in {case}")
+    levels, counts = np.unique(rows[:,2], return_counts=True)
+    expected = {4: 16**3-8**3, 5: 8**4} if amr else {4: 16**3}
+    if dict(zip(levels, counts)) != expected:
+        raise ValueError(f"Unexpected occupied levels in {case}, step {step}: {levels}, {counts}")
+    volumes = 8.**(-rows[:,2])
+    np.testing.assert_equal(volumes.sum(), 1.)
     if phase == 0:
         velocity, total = rows[:,9:12], rows[:,12]
     else:
         velocity, total = rows[:,13:16], rows[:,16]
-    mass = float(rows[:,4].mean())
-    kinetic = float((.5*np.sum(velocity**2,axis=1)/rows[:,4]).mean())
-    return mass, float(total.mean()), kinetic
+    mass = float(volumes @ rows[:,4])
+    kinetic = float(volumes @ (.5*np.sum(velocity**2, axis=1)/rows[:,4]))
+    return mass, float(volumes @ total), kinetic
 
 
-def homogeneous(case, steps, timestep, radiative):
+def homogeneous(case, steps, timestep, radiative, amr):
     log = (case / "run.log").read_text()
     end = records(log, "RAR_QUMOND_EVOLVE_END_V1", 5)
     if len(end) != steps:
         raise ValueError(f"Missing completed gas intervals in {case}")
     np.testing.assert_allclose(end[:,3], timestep, atol=1e-12, rtol=0.)
-    mass0, energy0, kinetic0 = kick_state(case, 0, 0)
-    mass, energy, kinetic = kick_state(case, steps-1, 1)
+    mass0, energy0, kinetic0 = kick_state(case, 0, 0, amr)
+    mass, energy, kinetic = kick_state(case, steps-1, 1, amr)
     np.testing.assert_allclose(mass0, mass, atol=0., rtol=1e-12)
     final_a = None
     net = 0.
     if radiative:
         before, after, net = cooling_ledger(log)
         base = before[:,3] == 4
-        if base.sum() != steps:
-            raise ValueError(f"Expected one occupied cooling level in {case}")
+        expected = {4: steps, 5: steps} if amr else {4: steps}
+        levels, counts = np.unique(before[:,3], return_counts=True)
+        if dict(zip(levels, counts)) != expected:
+            raise ValueError(f"Incomplete cooling ledger in {case}: {levels}, {counts}")
         final_a = float(after[base][-1,2])
     elif inventory(log, "after_cooling", 2).size:
         raise ValueError("Adiabatic control has radiative updates")
@@ -113,9 +133,10 @@ def zoom(log_path):
                 final_a=float(after[-1,2]))
 
 
-def analyze(root, zoom_paths):
-    products = {label:{key:homogeneous(root/label/key,steps,dt,label=="radiative")
-                      for key,(steps,dt) in STEPS.items()} for label in PHYSICS}
+def analyze(root, zoom_paths, amr):
+    labels = ("radiative",) if amr else PHYSICS
+    products = {label:{key:homogeneous(root/label/key,steps,dt,label=="radiative",amr)
+                      for key,(steps,dt) in STEPS.items()} for label in labels}
     all_cases = [case for group in products.values() for case in group.values()]
     for key, tolerance in (("final_time",1e-11),("final_a",1e-12)):
         values = [row[key] for row in all_cases if row[key] is not None]
@@ -127,6 +148,8 @@ def analyze(root, zoom_paths):
          float(np.log(row["final_energy"]/products[physics]["fine"]["final_energy"])))
         for physics,cases in products.items() for key,row in cases.items()
     ]
+    if amr:
+        return dict(amr=products, amr_log_energy_relative_to_fine=deviations)
     first,second = [zoom(path) for path in zoom_paths]
     np.testing.assert_allclose(first["final_a"],second["final_a"],atol=0.,rtol=1e-11)
     difference = second["final_energy"] - first["final_energy"]
@@ -144,12 +167,13 @@ if __name__ == "__main__":
     parser.add_argument("root",type=Path)
     parser.add_argument("--template",type=Path)
     parser.add_argument("--radiative-only",action="store_true")
+    parser.add_argument("--amr",action="store_true")
     parser.add_argument("--zoom-logs",type=Path,nargs=2)
     args=parser.parse_args()
     if args.action=="prepare":
-        prepare(args.root,args.template,args.radiative_only)
+        prepare(args.root, args.template, args.radiative_only, args.amr)
     else:
-        summary=analyze(args.root,args.zoom_logs)
+        summary=analyze(args.root, args.zoom_logs, args.amr)
         with (args.root/"heating.json").open("x") as stream:
             json.dump(summary,stream,indent=2,allow_nan=False)
             stream.write("\n")
