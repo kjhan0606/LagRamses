@@ -1,0 +1,21 @@
+continuous/run.log: RAR_QUMOND_MPI_REGRID_V1           0  -50.4151866920764     
+continuous/run.log-                  1016                  1037
+--
+continuous/run.log: RAR_QUMOND_MPI_REGRID_V1           6  -50.1151866920764     
+continuous/run.log-                  1037                  1044
+--
+continuous/run.log: RAR_QUMOND_MPI_REGRID_V1           7  -50.0651866920765     
+continuous/run.log-                  1044                  1051
+--
+continuous/run.log: RAR_QUMOND_MPI_REGRID_V1           8  -50.0151866920765     
+continuous/run.log-                  1051                  1051
+--
+resume/run.log: RAR_QUMOND_MPI_REGRID_V1           6  -50.1151866920764     
+resume/run.log-                  1037                  1044
+--
+resume/run.log: RAR_QUMOND_MPI_REGRID_V1           7  -50.0651866920765     
+resume/run.log-                  1044                  1051
+--
+resume/run.log: RAR_QUMOND_MPI_REGRID_V1           8  -50.0151866920765     
+resume/run.log-                  1051                  1051
+3a847b47b53dcb4c667b7c365b48dd83bfee9c24adf7082ee22e88b8d21cdc27  ramses_final3d
