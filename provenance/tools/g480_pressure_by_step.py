@@ -15,16 +15,16 @@ def thermal(row):
     return float(row['heating_erg']) + float(row['cooling_erg'])
 
 
-def compare(rows, ledger):
+def compare(rows, ledger, *, steps=12, highest=12):
     bins = defaultdict(list)
     for row in rows:
         step, level = int(row['step']), int(row['level'])
-        assert 0 <= step < 12 and 8 <= level <= 12
+        assert 0 <= step < steps and 8 <= level <= highest
         assert 0 <= int(row['changed']) <= int(row['leaves'])
         assert int(row['nonpositive_after']) == 0
         for label in [str(level), 'all'] + (['refined'] if level > 8 else []):
             bins[step, label].append(row)
-    assert {k for k, label in bins if label == 'all'} == set(range(12))
+    assert {k for k, label in bins if label == 'all'} == set(range(steps))
     result = []
     for item in ledger:
         key = int(item['step']), item['level']

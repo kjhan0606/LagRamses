@@ -17,7 +17,12 @@ def run():
         assert all(x[k]==y[k] for k in x if k!='energy')
     calls = new['thermal']['calls']
     relative = thermal_difference(calls,control['thermal']['calls'])
-    records = [s.split() for s in Path('run.log').read_text().splitlines()
+    summary = pressure(Path('run.log').read_text(),calls,relative)
+    assert summary[0][2]==863524766
+
+
+def pressure(log,calls,relative=None):
+    records = [s.split() for s in log.splitlines()
                if s.strip().startswith('RAR_PRESSURE_V1')]
     rows = []
     for r,c in zip(records,calls,strict=True):
@@ -35,12 +40,11 @@ def run():
         rows.append([k,i,c['aexp'],count,changed,neg0,neg1,u*pos,u*minus,
                      u*before,u*after,u*scale,u*(c['heating_rhs_code']+c['cooling_rhs_code'])])
     summary = []
-    for label in ['all','refined',8,9,10,11,12]:
+    for label in ['all','refined',*sorted({r[1] for r in rows})]:
         group = [r for r in rows if label=='all' or r[1]==label or (label=='refined' and r[1]>8)]
         n,m,p,q = [sum(r[j] for r in group) for j in range(3,7)]
         a,b,s,g = [math.fsum(r[j] for r in group) for j in (7,8,11,12)]
         summary.append([label,len(group),n,m,m/n,p,q,a,b,(a+b)/s,(a+b)/g,relative])
-    assert summary[0][2]==863524766
     with open('pressure.csv','w') as f:
         writer = csv.writer(f,lineterminator='\n')
         writer.writerow('step level aexp leaves changed nonpositive_before nonpositive_after added_erg removed_erg before_erg after_erg abs_before_erg gross_thermal_erg'.split())
@@ -50,6 +54,7 @@ def run():
         writer.writerow('level calls leaves changed fraction nonpositive_before nonpositive_after added_erg removed_erg gross_over_abs_before gross_over_thermal replay_difference'.split())
         writer.writerows(summary)
     assert summary[0][6]==0,'Review nonpositive internal energy after correction'
+    return summary
 
 
 if __name__=='__main__':
