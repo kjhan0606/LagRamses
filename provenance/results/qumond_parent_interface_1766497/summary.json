@@ -1,0 +1,1828 @@
+{
+  "cases": {
+    "newtonian": {
+      "leaves": 4544,
+      "time": [
+        -50.46518669207643,
+        -50.445186692076426,
+        -50.42518669207642
+      ],
+      "a": [
+        0.019999999552965164,
+        0.020012598145358974,
+        0.020025196737752774
+      ],
+      "mass_relative_error": 1.9984014443252818e-15,
+      "frw_relative_error": 0.0020108519232411304,
+      "gravity_kick_max_relative_internal_energy_error": [
+        2.220446049250313e-16,
+        3.3306690738754696e-16
+      ],
+      "max_energy_join_error_code": 0.0,
+      "stellar_clock": {
+        "interval_gyr": [
+          0.0001163704435647658,
+          0.00011637044356476581
+        ],
+        "integrated_gyr": 0.00023274088712953162,
+        "frw_interval_gyr": [
+          0.00011627479918254076,
+          0.00011631138738808795
+        ],
+        "max_relative_error": 0.0008225718977581398
+      }
+    },
+    "qumond": {
+      "leaves": 4544,
+      "time": [
+        -50.46518669207643,
+        -50.445186692076426,
+        -50.42518669207642
+      ],
+      "a": [
+        0.019999999552965164,
+        0.020012598145358974,
+        0.020025196737752774
+      ],
+      "mass_relative_error": 1.3322676295501878e-15,
+      "frw_relative_error": 0.0020108519232411304,
+      "gravity_kick_max_relative_internal_energy_error": [
+        2.220446049250313e-16,
+        3.3306690738754696e-16
+      ],
+      "max_energy_join_error_code": 0.0,
+      "stellar_clock": {
+        "interval_gyr": [
+          0.0001163704435647658,
+          0.00011637044356476581
+        ],
+        "integrated_gyr": 0.00023274088712953162,
+        "frw_interval_gyr": [
+          0.00011627479918254076,
+          0.00011631138738808795
+        ],
+        "max_relative_error": 0.0008225718977581398
+      }
+    },
+    "newtonian_half": {
+      "leaves": 4544,
+      "time": [
+        -50.46518669207643,
+        -50.45518669207643,
+        -50.44518669207643,
+        -50.435186692076435,
+        -50.42518669207644
+      ],
+      "a": [
+        0.019999999552965164,
+        0.020006298849162066,
+        0.020012598145358964,
+        0.02001889744155587,
+        0.020025196737752764
+      ],
+      "mass_relative_error": 1.5543122344752192e-15,
+      "frw_relative_error": 0.0020108519228276833,
+      "gravity_kick_max_relative_internal_energy_error": [
+        2.220446049250313e-16,
+        4.440892098500626e-16
+      ],
+      "max_energy_join_error_code": 0.0,
+      "stellar_clock": {
+        "interval_gyr": [
+          5.818522178399153e-05,
+          5.818522178077429e-05,
+          5.818522178077427e-05,
+          5.8185221787208776e-05
+        ],
+        "integrated_gyr": 0.00023274088713274885,
+        "frw_interval_gyr": [
+          5.8132825343315215e-05,
+          5.81419738391295e-05,
+          5.815112089043481e-05,
+          5.816026649765312e-05
+        ],
+        "max_relative_error": 0.0009013227959742132
+      }
+    },
+    "qumond_half": {
+      "leaves": 4544,
+      "time": [
+        -50.46518669207643,
+        -50.45518669207643,
+        -50.44518669207643,
+        -50.435186692076435,
+        -50.42518669207644
+      ],
+      "a": [
+        0.019999999552965164,
+        0.020006298849162066,
+        0.020012598145358964,
+        0.02001889744155587,
+        0.020025196737752764
+      ],
+      "mass_relative_error": 1.3322676295501878e-15,
+      "frw_relative_error": 0.0020108519228276833,
+      "gravity_kick_max_relative_internal_energy_error": [
+        2.220446049250313e-16,
+        4.440892098500626e-16
+      ],
+      "max_energy_join_error_code": 0.0,
+      "stellar_clock": {
+        "interval_gyr": [
+          5.818522178399153e-05,
+          5.818522178077429e-05,
+          5.818522178077427e-05,
+          5.8185221787208776e-05
+        ],
+        "integrated_gyr": 0.00023274088713274885,
+        "frw_interval_gyr": [
+          5.8132825343315215e-05,
+          5.81419738391295e-05,
+          5.815112089043481e-05,
+          5.816026649765312e-05
+        ],
+        "max_relative_error": 0.0009013227959742132
+      }
+    }
+  },
+  "gaps": {
+    "density": {
+      "coarse_gap": 1.7818504218407703e-08,
+      "fine_gap": 1.7819234639528828e-08,
+      "gap_change": 1.185181812372232e-10,
+      "change_over_fine_gap": 0.006651137584456715,
+      "gap_cosine": 0.9999778811178643,
+      "newtonian_step_change": 2.6132996075989225e-12,
+      "qumond_step_change": 1.2109063302821515e-10
+    },
+    "peculiar_velocity": {
+      "coarse_gap": 1.3830107676114312e-07,
+      "fine_gap": 1.3830093551078103e-07,
+      "gap_change": 1.4186878810944073e-13,
+      "change_over_fine_gap": 1.0257977473939906e-06,
+      "gap_cosine": 0.9999999999999956,
+      "newtonian_step_change": 2.501921981502924e-16,
+      "qumond_step_change": 1.4211558401793634e-13
+    },
+    "internal_energy": {
+      "coarse_gap": 8.099003238580603e-19,
+      "fine_gap": 8.078327603968234e-19,
+      "gap_change": 6.685346176537295e-21,
+      "change_over_fine_gap": 0.008275656180684378,
+      "gap_cosine": 0.9999691110668227,
+      "newtonian_step_change": 1.4159939575231083e-22,
+      "qumond_step_change": 6.824782699871964e-21
+    },
+    "acceleration": {
+      "coarse_gap": 3.463038602119585e-06,
+      "fine_gap": 3.463038620165717e-06,
+      "gap_change": 1.5637884412367498e-13,
+      "change_over_fine_gap": 4.515654062102021e-08,
+      "gap_cosine": 0.9999999999999989,
+      "newtonian_step_change": 6.834057505239885e-17,
+      "qumond_step_change": 1.5644051603444855e-13
+    }
+  },
+  "initial_force": {
+    "32": {
+      "all": {
+        "volume": 1.0,
+        "count": 4544,
+        "native_vs_uniform": {
+          "newtonian": {
+            "reference_rms": 7.331393466741776e-08,
+            "residual_rms": 7.849315328650003e-10,
+            "relative_rms": 0.010706443958106646,
+            "cosine": 0.9999879790124484
+          },
+          "qumond": {
+            "reference_rms": 3.5467341073304153e-06,
+            "residual_rms": 3.5807041978847765e-08,
+            "relative_rms": 0.01009577850926054,
+            "cosine": 0.9999684979123075
+          },
+          "gap": {
+            "reference_rms": 3.473603611780139e-06,
+            "residual_rms": 3.5225330280839616e-08,
+            "relative_rms": 0.010140860678915366,
+            "cosine": 0.9999676425766807
+          }
+        },
+        "previous_uniform_vs_uniform": null,
+        "spectral_projection": {
+          "native": {
+            "qumond": {
+              "reference_rms": 3.5600251999469937e-06,
+              "residual_rms": 5.100196962020913e-08,
+              "relative_rms": 0.014326294550097148,
+              "cosine": 0.9999466487184742
+            },
+            "gap": {
+              "reference_rms": 3.4866694829908063e-06,
+              "residual_rms": 5.02627858894087e-08,
+              "relative_rms": 0.014415701326038546,
+              "cosine": 0.9999448573551718
+            }
+          },
+          "uniform": {
+            "qumond": {
+              "reference_rms": 3.5600251999469937e-06,
+              "residual_rms": 1.690546592216675e-08,
+              "relative_rms": 0.004748692768359746,
+              "cosine": 0.9999956780597687
+            },
+            "gap": {
+              "reference_rms": 3.4866694829908063e-06,
+              "residual_rms": 1.6727881124456246e-08,
+              "relative_rms": 0.004797667575335346,
+              "cosine": 0.9999954957375768
+            }
+          },
+          "previous": null
+        },
+        "newtonian_continuum": {
+          "uniform_vs_average": {
+            "reference_rms": 7.355051261096423e-08,
+            "residual_rms": 2.368562752668082e-10,
+            "relative_rms": 0.0032203212031930804,
+            "cosine": 0.9999999877814374
+          },
+          "native_vs_center": {
+            "reference_rms": 7.402200975211236e-08,
+            "residual_rms": 1.4564412471162782e-09,
+            "relative_rms": 0.019675786323468687,
+            "cosine": 0.9999867613243634
+          },
+          "native_vs_average": {
+            "reference_rms": 7.355051261096423e-08,
+            "residual_rms": 1.001869567318934e-09,
+            "relative_rms": 0.013621517128210806,
+            "cosine": 0.9999879164609691
+          },
+          "center_vs_average": {
+            "reference_rms": 7.355051261096423e-08,
+            "residual_rms": 4.738895061222637e-10,
+            "relative_rms": 0.006443048311965412,
+            "cosine": 0.9999997922886028
+          }
+        },
+        "interface_residual": {
+          "native": {
+            "newtonian": {
+              "subfaces": 384,
+              "reference_rms": 6.672347591146376e-08,
+              "normal_mean": -2.3498139217503305e-10,
+              "normal_rms": 1.0096102953682159e-09,
+              "tangent_rms": 1.7718474481999134e-09,
+              "jump_rms": 2.0393029025149846e-09,
+              "relative_jump_rms": 0.030563499198107753,
+              "maximum_jump": 3.884320979498408e-09
+            },
+            "qumond": {
+              "subfaces": 384,
+              "reference_rms": 3.2410370794553627e-06,
+              "normal_mean": -5.489298101088562e-09,
+              "normal_rms": 5.602101980514088e-08,
+              "tangent_rms": 9.877964712314253e-08,
+              "jump_rms": 1.1355955858394548e-07,
+              "relative_jump_rms": 0.035038031284427174,
+              "maximum_jump": 3.1518054856670625e-07
+            },
+            "gap": {
+              "subfaces": 384,
+              "reference_rms": 3.1744645406187715e-06,
+              "normal_mean": -5.2543167089135216e-09,
+              "normal_rms": 5.5118194244300746e-08,
+              "tangent_rms": 9.71470481772533e-08,
+              "jump_rms": 1.1169406567184329e-07,
+              "relative_jump_rms": 0.03518516721250624,
+              "maximum_jump": 3.121382658801751e-07
+            }
+          },
+          "uniform": {
+            "newtonian": {
+              "subfaces": 384,
+              "reference_rms": 6.672347591146376e-08,
+              "normal_mean": -7.286510560500457e-12,
+              "normal_rms": 3.813808796911342e-11,
+              "tangent_rms": 2.2689726382070355e-11,
+              "jump_rms": 4.437721754721732e-11,
+              "relative_jump_rms": 0.0006650915130096343,
+              "maximum_jump": 7.318888430228789e-11
+            },
+            "qumond": {
+              "subfaces": 384,
+              "reference_rms": 3.2410370794553627e-06,
+              "normal_mean": -2.642820348072172e-10,
+              "normal_rms": 3.4102824351872345e-09,
+              "tangent_rms": 7.468211943270188e-09,
+              "jump_rms": 8.210007059518894e-09,
+              "relative_jump_rms": 0.0025331419722290057,
+              "maximum_jump": 4.550585257633823e-08
+            },
+            "gap": {
+              "subfaces": 384,
+              "reference_rms": 3.1744645406187715e-06,
+              "normal_mean": -2.5699552424671754e-10,
+              "normal_rms": 3.422406528358239e-09,
+              "tangent_rms": 7.463438231279469e-09,
+              "jump_rms": 8.210711094507778e-09,
+              "relative_jump_rms": 0.0025864869458920884,
+              "maximum_jump": 4.54858313225987e-08
+            }
+          }
+        }
+      },
+      "fine_face": {
+        "volume": 0.009033203125,
+        "count": 296,
+        "native_vs_uniform": {
+          "newtonian": {
+            "reference_rms": 6.397839633164856e-08,
+            "residual_rms": 1.6051760025409076e-09,
+            "relative_rms": 0.025089344131416842,
+            "cosine": 0.9997012304307029
+          },
+          "qumond": {
+            "reference_rms": 3.129391310474254e-06,
+            "residual_rms": 8.4571184893142e-08,
+            "relative_rms": 0.027024803389105526,
+            "cosine": 0.9996624904760686
+          },
+          "gap": {
+            "reference_rms": 3.0655482813039127e-06,
+            "residual_rms": 8.302873742738624e-08,
+            "relative_rms": 0.027084465749164604,
+            "cosine": 0.9996611735948924
+          }
+        },
+        "previous_uniform_vs_uniform": null,
+        "spectral_projection": {
+          "native": {
+            "qumond": {
+              "reference_rms": 3.14230406071206e-06,
+              "residual_rms": 8.042954659649375e-08,
+              "relative_rms": 0.025595723724542455,
+              "cosine": 0.9996777949377925
+            },
+            "gap": {
+              "reference_rms": 3.078264928960501e-06,
+              "residual_rms": 7.892546367328586e-08,
+              "relative_rms": 0.025639594217752457,
+              "cosine": 0.9996767285908882
+            }
+          },
+          "uniform": {
+            "qumond": {
+              "reference_rms": 3.14230406071206e-06,
+              "residual_rms": 1.7811026914071527e-08,
+              "relative_rms": 0.005668142410774682,
+              "cosine": 0.9999923479139681
+            },
+            "gap": {
+              "reference_rms": 3.078264928960501e-06,
+              "residual_rms": 1.7666942085998084e-08,
+              "relative_rms": 0.005739253278620184,
+              "cosine": 0.9999920305938049
+            }
+          },
+          "previous": null
+        },
+        "newtonian_continuum": {
+          "uniform_vs_average": {
+            "reference_rms": 6.418681553472021e-08,
+            "residual_rms": 2.087720975746251e-10,
+            "relative_rms": 0.00325256979701221,
+            "cosine": 0.999999982074513
+          },
+          "native_vs_center": {
+            "reference_rms": 6.429089711148134e-08,
+            "residual_rms": 1.5716060329561055e-09,
+            "relative_rms": 0.024445234139926806,
+            "cosine": 0.9997014687467877
+          },
+          "native_vs_average": {
+            "reference_rms": 6.418681553472021e-08,
+            "residual_rms": 1.5761098016778995e-09,
+            "relative_rms": 0.024555039668938603,
+            "cosine": 0.9997013472251614
+          },
+          "center_vs_average": {
+            "reference_rms": 6.418681553472021e-08,
+            "residual_rms": 1.0442733944563876e-10,
+            "relative_rms": 0.001626928187287177,
+            "cosine": 0.999999991264708
+          }
+        }
+      },
+      "coarse_face": {
+        "volume": 0.0234375,
+        "count": 96,
+        "native_vs_uniform": {
+          "newtonian": {
+            "reference_rms": 6.815624739982937e-08,
+            "residual_rms": 1.7186326852081095e-09,
+            "relative_rms": 0.02521606970416056,
+            "cosine": 0.9996820519524398
+          },
+          "qumond": {
+            "reference_rms": 3.292774302892495e-06,
+            "residual_rms": 8.904181178622756e-08,
+            "relative_rms": 0.027041577586417002,
+            "cosine": 0.999635083727147
+          },
+          "gap": {
+            "reference_rms": 3.224751720748717e-06,
+            "residual_rms": 8.746129711260052e-08,
+            "relative_rms": 0.02712187004967127,
+            "cosine": 0.999632939863731
+          }
+        },
+        "previous_uniform_vs_uniform": null,
+        "spectral_projection": {
+          "native": {
+            "qumond": {
+              "reference_rms": 3.3056478411088526e-06,
+              "residual_rms": 9.557729437563863e-08,
+              "relative_rms": 0.028913332263359914,
+              "cosine": 0.9995853141928698
+            },
+            "gap": {
+              "reference_rms": 3.237416526018232e-06,
+              "residual_rms": 9.407528492397627e-08,
+              "relative_rms": 0.029058752300767883,
+              "cosine": 0.9995810729335879
+            }
+          },
+          "uniform": {
+            "qumond": {
+              "reference_rms": 3.3056478411088526e-06,
+              "residual_rms": 1.8762799992720076e-08,
+              "relative_rms": 0.005675982710374329,
+              "cosine": 0.9999914414828739
+            },
+            "gap": {
+              "reference_rms": 3.237416526018232e-06,
+              "residual_rms": 1.861876563662881e-08,
+              "relative_rms": 0.00575111836459562,
+              "cosine": 0.9999910793314852
+            }
+          },
+          "previous": null
+        },
+        "newtonian_continuum": {
+          "uniform_vs_average": {
+            "reference_rms": 6.837840461968687e-08,
+            "residual_rms": 2.2245951031320482e-10,
+            "relative_rms": 0.00325335917897617,
+            "cosine": 0.9999999855803204
+          },
+          "native_vs_center": {
+            "reference_rms": 6.882432223153247e-08,
+            "residual_rms": 1.8608695667617123e-09,
+            "relative_rms": 0.027037964289739688,
+            "cosine": 0.9996838084181876
+          },
+          "native_vs_average": {
+            "reference_rms": 6.837840461968687e-08,
+            "residual_rms": 1.7391990520826837e-09,
+            "relative_rms": 0.025434917087579282,
+            "cosine": 0.9996825460571698
+          },
+          "center_vs_average": {
+            "reference_rms": 6.837840461968687e-08,
+            "residual_rms": 4.471932764691971e-10,
+            "relative_rms": 0.006539978213244908,
+            "cosine": 0.9999998789538466
+          }
+        }
+      },
+      "fine_interior": {
+        "volume": 0.006591796875,
+        "count": 216,
+        "native_vs_uniform": {
+          "newtonian": {
+            "reference_rms": 5.8277709970928977e-08,
+            "residual_rms": 5.647490536921769e-10,
+            "relative_rms": 0.009690652806602973,
+            "cosine": 0.9999602369725028
+          },
+          "qumond": {
+            "reference_rms": 2.9024197555755023e-06,
+            "residual_rms": 3.161832344356913e-08,
+            "relative_rms": 0.01089378039921029,
+            "cosine": 0.9999599275824536
+          },
+          "gap": {
+            "reference_rms": 2.844214510389028e-06,
+            "residual_rms": 3.108471803280673e-08,
+            "relative_rms": 0.010929104650603516,
+            "cosine": 0.9999598560931958
+          }
+        },
+        "previous_uniform_vs_uniform": null,
+        "spectral_projection": {
+          "native": {
+            "qumond": {
+              "reference_rms": 2.914620868063349e-06,
+              "residual_rms": 2.5155561496221444e-08,
+              "relative_rms": 0.00863081774094904,
+              "cosine": 0.9999647350207594
+            },
+            "gap": {
+              "reference_rms": 2.856234205615432e-06,
+              "residual_rms": 2.467642415728619e-08,
+              "relative_rms": 0.0086394960570011,
+              "cosine": 0.999964716039413
+            }
+          },
+          "uniform": {
+            "qumond": {
+              "reference_rms": 2.914620868063349e-06,
+              "residual_rms": 1.5462170543859653e-08,
+              "relative_rms": 0.005305036656151322,
+              "cosine": 0.9999946680021754
+            },
+            "gap": {
+              "reference_rms": 2.856234205615432e-06,
+              "residual_rms": 1.53161898201621e-08,
+              "relative_rms": 0.005362371821627956,
+              "cosine": 0.9999944537511961
+            }
+          },
+          "previous": null
+        },
+        "newtonian_continuum": {
+          "uniform_vs_average": {
+            "reference_rms": 5.846514102802032e-08,
+            "residual_rms": 1.877174321652941e-10,
+            "relative_rms": 0.003210758220446738,
+            "cosine": 0.9999999842344568
+          },
+          "native_vs_center": {
+            "reference_rms": 5.85587038163464e-08,
+            "residual_rms": 5.161960148127689e-10,
+            "relative_rms": 0.008815017771426065,
+            "cosine": 0.9999616725971393
+          },
+          "native_vs_average": {
+            "reference_rms": 5.846514102802032e-08,
+            "residual_rms": 5.166132451738141e-10,
+            "relative_rms": 0.008836260993986472,
+            "cosine": 0.9999611241607803
+          },
+          "center_vs_average": {
+            "reference_rms": 5.846514102802032e-08,
+            "residual_rms": 9.382766872818008e-11,
+            "relative_rms": 0.0016048480697790795,
+            "cosine": 0.9999999927509877
+          }
+        }
+      },
+      "coarse_interior": {
+        "volume": 0.9609375,
+        "count": 3936,
+        "native_vs_uniform": {
+          "newtonian": {
+            "reference_rms": 7.360944949668167e-08,
+            "residual_rms": 7.366903435080972e-10,
+            "relative_rms": 0.010008094728942474,
+            "cosine": 0.999998736935311
+          },
+          "qumond": {
+            "reference_rms": 3.5603909415445976e-06,
+            "residual_rms": 3.266182845303926e-08,
+            "relative_rms": 0.009173663507544382,
+            "cosine": 0.9999794005550913
+          },
+          "gap": {
+            "reference_rms": 3.486966941513613e-06,
+            "residual_rms": 3.2144341416068684e-08,
+            "relative_rms": 0.009218424480421246,
+            "cosine": 0.9999785631078643
+          }
+        },
+        "previous_uniform_vs_uniform": null,
+        "spectral_projection": {
+          "native": {
+            "qumond": {
+              "reference_rms": 3.573703955892318e-06,
+              "residual_rms": 4.9183169495389544e-08,
+              "relative_rms": 0.013762519252412165,
+              "cosine": 0.9999576552349856
+            },
+            "gap": {
+              "reference_rms": 3.5000538151226855e-06,
+              "residual_rms": 4.848146857864222e-08,
+              "relative_rms": 0.013851635186055797,
+              "cosine": 0.999955891001841
+            }
+          },
+          "uniform": {
+            "qumond": {
+              "reference_rms": 3.573703955892318e-06,
+              "residual_rms": 1.685834830825374e-08,
+              "relative_rms": 0.0047173320779573015,
+              "cosine": 0.9999957965506387
+            },
+            "gap": {
+              "reference_rms": 3.5000538151226855e-06,
+              "residual_rms": 1.6679284703126322e-08,
+              "relative_rms": 0.004765436643019636,
+              "cosine": 0.9999956191713312
+            }
+          },
+          "previous": null
+        },
+        "newtonian_continuum": {
+          "uniform_vs_average": {
+            "reference_rms": 7.384691818060096e-08,
+            "residual_rms": 2.3774554076562014e-10,
+            "relative_rms": 0.003219437542189461,
+            "cosine": 0.9999999878982337
+          },
+          "native_vs_center": {
+            "reference_rms": 7.432417351949753e-08,
+            "residual_rms": 1.4484280693052825e-09,
+            "relative_rms": 0.01948798083742317,
+            "cosine": 0.9999983271210655
+          },
+          "native_vs_average": {
+            "reference_rms": 7.384691818060096e-08,
+            "residual_rms": 9.724128176472885e-10,
+            "relative_rms": 0.013167953945879551,
+            "cosine": 0.9999986483771414
+          },
+          "center_vs_average": {
+            "reference_rms": 7.384691818060096e-08,
+            "residual_rms": 4.781837186806246e-10,
+            "relative_rms": 0.006475337501710939,
+            "cosine": 0.9999999191953777
+          }
+        }
+      }
+    },
+    "64": {
+      "all": {
+        "volume": 1.0,
+        "count": 4544,
+        "native_vs_uniform": {
+          "newtonian": {
+            "reference_rms": 7.349139650360725e-08,
+            "residual_rms": 9.467670218525698e-10,
+            "relative_rms": 0.012882691946207593,
+            "cosine": 0.99998793432104
+          },
+          "qumond": {
+            "reference_rms": 3.552336177301172e-06,
+            "residual_rms": 4.2459183888709885e-08,
+            "relative_rms": 0.011952467832300586,
+            "cosine": 0.9999589595469371
+          },
+          "gap": {
+            "reference_rms": 3.479033259234658e-06,
+            "residual_rms": 4.177036677996375e-08,
+            "relative_rms": 0.012006314302713131,
+            "cosine": 0.9999576873075029
+          }
+        },
+        "previous_uniform_vs_uniform": {
+          "newtonian": {
+            "reference_rms": 7.349139650360725e-08,
+            "residual_rms": 1.7767091693473224e-10,
+            "relative_rms": 0.0024175743745189476,
+            "cosine": 0.9999999931094838
+          },
+          "qumond": {
+            "reference_rms": 3.552336177301172e-06,
+            "residual_rms": 7.524975261097502e-09,
+            "relative_rms": 0.0021183173228876318,
+            "cosine": 0.9999989982665172
+          },
+          "gap": {
+            "reference_rms": 3.479033259234658e-06,
+            "residual_rms": 7.3993773036554055e-09,
+            "relative_rms": 0.0021268486824650742,
+            "cosine": 0.9999989544820933
+          }
+        },
+        "spectral_projection": {
+          "native": {
+            "qumond": {
+              "reference_rms": 3.555649250548297e-06,
+              "residual_rms": 4.617706953531564e-08,
+              "relative_rms": 0.012986958578154165,
+              "cosine": 0.9999536480120116
+            },
+            "gap": {
+              "reference_rms": 3.4822900093829594e-06,
+              "residual_rms": 4.544568936858609e-08,
+              "relative_rms": 0.013050518264169154,
+              "cosine": 0.9999521472865762
+            }
+          },
+          "uniform": {
+            "qumond": {
+              "reference_rms": 3.555649250548297e-06,
+              "residual_rms": 4.133300632551382e-09,
+              "relative_rms": 0.0011624601700839891,
+              "cosine": 0.9999997582223591
+            },
+            "gap": {
+              "reference_rms": 3.4822900093829594e-06,
+              "residual_rms": 4.088019792010427e-09,
+              "relative_rms": 0.0011739458175497562,
+              "cosine": 0.9999997480196905
+            }
+          },
+          "previous": {
+            "qumond": {
+              "reference_rms": 3.555649250548297e-06,
+              "residual_rms": 5.4445015439896015e-09,
+              "relative_rms": 0.0015312257088209795,
+              "cosine": 0.9999995854993937
+            },
+            "gap": {
+              "reference_rms": 3.4822900093829594e-06,
+              "residual_rms": 5.444501543989601e-09,
+              "relative_rms": 0.0015634830899550302,
+              "cosine": 0.9999995691336855
+            }
+          }
+        },
+        "newtonian_continuum": {
+          "uniform_vs_average": {
+            "reference_rms": 7.355051261096423e-08,
+            "residual_rms": 5.918535853258895e-11,
+            "relative_rms": 0.0008046899529530424,
+            "cosine": 0.9999999992421819
+          }
+        },
+        "interface_residual": {
+          "native": {
+            "newtonian": {
+              "subfaces": 384,
+              "reference_rms": 6.672347591146376e-08,
+              "normal_mean": -2.3498139217503305e-10,
+              "normal_rms": 1.0096102953682159e-09,
+              "tangent_rms": 1.7718474481999134e-09,
+              "jump_rms": 2.0393029025149846e-09,
+              "relative_jump_rms": 0.030563499198107753,
+              "maximum_jump": 3.884320979498408e-09
+            },
+            "qumond": {
+              "subfaces": 384,
+              "reference_rms": 3.2366676593348914e-06,
+              "normal_mean": -5.286298940721776e-09,
+              "normal_rms": 5.591464334934127e-08,
+              "tangent_rms": 9.837653112025577e-08,
+              "jump_rms": 1.1315648110532019e-07,
+              "relative_jump_rms": 0.03496079703424754,
+              "maximum_jump": 3.1446409589969246e-07
+            },
+            "gap": {
+              "subfaces": 384,
+              "reference_rms": 3.1700911422228368e-06,
+              "normal_mean": -5.051317548546735e-09,
+              "normal_rms": 5.501216305763049e-08,
+              "tangent_rms": 9.673455982916004e-08,
+              "jump_rms": 1.112830317237119e-07,
+              "relative_jump_rms": 0.035104048032411246,
+              "maximum_jump": 3.113689239100594e-07
+            }
+          },
+          "uniform": {
+            "newtonian": {
+              "subfaces": 384,
+              "reference_rms": 6.672347591146376e-08,
+              "normal_mean": -1.8213253809014813e-12,
+              "normal_rms": 9.529238841969332e-12,
+              "tangent_rms": 5.669606647519786e-12,
+              "jump_rms": 1.1088319640274514e-11,
+              "relative_jump_rms": 0.00016618318348683974,
+              "maximum_jump": 1.8287567263888254e-11
+            },
+            "qumond": {
+              "subfaces": 384,
+              "reference_rms": 3.2366676593348914e-06,
+              "normal_mean": -9.022576874981602e-11,
+              "normal_rms": 8.320059078183897e-10,
+              "tangent_rms": 1.7404797625665894e-09,
+              "jump_rms": 1.9291199119154193e-09,
+              "relative_jump_rms": 0.0005960203873115096,
+              "maximum_jump": 1.1285802884158723e-08
+            },
+            "gap": {
+              "subfaces": 384,
+              "reference_rms": 3.1700911422228368e-06,
+              "normal_mean": -8.840444336889352e-11,
+              "normal_rms": 8.348500886470815e-10,
+              "tangent_rms": 1.7391595751003195e-09,
+              "jump_rms": 1.9291580283059144e-09,
+              "relative_jump_rms": 0.0006085497046476739,
+              "maximum_jump": 1.1280448806640424e-08
+            }
+          },
+          "previous_spectral": {
+            "newtonian": {
+              "subfaces": 384,
+              "reference_rms": 6.672347591146376e-08,
+              "normal_mean": 0.0,
+              "normal_rms": 0.0,
+              "tangent_rms": 0.0,
+              "jump_rms": 0.0,
+              "relative_jump_rms": 0.0,
+              "maximum_jump": 0.0
+            },
+            "qumond": {
+              "subfaces": 384,
+              "reference_rms": 3.2366676593348914e-06,
+              "normal_mean": 2.0299916036678463e-10,
+              "normal_rms": 1.0681420677288266e-09,
+              "tangent_rms": 2.5222064214373135e-09,
+              "jump_rms": 2.7390605523046824e-09,
+              "relative_jump_rms": 0.0008462594373583405,
+              "maximum_jump": 1.2229804676423776e-08
+            },
+            "gap": {
+              "subfaces": 384,
+              "reference_rms": 3.1700911422228368e-06,
+              "normal_mean": 2.0299916036678685e-10,
+              "normal_rms": 1.0681420677288266e-09,
+              "tangent_rms": 2.5222064214373135e-09,
+              "jump_rms": 2.7390605523046824e-09,
+              "relative_jump_rms": 0.0008640321143524221,
+              "maximum_jump": 1.2229804676423776e-08
+            }
+          }
+        }
+      },
+      "fine_face": {
+        "volume": 0.009033203125,
+        "count": 296,
+        "native_vs_uniform": {
+          "newtonian": {
+            "reference_rms": 6.413473610064613e-08,
+            "residual_rms": 1.5808415326627216e-09,
+            "relative_rms": 0.024648757113179973,
+            "cosine": 0.9997013212375032
+          },
+          "qumond": {
+            "reference_rms": 3.1346803149685803e-06,
+            "residual_rms": 8.201505139887365e-08,
+            "relative_rms": 0.026163768919988166,
+            "cosine": 0.9996741182237338
+          },
+          "gap": {
+            "reference_rms": 3.070686456435273e-06,
+            "residual_rms": 8.050128385372891e-08,
+            "relative_rms": 0.026216054617045462,
+            "cosine": 0.9996730574063893
+          }
+        },
+        "previous_uniform_vs_uniform": {
+          "newtonian": {
+            "reference_rms": 6.413473610064613e-08,
+            "residual_rms": 1.5660482777761172e-10,
+            "relative_rms": 0.0024418098100825267,
+            "cosine": 0.9999999898922847
+          },
+          "qumond": {
+            "reference_rms": 3.1346803149685803e-06,
+            "residual_rms": 8.234379455182184e-09,
+            "relative_rms": 0.0026268641863930295,
+            "cosine": 0.9999979697812031
+          },
+          "gap": {
+            "reference_rms": 3.070686456435273e-06,
+            "residual_rms": 8.139349271317323e-09,
+            "relative_rms": 0.0026506611426443736,
+            "cosine": 0.9999978834200672
+          }
+        },
+        "spectral_projection": {
+          "native": {
+            "qumond": {
+              "reference_rms": 3.137900930439546e-06,
+              "residual_rms": 8.104502941582529e-08,
+              "relative_rms": 0.025827784628137635,
+              "cosine": 0.9996774526419636
+            },
+            "gap": {
+              "reference_rms": 3.073858086274248e-06,
+              "residual_rms": 7.953871220759307e-08,
+              "relative_rms": 0.025875856976858715,
+              "cosine": 0.9996764364529352
+            }
+          },
+          "uniform": {
+            "qumond": {
+              "reference_rms": 3.137900930439546e-06,
+              "residual_rms": 4.393841866461129e-09,
+              "relative_rms": 0.0014002487535021237,
+              "cosine": 0.9999995458928886
+            },
+            "gap": {
+              "reference_rms": 3.073858086274248e-06,
+              "residual_rms": 4.357440110796541e-09,
+              "relative_rms": 0.0014175801186964013,
+              "cosine": 0.9999995270586816
+            }
+          },
+          "previous": {
+            "qumond": {
+              "reference_rms": 3.137900930439546e-06,
+              "residual_rms": 5.549172897626373e-09,
+              "relative_rms": 0.0017684347022546263,
+              "cosine": 0.9999994216284291
+            },
+            "gap": {
+              "reference_rms": 3.073858086274248e-06,
+              "residual_rms": 5.549172897626373e-09,
+              "relative_rms": 0.0018052794702543987,
+              "cosine": 0.999999399023587
+            }
+          }
+        },
+        "newtonian_continuum": {
+          "uniform_vs_average": {
+            "reference_rms": 6.418681553472021e-08,
+            "residual_rms": 5.216727000846115e-11,
+            "relative_rms": 0.0008127412082040837,
+            "cosine": 0.9999999988878445
+          }
+        }
+      },
+      "coarse_face": {
+        "volume": 0.0234375,
+        "count": 96,
+        "native_vs_uniform": {
+          "newtonian": {
+            "reference_rms": 6.832289202930676e-08,
+            "residual_rms": 1.7314056387216217e-09,
+            "relative_rms": 0.025341515666212486,
+            "cosine": 0.99968242576802
+          },
+          "qumond": {
+            "reference_rms": 3.298122415768453e-06,
+            "residual_rms": 9.169593189456207e-08,
+            "relative_rms": 0.027802464655696288,
+            "cosine": 0.9996135006578595
+          },
+          "gap": {
+            "reference_rms": 3.229939301888173e-06,
+            "residual_rms": 9.015610417421317e-08,
+            "relative_rms": 0.027912631089231088,
+            "cosine": 0.9996104165669546
+          }
+        },
+        "previous_uniform_vs_uniform": {
+          "newtonian": {
+            "reference_rms": 6.832289202930676e-08,
+            "residual_rms": 1.6687169009548688e-10,
+            "relative_rms": 0.002442397930460966,
+            "cosine": 0.9999999918687559
+          },
+          "qumond": {
+            "reference_rms": 3.298122415768453e-06,
+            "residual_rms": 8.51101906432648e-09,
+            "relative_rms": 0.002580564937079037,
+            "cosine": 0.9999979818027525
+          },
+          "gap": {
+            "reference_rms": 3.229939301888173e-06,
+            "residual_rms": 8.412984707472295e-09,
+            "relative_rms": 0.0026046881755809447,
+            "cosine": 0.9999978941841042
+          }
+        },
+        "spectral_projection": {
+          "native": {
+            "qumond": {
+              "reference_rms": 3.3013226148198713e-06,
+              "residual_rms": 9.328874566322424e-08,
+              "relative_rms": 0.02825799128035668,
+              "cosine": 0.9996015269759033
+            },
+            "gap": {
+              "reference_rms": 3.233087240958352e-06,
+              "residual_rms": 9.176490896292701e-08,
+              "relative_rms": 0.028383059943574568,
+              "cosine": 0.9995979349009438
+            }
+          },
+          "uniform": {
+            "qumond": {
+              "reference_rms": 3.3013226148198713e-06,
+              "residual_rms": 4.530258219408732e-09,
+              "relative_rms": 0.0013722555314867083,
+              "cosine": 0.9999995278375874
+            },
+            "gap": {
+              "reference_rms": 3.233087240958352e-06,
+              "residual_rms": 4.493135094173559e-09,
+              "relative_rms": 0.0013897351847646721,
+              "cosine": 0.9999995078491839
+            }
+          },
+          "previous": {
+            "qumond": {
+              "reference_rms": 3.3013226148198713e-06,
+              "residual_rms": 5.905303241678953e-09,
+              "relative_rms": 0.0017887689058832445,
+              "cosine": 0.99999925936914
+            },
+            "gap": {
+              "reference_rms": 3.233087240958352e-06,
+              "residual_rms": 5.905303241678952e-09,
+              "relative_rms": 0.001826521464335278,
+              "cosine": 0.9999992294770086
+            }
+          }
+        },
+        "newtonian_continuum": {
+          "uniform_vs_average": {
+            "reference_rms": 6.837840461968687e-08,
+            "residual_rms": 5.558782041845591e-11,
+            "relative_rms": 0.0008129440973013223,
+            "cosine": 0.9999999991054767
+          }
+        }
+      },
+      "fine_interior": {
+        "volume": 0.006591796875,
+        "count": 216,
+        "native_vs_uniform": {
+          "newtonian": {
+            "reference_rms": 5.841830536437497e-08,
+            "residual_rms": 5.227723393882205e-10,
+            "relative_rms": 0.008948776177732482,
+            "cosine": 0.9999609059826459
+          },
+          "qumond": {
+            "reference_rms": 2.907434357903267e-06,
+            "residual_rms": 2.8024039915690582e-08,
+            "relative_rms": 0.009638752407088039,
+            "cosine": 0.9999635296879424
+          },
+          "gap": {
+            "reference_rms": 2.8490909937398865e-06,
+            "residual_rms": 2.7547490130318572e-08,
+            "relative_rms": 0.009668869892483884,
+            "cosine": 0.9999635245186901
+          }
+        },
+        "previous_uniform_vs_uniform": {
+          "newtonian": {
+            "reference_rms": 5.841830536437497e-08,
+            "residual_rms": 1.408104818909701e-10,
+            "relative_rms": 0.002410382858809185,
+            "cosine": 0.9999999911106747
+          },
+          "qumond": {
+            "reference_rms": 2.907434357903267e-06,
+            "residual_rms": 7.156944559191701e-09,
+            "relative_rms": 0.0024616014252349353,
+            "cosine": 0.9999984549786328
+          },
+          "gap": {
+            "reference_rms": 2.8490909937398865e-06,
+            "residual_rms": 7.059662274474077e-09,
+            "relative_rms": 0.0024778647961703547,
+            "cosine": 0.999998392115771
+          }
+        },
+        "spectral_projection": {
+          "native": {
+            "qumond": {
+              "reference_rms": 2.9104771169141437e-06,
+              "residual_rms": 2.6514897165892114e-08,
+              "relative_rms": 0.009110154830560819,
+              "cosine": 0.999964341441052
+            },
+            "gap": {
+              "reference_rms": 2.8520884118325827e-06,
+              "residual_rms": 2.6047432439107528e-08,
+              "relative_rms": 0.009132757712223582,
+              "cosine": 0.9999643346989548
+            }
+          },
+          "uniform": {
+            "qumond": {
+              "reference_rms": 2.9104771169141437e-06,
+              "residual_rms": 3.829222483154036e-09,
+              "relative_rms": 0.0013156683008777612,
+              "cosine": 0.9999996806577105
+            },
+            "gap": {
+              "reference_rms": 2.8520884118325827e-06,
+              "residual_rms": 3.792476250328608e-09,
+              "relative_rms": 0.0013297190348639254,
+              "cosine": 0.9999996678283113
+            }
+          },
+          "previous": {
+            "qumond": {
+              "reference_rms": 2.9104771169141437e-06,
+              "residual_rms": 4.900819957865004e-09,
+              "relative_rms": 0.0016838544887998077,
+              "cosine": 0.9999995964037927
+            },
+            "gap": {
+              "reference_rms": 2.8520884118325827e-06,
+              "residual_rms": 4.900819957865004e-09,
+              "relative_rms": 0.0017183268013476578,
+              "cosine": 0.9999995807614018
+            }
+          }
+        },
+        "newtonian_continuum": {
+          "uniform_vs_average": {
+            "reference_rms": 5.846514102802032e-08,
+            "residual_rms": 4.6906950470339665e-11,
+            "relative_rms": 0.0008023062913310819,
+            "cosine": 0.9999999990217041
+          }
+        }
+      },
+      "coarse_interior": {
+        "volume": 0.9609375,
+        "count": 3936,
+        "native_vs_uniform": {
+          "newtonian": {
+            "reference_rms": 7.378757949280559e-08,
+            "residual_rms": 9.134124966456634e-10,
+            "relative_rms": 0.012378946469367826,
+            "cosine": 0.9999986726947309
+          },
+          "qumond": {
+            "reference_rms": 3.5660059965924788e-06,
+            "residual_rms": 4.0029621797744984e-08,
+            "relative_rms": 0.011225337768920065,
+            "cosine": 0.9999698728416375
+          },
+          "gap": {
+            "reference_rms": 3.4924088910148235e-06,
+            "residual_rms": 3.938676721973846e-08,
+            "relative_rms": 0.011277822399625567,
+            "cosine": 0.9999686216493758
+          }
+        },
+        "previous_uniform_vs_uniform": {
+          "newtonian": {
+            "reference_rms": 7.378757949280559e-08,
+            "residual_rms": 1.783379699269895e-10,
+            "relative_rms": 0.0024169104224970243,
+            "cosine": 0.9999999931753193
+          },
+          "qumond": {
+            "reference_rms": 3.5660059965924788e-06,
+            "residual_rms": 7.494768923125076e-09,
+            "relative_rms": 0.002101726393698371,
+            "cosine": 0.9999990295372829
+          },
+          "gap": {
+            "reference_rms": 3.4924088910148235e-06,
+            "residual_rms": 7.367867807067622e-09,
+            "relative_rms": 0.0021096807495890515,
+            "cosine": 0.9999989870736097
+          }
+        },
+        "spectral_projection": {
+          "native": {
+            "qumond": {
+              "reference_rms": 3.56932470969448e-06,
+              "residual_rms": 4.404737203522027e-08,
+              "relative_rms": 0.012340533747345882,
+              "cosine": 0.9999645881363165
+            },
+            "gap": {
+              "reference_rms": 3.495671051851979e-06,
+              "residual_rms": 4.335615465162586e-08,
+              "relative_rms": 0.01240281308181332,
+              "cosine": 0.9999631108158128
+            }
+          },
+          "uniform": {
+            "qumond": {
+              "reference_rms": 3.56932470969448e-06,
+              "residual_rms": 4.122622817468758e-09,
+              "relative_rms": 0.0011550147864865,
+              "cosine": 0.9999997650042196
+            },
+            "gap": {
+              "reference_rms": 3.495671051851979e-06,
+              "residual_rms": 4.076972370999095e-09,
+              "relative_rms": 0.001166291767882206,
+              "cosine": 0.9999997550844844
+            }
+          },
+          "previous": {
+            "qumond": {
+              "reference_rms": 3.56932470969448e-06,
+              "residual_rms": 5.4353290344783034e-09,
+              "relative_rms": 0.001522789176259491,
+              "cosine": 0.9999995937111857
+            },
+            "gap": {
+              "reference_rms": 3.495671051851979e-06,
+              "residual_rms": 5.4353290344783034e-09,
+              "relative_rms": 0.0015548742870410272,
+              "cosine": 0.9999995776805579
+            }
+          }
+        },
+        "newtonian_continuum": {
+          "uniform_vs_average": {
+            "reference_rms": 7.384691818060096e-08,
+            "residual_rms": 5.94075710390928e-11,
+            "relative_rms": 0.0008044691979400536,
+            "cosine": 0.9999999992494358
+          }
+        }
+      }
+    },
+    "128": {
+      "all": {
+        "volume": 1.0,
+        "count": 4544,
+        "native_vs_uniform": {
+          "newtonian": {
+            "reference_rms": 7.353573535631641e-08,
+            "residual_rms": 9.880513296205618e-10,
+            "relative_rms": 0.013436342546014838,
+            "cosine": 0.9999879210635202
+          },
+          "qumond": {
+            "reference_rms": 3.5537310827724664e-06,
+            "residual_rms": 4.41085999803812e-08,
+            "relative_rms": 0.01241191270611551,
+            "cosine": 0.9999564539296651
+          },
+          "gap": {
+            "reference_rms": 3.480385073014245e-06,
+            "residual_rms": 4.3391247733523006e-08,
+            "relative_rms": 0.01246736979478633,
+            "cosine": 0.9999550719114254
+          }
+        },
+        "previous_uniform_vs_uniform": {
+          "newtonian": {
+            "reference_rms": 7.353573535631641e-08,
+            "residual_rms": 4.439081173802678e-11,
+            "relative_rms": 0.0006036631240978512,
+            "cosine": 0.9999999995734545
+          },
+          "qumond": {
+            "reference_rms": 3.5537310827724664e-06,
+            "residual_rms": 1.8276600527381565e-09,
+            "relative_rms": 0.0005142932906764278,
+            "cosine": 0.999999944764942
+          },
+          "gap": {
+            "reference_rms": 3.480385073014245e-06,
+            "residual_rms": 1.795461805757414e-09,
+            "relative_rms": 0.0005158802167262557,
+            "cosine": 0.999999942342282
+          }
+        },
+        "spectral_projection": {
+          "native": {
+            "qumond": {
+              "reference_rms": 3.554559155182738e-06,
+              "residual_rms": 4.503845427089651e-08,
+              "relative_rms": 0.01267061604678263,
+              "cosine": 0.9999551155217556
+            },
+            "gap": {
+              "reference_rms": 3.48119906700821e-06,
+              "residual_rms": 4.431035548504906e-08,
+              "relative_rms": 0.012728475054754619,
+              "cosine": 0.999953675882127
+            }
+          },
+          "uniform": {
+            "qumond": {
+              "reference_rms": 3.554559155182738e-06,
+              "residual_rms": 1.032403750570644e-09,
+              "relative_rms": 0.00029044494844468797,
+              "cosine": 0.9999999849526928
+            },
+            "gap": {
+              "reference_rms": 3.48119906700821e-06,
+              "residual_rms": 1.0210779553129297e-09,
+              "relative_rms": 0.00029331214206904235,
+              "cosine": 0.9999999843175684
+            }
+          },
+          "previous": {
+            "qumond": {
+              "reference_rms": 3.554559155182738e-06,
+              "residual_rms": 1.318246061607269e-09,
+              "relative_rms": 0.0003708606339228299,
+              "cosine": 0.9999999782627202
+            },
+            "gap": {
+              "reference_rms": 3.48119906700821e-06,
+              "residual_rms": 1.3182460616072687e-09,
+              "relative_rms": 0.0003786758631818741,
+              "cosine": 0.9999999774132649
+            }
+          }
+        },
+        "newtonian_continuum": {
+          "uniform_vs_average": {
+            "reference_rms": 7.355051261096423e-08,
+            "residual_rms": 1.4794546797653213e-11,
+            "relative_rms": 0.00020114811267063528,
+            "cosine": 0.9999999999527275
+          }
+        },
+        "interface_residual": {
+          "native": {
+            "newtonian": {
+              "subfaces": 384,
+              "reference_rms": 6.672347591146376e-08,
+              "normal_mean": -2.3498139217503305e-10,
+              "normal_rms": 1.0096102953682159e-09,
+              "tangent_rms": 1.7718474481999134e-09,
+              "jump_rms": 2.0393029025149846e-09,
+              "relative_jump_rms": 0.030563499198107753,
+              "maximum_jump": 3.884320979498408e-09
+            },
+            "qumond": {
+              "subfaces": 384,
+              "reference_rms": 3.2355768082441028e-06,
+              "normal_mean": -5.229708013274785e-09,
+              "normal_rms": 5.586173519790007e-08,
+              "tangent_rms": 9.828968171859943e-08,
+              "jump_rms": 1.1305483179264779e-07,
+              "relative_jump_rms": 0.034941167678229496,
+              "maximum_jump": 3.131318320874668e-07
+            },
+            "gap": {
+              "subfaces": 384,
+              "reference_rms": 3.1689993048932704e-06,
+              "normal_mean": -4.994726621099742e-09,
+              "normal_rms": 5.495922910358703e-08,
+              "tangent_rms": 9.66454304199778e-08,
+              "jump_rms": 1.1117938695964885e-07,
+              "relative_jump_rms": 0.03508343684013313,
+              "maximum_jump": 3.1002288412083115e-07
+            }
+          },
+          "uniform": {
+            "newtonian": {
+              "subfaces": 384,
+              "reference_rms": 6.672347591146376e-08,
+              "normal_mean": -4.553120593132176e-13,
+              "normal_rms": 2.3819811715513364e-12,
+              "tangent_rms": 1.4172251886890675e-12,
+              "jump_rms": 2.7717073325082217e-12,
+              "relative_jump_rms": 4.1540211966565345e-05,
+              "maximum_jump": 4.571329851858629e-12
+            },
+            "qumond": {
+              "subfaces": 384,
+              "reference_rms": 3.2355768082441028e-06,
+              "normal_mean": -2.1477906118250463e-11,
+              "normal_rms": 2.091152295705478e-10,
+              "tangent_rms": 4.3199917082375374e-10,
+              "jump_rms": 4.799504795609165e-10,
+              "relative_jump_rms": 0.00014833536893268132,
+              "maximum_jump": 2.769336541114079e-09
+            },
+            "gap": {
+              "subfaces": 384,
+              "reference_rms": 3.1689993048932704e-06,
+              "normal_mean": -2.1022594058947715e-11,
+              "normal_rms": 2.0983129408618358e-10,
+              "tangent_rms": 4.316682058325065e-10,
+              "jump_rms": 4.799652194738047e-10,
+              "relative_jump_rms": 0.00015145639783911837,
+              "maximum_jump": 2.7680337013034364e-09
+            }
+          },
+          "previous_spectral": {
+            "newtonian": {
+              "subfaces": 384,
+              "reference_rms": 6.672347591146376e-08,
+              "normal_mean": 0.0,
+              "normal_rms": 0.0,
+              "tangent_rms": 0.0,
+              "jump_rms": 0.0,
+              "relative_jump_rms": 0.0,
+              "maximum_jump": 0.0
+            },
+            "qumond": {
+              "subfaces": 384,
+              "reference_rms": 3.2355768082441028e-06,
+              "normal_mean": 5.65909274469927e-11,
+              "normal_rms": 2.617983037738873e-10,
+              "tangent_rms": 6.469658327485819e-10,
+              "jump_rms": 6.979277474086775e-10,
+              "relative_jump_rms": 0.00021570427431374503,
+              "maximum_jump": 3.878031342900398e-09
+            },
+            "gap": {
+              "subfaces": 384,
+              "reference_rms": 3.1689993048932704e-06,
+              "normal_mean": 5.65909274469927e-11,
+              "normal_rms": 2.6179830377388736e-10,
+              "tangent_rms": 6.469658327485819e-10,
+              "jump_rms": 6.979277474086774e-10,
+              "relative_jump_rms": 0.0002202360052054928,
+              "maximum_jump": 3.878031342900398e-09
+            }
+          }
+        }
+      },
+      "fine_face": {
+        "volume": 0.009033203125,
+        "count": 296,
+        "native_vs_uniform": {
+          "newtonian": {
+            "reference_rms": 6.417379726051584e-08,
+            "residual_rms": 1.577132207844226e-09,
+            "relative_rms": 0.02457595272789922,
+            "cosine": 0.9997013409272527
+          },
+          "qumond": {
+            "reference_rms": 3.135996323751079e-06,
+            "residual_rms": 8.150222438911843e-08,
+            "relative_rms": 0.02598926018243244,
+            "cosine": 0.9996763272817777
+          },
+          "gap": {
+            "reference_rms": 3.071964795305683e-06,
+            "residual_rms": 7.999488391422772e-08,
+            "relative_rms": 0.026040299692388774,
+            "cosine": 0.9996753039631083
+          }
+        },
+        "previous_uniform_vs_uniform": {
+          "newtonian": {
+            "reference_rms": 6.417379726051584e-08,
+            "residual_rms": 3.912706097712407e-11,
+            "relative_rms": 0.000609704624744058,
+            "cosine": 0.9999999993740311
+          },
+          "qumond": {
+            "reference_rms": 3.135996323751079e-06,
+            "residual_rms": 2.0093577020717444e-09,
+            "relative_rms": 0.0006407398142827791,
+            "cosine": 0.9999998827284781
+          },
+          "gap": {
+            "reference_rms": 3.071964795305683e-06,
+            "residual_rms": 1.985151285478405e-09,
+            "relative_rms": 0.000646215506281825,
+            "cosine": 0.9999998777342622
+          }
+        },
+        "spectral_projection": {
+          "native": {
+            "qumond": {
+              "reference_rms": 3.136801490678172e-06,
+              "residual_rms": 8.126565329395621e-08,
+              "relative_rms": 0.02590717121738765,
+              "cosine": 0.9996771169747339
+            },
+            "gap": {
+              "reference_rms": 3.0727577171392817e-06,
+              "residual_rms": 7.976007621228573e-08,
+              "relative_rms": 0.025957164070371897,
+              "cosine": 0.9996761031177961
+            }
+          },
+          "uniform": {
+            "qumond": {
+              "reference_rms": 3.136801490678172e-06,
+              "residual_rms": 1.0962801608041231e-09,
+              "relative_rms": 0.0003494898112175753,
+              "cosine": 0.9999999718645657
+            },
+            "gap": {
+              "reference_rms": 3.0727577171392817e-06,
+              "residual_rms": 1.0871626259064715e-09,
+              "relative_rms": 0.0003538068165421819,
+              "cosine": 0.9999999706974312
+            }
+          },
+          "previous": {
+            "qumond": {
+              "reference_rms": 3.136801490678172e-06,
+              "residual_rms": 1.3705911300577591e-09,
+              "relative_rms": 0.000436939071258041,
+              "cosine": 0.9999999659781499
+            },
+            "gap": {
+              "reference_rms": 3.0727577171392817e-06,
+              "residual_rms": 1.3705911300577593e-09,
+              "relative_rms": 0.00044604594837167026,
+              "cosine": 0.9999999646536697
+            }
+          }
+        },
+        "newtonian_continuum": {
+          "uniform_vs_average": {
+            "reference_rms": 6.418681553472021e-08,
+            "residual_rms": 1.3040209034594107e-11,
+            "relative_rms": 0.0002031602428935011,
+            "cosine": 0.9999999999306177
+          }
+        }
+      },
+      "coarse_face": {
+        "volume": 0.0234375,
+        "count": 96,
+        "native_vs_uniform": {
+          "newtonian": {
+            "reference_rms": 6.836452814032018e-08,
+            "residual_rms": 1.7370874379049912e-09,
+            "relative_rms": 0.025409192239864056,
+            "cosine": 0.9996825161852321
+          },
+          "qumond": {
+            "reference_rms": 3.299443015488488e-06,
+            "residual_rms": 9.23667658506019e-08,
+            "relative_rms": 0.027994654072522857,
+            "cosine": 0.9996083558904626
+          },
+          "gap": {
+            "reference_rms": 3.231219711084568e-06,
+            "residual_rms": 9.083433055221924e-08,
+            "relative_rms": 0.028111468322818085,
+            "cosine": 0.9996050443590033
+          }
+        },
+        "previous_uniform_vs_uniform": {
+          "newtonian": {
+            "reference_rms": 6.836452814032018e-08,
+            "residual_rms": 4.1692554878098724e-11,
+            "relative_rms": 0.0006098565442084753,
+            "cosine": 0.999999999496518
+          },
+          "qumond": {
+            "reference_rms": 3.299443015488488e-06,
+            "residual_rms": 1.9676604880356794e-09,
+            "relative_rms": 0.0005963614097285338,
+            "cosine": 0.9999999022371516
+          },
+          "gap": {
+            "reference_rms": 3.231219711084568e-06,
+            "residual_rms": 1.941404864932995e-09,
+            "relative_rms": 0.0006008272536445246,
+            "cosine": 0.9999998979746154
+          }
+        },
+        "spectral_projection": {
+          "native": {
+            "qumond": {
+              "reference_rms": 3.300243618870342e-06,
+              "residual_rms": 9.277032848012318e-08,
+              "relative_rms": 0.028110145550975425,
+              "cosine": 0.9996053235011368
+            },
+            "gap": {
+              "reference_rms": 3.232007253434793e-06,
+              "residual_rms": 9.124176085409161e-08,
+              "relative_rms": 0.028230679481651862,
+              "cosine": 0.99960188342364
+            }
+          },
+          "uniform": {
+            "qumond": {
+              "reference_rms": 3.300243618870342e-06,
+              "residual_rms": 1.1345469156392203e-09,
+              "relative_rms": 0.00034377671671025626,
+              "cosine": 0.9999999703263402
+            },
+            "gap": {
+              "reference_rms": 3.232007253434793e-06,
+              "residual_rms": 1.1252778297253249e-09,
+              "relative_rms": 0.00034816686396029704,
+              "cosine": 0.9999999690698504
+            }
+          },
+          "previous": {
+            "qumond": {
+              "reference_rms": 3.300243618870342e-06,
+              "residual_rms": 1.4608615250023396e-09,
+              "relative_rms": 0.0004426526322630648,
+              "cosine": 0.9999999554901743
+            },
+            "gap": {
+              "reference_rms": 3.232007253434793e-06,
+              "residual_rms": 1.4608615250023396e-09,
+              "relative_rms": 0.0004519982198213879,
+              "cosine": 0.999999953693661
+            }
+          }
+        },
+        "newtonian_continuum": {
+          "uniform_vs_average": {
+            "reference_rms": 6.837840461968687e-08,
+            "residual_rms": 1.3895265543452876e-11,
+            "relative_rms": 0.00020321131533759535,
+            "cosine": 0.9999999999441965
+          }
+        }
+      },
+      "fine_interior": {
+        "volume": 0.006591796875,
+        "count": 216,
+        "native_vs_uniform": {
+          "newtonian": {
+            "reference_rms": 5.845343349265743e-08,
+            "residual_rms": 5.177614738346825e-10,
+            "relative_rms": 0.00885767426989076,
+            "cosine": 0.9999610698407579
+          },
+          "qumond": {
+            "reference_rms": 2.9086860142435564e-06,
+            "residual_rms": 2.734914855353462e-08,
+            "relative_rms": 0.009402578490634075,
+            "cosine": 0.9999639386612688
+          },
+          "gap": {
+            "reference_rms": 2.850308163624241e-06,
+            "residual_rms": 2.6884773991531215e-08,
+            "relative_rms": 0.009432234147393567,
+            "cosine": 0.9999639309393278
+          }
+        },
+        "previous_uniform_vs_uniform": {
+          "newtonian": {
+            "reference_rms": 5.845343349265743e-08,
+            "residual_rms": 3.51816125340635e-11,
+            "relative_rms": 0.0006018741831219001,
+            "cosine": 0.9999999994493793
+          },
+          "qumond": {
+            "reference_rms": 2.9086860142435564e-06,
+            "residual_rms": 1.7703956903083087e-09,
+            "relative_rms": 0.0006086582331811859,
+            "cosine": 0.9999999073139499
+          },
+          "gap": {
+            "reference_rms": 2.850308163624241e-06,
+            "residual_rms": 1.7458887349151818e-09,
+            "relative_rms": 0.000612526307574841,
+            "cosine": 0.9999999035422994
+          }
+        },
+        "spectral_projection": {
+          "native": {
+            "qumond": {
+              "reference_rms": 2.9094471158809676e-06,
+              "residual_rms": 2.6981331757406196e-08,
+              "relative_rms": 0.009273697263693472,
+              "cosine": 0.9999641160440276
+            },
+            "gap": {
+              "reference_rms": 2.8510579318635404e-06,
+              "residual_rms": 2.6518975705724657e-08,
+              "relative_rms": 0.009301451019057697,
+              "cosine": 0.9999641069068802
+            }
+          },
+          "uniform": {
+            "qumond": {
+              "reference_rms": 2.9094471158809676e-06,
+              "residual_rms": 9.556591159807825e-10,
+              "relative_rms": 0.0003284676015468366,
+              "cosine": 0.9999999802657601
+            },
+            "gap": {
+              "reference_rms": 2.8510579318635404e-06,
+              "residual_rms": 9.464540585009954e-10,
+              "relative_rms": 0.00033196591620373125,
+              "cosine": 0.9999999794728828
+            }
+          },
+          "previous": {
+            "qumond": {
+              "reference_rms": 2.9094471158809676e-06,
+              "residual_rms": 1.1881934831909752e-09,
+              "relative_rms": 0.00040839150390647175,
+              "cosine": 0.9999999792804303
+            },
+            "gap": {
+              "reference_rms": 2.8510579318635404e-06,
+              "residual_rms": 1.1881934831909752e-09,
+              "relative_rms": 0.00041675529280260355,
+              "cosine": 0.999999978483914
+            }
+          }
+        },
+        "newtonian_continuum": {
+          "uniform_vs_average": {
+            "reference_rms": 5.846514102802032e-08,
+            "residual_rms": 1.1725337939288736e-11,
+            "relative_rms": 0.00020055263244245295,
+            "cosine": 0.999999999938966
+          }
+        }
+      },
+      "coarse_interior": {
+        "volume": 0.9609375,
+        "count": 3936,
+        "native_vs_uniform": {
+          "newtonian": {
+            "reference_rms": 7.383208528737631e-08,
+            "residual_rms": 9.576598043203233e-10,
+            "relative_rms": 0.012970780936131333,
+            "cosine": 0.9999986545913316
+          },
+          "qumond": {
+            "reference_rms": 3.567404375791467e-06,
+            "residual_rms": 4.182097890516598e-08,
+            "relative_rms": 0.011723083368110614,
+            "cosine": 0.9999673685619487
+          },
+          "gap": {
+            "reference_rms": 3.4937640090050967e-06,
+            "residual_rms": 4.1145875064286273e-08,
+            "relative_rms": 0.011776947429257879,
+            "cosine": 0.9999660083358445
+          }
+        },
+        "previous_uniform_vs_uniform": {
+          "newtonian": {
+            "reference_rms": 7.383208528737631e-08,
+            "residual_rms": 4.4557477600976975e-11,
+            "relative_rms": 0.0006034974825314238,
+            "cosine": 0.9999999995775369
+          },
+          "qumond": {
+            "reference_rms": 3.567404375791467e-06,
+            "residual_rms": 1.822701630939664e-09,
+            "relative_rms": 0.0005109321621368697,
+            "cosine": 0.9999999462803457
+          },
+          "gap": {
+            "reference_rms": 3.4937640090050967e-06,
+            "residual_rms": 1.7902078739805846e-09,
+            "relative_rms": 0.0005124009147058487,
+            "cosine": 0.9999999439215523
+          }
+        },
+        "spectral_projection": {
+          "native": {
+            "qumond": {
+              "reference_rms": 3.5682338360950302e-06,
+              "residual_rms": 4.282446108194811e-08,
+              "relative_rms": 0.012001584831338839,
+              "cosine": 0.9999660377206024
+            },
+            "gap": {
+              "reference_rms": 3.4945793335753703e-06,
+              "residual_rms": 4.213720749963315e-08,
+              "relative_rms": 0.012057876922348124,
+              "cosine": 0.9999646204948947
+            }
+          },
+          "uniform": {
+            "qumond": {
+              "reference_rms": 3.5682338360950302e-06,
+              "residual_rms": 1.0296734449583535e-09,
+              "relative_rms": 0.00028856669496895915,
+              "cosine": 0.9999999853793202
+            },
+            "gap": {
+              "reference_rms": 3.4945793335753703e-06,
+              "residual_rms": 1.0182547857457838e-09,
+              "relative_rms": 0.0002913812188959488,
+              "cosine": 0.9999999847620001
+            }
+          },
+          "previous": {
+            "qumond": {
+              "reference_rms": 3.5682338360950302e-06,
+              "residual_rms": 1.314921573286696e-09,
+              "relative_rms": 0.00036850768018211144,
+              "cosine": 0.9999999788392868
+            },
+            "gap": {
+              "reference_rms": 3.4945793335753703e-06,
+              "residual_rms": 1.314921573286696e-09,
+              "relative_rms": 0.00037627463788077035,
+              "cosine": 0.9999999780134924
+            }
+          }
+        },
+        "newtonian_continuum": {
+          "uniform_vs_average": {
+            "reference_rms": 7.384691818060096e-08,
+            "residual_rms": 1.485009344120613e-11,
+            "relative_rms": 0.00020109293396494292,
+            "cosine": 0.99999999995318
+          }
+        }
+      }
+    }
+  },
+  "cutoff_h_Mpc": 1.7592918860102842,
+  "scope": "Adiabatic gas only, no external field. GR seed, fixed AMR, no CDM or galaxy formation."
+}

@@ -1,0 +1,5 @@
+purpose=matched gas evolution, z49, adiabatic, zero external field, AMR 4/5, 2 and 4 steps
+noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1000000000
+expected full dumps and backups=0 bytes=0 reserve=2 GiB for optional build, diagnostics and restricted ICs
+free_bytes=186207250153472
+mode=reuse
