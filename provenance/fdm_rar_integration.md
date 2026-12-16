@@ -1294,6 +1294,31 @@ and its feedback at fixed instantaneous mass budget. It does
 not establish the physical accuracy of a uniform transfer.
 Astra 6.3 reviewed the controlled design.
 
+[Grammar 1766179](results/fdm_amr_uniform_reference_1766179/)
+added a uniform 128-cubed Schrödinger–Poisson and gas control
+on the same 13 accepted parent intervals. The native and
+patch-uniform base-64 transfer histories start with the
+same acceleration field on the common mesh. Relative to
+the uniform final reference, their final discrepancies on
+the fine side of the interface are 7.52 and 6.54 per cent.
+On the coarse side the discrepancy grows from 1.16 to
+1.20 per cent. The native base-128 AMR history reduces the
+coarse-exterior difference but ends 8.63 per cent from the
+uniform reference in the fine-interface band, where it
+starts 0.021 per cent away. The comparison therefore supports
+a contribution from coarse–fine coupling and gives no
+evidence that increasing the base resolution alone cures it.
+The uniform grid is an independent numerical reference for
+the registered periodic problem. A finer uniform reference
+and an interface treatment with local mass transfer remain
+needed for quantitative galaxy-force validation.
+
+The effective input is
+`/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_uniform_reference_1766179/uniform/effective.nml`.
+The run wrote two snapshots totaling 973282240 bytes and
+no backups. Free space before launch was 187135265079296
+bytes.
+
 ### Matched baryonic accelerations for FDM and QUMOND
 
 [rar_zoom_fdm_bends.py](tools/rar_zoom_fdm_bends.py) uses one FDM

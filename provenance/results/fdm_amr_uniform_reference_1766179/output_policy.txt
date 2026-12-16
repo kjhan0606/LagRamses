@@ -1,0 +1,6 @@
+Uniform 128-cubed wave and gas reference with the archived small expansion-step cap.
+One initial and one final dump with noutput=2 and aout=0.009899999778717757,0.0101.
+The first threshold triggers the initial state at a~0.01. Periodic and backup counters are 1e9.
+Expected payload is two HDF5 dumps of 486641120 bytes each. Cap is 672 MiB per dump. No backups.
+Free bytes before launch: 187135265079296.
+effective=/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_uniform_reference_1766179/uniform/effective.nml
