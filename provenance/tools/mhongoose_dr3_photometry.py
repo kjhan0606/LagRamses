@@ -28,7 +28,7 @@ def source_at_centres(labels, positive, wcs, centres, major):
     return matches[0][0], [distance for _, distance in matches]
 
 
-def measure(root, s4g, target, photo, maps, selection, config):
+def measure(root, s4g, target, photo, maps, selection, config, external=None):
     key = target["id"]
     distance = float(target["distance_mpc"])
     survey = SkyCoord(target["ra"], target["dec"], unit=(u.hourangle, u.deg), frame="icrs")
@@ -46,15 +46,27 @@ def measure(root, s4g, target, photo, maps, selection, config):
     optical_q = 1 - float(photo["ellip1_25p5"])
     angle = float(header["BPA"])
     results = {}
-    for name, pa, q in (("hi_geometry", hi_pa, hi_q), ("infrared_geometry", optical_pa, optical_q)):
+    geometry_trials = [("hi_geometry", hi_pa, hi_q, ()), ("infrared_geometry", optical_pa, optical_q, ())]
+    if external is not None:
+        pa = float(external["position_angle_deg"]) % 180
+        inclination = float(external["inclination_deg"])
+        error = float(external["inclination_error_deg"])
+        if not 0. < inclination-error <= inclination+error < 90.:
+            raise ValueError("External inclination range must lie between 0 and 90 degrees")
+        q = np.cos(np.deg2rad(inclination))
+        bounds = tuple(np.cos(np.deg2rad([inclination-error, inclination+error])))
+        geometry_trials.append(("phangs_geometry", pa, q, bounds))
+    combined_cases = []
+    for name, pa, q, bounds in geometry_trials:
         cases = []
-        for origin, dq, dpa in product((survey, centre), (-0.05, 0., 0.05), (-5., 0., 5.)):
-            trial_q = min(1., q + dq)
+        ratios = [min(1., q+dq) for dq in (-0.05, 0., 0.05)] + list(bounds)
+        for origin, trial_q, dpa in product((survey, centre), ratios, (-5., 0., 5.)):
             trial_pa = (pa + dpa) % 180
             widths, _ = beam_width(major, minor, angle, trial_pa, trial_q)
             sampled = ray_support(support, wcs, origin, trial_q, trial_pa, RADII)
             cases.append(dict(max_beam=float(widths.max()),
                               support_all_rings="".join(str(int(val)) for val in sampled.all(axis=0))))
+        combined_cases.extend(cases)
         supported = common_symmetric_rays(cases)
         rotation = axes(np.rad2deg(np.arccos(q)), pa)
         stellar_r = np.linalg.norm(positions(sky, centre, rotation), axis=0)
@@ -67,6 +79,13 @@ def measure(root, s4g, target, photo, maps, selection, config):
             stars_within_radii_msun=[float(stellar_mass[stellar_r <= radius].sum()) for radius in RADII],
             atomic_gas_within_radii_msun=[float(gas_flux[gas_r <= radius].sum()*HI_MASS_PER_FLUX*distance**2)
                                           for radius in RADII],
+        )
+    if external is not None:
+        mask = common_symmetric_rays(combined_cases)
+        width = max(row["max_beam"] for row in combined_cases)
+        results["joint_coverage"] = dict(
+            max_beam_arcsec=width, common_pairs=int(mask.sum()), major_axis=bool(mask[5]),
+            ray_mask=mask.tolist(), coverage_pass=width <= 16 and bool(mask[5]) and int(mask.sum()) >= 7,
         )
     return dict(
         id=key, galaxy=photo["object"], radii_arcsec=RADII.tolist(),
@@ -82,12 +101,18 @@ def main():
     for name in ("input_dir", "s4g", "manifest", "targets", "photometry", "selected", "output"):
         cli.add_argument(name, type=Path)
     cli.add_argument("--config", choices=("r05_t00", "r00_t00"), default="r05_t00")
+    cli.add_argument("--external-geometry", type=Path)
     args = cli.parse_args()
     manifest = read(args.manifest)
     registered_ids = {r["id"] for r in manifest}
     candidates = {r["s4g"]: r for r in read(args.selected)
                   if r["id"] in registered_ids and int(r["independent_imaging_candidate"])
                   and int(r["middle"]) == 72}
+    external = {r["object"]: r for r in read(args.external_geometry)} if args.external_geometry else {}
+    if args.external_geometry:
+        if not external or not external.keys() <= candidates.keys():
+            raise ValueError("External geometry must correspond to a registered candidate")
+        candidates = {name: candidates[name] for name in external}
     photo = [r for r in read(args.photometry) if r["object"] in candidates]
     if not candidates or set(candidates) != {r["object"] for r in photo}:
         raise ValueError("S4G counterparts differ from the fixed-window sample")
@@ -99,7 +124,8 @@ def main():
         selection = candidates[row["object"]]
         target = targets[selection["id"]]
         maps = {r["fits_name"]: r for r in manifest if r["id"] == target["id"]}
-        results.append(measure(args.input_dir, args.s4g, target, row, maps, selection, args.config))
+        results.append(measure(args.input_dir, args.s4g, target, row, maps, selection, args.config,
+                               external.get(row["object"])))
     with args.output.open("x") as stream:
         json.dump(results, stream, indent=2, allow_nan=False)
         stream.write("\n")

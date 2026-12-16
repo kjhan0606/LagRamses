@@ -14,8 +14,14 @@ project=/home/kjhan/BackUP/rar
 repo=$project/build/rar_qumond_amr_history_20261107
 rev=$1
 mode=${2:-r05}
+geometry=()
 case "$mode" in
     r05) manifest=files.csv ;;
+    ngc1672-phangs)
+        manifest=files.csv
+        mode=r05
+        geometry=(--external-geometry provenance/results/mhongoose_dr3_screen_inputs/ngc1672_phangs_geometry.csv)
+        ;;
     r00) manifest=ic1954_r00.csv ;;
     *) exit 2 ;;
 esac

@@ -43,3 +43,19 @@ mosaics, P2 masks and P3 fixed-ellipse tables. The [catalogue rows](photometry.c
 contain the photometric centres, sky measurements, magnitudes and
 outer isophotal shapes from IRSA TAP. The audit repeats the beam
 and tracer check in the infrared as well as the H I geometry.
+
+### NGC 1672 external projection check
+
+Use the PHANGS–ALMA CO orientation of 134.3 degrees east of north
+and inclination 42.6 degrees from [Leroy et al. (2021), Table 2](https://iopscience.iop.org/article/10.3847/1538-4365/ac17f3/pdf#page=17),
+based on [Lang et al. (2020)](https://doi.org/10.3847/1538-4357/ab9953).
+Keep the S4G and survey centres and the fixed 40/72/104 arcsec triplet.
+Add the external geometry to the H I and infrared image axes.
+Use the existing ±5 degree PA and ±0.05 axis-ratio trials.
+For the external geometry also include the axis ratios at the
+reported inclination limits of 42.6 ± 12.9 degrees.
+Require the same two-beam spacing and at least seven common
+opposing pairs, including the major axis. Intersect the ray masks
+across all three families. This check uses published CO geometry
+and the registered H I intensity products. The H I velocity statistic
+and CO rotation speeds are withheld.
