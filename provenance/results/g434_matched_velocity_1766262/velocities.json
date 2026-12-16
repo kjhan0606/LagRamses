@@ -1,0 +1,336 @@
+{
+  "grid": 256,
+  "aexp": 0.0104688456239153,
+  "box_mpc_h": 24.99999983590096,
+  "shells": [
+    {
+      "mode_radius": [
+        1,
+        2
+      ],
+      "full_modes": 26,
+      "initial_qumond_over_lcdm": {
+        "longitudinal": {
+          "gain": 0.004701597137742997,
+          "correlation": 0.8439715209087493,
+          "power_ratio": 3.103382041647312e-05,
+          "relative_rms": 0.9953028883435083
+        },
+        "transverse_fraction_measured": 9.875206148715948e-11,
+        "transverse_fraction_reference": 1.8116441641390765e-10
+      },
+      "endpoint_qumond_over_lcdm": {
+        "longitudinal": {
+          "gain": 0.015291109436625617,
+          "correlation": 0.8432646768562426,
+          "power_ratio": 0.00032881390552558346,
+          "relative_rms": 0.98475712489541
+        },
+        "transverse_fraction_measured": 5.067153696208069e-12,
+        "transverse_fraction_reference": 1.8143354282764304e-10
+      },
+      "lcdm_endpoint_over_parent_ic": {
+        "longitudinal": {
+          "gain": 1.0236093022541475,
+          "correlation": 0.999999909472608,
+          "power_ratio": 1.0477761933661067,
+          "relative_rms": 0.02361331950005509
+        },
+        "transverse_fraction_measured": 1.8143354282764304e-10,
+        "transverse_fraction_reference": 1.8116441641390765e-10
+      },
+      "qumond_endpoint_over_parent_ic": {
+        "longitudinal": {
+          "gain": 3.331606740734833,
+          "correlation": 0.9999125110758493,
+          "power_ratio": 11.101545914552029,
+          "relative_rms": 2.3320232488297297
+        },
+        "transverse_fraction_measured": 5.067153696208069e-12,
+        "transverse_fraction_reference": 9.875206148715948e-11
+      }
+    },
+    {
+      "mode_radius": [
+        2,
+        4
+      ],
+      "full_modes": 224,
+      "initial_qumond_over_lcdm": {
+        "longitudinal": {
+          "gain": 6.132402069934015e-06,
+          "correlation": 0.3204606694670474,
+          "power_ratio": 3.6619446177781836e-10,
+          "relative_rms": 0.9999938677622251
+        },
+        "transverse_fraction_measured": 8.781737672868708e-05,
+        "transverse_fraction_reference": 3.387213327553236e-09
+      },
+      "endpoint_qumond_over_lcdm": {
+        "longitudinal": {
+          "gain": -0.0002474132315121957,
+          "correlation": -0.15878741063374174,
+          "power_ratio": 2.4278044890379318e-06,
+          "relative_rms": 1.0002485962337129
+        },
+        "transverse_fraction_measured": 1.6525931443631375e-08,
+        "transverse_fraction_reference": 3.1496846549539173e-09
+      },
+      "lcdm_endpoint_over_parent_ic": {
+        "longitudinal": {
+          "gain": 1.0236644908465242,
+          "correlation": 0.9999968603949453,
+          "power_ratio": 1.0478955697662002,
+          "relative_rms": 0.0238031105772147
+        },
+        "transverse_fraction_measured": 3.1496846549539173e-09,
+        "transverse_fraction_reference": 3.387213327553236e-09
+      },
+      "qumond_endpoint_over_parent_ic": {
+        "longitudinal": {
+          "gain": -0.11501075654760061,
+          "correlation": -0.0013798392327728337,
+          "power_ratio": 6947.362218342118,
+          "relative_rms": 83.35821639079865
+        },
+        "transverse_fraction_measured": 1.6525931443631375e-08,
+        "transverse_fraction_reference": 8.781737672868708e-05
+      }
+    },
+    {
+      "mode_radius": [
+        4,
+        8
+      ],
+      "full_modes": 1852,
+      "initial_qumond_over_lcdm": {
+        "longitudinal": {
+          "gain": -4.808525623612829e-08,
+          "correlation": -0.020035145434362498,
+          "power_ratio": 5.760217346594858e-12,
+          "relative_rms": 1.0000000480881353
+        },
+        "transverse_fraction_measured": 0.012977761671016254,
+        "transverse_fraction_reference": 2.098293982613309e-08
+      },
+      "endpoint_qumond_over_lcdm": {
+        "longitudinal": {
+          "gain": -4.4970847581497885e-05,
+          "correlation": -0.06596673097850052,
+          "power_ratio": 4.6474231835089167e-07,
+          "relative_rms": 1.0000452021971213
+        },
+        "transverse_fraction_measured": 4.7171714737792685e-07,
+        "transverse_fraction_reference": 1.9541616853962055e-08
+      },
+      "lcdm_endpoint_over_parent_ic": {
+        "longitudinal": {
+          "gain": 1.0238426113262709,
+          "correlation": 0.9999842309927618,
+          "power_ratio": 1.0482867533895326,
+          "relative_rms": 0.024526123562258622
+        },
+        "transverse_fraction_measured": 1.9541616853962055e-08,
+        "transverse_fraction_reference": 2.098293982613309e-08
+      },
+      "qumond_endpoint_over_parent_ic": {
+        "longitudinal": {
+          "gain": -52.22366208742453,
+          "correlation": -0.17957281840757272,
+          "power_ratio": 84577.2280371987,
+          "relative_rms": 291.0028786135518
+        },
+        "transverse_fraction_measured": 4.7171714737792685e-07,
+        "transverse_fraction_reference": 0.012977761671016254
+      }
+    },
+    {
+      "mode_radius": [
+        8,
+        16
+      ],
+      "full_modes": 14968,
+      "initial_qumond_over_lcdm": {
+        "longitudinal": {
+          "gain": -1.2429133576791761e-09,
+          "correlation": -0.0004213099642419099,
+          "power_ratio": 8.703185690801411e-12,
+          "relative_rms": 1.0000000012472647
+        },
+        "transverse_fraction_measured": 0.020511160431597474,
+        "transverse_fraction_reference": 5.311102694190611e-08
+      },
+      "endpoint_qumond_over_lcdm": {
+        "longitudinal": {
+          "gain": -5.54396153626206e-07,
+          "correlation": -0.0018448284953806193,
+          "power_ratio": 9.030845672131583e-08,
+          "relative_rms": 1.0000005995502024
+        },
+        "transverse_fraction_measured": 7.852950900243419e-06,
+        "transverse_fraction_reference": 4.9449970488299797e-08
+      },
+      "lcdm_endpoint_over_parent_ic": {
+        "longitudinal": {
+          "gain": 1.0232059202039334,
+          "correlation": 0.9999382633680761,
+          "power_ratio": 1.047079637489876,
+          "relative_rms": 0.025841770102089438
+        },
+        "transverse_fraction_measured": 4.9449970488299797e-08,
+        "transverse_fraction_reference": 5.311102694190611e-08
+      },
+      "qumond_endpoint_over_parent_ic": {
+        "longitudinal": {
+          "gain": -1.6240524728400325,
+          "correlation": -0.015580633599026644,
+          "power_ratio": 10865.003860134599,
+          "relative_rms": 104.25570471240543
+        },
+        "transverse_fraction_measured": 7.852950900243419e-06,
+        "transverse_fraction_reference": 0.020511160431597474
+      }
+    },
+    {
+      "mode_radius": [
+        16,
+        32
+      ],
+      "full_modes": 119988,
+      "initial_qumond_over_lcdm": {
+        "longitudinal": {
+          "gain": -6.962737086570335e-09,
+          "correlation": -0.0016453510815691839,
+          "power_ratio": 1.7907824557017654e-11,
+          "relative_rms": 1.000000006971691
+        },
+        "transverse_fraction_measured": 0.020224292823460208,
+        "transverse_fraction_reference": 6.881011079367907e-07
+      },
+      "endpoint_qumond_over_lcdm": {
+        "longitudinal": {
+          "gain": 6.108622553640464e-07,
+          "correlation": 0.0048867739133363515,
+          "power_ratio": 1.5625793795372064e-08,
+          "relative_rms": 0.9999993969504598
+        },
+        "transverse_fraction_measured": 0.00013171591202666976,
+        "transverse_fraction_reference": 6.806635604780558e-07
+      },
+      "lcdm_endpoint_over_parent_ic": {
+        "longitudinal": {
+          "gain": 1.021511881143031,
+          "correlation": 0.99976041166419,
+          "power_ratio": 1.0439867174693447,
+          "relative_rms": 0.031031519190703235
+        },
+        "transverse_fraction_measured": 6.806635604780558e-07,
+        "transverse_fraction_reference": 6.881011079367907e-07
+      },
+      "qumond_endpoint_over_parent_ic": {
+        "longitudinal": {
+          "gain": 0.5792006527972628,
+          "correlation": 0.019190307203607274,
+          "power_ratio": 910.9493517955317,
+          "relative_rms": 30.179313287249215
+        },
+        "transverse_fraction_measured": 0.00013171591202666976,
+        "transverse_fraction_reference": 0.020224292823460208
+      }
+    },
+    {
+      "mode_radius": [
+        32,
+        48
+      ],
+      "full_modes": 325692,
+      "initial_qumond_over_lcdm": {
+        "longitudinal": {
+          "gain": -2.800850564414856e-08,
+          "correlation": -0.002910519005238378,
+          "power_ratio": 9.260597263863397e-11,
+          "relative_rms": 1.0000000280548083
+        },
+        "transverse_fraction_measured": 0.015273382826451368,
+        "transverse_fraction_reference": 2.8016006669713997e-05
+      },
+      "endpoint_qumond_over_lcdm": {
+        "longitudinal": {
+          "gain": 8.950456487066035e-08,
+          "correlation": 0.00151277455960767,
+          "power_ratio": 3.500595631121402e-09,
+          "relative_rms": 0.999999912245729
+        },
+        "transverse_fraction_measured": 0.0015999861195554815,
+        "transverse_fraction_reference": 2.7984508698564946e-05
+      },
+      "lcdm_endpoint_over_parent_ic": {
+        "longitudinal": {
+          "gain": 1.0163291658156748,
+          "correlation": 0.9993074604323161,
+          "power_ratio": 1.0343571436967198,
+          "relative_rms": 0.0412166479152619
+        },
+        "transverse_fraction_measured": 2.7984508698564946e-05,
+        "transverse_fraction_reference": 2.8016006669713997e-05
+      },
+      "qumond_endpoint_over_parent_ic": {
+        "longitudinal": {
+          "gain": 0.9365609998491321,
+          "correlation": 0.1497784512003723,
+          "power_ratio": 39.09970377799771,
+          "relative_rms": 6.1827648975437715
+        },
+        "transverse_fraction_measured": 0.0015999861195554815,
+        "transverse_fraction_reference": 0.015273382826451368
+      }
+    },
+    {
+      "mode_radius": [
+        48,
+        64
+      ],
+      "full_modes": 635160,
+      "initial_qumond_over_lcdm": {
+        "longitudinal": {
+          "gain": 5.254628748660796e-08,
+          "correlation": 0.0026788563932268273,
+          "power_ratio": 3.847558303171473e-10,
+          "relative_rms": 0.999999947646089
+        },
+        "transverse_fraction_measured": 0.010335972841143454,
+        "transverse_fraction_reference": 0.0003503891207604769
+      },
+      "endpoint_qumond_over_lcdm": {
+        "longitudinal": {
+          "gain": -1.890297916760567e-08,
+          "correlation": -0.00045861953289112614,
+          "power_ratio": 1.6988514926625221e-09,
+          "relative_rms": 1.0000000197524048
+        },
+        "transverse_fraction_measured": 0.0071689177977171505,
+        "transverse_fraction_reference": 0.00034960441293362083
+      },
+      "lcdm_endpoint_over_parent_ic": {
+        "longitudinal": {
+          "gain": 1.007651084639653,
+          "correlation": 0.9987570333623917,
+          "power_ratio": 1.0178895412517652,
+          "relative_rms": 0.05086621641580535
+        },
+        "transverse_fraction_measured": 0.00034960441293362083,
+        "transverse_fraction_reference": 0.0003503891207604769
+      },
+      "qumond_endpoint_over_parent_ic": {
+        "longitudinal": {
+          "gain": 0.9759578720956448,
+          "correlation": 0.4603579443689021,
+          "power_ratio": 4.49439106639592,
+          "relative_rms": 1.8821464667247951
+        },
+        "transverse_fraction_measured": 0.0071689177977171505,
+        "transverse_fraction_reference": 0.010335972841143454
+      }
+    }
+  ]
+}
