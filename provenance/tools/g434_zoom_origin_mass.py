@@ -91,20 +91,26 @@ def tightened(rows, mass):
                 item = regions[region]
                 totals[i, int(int(level) >= FINE)] += [item["level12_origin_min"], item["level12_origin_max"]]
         low_global, high_global = totals.sum(axis=(0,1))
-        excess = max(0., low_global-mass, mass-high_global)
-        report = None
-        if not excess:
-            report = {}
-            for name, sums in (("outside_initial_mask",totals.sum(axis=1)),
-                               ("at_level12_or_finer",totals.sum(axis=0)[::-1])):
-                selected, remainder = sums
-                report[name] = [max(selected[0], mass-remainder[1])/mass,
-                                min(selected[1], mass-remainder[0])/mass]
+        lower_relaxation = max(0., low_global-mass)
+        upper_relaxation = max(0., mass-high_global)
+        excess = lower_relaxation+upper_relaxation
+        report = {}
+        for name, sums in (("outside_initial_mask",totals.sum(axis=1)),
+                           ("at_level12_or_finer",totals.sum(axis=0)[::-1])):
+            selected, remainder = sums
+            # Allocate the minimum global correction either wholly to the
+            # selected gas or wholly to its complement for each extremum.
+            low = max(0., selected[0]-lower_relaxation, mass-remainder[1]-upper_relaxation)
+            high = min(mass, selected[1]+upper_relaxation, mass-remainder[0]+lower_relaxation)
+            if low > high and not np.isclose(low, high, rtol=0., atol=32*np.spacing(mass)):
+                raise ValueError("Minimum-relaxation interval remains inconsistent")
+            report[name] = sorted([low/mass, high/mass])
         results.append(dict(coarse_step=row["coarse_step"], scale_factor=row["scale_factor"],
                             tag_allowed_global_mass=[float(low_global), float(high_global)],
                             incompatibility_mass=float(excess),
                             incompatibility_over_initial_mass=float(excess/mass),
-                            fractions=report))
+                            fractions=None if excess else report,
+                            conditional_fractions_at_minimum_relaxation=report if excess else None))
     return results
 
 
