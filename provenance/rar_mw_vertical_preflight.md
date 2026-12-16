@@ -85,3 +85,33 @@ measure or bound the covariance. [Bovy & Rix](https://doi.org/10.1088/0004-637X/
 provide a distinct comparison at one fixed height with model-dependent
 force estimates. Equal-height radial comparisons have a separate
 analytic null and do not measure the primary two-height contrast.
+
+## First field calculation
+
+The [forecast driver](tools/rar_mw_vertical.py) solves the isolated
+axisymmetric field equations and integrates \(K\) over the declared
+windows using uniform volume weight and common azimuthal support.
+The local stellar normalization is \(33.4\,M_\odot\,{\rm pc}^{-2}\)
+from [McKee et al.](https://doi.org/10.1088/0004-637X/814/1/13),
+placed at an adopted solar radius of 8.2 kpc. Treating the Jurić
+thick-to-thin star-count ratio as a midplane mass ratio is a fiducial
+assumption. The gas model uses the two hydrogen masses and exponential
+geometry of Misiriotis et al. with a 1.36 helium and metal multiplier.
+The central component is approximated by a spherical Plummer
+profile with scale 0.65 kpc. The explored central masses of
+\(1.2\) to \(2.0\times10^{10}\,M_\odot\) bracket models informed
+by infrared tracers and inner-Galaxy kinematics in
+[Portail et al.](https://doi.org/10.1093/mnras/stw2819).
+No Gaia vertical acceleration in the target apertures enters these
+choices. The forecast uses the same simple QUMOND interpolation as
+the prior isolated galaxy calculation.
+
+The finite sensitivity set varies the stellar normalization, thin-disc
+length, both stellar heights, gas normalization and central mass. The
+independent subtractions compare each QUMOND total field with each
+Newtonian baryonic template in the set. Neither the parameter grid
+nor its pairwise subtractions define a posterior or cover every
+baryonic uncertainty. The run compares two radial and angular
+resolutions and repeats the fiducial calculation on a wider domain.
+Forces divided by height and their contrasts are tabulated in units of
+\(10^{-11}\,{\rm m\,s^{-2}}\,{\rm kpc}^{-1}\).
