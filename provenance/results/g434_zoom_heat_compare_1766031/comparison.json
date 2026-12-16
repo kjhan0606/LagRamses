@@ -1,0 +1,111 @@
+{
+  "arms": [
+    {
+      "name": "g434_zoom_heat_1766027",
+      "timing": [
+        0.17
+      ],
+      "initial_a": 0.01046884562391525,
+      "final_a": 0.01050941353024052,
+      "initial_t": -74.8064181093037,
+      "final_t": -74.6364181093037,
+      "initial_leaves": 72006460,
+      "final_leaves": 72006460,
+      "gas_mass": 1.00000002426081,
+      "stars": 0,
+      "sinks": 0,
+      "final_force_rms": 7.488700697057408e-07,
+      "final_energy": 2.92322864020438e-11,
+      "cooling_change": 3.654626579005287e-14,
+      "regrids": []
+    },
+    {
+      "name": "g434_zoom_heat_1766028",
+      "timing": [
+        0.085,
+        0.085
+      ],
+      "initial_a": 0.01046884562391525,
+      "final_a": 0.01050941353024051,
+      "initial_t": -74.8064181093037,
+      "final_t": -74.6364181093037,
+      "initial_leaves": 72006460,
+      "final_leaves": 72006460,
+      "gas_mass": 1.0000000242608,
+      "stars": 0,
+      "sinks": 0,
+      "final_force_rms": 7.48870570732141e-07,
+      "final_energy": 2.923184540755456e-11,
+      "cooling_change": 3.6113391201489324e-14,
+      "regrids": []
+    },
+    {
+      "name": "g434_zoom_heat_1766091",
+      "timing": [
+        0.17
+      ],
+      "initial_a": 0.01046884562391525,
+      "final_a": 0.01050941353024052,
+      "initial_t": -74.8064181093037,
+      "final_t": -74.6364181093037,
+      "initial_leaves": 72006460,
+      "final_leaves": 72006460,
+      "gas_mass": 1.00000002426081,
+      "stars": 0,
+      "sinks": 0,
+      "final_force_rms": 7.488700697057408e-07,
+      "final_energy": 2.923140158980661e-11,
+      "cooling_change": 3.566145355285897e-14,
+      "regrids": []
+    },
+    {
+      "name": "g434_zoom_heat_1766025",
+      "timing": [
+        0.085,
+        0.085
+      ],
+      "initial_a": 0.01046884562391525,
+      "final_a": 0.01050941353024051,
+      "initial_t": -74.8064181093037,
+      "final_t": -74.6364181093037,
+      "initial_leaves": 72006460,
+      "final_leaves": 72006460,
+      "gas_mass": 1.0000000242608,
+      "stars": 0,
+      "sinks": 0,
+      "final_force_rms": 7.4887057073214e-07,
+      "final_energy": 2.923140511352029e-11,
+      "cooling_change": 3.567309716716223e-14,
+      "regrids": []
+    }
+  ],
+  "endpoint_timestep_difference": {
+    "log_total_energy": 1.5085984366886934e-05,
+    "total_energy": 4.40994489241291e-16,
+    "radiative_energy": 4.3287458856354684e-16,
+    "relative_force_rms": -6.690427155620071e-07,
+    "final_leaves": 0
+  },
+  "midpoint_timestep_difference": {
+    "log_total_energy": -1.2054548464343802e-07,
+    "total_energy": -3.523713683675758e-18,
+    "radiative_energy": -1.1643614303258788e-17,
+    "relative_force_rms": -6.690427142297395e-07,
+    "final_leaves": 0
+  },
+  "midpoint_minus_endpoint_coarse": {
+    "log_total_energy": -3.026877939636645e-05,
+    "total_energy": -8.848122371938986e-16,
+    "radiative_energy": -8.848122371938986e-16,
+    "relative_force_rms": 0.0,
+    "final_leaves": 0
+  },
+  "midpoint_minus_endpoint_fine": {
+    "log_total_energy": -1.5062249544911374e-05,
+    "total_energy": -4.402940342689318e-16,
+    "radiative_energy": -4.4029403432709294e-16,
+    "relative_force_rms": -1.2212453270876722e-15,
+    "final_leaves": 0
+  },
+  "midpoint_to_endpoint_error": 0.007990561418585982
+}

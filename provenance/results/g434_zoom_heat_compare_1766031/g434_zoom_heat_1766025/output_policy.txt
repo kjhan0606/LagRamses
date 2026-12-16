@@ -1,0 +1,5 @@
+Effective namelist: /gpfs/kjhan/RAR_QUMOND/analysis/g434_zoom_heat_1766025/effective.nml
+Build: 1765995, method: both, step: .085, intervals: 2
+Checkpoint: /gpfs/kjhan/RAR_QUMOND/runs/qumond_g434_sources_1764616/output_00003 (read-only input links).
+noutput=1 aout=1.1 tout=1e100 foutput=1e9 fbackup=1e9.
+No new snapshots or backups. Diagnostics budget 1073741824 bytes. Available bytes 187386151567360.

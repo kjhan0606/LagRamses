@@ -1,0 +1,6 @@
+JobID|State|Elapsed|ExitCode|NodeList|AllocTRES
+1766025_0|COMPLETED|00:30:51|0:0|grammar005|billing=16,cpu=16,mem=192G,node=1
+1766025_1|COMPLETED|00:43:02|0:0|grammar033|billing=16,cpu=16,mem=192G,node=1
+1766025_2|COMPLETED|00:28:39|0:0|grammar007|billing=16,cpu=16,mem=192G,node=1
+1766025_3|COMPLETED|00:50:39|0:0|grammar007|billing=16,cpu=16,mem=192G,node=1
+1766031|COMPLETED|00:00:00|0:0|grammar032|billing=1,cpu=1,mem=1G,node=1
