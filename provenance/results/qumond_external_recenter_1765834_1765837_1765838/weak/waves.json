@@ -1,0 +1,68 @@
+[
+  {
+    "level": 5,
+    "geometry": "parallel",
+    "external_over_a0": 0.5,
+    "max_newtonian_wave_over_external": 0.0002689980779159249,
+    "cosine_squared": 1.0,
+    "expected_gain": 1.3333333333333335,
+    "measured_gain": 1.3333333377856855,
+    "phase_quadrature": 4.133448723481793e-17,
+    "relative_gain_error": 3.3392639764429077e-09
+  },
+  {
+    "level": 5,
+    "geometry": "oblique",
+    "external_over_a0": 0.49999999999999994,
+    "max_newtonian_wave_over_external": 0.00026899807791592496,
+    "cosine_squared": 0.4999999999999999,
+    "expected_gain": 1.6666666666666667,
+    "measured_gain": 1.6666666772965395,
+    "phase_quadrature": 1.552743226334097e-16,
+    "relative_gain_error": 6.377923744693703e-09
+  },
+  {
+    "level": 5,
+    "geometry": "transverse",
+    "external_over_a0": 0.5,
+    "max_newtonian_wave_over_external": 0.0002689980779159249,
+    "cosine_squared": 0.0,
+    "expected_gain": 2.0,
+    "measured_gain": 1.9999999819680503,
+    "phase_quadrature": 1.437305716266987e-16,
+    "relative_gain_error": 9.01597485558625e-09
+  },
+  {
+    "level": 6,
+    "geometry": "parallel",
+    "external_over_a0": 0.5,
+    "max_newtonian_wave_over_external": 0.0002683504205334528,
+    "cosine_squared": 1.0,
+    "expected_gain": 1.3333333333333335,
+    "measured_gain": 1.3333333377749994,
+    "phase_quadrature": -1.2644270273828148e-14,
+    "relative_gain_error": 3.3312494984727437e-09
+  },
+  {
+    "level": 6,
+    "geometry": "oblique",
+    "external_over_a0": 0.49999999999999994,
+    "max_newtonian_wave_over_external": 0.00026835042053345283,
+    "cosine_squared": 0.4999999999999999,
+    "expected_gain": 1.6666666666666667,
+    "measured_gain": 1.666666677270943,
+    "phase_quadrature": -1.848886582571868e-14,
+    "relative_gain_error": 6.3625658075494584e-09
+  },
+  {
+    "level": 6,
+    "geometry": "transverse",
+    "external_over_a0": 0.5,
+    "max_newtonian_wave_over_external": 0.0002683504205334528,
+    "cosine_squared": 0.0,
+    "expected_gain": 2.0,
+    "measured_gain": 1.9999999820114618,
+    "phase_quadrature": -3.9387084752146164e-17,
+    "relative_gain_error": 8.994269107276409e-09
+  }
+]
