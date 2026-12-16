@@ -15,7 +15,7 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 revision=$1
 model=${2:-newton}
-[[ "$model" == newton || "$model" == qumond || "$model" == stellar ]]
+[[ "$model" == newton || "$model" == qumond || "$model" == stellar || "$model" == adaptive ]]
 script=provenance/tools/rar_hilbert_restore.sbatch
 cmp "$0" <(git -C "$repo" show "$revision:$script")
 donor=$base/builds/paired_fft_1760792
@@ -36,12 +36,21 @@ mkdir continuous resume
 last_step=5
 interval=2
 ic_source=$fixture
-if [[ "$model" == stellar ]]; then
+if [[ "$model" == stellar || "$model" == adaptive ]]; then
     last_step=9
     interval=4
+    if [[ "$model" == adaptive ]]; then
+        last_step=7
+        interval=3
+    fi
     ic_source=$verified
-    sed -e '/ nremap=0/a\ ordering="hilbert"' -e 's/^ nstepmax=8$/ nstepmax=9/' \
-        -e 's/^ foutput=1000000000$/ foutput=4/' "$verified/ranks_4/run/effective.nml" > continuous/effective.nml
+    sed -e '/ nremap=0/a\ ordering="hilbert"' -e "s/^ nstepmax=8$/ nstepmax=$last_step/" \
+        -e "s/^ foutput=1000000000$/ foutput=$interval/" "$verified/ranks_4/run/effective.nml" > continuous/effective.nml
+    if [[ "$model" == adaptive ]]; then
+        sed -i -e 's/^ ic_refmap_fixed=.true.$/ ic_refmap_fixed=.false./' \
+            -e '/^ ngridtot=15000$/a\ ngridmax_auto=.false.' \
+            -e 's/^ m_refine=.*$/ m_refine=60.,7.02,3*-1.\n interpol_var=0\n interpol_type=0/' continuous/effective.nml
+    fi
 else
     sed -e '/^&stellar_enrichment_params$/,/^\/$/d' -e '/ nremap=0/a\ ordering="hilbert"' -e 's/ pic=.true./ pic=.false./' \
         -e 's/ use_mond=.true./ use_mond=.false./' -e 's/ cooling=.true./ cooling=.false./' \
@@ -104,13 +113,16 @@ if [[ "$model" != newton ]]; then
     export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
     export RAR_QUMOND_FFT_PRECOND=1 RAR_QUMOND_EVOLVE_DT=0.01
 fi
-if [[ "$model" == stellar ]]; then
+if [[ "$model" == stellar || "$model" == adaptive ]]; then
     export RAR_QUMOND_STELLAR_PIC=1 RAR_QUMOND_STELLAR_SOURCES=1 RAR_NATIVE_PARTICLE_ROLE=baryon
     export RAR_QUMOND_SINK_SOURCES=1 RAR_QUMOND_FRESH_SINK=1 RAR_QUMOND_EVOLVE_DT=0.05
     export RAR_COOLING_FRW_INTEGRAL=1 PHASE0_STELLAR_ENRICHMENT=1 RAR_AGN_COMMIT_LEDGER=1
     export RAR_SINK_ACCRETION_LEDGER=1
     export PHASE0_YIELD_TABLE="$out/ssp/phase0_yields.dat"
     export PHASE0_SNIA_RUNTIME_CONTRACT="$out/ssp/snia_effective_ssp_runtime.nml"
+fi
+if [[ "$model" == adaptive ]]; then
+    export RAR_QUMOND_COMPOSITE_REGRID=1
 fi
 for mode in continuous resume; do
     (
@@ -138,7 +150,7 @@ for path in continuous/output_0000{1,2} resume/output_00002; do
     test -f "$path/COMPLETE"
     test "$(stat -c %s "$path"/data_*.h5)" -le 67108864
 done
-env -u LD_LIBRARY_PATH "$python" -B - "$model" <<'PY' > summary.json
+env -u LD_LIBRARY_PATH "$python" -B - "$model" "$interval" <<'PY' > summary.json
 import json
 import sys
 from pathlib import Path
@@ -165,7 +177,7 @@ with h5py.File("continuous/output_00001/data_00001.h5") as checkpoint, \
     if not errors or max(errors.values()) > 5e-8:
         raise ValueError(errors)
     output = dict(max_relative_hydro_difference=max(errors.values()), field_differences=errors)
-    if sys.argv[1] == "stellar":
+    if sys.argv[1] in ("stellar", "adaptive"):
         stars = checkpoint["particles"]["identity"][:] > 0
         nsink = int(np.asarray(checkpoint["sinks"].attrs["nsink"]).item())
         if not stars.any() or nsink < 1:
@@ -192,18 +204,30 @@ with h5py.File("continuous/output_00001/data_00001.h5") as checkpoint, \
         sys.path.insert(0, "tests")
         from check_qumond_cosmo_step import records
 
+        split = int(sys.argv[2])
+        final = 2 * split
         receipt_sums = {}
+        regrids = {}
         for run in ("continuous", "resume"):
             logs = [path.read_text() for path in sorted(Path(run).glob("rank_*.log"))]
             accretion = np.concatenate([records(log, "RAR_NATIVE_SINK_ACCRETION_V1", 50) for log in logs])
             feedback = np.concatenate([records(log.replace("RAR_NATIVE_PARTICLE_END_V1", "RAR_QUMOND_EVOLVE_END_V1"),
                                                 "RAR_AGN_COMMIT_V1", 27, True) for log in logs])
-            accreted = accretion[(accretion[:, 0] >= 4) & (accretion[:, 0] < 8), 8].sum()
-            heat = feedback[(feedback[:, 0] >= 4) & (feedback[:, 0] < 8), 14].sum()
+            events = records(logs[0], "RAR_QUMOND_MPI_REGRID_V1", 4)
+            regrids[run] = events[(events[:, 0] >= split) & (events[:, 0] < final)][:, [0, 2, 3]]
+            if sys.argv[1] == "adaptive" and run == "continuous" and not np.any(events[:, 0] < split):
+                raise ValueError("The checkpoint must follow an actual change of refinement")
+            accreted = accretion[(accretion[:, 0] >= split) & (accretion[:, 0] < final), 8].sum()
+            heat = feedback[(feedback[:, 0] >= split) & (feedback[:, 0] < final), 14].sum()
             if accreted <= 0. or heat <= 0.:
                 raise ValueError(f"Missing active post-checkpoint accretion or heating in {run}")
             np.testing.assert_allclose(accreted, growth.sum(), rtol=5e-8)
             receipt_sums[run] = dict(sink_growth=float(accreted), agn_heat=float(heat))
+        if sys.argv[1] == "adaptive":
+            if len(regrids["resume"]) == 0:
+                raise ValueError("The restart must be followed by an actual change of refinement")
+            np.testing.assert_array_equal(regrids["resume"], regrids["continuous"])
+            output.update(post_checkpoint_regrids=regrids["resume"].tolist())
         for quantity in ("sink_growth", "agn_heat"):
             np.testing.assert_allclose(receipt_sums["continuous"][quantity], receipt_sums["resume"][quantity], rtol=5e-8)
         output.update(stars_at_checkpoint=int(stars.sum()), black_holes_at_checkpoint=nsink,
