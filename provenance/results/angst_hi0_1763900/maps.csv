@@ -1,0 +1,9 @@
+file,url,sha256,bytes,unit,finite,positive
+VLA-ANGST_HI_DDO99-nat-Mom0.fits.gz,https://www.vla.nrao.edu/vla-angst/VLA-ANGST_HI_DDO99-nat-Mom0.fits.gz,a703d95975bb6927f83a6991e5a13a310ae9a135a5b8e38c9ccda1ec4091aec1,292458,JY/B*M/S,75587,75587
+VLA-ANGST_HI_DDO99-nat-Mom0CD.fits.gz,https://www.vla.nrao.edu/vla-angst/VLA-ANGST_HI_DDO99-nat-Mom0CD.fits.gz,909082fee56bb61eeebdf874f4042bdac6e788fd1e925ce5a297b84ecb18a50f,292689,CM^-2,75587,75587
+VLA-ANGST_HI_DDO99-rob-Mom0.fits.gz,https://www.vla.nrao.edu/vla-angst/VLA-ANGST_HI_DDO99-rob-Mom0.fits.gz,83bc6bc93e747137e4d7964990ab97c1d8ec4a5b4523820b1346cee438729bcb,251020,JY/B*M/S,63006,63006
+VLA-ANGST_HI_DDO99-rob-Mom0CD.fits.gz,https://www.vla.nrao.edu/vla-angst/VLA-ANGST_HI_DDO99-rob-Mom0CD.fits.gz,240140c990c77b36e8f212f78fd426deb36bd3e727752b1f96c5bb65a2e05b51,266933,CM^-2,67265,67265
+VLA-ANGST_HI_DDO190-nat-Mom0.fits.gz,https://www.vla.nrao.edu/vla-angst/VLA-ANGST_HI_DDO190-nat-Mom0.fits.gz,aa5072352f5c3753ad0fc733e63dc142f112ea7fbe39d697fd70c9f7ac79e9a5,141416,JY/B*M/S,34233,34233
+VLA-ANGST_HI_DDO190-nat-Mom0CD.fits.gz,https://www.vla.nrao.edu/vla-angst/VLA-ANGST_HI_DDO190-nat-Mom0CD.fits.gz,8cd294af4fd50e3e2e80ab7231e5adba8c3effe74cadd6caeb6a34b52a79520f,141559,CM^-2,34233,34233
+VLA-ANGST_HI_DDO190-rob-Mom0.fits.gz,https://www.vla.nrao.edu/vla-angst/VLA-ANGST_HI_DDO190-rob-Mom0.fits.gz,79b4e3fc5b7d6573ab14c72bb3e25a99e0811bae10c86bfd9912cc8d59d28865,141769,JY/B*M/S,33550,31669
+VLA-ANGST_HI_DDO190-rob-Mom0CD.fits.gz,https://www.vla.nrao.edu/vla-angst/VLA-ANGST_HI_DDO190-rob-Mom0CD.fits.gz,10d5b4a64a602b0cbbb34e6580d9464542195302f290b18faa05503361de3be8,122642,CM^-2,28425,28425
