@@ -1,0 +1,21 @@
+name,object,file,sha256,url,bytes,ny,nx
+NGC 628,NGC0628,NGC0628.phot.1.fits,fcb6f9698502e7201091d574c45ce342297065f2ccf4e302cde5b3967b055a8d,https://irsa.ipac.caltech.edu/data/SPITZER/S4G/galaxies/NGC0628/P1/NGC0628.phot.1.fits,11514240,1853,1535
+NGC 628,NGC0628,NGC0628.1.final_mask.fits,dcd0513c324285e22acf3fe3c5c47136f45f283d8de5c3030246334519a5be84,https://irsa.ipac.caltech.edu/data/SPITZER/S4G/galaxies/NGC0628/P2/NGC0628.1.final_mask.fits,5829120,1853,1535
+NGC 3031,NGC3031,NGC3031.phot.1.fits,a421259ac67b6f7c2ad605069869bd62b361e0db264ab2d7bb1d414431072f1e,https://irsa.ipac.caltech.edu/data/SPITZER/S4G/galaxies/NGC3031/P1/NGC3031.phot.1.fits,46702080,3649,3148
+NGC 3031,NGC3031,NGC3031.1.final_mask.fits,647e708f55650e6a98b1076a04ce9486fc047e77f63e44beae2af49e486df6f9,https://irsa.ipac.caltech.edu/data/SPITZER/S4G/galaxies/NGC3031/P2/NGC3031.1.final_mask.fits,23731200,3649,3148
+NGC 3077,NGC3077,NGC3077.phot.1.fits,5bb03b9bba8fef038d7540bf20317bb4a7170a40058fa50f780f6fc26f851a1f,https://irsa.ipac.caltech.edu/data/SPITZER/S4G/galaxies/NGC3077/P1/NGC3077.phot.1.fits,13559040,1834,1826
+NGC 3077,NGC3077,NGC3077.1.final_mask.fits,f6651e389d5288d3f43f4e4cc5fa901453517c30019b15288b5ce102e3c75e2a,https://irsa.ipac.caltech.edu/data/SPITZER/S4G/galaxies/NGC3077/P2/NGC3077.1.final_mask.fits,6863040,1834,1826
+M81 DwB,UGC05423,UGC05423.phot.1.fits,73ae9cfc1bad8bb5a2c193018e7b0a1219249227b447ddeb739e5608c3cbf37a,https://irsa.ipac.caltech.edu/data/SPITZER/S4G/galaxies/UGC05423/P1/UGC05423.phot.1.fits,3885120,1048,917
+M81 DwB,UGC05423,UGC05423.1.final_mask.fits,0222d350de83a786a8b57432549a31af424748bb8dda8baef8743be127383b47,https://irsa.ipac.caltech.edu/data/SPITZER/S4G/galaxies/UGC05423/P2/UGC05423.1.final_mask.fits,1967040,1048,917
+NGC 3184,NGC3184,NGC3184.phot.1.fits,19562c9f8be3820f6ae7789e64302877abb29267e9253c781761141602927695,https://irsa.ipac.caltech.edu/data/SPITZER/S4G/galaxies/NGC3184/P1/NGC3184.phot.1.fits,11695680,1873,1543
+NGC 3184,NGC3184,NGC3184.1.final_mask.fits,6b724d637ae295725a46604ee47b8826370da44767718b4125dfc19c0a95cf96,https://irsa.ipac.caltech.edu/data/SPITZER/S4G/galaxies/NGC3184/P2/NGC3184.1.final_mask.fits,5918400,1873,1543
+NGC 3351,NGC3351,NGC3351.phot.1.fits,10a4bfc02e8c4dccb017923f1e20904e254c43011fe1589ac2f7274e2252c209,https://irsa.ipac.caltech.edu/data/SPITZER/S4G/galaxies/NGC3351/P1/NGC3351.phot.1.fits,8758080,1628,1330
+NGC 3351,NGC3351,NGC3351.1.final_mask.fits,04fd6628669d97a2d2fc1a63260be84178ae7a6e4afdb58da56cde81b186fc7c,https://irsa.ipac.caltech.edu/data/SPITZER/S4G/galaxies/NGC3351/P2/NGC3351.1.final_mask.fits,4432320,1628,1330
+NGC 3627,NGC3627,NGC3627.phot.1.fits,6fa36e37e1fb0b4a7a731afcf65dfc1ee8df3cc410762fffaf8794567436368d,https://irsa.ipac.caltech.edu/data/SPITZER/S4G/galaxies/NGC3627/P1/NGC3627.phot.1.fits,12484800,1894,1630
+NGC 3627,NGC3627,NGC3627.1.final_mask.fits,20ab8fb89686b09aa2f7275c2fee9526b1aed556845e059a7d19bbe8e570cf98,https://irsa.ipac.caltech.edu/data/SPITZER/S4G/galaxies/NGC3627/P2/NGC3627.1.final_mask.fits,6312960,1894,1630
+NGC 4736,NGC4736,NGC4736.phot.1.fits,4c6de50dfc4b2cbfc17fb35fddee9ec9f3040c8758c7d6c086c86e81750fc1d6,https://irsa.ipac.caltech.edu/data/SPITZER/S4G/galaxies/NGC4736/P1/NGC4736.phot.1.fits,23330880,2385,2421
+NGC 4736,NGC4736,NGC4736.1.final_mask.fits,ee5ac7b40ea040971282a59b202c2db986d53a88505b92f365554edd549e7857,https://irsa.ipac.caltech.edu/data/SPITZER/S4G/galaxies/NGC4736/P2/NGC4736.1.final_mask.fits,11784960,2385,2421
+NGC 4826,NGC4826,NGC4826.phot.1.fits,d943dd252cde081c45efcc0b56124f4eaef58aabe82aeb12c4041b6340399e72,https://irsa.ipac.caltech.edu/data/SPITZER/S4G/galaxies/NGC4826/P1/NGC4826.phot.1.fits,13829760,1874,1826
+NGC 4826,NGC4826,NGC4826.1.final_mask.fits,6eeeba99cda1d1b7324159295189d56a5a9d906f89f9c22bc55c743ab01680ed,https://irsa.ipac.caltech.edu/data/SPITZER/S4G/galaxies/NGC4826/P2/NGC4826.1.final_mask.fits,6989760,1874,1826
+NGC 5194,NGC5194,NGC5194.phot.1.fits,14ed9fb25485562717d197c87a6a6307e3e9c1e4fd7f378bd052300a2020bd2b,https://irsa.ipac.caltech.edu/data/SPITZER/S4G/galaxies/NGC5194/P1/NGC5194.phot.1.fits,21948480,2242,2416
+NGC 5194,NGC5194,NGC5194.1.final_mask.fits,0b0fa4938fccf9c9b63998b80ce1e630ddec0fac939a2312d739999bd55614c9,https://irsa.ipac.caltech.edu/data/SPITZER/S4G/galaxies/NGC5194/P2/NGC5194.1.final_mask.fits,11116800,2242,2416
