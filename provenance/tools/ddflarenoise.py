@@ -23,7 +23,7 @@ def read(name):
         return list(csv.DictReader(f))
 
 
-def forecasts(folder,info,mask,x,op,edges,grid,va,refits=()):
+def forecasts(folder,info,mask,x,op,edges,grid,va,refits=(),extra=None):
     gas = np.loadtxt('hi_profile_code.dat',skiprows=1)
     cfg = json.loads(Path('source_contract.json').read_text())
     maps = []
@@ -61,6 +61,10 @@ def forecasts(folder,info,mask,x,op,edges,grid,va,refits=()):
                     model = array(subset,'model_kms')**2
                     assert np.all(model>b) and np.all(np.diff(NODES*(model-b))>0)
                     curves['refit',cap] = model
+            if extra is not None:
+                for key,model in extra.get((tag,geometry),{}).items():
+                    assert key not in curves and model.shape==NODES.shape and np.all(model>0)
+                    curves[key] = model
             for key,model in curves.items():
                 image,n,step = source(gas,cfg,model,va,edges,grid)
                 t = np.arange(-n,n+1)*step
@@ -88,7 +92,7 @@ def forecasts(folder,info,mask,x,op,edges,grid,va,refits=()):
     return base
 
 
-def run(folder,refits=(),audit_block=None):
+def run(folder,refits=(),audit_block=None,extra=None):
     info = inspect(folder)
     grid,edges = [np.array(info[k])-375 for k in ('velocity_kms','edges_kms')]
     _,w,va = library(KPC,np.loadtxt('iorio.txt'))
@@ -96,8 +100,8 @@ def run(folder,refits=(),audit_block=None):
     mask,rings,axis = footprint(folder)
     x = np.column_stack([np.ones(len(axis)),axis[:,None]*(rings[:,None]==np.arange(7))])
     op = np.column_stack([x,x[:,1:]**2])
-    base = forecasts(folder,info,mask,x,op,edges,grid,va,refits)
-    assert len(base)==(96 if refits else 66)
+    base = forecasts(folder,info,mask,x,op,edges,grid,va,refits,extra)
+    assert len(base)==(96 if refits else 66)+sum(len(v) for v in (extra or {}).values())
     rng = np.random.default_rng(1763342)
     rows = []
     for j,half in enumerate(HALVES):
@@ -123,7 +127,8 @@ def run(folder,refits=(),audit_block=None):
                 noises = [((rng.normal(size=(N,len(d)))*np.sqrt(d.clip(0)))@u.T).reshape(N,2,23)
                           for _ in range(2)]
                 for (tag,geometry,key),stats in base.items():
-                    fit = solve(stats[j]+noises[int(key!=(0,0))])[...,1:]
+                    # Each pair is indexed by family and energy cap, zero for QUMOND.
+                    fit = solve(stats[j]+noises[int(key[1]!=0)])[...,1:]
                     assert fit.min()>0
                     data[tag,geometry,key,side] = np.log10(fit**2+va[2:9]**2)@slope.T
             if audit_block is not None:
