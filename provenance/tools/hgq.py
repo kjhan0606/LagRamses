@@ -80,9 +80,11 @@ for phot in read(src/'hgphot_inputs/phot.csv'):
 from scipy.ndimage import map_coordinates
 from analyze_qumond_spherical_reference import discrete_reference,A0_CGS
 
-def volume(n,dx,H,ml):
+def volume(n,dx,H,ml,gas_weight=1.):
     rho = np.zeros((n,n,n))
-    for (x,y,m),h,weight in [(gas_source,H/2,1.),(star_source,H,ml)]:
+    for (x,y,m),h,weight in [(gas_source,H/2,gas_weight),(star_source,H,ml)]:
+        if weight==0:
+            continue
         uv = np.array([x,y])/dx+n/2-.5
         low = np.floor(uv).astype(int)
         assert low.min()>=0 and low.max()<n-1, (low.min(),low.max(),n)
@@ -96,13 +98,16 @@ def volume(n,dx,H,ml):
         fraction = np.exp(-z*dx/h)*(-.5*np.expm1(-dx/h))
         np.testing.assert_allclose(fraction.sum(),1,atol=1e-12)
         rho += (scale*weight/dx**3)*plane[:,:,None]*fraction
-    expected = gas_source[2].sum()+ml*star_source[2].sum()
+    expected = gas_weight*gas_source[2].sum()+ml*star_source[2].sum()
     np.testing.assert_allclose(rho.sum()*dx**3,expected*scale,rtol=1e-11)
     return rho
 
 def solve(n,dx,H,ml):
     rho = volume(n,dx,H,ml)
     forces = discrete_reference(rho,dx,A0_CGS/1e-8)
+    return sample(forces,n,dx)
+
+def sample(forces,n,dx):
     samples = []
     for f in forces:
         assert np.isfinite(f).all()
@@ -122,30 +127,31 @@ def rms(a):
 
 test = np.arange(7)[:,None,None]**2+rays@np.array([1.,-2.])
 np.testing.assert_allclose(bend(test),0,atol=1e-13)
-bank = {}
-summary,details = [],[]
-with np.load(src/'hgz_1762299/forces.npz') as direct:
-    for H in (8,4):
-        ml = .6
-        g,s = direct[f'0.5_tan_1_25p5_0.2_{H}_isolated']
-        reference = g+ml*s
-        results = {}
-        for mesh,n,dx in [('base',288,4),('wide',576,4),('fine',576,2)]:
-            print(H,mesh,flush=True)
-            a,q = solve(n,dx,H,ml)
-            assert min(a.min(),q.min())>0
-            residual = bend(q-a)
-            results[mesh] = residual
-            bank[f'{mesh}_{H}'] = np.stack([a,q])
-            details.append(dict(height=H,mesh=mesh,n=n,dx=dx,
-                                newton_rel=rms(a-reference)/rms(reference),
-                                newton_bend_err=rms(bend(a-reference)),
-                                newton_bend=rms(bend(a)),qumond_bend=rms(bend(q)),
-                                residual=rms(residual),max_abs=np.max(abs(residual))))
-        b,w,f = (results[k] for k in ('base','wide','fine'))
-        for i,mid in enumerate((72,88,104)):
-            summary.append(dict(height=H,mid=mid,fine=rms(f[i]),box=rms(w[i]-b[i]),
-                                resolution=rms(f[i]-b[i]),same_sign=int(np.sum((b[i]*f[i]>0)&(w[i]*f[i]>0)))))
-save('summary.csv',summary)
-save('cases.csv',details)
-np.savez('forces.npz',r=r,rays=rays,**bank)
+if __name__ == '__main__':
+    bank = {}
+    summary,details = [],[]
+    with np.load(src/'hgz_1762299/forces.npz') as direct:
+        for H in (8,4):
+            ml = .6
+            g,s = direct[f'0.5_tan_1_25p5_0.2_{H}_isolated']
+            reference = g+ml*s
+            results = {}
+            for mesh,n,dx in [('base',288,4),('wide',576,4),('fine',576,2)]:
+                print(H,mesh,flush=True)
+                a,q = solve(n,dx,H,ml)
+                assert min(a.min(),q.min())>0
+                residual = bend(q-a)
+                results[mesh] = residual
+                bank[f'{mesh}_{H}'] = np.stack([a,q])
+                details.append(dict(height=H,mesh=mesh,n=n,dx=dx,
+                                    newton_rel=rms(a-reference)/rms(reference),
+                                    newton_bend_err=rms(bend(a-reference)),
+                                    newton_bend=rms(bend(a)),qumond_bend=rms(bend(q)),
+                                    residual=rms(residual),max_abs=np.max(abs(residual))))
+            b,w,f = (results[k] for k in ('base','wide','fine'))
+            for i,mid in enumerate((72,88,104)):
+                summary.append(dict(height=H,mid=mid,fine=rms(f[i]),box=rms(w[i]-b[i]),
+                                    resolution=rms(f[i]-b[i]),same_sign=int(np.sum((b[i]*f[i]>0)&(w[i]*f[i]>0)))))
+    save('summary.csv',summary)
+    save('cases.csv',details)
+    np.savez('forces.npz',r=r,rays=rays,**bank)
