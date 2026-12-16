@@ -1076,6 +1076,14 @@ backups. The runner budgets 2 GiB in available space for
 inputs and diagnostics. The filesystem showed 172 TiB available
 before submission and the runner rechecks at startup.
 
+[Both follow-up tests passed](results/fdm_subcycle_validation_1765969_1765970/).
+Run 1765969 exchanged parent credits across MPI ranks on 1536
+faces in each of 16 fine half-drifts. Run 1765970 used unequal
+child intervals on all four accepted parent steps. Both kept
+identical gas and FDM clocks and closed the parent mass balance
+within 1.16e-9 of the unsigned face transfers. Force convergence
+and the combined MPI and unequal-step case remain open.
+
 ### Matched baryonic accelerations for FDM and QUMOND
 
 [rar_zoom_fdm_bends.py](tools/rar_zoom_fdm_bends.py) uses one FDM

@@ -1,0 +1,4 @@
+Effective inputs under /gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_clock_1765970 for hjm_wave.
+Short fixed-patch L6 to L7 hydro and FDM clock reproduction, with 2 child steps per coarse step. Clock mode: verify-subcycle-unequal, fdm_kinetic=1, fdm_courant=0.5, fdm_wave_courant=0.000002, fdm_cn_tol=1.0d-13, fdm_hybrid=.true..
+noutput=1, unreachable aout=1.1 and tout=1.0d100. Periodic snapshot and backup intervals 1000000000.
+No simulation dumps or backups. Source and diagnostic data budget 2 GiB. Free bytes at launch 188149145796608.
