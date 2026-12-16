@@ -1395,6 +1395,24 @@ snapshots and no backups. Their effective inputs are
 and
 `/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_composite_spatial_1766266/mesh128/effective.nml`.
 
+[Grammar 1766280](results/fdm_uniform_projection_1766280/)
+measured the finite-resolution difference in the uniform
+reference. The 128- and 256-cubed runs used the same 13
+accepted gas and wave intervals and deposited their outputs
+on the common 128-cubed mesh. The uniform replay matches
+the archived HDF5 density fields. The two uniform histories
+differ by 0.213 per cent in final force and 0.00255 per cent
+in force change on the fine-interface mask, relative to the
+uniform 256-cubed final force. The base-128 composite history
+still differs by 5.13 per cent in final force and 5.12 per cent
+in force change from the finer uniform reference. The remaining
+difference therefore belongs to the coupled AMR comparison
+and cannot be attributed to the older uniform reference's
+resolution at the measured scales. Both uniform runs wrote
+only their initial and final projected gas and FDM density
+fields. The four files total 134217728 bytes with no full
+snapshots and no backups.
+
 ### Matched baryonic accelerations for FDM and QUMOND
 
 [rar_zoom_fdm_bends.py](tools/rar_zoom_fdm_bends.py) uses one FDM

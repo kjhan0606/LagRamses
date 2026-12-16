@@ -1,0 +1,7 @@
+Uniform wave+gas reference at 128 and 256 cubed, projected by volume to 128 cubed.
+noutput=2 at aout=0.009899999778717757,0.0101. Initial and final density-only events.
+Expected 33554432 bytes per event for two real64 grids, or 134217728 bytes across all four events.
+No full snapshots or backups. Periodic and backup counters are 1e9.
+Free bytes before launch: 186788916232192.
+effective=/gpfs/kjhan/RAR_QUMOND/runs/fdm_uniform_projection_1766280/mesh128/effective.nml
+effective=/gpfs/kjhan/RAR_QUMOND/runs/fdm_uniform_projection_1766280/mesh256/effective.nml
