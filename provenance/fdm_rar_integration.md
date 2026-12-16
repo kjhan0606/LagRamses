@@ -1013,6 +1013,34 @@ Expected output is logs and compact JSON, with zero HDF5 dumps
 or backups. Check the diagnostic closure before redirecting
 the parent credit into the proposed subcycle register.
 
+Grammar build 1765914 and native run 1765916 extend the
+subcycle clock and flux verification to two MPI ranks. The
+CN observer reports the number of faces whose parent credit
+belongs to another rank and their unsigned transferred mass.
+The two-rank test requires nonzero remote exchange during
+each fine half-drift and still requires closure of the
+accumulated parent credit. It writes no simulation snapshots.
+Its effective namelist is
+`/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_clock_1765916/hjm_wave/effective.nml`.
+The only scheduled scale factor is the unreachable 1.1 and
+both periodic output counters are one billion.
+
+Grammar 1765919 uses the verified one-rank executable to
+compare HJM–wave runs with and without subcycling at the
+same scale factor and CN tolerance. Both runs start from
+the same fixed patch and signed GRAFIC modes. The previous
+all-wave AMR and uniform controls are reused. The runner
+writes four AMR snapshots, two per new arm, at initialization
+and at scale factor 0.0101. The periodic output and backup
+clocks are disabled. The four files are budgeted at about
+0.32 GB and each is capped at 160 MiB. The launcher requires
+at least 4 GiB available and records the two effective
+namelists under
+`/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_interface_1765919`.
+The result measures the effect of the subcycled integration
+on this early force history. It does not establish spatial or
+temporal convergence of a galaxy.
+
 ### Matched baryonic accelerations for FDM and QUMOND
 
 [rar_zoom_fdm_bends.py](tools/rar_zoom_fdm_bends.py) uses one FDM
