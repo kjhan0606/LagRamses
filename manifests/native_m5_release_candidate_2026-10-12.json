@@ -746,6 +746,30 @@
       },
       "remaining": "Select and implement the conserved AMR receiver, including allocated source energy, radiative losses, and overlapping impulses. This source result does not exercise a gas momentum update."
     },
+    "mechanical_ccsn_receiver": {
+      "status": "validated_native_shell_source_and_receiver",
+      "scope": "Candidate uniform-ambient CCSN remnant closure. The source evaluates each event energy separately and applies the same SSP event weights. A resolved event retains its host-cell thermal input. The unresolved source assigns a finite energy budget and balances outward momentum across receiving hemispheres. The receiver budgets combined impulses in one connected set and rejects unsupported stencils before publication.",
+      "physical_basis": [
+        "https://doi.org/10.1093/mnras/sty674",
+        "https://doi.org/10.1088/0004-637X/802/2/99"
+      ],
+      "verification": "Intel and GNU native tests passed resolved and unresolved branches, conservative unequal solid angles, overlapping impulses, a uniform Galilean boost, radiative loss accounting and failure before mutation. Existing SNIa residual-deposition coverage also passes after correcting a fixture that previously expected virtual rows to be rejected.",
+      "logs": {
+        "ifx.log": {
+          "path": "/gpfs/kjhan/LRD_JWST/.ccsn-remnant-kernel.p0QQTV8j/ifx.log",
+          "sha256": "e21bfc50774fa6ce9370d23438a2478b708131575535bdbd14600ea2de79ae91"
+        },
+        "gfortran.log": {
+          "path": "/gpfs/kjhan/LRD_JWST/.ccsn-remnant-kernel.p0QQTV8j/gfortran.log",
+          "sha256": "12dfe87abf0d34675e412343ab0a0898efa148409c6368c188951d18bce80c3e"
+        },
+        "residual-validity.log": {
+          "path": "/gpfs/kjhan/LRD_JWST/.ccsn-remnant-kernel.p0QQTV8j/residual-validity.log",
+          "sha256": "3952d370846a09cfaee7d99ca0f8ceda105352bffcb45d973c143321e0a74402"
+        }
+      },
+      "remaining": "The native kernel has no hydrodynamic call site yet. The implementation still needs synchronized AMR leaf ownership and exchange, host energy debit coupled to the star progress commit, and an integrated mixed-AMR MPI/restart check."
+    },
     "native_coupled_validation": {
       "status": "passed_internal_mixed_stellar_feedback_radiation_and_dust",
       "scope": "Noncosmological six-step AGN-off and sink-off reference, M5, CPU CHIMES and D03/DL01 two-size co-moving dust. Kroupa effective SSP with publisher KL16/Fishlock and empirical N100/Maoz SNIa. Measured saved-state and deposition checks apply to this internal fixture.",

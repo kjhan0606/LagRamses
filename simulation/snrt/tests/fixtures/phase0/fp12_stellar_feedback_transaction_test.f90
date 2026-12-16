@@ -14,7 +14,7 @@ program fp12_stellar_feedback_transaction_test
        validate_field_map
   use stellar_ramses_bridge, only: ramses_bridge_ok, ramses_bridge_err_source, &
        build_stellar_source_unew_delta, build_snia_budget_unew_delta, &
-       deposit_snia_budget_to_unew
+       deposit_snia_budget_to_unew, build_ccsn_shell_source, stage_ccsn_shell_update
   implicit none
 
   integer, parameter :: nvar_test = 18
@@ -50,6 +50,8 @@ program fp12_stellar_feedback_transaction_test
   real(stellar_dp) :: common_merged_energy
 
   failures = 0
+  call check_ccsn_shell_source(failures)
+  call check_ccsn_shell_budget(failures)
   call expect(omp_get_max_threads() > 1, &
        'native transaction test is configured for multiple OpenMP threads', failures)
   if (omp_get_max_threads() <= 1) then
@@ -406,6 +408,99 @@ program fp12_stellar_feedback_transaction_test
   write(*, '(a)') 'FP12_STELLAR_FEEDBACK_TRANSACTION_TEST_OK'
 
 contains
+
+  subroutine check_ccsn_shell_source(failure_count)
+    integer, intent(inout) :: failure_count
+    real(stellar_dp), parameter :: tol = 2.0e-14_stellar_dp
+    real(stellar_dp) :: position(3,6), omega(6), energies(2), expected_events(2), total_energy, total_impulse
+    real(stellar_dp) :: impulse(3,6), budget(6), heat(6), masses(6), momentum(3,6)
+    real(stellar_dp) :: dp_cell(3,6), de_cell(6), light(6)
+    integer :: axis, status
+
+    position=0
+    do axis=1,3
+       position(axis,2*axis-1)=1
+       position(axis,2*axis)=-1
+    enddo
+    omega=[1.0_stellar_dp,2.0_stellar_dp,3.0_stellar_dp,4.0_stellar_dp,5.0_stellar_dp,6.0_stellar_dp]
+    energies=[1.0e51_stellar_dp,2.0e51_stellar_dp]
+    expected_events=[0.25_stellar_dp,0.5_stellar_dp]
+    total_energy=sum(energies*expected_events)
+    total_impulse=4.8e10_stellar_dp*solar_mass_cgs*sum(expected_events*(energies/1.0e51_stellar_dp) &
+         **(13.0_stellar_dp/14.0_stellar_dp))
+
+    call build_ccsn_shell_source(6,2,energies,expected_events,position,omega, &
+         1.0_stellar_dp,1.0_stellar_dp,1.0_stellar_dp,1.0_stellar_dp,impulse,budget,heat,status)
+    call expect(status==ramses_bridge_ok.and.all(impulse==0).and.all(budget==0), &
+         'resolved CCSN explosion energy stays in the host-cell path',failure_count)
+
+    call build_ccsn_shell_source(6,2,energies,expected_events,position,omega, &
+         100.0_stellar_dp,100.0_stellar_dp,1.0_stellar_dp,1.0_stellar_dp,impulse,budget,heat,status)
+    call expect(status==ramses_bridge_ok.and.abs(sum(budget)/total_energy-1)<tol, &
+         'unresolved source funds the shell with the IMF-weighted explosion energy',failure_count)
+    call expect(abs(sum(norm2(impulse,dim=1))/total_impulse-1)<tol.and. &
+         maxval(abs(sum(impulse,dim=2))/total_impulse)<tol.and.all(sum(position*impulse,dim=1)>0), &
+         'unequal solid angles yield outward balanced momenta with the event-wise terminal target',failure_count)
+    call expect(all(heat>0).and.all(heat<budget),'radiative cooling reduces only the heat allowance',failure_count)
+
+    masses=1.0e4_stellar_dp*solar_mass_cgs; momentum=0
+    heat=heat/budget
+    call stage_ccsn_shell_update(6,masses,momentum,impulse,budget,heat,dp_cell,de_cell,light,status)
+    call expect(status==ramses_bridge_ok.and.abs(sum(de_cell+light)/total_energy-1)<tol, &
+         'the physical source and the conservative receiver close the explosion energy together',failure_count)
+
+    position(:,2)=position(:,1)
+    call build_ccsn_shell_source(6,2,energies,expected_events,position,omega, &
+         100.0_stellar_dp,100.0_stellar_dp,1.0_stellar_dp,1.0_stellar_dp,impulse,budget,heat,status)
+    call expect(status/=ramses_bridge_ok.and.all(impulse==0).and.all(budget==0), &
+         'an open source stencil cannot apply an asymmetric radial kick',failure_count)
+  end subroutine check_ccsn_shell_source
+
+  subroutine check_ccsn_shell_budget(failure_count)
+    integer, intent(inout) :: failure_count
+    real(stellar_dp), parameter :: tol = 2.0e-14_stellar_dp
+    real(stellar_dp) :: mass(2), p(3,2), shell(3,2), budget(2), thermal(2), boost(3)
+    real(stellar_dp) :: dp_cell(3,2), de_cell(2), light(2), boosted_p(3,2)
+    real(stellar_dp) :: dp_boost(3,2), de_boost(2), light_boost(2), work(2)
+    integer :: i, status
+
+    mass=2; p=0; shell=0; shell(1,:)=[4.0_stellar_dp,-4.0_stellar_dp]
+    budget=2; thermal=0.25_stellar_dp
+    ! Two aligned remnants each saturate the per-cell budget in isolation.
+    ! The combined impulse would cost four rather than two units per cell.
+    call stage_ccsn_shell_update(2,mass,p,shell,budget,thermal,dp_cell,de_cell,light,status)
+    call expect(status==ramses_bridge_ok,'overlapping CCSN increments stage successfully',failure_count)
+    call expect(vectors_close(dp_cell(1,:),sqrt(0.5_stellar_dp)*shell(1,:),tol), &
+         'combined kinetic work includes the cross term and caps the kick',failure_count)
+    call expect(maxval(abs(sum(dp_cell,dim=2)))<tol,'scaled CCSN kick has zero net momentum',failure_count)
+    call expect(vectors_close(de_cell+light,budget,tol).and.maxval(light)<tol, &
+         'kinetic cap consumes only its assigned explosion energy',failure_count)
+
+    ! Decelerating existing gas thermalizes the lost kinetic work. Cooling
+    ! here can remove only the unspent explosion budget.
+    p(1,:)=[-1.0_stellar_dp,1.0_stellar_dp]; shell(1,:)=-p(1,:); budget=1
+    call stage_ccsn_shell_update(2,mass,p,shell,budget,thermal,dp_cell,de_cell,light,status)
+    work=0.5_stellar_dp*sum((p+dp_cell)**2-p**2,dim=1)/mass
+    call expect(status==ramses_bridge_ok.and.vectors_close(light,[0.75_stellar_dp,0.75_stellar_dp],tol), &
+         'radiative loss excludes kinetic energy of pre-existing gas',failure_count)
+    call expect(vectors_close(de_cell-work,[0.5_stellar_dp,0.5_stellar_dp],tol), &
+         'dissipated gas motion stays in internal energy',failure_count)
+
+    boost=[2.5_stellar_dp,-3.0_stellar_dp,1.0_stellar_dp]
+    do i=1,2
+       boosted_p(:,i)=p(:,i)+mass(i)*boost
+    enddo
+    call stage_ccsn_shell_update(2,mass,boosted_p,shell,budget,thermal,dp_boost,de_boost,light_boost,status)
+    call expect(status==ramses_bridge_ok.and.all(abs(dp_cell-dp_boost)<tol).and. &
+         vectors_close(light,light_boost,tol),'momentum and radiative loss are Galilean invariant',failure_count)
+    call expect(vectors_close(de_boost-de_cell,matmul(boost,dp_cell),tol).and. &
+         abs(sum(de_boost+light_boost)-sum(budget))<tol,'boost work cancels across the impulse pair',failure_count)
+
+    shell(:,2)=0
+    call stage_ccsn_shell_update(2,mass,p,shell,budget,thermal,dp_cell,de_cell,light,status)
+    call expect(status/=ramses_bridge_ok.and.all(dp_cell==0).and.all(de_cell==0).and.all(light==0), &
+         'a one-sided stencil is rejected before publishing any increment',failure_count)
+  end subroutine check_ccsn_shell_budget
 
   logical function vectors_close(actual, expected, tolerance)
     real(stellar_dp), intent(in) :: actual(:), expected(:)

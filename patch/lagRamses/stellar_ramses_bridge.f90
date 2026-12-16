@@ -10,6 +10,7 @@
 module stellar_ramses_bridge
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use stellar_enrichment_config, only: stellar_dp, n_stellar_elements
+  use stellar_native_units, only: solar_mass_cgs
   use stellar_enrichment_contract, only: stellar_source_t, &
        delayed_cooling_source_mass, generic_metal_ejecta_mass,radioactive_source_valid
   use stellar_snia_physical_contract, only: snia_event_budget_t
@@ -34,8 +35,179 @@ module stellar_ramses_bridge
   public :: deposit_snia_budget_to_uold
   public :: build_snia_budget_unew_delta
   public :: deposit_snia_budget_to_unew
+  public :: build_ccsn_shell_source, stage_ccsn_shell_update
 
 contains
+
+  pure subroutine build_ccsn_shell_source(n_cells, n_events, energy_erg, expected_count, &
+       offset, solid_angle, cell_width_pc, injection_radius_pc, hydrogen_cm3, metallicity_solar, &
+       impulse_cgs, shell_energy_erg, thermal_weighted_erg, ierr)
+    ! Form an extensive shell request from individual CCSN knots. Only energy
+    ! assigned to the shell is returned: the caller debits exactly this amount
+    ! from the existing host-cell explosion energy. Thermal-weighted energy is
+    ! additive across overlapping sources.
+    integer, intent(in) :: n_cells, n_events
+    real(stellar_dp), intent(in) :: energy_erg(n_events), expected_count(n_events)
+    real(stellar_dp), intent(in) :: offset(3,n_cells), solid_angle(n_cells)
+    real(stellar_dp), intent(in) :: cell_width_pc, injection_radius_pc, hydrogen_cm3, metallicity_solar
+    real(stellar_dp), intent(out) :: impulse_cgs(3,n_cells), shell_energy_erg(n_cells), thermal_weighted_erg(n_cells)
+    integer, intent(out) :: ierr
+
+    real(stellar_dp), parameter :: terminal_momentum_cgs = 4.8e5_stellar_dp*solar_mass_cgs*1.0e5_stellar_dp
+    real(stellar_dp) :: z_factor, energy51, radius_pc, cooling_pc, retained
+    real(stellar_dp) :: total_energy, weighted_thermal, total_impulse, weighted_energy
+    real(stellar_dp) :: omega, distance, normalizer, positive(3), negative(3)
+    real(stellar_dp) :: direction(3,n_cells)
+    integer :: i, axis
+
+    impulse_cgs=0; shell_energy_erg=0; thermal_weighted_erg=0
+    ierr=ramses_bridge_err_argument
+    if(.not.all(ieee_is_finite([cell_width_pc,injection_radius_pc,hydrogen_cm3,metallicity_solar])))return
+    if(cell_width_pc<=0.or.injection_radius_pc<=0.or.hydrogen_cm3<=0.or.metallicity_solar<0)return
+    if(.not.all(ieee_is_finite(energy_erg)).or..not.all(ieee_is_finite(expected_count)))return
+    if(any(energy_erg<=0).or.any(expected_count<0))return
+
+    ! Hopkins et al. 2018, MNRAS 477, 1578, sec. 2.3, terminal momentum,
+    ! cooling radius and post-shock thermal decay. Continue the low-Z fit
+    ! at its value at 0.01 solar. A uniform ambient medium represents the
+    ! stencil. Use the one-third resolution criterion of Kim & Ostriker
+    ! 2015 with this cooling scale; below it retain resolved thermal input.
+    z_factor=max(0.01_stellar_dp,metallicity_solar)**(-0.14_stellar_dp)
+    radius_pc=max(cell_width_pc,injection_radius_pc)
+    total_energy=0; weighted_thermal=0; total_impulse=0
+    do i=1,n_events
+       if(expected_count(i)==0)cycle
+       energy51=energy_erg(i)/1.0e51_stellar_dp
+       cooling_pc=28.4_stellar_dp*hydrogen_cm3**(-3.0_stellar_dp/7.0_stellar_dp) &
+            *energy51**(2.0_stellar_dp/7.0_stellar_dp)*z_factor
+       if(.not.ieee_is_finite(cooling_pc).or.cooling_pc<=0)return
+       if(radius_pc<cooling_pc/3)cycle
+       retained=(min(cooling_pc,radius_pc)/radius_pc)**6.5_stellar_dp
+       weighted_energy=expected_count(i)*energy_erg(i)
+       total_energy=total_energy+weighted_energy
+       weighted_thermal=weighted_thermal+weighted_energy*retained
+       ! Before cooling, shell momentum scales as the square root of the
+       ! swept-up mass. The subsequent receiver cap uses its actual gas mass.
+       total_impulse=total_impulse+expected_count(i)*terminal_momentum_cgs &
+            *energy51**(13.0_stellar_dp/14.0_stellar_dp)*hydrogen_cm3**(-1.0_stellar_dp/7.0_stellar_dp) &
+            *z_factor**1.5_stellar_dp*(min(radius_pc,cooling_pc)/cooling_pc)**1.5_stellar_dp
+    enddo
+    if(.not.all(ieee_is_finite([total_energy,weighted_thermal,total_impulse])))return
+    if(total_energy==0)then
+       ierr=ramses_bridge_ok;return
+    endif
+
+    ierr=ramses_bridge_err_target
+    if(.not.all(ieee_is_finite(solid_angle)).or..not.all(ieee_is_finite(offset)))return
+    if(any(solid_angle<0))return
+    omega=sum(solid_angle)
+    if(.not.ieee_is_finite(omega).or.omega<=0)return
+    direction=0
+    do i=1,n_cells
+       if(solid_angle(i)==0)cycle
+       distance=norm2(offset(:,i))
+       if(.not.ieee_is_finite(distance).or.distance<=0)return
+       direction(:,i)=(solid_angle(i)/omega)*(offset(:,i)/distance)
+    enddo
+    positive=sum(max(direction,0.0_stellar_dp),dim=2)
+    negative=sum(max(-direction,0.0_stellar_dp),dim=2)
+    if(any(positive<=0).or.any(negative<=0))return
+    ! Balance each Cartesian component between its two hemispheres and then
+    ! set the total scalar impulse. Individual vectors still point outward.
+    do axis=1,3
+       direction(axis,:)=direction(axis,:)*merge(negative(axis),positive(axis),direction(axis,:)>0) &
+            /(positive(axis)+negative(axis))
+    enddo
+    normalizer=sum(norm2(direction,dim=1))
+    if(normalizer<=0)return
+    impulse_cgs=total_impulse*(direction/normalizer)
+    shell_energy_erg=total_energy*(solid_angle/omega)
+    thermal_weighted_erg=weighted_thermal*(solid_angle/omega)
+    ierr=ramses_bridge_ok
+  end subroutine build_ccsn_shell_source
+
+  pure subroutine stage_ccsn_shell_update(n_cells, mass, momentum, shell_impulse, &
+       available_energy, thermal_retention, delta_momentum, delta_energy, radiated_energy, ierr)
+    ! Extensive code units, after ordinary ejecta mass and bulk momentum have
+    ! been staged. Use one batch per connected set of overlapping remnants.
+    ! The AMR caller supplies the sum of the balanced impulses and energy
+    ! allocations from all sources at each cell. The outputs are scratch
+    ! increments; the caller may commit them only after collective success.
+    integer, intent(in) :: n_cells
+    real(stellar_dp), intent(in) :: mass(n_cells), momentum(3,n_cells), shell_impulse(3,n_cells)
+    real(stellar_dp), intent(in) :: available_energy(n_cells), thermal_retention(n_cells)
+    real(stellar_dp), intent(out) :: delta_momentum(3,n_cells), delta_energy(n_cells), radiated_energy(n_cells)
+    integer, intent(out) :: ierr
+
+    real(stellar_dp), parameter :: tolerance = 128*epsilon(1.0_stellar_dp)
+    real(stellar_dp) :: frame(3), net_impulse(3), impulse_norm, total_mass
+    real(stellar_dp) :: factor, linear, quadratic, scale, discriminant, budget, local_limit
+    real(stellar_dp) :: work, spare
+    integer :: i
+
+    delta_momentum=0; delta_energy=0; radiated_energy=0
+    ierr=ramses_bridge_err_argument
+    if(n_cells<=0)return
+    if(.not.all(ieee_is_finite(mass)).or..not.all(ieee_is_finite(momentum)).or. &
+         .not.all(ieee_is_finite(shell_impulse)).or..not.all(ieee_is_finite(available_energy)).or. &
+         .not.all(ieee_is_finite(thermal_retention)))return
+    if(any(mass<=0).or.any(available_energy<0).or.any(thermal_retention<0).or.any(thermal_retention>1))return
+
+    net_impulse=sum(shell_impulse,dim=2)
+    impulse_norm=sum(abs(shell_impulse))
+    total_mass=sum(mass)
+    ierr=ramses_bridge_err_closure
+    if(.not.all(ieee_is_finite(net_impulse)).or..not.ieee_is_finite(impulse_norm).or. &
+         .not.ieee_is_finite(total_mass))return
+    if(any(abs(net_impulse)>tolerance*impulse_norm))return
+    frame=sum(momentum/total_mass,dim=2)
+    if(.not.all(ieee_is_finite(frame)))return
+
+    ! The common scale preserves cancellation between opposite impulses.
+    ! Limit the kinetic work of the combined kick, including cross terms
+    ! between remnants that reach the same cell. The work is evaluated in
+    ! the mass-weighted frame of the receiving gas.
+    factor=1
+    do i=1,n_cells
+       linear=dot_product(momentum(:,i)/mass(i)-frame,shell_impulse(:,i))
+       quadratic=0.5_stellar_dp*dot_product(shell_impulse(:,i),shell_impulse(:,i)/mass(i))
+       if(.not.ieee_is_finite(linear).or..not.ieee_is_finite(quadratic))return
+       scale=max(abs(linear),quadratic,available_energy(i))
+       if(scale==0)cycle
+       linear=linear/scale
+       quadratic=quadratic/scale
+       budget=available_energy(i)/scale
+       if(linear+quadratic<=budget)cycle
+       discriminant=sqrt(linear**2+4*quadratic*budget)
+       if(linear>=0)then
+          local_limit=0
+          if(budget>0)local_limit=2*budget/(discriminant+linear)
+       else
+          local_limit=(discriminant-linear)/(2*quadratic)
+       endif
+       factor=min(factor,local_limit)
+    enddo
+
+    do i=1,n_cells
+       delta_momentum(:,i)=factor*shell_impulse(:,i)
+       linear=dot_product(momentum(:,i)/mass(i)-frame,delta_momentum(:,i))
+       quadratic=0.5_stellar_dp*dot_product(delta_momentum(:,i),delta_momentum(:,i)/mass(i))
+       work=linear+quadratic
+       if(work-available_energy(i)>tolerance*max(abs(linear),quadratic,available_energy(i)))exit
+       ! Only the unused explosion allocation is eligible for radiative
+       ! losses. Negative work thermalizes kinetic energy already in the
+       ! gas. The boost correction puts the increment back in the grid frame.
+       spare=max(available_energy(i)-max(work,0.0_stellar_dp),0.0_stellar_dp)
+       radiated_energy(i)=spare*(1-thermal_retention(i))
+       delta_energy(i)=available_energy(i)-radiated_energy(i)+dot_product(frame,delta_momentum(:,i))
+       if(.not.ieee_is_finite(delta_energy(i)))exit
+    enddo
+    if(i<=n_cells)then
+       delta_momentum=0; delta_energy=0; radiated_energy=0
+       return
+    endif
+    ierr=ramses_bridge_ok
+  end subroutine stage_ccsn_shell_update
 
   subroutine deposit_source_to_uold(source, nvar, n_cells, cell_volume, &
        weights, density_var, energy_var, momentum_var, element_var, uold, &

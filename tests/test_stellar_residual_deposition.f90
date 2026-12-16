@@ -182,7 +182,8 @@ program test_stellar_residual_deposition
   call expect_close(snia_unew(1,5), snia_uold(5,2), 30)
   call expect_close(snia_unew(2,6), snia_uold(6,1), 31)
 
-  owner_rank(2) = 8
+  ! Nonlocal owners are valid for virtual rows. A negative owner is invalid.
+  owner_rank(2) = -1
   snia_unew = 0.0_stellar_dp
   call deposit_snia_budget_to_unew(snia_budget, snia_coupling, snia_velocity, &
        scale_length_cgs, scale_density_cgs, scale_velocity_cgs, nvar, 2, 2, &
