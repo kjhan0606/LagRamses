@@ -2786,6 +2786,16 @@ opposing face kicks give zero net linear impulse and a torque of
 This example checks the face weights and leaf centers, independently of
 the energy cap.
 
+The revised coupling adjusts nonnegative weights along the actual radial
+vectors from the host to the recipient leaf centers. It normalizes the
+scalar impulse and sets the vector sum to zero before overlapping shells
+are combined. Each individual kick is collinear with its lever arm.
+Grammar job `1763315` passed the Intel and GNU bridge regressions for the
+2:1 stencil above, including outward direction, scalar impulse and both
+moment sums. This is native kernel evidence. The integrated mixed-level,
+cross-rank job `1763339` is a separate validation of owner and timestep
+synchronization.
+
 The existing `gpu_*` RUN_PARAMS remain independent: `radiation_transport='none'`
 does not turn CUDA hydro/Poisson on or off. The current cosmological dust
 composition admission explicitly rejects `gpu_hydro`; the H200 comparison
