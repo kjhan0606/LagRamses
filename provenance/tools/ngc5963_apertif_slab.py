@@ -72,12 +72,18 @@ def measure(data):
     step_hz = image_header["CDELT3"]
     frequencies = image_header["CRVAL3"] + (chan+1-image_header["CRPIX3"])*step_hz
     delta_mhz = (frequencies-LINE_HZ)/1e6
-    side = (abs(delta_mhz) >= .90) & (abs(delta_mhz) <= 1.23)
-    if min(np.count_nonzero(side & (delta_mhz < 0)), np.count_nonzero(side & (delta_mhz > 0))) < 20:
-        raise ValueError("The download does not cover both fixed baseline windows")
-    usable = np.isfinite(cube).all(axis=0)
-    if usable.mean() < .95:
-        raise ValueError("Too many blank pixels to check the fixed sky window")
+    finite_fraction = np.isfinite(cube).mean(axis=(1, 2))
+    in_baseline = (abs(delta_mhz) >= .90) & (abs(delta_mhz) <= 1.23)
+    in_line = abs(delta_mhz) <= .75
+    sampled = finite_fraction >= .95
+    side = in_baseline & sampled
+    if min(np.count_nonzero(side & (delta_mhz < 0)), np.count_nonzero(side & (delta_mhz > 0))) < 16:
+        raise ValueError(f"Insufficient baseline after the data coverage cut: "
+                         f"{int((side & (delta_mhz < 0)).sum())} lower, "
+                         f"{int((side & (delta_mhz > 0)).sum())} upper channels")
+    usable = np.isfinite(cube[(in_line | in_baseline) & sampled]).all(axis=0)
+    if usable.mean() < .90:
+        raise ValueError(f"Common spatial coverage is only {usable.mean():.3f}")
     design = np.column_stack((np.ones(len(cube)), delta_mhz))
     coeff, _, _, _ = np.linalg.lstsq(design[side], cube[side][:, usable], rcond=None)
     residual = cube[:, usable] - design @ coeff
@@ -90,12 +96,16 @@ def measure(data):
         target_frequency_hz=LINE_HZ, channel_width_km_s=channel_width,
         input_channels=[int(chan[0]), int(chan[-1])],
         baseline_channels=int(side.sum()), usable_fraction=float(usable.mean()),
+        flagged_baseline_channels=int((in_baseline & ~sampled).sum()),
         blank_sky_median_channel_rms_mJy_per_dirty_beam=float(np.median(np.std(residual[side][:, blank], axis=1))*1e3),
         beam={str(k): beam_shape(data / f"beam_{k}.f32be") for k in PSF_CHANNELS},
         integrals={},
     )
     for limit in (.55, .75):
-        on = abs(delta_mhz) <= limit
+        requested = abs(delta_mhz) <= limit
+        on = requested & sampled
+        if np.count_nonzero(on) < .8 * np.count_nonzero(requested):
+            raise ValueError(f"More than 20 per cent of the {limit} MHz line window is missing")
         integrated = residual[on].sum(axis=0)*channel_width
         background = integrated[blank]
         sky_median = float(np.median(background))
@@ -103,6 +113,7 @@ def measure(data):
         label = str(round(limit*100))
         info["integrals"][label] = dict(
             line_halfwidth_mhz=limit, line_channels=int(on.sum()),
+            missing_line_channels=int((requested & ~sampled).sum()),
             central_peak_jy_beam_km_s=float(np.max(integrated[centre])),
             blank_median_jy_beam_km_s=sky_median, blank_mad_jy_beam_km_s=sky_mad,
             central_pixels_above_five_blank_mad=int(np.count_nonzero(integrated[centre] > sky_median+5*sky_mad)),
