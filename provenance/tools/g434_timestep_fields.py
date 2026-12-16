@@ -24,7 +24,7 @@ def read_fields(gas, gravity, slab, parents, children):
     return rho - 1., velocity, energy, force
 
 
-def compare(reference, coarser, marker):
+def compare(reference, coarser, marker, comparison="timestep"):
     keys = ("aexp", "time", "omega_m", "omega_b", "h0", "boxlen", "boxlen_ini", "gamma")
     totals = np.zeros((2, 4, 3))
     volume = np.zeros(2, dtype=np.int64)
@@ -38,8 +38,12 @@ def compare(reference, coarser, marker):
             raise ValueError("Expected matching periodic Group 434 mesh levels")
         aexp = float(headers[0]["aexp"].item())
         reference_step, candidate_step = [int(h["nstep_coarse"].item()) for h in headers]
-        if (reference_step,candidate_step) != (24,16):
+        expected_step = {"timestep": 16, "newtonian": 24}[comparison]
+        if (reference_step,candidate_step) != (24,expected_step):
             raise ValueError("Unexpected common-epoch checkpoints")
+        enabled = [bool(h["qumond_force_enabled"].item()) for h in headers]
+        if enabled != [True, comparison == "timestep"]:
+            raise ValueError("Unexpected QUMOND force modes at the two endpoints")
         last = grids[0][1]
         for level in range(LEVEL,last+1):
             label = f"level_{level}"
@@ -91,8 +95,9 @@ if __name__ == "__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     for name in ("reference","coarser","mask","output"):
         parser.add_argument(name,type=Path)
+    parser.add_argument("--comparison", choices=("timestep", "newtonian"), default="timestep")
     args=parser.parse_args()
     marker,_=refmap(args.mask)
     with args.output.open("x") as out:
-        json.dump(compare(args.reference,args.coarser,marker),out,indent=2,allow_nan=False)
+        json.dump(compare(args.reference,args.coarser,marker,args.comparison),out,indent=2,allow_nan=False)
         out.write("\n")

@@ -23,6 +23,8 @@ fft_build=${6:-}
 baseline_job=${7:-}
 tracer_build=${8:-}
 fft_regression=${9:-}
+newton_output=false
+newton_segments=()
 case "$continuation" in
     standard|profile) timestep=0.01; steps=1 ;;
     matched_full) timestep=0.085; steps=1 ;;
@@ -32,8 +34,14 @@ case "$continuation" in
         timestep=0.085
         steps=4
         if (( $# > 10 )); then
-            test "$#" -eq 12
+            if (( $# == 13 )); then
+                test "${13}" = --endpoint-snapshot
+                newton_output=true
+            else
+                test "$#" -eq 12
+            fi
             steps=24
+            newton_segments=("${11}" "${12}")
         fi
         ;;
     adaptive_probe) timestep=0.17; steps=1; paired_control=${10:?Pass the two-step control job} ;;
@@ -106,7 +114,9 @@ esac
 budget=268435456
 if [[ "$phase" == checkpoint ]]; then budget=25769803776; fi
 if [[ "$phase" == adaptive ]]; then budget=1073741824; fi
-if [[ "$continuation" == adaptive_segment || "$continuation" == adaptive_resume ]]; then budget=25769803776; fi
+if [[ "$continuation" == adaptive_segment || "$continuation" == adaptive_resume || "$newton_output" == true ]]; then
+    budget=25769803776
+fi
 test "$free" -gt "$budget"
 stage=$base/runs/qumond_g434_sources_$mode
 if [[ "$phase" == compare ]]; then
@@ -150,6 +160,7 @@ if [[ "$continuation" == adaptive_segment ]]; then
 elif [[ "$continuation" == adaptive_newton ]]; then
     max_step=$steps
     use_mond=.false.
+    if [[ "$newton_output" == true ]]; then period=$steps; fi
 fi
 if [[ "$phase" == resume ]]; then
     [[ "$checkpoint_job" =~ ^[1-9][0-9]*$ ]]
@@ -294,14 +305,14 @@ if [[ "$continuation" == adaptive_newton ]]; then
      sha256sum --strict --status -c artifacts.sha256 inputs.sha256 parents.sha256)
     cmp ramses_final3d "$control/ramses_final3d"
     printf 'requested_nodes=%s ranks_per_node=%s\n' "$nodes" "$ranks_per_node" | cmp - "$control/layout.txt"
-    diff -u <(sed -e 's/^ foutput=4$/ foutput=1000000000/' \
+    diff -u <(sed -e "s/^ foutput=4$/ foutput=$period/" \
         -e "s/^ nstepmax=4$/ nstepmax=$max_step/" "$control/effective.nml") \
         <(sed 's/^ use_mond=.false.$/ use_mond=.true./' effective.nml)
     cmp parents.sha256 "$control/parents.sha256"
     sha256sum "$control/artifacts.sha256" >> parents.sha256
     gravity_refs=("$control/summary.json")
     previous=$control
-    for job in "${@:11}"; do
+    for job in "${newton_segments[@]}"; do
         [[ "$job" =~ ^[1-9][0-9]*$ ]]
         segment=$base/runs/qumond_g434_sources_$job
         (cd "$segment"
@@ -331,12 +342,18 @@ fi
 if [[ "$phase" == adaptive ]]; then
     printf 'Initial L8 through L12 level tracer plus gas mass cuts. L13 allowed.\n' >> output_policy.txt
 fi
-if [[ "$phase" == checkpoint || "$continuation" == adaptive_segment || "$continuation" == adaptive_resume ]]; then
+if [[ "$phase" == checkpoint || "$continuation" == adaptive_segment ||
+      "$continuation" == adaptive_resume || "$newton_output" == true ]]; then
     printf 'Write one HDF5 checkpoint after %s steps. Reference size 15.43 GB. Expected <=24 GiB.\n' "$steps" >> output_policy.txt
     if [[ "$continuation" == adaptive_resume && -n "$paired_epoch" ]]; then
         printf 'Target reference aexp %s, z=94.521515545. Output only at the matched endpoint.\n' \
             "$("$python" -B -c 'import json,sys; print(json.load(open(sys.argv[1]))["final_scale_factor"])' \
                  "$epoch_control/summary.json")" >> output_policy.txt
+    fi
+    if [[ "$newton_output" == true ]]; then
+        printf 'Newtonian matched endpoint aexp=%s only.\n' \
+            "$("$python" -B -c 'import json,sys; print(json.load(open(sys.argv[1]))["final_scale_factor"])' \
+                "${gravity_refs[-1]}")" >> output_policy.txt
     fi
 else
     printf 'No new snapshots.\n' >> output_policy.txt
@@ -386,7 +403,8 @@ if [[ -n "$prior_output" ]]; then
         test -f "output_$new_output/COMPLETE"
         test -s "output_$new_output/data_$new_output.h5"
     fi
-elif [[ "$phase" == compare || "$phase:$continuation" == adaptive:standard || "$continuation" == adaptive_newton ]]; then
+elif [[ "$phase" == compare || "$phase:$continuation" == adaptive:standard ||
+        ( "$continuation" == adaptive_newton && "$newton_output" == false ) ]]; then
     test -z "$(find . -maxdepth 1 -type d -name 'output_*' -print -quit)"
 else
     test "$(find . -maxdepth 1 -type d -name 'output_*' -printf '%f\n')" = output_00001
@@ -462,6 +480,10 @@ case "$phase" in
         elif [[ "$continuation" == adaptive_probe ]]; then
             echo G434_QUMOND_ADAPTIVE_TIMESTEP_VERIFIED > COMPLETE
         elif [[ "$continuation" == adaptive_newton ]]; then
+            if [[ "$newton_output" == true ]]; then
+                sha256sum output_00001/{COMPLETE,data_00001.h5} > checkpoint.sha256
+                sha256sum checkpoint.sha256 >> artifacts.sha256
+            fi
             echo G434_NEWTON_GRAVITY_CONTROL_VERIFIED > COMPLETE
         else
             echo G434_QUMOND_ADAPTIVE_FIRST_STEP_VERIFIED > COMPLETE

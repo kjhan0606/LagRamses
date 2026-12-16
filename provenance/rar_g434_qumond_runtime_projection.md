@@ -54,6 +54,29 @@ normalize local density, velocity, or force differences. An eventual
 local comparison requires matching output fields or a matched reduction
 from the Newtonian branch.
 
+Grammar 1765493 measured the volume-integrated force norm of the
+fine-step QUMOND checkpoint at z = 94.521516. The original zoom mask
+contains 54,902,550 leaves and a code volume of 0.000900984. Its force
+norm is 1.31627e-8 in code units, compared with 7.38536e-7 over the full
+periodic box. The latter recovers the native publication log. The
+reverse triangle inequality bounds the regional force difference below
+by the regional QUMOND norm minus the global Newtonian norm, floored
+at zero. The pending calculation uses the terminal Newtonian norm to
+evaluate this lower bound and normalizes the timestep difference by it
+only where the bound is positive.
+
+The zoom region can have a vanishing lower bound even when the local
+gravity signal is large. The matched Newtonian output mode therefore
+retains one HDF5 snapshot after 24 coarse steps using the same initial
+gas, MPI layout, timestep cap, and background as the preceding
+Newtonian control. It uses a dummy scheduled scale factor of 1.1,
+periodic output at step 24, no backups, and a 24 GiB disk limit.
+The reference output is 15.43 GB. A dependent comparison requires
+matching geometry and epoch and evaluates the regional timestep
+difference divided by the QUMOND minus Newtonian difference for
+density contrast, velocity, specific internal energy, and force.
+Each ratio uses the same volume weighting on corresponding AMR leaves.
+
 Before a long evolution beyond incipient collapse, branch from the
 same pre-collapse checkpoint and compare the gas at two resolutions.
 Track whether the densest gas and the first star-forming region occupy
