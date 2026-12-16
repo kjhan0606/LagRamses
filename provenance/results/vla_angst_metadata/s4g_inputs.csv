@@ -1,0 +1,11 @@
+object,file,url,sha256,bytes,ny,nx,units
+ESO540-031,ESO540-031.phot.1.fits,https://irsa.ipac.caltech.edu/data/SPITZER/S4G/galaxies/ESO540-031/P1/ESO540-031.phot.1.fits,326dde36ca4a2a6e19df31f908be8c5bd9c7747e9c43dd895b27ca1362f6cf5f,3980160,1021,960,MJy/sr
+ESO540-031,ESO540-031.1.final_mask.fits,https://irsa.ipac.caltech.edu/data/SPITZER/S4G/galaxies/ESO540-031/P2/ESO540-031.1.final_mask.fits,04cb553bef83dbc8ca5a68165bbd2de4923589c24621a11deceddb68bfd8de67,2021760,1021,960,MJy/sr
+UGC06817,UGC06817.phot.1.fits,https://irsa.ipac.caltech.edu/data/SPITZER/S4G/galaxies/UGC06817/P1/UGC06817.phot.1.fits,1edefa988ff77ca3c966ebc0399be398b3edd3c6862c0ed43b01832f6ff952e5,3801600,1061,882,MJy/sr
+UGC06817,UGC06817.1.final_mask.fits,https://irsa.ipac.caltech.edu/data/SPITZER/S4G/galaxies/UGC06817/P2/UGC06817.1.final_mask.fits,d49a9caa0ff1c07a44257aa53df2b0fd56f2d02ec8b308a0ca8ea3079b66caf2,1932480,1061,882,MJy/sr
+UGC08651,UGC08651.phot.1.fits,https://irsa.ipac.caltech.edu/data/SPITZER/S4G/galaxies/UGC08651/P1/UGC08651.phot.1.fits,1fe4f30fa1ac1127bb473e1399b6be8bf19afb5e22b5949411c5a09244301aa3,3470400,1077,792,MJy/sr
+UGC08651,UGC08651.1.final_mask.fits,https://irsa.ipac.caltech.edu/data/SPITZER/S4G/galaxies/UGC08651/P2/UGC08651.1.final_mask.fits,625c43daa98feb3df5613f292a032e55fe56eaf243007f54849ee72649063ce5,1768320,1077,792,MJy/sr
+UGC08760,UGC08760.phot.1.fits,https://irsa.ipac.caltech.edu/data/SPITZER/S4G/galaxies/UGC08760/P1/UGC08760.phot.1.fits,eccb10b4e13093e3f5cfe7d5d71b1549e6e176ffc08bf2f71d12d0ba964bfb92,3617280,1072,830,MJy/sr
+UGC08760,UGC08760.1.final_mask.fits,https://irsa.ipac.caltech.edu/data/SPITZER/S4G/galaxies/UGC08760/P2/UGC08760.1.final_mask.fits,ee71ed101733f5c1ac4bcf9e2da4331a7016184748bf974cf4a20844def23ce0,1840320,1072,830,MJy/sr
+UGC09240,UGC09240.phot.1.fits,https://irsa.ipac.caltech.edu/data/SPITZER/S4G/galaxies/UGC09240/P1/UGC09240.phot.1.fits,e462208e44e726859c5aaf77c6ab1e3c04d957923359263adbec3866b3345b8b,3415680,1077,779,MJy/sr
+UGC09240,UGC09240.1.final_mask.fits,https://irsa.ipac.caltech.edu/data/SPITZER/S4G/galaxies/UGC09240/P2/UGC09240.1.final_mask.fits,d6d90a1cb2b7b747fe117d42177b9fbd250a31a984df8013a6333dea926af709,1739520,1077,779,MJy/sr

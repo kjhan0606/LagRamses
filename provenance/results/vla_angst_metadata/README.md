@@ -33,3 +33,9 @@ For reproduction, extract preprint pages 29 to 30 and 41 to 43 with
 catalogue, and a fresh CSV path to `provenance/tools/vla_angst_metadata.py`
 from the repository root. The other lists come from the recorded
 project archives. The run does not read velocity columns.
+
+The five 3.6 micron images and their corresponding masks are staged
+under `data/vla_angst/s4g/`. The
+[photometry manifest](s4g_inputs.csv) pins the IRSA URLs, SHA-256
+digests, dimensions, and image units. All image and mask shapes agree.
+No stellar mass is inferred from the registration alone.
