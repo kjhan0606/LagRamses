@@ -365,9 +365,10 @@
     "scope": "AGN and sink particles were disabled in both reference runs. The tested bytes and runtime CHIMES library matched. Physical production admission remains blocked."
   },
   "release_conditions_remaining": [
-    "Record selected external-data license/provenance for this exact release; no approval inferred from public availability.",
-    "Build and qualify the physical-production profile from a clean release commit. The exact 07a1055 reference build passed restart, mixed AMR and input revalidation. The physical release commit remains unset.",
-    "Admit production only after the actual-root native selected-asset manifest passes launch preflight. Admit AGN-on production after the target domain and its SED are designated and approved."
+    "Record the allowed use and provenance of each asset selected for the actual production profile. Internal validation and excluded redistribution are recorded separately; the historical KL16 mirror is excluded from new mixed runs.",
+    "Designate and approve the stellar SED, stellar group layout, and dust opacity, thermal and IR contracts for the physical AGN-off profile. The latest clean CPU reference (1764229) and its verified inputs still use reference-control contracts.",
+    "Pin the clean production release and its actual launch root, verify the approved profile's input inventory, and qualify its restart and mixed-AMR evolution before launch admission.",
+    "For AGN radiation, designate the target and accretion domain and approve the corresponding SED. Thermal and mechanical feedback have separate native evidence."
   ],
   "approval_request": {
     "state": "approved_for_conditional_candidate_use",
@@ -2375,6 +2376,12 @@
     "stellar_runtime_inventory": {
       "path": "/gpfs/kjhan/chimes-cvode-gpu-20261001/.m5-effective-dust-chimes-clean-integrated-1764229/inputs.sha256",
       "sha256": "7baebf2e82b2a796bd22945edf0aeb9257c8113fe6d9c33bf047bcb1487cdf0c"
+    },
+    "verified_input_content": {
+      "path": "/gpfs/kjhan/LRD_JWST/.m5-clean-integrated-HUq7DWKw/verified-input-content.json",
+      "sha256": "bbab2c0f1776d2d9fea32b1e0c44a4df70c99f7b16cbe2f4cb3a1c9162519c48",
+      "inventory_entries": 35,
+      "nested_secondary_files": 14
     },
     "stellar_result": {
       "path": "/gpfs/kjhan/chimes-cvode-gpu-20261001/.m5-effective-dust-chimes-clean-integrated-1764229/result.txt",
