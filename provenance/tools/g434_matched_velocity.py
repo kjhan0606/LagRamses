@@ -84,6 +84,7 @@ def report(lcdm_ic, qumond_ic, lcdm_snapshot, qumond_snapshot, expected_aexp):
     initial = []
     endpoint = []
     registrations = []
+    box_sizes = []
     for root, snap in zip((lcdm_ic, qumond_ic), (lcdm_snapshot, qumond_snapshot), strict=True):
         _, registration = refmap(root / "ic_refmap")
         registrations.append(registration)
@@ -93,10 +94,13 @@ def report(lcdm_ic, qumond_ic, lcdm_snapshot, qumond_snapshot, expected_aexp):
         evolved, header = snapshot_velocity(snap)
         for name in ("omega_m", "omega_b", "h0"):
             np.testing.assert_allclose(initial_header[name], header[name], rtol=2.e-6, atol=0)
-        np.testing.assert_allclose([header["aexp"], header["box_mpc_h"]],
-                                   [expected_aexp, BOX], rtol=1.e-10, atol=0)
+        np.testing.assert_allclose(header["aexp"], expected_aexp, rtol=1.e-10, atol=0)
+        input_box = initial_header["cell_mpc"]*N*initial_header["h0"]/100.
+        np.testing.assert_allclose(header["box_mpc_h"], input_box, rtol=2.e-6, atol=0)
+        box_sizes.append(header["box_mpc_h"])
         endpoint.append(project(evolved, select, radius, waves))
     np.testing.assert_array_equal(*registrations)
+    np.testing.assert_allclose(*box_sizes, rtol=1.e-10, atol=0)
     pairs = dict(initial_qumond_over_lcdm=(initial[1], initial[0]),
                  endpoint_qumond_over_lcdm=(endpoint[1], endpoint[0]),
                  lcdm_endpoint_over_parent_ic=(endpoint[0], initial[0]),
@@ -111,7 +115,7 @@ def report(lcdm_ic, qumond_ic, lcdm_snapshot, qumond_snapshot, expected_aexp):
                 transverse_fraction_measured=fraction_transverse(measured, weights, use),
                 transverse_fraction_reference=fraction_transverse(reference, weights, use))
         shells.append(row)
-    return dict(grid=N, aexp=expected_aexp, box_mpc_h=BOX, shells=shells)
+    return dict(grid=N, aexp=expected_aexp, box_mpc_h=box_sizes[0], shells=shells)
 
 
 def fraction_transverse(fields, weights, use):
