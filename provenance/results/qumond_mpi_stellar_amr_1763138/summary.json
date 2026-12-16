@@ -1,0 +1,32 @@
+[
+  {
+    "ranks": 1,
+    "stars": 335,
+    "migrated_base_owners": 0,
+    "periodic_wraps": 9,
+    "regrid_events": 7,
+    "stars_in_remaps": 1035,
+    "max_relative_remap_error": 3.450755330791197e-14,
+    "max_poisson_residual": 9.22189880865345e-10,
+    "relative_combined_mass_error": 1.3766765505351941e-14,
+    "commits": 1158,
+    "stellar_debit_code": 7.879336877745257e-07,
+    "total_metal_return_code": 1.5657854498381712e-09,
+    "tracked_metal_return_code": 1.5359434018447507e-09
+  },
+  {
+    "ranks": 4,
+    "stars": 335,
+    "migrated_base_owners": 19,
+    "periodic_wraps": 9,
+    "regrid_events": 7,
+    "stars_in_remaps": 1035,
+    "max_relative_remap_error": 7.85092482666782e-15,
+    "max_poisson_residual": 9.221899645766587e-10,
+    "relative_combined_mass_error": 2.4424906541753444e-15,
+    "commits": 1158,
+    "stellar_debit_code": 7.879336877745257e-07,
+    "total_metal_return_code": 1.5657854498381712e-09,
+    "tracked_metal_return_code": 1.5359434018447505e-09
+  }
+]
