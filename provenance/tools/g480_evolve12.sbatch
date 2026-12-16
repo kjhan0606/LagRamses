@@ -28,7 +28,7 @@ cp "$0" job.sbatch
 echo "$rev" > revision.txt
 tools=provenance/tools
 ref=provenance/results
-git -C "$repo" archive "$rev" "$tools"/{g480_pfix,g480_evolve12,g480_hot12,g480_pressure_by_step,g480_thermal,g480_heat,g480_clock,lcdm_compare_start_density_floors}.py "$tools"/lcdm_g434_{stellar_start,stellar_history,metal_layout,metal_pair,density_floor_summary,startup_audit,adaptive_start,headers,phase_check,reader_check}.py "$ref"/{g480_hot12_1763470/{effective.nml,plan.json},lcdm_g434_stellar_start_1752802/clock/header.bin,g434_hllc_1762380/hllc/two_step/{run.log.gz,audit.json},g480_pfix_1763400/{binary.sha256,artifacts.sha256},g434_hllc_1762380/hllc/gate.nml,g480_thermal_1763124/{artifacts.sha256,inputs.sha256,zoom/audit.json},g480_hread_1762979/reader.json,g480_reaudit_1762967/artifacts.sha256,lcdm_g434_stellar_start_1752802/zoom/inputs.sha256} | tar -xf -
+git -C "$repo" archive "$rev" "$tools"/{g480_pfix,g480_evolve12,g480_hot12,g480_pressure_by_step,g480_thermal,g480_heat,g480_clock,lcdm_compare_start_density_floors}.py "$tools"/lcdm_g434_{stellar_start,stellar_history,metal_layout,metal_pair,density_floor_summary,startup_audit,adaptive_start,headers,phase_check,reader_check}.py "$ref"/{g480_hot12_1763470/{effective.nml,plan.json},lcdm_g434_stellar_start_1752802/clock/header.bin,g434_hllc_1762380/hllc/two_step/{run.log.gz,audit.json},g480_pfix_1763400/{binary.sha256,artifacts.sha256},g434_hllc_1762380/hllc/gate.nml,g480_thermal_1763124/zoom/effective.nml,lcdm_g434_stellar_start_1752802/zoom/inputs.sha256} | tar -xf -
 sha256sum "$ref"/g480_hot12_1763470/{effective.nml,plan.json} > parents.sha256
 build=$base/builds/g480_pfix_1763400
 cmp "$build/artifacts.sha256" "$ref/g480_pfix_1763400/artifacts.sha256"
