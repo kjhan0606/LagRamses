@@ -16,13 +16,15 @@ job=${2:?Pass the matched-epoch LCDM job}
 mode=${3:-pair}
 epoch=${4:-step24}
 [[ $job =~ ^[1-9][0-9]*$ ]]
-[[ "$mode" == pair || "$mode" == jeans ]]
+[[ "$mode" == pair || "$mode" == jeans || "$mode" == joint ]]
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/g434_matched_late_pair.sbatch")
 lcdm=$base/runs/lcdm_g434_qumond_epoch_$job
 case "$epoch" in
     step24) qumond=$base/runs/qumond_g434_sources_1764616; snapshot_number=00003 ;;
     step72) qumond=$base/runs/qumond_g434_sources_1765622; snapshot_number=00004 ;;
-    *) echo "Expected step24 or step72" >&2; exit 2 ;;
+    z65) qumond=$base/runs/qumond_g434_sources_1765639; snapshot_number=00005 ;;
+    z49) qumond=$base/runs/qumond_g434_sources_1765640; snapshot_number=00006 ;;
+    *) echo "Expected step24, step72, z65, or z49" >&2; exit 2 ;;
 esac
 qumond_output=$qumond/output_$snapshot_number
 qumond_info=$qumond_output/info_$snapshot_number.txt
@@ -61,18 +63,23 @@ sha256sum --strict --status -c inputs.sha256
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 python=(env -u LD_LIBRARY_PATH -u PYTHONPATH -u PYTHONHOME -u PYTHONOPTIMIZE
         /home/kjhan/miniconda3/bin/python -sB)
-if [[ "$mode" == jeans ]]; then
+products=()
+if [[ "$mode" != pair ]]; then
     "${python[@]}" provenance/tools/g434_jeans_snapshot.py "$lcdm_ic/ic_refmap" "$qumond_ic/ic_refmap" \
         "$lcdm_snapshot" "$qumond_snapshot" jeans.json
-    sha256sum --strict --status -c inputs.sha256
-    sha256sum inputs.sha256 jeans.json > artifacts.sha256
-    printf '%s\n' G434_LATE_GAS_JEANS_PROXY_VERIFIED > COMPLETE
-    exit 0
+    products+=(jeans.json)
 fi
-"${python[@]}" provenance/tools/g434_matched_density.py "$lcdm_ic/ic_deltab" "$qumond_ic/ic_deltab" \
-    "$lcdm_snapshot" "$qumond_snapshot" density.json --expected-aexp "$target"
-"${python[@]}" provenance/tools/g434_matched_thermal.py "$lcdm_ic/ic_refmap" "$qumond_ic/ic_refmap" \
-    "$lcdm_snapshot" "$qumond_snapshot" thermal.json
+if [[ "$mode" != jeans ]]; then
+    "${python[@]}" provenance/tools/g434_matched_density.py "$lcdm_ic/ic_deltab" "$qumond_ic/ic_deltab" \
+        "$lcdm_snapshot" "$qumond_snapshot" density.json --expected-aexp "$target"
+    "${python[@]}" provenance/tools/g434_matched_thermal.py "$lcdm_ic/ic_refmap" "$qumond_ic/ic_refmap" \
+        "$lcdm_snapshot" "$qumond_snapshot" thermal.json
+    products+=(density.json thermal.json)
+fi
 sha256sum --strict --status -c inputs.sha256
-sha256sum inputs.sha256 density.json thermal.json > artifacts.sha256
-printf '%s\n' G434_LATE_COMMON_EPOCH_PAIR_VERIFIED > COMPLETE
+sha256sum inputs.sha256 "${products[@]}" > artifacts.sha256
+case "$mode" in
+    jeans) printf 'G434_LATE_GAS_JEANS_PROXY_VERIFIED\n' ;;
+    pair) printf 'G434_LATE_COMMON_EPOCH_PAIR_VERIFIED\n' ;;
+    joint) printf 'G434_LATE_COMMON_EPOCH_AND_JEANS_VERIFIED\n' ;;
+esac > COMPLETE

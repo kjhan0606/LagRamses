@@ -18,6 +18,7 @@ cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/lcdm_g434_qumond_epoch.sba
 standard=$base/runs/lcdm_g434_hllc_1762380
 steps=2
 expected_step=24
+min_scale=0.0101527461384041
 max_scale=0.01108
 case "${2:-step8}" in
     step8) qumond=$base/runs/qumond_g434_sources_1764313; output=00002 ;;
@@ -29,7 +30,23 @@ case "${2:-step8}" in
         max_scale=0.01165
         steps=4
         ;;
-    *) echo "Expected step8, step24, or step72" >&2; exit 2 ;;
+    z65)
+        qumond=$base/runs/qumond_g434_sources_1765639
+        output=00005
+        expected_step=from_summary
+        min_scale=0.015
+        max_scale=0.0152
+        steps=12
+        ;;
+    z49)
+        qumond=$base/runs/qumond_g434_sources_1765640
+        output=00006
+        expected_step=from_summary
+        min_scale=0.020
+        max_scale=0.0203
+        steps=12
+        ;;
+    *) echo "Expected step8, step24, step72, z65, or z49" >&2; exit 2 ;;
 esac
 qumond_info=$qumond/output_$output/info_$output.txt
 parent=$base/runs/lcdm_g434_twelve_from_1752802/zoom
@@ -62,8 +79,11 @@ if [[ "$output" == 00002 ]]; then
     test "$target" = 0.0101527461384041
 else
     env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -sB - \
-        "$qumond/output_$output/data_$output.h5" "$target" "$expected_step" "$max_scale" <<'PYTHON'
+        "$qumond/output_$output/data_$output.h5" "$target" "$expected_step" "$min_scale" "$max_scale" \
+        "$qumond/summary.json" <<'PYTHON'
+import json
 import math
+from pathlib import Path
 import sys
 
 import h5py
@@ -71,9 +91,13 @@ import h5py
 with h5py.File(sys.argv[1], "r") as checkpoint:
     header = checkpoint["header"].attrs
     epoch = float(header["aexp"].item())
-    if int(header["nstep_coarse"].item()) != int(sys.argv[3]):
+    expected_step = (
+        json.loads(Path(sys.argv[6]).read_text())["final_coarse_step"]
+        if sys.argv[3] == "from_summary" else int(sys.argv[3])
+    )
+    if int(header["nstep_coarse"].item()) != expected_step:
         raise ValueError("Unexpected coarse step in the QUMOND checkpoint")
-    if not 0.0101527461384041 < epoch < float(sys.argv[4]):
+    if not float(sys.argv[4])-1.e-13 <= epoch <= float(sys.argv[5]):
         raise ValueError("Epoch is outside the registered LCDM early-time bracket")
     if not math.isclose(epoch, float(sys.argv[2]), rel_tol=1e-12):
         raise ValueError("Checkpoint header and info disagree")
