@@ -23,13 +23,16 @@ trap 'touch FAILED' ERR
 cp "$0" job.sbatch
 echo "$rev" > revision.txt
 arch=provenance/results/qumond_z99_initial_1758428
-git -C "$repo" archive "$rev:$arch" |tar xf -
-sha256sum --status -c local.sha256
+mkdir parent
+git -C "$repo" archive "$rev:$arch" |tar xf - -C parent
+(cd parent;sha256sum --status -c local.sha256)
+for p in probe.py fine coarse_fixed fine_tighter;do ln -s "parent/$p" .;done
 git -C "$repo" show "$rev:provenance/tools/qumond_z99_window.py" > qumond_z99_window.py
-sha256sum job.sbatch revision.txt local.sha256 probe.py qumond_z99_window.py {fine,coarse_fixed,fine_tighter}/samples.npz > inputs.sha256
+sha256sum job.sbatch revision.txt parent/local.sha256 probe.py qumond_z99_window.py {fine,coarse_fixed,fine_tighter}/samples.npz > inputs.sha256
 unset PYTHONPATH LD_LIBRARY_PATH PYTHONOPTIMIZE
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 /home/kjhan/miniconda3/bin/python -Bs qumond_z99_window.py |tee report.txt
-sha256sum --status -c inputs.sha256 local.sha256
+sha256sum --status -c inputs.sha256
+(cd parent;sha256sum --status -c local.sha256)
 sha256sum inputs.sha256 report.txt windows.csv > artifacts.sha256
 echo QUMOND_Z99_WINDOW_MEASURED > COMPLETE
