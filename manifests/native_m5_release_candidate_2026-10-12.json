@@ -2123,6 +2123,34 @@
       "sha256": "ebbfbd8f51aaed151156efadae865c8f11cb4f8a9b2520b59ffaa3045a37468f"
     }
   },
+  "sn_live_morton_mixed_amr": {
+    "status": "SN_MORTON_MIXED_AMR_PASS",
+    "grammar_job": 1763969,
+    "topology_commit": "49eaf0c17c03eb0fbd60122770888434f952667f",
+    "scope": "Two coarse steps on the AGN-off mixed-AMR stellar population control, with the transport selector set to S_N, live dust and CPU CHIMES. MPI2/OpenMP4. Both levels commit including the emitting interval. No restart, CUDA or cosmological qualification.",
+    "coarse_steps": 2,
+    "levels": [
+      2,
+      3
+    ],
+    "transaction_commits": 4,
+    "maximum_transaction_residual": 0.0,
+    "maximum_ir_balance_residual": 4.919e-13,
+    "maximum_rank1_active_sources": 27,
+    "raw_outputs": 0,
+    "peak_logged_absorbed_energy_ev": {
+      "primary": 2.7630736704e+66,
+      "grain": 1.8376526512e+63
+    },
+    "result": {
+      "path": "/gpfs/kjhan/LRD_JWST/.sn-amr-morton-smoke-ndickdry/result.json",
+      "sha256": "c2d55f71d1dd4676f516dc1ecff9a3922f411d6329caddba63f1da8b5230a536"
+    },
+    "effective_namelist": {
+      "path": "/gpfs/kjhan/LRD_JWST/.sn-amr-morton-smoke-ndickdry/effective.nml",
+      "sha256": "9d801df753f91c023d390045f605c7f6f2020c0e3913174543fc5d5998a3852d"
+    }
+  },
   "chimes_source_free_cvode_tolerance_comparison": {
     "status": "single_source_free_interval_comparison",
     "job": 1692115,
