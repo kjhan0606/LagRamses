@@ -744,7 +744,7 @@
           "sha256": "d86e083d31d2077f7d9367480b8ffb482d2152267fa82781febcbec0f6e3f1cd"
         }
       },
-      "remaining": "Select and implement the conserved AMR receiver, including allocated source energy, radiative losses, and overlapping impulses. This source result does not exercise a gas momentum update."
+      "remaining": "The source-only check measures event weights and energy. The mechanical receiver and its live gas momentum evidence are recorded separately below."
     },
     "mechanical_ccsn_receiver": {
       "status": "validated_native_shell_source_and_receiver",
@@ -768,7 +768,62 @@
           "sha256": "3952d370846a09cfaee7d99ca0f8ceda105352bffcb45d973c143321e0a74402"
         }
       },
-      "remaining": "The native kernel has no hydrodynamic call site yet. The implementation still needs synchronized AMR leaf ownership and exchange, host energy debit coupled to the star progress commit, and an integrated mixed-AMR MPI/restart check."
+      "integrated_runtime": {
+        "status": "validated_mixed_amr_fixed_layout_internal_runtime",
+        "scope": "Periodic 3D local refinement, three coarse steps without snapshots for the MPI pair, and a separate step-2 to step-4 fixed-bisection restart. These are conservation, wiring and restart checks for the opt-in candidate.",
+        "binary_sha256": "e6957426b0d63219a2020c7a3116ca3f8b3435d643d38b27c80a2d31f50ea9ca",
+        "mpi_pair_effective_namelist_sha256": "04154f94f7ffe85fd41eedf266733d3a414c7f24dccd24d60201ddbd85655df4",
+        "mpi_pair": {
+          "mpi1_job": 1763368,
+          "mpi2_job": 1763353,
+          "openmp_threads_per_rank": 4,
+          "whole_evolution_elapsed_seconds_mpi1_mpi2": [
+            7.68988947663456,
+            4.02010595146567
+          ],
+          "last_commit_shells": 240,
+          "last_commit_mixed_level_shells": 160,
+          "last_commit_cross_rank_shells": 176,
+          "maximum_energy_residual_mpi2": 3.0618654e-16,
+          "maximum_linear_momentum_residual_mpi2": 8.60012795e-18,
+          "maximum_angular_momentum_residual_mpi2": 0.0,
+          "result_mpi1": {
+            "path": "/gpfs/kjhan/LRD_JWST/.ccsn-amr-single-rank.0xgwz5Xo/evolution/result.json",
+            "sha256": "8a678e4054436247748a8ac4d789433ac1893dbfc1cda7cebd2cd2dbc44f21af"
+          },
+          "result_mpi2": {
+            "path": "/gpfs/kjhan/LRD_JWST/.ccsn-amr-local-refinement.FwkpXjTV/evolution/result.json",
+            "sha256": "01e65089a4b4fff134604aa3ca39ad7f6588895bd0ea68740b0af9ed50db948c"
+          }
+        },
+        "fixed_layout_restart": {
+          "grammar_job": 1763373,
+          "maximum_relative_leaf_difference": 2.0318696356271016e-16,
+          "maximum_relative_stellar_difference": 2.3617320373471963e-16,
+          "stars_compared": 480,
+          "result": {
+            "path": "/gpfs/kjhan/LRD_JWST/.ccsn-amr-fixed-restart.umNv3MLP/result.json",
+            "sha256": "9f2270259b8244cc93cda1839bf5e74e98dc46621e45eed476e829f6ca64517d"
+          }
+        },
+        "thermal_only_reference": {
+          "grammar_job_array": 1763202,
+          "cell_width_pc_fine_coarse": [
+            4,
+            128
+          ],
+          "matched_age_kyr_fine_coarse": [
+            50.098936764885366,
+            51.04848616539768
+          ],
+          "signed_radial_momentum_fine_over_coarse": 5.277215947806189,
+          "result": {
+            "path": "/gpfs/kjhan/LRD_JWST/.thermal-sn-sedov-matched-age.WWJFAvVF/resolution-comparison.json",
+            "sha256": "4214a8a059495f13044df3dc3eea9f874d9aeb7862ec1bd4136de8917759afa1"
+          }
+        },
+        "limits": "The AMR wiring fixture uses overlapping shell transactions and gives no physical shell calibration. Compare coarse mechanical feedback to the matched-age 4 pc thermal reference before drawing a physical conclusion. Hilbert variable-domain restart differs for newly formed stars. Shell packets and the sampled material states are replicated across MPI ranks, so the small MPI pair gives no production scaling measurement."
+      }
     },
     "native_coupled_validation": {
       "status": "passed_internal_mixed_stellar_feedback_radiation_and_dust",
