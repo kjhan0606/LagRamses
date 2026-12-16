@@ -40,6 +40,7 @@ sed -i "/^111 format('  +Entering set_uold/i\  call rar_pressure_receipt(ilevel,
 printf '\n' >> "$unit"
 cat receipt.inc >> "$unit"
 diag=source/patch/cuRamses/diag_eint.f90
+cp "$diag" diag_original.f90
 git -C "$repo" show "$rev:provenance/tools/g480_region.inc" > region.inc
 test "$(grep -c '^  call diag_rar_inventory_core(label,0)' "$diag")" -eq 1
 sed -i "/^  call diag_rar_inventory_core(label,0)/a\\  if(trim(label)=='after_cooling')call rar_region_state()" "$diag"
@@ -67,7 +68,15 @@ for marker in RAR_REGION_V1 RAR_PRESSURE_V1 RAR_BIRTH_MASK RAR_FRW_CLOCK RAR_GLO
 done
 ldd ramses_final3d > libraries.txt
 if grep -q 'not found' libraries.txt; then exit 1; fi
-sha256sum -c --status diagnostic.sha256 parents.sha256 "$old/physics_sources.sha256"
+sha256sum -c --status diagnostic.sha256 parents.sha256
+test "$(grep -Fc "  $diag" "$old/physics_sources.sha256")" -eq 1
+sed "s|  $diag$|  diag_original.f90|" "$old/physics_sources.sha256" > unmodified.sha256
+sha256sum -c --status unmodified.sha256
+git -C "$repo" show "$src:patch/cuRamses/diag_eint.f90" | cmp - diag_original.f90
+{ sed "/^  call diag_rar_inventory_core(label,0)/a\\  if(trim(label)=='after_cooling')call rar_region_state()" diag_original.f90
+  printf '\n'
+  cat region.inc
+} | cmp - "$diag"
 sha256sum ramses_final3d > binary.sha256
-sha256sum revision.txt solver.txt job.sbatch parents.sha256 build_options.txt compiler.txt diagnostic.sha256 command.txt region_command.txt binary.sha256 > artifacts.sha256
+sha256sum revision.txt solver.txt job.sbatch parents.sha256 build_options.txt compiler.txt unmodified.sha256 diagnostic.sha256 command.txt region_command.txt binary.sha256 > artifacts.sha256
 echo G480_REGION_BUILT > COMPLETE
