@@ -7,7 +7,7 @@ module snrt_hdf5
   use ramses_hdf5_io
   use snrt_state, only: primary_width=>snrt_checkpoint_cell_width, snrt_ndirection, &
        primary_pack=>snrt_state_pack_cell, primary_restore=>snrt_state_restore_cell, &
-       snrt_checkpoint_number_width, snrt_state_clear_cell,snrt_state_is_moment
+       snrt_checkpoint_number_width, snrt_state_clear_cell,snrt_state_is_moment,snrt_ngroups
   use snrt_agn_efficiency, only: snrt_transport_selected
   use snrt_stellar_source, only: stellar_sed_enabled, stellar_sed_identity
   use snrt_spectral_contract, only: snrt_spectral_contract_source_sha256, &
@@ -29,24 +29,55 @@ module snrt_hdf5
 #include "amr_index.h"
   implicit none
   private
-  ! Bound temporary checkpoint I/O to 64 AMR grids per rank, independent of
-  ! the rank's total level size; this does not change the on-disk cell layout.
-  integer, parameter :: snrt_hdf5_grid_chunk=64
+  ! Bound temporary checkpoint I/O to 64 AMR grids per rank.
+  integer, parameter :: snrt_hdf5_grid_chunk=64,compact_moment_version_offset=4000
   integer :: snrt_checkpoint_cell_width=primary_width
   integer :: snrt_checkpoint_file_width=primary_width
+  integer, allocatable :: retained_moment_fields(:)
   logical :: legacy_number_only=.false.
   public :: snrt_hdf5_write, snrt_hdf5_read
 contains
-  subroutine snrt_state_pack_cell(icell,payload,ierr)
+  subroutine set_file_cell_layout(compact)
+    logical,intent(in)::compact
+    integer::nm,nir,group,i,first,out
+    if(allocated(retained_moment_fields))deallocate(retained_moment_fields)
+    snrt_checkpoint_file_width=snrt_checkpoint_cell_width
+    if(.not.compact)return
+
+    nm=(snrt_moment_order+1)**2
+    nir=(snrt_checkpoint_cell_width-primary_width)/snrt_ndirection
+    call require_ok(merge(0,1,nm>0.and.nm<=snrt_ndirection))
+    snrt_checkpoint_file_width=4+nm*(2*snrt_ngroups+nir)
+    allocate(retained_moment_fields(snrt_checkpoint_file_width))
+    retained_moment_fields(1:4)=[1,2,3,4]
+    ! Primary endpoint weights (or N/E) are laid out as (moment,group).
+    do group=0,2*snrt_ngroups-1
+       first=4+group*snrt_ndirection
+       out=4+group*nm
+       retained_moment_fields(out+1:out+nm)=[(first+i,i=1,nm)]
+    end do
+    ! IR is laid out as (band,moment), so its retained fields are contiguous.
+    out=4+2*snrt_ngroups*nm
+    retained_moment_fields(out+1:)=[(primary_width+i,i=1,nir*nm)]
+  end subroutine
+
+  subroutine snrt_state_pack_cell(icell,file_payload,ierr)
     integer, intent(in) :: icell
-    real(dp), intent(out) :: payload(:)
+    real(dp), intent(out) :: file_payload(:)
     integer, intent(out) :: ierr
+    real(dp) :: payload(snrt_checkpoint_cell_width)
     call primary_pack(icell,payload(1:primary_width),ierr)
     if(ierr/=0)return
 #ifdef DUST_LIVE
     if(snrt_checkpoint_cell_width>primary_width) &
          call snrt_dust_live_pack(icell,payload(primary_width+1:),ierr)
+    if(ierr/=0)return
 #endif
+    if(allocated(retained_moment_fields))then
+       file_payload=payload(retained_moment_fields)
+    else
+       file_payload=payload
+    end if
   end subroutine
 
   subroutine snrt_state_restore_cell(icell,file_payload,ierr,validate_only)
@@ -68,6 +99,8 @@ contains
     if(legacy_number_only)then
        payload(1:old_primary_width)=file_payload(1:old_primary_width)
        payload(primary_width+1:)=file_payload(old_primary_width+1:)
+    else if(allocated(retained_moment_fields))then
+       payload(retained_moment_fields)=file_payload
     else
        payload=file_payload
     end if
@@ -319,7 +352,6 @@ contains
     ! Keep stellar-only checkpoints distinct from source-bound pilot runs.
     if(snrt_spectral_contract_layout_only)version=version+2000
     legacy_number_only=.false.
-    snrt_checkpoint_file_width=snrt_checkpoint_cell_width
     names=[character(len=20)::'source_sha256','source_commit','approval','edges_sha256', &
          'spectral_status','fraction_semantics','secondary_manifest','group_set_id']
     values=[character(len=128)::snrt_spectral_contract_source_sha256, &
@@ -328,7 +360,8 @@ contains
          snrt_spectral_contract_fraction_semantics,snrt_secondary_loaded_manifest_sha256, &
          snrt_group_set_id]
     if(writing)then
-       call hdf5_write_attr_int(grp,'cell_width',snrt_checkpoint_cell_width)
+       call hdf5_write_attr_int(grp,'cell_width',snrt_checkpoint_file_width)
+       if(allocated(retained_moment_fields))version=version+compact_moment_version_offset
        call hdf5_write_attr_int(grp,'format_version',version)
        if(snrt_state_is_moment())then
           call hdf5_write_attr_string(grp,'transport_model','compact_mn_mc15_v1')
@@ -356,7 +389,9 @@ contains
        call hdf5_read_attr_int_checked(grp,'format_version',file_version,status)
        call require_ok(status)
        call require_ok(merge(0,1,file_version==version.or. &
+            (file_version==version+compact_moment_version_offset.and.snrt_state_is_moment()).or. &
             (file_version==version-4.and..not.snrt_band_enabled().and..not.snrt_state_is_moment())))
+       call set_file_cell_layout(file_version==version+compact_moment_version_offset)
        legacy_number_only=file_version==version-4.and..not.snrt_band_enabled().and..not.snrt_state_is_moment()
        if(snrt_state_is_moment())then
           call hdf5_read_attr_string_checked(grp,'transport_model',loaded,status)
@@ -531,6 +566,7 @@ contains
     if(snrt_dust_contract_version>=3) &
          snrt_checkpoint_cell_width=primary_width+snrt_dust_contract_number_ir*snrt_ndirection
 #endif
+    call set_file_cell_layout(snrt_state_is_moment())
     ! Reject invalid radiation anywhere before publishing even the SNRT header.
     do pass=1,2
     if(pass==2)then
@@ -542,10 +578,10 @@ contains
        call MPI_Allgather(nlocal,1,MPI_INTEGER,counts,1,MPI_INTEGER,MPI_COMM_WORLD,info)
        call require_ok(abs(info))
        call require_ok(merge(0,1,all(counts>=0)))
-       total=sum(int(counts,i8b))*twotondim*snrt_checkpoint_cell_width
+       total=sum(int(counts,i8b))*twotondim*snrt_checkpoint_file_width
        if(total==0)cycle
-       offset=sum(int(counts(1:myid-1),i8b))*twotondim*snrt_checkpoint_cell_width
-       stride=twotondim*snrt_checkpoint_cell_width
+       offset=sum(int(counts(1:myid-1),i8b))*twotondim*snrt_checkpoint_file_width
+       stride=twotondim*snrt_checkpoint_file_width
        local_chunks=(nlocal+snrt_hdf5_grid_chunk-1)/snrt_hdf5_grid_chunk
        call MPI_Allreduce(local_chunks,max_chunks,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
        call require_ok(abs(info))
@@ -565,9 +601,9 @@ contains
                 exit
              end if
              do ind=1,twotondim
-                base=((i-1)*twotondim+ind-1)*snrt_checkpoint_cell_width
+                base=((i-1)*twotondim+ind-1)*snrt_checkpoint_file_width
                 call snrt_state_pack_cell(ICELL_OF(grid,ind), &
-                     buffer(base+1:base+snrt_checkpoint_cell_width),err)
+                     buffer(base+1:base+snrt_checkpoint_file_width),err)
                 status=max(status,err)
              end do
              grid=next(grid)

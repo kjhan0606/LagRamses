@@ -893,7 +893,7 @@
     "output_dumps": 0
   },
   "snrt_compact_hdf5_exact_state_and_guard_validation": {
-    "status": "exact_state_and_rejection_checks_pass",
+    "status": "compact_checkpoint_validation_pass",
     "job": 1762295,
     "scope": "Source-active M5 primary and live IR checkpoints, compared against the padded writer on all checkpoint cells. Includes a bad-header version and a corrupted final-cell record. Continuation equivalence and changed MPI rank-count continuation are separate checks.",
     "cells_compared": 136,
@@ -926,6 +926,38 @@
           "path": "/gpfs/kjhan/LRD_JWST/.m5-compact-hdf5.Wbqi6J1O/padded_restart/run.log",
           "sha256": "f311fc68d12061f3306551b483fb5e59019d7ae25d5acfed7da72ccbcfe81e2e"
         }
+      },
+      "reader_route": "distributed Hilbert reader at unchanged MPI rank count"
+    },
+    "mpi2_to_mpi1_continuation": {
+      "job": 1762251,
+      "coarse_step_begin": 5,
+      "last_completed_coarse_step": 6,
+      "material_ledger_intervals": 3,
+      "scope": "The enclosing job timed out after the tested coarse step. This evidence covers restoration and one evolved changed-rank coarse step.",
+      "maximum_relative_difference_vs_mpi2": {
+        "source": 0.0,
+        "absorption": 5.416736477458011e-13,
+        "gas_heat": 9.736068306955609e-12,
+        "dust_heat": 1.4276257515298858e-14
+      },
+      "run_log": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-compact-hdf5.Wbqi6J1O/variable_restart/run.log",
+        "sha256": "c2807d54384892398780c4fb298c315ba952671ad99d5e16215cf6c604e0a108"
+      }
+    },
+    "fixed_mpi1_checkpoint_and_continuation": {
+      "job": 1762357,
+      "checkpoint_coarse_step": 4,
+      "last_completed_coarse_step": 5,
+      "scope": "Read a padded one-rank checkpoint, wrote a compact checkpoint, then restored it with the fixed-ownership reader and completed one source-active coarse step.",
+      "run_log": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-compact-hdf5-fixed-rank.tLMGP2xz/resume/run.log",
+        "sha256": "386892a32769d23d5bfbb2431dceba56406f269ae1c90860275b35194d89247c"
+      },
+      "job_log": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-compact-hdf5-fixed-rank.tLMGP2xz/slurm-1762357.out",
+        "sha256": "6601397e8d9791e4953663ea259c890103c08141b9baf892fde92f6a604915e7"
       }
     }
   },

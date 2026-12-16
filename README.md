@@ -431,6 +431,13 @@ the checkpoint chemistry identity and remains experimental.
 New cosmological HDF5 checkpoints store the proper-time endpoint used by
 stellar source intervals. Earlier files reconstruct it from the FRW table.
 
+New HDF5 checkpoints for M_N store the active spherical-harmonic
+coefficients in FP64 without the unused angular padding. The format
+retains the primary spectral encoding, all live IR bands, and the
+per-cell H/He state. The reader accepts both the new format and supported
+older padded files. Resuming a new M_N checkpoint requires a reader that
+supports the compact format.
+
 For experimental CHIMES worker assignment comparisons,
 `SNRT_CHIMES_GPU_WORKER=thread0` permits only OpenMP worker 0 to submit
 reaction batches to CUDA; other workers compute chemistry on the CPU.
