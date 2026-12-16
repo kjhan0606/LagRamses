@@ -2397,6 +2397,54 @@
       "sha256": "96630e1480f7afd20ef3c97caa83df1031629eca9958823405d080981062f7d6"
     }
   },
+  "h100_openmp_auto_timing": {
+    "status": "M5_H100_OPENMP_AUTO_TIMING_PASS",
+    "syntax_job": 497743,
+    "source_commit": "f94010005817ef09e5d71a8d271a6bdfdca25e94",
+    "scope": "Same H100 node and clean CUDA executable, 8 cubed grid, MPI2/OpenMP4, one emitting interval per trial, live IR dust and CPU CHIMES, AGN off. In auto only eligible closure tiles use CUDA; faces and material are CPU.",
+    "trial_order": [
+      "openmp-a",
+      "auto-a",
+      "auto-b",
+      "openmp-b"
+    ],
+    "evolution_wall_seconds": [
+      430.177861676551,
+      437.501748625189,
+      428.772248764522,
+      429.585521202534
+    ],
+    "emitting_m5_seconds": [
+      372.24,
+      379.15,
+      370.699,
+      371.268
+    ],
+    "auto_rank1_gpu_closure_counts": [
+      74656,
+      74768
+    ],
+    "max_relative_photon_residual": 1.996642448136565e-15,
+    "max_relative_radiation_energy_residual": 2.1069311651085592e-16,
+    "openmp_over_auto_mean_wall_speedup": 0.9924843472963011,
+    "interpretation": "Successful dispatch and matched logged physics. Auto mean evolution time is about 0.76 percent higher. The two paired differences have opposite signs; this benchmark does not establish a useful wall-clock advantage or production-scale performance.",
+    "build_inventory": {
+      "path": "/gpfs/kjhan/LRD_JWST/.m5-h100-auto-pair-uh075nla/build.sha256",
+      "sha256": "e07f22272e274ac1c9641ad5d08f5ed3c69dc97ef848724459ddbeb7d2b9f0af"
+    },
+    "launch_inventory": {
+      "path": "/gpfs/kjhan/LRD_JWST/.m5-h100-auto-pair-uh075nla/launch.sha256",
+      "sha256": "2b4c9c0ceab45cb8e245cc0f56ba13cad43b945bebdc07ea84c673dc9bf78aef"
+    },
+    "result": {
+      "path": "/gpfs/kjhan/LRD_JWST/.m5-h100-auto-pair-uh075nla/comparison.json",
+      "sha256": "267c842121c718ee851b1381f415f3503ff162d9a7166caebd6850eb116f1df3"
+    },
+    "slurm_log": {
+      "path": "/gpfs/kjhan/LRD_JWST/.m5-h100-auto-pair-uh075nla/slurm-497743.out",
+      "sha256": "0629b90a80940115c5cbee61313b62aa85319c48c7a1e6f252c01d48d9bfa7aa"
+    }
+  },
   "a40_agn_off_forced_cuda_followup": {
     "syntax_job": 497694,
     "source_commit": "05364ac2a3d556bf8219ef4ac1664a7bf9dd6674",
