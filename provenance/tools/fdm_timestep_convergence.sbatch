@@ -12,6 +12,10 @@ umask 077
 base=/gpfs/kjhan/RAR_QUMOND
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 rev=$1
+prior_job=${2:-}
+limits=(0.025 0.0125)
+max_steps=32
+refinement_args=()
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/fdm_timestep_convergence.sbatch")
 sync=$base/runs/fdm_grafic_phase_1764758
 count=$base/runs/fdm_grafic_phase_1764826
@@ -21,6 +25,15 @@ audit=$base/analysis/fdm_density_frame_reaudit_1764827
 (cd "$count"; sha256sum --strict --status -c inputs.sha256 executable.sha256)
 (cd "$audit"; grep -Fxq FDM_DIRECT_COUNT_TWO_INTERVAL_REPLAY_VERIFIED COMPLETE
  sha256sum --strict --status -c run_input.sha256 artifacts.sha256)
+if [[ -n "$prior_job" ]]; then
+    [[ "$prior_job" =~ ^[1-9][0-9]*$ ]]
+    prior=$base/runs/fdm_timestep_convergence_$prior_job
+    (cd "$prior"; grep -Fxq FDM_TIMESTEP_CONVERGENCE_VERIFIED COMPLETE
+     sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
+    limits=(0.00625 0.003125)
+    max_steps=128
+    refinement_args=(--refined)
+fi
 cmp "$sync/ramses_final3d" "$count/ramses_final3d"
 cmp "$sync/effective.nml" "$count/effective.nml"
 end=$(awk '$1=="aexp" {printf "%.17g\n",$3}' "$sync/output_00003/info_00003.txt")
@@ -37,11 +50,24 @@ git -C "$repo" archive "$rev" tests/check_fdm_clock.py \
     provenance/tools/{analyze_qumond_spherical_reference,fdm_timestep_convergence}.py | tar xf -
 printf '%s\n' "Initial z=99, final a=$end; four cases and two snapshots per case." \
     'No periodic outputs or backups. Approximately 59 MiB total, hard cap 32 MiB each.' \
-    "Effective inputs: $root/{synchronous,count}_{0.025,0.0125}/effective.nml; available bytes=$free." > output_policy.txt
+    "New timestep caps: ${limits[*]}; available bytes=$free." > output_policy.txt
+for frame in synchronous count; do
+    for limit in "${limits[@]}"; do
+        printf 'effective_namelist=%s/%s_%s/effective.nml\n' "$root" "$frame" "$limit" >> output_policy.txt
+    done
+done
 cat output_policy.txt
 sha256sum "$sync"/{inputs.sha256,executable.sha256,results.sha256} \
     "$count"/{inputs.sha256,executable.sha256} "$audit"/{run_input.sha256,artifacts.sha256} \
     job.sbatch revision.txt output_policy.txt > inputs.sha256
+if [[ -n "$prior_job" ]]; then
+    for frame in synchronous count; do
+        for limit in 0.025 0.0125; do
+            ln -s "$prior/${frame}_$limit" "${frame}_$limit"
+        done
+    done
+    sha256sum "$prior/inputs.sha256" "$prior/artifacts.sha256" >> inputs.sha256
+fi
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
 module load intel/compiler/2025.3.0 intel/mpi/2021.17
@@ -52,18 +78,18 @@ unset RAR_QUMOND_STAGE_HISTORY RAR_QUMOND_COMPOSITE_PUBLISH RAR_QUMOND_COMPOSITE
 for frame in synchronous count; do
     parent=$sync
     if [[ "$frame" == count ]]; then parent=$count; fi
-    for limit in 0.025 0.0125; do
+    for limit in "${limits[@]}"; do
         (
             path="${frame}_$limit"
             mkdir "$path"
             cd "$path"
             ln -s "$parent/ic" ic
             sed -e '/^ nsubcycle=1$/a\ aexp_step_limit='"$limit" \
-                -e 's/^ nstepmax=2$/ nstepmax=32/' \
+                -e "s/^ nstepmax=2$/ nstepmax=$max_steps/" \
                 -e '/^ noutput=2$/a\ match_aout=.true.' \
                 -e "s/^ aout=.*,1.1$/ aout=0.009899999778717757,$end/" \
                 -e 's/^ foutput=1$/ foutput=1000000000/' "$parent/effective.nml" > effective.nml
-            for setting in "aexp_step_limit=$limit" 'nstepmax=32' 'match_aout=.true.' \
+            for setting in "aexp_step_limit=$limit" "nstepmax=$max_steps" 'match_aout=.true.' \
                 "aout=0.009899999778717757,$end" 'foutput=1000000000' 'fbackup=1000000000' \
                 'pic=.false.' 'use_fdm=.true.' 'hydro=.true.' 'fdm_use_hjm=.false.' \
                 'sink=.false.' 'metal=.false.' 'rt=.false.' 'dust_mass_enabled=.false.' 'cooling=.false.'; do
@@ -85,8 +111,13 @@ for frame in synchronous count; do
 done
 export PYTHONPATH="$root/tests"
 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -sB \
-    provenance/tools/fdm_timestep_convergence.py "$root" "$sync" "$count" > convergence.json
+    provenance/tools/fdm_timestep_convergence.py "$root" "$sync" "$count" "${refinement_args[@]}" > convergence.json
 sha256sum --strict --status -c inputs.sha256
 sha256sum inputs.sha256 convergence.json tests/*.py provenance/tools/*.py \
-    {synchronous,count}_{0.025,0.0125}/{effective.nml,run.log,output_*/data_*.h5} > artifacts.sha256
+    > artifacts.sha256
+for frame in synchronous count; do
+    for limit in "${limits[@]}"; do
+        sha256sum "${frame}_$limit"/{effective.nml,run.log,output_*/data_*.h5} >> artifacts.sha256
+    done
+done
 printf '%s\n' FDM_TIMESTEP_CONVERGENCE_VERIFIED > COMPLETE
