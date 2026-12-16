@@ -383,6 +383,9 @@ subroutine restore_amr_hdf5()
            order_all_min =  huge(0.0_qdp)
            order_all_max = -huge(0.0_qdp)
            dx_loc = 0.5d0**1
+           ! The retained unit-box boundaries span the coarse cell,
+           ! not just the level-one cell sampled by the restart pre-pass.
+           if(extend_qumond_level)dx_loc=scale
            do iiz = kcoarse_min, kcoarse_max
            do iiy = jcoarse_min, jcoarse_max
            do iix = icoarse_min, icoarse_max
