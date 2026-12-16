@@ -133,7 +133,7 @@ def audit(path, resume_from, expected_steps=1, timestep=None, adaptive=False):
     if np.max(abs(field[:,7]))>1e-12 or (not adaptive and not np.all(field[:,2]==field[0,2])):
         raise ValueError("Unexpected source integral or change to the fixed initial topology")
     if adaptive:
-        if field[0,2] != 72_006_460 or log.count("ic_pvar_00013") < 5:
+        if reference is None and (field[0,2] != 72_006_460 or log.count("ic_pvar_00013") < 5):
             raise ValueError("Initial zoom does not match the verified mesh or tracer inputs were not read")
         if len(regrids):
             np.testing.assert_array_equal(regrids[:, 2], np.r_[field[0,2], regrids[:-1,3]])
@@ -156,7 +156,7 @@ def audit(path, resume_from, expected_steps=1, timestep=None, adaptive=False):
     if sink.shape!=(expected_steps,13):
         raise ValueError("Missing sink source census")
     initial_scale = .01 if reference is None else reference["final_scale_factor"]
-    expected_step = 0 if reference is None else 1
+    expected_step = 0 if reference is None else reference.get("final_coarse_step", reference["completed_steps"])
     epochs = np.arange(expected_step, expected_step+expected_steps)
     for ledger in (end, gas, endpoint, sink):
         np.testing.assert_array_equal(ledger[:,0], epochs)
@@ -171,12 +171,14 @@ def audit(path, resume_from, expected_steps=1, timestep=None, adaptive=False):
     if timestep is not None:
         np.testing.assert_allclose(end[:,3], timestep, rtol=0., atol=1e-12)
     if reference is not None:
-        if field[0,2] != reference["leaves"] or not np.isclose(field[0,-1],reference["rms_force"][-1],rtol=5e-8,atol=0.):
+        if adaptive or "final_time" in reference:
+            np.testing.assert_allclose(end[0,1], reference["final_time"], rtol=0., atol=1e-11)
+        if field[0,2] != reference.get("final_leaves", reference["leaves"]) or not np.isclose(field[0,-1],reference["rms_force"][-1],rtol=5e-8,atol=0.):
             raise ValueError("Restored mesh or initial force differs from the checkpoint")
-        if not np.allclose(endpoint[:,3],reference["gas_mass"],rtol=1e-11,atol=0.):
+        if not adaptive and not np.allclose(endpoint[:,3],reference["gas_mass"],rtol=1e-11,atol=0.):
             raise ValueError("Gas mass changed across the fixed-mesh continuation")
     print(json.dumps(dict(leaves=int(field[0,2]),initial_scale_factor=initial_scale,final_scale_factor=gas[-1,1],
-                          completed_steps=len(end),final_leaves=int(field[-1,2]),regrids=regrids.tolist(),stars=int(endpoint[-1,24]),sinks=int(sink[-1,2]),
+                          completed_steps=len(end),final_coarse_step=expected_step+len(end),final_leaves=int(field[-1,2]),regrids=regrids.tolist(),stars=int(endpoint[-1,24]),sinks=int(sink[-1,2]),
                           gas_mass=float(endpoint[-1,3]),iterations=field[:,3:5].astype(int).tolist(),
                           initial_time=float(end[0,1]),final_time=float(end[-1,2]),timesteps=end[:,3].tolist(),
                           final_gas_momentum=endpoint[-1,4:7].tolist(),final_gas_energy=float(endpoint[-1,7]),
