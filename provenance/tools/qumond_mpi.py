@@ -49,13 +49,19 @@ def write_model(label, nproc):
     np.testing.assert_array_equal((displacement-np.rint(displacement))[axes],dist)
     np.testing.assert_array_equal(area,np.minimum(data[l,4],data[r,4])**2)
     np.testing.assert_equal((data[:,4]**3).sum(),1.)
+    mixed = data[l,0]!=data[r,0]
     if nproc==1:
         owner=np.zeros(len(data),dtype=int)
     else:
-        cuts = {2:[.375],4:[.375,.50,.625]}[nproc]
+        # Choose a plane between the two centres of a nonperiodic
+        # coarse/fine x face. A central cut may miss the actual interface.
+        ids = np.flatnonzero(mixed & (axis==0) & ~wrapped)
+        mid = .5*(data[l[ids],1]+data[r[ids],1])
+        cut = mid[np.argmin(abs(mid-.375))]
+        cuts = {2:[cut],4:[cut/2,cut,(1.+cut)/2]}[nproc]
         owner=np.searchsorted(cuts,data[:,1])
+        assert len(np.unique(owner))==nproc
     shared = owner[l]!=owner[r]
-    mixed = data[l,0]!=data[r,0]
     split = dict(leaves=len(data),faces=len(l),shared=int(shared.sum()),
                  shared_refinement=int((shared&mixed).sum()),shared_periodic=int((shared&wrapped).sum()))
     if nproc>1:
