@@ -1,0 +1,285 @@
+{
+  "mesh": 32,
+  "scale_factor": 0.00999999977648258,
+  "axion_mass_ev": 1e-22,
+  "hbar_code": 2.0589755700357042e-07,
+  "relative_phase_l2": 2.097457418758635e-15,
+  "maximum_phase_error_rad": 8.365535361163747e-18,
+  "maximum_wave_density_relative_error": 6.661338147750939e-16,
+  "largest_principal_neighbor_phase_rad": 0.0006553012794272033,
+  "coherent_modes": [
+    {
+      "mode": [
+        1,
+        0,
+        0
+      ],
+      "phase_offset_rad": 0.3,
+      "wave_stencil_factor": 0.990392640201615,
+      "contrast_curvature_per_wave": {
+        "gravity": 0.004537175743819018,
+        "continuum_kinetic": -1.6518167644676914e-11,
+        "grid_kinetic": -1.641233613167435e-11,
+        "kinetic_fraction": 0.9935930234346139,
+        "continuum_total": 0.00453717572730085,
+        "grid_total": 0.004537175727406682,
+        "opposite_signs": false,
+        "exact_kinetic": -1.641248968108913e-11,
+        "quadrature_kinetic": 5.089791833561983e-22,
+        "exact_gravity": 0.004537175112907661,
+        "quadrature_gravity": -3.7197611993904134e-14
+      },
+      "gas_minus_wave": {
+        "input_parallel_kms": 3.792599117828676e-05,
+        "raw": {
+          "parallel_kms": 2.8318634292674207e-05,
+          "quadrature_kms": -2.127819042136854e-12,
+          "transverse_norm_kms": 1.501810516914619e-20,
+          "vector_power_km2_s2": 8.019450482022281e-10
+        },
+        "matched": {
+          "parallel_kms": 3.7561625430637376e-05,
+          "quadrature_kms": -2.1101102379497717e-12,
+          "transverse_norm_kms": 1.5207478823571455e-20,
+          "vector_power_km2_s2": 1.410875704991509e-09
+        },
+        "operator_mismatch": {
+          "parallel_kms": -9.24299113796317e-06,
+          "quadrature_kms": -1.7708804187082486e-14,
+          "transverse_norm_kms": 7.985237369262291e-22,
+          "vector_power_km2_s2": 8.543288517646568e-11
+        },
+        "power_cross_km2_s2": -6.943635419657465e-10,
+        "matched_linear_rate_fraction": -0.03768276905600565,
+        "matched_linear_rate_quadrature": 2.1169157604206812e-09,
+        "expected_linear_rate_fraction": -0.03768276615135687,
+        "wave_nonlinear_rate_fraction": -4.598742409100964e-08,
+        "wave_nonlinear_rate_quadrature": 1.2576994611296173e-16
+      },
+      "expected_linear_rate_fraction": 0.9935868511442056,
+      "linear_rate_fraction": 0.9935868522429844,
+      "linear_rate_quadrature": -2.8548284242687194e-10,
+      "exact_rate_fraction": 0.9935868062555603,
+      "exact_rate_quadrature": -2.854827166569258e-10,
+      "transverse_wave_fraction": 1.5207478823571454e-17,
+      "expected_transverse_fraction": 0.0,
+      "gas_over_wave_density": 0.717388790282064,
+      "gas_over_wave_velocity": 0.9714066592259888,
+      "max_complex_relative_error": 2.6906726588800393e-09
+    },
+    {
+      "mode": [
+        0,
+        0,
+        8
+      ],
+      "phase_offset_rad": -0.7,
+      "wave_stencil_factor": 0.5000000000000001,
+      "contrast_curvature_per_wave": {
+        "gravity": 0.004534234671204486,
+        "continuum_kinetic": -6.765841467259664e-08,
+        "grid_kinetic": -4.4453125402172876e-08,
+        "kinetic_fraction": 0.6570228642997973,
+        "continuum_total": 0.004534167012789813,
+        "grid_total": 0.004534190218079084,
+        "opposite_signs": false,
+        "exact_kinetic": -4.445312540200243e-08,
+        "quadrature_kinetic": 1.4346813192959634e-19,
+        "exact_gravity": 0.004534234573233534,
+        "quadrature_gravity": 3.035349233757005e-12
+      },
+      "gas_minus_wave": {
+        "input_parallel_kms": 1.1748594869244314e-05,
+        "raw": {
+          "parallel_kms": -0.0001372641536652767,
+          "quadrature_kms": 2.309997148602149e-13,
+          "transverse_norm_kms": 6.295590143510599e-21,
+          "vector_power_km2_s2": 1.8841447881444693e-08
+        },
+        "matched": {
+          "parallel_kms": 5.874296724093516e-06,
+          "quadrature_kms": 1.598910844068402e-13,
+          "transverse_norm_kms": 6.242026865330404e-21,
+          "vector_power_km2_s2": 3.450736200269584e-11
+        },
+        "operator_mismatch": {
+          "parallel_kms": -0.0001431384503893702,
+          "quadrature_kms": 7.110863045337469e-14,
+          "transverse_norm_kms": 1.7099405916486543e-21,
+          "vector_power_km2_s2": 2.0488615979870195e-08
+        },
+        "power_cross_km2_s2": -1.6816754604281993e-09,
+        "matched_linear_rate_fraction": -0.02509646673490895,
+        "matched_linear_rate_quadrature": -6.830947486024368e-10,
+        "expected_linear_rate_fraction": -0.02509646977046507,
+        "wave_nonlinear_rate_fraction": -5.098145128279441e-09,
+        "wave_nonlinear_rate_quadrature": 1.4545950140476793e-10
+      },
+      "expected_linear_rate_fraction": 0.6366197723675814,
+      "linear_rate_fraction": 0.6366197736780994,
+      "linear_rate_quadrature": 3.7930087121477e-10,
+      "exact_rate_fraction": 0.6366197685799543,
+      "exact_rate_quadrature": 5.24760372619538e-10,
+      "transverse_wave_fraction": 2.0944607085953067e-17,
+      "expected_transverse_fraction": 0.0,
+      "gas_over_wave_density": 0.7133880393870842,
+      "gas_over_wave_velocity": 1.9211571246368522,
+      "max_complex_relative_error": 7.1243056961524e-09
+    },
+    {
+      "mode": [
+        2,
+        -3,
+        6
+      ],
+      "phase_offset_rad": 0.45,
+      "wave_stencil_factor": 0.7529793960909653,
+      "contrast_curvature_per_wave": {
+        "gravity": 0.004534205101475915,
+        "continuum_kinetic": -3.966012051486926e-08,
+        "grid_kinetic": -3.302813153511718e-08,
+        "kinetic_fraction": 0.8327794042565849,
+        "continuum_total": 0.0045341654413554,
+        "grid_total": 0.0045341720733443796,
+        "opposite_signs": false,
+        "exact_kinetic": -3.302813243472592e-08,
+        "quadrature_kinetic": 7.882652890100162e-20,
+        "exact_gravity": 0.004534204927698098,
+        "quadrature_gravity": 7.595045217760373e-14
+      },
+      "gas_minus_wave": {
+        "input_parallel_kms": 1.2905677032325289e-05,
+        "raw": {
+          "parallel_kms": -6.791363628743652e-05,
+          "quadrature_kms": -9.636872492055386e-13,
+          "transverse_norm_kms": 2.2231479076831e-05,
+          "vector_power_km2_s2": 5.106500655725789e-09
+        },
+        "matched": {
+          "parallel_kms": 9.71770768465565e-06,
+          "quadrature_kms": -7.704676477713762e-13,
+          "transverse_norm_kms": 8.769344283093024e-07,
+          "vector_power_km2_s2": 9.520285663597025e-11
+        },
+        "operator_mismatch": {
+          "parallel_kms": -7.763134397209216e-05,
+          "quadrature_kms": -1.9321960143416238e-13,
+          "transverse_norm_kms": 2.13545446485217e-05,
+          "vector_power_km2_s2": 6.482642144058997e-09
+        },
+        "power_cross_km2_s2": -1.4713443449691787e-09,
+        "matched_linear_rate_fraction": -0.03269812210676015,
+        "matched_linear_rate_quadrature": 2.5924680466045105e-09,
+        "expected_linear_rate_fraction": -0.032698126189234476,
+        "wave_nonlinear_rate_fraction": -1.0830427554786581e-08,
+        "wave_nonlinear_rate_quadrature": 5.176052894208761e-17
+      },
+      "expected_linear_rate_fraction": 0.8289418010014797,
+      "linear_rate_fraction": 0.8289418025258092,
+      "linear_rate_quadrature": -6.245702865500786e-10,
+      "exact_rate_fraction": 0.8289417916953816,
+      "exact_rate_quadrature": -6.245702347895497e-10,
+      "transverse_wave_fraction": 0.06794951843392012,
+      "expected_transverse_fraction": 0.06794951830896866,
+      "gas_over_wave_density": 0.7133478157172168,
+      "gas_over_wave_velocity": 1.2756715344126666,
+      "max_complex_relative_error": 7.838045739221538e-09
+    }
+  ],
+  "initial_density": {
+    "gas_mean": 0.1549295766354479,
+    "wave_mean": 0.8450704233645521,
+    "total_mean": 1.0,
+    "combined_error_over_contrast_l2": 1.685882482124927e-10,
+    "maximum_gas_relative_error": 2.220446049250313e-16
+  },
+  "velocity_modes": [
+    {
+      "mode": [
+        1,
+        0,
+        0
+      ],
+      "signed_velocity_fraction": 0.990392640201617,
+      "quadrature_fraction": -9.629651042124984e-17,
+      "expected_signed_velocity_fraction": 0.990392640201615
+    },
+    {
+      "mode": [
+        0,
+        0,
+        8
+      ],
+      "signed_velocity_fraction": 0.5000000000000014,
+      "quadrature_fraction": -6.776161279623769e-17,
+      "expected_signed_velocity_fraction": 0.5000000000000001
+    },
+    {
+      "mode": [
+        2,
+        -3,
+        6
+      ],
+      "signed_velocity_fraction": 0.75297939657884,
+      "quadrature_fraction": 5.622463331475752e-17,
+      "expected_signed_velocity_fraction": 0.7529793965788382
+    }
+  ],
+  "velocity_bands": [
+    {
+      "k_per_axis_nyquist_min_inclusive": 0.0,
+      "k_per_axis_nyquist_max_exclusive": 0.25,
+      "fourier_mode_count": 250,
+      "input_velocity_power_code": 7.9999989032302e-18,
+      "recovered_velocity_power_code": 7.84701957832733e-18,
+      "expected_discrete_velocity_power_code": 7.847019578327297e-18,
+      "recovered_to_input_power": 0.9808775817655299,
+      "in_phase_amplitude_over_input": 0.9903926402016171,
+      "residual_l2_over_input_l2": 1.9466856461010136e-15
+    },
+    {
+      "k_per_axis_nyquist_min_inclusive": 0.25,
+      "k_per_axis_nyquist_max_exclusive": 0.5,
+      "fourier_mode_count": 1852,
+      "input_velocity_power_code": 8.563550488650897e-19,
+      "recovered_velocity_power_code": 4.894883569389317e-19,
+      "expected_discrete_velocity_power_code": 4.894883569389293e-19,
+      "recovered_to_input_power": 0.571595108346288,
+      "in_phase_amplitude_over_input": 0.7529793965788397,
+      "residual_l2_over_input_l2": 2.0346728346792577e-15
+    },
+    {
+      "k_per_axis_nyquist_min_inclusive": 0.5,
+      "k_per_axis_nyquist_max_exclusive": 0.75,
+      "fourier_mode_count": 5020,
+      "input_velocity_power_code": 7.105534626878638e-19,
+      "recovered_velocity_power_code": 1.776383656719668e-19,
+      "expected_discrete_velocity_power_code": 1.7763836567196587e-19,
+      "recovered_to_input_power": 0.25000000000000117,
+      "in_phase_amplitude_over_input": 0.500000000000001,
+      "residual_l2_over_input_l2": 2.242556406956778e-15
+    },
+    {
+      "k_per_axis_nyquist_min_inclusive": 0.75,
+      "k_per_axis_nyquist_max_exclusive": 1.0,
+      "fourier_mode_count": 9948,
+      "input_velocity_power_code": 1.6551880984464744e-33,
+      "recovered_velocity_power_code": 3.650468606480864e-35,
+      "expected_discrete_velocity_power_code": 3.6504686113471346e-35,
+      "recovered_to_input_power": null,
+      "in_phase_amplitude_over_input": null,
+      "residual_l2_over_input_l2": null
+    },
+    {
+      "k_per_axis_nyquist_min_inclusive": 1.0,
+      "k_per_axis_nyquist_max_exclusive": null,
+      "fourier_mode_count": 15697,
+      "input_velocity_power_code": 2.866128097849244e-33,
+      "recovered_velocity_power_code": 4.422401873061757e-35,
+      "expected_discrete_velocity_power_code": 4.4224018597618315e-35,
+      "recovered_to_input_power": null,
+      "in_phase_amplitude_over_input": null,
+      "residual_l2_over_input_l2": null
+    }
+  ]
+}

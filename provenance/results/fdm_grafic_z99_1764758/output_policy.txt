@@ -1,0 +1,6 @@
+effective_namelist=/gpfs/kjhan/RAR_QUMOND/runs/fdm_grafic_phase_1764758/effective.nml
+purpose=lagCAMB synchronous force and wave replay over 2 interval(s)
+nstepmax=2; noutput=2; aout=0.009899999778717757,1.1; tout=1.0d100,1.0d100; foutput=1; fbackup=1000000000
+initial z=99; dumps=3; estimate=8 MiB each, 24 MiB total; cap=32 MiB each; minimum free space=2 GiB
+free_bytes=189732713660416
+Reuse the verified full CPU executable without a source checkout.

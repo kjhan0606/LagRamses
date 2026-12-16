@@ -1,0 +1,341 @@
+{
+  "vectors": [
+    [
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      8
+    ],
+    [
+      2,
+      -3,
+      6
+    ]
+  ],
+  "offsets_rad": [
+    0.3,
+    -0.7,
+    0.45
+  ],
+  "z": 99.0,
+  "H_km_s_Mpc": 38233.87062814445,
+  "k_Mpc_inv": [
+    0.16838936623241293,
+    1.3471149298593035,
+    1.1787255636268905
+  ],
+  "curvature_amplitude": 1.5206877616375537e-09,
+  "amplitudes": {
+    "deltab": [
+      3.3504295081425316e-07,
+      7.947751512958201e-07,
+      7.634098524270638e-07
+    ],
+    "deltac": [
+      4.6703120472809866e-07,
+      1.11408533235152e-06,
+      1.0701790002200109e-06
+    ],
+    "velb": [
+      -0.0009620740088217133,
+      -0.0002862768987441808,
+      -0.00031427072140733156
+    ],
+    "velc": [
+      -0.001,
+      -0.00029802549361342514,
+      -0.00032717639843965685
+    ]
+  },
+  "density_convention": "direct_synchronous",
+  "velocity_convention": "direct_newtonian",
+  "direct_gravity_forecast": [
+    {
+      "vector": [
+        1,
+        0,
+        0
+      ],
+      "source": -0.0006959846681587493,
+      "common_count_shift": 0.1234765124991668,
+      "mesh_xyz": [
+        -0.0006981905830350748,
+        -0.0,
+        -0.0
+      ],
+      "longitudinal_minus_psi": -2.1982817683670157e-06
+    },
+    {
+      "vector": [
+        0,
+        0,
+        8
+      ],
+      "source": -0.001659168989599137,
+      "common_count_shift": 0.004599629599283617,
+      "mesh_xyz": [
+        -0.0,
+        -0.0,
+        -0.0017374777029295497
+      ],
+      "longitudinal_minus_psi": -7.830854987155847e-05
+    },
+    {
+      "vector": [
+        2,
+        -3,
+        6
+      ],
+      "source": -0.0015937704046617557,
+      "common_count_shift": 0.005770835325336066,
+      "mesh_xyz": [
+        -0.0004986026532124762,
+        0.0007456043452807581,
+        -0.0014155116518824117
+      ],
+      "longitudinal_minus_psi": -8.152748811440466e-05
+    }
+  ],
+  "interpolated_reference": [
+    {
+      "vector": [
+        1,
+        0,
+        0
+      ],
+      "k_Mpc_inv": 0.16838936623241293,
+      "k2_psi": -0.0006959923012667077,
+      "velocity_budget": {
+        "baryon": {
+          "direct": 278.63446044921875,
+          "interpolated": 278.5020984414626,
+          "interpolation_shift": -0.13236200775617135,
+          "direct_minus_count_growth": -1.9685937274971366e-05,
+          "staged_minus_count_growth": -0.13238169369344632
+        },
+        "fdm": {
+          "direct": 289.6185302734375,
+          "interpolated": 289.56722285427196,
+          "interpolation_shift": -0.05130741916553916,
+          "direct_minus_count_growth": -0.00011632493487923057,
+          "staged_minus_count_growth": -0.05142374410041839
+        }
+      },
+      "direct_sync": -0.0006959846681305152,
+      "interpolated_sync": -0.0006958350266956291,
+      "direct_fields": {
+        "baryon": {
+          "synchronous": 220.32330322265625,
+          "count": 220.44677973515542,
+          "newtonian": 220.37314269637457,
+          "volume_shift": 0.0736370387808504,
+          "velocity": 278.63446044921875,
+          "growth": 278.634480135156
+        },
+        "fdm": {
+          "synchronous": 307.118408203125,
+          "count": 307.24188471562417,
+          "newtonian": 307.1682476768433,
+          "volume_shift": 0.0736370387808504,
+          "velocity": 289.6185302734375,
+          "growth": 289.6186465983724
+        }
+      },
+      "direct_sync_minus_psi": 7.633136192564116e-09,
+      "interpolation_shift": 1.496414348860697e-07,
+      "mesh_shift": -2.205440589541936e-06,
+      "longitudinal_minus_psi": -2.048166018463345e-06,
+      "response_xyz": [
+        1.0031694877448396,
+        0.0,
+        0.0
+      ],
+      "transverse_xyz": [
+        -0.0,
+        -0.0,
+        -0.0
+      ]
+    },
+    {
+      "vector": [
+        0,
+        0,
+        8
+      ],
+      "k_Mpc_inv": 1.3471149298593035,
+      "k2_psi": -0.0016591691530579912,
+      "velocity_budget": {
+        "baryon": {
+          "direct": 663.2887573242188,
+          "interpolated": 663.0496145126327,
+          "interpolation_shift": -0.2391428115860208,
+          "direct_minus_count_growth": 0.0007001637480925638,
+          "staged_minus_count_growth": -0.23844264783792823
+        },
+        "fdm": {
+          "direct": 690.5096435546875,
+          "interpolated": 690.2578009357464,
+          "interpolation_shift": -0.25184261894105475,
+          "direct_minus_count_growth": 9.744158091962163e-05,
+          "staged_minus_count_growth": -0.25174517736013513
+        }
+      },
+      "direct_sync": -0.001659168989531829,
+      "interpolated_sync": -0.0016585628496376108,
+      "direct_fields": {
+        "baryon": {
+          "synchronous": 522.6419067382812,
+          "count": 522.6465063678805,
+          "newtonian": 522.6437635141327,
+          "volume_shift": 0.002742853747792019,
+          "velocity": 663.2887573242188,
+          "growth": 663.2880571604707
+        },
+        "fdm": {
+          "synchronous": 732.619384765625,
+          "count": 732.6239843952243,
+          "newtonian": 732.6212415414765,
+          "volume_shift": 0.002742853747792019,
+          "velocity": 690.5096435546875,
+          "growth": 690.5095461131066
+        }
+      },
+      "direct_sync_minus_psi": 1.635261622293105e-10,
+      "interpolation_shift": 6.061398942181721e-07,
+      "mesh_shift": -7.828010500854636e-05,
+      "longitudinal_minus_psi": -7.767380158816596e-05,
+      "response_xyz": [
+        0.0,
+        0.0,
+        1.0471975511965979
+      ],
+      "transverse_xyz": [
+        -0.0,
+        -0.0,
+        -0.0
+      ]
+    },
+    {
+      "vector": [
+        2,
+        -3,
+        6
+      ],
+      "k_Mpc_inv": 1.1787255636268905,
+      "k2_psi": -0.0015937708338229805,
+      "velocity_budget": {
+        "baryon": {
+          "direct": 637.13037109375,
+          "interpolated": 637.1885475255785,
+          "interpolation_shift": 0.05817643182854226,
+          "direct_minus_count_growth": -0.00059356306007885,
+          "staged_minus_count_growth": 0.05758286876846341
+        },
+        "fdm": {
+          "direct": 663.29443359375,
+          "interpolated": 663.3533657447183,
+          "interpolation_shift": 0.058932150968303176,
+          "direct_minus_count_growth": 0.00024058407666416315,
+          "staged_minus_count_growth": 0.05917273504496734
+        }
+      },
+      "direct_sync": -0.0015937704045971006,
+      "interpolated_sync": -0.0015939122700115778,
+      "direct_fields": {
+        "baryon": {
+          "synchronous": 502.01617431640625,
+          "count": 502.0219451517316,
+          "newtonian": 502.0185038582563,
+          "volume_shift": 0.0034412934753398332,
+          "velocity": 637.13037109375,
+          "growth": 637.1309646568101
+        },
+        "fdm": {
+          "synchronous": 703.7467041015625,
+          "count": 703.7524749368879,
+          "newtonian": 703.7490336434125,
+          "volume_shift": 0.0034412934753398332,
+          "velocity": 663.29443359375,
+          "growth": 663.2941930096733
+        }
+      },
+      "direct_sync_minus_psi": 4.2922587988221406e-10,
+      "interpolation_shift": -1.418654144772196e-07,
+      "mesh_shift": -8.153517427229021e-05,
+      "longitudinal_minus_psi": -8.16766104608875e-05,
+      "response_xyz": [
+        0.312844718256827,
+        -0.467824187913062,
+        0.8881528027763976
+      ],
+      "transverse_xyz": [
+        -1.9947765242480837e-05,
+        2.762180862974534e-05,
+        2.0460159395699453e-05
+      ]
+    }
+  ],
+  "interpolated_continuity": [
+    {
+      "vector": [
+        1,
+        0,
+        0
+      ],
+      "z": 99,
+      "k_Mpc_inv": 0.1683893662324129,
+      "status": "consistent",
+      "gas_velocity": 278.5020984414625,
+      "wave_velocity": 289.56722285427185,
+      "gas_minus_wave_growth": -11.065504695327832,
+      "gas_minus_wave_velocity": -11.065124412809325,
+      "storage_scale": 0.0024270217513260306,
+      "time_step_change": 0.0005647106829940185,
+      "response": 0.9935868511442056,
+      "centred_growth": -10.994539966552203,
+      "centred_velocity": -10.994162122842095
+    },
+    {
+      "vector": [
+        0,
+        0,
+        8
+      ],
+      "z": 99,
+      "k_Mpc_inv": 1.3471149298593033,
+      "status": "consistent",
+      "gas_velocity": 663.0496145126326,
+      "wave_velocity": 690.2578009357463,
+      "gas_minus_wave_growth": -27.208074588949273,
+      "gas_minus_wave_velocity": -27.208186423113716,
+      "storage_scale": 0.005777343029654849,
+      "time_step_change": 0.0016324493988122413,
+      "response": 0.6366197723675814,
+      "centred_growth": -17.321198251377062,
+      "centred_velocity": -17.32126944721737
+    },
+    {
+      "vector": [
+        2,
+        -3,
+        6
+      ],
+      "z": 99,
+      "k_Mpc_inv": 1.1787255636268903,
+      "status": "consistent",
+      "gas_velocity": 637.1885475255783,
+      "wave_velocity": 663.3533657447182,
+      "gas_minus_wave_growth": -26.164597829024785,
+      "gas_minus_wave_velocity": -26.164818219139875,
+      "storage_scale": 0.00555204278754548,
+      "time_step_change": 0.0015765975873023308,
+      "response": 0.8289418010014797,
+      "centred_growth": -21.688928846871214,
+      "centred_velocity": -21.689111537450138
+    }
+  ]
+}
