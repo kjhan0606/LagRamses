@@ -209,6 +209,15 @@ subroutine restore_amr_hdf5()
      if(qh_schema==2)then
         call hdf5_restore_header_int_checked(grp_id,'qumond_source_mode',qh_checkpoint_sources)
         call hdf5_restore_header_int_checked(grp_id,'qumond_source_generation',qh_checkpoint_generation)
+        if(btest(qh_checkpoint_sources,3))then
+           ! Cooling holdback compares against the initial particle level,
+           ! even after adaptive refinement changes the highest occupied level.
+           call hdf5_restore_header_int_checked(grp_id,'qumond_initial_particle_level',nlevelmax_part)
+           if(nlevelmax_part<levelmin-1.or.nlevelmax_part>nlevelmax)then
+              if(myid==1)write(*,*) 'ERROR: invalid QUMOND checkpoint particle refinement level'
+              call hdf5_restart_abort
+           endif
+        endif
      endif
      if(.not.checkpoint_complete.or.(qh_schema/=1.and.qh_schema/=2).or..not.cosmo.or. &
           qh_gas_only/=merge(1,0,.not.(pic.or.sink.or.star)).or. &
