@@ -16,7 +16,9 @@ rev=${1:?Pinned source revision}
 tool=provenance/tools/qumond_external_amr
 cmp "$0" <(git -C "$repo" show "$rev:$tool.sbatch")
 ref=$base/builds/qumond_g434_fft_1764118
-test=$base/builds/qumond_g434_fft_1765834
+test_job=${2:-1765834}
+[[ "$test_job" =~ ^[1-9][0-9]*$ ]]
+test=$base/builds/qumond_g434_fft_$test_job
 (cd "$ref"; grep -Fxq G434_ADAPTIVE_MPI_FFT_RELINK_VERIFIED COMPLETE
  sha256sum --strict --status -c artifacts.sha256)
 (cd "$test"; grep -Fxq G434_MPI_FFT_EXTERNAL_RECENTER_RELINK_VERIFIED COMPLETE
@@ -31,7 +33,7 @@ cp "$0" job.sbatch
 cp "$ref/ramses_final3d" ramses_reference
 cp "$test/ramses_final3d" ramses_test
 printf '%s\n' "$rev" > revision.txt
-printf '%s\n' "available_bytes=$free" "diagnostic_budget_bytes=2147483648" \
+printf '%s\n' "available_bytes=$free" "diagnostic_budget_bytes=2147483648" "test_build_job=$test_job" \
     "run=initial z49 AMR publication, runner can take the first internal step" \
     "nstepmax=0 noutput=1 aout=1.1 tout=1e100 foutput=1000000000 fbackup=1000000000 snapshots=0" > output_policy.txt
 git -C "$repo" archive "$rev" provenance/tools | tar -xf -

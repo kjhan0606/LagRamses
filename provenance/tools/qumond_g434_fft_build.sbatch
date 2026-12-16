@@ -13,14 +13,14 @@ base=/gpfs/kjhan/RAR_QUMOND
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 rev=$1
 mode=${2:-fixed}
-[[ "$mode" == fixed || "$mode" == adaptive || "$mode" == profile || "$mode" == weak_flux ]]
+[[ "$mode" == fixed || "$mode" == adaptive || "$mode" == profile || "$mode" == weak_flux || "$mode" == weak_flux_tip ]]
 fft_revision=5963f8f0806f9c3682709b087d125e3d1dc641e3
 script=provenance/tools/qumond_g434_fft_build.sbatch
 cmp "$0" <(git -C "$repo" show "$rev:$script")
 verified=$base/runs/qumond_mpi_stellar_1763434
 restart=$base/runs/rar_hilbert_restore_1763618
 prior_fft=$base/builds/qumond_g434_fft_1763875
-if [[ "$mode" == adaptive || "$mode" == weak_flux ]]; then
+if [[ "$mode" == adaptive || "$mode" == weak_flux || "$mode" == weak_flux_tip ]]; then
     restart=$base/runs/rar_hilbert_restore_1763964
     (cd "$prior_fft"
      grep -Fxq G434_MPI_FFT_RELINK_VERIFIED COMPLETE
@@ -44,16 +44,18 @@ printf '%s\n' "$rev" "$fft_revision" > revisions.txt
 printf 'Isolated compile and links only. Zero snapshots and backups. File budget 256 MiB. Available bytes %s.\n' "$free" > storage.txt
 sha256sum "$verified"/{artifacts,inherited_objects}.sha256 "$restart/artifacts.sha256" "$small/artifacts.sha256" > parents.sha256
 object_revision=$fft_revision
-if [[ "$mode" == profile ]]; then
+if [[ "$mode" == profile || "$mode" == weak_flux_tip ]]; then
     object_revision=$rev
     git -C "$repo" diff --quiet "$fft_revision" "$rev" -- patch/lagRamses/amr_index.h
     git -C "$repo" merge-base --is-ancestor "$fft_revision" "$rev"
 fi
 printf '%s\n' "$object_revision" > object_revision.txt
 git -C "$repo" archive "$object_revision" -- patch/lagRamses/{amr_index.h,qumond_composite.f90} | tar xf -
-if [[ "$mode" == adaptive || "$mode" == weak_flux ]]; then
+if [[ "$mode" == adaptive || "$mode" == weak_flux || "$mode" == weak_flux_tip ]]; then
     sha256sum "$prior_fft/artifacts.sha256" "$restart/ramses_final3d" >> parents.sha256
-    cmp patch/lagRamses/qumond_composite.f90 "$prior_fft/patch/lagRamses/qumond_composite.f90"
+    if [[ "$mode" != weak_flux_tip ]]; then
+        cmp patch/lagRamses/qumond_composite.f90 "$prior_fft/patch/lagRamses/qumond_composite.f90"
+    fi
     if [[ "$mode" == adaptive ]]; then
         cp "$prior_fft/qumond_composite.o" .
     else
@@ -75,7 +77,7 @@ import subprocess
 import sys
 
 verified, restart = map(Path,sys.argv[1:3])
-adaptive = sys.argv[3] in ("adaptive", "weak_flux")
+adaptive = sys.argv[3] in ("adaptive", "weak_flux", "weak_flux_tip")
 lines = (verified/"build.log").read_text().splitlines()
 compile_args = shlex.split(next(line for line in lines
                                 if line.startswith("mpiifx ") and line.endswith(" -o qumond_composite.o")))
@@ -126,7 +128,7 @@ if [[ "$mode" == adaptive ]]; then
     echo G434_ADAPTIVE_MPI_FFT_RELINK_VERIFIED > COMPLETE
 elif [[ "$mode" == profile ]]; then
     echo G434_MPI_FFT_PROFILE_RELINK_VERIFIED > COMPLETE
-elif [[ "$mode" == weak_flux ]]; then
+elif [[ "$mode" == weak_flux || "$mode" == weak_flux_tip ]]; then
     sha256sum external_recenter.patch >> artifacts.sha256
     echo G434_MPI_FFT_EXTERNAL_RECENTER_RELINK_VERIFIED > COMPLETE
 else
