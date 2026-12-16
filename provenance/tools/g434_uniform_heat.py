@@ -69,7 +69,7 @@ def kick_state(case, step, phase):
     rows = rows[rows[:,0] == phase]
     if len(rows) != 16**3 or not np.isfinite(rows).all() or np.any(rows[:,4] <= 0):
         raise ValueError(f"Unexpected leaf kick ledger in {case}")
-    if phase == 1:
+    if phase == 0:
         velocity, total = rows[:,9:12], rows[:,12]
     else:
         velocity, total = rows[:,13:16], rows[:,16]
@@ -84,8 +84,8 @@ def homogeneous(case, steps, timestep, radiative):
     if len(end) != steps:
         raise ValueError(f"Missing completed gas intervals in {case}")
     np.testing.assert_allclose(end[:,3], timestep, atol=1e-12, rtol=0.)
-    mass0, energy0, kinetic0 = kick_state(case, 0, 1)
-    mass, energy, kinetic = kick_state(case, steps-1, 2)
+    mass0, energy0, kinetic0 = kick_state(case, 0, 0)
+    mass, energy, kinetic = kick_state(case, steps-1, 1)
     np.testing.assert_allclose(mass0, mass, atol=0., rtol=1e-12)
     final_a = None
     net = 0.
