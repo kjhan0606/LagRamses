@@ -681,7 +681,7 @@ amr_step.jaehyun.o: snrt_dark_matter_runtime.o
 umuscl.kjhan.o interpol_hydro.kjhan.o: snrt_chimes_runtime.o
 endif
 snrt_angular_quadrature.o: snrt_state.o
-snrt_amr_topology.o: amr_commons.kjhan.o mpi_mod.o snrt_state.o
+snrt_amr_topology.o: amr_commons.kjhan.o mpi_mod.o snrt_state.o morton_hash.o
 # This small dispatcher must follow the current USE_CUDA choice even when
 # reusing objects from a CPU build. Linked CUDA symbols alone do not prove
 # that its Fortran call sites were compiled with HYDRO_CUDA.

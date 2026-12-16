@@ -1065,6 +1065,22 @@
             },
             "scope": "Continuous and Hilbert restart at the same step and time. The compared fine-cell stellar input and radiation match exactly before transport. First primary and IR transport produce differences before material coupling. This comparison does not yet examine the coarse donors or identify a particular face or halo operation."
           },
+          "first_transport_coarse_neighbor_defect": {
+            "job": 1763851,
+            "status": "stale_coarse_neighbor_indices_reproduced_after_defrag",
+            "photon_group": 2,
+            "wrong_coarse_addresses": {
+              "continuous_after_checkpoint_defrag": 72,
+              "hilbert_resume": 0,
+              "faces_compared_per_run": 96
+            },
+            "result": {
+              "path": "/gpfs/kjhan/LRD_JWST/.ccsn-m5-first-face-5rkvhdzx/coarse-face-addresses.json",
+              "sha256": "5d70eddb9de4eda1daa3df5081aff28ee5a8fd14724ab784440524275d84ed73"
+            },
+            "change": "Use the live Morton index for the parent-side cell in the shared SNRT face classifier. The legacy nbor array is not renumbered by defrag.",
+            "scope": "An exact geometric check of adjacent oct addresses in the first Euler stage. End-to-end equivalence of the corrected build is a separate result."
+          },
           "limit": "Ledger closure and successful restore are verified. Stored radiation fields differ, so this calculation does not qualify Hilbert continuation equivalence."
         },
         "opt_in_m5_duplicate_output_restart": {

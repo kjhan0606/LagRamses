@@ -176,15 +176,15 @@ contains
        end do
     end do
 
-    call snrt_amr_classify_faces(leaf_cell, nleaf, neighbor, raw_neighbor)
+    call snrt_amr_classify_faces(ilevel, leaf_cell, nleaf, neighbor, raw_neighbor)
     n_interface_face = count(neighbor(1:2*ndim,:) == 0)
     deallocate(cell_hash_key, cell_hash_value, raw_neighbor)
   end subroutine snrt_amr_build_same_level_neighbors
 
-  subroutine snrt_amr_classify_faces(leaf_cell, nleaf, neighbor, raw_neighbor)
-    use amr_commons
+  subroutine snrt_amr_classify_faces(ilevel, leaf_cell, nleaf, neighbor, raw_neighbor)
+    use morton_hash, only: morton_nbor_cell
     implicit none
-    integer, intent(in) :: nleaf
+    integer, intent(in) :: ilevel, nleaf
     integer, dimension(:), intent(in) :: leaf_cell
     integer, dimension(:,:), intent(in) :: neighbor
     integer, dimension(:,:), intent(in) :: raw_neighbor
@@ -242,7 +242,8 @@ contains
           neighbor_grid = igrid
           if (cross_boundary == 1) then
              grid_face = 2*(idim-1) + inbor
-             parent_cell = nbor(igrid,grid_face)
+             ! Defrag rebuilds Morton neighbors but leaves nbor indices stale.
+             parent_cell = morton_nbor_cell(igrid,ilevel,grid_face)
              if (parent_cell <= 0) then
                 snrt_face_kind(face,ilocal) = SNRT_FACE_PHYSICAL
                 cycle
