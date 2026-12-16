@@ -1,0 +1,134 @@
+{
+  "rejected": {},
+  "balance": {
+    "strong_reference": 1.939988911791214e-15,
+    "strong_test": 8.416439274903305e-17,
+    "weak_reference": 2.671991910245414e-14,
+    "weak_test": 1.930342704058329e-16,
+    "weak_four": 8.702277283998224e-17,
+    "zero_reference": 1.086619574774598e-16,
+    "zero_test": 1.086619574774598e-16
+  },
+  "comparisons": {
+    "strong_reference_versus_strong_test": {
+      "coarse_far": {
+        "leaves": 27136,
+        "reference_rms": 2.734838177381092e-07,
+        "error_rms": 3.655115478253498e-21,
+        "relative_force_error": 1.3365015555522457e-14,
+        "volume": 0.828125
+      },
+      "coarse_interface": {
+        "leaves": 1536,
+        "reference_rms": 3.1779645561937427e-07,
+        "error_rms": 3.420503172726697e-21,
+        "relative_force_error": 1.0763188551175799e-14,
+        "volume": 0.046875
+      },
+      "fine_far": {
+        "leaves": 27000,
+        "reference_rms": 2.679332489428695e-07,
+        "error_rms": 3.804385874005722e-21,
+        "relative_force_error": 1.4199006241352741e-14,
+        "volume": 0.102996826171875
+      },
+      "fine_interface": {
+        "leaves": 5768,
+        "reference_rms": 3.175321212214104e-07,
+        "error_rms": 4.246465506982234e-21,
+        "relative_force_error": 1.337334153989806e-14,
+        "volume": 0.022003173828125
+      }
+    },
+    "weak_test_versus_weak_four": {
+      "coarse_far": {
+        "leaves": 27136,
+        "reference_rms": 2.7348364148829705e-08,
+        "error_rms": 2.209117469687759e-22,
+        "relative_force_error": 8.077695096005556e-15,
+        "volume": 0.828125
+      },
+      "coarse_interface": {
+        "leaves": 1536,
+        "reference_rms": 3.177962169053596e-08,
+        "error_rms": 1.905853081942569e-22,
+        "relative_force_error": 5.997091785740596e-15,
+        "volume": 0.046875
+      },
+      "fine_far": {
+        "leaves": 27000,
+        "reference_rms": 2.6793307842383443e-08,
+        "error_rms": 3.3425722864433455e-22,
+        "relative_force_error": 1.2475399850241116e-14,
+        "volume": 0.102996826171875
+      },
+      "fine_interface": {
+        "leaves": 5768,
+        "reference_rms": 3.17531880643408e-08,
+        "error_rms": 2.230688533307729e-22,
+        "relative_force_error": 7.025085256912575e-15,
+        "volume": 0.022003173828125
+      }
+    },
+    "zero_reference_versus_zero_test": {
+      "coarse_far": {
+        "leaves": 27136,
+        "reference_rms": 1.6083077209379363e-06,
+        "error_rms": 0.0,
+        "relative_force_error": 0.0,
+        "volume": 0.828125
+      },
+      "coarse_interface": {
+        "leaves": 1536,
+        "reference_rms": 1.7666169828103888e-06,
+        "error_rms": 0.0,
+        "relative_force_error": 0.0,
+        "volume": 0.046875
+      },
+      "fine_far": {
+        "leaves": 27000,
+        "reference_rms": 1.5957656933614798e-06,
+        "error_rms": 0.0,
+        "relative_force_error": 0.0,
+        "volume": 0.102996826171875
+      },
+      "fine_interface": {
+        "leaves": 5768,
+        "reference_rms": 1.7682037116357915e-06,
+        "error_rms": 0.0,
+        "relative_force_error": 0.0,
+        "volume": 0.022003173828125
+      }
+    },
+    "weak_reference_versus_weak_test": {
+      "coarse_far": {
+        "leaves": 27136,
+        "reference_rms": 2.7348364148829874e-08,
+        "error_rms": 3.652705002385357e-21,
+        "relative_force_error": 1.3356210201485272e-13,
+        "volume": 0.828125
+      },
+      "coarse_interface": {
+        "leaves": 1536,
+        "reference_rms": 3.1779621690536006e-08,
+        "error_rms": 3.3649347492923175e-21,
+        "relative_force_error": 1.0588341113872974e-13,
+        "volume": 0.046875
+      },
+      "fine_far": {
+        "leaves": 27000,
+        "reference_rms": 2.6793307842383344e-08,
+        "error_rms": 3.836348361065295e-21,
+        "relative_force_error": 1.4318308077648841e-13,
+        "volume": 0.102996826171875
+      },
+      "fine_interface": {
+        "leaves": 5768,
+        "reference_rms": 3.175318806434084e-08,
+        "error_rms": 4.144185807807705e-21,
+        "relative_force_error": 1.3051243230791266e-13,
+        "volume": 0.022003173828125
+      }
+    }
+  }
+}

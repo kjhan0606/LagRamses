@@ -1,0 +1,4 @@
+available_bytes=188454440796160
+diagnostic_budget_bytes=2147483648
+run=initial z49 AMR publication, runner can take the first internal step
+nstepmax=0 noutput=1 aout=1.1 tout=1e100 foutput=1000000000 fbackup=1000000000 snapshots=0
