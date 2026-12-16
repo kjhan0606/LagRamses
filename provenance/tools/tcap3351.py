@@ -82,40 +82,41 @@ def fit(A,b,cap):
 
 T = transforms[:2]/np.linalg.norm(transforms[:2],axis=1)[:,None]
 np.testing.assert_allclose(T.T@T,np.eye(3)-np.ones((3,3))/3,atol=1e-14)
-for ml in (.5,.7):
-    bank = {}
-    for mode,job in [('base',1764225),('wide',1764226),('fine',1764227)]:
-        path = root/f'tfield3351_{job}'
-        rr = [a for a in read_csv(path/'rings.csv') if float(a['ml'])==ml and a['kind']=='none']
-        r = np.array([float(a['kpc']) for a in rr])
-        mass,c = float(rr[0]['m200']),float(rr[0]['c'])
-        if mode=='base':
-            ranges = [(r[0],r[1]),(r[1],r[2]),(.4*r[0],r[0])]
-            mat = np.stack([response(r,mass,c,*s) for s in ranges],axis=-1).transpose(1,0,2)
-            reference = [*r,mass,c]
-        np.testing.assert_allclose([*r,mass,c],reference)
-        data = np.load(path/'forces.npz',allow_pickle=False)
-        for kind in ('broad','strict'):
-            b,q,h = data[f'{kind}_{ml}']
-            delta = q-h
-            odd = .5*(delta-np.roll(delta,180,axis=1))
-            bank[mode,kind] = T@odd
-    for (mode,kind),target in bank.items():
-        coeff = np.fft.rfft(target,axis=1)[:,orders].T/180
-        for cap in (.05,.10,.20,.40):
-            a,gap,it = fit(T@mat,coeff,cap)
-            pred = unpack(((T@mat)@a[:,:,None])[:,:,0].T)
-            meta = dict(ml=ml,mode=mode,kind=kind,cap=cap)
-            for j,l in enumerate(orders):
-                for s in range(3):
-                    params.append(dict(**meta,m=l,shell=s,cos=a[j,s].real,sin=-a[j,s].imag))
-            other = bank[mode,'strict' if kind=='broad' else 'broad']
-            fine = bank['fine',kind]
-            err = target-pred
-            fits.append(dict(**meta,gap=gap,iterations=it,signal=rms(target),residual=rms(err)/rms(target),
-                             bend=rms(err[0])/rms(target[0]),slope=rms(err[1])/rms(target[1]),
-                             other_mask=rms(other-pred)/rms(other),fine=rms(fine-pred)/rms(fine),
-                             grid_change=rms(fine-target)/rms(fine)))
-assert (len(fits),len(params))==(48,1872)
-write_csv(Path('fits.csv'),fits)
-write_csv(Path('coefficients.csv'),params)
+if __name__ == '__main__':
+    for ml in (.5,.7):
+        bank = {}
+        for mode,job in [('base',1764225),('wide',1764226),('fine',1764227)]:
+            path = root/f'tfield3351_{job}'
+            rr = [a for a in read_csv(path/'rings.csv') if float(a['ml'])==ml and a['kind']=='none']
+            r = np.array([float(a['kpc']) for a in rr])
+            mass,c = float(rr[0]['m200']),float(rr[0]['c'])
+            if mode=='base':
+                ranges = [(r[0],r[1]),(r[1],r[2]),(.4*r[0],r[0])]
+                mat = np.stack([response(r,mass,c,*s) for s in ranges],axis=-1).transpose(1,0,2)
+                reference = [*r,mass,c]
+            np.testing.assert_allclose([*r,mass,c],reference)
+            data = np.load(path/'forces.npz',allow_pickle=False)
+            for kind in ('broad','strict'):
+                b,q,h = data[f'{kind}_{ml}']
+                delta = q-h
+                odd = .5*(delta-np.roll(delta,180,axis=1))
+                bank[mode,kind] = T@odd
+        for (mode,kind),target in bank.items():
+            coeff = np.fft.rfft(target,axis=1)[:,orders].T/180
+            for cap in (.05,.10,.20,.40):
+                a,gap,it = fit(T@mat,coeff,cap)
+                pred = unpack(((T@mat)@a[:,:,None])[:,:,0].T)
+                meta = dict(ml=ml,mode=mode,kind=kind,cap=cap)
+                for j,l in enumerate(orders):
+                    for s in range(3):
+                        params.append(dict(**meta,m=l,shell=s,cos=a[j,s].real,sin=-a[j,s].imag))
+                other = bank[mode,'strict' if kind=='broad' else 'broad']
+                fine = bank['fine',kind]
+                err = target-pred
+                fits.append(dict(**meta,gap=gap,iterations=it,signal=rms(target),residual=rms(err)/rms(target),
+                                 bend=rms(err[0])/rms(target[0]),slope=rms(err[1])/rms(target[1]),
+                                 other_mask=rms(other-pred)/rms(other),fine=rms(fine-pred)/rms(fine),
+                                 grid_change=rms(fine-target)/rms(fine)))
+    assert (len(fits),len(params))==(48,1872)
+    write_csv(Path('fits.csv'),fits)
+    write_csv(Path('coefficients.csv'),params)
