@@ -39,6 +39,7 @@ subroutine newdt_fine(ilevel)
   real(dp)::aton_time_step,dt_aton,dt_rt
   real(dp)::dx_min,dx,scale,dt_fact,limiting_dt_fact
   real(dp)::dx_fdm,k2_nyq,k2_eff,k2_dB,dt_acc,dt_nyq,dt_adv
+  real(dp)::wave_courant
   real(dp)::dtheta_max,c1_max,eps_c1,dt_qp
   logical::highest_level
 
@@ -156,8 +157,10 @@ subroutine newdt_fine(ilevel)
         else
            k2_eff = k2_nyq
         end if
-        dt_acc = fdm_courant / (hbar_code * k2_eff)
-        dt_nyq = fdm_courant / (hbar_code * k2_nyq)
+        wave_courant=fdm_courant
+        if(fdm_wave_courant>0.0d0) wave_courant=fdm_wave_courant
+        dt_acc = wave_courant / (hbar_code * k2_eff)
+        dt_nyq = wave_courant / (hbar_code * k2_nyq)
         if(ilevel==levelmin)then
            dtnew(ilevel)=MIN(dtnew(ilevel), dt_acc)
         else

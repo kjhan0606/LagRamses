@@ -25,6 +25,10 @@ ranks=${SLURM_NTASKS:-1}
 if [[ "$clock_mode" == verify-subcycle-mpi ]]; then test "$ranks" -gt 1; fi
 kinetic=1
 courant=0.5
+wave_courant=-1.0
+x_refine=0.5
+y_refine=0.4375
+z_refine=0.5
 cn_tol=1.0d-10
 hybrid=.false.
 cases=(all_wave hjm_wave)
@@ -43,7 +47,13 @@ if [[ "$clock_mode" == verify-subcycle-unequal ]]; then
     # Let the wave's measured phase gradient constrain the fine CFL.
     # Tripling the synthetic FDM seed velocities strengthens that constraint.
     hybrid=.true.
-    courant=0.00002
+    wave_courant=0.000002
+fi
+if [[ "$clock_mode" == verify-subcycle-mpi ]]; then
+    # Put three fine-patch faces on the two-rank Hilbert midplanes.
+    x_refine=0.375
+    y_refine=0.375
+    z_refine=0.375
 fi
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/fdm_amr_clock_reproduction.sbatch")
 source_run=$base/runs/fdm_spatial_convergence_1765652
@@ -75,7 +85,7 @@ git -C "$repo" show "$rev:tests/check_fdm_clock.py" > check_fdm_clock.py
 git -C "$repo" show "$rev:tests/check_fdm_interface_flux.py" > check_fdm_interface_flux.py
 cat > output_policy.txt <<POLICY
 Effective inputs under $root for ${cases[*]}.
-Short fixed-patch L6 to L7 hydro and FDM clock reproduction, with $substeps child steps per coarse step. Clock mode: $clock_mode, fdm_kinetic=$kinetic, fdm_courant=$courant, fdm_cn_tol=$cn_tol, fdm_hybrid=$hybrid.
+Short fixed-patch L6 to L7 hydro and FDM clock reproduction, with $substeps child steps per coarse step. Clock mode: $clock_mode, fdm_kinetic=$kinetic, fdm_courant=$courant, fdm_wave_courant=$wave_courant, fdm_cn_tol=$cn_tol, fdm_hybrid=$hybrid.
 noutput=1, unreachable aout=1.1 and tout=1.0d100. Periodic snapshot and backup intervals 1000000000.
 No simulation dumps or backups. Source and diagnostic data budget 2 GiB. Free bytes at launch $free.
 POLICY
@@ -105,13 +115,14 @@ assert len(header) == 56 and struct.unpack_from("<4i", header) == (48, 64, 64, 6
 length = struct.pack("<i", 64**2 * 4)
 empty = bytes(64**2 * 4)
 slab = bytearray(empty)
-for y in range(20, 36):
-    for x in range(24, 40):
+x0, y0, z0 = (16, 16, 16) if sys.argv[1] == "verify-subcycle-mpi" else (24, 20, 24)
+for y in range(y0, y0 + 16):
+    for x in range(x0, x0 + 16):
         struct.pack_into("<f", slab, 4*(64*y+x), 1.)
 with (ic / "ic_refmap").open("xb") as stream:
     stream.write(header)
     for z in range(64):
-        stream.write(length + (bytes(slab) if 24 <= z < 40 else empty) + length)
+        stream.write(length + (bytes(slab) if z0 <= z < z0 + 16 else empty) + length)
 
 # The fine directory declares the additional initial level and terminates
 # the registered mask. Both IC grids use the same physical modes.
@@ -154,14 +165,16 @@ for name in "${cases[@]}"; do
         -e "s|^ initfile(1)='ic'$| initfile(1)='../ic'\n initfile(2)='../ic_fine'|" \
         -e 's/^ levelmax=6$/ levelmax=7/' \
         -e 's/^ ngridtot=60000$/ ngridtot=120000\n nexpand=2*0/' \
-        -e '/^&PHYSICS_PARAMS/i\&REFINE_PARAMS\n ic_refmap_fixed=.true.\n ivar_refine=0\n m_refine=2*0.0\n r_refine=2*0.25\n x_refine=2*0.5\n y_refine=2*0.4375\n z_refine=2*0.5\n exp_refine=2*16.0\n a_refine=2*1.0\n b_refine=2*1.0\n/' \
-        -e "s/^ fdm_use_hjm=.false.$/ fdm_use_hjm=$hjm\n fdm_first_wave_level=7\n fdm_kinetic=$kinetic\n fdm_courant=$courant\n fdm_cn_tol=$cn_tol\n fdm_hybrid=$hybrid\n fdm_refine_matched=.true./" \
+        -e "/^&PHYSICS_PARAMS/i\\&REFINE_PARAMS\n ic_refmap_fixed=.true.\n ivar_refine=0\n m_refine=2*0.0\n r_refine=2*0.25\n x_refine=2*$x_refine\n y_refine=2*$y_refine\n z_refine=2*$z_refine\n exp_refine=2*16.0\n a_refine=2*1.0\n b_refine=2*1.0\n/" \
+        -e "s/^ fdm_use_hjm=.false.$/ fdm_use_hjm=$hjm\n fdm_first_wave_level=7\n fdm_kinetic=$kinetic\n fdm_courant=$courant\n fdm_wave_courant=$wave_courant\n fdm_cn_tol=$cn_tol\n fdm_hybrid=$hybrid\n fdm_refine_matched=.true./" \
         "$source_run/positive_64/effective.nml" > "$name/effective.nml"
     for setting in 'cosmo=.true.' 'pic=.false.' 'hydro=.true.' 'poisson=.true.' 'sink=.false.' \
         'use_fdm=.true.' 'use_fftw=.true.' 'cooling=.false.' 'metal=.false.' 'rt=.false.' \
         'dust_mass_enabled=.false.' 'levelmin=6' 'levelmax=7' 'nstepmax=4' "nsubcycle=$substeps,1" \
-        "fdm_use_hjm=$hjm" 'fdm_first_wave_level=7' "fdm_kinetic=$kinetic" "fdm_courant=$courant" "fdm_cn_tol=$cn_tol" "fdm_hybrid=$hybrid" 'fdm_refine_matched=.true.' \
-        'ic_refmap_fixed=.true.' 'ivar_refine=0' 'r_refine=2*0.25' 'exp_refine=2*16.0' 'noutput=1' 'aout=1.1' 'tout=1.0d100' \
+        "fdm_use_hjm=$hjm" 'fdm_first_wave_level=7' "fdm_kinetic=$kinetic" "fdm_courant=$courant" "fdm_wave_courant=$wave_courant" "fdm_cn_tol=$cn_tol" "fdm_hybrid=$hybrid" 'fdm_refine_matched=.true.' \
+        'ic_refmap_fixed=.true.' 'ivar_refine=0' 'r_refine=2*0.25' 'exp_refine=2*16.0' \
+        "x_refine=2*$x_refine" "y_refine=2*$y_refine" "z_refine=2*$z_refine" \
+        'noutput=1' 'aout=1.1' 'tout=1.0d100' \
         'foutput=1000000000' 'fbackup=1000000000' "initfile(1)='../ic'" "initfile(2)='../ic_fine'"; do
         grep -Fxq " $setting" "$name/effective.nml"
     done

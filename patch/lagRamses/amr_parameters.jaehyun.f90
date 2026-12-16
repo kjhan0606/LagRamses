@@ -441,6 +441,7 @@ module amr_parameters
   logical ::use_fdm=.false.           ! Enable FDM (Schrödinger-Poisson)
   real(dp)::m_axion=1.0d-22           ! Axion mass [eV]
   real(dp)::fdm_courant=0.5d0         ! CFL factor for SP kinetic step
+  real(dp)::fdm_wave_courant=-1.0d0  ! Negative selects the shared FDM Courant factor
   integer ::fdm_nrefine_dB=4          ! Min cells per de Broglie wavelength
   logical ::fdm_hybrid=.false.        ! Hybrid: FDM + N-body particles (stars/sinks)
   ! Write raw wave/provenance diagnostics at selected outputs. Disabled by
