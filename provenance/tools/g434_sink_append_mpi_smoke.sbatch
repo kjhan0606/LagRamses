@@ -14,7 +14,9 @@ ulimit -c 0
 base=/gpfs/kjhan/RAR_QUMOND
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 revision=${1:?Pass committed smoke-test revision}
-build=$base/builds/g434_sink_append_1766828
+build_id=${2:?Pass validated build job ID}
+[[ $build_id =~ ^[0-9]+$ ]]
+build=$base/builds/g434_sink_append_$build_id
 donor=$base/runs/g434_popiii_steps_1752410
 test "$(git -C "$repo" rev-parse --verify "$revision^{commit}")" = "$revision"
 cmp "$0" <(git -C "$repo" show "$revision:provenance/tools/g434_sink_append_mpi_smoke.sbatch")
@@ -66,6 +68,7 @@ for ranks in 1 8; do
     grep -Fq 'Run completed' "r${ranks}_${mode}/run.log"
     grep -Fq 'FFT direct solve DONE' "r${ranks}_${mode}/run.log"
     grep -Fq 'RAR_SINK_CENSUS_V1after_rebuild' "r${ranks}_${mode}/run.log"
+    grep -Fq RAR_SINK_TREE_APPEND_MODE_V1 "r${ranks}_${mode}/run.log"
     if [[ $mode == new ]]; then grep -Fq RAR_SINK_TREE_APPEND_REBUILD_V1 "r${ranks}_${mode}/run.log"; fi
     if grep -Eiq 'failed to converge|ERROR:|FATAL:|NaN/Inf detected|Too many iterations in solve_cooling' "r${ranks}_${mode}/run.log"; then exit 1; fi
   done
