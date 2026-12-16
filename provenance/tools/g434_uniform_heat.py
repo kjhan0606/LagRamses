@@ -17,9 +17,9 @@ STEPS = {"fine": (24, .085), "coarse": (12, .170), "finer": (48, .0425)}
 PHYSICS = ("radiative", "adiabatic")
 
 
-def prepare(root, template):
+def prepare(root, template, radiative_only):
     base = template.read_text()
-    for physics in PHYSICS:
+    for physics in (("radiative",) if radiative_only else PHYSICS):
         radiative = physics == "radiative"
         folder = root / physics
         ic = folder / "ic4"
@@ -143,10 +143,11 @@ if __name__ == "__main__":
     parser.add_argument("action", choices=("prepare","analyze"))
     parser.add_argument("root",type=Path)
     parser.add_argument("--template",type=Path)
+    parser.add_argument("--radiative-only",action="store_true")
     parser.add_argument("--zoom-logs",type=Path,nargs=2)
     args=parser.parse_args()
     if args.action=="prepare":
-        prepare(args.root,args.template)
+        prepare(args.root,args.template,args.radiative_only)
     else:
         summary=analyze(args.root,args.zoom_logs)
         with (args.root/"heating.json").open("x") as stream:

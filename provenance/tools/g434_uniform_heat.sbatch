@@ -15,8 +15,28 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 rev=${1:?Pinned revision}
 tool=provenance/tools/g434_uniform_heat
 cmp "$0" <(git -C "$repo" show "$rev:$tool.sbatch")
+mode=${2:-baseline}
+cases=(adiabatic radiative)
+options=()
 build=$base/builds/qumond_g434_fft_1764118
-(cd "$build"; grep -Fxq G434_ADAPTIVE_MPI_FFT_RELINK_VERIFIED COMPLETE
+marker=G434_ADAPTIVE_MPI_FFT_RELINK_VERIFIED
+case "$mode" in
+    baseline) ;;
+    table|units|both)
+        build_id=${3:?Pass midpoint build ID}
+        [[ "$build_id" =~ ^[1-9][0-9]*$ ]]
+        build=$base/builds/g434_midpoint_$build_id
+        marker=G434_MIDPOINT_COOLING_RELINK_VERIFIED
+        controls=$base/analysis/g434_uniform_heat_1765987
+        verification=$base/analysis/g434_uniform_heat_verify_1765991
+        (cd "$verification"; grep -Fxq G434_UNIFORM_HEAT_VERIFIED COMPLETE
+         sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
+        cases=(radiative)
+        options=(--radiative-only)
+        ;;
+    *) exit 2 ;;
+esac
+(cd "$build"; grep -Fxq "$marker" COMPLETE
  sha256sum --strict --status -c artifacts.sha256)
 fine=$base/runs/qumond_g434_sources_1764616
 coarse=$base/runs/qumond_g434_sources_1765335
@@ -34,13 +54,14 @@ trap 'touch FAILED' ERR
 cp "$0" job.sbatch
 cp "$build/ramses_final3d" ramses_final3d
 printf '%s\n' "$rev" > revision.txt
-printf '%s\n' "free_bytes=$free" "Nearly uniform z99 gas with a 1e-5 density wave, no PIC, sinks, star formation, metals, RT or dust." \
+printf '%s\n' "free_bytes=$free" "cooling_epoch=$mode" "binary=$build/ramses_final3d" "Nearly uniform z99 gas with a 1e-5 density wave, no PIC, sinks, star formation, metals, RT or dust." \
     "noutput=1 aout=1.1 tout=1e100 foutput=1000000000 fbackup=1000000000" \
     "One common endpoint after code time 2.04. Zero snapshots or backups." > output_policy.txt
 git -C "$repo" archive "$rev" provenance/tools tests/{check_qumond_cosmo_step,check_grafic_zoom_reader}.py | tar -xf -
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 py=/home/kjhan/miniconda3/bin/python
-env -u LD_LIBRARY_PATH "$py" -sB "$tool.py" prepare "$out" --template provenance/tools/qumond_directional_wave.nml.in
+env -u LD_LIBRARY_PATH "$py" -sB "$tool.py" prepare "$out" --template provenance/tools/qumond_directional_wave.nml.in "${options[@]}"
+if [[ "$mode" != baseline ]]; then ln -s "$controls/adiabatic" adiabatic; fi
 printf '%s\n' "$out"/*/*/effective.nml > effective_paths.txt
 sha256sum job.sbatch ramses_final3d revision.txt output_policy.txt effective_paths.txt "$tool.py" \
     */*/effective.nml */ic4/ic_* "$fine/rank_0.log" "$coarse/rank_0.log" > inputs.sha256
@@ -51,8 +72,10 @@ export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIB
 export I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
 while IFS= read -r key; do unset "$key"; done < <(compgen -e RAR_ || true)
 export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
+if [[ "$mode" != baseline ]]; then export RAR_COOLING_EPOCH="$mode"; fi
 export RAR_QUMOND_MPI_FFT=1 RAR_QUMOND_FFT_PRECOND=1 RAR_COOLING_FRW_INTEGRAL=1 RAR_GLOBAL_INVENTORY=1 RAR_QUMOND_GRAVITY_KICKS=1
-for d in {adiabatic,radiative}/*/effective.nml; do
+for physics in "${cases[@]}"; do
+for d in "$physics"/*/effective.nml; do
     (
         cd "$(dirname "$d")"
         case "$d" in
@@ -62,8 +85,10 @@ for d in {adiabatic,radiative}/*/effective.nml; do
         esac
         srun --mpi=pmi2 --ntasks=2 --cpu-bind=cores "$out/ramses_final3d" effective.nml > run.log 2>&1
         grep -Fq 'Run completed' run.log
+        if [[ "$mode" != baseline ]]; then grep -Fq RAR_COOLING_MIDPOINT_V1 run.log; fi
         ! grep -Ei 'failed to converge|FATAL:|ERROR:|NaN/Inf detected|Too many iterations in solve_cooling' run.log
     )
+done
 done
 test -z "$(find "$out" -type d \( -name 'output_*' -o -name 'backup_*' \) -print -quit)"
 env -u LD_LIBRARY_PATH "$py" -sB "$tool.py" analyze "$out" --zoom-logs "$fine/rank_0.log" "$coarse/rank_0.log"
