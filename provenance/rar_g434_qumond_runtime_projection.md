@@ -127,6 +127,52 @@ temperature analyses. Grammar will repeat it after the z-near-86,
 z-near-66, and z-49 pairs. The table and the three Slurm
 dependencies are recorded in the result directory.
 
+### Newtonian baryon-only control at the same endpoint
+
+The z = 94.52 density-site comparison found that the difference
+in coarse gas density between the prescribed QUMOND and LCDM
+histories was already largely present in the initial fields.
+At fixed baryon initial conditions and expansion the contrast RMS
+difference between the two gravity laws was only 0.0606 percent
+of the cross-history difference at that epoch. The
+[control archive](results/g434_matched_density_sites_1766340)
+records the norm, peak positions and density-rank overlap.
+
+Grammar job 1766351 tests one Newtonian step from the verified
+step-24 baryon-only checkpoint in job 1765503. The checkpoint carries
+16-rank Hilbert ownership and identifies its gravity as Newtonian.
+Both this control and job 1765622 use the exact same executable.
+The pilot uses 16 CPU ranks on one node, 320 GiB and a 90-minute
+limit. It keeps the existing baryon-only gas, cooling, metal
+enrichment, star and sink settings and dust and RT switches.
+Its effective namelist at
+/gpfs/kjhan/RAR_QUMOND/runs/qumond_g434_sources_1766351/effective.nml
+sets nstepmax=25, noutput=1, aout=1.1, tout=1e100, and
+foutput=fbackup=1e9. It saves no new snapshots or backups.
+
+Job 1766352 will run only after the pilot passes the restart,
+force and mass checks. It uses the original step-24 checkpoint
+and the same 0.085 synchronized step for 48 steps. It requests
+16 CPU ranks, 320 GiB and a seven-hour limit. The recent
+Newtonian control median was about 367 seconds per step, for
+an estimate of 4.9 hours before restart and output overhead.
+The effective namelist is written at
+/gpfs/kjhan/RAR_QUMOND/runs/qumond_g434_sources_1766352/effective.nml.
+It sets nstepmax=72, foutput=72 and retains the same dummy
+scheduled output and backup counters as the pilot. One
+checkpoint at step 72, near z = 85.87, is expected to use
+15.43 GB, with a 24 GiB file budget and zero backups. Available
+space at the preflight was 186,532,124,164,096 bytes.
+
+Job 1766353 waits for both the new Newtonian endpoint and the
+matched LCDM and QUMOND pair analysis 1765635. It checks a
+common scale factor and compares density contrasts and positions
+on the same grid. The three-way result measures the response of
+changing only gravity alongside the response of changing the
+full prescribed histories. On the Newtonian control the fixed
+background omits CDM. The pair 1765633 and 1765622 supplies the
+standard-model comparison.
+
 ## Continuation from the z-near-86 checkpoint to z = 49
 
 The next two jobs continue from the verified output of 1765622
