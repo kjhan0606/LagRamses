@@ -2229,6 +2229,29 @@
       "sha256": "a48556dada7eb86261601a6f875f83fbadbc774bb3da8f755547fc57859857ba"
     }
   },
+  "clean_cpu_stellar_layout_reference": {
+    "status": "CLEAN_SOURCE_STELLAR_LAYOUT_INTEGRATION_PASS",
+    "grammar_job": 1764019,
+    "source_commit": "f9f855ba8fadb1eff9c50f295bac0c3c0a32aa57",
+    "scope": "Full CPU rebuild from a clean pinned checkout with Intel MPI/oneAPI, SNRT, live dust, CPU CHIMES, HDF5 and the current Morton topology and angular tiling changes. Ran the tracked four-step AGN-off stellar-only layout reference with MPI2/OpenMP4, publisher-derived Kroupa effective SSP, and no snapshots.",
+    "printed_physical_receipts_equal_previous_layout_run": true,
+    "binary": {
+      "path": "/gpfs/kjhan/LRD_JWST/.m5-current-clean-layout-gpb98dhc/build/bin/ramses_m5_cpu3d",
+      "sha256": "a8ab5bf02ed43c2efb445333cbf48f20694c174b2d63054ed02210d153664c7e"
+    },
+    "build_inventory": {
+      "path": "/gpfs/kjhan/LRD_JWST/.m5-current-clean-layout-gpb98dhc/build.sha256",
+      "sha256": "8ac33373dd54ca38d041a58994065a569e7b56135e2f2706c213796f973a3410"
+    },
+    "runtime_inventory": {
+      "path": "/gpfs/kjhan/chimes-cvode-gpu-20261001/.m5-effective-dust-chimes-clean-layout-1764019/inputs.sha256",
+      "sha256": "aab12b1c5febcd4503dbb86edb2db590babd8c49a469cc8aa34c7aabf76fd579"
+    },
+    "result": {
+      "path": "/gpfs/kjhan/chimes-cvode-gpu-20261001/.m5-effective-dust-chimes-clean-layout-1764019/result.txt",
+      "sha256": "28b8e3d932fabce62cd7bda9c15efc4bdff7909d8e21c5031a0d18116be08a09"
+    }
+  },
   "chimes_source_free_cvode_tolerance_comparison": {
     "status": "single_source_free_interval_comparison",
     "job": 1692115,
