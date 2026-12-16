@@ -31,11 +31,14 @@ qumond_ic=$base/initial_conditions/qumond_g434_zoom_ic_1763070/zoom/ics/level_00
 extra=()
 extra_input=()
 if [[ "$mode" == fixed-ic ]]; then
-    test "$pair" = 1765213
-    control=$base/runs/qumond_g434_sources_1765503
+    control_job=$4
+    [[ "$control_job" =~ ^[0-9]+$ ]]
+    control=$base/runs/qumond_g434_sources_$control_job
     (cd "$control" && grep -Fxq G434_NEWTON_GRAVITY_CONTROL_VERIFIED COMPLETE &&
      sha256sum --strict --status -c artifacts.sha256 inputs.sha256 checkpoint.sha256)
-    extra=(--newton "$control/output_00001/data_00001.h5")
+    checkpoint=$(awk '$2 ~ /^output_[0-9]+\/data_[0-9]+[.]h5$/ {print $2}' "$control/checkpoint.sha256")
+    [[ "$checkpoint" =~ ^output_[0-9]+/data_[0-9]+[.]h5$ ]]
+    extra=(--newton "$control/$checkpoint")
     extra_input=("$control/checkpoint.sha256" "$control/effective.nml")
 fi
 out=$base/analysis/g434_matched_density_sites_$SLURM_JOB_ID
