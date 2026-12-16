@@ -707,6 +707,45 @@ density-convention difference with the coarse-to-fine changes.
 Time refinement alone cannot establish a physical gauge convention
 or spatial convergence in a halo.
 
+### Group 434 wave resolution before a galaxy run
+
+The Group 434 parent box spans 25 \(h^{-1}\mathrm{Mpc}\), with
+\(h=0.6736\) and a provisional \(M_{200\mathrm{c}}=1.6151\times
+10^{11}\,M_\odot\) from the [parent selection and resolution
+budget](results/lcdm_g434_enclosing_z99_1746560/README.md).
+The corresponding spherical scale is \(R_{200\mathrm{c}}=115.3\)
+kpc and \(V_{200\mathrm{c}}=77.6\,\mathrm{km\,s^{-1}}\) at
+\(z=0\). Circular speed in the disc and wave velocities need to
+be measured independently of this halo scale.
+
+For a physical velocity \(v\) and mass \(m=10^{-22}\) eV/\(c^2\),
+\(\lambda_{\rm dB}=h_{\rm P}/(mv)\), where \(h_{\rm P}\) is Planck's
+constant. At \(z=0\) the physical cell width of level \(L\) is
+\((25/0.6736)\,2^{-L}\,\mathrm{Mpc}\). The following speeds are
+assumed design values. They span the parent halo speed and
+illustrate the cost of faster wave motion.
+
+| Speed in km/s | Wavelength in kpc | Level for 4 cells | Level for 8 cells | Level for 10 cells |
+| ---: | ---: | ---: | ---: | ---: |
+| 50 | 2.409 | 16 | 17 | 18 |
+| 100 | 1.205 | 17 | 18 | 19 |
+| 200 | 0.602 | 18 | 19 | 20 |
+
+The existing level-12 and level-13 limits correspond to 9.06
+and 4.53 kpc at \(z=0\). The code's four-cell refinement trigger
+is a lower resolution criterion. In the tested axis-aligned
+linear initialization stencil the in-phase velocity-amplitude
+response at \(n\) cells per wavelength is \(\cos^2(\pi/n)\).
+The response reaches 0.90 above 9.764 cells per wavelength.
+This supplies a velocity-initialization design scale. It does
+not bound nonlinear density or force convergence, and the
+wave-fluid interface also needs validation if a hybrid solver
+is used. A galaxy run should compare the reconstructed force
+at the selected disc radii across refinements and report
+the local distribution of wavelength relative to cell width.
+The CDM particle-count target does not determine the FDM wave
+resolution.
+
 ### Matched baryonic accelerations for FDM and QUMOND
 
 [rar_zoom_fdm_bends.py](tools/rar_zoom_fdm_bends.py) uses one FDM
