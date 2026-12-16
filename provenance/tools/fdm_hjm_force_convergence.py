@@ -111,7 +111,7 @@ def compare(candidate, reference, masks, normalization):
     return result
 
 
-def measure(base_run, uniform):
+def measure(base_run, uniform, fine_run=None):
     ref = [projection(uniform, i, 8) for i in (1, 2)]
     lines = (uniform / "run.log").read_text().splitlines()
     dt = parent_clock(lines, 8)
@@ -122,6 +122,8 @@ def measure(base_run, uniform):
     shared_mask = None
     for index, (name, level, ranks) in enumerate(CASES):
         run = base_run.parent / f"{base_run.name}_{index}"
+        if name == "base128_rank2" and fine_run is not None:
+            run = fine_run
         pair = [fields(snapshot(run, i), "hjm_case", fine_level=level+1) for i in (1, 2)]
         mask = pair[0][2]
         if shared_mask is None:
@@ -161,8 +163,9 @@ if __name__ == "__main__":
     analyze = commands.add_parser("measure")
     analyze.add_argument("base_run", type=Path)
     analyze.add_argument("uniform", type=Path)
+    analyze.add_argument("--fine-run", type=Path)
     args = cli.parse_args()
     if args.mode == "mask":
         setup_mask(args.run, args.level)
     else:
-        print(json.dumps(measure(args.base_run, args.uniform), indent=2, allow_nan=False))
+        print(json.dumps(measure(args.base_run, args.uniform, args.fine_run), indent=2, allow_nan=False))

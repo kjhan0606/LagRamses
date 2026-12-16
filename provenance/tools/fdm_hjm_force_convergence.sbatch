@@ -64,8 +64,8 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=$root/tests
 py=(env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -sB)
 "${py[@]}" "$tool.py" mask "$root" "$level"
 sed -e 's/^ nsubcycle=1,1$/ nsubcycle=2,1/' \
-    -e 's/^ fdm_use_hjm=.false.$/ fdm_use_hjm=.true./' \
-    -e 's/^ fdm_hjm_qp=.false.$/ fdm_hjm_qp=.true./' \
+    -e 's/^ fdm_use_hjm=.false.$/ fdm_use_hjm=.true.\n fdm_hjm_qp=.true./' \
+    -e '/^ fdm_hjm_qp=/d' \
     -e '/^ fdm_composite_kinetic=.true.$/d' \
     "$source_run/effective.nml" > effective.nml
 sed -i -e 's/^ x_refine=.*/ x_refine=2*0.375/' -e 's/^ y_refine=.*/ y_refine=2*0.375/' \
