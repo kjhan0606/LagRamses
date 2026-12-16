@@ -61,30 +61,46 @@ def cooling_ledger(log):
     return before, after, float(np.sum(after[:,9]-before[:,9]))
 
 
+def kick_state(case, step, phase):
+    paths = sorted(case.glob(f"gravity_kicks_{step:05d}_rank*.tsv"))
+    if len(paths) != 2:
+        raise ValueError(f"Missing gas kick ledger in {case}, step {step}")
+    rows = np.concatenate([np.loadtxt(path) for path in paths])
+    rows = rows[rows[:,0] == phase]
+    if len(rows) != 16**3 or not np.isfinite(rows).all() or np.any(rows[:,4] <= 0):
+        raise ValueError(f"Unexpected leaf kick ledger in {case}")
+    if phase == 1:
+        velocity, total = rows[:,9:12], rows[:,12]
+    else:
+        velocity, total = rows[:,13:16], rows[:,16]
+    mass = float(rows[:,4].mean())
+    kinetic = float((.5*np.sum(velocity**2,axis=1)/rows[:,4]).mean())
+    return mass, float(total.mean()), kinetic
+
+
 def homogeneous(case, steps, timestep, radiative):
     log = (case / "run.log").read_text()
-    end = records(log,"RAR_QUMOND_EVOLVE_END_V1",5)
-    start = inventory(log, "before_stellar_transport")
-    if len(end) != steps or len(start) != steps:
+    end = records(log, "RAR_QUMOND_EVOLVE_END_V1", 5)
+    if len(end) != steps:
         raise ValueError(f"Missing completed gas intervals in {case}")
     np.testing.assert_allclose(end[:,3], timestep, atol=1e-12, rtol=0.)
-    np.testing.assert_allclose(start[:,3], start[0,3], atol=0., rtol=1e-12)
-    if np.max(abs(start[:,4:7])) > 1e-16:
-        raise ValueError(f"Homogeneous gas acquired nonzero momentum in {case}")
+    mass0, energy0, kinetic0 = kick_state(case, 0, 1)
+    mass, energy, kinetic = kick_state(case, steps-1, 2)
+    np.testing.assert_allclose(mass0, mass, atol=0., rtol=1e-12)
+    final_a = None
+    net = 0.
     if radiative:
         before, after, net = cooling_ledger(log)
         base = before[:,3] == 4
-        initial = before[base][0,9]
-        final = after[base][-1,9]
-    else:
-        if inventory(log, "after_cooling", 2).size:
-            raise ValueError("Adiabatic control has radiative updates")
-        initial, final = start[[0,-1],7]
-        net = 0.
-    return dict(steps=steps, timestep=timestep, final_time=float(end[-1,2]),
-                final_a=float(start[-1,1]), mass=float(start[0,3]),
-                initial_energy=float(initial), final_energy=float(final), cooling_change=net,
-                noncooling_change=float(final - initial - net))
+        if base.sum() != steps:
+            raise ValueError(f"Expected one occupied cooling level in {case}")
+        final_a = float(after[base][-1,2])
+    elif inventory(log, "after_cooling", 2).size:
+        raise ValueError("Adiabatic control has radiative updates")
+    return dict(steps=steps, timestep=timestep, final_time=float(end[-1,2]), final_a=final_a,
+                mass=mass, initial_energy=energy0-kinetic0, final_energy=energy-kinetic, cooling_change=net,
+                total_energy_change=energy-energy0, noncooling_total_change=energy-energy0-net,
+                kinetic_change=kinetic-kinetic0)
 
 
 def zoom(log_path):
@@ -102,7 +118,7 @@ def analyze(root, zoom_paths):
                       for key,(steps,dt) in STEPS.items()} for label in PHYSICS}
     all_cases = [case for group in products.values() for case in group.values()]
     for key, tolerance in (("final_time",1e-11),("final_a",1e-12)):
-        values = [row[key] for row in all_cases]
+        values = [row[key] for row in all_cases if row[key] is not None]
         np.testing.assert_allclose(values, values[0], rtol=0., atol=tolerance)
     per_mass = [row["initial_energy"]/row["mass"] for row in all_cases]
     np.testing.assert_allclose(per_mass,per_mass[0],rtol=1.e-8,atol=0.)

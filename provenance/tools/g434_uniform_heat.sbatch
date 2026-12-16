@@ -51,7 +51,7 @@ export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIB
 export I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
 while IFS= read -r key; do unset "$key"; done < <(compgen -e RAR_ || true)
 export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
-export RAR_QUMOND_MPI_FFT=1 RAR_QUMOND_FFT_PRECOND=1 RAR_COOLING_FRW_INTEGRAL=1 RAR_GLOBAL_INVENTORY=1
+export RAR_QUMOND_MPI_FFT=1 RAR_QUMOND_FFT_PRECOND=1 RAR_COOLING_FRW_INTEGRAL=1 RAR_GLOBAL_INVENTORY=1 RAR_QUMOND_GRAVITY_KICKS=1
 for d in {adiabatic,radiative}/*/effective.nml; do
     (
         cd "$(dirname "$d")"
@@ -68,5 +68,5 @@ done
 test -z "$(find "$out" -type d \( -name 'output_*' -o -name 'backup_*' \) -print -quit)"
 env -u LD_LIBRARY_PATH "$py" -sB "$tool.py" analyze "$out" --zoom-logs "$fine/rank_0.log" "$coarse/rank_0.log"
 sha256sum --strict --status -c inputs.sha256
-sha256sum inputs.sha256 */*/run.log heating.json > artifacts.sha256
+sha256sum inputs.sha256 */*/run.log */*/gravity_kicks_*.tsv heating.json > artifacts.sha256
 printf 'G434_UNIFORM_HEAT_VERIFIED\n' > COMPLETE
