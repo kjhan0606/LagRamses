@@ -31,7 +31,7 @@ printf '%s\n' "$revision" > revision.txt
 for level in 3 4 5; do ln -s "$fixture/ic$level" "ic$level"; done
 ln -s "$fixture/ssp" ssp
 mkdir continuous resume
-sed -e '/^&STELLAR_ENRICHMENT_PARAMS$/,/^\/$/d' -e '/ nremap=0/a\ ordering="hilbert"' -e 's/ pic=.true./ pic=.false./' \
+sed -e '/^&stellar_enrichment_params$/,/^\/$/d' -e '/ nremap=0/a\ ordering="hilbert"' -e 's/ pic=.true./ pic=.false./' \
     -e 's/ use_mond=.true./ use_mond=.false./' -e 's/ cooling=.true./ cooling=.false./' \
     -e 's/ metal=.true./ metal=.false./' -e 's/ eps_star=0.3/ eps_star=0./' -e 's/ nstepmax=4/ nstepmax=5/' -e 's/ foutput=1000000000/ foutput=2/' \
     "$fixture/qumond_zero/effective.nml" > continuous/effective.nml
