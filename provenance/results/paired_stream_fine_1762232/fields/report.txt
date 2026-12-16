@@ -1,0 +1,8 @@
+LLF_mesh vector %, net norm %, phase share of squared distance % 6.27025878 -1.36902845 22.95881158
+flux64 vector %, net norm %, phase share of squared distance % 7.14241161 0.24654495 49.16620154
+slope64 vector %, net norm %, phase share of squared distance % 9.10097527 -0.29483169 40.10249245
+method64 vector %, net norm %, phase share of squared distance % 7.96982111 -0.04828673 46.77567556
+method128 vector %, net norm %, phase share of squared distance % 1.58660234 0.08640522 53.94382237
+MC_mesh vector %, net norm %, phase share of squared distance % 7.73859885 -1.5037204 42.38832907
+interaction vector %, net norm %, phase share of squared distance % 6.96848067 -6.38321877 9.25396258
+Number of cross-checks and maximum difference 112 5.696970672985913e-13

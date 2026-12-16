@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/gpfs/kjhan/RAR_QUMOND/runs/paired_stream_fine_1761800/mc/qumond/n68/execution/provenance/tools/paired_stream_pair.py", line 59, in <module>
+    verify(Path(path), Path(root), gas, int(count), int(level))
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/gpfs/kjhan/RAR_QUMOND/runs/paired_stream_fine_1761800/mc/qumond/n68/execution/provenance/tools/paired_stream_pair.py", line 49, in verify
+    np.testing.assert_array_equal(history[:2], phases((gate/"run.log").read_text(),2,6)[0])
+                                               ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/gpfs/kjhan/RAR_QUMOND/runs/paired_stream_fine_1761800/mc/qumond/n68/execution/provenance/tools/paired_dual_audit.py", line 29, in phases
+    raise ValueError(f"Bad stage {k}")
+ValueError: Bad stage (0, 0, 1)
