@@ -187,8 +187,8 @@ def scan_scores(calibration, test, changes):
     return dict(windows_arcsec=WINDOWS, individual=results, paired_qumond_minus=paired)
 
 
-def unique_qumond(calibration, test, bands):
-    """One full-ring measurement must reject all three controls for a QUMOND-only call."""
+def four_way_bands(calibration, bands):
+    """Calibrate the smooth null and find any QUMOND-only measurement interval."""
     labels = (*MODELS, "smooth_null")
     null_values = []
     for report in calibration:
@@ -201,6 +201,21 @@ def unique_qumond(calibration, test, bands):
         null_values.append(value)
     intervals = {**bands, "smooth_null": interval(0., null_values)}
     unavailable = [m for m in labels if intervals[m]["bounds_dex"] is None]
+
+    # All endpoints are inclusive. Membership is constant between adjacent endpoints.
+    possible = None
+    if not unavailable:
+        edges = sorted({x for m in labels for x in intervals[m]["bounds_dex"]})
+        probes = edges + [(a+b)/2 for a,b in zip(edges,edges[1:])]
+        possible = any([m for m in labels if accepts(intervals[m]["bounds_dex"], value)] == ["qumond"]
+                       for value in probes)
+    return intervals, unavailable, possible
+
+
+def unique_qumond(calibration, test, bands):
+    """One full-ring measurement must reject all three controls for a QUMOND-only call."""
+    labels = (*MODELS, "smooth_null")
+    intervals, unavailable, possible = four_way_bands(calibration, bands)
 
     def decide(value):
         if value is None:
@@ -215,12 +230,6 @@ def unique_qumond(calibration, test, bands):
     def rate(n):
         return dict(events=n, total=len(test), fraction=n/len(test), pointwise_95=binomial_bounds(n,len(test)))
 
-    # All endpoints are inclusive. Membership is constant between adjacent endpoints.
-    possible = None
-    if not unavailable:
-        edges = sorted({x for m in labels for x in intervals[m]["bounds_dex"]})
-        probes = edges + [(a+b)/2 for a,b in zip(edges,edges[1:])]
-        possible = any(decide(x) == "qumond" for x in probes)
     outcomes = {m: Counter() for m in labels}
     any_false = complete_controls = clean_recovery = at_risk = 0
     for report in test:
@@ -374,7 +383,7 @@ def unique_keys(pairs):
     return result
 
 
-def from_manifest(path, *, sectors=False, plan=None):
+def from_manifest(path, *, sectors=False, plan=None, calibration_only=False):
     filename = "sectors.json" if sectors else "recovery.json"
     # Keys designate preassigned noise seeds. Never skip a missing job silently.
     manifest = path.read_bytes()
@@ -390,6 +399,8 @@ def from_manifest(path, *, sectors=False, plan=None):
             if seed in assigned:
                 raise ValueError("Repeated seed in manifest")
             assigned.add(seed)
+    if calibration_only and (sectors or plan is None or groups["test"] or changes is not None):
+        raise ValueError("Calibration-only mode requires the frozen full-ring plan and no test paths")
     plan_digest = None
     if plan is not None:
         raw = plan.read_bytes()
@@ -402,7 +413,7 @@ def from_manifest(path, *, sectors=False, plan=None):
         for group in reports:
             for seed in frozen[group]:
                 check_seed(seed)
-            if frozen[group] != [seed for seed,_ in groups[group]]:
+            if (not calibration_only or group == "calibration") and frozen[group] != [seed for seed,_ in groups[group]]:
                 raise ValueError("Seed assignments differ from frozen plan")
         if frozen.get("held_changes") != changes:
             raise ValueError("Held changes differ from frozen plan")
@@ -447,7 +458,29 @@ def from_manifest(path, *, sectors=False, plan=None):
             reports[group].append(report)
     if len(revisions) != 1:
         raise ValueError('Require one source revision')
-    scores = sector_scores(**reports,changes=changes) if sectors else evaluate(**reports,changes=changes)
+    if calibration_only:
+        calibration = reports["calibration"]
+        noise = [row["common"]["noise_sha256"] for row in calibration]
+        if len(set(noise)) != len(noise) or not all(re.fullmatch("[0-9a-f]{64}",x) for x in noise):
+            raise ValueError("Repeated or invalid noise digest")
+        bands, predictions = {}, {}
+        for m in MODELS:
+            data = [report["models"][m] for report in calibration]
+            predicted = {row["force_dex"] for row in data}
+            if len(predicted) != 1 or not all(map(math.isfinite,predicted)):
+                raise ValueError("Invalid or changing predicted force curvature")
+            predicted, = predicted
+            values = [row["estimated_pressure_dex"] for row in data]
+            for row, value in zip(data, values, strict=True):
+                if (row["status"] == "complete") != (value is not None) or (value is not None and not math.isfinite(value)):
+                    raise ValueError("Inconsistent pressure recovery status")
+            predictions[m] = predicted
+            bands[m] = interval(predicted,values)
+        intervals, unavailable, possible = four_way_bands(calibration,bands)
+        scores = dict(calibration_seeds=len(noise), force_dex=predictions, intervals=intervals,
+                      unavailable_bands=unavailable, qumond_only_possible=possible)
+    else:
+        scores = sector_scores(**reports,changes=changes) if sectors else evaluate(**reports,changes=changes)
     return dict(revision=revisions.pop(), inputs=provenance, plan_sha256=plan_digest,
                 manifest_sha256=hashlib.sha256(manifest).hexdigest(), **scores)
 
