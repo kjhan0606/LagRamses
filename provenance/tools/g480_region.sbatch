@@ -43,8 +43,8 @@ for name in artifacts.sha256 inputs.sha256; do cmp "$old/$name" "$ref/g480_therm
 (cd "$old"; sha256sum -c --status inputs.sha256 artifacts.sha256 parents.sha256)
 (cd "$ic"; sha256sum -c --status "$old/zoom/selected_inputs.sha256")
 sha256sum "$old"/{inputs,artifacts,parents}.sha256 > parents.sha256
-build=$base/builds/g480_region_1763718
-grep -Fxq ee17520d0a0e8db1070304d1e94a920cf6ff19a0 "$build/revision.txt"
+build=$base/builds/g480_region_1763735
+grep -Fxq f99fb5e34fb990cd1bf9edd47abf61b0dc01dc63 "$build/revision.txt"
 cmp "$build/job.sbatch" <(git -C "$repo" show "$rev:provenance/tools/g480_region_build.sbatch")
 cmp "$build/region.inc" <(git -C "$repo" show "$rev:provenance/tools/g480_region.inc")
 cmp "$build/receipt.inc" <(git -C "$repo" show "$rev:provenance/tools/g480_pfix.inc")
