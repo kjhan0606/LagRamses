@@ -212,6 +212,43 @@ def compare_timesteps(full_path, half_path):
     ),indent=2,allow_nan=False))
 
 
+
+def summarize_profile(directory, reference_path):
+    """Report the per-solve wall-clock split on the rank with the longest solve."""
+    summary = json.loads((directory / "summary.json").read_text())
+    reference = json.loads(reference_path.read_text())
+    for key in ("leaves", "completed_steps", "iterations", "stars", "sinks"):
+        if summary[key] != reference[key]:
+            raise ValueError(f"Profile replay differs from the uninstrumented control in {key}")
+    for key, tolerance in (("rms_force", 5e-8), ("gas_mass", 1e-11), ("final_scale_factor", 1e-11)):
+        np.testing.assert_allclose(summary[key], reference[key], rtol=tolerance, atol=0.)
+
+    ranks = sorted(directory.glob("rank_*.log"), key=lambda path: int(path.stem.split("_")[1]))
+    rows = np.array([records(path.read_text(), "RAR_QUMOND_GMRES_PROFILE_V1", 6)
+                     for path in ranks])
+    expected_solves = np.asarray(summary["iterations"])[np.asarray(summary["iterations"]) > 0]
+    if (rows.shape != (16, len(expected_solves), 6) or
+            not np.isfinite(rows).all() or np.any(rows < 0.)):
+        raise ValueError("Missing or invalid GMRES timing records")
+    np.testing.assert_array_equal(rows[:, :, 1], np.broadcast_to(expected_solves, rows[:, :, 1].shape))
+    np.testing.assert_array_equal(np.sum(rows[:, :, 0], axis=0), summary["leaves"])
+    elapsed = rows[:, :, 2]
+    timed_phases = rows[:, :, 3:]
+    if np.any(elapsed <= 0.) or np.any(timed_phases.sum(axis=2) > elapsed):
+        raise ValueError("Inconsistent non-overlapping GMRES wall-clock intervals")
+
+    jobs = []
+    for solve in range(elapsed.shape[1]):
+        rank = int(np.argmax(elapsed[:, solve]))
+        total = elapsed[rank, solve]
+        fft, operator, gram = timed_phases[rank, solve]
+        jobs.append(dict(iterations=int(expected_solves[solve]), slowest_rank=rank,
+                         total_seconds=total, fft_precondition_seconds=fft,
+                         arnoldi_operator_seconds=operator, orthogonalization_seconds=gram,
+                         other_seconds=total-fft-operator-gram))
+    print(json.dumps(dict(source=str(reference_path), ranks=len(ranks), solves=jobs), indent=2, allow_nan=False))
+
+
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     mode=parser.add_subparsers(dest="mode",required=True)
@@ -227,10 +264,15 @@ if __name__=="__main__":
     compare_parser=mode.add_parser("compare-timesteps")
     compare_parser.add_argument("full",type=Path)
     compare_parser.add_argument("half",type=Path)
+    profile_parser = mode.add_parser("summarize-profile")
+    profile_parser.add_argument("directory", type=Path)
+    profile_parser.add_argument("reference", type=Path)
     args=parser.parse_args()
     if args.mode=="stage":
         stage(args.qumond,args.lcdm,args.gas_deck,args.output)
     elif args.mode=="compare-timesteps":
         compare_timesteps(args.full,args.half)
+    elif args.mode=="summarize-profile":
+        summarize_profile(args.directory, args.reference)
     else:
         audit(args.log,args.resume_from,args.expected_steps,args.timestep,args.adaptive)

@@ -888,7 +888,18 @@ contains
     real(dp),allocatable::v(:,:),h(:,:),cs(:),sn(:),g(:),y(:),b(:),r(:),w(:),diagonal(:)
     real(dp)::bnorm,beta,hn,entry,tmp,radius,volume_sum,mean_rhs
     integer::n,m,f,l,rr,i,j,k,status
-    logical::happy
+    logical::happy,profile
+    character(1)::profile_flag
+    integer::profile_status
+    integer,parameter::precondition_time=1,operator_time=2,orthogonalization_time=3
+    integer(int64)::profile_start,phase_start,tick,rate,profile_ticks(3)
+    call get_environment_variable('RAR_QUMOND_GMRES_PROFILE',profile_flag,status=profile_status)
+    profile=profile_status==0.and.profile_flag=='1'
+    if(profile)then
+       call system_clock(profile_start,rate)
+       profile=rate>0
+       profile_ticks=0
+    endif
     ierr=1;iterations=0;relative_residual=huge(1d0)
     n=mesh%n;m=min(restart,maxiter)
     if(.not.collective_valid(exchange,n>=0.and.size(rhs)==n.and.size(x)==n.and.m>=1.and. &
@@ -934,6 +945,11 @@ contains
        beta=weighted_norm(r);relative_residual=beta/bnorm
        if(.not.ieee_is_finite(relative_residual))return
        if(relative_residual<=rtol)then
+          if(profile.and.iterations>0)then
+             call system_clock(tick)
+             write(*,'(A,2(1X,I0),4(1X,ES24.16E3))') 'RAR_QUMOND_GMRES_PROFILE_V1',n,iterations, &
+                  real(tick-profile_start,dp)/real(rate,dp),real(profile_ticks,dp)/real(rate,dp)
+          endif
           ierr=0;return
        endif
        if(iterations>=maxiter)then
@@ -948,7 +964,9 @@ contains
           ! Reuse the residual vector after seeding the Arnoldi basis.
           call precondition(v(:,j),r,status)
           if(status/=0)return
+          if(profile)call system_clock(phase_start)
           call composite_apply(mesh,r,w,status,exchange)
+          if(profile)call charge(operator_time)
           if(status/=0)return
           w=-w;call project(w)
           call orthogonalize(w,v(:,:j),h(:j,j),status)
@@ -998,6 +1016,7 @@ contains
       integer,parameter::block_size=1024
       real(dp)::weighted(block_size),projection(size(coefficients))
       integer::first,last,count,pass,column
+      if(profile)call system_clock(phase_start)
       info=0;coefficients=0d0
       do pass=1,2
          projection=0d0
@@ -1025,12 +1044,14 @@ contains
             enddo
          enddo
       enddo
+      if(profile)call charge(orthogonalization_time)
     end subroutine
 
     subroutine precondition(input,output,info)
       real(dp),intent(in)::input(:)
       real(dp),intent(out)::output(:)
       integer,intent(out)::info
+      if(profile)call system_clock(phase_start)
       info=0
 #ifdef QH_BASE_FFT
       if(pc%enabled)then
@@ -1043,6 +1064,13 @@ contains
       output=input/diagonal
 #endif
       call project(output)
+      if(profile)call charge(precondition_time)
+    end subroutine
+
+    subroutine charge(section)
+      integer,intent(in)::section
+      call system_clock(tick)
+      profile_ticks(section)=profile_ticks(section)+tick-phase_start
     end subroutine
     subroutine project(q)
       real(dp),intent(inout)::q(:)

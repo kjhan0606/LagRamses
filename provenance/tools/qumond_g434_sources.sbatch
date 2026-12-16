@@ -23,7 +23,7 @@ baseline_job=${7:-}
 tracer_build=${8:-}
 fft_regression=${9:-}
 case "$continuation" in
-    standard) timestep=0.01; steps=1 ;;
+    standard|profile) timestep=0.01; steps=1 ;;
     matched_full) timestep=0.085; steps=1 ;;
     matched_half) timestep=0.0425; steps=2 ;;
     adaptive_segment|adaptive_resume) timestep=0.085; steps=4 ;;
@@ -31,10 +31,11 @@ case "$continuation" in
 esac
 case "$continuation" in
     matched_*) test "$phase" = resume ;;
+    profile) test "$phase" = resume; test -n "$fft_build" ;;
     adaptive_segment|adaptive_resume) test "$phase" = adaptive; test -n "$fft_build" ;;
 esac
 if [[ -n "$fft_build" ]]; then
-    [[ "$phase:$continuation" == resume:standard || "$phase:$continuation" == adaptive:adaptive_* ]]
+    [[ "$phase:$continuation" == resume:standard || "$phase:$continuation" == resume:profile || "$phase:$continuation" == adaptive:adaptive_* ]]
     [[ "$fft_build" =~ ^[1-9][0-9]*$ && "$baseline_job" =~ ^[1-9][0-9]*$ ]]
 fi
 cmp "$0" <(git -C "$repo" show "$revision:provenance/tools/qumond_g434_sources.sbatch")
@@ -221,6 +222,9 @@ if [[ -n "$fft_build" ]]; then
         done
     else
         fft_marker=G434_MPI_FFT_RELINK_VERIFIED
+        if [[ "$continuation" == profile ]]; then
+            fft_marker=G434_MPI_FFT_PROFILE_RELINK_VERIFIED
+        fi
         baseline_marker=G434_QUMOND_CHECKPOINT_RESUME_VERIFIED
         cmp effective.nml "$baseline/effective.nml"
     fi
@@ -272,6 +276,7 @@ export RAR_QUMOND_STELLAR_PIC=1 RAR_QUMOND_STELLAR_SOURCES=1 RAR_NATIVE_PARTICLE
 export RAR_QUMOND_SINK_SOURCES=1 RAR_QUMOND_FRESH_SINK=1 RAR_GLOBAL_INVENTORY=1
 export RAR_QUMOND_FFT_PRECOND=1 RAR_QUMOND_EVOLVE_DT="$timestep" RAR_COOLING_FRW_INTEGRAL=1
 if [[ -n "$fft_build" ]]; then export RAR_QUMOND_MPI_FFT=1; fi
+if [[ "$continuation" == profile ]]; then export RAR_QUMOND_GMRES_PROFILE=1; fi
 if [[ "$phase" == adaptive ]]; then
     export RAR_QUMOND_COMPOSITE_REGRID=1 RAR_QUMOND_ZOOM_TRACER=1
 fi
@@ -321,8 +326,14 @@ elif [[ "$phase" == adaptive ]]; then
 else
     "$python" -B provenance/tools/qumond_g434_sources.py audit rank_0.log > summary.json
 fi
+if [[ "$continuation" == profile ]]; then
+    mpi_control=$base/runs/qumond_g434_sources_1763876
+    (cd "$mpi_control"; sha256sum --strict --status -c artifacts.sha256)
+    "$python" -B provenance/tools/qumond_g434_sources.py summarize-profile . "$mpi_control/summary.json" > profile.json
+fi
 sha256sum --status -c inputs.sha256 parents.sha256
 sha256sum inputs.sha256 summary.json launcher.log timing.txt placement.txt rank_*.log > artifacts.sha256
+if [[ "$continuation" == profile ]]; then sha256sum profile.json >> artifacts.sha256; fi
 case "$phase" in
     checkpoint)
         sha256sum output_00001/{COMPLETE,data_00001.h5} > checkpoint.sha256

@@ -13,7 +13,7 @@ base=/gpfs/kjhan/RAR_QUMOND
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 rev=$1
 mode=${2:-fixed}
-[[ "$mode" == fixed || "$mode" == adaptive ]]
+[[ "$mode" == fixed || "$mode" == adaptive || "$mode" == profile ]]
 fft_revision=5963f8f0806f9c3682709b087d125e3d1dc641e3
 script=provenance/tools/qumond_g434_fft_build.sbatch
 cmp "$0" <(git -C "$repo" show "$rev:$script")
@@ -43,7 +43,14 @@ cp "$0" job.sbatch
 printf '%s\n' "$rev" "$fft_revision" > revisions.txt
 printf 'Isolated compile and links only. Zero snapshots and backups. File budget 256 MiB. Available bytes %s.\n' "$free" > storage.txt
 sha256sum "$verified"/{artifacts,inherited_objects}.sha256 "$restart/artifacts.sha256" "$small/artifacts.sha256" > parents.sha256
-git -C "$repo" archive "$fft_revision" -- patch/lagRamses/{amr_index.h,qumond_composite.f90} | tar xf -
+object_revision=$fft_revision
+if [[ "$mode" == profile ]]; then
+    object_revision=$rev
+    git -C "$repo" diff --quiet "$fft_revision" "$rev" -- patch/lagRamses/amr_index.h
+    git -C "$repo" merge-base --is-ancestor "$fft_revision" "$rev"
+fi
+printf '%s\n' "$object_revision" > object_revision.txt
+git -C "$repo" archive "$object_revision" -- patch/lagRamses/{amr_index.h,qumond_composite.f90} | tar xf -
 if [[ "$mode" == adaptive ]]; then
     sha256sum "$prior_fft/artifacts.sha256" "$restart/ramses_final3d" >> parents.sha256
     cmp patch/lagRamses/qumond_composite.f90 "$prior_fft/patch/lagRamses/qumond_composite.f90"
@@ -107,11 +114,13 @@ nm -u qumond_composite.o > symbols.txt
 grep -q 'fftw_mpi_execute_dft_r2c' symbols.txt
 sha256sum --status -c parents.sha256 reference_objects.sha256
 sha256sum ramses_final3d reference-final3d qumond_composite.o symbols.txt compiler.txt job.sbatch \
-    revisions.txt build.log storage.txt parents.sha256 reference_objects.sha256 patch/lagRamses/* > artifacts.sha256
+    revisions.txt object_revision.txt build.log storage.txt parents.sha256 reference_objects.sha256 patch/lagRamses/* > artifacts.sha256
 test "$(du -sb . | cut -f1)" -lt 268435456
 if [[ "$mode" == adaptive ]]; then
     cmp qumond_composite.o "$prior_fft/qumond_composite.o"
     echo G434_ADAPTIVE_MPI_FFT_RELINK_VERIFIED > COMPLETE
+elif [[ "$mode" == profile ]]; then
+    echo G434_MPI_FFT_PROFILE_RELINK_VERIFIED > COMPLETE
 else
     echo G434_MPI_FFT_RELINK_VERIFIED > COMPLETE
 fi
