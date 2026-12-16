@@ -15,6 +15,8 @@ from scipy.ndimage import label
 from rar_wallaby_dr2_screen import read
 
 RADII = np.array([40., 72., 104.])
+ALTERNATE = tuple(np.array([centre - 32., centre, centre + 32.])
+                  for centre in (88., 104., 120., 136., 152., 168.))
 PHI = np.arange(-5, 6) * np.pi / 32
 RAYS = np.stack((np.cos(PHI), np.sin(PHI)), axis=1)
 
@@ -32,10 +34,10 @@ def beam_width(major, minor, angle, pa, q):
     return widths, np.sqrt(np.linalg.eigvalsh(disc_beam)[-1])
 
 
-def ray_support(component, wcs, centre, q, pa):
+def ray_support(component, wcs, centre, q, pa, radii=RADII):
     disc_to_sky = axes(pa).T @ np.diag([1., q])
     vectors = RAYS @ disc_to_sky.T
-    points = RADII[:, None, None] * np.concatenate([vectors, -vectors])[None, :, :]
+    points = radii[:, None, None] * np.concatenate([vectors, -vectors])[None, :, :]
     world = SkyCoord(points[:, :, 0] * u.arcsec, points[:, :, 1] * u.arcsec, frame=centre.skyoffset_frame())
     x, y = np.rint(wcs.world_to_pixel(world)).astype(int)
     ok = (x >= 0) & (x < component.shape[1]) & (y >= 0) & (y < component.shape[0])
@@ -65,7 +67,7 @@ def geometry(image, wcs, sky_centre):
     return component, minor_to_major, pa, power.max() / power.sum()
 
 
-def main(screen, manifest, input_dir, s4g):
+def main(screen, manifest, input_dir, s4g, *, alternate=False):
     source_by_name = {r["name"]: r for r in read(screen) if r["review_moment0"] == "1"}
     counterparts = {r["object"]: r for r in read(s4g)}
     maps = read(manifest)
@@ -73,6 +75,9 @@ def main(screen, manifest, input_dir, s4g):
         raise ValueError("The manifest and registered candidate set differ")
     np.testing.assert_allclose(beam_width(12., 8., 27., 27., .5)[1], 16., rtol=1.e-13)
     np.testing.assert_allclose(beam_width(12., 8., 27., 27., .5)[0][5], 12., rtol=1.e-13)
+    triples = ALTERNATE if alternate else (RADII,)
+    searched_radii = np.unique(np.concatenate(triples))
+    ring_indices = [np.searchsorted(searched_radii, radii) for radii in triples]
     rows, summary = [], []
     for m in maps:
         source = source_by_name[m["name"]]
@@ -94,7 +99,7 @@ def main(screen, manifest, input_dir, s4g):
         angle = float(header["BPA"])
         if not np.isfinite([major, minor, angle]).all() or not 0 < minor <= major:
             raise ValueError(f"Invalid beam in {path}")
-        cases = []
+        cases = [[] for _ in triples]
         for (centre_name, centre), dq, dpa in product(
             (("H_I_catalogue", hi), ("S4G", stars)), (-.05, 0., .05), (-5., 0., 5.)
         ):
@@ -102,21 +107,30 @@ def main(screen, manifest, input_dir, s4g):
             if q <= 0:
                 raise ValueError(f"Axis ratio leaves the allowed range in {path}")
             widths, worst = beam_width(major, minor, angle, pa, q)
-            support = ray_support(component, wcs, centre, q, pa)
-            count = np.count_nonzero(support, axis=1)
-            worst_ray = widths.max()
-            cases.append(dict(name=m["name"], centre=centre_name, dq=dq, dpa_deg=dpa, q=q,
-                              pa_deg=pa, support_40=int(count[0]), support_72=int(count[1]),
-                              support_104=int(count[2]), max_ray_fwhm_arcsec=worst_ray,
-                              max_disc_fwhm_arcsec=worst, one_beam=int(support.all() and worst_ray <= 32.),
-                              two_beams=int(support.all() and 2 * worst_ray <= 32.)))
-        nominal = [case for case in cases if case["dq"] == 0 and case["dpa_deg"] == 0]
-        summary.append(dict(name=m["name"], s4g=m["s4g"], beam_major_arcsec=major, beam_minor_arcsec=minor,
-                            beam_pa_deg=angle, hi_q=q0, hi_pa_deg=pa0, component_flux_fraction=component_share,
-                            scenarios=len(cases), one_beam=sum(c["one_beam"] for c in cases),
-                            two_beams=sum(c["two_beams"] for c in cases),
-                            two_beams_nominal_centres=sum(c["two_beams"] for c in nominal)))
-        rows.extend(cases)
+            support = ray_support(component, wcs, centre, q, pa, searched_radii)
+            for radii, indices, trial_rows in zip(triples, ring_indices, cases, strict=True):
+                in_rings = support[indices]
+                count = np.count_nonzero(in_rings, axis=1)
+                worst_ray = widths.max()
+                trial_rows.append(dict(
+                    name=m["name"], radii_arcsec=" ".join(map(lambda r: str(int(r)), radii)),
+                    centre=centre_name, dq=dq, dpa_deg=dpa, q=q, pa_deg=pa,
+                    support_inner=int(count[0]), support_middle=int(count[1]), support_outer=int(count[2]),
+                    max_ray_fwhm_arcsec=worst_ray, max_disc_fwhm_arcsec=worst,
+                    one_beam=int(in_rings.all() and worst_ray <= 32.),
+                    two_beams=int(in_rings.all() and 2 * worst_ray <= 32.),
+                ))
+        for trial_rows in cases:
+            nominal = [case for case in trial_rows if case["dq"] == 0 and case["dpa_deg"] == 0]
+            summary.append(dict(
+                name=m["name"], s4g=m["s4g"], radii_arcsec=trial_rows[0]["radii_arcsec"],
+                beam_major_arcsec=major, beam_minor_arcsec=minor, beam_pa_deg=angle,
+                hi_q=q0, hi_pa_deg=pa0, component_flux_fraction=component_share,
+                scenarios=len(trial_rows), one_beam=sum(c["one_beam"] for c in trial_rows),
+                two_beams=sum(c["two_beams"] for c in trial_rows),
+                two_beams_nominal_centres=sum(c["two_beams"] for c in nominal),
+            ))
+            rows.extend(trial_rows)
     for name, records in (("geometry", rows), ("summary", summary)):
         with Path(f"{name}.csv").open("x", newline="") as stream:
             writer = csv.DictWriter(stream, list(records[0]), lineterminator="\n")
@@ -128,5 +142,6 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     for name in ("screen", "manifest", "input_dir", "s4g"):
         cli.add_argument(name, type=Path)
+    cli.add_argument('--alternate', action='store_true')
     args = cli.parse_args()
-    main(args.screen, args.manifest, args.input_dir, args.s4g)
+    main(args.screen, args.manifest, args.input_dir, args.s4g, alternate=args.alternate)

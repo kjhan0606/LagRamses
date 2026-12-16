@@ -13,6 +13,12 @@ project=/home/kjhan/BackUP/rar
 repo=$project/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=$1
+extra=()
+if [[ ${2:-} == --alternate ]]; then
+    extra+=(--alternate)
+else
+    test $# -eq 1
+fi
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/rar_wallaby_mom0_geometry.sbatch")
 out=$base/analysis/rar_wallaby_mom0_geometry_$SLURM_JOB_ID
 mkdir "$out"
@@ -28,7 +34,7 @@ printf '%s  %s\n' 335fcd9da6ff23c96b9671554bd98edbe8a719f9ffbde1a19acec81bf4da93
 sha256sum "$s4g" "$screen" "$manifest" provenance/tools/*.py job.sbatch revision.txt > inputs.sha256
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B provenance/tools/rar_wallaby_mom0_geometry.py \
-    "$screen" "$manifest" "$project/data/wallaby/dr2_mom0" "$s4g"
+    "$screen" "$manifest" "$project/data/wallaby/dr2_mom0" "$s4g" "${extra[@]}"
 sha256sum --strict --status -c inputs.sha256
 sha256sum inputs.sha256 geometry.csv summary.csv > artifacts.sha256
 printf '%s\n' WALLABY_MOM0_GEOMETRY_COMPLETE > COMPLETE
