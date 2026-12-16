@@ -785,7 +785,21 @@
     "max_abs_difference_vs_scalar_moment_builder_six_states": 3.078726162897283e-10,
     "scope": "Pinned intrinsic SED shapes weighted by the thermal-run luminosity-time proxy. Numerical grid coverage across the sampled states does not determine accepted radiative receipts, energy escape or deposition, or the accuracy of any material interaction channel.",
     "report": "/gpfs/kjhan/LRD_JWST/.agn-domain-band-coverage.RHYAVzpg/result.json",
-    "report_sha256": "034cb4444446a8dea3df73e34b43de7ee4377189a287e9c38d8fc28bab7244dd"
+    "report_sha256": "034cb4444446a8dea3df73e34b43de7ee4377189a287e9c38d8fc28bab7244dd",
+    "historical_feedback_mode_breakdown": {
+      "selection": "historical coarse feedback_mode",
+      "spectrum_denominator": "integral on the full supported reference SED grid",
+      "thermal_positive_weight_samples": 3138,
+      "thermal_share_of_luminosity_time_proxy": 0.9715102650485266,
+      "thermal_conditional_mean_fraction_above_10kev": 0.06512072346752629,
+      "thermal_conditional_proxy_weight_of_states_with_above_10kev_fraction_over_0p1": 0.0,
+      "jet_positive_weight_samples": 13429,
+      "jet_conditional_mean_fraction_above_10kev": 0.16548598627189848,
+      "jet_conditional_proxy_weight_of_states_with_above_10kev_fraction_over_0p1": 0.20723277740520382,
+      "scope": "The historical thermal mode is a source-state proxy. The fractions describe the supported SED grid and do not establish accepted radiative receipts, optical depths, material interaction accuracy or a production SED.",
+      "report": "/gpfs/kjhan/LRD_JWST/.agn-feedback-mode-band.nOziSdCy/result.json",
+      "report_sha256": "bca4c899654da648cb21d340c39739a8ebce08d650db24898a825bc673b6311b"
+    }
   },
   "not_new_requirements": [
     "unselected P4 snapshot ingestion payload",
