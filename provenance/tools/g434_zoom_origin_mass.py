@@ -91,15 +91,20 @@ def tightened(rows, mass):
                 item = regions[region]
                 totals[i, int(int(level) >= FINE)] += [item["level12_origin_min"], item["level12_origin_max"]]
         low_global, high_global = totals.sum(axis=(0,1))
-        if not low_global <= mass <= high_global:
-            raise ValueError(f"Initial mass is incompatible with tracer intervals at step {row['coarse_step']}")
-        report = {}
-        for name, sums in (("outside_initial_mask",totals.sum(axis=1)),
-                           ("at_level12_or_finer",totals.sum(axis=0)[::-1])):
-            selected, remainder = sums
-            report[name] = [max(selected[0], mass-remainder[1])/mass,
-                            min(selected[1], mass-remainder[0])/mass]
-        results.append(dict(coarse_step=row["coarse_step"], scale_factor=row["scale_factor"], fractions=report))
+        excess = max(0., low_global-mass, mass-high_global)
+        report = None
+        if not excess:
+            report = {}
+            for name, sums in (("outside_initial_mask",totals.sum(axis=1)),
+                               ("at_level12_or_finer",totals.sum(axis=0)[::-1])):
+                selected, remainder = sums
+                report[name] = [max(selected[0], mass-remainder[1])/mass,
+                                min(selected[1], mass-remainder[0])/mass]
+        results.append(dict(coarse_step=row["coarse_step"], scale_factor=row["scale_factor"],
+                            tag_allowed_global_mass=[float(low_global), float(high_global)],
+                            incompatibility_mass=float(excess),
+                            incompatibility_over_initial_mass=float(excess/mass),
+                            fractions=report))
     return results
 
 
